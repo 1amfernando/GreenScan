@@ -2540,6 +2540,20 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 >   ältere Zeile „Funde auf deiner Karte“ schickt weiter den getippten Namen und den Tag — brett:2026-11-25-a3cb.)
 >
 > (`sensor_check` „Lina 18“, 19 Gegenproben.)
+>
+> **Und eine Art ist mehr als ihr vorsichtigster Eintrag** (Gegenprüfung von (kx), zwei kritische Funde). `_gsVorsichtigste` wählt
+> nach Giftstufe und Inhalt, nicht nach dem Doppelgänger: „Pastinake“ galt als sammelbar, obwohl der Eintrag DIESES Namens
+> „Schierling LEBENSGEFÄHRLICH“ sagt — 20 solche Namen und 8 „essbare“, deren Eintrag es nicht ist. Was eine Zusage trägt
+> (sammelbar, essbar), gilt nur, wenn JEDER Eintrag der Art und des Namens sie trägt. Dazu zwei Regeln für jede Rechnung über
+> eigene Daten:
+> - **Wer je Datensatz rechnet, was je Name gilt, wird mit den Daten langsam:** je Fund ein Filter über die Artenliste und die
+>   Doppelgänger-Prüfung — mit 100 Funden 10–14 s je Frage an Lina. Je NAME einmal, mit einem Merker, dessen Schlüssel alles nennt,
+>   was die Antwort ändert (`DB.length` und `_gsLookalikeStand`). Der Fall ZÄHLT die teuren Aufrufe (10 und 100 Funde gleich, ein
+>   zweiter Aufruf null), statt die Zeit zu stoppen.
+> - **Ein leerer Spiegel heisst „noch nicht geladen“, nicht „nichts da“** — nach dem Anmelden ist `greenscan_markers` leer, bis die
+>   Karte die Cloud liest. Und wer eine Regel gegen fremde Einträge baut, prüft sie an den EIGENEN: die erste Fassung schloss jeden
+>   Fund mit `cloud_id` ohne `user_id` aus — damit auch jeden, den die Person hier angelegt und hochgeladen hat.
+> (`sensor_check` „Lina 18“ (e)–(l), 21 Gegenproben.)
 
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen

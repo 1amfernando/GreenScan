@@ -62,12 +62,64 @@ Giftiges nicht vorn · ohne „Ausserdem giftig" · getippte Namen in der Zeile 
 Satz ohne Funde · „Meine Funde" ohne den Block · der Vorschlag ohne Funde · „leer" als ok · der eigene Fund im Monat zählt nicht · ein
 giftiger Name bei „mehrdeutig" nicht gezählt · die Basis 2b04274.
 
-**Offen:** brett:2026-11-25-a3cb
+**Gegenprüfung** (ein zweiter Agent, nur lesend, gegen den Diff 2b04274..956acad; Proben in Chromium mit gestellter Uhr, Europe/Zurich
+und 4-facher Drosselung): zwei kritische Funde, drei mittlere, vier kleine und einen am Prüfstand — alle behoben in „(kx) Gegenprüfung":
+- **F1 · kritisch (Sicherheit): „sammelbar" und „essbar" galten an EINEM Eintrag der Art** (`_gsVorsichtigste` wählt nach Giftstufe
+  und Inhalt, nicht nach dem Doppelgänger). Über die ganze Artenliste gemessen: 20 Namen galten als sammelbar, obwohl der Eintrag
+  genau dieses Namens `_gsSammelSicher` nicht besteht — Pastinake („Schierling LEBENSGEFÄHRLICH"), Wilder Fenchel (Wasser-Schierling),
+  Wiesenschafgarbe, Echte Brunnenkresse, Knotiger Sellerie … —, und 8 als essbar, deren Eintrag es nicht ist (Weisser Steinklee …).
+  Linas Prompt erlaubt Sammeln und Essen genau bei „sammelbar", und `_gsLinaSicherheit` greift dort nicht (keine dieser Arten ist
+  giftig). Jetzt: essbar nur, wenn JEDER Eintrag dieses Namens essbar ist; sammelbar nur, wenn JEDER Eintrag der Art (und des Namens)
+  `_gsSammelSicher` besteht. Nachgemessen: 0 und 0; 485 Namen bleiben sammelbar (vorher 569).
+- **F2 · kritisch (Bedienbarkeit): Lina fror bei vielen Funden ein.** Je Fund lief ein Filter über alle 4'337 Einträge und
+  `_gsSammelSicher` (mit `gsMatchScanToDb` je Verwechslungsname), bei jedem Neuzeichnen mehrmals — mit 100 Funden und 4-facher
+  Drosselung 10–14 s je Frage. Jetzt rechnet `_gsFundArt` je NAME einmal (Merker, gültig solange die Artenliste dieselbe Länge hat und
+  die Verwechslungs-Vorlagen nicht neu gefüllt wurden — `_gsLookalikeStand`), mit einem Index Name → Einträge und Binom → Einträge.
+  Nachgemessen, 100 Funde: je Frage 0,12–0,33 s mit Drosselung (0,07–0,13 s ohne); das erste Öffnen von Lina rechnet den Index und
+  die ersten Namen: 1,0 s mit, 0,24 s ohne Drosselung.
+- **F3 · mittel: „Auf deiner Karte steht noch kein eigener Fund" war nach jeder Anmeldung falsch** — der Spiegel ist nach dem
+  Abmelden leer und füllt sich erst, wenn die Karte die Cloud liest. Jetzt heisst ein leerer Spiegel ohne geladene Funde „noch nicht
+  geladen" (`nichtGeladen`, Lina sagt es nur bei einer Frage nach Saison, und der Knopf „Deine Funde öffnen" steht da). „Meine Funde"
+  rechnet seinen Block NACH dem Laden aus genau seiner Liste, und Lina rechnet danach aus derselben Liste (`_gsFundeGeladen`) — solange
+  der Spiegel derselbe ist; wer danach auf der Karte etwas anlegt oder löscht, hat einen neueren Stand. `gsOnLogout` räumt die Liste
+  (und das bisher nie geräumte `_gsMyFindsRows`).
+- **F4 · mittel: „hat gerade keine Saison", obwohl die Liste keine Saison kennt** (99 von 2'946 Namen). Jetzt „nicht geprüft", und
+  „Nicht bekannt: N Arten ohne Saisonangabe" nennt die giftigen mit Namen („giftig: Fingerhut") — vorher verschwand ein Fingerhut
+  neben einem Steinpilz still.
+- **F5 · mittel: der Binomen-Weg nahm die ersten zwei Wörter** — „Achillea millefolium oder Schierling" wurde Schafgarbe „sammelbar".
+  Jetzt nur, wenn der Name GENAU ein Binom ist.
+- **F6 · klein: „Später" deckelte bei 3** — Seidelbast, Maiglöckchen, Tollkirsche … standen unter „+6 weitere". Jetzt „Später auch
+  giftig: …" in Zeile und Block, und im Block trägt eine giftige Art unter „Später" ihr ☠️.
+- **F7 · klein: Herkunft.** Ein Spiegel-Eintrag aus der Cloud ohne `user_id` (`cloud_…`, vor v33.59 auch fremde) gilt als
+  „Herkunft nicht bekannt", nie als „von dir gefunden"; ein eigener bekommt seine `user_id`, sobald die Karte die Cloud liest
+  (`gsLoadMarkersFromCloud`). Ein hier angelegter und hochgeladener Fund trägt seine eigene Id und bleibt eigen — **die erste Fassung
+  dieser Regel hätte ihn ausgeschlossen** (sie fragte nach jeder `cloud_id`); die Gegenprobe X20 hält das fest. Abgemeldet zählt eine
+  fremde `user_id` nicht mehr. Die Liste in „Meine Funde" trägt `user_id` mit. Vorbestehend und NICHT behoben: die Kategorie eines
+  Fundes überlebt den Weg über die Cloud nicht (Aussicht, Gefahr, Beere … kommen als „Pflanze" zurück) — brett:2026-11-25-3658.
+- **F8 · klein:** ein Datum in der Zukunft, vor 1990 oder `true` ist keines; ein Fund, den „Meine Funde" nur für die Anzeige auf
+  „jetzt" setzt, zählt als ohne Datum (`_ohne_datum`).
+- **F9 · klein: `GS_LINA_SAISON_FRAGE` traf falsch** — „Warum wächst meine Tomate nicht?" und „Pilzbefall" stellten die Zeile vorn,
+  „essen", „essbar", „pflücken" nicht (dort steht die Marke „giftig"). Jetzt „was/welche … wächst", Pilze als Wort, Essen und Pflücken;
+  die Saison-Angabe und „Ausserdem giftig" sind gedeckelt (30 Zeichen, sechs Namen).
+- **F10 · Prüfstand:** der Rückbau „getippter Name statt Listenname" blieb grün (die Testdaten tippten nur Listennamen). Jetzt
+  „  steinpilz " und „Boletus edulis beim Hof Müller".
+
+**Prüfstand:** `sensor_check` „Lina 18" (e)–(l): (e) Pastinake, Wilder Fenchel, Weisser Steinklee · (f) die Zahl der
+Doppelgänger-Prüfungen hängt an den Namen, nicht an den Funden (10 und 100 Funde gleich; vorher 22 und 220), ein zweiter Aufruf prüft
+nichts — gezählt, nicht gestoppt · (g) nicht geladen, „Meine Funde" mit gestellter Cloud, Lina danach, ein geänderter Spiegel ·
+(h) Riemenblume, Fingerhut · (i) Binom, getippte Namen · (j) „Später auch giftig" · (k) Altbestand, Heilung beim Laden der Karte,
+ein hochgeladener eigener Fund, 2030 und `true`, abgemeldet · (l) die Frage-Regel. **21 Gegenproben, jede einzeln rot mit dem
+erwarteten Satz** (Datei danach md5-gleich), darunter die Basis 956acad und mein eigener erster Fehler bei F7 (X20). Die Gegenprobe
+„getippter Name statt Listenname" blieb im ersten Lauf GRÜN: der Merker kannte „steinpilz" schon aus (a) und gab den Namen von dort
+zurück — der Fall mass nichts. Er rechnet jetzt mit einem neuen Schlüssel (`_gsLookalikeStand`). **Ein Merker im Code ist auch einer
+im Prüfstand:** wer einen Fall hinter einen Merker stellt, sorgt dafür, dass er wirklich neu rechnet.
+
+**Offen:** brett:2026-11-25-a3cb, brett:2026-11-25-3658
 **Nicht geprüft:** echte KI-Antworten (gestellt — ob Lina die Marken einhält, sagt erst der Betrieb; die Gift-Gegenprobe
-`_gsLinaSicherheit` bleibt das Netz); eigene Cloud-Funde, die noch nicht auf dem Gerät gespiegelt sind (der Spiegel entsteht beim
-Öffnen der Karte: die Liste in „Meine Funde" zeigt Cloud und Gerät, der Block und Lina nur den Spiegel); eine Saisonangabe, die
-Blüte und Frucht trennt („Jan–Mär (Blüte), Aug–Sep (Früchte)" zählt als beides); die ältere Zeile „Funde auf deiner Karte" schickt
-weiter den getippten Namen und den Tag eines Fundes (unverändert, ohne Koordinate — Idee brett:2026-11-25-a3cb); die Android-Hülle.
+`_gsLinaSicherheit` bleibt das Netz); die echte Cloud (`sbFetch` gestellt) und ein zweites Gerät; eine Saisonangabe, die Blüte und
+Frucht trennt („Jan–Mär (Blüte), Aug–Sep (Früchte)" zählt als beides); die ältere Zeile „Funde auf deiner Karte" schickt weiter den
+getippten Namen und den Tag eines Fundes (unverändert, ohne Koordinate — Idee brett:2026-11-25-a3cb); ein echtes Telefon (die
+Drosselung ist eine Näherung), Safari, Firefox und die Android-Hülle.
 
 ### 2026-12-01 (kw) - v33.87: Prüfung zu #360 — die Namens-Sperre liest gefaltet, bei einer Art mit Verwechsler genügt ein Latein allein nicht, der Frost liest Latein-Feld und Namens-Teil
 

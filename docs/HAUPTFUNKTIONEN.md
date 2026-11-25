@@ -235,6 +235,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     gerade Saison haben — die Art nie geraten, giftig an der Art, ein Pilz nie sammelbar, „sammelbar" nur wie „Jetzt sammeln". Lina
     bekommt nur Name (aus der Artenliste), Marke und Monat, keine Koordinate; „Meine Funde" zeigt dieselbe Rechnung oben. Bei
     Fernando: öffentliche Fundpunkte anderer an die KI und Wanderrouten (Rest von Paket 3).
+    **Nach der Gegenprüfung (Fälle (e)–(l)):** „sammelbar" und „essbar" an JEDEM Eintrag der Art (Pastinake, Wilder Fenchel waren
+    sammelbar), je Name einmal gerechnet (100 Funde: 0,1–0,3 s statt 10–14 s je Frage), „noch nicht geladen" statt „kein Fund" nach
+    dem Anmelden, ohne Saisonangabe „nicht geprüft", das Binom nur ganz, „Später auch giftig".
 
 ## Offen — Suche
 

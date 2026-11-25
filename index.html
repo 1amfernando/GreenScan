@@ -21675,6 +21675,8 @@ function gsAutoFillLookalikes() {
   });
   
   console.log('[GreenScan] Auto-filled ' + filled + ' lookalike warnings');
+  // (kx) Gegenprüfung F2: wer etwas aus den Verwechslungshinweisen merkt (_gsFundArt über _gsSammelSicher), weiss so, dass sie neu sind
+  window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1;
 }
 
 // ══ AUTO-LOGIN beim Start — v30.86 ENTFERNT ══════════════════
@@ -61692,6 +61694,9 @@ async function gsLoadMarkersFromCloud() {
   try {
     var r = await sbFetch('/rest/v1/map_user_finds?select=*&order=found_at.desc&limit=500', {method:'GET'});
     if (!r || !Array.isArray(r.data)) return;
+    // (kx) Gegenprüfung F3: ab hier ist der Spiegel greenscan_markers der Stand der Cloud (die eigenen Funde stehen darin) —
+    // gsSaisonBeiDir darf ein leeres Ergebnis dann „kein Fund" nennen, vorher nur „noch nicht geladen"
+    try { window._gsFundeGeladen = { uid: (typeof gsStore !== 'undefined' && gsStore.get) ? gsStore.get('gs_sb_uid', null) : null, zeilen: null }; } catch(_){}
     // v33.59: Die Abfrage liefert auch die OEFFENTLICHEN Funde anderer (Policy is_private=false).
     // Bis v33.56 wanderten sie als eigene nach greenscan_markers — in „Meine Funde", Kalender,
     // Naturjahr, Backup und Cloud-Zustand, mit roher photo_url. Fremde Funde sind jetzt nur eine
@@ -61715,6 +61720,13 @@ async function gsLoadMarkersFromCloud() {
         _gsMarkerLayers.forEach(function(o){ if (o && o.cloud_id) layerIds[o.cloud_id] = true; });
       }
     } catch(_){}
+    // (kx) F7: ein älterer Spiegel-Eintrag (vor v33.59) trägt keine user_id — ist seine Cloud-Zeile die eigene, bekommt er sie hier
+    var geheilt = false;
+    if (meUid) {
+      var eigeneIds = {};
+      r.data.forEach(function(row){ if (row && row.id && row.user_id === meUid) eigeneIds[row.id] = true; });
+      local.forEach(function(m){ if (m && m.cloud_id && !m.user_id && eigeneIds[m.cloud_id]) { m.user_id = meUid; geheilt = true; } });
+    }
     var knownCloudIds = new Set(local.map(function(m){ return m.cloud_id; }).filter(Boolean));
     // Cloud-Funde rendern (nicht doppelt zu schon-LS-geladenen)
     var addedToLs = false;
@@ -61747,7 +61759,7 @@ async function gsLoadMarkersFromCloud() {
       });
       addedToLs = true;
     });
-    if (addedToLs || geraeumt) {
+    if (addedToLs || geraeumt || geheilt) {
       try { localStorage.setItem('greenscan_markers', JSON.stringify(local)); } catch(_){}
       try { updateMapCount(); } catch(_){}
     }
@@ -61833,6 +61845,7 @@ window.gsMapFinds = {
     var out = [];
     var cloudIds = new Set();
     var loggedIn = (typeof sbIsLoggedIn === 'function' && sbIsLoggedIn() && typeof sbFetch === 'function');
+    var cloudOk = null;   // (kx) F3: die uid, für die die Cloud wirklich geantwortet hat
 
     // 1) Cloud-Funde holen wenn eingeloggt
     if (loggedIn) {
@@ -61840,6 +61853,7 @@ window.gsMapFinds = {
         var uid = gsStore.get('gs_sb_uid', null);
         var r = await sbFetch('/rest/v1/map_user_finds?user_id=eq.' + uid + '&select=*&order=found_at.desc&limit=500', {method:'GET'});
         if (r && Array.isArray(r.data)) {
+          cloudOk = uid;
           var _tomb = []; try { _tomb = JSON.parse(localStorage.getItem('gs_marker_tombstones')||'[]'); } catch(_){}
           r.data.forEach(function(row){
             if (!row || !row.id) return;
@@ -61872,12 +61886,16 @@ window.gsMapFinds = {
       // Sonst als LS-only/offline-Fund einfügen
       var mapped = {
         id: m.cloud_id || m.id,
+        // (kx) F7: wem der Eintrag gehört, reist mit — gsSaisonBeiDir rechnet aus dieser Liste und zählt einen fremden (user_id)
+        // oder einen alten Spiegel-Eintrag aus der Cloud ohne Konto (`cloud_…` ohne user_id, vor v33.59) nicht als eigenen Fund
+        user_id: m.user_id || null, herkunft_offen: !m.user_id && /^cloud_/.test(String(m.id || '')),
         species_name: m.name,
         category: m.cat,
         lat: m.lat, lng: m.lng,
         note: m.note,
         photo_url: m.photo_url || null,
         found_at: new Date(m.date || Date.now()).toISOString(),
+        _ohne_datum: !m.date,   // (kx) F8: „jetzt" ist hier nur die Anzeige — gsSaisonBeiDir zählt den Fund als ohne Datum
         is_private: m.is_private !== false,
         _local_only: !m.cloud_id  // Flag für UI
       };
@@ -61894,6 +61912,11 @@ window.gsMapFinds = {
       var db = new Date(b.found_at || b.created_at || 0).getTime();
       return db - da;
     });
+    // (kx) Gegenprüfung F3: die Liste, die „Meine Funde" zeigt, ist auch die, aus der Lina rechnet — solange es dieselbe Person ist
+    // und die Cloud geantwortet hat (sonst bliebe nach einem Fehler ein „kein Fund" stehen). gsOnLogout räumt sie.
+    // Sie gilt nur, solange der Spiegel auf dem Gerät derselbe ist (`spiegel`): wer danach auf der Karte etwas anlegt oder löscht,
+    // hat einen neueren Stand, und dann rechnet gsSaisonBeiDir wieder aus dem Spiegel.
+    if (cloudOk && (typeof _gsPerson !== 'function' || _gsPerson() === cloudOk)) { try { window._gsFundeGeladen = { uid: cloudOk, zeilen: out.slice(), spiegel: localStorage.getItem('greenscan_markers') || '' }; } catch(_){} }
 
     // 4) Auto-Upload im Hintergrund (kein await, damit list() sofort returnt)
     if (loggedIn && lsOnlyForUpload.length > 0 && typeof window.gsMapFinds._uploadLocalOnly === 'function') {
@@ -62068,32 +62091,64 @@ window.gsMapFinds = {
 // (keine Funde, keine Artenliste oder kein Fund mit bekannter Art — mit Grund).
 var GS_SAISON_KEINE_ART_KAT = { aussicht: 1, wasser: 1, rast: 1, gefahr: 1, poi: 1 };
 var GS_SAISON_NENNEN = 4;   // Arten in Linas Zeile „Saison bei dir" (der Rest gezählt)
+// (kx) Gegenprüfung F2: die Art eines Fundes je NAMEN einmal rechnen. Vorher lief für JEDEN Fund ein Filter über alle Einträge
+// und _gsSammelSicher (mit gsMatchScanToDb je Verwechslungsname) — bei jedem Neuzeichnen von Lina mehrmals: mit 100 Funden und
+// 4-facher Drosselung 10–14 s je Frage. Der Merker gilt, solange die Artenliste dieselbe Länge hat und die Verwechslungs-Vorlagen
+// nicht neu gefüllt wurden (_gsSammelSicher liest sie); Name → Einträge und Binom → Einträge stehen in einem Index, einmal je
+// Stand gebaut. Ohne Prototyp: die Schlüssel sind Namen aus fremder Hand.
+var _gsFundArtMerker = { schluessel: '', art: null, name: null, binom: null };
+function _gsFundArtStand() {
+  var db = _gsDbList(), sch = db.length + ':' + (window._gsLookalikeStand || 0), m = _gsFundArtMerker;
+  if (m.schluessel !== sch || !m.art) {
+    var nam = Object.create(null), bin = Object.create(null);
+    db.forEach(function (e) {
+      if (!e) return;
+      var n = _gsRezNameNorm(e.name);
+      if (n) (nam[n] = nam[n] || []).push(e);
+      if (e.lat) { var b = _gsBinom(e.lat); if (b) (bin[b] = bin[b] || []).push(e); }
+    });
+    _gsFundArtMerker = m = { schluessel: sch, art: Object.create(null), name: nam, binom: bin };
+  }
+  return m;
+}
 function _gsFundArt(f) {
   try {
     var roh = String((f && (f.name != null ? f.name : f.species_name)) || '').trim();
     var nm = _gsRezNameNorm(roh);
     if (!nm) return { grund: 'ohne_name' };
-    var db = _gsDbList();
-    var gleich = db.filter(function (e) { return e && _gsRezNameNorm(e.name) === nm; });
-    var b0 = _gsBinom(roh);
-    if (!gleich.length && b0.indexOf(' ') > 0 && _gsBinomeDerListe().alle.has(b0)) gleich = db.filter(function (e) { return e && e.lat && _gsBinom(e.lat) === b0; });
+    var m = _gsFundArtStand();
+    if (!(nm in m.art)) m.art[nm] = _gsFundArtRechnen(roh, nm, m);
+    return m.art[nm];
+  } catch (_) { return { grund: 'unbekannt' }; }
+}
+function _gsFundArtRechnen(roh, nm, m) {
+  try {
+    var gleich = m.name[nm] || [];
+    // F5: über das Binom nur, wenn der Name GENAU ein Binom ist — „Achillea millefolium oder Schierling" ist die Unsicherheit,
+    // die die Person selbst notiert hat, und keine Schafgarbe
+    var b0 = _gsBinom(roh), zweiWorte = nm.replace(/(^| )[x×]( |$)/g, ' ').trim().split(' ').length === 2;
+    if (!gleich.length && zweiWorte && b0.indexOf(' ') > 0 && m.binom[b0]) gleich = m.binom[b0];
     var giftigerName = gleich.some(function (e) { return gsIstGiftig(e); });
     var binome = [];
     gleich.forEach(function (e) { var b = e.lat ? _gsBinom(e.lat) : ''; if (b && b.indexOf(' ') > 0 && binome.indexOf(b) < 0) binome.push(b); });
     if (binome.length !== 1) return { grund: binome.length > 1 ? 'mehrdeutig' : 'unbekannt', giftigerName: giftigerName };
-    var gruppe = db.filter(function (e) { return e && e.lat && _gsBinom(e.lat) === binome[0]; });
+    var gruppe = m.binom[binome[0]] || [];
     var rep = _gsVorsichtigste(gruppe) || gleich[0];
     var giftig = giftigerName || gruppe.some(function (e) { return gsIstGiftig(e); });
     var pilz = _gsIstPilz(rep) || gleich.some(function (e) { return _gsIstPilz(e); });
-    var essbar = !giftig && gsIstEssbar(rep);
-    var sammelbar = essbar && !pilz && _gsSammelSicher(rep);
+    // F1: essbar und sammelbar an JEDEM Eintrag — _gsVorsichtigste wählt nach Giftstufe und Inhalt, nicht nach dem Doppelgänger:
+    // „Pastinake" galt als sammelbar, obwohl der Eintrag dieses Namens „Schierling LEBENSGEFÄHRLICH" sagt; „Weisser Steinklee"
+    // als essbar, obwohl sein Eintrag es nicht ist
+    var alle = gruppe.concat(gleich.filter(function (e) { return gruppe.indexOf(e) < 0; }));
+    var essbar = !giftig && gsIstEssbar(rep) && gleich.every(function (e) { return gsIstEssbar(e); });
+    var sammelbar = essbar && !pilz && alle.every(function (e) { return _gsSammelSicher(e); });
     // die Saison: zuerst die Einträge DIESES Namens (was die Person meint), sonst die ganze Art
     var mit = gleich.filter(function (e) { return e.season && gsSaisonMonate(e.season); });
     if (!mit.length) mit = gruppe.filter(function (e) { return e.season && gsSaisonMonate(e.season); });
     var monate = null, texte = [];
     mit.forEach(function (e) {
       monate = monate || [];
-      (gsSaisonMonate(e.season) || []).forEach(function (m) { if (monate.indexOf(m) < 0) monate.push(m); });
+      (gsSaisonMonate(e.season) || []).forEach(function (mo) { if (monate.indexOf(mo) < 0) monate.push(mo); });
       var t = String(e.season).trim(); if (t && texte.indexOf(t) < 0) texte.push(t);
     });
     if (monate) monate.sort(function (x, y) { return x - y; });
@@ -62102,24 +62157,48 @@ function _gsFundArt(f) {
   } catch (_) { return { grund: 'unbekannt' }; }
 }
 window._gsFundArt = _gsFundArt;
-function gsSaisonBeiDir(monat) {
+var GS_SAISON_ZEIT_AB = 631152000000;   // 1.1.1990 — ein Datum davor (etwa `date: true` → 1970) ist keines
+function gsSaisonBeiDir(monat, liste) {
   var jm = (typeof monat === 'number' && monat >= 0 && monat < 12) ? monat : new Date().getMonth();
-  var aus = { zustand: 'nicht_pruefbar', grund: '', monat: jm, jetzt: [], spaeter: [], ohneArt: [], ohneDatum: 0, ohneSaison: 0, gesamt: 0, arten: 0 };
+  var aus = { zustand: 'nicht_pruefbar', grund: '', monat: jm, jetzt: [], spaeter: [], ohneArt: [], ohneDatum: 0, ohneSaison: 0,
+              ohneSaisonArten: [], ohneHerkunft: 0, nichtGeladen: false, quelle: '', gesamt: 0, arten: 0 };
   try {
     var ich = (typeof _gsPerson === 'function') ? _gsPerson() : null;
-    var roh = (typeof window._gsListeLesen === 'function') ? (window._gsListeLesen('greenscan_markers') || []) : [];
+    // F3: woraus gerechnet wird — die Liste, die „Meine Funde" gerade zeigt; sonst die zuletzt geladene Liste dieser Person;
+    // sonst der Spiegel auf dem Gerät (er ist nach dem Abmelden leer und füllt sich erst, wenn die Karte die Cloud liest)
+    var gel = (window._gsFundeGeladen && ich && window._gsFundeGeladen.uid === ich) ? window._gsFundeGeladen : null, roh;
+    var spiegelJetzt = ''; try { spiegelJetzt = localStorage.getItem('greenscan_markers') || ''; } catch (_) {}
+    if (Array.isArray(liste)) { roh = liste; aus.quelle = 'liste'; }
+    else if (gel && Array.isArray(gel.zeilen) && gel.spiegel === spiegelJetzt) { roh = gel.zeilen; aus.quelle = 'geladen'; }
+    else { roh = (typeof window._gsListeLesen === 'function') ? (window._gsListeLesen('greenscan_markers') || []) : []; aus.quelle = 'geraet'; }
     var funde = roh.filter(function (f) {
       if (!f || typeof f !== 'object') return false;
-      if (f.user_id && ich && f.user_id !== ich) return false;   // nur EIGENE
+      if (f.user_id && f.user_id !== ich) return false;   // nur EIGENE — F7: auch abgemeldet zählt eine fremde user_id nicht
+      // F7: ein Spiegel-Eintrag aus der Cloud OHNE user_id (`cloud_…`) stammt aus der Zeit, als der Spiegel auch fremde Funde
+      // aufnahm (vor v33.59) — wem er gehört, ist nicht bekannt: gezählt, nie „von dir gefunden". Ein eigener bekommt seine
+      // user_id beim nächsten Laden der Karte (gsLoadMarkersFromCloud). Ein hier angelegter und hochgeladener Fund trägt seine
+      // eigene Id und bleibt eigen.
+      if (!f.user_id && (f.herkunft_offen || /^cloud_/.test(String(f.id || '')))) { aus.ohneHerkunft++; return false; }
       return !Object.prototype.hasOwnProperty.call(GS_SAISON_KEINE_ART_KAT, String(f.cat || f.category || ''));
     });
     aus.gesamt = funde.length;
-    if (!funde.length) { aus.grund = _gsSatz('Auf deiner Karte steht noch kein eigener Fund einer Pflanze, eines Pilzes, einer Beere oder eines Baums.'); return aus; }
+    if (!funde.length) {
+      if (aus.quelle === 'geraet' && ich && !gel) {
+        aus.nichtGeladen = true;
+        aus.grund = _gsSatz('Deine Funde sind auf diesem Gerät noch nicht geladen — die Karte oder „Meine Funde" lädt sie.');
+      } else aus.grund = aus.ohneHerkunft
+        ? _gsSatz('Auf deiner Karte steht kein Fund, der sicher deiner ist ({1} ältere Einträge ohne Herkunft).', aus.ohneHerkunft)
+        : _gsSatz('Auf deiner Karte steht noch kein eigener Fund einer Pflanze, eines Pilzes, einer Beere oder eines Baums.');
+      return aus;
+    }
     var stand = (typeof gsArtenStand === 'function') ? gsArtenStand() : { zustand: 'ok' };
     if (stand.zustand !== 'ok') { aus.grund = stand.grund || _gsSatz('Die Artenliste ist nicht geladen.'); return aus; }
     var nach = {}, reihe = [];
+    var jetztMs = Date.now();
     funde.forEach(function (f) {
-      var t = _gsFundZeit(f);
+      // F8: ein Datum in der Zukunft oder vor 1990 ist keine Angabe; ein Fund, den „Meine Funde" nur für die Anzeige auf „jetzt" setzt, ebenso
+      var t = f._ohne_datum ? null : _gsFundZeit(f);
+      if (t != null && (t > jetztMs || t < GS_SAISON_ZEIT_AB)) t = null;
       if (t == null) aus.ohneDatum++;
       var a = _gsFundArt(f);
       if (!a.binom) { aus.ohneArt.push({ grund: a.grund, giftigerName: !!a.giftigerName }); return; }
@@ -62144,15 +62223,18 @@ function gsSaisonBeiDir(monat) {
       else if (mm) {
         for (var k = 1; k <= 12; k++) { var m2 = (jm + k) % 12; if (mm.indexOf(m2) >= 0) { e.ab = m2; break; } }
         aus.spaeter.push(e);
-      } else aus.ohneSaison++;
+      } else { aus.ohneSaison++; aus.ohneSaisonArten.push(e); }   // F4: gezählt UND mit Namen (eine giftige darunter wird genannt)
     });
+    aus.ohneSaisonArten.sort(function (x, y) { return (y.giftig ? 1 : 0) - (x.giftig ? 1 : 0); });
     // zuerst, was die Person in diesem Monat schon gefunden hat, dann GIFTIGES (eine Warnung steht vorn, nie hinter
     // „+N weitere"), dann die Saison der Liste, ganzjährig zuletzt
     var rang = function (e) { return e.fundJetzt != null ? 0 : (e.giftig ? 1 : (e.ganzjaehrig ? 3 : 2)); };
     aus.jetzt.sort(function (x, y) { return (rang(x) - rang(y)) || ((y.zuletzt || 0) - (x.zuletzt || 0)); });
     aus.spaeter.sort(function (x, y) { return ((x.ab - jm + 12) % 12) - ((y.ab - jm + 12) % 12); });
-    if (aus.jetzt.length) { aus.zustand = 'ok'; aus.grund = _gsSatz('{1} Arten aus deinen Funden haben gerade Saison', aus.jetzt.length); }
-    else { aus.zustand = 'leer'; aus.grund = _gsSatz('Von den Arten aus deinen Funden hat gerade keine Saison.'); }
+    if (aus.jetzt.length) { aus.zustand = 'ok'; aus.grund = aus.jetzt.length === 1 ? _gsSatz('Eine Art aus deinen Funden hat gerade Saison') : _gsSatz('{1} Arten aus deinen Funden haben gerade Saison', aus.jetzt.length); }
+    else if (aus.spaeter.length) { aus.zustand = 'leer'; aus.grund = _gsSatz('Von den Arten aus deinen Funden hat gerade keine Saison.'); }
+    // F4: keine Art mit einer Saison in der Liste — „hat gerade keine Saison" wäre eine Aussage, die niemand geprüft hat
+    else { aus.zustand = 'nicht_pruefbar'; aus.grund = _gsSatz('Zu den Arten aus deinen Funden kennt die Artenliste keine Saison — was davon gerade wächst, ist nicht geprüft.'); }
   } catch (e) {
     aus.zustand = 'nicht_pruefbar'; aus.jetzt = []; aus.spaeter = [];
     aus.grund = (typeof _gsFehlerText === 'function') ? _gsFehlerText(e) : '';
@@ -62168,9 +62250,9 @@ function _gsSaisonMarke(e) {
   return { k: 'ansehen', text: _gsSatz('nur ansehen'), emoji: '👀', farbe: 'var(--text2)' };
 }
 // Der Block oben in „Meine Funde": dieselbe Rechnung wie Linas Zeile. Fremdtext (Namen) nur über escHtml.
-function _gsMyFindsSaisonHtml() {
+function _gsMyFindsSaisonHtml(liste) {
   try {
-    var s = gsSaisonBeiDir(), M = gsMonate(false);
+    var s = gsSaisonBeiDir(undefined, liste), M = gsMonate(false);
     var kopf = '<div style="font-size:var(--fs-md);font-weight:800;color:var(--g-dark);margin-bottom:6px;">' + escHtml(_gsSatz('🌱 Jetzt bei dir in Saison — {1}', M[s.monat])) + '</div>';
     var zeilen;
     if (s.zustand === 'ok') zeilen = s.jetzt.map(function (e) {
@@ -62184,14 +62266,24 @@ function _gsMyFindsSaisonHtml() {
     }).join('');
     else zeilen = '<div data-saison-grund="1" style="font-size:var(--fs-sm);color:var(--text2);">' + escHtml(s.grund) + '</div>';
     var fuss = [];
-    if (s.spaeter.length) fuss.push(_gsSatz('Später: {1}', s.spaeter.slice(0, 3).map(function (e) { return e.name + ' ' + _gsSatz('ab {1}', M[e.ab]); }).join(', ') + (s.spaeter.length > 3 ? ' ' + _gsSatz('+{1} weitere', s.spaeter.length - 3) : '')));
+    // F6: auch unter „Später" steht eine giftige Art mit ihrer Marke — und keine fällt unter „+N weitere"
+    var spGift = s.spaeter.slice(3).filter(function (e) { return e.giftig; });
+    if (s.spaeter.length) fuss.push(_gsSatz('Später: {1}', s.spaeter.slice(0, 3).map(function (e) { return e.name + (e.giftig ? ' ☠️' : '') + ' ' + _gsSatz('ab {1}', M[e.ab]); }).join(', ') + (s.spaeter.length > 3 ? ' ' + _gsSatz('+{1} weitere', s.spaeter.length - 3) : '')));
+    if (spGift.length) fuss.push(_gsSatz('Später auch giftig: {1}', spGift.slice(0, 6).map(function (e) { return e.name; }).join(', ') + (spGift.length > 6 ? ' ' + _gsSatz('+{1} weitere', spGift.length - 6) : '')));
+    if (s.ohneSaison) fuss.push((s.ohneSaison === 1 ? _gsSatz('1 Art ohne Saisonangabe') : _gsSatz('{1} Arten ohne Saisonangabe', s.ohneSaison)) + _gsSaisonGiftigeNamen(s.ohneSaisonArten));
     if (s.ohneArt.length) fuss.push(s.ohneArt.length === 1 ? _gsSatz('1 Fund ohne eindeutige Art') : _gsSatz('{1} Funde ohne eindeutige Art', s.ohneArt.length));
     if (s.ohneDatum) fuss.push(s.ohneDatum === 1 ? _gsSatz('1 Fund ohne Datum') : _gsSatz('{1} Funde ohne Datum', s.ohneDatum));
+    if (s.ohneHerkunft) fuss.push(_gsSatz('{1} ältere Einträge ohne Herkunft', s.ohneHerkunft));
     return '<div data-gs-saison-bei-dir="' + escHtml(s.zustand) + '" style="background:var(--surface2);border-radius:var(--r-md);padding:10px 12px;margin-bottom:12px;">' + kopf + zeilen +
       (fuss.length ? '<div data-saison-fuss="1" style="font-size:var(--fs-sm);color:var(--text2);margin-top:6px;">' + escHtml(fuss.join(' · ')) + '</div>' : '') + '</div>';
   } catch (_) { return ''; }
 }
 window._gsMyFindsSaisonHtml = _gsMyFindsSaisonHtml;
+// F4: die giftigen Arten unter denen ohne Saisonangabe — mit Namen, denn eine Warnung fällt nie in eine Zählung
+function _gsSaisonGiftigeNamen(arten) {
+  var g = (arten || []).filter(function (e) { return e && e.giftig; });
+  return g.length ? ' (' + _gsSatz('giftig: {1}', g.slice(0, 6).map(function (e) { return e.name; }).join(', ') + (g.length > 6 ? ' ' + _gsSatz('+{1} weitere', g.length - 6) : '')) + ')' : '';
+}
 
 // ── v26.75: "Meine Funde"-Screen (nutzt window.gsMapFinds) ───────
 async function gsOpenMyFinds(){
@@ -62205,14 +62297,16 @@ async function gsOpenMyFinds(){
         '<div><div style="font-family:\'Playfair Display\',serif;font-size:var(--fs-xl);font-weight:900;color:var(--g-dark);">Meine Funde</div>' +
         '<div style="font-size:var(--fs-sm);color:var(--muted);">Pilze, Pflanzen &amp; POIs auf der Karte</div></div>' +
       '</div>' +
-      // (kx) Lina 18: was davon gerade Saison hat — dieselbe Rechnung wie Linas Zeile „Saison bei dir"
-      _gsMyFindsSaisonHtml() +
+      // (kx) Lina 18: was davon gerade Saison hat — dieselbe Rechnung wie Linas Zeile „Saison bei dir". F3: der Block entsteht
+      // NACH dem Laden, aus derselben Liste wie darunter — vorher sagte er bei leerem Spiegel „kein Fund" über einer vollen Liste
+      '<div id="gs-myfinds-saison"></div>' +
       '<div id="gs-myfinds-list" style="color:var(--muted);font-size:var(--fs-md);text-align:center;padding:18px 0;">⏳ Lade Funde…</div>' +
     '</div>';
   openModal('detail-modal');
   try {
     var finds = (window.gsMapFinds && typeof window.gsMapFinds.list === 'function') ? await window.gsMapFinds.list() : [];
     window._gsMyFindsRows = finds || [];
+    try { var _sEl = document.getElementById('gs-myfinds-saison'); if (_sEl) _sEl.innerHTML = _gsMyFindsSaisonHtml(finds || []); } catch(_){}
     var listEl = document.getElementById('gs-myfinds-list');
     if (!listEl) return;
     if (!finds || !finds.length){
@@ -89871,6 +89965,7 @@ function gsOnLogout() {
   // Die Vergleiche (Scanner 12/13) tragen das Foto der Person — es gehört ihr und liegt nur im Speicher (§3.6).
   try { _gsVglStand = null; _gsPilzVglStand = null; } catch(_){}
   try { window._gsLastScanB64 = null; window._gsLastScanMt = null; window._gsLastScanBilder = []; window._gsLetzterScan = null; } catch(_){}
+  try { window._gsFundeGeladen = null; window._gsMyFindsRows = []; } catch(_){}   // (kx) F3: die geladenen Funde (mit Ort) gehören der Person
   try { _scanChatHistory = []; _scanChatFuer = null; } catch(_){}
   try { var _sr = document.getElementById('scan-result'); if (_sr) { _sr.style.display = 'none'; _sr.innerHTML = ''; } } catch(_){}
 
@@ -94453,10 +94548,16 @@ function _gsLinaWetterZeile() {
 // ARTENLISTE, nie der getippte Name eines Fundes), die Marke der App, die Saison laut Artenliste und Monat und Jahr eines
 // eigenen Fundes — keine Koordinate, keine Notiz, kein Ortsname. Funde ohne eindeutige Art oder ohne Datum werden gezählt.
 // Ohne eigene Funde gibt es keine Zeile (wie bei „Funde auf deiner Karte").
-var GS_LINA_SAISON_FRAGE = /w(?:ä|ae)chs|wachsen|saison|sammel|gefunden|\bfund|draussen|draußen|\bwald|pilz|beere|\bgrow|season|forag|\bpick|pousse|cueill|champignon|cresc|stagion|raccogl|funghi|crece|temporada|recolect|\bsetas?\b/i;
-function _gsLinaSaisonZeile() {
+// F9: zu weit war „wächst" allein („Warum wächst meine Tomate nicht?") und „pilz" in jedem Wort („Pilzbefall"); zu eng ohne
+// essen, essbar, pflücken — gerade dort steht die Marke „giftig" der Zeile. Jetzt: „was/welche … wächst", Pilze als Wort, Essen.
+var GS_LINA_SAISON_FRAGE = /(?:was|welche[rsmn]?)\b[^?!.]{0,40}\bw(?:ä|ae|a)chs|saison|sammel|gefunden|\bfund|draussen|draußen|\bwald\b|\bpilze\b|\bpilz (?:sammeln|suchen|finden)|beere|essbar|\bessen\b|pflück|\bgrow(?:s|ing)?\b|season|forag|\bpick|\bedible\b|pousse|cueill|champignons?\b|comestible|cresc|stagion|raccogl|funghi|commestibil|crece|temporada|recolect|\bsetas?\b/i;
+var GS_LINA_SAISON_GIFT_NENNEN = 6;   // giftige Arten in „Ausserdem giftig" / „Später auch giftig" (der Rest gezählt)
+function _gsLinaSaisonZeile(frage) {
   var s = gsSaisonBeiDir();
+  // F3: nicht geladen ist nicht „kein Fund" — die Zeile sagt es, wenn danach gefragt wird
+  if (s && s.nichtGeladen) return GS_LINA_SAISON_FRAGE.test(String(frage || '')) ? 'Saison bei dir: nicht geprüft — deine Funde sind auf diesem Gerät noch nicht geladen (die Karte oder „Meine Funde“ lädt sie).' : '';
   if (!s || !s.gesamt) return '';
+  var giftListe = function (l) { return l.slice(0, GS_LINA_SAISON_GIFT_NENNEN).map(function (e) { return _gsLinaKurz(e.name, 30); }).join(', ') + (l.length > GS_LINA_SAISON_GIFT_NENNEN ? ' +' + (l.length - GS_LINA_SAISON_GIFT_NENNEN) + ' weitere giftige' : ''); };
   var M = gsMonate(false), monat = M[s.monat], teile = [];
   var marke = function (e) { return e.giftig ? 'giftig' : (e.pilz ? 'Pilz — nur nach Pilzkontrolle' : (e.sammelbar ? 'sammelbar' : 'nicht zum Sammeln')); };
   if (s.zustand === 'ok') {
@@ -94464,22 +94565,31 @@ function _gsLinaSaisonZeile() {
     teile.push('Saison bei dir (aus deinen Funden, jetzt ' + monat + '): ' + sicht.map(function (e) {
       var g = [marke(e)];
       if (e.ganzjaehrig) g.push('ganzjährig');
-      else if (e.saisonJetzt && e.saison) g.push('Saison ' + e.saison);
+      else if (e.saisonJetzt && e.saison) g.push('Saison ' + _gsLinaKurz(e.saison, 30));   // F9: gedeckelt
       if (e.fundJetzt != null) g.push('von dir gefunden im ' + monat + ' ' + e.fundJetzt);
       return _gsLinaKurz(e.name, 30) + ' (' + g.join('; ') + ')';
     }).join('; ') + (s.jetzt.length > sicht.length ? '; +' + (s.jetzt.length - sicht.length) + ' weitere' : '') + '.');
     // was der Deckel weglässt und giftig ist, steht trotzdem da — eine Warnung fällt nie unter „+N weitere"
     var giftWeg = s.jetzt.slice(GS_SAISON_NENNEN).filter(function (e) { return e.giftig; });
-    if (giftWeg.length) teile.push('Ausserdem giftig: ' + giftWeg.map(function (e) { return _gsLinaKurz(e.name, 30); }).join(', ') + '.');
+    if (giftWeg.length) teile.push('Ausserdem giftig: ' + giftListe(giftWeg) + '.');
   } else if (s.zustand === 'leer') teile.push('Saison bei dir (aus deinen Funden, jetzt ' + monat + '): keine Art hat gerade Saison.');
   else teile.push('Saison bei dir: nicht geprüft — ' + String(s.grund || '').replace(/[.。]\s*$/, '') + '.');
   if (s.spaeter.length) teile.push('Später: ' + s.spaeter.slice(0, 3).map(function (e) {
     return _gsLinaKurz(e.name, 30) + ' ab ' + M[e.ab] + (e.giftig ? ' (giftig)' : '');
   }).join('; ') + (s.spaeter.length > 3 ? '; +' + (s.spaeter.length - 3) + ' weitere' : '') + '.');
+  // F6: auch was unter „Später" der Deckel weglässt und giftig ist, steht da
+  var spGift = s.spaeter.slice(3).filter(function (e) { return e.giftig; });
+  if (spGift.length) teile.push('Später auch giftig: ' + giftListe(spGift) + '.');
   var nb = [];
   if (s.ohneArt.length) nb.push(s.ohneArt.length + (s.ohneArt.length === 1 ? ' Fund' : ' Funde') + ' ohne eindeutige Art'
     + (s.ohneArt.some(function (x) { return x.giftigerName; }) ? ' (darunter ein Name, den die Artenliste auch für eine giftige Art führt)' : ''));
   if (s.ohneDatum) nb.push(s.ohneDatum + (s.ohneDatum === 1 ? ' Fund' : ' Funde') + ' ohne Datum');
+  // F4: Arten ohne Saisonangabe — gezählt, die giftigen mit Namen
+  if (s.ohneSaison) {
+    var osg = s.ohneSaisonArten.filter(function (e) { return e.giftig; });
+    nb.push(s.ohneSaison + (s.ohneSaison === 1 ? ' Art' : ' Arten') + ' ohne Saisonangabe' + (osg.length ? ' (giftig: ' + giftListe(osg) + ')' : ''));
+  }
+  if (s.ohneHerkunft) nb.push(s.ohneHerkunft + ' ältere ' + (s.ohneHerkunft === 1 ? 'Eintrag' : 'Einträge') + ' ohne Herkunft');
   if (nb.length) teile.push('Nicht bekannt: ' + nb.join(', ') + '.');
   return teile.join(' ');
 }
@@ -94553,7 +94663,7 @@ function gsLinaEinblick(frageText) {
     // 8 · (kx) Lina 18: was davon gerade Saison hat (gsSaisonBeiDir). Fragt die Person nach Saison, Funden oder draussen,
     //     steht die Zeile VORN — sonst zuletzt, und sie fällt als erste, wenn der Einblick zu lang wird (_gsLinaDeckeln).
     try {
-      var sbd = _gsLinaSaisonZeile();
+      var sbd = _gsLinaSaisonZeile(frageText);
       if (sbd) { if (GS_LINA_SAISON_FRAGE.test(String(frageText || ''))) teile.unshift(sbd); else teile.push(sbd); }
     } catch (_) {}
     return _gsLinaDeckeln(teile, GS_LINA_EINBLICK_MAX);
@@ -94834,8 +94944,9 @@ function _gsLinaAktionLabel(act){
       case 'prefill_form': return (typeof openAddPlant === 'function') ? _gsSatz('🌱 Formular öffnen') : '';
       // Lina 17: die Beschriftung ist zugleich die Pruefung — ohne Gartenrezepte gibt es keinen Knopf (dafuer einen Satz)
       case 'open_garden_recipes': return (gsGartenRezepte().zustand === 'ok') ? _t('lina_rez_knopf', '🍲 Rezepte aus deinem Garten') : '';
-      // (kx) Lina 18: „Meine Funde" — nur, wenn es eigene Funde gibt (sonst ein Satz)
-      case 'open_my_finds': return (typeof gsOpenMyFinds === 'function' && gsSaisonBeiDir().gesamt > 0) ? _t('lina_funde_knopf', '📋 Deine Funde öffnen') : '';
+      // (kx) Lina 18: „Meine Funde" — mit eigenen Funden, und auch dann, wenn sie auf diesem Gerät noch nicht geladen sind
+      // (Gegenprüfung F3: der Spiegel ist nach dem Anmelden leer, „Meine Funde" lädt die Cloud); sonst ein Satz (_gsLinaAktionSatz)
+      case 'open_my_finds': { var sfk = gsSaisonBeiDir(); return (typeof gsOpenMyFinds === 'function' && (sfk.gesamt > 0 || sfk.nichtGeladen)) ? _t('lina_funde_knopf', '📋 Deine Funde öffnen') : ''; }
       case 'open_planner': {
         var pg = _gsLinaPlanerGarten(a.garden);
         return pg.garten ? _gsSatz('🧠 Beetplanung für „{1}“ öffnen', _gsLinaKartenText(pg.garten.name, 40)) : _t('lina_planer_knopf', '🧠 Beetplanung öffnen');

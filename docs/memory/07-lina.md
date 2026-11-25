@@ -220,6 +220,11 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
 3. **Linas Zeile** (`_gsLinaSaisonZeile`): Name aus der ARTENLISTE, Marke, Saison, Monat — nie eine Koordinate, eine Notiz oder ein
    getippter Name. Vorn nur bei einer Frage nach Saison (`GS_LINA_SAISON_FRAGE`), sonst zuletzt. Werkzeug `open_my_finds` → „Meine
    Funde" mit demselben Block. *(sensor_check „Lina 18", 19 Gegenproben)*
+4. **Seit der Gegenpruefung:** sammelbar und essbar nur, wenn JEDER Eintrag der Art und des Namens es traegt; `_gsFundArt` rechnet je
+   NAME einmal (Merker auf `DB.length` und `_gsLookalikeStand`, Index Name/Binom); ein leerer Spiegel ohne geladene Funde heisst
+   „noch nicht geladen" (`nichtGeladen`), „Meine Funde" rechnet aus seiner Liste und Lina danach auch (`_gsFundeGeladen`, solange der
+   Spiegel derselbe ist); ohne Saisonangabe „nicht geprueft" (die giftigen mit Namen); das Binom nur ganz; „Spaeter auch giftig"; ein
+   `cloud_…`-Eintrag ohne `user_id` hat keine Herkunft, bis die Karte ihn als eigenen erkennt. *(„Lina 18" (e)–(l), 21 Gegenproben)*
 
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 
