@@ -314,6 +314,11 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    hielt den Tab 6,5 s fest); „Nobody/No one can't eat it." ist eine Zusage; eine reine Ablehnung, die eine ANDERE Art
    nennt und eine giftige der Frage offen laesst, geht an die Basis (`_gsLinaAblehnungLaesstOffen`). Argumente der KI
    werden Feld fuer Feld kopiert, nie mit `Object.assign` („__proto__" setzt sonst den Prototyp).
+   Seit v33.93 ((kt)) liest der dritte Durchgang auch UEBER DIE SATZGRENZE: eine Echo-Frage mit giftiger Art und
+   Essen („Tollkirschen essen?") und danach eine Zustimmung („Kein Problem!") warnt (T1, das Essen ueber `KOST_V`,
+   nie das breite Ess-Wort); ein zustimmender Satz ohne eigene Art mit Rueckbezug („Sie ist essbar.", „Ihre Beeren
+   …") erbt die giftigen Arten des naechsten Satzes davor, der eine Art nennt (T2). Beide nur ohne Ablehnung
+   (`lehntAb`); ein Pflege-Satz erbt nichts.
 3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg.
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in

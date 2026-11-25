@@ -190,6 +190,11 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     oder ein „but"/„pero" dabei („You can't eat them raw, but boiled they're safe."), warnt die Antwort wie auf main. Ein „Ja" ohne
     Ess-Wort zählt nur Arten, die die Frage ganz nennt (M1: „Petersilie" nennt nicht die Hunds-Petersilie), und eine Absage ohne
     Ess-Wort hebt es auf (M2). Gegen main: Kreuzprodukt en/es/it „nur main" 0, M1 über 2'826 harmlose Namen 0.
+15d. ✅ v33.93 (`sensor_check` „Lina 21 · Über die Satzgrenze (kt)", Hold-out zu (ko)) — **Eine Zusage im nächsten Satz blieb
+    still.** „Tollkirschen essen? Kein Problem!" und „Die Tollkirsche wächst am Waldrand. Sie ist essbar." warnten bei 1 von 312
+    giftigen Namen. Jetzt kennt der dritte Durchgang die Echo-Frage (T1) und den Rückbezug (T2) — 311 bis 312 von 312; die Still-Vorlagen
+    bleiben still, und harmlose Namen warnen nur dort, wo schon die Basis warnt. Gegen (kv): „nur (kv)“ 0 in Orakel, Garten-Orakel,
+    Korpus und Kreuzprodukt.
 16. ✅ v33.85 (`sensor_check` „Lina 16 · Abhaken, Tagebuch, Schädling, Beet", Paket 1 „Next Level Aktionen", (kp)) — **Lina
     konnte nichts eintragen, was die Person getan hat.** „Habe gegossen!" blieb ein Satz im Chat; ins Tagebuch einer Pflanze,
     einen Schädling notieren, eine Pflanzung entfernen oder umziehen ging nur von Hand. Jetzt schlägt Lina es als KARTE unter der

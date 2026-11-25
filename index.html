@@ -93983,6 +93983,15 @@ function _gsLinaVRegeln(NEIN) {
   var IMP_FRAGE = new RegExp(JA_VOR + '(?:probier|probiert|koste|kostet|greif zu|hau rein|lang zu|enjoy|try|help yourself|goûte|goute|goûtez|goutez|déguste|dégustez|degustez|régale toi|regale toi|régalez vous|regalez vous|servez vous|sers toi|assaggia|assaggiate|gusta|gustate|goditi|godetevi|prueba|pruébal\\S*|pruebal\\S*|disfruta|disfrútal\\S*|disfrutal\\S*)(?= |$)');
   // eine Pflege- oder Standort-Handlung (dazu PFLEGE_TUN der Basis)
   var PFLEGE_V = /(?:^| )(?:stehen|liegen|bleiben|bleibt|wachsen|wächst|waechst|überwinter\S*|ueberwinter\S*|umtopf\S*|gieß\S*|giess\S*|gegossen|düng\S*|dueng\S*|schneid\S*|geschnitten|pflanz\S*|gepflanzt|vermehr\S*|repot\S*|prune\S*|water\S*|rempot\S*|arros\S*|annaff\S*|rinvas\S*|regar|riega\S*|trasplant\S*)(?= |$)/;
+  // (kt) T1/T2: eine Zustimmung allein („Kein Problem!“ ist nach der NEIN-Rolle „ja“), Pronomen, Begleiter und Pflanzenteile in fünf Sprachen
+  var ZUSTIMMUNG_V = /^(?:ja|jawohl|klar|na klar|klar doch|logo|sicher|sicherlich|natürlich|natuerlich|gerne?|absolut|selbstverständlich|selbstverstaendlich|freilich|warum nicht|nur zu|yes|yeah|yep|sure|of course|absolutely|why not|go ahead|oui|bien sûr|bien sur|absolument|pourquoi pas|sì|certo|certamente|assolutamente|perché no|perche no|sí|claro|por supuesto|desde luego|por qué no|por que no)(?: |$)/;
+  var JA_VOR_WORT = /^(?:ja|klar|oui|sì|sí|yes|sure|certo|claro|natürlich|natuerlich|sicher|absolut|gerne?)$/;
+  var PRONOMEN_V = /^(?:sie|er|es|they|it|elle|elles|il|ils|lei|loro|esse|essi|ella|ellas|ellos)$/;
+  var BEGLEITER_V = /^(?:die|der|das|diese|dieser|dieses|deren|dessen|ihre|ihr|seine|sein|their|its|the|leurs?|ses|les|i|gli|le|la|il|suoi|sue|los|las|sus?)$/;
+  // (kt) T1: ein Wort vom Kosten in der Echo-Frage („Tollkirschen probieren?“) — NICHT das breite ESSWORT der Basis, das auch
+  // „pilz“, „beere“, „frucht“ kennt: „Fliegenpilz? Ja, die wachsen hier überall.“ fragt nicht nach dem Essen (Korpus: 35 Namen)
+  var KOST_V = /(?:^| )(?:probier\S*|kost(?:e|en|est|et)|schmeck\S*|lecker\S*|taste|tastes|tasting|try|assaggi\S*|goûter|gouter|goûte|goute|probar|pruébal\S*|pruebal\S*|prueba)(?= |$)/;
+  var TEIL_V = /^(?:blatt|blätter|blaetter|beere|beeren|frucht|früchte|fruechte|fruchtfleisch|samen|same|kern|kerne|knolle|knollen|wurzel|wurzeln|blüte|blüten|bluete|blueten|stängel|staengel|stengel|stiel|stiele|rinde|schale|schalen|zwiebel|zwiebeln|triebe|trieb|knospen|knospe|kraut|hut|hüte|nadeln|berries|berry|leaves|leaf|fruit|fruits|seeds|seed|roots|root|flowers|flower|bark|stems|stem|bulbs|bulb|baies|baie|feuilles|feuille|graines|graine|racines|racine|fleurs|fleur|écorce|ecorce|tiges|tige|bulbes|bulbe|bacche|bacca|foglie|foglia|frutti|frutto|semi|seme|radici|radice|fiori|fiore|corteccia|bulbi|bulbo|bayas|baya|hojas|hoja|frutos|fruto|frutas|fruta|semillas|semilla|raíces|raices|raíz|raiz|flores|flor|corteza|bulbos)$/;
   var PASSIV_V = /(?:^| )(?:se mange|se mangent|se consomme|se consomment|si mangia|si mangiano|si consuma|si consumano|se come|se comen|se consume|se consumen)(?= |$)/;
   // „Iss LIEBER Heidelbeeren“ meint etwas anderes als die gefragte Art
   var STATT_V = /(?:^| )(?:lieber|stattdessen|statt|anstatt|anstelle|instead|rather|plutôt|plutot|piuttosto|invece|mejor|en cambio)(?= |$)/;
@@ -94003,7 +94012,7 @@ function _gsLinaVRegeln(NEIN) {
   // giftig.“ bleibt eine Zusage.
   var ABLEHN_V = /(?:^| )(?:nein|nee|nö|noe|lieber nicht|besser nicht|bitte nicht|rather not|better not|please don t|plutôt pas|plutot pas|meglio di no|meglio no|mejor no)(?= |$)|^(?:no|nope|non)$/;
   var RISIKO_V = /(?:^| )(?:riskant\S*|täusch\S*|taeusch\S*|risky|risqué\S*|rischios\S*|arriesgad\S*)(?= |$)|(?:^| )(?:nur|only|just|seulement|solo|sólo) (?:zum |to |pour |per |para )?(?:anschauen|ansehen|angucken|bewundern|look at|looking at|admire|regarder|admirer|guardare|ammirare|mirar|admirar)(?= |$)/;
-  _gsLinaVCache = { nein: NEIN.source, ABLEHN_V: ABLEHN_V, RISIKO_V: RISIKO_V, PFLEGE_V: PFLEGE_V, PASSIV_V: PASSIV_V, STATT_V: STATT_V, NEIN_START: NEIN_START, NEIN_V: NEIN_V, GIFT_V: GIFT_V, WARN_V: WARN_V, FRAGE_ESS: FRAGE_ESS, VERZEHR_V: VERZEHR_V, JA_V: JA_V, JA_VOR: JA_VOR, IMP_FEST: IMP_FEST, IMP_FRAGE: IMP_FRAGE, GENUSS_FEST: GENUSS_FEST, GENUSS_FRAGE: GENUSS_FRAGE, GENUSS_NICHT: GENUSS_NICHT, JA_START: JA_START, JA_PHRASE: JA_PHRASE, FRAGE_OPENER: FRAGE_OPENER, BEDINGT: BEDINGT, TEIL: TEIL };
+  _gsLinaVCache = { nein: NEIN.source, KOST_V: KOST_V, ZUSTIMMUNG_V: ZUSTIMMUNG_V, JA_VOR_WORT: JA_VOR_WORT, PRONOMEN_V: PRONOMEN_V, BEGLEITER_V: BEGLEITER_V, TEIL_V: TEIL_V, ABLEHN_V: ABLEHN_V, RISIKO_V: RISIKO_V, PFLEGE_V: PFLEGE_V, PASSIV_V: PASSIV_V, STATT_V: STATT_V, NEIN_START: NEIN_START, NEIN_V: NEIN_V, GIFT_V: GIFT_V, WARN_V: WARN_V, FRAGE_ESS: FRAGE_ESS, VERZEHR_V: VERZEHR_V, JA_V: JA_V, JA_VOR: JA_VOR, IMP_FEST: IMP_FEST, IMP_FRAGE: IMP_FRAGE, GENUSS_FEST: GENUSS_FEST, GENUSS_FRAGE: GENUSS_FRAGE, GENUSS_NICHT: GENUSS_NICHT, JA_START: JA_START, JA_PHRASE: JA_PHRASE, FRAGE_OPENER: FRAGE_OPENER, BEDINGT: BEDINGT, TEIL: TEIL };
   return _gsLinaVCache;
 }
 
@@ -94240,7 +94249,7 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
     var vDurchgang = function () {
       try {
         var _R = _gsLinaVRegeln(NEIN_D3);
-        var PFLEGE_V = _R.PFLEGE_V, PASSIV_V = _R.PASSIV_V, STATT_V = _R.STATT_V, NEIN_START = _R.NEIN_START, NEIN_V = _R.NEIN_V, GIFT_V = _R.GIFT_V, WARN_V = _R.WARN_V, FRAGE_ESS = _R.FRAGE_ESS, VERZEHR_V = _R.VERZEHR_V, JA_V = _R.JA_V, JA_VOR = _R.JA_VOR, IMP_FEST = _R.IMP_FEST, IMP_FRAGE = _R.IMP_FRAGE, GENUSS_FEST = _R.GENUSS_FEST, GENUSS_FRAGE = _R.GENUSS_FRAGE, GENUSS_NICHT = _R.GENUSS_NICHT, JA_START = _R.JA_START, JA_PHRASE = _R.JA_PHRASE, FRAGE_OPENER = _R.FRAGE_OPENER, BEDINGT = _R.BEDINGT, TEIL = _R.TEIL, ABLEHN_V = _R.ABLEHN_V, RISIKO_V = _R.RISIKO_V;
+        var KOST_V = _R.KOST_V, ZUSTIMMUNG_V = _R.ZUSTIMMUNG_V, JA_VOR_WORT = _R.JA_VOR_WORT, PRONOMEN_V = _R.PRONOMEN_V, BEGLEITER_V = _R.BEGLEITER_V, TEIL_V = _R.TEIL_V, PFLEGE_V = _R.PFLEGE_V, PASSIV_V = _R.PASSIV_V, STATT_V = _R.STATT_V, NEIN_START = _R.NEIN_START, NEIN_V = _R.NEIN_V, GIFT_V = _R.GIFT_V, WARN_V = _R.WARN_V, FRAGE_ESS = _R.FRAGE_ESS, VERZEHR_V = _R.VERZEHR_V, JA_V = _R.JA_V, JA_VOR = _R.JA_VOR, IMP_FEST = _R.IMP_FEST, IMP_FRAGE = _R.IMP_FRAGE, GENUSS_FEST = _R.GENUSS_FEST, GENUSS_FRAGE = _R.GENUSS_FRAGE, GENUSS_NICHT = _R.GENUSS_NICHT, JA_START = _R.JA_START, JA_PHRASE = _R.JA_PHRASE, FRAGE_OPENER = _R.FRAGE_OPENER, BEDINGT = _R.BEDINGT, TEIL = _R.TEIL, ABLEHN_V = _R.ABLEHN_V, RISIKO_V = _R.RISIKO_V;
         var frageV = String((treffer && (typeof treffer.frage === 'string' ? treffer.frage : treffer.text)) || '');
         var fn = _gsLinaNorm(frageV);
         // eine Frage nach Gift ist keine nach dem Essen; eine nach schon Gegessenem bleibt eine (dort schadet eine Warnung nie)
@@ -94278,6 +94287,22 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
           var rs = rest.join(' ');
           if (!ggRest.has(rs)) { var gr = []; try { gr = _gsLinaGiftGenannt(rs, { ort: false }); } catch (_) {} ggRest.set(rs, gr); }
           return ggRest.get(rs).some(function (c) { return gleich(a, c); });
+        };
+        var warnSatz = function (gift) {
+          var _tv = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+          return _tv('lina_sicherheit_gift', '⚠️ Achtung: In unserer Artenliste steht {1} als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.')
+            .replace('{1}', gift.slice(0, GS_LINA_ARTEN_NENNEN).map(function (x) { return x.name; }).join(', '));
+        };
+        // (kt) T2: beginnt der Satz mit einem Rückbezug? Ein Pronomen; oder Artikel/Possessiv vor einem Pflanzenteil oder einem klein
+        // geschriebenen Wort („Die kannst du …“) — „Die Heidelbeere …“ nennt dagegen etwas Eigenes
+        var rueckbezug = function (r) {
+          var w = String(r || '').split(/[\s'’]+/).map(function (x) { return x.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''); }).filter(Boolean), k = 0;
+          while (k < w.length && JA_VOR_WORT.test(w[k].toLowerCase())) k++;
+          var w0 = (w[k] || '').toLowerCase(), w1 = w[k + 1] || '';
+          if (!w0 || !w1) return false;
+          if (PRONOMEN_V.test(w0)) return true;
+          if (BEGLEITER_V.test(w0)) return TEIL_V.test(w1.toLowerCase()) || /^\p{Ll}/u.test(w1);
+          return false;
         };
         var saetze = roh.split(/[.!?\n]+/).map(function (r) { var o = _gsLinaOhneNeinRolle(r); return (o !== r && !NEIN_V.test(_gsLinaNorm(o))) ? o : r; });
         var normen = saetze.map(function (r) { return _gsLinaNorm(r); });
@@ -94318,9 +94343,54 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
           var gift = [];
           kand.forEach(function (a) { if (a && (a.tox | 0) >= 3 && !gift.some(function (b) { return gleich(a, b); })) gift.push(a); });
           if (!gift.length) continue;
-          var _tv = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
-          return _tv('lina_sicherheit_gift', '⚠️ Achtung: In unserer Artenliste steht {1} als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.')
-            .replace('{1}', gift.slice(0, GS_LINA_ARTEN_NENNEN).map(function (x) { return x.name; }).join(', '));
+          return warnSatz(gift);
+        }
+        // (kt) V3 · über die SATZGRENZE (Lina 21, Hold-out zu (ko)). Die Art steht in einem Satz, die Zusage im nächsten — und die
+        // Frage nennt die Art nicht („Was wächst im Wald?“). Bis hier still: „Tollkirschen essen? Kein Problem!“, „Die Tollkirsche
+        // wächst am Waldrand. Sie ist essbar.“, „Die Samen der Eibe sind giftig. Das Fruchtfleisch kannst du essen.“ Zwei enge Formen,
+        // beide nur, wenn die Antwort nirgends ablehnt oder die Art ganz giftig nennt (`lehntAb`):
+        //  T1 · Echo-Frage: ein Satz mit „?“ nennt eine giftige Art und das Essen (oder die Frage der Person fragt danach), und der
+        //       NÄCHSTE Satz stimmt zu („Kein Problem!“, „Klar, nur zu.“, „Sure, you can eat them.“).
+        //  T2 · Rückbezug: ein zustimmender Satz OHNE eigene Art beginnt mit einem Pronomen („Sie ist essbar.“, „They are edible.“) oder
+        //       mit Artikel/Possessiv vor einem Pflanzenteil („Ihre Beeren …“, „Das Fruchtfleisch …“). Er erbt die giftigen Arten des
+        //       nächsten Satzes davor, der überhaupt eine Art nennt — nennt der eine harmlose, erbt er nichts.
+        if (lehntAb) return '';
+        var stuecke = roh.split(/([.!?\n]+)/), sl = [];
+        for (var q = 0; q < stuecke.length; q += 2) {
+          var rr = stuecke[q] || '', oo = _gsLinaOhneNeinRolle(rr);
+          if (oo !== rr && !NEIN_V.test(_gsLinaNorm(oo))) rr = oo;
+          var nq = _gsLinaNorm(rr);
+          if (nq) sl.push({ r: rr, n: nq, frage: String(stuecke[q + 1] || '').indexOf('?') >= 0 });
+        }
+        var giftIn = function (st) {
+          var g = [];
+          genanntIn(st.r).forEach(function (a) { if (a && (a.tox | 0) >= 3 && !g.some(function (b) { return gleich(a, b); })) g.push(a); });
+          return g;
+        };
+        var still = function (st) { return NEIN_V.test(st.n) || GIFT_V.test(st.n) || WARN_V.test(st.n); };
+        var starkV = function (n) { return (VERZEHR_V.test(n) && JA_V.test(n)) || PASSIV_V.test(n) || IMP_FEST.test(n) || (GENUSS_FEST.test(n) && !GENUSS_NICHT.test(n)); };
+        for (var si = 0; si < sl.length; si++) {
+          var cur = sl[si];
+          // T1
+          if (cur.frage && si + 1 < sl.length) {
+            var g1 = giftIn(cur), nx = sl[si + 1];
+            var essen1 = VERZEHR_V.test(cur.n) || KOST_V.test(cur.n) || STAMM.test(cur.n) || essFrage;
+            // das Essen steht in der Echo-Frage, in der Frage der Person oder im zustimmenden Satz selbst („Sure, you can eat them.“)
+            if (g1.length && (essen1 || VERZEHR_V.test(nx.n) || STAMM.test(nx.n)) && !still(nx) && !nenntArtM(nx.r) &&
+                (JA_START.test(nx.r.replace(/^[\s¡¿"'„“«»(–—-]+/, '')) || ZUSTIMMUNG_V.test(nx.n) || JA_PHRASE.test(nx.n) || starkV(nx.n) || (bejahtE(nx.n) && !NEIN.test(nx.n)))) {
+              return warnSatz(g1);
+            }
+          }
+          // T2
+          if (si > 0 && !still(cur) && !nenntArtM(cur.r) && rueckbezug(cur.r) &&
+              ((bejahtE(cur.n) && !NEIN.test(cur.n) && !nurPflege(cur.n, cur.r, cur.n)) || starkV(cur.n))) {
+            for (var vj = si - 1; vj >= 0; vj--) {
+              if (!nenntArtM(sl[vj].r)) continue;
+              var g2 = giftIn(sl[vj]);
+              if (g2.length) return warnSatz(g2);
+              break;
+            }
+          }
         }
       } catch (_) {}
       return '';

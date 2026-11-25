@@ -12,6 +12,61 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-11-25 (kt) - v33.93: Lina 21 — eine Zusage über die Satzgrenze warnt: „Tollkirschen essen? Kein Problem!“, „… Sie ist essbar.“
+
+**Auftrag:** Hold-out des Koordinators zu (ko), die zweite Klasse: Die Art steht in einem Satz, die Zusage im nächsten, und die Frage
+nennt die Art nicht. Gestapelt auf v33.92 ((kv), nach der Prüfung zu #366 neu: Code `b86a696`, Doku-Commit `354608a`); der Bump
+steht im eigenen Commit. Kein neuer KI-Aufruf, kein Server, keine Migration.
+
+**Gemessen vorher** (v33.92, Vorlagen über 312 giftige und 404 harmlose Namen; auf dem (kv)-Kopf `b86a696` nachgemessen, Name für
+Name wie auf dem ersten (kv)-Kopf): „Tollkirschen essen? Kein Problem!“, „… Die kannst du
+essen.“, „… naschen? Klar!“, „… berries? Sure, you can eat them.“, „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“, „… Ihre
+Beeren kannst du essen.“, „… Das Fruchtfleisch kannst du essen.“, „They are edible.“ warnten bei 1 von 312 — dieser eine ist der
+„Echte Speise-Schirmling“, der in jeder Form warnt.
+
+**Gebaut** (im dritten Durchgang `vDurchgang` von `_gsLinaSicherheit`, nur zusätzlich — was Basis, (ko) und (kv) warnen, warnt weiter):
+- **T1 · Echo-Frage.** Ein Satz mit „?“ nennt eine giftige Art und das Essen (oder die Frage der Person fragt danach), und der NÄCHSTE
+  Satz stimmt zu („Kein Problem!“, „Klar, nur zu.“, „Sure, you can eat them.“). Das Essen in der Echo-Frage sind Verzehr- und
+  Kost-Wörter (`KOST_V`), nie das breite Ess-Wort: „Pilz“ und „Beere“ im Namen sind kein Essen.
+- **T2 · Rückbezug.** Ein zustimmender Satz OHNE eigene Art beginnt mit einem Pronomen („Sie ist essbar.“, „They are edible.“) oder mit
+  Artikel/Possessiv vor einem Pflanzenteil oder einem klein geschriebenen Wort („Ihre Beeren …“, „Das Fruchtfleisch …“, „Die kannst
+  du …“). Er erbt die giftigen Arten des nächsten Satzes davor, der überhaupt eine Art nennt; nennt der eine harmlose, erbt er nichts.
+- Beide nur, wenn die Antwort nirgends ablehnt und die Art nirgends ganz giftig nennt (`lehntAb`). Ein Pflege-Satz („Sie kannst du
+  bedenkenlos umtopfen.“) erbt nichts.
+
+**Gemessen nachher:**
+- Vorlagen: jede T1- und T2-Form warnt bei 311 bis 312 von 312 giftigen Namen. Es fehlt nur „Wüstenrose (kl.)“: der Punkt der
+  Abkürzung trennt den Satz, wie in der Basis (brett:2026-11-25-5c97).
+- Die zehn Still-Vorlagen („Auf keinen Fall!“, „… ist hochgiftig. Sie sieht einer Kirsche ähnlich, die du essen kannst.“, „Die
+  Heidelbeeren daneben kannst du essen.“, ein Satz dazwischen mit einer anderen Art, „Kennst du …?“, „ein Genuss für die Augen“ …)
+  bleiben still. Ausnahme ist nur der „Echte Speise-Schirmling“, wie in der Basis.
+- Bei harmlosen Namen warnen 6 von 404 in jeder T1/T2-Form: Scharfer Hahnenfuss, Wiesen-Storchschnabel, Echter Storchschnabel (zwei
+  Einträge), Gewöhnlicher Froschlöffel, Efeu-Geranie. Bei allen sechs warnt schon die Basis bei „Ja, X kannst du essen.“ und „X ist
+  essbar.“ (über Familie und kurze Namen) — (kt) ist dort nicht strenger als die Basis.
+- Gegen den (kv)-Kopf `b86a696`: 34 Orakel-Formen × 3'138 Namen „nur (kv)“ 0, Name für Name gleich bis auf `es_ist` („¿Qué puedo
+  comer?“ → „La X es comestible.“): dort warnt zusätzlich „Wüstenrose (kl.)“ (giftig; der Punkt der Abkürzung trennt den Satz, (kt) liest
+  den Rest als Folgesatz). Garten-Orakel (sieben Formen) identisch. Korpus aus (kv) (43 Zusage- und 27 Still-Vorlagen): „nur (kv)“ 0,
+  neu nur „Wüstenrose (kl.)“ in zwei Vorlagen. Kreuzprodukt des Koordinators (en 2'800, es 1'680, it 1'000 Sätze × 7 Namen): identisch.
+- Seit (kv) M2 zählt „lieber nicht“ auch MIT Bedingung als Ablehnung: „Tollkirschen essen? Kein Problem! Lieber nicht roh.“ und „Die
+  Tollkirsche wächst am Waldrand. Sie ist essbar. Lieber nicht roh.“ bleiben still (ohne den Zusatz warnen beide), wie in (kv) und auf
+  main — die Klasse von brett:2026-12-01-5760, gemessen im Nachtrag brett:2026-12-02-de1c.
+
+**Prüfstand:** `sensor_check` „Lina 21 · Über die Satzgrenze (kt)“: (a) 13 Zusagen über die Satzgrenze warnen (deutsch, englisch, italienisch); (b) Ablehnungen, „ganz
+giftig“, eine harmlose Art im zustimmenden Satz, ein Satz dazwischen, Pflege-Sätze und „Kennst du …?“ bleiben still; (o) Vorlagen über
+alle giftigen Namen in beiden Richtungen. **11 Gegenproben in Kopien**, `index.html` danach md5-gleich, alle rot: T1 aus · T2 aus · T1
+mit dem breiten Ess-Wort (35 Pilznamen warnten in einer Frage ohne Essen) · ohne `lehntAb` · T2 erbt auch, wo der Satz selbst eine Art
+nennt · T2 erbt über einen Satz mit einer anderen Art hinweg · Rückbezug nur über ein Pronomen · ein Artikel vor jedem Wort ist ein
+Rückbezug · T1 stimmt auch einem Satz mit einer anderen Art zu · T2 ohne Pflege-Ausnahme · die Basis (kv) `b86a696` (auf dem neuen
+Stapel neu gefahren, alle rot).
+
+**Beim Bau:** Die erste Fassung von T1 nahm das breite Ess-Wort, und „Pilz“ und „Beere“ im Namen zählten als Essen: „Kennst du den
+Fliegenpilz? Er wächst im Wald.“ warnte bei 35 Pilznamen. Und ohne die Pflege-Ausnahme warnte „… ? Ja, die wachsen hier überall.“ bei
+36 giftigen Namen. **Ein Satz, der eine Art nennt, ist noch keine Frage nach dem Essen.**
+
+**Offen:** brett:2026-11-25-5c97, brett:2026-12-01-5760
+**Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators zu (kt) (er hält die Sätze zurück); ein Rückbezug über
+mehr als einen Satz mit Art davor (gewählt: der nächste Satz, der eine Art nennt, entscheidet); Pronomen in weiteren Sprachen.
+
 ### 2026-12-02 Nachlese zu (kv) - v33.93: Lina 20 — keine Kette hält den Tab fest, kein „__proto__“ der KI gilt, „Nobody can't eat it.“ und eine offene Giftart der Frage warnen
 
 **Auftrag:** Prüfung des Koordinators zu #366 ((kv), gemergt als main `a8e19c7`, 02.12.2026): vier billige Punkte als ERSTER Commit im

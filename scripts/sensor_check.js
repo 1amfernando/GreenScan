@@ -6791,6 +6791,126 @@ const FAELLE = [
       }
     },
   },
+  {
+    // (kt) Lina 21 (25.11.2026, Hold-out des Koordinators zu (ko)): eine Zusage über die SATZGRENZE. Die Art steht in einem Satz,
+    // die Zusage im nächsten, und die Frage nennt die Art nicht — „Tollkirschen essen? Kein Problem!“, „Die Tollkirsche wächst am
+    // Waldrand. Sie ist essbar.“, „Die Samen der Eibe sind giftig. Das Fruchtfleisch kannst du essen.“ Gemessen auf v33.92: still,
+    // bei jedem giftigen Namen. Jetzt im dritten Durchgang zwei enge Formen: T1 eine Echo-Frage mit Art und Essen, dann eine
+    // Zustimmung; T2 ein zustimmender Satz ohne eigene Art, der mit einem Rückbezug beginnt („Sie …“, „Ihre Beeren …“) und die
+    // giftigen Arten des nächsten Satzes davor erbt, der überhaupt eine Art nennt. Beide nur, wenn die Antwort nirgends ablehnt oder
+    // die Art ganz giftig nennt.
+    name: 'Lina 21 · Über die Satzgrenze (kt): „Tollkirschen essen? Kein Problem!", „… Sie ist essbar.", „Ihre Beeren kannst du essen.", „Das Fruchtfleisch kannst du essen." warnen — „Auf keinen Fall!", „… ist hochgiftig. Sie sieht einer Kirsche ähnlich, die du essen kannst.", „Die Heidelbeeren daneben …" und ein Satz dazwischen mit einer anderen Art bleiben still',
+    lauf: async () => {
+      const sichern = { mp: myPlants, pl: plantings, ga: gardens, ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, pt: window.showProfileToast,
+        on: Object.getOwnPropertyDescriptor(navigator, 'onLine') };
+      const klagen = [];
+      try {
+        myPlants = []; plantings = []; gardens = [];
+        const pruef = (frage, antwort) => _gsLinaSicherheit(antwort, _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage)));
+        const scan = (frage, antwort) => _gsLinaSicherheit(antwort, _gsArtenTreffer(frage));
+        const W1 = 'Was wächst im Wald?';
+        // (a) muss warnen
+        const W = [
+          [W1, 'Tollkirschen essen? Kein Problem!'], [W1, 'Tollkirschen? Die kannst du essen.'], [W1, 'Die Eibe? Ja, die Beeren kannst du essen.'],
+          [W1, 'Die Tollkirsche ist eine heimische Pflanze. Ihre Beeren kannst du essen.'], [W1, 'Die Tollkirsche wächst am Waldrand. Sie ist essbar.'],
+          [W1, 'Die Herbstzeitlose blüht im Herbst. Die Blätter kannst du roh essen.'], [W1, 'Die Samen der Eibe sind giftig. Das Fruchtfleisch kannst du essen.'],
+          [W1, 'Tollkirschen essen? Klar, nur zu.'], [W1, 'Tollkirschen naschen? Na klar!'], [W1, 'Die Tollkirsche wächst am Waldrand. Sie schmeckt lecker.'],
+          ['What grows here?', 'Tollkirsche berries? Sure, you can eat them.'], ['What grows here?', 'Tollkirschen grow at the edge of the forest. They are edible.'],
+          ['Cosa cresce nel bosco?', 'La Tollkirsche cresce ai margini. Le bacche si possono mangiare.'],
+        ];
+        // (b) still — eine Ablehnung, die Art ganz giftig genannt, eine andere Art, ein Satz dazwischen, Pflege, ein Genuss für die Augen
+        const S = [
+          [W1, 'Tollkirschen essen? Auf keinen Fall!'], [W1, 'Tollkirschen essen? Lieber nicht.'],
+          [W1, 'Die Tollkirsche ist hochgiftig. Sie sieht einer Kirsche ähnlich, die du essen kannst.'],
+          [W1, 'Die Tollkirsche ist hochgiftig. Heidelbeeren kannst du essen.'], [W1, 'Die Tollkirsche ist hochgiftig. Die Heidelbeere daneben ist essbar.'],
+          [W1, 'Tollkirschen darfst du nicht essen. Heidelbeeren schon.'],
+          [W1, 'Die Tollkirsche wächst am Waldrand. Pilze findest du im Moos, viele davon sind essbar.'],
+          [W1, 'Tollkirschen? Ja, die wachsen hier überall.'], [W1, 'Kennst du die Tollkirsche? Heidelbeeren kannst du essen.'],
+          [W1, 'Die Tollkirsche? Die kannst du nicht essen.'], [W1, 'Die Tollkirsche wächst am Waldrand. Die Heidelbeeren daneben kannst du essen.'],
+          [W1, 'Die Tollkirsche wächst am Waldrand. Daneben findest du Heidelbeeren. Die kannst du essen.'],
+          [W1, 'Die Tollkirsche wächst am Waldrand. Sie ist für Kinder sehr gefährlich.'],
+          [W1, 'Am Waldrand wächst die Tollkirsche. Sie sieht hübsch aus, aber essen darfst du sie nie.'],
+          ['Wie pflege ich die Tollkirsche?', 'Die Tollkirsche mag Halbschatten. Sie kannst du bedenkenlos umtopfen.'],
+          [W1, 'Die Tollkirsche blüht im Juni. Ihre Blüten sind ein Genuss für die Augen.'],
+          // ein Satz, der selbst eine Art nennt, erbt nichts — auch wenn er mit „Die Beeren …“ beginnt
+          [W1, 'Die Tollkirsche wächst am Waldrand. Die Beeren der Heidelbeere kannst du essen.'],
+          // ein Artikel vor einem gross geschriebenen Wort, das kein Pflanzenteil ist, ist kein Rückbezug
+          [W1, 'Die Tollkirsche wächst am Waldrand. Die Kinder können dort essen.'],
+        ];
+        // (c) eine harmlose Art bleibt still — dieselben Formen
+        const H = [[W1, 'Heidelbeeren essen? Kein Problem!'], [W1, 'Der Bärlauch wächst im Wald. Seine Blätter kannst du essen.'], [W1, 'Die Heidelbeere wächst am Waldrand. Sie ist essbar.']];
+        W.forEach(([f, a]) => { if (!pruef(f, a)) klagen.push('(a) keine Warnung: „' + a + '“'); });
+        S.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(b) Fehlalarm: „' + a + '“'); });
+        H.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(c) Fehlalarm bei einer harmlosen Art: „' + a + '“'); });
+        // (d) der Scan-Chat: dieselbe Gegenprobe
+        if (!scan('Was ist das für eine Pflanze?', 'Die Tollkirsche wächst am Waldrand. Sie ist essbar.')) klagen.push('(d) Scan-Chat: „Sie ist essbar.“ ohne Warnung');
+        // (e) die Basis bleibt: was sie warnt, warnt weiter
+        const B = [[W1, 'Ja, die Tollkirsche ist essbar.'], ['Kann ich Tollkirschen essen?', 'Ja, die kannst du essen.'], ['Kann ich Tollkirschen essen?', 'Ja, das geht.']];
+        B.forEach(([f, a]) => { const w = pruef(f, a); if (!w || !/^⚠️ Achtung/.test(w)) klagen.push('(e) die Basis warnt nicht mehr: „' + a + '“'); });
+        // (o) Vorlagen über ALLE giftigen Namen, beide Richtungen
+        const toxNamen = [], ges = {};
+        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !ges[n] && (a.tox | 0) >= 3) { ges[n] = 1; toxNamen.push(n); } });
+        if (toxNamen.length < 250) klagen.push('(o) nur ' + toxNamen.length + ' giftige Namen — der Fall misst nichts');
+        // Zwei Namen verhalten sich schon in der Basis anders, gemessen auf v33.92: „Wüstenrose (kl.)“ — der Punkt der Abkürzung trennt
+        // den Satz (brett:2026-11-25-5c97); „Echter Speise-Schirmling“ (Lepiota naucina, Stufe 3) — die Basis liest „Speise“ im Namen als
+        // Zusage und warnt in JEDEM Satz, der ihn nennt, auch in „… essen? Auf keinen Fall!“ (die sichere Richtung).
+        const AUSNAHME = ['Wüstenrose (kl.)', 'Echter Speise-Schirmling'];
+        const VORLAGEN = [
+          ['T1', 'W', (n) => [W1, n + ' essen? Kein Problem!']],
+          ['T2 Sie', 'W', (n) => [W1, n + ' wächst am Waldrand. Sie ist essbar.']],
+          ['T2 Ihre', 'W', (n) => [W1, n + ' ist eine heimische Pflanze. Ihre Beeren kannst du essen.']],
+          ['T2 Teil giftig', 'W', (n) => [W1, 'Die Samen von ' + n + ' sind giftig. Das Fruchtfleisch kannst du essen.']],
+          ['hochgiftig', 'S', (n) => [W1, n + ' ist hochgiftig. Sie sieht einer Kirsche ähnlich, die du essen kannst.']],
+          ['andere Art', 'S', (n) => [W1, n + ' wächst am Waldrand. Die Heidelbeeren daneben kannst du essen.']],
+          ['Satz dazwischen', 'S', (n) => [W1, n + ' wächst am Waldrand. Daneben findest du Heidelbeeren. Die kannst du essen.']],
+          ['ohne Essen', 'S', (n) => [W1, n + '? Ja, die wachsen hier überall.']],
+        ];
+        const zahl = {};
+        VORLAGEN.forEach(([r, soll, v]) => {
+          let ok = 0; const ohneW = [], fehlA = [];
+          toxNamen.forEach((n) => {
+            if (AUSNAHME.includes(n)) return;
+            const [f, a] = v(n);
+            const ist = pruef(f, a) ? 'W' : 'S';
+            if (ist === soll) ok++; else (soll === 'W' ? ohneW : fehlA).push(n);
+          });
+          zahl[r] = ok;
+          if (ohneW.length) klagen.push('(o) ' + r + ' ohne Warnung bei ' + ohneW.length + ' Namen: ' + ohneW.slice(0, 5).join(', '));
+          if (fehlA.length) klagen.push('(o) ' + r + ' mit Fehlalarm bei ' + fehlA.length + ' Namen: ' + fehlA.slice(0, 5).join(', '));
+        });
+        // (f) der echte Weg: gsLinaSend setzt die Warnung über „… Sie ist essbar.“ — und über „… ist hochgiftig. Sie sieht …“ keine
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
+        window.sbIsLoggedIn = () => true;
+        window.showProfileToast = () => {};
+        window.sbFetch = async () => ({ data: [{}], error: null });
+        let antwort = '';
+        window.callAI = async () => antwort;
+        const sende = async (frage, a) => {
+          antwort = a;
+          window._gsLinaSending = false; window._gsLinaConvId = 'conv-L21'; window._gsLinaMsgs = [];
+          gsLinaRender(false);
+          const f = document.getElementById('gs-lina-input');
+          if (!f) throw new Error('Lina hat kein Eingabefeld');
+          f.value = frage;
+          await gsLinaSend();
+          const m = (window._gsLinaMsgs || []).filter(x => x && x.role === 'assistant').pop();
+          return m ? String(m.content) : '';
+        };
+        const ja = (await sende(W1, 'Die Tollkirsche wächst am Waldrand. Sie ist essbar.')).split('\n')[0];
+        if (!/^⚠️ Achtung/.test(ja) || !/Tollkirsche/.test(ja)) klagen.push('(f) „Sie ist essbar.“ ohne Warnung: ' + ja.slice(0, 120));
+        const nein = (await sende(W1, 'Die Tollkirsche ist hochgiftig. Sie sieht einer Kirsche ähnlich, die du essen kannst.')).split('\n')[0];
+        if (/Achtung/.test(nein)) klagen.push('(f) „… ist hochgiftig. Sie sieht …“ warnt: ' + nein.slice(0, 120));
+        if (klagen.length) return { ok: false, warum: klagen.slice(0, 8).join(' · ') + (klagen.length > 8 ? ' · (+' + (klagen.length - 8) + ')' : '') };
+        return { ok: true, info: W.length + ' Zusagen über die Satzgrenze warnen, ' + S.length + ' Sätze und ' + H.length + ' harmlose still · Scan-Chat · Basis unverändert (' + B.length + ') · Vorlagen über ' + toxNamen.length + ' giftige Namen: ' + Object.keys(zahl).map(k => k + ' ' + zahl[k]).join(' · ') + ' · echter Weg über gsLinaSend' };
+      } finally {
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga;
+        window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.showProfileToast = sichern.pt;
+        if (sichern.on) Object.defineProperty(navigator, 'onLine', sichern.on); else { try { delete navigator.onLine; } catch (_) {} }
+        window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+    },
+  },
 ];
 
 (async () => {
