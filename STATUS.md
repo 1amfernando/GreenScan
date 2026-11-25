@@ -12,6 +12,63 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-11-25 (kx) - v33.88: Lina 18 — „Was wächst gerade bei dir?" aus deinen eigenen Funden und der Saison der Artenliste
+
+**Auftrag:** Paket 3 („Draussen") aus Fernandos „Lina viel viel besser": „Was wächst gerade in Sargans?" mit echten Fundpunkten —
+davon der Teil ohne eine Entscheidung von Fernando (Koordinator, 25.11.2026): nur die EIGENEN Funde der Person. Öffentliche
+Fundpunkte an die KI, Fotos und Wanderrouten entscheidet Fernando. Gestapelt auf v33.86 ((ks), 2b04274); der Bump auf v33.88 steht
+im eigenen Commit. Kein neuer KI-Aufruf, kein neuer Host, keine Migration, kein Server; `_gsLinaSicherheit` und die Fälle
+„Lina 11" bis „Lina 17" sind unberührt.
+
+**Gebaut:**
+- **EINE Rechnung** `gsSaisonBeiDir()`: eigene Funde (`greenscan_markers` — dieselbe Quelle wie Kalender, Naturjahr und „Funde auf
+  deiner Karte"; ohne fremde `user_id`, ohne Aussicht · Wasser · Rastplatz · Gefahr · POI) × die Saison der Artenliste. Die Art eines
+  Fundes wird nie geraten (`_gsFundArt`): alle Einträge genau dieses Namens oder Binomens, EIN Binomen — sonst „nicht bekannt"
+  (unbekannt · mehrdeutig, mit `giftigerName`). „Jetzt" heisst: Saison laut Liste (`gsSaisonMonate`, die Einträge dieses Namens
+  zuerst, sonst die Art) ODER in diesem Monat schon einmal gefunden. Drei Zustände: ok · leer (mit `spaeter`, die nächste Saison
+  zuerst) · nicht prüfbar (keine Funde, keine Artenliste, keine Art bekannt — mit Grund). `ohneArt` und `ohneDatum` werden gezählt;
+  ein Fund ohne Datum sagt keinen Monat.
+- **Die Marke einer Art** (`_gsSaisonMarke`, an der ART): giftig (`gsIstGiftig`) · Pilz („nur mit Pilzkontrolle", nie sammelbar) ·
+  sammelbar (essbar, nicht giftig und `_gsSammelSicher` — dieselbe Regel wie „Jetzt sammeln" auf der Startseite) · nur ansehen.
+  Giftiges steht nach dem in diesem Monat Gefundenen vorn und fällt nie unter „+N weitere" („Ausserdem giftig: …").
+- **Linas Zeile „Saison bei dir"** (`_gsLinaSaisonZeile`, in `gsLinaEinblick`): der Name aus der ARTENLISTE (nie der getippte Name
+  eines Fundes), die Marke, die Saison laut Liste, Monat und Jahr eines eigenen Fundes — keine Koordinate, keine Notiz, kein Ortsname.
+  Funde ohne eindeutige Art oder ohne Datum werden nur gezählt. Fragt die Person nach Saison, Funden oder draussen
+  (`GS_LINA_SAISON_FRAGE`, fünf Sprachen), steht die Zeile vorn — sonst zuletzt, und sie fällt zuerst. Ohne Einblick: nichts.
+- **Ein lesendes Werkzeug** `open_my_finds` → „Meine Funde", oben der Block „🌱 Jetzt bei dir in Saison" (`_gsMyFindsSaisonHtml`,
+  dieselbe Rechnung); ohne Funde kein Knopf, sondern ein Satz. Ein Vorschlag „Was wächst gerade bei mir?" im leeren Gespräch, nur wenn
+  eine Art gerade Saison hat.
+- **Prompt:** die Zeile und ihre Marken (Sammeln oder Essen nur bei „sammelbar", „giftig" nie zum Sammeln, „Pilz" → Pilzkontrolle
+  VAPKO), „wo die Person etwas gefunden hat, weisst du nicht", „Funde anderer kennst du nicht"; das Werkzeug. Ein neuer Schlüssel
+  in `GS_I18N_JS_STRINGS` (`lina_funde_knopf`), zusammengesetzte Sätze über `_gsSatz`.
+
+**Gemessen** (an der Artenliste, für September — die gestellte Uhr der Prüfstände):
+- 26 Kandidaten: Steinpilz und Pfifferling sind essbar, als Pilze aber nie sammelbar. Giftig: Fliegenpilz, Herbstzeitlose,
+  Tollkirsche, Holunder (der Schwarze Holunder ist roh giftig — die eine Regel der App). Die Wilde Möhre ist essbar, wegen des
+  Doppelgängers aber nicht sammelbar; der Wiesen-Salbei besteht `_gsSammelSicher`, ist aber nicht essbar. Nicht eindeutig sind
+  Brennnessel, Himbeere, Heidelbeere (mehrere Binomen) und die Eberesche (14 Binomen, einige giftig — mit Warnung).
+- Die erste Fassung zeigte Fliegenpilz und Herbstzeitlose hinter „+2 weitere" — die KI hätte die giftigen Arten nicht gesehen.
+  Jetzt stehen sie vorn, und was der Deckel weglässt, nennt „Ausserdem giftig".
+- Kontrast des Blocks (eigenes Skript — `contrast_check` öffnet „Meine Funde", sieht ohne Funde aber nur den Satz): 20 Textstellen,
+  kleinster Kontrast 5,1:1 hell und 7,23:1 dunkel, keine unter AA.
+
+**Prüfstand:** `sensor_check` „Lina 18 · Was wächst gerade bei dir" (a) die Rechnung · (b) die Marken · (c) Linas Zeile (keine
+Koordinate, keine Notiz, kein getippter Name; Einblick aus; vorn nur bei einer Frage nach Saison; Giftiges nie hinter dem Deckel; die
+„Eberesche") · (d) über den echten Weg (`gsLinaSend` → Knopf → „Meine Funde"; ohne Funde, leer, nicht prüfbar; kein neuer
+KI-Aufruf). **19 Gegenproben in Kopien, jede einzeln rot mit dem erwarteten Satz, `index.html` danach md5-gleich:** fremde Funde
+zählen · ein Aussichtspunkt zählt · ein mehrdeutiger Name geraten · giftig nicht an der Art · ein Pilz ist sammelbar (rot über
+„sammelbar UND Pilz" — die Marke „Pilz" geht vor) · sammelbar ohne Doppelgänger-Prüfung · ein Fund ohne Datum als „jetzt gefunden" ·
+Giftiges nicht vorn · ohne „Ausserdem giftig" · getippte Namen in der Zeile · die Saison-Frage nicht vorn · Knopf ohne Funde · kein
+Satz ohne Funde · „Meine Funde" ohne den Block · der Vorschlag ohne Funde · „leer" als ok · der eigene Fund im Monat zählt nicht · ein
+giftiger Name bei „mehrdeutig" nicht gezählt · die Basis 2b04274.
+
+**Offen:** brett:2026-11-25-a3cb
+**Nicht geprüft:** echte KI-Antworten (gestellt — ob Lina die Marken einhält, sagt erst der Betrieb; die Gift-Gegenprobe
+`_gsLinaSicherheit` bleibt das Netz); eigene Cloud-Funde, die noch nicht auf dem Gerät gespiegelt sind (der Spiegel entsteht beim
+Öffnen der Karte: die Liste in „Meine Funde" zeigt Cloud und Gerät, der Block und Lina nur den Spiegel); eine Saisonangabe, die
+Blüte und Frucht trennt („Jan–Mär (Blüte), Aug–Sep (Früchte)" zählt als beides); die ältere Zeile „Funde auf deiner Karte" schickt
+weiter den getippten Namen und den Tag eines Fundes (unverändert, ohne Koordinate — Idee brett:2026-11-25-a3cb); die Android-Hülle.
+
 ### 2026-12-01 (kw) - v33.87: Prüfung zu #360 — die Namens-Sperre liest gefaltet, bei einer Art mit Verwechsler genügt ein Latein allein nicht, der Frost liest Latein-Feld und Namens-Teil
 
 **Auftrag:** Die Prüfung des Koordinators zu #360 (Kopf 37d4bcf, 25.11.2026): F1 und FR-1 (mittel), FR-8, FR-2/3/4/5, FR-6/7/9/10,

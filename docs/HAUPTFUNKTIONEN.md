@@ -230,6 +230,11 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     (der Schalter schaltet das Banner nicht ab), brett:2026-11-25-72ca (Android), brett:2026-11-25-ad1b (Server ohne Saison),
     brett:2026-11-25-bd2d (Datumsformat), brett:2026-11-25-b950 (Planer-Ort), brett:2026-11-25-dedf (Latein klein),
     brett:2026-11-25-12f1 (Frage an Fernando).
+18. ✅ v33.88 (`sensor_check` „Lina 18", Paket 3 „Draussen", der Teil ohne Entscheidung, (kx)) — **„Was wächst gerade in Sargans?"
+    wusste Lina nicht.** Jetzt rechnet `gsSaisonBeiDir` aus den EIGENEN Funden der Karte und der Saison der Artenliste, welche Arten
+    gerade Saison haben — die Art nie geraten, giftig an der Art, ein Pilz nie sammelbar, „sammelbar" nur wie „Jetzt sammeln". Lina
+    bekommt nur Name (aus der Artenliste), Marke und Monat, keine Koordinate; „Meine Funde" zeigt dieselbe Rechnung oben. Bei
+    Fernando: öffentliche Fundpunkte anderer an die KI und Wanderrouten (Rest von Paket 3).
 
 ## Offen — Suche
 

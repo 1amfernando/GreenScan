@@ -16918,6 +16918,8 @@ window.GS_I18N_JS_STRINGS = {
   'lina_rez_keine':            'Zu deinen Pflanzen führt die App gerade kein Rezept.',
   'lina_knopf_person':         'Nichts geöffnet — inzwischen ist ein anderes Konto angemeldet.',
   'lina_knopf_abgemeldet':     'Nichts geöffnet — du bist nicht mehr angemeldet.',
+  // ── (kx) Lina 18: „Was wächst gerade bei dir?" — der Knopf zu den eigenen Funden ──
+  'lina_funde_knopf':          '📋 Deine Funde öffnen',
   // v33.61 (Lina 7): Linas feste Vorschlaege (GS_LINA_VORSCHLAEGE) — bis hier ohne Eintrag
   'ai_sug_1':                  'Was ist der giftigste Pilz der Schweiz?',
   'ai_sug_3':                  'Bärlauch richtig bestimmen',
@@ -62048,6 +62050,149 @@ window.gsMapFinds = {
   }
 };
 
+// ══ (kx) Lina 18 — „Was wächst gerade bei dir?" (Paket 3, der Teil ohne Entscheidung; 25.11.2026) ═══════════════════
+// Fernando: „Was wächst gerade in Sargans?" mit echten Fundpunkten. Ohne eine Entscheidung von ihm geht nur, was die EIGENEN
+// Daten der Person sagen: ihre Funde auf der Karte (`greenscan_markers` — dieselbe Quelle wie Kalender, Naturjahr und Linas
+// „Funde auf deiner Karte") × die Saison der Artenliste. Öffentliche Funde anderer, Fotos und Routen gehören nicht hierher.
+//  · Die Art eines Fundes wird nie geraten (_gsFundArt): alle Einträge GENAU dieses Namens (oder dieses Binomens) mit EINEM
+//    Binomen — sonst „nicht bekannt" (unbekannt · mehrdeutig). Ein solcher Fund wird gezählt, nie als Art genannt.
+//  · Giftig, essbar und sammelbar gelten an der ART (gsIstGiftig, gsIstEssbar über _gsArtAnzeige). „Sammelbar" nur, wenn
+//    essbar, nicht giftig und _gsSammelSicher (kein Pilz, kein gefährlicher Doppelgänger) — dieselbe Regel wie „Jetzt
+//    sammeln" auf der Startseite. Ein Pilz ist nie sammelbar (Pilzkontrolle), eine giftige Art steht als giftig da.
+//  · „Jetzt" heisst: die Saison der Art (gsSaisonMonate — zuerst die Einträge dieses Namens, sonst die Art) enthält diesen
+//    Monat, ODER die Person hat die Art in diesem Monat schon einmal gefunden. Ganzjährig steht als ganzjährig da.
+//  · Ein Fund ohne Datum zählt für seine Art, sagt aber nichts über einen Monat (`ohneDatum`).
+//  · Nur EIGENE Funde: eine Zeile mit fremder user_id zählt nicht; Aussicht, Wasser, Rastplatz, Gefahr und POI sind keine Arten.
+//  · Gelesen werden Name, Kategorie und Datum — nie eine Koordinate, nie eine Notiz.
+// Drei Zustände wie gsGartenRezepte: ok (mit `jetzt`) · leer (geprüft, gerade keine Saison — mit `spaeter`) · nicht_pruefbar
+// (keine Funde, keine Artenliste oder kein Fund mit bekannter Art — mit Grund).
+var GS_SAISON_KEINE_ART_KAT = { aussicht: 1, wasser: 1, rast: 1, gefahr: 1, poi: 1 };
+var GS_SAISON_NENNEN = 4;   // Arten in Linas Zeile „Saison bei dir" (der Rest gezählt)
+function _gsFundArt(f) {
+  try {
+    var roh = String((f && (f.name != null ? f.name : f.species_name)) || '').trim();
+    var nm = _gsRezNameNorm(roh);
+    if (!nm) return { grund: 'ohne_name' };
+    var db = _gsDbList();
+    var gleich = db.filter(function (e) { return e && _gsRezNameNorm(e.name) === nm; });
+    var b0 = _gsBinom(roh);
+    if (!gleich.length && b0.indexOf(' ') > 0 && _gsBinomeDerListe().alle.has(b0)) gleich = db.filter(function (e) { return e && e.lat && _gsBinom(e.lat) === b0; });
+    var giftigerName = gleich.some(function (e) { return gsIstGiftig(e); });
+    var binome = [];
+    gleich.forEach(function (e) { var b = e.lat ? _gsBinom(e.lat) : ''; if (b && b.indexOf(' ') > 0 && binome.indexOf(b) < 0) binome.push(b); });
+    if (binome.length !== 1) return { grund: binome.length > 1 ? 'mehrdeutig' : 'unbekannt', giftigerName: giftigerName };
+    var gruppe = db.filter(function (e) { return e && e.lat && _gsBinom(e.lat) === binome[0]; });
+    var rep = _gsVorsichtigste(gruppe) || gleich[0];
+    var giftig = giftigerName || gruppe.some(function (e) { return gsIstGiftig(e); });
+    var pilz = _gsIstPilz(rep) || gleich.some(function (e) { return _gsIstPilz(e); });
+    var essbar = !giftig && gsIstEssbar(rep);
+    var sammelbar = essbar && !pilz && _gsSammelSicher(rep);
+    // die Saison: zuerst die Einträge DIESES Namens (was die Person meint), sonst die ganze Art
+    var mit = gleich.filter(function (e) { return e.season && gsSaisonMonate(e.season); });
+    if (!mit.length) mit = gruppe.filter(function (e) { return e.season && gsSaisonMonate(e.season); });
+    var monate = null, texte = [];
+    mit.forEach(function (e) {
+      monate = monate || [];
+      (gsSaisonMonate(e.season) || []).forEach(function (m) { if (monate.indexOf(m) < 0) monate.push(m); });
+      var t = String(e.season).trim(); if (t && texte.indexOf(t) < 0) texte.push(t);
+    });
+    if (monate) monate.sort(function (x, y) { return x - y; });
+    return { binom: binome[0], name: String((gleich[0] && gleich[0].name) || rep.name || roh), id: rep.id, giftig: giftig, pilz: pilz,
+             essbar: essbar, sammelbar: sammelbar, monate: monate, saison: texte.join(' / ') };
+  } catch (_) { return { grund: 'unbekannt' }; }
+}
+window._gsFundArt = _gsFundArt;
+function gsSaisonBeiDir(monat) {
+  var jm = (typeof monat === 'number' && monat >= 0 && monat < 12) ? monat : new Date().getMonth();
+  var aus = { zustand: 'nicht_pruefbar', grund: '', monat: jm, jetzt: [], spaeter: [], ohneArt: [], ohneDatum: 0, ohneSaison: 0, gesamt: 0, arten: 0 };
+  try {
+    var ich = (typeof _gsPerson === 'function') ? _gsPerson() : null;
+    var roh = (typeof window._gsListeLesen === 'function') ? (window._gsListeLesen('greenscan_markers') || []) : [];
+    var funde = roh.filter(function (f) {
+      if (!f || typeof f !== 'object') return false;
+      if (f.user_id && ich && f.user_id !== ich) return false;   // nur EIGENE
+      return !Object.prototype.hasOwnProperty.call(GS_SAISON_KEINE_ART_KAT, String(f.cat || f.category || ''));
+    });
+    aus.gesamt = funde.length;
+    if (!funde.length) { aus.grund = _gsSatz('Auf deiner Karte steht noch kein eigener Fund einer Pflanze, eines Pilzes, einer Beere oder eines Baums.'); return aus; }
+    var stand = (typeof gsArtenStand === 'function') ? gsArtenStand() : { zustand: 'ok' };
+    if (stand.zustand !== 'ok') { aus.grund = stand.grund || _gsSatz('Die Artenliste ist nicht geladen.'); return aus; }
+    var nach = {}, reihe = [];
+    funde.forEach(function (f) {
+      var t = _gsFundZeit(f);
+      if (t == null) aus.ohneDatum++;
+      var a = _gsFundArt(f);
+      if (!a.binom) { aus.ohneArt.push({ grund: a.grund, giftigerName: !!a.giftigerName }); return; }
+      if (!Object.prototype.hasOwnProperty.call(nach, a.binom)) { nach[a.binom] = { art: a, funde: 0, zuletzt: null, gefunden: [] }; reihe.push(nach[a.binom]); }
+      var g = nach[a.binom];
+      g.funde++;
+      if (t != null) {
+        if (g.zuletzt == null || t > g.zuletzt) g.zuletzt = t;
+        var d = new Date(t), mj = { m: d.getMonth(), j: d.getFullYear() };
+        if (!g.gefunden.some(function (x) { return x.m === mj.m && x.j === mj.j; })) g.gefunden.push(mj);
+      }
+    });
+    aus.arten = reihe.length;
+    if (!reihe.length) { aus.grund = _gsSatz('Zu deinen Funden kennt die App keine eindeutige Art — was davon gerade Saison hat, ist nicht geprüft.'); return aus; }
+    reihe.forEach(function (g) {
+      var a = g.art, mm = a.monate;
+      var fundJ = g.gefunden.filter(function (x) { return x.m === jm; }).map(function (x) { return x.j; }).sort(function (x, y) { return y - x; });
+      var e = { name: a.name, binom: a.binom, id: a.id, giftig: a.giftig, pilz: a.pilz, essbar: a.essbar, sammelbar: a.sammelbar,
+                saison: a.saison, saisonBekannt: !!mm, ganzjaehrig: !!(mm && mm.length >= 12), saisonJetzt: !!(mm && mm.indexOf(jm) >= 0),
+                fundJetzt: fundJ.length ? fundJ[0] : null, funde: g.funde, zuletzt: g.zuletzt, ab: null };
+      if (e.saisonJetzt || e.fundJetzt != null) aus.jetzt.push(e);
+      else if (mm) {
+        for (var k = 1; k <= 12; k++) { var m2 = (jm + k) % 12; if (mm.indexOf(m2) >= 0) { e.ab = m2; break; } }
+        aus.spaeter.push(e);
+      } else aus.ohneSaison++;
+    });
+    // zuerst, was die Person in diesem Monat schon gefunden hat, dann GIFTIGES (eine Warnung steht vorn, nie hinter
+    // „+N weitere"), dann die Saison der Liste, ganzjährig zuletzt
+    var rang = function (e) { return e.fundJetzt != null ? 0 : (e.giftig ? 1 : (e.ganzjaehrig ? 3 : 2)); };
+    aus.jetzt.sort(function (x, y) { return (rang(x) - rang(y)) || ((y.zuletzt || 0) - (x.zuletzt || 0)); });
+    aus.spaeter.sort(function (x, y) { return ((x.ab - jm + 12) % 12) - ((y.ab - jm + 12) % 12); });
+    if (aus.jetzt.length) { aus.zustand = 'ok'; aus.grund = _gsSatz('{1} Arten aus deinen Funden haben gerade Saison', aus.jetzt.length); }
+    else { aus.zustand = 'leer'; aus.grund = _gsSatz('Von den Arten aus deinen Funden hat gerade keine Saison.'); }
+  } catch (e) {
+    aus.zustand = 'nicht_pruefbar'; aus.jetzt = []; aus.spaeter = [];
+    aus.grund = (typeof _gsFehlerText === 'function') ? _gsFehlerText(e) : '';
+  }
+  return aus;
+}
+window.gsSaisonBeiDir = gsSaisonBeiDir;
+// Die Marke einer Art — EINE Stelle für den Block in „Meine Funde" und Linas Zeile (Text, Farbe der Anzeige).
+function _gsSaisonMarke(e) {
+  if (e.giftig) return { k: 'giftig', text: _gsSatz('giftig — nicht sammeln'), emoji: '☠️', farbe: 'var(--c-danger-d)' };
+  if (e.pilz) return { k: 'pilz', text: _gsSatz('nur mit Pilzkontrolle'), emoji: '🍄', farbe: 'var(--c-warn-d)' };
+  if (e.sammelbar) return { k: 'sammelbar', text: _gsSatz('sammelbar'), emoji: '✅', farbe: 'var(--c-success-d)' };
+  return { k: 'ansehen', text: _gsSatz('nur ansehen'), emoji: '👀', farbe: 'var(--text2)' };
+}
+// Der Block oben in „Meine Funde": dieselbe Rechnung wie Linas Zeile. Fremdtext (Namen) nur über escHtml.
+function _gsMyFindsSaisonHtml() {
+  try {
+    var s = gsSaisonBeiDir(), M = gsMonate(false);
+    var kopf = '<div style="font-size:var(--fs-md);font-weight:800;color:var(--g-dark);margin-bottom:6px;">' + escHtml(_gsSatz('🌱 Jetzt bei dir in Saison — {1}', M[s.monat])) + '</div>';
+    var zeilen;
+    if (s.zustand === 'ok') zeilen = s.jetzt.map(function (e) {
+      var mk = _gsSaisonMarke(e), g = [];
+      if (e.ganzjaehrig) g.push(_gsSatz('ganzjährig'));
+      else if (e.saisonJetzt && e.saison) g.push(_gsSatz('Saison laut Artenliste: {1}', e.saison));
+      if (e.fundJetzt != null) g.push(_gsSatz('von dir gefunden im {1} {2}', M[s.monat], e.fundJetzt));
+      return '<div data-saison-art="' + escHtml(_gsIdSicher(e.id)) + '" data-saison-marke="' + mk.k + '" style="padding:6px 0;border-top:1px solid var(--border);">' +
+        '<div style="font-weight:800;color:var(--text);">' + escHtml(e.name) + ' <span style="font-weight:700;color:' + mk.farbe + ';">' + mk.emoji + ' ' + escHtml(mk.text) + '</span></div>' +
+        (g.length ? '<div style="font-size:var(--fs-sm);color:var(--text2);">' + escHtml(g.join(' · ')) + '</div>' : '') + '</div>';
+    }).join('');
+    else zeilen = '<div data-saison-grund="1" style="font-size:var(--fs-sm);color:var(--text2);">' + escHtml(s.grund) + '</div>';
+    var fuss = [];
+    if (s.spaeter.length) fuss.push(_gsSatz('Später: {1}', s.spaeter.slice(0, 3).map(function (e) { return e.name + ' ' + _gsSatz('ab {1}', M[e.ab]); }).join(', ') + (s.spaeter.length > 3 ? ' ' + _gsSatz('+{1} weitere', s.spaeter.length - 3) : '')));
+    if (s.ohneArt.length) fuss.push(s.ohneArt.length === 1 ? _gsSatz('1 Fund ohne eindeutige Art') : _gsSatz('{1} Funde ohne eindeutige Art', s.ohneArt.length));
+    if (s.ohneDatum) fuss.push(s.ohneDatum === 1 ? _gsSatz('1 Fund ohne Datum') : _gsSatz('{1} Funde ohne Datum', s.ohneDatum));
+    return '<div data-gs-saison-bei-dir="' + escHtml(s.zustand) + '" style="background:var(--surface2);border-radius:var(--r-md);padding:10px 12px;margin-bottom:12px;">' + kopf + zeilen +
+      (fuss.length ? '<div data-saison-fuss="1" style="font-size:var(--fs-sm);color:var(--text2);margin-top:6px;">' + escHtml(fuss.join(' · ')) + '</div>' : '') + '</div>';
+  } catch (_) { return ''; }
+}
+window._gsMyFindsSaisonHtml = _gsMyFindsSaisonHtml;
+
 // ── v26.75: "Meine Funde"-Screen (nutzt window.gsMapFinds) ───────
 async function gsOpenMyFinds(){
   var mc = document.getElementById('modal-content');
@@ -62060,6 +62205,8 @@ async function gsOpenMyFinds(){
         '<div><div style="font-family:\'Playfair Display\',serif;font-size:var(--fs-xl);font-weight:900;color:var(--g-dark);">Meine Funde</div>' +
         '<div style="font-size:var(--fs-sm);color:var(--muted);">Pilze, Pflanzen &amp; POIs auf der Karte</div></div>' +
       '</div>' +
+      // (kx) Lina 18: was davon gerade Saison hat — dieselbe Rechnung wie Linas Zeile „Saison bei dir"
+      _gsMyFindsSaisonHtml() +
       '<div id="gs-myfinds-list" style="color:var(--muted);font-size:var(--fs-md);text-align:center;padding:18px 0;">⏳ Lade Funde…</div>' +
     '</div>';
   openModal('detail-modal');
@@ -92965,7 +93112,7 @@ var LINA_SYSTEM =
   '• Lichtmessung für Standorte: Menü (⋯) → „Licht".\n\n' +
   'Pro & Lifetime existieren, aber du bewirbst sie NIE und bringst sie nur zur Sprache, wenn jemand ausdrücklich danach fragt — dann nennst du nüchtern die Fakten und kommst freundlich zur Natur zurück.\n\n' +
   // Der Einblick (gsLinaEinblick): was die Zeilen bedeuten und was Lina daraus NICHT machen darf.
-  'DEIN EINBLICK IN DEN GARTEN: Im KONTEXT können diese Zeilen stehen — „Braucht Hilfe" (von der App gerechnet: überfällige Aufgaben, notierte Schädlinge oder Krankheiten und Frost laut Vorhersage für frostempfindliche Pflanzen, die draussen stehen), „Im Detail" (eine Pflanze der Person, nach der sie gerade fragt: Ort, Aufgaben, Tagebuch, Fotos), „Wetter" (Vorhersage für ihren Ort), „Pflanzen" (ihre Pflanzen beim Namen), „Gärten" (Beete mit Pflanzungen), „Frühere Scans", „Funde auf deiner Karte" und „Rezepte aus deinem Garten" (Rezepte der App zu Arten, die die Person hat — dieselbe Art, nie eine giftige). Nutze sie wie eine Freundin, die den Garten kennt: sprich die Pflanzen beim Namen an und verbinde Wetter, Beet und Pflanze zu EINEM konkreten Rat. Fragt die Person allgemein, wie es ihren Pflanzen geht oder was zu tun ist, nenne zuerst, was unter „Braucht Hilfe" steht. Steht dort Frost, sag es klar (z. B. „Deine Tomaten brauchen Schutz — Frost kommt!") mit Tag und Tiefstwert aus der Zeile, und rate, abzudecken oder hereinzuholen. Als Rezepte aus ihrem Garten nennst du nur, was unter „Rezepte aus deinem Garten" steht; Pflanzen, die dort als „nicht geprüft" stehen, konnte die App keiner Rezept-Art sicher zuordnen (der Grund steht dabei) — sag das, statt „kein Rezept". Steht hinter einem Rezept eine „Verwechslungswarnung", nenne sie wörtlich und rate, die Pflanze vor dem Essen sicher zu bestimmen; bei „Rezept mit Warnhinweis" sag, dass beim Rezept ein Hinweis steht, den die Person vor dem Kochen lesen soll. Steht eine Zeile nicht da, liegt dazu nichts vor — sag das und frag nach, statt zu raten.\n' +
+  'DEIN EINBLICK IN DEN GARTEN: Im KONTEXT können diese Zeilen stehen — „Braucht Hilfe" (von der App gerechnet: überfällige Aufgaben, notierte Schädlinge oder Krankheiten und Frost laut Vorhersage für frostempfindliche Pflanzen, die draussen stehen), „Im Detail" (eine Pflanze der Person, nach der sie gerade fragt: Ort, Aufgaben, Tagebuch, Fotos), „Wetter" (Vorhersage für ihren Ort), „Pflanzen" (ihre Pflanzen beim Namen), „Gärten" (Beete mit Pflanzungen), „Frühere Scans", „Funde auf deiner Karte", „Saison bei dir" (welche Arten aus den EIGENEN Funden der Person gerade Saison haben — laut Artenliste oder weil sie sie in diesem Monat schon gefunden hat; je Art eine Marke der App: „sammelbar", „giftig", „Pilz — nur nach Pilzkontrolle" oder „nicht zum Sammeln") und „Rezepte aus deinem Garten" (Rezepte der App zu Arten, die die Person hat — dieselbe Art, nie eine giftige). Nutze sie wie eine Freundin, die den Garten kennt: sprich die Pflanzen beim Namen an und verbinde Wetter, Beet und Pflanze zu EINEM konkreten Rat. Fragt die Person allgemein, wie es ihren Pflanzen geht oder was zu tun ist, nenne zuerst, was unter „Braucht Hilfe" steht. Steht dort Frost, sag es klar (z. B. „Deine Tomaten brauchen Schutz — Frost kommt!") mit Tag und Tiefstwert aus der Zeile, und rate, abzudecken oder hereinzuholen. Als Rezepte aus ihrem Garten nennst du nur, was unter „Rezepte aus deinem Garten" steht; Pflanzen, die dort als „nicht geprüft" stehen, konnte die App keiner Rezept-Art sicher zuordnen (der Grund steht dabei) — sag das, statt „kein Rezept". Steht hinter einem Rezept eine „Verwechslungswarnung", nenne sie wörtlich und rate, die Pflanze vor dem Essen sicher zu bestimmen; bei „Rezept mit Warnhinweis" sag, dass beim Rezept ein Hinweis steht, den die Person vor dem Kochen lesen soll. Was gerade bei der Person wächst, nennst du aus „Saison bei dir": Sammeln oder Essen schlägst du nur für Arten mit „sammelbar" vor; eine Art mit „giftig" nennst du als giftig, nie zum Sammeln oder Essen; bei „Pilz" verweist du auf eine Pilzkontrolle (VAPKO). Wo die Person etwas gefunden hat, weisst du nicht und fragst nicht danach; Funde anderer Leute kennst du nicht. Steht eine Zeile nicht da, liegt dazu nichts vor — sag das und frag nach, statt zu raten.\n' +
   'GRENZEN DES EINBLICKS: Du siehst KEINE Fotos — nur, dass und von wann es welche gibt. Wie eine Pflanze aussieht oder ob sie krank ist, beurteilst du nie aus dem Kontext; bitte um eine Beschreibung oder schlage einen Scan vor. Die App misst kein Wachstum und keinen Gesundheitswert — nenne keinen. Wetterangaben nur aus den Zeilen „Wetter" und „Braucht Hilfe".\n' +
   'WANDERN UND SAMMELN: Bei Ausflügen hilfst du mit Region, Jahreszeit, Wetter und den eigenen Funden der Person: was um diese Zeit zu finden ist, worauf sie achten soll, welche Verwechslungen gefährlich sind. Erfinde NIE einen genauen Fundplatz, Weg oder eine Entfernung — eigene Fundorte zeigt die Karte. Für Arten kannst du search_species anbieten.\n\n' +
   // v30.69: Lina kann handeln (sicher per Whitelist + Nutzer-Bestätigung). Sie schlägt vor — der Nutzer bestätigt.
@@ -92980,6 +93127,7 @@ var LINA_SYSTEM =
   '• open_saekalender {} — öffnet den Säkalender (39 Kulturen: drinnen vorziehen, draussen säen, Ernte).\n' +
   // Lina 17 (Paket 4): zwei lesende Werkzeuge — ein Knopf unter der Antwort, keine KI dahinter.
   '• open_garden_recipes {} — öffnet die Rezepte der App zu Arten, die die Person hat (dieselbe Liste wie „Rezepte aus deinem Garten" im KONTEXT). Nur anbieten, wenn diese Zeile Rezepte nennt.\n' +
+  '• open_my_finds {} — öffnet „Meine Funde" (die eigenen Fundorte der Person; oben steht, was davon gerade Saison hat). Anbieten, wenn sie ihre Funde sehen will oder fragt, was bei ihr gerade wächst.\n' +
   '• open_planner {"garden":"..."} — öffnet den KI-Gartenplaner für die Beetplanung. garden ist der Name eines Gartens der Person, genau wie er unter „Gärten" im KONTEXT steht; dann übernimmt der Planer, was zu diesem Garten hinterlegt ist (Masse, Licht, Boden), und zeigt, was fehlt. Ohne garden öffnet er ohne einen Garten der Person: dort wählt sie einen aus oder trägt die Fläche selbst ein. Der Planer rechnet Licht, Nachbarn und Platz selbst — entwirf keinen eigenen Beetplan mit Massen oder Abständen im Chat, sondern biete den Planer an.\n' +
   '• prefill_form {"name":"...","emoji":"...","notes":"..."} — öffnet das Pflanze-Hinzufügen-Formular vorausgefüllt (der Nutzer tippt selbst auf Speichern).\n' +
   '• propose_add_plant {"name":"...","emoji":"...","notes":"..."} — schlägt vor, eine Pflanze zu Meine Pflanzen hinzuzufügen (Nutzer bestätigt mit einem Tipp).\n' +
@@ -94301,6 +94449,41 @@ function _gsLinaWetterZeile() {
   } catch (_) { return ''; }
 }
 
+// (kx) Lina 18: die Zeile „Saison bei dir" — aus gsSaisonBeiDir, sonst nichts. An die KI gehen nur der Name der Art (aus der
+// ARTENLISTE, nie der getippte Name eines Fundes), die Marke der App, die Saison laut Artenliste und Monat und Jahr eines
+// eigenen Fundes — keine Koordinate, keine Notiz, kein Ortsname. Funde ohne eindeutige Art oder ohne Datum werden gezählt.
+// Ohne eigene Funde gibt es keine Zeile (wie bei „Funde auf deiner Karte").
+var GS_LINA_SAISON_FRAGE = /w(?:ä|ae)chs|wachsen|saison|sammel|gefunden|\bfund|draussen|draußen|\bwald|pilz|beere|\bgrow|season|forag|\bpick|pousse|cueill|champignon|cresc|stagion|raccogl|funghi|crece|temporada|recolect|\bsetas?\b/i;
+function _gsLinaSaisonZeile() {
+  var s = gsSaisonBeiDir();
+  if (!s || !s.gesamt) return '';
+  var M = gsMonate(false), monat = M[s.monat], teile = [];
+  var marke = function (e) { return e.giftig ? 'giftig' : (e.pilz ? 'Pilz — nur nach Pilzkontrolle' : (e.sammelbar ? 'sammelbar' : 'nicht zum Sammeln')); };
+  if (s.zustand === 'ok') {
+    var sicht = s.jetzt.slice(0, GS_SAISON_NENNEN);
+    teile.push('Saison bei dir (aus deinen Funden, jetzt ' + monat + '): ' + sicht.map(function (e) {
+      var g = [marke(e)];
+      if (e.ganzjaehrig) g.push('ganzjährig');
+      else if (e.saisonJetzt && e.saison) g.push('Saison ' + e.saison);
+      if (e.fundJetzt != null) g.push('von dir gefunden im ' + monat + ' ' + e.fundJetzt);
+      return _gsLinaKurz(e.name, 30) + ' (' + g.join('; ') + ')';
+    }).join('; ') + (s.jetzt.length > sicht.length ? '; +' + (s.jetzt.length - sicht.length) + ' weitere' : '') + '.');
+    // was der Deckel weglässt und giftig ist, steht trotzdem da — eine Warnung fällt nie unter „+N weitere"
+    var giftWeg = s.jetzt.slice(GS_SAISON_NENNEN).filter(function (e) { return e.giftig; });
+    if (giftWeg.length) teile.push('Ausserdem giftig: ' + giftWeg.map(function (e) { return _gsLinaKurz(e.name, 30); }).join(', ') + '.');
+  } else if (s.zustand === 'leer') teile.push('Saison bei dir (aus deinen Funden, jetzt ' + monat + '): keine Art hat gerade Saison.');
+  else teile.push('Saison bei dir: nicht geprüft — ' + String(s.grund || '').replace(/[.。]\s*$/, '') + '.');
+  if (s.spaeter.length) teile.push('Später: ' + s.spaeter.slice(0, 3).map(function (e) {
+    return _gsLinaKurz(e.name, 30) + ' ab ' + M[e.ab] + (e.giftig ? ' (giftig)' : '');
+  }).join('; ') + (s.spaeter.length > 3 ? '; +' + (s.spaeter.length - 3) + ' weitere' : '') + '.');
+  var nb = [];
+  if (s.ohneArt.length) nb.push(s.ohneArt.length + (s.ohneArt.length === 1 ? ' Fund' : ' Funde') + ' ohne eindeutige Art'
+    + (s.ohneArt.some(function (x) { return x.giftigerName; }) ? ' (darunter ein Name, den die Artenliste auch für eine giftige Art führt)' : ''));
+  if (s.ohneDatum) nb.push(s.ohneDatum + (s.ohneDatum === 1 ? ' Fund' : ' Funde') + ' ohne Datum');
+  if (nb.length) teile.push('Nicht bekannt: ' + nb.join(', ') + '.');
+  return teile.join(' ');
+}
+window._gsLinaSaisonZeile = _gsLinaSaisonZeile;
 function gsLinaEinblick(frageText) {
   try {
     if (!gsLinaEinblickAn()) return '';
@@ -94366,6 +94549,12 @@ function gsLinaEinblick(frageText) {
       if (fu.length) teile.push('Funde auf deiner Karte: ' + fu.slice(0, 4).map(function (f) {
         return _gsLinaKurz(f.name, 30) + ' (' + _gsLinaTag(_gsFundZeit(f)) + ')';
       }).join('; ') + (fu.length > 4 ? '; +' + (fu.length - 4) + ' weitere' : '') + '.');
+    } catch (_) {}
+    // 8 · (kx) Lina 18: was davon gerade Saison hat (gsSaisonBeiDir). Fragt die Person nach Saison, Funden oder draussen,
+    //     steht die Zeile VORN — sonst zuletzt, und sie fällt als erste, wenn der Einblick zu lang wird (_gsLinaDeckeln).
+    try {
+      var sbd = _gsLinaSaisonZeile();
+      if (sbd) { if (GS_LINA_SAISON_FRAGE.test(String(frageText || ''))) teile.unshift(sbd); else teile.push(sbd); }
     } catch (_) {}
     return _gsLinaDeckeln(teile, GS_LINA_EINBLICK_MAX);
   } catch (_) { return ''; }
@@ -94565,6 +94754,11 @@ function gsLinaVorschlaege() {
     if (typeof gsGetDueTasks === 'function' && gsGetDueTasks().some(function (t) { return t && t.days <= 0; }))
       out.push(_gsSatz('Was ist heute bei meinen Pflanzen zu tun?'));
   } catch (_) {}
+  // 1b · (kx) Lina 18: hat eine Art aus den eigenen Funden gerade Saison? — dieselbe Rechnung wie die Zeile „Saison bei dir"
+  try {
+    if (typeof gsLinaEinblickAn === 'function' && gsLinaEinblickAn() && typeof gsSaisonBeiDir === 'function' && gsSaisonBeiDir().zustand === 'ok')
+      out.push(_gsSatz('Was wächst gerade bei mir?'));
+  } catch (_) {}
   // 2 · der letzte Scan — die Zeit über _gsScanZeit, den einen Leser fuer drei Schreiber (v33.33)
   try {
     var hist = (typeof getScanHistory === 'function') ? getScanHistory() : [], neu = null, neuZ = 0;
@@ -94616,7 +94810,7 @@ window._gsLinaAuszeichnung = _gsLinaAuszeichnung;
 // gsGartenRezepteOeffnen) und open_planner (der vorhandene KI-Gartenplaner, fuer einen Garten genau dieses Namens
 // mit dem, was zu ihm hinterlegt ist: gsPlanFuerGarten; sonst ohne einen Garten: gsPlanOhneGarten). Beide rufen KEINE KI — der Planer
 // generiert erst, wenn die Person dort „Plan generieren" tippt, und er rechnet Licht, Nachbarn und Platz selbst.
-var GS_LINA_LESE_TOOLS = ['navigate', 'open_calendar', 'open_saekalender', 'search_species', 'prefill_form', 'open_garden_recipes', 'open_planner'];
+var GS_LINA_LESE_TOOLS = ['navigate', 'open_calendar', 'open_saekalender', 'search_species', 'prefill_form', 'open_garden_recipes', 'open_planner', 'open_my_finds'];
 // Welchen Garten meint open_planner? Genau EINER mit diesem Namen (dieselbe Vergleichsregel wie die Karten,
 // _gsLinaGartenWahl) — sonst keiner, und ein Satz sagt es. Nie raten.
 function _gsLinaPlanerGarten(name) {
@@ -94640,6 +94834,8 @@ function _gsLinaAktionLabel(act){
       case 'prefill_form': return (typeof openAddPlant === 'function') ? _gsSatz('🌱 Formular öffnen') : '';
       // Lina 17: die Beschriftung ist zugleich die Pruefung — ohne Gartenrezepte gibt es keinen Knopf (dafuer einen Satz)
       case 'open_garden_recipes': return (gsGartenRezepte().zustand === 'ok') ? _t('lina_rez_knopf', '🍲 Rezepte aus deinem Garten') : '';
+      // (kx) Lina 18: „Meine Funde" — nur, wenn es eigene Funde gibt (sonst ein Satz)
+      case 'open_my_finds': return (typeof gsOpenMyFinds === 'function' && gsSaisonBeiDir().gesamt > 0) ? _t('lina_funde_knopf', '📋 Deine Funde öffnen') : '';
       case 'open_planner': {
         var pg = _gsLinaPlanerGarten(a.garden);
         return pg.garten ? _gsSatz('🧠 Beetplanung für „{1}“ öffnen', _gsLinaKartenText(pg.garten.name, 40)) : _t('lina_planer_knopf', '🧠 Beetplanung öffnen');
@@ -94667,6 +94863,7 @@ function _gsLinaAktionSatz(act){
       return teile.length ? teile.join('. ') + '.' : '';
     }
     if (act.tool === 'open_planner') return _gsLinaPlanerGarten(a.garden).satz;
+    if (act.tool === 'open_my_finds') { var sf = gsSaisonBeiDir(); return sf.gesamt > 0 ? '' : (sf.grund || ''); }
   } catch(_){}
   return '';
 }
@@ -95863,6 +96060,11 @@ async function gsLinaDispatch(act){
     // zu ihm hinterlegt ist (gsPlanFuerGarten: was fehlt, bleibt leer, und der Planer steht dort; generiert NICHT von
     // selbst), sonst ohne einen Garten der Person (gsPlanOhneGarten: keine still vorbelegten Masse eines anderen).
     // Der Garten wird beim Tipp neu aufgeloest: was inzwischen umbenannt oder geloescht ist, oeffnet ohne Garten.
+    // (kx) Lina 18: „Meine Funde" — oben steht, was davon gerade Saison hat (dieselbe Rechnung wie Linas Zeile)
+    case 'open_my_finds': {
+      _close(); setTimeout(function(){ try { if (typeof gsOpenMyFinds === 'function') gsOpenMyFinds(); } catch(_){} }, 140);
+      return;
+    }
     case 'open_planner': {
       var pg = _gsLinaPlanerGarten(a.garden);
       _close(); setTimeout(function(){

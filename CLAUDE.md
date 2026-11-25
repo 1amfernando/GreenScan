@@ -2526,6 +2526,21 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 >   Warnfenster noch in Linas Wetterzeile.
 > (`sensor_check` „Lina 17 · (kw)“, `planer_check` „FR-6“; 35 Gegenproben rot, die Basis rot.)
 
+> **Eine Warnung fällt nie unter einen Deckel — und „sammelbar“ sind zwei Fragen** (v33.88, Lina 18 (kx); Paket 3, der Teil ohne
+> Entscheidung). „Was wächst gerade bei dir?“ rechnet `gsSaisonBeiDir` aus den EIGENEN Funden und der Saison der Artenliste. Drei
+> Lehren aus dem Bau:
+> - Die erste Fassung sortierte nach dem letzten Fund und deckelte bei vier Arten — Fliegenpilz und Herbstzeitlose standen hinter
+>   „+2 weitere“, die KI hätte die giftigen Arten nicht gesehen. **Was eine Warnung trägt, steht vorn, und was ein Deckel weglässt,
+>   wird genannt, wenn es eine Warnung ist** („Ausserdem giftig: …“).
+> - Der Wiesen-Salbei besteht `_gsSammelSicher` (kein gefährlicher Doppelgänger), ist aber nicht essbar; die Wilde Möhre ist essbar,
+>   hat aber einen. „Sammelbar“ verlangt beides, wie „Jetzt sammeln“ auf der Startseite (`gsIstEssbar` UND `_gsSammelSicher`), und ein
+>   Pilz ist es nie.
+> - Die neue Zeile nennt eine Art mit dem Namen aus der ARTENLISTE, nicht mit dem getippten Namen des Fundes — der kann einen Ort
+>   tragen („Pilz beim Hof Müller“). Ein Fund ohne eindeutige Art wird gezählt, nie genannt und nie zu einer Art „aufgerundet“. (Die
+>   ältere Zeile „Funde auf deiner Karte“ schickt weiter den getippten Namen und den Tag — brett:2026-11-25-a3cb.)
+>
+> (`sensor_check` „Lina 18“, 19 Gegenproben.)
+
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen
 > lang ins Leere, und der Kommentar darueber behauptete das Gegenteil. Wer
