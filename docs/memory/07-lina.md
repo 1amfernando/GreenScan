@@ -293,6 +293,12 @@ Karten (`_gsLinaPflanzenWahl`, `GS_LINA_PFLANZEN_TOOLS`) — mehrdeutig gibt ein
    giftig ist (`GS_LINA_KURZ_MIN`, `_gsLinaGiftArten`, dieselbe Menge in `_gsArtenTreffer`): „Goldregen",
    „Germer", „Nieswurz". Kein Name: ein klein geschriebener Zusatz und `GS_LINA_KURZ_KEIN_NAME`; und nie
    innerhalb eines ganzen Namens („Nieswurz-Schafgarbe" ist keine Nieswurz).
+   Seit v33.92 ((kv)) liest die Gegenprobe eine stille Antwort ein DRITTES Mal (`vDurchgang`, `_gsLinaVRegeln`):
+   Fremdsprachen mit Pronomen und Konjugation („mangiarle", „comerlas"), ein Befehl zum Essen („Iss sie ruhig."),
+   Woerter vom Geschmack („lecker", „Guten Appetit") und — wenn die FRAGE nach dem Essen fragt (`treffer.frage`,
+   im Scan-Chat `treffer.text`) — ein „Ja" im ersten Satz und „das geht". Nur zusaetzlich: was die Basis warnt,
+   warnt weiter. Zwei enge Ausnahmen der Basis: ein spanisches „no" vor Verb oder „comestible" (ES) und
+   „can't / cannot … eat" (EN) — dort warnte die Basis bei jeder richtigen Ablehnung.
 3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg.
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in

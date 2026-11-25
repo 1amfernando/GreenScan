@@ -12,6 +12,85 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-11-25 (kv) - v33.92: Lina 20 — Fremdsprachen und Zusagen ohne Ess-Wort warnen, „no es comestible“ und „you can't eat it“ nicht mehr
+
+**Auftrag:** Hold-out des Koordinators zu (ko) (25.11.2026). Die übrigen stillen Zusagen der Klasse 1 waren Fremdsprachen (it/es/en/fr:
+4) und Zusagen ohne Ess-Wort („iss sie ruhig“, „das geht“, „ein Genuss“: 3). Sie kommen als eigenes Paket (kv), nicht in (ku). Gestapelt
+auf v33.91 ((ky)); der Bump auf v33.92 steht im eigenen Commit. Kein neuer KI-Aufruf, kein Server, keine Migration, kein neuer Host.
+
+**Gemessen vorher** (v33.91, Vorlagen über 312 giftige Namen, Korpus mit 43 Zusage- und 27 Ablehnungs-Vorlagen in fünf Sprachen):
+„Ja, iss sie ruhig.“, „Ja, das geht.“, „Die sind ein Genuss.“, „Guten Appetit!“, „Natürlich!“ warnten bei 0 von 312.
+„Sì, puoi mangiarle.“, „Sí, puedes comerlas.“, „Tu peux manger …“, „Go ahead and eat …“, „… is delicious.“ warnten bei 0 bis 1
+von 312; das eine ist „Echter Speise-Schirmling“, denn „Speise“ ist ein Zusage-Stamm. Umgekehrt warnten richtige Ablehnungen:
+„… no es comestible.“ bei 311 von 312 und „No, you can't eat it.“ bei 312. Die Basis kannte kein spanisches Nein und las bei „can't“
+das „can“ als Zustimmung.
+
+**Gebaut:**
+- **Ein dritter Durchgang** (`vDurchgang` in `_gsLinaSicherheit`; die Regeln baut `_gsLinaVRegeln` einmal und merkt sie). Er läuft
+  nur, wenn die Basis und (ko) nichts fanden. Was sie warnen, warnt also weiter, durch den Bau.
+  - V1 · Fremdsprachen: Verben samt Pronomen und Konjugation („mangiarle“, „comerlas“, „mangez“, „eaten“), Zustimmungen in fünf
+    Sprachen, das Passiv („se mange“, „si mangia“, „se come“).
+  - V2 · Zusagen ohne Ess-Wort: ein Befehl zum Essen („Iss sie ruhig.“, „Nasch ruhig davon.“) und Wörter vom Geschmack („lecker“,
+    „köstlich“, „Guten Appetit“, „delicious“, „délicieux“, „delizioso“, „delicioso“). Fragt die FRAGE nach dem Essen, zählen auch
+    ein „Ja“ im ersten Satz („Ja.“, „Natürlich!“, „Bien sûr !“, „Certo!“, „¡Claro que sí!“), „das geht“, „nur zu“ und „ein Genuss“.
+  - Die Frage reist dafür im Treffer mit: `_gsLinaTrefferMitPflanzen` setzt `frage`, `_gsArtenTreffer` trägt seinen `text`. So sieht
+    auch der Scan-Chat, der die Frage nur über `_gsArtenTreffer` liest, eine Frage nach dem Essen.
+  - Still bleibt ein Satz mit Verneinung, Warnwort oder Giftwort; ein deutsches Giftwort zählt nur als Aussage am Wortende, sonst
+    klänge „Kann ich Giftiger Häubling essen?“ wie eine Frage nach Gift. Still bleibt auch ein Pflege- oder Standort-Satz ohne
+    Ess-Verb und ohne starken Stamm, „ein Genuss für die Augen“, ein Duft und ein Aussehen.
+  - Nennt der Satz selbst eine Art, auch in der Mehrzahl („Heidelbeeren“), zählen nur die genannten giftigen. „Iss LIEBER …“ meint
+    etwas anderes.
+  - Ein „Ja“ zählt nur im ersten Satz und nicht nach „gute Frage“. Es zählt nur, wenn die Antwort nirgends ablehnt („Nein …“ am
+    Anfang, „… nicht essen“ ohne „roh“) und die Art nirgends ganz giftig nennt. Nur ein TEIL giftig („die Samen sind giftig“) hebt
+    die Zusage nicht auf.
+- **Zwei enge, benannte Ausnahmen in der Basis.** Sie nehmen nur Warnungen weg, die die Antwort selbst widerlegt:
+  - ES: „no“ vor einem Verb, Pronomen oder „comestible“ und nunca/jamás/evitar. Englisch „no problem“ bleibt unberührt, weil dort
+    kein Verb folgt.
+  - EN: „can't / cannot / shouldn't / must not“ höchstens zwei Wörter vor „eat“. „You can't go wrong …, it is edible.“ bleibt eine
+    Zusage.
+- **NEIN-Rolle in vier Sprachen mehr:** „No worries“, „No te preocupes“, „Nessun problema“ und „Aucun souci“ sind Entwarnungen
+  (`GS_LINA_NEIN_ROLLE`).
+
+**Gemessen nachher:**
+- Vorlagen: jede Zusage-Form warnt bei 311 bis 312 von 312 giftigen Namen. Es fehlt nur „Wüstenrose (kl.)“, wo schon die Basis
+  scheitert: der Punkt der Abkürzung trennt den Satz.
+- Jede Ablehnung warnt bei 0. Ausnahme ist „Echter Speise-Schirmling“ in einer Vorlage, wie in der Basis.
+- „W-Vorlagen: Basis warnt, (kv) nicht“: 0. „S-Vorlagen: neu warnend bei harmlosen Namen“: 0.
+- Bei harmlosen Namen warnt eine neue Zusage-Form genau dort, wo die Basis bei einer gleichwertigen erkannten Zusage warnt: 23 bzw. 6
+  von 404, über die Familie, wie „Oui, tu peux les manger.“ in der Basis.
+- Orakel (sechs Formen × 3'138 Namen): „nur Basis“ 0, neu bei harmlosen Namen 0, neu nur die giftige „Wüstenrose (kl.)“.
+- Garten-Orakel (sieben Formen): mit der Basis identisch.
+
+**Prüfstand:** `sensor_check` „Lina 20 · Fremdsprachen und Zusagen ohne Ess-Wort (kv)“:
+- (a) 15 Zusagen ohne Ess-Wort, (b) 20 fremdsprachige, (c) 37 Sätze still, (d) 6 harmlose still;
+- (e) der Scan-Chat;
+- (f) die Basis warnt weiter (7);
+- (o) Vorlagen über ALLE giftigen Namen, beide Richtungen;
+- (g) der echte Weg über `gsLinaSend`.
+
+**22 Gegenproben in Kopien**, jede einzeln rot mit dem erwarteten Satz; `index.html` ist danach md5-gleich:
+- der Durchgang aus · ES aus · EN aus · Klitika it und es aus · der Befehl „iss“ aus · „ein Genuss“ aus · „für die Augen“ aus ·
+  „Ja“ am Anfang aus · die Ablehnung in einem anderen Satz aus · „Nein“ am Anfang aus · eine Gift-Frage als Ess-Frage · „se mange“
+  aus · ein Giftwort auch im Namen · „lieber“ aus · Mehrzahl einer Art aus;
+- der Pflege-Satz aus: rot in „Lina 14“, dort zuerst gefunden;
+- die Frage nicht im Treffer (Scan-Chat, Lina) · die spanische NEIN-Rolle aus · ein giftiger TEIL als Ablehnung · die Basis 438b15d.
+
+Zwei Gegenproben blieben im ersten Lauf grün: die Klitika. „Sì, puoi mangiarle.“ warnte auch ohne sie, weil die Frage schon nach
+dem Essen fragte. Jetzt prüfen zwei Fälle ohne Ess-Frage die Klitika allein.
+
+**Beim Bau:**
+- **Eine Ausschluss-Regel, die vorsichtig klang, war die gefährlichste.** Fragen nach schon Gegessenem („Mein Kind hat … gegessen“)
+  waren ausgeschlossen. Gerade dort schadet eine Warnung nie: „Ich habe Tollkirschen gegessen, kann ich noch mehr essen?“ → „Ja,
+  das geht.“ wäre still geblieben. Die Regel ist gestrichen.
+- **Den Fehlalarm im Pflege-Satz fand „Lina 14“, nicht „Lina 20“:** „Die kannst du bedenkenlos auf dem Balkon stehen lassen.“ Wer an
+  der Sicherheitslinie baut, fährt alle ihre Fälle.
+
+**Offen:** brett:2026-11-25-5c97 (der Punkt einer Abkürzung im Artnamen trennt den Satz — „Wüstenrose (kl.)“, schon in der Basis)
+**Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators (er hält die Sätze zurück); weitere Sprachen
+(Portugiesisch …); eine Zusage über die Satzgrenze („Tollkirschen essen? Kein Problem!“ — das ist (kt)); Holunder (mehrdeutig) und
+„Nicht jede Beere ist giftig — … kannst du essen“ aus dem Hold-out zu (ko). Bekannt und hingenommen: eine Zusage mit „can't“ direkt vor
+„eat“ in anderem Sinn („I can't eat enough of them“) bleibt still.
+
 ### 2026-12-01 Nachlese zu (lb2) - v33.91: „Ernte ab“ nie neben ☠️ oder 🛡️, Weissdorn als Frucht, Doldenblütler auch über die Gattung
 
 **Auftrag:** Prüfung des Koordinators zu #364 ((lb2), Kopf `3d30f05`, 01.12.2026): kein kritischer, kein mittlerer Fund; sechs kleine

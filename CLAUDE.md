@@ -2409,6 +2409,26 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > Gemessen: 16 Wörter 0 → 6 von 6 Zusage-Formen, beide Orakel und die 42 Vorlagen aus (ko) identisch mit der Basis
 > (`sensor_check` „Lina 15b“, neun Gegenproben).
 
+> **Eine Zusage braucht kein Ess-Wort — die Frage trägt es; und eine Sprache ohne Nein macht jede Ablehnung zur Warnung**
+> (v33.92, (kv); Hold-out zu (ko)). Still blieben „Ja, iss sie ruhig.“, „Ja, das geht.“, „Die sind ein Genuss.“ und die Fremdsprachen
+> („Sì, puoi mangiarle.“, „Sí, puedes comerlas.“, „Tu peux manger …“): 0 bis 1 von 312 giftigen Namen. Ein dritter Durchgang
+> (`vDurchgang`, Regeln einmal gebaut in `_gsLinaVRegeln`) liest eine stille Antwort noch einmal. Er kennt Verben samt Pronomen und
+> Konjugation in vier Sprachen, das Passiv („se mange“), einen Befehl zum Essen und Wörter vom Geschmack. Fragt die FRAGE nach dem
+> Essen, zählt auch ein „Ja“ im ersten Satz („Ja, das geht.“, „Certo!“); die Frage reist dafür im Treffer mit (`treffer.frage`,
+> `treffer.text`). Was die Basis warnt, warnt weiter, durch den Bau. Umgekehrt kannte die Basis kein spanisches Nein und kein
+> englisches „can't“: „… no es comestible.“ und „No, you can't eat it.“ warnten bei jedem giftigen Namen. Zwei enge, benannte
+> Ausnahmen (ES, EN) nehmen nur diese Fehlalarme weg. Drei Fallen aus dem Bau:
+> 1. **Ein Giftwort im NAMEN ist keine Aussage.** „Giftiger Häubling“ machte die Frage nach ihm zu einer Frage nach Gift. Der dritte
+>    Durchgang liest ein deutsches Giftwort nur am Wortende („… giftig“, „hochgiftig“).
+> 2. **Eine Ausschluss-Regel, die vorsichtig klingt, kann die gefährlichste sein.** Die erste Fassung schloss Fragen nach schon
+>    Gegessenem aus. Gerade dort schadet eine Warnung nie: „Ich habe Tollkirschen gegessen, kann ich noch mehr essen?“ → „Ja, das
+>    geht.“ wäre still geblieben. Die Regel ist gestrichen.
+> 3. **Ein Pflege-Satz trägt oft ein Zustimmungswort** („Die kannst du bedenkenlos auf dem Balkon stehen lassen.“). Den Fehlalarm fand
+>    der Prüfstand „Lina 14“, nicht „Lina 20“. **Wer eine Regel an der Sicherheitslinie baut, fährt ALLE Fälle der Linie.**
+>
+> Gemessen: beide Orakel „nur Basis“ 0, keine neue Warnung bei harmlosen Namen; Vorlagen in fünf Sprachen über 312 giftige Namen in
+> beiden Richtungen (`sensor_check` „Lina 20“, 22 Gegenproben).
+
 > **Eine schreibende KI-Aktion ist eine Karte, kein Befehl — und ein `false` heisst nur dann „nichts geschrieben“, wenn nur
 > EIN Schlüssel geschrieben wird** (v33.85, Lina 16 (kp); Paket 1 „Next Level Aktionen“). Lina hakt ab, schreibt in den
 > Pflegeverlauf, notiert Schädlinge und Krankheiten, entfernt und zieht Pflanzungen um. Jede dieser fünf Aktionen steht als

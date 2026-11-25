@@ -181,6 +181,12 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     dasselbe mit Germer, Nieswurz, Akelei, Buchsbaum, Clivia und zwölf weiteren blieben ohne Warnung, im Scan-Chat ebenso, und die
     KI bekam keine ARTEN-Zeile. Jetzt gilt ein kurzes Wort wie ein langes, wenn die Liste es nur für Gift kennt — nicht als Zusatz
     („weiss"), nicht, wenn es auch etwas anderes meint („zeitlos", „Rosenbaum"), und nie innerhalb eines ganzen harmlosen Namens.
+15c. ✅ v33.92 (`sensor_check` „Lina 20 · Fremdsprachen und Zusagen ohne Ess-Wort (kv)", Hold-out zu (ko)) — **Eine Zusage ohne
+    Ess-Wort und eine fremdsprachige blieben still, eine spanische oder englische Ablehnung warnte.** „Ja, iss sie ruhig.", „Ja, das
+    geht.", „Die sind ein Genuss.", „Sì, puoi mangiarle.", „Sí, puedes comerlas." warnten bei 0 bis 1 von 312 giftigen Namen;
+    „… no es comestible." und „No, you can't eat it." warnten bei jedem. Jetzt liest ein dritter Durchgang eine stille Antwort noch
+    einmal (nur zusätzlich, die Frage reist mit), und zwei enge Ausnahmen kennen das spanische und das englische Nein. Beide Orakel
+    unverändert.
 16. ✅ v33.85 (`sensor_check` „Lina 16 · Abhaken, Tagebuch, Schädling, Beet", Paket 1 „Next Level Aktionen", (kp)) — **Lina
     konnte nichts eintragen, was die Person getan hat.** „Habe gegossen!" blieb ein Satz im Chat; ins Tagebuch einer Pflanze,
     einen Schädling notieren, eine Pflanzung entfernen oder umziehen ging nur von Hand. Jetzt schlägt Lina es als KARTE unter der
