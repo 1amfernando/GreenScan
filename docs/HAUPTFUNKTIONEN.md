@@ -187,8 +187,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Antwort vor, und erst der Tipp schreibt — abhaken über `gsQuickDone` (ohne Pflanze: die heute fälligen zur Auswahl), Notiz,
     Schädling und Krankheit über denselben Schreiber wie das Formular, Entfernen mit Löschmarke, Umziehen gestempelt. Mehrdeutig
     oder unbekannt gibt eine Rückfrage statt einer Karte; voller Speicher, Abmelden, eine andere Person oder ein anderes Gespräch
-    schreiben nichts. Notierte Krankheiten kommen jetzt bei „Braucht Hilfe" an. Die drei älteren Schreib-Werkzeuge haben diese
-    Prüfungen noch nicht (brett:2026-11-25-370c).
+    schreiben nichts. Notierte Krankheiten kommen jetzt bei „Braucht Hilfe" an. Die drei älteren Schreib-Werkzeuge prüfen seit
+    v33.91 ((ky)) dasselbe: Person nach der Rückfrage, und bei zwei gleichnamigen Pflanzen eine Rückfrage — am selben Ort ein Satz,
+    der beide nennt (brett:2026-11-25-370c).
     **Nach der Prüfung von #359 (Folge-Commit, Fälle (p)–(v)):** ohne Einblick steht eine Rückfrage nur auf dem Bildschirm, nie
     im Verlauf an die KI; beim Tipp wird gegen den aktuellen Stand geprüft (umgezogen, anderswo abgehakt, umbenannt → nichts);
     zwei gleichnamige am selben Ort stehen zur Auswahl, mit Sorte, Pflanzdatum oder Anzahl beschriftet; die Karten sagen „heute“;

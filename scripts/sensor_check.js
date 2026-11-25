@@ -6126,6 +6126,149 @@ const FAELLE = [
       }
     },
   },
+  {
+    // (ky) Brett 370c (25.11.2026): die drei ÄLTEREN Schreib-Werkzeuge (propose_add_plant, propose_reminder, add_calendar_note)
+    // fragen über gsConfirmModal — ein `await`. Gemessen auf v33.82: ein Kontowechsel während der Rückfrage schrieb danach
+    // trotzdem (in die Daten des neuen Kontos), und propose_reminder nahm bei zwei „Tomate" still die erste. Jetzt:
+    //  (a) mehrdeutig über gsLinaSend: KEINE Rückfrage, ein Satz in der Antwort (dieselbe Wahl wie die Karten aus Lina 16);
+    //      mit gardenName genau diese Pflanze
+    //  (b) add_calendar_note mit mehrdeutiger Pflanze: ein Satz; mit eindeutiger: der Eintrag trägt genau ihre Id
+    //  (c) Kontowechsel oder Abmelden WÄHREND der Rückfrage: nichts geschrieben (alle drei), ein Satz
+    //  (d) ein direkter Aufruf des Dispatchers mit mehrdeutigem Namen schreibt auch nichts (zweite Linie)
+    //  (e) zwei „Tomate" am SELBEN Ort (Hochbeet, Cherry und Ochsenherz): eine Rückfrage hilft nicht (die KI nennt nur Name und
+    //      Garten) — ein Satz nennt beide, nichts geschrieben; über gsLinaSend (Erinnerung, Termin) und direkt. Auf dem Stand vor
+    //      dem Umstellen auf #359 war das still (gsLinaSend) bzw. „Dafür brauche ich die Pflanze zuerst …" (Dispatcher).
+    name: 'Lina 19 · Die älteren Schreib-Werkzeuge: bei zwei gleichnamigen Pflanzen eine Rückfrage statt der ersten, und ein Kontowechsel während der Rückfrage schreibt nichts (Brett 370c)',
+    lauf: async () => {
+      const warte = (ms) => new Promise(r => setTimeout(r, ms));
+      const klagen = [];
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const sichern = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, cm: window.gsConfirmModal, mp: myPlants, pl: plantings, ga: gardens };
+      let fragen = 0, laeufe = 0, kiRufe = 0; const toasts = [];
+      try {
+        if (typeof _gsLinaNachRueckfrage !== 'function') return { ok: false, warum: '_gsLinaNachRueckfrage fehlt — (ky) ist nicht gebaut' };
+        let eingeloggt = true; window.sbIsLoggedIn = () => eingeloggt;
+        window.gsToast = (t) => { toasts.push(String(t)); };
+        const UID = gsStore.get('gs_sb_uid', null) || 'uid-L19'; gsStore.set('gs_sb_uid', UID);
+        window.sbFetch = async (pfad, o) => {
+          const get = !o || !o.method || o.method === 'GET';
+          if (/coach_conversations/.test(pfad)) return get ? { data: [], error: null } : { data: [{ id: 'conv-L19' }], error: null };
+          if (/coach_messages/.test(pfad)) return { data: [{}], error: null };
+          return { data: [], error: null };
+        };
+        let antwortModal = true, beiFrage = null;
+        window.gsConfirmModal = async () => { fragen++; if (beiFrage) beiFrage(); return antwortModal; };
+        gardens = [{ id: 'g19', name: 'Hochbeet', kind: 'hochbeet' }];
+        myPlants = [{ id: 'm19a', name: 'Tomate', location: 'Balkon', tasks: {}, diary: [] }, { id: 'm19c', name: 'Basilikum', location: 'Küche', tasks: {}, diary: [] }];
+        plantings = [{ id: 'p19b', gardenId: 'g19', name: 'Tomate', date: '2025-06-01', count: 1, tasks: {} }];
+        savePlantsToStorage(); saveGardenData();
+        localStorage.removeItem('gs_lina_einblick');
+        const knopfFrei = () => !document.querySelector('#gs-lina-scroll [data-lina-aktion]');
+        const aktion = (tool, args) => '\n[[GS_ACTION]]' + JSON.stringify({ tool: tool, args: args || {} });
+        const letzte = () => String(((window._gsLinaMsgs || []).filter(m => m.role === 'assistant').slice(-1)[0] || {}).content || '');
+        const senden = async (frage, antwort) => {
+          window.callAI = async () => { kiRufe++; return antwort; };
+          const f = document.getElementById('gs-lina-input'); if (!f) throw new Error('kein Eingabefeld');
+          f.value = frage; window._gsLinaSending = false; laeufe++;
+          await gsLinaSend(); await warte(150);
+        };
+        const tasksVon = (id) => JSON.stringify((((typeof _gsPflanzeFinden === 'function') ? _gsPflanzeFinden(id) : null) || {}).p ? _gsPflanzeFinden(id).p.tasks || {} : null);
+        window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        await gsOpenLina(); await warte(120);
+
+        // ── (a) zwei „Tomate": eine Rückfrage statt der ersten ──
+        fragen = 0;
+        await senden('Erinnere mich ans Besprühen der Tomate', 'Mache ich.' + aktion('propose_reminder', { task: 'mist', plantName: 'Tomate', intervalDays: 3 }));
+        if (fragen !== 0) klagen.push('(a) bei zwei „Tomate" kam trotzdem die Rückfrage (' + fragen + '×)');
+        if (letzte().indexOf('„Tomate" gibt es bei dir mehrmals') < 0) klagen.push('(a) keine Rückfrage in der Antwort: ' + letzte().slice(-160));
+        if (tasksVon('m19a') !== '{}' || tasksVon('p19b') !== '{}') klagen.push('(a) bei zwei „Tomate" wurde trotzdem eingerichtet: ' + tasksVon('m19a') + ' / ' + tasksVon('p19b'));
+        // mit dem Garten genau diese
+        fragen = 0;
+        await senden('Die im Hochbeet', 'Gut.' + aktion('propose_reminder', { task: 'mist', plantName: 'Tomate', gardenName: 'Hochbeet', intervalDays: 3 }));
+        await warte(150);
+        const tB = JSON.parse(tasksVon('p19b') || '{}');
+        if (fragen !== 1 || !tB.mist || tB.mist.intervalDays !== 3 || tasksVon('m19a') !== '{}') klagen.push('(a) mit „Hochbeet": ' + fragen + ' Rückfragen, Hochbeet ' + tasksVon('p19b') + ', Balkon ' + tasksVon('m19a'));
+
+        // ── (b) add_calendar_note mit Pflanze ──
+        const tbVor = JSON.stringify(gsTagebuchLoad(true));
+        fragen = 0;
+        await senden('Trag ein: Tomate stützen', 'Gern.' + aktion('add_calendar_note', { day: gsHeuteTag(), text: 'Tomate stützen', plantName: 'Tomate' }));
+        if (fragen !== 0 || JSON.stringify(gsTagebuchLoad(true)) !== tbVor) klagen.push('(b) mehrdeutige Pflanze: ' + fragen + ' Rückfragen, Tagebuch ' + (JSON.stringify(gsTagebuchLoad(true)) === tbVor ? 'gleich' : 'geändert'));
+        if (letzte().indexOf('„Tomate" gibt es bei dir mehrmals') < 0) klagen.push('(b) keine Rückfrage zum Termin: ' + letzte().slice(-140));
+        await senden('Trag ein: Basilikum ernten', 'Gern.' + aktion('add_calendar_note', { day: gsHeuteTag(), text: 'Basilikum ernten', plantName: 'Basilikum' }));
+        await warte(150);
+        const neuE = (gsTagebuchLoad(true) || []).find(e => e && e.text === 'Basilikum ernten');
+        if (!neuE || neuE.pflanze_id !== 'm19c') klagen.push('(b) der Termin trägt nicht die Id des Basilikums: ' + JSON.stringify(neuE));
+
+        // ── (c) Kontowechsel und Abmelden WÄHREND der Rückfrage ──
+        const anderes = () => gsStore.set('gs_sb_uid', 'uid-L19-B');
+        const zurueck = () => { gsStore.set('gs_sb_uid', UID); eingeloggt = true; };
+        for (const [wie, mach, satz] of [['anderes Konto', anderes, 'inzwischen ist ein anderes Konto angemeldet'], ['abgemeldet', () => { eingeloggt = false; }, 'du bist nicht mehr angemeldet']]) {
+          const mpVor = myPlants.length, tVor = tasksVon('m19c'), tb2 = JSON.stringify(gsTagebuchLoad(true));
+          toasts.length = 0; beiFrage = mach;
+          try {
+            await gsLinaDispatch({ tool: 'propose_add_plant', args: { name: 'Neue Minze ' + wie } });
+            zurueck(); beiFrage = mach;
+            await gsLinaDispatch({ tool: 'propose_reminder', args: { task: 'water', plantName: 'Basilikum', intervalDays: 2 } });
+            zurueck(); beiFrage = mach;
+            await gsLinaDispatch({ tool: 'add_calendar_note', args: { day: gsHeuteTag(), text: 'Prüftermin ' + wie } });
+          } finally { beiFrage = null; zurueck(); }
+          if (myPlants.length !== mpVor) klagen.push('(c) ' + wie + ': propose_add_plant hat nach der Rückfrage angelegt');
+          if (tasksVon('m19c') !== tVor) klagen.push('(c) ' + wie + ': propose_reminder hat nach der Rückfrage eingerichtet');
+          if (JSON.stringify(gsTagebuchLoad(true)) !== tb2) klagen.push('(c) ' + wie + ': add_calendar_note hat nach der Rückfrage eingetragen');
+          if (toasts.filter(t => t.indexOf(satz) >= 0).length !== 3) klagen.push('(c) ' + wie + ': der Satz „' + satz + '" kam ' + toasts.filter(t => t.indexOf(satz) >= 0).length + '× statt 3×');
+        }
+
+        // ── (d) direkter Aufruf mit mehrdeutigem Namen: auch nichts ──
+        fragen = 0; toasts.length = 0;
+        await gsLinaDispatch({ tool: 'propose_reminder', args: { task: 'dust', plantName: 'Tomate', intervalDays: 5 } });
+        if (fragen !== 0 || /dust/.test(tasksVon('m19a')) || /dust/.test(tasksVon('p19b'))) klagen.push('(d) ein direkter Aufruf mit zwei „Tomate" hat gefragt oder geschrieben');
+        if (!toasts.some(t => /gibt es bei dir mehrmals/.test(t))) klagen.push('(d) ein direkter Aufruf sagt nicht, dass es den Namen mehrmals gibt: ' + JSON.stringify(toasts));
+        const tb3 = JSON.stringify(gsTagebuchLoad(true)); fragen = 0;
+        await gsLinaDispatch({ tool: 'add_calendar_note', args: { day: gsHeuteTag(), text: 'Tomate anbinden', plantName: 'Tomate' } });
+        if (fragen !== 0 || JSON.stringify(gsTagebuchLoad(true)) !== tb3) klagen.push('(d) ein direkter Termin mit zwei „Tomate" hat gefragt oder eingetragen');
+        // der eindeutige Weg geht weiter (die Gegenrichtung): Basilikum über den Dispatcher
+        antwortModal = true; fragen = 0;
+        await gsLinaDispatch({ tool: 'propose_reminder', args: { task: 'fertilize', plantName: 'Basilikum', intervalDays: 14 } });
+        const tC = JSON.parse(tasksVon('m19c') || '{}');
+        if (fragen !== 1 || !tC.fertilize || tC.fertilize.intervalDays !== 14) klagen.push('(d) eindeutig: ' + fragen + ' Rückfragen, Basilikum ' + tasksVon('m19c'));
+
+        // ── (e) zwei „Tomate" am SELBEN Ort: ein Satz, der beide nennt — keine Rückfrage, nichts geschrieben ──
+        plantings[0].variety = 'Cherry';
+        plantings.push({ id: 'p19d', gardenId: 'g19', name: 'Tomate', variety: 'Ochsenherz', date: '2025-06-01', count: 1, tasks: {} });
+        saveGardenData();
+        const ortSatz = (t) => t.indexOf('mehrmals am selben Ort') >= 0 && t.indexOf('Cherry') >= 0 && t.indexOf('Ochsenherz') >= 0;
+        const tE = () => tasksVon('p19b') + ' / ' + tasksVon('p19d'), tEVor = tE(), tbE = JSON.stringify(gsTagebuchLoad(true));
+        fragen = 0;
+        await senden('Erinnere mich ans Lüften der Tomate im Hochbeet', 'Mache ich.' + aktion('propose_reminder', { task: 'dust', plantName: 'Tomate', gardenName: 'Hochbeet', intervalDays: 4 }));
+        if (fragen !== 0 || tE() !== tEVor) klagen.push('(e) zwei „Tomate" im Hochbeet: ' + fragen + ' Rückfragen, Aufgaben ' + tE());
+        if (!ortSatz(letzte())) klagen.push('(e) die Antwort nennt die zwei „Tomate" im Hochbeet nicht: ' + letzte().slice(-200));
+        await senden('Trag ein: Tomate im Hochbeet ausgeizen', 'Gern.' + aktion('add_calendar_note', { day: gsHeuteTag(), text: 'Tomate ausgeizen', plantName: 'Tomate', gardenName: 'Hochbeet' }));
+        if (fragen !== 0 || JSON.stringify(gsTagebuchLoad(true)) !== tbE) klagen.push('(e) Termin bei zwei „Tomate" im Hochbeet: ' + fragen + ' Rückfragen, Tagebuch ' + (JSON.stringify(gsTagebuchLoad(true)) === tbE ? 'gleich' : 'geändert'));
+        if (!ortSatz(letzte())) klagen.push('(e) der Termin nennt die zwei „Tomate" im Hochbeet nicht: ' + letzte().slice(-200));
+        toasts.length = 0;
+        await gsLinaDispatch({ tool: 'propose_reminder', args: { task: 'dust', plantName: 'Tomate', gardenName: 'Hochbeet', intervalDays: 4 } });
+        await gsLinaDispatch({ tool: 'add_calendar_note', args: { day: gsHeuteTag(), text: 'Tomate ausgeizen', plantName: 'Tomate', gardenName: 'Hochbeet' } });
+        if (fragen !== 0 || tE() !== tEVor || JSON.stringify(gsTagebuchLoad(true)) !== tbE) klagen.push('(e) direkt: ' + fragen + ' Rückfragen, Aufgaben ' + tE());
+        if (toasts.length !== 2 || !toasts.every(ortSatz)) klagen.push('(e) direkt: der Satz nennt die zwei „Tomate" nicht: ' + JSON.stringify(toasts));
+        if (kiRufe !== laeufe) klagen.push(kiRufe + ' KI-Aufrufe bei ' + laeufe + ' Fragen');
+        if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+        return { ok: true, info: 'zwei „Tomate": Rückfrage statt Fenster (Erinnerung und Termin) · mit „Hochbeet" genau diese · Basilikum-Termin mit seiner Id · Kontowechsel und Abmelden während der Rückfrage: nichts geschrieben (3 Werkzeuge, je ein Satz) · direkter Aufruf mit zwei „Tomate": nichts · eindeutig geht weiter · zwei „Tomate" am selben Ort: ein Satz mit beiden, nichts geschrieben' };
+      } catch (e) { return { ok: false, warum: 'Ausnahme: ' + (e && e.message) + (klagen.length ? ' · ' + klagen.join(' · ') : '') };
+      } finally {
+        window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.gsToast = sichern.gt; window.gsConfirmModal = sichern.cm;
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga;
+        try {
+          const jetztKeys = []; for (let i = 0; i < localStorage.length; i++) jetztKeys.push(localStorage.key(i));
+          jetztKeys.forEach(k => { if (!Object.prototype.hasOwnProperty.call(speicherAlt, k)) localStorage.removeItem(k); });
+          Object.keys(speicherAlt).forEach(k => { if (localStorage.getItem(k) !== speicherAlt[k]) localStorage.setItem(k, speicherAlt[k]); });
+        } catch (_) {}
+        window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        try { localStorage.removeItem('gs_lina_verlauf'); } catch (_) {}
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+    },
+  },
 ];
 
 (async () => {

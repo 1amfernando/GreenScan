@@ -2580,6 +2580,12 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > und Latein still gestrichen — und ein Fall mit dem Namen „Schlüsselblume“ allein hätte es nicht gesehen, weil der Name die Art
 > bestätigt und den Weg über den Doppelgänger nie geht. (`scan_check` HS5, Gegenproben je Teil.)
 
+> **Eine Rückfrage ist ein `await` — auch eine, die die Person selbst beantwortet** (v33.91, Lina 19 (ky); Brett 370c). Die Karten aus
+> Lina 16 prüften Person und Pflanze, die drei älteren Werkzeuge mit `gsConfirmModal` nicht: wer während der Rückfrage das Konto
+> wechselte, bekam die Pflanze der vorigen Person angelegt, und bei zwei „Tomate“ nahm die Erinnerung still die erste. **Eine Regel, die
+> für neue Wege gebaut wird, gilt erst, wenn die alten Wege derselben Art sie auch haben** — gesucht nach der Bauform (`await
+> gsConfirmModal` in `gsLinaDispatch`: 3 von 3), nicht nach den Namen der neuen Werkzeuge. (`sensor_check` „Lina 19“, 7 Gegenproben.)
+
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen
 > lang ins Leere, und der Kommentar darueber behauptete das Gegenteil. Wer

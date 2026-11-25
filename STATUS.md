@@ -12,6 +12,46 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-11-25 (ky) - v33.91: Lina 19 — die älteren Schreib-Werkzeuge fragen bei zwei gleichnamigen Pflanzen nach und schreiben nach einem Kontowechsel nichts
+
+**Auftrag:** Befund brett:2026-11-25-370c als eigenes kleines Sicherheitspaket (Koordinator, 25.11.2026): `propose_add_plant`,
+`propose_reminder` und `add_calendar_note` fragen über `gsConfirmModal` — ein `await` —, verglichen danach die Person nicht, und
+`propose_reminder` nahm bei zwei „Tomate" still die erste. Gestapelt auf v33.90 ((lb2)); der Bump auf v33.91 steht im eigenen Commit.
+Kein neuer KI-Aufruf, kein Server, keine Migration.
+
+**Gebaut:**
+- **Die Pflanze vor der Rückfrage:** in `gsLinaSend` klären die Werkzeuge mit einer Pflanze (`GS_LINA_PFLANZEN_TOOLS`:
+  `propose_reminder`, `propose_task`, `add_calendar_note` mit `plantName`) über dieselbe Wahl wie die Karten aus Lina 16
+  (`_gsLinaPflanzenWahl`: Name oder Spitzname exakt, beide Listen, alle Treffer, `gardenName` grenzt ein). Mehrdeutig oder unbekannt:
+  keine Rückfrage, sondern EIN Satz in der Antwort (`_gsLinaSatzAnhaengen` — ohne Einblick nur auf dem Bildschirm); eindeutig: die
+  Aktion trägt ab hier die Id dieser Pflanze. `gsLinaDispatch` nimmt dieselbe Wahl für direkte Aufrufe (zweite Linie).
+- **Zwei gleichnamige am SELBEN Ort** (seit dem Umstellen auf #359 kennt `_gsLinaPflanzenWahl` dafür `{ wahl }`, für die Karten eine
+  Auswahl): diese drei Werkzeuge haben keine Karte, und eine Rückfrage hilft nicht — die KI nennt nur Name und Garten. EIN Satz
+  nennt beide mit Sorte, Pflanzdatum oder Anzahl und sagt, wo es geht (`_gsLinaWahlOhneKarte`). Ohne ihn war es über `gsLinaSend`
+  still und über den Dispatcher „Dafür brauche ich die Pflanze zuerst in „Meine Pflanzen"" — für eine Pflanze, die zweimal dasteht.
+- **Die Person nach der Rückfrage:** alle drei merken `_gsPerson()` vor `gsConfirmModal` und schreiben danach nur, wenn sie noch
+  dieselbe ist (`_gsLinaNachRueckfrage`); sonst ein Satz („Nichts geändert — inzwischen ist ein anderes Konto angemeldet." bzw. „… du
+  bist nicht mehr angemeldet.", dieselben wie die Karten).
+- **Prompt:** `propose_reminder` und `add_calendar_note` kennen `gardenName`; „gibt es den Namen mehrmals, fragt die App nach".
+
+**Gemessen:** auf v33.82 (Brett 370c): ein Kontowechsel während der Rückfrage legte die Pflanze trotzdem an (auch im Speicher), und die
+Erinnerung für „Tomate" landete ohne Rückfrage an der in „Meine Pflanzen". Jetzt: mit zwei „Tomate" keine Rückfrage, ein Satz; mit
+„Hochbeet" genau die Pflanzung dort; der Termin trägt die Id seiner Pflanze. Geschwister: 45 × `await gsConfirmModal` in `index.html`,
+3 davon in `gsLinaDispatch` — alle drei mit Personen-Vergleich; die 42 übrigen fragen nach einer Handlung der Person selbst (nicht
+geprüft).
+
+**Prüfstand:** `sensor_check` „Lina 19 · Die älteren Schreib-Werkzeuge" (a) zwei „Tomate" über `gsLinaSend` · (b) der Termin mit
+Pflanze · (c) Kontowechsel und Abmelden WÄHREND der Rückfrage, alle drei Werkzeuge · (d) direkte Aufrufe mit zwei „Tomate", und der
+eindeutige Weg geht weiter · (e) zwei „Tomate" am selben Ort (Hochbeet, Cherry und Ochsenherz): ein Satz mit beiden, nichts
+geschrieben, über `gsLinaSend` und direkt. **10 Gegenproben in Kopien, jede einzeln rot mit dem erwarteten Satz, `index.html` danach
+md5-gleich:** je Werkzeug ohne Personen-Vergleich (3) · `gsLinaSend` ohne die Wahl vor der Rückfrage · der Dispatcher nimmt für
+Erinnerung bzw. Termin die erste gleichnamige (2) · die Basis 956acad · am selben Ort nur `w.satz` in `gsLinaSend` bzw. der alte Satz
+im Dispatcher für Erinnerung und Termin (3).
+
+**Offen:** nichts
+**Nicht geprüft:** echte KI-Antworten (gestellt); ein Kontowechsel aus einem zweiten Tab während eines Fensters an den 42 übrigen
+Stellen; die Android-Hülle.
+
 ### 2026-12-01 (lb2) - v33.90: „Jetzt sammeln“ stellt dieselbe Frage wie „Saison bei dir“ — Früchte an fünf Stellen erkannt, „Später“ ab der Ernte
 
 **Auftrag:** Die Punkte (3), (4), (5) und (7) der Prüfung des Koordinators zu #363 ((lb), Kopf 121d68b, 01.12.2026), auf seinen Wunsch

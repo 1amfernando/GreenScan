@@ -93409,7 +93409,7 @@ var LINA_SYSTEM =
   '• search_species {"query":"..."} — öffnet die Arten-Suche mit dem Suchbegriff.\n' +
   // v33.22: Lina kennt den Kalender seit v33.14 — jetzt kann sie ihn auch oeffnen.
   '• open_calendar {"day":"JJJJ-MM-TT"} — öffnet den Kalender (Aufgaben, Aussaatfenster, Plan-Termine, Frost) an diesem Tag; ohne day heute.\n' +
-  '• add_calendar_note {"day":"JJJJ-MM-TT","text":"…","plantName":"…"} — SCHLAEGT einen Eintrag im Kalender vor; die Person bestaetigt ihn. Nur wenn sie nach einer Erinnerung oder einem Termin fragt.\n' +
+  '• add_calendar_note {"day":"JJJJ-MM-TT","text":"…","plantName":"…","gardenName":"…"} — SCHLAEGT einen Eintrag im Kalender vor; die Person bestaetigt ihn. Nur wenn sie nach einer Erinnerung oder einem Termin fragt. plantName und gardenName wie bei propose_task_done (beide optional).\n' +
   '• open_saekalender {} — öffnet den Säkalender (39 Kulturen: drinnen vorziehen, draussen säen, Ernte).\n' +
   // Lina 17 (Paket 4): zwei lesende Werkzeuge — ein Knopf unter der Antwort, keine KI dahinter.
   '• open_garden_recipes {} — öffnet die Rezepte der App zu Arten, die die Person hat (dieselbe Liste wie „Rezepte aus deinem Garten" im KONTEXT). Nur anbieten, wenn diese Zeile Rezepte nennt.\n' +
@@ -93417,7 +93417,7 @@ var LINA_SYSTEM =
   '• open_planner {"garden":"..."} — öffnet den KI-Gartenplaner für die Beetplanung. garden ist der Name eines Gartens der Person, genau wie er unter „Gärten" im KONTEXT steht; dann übernimmt der Planer, was zu diesem Garten hinterlegt ist (Masse, Licht, Boden), und zeigt, was fehlt. Ohne garden öffnet er ohne einen Garten der Person: dort wählt sie einen aus oder trägt die Fläche selbst ein. Der Planer rechnet Licht, Nachbarn und Platz selbst — entwirf keinen eigenen Beetplan mit Massen oder Abständen im Chat, sondern biete den Planer an.\n' +
   '• prefill_form {"name":"...","emoji":"...","notes":"..."} — öffnet das Pflanze-Hinzufügen-Formular vorausgefüllt (der Nutzer tippt selbst auf Speichern).\n' +
   '• propose_add_plant {"name":"...","emoji":"...","notes":"..."} — schlägt vor, eine Pflanze zu Meine Pflanzen hinzuzufügen (Nutzer bestätigt mit einem Tipp).\n' +
-  '• propose_reminder {"task":"...","plantName":"...","intervalDays":N} — richtet eine Pflege-Erinnerung für eine VORHANDENE Pflanze ein. Erlaubte task: water, fertilize, repot, rotate, mist, dust, prune, check.\n' +
+  '• propose_reminder {"task":"...","plantName":"...","gardenName":"...","intervalDays":N} — richtet eine Pflege-Erinnerung für eine VORHANDENE Pflanze ein. Erlaubte task: water, fertilize, repot, rotate, mist, dust, prune, check. Gibt es den Namen mehrmals, grenzt gardenName ein (der Garten, wie er unter „Gärten" steht) — sonst fragt die App nach, welche gemeint ist.\n' +
   // Lina 16 (kp): fuenf schreibende Werkzeuge mit Karte — die App baut die Karte (_gsLinaKarteBauen), erst der Tipp schreibt.
   '• propose_task_done {"task":"...","plantName":"...","gardenName":"..."} — trägt eine ERLEDIGTE Pflege-Aufgabe ein („Habe gegossen!"). task wie bei propose_reminder. Ohne plantName bietet die App die Pflanzen zur Auswahl an, bei denen genau diese Aufgabe heute fällig ist.\n' +
   '• propose_diary_entry {"plantName":"...","gardenName":"...","text":"..."} — schreibt eine kurze Notiz (nur Text) in den Pflegeverlauf EINER Pflanze.\n' +
@@ -95670,6 +95670,21 @@ async function gsLinaSend(){
       }
       _linaAct = null;
     }
+    // (ky) Brett 370c: ein älteres Schreib-Werkzeug mit einer Pflanze — welche gemeint ist, klärt dieselbe Wahl wie die Karten,
+    // VOR der Rückfrage: mehrdeutig oder unbekannt gibt EINEN Satz in der Antwort und keine Rückfrage; eindeutig trägt die Aktion
+    // ab hier die Id dieser Pflanze, und gsLinaDispatch schreibt genau dorthin. Bis hier nahm gsLinaResolvePlant bei zwei
+    // „Tomate" still die erste. add_calendar_note geht auch ohne Pflanze (ein Termin ohne Bezug).
+    if (_linaAct && GS_LINA_PFLANZEN_TOOLS.indexOf(_linaAct.tool) >= 0) {
+      var _pa = (_linaAct.args && typeof _linaAct.args === 'object') ? _linaAct.args : {};
+      if (!_pa.plantId && (_linaAct.tool !== 'add_calendar_note' || _gsLinaArg(_pa.plantName).trim())) {
+        if (!_hier()) _linaAct = null;
+        else {
+          var _pw = _gsLinaPflanzenWahl(_pa.plantName, _pa.gardenName, false);
+          if (_pw && _pw.t && _pw.t.p) _linaAct = { tool: _linaAct.tool, args: Object.assign({}, _pa, { plantId: _pw.t.p.id }) };
+          else { var _ps = _gsLinaWahlOhneKarte(_pw, _pa.plantName); if (_ps) _gsLinaSatzAnhaengen(_ps); _linaAct = null; }
+        }
+      }
+    }
     // LINA-9: die Antwort geht in das Gespräch, in dem gefragt wurde. Wird es noch gezeigt, steht sie da;
     // sonst liegt sie in der Cloud bei ihm (zu finden unter „🕘 Verlauf"), und EIN Satz sagt, wo sie ist.
     if (_hier()) {
@@ -95840,6 +95855,18 @@ function gsLinaAddPlant(nm, a){
 // Die Karte lebt nur im Arbeitsspeicher (der Spiegel und die Cloud tragen Rolle und Text) — wer Lina schliesst und
 // wieder oeffnet, sieht die Antwort ohne Karte. Knoepfe gehoeren zu dem Moment (wie „Erneut senden").
 var GS_LINA_KARTEN_TOOLS = ['propose_task_done', 'propose_diary_entry', 'propose_pest_note', 'propose_remove_planting', 'propose_move_planting'];
+// (ky) Brett 370c: die drei ÄLTEREN Schreib-Werkzeuge (Rückfrage über gsConfirmModal statt Karte). Die mit einer Pflanze klären
+// VOR der Rückfrage, welche gemeint ist — dieselbe Wahl wie die Karten (_gsLinaPflanzenWahl). propose_add_plant legt eine neue an.
+var GS_LINA_PFLANZEN_TOOLS = ['propose_reminder', 'propose_task', 'add_calendar_note'];
+// Eine Rückfrage ist ein `await`: wer darüber das Konto wechselt (abmelden, ein anderes Konto), bekommt nichts in SEINE Daten
+// geschrieben, was die vorige Person bestätigt hat (CLAUDE.md §3.6). Dieselben Sätze wie die Karten aus Lina 16.
+function _gsLinaNachRueckfrage(wer) {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  var jetzt = _gsPerson();
+  if (jetzt === wer) return true;
+  try { if (typeof gsToast === 'function') gsToast(jetzt ? _t('lina_k_person', 'Nichts geändert — inzwischen ist ein anderes Konto angemeldet.') : _t('lina_k_abgemeldet', 'Nichts geändert — du bist nicht mehr angemeldet.'), 'warning', 4500); } catch (_) {}
+  return false;
+}
 var GS_LINA_NOTIZ_MAX = 300;      // Zeichen einer Notiz fuer den Pflegeverlauf
 var GS_LINA_WAS_MAX = 80;         // Zeichen fuer den Namen eines Schaedlings oder einer Krankheit
 var GS_LINA_KARTE_WAHL_MAX = 8;   // Pflanzen zur Auswahl bei „Habe gegossen!" — der Rest steht als „+N weitere" da
@@ -96046,6 +96073,18 @@ function _gsLinaPflanzenWahl(name, gartenName, nurPflanzungen) {
     return { wahl: wahl, labels: labels, gleich: alle.length - wahl.length };
   }
   return { t: alle[0] };
+}
+// (ky) Die drei älteren Schreib-Werkzeuge (Erinnerung, Aufgabe, Termin) haben keine Karte mit Auswahl. Stehen zwei
+// gleichnamige Pflanzen am SELBEN Ort ({ wahl } aus _gsLinaPflanzenWahl), hilft keine Rückfrage — die KI nennt nur Name und
+// Garten, und jede Antwort führte zur selben Frage zurück. Dann sagt EIN Satz, welche es gibt und wo es geht; ohne ihn
+// stand dort „Dafür brauche ich die Pflanze zuerst in Meine Pflanzen" (sie steht ja zweimal da) bzw. gar nichts.
+function _gsLinaWahlOhneKarte(w, name) {
+  if (!w) return '';
+  if (w.satz) return w.satz;
+  if (!w.wahl || !w.wahl.length) return '';
+  var lb = (w.labels || []).slice(0, GS_LINA_KARTE_WAHL_MAX), mehr = (w.labels || []).length - lb.length;
+  return _gsSatz('„{1}" steht bei dir mehrmals am selben Ort ({2}) — welche gemeint ist, kann ich hier nicht wählen. Richte es direkt bei der Pflanze ein.',
+    _gsLinaKartenText(name, 60), lb.join('; ') + (mehr > 0 ? '; ' + _gsSatz('+{1} weitere', mehr) : ''));
 }
 // „Habe gegossen!" ohne Pflanze: die Pflanzen, bei denen GENAU diese Aufgabe heute faellig oder ueberfaellig ist — aus
 // gsGetDueTasks (beide Listen, die eine Faelligkeitsrechnung), hoechstens GS_LINA_KARTE_WAHL_MAX, der Rest gezaehlt.
@@ -96399,28 +96438,33 @@ async function gsLinaDispatch(act){
       // nimmt seit der Prüfung von #359 nur einen eindeutigen, und zwei „Tomate" sind auch „schon da".
       var _schon = false;
       try { var _trA = _gsLinaPflanzenTreffer(nm); _schon = (_trA.name.length + _trA.nick.length) > 0; } catch(_){}
+      var _werA = _gsPerson();   // (ky) Brett 370c: die Person VOR der Rückfrage
       var ok = await gsConfirmModal({ title:'🌱 ' + _gsSatz('Pflanze hinzufügen?'),
         message: _schon ? _gsSatz('„{1}" steht schon in deinen Pflanzen. Trotzdem ein zweites Mal hinzufügen?', nm) : _gsSatz('Soll ich „{1}" zu Meine Pflanzen hinzufügen?', nm),
         ok:_gsSatz('Hinzufügen'), cancel:_gsSatz('Abbrechen') });
-      if (ok) gsLinaAddPlant(nm, a);
+      if (ok && _gsLinaNachRueckfrage(_werA)) gsLinaAddPlant(nm, a);
       return;
     }
     case 'propose_reminder':
     case 'propose_task': {
       var key = String(a.task||'').toLowerCase();
       if (typeof TASK_DEFS==='undefined' || !TASK_DEFS[key]) return;   // nur Whitelist-Tasks
-      var p = gsLinaResolvePlant(a.plantId, a.plantName);
-      if (!p) {
-        // (a) zwei Treffer sind keiner — dann sagt der Satz das, nicht „brauche die Pflanze zuerst"
-        var _mehrfach = false;
-        try { var _trR = _gsLinaPflanzenTreffer(a.plantName); _mehrfach = (_trR.name.length + _trR.nick.length) > 1; } catch(_){}
-        if (typeof gsToast==='function') gsToast(_mehrfach ? _gsSatz('„{1}" gibt es bei dir mehrmals — eine Erinnerung richte ich nur für eine eindeutige Pflanze ein. Richte sie direkt bei der Pflanze ein.', _gsLinaKartenText(a.plantName, 60)) : 'Dafür brauche ich die Pflanze zuerst in „Meine Pflanzen" 🌿', 'info');
-        return;
+      // (ky) Brett 370c: mit Id (gsLinaSend hat die Pflanze schon gewählt) genau diese; sonst dieselbe Wahl wie die Karten —
+      // bei zwei „Tomate" ein Satz statt der ersten.
+      var p = null;
+      if (a.plantId) p = gsLinaResolvePlant(a.plantId, null);
+      else {
+        var _wR = _gsLinaPflanzenWahl(a.plantName, a.gardenName, false);
+        if (!(_wR && _wR.t && _wR.t.p)) { if (typeof gsToast==='function') gsToast(_gsLinaWahlOhneKarte(_wR, a.plantName) || 'Dafür brauche ich die Pflanze zuerst in „Meine Pflanzen" 🌿', 'info', 4500); return; }
+        p = _wR.t.p;
       }
+      if (!p) { if (typeof gsToast==='function') gsToast('Dafür brauche ich die Pflanze zuerst in „Meine Pflanzen" 🌿', 'info'); return; }
       var days = parseInt(a.intervalDays,10); if (!(days>0)) days = (TASK_DEFS[key].intervals && TASK_DEFS[key].intervals[0] && TASK_DEFS[key].intervals[0].v) || 7;
       if (typeof gsConfirmModal !== 'function') return;
+      var _werR = _gsPerson();
       var ok2 = await gsConfirmModal({ title:'⏰ ' + _gsSatz('Erinnerung einrichten?'), message:_gsSatz('{1} für „{2}" alle {3} Tage?', TASK_DEFS[key].name, (p.nick||p.name), days), ok:_gsSatz('Einrichten'), cancel:_gsSatz('Abbrechen') });
       if (!ok2) return;
+      if (!_gsLinaNachRueckfrage(_werR)) return;
       // toggleTask/setTaskInterval suchen nur in myPlants. gsLinaResolvePlant
       // findet seit v33.33 aber auch Garten-Pflanzungen — fuer die tat das
       // Paar NICHTS, und darunter stand „✅ Erinnerung eingerichtet". Jetzt
@@ -96455,14 +96499,24 @@ async function gsLinaDispatch(act){
       var tag = (typeof _gsKalTag === 'function') ? _gsKalTag(a.day) : null;
       if (!txt || !tag) return;                                   // ohne Text oder ohne lesbares Datum: nichts
       if (typeof gsConfirmModal !== 'function') return;
-      var pf = a.plantName ? gsLinaResolvePlant(null, a.plantName) : null;
+      // (ky) Brett 370c: eine genannte Pflanze über dieselbe Wahl wie die Karten — mehrdeutig oder unbekannt ein Satz, nie die
+      // erste; ohne Pflanze ein Termin ohne Bezug wie bisher.
+      var pf = null;
+      if (a.plantId) pf = gsLinaResolvePlant(a.plantId, null);
+      else if (_gsLinaArg(a.plantName).trim()) {
+        var _wN = _gsLinaPflanzenWahl(a.plantName, a.gardenName, false);
+        if (!(_wN && _wN.t && _wN.t.p)) { if (typeof gsToast === 'function') gsToast(_gsLinaWahlOhneKarte(_wN, a.plantName) || _gsSatz('Nicht eingetragen.'), 'info', 4500); return; }
+        pf = _wN.t.p;
+      }
       var wann = (typeof _gsKalDatumKurz === 'function') ? _gsKalDatumKurz(tag) : tag;
+      var _werN = _gsPerson();
       var okN = await gsConfirmModal({
         title: '📅 ' + _gsSatz('Eintragen?'),
         message: _gsSatz('Soll ich für {1} eintragen: „{2}"?', wann, txt) + (pf ? ' (' + (pf.nick || pf.name) + ')' : ''),
         ok: _gsSatz('Eintragen'), cancel: _gsSatz('Abbrechen'), kind: 'default'
       });
       if (!okN) return;
+      if (!_gsLinaNachRueckfrage(_werN)) return;
       try {
         // 12:00 Ortszeit: der Tag ist gemeint, nicht eine Uhrzeit.
         var ts = new Date(tag + 'T12:00:00');
