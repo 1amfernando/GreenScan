@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3136 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.87.20261201">
+<meta name="app-version" content="33.88.20261201">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -81619,6 +81619,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.88', date: '01.12.2026',
+      headline: 'Lina weiss, was bei dir gerade wächst — aus deinen eigenen Funden',
+      summary: 'Lina 18. Fragst du Lina „Was wächst gerade bei mir?“, rechnet die App aus deinen eigenen Funden auf der Karte und der Saison der Artenliste, welche Arten jetzt Saison haben. Giftige Arten stehen vorn und sind markiert, ein Pilz ist nie „sammelbar“, und „sammelbar“ heisst dasselbe wie bei „Jetzt sammeln“: essbar, nicht giftig und ohne gefährlichen Doppelgänger, an jedem Eintrag der Art. An die KI gehen nur der Name aus der Artenliste, die Marke und der Monat — nie ein Ort und nie deine Notiz. „Meine Funde“ zeigt dieselbe Rechnung oben. Kennt die App die Art eines Fundes nicht oder fehlt das Datum, sagt sie das.',
+      user_summary: 'Lina sagt dir, was von deinen Funden gerade Saison hat — Giftiges zuerst, und ohne deinen Ort an die KI zu schicken.',
+      user_items: [
+        {emoji:'🌱', bold:'Jetzt bei dir in Saison:', text:' aus deinen Funden auf der Karte und der Saison der Artenliste — oben in „Meine Funde“ und bei Lina.'},
+        {emoji:'☠️', bold:'Giftiges zuerst:', text:' giftige Arten stehen vorn und fallen nie unter „+N weitere“. Ein Pilz ist nie „sammelbar“ — nur mit Pilzkontrolle.'},
+        {emoji:'🔒', bold:'Kein Ort an die KI:', text:' Lina bekommt nur den Namen aus der Artenliste, die Marke und den Monat — keine Koordinate und keine Notiz.'},
+        {emoji:'❔', bold:'Ehrlich, wo nichts bekannt ist:', text:' ein Fund ohne bekannte Art oder ohne Datum zählt als „nicht bekannt“, und gleich nach dem Anmelden heisst es „noch nicht geladen“ statt „kein Fund“.'},
+      ]
+  },
+  {
     v: 'v33.87', date: '01.12.2026',
       headline: 'Gartenrezepte erkennen Giftpflanzen in jeder Schreibweise — und die Frostwarnung kennt auch deine Cherrytomate',
       summary: 'Prüfung zu Lina 17. Rezepte aus dem Garten: die Sperre gegen giftige Namen liest jetzt jede Schreibweise — „Maigloeckchen“, „Fingerhüte“, „Gartenmaiglöckchen“ —, und eine Art mit giftigem Doppelgänger, die nur über das Latein kommt und deren Name sie nicht bestätigt, heisst „nicht geprüft“ statt Rezepte. Hinter einem Rezept mit Verwechslungswarnung nennt Lina die Warnung wörtlich. Frost: die App erkennt eine Pflanze auch an ihrem Latein und an Namen wie „Cherrytomate“, „Tomatenpflanze“ oder „Chili“, prüft zuerst deine Pflanzen und erst dann die Vorhersage, sagt, was sie nicht geprüft hat, und hält eine Lücke in der Vorhersage nicht für eine Entwarnung. Das Frost-Banner im Garten nennt den richtigen Wochentag.',
@@ -81896,31 +81908,6 @@ window.GS_RELEASES = [
          {emoji:'🧪', bold:'Prüfstände:', text:' sync_check 22 Fragen (neu H10 gelöscht bleibt gelöscht, H11 state mischen in beide Richtungen, H12 XP und Nachlesen) — jeder Fall gegen den Stand von v33.68 rot. Offen auf dem Brett: 2026-11-24-f70e.'}
       ]
   },
-  {
-    v: 'v33.68', date: '19.11.2026',
-      headline: 'Eine Antwort nach dem Abmelden landet nie mehr im nächsten Konto',
-      summary: 'Fehlerklasse 2026-11-16-89ee, zu Ende gebaut, und ein Datenverlust, den die Gegenprüfung fand: eine Antwort nach einem await gehört der Person, die gefragt hat. Statt rund 210 Einzelstellen steht ein Tor an den zwei Stellen, durch die jede Antwort muss — sbFetch und _gsAiAnfrage merken die Person beim Eintritt und liefern nach einem Wechsel keine Daten (Fehler person_gewechselt, _gsPersonGewechselt). Dazu die Wege am Tor vorbei: rohe Aufrufe an Edge-Functions und Stripe, Warteschlangen, Funde und Fotos, ein später Token-Refresh, und die 19 KI-Wege, deren catch-Zweig nach einem Wechsel still endet. Abmelden heisst derselbe Bildschirm wie nach einem Neuladen (Fenster, Textfelder, Anzeigen, Startseite); der Plan-Wartebereich zählt je Konto; der Garten-Zwilling gehört seinem Konto. Und ein gescheitertes Lesen gilt nirgends mehr als „leer“: gsCloudSync lädt einen Blob erst hoch, wenn seine Zeile in dieser Sitzung gelesen wurde (_gsBlobGelesen) — ein Start-Abgleich, der scheiterte, liess vorher einen fast leeren lokalen Garten-, Pflanzen- oder Status-Blob die Cloud ersetzen; dasselbe beim Plan-Speichern, im Profil und bei den Was-Wenn-Läufen. Prüfstände: sicherheit_check 71_person (neu), 98_schluss_e, sync_check H8/H9, save_check.',
-      user_summary: 'Wer GreenScan mit anderen teilt, kann sich jetzt bedenkenlos abmelden: was noch unterwegs war, landet nie im Konto der nächsten Person, und der Bildschirm ist danach so leer wie nach einem Neustart.',
-      user_items: [
-        {emoji:'👥', bold:'Geteiltes Gerät:', text:' eine Antwort der KI oder des Servers, die erst nach dem Abmelden ankommt, wird verworfen — sie erscheint nicht beim nächsten Konto und wird dort nicht gespeichert. Das gilt für Scanner, Pflanzendoktor, Planer, Garten-Zwilling, Quiz und alle anderen Wege.'},
-        {emoji:'🧹', bold:'Abmelden räumt auch den Bildschirm:', text:' offene Fenster schliessen sich, Eingabefelder mit Namen, Entwürfen und Suchwörtern werden geleert, und die App beginnt wieder auf der Startseite.'},
-        {emoji:'💳', bold:'Zahlungsfenster:', text:' das Abo-Portal, die Kasse und das Verkäuferkonto öffnen sich nach einem Kontowechsel nie mehr mit den Angaben des vorigen Kontos.'},
-        {emoji:'📍', bold:'Deine Funde bleiben deine:', text:' wer sich während des Hochladens von Funden oder Fotos abmeldet, hält es an — nichts wird unter einem anderen Konto abgelegt.'},
-        {emoji:'🗂️', bold:'Pläne beim Abmelden:', text:' jedes Konto bekommt seine eigenen 20 Plätze für nur auf dem Gerät gespeicherte Pläne; was nicht hineinpasst, bleibt auf dem Gerät, und die App sagt es dir im Anmeldefenster.'},
-        {emoji:'🌳', bold:'Garten-Zwilling:', text:' er gehört dem Konto, das ihn angelegt hat, und ist für andere auf demselben Gerät nicht sichtbar.'},
-        {emoji:'☁️', bold:'Deine Gärten bleiben in der Cloud:', text:' konnte die App deine Daten bei einem schwachen Netz nicht laden, hätte ein Speichern danach Gärten, Pflanzen oder Profilwerte in der Cloud überschreiben können. Jetzt lädt sie erst hoch, was sie vorher gelesen hat, und ein neuer Plan bleibt bis dahin auf dem Gerät.'}
-      ],
-      items: [
-        {emoji:'🚪', bold:'Ein Tor statt 210 Stellen:', text:' sbFetch gibt nach einem Wechsel {error:{code:person_gewechselt}} zurück, callAI und callVisionAI werfen _gsPersonAusnahme(); eine Anfrage, die ohne Person startet (Anmeldung), bleibt unberührt. Fragen: _gsPersonGewechselt, _gsPersonAnders, _gsPersonJetzt; Satz GS_PERSON_GEWECHSELT_SATZ über _gsFehlerText.'},
-        {emoji:'🔁', bold:'Später Token-Refresh:', text:' eine Erneuerung, die nach dem Abmelden von A und der Anmeldung von B ankam, schrieb die Sitzung von A über die von B — B war danach unbemerkt wieder A. _gsRefreshShared speichert jetzt nur, wenn der eingelöste Token noch der aktuelle ist.'},
-        {emoji:'🧭', bold:'Wege am Tor vorbei:', text:' Pflanzendoktor, Schädling, Pilz, Garten-Scan, Plan anpassen, Abo-Portal, Kasse, Verkäuferkonto und Inserat (rohes fetch) fragen vor dem Senden und nach der Antwort; Warteschlangen, Korrekturen, Funde und Galerie-Fotos merken die Person einmal und fragen vor jeder Runde.'},
-        {emoji:'🤖', bold:'19 KI-Wege:', text:' ein catch-Zweig fragt zuerst _gsPersonGewechselt und endet still — ein Tor, das Erfolg zu Fehler macht, schob die Aufrufer sonst in Fehlerkarten für die nächste Person. Die Person wird vor dem ERSTEN await gemerkt (FileReader, Verkleinern, Wetter sind auch awaits).'},
-        {emoji:'🖥️', bold:'Abmelde-Bildschirm:', text:' _gsAbmeldenFenster, _gsAbmeldenFelder, _gsAbmeldenStartseite; Sätze beim Abmelden stehen im Meldefeld des Anmeldebildschirms (_gsAbmeldenSagen) — ein Toast lag darunter und war nie sichtbar.'},
-        {emoji:'🗄️', bold:'Erst lesen, dann schreiben:', text:' gsCloudSync._flush lädt plants, garden und state nur hoch, wenn _gsInitialSyncDone gilt oder die Zeile in dieser Sitzung für diese Person gelesen wurde (_gsBlobGelesen); ungesendete Pläne, current und Tracks werden beim Abgleich je Eintrag zusammengeführt; _gsGartenBlobLesen kennt da · leer · fehler · gewechselt; sbLoadProfile markiert ein ungelesenes Ersatzprofil (_ungelesen), das nichts zurückschreibt.'},
-        {emoji:'🧪', bold:'Prüfstände:', text:' sicherheit_check 227 Fälle in 24 Dateien (neu 71_person: Tor a–t, KI a–h), sync_check H8/H9, save_check 29, speicher_check 27, edge_check 82; jede Reparatur mit einem Fall, der vorher rot war, und einer gegnerischen Gegenprüfung, die selbst nachgebessert hat.'},
-        {emoji:'🧯', bold:'Nicht von hier messbar:', text:' ein echter Kontowechsel auf einem Telefon und die echten Stripe-Fenster; gemessen ist Chromium mit gestellten Antworten.'}
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -82131,7 +82118,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.87';
+var GS_VERSION = 'v33.88';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
