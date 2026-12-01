@@ -114,7 +114,13 @@ erwarteten Satz** (Datei danach md5-gleich), darunter die Basis 956acad und mein
 zurück — der Fall mass nichts. Er rechnet jetzt mit einem neuen Schlüssel (`_gsLookalikeStand`). **Ein Merker im Code ist auch einer
 im Prüfstand:** wer einen Fall hinter einen Merker stellt, sorgt dafür, dass er wirklich neu rechnet.
 
-**Offen:** brett:2026-11-25-a3cb, brett:2026-11-25-3658
+**Dazu (Koordinator, CI zu #361):** `stripe_check` stempelt ein gestelltes Stripe-Ereignis mit der echten Sekunde, nie vor der
+Weltzeit (`created: Math.max(W.jetzt, Math.floor(Date.now() / 1000))`), statt mit der einmal gestellten Weltzeit `W.jetzt` — auf dem
+langsamen CI-Runner galt sonst das Kündigungs-Ereignis im Fall „Zahlungsausfall" als älter als der Stand des Webhooks und wurde
+verworfen (Lauf 46638825488, erster Versuch). Neuer Fall „Zahlungsausfall · langsam" (1,5 s Pause), mit dem alten Stempel rot, mit
+dem neuen 52/52; brett:2026-12-01-cb19 (gleich geschlossen, cd10).
+
+**Offen:** brett:2026-11-25-a3cb, brett:2026-11-25-3658, brett:2026-12-01-3bbd
 **Nicht geprüft:** echte KI-Antworten (gestellt — ob Lina die Marken einhält, sagt erst der Betrieb; die Gift-Gegenprobe
 `_gsLinaSicherheit` bleibt das Netz); die echte Cloud (`sbFetch` gestellt) und ein zweites Gerät; eine Saisonangabe, die Blüte und
 Frucht trennt („Jan–Mär (Blüte), Aug–Sep (Früchte)" zählt als beides); die ältere Zeile „Funde auf deiner Karte" schickt weiter den

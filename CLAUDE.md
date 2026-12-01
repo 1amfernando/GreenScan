@@ -3449,6 +3449,15 @@ die Suche ankert an der FORM eines Aufrufs, nicht an der blossen Erwähnung.
 > grün. Gegen den alten Stand ist der Fall trotzdem rot, weil dort der Import
 > fehlt. Wer einen Rand am Quelltext prüft, nennt diese Grenze im Fall.
 
+> **Und eine Testwelt, deren Uhr EINMAL gestellt wird, vergleicht nicht gegen eine LAUFENDE** (v33.88, CI zu #361; Brett
+> cb19). `stripe_check` stempelte jedes gestellte Stripe-Ereignis mit der Weltzeit `W.jetzt` (einmal bei `neueWelt()` gesetzt);
+> der Webhook merkt sich als Stand die echte Uhrzeit vor seinem Abruf und verwirft ein älteres Ereignis. Auf einem langsamen
+> Runner (mehr als etwa eine Sekunde zwischen `neueWelt()` und dem vorletzten Ereignis) galt das Kündigungs-Ereignis als älter
+> und wurde still verworfen — rot in der CI, grün auf jedem schnellen Rechner. **Was der Code als „jetzt" bekommt, kommt aus
+> derselben Uhr, die er liest — oder beide sind gestellt.** Und der Wächter stellt den langsamen Runner HER (1,5 s Pause), statt
+> auf ihn zu hoffen (`stripe_check` „Zahlungsausfall · langsam": mit dem alten Stempel rot). Dieselbe Klasse wie die Frist, die
+> die Uhr fragt (v32.61), von der anderen Seite.
+
 **`rls_check.js` (seit v33.59) fragt, ob die Datenbank hält, was die App über
 sie annimmt** — Rechte, Policies, RPCs. 43 Fälle in neun Dateien unter `scripts/rls/`. Die
 Live-Datenbank wurde nur LESEND vermessen; was dabei auffiel, lässt sich von
