@@ -4686,18 +4686,23 @@ const FAELLE = [
         if (gKeine.zustand !== 'leer' || gKeine.rezepte.length || !gKeine.grund || (gKeine.pflanzen.ungeprueft || []).length) klagen.push('(c) nur eine Monstera (giftig — geprüft, kein Rezept): ' + JSON.stringify({ z: gKeine.zustand, n: gKeine.rezepte.length, u: gKeine.pflanzen.ungeprueft }));
         const banKeine = _gsRecipeGartenBanner();
         if (banKeine.indexOf('giftige Art') < 0 || banKeine.indexOf('nicht geprüft') >= 0) klagen.push('(c) der Hinweis über der Liste sagt bei der Monstera nicht „giftig" bzw. „nicht geprüft": ' + banKeine.replace(/<[^>]+>/g, ' ').slice(0, 160));
-        // ein Binomen, das die Artenliste nicht kennt, ist keine Art für Rezepte — und das wird GESAGT: eine „Tomate"
-        // ohne Latein (Kulturdaten: Lycopersicon lycopersicum, Artenliste: Solanum lycopersicum) steht unter „ohne Art".
-        // Gegenprüfung: das ist NICHT „kein Rezept" (die App hat vier Tomatenrezepte) — es ist nicht geprüft.
-        myPlants = [{ id: 'm17tk', name: 'Tomate', tasks: {} }];
+        // ein Name, den weder die Artenliste noch die Kulturdaten kennen, ist keine Art für Rezepte — und das wird GESAGT: er
+        // steht unter „ohne Art". Gegenprüfung: das ist NICHT „kein Rezept" — es ist nicht geprüft. (Bis (kw) stand hier eine
+        // „Tomate" ohne Latein: die Kulturdaten fuehren sie als Lycopersicon lycopersicum, die Artenliste als Solanum
+        // lycopersicum — Brett 2bbd. Die Synonym-Tabelle (_gsLatKanon) gibt ihr seither ihre Rezepte, siehe unten.)
+        myPlants = [{ id: 'm17tk', name: 'Fantasiekraut', tasks: {} }];
         const gTom = gsGartenRezepte(), oaTom = (gTom.pflanzen.ohneArt || [])[0] || {};
-        if (gTom.zustand !== 'nicht_pruefbar' || oaTom.name !== 'Tomate' || oaTom.grund !== 'unbekannt' || JSON.stringify(gTom.pflanzen.ungeprueft) !== '["Tomate"]' || !/keine eindeutige Art/.test(gTom.grund || '')) klagen.push('(c) eine „Tomate" ohne Latein ist nicht „nicht prüfbar" mit Namen: ' + JSON.stringify({ z: gTom.zustand, g: gTom.grund, oa: gTom.pflanzen.ohneArt, u: gTom.pflanzen.ungeprueft }));
+        if (gTom.zustand !== 'nicht_pruefbar' || oaTom.name !== 'Fantasiekraut' || oaTom.grund !== 'unbekannt' || JSON.stringify(gTom.pflanzen.ungeprueft) !== '["Fantasiekraut"]' || !/keine eindeutige Art/.test(gTom.grund || '')) klagen.push('(c) ein „Fantasiekraut" ist nicht „nicht prüfbar" mit Namen: ' + JSON.stringify({ z: gTom.zustand, g: gTom.grund, oa: gTom.pflanzen.ohneArt, u: gTom.pflanzen.ungeprueft }));
         const banTom = _gsRecipeGartenBanner().replace(/<[^>]+>/g, ' ');
-        if (banTom.indexOf('nicht geprüft: Tomate') < 0 || /kein Rezept\./.test(banTom)) klagen.push('(c) der Hinweis über der Liste nennt die Tomate nicht als „nicht geprüft": ' + banTom.slice(0, 200));
-        // mit einer geprüften Art ohne Rezept (Lavendel: nicht essbar) bleibt es „leer" — und die Tomate steht trotzdem da
-        myPlants = [{ id: 'm17tk2', name: 'Tomate', tasks: {} }, { id: 'm17la2', name: 'Lavendel', species: 'Lavandula angustifolia', tasks: {} }];
+        if (banTom.indexOf('nicht geprüft: Fantasiekraut') < 0 || /kein Rezept\./.test(banTom)) klagen.push('(c) der Hinweis über der Liste nennt das Fantasiekraut nicht als „nicht geprüft": ' + banTom.slice(0, 200));
+        // (kw) Brett 2bbd: eine „Tomate" ohne Latein bekommt ihre Rezepte (Kulturdaten „Tomaten" → Solanum lycopersicum)
+        myPlants = [{ id: 'm17tk', name: 'Tomate', tasks: {} }];
+        const gTo2 = gsGartenRezepte();
+        if (gTo2.zustand !== 'ok' || !gTo2.rezepte.length || (gTo2.pflanzen.ohneArt || []).length) klagen.push('(c) Brett 2bbd: eine „Tomate" ohne Latein bekommt ihre Rezepte nicht: ' + JSON.stringify({ z: gTo2.zustand, n: gTo2.rezepte.length, oa: gTo2.pflanzen.ohneArt }));
+        // mit einer geprüften Art ohne Rezept (Lavendel: nicht essbar) bleibt es „leer" — und das Fantasiekraut steht trotzdem da
+        myPlants = [{ id: 'm17tk2', name: 'Fantasiekraut', tasks: {} }, { id: 'm17la2', name: 'Lavendel', species: 'Lavandula angustifolia', tasks: {} }];
         const gTomLa = gsGartenRezepte();
-        if (gTomLa.zustand !== 'leer' || JSON.stringify(gTomLa.pflanzen.ungeprueft) !== '["Tomate"]') klagen.push('(c) Tomate (ohne Art) + Lavendel (kein Rezept): ' + JSON.stringify({ z: gTomLa.zustand, u: gTomLa.pflanzen.ungeprueft }));
+        if (gTomLa.zustand !== 'leer' || JSON.stringify(gTomLa.pflanzen.ungeprueft) !== '["Fantasiekraut"]') klagen.push('(c) Fantasiekraut (ohne Art) + Lavendel (kein Rezept): ' + JSON.stringify({ z: gTomLa.zustand, u: gTomLa.pflanzen.ungeprueft }));
         // die Gegenrichtung der Unterart-Regel: ein Weisskohl bekommt die Weisskohl-Rezepte
         myPlants = [{ id: 'm17wk', name: 'Weisskohl', tasks: {} }];
         const gWk = gsGartenRezepte();
@@ -4823,12 +4828,12 @@ const FAELLE = [
         if (knopf()) klagen.push('(d) ohne Gartenrezepte steht trotzdem ein Knopf da');
         if (letzte().indexOf('Zu deinen Pflanzen führt die App gerade kein Rezept.') < 0) klagen.push('(d) ohne Gartenrezepte fehlt der Satz: ' + letzte().slice(-100));
         // 6b · Gegenprüfung: eine Pflanze OHNE eindeutige Art ist nicht „kein Rezept" — Satz und Kontextzeile nennen sie
-        myPlants = [{ id: 'm17tk3', name: 'Tomate', tasks: {}, diary: [] }];
-        await senden('Was kann ich aus meiner Tomate kochen?', 'Schau mal.' + aktion('open_garden_recipes'));
-        if (knopf()) klagen.push('(d) eine Tomate ohne Art: trotzdem ein Rezepte-Knopf');
-        if (/kein Rezept/.test(letzte()) || letzte().indexOf('nicht geprüft: Tomate') < 0) klagen.push('(d) eine Tomate ohne Art: der Satz ist „' + letzte().slice(-160) + '"');
+        myPlants = [{ id: 'm17tk3', name: 'Fantasiekraut', tasks: {}, diary: [] }];
+        await senden('Was kann ich aus meinem Fantasiekraut kochen?', 'Schau mal.' + aktion('open_garden_recipes'));
+        if (knopf()) klagen.push('(d) eine Pflanze ohne Art: trotzdem ein Rezepte-Knopf');
+        if (/kein Rezept/.test(letzte()) || letzte().indexOf('nicht geprüft: Fantasiekraut') < 0) klagen.push('(d) eine Pflanze ohne Art: der Satz ist „' + letzte().slice(-160) + '"');
         const zTom = (gsLinaContext('').match(/^Rezepte aus deinem Garten:[^\n]*/m) || [''])[0];
-        if (zTom.indexOf('nicht geprüft') < 0 || zTom.indexOf('Tomate') < 0 || /keine —/.test(zTom)) klagen.push('(d) eine Tomate ohne Art: die Kontextzeile ist „' + zTom + '"');
+        if (zTom.indexOf('nicht geprüft') < 0 || zTom.indexOf('Fantasiekraut') < 0 || /keine —/.test(zTom)) klagen.push('(d) eine Pflanze ohne Art: die Kontextzeile ist „' + zTom + '"');
         // 6c · Gegenprüfung: OHNE Einblick steht der Satz auf dem Bildschirm, geht aber nicht in den Verlauf — weder bei der
         //      nächsten Frage an die KI noch in coach_messages (er nennt Daten der Person)
         const cloudInhalte = [];
@@ -4865,7 +4870,8 @@ const FAELLE = [
         const unZ = g.pflanzen.ungeprueft || [];   // die Pflanzen ohne eindeutige Art („Tomat") stehen als „nicht geprüft" dabei
         // #360 (RZ-8): ein Rezept mit Warnung traegt seinen Vermerk — gerechnet aus der Warnung des Rezepts selbst
         const vermerk = (x) => { const r = recipesData.find(y => y && String(y.id) === x.id), w = !!(r && r.warning && !gsWarnungLeer(r.warning));
-          return w ? (/verwechs|doppelg|einwandfrei bestimm|sicher bestimm/i.test(String(r.warning)) ? ' (Rezept mit Verwechslungswarnung)' : ' (Rezept mit Warnhinweis)') : ''; };
+          return w ? (/verwechs|doppelg|einwandfrei bestimm|sicher bestimm|geruchsprobe|geruch\s+pr(ü|ue)fen|pr(ü|ue)fen\s*\(geruch|identifizier|sicher erkannt/i.test(String(r.warning))
+            ? ' (Verwechslungswarnung: „' + _gsLinaKurz(String(r.warning), 60) + '“)' : ' (Rezept mit Warnhinweis)') : ''; };   // (kw) F3: mit dem Text
         const sollZ = 'Rezepte aus deinem Garten: ' + g.rezepte.slice(0, N).map(x => _gsLinaKurz(x.titel, 40) + vermerk(x)).join('; ') + (g.rezepte.length > N ? '; +' + (g.rezepte.length - N) + ' weitere' : '') + '.'
           + (unZ.length ? ' Ohne eindeutige Art, nicht geprüft: ' + unZ.slice(0, 3).join(', ') + (unZ.length > 3 ? ', +' + (unZ.length - 3) + ' weitere' : '') + '.' : '');
         if (JSON.stringify(unZ) !== '["Tomat","Gurken"]') klagen.push('(d) ungeprüft im Garten: ' + JSON.stringify(unZ) + ' statt ["Tomat","Gurken"]');
@@ -5114,7 +5120,7 @@ const FAELLE = [
     //  RZ-2 ein Latein ohne Unterart ist nicht geprüft, wenn die Rezepte eine Sorte derselben Art führen — Zucchini, Karotte,
     //       Weisskohl, Mais; Broccoli (var. italica) und Melone (Cucumis melo) bleiben ein geprüftes Nein.
     //  RZ-5 kein Rezept mit einer Pilz-Zutat über ein Kraut; die Kräuter behalten die übrigen.
-    //  RZ-3/4 je Grund ein Satz — Banner, Linas Satz, Linas Zeile; die Tomate bleibt „Ohne eindeutige Art".
+    //  RZ-3/4 je Grund ein Satz — Banner, Linas Satz, Linas Zeile; ein unbekannter Name bleibt „Ohne eindeutige Art" (bis (kw): die Tomate).
     //  RZ-6 Linas Satz trennt mit Punkt.   RZ-8 der Warnvermerk in Linas Zeile, und der Prompt sagt, was die KI damit tut.
     //  N1  ohne 200 Tage — vorgezogen am 1.3., am 26.10. Frost: Meldung; aus dem Vorjahr und 2027: keine.
     //  N2  im November steht der Frost in „Braucht Hilfe" unter „nicht geprüft", eine Pflanze aus dem Vorjahr ebenso; eine
@@ -5142,9 +5148,13 @@ const FAELLE = [
         const nfd = 'Maiglöckchen'.normalize('NFD');
         [['Maiglöckchen (Topf)', 'Allium ursinum'], ['Mein Maiglöckchen', 'Allium ursinum'], ['Herbstzeitlose (Wiese)', 'Allium ursinum'],
          ['Tollkirsche (Hecke)', 'Vaccinium myrtillus'], ['Eibe (Hecke)', 'Vaccinium myrtillus'], ['Gefleckter Schierling (Wiese)', 'Anthriscus cerefolium'],
-         [nfd, 'Allium ursinum'], ['Bärlauch', 'Convallaria'], ['Petersilie', 'Conium']].forEach(([n, l]) => {
+         [nfd, 'Allium ursinum']].forEach(([n, l]) => {
           const g = rez([{ id: 'z1', name: n, lat: l }]);
           if (g.rezepte.length || grund(g, n) !== 'gift') klagen.push('RZ-1 {„' + n + '", ' + l + '}: ' + g.rezepte.length + ' Rezepte, Grund ' + grund(g, n)); });
+        // (kw) F2: nur eine Gattung — kein Rezept, aber „unbekannt" statt „gift" (die Gattung einer giftigen Art sagt nichts ueber den Namen)
+        [['Bärlauch', 'Convallaria'], ['Petersilie', 'Conium']].forEach(([n, l]) => {
+          const g = rez([{ id: 'z1', name: n, lat: l }]);
+          if (g.rezepte.length || grund(g, n) !== 'unbekannt') klagen.push('RZ-1 {„' + n + '", ' + l + '}: ' + g.rezepte.length + ' Rezepte, Grund ' + grund(g, n)); });
         let g = rez([{ id: 'z1', name: 'Mein Fund', lat: 'Boletus' }]);
         if (g.rezepte.length || grund(g, 'Mein Fund') !== 'pilz') klagen.push('RZ-1 {Mein Fund, „Boletus"}: ' + g.rezepte.length + ' Rezepte, Grund ' + grund(g, 'Mein Fund'));
         const nBl = rez([{ id: 'z1', name: 'Bärlauch' }]).rezepte.length;
@@ -5177,7 +5187,7 @@ const FAELLE = [
           return z && !gsIstGiftig(z) && gsIstEssbar(z) && ['Salbei', 'Schnittlauch', 'Knoblauch'].indexOf(z.name) >= 0; })).length;
         if (!ohnePilz || g.rezepte.length < ohnePilz) klagen.push('RZ-5 Gegenrichtung: die Kräuter haben ' + g.rezepte.length + ' Rezepte, ohne Pilz-Zutat führt die App ' + ohnePilz);
         // ── RZ-3/RZ-4 · je Grund ein Satz · RZ-6 · mit Punkt ──────────────────────────────────────────
-        rez([{ id: 'z3a', name: 'Bärlauch', lat: 'Solanum lycopersicum' }, { id: 'z3b', name: 'Linde' }, { id: 'z3c', name: 'Tomate' }, { id: 'z3d', name: 'Steinpilz' }]);
+        rez([{ id: 'z3a', name: 'Bärlauch', lat: 'Solanum lycopersicum' }, { id: 'z3b', name: 'Linde' }, { id: 'z3c', name: 'Fantasiekraut' }, { id: 'z3d', name: 'Steinpilz' }]);   // (kw): eine „Tomate" ohne Latein hat seit Brett 2bbd eine Art
         const ban = String(_gsRecipeGartenBanner()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
         const satzL = _gsLinaAktionSatz({ tool: 'open_garden_recipes', args: {} });
         localStorage.setItem('gs_geraete', '[]');
@@ -5186,12 +5196,13 @@ const FAELLE = [
           if (!/Name und Latein passen nicht zusammen, nicht geprüft: Bärlauch/.test(t)) klagen.push('RZ-3 ' + wo + ' sagt beim Widerspruch nicht „Name und Latein passen nicht zusammen": „' + t.slice(0, 260) + '"');
           if (!/Der Name kann mehrere Rezept-Arten meinen, nicht geprüft: Linde/.test(t)) klagen.push('RZ-4 ' + wo + ' sagt bei der Linde nicht „Der Name kann mehrere Rezept-Arten meinen": „' + t.slice(0, 260) + '"');
           if (/eindeutige Art[^.·]*(Bärlauch|Linde)/.test(t)) klagen.push('RZ-3/4 ' + wo + ' nennt Bärlauch oder Linde „ohne eindeutige Art": „' + t.slice(0, 260) + '"');
-          if (!/Ohne eindeutige Art, nicht geprüft: Tomate/.test(t)) klagen.push('RZ-3/4 Gegenrichtung: ' + wo + ' nennt die Tomate nicht „Ohne eindeutige Art": „' + t.slice(0, 260) + '"'); });
+          if (!/Ohne eindeutige Art, nicht geprüft: Fantasiekraut/.test(t)) klagen.push('RZ-3/4 Gegenrichtung: ' + wo + ' nennt das Fantasiekraut nicht „Ohne eindeutige Art": „' + t.slice(0, 260) + '"'); });
         if (/[^.]\s(Ohne eindeutige|Unterart oder|Der Name kann|Name und Latein|Pilze bestimmt)/.test(satzL) || !/\.$/.test(satzL)) klagen.push('RZ-6 Linas Satz trennt nicht mit Punkt: „' + satzL + '"');
         // ── RZ-8 · der Warnvermerk ────────────────────────────────────────────────────────────────────
         const N8 = (typeof GS_GARTEN_REZEPTE_NENNEN === 'number') ? GS_GARTEN_REZEPTE_NENNEN : 3;
         const vermerk = (x) => { const r = recipesData.find(y => y && String(y.id) === x.id), w = !!(r && r.warning && !gsWarnungLeer(r.warning));
-          return w ? (/verwechs|doppelg|einwandfrei bestimm|sicher bestimm/i.test(String(r.warning)) ? ' (Rezept mit Verwechslungswarnung)' : ' (Rezept mit Warnhinweis)') : ''; };
+          return w ? (/verwechs|doppelg|einwandfrei bestimm|sicher bestimm|geruchsprobe|geruch\s+pr(ü|ue)fen|pr(ü|ue)fen\s*\(geruch|identifizier|sicher erkannt/i.test(String(r.warning))
+            ? ' (Verwechslungswarnung: „' + _gsLinaKurz(String(r.warning), 60) + '“)' : ' (Rezept mit Warnhinweis)') : ''; };   // (kw) F3: mit dem Text
         let hinweisGesehen = false;
         [['Bärlauch'], ['Salbei'], ['Schnittlauch']].forEach(([n]) => {
           const gg = rez([{ id: 'z8', name: n }]);
@@ -5199,9 +5210,9 @@ const FAELLE = [
           gg.rezepte.slice(0, N8).forEach(x => { const soll = _gsLinaKurz(x.titel, 40) + vermerk(x);
             if (/Warnhinweis/.test(soll)) hinweisGesehen = true;
             if (z8.indexOf(soll + (gg.rezepte.indexOf(x) < Math.min(N8, gg.rezepte.length) - 1 ? ';' : '')) < 0) klagen.push('RZ-8 Linas Zeile (' + n + ') nennt „' + soll + '" nicht: „' + z8.slice(0, 260) + '"'); });
-          if (n === 'Bärlauch' && !/\(Rezept mit Verwechslungswarnung\)/.test(z8)) klagen.push('RZ-8 die Bärlauch-Rezepte tragen keine Verwechslungswarnung: „' + z8.slice(0, 200) + '"'); });
+          if (n === 'Bärlauch' && !/\(Verwechslungswarnung: „/.test(z8)) klagen.push('RZ-8 die Bärlauch-Rezepte tragen keine Verwechslungswarnung: „' + z8.slice(0, 200) + '"'); });
         if (!hinweisGesehen) klagen.push('RZ-8 kein Rezept der Kräuter trägt „mit Warnhinweis" — der Fall prüft den zweiten Vermerk nicht');
-        if (!/Vermerk „mit Verwechslungswarnung"[^.]*sicher zu bestimmen/.test(LINA_SYSTEM)) klagen.push('RZ-8 der Systemprompt sagt nicht, was die KI mit dem Vermerk tut');
+        if (!/„Verwechslungswarnung"[^.]*sicher zu bestimmen/.test(LINA_SYSTEM)) klagen.push('RZ-8 der Systemprompt sagt nicht, was die KI mit dem Vermerk tut');
         // ── N1 · ohne 200 Tage ────────────────────────────────────────────────────────────────────────
         const wetter = (minMorgen, ab) => { const t = [], mi = []; for (let i = 0; i < 3; i++) { t.push(_gsKalTagPlus(ab, i)); mi.push(i === 1 ? minMorgen : 9); }
           localStorage.setItem('gs_weather_cache', JSON.stringify({ ts: Date.now() - 2 * 3600e3, data: { daily: { time: t, temperature_2m_min: mi } } })); };
@@ -5227,7 +5238,7 @@ const FAELLE = [
         wetter(-3, '2025-11-20');
         plantings = [pf('n2a', { date: '2025-05-10' })];
         let zh = hilfeZeile();
-        if (!/nicht geprüft: Frost: ausserhalb der Saison April–Oktober nicht geprüft/.test(zh) || /Frost: keine frostempfindliche/.test(zh)) klagen.push('N2 November: „' + zh + '"');
+        if (!/nicht geprüft: Frost: ausserhalb der Saison April–Oktober nicht geprüft/.test(zh) || /Frost: keine Pflanze mit Frost-Angabe/.test(zh)) klagen.push('N2 November: „' + zh + '"');
         window.gsHeuteTag = sichern.ht;
         wetter(-3, gsHeuteTag());
         plantings = [pf('n2b', { date: '2024-05-10' })];
@@ -5235,7 +5246,7 @@ const FAELLE = [
         if (!/nicht geprüft: Frost: eine frostempfindliche Pflanze aus einem früheren Jahr nicht geprüft/.test(zh)) klagen.push('N2 Pflanze aus dem Vorjahr: „' + zh + '"');
         plantings = [pf('n2c', { date: '2026-05-10' })];
         zh = hilfeZeile();
-        if (/nicht geprüft/.test(zh) || !/Frost: keine frostempfindliche Pflanze draussen, die gerade in ihrer Saison steht/.test(zh)) klagen.push('N2 Gegenrichtung (Pflanzdatum in der Zukunft ist geprüft): „' + zh + '"');
+        if (/nicht geprüft/.test(zh) || !/Frost: keine Pflanze mit Frost-Angabe in den Kulturdaten draussen, die gerade in ihrer Saison steht/.test(zh)) klagen.push('N2 Gegenrichtung (Pflanzdatum in der Zukunft ist geprüft): „' + zh + '"');
         // ── N3 · ohne Tiefstwert ab heute nicht prüfbar ───────────────────────────────────────────────
         const h0 = gsHeuteTag(), tg = (i) => _gsKalTagPlus(h0, i);
         plantings = [pf('n3', { date: '2025-05-10' })];
@@ -5245,7 +5256,11 @@ const FAELLE = [
           localStorage.setItem('gs_weather_cache', JSON.stringify({ ts: Date.now() - 3600e3, data: { daily: d } }));
           const fg = gsFrostGefaehrdet();
           if (fg.zustand !== 'nicht_pruefbar' || !/keine Tiefstwerte/.test(fg.grund)) klagen.push('N3 ' + lbl + ': ' + fg.zustand + ' „' + fg.grund + '"'); });
+        // (kw) FR-4: eine Luecke an EINEM Tag ab heute ist keine Entwarnung — nicht pruefbar, mit Grund
         localStorage.setItem('gs_weather_cache', JSON.stringify({ ts: Date.now() - 3600e3, data: { daily: { time: [tg(0), tg(1), tg(2)], temperature_2m_min: [8, null, 9] } } }));
+        const fg3l = gsFrostGefaehrdet();
+        if (fg3l.zustand !== 'nicht_pruefbar' || !/fehlt der Tiefstwert/.test(fg3l.grund)) klagen.push('N3 eine Lücke, sonst kein Frost: ' + fg3l.zustand + ' „' + fg3l.grund + '"');
+        localStorage.setItem('gs_weather_cache', JSON.stringify({ ts: Date.now() - 3600e3, data: { daily: { time: [tg(0), tg(1), tg(2)], temperature_2m_min: [8, 7, 9] } } }));
         const fg3 = gsFrostGefaehrdet();
         if (fg3.zustand !== 'erfuellt' || !/kein Frost/.test(fg3.grund)) klagen.push('N3 Gegenrichtung (Tiefstwerte da, kein Frost): ' + fg3.zustand + ' „' + fg3.grund + '"');
         // ── N4a · das Startseiten-Banner liest eine Lücke nicht als 0 °C ──────────────────────────────
@@ -5355,6 +5370,215 @@ const FAELLE = [
         window._gsRestoreStats = sichern.rs; window._gsRestoreOhne = sichern.ro;
         try { const mt = document.getElementById('push-master-toggle'); if (mt) mt.disabled = false; } catch (_) {}
         try { closeModal('modal-planner-pro'); } catch (_) {}
+      }
+    },
+  },
+  {
+    // (kw) Pruefung des Koordinators zu 37d4bcf — je Punkt mit Gegenrichtung:
+    //  F1a die Namens-Sperre liest gefaltet (ASCII, ohne Umlaut), Einzahl/Mehrzahl auf -e/-er/-s und einen giftigen Namen ab 7
+    //      Zeichen auch als Teil eines Wortes — auch bei einem Latein ohne Verwechslungsgefahr (Salbei).
+    //  F1b GRUNDSATZ: kommt eine Art mit Verwechslungsgefahr nur ueber das Latein und bestaetigt kein Wort des Namens sie, ist sie
+    //      nicht geprueft (nur_latein) — Muguet, Lily of the valley, Mughetto, Eierschwamm, Eibenhecke. Gegenrichtung: Bärlauch,
+    //      Baerlauch, Omas Tomate, Heidelbeere behalten ihre Rezepte; ein Fantasiename mit dem Latein des Salbeis auch.
+    //  F2  nur die Gattung eines Pilzes (pilz) oder ein giftiger Name (gift) sperren; die Gattung einer giftigen Art nicht.
+    //  F3  die Geruchsprobe ist eine Verwechslungswarnung, und Linas Zeile traegt ihren Text.   F4 ein Pilzname der Liste macht ein
+    //      Rezept zum Pilz-Rezept.   F5 „Nur Pilz-Rezepte, weggelassen".
+    //  FR-1 (b) das Latein aus lat/latin/variety, mit Synonym; (c) ein Namens-Teil nur fuer den Frost; (a) der Grund nennt die
+    //      Kulturdaten.   FR-2 erst die Pflanzen, dann die Vorhersage.   FR-3 „nicht geprüft" in jedem Zustand, in der Meldung und
+    //      bei Lina.   FR-4 eine Luecke ab heute ist keine Entwarnung — Frost, Warnfenster, Linas Wetterzeile.   FR-5 der Spiegel
+    //      der Push-Einstellungen.   FR-7 das Banner aus der einen Rechnung.   FR-8 der Frost-Schalter uebersetzbar.
+    //  FR-9 Standort mit beidem: nicht bekannt.   FR-10 zwei ganze Saetze.   (FR-6: planer_check „FR-6".)
+    name: 'Lina 17 · (kw) — Namens-Sperre gefaltet, Grundsatz „Latein ohne Namen", Gattung nur bei Pilz, Geruchsprobe, Pilz-Rezept aus der Liste, nur Pilz-Rezepte; Frost aus Latein-Feld und Namens-Teil, erst Pflanzen, „nicht geprüft" immer, Lücken, Standort mit beidem, zwei Sätze; Warnfenster und Lina mit Lücken; Banner aus der einen Rechnung; Spiegel der Push-Einstellungen; Frost-Schalter übersetzbar',
+    lauf: async () => {
+      const klagen = [];
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const sichern = { mp: myPlants, pl: plantings, ga: gardens, no: window.Notification, wd: _gsWeatherData, pto: window.showProfileToast, sf: window.sbFetch,
+        rs: window._gsRestoreStats, ro: window._gsRestoreOhne, rezN: recipesData.length };
+      try {
+        window.sbFetch = async () => ({ data: [], error: null });
+        const rez = (pfl) => { myPlants = pfl; plantings = []; return gsGartenRezepte(); };
+        const grund = (g, n) => { const x = (g.pflanzen.ohneArt || []).find(y => y.name === n); return x ? x.grund : null; };
+        // ── F1a · die Sperre liest gefaltet, Mehrzahl, Teilwort ───────────────────────────────────────
+        // „Efeus": die Mehrzahl eines kurzen Namens — das Teilwort (ab 7 Zeichen) faengt sie nicht, nur die Mehrzahl-Regel
+        ['Maigloeckchen', 'Maiglockchen', 'Maiglöckchenbeet', 'Gartenmaiglöckchen', 'Tollkirschenbusch', 'Fingerhüte', 'Eisenhüte', 'Herbstzeitlosen', 'Efeus'].forEach(n => {
+          ['Allium ursinum', 'Salvia officinalis'].forEach(l => {
+            const g = rez([{ id: 'k1', name: n, lat: l }]);
+            if (g.rezepte.length || grund(g, n) !== 'gift') klagen.push('F1a {„' + n + '", ' + l + '}: ' + g.rezepte.length + ' Rezepte, Grund ' + grund(g, n)); }); });
+        let g = rez([{ id: 'k1', name: 'Pfifferlinge', lat: 'Salvia officinalis' }]);
+        if (g.rezepte.length || grund(g, 'Pfifferlinge') !== 'pilz') klagen.push('F1a {Pfifferlinge, Salvia officinalis}: ' + g.rezepte.length + ' Rezepte, Grund ' + grund(g, 'Pfifferlinge'));
+        // ── F1b · der Grundsatz ───────────────────────────────────────────────────────────────────────
+        [['Muguet', 'Allium ursinum'], ['Lily of the valley', 'Allium ursinum'], ['Mughetto', 'Allium ursinum'], ['Eierschwamm', 'Allium ursinum'],
+         ['Eibenhecke', 'Allium ursinum'], ['Eibenhecke', 'Vaccinium myrtillus'], ['Mein Strauch', 'Vaccinium myrtillus']].forEach(([n, l]) => {
+          const gg = rez([{ id: 'k2', name: n, lat: l }]);
+          if (gg.rezepte.length || grund(gg, n) !== 'nur_latein') klagen.push('F1b {„' + n + '", ' + l + '}: ' + gg.rezepte.length + ' Rezepte, Grund ' + grund(gg, n)); });
+        const satz1 = _gsGartenRezepteOffenSaetze(rez([{ id: 'k2', name: 'Muguet', lat: 'Allium ursinum' }]), 3).join(' · ');
+        if (!/Der Name bestätigt das Latein nicht \(Art mit Verwechslungsgefahr\), nicht geprüft: Muguet/.test(satz1)) klagen.push('F1b der Satz fehlt: „' + satz1 + '"');
+        const nBl = rez([{ id: 'k2', name: 'Bärlauch' }]).rezepte.length;
+        [['Bärlauch', 'Allium ursinum'], ['Baerlauch', 'Allium ursinum'], ['Omas Tomate', 'Solanum lycopersicum'], ['Heidelbeere', 'Vaccinium myrtillus'],
+         ['Salbei', 'Salvia officinalis'], ['Gartenpflanze 7', 'Salvia officinalis'],
+         // eine VORLAGE („Ähnliche Arten können giftig sein", gsAutoFillLookalikes) macht keine Verwechslungs-Art: der einzige
+         // unsichere Eintrag der Pfefferminze („Minze") traegt nur sie
+         ['Gartenpflanze 7', 'Mentha × piperita']].forEach(([n, l]) => {
+          const gg = rez([{ id: 'k2', name: n, lat: l }]);
+          if (!gg.rezepte.length || (n !== 'Bärlauch' && n !== 'Baerlauch' ? false : gg.rezepte.length !== nBl)) klagen.push('F1b Gegenrichtung {„' + n + '", ' + l + '}: ' + gg.rezepte.length + ' Rezepte (' + grund(gg, n) + ')'); });
+        // ── F2 · Gattung ──────────────────────────────────────────────────────────────────────────────
+        [['Tomate', 'Solanum'], ['Bärlauch', 'Convallaria'], ['Petersilie', 'Conium']].forEach(([n, l]) => {
+          const gg = rez([{ id: 'k3', name: n, lat: l }]);
+          if (gg.rezepte.length || grund(gg, n) !== 'unbekannt') klagen.push('F2 {' + n + ', „' + l + '"}: ' + gg.rezepte.length + ' Rezepte, Grund ' + grund(gg, n) + ' statt unbekannt'); });
+        [['Maiglöckchen', 'Convallaria', 'gift'], ['Mein Fund', 'Boletus', 'pilz']].forEach(([n, l, soll]) => {
+          const gg = rez([{ id: 'k3', name: n, lat: l }]);
+          if (gg.rezepte.length || grund(gg, n) !== soll) klagen.push('F2 Gegenrichtung {' + n + ', „' + l + '"}: Grund ' + grund(gg, n) + ' statt ' + soll); });
+        // ── F3 · Geruchsprobe, Text in Linas Zeile · F4 · Pilzname der Liste · F5 · nur Pilz-Rezepte ───
+        const bl = rez([{ id: 'k4', name: 'Bärlauch' }]);
+        const idVon = (re) => { for (const rr of recipesData) { if (!rr || rr.type !== 'recipes') continue; for (const id of _gsRecipeAllowedPlantIds(rr)) { const z = _gsDbFind(id); if (z && re.test(String(z.lat || ''))) return id; } } return null; };
+        const blId = idVon(/^allium ursinum/i), sbId = idVon(/^salvia officinalis/i);   // eine Art, die die Rezepte schon nennen
+        const pilzName = (_gsDbList().find(e => e && _gsIstPilz(e) && /^\p{L}{5,}$/u.test(String(e.name)) && !GS_REZ_PILZ_WORT.test(String(e.name))) || {}).name;
+        if (!blId || !sbId || !pilzName) klagen.push('F3/F4 Grundlage fehlt: Bärlauch ' + blId + ', Salbei ' + sbId + ', Pilzname ' + pilzName);
+        else {
+          recipesData.push({ id: 'KW-G1', type: 'recipes', title: 'Prüf-Pesto A', ingredients: 'Bärlauch', season: 'Mär–Mai', plantId: blId, plantIds: [blId], plantIdsBlocked: [], warning: 'Geruch prüfen vor Verarbeitung' },
+                           { id: 'KW-G2', type: 'recipes', title: 'Prüf-Pesto B', ingredients: 'Bärlauch', season: 'Mär–Mai', plantId: blId, plantIds: [blId], plantIdsBlocked: [], warning: 'Bei schlechtem Geruch entsorgen' },
+                           { id: 'KW-P1', type: 'recipes', title: 'Prüf-' + pilzName + ' mit Salbei', ingredients: pilzName + ', Salbei', season: 'Sep–Okt', plantId: sbId, plantIds: [sbId], plantIdsBlocked: [] },
+                           { id: 'KW-P2', type: 'recipes', title: 'Prüf-Salbeibutter', ingredients: 'Salbei, Butter', season: 'Sep–Okt', plantId: sbId, plantIds: [sbId], plantIdsBlocked: [] });
+          const g3 = rez([{ id: 'k4', name: 'Bärlauch' }]);
+          const a = g3.rezepte.find(x => x.id === 'KW-G1'), b = g3.rezepte.find(x => x.id === 'KW-G2');
+          if (!a || !a.verwechslung) klagen.push('F3 „Geruch prüfen vor Verarbeitung" ist keine Verwechslungswarnung');
+          if (!b || b.verwechslung) klagen.push('F3 Gegenrichtung: „Bei schlechtem Geruch entsorgen" gilt als Verwechslungswarnung');
+          localStorage.setItem('gs_geraete', '[]');
+          const zl = (gsLinaContext('').match(/^Rezepte aus deinem Garten:[^\n]*/m) || [''])[0];
+          const ersteV = g3.rezepte.slice(0, GS_GARTEN_REZEPTE_NENNEN).find(x => x.verwechslung);
+          if (!ersteV) klagen.push('F3 keines der ersten Bärlauch-Rezepte trägt eine Verwechslungswarnung');
+          else { const r0 = recipesData.find(y => y && String(y.id) === ersteV.id);
+            if (zl.indexOf(_gsLinaKurz(ersteV.titel, 40) + ' (Verwechslungswarnung: „' + _gsLinaKurz(String(r0.warning), 60) + '“)') < 0) klagen.push('F3 Linas Zeile nennt die Warnung nicht wörtlich: „' + zl.slice(0, 260) + '"'); }
+          if (!/„Verwechslungswarnung"[^.]*wörtlich[^.]*sicher zu bestimmen/.test(LINA_SYSTEM)) klagen.push('F3 der Systemprompt sagt nicht, dass Lina die Warnung wörtlich nennt');
+          const g4 = rez([{ id: 'k5', name: 'Salbei' }]);
+          if (g4.rezepte.some(x => x.id === 'KW-P1')) klagen.push('F4 ein Rezept mit „' + pilzName + '" (ein Pilz der Liste) steht unter den Gartenrezepten des Salbeis');
+          if (!g4.rezepte.some(x => x.id === 'KW-P2')) klagen.push('F4 Gegenrichtung: die Salbeibutter fehlt');
+        }
+        const g5 = rez([{ id: 'k6', name: 'Edelkastanie' }]);
+        const s5 = _gsGartenRezepteOffenSaetze(g5, 3).join(' · ');
+        if (g5.zustand !== 'leer' || !/Nur Pilz-Rezepte, weggelassen: Edelkastanie/.test(s5)) klagen.push('F5 Edelkastanie: ' + g5.zustand + ' „' + s5 + '"');
+        if (/Nur Pilz-Rezepte/.test(_gsGartenRezepteOffenSaetze(rez([{ id: 'k6', name: 'Salbei' }]), 3).join(' '))) klagen.push('F5 Gegenrichtung: der Salbei heisst „Nur Pilz-Rezepte"');
+        // ── Frost ─────────────────────────────────────────────────────────────────────────────────────
+        const h0 = gsHeuteTag(), T = (i) => _gsKalTagPlus(h0, i);
+        const wetter = (mins, extra) => { const d = Object.assign({ time: mins.map((_, i) => T(i)), temperature_2m_min: mins, temperature_2m_max: mins.map(m => (m == null ? 12 : m + 8)),
+          precipitation_sum: mins.map(() => 0), windspeed_10m_max: mins.map(() => 10) }, extra || {});
+          localStorage.setItem('gs_weather_cache', JSON.stringify({ ts: Date.now() - 2 * 3600e3, lat: 47.37, lon: 8.54, data: { daily: d } })); };
+        gardens = [{ id: 'gKW', name: 'Beet KW', kind: 'freiland' }];
+        const pf = (id, f) => Object.assign({ id: id, gardenId: 'gKW', name: 'Tomaten', count: 1, tasks: {}, date: h0.slice(0, 4) + '-05-10' }, f);
+        const fg = (pfl, mp) => { plantings = pfl; myPlants = mp || []; return gsFrostGefaehrdet(); };
+        wetter([9, 8, -2, 7, 9, 9, 9]);
+        // FR-1 (b)
+        [['lat', { name: 'Mein Gemüse', lat: 'Solanum lycopersicum' }], ['latin', { name: 'Mein Gemüse', latin: 'Solanum lycopersicum' }], ['variety', { name: 'Mein Gemüse', variety: 'Lycopersicon esculentum' }]].forEach(([wo, f]) => {
+          const r = fg([pf('kf1', f)]); if (r.zustand !== 'verletzt') klagen.push('FR-1b das Latein in „' + wo + '": ' + r.zustand + ' „' + r.grund + '"'); });
+        const kb = _gsKulturZuPflanze({ name: 'X', lat: 'Solanum lycopersicum' });
+        if (!kb || kb.name !== 'Tomaten') klagen.push('FR-1b {X, Solanum lycopersicum} findet die Kultur nicht: ' + JSON.stringify(kb && kb.name));
+        if (_gsKulturZuPflanze({ name: 'Bohne', lat: 'Phaseolus vulgaris' })) klagen.push('FR-1b Gegenrichtung: ein Latein zweier Kulturen (Busch-/Stangenbohnen) entscheidet für Aussaat und Ernte');
+        // FR-1 (c)
+        ['Cherrytomate', 'Fleischtomate', 'Omas Tomate', 'Tomatenpflanze', 'Paprikapflanze', 'Chili'].forEach(n => {
+          const r = fg([pf('kf2', { name: n })]); if (r.zustand !== 'verletzt') klagen.push('FR-1c „' + n + '": ' + r.zustand + ' „' + r.grund + '"'); });
+        ['Tomatenmark', 'Kartoffelrose', 'Gurkenkraut', 'Basilikumminze'].forEach(n => {
+          const r = fg([pf('kf2', { name: n })]); if (r.zustand === 'verletzt') klagen.push('FR-1c Gegenrichtung: „' + n + '" gilt als frostempfindliche Kultur'); });
+        if (_gsKulturZuPflanze({ name: 'Cherrytomate' })) klagen.push('FR-1c Gegenrichtung: der Namens-Teil gilt auch für Aussaat und Ernte');
+        // FR-1 (a) · FR-2
+        wetter([9, 9, 9, 9, 9, 9, 9]);
+        let r = fg([], [{ id: 'kf3', name: 'Monstera', lat: 'Monstera deliciosa', location: 'Balkon' }]);
+        if (r.zustand !== 'erfuellt' || !/keine Pflanze mit Frost-Angabe in den Kulturdaten draussen \(erkannt an Name oder Latein\)/.test(r.grund)) klagen.push('FR-1a ohne Kultur: ' + r.zustand + ' „' + r.grund + '"');
+        localStorage.removeItem('gs_weather_cache');
+        r = fg([], [{ id: 'kf3', name: 'Monstera', lat: 'Monstera deliciosa', location: 'Wohnzimmer' }]);
+        if (r.zustand !== 'erfuellt') klagen.push('FR-2 nur eine Monstera, keine Vorhersage: ' + r.zustand + ' „' + r.grund + '"');
+        r = fg([pf('kf3', {})]);
+        if (r.zustand !== 'nicht_pruefbar' || !/keine Wettervorhersage/.test(r.grund)) klagen.push('FR-2 Gegenrichtung (Tomate draussen, keine Vorhersage): ' + r.zustand + ' „' + r.grund + '"');
+        // FR-3
+        wetter([9, 8, -2, 7, 9, 9, 9]);
+        const nots = [];
+        window.Notification = function (t, o) { nots.push({ t: t, b: o && o.body }); };
+        window.Notification.permission = 'granted';
+        localStorage.setItem('gs_notif_enabled', '1');
+        localStorage.setItem('gs_push_settings', JSON.stringify({ quietStart: 23, quietEnd: 5 }));
+        const melde = (pfl) => { plantings = pfl; myPlants = []; localStorage.removeItem('gs_notif_kat'); nots.length = 0; gsFrostMelden(); return nots.map(x => x.b).join(' | '); };
+        const hilfe = () => (gsLinaEinblick('').match(/^Braucht Hilfe:[^\n]*/m) || [''])[0];
+        const UNG = 'Frost: eine frostempfindliche Pflanze aus einem früheren Jahr nicht geprüft';
+        let b3 = melde([pf('kf4', {}), pf('kf5', { name: 'Paprika', date: '2024-05-10' })]);
+        if (b3.indexOf(UNG + '.') < 0) klagen.push('FR-3 die Meldung nennt die Pflanze aus dem Vorjahr nicht: „' + b3 + '"');
+        let z3 = hilfe();
+        if (z3.indexOf('Nicht geprüft: ' + UNG) < 0 || z3.indexOf('Tomaten (Frost') < 0) klagen.push('FR-3 „Braucht Hilfe" mit Frost UND Vorjahr: „' + z3 + '"');
+        b3 = melde([pf('kf4', {})]);
+        if (/nicht geprüft/.test(b3)) klagen.push('FR-3 Gegenrichtung: ohne Vorjahr sagt die Meldung „nicht geprüft": „' + b3 + '"');
+        // FR-4 · Frost mit Luecke
+        plantings = [pf('kf6', {})]; myPlants = [];
+        wetter([9, 8, null, 7, 9, 9, 9]);
+        r = gsFrostGefaehrdet();
+        if (r.zustand !== 'nicht_pruefbar' || !/für einen Tag fehlt der Tiefstwert/.test(r.grund)) klagen.push('FR-4 eine Lücke ab heute, sonst kein Frost: ' + r.zustand + ' „' + r.grund + '"');
+        wetter([9, 8, null, -1, 9, 9, 9]);
+        if (gsFrostGefaehrdet().zustand !== 'verletzt') klagen.push('FR-4 Gegenrichtung: eine Lücke, aber Frost an einem anderen Tag ist nicht „verletzt"');
+        wetter([9, 8, 9, 7, 9, 9, 9]);
+        r = gsFrostGefaehrdet();
+        if (r.zustand !== 'erfuellt' || !/kein Frost/.test(r.grund)) klagen.push('FR-4 Gegenrichtung (alle Tage mit Wert, kein Frost): ' + r.zustand + ' „' + r.grund + '"');
+        // FR-4 · Warnfenster und Linas Wetterzeile
+        const fenster = () => { gsOpenWeatherWarn(); const t = [...document.querySelectorAll('#gs-nl-body .gs-ww-ok, #gs-nl-body .gs-ww-leer, #gs-nl-body .gs-ww-zeile')].map(x => x.textContent.replace(/\s+/g, ' ').trim()).join(' | ');
+          try { closeModal('gs-nl-modal'); } catch (_) {} return t; };
+        localStorage.setItem('gs_user_location', JSON.stringify({ lat: 47.37, lon: 8.54, name: 'Zürich' }));
+        wetter([9, 9, 9, 9, 9, 9, 9], { windspeed_10m_max: [10, 10, null, 10, 10, 10, 10] });
+        let fw = fenster(), lw = _gsLinaWetterZeile();
+        if (/kein Sturm/.test(fw) || !/Nicht geprüft: Sturm/.test(fw)) klagen.push('FR-4 Warnfenster mit Lücke beim Wind: „' + fw + '"');
+        if (/keine der vier Schwellen/.test(lw) || !/Nicht geprüft: Sturm \(1 von 7 Tagen ohne Wert\)/.test(lw)) klagen.push('FR-4 Linas Wetterzeile mit Lücke beim Wind: „' + lw + '"');
+        wetter([9, 9, 9, 9, 9, 9, 9]);
+        fw = fenster(); lw = _gsLinaWetterZeile();
+        if (!/Kein Frost, keine Hitze, kein Starkregen, kein Sturm/.test(fw) || /Nicht geprüft/.test(fw)) klagen.push('FR-4 Gegenrichtung Warnfenster: „' + fw + '"');
+        if (!/keine der vier Schwellen/.test(lw) || /Nicht geprüft/.test(lw)) klagen.push('FR-4 Gegenrichtung Linas Wetterzeile: „' + lw + '"');
+        localStorage.setItem('gs_weather_cache', JSON.stringify({ ts: Date.now(), lat: 47.37, lon: 8.54, data: { daily: { time: [T(-9), T(-8)], temperature_2m_min: [-5, -5] } } }));
+        fw = fenster();
+        if (!/abgelaufen/.test(fw) || /Frost möglich/.test(fw)) klagen.push('FR-4 eine Vorhersage aus vergangenen Tagen: „' + fw + '"');
+        // FR-7 · das Banner aus der einen Rechnung
+        const ban = document.getElementById('frost-warning-banner');
+        let toasts = 0; window.showProfileToast = () => { toasts++; };
+        const banner = (time, mins) => { ban.style.display = 'none'; ban.dataset.frostKey = ''; ban.innerHTML = ''; toasts = 0;
+          _gsWeatherData = { daily: { time: time, temperature_2m_min: mins } }; gsCheckFrostWarning(); return { an: ban.style.display === 'block', t: ban.textContent || '' }; };
+        const wt = (tag) => new Intl.DateTimeFormat(gsLocale(), { weekday: 'short' }).format(new Date(tag + 'T12:00:00'));
+        let bb = banner([T(0), T(1), T(2), T(3), T(4)], [9, 9, 2, -1.5, 9]);
+        if (!bb.an || bb.t.indexOf(wt(T(2)) + ': 2°C') < 0 || bb.t.indexOf(wt(T(3)) + ': -1.5°C') < 0 || toasts) klagen.push('FR-7 2 °C und −1,5 °C übermorgen/danach: „' + bb.t.slice(0, 120) + '", ' + toasts + ' Toasts (erwartet ' + wt(T(2)) + ' / ' + wt(T(3)) + ')');
+        bb = banner([T(-1), T(0), T(1), T(2)], [-3, 1, 9, 9]);
+        if (!bb.an || !/Heute: 1°C/.test(bb.t) || /-3°C/.test(bb.t) || toasts !== 1) klagen.push('FR-7 eine Vorhersage ab gestern: „' + bb.t.slice(0, 120) + '", ' + toasts + ' Toasts');
+        bb = banner([T(0), T(1), T(2)], [9, 2.1, 9]);
+        if (bb.an) klagen.push('FR-7 Gegenrichtung: 2,1 °C ist kein Frost, das Banner steht: „' + bb.t.slice(0, 80) + '"');
+        window.showProfileToast = sichern.pto;
+        // FR-9 · FR-10
+        [['Fensterbank auf dem Balkon', null], ['Wohnzimmer-Balkon', null], ['Wintergarten', false], ['Küchenfenster', false], ['Balkon', true]].forEach(([l, soll]) => {
+          const ist = gsPflanzeDraussen({ location: l }); if (ist !== soll) klagen.push('FR-9 „' + l + '": ' + ist + ' statt ' + soll); });
+        wetter([9, 8, -2, 7, 9, 9, 9]);
+        r = fg([], [{ id: 'kf7', name: 'Tomate', location: 'Fensterbank auf dem Balkon' }]);
+        if (r.zustand !== 'nicht_pruefbar' || !/^eine frostempfindliche Pflanze ohne eindeutigen Standort/.test(r.grund)) klagen.push('FR-9/FR-10 eine Pflanze: ' + r.zustand + ' „' + r.grund + '"');
+        r = fg([], [{ id: 'kf7', name: 'Tomate', location: 'Fensterbank auf dem Balkon' }, { id: 'kf8', name: 'Paprika', location: 'Wohnzimmer-Balkon' }]);
+        if (!/^2 frostempfindliche Pflanzen ohne eindeutigen Standort/.test(r.grund)) klagen.push('FR-10 zwei Pflanzen: „' + r.grund + '"');
+        // FR-5 · der Spiegel
+        const v = (id) => { const e = document.getElementById(id); return e ? ('value' in e && e.tagName !== 'SPAN' && e.tagName !== 'DIV' ? e.value : e.textContent) : '(fehlt)'; };
+        ['push-quiet-start', 'push-quiet-end', 'push-lead-hours'].forEach(id => { const e = document.getElementById(id); if (e) e.value = id === 'push-lead-hours' ? '6' : '0'; });
+        localStorage.removeItem('gs_push_settings');
+        window._gsRestoreStats = { written: 0, failed: 0 }; window._gsRestoreOhne = [];
+        _gsApplyStateBlob({ push_settings: { quietStart: 21, quietEnd: 6, leadHours: 24, pauseUntil: new Date(Date.now() + 3 * 864e5).toISOString() } });
+        const sp = [v('push-quiet-start'), v('push-quiet-end'), v('push-lead-hours'), v('push-lead-display'), v('push-pause-status')];
+        if (sp[0] !== '21' || sp[1] !== '6' || sp[2] !== '24' || sp[3] !== '24 h' || !/pausiert bis/.test(sp[4])) klagen.push('FR-5 nach einem Backup: ' + JSON.stringify(sp));
+        // FR-8
+        const fr = document.getElementById('frost-melden-row');
+        const t8 = fr ? [...fr.querySelectorAll('[data-i18n]')].map(x => x.getAttribute('data-i18n') + '=' + (x.getAttribute('data-i18n-fallback') === x.textContent.trim())) : [];
+        if (t8.join(',') !== 'lbl_settings_frost_melden=true,lbl_settings_frost_melden_sub=true') klagen.push('FR-8 der Frost-Schalter ist nicht übersetzbar: ' + JSON.stringify(t8));
+        else if (GS_I18N_JS_STRINGS.lbl_settings_frost_melden !== fr.querySelector('[data-i18n="lbl_settings_frost_melden"]').textContent.trim()) klagen.push('FR-8 Tabelle und Element tragen nicht denselben deutschen Text');
+        if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+        return { ok: true, info: 'F1a 9 Namen × 2 Latein + Pilz · F1b 7 Fälle, 6 Gegenrichtungen · F2 · F3 Geruchsprobe, Text bei Lina · F4 „' + pilzName + '" · F5 · FR-1 a/b/c · FR-2 · FR-3 Meldung + Lina · FR-4 Frost, Fenster, Lina, abgelaufen · FR-5 · FR-7 ≤ 2 °C, Wochentag am Datum, ab gestern · FR-8 · FR-9 · FR-10 — je mit Gegenrichtung' };
+      } catch (e) {
+        return { ok: false, warum: 'Ausnahme: ' + (e && e.message) + ' · ' + klagen.join(' · ') };
+      } finally {
+        try { recipesData.splice(sichern.rezN); } catch (_) {}
+        try {
+          const jetztKeys = []; for (let i = 0; i < localStorage.length; i++) jetztKeys.push(localStorage.key(i));
+          jetztKeys.forEach(k => { if (!Object.prototype.hasOwnProperty.call(speicherAlt, k)) localStorage.removeItem(k); });
+          Object.keys(speicherAlt).forEach(k => { if (localStorage.getItem(k) !== speicherAlt[k]) localStorage.setItem(k, speicherAlt[k]); });
+        } catch (_) {}
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga; _gsWeatherData = sichern.wd;
+        window.Notification = sichern.no; window.showProfileToast = sichern.pto; window.sbFetch = sichern.sf;
+        window._gsRestoreStats = sichern.rs; window._gsRestoreOhne = sichern.ro;
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+        try { _gsPushSettingsSpiegeln(); } catch (_) {}
       }
     },
   },

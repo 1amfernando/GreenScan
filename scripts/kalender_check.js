@@ -2381,7 +2381,7 @@ const FAELLE = [
         myPlants = [{ id: 'w5u', name: 'Tomate', tasks: {} }, { id: 'w5b2', name: 'Basilikum', location: 'Küchenfenster', tasks: {} }]; plantings = [];
         fg = gsFrostGefaehrdet(); h = r6();
         if (!fg || fg.zustand !== 'nicht_pruefbar' || fg.unklar !== 1 || fg.namen.length) klagen.push('2: die Funktion sagt ' + JSON.stringify(fg && { z: fg.zustand, u: fg.unklar, n: fg.namen }) + ' statt nicht_pruefbar mit 1 ohne Standort');
-        if (!h || h.zustand !== 'nicht_pruefbar' || !/1 frostempfindliche Pflanze ohne Standort/.test(h.grund)) klagen.push('2: R6 sagt ' + JSON.stringify(h));
+        if (!h || h.zustand !== 'nicht_pruefbar' || !/eine frostempfindliche Pflanze ohne eindeutigen Standort/.test(h.grund)) klagen.push('2: R6 sagt ' + JSON.stringify(h));
         if (h && fg && h.grund !== fg.grund) klagen.push('2: der Grund von R6 ist nicht der der Funktion');
         // Lage 3 · erfuellt: nichts Frostempfindliches draussen
         myPlants = [{ id: 'w5b3', name: 'Basilikum', location: 'Küchenfenster', tasks: {} }, { id: 'w5s3', name: 'Spinat', location: 'Balkon', tasks: {} }];
@@ -2411,7 +2411,7 @@ const FAELLE = [
         } finally { window.gsFrostGefaehrdet = echtFG; }
         if (!h || h.zustand !== 'verletzt' || h.text !== 'trifft draussen: PRUEFNAME' || h.grund !== 'PRUEFGRUND') klagen.push('6: R6 zeigt den Stellwert der Funktion nicht (' + JSON.stringify(h) + ') — R6 rechnet selbst');
         if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
-        return { ok: true, info: 'verletzt: beide „Tomate, Paprika, Zucchini +1 weitere" · nicht prüfbar: beide „1 … ohne Standort" · erfüllt: beide · ohne Frost: kein Ereignis, Funktion „erfuellt" · ohne Vorhersage: kein Ereignis, Funktion „nicht_pruefbar" · ein Stellwert der Funktion steht in R6' };
+        return { ok: true, info: 'verletzt: beide „Tomate, Paprika, Zucchini +1 weitere" · nicht prüfbar: beide „eine … ohne eindeutigen Standort" · erfüllt: beide · ohne Frost: kein Ereignis, Funktion „erfuellt" · ohne Vorhersage: kein Ereignis, Funktion „nicht_pruefbar" · ein Stellwert der Funktion steht in R6' };
       } catch (e) { return { ok: false, warum: 'Ausnahme: ' + (e && e.message) + (klagen.length ? ' · ' + klagen.join(' · ') : '') };
       } finally { myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga; if (alt == null) localStorage.removeItem('gs_weather_cache'); else localStorage.setItem('gs_weather_cache', alt); }
     },

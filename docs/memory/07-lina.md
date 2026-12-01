@@ -193,7 +193,7 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
    erst NACH `new Notification` (wirft auf Chrome/Android). Der Schalter „🥶 Frostgefahr melden" steht als eigene Zeile, nicht im
    Push-Panel. Ist der Frost nicht pruefbar, sagt „Braucht Hilfe" das (`gsPflanzenHilfe().frost`), nie „niemand". Der Zwilling
    geht nur zu seiner Flaeche in den Planer-Auftrag (`_gsPlanTwinPasst`, Hinweis `_gsPPtwinHinweis`). *(sensor_check „Lina 17 · #360")*
-   **Zweiter Folge-Commit:** ein Name mit Zusatz traegt seinen giftigen Teil weiter — NFC, dann jede Wortfolge (`_gsRezWoerter`)
+   **Zweiter Folge-Commit:** ein Name mit Zusatz traegt seinen giftigen Teil weiter — NFC, dann jede Wortfolge (`_gsRezWoerterF`, seit (kw) gefaltet)
    gegen die Namen giftiger Eintraege und der Pilze, ein Wort ab `GS_REZ_WORT_MIN` (4: „Eibe", „Efeu"); ein Latein mit nur einer
    Gattung ist keine Art (gift · pilz · unbekannt, nie der Name); die Unterart gilt auch fuer ein Latein ohne Unterart; ein
    Pilz-Rezept erkennt man auch an Titel und Zutaten (`GS_REZ_PILZ_WORT`); je Grund ein Satz (`_gsGartenRezepteOffenSaetze`);
@@ -201,6 +201,13 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
    mit Warnhinweis)". Frost: keine 200 Tage mehr; ausserhalb der Saison „nicht geprüft"; ohne Tiefstwert ab heute nicht prüfbar
    (`_gsWetterTage().mit`); Wort und Wert vom kaeltesten Tag. Der Frost-Schalter zeigt, was gespeichert ist
    (`_gsPushSettingsSpiegeln`, auch nach Abmelden, Abgleich und Backup). *(sensor_check „Lina 17 · #360 zwei")*
+   **(kw), v33.87:** die Namens-Sperre liest gefaltet (`_gsRezFalten`: NFD, ß, ae/oe/ue), Einzahl und Mehrzahl, einen giftigen
+   Namen ab `GS_REZ_TEILWORT_MIN` (7) auch als Teil eines Wortes; die Bestimmung der Art bleibt beim genauen Namen. Grundsatz:
+   bei einer Art mit Verwechsler genuegt ein Latein allein nicht (`_gsVerwechslungsArt`, `_gsNameBestaetigt` → `nur_latein`).
+   Eine Gattung sagt nur bei Pilzen etwas. Linas Zeile nennt die Verwechslungswarnung woertlich (60 Zeichen). Frost: das Latein
+   aus lat/latin/variety mit Synonym (`_gsLatKanon`), ein Namens-Teil nur fuer den Frost (`_gsKulturNachTeil`); erst die
+   Pflanzen, dann die Vorhersage; „nicht geprüft" in jedem Zustand; eine Luecke ab heute ist keine Entwarnung, auch nicht im
+   Warnfenster oder in Linas Wetterzeile. Der Zwilling gehoert zur Flaeche des Formulars (`_gsPlanTwinZurFlaeche`). *(sensor_check „Lina 17 · (kw)")*
 
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 

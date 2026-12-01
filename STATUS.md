@@ -4,13 +4,81 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-11-24 · **Branch**: `main` · **Version**: `v33.77` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-01 · **Branch**: `main` · **Version**: `v33.87` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
 ## 0 · Daily-/Weekly-/Monthly-Routine-Eintraege (neueste zuerst)
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
+
+### 2026-12-01 (kw) - v33.87: Prüfung zu #360 — die Namens-Sperre liest gefaltet, bei einer Art mit Verwechsler genügt ein Latein allein nicht, der Frost liest Latein-Feld und Namens-Teil
+
+**Auftrag:** Die Prüfung des Koordinators zu #360 (Kopf 37d4bcf, 25.11.2026): F1 und FR-1 (mittel), FR-8, FR-2/3/4/5, FR-6/7/9/10,
+F2–F5 — „ein Commit, jeder Punkt mit Gegenprobe; was nicht in einen Lauf passt, kommt aufs Brett". Gebaut auf 37d4bcf, gesetzt auf
+main 5250eb0 (#360, derselbe Baum); der Bump auf v33.87 steht im eigenen Commit. Kein neuer KI-Aufruf, kein Server, keine Migration.
+
+**Gebaut:**
+- **F1 · Namens-Sperre gefaltet:** `_gsRezFalten` (NFD ohne Diakritika, ß → ss, ae/oe/ue → a/o/u) auf beiden Seiten, Einzahl und
+  Mehrzahl auf -n/-e/-en/-er/-s (`_gsRezFamilieF`), ein giftiger oder Pilz-Name ab `GS_REZ_TEILWORT_MIN` (7) auch als Teil eines
+  Wortes („Gartenmaiglöckchen", „Tollkirschenbusch"). Die BESTIMMUNG der Art bleibt beim genauen Namen (±n).
+- **F1 · Grundsatz:** kommt eine Art nur über das Latein, hat ein Eintrag ihres Binomens einen giftigen Doppelgänger oder eine
+  Verwechslungswarnung (`_gsVerwechslungsArt`, `_gsSammelSicher` je Eintrag ohne die Vorlagen aus `gsAutoFillLookalikes`) und
+  bestätigt kein Wort des Namens sie (`_gsNameBestaetigt`: Namen der Artenliste gefaltet, Kulturdaten mit Synonym), ist sie nicht
+  geprüft (`nur_latein`, Satz „Der Name bestätigt das Latein nicht (Art mit Verwechslungsgefahr), nicht geprüft: …").
+- **F2:** ein Latein mit nur einer Gattung sperrt als Pilz-Gattung (pilz) oder mit giftigem Namen (gift), sonst ist es „unbekannt"
+  — die Gattung einer giftigen Art allein sperrte {Tomate, „Solanum"}.
+- **F3:** `GS_REZ_VERWECHSLUNG` kennt die Geruchsprobe, „identifizieren" und „sicher erkannt" („Bei schlechtem Geruch entsorgen"
+  nicht); Linas Zeile trägt die Warnung wörtlich, gekürzt auf 60 Zeichen: „(Verwechslungswarnung: „…“)", der Prompt sagt, dass
+  Lina sie nennt.
+- **F4:** `_gsRezPilzRezept` — ein Pilzname der Liste in Titel oder Zutaten macht ein Pilz-Rezept (neben `GS_REZ_PILZ_WORT`).
+- **F5:** steht zu einer Art nur ein Pilz-Rezept, heisst es „Nur Pilz-Rezepte, weggelassen: …" (Edelkastanie, Mais).
+- **FR-1 (b) · Brett 2bbd:** `_gsKulturZuPflanze` liest das Latein aus `species`, `lat`, `latin` und `variety`; Kulturdaten und
+  Artenliste gehen durch EINE Synonym-Tabelle (`_gsLatKanon`, `GS_LAT_SYNONYM`: Solanum lycopersicum ↔ Lycopersicon); ein Latein
+  zweier Kulturen (Busch-/Stangenbohnen, fünf Kohlarten) entscheidet nichts. Auch der Rezeptweg (`_gsNamensArten`): eine „Tomate"
+  ohne Latein bekommt ihre 4 Rezepte.
+- **FR-1 (c):** nur für den Frost ein Namens-Teil (`_gsKulturNachTeil`): das Grundwort eines Kompositums („Fleischtomate",
+  „Omas Tomate"), Kultur + pflanze/setzling/staude/strauch, Chili/Peperoni/Zucchetti/Paradeiser; nie ein Teil mitten im Wort.
+- **FR-1 (a):** der Grund ohne Kultur heisst „keine Pflanze mit Frost-Angabe in den Kulturdaten draussen (erkannt an Name oder
+  Latein)". Die Beispieldaten tragen das Latein in `lat` (so schreibt es die App), nicht mehr in `species`.
+- **FR-2:** erst die Pflanzen, dann die Vorhersage — ohne frostempfindliche Pflanze draussen ist der Frost „erfüllt", auch ohne
+  Vorhersage.
+- **FR-3:** `ungeprueft` in jedem Zustand; die Meldung und „Braucht Hilfe" nennen es auch neben einer Frostgefahr; `kandidaten`
+  entscheidet, ob der Frost unter „geprüft" steht.
+- **FR-4:** eine Lücke ab heute ist keine Entwarnung: der Frost wird „nicht prüfbar" („für einen Tag fehlt der Tiefstwert"), das
+  Warnfenster zeigt nur Tage ab heute, sagt „Nicht geprüft: Sturm — …" und bei einer abgelaufenen Vorhersage das; Linas Wetterzeile
+  ebenso (`_gsWetterName`).
+- **FR-5:** `_gsPushSettingsSpiegeln` spiegelt auch Stille-Zeit, Stille Tage und den Wetter-Vorlauf.
+- **FR-6:** `gsPPrun` rechnet einmal `data._twinPasst`; der Platzierer (`_gsSanitizePlannerPlan(plan, data)`,
+  `_gsPlanTwinZurFlaeche`) nimmt den Zwilling nur zur Fläche des Formulars UND zum Beet des Plans.
+- **FR-7 · Brett c72c:** das Garten-Banner rechnet mit `_gsWetterTage({data: _gsWeatherData})` — ≤ `GS_WETTER_GRENZEN.frost`, eine
+  Dezimale, Wochentag, „Heute" und „Morgen" nach dem Datum; die Garten-Mini-Karte hängt an derselben Grenze, eine Lücke ist dort
+  kein 0 °C.
+- **FR-8:** der Frost-Schalter trägt `data-i18n` (Titel und Untertitel), die zwei Schlüssel stehen in `GS_I18N_JS_STRINGS`.
+- **FR-9:** Glas entscheidet allein (drinnen); nennt ein Standort drinnen UND draussen („Fensterbank auf dem Balkon"), ist er nicht
+  bekannt. **FR-10:** Einzahl und Mehrzahl als zwei ganze Sätze.
+
+**Gemessen:**
+- Orakel der Namens-Sperre (1'102 giftige und Pilz-Namen × 7 Schreibweisen = 7'174 Fälle, alter Kopf 37d4bcf → neu): mit dem
+  Latein des Bärlauchs 1'978 → 0, mit dem Latein des Salbeis (keine Verwechslungs-Art) 1'978 → 26, keine Regression. Die 26 sind
+  kurze Namen in Komposita („Garteneibe", „Eibebeet" …) → brett:2026-12-01-67fc. Ein Teilwort ab 4 Zeichen sperrte „Lattich",
+  „Hasenlattich", „Milchlattich", „Tulpenbaum", „Scheiberich" — darum 7.
+- Breite der Gartenrezepte (482 Fälle gegen 37d4bcf): Name allein, „… (Topf)", Name + eigenes Latein — eine Änderung („Tomaten"
+  0 → 4, Brett 2bbd); „Gartenpflanze 7" + Latein einer der 36 Rezept-Arten mit Verwechsler → nicht geprüft (der Preis des
+  Grundsatzes, vorher 31 mit Rezepten, 5 leer).
+- Frost-Teil über alle 3'138 Namen der Liste: 136 neu erkannt, 15 frostempfindlich, alle 15 richtig (Fleischtomate,
+  Tomatenpflanze, …; Solanum pseudocapsicum ist eine andere Art, aber frostempfindlich).
+- Linas Kontext mit den Beispieldaten und einem Bärlauch: 890 von 1'000 Zeichen, die Rezeptzeile 338 — nichts ausgelassen.
+- 35 Gegenproben (34 in `sensor_check` „Lina 17 · (kw)" bzw. „Lina 17 · Frost von selbst", eine in `planer_check` „FR-6"), jede
+  einzeln rot mit dem erwarteten Satz; die Basis 37d4bcf rot.
+- Prüfstände (TZ=UTC): sensor 79/0, kalender 58/0, planer 26/0, scan 150/0, robust 38/0, speicher 30/0, statik 10/0, datum 9/0,
+  nutzersicht 17/0, einstellungen, i18n, wiring, field, render, contrast, a11y, touch, storage, sync — alle grün; austausch nach
+  dem Abschluss von c72c.
+
+**Offen:** brett:2026-12-01-67fc, brett:2026-11-25-5769, brett:2026-11-25-e9a4, brett:2026-11-25-55a6, brett:2026-11-25-391d, brett:2026-11-25-618e, brett:2026-11-25-bd8a, brett:2026-11-25-4dad, brett:2026-11-25-4742, brett:2026-11-25-72ca, brett:2026-11-25-ad1b, brett:2026-11-25-bd2d, brett:2026-11-25-b950, brett:2026-11-25-dedf, brett:2026-11-25-12f1
+**Nicht geprüft:** echte KI-Antworten (gestellt — ob Lina die Verwechslungswarnung wirklich wörtlich nennt, sagt erst der Betrieb);
+die Übersetzungen der neuen Sätze (fr/it/en/es kommen aus der Datenbank); ob Nutzer ihr Latein in `lat`, `latin` oder `variety`
+eintragen (die Schreiber der App: Scan `lat`, Plan `latin` → `variety`); ein echtes Telefon und Safari/Firefox.
 
 ### 2026-11-25 (ks) - v33.86: Lina 17 — Frost von selbst, Rezepte aus dem eigenen Garten, die Beetplanung über den vorhandenen Planer
 
@@ -18404,9 +18472,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.86` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.85) · SW-Cache `gs-v33.86` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.87` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.86) · SW-Cache `gs-v33.87` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **105'203 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.86; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.66).
+- **Frontend:** `index.html` **105'871 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.87; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.66).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
@@ -18417,7 +18485,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 | Punkt | Warum es wartet | Belegt in |
 |---|---|---|
-| **Gartenrezepte bei giftigem Doppelgänger erst nach „sicher bestimmt“?** (#360, RZ-8) | Seit #360 steht hinter einem Bärlauch-Rezept in Linas Zeile „(Rezept mit Verwechslungswarnung)“, und Lina rät, die Pflanze vor dem Essen sicher zu bestimmen. Strenger wäre eine Bestätigung wie bei „Jetzt sammeln“ (`_gsSammelSicher`): kein Gartenrezept zu einer Art mit giftigem Doppelgänger, bevor die Person „sicher bestimmt“ bestätigt. Das kostet einen Schritt — eine Entscheidung, keine Code-Frage. | brett:2026-11-25-12f1 · (ks) |
+| **Gartenrezepte bei giftigem Doppelgänger erst nach „sicher bestimmt“?** (#360, RZ-8) | Seit #360 steht hinter einem Bärlauch-Rezept in Linas Zeile ein Vermerk, seit (kw) mit dem Text der Warnung („(Verwechslungswarnung: „⚠️ Verwechslung mit Herbstzeitlose …“)“), und Lina rät, die Pflanze vor dem Essen sicher zu bestimmen. Strenger wäre eine Bestätigung wie bei „Jetzt sammeln“ (`_gsSammelSicher`): kein Gartenrezept zu einer Art mit giftigem Doppelgänger, bevor die Person „sicher bestimmt“ bestätigt. Das kostet einen Schritt — eine Entscheidung, keine Code-Frage. | brett:2026-11-25-12f1 · (ks) |
 | **Kommt ein offline aufgenommenes Pflanzen- oder Fund-Foto je im Speicher an?** (v33.75) | Der Foto-Ausgangskorb lädt mit Überschreiben hoch; laut den Migrationen im Repo fehlt den Buckets `user-plant-photos` und `map-find-photos` dafür das Leserecht. Live nicht gemessen. Zwei Wege: eine lesende Abfrage auf die Storage-Policies, oder ein Foto im Flugmodus aufnehmen und nach dem Einschalten nachsehen. Für Tagebuch-Fotos umgeht die App das seit v33.75. | brett:2026-11-24-e247 · (kb) |
 | **Datenschutzerklärung gegenlesen** (v33.72) | `privacy.html` nannte Nutzungs- und Fehlerdaten „anonym"; beide tragen die Konto-Kennung (`client_errors.user_id`, `analytics_events.user_id` + `session_id`). Zwei Sitzungen haben das parallel berichtigt; es gilt der Satz von `main` („pseudonym"), dort stehen seit v33.59 auch Netlify und Wikipedia, und Google Fonts ist keiner mehr (Schriften selbst gehostet). Ein Rechtstext gehört von dir gelesen — und das Stand-Datum der Erklärung („17. Juni 2026") ist nicht mitgezogen. | brett:2026-11-11-5bef · `docs/FUER-FERNANDO.md` §32 · (jv) |
 | **Sicherheitsreparatur v33.59 auf den Server bringen** | Der Client wirkt mit dem Merge; **alles Serverseitige ist weder angewandt noch ausgeliefert** (gemessen 11.11.2026: 0 von 23 neuen Funktionsnamen live). Bis dahin sind die Lücken, die die Migrationen beschreiben, live offen — und das Repo ist öffentlich. Reihenfolge, Handgriffe und die lesenden Abfragen danach stehen in §30; die Zeilen darunter je Datei. | `docs/FUER-FERNANDO.md` §30 · (je) |
