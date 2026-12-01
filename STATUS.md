@@ -12,6 +12,57 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-01 Nachlese zu (ky) - v33.92: Lina 19 — ein Termin mit unbekannter Pflanze geht ohne sie, keine Id der KI, kein „dann zeige ich dir die Auswahl“ ohne Auswahl
+
+**Auftrag:** Prüfung des Koordinators zu #365 ((ky), Kopf `1583910`, 01.12.2026): kein kritischer, kein mittlerer Fund; acht kleine
+Punkte als eigener Commit im nächsten Paket (kv). Kein neuer KI-Aufruf, kein Server, keine Migration.
+
+**Gebaut** (gemessen am Stand davor, (kv) auf (ky)):
+- **ky-1** Die Nutzer-Notiz v33.91 sagte, die Erinnerung habe bei zwei gleichnamigen Pflanzen „bisher still die erste“ genommen. Auf
+  main `700032f` stimmte das nicht mehr — seit dem Folge-Commit zu #359 sagte sie „gibt es bei dir mehrmals“. Der echte Mangel war der
+  Termin (bei zwei „Tomate“ still ohne Pflanze), und mit dem Gartennamen ging keine Erinnerung. Notiz, STATUS (ky), CLAUDE.md und der
+  Kopf von „Lina 19“ sind berichtigt; die Messung auf v33.82 bleibt, wie sie war.
+- **ky-2** Ein Termin mit einer Pflanze, die es nicht gibt („Spargel“ bei „Spargel pflanzen“, „Tomaten“, ein unbekannter Garten),
+  schrieb nichts und fragte zurück. Jetzt geht er ohne Pflanze, und die Rückfrage sagt „„Spargel“ ist bei dir nicht angelegt — der
+  Termin geht ohne Pflanze.“ Nur mehrdeutig bleibt ein Satz (`_gsLinaPflanzenWahl` meldet `unbekannt`).
+- **ky-6** Eine `plantId` von der KI galt: mit der Id der Balkon-Tomate landete eine Erinnerung für „Basilikum“ bei der Tomate, mit einer
+  erfundenen hiess es „Dafür brauche ich die Pflanze zuerst“. Jetzt nimmt `gsLinaSend` sie nie (die Pflanze bestimmt allein die Wahl),
+  und der Dispatcher fällt bei einer Id, die es nicht gibt, auf den Namen zurück.
+- **ky-4** Die Wahl lief auch für eine Aktion, die der Dispatcher verwirft (die Aufgabe „tanzen“, ein Termin ohne Text oder Tag), und
+  darunter stand ein Satz zur Pflanze. Jetzt EINE Regel an beiden Stellen (`_gsLinaAktionGueltig`).
+- **ky-3, ky-5** „… gibt es bei dir 9-mal — nenne mir den Garten, dann zeige ich dir die Auswahl“ versprach den drei Werkzeugen ohne
+  Karte eine Auswahl, die es dort nicht gibt — und den Karten auch dort, wo alle Treffer im selben Garten stehen und der Gartenname nichts
+  eingrenzt. Jetzt nennt `_gsLinaWahlOhneKarte` die Treffer (bis 8, „+N weitere“) und die GESAMTZAHL, auch die gleichnamigen ohne
+  Unterschied („3-mal am selben Ort (…; 2 weitere mit denselben Angaben)“); „am selben Ort“ nur, wenn es stimmt, sonst „teils am selben
+  Ort“ mit dem Hinweis auf den Garten. Zwei Gärten mit demselben Namen sind für die KI EIN Ort — der Ort ist der normierte Gartenname,
+  nicht die Id. Vorher: „Welche meinst du? Garten „Hochbeet“; Garten „Hochbeet““, und jede Antwort traf wieder beide.
+- **ky-8** „📅 Eingetragen für 05.12..“ — jetzt ein Punkt.
+- **N4** Neben „🛡️ geschützt“ stand im Jetzt-Block und in Linas Zeile ein Satz zur Erntezeit (Elsbeere, Speierling, Wildapfel,
+  Wildbirne: „bei Früchten oft die Blüte — eine Erntezeit nennt die Artenliste nicht“ bzw. „Erntezeit nicht bekannt“). Jetzt eine Regel
+  für Block, Zeile und „Später“: nie bei giftig oder geschützt.
+
+**Gemessen:** die Weissdorn-Namen, die mit der Nachlese zu (lb2) „sammelbar“ verloren, sind 3 Namen der Liste (alle Crataegus
+monogyna: Weissdorn-Extrakt, Echter Weissdorn, Hahnenfuss-Hagedorn) — dazu das Binomen „Crataegus monogyna“ als Fundname, so kam die
+Prüfung auf 4; die vier Namen von C. laevigata waren schon vorher Frucht. Über alle Namen,
+jeden Monat, „jetzt“ und „später“: 17 Namen sind neu Fruchtart, die Marke änderte sich nur bei diesen drei.
+
+**Prüfstand:** `sensor_check` „Lina 19“ — (c) setzt die Aufgaben je Durchlauf zurück (ky-9: sonst zeigte nur die Zählung der Sätze, dass
+auch der zweite Durchlauf geschrieben hätte) · (e) verlangt die Zahl („2-mal am selben Ort“) · neu (f) Termin mit unbekannter Pflanze,
+über `gsLinaSend` und direkt · (g) die Id der KI auf vier Wegen · (h) ungültige Aktionen ohne Satz · (i) Einblick aus · (j) die alte
+Form (Termin nur mit Tag und Text, Erinnerung nur mit dem Namen) und ein Punkt · (k) neunmal „Minze“ am selben Ort, Karte und Erinnerung,
+und an zwei Orten · (l) zwei Gärten „Hochbeet“, drei „Tomate“ mit einer unterscheidbaren · (m) Frühform: Kontowechsel oder Abmelden,
+WÄHREND die KI antwortet — keine Rückfrage, keine Pflanzenwahl, nichts geschrieben (drei Werkzeuge × zwei Wechsel). „Lina 18“ (af): die
+Elsbeere ohne Erntezeit, die Kornelkirsche mit. 18 Gegenproben in Kopien, jede einzeln rot mit dem erwarteten Satz; `index.html` danach
+md5-gleich.
+
+**Brett:** Antwort `4ed9` auf 370c (ky-1); neu `3a7d` (ky-7: Termintext und Notiz einer neuen Pflanze ohne Gift-Gegenprobe —
+gemessen, gehört zu (lc)), `dcee` (N1: Weissdorn ohne Erntezeit), `66d8` (N2: Immergrüne Rose), `9ed8` (N3: acht Gattungen ohne
+Wirkung), `e577` (N5: „ / “ nur mit Leerraum).
+
+**Offen:** brett:2026-12-01-3a7d, brett:2026-12-01-dcee, brett:2026-12-01-66d8, brett:2026-12-01-9ed8, brett:2026-12-01-e577
+**Nicht geprüft:** echte KI-Antworten (gestellt); ob die KI je eine `plantId` schickt (der Prompt nennt keine — gemessen ist, dass sie
+nicht gilt); die neuen Sätze in fr/it/en/es (sie gehen durch `_gsSatz`; ob es Übersetzungen gibt, sagt nur die Datenbank).
+
 ### 2026-11-25 (kv) - v33.92: Lina 20 — Fremdsprachen und Zusagen ohne Ess-Wort warnen, „no es comestible“ und „you can't eat it“ nicht mehr
 
 **Auftrag:** Hold-out des Koordinators zu (ko) (25.11.2026). Die übrigen stillen Zusagen der Klasse 1 waren Fremdsprachen (it/es/en/fr:
@@ -103,7 +154,7 @@ Punkte als eigener Commit im nächsten Paket (ky). Kein neuer KI-Aufruf, kein Se
 - **(b)** Linas Zeile sagte „1 ältere Eintrag ohne Herkunft“ (nur der Block hatte die Einzahl).
 - **(c)** Weissdorn: „Hahnenfuss-Hagedorn“ und „Echter Weissdorn“ (Marmelade, Tee — kein Frucht-Wort) galten in der Blüte als sammelbar
   (Startseite 15.4. und 21.5.), der Zweigrifflige Weissdorn derselben Texte als Frucht. Jetzt zählen Crataegus und vorsorglich Sanddorn,
-  Mispel, Quitte, Felsenbirne, Berberitze, Maulbeere, Olive und Feige als Obstgattungen. Wirkung: 3 Weissdorn-Namen verlieren „sammelbar“
+  Mispel, Quitte, Felsenbirne, Berberitze, Maulbeere, Olive und Feige als Obstgattungen. Wirkung: 3 Weissdorn-Namen der Liste (+ das Binomen „Crataegus monogyna“ als Fundname) verlieren „sammelbar“
   in der Blüte; 14 weitere Namen sind neu Frucht und waren schon kein Kandidat (Ficus-Zimmerpflanzen, Berberitzen) oder ohne Sammel-Monat
   (Quitte). Startseite: 2 von 372 Tagen nennen eine andere Art (15.4. Spitzwegerich, 21.5. Immergrüne Rose), weiter 372 Sammel-Tipps aus
   132 Arten.
@@ -136,6 +187,9 @@ Prüfung des Koordinators; nachgelesen habe ich [1], [3] und [4] im Code bzw. in
 **Auftrag:** Befund brett:2026-11-25-370c als eigenes kleines Sicherheitspaket (Koordinator, 25.11.2026): `propose_add_plant`,
 `propose_reminder` und `add_calendar_note` fragen über `gsConfirmModal` — ein `await` —, verglichen danach die Person nicht, und
 `propose_reminder` nahm bei zwei „Tomate" still die erste. Gestapelt auf v33.90 ((lb2)); der Bump auf v33.91 steht im eigenen Commit.
+*Berichtigt in der Nachlese zu (ky) (v33.92):* das letzte galt auf v33.82, wo der Befund gemessen wurde. Auf der Basis von (ky) (main
+`700032f`) sagte die Erinnerung seit dem Folge-Commit zu #359 schon „gibt es bei dir mehrmals … Richte sie direkt bei der Pflanze ein“;
+der echte Mangel war der Termin — bei zwei „Tomate“ stand er still ohne Pflanze da —, und mit dem Gartennamen ging keine Erinnerung.
 Kein neuer KI-Aufruf, kein Server, keine Migration.
 
 **Gebaut:**

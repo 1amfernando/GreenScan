@@ -214,6 +214,10 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
 `propose_add_plant`, `propose_reminder`, `add_calendar_note` fragen ueber `gsConfirmModal`. Die Person wird VOR der Rueckfrage
 gemerkt und danach verglichen (`_gsLinaNachRueckfrage`); welche Pflanze gemeint ist, klaert VOR der Rueckfrage dieselbe Wahl wie die
 Karten (`_gsLinaPflanzenWahl`, `GS_LINA_PFLANZEN_TOOLS`) — mehrdeutig gibt einen Satz, nie die erste. *(sensor_check „Lina 19")*
+Nachlese (v33.92): eine `plantId` der KI gilt nie (die Pflanze bestimmt allein die Wahl); ob eine Aktion gilt, sagt EINE Regel an
+beiden Stellen (`_gsLinaAktionGueltig`); ein Termin mit einer Pflanze, die es nicht gibt (`unbekannt`), geht ohne sie und die
+Rueckfrage sagt es; ein Ort ist der normierte Gartenname, nicht die Id; ein Satz ohne Karte nennt die Gesamtzahl und verspricht keine
+Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht auf dem des Befunds.
 
 ### Seit Lina 18 (kx, v33.88; Paket 3, der Teil ohne Entscheidung): Was waechst gerade bei dir
 

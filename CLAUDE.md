@@ -2602,9 +2602,15 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 
 > **Eine Rückfrage ist ein `await` — auch eine, die die Person selbst beantwortet** (v33.91, Lina 19 (ky); Brett 370c). Die Karten aus
 > Lina 16 prüften Person und Pflanze, die drei älteren Werkzeuge mit `gsConfirmModal` nicht: wer während der Rückfrage das Konto
-> wechselte, bekam die Pflanze der vorigen Person angelegt, und bei zwei „Tomate“ nahm die Erinnerung still die erste. **Eine Regel, die
+> wechselte, bekam die Pflanze der vorigen Person angelegt, und bei zwei „Tomate“ stand ein Termin still ohne Pflanze da. **Eine Regel, die
 > für neue Wege gebaut wird, gilt erst, wenn die alten Wege derselben Art sie auch haben** — gesucht nach der Bauform (`await
-> gsConfirmModal` in `gsLinaDispatch`: 3 von 3), nicht nach den Namen der neuen Werkzeuge. (`sensor_check` „Lina 19“, 7 Gegenproben.)
+> gsConfirmModal` in `gsLinaDispatch`: 3 von 3), nicht nach den Namen der neuen Werkzeuge. (`sensor_check` „Lina 19“, 10 Gegenproben.)
+> *Berichtigt in der Nachlese zu (ky), v33.92:* „die Erinnerung nahm still die erste“ galt auf v33.82, wo Brett 370c gemessen hat —
+> auf der Basis von (ky) fragte sie seit dem Folge-Commit zu #359 schon nach. **Was „vorher“ heisst, misst man auf dem Stand, auf dem
+> man baut, nicht auf dem Stand des Befunds** — sonst steht in der Nutzer-Notiz ein Fehler, den es nicht mehr gab. Und **ein Satz, der
+> etwas zusagt, gilt auf jedem Weg, auf dem er steht:** „nenne mir den Garten, dann zeige ich dir die Auswahl“ kam aus derselben
+> Funktion auch bei den drei Werkzeugen ohne Karte — und auch dort, wo alle Treffer im selben Garten stehen und der Gartenname nichts
+> eingrenzt.
 
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen

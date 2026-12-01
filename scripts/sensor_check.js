@@ -6153,13 +6153,32 @@ const FAELLE = [
             });
           } finally { wn.forEach((e, i) => { e.season = vorS[i]; }); window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000; } }
 
+        // ── (af) Nachlese zu (ky), N4: neben „🛡️ geschützt" nie ein Satz zur Erntezeit — der Jetzt-Block und Linas Zeile fragten nur
+        //     „giftig" (die Elsbeere trug „bei Früchten oft die Blüte — eine Erntezeit nennt die Artenliste nicht" bzw. „Erntezeit nicht
+        //     bekannt"), „Später" fragte beides. Gegenrichtung: die Kornelkirsche (im September gefunden) behält ihre Erntezeit.
+        { window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000;
+          setze([{ id: 'L18AF1', name: 'Elsbeere', cat: 'baum', date: T(2024, 9, 1) }, { id: 'L18AF2', name: 'Kornelkirsche', cat: 'baum', date: T(2024, 8, 5) }]);
+          const sAf = gsSaisonBeiDir(), eEl = sAf.jetzt.find(e => e.name === 'Elsbeere'), eKo = sAf.jetzt.find(e => e.name === 'Kornelkirsche');
+          if (!eEl || !eEl.fruchtArt || !eEl.geschuetzt) klagen.push('(af) die Elsbeere steht nicht als geschützte Fruchtart unter „jetzt" — der Fall misst nichts: ' + JSON.stringify(eEl ? { f: eEl.fruchtArt, g: eEl.geschuetzt } : null));
+          if (!eKo || !eKo.fruchtArt || eKo.geschuetzt || eKo.giftig) klagen.push('(af) die Kornelkirsche steht nicht als freie Fruchtart unter „jetzt" — die Gegenrichtung misst nichts');
+          const bAf = document.createElement('div'); bAf.innerHTML = _gsMyFindsSaisonHtml();
+          const artAf = (n) => { const d = Array.from(bAf.querySelectorAll('[data-saison-art]')).find(x => (x.textContent || '').indexOf(n) === 0); return d ? d.textContent : ''; };
+          if (!artAf('Elsbeere') || /Erntezeit/.test(artAf('Elsbeere'))) klagen.push('(af) Block, Elsbeere: ' + artAf('Elsbeere').slice(0, 200));
+          if (!/Erntezeit/.test(artAf('Kornelkirsche'))) klagen.push('(af) Block, die Kornelkirsche verliert ihre Erntezeit — die Regel nimmt zu viel weg: ' + artAf('Kornelkirsche').slice(0, 200));
+          const zAf = _gsLinaSaisonZeile(), teilAf = (n) => {   // die Klammer der Art, mit Klammern darin („Jan–Mär (Blüte)“)
+            const i = zAf.indexOf(n + ' ('); if (i < 0) return '';
+            for (let k = i + n.length + 1, t = 0; k < zAf.length; k++) { if (zAf[k] === '(') t++; else if (zAf[k] === ')' && --t === 0) return zAf.slice(i, k + 1); }
+            return zAf.slice(i); };
+          if (!teilAf('Elsbeere') || /Erntezeit/.test(teilAf('Elsbeere'))) klagen.push('(af) Linas Zeile, Elsbeere: ' + (teilAf('Elsbeere') || zAf.slice(0, 200)));
+          if (!/Erntezeit/.test(teilAf('Kornelkirsche'))) klagen.push('(af) Linas Zeile, die Kornelkirsche verliert ihre Erntezeit: ' + (teilAf('Kornelkirsche') || zAf.slice(0, 200))); }
+
         setze(grund);
 
         if (kiRufe !== laeufe) klagen.push('(d) ' + kiRufe + ' KI-Aufrufe bei ' + laeufe + ' Fragen');
         await warte(300);
         if (window.__pwned) klagen.push('__pwned wurde gesetzt');
         if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
-        return { ok: true, info: 'September: jetzt zuerst Fliegenpilz und Herbstzeitlose (giftig), dann Steinpilz (Pilz, im September gefunden), Brombeere (nur ansehen — Saison laut Liste Jun–Aug, nur über den Fund), Wilde Möhre (nur ansehen — Doppelgänger), Grosse Brennnessel (sammelbar) · später Bärlauch ab April, mit Marke · geschützt nie sammelbar (6 Namen) · Pilz nicht essbar (3) · essbar an jedem Eintrag der Art und ohne Giftstufe · „geladen" nur bei vollständiger Antwort der Karte · nicht bekannt 2 ohne Art, 1 ohne Datum · fremder Fund und Aussichtspunkt zählen nicht · an die KI keine Koordinate und keine Notiz, ohne Einblick nichts, Giftiges nie unter „+N weitere" · Knopf öffnet „Meine Funde" mit dem Block · leer und nicht prüfbar gesagt · Pastinake, Wilder Fenchel, Weisser Steinklee nicht sammelbar · je Name einmal gerechnet · „noch nicht geladen" statt „kein Fund", „Meine Funde" aus seiner Liste · ohne Saisonangabe „nicht bekannt", Fingerhut genannt · Binom nur ganz, Name aus der Liste · „Später auch giftig" · Herkunft (auch nach dem Laden der Karte), 2030 und true kein Datum · Frage-Regel · Pilze in „+N weitere“ als ganze Wörter · #363: „giftiger Name" nur aus der Artenliste, Fundnamen gehen beim Abmelden · „+N weitere" zählt jede Art („ohne Sammelzusage"), die Teile ergeben das Ganze · „Später" bei Früchten ab der Ernte · sechs Fruchtarten erkannt, Ginkgo nie, Gundelrebe, Bohnenkraut und Edelrose keine · der Block prüft nur gezeigte Arten' };
+        return { ok: true, info: 'September: jetzt zuerst Fliegenpilz und Herbstzeitlose (giftig), dann Steinpilz (Pilz, im September gefunden), Brombeere (nur ansehen — Saison laut Liste Jun–Aug, nur über den Fund), Wilde Möhre (nur ansehen — Doppelgänger), Grosse Brennnessel (sammelbar) · später Bärlauch ab April, mit Marke · geschützt nie sammelbar (6 Namen) · Pilz nicht essbar (3) · essbar an jedem Eintrag der Art und ohne Giftstufe · „geladen" nur bei vollständiger Antwort der Karte · nicht bekannt 2 ohne Art, 1 ohne Datum · fremder Fund und Aussichtspunkt zählen nicht · an die KI keine Koordinate und keine Notiz, ohne Einblick nichts, Giftiges nie unter „+N weitere" · Knopf öffnet „Meine Funde" mit dem Block · leer und nicht prüfbar gesagt · Pastinake, Wilder Fenchel, Weisser Steinklee nicht sammelbar · je Name einmal gerechnet · „noch nicht geladen" statt „kein Fund", „Meine Funde" aus seiner Liste · ohne Saisonangabe „nicht bekannt", Fingerhut genannt · Binom nur ganz, Name aus der Liste · „Später auch giftig" · Herkunft (auch nach dem Laden der Karte), 2030 und true kein Datum · Frage-Regel · Pilze in „+N weitere“ als ganze Wörter · #363: „giftiger Name" nur aus der Artenliste, Fundnamen gehen beim Abmelden · „+N weitere" zählt jede Art („ohne Sammelzusage"), die Teile ergeben das Ganze · „Später" bei Früchten ab der Ernte · sechs Fruchtarten erkannt, Ginkgo nie, Gundelrebe, Bohnenkraut und Edelrose keine · der Block prüft nur gezeigte Arten · geschützt ohne Erntezeit (Elsbeere), die Kornelkirsche mit' };
       } catch (e) { return { ok: false, warum: 'Ausnahme: ' + (e && e.message) + (klagen.length ? ' · ' + klagen.join(' · ') : '') };
       } finally {
         window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.gsToast = sichern.gt;
@@ -6177,7 +6196,8 @@ const FAELLE = [
   {
     // (ky) Brett 370c (25.11.2026): die drei ÄLTEREN Schreib-Werkzeuge (propose_add_plant, propose_reminder, add_calendar_note)
     // fragen über gsConfirmModal — ein `await`. Gemessen auf v33.82: ein Kontowechsel während der Rückfrage schrieb danach
-    // trotzdem (in die Daten des neuen Kontos), und propose_reminder nahm bei zwei „Tomate" still die erste. Jetzt:
+    // trotzdem (in die Daten des neuen Kontos), und propose_reminder nahm bei zwei „Tomate" still die erste (auf main 700032f, der Basis
+    // von (ky), fragte die Erinnerung schon nach — der Mangel dort: ein Termin stand still ohne Pflanze da; Nachlese zu (ky), ky-1). Jetzt:
     //  (a) mehrdeutig über gsLinaSend: KEINE Rückfrage, ein Satz in der Antwort (dieselbe Wahl wie die Karten aus Lina 16);
     //      mit gardenName genau diese Pflanze
     //  (b) add_calendar_note mit mehrdeutiger Pflanze: ein Satz; mit eindeutiger: der Eintrag trägt genau ihre Id
@@ -6186,6 +6206,20 @@ const FAELLE = [
     //  (e) zwei „Tomate" am SELBEN Ort (Hochbeet, Cherry und Ochsenherz): eine Rückfrage hilft nicht (die KI nennt nur Name und
     //      Garten) — ein Satz nennt beide, nichts geschrieben; über gsLinaSend (Erinnerung, Termin) und direkt. Auf dem Stand vor
     //      dem Umstellen auf #359 war das still (gsLinaSend) bzw. „Dafür brauche ich die Pflanze zuerst …" (Dispatcher).
+    // Nachlese zu (ky) (Prüfung des Koordinators zu #365):
+    //  (f) ky-2: ein Termin mit einer Pflanze, die es nicht gibt („Spargel", „Tomaten", ein unbekannter Garten): der Termin geht ohne
+    //      Pflanze, die Rückfrage sagt es — keine Zeile in der Antwort (vorher: nichts geschrieben, nur ein Satz)
+    //  (g) ky-6: eine plantId von der KI gilt nie — mit der Id der Balkon-Tomate und mit einer erfundenen landet „Basilikum" beim
+    //      Basilikum; direkt fällt eine Id, die es nicht gibt, auf den Namen zurück
+    //  (h) ky-4: eine Aktion, die der Dispatcher verwirft (Aufgabe unbekannt, Termin ohne Text oder Tag), bekommt keinen Satz
+    //  (i) Einblick AUS: der Satz steht nur auf dem Bildschirm, nie im Verlauf · (j) die alte Form: die Aktionen in der Form vor (ky)
+    //      gehen weiter, und „Eingetragen für TT.MM." hat EINEN Punkt (ky-8)
+    //  (k) ky-3: mehr als 8 am selben Ort — kein „dann zeige ich dir die Auswahl" (die drei Werkzeuge haben keine Karte, und an EINEM
+    //      Ort grenzt der Gartenname nichts ein; auch die Karten sagen es dort nicht mehr); an zwei Orten bleibt „nenne mir den Garten"
+    //  (l) ky-5: zwei Gärten „Hochbeet" sind für die KI EIN Ort (eine Auswahl statt „Welche meinst du?" mit zweimal demselben Namen),
+    //      und bei drei „Tomate" mit nur einer unterscheidbaren nennt der Satz alle drei
+    //  (m) Frühform: das Konto wechselt (oder die Person meldet sich ab), WÄHREND die KI antwortet — die Aktion kommt erst danach an:
+    //      keine Rückfrage, keine Pflanzenwahl (kein Satz), nichts geschrieben. (c) ist der Wechsel WÄHREND der Rückfrage
     name: 'Lina 19 · Die älteren Schreib-Werkzeuge: bei zwei gleichnamigen Pflanzen eine Rückfrage statt der ersten, und ein Kontowechsel während der Rückfrage schreibt nichts (Brett 370c)',
     lauf: async () => {
       const warte = (ms) => new Promise(r => setTimeout(r, ms));
@@ -6204,8 +6238,8 @@ const FAELLE = [
           if (/coach_messages/.test(pfad)) return { data: [{}], error: null };
           return { data: [], error: null };
         };
-        let antwortModal = true, beiFrage = null;
-        window.gsConfirmModal = async () => { fragen++; if (beiFrage) beiFrage(); return antwortModal; };
+        let antwortModal = true, beiFrage = null, letzteFrage = '';
+        window.gsConfirmModal = async (o) => { fragen++; letzteFrage = String((o && o.message) || ''); if (beiFrage) beiFrage(); return antwortModal; };
         gardens = [{ id: 'g19', name: 'Hochbeet', kind: 'hochbeet' }];
         myPlants = [{ id: 'm19a', name: 'Tomate', location: 'Balkon', tasks: {}, diary: [] }, { id: 'm19c', name: 'Basilikum', location: 'Küche', tasks: {}, diary: [] }];
         plantings = [{ id: 'p19b', gardenId: 'g19', name: 'Tomate', date: '2025-06-01', count: 1, tasks: {} }];
@@ -6252,6 +6286,9 @@ const FAELLE = [
         const anderes = () => gsStore.set('gs_sb_uid', 'uid-L19-B');
         const zurueck = () => { gsStore.set('gs_sb_uid', UID); eingeloggt = true; };
         for (const [wie, mach, satz] of [['anderes Konto', anderes, 'inzwischen ist ein anderes Konto angemeldet'], ['abgemeldet', () => { eingeloggt = false; }, 'du bist nicht mehr angemeldet']]) {
+          // Nachlese zu (ky), ky-9: je Durchlauf ohne Aufgaben — sonst trug der zweite schon, was der erste (falsch) geschrieben hat,
+          // und nur die Zählung der Sätze zeigte, dass auch er geschrieben hätte
+          myPlants.forEach(p => { if (p.id === 'm19c') p.tasks = {}; }); savePlantsToStorage();
           const mpVor = myPlants.length, tVor = tasksVon('m19c'), tb2 = JSON.stringify(gsTagebuchLoad(true));
           toasts.length = 0; beiFrage = mach;
           try {
@@ -6285,7 +6322,8 @@ const FAELLE = [
         plantings[0].variety = 'Cherry';
         plantings.push({ id: 'p19d', gardenId: 'g19', name: 'Tomate', variety: 'Ochsenherz', date: '2025-06-01', count: 1, tasks: {} });
         saveGardenData();
-        const ortSatz = (t) => t.indexOf('mehrmals am selben Ort') >= 0 && t.indexOf('Cherry') >= 0 && t.indexOf('Ochsenherz') >= 0;
+        // Nachlese zu (ky), ky-5: der Satz nennt die Zahl („2-mal am selben Ort") — vorher „mehrmals am selben Ort"
+        const ortSatz = (t) => t.indexOf('2-mal am selben Ort') >= 0 && t.indexOf('Cherry') >= 0 && t.indexOf('Ochsenherz') >= 0;
         const tE = () => tasksVon('p19b') + ' / ' + tasksVon('p19d'), tEVor = tE(), tbE = JSON.stringify(gsTagebuchLoad(true));
         fragen = 0;
         await senden('Erinnere mich ans Lüften der Tomate im Hochbeet', 'Mache ich.' + aktion('propose_reminder', { task: 'dust', plantName: 'Tomate', gardenName: 'Hochbeet', intervalDays: 4 }));
@@ -6299,9 +6337,152 @@ const FAELLE = [
         await gsLinaDispatch({ tool: 'add_calendar_note', args: { day: gsHeuteTag(), text: 'Tomate ausgeizen', plantName: 'Tomate', gardenName: 'Hochbeet' } });
         if (fragen !== 0 || tE() !== tEVor || JSON.stringify(gsTagebuchLoad(true)) !== tbE) klagen.push('(e) direkt: ' + fragen + ' Rückfragen, Aufgaben ' + tE());
         if (toasts.length !== 2 || !toasts.every(ortSatz)) klagen.push('(e) direkt: der Satz nennt die zwei „Tomate" nicht: ' + JSON.stringify(toasts));
+
+        // ── (f) ky-2: ein Termin mit einer Pflanze, die es nicht gibt, geht ohne Pflanze — die Rückfrage sagt es, keine Zeile in der
+        //     Antwort (vorher: kein Termin, nur „Eine Pflanze „Spargel" finde ich bei dir nicht …")
+        for (const [pnF, gnF, satzF] of [['Spargel', '', '„Spargel" ist bei dir nicht angelegt — der Termin geht ohne Pflanze.'],
+                                         ['Tomaten', '', '„Tomaten" ist bei dir nicht angelegt — der Termin geht ohne Pflanze.'],
+                                         ['Tomate', 'Kartoffelacker', '„Tomate" ist in „Kartoffelacker" nicht angelegt — der Termin geht ohne Pflanze.']]) {
+          fragen = 0; letzteFrage = '';
+          const txtF = 'Termin ' + pnF + (gnF ? ' ' + gnF : '');
+          await senden('Trag ein: ' + txtF, 'Gern.' + aktion('add_calendar_note', Object.assign({ day: gsHeuteTag(), text: txtF, plantName: pnF }, gnF ? { gardenName: gnF } : {})));
+          await warte(150);
+          const eF = (gsTagebuchLoad(true) || []).find(e => e && e.text === txtF);
+          if (fragen !== 1 || letzteFrage.indexOf(satzF) < 0) klagen.push('(f) „' + txtF + '": ' + fragen + ' Rückfragen, „' + letzteFrage + '"');
+          if (!eF || eF.pflanze_id != null || eF.plant != null) klagen.push('(f) „' + txtF + '": ' + (eF ? 'der Termin trägt eine Pflanze: ' + JSON.stringify(eF) : 'kein Termin'));
+          if (/nicht angelegt|finde ich/.test(letzte())) klagen.push('(f) „' + txtF + '": ein Satz in der Antwort: ' + letzte().slice(-140));
+        }
+        { fragen = 0; letzteFrage = '';
+          await gsLinaDispatch({ tool: 'add_calendar_note', args: { day: gsHeuteTag(), text: 'Termin Spargel direkt', plantName: 'Spargel' } });
+          const eFd = (gsTagebuchLoad(true) || []).find(e => e && e.text === 'Termin Spargel direkt');
+          if (fragen !== 1 || !eFd || eFd.pflanze_id != null || letzteFrage.indexOf('der Termin geht ohne Pflanze') < 0) klagen.push('(f) direkt: ' + fragen + ' Rückfragen, ' + JSON.stringify(eFd || null) + ', „' + letzteFrage + '"'); }
+
+        // ── (g) ky-6: eine plantId von der KI gilt nie (die KI kennt keine Ids) — mit der Id der Balkon-Tomate und mit einer erfundenen
+        //     landet „Basilikum" beim Basilikum; direkt fällt eine Id, die es nicht gibt, auf den Namen zurück
+        const leerT = (ids) => { myPlants.forEach(p => { if (ids.indexOf(p.id) >= 0) p.tasks = {}; }); savePlantsToStorage(); };
+        for (const fid of ['m19a', 'gibtsnicht']) {
+          leerT(['m19a', 'm19c']); fragen = 0;
+          await senden('Erinnere mich ans Düngen des Basilikums', 'Mache ich.' + aktion('propose_reminder', { task: 'fertilize', plantName: 'Basilikum', plantId: fid, intervalDays: 9 }));
+          await warte(150);
+          const tG = JSON.parse(tasksVon('m19c') || '{}'), tGa = JSON.parse(tasksVon('m19a') || '{}');
+          if (fragen !== 1 || !tG.fertilize || tG.fertilize.intervalDays !== 9 || tGa.fertilize) klagen.push('(g) Erinnerung mit der Id „' + fid + '" der KI: ' + fragen + ' Rückfragen, Basilikum ' + tasksVon('m19c') + ', Balkon-Tomate ' + tasksVon('m19a'));
+          await senden('Trag ein: Basilikum schneiden', 'Gern.' + aktion('add_calendar_note', { day: gsHeuteTag(), text: 'Basilikum schneiden ' + fid, plantName: 'Basilikum', plantId: fid }));
+          await warte(150);
+          const eG = (gsTagebuchLoad(true) || []).find(e => e && e.text === 'Basilikum schneiden ' + fid);
+          if (!eG || eG.pflanze_id !== 'm19c') klagen.push('(g) Termin mit der Id „' + fid + '" der KI: ' + JSON.stringify(eG || null));
+        }
+        // … auch wo die Wahl nichts findet (ein Termin mit „Spargel") oder gar nicht läuft (ein Termin ohne Namen): die Id der KI gilt nie
+        for (const [txtGx, argsGx] of [['Termin Spargel mit Id', { plantName: 'Spargel', plantId: 'm19a' }], ['Gartentag mit Id', { plantId: 'm19a' }]]) {
+          await senden('Trag ein: ' + txtGx, 'Gern.' + aktion('add_calendar_note', Object.assign({ day: gsHeuteTag(), text: txtGx }, argsGx)));
+          await warte(150);
+          const eGx = (gsTagebuchLoad(true) || []).find(e => e && e.text === txtGx);
+          if (!eGx || eGx.pflanze_id != null) klagen.push('(g) „' + txtGx + '" (Id der Balkon-Tomate von der KI): ' + JSON.stringify(eGx || null));
+        }
+        { leerT(['m19c']); fragen = 0;
+          await gsLinaDispatch({ tool: 'propose_reminder', args: { task: 'water', plantName: 'Basilikum', plantId: 'gibtsnicht', intervalDays: 3 } });
+          const tGd = JSON.parse(tasksVon('m19c') || '{}');
+          if (fragen !== 1 || !tGd.water || tGd.water.intervalDays !== 3) klagen.push('(g) direkt mit einer Id, die es nicht gibt: ' + fragen + ' Rückfragen, Basilikum ' + tasksVon('m19c')); }
+
+        // ── (h) ky-4: eine Aktion, die der Dispatcher verwirft, bekommt auch keinen Satz zur Pflanze
+        const pflSatz = /„Tomate" (?:gibt es|steht) bei dir|finde ich|nicht angelegt/;
+        for (const [toolH, argsH] of [['propose_reminder', { task: 'tanzen', plantName: 'Tomate' }],
+                                      ['add_calendar_note', { day: gsHeuteTag(), text: '', plantName: 'Tomate' }],
+                                      ['add_calendar_note', { day: 'irgendwann', text: 'Tomate stützen', plantName: 'Tomate' }]]) {
+          fragen = 0; const tbH = JSON.stringify(gsTagebuchLoad(true));
+          await senden('Mach etwas mit der Tomate', 'Gut.' + aktion(toolH, argsH));
+          if (fragen !== 0 || JSON.stringify(gsTagebuchLoad(true)) !== tbH) klagen.push('(h) ' + toolH + ' ' + JSON.stringify(argsH) + ': ' + fragen + ' Rückfragen');
+          if (pflSatz.test(letzte())) klagen.push('(h) ' + toolH + ' ' + JSON.stringify(argsH) + ': ein Satz zur Pflanze für eine Aktion, die nichts tut: ' + letzte().slice(-140));
+        }
+
+        // ── (i) Einblick AUS: der Satz zur Pflanze steht nur auf dem Bildschirm, nie im Verlauf, der zur KI geht
+        localStorage.setItem('gs_lina_einblick', '0');
+        try {
+          fragen = 0;
+          await senden('Erinnere mich ans Besprühen der Tomate', 'Mache ich.' + aktion('propose_reminder', { task: 'mist', plantName: 'Tomate', intervalDays: 3 }));
+          const mI = (window._gsLinaMsgs || []).filter(m => m.role === 'assistant').slice(-1)[0] || {};
+          const zI = Array.from(document.querySelectorAll('#gs-lina-scroll [data-lina-zusatz]')).map(x => x.textContent).join(' ');
+          if (fragen !== 0) klagen.push('(i) Einblick aus: ' + fragen + ' Rückfragen');
+          if (pflSatz.test(String(mI.content || ''))) klagen.push('(i) Einblick aus: der Satz steht im Verlauf (er ginge zur KI): ' + String(mI.content).slice(-160));
+          if (!pflSatz.test(String(mI.zusatz || '')) || !pflSatz.test(zI)) klagen.push('(i) Einblick aus: der Satz fehlt auf dem Bildschirm (zusatz ' + JSON.stringify(mI.zusatz || null) + ')');
+        } finally { localStorage.removeItem('gs_lina_einblick'); }
+
+        // ── (j) die alte Form: die Aktionen in der Form vor (ky) — ein Termin nur mit Tag und Text, eine Erinnerung nur mit dem Namen
+        //     einer eindeutigen Pflanze — gehen weiter; und „Eingetragen für TT.MM." hat EINEN Punkt (ky-8, vorher „05.12..")
+        { fragen = 0; toasts.length = 0;
+          await senden('Trag ein: Saatgut bestellen', 'Gern.' + aktion('add_calendar_note', { day: gsHeuteTag(), text: 'Saatgut bestellen' }));
+          await warte(150);
+          const eJ = (gsTagebuchLoad(true) || []).find(e => e && e.text === 'Saatgut bestellen');
+          if (fragen !== 1 || !eJ || eJ.pflanze_id != null) klagen.push('(j) alte Form, Termin: ' + fragen + ' Rückfragen, ' + JSON.stringify(eJ || null));
+          if (pflSatz.test(letzte())) klagen.push('(j) alte Form, Termin: ein Satz in der Antwort: ' + letzte().slice(-140));
+          const tJ = toasts.find(t => /Eingetragen für/.test(t)) || '';
+          if (!/Eingetragen für \d\d\.\d\d\.$/.test(tJ.trim())) klagen.push('(j) die Meldung nach dem Eintragen: „' + tJ + '"');
+          leerT(['m19c']); fragen = 0;
+          await senden('Erinnere mich ans Giessen des Basilikums', 'Mache ich.' + aktion('propose_reminder', { task: 'water', plantName: 'Basilikum', intervalDays: 2 }));
+          await warte(150);
+          const tJ2 = JSON.parse(tasksVon('m19c') || '{}');
+          if (fragen !== 1 || !tJ2.water || tJ2.water.intervalDays !== 2) klagen.push('(j) alte Form, Erinnerung: ' + fragen + ' Rückfragen, Basilikum ' + tasksVon('m19c')); }
+
+        // ── (m) Frühform (Prüfung zu #365): Kontowechsel oder Abmelden WÄHREND die KI antwortet — die Antwort mit Aktion kommt erst
+        //     danach an. Keine Rückfrage, keine Pflanzenwahl (auch kein Satz „gibt es bei dir …“), nichts geschrieben — für eine
+        //     eindeutige Pflanze (Erinnerung), einen Termin mit zwei „Tomate“ (Wahl) und einen Termin ohne Pflanze
+        for (const [wie, mach] of [['anderes Konto', () => gsStore.set('gs_sb_uid', 'uid-L19-B')], ['abgemeldet', () => { eingeloggt = false; }]]) {
+          for (const [toolM, argsM] of [['propose_reminder', { task: 'water', plantName: 'Basilikum', intervalDays: 2 }],
+                                        ['add_calendar_note', { day: gsHeuteTag(), text: 'Frühform ' + wie, plantName: 'Tomate' }],
+                                        ['add_calendar_note', { day: gsHeuteTag(), text: 'Frühform ohne Pflanze ' + wie }]]) {
+            leerT(['m19c']); fragen = 0;
+            const tbM = JSON.stringify(gsTagebuchLoad(true)), nVor = (window._gsLinaMsgs || []).length;
+            window.callAI = async () => { kiRufe++; mach(); return 'Mache ich.' + aktion(toolM, argsM); };
+            const fM = document.getElementById('gs-lina-input'); if (!fM) throw new Error('kein Eingabefeld');
+            fM.value = 'Bitte eintragen'; window._gsLinaSending = false; laeufe++;
+            try { await gsLinaSend(); await warte(150); } finally { zurueck(); }
+            const neuM = (window._gsLinaMsgs || []).slice(nVor).filter(m => m && m.role === 'assistant').map(m => String(m.content || '') + ' ' + String(m.zusatz || '')).join(' ');
+            if (fragen !== 0 || tasksVon('m19c') !== '{}' || JSON.stringify(gsTagebuchLoad(true)) !== tbM) klagen.push('(m) Frühform (' + wie + '), ' + toolM + ': ' + fragen + ' Rückfragen, Basilikum ' + tasksVon('m19c') + ', Tagebuch ' + (JSON.stringify(gsTagebuchLoad(true)) === tbM ? 'gleich' : 'geändert'));
+            if (pflSatz.test(neuM)) klagen.push('(m) Frühform (' + wie + '), ' + toolM + ': ein Satz zur Pflanze nach dem Wechsel: ' + neuM.slice(-160));
+          }
+        }
+
+        // ── (k) ky-3: mehr als GS_LINA_KARTE_WAHL_MAX am selben Ort — kein „dann zeige ich dir die Auswahl" (keine Karte, und an EINEM Ort
+        //     grenzt der Gartenname nichts ein); an zwei Orten bleibt „nenne mir den Garten"
+        gardens.push({ id: 'g19k', name: 'Kräuterbeet', kind: 'beet' });
+        for (let i = 1; i <= 9; i++) plantings.push({ id: 'p19k' + i, gardenId: 'g19k', name: 'Minze', variety: 'Sorte ' + i, date: '2025-04-0' + i, count: 1, tasks: {} });
+        saveGardenData();
+        fragen = 0;
+        await senden('Erinnere mich ans Giessen der Minze', 'Mache ich.' + aktion('propose_reminder', { task: 'water', plantName: 'Minze', intervalDays: 2 }));
+        const kA = letzte();
+        if (fragen !== 0 || kA.indexOf('„Minze" steht bei dir 9-mal am selben Ort') < 0 || kA.indexOf('+1 weitere') < 0 || /zeige ich dir die Auswahl/.test(kA)) klagen.push('(k) neunmal „Minze" im Kräuterbeet, Erinnerung: ' + fragen + ' Rückfragen · ' + kA.slice(-220));
+        await senden('Notier bei der Minze: gut gewachsen', 'Gut.' + aktion('propose_diary_entry', { plantName: 'Minze', text: 'gut gewachsen' }));
+        const kB = letzte();
+        if (kB.indexOf('so viele kann ich hier nicht zur Auswahl zeigen') < 0 || /nenne mir den Garten/.test(kB)) klagen.push('(k) neunmal „Minze" im Kräuterbeet, Karte: ' + kB.slice(-200));
+        myPlants.push({ id: 'm19k', name: 'Minze', location: 'Fensterbank', tasks: {}, diary: [] }); savePlantsToStorage();
+        await senden('Notier bei der Minze: gut gewachsen', 'Gut.' + aktion('propose_diary_entry', { plantName: 'Minze', text: 'gut gewachsen' }));
+        const kC = letzte();
+        if (kC.indexOf('nenne mir den Garten, dann zeige ich dir die Auswahl') < 0) klagen.push('(k) „Minze" an zwei Orten, Karte: der Gartenname grenzt dort ein, und der Satz sagt es nicht: ' + kC.slice(-200));
+        await senden('Erinnere mich ans Giessen der Minze', 'Mache ich.' + aktion('propose_reminder', { task: 'water', plantName: 'Minze', intervalDays: 2 }));
+        const kD = letzte();
+        if (kD.indexOf('„Minze" gibt es bei dir 10-mal, teils am selben Ort') < 0 || kD.indexOf('nenne mir den Garten') < 0 || /zeige ich dir die Auswahl/.test(kD)) klagen.push('(k) „Minze" an zwei Orten, Erinnerung: ' + kD.slice(-220));
+
+        // ── (l) ky-5: zwei Gärten mit demselben Namen sind für die KI EIN Ort — eine Auswahl statt „Welche meinst du?" mit zweimal
+        //     „Garten „Hochbeet""; und bei drei „Tomate" mit nur einer unterscheidbaren nennt der Satz alle drei
+        gardens.push({ id: 'g19l', name: 'Hochbeet', kind: 'hochbeet' });
+        plantings = plantings.filter(p => p.gardenId !== 'g19');
+        plantings.push({ id: 'p19l1', gardenId: 'g19', name: 'Tomate', date: '2025-06-01', count: 1, tasks: {} }, { id: 'p19l2', gardenId: 'g19l', name: 'Tomate', date: '2025-05-01', count: 1, tasks: {} });
+        saveGardenData();
+        await senden('Erinnere mich ans Besprühen der Tomate im Hochbeet', 'Mache ich.' + aktion('propose_reminder', { task: 'mist', plantName: 'Tomate', gardenName: 'Hochbeet', intervalDays: 3 }));
+        const lA = letzte();
+        if (/Welche meinst du/.test(lA) || lA.indexOf('„Tomate" steht bei dir 2-mal am selben Ort') < 0 || (lA.match(/gepflanzt am/g) || []).length !== 2) klagen.push('(l) zwei Gärten „Hochbeet", Erinnerung: ' + lA.slice(-260));
+        const kL = _gsLinaKarteBauen({ tool: 'propose_diary_entry', args: { plantName: 'Tomate', gardenName: 'Hochbeet', text: 'Notiz' } }, 'Notiz zur Tomate');
+        if (!kL || !kL.karte || kL.karte.optionen.length !== 2) klagen.push('(l) zwei Gärten „Hochbeet", Karte: ' + JSON.stringify(kL ? (kL.satz || (kL.karte && kL.karte.optionen.length)) : null));
+        plantings = plantings.filter(p => p.name !== 'Tomate');
+        plantings.push({ id: 'p19m1', gardenId: 'g19', name: 'Tomate', variety: 'Cherry', date: '2025-06-01', count: 1, tasks: {} },
+                       { id: 'p19m2', gardenId: 'g19', name: 'Tomate', date: '2025-06-01', count: 1, tasks: {} },
+                       { id: 'p19m3', gardenId: 'g19', name: 'Tomate', date: '2025-06-01', count: 1, tasks: {} });
+        gardens = gardens.filter(g => g.id !== 'g19l'); saveGardenData();
+        await senden('Erinnere mich ans Besprühen der Tomate im Hochbeet', 'Mache ich.' + aktion('propose_reminder', { task: 'mist', plantName: 'Tomate', gardenName: 'Hochbeet', intervalDays: 3 }));
+        const lB = letzte();
+        if (lB.indexOf('„Tomate" steht bei dir 3-mal am selben Ort') < 0 || lB.indexOf('Cherry') < 0 || lB.indexOf('2 weitere mit denselben Angaben') < 0) klagen.push('(l) drei „Tomate", eine unterscheidbar: ' + lB.slice(-260));
         if (kiRufe !== laeufe) klagen.push(kiRufe + ' KI-Aufrufe bei ' + laeufe + ' Fragen');
         if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
-        return { ok: true, info: 'zwei „Tomate": Rückfrage statt Fenster (Erinnerung und Termin) · mit „Hochbeet" genau diese · Basilikum-Termin mit seiner Id · Kontowechsel und Abmelden während der Rückfrage: nichts geschrieben (3 Werkzeuge, je ein Satz) · direkter Aufruf mit zwei „Tomate": nichts · eindeutig geht weiter · zwei „Tomate" am selben Ort: ein Satz mit beiden, nichts geschrieben' };
+        return { ok: true, info: 'zwei „Tomate": Rückfrage statt Fenster (Erinnerung und Termin) · mit „Hochbeet" genau diese · Basilikum-Termin mit seiner Id · Kontowechsel und Abmelden während der Rückfrage: nichts geschrieben (3 Werkzeuge, je ein Satz) · direkter Aufruf mit zwei „Tomate": nichts · eindeutig geht weiter · zwei „Tomate" am selben Ort: ein Satz mit beiden, nichts geschrieben · Nachlese: ein Termin mit unbekannter Pflanze geht ohne sie (die Rückfrage sagt es) · keine Id der KI · kein Satz für eine Aktion, die nichts tut · Einblick aus nur auf dem Bildschirm · die alte Form geht, ein Punkt · Frühform (Wechsel während der KI-Antwort): nichts gefragt, nichts gewählt, nichts geschrieben · mehr als 8 am selben Ort ohne „zeige ich dir die Auswahl" · zwei Gärten „Hochbeet" ein Ort · die Gesamtzahl im Satz' };
       } catch (e) { return { ok: false, warum: 'Ausnahme: ' + (e && e.message) + (klagen.length ? ' · ' + klagen.join(' · ') : '') };
       } finally {
         window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.gsToast = sichern.gt; window.gsConfirmModal = sichern.cm;

@@ -62468,8 +62468,10 @@ function _gsMyFindsSaisonHtml(liste) {
       // B2: nur über den eigenen Fund hier — die Saison der Liste steht dann IMMER dabei, mit „jetzt nicht"
       else if (e.saisonBekannt && e.saison) g.push(_gsSatz('Saison laut Artenliste: {1} — jetzt nicht', e.saison));
       else if (!e.saisonBekannt) g.push(_gsSatz('ohne Saisonangabe in der Artenliste'));
-      // S3: bei Früchten, Beeren und Nüssen zählt die Erntezeit — die Saison der Liste ist dort oft die Blüte
-      if (e.fruchtArt && !e.giftig) {
+      // S3: bei Früchten, Beeren und Nüssen zählt die Erntezeit — die Saison der Liste ist dort oft die Blüte. Nachlese zu (ky), N4:
+      // nie bei einer giftigen ODER geschützten Art (dieselbe Regel wie „Ernte ab" unter „Später" und Linas Zeile) — neben „🛡️
+      // geschützt — nicht pflücken" stand bei Elsbeere, Speierling, Wildapfel und Wildbirne ein Satz zur Erntezeit
+      if (e.fruchtArt && !e.giftig && !e.geschuetzt) {
         if (!e.ernteBekannt) g.push(_gsSatz('bei Früchten oft die Blüte — eine Erntezeit nennt die Artenliste nicht'));
         else g.push(e.ernteJetzt ? _gsSatz('Erntezeit laut Artenliste: {1}', e.ernteText) : _gsSatz('Erntezeit laut Artenliste: {1} — jetzt nicht', e.ernteText));
       }
@@ -81847,10 +81849,10 @@ window.GS_RELEASES = [
   {
     v: 'v33.91', date: '01.12.2026',
       headline: 'Erinnerungen und Termine von Lina landen bei der richtigen Pflanze',
-      summary: 'Lina 19. Schlägt Lina vor, eine Pflanze hinzuzufügen, eine Erinnerung einzurichten oder einen Termin einzutragen, fragt die App zuerst nach. Gab es zwei Pflanzen mit demselben Namen, nahm die Erinnerung bisher still die erste. Jetzt fragt Lina, welche du meinst, und mit dem Gartennamen trifft sie genau diese. Stehen zwei gleichnamige im selben Garten, nennt Lina beide mit Sorte oder Pflanzdatum und sagt, wo es geht. Meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts. Dazu bei „Saison bei dir“: kein „Ernte ab …“ neben einer giftigen oder geschützten Art, der Weissdorn erst in seiner Erntezeit, Doldenblütler nie sammelbar.',
+      summary: 'Lina 19. Schlägt Lina vor, eine Pflanze hinzuzufügen, eine Erinnerung einzurichten oder einen Termin einzutragen, fragt die App zuerst nach. Gab es zwei Pflanzen mit demselben Namen, stand ein Termin bisher ohne Pflanze im Kalender, und eine Erinnerung ging nur direkt bei der Pflanze — auch mit dem Gartennamen. Jetzt fragt Lina, welche du meinst, und mit dem Gartennamen trifft sie genau diese. Stehen zwei gleichnamige im selben Garten, nennt Lina beide mit Sorte oder Pflanzdatum und sagt, wo es geht. Meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts. Dazu bei „Saison bei dir“: kein „Ernte ab …“ neben einer giftigen oder geschützten Art, der Weissdorn erst in seiner Erntezeit, Doldenblütler nie sammelbar.',
       user_summary: 'Erinnerungen und Termine von Lina landen bei der richtigen Pflanze — und nach einem Kontowechsel nirgends.',
       user_items: [
-        {emoji:'🌿', bold:'Zwei gleichnamige Pflanzen:', text:' Lina fragt, welche du meinst, statt still die erste zu nehmen. Mit dem Gartennamen trifft sie genau diese.'},
+        {emoji:'🌿', bold:'Zwei gleichnamige Pflanzen:', text:' Lina fragt, welche du meinst — ein Termin steht nicht mehr ohne Pflanze im Kalender. Mit dem Gartennamen trifft sie genau diese.'},
         {emoji:'📅', bold:'Termin mit Pflanze:', text:' ein Eintrag im Kalender gehört genau zu der Pflanze, die du meinst.'},
         {emoji:'🔒', bold:'Kontowechsel:', text:' meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts — und sagt es.'},
         {emoji:'🧺', bold:'Saison bei dir:', text:' neben einer giftigen oder geschützten Art steht kein „Ernte ab …“ mehr, der Weissdorn heisst in der Blüte nicht mehr sammelbar, und Doldenblütler wie der Liebstöckel nie.'},
@@ -94900,8 +94902,9 @@ function _gsLinaSaisonZeile(frage) {
       else if (e.saisonJetzt && e.saison) g.push('Saison jetzt: ' + _gsLinaKurz(e.saison, 30));   // F9: gedeckelt
       else if (e.saisonBekannt && e.saison) g.push('Saison ' + _gsLinaKurz(e.saison, 30) + ' — jetzt nicht');
       else g.push('ohne Saisonangabe');
-      // (lb) S3/S5: bei Früchten die Erntezeit, bei Doldenblütlern die Verwechslung
-      if (e.fruchtArt && !e.giftig) g.push(!e.ernteBekannt ? 'Erntezeit nicht bekannt' : ('Erntezeit ' + _gsLinaKurz(e.ernteText, 30) + (e.ernteJetzt ? '' : ' — jetzt nicht')));
+      // (lb) S3/S5: bei Früchten die Erntezeit, bei Doldenblütlern die Verwechslung — die Erntezeit nie bei einer giftigen oder
+      // geschützten Art (Nachlese zu (ky), N4: dieselbe Regel wie im Block und unter „Später")
+      if (e.fruchtArt && !e.giftig && !e.geschuetzt) g.push(!e.ernteBekannt ? 'Erntezeit nicht bekannt' : ('Erntezeit ' + _gsLinaKurz(e.ernteText, 30) + (e.ernteJetzt ? '' : ' — jetzt nicht')));
       if (e.dolde && !e.giftig) g.push('Doldenblütler, Verwechslung mit Schierling');
       if (e.fundJetzt != null) g.push('von dir gefunden im ' + monat + ' ' + e.fundJetzt);
       return _gsLinaKurz(e.name, 30) + ' (' + g.join('; ') + ')';
@@ -95806,19 +95809,25 @@ async function gsLinaSend(){
       _linaAct = null;
     }
     // (ky) Brett 370c: ein älteres Schreib-Werkzeug mit einer Pflanze — welche gemeint ist, klärt dieselbe Wahl wie die Karten,
-    // VOR der Rückfrage: mehrdeutig oder unbekannt gibt EINEN Satz in der Antwort und keine Rückfrage; eindeutig trägt die Aktion
-    // ab hier die Id dieser Pflanze, und gsLinaDispatch schreibt genau dorthin. Bis hier nahm gsLinaResolvePlant bei zwei
-    // „Tomate" still die erste. add_calendar_note geht auch ohne Pflanze (ein Termin ohne Bezug).
+    // VOR der Rückfrage: mehrdeutig gibt EINEN Satz in der Antwort und keine Rückfrage; eindeutig trägt die Aktion ab hier die Id
+    // dieser Pflanze, und gsLinaDispatch schreibt genau dorthin. Bis hier ging bei zwei „Tomate" eine Erinnerung nur direkt bei der
+    // Pflanze (auch mit dem Gartennamen), und ein Termin stand still ohne Pflanze da. add_calendar_note geht auch ohne Pflanze.
+    // Nachlese zu (ky): ky-6 — eine Id von der KI gilt nie (die Pflanze bestimmt allein diese Wahl; die KI kennt keine Ids);
+    // ky-4 — eine Aktion, die der Dispatcher verwirft (Aufgabe unbekannt, Termin ohne Text oder Tag), bekommt auch keinen Satz;
+    // ky-2 — ein Termin mit einer Pflanze, die es nicht gibt, geht ohne Pflanze (die Rückfrage sagt es), nur mehrdeutig ist ein Satz.
     if (_linaAct && GS_LINA_PFLANZEN_TOOLS.indexOf(_linaAct.tool) >= 0) {
-      var _pa = (_linaAct.args && typeof _linaAct.args === 'object') ? _linaAct.args : {};
-      if (!_pa.plantId && (_linaAct.tool !== 'add_calendar_note' || _gsLinaArg(_pa.plantName).trim())) {
+      var _pa = Object.assign({}, (_linaAct.args && typeof _linaAct.args === 'object' && !Array.isArray(_linaAct.args)) ? _linaAct.args : {});
+      delete _pa.plantId;
+      if (!_gsLinaAktionGueltig(_linaAct.tool, _pa)) _linaAct = null;
+      else if (_linaAct.tool !== 'add_calendar_note' || _gsLinaArg(_pa.plantName).trim()) {
         if (!_hier()) _linaAct = null;
         else {
           var _pw = _gsLinaPflanzenWahl(_pa.plantName, _pa.gardenName, false);
-          if (_pw && _pw.t && _pw.t.p) _linaAct = { tool: _linaAct.tool, args: Object.assign({}, _pa, { plantId: _pw.t.p.id }) };
+          if (_pw && _pw.t && _pw.t.p) _linaAct = { tool: _linaAct.tool, args: Object.assign(_pa, { plantId: _pw.t.p.id }) };
+          else if (_linaAct.tool === 'add_calendar_note' && _pw && _pw.unbekannt) _linaAct = { tool: _linaAct.tool, args: _pa };
           else { var _ps = _gsLinaWahlOhneKarte(_pw, _pa.plantName); if (_ps) _gsLinaSatzAnhaengen(_ps); _linaAct = null; }
         }
-      }
+      } else _linaAct = { tool: _linaAct.tool, args: _pa };
     }
     // LINA-9: die Antwort geht in das Gespräch, in dem gefragt wurde. Wird es noch gezeigt, steht sie da;
     // sonst liegt sie in der Cloud bei ihm (zu finden unter „🕘 Verlauf"), und EIN Satz sagt, wo sie ist.
@@ -96177,14 +96186,16 @@ function _gsLinaPflanzenWahl(name, gartenName, nurPflanzungen) {
   if (!nm) return { satz: _t('lina_k_welche', 'Bei welcher Pflanze? Sag mir ihren Namen, dann zeige ich dir den Eintrag zum Bestätigen.') };
   var tr = _gsLinaPflanzenTreffer(_gsLinaKartenText(name, 0)), alle = tr.name.concat(tr.nick);
   var gn = _gsLinaKartenText(gartenName, 60);
+  // Nachlese zu (ky), ky-2: `unbekannt` heisst „diese Pflanze gibt es (dort) nicht" — für einen Termin kein Abbruchgrund (er geht
+  // ohne Pflanze, die Rückfrage sagt es); mehrdeutig bleibt immer ein Satz
   if (gn) {
     var gw = _gsLinaGartenWahl(_gsLinaKartenText(gartenName, 0));
     if (gw.gaerten.length) alle = alle.filter(function (x) { return x.liste === 'plantings' && gw.ids.indexOf(x.p.gardenId) >= 0; });
     else if (gw.meine) alle = alle.filter(function (x) { return x.liste === 'myPlants'; });
-    else return { satz: _gsSatz('Einen Garten „{1}" finde ich nicht.', gn) };
-    if (!alle.length) return { satz: _gsSatz('In „{1}" finde ich keine Pflanze „{2}".', gn, nm) };
+    else return { satz: _gsSatz('Einen Garten „{1}" finde ich nicht.', gn), unbekannt: true };
+    if (!alle.length) return { satz: _gsSatz('In „{1}" finde ich keine Pflanze „{2}".', gn, nm), unbekannt: true };
   }
-  if (!alle.length) return { satz: _gsSatz('Eine Pflanze „{1}" finde ich bei dir nicht — wie heisst sie in deinen Pflanzen?', nm) };
+  if (!alle.length) return { satz: _gsSatz('Eine Pflanze „{1}" finde ich bei dir nicht — wie heisst sie in deinen Pflanzen?', nm), unbekannt: true };
   if (nurPflanzungen) {
     var pfl = alle.filter(function (x) { return x.liste === 'plantings'; });
     if (!pfl.length) return { satz: _gsSatz('„{1}" steht in „Meine Pflanzen", nicht in einem Garten — entfernen oder umziehen kann ich nur Pflanzungen in einem Garten.', nm) };
@@ -96196,16 +96207,26 @@ function _gsLinaPflanzenWahl(name, gartenName, nurPflanzungen) {
     // Stehen zwei am selben Ort (im selben Garten, beide in „Meine Pflanzen"), fuehrte jede Antwort zur selben Rueckfrage
     // zurueck („Tomate" Cherry und Ochsenherz im Hochbeet): dann zeigt die Karte sie zur Auswahl, beschriftet mit Sorte,
     // Pflanzdatum oder Anzahl. Was sich auch so nicht unterscheiden laesst, wird nicht angeboten — und gezaehlt.
-    var ortK = alle.map(function (x) { return x.liste === 'plantings' ? 'g:' + String(x.p.gardenId) : 'm'; });
-    if (!ortK.some(function (o, i) { return ortK.indexOf(o) !== i; })) {
-      var orte = alle.slice(0, 4).map(_gsLinaPflanzeOrt), mehr = alle.length - orte.length;
-      return { satz: _gsSatz('„{1}" gibt es bei dir mehrmals: {2}. Welche meinst du?', nm, orte.join('; ') + (mehr > 0 ? '; ' + _gsSatz('+{1} weitere', mehr) : '')) };
+    // Nachlese zu (ky), ky-5: ein Ort ist, was die KI NENNEN kann — der Gartenname (so normiert wie in _gsLinaGartenWahl), nicht
+    // die Id. Zwei Gärten „Hochbeet" sind für eine Antwort derselbe Ort: mit der Id hiess es „gibt es mehrmals: Garten
+    // „Hochbeet"; Garten „Hochbeet". Welche meinst du?", und jede Antwort „Hochbeet" traf wieder beide.
+    var gNorm = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').toLowerCase().trim(); };
+    var ortK = alle.map(function (x) { return x.liste === 'plantings' ? 'g:' + gNorm(x.garten && x.garten.name) : 'm'; });
+    var orte = ortK.filter(function (o, i) { return ortK.indexOf(o) === i; }).length;
+    if (orte === alle.length) {
+      var ortL = alle.slice(0, 4).map(_gsLinaPflanzeOrt), mehr = alle.length - ortL.length;
+      return { satz: _gsSatz('„{1}" gibt es bei dir mehrmals: {2}. Welche meinst du?', nm, ortL.join('; ') + (mehr > 0 ? '; ' + _gsSatz('+{1} weitere', mehr) : '')) };
     }
     var lb = _gsLinaWahlLabels(alle), wahl = [], labels = [];
     alle.forEach(function (x, i) { if (!lb.gleich[i]) { wahl.push(x); labels.push(lb.labels[i]); } });
     if (!wahl.length) return { satz: _gsSatz('„{1}" steht bei dir mehrmals mit denselben Angaben ({2}) — welche gemeint ist, kann ich nicht unterscheiden. Hier trage ich nichts ein.', nm, _gsLinaPflanzeOrt(alle[0])) };
-    if (wahl.length > GS_LINA_KARTE_WAHL_MAX) return { satz: _gsSatz('„{1}" gibt es bei dir {2}-mal — nenne mir den Garten, dann zeige ich dir die Auswahl.', nm, alle.length) };
-    return { wahl: wahl, labels: labels, gleich: alle.length - wahl.length };
+    // ky-3: „nenne mir den Garten" nur, wo es eingrenzt — an EINEM Ort führte die Antwort zur selben Zahl zurück. `viele` trägt die
+    // Auswahl für die Werkzeuge ohne Karte (_gsLinaWahlOhneKarte); eine Karte liest nur `wahl` und zeigt hier keine.
+    if (wahl.length > GS_LINA_KARTE_WAHL_MAX) return {
+      satz: orte > 1 ? _gsSatz('„{1}" gibt es bei dir {2}-mal — nenne mir den Garten, dann zeige ich dir die Auswahl.', nm, alle.length)
+                     : _gsSatz('„{1}" steht bei dir {2}-mal am selben Ort — so viele kann ich hier nicht zur Auswahl zeigen. Das geht direkt bei der Pflanze.', nm, alle.length),
+      viele: { wahl: wahl, labels: labels, gleich: alle.length - wahl.length }, orte: orte };
+    return { wahl: wahl, labels: labels, gleich: alle.length - wahl.length, orte: orte };
   }
   return { t: alle[0] };
 }
@@ -96213,13 +96234,32 @@ function _gsLinaPflanzenWahl(name, gartenName, nurPflanzungen) {
 // gleichnamige Pflanzen am SELBEN Ort ({ wahl } aus _gsLinaPflanzenWahl), hilft keine Rückfrage — die KI nennt nur Name und
 // Garten, und jede Antwort führte zur selben Frage zurück. Dann sagt EIN Satz, welche es gibt und wo es geht; ohne ihn
 // stand dort „Dafür brauche ich die Pflanze zuerst in Meine Pflanzen" (sie steht ja zweimal da) bzw. gar nichts.
+// Nachlese zu (ky): ky-3 — auch bei mehr als GS_LINA_KARTE_WAHL_MAX (`viele`) dieser Satz; „nenne mir den Garten, dann zeige ich
+// dir die Auswahl" versprach eine Karte, die es hier nicht gibt. ky-5 — der Satz nennt die GESAMTZAHL, auch die gleichnamigen ohne
+// Unterschied (bei drei „Tomate" mit einer unterscheidbaren stand nur diese eine da), und „am selben Ort" nur, wenn es stimmt.
 function _gsLinaWahlOhneKarte(w, name) {
   if (!w) return '';
-  if (w.satz) return w.satz;
-  if (!w.wahl || !w.wahl.length) return '';
-  var lb = (w.labels || []).slice(0, GS_LINA_KARTE_WAHL_MAX), mehr = (w.labels || []).length - lb.length;
-  return _gsSatz('„{1}" steht bei dir mehrmals am selben Ort ({2}) — welche gemeint ist, kann ich hier nicht wählen. Richte es direkt bei der Pflanze ein.',
-    _gsLinaKartenText(name, 60), lb.join('; ') + (mehr > 0 ? '; ' + _gsSatz('+{1} weitere', mehr) : ''));
+  var v = (w.viele && w.viele.wahl && w.viele.wahl.length) ? w.viele : ((w.wahl && w.wahl.length) ? w : null);
+  if (!v) return w.satz || '';
+  var lb = (v.labels || []).slice(0, GS_LINA_KARTE_WAHL_MAX), mehr = (v.labels || []).length - lb.length, gl = v.gleich || 0;
+  var teile = lb.slice();
+  if (mehr > 0) teile.push(_gsSatz('+{1} weitere', mehr));
+  if (gl > 0) teile.push(_gsSatz('{1} weitere mit denselben Angaben', gl));
+  var nm = _gsLinaKartenText(name, 60), gesamt = v.wahl.length + gl;
+  if ((w.orte || 1) > 1) return _gsSatz('„{1}" gibt es bei dir {2}-mal, teils am selben Ort ({3}) — welche gemeint ist, kann ich so nicht wählen. Steht die gemeinte allein an ihrem Ort, nenne mir den Garten (oder „Meine Pflanzen"); sonst richte es direkt bei der Pflanze ein.', nm, gesamt, teile.join('; '));
+  return _gsSatz('„{1}" steht bei dir {2}-mal am selben Ort ({3}) — welche gemeint ist, kann ich hier nicht wählen. Richte es direkt bei der Pflanze ein.', nm, gesamt, teile.join('; '));
+}
+// Nachlese zu (ky), ky-4: ist die Aktion überhaupt eine, die gsLinaDispatch ausführt? Dieselbe Regel an beiden Stellen — vorher
+// wählte gsLinaSend die Pflanze auch für eine Aufgabe, die es nicht gibt, und hängte dazu einen Satz an, während der Dispatcher sie
+// still verwarf. Erinnerung und Aufgabe: ein Schlüssel aus TASK_DEFS (ohne Prototyp, v33.59). Termin: ein Text und ein lesbarer Tag.
+function _gsLinaAktionGueltig(tool, a) {
+  a = (a && typeof a === 'object' && !Array.isArray(a)) ? a : {};
+  if (tool === 'propose_reminder' || tool === 'propose_task') {
+    var key = _gsLinaArg(a.task).toLowerCase().trim();
+    return !!key && typeof TASK_DEFS !== 'undefined' && !!TASK_DEFS[key];
+  }
+  if (tool === 'add_calendar_note') return !!_gsLinaArg(a.text).trim() && !!((typeof _gsKalTag === 'function') ? _gsKalTag(a.day) : null);
+  return true;
 }
 // „Habe gegossen!" ohne Pflanze: die Pflanzen, bei denen GENAU diese Aufgabe heute faellig oder ueberfaellig ist — aus
 // gsGetDueTasks (beide Listen, die eine Faelligkeitsrechnung), hoechstens GS_LINA_KARTE_WAHL_MAX, der Rest gezaehlt.
@@ -96582,13 +96622,12 @@ async function gsLinaDispatch(act){
     }
     case 'propose_reminder':
     case 'propose_task': {
-      var key = String(a.task||'').toLowerCase();
-      if (typeof TASK_DEFS==='undefined' || !TASK_DEFS[key]) return;   // nur Whitelist-Tasks
+      if (!_gsLinaAktionGueltig(act.tool, a)) return;   // nur Whitelist-Tasks — dieselbe Regel wie in gsLinaSend (Nachlese zu (ky), ky-4)
+      var key = _gsLinaArg(a.task).toLowerCase().trim();
       // (ky) Brett 370c: mit Id (gsLinaSend hat die Pflanze schon gewählt) genau diese; sonst dieselbe Wahl wie die Karten —
-      // bei zwei „Tomate" ein Satz statt der ersten.
-      var p = null;
-      if (a.plantId) p = gsLinaResolvePlant(a.plantId, null);
-      else {
+      // bei zwei „Tomate" ein Satz. Nachlese zu (ky), ky-6: gibt es die Id nicht (mehr), zählt der Name.
+      var p = a.plantId ? gsLinaResolvePlant(a.plantId, null) : null;
+      if (!p) {
         var _wR = _gsLinaPflanzenWahl(a.plantName, a.gardenName, false);
         if (!(_wR && _wR.t && _wR.t.p)) { if (typeof gsToast==='function') gsToast(_gsLinaWahlOhneKarte(_wR, a.plantName) || 'Dafür brauche ich die Pflanze zuerst in „Meine Pflanzen" 🌿', 'info', 4500); return; }
         p = _wR.t.p;
@@ -96630,24 +96669,28 @@ async function gsLinaDispatch(act){
     // steht in der FUNKTION, nicht am Aufrufort (v32.37), und der
     // Schreibversuch wird am Rueckgabewert geprueft (§3.5).
     case 'add_calendar_note': {
-      var txt = String(a.text || '').trim().slice(0, 120);
-      var tag = (typeof _gsKalTag === 'function') ? _gsKalTag(a.day) : null;
-      if (!txt || !tag) return;                                   // ohne Text oder ohne lesbares Datum: nichts
+      if (!_gsLinaAktionGueltig(act.tool, a)) return;              // ohne Text oder ohne lesbares Datum: nichts (dieselbe Regel wie gsLinaSend)
+      var txt = _gsLinaArg(a.text).trim().slice(0, 120);
+      var tag = _gsKalTag(a.day);
       if (typeof gsConfirmModal !== 'function') return;
-      // (ky) Brett 370c: eine genannte Pflanze über dieselbe Wahl wie die Karten — mehrdeutig oder unbekannt ein Satz, nie die
-      // erste; ohne Pflanze ein Termin ohne Bezug wie bisher.
-      var pf = null;
-      if (a.plantId) pf = gsLinaResolvePlant(a.plantId, null);
-      else if (_gsLinaArg(a.plantName).trim()) {
+      // (ky) Brett 370c: eine genannte Pflanze über dieselbe Wahl wie die Karten — mehrdeutig ein Satz, nie die erste; ohne
+      // Pflanze ein Termin ohne Bezug wie bisher. Nachlese zu (ky): ky-6 — gibt es die Id nicht (mehr), zählt der Name; ky-2 — gibt
+      // es die genannte Pflanze nicht („Spargel" bei „Spargel pflanzen"), geht der Termin ohne Pflanze, und die Rückfrage sagt es.
+      var pf = a.plantId ? gsLinaResolvePlant(a.plantId, null) : null, ohnePf = '';
+      if (!pf && _gsLinaArg(a.plantName).trim()) {
         var _wN = _gsLinaPflanzenWahl(a.plantName, a.gardenName, false);
-        if (!(_wN && _wN.t && _wN.t.p)) { if (typeof gsToast === 'function') gsToast(_gsLinaWahlOhneKarte(_wN, a.plantName) || _gsSatz('Nicht eingetragen.'), 'info', 4500); return; }
-        pf = _wN.t.p;
+        if (_wN && _wN.t && _wN.t.p) pf = _wN.t.p;
+        else if (_wN && _wN.unbekannt) {
+          var _nmN = _gsLinaKartenText(a.plantName, 60), _gnN = _gsLinaKartenText(a.gardenName, 60);
+          ohnePf = _gnN ? _gsSatz('„{1}" ist in „{2}" nicht angelegt — der Termin geht ohne Pflanze.', _nmN, _gnN)
+                        : _gsSatz('„{1}" ist bei dir nicht angelegt — der Termin geht ohne Pflanze.', _nmN);
+        } else { if (typeof gsToast === 'function') gsToast(_gsLinaWahlOhneKarte(_wN, a.plantName) || _gsSatz('Nicht eingetragen.'), 'info', 4500); return; }
       }
       var wann = (typeof _gsKalDatumKurz === 'function') ? _gsKalDatumKurz(tag) : tag;
       var _werN = _gsPerson();
       var okN = await gsConfirmModal({
         title: '📅 ' + _gsSatz('Eintragen?'),
-        message: _gsSatz('Soll ich für {1} eintragen: „{2}"?', wann, txt) + (pf ? ' (' + (pf.nick || pf.name) + ')' : ''),
+        message: _gsSatz('Soll ich für {1} eintragen: „{2}"?', wann, txt) + (pf ? ' (' + (pf.nick || pf.name) + ')' : '') + (ohnePf ? ' ' + ohnePf : ''),
         ok: _gsSatz('Eintragen'), cancel: _gsSatz('Abbrechen'), kind: 'default'
       });
       if (!okN) return;
@@ -96662,7 +96705,8 @@ async function gsLinaDispatch(act){
           emoji: '📅', plant: pf ? (pf.nick || pf.name) : null, pflanze_id: pf ? pf.id : null,
           quelle: 'lina', bestaetigt_am: new Date().toISOString() });
         var gesichert = gsTagebuchSave();
-        if (typeof gsToast === 'function') gsToast(gesichert ? _gsSatz('📅 Eingetragen für {1}.', wann) : _gsSatz('Nicht eingetragen — der Speicher ist voll.'), gesichert ? 'success' : 'error');
+        // Nachlese zu (ky), ky-8: _gsKalDatumKurz endet auf „." — mit dem Punkt des Satzes stand „05.12.."
+        if (typeof gsToast === 'function') gsToast(gesichert ? _gsSatz('📅 Eingetragen für {1}.', String(wann).replace(/\.$/, '')) : _gsSatz('Nicht eingetragen — der Speicher ist voll.'), gesichert ? 'success' : 'error');
       } catch (_) { if (typeof gsToast === 'function') gsToast(_gsSatz('Nicht eingetragen.'), 'error'); }
       return;
     }

@@ -195,7 +195,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     oder unbekannt gibt eine Rückfrage statt einer Karte; voller Speicher, Abmelden, eine andere Person oder ein anderes Gespräch
     schreiben nichts. Notierte Krankheiten kommen jetzt bei „Braucht Hilfe" an. Die drei älteren Schreib-Werkzeuge prüfen seit
     v33.91 ((ky)) dasselbe: Person nach der Rückfrage, und bei zwei gleichnamigen Pflanzen eine Rückfrage — am selben Ort ein Satz,
-    der beide nennt (brett:2026-11-25-370c).
+    der beide nennt (brett:2026-11-25-370c). Seit der Nachlese zu (ky) (v33.92): ein Termin mit einer Pflanze, die es nicht gibt, geht
+    ohne sie (die Rückfrage sagt es); eine Id der KI gilt nie; „nenne mir den Garten, dann zeige ich dir die Auswahl“ steht nur, wo es
+    eine Auswahl gibt und der Garten eingrenzt; der Satz nennt, wie oft es die Pflanze gibt.
     **Nach der Prüfung von #359 (Folge-Commit, Fälle (p)–(v)):** ohne Einblick steht eine Rückfrage nur auf dem Bildschirm, nie
     im Verlauf an die KI; beim Tipp wird gegen den aktuellen Stand geprüft (umgezogen, anderswo abgehakt, umbenannt → nichts);
     zwei gleichnamige am selben Ort stehen zur Auswahl, mit Sorte, Pflanzdatum oder Anzahl beschriftet; die Karten sagen „heute“;
