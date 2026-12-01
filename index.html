@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3136 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.88.20261201">
+<meta name="app-version" content="33.89.20261201">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -81776,6 +81776,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.89', date: '01.12.2026',
+      headline: 'Lina sagt „sammelbar“ bei Früchten nur in der Erntezeit — und öffnet schnell, auch mit vielen Funden',
+      summary: 'Bei Früchten, Beeren und Nüssen ist die Saison der Artenliste oft die Blütezeit. „Sammelbar“ steht dort jetzt nur noch in einer Erntezeit, die die Liste ausdrücklich nennt; sonst heisst es „Erntezeit nicht bekannt“. Doldenblütler sind nie „sammelbar“ — sie lassen sich mit dem Schierling verwechseln. Ein giftiger Name ohne eindeutige Art wird genannt, und „Funde auf deiner Karte“ zeigt nur deine eigenen Funde. Mit vielen Funden öffnet Lina schneller. Der Saison-Tipp auf der Startseite empfiehlt keine geschützte Art mehr zum Sammeln.',
+      user_summary: 'Früchte nur „sammelbar“ in ihrer Erntezeit, Doldenblütler nie, keine geschützte Art unter „Jetzt sammeln“, und Lina öffnet schneller.',
+      user_items: [
+        {emoji:'🍒', bold:'Früchte in ihrer Erntezeit:', text:' bei Früchten, Beeren und Nüssen nennt die Artenliste oft nur die Blütezeit — „sammelbar“ steht jetzt nur, wenn sie eine Erntezeit nennt.'},
+        {emoji:'⚠️', bold:'Doldenblütler nie sammelbar:', text:' Anis, Bergkümmel und Verwandte lassen sich mit dem Schierling verwechseln.'},
+        {emoji:'⚡', bold:'Schneller:', text:' mit vielen Funden öffnet Lina sofort; „Meine Funde“ zeigt die Liste zuerst.'},
+        {emoji:'🛡️', bold:'Geschützte Arten:', text:' „Jetzt sammeln“ auf der Startseite empfiehlt keine geschützte Art mehr, etwa den Wildapfel oder die Kornblume.'},
+      ]
+  },
+  {
     v: 'v33.88', date: '01.12.2026',
       headline: 'Lina weiss, was bei dir gerade wächst — aus deinen eigenen Funden',
       summary: 'Lina 18. Fragst du Lina „Was wächst gerade bei mir?“, rechnet die App aus deinen eigenen Funden auf der Karte und der Saison der Artenliste, welche Arten jetzt Saison haben. Giftige Arten stehen vorn und sind markiert, ein Pilz ist nie „sammelbar“, und „sammelbar“ heisst: essbar und ohne Giftstufe, nicht geschützt und ohne gefährlichen Doppelgänger, an jedem Eintrag der Art — und die Artenliste führt die Art jetzt in Saison. Eine geschützte Art heisst „geschützt — nicht pflücken“, ein Pilz, den die Liste nicht als essbar führt, „Pilz — nicht essbar“. An die KI gehen nur der Name aus der Artenliste, die Marke, Monat und Jahr — nie ein Ort und nie deine Notiz. „Meine Funde“ zeigt dieselbe Rechnung oben. Kennt die App die Art eines Fundes nicht oder fehlt das Datum, sagt sie das.',
@@ -82049,23 +82061,6 @@ window.GS_RELEASES = [
         'Prüfstand sensor_check: Fall „Lina · Einblick“'
       ]
   },
-  {
-    v: 'v33.69', date: '24.11.2026',
-      headline: 'Gelöscht bleibt gelöscht — und der Abgleich mischt, statt zu ersetzen',
-      summary: 'Nachzug zu v33.68 aus der Schlussprüfung des zusammengeführten Diffs: vier Funde im Abgleich zwischen Gerät und Cloud, alle behoben. Einer war durch v33.68 selbst entstanden — die neue Zusammenführung je Eintrag holte einen ohne Empfang gelöschten Garten-Plan oder Track aus der Cloud zurück. Pläne und Tracks bekommen deshalb eine Löschmarke. Dazu drei ältere Lücken an derselben Stelle: ein frisch angemeldetes Gerät konnte Favoriten und Stimmen der Cloud ersetzen, Punkte wurden nach einem Start ohne Empfang doppelt gezählt, und ein beim Start nicht lesbares Profil blieb die ganze Sitzung ungelesen.',
-      user_summary: 'Was du ohne Empfang löschst, kommt nicht mehr zurück — und ein neues Gerät überschreibt deine Favoriten nicht.',
-      user_items: [
-         {emoji:'🗑️', bold:'Gelöscht bleibt gelöscht:', text:' ein Garten-Plan oder ein Track, den du ohne Empfang löschst, kommt beim nächsten Abgleich nicht mehr zurück.'},
-         {emoji:'⭐', bold:'Favoriten bleiben vollständig:', text:' meldest du dich auf einem neuen Gerät an und das Netz wackelt, kommen deine Favoriten und Stimmen aus der Cloud dazu, statt ersetzt zu werden.'},
-         {emoji:'🏅', bold:'Punkte zählen einmal:', text:' nach einem Start ohne Empfang werden deine Punkte nicht mehr doppelt gezählt.'}
-      ],
-      items: [
-         {emoji:'🪦', bold:'Löschmarken für Pläne und Tracks:', text:' GS_GELOESCHT_LISTEN erweitert die drei gestempelten Listen um gs_garden_plans und gs_gpx_tracks; _gsLoeschmarke setzt die Marke an den zwei Stellen, an denen die Person löscht (gsPPdeletePlan, gsTrackDelete), und merkt den Garten-Bereich vor. Der Abgleich und „Meine Garten-Pläne“ lesen sie.'},
-         {emoji:'🧩', bold:'state wird gemischt:', text:' trifft ein ungesendeter state auf ein Gerät, das ihn für dieses Konto noch nie abgeglichen hat (kein gs_sync_synced_at_state), führt _gsStateMischen je Schlüssel zusammen: Listen vereinigt, Objekte ergänzt, Zahl und Text bleiben lokal. Ein schon abgeglichenes Gerät behält seinen Stand — dort ist ein entfernter Favorit eine Entscheidung.'},
-         {emoji:'👤', bold:'Ein ungelesenes Profil ist kein Cloud-Stand:', text:' gsXpBootSync bucht bei _ungelesen nichts mehr (vorher galt xp 0 als Cloud-Stand und die lokale XP ging noch einmal durch fn_add_xp); _gsProfilNachlesen holt das Profil nach dem ersten gelungenen Abgleich nach.'},
-         {emoji:'🧪', bold:'Prüfstände:', text:' sync_check 22 Fragen (neu H10 gelöscht bleibt gelöscht, H11 state mischen in beide Richtungen, H12 XP und Nachlesen) — jeder Fall gegen den Stand von v33.68 rot. Offen auf dem Brett: 2026-11-24-f70e.'}
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -82276,7 +82271,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.88';
+var GS_VERSION = 'v33.89';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

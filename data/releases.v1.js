@@ -30,6 +30,23 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.69', date: '24.11.2026',
+      headline: 'Gelöscht bleibt gelöscht — und der Abgleich mischt, statt zu ersetzen',
+      summary: 'Nachzug zu v33.68 aus der Schlussprüfung des zusammengeführten Diffs: vier Funde im Abgleich zwischen Gerät und Cloud, alle behoben. Einer war durch v33.68 selbst entstanden — die neue Zusammenführung je Eintrag holte einen ohne Empfang gelöschten Garten-Plan oder Track aus der Cloud zurück. Pläne und Tracks bekommen deshalb eine Löschmarke. Dazu drei ältere Lücken an derselben Stelle: ein frisch angemeldetes Gerät konnte Favoriten und Stimmen der Cloud ersetzen, Punkte wurden nach einem Start ohne Empfang doppelt gezählt, und ein beim Start nicht lesbares Profil blieb die ganze Sitzung ungelesen.',
+      user_summary: 'Was du ohne Empfang löschst, kommt nicht mehr zurück — und ein neues Gerät überschreibt deine Favoriten nicht.',
+      user_items: [
+         {emoji:'🗑️', bold:'Gelöscht bleibt gelöscht:', text:' ein Garten-Plan oder ein Track, den du ohne Empfang löschst, kommt beim nächsten Abgleich nicht mehr zurück.'},
+         {emoji:'⭐', bold:'Favoriten bleiben vollständig:', text:' meldest du dich auf einem neuen Gerät an und das Netz wackelt, kommen deine Favoriten und Stimmen aus der Cloud dazu, statt ersetzt zu werden.'},
+         {emoji:'🏅', bold:'Punkte zählen einmal:', text:' nach einem Start ohne Empfang werden deine Punkte nicht mehr doppelt gezählt.'}
+      ],
+      items: [
+         {emoji:'🪦', bold:'Löschmarken für Pläne und Tracks:', text:' GS_GELOESCHT_LISTEN erweitert die drei gestempelten Listen um gs_garden_plans und gs_gpx_tracks; _gsLoeschmarke setzt die Marke an den zwei Stellen, an denen die Person löscht (gsPPdeletePlan, gsTrackDelete), und merkt den Garten-Bereich vor. Der Abgleich und „Meine Garten-Pläne“ lesen sie.'},
+         {emoji:'🧩', bold:'state wird gemischt:', text:' trifft ein ungesendeter state auf ein Gerät, das ihn für dieses Konto noch nie abgeglichen hat (kein gs_sync_synced_at_state), führt _gsStateMischen je Schlüssel zusammen: Listen vereinigt, Objekte ergänzt, Zahl und Text bleiben lokal. Ein schon abgeglichenes Gerät behält seinen Stand — dort ist ein entfernter Favorit eine Entscheidung.'},
+         {emoji:'👤', bold:'Ein ungelesenes Profil ist kein Cloud-Stand:', text:' gsXpBootSync bucht bei _ungelesen nichts mehr (vorher galt xp 0 als Cloud-Stand und die lokale XP ging noch einmal durch fn_add_xp); _gsProfilNachlesen holt das Profil nach dem ersten gelungenen Abgleich nach.'},
+         {emoji:'🧪', bold:'Prüfstände:', text:' sync_check 22 Fragen (neu H10 gelöscht bleibt gelöscht, H11 state mischen in beide Richtungen, H12 XP und Nachlesen) — jeder Fall gegen den Stand von v33.68 rot. Offen auf dem Brett: 2026-11-24-f70e.'}
+      ]
+  },
+  {
     v: 'v33.68', date: '19.11.2026',
       headline: 'Eine Antwort nach dem Abmelden landet nie mehr im nächsten Konto',
       summary: 'Fehlerklasse 2026-11-16-89ee, zu Ende gebaut, und ein Datenverlust, den die Gegenprüfung fand: eine Antwort nach einem await gehört der Person, die gefragt hat. Statt rund 210 Einzelstellen steht ein Tor an den zwei Stellen, durch die jede Antwort muss — sbFetch und _gsAiAnfrage merken die Person beim Eintritt und liefern nach einem Wechsel keine Daten (Fehler person_gewechselt, _gsPersonGewechselt). Dazu die Wege am Tor vorbei: rohe Aufrufe an Edge-Functions und Stripe, Warteschlangen, Funde und Fotos, ein später Token-Refresh, und die 19 KI-Wege, deren catch-Zweig nach einem Wechsel still endet. Abmelden heisst derselbe Bildschirm wie nach einem Neuladen (Fenster, Textfelder, Anzeigen, Startseite); der Plan-Wartebereich zählt je Konto; der Garten-Zwilling gehört seinem Konto. Und ein gescheitertes Lesen gilt nirgends mehr als „leer“: gsCloudSync lädt einen Blob erst hoch, wenn seine Zeile in dieser Sitzung gelesen wurde (_gsBlobGelesen) — ein Start-Abgleich, der scheiterte, liess vorher einen fast leeren lokalen Garten-, Pflanzen- oder Status-Blob die Cloud ersetzen; dasselbe beim Plan-Speichern, im Profil und bei den Was-Wenn-Läufen. Prüfstände: sicherheit_check 71_person (neu), 98_schluss_e, sync_check H8/H9, save_check.',
