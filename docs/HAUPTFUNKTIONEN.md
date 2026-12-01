@@ -242,6 +242,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     jetzt, ein nicht essbarer Pilz heisst so (104 Namen), essbar an jeder Art ohne Giftstufe, Giftiges vor dem eigenen Fund, Marken
     unter „Später", „geladen" nur bei vollständiger Antwort der Karte. Für (lb) auf dem Brett: Sammel-Zusagen in der Gift-Gegenprobe,
     Blüte statt Ernte, Leistung, Herkunft der älteren Fund-Zeile.
+    **(lb), v33.89:** Früchte nur in ihrer Erntezeit sammelbar (103 Namen ohne Erntezeit), Doldenblütler nie, ein giftiger Name
+    ohne eindeutige Art genannt, beide Fund-Zeilen aus einer Funktion, die Frage-Regel in fünf Sprachen, der Block gedeckelt; Lina
+    öffnet mit 100 Arten in 48 ms statt 7 s (4-fache Drosselung). Offen: die Sammel-Zusagen in der Gift-Gegenprobe (S2).
 
 ## Offen — Suche
 
@@ -289,6 +292,10 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
    „Jetzt sammeln") und online ein zufälliger `did_you_know_facts`-Eintrag (`v_today_tip`). Jetzt
    ein Schreiber, und `_gsSammelSicher` lässt Pilze und Arten mit giftigem Doppelgänger draussen
    (`scan_check` HS2 geht den Weg über `initHomeBoard`, HS3 misst 372 Tage).
+   **1c ✅ (lb), v33.89 — und keine geschützte Art** (Brett 0e1d): an 2 von 372 Tagen stand eine unter „Jetzt sammeln“
+   (20.4. Wildapfel, 7.7. Kornblume). Der Tipp fragt `_gsArtGeschuetzt` — dieselbe Regel wie „Saison bei dir“ —, nicht
+   `_gsSammelSicher`: die Gartenrezepte lesen sie für eigene Pflanzen, und dort ist der Schutz kein Grund gegen ein Rezept
+   (`scan_check` HS5: Jahreslauf, Draht, Regel, Gartenrezepte).
 2. ✅ v33.61 (`scan_check` HW1, HW2; dazu: die Sturmwarnung las die Stunden 00–02 Uhr) — **Wetterkarte hat zwei Schreiber** (`loadHomeWeather`, `gsApplyWeatherToWidget`) mit
    eigenen Regeln für Frost und Regen statt `GS_WETTER_GRENZEN`; was dasteht, hängt davon ab,
    wer zuletzt lief. Kein Prüffall (`hw-*` kommt in `scripts/` nicht vor).

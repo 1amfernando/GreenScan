@@ -5601,6 +5601,11 @@ const FAELLE = [
     //  essbar" (S8) · (o) essbar an jedem Eintrag der Art und ohne Giftstufe (S6) · (p) „geladen" nur bei vollständiger Antwort der
     //  Karte (B3) · dazu in (a)–(d) und (j): giftig vor dem eigenen Fund (B6), „sammelbar" nur mit Saison jetzt (B2), Marken unter
     //  „Später" und in „+N weitere" (S7)
+    //  (lb): (q) Früchte nur in der Erntezeit sammelbar (S3) · (r) Doldenblütler nie sammelbar (S5) · (s) ein giftiger Name ohne
+    //  eindeutige Art wird genannt (S4) · (t) „Funde auf deiner Karte" nur eigene (S9) · (u) die Frage-Regel in fr/it/en/es (S10) ·
+    //  (v) der Block mit Deckel (B5) · (f) die Doppelgänger-Prüfung erst für gezeigte Marken (B1)
+    //  Prüfung zu #363: (x) „ein giftiger Name" nur aus der Artenliste, der Merker geht beim Abmelden (1) · (y) „+N weitere (davon …)"
+    //  zählt jede Art, die Teile ergeben das Ganze (2) · (f) auch der Block prüft nur gezeigte Arten (6)
     name: 'Lina 18 · Was wächst gerade bei dir — eigene Funde × Saison der Artenliste; giftig markiert, ein Pilz nie sammelbar, an die KI nur Art und Monat, ein Fund ohne Art oder Datum heisst „nicht bekannt"',
     lauf: async () => {
       const warte = (ms) => new Promise(r => setTimeout(r, ms));
@@ -5671,7 +5676,7 @@ const FAELLE = [
         // ── (c) Linas Zeile: nur Art und Monat ──
         const z = _gsLinaSaisonZeile();
         const sollStuecke = ['Saison bei dir (aus deinen Funden, jetzt September): Fliegenpilz (giftig', 'Steinpilz (Pilz — nur nach Pilzkontrolle', 'Herbstzeitlose (giftig',
-          'Brombeere (nicht zum Sammeln; Saison Jun–Aug — jetzt nicht; von dir gefunden im September 2024)', '; +2 weitere (davon 1 nicht zum Sammeln).',
+          'Brombeere (nicht zum Sammeln; Saison Jun–Aug — jetzt nicht; Erntezeit nicht bekannt; von dir gefunden im September 2024)', '; +2 weitere (davon 1 nicht zum Sammeln, 1 ohne Sammelzusage).',
           'Später: Bärlauch ab April (', 'Nicht bekannt: 2 Funde ohne eindeutige Art, 1 Fund ohne Datum'];
         sollStuecke.forEach(t => { if (z.indexOf(t) < 0) klagen.push('(c) die Zeile nennt „' + t + '" nicht: ' + z); });
         if (/Herbstzeitlose \([^)]*gefunden/.test(z)) klagen.push('(c) ein Fund ohne Datum trägt in der Zeile einen Monat: ' + z);
@@ -5781,17 +5786,41 @@ const FAELLE = [
         // ── (f) Gegenprüfung F2: die Art eines Fundes wird je NAME einmal gerechnet. Vorher lief je Fund die Doppelgänger-Prüfung
         //     (_gsSammelSicher, mit gsMatchScanToDb je Verwechslungsname) — bei 100 Funden und 4-facher Drosselung 10–14 s je Frage.
         //     Gezählt, nicht gestoppt: die Zahl der Prüfungen hängt an den Namen, nicht an den Funden, und ein zweiter Aufruf prüft nichts.
-        const NAMEN = ['Steinpilz', 'Brombeere', 'Bärlauch', 'Löwenzahn', 'Hasel', 'Pastinake', 'Wilde Möhre', 'Herbstzeitlose', 'Gänseblümchen', 'Spitzwegerich'];
-        const viele = []; for (let i = 0; i < 100; i++) viele.push({ id: 'L18F' + i, name: NAMEN[i % NAMEN.length], cat: 'pflanze', date: T(2020 + (i % 5), i % 12, 3) });
+        // (lb) B1: vorn Arten, die im September Saison haben und essbar sind — ihre Marke braucht die Doppelgänger-Prüfung
+        const NAMEN = ['Löwenzahn', 'Gänseblümchen', 'Spitzwegerich', 'Steinpilz', 'Brombeere', 'Bärlauch', 'Hasel', 'Pastinake', 'Wilde Möhre', 'Herbstzeitlose'];
+        // (lb) B1: alle Funde im September 2024 — dann zeigen 10 und 100 Funde DIESELBEN Arten, und die Prüfungen der gezeigten Marken sind vergleichbar
+        const viele = []; for (let i = 0; i < 100; i++) viele.push({ id: 'L18F' + i, name: NAMEN[i % NAMEN.length], cat: 'pflanze', date: T(2024, 8, 3) });
         const ssF = window._gsSammelSicher, standF = window._gsLookalikeStand; let ssRufe = 0;
         window._gsSammelSicher = function () { ssRufe++; return ssF.apply(this, arguments); };
         try {
-          const zaehlen = (l) => { window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000; setze(l); ssRufe = 0; gsSaisonBeiDir(); return ssRufe; };
+          // (lb) B1: die Rechnung allein und die Vorschläge prüfen KEINE Doppelgänger — erst die Marke einer gezeigten Art
+          const zaehlen = (l) => { window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000; setze(l); ssRufe = 0; gsSaisonBeiDir(); if (typeof gsLinaVorschlaege === 'function') gsLinaVorschlaege(); const vorher = ssRufe; _gsLinaSaisonZeile('Was wächst gerade bei mir?'); return { vorher: vorher, zeile: ssRufe - vorher }; };
           const n10 = zaehlen(viele.slice(0, 10)), n100 = zaehlen(viele);
-          if (!n10) klagen.push('(f) keine einzige Doppelgänger-Prüfung — der Fall misst nichts');
-          if (n100 !== n10) klagen.push('(f) die Doppelgänger-Prüfung hängt an der Zahl der Funde: 10 Funde ' + n10 + ', 100 Funde ' + n100 + ' Aufrufe');
+          if (n10.vorher || n100.vorher) klagen.push('(f) die Rechnung oder die Vorschläge prüfen schon Doppelgänger: ' + n10.vorher + ' / ' + n100.vorher + ' Aufrufe (B1)');
+          if (!n10.zeile) klagen.push('(f) keine einzige Doppelgänger-Prüfung für die gezeigten Marken — der Fall misst nichts');
+          if (n100.zeile !== n10.zeile) klagen.push('(f) die Doppelgänger-Prüfung hängt an der Zahl der Funde: 10 Funde ' + n10.zeile + ', 100 Funde ' + n100.zeile + ' Aufrufe');
           ssRufe = 0; gsSaisonBeiDir(); _gsLinaSaisonZeile('Was wächst gerade bei mir?'); gsLinaContext('Was wächst gerade bei mir?');
           if (ssRufe) klagen.push('(f) ein zweiter Aufruf prüft die Doppelgänger noch einmal (' + ssRufe + ' Aufrufe)');
+          // Prüfung zu #363 (6): auch der BLOCK in „Meine Funde" prüft nur die Arten, die er zeigt — 100 Funde, 30 Arten im September,
+          // alle Kandidaten (gemessen 01.12.2026: über ihre Marke entscheidet erst die Doppelgänger-Prüfung). Gezählt werden ARTEN, je
+          // eine. Vorher zählte (f) nur Linas Zeile, und „+N weitere" mit der vollen Prüfung blieb grün (Koordinator, Bedienung F3).
+          const DREISSIG = ['Acker-Gänsedistel', 'Ackerminze', 'Arve (Zirbelkiefer)', 'Aubergine', 'Basilikum', 'Berg-Polei', 'Bergminze', 'Blaue Glockenblume',
+            'Bohnenkraut', 'Braunelle', 'Breitwegerich', 'Brennnessel (Kleine)', 'Brunnenkresse', 'Buschbohne', 'Butternut-Kürbis', 'Carob', 'Chili', 'Chinakohl',
+            'Deko-Oregano', 'Echte Katzenminze', 'Echte Nelkenwurz', 'Echte Pfefferminze (Wild)', 'Echter Ackersenf', 'Echter Apfelminze', 'Echter Berglavendel',
+            'Echter Chia', 'Echter Currykraut', 'Echter Dost (Bergdost)', 'Echter Estragon', 'Echter Gartenthymian'];
+          const vieleB = []; for (let i = 0; i < 100; i++) vieleB.push({ id: 'L18FB' + i, name: DREISSIG[i % DREISSIG.length], cat: 'pflanze', date: T(2024, 8, 3) });
+          window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000; setze(vieleB);
+          const artenB = new Set();
+          window._gsSammelSicher = function (e) { artenB.add((e && e.lat && _gsBinom(e.lat)) || (e && e.name) || '?'); return ssF.apply(this, arguments); };
+          const sB = gsSaisonBeiDir(), offenB = sB.jetzt.filter(e => _gsSaisonMarke(e, false, true) === null).length;
+          if (offenB < 20) klagen.push('(f) nur ' + offenB + ' von 30 Arten warten auf die Doppelgänger-Prüfung — der Block-Fall misst nichts');
+          if (artenB.size) klagen.push('(f) die Rechnung prüft schon ' + artenB.size + ' Arten auf Doppelgänger');
+          const zeigtB = Math.min(GS_SAISON_BLOCK_MAX, sB.jetzt.length) + Math.min(3, sB.spaeter.length);
+          _gsMyFindsSaisonHtml(); const nBlock = artenB.size;
+          if (!nBlock) klagen.push('(f) der Block prüft keine einzige Art — der Fall misst nichts');
+          if (nBlock > zeigtB) klagen.push('(f) der Block prüft ' + nBlock + ' Arten auf Doppelgänger — er zeigt ' + zeigtB);
+          _gsLinaSaisonZeile('Was wächst gerade bei mir?');
+          if (artenB.size > GS_SAISON_BLOCK_MAX + GS_SAISON_NENNEN) klagen.push('(f) Block und Zeile prüfen ' + artenB.size + ' Arten — gezeigt sind höchstens ' + (GS_SAISON_BLOCK_MAX + GS_SAISON_NENNEN));
         } finally { window._gsSammelSicher = ssF; window._gsLookalikeStand = standF; }
 
         // ── (g) Gegenprüfung F3: nach dem Anmelden ist der Spiegel leer, bis die Karte die Cloud liest — das heisst „noch nicht
@@ -5939,13 +5968,108 @@ const FAELLE = [
               if (!soll && (!sP.nichtGeladen || /kein eigener Fund/.test(sP.grund || ''))) klagen.push('(p) bei abgeschnittener Antwort sagt Lina nicht „noch nicht geladen": ' + JSON.stringify({ ng: sP.nichtGeladen, g: sP.grund }));
             }
           } finally { gsMap = gmP; window.L = gLP; window.sbFetch = sfP; window._gsFundeGeladen = null; } }
+        // ── (q) (lb) S3: Früchte, Beeren und Nüsse sind nur in der ERNTEZEIT sammelbar, die die Artenliste ausdrücklich nennt —
+        //     die Saison ist dort oft die Blüte („Hasel: Jan–Mar"). Gemessen 01.12.2026: 107 sammelbare Namen sind Fruchtarten,
+        //     103 davon nennen keine Erntezeit; vier tun es (Arve, Walnuss, Rose (Hecken), Kornelkirsche)
+        setze([{ id: 'L18Q1', name: 'Brombeere (Gewöhnliche)', cat: 'beere', date: T(2025, 7, 3) }, { id: 'L18Q2', name: 'Rose (Hecken)', cat: 'pflanze', date: T(2025, 7, 4) },
+               { id: 'L18Q3', name: 'Kornelkirsche', cat: 'baum', date: T(2025, 7, 5) }, { id: 'L18Q4', name: 'Hasel', cat: 'baum', date: T(2025, 1, 6) }]);
+        { const sQ = gsSaisonBeiDir(), mkQ = {}; sQ.jetzt.forEach(e => { mkQ[e.name] = _gsSaisonMarke(e).k; });
+          const sollQ = { 'Brombeere (Gewöhnliche)': 'ansehen', 'Rose (Hecken)': 'sammelbar', 'Kornelkirsche': 'sammelbar' };
+          if (JSON.stringify(mkQ, Object.keys(sollQ).sort()) !== JSON.stringify(sollQ, Object.keys(sollQ).sort())) klagen.push('(q) Marken im September: ' + JSON.stringify(mkQ) + ' statt ' + JSON.stringify(sollQ));
+          const zQ = _gsLinaSaisonZeile();
+          if (zQ.indexOf('Brombeere (Gewöhnliche) (nicht zum Sammeln; Saison jetzt: Aug–Okt; Erntezeit nicht bekannt') < 0 || zQ.indexOf('Rose (Hecken) (sammelbar; Saison jetzt: ') < 0 || !/Hasel ab \S+ \(nicht zum Sammeln\)/.test(zQ)) klagen.push('(q) Linas Zeile: ' + zQ);
+          const qb = document.createElement('div'); qb.innerHTML = _gsMyFindsSaisonHtml();
+          if (!/eine Erntezeit nennt die Artenliste nicht/.test(qb.textContent) || !/Erntezeit laut Artenliste: Sep–Okt \(Hagebutten\)/.test(qb.textContent)) klagen.push('(q) im Block: ' + qb.textContent.slice(0, 260)); }
+
+        // ── (r) (lb) S5: Doldenblütler sind nie sammelbar — Verwechslung mit Schierling (gemessen: Anis, Echter Sanikel, Echter Bergkümmel)
+        ['Anis', 'Echter Bergkümmel', 'Echter Sanikel'].forEach(n => { const a = _gsFundArt({ name: n }); if (!a.binom) klagen.push('(r) „' + n + '" ohne Art — der Fall misst nichts'); else if (!a.dolde || a.sammelbar) klagen.push('(r) „' + n + '": ' + JSON.stringify({ d: a.dolde, s: a.sammelbar })); });
+
+        // ── (s) (lb) S4: ein giftiger Name ohne eindeutige Art — mit Satzzeichen, in der Mehrzahl, ohne Zusatz — wird gezählt UND genannt
+        setze([{ id: 'L18S1', name: 'Gefleckter Schierling?', cat: 'pflanze', date: T(2025, 5, 1) }, { id: 'L18S2', name: 'Bärlauch', cat: 'pflanze', date: T(2025, 3, 12) }]);
+        { const sS = gsSaisonBeiDir(); if (sS.ohneArt.length !== 1 || !sS.ohneArt[0].giftigerName) klagen.push('(s) „Gefleckter Schierling?": ' + JSON.stringify(sS.ohneArt));
+          if (_gsLinaSaisonZeile().indexOf('darunter ein Name, den die Artenliste auch für eine giftige Art führt') < 0) klagen.push('(s) Linas Zeile nennt den giftigen Namen nicht: ' + _gsLinaSaisonZeile()); }
+
+        // ── (t) (lb) S9: auch die Zeile „Funde auf deiner Karte" nennt nur EIGENE Funde (_gsEigeneFunde) — kein fremder, kein Altbestand ohne Herkunft
+        setze([{ id: 'L18T1', name: 'Bärlauch', cat: 'pflanze', date: T(2025, 3, 12) }, { id: 'L18T2', name: 'Pfifferling', cat: 'pilz', date: T(2025, 7, 1), user_id: 'jemand-anderes' },
+               { id: 'cloud_t3', cloud_id: 't3', name: 'Steinpilz', cat: 'pilz', date: T(2025, 7, 2) }]);
+        { const ctxT = gsLinaContext('Wie oft giesse ich Tomaten?'), fz = (ctxT.match(/Funde auf deiner Karte: [^\n]*/) || [''])[0];
+          if (!/Bärlauch/.test(fz) || /Pfifferling|Steinpilz/.test(fz)) klagen.push('(t) „Funde auf deiner Karte": ' + (fz || '(keine Zeile)')); }
+
+        // ── (u) (lb) S10: „wächst" ist auch in fr/it/en/es nur als Frage nach dem, was wächst, eine Saison-Frage
+        ['What is growing near me?', "Qu'est-ce qui pousse en ce moment ?", 'Quelles plantes poussent maintenant ?', 'Cosa cresce adesso?', 'Quali piante crescono ora?', '¿Qué crece ahora?', '¿Cuáles plantas crecen ahora?']
+          .forEach(q => { if (!GS_LINA_SAISON_FRAGE.test(q)) klagen.push('(u) „' + q + '" stellt die Fund-Zeile nicht vorn'); });
+        ["Why isn't my tomato growing?", 'Pourquoi ma tomate ne pousse pas ?', 'Pourquoi est-ce que ma tomate ne pousse pas ?', 'Perché il mio pomodoro non cresce?', 'Ho un pomodoro che non cresce.', '¿Por qué no crece mi tomate?']
+          .forEach(q => { if (GS_LINA_SAISON_FRAGE.test(q)) klagen.push('(u) „' + q + '" stellt die Fund-Zeile vorn'); });
+
+        // ── (v) (lb) B5: der Block in „Meine Funde" ist gedeckelt (GS_SAISON_BLOCK_MAX), der Rest gezählt
+        setze(['Grosse Brennnessel', 'Wilde Möhre', 'Fliegenpilz', 'Herbstzeitlose', 'Steinpilz', 'Löwenzahn', 'Gänseblümchen', 'Spitzwegerich', 'Schafgarbe', 'Rotklee', 'Hopfen', 'Wegwarte']
+          .map((n, i) => ({ id: 'L18V' + i, name: n, cat: 'pflanze', date: T(2024, 8, 1 + i) })));
+        { const sV = gsSaisonBeiDir(), vb = document.createElement('div'); vb.innerHTML = _gsMyFindsSaisonHtml();
+          const zeilenV = vb.querySelectorAll('[data-saison-marke]').length, w = vb.querySelector('[data-saison-weitere]');
+          if (sV.jetzt.length <= GS_SAISON_BLOCK_MAX) klagen.push('(v) nur ' + sV.jetzt.length + ' Arten jetzt — der Fall misst nichts');
+          else if (zeilenV !== GS_SAISON_BLOCK_MAX || !w || Number(w.getAttribute('data-saison-weitere')) !== sV.jetzt.length - GS_SAISON_BLOCK_MAX) klagen.push('(v) der Block zeigt ' + zeilenV + ' Arten, „weitere" ' + (w && w.getAttribute('data-saison-weitere')) + ' — bei ' + sV.jetzt.length + ' in Saison');
+          if (vb.querySelector('[data-saison-marke]') && vb.querySelector('[data-saison-marke]').getAttribute('data-saison-marke') !== 'giftig') klagen.push('(v) die erste Art im Block ist nicht die giftige'); }
+        // ── (w) (lb) Koordinator: „+N weitere (davon …)" zählt Pilze als ganze Wörter — vorher „davon 1 Pilz, nicht essbar, 1 Pilz,
+        //     2 giftig": das Komma im kurzen Text las sich in der Aufzählung falsch, und „2 Pilz" ist keine Mehrzahl. Linas Wörter bleiben.
+        { const P = (essbar) => ({ name: 'P', pilz: true, pilzEssbar: essbar }), G = { name: 'G', giftig: true };
+          const w1 = _gsSaisonWeitere([P(false), P(false), P(true), G], false), w2 = _gsSaisonWeitere([P(false), P(true), P(true)], false);
+          const w3 = _gsSaisonWeitere([P(false), G], false, true);
+          if (w1 !== '+4 weitere (davon 2 nicht essbare Pilze, 1 Pilz, 1 giftig)') klagen.push('(w) ' + w1);
+          if (w2 !== '+3 weitere (davon 1 nicht essbarer Pilz, 2 Pilze)') klagen.push('(w) ' + w2);
+          if (w3 !== '+2 weitere (davon 1 Pilz — nicht essbar, 1 giftig)') klagen.push('(w) Linas Wörter: ' + w3); }
+
+        // ── (x) Prüfung zu #363 (1): „ein giftiger Name" kommt nur aus der ARTENLISTE, nie aus den eigenen Pflanzen — und der Merker der
+        //     Fund-Arten (er trägt die getippten Fundnamen) geht beim Abmelden. Gemessen am Kopf 121d68b (Koordinator): A hat die
+        //     Pflanze „Mausohr" (Maiglöckchen) → der Fund „Mausohr" hiess „giftiger Name", nach dem Abmelden auch für B.
+        { const mpX = myPlants, plX = (typeof plantings !== 'undefined') ? plantings : null, gaX = (typeof gardens !== 'undefined') ? gardens : null;
+          const stX = window._gsLookalikeStand, initX = window._gsInitialSyncDone;
+          try {
+            window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000;
+            myPlants = [{ id: 'L18X', name: 'Mausohr', species: 'Convallaria majalis', tasks: {} }]; if (plX) plantings = [];
+            const a1 = _gsFundArt({ name: 'Mausohr' }).giftigerName, s1 = _gsFundArt({ name: 'Gefleckter Schierling?' }).giftigerName;
+            if (a1) klagen.push('(x) mit der eigenen Pflanze „Mausohr" heisst der Fund „Mausohr" ein giftiger Name — die Pflanze ist kein Name der Artenliste');
+            if (!s1) klagen.push('(x) „Gefleckter Schierling?" ist kein giftiger Name — der Fall misst nichts');
+            const merk = () => Object.keys((typeof _gsFundArtMerker !== 'undefined' && _gsFundArtMerker && _gsFundArtMerker.art) || {});
+            if (merk().indexOf('mausohr') < 0) klagen.push('(x) der Merker kennt „mausohr" nicht — der Fall misst nichts');
+            gsOnLogout();
+            // nach dem Abmelden zeichnet die Startseite neu — ihr Saison-Tipp fragt Namen der ARTENLISTE; die Fundnamen von A sind weg
+            const nochA = merk().filter(k => k === 'mausohr' || k === 'gefleckter schierling?');
+            if (nochA.length) klagen.push('(x) nach dem Abmelden stehen die Fundnamen von A noch im Merker: ' + nochA.join(', '));
+            myPlants = []; if (plX) plantings = [];
+            if (_gsFundArt({ name: 'Mausohr' }).giftigerName) klagen.push('(x) nach dem Abmelden heisst „Mausohr" ohne Pflanze ein giftiger Name');
+            if (!_gsFundArt({ name: 'Gefleckter Schierling?' }).giftigerName) klagen.push('(x) nach dem Abmelden ist „Gefleckter Schierling?" kein giftiger Name');
+            // die Pflanze nachträglich anlegen und wieder löschen: der Wert hängt nicht an ihr
+            myPlants = [{ id: 'L18X2', name: 'Mausohr', species: 'Convallaria majalis', tasks: {} }];
+            if (_gsFundArt({ name: 'Mausohr' }).giftigerName) klagen.push('(x) mit der nachträglich angelegten Pflanze heisst „Mausohr" ein giftiger Name');
+          } finally { myPlants = mpX; if (plX) plantings = plX; if (gaX) gardens = gaX; window._gsLookalikeStand = stX; window._gsInitialSyncDone = initX; } }
+
+        // ── (y) Prüfung zu #363 (2): „+N weitere (davon …)" zählt JEDE Art — auch die, über die nur die Doppelgänger-Prüfung entscheiden
+        //     könnte („ohne Sammelzusage"). Repro des Koordinators (September, 14 Funde): acht sammelbare Arten vorn (später gefunden),
+        //     dahinter Schafgarbe, Grosser Wegerich, Brunnenkresse, Straussenfarn, Liebstöckel, Lorbeer. Am Kopf 121d68b: Block
+        //     „+6 weitere", Linas Zeile „+10 weitere." — die Teile ergaben nicht das Ganze, und der Rest sah sammelbar aus.
+        { const VORN = ['Ackerminze', 'Basilikum', 'Bergminze', 'Braunelle', 'Echter Löwenzahn', 'Echter Majoran', 'Echter Sauerampfer', 'Echter Spitzwegerich'];
+          const DG = ['Schafgarbe', 'Grosser Wegerich', 'Brunnenkresse', 'Straussenfarn', 'Liebstöckel', 'Lorbeer'];
+          window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000;
+          setze(VORN.map((n, i) => ({ id: 'L18Y' + i, name: n, cat: 'pflanze', date: T(2024, 8, 20 + i) })).concat(DG.map((n, i) => ({ id: 'L18YD' + i, name: n, cat: 'pflanze', date: T(2024, 8, 1 + i) }))));
+          const summe = (t) => { const m = /\(davon ([^)]*)\)/.exec(t || ''); return m ? m[1].split(', ').reduce((x, teil) => x + (parseInt(teil, 10) || 0), 0) : 0; };
+          const sY = gsSaisonBeiDir(), vornY = sY.jetzt.slice(0, GS_SAISON_BLOCK_MAX).map(e => e.name);
+          if (sY.jetzt.length !== 14 || DG.some(n => vornY.indexOf(n) >= 0)) klagen.push('(y) ' + sY.jetzt.length + ' Arten jetzt, vorn ' + vornY.join(', ') + ' — der Fall misst nichts');
+          if (VORN.some(n => { const e = sY.jetzt.find(x => x.name === n); return !e || _gsSaisonMarke(e).k !== 'sammelbar'; })) klagen.push('(y) nicht alle acht vorn sind sammelbar — der Fall misst nichts');
+          if (DG.some(n => { const e = sY.jetzt.find(x => x.name === n); return !e || _gsSaisonMarke(e).k === 'sammelbar'; })) klagen.push('(y) eine der sechs Arten mit giftigem Doppelgänger fehlt oder heisst sammelbar');
+          const yb = document.createElement('div'); yb.innerHTML = _gsMyFindsSaisonHtml();
+          const wY = yb.querySelector('[data-saison-weitere]'), tY = wY ? wY.textContent : '';
+          if (!/^\+6 weitere \(davon /.test(tY) || summe(tY) !== 6) klagen.push('(y) Block: „' + tY + '" — die Teile ergeben ' + summe(tY) + ' von 6');
+          const zY = _gsLinaSaisonZeile(), mY = /; (\+10 weitere[^;.]*)/.exec(zY);
+          if (!mY || summe(mY[1]) !== 10) klagen.push('(y) Linas Zeile: „' + (mY ? mY[1] : zY.slice(0, 200)) + '" — die Teile ergeben ' + (mY ? summe(mY[1]) : 0) + ' von 10');
+          if (!/ohne Sammelzusage/.test(tY) || !mY || !/ohne Sammelzusage/.test(mY[1])) klagen.push('(y) die Arten ohne Prüfung heissen nicht „ohne Sammelzusage": ' + tY + ' | ' + (mY ? mY[1] : '')); }
+
         setze(grund);
 
         if (kiRufe !== laeufe) klagen.push('(d) ' + kiRufe + ' KI-Aufrufe bei ' + laeufe + ' Fragen');
         await warte(300);
         if (window.__pwned) klagen.push('__pwned wurde gesetzt');
         if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
-        return { ok: true, info: 'September: jetzt zuerst Fliegenpilz und Herbstzeitlose (giftig), dann Steinpilz (Pilz, im September gefunden), Brombeere (nur ansehen — Saison laut Liste Jun–Aug, nur über den Fund), Wilde Möhre (nur ansehen — Doppelgänger), Grosse Brennnessel (sammelbar) · später Bärlauch ab April, mit Marke · geschützt nie sammelbar (6 Namen) · Pilz nicht essbar (3) · essbar an jedem Eintrag der Art und ohne Giftstufe · „geladen" nur bei vollständiger Antwort der Karte · nicht bekannt 2 ohne Art, 1 ohne Datum · fremder Fund und Aussichtspunkt zählen nicht · an die KI keine Koordinate und keine Notiz, ohne Einblick nichts, Giftiges nie unter „+N weitere" · Knopf öffnet „Meine Funde" mit dem Block · leer und nicht prüfbar gesagt · Pastinake, Wilder Fenchel, Weisser Steinklee nicht sammelbar · je Name einmal gerechnet · „noch nicht geladen" statt „kein Fund", „Meine Funde" aus seiner Liste · ohne Saisonangabe „nicht bekannt", Fingerhut genannt · Binom nur ganz, Name aus der Liste · „Später auch giftig" · Herkunft (auch nach dem Laden der Karte), 2030 und true kein Datum · Frage-Regel' };
+        return { ok: true, info: 'September: jetzt zuerst Fliegenpilz und Herbstzeitlose (giftig), dann Steinpilz (Pilz, im September gefunden), Brombeere (nur ansehen — Saison laut Liste Jun–Aug, nur über den Fund), Wilde Möhre (nur ansehen — Doppelgänger), Grosse Brennnessel (sammelbar) · später Bärlauch ab April, mit Marke · geschützt nie sammelbar (6 Namen) · Pilz nicht essbar (3) · essbar an jedem Eintrag der Art und ohne Giftstufe · „geladen" nur bei vollständiger Antwort der Karte · nicht bekannt 2 ohne Art, 1 ohne Datum · fremder Fund und Aussichtspunkt zählen nicht · an die KI keine Koordinate und keine Notiz, ohne Einblick nichts, Giftiges nie unter „+N weitere" · Knopf öffnet „Meine Funde" mit dem Block · leer und nicht prüfbar gesagt · Pastinake, Wilder Fenchel, Weisser Steinklee nicht sammelbar · je Name einmal gerechnet · „noch nicht geladen" statt „kein Fund", „Meine Funde" aus seiner Liste · ohne Saisonangabe „nicht bekannt", Fingerhut genannt · Binom nur ganz, Name aus der Liste · „Später auch giftig" · Herkunft (auch nach dem Laden der Karte), 2030 und true kein Datum · Frage-Regel · Pilze in „+N weitere“ als ganze Wörter · #363: „giftiger Name" nur aus der Artenliste, Fundnamen gehen beim Abmelden · „+N weitere" zählt jede Art („ohne Sammelzusage"), die Teile ergeben das Ganze · der Block prüft nur gezeigte Arten' };
       } catch (e) { return { ok: false, warum: 'Ausnahme: ' + (e && e.message) + (klagen.length ? ' · ' + klagen.join(' · ') : '') };
       } finally {
         window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.gsToast = sichern.gt;
