@@ -236,6 +236,10 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
    (`GS_SAISON_BLOCK_MAX`); `sammelbar` erst auf Anfrage. *(„Lina 18" (q)–(w), (f), 9 Gegenproben)* „Geschuetzt" ist EINE Regel
    (`_gsArtGeschuetzt`, je Eintrag `_gsEintragGeschuetzt`) fuer „Saison bei dir" UND den Saison-Tipp der Startseite — nie in
    `_gsSammelSicher` (die Gartenrezepte lesen sie fuer eigene Pflanzen). *(scan_check HS5)*
+7. **Seit der Pruefung zu #363 (A):** „Ein giftiger Name" (S4) nur aus der ARTENLISTE (Treffer mit `muster`), nie aus den eigenen
+   Pflanzen — der Merker `_gsFundArtMerker` haengt nicht an der Person, und `gsOnLogout` leert ihn (er traegt die getippten
+   Fundnamen). „+N weitere (davon …)" zaehlt JEDE Art: was nur die Doppelgaenger-Pruefung entscheiden koennte, heisst „ohne
+   Sammelzusage" — die Teile ergeben das Ganze, und gepruefte werden nur gezeigte Arten (auch im Block). *(„Lina 18" (x), (y), (f))*
 
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 

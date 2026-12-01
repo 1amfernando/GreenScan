@@ -62187,7 +62187,11 @@ function _gsFundArtRechnen(roh, nm, m) {
       // (lb) S4: ein giftiger Name mit Zusatz, in der Mehrzahl oder mit Satzzeichen („Gefleckter Schierling?", „Knollenblätterpilz")
       // hat keinen genauen Eintrag — die Gift-Gegenprobe erkennt ihn trotzdem (_gsLinaGiftGenannt). Vorher blieb „Nicht bekannt:
       // 1 Fund ohne eindeutige Art" ohne den Hinweis, dass darunter ein giftiger Name steht.
-      if (!giftigerName && typeof _gsLinaGiftGenannt === 'function') { try { giftigerName = _gsLinaGiftGenannt(roh).length > 0; } catch (_) {} }
+      // Prüfung zu #363 (1): nur Treffer der ARTENLISTE (sie tragen `muster`). Der zweite Teil von _gsLinaGiftGenannt liest die
+      // EIGENEN Pflanzen (Name, Spitzname) — und dieses Ergebnis liegt im Merker, der nicht an der Person hängt. Gemessen am Kopf
+      // 121d68b: A hat die Pflanze „Mausohr" (Maiglöckchen) → Fund „Mausohr" heisst „giftiger Name"; nach dem Abmelden sagte
+      // dasselbe Gerät es auch für B (ein Bit über die Pflanzen von A). Der Satz sagt „ein Name, den die Artenliste … führt".
+      if (!giftigerName && typeof _gsLinaGiftGenannt === 'function') { try { giftigerName = _gsLinaGiftGenannt(roh).some(function (x) { return !!x && Array.isArray(x.muster); }); } catch (_) {} }
       return { grund: binome.length > 1 ? 'mehrdeutig' : 'unbekannt', giftigerName: giftigerName };
     }
     var gruppe = m.binom[binome[0]] || [];
@@ -62367,10 +62371,13 @@ function _gsSaisonMarke(e, spaeter, ohnePruefung) {
 // `lina`: Linas Wörter statt der Anzeige.
 function _gsSaisonWeitere(rest, spaeter, lina) {
   var n = Object.create(null), reihe = [];
-  // B1: ohne die teure Prüfung — gezählt wird, was ohne sie feststeht (giftig, geschützt, Pilz, ausser Saison, kein Kandidat)
+  // B1: ohne die teure Prüfung — gezählt wird, was ohne sie feststeht (giftig, geschützt, Pilz, ausser Saison, kein Kandidat).
+  // Prüfung zu #363 (2): und was nur sie entscheiden könnte (null), heisst „ohne Sammelzusage" — JEDE Art hinter dem Deckel
+  // steht in genau einem Teil. Vorher fiel sie aus „(davon …)": am Kopf 121d68b stand „+10 weitere." hinter einer Zeile, und die
+  // Arten mit giftigem Doppelgänger (Schafgarbe, Brunnenkresse, Lorbeer …) sahen aus wie der sammelbare Rest.
   (rest || []).forEach(function (e) {
-    var mk = _gsSaisonMarke(e, spaeter, true); if (!mk || mk.k === 'sammelbar') return;
-    var w = lina ? mk.lina : mk.kurz;
+    var mk = _gsSaisonMarke(e, spaeter, true);
+    var w = mk ? (lina ? mk.lina : mk.kurz) : (lina ? 'ohne Sammelzusage' : _gsSatz('ohne Sammelzusage'));
     if (!n[w]) { n[w] = 0; reihe.push(w); } n[w]++;
   });
   // (lb) Koordinator: ein Komma im kurzen Text („Pilz, nicht essbar") las sich in dieser Aufzählung falsch — und ein Pilz ist
@@ -90106,6 +90113,8 @@ function gsOnLogout() {
   try { _gsVglStand = null; _gsPilzVglStand = null; } catch(_){}
   try { window._gsLastScanB64 = null; window._gsLastScanMt = null; window._gsLastScanBilder = []; window._gsLetzterScan = null; } catch(_){}
   try { window._gsFundeGeladen = null; window._gsMyFindsRows = []; } catch(_){}   // (kx) F3: die geladenen Funde (mit Ort) gehören der Person
+  // Prüfung zu #363 (1): der Merker der Fund-Arten trägt die getippten Fundnamen als Schlüssel — auch sie gehören der Person
+  try { _gsFundArtMerker = { schluessel: '', art: null, name: null, binom: null }; } catch(_){}
   try { _scanChatHistory = []; _scanChatFuer = null; } catch(_){}
   try { var _sr = document.getElementById('scan-result'); if (_sr) { _sr.style.display = 'none'; _sr.innerHTML = ''; } } catch(_){}
 

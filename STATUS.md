@@ -83,6 +83,31 @@ Beim Bau: der Fall hiess zuerst „HS4“ — den Namen trug schon ein Fall; und
 blieb grün, als der Schutz in `_gsSammelSicher` stand (der Name bestätigt die Art, `_gsVerwechslungsArt` wird nie gefragt). Erst eine
 Pflanze mit eigenem Namen und dem Latein geht diesen Weg.
 
+**Nachbesserung A (Prüfung des Koordinators zu #363, Kopf 121d68b, 01.12.2026)** — ein Commit auf 121d68b, ohne neue Nummer; die
+Punkte (3) „Später" ab der Ernte, (4) Frucht-Erkennung und Ginkgo, (5) „Jetzt sammeln" wie „Saison bei dir" und (7) kommen als
+eigenes Paket (lb2) nach dem Merge (Koordinator: sie sind vorbestehend, (5) bekommt eine eigene Prüfung):
+- **(1) „ein giftiger Name" nur aus der Artenliste.** `_gsLinaGiftGenannt` liest im zweiten Teil die EIGENEN Pflanzen (Name,
+  Spitzname), und das Ergebnis lag im Merker `_gsFundArtMerker`, der nicht an der Person hängt. Vom Koordinator nachgestellt: A hat
+  die Pflanze „Mausohr" (Maiglöckchen) → der Fund „Mausohr" hiess „giftiger Name"; nach dem Abmelden sagte dasselbe Gerät es auch
+  für B (ein Bit über die Pflanzen von A). Jetzt zählen nur Treffer der Liste (sie tragen `muster`), und `gsOnLogout` leert den
+  Merker (er trägt die getippten Fundnamen). `_gsLinaGiftGenannt` selbst ist unverändert.
+- **(2) „+N weitere (davon …)" zählt jede Art.** Mit B1 fiel eine Art, über die nur die Doppelgänger-Prüfung entscheiden könnte,
+  aus der Zählung: am Kopf stand „+6 weitere" bzw. „+10 weitere." hinter einer Zeile, und Schafgarbe, Brunnenkresse, Lorbeer …
+  sahen aus wie der sammelbare Rest. Jetzt heisst sie „ohne Sammelzusage" (Block und Linas Zeile) — „+6 weitere (davon 6 ohne
+  Sammelzusage)", „+10 weitere (davon 10 ohne Sammelzusage)": die Teile ergeben das Ganze, und die teure Prüfung läuft weiter nur
+  für gezeigte Arten.
+- **(6) Prüfstand:** Fall (f) zählt jetzt auch den BLOCK — 100 Funde, 30 Arten im September, alle Kandidaten: der Block prüft 8 Arten
+  (er zeigt 8; „+22 weitere (davon 22 ohne Sammelzusage)"), Block und Zeile zusammen höchstens 12. Mit der vollen Prüfung in
+  „+N weitere" (Mutation des Koordinators) sind es 30 — rot.
+
+**Prüfstand der Nachbesserung A:** `sensor_check` „Lina 18" (x) „Mausohr" mit und ohne Pflanze, vor und nach dem Abmelden, Pflanze
+nachträglich angelegt · (y) die Repro des Koordinators (14 Funde, sechs Arten mit giftigem Doppelgänger hinter dem Deckel): Teile =
+Ganzes in Block und Zeile · (f) mit dem Block · (c) nachgezogen (die Erwartung kannte die alte Zählung). Gegenproben in Kopien, jede
+einzeln rot mit dem erwarteten Satz, `index.html` danach md5-gleich: S4 aus den eigenen Pflanzen · Abmelden ohne Merker · „+N weitere"
+ohne die ungeprüften Arten · „+N weitere" mit der vollen Prüfung · die Basis 121d68b.
+Beim Bau: (x) war zuerst zu streng — nach dem Abmelden zeichnet die Startseite neu, und ihr Saison-Tipp füllt den Merker mit Namen
+der ARTENLISTE; gefragt wird, dass die Fundnamen von A weg sind.
+
 **Offen:** brett:2026-12-01-36ab, brett:2026-12-01-ca7b, brett:2026-12-01-2936
 **Nicht geprüft:** echte KI-Antworten (gestellt); ob eine Fruchtart mit Erntezeit wirklich nur dann reif ist (das sagt die Liste);
 ob eine Art, die die Liste nicht als geschützt führt, es in einem Kanton ist (das sagt die Liste nicht); ein echtes Telefon (die
