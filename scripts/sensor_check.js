@@ -5605,7 +5605,8 @@ const FAELLE = [
     //  eindeutige Art wird genannt (S4) · (t) „Funde auf deiner Karte" nur eigene (S9) · (u) die Frage-Regel in fr/it/en/es (S10) ·
     //  (v) der Block mit Deckel (B5) · (f) die Doppelgänger-Prüfung erst für gezeigte Marken (B1)
     //  Prüfung zu #363: (x) „ein giftiger Name" nur aus der Artenliste, der Merker geht beim Abmelden (1) · (y) „+N weitere (davon …)"
-    //  zählt jede Art, die Teile ergeben das Ganze (2) · (f) auch der Block prüft nur gezeigte Arten (6)
+    //  zählt jede Art, die Teile ergeben das Ganze (2) · (z) „Später" beginnt bei Früchten mit der Ernte (3) · (aa) Früchte auch
+    //  ausserhalb des Anfangs der Verwendung, Ginkgo nie (4) · (f) auch der Block prüft nur gezeigte Arten (6)
     name: 'Lina 18 · Was wächst gerade bei dir — eigene Funde × Saison der Artenliste; giftig markiert, ein Pilz nie sammelbar, an die KI nur Art und Monat, ein Fund ohne Art oder Datum heisst „nicht bekannt"',
     lauf: async () => {
       const warte = (ms) => new Promise(r => setTimeout(r, ms));
@@ -5896,6 +5897,9 @@ const FAELLE = [
                { id: 'L18H', cloud_id: 'eigen-hochgeladen', name: 'Bärlauch', cat: 'pflanze', date: T(2025, 3, 12) }]);
         const sK = gsSaisonBeiDir();
         if (sK.ohneHerkunft !== 1 || nam(sK.jetzt).indexOf('Steinpilz') >= 0) klagen.push('(k) ein Cloud-Eintrag ohne user_id zählt als eigener Fund: ' + JSON.stringify({ oh: sK.ohneHerkunft, j: nam(sK.jetzt) }));
+        // Prüfung zu #363 (7): EIN Eintrag steht in der Einzahl da
+        { const kb = document.createElement('div'); kb.innerHTML = _gsMyFindsSaisonHtml();
+          if (kb.textContent.indexOf('1 älterer Eintrag ohne Herkunft') < 0 || /1 ältere Einträge/.test(kb.textContent)) klagen.push('(k) der Block sagt nicht „1 älterer Eintrag ohne Herkunft": ' + kb.textContent.slice(-200)); }
         if (nam(sK.spaeter).indexOf('Bärlauch') < 0) klagen.push('(k) ein hier angelegter, hochgeladener Fund (eigene Id, cloud_id) zählt nicht mehr als eigener: ' + JSON.stringify(nam(sK.spaeter)));
         if (sK.ohneDatum !== 2) klagen.push('(k) ' + sK.ohneDatum + ' Funde ohne Datum statt 2 (2030 und true)');
         const bbK = sK.jetzt.concat(sK.spaeter).find(e => e.name === 'Brombeere') || {};
@@ -5987,7 +5991,10 @@ const FAELLE = [
         // ── (s) (lb) S4: ein giftiger Name ohne eindeutige Art — mit Satzzeichen, in der Mehrzahl, ohne Zusatz — wird gezählt UND genannt
         setze([{ id: 'L18S1', name: 'Gefleckter Schierling?', cat: 'pflanze', date: T(2025, 5, 1) }, { id: 'L18S2', name: 'Bärlauch', cat: 'pflanze', date: T(2025, 3, 12) }]);
         { const sS = gsSaisonBeiDir(); if (sS.ohneArt.length !== 1 || !sS.ohneArt[0].giftigerName) klagen.push('(s) „Gefleckter Schierling?": ' + JSON.stringify(sS.ohneArt));
-          if (_gsLinaSaisonZeile().indexOf('darunter ein Name, den die Artenliste auch für eine giftige Art führt') < 0) klagen.push('(s) Linas Zeile nennt den giftigen Namen nicht: ' + _gsLinaSaisonZeile()); }
+          if (_gsLinaSaisonZeile().indexOf('darunter ein Name, den die Artenliste auch für eine giftige Art führt') < 0) klagen.push('(s) Linas Zeile nennt den giftigen Namen nicht: ' + _gsLinaSaisonZeile());
+          // Prüfung zu #363 (7): der Block sagt es auch
+          const sb7 = document.createElement('div'); sb7.innerHTML = _gsMyFindsSaisonHtml();
+          if (sb7.textContent.indexOf('1 Fund ohne eindeutige Art (darunter ein Name, den die Artenliste auch für eine giftige Art führt)') < 0) klagen.push('(s) der Block nennt den giftigen Namen nicht: ' + sb7.textContent.slice(-220)); }
 
         // ── (t) (lb) S9: auch die Zeile „Funde auf deiner Karte" nennt nur EIGENE Funde (_gsEigeneFunde) — kein fremder, kein Altbestand ohne Herkunft
         setze([{ id: 'L18T1', name: 'Bärlauch', cat: 'pflanze', date: T(2025, 3, 12) }, { id: 'L18T2', name: 'Pfifferling', cat: 'pilz', date: T(2025, 7, 1), user_id: 'jemand-anderes' },
@@ -6063,13 +6070,48 @@ const FAELLE = [
           if (!mY || summe(mY[1]) !== 10) klagen.push('(y) Linas Zeile: „' + (mY ? mY[1] : zY.slice(0, 200)) + '" — die Teile ergeben ' + (mY ? summe(mY[1]) : 0) + ' von 10');
           if (!/ohne Sammelzusage/.test(tY) || !mY || !/ohne Sammelzusage/.test(mY[1])) klagen.push('(y) die Arten ohne Prüfung heissen nicht „ohne Sammelzusage": ' + tY + ' | ' + (mY ? mY[1] : '')); }
 
+        // ── (z) Prüfung zu #363 (3): unter „Später" beginnt eine Fruchtart mit ihrer ERNTE — die Saison der Liste beginnt bei ihr oft mit
+        //     der Blüte. Gemessen am Kopf 121d68b im Dezember: „Kornelkirsche ab Januar (sammelbar)" (Früchte Aug–Sep), „Rose (Hecken) ab
+        //     Juni" (Hagebutten Sep–Okt), „Walnuss ab April" (Nüsse Sep–Okt). Die Funde haben kein Datum — sonst stünden sie unter „jetzt".
+        { const gmZ = Date.prototype.getMonth;
+          try {
+            Date.prototype.getMonth = function () { return 11; };
+            window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000;
+            setze([{ id: 'L18ZA', name: 'Kornelkirsche', cat: 'baum' }, { id: 'L18ZB', name: 'Rose (Hecken)', cat: 'pflanze' }, { id: 'L18ZC', name: 'Walnuss', cat: 'baum' }]);
+            const zb = document.createElement('div'); zb.innerHTML = _gsMyFindsSaisonHtml();
+            const fussZ = (zb.querySelector('[data-saison-fuss]') || {}).textContent || '', zZ = _gsLinaSaisonZeile();
+            if (fussZ.indexOf('Später: Kornelkirsche Ernte ab August (✅ sammelbar), Rose (Hecken) Ernte ab September (✅ sammelbar), Walnuss Ernte ab September (✅ sammelbar)') < 0) klagen.push('(z) Block im Dezember: ' + fussZ.slice(0, 240));
+            if (zZ.indexOf('Später: Kornelkirsche Ernte ab August (sammelbar); Rose (Hecken) Ernte ab September (sammelbar); Walnuss Ernte ab September (sammelbar).') < 0) klagen.push('(z) Linas Zeile im Dezember: ' + zZ.slice(0, 300));
+            // im März: die Kornelkirsche blüht (jetzt, nur ansehen), die Walnuss kommt mit der Ernte — nicht „ab April"
+            Date.prototype.getMonth = function () { return 2; };
+            const zM = _gsLinaSaisonZeile();
+            if (zM.indexOf('Kornelkirsche (nicht zum Sammeln; ') < 0 || zM.indexOf('Walnuss Ernte ab September (sammelbar)') < 0 || /Walnuss ab April/.test(zM)) klagen.push('(z) Linas Zeile im März: ' + zM.slice(0, 300));
+          } finally { Date.prototype.getMonth = gmZ; } }
+
+        // ── (aa) Prüfung zu #363 (4): eine Fruchtart erkennt die App nicht nur am ANFANG der Verwendung. Gemessen am Kopf 121d68b: diese
+        //     sechs galten in ihrer Blütezeit als sammelbar. Ginkgo nie (die Samen sind roh giftig; der Eintrag BA288 führt keine Giftstufe).
+        //     Gegenrichtung: Gundelrebe (ein Kraut — „-rebe" ist kein Frucht-Name), Bohnenkraut („Hülsenfrüchte" als Beilage) und
+        //     Edelrose (Rosenblüten) sind keine Fruchtart.
+        { window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000;
+          [['Scharlach-Johannisbeere', [6, 7]], ['Preiselbeere', null], ['Moosbeere', null], ['Kletterrose', null], ['Gewöhnliche Weinrebe', null], ['Ginkgo', null]].forEach(([n, ernte]) => {
+            const a = _gsFundArt({ name: n });
+            if (!a.binom) klagen.push('(aa) „' + n + '" ohne Art — der Fall misst nichts');
+            else if (!a.fruchtArt || JSON.stringify(a.ernte) !== JSON.stringify(ernte)) klagen.push('(aa) „' + n + '": Frucht ' + a.fruchtArt + ', Erntezeit ' + JSON.stringify(a.ernte));
+          });
+          if (_gsFundArt({ name: 'Ginkgo' }).kandidat) klagen.push('(aa) Ginkgo kann sammelbar sein');
+          ['Gundelrebe', 'Bohnenkraut', 'Edelrose'].forEach(n => { const a = _gsFundArt({ name: n }); if (!a.binom) klagen.push('(aa) „' + n + '" ohne Art — der Fall misst nichts'); else if (a.fruchtArt) klagen.push('(aa) „' + n + '" gilt als Fruchtart'); });
+          // die Blütezeit: die Scharlach-Johannisbeere im März (Saison „März–April (Blüte); Beeren: Juli–Aug"), die Preiselbeere im August
+          const mkAa = (n, m) => { const s = gsSaisonBeiDir(m, [{ id: 'L18AA', name: n, cat: 'pflanze' }]); const e = s.jetzt[0]; return e ? _gsSaisonMarke(e).k : 'nicht jetzt'; };
+          [['Scharlach-Johannisbeere', 2], ['Preiselbeere', 7], ['Moosbeere', 6], ['Kletterrose', 5], ['Gewöhnliche Weinrebe', 6], ['Ginkgo', 5]].forEach(([n, m]) => { const k = mkAa(n, m); if (k !== 'ansehen') klagen.push('(aa) „' + n + '" im Monat ' + (m + 1) + ': ' + k + ' statt nur ansehen'); });
+          if (mkAa('Scharlach-Johannisbeere', 6) !== 'sammelbar') klagen.push('(aa) die Scharlach-Johannisbeere ist auch in ihrer Erntezeit (Juli) nicht sammelbar — die Regel nimmt zu viel weg'); }
+
         setze(grund);
 
         if (kiRufe !== laeufe) klagen.push('(d) ' + kiRufe + ' KI-Aufrufe bei ' + laeufe + ' Fragen');
         await warte(300);
         if (window.__pwned) klagen.push('__pwned wurde gesetzt');
         if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
-        return { ok: true, info: 'September: jetzt zuerst Fliegenpilz und Herbstzeitlose (giftig), dann Steinpilz (Pilz, im September gefunden), Brombeere (nur ansehen — Saison laut Liste Jun–Aug, nur über den Fund), Wilde Möhre (nur ansehen — Doppelgänger), Grosse Brennnessel (sammelbar) · später Bärlauch ab April, mit Marke · geschützt nie sammelbar (6 Namen) · Pilz nicht essbar (3) · essbar an jedem Eintrag der Art und ohne Giftstufe · „geladen" nur bei vollständiger Antwort der Karte · nicht bekannt 2 ohne Art, 1 ohne Datum · fremder Fund und Aussichtspunkt zählen nicht · an die KI keine Koordinate und keine Notiz, ohne Einblick nichts, Giftiges nie unter „+N weitere" · Knopf öffnet „Meine Funde" mit dem Block · leer und nicht prüfbar gesagt · Pastinake, Wilder Fenchel, Weisser Steinklee nicht sammelbar · je Name einmal gerechnet · „noch nicht geladen" statt „kein Fund", „Meine Funde" aus seiner Liste · ohne Saisonangabe „nicht bekannt", Fingerhut genannt · Binom nur ganz, Name aus der Liste · „Später auch giftig" · Herkunft (auch nach dem Laden der Karte), 2030 und true kein Datum · Frage-Regel · Pilze in „+N weitere“ als ganze Wörter · #363: „giftiger Name" nur aus der Artenliste, Fundnamen gehen beim Abmelden · „+N weitere" zählt jede Art („ohne Sammelzusage"), die Teile ergeben das Ganze · der Block prüft nur gezeigte Arten' };
+        return { ok: true, info: 'September: jetzt zuerst Fliegenpilz und Herbstzeitlose (giftig), dann Steinpilz (Pilz, im September gefunden), Brombeere (nur ansehen — Saison laut Liste Jun–Aug, nur über den Fund), Wilde Möhre (nur ansehen — Doppelgänger), Grosse Brennnessel (sammelbar) · später Bärlauch ab April, mit Marke · geschützt nie sammelbar (6 Namen) · Pilz nicht essbar (3) · essbar an jedem Eintrag der Art und ohne Giftstufe · „geladen" nur bei vollständiger Antwort der Karte · nicht bekannt 2 ohne Art, 1 ohne Datum · fremder Fund und Aussichtspunkt zählen nicht · an die KI keine Koordinate und keine Notiz, ohne Einblick nichts, Giftiges nie unter „+N weitere" · Knopf öffnet „Meine Funde" mit dem Block · leer und nicht prüfbar gesagt · Pastinake, Wilder Fenchel, Weisser Steinklee nicht sammelbar · je Name einmal gerechnet · „noch nicht geladen" statt „kein Fund", „Meine Funde" aus seiner Liste · ohne Saisonangabe „nicht bekannt", Fingerhut genannt · Binom nur ganz, Name aus der Liste · „Später auch giftig" · Herkunft (auch nach dem Laden der Karte), 2030 und true kein Datum · Frage-Regel · Pilze in „+N weitere“ als ganze Wörter · #363: „giftiger Name" nur aus der Artenliste, Fundnamen gehen beim Abmelden · „+N weitere" zählt jede Art („ohne Sammelzusage"), die Teile ergeben das Ganze · „Später" bei Früchten ab der Ernte · sechs Fruchtarten erkannt, Ginkgo nie, Gundelrebe, Bohnenkraut und Edelrose keine · der Block prüft nur gezeigte Arten' };
       } catch (e) { return { ok: false, warum: 'Ausnahme: ' + (e && e.message) + (klagen.length ? ' · ' + klagen.join(' · ') : '') };
       } finally {
         window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.gsToast = sichern.gt;

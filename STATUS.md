@@ -12,6 +12,50 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-01 (lb2) - v33.90: „Jetzt sammeln“ stellt dieselbe Frage wie „Saison bei dir“ — Früchte an fünf Stellen erkannt, „Später“ ab der Ernte
+
+**Auftrag:** Die Punkte (3), (4), (5) und (7) der Prüfung des Koordinators zu #363 ((lb), Kopf 121d68b, 01.12.2026), auf seinen Wunsch
+als eigenes Paket nach dem Merge von #363: sie sind vorbestehend (main d6a39db hat sie genauso), und (5) bekommt so eine eigene Prüfung
+(Jahreslauf, Hold-out). Gestapelt auf #363; der Bump steht im eigenen Commit. Kein neuer KI-Aufruf, kein Server, keine Migration;
+`_gsLinaSicherheit` und `_gsSammelSicher` sind unverändert.
+
+**Gebaut:**
+- **(5) „Jetzt sammeln" stellt dieselbe Frage wie „Saison bei dir".** `gsInitSmartSeasonTip` fragt `_gsFundArt` und
+  `_gsSaisonMarke(_gsSaisonEintrag(…))` — `_gsSaisonEintrag` baut den Eintrag einer Art in einem Monat an EINER Stelle, für beide.
+  Die Schutz-Frage (`_gsArtGeschuetzt`) bleibt vorn: sie liest den Eintrag selbst (HS5, Draht).
+- **(3) „Später" beginnt bei einer Fruchtart mit der Ernte** („Ernte ab …", `abErnte`): vorher „Kornelkirsche ab Januar (sammelbar)"
+  (Früchte Aug–Sep), „Rose (Hecken) ab Juni" (Hagebutten Sep–Okt), „Walnuss ab April" (Nüsse Sep–Okt) — im Block als ✅.
+- **(4) Fruchtarten an fünf Stellen erkannt** (`_gsSaisonFruchtEintrag`): Anfang der Verwendung (wie bisher), ein Frucht-Wort an
+  irgendeiner Stelle als ganzes Wort (`GS_SAISON_FRUCHT_WORT` — „Hülsenfrüchte" beim Bohnenkraut und „nussig" beim Schaumkraut zählen
+  nicht), ein Erntewort in der Saison, ein Name auf -beere, -nuss, -kirsche oder -hagebutte (`GS_SAISON_FRUCHT_NAME`), eine Obst- oder
+  Nussgattung (`GS_SAISON_FRUCHT_GATTUNG`, mit Castanea). Bewusst NICHT „-rebe" (die Gundelrebe ist ein Kraut, die Waldrebe giftig; die
+  Weinrebe kommt über die Gattung) und NICHT die Gattung Rosa (Edelrose, Essigrose, Duft-Rose und Mini-Rose sammelt man wegen der
+  Blüten in der Blütezeit; eine Rose wegen der Hagebutten nennt das Wort — Kletterrose, Rose (Hecken)). Ginkgo nie sammelbar
+  (`GS_SAISON_NIE_GATTUNG`; der Eintrag BA288 führt keine Giftstufe — brett:2026-12-01-a3c5). Der tote Zweig `e.cat === 'frucht'` ist weg.
+- **(7)** „1 älterer Eintrag ohne Herkunft" in der Einzahl; der Block-Fuss sagt wie Linas Zeile, dass unter den Funden ohne Art ein
+  giftiger Name steht. Aufs Brett statt in dieses Paket: die Frage-Regel (f2b1), die Umschrift ae/oe/ue (8a56), die Ein-Wort-Sätze
+  ohne Übersetzung (ff5e).
+
+**Gemessen:**
+- (5) über 372 Tage am Kopf 121d68b, mit dem eigenen Massstab von HS6: 3 Tage eine giftige Art (24.2. Huflattich-Tee; 5.5. und 30.5.
+  Traubenkirsche), 17 eine mit Giftstufe (Waldmeister, Wald-Sauerklee …), 2 ein Doldenblütler (9.7. Anis, 23.8. Fenchel), 95 eine
+  Frucht ausserhalb ihrer Erntezeit (Hasel im Januar, Schlehe in der Blüte), an 133 Tagen sagte „Saison bei dir" zur selben Art etwas
+  anderes. Jetzt überall 0, weiter 372 Sammel-Tipps (aus 132 statt 181 Arten). Preis: der erste Tipp baut den Namen-Index der
+  Artenliste — 10 → 38 ms bei 4-facher Drosselung, einmal; Lina nimmt danach denselben Index.
+- (4) „sammelbar" ändert sich bei 10 Namen (Scharlach-Johannisbeere, Preiselbeere ×2, Moosbeere ×3, Weinrebe, Kletterrose,
+  Mandelbaum ×2), dazu Ginkgo (kein Kandidat mehr); 64 weitere Namen sind neu als Frucht erkannt und waren schon kein Kandidat.
+
+**Prüfstand:** `sensor_check` „Lina 18" (z) Dezember und März · (aa) die sechs Namen, Ginkgo nie, Gundelrebe, Bohnenkraut und Edelrose
+keine Frucht, die Blütezeit nie, die Erntezeit schon · (k)/(s) für (7); `scan_check` **HS6** (neu, 372 Tage, eigener Massstab je Art,
+und dieselbe Antwort wie „Saison bei dir"). **Gegenproben** in Kopien, jede einzeln rot mit dem erwarteten Satz, `index.html` danach
+md5-gleich: „Später" ab der Saison · Frucht nur am Anfang · Ginkgo erlaubt · „-rebe" · Gattung Rosa · Frucht-Wort als Wortteil ·
+„1 ältere Einträge" · Block-Fuss ohne giftigen Namen · der Tipp mit der alten Frage · der Tipp ohne Erntezeit · die Basis 121d68b (HS6).
+
+**Offen:** brett:2026-12-01-36ab, brett:2026-12-01-ca7b, brett:2026-12-01-2936, brett:2026-12-01-a3c5, brett:2026-12-01-f2b1, brett:2026-12-01-8a56, brett:2026-12-01-ff5e
+**Nicht geprüft:** echte KI-Antworten (gestellt); ob eine Fruchtart mit Erntezeit wirklich nur dann reif ist (das sagt die Liste);
+eine Rose, deren Hagebutten die Verwendung nicht nennt; ein echtes Telefon (die Drosselung ist eine Näherung), Safari, Firefox und
+die Android-Hülle.
+
 ### 2026-12-01 (lb) - v33.89: Lina 18, Prüfung zu #362 — Früchte nur in ihrer Erntezeit, Doldenblütler nie sammelbar, schnell bei vielen Funden, „Jetzt sammeln“ ohne geschützte Art
 
 **Auftrag:** Die Prüfung des Koordinators zu #362 ((kx), Kopf df3ac0c, 01.12.2026) — die Befunde, die nicht in den einen Commit auf

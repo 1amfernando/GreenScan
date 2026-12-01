@@ -296,6 +296,11 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
    (20.4. Wildapfel, 7.7. Kornblume). Der Tipp fragt `_gsArtGeschuetzt` — dieselbe Regel wie „Saison bei dir“ —, nicht
    `_gsSammelSicher`: die Gartenrezepte lesen sie für eigene Pflanzen, und dort ist der Schutz kein Grund gegen ein Rezept
    (`scan_check` HS5: Jahreslauf, Draht, Regel, Gartenrezepte).
+   **1d ✅ (lb2), v33.90 — dieselbe Frage wie „Saison bei dir“.** Über 372 Tage stand unter „Jetzt sammeln“ an 3 Tagen eine
+   giftige Art (24.2. Huflattich-Tee, zweimal die Traubenkirsche), an 17 eine mit Giftstufe, an 2 ein Doldenblütler (Anis, Fenchel)
+   und an 95 eine Frucht ausserhalb ihrer Erntezeit (Hasel im Januar, Schlehe in der Blüte); an 133 Tagen sagte „Saison bei dir“
+   zur selben Art etwas anderes. Jetzt fragt der Tipp `_gsFundArt` und `_gsSaisonMarke` (über `_gsSaisonEintrag`) — überall 0,
+   weiter 372 Sammel-Tipps aus 132 Arten (`scan_check` HS6, mit eigenem Massstab).
 2. ✅ v33.61 (`scan_check` HW1, HW2; dazu: die Sturmwarnung las die Stunden 00–02 Uhr) — **Wetterkarte hat zwei Schreiber** (`loadHomeWeather`, `gsApplyWeatherToWidget`) mit
    eigenen Regeln für Frost und Regen statt `GS_WETTER_GRENZEN`; was dasteht, hängt davon ab,
    wer zuletzt lief. Kein Prüffall (`hw-*` kommt in `scripts/` nicht vor).
