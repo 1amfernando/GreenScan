@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3136 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.89.20261201">
+<meta name="app-version" content="33.90.20261201">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -81833,6 +81833,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.90', date: '01.12.2026',
+      headline: '„Jetzt sammeln“ fragt dasselbe wie Lina — keine giftige Art, kein Doldenblütler, Früchte nur in ihrer Erntezeit',
+      summary: 'Der Saison-Tipp auf der Startseite stellt jetzt dieselbe Frage wie „Saison bei dir“: er empfiehlt nur, was Lina „sammelbar“ nennt — keine geschützte oder giftige Art, keine mit Giftstufe, keinen Doldenblütler und Früchte nur in ihrer Erntezeit. Früchte, Beeren und Nüsse erkennt die App jetzt auch, wenn die Verwendung sie erst später nennt (Johannisbeere, Preiselbeere, Kletterrose, Weinrebe). Unter „Später“ steht bei Früchten der Beginn der Ernte, nicht der Blüte. Der Ginkgo ist nie „sammelbar“.',
+      user_summary: '„Jetzt sammeln“ empfiehlt nur noch, was Lina sammelbar nennt — und Früchte erst, wenn sie reif sind.',
+      user_items: [
+        {emoji:'🧺', bold:'„Jetzt sammeln“ wie Lina:', text:' die Startseite empfiehlt keine giftige Art, keine mit Giftstufe und keinen Doldenblütler mehr.'},
+        {emoji:'🍒', bold:'Früchte in ihrer Erntezeit:', text:' auch Johannisbeere, Preiselbeere, Kletterrose und Weinrebe — und „Später“ nennt bei Früchten den Beginn der Ernte.'},
+        {emoji:'⚠️', bold:'Ginkgo:', text:' seine Samen sind roh giftig — er ist nie „sammelbar“.'},
+      ]
+  },
+  {
     v: 'v33.89', date: '01.12.2026',
       headline: 'Lina sagt „sammelbar“ bei Früchten nur in der Erntezeit — und öffnet schnell, auch mit vielen Funden',
       summary: 'Bei Früchten, Beeren und Nüssen ist die Saison der Artenliste oft die Blütezeit. „Sammelbar“ steht dort jetzt nur noch in einer Erntezeit, die die Liste ausdrücklich nennt; sonst heisst es „Erntezeit nicht bekannt“. Doldenblütler sind nie „sammelbar“ — sie lassen sich mit dem Schierling verwechseln. Ein giftiger Name ohne eindeutige Art wird genannt, und „Funde auf deiner Karte“ zeigt nur deine eigenen Funde. Mit vielen Funden öffnet Lina schneller. Der Saison-Tipp auf der Startseite empfiehlt keine geschützte Art mehr zum Sammeln.',
@@ -82099,25 +82110,6 @@ window.GS_RELEASES = [
         {emoji:'🧪', bold:'Prüfstände:', text:' scan_check PZ5 bis PZ7 und D1g, sensor_check L12, nutzersicht_check E9 Teil 4 — jeder Fall gegen den alten Stand rot, jede Schutzzeile einzeln zurückgebaut am richtigen Fall rot.'}
       ]
   },
-  {
-    v: 'v33.70', date: '24.11.2026',
-      headline: 'Lina kennt deinen Garten beim Namen',
-      summary: 'Lina · Einblick (Punkt 8). Bis v33.69 sah Lina von den Pflanzen nur die Zahl und die Namen mit einer fälligen Aufgabe — keine Gärten, kein Tagebuch, kein Wetter, keine Fundorte. Jetzt gibt es einen zweiten Kontextblock (gsLinaEinblick) mit eigenem Deckel: wer Hilfe braucht (gerechnet aus überfälligen Aufgaben und notierten Schädlingen), die Pflanze aus der Frage im Detail, das Wetter am gewählten Ort, alle Pflanzen und Beete beim Namen, frühere Scans und Karten-Funde. Keine Fotos, keine Koordinaten; abschaltbar im Lina-Fenster. Beide Datenschutztexte nennen es.',
-      user_summary: 'Lina weiss jetzt, welche Pflanzen und Beete du hast, wie das Wetter an deinem Ort wird und welche Pflanze gerade Hilfe braucht — und antwortet darauf, statt allgemein.',
-      user_items: [
-        {emoji:'🪴', bold:'Frag nach einer bestimmten Pflanze:', text:' Lina sieht ihre Aufgaben, die letzten Tagebuch-Einträge und deine Notiz.'},
-        {emoji:'🆘', bold:'Wer braucht Hilfe?', text:' Ist eine Aufgabe zwei oder mehr Tage überfällig oder ein Schädling notiert, steht es beim Öffnen als erster Vorschlag da.'},
-        {emoji:'🌦️', bold:'Wetter und Beete zusammen:', text:' Lina kennt die Vorhersage für deinen gewählten Ort und was in welchem Beet steht.'},
-        {emoji:'🔒', bold:'Du entscheidest:', text:' keine Fotos, keine Koordinaten — und im Lina-Fenster lässt sich der Einblick ausschalten.'}
-      ],
-      items: [
-        'Ein zweiter Kontextblock für Lina mit eigenem Deckel (1500 Zeichen): Braucht Hilfe · Im Detail · Wetter · Pflanzen · Gärten · Frühere Scans · Funde',
-        'Eine Rechnung für „braucht Hilfe“ — für die Kontextzeile und den ersten Vorschlag',
-        'Schalter im Lina-Fenster (bleibt beim Abmelden), Hinweis im leeren Verlauf',
-        'Datenschutzerklärung (Seite und App): „Fragen an Lina“',
-        'Prüfstand sensor_check: Fall „Lina · Einblick“'
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -82328,7 +82320,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.89';
+var GS_VERSION = 'v33.90';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
