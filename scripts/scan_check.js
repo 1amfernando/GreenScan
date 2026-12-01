@@ -4112,6 +4112,10 @@ const FAELLE = [
     //    ein Name auf -beere/-nuss/-kirsche/-hagebutte oder eine Obst- und Nussgattung — dann muss der Monat in einem Teil der Saison
     //    stehen, der eine Frucht nennt;
     //  · dieselbe Antwort: „Saison bei dir" mit einem Fund dieses Namens in diesem Monat gibt die Marke „sammelbar".
+    //  · Nachlese zu (lb2) (d), Prüfung zu #364: ein UNABHÄNGIGES Frucht-Mass — die Regel oben ist dieselbe Wortliste wie der Code und
+    //    sieht dessen Lücken nicht (Weissdorn: „Marmelade, Tee"). Ein Frucht-, Beeren- oder Nusswort in `desc` ODER `uses` irgendeines
+    //    Eintrags der Art: dann ist der Tag nur erlaubt, wenn die Liste für diesen Monat eine Erntezeit nennt — oder die Art steht
+    //    namentlich mit Grund in AUSNAHME_FRUCHT (gesammelt wird ein anderer Teil, oder die Saison IST die Fruchtzeit).
     name: 'HS6 · „Jetzt sammeln" stellt dieselbe Frage wie „Saison bei dir" — an keinem Tag eine giftige Art, eine mit Giftstufe, ein Doldenblütler oder eine Frucht ausserhalb ihrer Erntezeit',
     lauf: () => {
       if (typeof gsInitSmartSeasonTip !== 'function' || typeof gsSaisonBeiDir !== 'function' || typeof _gsSaisonMarke !== 'function') return { ok: false, warum: 'Saison-Tipp oder „Saison bei dir" fehlt' };
@@ -4125,8 +4129,19 @@ const FAELLE = [
       const frucht = (e) => fruchtWort(e.uses) || ERNTE.test(String(e.season || '')) || /(?:beeren?|nüsse|nuss|kirschen?|hagebutten?)(?:\s*\([^)]*\))?\s*$/i.test(String(e.name || '').trim())
         || GATT.test(String(e.lat || '').trim().split(/\s+/)[0]);
       const T = (j, m, t) => new Date(j, m, t, 12).getTime();
+      // (d) unabhängig: ganze Wörter aus desc/uses, die mit Frucht/Beere/Nuss/Hagebutte beginnen oder enden — ohne „fruchtig",
+      // „Fruchtkörper", „Hülsenfrüchte", „nussig", „Genuss", „Fruchtfolge", „fruchtbar"
+      const AUS_W = /^(?:fruchtig\S*|fruchtkörper\S*|hülsenfrücht\S*|hülsenfrucht\S*|nussig\S*|genuss\S*|genüsse\S*|fruchtfolge\S*|fruchtbar\S*|befrucht\S*)$/;
+      const fruchtW = (t) => String(t || '').toLowerCase().split(/[^a-zäöüß]+/).filter((w) => w && !AUS_W.test(w) && /(?:frucht|früchte|beere|beeren|nuss|nüsse|hagebutte|hagebutten)$|^(?:frucht|früchte|beere|beeren|nuss|nüsse|hagebutt)/.test(w));
+      const AUSNAHME_FRUCHT = {
+        'fortunella margarita': 'Kumquat: die Saison der Liste (Nov–Jan) ist die Fruchtzeit, Zitrusfrüchte reifen im Winter',
+        'galium aparine': 'Klebkraut: gesammelt werden junges Laub und Spitzen; „Früchte als Kaffeeersatz" ist eine Nebennutzung',
+        'geranium pratense': 'Wiesen-Storchschnabel: gesammelt werden junge Blätter; „Storchschnabel-Frucht" beschreibt die Pflanze',
+        'rosa gallica': 'Essigrose: gesammelt werden die Blüten (Sirup, Tee) — die Gattung Rosa ist bewusst keine Fruchtgattung ((lb2))',
+        'arctium lappa': 'Grosse Klette: gesammelt werden Wurzel und Blätter; die „kletternden Früchte" beschreiben die Pflanze',
+      };
       const eM = Date.prototype.getMonth, eT = Date.prototype.getDate, vorher = nameEl.textContent;
-      const z = { sammeln: 0, giftig: [], tox: [], dolde: [], frucht: [], anders: [] }, arten = {};
+      const z = { sammeln: 0, giftig: [], tox: [], dolde: [], frucht: [], fruchtU: [], anders: [] }, arten = {}, ausnahmeGesehen = {};
       try {
         for (let m = 0; m < 12; m++) for (let t = 1; t <= 31; t++) {
           Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; };
@@ -4142,10 +4157,11 @@ const FAELLE = [
           if (gr.some((e) => gsIstGiftig(e))) z.giftig.push(wo);
           if (gr.some((e) => Number(e.tox) > 0)) z.tox.push(wo);
           if (gr.some((e) => /apiaceae|umbellifer/i.test(String(e.fam || '')))) z.dolde.push(wo);
-          if (gr.some(frucht)) {
-            const ernte = [];
-            gr.forEach((e) => String(e.season || '').split(/[,;]/).forEach((teil) => { if (ERNTE.test(teil)) (gsSaisonMonate(teil) || []).forEach((x) => { if (ernte.indexOf(x) < 0) ernte.push(x); }); }));
-            if (ernte.indexOf(m) < 0) z.frucht.push(wo);
+          const ernte = [];
+          gr.forEach((e) => String(e.season || '').split(/[,;]|\s\/\s/).forEach((teil) => { if (ERNTE.test(teil)) (gsSaisonMonate(teil) || []).forEach((x) => { if (ernte.indexOf(x) < 0) ernte.push(x); }); }));
+          if (gr.some(frucht) && ernte.indexOf(m) < 0) z.frucht.push(wo);
+          if (ernte.indexOf(m) < 0 && gr.some((e) => fruchtW(e.desc).length || fruchtW(e.uses).length)) {
+            if (AUSNAHME_FRUCHT[binom(sp.lat)]) ausnahmeGesehen[binom(sp.lat)] = 1; else z.fruchtU.push(wo);
           }
           // dieselbe Antwort: ein Fund dieses Namens in diesem Monat — „Saison bei dir" sagt „sammelbar"
           const sb = gsSaisonBeiDir(m, [{ id: 'hs6', name: teile[0], cat: 'pflanze', date: T(2024, m, 1) }]), e = sb.jetzt[0];
@@ -4158,10 +4174,11 @@ const FAELLE = [
       if (z.tox.length) f.push(z.tox.length + ' Tage eine Art mit Giftstufe: ' + kurz(z.tox));
       if (z.dolde.length) f.push(z.dolde.length + ' Tage ein Doldenblütler: ' + kurz(z.dolde));
       if (z.frucht.length) f.push(z.frucht.length + ' Tage eine Frucht ausserhalb ihrer Erntezeit: ' + kurz(z.frucht));
+      if (z.fruchtU.length) f.push(z.fruchtU.length + ' Tage eine Art mit Frucht-Wort (desc/uses) ausserhalb einer genannten Erntezeit: ' + kurz(z.fruchtU));
       if (z.anders.length) f.push('an ' + z.anders.length + ' Tagen sagt „Saison bei dir" etwas anderes: ' + kurz(z.anders));
       if (z.sammeln < 300) f.push('nur ' + z.sammeln + ' Tage „Jetzt sammeln" — der Fall misst kaum etwas');
       if (f.length) return { ok: false, warum: f.join(' · ') };
-      return { ok: true, info: z.sammeln + ' Sammel-Tipps aus ' + Object.keys(arten).length + ' Arten · keine giftige, keine mit Giftstufe, kein Doldenblütler, keine Frucht ausserhalb ihrer Erntezeit · „Saison bei dir" sagt an jedem dieser Tage „sammelbar"' };
+      return { ok: true, info: z.sammeln + ' Sammel-Tipps aus ' + Object.keys(arten).length + ' Arten · keine giftige, keine mit Giftstufe, kein Doldenblütler, keine Frucht ausserhalb ihrer Erntezeit (auch unabhängig über desc/uses: ' + Object.keys(ausnahmeGesehen).length + ' von ' + Object.keys(AUSNAHME_FRUCHT).length + ' Ausnahmen mit Grund gesehen) · „Saison bei dir" sagt an jedem dieser Tage „sammelbar"' };
     },
   },
   {

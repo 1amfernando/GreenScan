@@ -12,6 +12,46 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-01 Nachlese zu (lb2) - v33.91: „Ernte ab“ nie neben ☠️ oder 🛡️, Weissdorn als Frucht, Doldenblütler auch über die Gattung
+
+**Auftrag:** Prüfung des Koordinators zu #364 ((lb2), Kopf `3d30f05`, 01.12.2026): kein kritischer, kein mittlerer Fund; sechs kleine
+Punkte als eigener Commit im nächsten Paket (ky). Kein neuer KI-Aufruf, kein Server, keine Migration.
+
+**Gebaut** (gemessen am Stand davor, (ky) auf (lb2)):
+- **(a)** „Später“ nannte „Ernte ab …“ auch bei giftigen Fruchtarten — „Eibe Ernte ab September (☠️ giftig)“, „Holunder (Schwarz) Ernte
+  ab August (☠️ giftig)“ —, während der Jetzt-Block die Erntezeit dort unterdrückt. Jetzt nur bei einer Art, die weder giftig noch
+  geschützt ist; sonst das schlichte „ab …“. Die Kornelkirsche bleibt „Ernte ab August“.
+- **(b)** Linas Zeile sagte „1 ältere Eintrag ohne Herkunft“ (nur der Block hatte die Einzahl).
+- **(c)** Weissdorn: „Hahnenfuss-Hagedorn“ und „Echter Weissdorn“ (Marmelade, Tee — kein Frucht-Wort) galten in der Blüte als sammelbar
+  (Startseite 15.4. und 21.5.), der Zweigrifflige Weissdorn derselben Texte als Frucht. Jetzt zählen Crataegus und vorsorglich Sanddorn,
+  Mispel, Quitte, Felsenbirne, Berberitze, Maulbeere, Olive und Feige als Obstgattungen. Wirkung: 3 Weissdorn-Namen verlieren „sammelbar“
+  in der Blüte; 14 weitere Namen sind neu Frucht und waren schon kein Kandidat (Ficus-Zimmerpflanzen, Berberitzen) oder ohne Sammel-Monat
+  (Quitte). Startseite: 2 von 372 Tagen nennen eine andere Art (15.4. Spitzwegerich, 21.5. Immergrüne Rose), weiter 372 Sammel-Tipps aus
+  132 Arten.
+- **(d)** `scan_check` HS6 mass die Frucht mit DERSELBEN Wortliste wie der Code und sah dessen Lücken nicht. Jetzt zusätzlich ein
+  unabhängiges Mass: ein Frucht-, Beeren- oder Nusswort in `desc` oder `uses` irgendeines Eintrags der Art — dann ist ein Tag nur ausserhalb
+  einer genannten Erntezeit erlaubt, wenn die Art namentlich mit Grund ausgenommen ist (5: Kumquat — die Saison ist die Fruchtzeit;
+  Klebkraut, Wiesen-Storchschnabel, Essigrose, Grosse Klette — gesammelt wird ein anderer Teil). Am Stand davor findet es den Weissdorn.
+- **(e)** Die Erntezeit wird auch an „ / “ getrennt: „Mai–Jun / Zapfen: Sep–Okt“ läse sonst die Blüte als Erntezeit. Nur mit Leerraum
+  um den Schrägstrich, damit „Früchte: Sep/Okt“ EIN Teil bleibt (mit `[,;/]` ginge der Oktober verloren). In der Liste steht heute keine
+  Saison mit „/“ — gemessen: 0 von 4'337.
+- **(f)** Doldenblütler auch über die Gattung (`GS_SAISON_DOLDE_GATTUNG`): neun Gattungen tragen an keinem Eintrag eine Familie
+  (Liebstöckel, Hundspetersilie, Kälberkropf, Silge, Hasenohr, Bärenklau, Erdkastanie, Mannstreu, Berle), dazu der Berg-Kümmel in einer
+  sonst erkannten Gattung. 27 Namen sind neu Doldenblütler; 6 waren Kandidaten (Liebstöckel ×3, Erdkastanie, Knolliger Kälberkropf,
+  Berg-Kümmel) und sammelbar in keinem Monat — nur ihre Warntexte hatten das verhindert.
+
+**Prüfstand:** `sensor_check` „Lina 18“ (k) auch Linas Zeile · (ab) Eibe und Holunder ohne „Ernte ab“, die Kornelkirsche mit · (ac) drei
+Weissdorne als Frucht, in der Blüte „nur ansehen“ · (ad) vier Doldenblütler über die Gattung, Bärlauch und Löwenzahn nicht · (ae) die
+Trennung an „ / “ in drei Formen. `scan_check` HS6 mit dem unabhängigen Mass. 10 Gegenproben in Kopien, jede einzeln rot: (a) „Ernte ab“ auch bei giftig/geschützt · (b) „1 ältere Eintrag“ · (c) ohne die Obstgattungen (Lina 18 und HS6) · HS6 ohne die Kumquat-Ausnahme · (e) nur an `[,;]` und an `[,;/]` · (f) nur über `fam` · die Basis `92c3d91` in Lina 18 und HS6; `index.html` und `scan_check.js` danach md5-gleich.
+
+**Brett:** neu `76a4` (die wöchentliche Saison-Mitteilung wählt aus der alten Regel — Paket (ld) nach (lc)), `c819` (der Winter-Pool der
+Startseite), `066b` (`GS_SAMMEL_GEFAHR` kennt „toxisch“ nicht — Bergamotte), `e615` (Frage: ist „Samen“ ein Frucht-Wort?) — alle aus der
+Prüfung des Koordinators; nachgelesen habe ich [1], [3] und [4] im Code bzw. in der Liste, [2] nicht nachgezählt.
+
+**Offen:** brett:2026-12-01-76a4, brett:2026-12-01-c819, brett:2026-12-01-066b, brett:2026-12-01-e615, brett:2026-12-01-ca7b
+**Nicht geprüft:** ob die Saison eines Kumquats wirklich die Fruchtzeit ist (das sagt die Liste nicht ausdrücklich); Weissdorn-Blüten
+(H016, „Tee, Tinktur“) bleiben nicht sammelbar — wie vorher, die Art war über einen anderen Eintrag schon Fruchtart.
+
 ### 2026-11-25 (ky) - v33.91: Lina 19 — die älteren Schreib-Werkzeuge fragen bei zwei gleichnamigen Pflanzen nach und schreiben nach einem Kontowechsel nichts
 
 **Auftrag:** Befund brett:2026-11-25-370c als eigenes kleines Sicherheitspaket (Koordinator, 25.11.2026): `propose_add_plant`,

@@ -251,7 +251,10 @@ Karten (`_gsLinaPflanzenWahl`, `GS_LINA_PFLANZEN_TOOLS`) — mehrdeutig gibt ein
    372 Tage). Eine Fruchtart erkennt `_gsSaisonFruchtEintrag` an fuenf Stellen (Anfang der Verwendung, ein Frucht-Wort irgendwo als
    ganzes Wort, ein Erntewort in der Saison, ein Name auf -beere/-nuss/-kirsche/-hagebutte, eine Obst- oder Nussgattung — nicht
    „-rebe", nicht Rosa); Ginkgo nie (`GS_SAISON_NIE_GATTUNG`, Datenfehler auf dem Brett). „Spaeter" beginnt bei einer Fruchtart mit
-   der ERNTE („Ernte ab …", `abErnte`). *(„Lina 18" (z), (aa); scan_check HS6)*
+   der ERNTE („Ernte ab …", `abErnte`) — seit der Nachlese (v33.91) nie bei einer giftigen oder geschuetzten Art. Doldenbluetler
+   auch ueber die Gattung (`GS_SAISON_DOLDE_GATTUNG`), Weissdorn und die uebrigen Obstgattungen als Frucht. HS6 misst die Frucht
+   UNABHAENGIG (ein Frucht-Wort in desc oder uses, Ausnahmen namentlich mit Grund) — ein Pruefstand mit derselben Wortliste wie der
+   Code sieht dessen Luecken nicht. *(„Lina 18" (z), (aa)–(ae); scan_check HS6)*
 
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 

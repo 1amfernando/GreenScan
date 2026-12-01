@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-01-066b",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "20:03:07",
+  "von": "sitzung/lokal/ky2",
+  "stand": "v33.90",
+  "titel": "Sammel-Prüfung: GS_SAMMEL_GEFAHR kennt „toxisch“ und „phototoxisch“ nicht — die Bergamotte gilt das ganze Jahr als sammelbar",
+  "vorschlag": "„toxisch“ (und damit „phototoxisch“) in GS_SAMMEL_GEFAHR — als eigenes kleines Paket, weil sich _gsSammelSicher dann ändert und die Gartenrezepte sie lesen (sensor_check „Lina 17“ mitmessen). Gehört thematisch zu ca7b.",
+  "beleg": [
+    "Prüfung des Koordinators zu #364 (01.12.2026, Kopf 3d30f05). Hier nachgelesen: GS_SAMMEL_GEFAHR = /gift|tödlich|toedlich|lebensgef|verwechsl/i; BA291 Bergamotte (Citrus bergamia, Saison „Ganzjährig“, essbar, Stufe 0) trägt die Warnung „Haut + Sonne: phototoxisch!“, die damit an _gsSammelSicher vorbeigeht."
+  ],
+  "stichworte": [
+    "sammeln",
+    "artenliste",
+    "_gsSammelSicher",
+    "gartenrezepte"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var GS_SAMMEL_GEFAHR = /gift|tödlich|toedlich|lebensgef|verwechsl/i;"
+    }
+  ]
+}

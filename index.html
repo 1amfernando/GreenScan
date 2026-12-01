@@ -62157,7 +62157,10 @@ var GS_SAISON_ERNTE_TEIL = /frucht|früchte|beere|nüss|nuss|hagebutt|zapfen|sam
 // wegen der BLÜTEN, in der Blütezeit; eine Rose wegen der Hagebutten nennt das Wort (Kletterrose, Rose (Hecken)).
 var GS_SAISON_FRUCHT_WORT = /(?:^|[^\p{L}])(?:früchte|frucht|beeren?|nüsse|nuss|hagebutten?|rosinen)(?![\p{L}])/iu;
 var GS_SAISON_FRUCHT_NAME = /(?:beeren?|nüsse|nuss|kirschen?|hagebutten?)(?:\s*\([^)]*\))?\s*$/i;
-var GS_SAISON_FRUCHT_GATTUNG = /^(?:vaccinium|ribes|rubus|fragaria|prunus|malus|pyrus|vitis|sorbus|corylus|juglans|castanea|ginkgo)$/;
+// Nachlese zu (lb2) (c), Prüfung zu #364: Weissdorn (Crataegus) — „Marmelade, Tee", ohne Frucht-Wort — galt in der Blüte als sammelbar
+// (Startseite „Jetzt sammeln" am 15.4. und 21.5.), der Zweigrifflige Weissdorn derselben Texte als Frucht: zwei Marken. Dazu vorsorglich
+// die übrigen Obst- und Nussgattungen der Liste (Sanddorn, Mispel, Quitte, Felsenbirne, Berberitze, Maulbeere, Olive, Feige).
+var GS_SAISON_FRUCHT_GATTUNG = /^(?:vaccinium|ribes|rubus|fragaria|prunus|malus|pyrus|vitis|sorbus|corylus|juglans|castanea|ginkgo|crataegus|hippophae|mespilus|cydonia|amelanchier|berberis|morus|olea|ficus)$/;
 // (lb) Prüfung zu #363 (4): Ginkgo nie „sammelbar" — die Samen sind roh giftig; der Eintrag BA288 führt ihn als essbar und ohne
 // Giftstufe (ein Datenfehler der Klasse ca7b, Brett). Bis die Liste ihn berichtigt, bleibt die Gattung draussen.
 var GS_SAISON_NIE_GATTUNG = /^ginkgo$/;
@@ -62172,6 +62175,11 @@ window._gsSaisonFruchtEintrag = _gsSaisonFruchtEintrag;
 // (lb) S5: Doldenblütler (Apiaceae) sind nie „sammelbar" — Verwechslung mit Schierling; die Prüfung auf Doppelgänger findet nur,
 // was in der Liste steht, und dort fehlt der Hinweis oft (Brett ca7b)
 var GS_SAISON_DOLDE = /apiaceae|umbellifer/i;
+// Nachlese zu (lb2) (f), Prüfung zu #364: neun Doldenblütler-Gattungen tragen in der Liste an KEINEM Eintrag eine Familie — Liebstöckel,
+// Hundspetersilie, Kälberkropf, Silge, Hasenohr, Bärenklau, Erdkastanie, Mannstreu, Berle —, dazu Arten ohne Familie in einer
+// sonst erkannten Gattung (Berg-Kümmel). Die Gattung zählt deshalb mit: die 32 Gattungen der Liste mit Familie Apiaceae, die neun
+// und die übrigen mitteleuropäischen und Küchen-Doldenblütler (gemessen 01.12.2026).
+var GS_SAISON_DOLDE_GATTUNG = /^(?:aegopodium|aethusa|ammi|anethum|angelica|anthriscus|apium|astrantia|athamanta|berula|bifora|bunium|bupleurum|carum|caucalis|chaerophyllum|cicuta|cnidium|conioselinum|conium|coriandrum|crithmum|cuminum|daucus|eryngium|falcaria|ferula|foeniculum|helosciadium|heracleum|laserpitium|levisticum|ligusticum|meum|molopospermum|myrrhis|oenanthe|orlaya|pastinaca|petroselinum|peucedanum|physospermum|pimpinella|pleurospermum|sanicula|scandix|selinum|seseli|silaum|siler|sium|smyrnium|tordylium|torilis|trinia|turgenia)$/;
 // Prüfung zu #362 (S1): geschützt — `protected` oder eine Schutz-Warnung an einem Eintrag. Die Regel steht seit (lb) bei
 // _gsSammelSicher (_gsEintragGeschuetzt, GS_SAISON_SCHUTZ): der Saison-Tipp der Startseite fragt dieselbe.
 // (kx) Gegenprüfung F2: die Art eines Fundes je NAMEN einmal rechnen. Vorher lief für JEDEN Fund ein Filter über alle Einträge
@@ -62243,7 +62251,7 @@ function _gsFundArtRechnen(roh, nm, m) {
     // – nicht sammeln", „GEFÄHRDET – schonen"). Gemessen: Schlüsselblume, Elsbeere, Wildapfel, Kornblume, Speierling … galten als
     // sammelbar. Eine geschützte Art ist nie sammelbar — dieselbe Regel je Eintrag wie der Saison-Tipp (_gsEintragGeschuetzt).
     var geschuetzt = alle.some(_gsEintragGeschuetzt);
-    var dolde = alle.some(function (e) { return GS_SAISON_DOLDE.test(String(e.fam || '')); });
+    var dolde = alle.some(function (e) { return GS_SAISON_DOLDE.test(String(e.fam || '')) || GS_SAISON_DOLDE_GATTUNG.test(_gsSaisonGattung(e)); });
     var fruchtArt = alle.some(_gsSaisonFruchtEintrag);
     var nie = alle.some(function (e) { return GS_SAISON_NIE_GATTUNG.test(_gsSaisonGattung(e)); });
     // (lb) B1: die Doppelgänger-Prüfung (_gsSammelSicher → gsMatchScanToDb und _gsArtenTreffer je Verwechslungsname) ist teuer —
@@ -62265,7 +62273,9 @@ function _gsFundArtRechnen(roh, nm, m) {
     // „Zirbelnüsse: Sept–Okt"); sonst null (nicht bekannt)
     var ernte = null, ernteTexte = [];
     if (fruchtArt) texte.forEach(function (t) {
-      String(t).split(/[,;]/).forEach(function (teil) {
+      // Nachlese zu (lb2) (e): auch an „ / " — „Mai–Jun / Zapfen: Sep–Okt" läse sonst die Blüte als Erntezeit (in der Liste steht
+      // heute keine Saison mit „/"); „Früchte: Sep/Okt" ohne Leerraum bleibt EIN Teil
+      String(t).split(/[,;]|\s\/\s/).forEach(function (teil) {
         if (!GS_SAISON_ERNTE_TEIL.test(teil)) return;
         var mo = gsSaisonMonate(teil); if (!mo) return;
         ernte = ernte || []; mo.forEach(function (x) { if (ernte.indexOf(x) < 0) ernte.push(x); });
@@ -62374,7 +62384,9 @@ function gsSaisonBeiDir(monat, liste) {
         // Prüfung zu #363 (3): bei einer Fruchtart mit Erntezeit beginnt „Später" mit der ERNTE — der Beginn ihrer Saison ist oft
         // die Blüte. Gemessen am Kopf 121d68b: „Kornelkirsche ab Januar (sammelbar)" (Früchte Aug–Sep), „Rose (Hecken) ab Juni"
         // (Hagebutten Sep–Okt), „Walnuss ab April" (Nüsse Sep–Okt) — im Block als ✅ sammelbar.
-        var abMonate = (e.fruchtArt && a.ernte && a.ernte.length) ? a.ernte : mm;
+        // Nachlese zu (lb2) (a), Prüfung zu #364: nie bei einer giftigen oder geschützten Art — „Eibe Ernte ab September (☠️ giftig)",
+        // „Holunder (Schwarz) Ernte ab August (☠️ giftig)"; der Jetzt-Block nennt die Erntezeit dort auch nicht. Dann das schlichte „ab …"
+        var abMonate = (e.fruchtArt && !e.giftig && !e.geschuetzt && a.ernte && a.ernte.length) ? a.ernte : mm;
         for (var k = 1; k <= 12; k++) { var m2 = (jm + k) % 12; if (abMonate.indexOf(m2) >= 0) { e.ab = m2; break; } }
         e.abErnte = abMonate !== mm;
         aus.spaeter.push(e);
@@ -94792,7 +94804,7 @@ function _gsLinaSaisonZeile(frage) {
     var osg = s.ohneSaisonArten.filter(function (e) { return e.giftig; });
     nb.push(s.ohneSaison + (s.ohneSaison === 1 ? ' Art' : ' Arten') + ' ohne Saisonangabe' + (osg.length ? ' (giftig: ' + giftListe(osg) + ')' : ''));
   }
-  if (s.ohneHerkunft) nb.push(s.ohneHerkunft + ' ältere ' + (s.ohneHerkunft === 1 ? 'Eintrag' : 'Einträge') + ' ohne Herkunft');
+  if (s.ohneHerkunft) nb.push(s.ohneHerkunft + (s.ohneHerkunft === 1 ? ' älterer Eintrag' : ' ältere Einträge') + ' ohne Herkunft');   // Nachlese zu (lb2) (b)
   if (nb.length) teile.push('Nicht bekannt: ' + nb.join(', ') + '.');
   return teile.join(' ');
 }

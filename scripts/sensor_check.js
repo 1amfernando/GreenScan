@@ -5899,7 +5899,10 @@ const FAELLE = [
         if (sK.ohneHerkunft !== 1 || nam(sK.jetzt).indexOf('Steinpilz') >= 0) klagen.push('(k) ein Cloud-Eintrag ohne user_id zählt als eigener Fund: ' + JSON.stringify({ oh: sK.ohneHerkunft, j: nam(sK.jetzt) }));
         // Prüfung zu #363 (7): EIN Eintrag steht in der Einzahl da
         { const kb = document.createElement('div'); kb.innerHTML = _gsMyFindsSaisonHtml();
-          if (kb.textContent.indexOf('1 älterer Eintrag ohne Herkunft') < 0 || /1 ältere Einträge/.test(kb.textContent)) klagen.push('(k) der Block sagt nicht „1 älterer Eintrag ohne Herkunft": ' + kb.textContent.slice(-200)); }
+          if (kb.textContent.indexOf('1 älterer Eintrag ohne Herkunft') < 0 || /1 ältere Einträge/.test(kb.textContent)) klagen.push('(k) der Block sagt nicht „1 älterer Eintrag ohne Herkunft": ' + kb.textContent.slice(-200));
+          // Nachlese zu (lb2) (b), Prüfung zu #364: Linas Zeile ebenso — dort stand „1 ältere Eintrag"
+          const zKe = _gsLinaSaisonZeile();
+          if (zKe.indexOf('1 älterer Eintrag ohne Herkunft') < 0 || /1 ältere Eintr/.test(zKe)) klagen.push('(k) Linas Zeile sagt nicht „1 älterer Eintrag ohne Herkunft": ' + zKe.slice(-200)); }
         if (nam(sK.spaeter).indexOf('Bärlauch') < 0) klagen.push('(k) ein hier angelegter, hochgeladener Fund (eigene Id, cloud_id) zählt nicht mehr als eigener: ' + JSON.stringify(nam(sK.spaeter)));
         if (sK.ohneDatum !== 2) klagen.push('(k) ' + sK.ohneDatum + ' Funde ohne Datum statt 2 (2030 und true)');
         const bbK = sK.jetzt.concat(sK.spaeter).find(e => e.name === 'Brombeere') || {};
@@ -6104,6 +6107,51 @@ const FAELLE = [
           const mkAa = (n, m) => { const s = gsSaisonBeiDir(m, [{ id: 'L18AA', name: n, cat: 'pflanze' }]); const e = s.jetzt[0]; return e ? _gsSaisonMarke(e).k : 'nicht jetzt'; };
           [['Scharlach-Johannisbeere', 2], ['Preiselbeere', 7], ['Moosbeere', 6], ['Kletterrose', 5], ['Gewöhnliche Weinrebe', 6], ['Ginkgo', 5]].forEach(([n, m]) => { const k = mkAa(n, m); if (k !== 'ansehen') klagen.push('(aa) „' + n + '" im Monat ' + (m + 1) + ': ' + k + ' statt nur ansehen'); });
           if (mkAa('Scharlach-Johannisbeere', 6) !== 'sammelbar') klagen.push('(aa) die Scharlach-Johannisbeere ist auch in ihrer Erntezeit (Juli) nicht sammelbar — die Regel nimmt zu viel weg'); }
+
+        // ── (ab) Nachlese zu (lb2) (a), Prüfung zu #364: „Ernte ab …" nie bei einer giftigen oder geschützten Fruchtart — der Jetzt-Block
+        //     nennt die Erntezeit dort auch nicht. Gemessen auf v33.90 im Dezember: „Eibe Ernte ab September (☠️ giftig)", „Holunder
+        //     (Schwarz) Ernte ab August (☠️ giftig)". Gegenrichtung: die Kornelkirsche bleibt „Ernte ab August".
+        { const gmAb = Date.prototype.getMonth;
+          try {
+            Date.prototype.getMonth = function () { return 11; };
+            window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000;
+            setze([{ id: 'L18AB1', name: 'Eibe', cat: 'baum' }, { id: 'L18AB2', name: 'Holunder (Schwarz)', cat: 'baum' }, { id: 'L18AB3', name: 'Kornelkirsche', cat: 'baum' }]);
+            const sAb = gsSaisonBeiDir();
+            ['Eibe', 'Holunder (Schwarz)'].forEach(n => { const e = sAb.spaeter.find(x => x.name === n); if (!e) klagen.push('(ab) „' + n + '" steht nicht unter „Später" — der Fall misst nichts'); else if (!e.giftig && !e.geschuetzt) klagen.push('(ab) „' + n + '" ist weder giftig noch geschützt — der Fall misst nichts'); else if (e.abErnte) klagen.push('(ab) „' + n + '" bekommt „Ernte ab"'); });
+            const abB = document.createElement('div'); abB.innerHTML = _gsMyFindsSaisonHtml();
+            const fAb = (abB.querySelector('[data-saison-fuss]') || {}).textContent || '', zAb = _gsLinaSaisonZeile();
+            if (/Eibe Ernte ab|Holunder \(Schwarz\) Ernte ab/.test(fAb) || !/Eibe ab /.test(fAb)) klagen.push('(ab) Block im Dezember: ' + fAb.slice(0, 240));
+            if (/Eibe Ernte ab|Holunder \(Schwarz\) Ernte ab/.test(zAb) || !/Eibe ab /.test(zAb)) klagen.push('(ab) Linas Zeile im Dezember: ' + zAb.slice(0, 300));
+            if (fAb.indexOf('Kornelkirsche Ernte ab August') < 0) klagen.push('(ab) die Kornelkirsche verliert „Ernte ab August" — die Regel nimmt zu viel weg: ' + fAb.slice(0, 240));
+          } finally { Date.prototype.getMonth = gmAb; } }
+
+        // ── (ac) Nachlese zu (lb2) (c): Weissdorn (Crataegus) ist eine Fruchtart über die Gattung. Gemessen auf v33.90: „Hahnenfuss-Hagedorn"
+        //     und „Echter Weissdorn" (Marmelade, Tee — kein Frucht-Wort) galten in der Blüte als sammelbar (Startseite 15.4. und 21.5.), der
+        //     Zweigrifflige Weissdorn derselben Texte als Frucht: zwei Marken für dieselben Sätze
+        { window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000;
+          const mkAc = (n, m) => { const s = gsSaisonBeiDir(m, [{ id: 'L18AC', name: n, cat: 'pflanze' }]); const e = s.jetzt[0]; return e ? _gsSaisonMarke(e).k : 'nicht jetzt'; };
+          ['Hahnenfuss-Hagedorn', 'Echter Weissdorn', 'Zweigriffiger Weissdorn'].forEach(n => { const a = _gsFundArt({ name: n }); if (!a.binom) klagen.push('(ac) „' + n + '" ohne Art — der Fall misst nichts'); else if (!a.fruchtArt) klagen.push('(ac) „' + n + '" gilt nicht als Fruchtart'); });
+          [['Hahnenfuss-Hagedorn', 3], ['Hahnenfuss-Hagedorn', 4], ['Echter Weissdorn', 3], ['Zweigriffiger Weissdorn', 3]].forEach(([n, m]) => { const k = mkAc(n, m); if (k !== 'ansehen') klagen.push('(ac) „' + n + '" im Monat ' + (m + 1) + ': ' + k + ' statt „nur ansehen" (Blüte)'); }); }
+
+        // ── (ad) Nachlese zu (lb2) (f): Doldenblütler auch über die Gattung — neun Gattungen tragen in der Liste an keinem Eintrag eine Familie.
+        //     Gemessen auf v33.90: diese vier waren Kandidaten (nur ihre Warntexte verhinderten „sammelbar"). Gegenrichtung: Bärlauch und
+        //     Löwenzahn sind keine Doldenblütler.
+        { window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000;
+          ['Liebstöckel', 'Erdkastanie', 'Knolliger Kälberkropf', 'Berg-Kümmel'].forEach(n => { const a = _gsFundArt({ name: n }); if (!a.binom) klagen.push('(ad) „' + n + '" ohne Art — der Fall misst nichts'); else if (!a.dolde || a.kandidat) klagen.push('(ad) „' + n + '": Doldenblütler ' + a.dolde + ', Kandidat ' + a.kandidat); });
+          ['Bärlauch', 'Löwenzahn'].forEach(n => { const a = _gsFundArt({ name: n }); if (!a.binom) klagen.push('(ad) „' + n + '" ohne Art — der Fall misst nichts'); else if (a.dolde) klagen.push('(ad) „' + n + '" gilt als Doldenblütler'); }); }
+
+        // ── (ae) Nachlese zu (lb2) (e): die Erntezeit auch an „ / " getrennt — „April–Mai / Nüsse: Sept–Okt" ist nicht April–Okt; „Nüsse:
+        //     Sept/Okt" ohne Leerraum bleibt EIN Teil. In der Liste steht heute keine Saison mit „/" — der Fall leiht sich die Walnuss.
+        { const wn = DB.filter(e => e && e.name === 'Walnuss'), vorS = wn.map(e => e.season);
+          try {
+            if (!wn.length) klagen.push('(ae) keine „Walnuss" — der Fall misst nichts');
+            [['April–Mai / Nüsse: Sept–Okt', [8, 9]], ['Nüsse: Sept/Okt', [8, 9]], ['April–Mai, Nüsse: Sept–Okt', [8, 9]]].forEach(([saison, soll]) => {
+              wn.forEach(e => { e.season = saison; });
+              window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000;
+              const a = _gsFundArt({ name: 'Walnuss' });
+              if (JSON.stringify(a.ernte) !== JSON.stringify(soll)) klagen.push('(ae) „' + saison + '" → Erntezeit ' + JSON.stringify(a.ernte) + ' statt ' + JSON.stringify(soll));
+            });
+          } finally { wn.forEach((e, i) => { e.season = vorS[i]; }); window._gsLookalikeStand = (window._gsLookalikeStand || 0) + 1000; } }
 
         setze(grund);
 
