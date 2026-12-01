@@ -30,6 +30,25 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.70', date: '24.11.2026',
+      headline: 'Lina kennt deinen Garten beim Namen',
+      summary: 'Lina · Einblick (Punkt 8). Bis v33.69 sah Lina von den Pflanzen nur die Zahl und die Namen mit einer fälligen Aufgabe — keine Gärten, kein Tagebuch, kein Wetter, keine Fundorte. Jetzt gibt es einen zweiten Kontextblock (gsLinaEinblick) mit eigenem Deckel: wer Hilfe braucht (gerechnet aus überfälligen Aufgaben und notierten Schädlingen), die Pflanze aus der Frage im Detail, das Wetter am gewählten Ort, alle Pflanzen und Beete beim Namen, frühere Scans und Karten-Funde. Keine Fotos, keine Koordinaten; abschaltbar im Lina-Fenster. Beide Datenschutztexte nennen es.',
+      user_summary: 'Lina weiss jetzt, welche Pflanzen und Beete du hast, wie das Wetter an deinem Ort wird und welche Pflanze gerade Hilfe braucht — und antwortet darauf, statt allgemein.',
+      user_items: [
+        {emoji:'🪴', bold:'Frag nach einer bestimmten Pflanze:', text:' Lina sieht ihre Aufgaben, die letzten Tagebuch-Einträge und deine Notiz.'},
+        {emoji:'🆘', bold:'Wer braucht Hilfe?', text:' Ist eine Aufgabe zwei oder mehr Tage überfällig oder ein Schädling notiert, steht es beim Öffnen als erster Vorschlag da.'},
+        {emoji:'🌦️', bold:'Wetter und Beete zusammen:', text:' Lina kennt die Vorhersage für deinen gewählten Ort und was in welchem Beet steht.'},
+        {emoji:'🔒', bold:'Du entscheidest:', text:' keine Fotos, keine Koordinaten — und im Lina-Fenster lässt sich der Einblick ausschalten.'}
+      ],
+      items: [
+        'Ein zweiter Kontextblock für Lina mit eigenem Deckel (1500 Zeichen): Braucht Hilfe · Im Detail · Wetter · Pflanzen · Gärten · Frühere Scans · Funde',
+        'Eine Rechnung für „braucht Hilfe“ — für die Kontextzeile und den ersten Vorschlag',
+        'Schalter im Lina-Fenster (bleibt beim Abmelden), Hinweis im leeren Verlauf',
+        'Datenschutzerklärung (Seite und App): „Fragen an Lina“',
+        'Prüfstand sensor_check: Fall „Lina · Einblick“'
+      ]
+  },
+  {
     v: 'v33.69', date: '24.11.2026',
       headline: 'Gelöscht bleibt gelöscht — und der Abgleich mischt, statt zu ersetzen',
       summary: 'Nachzug zu v33.68 aus der Schlussprüfung des zusammengeführten Diffs: vier Funde im Abgleich zwischen Gerät und Cloud, alle behoben. Einer war durch v33.68 selbst entstanden — die neue Zusammenführung je Eintrag holte einen ohne Empfang gelöschten Garten-Plan oder Track aus der Cloud zurück. Pläne und Tracks bekommen deshalb eine Löschmarke. Dazu drei ältere Lücken an derselben Stelle: ein frisch angemeldetes Gerät konnte Favoriten und Stimmen der Cloud ersetzen, Punkte wurden nach einem Start ohne Empfang doppelt gezählt, und ein beim Start nicht lesbares Profil blieb die ganze Sitzung ungelesen.',

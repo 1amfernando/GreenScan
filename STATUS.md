@@ -4,13 +4,57 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-01 · **Branch**: `main` · **Version**: `v33.89` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-01 · **Branch**: `main` · **Version**: `v33.90` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
 ## 0 · Daily-/Weekly-/Monthly-Routine-Eintraege (neueste zuerst)
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
+
+### 2026-12-01 (lb2) - v33.90: „Jetzt sammeln“ stellt dieselbe Frage wie „Saison bei dir“ — Früchte an fünf Stellen erkannt, „Später“ ab der Ernte
+
+**Auftrag:** Die Punkte (3), (4), (5) und (7) der Prüfung des Koordinators zu #363 ((lb), Kopf 121d68b, 01.12.2026), auf seinen Wunsch
+als eigenes Paket nach dem Merge von #363: sie sind vorbestehend (main d6a39db hat sie genauso), und (5) bekommt so eine eigene Prüfung
+(Jahreslauf, Hold-out). Gestapelt auf #363; der Bump steht im eigenen Commit. Kein neuer KI-Aufruf, kein Server, keine Migration;
+`_gsLinaSicherheit` und `_gsSammelSicher` sind unverändert.
+
+**Gebaut:**
+- **(5) „Jetzt sammeln" stellt dieselbe Frage wie „Saison bei dir".** `gsInitSmartSeasonTip` fragt `_gsFundArt` und
+  `_gsSaisonMarke(_gsSaisonEintrag(…))` — `_gsSaisonEintrag` baut den Eintrag einer Art in einem Monat an EINER Stelle, für beide.
+  Die Schutz-Frage (`_gsArtGeschuetzt`) bleibt vorn: sie liest den Eintrag selbst (HS5, Draht).
+- **(3) „Später" beginnt bei einer Fruchtart mit der Ernte** („Ernte ab …", `abErnte`): vorher „Kornelkirsche ab Januar (sammelbar)"
+  (Früchte Aug–Sep), „Rose (Hecken) ab Juni" (Hagebutten Sep–Okt), „Walnuss ab April" (Nüsse Sep–Okt) — im Block als ✅.
+- **(4) Fruchtarten an fünf Stellen erkannt** (`_gsSaisonFruchtEintrag`): Anfang der Verwendung (wie bisher), ein Frucht-Wort an
+  irgendeiner Stelle als ganzes Wort (`GS_SAISON_FRUCHT_WORT` — „Hülsenfrüchte" beim Bohnenkraut und „nussig" beim Schaumkraut zählen
+  nicht), ein Erntewort in der Saison, ein Name auf -beere, -nuss, -kirsche oder -hagebutte (`GS_SAISON_FRUCHT_NAME`), eine Obst- oder
+  Nussgattung (`GS_SAISON_FRUCHT_GATTUNG`, mit Castanea). Bewusst NICHT „-rebe" (die Gundelrebe ist ein Kraut, die Waldrebe giftig; die
+  Weinrebe kommt über die Gattung) und NICHT die Gattung Rosa (Edelrose, Essigrose, Duft-Rose und Mini-Rose sammelt man wegen der
+  Blüten in der Blütezeit; eine Rose wegen der Hagebutten nennt das Wort — Kletterrose, Rose (Hecken)). Ginkgo nie sammelbar
+  (`GS_SAISON_NIE_GATTUNG`; der Eintrag BA288 führt keine Giftstufe — brett:2026-12-01-a3c5). Der tote Zweig `e.cat === 'frucht'` ist weg.
+- **(7)** „1 älterer Eintrag ohne Herkunft" in der Einzahl; der Block-Fuss sagt wie Linas Zeile, dass unter den Funden ohne Art ein
+  giftiger Name steht. Aufs Brett statt in dieses Paket: die Frage-Regel (f2b1), die Umschrift ae/oe/ue (8a56), die Ein-Wort-Sätze
+  ohne Übersetzung (ff5e).
+
+**Gemessen:**
+- (5) über 372 Tage am Kopf 121d68b, mit dem eigenen Massstab von HS6: 3 Tage eine giftige Art (24.2. Huflattich-Tee; 5.5. und 30.5.
+  Traubenkirsche), 17 eine mit Giftstufe (Waldmeister, Wald-Sauerklee …), 2 ein Doldenblütler (9.7. Anis, 23.8. Fenchel), 95 eine
+  Frucht ausserhalb ihrer Erntezeit (Hasel im Januar, Schlehe in der Blüte), an 133 Tagen sagte „Saison bei dir" zur selben Art etwas
+  anderes. Jetzt überall 0, weiter 372 Sammel-Tipps (aus 132 statt 181 Arten). Preis: der erste Tipp baut den Namen-Index der
+  Artenliste — 10 → 38 ms bei 4-facher Drosselung, einmal; Lina nimmt danach denselben Index.
+- (4) „sammelbar" ändert sich bei 10 Namen (Scharlach-Johannisbeere, Preiselbeere ×2, Moosbeere ×3, Weinrebe, Kletterrose,
+  Mandelbaum ×2), dazu Ginkgo (kein Kandidat mehr); 64 weitere Namen sind neu als Frucht erkannt und waren schon kein Kandidat.
+
+**Prüfstand:** `sensor_check` „Lina 18" (z) Dezember und März · (aa) die sechs Namen, Ginkgo nie, Gundelrebe, Bohnenkraut und Edelrose
+keine Frucht, die Blütezeit nie, die Erntezeit schon · (k)/(s) für (7); `scan_check` **HS6** (neu, 372 Tage, eigener Massstab je Art,
+und dieselbe Antwort wie „Saison bei dir"). **Gegenproben** in Kopien, jede einzeln rot mit dem erwarteten Satz, `index.html` danach
+md5-gleich: „Später" ab der Saison · Frucht nur am Anfang · Ginkgo erlaubt · „-rebe" · Gattung Rosa · Frucht-Wort als Wortteil ·
+„1 ältere Einträge" · Block-Fuss ohne giftigen Namen · der Tipp mit der alten Frage · der Tipp ohne Erntezeit · die Basis 121d68b (HS6).
+
+**Offen:** brett:2026-12-01-36ab, brett:2026-12-01-ca7b, brett:2026-12-01-2936, brett:2026-12-01-a3c5, brett:2026-12-01-f2b1, brett:2026-12-01-8a56, brett:2026-12-01-ff5e
+**Nicht geprüft:** echte KI-Antworten (gestellt); ob eine Fruchtart mit Erntezeit wirklich nur dann reif ist (das sagt die Liste);
+eine Rose, deren Hagebutten die Verwendung nicht nennt; ein echtes Telefon (die Drosselung ist eine Näherung), Safari, Firefox und
+die Android-Hülle.
 
 ### 2026-12-01 (lb) - v33.89: Lina 18, Prüfung zu #362 — Früchte nur in ihrer Erntezeit, Doldenblütler nie sammelbar, schnell bei vielen Funden, „Jetzt sammeln“ ohne geschützte Art
 
@@ -18722,9 +18766,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.89` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.88) · SW-Cache `gs-v33.89` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.90` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.89) · SW-Cache `gs-v33.90` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **106'336 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.89; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.69).
+- **Frontend:** `index.html` **106'387 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.90; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.70).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

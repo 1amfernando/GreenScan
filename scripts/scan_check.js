@@ -4101,6 +4101,70 @@ const FAELLE = [
     },
   },
   {
+    // Prüfung zu #363 (5): „Jetzt sammeln" auf der Startseite stellt DIESELBE Frage wie „Saison bei dir" (Lina 18) — die Art des
+    // Namens und ihre Marke. Gemessen über 372 Tage am Kopf 121d68b mit dem eigenen Massstab unten: an 3 Tagen eine giftige Art
+    // (24.2. Huflattich-Tee, 5.5. und 30.5. Traubenkirsche), an 17 eine mit Giftstufe (Waldmeister, Wald-Sauerklee …), an 2 ein
+    // Doldenblütler (9.7. Anis, 23.8. Fenchel), an 95 eine Frucht ausserhalb ihrer Erntezeit (Hasel im Januar, Schlehe in der
+    // Blüte) — und an 133 Tagen sagte „Saison bei dir" zur selben Art in diesem Monat etwas anderes als „sammelbar".
+    // Der eigene Massstab, je ART (ein Eintrag mit demselben Binom oder Namen):
+    //  · giftig: gsIstGiftig an einem Eintrag · Giftstufe: tox > 0 an einem Eintrag · Doldenblütler: Familie Apiaceae;
+    //  · Frucht: ein Frucht-Wort IRGENDWO in der Verwendung (ohne „Hülsenfrüchte", „nussig", „Genuss"), ein Erntewort in der Saison,
+    //    ein Name auf -beere/-nuss/-kirsche/-hagebutte oder eine Obst- und Nussgattung — dann muss der Monat in einem Teil der Saison
+    //    stehen, der eine Frucht nennt;
+    //  · dieselbe Antwort: „Saison bei dir" mit einem Fund dieses Namens in diesem Monat gibt die Marke „sammelbar".
+    name: 'HS6 · „Jetzt sammeln" stellt dieselbe Frage wie „Saison bei dir" — an keinem Tag eine giftige Art, eine mit Giftstufe, ein Doldenblütler oder eine Frucht ausserhalb ihrer Erntezeit',
+    lauf: () => {
+      if (typeof gsInitSmartSeasonTip !== 'function' || typeof gsSaisonBeiDir !== 'function' || typeof _gsSaisonMarke !== 'function') return { ok: false, warum: 'Saison-Tipp oder „Saison bei dir" fehlt' };
+      const nameEl = document.getElementById('season-tip-name'), kopfEl = document.getElementById('season-tip-kopf');
+      if (!nameEl) return { ok: false, warum: '#season-tip-name fehlt — der Fall misst nichts' };
+      const binom = (lat) => String(lat || '').trim().split(/\s+/).slice(0, 2).join(' ').toLowerCase();
+      const klein = (x) => String(x || '').trim().toLowerCase();
+      const ERNTE = /frucht|früchte|beere|nüss|nuss|hagebutt|zapfen|samen|ernte/i;
+      const GATT = /^(?:vaccinium|ribes|rubus|fragaria|prunus|malus|pyrus|vitis|sorbus|corylus|juglans|ginkgo|castanea)$/i;
+      const fruchtWort = (u) => /beer|frucht|früchte|nuss|nüsse|hagebutt|rosine/.test(String(u || '').toLowerCase().replace(/hülsenfrücht\S*|nussig\S*|genuss\S*/g, ' '));
+      const frucht = (e) => fruchtWort(e.uses) || ERNTE.test(String(e.season || '')) || /(?:beeren?|nüsse|nuss|kirschen?|hagebutten?)(?:\s*\([^)]*\))?\s*$/i.test(String(e.name || '').trim())
+        || GATT.test(String(e.lat || '').trim().split(/\s+/)[0]);
+      const T = (j, m, t) => new Date(j, m, t, 12).getTime();
+      const eM = Date.prototype.getMonth, eT = Date.prototype.getDate, vorher = nameEl.textContent;
+      const z = { sammeln: 0, giftig: [], tox: [], dolde: [], frucht: [], anders: [] }, arten = {};
+      try {
+        for (let m = 0; m < 12; m++) for (let t = 1; t <= 31; t++) {
+          Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; };
+          nameEl.textContent = ''; gsInitSmartSeasonTip();
+          const name = nameEl.textContent.trim(), kopf = (kopfEl && kopfEl.textContent) || '';
+          if (!name || !/sammeln/i.test(kopf)) continue;
+          z.sammeln++;
+          const teile = name.split(' · '), sp = DB.find((s) => s && s.name === teile[0] && (teile.length < 2 || s.lat === teile[1]));
+          const wo = t + '.' + (m + 1) + '. ' + teile[0];
+          if (!sp) { z.anders.push(wo + ' (keine Art der Liste)'); continue; }
+          arten[sp.name] = 1;
+          const gr = DB.filter((e) => e && ((binom(sp.lat).indexOf(' ') > 0 && binom(e.lat) === binom(sp.lat)) || klein(e.name) === klein(sp.name)));
+          if (gr.some((e) => gsIstGiftig(e))) z.giftig.push(wo);
+          if (gr.some((e) => Number(e.tox) > 0)) z.tox.push(wo);
+          if (gr.some((e) => /apiaceae|umbellifer/i.test(String(e.fam || '')))) z.dolde.push(wo);
+          if (gr.some(frucht)) {
+            const ernte = [];
+            gr.forEach((e) => String(e.season || '').split(/[,;]/).forEach((teil) => { if (ERNTE.test(teil)) (gsSaisonMonate(teil) || []).forEach((x) => { if (ernte.indexOf(x) < 0) ernte.push(x); }); }));
+            if (ernte.indexOf(m) < 0) z.frucht.push(wo);
+          }
+          // dieselbe Antwort: ein Fund dieses Namens in diesem Monat — „Saison bei dir" sagt „sammelbar"
+          const sb = gsSaisonBeiDir(m, [{ id: 'hs6', name: teile[0], cat: 'pflanze', date: T(2024, m, 1) }]), e = sb.jetzt[0];
+          if (!e || _gsSaisonMarke(e).k !== 'sammelbar') z.anders.push(wo + ' (' + (e ? _gsSaisonMarke(e).k : 'nicht jetzt') + ')');
+        }
+      } finally { Date.prototype.getMonth = eM; Date.prototype.getDate = eT; nameEl.textContent = vorher; }
+      try { gsInitSmartSeasonTip(); } catch (_) {}   // wieder auf den echten Tag
+      const f = [], kurz = (l) => l.slice(0, 4).join(' | ');
+      if (z.giftig.length) f.push(z.giftig.length + ' Tage eine giftige Art: ' + kurz(z.giftig));
+      if (z.tox.length) f.push(z.tox.length + ' Tage eine Art mit Giftstufe: ' + kurz(z.tox));
+      if (z.dolde.length) f.push(z.dolde.length + ' Tage ein Doldenblütler: ' + kurz(z.dolde));
+      if (z.frucht.length) f.push(z.frucht.length + ' Tage eine Frucht ausserhalb ihrer Erntezeit: ' + kurz(z.frucht));
+      if (z.anders.length) f.push('an ' + z.anders.length + ' Tagen sagt „Saison bei dir" etwas anderes: ' + kurz(z.anders));
+      if (z.sammeln < 300) f.push('nur ' + z.sammeln + ' Tage „Jetzt sammeln" — der Fall misst kaum etwas');
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: z.sammeln + ' Sammel-Tipps aus ' + Object.keys(arten).length + ' Arten · keine giftige, keine mit Giftstufe, kein Doldenblütler, keine Frucht ausserhalb ihrer Erntezeit · „Saison bei dir" sagt an jedem dieser Tage „sammelbar"' };
+    },
+  },
+  {
     // Gegnerische Prüfung (16.11.2026): ohne Artenliste versucht es der Saison-Tipp 40 × alle 800 ms
     // und gibt dann auf. Kam die Liste erst danach (zweiter Ladeversuch über 32 s), zeichnete
     // gsArtenNachgeladen nur den Tagesplan neu — die Saison-Karte blieb leer, bis zum nächsten Weg auf

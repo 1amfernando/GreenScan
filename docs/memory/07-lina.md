@@ -240,6 +240,12 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
    Pflanzen — der Merker `_gsFundArtMerker` haengt nicht an der Person, und `gsOnLogout` leert ihn (er traegt die getippten
    Fundnamen). „+N weitere (davon …)" zaehlt JEDE Art: was nur die Doppelgaenger-Pruefung entscheiden koennte, heisst „ohne
    Sammelzusage" — die Teile ergeben das Ganze, und gepruefte werden nur gezeigte Arten (auch im Block). *(„Lina 18" (x), (y), (f))*
+8. **Seit (lb2):** „Ist diese Art JETZT sammelbar?" hat EINE Antwort fuer „Saison bei dir" und den Saison-Tipp der Startseite:
+   `_gsSaisonMarke(_gsSaisonEintrag(_gsFundArt({ name }), monat))` — der Tipp stellt keine zweite Frage daneben (`scan_check` HS6,
+   372 Tage). Eine Fruchtart erkennt `_gsSaisonFruchtEintrag` an fuenf Stellen (Anfang der Verwendung, ein Frucht-Wort irgendwo als
+   ganzes Wort, ein Erntewort in der Saison, ein Name auf -beere/-nuss/-kirsche/-hagebutte, eine Obst- oder Nussgattung — nicht
+   „-rebe", nicht Rosa); Ginkgo nie (`GS_SAISON_NIE_GATTUNG`, Datenfehler auf dem Brett). „Spaeter" beginnt bei einer Fruchtart mit
+   der ERNTE („Ernte ab …", `abErnte`). *(„Lina 18" (z), (aa); scan_check HS6)*
 
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 

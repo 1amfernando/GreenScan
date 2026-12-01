@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3136 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.89.20261201">
+<meta name="app-version" content="33.90.20261201">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -21611,11 +21611,20 @@ function gsInitSmartSeasonTip() {
   // Gemessen über 372 Tage: an 2 Tagen stand eine geschützte Art unter „Jetzt sammeln" (20.4. Wildapfel,
   // 7.7. Kornblume); im Pool stehen mehr (Schlüsselblume, Speierling, Elsbeere, Wildbirne …), der Tag
   // trifft sie nur nicht. Die Schutz-Frage zuerst — sie kostet nichts, die Doppelgänger-Prüfung viel.
+  // Prüfung zu #363 (5): „Jetzt sammeln" stellt DIESELBE Frage wie „Saison bei dir" — die Art des Namens (_gsFundArt: essbar an
+  // jedem Eintrag und ohne Giftstufe, kein Pilz, nicht geschützt, kein Doldenblütler, eine Frucht nur in ihrer Erntezeit) und die
+  // Marke (_gsSaisonMarke über _gsSaisonEintrag), die zuletzt die Doppelgänger prüft. Gemessen über 372 Tage am Kopf 121d68b:
+  // an 3 Tagen eine giftige Art (Huflattich-Tee, zweimal die Traubenkirsche), an 11 eine mit Giftstufe, an 2 ein Doldenblütler
+  // (Anis, Fenchel), an 87 eine Frucht ausserhalb ihrer Erntezeit (Hasel im Januar, Schlehe in der Blüte); an 59 Tagen
+  // widersprach die Startseite der Marke in „Saison bei dir". Die Schutz-Frage bleibt vorn — sie liest den Eintrag selbst.
   var h = new Date().getDate() * 13;
   var pick = null, darfSammeln = false;
   for (var _i = 0; _i < essbar.length; _i++) {
     var _k = essbar[(h + _i) % essbar.length];
-    if (!_gsArtGeschuetzt(_k) && _gsSammelSicher(_k)) { pick = _k; darfSammeln = true; break; }
+    if (_gsArtGeschuetzt(_k)) continue;
+    var _a = _gsFundArt({ name: _k.name });
+    if (!_a || !_a.binom || !_a.kandidat) continue;
+    if (_gsSaisonMarke(_gsSaisonEintrag(_a, month), false).k === 'sammelbar') { pick = _k; darfSammeln = true; break; }
   }
   if (!pick) {
     var natur = inSeason.filter(function (s) { return !_gsIstPilz(s); });
@@ -62138,6 +62147,28 @@ var GS_SAISON_BLOCK_MAX = 8;   // (lb) B5: Arten im Block „Jetzt bei dir in Sa
 // von 4'342 Angaben. „Sammelbar" gilt bei ihr nur in einer ERNTEZEIT, die die Liste ausdrücklich nennt (GS_SAISON_ERNTE_TEIL).
 var GS_SAISON_FRUCHT = /^\s*(?:früchte|frucht|beeren?|[a-zäöü]*nüsse|nüsse|hagebutten|birnen|äpfel|oliven|feigen|pinienkerne|kastanien|walderdbeeren|kirschen|pflaumen|zwetschgen|schlehen|maulbeeren)\b/i;
 var GS_SAISON_ERNTE_TEIL = /frucht|früchte|beere|nüss|nuss|hagebutt|zapfen|samen|ernte/i;
+// (lb) Prüfung zu #363 (4): eine Fruchtart erkennt die App an FÜNF Stellen, nicht nur am Anfang der Verwendung. Gemessen am Kopf
+// 121d68b: Scharlach-Johannisbeere („Johannisbeer-Saft"), Preiselbeere („Preiselbeerkompott"), Moosbeere („Marmelade, Saft"),
+// Kletterrose („Zierpflanze, Hagebutten"), Weinrebe („Wein, Saft, Rosinen") und Ginkgo („Extrakt…, Samen") galten in ihrer
+// BLÜTEZEIT als sammelbar. Jetzt zählt auch: ein Frucht-Wort an IRGENDEINER Stelle der Verwendung (als ganzes Wort — „Hülsenfrüchte"
+// beim Bohnenkraut und „nussig" beim Schaumkraut sind keine Frucht), ein Erntewort in der Saison, ein Name auf -beere, -nuss,
+// -kirsche oder -hagebutte, und eine Obst- oder Nussgattung. Nicht „-rebe" (die Gundelrebe ist ein Kraut, die Waldrebe giftig —
+// die Weinrebe kommt über die Gattung) und nicht die Gattung Rosa: Edelrose, Essigrose, Duft-Rose und Mini-Rose sammelt man
+// wegen der BLÜTEN, in der Blütezeit; eine Rose wegen der Hagebutten nennt das Wort (Kletterrose, Rose (Hecken)).
+var GS_SAISON_FRUCHT_WORT = /(?:^|[^\p{L}])(?:früchte|frucht|beeren?|nüsse|nuss|hagebutten?|rosinen)(?![\p{L}])/iu;
+var GS_SAISON_FRUCHT_NAME = /(?:beeren?|nüsse|nuss|kirschen?|hagebutten?)(?:\s*\([^)]*\))?\s*$/i;
+var GS_SAISON_FRUCHT_GATTUNG = /^(?:vaccinium|ribes|rubus|fragaria|prunus|malus|pyrus|vitis|sorbus|corylus|juglans|castanea|ginkgo)$/;
+// (lb) Prüfung zu #363 (4): Ginkgo nie „sammelbar" — die Samen sind roh giftig; der Eintrag BA288 führt ihn als essbar und ohne
+// Giftstufe (ein Datenfehler der Klasse ca7b, Brett). Bis die Liste ihn berichtigt, bleibt die Gattung draussen.
+var GS_SAISON_NIE_GATTUNG = /^ginkgo$/;
+function _gsSaisonGattung(e) { return String((e && e.lat) || '').trim().split(/\s+/)[0].toLowerCase(); }
+function _gsSaisonFruchtEintrag(e) {
+  if (!e) return false;
+  var uses = String(e.uses || '');
+  return GS_SAISON_FRUCHT.test(uses) || GS_SAISON_FRUCHT_WORT.test(uses) || GS_SAISON_ERNTE_TEIL.test(String(e.season || ''))
+    || GS_SAISON_FRUCHT_NAME.test(String(e.name || '').trim()) || GS_SAISON_FRUCHT_GATTUNG.test(_gsSaisonGattung(e));
+}
+window._gsSaisonFruchtEintrag = _gsSaisonFruchtEintrag;
 // (lb) S5: Doldenblütler (Apiaceae) sind nie „sammelbar" — Verwechslung mit Schierling; die Prüfung auf Doppelgänger findet nur,
 // was in der Liste steht, und dort fehlt der Hinweis oft (Brett ca7b)
 var GS_SAISON_DOLDE = /apiaceae|umbellifer/i;
@@ -62213,12 +62244,13 @@ function _gsFundArtRechnen(roh, nm, m) {
     // sammelbar. Eine geschützte Art ist nie sammelbar — dieselbe Regel je Eintrag wie der Saison-Tipp (_gsEintragGeschuetzt).
     var geschuetzt = alle.some(_gsEintragGeschuetzt);
     var dolde = alle.some(function (e) { return GS_SAISON_DOLDE.test(String(e.fam || '')); });
-    var fruchtArt = alle.some(function (e) { return GS_SAISON_FRUCHT.test(String(e.uses || '')) || e.cat === 'frucht'; });
+    var fruchtArt = alle.some(_gsSaisonFruchtEintrag);
+    var nie = alle.some(function (e) { return GS_SAISON_NIE_GATTUNG.test(_gsSaisonGattung(e)); });
     // (lb) B1: die Doppelgänger-Prüfung (_gsSammelSicher → gsMatchScanToDb und _gsArtenTreffer je Verwechslungsname) ist teuer —
     // gemessen mit 100 verschiedenen Arten und 4-facher Drosselung: 206 Aufrufe, 6,9 s, schon beim Öffnen von Lina (Vorschläge).
     // Sie läuft jetzt erst, wenn jemand `sammelbar` liest (die Marke einer gezeigten Art), und je Name nur einmal. Was ohne sie
     // feststeht, sagt `kandidat`: nur ein Kandidat kann sammelbar sein.
-    var kandidat = essbar && !pilz && !geschuetzt && !dolde, sammelbarWert;
+    var kandidat = essbar && !pilz && !geschuetzt && !dolde && !nie, sammelbarWert;
     // die Saison: zuerst die Einträge DIESES Namens (was die Person meint), sonst die ganze Art
     var mit = gleich.filter(function (e) { return e.season && gsSaisonMonate(e.season); });
     if (!mit.length) mit = gruppe.filter(function (e) { return e.season && gsSaisonMonate(e.season); });
@@ -62252,6 +62284,19 @@ function _gsFundArtRechnen(roh, nm, m) {
   } catch (_) { return { grund: 'unbekannt' }; }
 }
 window._gsFundArt = _gsFundArt;
+// Prüfung zu #363 (5): der Eintrag einer Art in einem Monat — EINE Stelle für „Saison bei dir" und den Saison-Tipp der Startseite.
+// Beide fragen danach _gsSaisonMarke; „Jetzt sammeln" steht nur, wo „Saison bei dir" sammelbar sagt.
+function _gsSaisonEintrag(a, jm) {
+  var mm = a.monate;
+  var e = { name: a.name, binom: a.binom, id: a.id, giftig: a.giftig, pilz: a.pilz, essbar: a.essbar, pilzEssbar: !!a.pilzEssbar,
+            geschuetzt: !!a.geschuetzt, dolde: !!a.dolde, fruchtArt: !!a.fruchtArt, ernteBekannt: !!a.ernte, ernteText: a.ernteText || '',
+            ernteJetzt: !!(a.ernte && a.ernte.indexOf(jm) >= 0), kandidat: !!a.kandidat,
+            saison: a.saison, saisonBekannt: !!mm, ganzjaehrig: !!(mm && mm.length >= 12), saisonJetzt: !!(mm && mm.indexOf(jm) >= 0),
+            fundJetzt: null, funde: 0, zuletzt: null, ab: null, abErnte: false };
+  Object.defineProperty(e, 'sammelbar', { enumerable: true, get: function () { return a.sammelbar; } });   // B1: erst auf Anfrage
+  return e;
+}
+window._gsSaisonEintrag = _gsSaisonEintrag;
 var GS_SAISON_ZEIT_AB = 631152000000;   // 1.1.1990 — ein Datum davor (etwa `date: true` → 1970) ist keines
 // (lb) S9: EINE Antwort auf „welche Funde sind meine?" — für „Saison bei dir" und die Zeile „Funde auf deiner Karte". Eine Zeile mit
 // fremder user_id zählt nicht (auch abgemeldet nicht); ein Spiegel-Eintrag aus der Cloud OHNE user_id (`cloud_…`, aus der Zeit vor
@@ -62290,7 +62335,9 @@ function gsSaisonBeiDir(monat, liste) {
       if (aus.quelle === 'geraet' && ich && !gel) {
         aus.nichtGeladen = true;
         aus.grund = _gsSatz('Deine Funde sind auf diesem Gerät noch nicht geladen — die Karte oder „Meine Funde" lädt sie.');
-      } else aus.grund = aus.ohneHerkunft
+      } else aus.grund = aus.ohneHerkunft === 1
+        ? _gsSatz('Auf deiner Karte steht kein Fund, der sicher deiner ist (1 älterer Eintrag ohne Herkunft).')
+        : aus.ohneHerkunft
         ? _gsSatz('Auf deiner Karte steht kein Fund, der sicher deiner ist ({1} ältere Einträge ohne Herkunft).', aus.ohneHerkunft)
         : _gsSatz('Auf deiner Karte steht noch kein eigener Fund einer Pflanze, eines Pilzes, einer Beere oder eines Baums.');
       return aus;
@@ -62320,15 +62367,16 @@ function gsSaisonBeiDir(monat, liste) {
     reihe.forEach(function (g) {
       var a = g.art, mm = a.monate;
       var fundJ = g.gefunden.filter(function (x) { return x.m === jm; }).map(function (x) { return x.j; }).sort(function (x, y) { return y - x; });
-      var e = { name: a.name, binom: a.binom, id: a.id, giftig: a.giftig, pilz: a.pilz, essbar: a.essbar, pilzEssbar: !!a.pilzEssbar,
-                geschuetzt: !!a.geschuetzt, dolde: !!a.dolde, fruchtArt: !!a.fruchtArt, ernteBekannt: !!a.ernte, ernteText: a.ernteText || '',
-                ernteJetzt: !!(a.ernte && a.ernte.indexOf(jm) >= 0), kandidat: !!a.kandidat,
-                saison: a.saison, saisonBekannt: !!mm, ganzjaehrig: !!(mm && mm.length >= 12), saisonJetzt: !!(mm && mm.indexOf(jm) >= 0),
-                fundJetzt: fundJ.length ? fundJ[0] : null, funde: g.funde, zuletzt: g.zuletzt, ab: null };
-      Object.defineProperty(e, 'sammelbar', { enumerable: true, get: function () { return a.sammelbar; } });   // B1: erst auf Anfrage
+      var e = _gsSaisonEintrag(a, jm);
+      e.fundJetzt = fundJ.length ? fundJ[0] : null; e.funde = g.funde; e.zuletzt = g.zuletzt;
       if (e.saisonJetzt || e.fundJetzt != null) aus.jetzt.push(e);
       else if (mm) {
-        for (var k = 1; k <= 12; k++) { var m2 = (jm + k) % 12; if (mm.indexOf(m2) >= 0) { e.ab = m2; break; } }
+        // Prüfung zu #363 (3): bei einer Fruchtart mit Erntezeit beginnt „Später" mit der ERNTE — der Beginn ihrer Saison ist oft
+        // die Blüte. Gemessen am Kopf 121d68b: „Kornelkirsche ab Januar (sammelbar)" (Früchte Aug–Sep), „Rose (Hecken) ab Juni"
+        // (Hagebutten Sep–Okt), „Walnuss ab April" (Nüsse Sep–Okt) — im Block als ✅ sammelbar.
+        var abMonate = (e.fruchtArt && a.ernte && a.ernte.length) ? a.ernte : mm;
+        for (var k = 1; k <= 12; k++) { var m2 = (jm + k) % 12; if (abMonate.indexOf(m2) >= 0) { e.ab = m2; break; } }
+        e.abErnte = abMonate !== mm;
         aus.spaeter.push(e);
       } else { aus.ohneSaison++; aus.ohneSaisonArten.push(e); }   // F4: gezählt UND mit Namen (eine giftige darunter wird genannt)
     });
@@ -62429,12 +62477,14 @@ function _gsMyFindsSaisonHtml(liste) {
     // F6: auch unter „Später" steht eine giftige Art mit ihrer Marke — und keine fällt unter „+N weitere"
     var spGift = s.spaeter.slice(3).filter(function (e) { return e.giftig; });
     // S7: auch unter „Später" trägt jede Art ihre Marke, und „+N weitere" sagt, was darunter ist
-    if (s.spaeter.length) fuss.push(_gsSatz('Später: {1}', s.spaeter.slice(0, 3).map(function (e) { var mk = _gsSaisonMarke(e, true); return e.name + ' ' + _gsSatz('ab {1}', M[e.ab]) + ' (' + mk.emoji + ' ' + mk.kurz + ')'; }).join(', ') + (s.spaeter.length > 3 ? ' ' + _gsSaisonWeitere(s.spaeter.slice(3), true) : '')));
+    if (s.spaeter.length) fuss.push(_gsSatz('Später: {1}', s.spaeter.slice(0, 3).map(function (e) { var mk = _gsSaisonMarke(e, true); return e.name + ' ' + (e.abErnte ? _gsSatz('Ernte ab {1}', M[e.ab]) : _gsSatz('ab {1}', M[e.ab])) + ' (' + mk.emoji + ' ' + mk.kurz + ')'; }).join(', ') + (s.spaeter.length > 3 ? ' ' + _gsSaisonWeitere(s.spaeter.slice(3), true) : '')));
     if (spGift.length) fuss.push(_gsSatz('Später auch giftig: {1}', spGift.slice(0, 6).map(function (e) { return e.name; }).join(', ') + (spGift.length > 6 ? ' ' + _gsSatz('+{1} weitere', spGift.length - 6) : '')));
     if (s.ohneSaison) fuss.push((s.ohneSaison === 1 ? _gsSatz('1 Art ohne Saisonangabe') : _gsSatz('{1} Arten ohne Saisonangabe', s.ohneSaison)) + _gsSaisonGiftigeNamen(s.ohneSaisonArten));
-    if (s.ohneArt.length) fuss.push(s.ohneArt.length === 1 ? _gsSatz('1 Fund ohne eindeutige Art') : _gsSatz('{1} Funde ohne eindeutige Art', s.ohneArt.length));
+    // Prüfung zu #363 (7): wie Linas Zeile — ein giftiger Name darunter wird gesagt
+    if (s.ohneArt.length) fuss.push((s.ohneArt.length === 1 ? _gsSatz('1 Fund ohne eindeutige Art') : _gsSatz('{1} Funde ohne eindeutige Art', s.ohneArt.length))
+      + (s.ohneArt.some(function (x) { return x.giftigerName; }) ? ' (' + _gsSatz('darunter ein Name, den die Artenliste auch für eine giftige Art führt') + ')' : ''));
     if (s.ohneDatum) fuss.push(s.ohneDatum === 1 ? _gsSatz('1 Fund ohne Datum') : _gsSatz('{1} Funde ohne Datum', s.ohneDatum));
-    if (s.ohneHerkunft) fuss.push(_gsSatz('{1} ältere Einträge ohne Herkunft', s.ohneHerkunft));
+    if (s.ohneHerkunft) fuss.push(s.ohneHerkunft === 1 ? _gsSatz('1 älterer Eintrag ohne Herkunft') : _gsSatz('{1} ältere Einträge ohne Herkunft', s.ohneHerkunft));
     return '<div data-gs-saison-bei-dir="' + escHtml(s.zustand) + '" style="background:var(--surface2);border-radius:var(--r-md);padding:10px 12px;margin-bottom:12px;">' + kopf + zeilen +
       (fuss.length ? '<div data-saison-fuss="1" style="font-size:var(--fs-sm);color:var(--text2);margin-top:6px;">' + escHtml(fuss.join(' · ')) + '</div>' : '') + '</div>';
   } catch (_) { return ''; }
@@ -81783,6 +81833,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.90', date: '01.12.2026',
+      headline: '„Jetzt sammeln“ fragt dasselbe wie Lina — keine giftige Art, kein Doldenblütler, Früchte nur in ihrer Erntezeit',
+      summary: 'Der Saison-Tipp auf der Startseite stellt jetzt dieselbe Frage wie „Saison bei dir“: er empfiehlt nur, was Lina „sammelbar“ nennt — keine geschützte oder giftige Art, keine mit Giftstufe, keinen Doldenblütler und Früchte nur in ihrer Erntezeit. Früchte, Beeren und Nüsse erkennt die App jetzt auch, wenn die Verwendung sie erst später nennt (Johannisbeere, Preiselbeere, Kletterrose, Weinrebe). Unter „Später“ steht bei Früchten der Beginn der Ernte, nicht der Blüte. Der Ginkgo ist nie „sammelbar“.',
+      user_summary: '„Jetzt sammeln“ empfiehlt nur noch, was Lina sammelbar nennt — und Früchte erst, wenn sie reif sind.',
+      user_items: [
+        {emoji:'🧺', bold:'„Jetzt sammeln“ wie Lina:', text:' die Startseite empfiehlt keine giftige Art, keine mit Giftstufe und keinen Doldenblütler mehr.'},
+        {emoji:'🍒', bold:'Früchte in ihrer Erntezeit:', text:' auch Johannisbeere, Preiselbeere, Kletterrose und Weinrebe — und „Später“ nennt bei Früchten den Beginn der Ernte.'},
+        {emoji:'⚠️', bold:'Ginkgo:', text:' seine Samen sind roh giftig — er ist nie „sammelbar“.'},
+      ]
+  },
+  {
     v: 'v33.89', date: '01.12.2026',
       headline: 'Lina sagt „sammelbar“ bei Früchten nur in der Erntezeit — und öffnet schnell, auch mit vielen Funden',
       summary: 'Bei Früchten, Beeren und Nüssen ist die Saison der Artenliste oft die Blütezeit. „Sammelbar“ steht dort jetzt nur noch in einer Erntezeit, die die Liste ausdrücklich nennt; sonst heisst es „Erntezeit nicht bekannt“. Doldenblütler sind nie „sammelbar“ — sie lassen sich mit dem Schierling verwechseln. Ein giftiger Name ohne eindeutige Art wird genannt, und „Funde auf deiner Karte“ zeigt nur deine eigenen Funde. Mit vielen Funden öffnet Lina schneller. Der Saison-Tipp auf der Startseite empfiehlt keine geschützte Art mehr zum Sammeln.',
@@ -82049,25 +82110,6 @@ window.GS_RELEASES = [
         {emoji:'🧪', bold:'Prüfstände:', text:' scan_check PZ5 bis PZ7 und D1g, sensor_check L12, nutzersicht_check E9 Teil 4 — jeder Fall gegen den alten Stand rot, jede Schutzzeile einzeln zurückgebaut am richtigen Fall rot.'}
       ]
   },
-  {
-    v: 'v33.70', date: '24.11.2026',
-      headline: 'Lina kennt deinen Garten beim Namen',
-      summary: 'Lina · Einblick (Punkt 8). Bis v33.69 sah Lina von den Pflanzen nur die Zahl und die Namen mit einer fälligen Aufgabe — keine Gärten, kein Tagebuch, kein Wetter, keine Fundorte. Jetzt gibt es einen zweiten Kontextblock (gsLinaEinblick) mit eigenem Deckel: wer Hilfe braucht (gerechnet aus überfälligen Aufgaben und notierten Schädlingen), die Pflanze aus der Frage im Detail, das Wetter am gewählten Ort, alle Pflanzen und Beete beim Namen, frühere Scans und Karten-Funde. Keine Fotos, keine Koordinaten; abschaltbar im Lina-Fenster. Beide Datenschutztexte nennen es.',
-      user_summary: 'Lina weiss jetzt, welche Pflanzen und Beete du hast, wie das Wetter an deinem Ort wird und welche Pflanze gerade Hilfe braucht — und antwortet darauf, statt allgemein.',
-      user_items: [
-        {emoji:'🪴', bold:'Frag nach einer bestimmten Pflanze:', text:' Lina sieht ihre Aufgaben, die letzten Tagebuch-Einträge und deine Notiz.'},
-        {emoji:'🆘', bold:'Wer braucht Hilfe?', text:' Ist eine Aufgabe zwei oder mehr Tage überfällig oder ein Schädling notiert, steht es beim Öffnen als erster Vorschlag da.'},
-        {emoji:'🌦️', bold:'Wetter und Beete zusammen:', text:' Lina kennt die Vorhersage für deinen gewählten Ort und was in welchem Beet steht.'},
-        {emoji:'🔒', bold:'Du entscheidest:', text:' keine Fotos, keine Koordinaten — und im Lina-Fenster lässt sich der Einblick ausschalten.'}
-      ],
-      items: [
-        'Ein zweiter Kontextblock für Lina mit eigenem Deckel (1500 Zeichen): Braucht Hilfe · Im Detail · Wetter · Pflanzen · Gärten · Frühere Scans · Funde',
-        'Eine Rechnung für „braucht Hilfe“ — für die Kontextzeile und den ersten Vorschlag',
-        'Schalter im Lina-Fenster (bleibt beim Abmelden), Hinweis im leeren Verlauf',
-        'Datenschutzerklärung (Seite und App): „Fragen an Lina“',
-        'Prüfstand sensor_check: Fall „Lina · Einblick“'
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -82278,7 +82320,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.89';
+var GS_VERSION = 'v33.90';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -94736,7 +94778,7 @@ function _gsLinaSaisonZeile(frage) {
   else teile.push('Saison bei dir: nicht geprüft — ' + String(s.grund || '').replace(/[.。]\s*$/, '') + '.');
   // S7: auch unter „Später" trägt jede Art ihre Marke, und „+N weitere" sagt, was darunter ist
   if (s.spaeter.length) teile.push('Später: ' + s.spaeter.slice(0, 3).map(function (e) {
-    return _gsLinaKurz(e.name, 30) + ' ab ' + M[e.ab] + ' (' + marke(e, true) + ')';
+    return _gsLinaKurz(e.name, 30) + (e.abErnte ? ' Ernte ab ' : ' ab ') + M[e.ab] + ' (' + marke(e, true) + ')';
   }).join('; ') + (s.spaeter.length > 3 ? '; ' + _gsSaisonWeitere(s.spaeter.slice(3), true, true) : '') + '.');
   // F6: auch was unter „Später" der Deckel weglässt und giftig ist, steht da
   var spGift = s.spaeter.slice(3).filter(function (e) { return e.giftig; });
