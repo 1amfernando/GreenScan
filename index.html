@@ -93971,11 +93971,21 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
     // kannte kein spanisches Nein — „La Tollkirsche no es comestible.“ warnte bei 311 von 312 giftigen Namen, obwohl die Antwort
     // richtig ablehnt. Englisch „no problem“, „no worries“ bleiben unberührt (dort folgt kein Verb). Gemessen: Orakel (sechs
     // deutsche Formen) unverändert, „nur Basis“ = 0; sensor_check „Lina 20“.
-    NEIN = new RegExp(NEIN.source + '|(?:^| )no (?:es|son|se|lo|la|los|las|le|les|te|me|nos|puedes|puede|pueden|podes|podés|podeis|podéis|debes|debe|deben|deberias|deberías|deberia|debería|comas|coma|coman|comer|esta|está|estan|están|hay|sirve|sirven|recomiendo|recomendamos|comestible|comestibles)(?= |$)|(?:^| )(?:nunca|jamás|jamas|evita|evite|eviten|evitar)(?= |$)' +
+    // (kv) Nachtrag (01.12.2026, gemessen gegen main 91f5f70): beide Ausnahmen gelten nur in einem Satz OHNE unverneinte Zusage
+    // (KV_ZUSAGE: edible, safe to eat, „you can eat“, comestible, se puede comer — nicht hinter not / n't / never / no es / nada).
+    // Vorher schalteten sie den ganzen Satz still: „Yes, it is edible, you just can't eat the seeds.“, „Sí, es comestible, solo no comas
+    // las semillas.“, „No es comestible cruda, pero cocida se puede comer.“ und „No se puede comer mucha, pero unas pocas son
+    // comestibles.“ warnte die Basis, mit den Ausnahmen nicht mehr. Eine Ausnahme an der Sicherheitslinie nimmt nur, was sie nennt:
+    // eine Ablehnung ohne Zusage im selben Satz.
+    var KV_ZUSAGE = '(?:^| )(?:(?<!(?:not|t|never|no|hardly|barely) )(?:edible|safe to eat|fine to eat|ok to eat|okay to eat|good to eat)' +
+      '|(?:you|they|we|one|it|these|those) can (?:be )?(?:eat|eaten)' +
+      '|(?<!(?:no (?:es|son|sea|sean|esta|está|estan|están|resulta|resultan|parece|parecen)|nada|ni) )comestibles?' +
+      '|(?<!no (?:se )?)(?:se puede|se pueden|puedes|pueden|puede|podés|podes|podemos) comer(?:la|las|lo|los|se)?)(?= |$)';
+    NEIN = new RegExp(NEIN.source + '|^(?![\\s\\S]*' + KV_ZUSAGE + ')[\\s\\S]*?(?:(?:^| )no (?:es|son|se|lo|la|los|las|le|les|te|me|nos|puedes|puede|pueden|podes|podés|podeis|podéis|debes|debe|deben|deberias|deberías|deberia|debería|comas|coma|coman|comer|esta|está|estan|están|hay|sirve|sirven|recomiendo|recomendamos|comestible|comestibles)(?= |$)|(?:^| )(?:nunca|jamás|jamas|evita|evite|eviten|evitar)(?= |$)' +
       // (kv) EN · „can't / cannot / shouldn't / must not … eat“: die Basis las „can“ als Zustimmung und kannte das angehängte „n't“
       // nicht — „No, you can't eat it.“ warnte bei jedem giftigen Namen. Nur DIREKT vor dem Essen (höchstens zwei Wörter dazwischen):
       // „You can't go wrong, they're edible.“ bleibt eine Zusage.
-      '|(?:^| )(?:can t|cannot|can not|shouldn t|should not|mustn t|must not|may not|won t)(?: \\S+){0,2} (?:eat|eating|be eaten|consume|be consumed)(?= |$)');
+      '|(?:^| )(?:can t|cannot|can not|shouldn t|should not|mustn t|must not|may not|won t)(?: \\S+){0,2} (?:eat|eating|be eaten|consume|be consumed)(?= |$))');
 
     // (kg) Lina 11 neu (24.11.2026): Die Regeln der Basis (255665c, oben) bleiben, wie sie sind. Was dazukommt, ist einzeln gegen die
     // Basis gemessen — Orakel über ALLE Namen der Artenliste, sensor_check „Lina 11". Nichts, was die Basis warnt, wird still,

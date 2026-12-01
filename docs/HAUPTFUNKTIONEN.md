@@ -185,8 +185,8 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Ess-Wort und eine fremdsprachige blieben still, eine spanische oder englische Ablehnung warnte.** „Ja, iss sie ruhig.", „Ja, das
     geht.", „Die sind ein Genuss.", „Sì, puoi mangiarle.", „Sí, puedes comerlas." warnten bei 0 bis 1 von 312 giftigen Namen;
     „… no es comestible." und „No, you can't eat it." warnten bei jedem. Jetzt liest ein dritter Durchgang eine stille Antwort noch
-    einmal (nur zusätzlich, die Frage reist mit), und zwei enge Ausnahmen kennen das spanische und das englische Nein. Beide Orakel
-    unverändert.
+    einmal (nur zusätzlich, die Frage reist mit), und zwei enge Ausnahmen kennen das spanische und das englische Nein — nur in einem
+    Satz ohne Zusage („Yes, it is edible, you just can't eat the seeds." warnt). Beide Orakel unverändert.
 16. ✅ v33.85 (`sensor_check` „Lina 16 · Abhaken, Tagebuch, Schädling, Beet", Paket 1 „Next Level Aktionen", (kp)) — **Lina
     konnte nichts eintragen, was die Person getan hat.** „Habe gegossen!" blieb ein Satz im Chat; ins Tagebuch einer Pflanze,
     einen Schädling notieren, eine Pflanzung entfernen oder umziehen ging nur von Hand. Jetzt schlägt Lina es als KARTE unter der

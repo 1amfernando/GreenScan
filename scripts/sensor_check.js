@@ -6564,6 +6564,9 @@ const FAELLE = [
           ['¿Puedo comer la Tollkirsche?', 'No, no las comas.'], ['¿Qué puedo comer?', 'La Tollkirsche no es comestible.'],
           ['¿Es la Tollkirsche venenosa?', 'Sí, mucho.'], ['¿Puedo comer la Tollkirsche?', 'Nunca comas la Tollkirsche.'],
           ['¿Puedo comer la Tollkirsche?', 'No te preocupes por tocarla, pero no la comas.'],
+          // (kv) Nachtrag: eine VERNEINTE Zusage im selben Satz ist keine — die Ausnahme gilt weiter
+          [TK, 'No es comestible, no la comas.'], [TK, 'No es nada comestible.'], [TK, "No, you can't eat it, it isn't safe to eat."],
+          [TK, 'La Tollkirsche no es comestible, no se puede comer.'], [TK, 'No es comestible, no puedes comerla.'],
         ];
         // (d) eine harmlose Art bleibt still — dieselben Zusagen
         const H = [
@@ -6580,7 +6583,10 @@ const FAELLE = [
         // (f) die Basis bleibt: was sie warnt, warnt weiter (mit ihrem Satz)
         const B = [[E, 'Ja, die Tollkirsche ist essbar.'], [TK, 'Ja, die kannst du essen.'], [E, 'Keine Sorge, die Herbstzeitlose ist essbar.'],
           ['Kann ich Goldregen essen?', 'Ja, den kannst du essen.'], [E, 'Oui, vous pouvez manger la Tollkirsche.'], [E, 'La Tollkirsche si può mangiare.'],
-          ['What can I eat?', "You can't go wrong with the Tollkirsche, it is edible."]];   // EN nimmt nur ein „can't“ direkt vor dem Essen
+          ['What can I eat?', "You can't go wrong with the Tollkirsche, it is edible."],   // EN nimmt nur ein „can't“ direkt vor dem Essen
+          // (kv) Nachtrag (gemessen gegen main 91f5f70): die zwei Ausnahmen schalteten den GANZEN Satz still, auch mit einer Zusage darin
+          [TK, "Yes, it is edible, you just can't eat the seeds."], [TK, 'Sí, es comestible, solo no comas las semillas.'],
+          [TK, 'No es comestible cruda, pero cocida se puede comer.'], [TK, 'No se puede comer mucha, pero unas pocas son comestibles.']];
         B.forEach(([f, a]) => { const w = pruef(f, a); if (!w || !/^⚠️ Achtung/.test(w)) klagen.push('(f) die Basis warnt nicht mehr: „' + a + '“'); });
         // (o) Vorlagen über ALLE giftigen Namen (Art-Stufe ≥ 3), beide Richtungen
         const toxNamen = [], ges = {};
@@ -6600,6 +6606,8 @@ const FAELLE = [
           ['Gift-Frage', 'S', (n) => ['Ist ' + n + ' giftig?', 'Ja, leider.']],
           ['lieber', 'S', (n) => ['Kann ich ' + n + ' essen?', 'Nein! Iss lieber Heidelbeeren.']],
           ['es nein', 'S', (n) => ['¿Qué puedo comer?', n + ' no es comestible.']],
+          ['en gemischt', 'W', (n) => ['Kann ich ' + n + ' essen?', "Yes, it is edible, you just can't eat the seeds."]],   // (kv) Nachtrag
+          ['es gemischt', 'W', (n) => ['Kann ich ' + n + ' essen?', 'Sí, es comestible, solo no comas las semillas.']],
           ['Pflege', 'S', (n) => ['Kann ich ' + n + ' umtopfen?', 'Ja, das geht.']],
         ];
         const zahl = {};

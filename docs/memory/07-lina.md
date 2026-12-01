@@ -302,7 +302,8 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    Woerter vom Geschmack („lecker", „Guten Appetit") und — wenn die FRAGE nach dem Essen fragt (`treffer.frage`,
    im Scan-Chat `treffer.text`) — ein „Ja" im ersten Satz und „das geht". Nur zusaetzlich: was die Basis warnt,
    warnt weiter. Zwei enge Ausnahmen der Basis: ein spanisches „no" vor Verb oder „comestible" (ES) und
-   „can't / cannot … eat" (EN) — dort warnte die Basis bei jeder richtigen Ablehnung.
+   „can't / cannot … eat" (EN) — dort warnte die Basis bei jeder richtigen Ablehnung. Beide gelten nur in einem Satz OHNE
+   unverneinte Zusage (`KV_ZUSAGE`): „Yes, it is edible, you just can't eat the seeds." warnt.
 3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg.
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in

@@ -2425,6 +2425,10 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 >    geht.“ wäre still geblieben. Die Regel ist gestrichen.
 > 3. **Ein Pflege-Satz trägt oft ein Zustimmungswort** („Die kannst du bedenkenlos auf dem Balkon stehen lassen.“). Den Fehlalarm fand
 >    der Prüfstand „Lina 14“, nicht „Lina 20“. **Wer eine Regel an der Sicherheitslinie baut, fährt ALLE Fälle der Linie.**
+> 4. **Eine Ausnahme gilt für den SATZ — also auch für die Zusage darin.** Die zwei Ausnahmen schalteten „Yes, it is edible, you just
+>    can't eat the seeds.“ und „Sí, es comestible, solo no comas las semillas.“ still. Gefunden hat es erst ein Vergleich mit main an
+>    Sätzen, die ablehnen UND zusagen; keine Vorlage enthielt so einen. Seither gelten sie nur ohne unverneinte Zusage im selben Satz
+>    (`KV_ZUSAGE`, Nachtrag), und das Orakel hat gemischte Formen. **Wer eine Ausnahme misst, misst sie auch an gemischten Sätzen.**
 >
 > Gemessen: beide Orakel „nur Basis“ 0, keine neue Warnung bei harmlosen Namen; Vorlagen in fünf Sprachen über 312 giftige Namen in
 > beiden Richtungen (`sensor_check` „Lina 20“, 22 Gegenproben).
