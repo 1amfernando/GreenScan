@@ -187,8 +187,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Antwort vor, und erst der Tipp schreibt — abhaken über `gsQuickDone` (ohne Pflanze: die heute fälligen zur Auswahl), Notiz,
     Schädling und Krankheit über denselben Schreiber wie das Formular, Entfernen mit Löschmarke, Umziehen gestempelt. Mehrdeutig
     oder unbekannt gibt eine Rückfrage statt einer Karte; voller Speicher, Abmelden, eine andere Person oder ein anderes Gespräch
-    schreiben nichts. Notierte Krankheiten kommen jetzt bei „Braucht Hilfe" an. Die drei älteren Schreib-Werkzeuge haben diese
-    Prüfungen noch nicht (brett:2026-11-25-370c).
+    schreiben nichts. Notierte Krankheiten kommen jetzt bei „Braucht Hilfe" an. Die drei älteren Schreib-Werkzeuge prüfen seit
+    v33.91 ((ky)) dasselbe: Person nach der Rückfrage, und bei zwei gleichnamigen Pflanzen eine Rückfrage — am selben Ort ein Satz,
+    der beide nennt (brett:2026-11-25-370c).
     **Nach der Prüfung von #359 (Folge-Commit, Fälle (p)–(v)):** ohne Einblick steht eine Rückfrage nur auf dem Bildschirm, nie
     im Verlauf an die KI; beim Tipp wird gegen den aktuellen Stand geprüft (umgezogen, anderswo abgehakt, umbenannt → nichts);
     zwei gleichnamige am selben Ort stehen zur Auswahl, mit Sorte, Pflanzdatum oder Anzahl beschriftet; die Karten sagen „heute“;
@@ -301,6 +302,10 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
    und an 95 eine Frucht ausserhalb ihrer Erntezeit (Hasel im Januar, Schlehe in der Blüte); an 133 Tagen sagte „Saison bei dir“
    zur selben Art etwas anderes. Jetzt fragt der Tipp `_gsFundArt` und `_gsSaisonMarke` (über `_gsSaisonEintrag`) — überall 0,
    weiter 372 Sammel-Tipps aus 132 Arten (`scan_check` HS6, mit eigenem Massstab).
+   **1e ✅ Nachlese zu (lb2), v33.91 (Prüfung zu #364).** Der Weissdorn („Marmelade, Tee“) stand am 15.4. und 21.5. unter „Jetzt
+   sammeln“ — in der Blüte; der Zweigrifflige Weissdorn derselben Texte galt als Frucht. Jetzt zählen Weissdorn und die übrigen Obst-
+   und Nussgattungen als Frucht, Doldenblütler auch über die Gattung (Liebstöckel, Erdkastanie, Kälberkropf, Berg-Kümmel), und unter
+   „Später“ steht „Ernte ab …“ nie neben ☠️ oder 🛡️. HS6 misst die Frucht zusätzlich unabhängig (desc/uses), mit fünf benannten Ausnahmen.
 2. ✅ v33.61 (`scan_check` HW1, HW2; dazu: die Sturmwarnung las die Stunden 00–02 Uhr) — **Wetterkarte hat zwei Schreiber** (`loadHomeWeather`, `gsApplyWeatherToWidget`) mit
    eigenen Regeln für Frost und Regen statt `GS_WETTER_GRENZEN`; was dasteht, hängt davon ab,
    wer zuletzt lief. Kein Prüffall (`hw-*` kommt in `scripts/` nicht vor).

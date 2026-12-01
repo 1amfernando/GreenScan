@@ -4,13 +4,93 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-01 · **Branch**: `main` · **Version**: `v33.90` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-01 · **Branch**: `main` · **Version**: `v33.91` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
 ## 0 · Daily-/Weekly-/Monthly-Routine-Eintraege (neueste zuerst)
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
+
+### 2026-12-01 Nachlese zu (lb2) - v33.91: „Ernte ab“ nie neben ☠️ oder 🛡️, Weissdorn als Frucht, Doldenblütler auch über die Gattung
+
+**Auftrag:** Prüfung des Koordinators zu #364 ((lb2), Kopf `3d30f05`, 01.12.2026): kein kritischer, kein mittlerer Fund; sechs kleine
+Punkte als eigener Commit im nächsten Paket (ky). Kein neuer KI-Aufruf, kein Server, keine Migration.
+
+**Gebaut** (gemessen am Stand davor, (ky) auf (lb2)):
+- **(a)** „Später“ nannte „Ernte ab …“ auch bei giftigen Fruchtarten — „Eibe Ernte ab September (☠️ giftig)“, „Holunder (Schwarz) Ernte
+  ab August (☠️ giftig)“ —, während der Jetzt-Block die Erntezeit dort unterdrückt. Jetzt nur bei einer Art, die weder giftig noch
+  geschützt ist; sonst das schlichte „ab …“. Die Kornelkirsche bleibt „Ernte ab August“.
+- **(b)** Linas Zeile sagte „1 ältere Eintrag ohne Herkunft“ (nur der Block hatte die Einzahl).
+- **(c)** Weissdorn: „Hahnenfuss-Hagedorn“ und „Echter Weissdorn“ (Marmelade, Tee — kein Frucht-Wort) galten in der Blüte als sammelbar
+  (Startseite 15.4. und 21.5.), der Zweigrifflige Weissdorn derselben Texte als Frucht. Jetzt zählen Crataegus und vorsorglich Sanddorn,
+  Mispel, Quitte, Felsenbirne, Berberitze, Maulbeere, Olive und Feige als Obstgattungen. Wirkung: 3 Weissdorn-Namen verlieren „sammelbar“
+  in der Blüte; 14 weitere Namen sind neu Frucht und waren schon kein Kandidat (Ficus-Zimmerpflanzen, Berberitzen) oder ohne Sammel-Monat
+  (Quitte). Startseite: 2 von 372 Tagen nennen eine andere Art (15.4. Spitzwegerich, 21.5. Immergrüne Rose), weiter 372 Sammel-Tipps aus
+  132 Arten.
+- **(d)** `scan_check` HS6 mass die Frucht mit DERSELBEN Wortliste wie der Code und sah dessen Lücken nicht. Jetzt zusätzlich ein
+  unabhängiges Mass: ein Frucht-, Beeren- oder Nusswort in `desc` oder `uses` irgendeines Eintrags der Art — dann ist ein Tag nur ausserhalb
+  einer genannten Erntezeit erlaubt, wenn die Art namentlich mit Grund ausgenommen ist (5: Kumquat — die Saison ist die Fruchtzeit;
+  Klebkraut, Wiesen-Storchschnabel, Essigrose, Grosse Klette — gesammelt wird ein anderer Teil). Am Stand davor findet es den Weissdorn.
+- **(e)** Die Erntezeit wird auch an „ / “ getrennt: „Mai–Jun / Zapfen: Sep–Okt“ läse sonst die Blüte als Erntezeit. Nur mit Leerraum
+  um den Schrägstrich, damit „Früchte: Sep/Okt“ EIN Teil bleibt (mit `[,;/]` ginge der Oktober verloren). In der Liste steht heute keine
+  Saison mit „/“ — gemessen: 0 von 4'337.
+- **(f)** Doldenblütler auch über die Gattung (`GS_SAISON_DOLDE_GATTUNG`): neun Gattungen tragen an keinem Eintrag eine Familie
+  (Liebstöckel, Hundspetersilie, Kälberkropf, Silge, Hasenohr, Bärenklau, Erdkastanie, Mannstreu, Berle), dazu der Berg-Kümmel in einer
+  sonst erkannten Gattung. 27 Namen sind neu Doldenblütler; 6 waren Kandidaten (Liebstöckel ×3, Erdkastanie, Knolliger Kälberkropf,
+  Berg-Kümmel) und sammelbar in keinem Monat — nur ihre Warntexte hatten das verhindert.
+
+**Prüfstand:** `sensor_check` „Lina 18“ (k) auch Linas Zeile · (ab) Eibe und Holunder ohne „Ernte ab“, die Kornelkirsche mit · (ac) drei
+Weissdorne als Frucht, in der Blüte „nur ansehen“ · (ad) vier Doldenblütler über die Gattung, Bärlauch und Löwenzahn nicht · (ae) die
+Trennung an „ / “ in drei Formen. `scan_check` HS6 mit dem unabhängigen Mass. 10 Gegenproben in Kopien, jede einzeln rot: (a) „Ernte ab“ auch bei giftig/geschützt · (b) „1 ältere Eintrag“ · (c) ohne die Obstgattungen (Lina 18 und HS6) · HS6 ohne die Kumquat-Ausnahme · (e) nur an `[,;]` und an `[,;/]` · (f) nur über `fam` · die Basis `92c3d91` in Lina 18 und HS6; `index.html` und `scan_check.js` danach md5-gleich.
+
+**Brett:** neu `76a4` (die wöchentliche Saison-Mitteilung wählt aus der alten Regel — Paket (ld) nach (lc)), `c819` (der Winter-Pool der
+Startseite), `066b` (`GS_SAMMEL_GEFAHR` kennt „toxisch“ nicht — Bergamotte), `e615` (Frage: ist „Samen“ ein Frucht-Wort?) — alle aus der
+Prüfung des Koordinators; nachgelesen habe ich [1], [3] und [4] im Code bzw. in der Liste, [2] nicht nachgezählt.
+
+**Offen:** brett:2026-12-01-76a4, brett:2026-12-01-c819, brett:2026-12-01-066b, brett:2026-12-01-e615, brett:2026-12-01-ca7b
+**Nicht geprüft:** ob die Saison eines Kumquats wirklich die Fruchtzeit ist (das sagt die Liste nicht ausdrücklich); Weissdorn-Blüten
+(H016, „Tee, Tinktur“) bleiben nicht sammelbar — wie vorher, die Art war über einen anderen Eintrag schon Fruchtart.
+
+### 2026-11-25 (ky) - v33.91: Lina 19 — die älteren Schreib-Werkzeuge fragen bei zwei gleichnamigen Pflanzen nach und schreiben nach einem Kontowechsel nichts
+
+**Auftrag:** Befund brett:2026-11-25-370c als eigenes kleines Sicherheitspaket (Koordinator, 25.11.2026): `propose_add_plant`,
+`propose_reminder` und `add_calendar_note` fragen über `gsConfirmModal` — ein `await` —, verglichen danach die Person nicht, und
+`propose_reminder` nahm bei zwei „Tomate" still die erste. Gestapelt auf v33.90 ((lb2)); der Bump auf v33.91 steht im eigenen Commit.
+Kein neuer KI-Aufruf, kein Server, keine Migration.
+
+**Gebaut:**
+- **Die Pflanze vor der Rückfrage:** in `gsLinaSend` klären die Werkzeuge mit einer Pflanze (`GS_LINA_PFLANZEN_TOOLS`:
+  `propose_reminder`, `propose_task`, `add_calendar_note` mit `plantName`) über dieselbe Wahl wie die Karten aus Lina 16
+  (`_gsLinaPflanzenWahl`: Name oder Spitzname exakt, beide Listen, alle Treffer, `gardenName` grenzt ein). Mehrdeutig oder unbekannt:
+  keine Rückfrage, sondern EIN Satz in der Antwort (`_gsLinaSatzAnhaengen` — ohne Einblick nur auf dem Bildschirm); eindeutig: die
+  Aktion trägt ab hier die Id dieser Pflanze. `gsLinaDispatch` nimmt dieselbe Wahl für direkte Aufrufe (zweite Linie).
+- **Zwei gleichnamige am SELBEN Ort** (seit dem Umstellen auf #359 kennt `_gsLinaPflanzenWahl` dafür `{ wahl }`, für die Karten eine
+  Auswahl): diese drei Werkzeuge haben keine Karte, und eine Rückfrage hilft nicht — die KI nennt nur Name und Garten. EIN Satz
+  nennt beide mit Sorte, Pflanzdatum oder Anzahl und sagt, wo es geht (`_gsLinaWahlOhneKarte`). Ohne ihn war es über `gsLinaSend`
+  still und über den Dispatcher „Dafür brauche ich die Pflanze zuerst in „Meine Pflanzen"" — für eine Pflanze, die zweimal dasteht.
+- **Die Person nach der Rückfrage:** alle drei merken `_gsPerson()` vor `gsConfirmModal` und schreiben danach nur, wenn sie noch
+  dieselbe ist (`_gsLinaNachRueckfrage`); sonst ein Satz („Nichts geändert — inzwischen ist ein anderes Konto angemeldet." bzw. „… du
+  bist nicht mehr angemeldet.", dieselben wie die Karten).
+- **Prompt:** `propose_reminder` und `add_calendar_note` kennen `gardenName`; „gibt es den Namen mehrmals, fragt die App nach".
+
+**Gemessen:** auf v33.82 (Brett 370c): ein Kontowechsel während der Rückfrage legte die Pflanze trotzdem an (auch im Speicher), und die
+Erinnerung für „Tomate" landete ohne Rückfrage an der in „Meine Pflanzen". Jetzt: mit zwei „Tomate" keine Rückfrage, ein Satz; mit
+„Hochbeet" genau die Pflanzung dort; der Termin trägt die Id seiner Pflanze. Geschwister: 45 × `await gsConfirmModal` in `index.html`,
+3 davon in `gsLinaDispatch` — alle drei mit Personen-Vergleich; die 42 übrigen fragen nach einer Handlung der Person selbst (nicht
+geprüft).
+
+**Prüfstand:** `sensor_check` „Lina 19 · Die älteren Schreib-Werkzeuge" (a) zwei „Tomate" über `gsLinaSend` · (b) der Termin mit
+Pflanze · (c) Kontowechsel und Abmelden WÄHREND der Rückfrage, alle drei Werkzeuge · (d) direkte Aufrufe mit zwei „Tomate", und der
+eindeutige Weg geht weiter · (e) zwei „Tomate" am selben Ort (Hochbeet, Cherry und Ochsenherz): ein Satz mit beiden, nichts
+geschrieben, über `gsLinaSend` und direkt. **10 Gegenproben in Kopien, jede einzeln rot mit dem erwarteten Satz, `index.html` danach
+md5-gleich:** je Werkzeug ohne Personen-Vergleich (3) · `gsLinaSend` ohne die Wahl vor der Rückfrage · der Dispatcher nimmt für
+Erinnerung bzw. Termin die erste gleichnamige (2) · die Basis 956acad · am selben Ort nur `w.satz` in `gsLinaSend` bzw. der alte Satz
+im Dispatcher für Erinnerung und Termin (3).
+
+**Offen:** nichts
+**Nicht geprüft:** echte KI-Antworten (gestellt); ein Kontowechsel aus einem zweiten Tab während eines Fensters an den 42 übrigen
+Stellen; die Android-Hülle.
 
 ### 2026-12-01 (lb2) - v33.90: „Jetzt sammeln“ stellt dieselbe Frage wie „Saison bei dir“ — Früchte an fünf Stellen erkannt, „Später“ ab der Ernte
 
@@ -18766,9 +18846,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.90` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.89) · SW-Cache `gs-v33.90` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.91` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.90) · SW-Cache `gs-v33.91` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **106'387 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.90; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.70).
+- **Frontend:** `index.html` **106'448 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.91; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.71).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

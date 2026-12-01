@@ -209,6 +209,12 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
    Pflanzen, dann die Vorhersage; „nicht geprüft" in jedem Zustand; eine Luecke ab heute ist keine Entwarnung, auch nicht im
    Warnfenster oder in Linas Wetterzeile. Der Zwilling gehoert zur Flaeche des Formulars (`_gsPlanTwinZurFlaeche`). *(sensor_check „Lina 17 · (kw)")*
 
+### Seit Lina 19 (ky, v33.91): die aelteren Schreib-Werkzeuge wie die Karten
+
+`propose_add_plant`, `propose_reminder`, `add_calendar_note` fragen ueber `gsConfirmModal`. Die Person wird VOR der Rueckfrage
+gemerkt und danach verglichen (`_gsLinaNachRueckfrage`); welche Pflanze gemeint ist, klaert VOR der Rueckfrage dieselbe Wahl wie die
+Karten (`_gsLinaPflanzenWahl`, `GS_LINA_PFLANZEN_TOOLS`) — mehrdeutig gibt einen Satz, nie die erste. *(sensor_check „Lina 19")*
+
 ### Seit Lina 18 (kx, v33.88; Paket 3, der Teil ohne Entscheidung): Was waechst gerade bei dir
 
 1. **EINE Rechnung:** `gsSaisonBeiDir()` — eigene Funde (`greenscan_markers`, ohne fremde `user_id`, ohne Aussicht · Wasser · Rast ·
@@ -245,7 +251,10 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
    372 Tage). Eine Fruchtart erkennt `_gsSaisonFruchtEintrag` an fuenf Stellen (Anfang der Verwendung, ein Frucht-Wort irgendwo als
    ganzes Wort, ein Erntewort in der Saison, ein Name auf -beere/-nuss/-kirsche/-hagebutte, eine Obst- oder Nussgattung — nicht
    „-rebe", nicht Rosa); Ginkgo nie (`GS_SAISON_NIE_GATTUNG`, Datenfehler auf dem Brett). „Spaeter" beginnt bei einer Fruchtart mit
-   der ERNTE („Ernte ab …", `abErnte`). *(„Lina 18" (z), (aa); scan_check HS6)*
+   der ERNTE („Ernte ab …", `abErnte`) — seit der Nachlese (v33.91) nie bei einer giftigen oder geschuetzten Art. Doldenbluetler
+   auch ueber die Gattung (`GS_SAISON_DOLDE_GATTUNG`), Weissdorn und die uebrigen Obstgattungen als Frucht. HS6 misst die Frucht
+   UNABHAENGIG (ein Frucht-Wort in desc oder uses, Ausnahmen namentlich mit Grund) — ein Pruefstand mit derselben Wortliste wie der
+   Code sieht dessen Luecken nicht. *(„Lina 18" (z), (aa)–(ae); scan_check HS6)*
 
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 
