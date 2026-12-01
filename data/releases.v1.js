@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.67', date: '19.11.2026',
+      headline: 'Einen laufenden Scan abbrechen — und ein neuer Scan ersetzt den alten',
+      summary: 'Scanner 4 (Hauptfunktionen). Gemessen am 19.11.2026: solange die KI rechnet, waren auf der Wartefläche nur Glocke und Menü antippbar; wer zurückging, bekam die Antwort trotzdem gezeichnet und gespeichert, und zwei Scans schrieben in dieselbe Fläche. Jetzt trägt jeder Scan eine Nummer (_gsScanNr); was nach einem await ankommt, gilt nur, solange es noch der laufende Scan derselben Person ist (_gilt). „Abbrechen“ (gsScanAbbrechen) führt zurück zur Kamera; abgebrochen wird die Folge, nicht der Aufruf an die KI. gsStartScanStatus mit seinen fünf erfundenen Meldungen ist entfernt. Prüfstand: scan_check AB1–AB4.',
+      user_summary: 'Du kannst einen Scan jetzt abbrechen, während er läuft. Startest du einen neuen, zählt nur noch der neue.',
+      user_items: [
+        {emoji:'✕', bold:'Abbrechen:', text:' auf der Wartefläche steht ein Knopf, der dich zurück zur Kamera bringt. Das Ergebnis des abgebrochenen Scans wird weder gezeigt noch gespeichert.'},
+        {emoji:'🔁', bold:'Ein Scan zur Zeit:', text:' ein neuer Scan ersetzt den laufenden — die ältere Antwort legt sich nicht mehr über die neuere.'},
+        {emoji:'ℹ️', bold:'Ehrlich zum Kontingent:', text:' war das Foto schon zur KI unterwegs, sagt dir die App, dass dieser Versuch für heute zählen kann.'}
+      ],
+  },
+  {
     v: 'v33.66', date: '19.11.2026',
       headline: 'Neu eingetragene Pflanzen gehen nicht mehr verloren und stehen sofort überall da',
       summary: 'Auftrag P-F: Pflanzen und Gärten werden beim Anmelden EINZELN zusammengeführt (je Eintrag mit Änderungsstempel, gelöschte Einträge als Löschmarken) statt als ganze Liste ersetzt; das Abhaken, das ein zweites Gerät noch nicht gesendet hatte, überschreibt keine neue Pflanze mehr und eine gelöschte kommt nicht zurück. Beim Speichern wird erst gesichert, dann gemeldet: bei vollem Speicher wird die Pflanze, die Pflanzung oder das Abhaken zurückgenommen und ein Satz gesagt. Eine neue Pflanzung zieht Kopfzahlen, Tagesplan und Zähler sofort mit; eine Änderung während eines laufenden Sicherns geht nicht mehr verloren, und beim Schliessen gehen alle drei Pakete gleichzeitig hinaus.',
