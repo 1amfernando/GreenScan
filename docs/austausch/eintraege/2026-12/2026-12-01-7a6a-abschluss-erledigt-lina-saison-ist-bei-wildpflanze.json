@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-7a6a",
+  "art": "abschluss",
+  "datum": "2026-12-01",
+  "zeit": "15:05:07",
+  "von": "sitzung/fix/lb",
+  "stand": "v33.88",
+  "titel": "erledigt: Lina: „Saison“ ist bei Wildpflanzen und Bäumen oft die BLÜTEzeit — „Hasel (sammelbar; Saison Jan–Mar)“, Hundsrose Mai–Jun",
+  "ergebnis": "erledigt",
+  "wohin": "(lb): Früchte, Beeren und Nüsse sind nur in der Erntezeit sammelbar, die die Artenliste ausdrücklich nennt (GS_SAISON_FRUCHT, GS_SAISON_ERNTE_TEIL); Zeile und Block sagen „Erntezeit nicht bekannt“ bzw. die Erntezeit, der Prompt auch",
+  "geschwister": "gesucht: alle 460 sammelbaren Namen — 107 sind Fruchtarten (die Verwendung beginnt mit Früchten, Beeren oder Nüssen), 103 davon nennen keine Erntezeit und sind unter „jetzt“ nie mehr sammelbar; vier nennen eine (Arve, Walnuss, Rose (Hecken), Kornelkirsche). Kräuter, Blätter und Blüten nicht geändert: dort ist die Saison die Zeit des gesammelten Teils",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-2049"
+    }
+  ]
+}

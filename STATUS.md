@@ -12,6 +12,55 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-01 (lb) - v33.89: Lina 18, Prüfung zu #362 — Früchte nur in ihrer Erntezeit, Doldenblütler nie sammelbar, schnell bei vielen Funden
+
+**Auftrag:** Die Prüfung des Koordinators zu #362 ((kx), Kopf df3ac0c, 01.12.2026) — die Befunde, die nicht in den einen Commit auf
+(kx) passten, als eigenes Paket (lb) direkt nach (kx). Ohne S2 (Sammel-Zusagen in der Gift-Gegenprobe, brett:2026-12-01-36ab): das
+ändert `_gsLinaSicherheit`, wo auch (kv) und (kt) bauen — Vorschlag an den Koordinator: ein eigenes Paket nach (kt). Gestapelt auf
+v33.88 ((kx)); der Bump steht im eigenen Commit. Kein neuer KI-Aufruf, kein Server, keine Migration.
+
+**Gebaut:**
+- **S3 · Früchte nur in ihrer Erntezeit.** Bei Früchten, Beeren und Nüssen ist die „Saison" der Artenliste oft die BLÜTE („Hasel:
+  Jan–Mar", „Apfelbaum: Apr–Mai"), manchmal die Ernte — die Liste sagt es nur in 20 von 4'342 Angaben. Eine Fruchtart (die
+  Verwendung beginnt mit Früchten, Beeren oder Nüssen, `GS_SAISON_FRUCHT`) ist nur in einer Erntezeit sammelbar, die die Liste
+  ausdrücklich nennt (Teile mit Frucht, Beere, Nuss, Hagebutte …, `GS_SAISON_ERNTE_TEIL`). Zeile: „Erntezeit nicht bekannt" bzw.
+  „Erntezeit Sep–Okt (Hagebutten)"; Block: „bei Früchten oft die Blüte — eine Erntezeit nennt die Artenliste nicht"; Prompt: bei
+  „Erntezeit nicht bekannt" kein Sammeln.
+- **S5 · Doldenblütler nie sammelbar** (`GS_SAISON_DOLDE`, an der Familie) — Verwechslung mit Schierling; die Doppelgänger-Prüfung
+  findet nur, was in der Liste steht (brett:2026-12-01-ca7b, die Datenfehler bleiben offen).
+- **S4 · ein giftiger Name ohne eindeutige Art** („Gefleckter Schierling?", „Knollenblätterpilz") wird über die Gift-Gegenprobe
+  erkannt (`_gsLinaGiftGenannt`) und in der Zeile genannt („darunter ein Name, den die Artenliste auch für eine giftige Art führt").
+- **S9 · EINE Antwort auf „welche Funde sind meine?"** (`_gsEigeneFunde`) für „Saison bei dir" UND „Funde auf deiner Karte" — die
+  ältere Zeile schickte auch einen fremden Fund und einen Altbestand ohne Herkunft als „deinen" an die KI.
+- **S10 · die Frage-Regel in fr/it/en/es eng:** „What is growing …", „Qu'est-ce qui pousse …", „Cosa cresce …", „¿Qué crece …"
+  stellen die Zeile vorn; „Why isn't my tomato growing?", „Pourquoi ma tomate ne pousse pas ?", „Perché il pomodoro non cresce?",
+  „¿Por qué no crece mi tomate?" nicht.
+- **B5 · der Block in „Meine Funde" mit Deckel** (`GS_SAISON_BLOCK_MAX` = 8, Giftiges vorn, „+N weitere (davon …)", „Ausserdem giftig").
+- **B1 · schnell bei vielen Funden:** `sammelbar` wird erst gerechnet, wenn eine gezeigte Marke es braucht (je Name einmal); die
+  Marke fragt die teure Doppelgänger-Prüfung zuletzt; „+N weitere" zählt ohne sie (was ohne sie feststeht: giftig, geschützt, Pilz,
+  ausser Saison, kein Kandidat); der Block entsteht nach der Liste.
+
+**Gemessen:**
+- S3: 460 sammelbare Namen; 107 sind Fruchtarten, 103 davon nennen keine Erntezeit und sind unter „jetzt" nie mehr sammelbar; vier
+  nennen eine (Arve, Walnuss, Rose (Hecken), Kornelkirsche) und sind es nur in ihr.
+- S5: drei Namen waren sammelbar (Anis, Echter Sanikel, Echter Bergkümmel), jetzt 0; kein sammelbarer Name einer
+  Doldenblütler-Gattung hat ein leeres Familienfeld.
+- B1, 100 verschiedene Arten, 4-fache Drosselung: Vorschläge beim Öffnen von Lina 7'002 → 48 ms, Linas Zeile 129 ms, Block 109 ms;
+  Doppelgänger-Prüfungen 206 → 6.
+
+**Prüfstand:** `sensor_check` „Lina 18" (q) Früchte · (r) Doldenblütler · (s) giftiger Name ohne Art · (t) „Funde auf deiner Karte"
+nur eigene · (u) die Frage-Regel in fünf Sprachen · (v) der Block mit Deckel · (f) die Doppelgänger-Prüfung erst für gezeigte Marken
+(die Rechnung und die Vorschläge prüfen keine). **9 Gegenproben in Kopien**, jede einzeln rot mit dem erwarteten Satz (Datei danach
+md5-gleich): Fruchtart ohne Erntezeit sammelbar · Zeile ohne Erntezeit · Doldenblütler nicht gefragt · giftiger Name ohne Art nicht
+gefragt · Fund-Zeile ohne Herkunft · die alte Frage-Regel · Block ohne Deckel · `sammelbar` sofort gerechnet · die Basis 9a29b56.
+Beim Bau: der Fall (f) zählte die Prüfungen in `gsSaisonBeiDir` — mit der Rechnung auf Anfrage sind es dort 0, und er hätte nichts
+mehr gemessen; er zählt jetzt die Prüfungen der gezeigten Marken, mit Funden, die in 10 und 100 Exemplaren dieselben Arten zeigen.
+Und `\b` nach „é" ist keine Wortgrenze — „¿Qué crece ahora?" traf zuerst nicht.
+
+**Offen:** brett:2026-12-01-36ab, brett:2026-12-01-ca7b, brett:2026-12-01-0e1d, brett:2026-12-01-2936
+**Nicht geprüft:** echte KI-Antworten (gestellt); ob eine Fruchtart mit Erntezeit wirklich nur dann reif ist (das sagt die Liste);
+ein echtes Telefon (die Drosselung ist eine Näherung), Safari, Firefox und die Android-Hülle.
+
 ### 2026-11-25 (kx) - v33.88: Lina 18 — „Was wächst gerade bei dir?" aus deinen eigenen Funden und der Saison der Artenliste
 
 **Auftrag:** Paket 3 („Draussen") aus Fernandos „Lina viel viel besser": „Was wächst gerade in Sargans?" mit echten Fundpunkten —

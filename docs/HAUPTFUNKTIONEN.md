@@ -242,6 +242,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     jetzt, ein nicht essbarer Pilz heisst so (104 Namen), essbar an jeder Art ohne Giftstufe, Giftiges vor dem eigenen Fund, Marken
     unter „Später", „geladen" nur bei vollständiger Antwort der Karte. Für (lb) auf dem Brett: Sammel-Zusagen in der Gift-Gegenprobe,
     Blüte statt Ernte, Leistung, Herkunft der älteren Fund-Zeile.
+    **(lb), v33.89:** Früchte nur in ihrer Erntezeit sammelbar (103 Namen ohne Erntezeit), Doldenblütler nie, ein giftiger Name
+    ohne eindeutige Art genannt, beide Fund-Zeilen aus einer Funktion, die Frage-Regel in fünf Sprachen, der Block gedeckelt; Lina
+    öffnet mit 100 Arten in 48 ms statt 7 s (4-fache Drosselung). Offen: die Sammel-Zusagen in der Gift-Gegenprobe (S2).
 
 ## Offen — Suche
 

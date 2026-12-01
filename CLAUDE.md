@@ -2562,6 +2562,13 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > die Saison der Artenliste JETZT. **Ein eigener Fund im selben Monat belegt, dass die Art dort wächst, nicht, dass man sie jetzt
 > sammeln darf.** Und die Notiz einer Auslieferung („Giftiges zuerst“) wird an der Rechnung gemessen, nicht an der Absicht: der Rang
 > stellte den eigenen Fund vor das Giftige. (`sensor_check` „Lina 18“ (m)–(p), 11 Gegenproben.)
+>
+> **Und eine Saisonangabe sagt nicht, WAS gerade reif ist** ((lb), v33.89). Bei Früchten, Beeren und Nüssen ist die „Saison“ der
+> Artenliste oft die Blüte („Hasel: Jan–Mar“) — nur 20 von 4'342 Angaben sagen, welche Zeit gemeint ist. Eine Fruchtart ist deshalb
+> nur in einer Erntezeit sammelbar, die die Liste ausdrücklich nennt (103 Namen ohne: nie mehr sammelbar unter „jetzt“). **Und eine
+> teure Prüfung gehört an die Stelle, an der ihr Ergebnis gezeigt wird:** die Doppelgänger-Prüfung lief für jede Art, schon beim
+> Öffnen von Lina (7 s bei 100 Arten, gedrosselt); jetzt nur für gezeigte Marken (48 ms). Ein Fall, der die teuren Aufrufe zählt,
+> zählt danach an der Anzeige — sonst misst er 0 und nichts. (`sensor_check` „Lina 18“ (q)–(v), (f), 9 Gegenproben.)
 
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen
