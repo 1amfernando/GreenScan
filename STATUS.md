@@ -4,13 +4,162 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-01 · **Branch**: `main` · **Version**: `v33.87` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-01 · **Branch**: `main` · **Version**: `v33.88` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
 ## 0 · Daily-/Weekly-/Monthly-Routine-Eintraege (neueste zuerst)
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
+
+### 2026-11-25 (kx) - v33.88: Lina 18 — „Was wächst gerade bei dir?" aus deinen eigenen Funden und der Saison der Artenliste
+
+**Auftrag:** Paket 3 („Draussen") aus Fernandos „Lina viel viel besser": „Was wächst gerade in Sargans?" mit echten Fundpunkten —
+davon der Teil ohne eine Entscheidung von Fernando (Koordinator, 25.11.2026): nur die EIGENEN Funde der Person. Öffentliche
+Fundpunkte an die KI, Fotos und Wanderrouten entscheidet Fernando. Gestapelt auf v33.87 ((kw)); der Bump auf v33.88 steht
+im eigenen Commit. Kein neuer KI-Aufruf, kein neuer Host, keine Migration, kein Server; `_gsLinaSicherheit` und die Fälle
+„Lina 11" bis „Lina 17" sind unberührt.
+
+**Gebaut:**
+- **EINE Rechnung** `gsSaisonBeiDir()`: eigene Funde (`greenscan_markers` — dieselbe Quelle wie Kalender, Naturjahr und „Funde auf
+  deiner Karte"; ohne fremde `user_id`, ohne Aussicht · Wasser · Rastplatz · Gefahr · POI) × die Saison der Artenliste. Die Art eines
+  Fundes wird nie geraten (`_gsFundArt`): alle Einträge genau dieses Namens oder Binomens, EIN Binomen — sonst „nicht bekannt"
+  (unbekannt · mehrdeutig, mit `giftigerName`). „Jetzt" heisst: Saison laut Liste (`gsSaisonMonate`, die Einträge dieses Namens
+  zuerst, sonst die Art) ODER in diesem Monat schon einmal gefunden. Drei Zustände: ok · leer (mit `spaeter`, die nächste Saison
+  zuerst) · nicht prüfbar (keine Funde, keine Artenliste, keine Art bekannt — mit Grund). `ohneArt` und `ohneDatum` werden gezählt;
+  ein Fund ohne Datum sagt keinen Monat.
+- **Die Marke einer Art** (`_gsSaisonMarke`, an der ART): giftig (`gsIstGiftig`) · Pilz („nur mit Pilzkontrolle", nie sammelbar) ·
+  sammelbar (essbar, nicht giftig und `_gsSammelSicher` — dieselbe Regel wie „Jetzt sammeln" auf der Startseite) · nur ansehen.
+  Giftiges steht nach dem in diesem Monat Gefundenen vorn und fällt nie unter „+N weitere" („Ausserdem giftig: …").
+- **Linas Zeile „Saison bei dir"** (`_gsLinaSaisonZeile`, in `gsLinaEinblick`): der Name aus der ARTENLISTE (nie der getippte Name
+  eines Fundes), die Marke, die Saison laut Liste, Monat und Jahr eines eigenen Fundes — keine Koordinate, keine Notiz, kein Ortsname.
+  Funde ohne eindeutige Art oder ohne Datum werden nur gezählt. Fragt die Person nach Saison, Funden oder draussen
+  (`GS_LINA_SAISON_FRAGE`, fünf Sprachen), steht die Zeile vorn — sonst zuletzt, und sie fällt zuerst. Ohne Einblick: nichts.
+- **Ein lesendes Werkzeug** `open_my_finds` → „Meine Funde", oben der Block „🌱 Jetzt bei dir in Saison" (`_gsMyFindsSaisonHtml`,
+  dieselbe Rechnung); ohne Funde kein Knopf, sondern ein Satz. Ein Vorschlag „Was wächst gerade bei mir?" im leeren Gespräch, nur wenn
+  eine Art gerade Saison hat.
+- **Prompt:** die Zeile und ihre Marken (Sammeln oder Essen nur bei „sammelbar", „giftig" nie zum Sammeln, „Pilz" → Pilzkontrolle
+  VAPKO), „wo die Person etwas gefunden hat, weisst du nicht", „Funde anderer kennst du nicht"; das Werkzeug. Ein neuer Schlüssel
+  in `GS_I18N_JS_STRINGS` (`lina_funde_knopf`), zusammengesetzte Sätze über `_gsSatz`.
+
+**Gemessen** (an der Artenliste, für September — die gestellte Uhr der Prüfstände):
+- 26 Kandidaten: Steinpilz und Pfifferling sind essbar, als Pilze aber nie sammelbar. Giftig: Fliegenpilz, Herbstzeitlose,
+  Tollkirsche, Holunder (der Schwarze Holunder ist roh giftig — die eine Regel der App). Die Wilde Möhre ist essbar, wegen des
+  Doppelgängers aber nicht sammelbar; der Wiesen-Salbei besteht `_gsSammelSicher`, ist aber nicht essbar. Nicht eindeutig sind
+  Brennnessel, Himbeere, Heidelbeere (mehrere Binomen) und die Eberesche (14 Binomen, einige giftig — mit Warnung).
+- Die erste Fassung zeigte Fliegenpilz und Herbstzeitlose hinter „+2 weitere" — die KI hätte die giftigen Arten nicht gesehen.
+  Jetzt stehen sie vorn, und was der Deckel weglässt, nennt „Ausserdem giftig".
+- Kontrast des Blocks (eigenes Skript — `contrast_check` öffnet „Meine Funde", sieht ohne Funde aber nur den Satz): 20 Textstellen,
+  kleinster Kontrast 5,1:1 hell und 7,23:1 dunkel, keine unter AA.
+
+**Prüfstand:** `sensor_check` „Lina 18 · Was wächst gerade bei dir" (a) die Rechnung · (b) die Marken · (c) Linas Zeile (keine
+Koordinate, keine Notiz, kein getippter Name; Einblick aus; vorn nur bei einer Frage nach Saison; Giftiges nie hinter dem Deckel; die
+„Eberesche") · (d) über den echten Weg (`gsLinaSend` → Knopf → „Meine Funde"; ohne Funde, leer, nicht prüfbar; kein neuer
+KI-Aufruf). **19 Gegenproben in Kopien, jede einzeln rot mit dem erwarteten Satz, `index.html` danach md5-gleich:** fremde Funde
+zählen · ein Aussichtspunkt zählt · ein mehrdeutiger Name geraten · giftig nicht an der Art · ein Pilz ist sammelbar (rot über
+„sammelbar UND Pilz" — die Marke „Pilz" geht vor) · sammelbar ohne Doppelgänger-Prüfung · ein Fund ohne Datum als „jetzt gefunden" ·
+Giftiges nicht vorn · ohne „Ausserdem giftig" · getippte Namen in der Zeile · die Saison-Frage nicht vorn · Knopf ohne Funde · kein
+Satz ohne Funde · „Meine Funde" ohne den Block · der Vorschlag ohne Funde · „leer" als ok · der eigene Fund im Monat zählt nicht · ein
+giftiger Name bei „mehrdeutig" nicht gezählt · die Basis 2b04274.
+
+**Gegenprüfung** (ein zweiter Agent, nur lesend, gegen den Diff 2b04274..956acad; Proben in Chromium mit gestellter Uhr, Europe/Zurich
+und 4-facher Drosselung): zwei kritische Funde, drei mittlere, vier kleine und einen am Prüfstand — alle behoben in „(kx) Gegenprüfung":
+- **F1 · kritisch (Sicherheit): „sammelbar" und „essbar" galten an EINEM Eintrag der Art** (`_gsVorsichtigste` wählt nach Giftstufe
+  und Inhalt, nicht nach dem Doppelgänger). Über die ganze Artenliste gemessen: 20 Namen galten als sammelbar, obwohl der Eintrag
+  genau dieses Namens `_gsSammelSicher` nicht besteht — Pastinake („Schierling LEBENSGEFÄHRLICH"), Wilder Fenchel (Wasser-Schierling),
+  Wiesenschafgarbe, Echte Brunnenkresse, Knotiger Sellerie … —, und 8 als essbar, deren Eintrag es nicht ist (Weisser Steinklee …).
+  Linas Prompt erlaubt Sammeln und Essen genau bei „sammelbar", und `_gsLinaSicherheit` greift dort nicht (keine dieser Arten ist
+  giftig). Jetzt: essbar nur, wenn JEDER Eintrag dieses Namens essbar ist; sammelbar nur, wenn JEDER Eintrag der Art (und des Namens)
+  `_gsSammelSicher` besteht. Nachgemessen: 0 und 0; 485 Namen bleiben sammelbar (vorher 569).
+- **F2 · kritisch (Bedienbarkeit): Lina fror bei vielen Funden ein.** Je Fund lief ein Filter über alle 4'337 Einträge und
+  `_gsSammelSicher` (mit `gsMatchScanToDb` je Verwechslungsname), bei jedem Neuzeichnen mehrmals — mit 100 Funden und 4-facher
+  Drosselung 10–14 s je Frage. Jetzt rechnet `_gsFundArt` je NAME einmal (Merker, gültig solange die Artenliste dieselbe Länge hat und
+  die Verwechslungs-Vorlagen nicht neu gefüllt wurden — `_gsLookalikeStand`), mit einem Index Name → Einträge und Binom → Einträge.
+  Nachgemessen, 100 Funde: je Frage 0,12–0,33 s mit Drosselung (0,07–0,13 s ohne); das erste Öffnen von Lina rechnet den Index und
+  die ersten Namen: 1,0 s mit, 0,24 s ohne Drosselung.
+- **F3 · mittel: „Auf deiner Karte steht noch kein eigener Fund" war nach jeder Anmeldung falsch** — der Spiegel ist nach dem
+  Abmelden leer und füllt sich erst, wenn die Karte die Cloud liest. Jetzt heisst ein leerer Spiegel ohne geladene Funde „noch nicht
+  geladen" (`nichtGeladen`, Lina sagt es nur bei einer Frage nach Saison, und der Knopf „Deine Funde öffnen" steht da). „Meine Funde"
+  rechnet seinen Block NACH dem Laden aus genau seiner Liste, und Lina rechnet danach aus derselben Liste (`_gsFundeGeladen`) — solange
+  der Spiegel derselbe ist; wer danach auf der Karte etwas anlegt oder löscht, hat einen neueren Stand. `gsOnLogout` räumt die Liste
+  (und das bisher nie geräumte `_gsMyFindsRows`).
+- **F4 · mittel: „hat gerade keine Saison", obwohl die Liste keine Saison kennt** (99 von 2'946 Namen). Jetzt „nicht geprüft", und
+  „Nicht bekannt: N Arten ohne Saisonangabe" nennt die giftigen mit Namen („giftig: Fingerhut") — vorher verschwand ein Fingerhut
+  neben einem Steinpilz still.
+- **F5 · mittel: der Binomen-Weg nahm die ersten zwei Wörter** — „Achillea millefolium oder Schierling" wurde Schafgarbe „sammelbar".
+  Jetzt nur, wenn der Name GENAU ein Binom ist.
+- **F6 · klein: „Später" deckelte bei 3** — Seidelbast, Maiglöckchen, Tollkirsche … standen unter „+6 weitere". Jetzt „Später auch
+  giftig: …" in Zeile und Block, und im Block trägt eine giftige Art unter „Später" ihr ☠️.
+- **F7 · klein: Herkunft.** Ein Spiegel-Eintrag aus der Cloud ohne `user_id` (`cloud_…`, vor v33.59 auch fremde) gilt als
+  „Herkunft nicht bekannt", nie als „von dir gefunden"; ein eigener bekommt seine `user_id`, sobald die Karte die Cloud liest
+  (`gsLoadMarkersFromCloud`). Ein hier angelegter und hochgeladener Fund trägt seine eigene Id und bleibt eigen — **die erste Fassung
+  dieser Regel hätte ihn ausgeschlossen** (sie fragte nach jeder `cloud_id`); die Gegenprobe X20 hält das fest. Abgemeldet zählt eine
+  fremde `user_id` nicht mehr. Die Liste in „Meine Funde" trägt `user_id` mit. Vorbestehend und NICHT behoben: die Kategorie eines
+  Fundes überlebt den Weg über die Cloud nicht (Aussicht, Gefahr, Beere … kommen als „Pflanze" zurück) — brett:2026-11-25-3658.
+- **F8 · klein:** ein Datum in der Zukunft, vor 1990 oder `true` ist keines; ein Fund, den „Meine Funde" nur für die Anzeige auf
+  „jetzt" setzt, zählt als ohne Datum (`_ohne_datum`).
+- **F9 · klein: `GS_LINA_SAISON_FRAGE` traf falsch** — „Warum wächst meine Tomate nicht?" und „Pilzbefall" stellten die Zeile vorn,
+  „essen", „essbar", „pflücken" nicht (dort steht die Marke „giftig"). Jetzt „was/welche … wächst", Pilze als Wort, Essen und Pflücken;
+  die Saison-Angabe und „Ausserdem giftig" sind gedeckelt (30 Zeichen, sechs Namen).
+- **F10 · Prüfstand:** der Rückbau „getippter Name statt Listenname" blieb grün (die Testdaten tippten nur Listennamen). Jetzt
+  „  steinpilz " und „Boletus edulis beim Hof Müller".
+
+**Prüfstand:** `sensor_check` „Lina 18" (e)–(l): (e) Pastinake, Wilder Fenchel, Weisser Steinklee · (f) die Zahl der
+Doppelgänger-Prüfungen hängt an den Namen, nicht an den Funden (10 und 100 Funde gleich; vorher 22 und 220), ein zweiter Aufruf prüft
+nichts — gezählt, nicht gestoppt · (g) nicht geladen, „Meine Funde" mit gestellter Cloud, Lina danach, ein geänderter Spiegel ·
+(h) Riemenblume, Fingerhut · (i) Binom, getippte Namen · (j) „Später auch giftig" · (k) Altbestand, Heilung beim Laden der Karte,
+ein hochgeladener eigener Fund, 2030 und `true`, abgemeldet · (l) die Frage-Regel. **21 Gegenproben, jede einzeln rot mit dem
+erwarteten Satz** (Datei danach md5-gleich), darunter die Basis 956acad und mein eigener erster Fehler bei F7 (X20). Die Gegenprobe
+„getippter Name statt Listenname" blieb im ersten Lauf GRÜN: der Merker kannte „steinpilz" schon aus (a) und gab den Namen von dort
+zurück — der Fall mass nichts. Er rechnet jetzt mit einem neuen Schlüssel (`_gsLookalikeStand`). **Ein Merker im Code ist auch einer
+im Prüfstand:** wer einen Fall hinter einen Merker stellt, sorgt dafür, dass er wirklich neu rechnet.
+
+**Dazu (Koordinator, CI zu #361):** `stripe_check` stempelt ein gestelltes Stripe-Ereignis mit der echten Sekunde, nie vor der
+Weltzeit (`created: Math.max(W.jetzt, Math.floor(Date.now() / 1000))`), statt mit der einmal gestellten Weltzeit `W.jetzt` — auf dem
+langsamen CI-Runner galt sonst das Kündigungs-Ereignis im Fall „Zahlungsausfall" als älter als der Stand des Webhooks und wurde
+verworfen (Lauf 46638825488, erster Versuch). Neuer Fall „Zahlungsausfall · langsam" (1,5 s Pause), mit dem alten Stempel rot, mit
+dem neuen 52/52; brett:2026-12-01-cb19 (gleich geschlossen, cd10).
+
+**Prüfung des Koordinators zu #362** (Kopf df3ac0c, 01.12.2026): Orakel sauber, Hold-out 0 Regressionen, zwei Lese-Prüfer ohne
+kritischen Fund — aber mittlere Befunde zur neuen Zusage im Gespräch. Behoben in EINEM Commit auf df3ac0c:
+- **S1 · geschützt ist nie sammelbar.** `_gsFundArtRechnen` fragt `protected` und die Schutz-Warnungen (`GS_SAISON_SCHUTZ`: „nicht
+  pflücken/sammeln", „geschützt", „schonen", „schützen", „Schutz") an jedem Eintrag der Art; eigene Marke „geschützt — nicht pflücken"
+  in Block, Zeile und Prompt, sie zählt wie „nur ansehen". Über alle 2'946 Namen mit bekannter Art gemessen: 13 hiessen „sammelbar"
+  (Schlüsselblume, Elsbeere, Wildapfel, Kornblume, Speierling, Stängellose Primel, Wildbirne …), jetzt 0. `_gsSammelSicher` selbst ist
+  unverändert (Startseite „Jetzt sammeln" und Gartenrezepte hängen daran) — dieselbe Lücke dort: brett:2026-12-01-0e1d.
+- **B2 · ein Fund im selben Monat eines früheren Jahres ist keine Sammelzusage.** „Sammelbar" steht unter „jetzt" nur, wenn die
+  Artenliste die Art JETZT in Saison führt; sonst „nur ansehen", und die Saison der Liste steht immer dabei (Block: „Saison laut
+  Artenliste: Jun–Aug — jetzt nicht"; Linas Zeile: „Saison jetzt: …", „Saison … — jetzt nicht" oder „ohne Saisonangabe"). Der Prompt:
+  „sammelbar" ohne „Saison jetzt" ist keine Sammelzusage. Fall (a) hielt die Brombeere (Saison Jun–Aug, im September nur über einen
+  Fund von 2024) bis hier ausdrücklich für „sammelbar" — gewollt, und falsch; er sagt jetzt das Gegenteil, mit dem Grund daneben.
+- **S7 · „Später" und „+N weitere" tragen die Marke:** „Später: Bärlauch ab April (nicht zum Sammeln)", „+6 weitere (davon 5 giftig,
+  1 nicht zum Sammeln)" — in Zeile und Block (`_gsSaisonWeitere`).
+- **S8 · ein Pilz, den die Liste nicht als essbar führt, heisst „Pilz — nicht essbar"** (104 von 440 nicht giftigen Pilz-Namen:
+  Zunderschwamm, Reishi, Gallenröhrling …); „nur nach Pilzkontrolle" nur für die 336 essbaren — dieselbe Zahl wie vorher.
+- **B6 · „Giftiges zuerst" stimmt jetzt:** der Rang stellt giftig VOR den eigenen Fund (vorher „Löwenzahn" vor „Herbstzeitlose"); die
+  Notiz sagt „An die KI nur Name, Marke, Monat und Jahr" statt „Kein Ort an die KI".
+- **B3 · „geladen" nur bei vollständiger Antwort der Karte:** `gsLoadMarkersFromCloud` liest eigene UND öffentliche Funde, die
+  neuesten 500 (`GS_KARTE_FUNDE_LIMIT`); kommen 500 zurück, können eigene fehlen, und Lina sagt jetzt „noch nicht geladen" statt „kein
+  eigener Fund". Dass die Karte die eigenen dann nicht zeigt, ist vorbestehend: brett:2026-12-01-2936.
+- **S6 · essbar an jedem Eintrag der ART und ohne Giftstufe** — „Traubeneiche" und „Eiche (Trauben)" trugen zwei Marken; 12 Namen mit
+  tox 1 in der Art (Borretsch, Sauerklee, Meerrettich …) hiessen „sammelbar". Über alle Namen: „sammelbar" 25 → nicht (13 geschützt,
+  12 essbar/Giftstufe), 0 neu; „essbar" 87 → nicht, 0 neu.
+- **Prüfstand:** `sensor_check` „Lina 18" (a)–(d) und (j) nachgezogen, neu (m) geschützt · (n) Pilz nicht essbar · (o) essbar an der
+  Art · (p) eine abgeschnittene Antwort der Karte; der Prompt nennt die neuen Marken. **11 Gegenproben, jede einzeln rot mit dem
+  erwarteten Satz** (Datei danach md5-gleich): je Befund ein Rückbau (S1, B2 Marke, B2 Zeile, B2 Block, S7 „Später", S7 „+N weitere",
+  S8, B6, B3, S6) und die Basis df3ac0c. Beim Bau: die längere Zeile fällt bei einer Frage, die NICHT nach Saison fragt, als erste aus
+  dem gedeckelten Einblick (`_gsLinaDeckeln`, so gebaut) — Fall (c) prüft dort jetzt „zuletzt, oder vom Deckel weggelassen".
+- **Aufs Brett für (lb), direkt nach (kx):** S2 Sammel-Zusagen in der Gift-Gegenprobe (36ab) · S3 Saison ist oft die Blüte (2049) ·
+  S4 giftige Namen ohne eindeutige Art (1b99) · S5 „sammelbar" heisst nur „kein Gegenbeleg" (ca7b) · B1 Leistung der kalten Rechnung
+  (550f) · S9 „Funde auf deiner Karte" ohne Herkunft (6209) · S10 die Frage-Regel in vier Sprachen (9bed) · B5 der Block ohne Deckel
+  (c4d5).
+
+**Offen:** brett:2026-11-25-a3cb, brett:2026-11-25-3658, brett:2026-12-01-3bbd, brett:2026-12-01-36ab, brett:2026-12-01-2049, brett:2026-12-01-1b99, brett:2026-12-01-ca7b, brett:2026-12-01-550f, brett:2026-12-01-6209, brett:2026-12-01-9bed, brett:2026-12-01-c4d5, brett:2026-12-01-0e1d, brett:2026-12-01-2936
+**Nicht geprüft:** echte KI-Antworten (gestellt — ob Lina die Marken einhält, sagt erst der Betrieb; die Gift-Gegenprobe
+`_gsLinaSicherheit` bleibt das Netz); die echte Cloud (`sbFetch` gestellt) und ein zweites Gerät; eine Saisonangabe, die Blüte und
+Frucht trennt („Jan–Mär (Blüte), Aug–Sep (Früchte)" zählt als beides); die ältere Zeile „Funde auf deiner Karte" schickt weiter den
+getippten Namen und den Tag eines Fundes (unverändert, ohne Koordinate — Idee brett:2026-11-25-a3cb); ein echtes Telefon (die
+Drosselung ist eine Näherung), Safari, Firefox und die Android-Hülle.
 
 ### 2026-12-01 (kw) - v33.87: Prüfung zu #360 — die Namens-Sperre liest gefaltet, bei einer Art mit Verwechsler genügt ein Latein allein nicht, der Frost liest Latein-Feld und Namens-Teil
 
@@ -18472,9 +18621,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.87` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.86) · SW-Cache `gs-v33.87` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.88` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.87) · SW-Cache `gs-v33.88` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **105'871 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.87; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.66).
+- **Frontend:** `index.html` **106'170 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.88; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.68).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

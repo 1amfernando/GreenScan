@@ -2526,6 +2526,43 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 >   Warnfenster noch in Linas Wetterzeile.
 > (`sensor_check` „Lina 17 · (kw)“, `planer_check` „FR-6“; 35 Gegenproben rot, die Basis rot.)
 
+> **Eine Warnung fällt nie unter einen Deckel — und „sammelbar“ sind zwei Fragen** (v33.88, Lina 18 (kx); Paket 3, der Teil ohne
+> Entscheidung). „Was wächst gerade bei dir?“ rechnet `gsSaisonBeiDir` aus den EIGENEN Funden und der Saison der Artenliste. Drei
+> Lehren aus dem Bau:
+> - Die erste Fassung sortierte nach dem letzten Fund und deckelte bei vier Arten — Fliegenpilz und Herbstzeitlose standen hinter
+>   „+2 weitere“, die KI hätte die giftigen Arten nicht gesehen. **Was eine Warnung trägt, steht vorn, und was ein Deckel weglässt,
+>   wird genannt, wenn es eine Warnung ist** („Ausserdem giftig: …“).
+> - Der Wiesen-Salbei besteht `_gsSammelSicher` (kein gefährlicher Doppelgänger), ist aber nicht essbar; die Wilde Möhre ist essbar,
+>   hat aber einen. „Sammelbar“ verlangt beides, wie „Jetzt sammeln“ auf der Startseite (`gsIstEssbar` UND `_gsSammelSicher`), und ein
+>   Pilz ist es nie.
+> - Die neue Zeile nennt eine Art mit dem Namen aus der ARTENLISTE, nicht mit dem getippten Namen des Fundes — der kann einen Ort
+>   tragen („Pilz beim Hof Müller“). Ein Fund ohne eindeutige Art wird gezählt, nie genannt und nie zu einer Art „aufgerundet“. (Die
+>   ältere Zeile „Funde auf deiner Karte“ schickt weiter den getippten Namen und den Tag — brett:2026-11-25-a3cb.)
+>
+> (`sensor_check` „Lina 18“, 19 Gegenproben.)
+>
+> **Und eine Art ist mehr als ihr vorsichtigster Eintrag** (Gegenprüfung von (kx), zwei kritische Funde). `_gsVorsichtigste` wählt
+> nach Giftstufe und Inhalt, nicht nach dem Doppelgänger: „Pastinake“ galt als sammelbar, obwohl der Eintrag DIESES Namens
+> „Schierling LEBENSGEFÄHRLICH“ sagt — 20 solche Namen und 8 „essbare“, deren Eintrag es nicht ist. Was eine Zusage trägt
+> (sammelbar, essbar), gilt nur, wenn JEDER Eintrag der Art und des Namens sie trägt. Dazu zwei Regeln für jede Rechnung über
+> eigene Daten:
+> - **Wer je Datensatz rechnet, was je Name gilt, wird mit den Daten langsam:** je Fund ein Filter über die Artenliste und die
+>   Doppelgänger-Prüfung — mit 100 Funden 10–14 s je Frage an Lina. Je NAME einmal, mit einem Merker, dessen Schlüssel alles nennt,
+>   was die Antwort ändert (`DB.length` und `_gsLookalikeStand`). Der Fall ZÄHLT die teuren Aufrufe (10 und 100 Funde gleich, ein
+>   zweiter Aufruf null), statt die Zeit zu stoppen.
+> - **Ein leerer Spiegel heisst „noch nicht geladen“, nicht „nichts da“** — nach dem Anmelden ist `greenscan_markers` leer, bis die
+>   Karte die Cloud liest. Und wer eine Regel gegen fremde Einträge baut, prüft sie an den EIGENEN: die erste Fassung schloss jeden
+>   Fund mit `cloud_id` ohne `user_id` aus — damit auch jeden, den die Person hier angelegt und hochgeladen hat.
+> (`sensor_check` „Lina 18“ (e)–(l), 21 Gegenproben.)
+>
+> **Und eine Marke im Gespräch ist eine Zusage — sie braucht ALLE Bedingungen** (Prüfung zu #362). „Sammelbar“ galt für die
+> Schlüsselblume (geschützt), für die Brombeere im September (Saison laut Liste Jun–Aug, nur ein Fund aus einem früheren September)
+> und für Borretsch (tox 1); der Zunderschwamm hiess „nur nach Pilzkontrolle“. Was Lina zum Sammeln vorschlägt, braucht: essbar und
+> ohne Giftstufe an jedem Eintrag der Art, nicht geschützt (`protected`, `GS_SAISON_SCHUTZ`), kein gefährlicher Doppelgänger — UND
+> die Saison der Artenliste JETZT. **Ein eigener Fund im selben Monat belegt, dass die Art dort wächst, nicht, dass man sie jetzt
+> sammeln darf.** Und die Notiz einer Auslieferung („Giftiges zuerst“) wird an der Rechnung gemessen, nicht an der Absicht: der Rang
+> stellte den eigenen Fund vor das Giftige. (`sensor_check` „Lina 18“ (m)–(p), 11 Gegenproben.)
+
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen
 > lang ins Leere, und der Kommentar darueber behauptete das Gegenteil. Wer
@@ -3419,6 +3456,15 @@ die Suche ankert an der FORM eines Aufrufs, nicht an der blossen Erwähnung.
 > `if (!tor.erlaubt)`; ein `if (!tor.erlaubt) console.log(…)` wäre ebenfalls
 > grün. Gegen den alten Stand ist der Fall trotzdem rot, weil dort der Import
 > fehlt. Wer einen Rand am Quelltext prüft, nennt diese Grenze im Fall.
+
+> **Und eine Testwelt, deren Uhr EINMAL gestellt wird, vergleicht nicht gegen eine LAUFENDE** (v33.88, CI zu #361; Brett
+> cb19). `stripe_check` stempelte jedes gestellte Stripe-Ereignis mit der Weltzeit `W.jetzt` (einmal bei `neueWelt()` gesetzt);
+> der Webhook merkt sich als Stand die echte Uhrzeit vor seinem Abruf und verwirft ein älteres Ereignis. Auf einem langsamen
+> Runner (mehr als etwa eine Sekunde zwischen `neueWelt()` und dem vorletzten Ereignis) galt das Kündigungs-Ereignis als älter
+> und wurde still verworfen — rot in der CI, grün auf jedem schnellen Rechner. **Was der Code als „jetzt" bekommt, kommt aus
+> derselben Uhr, die er liest — oder beide sind gestellt.** Und der Wächter stellt den langsamen Runner HER (1,5 s Pause), statt
+> auf ihn zu hoffen (`stripe_check` „Zahlungsausfall · langsam": mit dem alten Stempel rot). Dieselbe Klasse wie die Frist, die
+> die Uhr fragt (v32.61), von der anderen Seite.
 
 **`rls_check.js` (seit v33.59) fragt, ob die Datenbank hält, was die App über
 sie annimmt** — Rechte, Policies, RPCs. 43 Fälle in neun Dateien unter `scripts/rls/`. Die

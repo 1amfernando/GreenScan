@@ -209,6 +209,28 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
    Pflanzen, dann die Vorhersage; „nicht geprüft" in jedem Zustand; eine Luecke ab heute ist keine Entwarnung, auch nicht im
    Warnfenster oder in Linas Wetterzeile. Der Zwilling gehoert zur Flaeche des Formulars (`_gsPlanTwinZurFlaeche`). *(sensor_check „Lina 17 · (kw)")*
 
+### Seit Lina 18 (kx, v33.88; Paket 3, der Teil ohne Entscheidung): Was waechst gerade bei dir
+
+1. **EINE Rechnung:** `gsSaisonBeiDir()` — eigene Funde (`greenscan_markers`, ohne fremde `user_id`, ohne Aussicht · Wasser · Rast ·
+   Gefahr · POI) × Saison der Artenliste. Die Art eines Fundes nie geraten (`_gsFundArt`: genau dieser Name oder dieses Binomen, EIN
+   Binomen — sonst „nicht bekannt", gezaehlt). „Jetzt" = Saison laut Liste ODER in diesem Monat schon gefunden; ein Fund ohne Datum
+   sagt keinen Monat. Drei Zustaende (ok · leer mit `spaeter` · nicht_pruefbar mit Grund).
+2. **Die Marke an der ART** (`_gsSaisonMarke`): giftig · Pilz (nur mit Pilzkontrolle, nie sammelbar) · sammelbar (essbar UND nicht
+   giftig UND `_gsSammelSicher`) · nur ansehen. Giftiges steht vorn und faellt nie unter „+N weitere".
+3. **Linas Zeile** (`_gsLinaSaisonZeile`): Name aus der ARTENLISTE, Marke, Saison, Monat — nie eine Koordinate, eine Notiz oder ein
+   getippter Name. Vorn nur bei einer Frage nach Saison (`GS_LINA_SAISON_FRAGE`), sonst zuletzt. Werkzeug `open_my_finds` → „Meine
+   Funde" mit demselben Block. *(sensor_check „Lina 18", 19 Gegenproben)*
+4. **Seit der Gegenpruefung:** sammelbar und essbar nur, wenn JEDER Eintrag der Art und des Namens es traegt; `_gsFundArt` rechnet je
+   NAME einmal (Merker auf `DB.length` und `_gsLookalikeStand`, Index Name/Binom); ein leerer Spiegel ohne geladene Funde heisst
+   „noch nicht geladen" (`nichtGeladen`), „Meine Funde" rechnet aus seiner Liste und Lina danach auch (`_gsFundeGeladen`, solange der
+   Spiegel derselbe ist); ohne Saisonangabe „nicht geprueft" (die giftigen mit Namen); das Binom nur ganz; „Spaeter auch giftig"; ein
+   `cloud_…`-Eintrag ohne `user_id` hat keine Herkunft, bis die Karte ihn als eigenen erkennt. *(„Lina 18" (e)–(l), 21 Gegenproben)*
+5. **Seit der Pruefung zu #362:** geschuetzt (`protected`, `GS_SAISON_SCHUTZ`) ist nie sammelbar, eigene Marke; „sammelbar" nur mit
+   Saison laut Artenliste JETZT (ein Fund im selben Monat eines frueheren Jahres ist keine Sammelzusage); ein nicht essbarer Pilz
+   heisst „Pilz — nicht essbar"; essbar an jedem Eintrag der Art und ohne Giftstufe; Giftiges vor dem eigenen Fund; „Spaeter" und
+   „+N weitere" tragen die Marke (`_gsSaisonWeitere`); „geladen" nur, wenn die Karte weniger als `GS_KARTE_FUNDE_LIMIT` Zeilen
+   bekam. *(„Lina 18" (m)–(p), 11 Gegenproben)*
+
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 
 1. **Erdung ueber `_gsArtenTreffer`** — ganzer Name oder Binomen an Wortgrenzen;

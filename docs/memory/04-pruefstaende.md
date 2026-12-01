@@ -109,6 +109,10 @@ Siebzehn der Playwright-Pruefstaende teilen die Beispieldaten in
 - `_t` ist nicht global; `gsI18n.t` ist die Schnittstelle.
 - `page.evaluate` nimmt EIN Argument.
 - Unter gestellter Uhr steht `Date.now()` still: eine Frist zaehlt Versuche.
+- Eine Testwelt, deren Uhr EINMAL gestellt wird (`W.jetzt` in `stripe_check`), vergleicht nicht gegen eine
+  LAUFENDE (der Stand des Webhooks): auf einem langsamen Runner galt ein spaeteres Ereignis als aelter (CI zu #361).
+  Was der Code als „jetzt" bekommt, kommt aus derselben Uhr, die er liest — und der Waechter stellt den langsamen
+  Runner HER (Pause), statt auf ihn zu hoffen. *(stripe_check „Zahlungsausfall · langsam", Brett cb19; CLAUDE.md §7.1)*
 - `gsLinaRender` baut das Panel neu — gemerkte Referenzen auf `#gs-lina-input`
   sind danach tot, und das Feld ist leer.
 - Ein Pruefstand, der `scripts/*.js` als Korpus liest, findet SICH SELBST —
