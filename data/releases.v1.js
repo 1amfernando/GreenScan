@@ -30,6 +30,23 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.71', date: '24.11.2026',
+      headline: 'Jede Antwort bleibt bei ihrer Frage — Pilz-Scanner, Lina und der Wissen-Tab',
+      summary: 'Drei Pakete aus den Hauptfunktionen. Pilz-Scanner: ein Ergebnis gehört zu seinem Foto — ein neues Foto, ein neues Öffnen und das Schliessen lösen die laufende Bestimmung ab, auch in fr/it/en/es, wo die Anzeige noch auf Übersetzungen wartet. Lina: eine Antwort gehört dem Gespräch, in dem gefragt wurde — wer während des Wartens ein neues oder ein früheres Gespräch öffnet, findet sie bei ihrer Frage. Wissen-Tab: dieselben Zahlen wie Startseite und Filter, und jede Kachel öffnet ihre Liste.',
+      user_summary: 'Ein Pilz-Ergebnis steht nie mehr unter dem falschen Foto, Linas Antwort landet in dem Gespräch, in dem du gefragt hast, und die Zahlen im Wissen-Tab stimmen mit der Startseite überein.',
+      user_items: [
+        {emoji:'🍄', bold:'Pilz-Scanner:', text:' wählst du ein neues Foto, öffnest den Scanner neu oder schliesst ihn, gilt die laufende Bestimmung nicht mehr — ihr Ergebnis erscheint nie unter einem anderen Pilz. Schliesst du mitten in der Bestimmung, sagt dir ein Satz, dass es dazu kein Ergebnis gibt.'},
+        {emoji:'💬', bold:'Lina:', text:' tippst du während „Lina denkt nach…“ auf „＋ Neu“ oder öffnest ein früheres Gespräch, landet die Antwort trotzdem bei deiner Frage — und ein Satz sagt dir, wo sie steht.'},
+        {emoji:'📚', bold:'Wissen-Tab:', text:' „Arten“, „Essbar“ und „Giftig“ zeigen dieselben Zahlen wie die Startseite und der Filter, und jede Kachel öffnet die Liste, die sie zählt.'}
+      ],
+      items: [
+        {emoji:'🔢', bold:'Eine Nummer je Pilz-Bestimmung:', text:' _gsPilzNr und gsPilzAbbrechen (neues Foto, neues Öffnen, Schliessen). Die Prüfung gilt fragt Nummer UND Person (das Tor aus v33.68) — vor dem Senden, nach der Antwort, im catch und nach dem Warten auf die Übersetzung (gsMushroomRenderResult wartet in fr/it/en/es). _gsPilzFotoNr gegen zwei sich überholende Foto-Ladevorgänge.'},
+        {emoji:'🧵', bold:'Lina merkt sich, wo gefragt wurde:', text:' _gsLinaGespraechNr zählt jeden Wechsel des gezeigten Gesprächs; gsLinaSend hält Liste und Gesprächs-Id fest — Vorgeschichte, neue Id und Antwort gehören dorthin. Eine zweite Frage während des Wartens bekommt einen Satz statt Stille.'},
+        {emoji:'☠️', bold:'gsIstGiftig:', text:' die Regel des Filters (toxic oder Stufe 2 und höher, an der Art) als EINE Funktion für Filter und Lexikon-Kachel — vorher zählte die Kachel 598, der Filter 675.'},
+        {emoji:'🧪', bold:'Prüfstände:', text:' scan_check PZ5 bis PZ7 und D1g, sensor_check L12, nutzersicht_check E9 Teil 4 — jeder Fall gegen den alten Stand rot, jede Schutzzeile einzeln zurückgebaut am richtigen Fall rot.'}
+      ]
+  },
+  {
     v: 'v33.70', date: '24.11.2026',
       headline: 'Lina kennt deinen Garten beim Namen',
       summary: 'Lina · Einblick (Punkt 8). Bis v33.69 sah Lina von den Pflanzen nur die Zahl und die Namen mit einer fälligen Aufgabe — keine Gärten, kein Tagebuch, kein Wetter, keine Fundorte. Jetzt gibt es einen zweiten Kontextblock (gsLinaEinblick) mit eigenem Deckel: wer Hilfe braucht (gerechnet aus überfälligen Aufgaben und notierten Schädlingen), die Pflanze aus der Frage im Detail, das Wetter am gewählten Ort, alle Pflanzen und Beete beim Namen, frühere Scans und Karten-Funde. Keine Fotos, keine Koordinaten; abschaltbar im Lina-Fenster. Beide Datenschutztexte nennen es.',
