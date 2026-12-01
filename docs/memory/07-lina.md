@@ -233,7 +233,9 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
 6. **Seit (lb):** Fruchtarten (`GS_SAISON_FRUCHT`) nur in einer genannten Erntezeit sammelbar (`GS_SAISON_ERNTE_TEIL`), sonst
    „Erntezeit nicht bekannt"; Doldenblütler (`GS_SAISON_DOLDE`) nie; ein giftiger Name ohne eindeutige Art ueber `_gsLinaGiftGenannt`;
    EINE Funktion `_gsEigeneFunde` fuer beide Fund-Zeilen; die Frage-Regel in fuenf Sprachen eng; der Block gedeckelt
-   (`GS_SAISON_BLOCK_MAX`); `sammelbar` erst auf Anfrage. *(„Lina 18" (q)–(v), (f), 9 Gegenproben)*
+   (`GS_SAISON_BLOCK_MAX`); `sammelbar` erst auf Anfrage. *(„Lina 18" (q)–(w), (f), 9 Gegenproben)* „Geschuetzt" ist EINE Regel
+   (`_gsArtGeschuetzt`, je Eintrag `_gsEintragGeschuetzt`) fuer „Saison bei dir" UND den Saison-Tipp der Startseite — nie in
+   `_gsSammelSicher` (die Gartenrezepte lesen sie fuer eigene Pflanzen). *(scan_check HS5)*
 
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 

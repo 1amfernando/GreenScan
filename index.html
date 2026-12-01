@@ -21494,6 +21494,39 @@ function _gsIstPilz(sp) {
   } catch (_) { return false; }
 }
 window._gsIstPilz = _gsIstPilz;
+// (lb) Brett 0e1d: EINE Regel für „geschützt" — für „Saison bei dir" (Lina 18) und den Saison-Tipp der Startseite („Jetzt
+// sammeln"). Ein Eintrag ist geschützt mit `protected` oder einer Warnung, die ihn als geschützt oder schonungsbedürftig nennt
+// („STRENG GESCHÜTZT – nicht pflücken", „Sehr selten – nicht sammeln", „GEFÄHRDET – schonen"); eine ART ist es, sobald
+// IRGENDEIN Eintrag mit ihrem Binom oder ihrem Namen es ist. Gemessen über die Artenliste: 37 Einträge tragen `protected`,
+// 59 weitere nur die Warnung, und keine dieser Warnungen meint „Schutz" in einem anderen Sinn. `_gsSammelSicher` bleibt die
+// Frage nach dem Doppelgänger: die Gartenrezepte lesen sie für EIGENE Pflanzen, und dort ist der Schutz kein Grund gegen ein
+// Rezept — die Rezepte selbst sagen bei der Schlüsselblume „Nur aus Garten oder Kauf".
+var GS_SAISON_SCHUTZ = /nicht\s+(?:pflücken|sammeln)|geschützt|schonen|schützen|\bschutz\b/i;
+function _gsEintragGeschuetzt(e) {
+  return !!e && (e.protected === true || GS_SAISON_SCHUTZ.test(String(e.warning || '')));
+}
+var _gsSchutzIndex = null;
+function _gsArtGeschuetzt(sp) {
+  try {
+    if (!sp) return false;
+    if (_gsEintragGeschuetzt(sp)) return true;
+    var db = (typeof DB !== 'undefined' && Array.isArray(DB)) ? DB : [];
+    if (!_gsSchutzIndex || _gsSchutzIndex.n !== db.length) {
+      var binom = Object.create(null), name = Object.create(null);
+      db.forEach(function (e) {
+        if (!_gsEintragGeschuetzt(e)) return;
+        var b = e.lat ? _gsBinom(e.lat) : ''; if (b && b.indexOf(' ') > 0) binom[b] = true;
+        var nm = String(e.name || '').trim().toLowerCase(); if (nm) name[nm] = true;
+      });
+      _gsSchutzIndex = { n: db.length, binom: binom, name: name };
+    }
+    var b0 = sp.lat ? _gsBinom(sp.lat) : '';
+    if (b0 && b0.indexOf(' ') > 0 && _gsSchutzIndex.binom[b0]) return true;
+    var n0 = String(sp.name || '').trim().toLowerCase();
+    return !!(n0 && _gsSchutzIndex.name[n0]);
+  } catch (_) { return true; }   // im Zweifel geschützt — dann empfiehlt die Startseite die Art nicht zum Sammeln
+}
+window._gsArtGeschuetzt = _gsArtGeschuetzt;
 function _gsSammelSicher(sp) {
   try {
     if (!sp || _gsIstPilz(sp)) return false;
@@ -21574,11 +21607,15 @@ function gsInitSmartSeasonTip() {
   // Jeder Monat hat solche Arten (gemessen 16.11.2026, Minimum: Dezember, 8). Der Rückfall
   // greift also nur, wenn sich die Artenliste ändert — dann sagt der Kopf nicht mehr
   // „sammeln", und Pilze bleiben auch dort draussen.
+  // (lb) Brett 0e1d: und keine geschützte Art (_gsArtGeschuetzt, dieselbe Regel wie „Saison bei dir").
+  // Gemessen über 372 Tage: an 2 Tagen stand eine geschützte Art unter „Jetzt sammeln" (20.4. Wildapfel,
+  // 7.7. Kornblume); im Pool stehen mehr (Schlüsselblume, Speierling, Elsbeere, Wildbirne …), der Tag
+  // trifft sie nur nicht. Die Schutz-Frage zuerst — sie kostet nichts, die Doppelgänger-Prüfung viel.
   var h = new Date().getDate() * 13;
   var pick = null, darfSammeln = false;
   for (var _i = 0; _i < essbar.length; _i++) {
     var _k = essbar[(h + _i) % essbar.length];
-    if (_gsSammelSicher(_k)) { pick = _k; darfSammeln = true; break; }
+    if (!_gsArtGeschuetzt(_k) && _gsSammelSicher(_k)) { pick = _k; darfSammeln = true; break; }
   }
   if (!pick) {
     var natur = inSeason.filter(function (s) { return !_gsIstPilz(s); });
@@ -62095,7 +62132,7 @@ window.gsMapFinds = {
 // (keine Funde, keine Artenliste oder kein Fund mit bekannter Art — mit Grund).
 var GS_SAISON_KEINE_ART_KAT = { aussicht: 1, wasser: 1, rast: 1, gefahr: 1, poi: 1 };
 var GS_SAISON_NENNEN = 4;   // Arten in Linas Zeile „Saison bei dir" (der Rest gezählt)
-var GS_SAISON_BLOCK_MAX = 8;
+var GS_SAISON_BLOCK_MAX = 8;   // (lb) B5: Arten im Block „Jetzt bei dir in Saison" in „Meine Funde" (der Rest gezählt, Giftiges genannt)
 // (lb) S3: eine Art, die man wegen ihrer FRÜCHTE, Beeren oder Nüsse sammelt (die Verwendung beginnt damit) — bei ihr ist die
 // „Saison" der Artenliste oft die BLÜTE („Hasel: Jan–Mar", „Apfelbaum: Apr–Mai"), manchmal die Ernte; die Liste sagt es nur in 20
 // von 4'342 Angaben. „Sammelbar" gilt bei ihr nur in einer ERNTEZEIT, die die Liste ausdrücklich nennt (GS_SAISON_ERNTE_TEIL).
@@ -62103,9 +62140,9 @@ var GS_SAISON_FRUCHT = /^\s*(?:früchte|frucht|beeren?|[a-zäöü]*nüsse|nüsse
 var GS_SAISON_ERNTE_TEIL = /frucht|früchte|beere|nüss|nuss|hagebutt|zapfen|samen|ernte/i;
 // (lb) S5: Doldenblütler (Apiaceae) sind nie „sammelbar" — Verwechslung mit Schierling; die Prüfung auf Doppelgänger findet nur,
 // was in der Liste steht, und dort fehlt der Hinweis oft (Brett ca7b)
-var GS_SAISON_DOLDE = /apiaceae|umbellifer/i;   // (lb) B5: Arten im Block „Jetzt bei dir in Saison" in „Meine Funde" (der Rest gezählt, Giftiges genannt)
-// Prüfung zu #362 (S1): eine Warnung, die eine Art als geschützt oder schonungsbedürftig nennt — dazu `protected` am Eintrag
-var GS_SAISON_SCHUTZ = /nicht\s+(?:pflücken|sammeln)|geschützt|schonen|schützen|\bschutz\b/i;
+var GS_SAISON_DOLDE = /apiaceae|umbellifer/i;
+// Prüfung zu #362 (S1): geschützt — `protected` oder eine Schutz-Warnung an einem Eintrag. Die Regel steht seit (lb) bei
+// _gsSammelSicher (_gsEintragGeschuetzt, GS_SAISON_SCHUTZ): der Saison-Tipp der Startseite fragt dieselbe.
 // (kx) Gegenprüfung F2: die Art eines Fundes je NAMEN einmal rechnen. Vorher lief für JEDEN Fund ein Filter über alle Einträge
 // und _gsSammelSicher (mit gsMatchScanToDb je Verwechslungsname) — bei jedem Neuzeichnen von Lina mehrmals: mit 100 Funden und
 // 4-facher Drosselung 10–14 s je Frage. Der Merker gilt, solange die Artenliste dieselbe Länge hat und die Verwechslungs-Vorlagen
@@ -62169,8 +62206,8 @@ function _gsFundArtRechnen(roh, nm, m) {
     var pilzEssbar = pilz && !giftig && alle.some(function (e) { return gsIstEssbar(e); });
     // S1: geschützt — ein Eintrag der Art mit `protected` oder einer Schutz-Warnung („STRENG GESCHÜTZT – nicht pflücken", „Sehr selten
     // – nicht sammeln", „GEFÄHRDET – schonen"). Gemessen: Schlüsselblume, Elsbeere, Wildapfel, Kornblume, Speierling … galten als
-    // sammelbar. Eine geschützte Art ist nie sammelbar. (_gsSammelSicher kennt den Schutz nicht — Brett, nicht hier.)
-    var geschuetzt = alle.some(function (e) { return e.protected === true || GS_SAISON_SCHUTZ.test(String(e.warning || '')); });
+    // sammelbar. Eine geschützte Art ist nie sammelbar — dieselbe Regel je Eintrag wie der Saison-Tipp (_gsEintragGeschuetzt).
+    var geschuetzt = alle.some(_gsEintragGeschuetzt);
     var dolde = alle.some(function (e) { return GS_SAISON_DOLDE.test(String(e.fam || '')); });
     var fruchtArt = alle.some(function (e) { return GS_SAISON_FRUCHT.test(String(e.uses || '')) || e.cat === 'frucht'; });
     // (lb) B1: die Doppelgänger-Prüfung (_gsSammelSicher → gsMatchScanToDb und _gsArtenTreffer je Verwechslungsname) ist teuer —
@@ -62318,7 +62355,7 @@ function _gsSaisonMarke(e, spaeter, ohnePruefung) {
   if (e.geschuetzt) return { k: 'geschuetzt', text: _gsSatz('geschützt — nicht pflücken'), kurz: _gsSatz('geschützt'), lina: 'geschützt — nicht pflücken', emoji: '🛡️', farbe: 'var(--text2)' };
   if (e.pilz) return e.pilzEssbar
     ? { k: 'pilz', text: _gsSatz('nur mit Pilzkontrolle'), kurz: _gsSatz('Pilz'), lina: 'Pilz — nur nach Pilzkontrolle', emoji: '🍄', farbe: 'var(--c-warn-d)' }
-    : { k: 'pilz_nicht_essbar', text: _gsSatz('Pilz — nicht essbar'), kurz: _gsSatz('Pilz, nicht essbar'), lina: 'Pilz — nicht essbar', emoji: '🍄', farbe: 'var(--text2)' };
+    : { k: 'pilz_nicht_essbar', text: _gsSatz('Pilz — nicht essbar'), kurz: _gsSatz('nicht essbarer Pilz'), lina: 'Pilz — nicht essbar', emoji: '🍄', farbe: 'var(--text2)' };
   // (lb) S3: eine Frucht-Art ist nur in ihrer ERNTEZEIT sammelbar — unter „Später" nur, wenn die Liste eine Erntezeit nennt.
   // B1: die teure Doppelgänger-Prüfung (e.sammelbar) zuletzt; mit `ohnePruefung` heisst „nur sie könnte entscheiden" null
   var zeitOk = (spaeter || e.saisonJetzt) && (!e.fruchtArt || (spaeter ? e.ernteBekannt : e.ernteJetzt));
@@ -62336,7 +62373,15 @@ function _gsSaisonWeitere(rest, spaeter, lina) {
     var w = lina ? mk.lina : mk.kurz;
     if (!n[w]) { n[w] = 0; reihe.push(w); } n[w]++;
   });
-  var teil = reihe.map(function (w) { return n[w] + ' ' + w; }).join(', ');
+  // (lb) Koordinator: ein Komma im kurzen Text („Pilz, nicht essbar") las sich in dieser Aufzählung falsch — und ein Pilz ist
+  // ein Hauptwort: zwei Pilze stehen in der Mehrzahl, als ganzer Satz je Zahl (CLAUDE.md §7.1, `_gsSatz`)
+  var zahl = function (w) {
+    var k = n[w];
+    if (!lina && w === _gsSatz('Pilz')) return k === 1 ? _gsSatz('1 Pilz') : _gsSatz('{1} Pilze', k);
+    if (!lina && w === _gsSatz('nicht essbarer Pilz')) return k === 1 ? _gsSatz('1 nicht essbarer Pilz') : _gsSatz('{1} nicht essbare Pilze', k);
+    return k + ' ' + w;
+  };
+  var teil = reihe.map(zahl).join(', ');
   if (lina) return '+' + rest.length + ' weitere' + (teil ? ' (davon ' + teil + ')' : '');
   return _gsSatz('+{1} weitere', rest.length) + (teil ? ' (' + _gsSatz('davon {1}', teil) + ')' : '');
 }

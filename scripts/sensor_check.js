@@ -5987,6 +5987,14 @@ const FAELLE = [
           if (sV.jetzt.length <= GS_SAISON_BLOCK_MAX) klagen.push('(v) nur ' + sV.jetzt.length + ' Arten jetzt — der Fall misst nichts');
           else if (zeilenV !== GS_SAISON_BLOCK_MAX || !w || Number(w.getAttribute('data-saison-weitere')) !== sV.jetzt.length - GS_SAISON_BLOCK_MAX) klagen.push('(v) der Block zeigt ' + zeilenV + ' Arten, „weitere" ' + (w && w.getAttribute('data-saison-weitere')) + ' — bei ' + sV.jetzt.length + ' in Saison');
           if (vb.querySelector('[data-saison-marke]') && vb.querySelector('[data-saison-marke]').getAttribute('data-saison-marke') !== 'giftig') klagen.push('(v) die erste Art im Block ist nicht die giftige'); }
+        // ── (w) (lb) Koordinator: „+N weitere (davon …)" zählt Pilze als ganze Wörter — vorher „davon 1 Pilz, nicht essbar, 1 Pilz,
+        //     2 giftig": das Komma im kurzen Text las sich in der Aufzählung falsch, und „2 Pilz" ist keine Mehrzahl. Linas Wörter bleiben.
+        { const P = (essbar) => ({ name: 'P', pilz: true, pilzEssbar: essbar }), G = { name: 'G', giftig: true };
+          const w1 = _gsSaisonWeitere([P(false), P(false), P(true), G], false), w2 = _gsSaisonWeitere([P(false), P(true), P(true)], false);
+          const w3 = _gsSaisonWeitere([P(false), G], false, true);
+          if (w1 !== '+4 weitere (davon 2 nicht essbare Pilze, 1 Pilz, 1 giftig)') klagen.push('(w) ' + w1);
+          if (w2 !== '+3 weitere (davon 1 nicht essbarer Pilz, 2 Pilze)') klagen.push('(w) ' + w2);
+          if (w3 !== '+2 weitere (davon 1 Pilz — nicht essbar, 1 giftig)') klagen.push('(w) Linas Wörter: ' + w3); }
 
         setze(grund);
 
@@ -5994,7 +6002,7 @@ const FAELLE = [
         await warte(300);
         if (window.__pwned) klagen.push('__pwned wurde gesetzt');
         if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
-        return { ok: true, info: 'September: jetzt zuerst Fliegenpilz und Herbstzeitlose (giftig), dann Steinpilz (Pilz, im September gefunden), Brombeere (nur ansehen — Saison laut Liste Jun–Aug, nur über den Fund), Wilde Möhre (nur ansehen — Doppelgänger), Grosse Brennnessel (sammelbar) · später Bärlauch ab April, mit Marke · geschützt nie sammelbar (6 Namen) · Pilz nicht essbar (3) · essbar an jedem Eintrag der Art und ohne Giftstufe · „geladen" nur bei vollständiger Antwort der Karte · nicht bekannt 2 ohne Art, 1 ohne Datum · fremder Fund und Aussichtspunkt zählen nicht · an die KI keine Koordinate und keine Notiz, ohne Einblick nichts, Giftiges nie unter „+N weitere" · Knopf öffnet „Meine Funde" mit dem Block · leer und nicht prüfbar gesagt · Pastinake, Wilder Fenchel, Weisser Steinklee nicht sammelbar · je Name einmal gerechnet · „noch nicht geladen" statt „kein Fund", „Meine Funde" aus seiner Liste · ohne Saisonangabe „nicht bekannt", Fingerhut genannt · Binom nur ganz, Name aus der Liste · „Später auch giftig" · Herkunft (auch nach dem Laden der Karte), 2030 und true kein Datum · Frage-Regel' };
+        return { ok: true, info: 'September: jetzt zuerst Fliegenpilz und Herbstzeitlose (giftig), dann Steinpilz (Pilz, im September gefunden), Brombeere (nur ansehen — Saison laut Liste Jun–Aug, nur über den Fund), Wilde Möhre (nur ansehen — Doppelgänger), Grosse Brennnessel (sammelbar) · später Bärlauch ab April, mit Marke · geschützt nie sammelbar (6 Namen) · Pilz nicht essbar (3) · essbar an jedem Eintrag der Art und ohne Giftstufe · „geladen" nur bei vollständiger Antwort der Karte · nicht bekannt 2 ohne Art, 1 ohne Datum · fremder Fund und Aussichtspunkt zählen nicht · an die KI keine Koordinate und keine Notiz, ohne Einblick nichts, Giftiges nie unter „+N weitere" · Knopf öffnet „Meine Funde" mit dem Block · leer und nicht prüfbar gesagt · Pastinake, Wilder Fenchel, Weisser Steinklee nicht sammelbar · je Name einmal gerechnet · „noch nicht geladen" statt „kein Fund", „Meine Funde" aus seiner Liste · ohne Saisonangabe „nicht bekannt", Fingerhut genannt · Binom nur ganz, Name aus der Liste · „Später auch giftig" · Herkunft (auch nach dem Laden der Karte), 2030 und true kein Datum · Frage-Regel · Pilze in „+N weitere“ als ganze Wörter' };
       } catch (e) { return { ok: false, warum: 'Ausnahme: ' + (e && e.message) + (klagen.length ? ' · ' + klagen.join(' · ') : '') };
       } finally {
         window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.gsToast = sichern.gt;

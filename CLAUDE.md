@@ -347,6 +347,7 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
 | Kalenderwoche | `gsIsoKW(d)` — ISO 8601 (Montag bis Sonntag, KW 1 = die Woche mit dem ersten Donnerstag); `gsGetKW()` ist dieselbe Rechnung fuer heute | nie Sieben-Tage-Bloecke ab dem 1. Januar (2026 lag das Montag bis Mittwoch eine Woche zurueck) |
 | Fakten einer Woche | `_gsWochenFakten(kw)` — die Eintraege der Woche, sonst der Nachbarwoche (zuerst die davor), sonst die ersten zehn | kein eigener Rueckfall je Anzeige (die Liste kennt KW 1–52, die ISO-Woche 53 hat keinen Eintrag) |
 | „Steht der Anmeldebildschirm?" | `_gsAnmeldungSteht()` — `html.gs-preauth` ODER `#gs-onboarding` sichtbar | nie nur eine der beiden Bedingungen; `_gsTeilenBereit()` ist ihre Verneinung |
+| Ist eine Art geschützt? (seit (lb), v33.89) | `_gsArtGeschuetzt(sp)` — ein Eintrag mit ihrem Binom oder ihrem Namen trägt `protected` oder eine Schutz-Warnung (`_gsEintragGeschuetzt`, `GS_SAISON_SCHUTZ`); gelesen vom Saison-Tipp der Startseite („Jetzt sammeln“) und von „Saison bei dir“ (Lina 18) | den Schutz in `_gsSammelSicher` legen — die Gartenrezepte lesen sie für EIGENE Pflanzen, und dort ist er kein Grund gegen ein Rezept; eine zweite Schutz-Regel neben dieser |
 | Referenzbild einer ART (seit v33.74, Scanner 12) | geholt an EINER Stelle: `_gsCommunityBilderHolen(spId)` (freigegebene Fotos aus dem eigenen Speicher, über `_gsFremdBild`) und `_gsWikiBildHolen(lat)` (`{src, seite, datei}` oder `null`; nur `upload.wikimedia.org`; ein Netzfehler wird nicht als „kein Bild" gemerkt). Gezeichnet von der Artenansicht (`gsLoadSpeciesImage` → `gsLoadWikiImage`) und vom Vergleich im Scan-Ergebnis (`gsScanVergleichOeffnen`). Der Pilz-Scanner (Scanner 13) nutzt dasselbe Fenster (`_gsVglFenster`); Name, Latein und Essbarkeit eines Pilzes und seiner Verwechsler kommen dort aus dem REGISTER (`_gsPilzRegister`, `_gsPilzVerwechsler`) — `mushroom-identify` schickt die Verwechsler nur als Slugs | ein Bild von Wikipedia OHNE Antippen holen (die Datenschutzerklärung nennt Wikipedia „wenn du eine Art öffnest" — ein Bild bei jedem Scan wäre ein neuer Anlass); ein Wikipedia-Bild ohne Nachweis (`_gsWikiDateiSeite`: Dateiseite mit Urheber und Lizenz); eine dritte Hol-Funktion daneben |
 
 ### 3.4 · KI-Calls
@@ -2568,7 +2569,15 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > nur in einer Erntezeit sammelbar, die die Liste ausdrücklich nennt (103 Namen ohne: nie mehr sammelbar unter „jetzt“). **Und eine
 > teure Prüfung gehört an die Stelle, an der ihr Ergebnis gezeigt wird:** die Doppelgänger-Prüfung lief für jede Art, schon beim
 > Öffnen von Lina (7 s bei 100 Arten, gedrosselt); jetzt nur für gezeigte Marken (48 ms). Ein Fall, der die teuren Aufrufe zählt,
-> zählt danach an der Anzeige — sonst misst er 0 und nichts. (`sensor_check` „Lina 18“ (q)–(v), (f), 9 Gegenproben.)
+> zählt danach an der Anzeige — sonst misst er 0 und nichts. (`sensor_check` „Lina 18“ (q)–(w), (f), 9 Gegenproben.)
+>
+> **Und eine Regel gehört an die FRAGE, nicht an die Funktion, die zufällig an zwei Orten gerufen wird** ((lb), Brett 0e1d).
+> `_gsSammelSicher` beantwortet „hat die Art einen gefährlichen Doppelgänger?“ — die Startseite fragt damit „darf man sie sammeln?“,
+> die Gartenrezepte „ist die eigene Pflanze sicher bestimmt?“. Der Schutz gehört nur zur ersten: eine Schlüsselblume im eigenen
+> Garten darf man ernten, die Rezepte sagen selbst „Nur aus Garten oder Kauf“. Darum fragt der Saison-Tipp `_gsArtGeschuetzt`
+> (dieselbe Regel wie „Saison bei dir“); in `_gsSammelSicher` hätte der Schutz die Rezepte einer Schlüsselblume mit eigenem Namen
+> und Latein still gestrichen — und ein Fall mit dem Namen „Schlüsselblume“ allein hätte es nicht gesehen, weil der Name die Art
+> bestätigt und den Weg über den Doppelgänger nie geht. (`scan_check` HS5, Gegenproben je Teil.)
 
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen

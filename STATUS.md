@@ -12,12 +12,13 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
-### 2026-12-01 (lb) - v33.89: Lina 18, Prüfung zu #362 — Früchte nur in ihrer Erntezeit, Doldenblütler nie sammelbar, schnell bei vielen Funden
+### 2026-12-01 (lb) - v33.89: Lina 18, Prüfung zu #362 — Früchte nur in ihrer Erntezeit, Doldenblütler nie sammelbar, schnell bei vielen Funden, „Jetzt sammeln“ ohne geschützte Art
 
 **Auftrag:** Die Prüfung des Koordinators zu #362 ((kx), Kopf df3ac0c, 01.12.2026) — die Befunde, die nicht in den einen Commit auf
 (kx) passten, als eigenes Paket (lb) direkt nach (kx). Ohne S2 (Sammel-Zusagen in der Gift-Gegenprobe, brett:2026-12-01-36ab): das
-ändert `_gsLinaSicherheit`, wo auch (kv) und (kt) bauen — Vorschlag an den Koordinator: ein eigenes Paket nach (kt). Gestapelt auf
-v33.88 ((kx)); der Bump steht im eigenen Commit. Kein neuer KI-Aufruf, kein Server, keine Migration.
+ändert `_gsLinaSicherheit`, wo auch (kv) und (kt) bauen — der Koordinator hat es als eigenes Paket (lc) nach (kt) gesetzt. Dazu
+brett:2026-12-01-0e1d: „die Reparatur gehört in (lb)“ (Koordinator, 01.12.2026) — als eigener Commit. Gestapelt auf v33.88 ((kx));
+der Bump steht im eigenen Commit. Kein neuer KI-Aufruf, kein Server, keine Migration.
 
 **Gebaut:**
 - **S3 · Früchte nur in ihrer Erntezeit.** Bei Früchten, Beeren und Nüssen ist die „Saison" der Artenliste oft die BLÜTE („Hasel:
@@ -39,6 +40,15 @@ v33.88 ((kx)); der Bump steht im eigenen Commit. Kein neuer KI-Aufruf, kein Serv
 - **B1 · schnell bei vielen Funden:** `sammelbar` wird erst gerechnet, wenn eine gezeigte Marke es braucht (je Name einmal); die
   Marke fragt die teure Doppelgänger-Prüfung zuletzt; „+N weitere" zählt ohne sie (was ohne sie feststeht: giftig, geschützt, Pilz,
   ausser Saison, kein Kandidat); der Block entsteht nach der Liste.
+- **0e1d · „Jetzt sammeln“ auf der Startseite empfiehlt keine geschützte Art.** EINE Regel für „geschützt“ (`_gsEintragGeschuetzt`
+  je Eintrag, `_gsArtGeschuetzt` für die Art: ein Eintrag mit ihrem Binom oder ihrem Namen genügt), gelesen vom Saison-Tipp und von
+  „Saison bei dir“; sie steht vor `_gsSammelSicher`, weil der Saison-Tipp früher im Skript steht als die Saison-Rechnung.
+  `_gsSammelSicher` bleibt die Frage nach dem Doppelgänger: die Gartenrezepte lesen sie für EIGENE Pflanzen, und dort ist der Schutz
+  kein Grund gegen ein Rezept — die Rezepte selbst sagen bei der Schlüsselblume „Nur aus Garten oder Kauf“. Stünde der Schutz in
+  `_gsSammelSicher`, wäre eine Schlüsselblume mit eigenem Namen und Latein eine „Verwechslungs-Art“ und ohne Rezept.
+- **Ein Wort im Block** (Koordinator): „+N weitere (davon 1 Pilz, nicht essbar, 1 Pilz, 2 giftig)“ — das Komma im kurzen Text las sich
+  in der Aufzählung falsch, und „2 Pilz“ ist keine Mehrzahl. Jetzt „1 nicht essbarer Pilz“ / „2 nicht essbare Pilze“, „1 Pilz“ /
+  „2 Pilze“; Linas Wörter bleiben („Pilz — nicht essbar“).
 
 **Gemessen:**
 - S3: 460 sammelbare Namen; 107 sind Fruchtarten, 103 davon nennen keine Erntezeit und sind unter „jetzt" nie mehr sammelbar; vier
@@ -47,6 +57,10 @@ v33.88 ((kx)); der Bump steht im eigenen Commit. Kein neuer KI-Aufruf, kein Serv
   Doldenblütler-Gattung hat ein leeres Familienfeld.
 - B1, 100 verschiedene Arten, 4-fache Drosselung: Vorschläge beim Öffnen von Lina 7'002 → 48 ms, Linas Zeile 129 ms, Block 109 ms;
   Doppelgänger-Prüfungen 206 → 6.
+- 0e1d: 37 Einträge tragen `protected`, 59 weitere nur eine Schutz-Warnung (keine meint „Schutz“ in einem anderen Sinn); 132
+  Einträge gehören zu einer geschützten Art. Über 372 Tage stand an 2 Tagen eine geschützte Art unter „Jetzt sammeln“ (20.4.
+  Wildapfel, 7.7. Kornblume), jetzt an 0; weiter 372 Sammel-Tipps, 181 verschiedene Arten. Im Pool stehen mehr (Schlüsselblume,
+  Speierling, Elsbeere, Wildbirne …), der Tag trifft sie nur nicht.
 
 **Prüfstand:** `sensor_check` „Lina 18" (q) Früchte · (r) Doldenblütler · (s) giftiger Name ohne Art · (t) „Funde auf deiner Karte"
 nur eigene · (u) die Frage-Regel in fünf Sprachen · (v) der Block mit Deckel · (f) die Doppelgänger-Prüfung erst für gezeigte Marken
@@ -56,10 +70,23 @@ gefragt · Fund-Zeile ohne Herkunft · die alte Frage-Regel · Block ohne Deckel
 Beim Bau: der Fall (f) zählte die Prüfungen in `gsSaisonBeiDir` — mit der Rechnung auf Anfrage sind es dort 0, und er hätte nichts
 mehr gemessen; er zählt jetzt die Prüfungen der gezeigten Marken, mit Funden, die in 10 und 100 Exemplaren dieselben Arten zeigen.
 Und `\b` nach „é" ist keine Wortgrenze — „¿Qué crece ahora?" traf zuerst nicht.
+Dazu (w): „+N weitere“ zählt Pilze als ganze Wörter, in Einzahl und Mehrzahl. Und `scan_check` **HS5** für 0e1d, mit eigenem
+Massstab (ein Eintrag mit demselben Binom oder Namen trägt `protected` oder ein Schutz-Wort): der Jahreslauf (372 Tage, keine
+geschützte Art unter „Jetzt sammeln“) · der Draht (je Monat wird die gezeigte Art geschützt, abwechselnd über `protected` und über
+die Warnung — dann steht eine andere da) · die Regel (`_gsArtGeschuetzt` sagt für jeden Eintrag dasselbe wie der eigene Massstab,
+und „Saison bei dir“ nennt dieselben Arten geschützt) · die Gegenrichtung (eine Schlüsselblume im eigenen Garten behält ihre
+Rezepte, auch mit eigenem Namen und Latein). **8 Gegenproben** zu 0e1d und (w), jede einzeln rot: der Tipp fragt den Schutz
+nicht · nur `protected` · nur der Eintrag, nicht die Art · die Art nur über das Binom · der Schutz in `_gsSammelSicher` statt im Tipp
+(die Gegenrichtung wird rot: „Frühlingsgruss“ mit Primula veris bekommt kein Rezept) · „Saison bei dir“ ohne die Regel · die Basis
+e04de0b · der alte Pilz-Text.
+Beim Bau: der Fall hiess zuerst „HS4“ — den Namen trug schon ein Fall; und die Gegenrichtung mit dem Namen „Schlüsselblume“ allein
+blieb grün, als der Schutz in `_gsSammelSicher` stand (der Name bestätigt die Art, `_gsVerwechslungsArt` wird nie gefragt). Erst eine
+Pflanze mit eigenem Namen und dem Latein geht diesen Weg.
 
-**Offen:** brett:2026-12-01-36ab, brett:2026-12-01-ca7b, brett:2026-12-01-0e1d, brett:2026-12-01-2936
+**Offen:** brett:2026-12-01-36ab, brett:2026-12-01-ca7b, brett:2026-12-01-2936
 **Nicht geprüft:** echte KI-Antworten (gestellt); ob eine Fruchtart mit Erntezeit wirklich nur dann reif ist (das sagt die Liste);
-ein echtes Telefon (die Drosselung ist eine Näherung), Safari, Firefox und die Android-Hülle.
+ob eine Art, die die Liste nicht als geschützt führt, es in einem Kanton ist (das sagt die Liste nicht); ein echtes Telefon (die
+Drosselung ist eine Näherung), Safari, Firefox und die Android-Hülle.
 
 ### 2026-11-25 (kx) - v33.88: Lina 18 — „Was wächst gerade bei dir?" aus deinen eigenen Funden und der Saison der Artenliste
 

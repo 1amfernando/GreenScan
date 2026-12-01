@@ -4006,6 +4006,101 @@ const FAELLE = [
     },
   },
   {
+    // (lb) Brett 0e1d, Prüfung des Koordinators zu #362: _gsSammelSicher kennt den Schutz nicht, und der Saison-Tipp fragte
+    // nur sie. Gemessen über 372 Tage am Stand e04de0b: an 2 Tagen stand eine geschützte Art unter „Jetzt sammeln" (20.4.
+    // Wildapfel, 7.7. Kornblume). Der Fall misst mit EIGENEM Massstab: ein Eintrag mit demselben Binom (die zwei ersten Wörter
+    // des Lateins) oder demselben Namen trägt `protected` oder ein Schutz-Wort in der Warnung. Drei Teile:
+    //  · der Jahreslauf — an keinem Tag eine geschützte Art unter „Jetzt sammeln";
+    //  · der Draht — je Monat wird die gezeigte Art geschützt (abwechselnd über `protected` und über die Warnung), dann muss eine
+    //    andere dastehen. Der Jahreslauf trifft nur, was der Tag gerade wählt; die Arten im Pool sind mehr (Schlüsselblume,
+    //    Speierling, Elsbeere …);
+    //  · die Regel — `_gsArtGeschuetzt` sagt für JEDEN Eintrag dasselbe wie der eigene Massstab, in beiden Richtungen, und
+    //    „Saison bei dir" (Lina 18) nennt dieselben Arten geschützt.
+    // Die Gegenrichtung: die Gartenrezepte gelten EIGENEN Pflanzen — eine Schlüsselblume im Garten behält ihre Rezepte (die
+    // Rezepte selbst sagen „Nur aus Garten oder Kauf"). Der Schutz gehört deshalb nicht in _gsSammelSicher.
+    name: 'HS5 · „Jetzt sammeln" empfiehlt an keinem Tag eine geschützte Art — dieselbe Regel wie „Saison bei dir", und die Gartenrezepte bleiben',
+    lauf: () => {
+      if (typeof gsInitSmartSeasonTip !== 'function') return { ok: false, warum: 'gsInitSmartSeasonTip gibt es nicht' };
+      const nameEl = document.getElementById('season-tip-name'), kopfEl = document.getElementById('season-tip-kopf');
+      if (!nameEl) return { ok: false, warum: '#season-tip-name fehlt — der Fall misst nichts' };
+      const WORT = /geschützt|nicht\s+(?:pflücken|sammeln)|schonen|schützen|\bschutz\b/i;
+      const binom = (lat) => String(lat || '').trim().split(/\s+/).slice(0, 2).join(' ').toLowerCase();
+      const klein = (x) => String(x || '').trim().toLowerCase();
+      const schutzEintraege = () => DB.filter((e) => e && (e.protected === true || WORT.test(String(e.warning || ''))));
+      const SE = schutzEintraege();
+      const geschuetzt = (sp) => SE.some((e) => (binom(sp.lat).indexOf(' ') > 0 && binom(e.lat) === binom(sp.lat)) || klein(e.name) === klein(sp.name));
+      const eM = Date.prototype.getMonth, eT = Date.prototype.getDate, vorher = nameEl.textContent;
+      const tag = (m, t) => { Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; }; nameEl.textContent = ''; gsInitSmartSeasonTip(); };
+      const lies = () => {
+        const name = nameEl.textContent.trim(), teile = name.split(' · ');
+        return { name, kopf: (kopfEl && kopfEl.textContent) || '', sp: DB.find((s) => s && s.name === teile[0] && (teile.length < 2 || s.lat === teile[1])) };
+      };
+      const f = [], schlecht = []; let sammeln = 0, draht = 0;
+      try {
+        for (let m = 0; m < 12; m++) for (let t = 1; t <= 31; t++) {
+          tag(m, t); const z = lies();
+          if (!z.name || !/sammeln/i.test(z.kopf)) continue;
+          sammeln++;
+          if (!z.sp) schlecht.push(t + '.' + (m + 1) + '. „' + z.name + '": keine Art der Liste');
+          else if (geschuetzt(z.sp)) schlecht.push(t + '.' + (m + 1) + '. ' + z.sp.name);
+        }
+        // der Draht: alle Einträge mit Namen und Latein der gezeigten Art schützen — dann muss eine andere Art dastehen
+        for (let m = 0; m < 12; m++) {
+          tag(m, 15); const a = lies();
+          if (!a.sp || !/sammeln/i.test(a.kopf)) { f.push('Monat ' + (m + 1) + ': am 15. kein Sammel-Tipp — der Draht misst nichts'); continue; }
+          const ueber = (m % 2) ? 'die Warnung „GEFÄHRDET – schonen!"' : '`protected`';
+          const gleich = DB.filter((e) => e && e.name === a.sp.name && e.lat === a.sp.lat);
+          const alt = gleich.map((e) => ({ e, p: e.protected, w: e.warning }));
+          try {
+            gleich.forEach((e) => { if (m % 2) e.warning = 'GEFÄHRDET – schonen!'; else e.protected = true; });
+            tag(m, 15); const b = lies();
+            if (b.name === a.name && /sammeln/i.test(b.kopf)) f.push('Monat ' + (m + 1) + ': „' + a.sp.name + '" bleibt unter „Jetzt sammeln", obwohl ' + ueber + ' gesetzt ist');
+            else if (!/sammeln/i.test(b.kopf)) f.push('Monat ' + (m + 1) + ': ohne „' + a.sp.name + '" steht gar kein Sammel-Tipp mehr da');
+            else draht++;
+          } finally { alt.forEach((x) => { x.e.protected = x.p; x.e.warning = x.w; }); }
+        }
+      } finally { Date.prototype.getMonth = eM; Date.prototype.getDate = eT; nameEl.textContent = vorher; }
+      try { gsInitSmartSeasonTip(); } catch (_) {}   // wieder auf den echten Tag
+      if (schlecht.length) f.push(schlecht.length + ' von ' + sammeln + ' Sammel-Tipps sind eine geschützte Art: ' + schlecht.slice(0, 4).join(' | '));
+      if (sammeln < 300) f.push('nur ' + sammeln + ' Tage „Jetzt sammeln" — der Fall misst kaum etwas');
+      // die Regel: für jeden Eintrag dasselbe wie der eigene Massstab
+      let ja = 0;
+      if (typeof _gsArtGeschuetzt !== 'function') f.push('_gsArtGeschuetzt gibt es nicht');
+      else {
+        const nurApp = [], nurMass = [];
+        DB.forEach((e) => { if (!e) return; const a = !!_gsArtGeschuetzt(e), m = geschuetzt(e); if (a) ja++; if (a && !m) nurApp.push(e.name); if (m && !a) nurMass.push(e.name); });
+        if (nurMass.length) f.push(nurMass.length + ' Einträge sind nach dem eigenen Massstab geschützt, für die App nicht: ' + nurMass.slice(0, 5).join(', '));
+        if (nurApp.length) f.push(nurApp.length + ' Einträge gelten der App als geschützt ohne Beleg: ' + nurApp.slice(0, 5).join(', '));
+        if (ja < 50) f.push('nur ' + ja + ' geschützte Einträge — die Regel misst kaum etwas');
+      }
+      // und „Saison bei dir" nennt dieselben Arten geschützt
+      if (typeof _gsFundArt === 'function') {
+        ['Wildapfel', 'Kornblume', 'Schlüsselblume', 'Elsbeere', 'Speierling'].forEach((n) => { const x = _gsFundArt({ name: n }); if (!x || !x.binom) f.push('„Saison bei dir" kennt „' + n + '" nicht'); else if (!x.geschuetzt) f.push('„Saison bei dir": „' + n + '" ist nicht geschützt'); });
+        ['Bärlauch', 'Brombeere', 'Löwenzahn'].forEach((n) => { const x = _gsFundArt({ name: n }); if (x && x.geschuetzt) f.push('„Saison bei dir": „' + n + '" gilt als geschützt'); });
+      }
+      // die Gegenrichtung: die Gartenrezepte gelten eigenen Pflanzen
+      let rez = 0;
+      if (typeof gsGartenRezepte !== 'function') f.push('gsGartenRezepte gibt es nicht');
+      else {
+        // zweimal: mit dem Namen der Art, und mit einem eigenen Namen und dem Latein — der zweite Weg fragt _gsVerwechslungsArt
+        // (also _gsSammelSicher); stünde der Schutz dort, wäre die Schlüsselblume eine Verwechslungs-Art und „nicht geprüft"
+        const mp = myPlants, pl = (typeof plantings !== 'undefined') ? plantings : null;
+        try {
+          [['Schlüsselblume', 'Primula veris'], ['Frühlingsgruss', 'Primula veris']].forEach(([name, lat]) => {
+            myPlants = [{ id: 'hs5-garten', name, species: lat, tasks: {} }];
+            if (pl) plantings = [];
+            const g = gsGartenRezepte();
+            const n = (g.rezepte || []).filter((r) => /schlüsselblum/i.test(r.titel || '')).length;
+            if (!n) f.push('„' + name + '" (' + lat + ') im eigenen Garten bekommt kein Schlüsselblumen-Rezept (' + g.zustand + ': ' + g.grund + ')');
+            rez = Math.min(rez || n, n);
+          });
+        } finally { myPlants = mp; if (pl) plantings = pl; }
+      }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: sammeln + ' Sammel-Tipps, keiner geschützt · Draht: ' + draht + ' von 12 Monaten weicht die geschützte Art · Regel: ' + ja + ' geschützte Einträge, wie der eigene Massstab · Garten: Schlüsselblume, auch mit eigenem Namen und Latein, behält ' + rez + ' Rezepte' };
+    },
+  },
+  {
     // Gegnerische Prüfung (16.11.2026): ohne Artenliste versucht es der Saison-Tipp 40 × alle 800 ms
     // und gibt dann auf. Kam die Liste erst danach (zweiter Ladeversuch über 32 s), zeichnete
     // gsArtenNachgeladen nur den Tagesplan neu — die Saison-Karte blieb leer, bis zum nächsten Weg auf
