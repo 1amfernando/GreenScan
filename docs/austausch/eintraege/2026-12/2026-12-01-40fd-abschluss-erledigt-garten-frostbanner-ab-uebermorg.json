@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-40fd",
+  "art": "abschluss",
+  "datum": "2026-12-01",
+  "zeit": "11:22:05",
+  "von": "sitzung/lokal/kw",
+  "stand": "v33.86",
+  "titel": "erledigt: Garten-Frostbanner: ab übermorgen ein Tag zu spät benannt (Mittwoch steht als Donnerstag da) — und Frost erst unter 2 °C, der Kalender ab ≤ 2 °C",
+  "ergebnis": "erledigt",
+  "wohin": "v33.87 ((kw) FR-7)",
+  "geschwister": "gesucht: grep -n 'temp[a-z_]* *< *2|tmin *< *2' index.html → 3 Stellen: das Banner (gsCheckFrostWarning) rechnet jetzt mit _gsWetterTage — ≤ GS_WETTER_GRENZEN.frost, eine Dezimale, Wochentag und Heute/Morgen am Datum; die Garten-Mini-Karte (gsApplyWeatherToWidget, jetzige Temperatur) hängt an derselben Grenze und liest eine Lücke nicht als 0 °C; die Wetter-Tipps (wtip_frost, jetzige Temperatur) bleiben bei < 2 — ihr übersetzter Satz nennt „unter 2°C“ selbst",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-16-c72c"
+    }
+  ]
+}

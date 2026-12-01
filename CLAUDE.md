@@ -2485,7 +2485,7 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > **Und ein Name ist mehr als sein ganzer Wortlaut** (#360, zweiter Folge-Commit). Die Namens-Sperre kannte nur den GANZEN Namen:
 > „Maiglöckchen (Topf)“, „Mein Maiglöckchen“ und ein Maiglöckchen in NFD bekamen mit dem Latein des Bärlauchs wieder 26 Rezepte,
 > {Bärlauch, „Convallaria“} auch (ein Latein mit nur einer Gattung galt gar nicht als Latein).
-> - **Ein Name trägt seinen giftigen Teil weiter.** NFC zuerst, dann jede Wortfolge (`_gsRezWoerter`) gegen die Namen giftiger
+> - **Ein Name trägt seinen giftigen Teil weiter.** NFC zuerst, dann jede Wortfolge (`_gsRezWoerterF`, seit (kw) gefaltet) gegen die Namen giftiger
 >   Einträge und der Pilze. Ein Wort zählt ab 4 Zeichen (`GS_REZ_WORT_MIN`): die kürzesten giftigen Namen sind „Eibe“ und „Efeu“.
 > - **Eine Gattung ist keine Art:** sie wird gegen die Gattungen giftiger Arten und der Pilze gehalten und fällt sonst auf
 >   „unbekannt“, nie auf den Namen zurück.
@@ -2503,6 +2503,28 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > - **Ein Fall, der zwei Stellen in EINEM Text sucht, sieht nicht, wenn eine zurückfällt:** die alte Release-Notiz blieb grün,
 >   weil die Zusammenfassung „beim Start“ noch trug. Er prüft jetzt beide einzeln.
 > (`sensor_check` „Lina 17 · #360 zwei“, `speicher_check` „Push-Schalter“; 28 Gegenproben rot, die Basis rot.)
+>
+> **Und eine Sperre, die nur liest, wie die Liste schreibt, liest an der Person vorbei** ((kw), v33.87, Prüfung des
+> Koordinators zu #360). „Maigloeckchen“, „Fingerhüte“, „Gartenmaiglöckchen“, „Muguet“ oder „Eierschwamm“ mit dem Latein des
+> Bärlauchs bekamen wieder 26 Rezepte. Das Orakel (1'102 giftige und Pilz-Namen in sieben Schreibweisen, 7'174 Fälle) zählte
+> 1'978 Durchgänge; jetzt sind es 0.
+> - **Gefaltet, auf beiden Seiten:** `_gsRezFalten` (NFD ohne Diakritika, ß → ss, ae/oe/ue → a/o/u), Einzahl und Mehrzahl auf
+>   -n/-e/-en/-er/-s, ein giftiger Name ab `GS_REZ_TEILWORT_MIN` (7) auch als Teil eines Wortes. Kürzer nicht: ab 4 Zeichen hiess
+>   „Lattich“ Attich. Die BESTIMMUNG der Art bleibt beim genauen Namen; gefaltet hiessen „Beifuss“ und „Pastinake“ mehrdeutig.
+> - **Grundsatz: bei einer Art mit Verwechsler genügt ein Latein allein nicht.** Kommt die Art nur über das Latein, hat ein Eintrag
+>   ihres Binomens einen giftigen Doppelgänger oder eine Verwechslungswarnung (`_gsVerwechslungsArt`; die Vorlagen aus
+>   `gsAutoFillLookalikes` zählen nicht) und bestätigt kein Wort des Namens sie (`_gsNameBestaetigt`), ist sie nicht geprüft
+>   (`nur_latein`). Eine Sperre, die Namen kennt, kennt nie alle Namen; der Grundsatz braucht keine.
+> - **Eine Gattung sagt nur bei Pilzen etwas:** die Gattung einer giftigen Art sperrte {Tomate, „Solanum“}. Solanum, Prunus und
+>   Vaccinium tragen je EINE giftige Art.
+> - **Ein Namens-Teil macht nur für den Frost eine Kultur:** `_gsKulturZuPflanze(p, {teil: true})` erkennt „Cherrytomate“,
+>   „Tomatenpflanze“ und „Chili“ am Grundwort, nie an einem Teil mitten im Wort („Tomatenmark“, „Kartoffelrose“). Für Aussaat und
+>   Ernte gilt das nicht: dort wäre der Treffer eine Behauptung über Tage und Mengen. Das Latein steht in `lat`, `latin` oder
+>   `variety`, nie nur in `species`. Nennen zwei Listen eine Art verschieden, übersetzt `_gsLatKanon`.
+> - **Erst die Frage, dann die Daten dazu:** ohne frostempfindliche Pflanze draussen braucht der Frost keine Vorhersage. Was nicht
+>   geprüft ist, steht in jedem Zustand da. Eine Lücke an EINEM Tag ab heute ist keine Entwarnung: weder für den Frost noch im
+>   Warnfenster noch in Linas Wetterzeile.
+> (`sensor_check` „Lina 17 · (kw)“, `planer_check` „FR-6“; 35 Gegenproben rot, die Basis rot.)
 
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen

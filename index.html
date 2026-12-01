@@ -6793,8 +6793,8 @@ html, body{ scroll-behavior: smooth; }
       <div class="settings-row" id="frost-melden-row" style="border-top:1px solid var(--border);">
         <div class="settings-icon" style="background:var(--bg-info-soft);">🥶</div>
         <div class="settings-label" style="flex:1;">
-          <div class="settings-label-title">Frostgefahr melden</div>
-          <div class="settings-label-sub">Auf diesem Gerät, solange GreenScan offen ist und wo es lokale Meldungen erlaubt — dazu im Smart-Push, wenn er an ist.</div>
+          <div class="settings-label-title" data-i18n="lbl_settings_frost_melden" data-i18n-fallback="Frostgefahr melden">Frostgefahr melden</div>
+          <div class="settings-label-sub" data-i18n="lbl_settings_frost_melden_sub" data-i18n-fallback="Auf diesem Gerät, solange GreenScan offen ist und wo es lokale Meldungen erlaubt — dazu im Smart-Push, wenn er an ist.">Auf diesem Gerät, solange GreenScan offen ist und wo es lokale Meldungen erlaubt — dazu im Smart-Push, wenn er an ist.</div>
         </div>
         <label class="settings-toggle">
           <input type="checkbox" id="push-cat-frost" checked aria-label="Frostgefahr melden" onchange="gsSavePushSettings({frost:this.checked})">
@@ -12301,25 +12301,23 @@ function _gsNurHeuteBehalten(praefix, heuteKey) {
 }
 function gsCheckFrostWarning() {
   if (!_gsWeatherData) return;
-  var daily = _gsWeatherData.daily;
-  if (!daily || !daily.temperature_2m_min) return;
+  // (kw) FR-7 · Brett c72c: die Frosttage aus DERSELBEN Rechnung wie Kalender, Warnfenster und Frost-Meldung (_gsWetterTage,
+  // ≤ GS_WETTER_GRENZEN.frost, Luecken ohne Wert). Bis hier eine eigene: „< 2" liess einen Tiefstwert von genau 2 °C aus,
+  // Math.round machte aus −1,5 °C „-1°C", der Wochentag war ab übermorgen um einen verschoben (gsWochentage({abMontag:true})
+  // beginnt am Montag, getDay() am Sonntag) — und „Heute"/„Morgen" hingen an der STELLE in der Liste, nicht am Datum: eine
+  // Vorhersage von gestern nannte den gestrigen Tag „Heute".
+  var wt = (typeof _gsWetterTage === 'function') ? _gsWetterTage({ data: _gsWeatherData, ts: null }) : null;
+  if (!wt) return;
+  var heute = gsHeuteTag(), morgen = _gsKalTagPlus(heute, 1), days = gsWochentage({abMontag:true});
   var frostDays = [];
-  var minPredicted = null;
-  daily.time.slice(0,5).forEach(function(d, i) {
-    // #360 (N4a): eine Luecke (`null`, '') ist kein Wert — `null < 2` ist in JavaScript wahr, und das Banner, der Toast
-    // und die Zeile in frost_history sagten „0°C" fuer einen Tag ohne Vorhersage (dieselbe Regel wie _gsWetterTage, F5)
-    var roh = daily.temperature_2m_min[i];
-    if (roh == null || roh === '' || typeof roh === 'boolean') return;
-    var tmin = Number(roh);
-    if (!isFinite(tmin)) return;
-    if (tmin < 2) {
-      var days = gsWochentage({abMontag:true});
-      var dn = i===0?'Heute':i===1?'Morgen':days[new Date(d).getDay()];
-      frostDays.push(dn + ': ' + Math.round(tmin) + '°C');
-      if (minPredicted === null || tmin < minPredicted) {
-        minPredicted = tmin;
-      }
-    }
+  var minPredicted = null, nah = false;
+  wt.filter(function (w) { return w && w.tag >= heute; }).slice(0, 5).forEach(function (w) {
+    var t = (w.treffer || []).filter(function (x) { return x && x.k === 'frost'; })[0];
+    if (!t) return;
+    var dn = (w.tag === heute) ? 'Heute' : (w.tag === morgen) ? 'Morgen' : days[(new Date(w.tag + 'T12:00:00').getDay() + 6) % 7];
+    if (w.tag <= morgen) nah = true;
+    frostDays.push(dn + ': ' + t.wert + '°C');
+    if (minPredicted === null || t.wert < minPredicted) minPredicted = t.wert;
   });
   // v26.61: Frost-History-INSERT (1× pro Tag dedup'd via dedup_key)
   if (frostDays.length > 0 && typeof sbIsLoggedIn === 'function' && sbIsLoggedIn() && typeof sbFetch === 'function') {
@@ -12361,7 +12359,7 @@ function gsCheckFrostWarning() {
       }
     }
     // Auch als Toast
-    if (frostDays[0].includes('Heute') || frostDays[0].includes('Morgen')) {
+    if (nah) {
       showProfileToast(_gsSatz('❄️ Frost erwartet: {1}', frostDays[0]), 'info');
     }
   }
@@ -12699,8 +12697,10 @@ function gsApplyWeatherToWidget(data) {
   // Gartentipp — nur noch fuer die Garten-Mini-Karte unten. Die Startseiten-Karte bekam ihn bis
   // v33.61 an Stelle von Wettertext und Ort, mit eigener Frostregel (< 2 °C jetzt) neben der des
   // Kalenders (Tiefstwert ≤ GS_WETTER_GRENZEN.frost).
+  // (kw) Brett c72c: dieselbe Grenze wie Kalender und Banner (≤ GS_WETTER_GRENZEN.frost) — hier fuer die JETZIGE Temperatur
   var tip = '';
-  if (temp < 2) tip = '❄️ Frostgefahr — empfindliche Pflanzen schützen!';
+  // (eine Luecke ist kein Wert: Math.round(null) waere 0 °C und damit Frost — #360 F5)
+  if (cw.temperature != null && cw.temperature !== '' && isFinite(Number(cw.temperature)) && temp <= GS_WETTER_GRENZEN.frost) tip = '❄️ Frostgefahr — empfindliche Pflanzen schützen!';
   else if (cw.weathercode >= 61 && cw.weathercode <= 67) tip = '🌧️ Regen — heute nicht giessen nötig';
   else if (cw.weathercode === 0 && temp > 22) tip = '💧 Heiss und sonnig — heute Abend giessen!';
   else if (cw.weathercode === 0 && temp > 15) tip = '🌱 Gutes Wetter zum Pflanzen und Säen';
@@ -15747,6 +15747,9 @@ window.gsI18nCoverage = function(){ try { return window.gsI18n.coverage(); } cat
 // v25.28: ausgebaut auf ~80 Top-Keys (Toasts, Errors, Confirms, gsConfirmModal-Buttons).
 // Verwendung: gsI18n.t('key', 'Fallback-Text-DE')
 window.GS_I18N_JS_STRINGS = {
+  // (kw) FR-8: der Frost-Schalter in den Einstellungen (data-i18n an #frost-melden-row)
+  'lbl_settings_frost_melden': 'Frostgefahr melden',
+  'lbl_settings_frost_melden_sub': 'Auf diesem Gerät, solange GreenScan offen ist und wo es lokale Meldungen erlaubt — dazu im Smart-Push, wenn er an ist.',
   // ── v32.46 · Kalender — EIN Schluessel je Zeile: i18n_check liest die
   // Tabelle zeilenweise; drei Schluessel in einer Zeile sah er als einen. ──
   'kal_titel': 'Kalender',
@@ -28798,6 +28801,7 @@ window.gsRegenGefallen = gsRegenGefallen;
 var _GS_DRAUSSEN = ['balkon', 'terrasse', 'garten', 'beet', 'draussen', 'freiland', 'hochbeet', 'hof', 'dachterrasse'];
 var _GS_DRINNEN  = ['zimmer', 'wohn', 'kueche', 'küche', 'fenster', 'bad', 'buero', 'büro', 'schlaf', 'flur', 'indoor',
                     'gewaechshaus', 'gewächshaus', 'treibhaus', 'wintergarten', 'folientunnel'];
+var _GS_GLAS = ['gewaechshaus', 'gewächshaus', 'treibhaus', 'wintergarten', 'folientunnel'];
 // v33.34 (KALENDER-V2 R2): „Regen uebernimmt das Giessen" — EINE Rechnung
 // fuer gsGetDueTasks (eintrag.regen) und das Pruefwerk des Kalenders. Drei
 // Zustaende plus „gilt nicht": drinnen (false) ist KEIN nicht_pruefbar, sondern
@@ -28831,8 +28835,16 @@ function gsPflanzeDraussen(p) {
     }
     var s = String((p && (p.location || p.standort || p.place)) || '').toLowerCase();
     if (!s) return null;
-    for (var i = 0; i < _GS_DRINNEN.length; i++) if (s.indexOf(_GS_DRINNEN[i]) >= 0) return false;
-    for (var j = 0; j < _GS_DRAUSSEN.length; j++) if (s.indexOf(_GS_DRAUSSEN[j]) >= 0) return true;
+    // (kw) FR-9: Glas entscheidet allein (ein „Wintergarten" ist drinnen, auch wenn „garten" darin steht). Nennt der Standort
+    // sonst BEIDES — „Fensterbank auf dem Balkon", „Wohnzimmer-Balkon", „Hochbeet am Küchenfenster" —, weiss die App nicht, ob
+    // die Pflanze draussen steht (null). Bis hier gewann „drinnen": die Tomate auf der Fensterbank des Balkons galt als
+    // Zimmerpflanze und bekam bei Frost keine Meldung.
+    for (var g = 0; g < _GS_GLAS.length; g++) if (s.indexOf(_GS_GLAS[g]) >= 0) return false;
+    var drin = _GS_DRINNEN.some(function (w) { return s.indexOf(w) >= 0; });
+    var draus = _GS_DRAUSSEN.some(function (w) { return s.indexOf(w) >= 0; });
+    if (drin && draus) return null;
+    if (drin) return false;
+    if (draus) return true;
     return null;
   } catch (_) { return null; }
 }
@@ -28873,6 +28885,14 @@ function _gsWetterTitel(k, wert) {
   if (k === 'sturm') return _gsSatz('Sturm erwartet — {1} km/h', wert);
   return '';
 }
+// (kw) FR-4: der Name einer Schwelle, als Wort fuer einen Satz („Nicht geprüft: Sturm")
+function _gsWetterName(k) {
+  if (k === 'frost') return _gsSatz('Frost');
+  if (k === 'hitze') return _gsSatz('Hitze');
+  if (k === 'starkregen') return _gsSatz('Starkregen');
+  if (k === 'sturm') return _gsSatz('Sturm');
+  return '';
+}
 // Ein Rat, kein Alarm: die Anzeige sagt, was man TUN kann, und der Grund
 // sagt, woher die Zahl kommt. Beides in ganzen Saetzen.
 function _gsWetterRat(k) {
@@ -28887,9 +28907,11 @@ function _gsWetterRat(k) {
 // „keine Vorhersage geladen“ und ist NICHT dasselbe wie eine leere Liste
 // („Vorhersage da, nichts ueberschritten“) — genau diese Verwechslung liess
 // das Warnfenster „alles im gruenen Bereich“ sagen, wenn es gar nichts wusste.
-function _gsWetterTage() {
+// (kw) FR-7: `quelle` ({data, ts}) statt des Zwischenspeichers — das Frost-Banner im Garten rechnet mit den Daten, die es
+// gerade geladen hat (_gsWeatherData), durch DIESELBE Rechnung
+function _gsWetterTage(quelle) {
   try {
-    var c = JSON.parse(localStorage.getItem('gs_weather_cache') || 'null');
+    var c = (quelle && typeof quelle === 'object') ? quelle : JSON.parse(localStorage.getItem('gs_weather_cache') || 'null');
     var d = c && c.data && c.data.daily;
     if (!d || !Array.isArray(d.time) || !d.time.length) return null;
     var alterH = c.ts ? Math.round((Date.now() - c.ts) / 3600000) : null;
@@ -29005,9 +29027,44 @@ function _gsFrostSaison(p, heute) {
 }
 function gsFrostGefaehrdet() {
   var aus = { zustand: 'nicht_pruefbar', grund: '', tage: null, kommt: null, erster: null, tiefst: null, alter_h: null, pflanzen: [], namen: [], unklar: 0,
-              ausserSaison: 0, saison: { ausser_saison: 0, spaeter: 0, vorjahr: 0 }, ungeprueft: '' };
+              ausserSaison: 0, saison: { ausser_saison: 0, spaeter: 0, vorjahr: 0 }, ungeprueft: '', kandidaten: 0, luecken: 0 };
   try {
     var heute = gsHeuteTag();
+    // (kw) FR-2: ZUERST die Pflanzen, dann die Vorhersage. Bis hier kam die Vorhersage zuerst — wer nur eine Monstera am Fenster
+    // hat, las ohne Vorhersage „Frost: keine Wettervorhersage geladen" unter „nicht geprüft", fuer eine Frage, die bei ihm gar
+    // nicht entsteht.
+    var listen = [], kand = [];
+    try { if (typeof myPlants !== 'undefined' && Array.isArray(myPlants)) myPlants.forEach(function (p) { listen.push({ p: p, liste: 'myPlants' }); }); } catch (_) {}
+    try { if (typeof plantings !== 'undefined' && Array.isArray(plantings)) plantings.forEach(function (p) { listen.push({ p: p, liste: 'plantings' }); }); } catch (_) {}
+    listen.forEach(function (x) {
+      var p = x.p;
+      if (!p || !p.name) return;
+      var kul = _gsKulturZuPflanze(p, { teil: true });         // (kw) FR-1 (b)(c): auch Latein-Feld und Namens-Teil
+      if (!kul || !kul.k || kul.k.frost !== -1) return;       // tolerant oder keine Angabe: keine Behauptung
+      var sg = _gsFrostSaison(p, heute);
+      if (sg) { aus.ausserSaison++; aus.saison[sg] = (aus.saison[sg] || 0) + 1; return; }   // #360 (F1): nicht in ihrer Saison
+      var dr = gsPflanzeDraussen(p);
+      if (dr === true) kand.push({ id: p.id, name: String(p.name), liste: x.liste, kultur: kul.name });
+      else if (dr !== false) aus.unklar++;
+    });
+    aus.kandidaten = kand.length + aus.unklar;
+    // #360 (N2): eine Pflanze ausserhalb der Saison oder aus einem frueheren Jahr hat die App NICHT geprueft — sie nimmt an,
+    // dass sie nicht mehr draussen steht. Eine Pflanzung mit Datum in der Zukunft ist geprueft: sie steht noch nicht.
+    // (kw) FR-3: das steht UNABHAENGIG vom Zustand da — auch neben einer Frostgefahr fuer eine andere Pflanze (bis hier nur, wenn
+    // sonst nichts zu melden war).
+    if (aus.saison.ausser_saison) aus.ungeprueft = _gsSatz('Frost: ausserhalb der Saison April–Oktober nicht geprüft');
+    else if (aus.saison.vorjahr) aus.ungeprueft = (aus.saison.vorjahr === 1)
+      ? _gsSatz('Frost: eine frostempfindliche Pflanze aus einem früheren Jahr nicht geprüft')
+      : _gsSatz('Frost: {1} frostempfindliche Pflanzen aus einem früheren Jahr nicht geprüft', aus.saison.vorjahr);
+    if (!aus.kandidaten) {
+      // (kw) FR-1 (a): erkannt wird eine Pflanze nur ueber die Kulturdaten (41 Gemuese und Kraeuter, Name oder Latein) — eine
+      // Monstera auf dem Balkon kennt diese Rechnung nicht. Bis hier hiess es „keine frostempfindliche Pflanze draussen".
+      aus.zustand = 'erfuellt';
+      aus.grund = aus.ausserSaison
+        ? _gsSatz('keine Pflanze mit Frost-Angabe in den Kulturdaten draussen, die gerade in ihrer Saison steht')
+        : _gsSatz('keine Pflanze mit Frost-Angabe in den Kulturdaten draussen (erkannt an Name oder Latein)');
+      return aus;
+    }
     var wt = _gsWetterTage();
     if (!wt) { aus.grund = _gsSatz('Frost: keine Wettervorhersage geladen'); return aus; }
     var tage = [], imFenster = 0, mitTief = 0;
@@ -29021,42 +29078,32 @@ function gsFrostGefaehrdet() {
     if (!imFenster) { aus.grund = _gsSatz('Frost: die Wettervorhersage ist abgelaufen'); return aus; }
     // #360 (N3): ohne einen einzigen Tiefstwert ab heute sagt die Vorhersage nichts ueber Frost — nie „kein Frost"
     if (!mitTief) { aus.grund = _gsSatz('Frost: die Vorhersage enthält keine Tiefstwerte'); return aus; }
+    aus.luecken = imFenster - mitTief;
     aus.tage = tage;
     var hk = _gsFrostHeuteKommt(heute);
     aus.kommt = tage.filter(function (t) { return t.tag !== heute; });
     if (hk && tage.some(function (t) { return t.tag === heute; })) aus.kommt.unshift({ tag: heute, wert: hk.wert });
-    if (!tage.length) { aus.zustand = 'erfuellt'; aus.grund = _gsSatz('kein Frost in der Wettervorhersage'); return aus; }
+    if (!tage.length) {
+      // (kw) FR-4: auch EIN Tag ohne Tiefstwert ab heute ist keine Entwarnung — „kein Frost" nur, wenn jeder Tag einen traegt
+      if (aus.luecken) {
+        aus.grund = (aus.luecken === 1) ? _gsSatz('Frost: für einen Tag fehlt der Tiefstwert in der Vorhersage')
+                                        : _gsSatz('Frost: für {1} Tage fehlt der Tiefstwert in der Vorhersage', aus.luecken);
+        return aus;
+      }
+      aus.zustand = 'erfuellt'; aus.grund = _gsSatz('kein Frost in der Wettervorhersage'); return aus;
+    }
     aus.erster = tage[0];
     aus.tiefst = tage.reduce(function (a, b) { return (b.wert < a.wert) ? b : a; }, tage[0]);
-    var listen = [];
-    try { if (typeof myPlants !== 'undefined' && Array.isArray(myPlants)) myPlants.forEach(function (p) { listen.push({ p: p, liste: 'myPlants' }); }); } catch (_) {}
-    try { if (typeof plantings !== 'undefined' && Array.isArray(plantings)) plantings.forEach(function (p) { listen.push({ p: p, liste: 'plantings' }); }); } catch (_) {}
-    listen.forEach(function (x) {
-      var p = x.p;
-      if (!p || !p.name) return;
-      var kul = _gsKulturZuPflanze(p);
-      if (!kul || !kul.k || kul.k.frost !== -1) return;       // tolerant oder keine Angabe: keine Behauptung
-      var sg = _gsFrostSaison(p, heute);
-      if (sg) { aus.ausserSaison++; aus.saison[sg] = (aus.saison[sg] || 0) + 1; return; }   // #360 (F1): nicht in ihrer Saison
-      var dr = gsPflanzeDraussen(p);
-      if (dr === true) {
-        aus.pflanzen.push({ id: p.id, name: String(p.name), liste: x.liste, kultur: kul.name });
-        if (aus.namen.indexOf(String(p.name)) < 0) aus.namen.push(String(p.name));
-      } else if (dr !== false) aus.unklar++;
-    });
+    aus.pflanzen = kand;
+    kand.forEach(function (k) { if (aus.namen.indexOf(k.name) < 0) aus.namen.push(k.name); });
     if (aus.pflanzen.length) { aus.zustand = 'verletzt'; aus.grund = _gsSatz('frostempfindlich laut Kulturdaten — und der Standort sagt: draussen'); }
-    else if (aus.unklar) { aus.zustand = 'nicht_pruefbar'; aus.grund = _gsSatz('{1} frostempfindliche Pflanze ohne Standort — im Pflanzenprofil oder am Garten eintragen', aus.unklar); }
-    else if (aus.ausserSaison) {
-      aus.zustand = 'erfuellt'; aus.grund = _gsSatz('keine frostempfindliche Pflanze draussen, die gerade in ihrer Saison steht');
-      // #360 (N2): eine Pflanze ausserhalb der Saison oder aus einem frueheren Jahr hat die App NICHT geprueft — sie nimmt an,
-      // dass sie nicht mehr draussen steht. „Braucht Hilfe" fuehrt den Frost dann unter „nicht geprüft" (`ungeprueft`), nicht
-      // unter „geprüft". Eine Pflanzung mit Datum in der Zukunft ist geprueft: sie steht noch nicht.
-      if (aus.saison.ausser_saison) aus.ungeprueft = _gsSatz('Frost: ausserhalb der Saison April–Oktober nicht geprüft');
-      else if (aus.saison.vorjahr) aus.ungeprueft = (aus.saison.vorjahr === 1)
-        ? _gsSatz('Frost: eine frostempfindliche Pflanze aus einem früheren Jahr nicht geprüft')
-        : _gsSatz('Frost: {1} frostempfindliche Pflanzen aus einem früheren Jahr nicht geprüft', aus.saison.vorjahr);
+    else {
+      // (kw) FR-10: Einzahl und Mehrzahl als zwei ganze Saetze (bis hier „2 frostempfindliche Pflanze ohne Standort")
+      aus.zustand = 'nicht_pruefbar';
+      aus.grund = (aus.unklar === 1)
+        ? _gsSatz('eine frostempfindliche Pflanze ohne eindeutigen Standort — im Pflanzenprofil oder am Garten eintragen')
+        : _gsSatz('{1} frostempfindliche Pflanzen ohne eindeutigen Standort — im Pflanzenprofil oder am Garten eintragen', aus.unklar);
     }
-    else { aus.zustand = 'erfuellt'; aus.grund = _gsSatz('keine frostempfindliche Pflanze draussen'); }
   } catch (e) {
     aus.zustand = 'nicht_pruefbar'; aus.pflanzen = []; aus.namen = [];
     aus.grund = (typeof _gsFehlerText === 'function') ? _gsFehlerText(e) : '';
@@ -29121,6 +29168,8 @@ function gsFrostMelden(ausTimer) {
       : ((stand != null)
         ? _gsSatz('Frostgefahr ab {1}, am kältesten {2} °C am {3} — Vorhersage vom Wetterdienst, Stand vor {4} h. Abdecken oder hereinholen.', _gsLinaTag(k0.tag), kt.wert, _gsLinaTag(kt.tag), stand)
         : _gsSatz('Frostgefahr ab {1}, am kältesten {2} °C am {3} — Vorhersage vom Wetterdienst. Abdecken oder hereinholen.', _gsLinaTag(k0.tag), kt.wert, _gsLinaTag(kt.tag)));
+    // (kw) FR-3: was die App beim Frost NICHT geprueft hat (eine Pflanze aus einem frueheren Jahr), steht in der Meldung dabei
+    if (fg.ungeprueft) text += ' ' + fg.ungeprueft + '.';
     var ok = gsNotif.showKategorie('frost', { title: titel, body: text, tag: 'gs-frost' });
     erg.gemeldet = !!ok;
     if (!ok) erg.grund = gsNotif.letzterGrund();
@@ -29963,15 +30012,90 @@ function _gsArtZuPflanze(p) {
     return null;
   } catch (_) { return null; }
 }
-function _gsKulturZuPflanze(p) {
+// (kw) FR-1 (b): das Latein einer Pflanze steht je nach Weg in einem anderen Feld — der Scan schreibt `lat`, ein Plan `latin`
+// (bei der Uebernahme in den Garten `variety`); nur die Beispieldaten der Pruefstaende schrieben `species`, das kein Schreiber
+// der App setzt. Gelesen wurde nur `species`: eine gescannte Tomate (lat „Solanum lycopersicum") fand ihre Kultur nie — und
+// die Kulturdaten fuehren die Tomate unter ihrem alten Namen (Lycopersicon lycopersicum). Beide Seiten gehen deshalb durch
+// dieselbe Synonym-Tabelle (_gsLatKanon). Teilen sich mehrere Kulturen ein Latein (Busch-/Stangenbohnen, Rettich/Radieschen,
+// fuenf Kohlarten), sagt das Latein allein nicht, welche gemeint ist: dann keine Kultur — ausser fuer den Frost, wenn alle
+// dieselbe Frost-Angabe tragen.
+var GS_LAT_SYNONYM = { 'lycopersicon lycopersicum': 'solanum lycopersicum', 'lycopersicon esculentum': 'solanum lycopersicum' };
+function _gsLatKanon(x) { var l = _gsNormLat(x); return l ? _gsNachschlag(GS_LAT_SYNONYM, l, l) : ''; }
+// (kw) FR-1 (c): NUR fuer den Frost (opts.teil) auch ein Namens-TEIL. Die Namensgleichheit kennt „Tomate" und „Tomaten" — nicht
+// „Cherrytomate", „Fleischtomate", „Omas Tomate", „Tomatenpflanze", „Paprikapflanze" oder „Chili": fuer sie behauptete der
+// Frost nichts, auch draussen bei −3 °C. Ein Wort zaehlt, wenn es auf den Namen einer Kultur ENDET (das Grundwort eines
+// Kompositums: eine „Fleischtomate" ist eine Tomate, „Tomatenmark", „Kartoffelrose" und „Gurkenkraut" sind es nicht) oder der
+// Name plus „pflanze", „setzling", „staude", „strauch" ist; dazu Namen, die die Kulturdaten nicht fuehren (Chili, Peperoni,
+// Zucchetti). Nennt der Name zwei Kulturen, gilt keine. Fuer Aussaat, Ernte und Rezepte zaehlt weiter nur der ganze Name: dort
+// waere ein Treffer eine Behauptung ueber Tage und Mengen, beim Frost hoechstens eine Warnung mehr.
+var GS_KULTUR_TEIL_SYNONYM = { chili: 'Paprika', chilli: 'Paprika', peperoni: 'Paprika', peperoncini: 'Paprika', peperoncino: 'Paprika', zucchetti: 'Zucchini', paradeiser: 'Tomaten' };
+var GS_KULTUR_TEIL_ZUSATZ = ['pflanze', 'pflanzen', 'setzling', 'setzlinge', 'jungpflanze', 'jungpflanzen', 'staude', 'stauden', 'strauch'];
+var GS_KULTUR_TEIL_NICHT = ['wildbasilikum'];   // Clinopodium vulgare, winterhart — kein Basilikum
+var _gsKulturTeile = null;
+function _gsKulturNachTeil(name) {
+  try {
+    if (typeof PLANT_DB === 'undefined') return null;
+    if (!_gsKulturTeile) {
+      var t = [];
+      var nimm = function (stamm, key) { if (stamm && Object.prototype.hasOwnProperty.call(PLANT_DB, key)) t.push({ s: stamm, key: key }); };
+      Object.keys(PLANT_DB).forEach(function (key) {
+        if (!/^\p{L}+$/u.test(key)) return;            // „Tomaten-Topf" ist eine Topfkultur, kein Wort
+        var f = _gsRezFalten(key);
+        nimm(f, key);
+        if (/[^aeiou]en$/.test(f) || /[lr]n$/.test(f)) nimm(f.slice(0, -1), key);   // Tomaten → tomate, Kartoffeln → kartoffel
+        if (/[aiou]$/.test(f)) nimm(f + 's', key);    // Paprikas, Zucchinis
+        if (/s$/.test(f)) nimm(f + 'se', key);        // Kürbisse
+      });
+      Object.keys(GS_KULTUR_TEIL_SYNONYM).forEach(function (w) { var k = GS_KULTUR_TEIL_SYNONYM[w]; nimm(w, k); nimm(w + 's', k); });
+      t.sort(function (x, y) { return y.s.length - x.s.length; });   // das laengere Grundwort zuerst: „Rosenkohl" vor „Kohl"
+      _gsKulturTeile = t;
+    }
+    var treffer = [];
+    _gsRezWoerterF(name).forEach(function (w) {
+      if (GS_KULTUR_TEIL_NICHT.indexOf(w) >= 0) return;
+      for (var i = 0; i < _gsKulturTeile.length; i++) {
+        var e = _gsKulturTeile[i], ja = (w === e.s) || (w.length - e.s.length >= 3 && w.slice(-e.s.length) === e.s);
+        for (var z = 0; !ja && z < GS_KULTUR_TEIL_ZUSATZ.length; z++) { var sz = e.s + GS_KULTUR_TEIL_ZUSATZ[z]; ja = (w === sz) || (w.length > sz.length && w.slice(-sz.length) === sz); }
+        if (ja) { if (treffer.indexOf(e.key) < 0) treffer.push(e.key); return; }
+      }
+    });
+    return (treffer.length === 1) ? { name: treffer[0], k: PLANT_DB[treffer[0]], teil: true } : null;
+  } catch (_) { return null; }
+}
+function _gsKulturZuPflanze(p, opts) {
   try {
     if (!p || typeof PLANT_DB === 'undefined') return null;
     var n = String(p.name || '').trim(); if (!n) return null;
     var keys = Object.keys(PLANT_DB), lower = n.toLowerCase();
     for (var i = 0; i < keys.length; i++) { var k = keys[i].toLowerCase(); if (k === lower || k === lower + 'n' || k + 'n' === lower) return { name: keys[i], k: PLANT_DB[keys[i]] }; }
-    var lat = _gsNormLat(p.species || ''); if (!lat) return null;
-    for (var j = 0; j < keys.length; j++) { var e = PLANT_DB[keys[j]]; if (e && e.latName && _gsNormLat(e.latName) === lat) return { name: keys[j], k: e }; }
+    var felder = [p.species, p.lat, p.latin, p.variety];
+    for (var f = 0; f < felder.length; f++) {
+      if (typeof felder[f] !== 'string') continue;
+      var lat = _gsLatKanon(felder[f]); if (!lat || lat.indexOf(' ') < 0) continue;
+      var gleich = keys.filter(function (key) { var e = PLANT_DB[key]; return !!(e && e.latName && _gsLatKanon(e.latName) === lat); });
+      if (gleich.length === 1) return { name: gleich[0], k: PLANT_DB[gleich[0]] };
+      if (gleich.length > 1 && opts && opts.teil && gleich.every(function (key) { return PLANT_DB[key].frost === PLANT_DB[gleich[0]].frost; }))
+        return { name: gleich[0], k: PLANT_DB[gleich[0]] };
+      if (gleich.length) return null;   // mehrere Kulturen mit diesem Latein: welche, sagt es nicht
+    }
+    if (opts && opts.teil) return _gsKulturNachTeil(n);
     return null;
+  } catch (_) { return null; }
+}
+// (kw) F1: welche Art eine Kultur meint, nach einem (gefalteten) Wort ihres Namens — fuer _gsNameBestaetigt („Omas Tomate")
+var _gsKulturWortIndex = null;
+function _gsKulturBinomNachWort(w) {
+  try {
+    if (!_gsKulturWortIndex) {
+      var m = new Map();
+      if (typeof PLANT_DB !== 'undefined') Object.keys(PLANT_DB).forEach(function (key) {
+        var e = PLANT_DB[key]; if (!e || !e.latName || !/^\p{L}+$/u.test(key)) return;
+        var bk = _gsBinom(_gsLatKanon(e.latName));
+        _gsRezFamilieF(_gsRezFalten(key)).forEach(function (f) { if (!m.has(f)) m.set(f, bk); });
+      });
+      _gsKulturWortIndex = m;
+    }
+    return _gsKulturWortIndex.get(w) || null;
   } catch (_) { return null; }
 }
 function gsSchwellwertVorlagen(g) {
@@ -68215,6 +68339,9 @@ async function gsPPrun(opts) {
   // v23.57: DB-Kontext + Nutzer-Historie + Mondphase einspeisen
   var dbCtx = gsPPbuildDBContext(data);
   var userCtx = gsPPbuildUserContext();
+  // (kw) FR-6: EINMAL gerechnet, ob der Garten-Zwilling zu DIESER Flaeche gehoert (nach den eingegebenen Massen, #360 N7) —
+  // dieselbe Antwort fuer den Auftrag an die KI und den Platzierer (_gsSanitizePlannerPlan liest data._twinPasst)
+  try { data._twinPasst = !!(userCtx && userCtx.twin && _gsPlanTwinPasst(userCtx.twin, parseFloat(wRaw), parseFloat(lRaw))); } catch (_) { data._twinPasst = false; }
   var moon = gsPPmoonPhase();
   var agroRef = gsPPbuildAgronomyRef(); // v29.58: geprüfte Mischkultur-/Timing-Referenz
   var dbListLine = dbCtx.suggested.length
@@ -68292,7 +68419,7 @@ async function gsPPrun(opts) {
     // #360 (R4): nur der Zwilling DIESER Flaeche (_gsPlanTwinPasst) — sonst plant die KI in ein anderes Rechteck
     // #360 (N7): nach den EINGEGEBENEN Massen (wRaw, lRaw), nie nach den Vorgaben — leere Felder wurden zu 3 × 3 m und hielten
     // einen Zwilling von 3 × 3 m fuer „diese Flaeche"; der Hinweis (_gsPPtwinHinweis) stand dabei nicht da
-    (userCtx.twin && _gsPlanTwinPasst(userCtx.twin, parseFloat(wRaw), parseFloat(lRaw)) ? gsPPtwinBlock(userCtx.twin) : '') +
+    (data._twinPasst ? gsPPtwinBlock(userCtx.twin) : '') +
     '🪴 DEIN AKTUELLER GARTEN (myPlants — PFLICHTBEZUG für Fruchtfolge & Mischkultur): ' + (userCtx.myPlants && userCtx.myPlants.length ? userCtx.myPlants.join(', ') + (userCtx.myFamilies && userCtx.myFamilies.length ? ' [Familien: '+userCtx.myFamilies.join(', ')+']' : '') : '—') + '\n' +
     (userCtx.harvests && userCtx.harvests.length ? '🧺 BISHERIGE ERNTEN (Erfahrung nutzen): ' + userCtx.harvests.join(', ') + '\n' : '') +
     '\n' +
@@ -71303,7 +71430,7 @@ function _gsPlanAufbereiten(plan, data) {
   if (!plan || typeof plan !== 'object') return plan;
   data = data || {};
   try { _gsPlanTypSieb(plan); } catch (_) {}
-  try { if (typeof _gsSanitizePlannerPlan === 'function') _gsSanitizePlannerPlan(plan); } catch (_) {}
+  try { if (typeof _gsSanitizePlannerPlan === 'function') _gsSanitizePlannerPlan(plan, data); } catch (_) {}
   try {
     plan._ohnePlatz = (plan.plants || []).filter(function (p) { return p && p._kein_platz; }).map(function (p) { return p.name; });
     plan._bestand   = (plan.plants || []).filter(function (p) { return p && p.existing === true; }).length;
@@ -71332,7 +71459,20 @@ function _gsPlanAufbereiten(plan, data) {
 }
 window._gsPlanAufbereiten = _gsPlanAufbereiten;
 
-function _gsSanitizePlannerPlan(plan) {
+// (kw) FR-6: gehoert der Zwilling zur Flaeche, fuer die der Plan bestellt wurde? Das sagt das FORMULAR (gsPPrun rechnet es
+// einmal: data._twinPasst), nie das Beet, das die KI zurueckgibt. Gemessen am Kopf 37d4bcf: Formular 4 × 2 m, Zwilling 6 × 3 m,
+// die KI antwortet mit bed 6 × 3 m — der Platzierer legte Lichtzonen und Beete des Zwillings in einen Plan, fuer dessen Auftrag
+// (R4) der Zwilling gar nicht galt. Ein gespeicherter Plan ohne die Angabe rechnet sie aus seinen eigenen Massen — ausser sie
+// waren Vorgaben (_usedDefaults, N7).
+function _gsPlanTwinZurFlaeche(data, tw) {
+  try {
+    if (!data || typeof data !== 'object') return false;
+    if (typeof data._twinPasst === 'boolean') return data._twinPasst;
+    if (Array.isArray(data._usedDefaults) && data._usedDefaults.length) return false;
+    return _gsPlanTwinPasst(tw, parseFloat(data.width), parseFloat(data.length));
+  } catch (_) { return false; }
+}
+function _gsSanitizePlannerPlan(plan, data) {
   try {
     if (!plan || !plan.bed || !Array.isArray(plan.plants) || !plan.plants.length) return plan;
     var bedW = Math.max(1, plan.bed.width_m || 5);
@@ -71355,9 +71495,8 @@ function _gsSanitizePlannerPlan(plan) {
     var zonen = [], beete = [];
     try {
       var _t = (typeof gsTwinGet === 'function') ? gsTwinGet() : null;
-      var _passt = _t && _t.bed &&
-          Math.abs((_t.bed.width_m || 0) - bedW) < 0.26 &&
-          Math.abs((_t.bed.length_m || 0) - bedL) < 0.26;
+      // (kw) FR-6: zur Flaeche des Formulars UND zum Beet des Plans (sonst zeigen die Koordinaten woandershin)
+      var _passt = _gsPlanTwinZurFlaeche(data, _t) && _gsPlanTwinPasst(_t, bedW, bedL);
       if (_passt && Array.isArray(_t.zones) && _t.zones.length) zonen = _t.zones;
       // ── v31.88 (Planer V3, Stufe 3): die Beete des Zwillings ──────────
       // Der Platzierer kannte bisher nur EIN Rechteck: die ganze Flaeche.
@@ -82052,10 +82191,30 @@ var GS_GARTEN_REZEPTE_NENNEN = 3;   // Titel in Linas Kontextzeile „Rezepte au
 // Warnung, 20 davon nennen eine Verwechslung (Bärlauch — Herbstzeitlose, Maiglöckchen); die uebrigen sagen anderes
 // („Abführend in grossen Mengen", „Kerne und Härchen NIE essen"). Eine Warnung heisst deshalb nur dann
 // „Verwechslungswarnung", wenn sie das sagt — sonst „Warnhinweis".
-var GS_REZ_VERWECHSLUNG = /verwechs|doppelg|einwandfrei bestimm|sicher bestimm/i;
+var GS_REZ_VERWECHSLUNG = /verwechs|doppelg|einwandfrei bestimm|sicher bestimm|geruchsprobe|geruch\s+prüfen|geruch\s+pruefen|prüfen\s*\(geruch|pruefen\s*\(geruch|identifizier|sicher erkannt/i;
+// (kw) F3: dazu die Geruchsprobe — gemessen: „Geruch prüfen vor Verarbeitung", „Immer Geruchsprobe!", „Bärlauch IMMER prüfen
+// (Geruch)!" und „Bärlauch sicher identifizieren!" standen nur als „Warnhinweis" da. „Bei schlechtem Geruch entsorgen" ist keine.
 // #360 (RZ-5): ein Rezept, dessen Titel oder Zutaten einen Pilz nennen — gemessen (25.11.2026): alle 37 Pilz-Rezepte, die eine
 // Art zum Abgleich fuehren, nennen den Pilz im Titel; 35 davon fuehren auch eine Pilz-Art unter den Zutaten, 2 nicht.
 var GS_REZ_PILZ_WORT = /pilz|pfifferling|eierschw|champignon|morchel|röhrling|roehrling|trüffel|trueffel|reizker|täubling|ritterling|schirmling|hallimasch|stockschwamm|seitling|shiitake/i;
+// (kw) F4: die feste Liste kennt 299 von 634 Pilznamen der Artenliste nicht (Parasol, Bovist, Rotkappe …). Ein Rezept ist auch
+// ein Pilz-Rezept, wenn eine Wortfolge seines Titels oder seiner Zutaten ein Pilzname der Liste ist (gefaltet, Einzahl/Mehrzahl).
+function _gsRezPilzRezept(r) {
+  try {
+    var text = String((r && r.title) || '') + '\n' + String((r && r.ingredients) || '');
+    if (GS_REZ_PILZ_WORT.test(text)) return true;
+    var bl = _gsBinomeDerListe(), w = _gsRezWoerterF(text);
+    for (var i = 0; i < w.length; i++) {
+      for (var j = i + 1; j <= Math.min(w.length, i + bl.woerter); j++) {
+        var folge = w.slice(i, j).join(' ');
+        if (j - i === 1 && folge.length < GS_REZ_WORT_MIN) continue;
+        var fam = _gsRezFamilieF(folge);
+        for (var f = 0; f < fam.length; f++) if (bl.pilzNamen.has(fam[f])) return true;
+      }
+    }
+  } catch (_) { return true; }   // im Zweifel ein Pilz-Rezept — dann steht es nicht im Garten
+  return false;
+}
 var _GS_ART_UNTER = /\b(ssp|subsp|var|f|cv)\.?\s/i;   // Unterart/Sorte — „agg." ist eine Gruppe, keine Einschraenkung
 // #360 (RZ-1): NFC zuerst — ein „Maiglöckchen" in NFD (o + Trema als zwei Zeichen, so liefern manche Tastaturen und Kopien
 // den Text) war ein anderer Name als der der Artenliste, und die Sperre griff nicht.
@@ -82064,40 +82223,78 @@ function _gsRezNameNorm(s) {
   try { t = t.normalize('NFC'); } catch (_) {}
   return t.replace(/\s+/g, ' ').toLowerCase().trim();
 }
-// Die Woerter eines Namens: getrennt an allem, was kein Buchstabe ist (Leerraum, Klammern, Bindestrich, Ziffern).
-function _gsRezWoerter(s) { return _gsRezNameNorm(s).split(/[^\p{L}]+/u).filter(Boolean); }
+// (kw) F1 (Prüfung des Koordinators zu 37d4bcf): die VERGLEICHSFORM eines Namens — beide Seiten gefaltet. Gemessen am Kopf
+// 37d4bcf: „Maigloeckchen", „Maiglockchen" (ASCII), „Fingerhüte", „Eisenhüte", „Pfifferlinge" (Mehrzahl auf -e/Umlaut)
+// und die Komposita „Maiglöckchenbeet", „Gartenmaiglöckchen", „Tollkirschenbusch" kamen mit dem Latein des Bärlauchs an der
+// Namens-Sperre vorbei (26 Rezepte); 302 von 373 giftigen und Pilz-Namen mit Umlaut oder ß taten es in ASCII-Umschrift.
+// Gefaltet wird: Diakritika weg (NFD), ß → ss, ae/oe/ue → a/o/u.
+function _gsRezFalten(s) {
+  var t = _gsRezNameNorm(s);
+  try { t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (_) {}
+  return t.replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+}
+// Die Woerter eines Namens, gefaltet: getrennt an allem, was kein Buchstabe ist (Leerraum, Klammern, Bindestrich, Ziffern).
+function _gsRezWoerterF(s) { return _gsRezFalten(s).split(/[^\p{L}]+/u).filter(Boolean); }
+// Einzahl und Mehrzahl eines gefalteten Namens: -n, -e, -en, -er, -s dazu oder weg (der Umlaut der Mehrzahl ist gefaltet:
+// „Fingerhüte" → „fingerhute" = „fingerhut" + e)
+var _GS_REZ_MEHRZAHL = ['n', 'e', 'en', 'er', 's'];
+function _gsRezFamilieF(f) {
+  var v = [f];
+  _GS_REZ_MEHRZAHL.forEach(function (x) {
+    v.push(f + x);
+    if (f.length > x.length + 2 && f.slice(-x.length) === x) v.push(f.slice(0, -x.length));
+  });
+  return v;
+}
+// (kw) F1: ein giftiger oder Pilz-Name ab dieser Laenge zaehlt auch als TEIL eines Wortes („Gartenmaiglöckchen",
+// „Tollkirschenbusch"). Kuerzere nur als ganzes Wort: „Eibe" steckt in „Speiberling" nicht als Eibe.
+var GS_REZ_TEILWORT_MIN = 7;
 // #360 (RZ-1): ein einzelnes Wort zaehlt gegen die Namen giftiger Eintraege erst ab dieser Laenge. Der Koordinator schlug 5 vor;
 // gemessen (25.11.2026) sind die kuerzesten giftigen Namen der Artenliste „Eibe" und „Efeu" (4 Zeichen) — mit 5 bekaeme
 // {„Eibe (Hecke)", Vaccinium myrtillus} 7 Heidelbeer-Rezepte. Kein giftiger oder Pilz-Name ist kuerzer als 4.
 var GS_REZ_WORT_MIN = 4;
 // Welche Binomen fuehrt die Artenliste — und bei welchen meldet gsIstGiftig einen Eintrag? Einmal je Laenge der
 // Liste gerechnet (wie _gsUnsafeBinomCache — die Liste waechst, wenn Community-Arten nachkommen).
-// #360 (RZ-1): dazu die NAMEN giftiger Eintraege und der Pilze (als Wortfolge, wie _gsRezWoerter sie bildet) und ihre
+// #360 (RZ-1): dazu die NAMEN giftiger Eintraege und der Pilze (als Wortfolge, wie _gsRezWoerterF sie bildet — seit (kw) gefaltet) und ihre
 // GATTUNGEN — fuer einen Namen mit Zusatz und fuer ein Latein, das nur eine Gattung nennt.
 var _gsBinomeListe = null, _gsBinomeListeN = -1;
 function _gsBinomeDerListe() {
   var db = _gsDbList();
   if (!_gsBinomeListe || _gsBinomeListeN !== db.length) {
-    var alle = new Set(), gift = new Set(), giftNamen = new Set(), pilzNamen = new Set(), giftGattung = new Set(), pilzGattung = new Set(), woerter = 1;
+    // (kw) F1: alle Namen GEFALTET (_gsRezFalten); `namenEintraege` — der ganze gefaltete Name → Eintraege, `namenBinome` —
+    // die gefaltete Wortfolge → Binomen (fuer die Bestaetigung eines Lateins durch ein Wort des Namens), `teilNamen` — die
+    // einwortigen giftigen und Pilz-Namen ab GS_REZ_TEILWORT_MIN Zeichen. (kw) F2: die Gattungen der giftigen Arten zaehlen
+    // nicht mehr (Solanum, Prunus, Vaccinium tragen EINE giftige Art) — nur die der Pilze.
+    var alle = new Set(), gift = new Set(), giftNamen = new Set(), pilzNamen = new Set(), pilzGattung = new Set(), woerter = 1, woerterAlle = 1;
+    var namenEintraege = new Map(), namenBinome = new Map(), teilNamen = [];
     for (var i = 0; i < db.length; i++) {
       var e = db[i]; if (!e) continue;
       var istGift = gsIstGiftig(e), istPilz = _gsIstPilz(e);
+      var b = e.lat ? _gsBinom(e.lat) : '';
       if (e.lat) {
-        var b = _gsBinom(e.lat), gat = b.split(' ')[0];
+        var gat = b.split(' ')[0];
         alle.add(b);
-        if (istGift) { gift.add(b); if (gat) giftGattung.add(gat); }
+        if (istGift) gift.add(b);
         if (istPilz && gat) pilzGattung.add(gat);
       }
-      if (e.name && (istGift || istPilz)) {
-        var nw = _gsRezWoerter(e.name);
-        if (nw.length) {
-          if (istGift) giftNamen.add(nw.join(' '));
-          if (istPilz) pilzNamen.add(nw.join(' '));
-          if (nw.length > woerter) woerter = nw.length;
-        }
+      if (!e.name) continue;
+      var ganz = _gsRezFalten(e.name);
+      if (!namenEintraege.has(ganz)) namenEintraege.set(ganz, []);
+      namenEintraege.get(ganz).push(e);
+      var nw = _gsRezWoerterF(e.name);
+      if (!nw.length) continue;
+      var folge = nw.join(' ');
+      if (b && b.indexOf(' ') > 0) { if (!namenBinome.has(folge)) namenBinome.set(folge, new Set()); namenBinome.get(folge).add(b); }
+      if (nw.length > woerterAlle) woerterAlle = nw.length;
+      if (istGift || istPilz) {
+        if (istGift) giftNamen.add(folge);
+        if (istPilz) pilzNamen.add(folge);
+        if (nw.length > woerter) woerter = nw.length;
+        if (nw.length === 1 && folge.length >= GS_REZ_TEILWORT_MIN) teilNamen.push({ n: folge, gift: istGift, pilz: istPilz });
       }
     }
-    _gsBinomeListe = { alle: alle, gift: gift, giftNamen: giftNamen, pilzNamen: pilzNamen, giftGattung: giftGattung, pilzGattung: pilzGattung, woerter: woerter };
+    _gsBinomeListe = { alle: alle, gift: gift, giftNamen: giftNamen, pilzNamen: pilzNamen, pilzGattung: pilzGattung, woerter: woerter,
+                       woerterAlle: woerterAlle, namenEintraege: namenEintraege, namenBinome: namenBinome, teilNamen: teilNamen };
     _gsBinomeListeN = db.length;
   }
   return _gsBinomeListe;
@@ -82131,6 +82328,12 @@ function _gsNamensArten(p) {
   var aus = { binome: [], latein: [], kultur: '', kulturLat: '', gift: false, pilz: false };
   var nm = _gsRezNameNorm(p && p.name);
   if (!nm) return aus;
+  var bl = _gsBinomeDerListe();
+  // (kw) F1: die SPERRE (gift, pilz) liest den ganzen Namen gefaltet, in Einzahl und Mehrzahl (_gsRezFamilieF) — „Maigloeckchen"
+  // und „Fingerhüte" sind giftig wie „Maiglöckchen" und „Fingerhut". Die BESTIMMUNG der Art (binome) bleibt beim genauen Namen
+  // (±n, _gsNamensFamilie): gefaltet meinte „Beifuss" auch die fuenf anderen „Beifuß"-Arten der Liste und „Pastinake" auch
+  // „Pastinak" (Pastinaca opaca) — gemessen: beide waeren mehrdeutig geworden und haetten ihre Rezepte verloren.
+  _gsRezFamilieF(_gsRezFalten(nm)).forEach(function (f) { (bl.namenEintraege.get(f) || []).forEach(function (e) { if (gsIstGiftig(e)) aus.gift = true; if (_gsIstPilz(e)) aus.pilz = true; }); });
   var fam = _gsNamensFamilie(nm);
   _gsDbList().forEach(function (e) {
     if (!e || fam.indexOf(_gsRezNameNorm(e.name)) < 0) return;
@@ -82142,7 +82345,9 @@ function _gsNamensArten(p) {
   });
   var kul = _gsKulturZuPflanze({ name: p.name });
   if (kul && kul.k && kul.k.latName) {
-    var bk = _gsBinom(kul.k.latName);
+    // (kw) Brett 2bbd: die Kulturdaten fuehren die Tomate als Lycopersicon lycopersicum, die Artenliste als Solanum lycopersicum —
+    // ohne die Synonym-Tabelle (_gsLatKanon) war eine „Tomate“ ohne Latein „unbekannt“ und bekam keines ihrer Rezepte
+    var bk = _gsBinom(_gsLatKanon(kul.k.latName));
     if (bk.indexOf(' ') > 0 && _gsBinomeDerListe().alle.has(bk)) {
       aus.kultur = bk; aus.kulturLat = String(kul.k.latName);
       if (_gsArtGiftigBinom(bk)) aus.gift = true;
@@ -82153,15 +82358,59 @@ function _gsNamensArten(p) {
   // „Tollkirsche (Hecke)" mit Vaccinium myrtillus 7 — die Sperre kannte nur den GANZEN Namen. Jetzt wird jede Wortfolge
   // des Namens (ein Wort ab GS_REZ_WORT_MIN Zeichen, Einzahl und Mehrzahl) gegen die Namen giftiger Eintraege und der Pilze
   // gehalten; „Gefleckter Schierling (Wiese)" trifft so auch einen Namen aus zwei Woertern.
-  var bl = _gsBinomeDerListe(), w = _gsRezWoerter(p.name);
+  // (kw) F1: gefaltet, mit der Mehrzahl auf -e/-er/-s — und ein giftiger oder Pilz-Name ab GS_REZ_TEILWORT_MIN Zeichen auch als
+  // TEIL eines Wortes („Gartenmaiglöckchen", „Tollkirschenbusch", „Maiglöckchenbeet")
+  var w = _gsRezWoerterF(p.name);
   for (var i = 0; i < w.length; i++) {
     for (var j = i + 1; j <= Math.min(w.length, i + bl.woerter); j++) {
       var folge = w.slice(i, j).join(' ');
       if (j - i === 1 && folge.length < GS_REZ_WORT_MIN) continue;
-      _gsNamensFamilie(folge).forEach(function (f) { if (bl.giftNamen.has(f)) aus.gift = true; if (bl.pilzNamen.has(f)) aus.pilz = true; });
+      _gsRezFamilieF(folge).forEach(function (f) { if (bl.giftNamen.has(f)) aus.gift = true; if (bl.pilzNamen.has(f)) aus.pilz = true; });
+    }
+    for (var t = 0; t < bl.teilNamen.length && !(aus.gift && aus.pilz); t++) {
+      var tn = bl.teilNamen[t];
+      if (w[i].length > tn.n.length && w[i].indexOf(tn.n) >= 0) { if (tn.gift) aus.gift = true; if (tn.pilz) aus.pilz = true; }
     }
   }
   return aus;
+}
+// (kw) F1 · GRUNDSATZ: bestaetigt ein Wort des Namens die Art des Lateins? Gefaltet, Einzahl und Mehrzahl, ueber die Namen der
+// Artenliste UND die Kulturdaten (mit Synonym: „Omas Tomate" → „Tomaten" → Lycopersicon = Solanum lycopersicum).
+function _gsNameBestaetigt(name, b0) {
+  try {
+    var bl = _gsBinomeDerListe(), w = _gsRezWoerterF(name);
+    for (var i = 0; i < w.length; i++) {
+      for (var j = i + 1; j <= Math.min(w.length, i + bl.woerterAlle); j++) {
+        var fam = _gsRezFamilieF(w.slice(i, j).join(' '));
+        for (var f = 0; f < fam.length; f++) { var sb = bl.namenBinome.get(fam[f]); if (sb && sb.has(b0)) return true; }
+      }
+      if (_gsKulturBinomNachWort(w[i]) === b0) return true;
+    }
+  } catch (_) {}
+  return false;
+}
+// Die Rezept-Art hat einen giftigen Doppelgaenger oder eine Verwechslungswarnung — irgendein Eintrag mit diesem Binomen ist
+// nicht sammel-sicher (_gsSammelSicher, dieselbe Regel wie „Jetzt sammeln"). Eine VORLAGE zaehlt nicht: gsAutoFillLookalikes
+// legt zur Laufzeit „Ähnliche Arten können giftig sein …" in leere Felder (_lookalike_tpl, _warning_tpl) — das sagt nichts
+// ueber die Art. Mit ihr galten Cucumis melo (einziger Eintrag „Gurke") und Mentha × piperita („Minze") als Verwechslungs-Art,
+// und {Melone, Cucumis melo} war „nicht geprüft". Geprueft wird deshalb jeder Eintrag ohne seine Vorlagen und ohne id (sonst
+// holte _gsArtAnzeige die Vorlage ueber die Art zurueck) — die Art bleibt die Einheit: EIN unsicherer Eintrag genuegt.
+var _gsVerwechslungsArten = new Map(), _gsVerwechslungsArtenN = -1;
+function _gsVerwechslungsArt(b0) {
+  var db = _gsDbList();
+  if (_gsVerwechslungsArtenN !== db.length) { _gsVerwechslungsArten = new Map(); _gsVerwechslungsArtenN = db.length; }
+  if (_gsVerwechslungsArten.has(b0)) return _gsVerwechslungsArten.get(b0);
+  var ja = false;
+  try {
+    for (var i = 0; i < db.length && !ja; i++) {
+      var e = db[i];
+      if (!e || !e.lat || _gsBinom(e.lat) !== b0 || typeof _gsSammelSicher !== 'function') continue;
+      var x = Object.assign({}, e, { id: undefined, warning: e._warning_tpl ? '' : e.warning, lookalike: e._lookalike_tpl ? '' : e.lookalike });
+      if (_gsSammelSicher(x) === false) ja = true;
+    }
+  } catch (_) { ja = true; }   // im Zweifel eine Verwechslungs-Art — dann gibt es ohne bestaetigenden Namen kein Rezept
+  _gsVerwechslungsArten.set(b0, ja);
+  return ja;
 }
 var GS_PILZ_KATEGORIE = /pilz|mushroom|fung/i;
 function _gsPflanzeIstPilz(p, na) {
@@ -82181,13 +82430,15 @@ function _gsPflanzeArt(p) {
     var eigen = String(p.species || p.latin || p.lat || '').trim();
     // #360 (RZ-1): ein Latein, das nur eine GATTUNG nennt („Convallaria", „Conium", „Allium sp."), ist keine Art — und war
     // bis hier gar kein Latein: {Bärlauch, „Convallaria"} bekam ueber den Namen 26 Bärlauch-Rezepte, {Petersilie, „Conium"} 6.
-    // Die Gattung wird gegen die Gattungen der giftigen Arten und der Pilze gehalten; sonst ist die Art unbekannt — nie der
-    // Name allein. Ein Feld ohne Buchstaben („—") ist kein Latein.
+    // Die Art ist dann unbekannt — nie der Name allein. Ein Feld ohne Buchstaben („—") ist kein Latein.
+    // (kw) F2: nur die Gattung eines PILZES sagt etwas (pilz), und ein giftiger NAME (gift). Die Gattung einer giftigen Art
+    // sagte bis hier „gift" auch zu einem harmlosen Namen: {Tomate, „Solanum"} hiess „Kein Rezept (Name oder Latein führt auch
+    // eine giftige Art)" — Solanum, Prunus, Vaccinium, Artemisia, Achillea, Ficus und Cornus tragen je EINE giftige Art.
     var b0 = /\p{L}/u.test(eigen) ? _gsBinom(eigen) : '';
     if (b0 && (b0.indexOf(' ') < 0 || /^\S+ spp?\.?$/.test(b0))) {
       var gat0 = b0.split(' ')[0], bl0 = _gsBinomeDerListe();
       if (bl0.pilzGattung.has(gat0)) return { lat: null, grund: 'pilz' };
-      if (bl0.giftGattung.has(gat0) || na.gift) return { lat: null, grund: 'gift' };
+      if (na.gift) return { lat: null, grund: 'gift' };
       return { lat: null, grund: 'unbekannt' };
     }
     if (b0) {
@@ -82196,6 +82447,12 @@ function _gsPflanzeArt(p) {
       // Was der Name meint (Artenliste und Kulturdaten); traegt er Arten und ist das Latein keine davon, widersprechen sie
       var meint = na.binome.slice(); if (na.kultur && meint.indexOf(na.kultur) < 0) meint.push(na.kultur);
       if (meint.length && meint.indexOf(b0) < 0) return { lat: null, grund: 'widerspruch' };
+      // (kw) F1 · GRUNDSATZ: kommt die Art NUR ueber das Latein, hat sie einen Doppelgaenger (_gsVerwechslungsArt), und bestaetigt
+      // kein Wort des Namens sie (_gsNameBestaetigt), ist sie nicht geprueft — gleich, wie ein giftiger Name geschrieben ist.
+      // Gemessen am Kopf 37d4bcf: „Muguet", „Lily of the valley", „Mughetto", „Eierschwamm", „Eibenhecke" mit dem Latein des
+      // Bärlauchs bzw. der Heidelbeere bekamen 26 bzw. 7 Rezepte — die Sperre kennt nur Namen der Artenliste. Der Preis: eine
+      // Pflanze mit Fantasienamen und dem Latein einer solchen Art ist „nicht geprüft" (ehrlich), nie „kein Rezept".
+      if (!meint.length && _gsVerwechslungsArt(b0) && !_gsNameBestaetigt(p.name, b0)) return { lat: null, grund: 'nur_latein' };
       return { lat: eigen, binom: b0, quelle: 'latein' };
     }
     if (!_gsRezNameNorm(p.name)) return { lat: null, grund: 'unbekannt' };
@@ -82225,7 +82482,7 @@ function _gsArtPasst(art, sp) {
 // keine Artenliste — mit Grund). Sortiert wird nach der Saison (gsSaisonMonate des Rezepts: diesen Monat zuerst),
 // sonst bleibt die Reihenfolge der Rezepte; `saison` ist der Text des Rezepts, nichts daran wird gerechnet.
 function gsGartenRezepte() {
-  var aus = { zustand: 'nicht_pruefbar', grund: '', rezepte: [], pflanzen: { gesamt: 0, mitArt: 0, ohneArt: [], ungeprueft: [], pilze: [] } };
+  var aus = { zustand: 'nicht_pruefbar', grund: '', rezepte: [], pflanzen: { gesamt: 0, mitArt: 0, ohneArt: [], ungeprueft: [], pilze: [], nurPilzRezepte: [] } };
   try {
     var alle = [];
     try { if (typeof myPlants !== 'undefined' && Array.isArray(myPlants)) myPlants.forEach(function (p) { if (p && p.name) alle.push(p); }); } catch (_) {}
@@ -82252,8 +82509,16 @@ function gsGartenRezepte() {
       // Warnung) und 2, die den Pilz nur im Titel und in den Zutaten nennen („Maronensuppe mit Pilzen" — gemischte Waldpilze,
       // ohne Warnung — ueber die Edelkastanie, „Polenta mit Pilzen" ueber den Mais). Ein Rezept „aus deinem Garten" ist
       // keines, wenn eine Zutat im Wald gesammelt und bestimmt werden muss.
-      if (GS_REZ_PILZ_WORT.test(String(r.title || '') + '\n' + String(r.ingredients || ''))) return;
-      if (ids.some(function (id) { var z = _gsDbFind(id); return !!(z && _gsIstPilz(z)); })) return;
+      if (_gsRezPilzRezept(r) || ids.some(function (id) { var z = _gsDbFind(id); return !!(z && _gsIstPilz(z)); })) {
+        // (kw) F5: welche Arten des Gartens dieses Pilz-Rezept getroffen haette — steht zu einer Art NUR ein Pilz-Rezept, sagt
+        // „kein Rezept" das (vorher „leer" ohne Grund: Edelkastanie, Mais)
+        ids.forEach(function (id) {
+          var z = _gsDbFind(id);
+          if (!z || !z.lat || gsIstGiftig(z) || !gsIstEssbar(z) || _gsIstPilz(z)) return;
+          arten.forEach(function (x) { if (_gsBinom(z.lat) === x.art.binom) x.nurPilz = true; });
+        });
+        return;
+      }
       var namen = [];
       ids.forEach(function (id) {
         var sp = _gsDbFind(id);
@@ -82266,7 +82531,7 @@ function gsGartenRezepte() {
       var mm = (typeof gsSaisonMonate === 'function') ? gsSaisonMonate(r.season) : null;
       var warnt = !!(r.warning && !gsWarnungLeer(r.warning));
       liste.push({ id: String(r.id), titel: String(r.title || ''), saison: String(r.season || ''), jetzt: mm ? mm.indexOf(mon) >= 0 : null,
-        warnung: warnt, verwechslung: warnt && GS_REZ_VERWECHSLUNG.test(String(r.warning)), pflanzen: namen, _i: i });
+        warnung: warnt, verwechslung: warnt && GS_REZ_VERWECHSLUNG.test(String(r.warning)), warnText: warnt ? String(r.warning) : '', pflanzen: namen, _i: i });
     });
     liste.sort(function (a, b) { return ((a.jetzt === true ? 0 : 1) - (b.jetzt === true ? 0 : 1)) || (a._i - b._i); });
     liste.forEach(function (x) { delete x._i; });
@@ -82303,7 +82568,10 @@ function gsGartenRezepte() {
         });
       }
       if (grund) aus.pflanzen.ohneArt.push({ name: x.name, grund: grund });
-      else aus.pflanzen.mitArt++;
+      else {
+        aus.pflanzen.mitArt++;
+        if (!x.treffer && x.nurPilz && aus.pflanzen.nurPilzRezepte.indexOf(x.name) < 0) aus.pflanzen.nurPilzRezepte.push(x.name);
+      }
     });
     aus.pflanzen.ungeprueft = []; aus.pflanzen.pilze = [];
     aus.pflanzen.ohneArt.forEach(function (x) {
@@ -82339,19 +82607,25 @@ function _gsGartenRezepteOffenSaetze(g, max, kontext) {
   var oa = (g && g.pflanzen && g.pflanzen.ohneArt) || [], s = [];
   var namen = function (gr) { var l = []; oa.forEach(function (x) { if (x && gr.indexOf(x.grund) >= 0 && l.indexOf(x.name) < 0) l.push(x.name); }); return _gsGartenRezepteNamen(l, max, kontext); };
   var a = namen(['unbekannt', 'mehrdeutig']), u = namen(['unterart']), st = namen(['stamm']), w = namen(['widerspruch']), pz = namen(['pilz']);
+  var nl = namen(['nur_latein']);   // (kw) F1
+  var np = _gsGartenRezepteNamen((g && g.pflanzen && g.pflanzen.nurPilzRezepte) || [], max, kontext);   // (kw) F5
   if (kontext) {
     if (a) s.push('Ohne eindeutige Art, nicht geprüft: ' + a);
     if (u) s.push('Unterart oder Sorte offen, nicht geprüft: ' + u);
     if (st) s.push('Der Name kann mehrere Rezept-Arten meinen, nicht geprüft: ' + st);
     if (w) s.push('Name und Latein passen nicht zusammen, nicht geprüft: ' + w);
+    if (nl) s.push('Der Name bestätigt das Latein nicht (Art mit Verwechslungsgefahr), nicht geprüft: ' + nl);
     if (pz) s.push('Pilze bestimmt man nicht an einem Namen — nicht geprüft: ' + pz);
+    if (np) s.push('Nur Pilz-Rezepte, weggelassen: ' + np);
     return s;
   }
   if (a) s.push(_gsSatz('Ohne eindeutige Art, nicht geprüft: {1}', a));
   if (u) s.push(_gsSatz('Unterart oder Sorte offen, nicht geprüft: {1}', u));
   if (st) s.push(_gsSatz('Der Name kann mehrere Rezept-Arten meinen, nicht geprüft: {1}', st));
   if (w) s.push(_gsSatz('Name und Latein passen nicht zusammen, nicht geprüft: {1}', w));
+  if (nl) s.push(_gsSatz('Der Name bestätigt das Latein nicht (Art mit Verwechslungsgefahr), nicht geprüft: {1}', nl));
   if (pz) s.push(_gsSatz('Pilze bestimmt man nicht an einem Namen — nicht geprüft: {1}', pz));
+  if (np) s.push(_gsSatz('Nur Pilz-Rezepte, weggelassen: {1}', np));
   return s;
 }
 function _gsGartenRezepteNamen(un, max, kontext) {
@@ -92682,7 +92956,7 @@ var LINA_SYSTEM =
   '• Lichtmessung für Standorte: Menü (⋯) → „Licht".\n\n' +
   'Pro & Lifetime existieren, aber du bewirbst sie NIE und bringst sie nur zur Sprache, wenn jemand ausdrücklich danach fragt — dann nennst du nüchtern die Fakten und kommst freundlich zur Natur zurück.\n\n' +
   // Der Einblick (gsLinaEinblick): was die Zeilen bedeuten und was Lina daraus NICHT machen darf.
-  'DEIN EINBLICK IN DEN GARTEN: Im KONTEXT können diese Zeilen stehen — „Braucht Hilfe" (von der App gerechnet: überfällige Aufgaben, notierte Schädlinge oder Krankheiten und Frost laut Vorhersage für frostempfindliche Pflanzen, die draussen stehen), „Im Detail" (eine Pflanze der Person, nach der sie gerade fragt: Ort, Aufgaben, Tagebuch, Fotos), „Wetter" (Vorhersage für ihren Ort), „Pflanzen" (ihre Pflanzen beim Namen), „Gärten" (Beete mit Pflanzungen), „Frühere Scans", „Funde auf deiner Karte" und „Rezepte aus deinem Garten" (Rezepte der App zu Arten, die die Person hat — dieselbe Art, nie eine giftige). Nutze sie wie eine Freundin, die den Garten kennt: sprich die Pflanzen beim Namen an und verbinde Wetter, Beet und Pflanze zu EINEM konkreten Rat. Fragt die Person allgemein, wie es ihren Pflanzen geht oder was zu tun ist, nenne zuerst, was unter „Braucht Hilfe" steht. Steht dort Frost, sag es klar (z. B. „Deine Tomaten brauchen Schutz — Frost kommt!") mit Tag und Tiefstwert aus der Zeile, und rate, abzudecken oder hereinzuholen. Als Rezepte aus ihrem Garten nennst du nur, was unter „Rezepte aus deinem Garten" steht; Pflanzen, die dort als „nicht geprüft" stehen, konnte die App keiner Rezept-Art sicher zuordnen (der Grund steht dabei) — sag das, statt „kein Rezept". Trägt ein Rezept den Vermerk „mit Verwechslungswarnung", nenne die Warnung und rate, die Pflanze vor dem Essen sicher zu bestimmen; bei „mit Warnhinweis" sag, dass beim Rezept ein Hinweis steht, den die Person vor dem Kochen lesen soll. Steht eine Zeile nicht da, liegt dazu nichts vor — sag das und frag nach, statt zu raten.\n' +
+  'DEIN EINBLICK IN DEN GARTEN: Im KONTEXT können diese Zeilen stehen — „Braucht Hilfe" (von der App gerechnet: überfällige Aufgaben, notierte Schädlinge oder Krankheiten und Frost laut Vorhersage für frostempfindliche Pflanzen, die draussen stehen), „Im Detail" (eine Pflanze der Person, nach der sie gerade fragt: Ort, Aufgaben, Tagebuch, Fotos), „Wetter" (Vorhersage für ihren Ort), „Pflanzen" (ihre Pflanzen beim Namen), „Gärten" (Beete mit Pflanzungen), „Frühere Scans", „Funde auf deiner Karte" und „Rezepte aus deinem Garten" (Rezepte der App zu Arten, die die Person hat — dieselbe Art, nie eine giftige). Nutze sie wie eine Freundin, die den Garten kennt: sprich die Pflanzen beim Namen an und verbinde Wetter, Beet und Pflanze zu EINEM konkreten Rat. Fragt die Person allgemein, wie es ihren Pflanzen geht oder was zu tun ist, nenne zuerst, was unter „Braucht Hilfe" steht. Steht dort Frost, sag es klar (z. B. „Deine Tomaten brauchen Schutz — Frost kommt!") mit Tag und Tiefstwert aus der Zeile, und rate, abzudecken oder hereinzuholen. Als Rezepte aus ihrem Garten nennst du nur, was unter „Rezepte aus deinem Garten" steht; Pflanzen, die dort als „nicht geprüft" stehen, konnte die App keiner Rezept-Art sicher zuordnen (der Grund steht dabei) — sag das, statt „kein Rezept". Steht hinter einem Rezept eine „Verwechslungswarnung", nenne sie wörtlich und rate, die Pflanze vor dem Essen sicher zu bestimmen; bei „Rezept mit Warnhinweis" sag, dass beim Rezept ein Hinweis steht, den die Person vor dem Kochen lesen soll. Steht eine Zeile nicht da, liegt dazu nichts vor — sag das und frag nach, statt zu raten.\n' +
   'GRENZEN DES EINBLICKS: Du siehst KEINE Fotos — nur, dass und von wann es welche gibt. Wie eine Pflanze aussieht oder ob sie krank ist, beurteilst du nie aus dem Kontext; bitte um eine Beschreibung oder schlage einen Scan vor. Die App misst kein Wachstum und keinen Gesundheitswert — nenne keinen. Wetterangaben nur aus den Zeilen „Wetter" und „Braucht Hilfe".\n' +
   'WANDERN UND SAMMELN: Bei Ausflügen hilfst du mit Region, Jahreszeit, Wetter und den eigenen Funden der Person: was um diese Zeit zu finden ist, worauf sie achten soll, welche Verwechslungen gefährlich sind. Erfinde NIE einen genauen Fundplatz, Weg oder eine Entfernung — eigene Fundorte zeigt die Karte. Für Arten kannst du search_species anbieten.\n\n' +
   // v30.69: Lina kann handeln (sicher per Whitelist + Nutzer-Bestätigung). Sie schlägt vor — der Nutzer bestätigt.
@@ -92884,7 +93158,8 @@ function gsLinaZahlen(){
       // faltet jeden Zeilenumbruch), sonst beginnt mit einem „\n" im Titel eine neue Zeile des Kontexts.
       // #360 (RZ-8): ein Rezept mit Warnung sagt es hinter dem Titel — die KI sah die Warnung bis hier nicht und schlug ein
       // Bärlauch-Pesto vor, ohne die Verwechslung mit Herbstzeitlose und Maiglöckchen zu nennen
-      var grVermerk = function (x) { return x.warnung ? (x.verwechslung ? ' (Rezept mit Verwechslungswarnung)' : ' (Rezept mit Warnhinweis)') : ''; };
+      // (kw) F3: bei einer Verwechslungswarnung steht ihr Text dabei (gekuerzt, eine Zeile), damit Lina sie wörtlich nennen kann
+      var grVermerk = function (x) { return x.warnung ? (x.verwechslung ? ' (Verwechslungswarnung: „' + _gsLinaKurz(x.warnText, 60) + '“)' : ' (Rezept mit Warnhinweis)') : ''; };
       if (gr.zustand === 'ok') teile.push('Rezepte aus deinem Garten: ' + gr.rezepte.slice(0, GS_GARTEN_REZEPTE_NENNEN).map(function (x) { return _gsLinaKurz(x.titel, 40) + grVermerk(x); }).join('; ')
         + (gr.rezepte.length > GS_GARTEN_REZEPTE_NENNEN ? '; +' + (gr.rezepte.length - GS_GARTEN_REZEPTE_NENNEN) + ' weitere' : '') + '.' + grNg);
       else if (gr.zustand === 'leer') teile.push('Rezepte aus deinem Garten: keine — die App führt zu den Arten deiner Pflanzen kein Rezept.' + grNg);
@@ -93727,7 +94002,7 @@ function gsPflanzenHilfe() {
     var fg = gsFrostGefaehrdet(), fk = (fg.kommt && fg.kommt[0]) || null;
     // #360 (F4): der Zustand reist mit der Liste — „Braucht Hilfe" sagt sonst „niemand", wo der Frost nicht pruefbar war.
     // #360 (N2): und was die App ausserhalb der Saison nicht geprueft hat (`ungeprueft`)
-    reihe.frost = { zustand: fg.zustand, grund: fg.grund, ungeprueft: fg.ungeprueft || '' };
+    reihe.frost = { zustand: fg.zustand, grund: fg.grund, ungeprueft: fg.ungeprueft || '', kandidaten: fg.kandidaten || 0 };
     if (fg.zustand === 'verletzt' && fk) {
       // die Dringlichkeit haengt am ERSTEN Frost-Tag, Wort und Wert am KAELTESTEN (#360, N8 — wie die Meldung)
       var fkt = fg.kommt.reduce(function (a, b) { return (b.wert < a.wert) ? b : a; }, fk);
@@ -93996,16 +94271,23 @@ function _gsLinaWetterZeile() {
     var alter = c.ts ? Math.max(0, Math.round((Date.now() - c.ts) / 3600000)) : null;
     var z = 'Wetter ' + (ortName ? _gsLinaKurz(ortName, 40) : 'am gewählten Ort') + ' (Vorhersage Open-Meteo' + (alter != null ? ', geladen vor ' + alter + ' h' : '') + '): ' + tage.join('; ') + '.';
     // Die vier Schwellen (Frost, Hitze, Starkregen, Sturm) aus der EINEN Rechnung
-    var wt = (typeof _gsWetterTage === 'function') ? _gsWetterTage() : null, warn = [], mehrW = 0;
+    var wt = (typeof _gsWetterTage === 'function') ? _gsWetterTage() : null, warn = [], mehrW = 0, nTage = 0, luecke = {};
     (wt || []).forEach(function (t) {
       if (!t || t.tag < heute) return;
+      nTage++;
+      // (kw) FR-4: ein Tag ohne Wert fuer eine Schwelle ist keine Entwarnung fuer sie (_gsWetterTage, `mit`)
+      GS_WETTER_ANZEIGE.forEach(function (a) { if ((t.mit || []).indexOf(a.k) < 0) luecke[a.k] = (luecke[a.k] || 0) + 1; });
       (t.treffer || []).forEach(function (x) {
         if (warn.length >= 3) { mehrW++; return; }
         warn.push(_gsWetterTitel(x.k, x.wert) + ' am ' + _gsLinaTag(t.tag));
       });
     });
+    var wName = { frost: 'Frost', hitze: 'Hitze', starkregen: 'Starkregen', sturm: 'Sturm' };
+    var wOhne = GS_WETTER_ANZEIGE.filter(function (a) { return luecke[a.k]; }), wMit = GS_WETTER_ANZEIGE.filter(function (a) { return !luecke[a.k]; });
     if (warn.length) z += ' Warnungen (7 Tage): ' + warn.join('; ') + (mehrW ? '; +' + mehrW + ' weitere' : '') + '.';
-    else if (wt) z += ' Warnungen (7 Tage): keine der vier Schwellen (Frost, Hitze, Starkregen, Sturm) überschritten.';
+    else if (nTage && !wOhne.length) z += ' Warnungen (7 Tage): keine der vier Schwellen (Frost, Hitze, Starkregen, Sturm) überschritten.';
+    else if (nTage && wMit.length) z += ' Warnungen (7 Tage): nichts überschritten bei ' + wMit.map(function (a) { return wName[a.k]; }).join(', ') + '.';
+    if (nTage && wOhne.length) z += ' Nicht geprüft: ' + wOhne.map(function (a) { return wName[a.k] + ' (' + luecke[a.k] + ' von ' + nTage + ' Tagen ohne Wert)'; }).join(', ') + '.';
     return z;
   } catch (_) { return ''; }
 }
@@ -94024,16 +94306,18 @@ function gsLinaEinblick(frageText) {
       var _krOhne = _sch.liste.filter(function (x) { return !x.pflanze_id && x.art === 'krankheit'; });
       // #360 (F4): ist der Frost nicht pruefbar (keine oder abgelaufene Vorhersage, Pflanze ohne Standort), steht das in der
       // Zeile — und sie sagt nie „niemand". Gemessen am Kopf 5a0cf24: ohne Vorhersage stand „nach den Daten der App niemand".
-      var _fz = hilfe.frost || null, _fNp = !!(_fz && _fz.zustand === 'nicht_pruefbar');
+      var _fz = hilfe.frost || null, _fNicht = [];
+      if (_fz && _fz.zustand === 'nicht_pruefbar') _fNicht.push('Frost: nicht prüfbar (' + _gsLinaKurz(String(_fz.grund || '').replace(/^Frost:\s*/, ''), 120) + ')');
       // #360 (N2): eine frostempfindliche Pflanze ausserhalb der Saison (oder aus einem frueheren Jahr) hat die App nicht
-      // geprueft — der Frost steht dann unter „nicht geprüft", nie unter „geprüft"
-      var _fAus = !!(_fz && _fz.zustand === 'erfuellt' && _fz.ungeprueft);
-      _fNp = _fNp || _fAus;
-      var _fTxt = _fAus ? _gsLinaKurz(String(_fz.ungeprueft), 90)
-                : (_fNp ? 'Frost: nicht prüfbar (' + _gsLinaKurz(String(_fz.grund || '').replace(/^Frost:\s*/, ''), 90) + ')' : '');
+      // geprueft — der Frost steht dann unter „nicht geprüft". (kw) FR-3: in JEDEM Zustand, auch neben einer Frostgefahr.
+      if (_fz && _fz.ungeprueft) _fNicht.push(_gsLinaKurz(String(_fz.ungeprueft), 120));
+      var _fNp = _fNicht.length > 0, _fTxt = _fNicht.join('; ');
+      // unter „geprüft" nur, wenn die Rechnung eine Pflanze geprueft hat — oder keine zu pruefen war (N2: nie, wenn alle
+      // frostempfindlichen Pflanzen ausserhalb ihrer Saison stehen)
+      var _fGepr = !!(_fz && _fz.zustand === 'erfuellt' && (_fz.kandidaten > 0 || !_fz.ungeprueft));
       var _gepr = 'keine Aufgabe ' + GS_HILFE_UEBERFAELLIG_TAGE + ' oder mehr Tage überfällig'
         + (_sch.bekannt && !_schOhne.length ? ', kein Schädling im Tagebuch der letzten ' + GS_HILFE_SCHAEDLING_TAGE + ' Tage' : '')
-        + (_fz && _fz.zustand === 'erfuellt' && !_fAus ? ', Frost: ' + _gsLinaKurz(_fz.grund || '', 90) : '');
+        + (_fGepr ? ', Frost: ' + _gsLinaKurz(_fz.grund || '', 120) : '');
       if (hilfe.length) teile.push('Braucht Hilfe: ' + hilfe.slice(0, GS_LINA_HILFE_NENNEN).map(function (h) {
         return _gsLinaKurz(h.name, 30) + ' (' + h.gruende.slice(0, 2).join(', ') + ')';
       }).join('; ') + (hilfe.length > GS_LINA_HILFE_NENNEN ? '; +' + (hilfe.length - GS_LINA_HILFE_NENNEN) + ' weitere' : '') + '.' + (_fNp ? ' Nicht geprüft: ' + _fTxt + '.' : ''));
@@ -96504,6 +96788,20 @@ function _gsPushSettingsSpiegeln(){
     var el = document.getElementById(GS_PUSH_KAT_SCHALTER[k]);
     if (el) el.checked = (s[k] !== false);
   });
+  // (kw) FR-5: dazu Stille-Zeit, Stille Tage und der Wetter-Vorlauf — bis hier setzte sie nur gsPushSettingsRefresh, und nur
+  // auf einem Geraet mit Web-Push: nach dem Abmelden, einem Abgleich vom zweiten Geraet oder einem Backup standen sie auf dem
+  // alten Wert, und wer danach speicherte, schrieb ihn zurueck.
+  try {
+    var qs = document.getElementById('push-quiet-start'), qe = document.getElementById('push-quiet-end');
+    if (qs) qs.value = String(typeof s.quietStart === 'number' ? s.quietStart : 22);
+    if (qe) qe.value = String(typeof s.quietEnd   === 'number' ? s.quietEnd   : 7);
+    var pst = document.getElementById('push-pause-status');
+    if (pst) { var pu = s.pauseUntil && new Date(s.pauseUntil); pst.textContent = (pu && pu > new Date()) ? ('· pausiert bis ' + pu.toLocaleDateString(gsLocale())) : ''; }
+    var lead = (typeof s.leadHours === 'number') ? Math.max(2, Math.min(48, s.leadHours)) : 12;
+    var ls = document.getElementById('push-lead-hours'), ld = document.getElementById('push-lead-display');
+    if (ls) ls.value = String(lead);
+    if (ld) ld.textContent = lead + ' h';
+  } catch(_){}
   return s;
 }
 window._gsPushSettingsSpiegeln = _gsPushSettingsSpiegeln;
@@ -96604,22 +96902,8 @@ async function gsPushSettingsRefresh(){
     if (statusSub) statusSub.textContent = status.message;
     return;
   }
-  var qs = document.getElementById('push-quiet-start');
-  var qe = document.getElementById('push-quiet-end');
   try { gsRenderNotifWochenzaehler(); } catch(_){}   // v32.54
-  if (qs) qs.value = String(typeof s.quietStart === 'number' ? s.quietStart : 22);
-  if (qe) qe.value = String(typeof s.quietEnd   === 'number' ? s.quietEnd   : 7);
-  // v28.11 B-011: Stille-Tage-Status spiegeln
-  try {
-    var pst = document.getElementById('push-pause-status');
-    if (pst) { var pu = s.pauseUntil && new Date(s.pauseUntil); pst.textContent = (pu && pu > new Date()) ? ('· pausiert bis ' + pu.toLocaleDateString(gsLocale())) : ''; }
-  } catch(_){}
-  // v27.00: Wetter-Vorlauf-Slider spiegeln
-  var lead = (typeof s.leadHours === 'number') ? Math.max(2, Math.min(48, s.leadHours)) : 12;
-  var ls = document.getElementById('push-lead-hours');
-  var ld = document.getElementById('push-lead-display');
-  if (ls) ls.value = String(lead);
-  if (ld) ld.textContent = lead + ' h';
+  // Stille-Zeit, Stille Tage und Vorlauf spiegelt seit (kw) FR-5 _gsPushSettingsSpiegeln (oben) — eine Stelle
   // Echter Sub-Status vom Browser
   try {
     var reg = await _gsSwReady();
@@ -100214,9 +100498,17 @@ function gsOpenWeatherWarn(){
   if (tage === null) {
     // KEINE Vorhersage ist nicht „keine Warnung“. Drei Zustaende, nicht zwei.
     rumpf = '<div class="gs-ww-leer">' + escHtml(_gsSatz('Es ist noch keine Wettervorhersage geladen — deshalb weiß die App gerade nicht, ob etwas ansteht. Öffne die Startseite, wenn du Empfang hast.')) + '</div>';
+  } else if (!tage.some(function (w) { return w && w.tag >= gsHeuteTag(); })) {
+    // (kw) FR-4: eine Vorhersage, deren Tage alle vorbei sind, sagt ueber die naechsten 7 Tage nichts
+    rumpf = '<div class="gs-ww-leer">' + escHtml(_gsSatz('Die geladene Wettervorhersage ist abgelaufen — deshalb weiß die App gerade nicht, ob etwas ansteht. Öffne die Startseite, wenn du Empfang hast.')) + '</div>';
   } else {
+    // (kw) FR-4: nur die Tage ab heute (die Ueberschrift sagt „Nächste 7 Tage"), und eine Schwelle, fuer die ein Tag keinen
+    // Wert traegt, ist nicht geprueft — bis hier stand „Kein Frost, keine Hitze, kein Starkregen, kein Sturm" auch dann
+    var heuteW = gsHeuteTag(), luecke = {};
+    tage = tage.filter(function (w) { return w && w.tag >= heuteW; });
     var zeilen = [];
     tage.forEach(function (w) {
+      GS_WETTER_ANZEIGE.forEach(function (a) { if ((w.mit || []).indexOf(a.k) < 0) luecke[a.k] = (luecke[a.k] || 0) + 1; });
       w.treffer.forEach(function (t) {
         zeilen.push('<div class="gs-ww-zeile gs-ww-' + t.k + '">' +
           '<div class="gs-ww-tag">' + escHtml(_gsKalDatumKurz(w.tag + 'T12:00:00')) + '</div>' +
@@ -100225,9 +100517,12 @@ function gsOpenWeatherWarn(){
           '</div>');
       });
     });
-    rumpf = zeilen.length
-      ? zeilen.join('')
-      : '<div class="gs-ww-ok">' + escHtml(_gsSatz('Kein Frost, keine Hitze, kein Starkregen, kein Sturm in den nächsten {1} Tagen.', tage.length)) + '</div>';
+    var wOhne = GS_WETTER_ANZEIGE.filter(function (a) { return luecke[a.k]; }), wMit = GS_WETTER_ANZEIGE.filter(function (a) { return !luecke[a.k]; });
+    var wNamen = function (l) { return l.map(function (a) { return _gsWetterName(a.k); }).join(', '); };
+    var lueckeHtml = wOhne.length ? '<div class="gs-ww-leer">' + escHtml(_gsSatz('Nicht geprüft: {1} — die Vorhersage hat dafür nicht für jeden Tag einen Wert.', wNamen(wOhne))) + '</div>' : '';
+    if (zeilen.length) rumpf = zeilen.join('') + lueckeHtml;
+    else if (!wOhne.length) rumpf = '<div class="gs-ww-ok">' + escHtml(_gsSatz('Kein Frost, keine Hitze, kein Starkregen, kein Sturm in den nächsten {1} Tagen.', tage.length)) + '</div>';
+    else rumpf = (wMit.length ? '<div class="gs-ww-ok">' + escHtml(_gsSatz('Nichts überschritten bei {1} in den nächsten {2} Tagen.', wNamen(wMit), tage.length)) + '</div>' : '') + lueckeHtml;
   }
   var fuss = '<div class="gs-ww-fuss">' + escHtml(_gsSatz('Grenzen: ab {1} °C Frost, ab {2} °C Hitze, ab {3} mm Regen, ab {4} km/h Wind.',
     GS_WETTER_GRENZEN.frost, GS_WETTER_GRENZEN.hitze, GS_WETTER_GRENZEN.starkregen, GS_WETTER_GRENZEN.sturm)) + '</div>';

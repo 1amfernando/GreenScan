@@ -213,6 +213,15 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     nur zu seiner Fläche. Offen: nach Ab- und Anmelden am selben Tag eine zweite Frost-Meldung (brett:2026-11-25-618e);
     Gurke/Kürbis/Minze in Artenliste und Kulturdaten (brett:2026-11-25-4dad); Meldungen über den Service Worker
     (brett:2026-11-25-bd8a).
+17b. ✅ v33.87 (`sensor_check` „Lina 17 · (kw)", `planer_check` „FR-6", Prüfung des Koordinators zu #360, (kw)) — **Die
+    Namens-Sperre las nur, wie die Artenliste schreibt.** „Maigloeckchen", „Fingerhüte", „Gartenmaiglöckchen", „Muguet" oder
+    „Eierschwamm" mit dem Latein des Bärlauchs bekamen 26 Rezepte. Jetzt liest die Sperre gefaltet, in Einzahl und Mehrzahl und
+    einen giftigen Namen auch als Teil eines Wortes. Dazu ein Grundsatz: bei einer Art mit Verwechsler genügt ein Latein allein
+    nicht. Das Orakel zählte 1'978 Durchgänge, jetzt 0. Die Tomate (brett:2026-11-25-2bbd) ist erledigt: der Frost erkennt das
+    Latein und einen Namens-Teil („Cherrytomate", „Tomatenpflanze", „Chili"), eine „Tomate" ohne Latein bekommt ihre Rezepte.
+    Dazu: erst die Pflanzen, dann die Vorhersage; „nicht geprüft" in jedem Zustand; eine Lücke ist keine Entwarnung; das
+    Garten-Banner rechnet mit derselben Frostgrenze und nennt den richtigen Wochentag (brett:2026-11-16-c72c). Offen: ein kurzer
+    giftiger Name in einem Kompositum mit dem Latein einer Art ohne Verwechsler (brett:2026-12-01-67fc).
     Zweiter Folge-Commit (`sensor_check` „Lina 17 · #360 zwei“): ein Name mit Zusatz („Maiglöckchen (Topf)“), in NFD oder mit nur
     einer Gattung als Latein bekommt kein Rezept; die Unterart gilt auch bei Latein (Zucchini: nicht geprüft); kein Pilz-Rezept über
     ein Kraut, auch nicht über den Titel; je Grund ein Satz; Linas Zeile nennt den Warnvermerk eines Rezepts; Frost ohne die
