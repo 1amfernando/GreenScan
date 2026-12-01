@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-01-3bbd",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "12:04:51",
+  "von": "sitzung/lokal/kw",
+  "stand": "v33.87",
+  "titel": "Gartenrezepte: ein harmloser Name der Liste heisst „giftig“, wenn ein giftiger Name in ihm steckt — 22 an 37d4bcf („Efeu-Geranie“), 42 an ce59055 („Waldschachtelhalm“, „Wasserhahnenfuss“ …)",
+  "vorschlag": "Hülle wie (kg) und (ku) in der Gift-Gegenprobe: ein giftiger Name oder ein giftiges Teilwort zählt nicht, wenn er ganz in einem harmlosen Namen der Liste liegt, den die Pflanze trägt (harmlos: jeder Eintrag dieser gefalteten Wortfolge, in Einzahl und Mehrzahl, ist weder giftig noch ein Pilz). Der ganze Name und das Latein sperren weiter. Prüfen mit dem Orakel der Namens-Sperre (Bärlauch-Latein bleibt 0, Salbei-Latein unverändert), den harmlosen Namen und der Breite der Gartenrezepte. Die Gegenrichtung (zu wenig gesperrt) ist 67fc. Eingeplant als eigenes Paket nach (kt).",
+  "beleg": [
+    "Gemessen 01.12.2026 mit gsGartenRezepte über alle 1'979 harmlosen Namen der Artenliste (jeder Eintrag des Namens tox 0, kein Pilz), je Name allein und mit eigenem Latein: „gift“ an 37d4bcf 22-mal, an ce59055 42-mal. Nur an ce59055 (F1: der Name gefaltet oder ein Teilwort ab 7 Zeichen): Blutstorchschnabel, Wasserhahnenfuss (6 Schreibweisen: Echter, Einspiegeliger, Faden-, Flutender, Gewöhnliches …), Wald-, Riesen-, Teich- und Winterschachtelhalm, Grüne und Zweiblättrige Waldhyazinthe, Zugespitztes Stechapfelmoos, Wacholderhaarmoos, Hahnenfuss-Hagedorn, Herzblättrige Gemswurz, Leinblatt und Einblättrige Meeressalat („Einblatt“, tox 2); dazu „Roßkastanie“ (FD0204, tox 0) über die Faltung — die Liste führt „Rosskastanie“ (T119) giftig. Schon an 37d4bcf über ganze Wörter: Efeu-Geranie, Wald-, Wiesen-, Blut- und Stinkender Storchschnabel, Wasser-Hahnenfuß, Sumpf-Herzblatt, Weisse und Alpen-Pestwurz, Seifenkraut-Alge (Cladophora), Echtes Leberblümchen-Moos, Wacholder-Frauenhaarmoos u. a. Mit Latein nur an 37d4bcf: „Oscillatoria“ (eine reine Gattung sperrt seit F2 nur bei Pilzen).",
+    "Wirkung: kein Rezept geht verloren — keiner dieser Namen hat Rezepte, und die Breite der Gartenrezepte (482 Fälle) änderte sich von 37d4bcf zu ce59055 nur bei „Tomaten“ (0 → 4). Sichtbar ist der Satz im Rezept-Banner: „Kein Rezept (Name oder Latein führt auch eine giftige Art): Waldschachtelhalm“ statt „Zu deinen Pflanzen führt die App kein Rezept.“ Gefunden über das Hold-out des Koordinators zu #361 (Efeu-Geranie), dort nicht neu."
+  ],
+  "stichworte": [
+    "gartenrezepte",
+    "namens-sperre",
+    "gift",
+    "huelle"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "_gsRezFamilieF(folge).forEach(function (f) { if (bl.giftNamen.has(f)) aus.gift = true; if (bl.pilzNamen.has(f)) aus.pilz = true; });"
+    }
+  ]
+}
