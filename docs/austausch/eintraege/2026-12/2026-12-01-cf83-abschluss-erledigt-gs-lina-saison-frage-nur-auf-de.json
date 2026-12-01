@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-cf83",
+  "art": "abschluss",
+  "datum": "2026-12-01",
+  "zeit": "15:05:21",
+  "von": "sitzung/fix/lb",
+  "stand": "v33.88",
+  "titel": "erledigt: GS_LINA_SAISON_FRAGE: nur auf Deutsch eng gefasst — fr/it/en/es „pousse“, „cresc“, „crece“, „growing“ treffen auch Fragen nach einem Fehler",
+  "ergebnis": "erledigt",
+  "wohin": "(lb): GS_LINA_SAISON_FRAGE — „what/which … grow“, „qu'est-ce qui … / quel(le)s … pousse“, „cosa/quali/quale … cresc“, „qué/cuáles … crec“ (nicht nach „por“); „Why isn't my tomato growing?“ und die Geschwister in fr/it/es sind Pflegefragen",
+  "geschwister": "nicht gesucht: die anderen Frage-Regeln (GS_LINA_*) haben eigene Fälle; gemessen sind sieben Fragen nach dem, was wächst, und sechs Pflegefragen in fünf Sprachen",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-9bed"
+    }
+  ]
+}

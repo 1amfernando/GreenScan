@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-01-a3c5",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "17:47:11",
+  "von": "sitzung/fix/lb363",
+  "stand": "v33.89",
+  "titel": "Artenliste: Ginkgo (BA288) steht als essbar und ohne Giftstufe — die Samen sind roh giftig",
+  "vorschlag": "Den Eintrag berichtigen (Giftstufe, Warnung, essbar), docs/ARTEN-DATEN.md. Bis dahin hält GS_SAISON_NIE_GATTUNG die Gattung aus „sammelbar“ (Saison bei dir, Startseite); nach der Berichtigung die Sperre prüfen.",
+  "beleg": [
+    "BA288 Ginkgo biloba: tox 0, edible true, toxic false, Verwendung „Extrakt (Gedächtnis), Samen (asiatisch)“, Warnung nur „Samen und Blätter: Allergie möglich!“ (gelesen 01.12.2026, data/plants.v1.js). Ginkgo-Samen enthalten Ginkgotoxin; roh oder in Mengen sind sie giftig. Der Filter „Essbar“ zählt den Eintrag mit (gsIstEssbar: 1 von 1). Prüfung des Koordinators zu #363 (4)."
+  ],
+  "stichworte": [
+    "artenliste",
+    "daten",
+    "ginkgo",
+    "sammeln"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var GS_SAISON_NIE_GATTUNG = /^ginkgo$/;"
+    }
+  ]
+}

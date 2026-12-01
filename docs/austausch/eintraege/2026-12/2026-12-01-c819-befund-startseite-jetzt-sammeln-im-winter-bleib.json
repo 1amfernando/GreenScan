@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-01-c819",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "20:03:03",
+  "von": "sitzung/lokal/ky2",
+  "stand": "v33.90",
+  "titel": "Startseite „Jetzt sammeln“: im Winter bleiben fast nur Zimmer-, Zier- und Gemüse-Einträge — Januar 12→5, Dezember 8→6 Namen, Yuzu an 24 Tagen, Nüsslisalat an 15 von 31 Januartagen",
+  "vorschlag": "Daten (Brett ca7b): solche Einträge aus dem Sammel-Pool nehmen. Code: bei einem Pool unter acht Namen eine ehrliche Rückfallzeile statt eines Wiederholungs-Tipps. Prüfstand: eine Untergrenze je Monat.",
+  "beleg": [
+    "Prüfung des Koordinators zu #364 (01.12.2026, Kopf 3d30f05): seit (lb2) fragt der Saison-Tipp dieselbe Regel wie „Saison bei dir“, und der Winter-Pool schrumpft (Januar 12→5, Dezember 8→6 Namen; Yuzu 24 statt 11 Tage im Jahr, Mini-Rose 10 statt 2, Nüsslisalat 15 von 31 Tagen im Januar). Was übrig bleibt, sind oft Einträge, die nicht in „Jetzt sammeln“ gehören: cat hauspflanze oder gemuese, Verwendung „Dekoration…“ oder „Keine bekannte kulinarische Verwendung“. Hier nicht nachgezählt."
+  ],
+  "stichworte": [
+    "saison",
+    "startseite",
+    "sammeln",
+    "winter",
+    "artenliste"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function gsInitSmartSeasonTip() {"
+    }
+  ]
+}

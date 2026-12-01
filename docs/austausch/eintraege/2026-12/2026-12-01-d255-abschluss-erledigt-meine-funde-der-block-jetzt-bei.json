@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-d255",
+  "art": "abschluss",
+  "datum": "2026-12-01",
+  "zeit": "15:05:25",
+  "von": "sitzung/fix/lb",
+  "stand": "v33.88",
+  "titel": "erledigt: „Meine Funde“: der Block „Jetzt bei dir in Saison“ hat keinen Deckel — 100 Funde ergeben 2'289 px",
+  "ergebnis": "erledigt",
+  "wohin": "(lb): GS_SAISON_BLOCK_MAX = 8 — der Block zeigt acht Arten, Giftiges vorn, der Rest „+N weitere (davon …)“ und „Ausserdem giftig“",
+  "geschwister": "gesucht: Linas Zeile war schon gedeckelt (GS_SAISON_NENNEN = 4), „Später“ bei 3",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-c4d5"
+    }
+  ]
+}

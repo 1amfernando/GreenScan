@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-01-76a4",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "20:02:46",
+  "von": "sitzung/lokal/ky2",
+  "stand": "v33.90",
+  "titel": "Saison-Mitteilung: gsInitSmartNotifications schickt „<Art> hat jetzt Saison!“ aus der alten weichen Regel — giftig, geschützt, Doldenblütler und Pilze eingeschlossen",
+  "vorschlag": "EINE Funktion gsSaisonTippWahl(monat) für die Karte „Jetzt sammeln“ UND die Mitteilung — dieselbe Frage wie „Saison bei dir“ (_gsFundArt, _gsSaisonMarke). Paket (ld) nach (lc), mit einem Fall über 52 Wochen.",
+  "beleg": [
+    "Prüfung des Koordinators zu #364 (01.12.2026, Kopf 3d30f05, identisch auf main): die wöchentliche lokale Mitteilung wählt aus DB.filter(season enthält das Monatskürzel && edible), zufällig unter den ersten fünf. Gemessen dort: Huflattich (giftig), Steinpilz und andere Pilze (im November sind alle fünf Kandidaten Pilze), Schlüsselblume (geschützt), Wilde Möhre (Doldenblütler), Bärlauch (Doppelgänger). Hier nachgelesen (v33.91 lokal): index.html gsInitSmartNotifications filtert nur sp.season und sp.edible und nimmt Math.floor(Math.random() * Math.min(5, seasonal.length)) — die Liste der Arten habe ich nicht nachgezählt."
+  ],
+  "stichworte": [
+    "saison",
+    "mitteilung",
+    "push",
+    "sammeln",
+    "gsInitSmartNotifications"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var sp = seasonal[Math.floor(Math.random() * Math.min(5, seasonal.length))];"
+    }
+  ]
+}

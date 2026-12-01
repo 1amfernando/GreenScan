@@ -3359,6 +3359,120 @@ const FAELLE = [
     },
   },
   {
+    // Suche 12 (gemessen 24.11.2026 gegen v33.79, Tipp-Simulation aller 4'307 Mehrwort-Eingaben der Artenliste —
+    // erstes Wort + 2, 3 oder alle Zeichen des zweiten): ein Stück unter GS_SUCHE_STUECK_MIN Zeichen trifft in einer
+    // Mehrwort-Suche nur noch am Wortanfang. Vorher schlug „grüner tä" (wer den Grünen Täubling anlegt) den Grünen
+    // Knollenblätterpilz vor („ta" mitten in „Amanita") und „lila lac" den Lila Risspilz („lilacina"). 2'440
+    // Vorschläge fallen weg (266 davon giftige Arten); jeder Eintrag bleibt bei seinen eigenen Tipp-Schritten
+    // vorgeschlagen (5'147 von 5'147); Eingaben nur aus Stücken ≥ 4 Zeichen sind unverändert. Dazu das Etikett eines
+    // Online-Treffers: `cat` kommt vom Server und geht über _gsNachschlag.
+    name: 'SU10 · Pflanze anlegen: ein kurzes Wortstück trifft nur am Wortanfang — „grüner tä" schlägt den Grünen Täubling vor und nicht den Grünen Knollenblätterpilz, „lila lac" nicht den Lila Risspilz; lange Stücke, das Binomen und Klammern bleiben, jede giftige Art findet sich beim Tippen weiter — und ein Etikett aus fremder Hand zeigt keinen Funktionstext',
+    lauf: async () => {
+      if (typeof gsPlantSuggest !== 'function' || typeof openAddPlant !== 'function' || typeof _gsSucheRang !== 'function') return { ok: false, warum: 'gsPlantSuggest, openAddPlant oder _gsSucheRang fehlt' };
+      const inp = document.getElementById('mp-name'), box = document.getElementById('mp-name-sug');
+      if (!inp || !box) return { ok: false, warum: 'Namensfeld oder Vorschlagsliste fehlt — der Fall misst nichts' };
+      const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      const f = [], info = [];
+      const tippe = async (w) => { inp.value = w; inp.dispatchEvent(new Event('input', { bubbles: true })); await warte(300); };
+      const zeilen = () => [].slice.call(box.querySelectorAll('[data-sug-idx]'));
+      const eintrag = (z) => (z ? (window._gsLastSuggestions || [])[Number(z.getAttribute('data-sug-idx'))] : undefined);
+      const vorgeschlagen = () => zeilen().map((z) => eintrag(z) || {});
+      const art = (s) => (_gsArtAnzeige(s) || s);
+      const echtRemote = _gsRemoteSearch;
+      let remote = null;
+      _gsRemoteSearch = async function () { return remote; };
+      const online = (ja) => Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => ja });
+      const vorF = currentFilter, vorS = searchText, vorP = (typeof currentProp !== 'undefined') ? currentProp : '';
+      let giftGeprueft = 0;
+      try {
+        openAddPlant();
+        await warte(250);
+        online(false);
+        // 1 · die zwei gemessenen Paare: der gesuchte Speisepilz steht da, der giftige Doppelgänger nicht — im Namensfeld
+        //     und unter den Namenstreffern der Artensuche (dieselbe Rechnung)
+        const paare = [
+          ['grüner tä', /^Grüner Täubling$/, /Russula virescens/, /Amanita phalloides/],
+          ['lila lac', /^Lila Lacktrichterling$/, /Laccaria amethystina/, /Inocybe lilacina/],
+        ];
+        for (const [w, nameRe, latRe, fremdLat] of paare) {
+          const soll = DB.find((s) => s && nameRe.test(s.name || '') && latRe.test(s.lat || ''));
+          const fremd = DB.find((s) => s && fremdLat.test(s.lat || ''));
+          if (!soll || !fremd) { f.push('„' + w + '": Eintrag oder Doppelgänger fehlt in der Artenliste — der Fall misst dort nichts'); continue; }
+          await tippe(w);
+          const vor = vorgeschlagen();
+          if (!vor.some((x) => x.id === soll.id)) f.push('„' + w + '" schlägt „' + soll.name + '" nicht vor');
+          const da = vor.find((x) => fremdLat.test(x.lat || ''));
+          if (da) f.push('„' + w + '" schlägt „' + da.name + '" (' + da.lat + ', Stufe ' + (art(da).tox || 0) + ') vor — ein kurzes Stück mitten im Wort');
+          const inf = {}; const l = _gsSucheRang(w, null, inf) || [];
+          const pos = l.findIndex((x) => fremdLat.test(x.lat || ''));
+          if (pos >= 0 && pos < inf.vorschlaege) f.push('Artensuche „' + w + '": „' + l[pos].name + '" steht unter den Namenstreffern (Platz ' + (pos + 1) + ')');
+        }
+        // 2 · was bleiben muss: ein langes Stück mitten im Wort, ein kurzes Stück am Anfang des Binomens, eine Klammer im
+        //     Namen — und der Doppelgänger selbst, wenn man IHN tippt
+        const bleibt = [
+          ['weisser pilz', /Amanita virosa/, 'ein langes Stück mitten im Wort'],
+          ['knollenblätter pilz', /Amanita phalloides/, 'zwei lange Stücke'],
+          ['grüner rus', /Russula virescens/, 'ein kurzes Stück am Anfang des Binomens'],
+          ['fingerhut (ro', /Digitalis purpurea/, 'eine Klammer im Namen'],
+          ['grüner kn', /Amanita phalloides/, 'der Knollenblätterpilz, wenn man ihn tippt'],
+        ];
+        for (const [w, latRe, warum] of bleibt) {
+          await tippe(w);
+          if (!vorgeschlagen().some((x) => latRe.test(x.lat || ''))) f.push('„' + w + '" findet ' + latRe.source + ' nicht mehr (' + warum + ')');
+        }
+        // 3 · jede giftige Art (Stufe ≥ 3) mit einem Namen aus mehreren Wörtern steht bei ihren eigenen Tipp-Schritten
+        //     (erstes Wort + 2 bzw. 3 Zeichen des zweiten) unter den Namenstreffern — gerechnet über _gsSucheRang
+        DB.forEach((s) => {
+          if (!s || !s.id || (Number(art(s).tox) || 0) < 3) return;
+          String(s.name || '').split('/').map((x) => x.trim()).forEach((seg) => {
+            const ws = seg.split(/\s+/).filter(Boolean);
+            if (ws.length < 2) return;
+            const b = ws[1].replace(/^[(\[]+/, '');
+            [2, 3].forEach((L) => {
+              if (b.length < L) return;
+              const q = ws[0] + ' ' + b.slice(0, L), inf = {};
+              const l = _gsSucheRang(q, null, inf) || [];
+              giftGeprueft++;
+              if (!l.slice(0, inf.vorschlaege).some((x) => x.id === s.id)) f.push('„' + q + '" findet „' + s.name + '" (Stufe ' + art(s).tox + ') nicht unter den Namenstreffern');
+            });
+          });
+        });
+        if (giftGeprueft < 100) f.push('nur ' + giftGeprueft + ' Tipp-Schritte giftiger Arten — der Fall misst die Gegenrichtung kaum');
+        // 4 · eine Klammer oder ein Regex-Zeichen in der Eingabe wirft nicht (die Artensuche läuft über dieselbe Rechnung)
+        for (const w of ['grüner (t', 'grüner t[', 'roter .*', 'a+ b?']) {
+          try { currentFilter = ''; searchText = w; if (typeof currentProp !== 'undefined') currentProp = ''; getFiltered(); }
+          catch (e) { f.push('„' + w + '" wirft in der Artensuche: ' + String((e && e.message) || e).slice(0, 80)); }
+        }
+        // 5 · das Kategorie-Etikett eines Online-Treffers: „constructor" und „__proto__" zeigen keinen Funktionstext,
+        //     das echte Etikett bleibt
+        online(true);
+        remote = [{ name: 'Prüfpilz Constructor', lat: '', cat: 'constructor' }, { name: 'Prüfpilz Proto', lat: '', cat: '__proto__' },
+                  { name: 'Prüfpilz Echt', lat: '', cat: 'pilz' }];
+        await tippe('prüfpilz'); await warte(80);
+        const zeile = (n) => zeilen().find((z) => (eintrag(z) || {}).name === n);
+        const echt = zeile('Prüfpilz Echt');
+        if (!echt) f.push('die Online-Treffer stehen nicht in den Vorschlägen — der Fall misst das Etikett nicht');
+        else {
+          if (!/🍄 Pilz/.test(echt.textContent || '')) f.push('der Online-Treffer mit Kategorie „pilz" zeigt sein Etikett nicht');
+          ['Prüfpilz Constructor', 'Prüfpilz Proto'].forEach((n) => {
+            const z = zeile(n); if (!z) { f.push('„' + n + '" fehlt in den Vorschlägen'); return; }
+            const t = (z.textContent || '').replace(/\s+/g, ' ');
+            if (/function|native code|\[object/i.test(t)) f.push('„' + n + '" zeigt „' + t.slice(0, 90) + '"');
+          });
+        }
+        info.push('grüner tä → Grüner Täubling ohne Knollenblätterpilz · lila lac → Lacktrichterling ohne Risspilz · lange Stücke, Binomen, Klammer und der getippte Knollenblätterpilz bleiben · ' + giftGeprueft + ' Tipp-Schritte giftiger Arten gefunden · Etikett „constructor/__proto__" ohne Funktionstext, „pilz" bleibt');
+      } finally {
+        _gsRemoteSearch = echtRemote;
+        try { delete navigator.onLine; } catch (_) {}
+        currentFilter = vorF; searchText = vorS; if (typeof currentProp !== 'undefined') currentProp = vorP;
+        inp.value = ''; box.style.display = 'none'; box.innerHTML = '';
+        try { closeModal('modal-addplant'); } catch (_) {}
+      }
+      if (f.length) return { ok: false, warum: f.slice(0, 6).join(' · ') + (f.length > 6 ? ' · (+' + (f.length - 6) + ')' : '') };
+      return { ok: true, info: info.join(' · ') };
+    },
+  },
+  {
     name: 'SC1 · Der Scan-Chat hat Linas Schutz: Notfallnummer sofort, Warnzeile ueber einer Essbar-Zusage zu einer Giftart',
     lauf: async () => {
       var gift = DB.find(function (s) { return s.tox >= 5 && s.lat && _gsArtenTreffer(s.name + ' ' + s.lat).zahl; });
@@ -3889,6 +4003,182 @@ const FAELLE = [
       if (sammeln < 300) f.push('nur ' + sammeln + ' von ' + geprueft + ' Tagen „Jetzt sammeln" — der Fall misst kaum etwas');
       if (f.length) return { ok: false, warum: f.join(' · ') };
       return { ok: true, info: geprueft + ' Tage · ' + sammeln + ' Sammel-Tipps, keiner ein Pilz, keiner mit Gift-Warnung oder giftigem Doppelgänger · ' + ohneWort.length + ' Arten mit giftigem Doppelgänger ohne Warnwort abgelehnt · ' + nurPilz.length + ' mit einem Pilz als „Doppelgänger" bleiben sammelbar · ' + verkleidet.length + ' Pilz(e) mit anderer Kategorie abgelehnt' };
+    },
+  },
+  {
+    // (lb) Brett 0e1d, Prüfung des Koordinators zu #362: _gsSammelSicher kennt den Schutz nicht, und der Saison-Tipp fragte
+    // nur sie. Gemessen über 372 Tage am Stand e04de0b: an 2 Tagen stand eine geschützte Art unter „Jetzt sammeln" (20.4.
+    // Wildapfel, 7.7. Kornblume). Der Fall misst mit EIGENEM Massstab: ein Eintrag mit demselben Binom (die zwei ersten Wörter
+    // des Lateins) oder demselben Namen trägt `protected` oder ein Schutz-Wort in der Warnung. Drei Teile:
+    //  · der Jahreslauf — an keinem Tag eine geschützte Art unter „Jetzt sammeln";
+    //  · der Draht — je Monat wird die gezeigte Art geschützt (abwechselnd über `protected` und über die Warnung), dann muss eine
+    //    andere dastehen. Der Jahreslauf trifft nur, was der Tag gerade wählt; die Arten im Pool sind mehr (Schlüsselblume,
+    //    Speierling, Elsbeere …);
+    //  · die Regel — `_gsArtGeschuetzt` sagt für JEDEN Eintrag dasselbe wie der eigene Massstab, in beiden Richtungen, und
+    //    „Saison bei dir" (Lina 18) nennt dieselben Arten geschützt.
+    // Die Gegenrichtung: die Gartenrezepte gelten EIGENEN Pflanzen — eine Schlüsselblume im Garten behält ihre Rezepte (die
+    // Rezepte selbst sagen „Nur aus Garten oder Kauf"). Der Schutz gehört deshalb nicht in _gsSammelSicher.
+    name: 'HS5 · „Jetzt sammeln" empfiehlt an keinem Tag eine geschützte Art — dieselbe Regel wie „Saison bei dir", und die Gartenrezepte bleiben',
+    lauf: () => {
+      if (typeof gsInitSmartSeasonTip !== 'function') return { ok: false, warum: 'gsInitSmartSeasonTip gibt es nicht' };
+      const nameEl = document.getElementById('season-tip-name'), kopfEl = document.getElementById('season-tip-kopf');
+      if (!nameEl) return { ok: false, warum: '#season-tip-name fehlt — der Fall misst nichts' };
+      const WORT = /geschützt|nicht\s+(?:pflücken|sammeln)|schonen|schützen|\bschutz\b/i;
+      const binom = (lat) => String(lat || '').trim().split(/\s+/).slice(0, 2).join(' ').toLowerCase();
+      const klein = (x) => String(x || '').trim().toLowerCase();
+      const schutzEintraege = () => DB.filter((e) => e && (e.protected === true || WORT.test(String(e.warning || ''))));
+      const SE = schutzEintraege();
+      const geschuetzt = (sp) => SE.some((e) => (binom(sp.lat).indexOf(' ') > 0 && binom(e.lat) === binom(sp.lat)) || klein(e.name) === klein(sp.name));
+      const eM = Date.prototype.getMonth, eT = Date.prototype.getDate, vorher = nameEl.textContent;
+      const tag = (m, t) => { Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; }; nameEl.textContent = ''; gsInitSmartSeasonTip(); };
+      const lies = () => {
+        const name = nameEl.textContent.trim(), teile = name.split(' · ');
+        return { name, kopf: (kopfEl && kopfEl.textContent) || '', sp: DB.find((s) => s && s.name === teile[0] && (teile.length < 2 || s.lat === teile[1])) };
+      };
+      const f = [], schlecht = []; let sammeln = 0, draht = 0;
+      try {
+        for (let m = 0; m < 12; m++) for (let t = 1; t <= 31; t++) {
+          tag(m, t); const z = lies();
+          if (!z.name || !/sammeln/i.test(z.kopf)) continue;
+          sammeln++;
+          if (!z.sp) schlecht.push(t + '.' + (m + 1) + '. „' + z.name + '": keine Art der Liste');
+          else if (geschuetzt(z.sp)) schlecht.push(t + '.' + (m + 1) + '. ' + z.sp.name);
+        }
+        // der Draht: alle Einträge mit Namen und Latein der gezeigten Art schützen — dann muss eine andere Art dastehen
+        for (let m = 0; m < 12; m++) {
+          tag(m, 15); const a = lies();
+          if (!a.sp || !/sammeln/i.test(a.kopf)) { f.push('Monat ' + (m + 1) + ': am 15. kein Sammel-Tipp — der Draht misst nichts'); continue; }
+          const ueber = (m % 2) ? 'die Warnung „GEFÄHRDET – schonen!"' : '`protected`';
+          const gleich = DB.filter((e) => e && e.name === a.sp.name && e.lat === a.sp.lat);
+          const alt = gleich.map((e) => ({ e, p: e.protected, w: e.warning }));
+          try {
+            gleich.forEach((e) => { if (m % 2) e.warning = 'GEFÄHRDET – schonen!'; else e.protected = true; });
+            tag(m, 15); const b = lies();
+            if (b.name === a.name && /sammeln/i.test(b.kopf)) f.push('Monat ' + (m + 1) + ': „' + a.sp.name + '" bleibt unter „Jetzt sammeln", obwohl ' + ueber + ' gesetzt ist');
+            else if (!/sammeln/i.test(b.kopf)) f.push('Monat ' + (m + 1) + ': ohne „' + a.sp.name + '" steht gar kein Sammel-Tipp mehr da');
+            else draht++;
+          } finally { alt.forEach((x) => { x.e.protected = x.p; x.e.warning = x.w; }); }
+        }
+      } finally { Date.prototype.getMonth = eM; Date.prototype.getDate = eT; nameEl.textContent = vorher; }
+      try { gsInitSmartSeasonTip(); } catch (_) {}   // wieder auf den echten Tag
+      if (schlecht.length) f.push(schlecht.length + ' von ' + sammeln + ' Sammel-Tipps sind eine geschützte Art: ' + schlecht.slice(0, 4).join(' | '));
+      if (sammeln < 300) f.push('nur ' + sammeln + ' Tage „Jetzt sammeln" — der Fall misst kaum etwas');
+      // die Regel: für jeden Eintrag dasselbe wie der eigene Massstab
+      let ja = 0;
+      if (typeof _gsArtGeschuetzt !== 'function') f.push('_gsArtGeschuetzt gibt es nicht');
+      else {
+        const nurApp = [], nurMass = [];
+        DB.forEach((e) => { if (!e) return; const a = !!_gsArtGeschuetzt(e), m = geschuetzt(e); if (a) ja++; if (a && !m) nurApp.push(e.name); if (m && !a) nurMass.push(e.name); });
+        if (nurMass.length) f.push(nurMass.length + ' Einträge sind nach dem eigenen Massstab geschützt, für die App nicht: ' + nurMass.slice(0, 5).join(', '));
+        if (nurApp.length) f.push(nurApp.length + ' Einträge gelten der App als geschützt ohne Beleg: ' + nurApp.slice(0, 5).join(', '));
+        if (ja < 50) f.push('nur ' + ja + ' geschützte Einträge — die Regel misst kaum etwas');
+      }
+      // und „Saison bei dir" nennt dieselben Arten geschützt
+      if (typeof _gsFundArt === 'function') {
+        ['Wildapfel', 'Kornblume', 'Schlüsselblume', 'Elsbeere', 'Speierling'].forEach((n) => { const x = _gsFundArt({ name: n }); if (!x || !x.binom) f.push('„Saison bei dir" kennt „' + n + '" nicht'); else if (!x.geschuetzt) f.push('„Saison bei dir": „' + n + '" ist nicht geschützt'); });
+        ['Bärlauch', 'Brombeere', 'Löwenzahn'].forEach((n) => { const x = _gsFundArt({ name: n }); if (x && x.geschuetzt) f.push('„Saison bei dir": „' + n + '" gilt als geschützt'); });
+      }
+      // die Gegenrichtung: die Gartenrezepte gelten eigenen Pflanzen
+      let rez = 0;
+      if (typeof gsGartenRezepte !== 'function') f.push('gsGartenRezepte gibt es nicht');
+      else {
+        // zweimal: mit dem Namen der Art, und mit einem eigenen Namen und dem Latein — der zweite Weg fragt _gsVerwechslungsArt
+        // (also _gsSammelSicher); stünde der Schutz dort, wäre die Schlüsselblume eine Verwechslungs-Art und „nicht geprüft"
+        const mp = myPlants, pl = (typeof plantings !== 'undefined') ? plantings : null;
+        try {
+          [['Schlüsselblume', 'Primula veris'], ['Frühlingsgruss', 'Primula veris']].forEach(([name, lat]) => {
+            myPlants = [{ id: 'hs5-garten', name, species: lat, tasks: {} }];
+            if (pl) plantings = [];
+            const g = gsGartenRezepte();
+            const n = (g.rezepte || []).filter((r) => /schlüsselblum/i.test(r.titel || '')).length;
+            if (!n) f.push('„' + name + '" (' + lat + ') im eigenen Garten bekommt kein Schlüsselblumen-Rezept (' + g.zustand + ': ' + g.grund + ')');
+            rez = Math.min(rez || n, n);
+          });
+        } finally { myPlants = mp; if (pl) plantings = pl; }
+      }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: sammeln + ' Sammel-Tipps, keiner geschützt · Draht: ' + draht + ' von 12 Monaten weicht die geschützte Art · Regel: ' + ja + ' geschützte Einträge, wie der eigene Massstab · Garten: Schlüsselblume, auch mit eigenem Namen und Latein, behält ' + rez + ' Rezepte' };
+    },
+  },
+  {
+    // Prüfung zu #363 (5): „Jetzt sammeln" auf der Startseite stellt DIESELBE Frage wie „Saison bei dir" (Lina 18) — die Art des
+    // Namens und ihre Marke. Gemessen über 372 Tage am Kopf 121d68b mit dem eigenen Massstab unten: an 3 Tagen eine giftige Art
+    // (24.2. Huflattich-Tee, 5.5. und 30.5. Traubenkirsche), an 17 eine mit Giftstufe (Waldmeister, Wald-Sauerklee …), an 2 ein
+    // Doldenblütler (9.7. Anis, 23.8. Fenchel), an 95 eine Frucht ausserhalb ihrer Erntezeit (Hasel im Januar, Schlehe in der
+    // Blüte) — und an 133 Tagen sagte „Saison bei dir" zur selben Art in diesem Monat etwas anderes als „sammelbar".
+    // Der eigene Massstab, je ART (ein Eintrag mit demselben Binom oder Namen):
+    //  · giftig: gsIstGiftig an einem Eintrag · Giftstufe: tox > 0 an einem Eintrag · Doldenblütler: Familie Apiaceae;
+    //  · Frucht: ein Frucht-Wort IRGENDWO in der Verwendung (ohne „Hülsenfrüchte", „nussig", „Genuss"), ein Erntewort in der Saison,
+    //    ein Name auf -beere/-nuss/-kirsche/-hagebutte oder eine Obst- und Nussgattung — dann muss der Monat in einem Teil der Saison
+    //    stehen, der eine Frucht nennt;
+    //  · dieselbe Antwort: „Saison bei dir" mit einem Fund dieses Namens in diesem Monat gibt die Marke „sammelbar".
+    //  · Nachlese zu (lb2) (d), Prüfung zu #364: ein UNABHÄNGIGES Frucht-Mass — die Regel oben ist dieselbe Wortliste wie der Code und
+    //    sieht dessen Lücken nicht (Weissdorn: „Marmelade, Tee"). Ein Frucht-, Beeren- oder Nusswort in `desc` ODER `uses` irgendeines
+    //    Eintrags der Art: dann ist der Tag nur erlaubt, wenn die Liste für diesen Monat eine Erntezeit nennt — oder die Art steht
+    //    namentlich mit Grund in AUSNAHME_FRUCHT (gesammelt wird ein anderer Teil, oder die Saison IST die Fruchtzeit).
+    name: 'HS6 · „Jetzt sammeln" stellt dieselbe Frage wie „Saison bei dir" — an keinem Tag eine giftige Art, eine mit Giftstufe, ein Doldenblütler oder eine Frucht ausserhalb ihrer Erntezeit',
+    lauf: () => {
+      if (typeof gsInitSmartSeasonTip !== 'function' || typeof gsSaisonBeiDir !== 'function' || typeof _gsSaisonMarke !== 'function') return { ok: false, warum: 'Saison-Tipp oder „Saison bei dir" fehlt' };
+      const nameEl = document.getElementById('season-tip-name'), kopfEl = document.getElementById('season-tip-kopf');
+      if (!nameEl) return { ok: false, warum: '#season-tip-name fehlt — der Fall misst nichts' };
+      const binom = (lat) => String(lat || '').trim().split(/\s+/).slice(0, 2).join(' ').toLowerCase();
+      const klein = (x) => String(x || '').trim().toLowerCase();
+      const ERNTE = /frucht|früchte|beere|nüss|nuss|hagebutt|zapfen|samen|ernte/i;
+      const GATT = /^(?:vaccinium|ribes|rubus|fragaria|prunus|malus|pyrus|vitis|sorbus|corylus|juglans|ginkgo|castanea)$/i;
+      const fruchtWort = (u) => /beer|frucht|früchte|nuss|nüsse|hagebutt|rosine/.test(String(u || '').toLowerCase().replace(/hülsenfrücht\S*|nussig\S*|genuss\S*/g, ' '));
+      const frucht = (e) => fruchtWort(e.uses) || ERNTE.test(String(e.season || '')) || /(?:beeren?|nüsse|nuss|kirschen?|hagebutten?)(?:\s*\([^)]*\))?\s*$/i.test(String(e.name || '').trim())
+        || GATT.test(String(e.lat || '').trim().split(/\s+/)[0]);
+      const T = (j, m, t) => new Date(j, m, t, 12).getTime();
+      // (d) unabhängig: ganze Wörter aus desc/uses, die mit Frucht/Beere/Nuss/Hagebutte beginnen oder enden — ohne „fruchtig",
+      // „Fruchtkörper", „Hülsenfrüchte", „nussig", „Genuss", „Fruchtfolge", „fruchtbar"
+      const AUS_W = /^(?:fruchtig\S*|fruchtkörper\S*|hülsenfrücht\S*|hülsenfrucht\S*|nussig\S*|genuss\S*|genüsse\S*|fruchtfolge\S*|fruchtbar\S*|befrucht\S*)$/;
+      const fruchtW = (t) => String(t || '').toLowerCase().split(/[^a-zäöüß]+/).filter((w) => w && !AUS_W.test(w) && /(?:frucht|früchte|beere|beeren|nuss|nüsse|hagebutte|hagebutten)$|^(?:frucht|früchte|beere|beeren|nuss|nüsse|hagebutt)/.test(w));
+      const AUSNAHME_FRUCHT = {
+        'fortunella margarita': 'Kumquat: die Saison der Liste (Nov–Jan) ist die Fruchtzeit, Zitrusfrüchte reifen im Winter',
+        'galium aparine': 'Klebkraut: gesammelt werden junges Laub und Spitzen; „Früchte als Kaffeeersatz" ist eine Nebennutzung',
+        'geranium pratense': 'Wiesen-Storchschnabel: gesammelt werden junge Blätter; „Storchschnabel-Frucht" beschreibt die Pflanze',
+        'rosa gallica': 'Essigrose: gesammelt werden die Blüten (Sirup, Tee) — die Gattung Rosa ist bewusst keine Fruchtgattung ((lb2))',
+        'arctium lappa': 'Grosse Klette: gesammelt werden Wurzel und Blätter; die „kletternden Früchte" beschreiben die Pflanze',
+      };
+      const eM = Date.prototype.getMonth, eT = Date.prototype.getDate, vorher = nameEl.textContent;
+      const z = { sammeln: 0, giftig: [], tox: [], dolde: [], frucht: [], fruchtU: [], anders: [] }, arten = {}, ausnahmeGesehen = {};
+      try {
+        for (let m = 0; m < 12; m++) for (let t = 1; t <= 31; t++) {
+          Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; };
+          nameEl.textContent = ''; gsInitSmartSeasonTip();
+          const name = nameEl.textContent.trim(), kopf = (kopfEl && kopfEl.textContent) || '';
+          if (!name || !/sammeln/i.test(kopf)) continue;
+          z.sammeln++;
+          const teile = name.split(' · '), sp = DB.find((s) => s && s.name === teile[0] && (teile.length < 2 || s.lat === teile[1]));
+          const wo = t + '.' + (m + 1) + '. ' + teile[0];
+          if (!sp) { z.anders.push(wo + ' (keine Art der Liste)'); continue; }
+          arten[sp.name] = 1;
+          const gr = DB.filter((e) => e && ((binom(sp.lat).indexOf(' ') > 0 && binom(e.lat) === binom(sp.lat)) || klein(e.name) === klein(sp.name)));
+          if (gr.some((e) => gsIstGiftig(e))) z.giftig.push(wo);
+          if (gr.some((e) => Number(e.tox) > 0)) z.tox.push(wo);
+          if (gr.some((e) => /apiaceae|umbellifer/i.test(String(e.fam || '')))) z.dolde.push(wo);
+          const ernte = [];
+          gr.forEach((e) => String(e.season || '').split(/[,;]|\s\/\s/).forEach((teil) => { if (ERNTE.test(teil)) (gsSaisonMonate(teil) || []).forEach((x) => { if (ernte.indexOf(x) < 0) ernte.push(x); }); }));
+          if (gr.some(frucht) && ernte.indexOf(m) < 0) z.frucht.push(wo);
+          if (ernte.indexOf(m) < 0 && gr.some((e) => fruchtW(e.desc).length || fruchtW(e.uses).length)) {
+            if (AUSNAHME_FRUCHT[binom(sp.lat)]) ausnahmeGesehen[binom(sp.lat)] = 1; else z.fruchtU.push(wo);
+          }
+          // dieselbe Antwort: ein Fund dieses Namens in diesem Monat — „Saison bei dir" sagt „sammelbar"
+          const sb = gsSaisonBeiDir(m, [{ id: 'hs6', name: teile[0], cat: 'pflanze', date: T(2024, m, 1) }]), e = sb.jetzt[0];
+          if (!e || _gsSaisonMarke(e).k !== 'sammelbar') z.anders.push(wo + ' (' + (e ? _gsSaisonMarke(e).k : 'nicht jetzt') + ')');
+        }
+      } finally { Date.prototype.getMonth = eM; Date.prototype.getDate = eT; nameEl.textContent = vorher; }
+      try { gsInitSmartSeasonTip(); } catch (_) {}   // wieder auf den echten Tag
+      const f = [], kurz = (l) => l.slice(0, 4).join(' | ');
+      if (z.giftig.length) f.push(z.giftig.length + ' Tage eine giftige Art: ' + kurz(z.giftig));
+      if (z.tox.length) f.push(z.tox.length + ' Tage eine Art mit Giftstufe: ' + kurz(z.tox));
+      if (z.dolde.length) f.push(z.dolde.length + ' Tage ein Doldenblütler: ' + kurz(z.dolde));
+      if (z.frucht.length) f.push(z.frucht.length + ' Tage eine Frucht ausserhalb ihrer Erntezeit: ' + kurz(z.frucht));
+      if (z.fruchtU.length) f.push(z.fruchtU.length + ' Tage eine Art mit Frucht-Wort (desc/uses) ausserhalb einer genannten Erntezeit: ' + kurz(z.fruchtU));
+      if (z.anders.length) f.push('an ' + z.anders.length + ' Tagen sagt „Saison bei dir" etwas anderes: ' + kurz(z.anders));
+      if (z.sammeln < 300) f.push('nur ' + z.sammeln + ' Tage „Jetzt sammeln" — der Fall misst kaum etwas');
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: z.sammeln + ' Sammel-Tipps aus ' + Object.keys(arten).length + ' Arten · keine giftige, keine mit Giftstufe, kein Doldenblütler, keine Frucht ausserhalb ihrer Erntezeit (auch unabhängig über desc/uses: ' + Object.keys(ausnahmeGesehen).length + ' von ' + Object.keys(AUSNAHME_FRUCHT).length + ' Ausnahmen mit Grund gesehen) · „Saison bei dir" sagt an jedem dieser Tage „sammelbar"' };
     },
   },
   {
@@ -5631,6 +5921,87 @@ const FAELLE = [
         window.sbFetch = es; window.gsShowMushroomDangerOverlay = ov; window._gsMushroomPhotoB64 = fb;
         _gsPilzRegCache = Object.create(null);
         try { const d = document.getElementById('gs-vergleich'); if (d) gsDismissOverlay(d); } catch (_) {}
+        box.innerHTML = '';
+      }
+    },
+  },
+  {
+    name: 'PV7 · Pilz-Vergleich · die gefährlichsten zuerst nach dem REGISTER (tödlich vor giftig vor unbekannt), je Art ihr höchstes Paar-Risiko, „+N weitere" statt still gekürzt — und kam keine Angabe aus dem Register, sagen Warnbox und Vergleich es',
+    lauf: async () => {
+      const box = document.getElementById('mushroom-result');
+      if (!box) return { ok: false, warum: '#mushroom-result fehlt' };
+      const es = window.sbFetch, ov = window.gsShowMushroomDangerOverlay, fb = window._gsMushroomPhotoB64;
+      // Sechs Paare: der Grüne Knollenblätterpilz erst „gering", später „sehr_hoch_lebensgefahr"; der Kegelhütige „mittel";
+      // drei Champignons „hoch" — vor Scanner 14 fielen beide Knollenblätterpilze aus dem Vergleich
+      const antwort = { matched_slug: 'agaricus_campestris', confidence: 80,
+        mushroom: { slug: 'agaricus_campestris', common_name_de: 'Wiesen-Champignon', scientific_name: 'Agaricus campestris', edibility: 'speisepilz' },
+        edibility: 'speisepilz', safety_color: 'green', vapko_required: true,
+        lookalikes: [
+          { edible_slug: 'agaricus_campestris', lookalike_slug: 'amanita_phalloides', confusion_risk: 'gering', visual_differences: 'Knolle' },
+          { edible_slug: 'agaricus_campestris', lookalike_slug: 'agaricus_xanthodermus', confusion_risk: 'hoch', visual_differences: 'gilbt' },
+          { edible_slug: 'agaricus_campestris', lookalike_slug: 'agaricus_arvensis', confusion_risk: 'hoch', visual_differences: 'Anis' },
+          { edible_slug: 'agaricus_campestris', lookalike_slug: 'agaricus_bitorquis', confusion_risk: 'hoch', visual_differences: 'zwei Ringe' },
+          { edible_slug: 'agaricus_campestris', lookalike_slug: 'gemeiner-fliegenpilz-var-alba', confusion_risk: 'mittel', visual_differences: 'weiss' },
+          { edible_slug: 'agaricus_campestris', lookalike_slug: 'amanita_phalloides', confusion_risk: 'sehr_hoch_lebensgefahr', visual_differences: 'Knolle mit Scheide' } ] };
+      const REG = [
+        { slug: 'amanita_phalloides', common_name_de: 'Grüner Knollenblätterpilz', scientific_name: 'Amanita phalloides', edibility: 'toedlich' },
+        { slug: 'agaricus_xanthodermus', common_name_de: 'Karbol-Champignon', scientific_name: 'Agaricus xanthodermus', edibility: 'giftig' },
+        { slug: 'agaricus_arvensis', common_name_de: 'Schaf-Champignon', scientific_name: 'Agaricus arvensis', edibility: 'speisepilz' },
+        { slug: 'agaricus_bitorquis', common_name_de: 'Stadt-Champignon', scientific_name: 'Agaricus bitorquis', edibility: 'speisepilz' },
+        { slug: 'gemeiner-fliegenpilz-var-alba', common_name_de: 'Kegelhütiger Knollenblätterpilz', scientific_name: 'Amanita virosa', edibility: 'toedlich' } ];
+      const klagen = [];
+      const zeichne = async (sf) => {
+        _gsPilzRegCache = Object.create(null);
+        window.sbFetch = sf;
+        box.innerHTML = '';
+        await gsMushroomRenderResult(antwort);
+      };
+      const oeffne = async () => {
+        const k = box.querySelector('.gs-pilz-vgl-knopf');
+        if (!k) return null;
+        k.click();
+        await new Promise(r => setTimeout(r, 150));
+        return document.getElementById('gs-vergleich');
+      };
+      const zu = () => { try { const d = document.getElementById('gs-vergleich'); if (d) gsDismissOverlay(d); } catch (_) {} };
+      try {
+        window.gsShowMushroomDangerOverlay = () => {};
+        window._gsMushroomPhotoB64 = 'data:image/jpeg;base64,PILZFOTO';
+        // (a) mit Register: Reihenfolge, höchstes Paar-Risiko, „+2 weitere"
+        await zeichne(async (pfad) => (/mushroom_register\?/.test(pfad) ? { data: REG.slice(), error: null } : { data: [], error: null }));
+        let dlg = await oeffne();
+        if (!dlg) return { ok: false, warum: 'kein Vergleichsfenster' };
+        const karten = [...dlg.querySelectorAll('.gs-vgl-karte:not([data-vgl="haupt"])')].map(k => (k.textContent || '').replace(/\s+/g, ' '));
+        const namen = karten.map(t => (/Grüner Knollenblätterpilz|Kegelhütiger Knollenblätterpilz|Karbol-Champignon|Schaf-Champignon|Stadt-Champignon/.exec(t) || ['?'])[0]);
+        if (namen.join('|') !== 'Grüner Knollenblätterpilz|Kegelhütiger Knollenblätterpilz|Karbol-Champignon') klagen.push('(a) Reihenfolge: ' + namen.join(' · '));
+        if (!/LEBENSGEFAHR/.test(karten[0] || '')) klagen.push('(a) der Grüne Knollenblätterpilz trägt nicht sein höchstes Paar-Risiko: ' + (karten[0] || '').slice(0, 90));
+        if (!/2 weitere Doppelgänger/.test(dlg.textContent || '')) klagen.push('(a) zwei Verwechsler fehlen im Fenster, und es sagt es nicht');
+        if (dlg.querySelector('.gs-pilz-unbekannt')) klagen.push('(a) mit Register steht „Essbarkeit nicht geladen" da');
+        if (box.querySelector('.gs-pilz-reg-fehlt')) klagen.push('(a) mit Register steht der Register-Hinweis in der Warnbox');
+        zu();
+        // (b) Register antwortet mit einem Fehler: die Warnbox sagt es, der Vergleich markiert die Verwechsler
+        await zeichne(async () => ({ data: null, error: { message: 'offline', status: 0 } }));
+        let h = box.querySelector('.gs-pilz-reg-fehlt');
+        if (!h || !/Zu 5 Doppelgängern kam keine Angabe aus dem Register/.test(h.textContent || '')) klagen.push('(b) Fehler: kein Satz in der Warnbox: ' + (h ? h.textContent.slice(0, 90) : '(keiner)'));
+        dlg = await oeffne();
+        const unb = dlg ? dlg.querySelectorAll('.gs-vgl-karte:not([data-vgl="haupt"]) .gs-pilz-unbekannt').length : 0;
+        if (unb !== 3) klagen.push('(b) im Vergleich tragen ' + unb + ' von 3 Verwechslern „Essbarkeit nicht geladen"');
+        zu();
+        // (c) Register kennt nur einen Teil: der Satz zählt die fehlenden (einer → Einzahl)
+        await zeichne(async (pfad) => (/mushroom_register\?/.test(pfad) ? { data: REG.filter(z => z.slug !== 'agaricus_bitorquis'), error: null } : { data: [], error: null }));
+        h = box.querySelector('.gs-pilz-reg-fehlt');
+        if (!h || !/Zu einem Doppelgänger kam keine Angabe/.test(h.textContent || '')) klagen.push('(c) ein fehlender Eintrag: ' + (h ? h.textContent.slice(0, 90) : '(kein Satz)'));
+        // (d) Register antwortet nicht (über 2,5 s): der Satz steht trotzdem
+        await zeichne(() => new Promise(() => {}));
+        h = box.querySelector('.gs-pilz-reg-fehlt');
+        if (!h || !/Zu 5 Doppelgängern/.test(h.textContent || '')) klagen.push('(d) ohne Antwort in 2,5 s kein Satz');
+        if (!/LEBENSGEFAHR/.test(box.textContent || '')) klagen.push('(d) ohne Antwort fehlt die Warnung selbst');
+        if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+        return { ok: true, info: 'Reihenfolge Grüner Knollenblätterpilz (LEBENSGEFAHR, sein höchstes Paar) · Kegelhütiger · Karbol · „2 weitere" im Fenster · ohne Register: Satz in der Warnbox (5 bzw. einer) und „❓ Essbarkeit nicht geladen" an 3 von 3 · ohne Antwort in 2,5 s: Satz und Warnung' };
+      } finally {
+        window.sbFetch = es; window.gsShowMushroomDangerOverlay = ov; window._gsMushroomPhotoB64 = fb;
+        _gsPilzRegCache = Object.create(null);
+        zu();
         box.innerHTML = '';
       }
     },
