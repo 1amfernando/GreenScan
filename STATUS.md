@@ -120,7 +120,41 @@ langsamen CI-Runner galt sonst das Kündigungs-Ereignis im Fall „Zahlungsausfa
 verworfen (Lauf 46638825488, erster Versuch). Neuer Fall „Zahlungsausfall · langsam" (1,5 s Pause), mit dem alten Stempel rot, mit
 dem neuen 52/52; brett:2026-12-01-cb19 (gleich geschlossen, cd10).
 
-**Offen:** brett:2026-11-25-a3cb, brett:2026-11-25-3658, brett:2026-12-01-3bbd
+**Prüfung des Koordinators zu #362** (Kopf df3ac0c, 01.12.2026): Orakel sauber, Hold-out 0 Regressionen, zwei Lese-Prüfer ohne
+kritischen Fund — aber mittlere Befunde zur neuen Zusage im Gespräch. Behoben in EINEM Commit auf df3ac0c:
+- **S1 · geschützt ist nie sammelbar.** `_gsFundArtRechnen` fragt `protected` und die Schutz-Warnungen (`GS_SAISON_SCHUTZ`: „nicht
+  pflücken/sammeln", „geschützt", „schonen", „schützen", „Schutz") an jedem Eintrag der Art; eigene Marke „geschützt — nicht pflücken"
+  in Block, Zeile und Prompt, sie zählt wie „nur ansehen". Über alle 2'946 Namen mit bekannter Art gemessen: 13 hiessen „sammelbar"
+  (Schlüsselblume, Elsbeere, Wildapfel, Kornblume, Speierling, Stängellose Primel, Wildbirne …), jetzt 0. `_gsSammelSicher` selbst ist
+  unverändert (Startseite „Jetzt sammeln" und Gartenrezepte hängen daran) — dieselbe Lücke dort: brett:2026-12-01-0e1d.
+- **B2 · ein Fund im selben Monat eines früheren Jahres ist keine Sammelzusage.** „Sammelbar" steht unter „jetzt" nur, wenn die
+  Artenliste die Art JETZT in Saison führt; sonst „nur ansehen", und die Saison der Liste steht immer dabei (Block: „Saison laut
+  Artenliste: Jun–Aug — jetzt nicht"; Linas Zeile: „Saison jetzt: …", „Saison … — jetzt nicht" oder „ohne Saisonangabe"). Der Prompt:
+  „sammelbar" ohne „Saison jetzt" ist keine Sammelzusage. Fall (a) hielt die Brombeere (Saison Jun–Aug, im September nur über einen
+  Fund von 2024) bis hier ausdrücklich für „sammelbar" — gewollt, und falsch; er sagt jetzt das Gegenteil, mit dem Grund daneben.
+- **S7 · „Später" und „+N weitere" tragen die Marke:** „Später: Bärlauch ab April (nicht zum Sammeln)", „+6 weitere (davon 5 giftig,
+  1 nicht zum Sammeln)" — in Zeile und Block (`_gsSaisonWeitere`).
+- **S8 · ein Pilz, den die Liste nicht als essbar führt, heisst „Pilz — nicht essbar"** (104 von 440 nicht giftigen Pilz-Namen:
+  Zunderschwamm, Reishi, Gallenröhrling …); „nur nach Pilzkontrolle" nur für die 336 essbaren — dieselbe Zahl wie vorher.
+- **B6 · „Giftiges zuerst" stimmt jetzt:** der Rang stellt giftig VOR den eigenen Fund (vorher „Löwenzahn" vor „Herbstzeitlose"); die
+  Notiz sagt „An die KI nur Name, Marke, Monat und Jahr" statt „Kein Ort an die KI".
+- **B3 · „geladen" nur bei vollständiger Antwort der Karte:** `gsLoadMarkersFromCloud` liest eigene UND öffentliche Funde, die
+  neuesten 500 (`GS_KARTE_FUNDE_LIMIT`); kommen 500 zurück, können eigene fehlen, und Lina sagt jetzt „noch nicht geladen" statt „kein
+  eigener Fund". Dass die Karte die eigenen dann nicht zeigt, ist vorbestehend: brett:2026-12-01-2936.
+- **S6 · essbar an jedem Eintrag der ART und ohne Giftstufe** — „Traubeneiche" und „Eiche (Trauben)" trugen zwei Marken; 12 Namen mit
+  tox 1 in der Art (Borretsch, Sauerklee, Meerrettich …) hiessen „sammelbar". Über alle Namen: „sammelbar" 25 → nicht (13 geschützt,
+  12 essbar/Giftstufe), 0 neu; „essbar" 87 → nicht, 0 neu.
+- **Prüfstand:** `sensor_check` „Lina 18" (a)–(d) und (j) nachgezogen, neu (m) geschützt · (n) Pilz nicht essbar · (o) essbar an der
+  Art · (p) eine abgeschnittene Antwort der Karte; der Prompt nennt die neuen Marken. **11 Gegenproben, jede einzeln rot mit dem
+  erwarteten Satz** (Datei danach md5-gleich): je Befund ein Rückbau (S1, B2 Marke, B2 Zeile, B2 Block, S7 „Später", S7 „+N weitere",
+  S8, B6, B3, S6) und die Basis df3ac0c. Beim Bau: die längere Zeile fällt bei einer Frage, die NICHT nach Saison fragt, als erste aus
+  dem gedeckelten Einblick (`_gsLinaDeckeln`, so gebaut) — Fall (c) prüft dort jetzt „zuletzt, oder vom Deckel weggelassen".
+- **Aufs Brett für (lb), direkt nach (kx):** S2 Sammel-Zusagen in der Gift-Gegenprobe (36ab) · S3 Saison ist oft die Blüte (2049) ·
+  S4 giftige Namen ohne eindeutige Art (1b99) · S5 „sammelbar" heisst nur „kein Gegenbeleg" (ca7b) · B1 Leistung der kalten Rechnung
+  (550f) · S9 „Funde auf deiner Karte" ohne Herkunft (6209) · S10 die Frage-Regel in vier Sprachen (9bed) · B5 der Block ohne Deckel
+  (c4d5).
+
+**Offen:** brett:2026-11-25-a3cb, brett:2026-11-25-3658, brett:2026-12-01-3bbd, brett:2026-12-01-36ab, brett:2026-12-01-2049, brett:2026-12-01-1b99, brett:2026-12-01-ca7b, brett:2026-12-01-550f, brett:2026-12-01-6209, brett:2026-12-01-9bed, brett:2026-12-01-c4d5, brett:2026-12-01-0e1d, brett:2026-12-01-2936
 **Nicht geprüft:** echte KI-Antworten (gestellt — ob Lina die Marken einhält, sagt erst der Betrieb; die Gift-Gegenprobe
 `_gsLinaSicherheit` bleibt das Netz); die echte Cloud (`sbFetch` gestellt) und ein zweites Gerät; eine Saisonangabe, die Blüte und
 Frucht trennt („Jan–Mär (Blüte), Aug–Sep (Früchte)" zählt als beides); die ältere Zeile „Funde auf deiner Karte" schickt weiter den

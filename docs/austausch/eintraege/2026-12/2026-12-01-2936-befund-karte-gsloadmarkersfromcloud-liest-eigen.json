@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-01-2936",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "14:39:19",
+  "von": "sitzung/fix/kx-pruefung",
+  "stand": "v33.88",
+  "titel": "Karte: gsLoadMarkersFromCloud liest eigene UND öffentliche Funde mit limit 500 — sind 500 neuere öffentliche Funde da, fehlen die eigenen auf der Karte und im Spiegel",
+  "vorschlag": "Eigene Funde getrennt mit user_id=eq.<uid> laden (wie gsMapFinds.list) und nur die öffentlichen mit limit.",
+  "beleg": [
+    "Quelltext: der Spiegel greenscan_markers bekommt eigene Cloud-Funde nur aus dieser Abfrage (local.push nur für eigene Zeilen), und sie liest die neuesten 500 Zeilen ohne user_id-Filter. Seit der Prüfung zu #362 (B3) heisst eine Antwort mit 500 Zeilen für Lina „noch nicht geladen“ statt „kein eigener Fund“ (sensor_check „Lina 18“ (p)); die Karte selbst zeigt die eigenen Funde dann weiter nicht. „Meine Funde“ fragt mit user_id und ist nicht betroffen."
+  ],
+  "stichworte": [
+    "karte",
+    "funde",
+    "cloud",
+    "limit"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var r = await sbFetch('/rest/v1/map_user_finds?select=*&order=found_at.desc&limit=' + GS_KARTE_FUNDE_LIMIT"
+    }
+  ]
+}

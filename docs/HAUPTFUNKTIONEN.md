@@ -238,6 +238,10 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     **Nach der Gegenprüfung (Fälle (e)–(l)):** „sammelbar" und „essbar" an JEDEM Eintrag der Art (Pastinake, Wilder Fenchel waren
     sammelbar), je Name einmal gerechnet (100 Funde: 0,1–0,3 s statt 10–14 s je Frage), „noch nicht geladen" statt „kein Fund" nach
     dem Anmelden, ohne Saisonangabe „nicht geprüft", das Binom nur ganz, „Später auch giftig".
+    **Nach der Prüfung zu #362 (Fälle (m)–(p)):** geschützt nie sammelbar (13 Namen), „sammelbar" nur mit Saison laut Artenliste
+    jetzt, ein nicht essbarer Pilz heisst so (104 Namen), essbar an jeder Art ohne Giftstufe, Giftiges vor dem eigenen Fund, Marken
+    unter „Später", „geladen" nur bei vollständiger Antwort der Karte. Für (lb) auf dem Brett: Sammel-Zusagen in der Gift-Gegenprobe,
+    Blüte statt Ernte, Leistung, Herkunft der älteren Fund-Zeile.
 
 ## Offen — Suche
 

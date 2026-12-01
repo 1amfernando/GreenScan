@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-01-0e1d",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "14:39:16",
+  "von": "sitzung/fix/kx-pruefung",
+  "stand": "v33.88",
+  "titel": "_gsSammelSicher kennt den Schutz nicht — „Jetzt sammeln“ und die Gartenrezepte können eine geschützte Art (Schlüsselblume, Elsbeere, Wildapfel …) als sammelbar führen",
+  "vorschlag": "Den Schutz in _gsSammelSicher oder an beiden Aufrufern fragen (protected, GS_SAISON_SCHUTZ); messen, welche Arten „Jetzt sammeln“ und die Gartenrezepte dann nicht mehr zeigen.",
+  "beleg": [
+    "Gemessen 01.12.2026 über alle 2'946 Namen mit bekannter Art: in der Saison-Zeile von (kx) waren 13 Namen geschützter Arten „sammelbar“ (Schlüsselblume, Wildapfel, Kornblume, Speierling, Elsbeere, Stängellose Primel, Wildbirne …); die Liste sagt „STRENG GESCHÜTZT – nicht pflücken“, „Sehr selten – nicht sammeln“, „GEFÄHRDET – schonen“ oder trägt protected. _gsSammelSicher liest weder protected noch diese Warnungen. Die Saison-Zeile fragt es seit der Prüfung zu #362 selbst (GS_SAISON_SCHUTZ); die zwei anderen Leser von _gsSammelSicher (Startseite „Jetzt sammeln“, Gartenrezepte) sind nicht nachgemessen — auf Wunsch des Koordinators kein Eingriff dort."
+  ],
+  "stichworte": [
+    "sammeln",
+    "geschuetzt",
+    "jetzt-sammeln",
+    "gartenrezepte"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsSammelSicher(sp) {"
+    }
+  ]
+}

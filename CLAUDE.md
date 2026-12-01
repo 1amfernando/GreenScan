@@ -2554,6 +2554,14 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 >   Karte die Cloud liest. Und wer eine Regel gegen fremde Einträge baut, prüft sie an den EIGENEN: die erste Fassung schloss jeden
 >   Fund mit `cloud_id` ohne `user_id` aus — damit auch jeden, den die Person hier angelegt und hochgeladen hat.
 > (`sensor_check` „Lina 18“ (e)–(l), 21 Gegenproben.)
+>
+> **Und eine Marke im Gespräch ist eine Zusage — sie braucht ALLE Bedingungen** (Prüfung zu #362). „Sammelbar“ galt für die
+> Schlüsselblume (geschützt), für die Brombeere im September (Saison laut Liste Jun–Aug, nur ein Fund aus einem früheren September)
+> und für Borretsch (tox 1); der Zunderschwamm hiess „nur nach Pilzkontrolle“. Was Lina zum Sammeln vorschlägt, braucht: essbar und
+> ohne Giftstufe an jedem Eintrag der Art, nicht geschützt (`protected`, `GS_SAISON_SCHUTZ`), kein gefährlicher Doppelgänger — UND
+> die Saison der Artenliste JETZT. **Ein eigener Fund im selben Monat belegt, dass die Art dort wächst, nicht, dass man sie jetzt
+> sammeln darf.** Und die Notiz einer Auslieferung („Giftiges zuerst“) wird an der Rechnung gemessen, nicht an der Absicht: der Rang
+> stellte den eigenen Fund vor das Giftige. (`sensor_check` „Lina 18“ (m)–(p), 11 Gegenproben.)
 
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen
