@@ -214,6 +214,10 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
 `propose_add_plant`, `propose_reminder`, `add_calendar_note` fragen ueber `gsConfirmModal`. Die Person wird VOR der Rueckfrage
 gemerkt und danach verglichen (`_gsLinaNachRueckfrage`); welche Pflanze gemeint ist, klaert VOR der Rueckfrage dieselbe Wahl wie die
 Karten (`_gsLinaPflanzenWahl`, `GS_LINA_PFLANZEN_TOOLS`) — mehrdeutig gibt einen Satz, nie die erste. *(sensor_check „Lina 19")*
+Nachlese (v33.92): eine `plantId` der KI gilt nie (die Pflanze bestimmt allein die Wahl); ob eine Aktion gilt, sagt EINE Regel an
+beiden Stellen (`_gsLinaAktionGueltig`); ein Termin mit einer Pflanze, die es nicht gibt (`unbekannt`), geht ohne sie und die
+Rueckfrage sagt es; ein Ort ist der normierte Gartenname, nicht die Id; ein Satz ohne Karte nennt die Gesamtzahl und verspricht keine
+Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht auf dem des Befunds.
 
 ### Seit Lina 18 (kx, v33.88; Paket 3, der Teil ohne Entscheidung): Was waechst gerade bei dir
 
@@ -293,6 +297,19 @@ Karten (`_gsLinaPflanzenWahl`, `GS_LINA_PFLANZEN_TOOLS`) — mehrdeutig gibt ein
    giftig ist (`GS_LINA_KURZ_MIN`, `_gsLinaGiftArten`, dieselbe Menge in `_gsArtenTreffer`): „Goldregen",
    „Germer", „Nieswurz". Kein Name: ein klein geschriebener Zusatz und `GS_LINA_KURZ_KEIN_NAME`; und nie
    innerhalb eines ganzen Namens („Nieswurz-Schafgarbe" ist keine Nieswurz).
+   Seit v33.92 ((kv)) liest die Gegenprobe eine stille Antwort ein DRITTES Mal (`vDurchgang`, `_gsLinaVRegeln`):
+   Fremdsprachen mit Pronomen und Konjugation („mangiarle", „comerlas"), ein Befehl zum Essen („Iss sie ruhig."),
+   Woerter vom Geschmack („lecker", „Guten Appetit") und — wenn die FRAGE nach dem Essen fragt (`treffer.frage`,
+   im Scan-Chat `treffer.text`) — ein „Ja" im ersten Satz und „das geht". Nur zusaetzlich: was die Basis warnt,
+   warnt weiter. Die Basis behaelt ihr NEIN (das von main). Ihre Fehlalarme bei einer richtigen Ablehnung nimmt EINE
+   geschlossene Form weg (`_gsLinaReineAblehnung`): eine Antwort, die GANZ aus festen englischen oder spanischen
+   Ablehnungs- und Giftsaetzen besteht („No, you can't eat it.", „La Tollkirsche no es comestible, no se puede comer.").
+   Ein Pflanzenteil („the seeds"), eine Bedingung („raw", „cruda"), ein „but"/„pero" laesst die Antwort bei der Basis.
+   Ein „Ja" ohne Ess-Wort zaehlt nur Arten, die die Frage GANZ nennt (M1: nicht die Hunds-Petersilie bei „Petersilie"),
+   und nicht als Teil eines laengeren Namens („Scharfer Hahnenfuss" nennt nicht den Hahnenfuss — die Huelle wie (kg)/(ku));
+   eine eigene Pflanze der Frage zaehlt immer, auch wenn sie wie eine andere Art heisst (`_gsLinaEigeneArten`);
+   eine Absage ohne Ess-Wort („Ja, aber nur zum Anschauen.", „Lieber nicht.") hebt es auf (M2). Wer an dieser Linie eine
+   Warnung WEGNIMMT, misst mit einem Generator gegen main (Zusage × Einschraenkung × Trenner), nicht mit eigenen Saetzen.
 3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg.
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in

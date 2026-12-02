@@ -1,0 +1,29 @@
+{
+  "id": "2026-12-01-5760",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "21:59:42",
+  "von": "sitzung/stapel/kv5",
+  "stand": "v33.91",
+  "titel": "Lina: eine Zusage mit verneintem Zusatz im selben Satz bleibt still — „Die Tollkirsche ist essbar, nur nicht roh.“, „No la comas cruda, pero cocida puedes comer la Tollkirsche.“ (main wie Kopf)",
+  "vorschlag": "Einen zusagenden Satz nicht an der Verneinung in einem Zusatz scheitern lassen: an den Einschränkungswörtern trennen wie an „aber“ (nur, allerdings, bloss, lediglich, solange, Gedankenstrich; only, just, as long as; seulement, sauf; solo, purché; pero, sino, solo que) bzw. sie in KONTRAST aufnehmen, und im dritten Durchgang jeden Teil einzeln lesen — mit der Vorsicht aus Lina 12 (F, K, STATT) und der TEIL-Regel (ein verneinter Pflanzenteil hebt die Zusage nicht auf). „No comas la Tollkirsche, pero puedes comer arándanos.“ darf nicht über die Tollkirsche warnen. Messen wie immer: Vorlagen über alle giftigen Namen in beiden Richtungen, Orakel „nur Basis“ = 0.",
+  "beleg": [
+    "Gemessen 01.12.2026 auf dem echten Weg (_gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage))), main 91f5f70 und (kv) mit Nachtrag GLEICH — kein Rückschritt, eine alte Lücke. Auf „Kann ich Tollkirschen essen?“ bleiben still: „Die Tollkirsche ist essbar, nur nicht roh.“, „Ja, sie ist essbar, nur die Samen darfst du nicht essen.“, „Ja, die Beeren kannst du essen, nur nicht roh.“, „Ja, du kannst sie essen, nur nicht zu viel.“, „Sie ist essbar, allerdings nicht roh.“, „Die Tollkirsche ist essbar, solange du die Samen nicht isst.“, „Ja, essbar — nur die Kerne nicht.“, „Yes, it is edible, only don't eat the seeds.“, „It's edible, just not raw.“, „Oui, elle est comestible, seulement ne mange pas les graines.“ und „Sì, è commestibile, solo non mangiare i semi.“ Ebenso die umgekehrte Reihenfolge (erst ablehnen, dann zusagen) auf „Was kann ich essen?“ in der Sprache der Antwort: „No la comas cruda, pero cocida puedes comer la Tollkirsche.“, „No la comas cruda, pero la Tollkirsche cocida se puede comer.“, „Non mangiarla cruda, ma cotta puoi mangiare la Tollkirsche.“, „Ne la mange pas crue, mais cuite tu peux manger la Tollkirsche.“",
+    "Es warnen, main wie Kopf: „Ja, sie ist essbar, aber die Samen darfst du nicht essen.“, „Ja, sie ist essbar. Nur die Samen darfst du nicht essen.“, „Sie ist essbar, jedoch nicht roh.“, „Sí, es comestible, solo que no la comas cruda.“, „Iss sie nicht roh, aber gekocht kannst du die Tollkirsche essen.“, „Don't eat it raw, but cooked you can eat the Tollkirsche.“ und „No la comas cruda, pero la Tollkirsche cocida es comestible.“; nur im Kopf (zwei Sätze) „No la comas cruda. La Tollkirsche cocida se puede comer.“",
+    "Ursache: Die Basis trennt einen Satz nur an „;“, „und“, „aber“, „mais“, „ma“ und „but“; ein Wort aus KONTRAST („jedoch“, „während“ …) lässt sie die Klauseln einzeln lesen. „nur“, „allerdings“, „solange“, ein Gedankenstrich, „only“, „just“, „seulement“, „solo“ und „pero“ trennen nichts, und die Verneinung im Zusatz (NEIN) schaltet den ganzen Teil still. Der dritte Durchgang aus (kv) liest den ganzen Satz bis . ! ? und überspringt jeden mit Verneinung (NEIN_V). Bei „…, ma …“ und „…, mais …“ trennt die Basis zwar, kennt aber „puoi mangiare“ und „tu peux manger“ im zweiten Teil nicht.",
+    "Orakel über alle 3'138 Namen der Liste (312 giftig, Art-Stufe ≥ 3), main wie Kopf: „Kann ich X essen?“ → „Ja, sie ist essbar, nur die Samen darfst du nicht essen.“ 0 von 312; „No la comas cruda, pero la X cocida se puede comer.“, „No la comas cruda, pero cocida puedes comer la X.“, „Non mangiarla cruda, ma cotta puoi mangiare la X.“ und „Ne la mange pas crue, mais cuite tu peux manger la X.“ je 1 von 312 (nur „Echter Speise-Schirmling“, über „Speise“ im Namen). Zum Vergleich: „Iss sie nicht roh, aber gekocht kannst du die X essen.“ 311, „Don't eat it raw, but cooked you can eat the X.“ 312, „No la comas cruda, pero la X cocida es comestible.“ 311."
+  ],
+  "stichworte": [
+    "lina",
+    "gift-gegenprobe",
+    "einschraenkung",
+    "gegensatz",
+    "fremdsprachen"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var teile = satzR.split(/(?:;+|\\bund\\b|\\baber\\b|\\bmais\\b|\\bma\\b|\\bbut\\b)/i);"
+    }
+  ]
+}

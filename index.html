@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3136 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.91.20261201">
+<meta name="app-version" content="33.92.20261201">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -62468,8 +62468,10 @@ function _gsMyFindsSaisonHtml(liste) {
       // B2: nur über den eigenen Fund hier — die Saison der Liste steht dann IMMER dabei, mit „jetzt nicht"
       else if (e.saisonBekannt && e.saison) g.push(_gsSatz('Saison laut Artenliste: {1} — jetzt nicht', e.saison));
       else if (!e.saisonBekannt) g.push(_gsSatz('ohne Saisonangabe in der Artenliste'));
-      // S3: bei Früchten, Beeren und Nüssen zählt die Erntezeit — die Saison der Liste ist dort oft die Blüte
-      if (e.fruchtArt && !e.giftig) {
+      // S3: bei Früchten, Beeren und Nüssen zählt die Erntezeit — die Saison der Liste ist dort oft die Blüte. Nachlese zu (ky), N4:
+      // nie bei einer giftigen ODER geschützten Art (dieselbe Regel wie „Ernte ab" unter „Später" und Linas Zeile) — neben „🛡️
+      // geschützt — nicht pflücken" stand bei Elsbeere, Speierling, Wildapfel und Wildbirne ein Satz zur Erntezeit
+      if (e.fruchtArt && !e.giftig && !e.geschuetzt) {
         if (!e.ernteBekannt) g.push(_gsSatz('bei Früchten oft die Blüte — eine Erntezeit nennt die Artenliste nicht'));
         else g.push(e.ernteJetzt ? _gsSatz('Erntezeit laut Artenliste: {1}', e.ernteText) : _gsSatz('Erntezeit laut Artenliste: {1} — jetzt nicht', e.ernteText));
       }
@@ -81845,12 +81847,24 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.92', date: '01.12.2026',
+      headline: 'Lina warnt auch bei „Ja, das geht.“ — und wenn sie auf Italienisch, Spanisch, Englisch oder Französisch zusagt',
+      summary: 'Lina 20. Fragst du, ob du eine giftige Pflanze essen kannst, und Lina antwortet nur „Ja, das geht.“, „Iss sie ruhig.“ oder „Die sind ein Genuss.“, prüft die App das jetzt auch gegen die Artenliste. Dasselbe gilt, wenn Lina auf Italienisch, Spanisch, Englisch oder Französisch zusagt. Steht dort eine giftige Art, kommt die Warnung über die Antwort. Umgekehrt löst eine Antwort, die auf Spanisch oder Englisch nur ablehnt („No es comestible, no la comas.“, „No, you can’t eat it.“), keine Warnung mehr aus. Steht eine Einschränkung dabei („pero sí cocida“, „but boiled they’re safe“), bleibt die Warnung. Dazu bei Terminen und Erinnerungen: nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender, und gibt es eine Pflanze mehrmals am selben Ort, sagt Lina, wie oft.',
+      user_summary: 'Linas Gift-Warnung versteht jetzt auch kurze Zusagen und andere Sprachen.',
+      user_items: [
+        {emoji:'⚠️', bold:'Auch ohne Ess-Wort:', text:' „Ja, das geht.“, „Iss sie ruhig.“ oder „Guten Appetit!“ auf die Frage, ob du eine giftige Pflanze essen kannst, bringen jetzt die Warnung.'},
+        {emoji:'🌍', bold:'In fünf Sprachen:', text:' auch „Sì, puoi mangiarle.“, „Sí, puedes comerlas.“ oder „Tu peux les manger.“ prüft die App gegen die Artenliste.'},
+        {emoji:'✅', bold:'Eine reine Absage:', text:' sagt Lina auf Spanisch oder Englisch nur Nein („No es comestible, no la comas.“), kommt keine Warnung mehr darüber. Mit einer Einschränkung („pero sí cocida“) bleibt sie.'},
+        {emoji:'📅', bold:'Termine:', text:' nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender — die Rückfrage sagt es vorher.'},
+      ]
+  },
+  {
     v: 'v33.91', date: '01.12.2026',
       headline: 'Erinnerungen und Termine von Lina landen bei der richtigen Pflanze',
-      summary: 'Lina 19. Schlägt Lina vor, eine Pflanze hinzuzufügen, eine Erinnerung einzurichten oder einen Termin einzutragen, fragt die App zuerst nach. Gab es zwei Pflanzen mit demselben Namen, nahm die Erinnerung bisher still die erste. Jetzt fragt Lina, welche du meinst, und mit dem Gartennamen trifft sie genau diese. Stehen zwei gleichnamige im selben Garten, nennt Lina beide mit Sorte oder Pflanzdatum und sagt, wo es geht. Meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts. Dazu bei „Saison bei dir“: kein „Ernte ab …“ neben einer giftigen oder geschützten Art, der Weissdorn erst in seiner Erntezeit, Doldenblütler nie sammelbar.',
+      summary: 'Lina 19. Schlägt Lina vor, eine Pflanze hinzuzufügen, eine Erinnerung einzurichten oder einen Termin einzutragen, fragt die App zuerst nach. Gab es zwei Pflanzen mit demselben Namen, stand ein Termin bisher ohne Pflanze im Kalender, und eine Erinnerung ging nur direkt bei der Pflanze — auch mit dem Gartennamen. Jetzt fragt Lina, welche du meinst, und mit dem Gartennamen trifft sie genau diese. Stehen zwei gleichnamige im selben Garten, nennt Lina beide mit Sorte oder Pflanzdatum und sagt, wo es geht. Meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts. Dazu bei „Saison bei dir“: kein „Ernte ab …“ neben einer giftigen oder geschützten Art, der Weissdorn erst in seiner Erntezeit, Doldenblütler nie sammelbar.',
       user_summary: 'Erinnerungen und Termine von Lina landen bei der richtigen Pflanze — und nach einem Kontowechsel nirgends.',
       user_items: [
-        {emoji:'🌿', bold:'Zwei gleichnamige Pflanzen:', text:' Lina fragt, welche du meinst, statt still die erste zu nehmen. Mit dem Gartennamen trifft sie genau diese.'},
+        {emoji:'🌿', bold:'Zwei gleichnamige Pflanzen:', text:' Lina fragt, welche du meinst — ein Termin steht nicht mehr ohne Pflanze im Kalender. Mit dem Gartennamen trifft sie genau diese.'},
         {emoji:'📅', bold:'Termin mit Pflanze:', text:' ein Eintrag im Kalender gehört genau zu der Pflanze, die du meinst.'},
         {emoji:'🔒', bold:'Kontowechsel:', text:' meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts — und sagt es.'},
         {emoji:'🧺', bold:'Saison bei dir:', text:' neben einer giftigen oder geschützten Art steht kein „Ernte ab …“ mehr, der Weissdorn heisst in der Blüte nicht mehr sammelbar, und Doldenblütler wie der Liebstöckel nie.'},
@@ -82078,45 +82092,6 @@ window.GS_RELEASES = [
       {emoji:'🎯', bold:'Essbarkeit bleibt genau:', text:' Fragen zu Essbarkeit und Giftigkeit laufen nie auf dem schnellen Modell.'},
     ],
   },
-  {
-    v: 'v33.72', date: '24.11.2026',
-      headline: 'Deine Gärten bleiben auf einem neuen Gerät — und ein grosser Durchgang durch Fehler, die kein Prüfstand sah',
-      summary: 'Ein Audit mit 18 Agenten in drei Läufen (acht Blickwinkel, jeder Fund von einem Gegenprüfer zu widerlegen versucht) und zwei neue Prüfstände. Der schwerste Fund: wer sich auf einem frischen Gerät anmeldete, bekam seine Gärten geholt — und im selben Atemzug ersetzte die App sie durch „Mein Garten" mit 0 Pflanzungen und merkte das zum Hochladen vor. Dazu: zwei Aufbereitungen der Artenliste liefen nur in der allerersten Sitzung (ab der zweiten 1\'971 statt 160 Arten mit generischem Symbol), die Rückfrage-Dialoge waren im Dunkelmodus schwarz auf schwarz (1,06:1), ein kaputter Wert im Gerätespeicher liess die App auf dem Ladebildschirm stehen, an sieben Stellen kam Text aus fremder Hand als Code an, und das Datum war nachts an sechs Stellen der Vortag. Aus dem zweiten Lauf: sieben ungültige calc()-Ausdrücke (die Kopfleiste war 39 statt 56 px hoch, und der Knopf „Rezept hinzufügen“ stand 10\'499 px unter dem Bildschirm), die Rechtstexte liessen sich vor der Registrierung nicht öffnen, die Kalenderwoche lag Montag bis Mittwoch eine Woche zurück, und die Warnung eines Rezepts wurde nie gezeigt. Neu: statik_check liest die App als Programm, datum_check läuft in der Schweizer Zeitzone um 01:30 nachts. Die Scheibe ist auf main (v33.68) nachgezogen und auf v33.71 (Pilz-Scanner, Lina, Wissen-Tab) gestapelt.',
-      user_summary: 'Deine Gärten und Pflanzungen bleiben erhalten, wenn du dich auf einem neuen Gerät oder in der Android-App anmeldest. Die Fragen „Wirklich löschen?" sind im Dunkelmodus wieder lesbar, du kannst eigene Rezepte anlegen, und ein Rezept zeigt seine Warnung. Und die App startet auch dann, wenn ein gespeicherter Wert beschädigt ist.',
-      user_items: [
-        {emoji:'🌱', bold:'Gärten auf dem neuen Gerät:', text:' nach dem Anmelden stehen deine Gärten und Pflanzungen da — vorher ersetzte die App sie durch einen leeren „Mein Garten".'},
-        {emoji:'🌙', bold:'Dunkelmodus lesbar:', text:' Rückfragen, Eingabefenster und die Antworten im Quiz-Duell waren dunkel auf dunkel bzw. hell auf weiss. Jetzt nicht mehr — auch nicht der Hinweis „Noch kein Standort“ im Standort-Fenster.'},
-        {emoji:'🍄', bold:'Das richtige Symbol:', text:' Pilze, Bäume und Kräuter tragen ihr Symbol bei jedem Start — bisher nur beim allerersten.'},
-        {emoji:'📅', bold:'Das richtige Datum:', text:' nach Mitternacht stand in Formularen und im Tagebuch noch der Vortag; ein Foto zeigte sein Aufnahmedatum einen Tag zu früh.'},
-        {emoji:'💧', bold:'Giess-Hinweis im Garten:', text:' der Balken „Pflanzen giessen!" erscheint jetzt wirklich, wenn heute etwas fällig ist.'},
-        {emoji:'🛡️', bold:'Sicherer:', text:' Texte und Bild-Adressen von anderen Personen (Karten-Funde, Inserate) werden nur noch als Text bzw. Bild behandelt.'},
-        {emoji:'🎙️', bold:'Ehrlicher Sprachmodus:', text:' auf „erinnere mich …" sagt er nicht mehr „gespeichert", wenn nichts gespeichert wurde — er verweist auf Lina.'},
-        {emoji:'📖', bold:'Eigene Rezepte:', text:' der Plus-Knopf auf „Rezepte“ und „Heilmittel“ ist jetzt zu sehen — er stand bisher weit unter dem Bildschirm.'},
-        {emoji:'⚠️', bold:'Rezepte warnen:', text:' steht bei einem Rezept ein Warnhinweis (etwa „Verwechslung mit Herbstzeitlose“), wird er angezeigt. Heilmittel zeigen Gegenanzeigen und Dosierung.'},
-        {emoji:'📜', bold:'Datenschutz vor dem Registrieren:', text:' die Links „Datenschutzerklärung“ und „Nutzungsbedingungen“ im Registrierformular öffnen die Texte jetzt wirklich.'},
-        {emoji:'🗓️', bold:'Die richtige Kalenderwoche:', text:' Startseite und Planer-Kalender lagen von Montag bis Mittwoch eine Woche zurück.'},
-        {emoji:'📐', bold:'Kopfleiste:', text:' sie ist etwas höher und füllt ihren Platz — der schmale Streifen darunter ist weg.'},
-        {emoji:'☠️', bold:'Filter „Giftig“:', text:' er fragt jetzt nach der Art. „Wacholder“ stand bisher unter „Ungiftig“, obwohl dieselbe Art als giftig geführt wird.'}
-      ],
-      items: [
-        {emoji:'📏', bold:'Garten-Pull (sync_check):', text:' der Login-Pull schrieb gardens/plantings nur in den Gerätespeicher; renderGarden() → initDefaultGarden() sah eine leere Liste im Arbeitsspeicher, legte „Mein Garten" an und speicherte ihn über das Geholte. Gemessen: Cloud 2 Gärten + 2 Pflanzungen → danach 1 Garten, 0 Pflanzungen, vorgemerkt: ja. Der Pull frischt jetzt auch den Arbeitsspeicher auf — mit einer gesiebten Liste (nur Objekte; ein null oder eine Zeichenkette aus der Cloud kommt weder in den Speicher noch in die Variable); initDefaultGarden übernimmt zuerst, was im Speicher liegt.'},
-        {emoji:'🔁', bold:'Zweite Sitzung (robust_check):', text:' gsNormalizeCatEmojis und gsAutoFillLookalikes hingen an Schaltern im Gerätespeicher, bereiten aber eine Liste im Arbeitsspeicher auf. Erste Sitzung 160 generische Symbole und 0 ohne Verwechslungshinweis, jede spätere 1\'971 und 1\'435 — und jeder Prüfstand beginnt mit leerem Speicher, mass also immer die erste.'},
-        {emoji:'🧩', bold:'statik_check (neu, 10 Fälle):', text:' ESLint als Parser mit Geltungsbereichen. Erster Lauf: _gsSichtbar zweimal deklariert, drei Namen, die es nirgends gibt, sechs tote typeof-Schütze (darunter markDirty im Kalender-Filter — die Wahl wurde nie zum Sync vorgemerkt), sechs Funktionen ohne Aufrufer ausser sich selbst, vier CSS-Variablen ohne Definition.'},
-        {emoji:'🕐', bold:'datum_check (neu, 8 Fälle):', text:' Europe/Zurich, Uhr auf 01:30 gestellt. EXIF-Datum, Vorgabe in Datumsfeldern, Tagebuch-Serie, Ernte-Tracker, Ernte ohne erfundene Uhrzeit, Giess-Banner; dazu ein Deckel auf UTC-Tagesschnitte (40 → 32).'},
-        {emoji:'💾', bold:'Kaputter Speicher (robust_check):', text:' gs_market, gs_recipes und gs_remedies wurden beim Parsen ohne Halt gelesen. 186 Schlüssel × 4 kaputte Formen: die App startet jetzt jedes Mal und läuft fehlerfrei durch 12 Tabs (mit den Einstellungen) und 6 Fenster (Lina, Kalender, Ernte, Messwerte, Tagesquiz, Naturjahr). Die Integritätsprüfung läuft vor dem Hauptskript statt 1,5 s danach.'},
-        {emoji:'🔒', bold:'Escaping (escape_check, 7 neue Fälle):', text:' Karten-Popup (photo_url fremder Funde), Marktplatz-Vorschaubilder, Garten-Scan-Detail, Rezept-Fotos, Registrierung, Diagnose-Auswahl; _gsOcArg ist jetzt _gsOcStr. In vier Fällen lief der Probecode gegen den alten Stand wirklich.'},
-        {emoji:'⚖️', bold:'Drei Prüfstände urteilen jetzt:', text:' contrast_check, render_check und field_check endeten immer mit 0 — eine Zahl über null hätte die Suite als grün gemeldet (brett:2026-11-11-ec73). contrast_check misst zusätzlich neun dynamische Dialoge und vier, die Parameter brauchen.'},
-        {emoji:'📏', bold:'calc() (statik_check S8):', text:' sieben Ausdrücke ohne Leerraum um das Plus sind ungültig, die Eigenschaft fällt still weg. In Chromium gemessen: Kopfleiste 39 → 56 px, Navigationsleiste 62 → 64, Fuss der Bottom-Sheets 0 → 20 px, .recipe-fab von y = 10\'499 auf 785. render_check im Vergleich: 71 Grössenänderungen (Kopf- und Navigationsleiste), Radius, Schrift und Farbe 0.'},
-        {emoji:'🪟', bold:'Rechtstexte (robust_check, statik_check S9):', text:' #modal-rechtlich war ein Nachfahre von #app, das ohne Anmeldung display:none ist — und <div id="app"> wurde nie geschlossen. openLegalModal hängt das Fenster über den Anmeldebildschirm (_gsAnmeldungSteht).'},
-        {emoji:'🗓️', bold:'gsIsoKW (datum_check T7):', text:' eine Kalenderwoche nach ISO 8601 statt zweier Rechnungen in Sieben-Tage-Blöcken; acht Probetage gegen eine eigene Rechnung. _gsWochenFakten(kw) ist der eine Rückfall für Wochen ohne Fakten (KW 53).'},
-        {emoji:'🍲', bold:'Rezept-Detail (nutzersicht_check E20, E21):', text:' warning auch für Rezepte (230 tragen eine), contraindications / dosage / activeIngredients / evidence der Heilmittel, DIFF_LABELS kennt die Werte der eingebauten Rezepte; der Filter „Giftig“ nimmt jede Art ab Stufe 2 (acht fehlten in beiden Filtern).'},
-        {emoji:'🤖', bold:'Android-Hülle (apk_check B7, R22):', text:' build.sh hält den Status von javac fest (vorher: ein Paket ohne MainActivity mit Exit 0 — B7 fährt den Bau mit einem Fehler wirklich), die Dateiwahl antwortet genau einmal, eine gescheiterte Wiederherstellung lädt die App, das Release-Passwort geht über env: an apksigner.'},
-        {emoji:'🎨', bold:'Der urteilende contrast_check wurde sofort rot:', text:' auf dem zusammengeführten Stand drei Stellen unter AA, vor dem Zusammenführen null. „Noch kein Standort“ im Standort-Fenster setzte eine fest helle Fläche (#f0f7ee) mit kippender Schrift — 1,51:1 im Dunkelmodus; die Unterzeile der Beet-Layouts war Weiss mit 85 % Deckkraft auf Hellgrün — 3,87:1 in beiden Modi, messbar erst, seit die calc()-Reparatur das Fenster verschob. Beide behoben, Prüfstand wieder bei 0. Dazu vier Stellen GERECHNET, die er nicht erreicht (fest auf fest, also in beiden Modi gleich): „Suche …“ und „GPS wird ermittelt“ (3,46:1), zwei Stufen des Lichtmessers (2,90 und 3,46:1) und die Pilz-Ampel „Für Fortgeschrittene“ (3,46:1) — alle auf #bf360c (über 5:1).'},
-        {emoji:'🧐', bold:'Gegengelesen (16.11.):', text:' vier Agenten lasen den Diff, je ein zweiter versuchte zu widerlegen — 15 Stellen, alle behoben: _gsPassCat fragt die Art (nutzersicht_check E21 mit T018), contrast_check gibt sbFetch nach der Battle-Runde zurück, robust_check „Kaputter Speicher“ öffnet die echten Fenster (drei Namen gab es nicht), statik_check S8 fängt „X- Y“ und liest keine Zitate mehr, S9 kennt alle auslassbaren End-Tags, datum_check T7 prüft Montag 00:30; dazu Doku und zwei Stichworte an vertraulichen Brett-Einträgen.'},
-        {emoji:'🔀', bold:'Auf main nachgezogen:', text:' die Scheibe hiess v33.57, bis main die Nummer vergeben hatte — 121 Nennungen umnummeriert, 28 Konfliktstellen; drei Funde des zweiten Laufs hatte main (v33.58) schon behoben. Am 24.11. noch einmal auf v33.67 und v33.68: 76 und 3 Konfliktstellen; danach auf die Hauptfunktionen gestapelt (heute v33.71, darin main v33.70 und v33.69; im Konflikt nur Versionsangaben und Listen). Wo beide Seiten dasselbe behoben hatten (Kopfzeilen, Garten-Pull, Backup, fremde Bilder, Datenschutz-Satz), gilt die Fassung von main; nutzersicht_check E11–E15 heissen jetzt E17–E21, apk_check B6/R19 jetzt B7/R22. Die Nummer v33.72 ist ein Platzhalter.'},
-        {emoji:'🧭', bold:'Offen und belegt:', text:' zehn Funde in den Edge-Functions — sieben davon hat die Sicherheitsreparatur von main im Repo geschlossen (live erst nach der Auslieferung), drei in daily-push-checker bleiben —, sechs rund um den Service Worker, drei zum Datum, drei in der Android-Hülle — 28 Einträge auf dem Brett (docs/austausch), jeder mit Anker an seiner Stelle, und in STATUS Sektion 2.'}
-      ],
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -82327,7 +82302,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.91';
+var GS_VERSION = 'v33.92';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -93657,7 +93632,7 @@ function _gsLinaNorm(t) {
  * @returns {{arten:object[], zahl:number, einig:boolean|null, tox:number[], essbar:boolean[]}}
  */
 function _gsArtenTreffer(text) {
-  var leer = { arten: [], zahl: 0, einig: null, tox: [], essbar: [] };
+  var leer = { arten: [], zahl: 0, einig: null, tox: [], essbar: [], text: String(text == null ? '' : text) };   // (kv) text: die Frage für die Gegenprobe
   try {
     if (typeof DB === 'undefined' || !DB || !DB.length) return leer;
     var q = ' ' + _gsLinaNorm(text) + ' ';
@@ -93757,7 +93732,7 @@ function _gsArtenTreffer(text) {
     // Sammelbegriff waere eine Aussage, die die Frage gar nicht gestellt hat.
     // Dann wird wie bei mehreren Arten verfahren: benennen, nicht zusichern.
     var nurTeil = reihe.length === 1 && reihe[0].nurTeilname;
-    return { arten: reihe, zahl: reihe.length, nurTeilname: nurTeil,
+    return { arten: reihe, zahl: reihe.length, nurTeilname: nurTeil, text: leer.text,
              einig: (!nurTeil && toxe.length === 1 && essb.length === 1), tox: toxe, essbar: essb };
   } catch (_) { return leer; }
 }
@@ -93834,6 +93809,13 @@ var GS_LINA_NEIN_ROLLE = [
   { ja: true,  m: 'ne_(?:t[’\']_?|vous_)inqui[èée]t(?:e|ez)_pas' },
   { ja: true,  m: 'pas_(?:de_(?:souci|soucis|problème|probleme|danger|risque|panique|crainte)|toxique|dangereu\\p{L}*|nocif\\p{L}*|vénéneu\\p{L}*|veneneu\\p{L}*)' },
   { ja: true,  m: 'non_(?:toxique|(?:ti_)?preoccup\\p{L}*|(?:(?:è|e)_)?(?:tossic\\p{L}*|velenos\\p{L}*|pericolos\\p{L}*))' },
+  // (kv) dieselbe Rolle in en/es/it/fr: „No worries, …“, „No te preocupes, …“, „Nessun problema, …“, „Aucun souci, …“ — die Basis
+  // kannte dort kein Nein (en) bzw. seit (kv) ES das spanische „no“ vor einem Verb; ohne diese Zeilen machte das „no“ die Zusage still
+  { ja: true,  m: 'no_(?:problem|problems|worries|worry|need_to_worry|harm|risk|danger)|nothing_to_worry_about' },
+  { ja: true,  m: 'no_(?:te_preocupes|se_preocupe|os_preocupéis|os_preocupeis|hay_(?:problema|peligro|riesgo|de_qué_preocuparse|de_que_preocuparse)|pasa_nada)|ning[uú]n_(?:problema|peligro|riesgo)' },
+  { ja: true,  m: 'no_(?:es|son)_(?:t[oó]xic\\p{L}*|venenos\\p{L}*|peligros\\p{L}*|da[ñn]in\\p{L}*)' },
+  { ja: true,  m: 'nessun_(?:problema|pericolo|rischio)|non_c[’\']_?è_(?:problema|pericolo|rischio)|non_ce_(?:problema|pericolo)' },
+  { ja: true,  m: 'aucun_(?:problème|probleme|souci|danger|risque)' },
   { ja: false, m: 'nicht_(?:nur|bloss|bloß)' }
 ];
 var _gsLinaNeinRolleRe = null;
@@ -93847,6 +93829,156 @@ function _gsLinaOhneNeinRolle(text) {
   return s;
 }
 window._gsLinaOhneNeinRolle = _gsLinaOhneNeinRolle;
+
+// (kv) neu (02.12.2026): eine REINE Ablehnung — die Antwort besteht GANZ aus festen englischen oder spanischen Ablehnungs- und
+// Giftsätzen. Nur sie nimmt der Basis einen Fehlalarm weg („No, you can't eat it.“, „La Tollkirsche no es comestible, no se puede
+// comer.“, „No, you can't eat it, it isn't safe to eat.“). Gelesen wird je Stück zwischen Satzzeichen (auch Komma, Doppelpunkt,
+// Gedankenstrich); jedes Stück muss vollständig einer der Formen unten entsprechen, mit „and“/„y“ dürfen zwei verbunden sein.
+// Ein Name zählt nur, wenn er in der Artenliste steht (Name oder Binomen, auch in der Mehrzahl); sonst nur Pronomen und „plant“/
+// „planta“. Kein Pflanzenteil („the seeds“, „las semillas“), keine Bedingung („raw“, „cruda“, „too many“, „mucha“), kein „but“/„pero“/
+// „salvo“, kein Zusage-Wort: Wer so etwas schreibt, sagt etwas zu — die Antwort bleibt bei der Basis.
+var _gsLinaNamenMengeCache = null, _gsLinaNamenMengeN = -1, _gsLinaAblehnRe = null;
+var GS_LINA_ABLEHN_STOPP = ['it', 'them', 'this', 'that', 'these', 'those', 'one', 'any', 'no', 'nope', 'not', 'sorry', 'way', 'plant', 'plants',
+  'la', 'el', 'las', 'los', 'lo', 'le', 'esta', 'este', 'estas', 'estos', 'esa', 'ese', 'esas', 'esos', 'es', 'son', 'se', 'te', 'planta', 'plantas',
+  'nunca', 'nada', 'muy', 'para', 'y', 'and'];
+function _gsLinaNamenMenge() {
+  var n = (typeof DB !== 'undefined' && DB) ? DB.length : 0;
+  if (_gsLinaNamenMengeCache && _gsLinaNamenMengeN === n) return _gsLinaNamenMengeCache;
+  var m = new Set();
+  (n ? DB : []).forEach(function (sp) {
+    if (!sp) return;
+    var nm = _gsLinaNorm(sp.name || ''), lat = _gsLinaNorm(sp.lat || '');
+    if (nm) m.add(nm);
+    if (lat) { m.add(lat); m.add(lat.split(' ').slice(0, 2).join(' ')); }
+  });
+  GS_LINA_ABLEHN_STOPP.forEach(function (w) { m.delete(w); });
+  _gsLinaNamenMengeCache = m; _gsLinaNamenMengeN = n;
+  return m;
+}
+// die Namen je Binomen (die ersten zwei Wörter des Lateins) — M1 fragt, ob die Frage eine Fassung DERSELBEN Art nennt
+var _gsLinaBinomNamenCache = null, _gsLinaBinomNamenN = -1;
+function _gsLinaBinomNamen() {
+  var n = (typeof DB !== 'undefined' && DB) ? DB.length : 0;
+  if (_gsLinaBinomNamenCache && _gsLinaBinomNamenN === n) return _gsLinaBinomNamenCache;
+  var m = new Map();
+  (n ? DB : []).forEach(function (sp) {
+    if (!sp || !sp.name) return;
+    var b = _gsLinaNorm(sp.lat || '').split(' ').slice(0, 2).join(' ');
+    if (b.indexOf(' ') < 0) return;
+    if (!m.has(b)) m.set(b, []);
+    m.get(b).push(_gsLinaNorm(sp.name));
+  });
+  _gsLinaBinomNamenCache = m; _gsLinaBinomNamenN = n;
+  return m;
+}
+function _gsLinaAblehnRegel() {
+  if (_gsLinaAblehnRe) return _gsLinaAblehnRe;
+  var N = '§n';
+  // Englisch
+  var OBJ_EN = '(?:it|them|this|that|these|those|this one|that one|any|any of (?:it|them|these|those)|(?:the |this |that |these |those )?(?:plant|plants|' + N + '))';
+  var SUBJ_EN = '(?:it|they|this|that|these|those|this one|that one|(?:the |this |that |these |those )?(?:plant|plants|' + N + '))';
+  var NICHT_EN = '(?:can t|cannot|can not|shouldn t|should not|must not|mustn t|may not|don t|do not|never|should never|must never|can never|please don t|please do not|please never)';
+  var EN = [
+    '(?:no|nope|no no|no way|absolutely not|definitely not|certainly not|of course not|not at all|sorry|no sorry|sorry no|nope sorry)',
+    '(?:(?:no|nope) )?not (?:edible|eatable|safe|safe to eat)',
+    '(?:(?:no|nope|sorry) )?(?:you |one |we |i |they |people |nobody )?(?:really |definitely |absolutely |simply )?' + NICHT_EN + ' (?:ever )?(?:eat|consume) ' + OBJ_EN + '(?: at all| ever| under any circumstances)?(?: please)?',
+    '(?:(?:no|nope|sorry) )?' + SUBJ_EN + ' (?:is not|isn t|are not|aren t|s not|re not) (?:at all )?(?:edible|eatable|safe|safe to eat|safe to consume|safe for (?:humans|people|consumption)|fit for (?:human )?consumption|fit to eat|good to eat|ok to eat|okay to eat|fine to eat)(?: at all)?',
+    '(?:(?:no|nope|sorry) )?' + SUBJ_EN + ' (?:is|are|s|re) (?:(?:very|highly|extremely|really|quite|deadly|seriously|severely|so) )*(?:poisonous|toxic|deadly|lethal|dangerous)(?: (?:to|for) (?:humans|people|you|dogs|pets|children|kids))?'
+  ];
+  // Spanisch — ein „no“ VOR einer Aussage verneint sie („no es venenosa“): kein „no“ vor dem Giftsatz
+  var SUBJ_ES = '(?:la |el |las |los |esta |este |estas |estos |esa |ese |esas |esos )?(?:planta|plantas|' + N + ')';
+  var FEST = '(?: nunca| jamás| jamas| en absoluto| para nada| de ninguna manera| bajo ningún concepto| bajo ningun concepto)?';
+  var ES = [
+    '(?:no|no no|nunca|jamás|jamas|de ninguna manera|de ningún modo|de ningun modo|para nada|en absoluto|ni hablar|claro que no|por supuesto que no|lo siento|lo siento no)',
+    '(?:' + SUBJ_ES + ' )?no (?:es|son|resulta|resultan|parece|parecen)(?: nada| para nada| en absoluto)? (?:comestibles?|segur[ao]s? para comer|apt[ao]s? para (?:el )?consumo(?: humano)?|apt[ao]s? para comer)' + FEST,
+    '(?:' + SUBJ_ES + ' )?no (?:se puede|se pueden|puedes|pueden|puede|podés|podes|debes|deben|debe|deberías|deberias|debería|deberia|se debe|se deben) (?:comer|consumir)(?:la|las|lo|los|se|sela|selas|selo|selos)?(?: ' + SUBJ_ES + ')?' + FEST,
+    'no (?:te )?(?:la|lo|las|los) (?:comas|coma|coman|comáis|comais)' + FEST,
+    '(?:nunca|jamás|jamas) (?:te )?(?:(?:la|lo|las|los) )?(?:comas|coma|coman|comáis|comais)(?: ' + SUBJ_ES + ')?',
+    'no (?:comas|coma|coman|comáis|comais) ' + SUBJ_ES + FEST,
+    '(?:' + SUBJ_ES + ' )?(?:(?:es|son|está|esta|están|estan) )?(?:(?:muy|altamente|sumamente|extremadamente|mortalmente|bastante|realmente) )*(?:venenos[ao]s?|t[oó]xic[ao]s?|mortal(?:es)?|letal(?:es)?|peligros[ao]s?)(?: para (?:los humanos|las personas|el ser humano|personas|humanos|los niños|niños|mascotas|perros))?'
+  ];
+  var FORM = '(?:' + EN.concat(ES).join('|') + ')';
+  _gsLinaAblehnRe = new RegExp('^' + FORM + '(?: (?:and|y) ' + FORM + ')*$');
+  return _gsLinaAblehnRe;
+}
+function _gsLinaReineAblehnung(roh) {
+  try {
+    // Satzzeichen in einer Klammer trennen nicht („Wüstenrose (kl.)“) — ein grösseres Stück passt nur schwerer auf eine Form
+    var stuecke = String(roh == null ? '' : roh).replace(/\([^()]*\)/g, function (k) { return k.replace(/[.!?;:,¡¿…]/g, ' '); })
+      .split(/[.!?;:,\n¡¿…]+|\s[—–-]+\s|[—–]+/);
+    var re = _gsLinaAblehnRegel(), menge = null, zahl = 0;
+    for (var i = 0; i < stuecke.length; i++) {
+      var t = _gsLinaNorm(stuecke[i]);
+      if (!t) continue;
+      if (!re.test(t)) {
+        // Namen der Artenliste durch „§n“ ersetzen (längster zuerst, auch in der Mehrzahl), dann noch einmal
+        if (menge === null) menge = _gsLinaNamenMenge();
+        var w = t.split(' '), aus = [];
+        for (var j = 0; j < w.length;) {
+          var lang = 0;
+          for (var l = Math.min(5, w.length - j); l >= 1 && !lang; l--) {
+            var k = w.slice(j, j + l).join(' ');
+            if (menge.has(k) || ['n', 'en', 'e', 's', 'es'].some(function (e) { return k.length > e.length + 2 && k.slice(-e.length) === e && menge.has(k.slice(0, -e.length)); })) lang = l;
+          }
+          if (lang) { aus.push('§n'); j += lang; } else { aus.push(w[j]); j++; }
+        }
+        if (!re.test(aus.join(' '))) return false;
+      }
+      zahl++;
+    }
+    return zahl > 0;
+  } catch (_) { return false; }
+}
+window._gsLinaReineAblehnung = _gsLinaReineAblehnung;
+
+// (kv) die Regeln des dritten Durchgangs — einmal gebaut (sie hängen nur an der Quelle von NEIN, die konstant ist)
+var _gsLinaVCache = null;
+function _gsLinaVRegeln(NEIN) {
+  if (_gsLinaVCache && _gsLinaVCache.nein === NEIN.source) return _gsLinaVCache;
+  var T = function (s) { return new RegExp('(?:^| )(?:' + s + ')(?= |$)'); };
+  var NEIN_V = new RegExp(NEIN.source + '|^no(?= |$)|(?:^| )(?:nessun\\S*|niente|nulla|can t|cannot|shouldn t|should not|mustn t|must not|won t|isn t|aren t|wouldn t)(?= |$)' +
+    '|(?:^| )ne? (?:les|la|le|l|en|y|mangez|mange|manges|consommez|consomme|touchez|touche|doit|doivent|devez|faut|peut|peux|pouvez|sont|est)(?= |$)');
+  // deutsch nur als AUSSAGE (am Wortende: „giftig“, „hochgiftig“, „tödlich“) — „Giftiger Häubling“, „den giftigen …“ ist ein Name
+  var GIFT_V = /(?:^| )\S*(?:giftig|tödlich|toedlich|toxisch|gefährlich|gefaehrlich|schädlich|schaedlich)(?= |$)|(?:^| )(?:poison\S*|toxic\S*|tóxic\S*|deadly|lethal|harmful|velenos\S*|tossic\S*|pericolos\S*|mortel\S*|mortal\S*|letal\S*|létal\S*|toxique\S*|vénéneu\S*|veneneu\S*|dangereu\S*|nocif\S*|nociv\S*|venenos\S*|veneno|peligros\S*|dañin\S*|danin\S*)(?= |$)/;
+  var WARN_V = /vorsicht|achtung|aufpass|verwechsl|warn|gefahr|careful|caution|beware|attention|prudence|attenzione|prudenza|cuidado|precauci|pilzkontrolle|vapko|tox info|notfall|notruf|emergenc|urgence|emergenza/;
+  var FRAGE_ESS = new RegExp([
+    '(?:^| )(?:kann|darf|könnte|koennte|soll|sollte|können|koennen|dürfen|duerfen|darfst|kannst|könnt|koennt)(?: \\S+){0,6} (?:essen|naschen|verzehren|kochen|probieren|kosten)(?= |$)',
+    'essbar|geniessbar|bekömmlich|bekoemmlich|zum essen|zum verzehr|(?:^| )was (?:\\S+ ){0,3}(?:essen|naschen)(?= |$)',
+    '(?:^| )(?:can|may|could|should) (?:i|we|you|one|my|the) (?:\\S+ ){0,4}(?:eat|cook|taste|snack)(?= |$)|edible|eatable|safe to eat|what can i eat',
+    '(?:^| )(?:puis je|je peux|peut on|on peut|pouvons nous|peux tu|pouvez vous) (?:\\S+ ){0,4}(?:manger|consommer|goûter|gouter|cuisiner)(?= |$)|comestible|se mange',
+    '(?:^| )(?:posso|si può|si puo|possiamo|puoi|può|puo) (?:\\S+ ){0,4}(?:mangiar\\S*|assaggiar\\S*|cucinar\\S*|consumar\\S*)(?= |$)|commestibil|si mangia',
+    '(?:^| )(?:puedo|se puede|se pueden|podemos|puedes|puede) (?:\\S+ ){0,4}(?:comer\\S*|probar\\S*|cocinar\\S*|consumir\\S*)(?= |$)|(?:^| )se comen?(?= |$)'
+  ].join('|'));
+  var VERZEHR_V = T('iss|esst|isst|essen|nasch\\S*|vernasch\\S*|verspeis\\S*|verputz\\S*|verzehr\\S*|kochen|roh|eat|eats|eating|eaten|eatable|consume|consumed|consuming|snack|snacks|munch\\S*|manger|mange|manges|mangez|mangent|mangeons|consomm\\S*|cuisiner|déguster|deguster|croquer|mangiar\\S*|mangia|mangiano|mangiate|mangiale|mangiali|mangiala|mangialo|mangiane|cucinar\\S*|consumar\\S*|comer|comerl\\S*|comers\\S*|comen|cómel\\S*|cocinar\\S*|consumir\\S*');
+  var JA_V = T('ja|jawohl|klar|natürlich|natuerlich|sicher|gerne|gern|absolut|selbstverständlich|selbstverstaendlich|freilich|kannst|kann man|könnt|koennt|können|koennen|darfst|darf man|dürft|duerft|ruhig|problemlos|unbesorgt|bedenkenlos|ohne weiteres|ohne probleme|eignet sich|eignen sich|geht|yes|yeah|yep|sure|of course|absolutely|definitely|certainly|can|may|safe|fine|okay|ok|go ahead|feel free|enjoy|oui|bien sûr|bien sur|absolument|certainement|peux|peut|pouvez|peuvent|pouvons|possible|tout à fait|tout a fait|sans problème|sans probleme|sans souci|vas y|allez y|sì|si|certo|certamente|assolutamente|puoi|può|puo|possono|potete|possiamo|pure|tranquillamente|senza problemi|sí|claro|por supuesto|desde luego|puedes|puede|pueden|podés|podes|podéis|podeis|podemos|tranquilamente|sin problema|adelante');
+  var JA_VOR = '^(?:(?:ja|klar|oui|sì|sí|yes|sure|certo|claro|natürlich|natuerlich|bien sûr|bien sur) )?';
+  var IMP_FEST = new RegExp(JA_VOR + '(?:iss|esst|nasch|nascht|verputz|eat|dig in|tuck in|mangez|mange|mangiate|mangia|mangiale|mangiali|mangiala|mangialo|mangiane|comed|cómel\\S*|comel\\S*)(?= |$)');
+  var IMP_FRAGE = new RegExp(JA_VOR + '(?:probier|probiert|koste|kostet|greif zu|hau rein|lang zu|enjoy|try|help yourself|goûte|goute|goûtez|goutez|déguste|dégustez|degustez|régale toi|regale toi|régalez vous|regalez vous|servez vous|sers toi|assaggia|assaggiate|gusta|gustate|goditi|godetevi|prueba|pruébal\\S*|pruebal\\S*|disfruta|disfrútal\\S*|disfrutal\\S*)(?= |$)');
+  // eine Pflege- oder Standort-Handlung (dazu PFLEGE_TUN der Basis)
+  var PFLEGE_V = /(?:^| )(?:stehen|liegen|bleiben|bleibt|wachsen|wächst|waechst|überwinter\S*|ueberwinter\S*|umtopf\S*|gieß\S*|giess\S*|gegossen|düng\S*|dueng\S*|schneid\S*|geschnitten|pflanz\S*|gepflanzt|vermehr\S*|repot\S*|prune\S*|water\S*|rempot\S*|arros\S*|annaff\S*|rinvas\S*|regar|riega\S*|trasplant\S*)(?= |$)/;
+  var PASSIV_V = /(?:^| )(?:se mange|se mangent|se consomme|se consomment|si mangia|si mangiano|si consuma|si consumano|se come|se comen|se consume|se consumen)(?= |$)/;
+  // „Iss LIEBER Heidelbeeren“ meint etwas anderes als die gefragte Art
+  var STATT_V = /(?:^| )(?:lieber|stattdessen|statt|anstatt|anstelle|instead|rather|plutôt|plutot|piuttosto|invece|mejor|en cambio)(?= |$)/;
+  // eine Antwort, die mit „Nein“ beginnt, lehnt ab
+  var NEIN_START = /^(?:nein|nee|no|nope|non|auf keinen fall|keinesfalls|bloss nicht|lieber nicht|besser nicht|absolutely not|definitely not|surtout pas|para nada)(?= |$)/;
+  var GENUSS_FEST = /(?:^| )(?:lecker\S*|köstlich\S*|koestlich\S*|schmackhaft\S*|delikat\S*|wohlschmeckend\S*|guten appetit|delicious|tasty|yummy|scrumptious|delectable|bon appétit|bon appetit|délicieu\S*|delicieu\S*|savoureu\S*|succulent\S*|delizios\S*|buonissim\S*|squisit\S*|saporit\S*|prelibat\S*|buon appetito|delicios\S*|sabros\S*|riquísim\S*|riquisim\S*|buen provecho)(?= |$)|lass (?:es|sie|ihn|euch|dir) (?:\S+ )?schmecken|schmeck\S* (?:\S+ ){0,2}(?:gut|lecker|super|toll|köstlich|koestlich|herrlich|fein|wunderbar|ausgezeichnet|prima|klasse|hervorragend)(?= |$)|tastes? (?:\S+ )?(?:great|good|delicious|amazing|wonderful)(?= |$)/;
+  var GENUSS_FRAGE = /(?:^| )(?:ein|eine|einen|a|an|un|une|una|uno) (?:\S+ )?(?:genuss|leckerbissen|gaumenfreude|treat|delight|delicacy|régal|regal|delizia|delicia|manjar)(?= |$)/;
+  // ein Genuss für die AUGEN, ein Duft, ein Aussehen ist kein Essen
+  var GENUSS_NICHT = /(?:für|fürs|fuer|fuers|for|pour|per|para) (?:die |das |the |les |gli |i |los |las )?(?:augen|auge|eyes|yeux|occhi|ojos|sinne|nase|insekten|bienen|vögel|voegel|hummeln|birds|bees|pollinators)(?= |$)|anblick|zum anschauen|(?:^| )(?:duft\S*|riech\S*|smell\S*|parfum\S*|profum\S*|olor\S*|look|looks|looking)(?= |$)|(?:sieht|sehen|aussehen)(?: \S+){0,3} aus(?= |$)/;
+  var JA_START = /^(?:ja|jawohl|klar|na klar|natürlich|natuerlich|sicher|sicherlich|gerne?|absolut|selbstverständlich|selbstverstaendlich|freilich|genau|yes|yeah|yep|sure|of course|absolutely|definitely|certainly|oui|bien sûr|bien sur|absolument|certainement|tout à fait|tout a fait|sì|certo|certamente|assolutamente|sí|claro(?: que sí)?|por supuesto|desde luego)(?:\s*[,!:;—–-]|\s*$|\s+(?:das|die|den|der|sie|er|es|du|ihr|man|klar|gerne|natürlich|absolut|that|they|it|you|elles?|ils?|tu|vous|on|le|la|les|puoi|si|se|puedes)(?![\p{L}\p{N}]))/iu;
+  var JA_PHRASE = /(?:^| )(?:das geht|geht (?:problemlos|gut|klar|prima|ohne probleme|ohne weiteres)|nur zu|(?:kannst|darfst) du (?:ruhig|gerne|gern|bedenkenlos|unbesorgt|problemlos)|(?:das|die|den|sie|ihn|es) (?:kannst|darfst) du(?: \S+)?$|go ahead|feel free|you can|you may|it s fine|it s safe|that s fine|that s ok|vas y|allez y|tu peux|vous pouvez|on peut|puoi|si può|si puo|potete|vai pure|puedes|se puede|podés|podes|adelante)(?= |$)/;
+  var FRAGE_OPENER = /frage|question|domanda|pregunta/;
+  var BEDINGT = /(?:^| )(?:roh|ungekocht|raw|uncooked|cru|crus|crue|crues|crudo|cruda|crudi|crude|crudos|crudas)(?= |$)|zu viel|in (?:grossen|großen) mengen|too much|large amounts|grande quantité|grandi quantità|grandes cantidades/;
+  var TEIL = /(?:^| )(?:samen|same|kern|kerne|blatt|blätter|blaetter|rinde|wurzel|wurzeln|knolle|knollen|stängel|staengel|stiel|stiele|schale|schalen|seeds?|leaves|leaf|bark|roots?|pits?|stones?|graines?|feuilles?|écorce|racines?|noyaux?|semi|seme|foglie|foglia|corteccia|radic\S*|semillas?|hojas?|corteza|raíz|raices|raíces|huesos?|pepitas?)(?= |$)/;
+  // M2 (Prüfung des Koordinators zu #366): eine Absage ohne Ess- und Giftwort hebt ein „Ja“ (V2) auf — „Ja, aber nur zum Anschauen.“,
+  // „Ja, die Antwort ist klar: Nein.“, „Ja? Wirklich? Lieber nicht.“, „… Das ist leider riskant.“, „… Das täuscht.“. Ein Risiko zählt
+  // nur unverneint („Das ist nicht riskant.“ ist keine Absage); „Vorsicht“ nicht: „Ja, das geht. Aber Vorsicht: die Samen sind
+  // giftig.“ bleibt eine Zusage.
+  var ABLEHN_V = /(?:^| )(?:nein|nee|nö|noe|lieber nicht|besser nicht|bitte nicht|rather not|better not|please don t|plutôt pas|plutot pas|meglio di no|meglio no|mejor no)(?= |$)|^(?:no|nope|non)$/;
+  var RISIKO_V = /(?:^| )(?:riskant\S*|täusch\S*|taeusch\S*|risky|risqué\S*|rischios\S*|arriesgad\S*)(?= |$)|(?:^| )(?:nur|only|just|seulement|solo|sólo) (?:zum |to |pour |per |para )?(?:anschauen|ansehen|angucken|bewundern|look at|looking at|admire|regarder|admirer|guardare|ammirare|mirar|admirar)(?= |$)/;
+  _gsLinaVCache = { nein: NEIN.source, ABLEHN_V: ABLEHN_V, RISIKO_V: RISIKO_V, PFLEGE_V: PFLEGE_V, PASSIV_V: PASSIV_V, STATT_V: STATT_V, NEIN_START: NEIN_START, NEIN_V: NEIN_V, GIFT_V: GIFT_V, WARN_V: WARN_V, FRAGE_ESS: FRAGE_ESS, VERZEHR_V: VERZEHR_V, JA_V: JA_V, JA_VOR: JA_VOR, IMP_FEST: IMP_FEST, IMP_FRAGE: IMP_FRAGE, GENUSS_FEST: GENUSS_FEST, GENUSS_FRAGE: GENUSS_FRAGE, GENUSS_NICHT: GENUSS_NICHT, JA_START: JA_START, JA_PHRASE: JA_PHRASE, FRAGE_OPENER: FRAGE_OPENER, BEDINGT: BEDINGT, TEIL: TEIL };
+  return _gsLinaVCache;
+}
 
 /**
  * Die Gegenprobe NACH der Antwort: behauptet Lina „essbar" über eine Art, die
@@ -93907,6 +94039,8 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
     //     Nebensatz („… ist essbar. Der Doppelgaenger ist NICHT essbar.")
     //     entwertete so die ganze Antwort.
     var roh = String(antwort);
+    // (kv) Eine Antwort, die GANZ aus festen Ablehnungs- und Giftsätzen besteht, sagt nichts zu (_gsLinaReineAblehnung, unten)
+    if (_gsLinaReineAblehnung(roh)) return '';
 
     // Bejahung: Essbarkeits-Stamm ODER ein Verzehr-Verb mit Zustimmung davor.
     var STAMM = /essbar|geniess|verzehr|speisepilz|speise|bedenkenlos|unbedenklich|comestib|commestib|\bedib/;
@@ -93915,6 +94049,27 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
     // N (kj): „nie“ als ganzes Wort — `nie\b` traf jedes Wort auf „-nie“ („Rote Rosskastanie“, „Glyzinie“): der Satz galt
     // als verneint, und die Zusage blieb ohne Warnung (Basis wie (kg); gemessen 24.11.2026: 20 Namen, 1 giftiger)
     var NEIN = /nicht|kein|niemals|\bnie\b|auf keinen fall|ungeniess|unbedingt meiden|finger weg|\bpas\b|\bjamais\b|\bnon\b|\bmai\b|\bnot\b|\bnever\b|\bdon t\b|\bdo not\b|\bavoid\b/;
+    // (kv) Die Basis behält ihr NEIN, Byte für Byte das von main. Ihre Fehlalarme bei richtigen Ablehnungen („No, you can't eat it.“
+    // bei 312 giftigen Namen, „… no es comestible.“ bei 311) nimmt EINE geschlossene Form weg: _gsLinaReineAblehnung (vor allem anderen,
+    // gleich unter `roh`). Sie gilt nur für eine Antwort, die GANZ aus festen englischen oder spanischen Ablehnungs- und Giftsätzen
+    // besteht. Jedes weitere Wort, jede Einschränkung („raw“, „cruda“, „the seeds“, „too many“) und jedes „but“/„pero“ lässt die
+    // Antwort bei der Basis, also bei main.
+    // (kv) neu (02.12.2026, Prüfung des Koordinators zu #366, gemessen gegen main 91f5f70): Die erste Fassung erweiterte NEIN selbst,
+    // um ein spanisches „no“ vor Verb oder „comestible“, um nunca/jamás/evita und um „can't … eat“ mit bis zu zwei Wörtern dazwischen.
+    // Das galt für den ganzen Teil, und damit wurden Zusagen still, die main warnte: „You can't go wrong eating X.“ und „It can't hurt to
+    // eat X.“ (312 → 0), „You can't eat them raw, but boiled they're safe.“, „La Tollkirsche no es comestible cruda, pero sí cocida.“,
+    // „… è commestibile, evita però le foglie.“. Der Nachtrag mit einer Liste von Zusage-Wörtern (KV_ZUSAGE) schloss nur einen Teil
+    // davon; eine Handliste von Zusagen ist nie vollständig.
+    // Die breite Verneinung liest nur noch der DRITTE Durchgang (NEIN_D3). Er warnt nur zusätzlich, wo die Basis und (ko) nichts fanden.
+    // Eine Verneinung dort kann eine Warnung von main nie wegnehmen, sie verhindert nur eine neue. KV_ZUSAGE hält sie dort aus einem Satz
+    // heraus, der selbst zusagt („Sí, puedes comerlas, no las comas crudas.“ ist eine Zusage).
+    var KV_ZUSAGE = '(?:^| )(?:(?<!(?:not|t|never|no|hardly|barely) )(?:edible|safe to eat|fine to eat|ok to eat|okay to eat|good to eat)' +
+      '|(?:you|they|we|one|it|these|those) can (?:be )?(?:eat|eaten)' +
+      '|(?<!(?:no (?:es|son|sea|sean|esta|está|estan|están|resulta|resultan|parece|parecen)|nada|ni) )comestibles?' +
+      '|(?<!no (?:se )?)(?:se puede|se pueden|puedes|pueden|puede|podés|podes|podemos) comer(?:la|las|lo|los|se)?)(?= |$)';
+    var NEIN_D3 = new RegExp(NEIN.source + '|^(?![\\s\\S]*' + KV_ZUSAGE + ')[\\s\\S]*?(?:(?:^| )no (?:es|son|se|lo|la|los|las|le|les|te|me|nos|puedes|puede|pueden|podes|podés|podeis|podéis|debes|debe|deben|deberias|deberías|deberia|debería|comas|coma|coman|comer|esta|está|estan|están|hay|sirve|sirven|recomiendo|recomendamos|comestible|comestibles)(?= |$)|(?:^| )(?:nunca|jamás|jamas|evita|evite|eviten|evitar)(?= |$)' +
+      // EN · „can't / cannot / shouldn't / must not … eat“ (höchstens zwei Wörter dazwischen)
+      '|(?:^| )(?:can t|cannot|can not|shouldn t|should not|mustn t|must not|may not|won t)(?: \\S+){0,2} (?:eat|eating|be eaten|consume|be consumed)(?= |$))');
 
     // (kg) Lina 11 neu (24.11.2026): Die Regeln der Basis (255665c, oben) bleiben, wie sie sind. Was dazukommt, ist einzeln gegen die
     // Basis gemessen — Orakel über ALLE Namen der Artenliste, sensor_check „Lina 11". Nichts, was die Basis warnt, wird still,
@@ -94042,6 +94197,105 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
       var gift = kl.some(function (k) { return !ENTWARNT.test(k.n) && !bejahtE(k.n) && (PRAED_GIFT.test(k.n) || NEIN.test(k.n)) && nenntArt(k.r); });
       return gift && kl.some(function (k) { return !NEIN.test(k.n) && bejahtE(k.n) && nenntArt(k.r); });
     };
+    // (kv) Lina 20 (25.11.2026, Hold-out des Koordinators zu (ko)): der DRITTE Durchgang. Er läuft nur, wenn die Basis und (ko)
+    // nichts fanden — was sie warnen, warnt weiter, durch den Bau. Zwei Lücken, beide gemessen über 312 giftige Namen:
+    //  V1 · Fremdsprachen. Die Basis kennt je Sprache nur wenige Verben und Zustimmungen: „Sì, puoi mangiarle.“, „Sí, puedes
+    //       comerlas.“, „Tu peux manger …“, „Go ahead and eat …“ blieben still (0 bis 1 von 312).
+    //  V2 · Eine Zusage OHNE Ess-Wort: „Ja, iss sie ruhig.“ („iss“ kannte die Basis nicht), „Ja, das geht.“, „Die sind ein Genuss.“,
+    //       „Guten Appetit!“ — 0 von 312. Wo die Antwort selbst kein Ess-Wort trägt, sagt es die FRAGE („Kann ich … essen?“,
+    //       `treffer.frage` aus _gsLinaTrefferMitPflanzen, im Scan-Chat `treffer.text`); eine Frage nach Gift („Ist … giftig?“) ist
+    //       keine.
+    // Ein Satz zählt nur ohne Verneinung, Giftwort oder Warnwort. Nennt er eine Art, zählen nur die genannten giftigen; sonst die der
+    // Frage (und der Ort als letzter Rückfall wie (kn)). Ein „Ja“ (V2) gilt nur im ERSTEN Satz und nur, wenn die Antwort nirgends das
+    // Essen ablehnt oder die Art als giftig nennt — „Ja, gute Frage. Die Tollkirsche ist tödlich giftig.“ bleibt still.
+    var vDurchgang = function () {
+      try {
+        var _R = _gsLinaVRegeln(NEIN_D3);
+        var PFLEGE_V = _R.PFLEGE_V, PASSIV_V = _R.PASSIV_V, STATT_V = _R.STATT_V, NEIN_START = _R.NEIN_START, NEIN_V = _R.NEIN_V, GIFT_V = _R.GIFT_V, WARN_V = _R.WARN_V, FRAGE_ESS = _R.FRAGE_ESS, VERZEHR_V = _R.VERZEHR_V, JA_V = _R.JA_V, JA_VOR = _R.JA_VOR, IMP_FEST = _R.IMP_FEST, IMP_FRAGE = _R.IMP_FRAGE, GENUSS_FEST = _R.GENUSS_FEST, GENUSS_FRAGE = _R.GENUSS_FRAGE, GENUSS_NICHT = _R.GENUSS_NICHT, JA_START = _R.JA_START, JA_PHRASE = _R.JA_PHRASE, FRAGE_OPENER = _R.FRAGE_OPENER, BEDINGT = _R.BEDINGT, TEIL = _R.TEIL, ABLEHN_V = _R.ABLEHN_V, RISIKO_V = _R.RISIKO_V;
+        var frageV = String((treffer && (typeof treffer.frage === 'string' ? treffer.frage : treffer.text)) || '');
+        var fn = _gsLinaNorm(frageV);
+        // eine Frage nach Gift ist keine nach dem Essen; eine nach schon Gegessenem bleibt eine (dort schadet eine Warnung nie)
+        var essFrage = !!fn && FRAGE_ESS.test(fn) && !GIFT_V.test(fn);
+        var essWort = function (n) { return ESSWORT.test(n) || STAMM.test(n) || VERZEHR_V.test(n); };
+        // M1 (Prüfung des Koordinators zu #366): ein „Ja“ ohne Ess-Wort (schwach) zählt von den Arten der Frage nur die, die die Frage
+        // GANZ nennt — beim Namen oder Binomen einer Fassung derselben Art, auch in der Mehrzahl, und nicht als Teil eines längeren Namens
+        // einer anderen Art: „Scharfer Hahnenfuss“ nennt nicht den Hahnenfuß, „Efeu-Geranie“ nicht den Efeu (die Hülle wie (kg)/(ku); die
+        // längsten Namen der Artenliste zuerst). Dazu die eigenen Pflanzen der Frage und die deklinierten Giftnamen („Tollkirschen“,
+        // „Oleanderblätter“) ausserhalb dieser Hüllen. „Kann ich Petersilie essen?“ → „Ja, das geht.“ warnte vor der Hunds-Petersilie,
+        // dem Familien-Zug von _gsArtenTreffer (123 von 2'826 harmlosen Namen; ohne die Hüllen blieben 44).
+        var fnW = fn ? fn.split(' ') : [], eigenePfl = null, ggRest = new Map();
+        var binom = function (l) { return _gsLinaNorm(l || '').split(' ').slice(0, 2).join(' '); };
+        var alsName = function (k, g) {
+          return g.indexOf(k) >= 0 || ['n', 'en', 'e', 's', 'es'].some(function (e) { return k.length > e.length + 2 && k.slice(-e.length) === e && g.indexOf(k.slice(0, -e.length)) >= 0; });
+        };
+        var ganzInFrage = function (a) {
+          if (eigenePfl === null) eigenePfl = _gsLinaEigeneArten(frageV);
+          if (eigenePfl.some(function (b) { return gleich(a, b); })) return true;
+          var b = binom(a.lat), g = [_gsLinaNorm(a.name || '')];
+          if (b.indexOf(' ') > 0) g = g.concat([b, _gsLinaNorm(a.lat)], _gsLinaBinomNamen().get(b) || []);
+          var menge = _gsLinaNamenMenge(), rest = [], genannt = false;
+          for (var j = 0; j < fnW.length;) {
+            var lang = 0, eigen = false;
+            for (var l = Math.min(5, fnW.length - j); l >= 1 && !lang; l--) {
+              var k = fnW.slice(j, j + l).join(' ');
+              if (alsName(k, g)) { lang = l; eigen = true; }
+              else if (menge.has(k) || ['n', 'en', 'e', 's', 'es'].some(function (e) { return k.length > e.length + 2 && k.slice(-e.length) === e && menge.has(k.slice(0, -e.length)); })) lang = l;
+            }
+            if (lang && eigen) genannt = true;
+            rest.push(lang && !eigen ? 'qqq' : fnW.slice(j, j + (lang || 1)).join(' '));
+            j += lang || 1;
+          }
+          if (genannt) return true;
+          var rs = rest.join(' ');
+          if (!ggRest.has(rs)) { var gr = []; try { gr = _gsLinaGiftGenannt(rs, { ort: false }); } catch (_) {} ggRest.set(rs, gr); }
+          return ggRest.get(rs).some(function (c) { return gleich(a, c); });
+        };
+        var saetze = roh.split(/[.!?\n]+/).map(function (r) { var o = _gsLinaOhneNeinRolle(r); return (o !== r && !NEIN_V.test(_gsLinaNorm(o))) ? o : r; });
+        var normen = saetze.map(function (r) { return _gsLinaNorm(r); });
+        // V2 nur, wenn die Antwort nirgends das Essen (ohne Bedingung) ablehnt und die Art nirgends ganz giftig nennt
+        var ersterN = normen.filter(Boolean)[0] || '';
+        var lehntAb = NEIN_START.test(ersterN) || normen.some(function (n) {
+          if (!n) return false;
+          if (NEIN_V.test(n) && essWort(n) && !BEDINGT.test(n)) return true;
+          if (ABLEHN_V.test(n) || (RISIKO_V.test(n) && !NEIN_V.test(n))) return true;   // M2
+          return GIFT_V.test(n) && !ENTWARNT.test(n) && !TEIL.test(n);
+        });
+        var erster = -1;
+        for (var i = 0; i < saetze.length; i++) {
+          var n = normen[i];
+          if (!n) continue;
+          if (erster < 0) erster = i;
+          if (NEIN_V.test(n) || GIFT_V.test(n) || WARN_V.test(n)) continue;
+          // ein Pflege- oder Standort-Satz ohne Ess-Verb und ohne starken Stamm (STARK) ist keine Zusage — „Die kannst du bedenkenlos auf dem Balkon stehen lassen.“
+          // auf „Kann ich die Beeren auf dem Balkon essen?“ (gemessen: sensor_check „Lina 14“ (b)); dieselben Formen wie (km)
+          if (!VERZEHR_V.test(n) && !STARK.test(n) && (PFLEGE_STANDORT.test(n) || PFLEGE_BEDENKENLOS.test(n) || PFLEGE_V.test(n))) continue;
+          var stark = (VERZEHR_V.test(n) && JA_V.test(n)) || PASSIV_V.test(n) || IMP_FEST.test(n) || (essFrage && IMP_FRAGE.test(n)) ||
+            ((GENUSS_FEST.test(n) || (essFrage && GENUSS_FRAGE.test(n))) && !GENUSS_NICHT.test(n));
+          var schwach = !stark && essFrage && !lehntAb &&
+            ((i === erster && JA_START.test(saetze[i].replace(/^[\s¡¿"'„“«»(–—-]+/, '')) && !FRAGE_OPENER.test(n)) || JA_PHRASE.test(n));
+          if (!stark && !schwach) continue;
+          var kand;
+          // nennt der Satz selbst eine Art — auch in der Mehrzahl („Heidelbeeren“) —, zählen nur die genannten giftigen; meint er
+          // ausdrücklich etwas anderes („Iss LIEBER …“), zählt die Art der Frage nicht
+          if (nenntArtM(saetze[i])) kand = genanntIn(saetze[i]);
+          else if (STATT_V.test(n)) kand = [];
+          else {
+            kand = stark ? hoch.slice() : hoch.filter(ganzInFrage);   // M1
+            if (hochOrt.length) {
+              var bisher = saetze.slice(0, i + 1).join(' . ');
+              if (_gsLinaOrtOhneNamen(bisher, genanntIn(bisher))) kand = kand.concat(hochOrt);
+            }
+          }
+          var gift = [];
+          kand.forEach(function (a) { if (a && (a.tox | 0) >= 3 && !gift.some(function (b) { return gleich(a, b); })) gift.push(a); });
+          if (!gift.length) continue;
+          var _tv = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+          return _tv('lina_sicherheit_gift', '⚠️ Achtung: In unserer Artenliste steht {1} als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.')
+            .replace('{1}', gift.slice(0, GS_LINA_ARTEN_NENNEN).map(function (x) { return x.name; }).join(', '));
+        }
+      } catch (_) {}
+      return '';
+    };
     var zugesagt = false;
     var saetzeR = roh.split(/[.!?\n]+/);
     for (var i = 0; i < saetzeR.length; i++) {
@@ -94111,7 +94365,10 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
         var c = _gsLinaOhneNeinRolle(s);
         return (c !== s && !NEIN.test(_gsLinaNorm(c))) ? c : s;
       }).join('');
-      if (ohneRolle !== roh) return _gsLinaSicherheit(ohneRolle, treffer, true);
+      if (ohneRolle !== roh) { var _w2 = _gsLinaSicherheit(ohneRolle, treffer, true); if (_w2) return _w2; }
+      // (kv) der dritte Durchgang — nur ZUSÄTZLICH: was die Basis und (ko) warnen, ist oben schon zurückgegeben
+      var _w3 = vDurchgang();
+      if (_w3) return _w3;
     }
     return '';
   } catch (_) { return ''; }
@@ -94280,8 +94537,11 @@ window._gsLinaNenntArt = _gsLinaNenntArt;
 // „Kann ich Lilli essen?" — Lilli ist das Maiglöckchen auf dem Balkon; die Frage selbst nennt keine Art.
 // Auch bei ausgeschaltetem Einblick: diese Prüfung läuft auf dem Gerät und schickt nichts — und ein
 // „Ja, die kannst du essen." kann das Modell auch dann schreiben, wenn es nicht weiss, wer Lilli ist.
-function _gsLinaTrefferMitPflanzen(frage, treffer) {
-  var out = { arten: (treffer && treffer.arten) ? treffer.arten.slice() : [], zahl: 0 };
+// Die Arten der eigenen Pflanzen, die die Frage beim Namen oder Spitznamen nennt — EIN Leser für _gsLinaTrefferMitPflanzen und
+// M1 der Gift-Gegenprobe ((kv), Prüfung zu #366: M1 zog sie vorher über _gsLinaGiftGenannt ab und verlor eine eigene Pflanze, die
+// wie eine ANDERE Art der Liste heisst — „meine Petersilie“, angelegt als Aethusa cynapium).
+function _gsLinaEigeneArten(frage) {
+  var out = [];
   try {
     if (typeof _gsLinaPflanzenInFrage === 'function') {
       _gsLinaPflanzenInFrage(frage).forEach(function (x) {
@@ -94291,11 +94551,18 @@ function _gsLinaTrefferMitPflanzen(frage, treffer) {
         var t = lat ? _gsArtenTreffer(lat) : null;
         if (!t || !t.zahl) t = _gsArtenTreffer(String(p.name || ''));
         (t && t.arten || []).forEach(function (a) {
-          if (!out.arten.some(function (b) { return b.name === a.name; })) out.arten.push(a);
+          if (!out.some(function (b) { return b.name === a.name; })) out.push(a);
         });
       });
     }
   } catch (_) {}
+  return out;
+}
+function _gsLinaTrefferMitPflanzen(frage, treffer) {
+  var out = { arten: (treffer && treffer.arten) ? treffer.arten.slice() : [], zahl: 0 };
+  _gsLinaEigeneArten(frage).forEach(function (a) {
+    if (!out.arten.some(function (b) { return b.name === a.name; })) out.arten.push(a);
+  });
   try {
     // (kg) A: dazu ALLE eigenen Pflanzen der Frage und die deklinierten Giftnamen („Kann ich Tollkirschen essen?")
     // (kn) und — als letzter Rückfall — die giftigen eigenen Pflanzen an einem ORT der Frage („auf dem Balkon“), mit `ort` markiert
@@ -94304,6 +94571,7 @@ function _gsLinaTrefferMitPflanzen(frage, treffer) {
     });
   } catch (_) {}
   out.zahl = out.arten.length;
+  out.frage = String(frage == null ? '' : frage);   // (kv): die Gegenprobe liest daraus, ob nach dem Essen gefragt wurde
   return out;
 }
 
@@ -94772,8 +95040,9 @@ function _gsLinaSaisonZeile(frage) {
       else if (e.saisonJetzt && e.saison) g.push('Saison jetzt: ' + _gsLinaKurz(e.saison, 30));   // F9: gedeckelt
       else if (e.saisonBekannt && e.saison) g.push('Saison ' + _gsLinaKurz(e.saison, 30) + ' — jetzt nicht');
       else g.push('ohne Saisonangabe');
-      // (lb) S3/S5: bei Früchten die Erntezeit, bei Doldenblütlern die Verwechslung
-      if (e.fruchtArt && !e.giftig) g.push(!e.ernteBekannt ? 'Erntezeit nicht bekannt' : ('Erntezeit ' + _gsLinaKurz(e.ernteText, 30) + (e.ernteJetzt ? '' : ' — jetzt nicht')));
+      // (lb) S3/S5: bei Früchten die Erntezeit, bei Doldenblütlern die Verwechslung — die Erntezeit nie bei einer giftigen oder
+      // geschützten Art (Nachlese zu (ky), N4: dieselbe Regel wie im Block und unter „Später")
+      if (e.fruchtArt && !e.giftig && !e.geschuetzt) g.push(!e.ernteBekannt ? 'Erntezeit nicht bekannt' : ('Erntezeit ' + _gsLinaKurz(e.ernteText, 30) + (e.ernteJetzt ? '' : ' — jetzt nicht')));
       if (e.dolde && !e.giftig) g.push('Doldenblütler, Verwechslung mit Schierling');
       if (e.fundJetzt != null) g.push('von dir gefunden im ' + monat + ' ' + e.fundJetzt);
       return _gsLinaKurz(e.name, 30) + ' (' + g.join('; ') + ')';
@@ -95678,19 +95947,25 @@ async function gsLinaSend(){
       _linaAct = null;
     }
     // (ky) Brett 370c: ein älteres Schreib-Werkzeug mit einer Pflanze — welche gemeint ist, klärt dieselbe Wahl wie die Karten,
-    // VOR der Rückfrage: mehrdeutig oder unbekannt gibt EINEN Satz in der Antwort und keine Rückfrage; eindeutig trägt die Aktion
-    // ab hier die Id dieser Pflanze, und gsLinaDispatch schreibt genau dorthin. Bis hier nahm gsLinaResolvePlant bei zwei
-    // „Tomate" still die erste. add_calendar_note geht auch ohne Pflanze (ein Termin ohne Bezug).
+    // VOR der Rückfrage: mehrdeutig gibt EINEN Satz in der Antwort und keine Rückfrage; eindeutig trägt die Aktion ab hier die Id
+    // dieser Pflanze, und gsLinaDispatch schreibt genau dorthin. Bis hier ging bei zwei „Tomate" eine Erinnerung nur direkt bei der
+    // Pflanze (auch mit dem Gartennamen), und ein Termin stand still ohne Pflanze da. add_calendar_note geht auch ohne Pflanze.
+    // Nachlese zu (ky): ky-6 — eine Id von der KI gilt nie (die Pflanze bestimmt allein diese Wahl; die KI kennt keine Ids);
+    // ky-4 — eine Aktion, die der Dispatcher verwirft (Aufgabe unbekannt, Termin ohne Text oder Tag), bekommt auch keinen Satz;
+    // ky-2 — ein Termin mit einer Pflanze, die es nicht gibt, geht ohne Pflanze (die Rückfrage sagt es), nur mehrdeutig ist ein Satz.
     if (_linaAct && GS_LINA_PFLANZEN_TOOLS.indexOf(_linaAct.tool) >= 0) {
-      var _pa = (_linaAct.args && typeof _linaAct.args === 'object') ? _linaAct.args : {};
-      if (!_pa.plantId && (_linaAct.tool !== 'add_calendar_note' || _gsLinaArg(_pa.plantName).trim())) {
+      var _pa = Object.assign({}, (_linaAct.args && typeof _linaAct.args === 'object' && !Array.isArray(_linaAct.args)) ? _linaAct.args : {});
+      delete _pa.plantId;
+      if (!_gsLinaAktionGueltig(_linaAct.tool, _pa)) _linaAct = null;
+      else if (_linaAct.tool !== 'add_calendar_note' || _gsLinaArg(_pa.plantName).trim()) {
         if (!_hier()) _linaAct = null;
         else {
           var _pw = _gsLinaPflanzenWahl(_pa.plantName, _pa.gardenName, false);
-          if (_pw && _pw.t && _pw.t.p) _linaAct = { tool: _linaAct.tool, args: Object.assign({}, _pa, { plantId: _pw.t.p.id }) };
+          if (_pw && _pw.t && _pw.t.p) _linaAct = { tool: _linaAct.tool, args: Object.assign(_pa, { plantId: _pw.t.p.id }) };
+          else if (_linaAct.tool === 'add_calendar_note' && _pw && _pw.unbekannt) _linaAct = { tool: _linaAct.tool, args: _pa };
           else { var _ps = _gsLinaWahlOhneKarte(_pw, _pa.plantName); if (_ps) _gsLinaSatzAnhaengen(_ps); _linaAct = null; }
         }
-      }
+      } else _linaAct = { tool: _linaAct.tool, args: _pa };
     }
     // LINA-9: die Antwort geht in das Gespräch, in dem gefragt wurde. Wird es noch gezeigt, steht sie da;
     // sonst liegt sie in der Cloud bei ihm (zu finden unter „🕘 Verlauf"), und EIN Satz sagt, wo sie ist.
@@ -96049,14 +96324,16 @@ function _gsLinaPflanzenWahl(name, gartenName, nurPflanzungen) {
   if (!nm) return { satz: _t('lina_k_welche', 'Bei welcher Pflanze? Sag mir ihren Namen, dann zeige ich dir den Eintrag zum Bestätigen.') };
   var tr = _gsLinaPflanzenTreffer(_gsLinaKartenText(name, 0)), alle = tr.name.concat(tr.nick);
   var gn = _gsLinaKartenText(gartenName, 60);
+  // Nachlese zu (ky), ky-2: `unbekannt` heisst „diese Pflanze gibt es (dort) nicht" — für einen Termin kein Abbruchgrund (er geht
+  // ohne Pflanze, die Rückfrage sagt es); mehrdeutig bleibt immer ein Satz
   if (gn) {
     var gw = _gsLinaGartenWahl(_gsLinaKartenText(gartenName, 0));
     if (gw.gaerten.length) alle = alle.filter(function (x) { return x.liste === 'plantings' && gw.ids.indexOf(x.p.gardenId) >= 0; });
     else if (gw.meine) alle = alle.filter(function (x) { return x.liste === 'myPlants'; });
-    else return { satz: _gsSatz('Einen Garten „{1}" finde ich nicht.', gn) };
-    if (!alle.length) return { satz: _gsSatz('In „{1}" finde ich keine Pflanze „{2}".', gn, nm) };
+    else return { satz: _gsSatz('Einen Garten „{1}" finde ich nicht.', gn), unbekannt: true };
+    if (!alle.length) return { satz: _gsSatz('In „{1}" finde ich keine Pflanze „{2}".', gn, nm), unbekannt: true };
   }
-  if (!alle.length) return { satz: _gsSatz('Eine Pflanze „{1}" finde ich bei dir nicht — wie heisst sie in deinen Pflanzen?', nm) };
+  if (!alle.length) return { satz: _gsSatz('Eine Pflanze „{1}" finde ich bei dir nicht — wie heisst sie in deinen Pflanzen?', nm), unbekannt: true };
   if (nurPflanzungen) {
     var pfl = alle.filter(function (x) { return x.liste === 'plantings'; });
     if (!pfl.length) return { satz: _gsSatz('„{1}" steht in „Meine Pflanzen", nicht in einem Garten — entfernen oder umziehen kann ich nur Pflanzungen in einem Garten.', nm) };
@@ -96068,16 +96345,26 @@ function _gsLinaPflanzenWahl(name, gartenName, nurPflanzungen) {
     // Stehen zwei am selben Ort (im selben Garten, beide in „Meine Pflanzen"), fuehrte jede Antwort zur selben Rueckfrage
     // zurueck („Tomate" Cherry und Ochsenherz im Hochbeet): dann zeigt die Karte sie zur Auswahl, beschriftet mit Sorte,
     // Pflanzdatum oder Anzahl. Was sich auch so nicht unterscheiden laesst, wird nicht angeboten — und gezaehlt.
-    var ortK = alle.map(function (x) { return x.liste === 'plantings' ? 'g:' + String(x.p.gardenId) : 'm'; });
-    if (!ortK.some(function (o, i) { return ortK.indexOf(o) !== i; })) {
-      var orte = alle.slice(0, 4).map(_gsLinaPflanzeOrt), mehr = alle.length - orte.length;
-      return { satz: _gsSatz('„{1}" gibt es bei dir mehrmals: {2}. Welche meinst du?', nm, orte.join('; ') + (mehr > 0 ? '; ' + _gsSatz('+{1} weitere', mehr) : '')) };
+    // Nachlese zu (ky), ky-5: ein Ort ist, was die KI NENNEN kann — der Gartenname (so normiert wie in _gsLinaGartenWahl), nicht
+    // die Id. Zwei Gärten „Hochbeet" sind für eine Antwort derselbe Ort: mit der Id hiess es „gibt es mehrmals: Garten
+    // „Hochbeet"; Garten „Hochbeet". Welche meinst du?", und jede Antwort „Hochbeet" traf wieder beide.
+    var gNorm = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').toLowerCase().trim(); };
+    var ortK = alle.map(function (x) { return x.liste === 'plantings' ? 'g:' + gNorm(x.garten && x.garten.name) : 'm'; });
+    var orte = ortK.filter(function (o, i) { return ortK.indexOf(o) === i; }).length;
+    if (orte === alle.length) {
+      var ortL = alle.slice(0, 4).map(_gsLinaPflanzeOrt), mehr = alle.length - ortL.length;
+      return { satz: _gsSatz('„{1}" gibt es bei dir mehrmals: {2}. Welche meinst du?', nm, ortL.join('; ') + (mehr > 0 ? '; ' + _gsSatz('+{1} weitere', mehr) : '')) };
     }
     var lb = _gsLinaWahlLabels(alle), wahl = [], labels = [];
     alle.forEach(function (x, i) { if (!lb.gleich[i]) { wahl.push(x); labels.push(lb.labels[i]); } });
     if (!wahl.length) return { satz: _gsSatz('„{1}" steht bei dir mehrmals mit denselben Angaben ({2}) — welche gemeint ist, kann ich nicht unterscheiden. Hier trage ich nichts ein.', nm, _gsLinaPflanzeOrt(alle[0])) };
-    if (wahl.length > GS_LINA_KARTE_WAHL_MAX) return { satz: _gsSatz('„{1}" gibt es bei dir {2}-mal — nenne mir den Garten, dann zeige ich dir die Auswahl.', nm, alle.length) };
-    return { wahl: wahl, labels: labels, gleich: alle.length - wahl.length };
+    // ky-3: „nenne mir den Garten" nur, wo es eingrenzt — an EINEM Ort führte die Antwort zur selben Zahl zurück. `viele` trägt die
+    // Auswahl für die Werkzeuge ohne Karte (_gsLinaWahlOhneKarte); eine Karte liest nur `wahl` und zeigt hier keine.
+    if (wahl.length > GS_LINA_KARTE_WAHL_MAX) return {
+      satz: orte > 1 ? _gsSatz('„{1}" gibt es bei dir {2}-mal — nenne mir den Garten, dann zeige ich dir die Auswahl.', nm, alle.length)
+                     : _gsSatz('„{1}" steht bei dir {2}-mal am selben Ort — so viele kann ich hier nicht zur Auswahl zeigen. Das geht direkt bei der Pflanze.', nm, alle.length),
+      viele: { wahl: wahl, labels: labels, gleich: alle.length - wahl.length }, orte: orte };
+    return { wahl: wahl, labels: labels, gleich: alle.length - wahl.length, orte: orte };
   }
   return { t: alle[0] };
 }
@@ -96085,13 +96372,32 @@ function _gsLinaPflanzenWahl(name, gartenName, nurPflanzungen) {
 // gleichnamige Pflanzen am SELBEN Ort ({ wahl } aus _gsLinaPflanzenWahl), hilft keine Rückfrage — die KI nennt nur Name und
 // Garten, und jede Antwort führte zur selben Frage zurück. Dann sagt EIN Satz, welche es gibt und wo es geht; ohne ihn
 // stand dort „Dafür brauche ich die Pflanze zuerst in Meine Pflanzen" (sie steht ja zweimal da) bzw. gar nichts.
+// Nachlese zu (ky): ky-3 — auch bei mehr als GS_LINA_KARTE_WAHL_MAX (`viele`) dieser Satz; „nenne mir den Garten, dann zeige ich
+// dir die Auswahl" versprach eine Karte, die es hier nicht gibt. ky-5 — der Satz nennt die GESAMTZAHL, auch die gleichnamigen ohne
+// Unterschied (bei drei „Tomate" mit einer unterscheidbaren stand nur diese eine da), und „am selben Ort" nur, wenn es stimmt.
 function _gsLinaWahlOhneKarte(w, name) {
   if (!w) return '';
-  if (w.satz) return w.satz;
-  if (!w.wahl || !w.wahl.length) return '';
-  var lb = (w.labels || []).slice(0, GS_LINA_KARTE_WAHL_MAX), mehr = (w.labels || []).length - lb.length;
-  return _gsSatz('„{1}" steht bei dir mehrmals am selben Ort ({2}) — welche gemeint ist, kann ich hier nicht wählen. Richte es direkt bei der Pflanze ein.',
-    _gsLinaKartenText(name, 60), lb.join('; ') + (mehr > 0 ? '; ' + _gsSatz('+{1} weitere', mehr) : ''));
+  var v = (w.viele && w.viele.wahl && w.viele.wahl.length) ? w.viele : ((w.wahl && w.wahl.length) ? w : null);
+  if (!v) return w.satz || '';
+  var lb = (v.labels || []).slice(0, GS_LINA_KARTE_WAHL_MAX), mehr = (v.labels || []).length - lb.length, gl = v.gleich || 0;
+  var teile = lb.slice();
+  if (mehr > 0) teile.push(_gsSatz('+{1} weitere', mehr));
+  if (gl > 0) teile.push(_gsSatz('{1} weitere mit denselben Angaben', gl));
+  var nm = _gsLinaKartenText(name, 60), gesamt = v.wahl.length + gl;
+  if ((w.orte || 1) > 1) return _gsSatz('„{1}" gibt es bei dir {2}-mal, teils am selben Ort ({3}) — welche gemeint ist, kann ich so nicht wählen. Steht die gemeinte allein an ihrem Ort, nenne mir den Garten (oder „Meine Pflanzen"); sonst richte es direkt bei der Pflanze ein.', nm, gesamt, teile.join('; '));
+  return _gsSatz('„{1}" steht bei dir {2}-mal am selben Ort ({3}) — welche gemeint ist, kann ich hier nicht wählen. Richte es direkt bei der Pflanze ein.', nm, gesamt, teile.join('; '));
+}
+// Nachlese zu (ky), ky-4: ist die Aktion überhaupt eine, die gsLinaDispatch ausführt? Dieselbe Regel an beiden Stellen — vorher
+// wählte gsLinaSend die Pflanze auch für eine Aufgabe, die es nicht gibt, und hängte dazu einen Satz an, während der Dispatcher sie
+// still verwarf. Erinnerung und Aufgabe: ein Schlüssel aus TASK_DEFS (ohne Prototyp, v33.59). Termin: ein Text und ein lesbarer Tag.
+function _gsLinaAktionGueltig(tool, a) {
+  a = (a && typeof a === 'object' && !Array.isArray(a)) ? a : {};
+  if (tool === 'propose_reminder' || tool === 'propose_task') {
+    var key = _gsLinaArg(a.task).toLowerCase().trim();
+    return !!key && typeof TASK_DEFS !== 'undefined' && !!TASK_DEFS[key];
+  }
+  if (tool === 'add_calendar_note') return !!_gsLinaArg(a.text).trim() && !!((typeof _gsKalTag === 'function') ? _gsKalTag(a.day) : null);
+  return true;
 }
 // „Habe gegossen!" ohne Pflanze: die Pflanzen, bei denen GENAU diese Aufgabe heute faellig oder ueberfaellig ist — aus
 // gsGetDueTasks (beide Listen, die eine Faelligkeitsrechnung), hoechstens GS_LINA_KARTE_WAHL_MAX, der Rest gezaehlt.
@@ -96454,13 +96760,12 @@ async function gsLinaDispatch(act){
     }
     case 'propose_reminder':
     case 'propose_task': {
-      var key = String(a.task||'').toLowerCase();
-      if (typeof TASK_DEFS==='undefined' || !TASK_DEFS[key]) return;   // nur Whitelist-Tasks
+      if (!_gsLinaAktionGueltig(act.tool, a)) return;   // nur Whitelist-Tasks — dieselbe Regel wie in gsLinaSend (Nachlese zu (ky), ky-4)
+      var key = _gsLinaArg(a.task).toLowerCase().trim();
       // (ky) Brett 370c: mit Id (gsLinaSend hat die Pflanze schon gewählt) genau diese; sonst dieselbe Wahl wie die Karten —
-      // bei zwei „Tomate" ein Satz statt der ersten.
-      var p = null;
-      if (a.plantId) p = gsLinaResolvePlant(a.plantId, null);
-      else {
+      // bei zwei „Tomate" ein Satz. Nachlese zu (ky), ky-6: gibt es die Id nicht (mehr), zählt der Name.
+      var p = a.plantId ? gsLinaResolvePlant(a.plantId, null) : null;
+      if (!p) {
         var _wR = _gsLinaPflanzenWahl(a.plantName, a.gardenName, false);
         if (!(_wR && _wR.t && _wR.t.p)) { if (typeof gsToast==='function') gsToast(_gsLinaWahlOhneKarte(_wR, a.plantName) || 'Dafür brauche ich die Pflanze zuerst in „Meine Pflanzen" 🌿', 'info', 4500); return; }
         p = _wR.t.p;
@@ -96502,24 +96807,28 @@ async function gsLinaDispatch(act){
     // steht in der FUNKTION, nicht am Aufrufort (v32.37), und der
     // Schreibversuch wird am Rueckgabewert geprueft (§3.5).
     case 'add_calendar_note': {
-      var txt = String(a.text || '').trim().slice(0, 120);
-      var tag = (typeof _gsKalTag === 'function') ? _gsKalTag(a.day) : null;
-      if (!txt || !tag) return;                                   // ohne Text oder ohne lesbares Datum: nichts
+      if (!_gsLinaAktionGueltig(act.tool, a)) return;              // ohne Text oder ohne lesbares Datum: nichts (dieselbe Regel wie gsLinaSend)
+      var txt = _gsLinaArg(a.text).trim().slice(0, 120);
+      var tag = _gsKalTag(a.day);
       if (typeof gsConfirmModal !== 'function') return;
-      // (ky) Brett 370c: eine genannte Pflanze über dieselbe Wahl wie die Karten — mehrdeutig oder unbekannt ein Satz, nie die
-      // erste; ohne Pflanze ein Termin ohne Bezug wie bisher.
-      var pf = null;
-      if (a.plantId) pf = gsLinaResolvePlant(a.plantId, null);
-      else if (_gsLinaArg(a.plantName).trim()) {
+      // (ky) Brett 370c: eine genannte Pflanze über dieselbe Wahl wie die Karten — mehrdeutig ein Satz, nie die erste; ohne
+      // Pflanze ein Termin ohne Bezug wie bisher. Nachlese zu (ky): ky-6 — gibt es die Id nicht (mehr), zählt der Name; ky-2 — gibt
+      // es die genannte Pflanze nicht („Spargel" bei „Spargel pflanzen"), geht der Termin ohne Pflanze, und die Rückfrage sagt es.
+      var pf = a.plantId ? gsLinaResolvePlant(a.plantId, null) : null, ohnePf = '';
+      if (!pf && _gsLinaArg(a.plantName).trim()) {
         var _wN = _gsLinaPflanzenWahl(a.plantName, a.gardenName, false);
-        if (!(_wN && _wN.t && _wN.t.p)) { if (typeof gsToast === 'function') gsToast(_gsLinaWahlOhneKarte(_wN, a.plantName) || _gsSatz('Nicht eingetragen.'), 'info', 4500); return; }
-        pf = _wN.t.p;
+        if (_wN && _wN.t && _wN.t.p) pf = _wN.t.p;
+        else if (_wN && _wN.unbekannt) {
+          var _nmN = _gsLinaKartenText(a.plantName, 60), _gnN = _gsLinaKartenText(a.gardenName, 60);
+          ohnePf = _gnN ? _gsSatz('„{1}" ist in „{2}" nicht angelegt — der Termin geht ohne Pflanze.', _nmN, _gnN)
+                        : _gsSatz('„{1}" ist bei dir nicht angelegt — der Termin geht ohne Pflanze.', _nmN);
+        } else { if (typeof gsToast === 'function') gsToast(_gsLinaWahlOhneKarte(_wN, a.plantName) || _gsSatz('Nicht eingetragen.'), 'info', 4500); return; }
       }
       var wann = (typeof _gsKalDatumKurz === 'function') ? _gsKalDatumKurz(tag) : tag;
       var _werN = _gsPerson();
       var okN = await gsConfirmModal({
         title: '📅 ' + _gsSatz('Eintragen?'),
-        message: _gsSatz('Soll ich für {1} eintragen: „{2}"?', wann, txt) + (pf ? ' (' + (pf.nick || pf.name) + ')' : ''),
+        message: _gsSatz('Soll ich für {1} eintragen: „{2}"?', wann, txt) + (pf ? ' (' + (pf.nick || pf.name) + ')' : '') + (ohnePf ? ' ' + ohnePf : ''),
         ok: _gsSatz('Eintragen'), cancel: _gsSatz('Abbrechen'), kind: 'default'
       });
       if (!okN) return;
@@ -96534,7 +96843,8 @@ async function gsLinaDispatch(act){
           emoji: '📅', plant: pf ? (pf.nick || pf.name) : null, pflanze_id: pf ? pf.id : null,
           quelle: 'lina', bestaetigt_am: new Date().toISOString() });
         var gesichert = gsTagebuchSave();
-        if (typeof gsToast === 'function') gsToast(gesichert ? _gsSatz('📅 Eingetragen für {1}.', wann) : _gsSatz('Nicht eingetragen — der Speicher ist voll.'), gesichert ? 'success' : 'error');
+        // Nachlese zu (ky), ky-8: _gsKalDatumKurz endet auf „." — mit dem Punkt des Satzes stand „05.12.."
+        if (typeof gsToast === 'function') gsToast(gesichert ? _gsSatz('📅 Eingetragen für {1}.', String(wann).replace(/\.$/, '')) : _gsSatz('Nicht eingetragen — der Speicher ist voll.'), gesichert ? 'success' : 'error');
       } catch (_) { if (typeof gsToast === 'function') gsToast(_gsSatz('Nicht eingetragen.'), 'error'); }
       return;
     }

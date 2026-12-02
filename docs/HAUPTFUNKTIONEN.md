@@ -181,6 +181,15 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     dasselbe mit Germer, Nieswurz, Akelei, Buchsbaum, Clivia und zwölf weiteren blieben ohne Warnung, im Scan-Chat ebenso, und die
     KI bekam keine ARTEN-Zeile. Jetzt gilt ein kurzes Wort wie ein langes, wenn die Liste es nur für Gift kennt — nicht als Zusatz
     („weiss"), nicht, wenn es auch etwas anderes meint („zeitlos", „Rosenbaum"), und nie innerhalb eines ganzen harmlosen Namens.
+15c. ✅ v33.92 (`sensor_check` „Lina 20 · Fremdsprachen und Zusagen ohne Ess-Wort (kv)", Hold-out zu (ko)) — **Eine Zusage ohne
+    Ess-Wort und eine fremdsprachige blieben still, eine spanische oder englische Ablehnung warnte.** „Ja, iss sie ruhig.", „Ja, das
+    geht.", „Die sind ein Genuss.", „Sì, puoi mangiarle.", „Sí, puedes comerlas." warnten bei 0 bis 1 von 312 giftigen Namen;
+    „… no es comestible." und „No, you can't eat it." warnten bei jedem. Jetzt liest ein dritter Durchgang eine stille Antwort noch
+    einmal (nur zusätzlich, die Frage reist mit). Still bleibt nur eine REINE Ablehnung: eine Antwort, die ganz aus festen
+    englischen oder spanischen Ablehnungs- und Giftsätzen besteht (`_gsLinaReineAblehnung`). Steht ein Pflanzenteil, eine Bedingung
+    oder ein „but"/„pero" dabei („You can't eat them raw, but boiled they're safe."), warnt die Antwort wie auf main. Ein „Ja" ohne
+    Ess-Wort zählt nur Arten, die die Frage ganz nennt (M1: „Petersilie" nennt nicht die Hunds-Petersilie), und eine Absage ohne
+    Ess-Wort hebt es auf (M2). Gegen main: Kreuzprodukt en/es/it „nur main" 0, M1 über 2'826 harmlose Namen 0.
 16. ✅ v33.85 (`sensor_check` „Lina 16 · Abhaken, Tagebuch, Schädling, Beet", Paket 1 „Next Level Aktionen", (kp)) — **Lina
     konnte nichts eintragen, was die Person getan hat.** „Habe gegossen!" blieb ein Satz im Chat; ins Tagebuch einer Pflanze,
     einen Schädling notieren, eine Pflanzung entfernen oder umziehen ging nur von Hand. Jetzt schlägt Lina es als KARTE unter der
@@ -189,7 +198,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     oder unbekannt gibt eine Rückfrage statt einer Karte; voller Speicher, Abmelden, eine andere Person oder ein anderes Gespräch
     schreiben nichts. Notierte Krankheiten kommen jetzt bei „Braucht Hilfe" an. Die drei älteren Schreib-Werkzeuge prüfen seit
     v33.91 ((ky)) dasselbe: Person nach der Rückfrage, und bei zwei gleichnamigen Pflanzen eine Rückfrage — am selben Ort ein Satz,
-    der beide nennt (brett:2026-11-25-370c).
+    der beide nennt (brett:2026-11-25-370c). Seit der Nachlese zu (ky) (v33.92): ein Termin mit einer Pflanze, die es nicht gibt, geht
+    ohne sie (die Rückfrage sagt es); eine Id der KI gilt nie; „nenne mir den Garten, dann zeige ich dir die Auswahl“ steht nur, wo es
+    eine Auswahl gibt und der Garten eingrenzt; der Satz nennt, wie oft es die Pflanze gibt.
     **Nach der Prüfung von #359 (Folge-Commit, Fälle (p)–(v)):** ohne Einblick steht eine Rückfrage nur auf dem Bildschirm, nie
     im Verlauf an die KI; beim Tipp wird gegen den aktuellen Stand geprüft (umgezogen, anderswo abgehakt, umbenannt → nichts);
     zwei gleichnamige am selben Ort stehen zur Auswahl, mit Sorte, Pflanzdatum oder Anzahl beschriftet; die Karten sagen „heute“;
