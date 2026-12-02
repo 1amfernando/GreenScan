@@ -12,6 +12,29 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-02 (lh) - v33.97: Arten-Daten — Bestandsangleichung, nur nach oben (14 Stufen, 2 Namen, 4 Familien), „Wandelröschen“ meint die Lantana
+
+**Auftrag:** Fernando (02.12.2026): mehr Pflanzen zum Kaufen in die App, mit ehrlichen Giftangaben. Dieses Paket ändert KEINE neue Art, sondern gleicht Bestand an, den die Fachleser (3 Leser + Koordinator) neben den neuen Arten gefunden haben. Kein Server, keine Migration.
+
+**Gebaut** (jede Zeile: nur NACH OBEN bzw. Name/Familie; keine Id entfernt oder umnummeriert; Grund aus Wissen/ASPCA-Einstufung, aspca.org selbst nicht abgerufen):
+- HP156 Yucca elephantipes 0 → 1 (HP011/HP266 derselben Art stehen auf 1).
+- HP004 Aloe vera und HP161 Aloe barbadensis 0 → 1 (Anthrachinone im Latex; für Hund/Katze giftig). HP004 bleibt `edible:true` (das Gel): `gsIstEssbar` (`!!edible`) zählt dadurch NICHT anders.
+- HP201/HP390/HP391/HP409 Tradescantia 0 → 1 (Saft reizt die Haut; HP027/HP450 stehen auf 1).
+- HP175/HP297/HP298 Pelargonium 0 → 1 (HP175 trug „Nicht giftig“; für Hund/Katze leicht giftig; HP540 Edelgeranie ist 1).
+- HP304 Tagetes 0 → 1 (leicht giftig für Hund/Katze, Haut; aus Wissen, die ASPCA-Seite nicht abgerufen).
+- HP223/HP306 Knollenbegonie 0 → 2 (Oxalate; HP223 trug selbst „Oxalsäure – nicht essen“).
+- HP178 Chrysantheme 0 → 2 (Pyrethrine).
+- **Namen:** HP035 „Wandelröschen“ → „Drillingsblume“ (es ist Bougainvillea spectabilis). HP415 „Echter Lantana“ → „Wandelröschen Lantana“ (tox 3 unverändert): wer „Wandelröschen“ sagt, meint die stark giftige Lantana, nicht die Bougainvillea. **Ohne Klammer**, weil das letzte Wort eines Namens mit Klammer für die Gift-Gegenprobe nicht zählt (`sensor_check` Lina 15b wurde rot, als der Name „Wandelröschen (Lantana)“ hiess).
+- FD1206–FD1209 Bidens: Familie Dipsaceae → Asteraceae.
+- `data/plants.v1.js?v=10`, Prüfsumme in `robust_check`.
+
+**Nicht enthalten, Fernando-Fragen:** Rudbeckia hirta K065/W391 (keine Quelle für eine Einstufung; die Zeilen sind unverändert); Allium-Einträge HP234/K114/K202 (essbar, tox 0, ASPCA toxisch für Hund/Katze — Skala); Jasminum (HP459 tox 1 gegen die Officinale-Einträge tox 0, ASPCA = ungiftig, eine Angleichung wäre nach unten).
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl unverändert 3'308 / 4'509.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson; alle Einstufungen aus eigenem Wissen (ASPCA-Seite nicht abgerufen); render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
 ### 2026-12-02 (lg) - v33.96: Arten-Daten 4 — 69 neue gekaufte Pflanzen für Balkon, Kübel und Beet
 
 **Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Paket 4 der Reihe (nach (le), (lf)). Kein Server, keine Migration, keine Edge-Function.
@@ -19189,7 +19212,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.96` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.95) · SW-Cache `gs-v33.96` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.97` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.96) · SW-Cache `gs-v33.97` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
 - **Frontend:** `index.html` **107'143 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.95; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'509 Einträge / 3'308 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
