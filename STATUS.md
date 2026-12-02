@@ -12,6 +12,41 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-02 (lg) - v33.96: Arten-Daten 4 — 69 neue gekaufte Pflanzen für Balkon, Kübel und Beet
+
+**Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Paket 4 der Reihe (nach (le), (lf)). Kein Server, keine Migration, keine Edge-Function.
+
+**Gebaut:**
+- `data/plants.v1.js`: 69 neue Einträge (HP540–HP610 ohne HP573 und HP575; je `src:'ergaenzung-2026-12'`, nie essbar, `toxic` = `tox > 0`, keine Lux-Felder, keine Verwechsler-Platzhalter). Kategorie bei allen `hauspflanze`, keine neue Kategorie. Keine Sorten als eigene Einträge (die Zuckerhutfichte HP573 und die Beetrose HP611 sind weggelassen; Rosen kommen mit dem Rosenpaket).
+- **Einzige Bestandsänderung:** FD1106 „Leinkraut“ (Linaria cymbalaria) ist dieselbe Art wie das Zimbelkraut: Name „Zimbelkraut (Mauer-Leinkraut)“, lat Cymbalaria muralis, Familie Plantaginaceae, Habitat und Text ergänzt, tox unverändert 0, Id bleibt. HP575 wird nicht als zweiter Eintrag aufgenommen.
+- Namen, die mit dem Bestand kollidierten, aufgelöst (Bergenie ohne „Elefantenohr“ — der Bestand führt zwei GIFTIGE Alocasia so —, Purpur-Fetthenne, Garten-Verbene, Kerzen-Palmlilie, Purpur-Zistrose, Felsen-Steinkraut, Neubelgien-Aster, Oshima-Segge, Drillingsblume für Bougainvillea glabra).
+- `data/plants.v1.js?v=9`, Prüfsumme in `robust_check`, alle festen Artenzahl-Texte auf 3'308 / 4'509.
+
+**Alle neuen Arten mit Giftstufe ≥ 2 (11 von 69):**
+
+| Id | Name | Binomen | Stufe | Grund (aus Wissen, nicht belegt) |
+|---|---|---|---|---|
+| HP545 | Vanilleblume | Heliotropium arborescens | 2 | Pyrrolizidinalkaloide |
+| HP551 | Becherprimel (Primula obconica) | Primula obconica | 2 | Primin (Kontaktallergie) |
+| HP556 | Eisbegonie | Begonia semperflorens | 2 | Oxalate |
+| HP560 | Dipladenia | Mandevilla sanderi | 2 | Milchsaft |
+| HP565 | Schmucklilie (Agapanthus) | Agapanthus africanus | 2 | Saponine |
+| HP577 | Gartenchrysantheme | Chrysanthemum x morifolium | 2 | Pyrethrine, Kontaktallergie |
+| HP581 | Edelpfingstrose (Paeonia lactiflora) | Paeonia lactiflora | 2 | Paeonol u. a. |
+| HP582 | Strauchpfingstrose | Paeonia suffruticosa | 2 | Paeonol u. a. |
+| HP583 | Blaublatt-Funkie (Hosta sieboldiana) | Hosta sieboldiana | 2 | Saponine |
+| HP597 | Sonnenbraut (Helenium) | Helenium autumnale | 2 | Sesquiterpenlactone |
+| HP604 | Riesenlauch (Allium giganteum) | Allium giganteum | 2 | Schwefelverbindungen (Blutarmut bei Hund/Katze) |
+
+Stufe 1: 21 Arten, Stufe 0: 37. Keine neue Art mit Stufe ≥ 3. Wo die Giftwirkung nicht belegt ist (HP564/568/580/587/588/589/593/595/602/603), steht „Giftwirkung nicht belegt; vorsorglich leicht giftig eingestuft“ im Warntext.
+
+**Die Fachleser-Funde (drei Leser, 02.12.2026):** bearbeitet bis auf — absichtlich so, weil: HP545 Familie bleibt Boraginaceae (der Bestand führt sie so); HP541 Calibrachoa tox 1 gegen Petunie tox 0 im Bestand bleibt (sichere Richtung); HP544/HP548 tragen den Hybriden-Hinweis nur im Text. Die Bestandsangleichung (HP156 Yucca u. a., HP035/HP415 Namen) ist eine eigene Scheibe (v33.97).
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl vorher 3'239 / 4'440, nachher 3'308 / 4'509.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson (Giftstufen und Pflege aus eigenem Wissen und den Suchtreffern der Leser, aspca.org selbst nicht abrufbar); Lux-Werte bewusst keine; die Anzeige der neuen Arten nicht von Hand im Browser angesehen; render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
 ### 2026-12-02 (ki) - v33.95: SPEICHER-V2 Scheibe 5 — der ruhige Abgleich: der Takt fragt drei Stempel statt drei ganzer Blobs
 
 **Auftrag:** SPEICHER-V2 Scheibe 5 (docs/SPEICHER-V2.md §3): der 2-Minuten-Takt und die Rückkehr in den Vordergrund riefen den GANZEN
@@ -19154,7 +19189,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.95` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.94) · SW-Cache `gs-v33.95` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.96` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.95) · SW-Cache `gs-v33.96` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
 - **Frontend:** `index.html` **107'143 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.95; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'509 Einträge / 3'308 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
