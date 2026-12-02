@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.73', date: '24.11.2026',
+    headline: 'Die KI wählt das Modell nach Verwendung: kurze Texte auf dem schnellen Modell, Fotos und Essbarkeitsfragen auf dem genauen',
+    summary: 'Eine Modellwahl je Verwendung. Kurze Texte bis 600 Token laufen auf dem schnellen Haiku; Foto-Erkennung, Scan-Chat, Garten-Analyse, Quiz-Erklärung und Sprachfragen bleiben auf Sonnet. Der Proxy-Teil (das Feld rolle) wird gesondert ausgeliefert. Die Quiz-Erklärung verwirft eine Antwort, wenn sich das Konto inzwischen geändert hat.',
+    user_summary: 'Kurze KI-Antworten laufen auf dem schnellen Modell. Fragen zu Essbarkeit und Fotos bleiben auf dem genaueren.',
+    user_items: [
+      {emoji:'🧠', bold:'Das passende Modell:', text:' kurze Antworten laufen auf dem schnellen Modell, Fotos und der Scan-Chat bleiben auf dem genauen.'},
+      {emoji:'🎯', bold:'Essbarkeit bleibt genau:', text:' Fragen zu Essbarkeit und Giftigkeit laufen nie auf dem schnellen Modell.'},
+    ],
+  },
+  {
     v: 'v33.72', date: '24.11.2026',
       headline: 'Deine Gärten bleiben auf einem neuen Gerät — und ein grosser Durchgang durch Fehler, die kein Prüfstand sah',
       summary: 'Ein Audit mit 18 Agenten in drei Läufen (acht Blickwinkel, jeder Fund von einem Gegenprüfer zu widerlegen versucht) und zwei neue Prüfstände. Der schwerste Fund: wer sich auf einem frischen Gerät anmeldete, bekam seine Gärten geholt — und im selben Atemzug ersetzte die App sie durch „Mein Garten" mit 0 Pflanzungen und merkte das zum Hochladen vor. Dazu: zwei Aufbereitungen der Artenliste liefen nur in der allerersten Sitzung (ab der zweiten 1\'971 statt 160 Arten mit generischem Symbol), die Rückfrage-Dialoge waren im Dunkelmodus schwarz auf schwarz (1,06:1), ein kaputter Wert im Gerätespeicher liess die App auf dem Ladebildschirm stehen, an sieben Stellen kam Text aus fremder Hand als Code an, und das Datum war nachts an sechs Stellen der Vortag. Aus dem zweiten Lauf: sieben ungültige calc()-Ausdrücke (die Kopfleiste war 39 statt 56 px hoch, und der Knopf „Rezept hinzufügen“ stand 10\'499 px unter dem Bildschirm), die Rechtstexte liessen sich vor der Registrierung nicht öffnen, die Kalenderwoche lag Montag bis Mittwoch eine Woche zurück, und die Warnung eines Rezepts wurde nie gezeigt. Neu: statik_check liest die App als Programm, datum_check läuft in der Schweizer Zeitzone um 01:30 nachts. Die Scheibe ist auf main (v33.68) nachgezogen und auf v33.71 (Pilz-Scanner, Lina, Wissen-Tab) gestapelt.',
