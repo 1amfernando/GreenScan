@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.76', date: '24.11.2026',
+      headline: 'Pflanze anlegen auch mit Tippfehlern — und mit der Giftstufe der Art',
+      summary: 'Suche 11: die Vorschläge unter „Art / Name“ rechnen wie die Artensuche (Umlaute, Vertipper, Synonyme) und schlagen nur Namen vor — im Fliesstext nennen sich Verwechsler gegenseitig, „maigl“ hätte den Bärlauch vorgeschlagen; „giftig“ fragt wie der Filter an der Art und nennt die Stufe der Skala (58 Einträge mehr gewarnt, keiner weniger).',
+      user_summary: 'Beim Anlegen einer Pflanze findest du die Art auch mit Tippfehlern — und siehst sofort, wie giftig sie ist.',
+      user_items: [
+        {emoji:'🔍', bold:'Pflanze anlegen:', text:' „barlauch“, „brennessel“ oder „lowenzahn“ finden die richtige Art, auch ohne Netz — vorgeschlagen werden nur Pflanzen, deren Name passt.'},
+        {emoji:'⚠️', bold:'Wie giftig:', text:' giftige Arten tragen in den Vorschlägen ihre Stufe („Mässig giftig“, „Tödlich giftig“), auch bei langen Namen.'},
+      ]
+  },
+  {
     v: 'v33.75', date: '24.11.2026',
       headline: 'Was du aufzeichnest, bleibt — Track, Pflegeverlauf und das Tagebuch-Foto ohne Empfang',
       summary: 'Zwei Scheiben aus „Speicher, Abgleich, Verdrahtung“. Erstens: ein gespeicherter GPS-Track wird für den Abgleich vorgemerkt, ein gelöschter Plan oder Track bleibt gelöscht (auch wenn ohne Empfang gelöscht wurde), ein ungesendeter Stand auf einem neuen Gerät wird je Schlüssel gemischt statt überschrieben, Punkte gehen bei einem ungelesenen Profil nicht verloren, und ein neu geschriebenes eigenes Rezept trägt sein Konto. Zweitens: der Pflegeverlauf einer Pflanze hat EINEN Deckel nach Zeit für alle drei Schreiber; ein Tagebuch-Foto ohne Empfang wartet im Ausgangskorb statt als base64 in der Pflanzenliste, der Altbestand zieht nach, und der Foto-Flush gibt bei einem Funkloch nicht mehr auf. Der Tagebuch-Eintrag meldet erst nach dem Schreiben.',
