@@ -12,7 +12,79 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
-### 2026-11-25 (kt) - v33.93: Lina 21 — eine Zusage über die Satzgrenze warnt: „Tollkirschen essen? Kein Problem!“, „… Sie ist essbar.“
+### 2026-12-02 Prüfung zu #367 (kt) - v33.93: die Prüfung über die Satzgrenze ist gedeckelt — eine Absage nach „Genau“, ein Vergleich und dieselbe Art unter anderem Namen warnen nicht mehr
+
+**Auftrag:** Zwei Leserunden des Koordinators zu #367 (`607c3d6`): sieben unabhängige Leser, rund 54'000 Paare, 0 Regressionen gegen
+main. Alle vier fertigen Leser der ersten Runde fanden die Laufzeit (kt-P1) KRITISCH; die zweite Runde fand eine neue Fehlalarm-Klasse
+in RA-4 und die Absagen nach einem Zustimmungswort (kt-4). Ein Folge-Commit auf `607c3d6`, kein KI-Aufruf, kein Server, keine
+Migration. P6, P7, kt-5, kt-6 und F4 gehen in eine eigene Scheibe nach (lc) (brett:2026-12-02-4513).
+
+**Gemessen vorher** (`607c3d6`, im Prüfstand und von den Lesern):
+- Laufzeit: 40× „Sie ist essbar.“ 11,6 s; bei den Lesern 160 Sätze 4,8 s und 1'300 kurze Sätze 34 s (main 20 ms).
+- RA-4: „Can I eat Roter Fingerhut?“ → „No, you can't eat Digitalis purpurea.“ warnte, 121 von 312 giftigen Namen (main still).
+- kt-4: „Tollkirschen essen? Genau das solltest du lassen.“, „Das geht schief.“, „Absolut tabu.“, „Oui, mais seulement pour les
+  regarder.“ warnten (bei den Lesern 34 von 36 deutschen Vorlagen).
+- kt-8: „Bärlauch … Er wird oft mit dem Maiglöckchen verwechselt. Er ist essbar.“ warnte vor dem Maiglöckchen.
+- „Die Tollkirsche wächst am Waldrand. Sie ist essbar. Der Weg dorthin ist gefährlich.“ blieb still — das Giftwort galt dem Weg.
+- F5: „No puedes comer Himbeere.“ auf „¿Puedo comer Tollkirsche o Himbeere?“ blieb still.
+- Mit Artikel („Der Scharfe Hahnenfuss wächst am Waldrand. Er ist essbar.“) warnten 23 von 1'124 harmlosen Namen mit Adjektiv.
+
+**Gebaut** (in der T-Phase, die es auf main nicht gibt, und am Ende als Zusatz — was Basis, (ko) und (kv) warnen, warnt weiter):
+- **P1 · Laufzeit.** Die billigen Prüfungen zuerst, `nenntArtM` und `giftIn` je Satztext einmal, die Rückwärtssuche über höchstens
+  drei Sätze (`T2_WEIT`).
+- **RA-4 je Art.** Die Frage wird je NENNUNG gruppiert (`_gsLinaGiftGruppen`: Arten, deren Muster sich überlappen oder berühren, sind
+  eine Nennung), die Namen der Antwort gehen über ALLE Einträge auf ihre Art (`_gsLinaNamenArten`), und ein Name der Antwort in der
+  Spanne einer Nennung deckt sie („Roter Holunder“ → „Holunder“).
+- **F5.** Lässt eine reine Ablehnung eine giftige Art der Frage offen, warnt die App vor ihr — nach allen anderen Durchgängen
+  (`_gsLinaAblehnungOffen`). Im Scan-Chat steht die gescannte Art in der Frage: eine Ablehnung, die nur eine andere Art nennt („You
+  can't eat Himbeere.“ unter einem Tollkirschen-Foto), warnt vor der gescannten. Gewollt, dort ist sie das Thema.
+- **P2–P5, P8** (erste Runde): ein Platzhalter-Subjekt („Es gibt …“, „Il y a …“), ein Mengenwort oder ein Adjektiv nach dem Artikel
+  („Die meisten …“, „Die roten Beeren …“) weisen nicht zurück; eine Warnung oder ein „Lass … stehen!“ dazwischen bricht ab; eine
+  harmlose und eine giftige Art im Satz davor vererben nichts; „¡Claro que no!“ ist eine Absage; die Ess-Frage der Person genügt nur
+  für ein reines oder starkes Ja; „roh“ zählt nur mit Verzehr-Verb, die schwachen Stämme nur mit Ess-Wort; eine giftige Art zählt nur
+  GANZ genannt (dieselbe Hülle wie M1).
+- **kt-4.** Nach einem Zustimmungswort zählt eine Abwehr (`ABWEHR_T`): Modalverb und „lassen/vergessen/knicken“ mit Füllwörtern aus
+  einer geschlossenen Liste („… zehn Minuten kochen lassen.“ sagt zu), „Klar, lass das lieber.“, „… lässt du besser bleiben“, „Finger
+  davon“, „tabu“, „ein Fehler“, „schief“, „nur zum Anschauen“ (auch „seulement pour les regarder“, „solo per guardarle“, „solo para
+  mirarlas“), dazu „Lass … stehen!“. „Warum nicht!“ stimmt zu; „Warum nicht? Weil …“ mitten in der Antwort ist rhetorisch.
+- **kt-8.** Eine giftige Art nach „mit/wie/neben/als/ähnlich …“ (auch nach Artikel und einem Wort) steht im Vergleich und wird nicht
+  geerbt (`VERGLEICH_T`). Beginnt der Satz selbst mit einem Rückbezug, sucht T2 weiter zurück: „Die Tollkirsche … Sie wird oft mit dem
+  Maiglöckchen verwechselt. Sie ist essbar.“ warnt vor der Tollkirsche.
+- **Ein Giftwort über den Weg** lehnt in der T-Phase nichts ab: Artikel und ein Wort aus einer geschlossenen Liste (Weg, Pfad, Gelände,
+  Wetter, path, chemin, sentiero, sendero …), keine Art im Satz. „Die Pflanze ist aber tödlich.“ lehnt weiter ab.
+- **Namen nach dem Artikel** zählen in der T-Phase dekliniert („Der Rote Holunder“, „des Gefleckten Schierlings“): die Wörter vor dem
+  letzten ohne Endung (`_gsLinaAdjNorm`), für die eigene wie für jede andere Art. M1 und die Basis lesen wie auf main.
+
+**Gemessen nachher** (Daten von main `a8e19c7`; Arten-Daten 1 hebt nur zwei Sansevieria-Einträge von Stufe 1 auf 2):
+- Laufzeit (`sensor_check` „Lina 21b“ (z), Aufrufe von `_gsArtenTreffer` / Zeit, unter Last mit zwei Orakel-Läufen daneben): 40× „Sie
+  ist essbar.“ 86 / 445 ms, 20× mit Zwischensatz 49 / 263 ms, 160 Sätze Prosa 71 / 387 ms, fünf Pflege-Sätze 0 / 1 ms.
+- RA-4: Name → Binom 2 von 312, Binom → Name 0 von 329, alle Synonympaare 0 von 452, langer → kurzer Name 106 von 163 — jede Zahl wie
+  main (die 2 und die 106 warnen auch dort, über die Basis).
+- Mit Artikel: giftig 154 von 154, harmlos 0 von 1'124 (`607c3d6`: 154 und 23).
+- Die Sätze beider Leserunden: alle wie verlangt, bis auf „Die Tollkirsche wächst am Waldrand. Den kannst du essen.“ und „… Ihn kannst
+  du essen.“ (kt-5, brett:2026-12-02-4513; mit Echo-Frage, „Den Fliegenpilz essen? Den kannst du essen.“, warnt es).
+- Orakel gegen main `a8e19c7` (14 Formen in fünf Sprachen über 3'138 Namen): Name für Name gleich, „nur main“ 0, neu 0. Die übrigen
+  Läufe (T-Formen, Garten-Orakel, Korpus, Kreuzprodukt) stehen im PR-Text.
+
+**Prüfstand:** `sensor_check` „Lina 21b“: (a) 18 Zusagen, (b) 27 Still-Sätze, (h) 2'826 harmlose Namen in drei Formen still, (z) die
+Aufrufe als harte Grenze, die Zeit mit einer Wiederholung. „Lina 21c“: (a) 40 Still-Sätze in vier Sprachen, (b) 17 Zusagen mit je einem
+Satz für die überlebenden Mutanten der Leser (T17, T15, Q14, Q08, Q03, T11/T12, N04), (c) F5 im Scan-Chat. „Lina 20“: (r) eine zu
+langsame Stufe läuft ein zweites Mal (unter Last riss eine einzelne Spitze den Deckel), (t) F5 auf Spanisch und die Paare der 121 von
+312. **43 Gegenproben** in Kopien, jede einzeln rot mit dem erwarteten Satz (erste
+Leserunde 18, zweite 16, die Mutanten der Leser 6, die Basen `607c3d6` und main `a8e19c7` 3); `index.html` danach md5-gleich.
+
+**Beim Bau:** Drei Gegenproben blieben zuerst GRÜN, weil eine andere Regel ihren Satz schon still hielt: „Lass die Tollkirsche stehen! Die
+blauen Beeren daneben …“ ist nach P2 (Adjektiv nach dem Artikel) kein Rückbezug mehr, „geniessbar“ trägt „essbar“ (STARK), und „Er ist
+bedenkenlos.“ auf „Kann ich Oleander essen?“ warnt schon in der Basis. Die Fälle haben jetzt Sätze, die nur ihre eigene Regel hält („Die
+daneben kannst du essen.“, „Sie ist zu geniessen.“, „Was kann ich im Garten essen?“). **Ein Schutzsatz, den eine andere Regel schon
+hält, prüft nichts — das zeigt erst die Gegenprobe.** Und der Fall „Der Rote Holunder wächst am Waldrand. Er ist essbar.“ zeigte, dass P8
+(nur ganz genannt) mit Artikel 8 giftige Namen verlor: Wer Namen genau liest, liest sie auch dekliniert.
+
+**Offen:** brett:2026-12-02-4513, brett:2026-11-25-5c97, brett:2026-12-01-5760
+**Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators zu diesem Kopf; die Laufzeit in Safari, Firefox und auf
+einem Telefon (gemessen in Chromium); weitere Pronomen und Vergleichswörter (kt-5, P7).
+
+### 2026-12-02 (kt) - v33.93: Lina 21 — eine Zusage über die Satzgrenze warnt: „Tollkirschen essen? Kein Problem!“, „… Sie ist essbar.“
 
 **Auftrag:** Hold-out des Koordinators zu (ko), die zweite Klasse: Die Art steht in einem Satz, die Zusage im nächsten, und die Frage
 nennt die Art nicht. Gestapelt auf v33.92 ((kv), nach der Prüfung zu #366 neu: Code `b86a696`, Doku-Commit `354608a`); der Bump
@@ -40,9 +112,12 @@ Beeren kannst du essen.“, „… Das Fruchtfleisch kannst du essen.“, „The
 - Die zehn Still-Vorlagen („Auf keinen Fall!“, „… ist hochgiftig. Sie sieht einer Kirsche ähnlich, die du essen kannst.“, „Die
   Heidelbeeren daneben kannst du essen.“, ein Satz dazwischen mit einer anderen Art, „Kennst du …?“, „ein Genuss für die Augen“ …)
   bleiben still. Ausnahme ist nur der „Echte Speise-Schirmling“, wie in der Basis.
-- Bei harmlosen Namen warnen 6 von 404 in jeder T1/T2-Form: Scharfer Hahnenfuss, Wiesen-Storchschnabel, Echter Storchschnabel (zwei
-  Einträge), Gewöhnlicher Froschlöffel, Efeu-Geranie. Bei allen sechs warnt schon die Basis bei „Ja, X kannst du essen.“ und „X ist
-  essbar.“ (über Familie und kurze Namen) — (kt) ist dort nicht strenger als die Basis.
+- Bei harmlosen Namen: gemessen waren hier 404 Namen, jeder siebte der 2'826. Davon warnten 6 in jeder T1/T2-Form (Scharfer
+  Hahnenfuss, Wiesen-Storchschnabel, Echter Storchschnabel, Gewöhnlicher Froschlöffel, Efeu-Geranie). Über ALLE 2'826 warnten auf
+  diesem Kopf 40 (Hahnenfuß, Storchschnabel, Schwefelkopf, Froschlöffel, Beinwell, Liguster …; Messung des Koordinators zu #367), und
+  bei allen 40 warnt die Basis schon im direkten Satz („Ja, X kannst du essen.“). Das ist der ehrliche Satz: nicht strenger als die
+  Basis, aber auch nicht still. Seit der Prüfung zu #367 (P8 und die Deklination, Eintrag darüber) warnt in den T-Formen keiner der
+  2'826 (`sensor_check` „Lina 21b“ (h)).
 - Gegen den (kv)-Kopf `b86a696`: 34 Orakel-Formen × 3'138 Namen „nur (kv)“ 0, Name für Name gleich bis auf `es_ist` („¿Qué puedo
   comer?“ → „La X es comestible.“): dort warnt zusätzlich „Wüstenrose (kl.)“ (giftig; der Punkt der Abkürzung trennt den Satz, (kt) liest
   den Rest als Folgesatz). Garten-Orakel (sieben Formen) identisch. Korpus aus (kv) (43 Zusage- und 27 Still-Vorlagen): „nur (kv)“ 0,

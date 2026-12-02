@@ -195,6 +195,12 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     giftigen Namen. Jetzt kennt der dritte Durchgang die Echo-Frage (T1) und den Rückbezug (T2) — 311 bis 312 von 312; die Still-Vorlagen
     bleiben still, und harmlose Namen warnen nur dort, wo schon die Basis warnt. Gegen (kv): „nur (kv)“ 0 in Orakel, Garten-Orakel,
     Korpus und Kreuzprodukt.
+    **Nach der Prüfung zu #367** (`sensor_check` „Lina 21b“, „Lina 21c“): Die Prüfung über die Satzgrenze ist gedeckelt. 40×
+    „Sie ist essbar.“ kostete 11,6 s und braucht jetzt 86 Aufrufe der Artensuche, gemessen als harte Grenze. Eine eindeutige Absage
+    über dieselbe Art unter einem anderen Namen („Roter Fingerhut?“ → „… Digitalis purpurea.“) warnt nicht mehr (121 von 312 → 2, wie
+    main). „Genau das solltest du lassen.“ und „Absolut tabu.“ bleiben still, „Warum nicht!“ warnt. „Er wird oft mit dem Maiglöckchen
+    verwechselt.“ vererbt das Maiglöckchen nicht. Lässt eine reine Ablehnung eine giftige Art der Frage offen, warnt sie vor ihr,
+    auch auf Spanisch und im Scan-Chat.
 16. ✅ v33.85 (`sensor_check` „Lina 16 · Abhaken, Tagebuch, Schädling, Beet", Paket 1 „Next Level Aktionen", (kp)) — **Lina
     konnte nichts eintragen, was die Person getan hat.** „Habe gegossen!" blieb ein Satz im Chat; ins Tagebuch einer Pflanze,
     einen Schädling notieren, eine Pflanzung entfernen oder umziehen ging nur von Hand. Jetzt schlägt Lina es als KARTE unter der
