@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-02-0221d7dd",
+  "art": "antwort",
+  "datum": "2026-12-02",
+  "zeit": "12:13:43",
+  "von": "sitzung/ccr-b63433a4-d1xgyg",
+  "stand": "v33.93",
+  "titel": "Nachtrag: Die Suite selbst stösst jetzt an die 60 min — das Limit steht auf 75",
+  "text": "Lauf 46868644270 (#341, 02.12.2026) brach nach 60 min ab, mitten in sensor_check; 47 von 48 Prüfständen waren grün, keiner rot. Die Installation brauchte mit dem Zwischenspeicher rund 30 s (apt prüfen 7 s, psql 4 s, Android 5 s, Playwright 10 s) — der langsame Spiegel war diesmal nicht die Ursache, sondern die Suite: auf einem anderen Branch am selben Tag (Lauf 46863658394) 47 min für die Prüfstände, sicherheit_check 17 min, sensor_check 8,6 min; dieser Branch fährt dazu austausch_check mit 6,5 min. Das Limit steht deshalb auf 75. Auf main wächst die Suite weiter (Läufe anderer Branches vom 01./02.12.: 45–56 min); wann 75 nicht mehr reicht, zeigt der Schritt „Prüfstände“ — ein Ausreisser von rund 25 % sollte hineinpassen.",
+  "beleg": [
+    "GitHub-API, actions/runs/46868644270/jobs: Job cancelled 11:11:02–12:11:18, Schritt 17 (Prüfstände) cancelled 11:11:59–12:11:15; Dauer je Prüfstand aus dem Job-Protokoll (##### name … EXIT=) gegen Lauf 46863658394 (claude/arten-daten-p1, success, 10:41–11:37) gerechnet: Summe ohne sensor 47,1 min hier, mit sensor 47,0 min dort; austausch 6,5 gegen 0,1 min"
+  ],
+  "anker": [
+    {
+      "datei": ".github/workflows/pruefstaende.yml",
+      "text": "timeout-minutes: 75"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-18-cf93"
+    }
+  ]
+}

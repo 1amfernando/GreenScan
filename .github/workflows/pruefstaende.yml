@@ -29,7 +29,13 @@ jobs:
     # seit 24.11.2026 da („Zwischenspeicher“ unten).
     # Dazu (18.11.2026, Schwarm): `austausch_check` fährt 49 statt 17 Fälle (lokal rund 7 min statt knapp 4);
     # zwei Läufe vom 18.11. brauchten 41 bzw. 34 min. Das Brett trägt den Befund (Anker auf die Zeile darunter).
-    timeout-minutes: 60
+    # 02.12.2026: 60 → 75. Lauf 46868644270 (#341) brach nach 60 min ab, mitten in sensor_check — 47 von 48
+    # Prüfständen waren grün, keiner rot. Die Suite allein braucht auf anderen Branches heute 45–56 min
+    # (sensor_check 8,6, sicherheit_check 17), dieser Branch dazu austausch_check mit 6,5 min. Die Installation
+    # ist mit dem Zwischenspeicher 30 s. Eine Grenze je Prüfstand gibt es in pruefstaende.sh nicht — dieses
+    # Limit ist die einzige Frist, und es fängt einen hängenden Fall. Wer es hebt, misst zuerst die Dauer der
+    # Suite (Schritt „Prüfstände“) und hebt nur so weit, dass ein Ausreisser von rund 25 % noch hineinpasst.
+    timeout-minutes: 75
     services:
       postgres:
         image: postgres:16

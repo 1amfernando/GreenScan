@@ -4,7 +4,7 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-01 · **Branch**: `main` · **Version**: `v33.92` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-02 · **Branch**: `main` · **Version**: `v33.93` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
@@ -44,8 +44,33 @@ Installation — ein roter Prüfstand nimmt dem nächsten Lauf den Speicher nich
 > einen Prüfstand mit zwei Fahrten baut, gibt beiden DIESELBE Netzlage"). Die Installation lief in diesem Lauf ohne
 > Speicher in rund 50 s (schneller Spiegel-Tag); was der Speicher spart, zeigt erst ein Lauf an einem langsamen Tag.
 
+> **Nachtrag 02.12.2026: das Job-Limit steht auf 75 min** (Brett 0221d7dd). Lauf 46868644270 brach nach 60 min ab,
+> mitten in `sensor_check` — 47 von 48 Prüfständen grün, keiner rot. Die Installation brauchte mit dem Speicher rund
+> 30 s; zu lang war die Suite selbst: auf einem anderen Branch am selben Tag 47 min für die Prüfstände, hier dazu
+> `austausch_check` mit 6,5 min. **Ein Abbruch an der Zeitgrenze ist kein Rot** — wer ihn sieht, liest die Dauer je
+> Prüfstand im Protokoll (`##### name … EXIT=`), bevor er etwas repariert.
+
 **Offen:** brett:2026-11-18-cf93 (schliesst sich erst mit zwei gemessenen CI-Läufen am PR: einer ohne, einer mit Speicher), brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen)
 **Nicht geprüft:** ob `actions/cache` in der CI trifft und wie viel Zeit es spart (erst der Lauf am PR); ein Fork-PR; die Unversehrtheit der Browser im Speicher (keine signierte Liste); der Wächter auf `main` (läuft erst nach dem Merge)
+
+### 2026-12-02 (le) - v33.93: Arten-Daten 1 — „Schwiegermutterzunge“ findet alle vier Sansevieria-Einträge, mit der vorsichtigen Giftstufe
+
+**Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Neue Bereichs-Sitzung „Arten-Daten“; dieses ist das erste, kleine Paket (die neuen Arten folgen als eigene Pakete). Kein Server, keine Migration, keine Edge-Function.
+
+**Gemessen** (vor dem Bau, `data/plants.v1.js` auf `main`):
+- Die Pflanze steht VIERMAL in der Liste: HP003 (Dracaena trifasciata, tox 1), H071 (Sansevieria trifasciata laurentii, tox 1), HP162 und HP256 (S. trifasciata, tox 2). Der erste Auftragstext „die Suche findet nichts“ stimmte nicht ganz: `GS_SYNONYMS` kennt „schwiegermutterzunge“ seit v30.72 und findet drei von vier — HP003 fehlte, weil das Synonym nur auf „sansevieria“ zeigt und HP003 den neuen Namen Dracaena trägt.
+- Die Anzeige zeigt über `_gsArtAnzeige` schon die vorsichtige Stufe; die Rohwerte widersprachen sich (1/1/2/2).
+
+**Gebaut:**
+- `GS_SYNONYMS`: ein Ziel ist Text ODER Liste (`_gsSynZiele`, der eine Leser; drei Stellen: Suche, Wortanfang-Suche, `gsMatchScanToDb`). „schwiegermutterzunge“ → `['sansevieria','dracaena trifasciata']`.
+- HP003 und H071: tox 1 → 2, `warning` angeglichen („Giftig für Haustiere (Katzen, Hunde)“) — nur NACH OBEN; keine Id entfernt oder umnummeriert.
+- `data/plants.v1.js?v=2` (index.html ×2, sw.js, apk_check, offline_check) und die Prüfsumme in `robust_check` „Adressen ziehen mit“.
+- Brett: Befund `d456` (89 „Echter …“-Einträge mit teils falscher Paarung, nur 40 von 286 Hauspflanzen mit Pflegefeldern) und Abschluss `bb2e` für `0a7f` (der Wächter aus v33.59 hat gegriffen).
+
+**Prüfstand:** `scan_check` SU13 — die Suche findet 4 von 4, alle Rohwerte und die Anzeige ≥ 2, `gsMatchScanToDb` findet die Art, jede Id löst auf, Text- und Listen-Ziel, alte Synonyme („glücksfeder“, „glücksfe“) wirken weiter. Gegenprobe: gegen den alten Stand (index.html und Daten zurück) rot, neu grün.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** die Giftstufe der Sansevieria stammt aus eigenem Wissen (Saponine, für Haustiere leicht bis mittel giftig), nicht von einer Fachperson; kein Gerät und kein Browser ausser dem Chromium der Prüfstände; sicherheit_check, render/contrast/perf/apk/save/sync nur in der CI.
 
 ### 2026-12-01 Nachlese zu (ky) - v33.92: Lina 19 — ein Termin mit unbekannter Pflanze geht ohne sie, keine Id der KI, kein „dann zeige ich dir die Auswahl“ ohne Auswahl
 
