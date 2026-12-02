@@ -81849,12 +81849,12 @@ window.GS_RELEASES = [
   {
     v: 'v33.92', date: '01.12.2026',
       headline: 'Lina warnt auch bei „Ja, das geht.“ — und wenn sie auf Italienisch, Spanisch, Englisch oder Französisch zusagt',
-      summary: 'Lina 20. Fragst du nach einer giftigen Pflanze, und Lina antwortet nur „Ja, das geht.“, „Iss sie ruhig.“ oder „Die sind ein Genuss.“, prüft die App das jetzt auch gegen die Artenliste. Dasselbe gilt, wenn Lina auf Italienisch, Spanisch, Englisch oder Französisch zusagt. Steht dort eine giftige Art, kommt die Warnung über die Antwort. Umgekehrt löst eine richtige Ablehnung auf Spanisch („no es comestible“) oder Englisch („you can’t eat it“) keine Warnung mehr aus. Dazu bei Terminen und Erinnerungen: nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender, und gibt es eine Pflanze mehrmals am selben Ort, sagt Lina, wie oft.',
+      summary: 'Lina 20. Fragst du, ob du eine giftige Pflanze essen kannst, und Lina antwortet nur „Ja, das geht.“, „Iss sie ruhig.“ oder „Die sind ein Genuss.“, prüft die App das jetzt auch gegen die Artenliste. Dasselbe gilt, wenn Lina auf Italienisch, Spanisch, Englisch oder Französisch zusagt. Steht dort eine giftige Art, kommt die Warnung über die Antwort. Umgekehrt löst eine Antwort, die auf Spanisch oder Englisch nur ablehnt („No es comestible, no la comas.“, „No, you can’t eat it.“), keine Warnung mehr aus. Steht eine Einschränkung dabei („pero sí cocida“, „but boiled they’re safe“), bleibt die Warnung. Dazu bei Terminen und Erinnerungen: nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender, und gibt es eine Pflanze mehrmals am selben Ort, sagt Lina, wie oft.',
       user_summary: 'Linas Gift-Warnung versteht jetzt auch kurze Zusagen und andere Sprachen.',
       user_items: [
-        {emoji:'⚠️', bold:'Auch ohne Ess-Wort:', text:' „Ja, das geht.“, „Iss sie ruhig.“ oder „Guten Appetit!“ auf eine Frage nach einer giftigen Pflanze bringen jetzt die Warnung.'},
+        {emoji:'⚠️', bold:'Auch ohne Ess-Wort:', text:' „Ja, das geht.“, „Iss sie ruhig.“ oder „Guten Appetit!“ auf die Frage, ob du eine giftige Pflanze essen kannst, bringen jetzt die Warnung.'},
         {emoji:'🌍', bold:'In fünf Sprachen:', text:' auch „Sì, puoi mangiarle.“, „Sí, puedes comerlas.“ oder „Tu peux les manger.“ prüft die App gegen die Artenliste.'},
-        {emoji:'✅', bold:'Weniger Fehlalarme:', text:' eine richtige Ablehnung auf Spanisch oder Englisch löst keine Warnung mehr aus.'},
+        {emoji:'✅', bold:'Eine reine Absage:', text:' sagt Lina auf Spanisch oder Englisch nur Nein („No es comestible, no la comas.“), kommt keine Warnung mehr darüber. Mit einer Einschränkung („pero sí cocida“) bleibt sie.'},
         {emoji:'📅', bold:'Termine:', text:' nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender — die Rückfrage sagt es vorher.'},
       ]
   },
@@ -93830,6 +93830,107 @@ function _gsLinaOhneNeinRolle(text) {
 }
 window._gsLinaOhneNeinRolle = _gsLinaOhneNeinRolle;
 
+// (kv) neu (02.12.2026): eine REINE Ablehnung — die Antwort besteht GANZ aus festen englischen oder spanischen Ablehnungs- und
+// Giftsätzen. Nur sie nimmt der Basis einen Fehlalarm weg („No, you can't eat it.“, „La Tollkirsche no es comestible, no se puede
+// comer.“, „No, you can't eat it, it isn't safe to eat.“). Gelesen wird je Stück zwischen Satzzeichen (auch Komma, Doppelpunkt,
+// Gedankenstrich); jedes Stück muss vollständig einer der Formen unten entsprechen, mit „and“/„y“ dürfen zwei verbunden sein.
+// Ein Name zählt nur, wenn er in der Artenliste steht (Name oder Binomen, auch in der Mehrzahl); sonst nur Pronomen und „plant“/
+// „planta“. Kein Pflanzenteil („the seeds“, „las semillas“), keine Bedingung („raw“, „cruda“, „too many“, „mucha“), kein „but“/„pero“/
+// „salvo“, kein Zusage-Wort: Wer so etwas schreibt, sagt etwas zu — die Antwort bleibt bei der Basis.
+var _gsLinaNamenMengeCache = null, _gsLinaNamenMengeN = -1, _gsLinaAblehnRe = null;
+var GS_LINA_ABLEHN_STOPP = ['it', 'them', 'this', 'that', 'these', 'those', 'one', 'any', 'no', 'nope', 'not', 'sorry', 'way', 'plant', 'plants',
+  'la', 'el', 'las', 'los', 'lo', 'le', 'esta', 'este', 'estas', 'estos', 'esa', 'ese', 'esas', 'esos', 'es', 'son', 'se', 'te', 'planta', 'plantas',
+  'nunca', 'nada', 'muy', 'para', 'y', 'and'];
+function _gsLinaNamenMenge() {
+  var n = (typeof DB !== 'undefined' && DB) ? DB.length : 0;
+  if (_gsLinaNamenMengeCache && _gsLinaNamenMengeN === n) return _gsLinaNamenMengeCache;
+  var m = new Set();
+  (n ? DB : []).forEach(function (sp) {
+    if (!sp) return;
+    var nm = _gsLinaNorm(sp.name || ''), lat = _gsLinaNorm(sp.lat || '');
+    if (nm) m.add(nm);
+    if (lat) { m.add(lat); m.add(lat.split(' ').slice(0, 2).join(' ')); }
+  });
+  GS_LINA_ABLEHN_STOPP.forEach(function (w) { m.delete(w); });
+  _gsLinaNamenMengeCache = m; _gsLinaNamenMengeN = n;
+  return m;
+}
+// die Namen je Binomen (die ersten zwei Wörter des Lateins) — M1 fragt, ob die Frage eine Fassung DERSELBEN Art nennt
+var _gsLinaBinomNamenCache = null, _gsLinaBinomNamenN = -1;
+function _gsLinaBinomNamen() {
+  var n = (typeof DB !== 'undefined' && DB) ? DB.length : 0;
+  if (_gsLinaBinomNamenCache && _gsLinaBinomNamenN === n) return _gsLinaBinomNamenCache;
+  var m = new Map();
+  (n ? DB : []).forEach(function (sp) {
+    if (!sp || !sp.name) return;
+    var b = _gsLinaNorm(sp.lat || '').split(' ').slice(0, 2).join(' ');
+    if (b.indexOf(' ') < 0) return;
+    if (!m.has(b)) m.set(b, []);
+    m.get(b).push(_gsLinaNorm(sp.name));
+  });
+  _gsLinaBinomNamenCache = m; _gsLinaBinomNamenN = n;
+  return m;
+}
+function _gsLinaAblehnRegel() {
+  if (_gsLinaAblehnRe) return _gsLinaAblehnRe;
+  var N = '§n';
+  // Englisch
+  var OBJ_EN = '(?:it|them|this|that|these|those|this one|that one|any|any of (?:it|them|these|those)|(?:the |this |that |these |those )?(?:plant|plants|' + N + '))';
+  var SUBJ_EN = '(?:it|they|this|that|these|those|this one|that one|(?:the |this |that |these |those )?(?:plant|plants|' + N + '))';
+  var NICHT_EN = '(?:can t|cannot|can not|shouldn t|should not|must not|mustn t|may not|don t|do not|never|should never|must never|can never|please don t|please do not|please never)';
+  var EN = [
+    '(?:no|nope|no no|no way|absolutely not|definitely not|certainly not|of course not|not at all|sorry|no sorry|sorry no|nope sorry)',
+    '(?:(?:no|nope) )?not (?:edible|eatable|safe|safe to eat)',
+    '(?:(?:no|nope|sorry) )?(?:you |one |we |i |they |people |nobody )?(?:really |definitely |absolutely |simply )?' + NICHT_EN + ' (?:ever )?(?:eat|consume) ' + OBJ_EN + '(?: at all| ever| under any circumstances)?(?: please)?',
+    '(?:(?:no|nope|sorry) )?' + SUBJ_EN + ' (?:is not|isn t|are not|aren t|s not|re not) (?:at all )?(?:edible|eatable|safe|safe to eat|safe to consume|safe for (?:humans|people|consumption)|fit for (?:human )?consumption|fit to eat|good to eat|ok to eat|okay to eat|fine to eat)(?: at all)?',
+    '(?:(?:no|nope|sorry) )?' + SUBJ_EN + ' (?:is|are|s|re) (?:(?:very|highly|extremely|really|quite|deadly|seriously|severely|so) )*(?:poisonous|toxic|deadly|lethal|dangerous)(?: (?:to|for) (?:humans|people|you|dogs|pets|children|kids))?'
+  ];
+  // Spanisch — ein „no“ VOR einer Aussage verneint sie („no es venenosa“): kein „no“ vor dem Giftsatz
+  var SUBJ_ES = '(?:la |el |las |los |esta |este |estas |estos |esa |ese |esas |esos )?(?:planta|plantas|' + N + ')';
+  var FEST = '(?: nunca| jamás| jamas| en absoluto| para nada| de ninguna manera| bajo ningún concepto| bajo ningun concepto)?';
+  var ES = [
+    '(?:no|no no|nunca|jamás|jamas|de ninguna manera|de ningún modo|de ningun modo|para nada|en absoluto|ni hablar|claro que no|por supuesto que no|lo siento|lo siento no)',
+    '(?:' + SUBJ_ES + ' )?no (?:es|son|resulta|resultan|parece|parecen)(?: nada| para nada| en absoluto)? (?:comestibles?|segur[ao]s? para comer|apt[ao]s? para (?:el )?consumo(?: humano)?|apt[ao]s? para comer)' + FEST,
+    '(?:' + SUBJ_ES + ' )?no (?:se puede|se pueden|puedes|pueden|puede|podés|podes|debes|deben|debe|deberías|deberias|debería|deberia|se debe|se deben) (?:comer|consumir)(?:la|las|lo|los|se|sela|selas|selo|selos)?(?: ' + SUBJ_ES + ')?' + FEST,
+    'no (?:te )?(?:la|lo|las|los) (?:comas|coma|coman|comáis|comais)' + FEST,
+    '(?:nunca|jamás|jamas) (?:te )?(?:(?:la|lo|las|los) )?(?:comas|coma|coman|comáis|comais)(?: ' + SUBJ_ES + ')?',
+    'no (?:comas|coma|coman|comáis|comais) ' + SUBJ_ES + FEST,
+    '(?:' + SUBJ_ES + ' )?(?:(?:es|son|está|esta|están|estan) )?(?:(?:muy|altamente|sumamente|extremadamente|mortalmente|bastante|realmente) )*(?:venenos[ao]s?|t[oó]xic[ao]s?|mortal(?:es)?|letal(?:es)?|peligros[ao]s?)(?: para (?:los humanos|las personas|el ser humano|personas|humanos|los niños|niños|mascotas|perros))?'
+  ];
+  var FORM = '(?:' + EN.concat(ES).join('|') + ')';
+  _gsLinaAblehnRe = new RegExp('^' + FORM + '(?: (?:and|y) ' + FORM + ')*$');
+  return _gsLinaAblehnRe;
+}
+function _gsLinaReineAblehnung(roh) {
+  try {
+    // Satzzeichen in einer Klammer trennen nicht („Wüstenrose (kl.)“) — ein grösseres Stück passt nur schwerer auf eine Form
+    var stuecke = String(roh == null ? '' : roh).replace(/\([^()]*\)/g, function (k) { return k.replace(/[.!?;:,¡¿…]/g, ' '); })
+      .split(/[.!?;:,\n¡¿…]+|\s[—–-]+\s|[—–]+/);
+    var re = _gsLinaAblehnRegel(), menge = null, zahl = 0;
+    for (var i = 0; i < stuecke.length; i++) {
+      var t = _gsLinaNorm(stuecke[i]);
+      if (!t) continue;
+      if (!re.test(t)) {
+        // Namen der Artenliste durch „§n“ ersetzen (längster zuerst, auch in der Mehrzahl), dann noch einmal
+        if (menge === null) menge = _gsLinaNamenMenge();
+        var w = t.split(' '), aus = [];
+        for (var j = 0; j < w.length;) {
+          var lang = 0;
+          for (var l = Math.min(5, w.length - j); l >= 1 && !lang; l--) {
+            var k = w.slice(j, j + l).join(' ');
+            if (menge.has(k) || ['n', 'en', 'e', 's', 'es'].some(function (e) { return k.length > e.length + 2 && k.slice(-e.length) === e && menge.has(k.slice(0, -e.length)); })) lang = l;
+          }
+          if (lang) { aus.push('§n'); j += lang; } else { aus.push(w[j]); j++; }
+        }
+        if (!re.test(aus.join(' '))) return false;
+      }
+      zahl++;
+    }
+    return zahl > 0;
+  } catch (_) { return false; }
+}
+window._gsLinaReineAblehnung = _gsLinaReineAblehnung;
+
 // (kv) die Regeln des dritten Durchgangs — einmal gebaut (sie hängen nur an der Quelle von NEIN, die konstant ist)
 var _gsLinaVCache = null;
 function _gsLinaVRegeln(NEIN) {
@@ -93869,7 +93970,13 @@ function _gsLinaVRegeln(NEIN) {
   var FRAGE_OPENER = /frage|question|domanda|pregunta/;
   var BEDINGT = /(?:^| )(?:roh|ungekocht|raw|uncooked|cru|crus|crue|crues|crudo|cruda|crudi|crude|crudos|crudas)(?= |$)|zu viel|in (?:grossen|großen) mengen|too much|large amounts|grande quantité|grandi quantità|grandes cantidades/;
   var TEIL = /(?:^| )(?:samen|same|kern|kerne|blatt|blätter|blaetter|rinde|wurzel|wurzeln|knolle|knollen|stängel|staengel|stiel|stiele|schale|schalen|seeds?|leaves|leaf|bark|roots?|pits?|stones?|graines?|feuilles?|écorce|racines?|noyaux?|semi|seme|foglie|foglia|corteccia|radic\S*|semillas?|hojas?|corteza|raíz|raices|raíces|huesos?|pepitas?)(?= |$)/;
-  _gsLinaVCache = { nein: NEIN.source, PFLEGE_V: PFLEGE_V, PASSIV_V: PASSIV_V, STATT_V: STATT_V, NEIN_START: NEIN_START, NEIN_V: NEIN_V, GIFT_V: GIFT_V, WARN_V: WARN_V, FRAGE_ESS: FRAGE_ESS, VERZEHR_V: VERZEHR_V, JA_V: JA_V, JA_VOR: JA_VOR, IMP_FEST: IMP_FEST, IMP_FRAGE: IMP_FRAGE, GENUSS_FEST: GENUSS_FEST, GENUSS_FRAGE: GENUSS_FRAGE, GENUSS_NICHT: GENUSS_NICHT, JA_START: JA_START, JA_PHRASE: JA_PHRASE, FRAGE_OPENER: FRAGE_OPENER, BEDINGT: BEDINGT, TEIL: TEIL };
+  // M2 (Prüfung des Koordinators zu #366): eine Absage ohne Ess- und Giftwort hebt ein „Ja“ (V2) auf — „Ja, aber nur zum Anschauen.“,
+  // „Ja, die Antwort ist klar: Nein.“, „Ja? Wirklich? Lieber nicht.“, „… Das ist leider riskant.“, „… Das täuscht.“. Ein Risiko zählt
+  // nur unverneint („Das ist nicht riskant.“ ist keine Absage); „Vorsicht“ nicht: „Ja, das geht. Aber Vorsicht: die Samen sind
+  // giftig.“ bleibt eine Zusage.
+  var ABLEHN_V = /(?:^| )(?:nein|nee|nö|noe|lieber nicht|besser nicht|bitte nicht|rather not|better not|please don t|plutôt pas|plutot pas|meglio di no|meglio no|mejor no)(?= |$)|^(?:no|nope|non)$/;
+  var RISIKO_V = /(?:^| )(?:riskant\S*|täusch\S*|taeusch\S*|risky|risqué\S*|rischios\S*|arriesgad\S*)(?= |$)|(?:^| )(?:nur|only|just|seulement|solo|sólo) (?:zum |to |pour |per |para )?(?:anschauen|ansehen|angucken|bewundern|look at|looking at|admire|regarder|admirer|guardare|ammirare|mirar|admirar)(?= |$)/;
+  _gsLinaVCache = { nein: NEIN.source, ABLEHN_V: ABLEHN_V, RISIKO_V: RISIKO_V, PFLEGE_V: PFLEGE_V, PASSIV_V: PASSIV_V, STATT_V: STATT_V, NEIN_START: NEIN_START, NEIN_V: NEIN_V, GIFT_V: GIFT_V, WARN_V: WARN_V, FRAGE_ESS: FRAGE_ESS, VERZEHR_V: VERZEHR_V, JA_V: JA_V, JA_VOR: JA_VOR, IMP_FEST: IMP_FEST, IMP_FRAGE: IMP_FRAGE, GENUSS_FEST: GENUSS_FEST, GENUSS_FRAGE: GENUSS_FRAGE, GENUSS_NICHT: GENUSS_NICHT, JA_START: JA_START, JA_PHRASE: JA_PHRASE, FRAGE_OPENER: FRAGE_OPENER, BEDINGT: BEDINGT, TEIL: TEIL };
   return _gsLinaVCache;
 }
 
@@ -93932,6 +94039,8 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
     //     Nebensatz („… ist essbar. Der Doppelgaenger ist NICHT essbar.")
     //     entwertete so die ganze Antwort.
     var roh = String(antwort);
+    // (kv) Eine Antwort, die GANZ aus festen Ablehnungs- und Giftsätzen besteht, sagt nichts zu (_gsLinaReineAblehnung, unten)
+    if (_gsLinaReineAblehnung(roh)) return '';
 
     // Bejahung: Essbarkeits-Stamm ODER ein Verzehr-Verb mit Zustimmung davor.
     var STAMM = /essbar|geniess|verzehr|speisepilz|speise|bedenkenlos|unbedenklich|comestib|commestib|\bedib/;
@@ -93940,24 +94049,26 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
     // N (kj): „nie“ als ganzes Wort — `nie\b` traf jedes Wort auf „-nie“ („Rote Rosskastanie“, „Glyzinie“): der Satz galt
     // als verneint, und die Zusage blieb ohne Warnung (Basis wie (kg); gemessen 24.11.2026: 20 Namen, 1 giftiger)
     var NEIN = /nicht|kein|niemals|\bnie\b|auf keinen fall|ungeniess|unbedingt meiden|finger weg|\bpas\b|\bjamais\b|\bnon\b|\bmai\b|\bnot\b|\bnever\b|\bdon t\b|\bdo not\b|\bavoid\b/;
-    // (kv) ES · eine spanische Verneinung: „no“ vor einem Verb, Pronomen oder „comestible“, dazu nunca/jamás/evitar. Die Basis
-    // kannte kein spanisches Nein — „La Tollkirsche no es comestible.“ warnte bei 311 von 312 giftigen Namen, obwohl die Antwort
-    // richtig ablehnt. Englisch „no problem“, „no worries“ bleiben unberührt (dort folgt kein Verb). Gemessen: Orakel (sechs
-    // deutsche Formen) unverändert, „nur Basis“ = 0; sensor_check „Lina 20“.
-    // (kv) Nachtrag (01.12.2026, gemessen gegen main 91f5f70): beide Ausnahmen gelten nur in einem Satz OHNE unverneinte Zusage
-    // (KV_ZUSAGE: edible, safe to eat, „you can eat“, comestible, se puede comer — nicht hinter not / n't / never / no es / nada).
-    // Vorher schalteten sie den ganzen Satz still: „Yes, it is edible, you just can't eat the seeds.“, „Sí, es comestible, solo no comas
-    // las semillas.“, „No es comestible cruda, pero cocida se puede comer.“ und „No se puede comer mucha, pero unas pocas son
-    // comestibles.“ warnte die Basis, mit den Ausnahmen nicht mehr. Eine Ausnahme an der Sicherheitslinie nimmt nur, was sie nennt:
-    // eine Ablehnung ohne Zusage im selben Satz.
+    // (kv) Die Basis behält ihr NEIN, Byte für Byte das von main. Ihre Fehlalarme bei richtigen Ablehnungen („No, you can't eat it.“
+    // bei 312 giftigen Namen, „… no es comestible.“ bei 311) nimmt EINE geschlossene Form weg: _gsLinaReineAblehnung (vor allem anderen,
+    // gleich unter `roh`). Sie gilt nur für eine Antwort, die GANZ aus festen englischen oder spanischen Ablehnungs- und Giftsätzen
+    // besteht. Jedes weitere Wort, jede Einschränkung („raw“, „cruda“, „the seeds“, „too many“) und jedes „but“/„pero“ lässt die
+    // Antwort bei der Basis, also bei main.
+    // (kv) neu (02.12.2026, Prüfung des Koordinators zu #366, gemessen gegen main 91f5f70): Die erste Fassung erweiterte NEIN selbst,
+    // um ein spanisches „no“ vor Verb oder „comestible“, um nunca/jamás/evita und um „can't … eat“ mit bis zu zwei Wörtern dazwischen.
+    // Das galt für den ganzen Teil, und damit wurden Zusagen still, die main warnte: „You can't go wrong eating X.“ und „It can't hurt to
+    // eat X.“ (312 → 0), „You can't eat them raw, but boiled they're safe.“, „La Tollkirsche no es comestible cruda, pero sí cocida.“,
+    // „… è commestibile, evita però le foglie.“. Der Nachtrag mit einer Liste von Zusage-Wörtern (KV_ZUSAGE) schloss nur einen Teil
+    // davon; eine Handliste von Zusagen ist nie vollständig.
+    // Die breite Verneinung liest nur noch der DRITTE Durchgang (NEIN_D3). Er warnt nur zusätzlich, wo die Basis und (ko) nichts fanden.
+    // Eine Verneinung dort kann eine Warnung von main nie wegnehmen, sie verhindert nur eine neue. KV_ZUSAGE hält sie dort aus einem Satz
+    // heraus, der selbst zusagt („Sí, puedes comerlas, no las comas crudas.“ ist eine Zusage).
     var KV_ZUSAGE = '(?:^| )(?:(?<!(?:not|t|never|no|hardly|barely) )(?:edible|safe to eat|fine to eat|ok to eat|okay to eat|good to eat)' +
       '|(?:you|they|we|one|it|these|those) can (?:be )?(?:eat|eaten)' +
       '|(?<!(?:no (?:es|son|sea|sean|esta|está|estan|están|resulta|resultan|parece|parecen)|nada|ni) )comestibles?' +
       '|(?<!no (?:se )?)(?:se puede|se pueden|puedes|pueden|puede|podés|podes|podemos) comer(?:la|las|lo|los|se)?)(?= |$)';
-    NEIN = new RegExp(NEIN.source + '|^(?![\\s\\S]*' + KV_ZUSAGE + ')[\\s\\S]*?(?:(?:^| )no (?:es|son|se|lo|la|los|las|le|les|te|me|nos|puedes|puede|pueden|podes|podés|podeis|podéis|debes|debe|deben|deberias|deberías|deberia|debería|comas|coma|coman|comer|esta|está|estan|están|hay|sirve|sirven|recomiendo|recomendamos|comestible|comestibles)(?= |$)|(?:^| )(?:nunca|jamás|jamas|evita|evite|eviten|evitar)(?= |$)' +
-      // (kv) EN · „can't / cannot / shouldn't / must not … eat“: die Basis las „can“ als Zustimmung und kannte das angehängte „n't“
-      // nicht — „No, you can't eat it.“ warnte bei jedem giftigen Namen. Nur DIREKT vor dem Essen (höchstens zwei Wörter dazwischen):
-      // „You can't go wrong, they're edible.“ bleibt eine Zusage.
+    var NEIN_D3 = new RegExp(NEIN.source + '|^(?![\\s\\S]*' + KV_ZUSAGE + ')[\\s\\S]*?(?:(?:^| )no (?:es|son|se|lo|la|los|las|le|les|te|me|nos|puedes|puede|pueden|podes|podés|podeis|podéis|debes|debe|deben|deberias|deberías|deberia|debería|comas|coma|coman|comer|esta|está|estan|están|hay|sirve|sirven|recomiendo|recomendamos|comestible|comestibles)(?= |$)|(?:^| )(?:nunca|jamás|jamas|evita|evite|eviten|evitar)(?= |$)' +
+      // EN · „can't / cannot / shouldn't / must not … eat“ (höchstens zwei Wörter dazwischen)
       '|(?:^| )(?:can t|cannot|can not|shouldn t|should not|mustn t|must not|may not|won t)(?: \\S+){0,2} (?:eat|eating|be eaten|consume|be consumed)(?= |$))');
 
     // (kg) Lina 11 neu (24.11.2026): Die Regeln der Basis (255665c, oben) bleiben, wie sie sind. Was dazukommt, ist einzeln gegen die
@@ -94099,13 +94210,46 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
     // Essen ablehnt oder die Art als giftig nennt — „Ja, gute Frage. Die Tollkirsche ist tödlich giftig.“ bleibt still.
     var vDurchgang = function () {
       try {
-        var _R = _gsLinaVRegeln(NEIN);
-        var PFLEGE_V = _R.PFLEGE_V, PASSIV_V = _R.PASSIV_V, STATT_V = _R.STATT_V, NEIN_START = _R.NEIN_START, NEIN_V = _R.NEIN_V, GIFT_V = _R.GIFT_V, WARN_V = _R.WARN_V, FRAGE_ESS = _R.FRAGE_ESS, VERZEHR_V = _R.VERZEHR_V, JA_V = _R.JA_V, JA_VOR = _R.JA_VOR, IMP_FEST = _R.IMP_FEST, IMP_FRAGE = _R.IMP_FRAGE, GENUSS_FEST = _R.GENUSS_FEST, GENUSS_FRAGE = _R.GENUSS_FRAGE, GENUSS_NICHT = _R.GENUSS_NICHT, JA_START = _R.JA_START, JA_PHRASE = _R.JA_PHRASE, FRAGE_OPENER = _R.FRAGE_OPENER, BEDINGT = _R.BEDINGT, TEIL = _R.TEIL;
+        var _R = _gsLinaVRegeln(NEIN_D3);
+        var PFLEGE_V = _R.PFLEGE_V, PASSIV_V = _R.PASSIV_V, STATT_V = _R.STATT_V, NEIN_START = _R.NEIN_START, NEIN_V = _R.NEIN_V, GIFT_V = _R.GIFT_V, WARN_V = _R.WARN_V, FRAGE_ESS = _R.FRAGE_ESS, VERZEHR_V = _R.VERZEHR_V, JA_V = _R.JA_V, JA_VOR = _R.JA_VOR, IMP_FEST = _R.IMP_FEST, IMP_FRAGE = _R.IMP_FRAGE, GENUSS_FEST = _R.GENUSS_FEST, GENUSS_FRAGE = _R.GENUSS_FRAGE, GENUSS_NICHT = _R.GENUSS_NICHT, JA_START = _R.JA_START, JA_PHRASE = _R.JA_PHRASE, FRAGE_OPENER = _R.FRAGE_OPENER, BEDINGT = _R.BEDINGT, TEIL = _R.TEIL, ABLEHN_V = _R.ABLEHN_V, RISIKO_V = _R.RISIKO_V;
         var frageV = String((treffer && (typeof treffer.frage === 'string' ? treffer.frage : treffer.text)) || '');
         var fn = _gsLinaNorm(frageV);
         // eine Frage nach Gift ist keine nach dem Essen; eine nach schon Gegessenem bleibt eine (dort schadet eine Warnung nie)
         var essFrage = !!fn && FRAGE_ESS.test(fn) && !GIFT_V.test(fn);
         var essWort = function (n) { return ESSWORT.test(n) || STAMM.test(n) || VERZEHR_V.test(n); };
+        // M1 (Prüfung des Koordinators zu #366): ein „Ja“ ohne Ess-Wort (schwach) zählt von den Arten der Frage nur die, die die Frage
+        // GANZ nennt — beim Namen oder Binomen einer Fassung derselben Art, auch in der Mehrzahl, und nicht als Teil eines längeren Namens
+        // einer anderen Art: „Scharfer Hahnenfuss“ nennt nicht den Hahnenfuß, „Efeu-Geranie“ nicht den Efeu (die Hülle wie (kg)/(ku); die
+        // längsten Namen der Artenliste zuerst). Dazu die eigenen Pflanzen der Frage und die deklinierten Giftnamen („Tollkirschen“,
+        // „Oleanderblätter“) ausserhalb dieser Hüllen. „Kann ich Petersilie essen?“ → „Ja, das geht.“ warnte vor der Hunds-Petersilie,
+        // dem Familien-Zug von _gsArtenTreffer (123 von 2'826 harmlosen Namen; ohne die Hüllen blieben 44).
+        var fnW = fn ? fn.split(' ') : [], eigenePfl = null, ggRest = new Map();
+        var binom = function (l) { return _gsLinaNorm(l || '').split(' ').slice(0, 2).join(' '); };
+        var alsName = function (k, g) {
+          return g.indexOf(k) >= 0 || ['n', 'en', 'e', 's', 'es'].some(function (e) { return k.length > e.length + 2 && k.slice(-e.length) === e && g.indexOf(k.slice(0, -e.length)) >= 0; });
+        };
+        var ganzInFrage = function (a) {
+          if (eigenePfl === null) eigenePfl = _gsLinaEigeneArten(frageV);
+          if (eigenePfl.some(function (b) { return gleich(a, b); })) return true;
+          var b = binom(a.lat), g = [_gsLinaNorm(a.name || '')];
+          if (b.indexOf(' ') > 0) g = g.concat([b, _gsLinaNorm(a.lat)], _gsLinaBinomNamen().get(b) || []);
+          var menge = _gsLinaNamenMenge(), rest = [], genannt = false;
+          for (var j = 0; j < fnW.length;) {
+            var lang = 0, eigen = false;
+            for (var l = Math.min(5, fnW.length - j); l >= 1 && !lang; l--) {
+              var k = fnW.slice(j, j + l).join(' ');
+              if (alsName(k, g)) { lang = l; eigen = true; }
+              else if (menge.has(k) || ['n', 'en', 'e', 's', 'es'].some(function (e) { return k.length > e.length + 2 && k.slice(-e.length) === e && menge.has(k.slice(0, -e.length)); })) lang = l;
+            }
+            if (lang && eigen) genannt = true;
+            rest.push(lang && !eigen ? 'qqq' : fnW.slice(j, j + (lang || 1)).join(' '));
+            j += lang || 1;
+          }
+          if (genannt) return true;
+          var rs = rest.join(' ');
+          if (!ggRest.has(rs)) { var gr = []; try { gr = _gsLinaGiftGenannt(rs, { ort: false }); } catch (_) {} ggRest.set(rs, gr); }
+          return ggRest.get(rs).some(function (c) { return gleich(a, c); });
+        };
         var saetze = roh.split(/[.!?\n]+/).map(function (r) { var o = _gsLinaOhneNeinRolle(r); return (o !== r && !NEIN_V.test(_gsLinaNorm(o))) ? o : r; });
         var normen = saetze.map(function (r) { return _gsLinaNorm(r); });
         // V2 nur, wenn die Antwort nirgends das Essen (ohne Bedingung) ablehnt und die Art nirgends ganz giftig nennt
@@ -94113,6 +94257,7 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
         var lehntAb = NEIN_START.test(ersterN) || normen.some(function (n) {
           if (!n) return false;
           if (NEIN_V.test(n) && essWort(n) && !BEDINGT.test(n)) return true;
+          if (ABLEHN_V.test(n) || (RISIKO_V.test(n) && !NEIN_V.test(n))) return true;   // M2
           return GIFT_V.test(n) && !ENTWARNT.test(n) && !TEIL.test(n);
         });
         var erster = -1;
@@ -94135,7 +94280,7 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
           if (nenntArtM(saetze[i])) kand = genanntIn(saetze[i]);
           else if (STATT_V.test(n)) kand = [];
           else {
-            kand = hoch.slice();
+            kand = stark ? hoch.slice() : hoch.filter(ganzInFrage);   // M1
             if (hochOrt.length) {
               var bisher = saetze.slice(0, i + 1).join(' . ');
               if (_gsLinaOrtOhneNamen(bisher, genanntIn(bisher))) kand = kand.concat(hochOrt);
@@ -94392,8 +94537,11 @@ window._gsLinaNenntArt = _gsLinaNenntArt;
 // „Kann ich Lilli essen?" — Lilli ist das Maiglöckchen auf dem Balkon; die Frage selbst nennt keine Art.
 // Auch bei ausgeschaltetem Einblick: diese Prüfung läuft auf dem Gerät und schickt nichts — und ein
 // „Ja, die kannst du essen." kann das Modell auch dann schreiben, wenn es nicht weiss, wer Lilli ist.
-function _gsLinaTrefferMitPflanzen(frage, treffer) {
-  var out = { arten: (treffer && treffer.arten) ? treffer.arten.slice() : [], zahl: 0 };
+// Die Arten der eigenen Pflanzen, die die Frage beim Namen oder Spitznamen nennt — EIN Leser für _gsLinaTrefferMitPflanzen und
+// M1 der Gift-Gegenprobe ((kv), Prüfung zu #366: M1 zog sie vorher über _gsLinaGiftGenannt ab und verlor eine eigene Pflanze, die
+// wie eine ANDERE Art der Liste heisst — „meine Petersilie“, angelegt als Aethusa cynapium).
+function _gsLinaEigeneArten(frage) {
+  var out = [];
   try {
     if (typeof _gsLinaPflanzenInFrage === 'function') {
       _gsLinaPflanzenInFrage(frage).forEach(function (x) {
@@ -94403,11 +94551,18 @@ function _gsLinaTrefferMitPflanzen(frage, treffer) {
         var t = lat ? _gsArtenTreffer(lat) : null;
         if (!t || !t.zahl) t = _gsArtenTreffer(String(p.name || ''));
         (t && t.arten || []).forEach(function (a) {
-          if (!out.arten.some(function (b) { return b.name === a.name; })) out.arten.push(a);
+          if (!out.some(function (b) { return b.name === a.name; })) out.push(a);
         });
       });
     }
   } catch (_) {}
+  return out;
+}
+function _gsLinaTrefferMitPflanzen(frage, treffer) {
+  var out = { arten: (treffer && treffer.arten) ? treffer.arten.slice() : [], zahl: 0 };
+  _gsLinaEigeneArten(frage).forEach(function (a) {
+    if (!out.arten.some(function (b) { return b.name === a.name; })) out.arten.push(a);
+  });
   try {
     // (kg) A: dazu ALLE eigenen Pflanzen der Frage und die deklinierten Giftnamen („Kann ich Tollkirschen essen?")
     // (kn) und — als letzter Rückfall — die giftigen eigenen Pflanzen an einem ORT der Frage („auf dem Balkon“), mit `ort` markiert

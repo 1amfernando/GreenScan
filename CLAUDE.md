@@ -2416,8 +2416,9 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > Konjugation in vier Sprachen, das Passiv („se mange“), einen Befehl zum Essen und Wörter vom Geschmack. Fragt die FRAGE nach dem
 > Essen, zählt auch ein „Ja“ im ersten Satz („Ja, das geht.“, „Certo!“); die Frage reist dafür im Treffer mit (`treffer.frage`,
 > `treffer.text`). Was die Basis warnt, warnt weiter, durch den Bau. Umgekehrt kannte die Basis kein spanisches Nein und kein
-> englisches „can't“: „… no es comestible.“ und „No, you can't eat it.“ warnten bei jedem giftigen Namen. Zwei enge, benannte
-> Ausnahmen (ES, EN) nehmen nur diese Fehlalarme weg. Drei Fallen aus dem Bau:
+> englisches „can't“: „… no es comestible.“ und „No, you can't eat it.“ warnten bei jedem giftigen Namen. Diese Fehlalarme nimmt EINE
+> geschlossene Form weg (`_gsLinaReineAblehnung`): eine Antwort, die GANZ aus festen englischen oder spanischen Ablehnungs- und
+> Giftsätzen besteht. Fünf Fallen aus dem Bau:
 > 1. **Ein Giftwort im NAMEN ist keine Aussage.** „Giftiger Häubling“ machte die Frage nach ihm zu einer Frage nach Gift. Der dritte
 >    Durchgang liest ein deutsches Giftwort nur am Wortende („… giftig“, „hochgiftig“).
 > 2. **Eine Ausschluss-Regel, die vorsichtig klingt, kann die gefährlichste sein.** Die erste Fassung schloss Fragen nach schon
@@ -2425,13 +2426,26 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 >    geht.“ wäre still geblieben. Die Regel ist gestrichen.
 > 3. **Ein Pflege-Satz trägt oft ein Zustimmungswort** („Die kannst du bedenkenlos auf dem Balkon stehen lassen.“). Den Fehlalarm fand
 >    der Prüfstand „Lina 14“, nicht „Lina 20“. **Wer eine Regel an der Sicherheitslinie baut, fährt ALLE Fälle der Linie.**
-> 4. **Eine Ausnahme gilt für den SATZ — also auch für die Zusage darin.** Die zwei Ausnahmen schalteten „Yes, it is edible, you just
->    can't eat the seeds.“ und „Sí, es comestible, solo no comas las semillas.“ still. Gefunden hat es erst ein Vergleich mit main an
->    Sätzen, die ablehnen UND zusagen; keine Vorlage enthielt so einen. Seither gelten sie nur ohne unverneinte Zusage im selben Satz
->    (`KV_ZUSAGE`, Nachtrag), und das Orakel hat gemischte Formen. **Wer eine Ausnahme misst, misst sie auch an gemischten Sätzen.**
+> 4. **Eine Ausnahme, die eine Warnung WEGNIMMT, ist eine geschlossene Form über die GANZE Antwort — keine Verneinung im Satz und
+>    keine Liste von Zusage-Wörtern.** Die erste Fassung erweiterte das NEIN der Basis um ein spanisches „no“ vor Verb und um „can't …
+>    eat“, für den ganzen Teil. Damit wurden Zusagen mit einer Ablehnung darin still, die main warnte: „You can't eat them raw, but
+>    boiled they're safe.“, „It can't hurt to eat X.“ (312 → 0), „La X no es comestible cruda, pero sí cocida.“, „La X è commestibile,
+>    evita però le foglie.“ („evita“ ist auch italienisch). Ein Nachtrag mit einer Liste von Zusage-Wörtern (`KV_ZUSAGE`) fand nur einen
+>    Teil davon. Den Rest fand der Koordinator mit einem Generator (Zusage × Einschränkung × Trenner), keine Vorlage. Jetzt bleibt das
+>    NEIN der Basis das von main. Still wird nur eine Antwort aus festen Formen: kein Pflanzenteil („the seeds“), keine Bedingung („raw“,
+>    „cruda“), kein „but“/„pero“, ein Name nur aus der Artenliste. **Wer an der Sicherheitslinie eine Warnung wegnimmt, misst mit einem
+>    Generator gegen main, nicht mit den eigenen Sätzen.**
+> 5. **Ein „Ja“ ohne Ess-Wort erbt nicht den Familien-Zug der Frage** (M1). „Kann ich Petersilie essen?“ → „Ja, das geht.“ warnte vor
+>    der Hunds-Petersilie (123 von 2'826 harmlosen Namen). Der schwache Zweig zählt nur Arten, die die Frage GANZ nennt — und nicht
+>    als Teil eines längeren Namens einer anderen Art: ohne diese Hülle blieben 44 („Scharfer Hahnenfuss“ nannte den Hahnenfuß,
+>    „Efeu-Geranie“ den Efeu). Dazu die deklinierten Giftnamen der Frage und ihre eigenen Pflanzen, auch wenn eine wie eine ANDERE
+>    Art heisst („meine Petersilie“, angelegt als Hunds-Petersilie): Die erste Fassung zog sie über `_gsLinaGiftGenannt` wieder ab,
+>    gefunden hat es eine Gegenprobe, die grün blieb. Eine Absage ohne Ess-Wort („Ja, aber nur zum Anschauen.“, „Lieber nicht.“)
+>    hebt das „Ja“ auf (M2).
 >
-> Gemessen: beide Orakel „nur Basis“ 0, keine neue Warnung bei harmlosen Namen; Vorlagen in fünf Sprachen über 312 giftige Namen in
-> beiden Richtungen (`sensor_check` „Lina 20“, 22 Gegenproben).
+> Gemessen gegen main: das Kreuzprodukt en/es/it (Zusage × Einschränkung × Trenner, 5'480 Sätze × 7 giftige Namen) „nur main“ 0; die
+> 34 Orakel-Formen „nur main“ nur bei den zwei Ablehnungen; M1 über alle 2'826 harmlosen Namen 0; Vorlagen in fünf Sprachen über
+> 312 giftige Namen in beiden Richtungen (`sensor_check` „Lina 20“, 35 Gegenproben).
 
 > **Eine schreibende KI-Aktion ist eine Karte, kein Befehl — und ein `false` heisst nur dann „nichts geschrieben“, wenn nur
 > EIN Schlüssel geschrieben wird** (v33.85, Lina 16 (kp); Paket 1 „Next Level Aktionen“). Lina hakt ab, schreibt in den

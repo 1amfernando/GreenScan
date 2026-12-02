@@ -301,9 +301,15 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    Fremdsprachen mit Pronomen und Konjugation („mangiarle", „comerlas"), ein Befehl zum Essen („Iss sie ruhig."),
    Woerter vom Geschmack („lecker", „Guten Appetit") und — wenn die FRAGE nach dem Essen fragt (`treffer.frage`,
    im Scan-Chat `treffer.text`) — ein „Ja" im ersten Satz und „das geht". Nur zusaetzlich: was die Basis warnt,
-   warnt weiter. Zwei enge Ausnahmen der Basis: ein spanisches „no" vor Verb oder „comestible" (ES) und
-   „can't / cannot … eat" (EN) — dort warnte die Basis bei jeder richtigen Ablehnung. Beide gelten nur in einem Satz OHNE
-   unverneinte Zusage (`KV_ZUSAGE`): „Yes, it is edible, you just can't eat the seeds." warnt.
+   warnt weiter. Die Basis behaelt ihr NEIN (das von main). Ihre Fehlalarme bei einer richtigen Ablehnung nimmt EINE
+   geschlossene Form weg (`_gsLinaReineAblehnung`): eine Antwort, die GANZ aus festen englischen oder spanischen
+   Ablehnungs- und Giftsaetzen besteht („No, you can't eat it.", „La Tollkirsche no es comestible, no se puede comer.").
+   Ein Pflanzenteil („the seeds"), eine Bedingung („raw", „cruda"), ein „but"/„pero" laesst die Antwort bei der Basis.
+   Ein „Ja" ohne Ess-Wort zaehlt nur Arten, die die Frage GANZ nennt (M1: nicht die Hunds-Petersilie bei „Petersilie"),
+   und nicht als Teil eines laengeren Namens („Scharfer Hahnenfuss" nennt nicht den Hahnenfuss — die Huelle wie (kg)/(ku));
+   eine eigene Pflanze der Frage zaehlt immer, auch wenn sie wie eine andere Art heisst (`_gsLinaEigeneArten`);
+   eine Absage ohne Ess-Wort („Ja, aber nur zum Anschauen.", „Lieber nicht.") hebt es auf (M2). Wer an dieser Linie eine
+   Warnung WEGNIMMT, misst mit einem Generator gegen main (Zusage × Einschraenkung × Trenner), nicht mit eigenen Saetzen.
 3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg.
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in

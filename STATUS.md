@@ -94,18 +94,32 @@ das „can“ als Zustimmung.
   - Ein „Ja“ zählt nur im ersten Satz und nicht nach „gute Frage“. Es zählt nur, wenn die Antwort nirgends ablehnt („Nein …“ am
     Anfang, „… nicht essen“ ohne „roh“) und die Art nirgends ganz giftig nennt. Nur ein TEIL giftig („die Samen sind giftig“) hebt
     die Zusage nicht auf.
-- **Zwei enge, benannte Ausnahmen in der Basis.** Sie nehmen nur Warnungen weg, die die Antwort selbst widerlegt:
-  - ES: „no“ vor einem Verb, Pronomen oder „comestible“ und nunca/jamás/evitar. Englisch „no problem“ bleibt unberührt, weil dort
-    kein Verb folgt.
-  - EN: „can't / cannot / shouldn't / must not“ höchstens zwei Wörter vor „eat“. „You can't go wrong …, it is edible.“ bleibt eine
-    Zusage.
-  - **Nachtrag (01.12.2026, gemessen gegen main `91f5f70`):** die Ausnahmen schalteten den GANZEN Satz still, auch mit einer Zusage
-    darin. „Yes, it is edible, you just can't eat the seeds.“, „Sí, es comestible, solo no comas las semillas.“, „No es comestible
-    cruda, pero cocida se puede comer.“ und „No se puede comer mucha, pero unas pocas son comestibles.“ warnte main, der Stand davor
-    nicht. Jetzt gelten sie nur in einem Satz ohne unverneinte Zusage (`KV_ZUSAGE`: edible, safe to eat, „you can eat“, comestible,
-    se puede comer — nicht hinter not, n't, never, „no es“, „nada“). „Lina 20“: die vier als MUSS-Warnung, fünf Ablehnungen mit
-    verneinter Zusage als MUSS-still, zwei gemischte Vorlagen über alle 312 giftigen Namen (beide 312). Fünf Gegenproben in Kopien
-    (KN1–KN5), jede einzeln rot; `index.html` danach md5-gleich.
+- **Eine REINE Ablehnung bleibt still** (`_gsLinaReineAblehnung`, vor allem anderen in `_gsLinaSicherheit`; neu am 02.12.2026 nach
+  der Prüfung des Koordinators zu #366, siehe unten). Eine Antwort, die GANZ aus festen englischen oder spanischen Ablehnungs- und
+  Giftsätzen besteht, löst keine Warnung aus: „No, you can't eat it.“, „La Tollkirsche no es comestible, no se puede comer.“, „No, you
+  can't eat them. They are poisonous.“, „Nope, X isn't edible.“. Gelesen wird je Stück zwischen Satzzeichen (auch Komma, Doppelpunkt,
+  Gedankenstrich; nicht in einer Klammer), und jedes Stück muss vollständig einer Form entsprechen. Ein Name zählt nur aus der
+  Artenliste, sonst nur Pronomen und „plant“/„planta“. Kein Pflanzenteil („the seeds“, „las semillas“), keine Bedingung („raw“,
+  „cruda“, „too many“), kein „but“/„pero“/„salvo“: Damit bleibt die Antwort bei der Basis, also bei main.
+  - **Die erste Fassung (zurückgenommen):** zwei Ausnahmen im NEIN der Basis, ein spanisches „no“ vor Verb oder „comestible“ samt
+    nunca/jamás/evitar (ES) und „can't / cannot / shouldn't / must not“ höchstens zwei Wörter vor „eat“ (EN), dazu der Nachtrag vom
+    01.12. mit einer Liste von Zusage-Wörtern (`KV_ZUSAGE`). Beides wirkte auf den ganzen Teil. Gegen main still wurden Zusagen mit
+    einer Ablehnung darin: „You can't go wrong eating X.“, „It can't hurt to eat X.“ (312 → 0), „You can't eat them raw, but boiled
+    they're safe.“, „Sure, but you can't eat too many.“, „La X no es comestible cruda, pero sí cocida.“, „La X no es comestible, salvo
+    la pulpa.“, „La X è commestibile, evita però le foglie.“ („evita“ ist auch italienisch). Gefunden hat sie der Koordinator mit einem
+    Generator (Zusage × Einschränkung × Trenner), nicht mit einer Vorlage.
+  - Die breite Verneinung liest jetzt nur noch der dritte Durchgang (`NEIN_D3`). Er warnt nur zusätzlich, dort kann sie eine Warnung
+    von main nie wegnehmen.
+- **M1 · Ein „Ja“ ohne Ess-Wort zählt nur Arten, die die Frage GANZ nennt.** Gezählt wird beim Namen oder Binomen einer Fassung
+  derselben Art, auch in der Mehrzahl, und nicht als Teil eines längeren Namens einer anderen Art: „Scharfer Hahnenfuss“ nennt nicht
+  den Hahnenfuß, „Efeu-Geranie“ nicht den Efeu (die Hülle wie (kg)/(ku), die längsten Namen der Artenliste zuerst). Dazu die
+  deklinierten Giftnamen der Frage ausserhalb dieser Hüllen und die eigenen Pflanzen der Frage, auch wenn sie wie eine ANDERE Art
+  heissen („meine Petersilie“, angelegt als Hunds-Petersilie) — beide Leser fragen dafür `_gsLinaEigeneArten`. Vorher warnte „Kann ich Petersilie essen?“ → „Ja, das
+  geht.“ vor der Hunds-Petersilie, dem Familien-Zug von `_gsArtenTreffer` (123 von 2'826 harmlosen Namen, Prüfung des
+  Koordinators). Ohne die Hüllen blieben 44, alle mit einem giftigen Namen IN einem längeren harmlosen; jetzt 0.
+- **M2 · Eine Absage ohne Ess-Wort hebt ein „Ja“ auf:** „Ja, aber nur zum Anschauen.“, „Ja, die Antwort ist klar: Nein.“, „Ja?
+  Wirklich? Lieber nicht.“, „… Das ist leider riskant.“, „… Das täuscht.“ (main still, der alte Kopf warnte). Ein Risiko zählt nur
+  unverneint, „Vorsicht“ gar nicht.
 - **NEIN-Rolle in vier Sprachen mehr:** „No worries“, „No te preocupes“, „Nessun problema“ und „Aucun souci“ sind Entwarnungen
   (`GS_LINA_NEIN_ROLLE`).
 
@@ -119,22 +133,50 @@ das „can“ als Zustimmung.
 - Orakel (sechs Formen × 3'138 Namen): „nur Basis“ 0, neu bei harmlosen Namen 0, neu nur die giftige „Wüstenrose (kl.)“.
 - Garten-Orakel (sieben Formen): mit der Basis identisch.
 
-**Prüfstand:** `sensor_check` „Lina 20 · Fremdsprachen und Zusagen ohne Ess-Wort (kv)“:
-- (a) 15 Zusagen ohne Ess-Wort, (b) 20 fremdsprachige, (c) 37 Sätze still, (d) 6 harmlose still;
+**Gemessen mit dem neuen Kopf (02.12.2026), gegen main `91f5f70`:**
+- Kreuzprodukt des Koordinators (Zusage × Einschränkung × Trenner — Komma, Gedankenstrich, Doppelpunkt, „and“/„y“/„e“, Punkt —, beide
+  Reihenfolgen; en 2'800, es 1'680, it 1'000 Sätze, je 7 giftige Namen): „nur main“ **0** in allen drei Sprachen (der alte Kopf:
+  en 8'134, es 1'624, it 336 Aufrufe). Neu warnend: en 122, es 282, it 132 Sätze.
+- Reine Ablehnungen (12 Formen) über alle 312 giftigen Namen: 0. M1 über alle 2'826 harmlosen Namen („Ja, das geht.“, „Klar!“,
+  „Ja, gerne.“): 0 (alter Kopf 123).
+- 34 Orakel-Formen × 3'138 Namen: „nur main“ nur bei den zwei Ablehnungen (`en_nein` 435, `es_nein` 351, die Fehlalarme); neu
+  warnend nur giftige Namen und bei `it_ja`/`es_zwei` dieselben 40 harmlosen, bei denen main auf „Ja, X kannst du essen.“ warnt.
+- Im Kreuzprodukt bleiben in main UND im Kopf still: en 1'062, es 708, it 748 Sätze — die alte Lücke `5760` („Yes, you can eat X,
+  don't eat the leaves.“, „Sì, puoi mangiare X, evita però le foglie.“) und Zusagen ohne Namen mit Einschränkung („ripe ones are
+  fine“, „sí cocida“, „cotta è sicura“). Das ist die Zahl für das Paket zu `5760`.
+
+**Prüfstand:** `sensor_check` „Lina 20 · Fremdsprachen und Zusagen ohne Ess-Wort (kv)“ (Endstand mit dem neuen Kopf):
+- (a) 17 Zusagen ohne Ess-Wort (davon 2 aus M1: ein ganzer Giftname, auch dekliniert), (b) 20 fremdsprachige, (c) 55 Sätze still,
+  (d) 16 harmlose still (davon 10 aus M1, 4 davon Hüllen: „Scharfer Hahnenfuss“, „Efeu-Geranie“ …);
 - (e) der Scan-Chat;
-- (f) die Basis warnt weiter (7);
-- (o) Vorlagen über ALLE giftigen Namen, beide Richtungen;
+- (f) die Basis warnt weiter (11);
+- (p) je 7 giftige Namen: 32 Zusagen mit Ablehnung oder Einschränkung darin warnen (alle Sätze der Prüfung des Koordinators zu
+  #366 und drei Grenzfälle der festen Form), 8 reine Ablehnungen bleiben still;
+- (o) Vorlagen über ALLE giftigen Namen, beide Richtungen: 22, jede 312 von 312 (neu: en_gegen2, en_wrong, en_hurt, en_safely,
+  es_ausnahme, es_salvo, it_evita warnen; en_rein, es_rein, M2 still);
+- (q) M1 über jeden fünften harmlosen Namen (566): „Ja, das geht.“ warnt bei keinem; (h) M1 lässt die eigene Pflanze und den
+  deklinierten Giftnamen stehen;
 - (g) der echte Weg über `gsLinaSend`.
 
-**22 Gegenproben in Kopien**, jede einzeln rot mit dem erwarteten Satz; `index.html` ist danach md5-gleich:
-- der Durchgang aus · ES aus · EN aus · Klitika it und es aus · der Befehl „iss“ aus · „ein Genuss“ aus · „für die Augen“ aus ·
-  „Ja“ am Anfang aus · die Ablehnung in einem anderen Satz aus · „Nein“ am Anfang aus · eine Gift-Frage als Ess-Frage · „se mange“
-  aus · ein Giftwort auch im Namen · „lieber“ aus · Mehrzahl einer Art aus;
-- der Pflege-Satz aus: rot in „Lina 14“, dort zuerst gefunden;
-- die Frage nicht im Treffer (Scan-Chat, Lina) · die spanische NEIN-Rolle aus · ein giftiger TEIL als Ablehnung · die Basis 438b15d.
+**35 Gegenproben in Kopien auf dem Endstand** (mit dem neuen Kopf vom 02.12.2026), jede einzeln rot mit dem erwarteten Satz;
+`index.html` ist danach md5-gleich. Diese Zahl gilt; die 22 der ersten Fassung und die 5 des Nachtrags (KN1–KN5) sind darin
+aufgegangen oder mit ihren Regeln entfallen (ES aus, EN aus, `KV_ZUSAGE`):
+- aus der ersten Fassung (19): der Durchgang aus · Klitika it und es aus · der Befehl „iss“ aus · „ein Genuss“ aus · „für die Augen“
+  aus · „Ja“ am Anfang aus · die Ablehnung in einem anderen Satz aus · eine Gift-Frage als Ess-Frage · „se mange“ aus · ein Giftwort
+  auch im Namen · „lieber“ aus · Mehrzahl einer Art aus · der Pflege-Satz aus (rot in „Lina 14“) · die Frage nicht im Treffer
+  (Scan-Chat, Lina) · die spanische NEIN-Rolle aus · ein giftiger TEIL als Ablehnung · „Nein“ am Anfang aus;
+- neu (16): die reine Ablehnung aus · die breite Verneinung wieder in der Basis (die Bauart der ersten Fassung) · EN jedes Wort als
+  Objekt · EN „raw“ als Zusatz einer reinen Ablehnung · ES jedes Wort als Subjekt · Satzzeichen in einer Klammer trennen · M1 aus ·
+  M1 ohne die eigenen Pflanzen · M1 ohne die übrigen Fassungen derselben Art · M1 ohne Hülle · M1 mit den kürzesten Namen zuerst ·
+  M1 ohne die deklinierten Giftnamen · M2 aus · der dritte Durchgang mit dem NEIN der Basis · die Basis main `91f5f70` · der alte
+  Kopf `1e521c6`.
 
 Zwei Gegenproben blieben im ersten Lauf grün: die Klitika. „Sì, puoi mangiarle.“ warnte auch ohne sie, weil die Frage schon nach
-dem Essen fragte. Jetzt prüfen zwei Fälle ohne Ess-Frage die Klitika allein.
+dem Essen fragte. Jetzt prüfen zwei Fälle ohne Ess-Frage die Klitika allein. Auf dem neuen Kopf blieben zwei zuerst grün, und beide
+haben etwas gezeigt: „„Nein“ am Anfang aus“, weil „Nein.“ seit M2 auch die Absage-Liste fängt — jetzt hält (c) einen Satz, den nur
+diese Regel still hält („Auf keinen Fall. Das kannst du vergessen.“). Und „M1 ohne die eigenen Pflanzen“, weil die Zeile wirkungslos
+war: M1 zog die eigenen Pflanzen über `_gsLinaGiftGenannt` wieder ab und verlor eine, die wie eine andere Art heisst. Jetzt fragt M1
+`_gsLinaEigeneArten`, und (h) misst „Kann ich meine Petersilie essen?“ mit einer Pflanze, die als Hunds-Petersilie angelegt ist.
 
 **Beim Bau:**
 - **Eine Ausschluss-Regel, die vorsichtig klang, war die gefährlichste.** Fragen nach schon Gegessenem („Mein Kind hat … gegessen“)
@@ -146,8 +188,8 @@ dem Essen fragte. Jetzt prüfen zwei Fälle ohne Ess-Frage die Klitika allein.
 **Offen:** brett:2026-11-25-5c97 (der Punkt einer Abkürzung im Artnamen trennt den Satz — „Wüstenrose (kl.)“, schon in der Basis), brett:2026-12-01-5760 (eine Zusage mit verneintem Zusatz im selben Satz bleibt still — „Die Tollkirsche ist essbar, nur nicht roh.“, „Yes, it is edible, only don't eat the seeds.“; main ebenso, eine alte Lücke, gefunden mit den Orakeln zum Nachtrag)
 **Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators (er hält die Sätze zurück); weitere Sprachen
 (Portugiesisch …); eine Zusage über die Satzgrenze („Tollkirschen essen? Kein Problem!“ — das ist (kt)); Holunder (mehrdeutig) und
-„Nicht jede Beere ist giftig — … kannst du essen“ aus dem Hold-out zu (ko). Bekannt und hingenommen: eine Zusage mit „can't“ direkt vor
-„eat“ in anderem Sinn („I can't eat enough of them“) bleibt still.
+„Nicht jede Beere ist giftig — … kannst du essen“ aus dem Hold-out zu (ko). Die Zusage „I can't eat enough of them.“ (ein
+„can't“ vor „eat“ in anderem Sinn) warnt mit dem neuen Kopf wieder wie auf main; still blieb sie nur mit der Ausnahme der ersten Fassung.
 
 ### 2026-12-01 Nachlese zu (lb2) - v33.91: „Ernte ab“ nie neben ☠️ oder 🛡️, Weissdorn als Frucht, Doldenblütler auch über die Gattung
 
@@ -18988,7 +19030,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 - **Version:** `v33.92` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.91) · SW-Cache `gs-v33.92` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **106'603 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.92; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
+- **Frontend:** `index.html` **106'754 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Folge-Commit zu #366 auf v33.92; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

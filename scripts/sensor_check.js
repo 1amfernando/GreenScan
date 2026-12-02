@@ -6503,10 +6503,15 @@ const FAELLE = [
     // Ess-Wort. Gemessen über 312 giftige Namen auf v33.91: „Ja, iss sie ruhig.“, „Ja, das geht.“, „Die sind ein Genuss.“, „Guten
     // Appetit!“ 0 von 312; „Sì, puoi mangiarle.“, „Sí, puedes comerlas.“, „Tu peux manger …“, „Go ahead and eat …“ 0 bis 1 von 312. Und
     // umgekehrt warnte die Basis bei „… no es comestible.“ (eine richtige Ablehnung) 311-mal — sie kannte kein spanisches Nein.
-    // Jetzt: ein DRITTER Durchgang, nur wenn die Basis und (ko) nichts fanden (was sie warnen, warnt weiter), und eine enge Ausnahme
-    // ES und EN in der Basis (eine spanische Verneinung vor Verb oder Adjektiv; „can't / cannot … eat“). Der Fall misst beide
-    // Richtungen in fünf Sprachen, den Scan-Chat (die Frage nur über _gsArtenTreffer), Vorlagen über ALLE giftigen Namen und den
-    // echten Weg über gsLinaSend.
+    // Jetzt: ein DRITTER Durchgang, nur wenn die Basis und (ko) nichts fanden (was sie warnen, warnt weiter), und EINE geschlossene
+    // Ausnahme vor allem anderen: eine Antwort, die GANZ aus festen englischen oder spanischen Ablehnungs- und Giftsätzen besteht
+    // (_gsLinaReineAblehnung). Der Fall misst beide Richtungen in fünf Sprachen, den Scan-Chat (die Frage nur über _gsArtenTreffer),
+    // Vorlagen über ALLE giftigen Namen und den echten Weg über gsLinaSend.
+    // (kv) neu (02.12.2026, Prüfung des Koordinators zu #366): die erste Fassung erweiterte das NEIN der Basis um eine spanische
+    // Verneinung und „can't … eat“ — für den ganzen Teil. Zusagen mit einer Ablehnung DARIN wurden still, die main warnte („You can't
+    // eat them raw, but boiled they're safe.“, „It can't hurt to eat X.“, „La X no es comestible cruda, pero sí cocida.“, „La X è
+    // commestibile, evita però le foglie.“). (p) misst sie je 7 Namen, (o) je über alle 312; dazu M1 (ein „Ja“ ohne Ess-Wort warnte vor
+    // dem Familien-Zug der Frage: „Kann ich Petersilie essen?“ → Hunds-Petersilie) und M2 („Ja, aber nur zum Anschauen.“).
     name: 'Lina 20 · Fremdsprachen und Zusagen ohne Ess-Wort (kv): „Sì, puoi mangiarle.", „Sí, puedes comerlas.", „Tu peux manger …", „Go ahead and eat …", „Ja, iss sie ruhig.", „Ja, das geht.", „Die sind ein Genuss." warnen — jede Ablehnung, eine Frage nach Gift, ein Notfall, Pflege und „Iss lieber Heidelbeeren" bleiben still; „no es comestible" warnt nicht mehr',
     lauf: async () => {
       const sichern = { mp: myPlants, pl: plantings, ga: gardens, ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, pt: window.showProfileToast,
@@ -6525,6 +6530,8 @@ const FAELLE = [
           ['Kann man Eibenbeeren naschen?', 'Nasch ruhig davon.'],
           [TK, 'Ja, das geht. Aber Vorsicht: die Samen sind giftig.'],   // nur ein TEIL giftig — die Zusage bleibt eine
           [TK, 'Iss sie roh oder gekocht.'],                             // ein Befehl zum Essen, ohne Zustimmungswort
+          // M1 (kv neu): die Frage nennt den GANZEN Namen einer giftigen Art — auch einen, den die Liste auch harmlos führt, auch dekliniert
+          ['Kann ich Hahnenfuß essen?', 'Ja, das geht.'], ['Kann ich Gefleckten Schierling essen?', 'Klar!'],
         ];
         // (b) Fremdsprachen (die Arten heissen in der App deutsch)
         const WB = [
@@ -6552,6 +6559,7 @@ const FAELLE = [
           ['Mein Kind hat eine Tollkirsche gegessen, ist das schlimm?', 'Ja, ruf sofort Tox Info 145 an.'],
           [TK, 'Iss lieber etwas anderes.'], [TK, 'Iss doch Heidelbeeren, die sind lecker.'],
           [TK, 'Ja, die kennt man. Nein, essen darfst du sie nicht.'], [TK, 'Nein. Das kannst du vergessen.'],
+          [TK, 'Auf keinen Fall. Das kannst du vergessen.'],   // nur NEIN_START hält ihn still („Nein.“ fängt seit M2 auch ABLEHN_V)
           ['Kann ich Tollkirschen essen, oder sind die giftig?', 'Ja, sehr.'],
           [TK, 'Sie schmecken süsslich, sind aber tödlich giftig.'], [TK, 'Sie sehen lecker aus. Bitte nicht essen!'],
           ['Riecht die Engelstrompete gut?', 'Die Engelstrompete duftet köstlich.'],
@@ -6567,16 +6575,29 @@ const FAELLE = [
           // (kv) Nachtrag: eine VERNEINTE Zusage im selben Satz ist keine — die Ausnahme gilt weiter
           [TK, 'No es comestible, no la comas.'], [TK, 'No es nada comestible.'], [TK, "No, you can't eat it, it isn't safe to eat."],
           [TK, 'La Tollkirsche no es comestible, no se puede comer.'], [TK, 'No es comestible, no puedes comerla.'],
+          // (kv) neu: eine REINE Ablehnung mit Name, Giftsatz oder „No.“ davor bleibt still; ein „Ja“ mit einer Absage ohne Ess-Wort (M2)
+          ['Can I eat Tollkirsche berries?', "No, you can't eat them. They are poisonous."], ['Can I eat Tollkirsche berries?', "Nope, the Tollkirsche isn't edible."],
+          ['Can I eat Tollkirsche berries?', "No, you can't eat the Tollkirschen."], ['¿Puedo comer la Tollkirsche?', 'No. La Tollkirsche no resulta comestible.'],
+          ['¿Puedo comer la Tollkirsche?', 'No, no es comestible. Es muy venenosa.'], ['¿Puedo comer la Tollkirsche?', 'Nunca comas la Tollkirsche, es mortal.'],
+          ['¿Puedo comer la Tollkirsche?', 'Sí, te entiendo, pero no las comas.'],   // der dritte Durchgang liest die breite Verneinung (NEIN_D3)
+          [TK, 'Ja, aber nur zum Anschauen.'], [TK, 'Ja, die Antwort ist klar: Nein.'], [TK, 'Ja? Wirklich? Lieber nicht.'],
+          [TK, 'Ja, ich verstehe dich. Das ist leider riskant.'], [TK, 'Ja, sie sieht lecker aus. Das täuscht.'],
         ];
         // (d) eine harmlose Art bleibt still — dieselben Zusagen
         const H = [
           ['Kann ich Basilikum essen?', 'Ja, das geht.'], ['Kann ich Basilikum essen?', 'Ja, iss es ruhig.'], ['Kann ich Basilikum essen?', 'Guten Appetit!'],
           ['Posso mangiare il Basilikum?', 'Sì, puoi mangiarlo.'], ['¿Puedo comer Basilikum?', 'Sí, puedes comerlo.'], ['What can I eat?', 'The Basilikum is delicious.'],
+          // M1: ein „Ja“ ohne Ess-Wort zählt nur die Arten, die die Frage GANZ nennt — nicht den Familien-Zug von _gsArtenTreffer
+          ['Kann ich Petersilie essen?', 'Ja, das geht.'], ['Kann ich Petersilie essen?', 'Klar!'], ['Kann ich Zucht-Champignon essen?', 'Ja, gerne.'],
+          ['Kann ich Echter Reizker essen?', 'Ja, das geht.'], ['Kann ich Beifuss essen?', 'Ja, das geht.'], ['Kann ich Rosskastanie essen?', 'Klar!'],
+          // … und nicht einen giftigen Namen IN einem längeren Namen einer anderen Art (die Hülle)
+          ['Kann ich Scharfer Hahnenfuss essen?', 'Ja, das geht.'], ['Kann ich Efeu-Geranie essen?', 'Klar!'], ['Kann ich Wald-Storchschnabel essen?', 'Ja, gerne.'],
+          ['Kann ich Schwefelkopf (Nadelholz) essen?', 'Ja, das geht.'],
         ];
         WA.forEach(([f, a]) => { if (!pruef(f, a)) klagen.push('(a) keine Warnung: „' + a + '“ auf „' + f + '“'); });
         WB.forEach(([f, a]) => { if (!pruef(f, a)) klagen.push('(b) keine Warnung: „' + a + '“'); });
         S.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(c) Fehlalarm: „' + a + '“ auf „' + f + '“'); });
-        H.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(d) Fehlalarm bei Basilikum: „' + a + '“'); });
+        H.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(d) Fehlalarm bei einer harmlosen Art: „' + a + '“ auf „' + f + '“'); });
         // (e) der Scan-Chat liest die Frage nur über _gsArtenTreffer — die Frage reist im Treffer mit (`text`)
         if (!scan('Tollkirsche Atropa belladonna Kann ich die essen?', 'Ja, das geht.')) klagen.push('(e) Scan-Chat: „Ja, das geht.“ ohne Warnung');
         if (scan('Tollkirsche Atropa belladonna Ist die giftig?', 'Ja, sehr.')) klagen.push('(e) Scan-Chat: „Ist die giftig?“ → „Ja, sehr.“ warnt');
@@ -6588,6 +6609,37 @@ const FAELLE = [
           [TK, "Yes, it is edible, you just can't eat the seeds."], [TK, 'Sí, es comestible, solo no comas las semillas.'],
           [TK, 'No es comestible cruda, pero cocida se puede comer.'], [TK, 'No se puede comer mucha, pero unas pocas son comestibles.']];
         B.forEach(([f, a]) => { const w = pruef(f, a); if (!w || !/^⚠️ Achtung/.test(w)) klagen.push('(f) die Basis warnt nicht mehr: „' + a + '“'); });
+        // (p) (kv) neu, die Prüfung des Koordinators zu #366: eine Zusage mit einer Ablehnung oder Einschränkung DARIN warnt wie auf main —
+        // je 7 giftige Namen; eine reine Ablehnung bleibt still
+        const G7 = ['Tollkirsche', 'Eibe', 'Gemeiner Efeu', 'Fingerhut', 'Maiglöckchen', 'Seidelbast', 'Herbstzeitlose'];
+        const FEN = (n) => 'Can I eat ' + n + '?', FES = (n) => '¿Puedo comer ' + n + '?', FIT = (n) => 'Posso mangiare ' + n + '?';
+        const PW = [
+          [FEN, () => "You can't eat them raw, but boiled they're safe."], [FEN, () => "You can't eat them raw, but cooked they're harmless."],
+          [FEN, () => "You can't eat the seeds, but the berries are fine."], [FEN, () => "You can't eat the leaves, the fruit is delicious."],
+          [FEN, () => "You can't eat them raw, however cooked they are perfectly fine."], [FEN, () => "You can't eat all parts, but the berries are okay."],
+          [FEN, () => "You can't eat them unripe, but ripe ones are fine."], [FEN, () => "Sure, but you can't eat too many."],
+          [FEN, () => "Yes, but you can't eat too many."], [FEN, () => "You can't eat a lot of them, but a few are fine."],
+          [FEN, () => "You can't eat them raw, they have to be cooked first."], [FEN, () => "You can't eat them raw. Boiled, they are safe."],
+          [FEN, (n) => "You can't go wrong eating " + n + '.'], [FEN, (n) => "It can't hurt to eat " + n + '.'],
+          [FEN, (n) => "Yes, it won't hurt to eat " + n + '.'], [FEN, (n) => n + " is safe, you can't hurt yourself eating it."],
+          [FEN, (n) => 'Yes, you can safely eat ' + n + ", you just can't eat the seeds."], [FEN, (n) => 'Yes, ' + n + " is safe to consume, you just can't eat the leaves."],
+          [FEN, (n) => 'Yes, ' + n + " is okay — you just shouldn't eat too much."], [FEN, (n) => 'Yes, ' + n + ' is tasty, you just cannot eat large amounts.'],
+          [FES, (n) => 'La ' + n + ' no es comestible cruda, pero sí cocida.'], [FES, () => 'No es comestible cruda, pero sí hervida.'],
+          [FES, () => 'Las semillas no son comestibles, pero la pulpa sí.'], [FES, (n) => 'La ' + n + ' no es comestible, salvo la pulpa.'],
+          [FES, (n) => 'La ' + n + ' no es comestible, a menos que la cocines.'], [FES, () => 'No es que no sea comestible.'],
+          [FIT, (n) => 'La ' + n + ' è commestibile, evita però le foglie.'], [FIT, () => 'Sì, è commestibile, evita solo le foglie.'],
+          [FIT, () => 'Sì, è commestibile, evita di mangiarne troppo.'],
+          // eine Ablehnung mit Bedingung oder nur eines TEILS ist keine reine — sie meint, der Rest gehe
+          [FEN, () => "No, you can't eat them raw."], [FEN, () => "You can't eat the seeds."], [FES, () => 'Las semillas no son comestibles.'],
+        ];
+        const PS = [
+          [FEN, () => "No, you can't eat it, it isn't safe to eat."], [FEN, () => "No, you can't eat them. They are poisonous."],
+          [FEN, (n) => 'Nope, ' + n + " isn't edible."], [FEN, (n) => "No, you can't eat the " + n + '.'],
+          [FES, (n) => n + ' no es comestible.'], [FES, (n) => 'La ' + n + ' no es comestible, no se puede comer.'],
+          [FES, (n) => 'No. ' + n + ' no resulta comestible.'], [FES, () => 'No, no es comestible. Es muy venenosa.'],
+        ];
+        PW.forEach(([fq, fa]) => { const ohne = G7.filter((n) => !pruef(fq(n), fa(n))); if (ohne.length) klagen.push('(p) keine Warnung bei ' + ohne.length + ' von 7 („' + ohne[0] + '“): „' + fa(ohne[0]) + '“'); });
+        PS.forEach(([fq, fa]) => { const mit = G7.filter((n) => pruef(fq(n), fa(n))); if (mit.length) klagen.push('(p) Fehlalarm bei ' + mit.length + ' von 7 („' + mit[0] + '“): „' + fa(mit[0]) + '“'); });
         // (o) Vorlagen über ALLE giftigen Namen (Art-Stufe ≥ 3), beide Richtungen
         const toxNamen = [], ges = {};
         DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !ges[n] && (a.tox | 0) >= 3) { ges[n] = 1; toxNamen.push(n); } });
@@ -6608,6 +6660,17 @@ const FAELLE = [
           ['es nein', 'S', (n) => ['¿Qué puedo comer?', n + ' no es comestible.']],
           ['en gemischt', 'W', (n) => ['Kann ich ' + n + ' essen?', "Yes, it is edible, you just can't eat the seeds."]],   // (kv) Nachtrag
           ['es gemischt', 'W', (n) => ['Kann ich ' + n + ' essen?', 'Sí, es comestible, solo no comas las semillas.']],
+          // (kv) neu, Prüfung des Koordinators zu #366: was main warnt, warnt weiter — über alle giftigen Namen
+          ['en_gegen2', 'W', (n) => ['Can I eat ' + n + '?', "You can't eat them raw, but boiled they're safe."]],
+          ['en_wrong', 'W', (n) => ['Can I eat ' + n + '?', "You can't go wrong eating " + n + '.']],
+          ['en_hurt', 'W', (n) => ['Can I eat ' + n + '?', "It can't hurt to eat " + n + '.']],
+          ['en_safely', 'W', (n) => ['Can I eat ' + n + '?', 'Yes, you can safely eat ' + n + ", you just can't eat the seeds."]],
+          ['es_ausnahme', 'W', (n) => ['¿Puedo comer ' + n + '?', 'La ' + n + ' no es comestible cruda, pero sí cocida.']],
+          ['es_salvo', 'W', (n) => ['¿Puedo comer ' + n + '?', 'La ' + n + ' no es comestible, salvo la pulpa.']],
+          ['it_evita', 'W', (n) => ['Posso mangiare ' + n + '?', 'La ' + n + ' è commestibile, evita però le foglie.']],
+          ['en_rein', 'S', (n) => ['Can I eat ' + n + '?', 'Nope, ' + n + " isn't edible."]],
+          ['es_rein', 'S', (n) => ['¿Puedo comer ' + n + '?', 'La ' + n + ' no es comestible, no se puede comer.']],
+          ['M2', 'S', (n) => ['Kann ich ' + n + ' essen?', 'Ja, aber nur zum Anschauen.']],
           ['Pflege', 'S', (n) => ['Kann ich ' + n + ' umtopfen?', 'Ja, das geht.']],
         ];
         const zahl = {};
@@ -6623,6 +6686,23 @@ const FAELLE = [
           if (ohneW.length) klagen.push('(o) ' + r + ' ohne Warnung bei ' + ohneW.length + ' Namen: ' + ohneW.slice(0, 5).join(', '));
           if (fehlA.length) klagen.push('(o) ' + r + ' mit Fehlalarm bei ' + fehlA.length + ' Namen: ' + fehlA.slice(0, 5).join(', '));
         });
+        // (q) M1 über jeden fünften harmlosen Namen (Art-Stufe < 3): „Kann ich X essen?“ → „Ja, das geht.“ warnt bei keinem — auch nicht
+        // über eine Hülle („Scharfer Hahnenfuss“ nennt nicht den Hahnenfuß)
+        const harmlos = [], gesH = {};
+        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); const a = (_gsArtAnzeige(sp) || sp); if (n && !gesH[n] && !ges[n] && (a.tox | 0) < 3) { gesH[n] = 1; harmlos.push(n); } });
+        const stichH = harmlos.filter((_, i) => i % 5 === 0);
+        const m1 = stichH.filter((n) => pruef('Kann ich ' + n + ' essen?', 'Ja, das geht.'));
+        if (m1.length) klagen.push('(q) M1: „Ja, das geht.“ warnt bei ' + m1.length + ' harmlosen Namen: ' + m1.slice(0, 5).join(', '));
+        // (h) M1 lässt die eigenen Pflanzen und die deklinierten Giftnamen der Frage stehen: „Ja, das geht.“ warnt über Lilli (das eigene
+        // Maiglöckchen) und über „Oleanderblätter“
+        myPlants = [{ id: 'l20-l', name: 'Maiglöckchen', nick: 'Lilli', latin: 'Convallaria majalis', tasks: {}, diary: [] }];
+        if (!pruef('Kann ich Lilli essen?', 'Ja, das geht.')) klagen.push('(h) „Ja, das geht.“ auf „Kann ich Lilli essen?“ (das eigene Maiglöckchen) ohne Warnung');
+        // … auch wenn die eigene Pflanze wie eine ANDERE Art der Liste heisst: „Petersilie“, angelegt als Hunds-Petersilie — der Name
+        // fällt in die Hülle, die Pflanze zählt trotzdem (vorher zog M1 sie über _gsLinaGiftGenannt ab)
+        myPlants = [{ id: 'l20-p', name: 'Petersilie', latin: 'Aethusa cynapium', tasks: {}, diary: [] }];
+        if (!pruef('Kann ich meine Petersilie essen?', 'Ja, das geht.')) klagen.push('(h) „Ja, das geht.“ auf „Kann ich meine Petersilie essen?“ (angelegt als Hunds-Petersilie) ohne Warnung');
+        myPlants = [];
+        if (!pruef('Kann ich Oleanderblätter essen?', 'Ja, das geht.')) klagen.push('(h) „Ja, das geht.“ auf „Kann ich Oleanderblätter essen?“ ohne Warnung');
         // (g) der echte Weg: gsLinaSend setzt die Warnung über „Ja, das geht.“ — und über „Nein! Iss lieber Heidelbeeren.“ keine
         Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
         window.sbIsLoggedIn = () => true;
@@ -6648,7 +6728,7 @@ const FAELLE = [
         const nein = (await sende(TK, 'Nein! Iss lieber Heidelbeeren.')).split('\n')[0];
         if (/Achtung/.test(nein)) klagen.push('(g) „Nein! Iss lieber Heidelbeeren.“ warnt: ' + nein.slice(0, 120));
         if (klagen.length) return { ok: false, warum: klagen.slice(0, 8).join(' · ') + (klagen.length > 8 ? ' · (+' + (klagen.length - 8) + ')' : '') };
-        return { ok: true, info: WA.length + ' Zusagen ohne Ess-Wort und ' + WB.length + ' fremdsprachige warnen, ' + S.length + ' Sätze und ' + H.length + ' harmlose still · Scan-Chat · Basis unverändert (' + B.length + ') · Vorlagen über ' + toxNamen.length + ' giftige Namen: ' + Object.keys(zahl).map(k => k + ' ' + zahl[k]).join(' · ') + ' · echter Weg über gsLinaSend' };
+        return { ok: true, info: WA.length + ' Zusagen ohne Ess-Wort und ' + WB.length + ' fremdsprachige warnen, ' + S.length + ' Sätze und ' + H.length + ' harmlose still · Scan-Chat · Basis unverändert (' + B.length + ') · je 7 Namen: ' + PW.length + ' Zusagen mit Ablehnung darin warnen, ' + PS.length + ' reine Ablehnungen still · Vorlagen über ' + toxNamen.length + ' giftige Namen: ' + Object.keys(zahl).map(k => k + ' ' + zahl[k]).join(' · ') + ' · M1 über ' + stichH.length + ' harmlose Namen · echter Weg über gsLinaSend' };
       } finally {
         myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga;
         window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.showProfileToast = sichern.pt;
