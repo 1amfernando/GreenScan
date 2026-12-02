@@ -2447,7 +2447,7 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > 34 Orakel-Formen „nur main“ nur bei den zwei Ablehnungen; M1 über alle 2'826 harmlosen Namen 0; Vorlagen in fünf Sprachen über
 > 312 giftige Namen in beiden Richtungen (`sensor_check` „Lina 20“, 35 Gegenproben).
 >
-> **Nachlese zu (kv)** (v33.96, Prüfung des Koordinators zu #366) — drei Lehren, die über Lina hinausgehen:
+> **Nachlese zu (kv)** (v33.98, Prüfung des Koordinators zu #366) — drei Lehren, die über Lina hinausgehen:
 > - **Ein Wort, das eine Alternation auf zwei Wegen kennt, kostet 2^n.** „no“ und „no no“ standen in der englischen UND der
 >   spanischen Form von `_gsLinaAblehnRegel`; eine Kette „No and … no and you can eat it.“ prüfte jede Aufteilung, `n = 24` hielt den
 >   Tab 6,5 s fest. Wer zwei Listen in EINE Alternation legt, sucht gemeinsame Wörter — und misst die Laufzeit an einer Kette mit einem
@@ -2462,7 +2462,7 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 >   schweigt sie, warnt die offene Art selbst (`_gsLinaAblehnungOffen`, seit der Prüfung zu #367). Verglichen wird je Nennung der
 >   Frage und über die Art jedes Namens der Antwort, nicht über zwei verschieden weit gezogene Mengen.
 
-> **Eine Zusage kann im nächsten Satz stehen — aber ein Satz, der eine Art nennt, ist noch keine Frage nach dem Essen** (v33.96, (kt);
+> **Eine Zusage kann im nächsten Satz stehen — aber ein Satz, der eine Art nennt, ist noch keine Frage nach dem Essen** (v33.98, (kt);
 > Hold-out zu (ko)). „Tollkirschen essen? Kein Problem!“ und „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ warnten bei 1 von
 > 312 giftigen Namen: jeder Satz wurde für sich gelesen. Der dritte Durchgang kennt jetzt zwei enge Formen über die Satzgrenze: die
 > Echo-Frage (T1: ein Satz mit „?“ nennt die Art und das Essen, der nächste stimmt zu) und den Rückbezug (T2: ein zustimmender Satz
@@ -2478,7 +2478,7 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > Korpus und im Kreuzprodukt (`sensor_check` „Lina 21“, 11 Gegenproben). Seit (kv) M2 hält ein „lieber nicht“ T1/T2 still, auch mit
 > Bedingung („Sie ist essbar. Lieber nicht roh.“) — wie in (kv) und auf main, Brett 5760.
 >
-> **Eine Prüfung über die Satzgrenze kostet je Satz — und sie liest einen Satz so, wie er gemeint ist** (v33.96, Prüfung zu #367;
+> **Eine Prüfung über die Satzgrenze kostet je Satz — und sie liest einen Satz so, wie er gemeint ist** (v33.98, Prüfung zu #367;
 > zehn Leser in drei Runden, 0 Regressionen gegen main; `sensor_check` „Lina 21b/21c/21d“; 64 Gegenproben, 62 rot, 2 gleichwertig
 > grün). Fünf Lehren:
 > 1. **Ein teurer Aufruf in einer Schleife über Sätze ist ein Laufzeitfehler, kein Detail.** T2 rief `nenntArtM` (rund 20 ms) für
