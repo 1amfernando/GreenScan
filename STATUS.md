@@ -18,7 +18,7 @@
 main. Alle vier fertigen Leser der ersten Runde fanden die Laufzeit (kt-P1) KRITISCH; die zweite Runde fand eine neue Fehlalarm-Klasse
 in RA-4 und die Absagen nach einem Zustimmungswort (kt-4). Ein Folge-Commit auf `607c3d6`, kein KI-Aufruf, kein Server, keine
 Migration. P6, P7, kt-5, kt-6 und F4 gehen in eine eigene Scheibe nach (lc) (brett:2026-12-02-4513). Danach umnummeriert auf v33.96 (Arten-Daten 1
-trägt auf main v33.93; Sicherheit v33.94, Arten-Daten 2+3 v33.95) und mit main `98abcbb` zusammengeführt. Dazu der letzte Nachtrag des
+trägt auf main v33.93; Arten-Daten 2+3 v33.94, Sicherheit v33.95) und mit main `98abcbb` zusammengeführt. Dazu der letzte Nachtrag des
 Koordinators in einem zweiten Folge-Commit: die eigene Pflanze in RA-4, ein Satz je überlebender Mutante, die Texte; die Lücke bei der
 Polarität der Frage geht in dieselbe spätere Scheibe (brett:2026-12-02-9601).
 
