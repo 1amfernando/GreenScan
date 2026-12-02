@@ -1,6 +1,6 @@
 # GreenScan 🌿
 
-Schweizer Naturbestimmungs-PWA — **3'191 Arten in 4'392 Einträgen** (Pflanzen,
+Schweizer Naturbestimmungs-PWA — **3'240 Arten in 4'441 Einträgen** (Pflanzen,
 Pilze, Bäume, Kräuter, Moose, Flechten, Algen; wer eine der beiden Zahlen
 anzeigt, nimmt `gsArtenZahlen()`). KI-Scanner, Garten-Planer, Pilz-Sicherheit,
 Marketplace, mehrsprachig.
