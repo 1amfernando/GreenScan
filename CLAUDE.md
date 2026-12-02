@@ -2473,18 +2473,21 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > 2. **Ein Rückbezug erbt nicht über eine andere Art hinweg** und nicht in einen Satz, der selbst eine Art nennt: „Die Tollkirsche
 >    wächst am Waldrand. Die Beeren der Heidelbeere kannst du essen.“ bleibt still. Und ein Pflege-Satz („… wachsen hier überall“,
 >    „Sie kannst du bedenkenlos umtopfen.“) erbt nichts.
-> Gemessen: T1/T2 warnen bei 311–312 von 312 giftigen Namen; die zehn Still-Vorlagen bleiben still; die 6 harmlosen Namen, die warnen,
-> warnen schon in der Basis bei „Ja, X kannst du essen.“; gegen (kv) `b86a696` „nur (kv)“ 0 in 34 Orakel-Formen, im Garten-Orakel, im
+> Gemessen: T1/T2 warnen bei 311–312 von 312 giftigen Namen; die zehn Still-Vorlagen bleiben still; die 6 harmlosen Namen, die damals
+> warnten, warnten schon in der Basis bei „Ja, X kannst du essen.“ (seit der Prüfung zu #367 warnt in den T-Formen keiner der 2'826); gegen (kv) `b86a696` „nur (kv)“ 0 in 34 Orakel-Formen, im Garten-Orakel, im
 > Korpus und im Kreuzprodukt (`sensor_check` „Lina 21“, 11 Gegenproben). Seit (kv) M2 hält ein „lieber nicht“ T1/T2 still, auch mit
 > Bedingung („Sie ist essbar. Lieber nicht roh.“) — wie in (kv) und auf main, Brett 5760.
 >
 > **Eine Prüfung über die Satzgrenze kostet je Satz — und sie liest einen Satz so, wie er gemeint ist** (v33.96, Prüfung zu #367;
-> sieben Leser in zwei Runden, 0 Regressionen gegen main). Vier Lehren:
+> zehn Leser in drei Runden, 0 Regressionen gegen main; `sensor_check` „Lina 21b/21c/21d“; 64 Gegenproben, 62 rot, 2 gleichwertig
+> grün). Fünf Lehren:
 > 1. **Ein teurer Aufruf in einer Schleife über Sätze ist ein Laufzeitfehler, kein Detail.** T2 rief `nenntArtM` (rund 20 ms) für
 >    jeden zustimmenden Satz und suchte ohne Zwischenspeicher bis zum Anfang zurück: 40× „Sie ist essbar.“ kostete 11,6 s, 1'300 kurze
->    Sätze 34 s (main 20 ms). Jetzt die billigen Prüfungen zuerst, ein Zwischenspeicher je Satztext, höchstens drei Sätze zurück
->    (`T2_WEIT`). Der Prüfstand zählt die AUFRUFE von `_gsArtenTreffer` als harte Grenze und misst die Zeit mit Luft und einer
->    Wiederholung (`sensor_check` „Lina 21b“ (z)). **Eine Zeitgrenze allein wackelt unter Last; eine Zahl von Aufrufen nicht.**
+>    Sätze 34 s (main 20 ms). Jetzt die billigen Prüfungen zuerst und EIN Zwischenspeicher je Satztext für Basis, V- und T-Phase
+>    (T-6, dritte Leserunde): 40× „Sie ist essbar.“ 4 Aufrufe, 20 Pflanzen à 4 Sätze 28 (main 80 und 40). Eine Grenze von drei Sätzen
+>    zurück sparte nichts und liess einen Steckbrief still (T-1); sie ist wieder weg. Der Prüfstand zählt die AUFRUFE von
+>    `_gsArtenTreffer` als harte Grenze; die ms-Grenzen sind nur ein Hang-Detektor (`sensor_check` „Lina 21b“ (z)). **Eine
+>    Zeitgrenze allein wackelt unter Last; eine Zahl von Aufrufen nicht.**
 > 2. **Zwei Mengen, die derselbe Leser verschieden weit zieht, vergleicht man nicht direkt.** RA-4 verglich die Arten der Frage mit
 >    denen der Antwort. Die Frage zog über Familien- und Kurznamen Schwesterarten mit, das Binom der Antwort nicht: 121 von 312
 >    eindeutigen Absagen warnten („Roter Fingerhut?“ → „… Digitalis purpurea.“). Verglichen wird je NENNUNG der Frage
@@ -2498,6 +2501,12 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 >    verwechselt. Er ist essbar.“ meint den Bärlauch (`VERGLEICH_T`). „Der Rote Holunder …“ ist der Rote Holunder (`_gsLinaAdjNorm`,
 >    nur in der T-Phase). Ohne die Deklination warnten 23 harmlose Namen mit Adjektiv über ihren kurzen giftigen Teil („Der Scharfe
 >    Hahnenfuss …“). Mit der Hülle aus P8 allein blieben 8 giftige still, weil der harmlose kurze Name („Holunder“) die Nennung beanspruchte.
+> 5. **Eine Ausnahme gegen Fehlalarme öffnet eine stille Bahn — gemessen wird sie gegen den EIGENEN alten Stand, nicht nur gegen main.**
+>    Die dritte Leserunde fand sieben Klassen, die `607c3d6` noch warnte und main nie: ein Steckbrief (T-1), „Sie sind essbar.“ nach
+>    zwei Arten und eine Art in einer Ortsangabe (T-2, `MEHRZAHL_T`, `lageStellen`), „mit“ ohne Vergleich (T-3, `VERGLEICH_SATZ_T`),
+>    eine Zubereitung als Abwehr (T-4, `MEIDE_T`), „Es ist gut essbar.“ (T-5) und ein Giftwort im zustimmenden Satz („Klar, ungiftig!“,
+>    F4) — dazu eine Fehlalarm-Klasse, den Genitiv („Die Blätter des Bärlauchs …“, T-7). Gegen main sind das keine Regressionen, gegen
+>    den alten Stand schon; jede Ausnahme hat jetzt einen Satz, der sie in beiden Richtungen hält.
 > Dazu F5: Lässt eine reine Ablehnung eine giftige Art der Frage offen, warnt die App vor ihr, auch wo die Basis schweigt
 > (`_gsLinaAblehnungOffen`). Im Scan-Chat ist das die gescannte Art, und das ist gewollt.
 

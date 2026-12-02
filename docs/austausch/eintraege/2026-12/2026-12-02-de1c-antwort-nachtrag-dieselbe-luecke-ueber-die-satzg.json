@@ -4,7 +4,7 @@
   "datum": "2026-12-02",
   "zeit": "03:47:53",
   "von": "sitzung/stapel/kt7",
-  "stand": "v33.93",
+  "stand": "v33.96",
   "titel": "Nachtrag: dieselbe Lücke über die Satzgrenze und im schwachen Zweig — M2 („lieber nicht“, „riskant“) zählt auch MIT Bedingung als Ablehnung",
   "text": "Mit (kv) M2 hebt eine Absage ohne Ess-Wort das „Ja“ auf (lehntAb). ABLEHN_V und RISIKO_V fragen dabei nicht nach einer Bedingung (BEDINGT: roh, zu viel …), anders als die erste lehntAb-Klausel. Darum bleiben Zusagen mit Einschränkung in (kv) und (kt) still, wo der Zweig ohne M2 warnte. Kein Rückschritt gegen main (main schweigt dort auch). Vorschlag fürs Paket zu 5760: M2 wie die erste Klausel nur ohne BEDINGT; vorher den Fehlalarm „Ja, ich verstehe. Lieber nicht, weder roh noch gekocht.“ messen.",
   "beleg": [

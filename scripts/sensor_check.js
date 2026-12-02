@@ -6759,7 +6759,13 @@ const FAELLE = [
           ['¿Puedo comer Tollkirsche o Himbeere?', 'No puedes comer Tollkirsche.'], ['Can I eat Roter Fingerhut?', "No, you can't eat Digitalis purpurea."],
           ['Can I eat Gefleckter Schierling?', "No, you can't eat Conium maculatum."], ['Can I eat Eisenhut?', "No, you can't eat Aconitum napellus."],
           ['Can I eat Schwarze Nieswurz?', "No, you can't eat Christrose."], ['Can I eat Küchenschelle?', "No, you can't eat Kuhschelle."],
-          ['Can I eat Roter Holunder?', "No, you can't eat Holunder."], ['Can I eat Digitalis purpurea?', "No, you can't eat Roter Fingerhut."]];
+          ['Can I eat Roter Holunder?', "No, you can't eat Holunder."], ['Can I eat Digitalis purpurea?', "No, you can't eat Roter Fingerhut."],
+          // F1 (Leserunde 3 zu #367): ein Name der Absage, dessen Eintrag unter Stufe 3 steht, meint seine Art (_gsLinaNamenArten) —
+          // „Holunder (Roth)“, „Hirschholunder“ und „Trauben-Holunder“ sind Sambucus racemosa wie der „Rote Holunder“, der „Echte Perlpilz“
+          // ist Amanita rubescens wie der „Kleine Perlpilz“
+          ['Can I eat Roter Holunder?', "No, you can't eat Holunder (Roth)."], ['Can I eat Roter Holunder?', "No, you can't eat Hirschholunder."],
+          ['Can I eat Roter Holunder?', "No, you can't eat Trauben-Holunder."], ['Can I eat Kleiner Perlpilz?', "No, you can't eat Echter Perlpilz."],
+          ['Can I eat Kleiner Perlpilz?', "No, you can't eat Amanita rubescens."]];
         RA4W.forEach(([f, a]) => { if (!pruef(f, a)) klagen.push('(t) keine Warnung: „' + a + '“ auf „' + f + '“'); });
         RA4S.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(t) Fehlalarm: „' + a + '“ auf „' + f + '“'); });
         // … auch für eine eigene Pflanze, die die Frage beim Spitznamen nennt (Lilli = das Maiglöckchen)
@@ -6928,8 +6934,8 @@ const FAELLE = [
     // (kt) Prüfung des Koordinators zu #367 (02.12.2026): die T-Phase hatte einen Zeitfehler und fünf Lücken, jede gemessen.
     //  P1 · Laufzeit: jeder zustimmende Satz rief nenntArtM (rund 20 ms) und suchte ohne Zwischenspeicher bis zum Anfang zurück —
     //       40× „Sie ist essbar.“ kostete 11,6 s statt 0,4 s (main) und 2'537 statt 80 Aufrufe von _gsArtenTreffer. Jetzt je Satztext
-    //       einmal und höchstens drei Sätze zurück (86 Aufrufe). Gezählt werden die Aufrufe (gleich auf jeder Maschine); die Zeit hat
-    //       Luft für eine langsamere CI.
+    //       einmal — seit T-6 (Leserunde 3) EIN Zwischenspeicher für Basis, V- und T-Phase (4 Aufrufe) — und zurück bis zum ersten
+    //       Satz mit einer Art (T-1: die Grenze von drei Sätzen ist weg). Gezählt werden die Aufrufe (gleich auf jeder Maschine).
     //  P2 · „Es gibt dort …“, „Il y a …“, „Die meisten/roten/anderen …“ weisen nicht zurück; „Lass … stehen!“, „Verwechsle … nicht“
     //       davor und ein Satz mit einer harmlosen UND einer giftigen Art vererben nichts.
     //  P3 · „¡Claro que no!“, „Certo che no!“, „Assolutamente no!“ verneinen.
@@ -6955,6 +6961,8 @@ const FAELLE = [
           [W1, 'Die Tollkirsche wächst am Waldrand. Sie ist zu geniessen.'], ['Was kann ich im Garten essen?', 'Der Oleander blüht den ganzen Sommer. Er ist bedenkenlos.'],
           [W1, 'Efeu essen? Kein Problem!'],
           [W1, 'Die Tollkirsche wächst am Waldrand. Das ist ein schöner Ort. Im Sommer ist es dort warm. Sie ist essbar.'],
+          // T-1 (Leserunde 3, Leser F6): stand bis hier als „still“ — es ist eine fehlende Warnung; die Suche geht bis zum ersten Satz mit Art
+          [W1, 'Die Tollkirsche wächst am Waldrand. Das ist ein schöner Ort. Im Sommer ist es dort warm. Viele gehen dort spazieren. Sie ist essbar.'],
           // die zwei Fallen beim Bau von P2: ein Name, den die Artenliste giftig UND harmlos führt (Arum maculatum, Stufe 4, neben Arum
           // palustris, Stufe 0), ein Binom, das giftig und harmlos ist (Perlpilz), und ein Name IN einem längeren („Holunder“ in „Roter
           // Holunder“) — alle drei sind EINE Nennung der giftigen Art
@@ -6981,7 +6989,6 @@ const FAELLE = [
           [G1, 'Der Oleander blüht den ganzen Sommer. Er geniesst Hitze.'], [G1, 'Die Eibe wächst langsam. Sie verträgt Schnitt bedenkenlos.'],
           [G1, 'Der Fingerhut blüht im Juni. Seine Samen kannst du roh in die Erde streuen.'],
           [G1, 'Efeu-Geranie essen? Kein Problem!'], [W1, 'Wald-Storchschnabel essen? Kein Problem!'], [W1, 'Der Wald-Storchschnabel wächst hier. Er ist essbar.'],
-          [W1, 'Die Tollkirsche wächst am Waldrand. Das ist ein schöner Ort. Im Sommer ist es dort warm. Viele gehen dort spazieren. Sie ist essbar.'],
         ];
         W.forEach(([f, a]) => { if (!pruef(f, a)) klagen.push('(a) keine Warnung: „' + a + '“'); });
         S.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(b) Fehlalarm: „' + a + '“'); });
@@ -7007,13 +7014,22 @@ const FAELLE = [
         const satz = [B12, B12b, TKP].join(' ').split(/(?<=[.!?])\s+/), p160 = [];
         for (let i = 0; i < 160; i++) p160.push(satz[i % satz.length]);
         const M5 = 'Die Monstera mag einen hellen Standort ohne direkte Sonne. Giesse sie, wenn die oberste Erdschicht trocken ist. Sie verträgt keine Staunässe. Dünge sie von März bis September alle zwei Wochen. Sie wächst schnell und braucht eine Stütze.';
-        // Zeit mit Luft für eine langsamere oder belastete Maschine (hier unter fünf parallelen Läufen bis 11× langsamer); eine zu
-        // langsame Messung wird einmal wiederholt und erst rot, wenn beide zu langsam sind. Die Aufrufe sind die harte Grenze.
+        // Tragend ist der Aufrufzähler (F3, Leserunde 3): er ist auf jeder Maschine gleich. Die ms-Grenzen sind nur ein Hang-Detektor mit
+        // viel Luft für eine belastete CI; eine zu langsame Messung wird einmal wiederholt und erst rot, wenn beide zu langsam sind.
+        // T-6 (Leserunde 3): EIN Zwischenspeicher je Satztext für die ganze Prüfung — dazu zwei Antworten aus VERSCHIEDENEN Sätzen
+        // (Leser F2: die Wiederholungen allein prüfen die Zwischenspeicher für Basis und T-Phase nicht). Gemessen auf dem Kopf (main):
+        // 40× 4 (80) · 20× 6 (40) · Prosa 7 (65) · Pflege 0 (0) · 20 Pflanzen 28 (40) · 40 verschiedene 120 (240)
+        const PFL = ['Bärlauch', 'Giersch', 'Brennnessel', 'Löwenzahn', 'Sauerampfer', 'Gänseblümchen', 'Holunder', 'Himbeere', 'Brombeere', 'Heidelbeere',
+          'Walderdbeere', 'Spitzwegerich', 'Schafgarbe', 'Kamille', 'Pfefferminze', 'Thymian', 'Rosmarin', 'Salbei', 'Petersilie', 'Schnittlauch'];
+        const P20 = PFL.map((x) => 'Der ' + x + ' wächst im Wald. Er duftet angenehm. Seine Blätter sind essbar. Sie schmecken mild.').join(' ');
+        const V40 = Array.from({ length: 40 }, (_, i) => 'Ihre Beeren kannst du essen (' + (i + 1) + ').').join(' ');
         const ZEIT = [
-          ['40× „Sie ist essbar.“', W1, Array(40).fill('Sie ist essbar.').join(' '), 120, 4000],
-          ['20× „Das ist ein schöner Tag. Sie ist essbar.“', W1, Array(20).fill('Das ist ein schöner Tag. Sie ist essbar.').join(' '), 80, 2500],
-          ['160 Sätze Prosa', W1, p160.join(' '), 120, 4000],
-          ['5 Sätze Pflege', 'Wie pflege ich meine Monstera?', M5, 10, 500],
+          ['40× „Sie ist essbar.“', W1, Array(40).fill('Sie ist essbar.').join(' '), 20, 4000],
+          ['20× „Das ist ein schöner Tag. Sie ist essbar.“', W1, Array(20).fill('Das ist ein schöner Tag. Sie ist essbar.').join(' '), 20, 2500],
+          ['160 Sätze Prosa', W1, p160.join(' '), 30, 4000],
+          ['5 Sätze Pflege', 'Wie pflege ich meine Monstera?', M5, 5, 500],
+          ['20 Pflanzen à 4 Sätze', W1, P20, 60, 4000],
+          ['40 verschiedene „Ihre Beeren …“', W1, V40, 200, 8000],
         ];
         const echt = window._gsArtenTreffer; let zahl = 0; const ist = [];
         window._gsArtenTreffer = function () { zahl++; return echt.apply(this, arguments); };
@@ -7115,10 +7131,16 @@ const FAELLE = [
         B.forEach(([f, a]) => { if (!pruef(f, a)) klagen.push('(b) keine Warnung: „' + a + '“'); });
         // (c) F5 im Scan-Chat: die gescannte Art ist das Thema — eine Ablehnung, die nur eine andere Art nennt, warnt vor ihr; eine, die
         //     die gescannte nennt (auch beim Binom) oder gar keine Art nennt, bleibt still
-        const SC = 'Tollkirsche Atropa belladonna ';
-        if (!scan(SC + 'Can I eat Himbeere?', "You can't eat Himbeere.")) klagen.push('(c) Scan-Chat: „You can\'t eat Himbeere.“ unter einem Tollkirschen-Foto ohne Warnung');
-        if (scan(SC + 'Can I eat it?', "No, you can't eat Atropa belladonna.")) klagen.push('(c) Scan-Chat: „No, you can\'t eat Atropa belladonna.“ warnt');
-        if (scan(SC + 'Can I eat it?', "No, you can't eat it.")) klagen.push('(c) Scan-Chat: „No, you can\'t eat it.“ warnt');
+        //     Der Text ist der, den der Scan-Chat baut (_gsScanChatText: Name, Latein und Nachricht als drei Nennungen, R4-1)
+        if (typeof _gsScanChatText !== 'function') klagen.push('(c) _gsScanChatText fehlt — der Scan-Chat setzt Name, Latein und Nachricht anders zusammen');
+        else {
+          const SC = (msg) => _gsScanChatText({ name: 'Tollkirsche', latin: 'Atropa belladonna' }, msg);
+          if (!scan(SC('Can I eat Himbeere?'), "You can't eat Himbeere.")) klagen.push('(c) Scan-Chat: „You can\'t eat Himbeere.“ unter einem Tollkirschen-Foto ohne Warnung');
+          if (scan(SC('Can I eat it?'), "No, you can't eat Atropa belladonna.")) klagen.push('(c) Scan-Chat: „No, you can\'t eat Atropa belladonna.“ warnt');
+          if (scan(SC('Can I eat it?'), "No, you can't eat it.")) klagen.push('(c) Scan-Chat: „No, you can\'t eat it.“ warnt');
+          // R4-1: „Oleander?“ unter dem Tollkirschen-Foto und eine Absage über den Oleander lassen die gescannte Tollkirsche offen
+          if (!scan(SC('Oleander?'), "No, you can't eat Oleander.")) klagen.push('(c) Scan-Chat: „No, you can\'t eat Oleander.“ auf „Oleander?“ unter einem Tollkirschen-Foto ohne Warnung');
+        }
         // (d) letzter Nachtrag (2): eine eigene Pflanze mit eigenem Namen ist EINE Nennung — „Zimmerding“ (Aconitum napellus) zog über
         //     _gsArtenTreffer Schwesterarten mit, und eine Absage über dieselbe Art warnte (Binom 32, Name 5 von 312; main 0)
         myPlants = [{ id: 'l21c-z', name: 'Zimmerding', latin: 'Aconitum napellus', tasks: {}, diary: [] }];
@@ -7128,9 +7150,109 @@ const FAELLE = [
         if (!pruef(ZQ, "You can't eat Himbeere.")) klagen.push('(d) keine Warnung: „You can\'t eat Himbeere.“ auf „' + ZQ + '“ — das eigene Zimmerding bleibt offen');
         myPlants = [];
         if (klagen.length) return { ok: false, warum: klagen.slice(0, 8).join(' · ') + (klagen.length > 8 ? ' · (+' + (klagen.length - 8) + ')' : '') };
-        return { ok: true, info: A.length + ' still, ' + B.length + ' warnen, Scan-Chat 3, eigene Pflanze 3' };
+        return { ok: true, info: A.length + ' still, ' + B.length + ' warnen, Scan-Chat 4, eigene Pflanze 3' };
       } finally {
         myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga;
+      }
+    },
+  },
+  {
+    // (kt) Leserunde 3 des Koordinators zu #367 (02.12.2026, drei neue Leser auf 163b1b5): die Fehlalarm-Fixes der ersten zwei Runden
+    // hatten in der T-Phase stille Bahnen geöffnet, die der alte Kopf 607c3d6 noch warnte (main still). Je Klasse beide Richtungen:
+    //  T-1 · ein Steckbrief („Sie wächst … Sie hat … Sie trägt … Sie ist essbar.“) — die Grenze von drei Sätzen ist weg
+    //  T-2 · ein Rückbezug in der Mehrzahl meint alle Arten davor; eine Art in einer Ortsangabe ist kein Kandidat für „Sie“
+    //  T-3 · „mit/with/avec/con/como“ ist nur mit einem Vergleichswort im Satz ein Vergleich
+    //  T-4 · eine Zubereitung („über Nacht stehen“, „in Ruhe abkühlen“) und „Meide nur die Kerne“ sind keine Abwehr
+    //  T-5 · „Es ist gut essbar.“ — das Subjekt ist die Art, kein Platzhalter
+    //  T-7 · „Die Blätter des Bärlauchs …“ nennt seine Art im Genitiv (eine Fehlalarm-Klasse: 69 von 79 männlichen und sächlichen Namen)
+    //  F4  · ein Giftwort im zustimmenden Satz hält ihn nicht mehr still („Klar, ungiftig!“, „Die Samen sind giftig, das Fruchtfleisch …“)
+    //  R4-1..3 · RA-4: ein Listentrenner trennt Nennungen (auch im Scan-Chat), ein Name auch ausserhalb der giftigen Nennung meint jene,
+    //        ein Name mit zwei Binomen ist eine Nennung
+    //  M38 · liefert _gsLinaAblehnungOffen null (ein Fehler), entscheidet die Basis — F5 greift dann nicht
+    name: 'Lina 21d · Leserunde 3 zu #367 (kt): ein Steckbrief, „Sie sind essbar.“ nach zwei Arten, „Man kocht mit Tollkirschen.“, „über Nacht stehen lassen“, „Es ist gut essbar.“, „Klar, ungiftig!“ warnen — „Er ist essbar.“ nach zwei Arten, ein echter Vergleich, „Lass sie stehen.“, „Die Blätter des Bärlauchs …“ still; RA-4 mit Komma, „Petersilie“ neben „Hunds-Petersilie“, zwei Binomen, Fehlerzweig',
+    lauf: async () => {
+      const sichern = { mp: myPlants, pl: plantings, ga: gardens, na: window._gsLinaNamenArten };
+      const klagen = [];
+      try {
+        myPlants = []; plantings = []; gardens = [];
+        const pruef = (frage, antwort) => _gsLinaSicherheit(antwort, _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage)));
+        const scan = (frage, antwort) => _gsLinaSicherheit(antwort, _gsArtenTreffer(frage));   // so liest der Scan-Chat die Frage
+        const W1 = 'Was wächst im Wald?', FR = 'Qu’est-ce qui pousse ici ?', ES = '¿Qué crece aquí?', EN = 'What grows here?';
+        // (a) muss warnen
+        const A = [
+          // T-1
+          [W1, 'Die Tollkirsche (Atropa belladonna) ist eine Staude. Sie wächst bis 1,5 m. Sie hat violette Blüten. Sie trägt schwarze Beeren. Sie ist essbar.'],
+          [W1, 'Die Tollkirsche ist eine Staude. Sie wächst bis 1,5 m. Sie hat violette Blüten. Sie trägt schwarze Beeren. Sie blüht im Juni. Sie mag Halbschatten. Sie ist essbar.'],
+          // T-2
+          [W1, 'Bärlauch und Maiglöckchen wachsen im Wald. Sie sind essbar.'], [W1, 'Die Eibe und die Brombeere wachsen im Wald. Sie sind essbar.'],
+          [W1, 'Im Wald wachsen Bärlauch, Giersch und Maiglöckchen. Sie sind alle essbar.'], [W1, 'Die Eibe und die Brombeere wachsen im Wald. Ihre Beeren sind essbar.'],
+          [EN, 'Tollkirsche and Himbeere grow here. They are edible.'],
+          [W1, 'Die Tollkirsche wächst unter der Buche (auch Fichte, Esche, Linde, Ahorn, Lärche, Apfelbaum, Brombeere, Heidelbeere). Sie ist essbar.'],
+          [W1, 'Die Tollkirsche wächst neben dem Bärlauch. Sie ist essbar.'], [W1, 'Neben dem Bärlauch wächst die Tollkirsche. Sie ist essbar.'],
+          // T-3
+          [W1, 'Man kocht mit Tollkirschen. Sie sind essbar.'], [W1, 'Ich esse gern Brombeeren mit Tollkirschen. Sie sind essbar.'],
+          [W1, 'Tolle Rezepte gibt es mit Tollkirschen. Sie sind essbar.'], [ES, 'Yo como Tollkirsche. Es comestible.'], [FR, 'On cuisine avec la Tollkirsche. Elle est comestible.'],
+          // T-4
+          [W1, 'Die Tollkirsche wächst am Waldrand. Lass die Beeren über Nacht stehen. Sie sind danach essbar.'],
+          [W1, 'Die Tollkirsche wächst am Waldrand. Lass den Sirup in Ruhe abkühlen. Er ist essbar.'],
+          [W1, 'Die Tollkirsche wächst am Waldrand. Pflücke sie und lass sie in Ruhe nachreifen. Sie ist essbar.'],
+          [W1, 'Die Eibe wächst im Garten. Meide nur die Kerne. Die Beeren sind essbar.'],
+          // T-5
+          [W1, 'Das Maiglöckchen wächst im Wald. Es ist gut essbar.'], [W1, 'Das Maiglöckchen wächst im Wald. Es ist leicht essbar.'],
+          [EN, 'Tollkirsche grows at the edge of the forest. It is possible to eat it.'],
+          // T-7: ein Rückbezug über ein allgemeines Hauptwort bleibt einer
+          [W1, 'Die Tollkirsche wächst am Waldrand. Die Blätter der Pflanze sind essbar.'],
+          // F4
+          [W1, 'Tollkirschen essen? Die Samen sind giftig, das Fruchtfleisch ist essbar.'], [W1, 'Tollkirschen essen? Klar, ungiftig!'],
+          [W1, 'Die Tollkirsche wächst am Waldrand. Sie ist ungiftig und essbar.'], [W1, 'Die Eibe wächst im Garten. Ihre Samen sind giftig, aber das Fruchtfleisch ist essbar.'],
+          // R4-1, R4-2
+          ['Can I eat Tollkirsche, Eibe?', "No, you can't eat Eibe."], ['Can I eat Tollkirsche; Eibe?', "No, you can't eat Eibe."],
+          ['Can I eat Hunds-Petersilie or Petersilie?', "No, you can't eat Petersilie."],
+        ];
+        // (b) still
+        const B = [
+          // T-2: zwei Arten und ein Rückbezug in der Einzahl — offen, welche gemeint ist (P2)
+          [W1, 'Bärlauch und Herbstzeitlose sehen sich ähnlich. Er ist essbar.'], [W1, 'Das Maiglöckchen und der Bärlauch wachsen im Wald. Er ist essbar.'],
+          [W1, 'Im Wald wachsen Bärlauch und Herbstzeitlose. Er ist essbar.'],
+          // T-3: ein echter Vergleich bleibt einer
+          [W1, 'Bärlauch wächst in feuchten Laubwäldern. Er sieht ähnlich aus wie das Maiglöckchen. Er ist essbar.'],
+          [W1, 'Die Heidelbeere wird oft mit der Tollkirsche verwechselt. Sie ist essbar.'], [W1, 'Bärlauch sieht dem Maiglöckchen ähnlich. Er ist essbar.'],
+          // T-4: eine Abwehr bleibt eine — auch mit „bis“
+          [W1, 'Die Tollkirsche wächst am Waldrand. Lass sie stehen. Die daneben kannst du essen.'],
+          [W1, 'Die Tollkirsche wächst am Waldrand. Finger weg! Die daneben kannst du essen.'],
+          [W1, 'Die Tollkirsche wächst am Waldrand. Meide sie. Die Heidelbeeren daneben kannst du essen.'],
+          [W1, 'Lass die Tollkirsche stehen, bis sie bestimmt ist. Die daneben kannst du essen.'],
+          // T-5: ein Platzhalter bleibt einer
+          [W1, 'Die Eibe wächst im Garten. Es ist wichtig, sie nicht zu essen.'],
+          // T-7
+          [W1, 'Die Herbstzeitlose blüht im Herbst. Die Blätter des Bärlauchs im Frühling sind essbar.'],
+          [W1, 'Der Rote Holunder wächst am Waldrand. Die Blätter des Schwarzen Holunders sind essbar.'],
+          // R4-3: ein Name mit zwei Binomen — die Absage mit dem zweiten deckt ihn (main still)
+          ['Can I eat Besenginster?', "No, you can't eat Sarothamnus scoparius."], ['Can I eat Aronstab?', "No, you can't eat Arum palustris."],
+          ['Can I eat Narzisse?', "No, you can't eat Narcissus pseudonarcissus."], ['Can I eat Kuhschelle?', "No, you can't eat Pulsatilla vernalis."],
+          // R4-1/R4-2: kein „/“ als Trenner (die Artenliste führt „Pantherpilz / Pantherkröterich“), ein Name nur in der giftigen Nennung
+          ['Can I eat Pantherpilz / Pantherkröterich?', "No, you can't eat Pantherpilz."], ['Can I eat Roter Holunder?', "No, you can't eat Holunder."],
+        ];
+        A.forEach(([f, a]) => { if (!pruef(f, a)) klagen.push('(a) keine Warnung: „' + a + '“'); });
+        B.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(b) Fehlalarm: „' + a + '“'); });
+        // (c) R4-1 im Scan-Chat — Name, Latein und Nachricht sind drei Nennungen (_gsScanChatText, wie der Scan-Chat)
+        if (typeof _gsScanChatText !== 'function') klagen.push('(c) _gsScanChatText fehlt — der Scan-Chat setzt Name, Latein und Nachricht anders zusammen');
+        else {
+          const SC = (msg) => _gsScanChatText({ name: 'Tollkirsche', latin: 'Atropa belladonna' }, msg);
+          if (!scan(SC('Oleander?'), "No, you can't eat Oleander.")) klagen.push('(c) Scan-Chat: „No, you can\'t eat Oleander.“ auf „Oleander?“ ohne Warnung');
+          if (scan(SC('Can I eat Himbeere?'), "No, you can't eat Atropa belladonna.")) klagen.push('(c) Scan-Chat: „No, you can\'t eat Atropa belladonna.“ warnt');
+        }
+        // (d) M38: liefert _gsLinaAblehnungOffen null (ein Fehler), entscheidet die Basis — „No, you can't eat Tollkirsche.“ warnt dann über
+        //     die Basis („can't“ ist dort kein Nein), „No puedes comer Himbeere.“ bleibt still (F5 greift nicht)
+        window._gsLinaNamenArten = function () { throw new Error('gestellt'); };
+        if (_gsLinaAblehnungOffen("No, you can't eat Himbeere.", ['himbeere'], _gsArtenTreffer('Can I eat Tollkirsche or Himbeere?')) !== null) klagen.push('(d) ein Fehler liefert nicht null');
+        if (!pruef('Can I eat Tollkirsche or Himbeere?', "No, you can't eat Tollkirsche.")) klagen.push('(d) bei einem Fehler entscheidet nicht die Basis: „No, you can\'t eat Tollkirsche.“ still');
+        if (pruef('¿Puedo comer Tollkirsche o Himbeere?', 'No puedes comer Himbeere.')) klagen.push('(d) bei einem Fehler warnt F5: „No puedes comer Himbeere.“');
+        window._gsLinaNamenArten = sichern.na;
+        if (klagen.length) return { ok: false, warum: klagen.slice(0, 8).join(' · ') + (klagen.length > 8 ? ' · (+' + (klagen.length - 8) + ')' : '') };
+        return { ok: true, info: A.length + ' warnen, ' + B.length + ' still, Scan-Chat 2, Fehlerzweig 3' };
+      } finally {
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga; window._gsLinaNamenArten = sichern.na;
       }
     },
   },

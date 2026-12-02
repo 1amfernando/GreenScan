@@ -193,7 +193,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 15d. ✅ v33.96 (`sensor_check` „Lina 21 · Über die Satzgrenze (kt)", Hold-out zu (ko)) — **Eine Zusage im nächsten Satz blieb
     still.** „Tollkirschen essen? Kein Problem!" und „Die Tollkirsche wächst am Waldrand. Sie ist essbar." warnten bei 1 von 312
     giftigen Namen. Jetzt kennt der dritte Durchgang die Echo-Frage (T1) und den Rückbezug (T2) — 311 bis 312 von 312; die Still-Vorlagen
-    bleiben still, und harmlose Namen warnen nur dort, wo schon die Basis warnt. Gegen (kv): „nur (kv)“ 0 in Orakel, Garten-Orakel,
+    bleiben still, und kein harmloser Name warnt in den T-Formen (seit der Prüfung zu #367). Gegen (kv): „nur (kv)“ 0 in Orakel, Garten-Orakel,
     Korpus und Kreuzprodukt.
     **Nach der Prüfung zu #367** (`sensor_check` „Lina 21b“, „Lina 21c“): Die Prüfung über die Satzgrenze ist gedeckelt. 40×
     „Sie ist essbar.“ kostete 11,6 s und braucht jetzt 86 Aufrufe der Artensuche, gemessen als harte Grenze. Eine eindeutige Absage
@@ -202,6 +202,10 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     verwechselt.“ vererbt das Maiglöckchen nicht. Lässt eine reine Ablehnung eine giftige Art der Frage offen, warnt sie vor ihr,
     auch auf Spanisch und im Scan-Chat. Eine Absage über die eigene Pflanze („Zimmerding“, Latein Aconitum napellus) mit ihrem
     Latein oder Namen gilt als Antwort (vorher 32 von 312 Arten mit Binom, jetzt 0 wie main).
+    **Nach der dritten Leserunde** (`sensor_check` „Lina 21d“): Ein Steckbrief, „Sie sind essbar.“ nach zwei Arten, „Die Tollkirsche
+    wächst neben dem Bärlauch. Sie ist essbar.“, „Man kocht mit Tollkirschen. Sie sind essbar.“, „Lass die Beeren über Nacht stehen.“
+    und „Es ist gut essbar.“ warnen wieder; „Die Blätter des Bärlauchs …“ bleibt still. Die Prüfung teilt einen Zwischenspeicher je
+    Satz und braucht bei langen Antworten weniger Aufrufe als main (20 Pflanzen à 4 Sätze: 28 Aufrufe und 0,41 s, main 40 und 0,51 s).
 16. ✅ v33.85 (`sensor_check` „Lina 16 · Abhaken, Tagebuch, Schädling, Beet", Paket 1 „Next Level Aktionen", (kp)) — **Lina
     konnte nichts eintragen, was die Person getan hat.** „Habe gegossen!" blieb ein Satz im Chat; ins Tagebuch einer Pflanze,
     einen Schädling notieren, eine Pflanzung entfernen oder umziehen ging nur von Hand. Jetzt schlägt Lina es als KARTE unter der

@@ -12,6 +12,92 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-02 Leserunde 3 zu #367 (kt) - v33.96: ein Steckbrief, „Sie sind essbar.“ nach zwei Arten, „Man kocht mit Tollkirschen.“ und „Es ist gut essbar.“ warnen wieder — die Prüfung teilt einen Zwischenspeicher
+
+**Auftrag:** Dritte Leserunde des Koordinators zu `163b1b5`: drei neue Leser, rund 3'400 Paare, 18'000 Fälle und 48 eigene Mutanten.
+Kein kritischer Fund und 0 Regressionen gegen main. Aber die Fixes gegen Fehlalarme hatten gegenüber dem alten Kopf `607c3d6` neue
+STILLE Bahnen in der T-Phase geöffnet (auf main ebenso still). Dazu kamen eine neue Fehlalarm-Klasse (der Genitiv), drei kleine Lücken
+in RA-4 und vier Lücken im Prüfstand. Alles geht in den einen Merge-Kopf nach #369, je mit Fall und Gegenprobe. Kein KI-Aufruf, kein
+Server, keine Migration.
+
+**Gemessen vorher** (`1fb8006`, in der T-Phase gleich `163b1b5`; mit denselben Sätzen nachgefahren, die Anteile von den Lesern):
+- **T-1.** „Die Tollkirsche (Atropa belladonna) ist eine Staude. Sie wächst bis 1,5 m. Sie hat violette Blüten. Sie trägt schwarze
+  Beeren. Sie ist essbar.“ blieb still. Die Suche zurück endete nach drei Sätzen (`T2_WEIT`); ab drei Zwischensätzen fielen 38 von 39
+  Fällen aus. Die Grenze sparte keinen Aufruf.
+- **T-2.** „Bärlauch und Maiglöckchen wachsen im Wald. Sie sind essbar.“ und „Die Tollkirsche wächst neben dem Bärlauch. Sie ist
+  essbar.“ blieben still: Eine harmlose Art im Satz davor hielt jeden Rückbezug still, auch in der Mehrzahl und als Ortsangabe (9 von
+  20 Standort-Namen).
+- **T-3.** „Man kocht mit Tollkirschen. Sie sind essbar.“ und „Yo como Tollkirsche. Es comestible.“ blieben still: „mit“ und „como“
+  galten als Vergleich (38 von 39).
+- **T-4.** „Lass die Beeren über Nacht stehen. Sie sind danach essbar.“ und „Meide nur die Kerne. Die Beeren sind essbar.“ blieben
+  still: Eine Zubereitung galt als Abwehr.
+- **T-5.** „Das Maiglöckchen wächst im Wald. Es ist gut essbar.“ blieb still: „Es ist …“ galt als Platzhalter.
+- **T-7** (Fehlalarm). „Die Herbstzeitlose blüht im Herbst. Die Blätter des Bärlauchs im Frühling sind essbar.“ warnte vor der
+  Herbstzeitlose (69 von 79 männlichen und sächlichen harmlosen Namen).
+- **F4.** Ein Giftwort hielt einen zustimmenden Satz still, und zwar in der T-Phase: „Tollkirschen essen? Klar, ungiftig!“ und „… Die
+  Samen sind giftig, das Fruchtfleisch ist essbar.“ (4 Sätze, main ebenso still). Die Leser hielten den Zweig für tot.
+- **T-6.** Je verschiedenem zustimmendem Satz rund 5 Aufrufe von `_gsArtenTreffer` (main 2): 20 Pflanzen à vier Sätze 110 Aufrufe
+  (main 40), 160 verschiedene „Ihre Beeren …“ 1'600 (main 960).
+- **RA-4.** „Can I eat Tollkirsche, Eibe?“ → „No, you can't eat Eibe.“ blieb still (118 von 118 Zufallspaaren; main still), ebenso im
+  Scan-Chat „Oleander?“ unter einem Tollkirschen-Foto (R4-1). „Can I eat Hunds-Petersilie or Petersilie?“ → „No, you can't eat
+  Petersilie.“ blieb still (48 von 48, R4-2). „Can I eat Besenginster?“ → „No, you can't eat Sarothamnus scoparius.“ warnte (8 von 312
+  Namen mit zwei Binomen; main still, R4-3).
+- **Prüfstand.** `_gsLinaNamenArten` in `_gsLinaAblehnungOffen` (M31, M10), `GIFT_V` in `still()` (M45) und der Fehlerzweig von
+  `_gsLinaAblehnungOffen` (M38) hatten keinen Fall.
+
+**Gebaut** (in der T-Phase und in RA-4, beide gibt es auf main nicht; was Basis, (ko) und (kv) warnen, warnt weiter):
+- **T-1.** Die Grenze ist weg. Die Suche endet an einer Warnung, an einem „Lass … stehen!“ und am ersten Satz mit einer Art; den
+  Abbruchtest rechnet sie je Satz einmal (`_brk`).
+- **T-2.** Ein Rückbezug in der Mehrzahl („Sie sind …“, „Ihre …“, „They are …“, `MEHRZAHL_T`) erbt trotz einer harmlosen Art daneben.
+  Eine Art in einer Ortsangabe („neben dem Bärlauch“, „unter der Buche (auch …)“, `lageStellen`) ist keine Kandidatin. Das „Er“ nach zwei
+  Arten bleibt still (P2).
+- **T-3.** „mit/with/avec/con/como“ ist nur dann ein Vergleich, wenn derselbe Satz vergleicht („verwechselt“, „ähnlich“, „wie“,
+  „resembles“ …, `VERGLEICH_SATZ_T`).
+- **T-4.** `MEIDE_T` hat Gegenindizien: Wörter einer Zubereitung (über Nacht, abkühlen, nachreifen, ziehen, ruhen …) und „meide nur
+  …“. „bis“ ist bewusst keins: „Lass die Tollkirsche stehen, bis sie bestimmt ist.“ bleibt eine Abwehr.
+- **T-5.** Nach „Es ist“ zählt die Essbarkeit („Es ist gut essbar.“, „It is possible to eat it.“, `ESSBAR_NACH_T`).
+- **T-7.** „Die Blätter des Bärlauchs …“ nennt seine Art (`genitivArt`: des/der/eines/vom/of/du/della/del … und ein Name, auch mit
+  Genitiv-Endung). „Die Blätter der Pflanze …“ bleibt ein Rückbezug.
+- **F4.** `GIFT_V` hält in der T-Phase keinen zustimmenden Satz mehr still. Was dort ankommt, hat die Abwehr schon durchgelassen: eine
+  Entwarnung, ein giftiger Teil neben einem essbaren, ein Giftwort über den Weg.
+- **T-6.** EIN Zwischenspeicher je Aufruf von `_gsLinaSicherheit` für `_gsArtenTreffer`, `imSatz`, `genanntIn`, `_gsLinaNenntArt` und
+  `nenntArtM`; Basis, V- und T-Phase teilen ihn.
+- **R4-1.** Komma, Semikolon, `&`, `+` und Zeilenumbruch trennen Nennungen (`_gsLinaListen`). „/“ trennt nicht, denn die Artenliste
+  führt 20 Namen mit „ / “ („Pantherpilz / Pantherkröterich“). Der Scan-Chat verbindet Name, Latein und Nachricht mit „, “
+  (`_gsScanChatText`).
+- **R4-2.** Ein harmloser Name im Namen einer giftigen Art deckt sie nur, wenn er in der Frage nicht auch für sich steht (`auchAussen`).
+- **R4-3.** Jede Nennung der Frage bekommt über `_gsLinaNamenArten` alle Arten ihres Textes dazu, also auch das zweite Binom.
+
+**Gemessen nachher** (Daten von main `a8e19c7`):
+- Die Sätze der Leser und meiner Nachmessung: 31 sollen warnen, 28 still bleiben. Es warnen von den 31 auf main 2, auf `607c3d6` 31,
+  auf `1fb8006` 4, auf dem Kopf 31; von den 28 auf main 0, auf `607c3d6` 22, auf `1fb8006` 6, auf dem Kopf 0. Die vier Zusagen mit
+  Giftwort (F4) warnen nur auf dem Kopf.
+- Laufzeit (Aufrufe von `_gsArtenTreffer`; main · `1fb8006` · Kopf): 40× „Sie ist essbar.“ 80 · 86 · 4; 160 Sätze Prosa 65 · 71 · 7;
+  20 Pflanzen à vier Sätze 40 · 110 · 28; 160 verschiedene „Ihre Beeren …“ 960 · 1'600 · 480. Der Kopf ruft in jeder Form seltener
+  als main; die Zeiten stehen im PR-Text.
+- Orakel o (14 Formen über 3'138 Namen, Daten von main `a8e19c7`): Name für Name wie main und `1fb8006` („nur main“ 0, neu 0). Die
+  übrigen Orakel und die Namensvergleiche laufen auf der Datenbasis, die live landet (unten, nach dem Merge-Kopf).
+- Die Hinweise der Leser (T-8, T-9, R4-4, R4-5, R4-6) Satz für Satz wie auf main und `163b1b5` (16 Sätze, brett:2026-12-02-4513).
+
+**Prüfstand:** `sensor_check` „Lina 21d“ (neu): (a) 30 Zusagen (T-1, T-2, T-3, T-4, T-5, T-7 nominal, F4, R4-1, R4-2), (b) 19 Still-Sätze
+(T-2 im Singular, ein echter Vergleich, eine Abwehr auch mit „bis“, T-5 Platzhalter, T-7 Genitiv, R4-3 mit vier Namen, „/“), (c)
+R4-1 im Scan-Chat, (d) der Fehlerzweig (M38). „Lina 21b“ (z): 40 verschiedene zustimmende Sätze und 20 Pflanzen à vier Sätze mit
+Aufrufgrenze; die ms-Grenzen sind nur ein Hang-Detektor (F3). „Lina 20“ (t): die Paare aus F1 (Holunder (Roth), Hirschholunder,
+Trauben-Holunder; Echter Perlpilz, Amanita rubescens). „Lina 21c“ (c): der Scan-Chat über `_gsScanChatText`. **64 Gegenproben** in
+Kopien, jede einzeln: 62 rot mit dem erwarteten Satz, N14 und T26 gleichwertig grün. G1–G3 entfallen (ersetzt durch R15 und R1),
+G20/K16 tragen einen neuen Anker, R5 ist geteilt (abkühlen/nachreifen und „über Nacht“); `index.html` danach md5-gleich.
+
+**Beim Bau:** „/“ als Listentrenner hätte „Pantherpilz / Pantherkröterich“ zu zwei Nennungen gemacht; „bis“, „danach“ und „vorher“ als
+Gegenindiz hätten echte Abwehr-Sätze zu Zusagen gemacht. Alle vier standen im Vorschlag der Leser und fielen erst an einem Satz aus
+der Artenliste bzw. einer Abwehr auf. **Ein Vorschlag aus einer Kopie ist gemessen, aber nur an den Sätzen, die der Leser hatte.** Und F4 war kein toter Zweig: Er
+hielt vier Zusagen still, die erst der Satz „Klar, ungiftig!“ zeigte.
+
+**Offen:** brett:2026-12-02-4513, brett:2026-12-02-9601, brett:2026-11-25-5c97, brett:2026-12-01-5760
+**Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators zu diesem Kopf; die Laufzeit in Safari, Firefox und auf
+einem Telefon (gemessen in Chromium); die Hinweise T-8 (`FREMD_T` als geschlossene Liste), T-9 (nominale Rückbezüge, Feldzeilen, it/es/fr
+ohne Subjektpronomen), T-10 (der erste Warnpfad kostet einmalig rund 0,8 s), R4-4, R4-5 und R4-6/F7 sind nicht gebaut — sie stehen mit
+Messung auf dem Brett (4513).
+
 ### 2026-12-02 Prüfung zu #367 (kt) - v33.96: die Prüfung über die Satzgrenze ist gedeckelt — eine Absage nach „Genau“, ein Vergleich und dieselbe Art unter anderem Namen warnen nicht mehr
 
 **Auftrag:** Zwei Leserunden des Koordinators zu #367 (`607c3d6`): sieben unabhängige Leser, rund 54'000 Paare, 0 Regressionen gegen
@@ -40,7 +126,7 @@ Polarität der Frage geht in dieselbe spätere Scheibe (brett:2026-12-02-9601).
 
 **Gebaut** (in der T-Phase, die es auf main nicht gibt, und am Ende als Zusatz — was Basis, (ko) und (kv) warnen, warnt weiter):
 - **P1 · Laufzeit.** Die billigen Prüfungen zuerst, `nenntArtM` und `giftIn` je Satztext einmal, die Rückwärtssuche über höchstens
-  drei Sätze (`T2_WEIT`).
+  drei Sätze (`T2_WEIT`). Die Grenze ist seit der dritten Leserunde wieder weg (T-1, Eintrag darüber).
 - **RA-4 je Art.** Die Frage wird je NENNUNG gruppiert (`_gsLinaGiftGruppen`: Arten, deren Muster sich überlappen oder berühren, sind
   eine Nennung), die Namen der Antwort gehen über ALLE Einträge auf ihre Art (`_gsLinaNamenArten`), und ein Name der Antwort in der
   Spanne einer Nennung deckt sie („Roter Holunder“ → „Holunder“).
@@ -181,7 +267,7 @@ Kein neuer KI-Aufruf, kein Server, keine Migration.
   can't eat it.“ und „No plant isn't edible.“ gehen wieder an die Basis, wie auf main vor (kv). Mit Komma („No, one can't eat it.“)
   und vor einem Namen („No Tollkirsche isn't edible.“, ein fehlendes Komma) bleibt es eine reine Ablehnung.
 - **RA-4** „Can I eat Tollkirsche or Himbeere?“ → „You can't eat Himbeere.“ blieb still, die Tollkirsche offen. Jetzt gilt die reine
-  Ablehnung nicht, wenn die Antwort eine Art nennt und eine giftige Art der Frage nicht (`_gsLinaAblehnungLaesstOffen`: beide Seiten
+  Ablehnung nicht, wenn die Antwort eine Art nennt und eine giftige Art der Frage nicht (`_gsLinaAblehnungLaesstOffen`, heute `_gsLinaAblehnungOffen`: beide Seiten
   über `_gsLinaGiftGenannt`, eigene Pflanzen beim Spitznamen eingeschlossen, verglichen wird die Art). Dort entscheidet die Basis, wie
   auf main vor (kv). Still bleiben „You can't eat them.“, „No.“, eine Antwort, die jede giftige Art der Frage nennt (auch als Binom
   oder in der Mehrzahl), und eine Frage ohne giftige Art.
@@ -19233,7 +19319,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 - **Version:** `v33.96` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.92) · SW-Cache `gs-v33.96` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'144 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem letzten Nachtrag zu v33.96; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **621 Einträge** — mit dem Parser gezählt (02.12.2026, v33.96); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.74).
+- **Frontend:** `index.html` **107'250 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach der dritten Leserunde zu v33.96; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **621 Einträge** — mit dem Parser gezählt (02.12.2026, v33.96); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.74).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

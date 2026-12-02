@@ -320,9 +320,11 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    Essen („Tollkirschen essen?") und danach eine Zustimmung („Kein Problem!") warnt (T1, das Essen ueber `KOST_V`,
    nie das breite Ess-Wort); ein zustimmender Satz ohne eigene Art mit Rueckbezug („Sie ist essbar.", „Ihre Beeren
    …") erbt die giftigen Arten des naechsten Satzes davor, der eine Art nennt (T2). Beide nur ohne Ablehnung
-   (`lehntAb`); ein Pflege-Satz erbt nichts. Nach der Pruefung zu #367: die billigen Pruefungen zuerst, ein
-   Zwischenspeicher je Satz und hoechstens drei Saetze zurueck (der Pruefstand zaehlt die Aufrufe von
-   `_gsArtenTreffer`); eine Abwehr nach einem Zustimmungswort („Genau das solltest du lassen.", „Absolut tabu.")
+   (`lehntAb`); ein Pflege-Satz erbt nichts. Nach der Pruefung zu #367: die billigen Pruefungen zuerst, EIN
+   Zwischenspeicher je Satz fuer die ganze Pruefung und zurueck bis zum ersten Satz mit einer Art (der Pruefstand
+   zaehlt die Aufrufe von `_gsArtenTreffer`); ein Rueckbezug in der Mehrzahl („Sie sind …") erbt trotz einer
+   harmlosen Art daneben, eine Art in einer Ortsangabe („neben dem Baerlauch") ist kein Kandidat, „mit" ist nur mit
+   einem Vergleichswort ein Vergleich, „Die Blaetter des Baerlauchs …" nennt seine Art; eine Abwehr nach einem Zustimmungswort („Genau das solltest du lassen.", „Absolut tabu.")
    ist keine Zusage, „Warum nicht!" ist eine; ein Name im Vergleich („mit dem Maiglöckchen verwechselt") wird nicht
    geerbt; ein Giftwort ueber den Weg lehnt nichts ab; ein Name nach dem Artikel zaehlt dekliniert („Der Rote
    Holunder", `_gsLinaAdjNorm`, nur in der T-Phase).
