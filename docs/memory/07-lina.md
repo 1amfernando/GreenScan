@@ -310,13 +310,13 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    eine eigene Pflanze der Frage zaehlt immer, auch wenn sie wie eine andere Art heisst (`_gsLinaEigeneArten`);
    eine Absage ohne Ess-Wort („Ja, aber nur zum Anschauen.", „Lieber nicht.") hebt es auf (M2). Wer an dieser Linie eine
    Warnung WEGNIMMT, misst mit einem Generator gegen main (Zusage × Einschraenkung × Trenner), nicht mit eigenen Saetzen.
-   Nachlese (v33.98): die Ablehnungsform kennt jedes Wort nur EINMAL (zwei Wege fuer „no" kosteten 2^n — `n = 24`
+   Nachlese (v33.97): die Ablehnungsform kennt jedes Wort nur EINMAL (zwei Wege fuer „no" kosteten 2^n — `n = 24`
    hielt den Tab 6,5 s fest); „Nobody/No one can't eat it." ist eine Zusage; eine reine Ablehnung, die eine ANDERE Art
    nennt und eine giftige der Frage offen laesst, geht an die Basis — und schweigt die, warnt die offene Art selbst
    (`_gsLinaAblehnungOffen`; verglichen je Nennung der Frage — eine eigene Pflanze ist EINE Nennung mit allen giftigen
    Arten ihres Lateins — und ueber die Art jedes Namens der Antwort). Argumente der KI
    werden Feld fuer Feld kopiert, nie mit `Object.assign` („__proto__" setzt sonst den Prototyp).
-   Seit v33.98 ((kt)) liest der dritte Durchgang auch UEBER DIE SATZGRENZE: eine Echo-Frage mit giftiger Art und
+   Seit v33.97 ((kt)) liest der dritte Durchgang auch UEBER DIE SATZGRENZE: eine Echo-Frage mit giftiger Art und
    Essen („Tollkirschen essen?") und danach eine Zustimmung („Kein Problem!") warnt (T1, das Essen ueber `KOST_V`,
    nie das breite Ess-Wort); ein zustimmender Satz ohne eigene Art mit Rueckbezug („Sie ist essbar.", „Ihre Beeren
    …") erbt die giftigen Arten des naechsten Satzes davor, der eine Art nennt (T2). Beide nur ohne Ablehnung

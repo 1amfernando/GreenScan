@@ -4,7 +4,7 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-02 · **Branch**: `main` · **Version**: `v33.98` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-02 · **Branch**: `main` · **Version**: `v33.97` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
@@ -12,7 +12,7 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
-### 2026-12-02 Leserunde 3 zu #367 (kt) - v33.98: ein Steckbrief, „Sie sind essbar.“ nach zwei Arten, „Man kocht mit Tollkirschen.“ und „Es ist gut essbar.“ warnen wieder — die Prüfung teilt einen Zwischenspeicher
+### 2026-12-02 Leserunde 3 zu #367 (kt) - v33.97: ein Steckbrief, „Sie sind essbar.“ nach zwei Arten, „Man kocht mit Tollkirschen.“ und „Es ist gut essbar.“ warnen wieder — die Prüfung teilt einen Zwischenspeicher
 
 **Auftrag:** Dritte Leserunde des Koordinators zu `163b1b5`: drei neue Leser, rund 3'400 Paare, 18'000 Fälle und 48 eigene Mutanten.
 Kein kritischer Fund und 0 Regressionen gegen main. Aber die Fixes gegen Fehlalarme hatten gegenüber dem alten Kopf `607c3d6` neue
@@ -98,13 +98,13 @@ einem Telefon (gemessen in Chromium); die Hinweise T-8 (`FREMD_T` als geschlosse
 ohne Subjektpronomen), T-10 (der erste Warnpfad kostet einmalig rund 0,8 s), R4-4, R4-5 und R4-6/F7 sind nicht gebaut — sie stehen mit
 Messung auf dem Brett (4513).
 
-### 2026-12-02 Prüfung zu #367 (kt) - v33.98: die Prüfung über die Satzgrenze ist gedeckelt — eine Absage nach „Genau“, ein Vergleich und dieselbe Art unter anderem Namen warnen nicht mehr
+### 2026-12-02 Prüfung zu #367 (kt) - v33.97: die Prüfung über die Satzgrenze ist gedeckelt — eine Absage nach „Genau“, ein Vergleich und dieselbe Art unter anderem Namen warnen nicht mehr
 
 **Auftrag:** Zwei Leserunden des Koordinators zu #367 (`607c3d6`): sieben unabhängige Leser, rund 54'000 Paare, 0 Regressionen gegen
 main. Alle vier fertigen Leser der ersten Runde fanden die Laufzeit (kt-P1) KRITISCH; die zweite Runde fand eine neue Fehlalarm-Klasse
 in RA-4 und die Absagen nach einem Zustimmungswort (kt-4). Ein Folge-Commit auf `607c3d6`, kein KI-Aufruf, kein Server, keine
 Migration. P6, P7, kt-5, kt-6 und F4 gehen in eine eigene Scheibe nach (lc) (brett:2026-12-02-4513). Danach umnummeriert auf v33.96 (Arten-Daten 1
-trägt auf main v33.93; Arten-Daten 2+3 v33.94, Sicherheit v33.95; mit der Reihe vom 02.12., 15:45 UTC, wurde daraus v33.98) und mit main `98abcbb` zusammengeführt. Dazu der letzte Nachtrag des
+trägt auf main v33.93; Arten-Daten 2+3 v33.94, Sicherheit v33.95; mit der Reihe vom 02.12. wurde daraus erst v33.98 (15:45 UTC), dann v33.97 (19:23 UTC: Arten-Daten 4 v33.95 und Bestand v33.96 vor der Sicherheit)) und mit main `98abcbb` zusammengeführt. Dazu der letzte Nachtrag des
 Koordinators in einem zweiten Folge-Commit: die eigene Pflanze in RA-4, ein Satz je überlebender Mutante, die Texte; die Lücke bei der
 Polarität der Frage geht in dieselbe spätere Scheibe (brett:2026-12-02-9601).
 
@@ -190,7 +190,7 @@ hält, prüft nichts — das zeigt erst die Gegenprobe.** Und der Fall „Der Ro
 **Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators zu diesem Kopf; die Laufzeit in Safari, Firefox und auf
 einem Telefon (gemessen in Chromium); weitere Pronomen und Vergleichswörter (kt-5, P7).
 
-### 2026-12-02 (kt) - v33.98: Lina 21 — eine Zusage über die Satzgrenze warnt: „Tollkirschen essen? Kein Problem!“, „… Sie ist essbar.“
+### 2026-12-02 (kt) - v33.97: Lina 21 — eine Zusage über die Satzgrenze warnt: „Tollkirschen essen? Kein Problem!“, „… Sie ist essbar.“
 
 **Auftrag:** Hold-out des Koordinators zu (ko), die zweite Klasse: Die Art steht in einem Satz, die Zusage im nächsten, und die Frage
 nennt die Art nicht. Gestapelt auf v33.92 ((kv), nach der Prüfung zu #366 neu: Code `b86a696`, Doku-Commit `354608a`); der Bump
@@ -248,7 +248,7 @@ Fliegenpilz? Er wächst im Wald.“ warnte bei 35 Pilznamen. Und ohne die Pflege
 **Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators zu (kt) (er hält die Sätze zurück); ein Rückbezug über
 mehr als einen Satz mit Art davor (gewählt: der nächste Satz, der eine Art nennt, entscheidet); Pronomen in weiteren Sprachen.
 
-### 2026-12-02 Nachlese zu (kv) - v33.98: Lina 20 — keine Kette hält den Tab fest, kein „__proto__“ der KI gilt, „Nobody can't eat it.“ und eine offene Giftart der Frage warnen
+### 2026-12-02 Nachlese zu (kv) - v33.97: Lina 20 — keine Kette hält den Tab fest, kein „__proto__“ der KI gilt, „Nobody can't eat it.“ und eine offene Giftart der Frage warnen
 
 **Auftrag:** Prüfung des Koordinators zu #366 ((kv), gemergt als main `a8e19c7`, 02.12.2026): vier billige Punkte als ERSTER Commit im
 nächsten Paket (kt), je Punkt eigene Fälle und eine rote Gegenprobe. Alle anderen Funde der Prüfung gehen in das Paket zu Brett `5760`.
@@ -19373,9 +19373,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.98` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.94) · SW-Cache `gs-v33.98` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.97` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.94) · SW-Cache `gs-v33.97` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'247 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Merge mit main `d946f0a`, v33.98; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'440 Einträge / 3'239 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
+- **Frontend:** `index.html` **107'247 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Merge mit main `d946f0a`, v33.97; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'440 Einträge / 3'239 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
