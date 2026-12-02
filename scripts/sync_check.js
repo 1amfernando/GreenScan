@@ -1473,7 +1473,7 @@ const melde = (frage, ok, wie) => {
       // muss ruhig sein — riefe der Zuhoerer den Abgleich direkt statt ueber gsSyncPullNow, liefen hier die
       // Neben-Tabellen mit. Die zweite kommt zwei Minuten nach dem letzten vollen Durchgang und holt sie.
       const feuern = (was) => {
-        if (was === 'online') { window.dispatchEvent(new Event('online')); return; }
+        if (was === 'online' || was === 'focus') { window.dispatchEvent(new Event(was)); return; }
         document.dispatchEvent(new Event('visibilitychange'));
         window.dispatchEvent(new Event('focus'));
       };
@@ -1518,6 +1518,15 @@ const melde = (frage, ok, wie) => {
       raus.ruhigDannVoll = mess();
       // „Wieder online“ geht denselben Weg: 40 s nach einem vollen Durchgang ruhig (drei Stempel, kein Blob, keine Neben-Tabelle).
       raus.onlineRuhig = await zurueck(40 * 1000, 0, 'online');
+      // Nur focus (ein Fensterwechsel am Desktop, ohne visibilitychange): der Zuhoerer am window traegt die Rueckkehr allein.
+      raus.nurFokus = await zurueck(2 * 60 * 1000, 0, 'focus');
+      // Der Anker einer RUHIGEN Rueckkehr liegt nie in der Zukunft: 30 s nach dem vollen Durchgang waere „eine Minute
+      // minus 25 s“ erst in fuenf Sekunden — die zweite Rueckkehr 0,7 s spaeter bleibt trotzdem gesperrt.
+      raus.x30 = await zurueck(30 * 1000, 0);
+      anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
+      feuern();
+      await warte(700);
+      raus.x30Doppel = mess();
 
       // (10b) Die Rueckkehr KURZ NACH einem ruhigen Takt holt die Neben-Tabellen trotzdem — die 25 s Sperrfrist des
       // Takts gelten fuer sie nicht (der Takt hat Ernte und Scans nicht geholt). Eine zweite Rueckkehr gleich danach
@@ -1550,6 +1559,25 @@ const melde = (frage, ok, wie) => {
         haenger = null; los4(); await warte(1200);
         raus.doppelLang = mess();
         raus.doppelLangFlag = (window._gsPullInFlight === true || window._gsSyncPullInProgress === true) ? 'haengt' : 'frei';
+        await takt();
+      }
+
+      // (10e) Eine ZWEITE Rueckkehr trifft auf eine noch laufende RUHIGE Rueckkehr (langsames Netz) — und der letzte
+      // volle Durchgang ist inzwischen ueber eine Minute alt: sie wartet und holt danach die Neben-Tabellen (die
+      // sieben Sekunden dazwischen sind gestellt: beide Merker um 7 s zurueckgeschoben).
+      {
+        window._gsVollPullTs = Date.now() - 55 * 1000; window._gsLastRueckkehrTs = 0;
+        let los5; haenger = { passt: (tab, sel, m) => tab === 'user_plants' && m === 'GET' && sel === 'updated_at', p: new Promise(r2 => { los5 = r2; }), haengt: false };
+        anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
+        document.dispatchEvent(new Event('visibilitychange'));
+        for (let i = 0; i < 200 && !haenger.haengt; i++) await warte(10);
+        raus.zweiteHing = haenger.haengt;
+        window._gsVollPullTs -= 7 * 1000; window._gsLastRueckkehrTs -= 7 * 1000;
+        window.dispatchEvent(new Event('focus'));
+        await warte(80);
+        haenger = null; los5(); await warte(1500);
+        raus.zweite = mess();
+        raus.zweiteFlag = (window._gsPullInFlight === true || window._gsSyncPullInProgress === true) ? 'haengt' : 'frei';
         await takt();
       }
 
@@ -1870,6 +1898,11 @@ const melde = (frage, ok, wie) => {
       if (!h15.ruhigDann || h15.ruhigDann.stempel !== 3 || h15.ruhigDann.neben !== 0) f.push('(10) Aufbau: die Rueckkehr 50 s nach dem letzten vollen Durchgang war nicht ruhig — ' + S(h15.ruhigDann));
       if (!h15.ruhigDannVoll || h15.ruhigDannVoll.stempel !== 3 || h15.ruhigDannVoll.neben < 5) f.push('(10) Rueckkehr 15 s nach einer RUHIGEN Rueckkehr, der letzte volle Durchgang ist dann 65 s alt: erwartet drei Stempel und die Neben-Tabellen — ' + S(h15.ruhigDannVoll));
       if (!h15.onlineRuhig || h15.onlineRuhig.stempel !== 3 || h15.onlineRuhig.blobs !== 0 || h15.onlineRuhig.neben !== 0) f.push('(10) „wieder online“ 40 s nach einem vollen Durchgang: erwartet nur drei Stempel — ' + S(h15.onlineRuhig));
+      if (!h15.nurFokus || h15.nurFokus.stempel !== 3 || h15.nurFokus.blobs !== 0 || h15.nurFokus.neben < 5) f.push('(10) nur focus (Fensterwechsel ohne visibilitychange), zwei Minuten nach dem letzten vollen Durchgang: erwartet drei Stempel, keinen Blob und die Neben-Tabellen — ' + S(h15.nurFokus));
+      if (!h15.x30 || h15.x30.stempel !== 3 || h15.x30.neben !== 0) f.push('(10) Aufbau: die Rueckkehr 30 s nach dem letzten vollen Durchgang war nicht ruhig — ' + S(h15.x30));
+      if (!h15.x30Doppel || h15.x30Doppel.stempel !== 0 || h15.x30Doppel.neben !== 0) f.push('(10) zweite Rueckkehr 0,7 s nach einer ruhigen Rueckkehr, 30 s nach dem vollen Durchgang: erwartet keine Abgleich-Anfrage (der Anker liegt nie in der Zukunft) — ' + S(h15.x30Doppel));
+      if (!h15.zweiteHing) f.push('(10e) die erste, ruhige Rueckkehr hing nicht an ihrem Stempel — der Fall misst nichts');
+      if (!h15.zweite || h15.zweite.stempel !== 6 || h15.zweite.blobs !== 0 || h15.zweite.neben < 5 || h15.zweiteFlag !== 'frei') f.push('(10e) zweite Rueckkehr waehrend einer laufenden RUHIGEN, der volle Durchgang ist dann ueber eine Minute alt: erwartet zweimal drei Stempel, die Neben-Tabellen und danach keine Sperre — ' + S(h15.zweite) + ' · ' + h15.zweiteFlag);
       if (!h15.doppelLangHing) f.push('(10d) die erste Rueckkehr hing nicht an ihrem Stempel — der Fall misst nichts');
       if (!h15.doppelLang || h15.doppelLang.stempel !== 3 || h15.doppelLang.blobs !== 0 || h15.doppelLangFlag !== 'frei') f.push('(10d) zweites Ereignis derselben Rueckkehr waehrend eines langen ersten Durchgangs: erwartet EINEN Durchgang (drei Stempel) und danach keine Sperre — ' + S(h15.doppelLang) + ' · ' + h15.doppelLangFlag);
       if (!h15.sicht2 || h15.sicht2.stempel !== 3 || h15.sicht2.blobs !== 0 || h15.sicht2.neben < 5 || h15.sicht2.glocke !== 1) f.push('(10) zurueck im Vordergrund, zwei Minuten nach dem letzten vollen Durchgang: erwartet drei Stempel, keinen Blob, die Neben-Tabellen und die Glocke einmal — ' + S(h15.sicht2));

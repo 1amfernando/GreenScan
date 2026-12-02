@@ -90750,7 +90750,7 @@ function gsClearUserDataKeys(){
 // Die Ausnahme hat eine Folge: wer in der ersten Minute nach einem vollen Durchgang zurueckkommt und dann in der
 // App bleibt, sieht Ernte und Scans des anderen Geraets erst mit dem naechsten vollen Takt (bis
 // GS_ABGLEICH_VOLL_MS plus ein Takt) oder der naechsten Rueckkehr (Brett 2026-12-02-76c7). Die Glocke und die Einstellungen
-// bleiben in JEDEM Durchgang. Pruefstand: sync_check H15, H15b–H15f.
+// bleiben in JEDEM Durchgang. Pruefstand: sync_check H15, H15b–H15g.
 var GS_ABGLEICH_VOLL_MS = 15 * 60 * 1000;
 var GS_ABGLEICH_FOKUS_MS = 60 * 1000;
 var GS_BLOB_TABELLEN = { state: 'user_app_state', garden: 'user_gardens', plants: 'user_plants' };
@@ -92680,12 +92680,16 @@ async function gsSyncPullNow(reason){
     // abgleichen“ faehrt seinen eigenen, vollen Durchgang (die Umhuellung teilt einen laufenden vollen Lauf).
     // Die RUECKKEHR (Fokus, „wieder online“) wartet ebenfalls auf einen laufenden TAKT, statt umzukehren
     // (Gegenpruefung 3): der Takt kann ruhig sein und hat dann Ernte und Scans des anderen Geraets nicht geholt.
-    // Sie wartet NUR auf einen Takt (_gsPullGrund, Gegenpruefung 4): laeuft schon eine andere Rueckkehr oder „Jetzt
-    // abgleichen“, ist das zweite Ereignis derselben Rueckkehr (visibilitychange + focus) erledigt — wartete es mit,
-    // startete es nach einem langsamen ersten Durchgang (ueber 25 s) einen zweiten. Laeuft der Abgleich direkt
-    // (Anmeldung — kein _gsPullPromise), ist er voll: dann kehrt sie ebenfalls um.
+    // Sie wartet NUR, wenn es etwas nachzuholen gibt (Gegenpruefung 4 und 5): auf einen Takt (_gsPullGrund) — oder auf
+    // eine RUHIGE Rueckkehr (_gsPullRuhig), wenn ein neuer Durchgang JETZT voll waere (der letzte volle ist eine Minute
+    // alt). Laeuft sonst schon eine Rueckkehr oder „Jetzt abgleichen“, ist das zweite Ereignis derselben Rueckkehr
+    // (visibilitychange + focus) erledigt — wartete es immer mit, startete es nach einem langsamen ersten Durchgang
+    // (ueber 25 s) einen zweiten. Laeuft der Abgleich direkt (Anmeldung — kein _gsPullPromise), ist er voll: dann
+    // kehrt sie ebenfalls um.
     if (reason === 'periodic') return;
-    if (reason !== 'manual' && (!window._gsPullPromise || window._gsPullGrund !== 'periodic')) return;
+    var _mitV = window._gsVollPullTs || 0, _mitA = Date.now() - _mitV;
+    var _mit = window._gsPullGrund === 'periodic' || (window._gsPullRuhig === true && (!_mitV || _mitA < 0 || _mitA >= GS_ABGLEICH_FOKUS_MS));
+    if (reason !== 'manual' && (!window._gsPullPromise || !_mit)) return;
     if (window._gsPullPromise) { try { await window._gsPullPromise; } catch(_){} }
     if (reason !== 'manual') {
       // Nach dem Warten gilt alles noch einmal. Die letzte Zeile ist ein zusaetzlicher Riegel: dass zwei Rueckkehren,
@@ -92730,7 +92734,7 @@ async function gsSyncPullNow(reason){
   var sigBefore = _gsDataSig();
   var _w0 = (typeof _gsPerson === 'function') ? _gsPerson() : null, _s0 = window._gsSitzungNr || 0;
   var pp = (async function(){ try { if (typeof gsSyncUserDataOnLogin === 'function') await gsSyncUserDataOnLogin(_anlass); } catch(_){} })();
-  window._gsPullPromise = pp; window._gsPullGrund = reason;
+  window._gsPullPromise = pp; window._gsPullGrund = reason; window._gsPullRuhig = !!_anlass;
   try {
     await pp;
     // Abgemeldet oder gewechselt, waehrend der Pull lief (Gegenpruefung 2): dann wird hier nichts mehr gestempelt
@@ -92750,7 +92754,7 @@ async function gsSyncPullNow(reason){
   } catch(_){}
   finally {
     _gsPullSperre(-1);                 // synchron + immer zurücksetzen (v33.81: gezaehlt — ein direkter Lauf daneben bleibt geschuetzt)
-    window._gsPullPromise = null; window._gsPullGrund = null;
+    window._gsPullPromise = null; window._gsPullGrund = null; window._gsPullRuhig = false;
     _gsSetSyncSyncing(false);
     try { _gsUpdateSyncStatusEl(); } catch(_){}
   }
