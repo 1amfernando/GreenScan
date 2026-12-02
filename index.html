@@ -61204,13 +61204,14 @@ function applyAllPrefs() {
     // v33.104 (Scheibe 5 (ki), R2-P-1): NUR bei einer ANDEREN Sprache wechseln. setLang merkt den
     // state-Blob als ungesendet vor, ruft fn_user_prefs_save und zeigt einen Toast — bei jedem
     // Einstellungs-Abgleich (gsPrefsPull) mit derselben Sprache. Der eigene Push hob danach
-    // `updated_at`, und der naechste ruhige Takt las alle drei Blobs (gemessen: 12–13 statt 4–5
+    // `updated_at`, und der naechste ruhige Takt las alle drei Blobs (gemessen: 11 statt 5
     // Anfragen je Takt). Zwei Geraete konnten so einen alten state ueber einen neueren schieben
-    // (R2-P-2). Gleiche Sprache: nur das DOM neu uebersetzen — ohne Folgen.
+    // (R2-P-2). Gleiche Sprache: NICHTS tun. (Scheibe 5b: die erste Fassung rief hier
+    // gsI18n.applyToDOM() — das setzt jedes data-i18n-Element auf seinen Rueckfall zurueck, ohne
+    // die Anzeigen neu zu zeichnen, die es danach von Hand fuellen; eine Pro-Karte stand nach jedem
+    // Takt als „Gratis-Plan“ da. Das DOM ist in dieser Sprache schon uebersetzt.)
     if (_lng && window.gsI18n && typeof gsI18n.setLang === 'function') {
-      if (typeof gsI18n.getLang === 'function' && gsI18n.getLang() === _lng) {
-        if (typeof gsI18n.applyToDOM === 'function') gsI18n.applyToDOM();
-      } else {
+      if (!(typeof gsI18n.getLang === 'function' && gsI18n.getLang() === _lng)) {
         gsI18n.setLang(_lng);
       }
     }
@@ -92675,7 +92676,10 @@ async function gsSyncUserDataOnLogin(anlass){
           }
         });
         local.sort(function(a,b){ return (b.ts||'').localeCompare(a.ts||''); });
-        _gsListeEinspielen('gs_gartentagebuch', local, { deckel: 500 });   // v33.59: Sieb wie die anderen Zweige
+        var _tbE = _gsListeEinspielen('gs_gartentagebuch', local, { deckel: 500 });   // v33.59: Sieb wie die anderen Zweige
+        // Scheibe 5b: lehnt der Geraetespeicher das Schreiben ab, ist das Tagebuch NICHT eingespielt — der Durchgang
+        // gilt dann nicht als vollstaendig, und der naechste Takt liest es wieder (wie bei einem Lesefehler).
+        if (!_tbE || _tbE.ok !== true) _gsNebenMerk('tagebuch', false, _nl0);
       }
     } catch(_){}
     }
@@ -92728,7 +92732,9 @@ async function gsSyncUserDataOnLogin(anlass){
             mapped.sort(function(a,b){ return String(b.ts||'').localeCompare(String(a.ts||'')); });
           }
         } catch(_){}
-        _gsListeEinspielen('gs_ernte_log', mapped, { deckel: 1000 });   // v33.59: Sieb wie die anderen Zweige
+        var _ehE = _gsListeEinspielen('gs_ernte_log', mapped, { deckel: 1000 });   // v33.59: Sieb wie die anderen Zweige
+        // Scheibe 5b: ein abgelehntes Schreiben ist keine eingespielte Ernte (siehe Tagebuch oben).
+        if (!_ehE || _ehE.ok !== true) _gsNebenMerk('ernte', false, _nl0);
       }
     } catch(_){}
     // v24.11: Scans separat ziehen
@@ -100831,7 +100837,8 @@ window.gsSyncUserDataOnLogin = async function(anlass){
       // Stempel hier nicht zurueck: die Einstellungen laufen ohnehin in jedem Durchgang, und ein anhaltender Fehler
       // machte sonst SOFORT jeden Takt voll. Ueber nebenOk (oben) haelt ein solcher Fehler den Stempel trotzdem an:
       // ist der letzte gelungene volle Durchgang GS_ABGLEICH_VOLL_MS alt, ist jeder Takt voll, bis der Abruf wieder
-      // lesbar ist (sync_check (13)). Fuer Tagebuch, Ernte und Scans traegt diese Zeile den Schutz (gemessen in der zweiten Leserunde zu (ki): ein
+      // lesbar ist (sync_check (13) fuer Einstellungen und Rolle, H15k (c) fuer die Admin-Frage). Ein Tagebuch oder eine
+      // Ernte, deren Schreiben der Geraetespeicher ABLEHNT, zaehlt wie ein Lesefehler (Scheibe 5b, H15k (d)). Fuer Tagebuch, Ernte und Scans traegt diese Zeile den Schutz (gemessen in der zweiten Leserunde zu (ki): ein
       // Rueckbau hier wird rot, einer in nebenOk nicht — der Durchgang, der nur Blobs und Tagebuch las (sync_check
       // (7b)), setzt _gsVollPullTs ohnehin nicht). In nebenOk stehen sie nur, damit die Liste der Neben-Abrufe EINE ist.
       if (['tagebuch', 'ernte', 'scans'].some(function (k) { return nl[k] === false; }) && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) { try { window._gsVollPullTs = 0; } catch(_){} }

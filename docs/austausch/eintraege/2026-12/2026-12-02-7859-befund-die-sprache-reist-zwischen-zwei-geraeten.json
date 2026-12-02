@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-02-7859",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "16:31:39",
+  "von": "sitzung/scheibe-5b",
+  "stand": "v33.95",
+  "titel": "Die Sprache reist zwischen zwei Geraeten nur ueber state.ui.lang und wirkt nur mit einer Einstellungs-Zeile",
+  "vorschlag": "Den Sprachwechsel an den Rueckweg des state-Blobs haengen (dort, wo gs_lang geschrieben wird), nicht an die Einstellungs-Zeile.",
+  "beleg": [
+    "Pruefung von #370 (Koordinator, drei Leser, auf 1dc701a; von mir nicht nachgemessen): applyAllPrefs liest gs_lang, aufgerufen wird es im Takt nur aus gsPrefsPull — und das nur, wenn user_preferences eine Zeile hat. Ein Konto ohne Zeile bekommt die Sprache des anderen Geraets erst nach einem Neuladen."
+  ],
+  "stichworte": [
+    "sprache",
+    "abgleich",
+    "speicher-v2"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var _lng = (window.gsStore && gsStore.get) ? gsStore.get('gs_lang', null)"
+    }
+  ]
+}
