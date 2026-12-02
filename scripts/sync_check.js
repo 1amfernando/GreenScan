@@ -1674,6 +1674,38 @@ const melde = (frage, ok, wie) => {
       await gsSyncUserRole();
       raus.rolleAdminGefragt = zahl(a => a.tab === 'is_admin_user');
       stoer = null;
+      // (12b) Konto A (Admin) hat die Admin-Frage unterwegs, meldet sich ab, Konto B meldet sich an. Die spaete Antwort
+      // kommt — wie vom Tor in sbFetch — als „person_gewechselt“. Die Admin-Marke von A darf nicht bei B landen
+      // (weder aus der Antwort noch aus dem Rueckfall auf die PROFILZEILE VON A).
+      {
+        const uidA = localStorage.getItem('gs_sb_uid');
+        localStorage.setItem('gs_is_admin', '0'); try { window.IS_ADMIN = false; } catch (_) {}
+        let losR; haenger = { passt: (tab) => tab === 'is_admin_user', p: new Promise(r2 => { losR = r2; }), haengt: false };
+        stoer = (tab) => tab === 'profiles' ? { data: [{ role: 'admin', is_admin: true, is_expert: false }], error: null, status: 200 }
+          : (tab === 'is_admin_user' ? { data: null, error: { message: 'person_gewechselt', code: 'person_gewechselt', status: 0 }, status: 0 } : null);
+        const pr = gsSyncUserRole();
+        for (let i = 0; i < 200 && !haenger.haengt; i++) await warte(10);
+        raus.rolleP1Hing = haenger.haengt;
+        localStorage.setItem('gs_sb_uid', 'nutzer-B'); localStorage.removeItem('gs_user_role'); localStorage.setItem('gs_is_admin', '0');
+        haenger = null; losR(); await pr;
+        raus.rolleP1 = { marke: localStorage.getItem('gs_is_admin'), variable: (function () { try { return window.IS_ADMIN === true; } catch (_) { return null; } })() };
+        localStorage.setItem('gs_sb_uid', uidA); stoer = null;
+      }
+      // (12c) Ein ausdrueckliches Nein des Servers gewinnt: die Profilzeile ist nicht lesbar, im Spiegel steht noch
+      // 'admin', der Server sagt „kein Admin“ — danach haelt die App das Konto nicht mehr fuer einen Admin.
+      // Gegenrichtung: sagt der Server Ja, bleibt die Rolle im Spiegel.
+      {
+        localStorage.setItem('gs_user_role', 'admin'); localStorage.setItem('gs_is_admin', '1');
+        stoer = (tab) => tab === 'profiles' ? { data: null, error: { message: 'Failed to fetch', status: 0 }, status: 0 } : (tab === 'is_admin_user' ? { data: false, error: null, status: 200 } : null);
+        await gsSyncUserRole();
+        raus.rolleP2 = { marke: localStorage.getItem('gs_is_admin'), rolle: localStorage.getItem('gs_user_role'), sagt: _gsServerSagtAdmin() };
+        localStorage.setItem('gs_user_role', 'admin'); localStorage.setItem('gs_is_admin', '0');
+        stoer = (tab) => tab === 'profiles' ? { data: null, error: { message: 'Failed to fetch', status: 0 }, status: 0 } : (tab === 'is_admin_user' ? { data: true, error: null, status: 200 } : null);
+        await gsSyncUserRole();
+        raus.rolleP2Ja = { marke: localStorage.getItem('gs_is_admin'), rolle: localStorage.getItem('gs_user_role') };
+        localStorage.setItem('gs_user_role', 'user'); localStorage.setItem('gs_is_admin', '0'); try { window.IS_ADMIN = false; } catch (_) {}
+        stoer = null;
+      }
 
       // (16) Der Geraetespeicher ist WIRKLICH voll, waehrend ein anderes Geraet geschrieben hat: der Stand kommt nicht an —
       // also gilt kein Stempel, und nach dem Aufraeumen holt der naechste Takt ihn nach.
@@ -1804,7 +1836,9 @@ const melde = (frage, ok, wie) => {
         for (let i = 0; i < 300 && !haenger.haengt; i++) await warte(10);
         out.hing = haenger.haengt;
         const uid0 = localStorage.getItem('gs_sb_uid');
+        window._gsApiKeyPullPromise = Promise.resolve(null);   // wie ein Schluessel-Abruf des Kontos, das sich gleich abmeldet
         try { gsOnLogout(); } catch (e) { out.logoutFehler = String(e); }
+        out.memoWeg = window._gsApiKeyPullPromise === null;
         localStorage.removeItem('gs_ernte_log');
         stoer = (tab, sel, m) => (tab === 'garden_harvests' && m === 'GET') ? { data: [{ id: 'ernte-alt', ts: '2026-11-30T10:00:00Z', species_name: 'Tomate', menge: 2, unit: 'kg' }], error: null, status: 200 } : null;
         haenger = null; los(); await alt; await warte(500);
@@ -1815,7 +1849,159 @@ const melde = (frage, ok, wie) => {
         localStorage.setItem('gs_sb_uid', uid0); localStorage.setItem('gs_last_active_uid', uid0);
         localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3)); localStorage.setItem('gs_sb_token', 'x.y.z');
         window._gsBlobGelesen = {}; window._gsInitialSyncDone = false;
+        anfragen.length = 0;
         await gsSyncUserDataOnLogin(); await warte(900);
+        out.neuSchluessel = zahl(a => a.tab === 'fn_get_global_api_key');   // die Neuanmeldung holt den KI-Modus selbst
+      }
+      // Lage (f): die Sitzung endet OHNE gsOnLogout (abgelaufenes Token, erzwungenes Abmelden: sbClearSession) und
+      // dasselbe Konto meldet sich wieder an, waehrend der alte Abgleich noch haengt. Der neue teilt ihn nicht.
+      {
+        const out = {};
+        window._gsBlobGelesen = {}; window._gsInitialSyncDone = false; window._gsBlobStempel = null; window._gsVollPullTs = 0;
+        let los; haenger = { passt: (tab, sel, m) => tab === 'user_plants' && m === 'GET' && /data/.test(sel), p: new Promise(r2 => { los = r2; }), haengt: false };
+        const alt = gsSyncUserDataOnLogin();
+        for (let i = 0; i < 300 && !haenger.haengt; i++) await warte(10);
+        out.hing = haenger.haengt;
+        const uid0 = localStorage.getItem('gs_sb_uid');
+        try { sbClearSession(); } catch (e) { out.fehler = String(e); }
+        localStorage.setItem('gs_sb_uid', uid0); localStorage.setItem('gs_last_active_uid', uid0);
+        localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3)); localStorage.setItem('gs_sb_token', 'x.y.z');
+        haenger = null; anfragen.length = 0;
+        out.neuFertig = await Promise.race([gsSyncUserDataOnLogin().then(() => true, () => true), warte(8000).then(() => false)]);
+        out.neuBlobs = mess().blobs;
+        los(); await alt; await warte(900);
+        raus.sitzF = out;
+        window._gsBlobGelesen = {}; window._gsInitialSyncDone = false;
+        await gsSyncUserDataOnLogin(); await warte(900);
+      }
+
+      // (20) Pruefung des Koordinators zu Scheibe 5 — je ein Fall, dessen Rueckbau bis dahin gruen blieb.
+      raus.k = {};
+      {
+        const k = raus.k;
+        const ids = (key) => lies(key).map(x => x && x.id).join(',');
+        // (20a) Der Stempel ist ein Hinweis, kein Beweis: ein Blob aendert sich, OHNE dass sich sein Stempel aendert.
+        // Der Takt sieht es nicht — bis das letzte vollstaendige Lesen eine Viertelstunde her ist; „Jetzt abgleichen“ sofort.
+        await takt();
+        cloud.user_plants.data.plants = (cloud.user_plants.data.plants || []).concat([{ id: 'p_still', name: 'Stiller Zugang', geaendert: Date.now() }]);
+        k.stillRuhig = await takt();
+        k.stillVor = ids('ps_myplants');
+        window._gsBlobLeseTs = Date.now() - 14 * 60 * 1000;
+        k.still14 = await takt();
+        window._gsBlobLeseTs = Date.now() - 16 * 60 * 1000;
+        k.still16 = await takt(); await warte(300);
+        k.stillDa = ids('ps_myplants');
+        k.stillDanach = await takt();
+        cloud.user_plants.data.plants = (cloud.user_plants.data.plants || []).concat([{ id: 'p_hand', name: 'Von Hand geholt', geaendert: Date.now() }]);
+        anfragen.length = 0; await gsSyncPullNow('manual'); await warte(300);
+        k.hand = mess(); k.handDa = ids('ps_myplants');
+        await takt();
+        // (20b) Wer ALLES will, teilt keinen Lauf, der die Blobs nicht gelesen hat: eine Rueckkehr (Neben-Tabellen, Blobs
+        // nach Stempel) haengt, daneben ruft jemand den Abgleich ohne Anlass.
+        {
+          window._gsVollPullTs = Date.now() - 2 * 60 * 1000; window._gsLastRueckkehrTs = 0;
+          let losM; haenger = { passt: (tab) => tab === 'garden_diary', p: new Promise(r2 => { losM = r2; }), haengt: false };
+          anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
+          window.dispatchEvent(new Event('focus'));
+          for (let i = 0; i < 200 && !haenger.haengt; i++) await warte(10);
+          k.teilenHing = haenger.haengt;
+          const ph = gsSyncUserDataOnLogin();
+          await warte(80); haenger = null; losM(); await ph; await warte(500);
+          k.teilen = mess();
+          await takt();
+        }
+        // (20c) Die Frist ist eine Viertelstunde: 14 Minuten nach dem letzten vollen Durchgang ist der Takt noch ruhig.
+        window._gsVollPullTs = Date.now() - 14 * 60 * 1000;
+        k.vierzehn = await takt();
+        await takt();
+        // (20d) Wirft zwischen Sperre und Abgleich etwas, bleibt die Sperre nicht stehen (gsSyncPullNow und der Abgleich selbst).
+        {
+          const sig0 = window._gsDataSig;
+          window._gsDataSig = function () { throw new Error('H15-F5'); };
+          anfragen.length = 0; window._gsLastPullTs = 0;
+          try { await gsSyncPullNow('periodic'); } catch (e) { k.f5Wurf = String(e); }
+          window._gsDataSig = sig0;
+          k.f5 = { tiefe: window._gsPullTiefe || 0, sperre: window._gsPullInFlight === true, lauf: !!window._gsPullPromise };
+          k.f5Danach = await takt();
+          const cl0 = window.gsClearUserDataKeys, uidJ = localStorage.getItem('gs_sb_uid');
+          window.gsClearUserDataKeys = function () { throw new Error('H15-F5b'); };
+          localStorage.setItem('gs_last_active_uid', 'jemand-anders');
+          try { await _gsOrigSyncOnLogin(); } catch (e) { k.f5bWurf = String(e); }
+          window.gsClearUserDataKeys = cl0; localStorage.setItem('gs_last_active_uid', uidJ);
+          k.f5b = { tiefe: window._gsPullTiefe || 0, sperre: window._gsPullInFlight === true };
+          window._gsPullTiefe = 0; window._gsPullInFlight = false; window._gsSyncPullInProgress = false;   // falls sie stand: der Rest des Laufs soll messen koennen
+          await gsSyncUserDataOnLogin(); await warte(900);
+          await takt();
+        }
+        // (20e) Ungesendet in den PFLANZEN bzw. im GARTEN (wie aus einem zweiten Fenster: nur der Geraetespeicher):
+        // der Takt ist nicht ruhig — er geht den vollen Weg, und der Eintrag des anderen Fensters bleibt.
+        k.dirty = {};
+        for (const [sc, key, neu] of [['plants', 'ps_myplants', { id: 'p_w2', name: 'Fenster zwei' }], ['garden', 'gs_gardens', { id: 'g_w2', name: 'Fenster zwei' }]]) {
+          await takt();
+          neu.geaendert = Date.now();
+          window._gsSyncPullInProgress = true;
+          localStorage.setItem(key, JSON.stringify(lies(key).concat([neu])));
+          try { localStorage.setItem('gs_sync_dirty_at_' + sc, new Date().toISOString()); const dd = JSON.parse(localStorage.getItem('gs_sync_dirty') || '{}'); dd[sc] = true; localStorage.setItem('gs_sync_dirty', JSON.stringify(dd)); } catch (_) {}
+          window._gsSyncPullInProgress = (window._gsPullTiefe || 0) > 0;
+          const m = await takt(); await warte(1300);
+          k.dirty[sc] = { m: m, lokal: ids(key) };
+          await takt(); await takt();
+        }
+        // (20f) Zwei Schreibvorgaenge in DERSELBEN Sekunde: der Stempel unterscheidet sich nur hinter dem Komma.
+        await takt();
+        cloud.user_gardens.updated_at = '2026-12-02T10:00:00.100000+00:00';
+        k.sekA = await takt();
+        cloud.user_gardens.data.gardens = (cloud.user_gardens.data.gardens || []).concat([{ id: 'g_sek', name: 'Dieselbe Sekunde', geaendert: Date.now() }]);
+        cloud.user_gardens.updated_at = '2026-12-02T10:00:00.700000+00:00';
+        k.sekB = await takt(); await warte(300);
+        k.sekDa = ids('gs_gardens');
+        await takt(); await takt();
+        // (20g) Die Glocke: in den letzten 8 Sekunden geholt → nicht noch einmal; aelter → ja.
+        {
+          const uidG = localStorage.getItem('gs_sb_uid');
+          anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifGeholt = { uid: uidG, t: performance.now() - 1000 };
+          await gsSyncPullNow('periodic'); await warte(120);
+          k.glockeFrisch = mess().glocke;
+          anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifGeholt = { uid: uidG, t: performance.now() - 9000 };
+          await gsSyncPullNow('periodic'); await warte(120);
+          k.glockeAlt = mess().glocke;
+        }
+        // (20h) Der Stempel-Abruf EINES Blobs scheitert — und nur dieser Blob hat sich geaendert.
+        await takt();
+        cloud.user_gardens.data.gardens = (cloud.user_gardens.data.gardens || []).concat([{ id: 'g_5d', name: 'Nur dieser', geaendert: Date.now() }]);
+        cloud.user_gardens.updated_at = stempel();
+        stoer = (tab, sel, m) => (tab === 'user_gardens' && m === 'GET' && sel === 'updated_at') ? { data: null, error: { message: 'Failed to fetch', status: 0 }, status: 0 } : null;
+        k.einFehler = await takt(); await warte(300);
+        stoer = null;
+        k.einFehlerDa = ids('gs_gardens');
+        await takt(); await takt();
+        // (20i) Ernte bzw. Scans scheitern in einem Durchgang, den ein ANDERES Geraet ausgeloest hat, waehrend der letzte
+        // volle Durchgang noch jung ist: der naechste Takt holt die Neben-Tabellen nach (statt eine Viertelstunde zu ruhen).
+        k.nebenJung = {};
+        for (const kaputt of ['garden_harvests', 'user_scans']) {
+          await takt();
+          window._gsVollPullTs = Date.now() - 60 * 1000;
+          cloud.user_app_state.data = Object.assign({}, cloud.user_app_state.data, { h15_fremd: kaputt }); cloud.user_app_state.updated_at = stempel();
+          stoer = (tab) => (tab === kaputt) ? { data: null, error: { message: 'Failed to fetch', status: 0 }, status: 0 } : null;
+          const a1 = await takt();
+          stoer = null;
+          const a2 = await takt(), a3 = await takt();
+          k.nebenJung[kaputt] = { erst: a1.liste, danach: a2.liste, dann: a3.liste };
+        }
+        // (20j) Die Sperre ZAEHLT: endet einer von zwei Haltern, steht sie weiter.
+        {
+          let losZ; haenger = { passt: (tab, sel, m) => tab === 'user_plants' && m === 'GET' && sel === 'updated_at', p: new Promise(r2 => { losZ = r2; }), haengt: false };
+          anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifGeholt = null;
+          const tz = gsSyncPullNow('periodic');
+          for (let i = 0; i < 200 && !haenger.haengt; i++) await warte(10);
+          const o = { hing: haenger.haengt, tiefe: window._gsPullTiefe || 0 };
+          _gsPullSperre(1); _gsPullSperre(-1);
+          o.nachEinemEnde = window._gsPullInFlight === true && window._gsSyncPullInProgress === true;
+          haenger = null; losZ(); await tz; await warte(200);
+          o.amEnde = (window._gsPullInFlight === true || window._gsSyncPullInProgress === true || (window._gsPullTiefe || 0) !== 0) ? 'haengt' : 'frei';
+          k.zaehlt = o;
+          await takt();
+        }
       }
 
       // (19) Ein Konto OHNE Zeilen (frisch): „keine Zeile“ ist ein Stand — der Takt ist ruhig, und die ERSTE Zeile vom anderen Geraet kommt an.
@@ -1857,6 +2043,37 @@ const melde = (frage, ok, wie) => {
     if (h15.ausnahme) f.push('Ausnahme: ' + h15.ausnahme);
     else {
       if (!h15.erst || h15.erst.blobs !== 3 || h15.erst.neben < 5) f.push('(1) der erste Abgleich ist nicht voll: ' + S(h15.erst));
+      ['garden_diary', 'garden_harvests', 'user_scans', 'profiles', 'is_admin_user', 'sensor_devices'].forEach(function (nt) {
+        if (!new RegExp('(^| )' + nt + '( |$)').test((h15.erst && h15.erst.liste) || '')) f.push('(1) im ersten, vollen Abgleich fehlt der Neben-Abruf ' + nt + ': ' + ((h15.erst && h15.erst.liste) || ''));
+        if (!new RegExp('(^| )' + nt + '( |$)').test((h15.sicht2 && h15.sicht2.liste) || '')) f.push('(10) in der Rueckkehr mit den Neben-Tabellen fehlt der Abruf ' + nt + ': ' + ((h15.sicht2 && h15.sicht2.liste) || ''));
+      });
+      {
+        const k = h15.k || {};
+        if (!istRuhig(k.stillRuhig) || /p_still/.test(k.stillVor || '')) f.push('(20a) Aufbau: ein Blob aendert sich ohne neuen Stempel — der Takt sollte das (noch) nicht sehen: ' + S(k.stillRuhig) + ' · „' + k.stillVor + '“');
+        if (!istRuhig(k.still14)) f.push('(20a) 14 Minuten nach dem letzten vollstaendigen Lesen der Blobs ist der Takt nicht mehr ruhig: ' + S(k.still14));
+        if (!k.still16 || k.still16.blobs !== 3 || !/p_still/.test(k.stillDa || '')) f.push('(20a) 16 Minuten nach dem letzten vollstaendigen Lesen liest der Takt die Blobs nicht — ein Blob, dessen Stempel sich nie aendert, kaeme bis zum Neuladen nie an: ' + S(k.still16) + ' · „' + k.stillDa + '“');
+        if (!istRuhig(k.stillDanach)) f.push('(20a) der Takt danach ist nicht wieder ruhig: ' + S(k.stillDanach));
+        if (!k.hand || k.hand.blobs !== 3 || k.hand.neben < 5 || !/p_hand/.test(k.handDa || '')) f.push('(20a) „Jetzt abgleichen“ liest die drei Blobs nicht in jedem Fall: ' + S(k.hand) + ' · „' + k.handDa + '“');
+        if (!k.teilenHing) f.push('(20b) die Rueckkehr hing nicht an ihrem Tagebuch-Abruf — der Fall misst nichts');
+        if (!k.teilen || k.teilen.blobs !== 3) f.push('(20b) ein Abgleich ohne Anlass teilte einen laufenden Durchgang, der die Blobs nicht gelesen hat: ' + S(k.teilen));
+        if (!istRuhig(k.vierzehn)) f.push('(20c) 14 Minuten nach dem letzten vollen Durchgang ist der Takt nicht mehr ruhig (die Frist ist eine Viertelstunde): ' + S(k.vierzehn));
+        ['plants', 'garden'].forEach(function (sc) {
+          const d = (k.dirty || {})[sc] || {};
+          if (!d.m || d.m.blobs !== 3 || d.m.stempel !== 0) f.push('(20e) ungesendet (' + sc + '): der Takt war ruhig bzw. fragte nur Stempel statt den vollen Weg zu gehen — ' + S(d.m));
+          if (!new RegExp(sc === 'plants' ? 'p_w2' : 'g_w2').test(d.lokal || '')) f.push('(20e) ungesendet (' + sc + '): der Eintrag des zweiten Fensters ist weg — „' + d.lokal + '“');
+        });
+        if (!k.sekA || k.sekA.blobs !== 3) f.push('(20f) Aufbau: der neue Garten-Stempel wurde nicht als Aenderung gelesen: ' + S(k.sekA));
+        if (!k.sekB || k.sekB.blobs !== 3 || !/g_sek/.test(k.sekDa || '')) f.push('(20f) zwei Stempel derselben Sekunde (….100000 → ….700000) galten als gleich — der zweite Stand kam nicht an: ' + S(k.sekB) + ' · „' + k.sekDa + '“');
+        if (k.glockeFrisch !== 0) f.push('(20g) die Glocke wurde ' + k.glockeFrisch + '-mal geholt, obwohl sie vor einer Sekunde geholt war (erwartet 0)');
+        if (k.glockeAlt !== 1) f.push('(20g) die Glocke wurde ' + k.glockeAlt + '-mal geholt, obwohl der letzte Abruf neun Sekunden her ist (erwartet 1)');
+        if (!k.einFehler || k.einFehler.blobs !== 3 || !/g_5d/.test(k.einFehlerDa || '')) f.push('(20h) der Stempel-Abruf des EINEN geaenderten Blobs scheiterte — erwartet der volle Weg: ' + S(k.einFehler) + ' · „' + k.einFehlerDa + '“');
+        ['garden_harvests', 'user_scans'].forEach(function (nt) {
+          const o = (k.nebenJung || {})[nt] || {};
+          if (!new RegExp('(^| )' + nt + '( |$)').test(o.erst || '')) f.push('(20i) Aufbau: der Durchgang nach der fremden Aenderung fragte ' + nt + ' nicht — der Fall misst nichts: ' + o.erst);
+          if (!new RegExp('(^| )' + nt + '( |$)').test(o.danach || '')) f.push('(20i) ' + nt + ' scheiterte, der letzte volle Durchgang war jung: der naechste Takt holt die Neben-Tabellen nicht nach — ' + o.danach);
+          if (o.dann !== RUHIG) f.push('(20i) ' + nt + ': der Takt nach dem Nachholen ist nicht wieder ruhig — ' + o.dann);
+        });
+      }
       if (h15.erstDa !== 'a1,b2 | p_bleibt,p_h15 | g_h15') f.push('(1) nach dem ersten Abgleich fehlt etwas auf dem Geraet: „' + h15.erstDa + '“');
       if (!istRuhig(h15.ruhig) || !istRuhig(h15.ruhig2)) f.push('(2) der Takt ohne Aenderung stellt nicht GENAU drei Stempel-Anfragen und die Glocke: ' + (h15.ruhig && h15.ruhig.alle) + ' Anfragen — ' + (h15.ruhig && h15.ruhig.liste));
       if (!h15.fremd || h15.fremd.stempel !== 3 || h15.fremd.blobs !== 3 || h15.fremd.neben < 3) f.push('(3) fremde Aenderung: erwartet drei Stempel, drei Blobs und die Neben-Tabellen — ' + S(h15.fremd));
@@ -1953,7 +2170,11 @@ const melde = (frage, ok, wie) => {
       });
     }
     if (!h15.ausnahme) {
-      const c = h15.sitzC || {}, dd = h15.sitzD || {}, ee = h15.sitzE || {};
+      const c = h15.sitzC || {}, dd = h15.sitzD || {}, ee = h15.sitzE || {}, ff = h15.sitzF || {};
+      if (ee.memoWeg !== true) z.push('(e) nach dem Abmelden steht der gemerkte Schluessel-Abruf des vorigen Kontos noch (das naechste Konto bekaeme fuenf Minuten lang keinen KI-Modus)');
+      if (!(ee.neuSchluessel >= 1)) z.push('(e) die Neuanmeldung fragte den KI-Modus nicht selbst ab (' + ee.neuSchluessel + ' Anfragen an fn_get_global_api_key)');
+      if (!ff.hing) z.push('(f) der alte Lauf hing nicht an seiner Pflanzen-Lesung — der Fall misst nichts');
+      if (ff.neuFertig !== true || ff.neuBlobs !== 3) z.push('(f) nach einem erzwungenen Abmelden (sbClearSession ohne gsOnLogout) teilte die Neuanmeldung den alten, haengenden Lauf: fertig ' + ff.neuFertig + ', Blob-Lesungen ' + ff.neuBlobs);
       if (!ee.hing) z.push('(e) der alte Lauf hing nicht an seiner Ernte-Lesung — der Fall misst nichts');
       if (/ernte-alt/.test(ee.ernte || '')) z.push('(e) der alte Lauf schrieb nach dem Abmelden die Ernte des vorigen Kontos auf das geraeumte Geraet („' + ee.ernte + '“)');
       if (!c.hing) z.push('(c) der alte Lauf hing nicht an seiner Pflanzen-Lesung');
@@ -1966,7 +2187,7 @@ const melde = (frage, ok, wie) => {
     }
     melde('H15e · Dasselbe Konto meldet sich ab und wieder an, waehrend ein Abgleich noch wartet: der neue Abgleich liest selbst, und der alte zeichnet nicht, setzt nichts auf „gelesen“ und schiebt nichts hoch — auch nicht der alte TAKT nach dem Abmelden',
       z.length === 0,
-      z.length === 0 ? 'fuenf Lagen: 3 Blob-Lesungen nach der Anmeldung · Gaerten wieder da · Cloud unveraendert · kein „gelesen“ vom alten Lauf · kein „Mein Garten“ und keine Ernte nach dem Abmelden' : z.join(' · '));
+      z.length === 0 ? 'sechs Lagen: 3 Blob-Lesungen nach der Anmeldung · Gaerten wieder da · Cloud unveraendert · kein „gelesen“ vom alten Lauf · kein „Mein Garten“ und keine Ernte nach dem Abmelden' : z.join(' · '));
     {
       // H15g — statisch. Der ruhige Abgleich vergleicht NUR updated_at der drei Zeilen. Ein Schreiber, der den Stempel
       // nicht selbst mitschickt, waere fuer jedes andere Geraet unsichtbar (ob live ein Trigger ihn setzt, ist nicht
@@ -2013,6 +2234,13 @@ const melde = (frage, ok, wie) => {
     if (h15.ausnahme) g.push('Ausnahme: ' + h15.ausnahme);
     else {
       if (h15.doppelFlag !== 'frei') g.push('nach zwei ueberlappenden Abgleichen bleibt die Pull-Sperre gesetzt');
+      const kz = (h15.k || {}).zaehlt || {}, kk = h15.k || {};
+      if (!kz.hing || !(kz.tiefe >= 1)) g.push('(20j) der Takt hing nicht bzw. hielt keine Sperre (Tiefe ' + kz.tiefe + ') — der Fall misst nichts');
+      if (kz.nachEinemEnde !== true) g.push('(20j) die Sperre zaehlt nicht: nach dem Ende EINES von zwei Haltern war sie frei, waehrend der Takt noch lief');
+      if (kz.amEnde !== 'frei') g.push('(20j) nach dem Ende aller Halter steht die Sperre noch');
+      if (!kk.f5 || kk.f5.tiefe !== 0 || kk.f5.sperre || kk.f5.lauf) g.push('(20d) eine Ausnahme zwischen Sperre und Abgleich in gsSyncPullNow liess die Sperre stehen: ' + S(kk.f5));
+      if (!kk.f5Danach || kk.f5Danach.alle === 0) g.push('(20d) der Takt danach stellt keine Anfrage mehr: ' + S(kk.f5Danach));
+      if (!kk.f5b || kk.f5b.tiefe !== 0 || kk.f5b.sperre) g.push('(20d) eine Ausnahme im Kontowechsel-Block des Abgleichs liess die Sperre stehen: ' + S(kk.f5b));
       if (!h15.doppel || h15.doppel.blobs !== 3) g.push('zwei ueberlappende Abgleiche lasen die Blobs ' + (h15.doppel && h15.doppel.blobs) + '-mal statt 3-mal (ein Lauf wird geteilt)');
       if (!h15.nachDoppel || h15.nachDoppel.alle === 0) g.push('der Takt danach stellt keine Anfrage mehr (die Sperre haengt)');
       if (h15.gemischtFlag !== 'frei') g.push('Takt und direkter Abgleich zugleich: die Pull-Sperre bleibt gesetzt');
@@ -2028,11 +2256,15 @@ const melde = (frage, ok, wie) => {
       if (h15.rolleFehler !== 'expert') r.push('ein Lesefehler machte aus „expert“ „' + h15.rolleFehler + '“');
       if (h15.rolleAntwort !== 'staff') r.push('eine Antwort mit Rolle „staff“ ergab „' + h15.rolleAntwort + '“');
       if (h15.rolleLeer !== 'user') r.push('eine Antwort ohne Zeile ergab „' + h15.rolleLeer + '“ statt „user“');
+      if (!h15.rolleP1Hing) r.push('(12b) die Admin-Frage hing nicht — der Fall misst nichts');
+      if (!h15.rolleP1 || h15.rolleP1.marke !== '0' || h15.rolleP1.variable !== false) r.push('(12b) nach Abmelden von A und Anmelden von B steht die Admin-Marke von A in der Sitzung von B: ' + S(h15.rolleP1));
+      if (!h15.rolleP2 || h15.rolleP2.marke !== '0' || h15.rolleP2.sagt !== false) r.push('(12c) der Server sagt „kein Admin“, die App haelt das Konto weiter fuer einen Admin (Profilzeile nicht lesbar, Spiegel „admin“): ' + S(h15.rolleP2));
+      if (!h15.rolleP2Ja || h15.rolleP2Ja.marke !== '1' || h15.rolleP2Ja.rolle !== 'admin') r.push('(12c) Gegenrichtung: der Server sagt Ja, die Rolle im Spiegel blieb nicht „admin“: ' + S(h15.rolleP2Ja));
       if (h15.rolleAdminGefragt !== 1) r.push('bei einem Lesefehler der Profilzeile wurde der Admin-Spiegel ' + h15.rolleAdminGefragt + '-mal gefragt (erwartet 1)');
     }
     melde('H15c · Die Rolle im Spiegel: ein Lesefehler (kein Empfang) aendert sie nicht — nur eine Antwort des Servers',
       r.length === 0,
-      r.length === 0 ? 'Fehler → „expert“ bleibt · Antwort → „staff“ · keine Zeile → „user“' : r.join(' · '));
+      r.length === 0 ? 'Fehler → „expert“ bleibt · Antwort → „staff“ · keine Zeile → „user“ · keine Admin-Marke fuer das naechste Konto · ein Server-Nein gewinnt' : r.join(' · '));
   }
 
   // ── SPEICHER-V2 Scheibe 3 · die Fakten fuer den Fall „Register“ (gelesen, solange die Seite lebt) ──
