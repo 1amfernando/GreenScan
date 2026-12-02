@@ -3231,6 +3231,39 @@ const FAELLE = [
     },
   },
   {
+    name: 'AD2 · Neue Arten (Herkunft ergaenzung-2026-12): jede mit Id, die es nur einmal gibt, einer Art, die die Liste noch nicht hatte, ehrlichen Giftangaben (Aronstabgewaechs und Azalee nie unter ihrer Stufe, nie essbar) und vollstaendigen Pflegefeldern — und jede findet sich ueber ihren Namen und ihr Binomen',
+    lauf: async () => {
+      if (typeof _gsSucheRang !== 'function' || typeof _gsNormLat !== 'function') return { ok: false, warum: '_gsSucheRang oder _gsNormLat fehlt' };
+      const f = [];
+      const neu = DB.filter((s) => s && s.src === 'ergaenzung-2026-12');
+      if (!neu.length) return { ok: false, warum: 'keine Art mit der Herkunft ergaenzung-2026-12 — der Fall misst nichts' };
+      const alt = DB.filter((s) => s && s.src !== 'ergaenzung-2026-12');
+      const altLat = new Set(alt.map((s) => _gsNormLat(s.lat)));
+      const ids = {}; DB.forEach((s) => { ids[s.id] = (ids[s.id] || 0) + 1; });
+      const lat = {};
+      neu.forEach((s) => {
+        const k = _gsNormLat(s.lat);
+        if (ids[s.id] > 1) f.push(s.id + ' doppelte Id');
+        if (altLat.has(k)) f.push(s.id + ' ' + s.lat + ': die Art stand schon in der Liste');
+        if (lat[k]) f.push(s.id + ' und ' + lat[k] + ' sind dieselbe Art'); lat[k] = s.id;
+        if (/[<>"`\\]/.test(s.name + s.lat + s.fam)) f.push(s.id + ': Zeichen < > " ` \\ im Namen');
+        if (s.edible !== false) f.push(s.id + ': edible ist nicht false (Zierpflanze)');
+        if (s.toxic !== (s.tox > 0)) f.push(s.id + ': toxic und tox widersprechen sich');
+        if (s.fam === 'Araceae' && !(s.tox >= 2)) f.push(s.id + ': Aronstabgewaechs unter Stufe 2');
+        if (/^Alocasia/.test(s.lat) && !(s.tox >= 3)) f.push(s.id + ': Alocasia unter Stufe 3');
+        if (/Rhododendron|Azalea/i.test(s.lat) && !(s.tox >= 4)) f.push(s.id + ': Azalee unter Stufe 4');
+        if (s.tox > 0 && !s.warning) f.push(s.id + ': giftig ohne Warnung');
+        ['care', 'lightMin', 'lightOptimal', 'lightMax', 'waterFrequency'].forEach((k2) => { if (s[k2] == null || s[k2] === '') f.push(s.id + ': Feld ' + k2 + ' fehlt'); });
+        if (!(s.lightMin < s.lightOptimal && s.lightOptimal < s.lightMax)) f.push(s.id + ': Lichtwerte nicht aufsteigend');
+        const ids1 = (q) => _gsSucheRang(q, null, {}).slice(0, 12).map((x) => x.id);
+        if (ids1(s.name).indexOf(s.id) < 0) f.push(s.id + ': über den Namen „' + s.name + '" nicht unter den ersten zwölf');
+        if (ids1(s.lat).indexOf(s.id) < 0) f.push(s.id + ': über das Binomen „' + s.lat + '" nicht unter den ersten zwölf');
+      });
+      if (f.length) return { ok: false, warum: f.slice(0, 12).join(' · ') + (f.length > 12 ? ' · … ' + f.length + ' Funde' : '') };
+      return { ok: true, info: neu.length + ' neue Arten · alle neu, ohne doppelte Id, mit Pflegefeldern, auffindbar' };
+    },
+  },
+  {
     name: 'SU13 · Schwiegermutterzunge: das Synonym findet ALLE vier Sansevieria-Einträge (auch den mit dem neuen Binomen Dracaena trifasciata), jeder zeigt die vorsichtige Stufe (tox 2), jede Id löst weiter auf; ein Synonym-Ziel darf Text oder Liste sein',
     lauf: async () => {
       if (typeof _gsSucheRang !== 'function' || typeof _gsSynZiele !== 'function' || typeof gsMatchScanToDb !== 'function') return { ok: false, warum: '_gsSucheRang, _gsSynZiele oder gsMatchScanToDb fehlt' };

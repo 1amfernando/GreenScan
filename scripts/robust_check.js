@@ -654,7 +654,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', '8c53153a75102376', 'data/plants.v1.js?v=2'],
+        ['data/plants.v1.js', 'cea9bb3be59844ed', 'data/plants.v1.js?v=3'],
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
         ['assets/three.min.js', '9274bbcec8d96168', '/assets/three.min.js'],
