@@ -30,6 +30,21 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.75', date: '24.11.2026',
+      headline: 'Was du aufzeichnest, bleibt — Track, Pflegeverlauf und das Tagebuch-Foto ohne Empfang',
+      summary: 'Zwei Scheiben aus „Speicher, Abgleich, Verdrahtung“. Erstens: ein gespeicherter GPS-Track wird für den Abgleich vorgemerkt, ein gelöschter Plan oder Track bleibt gelöscht (auch wenn ohne Empfang gelöscht wurde), ein ungesendeter Stand auf einem neuen Gerät wird je Schlüssel gemischt statt überschrieben, Punkte gehen bei einem ungelesenen Profil nicht verloren, und ein neu geschriebenes eigenes Rezept trägt sein Konto. Zweitens: der Pflegeverlauf einer Pflanze hat EINEN Deckel nach Zeit für alle drei Schreiber; ein Tagebuch-Foto ohne Empfang wartet im Ausgangskorb statt als base64 in der Pflanzenliste, der Altbestand zieht nach, und der Foto-Flush gibt bei einem Funkloch nicht mehr auf. Der Tagebuch-Eintrag meldet erst nach dem Schreiben.',
+      user_summary: 'Ein aufgezeichneter Track, dein Pflegeverlauf und ein Tagebuch-Foto ohne Empfang gehen nicht mehr verloren — und was du löschst, bleibt gelöscht.',
+      user_items: [
+        {emoji:'🥾', bold:'Track und Plan:', text:' ein aufgezeichneter Track bleibt nach dem nächsten Abgleich erhalten. Löschst du einen Track oder Plan ohne Empfang, kommt er später nicht zurück.'},
+        {emoji:'📓', bold:'Pflegeverlauf:', text:' ab 200 Einträgen je Pflanze wandert der älteste ins Archiv — bisher konnte dein neuester Eintrag hinausfallen.'},
+        {emoji:'📷', bold:'Tagebuch-Foto ohne Empfang:', text:' wartet auf dem Gerät und wird nachgetragen, sobald wieder Netz da ist. Ein Funkloch zählt nicht als Fehlversuch, und das Foto belegt nicht mehr den Speicher deiner Pflanzenliste.'},
+        {emoji:'💾', bold:'Speicher voll:', text:' ein Tagebuch-Eintrag sagt es jetzt und lässt deine Eingabe stehen, statt „gespeichert“ zu melden.'},
+        {emoji:'📦', bold:'Backup-Datei:', text:' enthält auch die Fotos, die noch auf das Hochladen warten.'},
+        {emoji:'⭐', bold:'Punkte:', text:' was du ohne Empfang sammelst, wird beim nächsten Abgleich vollständig gebucht.'},
+        {emoji:'🍲', bold:'Eigene Rezepte:', text:' ein neu geschriebenes Rezept sieht nur das Konto, das es angelegt hat.'}
+      ]
+    },
+  {
     v: 'v33.74', date: '24.11.2026',
       headline: 'Pilz-Verwechsler beim Namen, Vergleichsbilder im Scanner — und Lina hält, was ihr Schalter sagt',
       summary: 'Drei Pakete aus den Hauptfunktionen. Pilz-Scanner: die gefährlichen Doppelgänger stehen mit ihrem Namen und „TÖDLICH“ da — vorher nur als lateinisches Kürzel —, und „Mit Bildern vergleichen“ legt dein Foto neben die Art und ihre Verwechsler. Pflanzen-Scanner: derselbe Vergleich für die erkannte Art und ihre Alternativen. Lina: schaltest du den Einblick aus, bekommt sie nur noch deine Frage; der Schalter steht auch im laufenden Gespräch, notierte Schädlinge kommen an, und die Gift-Warnung kennt deine Pflanzen beim Spitznamen. Dazu zwei Fehler beim Abmelden.',
