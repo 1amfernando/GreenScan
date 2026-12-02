@@ -3231,6 +3231,43 @@ const FAELLE = [
     },
   },
   {
+    name: 'SU13 · Schwiegermutterzunge: das Synonym findet ALLE vier Sansevieria-Einträge (auch den mit dem neuen Binomen Dracaena trifasciata), jeder zeigt die vorsichtige Stufe (tox 2), jede Id löst weiter auf; ein Synonym-Ziel darf Text oder Liste sein',
+    lauf: async () => {
+      if (typeof _gsSucheRang !== 'function' || typeof _gsSynZiele !== 'function' || typeof gsMatchScanToDb !== 'function') return { ok: false, warum: '_gsSucheRang, _gsSynZiele oder gsMatchScanToDb fehlt' };
+      const f = [];
+      const IDS = ['HP003', 'H071', 'HP162', 'HP256'];
+      const art = (s) => (_gsArtAnzeige(s) || s);
+      const eintraege = IDS.map((id) => ({ id, sp: DB.find((s) => s && s.id === id) }));
+      eintraege.forEach((e) => { if (!e.sp) f.push('Id ' + e.id + ' löst nicht mehr auf (Favoriten/Sammlungen/Tagebuch würden sie verlieren)'); });
+      const da = eintraege.filter((e) => e.sp);
+      // 1 · das Synonym findet alle vier — nicht nur die mit „Sansevieria" im Binomen
+      ['schwiegermutterzunge', 'Schwiegermutterzunge'].forEach((w) => {
+        const ids = _gsSucheRang(w, null, {}).map((x) => x.id);
+        da.forEach((e) => { if (ids.indexOf(e.id) < 0) f.push('„' + w + '" findet ' + e.id + ' (' + e.sp.lat + ') nicht'); });
+      });
+      // 2 · die vorsichtige Stufe: Rohwert UND Anzeige — vier Einträge einer Art, vier gleiche Stufen
+      da.forEach((e) => {
+        if (!(e.sp.tox >= 2)) f.push(e.id + ': Rohwert tox ' + e.sp.tox + ' (die Art ist für Katzen und Hunde giftig — Stufe 2)');
+        if (!(art(e.sp).tox >= 2)) f.push(e.id + ': Anzeige tox ' + art(e.sp).tox);
+        if (!e.sp.toxic) f.push(e.id + ': toxic ist nicht gesetzt');
+      });
+      // 3 · der Scan-Weg: der Name führt zur Art, und sie zeigt die vorsichtige Stufe
+      const hit = gsMatchScanToDb('Schwiegermutterzunge', '');
+      if (!hit) f.push('gsMatchScanToDb(„Schwiegermutterzunge") findet nichts');
+      else if (!(art(hit).tox >= 2)) f.push('gsMatchScanToDb zeigt tox ' + art(hit).tox);
+      // 4 · die Form des Ziels: Text oder Liste, nie etwas Drittes
+      const a = _gsSynZiele('x'), b = _gsSynZiele(['x', 'y']), c = _gsSynZiele(null), d = _gsSynZiele(7);
+      if (a.join() !== 'x' || b.join() !== 'x,y' || c.length || d.length) f.push('_gsSynZiele: Text ' + a.join() + ' · Liste ' + b.join() + ' · null ' + c.length + ' · Zahl ' + d.length);
+      // 5 · ein alter Text-Eintrag wirkt weiter („glücksfeder" → Zamioculcas, auch als Wortanfang)
+      ['glücksfeder', 'glücksfe'].forEach((w) => {
+        const r = _gsSucheRang(w, null, {});
+        if (!r.some((x) => /zamioculcas/i.test(x.lat || ''))) f.push('„' + w + '" findet die Zamioculcas nicht mehr');
+      });
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: 'vier von vier Einträgen gefunden, alle tox ≥ 2, Ids lösen auf, Text- und Listen-Ziel' };
+    },
+  },
+  {
     name: 'SU9 · Pflanze anlegen: die Vorschläge suchen wie die Suche (Umlaute, Vertipper, dieselbe Reihenfolge), schlagen aber nur NAMEN vor — „giftig" fragt wie der Filter an der ART und nennt die Stufe der Skala, auch bei einem Online-Treffer, und ein langer Name schneidet die Warnung nicht ab',
     lauf: async () => {
       if (typeof gsPlantSuggest !== 'function' || typeof openAddPlant !== 'function') return { ok: false, warum: 'gsPlantSuggest oder openAddPlant gibt es nicht' };

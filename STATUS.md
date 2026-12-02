@@ -17,7 +17,8 @@
 **Auftrag:** Zwei Leserunden des Koordinators zu #367 (`607c3d6`): sieben unabhängige Leser, rund 54'000 Paare, 0 Regressionen gegen
 main. Alle vier fertigen Leser der ersten Runde fanden die Laufzeit (kt-P1) KRITISCH; die zweite Runde fand eine neue Fehlalarm-Klasse
 in RA-4 und die Absagen nach einem Zustimmungswort (kt-4). Ein Folge-Commit auf `607c3d6`, kein KI-Aufruf, kein Server, keine
-Migration. P6, P7, kt-5, kt-6 und F4 gehen in eine eigene Scheibe nach (lc) (brett:2026-12-02-4513).
+Migration. P6, P7, kt-5, kt-6 und F4 gehen in eine eigene Scheibe nach (lc) (brett:2026-12-02-4513). Danach umnummeriert auf v33.96 (Arten-Daten 1
+trägt auf main v33.93; Sicherheit v33.94, Arten-Daten 2+3 v33.95) und mit main `98abcbb` zusammengeführt.
 
 **Gemessen vorher** (`607c3d6`, im Prüfstand und von den Lesern):
 - Laufzeit: 40× „Sie ist essbar.“ 11,6 s; bei den Lesern 160 Sätze 4,8 s und 1'300 kurze Sätze 34 s (main 20 ms).
@@ -175,6 +176,25 @@ jede einzeln rot mit dem erwarteten Satz (darunter main `a8e19c7` als Ganzes); `
 **Offen:** nichts
 **Nicht geprüft:** echte KI-Antworten (gestellt); die Laufzeit in Safari und Firefox (gemessen in Chromium); RA-4 kennt die giftigen
 Arten der Stufe ≥ 3 wie die Basis — ob die Stufe 2 dazugehört, entscheidet (lc) mit „giftig wie die App“.
+
+### 2026-12-02 (le) - v33.93: Arten-Daten 1 — „Schwiegermutterzunge“ findet alle vier Sansevieria-Einträge, mit der vorsichtigen Giftstufe
+
+**Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Neue Bereichs-Sitzung „Arten-Daten“; dieses ist das erste, kleine Paket (die neuen Arten folgen als eigene Pakete). Kein Server, keine Migration, keine Edge-Function.
+
+**Gemessen** (vor dem Bau, `data/plants.v1.js` auf `main`):
+- Die Pflanze steht VIERMAL in der Liste: HP003 (Dracaena trifasciata, tox 1), H071 (Sansevieria trifasciata laurentii, tox 1), HP162 und HP256 (S. trifasciata, tox 2). Der erste Auftragstext „die Suche findet nichts“ stimmte nicht ganz: `GS_SYNONYMS` kennt „schwiegermutterzunge“ seit v30.72 und findet drei von vier — HP003 fehlte, weil das Synonym nur auf „sansevieria“ zeigt und HP003 den neuen Namen Dracaena trägt.
+- Die Anzeige zeigt über `_gsArtAnzeige` schon die vorsichtige Stufe; die Rohwerte widersprachen sich (1/1/2/2).
+
+**Gebaut:**
+- `GS_SYNONYMS`: ein Ziel ist Text ODER Liste (`_gsSynZiele`, der eine Leser; drei Stellen: Suche, Wortanfang-Suche, `gsMatchScanToDb`). „schwiegermutterzunge“ → `['sansevieria','dracaena trifasciata']`.
+- HP003 und H071: tox 1 → 2, `warning` angeglichen („Giftig für Haustiere (Katzen, Hunde)“) — nur NACH OBEN; keine Id entfernt oder umnummeriert.
+- `data/plants.v1.js?v=2` (index.html ×2, sw.js, apk_check, offline_check) und die Prüfsumme in `robust_check` „Adressen ziehen mit“.
+- Brett: Befund `d456` (89 „Echter …“-Einträge mit teils falscher Paarung, nur 40 von 286 Hauspflanzen mit Pflegefeldern) und Abschluss `bb2e` für `0a7f` (der Wächter aus v33.59 hat gegriffen).
+
+**Prüfstand:** `scan_check` SU13 — die Suche findet 4 von 4, alle Rohwerte und die Anzeige ≥ 2, `gsMatchScanToDb` findet die Art, jede Id löst auf, Text- und Listen-Ziel, alte Synonyme („glücksfeder“, „glücksfe“) wirken weiter. Gegenprobe: gegen den alten Stand (index.html und Daten zurück) rot, neu grün.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** die Giftstufe der Sansevieria stammt aus eigenem Wissen (Saponine, für Haustiere leicht bis mittel giftig), nicht von einer Fachperson; kein Gerät und kein Browser ausser dem Chromium der Prüfstände; sicherheit_check, render/contrast/perf/apk/save/sync nur in der CI.
 
 ### 2026-12-01 Nachlese zu (ky) - v33.92: Lina 19 — ein Termin mit unbekannter Pflanze geht ohne sie, keine Id der KI, kein „dann zeige ich dir die Auswahl“ ohne Auswahl
 
@@ -19194,7 +19214,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 - **Version:** `v33.96` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.92) · SW-Cache `gs-v33.96` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **106'862 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.96; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.73).
+- **Frontend:** `index.html` **107'121 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Merge von v33.96 mit main; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **621 Einträge** — mit dem Parser gezählt (02.12.2026, v33.96); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.74).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

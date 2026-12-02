@@ -2550,7 +2550,7 @@ window._gsArtenFehlstart = function () {
     var s = document.createElement('script');
     // Cache umgehen: eine ANDERE Adresse, sonst liefert derselbe kaputte
     // Cache-Eintrag noch einmal dasselbe.
-    s.src = 'data/plants.v1.js?v=1&r=' + Date.now();
+    s.src = 'data/plants.v1.js?v=2&r=' + Date.now();
     s.onerror = window._gsArtenFehlstart;
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
@@ -2567,7 +2567,7 @@ window._gsArtenFehlstart = function () {
   }
 };
 </script>
-  <script src="data/plants.v1.js?v=1" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
+  <script src="data/plants.v1.js?v=2" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════
 // v31.89 — EIN WIDERSPRUCH AUF DERSELBEN KARTE
@@ -18366,8 +18366,8 @@ function gsMatchScanToDb(name, latin) {
   // 0) Trivialnamen-Synonym (v30.72): nur ADDITIV — wenn der Scan-Name ein bekanntes Synonym ist, per Latein finden.
   try {
     if (window.GS_SYNONYMS && typeof _gsSearchNorm === 'function') {
-      var _syn = window.GS_SYNONYMS[_gsSearchNorm(name)];
-      if (_syn) { hit = _gsVorsichtigste(DB.filter(function(sp){ return sp && sp.lat && _gsSearchNorm(sp.lat).indexOf(_syn) >= 0; })); if (hit) return _gsVorsichtigste(_gsArtGruppe(hit, latin)); }
+      var _syn = _gsSynZiele(window.GS_SYNONYMS[_gsSearchNorm(name)]);
+      if (_syn.length) { hit = _gsVorsichtigste(DB.filter(function(sp){ return sp && sp.lat && _syn.some(function(z){ return _gsSearchNorm(sp.lat).indexOf(z) >= 0; }); })); if (hit) return _gsVorsichtigste(_gsArtGruppe(hit, latin)); }
     }
   } catch(_){}
   // ══ v32.43 · LATEIN VOR DEUTSCH ═══════════════════════════════════
@@ -40516,9 +40516,14 @@ function doSearch(query){
 // deren deutschen Trivialnamen die DB nicht listet (Suche „glücksfeder" fand sonst 0). Keys in _gsSearchNorm-Form
 // (Umlaute gefaltet, keine Akzente). Werte = Latein (Gattung genügt → alle Arten der Gattung). Synonyme ADDIEREN
 // nur Treffer, sie ändern NIE Tox/Essbarkeit (HL#24). Bestätigte echte Lücken (Ziel in DB + heute 0 Treffer).
+// Arten-Daten 1: ein Ziel ist ein Text ODER eine Liste von Texten — eine Art kann zwei Binomen tragen (Sansevieria
+// trifasciata heisst seit der Neuordnung Dracaena trifasciata; die Liste fuehrt beide Schreibweisen). _gsSynZiele
+// ist der EINE Leser: immer eine Liste.
+function _gsSynZiele(v){ return v == null ? [] : (Array.isArray(v) ? v : [v]).filter(function(x){ return typeof x === 'string' && x; }); }
+window._gsSynZiele = _gsSynZiele;
 window.GS_SYNONYMS = {
   'glucksfeder':'zamioculcas zamiifolia', 'zz pflanze':'zamioculcas zamiifolia',
-  'schwiegermutterzunge':'sansevieria', 'flaschenbaum':'beaucarnea recurvata',
+  'schwiegermutterzunge':['sansevieria','dracaena trifasciata'], 'flaschenbaum':'beaucarnea recurvata',
   'kostliches fensterblatt':'monstera deliciosa', 'kentiapalme':'howea forsteriana',
   'pfennigbaum':'crassula ovata', 'flammendes kathchen':'kalanchoe blossfeldiana',
   'fleissiges lieschen':'impatiens walleriana', 'usambaraveilchen':'saintpaulia ionantha',
@@ -40609,14 +40614,14 @@ function _gsSucheRang(text, pass, info){
   if(!window._gsSearchIdx || window._gsSearchIdx.length!==DB.length) _gsBuildSearchIdx();
   var idx = window._gsSearchIdx || [];
   var q = _gsSearchNorm(text);
-  var synLat = (window.GS_SYNONYMS && window.GS_SYNONYMS[q]) || null; // v30.72: Trivialnamen-Synonym → Latein
+  var synLat = (window.GS_SYNONYMS && _gsSynZiele(window.GS_SYNONYMS[q])) || []; // v30.72: Trivialnamen-Synonym → Latein (Liste seit Arten-Daten 1)
   // SUCHE-2: ein Synonym galt nur bei EXAKT gleicher Eingabe — „glücksfe" fand nichts, „glücksfeder"
   // die Zamioculcas. Ab vier Zeichen zaehlt der Wortanfang, wenn er auf GENAU ein Ziel zeigt.
-  if (!synLat && q.length >= 4 && window.GS_SYNONYMS) {
+  if (!synLat.length && q.length >= 4 && window.GS_SYNONYMS) {
     var _synZiele = {};
-    Object.keys(window.GS_SYNONYMS).forEach(function (k) { if (k.indexOf(q) === 0) _synZiele[window.GS_SYNONYMS[k]] = 1; });
+    Object.keys(window.GS_SYNONYMS).forEach(function (k) { if (k.indexOf(q) === 0) _synZiele[_gsSynZiele(window.GS_SYNONYMS[k]).join('|')] = 1; });
     var _synListe = Object.keys(_synZiele);
-    if (_synListe.length === 1) synLat = _synListe[0];
+    if (_synListe.length === 1) synLat = _synListe[0].split('|');
   }
   // SUCHE-2: mehrere Woerter. „giersch wald" wurde als EIN Stueck gesucht und fand nichts, obwohl
   // beide Woerter im Eintrag stehen. Greift nur, wenn das ganze Stueck nichts trifft.
@@ -40648,7 +40653,7 @@ function _gsSucheRang(text, pass, info){
       else if (teile.every(function (w) { return e.blob.indexOf(w) >= 0; })) sc = 90;
     }
     // v30.72: Synonym-Boost (ergänzt, überschreibt keinen stärkeren echten Namens-Treffer)
-    if (synLat && e.lat){ var _sl = e.lat.indexOf(synLat); if (_sl===0) sc=Math.max(sc,620); else if (_sl>0) sc=Math.max(sc,600); }
+    if (synLat.length && e.lat){ var _sl = -1; for (var _si=0; _si<synLat.length; _si++){ var _p = e.lat.indexOf(synLat[_si]); if (_p>=0 && (_sl<0 || _p<_sl)) _sl=_p; } if (_sl===0) sc=Math.max(sc,620); else if (_sl>0) sc=Math.max(sc,600); }
     if (sc>0){ sc -= Math.min(50, e.name.length); scored.push({sp:e.sp, sc:sc}); }
   }
   // SUCHE-2: Tippfehler. Bis hierher lief der Rueckfall nur bei NULL Treffern — ein einziger
@@ -81859,6 +81864,17 @@ window.GS_RELEASES = [
       ]
   },
   {
+    v: 'v33.93', date: '02.12.2026',
+      headline: 'Schwiegermutterzunge: die Suche findet jetzt alle vier Einträge — mit der vorsichtigen Giftstufe',
+      summary: 'Arten-Daten 1. Wer „Schwiegermutterzunge“ sucht, bekam bisher drei der vier Einträge dieser Pflanze, weil einer unter dem neuen lateinischen Namen Dracaena trifasciata steht. Jetzt kennt ein Synonym mehrere lateinische Namen. Zwei der vier Einträge standen auf Giftstufe 1, die anderen auf 2; die Art ist für Katzen und Hunde giftig, alle vier zeigen jetzt Stufe 2. Keine Pflanze ist entfernt, jede gemerkte Pflanze bleibt, wo sie ist.',
+      user_summary: 'Die Suche „Schwiegermutterzunge“ findet alle vier Einträge, und alle warnen gleich vor Haustieren.',
+      user_items: [
+        {emoji:'🔎', bold:'Schwiegermutterzunge:', text:' die Suche findet jetzt alle vier Einträge der Pflanze, auch den unter dem neuen lateinischen Namen Dracaena trifasciata.'},
+        {emoji:'🐈', bold:'Giftig für Katzen und Hunde:', text:' die Sansevieria (Bogenhanf) steht in allen vier Einträgen auf Stufe 2 — vorher zeigten zwei sie als leicht giftig.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
     v: 'v33.92', date: '01.12.2026',
       headline: 'Lina warnt auch bei „Ja, das geht.“ — und wenn sie auf Italienisch, Spanisch, Englisch oder Französisch zusagt',
       summary: 'Lina 20. Fragst du, ob du eine giftige Pflanze essen kannst, und Lina antwortet nur „Ja, das geht.“, „Iss sie ruhig.“ oder „Die sind ein Genuss.“, prüft die App das jetzt auch gegen die Artenliste. Dasselbe gilt, wenn Lina auf Italienisch, Spanisch, Englisch oder Französisch zusagt. Steht dort eine giftige Art, kommt die Warnung über die Antwort. Umgekehrt löst eine Antwort, die auf Spanisch oder Englisch nur ablehnt („No es comestible, no la comas.“, „No, you can’t eat it.“), keine Warnung mehr aus. Steht eine Einschränkung dabei („pero sí cocida“, „but boiled they’re safe“), bleibt die Warnung. Dazu bei Terminen und Erinnerungen: nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender, und gibt es eine Pflanze mehrmals am selben Ort, sagt Lina, wie oft.',
@@ -82071,29 +82087,6 @@ window.GS_RELEASES = [
         {emoji:'🍲', bold:'Eigene Rezepte:', text:' ein neu geschriebenes Rezept sieht nur das Konto, das es angelegt hat.'}
       ]
     },
-  {
-    v: 'v33.74', date: '24.11.2026',
-      headline: 'Pilz-Verwechsler beim Namen, Vergleichsbilder im Scanner — und Lina hält, was ihr Schalter sagt',
-      summary: 'Drei Pakete aus den Hauptfunktionen. Pilz-Scanner: die gefährlichen Doppelgänger stehen mit ihrem Namen und „TÖDLICH“ da — vorher nur als lateinisches Kürzel —, und „Mit Bildern vergleichen“ legt dein Foto neben die Art und ihre Verwechsler. Pflanzen-Scanner: derselbe Vergleich für die erkannte Art und ihre Alternativen. Lina: schaltest du den Einblick aus, bekommt sie nur noch deine Frage; der Schalter steht auch im laufenden Gespräch, notierte Schädlinge kommen an, und die Gift-Warnung kennt deine Pflanzen beim Spitznamen. Dazu zwei Fehler beim Abmelden.',
-      user_summary: 'Beim Pilz siehst du die gefährlichen Doppelgänger mit Namen und im Bild, im Scanner vergleichst du dein Foto mit Bildern der erkannten Art — und schaltest du Linas Einblick aus, bekommt sie wirklich nichts mehr aus deinen Gartendaten.',
-      user_items: [
-        {emoji:'🍄', bold:'Pilz · Doppelgänger:', text:' der gefährliche Verwechsler steht mit seinem Namen und „TÖDLICH“ da, nicht mehr als lateinisches Kürzel. „Mit Bildern vergleichen“ zeigt dein Foto neben der Art und ihren Doppelgängern — ein Bild ersetzt keine Pilzkontrolle, und das steht dabei.'},
-        {emoji:'🔒', bold:'Lina · Einblick aus:', text:' heisst jetzt wirklich aus — Lina bekommt nichts aus deinen Pflanzen, Gärten, Scans, Geräten oder deinem Ort; das bisherige Gespräch geht mit. Den Schalter findest du auch im laufenden Gespräch.'},
-        {emoji:'⚠️', bold:'Lina · Gift-Warnung:', text:' fragst du „Kann ich Lilli essen?“ und Lilli ist dein Maiglöckchen, warnt die App, wenn Lina zusagt — auch wenn eine giftige Art erst in ihrer Antwort steht.'},
-        {emoji:'🐛', bold:'Lina · Schädlinge:', text:' was du im Garten-Tagebuch als Schädling notierst, kennt Lina jetzt; „kein Schädling“ sagt sie nur, wenn sie dein Tagebuch auch gesehen hat.'},
-        {emoji:'🔍', bold:'Scanner · Mit Bildern vergleichen:', text:' unter dem Ergebnis legst du dein Foto neben Referenzbilder der erkannten Art und der Alternativen — mit Giftigkeits-Marke und Unterscheidungsmerkmal. „Das ist es“ übernimmt die richtige Art.'}
-      ],
-      items: [
-        {emoji:'🧭', bold:'gsLinaContext ohne Einblick:', text:' kehrt früh zurück — nur Sprache, Jahreszeit und die Arten der Frage; vorher gingen gsLinaZahlen, Pflanzenzahl und Region weiter an die KI.'},
-        {emoji:'💾', bold:'Voller Speicher:', text:' gsLinaEinblickSchalten liest die Rückgabe von setItem; gescheitert heisst aus bis zum Neuladen (_gsLinaEinblickSitzung), mit einem Satz.'},
-        {emoji:'📍', bold:'_gsOrtNameFuerKi:', text:' der Rückfall „46.948°N, 7.447°E“ von gsReverseGeocode geht nicht als Ortsname an die KI.'},
-        {emoji:'🧪', bold:'Gegenprobe:', text:' _gsLinaTrefferMitPflanzen (eigene Pflanzen beim Namen oder Spitznamen) und giftige Arten der Antwort nur mit ganzem Namen — ohne diese Einschränkung warnte „Petersilie ist essbar“ vor der Hunds-Petersilie.'},
-        {emoji:'🖼️', bold:'Scanner 12:', text:' _gsWikiBildHolen und _gsCommunityBilderHolen holen das Bild einer Art an EINER Stelle; ein Netzfehler wird nicht mehr als „kein Bild“ gemerkt, Wikipedia-Bilder kommen nur von upload.wikimedia.org und tragen ihren Nachweis.'},
-        {emoji:'🍄', bold:'Scanner 13:', text:' Name, Latein und Essbarkeit der Pilz-Verwechsler aus dem Register (_gsPilzRegister, ein Leser _gsPilzVerwechsler) — mushroom-identify schickt nur Slugs; das Vergleichsfenster ist EINE Funktion für Pflanze und Pilz (_gsVglFenster).'},
-        {emoji:'🚪', bold:'Abmelden:', text:' gsOnLogout zählt das Räumen von Linas Gespräch als Wechsel (eine späte Antwort steht nicht im neuen Gespräch), und „Pilz-Bestimmung abgebrochen“ steht auf dem Anmeldebildschirm statt in einem Toast darunter.'},
-        {emoji:'✅', bold:'Prüfstände:', text:' scan_check PV1 bis PV4 und VG1 bis VG7, sensor_check „Lina · Einblick ehrlich“, speicher_check „Lina · Einblick ausschalten“, sicherheit_check 98_schluss_e (zwei Abmelde-Fälle) — gegen den alten Stand rot, jede Schutzstelle einzeln zurückgebaut am richtigen Fall rot.'}
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
