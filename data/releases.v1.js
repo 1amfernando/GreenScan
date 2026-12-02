@@ -30,6 +30,29 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.74', date: '24.11.2026',
+      headline: 'Pilz-Verwechsler beim Namen, Vergleichsbilder im Scanner — und Lina hält, was ihr Schalter sagt',
+      summary: 'Drei Pakete aus den Hauptfunktionen. Pilz-Scanner: die gefährlichen Doppelgänger stehen mit ihrem Namen und „TÖDLICH“ da — vorher nur als lateinisches Kürzel —, und „Mit Bildern vergleichen“ legt dein Foto neben die Art und ihre Verwechsler. Pflanzen-Scanner: derselbe Vergleich für die erkannte Art und ihre Alternativen. Lina: schaltest du den Einblick aus, bekommt sie nur noch deine Frage; der Schalter steht auch im laufenden Gespräch, notierte Schädlinge kommen an, und die Gift-Warnung kennt deine Pflanzen beim Spitznamen. Dazu zwei Fehler beim Abmelden.',
+      user_summary: 'Beim Pilz siehst du die gefährlichen Doppelgänger mit Namen und im Bild, im Scanner vergleichst du dein Foto mit Bildern der erkannten Art — und schaltest du Linas Einblick aus, bekommt sie wirklich nichts mehr aus deinen Gartendaten.',
+      user_items: [
+        {emoji:'🍄', bold:'Pilz · Doppelgänger:', text:' der gefährliche Verwechsler steht mit seinem Namen und „TÖDLICH“ da, nicht mehr als lateinisches Kürzel. „Mit Bildern vergleichen“ zeigt dein Foto neben der Art und ihren Doppelgängern — ein Bild ersetzt keine Pilzkontrolle, und das steht dabei.'},
+        {emoji:'🔒', bold:'Lina · Einblick aus:', text:' heisst jetzt wirklich aus — Lina bekommt nichts aus deinen Pflanzen, Gärten, Scans, Geräten oder deinem Ort; das bisherige Gespräch geht mit. Den Schalter findest du auch im laufenden Gespräch.'},
+        {emoji:'⚠️', bold:'Lina · Gift-Warnung:', text:' fragst du „Kann ich Lilli essen?“ und Lilli ist dein Maiglöckchen, warnt die App, wenn Lina zusagt — auch wenn eine giftige Art erst in ihrer Antwort steht.'},
+        {emoji:'🐛', bold:'Lina · Schädlinge:', text:' was du im Garten-Tagebuch als Schädling notierst, kennt Lina jetzt; „kein Schädling“ sagt sie nur, wenn sie dein Tagebuch auch gesehen hat.'},
+        {emoji:'🔍', bold:'Scanner · Mit Bildern vergleichen:', text:' unter dem Ergebnis legst du dein Foto neben Referenzbilder der erkannten Art und der Alternativen — mit Giftigkeits-Marke und Unterscheidungsmerkmal. „Das ist es“ übernimmt die richtige Art.'}
+      ],
+      items: [
+        {emoji:'🧭', bold:'gsLinaContext ohne Einblick:', text:' kehrt früh zurück — nur Sprache, Jahreszeit und die Arten der Frage; vorher gingen gsLinaZahlen, Pflanzenzahl und Region weiter an die KI.'},
+        {emoji:'💾', bold:'Voller Speicher:', text:' gsLinaEinblickSchalten liest die Rückgabe von setItem; gescheitert heisst aus bis zum Neuladen (_gsLinaEinblickSitzung), mit einem Satz.'},
+        {emoji:'📍', bold:'_gsOrtNameFuerKi:', text:' der Rückfall „46.948°N, 7.447°E“ von gsReverseGeocode geht nicht als Ortsname an die KI.'},
+        {emoji:'🧪', bold:'Gegenprobe:', text:' _gsLinaTrefferMitPflanzen (eigene Pflanzen beim Namen oder Spitznamen) und giftige Arten der Antwort nur mit ganzem Namen — ohne diese Einschränkung warnte „Petersilie ist essbar“ vor der Hunds-Petersilie.'},
+        {emoji:'🖼️', bold:'Scanner 12:', text:' _gsWikiBildHolen und _gsCommunityBilderHolen holen das Bild einer Art an EINER Stelle; ein Netzfehler wird nicht mehr als „kein Bild“ gemerkt, Wikipedia-Bilder kommen nur von upload.wikimedia.org und tragen ihren Nachweis.'},
+        {emoji:'🍄', bold:'Scanner 13:', text:' Name, Latein und Essbarkeit der Pilz-Verwechsler aus dem Register (_gsPilzRegister, ein Leser _gsPilzVerwechsler) — mushroom-identify schickt nur Slugs; das Vergleichsfenster ist EINE Funktion für Pflanze und Pilz (_gsVglFenster).'},
+        {emoji:'🚪', bold:'Abmelden:', text:' gsOnLogout zählt das Räumen von Linas Gespräch als Wechsel (eine späte Antwort steht nicht im neuen Gespräch), und „Pilz-Bestimmung abgebrochen“ steht auf dem Anmeldebildschirm statt in einem Toast darunter.'},
+        {emoji:'✅', bold:'Prüfstände:', text:' scan_check PV1 bis PV4 und VG1 bis VG7, sensor_check „Lina · Einblick ehrlich“, speicher_check „Lina · Einblick ausschalten“, sicherheit_check 98_schluss_e (zwei Abmelde-Fälle) — gegen den alten Stand rot, jede Schutzstelle einzeln zurückgebaut am richtigen Fall rot.'}
+      ]
+  },
+  {
     v: 'v33.73', date: '24.11.2026',
     headline: 'Die KI wählt das Modell nach Verwendung: kurze Texte auf dem schnellen Modell, Fotos und Essbarkeitsfragen auf dem genauen',
     summary: 'Eine Modellwahl je Verwendung. Kurze Texte bis 600 Token laufen auf dem schnellen Haiku; Foto-Erkennung, Scan-Chat, Garten-Analyse, Quiz-Erklärung und Sprachfragen bleiben auf Sonnet. Der Proxy-Teil (das Feld rolle) wird gesondert ausgeliefert. Die Quiz-Erklärung verwirft eine Antwort, wenn sich das Konto inzwischen geändert hat.',
