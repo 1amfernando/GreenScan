@@ -2550,7 +2550,7 @@ window._gsArtenFehlstart = function () {
     var s = document.createElement('script');
     // Cache umgehen: eine ANDERE Adresse, sonst liefert derselbe kaputte
     // Cache-Eintrag noch einmal dasselbe.
-    s.src = 'data/plants.v1.js?v=1&r=' + Date.now();
+    s.src = 'data/plants.v1.js?v=2&r=' + Date.now();
     s.onerror = window._gsArtenFehlstart;
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
@@ -2567,7 +2567,7 @@ window._gsArtenFehlstart = function () {
   }
 };
 </script>
-  <script src="data/plants.v1.js?v=1" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
+  <script src="data/plants.v1.js?v=2" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════
 // v31.89 — EIN WIDERSPRUCH AUF DERSELBEN KARTE
@@ -18366,8 +18366,8 @@ function gsMatchScanToDb(name, latin) {
   // 0) Trivialnamen-Synonym (v30.72): nur ADDITIV — wenn der Scan-Name ein bekanntes Synonym ist, per Latein finden.
   try {
     if (window.GS_SYNONYMS && typeof _gsSearchNorm === 'function') {
-      var _syn = window.GS_SYNONYMS[_gsSearchNorm(name)];
-      if (_syn) { hit = _gsVorsichtigste(DB.filter(function(sp){ return sp && sp.lat && _gsSearchNorm(sp.lat).indexOf(_syn) >= 0; })); if (hit) return _gsVorsichtigste(_gsArtGruppe(hit, latin)); }
+      var _syn = _gsSynZiele(window.GS_SYNONYMS[_gsSearchNorm(name)]);
+      if (_syn.length) { hit = _gsVorsichtigste(DB.filter(function(sp){ return sp && sp.lat && _syn.some(function(z){ return _gsSearchNorm(sp.lat).indexOf(z) >= 0; }); })); if (hit) return _gsVorsichtigste(_gsArtGruppe(hit, latin)); }
     }
   } catch(_){}
   // ══ v32.43 · LATEIN VOR DEUTSCH ═══════════════════════════════════
@@ -40516,9 +40516,14 @@ function doSearch(query){
 // deren deutschen Trivialnamen die DB nicht listet (Suche „glücksfeder" fand sonst 0). Keys in _gsSearchNorm-Form
 // (Umlaute gefaltet, keine Akzente). Werte = Latein (Gattung genügt → alle Arten der Gattung). Synonyme ADDIEREN
 // nur Treffer, sie ändern NIE Tox/Essbarkeit (HL#24). Bestätigte echte Lücken (Ziel in DB + heute 0 Treffer).
+// Arten-Daten 1: ein Ziel ist ein Text ODER eine Liste von Texten — eine Art kann zwei Binomen tragen (Sansevieria
+// trifasciata heisst seit der Neuordnung Dracaena trifasciata; die Liste fuehrt beide Schreibweisen). _gsSynZiele
+// ist der EINE Leser: immer eine Liste.
+function _gsSynZiele(v){ return v == null ? [] : (Array.isArray(v) ? v : [v]).filter(function(x){ return typeof x === 'string' && x; }); }
+window._gsSynZiele = _gsSynZiele;
 window.GS_SYNONYMS = {
   'glucksfeder':'zamioculcas zamiifolia', 'zz pflanze':'zamioculcas zamiifolia',
-  'schwiegermutterzunge':'sansevieria', 'flaschenbaum':'beaucarnea recurvata',
+  'schwiegermutterzunge':['sansevieria','dracaena trifasciata'], 'flaschenbaum':'beaucarnea recurvata',
   'kostliches fensterblatt':'monstera deliciosa', 'kentiapalme':'howea forsteriana',
   'pfennigbaum':'crassula ovata', 'flammendes kathchen':'kalanchoe blossfeldiana',
   'fleissiges lieschen':'impatiens walleriana', 'usambaraveilchen':'saintpaulia ionantha',
@@ -40609,14 +40614,14 @@ function _gsSucheRang(text, pass, info){
   if(!window._gsSearchIdx || window._gsSearchIdx.length!==DB.length) _gsBuildSearchIdx();
   var idx = window._gsSearchIdx || [];
   var q = _gsSearchNorm(text);
-  var synLat = (window.GS_SYNONYMS && window.GS_SYNONYMS[q]) || null; // v30.72: Trivialnamen-Synonym → Latein
+  var synLat = (window.GS_SYNONYMS && _gsSynZiele(window.GS_SYNONYMS[q])) || []; // v30.72: Trivialnamen-Synonym → Latein (Liste seit Arten-Daten 1)
   // SUCHE-2: ein Synonym galt nur bei EXAKT gleicher Eingabe — „glücksfe" fand nichts, „glücksfeder"
   // die Zamioculcas. Ab vier Zeichen zaehlt der Wortanfang, wenn er auf GENAU ein Ziel zeigt.
-  if (!synLat && q.length >= 4 && window.GS_SYNONYMS) {
+  if (!synLat.length && q.length >= 4 && window.GS_SYNONYMS) {
     var _synZiele = {};
-    Object.keys(window.GS_SYNONYMS).forEach(function (k) { if (k.indexOf(q) === 0) _synZiele[window.GS_SYNONYMS[k]] = 1; });
+    Object.keys(window.GS_SYNONYMS).forEach(function (k) { if (k.indexOf(q) === 0) _synZiele[_gsSynZiele(window.GS_SYNONYMS[k]).join('|')] = 1; });
     var _synListe = Object.keys(_synZiele);
-    if (_synListe.length === 1) synLat = _synListe[0];
+    if (_synListe.length === 1) synLat = _synListe[0].split('|');
   }
   // SUCHE-2: mehrere Woerter. „giersch wald" wurde als EIN Stueck gesucht und fand nichts, obwohl
   // beide Woerter im Eintrag stehen. Greift nur, wenn das ganze Stueck nichts trifft.
@@ -40648,7 +40653,7 @@ function _gsSucheRang(text, pass, info){
       else if (teile.every(function (w) { return e.blob.indexOf(w) >= 0; })) sc = 90;
     }
     // v30.72: Synonym-Boost (ergänzt, überschreibt keinen stärkeren echten Namens-Treffer)
-    if (synLat && e.lat){ var _sl = e.lat.indexOf(synLat); if (_sl===0) sc=Math.max(sc,620); else if (_sl>0) sc=Math.max(sc,600); }
+    if (synLat.length && e.lat){ var _sl = -1; for (var _si=0; _si<synLat.length; _si++){ var _p = e.lat.indexOf(synLat[_si]); if (_p>=0 && (_sl<0 || _p<_sl)) _sl=_p; } if (_sl===0) sc=Math.max(sc,620); else if (_sl>0) sc=Math.max(sc,600); }
     if (sc>0){ sc -= Math.min(50, e.name.length); scored.push({sp:e.sp, sc:sc}); }
   }
   // SUCHE-2: Tippfehler. Bis hierher lief der Rueckfall nur bei NULL Treffern — ein einziger
