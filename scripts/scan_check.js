@@ -3253,8 +3253,12 @@ const FAELLE = [
         if (/^Alocasia/.test(s.lat) && !(s.tox >= 3)) f.push(s.id + ': Alocasia unter Stufe 3');
         if (/Rhododendron|Azalea/i.test(s.lat) && !(s.tox >= 4)) f.push(s.id + ': Azalee unter Stufe 4');
         if (s.tox > 0 && !s.warning) f.push(s.id + ': giftig ohne Warnung');
-        ['care', 'lightMin', 'lightOptimal', 'lightMax', 'waterFrequency'].forEach((k2) => { if (s[k2] == null || s[k2] === '') f.push(s.id + ': Feld ' + k2 + ' fehlt'); });
-        if (!(s.lightMin < s.lightOptimal && s.lightOptimal < s.lightMax)) f.push(s.id + ': Lichtwerte nicht aufsteigend');
+        ['care', 'waterFrequency'].forEach((k2) => { if (s[k2] == null || s[k2] === '') f.push(s.id + ': Feld ' + k2 + ' fehlt'); });
+        // Lichtwerte: ALLE drei oder KEINER. Wo es keine belegten Lux-Werte gibt (Orchideen, Farne, Fleischfresser, Aussenpflanzen),
+        // bleiben sie leer — die App rechnet dann mit ihrem Rueckfall; eine ungenaue Zahl waere schlechter als keine (Leser-Fund, 02.12.2026).
+        const lux = ['lightMin', 'lightOptimal', 'lightMax'].filter((k2) => s[k2] != null && s[k2] !== '').length;
+        if (lux !== 0 && lux !== 3) f.push(s.id + ': nur ' + lux + ' von 3 Lichtwerten');
+        if (lux === 3 && !(s.lightMin < s.lightOptimal && s.lightOptimal < s.lightMax)) f.push(s.id + ': Lichtwerte nicht aufsteigend');
         const ids1 = (q) => _gsSucheRang(q, null, {}).slice(0, 12).map((x) => x.id);
         if (ids1(s.name).indexOf(s.id) < 0) f.push(s.id + ': über den Namen „' + s.name + '" nicht unter den ersten zwölf');
         if (ids1(s.lat).indexOf(s.id) < 0) f.push(s.id + ': über das Binomen „' + s.lat + '" nicht unter den ersten zwölf');

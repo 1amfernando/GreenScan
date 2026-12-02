@@ -41,7 +41,7 @@ const SHELL_URLS = [
   '/icons/shortcut-knowledge.png',
   // v25.10 Thema 3: PLANT_DB extern (4341 Arten, immutable-cached). Vor-Cachen
   // damit App offline mit voller Pflanzen-DB funktioniert (sonst nur leere DB).
-  '/data/plants.v1.js?v=5',
+  '/data/plants.v1.js?v=8',
   // v31.36: Das Release-Archiv (536 aeltere Changelog-Eintraege, gut 1 MB —
   // Stand v33.01, bei der Auslagerung waren es 371 und 778 KB) wird hier
   // BEWUSST NICHT vor-gecacht. Vor-cachen hiesse: jeder Nutzer laedt das alles
@@ -80,7 +80,7 @@ const SHELL_URLS = [
 // v32.13: Dieselbe Liste noch einmal als PFADE — daran erkennt der
 // fetch-Handler, dass eine Anfrage eine vorgeladene Datei meint.
 //
-// Warum das noetig wurde: bis v32.12 fiel `/data/plants.v1.js?v=5` unter die
+// Warum das noetig wurde: bis v32.12 fiel `/data/plants.v1.js?v=8` unter die
 // Default-Regel (networkFirst + RUNTIME_CACHE). Vorgeladen wurde sie in den
 // SHELL_CACHE — und dort hat sie NIEMAND je gesucht. Gemessen mit
 // `scripts/offline_check.js`: nach dem ersten Besuch ohne Netz standen
