@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-02-df7a",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "00:56:18",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.91",
+  "titel": "gsPrefsPushNow schickt bei jeder Änderung den GANZEN Einstellungs-Block — ein Gerät mit altem Stand dreht die Einstellung des anderen zurück",
+  "vorschlag": "gsPrefsPushNow schickt nur die geänderten Schlüssel (patch.prefs = { [k]: wert }); der Server mischt ohnehin je Schlüssel. Fall: zwei Geräte, A setzt den Senioren-Modus, B (ohne Pull) schaltet das Mond-Widget — danach trägt der Server beide.",
+  "beleg": [
+    "Gelesen und in Node an zwei Geräten gezeigt (erste Gegenprüfung zu Scheibe 5, 24.11.2026): der Push setzt patch.prefs = der ganze lokale freie Block; der Server mischt je Schlüssel der obersten Ebene (v27_03_user_prefs_save.sql), gsPrefsPull legt die Serverzeile über den lokalen Stand. Hat Gerät B die Änderung von A noch nicht geholt und ändert irgendeine andere Einstellung, schreibt es A's Einstellung mit dem alten Wert zurück. Der ruhige Abgleich hält das Fenster dafür so klein wie vorher (gsPrefsPull bleibt in JEDEM Durchgang, sync_check H15 (2)) — die Ursache steht weiter da."
+  ],
+  "stichworte": [
+    "einstellungen",
+    "abgleich"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "          gsPrefsPull().catch(function(){})"
+    }
+  ]
+}
