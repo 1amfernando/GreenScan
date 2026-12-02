@@ -200,7 +200,8 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     über dieselbe Art unter einem anderen Namen („Roter Fingerhut?“ → „… Digitalis purpurea.“) warnt nicht mehr (121 von 312 → 2, wie
     main). „Genau das solltest du lassen.“ und „Absolut tabu.“ bleiben still, „Warum nicht!“ warnt. „Er wird oft mit dem Maiglöckchen
     verwechselt.“ vererbt das Maiglöckchen nicht. Lässt eine reine Ablehnung eine giftige Art der Frage offen, warnt sie vor ihr,
-    auch auf Spanisch und im Scan-Chat.
+    auch auf Spanisch und im Scan-Chat. Eine Absage über die eigene Pflanze („Zimmerding“, Latein Aconitum napellus) mit ihrem
+    Latein oder Namen gilt als Antwort (vorher 32 von 312 Arten mit Binom, jetzt 0 wie main).
 16. ✅ v33.85 (`sensor_check` „Lina 16 · Abhaken, Tagebuch, Schädling, Beet", Paket 1 „Next Level Aktionen", (kp)) — **Lina
     konnte nichts eintragen, was die Person getan hat.** „Habe gegossen!" blieb ein Satz im Chat; ins Tagebuch einer Pflanze,
     einen Schädling notieren, eine Pflanzung entfernen oder umziehen ging nur von Hand. Jetzt schlägt Lina es als KARTE unter der

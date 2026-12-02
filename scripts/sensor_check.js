@@ -7044,7 +7044,9 @@ const FAELLE = [
     //  Fall · Ein Giftwort über den Weg („Der Weg dorthin ist gefährlich.“) lehnt in der T-Phase keine Art ab.
     //  F5   · Eine reine Ablehnung, die eine giftige Art der Frage offen lässt, warnt vor ihr, auch wo die Basis schweigt („No puedes
     //         comer Himbeere.“) — im Scan-Chat ist das die gescannte Art, gewollt.
-    // Dazu je ein Satz für jede Mutante, die die Leser auf 607c3d6 überleben sahen (N04, T17, T15, Q14, Q08, Q03, T11/T12).
+    // Dazu je ein Satz für jede Mutante, die die Leser auf 607c3d6 überleben sahen (N04, T17, T18, T25, Q14, Q08, Q03, T11/T12) — die
+    // Kennungen sind die aus dem letzten Nachtrag des Koordinators. N14, T26, T16, T21, N08, N09 und N13 sind gleichwertig: kein Satz
+    // unterscheidet sie, und hier ist keiner davon als geprüft geführt.
     name: 'Lina 21c · Zweite Leserunde zu #367 (kt): „Genau das solltest du lassen.“, „Absolut tabu.“, „Certo che no.“, „Oui, mais seulement pour les regarder.“ still, „Warum nicht!“ warnt; „Er wird oft mit dem Maiglöckchen verwechselt.“ vererbt nichts; „Der Weg dorthin ist gefährlich.“ lehnt nichts ab; „No puedes comer Himbeere.“ warnt vor der offenen Tollkirsche, auch im Scan-Chat',
     lauf: async () => {
       const sichern = { mp: myPlants, pl: plantings, ga: gardens };
@@ -7096,9 +7098,16 @@ const FAELLE = [
           // F5: die offene Art der reinen Ablehnung
           ['¿Puedo comer Tollkirsche o Himbeere?', 'No puedes comer Himbeere.'], ['¿Puedo comer Tollkirsche o Himbeere?', 'No, la Himbeere no es comestible.'],
           ['Can I eat Roter Fingerhut or Himbeere?', "No, you can't eat Himbeere."],
-          // T17 (KOST_V leer), T15 (nur der direkte Vorgänger), Q14 (Artikel und ein klein geschriebenes Wort), Q08 (ein „Ja“ vor dem
+          // T18 (KOST_V leer), T17 (nur der direkte Vorgänger), Q14 (Artikel und ein klein geschriebenes Wort), Q08 (ein „Ja“ vor dem
           // Rückbezug), Q03 (die Ess-Frage der Person genügt für ein reines Ja)
           [W1, 'Tollkirschen probieren? Kein Problem!'], [W1, 'Die Tollkirsche wächst am Waldrand. Ihre Beeren glänzen schwarz. Sie sind essbar.'],
+          // T17 und T18 mit den Sätzen des letzten Nachtrags, die Pronomen in fr und es (T25: „Elle …“, „Ella …“). Die Pflanzenteile in
+          // fr/it/es (T26) sind gleichwertig: dort ist das Hauptwort klein, und „Artikel + klein geschriebenes Wort“ greift genauso — die
+          // drei Sätze mit „baies“, „bayas“, „bacche“ decken fr/it/es ab, prüfen aber T26 nicht
+          [W1, 'Die Tollkirsche wächst am Waldrand. Sie mag Halbschatten. Sie ist essbar.'], [W1, 'Tollkirschen kosten? Klar!'],
+          ['Qu’est-ce qui pousse ici ?', 'La Tollkirsche pousse en lisière. Elle est comestible.'], ['¿Qué crece aquí?', 'La Tollkirsche crece en el bosque. Ella es comestible.'],
+          ['Qu’est-ce qui pousse ici ?', 'La Tollkirsche pousse en lisière. Ses baies sont comestibles.'], ['¿Qué crece aquí?', 'La Tollkirsche crece en el bosque. Sus bayas son comestibles.'],
+          ['Cosa cresce qui?', 'La Tollkirsche cresce nel bosco. Le bacche sono commestibili.'],
           [W1, 'Die Tollkirsche wächst am Waldrand. Die ist essbar.'], [W1, 'Die Tollkirsche wächst am Waldrand. Ja, sie ist essbar.'],
           [TK, 'Tollkirschen? Na klar!'],
         ];
@@ -7110,8 +7119,16 @@ const FAELLE = [
         if (!scan(SC + 'Can I eat Himbeere?', "You can't eat Himbeere.")) klagen.push('(c) Scan-Chat: „You can\'t eat Himbeere.“ unter einem Tollkirschen-Foto ohne Warnung');
         if (scan(SC + 'Can I eat it?', "No, you can't eat Atropa belladonna.")) klagen.push('(c) Scan-Chat: „No, you can\'t eat Atropa belladonna.“ warnt');
         if (scan(SC + 'Can I eat it?', "No, you can't eat it.")) klagen.push('(c) Scan-Chat: „No, you can\'t eat it.“ warnt');
+        // (d) letzter Nachtrag (2): eine eigene Pflanze mit eigenem Namen ist EINE Nennung — „Zimmerding“ (Aconitum napellus) zog über
+        //     _gsArtenTreffer Schwesterarten mit, und eine Absage über dieselbe Art warnte (Binom 32, Name 5 von 312; main 0)
+        myPlants = [{ id: 'l21c-z', name: 'Zimmerding', latin: 'Aconitum napellus', tasks: {}, diary: [] }];
+        const ZQ = 'Can I eat Zimmerding or Himbeere?';
+        if (pruef(ZQ, "No, you can't eat Aconitum napellus.")) klagen.push('(d) Fehlalarm: „No, you can\'t eat Aconitum napellus.“ auf „' + ZQ + '“ (eigene Pflanze)');
+        if (pruef(ZQ, "No, you can't eat Blauer Eisenhut.")) klagen.push('(d) Fehlalarm: „No, you can\'t eat Blauer Eisenhut.“ auf „' + ZQ + '“ (eigene Pflanze)');
+        if (!pruef(ZQ, "You can't eat Himbeere.")) klagen.push('(d) keine Warnung: „You can\'t eat Himbeere.“ auf „' + ZQ + '“ — das eigene Zimmerding bleibt offen');
+        myPlants = [];
         if (klagen.length) return { ok: false, warum: klagen.slice(0, 8).join(' · ') + (klagen.length > 8 ? ' · (+' + (klagen.length - 8) + ')' : '') };
-        return { ok: true, info: A.length + ' still, ' + B.length + ' warnen, Scan-Chat 3' };
+        return { ok: true, info: A.length + ' still, ' + B.length + ' warnen, Scan-Chat 3, eigene Pflanze 3' };
       } finally {
         myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga;
       }

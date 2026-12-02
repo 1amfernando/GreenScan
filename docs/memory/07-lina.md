@@ -313,7 +313,8 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    Nachlese (v33.96): die Ablehnungsform kennt jedes Wort nur EINMAL (zwei Wege fuer „no" kosteten 2^n — `n = 24`
    hielt den Tab 6,5 s fest); „Nobody/No one can't eat it." ist eine Zusage; eine reine Ablehnung, die eine ANDERE Art
    nennt und eine giftige der Frage offen laesst, geht an die Basis — und schweigt die, warnt die offene Art selbst
-   (`_gsLinaAblehnungOffen`; verglichen je Nennung der Frage und ueber die Art jedes Namens der Antwort). Argumente der KI
+   (`_gsLinaAblehnungOffen`; verglichen je Nennung der Frage — eine eigene Pflanze ist EINE Nennung mit allen giftigen
+   Arten ihres Lateins — und ueber die Art jedes Namens der Antwort). Argumente der KI
    werden Feld fuer Feld kopiert, nie mit `Object.assign` („__proto__" setzt sonst den Prototyp).
    Seit v33.96 ((kt)) liest der dritte Durchgang auch UEBER DIE SATZGRENZE: eine Echo-Frage mit giftiger Art und
    Essen („Tollkirschen essen?") und danach eine Zustimmung („Kein Problem!") warnt (T1, das Essen ueber `KOST_V`,

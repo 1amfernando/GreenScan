@@ -93982,7 +93982,30 @@ function _gsLinaAblehnungOffen(roh, namen, treffer) {
     // Ein Name der Ablehnung, der IN der Nennung der Frage steht, meint dieselbe Nennung: „Roter Holunder“ → „No, you can't eat
     // Holunder.“, „Gefleckter Schierling“ → „… Schierling.“ — „Himbeere“ neben der „Tollkirsche“ steht ausserhalb.
     var fT = _gsLinaNorm(frageV), gruppen = _gsLinaGiftGruppen(frageV, true);
-    var gruppeVon = function (k) { for (var i = 0; i < gruppen.length; i++) if (gruppen[i].keys.indexOf(k) >= 0) return gruppen[i]; return { keys: [k], sp: [] }; };
+    // Prüfung zu #367, letzter Nachtrag (2): eine eigene Pflanze der Frage ist EINE Nennung — alle giftigen Arten, die ihr Latein (sonst
+    // ihr Name) über _gsArtenTreffer trifft, wie in _gsLinaGiftGenannt. „Zimmerding“ (Aconitum napellus) zog die Schwesterarten mit, und
+    // „No, you can't eat Aconitum napellus.“ warnte bei 32 von 312 Arten (main 0).
+    var eigeneGruppen = [];
+    try {
+      _gsLinaPflanzenInFrage(frageV, 50, false).forEach(function (x) {
+        var p = x && x.p; if (!p) return;
+        var lat = String(p.latin || p.lat || p.species || '').trim();
+        var tr = lat ? _gsArtenTreffer(lat) : null;
+        if (!tr || !tr.zahl) tr = _gsArtenTreffer(String(p.name || ''));
+        var keys = [];
+        (tr && tr.arten || []).forEach(function (a) {
+          if ((a.tox | 0) < 3) return;
+          var k = (typeof _gsNormLat === 'function' ? _gsNormLat(a.lat || '') : '') || ('n:' + _gsLinaNorm(a.name));
+          if (keys.indexOf(k) < 0) keys.push(k);
+        });
+        if (keys.length) eigeneGruppen.push({ keys: keys, sp: [] });
+      });
+    } catch (_) {}
+    var gruppeVon = function (k) {
+      for (var i = 0; i < gruppen.length; i++) if (gruppen[i].keys.indexOf(k) >= 0) return gruppen[i];
+      for (var j = 0; j < eigeneGruppen.length; j++) if (eigeneGruppen[j].keys.indexOf(k) >= 0) return eigeneGruppen[j];
+      return { keys: [k], sp: [] };
+    };
     var gedeckt = function (g) {
       if (g.keys.some(function (k) { return genannt.has(k); })) return true;
       return namen.some(function (n) { return g.sp.some(function (s) { return (' ' + fT.slice(s[0], s[1]) + ' ').indexOf(' ' + n + ' ') >= 0; }); });

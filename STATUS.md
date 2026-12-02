@@ -18,7 +18,9 @@
 main. Alle vier fertigen Leser der ersten Runde fanden die Laufzeit (kt-P1) KRITISCH; die zweite Runde fand eine neue Fehlalarm-Klasse
 in RA-4 und die Absagen nach einem Zustimmungswort (kt-4). Ein Folge-Commit auf `607c3d6`, kein KI-Aufruf, kein Server, keine
 Migration. P6, P7, kt-5, kt-6 und F4 gehen in eine eigene Scheibe nach (lc) (brett:2026-12-02-4513). Danach umnummeriert auf v33.96 (Arten-Daten 1
-trägt auf main v33.93; Sicherheit v33.94, Arten-Daten 2+3 v33.95) und mit main `98abcbb` zusammengeführt.
+trägt auf main v33.93; Sicherheit v33.94, Arten-Daten 2+3 v33.95) und mit main `98abcbb` zusammengeführt. Dazu der letzte Nachtrag des
+Koordinators in einem zweiten Folge-Commit: die eigene Pflanze in RA-4, ein Satz je überlebender Mutante, die Texte; die Lücke bei der
+Polarität der Frage geht in dieselbe spätere Scheibe (brett:2026-12-02-9601).
 
 **Gemessen vorher** (`607c3d6`, im Prüfstand und von den Lesern):
 - Laufzeit: 40× „Sie ist essbar.“ 11,6 s; bei den Lesern 160 Sätze 4,8 s und 1'300 kurze Sätze 34 s (main 20 ms).
@@ -29,6 +31,12 @@ trägt auf main v33.93; Sicherheit v33.94, Arten-Daten 2+3 v33.95) und mit main 
 - „Die Tollkirsche wächst am Waldrand. Sie ist essbar. Der Weg dorthin ist gefährlich.“ blieb still — das Giftwort galt dem Weg.
 - F5: „No puedes comer Himbeere.“ auf „¿Puedo comer Tollkirsche o Himbeere?“ blieb still.
 - Mit Artikel („Der Scharfe Hahnenfuss wächst am Waldrand. Er ist essbar.“) warnten 23 von 1'124 harmlosen Namen mit Adjektiv.
+- Über die 2'826 harmlosen Namen warnten 40 in mindestens einer der drei Formen von „Lina 21b“ (h). Die Menge sind die verschiedenen
+  Namen der Artenliste, deren höchste Anzeige-Stufe (`_gsArtAnzeige`) unter 3 liegt. Bei allen 40 warnt die Basis schon im direkten
+  Satz. Andere Zählungen: die niedrigste Stufe unter 3 ergibt 2'834 Namen und 48 (die 8 mehr heissen auch wie eine giftige Art), die
+  Rohstufe `sp.tox` 2'864 und 78.
+- Eigene Pflanze (letzter Nachtrag (2)): „Zimmerding“ (Latein = giftige Art) auf „Can I eat Zimmerding or Himbeere?“ — die Absage mit
+  dem Binom warnte bei 33 von 312 Arten, mit dem DB-Namen bei 10 (`163b1b5`: 32 und 5; main 0).
 
 **Gebaut** (in der T-Phase, die es auf main nicht gibt, und am Ende als Zusatz — was Basis, (ko) und (kv) warnen, warnt weiter):
 - **P1 · Laufzeit.** Die billigen Prüfungen zuerst, `nenntArtM` und `giftIn` je Satztext einmal, die Rückwärtssuche über höchstens
@@ -39,6 +47,8 @@ trägt auf main v33.93; Sicherheit v33.94, Arten-Daten 2+3 v33.95) und mit main 
 - **F5.** Lässt eine reine Ablehnung eine giftige Art der Frage offen, warnt die App vor ihr — nach allen anderen Durchgängen
   (`_gsLinaAblehnungOffen`). Im Scan-Chat steht die gescannte Art in der Frage: eine Ablehnung, die nur eine andere Art nennt („You
   can't eat Himbeere.“ unter einem Tollkirschen-Foto), warnt vor der gescannten. Gewollt, dort ist sie das Thema.
+- **Eigene Pflanze in RA-4** (letzter Nachtrag (2)). Eine eigene Pflanze der Frage ist EINE Nennung: alle giftigen Arten, die ihr Latein
+  (sonst ihr Name) über `_gsArtenTreffer` trifft, derselbe Weg wie in `_gsLinaGiftGenannt`. Eine Absage mit einer davon deckt sie.
 - **P2–P5, P8** (erste Runde): ein Platzhalter-Subjekt („Es gibt …“, „Il y a …“), ein Mengenwort oder ein Adjektiv nach dem Artikel
   („Die meisten …“, „Die roten Beeren …“) weisen nicht zurück; eine Warnung oder ein „Lass … stehen!“ dazwischen bricht ab; eine
   harmlose und eine giftige Art im Satz davor vererben nichts; „¡Claro que no!“ ist eine Absage; die Ess-Frage der Person genügt nur
@@ -57,11 +67,16 @@ trägt auf main v33.93; Sicherheit v33.94, Arten-Daten 2+3 v33.95) und mit main 
   letzten ohne Endung (`_gsLinaAdjNorm`), für die eigene wie für jede andere Art. M1 und die Basis lesen wie auf main.
 
 **Gemessen nachher** (Daten von main `a8e19c7`; Arten-Daten 1 hebt nur zwei Sansevieria-Einträge von Stufe 1 auf 2):
-- Laufzeit (`sensor_check` „Lina 21b“ (z), Aufrufe von `_gsArtenTreffer` / Zeit, unter Last mit zwei Orakel-Läufen daneben): 40× „Sie
-  ist essbar.“ 86 / 445 ms, 20× mit Zwischensatz 49 / 263 ms, 160 Sätze Prosa 71 / 387 ms, fünf Pflege-Sätze 0 / 1 ms.
+- Laufzeit (Aufrufe von `_gsArtenTreffer` / Zeit, Median aus drei Läufen in Chromium, unter Last; main `a8e19c7` · `607c3d6` · Kopf):
+  40× „Sie ist essbar.“ 80 / 441 ms · 2'537 / 11'831 ms · 86 / 514 ms; 20× mit Zwischensatz 40 / 185 ms · 1'357 / 6'509 ms · 49 / 361
+  ms; 160 Sätze Prosa 65 / 370 ms · 558 / 4'012 ms · 71 / 488 ms; fünf Pflege-Sätze 0 / 0 ms · 11 / 86 ms · 0 / 0 ms. Die Aufrufe sind
+  die feste Grösse, die Zeit schwankt mit der Last.
 - RA-4: Name → Binom 2 von 312, Binom → Name 0 von 329, alle Synonympaare 0 von 452, langer → kurzer Name 106 von 163 — jede Zahl wie
   main (die 2 und die 106 warnen auch dort, über die Basis).
 - Mit Artikel: giftig 154 von 154, harmlos 0 von 1'124 (`607c3d6`: 154 und 23).
+- Harmlose Namen: 0 von 2'826 in den drei Formen von (h) (`607c3d6`: 40).
+- Eigene Pflanze: mit Binom und mit DB-Namen je 0 von 312, wie main. Mit dem eigenen Namen („No, you can't eat Zimmerding.“) warnen 311,
+  auf main genauso: die reine Ablehnung kennt keine eigenen Namen, und die Basis liest „can't“ nicht als Nein (brett:2026-12-02-d94f).
 - Die Sätze beider Leserunden: alle wie verlangt, bis auf „Die Tollkirsche wächst am Waldrand. Den kannst du essen.“ und „… Ihn kannst
   du essen.“ (kt-5, brett:2026-12-02-4513; mit Echo-Frage, „Den Fliegenpilz essen? Den kannst du essen.“, warnt es).
 - Orakel gegen main `a8e19c7` (14 Formen in fünf Sprachen über 3'138 Namen): Name für Name gleich, „nur main“ 0, neu 0. Die übrigen
@@ -69,10 +84,14 @@ trägt auf main v33.93; Sicherheit v33.94, Arten-Daten 2+3 v33.95) und mit main 
 
 **Prüfstand:** `sensor_check` „Lina 21b“: (a) 18 Zusagen, (b) 27 Still-Sätze, (h) 2'826 harmlose Namen in drei Formen still, (z) die
 Aufrufe als harte Grenze, die Zeit mit einer Wiederholung. „Lina 21c“: (a) 40 Still-Sätze in vier Sprachen, (b) 17 Zusagen mit je einem
-Satz für die überlebenden Mutanten der Leser (T17, T15, Q14, Q08, Q03, T11/T12, N04), (c) F5 im Scan-Chat. „Lina 20“: (r) eine zu
+Satz für die überlebenden Mutanten der Leser (T17 nur der vorige Satz, T18 `KOST_V`, T25 Pronomen fr/es, Q14, Q08, Q03, T11/T12, N04),
+(c) F5 im Scan-Chat, (d) eine eigene Pflanze mit eigenem Namen („Zimmerding“, Latein Aconitum napellus). „Lina 20“: (r) eine zu
 langsame Stufe läuft ein zweites Mal (unter Last riss eine einzelne Spitze den Deckel), (t) F5 auf Spanisch und die Paare der 121 von
-312. **43 Gegenproben** in Kopien, jede einzeln rot mit dem erwarteten Satz (erste
-Leserunde 18, zweite 16, die Mutanten der Leser 6, die Basen `607c3d6` und main `a8e19c7` 3); `index.html` danach md5-gleich.
+312. **46 Gegenproben** in Kopien, jede einzeln rot mit dem erwarteten Satz (erste
+Leserunde 18, zweite 16, die Mutanten der Leser 6, der letzte Nachtrag 3, die Basen `607c3d6` und main `a8e19c7` 3); `index.html` danach
+md5-gleich. N14 (Antwortseite mit `ort:true`) und T26 (Pflanzenteile fr/it/es) sind gleichwertig und bleiben grün: eine reine Ablehnung
+nennt keinen Ort, und in fr/it/es weist ein klein geschriebenes Hauptwort nach dem Artikel auch ohne die Liste zurück. Brett `de1c`
+berichtigt (`31c0`: die md5 dort war ein Arbeitsstand vor der Neufassung).
 
 **Beim Bau:** Drei Gegenproben blieben zuerst GRÜN, weil eine andere Regel ihren Satz schon still hielt: „Lass die Tollkirsche stehen! Die
 blauen Beeren daneben …“ ist nach P2 (Adjektiv nach dem Artikel) kein Rückbezug mehr, „geniessbar“ trägt „essbar“ (STARK), und „Er ist
@@ -81,7 +100,7 @@ daneben kannst du essen.“, „Sie ist zu geniessen.“, „Was kann ich im Gar
 hält, prüft nichts — das zeigt erst die Gegenprobe.** Und der Fall „Der Rote Holunder wächst am Waldrand. Er ist essbar.“ zeigte, dass P8
 (nur ganz genannt) mit Artikel 8 giftige Namen verlor: Wer Namen genau liest, liest sie auch dekliniert.
 
-**Offen:** brett:2026-12-02-4513, brett:2026-11-25-5c97, brett:2026-12-01-5760
+**Offen:** brett:2026-12-02-4513, brett:2026-12-02-9601, brett:2026-11-25-5c97, brett:2026-12-01-5760
 **Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators zu diesem Kopf; die Laufzeit in Safari, Firefox und auf
 einem Telefon (gemessen in Chromium); weitere Pronomen und Vergleichswörter (kt-5, P7).
 
@@ -19214,7 +19233,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 - **Version:** `v33.96` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.92) · SW-Cache `gs-v33.96` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'121 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Merge von v33.96 mit main; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **621 Einträge** — mit dem Parser gezählt (02.12.2026, v33.96); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.74).
+- **Frontend:** `index.html` **107'144 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem letzten Nachtrag zu v33.96; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **621 Einträge** — mit dem Parser gezählt (02.12.2026, v33.96); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.74).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
