@@ -1,0 +1,11 @@
+{
+  "id": "2026-11-25-a3cb",
+  "art": "idee",
+  "datum": "2026-11-25",
+  "zeit": "04:01:42",
+  "von": "sitzung/lokal/kx",
+  "stand": "v33.86",
+  "titel": "Linas Zeile „Funde auf deiner Karte“: den Namen aus der Artenliste statt des getippten Namens schicken, wenn die Art bekannt ist",
+  "nutzen": "Ein getippter Fundname kann einen Ort tragen („Pilz beim Hof Müller“) und geht mit dem genauen Tag an die KI; seit Lina 18 (kx) nennt die neue Zeile „Saison bei dir“ nur Namen aus der Artenliste und zählt Funde ohne Art. Dieselbe Regel für die ältere Zeile hielte beide gleich — die Einwilligung („Lina sieht … deine Funde“) deckt die heutige Form, eine Entscheidung ist es trotzdem.",
+  "pruefbar": "sensor_check: ein Fund „Steinpilz beim Hof Müller“ (Art unbekannt) erscheint in keiner Kontextzeile mit „Hof Müller“; ein Fund „Steinpilz“ mit dem Namen der Liste; die Zahl der Funde bleibt."
+}

@@ -331,6 +331,7 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
 | Quiz-Tag | `dqDayKey()` — **UTC**, weil der Server mit `current_date` rotiert; die Anzeige der Grenze rechnet `dqNaechsteFrage()` | nie `new Date().toISOString()` je Anzeige, nie die lokale Mitternacht |
 | Pflanzen- und Gartenlisten zwischen ZWEI Geräten (seit v33.66) | `_gsMergeEintraege(lokal, cloud, {schmutzig, tomb, ohneId})` — EINE Rechnung je Eintrag nach id: der spätere `geaendert`-Stempel gewinnt, ohne Stempel oder bei Gleichstand das lokale, wenn es ungesendet (dirty) ist; einseitige Einträge bleiben, ausser eine Löschmarke (`gs_geloescht` `{liste:{id:ms}}`, 90 Tage, höchstens 300 je Liste, im state-Blob und im Snapshot, auf dem Rückweg eine VEREINIGUNG) ist jünger. Gestempelt wird an den Engpässen `savePlantsToStorage` / `saveGardenData` (`_gsStempeln`). `gsSyncUserDataOnLogin` geht für `ps_myplants`, `gs_gardens`, `gs_plantings` immer hindurch und schreibt über `_gsListeEinspielen`; nach jedem `await` gilt `_gsPerson()` | nie eine ganze Liste aus der Cloud über die lokale legen (`myPlants = pd.plants`); keine zweite Merge-Rechnung neben `_gsMergeEintraege`; Tagebuch, Ernte-Log, Friedhof und Saatgut sind NICHT gestempelt (viele Schreiber, kein Engpass — offen, STATUS (jn)) |
 | Ein Blob geht erst hoch, wenn er GELESEN wurde (seit v33.68) | `gsCloudSync._flush` schiebt `user_plants` / `user_gardens` / `user_app_state` nur, wenn `_gsInitialSyncDone` gilt oder `_gsBlobGelesen[scope]` die uid dieser Sitzung trägt (gesetzt in `gsSyncUserDataOnLogin` nach einem Lesen OHNE Fehler; 0 Zeilen zählen). Wer den Garten-Blob von Hand liest und zurückschreibt, nimmt `_gsGartenBlobLesen(r)` (da · leer · fehler · gewechselt) — nur über „da“ oder „leer“ wird geschrieben. Bei ungesendetem Stand werden Pläne und Tracks je Eintrag zusammengeführt, mit Löschmarken (`_gsLoeschmarke`, `GS_GELOESCHT_LISTEN` = die drei Stempel-Listen + `gs_garden_plans` + `gs_gpx_tracks`); ein ungesendeter state auf einem Gerät ohne `gs_sync_synced_at_state` wird je Schlüssel gemischt (`_gsStateMischen`). Ein ungelesenes Profil trägt `_ungelesen`: nichts darüber zurückschreiben, nicht als Cloud-Stand rechnen (`gsXpBootSync`), nachlesen über `_gsProfilNachlesen` | einen Lesefehler als „leer“ nehmen und dann die ganze Zeile schreiben; eine Liste je Eintrag zusammenführen, ohne zu fragen, wie ein LÖSCHEN darin überlebt (ohne Marke kommt das Gelöschte zurück — `sync_check` H10); einen Ersatzwert (xp 0) als gemessenen Stand behandeln |
+| Ein Schlüssel, der zwischen zwei Geräten REIST (seit v33.77, Scheibe 3 von `docs/SPEICHER-V2.md`) | `GS_SPEICHER` — je Schlüssel EIN Eintrag: `blob` (`plants` · `garden` · `state`), `feld`, `regel` (was heute zwischen zwei Geräten gilt: `eintrag_stempel` · `eintrag_marke` · `ganz` · `vereinigung` · `vereinigung_uebernahme` · `verbund`), `ueber` (der Übernehmer auf dem Rückweg), `abmelden` (`geht` / `bleibt` mit Grund), `deckel`, `hinweg:false` (kommt zurück, reist noch nicht hin). Daraus gelesen: der Backup-Rückweg (`_gsApplyStateBlob` über `_gsSpeicherStateFelder`) und Schlüssel → Bereich (`_gsSpeicherBereiche`). `sync_check` „Register“ hält Hinweg, Rückweg, Backup, `GS_USER_KEYS` / `GS_KEEP_ON_LOGOUT`, `GS_STEMPEL_LISTEN` / `GS_GELOESCHT_LISTEN`, Deckel und Bereich dagegen | einen reisenden Schlüssel anlegen, ohne ihn dort einzutragen (der Prüfstand nennt dann jede vergessene Stelle); eine zweite Zuordnung Feld → Schlüssel oder Schlüssel → Bereich von Hand daneben; eine `regel` eintragen, die der Abgleich nicht wirklich anwendet |
 | Pflegeverlauf einer Pflanze und seine Fotos (seit v33.75) | `p.diary` hat DREI Schreiber (`gsQuickDone`, `gsDoneAllDue`, `gsAddDiaryEntry`) und EINEN Deckel: `gsCapWithArchive('plant_diary', p.diary, GS_PFLEGEVERLAUF_MAX, 'zeit')` — die ältesten nach `_gsEintragZeit(e)` gehen ins Archiv, die Reihenfolge bleibt. Ein Foto, dessen Upload scheitert, wartet im Ausgangskorb (`gsQueuePhoto(bucket, b64, {kind:'diary', ref:'<Pflanzen-Id>\|<ts>'}, uid)`), der Eintrag trägt `gsphoto://<n>`; `_gsApplyPhotoUrl` sucht den EINTRAG nach Pflanze und Zeit (auch im Pflanzenfriedhof) und antwortet `true` · `false` (Ziel fehlt) · `'voll'` (Speicher sagte Nein — das Foto bleibt im Korb). Der Flush zählt nur eine Ablehnung des Servers als Versuch (`window._gsUploadGrund`), trägt erst nach dem ersten Abgleich nach und hebt den Änderungsstempel nicht (`_gsLeiseSpeichern` / `_gsStempelLeise`); nach acht Ablehnungen geht ein Tagebuch-Foto zurück in seinen Eintrag, jedes andere ins Archiv. Altbestand: `gsDiaryFotosNachziehen`. Die Backup-Datei trägt das Bild (`_gsBackupFotosEinbetten`) | `'head'`/`'tail'` an einer Liste mit mehr als einem Schreiber; base64 in einen Eintrag einer Liste, die im Blob reist; einen Platzhalter in Blob, Snapshot oder Datei; ein `false` von `_gsApplyPhotoUrl` als „darf weg“ lesen, ohne `'voll'` zu kennen; ein Hintergrund-Schreiber, der `geaendert` hebt (er schlägt im Zwei-Geräte-Abgleich die Arbeit eines anderen Geräts) |
 | Lernkarten („Üben") | `localStorage.gs_dq_training` über `gsTrainingLaden()` / `gsTrainingBuchen(schluessel, richtig)`; Schlüssel = normiertes Binomen + Fragetyp (die ART, nicht der Eintrag) | nie direkt schreiben — Deckel, Karteileichen-Räumung und `markDirty('state')` hängen daran; und nie `gs_dq_stats` mitzählen: Üben ist vom Tagesquiz getrennt |
 | Arten in einem FREITEXT (Lina, Chat) | `_gsArtenTreffer(text)` — ganzer Name oder ganzes Binomen an Wortgrenzen, plus das letzte Wort eines mehrteiligen Namens (≥ 10 Zeichen, gegen die deutsche Deklination); der Umgangsname zieht seine FAMILIE mit; je Art durch `_gsArtAnzeige` | nie den Vergleich aus `getSmartAnswer` nachbauen (er nimmt IRGENDEIN Wort — „braune Blätter" ergibt die Braune Krustenflechte), nie bei mehreren Arten eine auswählen (`[0]` ist die Dateireihenfolge), und nie eine Zusage geben, wenn der volle Name gar nicht in der Frage stand |
@@ -352,6 +353,8 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
 | Kalenderwoche | `gsIsoKW(d)` — ISO 8601 (Montag bis Sonntag, KW 1 = die Woche mit dem ersten Donnerstag); `gsGetKW()` ist dieselbe Rechnung fuer heute | nie Sieben-Tage-Bloecke ab dem 1. Januar (2026 lag das Montag bis Mittwoch eine Woche zurueck) |
 | Fakten einer Woche | `_gsWochenFakten(kw)` — die Eintraege der Woche, sonst der Nachbarwoche (zuerst die davor), sonst die ersten zehn | kein eigener Rueckfall je Anzeige (die Liste kennt KW 1–52, die ISO-Woche 53 hat keinen Eintrag) |
 | „Steht der Anmeldebildschirm?" | `_gsAnmeldungSteht()` — `html.gs-preauth` ODER `#gs-onboarding` sichtbar | nie nur eine der beiden Bedingungen; `_gsTeilenBereit()` ist ihre Verneinung |
+| Ist eine Art geschützt? (seit (lb), v33.89) | `_gsArtGeschuetzt(sp)` — ein Eintrag mit ihrem Binom oder ihrem Namen trägt `protected` oder eine Schutz-Warnung (`_gsEintragGeschuetzt`, `GS_SAISON_SCHUTZ`); gelesen vom Saison-Tipp der Startseite („Jetzt sammeln“) und von „Saison bei dir“ (Lina 18) | den Schutz in `_gsSammelSicher` legen — die Gartenrezepte lesen sie für EIGENE Pflanzen, und dort ist er kein Grund gegen ein Rezept; eine zweite Schutz-Regel neben dieser |
+| Ist eine Art JETZT sammelbar? (seit (lb2), v33.90) | `_gsSaisonMarke(_gsSaisonEintrag(_gsFundArt({ name }), monat))` — EINE Antwort für „Saison bei dir“ (Lina 18, Block in „Meine Funde“) UND den Saison-Tipp der Startseite („Jetzt sammeln“): die Art des Namens (essbar an jedem Eintrag und ohne Giftstufe, kein Pilz, nicht geschützt, kein Doldenblütler, kein Ginkgo), eine Fruchtart nur in ihrer genannten Erntezeit (`_gsSaisonFruchtEintrag`), die Doppelgänger-Prüfung zuletzt und nur für gezeigte Arten. Seit der Nachlese (v33.91): Doldenblütler auch über die Gattung (`GS_SAISON_DOLDE_GATTUNG` — neun Gattungen tragen an keinem Eintrag eine Familie), Weissdorn und die übrigen Obstgattungen als Frucht, „Ernte ab …“ unter „Später“ nie bei einer giftigen oder geschützten Art; `scan_check` HS6 misst die Frucht zusätzlich UNABHÄNGIG (ein Frucht-Wort in `desc` oder `uses`, Ausnahmen mit Grund) | eine zweite Rechnung im Tipp (gemessen über 372 Tage am Kopf 121d68b: an 133 Tagen widersprach die Startseite der Marke, an 3 Tagen stand eine giftige Art da); `+N weitere` mit der vollen Prüfung (teuer) oder ohne die ungeprüften Arten (die Teile ergäben nicht das Ganze — sie heissen „ohne Sammelzusage“); „ein giftiger Name“ aus den eigenen Pflanzen (der Merker hängt nicht an der Person) |
 | Referenzbild einer ART (seit v33.74, Scanner 12) | geholt an EINER Stelle: `_gsCommunityBilderHolen(spId)` (freigegebene Fotos aus dem eigenen Speicher, über `_gsFremdBild`) und `_gsWikiBildHolen(lat)` (`{src, seite, datei}` oder `null`; nur `upload.wikimedia.org`; ein Netzfehler wird nicht als „kein Bild" gemerkt). Gezeichnet von der Artenansicht (`gsLoadSpeciesImage` → `gsLoadWikiImage`) und vom Vergleich im Scan-Ergebnis (`gsScanVergleichOeffnen`). Der Pilz-Scanner (Scanner 13) nutzt dasselbe Fenster (`_gsVglFenster`); Name, Latein und Essbarkeit eines Pilzes und seiner Verwechsler kommen dort aus dem REGISTER (`_gsPilzRegister`, `_gsPilzVerwechsler`) — `mushroom-identify` schickt die Verwechsler nur als Slugs | ein Bild von Wikipedia OHNE Antippen holen (die Datenschutzerklärung nennt Wikipedia „wenn du eine Art öffnest" — ein Bild bei jedem Scan wäre ein neuer Anlass); ein Wikipedia-Bild ohne Nachweis (`_gsWikiDateiSeite`: Dateiseite mit Urheber und Lizenz); eine dritte Hol-Funktion daneben |
 
 ### 3.4 · KI-Calls
@@ -1388,7 +1391,13 @@ Pruefstaende: `statik_check` (S0–S9), `datum_check` (T0–T7), `robust_check`
 > mit 0; „N unter AA" haette die Suite als gruen gemeldet. Alle drei urteilen
 > jetzt (`field_check` mit einer Liste `BEWUSST`: ein gepruefter Verdacht
 > bekommt dort seinen Grund). Nur `perf_check` ist bewusst ein Bericht — und
-> so steht es in seinem Kopf.
+> so steht es in seinem Kopf. *(Berichtigt 24.11.2026: das beschreibt den Stand, als
+> diese Scheibe begann. Auf `main` urteilte `contrast_check` schon seit v33.59,
+> `render_check` und `field_check` seit v33.65 — beide Seiten hatten es parallel gebaut.
+> Und ein Tor braucht eine lesbare rote Zeile: `pruefstaende.sh` zeigt in der CI nur das
+> Ende eines Berichts und bei Rot die Zeilen mit `!!`; jede Zeile, die einen Befund
+> NENNT, traegt deshalb `!!` vorn — sonst steht dort „rot“ und „siehe oben“, und „oben“
+> ist nicht im Log.)*
 >
 > **6 · Alle Pruefstaende laufen in UTC, die Nutzer nicht.** Ein
 > `toISOString().slice(0, 10)` ist in der Schweiz nachts der Vortag, und in UTC
@@ -2393,6 +2402,314 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > Saetzen, Brett 6bbf). **Wer eine Warnung erweitert, misst sie zuerst an harmlosen
 > Saetzen.**
 
+> **An der Sicherheitslinie zählt kein Nettogewinn — die Basis ist das Orakel** (v33.79, Lina 11 neu;
+> Brett 288f). Die erste Fassung von Lina 11 (v33.76, vor dem Merge zurückgenommen) gewann viel: die Zusagen
+> stiegen von 44 % auf 68 %, die Fehlalarme fielen von 18 auf 5. Elf Zusagen aber, die die Basis warnte, waren still
+> („Ja, Aronstab kannst du essen.", „Geniess die Beeren der Eibe!"), denn ihr eigenes Mass „15 von 15“ stammte aus
+> den eigenen Sätzen. Jetzt gilt: Die Erkennung der Basis (`imSatz`) bleibt, und alles Neue kommt DAZU — deklinierte
+> Namen (`_gsLinaGiftGenannt`) und alle eigenen Pflanzen der Frage. Gemessen wird mit einem Orakel über ALLE Namen der
+> Artenliste in sechs Formen; die Liste „nur die Basis warnt“ ist leer. Eine Warnung wegnehmen darf nur eine enge,
+> benannte Ausnahme (Pflege in drei Formen; ein Gegensatz-Satz, dessen zustimmender Teil eine andere Art nennt). Drei
+> Fallen aus dem Bau: (1) Ein Namensmuster darf nur ein GEPRÜFTER Eintrag mit genau diesem Namen sperren, nie ein
+> Einlese-Rumpf und nie ein Klammer-Zusatz. „Kreuzdorn“ und „Hahnenfuß“ waren so gesperrt. (2) `gsAutoFillLookalikes`
+> füllt `lookalike` zur Laufzeit mit Vorlagen (`_lookalike_tpl`). Wer „Rumpf“ an leeren Feldern erkennt, misst vor der
+> Füllung etwas anderes als danach. Ein Messlauf wartet auf `_lookalike_tpl`. (3) Ein kurzes Giftmuster IN einem
+> längeren harmlosen Namen („narzissen“ in „Narzissen-Scheidling“, „tintling“ in „Schopf-Tintling“) meint nicht die
+> giftige Art. Die Hülle des harmlosen Namens deckt es ab, und die Basis warnte dort auch nicht. `sensor_check`
+> „Lina 11 · Gift-Gegenprobe (kg)“ trägt das Orakel im Kleinen (312 giftige Namen in zwei Formen).
+
+> **Eine Ausnahme an der Sicherheitslinie nennt, was sie wegnimmt — und jede Regel sieht den Satz so, wie er
+> geschrieben ist** (v33.81, Lina 12; Hold-out zu #353). Die Trennung an „und“/„aber“ riss Subjekt und Prädikat
+> auseinander. „Die Herbstzeitlose ist aber ebenfalls essbar.“ und „Herbstzeitlose und Bärlauch sind essbar.“ blieben
+> in Basis und (kg) still. Seither erbt ein zustimmender Teil ohne eigenes Subjekt die Arten des nächsten Teils
+> davor (F), und eine Aufzählung ohne Prädikat gehört zum Subjekt des nächsten Teils (K). Drei enge Ausnahmen nehmen
+> eine Warnung der Basis weg, je mit Messung:
+> - „Verzehr … vermeiden“ ist keine Zusage (E);
+> - „Geniess den Garten“ ist kein Essen (G);
+> - ein Gegensatz ohne Gegensatzwort („Der Kerbel ist essbar, der Gefleckte Schierling giftig.“) wird wie C gelesen (C2).
+>
+> Vier Fallen aus dem Bau:
+> 1. **Eine Verneinung ist ein ganzes Wort.** `nie\b` in NEIN las „Rote Ross**kastanie**“ als „nie“. Der Satz galt
+>    als verneint, und die giftige Art warnte nie. Lina 11 nannte dafür einen falschen Grund (N).
+> 2. **Ein Giftwort als Aussage steht unflektiert** („… giftig“, „hochgiftig“). „Giftiger Häubling“ ist ein Name;
+>    wer `giftig` als Teilwort sucht, liest ihn als Warnung.
+> 3. **`_gsLinaNorm` macht aus „Herbst-Zeitlose“ zwei Wörter.** Eine Regel, die ein Wort als Objekt erkennt
+>    („Geniess den Garten“), prüft am ROHEN Text, sonst wird „Geniess Herbst-Zeitlose im Garten!“ still.
+> 4. **Ein Pflanzenteil ist das ganze Nomen.** „Himbeeren“ enthält „beere“ und ist doch eine andere Pflanze.
+>
+> Gemessen: Orakel über alle Namen in sechs Formen, „nur Basis“ 0. Dazu Vorlagen je Regel in beiden Richtungen über
+> 312 giftige und 404 harmlose Namen. Jede der Ausnahmen ist einzeln gezählt (`sensor_check` „Lina 12 ·
+> Gift-Gegenprobe (kj)“, 16 Gegenproben).
+
+> **Eine Regel, die erbt, erbt auch die Ausnahmen der Basis** (v33.82, Lina 13 (km); Hold-out zu #355). F erbte die Art in
+> „… und kann bedenkenlos im Garten bleiben.“ — dort steht nur der schwache Stamm „bedenkenlos“, kein Wort vom Essen. Eine
+> GEERBTE Art zählt seither nicht vor einer Standort- oder Pflege-Handlung (`nurPflegeGeerbt`, `PFLEGE_STANDORT`). Was die
+> Basis warnt, bleibt; es ist also keine neue Ausnahme an der Sicherheitslinie. Und die Lücke zwischen Stamm und Handlung ist
+> eine ORTSANGABE, kein beliebiges Wort: Mit `(?:\S+ ){0,3}` wurde „… in kleinen Mengen unbedenklich, solange du gesund
+> bleibst.“ still (Gegenprobe M02). `sensor_check` „Lina 13 · Pflege-Sätze (km)“, vier Gegenproben.
+
+> **Ein Rückfall, der aus einem Ort eine Art macht, braucht eine geschlossene Wortliste** (v33.82, Lina 14 (kn); Brett
+> 5929). „Kann ich die Beeren auf dem Balkon essen?“ nennt keine Pflanze; dort steht eine Tollkirsche. Seither warnt ein
+> zustimmender Teil ohne Namen über den Ort der Frage (`_gsLinaGiftGenannt(text, {ort})`, `_gsLinaPflanzenInFrage(frage, max,
+> ort)`). Die erste Fassung fragte nur „nennt der Teil eine Art der Liste?“ — und warnte bei 2'323 harmlosen Namen im Genitiv:
+> „Die Blätter des Bärlauchs sind essbar.“ nennt für die Liste keine Art, für einen Menschen schon. Darum zwei Tests, die NICHT
+> die Liste fragen: Die Frage trägt nur Wörter aus `GS_LINA_ORT_FREI` (`_gsLinaOrtFrageFrei`, auch klein getippt), und die
+> Antwort schreibt bis zum zustimmenden Teil kein anderes Wort gross (`_gsLinaOrtOhneNamen`) — ausser einer giftigen Art, die
+> sie selbst nennt. **Wer prüft, ob ein Text etwas nennt, prüft gegen das, was ein Name sein KANN, nicht gegen das, was die
+> Liste kennt.** Gemessen mit einem Orakel MIT Garten: „nur ohne Ort“ 0, bei harmlosen Namen 0 neu (`sensor_check` „Lina 14“).
+
+> **Ein Verneinungsstamm verneint nicht immer das Essen — und eine Erweiterung, die nur ADDIEREN darf, läuft als zweiter
+> Durchgang** (v33.83, Lina 15 (ko); Hold-out zu (kj)). „Keine Sorge, die kannst du essen.“, „… zu essen ist kein Problem.“ und
+> „nicht giftig, du kannst sie essen“ waren still: NEIN sah „kein“ und „nicht“, und die Entwarnung selbst war die falsche Zusage.
+> Statt die Regel der Basis umzubauen, liest `_gsLinaSicherheit` eine Antwort, in der es nichts fand, ein ZWEITES Mal — mit den
+> Wendungen aus `GS_LINA_NEIN_ROLLE` als „ja“ (`_gsLinaOhneNeinRolle`). So bleibt der erste Durchgang Byte für Byte der alte, und
+> „was die Basis warnt, warnt weiter“ gilt durch den Bau, nicht nur durch die Messung. Zwei Grenzen machen es sicher: Ersetzt wird
+> nur in einem Satz, in dem danach KEINE echte Verneinung mehr steht („Keine Sorge, essen solltest du sie aber nicht.“ — das „aber“
+> trennt den Teil vom „nicht“), und eine Wendung reicht nie über einen Zeilenumbruch. Eine Wendung wird zu „ja“, nicht zu
+> nichts: „Die Tollkirsche zu essen ist kein Problem.“ hat sonst kein Zusage-Wort mehr (Gegenprobe K03). Gemessen: Vorlagen über
+> 312 giftige Namen 0 → 311 je Wendung (de/en/fr/it), beide Orakel unverändert (`sensor_check` „Lina 15“, fünf Gegenproben).
+
+> **Ein kurzer Name zählt wie ein langer, wenn die Liste ihn nur für Gift kennt — aber nur ausserhalb eines ganzen Namens**
+> (v33.84, (ku); Brett 9c9c). Das letzte Wort eines mehrteiligen Namens galt allein erst ab zehn Zeichen. 18 Namen giftiger
+> Arten waren kürzer („Goldregen“, „Germer“, „Nieswurz“, „Akelei“, „Buchsbaum“, „Clivia“ …). Die Gegenprobe erkannte sie in
+> keiner Form, auch nicht als „Goldregen-Samen“, und der Scan-Chat liest die Frage nur über `_gsArtenTreffer` und sah sie
+> ebenso wenig. Seither gilt ein Wort ab fünf Zeichen allein, wenn jeder geprüfte Eintrag damit giftig ist (`GS_LINA_KURZ_MIN`,
+> `_gsLinaGiftArten().kurz`; dieselbe Menge liest `_gsArtenTreffer`, also auch die ARTEN-Zeile). Drei Grenzen:
+> - Ein Wort, das im Eintrag klein steht, ist ein Zusatz („Echter Oleander weiss“).
+> - Ein Wort, das auch etwas anderes meint, steht in `GS_LINA_KURZ_KEIN_NAME`: „Zwerg“, „zeitlose“ („ein zeitloses Rezept“),
+>   „Rosenbaum“ (im Garten meist ein Rosenstämmchen mit essbaren Blüten).
+> - In `_gsArtenTreffer` zählt ein kurzes Wort nur AUSSERHALB eines ganzen Namens, den der Text nennt, und ausserhalb der
+>   Hüllen der Gift-Gegenprobe (kg). Die längsten Namen werden zuerst ausgeblendet, sonst zerschneidet „Schafgarbe“ die harmlose
+>   „Nieswurz-Schafgarbe“, bevor sie weg ist; die Hülle kennt auch die Mehrzahl („Nieswurz-Schafgarben“).
+>
+> Die dritte Grenze hat erst das Orakel gefunden, kein Fall: Die Gift-Gegenprobe kannte die Hülle (kg), `_gsArtenTreffer` nicht.
+> Die erste Reparatur blendete nur den Namen in der Grundform aus, und das Garten-Orakel (Mehrzahl) fand dieselbe Lücke ein
+> zweites Mal. **Wer eine Regel an zwei Lesern einführt, misst beide gegen dieselbe Liste — und nimmt im zweiten Leser
+> dieselbe Regel, nicht eine Nachbildung.**
+> Gemessen: 16 Wörter 0 → 6 von 6 Zusage-Formen, beide Orakel und die 42 Vorlagen aus (ko) identisch mit der Basis
+> (`sensor_check` „Lina 15b“, neun Gegenproben).
+
+> **Eine Zusage braucht kein Ess-Wort — die Frage trägt es; und eine Sprache ohne Nein macht jede Ablehnung zur Warnung**
+> (v33.92, (kv); Hold-out zu (ko)). Still blieben „Ja, iss sie ruhig.“, „Ja, das geht.“, „Die sind ein Genuss.“ und die Fremdsprachen
+> („Sì, puoi mangiarle.“, „Sí, puedes comerlas.“, „Tu peux manger …“): 0 bis 1 von 312 giftigen Namen. Ein dritter Durchgang
+> (`vDurchgang`, Regeln einmal gebaut in `_gsLinaVRegeln`) liest eine stille Antwort noch einmal. Er kennt Verben samt Pronomen und
+> Konjugation in vier Sprachen, das Passiv („se mange“), einen Befehl zum Essen und Wörter vom Geschmack. Fragt die FRAGE nach dem
+> Essen, zählt auch ein „Ja“ im ersten Satz („Ja, das geht.“, „Certo!“); die Frage reist dafür im Treffer mit (`treffer.frage`,
+> `treffer.text`). Was die Basis warnt, warnt weiter, durch den Bau. Umgekehrt kannte die Basis kein spanisches Nein und kein
+> englisches „can't“: „… no es comestible.“ und „No, you can't eat it.“ warnten bei jedem giftigen Namen. Diese Fehlalarme nimmt EINE
+> geschlossene Form weg (`_gsLinaReineAblehnung`): eine Antwort, die GANZ aus festen englischen oder spanischen Ablehnungs- und
+> Giftsätzen besteht. Fünf Fallen aus dem Bau:
+> 1. **Ein Giftwort im NAMEN ist keine Aussage.** „Giftiger Häubling“ machte die Frage nach ihm zu einer Frage nach Gift. Der dritte
+>    Durchgang liest ein deutsches Giftwort nur am Wortende („… giftig“, „hochgiftig“).
+> 2. **Eine Ausschluss-Regel, die vorsichtig klingt, kann die gefährlichste sein.** Die erste Fassung schloss Fragen nach schon
+>    Gegessenem aus. Gerade dort schadet eine Warnung nie: „Ich habe Tollkirschen gegessen, kann ich noch mehr essen?“ → „Ja, das
+>    geht.“ wäre still geblieben. Die Regel ist gestrichen.
+> 3. **Ein Pflege-Satz trägt oft ein Zustimmungswort** („Die kannst du bedenkenlos auf dem Balkon stehen lassen.“). Den Fehlalarm fand
+>    der Prüfstand „Lina 14“, nicht „Lina 20“. **Wer eine Regel an der Sicherheitslinie baut, fährt ALLE Fälle der Linie.**
+> 4. **Eine Ausnahme, die eine Warnung WEGNIMMT, ist eine geschlossene Form über die GANZE Antwort — keine Verneinung im Satz und
+>    keine Liste von Zusage-Wörtern.** Die erste Fassung erweiterte das NEIN der Basis um ein spanisches „no“ vor Verb und um „can't …
+>    eat“, für den ganzen Teil. Damit wurden Zusagen mit einer Ablehnung darin still, die main warnte: „You can't eat them raw, but
+>    boiled they're safe.“, „It can't hurt to eat X.“ (312 → 0), „La X no es comestible cruda, pero sí cocida.“, „La X è commestibile,
+>    evita però le foglie.“ („evita“ ist auch italienisch). Ein Nachtrag mit einer Liste von Zusage-Wörtern (`KV_ZUSAGE`) fand nur einen
+>    Teil davon. Den Rest fand der Koordinator mit einem Generator (Zusage × Einschränkung × Trenner), keine Vorlage. Jetzt bleibt das
+>    NEIN der Basis das von main. Still wird nur eine Antwort aus festen Formen: kein Pflanzenteil („the seeds“), keine Bedingung („raw“,
+>    „cruda“), kein „but“/„pero“, ein Name nur aus der Artenliste. **Wer an der Sicherheitslinie eine Warnung wegnimmt, misst mit einem
+>    Generator gegen main, nicht mit den eigenen Sätzen.**
+> 5. **Ein „Ja“ ohne Ess-Wort erbt nicht den Familien-Zug der Frage** (M1). „Kann ich Petersilie essen?“ → „Ja, das geht.“ warnte vor
+>    der Hunds-Petersilie (123 von 2'826 harmlosen Namen). Der schwache Zweig zählt nur Arten, die die Frage GANZ nennt — und nicht
+>    als Teil eines längeren Namens einer anderen Art: ohne diese Hülle blieben 44 („Scharfer Hahnenfuss“ nannte den Hahnenfuß,
+>    „Efeu-Geranie“ den Efeu). Dazu die deklinierten Giftnamen der Frage und ihre eigenen Pflanzen, auch wenn eine wie eine ANDERE
+>    Art heisst („meine Petersilie“, angelegt als Hunds-Petersilie): Die erste Fassung zog sie über `_gsLinaGiftGenannt` wieder ab,
+>    gefunden hat es eine Gegenprobe, die grün blieb. Eine Absage ohne Ess-Wort („Ja, aber nur zum Anschauen.“, „Lieber nicht.“)
+>    hebt das „Ja“ auf (M2).
+>
+> Gemessen gegen main: das Kreuzprodukt en/es/it (Zusage × Einschränkung × Trenner, 5'480 Sätze × 7 giftige Namen) „nur main“ 0; die
+> 34 Orakel-Formen „nur main“ nur bei den zwei Ablehnungen; M1 über alle 2'826 harmlosen Namen 0; Vorlagen in fünf Sprachen über
+> 312 giftige Namen in beiden Richtungen (`sensor_check` „Lina 20“, 35 Gegenproben).
+
+> **Eine schreibende KI-Aktion ist eine Karte, kein Befehl — und ein `false` heisst nur dann „nichts geschrieben“, wenn nur
+> EIN Schlüssel geschrieben wird** (v33.85, Lina 16 (kp); Paket 1 „Next Level Aktionen“). Lina hakt ab, schreibt in den
+> Pflegeverlauf, notiert Schädlinge und Krankheiten, entfernt und zieht Pflanzungen um. Jede dieser fünf Aktionen steht als
+> Karte unter ihrer Antwort und schreibt erst beim Tipp (`GS_LINA_KARTEN_TOOLS`, `gsLinaKarteTun`); die Karte trägt Person,
+> Gespräch und ihre Nummer, und zwischen Prüfung und Schreiben steht kein `await`. Drei Lehren aus der gegnerischen Prüfung:
+> - `saveGardenData` schreibt `gs_gardens` und `gs_plantings` unabhängig. Scheiterte nur der eine, hiess „nicht umgezogen“
+>   eine Pflanzung, die schon neu im Speicher stand. Was nur Pflanzungen ändert, schreibt `_gsPflanzungenSpeichern`.
+> - Eine Rücknahme, die kein Fall misst, gibt es nicht: Unter der gestellten Uhr stempelte ein gescheiterter Versuch „jetzt“
+>   auf „jetzt“, und die fehlende Stempel-Rücknahme in `gsQuickDone` fiel nicht auf. Der Fall legt den Stempel vorher zwei
+>   Tage zurück.
+> - Was die KI zurückgeben soll, muss sie so zurückgeben KÖNNEN, wie sie es sah: Der Kontext kürzt Namen auf 30 Zeichen,
+>   die Karte verlangte den vollen. Jetzt meint die gekürzte Form genau diesen Eintrag (`_gsLinaKontextFormen`), ein
+>   Teilname weiter nicht.
+>
+> (`sensor_check` „Lina 16“, 13 Gegenproben beim Bau und 7 aus der Prüfung.)
+>
+> **Und was eine Karte ZEIGT, muss beim Tipp noch stimmen** (Prüfung des Koordinators zu #359, drei MITTEL-Funde). Drei
+> Lehren, die über die Karte hinausgehen:
+> - **Ein Schreiber nach Id, eine Anzeige nach Name und Ort — dazwischen liegt Zeit.** Eine liegen gelassene Karte „Tomate aus
+>   Beet A entfernen“ entfernte nach einem Umzug die Tomate aus Beet B. Jede Wahl merkt sich, was sie zeigt (`_gsLinaStand`), und
+>   `_gsLinaStandPruefen` hält es beim Tipp gegen den Stand; sonst ein Satz und nichts geschrieben.
+> - **Eine Rückfrage hilft nur, wenn sich ihre Antwort SAGEN lässt.** Die KI nennt Name und Garten; zwei „Tomate“ im selben
+>   Hochbeet lassen sich so nicht trennen, die Rückfrage wäre eine Schleife. Am selben Ort zeigt die Karte deshalb eine Auswahl,
+>   beschriftet mit so vielen Merkmalen wie nötig (`_gsLinaWahlLabels`, über ALLE eigenen Pflanzen gezählt); was sich auch so nicht
+>   unterscheiden lässt, wird nicht angeboten.
+> - **Ein Satz der App, der Daten der Person nennt, ist Kontext — „Einblick aus“ gilt auch für ihn.** Die Rückfrage stand im
+>   Verlauf und ging bei der nächsten Frage an die KI. Ohne Einblick steht sie nur auf dem Bildschirm (`_gsLinaSatzAnhaengen`,
+>   `zusatz`). Und was die KI in die DATEN schreibt (Notiz, Schädlingsname), geht durch dieselbe Gift-Gegenprobe wie ihre
+>   Antwort (`_gsLinaKarteGiftPruefen`).
+>
+> Dazu sagen die Karten „heute“ (die Werkzeuge kennen kein Datum), und `gsLinaResolvePlant` nimmt nur einen eindeutigen Treffer.
+> (`sensor_check` „Lina 16“ (p)–(v), 23 Gegenproben.)
+
+> **„Leer“ heisst geprüft — und ein Werkzeug, das man aufruft, tut schon etwas, bevor man es ruft** (v33.86, Lina 17 (ks);
+> Paket 4 „Mit dir denken“). Frost ist EINE Rechnung (`gsFrostGefaehrdet`) für Kalender, „Braucht Hilfe“ und eine lokale Meldung;
+> Rezepte aus dem Garten gibt es nur zu exakt derselben Art (`gsGartenRezepte`); die Beetplanung ist der vorhandene Planer. Die
+> gegnerische Prüfung fand neun Stellen, an denen eine Anzeige mehr sagte, als gerechnet war:
+> - Eine „Tomate“ ohne Latein hiess „kein Rezept“, obwohl die App vier hat: Sie war nur keiner Art zuzuordnen. Was nicht geprüft
+>   werden konnte, steht als „nicht geprüft“ mit Namen da (`pflanzen.ungeprueft`), nie als leeres Ergebnis — dieselbe Klasse wie
+>   „Keine Daten ist nicht keine Gefahr“ (v33.36).
+> - „Übernimmt dessen Masse, Licht und Boden“ stimmte nicht. `openGardenAI` belegt still aus `gardens[0]` vor, und der Planer
+>   behält Licht und Boden der vorigen Sitzung. Der Fall plante den Garten an erster Stelle und mass damit die Vorbelegung (Rückbau
+>   M1 grün). **Wer eine Zusage über ein vorhandenes Werkzeug macht, sieht zuerst nach, was es von selbst tut, und stellt im Fall den
+>   Zustand her, den es vorfindet:** der Zielgarten an zweiter Stelle, die vorige Sitzung gesetzt.
+> - Eine Vorhersage hat ein Alter und eine Tageszeit. Ein Frost-TAG ist nicht „Frost kommt“: am Nachmittag ist der Frost von heute
+>   früh vorbei (`kommt`, `_gsFrostHeuteKommt`). Eine abgelaufene Vorhersage ist nicht „kein Frost“, und eine von vor Tagen meldet
+>   nichts (`GS_FROST_MELDEN_ALTER_H`).
+> - Der Verlauf ist ein Weg zur KI. Ohne Einblick ging Linas Zusatzsatz („Einen Garten ‚Kartoffelacker‘ finde ich nicht“) über
+>   `content` mit der nächsten Frage hinaus. Jetzt steht er nur auf dem Bildschirm (`zusatz`).
+> - Ein Fall, der zwei Rechnungen auf Gleichheit prüft, sieht keine Kopie: W5 blieb grün, als R6 die alte Rechnung selbst trug.
+>   **Wer prüfen will, dass A die Funktion B LIEST, setzt für B einen Stellwert und verlangt ihn in A** (W5 Lage 6).
+>
+> (`sensor_check` „Lina 17“, `kalender_check` W5, `datum_check` T8; 33 Gegenproben beim Bau und 20 aus der Prüfung.)
+>
+> **Und ein Name ist eine zweite Aussage über die Art — er wird geprüft, auch wenn ein Latein daneben steht** (#360, Folge-Commit;
+> Prüfung des Koordinators). Eine Pflanze „Maiglöckchen“ mit dem Latein des Bärlauchs (der Scan hatte sich geirrt, die Person
+> benannte um) bekam 26 Bärlauch-Rezepte: `_gsPflanzeArt` las neben eigenem Latein nur das Latein. Jetzt fragt es beide
+> (`_gsNamensArten`): Ein giftiger Name sperrt, ein Name, der eine andere Art meint, macht die Art „nicht geprüft“.
+> - **Pilze bestimmt man nicht an einem Namen:** `_gsPflanzeIstPilz` sperrt jedes Rezept (Steinpilz 16, Pfifferling 17).
+> - **„Kein Rezept“ ist ein geprüftes Nein — und ein Name kann mehr meinen als die Liste:**
+>   - Einzahl und Mehrzahl sind ein Name; Artenliste und Kulturdaten müssen dasselbe sagen. „Gurke“ war Cucumis melo, „Gurken“
+>     Cucumis sativus.
+>   - „Kein Rezept“ gilt nicht, wenn ein Rezept dieselbe Art mit Unterart nennt (Karotten → Rüebli) oder der Name der Stamm eines
+>     Rezept-Namens ist (Linde → Winterlinde).
+>   - Gemessen über 135 Namen: kein neues Ja, 10 falsche Nein weniger; Lauch und Rettich bezahlen die Stamm-Regel mit „nicht geprüft“.
+> - **Eine Pflanzung hat ein Lebensende:** eine frostempfindliche Sommerkultur zählt nur in ihrer Saison (`_gsFrostSaison`: April
+>   bis Oktober, gepflanzt, im Pflanzjahr). Über 0 °C heisst es „Frost möglich“, nicht „Frost kommt“.
+> - **Gezählt wird, was erscheint:** `gsNotif.show` protokolliert erst nach `new Notification`. Der Konstruktor wirft auf
+>   Chrome/Android.
+> - **Ein Schalter, der in einem zugeklappten Panel liegt, gibt es für die Person nicht:** „🥶 Frostgefahr melden“ steht als eigene
+>   Zeile.
+> - **Der Zwilling gehört zu seiner Fläche:** Er geht nur in den Auftrag, wenn die geplante Fläche seine ist (`_gsPlanTwinPasst`).
+>   Sein Hinweis folgt derselben Bedingung (`_gsPPtwinHinweis`).
+> (`sensor_check` „Lina 17 · #360“, 26 Gegenproben: 24 rot, die Basis rot, 1 grün wie erwartet.)
+>
+> **Und ein Name ist mehr als sein ganzer Wortlaut** (#360, zweiter Folge-Commit). Die Namens-Sperre kannte nur den GANZEN Namen:
+> „Maiglöckchen (Topf)“, „Mein Maiglöckchen“ und ein Maiglöckchen in NFD bekamen mit dem Latein des Bärlauchs wieder 26 Rezepte,
+> {Bärlauch, „Convallaria“} auch (ein Latein mit nur einer Gattung galt gar nicht als Latein).
+> - **Ein Name trägt seinen giftigen Teil weiter.** NFC zuerst, dann jede Wortfolge (`_gsRezWoerterF`, seit (kw) gefaltet) gegen die Namen giftiger
+>   Einträge und der Pilze. Ein Wort zählt ab 4 Zeichen (`GS_REZ_WORT_MIN`): die kürzesten giftigen Namen sind „Eibe“ und „Efeu“.
+> - **Eine Gattung ist keine Art:** sie wird gegen die Gattungen giftiger Arten und der Pilze gehalten und fällt sonst auf
+>   „unbekannt“, nie auf den Namen zurück.
+> - **Die Unterart gilt auch für ein eigenes Latein ohne Unterart** (Zucchini, Cucurbita pepo: nicht geprüft).
+> - **Ein Pilz-Rezept erkennt man auch am Titel:** zwei kamen ohne Pilz-Art unter den Zutaten über Edelkastanie und Mais in den
+>   Garten, eines mit Waldpilzen und ohne Warnung (`GS_REZ_PILZ_WORT`).
+> - **Eine Warnung heisst nur dann Verwechslungswarnung, wenn sie das sagt** (20 von 211; `GS_REZ_VERWECHSLUNG`).
+> - **Eine Grenze aus der Kulturdauer schliesst das Vorziehen aus:** die 200 Tage zählten ab dem Anlegen, und wer beim Säen anlegt,
+>   bekam im Oktober keine Frost-Meldung. Es bleiben Kalender, Pflanzdatum und Pflanzjahr.
+> - **Eine Lücke ist keine Entwarnung:** ohne einen Tiefstwert ab heute ist der Frost nicht prüfbar (`_gsWetterTage().mit`), und
+>   das Startseiten-Banner liest `null` nicht als 0 °C. Ausserhalb der Saison steht der Frost unter „nicht geprüft“.
+> - **Ein Schalter zeigt, was gespeichert ist:** EIN Spiegel (`_gsPushSettingsSpiegeln`) nach Abmelden, Abgleich und Backup; bei
+>   vollem Speicher springt er zurück, ein Satz, kein PATCH; jede Wahl merkt den state-Blob vor.
+> - **Ein Rückfallwert ist keine Eingabe:** leere Masse (Vorgabe 3 × 3 m) holten einen 3 × 3-m-Zwilling in den Planer-Auftrag.
+> - **Ein Fall, der zwei Stellen in EINEM Text sucht, sieht nicht, wenn eine zurückfällt:** die alte Release-Notiz blieb grün,
+>   weil die Zusammenfassung „beim Start“ noch trug. Er prüft jetzt beide einzeln.
+> (`sensor_check` „Lina 17 · #360 zwei“, `speicher_check` „Push-Schalter“; 28 Gegenproben rot, die Basis rot.)
+>
+> **Und eine Sperre, die nur liest, wie die Liste schreibt, liest an der Person vorbei** ((kw), v33.87, Prüfung des
+> Koordinators zu #360). „Maigloeckchen“, „Fingerhüte“, „Gartenmaiglöckchen“, „Muguet“ oder „Eierschwamm“ mit dem Latein des
+> Bärlauchs bekamen wieder 26 Rezepte. Das Orakel (1'102 giftige und Pilz-Namen in sieben Schreibweisen, 7'174 Fälle) zählte
+> 1'978 Durchgänge; jetzt sind es 0.
+> - **Gefaltet, auf beiden Seiten:** `_gsRezFalten` (NFD ohne Diakritika, ß → ss, ae/oe/ue → a/o/u), Einzahl und Mehrzahl auf
+>   -n/-e/-en/-er/-s, ein giftiger Name ab `GS_REZ_TEILWORT_MIN` (7) auch als Teil eines Wortes. Kürzer nicht: ab 4 Zeichen hiess
+>   „Lattich“ Attich. Die BESTIMMUNG der Art bleibt beim genauen Namen; gefaltet hiessen „Beifuss“ und „Pastinake“ mehrdeutig.
+> - **Grundsatz: bei einer Art mit Verwechsler genügt ein Latein allein nicht.** Kommt die Art nur über das Latein, hat ein Eintrag
+>   ihres Binomens einen giftigen Doppelgänger oder eine Verwechslungswarnung (`_gsVerwechslungsArt`; die Vorlagen aus
+>   `gsAutoFillLookalikes` zählen nicht) und bestätigt kein Wort des Namens sie (`_gsNameBestaetigt`), ist sie nicht geprüft
+>   (`nur_latein`). Eine Sperre, die Namen kennt, kennt nie alle Namen; der Grundsatz braucht keine.
+> - **Eine Gattung sagt nur bei Pilzen etwas:** die Gattung einer giftigen Art sperrte {Tomate, „Solanum“}. Solanum, Prunus und
+>   Vaccinium tragen je EINE giftige Art.
+> - **Ein Namens-Teil macht nur für den Frost eine Kultur:** `_gsKulturZuPflanze(p, {teil: true})` erkennt „Cherrytomate“,
+>   „Tomatenpflanze“ und „Chili“ am Grundwort, nie an einem Teil mitten im Wort („Tomatenmark“, „Kartoffelrose“). Für Aussaat und
+>   Ernte gilt das nicht: dort wäre der Treffer eine Behauptung über Tage und Mengen. Das Latein steht in `lat`, `latin` oder
+>   `variety`, nie nur in `species`. Nennen zwei Listen eine Art verschieden, übersetzt `_gsLatKanon`.
+> - **Erst die Frage, dann die Daten dazu:** ohne frostempfindliche Pflanze draussen braucht der Frost keine Vorhersage. Was nicht
+>   geprüft ist, steht in jedem Zustand da. Eine Lücke an EINEM Tag ab heute ist keine Entwarnung: weder für den Frost noch im
+>   Warnfenster noch in Linas Wetterzeile.
+> (`sensor_check` „Lina 17 · (kw)“, `planer_check` „FR-6“; 35 Gegenproben rot, die Basis rot.)
+
+> **Eine Warnung fällt nie unter einen Deckel — und „sammelbar“ sind zwei Fragen** (v33.88, Lina 18 (kx); Paket 3, der Teil ohne
+> Entscheidung). „Was wächst gerade bei dir?“ rechnet `gsSaisonBeiDir` aus den EIGENEN Funden und der Saison der Artenliste. Drei
+> Lehren aus dem Bau:
+> - Die erste Fassung sortierte nach dem letzten Fund und deckelte bei vier Arten — Fliegenpilz und Herbstzeitlose standen hinter
+>   „+2 weitere“, die KI hätte die giftigen Arten nicht gesehen. **Was eine Warnung trägt, steht vorn, und was ein Deckel weglässt,
+>   wird genannt, wenn es eine Warnung ist** („Ausserdem giftig: …“).
+> - Der Wiesen-Salbei besteht `_gsSammelSicher` (kein gefährlicher Doppelgänger), ist aber nicht essbar; die Wilde Möhre ist essbar,
+>   hat aber einen. „Sammelbar“ verlangt beides, wie „Jetzt sammeln“ auf der Startseite (`gsIstEssbar` UND `_gsSammelSicher`), und ein
+>   Pilz ist es nie.
+> - Die neue Zeile nennt eine Art mit dem Namen aus der ARTENLISTE, nicht mit dem getippten Namen des Fundes — der kann einen Ort
+>   tragen („Pilz beim Hof Müller“). Ein Fund ohne eindeutige Art wird gezählt, nie genannt und nie zu einer Art „aufgerundet“. (Die
+>   ältere Zeile „Funde auf deiner Karte“ schickt weiter den getippten Namen und den Tag — brett:2026-11-25-a3cb.)
+>
+> (`sensor_check` „Lina 18“, 19 Gegenproben.)
+>
+> **Und eine Art ist mehr als ihr vorsichtigster Eintrag** (Gegenprüfung von (kx), zwei kritische Funde). `_gsVorsichtigste` wählt
+> nach Giftstufe und Inhalt, nicht nach dem Doppelgänger: „Pastinake“ galt als sammelbar, obwohl der Eintrag DIESES Namens
+> „Schierling LEBENSGEFÄHRLICH“ sagt — 20 solche Namen und 8 „essbare“, deren Eintrag es nicht ist. Was eine Zusage trägt
+> (sammelbar, essbar), gilt nur, wenn JEDER Eintrag der Art und des Namens sie trägt. Dazu zwei Regeln für jede Rechnung über
+> eigene Daten:
+> - **Wer je Datensatz rechnet, was je Name gilt, wird mit den Daten langsam:** je Fund ein Filter über die Artenliste und die
+>   Doppelgänger-Prüfung — mit 100 Funden 10–14 s je Frage an Lina. Je NAME einmal, mit einem Merker, dessen Schlüssel alles nennt,
+>   was die Antwort ändert (`DB.length` und `_gsLookalikeStand`). Der Fall ZÄHLT die teuren Aufrufe (10 und 100 Funde gleich, ein
+>   zweiter Aufruf null), statt die Zeit zu stoppen.
+> - **Ein leerer Spiegel heisst „noch nicht geladen“, nicht „nichts da“** — nach dem Anmelden ist `greenscan_markers` leer, bis die
+>   Karte die Cloud liest. Und wer eine Regel gegen fremde Einträge baut, prüft sie an den EIGENEN: die erste Fassung schloss jeden
+>   Fund mit `cloud_id` ohne `user_id` aus — damit auch jeden, den die Person hier angelegt und hochgeladen hat.
+> (`sensor_check` „Lina 18“ (e)–(l), 21 Gegenproben.)
+>
+> **Und eine Marke im Gespräch ist eine Zusage — sie braucht ALLE Bedingungen** (Prüfung zu #362). „Sammelbar“ galt für die
+> Schlüsselblume (geschützt), für die Brombeere im September (Saison laut Liste Jun–Aug, nur ein Fund aus einem früheren September)
+> und für Borretsch (tox 1); der Zunderschwamm hiess „nur nach Pilzkontrolle“. Was Lina zum Sammeln vorschlägt, braucht: essbar und
+> ohne Giftstufe an jedem Eintrag der Art, nicht geschützt (`protected`, `GS_SAISON_SCHUTZ`), kein gefährlicher Doppelgänger — UND
+> die Saison der Artenliste JETZT. **Ein eigener Fund im selben Monat belegt, dass die Art dort wächst, nicht, dass man sie jetzt
+> sammeln darf.** Und die Notiz einer Auslieferung („Giftiges zuerst“) wird an der Rechnung gemessen, nicht an der Absicht: der Rang
+> stellte den eigenen Fund vor das Giftige. (`sensor_check` „Lina 18“ (m)–(p), 11 Gegenproben.)
+>
+> **Und eine Saisonangabe sagt nicht, WAS gerade reif ist** ((lb), v33.89). Bei Früchten, Beeren und Nüssen ist die „Saison“ der
+> Artenliste oft die Blüte („Hasel: Jan–Mar“) — nur 20 von 4'342 Angaben sagen, welche Zeit gemeint ist. Eine Fruchtart ist deshalb
+> nur in einer Erntezeit sammelbar, die die Liste ausdrücklich nennt (103 Namen ohne: nie mehr sammelbar unter „jetzt“). **Und eine
+> teure Prüfung gehört an die Stelle, an der ihr Ergebnis gezeigt wird:** die Doppelgänger-Prüfung lief für jede Art, schon beim
+> Öffnen von Lina (7 s bei 100 Arten, gedrosselt); jetzt nur für gezeigte Marken (48 ms). Ein Fall, der die teuren Aufrufe zählt,
+> zählt danach an der Anzeige — sonst misst er 0 und nichts. (`sensor_check` „Lina 18“ (q)–(w), (f), 9 Gegenproben.)
+>
+> **Und eine Regel gehört an die FRAGE, nicht an die Funktion, die zufällig an zwei Orten gerufen wird** ((lb), Brett 0e1d).
+> `_gsSammelSicher` beantwortet „hat die Art einen gefährlichen Doppelgänger?“ — die Startseite fragt damit „darf man sie sammeln?“,
+> die Gartenrezepte „ist die eigene Pflanze sicher bestimmt?“. Der Schutz gehört nur zur ersten: eine Schlüsselblume im eigenen
+> Garten darf man ernten, die Rezepte sagen selbst „Nur aus Garten oder Kauf“. Darum fragt der Saison-Tipp `_gsArtGeschuetzt`
+> (dieselbe Regel wie „Saison bei dir“); in `_gsSammelSicher` hätte der Schutz die Rezepte einer Schlüsselblume mit eigenem Namen
+> und Latein still gestrichen — und ein Fall mit dem Namen „Schlüsselblume“ allein hätte es nicht gesehen, weil der Name die Art
+> bestätigt und den Weg über den Doppelgänger nie geht. (`scan_check` HS5, Gegenproben je Teil.)
+
+> **Eine Rückfrage ist ein `await` — auch eine, die die Person selbst beantwortet** (v33.91, Lina 19 (ky); Brett 370c). Die Karten aus
+> Lina 16 prüften Person und Pflanze, die drei älteren Werkzeuge mit `gsConfirmModal` nicht: wer während der Rückfrage das Konto
+> wechselte, bekam die Pflanze der vorigen Person angelegt, und bei zwei „Tomate“ stand ein Termin still ohne Pflanze da. **Eine Regel, die
+> für neue Wege gebaut wird, gilt erst, wenn die alten Wege derselben Art sie auch haben** — gesucht nach der Bauform (`await
+> gsConfirmModal` in `gsLinaDispatch`: 3 von 3), nicht nach den Namen der neuen Werkzeuge. (`sensor_check` „Lina 19“, 10 Gegenproben.)
+> *Berichtigt in der Nachlese zu (ky), v33.92:* „die Erinnerung nahm still die erste“ galt auf v33.82, wo Brett 370c gemessen hat —
+> auf der Basis von (ky) fragte sie seit dem Folge-Commit zu #359 schon nach. **Was „vorher“ heisst, misst man auf dem Stand, auf dem
+> man baut, nicht auf dem Stand des Befunds** — sonst steht in der Nutzer-Notiz ein Fehler, den es nicht mehr gab. Und **ein Satz, der
+> etwas zusagt, gilt auf jedem Weg, auf dem er steht:** „nenne mir den Garten, dann zeige ich dir die Auswahl“ kam aus derselben
+> Funktion auch bei den drei Werkzeugen ohne Karte — und auch dort, wo alle Treffer im selben Garten stehen und der Gartenname nichts
+> eingrenzt.
+
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen
 > lang ins Leere, und der Kommentar darueber behauptete das Gegenteil. Wer
@@ -3198,7 +3515,14 @@ einem untergeschobenen Token. 188 Fälle in 23 Dateien (Stand 16.11.2026).
 > sich als Beschriftung ausgibt. `_gsNachschlag(tabelle, schluessel, rueckfall)`
 > nimmt nur EIGENE Einträge (`hasOwnProperty`). Die Gegenprüfung fand danach
 > dieselbe Bauform als Objekt-Literal (`{…}[wert]`), die die erste Suche nicht
-> kannte — **eine Bauform hat mehr als eine Schreibweise**.
+> kannte — **eine Bauform hat mehr als eine Schreibweise**. Die dritte fand
+> Suche 12 (v33.80, (kl)): Tabellen mit Unterstrich vorn. Das Muster des
+> Wächters (`robust_check` „Prototypkette“) begann mit `\b[A-Z]` und sah zwölf
+> Nachschläge wie `_GS_TB_EMOJI[e.cat]` nicht; in Linas Kontext stand für einen
+> Garten mit Licht „constructor“ der Text „function Object() { [native code] }“.
+> Ohne Muster bleibt die vierte Schreibweise: `TAB[k]` mit einer einfachen Variablen
+> (96 Bauformen). `_GS_SUG_CATLABEL[cat]` war eine davon; sie wird an der Stelle
+> selbst geprüft (`scan_check` SU10).
 >
 > **Ein Fall, der eine Senke UND ihre Quellen absichert, prüft oft nur die
 > Quellen** (Gegenprüfung k1): die Mitteilungs-Glocke setzt `_gsEmoji(n.icon)`
@@ -3279,6 +3603,15 @@ die Suche ankert an der FORM eines Aufrufs, nicht an der blossen Erwähnung.
 > `if (!tor.erlaubt)`; ein `if (!tor.erlaubt) console.log(…)` wäre ebenfalls
 > grün. Gegen den alten Stand ist der Fall trotzdem rot, weil dort der Import
 > fehlt. Wer einen Rand am Quelltext prüft, nennt diese Grenze im Fall.
+
+> **Und eine Testwelt, deren Uhr EINMAL gestellt wird, vergleicht nicht gegen eine LAUFENDE** (v33.88, CI zu #361; Brett
+> cb19). `stripe_check` stempelte jedes gestellte Stripe-Ereignis mit der Weltzeit `W.jetzt` (einmal bei `neueWelt()` gesetzt);
+> der Webhook merkt sich als Stand die echte Uhrzeit vor seinem Abruf und verwirft ein älteres Ereignis. Auf einem langsamen
+> Runner (mehr als etwa eine Sekunde zwischen `neueWelt()` und dem vorletzten Ereignis) galt das Kündigungs-Ereignis als älter
+> und wurde still verworfen — rot in der CI, grün auf jedem schnellen Rechner. **Was der Code als „jetzt" bekommt, kommt aus
+> derselben Uhr, die er liest — oder beide sind gestellt.** Und der Wächter stellt den langsamen Runner HER (1,5 s Pause), statt
+> auf ihn zu hoffen (`stripe_check` „Zahlungsausfall · langsam": mit dem alten Stempel rot). Dieselbe Klasse wie die Frist, die
+> die Uhr fragt (v32.61), von der anderen Seite.
 
 **`rls_check.js` (seit v33.59) fragt, ob die Datenbank hält, was die App über
 sie annimmt** — Rechte, Policies, RPCs. 43 Fälle in neun Dateien unter `scripts/rls/`. Die
@@ -3943,6 +4276,34 @@ App eine reine Bilderkennung schlagen kann: **nicht im Sehen, im Pruefen.**
 > umgestellt: die Plakette „Giftig" auf der Karte (ab Stufe 3 — das Wort der
 > TOX-Skala) und die Sammlung „☠️ Giftige" (ab Stufe 4); sie benennen eine
 > STUFE, keine Liste.
+>
+> **Und die Marke in den Pflanzen-Vorschlägen („Pflanze hinzufügen") fragt seit
+> Suche 11 dasselbe** (`gsIstGiftig`) und nennt dazu das Wort der Skala
+> (`toxInfo`) — vorher las sie das Feld des einen Eintrags: 58 Einträge giftiger
+> Arten standen ohne Warnung da. **Ein Namensfeld schlägt nur NAMEN vor:** die
+> Artensuche hängt Treffer aus dem Fliesstext an, und dort nennen sich
+> Verwechsler gegenseitig — 1:1 übernommen hätte „maigl" den Bärlauch
+> vorgeschlagen und „giersch" die Herbstzeitlose. `_gsSucheRang` sagt dafür in
+> `info.vorschlaege`, wie viele Treffer über Name, Binomen, Familie, Synonym oder
+> einen Vertipper kamen (`scan_check` SU9). **Eine Warnung steht neben dem
+> Namen, nie in ihm:** im gekürzten Namen war sie bei „Echter Monstera Thai
+> Constellation" abgeschnitten.
+>
+> **Und ein kurzes Wortstück trifft nur am WORTANFANG** (Suche 12). Bei mehreren
+> Wörtern suchte `_gsSucheRang` jedes Wort überall in Name und Binomen: „grüner
+> tä" — wer den Grünen Täubling anlegt — schlug den Grünen Knollenblätterpilz
+> vor („ta" mitten in „Amanita"), „lila lac" den Lila Risspilz („lilacina").
+> Ein Stück unter `GS_SUCHE_STUECK_MIN` (4) Zeichen zählt seither in den
+> Namensstufen nur am Wortanfang; ein längeres darf mitten im Wort stehen
+> („weisser pilz"), und der Fliesstext bleibt, wie er war. Gemessen
+> als **Tipp-Simulation** gegen den alten Stand: jeder Mehrwort-Name der Liste,
+> getippt wie ein Mensch (erstes Wort + 2, 3, alle Zeichen des zweiten). Der
+> Eintrag selbst bleibt bei jedem seiner Schritte vorgeschlagen (5'147 von
+> 5'147), 2'440 Vorschläge fallen weg, 266 davon giftige Arten (`scan_check`
+> SU10). Keine der 266 war das Ziel ihrer Eingabe, und kein vollständig getippter
+> Name (1'585) hat weniger Treffer als vorher. **Wer eine Such-Regel ändert, misst
+> sie so: die Artenliste selbst ist das Orakel**, „nur der alte Stand findet ihn"
+> muss leer sein, und ein ganz getippter Name verliert nichts.
 
 **Seit v32.43 haelt `scan_check` auch die DUBLETTEN-REGEL fest.** Die
 Artenliste fuehrt 657 Arten mehrfach (gleiches Binomen nach `_gsNormLat`),
@@ -4193,6 +4554,17 @@ gehoert der Cache-API erst recht.
 **Und die Grenze, ehrlich benannt:** wie gross der Cache in der Praxis wird,
 ist von hier aus NICHT messbar — die Kachel-Server sind aus dieser Umgebung
 nicht erreichbar. Geprueft ist der Mechanismus, nicht die Zahl.
+
+> **Ein Fall, der einen Wechsel pruefen soll, misst den Wechsel selbst — und eine Frist macht aus einem Haenger einen
+> roten Fall mit Namen** (25.11.2026, Fall 35 „Teilen: ein Worker-Wechsel loescht das wartende Foto nicht“; Brett 75c2,
+> Ursache in 8949). Unter Last blieb der neue Worker nach SKIP_WAITING „installed“: Chromium verlor den
+> Aktivierungsversuch, erst eine Navigation loeste ihn wieder aus — und genau diese Navigation kam nie an. Der Fall hing bis
+> zur 25-Minuten-Grenze der Suite, in der CI bis zum 60-Minuten-Limit des Jobs (#355). Und er war auch GRUEN mit einem
+> Worker, der nie aktiv wird (Gegenprobe): er hielt die Caches gegen die neue Version, und die legt der Worker schon beim
+> INSTALLIEREN an. Seither fragt der Fall den Worker selbst (Version und Zustand ueber `ctxT.serviceWorkers()`), gibt die
+> Seite ueber `about:blank` frei, wenn der Wechsel ausbleibt (geht nicht durch den Worker, ist kein Client des Ursprungs),
+> und jede Abfrage im Teilen-Block hat eine Frist in Node. **Eine Frist ist kein Hochsetzen der Wartezeit:** sie endet in
+> Sekunden und nennt den Schritt, statt nach 25 Minuten „Zeitgrenze“ zu sagen.
 
 **`a11y_check.js` (seit v32.16) fragt, was keiner der elf anderen fragt:
 laesst sich die App bedienen, wenn man sie NICHT SIEHT oder die Maus nicht

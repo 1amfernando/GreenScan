@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-cd10",
+  "art": "abschluss",
+  "datum": "2026-12-01",
+  "zeit": "12:40:52",
+  "von": "sitzung/lokal/kw-stripe",
+  "stand": "v33.87",
+  "titel": "erledigt: stripe_check: ein Prüfstand, dessen Uhr einmal gestellt wird, vergleicht gegen eine laufende — CI zu #361 rot im Fall „Zahlungsausfall“",
+  "ergebnis": "erledigt",
+  "wohin": "v33.88 ((kx)): scripts/stripe_check.js — ereignis() stempelt die echte Sekunde; Wächter „Zahlungsausfall · langsam“",
+  "geschwister": "gesucht: grep -rnE 'created: *W\\.jetzt|Math\\.floor\\(Date\\.now\\(\\) / 1000\\)' scripts/ → zwei weitere Ereignis-Fabriken (scripts/edge/10_stripe.js, scripts/edge/70_reste.js) stempeln schon die echte Sekunde, ihre ausdrücklichen Zeiten kommen aus dem gemessenen Stand (sek = floor(stand / 1000)) — kein Geschwister.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-cb19"
+    }
+  ]
+}

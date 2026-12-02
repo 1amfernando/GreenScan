@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-01-0a4f",
+  "art": "antwort",
+  "datum": "2026-12-01",
+  "zeit": "11:28:53",
+  "von": "sitzung/lokal/kw",
+  "stand": "v33.86",
+  "titel": "Antwort auf: Sollen Gartenrezepte zu einer Art mit giftigem Doppelgänger (Bärlauch — Herbstzeitlose, Maiglöckchen) erst nach einer Bestätigung „sicher bestimmt“ e…",
+  "text": "Nachtrag ((kw), v33.87): Linas Zeile trägt die Verwechslungswarnung jetzt wörtlich (60 Zeichen, „(Verwechslungswarnung: „⚠️ Verwechslung mit Herbstzeitlose …“)“), und eine Art mit Verwechsler, die nur über das Latein kommt, ohne dass ein Wort des Namens sie bestätigt, ist „nicht geprüft“ (nur_latein). Die Frage selbst — Rezepte erst nach einer Bestätigung „sicher bestimmt“ — bleibt Fernandos Entscheidung.",
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-11-25-12f1"
+    },
+    {
+      "art": "baut_auf",
+      "id": "2026-11-25-12f1"
+    }
+  ]
+}

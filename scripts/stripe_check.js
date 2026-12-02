@@ -589,8 +589,14 @@ function abo(o) {
   return s;
 }
 let ereignisNr = 0;
+// Ein gestelltes Ereignis entsteht JETZT, in der echten Sekunde (nie vor der Weltzeit) — wie bei Stripe nach dem letzten Abruf. Der Webhook merkt sich
+// als Stand die echte Uhrzeit vor dem Abruf (gs_stripe_stand) und verwirft ein aelteres Ereignis (ereignisIstNeuer). Mit
+// `created: W.jetzt` (der Weltzeit, EINMAL bei neueWelt gesetzt) galt auf einem langsamen Runner ein spaeteres Ereignis als aelter:
+// CI zu #361 (01.12.2026) rot im Fall „Zahlungsausfall" — das Kuendigungs-Ereignis wurde verworfen, das Abo blieb past_due/pro.
+// W.jetzt bleibt die Zeit der Perioden; ein Fall, der `created` selbst setzt (das alte Ereignis mit W.jetzt − 3600), behaelt sie.
+// Der Fall „Zahlungsausfall · langsam" stellt den langsamen Runner her.
 function ereignis(typ, objekt, o) {
-  return Object.assign({ id: 'evt_' + (++ereignisNr), object: 'event', api_version: '2024-12-18.acacia', created: W.jetzt, livemode: false, type: typ, data: { object: klon(objekt) } }, o || {});
+  return Object.assign({ id: 'evt_' + (++ereignisNr), object: 'event', api_version: '2024-12-18.acacia', created: Math.max(W.jetzt, Math.floor(Date.now() / 1000)), livemode: false, type: typ, data: { object: klon(objekt) } }, o || {});
 }
 
 // ── Die echten Handler laden ──────────────────────────────────────────────────
@@ -1029,6 +1035,25 @@ const WEBHOOK = [
       const unbezahlt = async (status) => { W.stripe.abos.sub_1 = abo({ status, start: W.jetzt, ende: W.jetzt + 30 * TAG }); await liefere(ereignis('customer.subscription.updated', W.stripe.abos.sub_1)); return sichtTier(U1); };
       if (await unbezahlt('unpaid') !== 'free' || await unbezahlt('incomplete_expired') !== 'free') return { ok: false, warum: '„unpaid" oder „incomplete_expired" gilt als bezahlt' };
       return { ok: true, info: 'past_due → Pro in der Kulanz · canceled/unpaid → free · BEFUND: die Sicht rechnet die 7 Tage ab dem ENDE der neuen Periode — das sind ' + kulanzTage + ' Tage nach dem Ausfall (monatlich), solange Stripe das Abo nicht selbst beendet' };
+    },
+  },
+  {
+    // CI zu #361 (01.12.2026): ein Pruefstand, dessen Uhr EINMAL gestellt wird (W.jetzt), verglich gegen eine LAUFENDE (den Stand
+    // des Webhooks). Lagen mehr als etwa 1 s zwischen neueWelt und dem Ausfall-Ereignis, galt das Kuendigungs-Ereignis als aelter
+    // und wurde verworfen. Dieser Fall stellt den langsamen Runner HER (1,5 s Pause) — mit `created: W.jetzt` ist er rot.
+    name: 'Zahlungsausfall · langsam: dieselbe Folge mit 1,5 s Pause vor dem Ausfall — das Kündigungs-Ereignis entsteht nach dem letzten Abruf und wird nicht verworfen',
+    lauf: async () => {
+      neueWelt(); ANNA_KUNDE();
+      W.stripe.abos.sub_1 = abo({ start: W.jetzt - 30 * TAG, ende: W.jetzt });
+      await liefere(ereignis('customer.subscription.created', W.stripe.abos.sub_1));
+      await new Promise(r => setTimeout(r, 1500));   // ein langsamer Runner
+      W.stripe.abos.sub_1 = abo({ status: 'past_due', start: W.jetzt, ende: W.jetzt + 30 * TAG });
+      const r = await liefere(ereignis('invoice.payment_failed', { id: 'in_f', object: 'invoice', subscription: 'sub_1' }));
+      if (r.status !== 200 || !aboZeile('sub_1') || aboZeile('sub_1').status !== 'past_due') return { ok: false, warum: 'Ausfall nach 1,5 s: status ' + r.status + ' · ' + z(aboZeile('sub_1') && aboZeile('sub_1').status) };
+      W.stripe.abos.sub_1 = abo({ status: 'canceled', start: W.jetzt, ende: W.jetzt + 30 * TAG, canceled_at: W.jetzt + 21 * TAG, ended_at: W.jetzt + 21 * TAG });
+      const d = await liefere(ereignis('customer.subscription.deleted', W.stripe.abos.sub_1));
+      if (d.status !== 200 || aboZeile('sub_1').status !== 'canceled' || sichtTier(U1) !== 'free') return { ok: false, warum: 'Stripe beendet das Abo nach 1,5 s Pause: status ' + d.status + ' · ' + aboZeile('sub_1').status + ' · ' + sichtTier(U1) + ' — das Ereignis trug eine Zeit vor dem letzten Abruf und wurde verworfen' };
+      return { ok: true, info: 'nach 1,5 s Pause: past_due → canceled/free — das Kündigungs-Ereignis zählt' };
     },
   },
   {

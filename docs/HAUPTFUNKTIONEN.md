@@ -99,6 +99,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     steht im Fenster). Dasselbe Fenster wie Scanner 12 (`_gsVglFenster`), dieselben drei Regeln; der Vergleich gilt nur,
     solange die Bestimmung gilt (`_gsPilzNr`). Dazu (Brett bc4f) der regionale Pilz-Hinweis und die Verwechsler-Galerie:
     dieselben Namen aus dem Register statt kleingeschriebenem Latein (`_gsPilzNameBekannt`, `scan_check` PV5).
+14. ✅ v33.78 (`scan_check` PV7, Prüfung von #347, gebaut 24.11.) — **Der Pilz-Vergleich liess die gefährlichsten
+    Verwechsler weg.** Er sortierte nur nach dem Paar-Risiko, und die erste Nennung einer Art gewann: gemessen fielen bei
+    sechs Paaren BEIDE Knollenblätterpilze heraus (einmal „gering" zuerst genannt, einmal „mittel"), stehen blieben
+    zwei Speisepilze — still gekürzt auf drei. Antwortete das Register nicht, standen Latein-Slugs ohne jeden Hinweis da.
+    Jetzt zuerst nach der Gefahr laut Register (tödlich vor giftig vor unbekannt), je Art ihr höchstes Paar-Risiko,
+    „N weitere Doppelgänger stehen nur in der Warnbox“; fehlt die Register-Angabe, sagt die Warnbox es (mit Zahl), und
+    am Verwechsler steht „❓ Essbarkeit nicht geladen“.
 
 ## Offen — Lina
 
@@ -142,11 +149,120 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
    `_gsOrtNameFuerKi`; `gsSchaedlingeNotiert` (eigene Zeile, „kein Schädling" nur mit geladenem Tagebuch);
    `_gsLinaTrefferMitPflanzen` und Arten der Antwort mit ganzem Namen. Den Wortlaut der Datenschutzerklärung
    entscheidet Fernando (FUER-FERNANDO §33).
+11. ✅ v33.79 (`sensor_check` „Lina 11 · Gift-Gegenprobe (kg)", Prüfung von #347, Brett 288f; die erste Fassung
+   v33.76 ist vor dem Merge zurückgenommen) — **Die Gift-Gegenprobe schwieg bei Mehrzahl und warnte bei Pflege.**
+   „Tollkirschen kannst du essen.", „des Gefleckten Schierlings", „Oleanderblätter" kamen ohne Warnung durch; bei drei
+   eigenen Pflanzen in einer Frage prüfte sie nur zwei; Pflegesätze mit „bedenkenlos" und Gegensätze, die selbst warnen,
+   warnten. Jetzt bleibt die Erkennung der Basis, und Neues kommt dazu: deklinierte Namen, alle eigenen Pflanzen,
+   „Lilli auch." nach einer Zusage. Still werden nur Pflegesätze in drei engen Formen und Gegensätze mit eigener anderer
+   Art. Gemessen mit einem Orakel über alle 3'138 Namen in sechs Formen: Was die Basis warnt, warnt weiter, und kein
+   harmloser Name warnt neu. Ein eben notierter Schädling steht sofort bei Lina.
+12. ✅ v33.81 (`sensor_check` „Lina 12 · Gift-Gegenprobe (kj)", Hold-out zu #353, gebaut 24.11.) — **Die Gift-Gegenprobe
+    trennte Subjekt und Prädikat.** „Die Herbstzeitlose ist aber ebenfalls essbar." und „Herbstzeitlose und Bärlauch sind
+    essbar." blieben still, „Rote Rosskastanie" warnte nie (`nie\b` las „-kastanie" als Verneinung). Dazu vier Fehlalarme aus
+    (kg): „Verzehr unbedingt vermeiden", „Geniess den Garten", „Geniess die Blüten … im Garten", „Der Kerbel ist essbar, der
+    Gefleckte Schierling giftig." Jetzt erbt ein Teil ohne Subjekt die Art davor, eine Aufzählung gehört zum Subjekt, und drei
+    enge Ausnahmen sind einzeln gemessen. Orakel: „nur Basis" 0 in allen sechs Formen.
+13. ✅ v33.82 (`sensor_check` „Lina 13 · Pflege-Sätze (km)", Hold-out zu #355) — **F erbte die Art in einen Pflegesatz.**
+    „Die Narzisse blüht im März und kann bedenkenlos im Garten bleiben." und „Der Fingerhut ist winterhart und kann unbedenklich
+    draussen stehen bleiben." warnten. Jetzt zählt eine geerbte Art nicht vor einer Standort- oder Pflege-Handlung; „in kleinen
+    Mengen unbedenklich" und „unbedenklich für Kinder" warnen weiter, und was die Basis warnt, bleibt.
+14. ✅ v33.82 (`sensor_check` „Lina 14 · Ort in der Frage (kn)", Brett 5929) — **Eine Frage nach einem Ort blieb ohne Warnung.**
+    „Kann ich die Beeren auf dem Balkon essen?" → „Ja, die kannst du essen." schwieg, obwohl dort eine Tollkirsche steht. Jetzt
+    warnt der Ort als letzter Rückfall: nur wenn Frage und Antwort keine Pflanze nennen — auch keine, die die Liste so nicht kennt
+    („des Bärlauchs"). Orakel mit Garten: keine Warnung weggenommen, bei harmlosen Namen keine neue.
+15. ✅ v33.83 (`sensor_check` „Lina 15 · NEIN-Rolle (ko)", Hold-out zu (kj)) — **Eine Entwarnung machte die Zusage still.**
+    „Keine Sorge, die kannst du essen.", „Die Tollkirsche zu essen ist kein Problem." und „Sie ist nicht giftig, du kannst sie
+    essen." blieben ohne Warnung: der Verneinungsstamm verneinte nur die Sorge, nicht das Essen. Jetzt liest die Gegenprobe eine
+    stille Antwort ein zweites Mal, mit diesen Wendungen als „ja" — aber nur einen Satz ohne echte Verneinung („Keine Sorge, essen
+    solltest du sie aber nicht." bleibt still). Vorlagen über 312 giftige Namen: 0 → 311 je Wendung; beide Orakel unverändert.
+15b. ✅ v33.84 (`sensor_check` „Lina 15b · Kurze Giftnamen (ku)", Brett 9c9c) — **18 kurze Namen giftiger Arten erkannte die
+    Gegenprobe gar nicht.** „Ja, Goldregen ist essbar.", „Kann ich Goldregen-Samen essen?" → „Ja, die kannst du essen." und
+    dasselbe mit Germer, Nieswurz, Akelei, Buchsbaum, Clivia und zwölf weiteren blieben ohne Warnung, im Scan-Chat ebenso, und die
+    KI bekam keine ARTEN-Zeile. Jetzt gilt ein kurzes Wort wie ein langes, wenn die Liste es nur für Gift kennt — nicht als Zusatz
+    („weiss"), nicht, wenn es auch etwas anderes meint („zeitlos", „Rosenbaum"), und nie innerhalb eines ganzen harmlosen Namens.
+15c. ✅ v33.92 (`sensor_check` „Lina 20 · Fremdsprachen und Zusagen ohne Ess-Wort (kv)", Hold-out zu (ko)) — **Eine Zusage ohne
+    Ess-Wort und eine fremdsprachige blieben still, eine spanische oder englische Ablehnung warnte.** „Ja, iss sie ruhig.", „Ja, das
+    geht.", „Die sind ein Genuss.", „Sì, puoi mangiarle.", „Sí, puedes comerlas." warnten bei 0 bis 1 von 312 giftigen Namen;
+    „… no es comestible." und „No, you can't eat it." warnten bei jedem. Jetzt liest ein dritter Durchgang eine stille Antwort noch
+    einmal (nur zusätzlich, die Frage reist mit). Still bleibt nur eine REINE Ablehnung: eine Antwort, die ganz aus festen
+    englischen oder spanischen Ablehnungs- und Giftsätzen besteht (`_gsLinaReineAblehnung`). Steht ein Pflanzenteil, eine Bedingung
+    oder ein „but"/„pero" dabei („You can't eat them raw, but boiled they're safe."), warnt die Antwort wie auf main. Ein „Ja" ohne
+    Ess-Wort zählt nur Arten, die die Frage ganz nennt (M1: „Petersilie" nennt nicht die Hunds-Petersilie), und eine Absage ohne
+    Ess-Wort hebt es auf (M2). Gegen main: Kreuzprodukt en/es/it „nur main" 0, M1 über 2'826 harmlose Namen 0.
+16. ✅ v33.85 (`sensor_check` „Lina 16 · Abhaken, Tagebuch, Schädling, Beet", Paket 1 „Next Level Aktionen", (kp)) — **Lina
+    konnte nichts eintragen, was die Person getan hat.** „Habe gegossen!" blieb ein Satz im Chat; ins Tagebuch einer Pflanze,
+    einen Schädling notieren, eine Pflanzung entfernen oder umziehen ging nur von Hand. Jetzt schlägt Lina es als KARTE unter der
+    Antwort vor, und erst der Tipp schreibt — abhaken über `gsQuickDone` (ohne Pflanze: die heute fälligen zur Auswahl), Notiz,
+    Schädling und Krankheit über denselben Schreiber wie das Formular, Entfernen mit Löschmarke, Umziehen gestempelt. Mehrdeutig
+    oder unbekannt gibt eine Rückfrage statt einer Karte; voller Speicher, Abmelden, eine andere Person oder ein anderes Gespräch
+    schreiben nichts. Notierte Krankheiten kommen jetzt bei „Braucht Hilfe" an. Die drei älteren Schreib-Werkzeuge prüfen seit
+    v33.91 ((ky)) dasselbe: Person nach der Rückfrage, und bei zwei gleichnamigen Pflanzen eine Rückfrage — am selben Ort ein Satz,
+    der beide nennt (brett:2026-11-25-370c). Seit der Nachlese zu (ky) (v33.92): ein Termin mit einer Pflanze, die es nicht gibt, geht
+    ohne sie (die Rückfrage sagt es); eine Id der KI gilt nie; „nenne mir den Garten, dann zeige ich dir die Auswahl“ steht nur, wo es
+    eine Auswahl gibt und der Garten eingrenzt; der Satz nennt, wie oft es die Pflanze gibt.
+    **Nach der Prüfung von #359 (Folge-Commit, Fälle (p)–(v)):** ohne Einblick steht eine Rückfrage nur auf dem Bildschirm, nie
+    im Verlauf an die KI; beim Tipp wird gegen den aktuellen Stand geprüft (umgezogen, anderswo abgehakt, umbenannt → nichts);
+    zwei gleichnamige am selben Ort stehen zur Auswahl, mit Sorte, Pflanzdatum oder Anzahl beschriftet; die Karten sagen „heute“;
+    eine Pflanzung zeigt ihren Verlauf im Gartentagebuch; und der Text einer Karte geht durch die Gift-Gegenprobe.
+17. ✅ v33.86 (`sensor_check` „Lina 17", `kalender_check` W5, Paket 4 „Mit dir denken", (ks)) — **Lina dachte nicht mit.** Frost
+    stand nur im Kalender (R6, eine eigene Rechnung im Prüfwerk); „Tomaten brauchen Schutz — Frost kommt!" musste die Person selbst
+    finden. Rezepte gab es nur im Rezept-Bereich, ohne Bezug zum eigenen Garten, und die Beetplanung kannte Lina nur als Weg im Text.
+    Jetzt ist Frost EINE Rechnung (`gsFrostGefaehrdet`) für den Kalender, „Braucht Hilfe" und eine lokale Meldung (eine je Tag, nie
+    in der Stille, nur mit Erlaubnis); Rezepte aus dem Garten nur zu exakt derselben Art und nie giftig (`gsGartenRezepte`); und
+    zwei lesende Werkzeuge öffnen die Rezepte mit Garten-Filter und den vorhandenen Planer für genau den genannten Garten — ohne
+    neuen KI-Aufruf. Nach der Gegenprüfung: eine Pflanze ohne eindeutige Art heisst „nicht geprüft", nicht „kein Rezept"; der Planer
+    nimmt nur, was zu DIESEM Garten hinterlegt ist, und bleibt dort stehen, wo etwas fehlt; „Frost kommt" nur für Frost, der noch
+    kommt, und nur aus einer frischen Vorhersage; ohne Einblick geht Linas Zusatzsatz nicht an die KI. Offen: die Kulturdaten nennen
+    die Tomate „Lycopersicon lycopersicum", die Artenliste „Solanum lycopersicum" —
+    eine „Tomate" ohne Latein bekommt keine Tomatenrezepte (sie steht als „nicht geprüft" da), eine „Cherrytomate" mit Latein
+    keinen Frost-Hinweis (brett:2026-11-25-2bbd, Daten-Entscheidung); 11 Rezept-Arten gelten als nicht essbar
+    (brett:2026-11-25-5769); lokale Frost-Meldung und Server-Push wissen nichts voneinander (brett:2026-11-25-e9a4).
+    Folge zu #360 (Prüfung des Koordinators, `sensor_check` „Lina 17 · #360"): Name UND Latein werden geprüft (ein
+    „Maiglöckchen" mit Bärlauch-Latein bekommt kein Rezept), Pilze nie, „kein Rezept" nur bei eindeutiger Art (Gurke/Gurken,
+    Minze, Linde, Karotten: nicht geprüft); Frost nur in der Saison einer Sommerkultur und über 0 °C „möglich"; eine Meldung zählt
+    erst, wenn sie erscheint; der Frost-Schalter steht als eigene Zeile; der Planer nimmt nichts vom vorigen Garten und den Zwilling
+    nur zu seiner Fläche. Offen: nach Ab- und Anmelden am selben Tag eine zweite Frost-Meldung (brett:2026-11-25-618e);
+    Gurke/Kürbis/Minze in Artenliste und Kulturdaten (brett:2026-11-25-4dad); Meldungen über den Service Worker
+    (brett:2026-11-25-bd8a).
+17b. ✅ v33.87 (`sensor_check` „Lina 17 · (kw)", `planer_check` „FR-6", Prüfung des Koordinators zu #360, (kw)) — **Die
+    Namens-Sperre las nur, wie die Artenliste schreibt.** „Maigloeckchen", „Fingerhüte", „Gartenmaiglöckchen", „Muguet" oder
+    „Eierschwamm" mit dem Latein des Bärlauchs bekamen 26 Rezepte. Jetzt liest die Sperre gefaltet, in Einzahl und Mehrzahl und
+    einen giftigen Namen auch als Teil eines Wortes. Dazu ein Grundsatz: bei einer Art mit Verwechsler genügt ein Latein allein
+    nicht. Das Orakel zählte 1'978 Durchgänge, jetzt 0. Die Tomate (brett:2026-11-25-2bbd) ist erledigt: der Frost erkennt das
+    Latein und einen Namens-Teil („Cherrytomate", „Tomatenpflanze", „Chili"), eine „Tomate" ohne Latein bekommt ihre Rezepte.
+    Dazu: erst die Pflanzen, dann die Vorhersage; „nicht geprüft" in jedem Zustand; eine Lücke ist keine Entwarnung; das
+    Garten-Banner rechnet mit derselben Frostgrenze und nennt den richtigen Wochentag (brett:2026-11-16-c72c). Offen: ein kurzer
+    giftiger Name in einem Kompositum mit dem Latein einer Art ohne Verwechsler (brett:2026-12-01-67fc).
+    Zweiter Folge-Commit (`sensor_check` „Lina 17 · #360 zwei“): ein Name mit Zusatz („Maiglöckchen (Topf)“), in NFD oder mit nur
+    einer Gattung als Latein bekommt kein Rezept; die Unterart gilt auch bei Latein (Zucchini: nicht geprüft); kein Pilz-Rezept über
+    ein Kraut, auch nicht über den Titel; je Grund ein Satz; Linas Zeile nennt den Warnvermerk eines Rezepts; Frost ohne die
+    200 Tage, ausserhalb der Saison „nicht geprüft“, ohne Tiefstwert nicht prüfbar, Wort und Wert vom kältesten Tag; das
+    Startseiten-Banner liest keine Lücke als 0 °C; der Frost-Schalter zeigt, was gespeichert ist. Offen: brett:2026-11-25-4742
+    (der Schalter schaltet das Banner nicht ab), brett:2026-11-25-72ca (Android), brett:2026-11-25-ad1b (Server ohne Saison),
+    brett:2026-11-25-bd2d (Datumsformat), brett:2026-11-25-b950 (Planer-Ort), brett:2026-11-25-dedf (Latein klein),
+    brett:2026-11-25-12f1 (Frage an Fernando).
+18. ✅ v33.88 (`sensor_check` „Lina 18", Paket 3 „Draussen", der Teil ohne Entscheidung, (kx)) — **„Was wächst gerade in Sargans?"
+    wusste Lina nicht.** Jetzt rechnet `gsSaisonBeiDir` aus den EIGENEN Funden der Karte und der Saison der Artenliste, welche Arten
+    gerade Saison haben — die Art nie geraten, giftig an der Art, ein Pilz nie sammelbar, „sammelbar" nur wie „Jetzt sammeln". Lina
+    bekommt nur Name (aus der Artenliste), Marke und Monat, keine Koordinate; „Meine Funde" zeigt dieselbe Rechnung oben. Bei
+    Fernando: öffentliche Fundpunkte anderer an die KI und Wanderrouten (Rest von Paket 3).
+    **Nach der Gegenprüfung (Fälle (e)–(l)):** „sammelbar" und „essbar" an JEDEM Eintrag der Art (Pastinake, Wilder Fenchel waren
+    sammelbar), je Name einmal gerechnet (100 Funde: 0,1–0,3 s statt 10–14 s je Frage), „noch nicht geladen" statt „kein Fund" nach
+    dem Anmelden, ohne Saisonangabe „nicht geprüft", das Binom nur ganz, „Später auch giftig".
+    **Nach der Prüfung zu #362 (Fälle (m)–(p)):** geschützt nie sammelbar (13 Namen), „sammelbar" nur mit Saison laut Artenliste
+    jetzt, ein nicht essbarer Pilz heisst so (104 Namen), essbar an jeder Art ohne Giftstufe, Giftiges vor dem eigenen Fund, Marken
+    unter „Später", „geladen" nur bei vollständiger Antwort der Karte. Für (lb) auf dem Brett: Sammel-Zusagen in der Gift-Gegenprobe,
+    Blüte statt Ernte, Leistung, Herkunft der älteren Fund-Zeile.
+    **(lb), v33.89:** Früchte nur in ihrer Erntezeit sammelbar (103 Namen ohne Erntezeit), Doldenblütler nie, ein giftiger Name
+    ohne eindeutige Art genannt, beide Fund-Zeilen aus einer Funktion, die Frage-Regel in fünf Sprachen, der Block gedeckelt; Lina
+    öffnet mit 100 Arten in 48 ms statt 7 s (4-fache Drosselung). Offen: die Sammel-Zusagen in der Gift-Gegenprobe (S2).
 
 ## Offen — Suche
 
 > **Geliefert mit v33.61** (16.11.2026): Punkte 1, 2, 3, 4, 5, 6, 7 und die toten Reste aus 9.
 > Prüfstand: `scan_check` SU1–SU8. Dazu 8 (Menü-Suche, SU7) und 10 (Rangfolge, SU8) — die Suche hat keinen offenen Punkt mehr.
+> Dazu 11 (Pflanzen-Vorschläge, SU9, v33.76) und 12 (kurze Wortstücke, SU10, v33.80).
 
 1. ✅ v33.61 (dazu: die Kategorie-Einträge im Menü warfen einen Fehler; das ✕ im Suchfeld nahm
    den Filter weg und liess den Knopf markiert) — **Filter und Suchtext schliessen sich aus.** `gsFilter` löscht `searchText`; es gibt nur
@@ -166,6 +282,18 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 9. ✅ v33.61 (die toten Reste) — Tote Reste: `_origGetFiltered`, `_gsSearchDebounce`; `getFiltered` setzt nebenbei
    `_listPage = 1`.
 10. ✅ v33.61 (Rangfolge SU8; Umlaute SU3, Synonyme SU2, Tippfehler SU1, `loadMoreList` SU6, Menü SU7) — Kein Prüffall für Ranking, Umlaute, Synonyme, Tippfehler, `loadMoreList`.
+11. ✅ v33.76 (`scan_check` SU9, Brett 2026-11-24-66d7, gebaut 24.11.) — **„Pflanze hinzufügen": die Vorschlagsliste hatte
+    eine eigene Suche** (`_gsRenderSuggestions`: `toLowerCase` + `indexOf`) — „barlauch", „brennessel", „lowenzahn" fanden ohne Netz
+    nichts. Jetzt `_gsSucheRang`, aber nur Treffer über Name, Binomen, Familie, Synonym oder Vertipper (`info.vorschlaege`): im
+    Fliesstext nennen sich Verwechsler gegenseitig („maigl" → Bärlauch, „giersch" → Herbstzeitlose). Die Marke „giftig" las das
+    Feld des Eintrags (58 Einträge giftiger Arten ohne Warnung) und stand im gekürzten Namen; jetzt `gsIstGiftig` mit dem Wort der
+    Skala, neben dem Namen, und Online-Treffer gehen über `gsMatchScanToDb` zu ihrer Art.
+12. ✅ v33.80 (`scan_check` SU10, Nachlese zu Suche 11, gebaut 24.11.) — **Ein kurzes Wortstück traf mitten im Wort:**
+    `_gsSucheRang` suchte bei mehreren Wörtern jedes Wort überall in Name und Binomen; „grüner tä" (wer den Grünen Täubling
+    anlegt) schlug auf Platz 6 den Grünen Knollenblätterpilz vor („ta" in „Amanita"), „lila lac" den Lila Risspilz
+    („lilacina"). Jetzt zählt ein Stück unter `GS_SUCHE_STUECK_MIN` (4) Zeichen nur am Wortanfang — gemessen als
+    Tipp-Simulation über alle 4'307 Mehrwort-Eingaben: kein Eintrag verliert sich selbst, 2'440 Vorschläge fallen weg. Dazu
+    das Etikett eines Online-Treffers über `_gsNachschlag` („constructor" zeigte Funktionstext).
 
 ## Offen — Home
 
@@ -176,6 +304,19 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
    „Jetzt sammeln") und online ein zufälliger `did_you_know_facts`-Eintrag (`v_today_tip`). Jetzt
    ein Schreiber, und `_gsSammelSicher` lässt Pilze und Arten mit giftigem Doppelgänger draussen
    (`scan_check` HS2 geht den Weg über `initHomeBoard`, HS3 misst 372 Tage).
+   **1c ✅ (lb), v33.89 — und keine geschützte Art** (Brett 0e1d): an 2 von 372 Tagen stand eine unter „Jetzt sammeln“
+   (20.4. Wildapfel, 7.7. Kornblume). Der Tipp fragt `_gsArtGeschuetzt` — dieselbe Regel wie „Saison bei dir“ —, nicht
+   `_gsSammelSicher`: die Gartenrezepte lesen sie für eigene Pflanzen, und dort ist der Schutz kein Grund gegen ein Rezept
+   (`scan_check` HS5: Jahreslauf, Draht, Regel, Gartenrezepte).
+   **1d ✅ (lb2), v33.90 — dieselbe Frage wie „Saison bei dir“.** Über 372 Tage stand unter „Jetzt sammeln“ an 3 Tagen eine
+   giftige Art (24.2. Huflattich-Tee, zweimal die Traubenkirsche), an 17 eine mit Giftstufe, an 2 ein Doldenblütler (Anis, Fenchel)
+   und an 95 eine Frucht ausserhalb ihrer Erntezeit (Hasel im Januar, Schlehe in der Blüte); an 133 Tagen sagte „Saison bei dir“
+   zur selben Art etwas anderes. Jetzt fragt der Tipp `_gsFundArt` und `_gsSaisonMarke` (über `_gsSaisonEintrag`) — überall 0,
+   weiter 372 Sammel-Tipps aus 132 Arten (`scan_check` HS6, mit eigenem Massstab).
+   **1e ✅ Nachlese zu (lb2), v33.91 (Prüfung zu #364).** Der Weissdorn („Marmelade, Tee“) stand am 15.4. und 21.5. unter „Jetzt
+   sammeln“ — in der Blüte; der Zweigrifflige Weissdorn derselben Texte galt als Frucht. Jetzt zählen Weissdorn und die übrigen Obst-
+   und Nussgattungen als Frucht, Doldenblütler auch über die Gattung (Liebstöckel, Erdkastanie, Kälberkropf, Berg-Kümmel), und unter
+   „Später“ steht „Ernte ab …“ nie neben ☠️ oder 🛡️. HS6 misst die Frucht zusätzlich unabhängig (desc/uses), mit fünf benannten Ausnahmen.
 2. ✅ v33.61 (`scan_check` HW1, HW2; dazu: die Sturmwarnung las die Stunden 00–02 Uhr) — **Wetterkarte hat zwei Schreiber** (`loadHomeWeather`, `gsApplyWeatherToWidget`) mit
    eigenen Regeln für Frost und Regen statt `GS_WETTER_GRENZEN`; was dasteht, hängt davon ab,
    wer zuletzt lief. Kein Prüffall (`hw-*` kommt in `scripts/` nicht vor).

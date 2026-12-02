@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-01-2049",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "14:38:17",
+  "von": "sitzung/fix/kx-pruefung",
+  "stand": "v33.88",
+  "titel": "Lina: „Saison“ ist bei Wildpflanzen und Bäumen oft die BLÜTEzeit — „Hasel (sammelbar; Saison Jan–Mar)“, Hundsrose Mai–Jun",
+  "vorschlag": "In der Zeile „Blüte laut Artenliste“ sagen, oder „sammelbar“ erst mit einem belegten Erntefenster; im Prompt sagen. (lb).",
+  "beleg": [
+    "36 von 83 sammelbaren Frucht- und Nuss-Einträgen tragen als Saison die Blüte, nicht die Ernte. Prüfung des Koordinators zu #362 (01.12.2026, zwei Lese-Prüfer, Kopf df3ac0c); hier nicht nachgemessen — (lb) misst nach."
+  ],
+  "stichworte": [
+    "lina",
+    "saison",
+    "artenliste",
+    "sammeln"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var mit = gleich.filter(function (e) { return e.season && gsSaisonMonate(e.season); });"
+    }
+  ]
+}

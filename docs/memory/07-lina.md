@@ -15,7 +15,9 @@ gsLinaSend()                                index.html, grep "async function gsL
  ├─ callAI(hist.slice(-16), LINA_SYSTEM + ctx, 900)   kein Tool-Use: {model, max_tokens, system, messages}
  ├─ _gsLinaSicherheit(antwort, treffer)      Zusage „essbar" ueber eine Art mit tox ≥ 3 → Warnzeile darueber
  │    └─ _gsLinaTrefferMitPflanzen(text, t) dazu die Arten eigener Pflanzen, die die Frage (auch beim Spitznamen) nennt
- └─ gsLinaDispatch(aktion)                   EINE Textzeile am Antwortende, Whitelist, Schreiben nur nach gsConfirmModal
+ ├─ _gsLinaKarteBauen(aktion, frage)         die fuenf Karten-Werkzeuge (Lina 16): eine KARTE unter der Antwort — oder eine Rueckfrage
+ │    └─ gsLinaKarteTun(mi, wahl, nr)        erst der Tipp schreibt: Person, Gespraech, Karte, Stand geprueft → EIN Schreiber, EIN Satz
+ └─ gsLinaDispatch(aktion)                   EINE Textzeile am Antwortende, Whitelist, die aelteren Schreib-Tools nach gsConfirmModal
 ```
 
 Ohne Netz oder Schluessel antwortet `getSmartAnswer` (Offline-Chat) — seine
@@ -45,6 +47,7 @@ Person angemeldet ist (`_gsPerson`). *(sensor_check L9, L10, L11)*
 | Kalender heute · Nächste 7 Tage · Hinweise | `gsKalenderEreignisse(heute, +6 Tage)` — drei Zeilen, v33.39 | je 3 + „+N weitere“; Hinweise nur `verletzt` |
 | Naechste Aussaat, Plan-Termine | `gsKalenderEreignisse(heute, +60 Tage)` | je 3 + „+N" |
 | ARTEN | `_gsArtenTreffer(frage)` → `_gsArtAnzeige` je Art | `GS_LINA_ARTEN_MAX` 260 Zeichen |
+| Rezepte aus deinem Garten (Lina 17) | `gsGartenRezepte()` — nur Essen, exakt dieselbe Art (Name UND Latein), nie giftig, nie Pilze; in `GS_LINA_ZEILEN_RANG` ZULETZT (ein Vorschlag faellt vor den Messwerten der Person) | `GS_GARTEN_REZEPTE_NENNEN` (3) Titel (je `_gsLinaKurz` 40) + „+N weitere“; kein passendes Rezept → „keine“; nicht geprueft und Pilze mit Namen; ohne Pflanzen keine Zeile |
 | Gesamt | | `GS_LINA_ZAHLEN_MAX` 1000 Zeichen — seit v33.39 faellt EINE GANZE ZEILE, nie ein halber Satz (`_gsLinaDeckeln`), Reihenfolge und Fallordnung aus `GS_LINA_ZEILEN_RANG`, und „(+N Zeilen ausgelassen)“ steht dabei |
 
 ### Der Einblick (`gsLinaEinblick(frage)`, zweiter Block, eigener Deckel)
@@ -65,8 +68,8 @@ die Wetter-Zeile heisst dann „Wetter am gewählten Ort".
 
 | Zeile | Quelle | Deckel |
 |---|---|---|
-| Braucht Hilfe | `gsPflanzenHilfe()` — Aufgabe ≥ `GS_HILFE_UEBERFAELLIG_TAGE` (2) im Verzug (`gsGetDueTasks`) oder Schaedling an der Pflanze in den letzten `GS_HILFE_SCHAEDLING_TAGE` (14) Tagen (`gsSchaedlingeNotiert`) | 4 + „+N weitere“; ohne Signal nennt die Zeile, WAS geprueft wurde — „kein Schädling" nur, wenn das Cloud-Tagebuch geladen ist (`gs_garden_diary_cache`) |
-| Schädlinge im Tagebuch | `gsSchaedlingeNotiert()` über `gsTagebuchAlle` — `pest` und `pest_observation`; die Schreiber (`gsPestAddToDiary`, `gsDiaryAddEntry`) legen sie OHNE Pflanze in der Cloud an, `gsCloudTagebuchLaden` spiegelt sie | 3 + „+N weitere" |
+| Braucht Hilfe | `gsPflanzenHilfe()` — Aufgabe ≥ `GS_HILFE_UEBERFAELLIG_TAGE` (2) im Verzug (`gsGetDueTasks`) oder Schaedling bzw. Krankheit an der Pflanze in den letzten `GS_HILFE_SCHAEDLING_TAGE` (14) Tagen (`gsSchaedlingeNotiert`; „Schädling notiert am …", seit Lina 16 auch „Krankheit notiert am …"); seit Lina 17 auch „Frost am … (… °C laut Vorhersage)“ aus `gsFrostGefaehrdet` — dieselbe Rechnung wie R6 im Kalender und die lokale Meldung, Gewicht vor allem anderen | 4 + „+N weitere“; ohne Signal nennt die Zeile, WAS geprueft wurde — „kein Schädling" nur, wenn das Cloud-Tagebuch geladen ist (`gs_garden_diary_cache`) |
+| Schädlinge im Tagebuch | `gsSchaedlingeNotiert()` über `gsTagebuchAlle` — `pest` und `pest_observation`, seit Lina 16 auch `disease` (jeder Eintrag sagt in `art`, was er ist); die Cloud-Schreiber (`gsPestAddToDiary`, `gsDiaryAddEntry`) legen sie OHNE Pflanze an, `gsCloudTagebuchLaden` spiegelt sie; Lina schreibt sie an die Pflanze (`p.diary`). Krankheiten ohne Pflanze stehen in einer eigenen Zeile „Krankheiten im Tagebuch" | je 3 + „+N weitere" |
 | Im Detail — <Pflanze> | eigene Pflanzen, die in der FRAGE stehen (`_gsLinaPflanzenInFrage`: ganzer Name an Wortgrenzen, Mehrzahl-Endung) → Ort, Aufgaben (`_gsTaskDays`), 3 Tagebuch-Eintraege, Foto-ZAEHLER, Notiz | 2 Pflanzen, je `GS_LINA_DETAIL_MAX` 420 Zeichen — ganze Angaben fallen von hinten |
 | Wetter <Ort> | `gs_weather_cache` (Rohwerte Open-Meteo), Schwellen aus `_gsWetterTage` | 3 Tage, 3 Warnungen. Nur wenn die Vorhersage zum gewaehlten Ort gehoert UND den heutigen Tag enthaelt |
 | Pflanzen | beide Listen (`_gsLinaPflanzenAlle`) mit Ort | 8 + „+N weitere“ |
@@ -87,7 +90,9 @@ Kontext.
 ## Was Lina DARF (`gsLinaDispatch`, 9 Faelle)
 
 Lesend: `navigate`, `open_calendar {day}`, `open_saekalender`, `search_species`,
-`prefill_form`. Schreibend, nur nach `gsConfirmModal`: `propose_add_plant`,
+`prefill_form`, seit Lina 17 `open_garden_recipes` und `open_planner {garden}` (unten). Ein lesender
+Knopf merkt sich Person und Gespraech; `gsLinaAktionTun` oeffnet nichts fuer eine andere Person.
+Schreibend, nur nach `gsConfirmModal`: `propose_add_plant`,
 `propose_reminder` / `propose_task` (Intervall aus `TASK_DEFS`, Pflanze ueber
 `gsLinaResolvePlant` → `_gsPflanzeFinden`, exakt) und seit v33.39
 `add_calendar_note {day, text, plantName?}` — ein datierter Eintrag im
@@ -95,11 +100,165 @@ Gartentagebuch mit `quelle: 'lina'` und `bestaetigt_am`, geprueft am
 Rueckgabewert von `gsTagebuchSave`; im Kalender steht er mit dem Grund „von
 Lina vorgeschlagen, von dir bestaetigt am …“. Kein zweiter Speicher
 (V1 Regel 2), und ein Filter-Argument gibt es bewusst nicht — Lina verstellt
-nichts an der Wahl der Person. Unbekanntes Tool → nichts. Kein Loeschen, keine
+nichts an der Wahl der Person. Unbekanntes Tool → nichts. Keine
 Einstellungen, keine Rollen, keine Zahlungen — es gibt keinen Fall dafuer, also
-keinen Weg. `sensor_check` prueft die lesenden Tools und ein erfundenes
+keinen Weg. Loeschen nur EINES, als Karte: eine Pflanzung aus einem Garten (unten).
+`sensor_check` prueft die lesenden Tools und ein erfundenes
 („Lina · handeln“), `add_calendar_note` (T1) und seit v33.39 auch die zwei
 alten schreibenden (T2): Nein schreibt nichts, Ja genau eines.
+
+### Seit Lina 16 (kp, v33.85): fuenf Werkzeuge mit KARTE
+
+`GS_LINA_KARTEN_TOOLS` — `propose_task_done {task, plantName?, gardenName?}` (abhaken, „Habe gegossen!"),
+`propose_diary_entry {plantName, gardenName?, text}`, `propose_pest_note {plantName, gardenName?, what, kind: pest|disease}`,
+`propose_remove_planting {plantName, gardenName?}`, `propose_move_planting {plantName, gardenName?, toGarden}`. Sie laufen NICHT
+ueber `gsLinaDispatch` (dort ein leerer `case`), sondern so:
+
+1. **Karte statt Dialog.** `gsLinaSend` baut beim Eintreffen der Antwort `_gsLinaKarteBauen(aktion)`: eine Karte unter der
+   Antwort (`_gsLinaKarteHtml`, nur im Arbeitsspeicher — nach dem Schliessen ist sie weg) oder EIN Satz in der Antwort.
+   Erst der Tipp (`gsLinaKarteTun`) schreibt. Ohne `plantName` bietet `propose_task_done` die Pflanzen zur AUSWAHL an, bei
+   denen genau diese Aufgabe heute faellig ist (`gsGetDueTasks`, beide Listen, hoechstens `GS_LINA_KARTE_WAHL_MAX`).
+2. **Nie raten.** `_gsLinaPflanzenWahl` nimmt ALLE Treffer von `_gsLinaPflanzenTreffer` (Name oder Spitzname exakt, beide
+   Listen). Unbekannt oder ein Teilname → keine Karte, sondern eine Rueckfrage. Mehrdeutig an VERSCHIEDENEN Orten (je ein
+   Garten, „Meine Pflanzen") → eine Rueckfrage, denn die KI kann den Garten nennen; mehrdeutig am SELBEN Ort → die Karte zeigt
+   sie zur AUSWAHL (`{ wahl, labels, gleich }`), beschriftet von `_gsLinaWahlLabels` mit so vielen Merkmalen wie noetig
+   (`_gsLinaPflanzeMerkmal`: Sorte, Pflanzdatum, Anzahl — gezaehlt ueber ALLE eigenen Pflanzen); was sich auch so nicht
+   unterscheiden laesst, wird nicht angeboten (gezaehlt bzw. ein Satz). Eine Rueckfrage, deren Antwort die KI nicht in Name und
+   Garten SAGEN kann, waere eine Schleife. `gardenName` grenzt ein; „Meine Pflanzen" meint die Liste. Entfernen und Umziehen nur
+   fuer Pflanzungen; ein Zielgarten nur mit genau diesem Namen. `gsLinaResolvePlant` nimmt nur einen eindeutigen Treffer.
+3. **Die Karte gehoert der Person und dem Gespraech** (§3.6): sie traegt `_gsPerson()`, `_gsLinaGespraechNr` und ihre eigene
+   Nummer; stimmt beim Tipp eines davon nicht, wird nichts geschrieben (abgemeldet / andere Person: Lina schliesst und
+   vergisst das Gespraech). **Und was eine Wahl ZEIGT, muss beim Tipp noch stimmen:** jede merkt sich Liste, Name, Garten,
+   Gartenname, beim Abhaken den letzten Eintrag der Aufgabe, beim Umziehen den vollen Namen des Ziels (`_gsLinaStand`);
+   `_gsLinaStandPruefen` haelt das beim Tipp gegen den Stand — sonst ein Satz und nichts geschrieben (eine liegen gelassene
+   Karte „aus Beet A" entfernte sonst die inzwischen umgezogene Pflanze aus Beet B). Zwischen Pruefung und Schreiben steht
+   kein `await`.
+4. **Ein Schreiber je Werkzeug, erst schreiben, dann melden** — jeder gibt `true` · `false` · `null`, jeder Wert EINEN Satz:
+   abhaken = `gsQuickDone`; Notiz, Schaedling, Krankheit = `_gsPflegeEintragSchreiben` (derselbe Kern wie das Formular
+   `gsAddDiaryEntry`, Deckel `GS_PFLEGEVERLAUF_MAX` nach Zeit, `quelle: 'lina'`); Entfernen = `_gsPflanzungEntfernen` (die
+   Loeschmarke `_gsLoeschmarke` ZUERST — laesst sie sich nicht schreiben, wird nicht entfernt; `deletePlanting` nimmt denselben
+   Weg); Umziehen = `_gsPflanzungUmziehen` (gestempelt — der neue Garten gewinnt im Abgleich). Was nur eine PFLANZUNG
+   aendert, schreibt `_gsPflanzungenSpeichern` (nur `gs_plantings`; `saveGardenData` schreibt zwei Schluessel unabhaengig,
+   und ein Nein bei `gs_gardens` hiesse „nicht umgezogen", obwohl die Pflanzung schon neu im Speicher steht).
+   Bei `false` steht alles wie vorher, auch der Aenderungsstempel (alle vier Schreiber), und die Wahl bleibt offen.
+   Ein Name, wie ihn der KONTEXT gekuerzt zeigt („Echter Monstera Thai…", mit oder ohne „…"), meint genau diesen Eintrag
+   (`_gsLinaKontextFormen`) — ein Teilname weiter nicht.
+5. **Fremdtext bleibt Text:** Namen und Notiz nur durch `escHtml`; im `onclick` nur Zahlen.
+6. **Heute.** Die Werkzeuge kennen kein Datum, jeder Tipp schreibt jetzt — die Karten sagen es („… als heute erledigt
+   eintragen?", „… mit dem heutigen Datum?"), und der Prompt erlaubt abhaken, Notiz und Schaedling nur fuer heute.
+7. **Ohne Einblick bleibt ein Satz der App auf dem Bildschirm** (`_gsLinaSatzAnhaengen` in `gsLinaSend`): die Rueckfrage einer
+   Karte nennt Gaerten, Spitznamen, Standorte — mit Einblick geht sie in den Verlauf, ohne nur in `zusatz` (nicht in `hist`,
+   nicht in den Spiegel, nicht in `coach_messages`).
+8. **Der Text einer Karte geht durch die Gift-Gegenprobe** (`_gsLinaKarteGiftPruefen` → `_gsLinaSicherheit`): er kommt von der
+   KI und geht in die Daten. Warnt sie, steht die Warnung auf der Karte und der Knopf heisst „Trotzdem …".
+
+Was Lina darueber sagt, steht im Prompt: nur auf ausdruecklichen Wunsch, nie raten, nie „ist eingetragen" schreiben — das sagt
+die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruefung und 23 aus der Pruefung von #359, Faelle (p)–(v))*
+
+### Seit Lina 17 (ks, v33.86; Paket 4 „Mit dir denken"): Frost, Rezepte aus dem Garten, Beetplanung
+
+1. **Frost ist EINE Rechnung:** `gsFrostGefaehrdet()` — Frost-Tage aus `_gsWetterTage` (heute und spaeter) × frostempfindlich
+   laut Kulturdaten (`_gsKulturZuPflanze`, `frost === -1`) × draussen (`gsPflanzeDraussen`); drei Zustaende, ohne Vorhersage
+   `nicht_pruefbar` (`tage: null`). Drei Anzeigen lesen sie: R6 im Kalender, „Braucht Hilfe" und die lokale Meldung
+   `gsFrostMelden()` (Kategorie `frost` ueber `gsNotif.showKategorie` — eine je Tag, nie in der Stille, nur mit Erlaubnis und
+   nur, wenn „Frostgefahr" in den Push-Einstellungen nicht abgewaehlt ist; in der Stille EIN Timer an ihr Ende). Gerufen beim
+   Start und nach frisch geladenem Wetter (`loadGardenWeather` — der Fall faehrt diesen Draht). `tage` sind die Frost-TAGE (R6),
+   `kommt` ist, was davon noch kommt — heute nur mit einem Stundenwert ab jetzt (`_gsFrostHeuteKommt`); die Meldung und „Braucht
+   Hilfe" lesen `kommt`. Eine Vorhersage ohne Tag ab heute ist `nicht_pruefbar` („abgelaufen"), eine aelter als
+   `GS_FROST_MELDEN_ALTER_H` (24 h) meldet nicht. *(kalender_check W5, mit Stellwert-Lage 6)* Das
+   Frost-BANNER (`gsCheckFrostWarning`) beantwortet die Ortsfrage mit eigener Schwelle (< 2) und rundet — brett:2026-11-16-c72c.
+2. **Rezepte nur zu exakt derselben Art, nie giftig:** `gsGartenRezepte()` — Art der Pflanze ueber `_gsPflanzeArt` (eigenes
+   Latein · eindeutiger Name der Artenliste · Kulturdaten; ein gleichnamiger giftiger Eintrag nimmt dem Namen die Zusage; ein
+   Binomen, das die Artenliste nicht kennt, ist „unbekannt" — `_gsBinomeDerListe`), Abgleich `_gsArtPasst` (Binomen wie die
+   Rezept-Sperre; eine Unterart des Rezept-Eintrags muss die Pflanze genau tragen: Broccoli bekommt kein Weisskohl-Rezept),
+   Rezept-Seite `_gsRecipeAllowedPlantIds` + `gsIstGiftig`/`gsIstEssbar` an der ART (Wermut: giftig; Lavendel: nicht essbar
+   laut Liste — beide ohne Rezept, brett:2026-11-25-5769). Die Saison sortiert nur. Eine „Tomate" ohne Latein steht unter
+   „ohne Art": die Kulturdaten nennen sie Lycopersicon, die Artenliste Solanum (brett:2026-11-25-2bbd). **„Leer" heisst
+   GEPRUEFT:** eine Pflanze ohne eindeutige Art (unbekannt · mehrdeutig) steht in `pflanzen.ungeprueft` und mit Namen als „nicht
+   geprüft" in Kontextzeile, Satz und Hinweis; ohne jede bestimmte Art ist das Ergebnis `nicht_pruefbar`.
+3. **Zwei lesende Werkzeuge** (Knopf unter der Antwort, keine KI dahinter): `open_garden_recipes` → `gsGartenRezepteOeffnen`
+   (Rezeptliste mit Garten-Filter, „✕ Alle" nimmt ihn weg); `open_planner {garden}` → `gsPlanFuerGarten` fuer GENAU einen
+   Garten dieses Namens (`gsPPvorlageNehmen(i, {fuerGarten})`: was der Garten nicht traegt, wird geleert und steht in `fehlt`;
+   der Planer springt nur ueber Schritte, deren Angaben der Garten traegt; generiert nicht), sonst `gsPlanOhneGarten` (keine
+   still vorbelegten Masse aus `gardens[0]`). Was der Knopf nicht sagen kann, steht als Satz in der Antwort
+   (`_gsLinaAktionSatz`) — ohne Einblick nur auf dem Bildschirm (`zusatz`, `_gsLinaSatzAnhaengen`), nie im Verlauf an die KI;
+   dasselbe fuer die Rueckfragen der Karten (Lina 16). *(sensor_check „Lina 17")*
+4. **Folge zu #360 (Pruefung des Koordinators):** `_gsPflanzeArt` prueft NAME UND Latein (`_gsNamensArten`: ein giftiger Name
+   sperrt auch neben eigenem Latein — „Maiglöckchen" mit Bärlauch-Latein; meinen beide verschiedene Arten, ist die Art nicht
+   geprueft). **Pilze nie** (`_gsPflanzeIstPilz`, grund 'pilz': „Pilze bestimmt man nicht an einem Namen"). Einzahl und Mehrzahl
+   sind EIN Name, Artenliste und Kulturdaten muessen dasselbe sagen (Gurke/Gurken, Minze: mehrdeutig), und „kein Rezept" zu einer
+   Art aus dem Namen gilt nicht, wenn ein Rezept dieselbe Art mit Unterart nennt (Karotten → Rüebli) oder den Namen als Stamm
+   traegt (Linde → Winterlinde). Frost zaehlt nur in der Saison einer Sommerkultur (`_gsFrostSaison`: April–Oktober, gepflanzt,
+   im Pflanzjahr); ueber 0 °C heisst es „Frost möglich". `gsNotif.show` protokolliert
+   erst NACH `new Notification` (wirft auf Chrome/Android). Der Schalter „🥶 Frostgefahr melden" steht als eigene Zeile, nicht im
+   Push-Panel. Ist der Frost nicht pruefbar, sagt „Braucht Hilfe" das (`gsPflanzenHilfe().frost`), nie „niemand". Der Zwilling
+   geht nur zu seiner Flaeche in den Planer-Auftrag (`_gsPlanTwinPasst`, Hinweis `_gsPPtwinHinweis`). *(sensor_check „Lina 17 · #360")*
+   **Zweiter Folge-Commit:** ein Name mit Zusatz traegt seinen giftigen Teil weiter — NFC, dann jede Wortfolge (`_gsRezWoerterF`, seit (kw) gefaltet)
+   gegen die Namen giftiger Eintraege und der Pilze, ein Wort ab `GS_REZ_WORT_MIN` (4: „Eibe", „Efeu"); ein Latein mit nur einer
+   Gattung ist keine Art (gift · pilz · unbekannt, nie der Name); die Unterart gilt auch fuer ein Latein ohne Unterart; ein
+   Pilz-Rezept erkennt man auch an Titel und Zutaten (`GS_REZ_PILZ_WORT`); je Grund ein Satz (`_gsGartenRezepteOffenSaetze`);
+   hinter einem Rezept mit Warnung steht in Linas Zeile „(Rezept mit Verwechslungswarnung)" (`GS_REZ_VERWECHSLUNG`) oder „(Rezept
+   mit Warnhinweis)". Frost: keine 200 Tage mehr; ausserhalb der Saison „nicht geprüft"; ohne Tiefstwert ab heute nicht prüfbar
+   (`_gsWetterTage().mit`); Wort und Wert vom kaeltesten Tag. Der Frost-Schalter zeigt, was gespeichert ist
+   (`_gsPushSettingsSpiegeln`, auch nach Abmelden, Abgleich und Backup). *(sensor_check „Lina 17 · #360 zwei")*
+   **(kw), v33.87:** die Namens-Sperre liest gefaltet (`_gsRezFalten`: NFD, ß, ae/oe/ue), Einzahl und Mehrzahl, einen giftigen
+   Namen ab `GS_REZ_TEILWORT_MIN` (7) auch als Teil eines Wortes; die Bestimmung der Art bleibt beim genauen Namen. Grundsatz:
+   bei einer Art mit Verwechsler genuegt ein Latein allein nicht (`_gsVerwechslungsArt`, `_gsNameBestaetigt` → `nur_latein`).
+   Eine Gattung sagt nur bei Pilzen etwas. Linas Zeile nennt die Verwechslungswarnung woertlich (60 Zeichen). Frost: das Latein
+   aus lat/latin/variety mit Synonym (`_gsLatKanon`), ein Namens-Teil nur fuer den Frost (`_gsKulturNachTeil`); erst die
+   Pflanzen, dann die Vorhersage; „nicht geprüft" in jedem Zustand; eine Luecke ab heute ist keine Entwarnung, auch nicht im
+   Warnfenster oder in Linas Wetterzeile. Der Zwilling gehoert zur Flaeche des Formulars (`_gsPlanTwinZurFlaeche`). *(sensor_check „Lina 17 · (kw)")*
+
+### Seit Lina 19 (ky, v33.91): die aelteren Schreib-Werkzeuge wie die Karten
+
+`propose_add_plant`, `propose_reminder`, `add_calendar_note` fragen ueber `gsConfirmModal`. Die Person wird VOR der Rueckfrage
+gemerkt und danach verglichen (`_gsLinaNachRueckfrage`); welche Pflanze gemeint ist, klaert VOR der Rueckfrage dieselbe Wahl wie die
+Karten (`_gsLinaPflanzenWahl`, `GS_LINA_PFLANZEN_TOOLS`) — mehrdeutig gibt einen Satz, nie die erste. *(sensor_check „Lina 19")*
+Nachlese (v33.92): eine `plantId` der KI gilt nie (die Pflanze bestimmt allein die Wahl); ob eine Aktion gilt, sagt EINE Regel an
+beiden Stellen (`_gsLinaAktionGueltig`); ein Termin mit einer Pflanze, die es nicht gibt (`unbekannt`), geht ohne sie und die
+Rueckfrage sagt es; ein Ort ist der normierte Gartenname, nicht die Id; ein Satz ohne Karte nennt die Gesamtzahl und verspricht keine
+Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht auf dem des Befunds.
+
+### Seit Lina 18 (kx, v33.88; Paket 3, der Teil ohne Entscheidung): Was waechst gerade bei dir
+
+1. **EINE Rechnung:** `gsSaisonBeiDir()` — eigene Funde (`greenscan_markers`, ohne fremde `user_id`, ohne Aussicht · Wasser · Rast ·
+   Gefahr · POI) × Saison der Artenliste. Die Art eines Fundes nie geraten (`_gsFundArt`: genau dieser Name oder dieses Binomen, EIN
+   Binomen — sonst „nicht bekannt", gezaehlt). „Jetzt" = Saison laut Liste ODER in diesem Monat schon gefunden; ein Fund ohne Datum
+   sagt keinen Monat. Drei Zustaende (ok · leer mit `spaeter` · nicht_pruefbar mit Grund).
+2. **Die Marke an der ART** (`_gsSaisonMarke`): giftig · Pilz (nur mit Pilzkontrolle, nie sammelbar) · sammelbar (essbar UND nicht
+   giftig UND `_gsSammelSicher`) · nur ansehen. Giftiges steht vorn und faellt nie unter „+N weitere".
+3. **Linas Zeile** (`_gsLinaSaisonZeile`): Name aus der ARTENLISTE, Marke, Saison, Monat — nie eine Koordinate, eine Notiz oder ein
+   getippter Name. Vorn nur bei einer Frage nach Saison (`GS_LINA_SAISON_FRAGE`), sonst zuletzt. Werkzeug `open_my_finds` → „Meine
+   Funde" mit demselben Block. *(sensor_check „Lina 18", 19 Gegenproben)*
+4. **Seit der Gegenpruefung:** sammelbar und essbar nur, wenn JEDER Eintrag der Art und des Namens es traegt; `_gsFundArt` rechnet je
+   NAME einmal (Merker auf `DB.length` und `_gsLookalikeStand`, Index Name/Binom); ein leerer Spiegel ohne geladene Funde heisst
+   „noch nicht geladen" (`nichtGeladen`), „Meine Funde" rechnet aus seiner Liste und Lina danach auch (`_gsFundeGeladen`, solange der
+   Spiegel derselbe ist); ohne Saisonangabe „nicht geprueft" (die giftigen mit Namen); das Binom nur ganz; „Spaeter auch giftig"; ein
+   `cloud_…`-Eintrag ohne `user_id` hat keine Herkunft, bis die Karte ihn als eigenen erkennt. *(„Lina 18" (e)–(l), 21 Gegenproben)*
+5. **Seit der Pruefung zu #362:** geschuetzt (`protected`, `GS_SAISON_SCHUTZ`) ist nie sammelbar, eigene Marke; „sammelbar" nur mit
+   Saison laut Artenliste JETZT (ein Fund im selben Monat eines frueheren Jahres ist keine Sammelzusage); ein nicht essbarer Pilz
+   heisst „Pilz — nicht essbar"; essbar an jedem Eintrag der Art und ohne Giftstufe; Giftiges vor dem eigenen Fund; „Spaeter" und
+   „+N weitere" tragen die Marke (`_gsSaisonWeitere`); „geladen" nur, wenn die Karte weniger als `GS_KARTE_FUNDE_LIMIT` Zeilen
+   bekam. *(„Lina 18" (m)–(p), 11 Gegenproben)*
+6. **Seit (lb):** Fruchtarten (`GS_SAISON_FRUCHT`) nur in einer genannten Erntezeit sammelbar (`GS_SAISON_ERNTE_TEIL`), sonst
+   „Erntezeit nicht bekannt"; Doldenblütler (`GS_SAISON_DOLDE`) nie; ein giftiger Name ohne eindeutige Art ueber `_gsLinaGiftGenannt`;
+   EINE Funktion `_gsEigeneFunde` fuer beide Fund-Zeilen; die Frage-Regel in fuenf Sprachen eng; der Block gedeckelt
+   (`GS_SAISON_BLOCK_MAX`); `sammelbar` erst auf Anfrage. *(„Lina 18" (q)–(w), (f), 9 Gegenproben)* „Geschuetzt" ist EINE Regel
+   (`_gsArtGeschuetzt`, je Eintrag `_gsEintragGeschuetzt`) fuer „Saison bei dir" UND den Saison-Tipp der Startseite — nie in
+   `_gsSammelSicher` (die Gartenrezepte lesen sie fuer eigene Pflanzen). *(scan_check HS5)*
+7. **Seit der Pruefung zu #363 (A):** „Ein giftiger Name" (S4) nur aus der ARTENLISTE (Treffer mit `muster`), nie aus den eigenen
+   Pflanzen — der Merker `_gsFundArtMerker` haengt nicht an der Person, und `gsOnLogout` leert ihn (er traegt die getippten
+   Fundnamen). „+N weitere (davon …)" zaehlt JEDE Art: was nur die Doppelgaenger-Pruefung entscheiden koennte, heisst „ohne
+   Sammelzusage" — die Teile ergeben das Ganze, und gepruefte werden nur gezeigte Arten (auch im Block). *(„Lina 18" (x), (y), (f))*
+8. **Seit (lb2):** „Ist diese Art JETZT sammelbar?" hat EINE Antwort fuer „Saison bei dir" und den Saison-Tipp der Startseite:
+   `_gsSaisonMarke(_gsSaisonEintrag(_gsFundArt({ name }), monat))` — der Tipp stellt keine zweite Frage daneben (`scan_check` HS6,
+   372 Tage). Eine Fruchtart erkennt `_gsSaisonFruchtEintrag` an fuenf Stellen (Anfang der Verwendung, ein Frucht-Wort irgendwo als
+   ganzes Wort, ein Erntewort in der Saison, ein Name auf -beere/-nuss/-kirsche/-hagebutte, eine Obst- oder Nussgattung — nicht
+   „-rebe", nicht Rosa); Ginkgo nie (`GS_SAISON_NIE_GATTUNG`, Datenfehler auf dem Brett). „Spaeter" beginnt bei einer Fruchtart mit
+   der ERNTE („Ernte ab …", `abErnte`) — seit der Nachlese (v33.91) nie bei einer giftigen oder geschuetzten Art. Doldenbluetler
+   auch ueber die Gattung (`GS_SAISON_DOLDE_GATTUNG`), Weissdorn und die uebrigen Obstgattungen als Frucht. HS6 misst die Frucht
+   UNABHAENGIG (ein Frucht-Wort in desc oder uses, Ausnahmen namentlich mit Grund) — ein Pruefstand mit derselben Wortliste wie der
+   Code sieht dessen Luecken nicht. *(„Lina 18" (z), (aa)–(ae); scan_check HS6)*
 
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 
@@ -115,6 +274,42 @@ alten schreibenden (T2): Nein schreibt nichts, Ja genau eines.
    ausgeschaltetem Einblick: die Pruefung laeuft auf dem Geraet), und eine giftige Art, die
    erst in der ANTWORT steht — dort nur mit ganzem Namen oder Binomen im selben Satz
    (sonst warnte „Ja, Petersilie ist essbar." vor der Hunds-Petersilie; gemessen).
+   Seit v33.79 (Lina 11 neu) kommt NEUES nur DAZU: deklinierte Giftnamen
+   (`_gsLinaGiftGenannt`) und alle eigenen Pflanzen der Frage; die Erkennung der Basis
+   bleibt. Eine Warnung nehmen nur zwei enge Ausnahmen weg: ein Pflegesatz in drei
+   Formen und ein Gegensatz-Satz, dessen zustimmender Teil eine ANDERE Art nennt.
+   Das Mass ist ein Orakel über alle Namen der Liste: Was die Basis warnt, warnt weiter.
+   Seit v33.81 (Lina 12) haengt ein Teil ohne eigenes Subjekt an der Art des Teils davor
+   („… ist aber ebenfalls essbar."), eine Aufzaehlung vor „und" gehoert zum Subjekt, und
+   `nie` ist eine Verneinung nur als ganzes Wort (`nie\b` las „-kastanie" als „nie"). Drei
+   Ausnahmen kommen dazu: „Verzehr … vermeiden", „Geniess den Garten" (am ROHEN Text, sonst
+   wird „Herbst-Zeitlose" zu zwei Woertern) und ein Gegensatz ohne Gegensatzwort. Ein
+   Giftwort als Aussage ist unflektiert — „Giftiger Haeubling" ist ein Name.
+   Seit v33.82 (Lina 13) zaehlt eine GEERBTE Art nicht vor einer Standort- oder Pflege-Handlung
+   („… und kann bedenkenlos im Garten bleiben.", `nurPflegeGeerbt`); was die Basis warnt, bleibt.
+   Und ein ORT in der Frage ist der letzte Rueckfall („Kann ich die Beeren auf dem Balkon essen?",
+   `_gsLinaOrtFrageFrei`, `_gsLinaOrtOhneNamen`): nur wenn Frage und Antwort nichts Bestimmtes nennen.
+   Seit v33.83 (Lina 15) ist eine ENTWARNUNG keine Verneinung: „Keine Sorge, …", „… kein Problem",
+   „nicht giftig, du kannst sie essen" (`GS_LINA_NEIN_ROLLE`, `_gsLinaOhneNeinRolle`). Findet der erste
+   Durchgang nichts, liest die Gegenprobe die Antwort ein zweites Mal mit diesen Wendungen als „ja" —
+   nur Saetze ohne echte Verneinung. Der erste Durchgang bleibt der der Basis.
+   Seit v33.84 ((ku)) gilt ein KURZES letztes Wort (5–9 Zeichen) allein, wenn jeder gepruefte Eintrag damit
+   giftig ist (`GS_LINA_KURZ_MIN`, `_gsLinaGiftArten`, dieselbe Menge in `_gsArtenTreffer`): „Goldregen",
+   „Germer", „Nieswurz". Kein Name: ein klein geschriebener Zusatz und `GS_LINA_KURZ_KEIN_NAME`; und nie
+   innerhalb eines ganzen Namens („Nieswurz-Schafgarbe" ist keine Nieswurz).
+   Seit v33.92 ((kv)) liest die Gegenprobe eine stille Antwort ein DRITTES Mal (`vDurchgang`, `_gsLinaVRegeln`):
+   Fremdsprachen mit Pronomen und Konjugation („mangiarle", „comerlas"), ein Befehl zum Essen („Iss sie ruhig."),
+   Woerter vom Geschmack („lecker", „Guten Appetit") und — wenn die FRAGE nach dem Essen fragt (`treffer.frage`,
+   im Scan-Chat `treffer.text`) — ein „Ja" im ersten Satz und „das geht". Nur zusaetzlich: was die Basis warnt,
+   warnt weiter. Die Basis behaelt ihr NEIN (das von main). Ihre Fehlalarme bei einer richtigen Ablehnung nimmt EINE
+   geschlossene Form weg (`_gsLinaReineAblehnung`): eine Antwort, die GANZ aus festen englischen oder spanischen
+   Ablehnungs- und Giftsaetzen besteht („No, you can't eat it.", „La Tollkirsche no es comestible, no se puede comer.").
+   Ein Pflanzenteil („the seeds"), eine Bedingung („raw", „cruda"), ein „but"/„pero" laesst die Antwort bei der Basis.
+   Ein „Ja" ohne Ess-Wort zaehlt nur Arten, die die Frage GANZ nennt (M1: nicht die Hunds-Petersilie bei „Petersilie"),
+   und nicht als Teil eines laengeren Namens („Scharfer Hahnenfuss" nennt nicht den Hahnenfuss — die Huelle wie (kg)/(ku));
+   eine eigene Pflanze der Frage zaehlt immer, auch wenn sie wie eine andere Art heisst (`_gsLinaEigeneArten`);
+   eine Absage ohne Ess-Wort („Ja, aber nur zum Anschauen.", „Lieber nicht.") hebt es auf (M2). Wer an dieser Linie eine
+   Warnung WEGNIMMT, misst mit einem Generator gegen main (Zusage × Einschraenkung × Trenner), nicht mit eigenen Saetzen.
 3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg.
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in
@@ -134,7 +329,9 @@ alten schreibenden (T2): Nein schreibt nichts, Ja genau eines.
 - **Push schreiben, Routinen fahren, „ueber Nacht" etwas tun**: 0
   Edge-Functions referenzieren `coach_messages`; Lina existiert nur im
   geoeffneten Tab. Frost-Push und Wochen-Zahl kommen vom Cron
-  (`daily-push-checker`, `weather-alert-checker`), ohne Lina.
+  (`daily-push-checker`, `weather-alert-checker`), ohne Lina. Die lokale
+  Frost-Meldung (`gsFrostMelden`, seit Lina 17) zeigt die App auf DIESEM Geraet,
+  solange sie laeuft — auch sie ohne Lina, und Lina selbst meldet nichts.
 - **Bilder sehen**: `callVisionAI` gibt es, das Lina-Fenster hat keinen
   Foto-Weg; der Scanner ist der Weg zum Foto.
 - **Praeferenzen lernen**: Es gibt keinen Ort fuer Praeferenzen der PERSON
@@ -153,7 +350,9 @@ alten schreibenden (T2): Nein schreibt nichts, Ja genau eines.
 - Tool: ein `case` im Dispatcher, im Prompt deklariert (`GS_LINA_SCREENS` /
   Tool-Liste), schreibend nur mit `gsConfirmModal`, dessen Text VORHER und
   NACHHER nennt; Pflanze ueber `_gsPflanzeFinden`; ein Fall in `sensor_check`
-  „Lina · handeln" — auch fuer die Ablehnung im Dialog.
+  „Lina · handeln" — auch fuer die Ablehnung im Dialog. Ein NEUES schreibendes
+  Werkzeug geht seit Lina 16 als Karte (`GS_LINA_KARTEN_TOOLS`): Bauen in
+  `_gsLinaKarteBauen`, Ausfuehren in `_gsLinaKarteAusfuehren` — mit den fuenf Regeln oben.
 - Nie: `gsTagebuchDelete` (die einzige loeschende Funktion ohne Rueckfrage,
   0 UI-Aufrufer) als Tool. Nie eine zweite Rechnung fuer etwas, das der
   Kalender beantwortet (`06-kalender.md`).

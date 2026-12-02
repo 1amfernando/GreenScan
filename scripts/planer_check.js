@@ -445,7 +445,7 @@ const FAELLE = [
       localStorage.removeItem('gs_ernte_log');
       window.myPlants = [];
       const plan = JSON.parse(JSON.stringify(window._PF_MUSTER));
-      _gsSanitizePlannerPlan(plan);
+      _gsSanitizePlannerPlan(plan, { width: 4, length: 3 });   // (kw) FR-6: die Flaeche aus dem Formular, wie _gsPlanAufbereiten sie reicht
       _gsPlanPruefwerk(plan, { width: 4, length: 3 });
       const klagen = [];
       if (plan._aussaat && plan._aussaat.falsch && plan._aussaat.falsch.length) klagen.push('Aussaat: ' + plan._aussaat.falsch.map(f => f.name).join(','));
@@ -640,6 +640,40 @@ const FAELLE = [
       }
     },
   },
+  {
+    // (kw) FR-6: der Garten-Zwilling gehoert zur Flaeche, fuer die der Plan bestellt wurde (Formular, data), nicht zum Beet, das
+    // die KI zurueckgibt. Gemessen am Kopf 37d4bcf: Formular 3 × 2 m, Zwilling 4 × 3 m, KI-Beet 4 × 3 m — der Platzierer setzte
+    // die Tomate nach den Beeten des Zwillings (Beet-Fruchtfolge gerechnet), obwohl der Auftrag den Zwilling (R4) ausliess.
+    name: 'FR-6 · der Zwilling gehört zur Fläche aus dem Formular, nicht zum Beet der KI ((kw))',
+    lauf: () => {
+      _pfAufbau({
+        beete: [
+          { label: 'Beet A', x_m: 0,   y_m: 0, w_m: 1.2, h_m: 3 },
+          { label: 'Beet B', x_m: 1.4, y_m: 0, w_m: 1.2, h_m: 3 },
+          { label: 'Beet C', x_m: 2.8, y_m: 0, w_m: 1.2, h_m: 3 },
+        ],
+        zwillingPflanzen: [{ name: 'Tomate', x_m: 0.2, y_m: 0.2, w_m: 0.5, h_m: 0.5 }],
+      });
+      const mach = (data, bett) => {
+        const plan = { summary: 'Prüfstand', bed: bett || { width_m: 4, length_m: 3 },
+          plants: [{ name: 'Tomate', latin: '', count: 1, w_m: 0.6, h_m: 0.6, x_m: 0.1, y_m: 1.0, light: '' }] };
+        _gsSanitizePlannerPlan(plan, data);
+        return plan;
+      };
+      const klagen = [];
+      if (mach({ width: 3, length: 2 })._beetgeo) klagen.push('Formular 3 × 2 m, KI-Beet 4 × 3 m: die Beete des Zwillings (4 × 3 m) wurden benutzt');
+      if (mach({ width: 4, length: 3, _twinPasst: false })._beetgeo) klagen.push('data._twinPasst = false (gsPPrun): die Beete des Zwillings wurden benutzt');
+      if (mach({ width: 4, length: 3, _usedDefaults: ['Breite 3 m (Standard)'] })._beetgeo) klagen.push('Vorgabe-Masse (#360 N7) zählen als Fläche des Zwillings');
+      if (mach(undefined)._beetgeo) klagen.push('ohne Formular-Daten entscheidet das Beet der KI');
+      if (mach({ width: 4, length: 3, _twinPasst: true }, { width_m: 3, length_m: 2 })._beetgeo) klagen.push('KI-Beet 3 × 2 m: die Koordinaten des Zwillings (4 × 3 m) wurden auf ein anderes Rechteck gelegt');
+      // Gegenrichtung: Formular = Zwilling = KI-Beet — die Beete gelten (R11 rechnet)
+      const eigen = mach({ width: 4, length: 3 }), flag = mach({ width: 4, length: 3, _twinPasst: true });
+      if (!eigen._beetgeo) klagen.push('Gegenrichtung: Formular 4 × 3 m = Zwilling — die Beete wurden nicht benutzt (' + (eigen._beetfolge_grund || '?') + ')');
+      if (!flag._beetgeo) klagen.push('Gegenrichtung: data._twinPasst = true — die Beete wurden nicht benutzt');
+      if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+      return { ok: true, info: 'Formular 3 × 2 · _twinPasst=false · Vorgabe-Masse · ohne Daten · anderes KI-Beet: keine Beete des Zwillings · Formular = Zwilling = KI-Beet: ' + eigen._beetgeo.beete.length + ' Beete des Zwillings gelten, Beet-Fruchtfolge gerechnet' };
+    },
+  },
 ];
 
 (async () => {
@@ -695,7 +729,7 @@ const FAELLE = [
                    harvest_to: x.harvest_to || '' };
         }),
       };
-      _gsSanitizePlannerPlan(plan);
+      _gsSanitizePlannerPlan(plan, { width: 4, length: 3 });   // (kw) FR-6: die Flaeche aus dem Formular, wie _gsPlanAufbereiten sie reicht
       if (!ohnePruefwerk) _gsPlanPruefwerk(plan, { width: 4, length: 3 });
       else _gsPlanPruefwerk(plan, {});
       return plan;
