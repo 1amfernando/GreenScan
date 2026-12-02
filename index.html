@@ -40164,7 +40164,7 @@ function getScanHistory() {
 // Wird gerufen: (1) beim App-Boot wenn eingeloggt, (2) nach erfolgreichem Login.
 // Strategie: cloud-Eintrag identifiziert über (created_at + species_name) → dedupe,
 // dann lokal+cloud merged, sortiert nach ts desc, auf MAX_SCAN_HISTORY gekürzt.
-async function gsLoadCloudScans() {
+async function gsLoadCloudScans(_nebenZiel) {
   try {
     if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return 0;
     if (typeof sbFetch !== 'function') return 0;
@@ -40176,7 +40176,8 @@ async function gsLoadCloudScans() {
            + '&limit=' + MAX_SCAN_HISTORY;
     // v24.07 FIX: sbFetch returnt {data,error} — NICHT direkt das Array
     var r = await sbFetch('/rest/v1/user_scans?' + qs, { method: 'GET' });
-    try { if (typeof _gsNebenMerk === 'function') _gsNebenMerk('scans', !!(r && !r.error && Array.isArray(r.data))); } catch(_){}
+    // v33.81: nur der Abgleich reicht ein Protokoll herein — ein Aufruf von anderswo faerbt sein Urteil nicht.
+    try { if (_nebenZiel && typeof _gsNebenMerk === 'function') _gsNebenMerk('scans', !!(r && !r.error && Array.isArray(r.data)), _nebenZiel); } catch(_){}
     if (!r || r.error || !Array.isArray(r.data)) {
       if (r && r.error) console.warn('[gsLoadCloudScans]', r.error.message);
       return 0;
@@ -90731,16 +90732,22 @@ function gsClearUserDataKeys(){
 //   · Ruhig ist ein Durchgang nur, wenn diese Sitzung fuer diese Person schon EINMAL alles gelesen hat
 //     (_gsInitialSyncDone, _gsBlobGelesen je Blob, ein gemerkter Stempel je Blob). Der Start, die
 //     Anmeldung und jeder Durchgang nach einem Lesefehler sind voll wie bisher.
-//   · Ist EIN Stempel anders, fehlt einer oder scheitert ein Abruf, gibt es keine halbe Sache: bei
-//     „anders“ laufen alle drei Blobs wie bisher (state zuerst — er traegt die Loeschmarken), bei einem
-//     Fehler endet der Durchgang, ohne etwas als gelesen zu nehmen.
+//   · Ist EIN Stempel anders, fehlt einer oder scheitert ein Abruf, laufen alle drei Blobs ueber den
+//     bisherigen vollen Weg (state zuerst — er traegt die Loeschmarken). Dort entscheidet jeder Blob
+//     einzeln ueber seinen Lesefehler: was lesbar ist, wird zusammengefuehrt; was nicht, gilt nicht als
+//     gelesen, und nichts wird hochgeschoben. Ruhe gibt es auch nicht, solange auf DIESEM Geraet (in
+//     irgendeinem Fenster) ein Blob ungesendet vorgemerkt ist — dann liest der volle Weg den
+//     Geraetespeicher wie bisher.
 //   · Gemerkt wird der Stempel im Arbeitsspeicher (je Fenster, an die uid gebunden) — kein neuer
 //     Speicherschluessel, nichts, was ein anderes Konto erben koennte.
-// Die Neben-Tabellen (Tagebuch, Ernte, Scans; Einstellungen, Rolle, Alt-Sensoren, Schluessel) fahren im
-// Takt nur noch mit, wenn der letzte volle Durchgang aelter ist als GS_ABGLEICH_VOLL_MS oder ein ANDERES
-// Geraet einen Blob geschrieben hat. Die Glocke bleibt in jedem Durchgang: sie ist das Einzige, was bei
-// offener App ohne Push sofort stimmen soll. Pruefstand: sync_check H15 / H15b / H15c.
+// Die Neben-Tabellen (Tagebuch, Ernte, Scans; Rolle, Alt-Sensoren, Schluessel) fahren im TAKT nur noch mit,
+// wenn der letzte volle Durchgang aelter ist als GS_ABGLEICH_VOLL_MS oder ein ANDERES Geraet einen Blob
+// geschrieben hat. Die RUECKKEHR in den Vordergrund und „wieder online“ holen sie wie bisher (ausser der
+// letzte volle Durchgang ist juenger als GS_ABGLEICH_FOKUS_MS): eine Ernte oder ein Scan vom anderen Geraet
+// merkt keinen Blob vor — wer das Tablet in die Hand nimmt, soll sie sehen. Die Glocke und die Einstellungen
+// bleiben in JEDEM Durchgang. Pruefstand: sync_check H15, H15b–H15f.
 var GS_ABGLEICH_VOLL_MS = 15 * 60 * 1000;
+var GS_ABGLEICH_FOKUS_MS = 60 * 1000;
 var GS_BLOB_TABELLEN = { state: 'user_app_state', garden: 'user_gardens', plants: 'user_plants' };
 // Die Pull-Sperre ZAEHLT. Bis v33.77 merkte sich jeder Lauf den Wert davor und stellte ihn am Ende
 // zurueck: zwei Laeufe, die sich ueberlappten (Start und Rueckkehr in den Vordergrund), liessen die
@@ -90767,7 +90774,9 @@ function _gsBlobStempelMerken(uid, sc, antwort) {
 // Ob ein Neben-Abruf (Tagebuch, Ernte, Scans, Einstellungen, Rolle) LESBAR war — nur ein voller Durchgang, in dem
 // keiner an einem Lesefehler endete, zaehlt als „zuletzt voll“ (sonst waere nach einem Aussetzer beim Start eine
 // Viertelstunde lang Ruhe, ohne dass je etwas gelesen wurde).
-function _gsNebenMerk(was, ok) { try { if (!window._gsNebenLesen) window._gsNebenLesen = {}; window._gsNebenLesen[was] = !!ok; } catch(_){} }
+// `ziel` ist das Protokoll, das der Aufrufer VOR seinem await gegriffen hat — ein alter Lauf schreibt so nie in
+// das Protokoll des naechsten.
+function _gsNebenMerk(was, ok, ziel) { try { var z = ziel || window._gsNebenLesen; if (z) z[was] = !!ok; } catch(_){} }
 // Derselbe Abgleich? Person UND Sitzung — nach jedem await zu fragen.
 function _gsAbgleichFremd(person0, sitz0) {
   try { return (typeof _gsPerson === 'function' && _gsPerson() !== person0) || (window._gsSitzungNr || 0) !== sitz0; } catch(_){ return true; }
@@ -90777,7 +90786,14 @@ function _gsAbgleichRuhigMoeglich(uid) {
     if (window._gsInitialSyncDone !== true) return false;
     var st = window._gsBlobStempel, ge = window._gsBlobGelesen;
     if (!st || st.uid !== uid || !ge) return false;
-    for (var sc in GS_BLOB_TABELLEN) { if (ge[sc] !== uid || !st[sc]) return false; }
+    for (var sc in GS_BLOB_TABELLEN) {
+      if (ge[sc] !== uid || !st[sc]) return false;
+      // Ungesendet vorgemerkt (die Marke liegt im Geraetespeicher, also fuer ALLE Fenster): ein zweites Fenster hat
+      // gerade gespeichert und sein Push ist noch unterwegs — oder dieses hier. Dann der volle Weg: er liest den
+      // Geraetespeicher in den Arbeitsspeicher. Sonst schriebe dieses Fenster seine alte Liste zurueck, und der
+      // Eintrag des anderen ginge mit einer Loeschmarke (Gegenpruefung 2, in Node an zwei Fenstern gezeigt).
+      try { if (window.gsCloudSync && gsCloudSync.localDirtyAt && gsCloudSync.localDirtyAt(sc)) return false; } catch(_){}
+    }
     return true;
   } catch(_){ return false; }
 }
@@ -90881,7 +90897,8 @@ async function gsSyncUserDataOnLogin(anlass){
     var _person0 = (typeof _gsPerson === 'function') ? _gsPerson() : null;
     var _sitz0 = window._gsSitzungNr || 0, _nein0 = window._gsSchreibNeinNr || 0;
     // v33.81 · die Weiche: erst die drei Stempel, ein Blob nur, wenn sich einer geaendert hat (Kopf oben).
-    var _ruhig = false, _fremd = false, _vollWeg = false;
+    var _ruhig = false, _fremd = false, _vollWeg = false, _stFehler = false;
+    var _nl0 = window._gsNebenLesen;   // das Protokoll DIESES Laufs (die Umhuellung legt es an)
     var _moeglich = _gsAbgleichRuhigMoeglich(uid);
     if (_moeglich) {
       var _scs = ['state', 'garden', 'plants'];
@@ -90891,13 +90908,12 @@ async function gsSyncUserDataOnLogin(anlass){
       if (_gsAbgleichFremd(_person0, _sitz0)) return;
       var _stGem = (window._gsBlobStempel && window._gsBlobStempel.uid === uid) ? window._gsBlobStempel : {};
       var _stUrteil = _scs.map(function (sc, i) { return _gsStempelGleich(_stGem[sc], _stAntw[i]); });
-      if (_stUrteil.indexOf(null) >= 0) {
-        // Ein gescheiterter Stempel-Abruf ist ein Lesefehler: nichts laden, nichts als gelesen nehmen, kein
-        // Push von hier aus. Der naechste Durchgang entscheidet neu.
-        console.warn('[gsSync] Stempel-Abruf fehlgeschlagen — dieser Durchgang endet ohne Abgleich.');
-        return;
-      }
-      _ruhig = _stUrteil.indexOf(false) < 0;
+      // Ein gescheiterter Stempel-Abruf ist kein Grund, den Durchgang zu beenden (Gegenpruefung 2): der volle Weg
+      // fuehrt zusammen, was lesbar ist, und zaehlt jeden Lesefehler je Blob (kein „gelesen“, kein Push) — wie vor
+      // dem Umbau. Sonst ersetzte der naechste eigene Push einen Stand, den dieses Geraet haette lesen koennen.
+      _stFehler = _stUrteil.indexOf(null) >= 0;
+      if (_stFehler) console.warn('[gsSync] Stempel-Abruf fehlgeschlagen — voller Weg.');
+      _ruhig = !_stFehler && _stUrteil.indexOf(false) < 0;
       // Anders — und NICHT nachweislich der eigene Push: ein anderes Geraet war es. „Eigen“ gilt nur, wenn der Stempel
       // der Cloud genau die Zeit traegt, die dieses Geraet zuletzt selbst geschickt hat (updated_at im Rumpf des
       // Pushes). Hat danach noch jemand geschrieben — oder setzt der Server die Zeit selbst —, ist es „fremd“:
@@ -90912,7 +90928,7 @@ async function gsSyncUserDataOnLogin(anlass){
     }
     // Die Neben-Tabellen: immer ohne `anlass` (Start, Anmeldung, „Jetzt abgleichen“), nach fremder Aenderung — und
     // immer, wenn Ruhe gar nicht moeglich war (erster Durchgang, oder der vorige endete an einem Lesefehler).
-    var _neben = !(anlass && anlass.ruhig === true) || _fremd || !_moeglich;
+    var _neben = !(anlass && anlass.ruhig === true) || _fremd || !_moeglich || _stFehler;
     if (!_ruhig) {   // ── ab hier bis zur Marke „Ende der Blobs“ der volle Weg, unveraendert ──
     // Ein voller Durchgang beginnt ohne gemerkte Stempel: nur was DIESER Durchgang fehlerfrei liest, gilt danach.
     _vollWeg = true;
@@ -91230,12 +91246,16 @@ async function gsSyncUserDataOnLogin(anlass){
     } catch(_){}
     if (_gpxOk && g && !g.error && Array.isArray(g.data)) _gelesenMerken('garden', g);   // 19.11.2026: erst jetzt darf der Garten-Blob hoch
     }   // ── Ende der Blobs (v33.81: if (!_ruhig)) ──
-    if (_neben) {   // v33.81: Tagebuch, Ernte und Scans nur im vollen Durchgang
+    // v33.81: Tagebuch, Ernte und Scans nur im vollen Durchgang. Das Tagebuch AUCH, sobald die Blobs gelesen wurden:
+    // der Pflanzen-Blob setzt gs_gartentagebuch auf seinen Stand, und die Zeilen, die nur in garden_diary liegen
+    // (Schaedling, Duengung), haengt erst dieser Abruf wieder an — beides gehoert in EINEN Durchgang.
+    if (_neben || _vollWeg) {
     // v24.23: garden_diary — wenn die Cloud mehr/neuere Einträge hat als der plants-Blob,
     // mergen wir nach gs_gartentagebuch (UI-Source). Dedupe per id.
     try {
       var gd = await sbFetch('/rest/v1/garden_diary?user_id=eq.' + uid + '&select=*&order=ts.desc&limit=500', {method:'GET'});
-      _gsNebenMerk('tagebuch', !!(gd && !gd.error));
+      if (_gsAbgleichFremd(_person0, _sitz0)) return;
+      _gsNebenMerk('tagebuch', !!(gd && !gd.error), _nl0);
       if (gd && !gd.error && Array.isArray(gd.data) && gd.data.length) {
         var local = [];
         try { local = JSON.parse(localStorage.getItem('gs_gartentagebuch') || '[]'); } catch(_){}
@@ -91255,11 +91275,14 @@ async function gsSyncUserDataOnLogin(anlass){
         _gsListeEinspielen('gs_gartentagebuch', local, { deckel: 500 });   // v33.59: Sieb wie die anderen Zweige
       }
     } catch(_){}
+    }
+    if (_neben) {
     // v24.23: garden_harvests — Cloud-Schema → Frontend-Format mappen (pflanze/menge/unit)
     // FIX v24.23: Schema benutzt `ts` nicht `harvested_at` (war Bug seit v24.11)
     try {
       var gh = await sbFetch('/rest/v1/garden_harvests?user_id=eq.' + uid + '&select=*&order=ts.desc&limit=500', {method:'GET'});
-      _gsNebenMerk('ernte', !!(gh && !gh.error));
+      if (_gsAbgleichFremd(_person0, _sitz0)) return;
+      _gsNebenMerk('ernte', !!(gh && !gh.error), _nl0);
       if (gh && !gh.error && Array.isArray(gh.data)) {
         var mapped = gh.data.map(function(row){
           return {
@@ -91295,7 +91318,7 @@ async function gsSyncUserDataOnLogin(anlass){
       }
     } catch(_){}
     // v24.11: Scans separat ziehen
-    try { if (typeof gsLoadCloudScans === 'function') await gsLoadCloudScans(); } catch(_){}
+    try { if (typeof gsLoadCloudScans === 'function') await gsLoadCloudScans(_nl0); } catch(_){}
     }   // ── Ende der Neben-Tabellen (v33.81: if (_neben)) ──
     // 16.11.-Klasse (§3.6): nach den awaits oben gehoert alles Weitere der Person, die gefragt hat.
     if (_gsAbgleichFremd(_person0, _sitz0)) return;
@@ -92661,12 +92684,20 @@ async function gsSyncPullNow(reason){
   // v33.81: Takt, Fokus und „wieder online“ sind ruhig, solange der letzte VOLLE Durchgang juenger ist als
   // GS_ABGLEICH_VOLL_MS (ein Alter, kein Verbergen: ein Tab, der nie verborgen wird, ist sonst nie „abwesend“;
   // eine zurueckgestellte Uhr gilt als alt). „Jetzt abgleichen“ ist immer voll.
+  // Die RUECKKEHR in den Vordergrund und „wieder online“ sind die Momente, in denen jemand hinsieht: sie holen die
+  // Neben-Tabellen wie bisher (Ernte und Scans eines anderen Geraets merken keinen Blob vor — kein Stempel verraet
+  // sie), nur nicht zweimal in einer Minute. Die Blobs selbst entscheidet auch dann der Stempel.
   var _alter = now - (window._gsVollPullTs || 0);
-  var _anlass = (reason !== 'manual' && window._gsVollPullTs && _alter >= 0 && _alter < GS_ABGLEICH_VOLL_MS) ? { ruhig: true } : undefined;
+  var _frist = (reason === 'periodic') ? GS_ABGLEICH_VOLL_MS : GS_ABGLEICH_FOKUS_MS;
+  var _anlass = (reason !== 'manual' && window._gsVollPullTs && _alter >= 0 && _alter < _frist) ? { ruhig: true } : undefined;
+  var _w0 = (typeof _gsPerson === 'function') ? _gsPerson() : null, _s0 = window._gsSitzungNr || 0;
   var pp = (async function(){ try { if (typeof gsSyncUserDataOnLogin === 'function') await gsSyncUserDataOnLogin(_anlass); } catch(_){} })();
   window._gsPullPromise = pp;
   try {
     await pp;
+    // Abgemeldet oder gewechselt, waehrend der Pull lief (Gegenpruefung 2): dann wird hier nichts mehr gestempelt
+    // und nichts gezeichnet — renderGarden legte sonst auf dem geleerten Geraet „Mein Garten“ an und merkte ihn vor.
+    if (_gsAbgleichFremd(_w0, _s0)) return;
     try { localStorage.setItem('gs_last_pull', new Date().toISOString()); } catch(_){}
     // v29.28 (Review-P2): nur re-rendern wenn sich Daten WIRKLICH geändert haben UND der Nutzer
     // gerade nicht tippt / kein Modal offen ist → kein Scroll-Sprung / kein Karten-Kollaps.
@@ -97862,12 +97893,13 @@ window.gsWxAck = gsWxAck;
 
 // ── USER-PREFERENCES ────────────────────────────────────────────────────────
 async function gsPrefsPull(){
+  var _nl0 = window._gsNebenLesen;   // v33.81: das Protokoll des Laufs, der gerade ruft
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return null;
   var uid = gsStore.get('gs_sb_uid', null);
   if (!uid || typeof sbFetch !== 'function') return null;
   try {
     var r = await sbFetch('/rest/v1/user_preferences?user_id=eq.' + uid + '&select=*&limit=1', {method:'GET'});
-    try { if (typeof _gsNebenMerk === 'function') _gsNebenMerk('prefs', !!(r && !r.error && Array.isArray(r.data))); } catch(_){}
+    try { if (typeof _gsNebenMerk === 'function') _gsNebenMerk('prefs', !!(r && !r.error && Array.isArray(r.data)), _nl0); } catch(_){}
     if (r && !r.error && Array.isArray(r.data) && r.data[0]) {
       var row = r.data[0];
       // v26.69: prefs jsonb in gs_prefs-Blob mergen — Frontend-Code liest weiterhin flach
@@ -98138,8 +98170,8 @@ window.gsOpenRedeemVoucher = gsOpenRedeemVoucher;
 //   · Ein laufender Abgleich derselben Person wird GETEILT — der zweite Aufrufer wartet auf denselben Lauf,
 //     statt daneben einen zweiten zu starten (vorher: doppelte Anfragen und eine haengende Sperre). Wer voll
 //     will und auf einen ruhigen Lauf traf, startet danach seinen eigenen.
-//   · Einstellungen, Rolle, Alt-Sensoren und Schluessel fahren nur mit, wenn der Abgleich selbst voll war;
-//     die Glocke immer.
+//   · Rolle, Alt-Sensoren und Schluessel fahren nur mit, wenn der Abgleich selbst voll war; die Glocke und die
+//     Einstellungen immer.
 var _gsOrigSyncOnLogin = window.gsSyncUserDataOnLogin;
 window.gsSyncUserDataOnLogin = async function(anlass){
   var ruhigGewollt = !!(anlass && anlass.ruhig === true);
@@ -98167,25 +98199,28 @@ window.gsSyncUserDataOnLogin = async function(anlass){
   lauf.p = (async function(){
     var erg;
     try {
-      try { window._gsNebenLesen = {}; } catch(_){}
+      lauf.neben = {};
+      try { window._gsNebenLesen = lauf.neben; } catch(_){}
       try { if (typeof _gsOrigSyncOnLogin === 'function') erg = await _gsOrigSyncOnLogin(anlass); } catch(_){}
       lauf.ergebnis = erg;
       var jetzt = werJetzt();
       if (jetzt.uid !== lauf.uid || jetzt.sitz !== lauf.sitz) return erg;   // abgemeldet oder gewechselt: nichts weiter fuer diese Person
       var voll = (erg === 'voll') || (erg === undefined && !ruhigGewollt);
+      try { window._gsNebenLesen = lauf.neben; } catch(_){}   // die Neben-Abrufe unten greifen ihr Protokoll beim Start
+      // Die Glocke — ausser sie wurde in den letzten Sekunden schon geholt (der Glocken-Zuhoerer bei der Rueckkehr in
+      // den Vordergrund ist schneller als die drei Stempel). performance.now(): laeuft auch bei gestellter Uhr.
+      var glocke = function () { var g = window._gsNotifGeholt; return (g && g.uid === uid && (performance.now() - g.t) < 8000) ? Promise.resolve() : gsNotifPull().catch(function(){}); };
       try {
         await Promise.all(voll ? [
           gsSensorSync().catch(function(){}),
-          gsNotifPull().catch(function(){}),
+          glocke(),
           gsPrefsPull().catch(function(){}),
           // v23.76: Rolle vom Server pullen
           gsSyncUserRole().catch(function(){}),
           // v23.77: Globalen API-Key pullen (admin → alle)
           gsPullGlobalApiKey().catch(function(){})
         ] : [
-          // Die Glocke — ausser sie wurde in den letzten Sekunden schon geholt (der Glocken-Zuhoerer bei der Rueckkehr
-          // in den Vordergrund ist schneller als die drei Stempel). performance.now(): laeuft auch bei gestellter Uhr.
-          (function(){ var g = window._gsNotifGeholt; return (g && g.uid === uid && (performance.now() - g.t) < 8000) ? Promise.resolve() : gsNotifPull().catch(function(){}); })(),
+          glocke(),
           // Die Einstellungen bleiben in JEDEM Durchgang (Gegenpruefung): gsPrefsPushNow schickt den ganzen lokalen
           // Block — ein Geraet, das die Einstellung des anderen noch nicht kennt, drehte sie mit seiner naechsten
           // eigenen Aenderung zurueck. Eine Zeile, wie die Glocke.
@@ -98194,7 +98229,7 @@ window.gsSyncUserDataOnLogin = async function(anlass){
       } catch(e){ console.warn('[gsSyncUserDataOnLogin-extended]', e); }
       // Nur ein GELUNGENER voller Durchgang zaehlt als „zuletzt voll“: derselben Person, und kein Neben-Abruf endete an
       // einem Lesefehler (Alt-Sensoren und Schluessel zaehlen nicht mit — sie sind nicht Teil der Zusage).
-      var nl = window._gsNebenLesen || {};
+      var nl = lauf.neben || {};
       var nebenOk = ['tagebuch', 'ernte', 'scans', 'prefs', 'rolle'].every(function (k) { return nl[k] !== false; });
       var nachher = werJetzt();
       if (erg === 'voll' && nebenOk && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) { try { window._gsVollPullTs = Date.now(); } catch(_){} }
@@ -98264,6 +98299,7 @@ function gsRoleBadge(role, opts) {
 
 // Server-Role nach Login synchronisieren
 async function gsSyncUserRole() {
+  var _nl0 = window._gsNebenLesen;   // v33.81: das Protokoll des Laufs, der gerade ruft
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return null;
   if (typeof sbFetch !== 'function') return null;
   try {
@@ -98274,7 +98310,7 @@ async function gsSyncUserRole() {
     // Empfang verlor ein Konto mit Rolle sie im Spiegel spaetestens beim naechsten Takt (sync_check H15c).
     // (Der Admin-Spiegel darunter wird trotzdem gefragt — er hat seine eigene Antwort.)
     var _rolleLesbar = !!(r && !r.error && Array.isArray(r.data));
-    try { if (typeof _gsNebenMerk === 'function') _gsNebenMerk('rolle', _rolleLesbar); } catch(_){}
+    try { if (typeof _gsNebenMerk === 'function') _gsNebenMerk('rolle', _rolleLesbar, _nl0); } catch(_){}
     var rows = _rolleLesbar ? r.data : [];
     var role = (rows[0] && rows[0].role) ? rows[0].role : 'user';
     if (_rolleLesbar) localStorage.setItem('gs_user_role', role);

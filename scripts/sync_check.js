@@ -1297,6 +1297,8 @@ const melde = (frage, ok, wie) => {
         return { data: [JSON.parse(JSON.stringify(nur))], error: null, status: 200 };
       }
       if (tab === 'is_admin_user') return { data: false, error: null, status: 200 };
+      // Eine Tagebuch-Zeile, die NUR in der Tabelle liegt (Schaedling, Duengung) — nicht im Pflanzen-Blob.
+      if (tab === 'garden_diary' && m === 'GET') return { data: [{ id: 'row-pest', ts: '2026-11-20T10:00:00Z', text: 'Blattlaus an der Tomate', tag: 'pest' }], error: null, status: 200 };
       return { data: [], error: null, status: 200 };
     };
     window.fetch = async function (url, opts) {
@@ -1355,6 +1357,19 @@ const melde = (frage, ok, wie) => {
       raus.fremdDa = lies('ps_favs').join(',');
       raus.nachFremd = await takt();
 
+      // (3b) Nur der PFLANZEN-Stempel ist anders (gleiche Daten): auch das ist ein anderes Geraet — alles laeuft mit.
+      cloud.user_plants = { data: JSON.parse(JSON.stringify(cloud.user_plants.data)), updated_at: stempel() };
+      raus.pflFremd = await takt();
+      raus.nachPflFremd = await takt();
+      // (3c) Nur der GARTEN-Stempel ist anders, mit einem neuen Garten vom anderen Geraet.
+      const gB = JSON.parse(JSON.stringify(cloud.user_gardens.data));
+      gB.gardens.push({ id: 'g_vonB', name: 'Balkon', geaendert: Date.now() });
+      cloud.user_gardens = { data: gB, updated_at: stempel() };
+      raus.gartenFremd = await takt();
+      raus.gartenFremdDa = lies('gs_gardens').map(x => x.id).sort().join(',');
+      await warte(900); await takt();
+      raus.nachGartenFremd = await takt();
+
       // (4) Eine Loeschmarke im state-Blob, der Pflanzen-Blob selbst ist UNVERAENDERT: der Eintrag geht trotzdem.
       cloud.user_app_state = { data: { favs: ['a1', 'b2', 'c3'], geloescht: { ps_myplants: { p_h15: Date.now() } } }, updated_at: stempel() };
       raus.marke = await takt();
@@ -1362,15 +1377,26 @@ const melde = (frage, ok, wie) => {
       raus.markeDa = lies('ps_myplants').map(x => x.id).sort().join(',');
       await takt(); await warte(600); await takt();   // was die Marke an Nachzug ausloest, darf sich setzen
 
-      // (5) Ein Stempel-Abruf scheitert: nichts wird geladen, nichts als „gelesen“ genommen, das Geraet bleibt wie es ist.
-      const favsVor = lies('ps_favs').join(',');
+      // (5) Die Garten-Zeile ist nicht lesbar (Stempel UND Blob), der Zustand hat sich auf dem anderen Geraet geaendert:
+      // der volle Weg fuehrt zusammen, was lesbar ist — und schiebt nichts hoch, solange ein Blob fehlt.
       cloud.user_app_state = { data: { favs: ['zz9'] }, updated_at: stempel() };
       stoer = (tab, sel, m) => (tab === 'user_gardens' && m === 'GET') ? { data: null, error: { message: 'HTTP 503', status: 503 }, status: 503 } : null;
       raus.fehler503 = await takt();
-      raus.fehlerDa = lies('ps_favs').join(',') === favsVor ? 'unveraendert' : lies('ps_favs').join(',');
+      raus.fehlerDa = lies('ps_favs').join(',');
       stoer = null;
       raus.nachFehler = await takt();
       raus.nachFehlerDa = lies('ps_favs').join(',');
+      await takt();
+      // (5c) NUR ein Stempel-Abruf scheitert (der des Zustands), waehrend ein anderes Geraet die Pflanzen geschrieben hat:
+      // der Durchgang endet nicht — die Pflanze des anderen Geraets ist danach da.
+      const plC = JSON.parse(JSON.stringify(cloud.user_plants.data));
+      plC.plants.push({ id: 'p_stf', name: 'Salbei', geaendert: Date.now() });
+      cloud.user_plants = { data: plC, updated_at: stempel() };
+      stoer = (tab, sel, m) => (tab === 'user_app_state' && m === 'GET' && sel === 'updated_at') ? { data: null, error: { message: 'Failed to fetch', status: 0 }, status: 0 } : null;
+      raus.stFehler = await takt();
+      raus.stFehlerDa = lies('ps_myplants').map(x => x.id).sort().join(',');
+      stoer = null;
+      await warte(900); await takt(); await takt();
 
       // (5b) Im vollen Weg scheitert EIN Blob (der Zustand, er traegt die Loeschmarken): sein alter Stempel gilt danach nicht mehr —
       // der naechste Takt liest wieder alles, statt den halben Durchgang fuer vollstaendig zu halten.
@@ -1398,8 +1424,10 @@ const melde = (frage, ok, wie) => {
       gsCloudSync.markDirty('state');
       await warte(1500);
       raus.eigenCloud = ((cloud.user_app_state.data || {}).favs || []).join(',');
+      raus.tagebuchVorEigen = lies('gs_gartentagebuch').map(x => x.id).join(',');
       raus.eigen = await takt();
       raus.eigenDa = lies('ps_favs').join(',');
+      raus.tagebuchNachEigen = lies('gs_gartentagebuch').map(x => x.id).join(',');
       raus.nachEigen = await takt();
 
       // (8) Ungesendet bei gleichem Stempel: der ruhige Durchgang nimmt nichts zurueck und haelt den Push nicht auf.
@@ -1420,20 +1448,29 @@ const melde = (frage, ok, wie) => {
       raus.alt = await takt();
       raus.nachAlt = await takt();
 
-      // (10) Der Draht: ein echtes visibilitychange (zurueck im Vordergrund) ist ebenfalls ruhig, und die Glocke wird EINMAL geholt.
+      // (10) Der Draht: ein echtes visibilitychange (zurueck im Vordergrund, der letzte volle Durchgang ist zwei Minuten her)
+      // holt die Neben-Tabellen — eine Ernte oder ein Scan vom anderen Geraet verraet kein Stempel —, aber keinen Blob,
+      // und die Glocke EINMAL. Eine zweite Rueckkehr innerhalb einer Minute ist ruhig.
+      window._gsVollPullTs = Date.now() - 2 * 60 * 1000;
       anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
       document.dispatchEvent(new Event('visibilitychange'));
       await warte(700);
       raus.sicht = mess();
+      anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
+      document.dispatchEvent(new Event('visibilitychange'));
+      await warte(700);
+      raus.sicht2 = mess();
 
       // (13) Ein voller Durchgang, dessen Neben-Abrufe SCHEITERN, zaehlt nicht als „zuletzt voll“: der naechste Takt versucht sie wieder.
-      window._gsVollPullTs = Date.now() - 16 * 60 * 1000;
-      stoer = (tab, sel, m) => (tab === 'garden_harvests' || tab === 'profiles') ? { data: null, error: { message: 'Failed to fetch', status: 0 }, status: 0 } : null;
-      raus.nebenFehler = await takt();
-      raus.nachNebenFehler = await takt();
-      stoer = null;
-      raus.nebenHeil = await takt();
-      raus.nachNebenHeil = await takt();
+      raus.nebenEinzeln = {};
+      for (const kaputt of ['garden_diary', 'garden_harvests', 'user_scans', 'user_preferences', 'profiles']) {
+        window._gsVollPullTs = Date.now() - 16 * 60 * 1000;
+        stoer = (tab) => (tab === kaputt) ? { data: null, error: { message: 'Failed to fetch', status: 0 }, status: 0 } : null;
+        const a1 = await takt(), a2 = await takt();
+        stoer = null;
+        const a3 = await takt(), a4 = await takt();
+        raus.nebenEinzeln[kaputt] = { gestoert: a1.neben, danach: a2.neben, heil: a3.neben, ruhig: a4.liste };
+      }
 
       // (14) Ein Server, der updated_at SELBST setzt: der eigene Push ist dann nicht als eigener erkennbar —
       // die Neben-Tabellen laufen mit (mehr Anfragen, aber nichts uebersehen), und der Stand bleibt richtig.
@@ -1475,7 +1512,8 @@ const melde = (frage, ok, wie) => {
       raus.doppelFlag = (window._gsPullInFlight === true || window._gsSyncPullInProgress === true) ? 'haengt' : 'frei';
       raus.nachDoppel = await takt();
       anfragen.length = 0; window._gsLastPullTs = 0;
-      await Promise.all([gsSyncPullNow('periodic'), gsSyncUserDataOnLogin()]); await warte(400);
+      const gm = await Promise.all([gsSyncPullNow('periodic'), gsSyncUserDataOnLogin()]); await warte(400);
+      raus.gemischt = mess(); raus.gemischtErg = gm[1];
       raus.gemischtFlag = (window._gsPullInFlight === true || window._gsSyncPullInProgress === true) ? 'haengt' : 'frei';
       raus.nachGemischt = await takt();
       bremse = 0;
@@ -1561,6 +1599,82 @@ const melde = (frage, ok, wie) => {
       raus.sitzA = await sitzung('a');
       raus.sitzB = await sitzung('b');
       haenger = null;
+      // Lage (c): der alte Lauf haengt an seiner PFLANZEN-Lesung (vor „gelesen“ fuer Garten und Zustand); nach der
+      // Wiederanmeldung ist der Garten nicht lesbar. Der alte Lauf darf danach weder „gelesen“ setzen noch zeichnen noch hochschieben.
+      {
+        const out = {};
+        await gsSyncUserDataOnLogin(); await warte(900);
+        window._gsBlobGelesen = {}; window._gsInitialSyncDone = false; window._gsBlobStempel = null; window._gsVollPullTs = 0;
+        let los; haenger = { passt: (tab, sel, m) => tab === 'user_plants' && m === 'GET' && /data/.test(sel), p: new Promise(r2 => { los = r2; }), haengt: false };
+        const alt = gsSyncUserDataOnLogin();
+        for (let i = 0; i < 200 && !haenger.haengt; i++) await warte(10);
+        out.hing = haenger.haengt;
+        const zeileVor = JSON.stringify(cloud.user_gardens.data);
+        const uid0 = localStorage.getItem('gs_sb_uid');
+        try { gsOnLogout(); } catch (e) { out.logoutFehler = String(e); }
+        try { gardens = []; plantings = []; myPlants = []; } catch (_) {}
+        ['gs_gardens', 'gs_plantings', 'ps_myplants', 'gs_sync_dirty', 'gs_sync_dirty_at_garden'].forEach(k => localStorage.removeItem(k));
+        window._gsBlobGelesen = {}; window._gsInitialSyncDone = false;
+        localStorage.setItem('gs_sb_uid', uid0); localStorage.setItem('gs_last_active_uid', uid0);
+        localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3)); localStorage.setItem('gs_sb_token', 'x.y.z');
+        haenger = null; anfragen.length = 0;
+        stoer = (tab, sel, m) => (tab === 'user_gardens' && m === 'GET') ? { data: null, error: { message: 'Failed to fetch', status: 0 }, status: 0 } : null;
+        await gsSyncUserDataOnLogin();
+        stoer = null;
+        los(); await alt; await warte(1500);
+        out.gelesenGarten = !!(window._gsBlobGelesen && window._gsBlobGelesen.garden);
+        out.stempelGarten = !!(window._gsBlobStempel && window._gsBlobStempel.garden);
+        out.hoch = zahl(a => a.tab === 'user_gardens' && a.m !== 'GET');
+        out.zeileGleich = JSON.stringify(cloud.user_gardens.data) === zeileVor;
+        raus.sitzC = out;
+        await gsSyncUserDataOnLogin(); await warte(900);
+      }
+      // Lage (d): der TAKT laeuft (er haengt an einem Stempel), die Person meldet sich ab — und bleibt abgemeldet.
+      // Der alte Takt darf danach nicht zeichnen: sonst entsteht auf dem geleerten Geraet „Mein Garten“, vorgemerkt.
+      {
+        const out = {};
+        await takt(); await takt();
+        let los; haenger = { passt: (tab, sel, m) => tab === 'user_plants' && sel === 'updated_at', p: new Promise(r2 => { los = r2; }), haengt: false };
+        window._gsLastPullTs = 0; window._gsNotifGeholt = null;
+        const altTakt = gsSyncPullNow('periodic');
+        for (let i = 0; i < 200 && !haenger.haengt; i++) await warte(10);
+        out.hing = haenger.haengt;
+        out.gaertenVor = lies('gs_gardens').length;
+        const uid0 = localStorage.getItem('gs_sb_uid');
+        try { gsOnLogout(); } catch (e) { out.logoutFehler = String(e); }
+        try { gardens = []; plantings = []; myPlants = []; } catch (_) {}
+        ['gs_gardens', 'gs_plantings', 'ps_myplants', 'gs_sync_dirty', 'gs_sync_dirty_at_garden'].forEach(k => localStorage.removeItem(k));
+        haenger = null; los(); await altTakt; await warte(700);
+        out.gaertenDanach = lies('gs_gardens').map(x => x.name || x.id).join(',');
+        out.vorgemerkt = localStorage.getItem('gs_sync_dirty_at_garden') ? 'ja' : 'nein';
+        raus.sitzD = out;
+        // wieder anmelden, damit der Rest des Laufs einen angemeldeten Stand hat
+        localStorage.setItem('gs_sb_uid', uid0); localStorage.setItem('gs_last_active_uid', uid0);
+        localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3)); localStorage.setItem('gs_sb_token', 'x.y.z');
+        window._gsBlobGelesen = {}; window._gsInitialSyncDone = false;
+        await gsSyncUserDataOnLogin(); await warte(900);
+      }
+
+      // (19) Ein Konto OHNE Zeilen (frisch): „keine Zeile“ ist ein Stand — der Takt ist ruhig, und die ERSTE Zeile vom anderen Geraet kommt an.
+      {
+        const out = {};
+        ['user_plants', 'user_gardens', 'user_app_state'].forEach(t => { delete cloud[t]; });
+        ['gs_sync_dirty', 'gs_sync_dirty_at_garden', 'gs_sync_dirty_at_state', 'gs_sync_dirty_at_plants', 'gs_geloescht', 'gs_garden_plans', 'gs_gpx_tracks',
+          'ps_favs', 'ps_myplants', 'gs_plantings', 'gs_gartentagebuch', 'gs_dead_plants', 'gs_seed_inventory'].forEach(k => localStorage.removeItem(k));
+        localStorage.setItem('gs_sb_uid', 'nutzer-H15-neu'); localStorage.setItem('gs_last_active_uid', 'nutzer-H15-neu');
+        try { myPlants = []; plantings = []; favs = []; } catch (_) {}
+        window._gsBlobGelesen = {}; window._gsInitialSyncDone = false; window._gsBlobStempel = null; window._gsVollPullTs = 0; window._gsEigenerPush = {};
+        await gsSyncUserDataOnLogin(); await warte(1500);
+        await takt(); await warte(900); await takt();
+        out.stempelPflanzen = window._gsBlobStempel && window._gsBlobStempel.plants;
+        out.cloudPflanzen = cloud.user_plants ? 'da' : 'keine';
+        out.ruhig = await takt();
+        cloud.user_plants = { data: { plants: [{ id: 'p_erste', name: 'Kresse', geaendert: Date.now() }], diary: [], dead_plants: [], seed_inventory: [] }, updated_at: stempel() };
+        out.erste = await takt();
+        await warte(600);
+        out.ersteDa = lies('ps_myplants').map(x => x.id).join(',');
+        raus.keine = out;
+      }
     } catch (e) { raus.ausnahme = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
     finally {
       window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.fetch = echt.raw; window.showProfileToast = echt.toast; window.gsAgentScheduleNotifications = echt.agent; window._gsSnapshotAuto = echt.snap;
@@ -1585,34 +1699,45 @@ const melde = (frage, ok, wie) => {
       if (!h15.fremd || h15.fremd.stempel !== 3 || h15.fremd.blobs !== 3 || h15.fremd.neben < 3) f.push('(3) fremde Aenderung: erwartet drei Stempel, drei Blobs und die Neben-Tabellen — ' + S(h15.fremd));
       if (h15.fremdDa !== 'a1,b2,c3') f.push('(3) der Stand des anderen Geraets ist nicht da: „' + h15.fremdDa + '“');
       if (!istRuhig(h15.nachFremd)) f.push('(3) nach dem Nachladen ist der Takt nicht wieder ruhig: ' + (h15.nachFremd && h15.nachFremd.liste));
+      if (!h15.pflFremd || h15.pflFremd.blobs !== 3 || h15.pflFremd.neben < 5 || !istRuhig(h15.nachPflFremd)) f.push('(3b) nur der Pflanzen-Stempel anders: erwartet drei Blobs und die Neben-Tabellen, danach Ruhe — ' + S(h15.pflFremd) + ' / ' + (h15.nachPflFremd && h15.nachPflFremd.liste));
+      if (!h15.gartenFremd || h15.gartenFremd.blobs !== 3 || h15.gartenFremd.neben < 5) f.push('(3c) nur der Garten-Stempel anders: erwartet drei Blobs und die Neben-Tabellen — ' + S(h15.gartenFremd));
+      if (!/g_vonB/.test(h15.gartenFremdDa || '') || !istRuhig(h15.nachGartenFremd)) f.push('(3c) der Garten des anderen Geraets ist nicht da („' + h15.gartenFremdDa + '“), oder danach keine Ruhe: ' + (h15.nachGartenFremd && h15.nachGartenFremd.liste));
       if (!h15.marke || h15.marke.blobs !== 3) f.push('(4) Loeschmarke: es wurden nicht alle drei Blobs gelesen (' + S(h15.marke) + ')');
       if (h15.markeDa !== 'p_bleibt') f.push('(4) Loeschmarke im state-Blob, Pflanzen-Blob unveraendert: erwartet nur „p_bleibt“, gemessen „' + h15.markeDa + '“');
-      if (!h15.fehler503 || h15.fehler503.blobs !== 0 || h15.fehler503.hoch !== 0) f.push('(5) gescheiterter Stempel-Abruf: es wurde trotzdem geladen oder hochgeschoben — ' + S(h15.fehler503));
-      if (h15.fehlerDa !== 'unveraendert') f.push('(5) gescheiterter Stempel-Abruf: das Geraet hat sich geaendert („' + h15.fehlerDa + '“)');
-      if (!h15.nachFehler || h15.nachFehler.blobs !== 3 || h15.nachFehlerDa !== 'zz9') f.push('(5) nach dem Fehler holt der naechste Takt den neuen Stand nicht nach: ' + S(h15.nachFehler) + ' · „' + h15.nachFehlerDa + '“');
+      if (!h15.fehler503 || h15.fehler503.blobs !== 3 || h15.fehler503.hoch !== 0) f.push('(5) Garten nicht lesbar: erwartet den vollen Weg (drei Blob-Anfragen) und KEINEN Push — ' + S(h15.fehler503));
+      if (h15.fehlerDa !== 'zz9') f.push('(5) Garten nicht lesbar: der lesbare Zustand des anderen Geraets wurde nicht zusammengefuehrt („' + h15.fehlerDa + '“ statt „zz9“)');
+      if (!h15.nachFehler || h15.nachFehler.blobs !== 3 || h15.nachFehlerDa !== 'zz9') f.push('(5) nach dem Fehler liest der naechste Takt nicht wieder alles (der Garten gilt als gelesen?): ' + S(h15.nachFehler) + ' · „' + h15.nachFehlerDa + '“');
+      if (!h15.stFehler || h15.stFehler.blobs !== 3) f.push('(5c) ein gescheiterter Stempel-Abruf beendete den Durchgang — der volle Weg lief nicht: ' + S(h15.stFehler));
+      if (!/p_stf/.test(h15.stFehlerDa || '')) f.push('(5c) ein gescheiterter Stempel-Abruf: die Pflanze des anderen Geraets fehlt („' + h15.stFehlerDa + '“)');
       if (!h15.halb || h15.halb.blobs !== 3) f.push('(5b) der Durchgang mit gestoertem Zustands-Blob lief nicht ueber den vollen Weg: ' + S(h15.halb));
+      if (!h15.nachHalb || h15.nachHalb.neben < 5) f.push('(5b) nach einem halben Durchgang laufen die Neben-Tabellen im naechsten Takt nicht mit: ' + S(h15.nachHalb));
       if (!h15.nachHalb || h15.nachHalb.blobs !== 3) f.push('(5b) nach einem HALBEN Durchgang (Zustand nicht lesbar) ist der naechste Takt ruhig — der alte Stempel des Zustands galt weiter: ' + S(h15.nachHalb));
       if (!h15.offline || h15.offline.alle !== 0) f.push('(18) ohne Empfang stellt der Takt ' + (h15.offline && h15.offline.alle) + ' Anfragen statt 0');
       if (!(h15.offlineHand > 0)) f.push('(18) „Jetzt abgleichen“ ohne Empfang stellt keine Anfrage');
       if (!h15.ohneStempel || h15.ohneStempel.blobs !== 3) f.push('(6) eine Zeile ohne Stempel galt als „gleich“: ' + S(h15.ohneStempel));
       if (h15.eigenCloud !== 'zz9,eigen') f.push('(7) der eigene Push kam nicht an: „' + h15.eigenCloud + '“');
-      if (!h15.eigen || h15.eigen.blobs !== 3 || h15.eigen.neben !== 0) f.push('(7) nach dem EIGENEN Push: erwartet drei Blobs und KEINE Neben-Tabelle — ' + S(h15.eigen));
+      if (!h15.eigen || h15.eigen.blobs !== 3 || /garden_harvests|user_scans|profiles|sensor_devices/.test(h15.eigen.liste)) f.push('(7) nach dem EIGENEN Push: erwartet drei Blobs und von den Neben-Tabellen NUR das Tagebuch — ' + S(h15.eigen));
+      if (!/row-pest/.test(h15.tagebuchVorEigen || '') || !/row-pest/.test(h15.tagebuchNachEigen || '')) f.push('(7) die Tagebuch-Zeile, die nur in der Tabelle liegt, faellt nach einem eigenen Push aus dem Tagebuch: vorher „' + h15.tagebuchVorEigen + '“, nachher „' + h15.tagebuchNachEigen + '“');
       if (h15.eigenDa !== 'zz9,eigen' || !istRuhig(h15.nachEigen)) f.push('(7) nach dem eigenen Push: Stand „' + h15.eigenDa + '“, danach ' + (h15.nachEigen && h15.nachEigen.liste));
       if (h15.offenDa !== 'zz9,eigen,offen' || h15.offenCloud !== 'zz9,eigen,offen') f.push('(8) ungesendet bei gleichem Stempel: Geraet „' + h15.offenDa + '“, Cloud „' + h15.offenCloud + '“ — erwartet beide „zz9,eigen,offen“');
-      if (!h15.offen || h15.offen.blobs !== 0) f.push('(8) ungesendet bei gleichem Stempel: der Takt hat Blobs geladen (' + S(h15.offen) + ')');
+      if (!h15.offen || h15.offen.blobs !== 3) f.push('(8) ungesendet vorgemerkt: der Takt muss den vollen Weg gehen (er liest den Geraetespeicher — ein zweites Fenster kann gespeichert haben), gemessen ' + S(h15.offen));
       if (!h15.alt || h15.alt.stempel !== 3 || h15.alt.blobs !== 0 || h15.alt.neben < 5) f.push('(9) nach 16 Minuten ohne vollen Durchgang: erwartet drei Stempel, keinen Blob und die Neben-Tabellen — ' + S(h15.alt));
       if (!istRuhig(h15.nachAlt)) f.push('(9) danach ist der Takt nicht wieder ruhig: ' + (h15.nachAlt && h15.nachAlt.liste));
-      if (!h15.sicht || h15.sicht.stempel !== 3 || h15.sicht.blobs !== 0 || h15.sicht.neben !== 0 || h15.sicht.glocke !== 1) f.push('(10) zurueck im Vordergrund: erwartet drei Stempel, keinen Blob, keine Neben-Tabelle, die Glocke einmal — ' + S(h15.sicht));
+      if (!h15.sicht || h15.sicht.stempel !== 3 || h15.sicht.blobs !== 0 || h15.sicht.neben < 5 || h15.sicht.glocke !== 1) f.push('(10) zurueck im Vordergrund: erwartet drei Stempel, keinen Blob, die Neben-Tabellen, die Glocke einmal — ' + S(h15.sicht));
+      if (!h15.sicht2 || h15.sicht2.neben !== 0 || h15.sicht2.blobs !== 0 || h15.sicht2.stempel !== 3) f.push('(10) zweite Rueckkehr innerhalb einer Minute: erwartet nur die Stempel — ' + S(h15.sicht2));
     }
     if (!h15.ausnahme) {
-      if (!h15.nebenFehler || h15.nebenFehler.neben < 5) f.push('(13) der volle Durchgang mit gestoerten Neben-Abrufen lief nicht voll: ' + S(h15.nebenFehler));
-      if (!h15.nachNebenFehler || h15.nachNebenFehler.neben < 5) f.push('(13) nach GESCHEITERTEN Neben-Abrufen ist der naechste Takt ruhig — sie werden eine Viertelstunde nicht mehr versucht: ' + S(h15.nachNebenFehler));
-      if (!h15.nebenHeil || h15.nebenHeil.neben < 5 || !istRuhig(h15.nachNebenHeil)) f.push('(13) nach dem gelungenen Durchgang: erwartet voll, danach ruhig — ' + S(h15.nebenHeil) + ' / ' + (h15.nachNebenHeil && h15.nachNebenHeil.liste));
+      Object.keys(h15.nebenEinzeln || { fehlt: 1 }).forEach(function (t) {
+        const o = (h15.nebenEinzeln || {})[t] || {};
+        if (!(o.gestoert >= 5) || !(o.danach >= 5)) f.push('(13) ' + t + ' nicht lesbar: der naechste Takt muss die Neben-Tabellen wieder versuchen — gestoert ' + o.gestoert + ', danach ' + o.danach);
+        if (!(o.heil >= 5) || o.ruhig !== RUHIG) f.push('(13) ' + t + ' wieder lesbar: erwartet einen vollen Durchgang, danach Ruhe — heil ' + o.heil + ', danach „' + o.ruhig + '“');
+      });
+      if (Object.keys(h15.nebenEinzeln || {}).length !== 5) f.push('(13) es wurden nicht alle fuenf Neben-Abrufe einzeln gestoert');
       if (!h15.uhr || h15.uhr.blobs !== 3 || h15.uhr.neben < 3) f.push('(14) Server mit eigener Uhr: der eigene Push galt als eigener, obwohl es nicht nachweisbar ist — ' + S(h15.uhr));
       if (h15.uhrDa !== 'zz9,eigen,offen,uhr' || !istRuhig(h15.nachUhr)) f.push('(14) Server mit eigener Uhr: Stand „' + h15.uhrDa + '“, danach ' + (h15.nachUhr && h15.nachUhr.liste));
       if (!h15.hand || h15.hand.neben < 5 || h15.handFlag !== 'frei') f.push('(15) „Jetzt abgleichen“ waehrend eines ruhigen Takts fuhr keinen eigenen vollen Durchgang (' + S(h15.hand) + ', Sperre ' + h15.handFlag + ')');
     }
-    melde('H15 · Ruhiger Abgleich: der Takt holt drei Stempel, die Glocke und die Einstellungen und laedt einen Blob nur, wenn sich einer geaendert hat — und alles, was am vollen Durchgang hing, gilt weiter (fremde Aenderung, Loeschmarke, Lesefehler, eigener Push, ungesendeter Stand, laengere Zeit, zurueck im Vordergrund, gescheiterte Neben-Abrufe, Server mit eigener Uhr, „Jetzt abgleichen“)',
+    melde('H15 · Ruhiger Abgleich: der Takt holt drei Stempel, die Glocke und die Einstellungen und laedt einen Blob nur, wenn sich einer geaendert hat — und alles, was am vollen Durchgang hing, gilt weiter (fremde Aenderung je Blob, Loeschmarke, Lesefehler an Stempel und Blob, eigener Push, ungesendeter Stand, laengere Zeit, zurueck im Vordergrund, jeder Neben-Abruf einzeln gestoert, Server mit eigener Uhr, „Jetzt abgleichen“, ohne Empfang)',
       f.length === 0,
       f.length === 0 ? 'erster Abgleich ' + h15.erst.alle + ' Anfragen · Takt ohne Aenderung ' + h15.ruhig.alle + ' · fremde Aenderung ' + h15.fremd.alle + ' · eigener Push ' + h15.eigen.alle + ' · nach 16 min ' + h15.alt.alle + ' · Vordergrund ' + h15.sicht.alle
         : f.join(' · '));
@@ -1641,9 +1766,30 @@ const melde = (frage, ok, wie) => {
         if (!o.cloudGleich) z.push('(' + x[0] + ') ' + x[2] + ': die Garten-Zeile der Cloud wurde ueberschrieben');
       });
     }
-    melde('H15e · Dasselbe Konto meldet sich ab und wieder an, waehrend ein Abgleich noch wartet: der neue Abgleich liest selbst, und der alte zeichnet nicht, setzt nichts auf „gelesen“ und schiebt nichts hoch',
+    if (!h15.ausnahme) {
+      const c = h15.sitzC || {}, dd = h15.sitzD || {};
+      if (!c.hing) z.push('(c) der alte Lauf hing nicht an seiner Pflanzen-Lesung');
+      if (c.gelesenGarten || c.stempelGarten) z.push('(c) der ALTE Lauf hat den Garten als gelesen gesetzt (gelesen ' + c.gelesenGarten + ', Stempel ' + c.stempelGarten + '), obwohl der neue ihn nicht lesen konnte');
+      if (c.hoch !== 0 || !c.zeileGleich) z.push('(c) die Garten-Zeile der Cloud wurde geschrieben (' + c.hoch + ' Schreibanfragen, unveraendert: ' + c.zeileGleich + ')');
+      if (!dd.hing) z.push('(d) der alte Takt hing nicht an seinem Stempel');
+      if (!(dd.gaertenVor > 0)) z.push('(d) vor dem Abmelden gab es keinen Garten — der Fall misst nichts');
+      if (dd.gaertenDanach !== '' || dd.vorgemerkt !== 'nein') z.push('(d) nach dem Abmelden hat der alte Takt gezeichnet: Gaerten „' + dd.gaertenDanach + '“, vorgemerkt ' + dd.vorgemerkt);
+    }
+    melde('H15e · Dasselbe Konto meldet sich ab und wieder an, waehrend ein Abgleich noch wartet: der neue Abgleich liest selbst, und der alte zeichnet nicht, setzt nichts auf „gelesen“ und schiebt nichts hoch — auch nicht der alte TAKT nach dem Abmelden',
       z.length === 0,
-      z.length === 0 ? 'beide Lagen: 3 Blob-Lesungen nach der Anmeldung · Gaerten wieder da · Cloud unveraendert' : z.join(' · '));
+      z.length === 0 ? 'vier Lagen: 3 Blob-Lesungen nach der Anmeldung · Gaerten wieder da · Cloud unveraendert · kein „gelesen“ vom alten Lauf · kein „Mein Garten“ nach dem Abmelden' : z.join(' · '));
+    const k = [];
+    if (h15.ausnahme) k.push('Ausnahme: ' + h15.ausnahme);
+    else {
+      const o = h15.keine || {};
+      if (o.stempelPflanzen !== 'keine' || o.cloudPflanzen !== 'keine') k.push('die Lage steht nicht: gemerkt „' + o.stempelPflanzen + '“, Cloud-Zeile ' + o.cloudPflanzen + ' — der Fall misst nichts');
+      if (!o.ruhig || o.ruhig.blobs !== 0 || o.ruhig.stempel !== 3) k.push('ein Konto ohne Pflanzen-Zeile wird nie ruhig: ' + S(o.ruhig));
+      if (!o.erste || o.erste.blobs !== 3) k.push('die ERSTE Zeile vom anderen Geraet galt als „gleich“: ' + S(o.erste));
+      if (!/p_erste/.test(o.ersteDa || '')) k.push('die erste Pflanze vom anderen Geraet fehlt („' + o.ersteDa + '“)');
+    }
+    melde('H15f · Ein Konto ohne Zeile: „keine Zeile“ ist ein gemerkter Stand — der Takt ist ruhig, und die erste Zeile vom anderen Geraet wird gelesen',
+      k.length === 0,
+      k.length === 0 ? 'gemerkt „keine“ · Takt ohne Blob · erste Zeile kommt an (' + h15.keine.ersteDa + ')' : k.join(' · '));
     const g = [];
     if (h15.ausnahme) g.push('Ausnahme: ' + h15.ausnahme);
     else {
@@ -1651,6 +1797,7 @@ const melde = (frage, ok, wie) => {
       if (!h15.doppel || h15.doppel.blobs !== 3) g.push('zwei ueberlappende Abgleiche lasen die Blobs ' + (h15.doppel && h15.doppel.blobs) + '-mal statt 3-mal (ein Lauf wird geteilt)');
       if (!h15.nachDoppel || h15.nachDoppel.alle === 0) g.push('der Takt danach stellt keine Anfrage mehr (die Sperre haengt)');
       if (h15.gemischtFlag !== 'frei') g.push('Takt und direkter Abgleich zugleich: die Pull-Sperre bleibt gesetzt');
+      if (h15.gemischtErg !== 'voll' || !h15.gemischt || h15.gemischt.neben < 5) g.push('ein voller Abgleich traf auf einen laufenden ruhigen Takt und fuhr danach keinen eigenen (Ergebnis „' + h15.gemischtErg + '“, ' + S(h15.gemischt) + ')');
       if (!h15.nachGemischt || h15.nachGemischt.alle === 0) g.push('nach Takt + direktem Abgleich stellt der naechste Takt keine Anfrage mehr');
     }
     melde('H15b · Zwei Abgleiche, die sich ueberlappen (Start und Rueckkehr in den Vordergrund, Takt und „Jetzt abgleichen“), teilen EINEN Lauf — und danach haengt keine Sperre: der naechste Takt fragt wieder',
@@ -1905,7 +2052,7 @@ const melde = (frage, ok, wie) => {
       : 'ungeprüft, weil kein Probewert eingetragen: ' + ohneProbe.join(', '));
 
   console.log('  ---');
-  console.log('  Fragen geprueft: 31 · davon rot: ' + kaputt);
+  console.log('  Fragen geprueft: 32 · davon rot: ' + kaputt);
   console.log('  JS-Fehler waehrend der Pruefung: ' + (fehler.length ? fehler.slice(0, 3).join(' | ') : 'keine'));
   process.exitCode = (kaputt || fehler.length) ? 1 : 0;
 })();
