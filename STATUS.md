@@ -282,6 +282,62 @@ jede einzeln rot mit dem erwarteten Satz (darunter main `a8e19c7` als Ganzes); `
 **Nicht geprüft:** echte KI-Antworten (gestellt); die Laufzeit in Safari und Firefox (gemessen in Chromium); RA-4 kennt die giftigen
 Arten der Stufe ≥ 3 wie die Basis — ob die Stufe 2 dazugehört, entscheidet (lc) mit „giftig wie die App“.
 
+### 2026-12-02 (lf) - v33.94: Arten-Daten 2+3 — 103 neue gekaufte Pflanzen (Zimmer, Sukkulenten, Kakteen, Orchideen, Fleischfresser, Farne)
+
+**Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Zwei Pakete in einem PR (Zimmerpflanzen 55, Sukkulenten/Kakteen/Orchideen 49, dazu die Kanonierblume). Kein Server, keine Migration, keine Edge-Function.
+
+**Gebaut:**
+- `data/plants.v1.js`: 103 neue Einträge (HP420–HP528, HP529, HP537; je `src:'ergaenzung-2026-12'`, nie essbar, `toxic` = `tox > 0`, Giftstufe vorsichtig, wo etwas unbekannt ist: leer). Nach den Funden dreier unabhängiger Fachleser: HP429 und HP443 gestrichen, falsche Namen/Verwechsler/Warntexte berichtigt (siehe unten).
+- Bestand, nur nach oben, mit Grund: **HP267** Zimmer-Bambus tox 1 → 2 (Dracaena sanderiana = Glücksbambus; Leser: Saponine, für Haustiere giftig), **HP180** Begonie tox 0 → 2 (Begonia elatior = HP453; Oxalate). Keine Id entfernt oder umnummeriert.
+- `GS_SYNONYMS`: `glucksbambus` → dracaena sanderiana; `kanonierblume` → pilea microphylla (vorher pilea cadierei, falsche Art; die Aluminiumpflanze HP437 trägt jetzt diesen Namen).
+- `data/plants.v1.js?v=8`, Prüfsumme in `robust_check`, alle festen Artenzahl-Texte auf 3'239 / 4'440 (index.html, CLAUDE.md, README.md, install.html, manifest.json).
+- `scan_check` AD2 (neu): jede neue Art mit Id, die es nur einmal gibt, einer Art, die die Liste noch nicht hatte, ehrlichen Giftangaben und Pflegefeldern, auffindbar über Name und Binomen. **Testbedingung geändert (dem Koordinator gemeldet):** Lichtwerte sind „alle drei oder keiner“ — bei Orchideen, Farnen, Fleischfressern und HP498/501/502 stehen sie bewusst nicht da (24 Einträge), weil keine belegten Lux-Zahlen vorliegen; die App fällt dann auf Kategorie und Standort zurück.
+
+**Alle neuen Arten mit Giftstufe ≥ 2 (26 von 103):**
+
+| Id | Name | Binomen | Stufe | Grund (aus Wissen, nicht belegt) |
+|---|---|---|---|---|
+| HP420 | Monstera Adansonii | Monstera adansonii | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP421 | Monstera Obliqua | Monstera obliqua | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP422 | Philodendron Gloriosum | Philodendron gloriosum | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP423 | Philodendron Melanochrysum | Philodendron melanochrysum | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP424 | Philodendron Verrucosum | Philodendron verrucosum | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP425 | Philodendron Bipennifolium | Philodendron bipennifolium | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP426 | Banyan-Feige | Ficus benghalensis | 2 | Ficus: Milchsaft |
+| HP427 | Kletterfeige | Ficus pumila | 2 | Ficus: Milchsaft |
+| HP428 | Dracaena Deremensis | Dracaena deremensis | 2 | Saponine, Haustier-Listen |
+| HP444 | Anthurium Clarinervium | Anthurium clarinervium | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP448 | Syngonium (Purpurtute) | Syngonium podophyllum | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP449 | Rhaphidophora Decursiva | Rhaphidophora decursiva | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP451 | Buntnessel | Plectranthus scutellarioides | 2 | ätherische Öle |
+| HP453 | Elatior-Begonie | Begonia x hiemalis | 2 | Oxalate |
+| HP462 | Ming-Aralie | Polyscias fruticosa | 2 | Aralie: Saponine/Oxalat |
+| HP463 | Fingeraralie | Dizygotheca elegantissima | 2 | Aralie: Saponine/Oxalat |
+| HP477 | Gardenie | Gardenia jasminoides | 2 | Haustier-Listen |
+| HP478 | Efeuaralie (Fatshedera) | x Fatshedera lizei | 2 | Aralie: Saponine/Oxalat |
+| HP479 | Sansevieria Zeylanica | Dracaena zeylanica | 2 | Saponine, Haustier-Listen |
+| HP480 | Sansevieria Cylindrica (Speerhanf) | Dracaena angolensis | 2 | Saponine, Haustier-Listen |
+| HP493 | Kalanchoe Tomentosa (Pandabär) | Kalanchoe tomentosa | 2 | Kalanchoe: Bufadienolide |
+| HP494 | Kalanchoe Luciae (Paddelpflanze) | Kalanchoe luciae | 2 | Kalanchoe: Bufadienolide |
+| HP495 | Blauer Finger (Curio talinoides) | Curio talinoides | 2 | Pyrrolizidinalkaloide |
+| HP499 | Agave Attenuata (Schwanenhals-Agave) | Agave attenuata | 2 | Saponine, Haustier-Listen |
+| HP500 | Königin-Victoria-Agave | Agave victoriae-reginae | 2 | Saponine, Haustier-Listen |
+| HP501 | Agave Parryi | Agave parryi | 2 | Saponine, Haustier-Listen |
+
+Stufe 1: 15 Arten, Stufe 0: 62 (keine bekannten Risiken laut Wissen/ASPCA-Suchtreffern, nicht belegt). Keine neue Art mit Stufe ≥ 3 (diese liegen auf `claude/arten-daten-p2b`/`p3b` und warten auf Fernando).
+
+**Die 39 Leser-Funde (3 Fachleser, Koordinator, 02.12.2026) — bearbeitet bis auf:**
+- Lux-Skala der übrigen Zimmerpflanzen (Ficus u. a.): absichtlich unverändert, weil der Altbestand dieselbe Skala nutzt und die Leser nur Orchideen, Farne, Fleischfresser und Aussenpflanzen beanstandet haben.
+- HP519 Dendrobium phalaenopsis: Binomen auf D. bigibbum gesetzt, der Name bleibt als Handelsname.
+- Bestands-Scheibe (HP156 Yucca, Aloe vera HP004/HP161 tox 0 → 1, Jasminum, Tradescantia): kommt als eigene kleine Scheibe nach diesem Paket.
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl vorher 3'136 / 4'337, nachher 3'239 / 4'440 (nachgezählt mit `nutzersicht_check` E9).
+
+**Prüfstand:** scan_check 154 (AD2, SU13), robust_check 38, nutzersicht 17, statik 10, austausch 17, offline 49, sensor 82 — alle 0 kaputt; CI auf `0c649f0` grün (#369).
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson (alle Giftstufen und Pflegehinweise aus eigenem Wissen und Suchtreffern der Leser, ASPCA selbst war nicht abrufbar); Lux-Werte nicht gemessen; die Anzeige der neuen Arten nicht von Hand im Browser angesehen; tox ≥ 3 und die Azalee warten auf Fernando (p2b/p3b).
+
 ### 2026-12-02 (le) - v33.93: Arten-Daten 1 — „Schwiegermutterzunge“ findet alle vier Sansevieria-Einträge, mit der vorsichtigen Giftstufe
 
 **Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Neue Bereichs-Sitzung „Arten-Daten“; dieses ist das erste, kleine Paket (die neuen Arten folgen als eigene Pakete). Kein Server, keine Migration, keine Edge-Function.
@@ -19317,9 +19373,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.98` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.92) · SW-Cache `gs-v33.98` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.98` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.94) · SW-Cache `gs-v33.98` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'250 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach der dritten Leserunde zu v33.98; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **621 Einträge** — mit dem Parser gezählt (02.12.2026, v33.98); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.74).
+- **Frontend:** `index.html` **107'247 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Merge mit main `d946f0a`, v33.98; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'440 Einträge / 3'239 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

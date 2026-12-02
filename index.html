@@ -61,18 +61,18 @@
 <link rel="apple-touch-startup-image" href="icons/apple-splash-828-1792.png?v=2" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="icons/apple-splash-750-1334.png?v=2" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <!-- SEO + Open Graph + Twitter Card -->
-<meta name="description" content="3136 Schweizer Arten in 4337 Einträgen: Wildpflanzen, Pilze, Bäume, Kräuter, Moose, Flechten, Algen, Hauspflanzen. KI-Scanner, Garten, Lichtmessung.">
+<meta name="description" content="3239 Schweizer Arten in 4440 Einträgen: Wildpflanzen, Pilze, Bäume, Kräuter, Moose, Flechten, Algen, Hauspflanzen. KI-Scanner, Garten, Lichtmessung.">
 <meta name="keywords" content="Pflanzen-App,Pflanzen erkennen,Schweiz,Pilze,Bäume,Kräuter,KI-Scanner,Garten,Lichtmessung,PWA,offline">
 <meta property="og:type" content="website">
 <meta property="og:title" content="GreenScan – Schweizer Pflanzen, Pilze &amp; Natur">
-<meta property="og:description" content="KI-Scanner für 3136 Schweizer Arten. Garten-Tagebuch, Lichtmessung, Pflege-Erinnerungen. Installierbar wie eine native App.">
+<meta property="og:description" content="KI-Scanner für 3239 Schweizer Arten. Garten-Tagebuch, Lichtmessung, Pflege-Erinnerungen. Installierbar wie eine native App.">
 <meta property="og:image" content="icons/icon-512.png">
 <meta property="og:url" content="https://green-scan.ch">
 <meta property="og:site_name" content="GreenScan">
 <meta property="og:locale" content="de_CH">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="GreenScan – Schweizer Natur">
-<meta name="twitter:description" content="3136 Schweizer Arten mit KI bestimmen. Installierbar als App.">
+<meta name="twitter:description" content="3239 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
 <meta name="app-version" content="33.98.20261202">
@@ -2550,7 +2550,7 @@ window._gsArtenFehlstart = function () {
     var s = document.createElement('script');
     // Cache umgehen: eine ANDERE Adresse, sonst liefert derselbe kaputte
     // Cache-Eintrag noch einmal dasselbe.
-    s.src = 'data/plants.v1.js?v=2&r=' + Date.now();
+    s.src = 'data/plants.v1.js?v=8&r=' + Date.now();
     s.onerror = window._gsArtenFehlstart;
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
@@ -2567,7 +2567,7 @@ window._gsArtenFehlstart = function () {
   }
 };
 </script>
-  <script src="data/plants.v1.js?v=2" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
+  <script src="data/plants.v1.js?v=8" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════
 // v31.89 — EIN WIDERSPRUCH AUF DERSELBEN KARTE
@@ -2970,12 +2970,12 @@ window._gsArtenFehlstart = function () {
 
 
   <meta property="og:title" content="GreenScan – Schweizer Natur bestimmen">
-  <meta property="og:description" content="Pflanzen, Pilze, Kräuter, Bäume & Moose erkennen. 3136 Arten, KI-Scanner, Rezepte, Garten-Kalender.">
+  <meta property="og:description" content="Pflanzen, Pilze, Kräuter, Bäume & Moose erkennen. 3239 Arten, KI-Scanner, Rezepte, Garten-Kalender.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_CH">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GreenScan – Schweizer Natur">
-  <meta name="twitter:description" content="Pflanzen und Pilze einfach bestimmen. 3136 Schweizer Arten mit KI-Scanner.">
+  <meta name="twitter:description" content="Pflanzen und Pilze einfach bestimmen. 3239 Schweizer Arten mit KI-Scanner.">
 </head>
 <body>
 <div id="gs-offline-banner" style="display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);left:0;right:0;z-index:var(--z-toast,9999);background:#b71c1c;color:#fff;padding:8px 16px;font-size:var(--fs-sm);font-weight:700;align-items:center;justify-content:center;">⚡ Offline</div>
@@ -3006,7 +3006,7 @@ window._gsArtenFehlstart = function () {
     </div>
   </div>
   <div class="splash-title">GreenScan</div>
-  <div class="splash-sub">Schweizer Natur · <span id="splash-count">3136</span> Arten</div>
+  <div class="splash-sub">Schweizer Natur · <span id="splash-count">3239</span> Arten</div>
   <div class="splash-bar-wrap">
     <div class="splash-bar-track">
       <div class="splash-bar" id="splash-bar" style="width:0%"></div>
@@ -3092,7 +3092,7 @@ window._gsArtenFehlstart = function () {
         <div id="onb-highlights" class="onb-hl">
           <div class="onb-hl-item in">
             <div class="onb-hl-emoji">🔍</div>
-            <div><div style="font-size:var(--fs-md);font-weight:800;color:#fff;line-height:1.3;">3136 Schweizer Arten</div><div style="font-size:var(--fs-sm);color:rgba(255,255,255,.7);line-height:1.4;margin-top:2px;">Pflanzen, Pilze, Bäume &amp; Kräuter per Foto bestimmen</div></div>
+            <div><div style="font-size:var(--fs-md);font-weight:800;color:#fff;line-height:1.3;">3239 Schweizer Arten</div><div style="font-size:var(--fs-sm);color:rgba(255,255,255,.7);line-height:1.4;margin-top:2px;">Pflanzen, Pilze, Bäume &amp; Kräuter per Foto bestimmen</div></div>
           </div>
         </div>
         <div id="onb-hl-dots" class="onb-hl-dots"></div>
@@ -3938,7 +3938,7 @@ window._gsArtenFehlstart = function () {
   <div style="background:var(--surface2);border-radius:var(--r-md);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;">
     <div>
       <div style="font-size:var(--fs-sm);font-weight:800;color:var(--text);">GreenScan App</div>
-      <div style="font-size:var(--fs-sm);color:var(--muted);margin-top:2px;"><span id="settings-version-info">GreenScan · <span id="settings-arten-count">3136</span> Arten</span></div>
+      <div style="font-size:var(--fs-sm);color:var(--muted);margin-top:2px;"><span id="settings-version-info">GreenScan · <span id="settings-arten-count">3239</span> Arten</span></div>
     </div>
     <div style="font-size:var(--fs-2xl);">🌿</div>
   </div>
@@ -7818,7 +7818,7 @@ html, body{ scroll-behavior: smooth; }
     <div class="modal-header" style="background:var(--hero-bg);color:#fff;padding:18px 20px;border-radius:var(--r-xl) var(--r-xl) 0 0;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
       <div>
         <div style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;display:flex;align-items:center;gap:8px;"><img src="icons/icon.svg?v=2" alt="" width="24" height="24" style="border-radius:var(--r-sm);flex-shrink:0;">GreenScan</div>
-        <div style="font-size:var(--fs-sm);opacity:.9;margin-top:2px;">Version <span id="modal-about-ver">24.03</span> · <span id="modal-about-arten">3136</span> Arten in <span id="about-eintraege-count">4337</span> Einträgen</div>
+        <div style="font-size:var(--fs-sm);opacity:.9;margin-top:2px;">Version <span id="modal-about-ver">24.03</span> · <span id="modal-about-arten">3239</span> Arten in <span id="about-eintraege-count">4440</span> Einträgen</div>
       </div>
       <button class="modal-close-btn" aria-label="Schliessen" onclick="closeModal('about-modal')" style="background:rgba(255,255,255,.2);color:#fff;border:none;width:34px;height:34px;border-radius:50%;font-size:var(--fs-xl);cursor:pointer;">&#x2715;</button>
     </div>
@@ -8103,10 +8103,10 @@ html, body{ scroll-behavior: smooth; }
       <div style="margin-bottom:12px;">
         <div style="font-size:var(--fs-sm);font-weight:700;color:var(--g-main);margin-bottom:4px;">v23.49 · 20.04.2026</div>
         <ul style="margin:0 0 0 18px;padding:0;font-size:var(--fs-sm);color:var(--text2);line-height:1.7;">
-          <li>💡 <b>Lichtbedarf für ALLE 3136 Arten:</b> auch ohne explizite Lux-Werte — intelligente Defaults aus Kategorie (Baum, Kraut, Hauspflanze, Pilz, Moos, Flechte, Alge…) &amp; Habitat (sonnig/halbschatten/schatten/feucht)</li>
+          <li>💡 <b>Lichtbedarf für ALLE 3239 Arten:</b> auch ohne explizite Lux-Werte — intelligente Defaults aus Kategorie (Baum, Kraut, Hauspflanze, Pilz, Moos, Flechte, Alge…) &amp; Habitat (sonnig/halbschatten/schatten/feucht)</li>
           <li>🎯 Nach der Lichtmessung: <b>„Meine Pflanzen an diesem Standort"</b> — jede gespeicherte Pflanzung aus deinem Garten wird bewertet (✅ Optimal · 🟢 Passt · 💤 Zu dunkel · ☀️ Zu hell)</li>
           <li>📏 In der Artdetail-Ansicht: Live-Vergleich mit deiner letzten Lux-Messung</li>
-          <li>🔎 Artauflösung: Nutzer-Pflanzen werden gegen die Artenliste (3136 Arten) UND gegen das Anbau-PLANT_DB (Gemüse/Kräuter) gematcht</li>
+          <li>🔎 Artauflösung: Nutzer-Pflanzen werden gegen die Artenliste (3239 Arten) UND gegen das Anbau-PLANT_DB (Gemüse/Kräuter) gematcht</li>
           <li>🧪 Fit-Score im log-space (0.2 log-units = Optimal) mit 5 Stufen</li>
         </ul>
       </div>
@@ -8193,7 +8193,7 @@ html, body{ scroll-behavior: smooth; }
       <div style="margin-bottom:16px;">
         <div style="font-size:var(--fs-sm);font-weight:700;color:var(--g-main);margin-bottom:4px;">v23.30 · Basis-Version</div>
         <ul style="margin:0 0 0 18px;padding:0;font-size:var(--fs-sm);color:var(--text2);line-height:1.7;">
-          <li>🌱 3136 Schweizer Arten in 4337 Einträgen (Wildpflanzen, Pilze, Kräuter, Bäume, Moose, Flechten, Algen, Hauspflanzen)</li>
+          <li>🌱 3239 Schweizer Arten in 4440 Einträgen (Wildpflanzen, Pilze, Kräuter, Bäume, Moose, Flechten, Algen, Hauspflanzen)</li>
           <li>📷 KI-Scanner via Claude Vision</li>
           <li>🌻 Mein Garten, Community, Lina-Coach</li>
         </ul>
@@ -14094,7 +14094,7 @@ function dqYearlyReset(oldStats) {
 // gehoeren dem Tagesquiz; waere Ueben dort drin, bedeutete die Zahl neben dem
 // eigenen Namen nichts mehr.
 var GS_TRAINING_KEY = 'gs_dq_training';
-var GS_TRAINING_KARTEN_MAX = 500;      // 4'337 Eintraege x 7 Typen waeren ueber 30'000
+var GS_TRAINING_KARTEN_MAX = 500;      // 4'440 Eintraege x 7 Typen waeren ueber 30'000
 var GS_TRAINING_XP_TAG_MAX = 30;       // sonst ist Ueben ein Level-Automat
 var GS_TRAINING_INTERVALLE = [0, 1, 2, 4, 8, 16];   // Box 1..5 → Tage bis zur naechsten Faelligkeit
 var GS_TRAINING_TYPEN = 7;             // so viele Fragetypen kennt dqBuildQuestion
@@ -17179,7 +17179,7 @@ window.GS_I18N_JS_STRINGS = {
   'season_why_at_frost':       'Frostgrenze um',
   'season_why_at_frost2':      'Eisheilige abwarten, dann darf Wärmeliebendes raus.',
   // ── v29.56 Login-Highlights (onboarding_highlights, rotierendes Karussell) ──
-  'onb_hl_identify_t':  '3136 Schweizer Arten',
+  'onb_hl_identify_t':  '3239 Schweizer Arten',
   'onb_hl_identify_s':  'Pflanzen, Pilze, Bäume & Kräuter per Foto bestimmen',
   'onb_hl_mushroom_t':  'Pilze sicher bestimmen',
   'onb_hl_mushroom_s':  'Mit VAPKO-Verzeichnis & Verwechsler-Warnungen',
@@ -18838,7 +18838,7 @@ function gsShowAboScreen() {
         '<div style="font-size:var(--fs-lg);font-weight:900;">🌱 Gratis</div>' +
         (plan==='free' ? '<span style="background:var(--fill-brand);color:#fff;padding:2px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;">Aktiv</span>' : '') +
       '</div>' +
-      '<div style="font-size:var(--fs-sm);color:var(--muted);line-height:1.6;">15 Scans/Tag · Alle 3136 Arten · Community · Karte</div>' +
+      '<div style="font-size:var(--fs-sm);color:var(--muted);line-height:1.6;">15 Scans/Tag · Alle 3239 Arten · Community · Karte</div>' +
     '</div>';
 
   var proCard =
@@ -35783,7 +35783,7 @@ var GS_SCAN_SCHRITTE = [
   { id: 'bild',  ico: '\u{1F4F7}', txt: 'Bild geprüft' },
   { id: 'ort',   ico: '\u{1F5FA}️', txt: 'Ort und Jahreszeit' },
   { id: 'farbe', ico: '\u{1F3A8}', txt: 'Farben im Foto gemessen' },
-  { id: 'vorab', ico: '\u{1F4DA}', txt: 'Eigene Vorauswahl aus 4’337 Einträgen' },
+  { id: 'vorab', ico: '\u{1F4DA}', txt: 'Eigene Vorauswahl aus 4’440 Einträgen' },
   { id: 'ki',    ico: '\u{1F310}', txt: 'Die KI vergleicht' },
   { id: 'pruef', ico: '\u{1F50D}', txt: 'Gegenprüfung mit der Artenliste' },
 ];
@@ -36244,7 +36244,7 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
           + '<div style="font-size:var(--fs-xl);font-weight:900;color:var(--g-dark);margin-bottom:8px;">Offline</div>'
           + '<div style="font-size:var(--fs-md);color:var(--text2);line-height:1.6;max-width:340px;margin:0 auto;">Der KI-Scanner braucht eine Internet-Verbindung. Deine bereits gespeicherten Arten, Pflanzen und Funde bleiben offline verfügbar — die Bestimmung klappt wieder, sobald du online bist.</div></div>'
           + '<button onclick="gsEingrenzenOeffnen()" style="margin-top:18px;padding:12px 24px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">\ud83e\udded Ohne Netz eingrenzen</button>'
-          + '<div style="font-size:var(--fs-xs);color:var(--muted);margin-top:8px;">Alle 3\u2019136 Arten liegen auf dem Ger\u00e4t. Monat und H\u00f6henlage kennt die App auch ohne Empfang.</div>'
+          + '<div style="font-size:var(--fs-xs);color:var(--muted);margin-top:8px;">Alle 3\u2019239 Arten liegen auf dem Ger\u00e4t. Monat und H\u00f6henlage kennt die App auch ohne Empfang.</div>'
           + '</div>';
       }
       return;
@@ -38224,7 +38224,7 @@ function _gsScanPruefwerk(res, qual) {
     } else if (nurUngeprueft) {
       regel('art', 'unbekannt', 'Nur als ungeprüfter Einlese-Eintrag vorhanden — als Beleg zählt er nicht.');
     } else {
-      regel('art', 'warn', 'Steht in keiner unserer 3’136 Arten. Das muss nichts heissen, ist aber ein Grund, genauer hinzusehen.');
+      regel('art', 'warn', 'Steht in keiner unserer 3’239 Arten. Das muss nichts heissen, ist aber ein Grund, genauer hinzusehen.');
     }
 
     // ── S2 · Sicherheit — hier gewinnt IMMER die vorsichtigere Angabe ────
@@ -40527,7 +40527,7 @@ window.GS_SYNONYMS = {
   'kostliches fensterblatt':'monstera deliciosa', 'kentiapalme':'howea forsteriana',
   'pfennigbaum':'crassula ovata', 'flammendes kathchen':'kalanchoe blossfeldiana',
   'fleissiges lieschen':'impatiens walleriana', 'usambaraveilchen':'saintpaulia ionantha',
-  'frauenhaarfarn':'adiantum capillus', 'kanonierblume':'pilea', 'gluckstaler':'pilea peperomioides',
+  'frauenhaarfarn':'adiantum capillus', 'glucksbambus':'dracaena sanderiana', 'kanonierblume':'pilea microphylla', 'gluckstaler':'pilea peperomioides',
   'ufopflanze':'pilea peperomioides', 'zwergpfeffer':'peperomia', 'korbmarante':'calathea',
   'kopfchentragende marante':'maranta leuconeura', 'gebetspflanze':'maranta leuconeura',
   'schmetterlingsorchidee':'phalaenopsis', 'porzellanblume':'hoya carnosa'
@@ -81864,6 +81864,18 @@ window.GS_RELEASES = [
       ]
   },
   {
+    v: 'v33.94', date: '02.12.2026',
+      headline: '103 neue Zimmerpflanzen, Sukkulenten und Orchideen — dazu die Schwiegermutterzunge, die Kanonierblume und mehr',
+      summary: 'Arten-Daten 2+3. 103 gekaufte Pflanzen sind neu in der Artenliste (jetzt 3\u2019239 Arten in 4\u2019440 Einträgen): Zimmerpflanzen, Sukkulenten, Kakteen, Orchideen, Fleischfresser und Farne. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; Lichtwerte fehlen bei Orchideen, Farnen und Fleischfressern, weil keine belegten Zahlen vorliegen. Zwei bestehende Einträge (Zimmer-Bambus, Begonie) stehen jetzt auf Giftstufe 2 statt 1 bzw. 0. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
+      user_summary: '103 neue Pflanzen zum Kaufen in der Artenliste, mit Giftangabe und Pflegehinweisen.',
+      user_items: [
+        {emoji:'🪴', bold:'103 neue Pflanzen:', text:' Monstera, Philodendron, Hoya, Orchideen, Kakteen, Agaven, Farne und viele mehr — du findest sie über Name und lateinischen Namen.'},
+        {emoji:'🐈', bold:'Giftig für Haustiere:', text:' bei jeder neuen Pflanze steht, ob sie für Katzen, Hunde oder Kinder giftig ist. Zimmer-Bambus und Begonie wurden vorsichtiger eingestuft.'},
+        {emoji:'🔎', bold:'Besser gefunden:', text:' „Glücksbambus“ und „Kanonierblume“ führen jetzt zur richtigen Pflanze.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
     v: 'v33.93', date: '02.12.2026',
       headline: 'Schwiegermutterzunge: die Suche findet jetzt alle vier Einträge — mit der vorsichtigen Giftstufe',
       summary: 'Arten-Daten 1. Wer „Schwiegermutterzunge“ sucht, bekam bisher drei der vier Einträge dieser Pflanze, weil einer unter dem neuen lateinischen Namen Dracaena trifasciata steht. Jetzt kennt ein Synonym mehrere lateinische Namen. Zwei der vier Einträge standen auf Giftstufe 1, die anderen auf 2; die Art ist für Katzen und Hunde giftig, alle vier zeigen jetzt Stufe 2. Keine Pflanze ist entfernt, jede gemerkte Pflanze bleibt, wo sie ist.',
@@ -82072,21 +82084,6 @@ window.GS_RELEASES = [
         {emoji:'⚠️', bold:'Wie giftig:', text:' giftige Arten tragen in den Vorschlägen ihre Stufe („Mässig giftig“, „Tödlich giftig“), auch bei langen Namen.'},
       ]
   },
-  {
-    v: 'v33.75', date: '24.11.2026',
-      headline: 'Was du aufzeichnest, bleibt — Track, Pflegeverlauf und das Tagebuch-Foto ohne Empfang',
-      summary: 'Zwei Scheiben aus „Speicher, Abgleich, Verdrahtung“. Erstens: ein gespeicherter GPS-Track wird für den Abgleich vorgemerkt, ein gelöschter Plan oder Track bleibt gelöscht (auch wenn ohne Empfang gelöscht wurde), ein ungesendeter Stand auf einem neuen Gerät wird je Schlüssel gemischt statt überschrieben, Punkte gehen bei einem ungelesenen Profil nicht verloren, und ein neu geschriebenes eigenes Rezept trägt sein Konto. Zweitens: der Pflegeverlauf einer Pflanze hat EINEN Deckel nach Zeit für alle drei Schreiber; ein Tagebuch-Foto ohne Empfang wartet im Ausgangskorb statt als base64 in der Pflanzenliste, der Altbestand zieht nach, und der Foto-Flush gibt bei einem Funkloch nicht mehr auf. Der Tagebuch-Eintrag meldet erst nach dem Schreiben.',
-      user_summary: 'Ein aufgezeichneter Track, dein Pflegeverlauf und ein Tagebuch-Foto ohne Empfang gehen nicht mehr verloren — und was du löschst, bleibt gelöscht.',
-      user_items: [
-        {emoji:'🥾', bold:'Track und Plan:', text:' ein aufgezeichneter Track bleibt nach dem nächsten Abgleich erhalten. Löschst du einen Track oder Plan ohne Empfang, kommt er später nicht zurück.'},
-        {emoji:'📓', bold:'Pflegeverlauf:', text:' ab 200 Einträgen je Pflanze wandert der älteste ins Archiv — bisher konnte dein neuester Eintrag hinausfallen.'},
-        {emoji:'📷', bold:'Tagebuch-Foto ohne Empfang:', text:' wartet auf dem Gerät und wird nachgetragen, sobald wieder Netz da ist. Ein Funkloch zählt nicht als Fehlversuch, und das Foto belegt nicht mehr den Speicher deiner Pflanzenliste.'},
-        {emoji:'💾', bold:'Speicher voll:', text:' ein Tagebuch-Eintrag sagt es jetzt und lässt deine Eingabe stehen, statt „gespeichert“ zu melden.'},
-        {emoji:'📦', bold:'Backup-Datei:', text:' enthält auch die Fotos, die noch auf das Hochladen warten.'},
-        {emoji:'⭐', bold:'Punkte:', text:' was du ohne Empfang sammelst, wird beim nächsten Abgleich vollständig gebucht.'},
-        {emoji:'🍲', bold:'Eigene Rezepte:', text:' ein neu geschriebenes Rezept sieht nur das Konto, das es angelegt hat.'}
-      ]
-    },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -84100,7 +84097,7 @@ window.gsInstallApp = async function(){
           '</div>' +
           '<div style="padding:18px 22px 20px;">' +
             '<div style="display:grid;gap:8px;margin-bottom:14px;">' +
-              '<div style="display:flex;align-items:center;gap:10px;font-size:var(--fs-md);color:var(--text2);"><span>📷</span><span><b>Pflanzen scannen</b> — KI erkennt 3136 Schweizer Arten</span></div>' +
+              '<div style="display:flex;align-items:center;gap:10px;font-size:var(--fs-md);color:var(--text2);"><span>📷</span><span><b>Pflanzen scannen</b> — KI erkennt 3239 Schweizer Arten</span></div>' +
               '<div style="display:flex;align-items:center;gap:10px;font-size:var(--fs-md);color:var(--text2);"><span>📱</span><span><b>Synchron auf allen Geräten</b> — Garten + Pflanzen + Tagebuch</span></div>' +
               '<div style="display:flex;align-items:center;gap:10px;font-size:var(--fs-md);color:var(--text2);"><span>🌱</span><span><b>Pflege-Erinnerungen</b> — Giessen, Düngen, Schnitt automatisch</span></div>' +
               '<div style="display:flex;align-items:center;gap:10px;font-size:var(--fs-md);color:var(--text2);"><span>📚</span><span><b>Wissens-Bibliothek</b> aus eingelesenen Büchern</span></div>' +
@@ -89724,7 +89721,7 @@ function _onbBtnBusy(btn, busy, label){
 // mit Bundled-Fallback (zeigt sofort etwas, auch offline/erste Ladung). Mission-konform: zeigt
 // was die App kann (informativ), kein Upsell. Strings via i18n-Key (key+'_t' / key+'_s').
 var _GS_ONB_HL_DEFAULT = [
-  { key:'onb_hl_identify',  emoji:'🔍', title:'3136 Schweizer Arten',              subtitle:'Pflanzen, Pilze, Bäume & Kräuter per Foto bestimmen' },
+  { key:'onb_hl_identify',  emoji:'🔍', title:'3239 Schweizer Arten',              subtitle:'Pflanzen, Pilze, Bäume & Kräuter per Foto bestimmen' },
   { key:'onb_hl_mushroom',  emoji:'🍄', title:'Pilze sicher bestimmen',            subtitle:'Mit VAPKO-Verzeichnis & Verwechsler-Warnungen' },
   { key:'onb_hl_garden',    emoji:'🌱', title:'Deinen Garten planen',              subtitle:'KI-Gartenplaner, Saisonkalender & Pflege-Erinnerungen' },
   { key:'onb_hl_journal',   emoji:'📓', title:'Sammlung & Tagebuch',               subtitle:'Funde speichern, Fortschritt sehen, Level sammeln' },
@@ -101397,7 +101394,7 @@ function showLegalTab(tab) {
   // v33.04: daneben steht „Schweizer Arten“ — DB.length sind die EINTRAEGE
   // (4'337), die Arten sind 3'136. Auch der Rueckfall ist die Artenzahl.
   var _azL = (typeof gsArtenZahlen === 'function') ? gsArtenZahlen() : { arten: 0 };
-  var _arten = _azL.arten ? _azL.arten.toLocaleString(gsLocale()) : '3136';
+  var _arten = _azL.arten ? _azL.arten.toLocaleString(gsLocale()) : '3239';
   tabs.forEach(function(t) {
     var btn = document.getElementById('legal-tab-'+t);
     if (btn) {
@@ -104506,7 +104503,7 @@ if (typeof window.gsGoBack !== 'function') {
           onfocus="gsPlantSuggest(this);"
           onblur="setTimeout(function(){ var d=document.getElementById('mp-name-sug'); if(d) d.style.display='none'; }, 180);"
           style="width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-md);font-family:inherit;background:var(--input-bg);color:var(--text);box-sizing:border-box;">
-        <!-- v26.87: Autocomplete-Dropdown — gefüllt via gsPlantSuggest aus DB-Array (4'337 Einträge) -->
+        <!-- v26.87: Autocomplete-Dropdown — gefüllt via gsPlantSuggest aus DB-Array (4'440 Einträge) -->
         <div id="mp-name-sug" role="listbox" aria-label="Pflanzen-Vorschläge"
              style="display:none;position:absolute;top:100%;left:0;right:0;z-index:1000;margin-top:4px;max-height:260px;overflow-y:auto;background:var(--card);border:1.5px solid var(--g-main);border-radius:var(--r-md);box-shadow:var(--elev-3);"></div>
         <!-- v25.21: Mischkultur-Score-Auto-Block (gefüllt via gsCompanionLiveCheck) -->
