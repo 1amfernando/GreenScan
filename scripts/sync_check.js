@@ -1478,6 +1478,12 @@ const melde = (frage, ok, wie) => {
         return mess();
       };
       raus.sicht = await zurueck(40 * 1000, 0);            // 40 s nach dem letzten vollen Durchgang: ruhig
+      // Dieselbe Rueckkehr feuert zwei Ereignisse (visibilitychange + focus): das zweite stellt keine Anfrage — auch
+      // wenn der Durchgang davor ruhig war (dann haelt nur die Sperrfrist der Rueckkehr, nicht der letzte volle Durchgang).
+      anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
+      document.dispatchEvent(new Event('visibilitychange'));
+      await warte(700);
+      raus.sichtDoppel = mess();
       raus.sicht2 = await zurueck(2 * 60 * 1000, 0);        // zwei Minuten danach: mit den Neben-Tabellen
 
       // (10b) Die Rueckkehr KURZ NACH einem ruhigen Takt holt die Neben-Tabellen trotzdem — die 25 s Sperrfrist des
@@ -1779,6 +1785,7 @@ const melde = (frage, ok, wie) => {
       if (!h15.alt || h15.alt.stempel !== 3 || h15.alt.blobs !== 0 || h15.alt.neben < 5) f.push('(9) nach 16 Minuten ohne vollen Durchgang: erwartet drei Stempel, keinen Blob und die Neben-Tabellen — ' + S(h15.alt));
       if (!istRuhig(h15.nachAlt)) f.push('(9) danach ist der Takt nicht wieder ruhig: ' + (h15.nachAlt && h15.nachAlt.liste));
       if (!h15.sicht || h15.sicht.stempel !== 3 || h15.sicht.blobs !== 0 || h15.sicht.neben !== 0 || h15.sicht.glocke !== 1) f.push('(10) zurueck im Vordergrund, 40 s nach dem letzten vollen Durchgang: erwartet nur drei Stempel und die Glocke einmal — ' + S(h15.sicht));
+      if (!h15.sichtDoppel || h15.sichtDoppel.stempel !== 0 || h15.sichtDoppel.blobs !== 0 || h15.sichtDoppel.neben !== 0) f.push('(10) dieselbe Rueckkehr ein zweites Mal (visibilitychange + focus): erwartet keine Abgleich-Anfrage — ' + S(h15.sichtDoppel));
       if (!h15.sicht2 || h15.sicht2.stempel !== 3 || h15.sicht2.blobs !== 0 || h15.sicht2.neben < 5 || h15.sicht2.glocke !== 1) f.push('(10) zurueck im Vordergrund, zwei Minuten nach dem letzten vollen Durchgang: erwartet drei Stempel, keinen Blob, die Neben-Tabellen und die Glocke einmal — ' + S(h15.sicht2));
       if (!istRuhig(h15.taktVorFokus)) f.push('(10b) der Takt vor der Rueckkehr war nicht ruhig — der Fall misst nichts: ' + S(h15.taktVorFokus));
       if (!h15.fokusNachTakt || h15.fokusNachTakt.stempel !== 3 || h15.fokusNachTakt.blobs !== 0 || h15.fokusNachTakt.neben < 5) f.push('(10b) Rueckkehr kurz nach einem ruhigen Takt: erwartet drei Stempel und die Neben-Tabellen — ' + S(h15.fokusNachTakt));
