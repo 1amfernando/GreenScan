@@ -1767,6 +1767,28 @@ const melde = (frage, ok, wie) => {
         window._gsBlobGelesen = {}; window._gsInitialSyncDone = false;
         await gsSyncUserDataOnLogin(); await warte(900);
       }
+      // Lage (e): ein voller Abgleich haengt an seiner ERNTE-Lesung, die Person meldet sich ab — und bleibt abgemeldet.
+      // Die spaete Antwort (eine Ernte dieses Kontos) darf nicht mehr auf das geraeumte Geraet geschrieben werden.
+      {
+        const out = {};
+        let los; haenger = { passt: (tab, sel, m) => tab === 'garden_harvests' && m === 'GET', p: new Promise(r2 => { los = r2; }), haengt: false };
+        const alt = gsSyncUserDataOnLogin();
+        for (let i = 0; i < 300 && !haenger.haengt; i++) await warte(10);
+        out.hing = haenger.haengt;
+        const uid0 = localStorage.getItem('gs_sb_uid');
+        try { gsOnLogout(); } catch (e) { out.logoutFehler = String(e); }
+        localStorage.removeItem('gs_ernte_log');
+        stoer = (tab, sel, m) => (tab === 'garden_harvests' && m === 'GET') ? { data: [{ id: 'ernte-alt', ts: '2026-11-30T10:00:00Z', species_name: 'Tomate', menge: 2, unit: 'kg' }], error: null, status: 200 } : null;
+        haenger = null; los(); await alt; await warte(500);
+        stoer = null;
+        out.ernte = lies('gs_ernte_log').map(x => x && x.id).join(',');
+        raus.sitzE = out;
+        localStorage.removeItem('gs_ernte_log');
+        localStorage.setItem('gs_sb_uid', uid0); localStorage.setItem('gs_last_active_uid', uid0);
+        localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3)); localStorage.setItem('gs_sb_token', 'x.y.z');
+        window._gsBlobGelesen = {}; window._gsInitialSyncDone = false;
+        await gsSyncUserDataOnLogin(); await warte(900);
+      }
 
       // (19) Ein Konto OHNE Zeilen (frisch): „keine Zeile“ ist ein Stand — der Takt ist ruhig, und die ERSTE Zeile vom anderen Geraet kommt an.
       {
@@ -1898,7 +1920,9 @@ const melde = (frage, ok, wie) => {
       });
     }
     if (!h15.ausnahme) {
-      const c = h15.sitzC || {}, dd = h15.sitzD || {};
+      const c = h15.sitzC || {}, dd = h15.sitzD || {}, ee = h15.sitzE || {};
+      if (!ee.hing) z.push('(e) der alte Lauf hing nicht an seiner Ernte-Lesung — der Fall misst nichts');
+      if (/ernte-alt/.test(ee.ernte || '')) z.push('(e) der alte Lauf schrieb nach dem Abmelden die Ernte des vorigen Kontos auf das geraeumte Geraet („' + ee.ernte + '“)');
       if (!c.hing) z.push('(c) der alte Lauf hing nicht an seiner Pflanzen-Lesung');
       if (!c.neuFertig) z.push('(c) der neue Abgleich nach der Wiederanmeldung wartete auf den alten, haengenden Lauf (nach 8 s nicht zurueck)');
       if (c.gelesenGarten || c.stempelGarten) z.push('(c) der ALTE Lauf hat den Garten als gelesen gesetzt (gelesen ' + c.gelesenGarten + ', Stempel ' + c.stempelGarten + '), obwohl der neue ihn nicht lesen konnte');
@@ -1909,7 +1933,37 @@ const melde = (frage, ok, wie) => {
     }
     melde('H15e · Dasselbe Konto meldet sich ab und wieder an, waehrend ein Abgleich noch wartet: der neue Abgleich liest selbst, und der alte zeichnet nicht, setzt nichts auf „gelesen“ und schiebt nichts hoch — auch nicht der alte TAKT nach dem Abmelden',
       z.length === 0,
-      z.length === 0 ? 'vier Lagen: 3 Blob-Lesungen nach der Anmeldung · Gaerten wieder da · Cloud unveraendert · kein „gelesen“ vom alten Lauf · kein „Mein Garten“ nach dem Abmelden' : z.join(' · '));
+      z.length === 0 ? 'fuenf Lagen: 3 Blob-Lesungen nach der Anmeldung · Gaerten wieder da · Cloud unveraendert · kein „gelesen“ vom alten Lauf · kein „Mein Garten“ und keine Ernte nach dem Abmelden' : z.join(' · '));
+    {
+      // H15g — statisch. Der ruhige Abgleich vergleicht NUR updated_at der drei Zeilen. Ein Schreiber, der den Stempel
+      // nicht selbst mitschickt, waere fuer jedes andere Geraet unsichtbar (ob live ein Trigger ihn setzt, ist nicht
+      // gemessen — die App verlaesst sich nicht darauf). Gesucht wird jeder sbFetch mit festem Pfad auf eine der drei
+      // Tabellen und schreibender Methode, dazu der eine Rumpf von _pushBlob (beide Wege senden denselben).
+      const re = /sbFetch\(\s*'\/rest\/v1\/(user_plants|user_gardens|user_app_state)[^']*'\s*,\s*\{/g;
+      const ohne = [], schreiber = [];
+      let mm;
+      while ((mm = re.exec(QUELLE))) {
+        const stueck = QUELLE.slice(mm.index, mm.index + 900);
+        const ende = stueck.indexOf('});');
+        const s1 = ende > 0 ? stueck.slice(0, ende + 3) : stueck;
+        if (!/method\s*:\s*'(POST|PATCH|PUT)'/.test(s1)) continue;
+        const zl = QUELLE.slice(0, mm.index).split('\n').length;
+        schreiber.push(mm[1] + ':' + zl);
+        if (!/updated_at\s*:/.test(s1)) ohne.push(mm[1] + ' Zeile ' + zl);
+      }
+      const pb = QUELLE.indexOf('async function _pushBlob(table, data, sync)');
+      const pbRumpf = pb > 0 ? QUELLE.slice(pb, pb + 400) : '';
+      const pbOk = /var body = JSON\.stringify\(\{user_id: uid, data: data, updated_at: pushTs\}\);/.test(pbRumpf);
+      const pbEinRumpf = pb > 0 && (QUELLE.slice(pb, pb + 6000).match(/JSON\.stringify\(\{user_id: uid, data: data/g) || []).length === 1;
+      const gz = [];
+      if (schreiber.length < 4) gz.push('nur ' + schreiber.length + ' Schreiber von Hand gefunden (erwartet mindestens 4) — die Suche misst nichts mehr');
+      if (ohne.length) gz.push('ohne updated_at im Rumpf: ' + ohne.join(', '));
+      if (!pbOk) gz.push('_pushBlob baut seinen Rumpf nicht mehr mit updated_at: pushTs');
+      if (!pbEinRumpf) gz.push('_pushBlob hat mehr als einen Rumpf — jeder muss updated_at tragen');
+      melde('H15g · Jeder Schreiber der drei Blob-Zeilen schickt updated_at selbst mit — der ruhige Abgleich vergleicht nur diesen Stempel, ohne ihn saehe das andere Geraet die Aenderung nie',
+        gz.length === 0,
+        gz.length === 0 ? schreiber.length + ' Schreiber von Hand (' + schreiber.join(', ') + ') + _pushBlob mit einem Rumpf fuer beide Wege' : gz.join(' · '));
+    }
     const k = [];
     if (h15.ausnahme) k.push('Ausnahme: ' + h15.ausnahme);
     else {
@@ -2184,7 +2238,7 @@ const melde = (frage, ok, wie) => {
       : 'ungeprüft, weil kein Probewert eingetragen: ' + ohneProbe.join(', '));
 
   console.log('  ---');
-  console.log('  Fragen geprueft: 32 · davon rot: ' + kaputt);
+  console.log('  Fragen geprueft: 33 · davon rot: ' + kaputt);
   console.log('  JS-Fehler waehrend der Pruefung: ' + (fehler.length ? fehler.slice(0, 3).join(' | ') : 'keine'));
   process.exitCode = (kaputt || fehler.length) ? 1 : 0;
 })();
