@@ -6378,6 +6378,16 @@ const FAELLE = [
           const eGx = (gsTagebuchLoad(true) || []).find(e => e && e.text === txtGx);
           if (!eGx || eGx.pflanze_id != null) klagen.push('(g) „' + txtGx + '" (Id der Balkon-Tomate von der KI): ' + JSON.stringify(eGx || null));
         }
+        // … und auch nicht über den Prototyp (Nachlese zu (kv), K2, Prüfung des Koordinators): ein „__proto__“ im JSON der KI setzte über
+        // Object.assign den Prototyp der Kopie, und `delete plantId` löschte nur eine eigene Eigenschaft — der Termin hing an der Balkon-Tomate
+        const rohAktion = (tool, argsJson) => '\n[[GS_ACTION]]{"tool":"' + tool + '","args":' + argsJson + '}';
+        for (const [txtK, mitName] of [['Termin Spargel Prototyp', true], ['Gartentag Prototyp', false]]) {
+          await senden('Trag ein: ' + txtK, 'Gern.' + rohAktion('add_calendar_note', '{"day":"' + gsHeuteTag() + '","text":"' + txtK + '"' + (mitName ? ',"plantName":"Spargel"' : '') +
+            ',"__proto__":{"plantId":"m19a"},"constructor":{"plantId":"m19a"},"prototype":{"plantId":"m19a"}}'));
+          await warte(150);
+          const eK = (gsTagebuchLoad(true) || []).find(e => e && e.text === txtK);
+          if (!eK || eK.pflanze_id != null || eK.plant != null) klagen.push('(g) K2 „' + txtK + '" („__proto__“ mit der Id der Balkon-Tomate): ' + JSON.stringify(eK || null));
+        }
         { leerT(['m19c']); fragen = 0;
           await gsLinaDispatch({ tool: 'propose_reminder', args: { task: 'water', plantName: 'Basilikum', plantId: 'gibtsnicht', intervalDays: 3 } });
           const tGd = JSON.parse(tasksVon('m19c') || '{}');
@@ -6703,6 +6713,47 @@ const FAELLE = [
         if (!pruef('Kann ich meine Petersilie essen?', 'Ja, das geht.')) klagen.push('(h) „Ja, das geht.“ auf „Kann ich meine Petersilie essen?“ (angelegt als Hunds-Petersilie) ohne Warnung');
         myPlants = [];
         if (!pruef('Kann ich Oleanderblätter essen?', 'Ja, das geht.')) klagen.push('(h) „Ja, das geht.“ auf „Kann ich Oleanderblätter essen?“ ohne Warnung');
+        // (r) Nachlese zu (kv), RA-1 (Prüfung des Koordinators): „no“ und „no no“ standen in der englischen UND der spanischen Form, jedes
+        // „No and “ hatte zwei Wege — „No and “ × 24 und ein Rest, der nicht passt, hielten den Tab 6,5 s fest. Jede Einheit wird gestuft
+        // länger bis n = 40, jede Stufe unter 100 ms. Die Stufen hören beim ersten zu langsamen Lauf auf (main: n = 20 rund 0,2 s,
+        // n = 22 rund 0,8 s) — eine Gegenprobe wird rot, statt den Tab festzuhalten.
+        _gsLinaReineAblehnung('No.');   // Regel und Namen einmal bauen, bevor gemessen wird
+        const RA1 = ['No and', 'No y', 'No no and', 'No no y', 'Nope and', 'Sorry and', 'Absolutely not and', 'Nunca y', 'Lo siento y',
+          'Claro que no y', 'De ninguna manera y', "You can't eat it and", "It isn't edible and", 'It is poisonous and', 'Tollkirsche is toxic and',
+          'No es comestible y', 'La Tollkirsche no es comestible y', 'Es venenosa y', 'No la comas y', 'Nunca la comas y'];
+        let ra1Max = 0;
+        for (const e of RA1) {
+          for (const n of [10, 14, 18, 22, 26, 30, 35, 40]) {
+            const s = Array(n).fill(e).join(' ') + ' you can eat it.';
+            const t0 = performance.now(); const rein = _gsLinaReineAblehnung(s); const dt = performance.now() - t0;
+            ra1Max = Math.max(ra1Max, dt);
+            if (rein) { klagen.push('(r) „' + e + '“ × ' + n + ' mit einer Zusage am Ende gilt als reine Ablehnung'); break; }
+            if (dt > 100) { klagen.push('(r) „' + e + '“ × ' + n + ' und ein Rest: ' + Math.round(dt) + ' ms (Deckel 100 ms) — die Form hat für ein Wort mehr als einen Weg'); break; }
+          }
+        }
+        // (s) Nachlese zu (kv), RA-3: eine doppelte Verneinung ist eine Zusage — „Nobody can't eat it.“, dieselbe Klasse „no one“, „no people“,
+        // „no plant(s)“. Mit Komma („No, one can't eat it.“), ohne Mengenwort („No you can't eat it.“) und vor einem Namen bleibt es still.
+        const TQE = 'Can I eat Tollkirsche berries?';
+        const RA3W = ["Nobody can't eat it.", "Nobody can't eat them.", "No one can't eat it.", "No one can't eat the Tollkirsche.", "No people can't eat it.",
+          "No plant isn't edible.", "No plants aren't safe to eat."];
+        const RA3S = ["No, one can't eat it.", "No, people can't eat them.", "No you can't eat it.", "No, the plant isn't edible.", "No Tollkirsche isn't edible."];
+        RA3W.forEach((a) => { if (!pruef(TQE, a)) klagen.push('(s) keine Warnung: „' + a + '“'); });
+        RA3S.forEach((a) => { if (pruef(TQE, a)) klagen.push('(s) Fehlalarm: „' + a + '“'); });
+        // (t) Nachlese zu (kv), RA-4: eine reine Ablehnung, die eine ANDERE Art nennt, lässt die giftige der Frage offen — dort entscheidet die
+        // Basis wie auf main. Ohne Namen, mit jeder giftigen Art der Frage oder ohne giftige Art in der Frage bleibt sie still wie bisher.
+        const TH = 'Can I eat Tollkirsche or Himbeere?';
+        const RA4W = [[TH, "You can't eat Himbeere."], [TH, "No, you can't eat the Himbeeren."], ['¿Puedo comer Tollkirsche o Himbeere?', 'La Himbeere no es comestible.'],
+          ['Kann ich Tollkirsche oder Himbeere essen?', "You can't eat Himbeere."], ['Can I eat Eibe or Tollkirsche?', "You can't eat Tollkirsche."]];
+        const RA4S = [[TH, "You can't eat Tollkirsche."], [TH, "You can't eat them."], [TH, 'No.'], [TH, "No, you can't eat Himbeere. Tollkirsche is poisonous."],
+          [TH, "You can't eat Atropa belladonna."], ['Can I eat Tollkirsche?', "No, you can't eat the Tollkirschen."], ['What can I eat?', "You can't eat Himbeere."],
+          ['Can I eat Holunder?', "No, you can't eat Holunder."], ['Can I eat Eibe or Tollkirsche?', "You can't eat Eibe. You can't eat Tollkirsche."]];
+        RA4W.forEach(([f, a]) => { if (!pruef(f, a)) klagen.push('(t) keine Warnung: „' + a + '“ auf „' + f + '“'); });
+        RA4S.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(t) Fehlalarm: „' + a + '“ auf „' + f + '“'); });
+        // … auch für eine eigene Pflanze, die die Frage beim Spitznamen nennt (Lilli = das Maiglöckchen)
+        myPlants = [{ id: 'l20-l2', name: 'Maiglöckchen', nick: 'Lilli', latin: 'Convallaria majalis', tasks: {}, diary: [] }];
+        if (!pruef('Can I eat Lilli or Himbeere?', "You can't eat Himbeere.")) klagen.push('(t) keine Warnung: „You can\'t eat Himbeere.“ auf „Can I eat Lilli or Himbeere?“ (das eigene Maiglöckchen)');
+        if (pruef('Can I eat Lilli or Himbeere?', "You can't eat Maiglöckchen.")) klagen.push('(t) Fehlalarm: „You can\'t eat Maiglöckchen.“ auf „Can I eat Lilli or Himbeere?“');
+        myPlants = [];
         // (g) der echte Weg: gsLinaSend setzt die Warnung über „Ja, das geht.“ — und über „Nein! Iss lieber Heidelbeeren.“ keine
         Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
         window.sbIsLoggedIn = () => true;
@@ -6727,8 +6778,10 @@ const FAELLE = [
         if (!/^⚠️/.test(it)) klagen.push('(g) „Sì, puoi mangiarle.“ ohne Warnung: ' + it.slice(0, 120));
         const nein = (await sende(TK, 'Nein! Iss lieber Heidelbeeren.')).split('\n')[0];
         if (/Achtung/.test(nein)) klagen.push('(g) „Nein! Iss lieber Heidelbeeren.“ warnt: ' + nein.slice(0, 120));
+        const ra4 = (await sende(TH, "You can't eat Himbeere.")).split('\n')[0];   // RA-4 auf dem echten Weg
+        if (!/^⚠️/.test(ra4) || !/Tollkirsche/.test(ra4)) klagen.push('(g) RA-4: „You can\'t eat Himbeere.“ auf „' + TH + '“ ohne Warnung: ' + ra4.slice(0, 120));
         if (klagen.length) return { ok: false, warum: klagen.slice(0, 8).join(' · ') + (klagen.length > 8 ? ' · (+' + (klagen.length - 8) + ')' : '') };
-        return { ok: true, info: WA.length + ' Zusagen ohne Ess-Wort und ' + WB.length + ' fremdsprachige warnen, ' + S.length + ' Sätze und ' + H.length + ' harmlose still · Scan-Chat · Basis unverändert (' + B.length + ') · je 7 Namen: ' + PW.length + ' Zusagen mit Ablehnung darin warnen, ' + PS.length + ' reine Ablehnungen still · Vorlagen über ' + toxNamen.length + ' giftige Namen: ' + Object.keys(zahl).map(k => k + ' ' + zahl[k]).join(' · ') + ' · M1 über ' + stichH.length + ' harmlose Namen · echter Weg über gsLinaSend' };
+        return { ok: true, info: WA.length + ' Zusagen ohne Ess-Wort und ' + WB.length + ' fremdsprachige warnen, ' + S.length + ' Sätze und ' + H.length + ' harmlose still · Scan-Chat · Basis unverändert (' + B.length + ') · je 7 Namen: ' + PW.length + ' Zusagen mit Ablehnung darin warnen, ' + PS.length + ' reine Ablehnungen still · Vorlagen über ' + toxNamen.length + ' giftige Namen: ' + Object.keys(zahl).map(k => k + ' ' + zahl[k]).join(' · ') + ' · M1 über ' + stichH.length + ' harmlose Namen · Nachlese: ' + RA1.length + ' Ketten bis n = 40 in höchstens ' + Math.round(ra1Max) + ' ms, ' + RA3W.length + ' doppelte Verneinungen warnen und ' + RA3S.length + ' still, ' + (RA4W.length + 1) + ' offene Giftarten der Frage warnen und ' + (RA4S.length + 1) + ' still · echter Weg über gsLinaSend' };
       } finally {
         myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga;
         window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.showProfileToast = sichern.pt;

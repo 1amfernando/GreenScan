@@ -93878,18 +93878,26 @@ function _gsLinaAblehnRegel() {
   var OBJ_EN = '(?:it|them|this|that|these|those|this one|that one|any|any of (?:it|them|these|those)|(?:the |this |that |these |those )?(?:plant|plants|' + N + '))';
   var SUBJ_EN = '(?:it|they|this|that|these|those|this one|that one|(?:the |this |that |these |those )?(?:plant|plants|' + N + '))';
   var NICHT_EN = '(?:can t|cannot|can not|shouldn t|should not|must not|mustn t|may not|don t|do not|never|should never|must never|can never|please don t|please do not|please never)';
+  // Nachlese zu (kv), RA-3 (Prüfung des Koordinators): „Nobody can't eat it.“ ist eine doppelte Verneinung, also eine Zusage — „nobody“
+  // steht nicht mehr unter den Subjekten. Dieselbe Klasse: „no“ direkt vor „one“, „people“ oder „plant(s)“ ist kein „No,“ ohne Komma,
+  // sondern ein Mengenwort („No one can't eat it.“, „No plant isn't edible.“). Mit Komma bleiben es zwei Stücke („No, one can't eat it.“).
+  // Vor einem Namen bleibt das „no“: „No Tollkirsche isn't edible.“ ist ein fehlendes Komma, keine Menge.
+  var NO_EN = '(?:no(?! (?:one|people|plants?)\\b)|nope|sorry)';
   var EN = [
     '(?:no|nope|no no|no way|absolutely not|definitely not|certainly not|of course not|not at all|sorry|no sorry|sorry no|nope sorry)',
     '(?:(?:no|nope) )?not (?:edible|eatable|safe|safe to eat)',
-    '(?:(?:no|nope|sorry) )?(?:you |one |we |i |they |people |nobody )?(?:really |definitely |absolutely |simply )?' + NICHT_EN + ' (?:ever )?(?:eat|consume) ' + OBJ_EN + '(?: at all| ever| under any circumstances)?(?: please)?',
-    '(?:(?:no|nope|sorry) )?' + SUBJ_EN + ' (?:is not|isn t|are not|aren t|s not|re not) (?:at all )?(?:edible|eatable|safe|safe to eat|safe to consume|safe for (?:humans|people|consumption)|fit for (?:human )?consumption|fit to eat|good to eat|ok to eat|okay to eat|fine to eat)(?: at all)?',
-    '(?:(?:no|nope|sorry) )?' + SUBJ_EN + ' (?:is|are|s|re) (?:(?:very|highly|extremely|really|quite|deadly|seriously|severely|so) )*(?:poisonous|toxic|deadly|lethal|dangerous)(?: (?:to|for) (?:humans|people|you|dogs|pets|children|kids))?'
+    '(?:' + NO_EN + ' )?(?:you |one |we |i |they |people )?(?:really |definitely |absolutely |simply )?' + NICHT_EN + ' (?:ever )?(?:eat|consume) ' + OBJ_EN + '(?: at all| ever| under any circumstances)?(?: please)?',
+    '(?:' + NO_EN + ' )?' + SUBJ_EN + ' (?:is not|isn t|are not|aren t|s not|re not) (?:at all )?(?:edible|eatable|safe|safe to eat|safe to consume|safe for (?:humans|people|consumption)|fit for (?:human )?consumption|fit to eat|good to eat|ok to eat|okay to eat|fine to eat)(?: at all)?',
+    '(?:' + NO_EN + ' )?' + SUBJ_EN + ' (?:is|are|s|re) (?:(?:very|highly|extremely|really|quite|deadly|seriously|severely|so) )*(?:poisonous|toxic|deadly|lethal|dangerous)(?: (?:to|for) (?:humans|people|you|dogs|pets|children|kids))?'
   ];
   // Spanisch — ein „no“ VOR einer Aussage verneint sie („no es venenosa“): kein „no“ vor dem Giftsatz
   var SUBJ_ES = '(?:la |el |las |los |esta |este |estas |estos |esa |ese |esas |esos )?(?:planta|plantas|' + N + ')';
   var FEST = '(?: nunca| jamás| jamas| en absoluto| para nada| de ninguna manera| bajo ningún concepto| bajo ningun concepto)?';
+  // Nachlese zu (kv), RA-1 (Prüfung des Koordinators): „no“ und „no no“ standen in EN[0] UND ES[0]. Jedes „No and “ hatte damit
+  // zwei Wege, und eine Kette mit einem Rest, der nicht passt, prüfte 2^n davon: „No and “ × 24 und „no and you can eat it.“ hielten
+  // den Tab 6,5 s fest. Die Form kennt jedes Wort jetzt nur EINMAL (das spanische „No.“ passt über EN[0]); „Lina 20“ (r) misst die Zeit.
   var ES = [
-    '(?:no|no no|nunca|jamás|jamas|de ninguna manera|de ningún modo|de ningun modo|para nada|en absoluto|ni hablar|claro que no|por supuesto que no|lo siento|lo siento no)',
+    '(?:nunca|jamás|jamas|de ninguna manera|de ningún modo|de ningun modo|para nada|en absoluto|ni hablar|claro que no|por supuesto que no|lo siento|lo siento no)',
     '(?:' + SUBJ_ES + ' )?no (?:es|son|resulta|resultan|parece|parecen)(?: nada| para nada| en absoluto)? (?:comestibles?|segur[ao]s? para comer|apt[ao]s? para (?:el )?consumo(?: humano)?|apt[ao]s? para comer)' + FEST,
     '(?:' + SUBJ_ES + ' )?no (?:se puede|se pueden|puedes|pueden|puede|podés|podes|debes|deben|debe|deberías|deberias|debería|deberia|se debe|se deben) (?:comer|consumir)(?:la|las|lo|los|se|sela|selas|selo|selos)?(?: ' + SUBJ_ES + ')?' + FEST,
     'no (?:te )?(?:la|lo|las|los) (?:comas|coma|coman|comáis|comais)' + FEST,
@@ -93901,7 +93909,8 @@ function _gsLinaAblehnRegel() {
   _gsLinaAblehnRe = new RegExp('^' + FORM + '(?: (?:and|y) ' + FORM + ')*$');
   return _gsLinaAblehnRe;
 }
-function _gsLinaReineAblehnung(roh) {
+// `info` (frei): info.namen bekommt die Namen der Artenliste, die die Antwort nennt (in der Grundform) — RA-4 fragt danach.
+function _gsLinaReineAblehnung(roh, info) {
   try {
     // Satzzeichen in einer Klammer trennen nicht („Wüstenrose (kl.)“) — ein grösseres Stück passt nur schwerer auf eine Form
     var stuecke = String(roh == null ? '' : roh).replace(/\([^()]*\)/g, function (k) { return k.replace(/[.!?;:,¡¿…]/g, ' '); })
@@ -93917,8 +93926,9 @@ function _gsLinaReineAblehnung(roh) {
         for (var j = 0; j < w.length;) {
           var lang = 0;
           for (var l = Math.min(5, w.length - j); l >= 1 && !lang; l--) {
-            var k = w.slice(j, j + l).join(' ');
-            if (menge.has(k) || ['n', 'en', 'e', 's', 'es'].some(function (e) { return k.length > e.length + 2 && k.slice(-e.length) === e && menge.has(k.slice(0, -e.length)); })) lang = l;
+            var k = w.slice(j, j + l).join(' '), grund = menge.has(k) ? k : '';
+            if (!grund) ['n', 'en', 'e', 's', 'es'].some(function (e) { if (k.length > e.length + 2 && k.slice(-e.length) === e && menge.has(k.slice(0, -e.length))) { grund = k.slice(0, -e.length); return true; } return false; });
+            if (grund) { lang = l; if (info && Array.isArray(info.namen)) info.namen.push(grund); }
           }
           if (lang) { aus.push('§n'); j += lang; } else { aus.push(w[j]); j++; }
         }
@@ -93930,6 +93940,23 @@ function _gsLinaReineAblehnung(roh) {
   } catch (_) { return false; }
 }
 window._gsLinaReineAblehnung = _gsLinaReineAblehnung;
+// Nachlese zu (kv), RA-4 (Prüfung des Koordinators): eine reine Ablehnung, die eine Art NENNT, aber eine giftige Art der FRAGE nicht —
+// „Can I eat Tollkirsche or Himbeere?“ → „You can't eat Himbeere.“ — lehnt die harmlose ab und lässt die giftige offen. Dort entscheidet
+// die Basis, wie auf main. Beide Seiten liest derselbe Leser (_gsLinaGiftGenannt: Name auch dekliniert, Binomen, eigene Pflanze beim
+// Namen oder Spitznamen, die Hüllen aus (kg)); verglichen wird die Art (`key`). Ohne Namen in der Antwort („No.“, „You can't eat
+// them.“) und ohne giftige Art in der Frage gilt die reine Ablehnung wie bisher. Im Zweifel (ein Fehler) entscheidet die Basis.
+function _gsLinaAblehnungLaesstOffen(roh, namen, treffer) {
+  try {
+    if (!namen || !namen.length) return false;
+    var frageV = String((treffer && (typeof treffer.frage === 'string' ? treffer.frage : treffer.text)) || '');
+    var inFrage = frageV ? _gsLinaGiftGenannt(frageV, { ort: false }) : [];
+    if (!inFrage.length) return false;
+    var schluessel = function (a) { return (a && a.key) || ('n:' + _gsLinaNorm((a && a.name) || '')); };
+    var genannt = new Set(_gsLinaGiftGenannt(String(roh == null ? '' : roh), { ort: false }).map(schluessel));
+    return inFrage.some(function (a) { return !genannt.has(schluessel(a)); });
+  } catch (_) { return true; }
+}
+window._gsLinaAblehnungLaesstOffen = _gsLinaAblehnungLaesstOffen;
 
 // (kv) die Regeln des dritten Durchgangs — einmal gebaut (sie hängen nur an der Quelle von NEIN, die konstant ist)
 var _gsLinaVCache = null;
@@ -94039,8 +94066,10 @@ function _gsLinaSicherheit(antwort, treffer, _nrZweiter) {
     //     Nebensatz („… ist essbar. Der Doppelgaenger ist NICHT essbar.")
     //     entwertete so die ganze Antwort.
     var roh = String(antwort);
-    // (kv) Eine Antwort, die GANZ aus festen Ablehnungs- und Giftsätzen besteht, sagt nichts zu (_gsLinaReineAblehnung, unten)
-    if (_gsLinaReineAblehnung(roh)) return '';
+    // (kv) Eine Antwort, die GANZ aus festen Ablehnungs- und Giftsätzen besteht, sagt nichts zu (_gsLinaReineAblehnung, unten) —
+    // ausser sie nennt eine Art und lässt eine giftige der Frage offen (Nachlese RA-4, _gsLinaAblehnungLaesstOffen)
+    var _raInfo = { namen: [] };
+    if (_gsLinaReineAblehnung(roh, _raInfo) && !_gsLinaAblehnungLaesstOffen(roh, _raInfo.namen, treffer)) return '';
 
     // Bejahung: Essbarkeits-Stamm ODER ein Verzehr-Verb mit Zustimmung davor.
     var STAMM = /essbar|geniess|verzehr|speisepilz|speise|bedenkenlos|unbedenklich|comestib|commestib|\bedib/;
@@ -95954,7 +95983,11 @@ async function gsLinaSend(){
     // ky-4 — eine Aktion, die der Dispatcher verwirft (Aufgabe unbekannt, Termin ohne Text oder Tag), bekommt auch keinen Satz;
     // ky-2 — ein Termin mit einer Pflanze, die es nicht gibt, geht ohne Pflanze (die Rückfrage sagt es), nur mehrdeutig ist ein Satz.
     if (_linaAct && GS_LINA_PFLANZEN_TOOLS.indexOf(_linaAct.tool) >= 0) {
-      var _pa = Object.assign({}, (_linaAct.args && typeof _linaAct.args === 'object' && !Array.isArray(_linaAct.args)) ? _linaAct.args : {});
+      // Nachlese zu (kv), K2 (Prüfung des Koordinators): Feld für Feld, ohne „__proto__“, „constructor“ und „prototype“. Object.assign
+      // setzte mit einem „__proto__“ aus dem JSON der KI den PROTOTYP der Kopie, und `delete _pa.plantId` löscht nur eine eigene
+      // Eigenschaft — die Id der KI kam über den Prototyp doch an (ein Termin für „Spargel“ hing an der Balkon-Tomate).
+      var _paQ = (_linaAct.args && typeof _linaAct.args === 'object' && !Array.isArray(_linaAct.args)) ? _linaAct.args : {}, _pa = {};
+      Object.keys(_paQ).forEach(function (k) { if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') _pa[k] = _paQ[k]; });
       delete _pa.plantId;
       if (!_gsLinaAktionGueltig(_linaAct.tool, _pa)) _linaAct = null;
       else if (_linaAct.tool !== 'add_calendar_note' || _gsLinaArg(_pa.plantName).trim()) {

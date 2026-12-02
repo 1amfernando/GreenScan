@@ -310,6 +310,10 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    eine eigene Pflanze der Frage zaehlt immer, auch wenn sie wie eine andere Art heisst (`_gsLinaEigeneArten`);
    eine Absage ohne Ess-Wort („Ja, aber nur zum Anschauen.", „Lieber nicht.") hebt es auf (M2). Wer an dieser Linie eine
    Warnung WEGNIMMT, misst mit einem Generator gegen main (Zusage × Einschraenkung × Trenner), nicht mit eigenen Saetzen.
+   Nachlese (v33.93): die Ablehnungsform kennt jedes Wort nur EINMAL (zwei Wege fuer „no" kosteten 2^n — `n = 24`
+   hielt den Tab 6,5 s fest); „Nobody/No one can't eat it." ist eine Zusage; eine reine Ablehnung, die eine ANDERE Art
+   nennt und eine giftige der Frage offen laesst, geht an die Basis (`_gsLinaAblehnungLaesstOffen`). Argumente der KI
+   werden Feld fuer Feld kopiert, nie mit `Object.assign` („__proto__" setzt sonst den Prototyp).
 3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg.
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in

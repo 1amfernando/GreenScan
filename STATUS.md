@@ -12,6 +12,40 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-02 Nachlese zu (kv) - v33.93: Lina 20 — keine Kette hält den Tab fest, kein „__proto__“ der KI gilt, „Nobody can't eat it.“ und eine offene Giftart der Frage warnen
+
+**Auftrag:** Prüfung des Koordinators zu #366 ((kv), gemergt als main `a8e19c7`, 02.12.2026): vier billige Punkte als ERSTER Commit im
+nächsten Paket (kt), je Punkt eigene Fälle und eine rote Gegenprobe. Alle anderen Funde der Prüfung gehen in das Paket zu Brett `5760`.
+Kein neuer KI-Aufruf, kein Server, keine Migration.
+
+**Gebaut** (gemessen auf main `a8e19c7`):
+- **RA-1** `_gsLinaAblehnRegel`: „no“ und „no no“ standen in der englischen UND der spanischen Form. Jedes „No and “ hatte zwei Wege,
+  und eine Kette mit einem Rest, der nicht passt, prüfte alle: auf main brauchte `n = 20` rund 0,2 s, `n = 24` hielt den Tab 6,5 s fest
+  (Koordinator). Jetzt kennt die Form jedes Wort nur EINMAL (das spanische „No.“ passt über die englische); 20 Ketten bis `n = 40`
+  brauchen höchstens 1 ms.
+- **K2** `gsLinaSend`: ein „__proto__“ im JSON der KI setzte über `Object.assign` den PROTOTYP der Kopie, und `delete _pa.plantId` löschte
+  nur eine eigene Eigenschaft — ein Termin für „Spargel“ und ein Gartentag ohne Pflanze hingen an der Balkon-Tomate. Jetzt wird Feld
+  für Feld kopiert, ohne „__proto__“, „constructor“ und „prototype“.
+- **RA-3** „Nobody can't eat it.“ ist eine doppelte Verneinung, also eine Zusage; die reine Ablehnung hielt sie still. „nobody“ steht
+  nicht mehr unter den Subjekten, und ein „no“ direkt vor „one“, „people“ oder „plant(s)“ ist kein „No,“ ohne Komma (`NO_EN`): „No one
+  can't eat it.“ und „No plant isn't edible.“ gehen wieder an die Basis, wie auf main vor (kv). Mit Komma („No, one can't eat it.“)
+  und vor einem Namen („No Tollkirsche isn't edible.“, ein fehlendes Komma) bleibt es eine reine Ablehnung.
+- **RA-4** „Can I eat Tollkirsche or Himbeere?“ → „You can't eat Himbeere.“ blieb still, die Tollkirsche offen. Jetzt gilt die reine
+  Ablehnung nicht, wenn die Antwort eine Art nennt und eine giftige Art der Frage nicht (`_gsLinaAblehnungLaesstOffen`: beide Seiten
+  über `_gsLinaGiftGenannt`, eigene Pflanzen beim Spitznamen eingeschlossen, verglichen wird die Art). Dort entscheidet die Basis, wie
+  auf main vor (kv). Still bleiben „You can't eat them.“, „No.“, eine Antwort, die jede giftige Art der Frage nennt (auch als Binom
+  oder in der Mehrzahl), und eine Frage ohne giftige Art.
+
+**Prüfstand:** `sensor_check` „Lina 20“ — (r) 20 Ketten gestuft bis `n = 40`, Deckel 100 ms je Stufe (die Stufen hören beim ersten zu
+langsamen Lauf auf, damit eine Gegenprobe rot wird, statt den Tab festzuhalten); (s) 7 doppelte Verneinungen warnen, 5 Sätze still;
+(t) 6 offene Giftarten der Frage warnen, 10 Antworten still; (g) RA-4 auf dem echten Weg über `gsLinaSend`. „Lina 19“ (g): ein Termin mit
+„__proto__“, „constructor“ und „prototype“ im JSON der KI, mit und ohne Pflanzennamen, trägt keine Pflanze. 12 Gegenproben in Kopien,
+jede einzeln rot mit dem erwarteten Satz (darunter main `a8e19c7` als Ganzes); `index.html` danach md5-gleich.
+
+**Offen:** nichts
+**Nicht geprüft:** echte KI-Antworten (gestellt); die Laufzeit in Safari und Firefox (gemessen in Chromium); RA-4 kennt die giftigen
+Arten der Stufe ≥ 3 wie die Basis — ob die Stufe 2 dazugehört, entscheidet (lc) mit „giftig wie die App“.
+
 ### 2026-12-01 Nachlese zu (ky) - v33.92: Lina 19 — ein Termin mit unbekannter Pflanze geht ohne sie, keine Id der KI, kein „dann zeige ich dir die Auswahl“ ohne Auswahl
 
 **Auftrag:** Prüfung des Koordinators zu #365 ((ky), Kopf `1583910`, 01.12.2026): kein kritischer, kein mittlerer Fund; acht kleine
