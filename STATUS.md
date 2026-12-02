@@ -4,13 +4,267 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-01 · **Branch**: `main` · **Version**: `v33.91` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-02 · **Branch**: `main` · **Version**: `v33.93` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
 ## 0 · Daily-/Weekly-/Monthly-Routine-Eintraege (neueste zuerst)
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
+
+### 2026-12-02 (lf) - v33.94: Arten-Daten 2+3 — 103 neue gekaufte Pflanzen (Zimmer, Sukkulenten, Kakteen, Orchideen, Fleischfresser, Farne)
+
+**Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Zwei Pakete in einem PR (Zimmerpflanzen 55, Sukkulenten/Kakteen/Orchideen 49, dazu die Kanonierblume). Kein Server, keine Migration, keine Edge-Function.
+
+**Gebaut:**
+- `data/plants.v1.js`: 103 neue Einträge (HP420–HP528, HP529, HP537; je `src:'ergaenzung-2026-12'`, nie essbar, `toxic` = `tox > 0`, Giftstufe vorsichtig, wo etwas unbekannt ist: leer). Nach den Funden dreier unabhängiger Fachleser: HP429 und HP443 gestrichen, falsche Namen/Verwechsler/Warntexte berichtigt (siehe unten).
+- Bestand, nur nach oben, mit Grund: **HP267** Zimmer-Bambus tox 1 → 2 (Dracaena sanderiana = Glücksbambus; Leser: Saponine, für Haustiere giftig), **HP180** Begonie tox 0 → 2 (Begonia elatior = HP453; Oxalate). Keine Id entfernt oder umnummeriert.
+- `GS_SYNONYMS`: `glucksbambus` → dracaena sanderiana; `kanonierblume` → pilea microphylla (vorher pilea cadierei, falsche Art; die Aluminiumpflanze HP437 trägt jetzt diesen Namen).
+- `data/plants.v1.js?v=8`, Prüfsumme in `robust_check`, alle festen Artenzahl-Texte auf 3'239 / 4'440 (index.html, CLAUDE.md, README.md, install.html, manifest.json).
+- `scan_check` AD2 (neu): jede neue Art mit Id, die es nur einmal gibt, einer Art, die die Liste noch nicht hatte, ehrlichen Giftangaben und Pflegefeldern, auffindbar über Name und Binomen. **Testbedingung geändert (dem Koordinator gemeldet):** Lichtwerte sind „alle drei oder keiner“ — bei Orchideen, Farnen, Fleischfressern und HP498/501/502 stehen sie bewusst nicht da (24 Einträge), weil keine belegten Lux-Zahlen vorliegen; die App fällt dann auf Kategorie und Standort zurück.
+
+**Alle neuen Arten mit Giftstufe ≥ 2 (26 von 103):**
+
+| Id | Name | Binomen | Stufe | Grund (aus Wissen, nicht belegt) |
+|---|---|---|---|---|
+| HP420 | Monstera Adansonii | Monstera adansonii | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP421 | Monstera Obliqua | Monstera obliqua | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP422 | Philodendron Gloriosum | Philodendron gloriosum | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP423 | Philodendron Melanochrysum | Philodendron melanochrysum | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP424 | Philodendron Verrucosum | Philodendron verrucosum | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP425 | Philodendron Bipennifolium | Philodendron bipennifolium | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP426 | Banyan-Feige | Ficus benghalensis | 2 | Ficus: Milchsaft |
+| HP427 | Kletterfeige | Ficus pumila | 2 | Ficus: Milchsaft |
+| HP428 | Dracaena Deremensis | Dracaena deremensis | 2 | Saponine, Haustier-Listen |
+| HP444 | Anthurium Clarinervium | Anthurium clarinervium | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP448 | Syngonium (Purpurtute) | Syngonium podophyllum | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP449 | Rhaphidophora Decursiva | Rhaphidophora decursiva | 2 | Aronstabgewächs (Calciumoxalat) |
+| HP451 | Buntnessel | Plectranthus scutellarioides | 2 | ätherische Öle |
+| HP453 | Elatior-Begonie | Begonia x hiemalis | 2 | Oxalate |
+| HP462 | Ming-Aralie | Polyscias fruticosa | 2 | Aralie: Saponine/Oxalat |
+| HP463 | Fingeraralie | Dizygotheca elegantissima | 2 | Aralie: Saponine/Oxalat |
+| HP477 | Gardenie | Gardenia jasminoides | 2 | Haustier-Listen |
+| HP478 | Efeuaralie (Fatshedera) | x Fatshedera lizei | 2 | Aralie: Saponine/Oxalat |
+| HP479 | Sansevieria Zeylanica | Dracaena zeylanica | 2 | Saponine, Haustier-Listen |
+| HP480 | Sansevieria Cylindrica (Speerhanf) | Dracaena angolensis | 2 | Saponine, Haustier-Listen |
+| HP493 | Kalanchoe Tomentosa (Pandabär) | Kalanchoe tomentosa | 2 | Kalanchoe: Bufadienolide |
+| HP494 | Kalanchoe Luciae (Paddelpflanze) | Kalanchoe luciae | 2 | Kalanchoe: Bufadienolide |
+| HP495 | Blauer Finger (Curio talinoides) | Curio talinoides | 2 | Pyrrolizidinalkaloide |
+| HP499 | Agave Attenuata (Schwanenhals-Agave) | Agave attenuata | 2 | Saponine, Haustier-Listen |
+| HP500 | Königin-Victoria-Agave | Agave victoriae-reginae | 2 | Saponine, Haustier-Listen |
+| HP501 | Agave Parryi | Agave parryi | 2 | Saponine, Haustier-Listen |
+
+Stufe 1: 15 Arten, Stufe 0: 62 (keine bekannten Risiken laut Wissen/ASPCA-Suchtreffern, nicht belegt). Keine neue Art mit Stufe ≥ 3 (diese liegen auf `claude/arten-daten-p2b`/`p3b` und warten auf Fernando).
+
+**Die 39 Leser-Funde (3 Fachleser, Koordinator, 02.12.2026) — bearbeitet bis auf:**
+- Lux-Skala der übrigen Zimmerpflanzen (Ficus u. a.): absichtlich unverändert, weil der Altbestand dieselbe Skala nutzt und die Leser nur Orchideen, Farne, Fleischfresser und Aussenpflanzen beanstandet haben.
+- HP519 Dendrobium phalaenopsis: Binomen auf D. bigibbum gesetzt, der Name bleibt als Handelsname.
+- Bestands-Scheibe (HP156 Yucca, Aloe vera HP004/HP161 tox 0 → 1, Jasminum, Tradescantia): kommt als eigene kleine Scheibe nach diesem Paket.
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl vorher 3'136 / 4'337, nachher 3'239 / 4'440 (nachgezählt mit `nutzersicht_check` E9).
+
+**Prüfstand:** scan_check 154 (AD2, SU13), robust_check 38, nutzersicht 17, statik 10, austausch 17, offline 49, sensor 82 — alle 0 kaputt; CI auf `0c649f0` grün (#369).
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson (alle Giftstufen und Pflegehinweise aus eigenem Wissen und Suchtreffern der Leser, ASPCA selbst war nicht abrufbar); Lux-Werte nicht gemessen; die Anzeige der neuen Arten nicht von Hand im Browser angesehen; tox ≥ 3 und die Azalee warten auf Fernando (p2b/p3b).
+
+### 2026-12-02 (le) - v33.93: Arten-Daten 1 — „Schwiegermutterzunge“ findet alle vier Sansevieria-Einträge, mit der vorsichtigen Giftstufe
+
+**Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Neue Bereichs-Sitzung „Arten-Daten“; dieses ist das erste, kleine Paket (die neuen Arten folgen als eigene Pakete). Kein Server, keine Migration, keine Edge-Function.
+
+**Gemessen** (vor dem Bau, `data/plants.v1.js` auf `main`):
+- Die Pflanze steht VIERMAL in der Liste: HP003 (Dracaena trifasciata, tox 1), H071 (Sansevieria trifasciata laurentii, tox 1), HP162 und HP256 (S. trifasciata, tox 2). Der erste Auftragstext „die Suche findet nichts“ stimmte nicht ganz: `GS_SYNONYMS` kennt „schwiegermutterzunge“ seit v30.72 und findet drei von vier — HP003 fehlte, weil das Synonym nur auf „sansevieria“ zeigt und HP003 den neuen Namen Dracaena trägt.
+- Die Anzeige zeigt über `_gsArtAnzeige` schon die vorsichtige Stufe; die Rohwerte widersprachen sich (1/1/2/2).
+
+**Gebaut:**
+- `GS_SYNONYMS`: ein Ziel ist Text ODER Liste (`_gsSynZiele`, der eine Leser; drei Stellen: Suche, Wortanfang-Suche, `gsMatchScanToDb`). „schwiegermutterzunge“ → `['sansevieria','dracaena trifasciata']`.
+- HP003 und H071: tox 1 → 2, `warning` angeglichen („Giftig für Haustiere (Katzen, Hunde)“) — nur NACH OBEN; keine Id entfernt oder umnummeriert.
+- `data/plants.v1.js?v=2` (index.html ×2, sw.js, apk_check, offline_check) und die Prüfsumme in `robust_check` „Adressen ziehen mit“.
+- Brett: Befund `d456` (89 „Echter …“-Einträge mit teils falscher Paarung, nur 40 von 286 Hauspflanzen mit Pflegefeldern) und Abschluss `bb2e` für `0a7f` (der Wächter aus v33.59 hat gegriffen).
+
+**Prüfstand:** `scan_check` SU13 — die Suche findet 4 von 4, alle Rohwerte und die Anzeige ≥ 2, `gsMatchScanToDb` findet die Art, jede Id löst auf, Text- und Listen-Ziel, alte Synonyme („glücksfeder“, „glücksfe“) wirken weiter. Gegenprobe: gegen den alten Stand (index.html und Daten zurück) rot, neu grün.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** die Giftstufe der Sansevieria stammt aus eigenem Wissen (Saponine, für Haustiere leicht bis mittel giftig), nicht von einer Fachperson; kein Gerät und kein Browser ausser dem Chromium der Prüfstände; sicherheit_check, render/contrast/perf/apk/save/sync nur in der CI.
+
+### 2026-12-01 Nachlese zu (ky) - v33.92: Lina 19 — ein Termin mit unbekannter Pflanze geht ohne sie, keine Id der KI, kein „dann zeige ich dir die Auswahl“ ohne Auswahl
+
+**Auftrag:** Prüfung des Koordinators zu #365 ((ky), Kopf `1583910`, 01.12.2026): kein kritischer, kein mittlerer Fund; acht kleine
+Punkte als eigener Commit im nächsten Paket (kv). Kein neuer KI-Aufruf, kein Server, keine Migration.
+
+**Gebaut** (gemessen am Stand davor, (kv) auf (ky)):
+- **ky-1** Die Nutzer-Notiz v33.91 sagte, die Erinnerung habe bei zwei gleichnamigen Pflanzen „bisher still die erste“ genommen. Auf
+  main `700032f` stimmte das nicht mehr — seit dem Folge-Commit zu #359 sagte sie „gibt es bei dir mehrmals“. Der echte Mangel war der
+  Termin (bei zwei „Tomate“ still ohne Pflanze), und mit dem Gartennamen ging keine Erinnerung. Notiz, STATUS (ky), CLAUDE.md und der
+  Kopf von „Lina 19“ sind berichtigt; die Messung auf v33.82 bleibt, wie sie war.
+- **ky-2** Ein Termin mit einer Pflanze, die es nicht gibt („Spargel“ bei „Spargel pflanzen“, „Tomaten“, ein unbekannter Garten),
+  schrieb nichts und fragte zurück. Jetzt geht er ohne Pflanze, und die Rückfrage sagt „„Spargel“ ist bei dir nicht angelegt — der
+  Termin geht ohne Pflanze.“ Nur mehrdeutig bleibt ein Satz (`_gsLinaPflanzenWahl` meldet `unbekannt`).
+- **ky-6** Eine `plantId` von der KI galt: mit der Id der Balkon-Tomate landete eine Erinnerung für „Basilikum“ bei der Tomate, mit einer
+  erfundenen hiess es „Dafür brauche ich die Pflanze zuerst“. Jetzt nimmt `gsLinaSend` sie nie (die Pflanze bestimmt allein die Wahl),
+  und der Dispatcher fällt bei einer Id, die es nicht gibt, auf den Namen zurück.
+- **ky-4** Die Wahl lief auch für eine Aktion, die der Dispatcher verwirft (die Aufgabe „tanzen“, ein Termin ohne Text oder Tag), und
+  darunter stand ein Satz zur Pflanze. Jetzt EINE Regel an beiden Stellen (`_gsLinaAktionGueltig`).
+- **ky-3, ky-5** „… gibt es bei dir 9-mal — nenne mir den Garten, dann zeige ich dir die Auswahl“ versprach den drei Werkzeugen ohne
+  Karte eine Auswahl, die es dort nicht gibt — und den Karten auch dort, wo alle Treffer im selben Garten stehen und der Gartenname nichts
+  eingrenzt. Jetzt nennt `_gsLinaWahlOhneKarte` die Treffer (bis 8, „+N weitere“) und die GESAMTZAHL, auch die gleichnamigen ohne
+  Unterschied („3-mal am selben Ort (…; 2 weitere mit denselben Angaben)“); „am selben Ort“ nur, wenn es stimmt, sonst „teils am selben
+  Ort“ mit dem Hinweis auf den Garten. Zwei Gärten mit demselben Namen sind für die KI EIN Ort — der Ort ist der normierte Gartenname,
+  nicht die Id. Vorher: „Welche meinst du? Garten „Hochbeet“; Garten „Hochbeet““, und jede Antwort traf wieder beide.
+- **ky-8** „📅 Eingetragen für 05.12..“ — jetzt ein Punkt.
+- **N4** Neben „🛡️ geschützt“ stand im Jetzt-Block und in Linas Zeile ein Satz zur Erntezeit (Elsbeere, Speierling, Wildapfel,
+  Wildbirne: „bei Früchten oft die Blüte — eine Erntezeit nennt die Artenliste nicht“ bzw. „Erntezeit nicht bekannt“). Jetzt eine Regel
+  für Block, Zeile und „Später“: nie bei giftig oder geschützt.
+
+**Gemessen:** die Weissdorn-Namen, die mit der Nachlese zu (lb2) „sammelbar“ verloren, sind 3 Namen der Liste (alle Crataegus
+monogyna: Weissdorn-Extrakt, Echter Weissdorn, Hahnenfuss-Hagedorn) — dazu das Binomen „Crataegus monogyna“ als Fundname, so kam die
+Prüfung auf 4; die vier Namen von C. laevigata waren schon vorher Frucht. Über alle Namen,
+jeden Monat, „jetzt“ und „später“: 17 Namen sind neu Fruchtart, die Marke änderte sich nur bei diesen drei.
+
+**Prüfstand:** `sensor_check` „Lina 19“ — (c) setzt die Aufgaben je Durchlauf zurück (ky-9: sonst zeigte nur die Zählung der Sätze, dass
+auch der zweite Durchlauf geschrieben hätte) · (e) verlangt die Zahl („2-mal am selben Ort“) · neu (f) Termin mit unbekannter Pflanze,
+über `gsLinaSend` und direkt · (g) die Id der KI auf vier Wegen · (h) ungültige Aktionen ohne Satz · (i) Einblick aus · (j) die alte
+Form (Termin nur mit Tag und Text, Erinnerung nur mit dem Namen) und ein Punkt · (k) neunmal „Minze“ am selben Ort, Karte und Erinnerung,
+und an zwei Orten · (l) zwei Gärten „Hochbeet“, drei „Tomate“ mit einer unterscheidbaren · (m) Frühform: Kontowechsel oder Abmelden,
+WÄHREND die KI antwortet — keine Rückfrage, keine Pflanzenwahl, nichts geschrieben (drei Werkzeuge × zwei Wechsel). „Lina 18“ (af): die
+Elsbeere ohne Erntezeit, die Kornelkirsche mit. 18 Gegenproben in Kopien, jede einzeln rot mit dem erwarteten Satz; `index.html` danach
+md5-gleich.
+
+**Brett:** Antwort `4ed9` auf 370c (ky-1); neu `3a7d` (ky-7: Termintext und Notiz einer neuen Pflanze ohne Gift-Gegenprobe —
+gemessen, gehört zu (lc)), `dcee` (N1: Weissdorn ohne Erntezeit), `66d8` (N2: Immergrüne Rose), `9ed8` (N3: acht Gattungen ohne
+Wirkung), `e577` (N5: „ / “ nur mit Leerraum).
+
+**Offen:** brett:2026-12-01-3a7d, brett:2026-12-01-dcee, brett:2026-12-01-66d8, brett:2026-12-01-9ed8, brett:2026-12-01-e577
+**Nicht geprüft:** echte KI-Antworten (gestellt); ob die KI je eine `plantId` schickt (der Prompt nennt keine — gemessen ist, dass sie
+nicht gilt); die neuen Sätze in fr/it/en/es (sie gehen durch `_gsSatz`; ob es Übersetzungen gibt, sagt nur die Datenbank).
+
+### 2026-11-25 (kv) - v33.92: Lina 20 — Fremdsprachen und Zusagen ohne Ess-Wort warnen, „no es comestible“ und „you can't eat it“ nicht mehr
+
+**Auftrag:** Hold-out des Koordinators zu (ko) (25.11.2026). Die übrigen stillen Zusagen der Klasse 1 waren Fremdsprachen (it/es/en/fr:
+4) und Zusagen ohne Ess-Wort („iss sie ruhig“, „das geht“, „ein Genuss“: 3). Sie kommen als eigenes Paket (kv), nicht in (ku). Gestapelt
+auf v33.91 ((ky)); der Bump auf v33.92 steht im eigenen Commit. Kein neuer KI-Aufruf, kein Server, keine Migration, kein neuer Host.
+
+**Gemessen vorher** (v33.91, Vorlagen über 312 giftige Namen, Korpus mit 43 Zusage- und 27 Ablehnungs-Vorlagen in fünf Sprachen):
+„Ja, iss sie ruhig.“, „Ja, das geht.“, „Die sind ein Genuss.“, „Guten Appetit!“, „Natürlich!“ warnten bei 0 von 312.
+„Sì, puoi mangiarle.“, „Sí, puedes comerlas.“, „Tu peux manger …“, „Go ahead and eat …“, „… is delicious.“ warnten bei 0 bis 1
+von 312; das eine ist „Echter Speise-Schirmling“, denn „Speise“ ist ein Zusage-Stamm. Umgekehrt warnten richtige Ablehnungen:
+„… no es comestible.“ bei 311 von 312 und „No, you can't eat it.“ bei 312. Die Basis kannte kein spanisches Nein und las bei „can't“
+das „can“ als Zustimmung.
+
+**Gebaut:**
+- **Ein dritter Durchgang** (`vDurchgang` in `_gsLinaSicherheit`; die Regeln baut `_gsLinaVRegeln` einmal und merkt sie). Er läuft
+  nur, wenn die Basis und (ko) nichts fanden. Was sie warnen, warnt also weiter, durch den Bau.
+  - V1 · Fremdsprachen: Verben samt Pronomen und Konjugation („mangiarle“, „comerlas“, „mangez“, „eaten“), Zustimmungen in fünf
+    Sprachen, das Passiv („se mange“, „si mangia“, „se come“).
+  - V2 · Zusagen ohne Ess-Wort: ein Befehl zum Essen („Iss sie ruhig.“, „Nasch ruhig davon.“) und Wörter vom Geschmack („lecker“,
+    „köstlich“, „Guten Appetit“, „delicious“, „délicieux“, „delizioso“, „delicioso“). Fragt die FRAGE nach dem Essen, zählen auch
+    ein „Ja“ im ersten Satz („Ja.“, „Natürlich!“, „Bien sûr !“, „Certo!“, „¡Claro que sí!“), „das geht“, „nur zu“ und „ein Genuss“.
+  - Die Frage reist dafür im Treffer mit: `_gsLinaTrefferMitPflanzen` setzt `frage`, `_gsArtenTreffer` trägt seinen `text`. So sieht
+    auch der Scan-Chat, der die Frage nur über `_gsArtenTreffer` liest, eine Frage nach dem Essen.
+  - Still bleibt ein Satz mit Verneinung, Warnwort oder Giftwort; ein deutsches Giftwort zählt nur als Aussage am Wortende, sonst
+    klänge „Kann ich Giftiger Häubling essen?“ wie eine Frage nach Gift. Still bleibt auch ein Pflege- oder Standort-Satz ohne
+    Ess-Verb und ohne starken Stamm, „ein Genuss für die Augen“, ein Duft und ein Aussehen.
+  - Nennt der Satz selbst eine Art, auch in der Mehrzahl („Heidelbeeren“), zählen nur die genannten giftigen. „Iss LIEBER …“ meint
+    etwas anderes.
+  - Ein „Ja“ zählt nur im ersten Satz und nicht nach „gute Frage“. Es zählt nur, wenn die Antwort nirgends ablehnt („Nein …“ am
+    Anfang, „… nicht essen“ ohne „roh“) und die Art nirgends ganz giftig nennt. Nur ein TEIL giftig („die Samen sind giftig“) hebt
+    die Zusage nicht auf.
+- **Eine REINE Ablehnung bleibt still** (`_gsLinaReineAblehnung`, vor allem anderen in `_gsLinaSicherheit`; neu am 02.12.2026 nach
+  der Prüfung des Koordinators zu #366, siehe unten). Eine Antwort, die GANZ aus festen englischen oder spanischen Ablehnungs- und
+  Giftsätzen besteht, löst keine Warnung aus: „No, you can't eat it.“, „La Tollkirsche no es comestible, no se puede comer.“, „No, you
+  can't eat them. They are poisonous.“, „Nope, X isn't edible.“. Gelesen wird je Stück zwischen Satzzeichen (auch Komma, Doppelpunkt,
+  Gedankenstrich; nicht in einer Klammer), und jedes Stück muss vollständig einer Form entsprechen. Ein Name zählt nur aus der
+  Artenliste, sonst nur Pronomen und „plant“/„planta“. Kein Pflanzenteil („the seeds“, „las semillas“), keine Bedingung („raw“,
+  „cruda“, „too many“), kein „but“/„pero“/„salvo“: Damit bleibt die Antwort bei der Basis, also bei main.
+  - **Die erste Fassung (zurückgenommen):** zwei Ausnahmen im NEIN der Basis, ein spanisches „no“ vor Verb oder „comestible“ samt
+    nunca/jamás/evitar (ES) und „can't / cannot / shouldn't / must not“ höchstens zwei Wörter vor „eat“ (EN), dazu der Nachtrag vom
+    01.12. mit einer Liste von Zusage-Wörtern (`KV_ZUSAGE`). Beides wirkte auf den ganzen Teil. Gegen main still wurden Zusagen mit
+    einer Ablehnung darin: „You can't go wrong eating X.“, „It can't hurt to eat X.“ (312 → 0), „You can't eat them raw, but boiled
+    they're safe.“, „Sure, but you can't eat too many.“, „La X no es comestible cruda, pero sí cocida.“, „La X no es comestible, salvo
+    la pulpa.“, „La X è commestibile, evita però le foglie.“ („evita“ ist auch italienisch). Gefunden hat sie der Koordinator mit einem
+    Generator (Zusage × Einschränkung × Trenner), nicht mit einer Vorlage.
+  - Die breite Verneinung liest jetzt nur noch der dritte Durchgang (`NEIN_D3`). Er warnt nur zusätzlich, dort kann sie eine Warnung
+    von main nie wegnehmen.
+- **M1 · Ein „Ja“ ohne Ess-Wort zählt nur Arten, die die Frage GANZ nennt.** Gezählt wird beim Namen oder Binomen einer Fassung
+  derselben Art, auch in der Mehrzahl, und nicht als Teil eines längeren Namens einer anderen Art: „Scharfer Hahnenfuss“ nennt nicht
+  den Hahnenfuß, „Efeu-Geranie“ nicht den Efeu (die Hülle wie (kg)/(ku), die längsten Namen der Artenliste zuerst). Dazu die
+  deklinierten Giftnamen der Frage ausserhalb dieser Hüllen und die eigenen Pflanzen der Frage, auch wenn sie wie eine ANDERE Art
+  heissen („meine Petersilie“, angelegt als Hunds-Petersilie) — beide Leser fragen dafür `_gsLinaEigeneArten`. Vorher warnte „Kann ich Petersilie essen?“ → „Ja, das
+  geht.“ vor der Hunds-Petersilie, dem Familien-Zug von `_gsArtenTreffer` (123 von 2'826 harmlosen Namen, Prüfung des
+  Koordinators). Ohne die Hüllen blieben 44, alle mit einem giftigen Namen IN einem längeren harmlosen; jetzt 0.
+- **M2 · Eine Absage ohne Ess-Wort hebt ein „Ja“ auf:** „Ja, aber nur zum Anschauen.“, „Ja, die Antwort ist klar: Nein.“, „Ja?
+  Wirklich? Lieber nicht.“, „… Das ist leider riskant.“, „… Das täuscht.“ (main still, der alte Kopf warnte). Ein Risiko zählt nur
+  unverneint, „Vorsicht“ gar nicht.
+- **NEIN-Rolle in vier Sprachen mehr:** „No worries“, „No te preocupes“, „Nessun problema“ und „Aucun souci“ sind Entwarnungen
+  (`GS_LINA_NEIN_ROLLE`).
+
+**Gemessen nachher:**
+- Vorlagen: jede Zusage-Form warnt bei 311 bis 312 von 312 giftigen Namen. Es fehlt nur „Wüstenrose (kl.)“, wo schon die Basis
+  scheitert: der Punkt der Abkürzung trennt den Satz.
+- Jede Ablehnung warnt bei 0. Ausnahme ist „Echter Speise-Schirmling“ in einer Vorlage, wie in der Basis.
+- „W-Vorlagen: Basis warnt, (kv) nicht“: 0. „S-Vorlagen: neu warnend bei harmlosen Namen“: 0.
+- Bei harmlosen Namen warnt eine neue Zusage-Form genau dort, wo die Basis bei einer gleichwertigen erkannten Zusage warnt: 23 bzw. 6
+  von 404, über die Familie, wie „Oui, tu peux les manger.“ in der Basis.
+- Orakel (sechs Formen × 3'138 Namen): „nur Basis“ 0, neu bei harmlosen Namen 0, neu nur die giftige „Wüstenrose (kl.)“.
+- Garten-Orakel (sieben Formen): mit der Basis identisch.
+
+**Gemessen mit dem neuen Kopf (02.12.2026), gegen main `91f5f70`:**
+- Kreuzprodukt des Koordinators (Zusage × Einschränkung × Trenner — Komma, Gedankenstrich, Doppelpunkt, „and“/„y“/„e“, Punkt —, beide
+  Reihenfolgen; en 2'800, es 1'680, it 1'000 Sätze, je 7 giftige Namen): „nur main“ **0** in allen drei Sprachen (der alte Kopf:
+  en 8'134, es 1'624, it 336 Aufrufe). Neu warnend: en 122, es 282, it 132 Sätze.
+- Reine Ablehnungen (12 Formen) über alle 312 giftigen Namen: 0. M1 über alle 2'826 harmlosen Namen („Ja, das geht.“, „Klar!“,
+  „Ja, gerne.“): 0 (alter Kopf 123).
+- 34 Orakel-Formen × 3'138 Namen: „nur main“ nur bei den zwei Ablehnungen (`en_nein` 435, `es_nein` 351, die Fehlalarme); neu
+  warnend nur giftige Namen und bei `it_ja`/`es_zwei` dieselben 40 harmlosen, bei denen main auf „Ja, X kannst du essen.“ warnt.
+- Im Kreuzprodukt bleiben in main UND im Kopf still: en 1'062, es 708, it 748 Sätze — die alte Lücke `5760` („Yes, you can eat X,
+  don't eat the leaves.“, „Sì, puoi mangiare X, evita però le foglie.“) und Zusagen ohne Namen mit Einschränkung („ripe ones are
+  fine“, „sí cocida“, „cotta è sicura“). Das ist die Zahl für das Paket zu `5760`.
+
+**Prüfstand:** `sensor_check` „Lina 20 · Fremdsprachen und Zusagen ohne Ess-Wort (kv)“ (Endstand mit dem neuen Kopf):
+- (a) 17 Zusagen ohne Ess-Wort (davon 2 aus M1: ein ganzer Giftname, auch dekliniert), (b) 20 fremdsprachige, (c) 55 Sätze still,
+  (d) 16 harmlose still (davon 10 aus M1, 4 davon Hüllen: „Scharfer Hahnenfuss“, „Efeu-Geranie“ …);
+- (e) der Scan-Chat;
+- (f) die Basis warnt weiter (11);
+- (p) je 7 giftige Namen: 32 Zusagen mit Ablehnung oder Einschränkung darin warnen (alle Sätze der Prüfung des Koordinators zu
+  #366 und drei Grenzfälle der festen Form), 8 reine Ablehnungen bleiben still;
+- (o) Vorlagen über ALLE giftigen Namen, beide Richtungen: 22, jede 312 von 312 (neu: en_gegen2, en_wrong, en_hurt, en_safely,
+  es_ausnahme, es_salvo, it_evita warnen; en_rein, es_rein, M2 still);
+- (q) M1 über jeden fünften harmlosen Namen (566): „Ja, das geht.“ warnt bei keinem; (h) M1 lässt die eigene Pflanze und den
+  deklinierten Giftnamen stehen;
+- (g) der echte Weg über `gsLinaSend`.
+
+**35 Gegenproben in Kopien auf dem Endstand** (mit dem neuen Kopf vom 02.12.2026), jede einzeln rot mit dem erwarteten Satz;
+`index.html` ist danach md5-gleich. Diese Zahl gilt; die 22 der ersten Fassung und die 5 des Nachtrags (KN1–KN5) sind darin
+aufgegangen oder mit ihren Regeln entfallen (ES aus, EN aus, `KV_ZUSAGE`):
+- aus der ersten Fassung (19): der Durchgang aus · Klitika it und es aus · der Befehl „iss“ aus · „ein Genuss“ aus · „für die Augen“
+  aus · „Ja“ am Anfang aus · die Ablehnung in einem anderen Satz aus · eine Gift-Frage als Ess-Frage · „se mange“ aus · ein Giftwort
+  auch im Namen · „lieber“ aus · Mehrzahl einer Art aus · der Pflege-Satz aus (rot in „Lina 14“) · die Frage nicht im Treffer
+  (Scan-Chat, Lina) · die spanische NEIN-Rolle aus · ein giftiger TEIL als Ablehnung · „Nein“ am Anfang aus;
+- neu (16): die reine Ablehnung aus · die breite Verneinung wieder in der Basis (die Bauart der ersten Fassung) · EN jedes Wort als
+  Objekt · EN „raw“ als Zusatz einer reinen Ablehnung · ES jedes Wort als Subjekt · Satzzeichen in einer Klammer trennen · M1 aus ·
+  M1 ohne die eigenen Pflanzen · M1 ohne die übrigen Fassungen derselben Art · M1 ohne Hülle · M1 mit den kürzesten Namen zuerst ·
+  M1 ohne die deklinierten Giftnamen · M2 aus · der dritte Durchgang mit dem NEIN der Basis · die Basis main `91f5f70` · der alte
+  Kopf `1e521c6`.
+
+Zwei Gegenproben blieben im ersten Lauf grün: die Klitika. „Sì, puoi mangiarle.“ warnte auch ohne sie, weil die Frage schon nach
+dem Essen fragte. Jetzt prüfen zwei Fälle ohne Ess-Frage die Klitika allein. Auf dem neuen Kopf blieben zwei zuerst grün, und beide
+haben etwas gezeigt: „„Nein“ am Anfang aus“, weil „Nein.“ seit M2 auch die Absage-Liste fängt — jetzt hält (c) einen Satz, den nur
+diese Regel still hält („Auf keinen Fall. Das kannst du vergessen.“). Und „M1 ohne die eigenen Pflanzen“, weil die Zeile wirkungslos
+war: M1 zog die eigenen Pflanzen über `_gsLinaGiftGenannt` wieder ab und verlor eine, die wie eine andere Art heisst. Jetzt fragt M1
+`_gsLinaEigeneArten`, und (h) misst „Kann ich meine Petersilie essen?“ mit einer Pflanze, die als Hunds-Petersilie angelegt ist.
+
+**Beim Bau:**
+- **Eine Ausschluss-Regel, die vorsichtig klang, war die gefährlichste.** Fragen nach schon Gegessenem („Mein Kind hat … gegessen“)
+  waren ausgeschlossen. Gerade dort schadet eine Warnung nie: „Ich habe Tollkirschen gegessen, kann ich noch mehr essen?“ → „Ja,
+  das geht.“ wäre still geblieben. Die Regel ist gestrichen.
+- **Den Fehlalarm im Pflege-Satz fand „Lina 14“, nicht „Lina 20“:** „Die kannst du bedenkenlos auf dem Balkon stehen lassen.“ Wer an
+  der Sicherheitslinie baut, fährt alle ihre Fälle.
+
+**Offen:** brett:2026-11-25-5c97 (der Punkt einer Abkürzung im Artnamen trennt den Satz — „Wüstenrose (kl.)“, schon in der Basis), brett:2026-12-01-5760 (eine Zusage mit verneintem Zusatz im selben Satz bleibt still — „Die Tollkirsche ist essbar, nur nicht roh.“, „Yes, it is edible, only don't eat the seeds.“; main ebenso, eine alte Lücke, gefunden mit den Orakeln zum Nachtrag)
+**Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators (er hält die Sätze zurück); weitere Sprachen
+(Portugiesisch …); eine Zusage über die Satzgrenze („Tollkirschen essen? Kein Problem!“ — das ist (kt)); Holunder (mehrdeutig) und
+„Nicht jede Beere ist giftig — … kannst du essen“ aus dem Hold-out zu (ko). Die Zusage „I can't eat enough of them.“ (ein
+„can't“ vor „eat“ in anderem Sinn) warnt mit dem neuen Kopf wieder wie auf main; still blieb sie nur mit der Ausnahme der ersten Fassung.
 
 ### 2026-12-01 Nachlese zu (lb2) - v33.91: „Ernte ab“ nie neben ☠️ oder 🛡️, Weissdorn als Frucht, Doldenblütler auch über die Gattung
 
@@ -24,7 +278,7 @@ Punkte als eigener Commit im nächsten Paket (ky). Kein neuer KI-Aufruf, kein Se
 - **(b)** Linas Zeile sagte „1 ältere Eintrag ohne Herkunft“ (nur der Block hatte die Einzahl).
 - **(c)** Weissdorn: „Hahnenfuss-Hagedorn“ und „Echter Weissdorn“ (Marmelade, Tee — kein Frucht-Wort) galten in der Blüte als sammelbar
   (Startseite 15.4. und 21.5.), der Zweigrifflige Weissdorn derselben Texte als Frucht. Jetzt zählen Crataegus und vorsorglich Sanddorn,
-  Mispel, Quitte, Felsenbirne, Berberitze, Maulbeere, Olive und Feige als Obstgattungen. Wirkung: 3 Weissdorn-Namen verlieren „sammelbar“
+  Mispel, Quitte, Felsenbirne, Berberitze, Maulbeere, Olive und Feige als Obstgattungen. Wirkung: 3 Weissdorn-Namen der Liste (+ das Binomen „Crataegus monogyna“ als Fundname) verlieren „sammelbar“
   in der Blüte; 14 weitere Namen sind neu Frucht und waren schon kein Kandidat (Ficus-Zimmerpflanzen, Berberitzen) oder ohne Sammel-Monat
   (Quitte). Startseite: 2 von 372 Tagen nennen eine andere Art (15.4. Spitzwegerich, 21.5. Immergrüne Rose), weiter 372 Sammel-Tipps aus
   132 Arten.
@@ -57,6 +311,9 @@ Prüfung des Koordinators; nachgelesen habe ich [1], [3] und [4] im Code bzw. in
 **Auftrag:** Befund brett:2026-11-25-370c als eigenes kleines Sicherheitspaket (Koordinator, 25.11.2026): `propose_add_plant`,
 `propose_reminder` und `add_calendar_note` fragen über `gsConfirmModal` — ein `await` —, verglichen danach die Person nicht, und
 `propose_reminder` nahm bei zwei „Tomate" still die erste. Gestapelt auf v33.90 ((lb2)); der Bump auf v33.91 steht im eigenen Commit.
+*Berichtigt in der Nachlese zu (ky) (v33.92):* das letzte galt auf v33.82, wo der Befund gemessen wurde. Auf der Basis von (ky) (main
+`700032f`) sagte die Erinnerung seit dem Folge-Commit zu #359 schon „gibt es bei dir mehrmals … Richte sie direkt bei der Pflanze ein“;
+der echte Mangel war der Termin — bei zwei „Tomate“ stand er still ohne Pflanze da —, und mit dem Gartennamen ging keine Erinnerung.
 Kein neuer KI-Aufruf, kein Server, keine Migration.
 
 **Gebaut:**
@@ -18846,9 +19103,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.91` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.90) · SW-Cache `gs-v33.91` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.94` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.93) · SW-Cache `gs-v33.94` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **106'448 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.91; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'337 Einträge / 3'136 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.71).
+- **Frontend:** `index.html` **106'754 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Folge-Commit zu #366 auf v33.92; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'440 Einträge / 3'239 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

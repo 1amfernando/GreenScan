@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-01-9ed8",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "21:24:24",
+  "von": "sitzung/stapel/kv4",
+  "stand": "v33.91",
+  "titel": "Die acht vorsorglichen Obstgattungen der Nachlese zu (lb2) (Sanddorn, Mispel, Quitte, Felsenbirne, Berberitze, Maulbeere, Olive, Feige) ändern heute keine einzige Marke",
+  "vorschlag": "Entweder ein Fall, der eine dieser Gattungen festhält (z.B. eine Mispel mit Erntezeit, essbar, Kandidat: in der Blüte nur ansehen), oder die Liste auf die Gattungen mit Wirkung kürzen.",
+  "beleg": [
+    "Gemessen 01.12.2026: alle Namen der Liste, jeder Monat, „jetzt“ und „später“, vor und nach f92a2c3 — 17 Namen sind neu Fruchtart, die Marke ändert sich nur bei den 3 Namen von Crataegus monogyna. Quittenbaum, Echter Quittenbaum, Felsenmispel, Berberitzen und Ficus sind neu Frucht, aber ohnehin nicht sammelbar (kein Kandidat oder giftig). Eine Regel ohne Wirkung bewacht kein Fall: wird eine dieser Arten essbar und Kandidat, entscheidet die Gattung ungeprüft. Prüfung des Koordinators zu #365 (N3)."
+  ],
+  "stichworte": [
+    "saison",
+    "sammeln",
+    "frucht",
+    "regel-ohne-wirkung"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "|crataegus|hippophae|mespilus|cydonia|amelanchier|berberis|morus|olea|ficus)$/;"
+    }
+  ]
+}
