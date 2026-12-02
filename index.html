@@ -90744,9 +90744,12 @@ function gsClearUserDataKeys(){
 // wenn der letzte volle Durchgang aelter ist als GS_ABGLEICH_VOLL_MS oder ein ANDERES Geraet einen Blob
 // geschrieben hat, ein Stempel-Abruf scheiterte oder ein Blob ungesendet vorgemerkt ist; das Tagebuch zusaetzlich
 // immer, wenn die Blobs gelesen wurden (_vollWeg). Scheitert dabei Tagebuch, Ernte oder Scans, ist der naechste
-// Durchgang wieder voll. Die RUECKKEHR in den Vordergrund und „wieder online“ holen sie wie bisher (ausser der
-// letzte volle Durchgang ist juenger als GS_ABGLEICH_FOKUS_MS): eine Ernte oder ein Scan vom anderen Geraet
-// merkt keinen Blob vor — wer das Tablet in die Hand nimmt, soll sie sehen. Die Glocke und die Einstellungen
+// Durchgang wieder voll. Die RUECKKEHR in den Vordergrund und „wieder online“ holen sie wie bisher, auch direkt
+// nach einem ruhigen Takt (ausser der letzte volle Durchgang ist juenger als GS_ABGLEICH_FOKUS_MS): eine Ernte
+// oder ein Scan vom anderen Geraet merkt keinen Blob vor — wer das Tablet in die Hand nimmt, soll sie sehen.
+// Die Ausnahme hat eine Folge: wer in der ersten Minute nach einem vollen Durchgang zurueckkommt und dann in der
+// App bleibt, sieht Ernte und Scans des anderen Geraets erst mit dem naechsten vollen Takt (bis
+// GS_ABGLEICH_VOLL_MS plus ein Takt) oder der naechsten Rueckkehr (Brett 2026-12-02-76c7). Die Glocke und die Einstellungen
 // bleiben in JEDEM Durchgang. Pruefstand: sync_check H15, H15b–H15f.
 var GS_ABGLEICH_VOLL_MS = 15 * 60 * 1000;
 var GS_ABGLEICH_FOKUS_MS = 60 * 1000;
@@ -92677,12 +92680,17 @@ async function gsSyncPullNow(reason){
     // abgleichen“ faehrt seinen eigenen, vollen Durchgang (die Umhuellung teilt einen laufenden vollen Lauf).
     // Die RUECKKEHR (Fokus, „wieder online“) wartet ebenfalls auf einen laufenden TAKT, statt umzukehren
     // (Gegenpruefung 3): der Takt kann ruhig sein und hat dann Ernte und Scans des anderen Geraets nicht geholt.
-    // Laeuft der Abgleich direkt (Anmeldung — kein _gsPullPromise), ist er voll: dann kehrt sie um wie bisher.
+    // Sie wartet NUR auf einen Takt (_gsPullGrund, Gegenpruefung 4): laeuft schon eine andere Rueckkehr oder „Jetzt
+    // abgleichen“, ist das zweite Ereignis derselben Rueckkehr (visibilitychange + focus) erledigt — wartete es mit,
+    // startete es nach einem langsamen ersten Durchgang (ueber 25 s) einen zweiten. Laeuft der Abgleich direkt
+    // (Anmeldung — kein _gsPullPromise), ist er voll: dann kehrt sie ebenfalls um.
     if (reason === 'periodic') return;
-    if (reason !== 'manual' && !window._gsPullPromise) return;
+    if (reason !== 'manual' && (!window._gsPullPromise || window._gsPullGrund !== 'periodic')) return;
     if (window._gsPullPromise) { try { await window._gsPullPromise; } catch(_){} }
     if (reason !== 'manual') {
-      // Nach dem Warten gilt alles noch einmal — und eine zweite Rueckkehr, die mitgewartet hat, laeuft nicht doppelt.
+      // Nach dem Warten gilt alles noch einmal. Die letzte Zeile ist ein zusaetzlicher Riegel: dass zwei Rueckkehren,
+      // die auf denselben Takt warteten, nicht beide fahren, haelt schon die Sperrfrist darunter (die erste setzt
+      // _gsLastRueckkehrTs, bevor die zweite weiterlaeuft) und die geteilte Umhuellung.
       if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return;
       if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
       if (window._gsPullInFlight) return;
@@ -92692,28 +92700,37 @@ async function gsSyncPullNow(reason){
   // 25 s Sperrfrist. Der TAKT misst gegen den letzten Pull ueberhaupt. Die RUECKKEHR misst gegen die letzte Rueckkehr
   // bzw. den letzten VOLLEN Durchgang (Gegenpruefung 3): ein ruhiger Takt vor zehn Sekunden hat die Neben-Tabellen
   // nicht geholt und darf die Rueckkehr nicht verschlucken — sie blieb sonst bis zu einer Viertelstunde ohne Ernte
-  // und Scans des anderen Geraets. Zwei Ereignisse derselben Rueckkehr (visibilitychange + focus) bleiben eines.
-  // Eine zurueckgestellte Geraete-Uhr (Abstand negativ) sperrt nicht.
-  var _sperre = (reason === 'periodic') ? (window._gsLastPullTs || 0) : Math.max(window._gsLastRueckkehrTs || 0, window._gsVollPullTs || 0);
+  // und Scans des anderen Geraets. Das kostet dort einen zweiten Durchgang ohne Blob (drei Stempel und die
+  // Neben-Tabellen). „Letzte Rueckkehr“ schliesst „Jetzt abgleichen“ ein. Zwei Ereignisse derselben Rueckkehr
+  // (visibilitychange + focus) bleiben eines. Eine zurueckgestellte Geraete-Uhr (Abstand negativ) sperrt nicht —
+  // und ein Stempel des letzten vollen Durchgangs, der in der ZUKUNFT liegt, zaehlt fuer die Sperrfrist nicht
+  // (Gegenpruefung 4: sonst haette die Rueckkehr nach einer zurueckgestellten Uhr gar keine Sperrfrist mehr).
+  var _vollTs = window._gsVollPullTs || 0;
+  var _sperre = (reason === 'periodic') ? (window._gsLastPullTs || 0) : Math.max(window._gsLastRueckkehrTs || 0, _vollTs <= now ? _vollTs : 0);
   var _seit = now - _sperre;
   if (reason !== 'manual' && _seit >= 0 && _seit < 25000) return;
-  _gsPullSperre(1);                    // unterdrückt Re-Push der gerade gepullten Daten (ganzer Pull); v33.81: gezaehlt
-  window._gsLastPullTs = now;
-  if (reason !== 'periodic') window._gsLastRueckkehrTs = now;
-  _gsSetSyncSyncing(true);
-  var sigBefore = _gsDataSig();
   // v33.81: Der TAKT ist ruhig, solange der letzte VOLLE Durchgang juenger ist als GS_ABGLEICH_VOLL_MS (ein Alter,
   // kein Verbergen: ein Tab, der nie verborgen wird, ist sonst nie „abwesend“; eine zurueckgestellte Uhr gilt als
   // alt). „Jetzt abgleichen“ ist immer voll.
   // Die RUECKKEHR in den Vordergrund und „wieder online“ sind die Momente, in denen jemand hinsieht: sie holen die
   // Neben-Tabellen wie bisher (Ernte und Scans eines anderen Geraets merken keinen Blob vor — kein Stempel verraet
   // sie), nur nicht zweimal in einer Minute (GS_ABGLEICH_FOKUS_MS). Die Blobs selbst entscheidet auch dann der Stempel.
-  var _alter = now - (window._gsVollPullTs || 0);
+  // Die Folge der einen Minute, ehrlich: eine Rueckkehr in der ersten Minute nach einem vollen Durchgang ist ruhig
+  // (in den ersten 25 s stellt sie gar keine Anfrage). Bleibt die App danach sichtbar, kommen Ernte und Scans des
+  // anderen Geraets erst mit dem naechsten vollen Takt oder der naechsten Rueckkehr (Brett 2026-12-02-76c7).
+  var _alter = now - _vollTs;
   var _frist = (reason === 'periodic') ? GS_ABGLEICH_VOLL_MS : GS_ABGLEICH_FOKUS_MS;
-  var _anlass = (reason !== 'manual' && window._gsVollPullTs && _alter >= 0 && _alter < _frist) ? { ruhig: true } : undefined;
+  var _anlass = (reason !== 'manual' && _vollTs && _alter >= 0 && _alter < _frist) ? { ruhig: true } : undefined;
+  _gsPullSperre(1);                    // unterdrückt Re-Push der gerade gepullten Daten (ganzer Pull); v33.81: gezaehlt
+  window._gsLastPullTs = now;
+  // Der Anker der Rueckkehr-Sperrfrist. Eine RUHIGE Rueckkehr sperrt nur, bis der letzte volle Durchgang eine Minute
+  // alt ist (Gegenpruefung 4): sonst verschluckte sie die naechste Rueckkehr, die die Neben-Tabellen holen soll.
+  if (reason !== 'periodic') window._gsLastRueckkehrTs = _anlass ? Math.min(now, _vollTs + GS_ABGLEICH_FOKUS_MS - 25000) : now;
+  _gsSetSyncSyncing(true);
+  var sigBefore = _gsDataSig();
   var _w0 = (typeof _gsPerson === 'function') ? _gsPerson() : null, _s0 = window._gsSitzungNr || 0;
   var pp = (async function(){ try { if (typeof gsSyncUserDataOnLogin === 'function') await gsSyncUserDataOnLogin(_anlass); } catch(_){} })();
-  window._gsPullPromise = pp;
+  window._gsPullPromise = pp; window._gsPullGrund = reason;
   try {
     await pp;
     // Abgemeldet oder gewechselt, waehrend der Pull lief (Gegenpruefung 2): dann wird hier nichts mehr gestempelt
@@ -92733,7 +92750,7 @@ async function gsSyncPullNow(reason){
   } catch(_){}
   finally {
     _gsPullSperre(-1);                 // synchron + immer zurücksetzen (v33.81: gezaehlt — ein direkter Lauf daneben bleibt geschuetzt)
-    window._gsPullPromise = null;
+    window._gsPullPromise = null; window._gsPullGrund = null;
     _gsSetSyncSyncing(false);
     try { _gsUpdateSyncStatusEl(); } catch(_){}
   }
@@ -98256,8 +98273,11 @@ window.gsSyncUserDataOnLogin = async function(anlass){
       if (erg === 'voll' && nebenOk && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) { try { window._gsVollPullTs = Date.now(); } catch(_){} }
       // Scheiterte Tagebuch, Ernte oder Scans (Gegenpruefung 3) — auch in einem Durchgang, der nur die Blobs und das
       // Tagebuch las —, ist der NAECHSTE Durchgang voll: der Anlass (ein anderer Stempel) ist verbraucht, die Zeile
-      // fehlte sonst, bis der letzte volle Durchgang eine Viertelstunde alt ist. Einstellungen und Rolle zaehlen
-      // hier nicht: die Einstellungen laufen ohnehin jedes Mal, und ein anhaltender Fehler machte jeden Takt voll.
+      // fehlte sonst, bis der letzte volle Durchgang eine Viertelstunde alt ist. Einstellungen und Rolle setzen den
+      // Stempel hier nicht zurueck: die Einstellungen laufen ohnehin in jedem Durchgang, und ein anhaltender Fehler
+      // machte sonst SOFORT jeden Takt voll. Ueber nebenOk (oben) haelt ein solcher Fehler den Stempel trotzdem an:
+      // ist der letzte gelungene volle Durchgang GS_ABGLEICH_VOLL_MS alt, ist jeder Takt voll, bis der Abruf wieder
+      // lesbar ist (sync_check (13)).
       if (['tagebuch', 'ernte', 'scans'].some(function (k) { return nl[k] === false; }) && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) { try { window._gsVollPullTs = 0; } catch(_){} }
     } finally {
       if (window._gsAbgleichLauf === lauf) window._gsAbgleichLauf = null;

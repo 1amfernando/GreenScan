@@ -1466,25 +1466,58 @@ const melde = (frage, ok, wie) => {
 
       // (10) Der Draht: ein echtes visibilitychange (zurueck im Vordergrund, der letzte volle Durchgang ist zwei Minuten her)
       // holt die Neben-Tabellen — eine Ernte oder ein Scan vom anderen Geraet verraet kein Stempel —, aber keinen Blob,
-      // und die Glocke EINMAL. Eine zweite Rueckkehr innerhalb einer Minute ist ruhig.
+      // und die Glocke EINMAL. Eine Rueckkehr innerhalb einer Minute nach einem vollen Durchgang ist ruhig.
+      // Jede Rueckkehr feuert hier BEIDE Ereignisse im selben Schritt (visibilitychange am document, focus am window),
+      // wie ein Browser es tut: das zweite trifft auf den laufenden Durchgang des ersten und darf nichts doppeln.
       // Die Reihenfolge ist Absicht (Gegenpruefung 3): die ERSTE Rueckkehr kommt kurz nach einem vollen Durchgang und
       // muss ruhig sein — riefe der Zuhoerer den Abgleich direkt statt ueber gsSyncPullNow, liefen hier die
       // Neben-Tabellen mit. Die zweite kommt zwei Minuten nach dem letzten vollen Durchgang und holt sie.
-      const zurueck = async (vollVor, rueckkehrVor) => {
+      const feuern = (was) => {
+        if (was === 'online') { window.dispatchEvent(new Event('online')); return; }
+        document.dispatchEvent(new Event('visibilitychange'));
+        window.dispatchEvent(new Event('focus'));
+      };
+      const zurueck = async (vollVor, rueckkehrVor, was) => {
         window._gsVollPullTs = Date.now() - vollVor; window._gsLastRueckkehrTs = rueckkehrVor ? Date.now() - rueckkehrVor : 0;
         anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
-        document.dispatchEvent(new Event('visibilitychange'));
+        feuern(was);
         await warte(700);
         return mess();
       };
       raus.sicht = await zurueck(40 * 1000, 0);            // 40 s nach dem letzten vollen Durchgang: ruhig
-      // Dieselbe Rueckkehr feuert zwei Ereignisse (visibilitychange + focus): das zweite stellt keine Anfrage — auch
-      // wenn der Durchgang davor ruhig war (dann haelt nur die Sperrfrist der Rueckkehr, nicht der letzte volle Durchgang).
+      // Eine zweite Rueckkehr 0,7 s nach dem Ende der ersten stellt keine Anfrage — auch wenn der Durchgang davor ruhig
+      // war (dann haelt nur die Sperrfrist der Rueckkehr, nicht der letzte volle Durchgang; _gsLastPullTs ist zurueckgestellt).
       anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
-      document.dispatchEvent(new Event('visibilitychange'));
+      feuern();
       await warte(700);
       raus.sichtDoppel = mess();
+      raus.kurzNachVoll = await zurueck(5 * 1000, 0);      // 5 s nach einem VOLLEN Durchgang, keine Rueckkehr davor: nur der letzte volle Durchgang sperrt
       raus.sicht2 = await zurueck(2 * 60 * 1000, 0);        // zwei Minuten danach: mit den Neben-Tabellen
+      // Die Geraete-Uhr wurde zurueckgestellt: beide Merker liegen zehn Minuten in der ZUKUNFT. Das sperrt nicht und gilt
+      // nicht als „eben erst voll“ — die Rueckkehr faehrt mit den Neben-Tabellen.
+      raus.uhrZurueck = await zurueck(-10 * 60 * 1000, -10 * 60 * 1000);
+      // Dasselbe, aber der Durchgang stempelt nicht neu (die Rolle ist nicht lesbar): der Merker des letzten vollen
+      // Durchgangs bleibt in der Zukunft stehen. Er zaehlt fuer die Sperrfrist nicht — die haelt die Rueckkehr selbst:
+      // ein zweites Mal gleich danach stellt keine Anfrage (sonst liefe JEDE Rueckkehr, bis die Uhr den Merker einholt).
+      stoer = (tab) => (tab === 'profiles') ? { data: null, error: { message: 'Failed to fetch', status: 0 }, status: 0 } : null;
+      raus.uhrFehler = await zurueck(-10 * 60 * 1000, 0);
+      raus.uhrFehlerVoll = (window._gsVollPullTs || 0) > Date.now();
+      anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
+      feuern();
+      await warte(700);
+      raus.uhrFehlerDoppel = mess();
+      stoer = null;
+      // Eine RUHIGE Rueckkehr (50 s nach dem letzten vollen Durchgang) verschluckt die naechste nicht: 15 s spaeter ist
+      // der volle Durchgang ueber eine Minute alt, und die Rueckkehr holt die Neben-Tabellen. Die 15 s sind gestellt
+      // (beide Merker um 15 s zurueckgeschoben).
+      raus.ruhigDann = await zurueck(50 * 1000, 0);
+      window._gsVollPullTs -= 15 * 1000; window._gsLastRueckkehrTs -= 15 * 1000;
+      anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
+      feuern();
+      await warte(700);
+      raus.ruhigDannVoll = mess();
+      // „Wieder online“ geht denselben Weg: 40 s nach einem vollen Durchgang ruhig (drei Stempel, kein Blob, keine Neben-Tabelle).
+      raus.onlineRuhig = await zurueck(40 * 1000, 0, 'online');
 
       // (10b) Die Rueckkehr KURZ NACH einem ruhigen Takt holt die Neben-Tabellen trotzdem — die 25 s Sperrfrist des
       // Takts gelten fuer sie nicht (der Takt hat Ernte und Scans nicht geholt). Eine zweite Rueckkehr gleich danach
@@ -1492,15 +1525,37 @@ const melde = (frage, ok, wie) => {
       window._gsVollPullTs = Date.now() - 2 * 60 * 1000; window._gsLastRueckkehrTs = 0;
       raus.taktVorFokus = await takt();                      // ruhig; _gsLastPullTs steht danach auf „eben“
       anfragen.length = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
-      document.dispatchEvent(new Event('visibilitychange'));
+      feuern();
       await warte(700);
       raus.fokusNachTakt = mess();
       anfragen.length = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
-      document.dispatchEvent(new Event('visibilitychange'));
+      feuern();
       await warte(700);
       raus.fokusNachTakt2 = mess();
 
-      // (10c) Die Rueckkehr faellt IN einen laufenden ruhigen Takt: sie wartet und faehrt danach selbst.
+      // (10d) Das zweite Ereignis derselben Rueckkehr trifft auf den laufenden Durchgang des ersten — und der dauert
+      // laenger als die Sperrfrist (hier gestellt: der Anker der Rueckkehr liegt 30 s zurueck) und stempelt nicht (er
+      // ist ruhig). Das zweite Ereignis wartet NICHT mit: es bleibt bei EINEM Durchgang.
+      {
+        window._gsVollPullTs = Date.now() - 40 * 1000; window._gsLastRueckkehrTs = 0;
+        let los4; haenger = { passt: (tab, sel, m) => tab === 'user_plants' && m === 'GET' && sel === 'updated_at', p: new Promise(r2 => { los4 = r2; }), haengt: false };
+        anfragen.length = 0; window._gsLastPullTs = 0; window._gsNotifLastVisPull = 0; window._gsNotifGeholt = null;
+        document.dispatchEvent(new Event('visibilitychange'));
+        for (let i = 0; i < 200 && !haenger.haengt; i++) await warte(10);
+        raus.doppelLangHing = haenger.haengt;
+        window._gsLastRueckkehrTs = Date.now() - 30 * 1000;
+        window.dispatchEvent(new Event('focus'));
+        window.dispatchEvent(new Event('online'));
+        await warte(80);
+        haenger = null; los4(); await warte(1200);
+        raus.doppelLang = mess();
+        raus.doppelLangFlag = (window._gsPullInFlight === true || window._gsSyncPullInProgress === true) ? 'haengt' : 'frei';
+        await takt();
+      }
+
+      // (10c) Die Rueckkehr faellt IN einen laufenden ruhigen Takt: sie wartet und faehrt danach selbst. Gemessen ist
+      // genau diese eine Aussage; „direkter Abgleich: umkehren“ und „zwei Rueckkehren warten auf denselben Takt“ sind
+      // mehrfach gesichert (Sperrfrist, geteilte Umhuellung) und nicht einzeln gemessen.
       {
         window._gsVollPullTs = Date.now() - 2 * 60 * 1000; window._gsLastRueckkehrTs = 0;
         let los3; haenger = { passt: (tab, sel, m) => tab === 'user_plants' && m === 'GET' && sel === 'updated_at', p: new Promise(r2 => { los3 = r2; }), haengt: false };
@@ -1509,7 +1564,7 @@ const melde = (frage, ok, wie) => {
         for (let i = 0; i < 200 && !haenger.haengt; i++) await warte(10);
         raus.fokusImTaktHing = haenger.haengt;
         window._gsNotifLastVisPull = 0;
-        document.dispatchEvent(new Event('visibilitychange'));
+        feuern();
         await warte(80);
         haenger = null; los3(); await tp; await warte(900);
         raus.fokusImTakt = mess();
@@ -1785,7 +1840,16 @@ const melde = (frage, ok, wie) => {
       if (!h15.alt || h15.alt.stempel !== 3 || h15.alt.blobs !== 0 || h15.alt.neben < 5) f.push('(9) nach 16 Minuten ohne vollen Durchgang: erwartet drei Stempel, keinen Blob und die Neben-Tabellen — ' + S(h15.alt));
       if (!istRuhig(h15.nachAlt)) f.push('(9) danach ist der Takt nicht wieder ruhig: ' + (h15.nachAlt && h15.nachAlt.liste));
       if (!h15.sicht || h15.sicht.stempel !== 3 || h15.sicht.blobs !== 0 || h15.sicht.neben !== 0 || h15.sicht.glocke !== 1) f.push('(10) zurueck im Vordergrund, 40 s nach dem letzten vollen Durchgang: erwartet nur drei Stempel und die Glocke einmal — ' + S(h15.sicht));
-      if (!h15.sichtDoppel || h15.sichtDoppel.stempel !== 0 || h15.sichtDoppel.blobs !== 0 || h15.sichtDoppel.neben !== 0) f.push('(10) dieselbe Rueckkehr ein zweites Mal (visibilitychange + focus): erwartet keine Abgleich-Anfrage — ' + S(h15.sichtDoppel));
+      if (!h15.sichtDoppel || h15.sichtDoppel.stempel !== 0 || h15.sichtDoppel.blobs !== 0 || h15.sichtDoppel.neben !== 0) f.push('(10) zweite Rueckkehr 0,7 s nach der ersten (die erste war ruhig): erwartet keine Abgleich-Anfrage — ' + S(h15.sichtDoppel));
+      if (!h15.kurzNachVoll || h15.kurzNachVoll.stempel !== 0 || h15.kurzNachVoll.blobs !== 0 || h15.kurzNachVoll.neben !== 0) f.push('(10) Rueckkehr 5 s nach einem vollen Durchgang: erwartet keine Abgleich-Anfrage — ' + S(h15.kurzNachVoll));
+      if (!h15.uhrZurueck || h15.uhrZurueck.stempel !== 3 || h15.uhrZurueck.blobs !== 0 || h15.uhrZurueck.neben < 5 || h15.uhrZurueck.glocke !== 1) f.push('(10) Rueckkehr nach zurueckgestellter Geraete-Uhr (beide Merker in der Zukunft): erwartet drei Stempel, keinen Blob, die Neben-Tabellen und die Glocke einmal — ' + S(h15.uhrZurueck));
+      if (!h15.uhrFehler || h15.uhrFehler.stempel !== 3 || !h15.uhrFehlerVoll) f.push('(10) Aufbau: erwartet einen Durchgang, nach dem der Merker des letzten vollen Durchgangs in der Zukunft STEHEN BLEIBT — der Fall misst sonst nichts: ' + S(h15.uhrFehler) + ' · Merker in der Zukunft: ' + h15.uhrFehlerVoll);
+      if (!h15.uhrFehlerDoppel || h15.uhrFehlerDoppel.stempel !== 0 || h15.uhrFehlerDoppel.neben !== 0) f.push('(10) zurueckgestellte Uhr, zweite Rueckkehr gleich danach: erwartet keine Abgleich-Anfrage (die Sperrfrist der Rueckkehr haelt) — ' + S(h15.uhrFehlerDoppel));
+      if (!h15.ruhigDann || h15.ruhigDann.stempel !== 3 || h15.ruhigDann.neben !== 0) f.push('(10) Aufbau: die Rueckkehr 50 s nach dem letzten vollen Durchgang war nicht ruhig — ' + S(h15.ruhigDann));
+      if (!h15.ruhigDannVoll || h15.ruhigDannVoll.stempel !== 3 || h15.ruhigDannVoll.neben < 5) f.push('(10) Rueckkehr 15 s nach einer RUHIGEN Rueckkehr, der letzte volle Durchgang ist dann 65 s alt: erwartet drei Stempel und die Neben-Tabellen — ' + S(h15.ruhigDannVoll));
+      if (!h15.onlineRuhig || h15.onlineRuhig.stempel !== 3 || h15.onlineRuhig.blobs !== 0 || h15.onlineRuhig.neben !== 0) f.push('(10) „wieder online“ 40 s nach einem vollen Durchgang: erwartet nur drei Stempel — ' + S(h15.onlineRuhig));
+      if (!h15.doppelLangHing) f.push('(10d) die erste Rueckkehr hing nicht an ihrem Stempel — der Fall misst nichts');
+      if (!h15.doppelLang || h15.doppelLang.stempel !== 3 || h15.doppelLang.blobs !== 0 || h15.doppelLangFlag !== 'frei') f.push('(10d) zweites Ereignis derselben Rueckkehr waehrend eines langen ersten Durchgangs: erwartet EINEN Durchgang (drei Stempel) und danach keine Sperre — ' + S(h15.doppelLang) + ' · ' + h15.doppelLangFlag);
       if (!h15.sicht2 || h15.sicht2.stempel !== 3 || h15.sicht2.blobs !== 0 || h15.sicht2.neben < 5 || h15.sicht2.glocke !== 1) f.push('(10) zurueck im Vordergrund, zwei Minuten nach dem letzten vollen Durchgang: erwartet drei Stempel, keinen Blob, die Neben-Tabellen und die Glocke einmal — ' + S(h15.sicht2));
       if (!istRuhig(h15.taktVorFokus)) f.push('(10b) der Takt vor der Rueckkehr war nicht ruhig — der Fall misst nichts: ' + S(h15.taktVorFokus));
       if (!h15.fokusNachTakt || h15.fokusNachTakt.stempel !== 3 || h15.fokusNachTakt.blobs !== 0 || h15.fokusNachTakt.neben < 5) f.push('(10b) Rueckkehr kurz nach einem ruhigen Takt: erwartet drei Stempel und die Neben-Tabellen — ' + S(h15.fokusNachTakt));
