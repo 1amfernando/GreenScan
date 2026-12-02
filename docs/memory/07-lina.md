@@ -310,6 +310,22 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    eine eigene Pflanze der Frage zaehlt immer, auch wenn sie wie eine andere Art heisst (`_gsLinaEigeneArten`);
    eine Absage ohne Ess-Wort („Ja, aber nur zum Anschauen.", „Lieber nicht.") hebt es auf (M2). Wer an dieser Linie eine
    Warnung WEGNIMMT, misst mit einem Generator gegen main (Zusage × Einschraenkung × Trenner), nicht mit eigenen Saetzen.
+   Nachlese (v33.96): die Ablehnungsform kennt jedes Wort nur EINMAL (zwei Wege fuer „no" kosteten 2^n — `n = 24`
+   hielt den Tab 6,5 s fest); „Nobody/No one can't eat it." ist eine Zusage; eine reine Ablehnung, die eine ANDERE Art
+   nennt und eine giftige der Frage offen laesst, geht an die Basis — und schweigt die, warnt die offene Art selbst
+   (`_gsLinaAblehnungOffen`; verglichen je Nennung der Frage — eine eigene Pflanze ist EINE Nennung mit allen giftigen
+   Arten ihres Lateins — und ueber die Art jedes Namens der Antwort). Argumente der KI
+   werden Feld fuer Feld kopiert, nie mit `Object.assign` („__proto__" setzt sonst den Prototyp).
+   Seit v33.96 ((kt)) liest der dritte Durchgang auch UEBER DIE SATZGRENZE: eine Echo-Frage mit giftiger Art und
+   Essen („Tollkirschen essen?") und danach eine Zustimmung („Kein Problem!") warnt (T1, das Essen ueber `KOST_V`,
+   nie das breite Ess-Wort); ein zustimmender Satz ohne eigene Art mit Rueckbezug („Sie ist essbar.", „Ihre Beeren
+   …") erbt die giftigen Arten des naechsten Satzes davor, der eine Art nennt (T2). Beide nur ohne Ablehnung
+   (`lehntAb`); ein Pflege-Satz erbt nichts. Nach der Pruefung zu #367: die billigen Pruefungen zuerst, ein
+   Zwischenspeicher je Satz und hoechstens drei Saetze zurueck (der Pruefstand zaehlt die Aufrufe von
+   `_gsArtenTreffer`); eine Abwehr nach einem Zustimmungswort („Genau das solltest du lassen.", „Absolut tabu.")
+   ist keine Zusage, „Warum nicht!" ist eine; ein Name im Vergleich („mit dem Maiglöckchen verwechselt") wird nicht
+   geerbt; ein Giftwort ueber den Weg lehnt nichts ab; ein Name nach dem Artikel zaehlt dekliniert („Der Rote
+   Holunder", `_gsLinaAdjNorm`, nur in der T-Phase).
 3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg.
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in
