@@ -98277,7 +98277,9 @@ window.gsSyncUserDataOnLogin = async function(anlass){
       // Stempel hier nicht zurueck: die Einstellungen laufen ohnehin in jedem Durchgang, und ein anhaltender Fehler
       // machte sonst SOFORT jeden Takt voll. Ueber nebenOk (oben) haelt ein solcher Fehler den Stempel trotzdem an:
       // ist der letzte gelungene volle Durchgang GS_ABGLEICH_VOLL_MS alt, ist jeder Takt voll, bis der Abruf wieder
-      // lesbar ist (sync_check (13)).
+      // lesbar ist (sync_check (13)). Tagebuch, Ernte und Scans stehen damit an ZWEI Stellen (nebenOk und hier) —
+      // doppelt gesichert: fuer den vollen Durchgang genuegte eine, fuer den Durchgang, der nur Blobs und Tagebuch
+      // las (sync_check (7b)), braucht es diese.
       if (['tagebuch', 'ernte', 'scans'].some(function (k) { return nl[k] === false; }) && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) { try { window._gsVollPullTs = 0; } catch(_){} }
     } finally {
       if (window._gsAbgleichLauf === lauf) window._gsAbgleichLauf = null;
