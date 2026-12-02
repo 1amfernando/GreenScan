@@ -59824,7 +59824,19 @@ function applyAllPrefs() {
   // Sprache anwenden (gsI18n.setLang re-translatet das DOM idempotent; guard falls noch nicht geladen).
   try {
     var _lng = (window.gsStore && gsStore.get) ? gsStore.get('gs_lang', null) : (typeof localStorage !== 'undefined' ? localStorage.getItem('gs_lang') : null);
-    if (_lng && window.gsI18n && typeof gsI18n.setLang === 'function') gsI18n.setLang(_lng);
+    // v33.95 (Scheibe 5 (ki), R2-P-1): NUR bei einer ANDEREN Sprache wechseln. setLang merkt den
+    // state-Blob als ungesendet vor, ruft fn_user_prefs_save und zeigt einen Toast — bei jedem
+    // Einstellungs-Abgleich (gsPrefsPull) mit derselben Sprache. Der eigene Push hob danach
+    // `updated_at`, und der naechste ruhige Takt las alle drei Blobs (gemessen: 12–13 statt 4–5
+    // Anfragen je Takt). Zwei Geraete konnten so einen alten state ueber einen neueren schieben
+    // (R2-P-2). Gleiche Sprache: nur das DOM neu uebersetzen — ohne Folgen.
+    if (_lng && window.gsI18n && typeof gsI18n.setLang === 'function') {
+      if (typeof gsI18n.getLang === 'function' && gsI18n.getLang() === _lng) {
+        if (typeof gsI18n.applyToDOM === 'function') gsI18n.applyToDOM();
+      } else {
+        gsI18n.setLang(_lng);
+      }
+    }
   } catch(_){}
   // Apply widget visibility prefs
   const hw = document.getElementById('home-weather-widget');
@@ -90726,8 +90738,9 @@ function gsClearUserDataKeys(){
 
 // ── SPEICHER-V2 Scheibe 5 (v33.81): der ruhige Abgleich ─────────────────────────────────────
 // Gemessen an v33.77: der 2-Minuten-Takt rief den GANZEN Anmelde-Abgleich — 11 bis 12 Anfragen je
-// Durchgang, drei davon ganze Blobs (Pflanzen mit Pflegeverlauf, Gaerten, Zustand), 36 Durchgaenge je
-// sichtbarer Stunde (30 aus dem 2-Minuten-Takt, 6 aus dem 5-Minuten-Aufrufer daneben), auch wenn sich nirgends
+// Durchgang, drei davon ganze Blobs (Pflanzen mit Pflegeverlauf, Gaerten, Zustand), bis zu 36 Durchgaenge je
+// sichtbarer Stunde bei gleichem Takt (30 aus dem 2-Minuten-Takt, 6 aus dem 5-Minuten-Aufrufer daneben; je nach
+// Phasenversatz der zwei Zeitgeber 35 bis 41), auch wenn sich nirgends
 // etwas geaendert hatte. Jetzt:
 //   · Der Abgleich fragt zuerst nur `updated_at` der drei Zeilen. Ist jeder Stempel derselbe TEXT wie
 //     der, der beim letzten vollen Lesen mit `data` kam, wird kein Blob geladen. „Gleich“ heisst gleich,
@@ -90818,9 +90831,16 @@ function _gsStempelGleich(gemerkt, antwort) {
 // v23.74: Nach Login: User-Daten aus Supabase ziehen (user_gardens / user_plants Tabellen)
 // PRIVACY-FIX: Wenn die User-ID gewechselt hat, ALLE User-Keys VOR dem Fetch clearen
 // v24.11: erweiterter Sync — zieht ALLE User-Daten cross-device
-// v33.81: `anlass` = { ruhig: true } kommt nur vom Takt und vom Fokus (gsSyncPullNow); ohne Angabe
-// (Start, Anmeldung, „Jetzt abgleichen“) laufen die Neben-Tabellen immer mit. Rueckgabe: 'voll' ·
-// 'ruhig' (Neben-Tabellen ausgelassen) · undefined (Fehler, Personenwechsel, abgemeldet).
+// v33.81: `anlass` hat drei Stufen (gsSyncPullNow setzt sie, die Umhuellung unten teilt danach):
+//   · ohne Angabe (Start, Anmeldung, „Jetzt abgleichen“): alles — die drei Blobs IMMER, die Neben-Tabellen immer;
+//   · `{ neben: true }` (Rueckkehr in den Vordergrund, „wieder online“, ein Takt nach GS_ABGLEICH_VOLL_MS): die
+//     Neben-Tabellen; die Blobs nach Stempel bzw. wenn ihr letztes vollstaendiges Lesen GS_ABGLEICH_VOLL_MS her ist;
+//   · `{ ruhig: true }` (Takt, Rueckkehr in der ersten Minute nach einem vollen Durchgang): drei Stempel, die Blobs
+//     nur bei einem anderen Stempel bzw. nach GS_ABGLEICH_VOLL_MS. Liest ein solcher Durchgang die Blobs, liest er
+//     das Tagebuch mit; nach fremder Aenderung oder gescheitertem Stempel-Abruf alle Neben-Tabellen.
+// Die Blobs kommen damit spaetestens GS_ABGLEICH_VOLL_MS plus ein Takt nach ihrem letzten vollstaendigen Lesen
+// (15 min + hoechstens 2 min) — solange die App sichtbar ist und Empfang hat. Rueckgabe: 'voll' · 'ruhig'
+// (Neben-Tabellen ausgelassen) · undefined (Fehler, Personenwechsel, abgemeldet).
 async function gsSyncUserDataOnLogin(anlass){
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return;
   var uid = gsStore.get('gs_sb_uid', null);
@@ -98315,7 +98335,7 @@ window.gsSyncUserDataOnLogin = async function(anlass){
       // Nur ein GELUNGENER voller Durchgang zaehlt als „zuletzt voll“: derselben Person, und kein Neben-Abruf endete an
       // einem Lesefehler (Alt-Sensoren und Schluessel zaehlen nicht mit — sie sind nicht Teil der Zusage).
       var nl = lauf.neben || {};
-      var nebenOk = ['tagebuch', 'ernte', 'scans', 'prefs', 'rolle'].every(function (k) { return nl[k] !== false; });
+      var nebenOk = ['tagebuch', 'ernte', 'scans', 'prefs', 'rolle', 'admin'].every(function (k) { return nl[k] !== false; });
       var nachher = werJetzt();
       if (erg === 'voll' && nebenOk && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) { try { window._gsVollPullTs = Date.now(); } catch(_){} }
       // Scheiterte Tagebuch, Ernte oder Scans (Gegenpruefung 3) — auch in einem Durchgang, der nur die Blobs und das
@@ -98324,9 +98344,9 @@ window.gsSyncUserDataOnLogin = async function(anlass){
       // Stempel hier nicht zurueck: die Einstellungen laufen ohnehin in jedem Durchgang, und ein anhaltender Fehler
       // machte sonst SOFORT jeden Takt voll. Ueber nebenOk (oben) haelt ein solcher Fehler den Stempel trotzdem an:
       // ist der letzte gelungene volle Durchgang GS_ABGLEICH_VOLL_MS alt, ist jeder Takt voll, bis der Abruf wieder
-      // lesbar ist (sync_check (13)). Tagebuch, Ernte und Scans stehen damit an ZWEI Stellen (nebenOk und hier) —
-      // doppelt gesichert: fuer den vollen Durchgang genuegte eine, fuer den Durchgang, der nur Blobs und Tagebuch
-      // las (sync_check (7b)), braucht es diese.
+      // lesbar ist (sync_check (13)). Fuer Tagebuch, Ernte und Scans traegt diese Zeile den Schutz (gemessen in der zweiten Leserunde zu (ki): ein
+      // Rueckbau hier wird rot, einer in nebenOk nicht — der Durchgang, der nur Blobs und Tagebuch las (sync_check
+      // (7b)), setzt _gsVollPullTs ohnehin nicht). In nebenOk stehen sie nur, damit die Liste der Neben-Abrufe EINE ist.
       if (['tagebuch', 'ernte', 'scans'].some(function (k) { return nl[k] === false; }) && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) { try { window._gsVollPullTs = 0; } catch(_){} }
     } finally {
       if (window._gsAbgleichLauf === lauf) window._gsAbgleichLauf = null;
@@ -98424,7 +98444,14 @@ async function gsSyncUserRole() {
     var _admServer = false;   // hat der SERVER selbst geantwortet (nicht der Rueckfall auf die Profilzeile)?
     try { var ra = await sbFetch('/rest/v1/rpc/is_admin_user', { method: 'POST', body: '{}' }); if (ra && !ra.error && typeof ra.data === 'boolean') { adm = ra.data; _admServer = true; } } catch(_){}
     if (_anders()) return null;   // P1: kein Schreiben und kein Rueckfall fuer ein anderes Konto
-    if (adm === null && rows[0]) adm = !!rows[0].is_admin;
+    // v33.95 (R2-P-4, zweite Leserunde zu (ki)): eine Admin-Frage, die scheitert, ist keine Antwort. Der Rueckfall auf
+    // die Profilzeile kennt nur `profiles.is_admin` — ein Konto, das ueber `app_settings.admin_emails` Admin ist, fiel
+    // bei EINEM 503 auf „kein Admin“, und weil die folgenden Takte ruhig sind, fehlte die Admin-Oberflaeche bis zum
+    // naechsten vollen Durchgang (bis 15 min plus ein Takt). Jetzt: die Profilzeile zaehlt nur, wenn sie JA sagt (dann
+    // sagt is_admin_user() dasselbe); sonst bleibt der alte Spiegel stehen. Und das Scheitern steht im Protokoll des
+    // Laufs (`admin` in nebenOk): der Durchgang gilt nicht als vollstaendig.
+    try { if (typeof _gsNebenMerk === 'function') _gsNebenMerk('admin', _admServer, _nl0); } catch(_){}
+    if (adm === null && rows[0] && rows[0].is_admin === true) adm = true;
     // Ein ausdrueckliches Nein des Servers gewinnt (P2): war die Profilzeile diesmal nicht lesbar, bleibt der
     // Rollen-Spiegel stehen (oben) — steht dort noch 'admin', hielte _gsServerSagtAdmin() das Konto weiter fuer
     // einen Admin, gegen die Antwort von eben. Dann faellt der Spiegel auf 'user', bis die Zeile wieder lesbar ist.
