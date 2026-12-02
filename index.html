@@ -8103,10 +8103,10 @@ html, body{ scroll-behavior: smooth; }
       <div style="margin-bottom:12px;">
         <div style="font-size:var(--fs-sm);font-weight:700;color:var(--g-main);margin-bottom:4px;">v23.49 · 20.04.2026</div>
         <ul style="margin:0 0 0 18px;padding:0;font-size:var(--fs-sm);color:var(--text2);line-height:1.7;">
-          <li>💡 <b>Lichtbedarf für ALLE 3136 Arten:</b> auch ohne explizite Lux-Werte — intelligente Defaults aus Kategorie (Baum, Kraut, Hauspflanze, Pilz, Moos, Flechte, Alge…) &amp; Habitat (sonnig/halbschatten/schatten/feucht)</li>
+          <li>💡 <b>Lichtbedarf für ALLE 3197 Arten:</b> auch ohne explizite Lux-Werte — intelligente Defaults aus Kategorie (Baum, Kraut, Hauspflanze, Pilz, Moos, Flechte, Alge…) &amp; Habitat (sonnig/halbschatten/schatten/feucht)</li>
           <li>🎯 Nach der Lichtmessung: <b>„Meine Pflanzen an diesem Standort"</b> — jede gespeicherte Pflanzung aus deinem Garten wird bewertet (✅ Optimal · 🟢 Passt · 💤 Zu dunkel · ☀️ Zu hell)</li>
           <li>📏 In der Artdetail-Ansicht: Live-Vergleich mit deiner letzten Lux-Messung</li>
-          <li>🔎 Artauflösung: Nutzer-Pflanzen werden gegen die Artenliste (3136 Arten) UND gegen das Anbau-PLANT_DB (Gemüse/Kräuter) gematcht</li>
+          <li>🔎 Artauflösung: Nutzer-Pflanzen werden gegen die Artenliste (3197 Arten) UND gegen das Anbau-PLANT_DB (Gemüse/Kräuter) gematcht</li>
           <li>🧪 Fit-Score im log-space (0.2 log-units = Optimal) mit 5 Stufen</li>
         </ul>
       </div>
@@ -8193,7 +8193,7 @@ html, body{ scroll-behavior: smooth; }
       <div style="margin-bottom:16px;">
         <div style="font-size:var(--fs-sm);font-weight:700;color:var(--g-main);margin-bottom:4px;">v23.30 · Basis-Version</div>
         <ul style="margin:0 0 0 18px;padding:0;font-size:var(--fs-sm);color:var(--text2);line-height:1.7;">
-          <li>🌱 3136 Schweizer Arten in 4337 Einträgen (Wildpflanzen, Pilze, Kräuter, Bäume, Moose, Flechten, Algen, Hauspflanzen)</li>
+          <li>🌱 3197 Schweizer Arten in 4398 Einträgen (Wildpflanzen, Pilze, Kräuter, Bäume, Moose, Flechten, Algen, Hauspflanzen)</li>
           <li>📷 KI-Scanner via Claude Vision</li>
           <li>🌻 Mein Garten, Community, Lina-Coach</li>
         </ul>
@@ -14094,7 +14094,7 @@ function dqYearlyReset(oldStats) {
 // gehoeren dem Tagesquiz; waere Ueben dort drin, bedeutete die Zahl neben dem
 // eigenen Namen nichts mehr.
 var GS_TRAINING_KEY = 'gs_dq_training';
-var GS_TRAINING_KARTEN_MAX = 500;      // 4'337 Eintraege x 7 Typen waeren ueber 30'000
+var GS_TRAINING_KARTEN_MAX = 500;      // 4'398 Eintraege x 7 Typen waeren ueber 30'000
 var GS_TRAINING_XP_TAG_MAX = 30;       // sonst ist Ueben ein Level-Automat
 var GS_TRAINING_INTERVALLE = [0, 1, 2, 4, 8, 16];   // Box 1..5 → Tage bis zur naechsten Faelligkeit
 var GS_TRAINING_TYPEN = 7;             // so viele Fragetypen kennt dqBuildQuestion
@@ -35783,7 +35783,7 @@ var GS_SCAN_SCHRITTE = [
   { id: 'bild',  ico: '\u{1F4F7}', txt: 'Bild geprüft' },
   { id: 'ort',   ico: '\u{1F5FA}️', txt: 'Ort und Jahreszeit' },
   { id: 'farbe', ico: '\u{1F3A8}', txt: 'Farben im Foto gemessen' },
-  { id: 'vorab', ico: '\u{1F4DA}', txt: 'Eigene Vorauswahl aus 4’337 Einträgen' },
+  { id: 'vorab', ico: '\u{1F4DA}', txt: 'Eigene Vorauswahl aus 4’398 Einträgen' },
   { id: 'ki',    ico: '\u{1F310}', txt: 'Die KI vergleicht' },
   { id: 'pruef', ico: '\u{1F50D}', txt: 'Gegenprüfung mit der Artenliste' },
 ];
@@ -36244,7 +36244,7 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
           + '<div style="font-size:var(--fs-xl);font-weight:900;color:var(--g-dark);margin-bottom:8px;">Offline</div>'
           + '<div style="font-size:var(--fs-md);color:var(--text2);line-height:1.6;max-width:340px;margin:0 auto;">Der KI-Scanner braucht eine Internet-Verbindung. Deine bereits gespeicherten Arten, Pflanzen und Funde bleiben offline verfügbar — die Bestimmung klappt wieder, sobald du online bist.</div></div>'
           + '<button onclick="gsEingrenzenOeffnen()" style="margin-top:18px;padding:12px 24px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">\ud83e\udded Ohne Netz eingrenzen</button>'
-          + '<div style="font-size:var(--fs-xs);color:var(--muted);margin-top:8px;">Alle 3\u2019136 Arten liegen auf dem Ger\u00e4t. Monat und H\u00f6henlage kennt die App auch ohne Empfang.</div>'
+          + '<div style="font-size:var(--fs-xs);color:var(--muted);margin-top:8px;">Alle 3\u2019197 Arten liegen auf dem Ger\u00e4t. Monat und H\u00f6henlage kennt die App auch ohne Empfang.</div>'
           + '</div>';
       }
       return;
@@ -38224,7 +38224,7 @@ function _gsScanPruefwerk(res, qual) {
     } else if (nurUngeprueft) {
       regel('art', 'unbekannt', 'Nur als ungeprüfter Einlese-Eintrag vorhanden — als Beleg zählt er nicht.');
     } else {
-      regel('art', 'warn', 'Steht in keiner unserer 3’136 Arten. Das muss nichts heissen, ist aber ein Grund, genauer hinzusehen.');
+      regel('art', 'warn', 'Steht in keiner unserer 3’197 Arten. Das muss nichts heissen, ist aber ein Grund, genauer hinzusehen.');
     }
 
     // ── S2 · Sicherheit — hier gewinnt IMMER die vorsichtigere Angabe ────
@@ -104019,7 +104019,7 @@ if (typeof window.gsGoBack !== 'function') {
           onfocus="gsPlantSuggest(this);"
           onblur="setTimeout(function(){ var d=document.getElementById('mp-name-sug'); if(d) d.style.display='none'; }, 180);"
           style="width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-md);font-family:inherit;background:var(--input-bg);color:var(--text);box-sizing:border-box;">
-        <!-- v26.87: Autocomplete-Dropdown — gefüllt via gsPlantSuggest aus DB-Array (4'337 Einträge) -->
+        <!-- v26.87: Autocomplete-Dropdown — gefüllt via gsPlantSuggest aus DB-Array (4'398 Einträge) -->
         <div id="mp-name-sug" role="listbox" aria-label="Pflanzen-Vorschläge"
              style="display:none;position:absolute;top:100%;left:0;right:0;z-index:1000;margin-top:4px;max-height:260px;overflow-y:auto;background:var(--card);border:1.5px solid var(--g-main);border-radius:var(--r-md);box-shadow:var(--elev-3);"></div>
         <!-- v25.21: Mischkultur-Score-Auto-Block (gefüllt via gsCompanionLiveCheck) -->
