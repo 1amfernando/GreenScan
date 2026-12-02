@@ -2843,7 +2843,7 @@ const melde = (frage, ok, wie) => {
         if (o.tbGestempelt) fb.push('(d) der Geraetespeicher lehnte das Tagebuch ab — der Durchgang galt trotzdem als vollstaendig');
         if (!o.tbDanach || !(o.tbDanach.neben >= 5)) fb.push('(d) der Takt nach dem abgelehnten Tagebuch fragte nicht wieder: ' + S(o.tbDanach));
       }
-      melde('H15k · Scheibe 5b: die Plan-Karte ueberlebt den Abgleich, eine andere Sprache wechselt genau einmal, die Admin-Marke haelt Profilzeile und Dauerfehler aus, und eine abgelehnte Ernte gilt nicht als eingespielt',
+      melde('H15k · Scheibe 5b: die Plan-Karte ueberlebt den Abgleich, eine andere Sprache wechselt genau einmal, die Admin-Marke haelt Profilzeile und Dauerfehler aus, und eine abgelehnte Ernte oder ein abgelehntes Tagebuch gilt nicht als eingespielt',
         fb.length === 0,
         fb.length === 0 ? 'Plan „' + o.planVorher + '“ bleibt · setLang 1 → 0 (' + o.langNach + ') · Admin 1 bei 503 und zwei Dauerfehler-Takten, beide voll · Ernte und Tagebuch abgelehnt → nicht gestempelt → naechster Takt voll, Ernte da' : fb.join(' · '));
     }
