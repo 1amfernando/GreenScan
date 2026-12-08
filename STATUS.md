@@ -12,6 +12,69 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-08 S2 - Nummer folgt: eine gespeicherte Art kommt nach dem Neuladen wieder in die Artenliste — als „nicht geprüft“, nur für ihr Konto
+
+**Auftrag:** Fernando, 08.12.2026: „… dass der Scaner sie identifiziert und sie in der Liste samt allen Informationen abspeichert …
+Bei arten suchen müssen sie dann auch gefunden werden können.“ Der Koordinator hat daraus drei Scheiben gemacht (S2 → S1 → S3);
+dies ist S2. Leitplanken: kein neuer Host, nichts an `_headers`/`_redirects`/CSP, kein Server, keine Migration; „nicht geprüft“ ist
+ein eigener Zustand, nie tox 0 und nie ein erfundener Wert.
+
+**Gemessen vorher** (`895c430` = main `44070d6` + (kt)):
+- Eine Art, die der Scanner speicherte (`gs_confirmed_species` ab 95 %, `gs_user_species_db` als KI-Steckbrief), stand nur bis zum
+  Neuladen in der Artenliste: `DB.push` beim Speichern, beim Start las sie niemand (seit v33.59 bewusst, der Bestand war ungesiebt).
+  Nach dem Neuladen fand die Suche sie nicht mehr.
+- Brett e3ad: `gs_user_species_db` stand in keiner Speicherliste. Die Steckbriefe aus den Scans von A blieben nach dem Abmelden auf
+  dem Gerät und in der laufenden Sitzung in der Artenliste, auch für B.
+- `toxInfo(sp.tox || 0)` in der Trefferliste und beim Eingrenzen machte aus einer Art ohne Giftstufe ein grünes ✅. Alle 4'514
+  Einträge der Liste tragen eine Zahl; betroffen waren nur Arten ausserhalb der Liste (Community-Arten, eigene Einträge).
+- Das Quiz zog Fragen und falsche Antworten aus der ganzen Liste. Eine Art ohne Zahl ergab „Stufe 0 – Ungiftig“ als richtige
+  Antwort (`correct.tox || 0`), und das Üben zog falsche Antworten mit `DB[Zufall]` ohne jede Prüfung.
+
+**Gebaut:**
+- `gsEigeneArtenLaden(anlass)` lädt beim Start (am Ende des Hauptskripts, nach `gsStore`), nach dem Anmelden
+  (`gsSyncUserDataOnLogin`), nach dem Nachladen der Liste (`gsArtenNachgeladen`) und nach jedem neuen Eintrag. Beim Abmelden
+  (`gsClearUserDataKeys`) nimmt er alle eigenen Arten heraus. Beide Schreiber gehen durch ihn, keiner legt mehr selbst in DB.
+- Jeder Eintrag geht durch `_gsArtEingang` (§3.6). `_gsEigeneArt` setzt `_unverified`, `_eigen` und „nie essbar“. Eine Entwarnung
+  der KI (Stufe 0) wird tox null, eine Warnung ab Stufe 1 bleibt sichtbar (v31.90). Was die KI sagte, steht daneben (`ki_tox`,
+  `ki_essbar`), als Angabe der KI und nie als Wert der Liste.
+- Eigentum: ein KI-Steckbrief trägt sein Konto (`uid`), und `gs_user_species_db` steht in `GS_KEEP_ON_LOGOUT`. Einer ohne Konto (vor
+  S2 gespeichert) gehört dem Konto, dessen Scan-Verlauf die Art kennt, und bekommt den Stempel; sonst bleibt er draussen.
+  `gs_confirmed_species` geht ohnehin beim Abmelden (`GS_SPEICHER`).
+- Keine Dublette: gibt es die Art schon (Binomen oder Name), gilt der Eintrag der Liste; eine Community-Art schlägt eine eigene.
+  Ohne Artenliste gibt es keinen eigenen Eintrag, sonst hiesse `gsArtenStand` „ok“, wo nur die eigenen stehen.
+- `_gsArtenListeNeu` leert jeden Zwischenspeicher, der an der Länge der Liste hängt (13 Merker: Suchindex, zwei Zähler,
+  Anzeige-Memo, Binome, Verwechslungsarten, Schutz-Index, vier Lina-Listen, Latein-Index, Pilz-Gattungen), dazu die Liste hinter
+  „weitere laden“.
+- `_gsToxInfo(sp)`: ohne Giftstufe „❔ Noch nicht geprüft“ in Trefferliste und Eingrenzen; die Karte einer eigenen Art trägt die
+  Marke „❔ nicht geprüft“; die Detailkarte zeigte das schon (v30.66).
+- `_gsQuizArt`: Tagesquiz, Üben (Pool, falsche Antworten, fällige Karten), Quiz-Tab, Quiz-Fenster und Battle nehmen nur Einträge
+  mit geprüfter Giftstufe. Damit fallen auch Community-Arten ohne Stufe heraus, die bisher „Stufe 0“ als richtige Antwort hatten.
+- Lina: die ARTEN-Zeile sagt bei einer eigenen Art „Giftigkeit nicht geprüft (eigener Scan, nicht in der geprüften Liste)“.
+  `_gsLinaGiftGenannt` und die Gift-Gegenprobe sind unberührt.
+- Voller Gerätespeicher: `_gsEigeneArtMerken` hält die neue Art bis zum Neuladen in der Liste, je mit ihrem Konto; der Lader
+  nimmt sie bei jedem Lauf wieder auf. Ohne Anmeldung sagt der Satz jetzt „nicht gespeichert“ statt „gespeichert“.
+- Die Zahlen der Suche zählen eigene Arten mit („4'512 Einträge“ bei drei eigenen): sie stehen in der Liste und werden gefunden.
+
+**Prüfstand:** `scan_check` S2-1–S2-11, eine eigene Seite mit Steckbriefen VOR dem Laden. Der Stand wird beim DOMContentLoaded
+gelesen, vor dem Anmelde-Abgleich. Geprüft werden Start, Suche (Name, Binomen, Trefferliste) und „nicht geprüft“ (Karte, Detail,
+Filter). Dazu die Warnung ab Stufe 1, Auszeichnung, fremdes Konto, Herrenloses und Altbestand, Quiz und Lina, „ohne Liste“, der
+volle Speicher und das Abmelden. Der Kontowechsel läuft bei GLEICHER Länge der Liste und prüft Suchindex, Zähler und drei
+Lina-Listen. Dazu der Quelltext: jeder Längen-Speicher, beide Schreiber, drei Haken und elf Quiz-Ziehungen. `sicherheit_check`
+91_senken räumt jetzt Speicher UND Liste (sonst holte der nächste Ladelauf die Probe-Art in einen späteren Fall zurück).
+
+**Gegenproben:** 24, jede einzeln rot (Start-Lauf weg · Entwarnung bleibt 0 · Warnungen werden null · jedes Konto gehört · ohne
+Sieb · ohne Dublettensperre · Lina ohne „nicht geprüft“ · `_gsQuizArt` nimmt alles · falsche Antworten im Quiz-Tab und im Üben ·
+ohne Regel 5 · Schreiber und Lader ohne Sitzungsliste · Abmelden und Anmelden ohne Lader · Suchindex, Lina-Namen, Zähler und
+Schutz-Index bleiben stehen · `_gsToxInfo` macht null zu 0 · Karte ohne Marke · Altbestand ohne Stempel · KI-Schreiber am Lader
+vorbei · fällige Übungskarte zu einer eigenen Art). Gefunden hat der Quelltext-Fall einen Zwischenspeicher, den das Lesen übersehen
+hatte (`_gsSchutzIndex`). Und der Kontowechsel-Fall war zuerst blind für Linas Namenslisten: er prüft sie jetzt direkt.
+
+**Offen:** brett:2026-11-19-e3ad — die übrigen sieben Schlüssel ohne Speicherliste; S1 (Belege statt KI-Text) und S3 (Bilder in
+Listen, wartet auf Fernando) aus demselben Auftrag stehen in `docs/HAUPTFUNKTIONEN.md` (Suche 13).
+**Nicht geprüft:** ein echtes Telefon, ein echter Anmelde-Abgleich mit Server (hier ohne Netz) und wie viele eigene Arten heute auf
+den Geräten liegen. Der Altbestand vor v33.59 wird jetzt gesiebt; was der Eingang verwirft, bleibt im Speicher liegen und wird nicht
+gelöscht. Die SQL-Hälfte von `quiz_check` lief ohne lokales Postgres nicht (S2 fasst kein SQL an).
+
 ### 2026-12-02 Leserunde 3 zu #367 (kt) - v33.97: ein Steckbrief, „Sie sind essbar.“ nach zwei Arten, „Man kocht mit Tollkirschen.“ und „Es ist gut essbar.“ warnen wieder — die Prüfung teilt einen Zwischenspeicher
 
 **Auftrag:** Dritte Leserunde des Koordinators zu `163b1b5`: drei neue Leser, rund 3'400 Paare, 18'000 Fälle und 48 eigene Mutanten.
