@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3331 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.98.20261208">
+<meta name="app-version" content="33.99.20261208">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -82037,6 +82037,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.99', date: '08.12.2026',
+      headline: 'Arten aus deinen Scans bleiben in der Artenliste — mit dem Vermerk „nicht geprüft“',
+      summary: 'Hauptfunktionen S2. Eine Art, die der Scanner gespeichert hat (sicher erkannt oder als Steckbrief der KI), stand bisher nur bis zum Neuladen in der Artenliste. Jetzt lädt die App sie bei jedem Start wieder, und die Suche findet sie über den deutschen und den lateinischen Namen. Überall steht „❔ nicht geprüft“ statt einer Giftstufe: nie „ungiftig“, nie „essbar“; eine Warnung der KI bleibt sichtbar. Die Arten gehören dem Konto, das sie gescannt hat, und stehen nach dem Abmelden nicht mehr in der Liste. Quiz und Üben fragen nur nach Arten der Artenliste mit einer Giftstufe, und der Scanner zählt eine eigene Art nicht als Eintrag der Liste.',
+      user_summary: 'Arten aus deinen Scans findest du in der Suche wieder — mit dem Vermerk „nicht geprüft“.',
+      user_items: [
+        {emoji:'🔎', bold:'Wieder auffindbar:', text:' Arten, die der Scanner gespeichert hat, stehen auch nach dem Neuladen in der Artenliste. Die Suche findet sie über den deutschen und den lateinischen Namen.'},
+        {emoji:'❔', bold:'Nicht geprüft:', text:' sie tragen diesen Vermerk statt einer Giftstufe und erscheinen nie als „ungiftig“ oder „essbar“. Warnt die KI, bleibt die Warnung stehen.'},
+        {emoji:'🔒', bold:'Nur deine:', text:' die Arten gehören deinem Konto. Nach dem Abmelden stehen sie nicht mehr in der Liste.'},
+        {emoji:'🧩', bold:'Quiz ohne Raten:', text:' deine gescannten Arten kommen im Quiz nicht vor. Gefragt wird nur nach Arten der Artenliste mit einer Giftstufe.'},
+      ]
+  },
+  {
     v: 'v33.98', date: '08.12.2026',
       headline: '23 neue Ziergehölze, Hecken und Kletterpflanzen — und die Jungfernrebe heisst jetzt richtig',
       summary: 'Arten-Daten 5. 23 gekaufte Gehölze sind neu in der Artenliste (jetzt 3\u2019331 Arten in 4\u2019532 Einträgen): Hortensien, Schneebälle, Magnolie, Zaubernuss, Feuerdorn, Kamelie und weitere. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; wo der Wirkstoff bei der Art nicht belegt ist, steht das dabei. Die Fünffingerige Jungfernrebe stand bisher als „Weinstock“ (Vitis quinquefolia) ohne Warnung in der Liste; sie heisst jetzt richtig und gilt als giftig (Beeren). Die Fächer-Zwergmispel ist in der Schweiz als invasiv eingestuft: nicht mehr pflanzen. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
@@ -82260,17 +82272,6 @@ window.GS_RELEASES = [
         {emoji:'🌿', bold:'Lina kennt deine Gärten genauer:', text:' Licht und Boden eines Gartens kommen nur als echte Angabe bei ihr an.'},
       ]
   },
-  {
-    v: 'v33.79', date: '24.11.2026',
-      headline: 'Lina warnt bei giftigen Pflanzen zuverlässiger — auch in der Mehrzahl und bei all deinen Pflanzen',
-      summary: 'Lina 11 neu. Die Gift-Gegenprobe behält alles, was sie bisher erkannt hat, und liest dazu Namen, wie Sätze sie schreiben: Mehrzahl, Fälle, „…blätter“ und „…beeren“ (zum Beispiel „Tollkirschen kannst du essen.“ oder „Oleanderblätter“). Sie prüft alle eigenen Pflanzen einer Frage, vorher nur zwei, und „Lilli auch.“ nach einer Zusage. Still bleibt sie nur in zwei engen Fällen: bei Pflegesätzen wie „Du kannst Lilli bedenkenlos umtopfen.“ und bei Gegensätzen, in denen eine andere Art essbar und diese giftig genannt wird. Gemessen über alle Namen der Artenliste: Was bisher warnte, warnt weiter. Ein eben notierter Schädling ist sofort bei Lina.',
-      user_summary: 'Lina warnt bei giftigen Pflanzen zuverlässiger — und nicht mehr bei Pflegetipps.',
-      user_items: [
-        {emoji:'🌿', bold:'Lina warnt, wo es zählt:', text:' auch bei „Tollkirschen“ oder „Oleanderblättern“ und bei allen deinen Pflanzen in einer Frage.'},
-        {emoji:'✂️', bold:'Pflegetipps ohne Fehlalarm:', text:' „Du kannst sie bedenkenlos umtopfen“ ist kein Essenstipp mehr.'},
-        {emoji:'🐛', bold:'Schädling notiert:', text:' Lina weiss es sofort, nicht erst nach einem Neustart.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -82481,7 +82482,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.98';
+var GS_VERSION = 'v33.99';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
