@@ -12,6 +12,21 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-08 (lj) - v33.99: Arten-Daten 6 — 20 neue Zierpflanzen, Zwiebeln und Sukkulenten; Lace Aloe und Bananenkette nachgezogen
+
+**Auftrag:** Fernando (02.12.2026): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Über den Koordinator weitergegeben (von mir nicht selbst geprüft): „Nichts darf erfunden werden“ — was nicht belegt ist, bleibt leer oder steht als „nicht belegt“ da.
+
+**Gebaut:**
+- `data/plants.v1.js`: 20 neue Einträge (HP612–HP634 ohne HP618, HP619, HP631; `src:'ergaenzung-2026-12'`, nie essbar, `toxic` = `tox > 0`, keine Lux-Felder, kein `waterFrequency`, Namen ohne Klammer-Binomen). Stufen 0/1/2 = 6/8/6, keine ≥ 3.
+- **Nicht angelegt (Dubletten und Sorte, Lesefunde des Koordinators):** HP618 Aristaloe aristata (= Bestand HP379 Aloe aristata), HP619 Curio radicans (= Bestand HP405 Senecio radicans), HP631 Tulipa acuminata (Kultursippe 'Cornuta', RHS: misapplied).
+- **Bestandsänderung, nur nach oben:** HP379 tox 0 → 1, toxic true, fam Asphodelaceae, Warnung „Gattung Aloe: Latex mit Anthrachinonen, für diese Art nicht belegt; Haustiere vorsorglich fernhalten“. HP405: fam Asteraceae, Warnung Gattung Curio/Senecio (Pyrrolizidinalkaloide), tox 2 bleibt. **`lat` bleibt bei beiden** (Aloe aristata, Senecio radicans): `gsMatchScanToDb` sucht zuerst über das Latein, und die KI liefert die alten Namen; die heutigen stehen in der `desc` („Heute Aristaloe aristata, früher Aloe aristata.“, „Heute Curio radicans, früher Senecio radicans.“). Ein Latein-Synonym-Index wäre Scanner-Code (Hauptfunktionen).
+- `data/plants.v1.js?v=12`, Prüfsumme in `robust_check`, feste Artenzahl-Texte auf 3'351 / 4'552 (gemessen mit `gsArtenZahlen()`; Raw-DB 4557, nach Dedupe 4552).
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl vorher 3'331 / 4'532, nachher 3'351 / 4'552.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson; Giftstufen, Namen und Quellen stammen aus eigenem Wissen und den Suchtreffern der Leser (ASPCA, POWO, RHS, NC State nicht selbst abgerufen); Stapelia (HP621) steht bei tox 1 „nicht belegt“, obwohl ASPCA die Gattung als ungiftig führt — Fernando kann senken; Bestandsanhebungen bei Tulpe (FD1381), Muscari (FD1382–85) und Oxalis triangularis (HP284/HP392) warten auf die Linie Mensch/Haustier; render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
 ### 2026-12-08 (li) - v33.98: Arten-Daten 5 — 23 neue Ziergehölze, Hecken und Kletterer; die Jungfernrebe heisst richtig
 
 **Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Und, weitergegeben vom Koordinator: „Nichts darf erfunden werden, es müssen Infos sein die zur Art gehören.“ Paket 5. Kein Server, keine Migration.
@@ -19501,7 +19516,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.98` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.97) · SW-Cache `gs-v33.98` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.99` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.98) · SW-Cache `gs-v33.99` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
 - **Frontend:** `index.html` **107'248 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Merge mit main `44070d6`, v33.97; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.

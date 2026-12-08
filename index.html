@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.98.20261208">
+<meta name="app-version" content="33.99.20261208">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -81852,6 +81852,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.99', date: '08.12.2026',
+      headline: '20 neue Zierpflanzen, Zwiebeln und Sukkulenten — Lace Aloe und Bananenkette warnen jetzt',
+      summary: 'Arten-Daten 6. 20 gekaufte Zierpflanzen sind neu in der Artenliste (jetzt 3\u2019351 Arten in 4\u2019552 Einträgen): Zierrhabarber, Wasserhyazinthe, Kamelie, Blaustern, Zierlauch, Gladiole, Freesie und weitere. Keine ist essbar. Bei jeder steht, ob und wie sie giftig ist; wo die Wirkung nicht belegt ist, steht das auch da. Zwei Pflanzen, die schon in der Liste standen, tragen jetzt eine Warnung: die Lace Aloe (leicht giftig für Haustiere) und die Bananenkette hat ihren heutigen und ihren früheren Namen im Text.',
+      user_summary: '20 neue Zierpflanzen; Lace Aloe warnt jetzt für Haustiere.',
+      user_items: [
+        {emoji:'🌷', bold:'20 neue Pflanzen:', text:' Zierrhabarber, Kamelie, Blaustern, Gladiole, Freesie, Zierlauch und mehr — du findest sie über ihren deutschen Namen und den lateinischen Namen.'},
+        {emoji:'⚠️', bold:'Lace Aloe:', text:' warnt jetzt, dass der Latex für Haustiere leicht giftig sein kann; für diese Art ist das nicht belegt, deshalb vorsorglich.'},
+        {emoji:'🌿', bold:'Bananenkette:', text:' der heutige Name Curio radicans steht jetzt im Text, gesucht und gescannt wird sie weiter als Senecio radicans.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
     v: 'v33.98', date: '08.12.2026',
       headline: '23 neue Ziergehölze, Hecken und Kletterpflanzen — und die Jungfernrebe heisst jetzt richtig',
       summary: 'Arten-Daten 5. 23 gekaufte Gehölze sind neu in der Artenliste (jetzt 3\u2019331 Arten in 4\u2019532 Einträgen): Hortensien, Schneebälle, Magnolie, Zaubernuss, Feuerdorn, Kamelie und weitere. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; wo der Wirkstoff bei der Art nicht belegt ist, steht das dabei. Die Fünffingerige Jungfernrebe stand bisher als „Weinstock“ (Vitis quinquefolia) ohne Warnung in der Liste; sie heisst jetzt richtig und gilt als giftig (Beeren). Die Fächer-Zwergmispel ist in der Schweiz als invasiv eingestuft: nicht mehr pflanzen. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
@@ -82075,17 +82087,6 @@ window.GS_RELEASES = [
         {emoji:'🌿', bold:'Lina kennt deine Gärten genauer:', text:' Licht und Boden eines Gartens kommen nur als echte Angabe bei ihr an.'},
       ]
   },
-  {
-    v: 'v33.79', date: '24.11.2026',
-      headline: 'Lina warnt bei giftigen Pflanzen zuverlässiger — auch in der Mehrzahl und bei all deinen Pflanzen',
-      summary: 'Lina 11 neu. Die Gift-Gegenprobe behält alles, was sie bisher erkannt hat, und liest dazu Namen, wie Sätze sie schreiben: Mehrzahl, Fälle, „…blätter“ und „…beeren“ (zum Beispiel „Tollkirschen kannst du essen.“ oder „Oleanderblätter“). Sie prüft alle eigenen Pflanzen einer Frage, vorher nur zwei, und „Lilli auch.“ nach einer Zusage. Still bleibt sie nur in zwei engen Fällen: bei Pflegesätzen wie „Du kannst Lilli bedenkenlos umtopfen.“ und bei Gegensätzen, in denen eine andere Art essbar und diese giftig genannt wird. Gemessen über alle Namen der Artenliste: Was bisher warnte, warnt weiter. Ein eben notierter Schädling ist sofort bei Lina.',
-      user_summary: 'Lina warnt bei giftigen Pflanzen zuverlässiger — und nicht mehr bei Pflegetipps.',
-      user_items: [
-        {emoji:'🌿', bold:'Lina warnt, wo es zählt:', text:' auch bei „Tollkirschen“ oder „Oleanderblättern“ und bei allen deinen Pflanzen in einer Frage.'},
-        {emoji:'✂️', bold:'Pflegetipps ohne Fehlalarm:', text:' „Du kannst sie bedenkenlos umtopfen“ ist kein Essenstipp mehr.'},
-        {emoji:'🐛', bold:'Schädling notiert:', text:' Lina weiss es sofort, nicht erst nach einem Neustart.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -82296,7 +82297,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.98';
+var GS_VERSION = 'v33.99';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
