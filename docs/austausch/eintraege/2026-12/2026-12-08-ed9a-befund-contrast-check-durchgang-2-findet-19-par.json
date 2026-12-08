@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-08-ed9a",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "23:12:24",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "contrast_check Durchgang 2 findet 19 parameterlose Oeffner nicht, weil ihr Name auf „Open“ endet; dazu „Mangel“ weiss auf #558b2f (4,10:1) und die Pastellflaechen der Dossier-Listen",
+  "vorschlag": "Das Namensmuster um „…Open“ erweitern (wie wiring_check Richtung 3 in v32.20) und je eine Probezeile mit nutrient und mit Listenfeldern stellen.",
+  "beleg": [
+    "Analyse zu (kia) 12b8, 08.12.2026, am Quelltext nachgezaehlt: Durchgang 2 findet 59 Oeffner ueber das Namensmuster gsOpen|open|show|…Oeffnen; 19 parameterlose Funktionen mit openModal(/_gsNlOpen( im Rumpf entgehen ihm (z. B. gsBeeFriendlyOpen, gsDiseaseOpen — beide jetzt von Hand gestellt). Gerechnet: Abzeichen „Mangel“ weiss 10 px auf #558b2f = 4,10:1 (die Probezeile des gestellten Fensters meidet cause_type nutrient); die Listenflaechen von _gsWave9ListSection sind in keiner Probezeile enthalten."
+  ],
+  "stichworte": [
+    "kontrast",
+    "nie-vermessen"
+  ]
+}

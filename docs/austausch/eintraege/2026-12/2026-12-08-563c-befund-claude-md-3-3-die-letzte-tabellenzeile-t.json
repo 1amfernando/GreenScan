@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-08-563c",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "23:12:18",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "CLAUDE.md §3.3: die letzte Tabellenzeile traegt ein nacktes || in einer Code-Stelle — die Zelle bricht dort ab",
+  "vorschlag": "Die zwei Striche als \\|\\| schreiben und B4 um „ueberzaehlige Zellen“ erweitern (22 weitere Zeilen mit ueberzaehligen Zellen sind nicht nachgezaehlt).",
+  "beleg": [
+    "Gegenpruefung zu (kia) Z2, 08.12.2026, mit pandoc -f gfm: die Zeile „Eigene Arten in der Artenliste“ hat 5 statt 3 Zellen wegen (r.toxicity || 0) + '/5'; rund 360 Zeichen fehlen in der Darstellung. austausch_check B4 (zerrissene Tabellen) bewacht das nicht. Nicht geaendert, weil eine andere Sitzung dieselbe Zeile gerade bearbeitet."
+  ],
+  "stichworte": [
+    "doku",
+    "tabelle"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-08-017f",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "23:12:13",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "Ernte-Auswertung: „Bund“ zaehlt als „Stück“, Liter werden nirgends summiert, und der Garten-Score soll 500 g als 500 kg zaehlen",
+  "vorschlag": "Je Einheit eine eigene Summe in der Jahresauswertung; die Score-Rechnung ueber gsErnteUnitDb. Erst messen (Tracker mit 3 Bund, 2 l, 500 g), dann aendern.",
+  "beleg": [
+    "Gegenpruefung zu (kia) 3b9c, 08.12.2026, gelesen (nicht gefahren): yearStats ordnet bund der Stueckzahl zu (Kopf „N Stück“), l geht in keine Summe, und die Score-Rechnung liest menge ohne Einheit. Der neue Fall robust_check „Ernte-Einheit“ ist dafuer gruen — er misst nur, dass eine Option auf sich selbst abbildet und eine unbekannte Einheit nicht als kg zaehlt."
+  ],
+  "stichworte": [
+    "ernte",
+    "einheit"
+  ]
+}

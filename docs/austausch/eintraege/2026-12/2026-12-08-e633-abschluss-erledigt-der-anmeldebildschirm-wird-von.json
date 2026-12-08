@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-08-e633",
+  "art": "abschluss",
+  "datum": "2026-12-08",
+  "zeit": "23:11:04",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "erledigt: Der Anmeldebildschirm wird von fuenf Pruefstaenden weggeblendet und von keinem vermessen — gerechnet liegen zwei Texte dort knapp unter AA",
+  "ergebnis": "erledigt",
+  "wohin": "(kia), wird v33.107",
+  "geschwister": "gesucht: input/select/textarea mit heller Inline-Schrift — 6 Treffer: die fuenf Felder des Anmeldebildschirms (behoben, contrast_check Durchgang 4: 4 × 114 Textstellen und 26 Felder, 0 unter AA) und select#tr-kat (eigener Befund); der Splash ist dieselbe Luecke (eigener Befund)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-08-7411"
+    }
+  ]
+}
