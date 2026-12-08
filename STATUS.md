@@ -53,6 +53,64 @@ Installation — ein roter Prüfstand nimmt dem nächsten Lauf den Speicher nich
 **Offen:** brett:2026-11-18-cf93 (schliesst sich erst mit zwei gemessenen CI-Läufen am PR: einer ohne, einer mit Speicher), brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen)
 **Nicht geprüft:** ob `actions/cache` in der CI trifft und wie viel Zeit es spart (erst der Lauf am PR); ein Fork-PR; die Unversehrtheit der Browser im Speicher (keine signierte Liste); der Wächter auf `main` (läuft erst nach dem Merge)
 
+### 2026-12-02 (lh) - v33.96: Arten-Daten — Bestandsangleichung, nur nach oben (14 Stufen, 2 Namen, 4 Familien), „Wandelröschen“ meint die Lantana
+
+**Auftrag:** Fernando (02.12.2026): mehr Pflanzen zum Kaufen in die App, mit ehrlichen Giftangaben. Dieses Paket ändert KEINE neue Art, sondern gleicht Bestand an, den die Fachleser (3 Leser + Koordinator) neben den neuen Arten gefunden haben. Kein Server, keine Migration.
+
+**Gebaut** (jede Zeile: nur NACH OBEN bzw. Name/Familie; keine Id entfernt oder umnummeriert; Grund aus Wissen/ASPCA-Einstufung, aspca.org selbst nicht abgerufen):
+- HP156 Yucca elephantipes 0 → 1 (HP011/HP266 derselben Art stehen auf 1).
+- HP004 Aloe vera und HP161 Aloe barbadensis 0 → 1 (Anthrachinone im Latex; für Hund/Katze giftig). HP004 bleibt `edible:true` (das Gel): `gsIstEssbar` (`!!edible`) zählt dadurch NICHT anders.
+- HP201/HP390/HP391/HP409 Tradescantia 0 → 1 (Saft reizt die Haut; HP027/HP450 stehen auf 1).
+- HP175/HP297/HP298 Pelargonium 0 → 1 (HP175 trug „Nicht giftig“; für Hund/Katze leicht giftig; HP540 Edelgeranie ist 1).
+- HP304 Tagetes 0 → 1 (leicht giftig für Hund/Katze, Haut; aus Wissen, die ASPCA-Seite nicht abgerufen).
+- HP223/HP306 Knollenbegonie 0 → 2 (Oxalate; HP223 trug selbst „Oxalsäure – nicht essen“).
+- HP178 Chrysantheme 0 → 2 (Pyrethrine).
+- **Namen:** HP035 „Wandelröschen“ → „Drillingsblume“ (es ist Bougainvillea spectabilis). HP415 „Echter Lantana“ → „Wandelröschen Lantana“ (tox 3 unverändert): wer „Wandelröschen“ sagt, meint die stark giftige Lantana, nicht die Bougainvillea. **Ohne Klammer**, weil das letzte Wort eines Namens mit Klammer für die Gift-Gegenprobe nicht zählt (`sensor_check` Lina 15b wurde rot, als der Name „Wandelröschen (Lantana)“ hiess).
+- FD1206–FD1209 Bidens: Familie Dipsaceae → Asteraceae.
+- `data/plants.v1.js?v=10`, Prüfsumme in `robust_check`.
+
+**Nicht enthalten, Fernando-Fragen:** Rudbeckia hirta K065/W391 (keine Quelle für eine Einstufung; die Zeilen sind unverändert); Allium-Einträge HP234/K114/K202 (essbar, tox 0, ASPCA toxisch für Hund/Katze — Skala); Jasminum (HP459 tox 1 gegen die Officinale-Einträge tox 0, ASPCA = ungiftig, eine Angleichung wäre nach unten).
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl unverändert 3'308 / 4'509.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson; alle Einstufungen aus eigenem Wissen (ASPCA-Seite nicht abgerufen); render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
+### 2026-12-02 (lg) - v33.95: Arten-Daten 4 — 69 neue gekaufte Pflanzen für Balkon, Kübel und Beet
+
+**Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Paket 4 der Reihe (nach (le), (lf)). Kein Server, keine Migration, keine Edge-Function.
+
+**Gebaut:**
+- `data/plants.v1.js`: 69 neue Einträge (HP540–HP610 ohne HP573 und HP575; je `src:'ergaenzung-2026-12'`, nie essbar, `toxic` = `tox > 0`, keine Lux-Felder, keine Verwechsler-Platzhalter). Kategorie bei allen `hauspflanze`, keine neue Kategorie. Keine Sorten als eigene Einträge (die Zuckerhutfichte HP573 und die Beetrose HP611 sind weggelassen; Rosen kommen mit dem Rosenpaket).
+- **Einzige Bestandsänderung:** FD1106 „Leinkraut“ (Linaria cymbalaria) ist dieselbe Art wie das Zimbelkraut: Name „Zimbelkraut (Mauer-Leinkraut)“, lat Cymbalaria muralis, Familie Plantaginaceae, Habitat und Text ergänzt, tox unverändert 0, Id bleibt. HP575 wird nicht als zweiter Eintrag aufgenommen.
+- Namen, die mit dem Bestand kollidierten, aufgelöst (Bergenie ohne „Elefantenohr“ — der Bestand führt zwei GIFTIGE Alocasia so —, Purpur-Fetthenne, Garten-Verbene, Kerzen-Palmlilie, Purpur-Zistrose, Felsen-Steinkraut, Neubelgien-Aster, Oshima-Segge, Drillingsblume für Bougainvillea glabra).
+- `data/plants.v1.js?v=9`, Prüfsumme in `robust_check`, alle festen Artenzahl-Texte auf 3'308 / 4'509.
+
+**Alle neuen Arten mit Giftstufe ≥ 2 (11 von 69):**
+
+| Id | Name | Binomen | Stufe | Grund (aus Wissen, nicht belegt) |
+|---|---|---|---|---|
+| HP545 | Vanilleblume | Heliotropium arborescens | 2 | Pyrrolizidinalkaloide |
+| HP551 | Becherprimel (Primula obconica) | Primula obconica | 2 | Primin (Kontaktallergie) |
+| HP556 | Eisbegonie | Begonia semperflorens | 2 | Oxalate |
+| HP560 | Dipladenia | Mandevilla sanderi | 2 | Milchsaft |
+| HP565 | Schmucklilie (Agapanthus) | Agapanthus africanus | 2 | Saponine |
+| HP577 | Gartenchrysantheme | Chrysanthemum x morifolium | 2 | Pyrethrine, Kontaktallergie |
+| HP581 | Edelpfingstrose (Paeonia lactiflora) | Paeonia lactiflora | 2 | Paeonol u. a. |
+| HP582 | Strauchpfingstrose | Paeonia suffruticosa | 2 | Paeonol u. a. |
+| HP583 | Blaublatt-Funkie (Hosta sieboldiana) | Hosta sieboldiana | 2 | Saponine |
+| HP597 | Sonnenbraut (Helenium) | Helenium autumnale | 2 | Sesquiterpenlactone |
+| HP604 | Riesenlauch (Allium giganteum) | Allium giganteum | 2 | Schwefelverbindungen (Blutarmut bei Hund/Katze) |
+
+Stufe 1: 21 Arten, Stufe 0: 37. Keine neue Art mit Stufe ≥ 3. Wo die Giftwirkung nicht belegt ist (HP564/568/580/587/588/589/593/595/602/603), steht „Giftwirkung nicht belegt; vorsorglich leicht giftig eingestuft“ im Warntext.
+
+**Die Fachleser-Funde (drei Leser, 02.12.2026):** bearbeitet bis auf — absichtlich so, weil: HP545 Familie bleibt Boraginaceae (der Bestand führt sie so); HP541 Calibrachoa tox 1 gegen Petunie tox 0 im Bestand bleibt (sichere Richtung); HP544/HP548 tragen den Hybriden-Hinweis nur im Text. Die Bestandsangleichung (HP156 Yucca u. a., HP035/HP415 Namen) ist eine eigene Scheibe (v33.96).
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl vorher 3'239 / 4'440, nachher 3'308 / 4'509.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson (Giftstufen und Pflege aus eigenem Wissen und den Suchtreffern der Leser, aspca.org selbst nicht abrufbar); Lux-Werte bewusst keine; die Anzeige der neuen Arten nicht von Hand im Browser angesehen; render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
 ### 2026-12-02 (lf) - v33.94: Arten-Daten 2+3 — 103 neue gekaufte Pflanzen (Zimmer, Sukkulenten, Kakteen, Orchideen, Fleischfresser, Farne)
 
 **Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Zwei Pakete in einem PR (Zimmerpflanzen 55, Sukkulenten/Kakteen/Orchideen 49, dazu die Kanonierblume). Kein Server, keine Migration, keine Edge-Function.
@@ -19357,9 +19415,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.94` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.93) · SW-Cache `gs-v33.94` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.96` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.95) · SW-Cache `gs-v33.96` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **106'754 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Folge-Commit zu #366 auf v33.92; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'440 Einträge / 3'239 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
+- **Frontend:** `index.html` **106'754 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Folge-Commit zu #366 auf v33.92; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'509 Einträge / 3'308 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
