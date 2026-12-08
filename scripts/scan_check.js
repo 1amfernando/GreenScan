@@ -6565,6 +6565,8 @@ const FAELLE = [
       'S2-7 · Ohne Artenliste kein eigener Eintrag — sonst hiesse gsArtenStand „ok“, wo nur die eigenen stehen',
       'S2-8 · Voller Gerätespeicher: die neue Art steht bis zum Neuladen in der Liste — auch nach dem nächsten Laden',
       'S2-12 · Löschen im Scan-Verlauf: die gelöschte Art verlässt die Artenliste sofort (nicht erst nach dem Neuladen), und das Löschen wird für den Abgleich vorgemerkt',
+      'S2-13 · Scanner: eine eigene Art ist kein Eintrag der Liste — Abgleich, Prüfwerk, „Zur Liste: Essen“, Verlauf, Wahl einer Alternative, Art-Vorschlag',
+      'S2-14 · Sammlungen, Eingrenzen, Export: „Essbare“ nie, „Giftige“ nur mit einer Warnung, ❔ beim Eingrenzen, kein Export liest die Giftstufe roh',
       'S2-9 · Abmelden nimmt die eigenen Arten heraus — die Suche findet sie danach nicht mehr',
       'S2-10 · Kontowechsel bei gleicher Länge der Liste: das nächste Konto sieht nur seine Arten (Suchindex, Lina, Zähler)',
       'S2-11 · Quelltext: jeder Zwischenspeicher, der an der Länge der Artenliste hängt, wird beim Umbau geleert — und die Schreiber gehen durch den Lader',
@@ -6672,11 +6674,18 @@ const FAELLE = [
           if (/✅\s*Essbar/.test(dt)) f.push('Detailkarte sagt „✅ Essbar“');
         }
         try { closeModal('detail-modal'); } catch (_) {}
-        currentFilter = 'all'; currentProp = 'essbar';
-        const essbar = _gsPassCat(sp); currentProp = 'ungiftig';
-        const ungiftig = _gsPassCat(sp); currentProp = null;
-        if (essbar) f.push('der Filter „Essbar“ nimmt sie');
-        if (ungiftig) f.push('der Filter „Ungiftig“ nimmt sie');
+        // „alle“ ist '' — nicht 'all': _gsAktiveFilter liest jeden anderen Wert als KATEGORIE, und dann gibt _gsPassCat für
+        // jede Art false zurück. Die erste Fassung setzte 'all' und mass damit nichts (GP39 blieb grün). Deshalb die
+        // Gegenrichtung: ein geprüfter Eintrag, der essbar und ungiftig ist, MUSS durch beide Filter kommen.
+        const kontrolle = DB.find(x => x && !x._eigen && !x._unverified && gsIstEssbar(x) && (() => { const a = _gsArtAnzeige(x) || x; return a.tox === 0 && !a.toxic; })());
+        const filter = (w, x) => { currentFilter = ''; currentProp = w; try { return _gsPassCat(x); } finally { currentFilter = ''; currentProp = ''; } };
+        if (!kontrolle) f.push('Aufbau: kein geprüfter Eintrag, der essbar und ungiftig ist — der Filter-Teil misst nichts');
+        else {
+          if (!filter('essbar', kontrolle)) f.push('Gegenrichtung: der Filter „Essbar“ nimmt ' + kontrolle.name + ' nicht — der Fall misst nichts');
+          if (!filter('ungiftig', kontrolle)) f.push('Gegenrichtung: der Filter „Ungiftig“ nimmt ' + kontrolle.name + ' nicht — der Fall misst nichts');
+        }
+        if (filter('essbar', sp)) f.push('der Filter „Essbar“ nimmt sie');
+        if (filter('ungiftig', sp)) f.push('der Filter „Ungiftig“ nimmt sie');
         if (f.length) return { ok: false, warum: f.join(' · ') };
         return { ok: true, info: 'tox null · essbar nein · ki_tox 0 / ki_essbar ja · Karte ❔ · Detail „Noch nicht geprüft“ mit KI-Kasten · Filter Essbar/Ungiftig nein' };
       }));
@@ -6818,6 +6827,66 @@ const FAELLE = [
         return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: info };
       }));
 
+      // S2-13 · Scanner: eine eigene Art steht in der Artenliste, ist aber kein EINTRAG der Liste. Der Abgleich eines Scans darf
+      // sie nicht finden — sonst bestaetigte ein frueherer Scan der KI den naechsten, und kein Art-Vorschlag ginge hinaus.
+      fall(namen[9], await p3.evaluate(async () => {
+        const f = [];
+        const G = { name: 'Zzz Giftkraut', latin: 'Zzzus venenosus', category: 'kraut', confidence: 90, toxicity: 0, edible: true };
+        if (!DB.some(s => s && s.name === G.name && s._eigen)) f.push('Aufbau: Zzz Giftkraut steht nicht als eigene Art in der Liste');
+        if (gsMatchScanToDb(G.name, G.latin)) f.push('gsMatchScanToDb findet die eigene Art über Name und Binomen');
+        if (gsMatchScanToDb(G.name, '')) f.push('gsMatchScanToDb findet sie über den Namen allein');
+        if (gsMatchScanToDb('', G.latin)) f.push('gsMatchScanToDb findet sie über das Binomen allein');
+        if (_gsScanArtFinden(G)) f.push('_gsScanArtFinden findet sie (Rückfall über das Binomen)');
+        const ess = _gsListeZumEssen(G);
+        if (!(ess.zustand === 'nicht_pruefbar' && ess.grund === 'kein_eintrag')) f.push('„Zur Liste: Essen“ sagt ' + ess.zustand + '/' + ess.grund + ' statt nicht_pruefbar/kein_eintrag');
+        const pw = _gsScanPruefwerk(G, null);
+        const ar = (pw.regeln || []).find(r => r.id === 'art');
+        if (!ar || ar.zustand !== 'warn') f.push('Prüfwerk „art“: ' + (ar ? ar.zustand + ' „' + String(ar.text).slice(0, 50) + '“' : 'fehlt') + ' statt warn (steht in keiner unserer Arten)');
+        if (pw.art) f.push('das Prüfwerk rechnet mit der eigenen Art als Eintrag der Liste');
+        if (_gsVerlaufArt({ name: G.name, lat: G.latin })) f.push('der Scan-Verlauf zeigt sie als „in DB“');
+        const neu = _gsScanNeueArt({ name: 'Zzz Erstbestimmung', latin: 'Zzzus primus', confidence: 70 }, { name: G.name, latin: G.latin, confidence: 40, toxicity: 0 }, 'wahl');
+        if (!neu._ungeprueft) f.push('die Wahl der Alternative gilt als Eintrag der Liste');
+        if (neu.description === 'KI-Steckbrief.') f.push('die Wahl übernimmt die Beschreibung der eigenen Art');
+        const lz = gsMatchScanToDb('Löwenzahn', 'Taraxacum officinale');
+        if (!lz || lz._eigen) f.push('Gegenrichtung: der Löwenzahn der Liste wird nicht mehr gefunden');
+        const echt = window.sbFetch, b64 = window._gsLastScanB64, rufe = [];
+        window._gsLastScanB64 = null;
+        window.sbFetch = async (pfad) => { rufe.push(String(pfad)); return { data: [], error: null }; };
+        try {
+          await gsScanPersistToCloud(Object.assign({}, G));
+          await gsScanPersistToCloud({ name: 'Löwenzahn', latin: 'Taraxacum officinale', category: 'wildpflanze', confidence: 90 });
+        } finally { window.sbFetch = echt; window._gsLastScanB64 = b64; }
+        const scans = rufe.filter(u => /user_scans/.test(u)).length, vor = rufe.filter(u => /species_proposals/.test(u)).length;
+        if (scans !== 2) f.push('Aufbau: ' + scans + ' Scans gespeichert statt 2 — der Fall misst den Vorschlag nicht');
+        if (vor !== 1) f.push(vor + ' Art-Vorschläge statt 1 (einer für die eigene Art, keiner für den Löwenzahn)');
+        return f.length ? { ok: false, warum: f.join(' · ') }
+          : { ok: true, info: 'Abgleich über Name, Binomen und Rückfall: keiner · Essen nicht_pruefbar/kein_eintrag · Prüfwerk warn · Verlauf nicht „in DB“ · Alternative ungeprüft · 1 Vorschlag, Löwenzahn weiter gefunden' };
+      }));
+
+      // S2-14 · Sammlungen, Eingrenzen, Export
+      fall(namen[10], await p3.evaluate(() => {
+        const f = [];
+        const regeln = window.GS_SYSTEM_COLLECTIONS || [];
+        const essR = regeln.find(r => r.key === 'sys_essbar'), giftR = regeln.find(r => r.key === 'sys_giftig');
+        const eigene = DB.filter(s => s && s._eigen);
+        if (eigene.length < 3 || !essR || !giftR) f.push('Aufbau: ' + eigene.length + ' eigene Arten, Regeln ' + (!!essR) + '/' + (!!giftR));
+        const sk = eigene.find(s => s.name === 'Zzz Scankraut');
+        if (!sk || sk.ki_essbar !== true) f.push('Aufbau: Zzz Scankraut trägt nicht die Aussage der KI „essbar“ — der Fall misst nichts');
+        const ess = eigene.filter(s => essR && essR.test(_gsArtAnzeige(s), { sp: s })).map(s => s.name);
+        if (ess.length) f.push('in der Sammlung „Essbare“: ' + ess.join(', '));
+        const gift = eigene.filter(s => giftR && giftR.test(_gsArtAnzeige(s), { sp: s }) && !(s.tox >= 4)).map(s => s.name);
+        if (gift.length) f.push('in „Giftige“ ohne eine Warnung ab Stufe 4: ' + gift.join(', '));
+        const eg = String(_gsEgRender);
+        if (eg.indexOf('_gsToxInfo(') < 0 || /toxInfo\(\s*sp\.tox\s*\|\|\s*0\s*\)/.test(eg)) f.push('Eingrenzen liest die Giftstufe nicht über _gsToxInfo');
+        // Export: die drei CSV-Exporte (Pflanzen, Tagebuch, Messwerte) tragen keine Giftstufe. Liest einer sie eines Tages, dann
+        // über _gsToxInfo / gsIstEssbar / _gsArtAnzeige — sonst steht in der Datei „ungiftig", wo niemand etwas geprüft hat.
+        const ex = [window.gsExportPlantsCSV, window.gsExportDiaryCSV, window.gsExportMesswerteCSV].filter(x => typeof x === 'function');
+        ex.forEach(x => { const q = String(x); if (/\.tox\b|\.edible\b/.test(q) && !/_gsToxInfo\(|gsIstEssbar\(|_gsArtAnzeige\(/.test(q)) f.push('ein Export liest tox/edible roh: ' + (q.match(/function\s*([\w$]*)/) || [])[1]); });
+        if (!ex.length) f.push('Aufbau: keinen CSV-Export gefunden');
+        return f.length ? { ok: false, warum: f.join(' · ') }
+          : { ok: true, info: eigene.length + ' eigene: keine in „Essbare“, keine in „Giftige“ ohne Warnung ab 4 · Eingrenzen über _gsToxInfo · ' + ex.length + ' Exporte ohne Giftstufe' };
+      }));
+
       // S2-10 · Kontowechsel OHNE Neuladen: A hat Suchindex, Linas Namen und die Zaehler bei Laenge n0 gebaut; B bringt genau so
       // viele eigene Arten mit (eine ohne Binomen, damit die Zahl der Arten sich unterscheidet). Ohne _gsArtenListeNeu galten
       // alle drei Speicher weiter — sie fragen nur die Laenge.
@@ -6879,8 +6948,8 @@ const FAELLE = [
         if (localStorage.getItem('gs_confirmed_species') !== null) f.push('gs_confirmed_species überlebt das Abmelden');
         return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: st.entfernt + ' herausgenommen · Suche leer · Steckbriefe bleiben auf dem Gerät, bestätigte Scans gehen' };
       });
-      fall(namen[9], aus);
-      fall(namen[10], wech);
+      fall(namen[11], aus);
+      fall(namen[12], wech);
       await p3.close(); p3 = null;
     } catch (e) {
       for (let i = extra - 1; i < namen.length - 1; i++) fall(namen[i], { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] });
@@ -6937,12 +7006,14 @@ const FAELLE = [
         }
       });
       if (ziehungen < 9) f.push('nur ' + ziehungen + ' Ziehungen gefunden — die Suche greift nicht mehr');
-      [['gsSyncUserDataOnLogin', "gsEigeneArtenLaden('anmelden')"], ['gsClearUserDataKeys', "gsEigeneArtenLaden('abmelden'"], ['gsArtenNachgeladen', "gsEigeneArtenLaden('nachgeladen')"]].forEach(([w, s]) => {
+      const HAKEN = [['gsSyncUserDataOnLogin', "gsEigeneArtenLaden('anmelden')"], ['gsClearUserDataKeys', "gsEigeneArtenLaden('abmelden'"], ['gsArtenNachgeladen', "gsEigeneArtenLaden('nachgeladen')"],
+        ['gsSnapshotRestore', "gsEigeneArtenLaden('wiederhergestellt')"], ['gsScanHistDelete', "gsEigeneArtenLaden('geloescht')"], ['gsScanHistDeleteAll', "gsEigeneArtenLaden('geloescht')"]];
+      HAKEN.forEach(([w, s]) => {
         const r = fn(w);
         if (!r || r.indexOf(s) < 0) f.push(w + ' ruft ' + s + ' nicht');
       });
       if (!/\ntry \{ if \(typeof gsEigeneArtenLaden === 'function'\) gsEigeneArtenLaden\('start'\); \} catch \(_\) \{\}\n\s*<\/script>/.test(q)) f.push('der Lauf beim Start steht nicht am Ende des Hauptskripts');
-      fall(namen[11], f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: gefunden.size + ' Zwischenspeicher gefunden, ' + (gefunden.size - Object.keys(OHNE).length) + ' geleert, ' + Object.keys(OHNE).length + ' mit Grund ausgenommen · zwei Schreiber über den Lader · drei Haken · ' + ziehungen + ' Quiz-Ziehungen mit _gsQuizArt' });
+      fall(namen[13], f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: gefunden.size + ' Zwischenspeicher gefunden, ' + (gefunden.size - Object.keys(OHNE).length) + ' geleert, ' + Object.keys(OHNE).length + ' mit Grund ausgenommen · zwei Schreiber über den Lader · ' + HAKEN.length + ' Haken · ' + ziehungen + ' Quiz-Ziehungen mit _gsQuizArt' });
     }
   }
   console.log('  ---');

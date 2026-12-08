@@ -18363,6 +18363,11 @@ window._gsArtGruppe = _gsArtGruppe;
 window._gsNormLatVoll = _gsNormLatVoll;
 window._gsHatQualifier = _gsHatQualifier;
 
+// S2 (08.12.2026): eine EIGENE Art (Scan, KI-Steckbrief — `_eigen`) steht in der Artenliste und wird gefunden, ist aber
+// kein EINTRAG der Liste. Der Abgleich eines Scans kennt sie nicht: sonst bestaetigte ein frueherer Scan der KI den naechsten
+// („in DB" im Verlauf, „📖 Vollständiger Eintrag", ein Foto-Beitrag mit einer Kennung, die der Server nicht kennt, die Felder
+// der eigenen Art beim Wechsel auf eine Alternative) — und ein Art-Vorschlag ginge nie hinaus (gsScanPersistToCloud fragt hier).
+function _gsListenEintrag(sp) { return !!sp && !sp._eigen; }
 function gsMatchScanToDb(name, latin) {
   if (!DB || !Array.isArray(DB) || (!name && !latin)) return null;
   var n = String(name||'').toLowerCase().trim();
@@ -18373,7 +18378,7 @@ function gsMatchScanToDb(name, latin) {
   try {
     if (window.GS_SYNONYMS && typeof _gsSearchNorm === 'function') {
       var _syn = _gsSynZiele(window.GS_SYNONYMS[_gsSearchNorm(name)]);
-      if (_syn.length) { hit = _gsVorsichtigste(DB.filter(function(sp){ return sp && sp.lat && _syn.some(function(z){ return _gsSearchNorm(sp.lat).indexOf(z) >= 0; }); })); if (hit) return _gsVorsichtigste(_gsArtGruppe(hit, latin)); }
+      if (_syn.length) { hit = _gsVorsichtigste(DB.filter(function(sp){ return _gsListenEintrag(sp) && sp.lat && _syn.some(function(z){ return _gsSearchNorm(sp.lat).indexOf(z) >= 0; }); })); if (hit) return _gsVorsichtigste(_gsArtGruppe(hit, latin)); }
     }
   } catch(_){}
   // ══ v32.43 · LATEIN VOR DEUTSCH ═══════════════════════════════════
@@ -18395,7 +18400,7 @@ function gsMatchScanToDb(name, latin) {
   //
   // 1) lateinische Gattung+Art (nur wenn beide vorhanden → kein zu unscharfer genus-only-Match)
   if (lat && lat.indexOf(' ') > 0) {
-    var kand = _gsLatIndex()[lat] || [];
+    var kand = (_gsLatIndex()[lat] || []).filter(_gsListenEintrag);   // S2
     if (kand.length) {
       // Mit Qualifier zuerst der exakte Treffer, sonst die Art ohne Unterarten.
       hit = _gsVorsichtigste(_gsArtGruppe(kand[0], latin));
@@ -18403,11 +18408,11 @@ function gsMatchScanToDb(name, latin) {
     }
   }
   // 2) exakter deutscher Name
-  if (n) { hit = _gsVorsichtigste(DB.filter(function(sp){ return sp && sp.name && sp.name.toLowerCase().trim() === n; })); if (hit) return _gsVorsichtigste(_gsArtGruppe(hit, latin)); }
+  if (n) { hit = _gsVorsichtigste(DB.filter(function(sp){ return _gsListenEintrag(sp) && sp.name && sp.name.toLowerCase().trim() === n; })); if (hit) return _gsVorsichtigste(_gsArtGruppe(hit, latin)); }
   // 3) deutsches Namens-Segment exakt (beide Seiten zerlegen, volle normalisierte Tokens)
   if (segs.length) {
     hit = _gsVorsichtigste(DB.filter(function(sp){
-      if (!sp || !sp.name) return false;
+      if (!_gsListenEintrag(sp) || !sp.name) return false;   // S2
       var dbsegs = String(sp.name).split(/[\/,()]+/).map(function(x){ return _gsNorm(x); }).filter(function(x){ return x && x.length>=5; });
       for (var i=0;i<segs.length;i++){ if (dbsegs.indexOf(segs[i])>=0) return true; }
       return false;
@@ -37845,7 +37850,7 @@ function _gsScanArtFinden(res) {
       // ist die eindeutigste Angabe, die eine Bestimmung liefert.
       var lat = String((res && res.latin) || '').toLowerCase().trim();
       if (lat) for (var i = 0; i < DB.length; i++) {
-        if (DB[i] && String(DB[i].lat || '').toLowerCase().trim() === lat) { t = DB[i]; break; }
+        if (_gsListenEintrag(DB[i]) && String(DB[i].lat || '').toLowerCase().trim() === lat) { t = DB[i]; break; }   // S2: eine eigene Art ist kein Eintrag
       }
     }
     if (!t) return null;
@@ -92418,6 +92423,7 @@ async function gsSnapshotRestore(opts){
       if (typeof _gsRezepteNeuLaden === 'function') _gsRezepteNeuLaden();
     } catch(_){}
     try { if (st.state) _gsApplyStateBlob(st.state); } catch(_){}
+    try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('wiederhergestellt'); } catch(_){}   // S2: die bestaetigten Arten kamen eben zurueck
     // Cloud reparieren + UI rendern (die Variablen der Listen setzt _gsListeEinspielen, v33.59)
     try { if (window.gsCloudSync){ gsCloudSync.markDirty('plants'); gsCloudSync.markDirty('garden'); gsCloudSync.markDirty('state'); } } catch(_){}
     try { if (typeof renderFavs === 'function') renderFavs(); } catch(_){}

@@ -450,3 +450,13 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   „steht bis zum Neuladen in der Liste" waere beim naechsten Scan falsch geworden. Was nur
   im Arbeitsspeicher liegt, braucht eine eigene Liste, die der Lader mitliest
   (`_gsEigeneArtMerken`, `scan_check` S2-8).
+- **08.12.2026 (Artenliste)** Was in der Liste STEHT, ist nicht unbedingt ein EINTRAG der
+  Liste. Bei 95 % legt `gsSaveConfirmedScan` die Art eine Zeile vor dem Speichern des Scans
+  hinein, und der Abgleich fand sie als Treffer: kein Art-Vorschlag, „in DB“ im Verlauf, ein
+  Foto-Beitrag zu einer Kennung, die der Server nicht kennt. Wer etwas in die Liste legt, das
+  keine Angabe der Liste ist, sucht jeden Leser, der „steht drin“ als „ist belegt“ liest
+  (`_gsListenEintrag`, `scan_check` S2-13).
+- **08.12.2026 (Pruefstand)** `currentFilter = 'all'` ist eine KATEGORIE — „alle“ ist `''`.
+  Ein Filter-Fall mit `'all'` mass nichts (`_gsPassCat` gab fuer jede Art false) und war gruen;
+  gefunden, weil die Gegenprobe gruen blieb. Wer „der Filter nimmt X nicht“ prueft, prueft im
+  selben Fall „der Filter nimmt Y“.

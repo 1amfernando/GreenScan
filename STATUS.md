@@ -58,22 +58,52 @@ ein eigener Zustand, nie tox 0 und nie ein erfundener Wert.
   den Abgleich vorgemerkt (`markDirty('state')`, wie jeder Schreiber eines STATE_KEYS), und die Sitzung vergisst die Art
   (`_gsEigeneArtVergessen`) — sonst nahm der nächste Lauf eine ungespeicherte wieder auf. Ein KI-Steckbrief derselben Art
   bleibt (eigene Ablage `gs_user_species_db`); ob „Scan löschen“ auch ihn nimmt, ist offen.
+- Scanner: eine eigene Art steht in der Artenliste und wird gefunden, ist aber kein EINTRAG der Liste (`_gsListenEintrag`). Der
+  Abgleich eines Scans (`gsMatchScanToDb` mit allen vier Wegen, dazu der Latein-Rückfall in `_gsScanArtFinden`) kennt sie nicht.
+  Gemessen vorher: bei 95 % läuft `gsSaveConfirmedScan` VOR dem Speichern des Scans, die Art stand also schon in der Liste, als
+  `gsScanPersistToCloud` fragte. Kein Art-Vorschlag ging hinaus (schon vor S2 in derselben Sitzung, mit S2 in jeder späteren).
+  Dazu zeigte der Verlauf „in DB“, die Karte „📖 Vollständiger Eintrag“ und „📸 Dein Foto zur Art beitragen“ mit einer Kennung,
+  die der Server nicht kennt, und die Wahl einer Alternative übernahm die Felder der eigenen Art als Angaben der Liste.
+- Wiederherstellen aus einer Sicherung (`gsSnapshotRestore`) lädt die eigenen Arten neu — die bestätigten kamen eben zurück.
 
-**Prüfstand:** `scan_check` S2-1–S2-12, eine eigene Seite mit Steckbriefen VOR dem Laden. Der Stand wird beim DOMContentLoaded
+**Je Stelle, die tox/edible liest** (Bitte des Koordinators — wie „nicht geprüft“ dort aussieht, mit Fall und Gegenprobe):
+
+| Stelle | Eine eigene Art zeigt dort | Fall | Gegenprobe |
+|---|---|---|---|
+| Detail (`openDetail`) | „❔ Noch nicht geprüft“ und den Kasten „KI-Einschätzung · nicht fachlich geprüft“, nie „Ungiftig“ und nie „✅ Essbar“ (`_unverified`, v30.66/v31.90) | S2-3 | GP29: ohne `_unverified` |
+| Suche: Trefferkarte | ❔ „Noch nicht geprüft“ (`_gsToxInfo`) und die Marke „❔ nicht geprüft“ | S2-3, S2-4 | GP18: null wird 0 · GP19: ohne Marke |
+| Suche: Filter „Essbar“ / „Ungiftig“ | nie darin: essbar ist für eine eigene Art immer nein, und der Filter „Ungiftig“ fragt zuerst `_unverified` | S2-3 | GP30: essbar bleibt die Aussage der KI · GP39: „Ungiftig“ ohne `_unverified` |
+| Suche: Filter „Giftig“ | eine Warnung der KI (im Fall Stufe 3) zählt als giftig, und die Karte nennt sie mit „nicht geprüft“; eine Entwarnung zählt nie als giftig | S2-3, S2-4 | GP3: Warnungen werden null |
+| Eingrenzen ohne Netz | ❔ (`_gsToxInfo`) | S2-14 | GP37: Giftstufe roh |
+| Sammlungen | „Essbare“ nie (essbar ist immer nein); „Giftige“ nur mit einer Warnung der KI ab Stufe 4 | S2-14 | GP30: essbar bleibt die Aussage der KI |
+| Quiz und Üben (jede Ziehung aus der Liste) | keine Frage, keine falsche Antwort, keine Übungskarte (`_gsQuizArt`) | S2-6, S2-11 | GP8, GP9, GP10, GP24 |
+| Lina | die ARTEN-Zeile sagt „Giftigkeit nicht geprüft“ | S2-6 | GP7 |
+| Scanner-Ergebnis | kein Eintrag der Liste: Prüfwerk „steht in keiner unserer Arten“, Essen „nicht prüfbar · kein Eintrag“, Alternative ungeprüft, Art-Vorschlag geht hinaus | S2-13 | GP31–GP34: je ein Weg des Abgleichs |
+| Scan-Verlauf | kein „in DB“ | S2-13 | GP31 |
+| Export und Sicherung | die drei CSV-Exporte (Pflanzen, Tagebuch, Messwerte) tragen keine Giftstufe. Die Backup-Datei trägt keine eigene Art (gelesen, `_gsBackupDaten` Version 16 — kein Fall). Die Sicherung in der Cloud trägt die bestätigten Arten; Wiederherstellen geht durch den Lader | S2-14, S2-11 | GP38: Giftstufe roh im Pflanzen-Export · GP35: Wiederherstellen ohne Lader |
+
+**Prüfstand:** `scan_check` S2-1–S2-14, eine eigene Seite mit Steckbriefen VOR dem Laden. Der Stand wird beim DOMContentLoaded
 gelesen, vor dem Anmelde-Abgleich. Geprüft werden Start, Suche (Name, Binomen, Trefferliste) und „nicht geprüft“ (Karte, Detail,
 Filter). Dazu die Warnung ab Stufe 1, Auszeichnung, fremdes Konto, Herrenloses und Altbestand, Quiz und Lina, „ohne Liste“, der
-volle Speicher, das Löschen im Scan-Verlauf und das Abmelden. Der Kontowechsel läuft bei GLEICHER Länge der Liste und prüft Suchindex, Zähler und drei
-Lina-Listen. Dazu der Quelltext: jeder Längen-Speicher, beide Schreiber, drei Haken und elf Quiz-Ziehungen. `sicherheit_check`
+volle Speicher, das Löschen im Scan-Verlauf, der Scanner (Abgleich, Prüfwerk, Verlauf, Alternative, Art-Vorschlag), Sammlungen,
+Eingrenzen und Export und das Abmelden. Der Kontowechsel läuft bei GLEICHER Länge der Liste und prüft Suchindex, Zähler und drei
+Lina-Listen. Dazu der Quelltext: jeder Längen-Speicher, beide Schreiber, sechs Haken (Anmelden, Abmelden, Nachladen, Wiederherstellen,
+zweimal Löschen) und elf Quiz-Ziehungen. `sicherheit_check`
 91_senken räumt jetzt Speicher UND Liste (sonst holte der nächste Ladelauf die Probe-Art in einen späteren Fall zurück).
 
-**Gegenproben:** 28, jede einzeln rot (Start-Lauf weg · Entwarnung bleibt 0 · Warnungen werden null · jedes Konto gehört · ohne
+**Gegenproben:** 38, jede einzeln rot (Start-Lauf weg · Entwarnung bleibt 0 · Warnungen werden null · jedes Konto gehört · ohne
 Sieb · ohne Dublettensperre · Lina ohne „nicht geprüft“ · `_gsQuizArt` nimmt alles · falsche Antworten im Quiz-Tab und im Üben ·
 ohne Regel 5 · Schreiber und Lader ohne Sitzungsliste · Abmelden und Anmelden ohne Lader · Suchindex, Lina-Namen, Zähler und
 Schutz-Index bleiben stehen · `_gsToxInfo` macht null zu 0 · Karte ohne Marke · Altbestand ohne Stempel · KI-Schreiber am Lader
 vorbei · fällige Übungskarte zu einer eigenen Art · Löschen ohne Lader, ohne `markDirty`, ohne die Sitzung zu vergessen
-· „Alle löschen“ ohne Lader). Gefunden hat der Quelltext-Fall einen Zwischenspeicher, den das Lesen übersehen
+· „Alle löschen“ ohne Lader · Detail ohne `_unverified` · essbar bleibt die Aussage der KI · vier Wege des
+Scanner-Abgleichs · Wiederherstellen ohne Lader · Eingrenzen und Pflanzen-Export lesen die Giftstufe roh · Filter „Ungiftig“ ohne
+`_unverified`). Gefunden hat der Quelltext-Fall einen Zwischenspeicher, den das Lesen übersehen
 hatte (`_gsSchutzIndex`). Und der Kontowechsel-Fall war zuerst blind für Linas Namenslisten: er prüft sie jetzt direkt. Der
-Lösch-Fall fand beim ersten Lauf eine Art, die nur in der Sitzung stand (voller Speicher) und „Alle Scans löschen“ überlebte.
+Lösch-Fall fand beim ersten Lauf eine Art, die nur in der Sitzung stand (voller Speicher) und „Alle Scans löschen“ überlebte. Und der
+Filter-Teil von S2-3 mass zuerst nichts: er setzte `currentFilter = 'all'`, die App kennt für „alle“ nur `''` und las `'all'`
+als Kategorie — `_gsPassCat` gab für jede Art false. Gefunden hat es GP39, die grün blieb; jetzt mit Gegenrichtung (ein
+geprüfter, essbarer und ungiftiger Eintrag muss durch beide Filter).
 
 **Offen:** brett:2026-11-19-e3ad — die übrigen sieben Schlüssel ohne Speicherliste; S1 (Belege statt KI-Text) und S3 (Bilder in
 Listen, wartet auf Fernando) aus demselben Auftrag stehen in `docs/HAUPTFUNKTIONEN.md` (Suche 13).
