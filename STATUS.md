@@ -50,6 +50,12 @@ Installation — ein roter Prüfstand nimmt dem nächsten Lauf den Speicher nich
 > `austausch_check` mit 6,5 min. **Ein Abbruch an der Zeitgrenze ist kein Rot** — wer ihn sieht, liest die Dauer je
 > Prüfstand im Protokoll (`##### name … EXIT=`), bevor er etwas repariert.
 
+> **Nachtrag 08.12.2026: „Sparsam arbeiten“ steht im Kopf von `CLAUDE.md`, in `docs/memory/08-arbeitsweise.md`
+> und in `AGENTS.md`** (Auftrag von Fernando: dieselbe Anweisung für alle KIs und Agenten). Anlass gemessen: die
+> zwei geplanten Läufe vom 07. und 08.12. endeten nach drei Sekunden am Nutzungslimit. Die laufenden Sitzungen
+> haben die Regel als Nachricht bekommen, die zwei geplanten Aufgaben in ihrem Auftrag; für neue Sitzungen gilt
+> sie aus dem Repo erst nach dem Merge.
+
 **Offen:** brett:2026-11-18-cf93 (schliesst sich erst mit zwei gemessenen CI-Läufen am PR: einer ohne, einer mit Speicher), brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen)
 **Nicht geprüft:** ob `actions/cache` in der CI trifft und wie viel Zeit es spart (erst der Lauf am PR); ein Fork-PR; die Unversehrtheit der Browser im Speicher (keine signierte Liste); der Wächter auf `main` (läuft erst nach dem Merge)
 

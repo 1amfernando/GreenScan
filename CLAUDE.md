@@ -12,6 +12,24 @@
 > Stellen — `robust_check` „Memory" prueft, dass jeder dort genannte
 > Funktionsname im Quelltext existiert.
 
+> **Sparsam arbeiten — gilt für jede Sitzung und jeden Agenten** (Fernando, 08.12.2026). Am 07. und
+> 08.12. brachen die zwei geplanten Läufe nach drei Sekunden ab: Nutzungslimit erreicht. Jeder Aufruf,
+> den eine Sitzung spart, bleibt für die Arbeit einer anderen übrig. Darum:
+> 1. **Bündeln:** unabhängige Befehle in EINEM Aufruf; gezielt lesen (`grep -n`, `sed -n`), nie
+>    `index.html` oder diese Datei ganz.
+> 2. **Unteragenten und Workflows nur für Arbeit, die wirklich breit und parallel ist** — nie für eine
+>    Prüfung aus drei Befehlen, nie „zur Sicherheit“ eine zweite Meinung.
+> 3. **Lokal die Prüfstände, die die Änderung berühren;** die volle Suite beim Bump (die Läufe danach,
+>    §4d) und bei Änderungen über viele Bereiche — alle fährt die CI ohnehin an jedem PR.
+> 4. **Warten statt abfragen:** kein Polling; ein Kontroll-Termin höchstens alle vier Stunden, nach drei
+>    leeren hintereinander aufhören.
+> 5. **Gegnerische Prüfung mit Schutzziel (§5):** eine Runde; eine weitere nur, wenn die vorige etwas an
+>    der Sicherheitslinie gefunden hat.
+> 6. **Kurz berichten:** Ergebnis, Offenes, was Fernando entscheiden muss — nichts doppelt.
+> 7. **Andere Sitzungen nur anschreiben, wenn sie etwas tun müssen;** keine Antwort, die nur „gelesen“ sagt.
+>
+> **Sparsam heisst nicht ungeprüft:** was behauptet wird, ist gemessen — nur nicht zweimal.
+
 ## 1 · Was ist GreenScan?
 
 Schweizer PWA für Naturbestimmung — **3'331 Arten in 4'532 Einträgen**

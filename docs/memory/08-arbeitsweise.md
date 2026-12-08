@@ -5,6 +5,16 @@ Version, gross genug fuer einen Pruefstand-Fall. So geht eine Scheibe, in der
 Reihenfolge, in der sie gegangen wird. Keine Stufe wird uebersprungen; jede
 hat eine Ausgabe, die man vorzeigen kann.
 
+## Sparsam arbeiten — fuer jede Sitzung und jeden Agenten (Fernando, 08.12.2026)
+
+Am 07. und 08.12. brachen zwei geplante Laeufe am Nutzungslimit ab. Darum: unabhaengige Befehle in
+EINEM Aufruf buendeln und gezielt lesen; Unteragenten und Workflows nur fuer wirklich breite, parallele
+Arbeit; lokal die betroffenen Pruefstaende, die volle Suite beim Bump und bei breiten Aenderungen (alle
+faehrt die CI an jedem PR); kein Polling, Kontroll-Termine hoechstens alle vier Stunden, nach drei
+leeren aufhoeren; eine gegnerische Runde mit Schutzziel, eine weitere nur bei einem Fund an der
+Sicherheitslinie; kurz berichten; andere Sitzungen nur anschreiben, wenn sie etwas tun muessen.
+**Sparsam heisst nicht ungeprueft** — gemessen wird weiter, nur nicht zweimal. (CLAUDE.md, Kopf.)
+
 ## 0 · Vor dem ersten Edit
 
 ```
