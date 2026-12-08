@@ -340,6 +340,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Bild und Text aus EINER Anfrage (`_gsWikiHolen`), erst beim Öffnen, kein neuer Host. „Aus meiner Artenliste entfernen“ fragt
     zuerst und nimmt nur, was dieser Person gehört. 26 Gegenproben, jede einzeln rot. Offen: die Cloud-Zeile in `user_species`
     beim Entfernen (kein Weg zum Löschen, keine DELETE-Policy in der Momentaufnahme).
+    Nachtrag nach den Lesefunden (F1, F2, WK-1): eine Warnung, die mit „Kein…“ beginnt, bleibt oben (nur eine exakte Entwarnung
+    wandert, `gsWarnungLeer`); der Gattungssatz sagt nie „keine davon giftig“ (Stufe 1 genannt, sonst nur die Zahl); ein Rumpf von
+    Wikipedia, der nie endet, hält das nächste Öffnen nicht mehr fest.
 
 ## Offen — Home
 
