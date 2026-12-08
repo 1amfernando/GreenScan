@@ -110,6 +110,33 @@ function zahlenPruefen(w, liste) {
   return { fehler: f, stellen };
 }
 
+// ── Eine Markdown-Tabelle endet an der ersten Leerzeile. Ein RISS ist ein Block aus |-Zeilen OHNE
+// Trennzeile (|---|) an zweiter Stelle, dessen erste Zeile eine ganze Tabellenzeile ist (beginnt und
+// endet mit |, mindestens zwei Zellen): der Rest einer Tabelle, in die jemand einen Absatz gesetzt hat.
+// Gemessen 08.12.2026 (kia, Z2): docs/SPEICHER-V2.md §3 — die Scheiben 6–9 standen als Fliesstext da.
+// Ein Zaun schliesst nur mit demselben Zeichen in mindestens derselben Laenge (vier Backticks um drei).
+// NICHT gesehen (gebaut gemessen, kommt heute in keinem der Dokumente vor): Restzeilen ohne Schluss-Strich,
+// Tabellen in Zitatbloecken, Tabellen ohne fuehrenden Strich, einspaltige Tabellen. Und eine einzelne
+// Prosa-Zeile der Form „| x | y |“ oder eingerueckter Code mit |-Zeilen wuerde gemeldet, ohne ein Riss zu sein.
+function tabellenRisse(text) {
+  const z = String(text).split('\n'), risse = [];
+  const tz = (s) => /^\s*\|/.test(s);
+  const trenn = (s) => /^\s*\|\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(s);
+  const zellen = (s) => { let t = s.trim().replace(/\\\|/g, '\u0000'); if (t[0] === '|') t = t.slice(1); if (t.slice(-1) === '|') t = t.slice(0, -1); return t.split('|').length; };
+  const ganz = (s) => { const t = s.trim(); return t.length > 2 && t[0] === '|' && t.slice(-1) === '|' && zellen(t) >= 2; };
+  let zaun = '', tabellen = 0;
+  for (let i = 0; i < z.length; i++) {
+    const zm = z[i].match(/^\s*(`{3,}|~{3,})(.*)$/);
+    if (zm) { if (!zaun) zaun = zm[1]; else if (zm[1][0] === zaun[0] && zm[1].length >= zaun.length && !zm[2].trim()) zaun = ''; continue; }
+    if (zaun || !tz(z[i])) continue;
+    let j = i; while (j + 1 < z.length && tz(z[j + 1])) j++;
+    if (j > i && trenn(z[i + 1])) tabellen++;
+    else if (ganz(z[i])) risse.push({ von: i + 1, bis: j + 1, anfang: z[i].trim().slice(0, 60) });
+    i = j;
+  }
+  return { risse, tabellen };
+}
+
 const FAELLE = [
   {
     name: 'A1 · Das Brett · es gibt Eintraege; jeder ist lesbar, traegt die Pflichtfelder seiner Art, heisst wie seine id, zeigt mit jedem Bezug auf einen vorhandenen Eintrag der richtigen Art — und nichts darin sieht aus wie ein Geheimnis',
@@ -253,6 +280,36 @@ const FAELLE = [
       } catch (e) { f.push('laesst sich nicht uebersetzen: ' + String(e.message).split('\n')[0]); }
       if (f.length) return { ok: false, warum: [...new Set(f)].join(' · ') };
       return { ok: true, info: rel + ' · ' + meta.phases.length + ' Phasen: ' + meta.phases.map(p => p.title).join(' → ') };
+    },
+  },
+  {
+    name: 'B4 · Tabellen · in keinem Dokument, das eine Sitzung der naechsten hinterlaesst, ist eine Markdown-Tabelle zerrissen (ein Absatz oder eine Leerzeile zwischen zwei Zeilen derselben Tabelle) — und die Regel sieht gebaute Risse',
+    lauf: () => {
+      const K = '| # | Scheibe |\n|---|---|\n', blind = [];
+      const soll = (name, text, n) => { const r = tabellenRisse(text).risse.length; if (r !== n) blind.push(name + ': ' + r + ' statt ' + n); };
+      soll('ganze Tabelle', 'Text\n\n' + K + '| 1 | a |\n| 2 | b |\n\nText', 0);
+      soll('Absatz NACH der Tabelle', K + '| 1 | a |\n| 2 | b |\n\n**Stand:** Text\n\n### Weiter', 0);
+      soll('Absatz mitten in der Tabelle', K + '| 1 | a |\n\n**Stand:** Text\n| 2 | b |\n| 3 | c |\n', 1);
+      soll('Leerzeile mitten in der Tabelle', K + '| 1 | a |\n\n| 2 | b |\n', 1);
+      soll('Zitat mitten in der Tabelle', K + '| 1 | a |\n> Hinweis\n| 2 | b |\n', 1);
+      soll('zwei Tabellen, jede mit Kopf', K + '| 1 | a |\n\n' + K + '| 2 | b |\n', 0);
+      soll('eingerueckte Tabelle in einer Liste', '- Punkt\n  | a | b |\n  |---|---|\n  | 1 | 2 |\n', 0);
+      soll('|-Zeilen im Code-Block', '```\n| 1 | a |\n| 2 | b |\n```\n', 0);
+      soll('SQL-Fortsetzung „|| count(*)“ am Zeilenanfang', 'Text `select a\n|| count(*) … group by 1` ist kein SQL\n', 0);
+      soll('kurze Trennzeile |-|-|', '| a | b |\n|-|-|\n| 1 | 2 |\n', 0);
+      soll('vier Backticks um drei, Riss dahinter', '````\n```\n| 1 | a |\n```\n````\n\n' + K + '| 1 | a |\n\nAbsatz\n| 2 | b |\n', 1);
+      soll('~~~ mit ``` innen, Riss dahinter', '~~~\n```\n| 1 | a |\n~~~\n\n' + K + '| 1 | a |\n\n| 2 | b |\n', 1);
+      if (blind.length) return { ok: false, warum: 'die Regel selbst stimmt nicht: ' + blind.join(' · ') };
+      const dateien = ['STATUS.md', 'ROADMAP.md', 'CLAUDE.md', 'AGENTS.md', 'README.md'].concat(
+        ['docs', 'docs/memory', 'docs/austausch'].reduce((l, d) => l.concat(gibt(d) ? fs.readdirSync(path.join(WURZEL, d)).filter(n => /\.md$/.test(n)).map(n => d + '/' + n) : []), [])).filter(d => gibt(d));
+      const f = []; let tabellen = 0;
+      for (const d of dateien) {
+        const r = tabellenRisse(lies(d)); tabellen += r.tabellen;
+        for (const x of r.risse) f.push(d + ':' + x.von + (x.bis > x.von ? '–' + x.bis : '') + ' — ' + (x.bis - x.von + 1) + ' Tabellenzeile(n) ohne Kopf („' + x.anfang + '…“): davor steht eine Leerzeile oder ein Absatz MITTEN in der Tabelle — der Absatz gehoert hinter ihre letzte Zeile');
+      }
+      if (tabellen < 50) return { ok: false, warum: 'nur ' + tabellen + ' Tabellen in ' + dateien.length + ' Dokumenten gefunden — die Suche sieht offenbar nichts' };
+      if (f.length) return { ok: false, warum: f.slice(0, 5).join(' · ') + (f.length > 5 ? ' · +' + (f.length - 5) + ' weitere' : '') };
+      return { ok: true, info: tabellen + ' Tabellen in ' + dateien.length + ' Dokumenten, keine zerrissen · Regel gegen 12 gebaute Texte (5 Risse, 7 gute Formen)' };
     },
   },
   {

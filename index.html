@@ -5203,7 +5203,6 @@ window._gsArtenFehlstart = function () {
             <option value="stk">Stk</option>
             <option value="bund">Bund</option>
             <option value="l">l</option>
-            <option value="tasse">Tasse</option>
           </select>
         </div>
       </div>
@@ -11392,7 +11391,7 @@ function openErnteTracking() {
     var totalKg = 0, totalStueck = 0;
     
     filtered.forEach(function(e) {
-      var unit = gsErnteUnitDb(e.unit); // v29.07: legacy 'Stück'/'Bund' + neue 'stk'/'bund' robust
+      var unit = gsErnteUnitBekannt(e.unit) ? gsErnteUnitDb(e.unit) : ''; // v29.07: legacy 'Stück'/'Bund' + neue 'stk'/'bund' robust · (kia): eine unbekannte Einheit zaehlt weder als kg noch als Stueck
       var qty = parseFloat(e.menge) || 0;
       var key = (e.pflanze || '').toLowerCase();
       if (!byPlant[key]) byPlant[key] = { name: e.pflanze, kg:0, stueck:0, count:0, emoji:e.emoji||'🧺', entries:[] };
@@ -11687,8 +11686,12 @@ function gsErnteUnitDb(u){
   if (x==='kg'||x==='g'||x==='ml'||x==='l') return x;
   return (['g','kg','stk','bund','ml','l'].indexOf(x)>=0) ? x : 'kg';
 }
-function gsErnteUnitLabel(u){ var m={kg:'kg',g:'g',stk:'Stück',bund:'Bund',ml:'ml',l:'l'}; return m[gsErnteUnitDb(u)] || 'kg'; }
-window.gsErnteUnitDb = gsErnteUnitDb; window.gsErnteUnitLabel = gsErnteUnitLabel;
+// (kia) Brett 3b9c: eine Einheit, die diese Liste nicht kennt, ist NICHT kg. Bis hierher zeigte die Liste
+// „2 kg“ fuer einen Eintrag mit unit „tasse“ (das Pflanzen-Ernteformular bot sie an), und die Jahresauswertung
+// zaehlte 2 kg dazu. Leer bleibt kg (Altbestand ohne Einheit — so lesen es auch das Widget und der Abgleich).
+function gsErnteUnitBekannt(u){ var x = String(u==null?'':u).toLowerCase().trim(); return x===''||x==='stück'||x==='stueck'||x==='stk.'||['g','kg','stk','bund','ml','l'].indexOf(x)>=0; }
+function gsErnteUnitLabel(u){ var m={kg:'kg',g:'g',stk:'Stück',bund:'Bund',ml:'ml',l:'l'}; if (!gsErnteUnitBekannt(u)) return (typeof u === 'string' || typeof u === 'number') ? String(u).trim().slice(0,16) : '?'; return m[gsErnteUnitDb(u)] || 'kg'; }
+window.gsErnteUnitDb = gsErnteUnitDb; window.gsErnteUnitLabel = gsErnteUnitLabel; window.gsErnteUnitBekannt = gsErnteUnitBekannt;
 
 function gsErnteAdd() {
   if (gsAsyncLock('ernteAdd', 600)) return; // v26.57: Double-Submit-Schutz
