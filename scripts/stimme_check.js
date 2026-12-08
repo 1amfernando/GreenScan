@@ -1,4 +1,4 @@
-// scripts/stimme_check.js — spricht die Pflanze, was ihre Messwerte hergeben? (v33.98, erste Scheibe)
+// scripts/stimme_check.js — spricht die Pflanze, was ihre Messwerte hergeben? (erste Scheibe)
 // Liest die ECHTEN Funktionen aus index.html (kein Nachbau) und fuehrt die reine Rechnung aus:
 // gsStimmeUrteil (Zustand aus verletzten Regeln) und _gsStimmeSatz (Satz je Zustand).
 // Gegenproben: ohne Sensor nie „gut"; eine unbekannte Messgroesse nie „gut"; Wasser vor Licht.

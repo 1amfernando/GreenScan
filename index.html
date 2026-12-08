@@ -42597,7 +42597,7 @@ function openPlantDiary(plantId) {
       '<div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;'+(heroHtml?'background:var(--card);':'')+'">'+
         '<div style="flex:1;min-width:0;"><div style="font-size:var(--fs-lg);font-weight:800;color:var(--text);">📓 Tagebuch'+(heroHtml?'':' · '+(typeof escHtml==='function'?escHtml(p.name):p.name))+'</div>'+
         '<div style="font-size:var(--fs-sm);color:var(--muted);">'+entries.length+' Einträge</div></div>'+
-        // v33.98: Die Pflanze spricht (erste Scheibe)
+        // Die Pflanze spricht (erste Scheibe)
         '<button onclick="gsPflanzenStimmeOeffnen(\''+_gsOcStr(plantId)+'\')" title="Was sagt die Pflanze?" style="background:var(--surface2);color:var(--text);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:6px 10px;font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;flex-shrink:0;">🗣️ Stimme</button>'+
         // v25.22: Foto-Verlauf-Trigger
         '<button onclick="gsOpenPhotoTimeline(\''+_gsOcStr(plantId)+'\')" title="Foto-Verlauf-Slider" style="background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;border:none;border-radius:var(--r-sm);padding:6px 10px;font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;flex-shrink:0;">📸 Verlauf</button>'+
@@ -90425,7 +90425,7 @@ var GS_KEEP_PREFIXES = ['gs_perm_'];
 
 // v23.74: User-Data-Keys-Liste zentral (Login + Logout teilen sie)
 var GS_USER_KEYS = [
-  'gs_pflanzen_stimme',   // v33.98: Verlauf der Pflanzen-Stimme (je Pflanze, lokal)
+  'gs_pflanzen_stimme',   // Verlauf der Pflanzen-Stimme (je Pflanze, lokal)
   'gs__probe',   // v33.58: Probe-Schluessel des fruehen Speicher-Blocks (schreiben, sofort entfernen). Traegt nie Daten;
                  // steht hier, weil storage_check jeden Schluessel verlangt, der im Quelltext geschrieben wird.
   'gs_user_role','gs_is_admin', // v30.35 SECURITY: Rollen-Cache pro User (Stale-Role-Leak auf geteiltem Gerät)

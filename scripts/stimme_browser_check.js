@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// stimme_browser_check.js — spricht die Pflanze im echten Browser, was ihre Messwerte hergeben? (v33.98)
+// stimme_browser_check.js — spricht die Pflanze im echten Browser, was ihre Messwerte hergeben?
 // Lauf: node scripts/stimme_browser_check.js
 // Stellt die App mit Beispieldaten her, legt Geraete und Regeln ueber die echten Funktionen an,
 // oeffnet das Pflanzentagebuch, drueckt den Knopf „Stimme" und liest, was die Pflanze sagt.
