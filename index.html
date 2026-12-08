@@ -22852,25 +22852,76 @@ var _wCache={}, _wMeta={};
 // die Antwort ist fremde Eingabe; (2) ein NETZFEHLER wird nicht als „kein Bild" gemerkt (bis
 // v33.69 tat er das: wer ohne Empfang eine Art öffnete, sah sie bis zum Neuladen ohne Bild).
 // Gemerkt wird nur, was Wikipedia selbst sagt: kein Artikel (404) oder kein Bild.
+// S1 (08.12.2026): Wikipedia wird an EINER Stelle gefragt — `_gsWikiHolen(lat)` liest aus derselben Antwort das Bild UND den
+// Kurztext; `_gsWikiBildHolen` ist seine Bild-Sicht mit dem Vertrag von vorher ({src, seite, datei} oder null). Ein Detail,
+// das Bild und Text braucht, fragt so EINMAL: eine laufende Anfrage wird geteilt (`_wLaufend`, je Binomen, nach dem Ende
+// weg). Gemerkt wird nur im Arbeitsspeicher und am Ort von vorher: das Bild in `_wCache`, die Auskunft in `_wMeta[lat].info`
+// — sie gilt nur, solange `_wCache[lat]` steht. Wer `_wCache` leert, bekommt also beim naechsten Mal eine frische Antwort,
+// auch fuer den Text (ein zweiter Speicher daneben haette eine alte Auskunft weitergegeben). Ein Netzfehler wird nicht
+// gemerkt. Der Text gilt nur, wenn der Artikel GENAU dieses Binomen ist (Titel gleich — eine Weiterleitung auf einen anderen
+// Titel zaehlt nicht, eine Begriffsklaerung auch nicht): die Antwort ist fremde Eingabe.
+var _wLaufend = {};
+function _gsWikiName(lat) { return String(lat || '').trim().split(' ').slice(0, 2).join(' '); }
+function _gsWikiAuswerten(d, name) {
+  var src = (d && d.thumbnail && typeof d.thumbnail.source === 'string') ? d.thumbnail.source.replace(/\/\d+px-/, '/400px-') : null;
+  if (src && src.indexOf('https://upload.wikimedia.org/') !== 0) src = null;
+  var norm = function (x) { return String(x == null ? '' : x).replace(/<[^>]*>/g, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); };
+  var titel = (d && typeof d.title === 'string') ? d.title : '';
+  var titelN = (d && d.titles && typeof d.titles.normalized === 'string') ? d.titles.normalized : titel;
+  var typ = (d && typeof d.type === 'string') ? d.type : '';
+  var info = { zustand: '', bin: name, bild: src, text: '', seite: _gsWikiSeite(d),
+    titel: String(titelN || titel || '').replace(/<[^>]*>/g, '').replace(/[<>"`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) };
+  if (name.indexOf(' ') < 0) info.zustand = 'kein_binomen';
+  else if (typ === 'disambiguation') info.zustand = 'begriffsklaerung';
+  else if (norm(titel) !== norm(name) && norm(titelN) !== norm(name)) info.zustand = 'anderer_titel';
+  else {
+    var t = (typ === 'standard' && typeof d.extract === 'string') ? _gsKbText(d.extract).replace(/\s+/g, ' ').trim() : '';
+    if (t.length > 1200) t = t.slice(0, 1200).replace(/\s+\S*$/, '') + ' …';
+    info.text = t;
+    info.zustand = t ? 'text' : 'ohne_text';
+  }
+  return info;
+}
+// Eine Anfrage je Binomen, geteilt, solange sie laeuft. Merkt nichts — das tut jeder Aufrufer fuer SEINEN Schluessel.
+function _gsWikiAbruf(name) {
+  if (_wLaufend[name]) return _wLaufend[name];
+  var p = (window._gsFetch || fetch)('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(name), {}, 8000)
+    .then(function (r) {
+      if (!r || !r.ok) return (r && r.status === 404) ? { zustand: 'kein_artikel', bin: name, bild: null, text: '', titel: '', seite: null } : null;
+      return r.json().then(function (d) { return _gsWikiAuswerten(d, name); });
+    })
+    .catch(function () { return null; })
+    .then(function (w) {
+      delete _wLaufend[name];
+      return w || { zustand: 'fehler', bin: name, bild: null, text: '', titel: '', seite: null };
+    });
+  _wLaufend[name] = p;
+  return p;
+}
+function _gsWikiHolen(lat) {
+  lat = String(lat || '').trim();
+  var name = _gsWikiName(lat);
+  if (!name) return Promise.resolve(null);
+  var m = _wMeta[lat];
+  if (_wCache[lat] && m && m.info) return Promise.resolve(m.info);
+  return _gsWikiAbruf(name).then(function (w) {
+    if (w && w.zustand !== 'fehler') {   // ein Netzfehler ist kein „kein Bild“ (v33.69) und keine Auskunft
+      _wCache[lat] = (w.zustand !== 'kein_artikel' && w.bild) ? w.bild : 'none';
+      _wMeta[lat] = { seite: w.seite || null, datei: w.bild ? _gsWikiDateiSeite(w.bild) : null, info: w };
+    }
+    return w;
+  });
+}
+window._gsWikiHolen = _gsWikiHolen;
 function _gsWikiBildHolen(lat){
   lat = String(lat || '').trim();
   if (!lat || _wCache[lat] === 'none') return Promise.resolve(null);
   if (_wCache[lat]) { var m0 = _wMeta[lat] || {}; return Promise.resolve({ src: _wCache[lat], seite: m0.seite || null, datei: m0.datei || null }); }
-  var name = lat.split(' ').slice(0, 2).join(' ');
-  return (window._gsFetch || fetch)('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(name), {}, 8000)
-    .then(function (r) {
-      if (!r || !r.ok) { if (r && r.status === 404) _wCache[lat] = 'none'; return null; }
-      return r.json().then(function (d) {
-        var src = (d && d.thumbnail && typeof d.thumbnail.source === 'string') ? d.thumbnail.source.replace(/\/\d+px-/, '/400px-') : null;
-        if (src && src.indexOf('https://upload.wikimedia.org/') !== 0) src = null;
-        _wCache[lat] = src || 'none';
-        if (!src) return null;
-        var meta = { seite: _gsWikiSeite(d), datei: _gsWikiDateiSeite(src) };
-        _wMeta[lat] = meta;
-        return { src: src, seite: meta.seite, datei: meta.datei };
-      });
-    })
-    .catch(function () { return null; });
+  return _gsWikiHolen(lat).then(function (w) {
+    if (!w || w.zustand === 'fehler' || w.zustand === 'kein_artikel' || !w.bild) return null;
+    var m = _wMeta[lat] || {};
+    return { src: w.bild, seite: m.seite || null, datei: m.datei || null };
+  });
 }
 // Die Artikelseite aus der Antwort — nur eine Adresse auf en.wikipedia.org, sonst null.
 function _gsWikiSeite(d) {
@@ -26452,6 +26503,10 @@ function _gsArtenListeNeu() {
   try { _gsLinaGiftCache = null; _gsLinaGiftCacheN = -1; } catch (_) {}
   try { window._lastSearchResults = null; } catch (_) {}   // „weitere laden" zeichnete sonst Karten der alten Liste
 }
+// S1 (08.12.2026): Felder, die eine KI ueber eine Art SCHRIEB (nicht auf dem Foto sah). Bei einer eigenen Art stehen sie in
+// `ki_alt` und nur zugeklappt im Detail — nie als Angabe der Liste (Suche, Filter „Heilpflanze“, Offline-Chat, Lichtmesser).
+var GS_KI_TEXTFELDER = ['desc', 'habitat', 'season', 'uses', 'tips', 'conservation', 'hardiness', 'soilPh', 'waterNeed',
+  'lightMin', 'lightMax', 'lightOpt', 'medicinal'];
 // Ein gespeicherter Eintrag → ein Eintrag der Artenliste (oder null). Dieselbe Form beim Start und beim Speichern.
 function _gsEigeneArt(roh, quelle) {
   if (!roh || typeof roh !== 'object') return null;
@@ -26469,6 +26524,24 @@ function _gsEigeneArt(roh, quelle) {
   a._eigen = quelle;
   var z = Date.parse(roh.scannedAt);
   if (isFinite(z)) a.scannedAt = new Date(z).toISOString();
+  // S1 (08.12.2026): was eine KI ueber die Art SCHRIEB, ist keine Angabe der Artenliste. Es wandert nach `ki_alt` und steht
+  // nur zugeklappt im Detail („Ältere KI-Angaben (nicht geprüft) zeigen“). Gespeichert bleibt es — geloescht wird nichts.
+  // Eine Warnung bleibt oben, solange sie eine ist (_gsWarnungEcht): „Keine bekannten Risiken“ ist eine Entwarnung.
+  var alt = {}, nAlt = 0;
+  GS_KI_TEXTFELDER.forEach(function (k) {
+    if (a[k] != null && a[k] !== '' && a[k] !== false) { alt[k] = a[k]; nAlt++; }
+    delete a[k];
+  });
+  if (a.warning && !_gsWarnungEcht(a.warning)) { alt.warning = a.warning; nAlt++; a.warning = ''; }
+  if (nAlt) a.ki_alt = alt;
+  // Was der Scan BELEGT: wann, wie sicher, unter welchem Namen die KI die Art nannte.
+  var sq = (roh.sourceScan && typeof roh.sourceScan === 'object') ? roh.sourceScan : null;
+  var k0 = Number(sq && sq.confidence != null ? sq.confidence : roh.confidence);
+  a.beleg = {
+    konfidenz: (isFinite(k0) && k0 > 0) ? Math.max(0, Math.min(100, Math.round(k0))) : null,
+    datum: a.scannedAt || null,
+    name: (sq && typeof sq.original_name === 'string') ? sq.original_name.replace(/[\u0000-\u001f\u007f<>]/g, ' ').trim().slice(0, 120) : ''
+  };
   return a;
 }
 window._gsEigeneArt = _gsEigeneArt;
@@ -26555,6 +26628,191 @@ function gsEigeneArtenLaden(anlass, opts) {
   return erg;
 }
 window.gsEigeneArtenLaden = gsEigeneArtenLaden;
+
+// ── S1 (08.12.2026): Belege einer EIGENEN Art ────────────────────────────────────────────────────────────────────────
+// Das Detail einer Art, die du gescannt hast, zeigt statt einer Beschreibung, was sie BELEGT — und woher:
+//   (a) dein Scan: Tag und Sicherheit;
+//   (b) unsere Artenliste: die Gattung aus dem Binomen, GERECHNET (Arten, davon giftig, höchste Stufe) — kein Modell;
+//   (c) Wikipedia: der Kurztext nur, wenn der Artikel genau dieses Binomen ist (gsBelegWikiZeigen, _gsWikiHolen).
+// Dazu, zugeklappt, was eine KI früher über die Art schrieb (ki_alt), und „Aus meiner Artenliste entfernen“. Fremdtext geht
+// durch escHtml (Wikipedia zusätzlich durch _gsKbText); eine Zahl, die die Liste nicht hergibt, steht nicht da.
+function _gsGattungInListe(lat) {
+  var erg = { gattung: '', arten: 0, giftig: 0, hoechste: null };
+  var w = String(lat || '').trim().split(/\s+/);
+  if (w.length < 2 || !/^[A-Z][a-zß-ÿ-]{1,40}$/.test(w[0])) return erg;
+  erg.gattung = w[0];
+  var g = w[0].toLowerCase(), arten = {};
+  (typeof DB !== 'undefined' && Array.isArray(DB) ? DB : []).forEach(function (e) {
+    if (!e || e._eigen || e._community || typeof e.lat !== 'string') return;
+    var ew = e.lat.trim().split(/\s+/);
+    if (ew.length < 2 || ew[0].toLowerCase() !== g) return;
+    var key = ew[0].toLowerCase() + ' ' + ew[1].toLowerCase();
+    var a = (typeof _gsArtAnzeige === 'function' ? _gsArtAnzeige(e) : e) || e;
+    var art = arten[key] || (arten[key] = { giftig: false, tox: null });
+    if (typeof gsIstGiftig === 'function' ? gsIstGiftig(a) : (a.toxic === true || a.tox >= 2)) art.giftig = true;
+    if (typeof a.tox === 'number' && isFinite(a.tox) && (art.tox == null || a.tox > art.tox)) art.tox = a.tox;
+  });
+  Object.keys(arten).forEach(function (k) {
+    erg.arten++;
+    if (arten[k].giftig) erg.giftig++;
+    var t = arten[k].tox;
+    if (typeof t === 'number' && (erg.hoechste == null || t > erg.hoechste)) erg.hoechste = t;
+  });
+  return erg;
+}
+window._gsGattungInListe = _gsGattungInListe;
+function _gsKiAltHtml(sp) {
+  var alt = sp && sp.ki_alt;
+  if (!alt || typeof alt !== 'object') return '';
+  var NAMEN = [['desc', 'Beschreibung'], ['habitat', 'Standort'], ['season', 'Saison'], ['uses', 'Verwendung'], ['tips', 'Tipps'],
+    ['conservation', 'Schutzstatus'], ['hardiness', 'Winterhärte'], ['soilPh', 'Boden-pH'], ['waterNeed', 'Wasserbedarf'],
+    ['lightMin', 'Licht mindestens'], ['lightMax', 'Licht höchstens'], ['lightOpt', 'Licht am besten'], ['medicinal', 'Heilpflanze'],
+    ['warning', 'Warnhinweis']];
+  var zeilen = NAMEN.filter(function (n) { return alt[n[0]] != null && alt[n[0]] !== ''; }).map(function (n) {
+    var wert = n[0] === 'medicinal' ? _gsSatz('ja') : _gsKbText(alt[n[0]]);
+    return '<div style="margin-top:6px;"><b>' + escHtml(_gsSatz(n[1])) + ':</b> ' + escHtml(wert) + '</div>';
+  });
+  if (!zeilen.length) return '';
+  return '<details class="gs-ki-alt" style="margin-top:10px;font-size:var(--fs-sm);color:var(--text2);">' +
+    '<summary style="cursor:pointer;font-weight:700;color:var(--text);">' + escHtml(_gsSatz('Ältere KI-Angaben (nicht geprüft) zeigen')) + '</summary>' +
+    '<div style="margin-top:6px;">' + escHtml(_gsSatz('Diese Texte hat eine KI früher zu dieser Art geschrieben. Niemand hat sie geprüft; sie sind keine Angaben unserer Artenliste.')) + '</div>' +
+    zeilen.join('') + '</details>';
+}
+window._gsKiAltHtml = _gsKiAltHtml;
+function _gsBelegeHtml(sp) {
+  if (!sp || !sp._eigen) return '';
+  var b = (sp.beleg && typeof sp.beleg === 'object') ? sp.beleg : {};
+  var li = function (sym, inhalt) { return '<li style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;"><span aria-hidden="true">' + sym + '</span><div>' + inhalt + '</div></li>'; };
+  var zeilen = [];
+  // (a) dein Scan
+  var datum = '', z = Date.parse(b.datum || sp.scannedAt || '');
+  if (isFinite(z)) { try { datum = new Date(z).toLocaleDateString(gsLocale(), { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { datum = ''; } }
+  var k = (typeof b.konfidenz === 'number') ? b.konfidenz : null;
+  var scanSatz = (datum && k != null) ? _gsSatz('Aus deinem Scan vom {1} · {2} % sicher', datum, k)
+    : datum ? _gsSatz('Aus deinem Scan vom {1}', datum)
+    : (k != null ? _gsSatz('Aus deinem Scan · {1} % sicher', k) : _gsSatz('Aus einem deiner Scans'));
+  zeilen.push(li('📷', escHtml(scanSatz)));
+  // (b) die Gattung in unserer Artenliste — gerechnet
+  var g = _gsGattungInListe(sp.lat);
+  var gSatz;
+  if (!g.gattung) gSatz = escHtml(_gsSatz('Ohne lateinischen Namen lässt sich die Gattung nicht nachsehen.'));
+  else if (!g.arten) gSatz = escHtml(_gsSatz('Die Gattung {1} steht nicht in unserer Artenliste.', g.gattung));
+  else {
+    var t = g.arten === 1
+      ? (g.giftig ? _gsSatz('In unserer Artenliste: Gattung {1} — 1 Art, als giftig geführt (Stufe {2}).', g.gattung, g.hoechste)
+                  : _gsSatz('In unserer Artenliste: Gattung {1} — 1 Art, nicht als giftig geführt.', g.gattung))
+      : (g.giftig ? _gsSatz('In unserer Artenliste: Gattung {1} — {2} Arten, davon {3} giftig (höchste Stufe {4}).', g.gattung, g.arten, g.giftig, g.hoechste)
+                  : _gsSatz('In unserer Artenliste: Gattung {1} — {2} Arten, keine davon als giftig geführt.', g.gattung, g.arten));
+    gSatz = escHtml(t) + ' ' + escHtml(_gsSatz('Über deine Art sagt das nichts Sicheres.')) +
+      ' <button type="button" onclick="gsBelegGattung(\'' + _gsOcStr(g.gattung) + '\')" style="margin-top:4px;padding:5px 10px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);font-weight:700;font-size:var(--fs-sm);cursor:pointer;">' +
+      escHtml(_gsSatz('Gattung zeigen')) + '</button>';
+  }
+  zeilen.push(li('📚', gSatz));
+  // (c) Wikipedia — gefüllt von gsBelegWikiZeigen (erst beim Öffnen)
+  zeilen.push(li('🌐', '<div id="sp-wiki-' + escHtml(sp.id) + '" aria-live="polite">' + escHtml(_gsSatz('Wikipedia wird gefragt …')) + '</div>'));
+  return '<div class="dsec gs-belege" style="margin-bottom:9px;"><h3>' + escHtml(_gsSatz('📒 Belege')) + '</h3>' +
+    '<p style="font-size:var(--fs-sm);color:var(--text2);margin:0 0 4px;">' + escHtml(_gsSatz('Diese Art hast du gescannt. Hier steht, was sie belegt — sie ist nicht fachlich geprüft.')) + '</p>' +
+    '<ul style="list-style:none;padding:0;margin:0;font-size:var(--fs-sm);color:var(--text);">' + zeilen.join('') + '</ul>' +
+    _gsKiAltHtml(sp) +
+    '<button type="button" onclick="gsEigeneArtEntfernen(\'' + _gsOcStr(sp.id) + '\')" style="margin-top:10px;width:100%;padding:9px;background:var(--surface2);color:var(--c-danger-d);border:1px solid var(--border);border-radius:var(--r-md);font-weight:700;font-size:var(--fs-sm);cursor:pointer;">' +
+    escHtml(_gsSatz('🗑️ Aus meiner Artenliste entfernen')) + '</button>' +
+    '</div>';
+}
+window._gsBelegeHtml = _gsBelegeHtml;
+function _gsWikiBelegHtml(w, name) {
+  var z = w && w.zustand;
+  if (z === 'text') {
+    var link = w.seite ? ' · <a href="' + escHtml(w.seite) + '" target="_blank" rel="noopener noreferrer" style="color:var(--g-dark);font-weight:700;">' + escHtml(_gsSatz('Artikel öffnen')) + '</a>' : '';
+    return '<div class="gs-wiki-text" lang="en" style="color:var(--text);line-height:1.5;">' + escHtml(w.text) + '</div>' +
+      '<div class="gs-wiki-quelle" style="margin-top:3px;font-size:var(--fs-xs);color:var(--text2);">' + escHtml(_gsSatz('Text: Wikipedia, CC BY-SA 4.0')) + ' (en)' + link + '</div>';
+  }
+  var satz;
+  if (z === 'kein_artikel') satz = _gsSatz('Wikipedia hat keinen Artikel unter „{1}“.', name);
+  else if (z === 'anderer_titel') satz = _gsSatz('Wikipedia führt „{1}“ unter „{2}“. Ob das dieselbe Art ist, ist nicht geprüft — darum steht hier kein Text.', name, (w && w.titel) || '?');
+  else if (z === 'begriffsklaerung') satz = _gsSatz('Unter „{1}“ hat Wikipedia nur eine Begriffsklärung — darum steht hier kein Text.', name);
+  else if (z === 'ohne_text') satz = _gsSatz('Der Wikipedia-Artikel zu „{1}“ hat keinen Kurztext.', name);
+  else if (z === 'kein_binomen') satz = _gsSatz('Ohne lateinischen Namen fragt die App Wikipedia nicht.');
+  else satz = _gsSatz('Wikipedia ist gerade nicht erreichbar — der Kurztext braucht eine Verbindung.');
+  return '<span style="color:var(--text2);">' + escHtml(satz) + '</span>';
+}
+window._gsWikiBelegHtml = _gsWikiBelegHtml;
+function gsBelegWikiZeigen(id, lat) {
+  var elId = 'sp-wiki-' + String(id || '');
+  if (!document.getElementById(elId)) return Promise.resolve(null);
+  var name = _gsWikiName(lat);
+  if (name.indexOf(' ') < 0) {
+    document.getElementById(elId).innerHTML = _gsWikiBelegHtml({ zustand: 'kein_binomen' }, name);
+    return Promise.resolve(null);
+  }
+  return _gsWikiHolen(lat).then(function (w) {
+    var c = document.getElementById(elId);   // das Detail kann inzwischen zu sein — dann gehört die Antwort niemandem
+    if (c) c.innerHTML = _gsWikiBelegHtml(w, name);
+    return w;
+  });
+}
+window.gsBelegWikiZeigen = gsBelegWikiZeigen;
+function gsBelegGattung(gattung) {
+  var g = String(gattung || '').trim();
+  if (!g) return;
+  try { if (typeof closeModal === 'function') closeModal('detail-modal'); } catch (_) {}
+  try { if (typeof switchTab === 'function') switchTab('search'); } catch (_) {}
+  try { if (typeof doSearch === 'function') doSearch(g); } catch (_) {}
+}
+window.gsBelegGattung = gsBelegGattung;
+// „Aus meiner Artenliste entfernen“ — mit Rückfrage, aus BEIDEN Ablagen (nur, was dieser Person gehört), über den Lader.
+// Die bestätigten Arten reisen im state-Blob: markDirty, wie jeder Schreiber eines STATE_KEYS (v32.36). Eine Zeile in
+// `user_species` (Cloud) bleibt — die App kennt keinen Weg, sie zu löschen, und liest sie nirgends (offen, STATUS S1).
+async function gsEigeneArtEntfernen(id) {
+  var sp = (typeof DB !== 'undefined' && Array.isArray(DB) ? DB : []).find(function (s) { return s && s._eigen && s.id === id; });
+  if (!sp) { if (typeof showProfileToast === 'function') showProfileToast(_gsSatz('Diese Art steht nicht (mehr) in deiner Artenliste.')); return false; }
+  var wer = (typeof _gsPersonJetzt === 'function') ? _gsPersonJetzt() : null;
+  if (!wer) return false;
+  var ok = await gsConfirmModal({ title: _gsSatz('Aus deiner Artenliste entfernen?'),
+    message: _gsSatz('„{1}“ verschwindet aus deiner Artenliste und aus der Suche. Dein Scan-Verlauf bleibt.', sp.name),
+    ok: _gsSatz('Entfernen'), kind: 'danger' });
+  if (!ok) return false;
+  if (typeof _gsPersonAnders === 'function' && _gsPersonAnders(wer)) return false;   // während der Rückfrage abgemeldet
+  var name = String(sp.name || '').toLowerCase().trim();
+  var lk = (typeof _gsNormLat === 'function') ? _gsNormLat(sp.lat || '') : '';
+  var trifft = function (roh) {
+    if (!roh || typeof roh !== 'object') return false;
+    var n = String(roh.name || '').toLowerCase().trim();
+    var l = (typeof _gsNormLat === 'function') ? _gsNormLat(roh.lat || '') : '';
+    return !!((n && n === name) || (lk && lk.indexOf(' ') > 0 && l === lk));
+  };
+  var verlauf = { namen: {}, lat: {} };
+  ((typeof window._gsListeLesen === 'function' ? window._gsListeLesen('gs_scan_history') : null) || []).forEach(function (h) {
+    var n = String(h.name || '').toLowerCase().trim(); if (n) verlauf.namen[n] = 1;
+    var l = (typeof _gsNormLat === 'function') ? _gsNormLat(h.latin || '') : ''; if (l && l.indexOf(' ') > 0) verlauf.lat[l] = 1;
+  });
+  var weg = { scan: 0, ki: 0 }, fehler = false;
+  GS_EIGENE_ARTEN.forEach(function (ab) {
+    var liste = (typeof window._gsListeLesen === 'function' ? window._gsListeLesen(ab.key) : null) || [];
+    var neu = liste.filter(function (roh) {
+      if (!trifft(roh)) return true;
+      if (ab.quelle === 'ki' && !_gsEigeneArtGehoert(roh, wer, verlauf)) return true;   // ein fremdes Konto bleibt unberührt
+      weg[ab.quelle]++;
+      return false;
+    });
+    if (neu.length !== liste.length && localStorage.setItem(ab.key, JSON.stringify(neu)) === false) fehler = true;
+  });
+  _gsEigeneArtVergessen(null, sp.name);
+  if (weg.scan) { try { if (window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('state'); } catch (_) {} }
+  gsEigeneArtenLaden('geloescht');
+  if (fehler) {
+    if (typeof showProfileToast === 'function') showProfileToast(_gsSatz('„{1}“ konnte nicht entfernt werden — der Gerätespeicher hat das Schreiben abgelehnt.', sp.name), 'error');
+    return false;
+  }
+  try { if (typeof closeModal === 'function') closeModal('detail-modal'); } catch (_) {}
+  try {
+    var inp = document.getElementById('search-input');
+    if (inp && inp.value && typeof doSearch === 'function') doSearch(inp.value);   // die Trefferliste folgt sofort
+  } catch (_) {}
+  if (typeof showProfileToast === 'function') showProfileToast(_gsSatz('„{1}“ ist aus deiner Artenliste entfernt.', sp.name));
+  return true;
+}
+window.gsEigeneArtEntfernen = gsEigeneArtEntfernen;
+
 
 // v33.48: aus der IIFE eine benannte Funktion — der zweite Ladeversuch
 // (`_gsArtenFehlstart`) braucht GENAU dieselbe Bereinigung. Gemessen: die
@@ -36642,10 +36900,29 @@ async function _gsRetryLastScan(){
 
 // ═══════════════════════════════════════════════════════════
 // v23.64 · AUTO-ENRICH NEW SPECIES → DATABASE
-// Wenn eine Art erkannt wurde, die noch nicht in der DB ist,
-// lässt die KI eine vollständige botanische/mykologische Recherche
-// laufen und fügt die Art in die lokale User-DB ein.
+// S1 (08.12.2026): KEIN Steckbrief „aus dem Wissen“ der KI mehr. Bis hier bat ein ZWEITER KI-Aufruf je neuer Art um ein
+// „VOLLSTÄNDIGES JSON-Profil“ (Beschreibung, Standort, Saison, Licht, Heilwirkung, Quellen …) — der Prompt sagte wörtlich
+// „Recherchiere ZUVERLÄSSIG (aus deinem Wissen)“ — und legte es als Angaben der Art in die Liste und in `user_species`. Ob ein
+// Satz davon stimmte, konnte niemand unterscheiden. Gespeichert wird jetzt ein BELEG-EINTRAG: was der Scan belegt
+// (_gsBelegAusScan), mit Tag und Sicherheit. Was die Art sonst ausmacht, zeigt ihr Detail als Belege (_gsBelegeHtml):
+// die Gattung in unserer Liste (gerechnet) und den Wikipedia-Kurztext nur bei genau diesem Binomen. Das spart je neuer Art
+// einen KI-Aufruf.
 // ═══════════════════════════════════════════════════════════
+// Was ein Scan von einer neuen Art BELEGT: die Bestimmung (Name, Binomen, Familie, Kategorie), die Sicherheit und, als Aussage
+// der KI, Giftstufe, Essbarkeit, Warnung und Verwechslung. Keine Beschreibung, Verwendung, Standort oder Saison — die hat die
+// KI geschrieben, nicht auf dem Foto gesehen. Derselbe Eingang wie jede Art aus fremder Hand (_gsArtEingang, §3.6); aus der
+// Giftstufe macht _gsEigeneArt „nicht geprüft“ (0) oder eine sichtbare Warnung (ab 1, v31.90).
+function _gsBelegAusScan(r) {
+  if (!r || !r.name) return null;
+  var a = _gsArtEingang({ name: r.name, lat: r.latin, fam: r.family, cat: r.category, tox: r.toxicity, edible: r.edible,
+    warning: r.warning, lookalike: r.lookalike_warning, confidence: r.confidence });
+  if (!a) return null;
+  ['desc', 'habitat', 'season', 'uses'].forEach(function (k) { delete a[k]; });
+  if (!a.warning) delete a.warning;
+  if (!a.lookalike) delete a.lookalike;
+  return a;
+}
+window._gsBelegAusScan = _gsBelegAusScan;
 async function gsAutoEnrichNewSpecies(r){
   try {
     if (!r || !r.name || (r.confidence || 0) < 75) return;
@@ -36656,87 +36933,31 @@ async function gsAutoEnrichNewSpecies(r){
       return n === (r.name||'').toLowerCase() || (r.latin && l === (r.latin||'').toLowerCase());
     }) : null;
     if (already) return; // schon drin
-    // Bereits in User-DB (zuvor enriched)? S2: nur ein Steckbrief, den DIESE Person sieht — einer mit fremdem Konto zaehlt nicht
+    // Bereits in User-DB? S2: nur ein Eintrag, den DIESE Person sieht — einer mit fremdem Konto zaehlt nicht
     // (ohne Konto: der Lader ordnet ihn ueber den Scan-Verlauf zu, und dieser Scan steht schon darin).
     var USER_KEY = 'gs_user_species_db';
     var _wer = _gsPerson();
     var userDb = (typeof window._gsListeLesen === 'function' ? window._gsListeLesen(USER_KEY) : null) || [];
     if (userDb.find(function(s){ return (s.name||'').toLowerCase() === (r.name||'').toLowerCase() && (!s.uid || s.uid === _wer); })) return;
 
-    // Nicht blockierend: im Hintergrund laufen lassen
-    var apiCfg = (typeof getApiConfig === 'function') ? getApiConfig() : {};
-    if (!gsKiVerfuegbar(apiCfg)) return;   // v33.57: Schluessel ODER Proxy
+    var eintrag = _gsBelegAusScan(r);
+    if (!eintrag) return;
+    eintrag.id = 'USR_' + Date.now();
+    eintrag.scannedAt = new Date().toISOString();
+    eintrag._unverified = true;
+    eintrag.sourceScan = { confidence: Number(r.confidence) || 0, original_name: String(r.name || '').slice(0, 120) };
+    eintrag.isUserAdded = true;
+    eintrag.belegEintrag = true;   // S1: ein Beleg aus dem Scan — ein KI-Steckbrief von frueher traegt enrichedByAI
+    eintrag.uid = _wer || null;    // S2: der Eintrag gehoert dem Konto, das gescannt hat (Brett e3ad)
 
-    if (typeof showProfileToast === 'function') showProfileToast(_gsSatz('🔬 Recherchiere neue Art: {1}…', r.name));
-
-    var prompt = 'Du bist ein Schweizer Botanik-/Mykologie-Experte. Recherchiere ZUVERLÄSSIG (aus deinem Wissen) die folgende Art und liefere ein VOLLSTÄNDIGES JSON-Profil für die Datenbank.\n\n' +
-      'ART: ' + r.name + (r.latin ? ' (' + r.latin + ')' : '') + '\n' +
-      (r.family ? 'FAMILIE: ' + r.family + '\n' : '') +
-      (r.category ? 'KATEGORIE: ' + r.category + '\n' : '') +
-      '\nErstelle ein JSON-Objekt mit ALLEN verfügbaren Informationen:\n' +
-      '{\n' +
-      '  "name":"Deutscher Name",\n' +
-      '  "lat":"Wissenschaftlicher Name",\n' +
-      '  "fam":"Familie",\n' +
-      '  "cat":"wildpflanze|baum|kraut|pilz|moos|flechte|alge|hauspflanze",\n' +
-      '  "desc":"Ausführliche Beschreibung (2-4 Sätze: Wuchsform, Merkmale, Erkennungszeichen)",\n' +
-      '  "habitat":"Bevorzugte Standorte/Höhenlagen in der Schweiz",\n' +
-      '  "season":"Blüh-/Wuchszeit (z.B. Mai-Juli)",\n' +
-      '  "uses":"Küche, Heilkunde, Ökologie",\n' +
-      '  "edible":true|false,\n' +
-      '  "tox":0|1|2|3|4|5,\n' +
-      '  "medicinal":true|false,\n' +
-      '  "warning":"Giftigkeit/Verwechslungsgefahr",\n' +
-      '  "lookalike":"Giftige/gefährliche Doppelgänger + wie zu unterscheiden",\n' +
-      '  "lightMin":0-100, "lightMax":0-100, "lightOpt":0-100,\n' +
-      '  "waterNeed":"niedrig|mittel|hoch",\n' +
-      '  "soilPh":"sauer|neutral|basisch|4.5-7.5",\n' +
-      '  "hardiness":"Winterhart bis -XX°C",\n' +
-      '  "found_in_switzerland":true|false,\n' +
-      '  "conservation":"Schutzstatus falls relevant (Rote Liste)",\n' +
-      '  "tips":"Pflege-/Erkennungs-/Sammel-Tipps",\n' +
-      '  "sources":["Quellen-Hinweis für weitere Recherche (Infoflora, VAPKO, etc.)"]\n' +
-      '}\n\n' +
-      'ANTWORTE AUSSCHLIESSLICH MIT DEM JSON (keine Markdown-Fences, kein Text davor/danach).';
-
-    var resp = await callAI([{role:'user', content: prompt}], null, 1600);
-    if (_gsPerson() !== _wer) return;   // schreibt danach in die lokale Artenliste — nur für die Person, die gescannt hat
-    if (!resp) return;
-    // JSON extrahieren
-    var clean = resp.replace(/^[\s\S]*?(\{)/,'$1').replace(/\}[\s\S]*$/,'}');
-    var enriched;
-    try { enriched = JSON.parse(clean); } catch(_){
-      var m = resp.match(/\{[\s\S]+\}/);
-      if (!m) return;
-      try { enriched = JSON.parse(m[0]); } catch(_){ return; }
-    }
-    if (!enriched || !enriched.name) return;
-    // v33.59 (Sicherheit): das KI-Objekt kam bis hierher UNGEPRUEFT in DB (jedes Feld,
-    // jeder Typ). Jetzt derselbe Eingang wie Community und Scan: Allowlist der Felder,
-    // Namen ohne Auszeichnung, tox 0–5, emoji aus der Kategorie — und `_unverified`,
-    // damit das Pruefwerk ein KI-Profil nicht als Beleg fuer die KI zaehlt.
-    if (!enriched.cat && r.category) enriched.cat = r.category;
-    enriched.emoji = null;
-    enriched = _gsArtEingang(enriched);
-    if (!enriched) return;
-
-    // ID vergeben + Meta
-    enriched.id = 'USR_' + Date.now();
-    enriched.scannedAt = new Date().toISOString();
-    enriched._unverified = true;
-    enriched.sourceScan = { confidence: Number(r.confidence) || 0, original_name: String(r.name || '').slice(0, 120) };
-    enriched.isUserAdded = true;
-    enriched.enrichedByAI = true;
-    enriched.uid = _wer || null;   // S2: der Steckbrief gehoert dem Konto, das gescannt hat (Brett e3ad)
-
-    // In User-DB speichern — S2: der Rueckgabewert sagt, ob es geklappt hat (setItem wirft nie, §3.5)
-    userDb.unshift(enriched);
+    // In User-DB speichern — der Rueckgabewert sagt, ob es geklappt hat (setItem wirft nie, §3.5)
+    userDb.unshift(eintrag);
     if (userDb.length > 500) userDb = userDb.slice(0, 500);
     var _gespeichert = localStorage.setItem(USER_KEY, JSON.stringify(userDb)) !== false;
 
     // In die Artenliste ueber DENSELBEN Weg wie beim Start (S2) — ein zweiter Weg daneben waere ein zweiter Zustand (v33.48).
     // Ging das Speichern daneben, steht die Art bis zum Neuladen in der Liste, und der Satz unten sagt das.
-    if (!_gespeichert) _gsEigeneArtMerken(enriched, 'ki');
+    if (!_gespeichert) _gsEigeneArtMerken(eintrag, 'ki');
     gsEigeneArtenLaden('neu');
     // Stats aktualisieren — v29.08: war updateStats (Phantom, HL#9)
     try { if (typeof gsUpdateMoreStats === 'function') gsUpdateMoreStats(); } catch(_){}
@@ -36750,9 +36971,9 @@ async function gsAutoEnrichNewSpecies(r){
           headers:{'Prefer':'return=minimal'},
           body: JSON.stringify({
             user_id: uid,
-            name: enriched.name,
-            latin: enriched.lat,
-            data: enriched,
+            name: eintrag.name,
+            latin: eintrag.lat,
+            data: eintrag,
             scan_confidence: r.confidence,
             created_at: new Date().toISOString()
           })
@@ -36761,25 +36982,28 @@ async function gsAutoEnrichNewSpecies(r){
           // „Neue Art in DB" stimmte trotzdem — die Art liegt lokal und ist
           // sofort auffindbar. Nur eben NUR lokal: auf dem naechsten Geraet
           // ist sie weg, und niemand hat das gesagt.
+          if (_gsPersonGewechselt(res)) return;   // S1: die Antwort gehoert der Person, die gescannt hat (§3.6)
           if (res && res.error) throw new Error(res.error.message || '');
         }).catch(function (e) {
           if (typeof console !== 'undefined') console.warn('[user_species] sync:', e && e.message);
           if (typeof showProfileToast === 'function') showProfileToast({
             title: '☁️ Nur auf diesem Gerät',
-            body: enriched.name + ' ist gespeichert, konnte aber nicht in die Cloud übertragen werden — auf einem anderen Gerät fehlt die Art.',
+            body: eintrag.name + ' ist gespeichert, konnte aber nicht in die Cloud übertragen werden — auf einem anderen Gerät fehlt die Art.',
             kind: 'warn', duration: 6000 });
         });
       }
     } catch(_){}
 
-    if (typeof showProfileToast === 'function') showProfileToast(_gespeichert ? _gsSatz('✅ Neue Art in DB: {1}', enriched.name)
-      : _gsSatz('{1} steht bis zum Neuladen in der Artenliste — der Gerätespeicher ist voll.', enriched.name));
+    // S1: ehrliche Saetze — vorher „🔬 Recherchiere neue Art…“ und „✅ Neue Art in DB“
+    if (typeof showProfileToast === 'function') showProfileToast(_gespeichert ? _gsSatz('📒 {1} steht in deiner Artenliste — nicht geprüft.', eintrag.name)
+      : _gsSatz('{1} steht bis zum Neuladen in der Artenliste — der Gerätespeicher ist voll.', eintrag.name));
 
-    // Anzeige aktualisieren — Enrich-Badge in Scan-Result zeigen
+    // Hinweis im Scan-Ergebnis (bis S1: „mit vollständigem Profil“)
     try {
       var info = document.createElement('div');
-      info.style.cssText = 'margin:8px 0;padding:10px 12px;background:linear-gradient(135deg,#fffbe6,#fff4c7);border:1px solid rgba(212,175,55,.4);border-radius:var(--r-md);font-size:var(--fs-sm);color:#8d6e00;font-weight:700;';
-      info.innerHTML = '✨ Neue Art zur Datenbank hinzugefügt: <b>' + escHtml(enriched.name) + '</b> — mit vollständigem Profil.';
+      info.style.cssText = 'margin:8px 0;padding:10px 12px;background:linear-gradient(135deg,#fffbe6,#fff4c7);border:1px solid rgba(212,175,55,.4);border-radius:var(--r-md);font-size:var(--fs-sm);color:#6b5400;font-weight:700;';
+      info.innerHTML = '📒 ' + escHtml(_gsSatz('In deiner Artenliste gespeichert:')) + ' <b>' + escHtml(eintrag.name) + '</b> — ' +
+        escHtml(_gsSatz('nicht geprüft. Was sie belegt, zeigt ihr Steckbrief.'));
       var body = document.querySelector('#scan-result .sr2-body');
       if (body) body.insertBefore(info, body.firstChild);
     } catch(_){}
@@ -36813,10 +37037,12 @@ function gsSaveConfirmedScan(r) {
   // v33.59 (Sicherheit): r ist die KI-Antwort — durch denselben Eingang wie
   // die Community-Arten; ein Name mit Auszeichnung wird gar nicht erst gespeichert.
   // `_unverified`: das Profil ist die Aussage der KI selbst, kein Beleg fuer sie.
-  var newSpecies = _gsArtEingang({ name: r.name, lat: r.latin, fam: r.family, cat: r.category, emoji: '🔬',
-    desc: r.description, uses: r.uses, warning: r.warning, lookalike: r.lookalike_warning,
-    habitat: r.habitat, season: r.season, edible: r.edible, tox: r.toxicity, confidence: r.confidence });
+  // S1 (08.12.2026): gespeichert wird, was der Scan BELEGT (_gsBelegAusScan) — Beschreibung, Verwendung, Standort und
+  // Saison der Antwort hat die KI geschrieben, nicht gesehen; sie sind keine Angaben der Art.
+  var newSpecies = _gsBelegAusScan(r);
   if (!newSpecies) return;
+  newSpecies.sourceScan = { confidence: Number(r.confidence) || 0, original_name: String(r.name || '').slice(0, 120) };
+  newSpecies.belegEintrag = true;
   newSpecies.id = 'SCAN_' + Date.now();
   newSpecies.emoji = '🔬';
   newSpecies.scannedAt = new Date().toISOString();
@@ -41256,9 +41482,11 @@ function openDetail(id){
   // der Giftkasten weiter unten, darum hier nur fuer Stufe 1–2.
   var _gsWLeer = gsWarnungLeer(sp.warning), _gsToxN = (+sp.tox) || 0;
   if (_gsWLeer && _gsToxN >= 1 && _gsToxN < 3) wH = '<div class="warn-box" style="margin-bottom:9px;border-radius:var(--r-md);display:flex;gap:8px;align-items:flex-start"><span style="font-size:var(--fs-xl);flex-shrink:0">⚠️</span><div>'+escHtml(_t('tox_warn_default','Nicht essen. Bei Vergiftung: Tox Info Suisse 145'))+'</div></div>';
+  // S1: bei einer eigenen Art ist die Warnung ein Hinweis der KI — er bleibt sichtbar (im Zweifel eine Warnung zu viel), sagt aber, woher er kommt
+  var _gsWVor = sp._eigen ? '<b>' + escHtml(_gsSatz('Hinweis der KI · nicht geprüft:')) + '</b> ' : '';
   if(!_gsWLeer && sp.warning !== 'Keine bekannte Heilwirkung') wH = sp.tox>=4
-    ? '<div class="danger-box" style="margin-bottom:9px;border-radius:var(--r-md);display:flex;gap:8px;align-items:flex-start"><span style="font-size:var(--fs-xl);flex-shrink:0">☠️</span><div>'+escHtml(sp.warning)+'</div></div>'
-    : '<div class="warn-box" style="margin-bottom:9px;border-radius:var(--r-md);display:flex;gap:8px;align-items:flex-start"><span style="font-size:var(--fs-xl);flex-shrink:0">⚠️</span><div>'+escHtml(sp.warning)+'</div></div>';
+    ? '<div class="danger-box" style="margin-bottom:9px;border-radius:var(--r-md);display:flex;gap:8px;align-items:flex-start"><span style="font-size:var(--fs-xl);flex-shrink:0">☠️</span><div>'+_gsWVor+escHtml(sp.warning)+'</div></div>'
+    : '<div class="warn-box" style="margin-bottom:9px;border-radius:var(--r-md);display:flex;gap:8px;align-items:flex-start"><span style="font-size:var(--fs-xl);flex-shrink:0">⚠️</span><div>'+_gsWVor+escHtml(sp.warning)+'</div></div>';
 
   // Tags
   const tags = [];
@@ -41359,7 +41587,8 @@ function openDetail(id){
       korrBox,
       wH,
       // Beschreibung
-      '<div class="dsec" style="margin-bottom:9px;"><h3>' + _t('detail_description','📖 Beschreibung') + '</h3><p>'+escHtml(sp.desc||'–')+'</p></div>',
+      // S1: eine eigene Art hat keine geprüfte Beschreibung — ihr Detail zeigt, was sie BELEGT (_gsBelegeHtml)
+      (sp._eigen ? _gsBelegeHtml(sp) : '<div class="dsec" style="margin-bottom:9px;"><h3>' + _t('detail_description','📖 Beschreibung') + '</h3><p>'+escHtml(sp.desc||'–')+'</p></div>'),
       // Saison-Streifen
       seasonBar,
       // Ökologie Grid
@@ -41422,7 +41651,7 @@ function openDetail(id){
       'heilkraut':_t('lookalike_heilkraut','Verwechslung möglich. Vorsicht bei der Ernte.'),
       'hauspflanze':_t('lookalike_haus','Ähnliche Zierpflanzen möglich. Auf Blattform achten.')
     }, sp.cat, null) || _t('lookalike_default','Auf ähnliche Arten achten.'));
-  return '<div class="dsec" style="margin-bottom:9px;background:var(--bg-warn-soft);"><h3>' + _t('detail_confusion','👀 Verwechslungsgefahr') + '</h3><p style="color:var(--c-warn-d);font-weight:600;">'+escHtml(lk)+'</p></div>';
+  return '<div class="dsec" style="margin-bottom:9px;background:var(--bg-warn-soft);"><h3>' + _t('detail_confusion','👀 Verwechslungsgefahr') + '</h3><p style="color:var(--c-warn-d);font-weight:600;">'+((sp._eigen && sp.lookalike) ? '<b>' + escHtml(_gsSatz('Hinweis der KI · nicht geprüft:')) + '</b> ' : '')+escHtml(lk)+'</p></div>';
 })(),
       // Bookmark / Buch
       sp.bookRef && sp.bookRef!=='–' ? '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface2);border-radius:var(--r-sm);margin-bottom:9px;"><span style="font-size:var(--fs-xl);">📚</span><div style="font-size:var(--fs-sm);color:var(--g-dark);font-weight:600;">' + _t('detail_db_ref','GreenScan Datenbank · Ref.') + ' '+escHtml(sp.bookRef)+'</div></div>' : '',
@@ -41441,7 +41670,8 @@ function openDetail(id){
         '</button>',
       '</div>',
       // v29.26 Block A: Eigenes Foto zu dieser Art beitragen (Opt-in, Admin-Moderation).
-      '<button onclick="if(typeof gsContributeSpeciesPhoto===\'function\')gsContributeSpeciesPhoto(\''+_gsOcStr(id)+'\')" style="width:100%;padding:11px;background:var(--bg-success-soft);color:var(--g-dark);border:1.5px solid var(--g-light);border-radius:var(--r-md);font-weight:800;font-size:var(--fs-md);cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;-webkit-tap-highlight-color:transparent;"><span>📸</span> <span>' + _t('btn_contribute_photo','Eigenes Foto zu dieser Art beitragen') + '</span></button>',
+      // S1: nicht fuer eine eigene Art — ihre Kennung (SCAN_/USR_) kennt der Server nicht
+      (sp._eigen ? '' : '<button onclick="if(typeof gsContributeSpeciesPhoto===\'function\')gsContributeSpeciesPhoto(\''+_gsOcStr(id)+'\')" style="width:100%;padding:11px;background:var(--bg-success-soft);color:var(--g-dark);border:1.5px solid var(--g-light);border-radius:var(--r-md);font-weight:800;font-size:var(--fs-md);cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;-webkit-tap-highlight-color:transparent;"><span>📸</span> <span>' + _t('btn_contribute_photo','Eigenes Foto zu dieser Art beitragen') + '</span></button>'),
       // Vollständigkeits-Indikator
       (function(){
         var pct = typeof gsGetCompleteness==='function' ? gsGetCompleteness(sp) : 0;
@@ -41493,6 +41723,8 @@ function openDetail(id){
     openModal('detail-modal');
     // v29.26 Block A: Community-Bild (approved) bevorzugt, sonst Wikipedia-Fallback.
     if(typeof gsLoadSpeciesImage==='function') setTimeout(function(){gsLoadSpeciesImage(sp.id, sp.lat, 'sp-img-'+sp.id);},150);
+    // S1: der Wikipedia-Beleg einer eigenen Art — dieselbe Anfrage wie das Bild (_gsWikiHolen), erst beim Oeffnen
+    if (sp._eigen) setTimeout(function(){ gsBelegWikiZeigen(sp.id, sp.lat); }, 150);
     // v26.26: Heilpflanzen-Profil async laden falls Pflanze als Heilpflanze gelistet
     if (sp.lat) { try { gsLoadMedicinalProfile(sp.id, sp.lat); } catch(_){} }
   } catch(e) {
