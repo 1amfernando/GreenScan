@@ -2465,7 +2465,10 @@ button, a, [role="button"], .settings-row, .mp-add-btn, .modal-close-btn, [oncli
   // Amanita" sind echte Hinweise und bleiben welche.
   var LEER = { '': 1, '–': 1, '—': 1, '-': 1, '--': 1,
     'keine bekannten risiken': 1, 'keine bekannten gefahren': 1, 'nicht giftig': 1,
-    'keine': 1, 'keine bekannten': 1, 'keine risiken': 1 };
+    'keine': 1, 'keine bekannten': 1, 'keine risiken': 1,
+    // S1-Lesefund F1 (08.12.2026): „Ungiftig“ allein ist ebenso eine Entwarnung. Kein Eintrag der Liste traegt es (gemessen
+    // 08.12.2026); eine KI schreibt es — und `_gsEigeneArt` legt eine Entwarnung nach `ki_alt` statt in den Warnkasten.
+    'ungiftig': 1 };
   window.gsWarnungLeer = function (w) {
     if (w == null) return true;
     var t = String(w).replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '').toLowerCase();
@@ -22883,19 +22886,28 @@ function _gsWikiAuswerten(d, name) {
   return info;
 }
 // Eine Anfrage je Binomen, geteilt, solange sie laeuft. Merkt nichts — das tut jeder Aufrufer fuer SEINEN Schluessel.
+// Lesefund WK-1 (08.12.2026): `_gsFetch` nimmt seine Frist, sobald die Kopfzeilen da sind — der Rumpf bekommt eine eigene
+// (GS_WIKI_RUMPF_MS), und geteilt wird eine Anfrage hoechstens GS_WIKI_TEILEN_MS lang. Sonst hielt ein Rumpf, der nie endet,
+// jedes weitere Oeffnen derselben Art fest (Bild und Text), bis die App neu lud.
+var GS_WIKI_RUMPF_MS = 8000, GS_WIKI_TEILEN_MS = 10000;
 function _gsWikiAbruf(name) {
   if (_wLaufend[name]) return _wLaufend[name];
   var p = (window._gsFetch || fetch)('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(name), {}, 8000)
     .then(function (r) {
       if (!r || !r.ok) return (r && r.status === 404) ? { zustand: 'kein_artikel', bin: name, bild: null, text: '', titel: '', seite: null } : null;
-      return r.json().then(function (d) { return _gsWikiAuswerten(d, name); });
+      return new Promise(function (fertig) {
+        var to = setTimeout(function () { fertig(null); }, GS_WIKI_RUMPF_MS);
+        r.json().then(function (d) { return _gsWikiAuswerten(d, name); }).then(fertig, function () { fertig(null); })
+          .then(function () { clearTimeout(to); });
+      });
     })
     .catch(function () { return null; })
     .then(function (w) {
-      delete _wLaufend[name];
+      if (_wLaufend[name] === p) delete _wLaufend[name];
       return w || { zustand: 'fehler', bin: name, bild: null, text: '', titel: '', seite: null };
     });
   _wLaufend[name] = p;
+  setTimeout(function () { if (_wLaufend[name] === p) delete _wLaufend[name]; }, GS_WIKI_TEILEN_MS);
   return p;
 }
 function _gsWikiHolen(lat) {
@@ -26526,13 +26538,16 @@ function _gsEigeneArt(roh, quelle) {
   if (isFinite(z)) a.scannedAt = new Date(z).toISOString();
   // S1 (08.12.2026): was eine KI ueber die Art SCHRIEB, ist keine Angabe der Artenliste. Es wandert nach `ki_alt` und steht
   // nur zugeklappt im Detail („Ältere KI-Angaben (nicht geprüft) zeigen“). Gespeichert bleibt es — geloescht wird nichts.
-  // Eine Warnung bleibt oben, solange sie eine ist (_gsWarnungEcht): „Keine bekannten Risiken“ ist eine Entwarnung.
+  // Eine Warnung bleibt oben. Nach `ki_alt` wandert nur eine EXAKTE Entwarnung (gsWarnungLeer: „Keine bekannten Risiken“,
+  // „Nicht giftig“, „Ungiftig“) — nie ein Satz, der mit „Kein…“ oder „Nein“ beginnt: „Keinesfalls essen — tödlich giftig“ und
+  // „Kein Ring! Vorsicht bei Amanita“ sind Warnungen (Lesefund F1, 08.12.2026; das Praefix-Praedikat _gsWarnungEcht klappte sie
+  // zu). Im Zweifel eine Warnung zu viel (v31.90).
   var alt = {}, nAlt = 0;
   GS_KI_TEXTFELDER.forEach(function (k) {
     if (a[k] != null && a[k] !== '' && a[k] !== false) { alt[k] = a[k]; nAlt++; }
     delete a[k];
   });
-  if (a.warning && !_gsWarnungEcht(a.warning)) { alt.warning = a.warning; nAlt++; a.warning = ''; }
+  if (a.warning && gsWarnungLeer(a.warning)) { alt.warning = a.warning; nAlt++; a.warning = ''; }
   if (nAlt) a.ki_alt = alt;
   // Was der Scan BELEGT: wann, wie sicher, unter welchem Namen die KI die Art nannte.
   var sq = (roh.sourceScan && typeof roh.sourceScan === 'object') ? roh.sourceScan : null;
@@ -26698,11 +26713,19 @@ function _gsBelegeHtml(sp) {
   if (!g.gattung) gSatz = escHtml(_gsSatz('Ohne lateinischen Namen lässt sich die Gattung nicht nachsehen.'));
   else if (!g.arten) gSatz = escHtml(_gsSatz('Die Gattung {1} steht nicht in unserer Artenliste.', g.gattung));
   else {
-    var t = g.arten === 1
-      ? (g.giftig ? _gsSatz('In unserer Artenliste: Gattung {1} — 1 Art, als giftig geführt (Stufe {2}).', g.gattung, g.hoechste)
-                  : _gsSatz('In unserer Artenliste: Gattung {1} — 1 Art, nicht als giftig geführt.', g.gattung))
-      : (g.giftig ? _gsSatz('In unserer Artenliste: Gattung {1} — {2} Arten, davon {3} giftig (höchste Stufe {4}).', g.gattung, g.arten, g.giftig, g.hoechste)
-                  : _gsSatz('In unserer Artenliste: Gattung {1} — {2} Arten, keine davon als giftig geführt.', g.gattung, g.arten));
+    // Lesefund F2 (08.12.2026): ohne giftige Art (gsIstGiftig, ab Stufe 2 — Home 3) sagt der Satz nie „keine davon giftig“. Darunter
+    // fuehrt die Liste 18 Gattungen mit Stufe 1 („Leicht giftig“: Hallimasch „roh und halbgar giftig“, Rhabarber „Blätter giftig“) —
+    // sie nennt der Satz. Bei Stufe 0 tragen Eintraege trotzdem Warnungen („ROH GIFTIG“ bei Phaseolus): dort steht nur die Zahl der
+    // Arten, keine Aussage, die nach Entwarnung klingt (auch bei Pilzen). Stufe 1 ist hier die hoechste moegliche: wer Stufe 2 traegt,
+    // ist giftig (dieselbe Art-Sicht in _gsGattungInListe).
+    var t = g.giftig
+      ? (g.arten === 1 ? _gsSatz('In unserer Artenliste: Gattung {1} — 1 Art, als giftig geführt (Stufe {2}).', g.gattung, g.hoechste)
+                       : _gsSatz('In unserer Artenliste: Gattung {1} — {2} Arten, davon {3} giftig (höchste Stufe {4}).', g.gattung, g.arten, g.giftig, g.hoechste))
+      : g.hoechste === 1
+      ? (g.arten === 1 ? _gsSatz('In unserer Artenliste: Gattung {1} — 1 Art, Stufe 1 (leicht giftig).', g.gattung)
+                       : _gsSatz('In unserer Artenliste: Gattung {1} — {2} Arten, höchste Stufe 1 (leicht giftig).', g.gattung, g.arten))
+      : (g.arten === 1 ? _gsSatz('In unserer Artenliste: Gattung {1} — 1 Art.', g.gattung)
+                       : _gsSatz('In unserer Artenliste: Gattung {1} — {2} Arten.', g.gattung, g.arten));
     gSatz = escHtml(t) + ' ' + escHtml(_gsSatz('Über deine Art sagt das nichts Sicheres.')) +
       ' <button type="button" onclick="gsBelegGattung(\'' + _gsOcStr(g.gattung) + '\')" style="margin-top:4px;padding:5px 10px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);font-weight:700;font-size:var(--fs-sm);cursor:pointer;">' +
       escHtml(_gsSatz('Gattung zeigen')) + '</button>';
@@ -82294,11 +82317,11 @@ window.GS_RELEASES = [
   {
     v: 'v33.100', date: '08.12.2026',
       headline: 'Eine gescannte Art wird mit dem gespeichert, was der Scan belegt — kein KI-Steckbrief mehr',
-      summary: 'Hauptfunktionen S1. Eine Art, die der Scanner neu in deine Artenliste aufnahm, bekam bisher einen Steckbrief, den eine KI aus ihrem Wissen schrieb (Beschreibung, Standort, Verwendung, Heilpflanze …). Er stand danach wie eine Angabe der Liste da, auch in der Suche und in der Sammlung „Heilpflanzen“. Jetzt wird nur gespeichert, was der Scan belegt: Name, Binomen, Familie, Giftstufe und Warnung der Antwort, Sicherheit. Der Eintrag entsteht auch ohne erreichbare KI. Das Detail zeigt „📒 Belege“: den Scan, die Gattung in unserer Artenliste (gerechnet: wie viele Arten, wie viele davon giftig, höchste Stufe) und den Kurztext der englischen Wikipedia, wenn der Artikel genau dieses Binomen ist, mit Nachweis und Link. Die Giftigkeit bleibt „nicht geprüft“. Ältere KI-Angaben stehen zugeklappt darunter, gelöscht wird nichts. Eine Warnung der KI bleibt sichtbar und wird nie zur Entwarnung. Neu: „Aus meiner Artenliste entfernen“, mit Rückfrage.',
+      summary: 'Hauptfunktionen S1. Eine Art, die der Scanner neu in deine Artenliste aufnahm, bekam bisher einen Steckbrief, den eine KI aus ihrem Wissen schrieb (Beschreibung, Standort, Verwendung, Heilpflanze …). Er stand danach wie eine Angabe der Liste da, auch in der Suche und in der Sammlung „Heilpflanzen“. Jetzt wird nur gespeichert, was der Scan belegt: Name, Binomen, Familie, Giftstufe und Warnung der Antwort, Sicherheit. Der Eintrag entsteht auch ohne erreichbare KI. Das Detail zeigt „📒 Belege“: den Scan, die Gattung in unserer Artenliste (gerechnet: wie viele Arten und, wenn die Liste dort giftige führt, wie viele und die höchste Stufe) und den Kurztext der englischen Wikipedia, wenn der Artikel genau dieses Binomen ist, mit Nachweis und Link. Die Giftigkeit bleibt „nicht geprüft“. Ältere KI-Angaben stehen zugeklappt darunter, gelöscht wird nichts. Eine Warnung der KI bleibt sichtbar und wird nie zur Entwarnung. Neu: „Aus meiner Artenliste entfernen“, mit Rückfrage.',
       user_summary: 'Gescannte Arten werden nur mit dem gespeichert, was der Scan belegt. Dazu kommen die Gattung in unserer Artenliste und, wenn es ihn gibt, der Kurztext von Wikipedia.',
       user_items: [
         {emoji:'📒', bold:'Belege statt Steckbrief:', text:' Eine neu gescannte Art bekommt keinen Text mehr, den eine KI aus ihrem Wissen schreibt. Gespeichert wird, was der Scan zeigt: Name, lateinischer Name, Familie und wie sicher der Scan war.'},
-        {emoji:'🔢', bold:'Die Gattung, nachgezählt:', text:' Im Steckbrief steht, wie viele Arten derselben Gattung unsere Artenliste kennt und wie viele davon giftig sind. Über deine Art selbst sagt das nichts Sicheres, und genau das steht daneben.'},
+        {emoji:'🔢', bold:'Die Gattung, nachgezählt:', text:' Im Steckbrief steht, wie viele Arten derselben Gattung unsere Artenliste kennt und, wenn sie dort giftige führt, die höchste Giftstufe. Über deine Art selbst sagt das nichts Sicheres, und genau das steht daneben.'},
         {emoji:'📖', bold:'Wikipedia mit Quelle:', text:' Gibt es auf der englischen Wikipedia einen Artikel genau zu diesem lateinischen Namen, steht sein Kurztext da, auf Englisch, mit Quelle, Lizenz und Link. Geladen wird er erst, wenn du die Art öffnest.'},
         {emoji:'⚠️', bold:'Warnungen bleiben:', text:' Eine Warnung der KI steht weiter sichtbar da, mit dem Vermerk „nicht geprüft“. Ältere KI-Angaben sind zugeklappt, gelöscht wurde nichts.'},
         {emoji:'🗑️', bold:'Entfernen:', text:' Eine eigene Art lässt sich jetzt aus deiner Artenliste entfernen, mit Rückfrage. Dein Scan-Verlauf bleibt.'},

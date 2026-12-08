@@ -82,9 +82,11 @@ auf Gleichheit (`gs_seen_version`, `_gsWorkerVersion`), `robust_check` „Change
   geprüft.“ und im Scan-Ergebnis „In deiner Artenliste gespeichert: … — nicht geprüft. Was sie belegt, zeigt ihr Steckbrief.“
 - `_gsEigeneArt`: was eine KI über die Art SCHRIEB (`GS_KI_TEXTFELDER`: Beschreibung, Standort, Saison, Verwendung, Tipps,
   Schutzstatus, Winterhärte, Boden, Wasser, Licht, Heilpflanze), wandert in `ki_alt` — auch bei den älteren Steckbriefen, gespeichert
-  bleibt alles. Eine Entwarnung („Keine bekannten Risiken“) wandert mit; eine echte Warnung bleibt oben (`_gsWarnungEcht`).
+  bleibt alles. Eine EXAKTE Entwarnung („Keine bekannten Risiken“, `gsWarnungLeer`) wandert mit; jede andere Warnung bleibt oben
+  (berichtigt im Nachtrag F1 — die erste Fassung fragte `_gsWarnungEcht`).
 - Detail einer eigenen Art: „📒 Belege“ statt „📖 Beschreibung“. (a) der Scan: Tag und Sicherheit; (b) die Gattung in unserer
-  Artenliste, GERECHNET (`_gsGattungInListe`: wie viele Arten, wie viele davon giftig, höchste Stufe — kein Modell), dazu „Über deine
+  Artenliste, GERECHNET (`_gsGattungInListe`: wie viele Arten, wie viele davon giftig, höchste Stufe — kein Modell; ohne giftige Art
+  nie „keine davon giftig“, Nachtrag F2), dazu „Über deine
   Art sagt das nichts Sicheres.“ und „Gattung zeigen“ (`gsBelegGattung` → Suche); (c) der Kurztext von Wikipedia, nur wenn der
   Artikel GENAU dieses Binomen ist (Titel oder `titles.normalized` gleich; keine Weiterleitung auf einen anderen Titel, keine
   Begriffsklärung), als Fremdtext (`_gsKbText`, escaped, `lang="en"`, höchstens 1'200 Zeichen) mit „Text: Wikipedia, CC BY-SA 4.0
@@ -140,6 +142,43 @@ Dieselbe Klasse in `sicherheit_check`: der volle Lauf war rot (231/3), `91_senke
 Arten nach jedem Lauf wieder ans Ende der Liste und verschob die Grenze (k3 räumte danach die falsche Art ab). Jetzt nach Id, und
 `10_scan.js` räumt die Art, die sein Fall anlegt. Nachgestellt mit einem Teillauf (`scan arten senken`): vorher 3 rot, mit beiden
 Reparaturen 0, mit jeder allein ebenfalls 0 (je in einer Kopie).
+
+**Nachtrag — Lesefunde des Koordinators zu #378 (F1, F2, WK-1), dieselbe Version v33.100, kein neuer Bump.** Drei Leser mit je zwei
+Skeptikern haben S1 gelesen (`docs/LESEFUNDE-S1.md` auf `claude/quirky-ritchie-7fkc3f`): kein Blocker, zwei wichtige Funde, die vor
+dem Merge behoben sein sollten — beide betreffen eine Zusage über Sicherheit.
+- **F1 — eine Warnung, die mit „Kein…“ beginnt, blieb nicht oben.** `_gsEigeneArt` legte jede Warnung nach `ki_alt`, die das
+  Präfix-Prädikat `_gsWarnungEcht` (`^(keine|kein|nein|none|no\b|unbedenklich)`) für unecht hielt: „Keinesfalls essen — tödlich
+  giftig“, „Kein Verzehr! Lebensgefahr“, „Kein Ring! Vorsicht bei Amanita“, „Nein, nicht essen“ standen danach nur noch hinter
+  „Ältere KI-Angaben“; oben stand ❔. In S2 blieb die Warnung stehen, und der Release-Text verspricht dasselbe. Jetzt wandert nur eine
+  EXAKTE Entwarnung (`gsWarnungLeer`, die Liste aus P1-5, deren Kommentar „Kein Ring!“ ausdrücklich als echten Hinweis nennt).
+  `gsWarnungLeer` kennt dazu „Ungiftig“ (exakt; kein Eintrag der Liste trägt es, gemessen) — sonst stünde „Ungiftig“ als Warnung da.
+  `_gsWarnungEcht` selbst bleibt: dieselbe Schwäche an zwei älteren Stellen gehört in die Nachlese.
+- **F2 — „keine davon als giftig geführt“ stimmte für 18 Gattungen nicht.** Gezählt wird weiter mit `gsIstGiftig` (ab Stufe 2, Home 3);
+  darunter führt die Liste Stufe 1 („Leicht giftig“: Hallimasch „roh und halbgar giftig“, Rhabarber „Blätter giftig“), und bei Stufe 0
+  tragen Einträge trotzdem Warnungen („ROH GIFTIG“ bei Phaseolus, „Leicht giftig“ bei Lilium). Der Satz ohne giftige Art nennt jetzt
+  Stufe 1 („… 2 Arten, höchste Stufe 1 (leicht giftig).“, „… 1 Art, Stufe 1 (leicht giftig).“) und sagt sonst nur die Zahl der Arten
+  — nie „keine davon giftig“, auch bei Pilzen nicht. Stufe 1 ist im Nein-Zweig die höchste mögliche: wer Stufe 2 trägt, ist giftig
+  (dieselbe Art-Sicht).
+- **WK-1 — ein Rumpf, der nie endet, hielt jedes weitere Öffnen derselben Art fest.** `_gsFetch` nimmt seine Frist, sobald die
+  Kopfzeilen da sind. `_gsWikiAbruf` gibt dem Rumpf eine eigene (`GS_WIKI_RUMPF_MS`, 8 s) und teilt eine Anfrage höchstens
+  `GS_WIKI_TEILEN_MS` (10 s) lang; eine alte Anfrage, die später fertig wird, nimmt der neueren das Teilen nicht weg.
+- **Prüfstand:** `scan_check` S1-3 (sieben Warnungen mit „Kein…/Nein/No“ bei Stufe 0 und 3 über den echten Weg `_gsBelegAusScan` →
+  `_gsEigeneArt`, vier exakte Entwarnungen, und das Detail zeigt die Warnung oben, nicht nur zugeklappt), S1-4 (JEDE Gattung der Liste
+  gegen eine UNABHÄNGIGE Zählung: Stufe ab 1 oder `toxic`, je Eintrag und Art-Sicht — nicht `gsIstGiftig`, nicht der Rumpf von
+  `_gsGattungInListe` —; dazu Armillaria, Rheum und Lilium beim Namen; bisher prüfte S1-4 nur Allium, also nur den Ja-Zweig), S1-5
+  (hängender Rumpf, hängende Anfrage, eine späte alte Antwort).
+- **Gegenproben:** acht, jede in einer eigenen Kopie gefahren und einzeln rot an ihrem Fall; die Arbeitsdatei blieb byte-gleich. F1
+  zurück (Präfix-Prädikat) → S1-3 (alle Warnungen mit „Kein…/Nein/No“ zugeklappt) · „ungiftig“ nicht in `gsWarnungLeer` → S1-3 · der
+  alte Nein-Zweig → S1-4 (860 Gattungssätze falsch) · Stufe 1 nicht genannt → S1-4 (genau die 18 Gattungen der Lesefunde) · Stufe 0
+  mit „keine giftig“ → S1-4 (329) · Rumpf ohne eigene Frist → S1-5 · Teilen ohne Obergrenze → S1-5 · eine späte alte Antwort löscht
+  ohne Frage → S1-5. Die letzte blieb zuerst GRÜN: der Fall fragte über `_gsWikiHolen`, und dessen Zwischenspeicher beantwortete die
+  dritte Frage, bevor das Teilen gefragt wurde. Er fragt jetzt `_gsWikiAbruf` direkt — eine Gegenprobe, die grün bleibt, zeigt, dass
+  die Frage nichts misst.
+- **Läufe auf dem Kopf (lokal, TZ=UTC):** `statik_check` 10/0 · `scan_check` 176/0 (S1-4: 1'115 Gattungen — 255 mit giftigen
+  Arten, 18 mit Stufe 1 genannt, 842 nur die Zahl) · `nutzersicht_check` 17/0 · `robust_check` 38/0 · `austausch_check` 17/0 ·
+  `sicherheit_check` 231/0 (24 Dateien).
+- Die übrigen Lesefunde (WK-2–WK-9, F2–F10 der Beleg-Linse, I1, I2, F4–F7 der dritten Linse) kommen in die Nachlese (v33.103); keiner
+  blockiert.
 
 **Offen:** brett:2026-12-08-4b7b (Frage an Fernando, §2) — die Zeile in `user_species` (Cloud) bleibt beim Entfernen: die App kennt keinen Weg, sie zu löschen, und liest sie
 nirgends; in der Momentaufnahme der Policies vom 10.11. (`scripts/rls/live_policies.json`) steht für `user_species` keine Policy,
