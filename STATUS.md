@@ -4,13 +4,62 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-02 · **Branch**: `main` · **Version**: `v33.97` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-08 · **Branch**: `main` · **Version**: `v33.102` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
 ## 0 · Daily-/Weekly-/Monthly-Routine-Eintraege (neueste zuerst)
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
+
+### 2026-12-08 Scanner - v33.102: ein Weg zum Zoomen, Objektivwechsel schliesst zuerst die laufende Kamera, weniger Knöpfe
+
+**Auftrag:** Screenshot Android, 08.12.2026, 17:50: oben vier runde Symbole ohne Wort (🏠 💡 🕘 🔦), unten eine Leiste
+„Linse 1 · 2 · 3 · 4“ UND daneben eine Zoom-Pille „+ / Linse 4 / −“; bei Linse 4 wirkte die Vorschau nicht wie eine andere
+Brennweite. Der Scanner solle „smoother“ laufen. Nummer v33.102, weil v33.100 (`claude/happy-thompson-24l4uu`) und v33.101
+(`claude/arten-daten-p6`) auf offenen Branches vergeben sind. Erster Bump von Hand (Eintrag, `GS_VERSION`, `sw.js`), danach
+`node scripts/_bump.js --von v33.102 --nach v33.102` für meta, Deckel (v33.80 ins Archiv) und Prüfung („passt“).
+
+**Gemessen vorher** (main `d003c4b`, v33.99; `kamera_check` gegen den alten Stand: 10 von 22 Fällen rot):
+- **Zwei Bedienungen.** `gsKam.anzeigen()` lief EINMAL, 500 ms nach dem Start. Chrome füllt `getCapabilities().zoom` erst nach
+  einer Rückfrage an die Kamera; war sie langsamer, galt „kein Zoom“, und die Leiste blieb für immer. Die Pille zeigte dann den
+  Objektivnamen („Linse 4“) und schaltete mit +/− dieselben Objektive wie die Leiste.
+- **Sprung am Anschlag.** Mit Zoom sprang `schritt()` am Ende der Spanne auf das nächste Objektiv — auf Android oft eine
+  Hilfskamera ohne Zoom; danach stand genau der Bildschirm vom Screenshot da.
+- **Linsenwechsel öffnete die neue Kamera, während die alte lief** (WIRKUNG, echtes getUserMedia: `liveBeimAufruf: 1`). Viele
+  Android-Telefone öffnen nur eine Rückkamera zugleich; der Fehler landete in `console.warn`, auf dem Bildschirm geschah nichts.
+- **Kamera lief nach dem Verlassen weiter**, wenn man den Scanner verliess, während sie noch öffnete (WIRKUNG: 1 Track lief).
+  Zwei gleichzeitige Starts ergaben zwei Streams. Der Start kam 200 ms nach dem Tipp.
+- **Front/Rück:** vor der Frontkamera stand die Leiste der Rückkameras. **Licht:** der sichtbare Knopf zeigte nie „an“ (der
+  Zustand ging an einen seit v23.83 verborgenen Knopf), und er stand bis zur Prüfung auch auf Geräten ohne Licht da.
+- **Pinch/Doppeltipp** lasen `_gsZoomLevel`, das seit v32.29 niemand mehr setzte: jede Geste begann bei 1,0, die Spanne war fest
+  1–8, und ohne Zoom zeigte die Anzeige „🔍 2.0×“ für nichts.
+
+**Gebaut:**
+- `gsKam.bereit()` fragt nach JEDEM neuen Stream die Fähigkeiten in Versuchen nach (12 × 120 ms, nicht nach der Uhr);
+  `gsKam.art()` → `zoom` · `linsen` · `keins` · `warten`. Genau EIN Element steht da: Pille mit Zoom, Leiste ohne, keins vor
+  der Frontkamera und während des Wartens (beim Linsenwechsel bleibt die Leiste stehen).
+- Am Zoom-Ende kein Sprung mehr, ein Satz („Weiter zoomt diese Kamera nicht.“).
+- `gsKam.linse`: alte Kamera zu, dann neue auf; scheitert das, die vorige wieder auf und ein Satz; ein zweiter Tipp während des
+  Wechsels startet keinen zweiten. `finden()` merkt eine Liste erst, wenn sie Kennungen trägt.
+- `_gsKamGen` / `_gsKamStartLaeuft` / `_gsKamStreamStoppen`: EIN Weg zum Anhalten (`stopCamera`, Tab-Wechsel, Hintergrund,
+  `pagehide`); ein überholter Start schliesst seinen Stream. `switchTab('scanner')` startet die Kamera im selben Takt.
+- Oben: ✕ „Schliessen“ (vorher 🏠 — der einzige Weg aus dem Scanner, die Tab-Leiste ist dort aus), „💡 Tipps“ mit Wort,
+  🔦 nur mit gemeldetem Licht und mit sichtbarem Zustand. **Entfernt:** 🕘 Scan-Verlauf (derselbe Verlauf: Startseite, Kachel
+  „Scans“, und Menü) und der seit v23.83 immer verborgene schwebende Licht-Knopf `#scan-torch-btn`. Unten „Sammeln“ → „Foto dazu“
+  (Funktion unverändert: bis zu 3 Fotos derselben Pflanze, der Auslöser wertet alle aus).
+- Pinch/Doppeltipp über `gsKam.wert()` / `gsKam.spanne()`; die Anzeige nennt den bestätigten Wert.
+- `kamera_check` 12 → 22 Fälle: vier neue Rechnungs-Fälle (EIN Bedienelement in fünf Lagen, Reihenfolge, Scheitern) und sieben
+  WIRKUNG-Fälle mit echtem getUserMedia in Chromium (drei gefälschte Kameras unter `http://localhost`).
+
+**Prüfstände** (lokal, `TZ=UTC`): kamera_check 22/0 · scan_check 168/0 · touch_check 0/0 · render_check (0 verdächtig, 0
+abgeschnitten) · robust_check 38/0 · a11y_check 0 · statik, wiring, i18n, field, sicherheit_check (onclick, scan) grün ·
+contrast_check (scanner) 0 unter AA. Gegenprobe: derselbe kamera_check gegen `d003c4b` → 10 rot.
+
+**Offen:** brett:2026-12-08-1f4c, brett:2026-12-08-95f2
+**Nicht geprüft:** ein echtes Android-Telefon (die Ursache von „Linse 4“ ist am Code und in Chromium mit gefälschten Kameras
+belegt, auf dem Gerät nur plausibel); ob Chrome Android `zoom` ohne `zoom: true` in der Anfrage meldet; iOS; die Live-Seite
+(aus dieser Umgebung `CONNECT … 403`); die übrigen Prüfstände nur in der CI.
 
 ### 2026-12-08 S2 - v33.99: eine gespeicherte Art kommt nach dem Neuladen wieder in die Artenliste — als „nicht geprüft“, nur für ihr Konto
 
@@ -19615,9 +19664,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.99` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.97) · SW-Cache `gs-v33.99` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.102` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.99) · SW-Cache `gs-v33.102` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'447 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.99, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **626 Einträge** — mit dem Parser gezählt (08.12.2026, v33.99); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.79).
+- **Frontend:** `index.html` **107'598 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.102, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **626 Einträge** — mit dem Parser gezählt (08.12.2026, v33.99); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.79).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
@@ -19628,6 +19677,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 | Punkt | Warum es wartet | Belegt in |
 |---|---|---|
+| **Scanner auf Android nachsehen** (v33.102) | Zeigt der Scanner die Zoom-Pille ODER die Objektiv-Leiste, und ändert jedes Objektiv das Bild? Von hier aus nur in Chromium mit gefälschten Kameras messbar. Dazu die Entscheidung, ob „Wechseln“ (Frontkamera) im Pflanzen-Scanner bleibt. | brett:2026-12-08-1f4c, brett:2026-12-08-95f2 |
 | **Gartenrezepte bei giftigem Doppelgänger erst nach „sicher bestimmt“?** (#360, RZ-8) | Seit #360 steht hinter einem Bärlauch-Rezept in Linas Zeile ein Vermerk, seit (kw) mit dem Text der Warnung („(Verwechslungswarnung: „⚠️ Verwechslung mit Herbstzeitlose …“)“), und Lina rät, die Pflanze vor dem Essen sicher zu bestimmen. Strenger wäre eine Bestätigung wie bei „Jetzt sammeln“ (`_gsSammelSicher`): kein Gartenrezept zu einer Art mit giftigem Doppelgänger, bevor die Person „sicher bestimmt“ bestätigt. Das kostet einen Schritt — eine Entscheidung, keine Code-Frage. | brett:2026-11-25-12f1 · (ks) |
 | **Kommt ein offline aufgenommenes Pflanzen- oder Fund-Foto je im Speicher an?** (v33.75) | Der Foto-Ausgangskorb lädt mit Überschreiben hoch; laut den Migrationen im Repo fehlt den Buckets `user-plant-photos` und `map-find-photos` dafür das Leserecht. Live nicht gemessen. Zwei Wege: eine lesende Abfrage auf die Storage-Policies, oder ein Foto im Flugmodus aufnehmen und nach dem Einschalten nachsehen. Für Tagebuch-Fotos umgeht die App das seit v33.75. | brett:2026-11-24-e247 · (kb) |
 | **Datenschutzerklärung gegenlesen** (v33.72) | `privacy.html` nannte Nutzungs- und Fehlerdaten „anonym"; beide tragen die Konto-Kennung (`client_errors.user_id`, `analytics_events.user_id` + `session_id`). Zwei Sitzungen haben das parallel berichtigt; es gilt der Satz von `main` („pseudonym"), dort stehen seit v33.59 auch Netlify und Wikipedia, und Google Fonts ist keiner mehr (Schriften selbst gehostet). Ein Rechtstext gehört von dir gelesen — und das Stand-Datum der Erklärung („17. Juni 2026") ist nicht mitgezogen. | brett:2026-11-11-5bef · `docs/FUER-FERNANDO.md` §32 · (jv) |

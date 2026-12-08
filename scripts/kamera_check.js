@@ -42,7 +42,9 @@ const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/
 const SEED = require('./_seed.js');
 
 let kaputt = 0;
+let gezaehlt = 0;
 const melde = (frage, ok, wie) => {
+  gezaehlt++;
   if (!ok) kaputt++;
   console.log('  ' + (ok ? 'ok  ' : '!!  ') + ' ' + frage + (ok ? '   [' + wie + ']' : ''));
   if (!ok) console.log('         → ' + wie);
@@ -218,7 +220,12 @@ const melde = (frage, ok, wie) => {
     await gsResetZoom();
     aus.nachReset = t1.getSettings().zoom;
 
-    // ── 4/5 · Am Anschlag wechselt die Linse ─────────────────────────────
+    // ── 4/5 · Am Anschlag bleibt die Kamera (v33.102) ─────────────────────
+    //
+    // Bis v33.99 sprang die App am Ende der Zoom-Spanne auf das nächste
+    // Objektiv. Auf Android sind die weiteren Kennungen oft Hilfskameras ohne
+    // Zoom — danach stand „Linse 4" in der Pille und daneben die Leiste.
+    // Jetzt: mit steuerbarem Zoom KEIN Sprung, dafür ein Satz.
     const linsen = [
       { deviceId: 'weit',  label: 'Ultraweitwinkel-Kamera', kurz: 'Weit' },
       { deviceId: 'haupt', label: 'Rückkamera',             kurz: 'Haupt' },
@@ -235,16 +242,20 @@ const melde = (frage, ok, wie) => {
       // Die App setzt `stream` selbst — hier nur zurückgeben.
       return st;
     };
+    let gesagtA = [];
+    const echtA = window.showProfileToast;
+    window.showProfileToast = (mm) => { gesagtA.push(typeof mm === 'string' ? mm : ((mm && (mm.title || mm.body)) || 'Meldung')); };
     // Auf das obere Ende stellen, dann einen Schritt weiter.
     await gsKam.setzen(8);
-    aus.vorWechsel = { zoom: t1.getSettings().zoom, idx: gsKam._idx() };
     await gsKam.schritt(+1);
-    aus.nachOben = { idx: gsKam._idx(), gewechseltZu: gewechselt[gewechselt.length - 1], zoom: gsKam.wert() };
-
-    // Und zurück: am unteren Ende auf die vorige Linse.
+    aus.nachOben = { idx: gsKam._idx(), wechsel: gewechselt.length, zoom: gsKam.wert(), gesagt: gesagtA.slice() };
+    // Und am unteren Ende.
+    gsKam._setLinsen(linsen, 1);
     await gsKam.setzen(gsKam.spanne().min);
+    gesagtA = [];
     await gsKam.schritt(-1);
-    aus.nachUnten = { idx: gsKam._idx(), gewechseltZu: gewechselt[gewechselt.length - 1] };
+    aus.nachUnten = { idx: gsKam._idx(), wechsel: gewechselt.length, gesagt: gesagtA.slice() };
+    window.showProfileToast = echtA;
 
     // ── 6 · Ohne Zoom-Fähigkeit sind die Linsen die Stufen (iOS) ─────────
     const ohne = machTrack({ _id: 'haupt' }, 1);   // keine zoom-Fähigkeit
@@ -280,6 +291,74 @@ const melde = (frage, ok, wie) => {
     await gsKam.schritt(+1);
     window.showProfileToast = echt;
     aus.amEnde = gesagt;
+
+    // ── K1 · EIN Bedienelement (v33.102) ─────────────────────────────────
+    // Fernandos Bildschirm: Leiste „Linse 1 · 2 · 3 · 4" UND Pille „Linse 4".
+    // Gemessen wird, was SICHTBAR ist, in vier Lagen.
+    const sichtbar = (el) => !!el && getComputedStyle(el).display !== 'none';
+    const pilleEl = document.querySelector('#cam-section .scan-zoom');
+    const leisteEl = document.getElementById('gs-linsen');
+    const lage = () => ({ pille: sichtbar(pilleEl), leiste: sichtbar(leisteEl) && leisteEl.children.length > 0 });
+    aus.eins = {};
+    setzeStream(machTrack({ zoom: { min: 1, max: 5, step: 0.1 }, _id: 'haupt' }, 1));
+    gsKam._setLinsen(linsen, 1); window._gsCamFacing = 'environment'; gsKam.anzeigen();
+    aus.eins.zoom = lage();
+    setzeStream(machTrack({ _id: 'haupt' }, 1));
+    gsKam.anzeigen();
+    aus.eins.ohneZoom = lage();
+    window._gsCamFacing = 'user'; gsKam.anzeigen();
+    aus.eins.front = lage();
+    window._gsCamFacing = 'environment';
+    // Fähigkeiten kommen SPÄT (Chrome fragt die Kamera erst nach): die ersten
+    // fünf Abfragen ohne zoom, danach mit. Am Ende muss die Pille stehen —
+    // und in der Wartezeit darf die Leiste nicht aufblitzen.
+    let abfragen = 0;
+    const spaet = machTrack({ zoom: { min: 1, max: 6, step: 0.1 }, _id: 'haupt' }, 1);
+    const capsEcht = spaet.getCapabilities;
+    spaet.getCapabilities = () => (++abfragen <= 5 ? {} : capsEcht());
+    setzeStream(spaet);
+    // Gegenprobe gegen v33.99: dort gab es kein bereit() — die Anzeige lief EINMAL.
+    const pr = (typeof gsKam.bereit === 'function') ? gsKam.bereit() : (gsKam.anzeigen(), Promise.resolve());
+    aus.eins.waehrend = lage();
+    await pr;
+    aus.eins.spaet = lage();
+    aus.eins.spaetArt = (typeof gsKam.art === 'function') ? gsKam.art() : '(keine Regel)';
+
+    // ── K2 · Linsenwechsel: erst die alte zu, dann die neue auf (v33.102) ──
+    // Viele Android-Telefone öffnen nur EINE Rückkamera zur selben Zeit. Der
+    // alte Ablauf öffnete die neue, während die alte lief.
+    const altT = machTrack({ _id: 'haupt' }, 1);
+    let altGestoppt = false;
+    altT.stop = () => { altGestoppt = true; altT.readyState = 'ended'; };
+    setzeStream(altT);
+    gsKam._setLinsen(linsen, 1);
+    let beimAufruf = null;
+    navigator.mediaDevices.getUserMedia = async (c) => {
+      beimAufruf = altGestoppt;
+      const id = c && c.video && c.video.deviceId && c.video.deviceId.exact;
+      return machStream(machTrack({ _id: id }, 1));
+    };
+    const okW = await gsKam.linse(2);
+    aus.reihenfolge = { altZuVorNeu: beimAufruf, ok: okW, idx: gsKam._idx() };
+
+    // ── K3 · Scheitert das Öffnen, kommt die vorige zurück und es wird gesagt
+    const nochT = machTrack({ _id: 'tele' }, 1);
+    setzeStream(nochT);
+    gsKam._setLinsen(linsen, 2);
+    const versucht = [];
+    navigator.mediaDevices.getUserMedia = async (c) => {
+      const id = c && c.video && c.video.deviceId && c.video.deviceId.exact;
+      versucht.push(id);
+      if (id === 'weit') { const e = new Error('Could not start video source'); e.name = 'NotReadableError'; throw e; }
+      return machStream(machTrack({ _id: id }, 1));
+    };
+    let gesagtB = null;
+    const echtB = window.showProfileToast;
+    window.showProfileToast = (mm) => { gesagtB = typeof mm === 'string' ? mm : ((mm && (mm.title || mm.body)) || 'Meldung'); };
+    const okF = await gsKam.linse(0);
+    window.showProfileToast = echtB;
+    let laeuft = null; try { laeuft = stream.getVideoTracks()[0].getSettings().deviceId; } catch (_) {}
+    aus.scheitern = { ok: okF, versucht, laeuft, idx: gsKam._idx(), gesagt: gesagtB };
 
     // ── 9 · Die Namen kommen aus der Beschriftung, nicht aus Erfindung ───
     aus.namen = {
@@ -337,14 +416,38 @@ const melde = (frage, ok, wie) => {
     weit ? 'gsResetZoom() stellt 0.5×, nicht 1.0×'
       : 'gsResetZoom() landet bei ' + r.nachReset + ' — genau die alte Klemme, die den Weitwinkel unerreichbar machte');
 
-  const oben = r.nachOben.idx === 1 && r.nachOben.gewechseltZu === 'haupt';
-  melde('Am oberen Anschlag übernimmt die nächste Linse', oben,
-    oben ? 'von Weit (max 8) → Haupt, dort auf deren Minimum'
-      : 'nach dem Schritt: Linse ' + r.nachOben.idx + ', gewechselt zu ' + r.nachOben.gewechseltZu);
+  const oben = r.nachOben.idx === 0 && r.nachOben.wechsel === 0 && r.nachOben.zoom === 8
+    && r.nachOben.gesagt.some(x => /nicht/.test(x));
+  melde('Am oberen Anschlag bleibt die Kamera und sagt es (kein Sprung auf ein Hilfsobjektiv)', oben,
+    oben ? 'Zoom bleibt 8×, kein neuer Stream, „' + r.nachOben.gesagt[0] + '"'
+      : 'nach dem Schritt: ' + JSON.stringify(r.nachOben) + ' — ein Sprung auf ein anderes Objektiv '
+        + 'war auf Android der Weg zu „Linse 4" ohne Zoom (v33.102)');
 
-  const unten = r.nachUnten.idx === 0 && r.nachUnten.gewechseltZu === 'weit';
-  melde('Am unteren Anschlag übernimmt die vorige Linse', unten,
-    unten ? 'von Haupt (min) → Weit' : 'nach dem Schritt: Linse ' + r.nachUnten.idx + ', gewechselt zu ' + r.nachUnten.gewechseltZu);
+  const unten = r.nachUnten.idx === 1 && r.nachUnten.wechsel === 0 && r.nachUnten.gesagt.some(x => /nicht/.test(x));
+  melde('Am unteren Anschlag bleibt die Kamera und sagt es', unten,
+    unten ? 'kein neuer Stream, „' + r.nachUnten.gesagt[0] + '"' : JSON.stringify(r.nachUnten));
+
+  const E = r.eins;
+  const einsOk = E.zoom.pille && !E.zoom.leiste
+    && !E.ohneZoom.pille && E.ohneZoom.leiste
+    && !E.front.pille && !E.front.leiste
+    && !E.waehrend.pille && !E.waehrend.leiste
+    && E.spaet.pille && !E.spaet.leiste && E.spaetArt === 'zoom';
+  melde('Zoom hat EIN Bedienelement: Pille mit Zoom, Leiste nur ohne — nie beides, auch wenn die Fähigkeiten spät kommen', einsOk,
+    einsOk ? 'mit Zoom Pille · ohne Zoom Leiste · Frontkamera keins · während des Wartens keins · spät gemeldeter Zoom → Pille'
+      : JSON.stringify(E));
+
+  const R = r.reihenfolge;
+  const rfOk = R.altZuVorNeu === true && R.ok === true && R.idx === 2;
+  melde('Linsenwechsel: die alte Kamera ist zu, BEVOR die neue geöffnet wird', rfOk,
+    rfOk ? 'beim Aufruf von getUserMedia war der alte Track schon gestoppt'
+      : JSON.stringify(R) + ' — Telefone, die nur eine Rückkamera zugleich öffnen, lehnen sonst ab, und es passiert nichts');
+
+  const S = r.scheitern;
+  const sOk = S.ok === false && S.versucht.join(',') === 'weit,tele' && S.laeuft === 'tele' && S.idx === 2
+    && !!(S.gesagt && /nicht/.test(S.gesagt));
+  melde('Lässt sich ein Objektiv nicht öffnen, läuft das vorige wieder und die App sagt es', sOk,
+    sOk ? 'versucht weit → abgelehnt → tele wieder offen, „' + S.gesagt + '"' : JSON.stringify(S));
 
   const ios = r.ohneZoomSpanne === null && r.ohneZoomWechsel.neu && r.ohneZoomWechsel.idx === 2;
   melde('Ohne Zoom-Fähigkeit sind die Linsen die Stufen (iOS)', ios,
@@ -365,11 +468,188 @@ const melde = (frage, ok, wie) => {
   melde('Die Objektiv-Namen kommen aus der Beschriftung, sonst eine Nummer', namenOk,
     namenOk ? 'Weit · Tele · ohne Beschriftung „Linse 2" · einzelne „Kamera"' : JSON.stringify(n));
 
+  // ── WIRKUNG: echtes getUserMedia in Chromium (v33.102) ───────────────────
+  // Alles oben stellt die Kamera. Hier läuft die ECHTE Kette — Chromium mit
+  // drei gefälschten Kameras (`--use-fake-device-for-media-stream`), echte
+  // Tracks, echtes <video>. Gemessen wird, was ankommt: welche Kamera läuft,
+  // wie viele zugleich, ob Bilder kommen, wann die Kamera nach dem Tipp
+  // angefragt wird.
+  await wirkung();
+
   console.log('  ---');
-  console.log('  Fragen geprueft: 12 · davon rot: ' + kaputt);
+  console.log('  Fragen geprueft: ' + gezaehlt + ' · davon rot: ' + kaputt);
   console.log('  JS-Fehler: ' + (fehler.length ? fehler.slice(0, 3).join(' | ') : 'keine'));
   console.log('  Nicht prüfbar von hier: wie breit der Bildwinkel einer ECHTEN');
   console.log('  Kamera ausfällt. Geprüft ist, dass die App ihn nirgends WEGNIMMT');
   console.log('  — weder durch eine Anforderung noch durch die Anzeige.');
   process.exitCode = (kaputt || fehler.length) ? 1 : 0;
 })();
+
+// ════════════════════════════════════════════════════════════════════════════
+// WIRKUNG (v33.102) — die echte Kette, nicht die Rechnung
+//
+// Anlass: Fernandos Bildschirm vom 08.12.2026 — „Linse 4" wirkte nicht wie
+// eine andere Brennweite, und die Oberfläche fühlte sich zäh an. Die Fälle
+// oben stellen eine Kamera-Attrappe hin und prüfen, was die App RECHNET. Ob
+// danach wirklich ein anderer Stream läuft, ob der alte zu ist und ob nach dem
+// Verlassen des Scanners nichts mehr läuft, sagt nur ein echtes getUserMedia.
+//
+// Chromium liefert mit `--use-fake-device-for-media-stream=device-count=3`
+// drei Kameras mit echten Tracks und echten Bildern. Was es NICHT liefert:
+// eine Zoom-Fähigkeit (die gefälschte Kamera meldet ohne PTZ-Freigabe keine)
+// und ein Telefon, das nur EINE Rückkamera zugleich öffnet. Die erste Lage
+// ist deshalb hier „ohne Zoom" (Leiste), und die Reihenfolge „alt zu, dann
+// neu" wird am echten Track gemessen (readyState beim Aufruf).
+// ════════════════════════════════════════════════════════════════════════════
+async function wirkung() {
+  const fs = require('fs');
+  const ROOT = path.join(__dirname, '..');
+  const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
+    '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+  const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream=device-count=3'] });
+  const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, permissions: ['camera'], serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  const fehler = [];
+  page.on('pageerror', e => fehler.push(e.message.split('\n')[0]));
+  // getUserMedia braucht einen sicheren Kontext — file:// ist keiner. Das Repo
+  // wird unter http://localhost ausgeliefert, alles andere abgebrochen.
+  await page.route('**', r => {
+    const u = new URL(r.request().url());
+    if (u.hostname !== 'localhost') return r.abort();
+    let f = path.join(ROOT, decodeURIComponent(u.pathname));
+    if (u.pathname === '/' ) f = path.join(ROOT, 'index.html');
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
+    return r.fulfill({ status: 200, contentType: TYP[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
+  });
+  await page.addInitScript(SEED);
+  await page.addInitScript(() => {
+    try { localStorage.setItem('gs_cam_perm', 'granted'); } catch (_) {}
+    // Jeder Stream, den die Seite bekommt, wird gemerkt — gezählt wird an den
+    // ECHTEN Tracks. Dazu: wann wurde angefragt, und lief da noch ein Track?
+    window.__gum = { streams: [], aufrufe: [], verzoegern: 0 };
+    const md = navigator.mediaDevices;
+    const echt = md.getUserMedia.bind(md);
+    md.getUserMedia = async function (c) {
+      const live = window.__gum.streams.reduce((n, s) => n + s.getTracks().filter(t => t.readyState === 'live').length, 0);
+      window.__gum.aufrufe.push({ t: performance.now(), liveBeimAufruf: live, id: c && c.video && c.video.deviceId && c.video.deviceId.exact });
+      if (window.__gum.verzoegern) await new Promise(r => setTimeout(r, window.__gum.verzoegern));
+      const s = await echt(c);
+      window.__gum.streams.push(s);
+      return s;
+    };
+  });
+  await page.goto('http://localhost:9/', { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForTimeout(3500);
+
+  const w = await page.evaluate(async () => {
+    const aus = {};
+    const live = () => window.__gum.streams.reduce((n, s) => n + s.getTracks().filter(t => t.readyState === 'live').length, 0);
+    const warte = (ms) => new Promise(r => setTimeout(r, ms));
+    const laeuftId = () => { try { return stream.getVideoTracks()[0].getSettings().deviceId; } catch (_) { return null; } };
+    const sichtbar = (el) => !!el && getComputedStyle(el).display !== 'none';
+    document.documentElement.classList.remove('gs-preauth');
+    // Bilder kommen an, wenn die Wiedergabezeit des <video> wächst.
+    const bilderKommen = async () => {
+      const v = document.getElementById('video');
+      if (!v || !v.srcObject) return false;
+      const a = v.currentTime; await warte(500);
+      return v.videoWidth > 0 && v.currentTime > a;
+    };
+
+    // ── W1 · Tipp → Kamera: sofort, genau eine, Bilder kommen ────────────
+    const t0 = performance.now();
+    switchTab('scanner');
+    const nachTipp = window.__gum.aufrufe.length ? Math.round(window.__gum.aufrufe[0].t - t0) : null;
+    for (let i = 0; i < 40 && !(stream && document.getElementById('video').srcObject); i++) await warte(100);
+    await warte(300);
+    aus.start = { ms: nachTipp, live: live(), bilder: await bilderKommen() };
+
+    // ── W2 · Ein Bedienelement (gefälschte Kameras melden keinen Zoom) ───
+    const art = () => (typeof gsKam.art === 'function') ? gsKam.art() : (gsKam.spanne() ? 'zoom' : 'linsen');
+    for (let i = 0; i < 40 && art() === 'warten'; i++) await warte(100);
+    await warte(700);
+    aus.bedien = {
+      art: art(),
+      pille: sichtbar(document.querySelector('#cam-section .scan-zoom')),
+      leiste: sichtbar(document.getElementById('gs-linsen')) ? document.getElementById('gs-linsen').children.length : 0,
+      linsen: gsKam._linsen().length,
+    };
+
+    // ── W3 · Linsenwechsel: andere Kamera läuft, alte war vorher zu ──────
+    const linsen = gsKam._linsen();
+    const ziel = (gsKam._idx() + 1) % Math.max(1, linsen.length);
+    const vorId = laeuftId();
+    const nAuf = window.__gum.aufrufe.length;
+    // Über den KNOPF, nicht über die Funktion — der Draht gehört dazu.
+    const knopf = document.querySelectorAll('#gs-linsen .scan-linse')[ziel];
+    if (knopf) knopf.click();
+    for (let i = 0; i < 40 && laeuftId() === vorId; i++) await warte(100);
+    await warte(300);
+    const auf = window.__gum.aufrufe[nAuf] || {};
+    aus.wechsel = {
+      knopf: !!knopf,
+      vorher: vorId, jetzt: laeuftId(), soll: linsen[ziel] && linsen[ziel].deviceId,
+      liveBeimAufruf: auf.liveBeimAufruf, live: live(), bilder: await bilderKommen(),
+      markiert: (document.querySelectorAll('#gs-linsen .scan-linse')[ziel] || {}).className || '',
+    };
+
+    // ── W4 · Zwei schnelle Tipps: weiter genau eine Kamera ───────────────
+    const p1 = gsKam.linse(0); const p2 = gsKam.linse(1);
+    await Promise.all([p1, p2]); await warte(300);
+    aus.doppel = { live: live() };
+
+    // ── W5 · Front/Rück wechseln: genau eine ─────────────────────────────
+    await gsToggleCamera(); await warte(300);
+    aus.front = { live: live(), leiste: sichtbar(document.getElementById('gs-linsen')) };
+    await gsToggleCamera(); await warte(300);
+
+    // ── W6 · Scanner verlassen: nichts läuft mehr ────────────────────────
+    switchTab('home'); await warte(300);
+    aus.verlassen = { live: live() };
+
+    // ── W7 · Verlassen, WÄHREND die Kamera noch öffnet ───────────────────
+    window.__gum.verzoegern = 600;
+    switchTab('scanner'); await warte(80);
+    switchTab('home');
+    await warte(1400);
+    window.__gum.verzoegern = 0;
+    aus.waehrend = { live: live(), stream: !!stream };
+    return aus;
+  });
+  await b.close();
+
+  const S = w.start;
+  const sOk = S.ms !== null && S.ms < 100 && S.live === 1 && S.bilder;
+  melde('WIRKUNG · Tipp auf den Scanner: Kamera sofort angefragt, genau eine läuft, Bilder kommen', sOk,
+    sOk ? 'angefragt nach ' + S.ms + ' ms · 1 laufender Track · Wiedergabe läuft'
+      : JSON.stringify(S) + ' — bis v33.99 kam die Anfrage erst 200 ms nach dem Tipp');
+
+  const B = w.bedien;
+  const bOk = B.art === 'linsen' && !B.pille && B.leiste === B.linsen && B.linsen >= 2;
+  melde('WIRKUNG · echte Kameras ohne Zoom: nur die Objektiv-Leiste, keine Pille daneben', bOk,
+    bOk ? B.linsen + ' Objektive in der Leiste, Zoom-Pille verborgen' : JSON.stringify(B));
+
+  const W = w.wechsel;
+  const wOk = W.knopf && W.jetzt === W.soll && W.jetzt !== W.vorher && W.liveBeimAufruf === 0
+    && W.live === 1 && W.bilder && /\ban\b/.test(W.markiert);
+  melde('WIRKUNG · Tipp auf ein Objektiv: diese Kamera läuft danach, die alte war vorher zu, Bilder kommen', wOk,
+    wOk ? 'deviceId des laufenden Tracks = gewähltes Objektiv · beim Öffnen lief 0 · danach 1 · Knopf markiert'
+      : JSON.stringify(W));
+
+  melde('WIRKUNG · zwei schnelle Tipps auf Objektive: weiter genau eine Kamera', w.doppel.live === 1,
+    w.doppel.live === 1 ? '1 laufender Track' : w.doppel.live + ' laufende Tracks');
+
+  const fOk = w.front.live === 1 && w.front.leiste === false;
+  melde('WIRKUNG · Front/Rück wechseln: genau eine Kamera, keine Rückkamera-Leiste vor der Frontkamera', fOk,
+    fOk ? '1 laufender Track, Leiste verborgen' : JSON.stringify(w.front));
+
+  melde('WIRKUNG · Scanner verlassen: keine Kamera läuft mehr', w.verlassen.live === 0,
+    w.verlassen.live === 0 ? '0 laufende Tracks' : w.verlassen.live + ' Tracks laufen weiter');
+
+  const vOk = w.waehrend.live === 0 && !w.waehrend.stream;
+  melde('WIRKUNG · Scanner verlassen, während die Kamera noch öffnet: sie geht danach nicht an', vOk,
+    vOk ? 'die verspätete Kamera wurde sofort geschlossen'
+      : JSON.stringify(w.waehrend) + ' — die Kamera lief ohne Scanner weiter (Aufnahme-Symbol, Akku)');
+
+  if (fehler.length) melde('WIRKUNG · keine JS-Fehler', false, fehler.slice(0, 3).join(' | '));
+}
