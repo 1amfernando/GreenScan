@@ -12,7 +12,7 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
-### 2026-12-08 S1 - (Nummer folgt): eine gescannte Art wird mit dem gespeichert, was der Scan belegt — kein KI-Steckbrief mehr, die Giftigkeit bleibt „nicht geprüft“
+### 2026-12-08 S1 - v33.100: eine gescannte Art wird mit dem gespeichert, was der Scan belegt — kein KI-Steckbrief mehr, die Giftigkeit bleibt „nicht geprüft“
 
 **Auftrag:** Fernando, 08.12.2026: „… dass der Scaner sie identifiziert und sie in der Liste samt allen Informationen abspeichert.
 Nichts darf erfunden werden, es müssen infos sein die zur Art gehören.“ Der Koordinator hat daraus drei Scheiben gemacht; dies ist
@@ -20,6 +20,18 @@ S1, gestapelt auf S2 (`dff6b07`). Auflagen des Koordinators: ein Beleg statt ein
 bleibt sichtbar und wird nie zur Entwarnung; ein Wikipedia-Kurztext nur bei genau diesem Binomen, als Fremdtext, mit Nachweis und
 Link, nur im Arbeitsspeicher, kein neuer Host (belegt mit der CSP-Zeile); ältere KI-Steckbriefe zugeklappt, nichts löschen;
 „Aus meiner Artenliste entfernen“ mit Rückfrage und über den Lader.
+
+**Eingereiht als v33.100** (Koordinator, 08.12.2026): gestapelt auf S2 (`dff6b07`, v33.99, PR #377); Arten-Daten 6 (v33.101) und
+die Bereinigung (v33.102) stapeln danach auf diesem Kopf. Bump von Hand wie bei S2: Eintrag oben, der älteste Inline-Eintrag
+(v33.80) ins Archiv, vier Marker; danach `node scripts/_bump.js --von v33.100 --nach v33.100 --basis
+origin/claude/happy-thompson-24l4uu` für Deckel und Prüfung („passt“). `--von v33.99 --nach v33.100` bricht ab, mit Absicht: die
+Basis trägt v33.99 schon (Sicherung, Schritt 1). Die erste dreistellige Nummer ist nachgesehen: die App vergleicht Versionen nur
+auf Gleichheit (`gs_seen_version`, `_gsWorkerVersion`), `robust_check` „Changelog“ rechnet `Haupt × 1000 + Neben`, und
+`android/build.sh` ebenso (versionCode 33100 nach 33099). Vor dem Einreihen auf den Artendaten von Arten-Daten 6 gemessen
+(`data/plants.v1.js` aus `fea53ca` in einem Wegwerf-Baum): `scan_check` 176/0, S1-4 rechnet „Gattung Allium — 10 Arten, davon
+2 giftig (höchste Stufe 2)“ (auf v33.99: 9 Arten, 1 giftig), `contrast_check` in beiden Modi
+0 Stellen unter AA (das Fenster `artendetail-eigen` je 86 Textstellen). S1-4, S1-6 und das Fenster
+`artendetail-eigen` rechnen ihre Zahlen aus der Liste; S1 bringt kein Orakel mit.
 
 **Gemessen vorher** (S2-Kopf `dff6b07`, v33.99):
 - Bei 75–94 % fragte `gsAutoEnrichNewSpecies` eine KI: „Recherchiere ZUVERLÄSSIG (aus deinem Wissen) die folgende Art und liefere
@@ -19708,9 +19720,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.99` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.97) · SW-Cache `gs-v33.99` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.100` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.98) · SW-Cache `gs-v33.100` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'447 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.99, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **626 Einträge** — mit dem Parser gezählt (08.12.2026, v33.99); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.79).
+- **Frontend:** `index.html` **107'682 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.100, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **627 Einträge** — mit dem Parser gezählt (08.12.2026, v33.100); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.80).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

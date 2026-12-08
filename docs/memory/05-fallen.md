@@ -460,13 +460,13 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Ein Filter-Fall mit `'all'` mass nichts (`_gsPassCat` gab fuer jede Art false) und war gruen;
   gefunden, weil die Gegenprobe gruen blieb. Wer „der Filter nimmt X nicht“ prueft, prueft im
   selben Fall „der Filter nimmt Y“.
-- **08.12.2026 (Wikipedia, S1)** Ein zweiter Speicher fuer dieselbe Antwort neben dem ersten
+- **08.12.2026 (Wikipedia, S1, v33.100)** Ein zweiter Speicher fuer dieselbe Antwort neben dem ersten
   gibt nach dem Leeren des ersten eine ALTE Auskunft weiter. Die erste Fassung merkte den
   Kurztext in `_wInfo`, das Bild weiter in `_wCache`; die Bild-Faelle leeren `_wCache` und
   stellen danach eine andere Antwort. Die Auskunft liegt jetzt in `_wMeta[lat].info` und gilt
   nur, solange `_wCache[lat]` steht (`scan_check` S1-5, Gegenprobe G10). Gefunden beim Lesen
   der bestehenden Faelle — wer einen Zwischenspeicher teilt, sucht zuerst, wer ihn leert.
-- **08.12.2026 (Artenliste, S1)** Ein KI-Steckbrief „aus dem Wissen des Modells“ ist keine
+- **08.12.2026 (Artenliste, S1, v33.100)** Ein KI-Steckbrief „aus dem Wissen des Modells“ ist keine
   Angabe der Art, auch wenn er wie eine aussieht: er stand in Detail, Volltextsuche und
   „Heilpflanzen“. Gespeichert wird, was der Scan BELEGT (`_gsBelegAusScan`); was eine KI
   schrieb, steht in `ki_alt` und nur zugeklappt da (`scan_check` S1-1, S1-3).
