@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-1992",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "23:23:55",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.91",
+  "titel": "Der Start holt Tabellen doppelt und einiges, das niemand braucht (SPEICHER-V2 Scheibe 5b)",
+  "vorschlag": "Eigener Fall „Start zählt“ mit einer Route, die /rest/v1/ erfüllt statt abbricht, und der Mitschrift aller Anfragen der Seite (Bausteine: sicherheit_check 98_schluss_b und h.anfragen()). Dann je Tabelle EIN Abruf, und die Zahl als Deckel.",
+  "beleg": [
+    "Gezählt am 24.11.2026 (Karte, gegengeprüft): 43–44 Supabase-Anfragen in den ersten Sekunden einer angemeldeten Sitzung. Doppelt: notifications (Glocken-Start nach 1,8 s UND der Start-Abgleich), garden_diary und garden_harvests (Start-Abgleich UND gsGardenSync.pullAll nach 800 ms — pullAll stellt vier Anfragen, zwei davon an Tabellen, die laut Kommentar live 0 Zeilen hatten), user_scans bei der Anmeldung (Abgleich UND gsLoadCloudScans nach 1,2 s). Ohne Bedarf: v_feedback_public (100 Zeilen, alle Spalten) 1,5 s nach dem Start, auch wenn der Feedback-Bereich nie geöffnet wird. Mit der bestehenden Seite von sync_check nicht messbar: sie bricht jede Nicht-file-Anfrage ab, der Start-Abgleich läuft dort in den Fehlerpfad."
+  ],
+  "stichworte": [
+    "speicher",
+    "start",
+    "abgleich"
+  ]
+}

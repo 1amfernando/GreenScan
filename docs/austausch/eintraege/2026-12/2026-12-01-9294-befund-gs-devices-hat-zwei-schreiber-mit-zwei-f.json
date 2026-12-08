@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-01-9294",
+  "art": "befund",
+  "datum": "2026-12-01",
+  "zeit": "23:23:50",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.91",
+  "titel": "gs_devices hat zwei Schreiber mit zwei Formen: der Alt-Sensor-Abruf im Abgleich legt die Server-Zeilen über das Bluetooth-Register",
+  "vorschlag": "gsSensorSync schreibt gs_devices nicht mehr (eigener Schlüssel für den Server-Spiegel, in eine der vier Speicherlisten) — oder fällt ganz aus dem Abgleich, solange OEKOSYSTEM-V1 §11 Idee 1 offen ist. Fall: Register gespeichert, Server antwortet leer, erwartet: Register unverändert.",
+  "beleg": [
+    "Gelesen und in Node ausgeführt (Karte zu SPEICHER-V2 Scheibe 5, 24.11.2026): gsSensorSync schreibt die Antwort von sensor_devices als gs_devices (ein Objekt nach Server-Id), gsDevSaveRegistry schreibt unter demselben Schlüssel das Bluetooth-Register (nach BLE-Id). Bei einer LEEREN Server-Antwort steht danach {} im Speicher — das gespeicherte Register ist weg. Bis zum ruhigen Abgleich geschah das alle 2 Minuten, seither nur noch im vollen Durchgang (Start, Anmeldung, alle 15 Minuten). Nicht gemessen: ob sensor_devices live überhaupt antwortet — gsSensorSync sortiert nach last_seen, zwei andere Stellen lesen last_seen_at; das Schema steht in keiner Migration."
+  ],
+  "stichworte": [
+    "speicher",
+    "sensoren",
+    "abgleich"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "localStorage.setItem('gs_devices', JSON.stringify(registry));"
+    }
+  ]
+}

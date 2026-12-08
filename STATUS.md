@@ -4,7 +4,7 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-02 · **Branch**: `main` · **Version**: `v33.97` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-08 · **Branch**: `main` · **Version**: `v33.104` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
@@ -12,6 +12,120 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-08 (ki) - v33.104: SPEICHER-V2 Scheibe 5 — der ruhige Abgleich: der Takt fragt drei Stempel statt drei ganzer Blobs
+
+**Auftrag:** SPEICHER-V2 Scheibe 5 (docs/SPEICHER-V2.md §3): der 2-Minuten-Takt und die Rückkehr in den Vordergrund riefen den GANZEN
+Anmelde-Abgleich. Gebaut in der Sitzung „Sicherheit“ (Zweig `ccr-5e705a36-jveaak`, bis Kopf `b3f4fa0`: fünf Gegenprüfungen, zwei
+Prüfungen des Koordinators, 66 Gegenproben); fertiggestellt von ihrer Fortsetzung nach der zweiten Leserunde (6 Leser) — die Funde
+dieser Runde stehen unten unter „Zweite Leserunde“. Kein Server, keine Migration.
+
+**Gebaut (bis `b3f4fa0`):**
+- **Drei Stempel statt drei Blobs.** `gsSyncUserDataOnLogin` fragt im Takt zuerst `updated_at` der drei Zeilen (`user_plants`,
+  `user_gardens`, `user_app_state`); ein Blob wird nur geladen, wenn ein Stempel ein anderer TEXT ist als der beim letzten vollen
+  Lesen (`_gsStempelGleich`, `_gsBlobStempelMerken`), ein Abruf scheitert oder ein Blob auf diesem Gerät ungesendet ist. Eigener
+  Push ≠ fremder Push (`_gsEigenerPush`): nur fremd holt die Neben-Tabellen.
+- **Drei Stufen** in der Umhüllung (der EINE Eingang aller fünf Aufrufer): ohne `anlass` alles (Start, Anmeldung, „Jetzt abgleichen“) ·
+  `{neben:true}` (Rückkehr, „wieder online“, Takt nach 15 min) · `{ruhig:true}` (Takt). Ein laufender Lauf wird GETEILT, wenn er so
+  ausfiel, wie der Aufrufer es braucht.
+- **Ein Stempel ist ein Hinweis, kein Beweis (F1):** die Blobs werden spätestens `GS_ABGLEICH_VOLL_MS` (15 min) plus ein Takt nach ihrem
+  letzten vollständigen Lesen (`_gsBlobLeseTs`) wieder gelesen — solange die App sichtbar ist und Empfang hat.
+- Sperre zählt (`_gsPullSperre`), auch bei Ausnahmen (F5); Admin-Marke von A nicht bei B (P1); ein Server-Nein gewinnt bei unlesbarer
+  Profilzeile (P2); der Schlüssel-Abruf geht beim Abmelden (P3); jeder Blob-Schreiber schickt `updated_at` selbst (H15g).
+
+**Zweite Leserunde (Fortsetzung, am Kopf `b3f4fa0`):**
+- **R2-P-1 (vorbestehend, frass den Gewinn):** jedes Konto mit `gs_lang` und Einstellungs-Zeile: `gsPrefsPull` → `applyAllPrefs` →
+  `gsI18n.setLang` auch bei DERSELBEN Sprache — state ungesendet, `fn_user_prefs_save`, Toast, eigener Push, der nächste Takt las alle
+  drei Blobs. Gemessen vorher je Takt 11 Anfragen (3 Blobs, 1 Push, 1 × `fn_user_prefs_save`), nachher 5 (3 Stempel, Glocke,
+  Einstellungen, 0 Schreibvorgänge). `applyAllPrefs` wechselt nur bei einer anderen Sprache.
+- **R2-P-4 (Regression durch (ki)):** ein Konto, das nur über `app_settings.admin_emails` Admin ist, verlor bei EINEM 503 der Admin-Frage
+  die Marke (der Rückfall auf die Profilzeile sagte nein), und die ruhigen Takte danach hielten sie bis 16 min weg. Jetzt zählt die
+  Profilzeile nur mit JA, sonst bleibt der Spiegel; `admin` steht in `nebenOk` (der Durchgang gilt nicht als vollständig).
+- Texte: Kopf von `gsSyncUserDataOnLogin` (drei Stufen), „doppelt gesichert“ berichtigt, „bis zu 36 Durchgänge bei gleichem Takt (35–41
+  je Phasenversatz)“, SPEICHER-V2 §1 (rund 400–490 statt 330) und §3 (Betriebsregel: wer eine Blob-Zeile von Hand ändert, setzt
+  `updated_at` mit).
+
+**Gemessen** (`sync_check`, gestellter Server, gezählt je Takt): vorher (v33.91) 11–12 Anfragen je Takt, drei ganze Blobs, bis zu 36
+Takte je sichtbarer Stunde (rund 400–490 Anfragen, rund 108 Blob-Lesungen); jetzt ohne Änderung 4–5 Anfragen je Takt, 0 Blobs; Blob-Lesungen
+je sichtbarer Stunde ohne fremde Änderung: 3 × 4 = 12 (eine je Viertelstunde und Blob). Ein Blob ohne neuen Stempel kommt mit echt
+laufender Zeit nach 16,0 min (Takt alle 2 min) bzw. 15,3 min (Rückkehr alle 70 s, 12 Rückkehren mit Neben-Tabellen davor).
+
+**Prüfstand:** `sync_check` H15 (mit (20a)–(20j), (20b2), (20b3), T-04, T-05, PR-5, T-08) · H15b–H15g · neu **H15h** (Sprache) · **H15i**
+(Admin 503) · **H15j** ((23) echte Zeit, Takt und Rückkehr, ohne gesetzte Merker · (24) Uhr zurück · (25) sbClearSession + anderes Konto
+· (26) zwei Aufrufer · (27) verborgen · (28) Glocke nach Neuanmeldung). Das Sammlungs-Vakuum und die alte Warteschlange sind im
+H15-Fenster stillgelegt (unter Last fielen sie in einen ruhigen Takt); die Fragenzahl kommt aus einem Zähler (36). **Gegenproben:** die 66
+bis `b3f4fa0` und 17 neue, je in einer Kopie, jede einzeln rot am erwarteten Fall, `index.html` und `sync_check.js` danach md5-gleich:
+setLang immer · Profilzeile sagt nein · `admin` nicht in nebenOk · M40 (jeder Lauf setzt `_gsBlobLeseTs`) · M41 (der volle Durchgang
+setzt ihn) · M1 (Uhr zurück) · Schlüssel-Memo im Kontowechsel · M5 (Protokoll `blobs`) · `_blobsDa.garden` aus der Bedingung · Stempel-
+Fehler nur bei genau einem · `_stFehler` nicht in `_neben` · `i < 1` · `(!_moeglich && !_blobFaellig)` · ohne Sichtbarkeits-Riegel ·
+Glocken-Merker beim Abmelden · Frist 15,5 bzw. 14,5 min; dazu die Basis `b3f4fa0` mit dem neuen Prüfstand.
+
+**CI-Nachlauf (08.12.2026, am Kopf `1dc701a`; CI zu #370 vom 02.12.: 48 Prüfstände, 2 rot):**
+- **`sync_check` (20i) „garden_harvests ×6 in einem ruhigen Takt“** — kein Fehler des ruhigen Abgleichs, sondern ein ZWEITER Ernte-Schreiber
+  (`gsGardenSync`): ein Haken auf `gs_ernte_log` reihte bei JEDEM Schreiben des Logs einen Upsert des obersten Eintrags ein (Entprellung
+  1,5 s, dazu ein 30-s-Takt) — auch wenn ein Abgleich das Log schrieb. Unter Last fiel das Abarbeiten in ein Messfenster. Dahinter lagen
+  echte Fehler, vorbestehend und auf `main`: `pushHarvest` las `plant || species_name || '?'`, das Log schreibt `pflanze` — **jede von Hand
+  gespeicherte Ernte ging als „?“ hinaus, und der Upsert überschrieb den Namen in der Cloud.** Live, nur lesend, nur Zählungen (08.12.2026):
+  `garden_harvests` 4 Zeilen, 2 mit `species_name = '?'` (1 Konto, 04.–06.06.2026). Dazu aus der gegnerischen Prüfung der ersten
+  Reparatur (sie liess den zweiten Weg stehen und machte ihn nur vorsichtiger): kam sein Upsert VOR dem INSERT des Hauptwegs an, blieb
+  dessen Warteschlange an 23505 hängen; eine ohne Empfang angelegte und wieder gelöschte Ernte legte er nach dem Löschen neu an.
+  **Behoben, indem es den zweiten Weg nicht mehr gibt:** `pushHarvest` und der Haken sind entfernt, `flushQueue` verwirft, was davon noch
+  in `gs_garden_sync_queue` liegt; der Hauptweg (`gsCloudSync`, `harvest_add`) schreibt als Upsert auf den Primärschlüssel
+  (`?on_conflict=id`, `merge-duplicates` — Live-Katalog, nur lesend: `garden_harvests_pkey PRIMARY KEY (id)`); der Anmelde-Abgleich lässt
+  einen Namen, den das Gerät kennt, gegen „?“ oder leer aus der Cloud stehen; `pullAll` bildet die Ernte mit `pflanze` und Notiz ab.
+  Neuer Fall **H15l** ((29), sieben Lagen: Takt · Anmeldung · `pullAll` · das echte Formular (`openErnteTracking` + `gsErnteAdd`, Einheit
+  „Stück“) · Zeile schon in der Cloud · alter Auftrag des zweiten Wegs · „?“ und leerer Name aus der Cloud); im H15-Block steht der
+  30-s-Takt von `gsGardenSync` still und `gs_garden_sync_queue` wird geräumt.
+- **Fund der zweiten gegnerischen Runde (5 Linsen, je Fund ein Widerleger; 15 Funde, davon behoben, was den Diff betrifft):** die
+  Warteschlange des HAUPTWEGS verlor jeden Vorgang, der während eines laufenden Uploads eingereiht wurde — `_flush` las sie vor den
+  `await`s und schrieb danach den Stand vom Beginn zurück (vorbestehend, auch auf `main`; vom Prüfer in Node nachgestellt: A unterwegs,
+  B eingereiht → Cloud [A], Warteschlange leer, Stand „ok“). Für eine Ernte fing das bisher zufällig der zweite Weg auf (als „?“);
+  ohne ihn wäre sie gar nicht mehr angekommen. Behoben am Hauptweg: die Warteschlange wird nach den `await`s neu gelesen, heraus kommt
+  nur, was in diesem Lauf erledigt wurde — das gilt auch für ein Löschen und einen Tagebuch-Eintrag. H15l Lage (h): Antwortzeit 900 ms,
+  zweite Ernte und ein Löschen nach 750 ms → je genau einmal gesendet. Dazu: `_gsErnteNameFehlt` ist die eine Frage für „kein Name“
+  (auch nur Leerraum), die Attrappe lehnt einen `on_conflict` auf etwas anderes als `id` ab wie PostgREST (42P10), und der
+  Toast-Durchgang rechnet „auf Weiss“ ungerundet. `sync_check` 37 Fragen, 0 rot.
+- **`contrast_check` „4,35:1 market DIV.gs-toast-body“** — der Prüfstand räumte beim Start jedes Element mit „toast“ im Namen ab; die App
+  hält ihren einen Toast in `_gsToastEl`, also blieb nach dem Start-Toast („Sprache: Deutsch“, vor Scheibe 5 bei jedem Start) jeder spätere
+  Toast des Laufs unsichtbar. R2-P-1 schafft den Start-Toast ab — damit wurde der Toast des Markt-Tabs sichtbar, mitten im Einblenden.
+  Die Warn-Fläche `rgba(191,86,0,.92)` trug weisse Schrift mit 4,07:1 (Unterzeile 3,51:1, auf Weiss gerechnet); jetzt
+  `rgba(160,68,0,.95)`: 5,72:1 bzw. 4,82:1. Der Prüfstand hängt den Toast nicht mehr ab, blendet Toasts während Tabs und Fenstern per
+  Stil aus und misst am Ende jedes Modus jeden Typ gezielt (ohne Typ, success, error, warning, info, warn; einzeilig und mit Unterzeile;
+  gemessen und auf Weiss gerechnet). Kleinster Wert im vollen Lauf: auf Weiss gerechnet 4,82 (warning, beide Modi; ungerundet), gemessen 5,23 hell und 5,61 dunkel —
+  der gemessene Wert hängt vom Hintergrund unter der halbdurchsichtigen Fläche ab, der gerechnete nicht.
+- **Gegenproben** (je in einer Kopie, Baum danach sauber; jede rot am genannten Fall): S1 zweiter Schreiber samt Haken zurück, ohne das
+  Verwerfen → (a)(b)(c)(d) · S2 Hauptweg als nacktes INSERT → (e) · S2b `on_conflict` ohne `merge-duplicates` → (e) · S3 `flushQueue`
+  verwirft nicht → (f) · S4 „?“ aus der Cloud gewinnt → (g) · S5 `pullAll` ohne `pflanze` → (c) · S6 `pullAll` ohne Notiz → (c) ·
+  S8 `_flush` schreibt den Stand vom Beginn zurück → (h) · S9 Namens-Frage ohne Leerraum → (g) · S10 `on_conflict=user_id,ts` → (e) ·
+  K1 alte Warn-Farbe (3,49:1) · K4 neuer Prüfstand gegen die App von `main` (3,49:1) · K5 ohne Ausblenden fällt ein halb
+  eingeblendeter Markt-Toast in die Tab-Messung (1,88:1) · K6 die App kennt „warn“ nicht mehr → „es steht ein anderer Toast da“.
+  Zwei Proben mit anderem Ausgang, beide so erwartet bzw. erklärt: **S1b** (zweiter Schreiber zurück, das Verwerfen in `flushQueue`
+  bleibt) ist grün — das Verwerfen ist eine zweite Sicherung; **S7** (Einheiten-Normierung am Engpass des Hauptwegs ausgebaut) ist grün,
+  weil `gsErnteAdd` die Einheit schon selbst normiert — Lage (d) misst die Aufrufstelle, nicht den Engpass (bestehender Code, v29.07).
+- **Nicht behoben, auf dem Brett:** die zwei „?“-Zeilen in der Cloud und ein Weg, einen bekannten Namen zurückzuschreiben (93be) ·
+  `gsGardenSync` als zweiter Schreiber für Gärten, Pflanzungen, Tagebuch (a072) · die Fruchtfolge-Regel liest die Ernte unter anderen
+  Feldnamen (6818) · weisse Schrift auf zu hellem Orange an vier weiteren Stellen (12b8) · der Anmeldebildschirm ist nie vermessen
+  (7411) · die Einheit „Tasse“ (3b9c) · eine Ernte aus „Backup wiederherstellen“ geht nicht in die Tabelle (faf0).
+- Eine zweite Sitzung hatte dieselben zwei Ursachen unabhängig gemessen und lokal behoben; ihr Push kam nicht an, ihre Fassung liegt
+  nicht im Repo. Übernommen sind aus ihrer Meldung nur die Befunde (Ursache (20i), „der erste Toast darf nicht abgehängt werden“), der
+  Code hier ist eigens gebaut und gemessen. Ihre Scheibe 5b (Plan-Karte, abgelehnte Neben-Listen) ist NICHT enthalten.
+
+**Eingereiht am 08.12.2026 (Basis `6f8dbbe`, Nachlese v33.103 = PR #382, darunter main `805e841` v33.102):** erst umnummeriert
+(v33.95 → v33.104 mit `scripts/_bump.js`; v33.95 trägt auf main Arten-Daten 4), dann den Kopf der Nachlese eingezogen. Vier Dateien
+mit Konflikt: `sw.js`, die drei Marker und der Changelog in `index.html` (v33.104 oben, darunter die Einträge der Basis; v33.84 ging
+ins Archiv, inline 20, Archiv 631), `data/releases.v1.js` (die Seite der Basis), `STATUS.md` — und eine Stelle im Anmelde-Abgleich:
+die Basis ruft dort `gsEigeneArtenLaden('anmelden')` (S2), Scheibe 5 hatte an derselben Stelle das Ende der Neben-Tabellen und die
+Personen-Prüfung gesetzt. Gelöst: der Aufruf steht NACH `_gsAbgleichFremd` und AUSSERHALB der Neben-Tabellen, läuft also in jedem
+Durchgang, auch im ruhigen Takt. Das ist der Stand der Nachlese (L1: der Lader rechnet neben der Liste und lässt sie unberührt,
+wenn nichts anders ist — `unveraendert` in `window._gsEigeneArtenStand`); er stellt keine Anfrage. **Gemessen am zusammengeführten Stand:** die
+volle Suite (`pruefstaende.sh`) — 47 von 48 Prüfständen grün, dann griff die Zeitgrenze des Laufs (50 min); der letzte
+(`sensor_check`) lief einzeln nach und ist grün. Darunter `sync_check` 37 Fragen, `scan_check` 195 Fälle, `robust_check` 38,
+`offline_check` 49, `save_check` 29, `contrast_check` 0 unter AA. Neu in `sync_check` H15 (2b): der Lader läuft über den ECHTEN
+Abgleich, im ersten Durchgang und im ruhigen Takt (Gegenprobe: Aufruf entfernt → H15 rot an (2b)). Nicht gemessen: dass der
+Aufruf NACH der Personen-Prüfung steht — das ist gelesen, kein Fall stellt einen Kontowechsel an genau dieser Stelle her.
+
+**Offen:** brett:2026-12-02-e4cb, brett:2026-12-02-f159, brett:2026-12-02-8891, brett:2026-12-02-f537, brett:2026-12-02-2c1e, brett:2026-12-02-76c7, brett:2026-12-02-848b, brett:2026-12-08-93be, brett:2026-12-08-a072, brett:2026-12-08-6818, brett:2026-12-08-12b8, brett:2026-12-08-7411, brett:2026-12-08-3b9c, brett:2026-12-08-faf0
+**Nicht geprüft:** ein echter Server (PostgREST-Stempel in Live-Schreibweise nur nachgebildet), ein echtes zweites Gerät, Safari/Firefox,
+die Android-Hülle (Sichtbarkeit und `online` dort), Hintergrund-Tabs mit gedrosselten Zeitgebern; ob die 15 min für die Nutzer passen.
 ### 2026-12-08 Nachlese zu S2 und S1 - v33.103: der Abgleich baut die Artenliste nur um, wenn sich etwas geändert hat — eine Warnung der KI bleibt stehen, ein Favorit findet seine Art, Wikipedia spricht nur über genau diese Art
 
 **Auftrag:** die Lesefunde des Koordinators zu #377 (S2) und zu S1 — L1, L2, N1–N10, K1, K4, K9 —, „je ein Fall mit Gegenprobe
@@ -19946,9 +20060,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.103` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.99) · SW-Cache `gs-v33.103` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.104` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.102) · SW-Cache `gs-v33.104` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'682 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.100, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **627 Einträge** — mit dem Parser gezählt (08.12.2026, v33.100); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.80).
+- **Frontend:** `index.html` **108'415 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.104, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **631 Einträge** — mit dem Parser gezählt (08.12.2026, v33.104); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.84).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

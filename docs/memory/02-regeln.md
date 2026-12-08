@@ -66,6 +66,23 @@ Tagebuch in `CLAUDE.md`.
    Hinweg und Rückweg des Abgleichs stehen noch von Hand da, und `sync_check` „Register“
    macht jede vergessene Stelle rot. *(CLAUDE.md §3.3; docs/SPEICHER-V2.md Scheibe 3)*
 
+5a⁗. **Der Abgleich im Takt fragt erst die drei Stempel — und hat EINEN Eingang.**
+   `select=updated_at`; solange jeder Stempel derselbe TEXT ist wie der zuletzt mit `data`
+   gelesene, wird kein Blob geladen. Der Stempel ist ein Hinweis, kein Beweis: ohne Anlass
+   (Start, Anmeldung, „Jetzt abgleichen“) und alle `GS_ABGLEICH_VOLL_MS` (`_gsBlobLeseTs`)
+   werden die drei Blobs trotzdem gelesen. Kein Stempel nach einem Lesefehler oder einem
+   Schreib-Nein des Speichers, keine Ruhe mit ungesendetem Stand. Die
+   Sperre zählt (`_gsPullSperre`), ein Lauf gehört einer Person UND Sitzung (`_gsSitzungNr`).
+   Wer einen Blob schreibt — auch von Hand in der Datenbank —, setzt `updated_at`.
+   Und eine Ernte hat EINEN Schreiber in die Cloud (`gsCloudSync.pushHarvestAdd`, Upsert auf
+   `id`); der Ernte-Schreiber von `gsGardenSync` (`pushHarvest`, Haken auf `gs_ernte_log`) ist
+   entfernt — er schrieb „?“ über den Namen und sendete bei jedem Abgleich. Für Gärten,
+   Pflanzungen und Tagebuch schreibt `gsGardenSync` weiter (brett:2026-12-08-a072). Kein Haken
+   auf einen Speicher-Schlüssel, der bei jedem Schreiben sendet; kein zweiter Schreiber, der
+   `null` oder einen Ersatznamen über die Zeile des ersten legt; eine Warteschlange wird nach
+   einem `await` neu gelesen, nie mit dem Stand von vorher zurückgeschrieben.
+   *(CLAUDE.md §3.3; docs/SPEICHER-V2.md Scheibe 5; `sync_check` H15, H15g, H15l)*
+
 5b. **Eine Antwort nach einem `await` gehört der Person, die gefragt hat.**
    `sbLogout` lädt nicht neu. Wer nach einem `await` zeichnet oder schreibt, merkt
    sich vorher `_gsPerson()` und prüft danach, ob es noch dieselbe ist; was nur im
