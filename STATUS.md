@@ -12,6 +12,120 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-08 S2 - v33.99: eine gespeicherte Art kommt nach dem Neuladen wieder in die Artenliste — als „nicht geprüft“, nur für ihr Konto
+
+**Auftrag:** Fernando, 08.12.2026: „… dass der Scaner sie identifiziert und sie in der Liste samt allen Informationen abspeichert …
+Bei arten suchen müssen sie dann auch gefunden werden können.“ Der Koordinator hat daraus drei Scheiben gemacht (S2 → S1 → S3);
+dies ist S2. Leitplanken: kein neuer Host, nichts an `_headers`/`_redirects`/CSP, kein Server, keine Migration; „nicht geprüft“ ist
+ein eigener Zustand, nie tox 0 und nie ein erfundener Wert.
+
+**Eingereiht als v33.99** (Koordinator, 08.12.2026): gestapelt auf Arten-Daten 5 (`d321a17`, v33.98, PR #375), weil p5 vor S2
+fertig war. Der erste Bump einer Scheibe geht von Hand: Eintrag oben, der älteste Inline-Eintrag (v33.79) ins Archiv, vier Marker.
+Danach `node scripts/_bump.js --von v33.99 --nach v33.99 --basis origin/claude/arten-daten-p5` für Deckel und Prüfung („passt“).
+`--von v33.97 --nach v33.99` bricht ab, und zwar mit Absicht: die Basis trägt v33.97 schon (Sicherung, Schritt 1).
+
+**Gemessen vorher** (`895c430` = main `44070d6` + (kt)):
+- Eine Art, die der Scanner speicherte (`gs_confirmed_species` ab 95 %, `gs_user_species_db` als KI-Steckbrief), stand nur bis zum
+  Neuladen in der Artenliste: `DB.push` beim Speichern, beim Start las sie niemand (seit v33.59 bewusst, der Bestand war ungesiebt).
+  Nach dem Neuladen fand die Suche sie nicht mehr.
+- Brett e3ad: `gs_user_species_db` stand in keiner Speicherliste. Die Steckbriefe aus den Scans von A blieben nach dem Abmelden auf
+  dem Gerät und in der laufenden Sitzung in der Artenliste, auch für B.
+- `toxInfo(sp.tox || 0)` in der Trefferliste und beim Eingrenzen machte aus einer Art ohne Giftstufe ein grünes ✅. Alle
+  Einträge der Liste tragen eine Zahl (4'509 nach der Entdopplung der App, 4'514 in der Datei; auf v33.99 4'532 bzw. 4'537);
+  betroffen waren nur Arten ausserhalb der Liste (Community-Arten, eigene Einträge).
+- Das Quiz zog Fragen und falsche Antworten aus der ganzen Liste. Eine Art ohne Zahl ergab „Stufe 0 – Ungiftig“ als richtige
+  Antwort (`correct.tox || 0`), und das Üben zog falsche Antworten mit `DB[Zufall]` ohne jede Prüfung.
+
+**Gebaut:**
+- `gsEigeneArtenLaden(anlass)` lädt beim Start (am Ende des Hauptskripts, nach `gsStore`), nach dem Anmelden
+  (`gsSyncUserDataOnLogin`), nach dem Nachladen der Liste (`gsArtenNachgeladen`) und nach jedem neuen Eintrag. Beim Abmelden
+  (`gsClearUserDataKeys`) nimmt er alle eigenen Arten heraus. Beide Schreiber gehen durch ihn, keiner legt mehr selbst in DB.
+- Jeder Eintrag geht durch `_gsArtEingang` (§3.6). `_gsEigeneArt` setzt `_unverified`, `_eigen` und „nie essbar“. Eine Entwarnung
+  der KI (Stufe 0) wird tox null, eine Warnung ab Stufe 1 bleibt sichtbar (v31.90). Was die KI sagte, steht daneben (`ki_tox`,
+  `ki_essbar`), als Angabe der KI und nie als Wert der Liste.
+- Eigentum: ein KI-Steckbrief trägt sein Konto (`uid`), und `gs_user_species_db` steht in `GS_KEEP_ON_LOGOUT`. Einer ohne Konto (vor
+  S2 gespeichert) gehört dem Konto, dessen Scan-Verlauf die Art kennt, und bekommt den Stempel; sonst bleibt er draussen.
+  `gs_confirmed_species` geht ohnehin beim Abmelden (`GS_SPEICHER`).
+- Keine Dublette: gibt es die Art schon (Binomen oder Name), gilt der Eintrag der Liste; eine Community-Art schlägt eine eigene.
+  Ohne Artenliste gibt es keinen eigenen Eintrag, sonst hiesse `gsArtenStand` „ok“, wo nur die eigenen stehen.
+- `_gsArtenListeNeu` leert jeden Zwischenspeicher, der an der Länge der Liste hängt (13 Merker: Suchindex, zwei Zähler,
+  Anzeige-Memo, Binome, Verwechslungsarten, Schutz-Index, vier Lina-Listen, Latein-Index, Pilz-Gattungen), dazu die Liste hinter
+  „weitere laden“.
+- `_gsToxInfo(sp)`: ohne Giftstufe „❔ Noch nicht geprüft“ in Trefferliste und Eingrenzen; die Karte einer eigenen Art trägt die
+  Marke „❔ nicht geprüft“; die Detailkarte zeigte das schon (v30.66).
+- `_gsQuizArt`: Tagesquiz, Üben (Pool, falsche Antworten, fällige Karten), Quiz-Tab, Quiz-Fenster und Battle nehmen nur Einträge
+  mit geprüfter Giftstufe. Damit fallen auch Community-Arten ohne Stufe heraus, die bisher „Stufe 0“ als richtige Antwort hatten.
+- Lina: die ARTEN-Zeile sagt bei einer eigenen Art „Giftigkeit nicht geprüft (eigener Scan, nicht in der geprüften Liste)“.
+  `_gsLinaGiftGenannt` und die Gift-Gegenprobe sind unberührt.
+- Voller Gerätespeicher: `_gsEigeneArtMerken` hält die neue Art bis zum Neuladen in der Liste, je mit ihrem Konto; der Lader
+  nimmt sie bei jedem Lauf wieder auf. Ohne Anmeldung sagt der Satz jetzt „nicht gespeichert“ statt „gespeichert“.
+- Die Zahlen der Suche zählen eigene Arten mit (auf v33.99 „4'535 Einträge“ bei drei eigenen, `scan_check` S2-1): sie stehen in
+  der Liste und werden gefunden.
+- Löschen im Scan-Verlauf (ein Eintrag oder „Alle Scans löschen“): die Artenliste folgt dem Speicher sofort, das Löschen wird für
+  den Abgleich vorgemerkt (`markDirty('state')`, wie jeder Schreiber eines STATE_KEYS), und die Sitzung vergisst die Art
+  (`_gsEigeneArtVergessen`) — sonst nahm der nächste Lauf eine ungespeicherte wieder auf. Ein KI-Steckbrief derselben Art
+  bleibt (eigene Ablage `gs_user_species_db`); ob „Scan löschen“ auch ihn nimmt, ist offen.
+- Scanner: eine eigene Art steht in der Artenliste und wird gefunden, ist aber kein EINTRAG der Liste (`_gsListenEintrag`). Der
+  Abgleich eines Scans (`gsMatchScanToDb` mit allen vier Wegen, dazu der Latein-Rückfall in `_gsScanArtFinden`) kennt sie nicht.
+  Gemessen vorher: bei 95 % läuft `gsSaveConfirmedScan` VOR dem Speichern des Scans, die Art stand also schon in der Liste, als
+  `gsScanPersistToCloud` fragte. Kein Art-Vorschlag ging hinaus (schon vor S2 in derselben Sitzung, mit S2 in jeder späteren).
+  Dazu zeigte der Verlauf „in DB“, die Karte „📖 Vollständiger Eintrag“ und „📸 Dein Foto zur Art beitragen“ mit einer Kennung,
+  die der Server nicht kennt, und die Wahl einer Alternative übernahm die Felder der eigenen Art als Angaben der Liste.
+- Wiederherstellen aus einer Sicherung (`gsSnapshotRestore`) lädt die eigenen Arten neu — die bestätigten kamen eben zurück.
+
+**Je Stelle, die tox/edible liest** (Bitte des Koordinators — wie „nicht geprüft“ dort aussieht, mit Fall und Gegenprobe):
+
+| Stelle | Eine eigene Art zeigt dort | Fall | Gegenprobe |
+|---|---|---|---|
+| Detail (`openDetail`) | „❔ Noch nicht geprüft“ und den Kasten „KI-Einschätzung · nicht fachlich geprüft“, nie „Ungiftig“ und nie „✅ Essbar“ (`_unverified`, v30.66/v31.90) | S2-3 | GP29: ohne `_unverified` |
+| Suche: Trefferkarte | ❔ „Noch nicht geprüft“ (`_gsToxInfo`) und die Marke „❔ nicht geprüft“ | S2-3, S2-4 | GP18: null wird 0 · GP19: ohne Marke |
+| Suche: Filter „Essbar“ / „Ungiftig“ | nie darin: essbar ist für eine eigene Art immer nein, und der Filter „Ungiftig“ fragt zuerst `_unverified` | S2-3 | GP30: essbar bleibt die Aussage der KI · GP39: „Ungiftig“ ohne `_unverified` |
+| Suche: Filter „Giftig“ | eine Warnung der KI (im Fall Stufe 3) zählt als giftig, und die Karte nennt sie mit „nicht geprüft“; eine Entwarnung zählt nie als giftig | S2-3, S2-4 | GP3: Warnungen werden null |
+| Eingrenzen ohne Netz | ❔ (`_gsToxInfo`) | S2-14 | GP37: Giftstufe roh |
+| Sammlungen | „Essbare“ nie (essbar ist immer nein); „Giftige“ nur mit einer Warnung der KI ab Stufe 4 | S2-14 | GP30: essbar bleibt die Aussage der KI |
+| Quiz und Üben (jede Ziehung aus der Liste) | keine Frage, keine falsche Antwort, keine Übungskarte (`_gsQuizArt`) | S2-6, S2-11 | GP8, GP9, GP10, GP24 |
+| Lina | die ARTEN-Zeile sagt „Giftigkeit nicht geprüft“ | S2-6 | GP7 |
+| Scanner-Ergebnis | kein Eintrag der Liste: Prüfwerk „steht in keiner unserer Arten“, Essen „nicht prüfbar · kein Eintrag“, Alternative ungeprüft, Art-Vorschlag geht hinaus | S2-13 | GP31–GP34: je ein Weg des Abgleichs |
+| Scan-Verlauf | kein „in DB“ | S2-13 | GP31 |
+| Export und Sicherung | die drei CSV-Exporte (Pflanzen, Tagebuch, Messwerte) tragen keine Giftstufe. Die Backup-Datei trägt keine eigene Art (gelesen, `_gsBackupDaten` Version 16 — kein Fall). Die Sicherung in der Cloud trägt die bestätigten Arten; Wiederherstellen geht durch den Lader | S2-14, S2-11 | GP38: Giftstufe roh im Pflanzen-Export · GP35: Wiederherstellen ohne Lader |
+
+**Prüfstand:** `scan_check` S2-1–S2-14, eine eigene Seite mit Steckbriefen VOR dem Laden. Der Stand wird beim DOMContentLoaded
+gelesen, vor dem Anmelde-Abgleich. Geprüft werden Start, Suche (Name, Binomen, Trefferliste) und „nicht geprüft“ (Karte, Detail,
+Filter). Dazu die Warnung ab Stufe 1, Auszeichnung, fremdes Konto, Herrenloses und Altbestand, Quiz und Lina, „ohne Liste“, der
+volle Speicher, das Löschen im Scan-Verlauf, der Scanner (Abgleich, Prüfwerk, Verlauf, Alternative, Art-Vorschlag), Sammlungen,
+Eingrenzen und Export und das Abmelden. Der Kontowechsel läuft bei GLEICHER Länge der Liste und prüft Suchindex, Zähler und drei
+Lina-Listen. Dazu der Quelltext: jeder Längen-Speicher, beide Schreiber, sechs Haken (Anmelden, Abmelden, Nachladen, Wiederherstellen,
+zweimal Löschen) und elf Quiz-Ziehungen. `sicherheit_check`
+91_senken räumt jetzt Speicher UND Liste (sonst holte der nächste Ladelauf die Probe-Art in einen späteren Fall zurück).
+
+**Gegenproben:** 38, jede einzeln rot (Start-Lauf weg · Entwarnung bleibt 0 · Warnungen werden null · jedes Konto gehört · ohne
+Sieb · ohne Dublettensperre · Lina ohne „nicht geprüft“ · `_gsQuizArt` nimmt alles · falsche Antworten im Quiz-Tab und im Üben ·
+ohne Regel 5 · Schreiber und Lader ohne Sitzungsliste · Abmelden und Anmelden ohne Lader · Suchindex, Lina-Namen, Zähler und
+Schutz-Index bleiben stehen · `_gsToxInfo` macht null zu 0 · Karte ohne Marke · Altbestand ohne Stempel · KI-Schreiber am Lader
+vorbei · fällige Übungskarte zu einer eigenen Art · Löschen ohne Lader, ohne `markDirty`, ohne die Sitzung zu vergessen
+· „Alle löschen“ ohne Lader · Detail ohne `_unverified` · essbar bleibt die Aussage der KI · vier Wege des
+Scanner-Abgleichs · Wiederherstellen ohne Lader · Eingrenzen und Pflanzen-Export lesen die Giftstufe roh · Filter „Ungiftig“ ohne
+`_unverified`). Gefunden hat der Quelltext-Fall einen Zwischenspeicher, den das Lesen übersehen
+hatte (`_gsSchutzIndex`). Und der Kontowechsel-Fall war zuerst blind für Linas Namenslisten: er prüft sie jetzt direkt. Der
+Lösch-Fall fand beim ersten Lauf eine Art, die nur in der Sitzung stand (voller Speicher) und „Alle Scans löschen“ überlebte. Und der
+Filter-Teil von S2-3 mass zuerst nichts: er setzte `currentFilter = 'all'`, die App kennt für „alle“ nur `''` und las `'all'`
+als Kategorie — `_gsPassCat` gab für jede Art false. Gefunden hat es GP39, die grün blieb; jetzt mit Gegenrichtung (ein
+geprüfter, essbarer und ungiftiger Eintrag muss durch beide Filter).
+
+**Nachgemessen auf v33.99** (Koordinator: „Nachmessen NACH dem Bump“): auf `ff5bce2`, den Daten von Arten-Daten 5 (4'532
+Einträge). Der Merge von main `2c44e01` (#375) ändert keine Datei. statik 10/0 · austausch 17/0 · robust 38/0 · storage A–E je 0 ·
+data ohne Fehler · i18n 23 ok · sync 26/0 · backup 17/0 · quiz 28/0 (mit SQL) · speicher 30/0 · nutzersicht 17/0 · scan 168/0
+(S2-1: 4'535 Einträge bei drei eigenen) · save 29/0 · offline 49/0 · sensor 86/0 (Lina 15b, 20, 21, 21b–d) · sicherheit 231/0.
+Orakel gegen Arten-Daten 5 (`d321a17`, dieselben Daten), ohne Zeitfelder verglichen: das Gift-Orakel über alle 3'334 Namen in sieben
+Formen, Sprachen, Gegensatz, Vorlagen, Garten und Korpus sind identisch; das Kreuzprodukt (5'480 Fälle × 7 giftige Namen, 38'360
+Zellen) warnt auf beiden 20'734-mal, „nur p5“ 0, „nur Kopf“ 0; reine Ablehnung 0/0, M1 über 3'022 harmlose Namen 0/0.
+
+**Offen:** brett:2026-11-19-e3ad — die übrigen sieben Schlüssel ohne Speicherliste; S1 (Belege statt KI-Text) und S3 (Bilder in
+Listen, wartet auf Fernando) aus demselben Auftrag stehen in `docs/HAUPTFUNKTIONEN.md` (Suche 13).
+**Nicht geprüft:** ein echtes Telefon, ein echter Anmelde-Abgleich mit Server (hier ohne Netz) und wie viele eigene Arten heute auf
+den Geräten liegen. Der Altbestand vor v33.59 wird jetzt gesiebt; was der Eingang verwirft, bleibt im Speicher liegen und wird nicht
+gelöscht.
+
 ### 2026-12-08 (li) - v33.98: Arten-Daten 5 — 23 neue Ziergehölze, Hecken und Kletterer; die Jungfernrebe heisst richtig
 
 **Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Und, weitergegeben vom Koordinator: „Nichts darf erfunden werden, es müssen Infos sein die zur Art gehören.“ Paket 5. Kein Server, keine Migration.
@@ -19501,9 +19615,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.98` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.97) · SW-Cache `gs-v33.98` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.99` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.97) · SW-Cache `gs-v33.99` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'248 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Merge mit main `44070d6`, v33.97; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
+- **Frontend:** `index.html` **107'447 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.99, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **626 Einträge** — mit dem Parser gezählt (08.12.2026, v33.99); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.79).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
