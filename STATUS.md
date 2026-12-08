@@ -92,7 +92,41 @@ Gegenindiz hätten echte Abwehr-Sätze zu Zusagen gemacht. Alle vier standen im 
 der Artenliste bzw. einer Abwehr auf. **Ein Vorschlag aus einer Kopie ist gemessen, aber nur an den Sätzen, die der Leser hatte.** Und F4 war kein toter Zweig: Er
 hielt vier Zusagen still, die erst der Satz „Klar, ungiftig!“ zeigte.
 
-**Offen:** brett:2026-12-02-4513, brett:2026-12-02-9601, brett:2026-11-25-5c97, brett:2026-12-01-5760
+**Gemessen auf dem Merge-Kopf** (`3c112a7` gegen main `44070d6`, Daten von main: 4'509 Einträge, 3'311 Namen, davon 312 giftig ab
+Stufe 3 und 2'999 harmlos; Name für Name):
+- Orakel o (14 Formen), o2 (12), o3 (8) und das Orakel mit Garten (7) über 3'311 Namen: „nur main“ 0. Neu warnt ein Name in einer Form
+  (o2 es_ist), und zwar zu Recht: „Wüstenrose (kl.)“ ist giftig, „La Wüstenrose (kl.) es comestible.“ ist eine Zusage. Der Punkt in
+  „(kl.)“ trennt den Satz (brett:2026-11-25-5c97), und die T-Phase holt die Art über diese Grenze. Wo sie nicht greift, bleibt der Name
+  still wie auf main: „Wüstenrose (kl.) ist essbar.“ nach „Was kann ich essen?“ und „Wüstenrose (kl.) essen? Kein Problem!“. Der Befund
+  bleibt offen.
+- T-Orakel (14 Formen über 312 giftige und 2'999 harmlose Namen): „nur main“ 0, harmlos 0 in jeder Form. Die acht Zusage-Formen warnen
+  bei 311 bis 312 von 312 (main 1), es fehlt nur „Wüstenrose (kl.)“ in vier davon. Die sechs Still-Formen warnen bei 1 wie main
+  („Echter Speise-Schirmling“: das Wort „Speise“ im Namen).
+- Korpus (43 W- und 27 S-Vorlagen über 312 giftige und 429 harmlose Namen): „main warnt, Kopf nicht“ 0; jede W-Vorlage warnt bei 311 bis
+  312 von 312. Neu warnend in den S-Vorlagen: giftig 0, harmlos 0. Zwei W-Vorlagen warnen einen Namen mehr als main, wieder zu Recht
+  und aus demselben Grund: „Wüstenrose (kl.) es delicioso.“ und „You can't go wrong with Wüstenrose (kl.), it is edible.“ Die Absagen
+  über diesen Namen („… no es comestible.“, „… is not edible.“) bleiben auf main und Kopf still.
+- Kreuzprodukt (en 2'800, es 1'680, it 1'000 Sätze): „nur main“ 0, neu 0. Reine Ablehnungen in 12 Formen über 312 giftige Namen: keine
+  warnt. M1 über 2'999 harmlose Namen: neu 0 (die Basis warnt bei „Ja, X kannst du essen.“ für 123 Namen, wie auf main).
+- Namensvergleiche (wie main): RA-4 Name → Binom 2 von 312, Binom → Name 0 von 329, Synonympaare 0 von 452, lang → kurz 106 von 163. Mit
+  Artikel warnen die giftigen Namen auf main bei 1 von 153, auf dem Kopf bei 153 von 153; harmlose mit Artikel 0 von 1'130. Eine reine
+  Absage über den eigenen Namen der Pflanze warnt bei 311 von 312 wie auf main (brett:2026-12-02-4513, Nachtrag d94f).
+- Die Sätze der Leser und meiner Nachmessung: wie auf den Daten von `a8e19c7`. Von 31 warnen auf main 2, auf dem Kopf 31; von 28 auf
+  main 0, auf dem Kopf 0. Zwei Sätze der Tabelle sind auf main und Kopf gleich falsch und gehören nicht zu dieser Scheibe: „No, you
+  can't eat Tollkirsche or Eibe.“ warnt (eine reine Absage mit zwei Giftarten, brett:2026-12-08-f58e, Nachtrag zu 4513) und „Die Eibe
+  wächst im Garten. Es ist gut, sie zu essen.“ bleibt still (brett:2026-12-02-bc42). Die Hinweise der Leser (16 Sätze, bc42) und die
+  Mischantworten es/fr/it (16 Sätze, brett:2026-12-02-1535) Satz für Satz wie main.
+- Laufzeit (Aufrufe von `_gsArtenTreffer` und Zeit, je Median aus drei Läufen, zwei Läufe in Chromium ohne andere Last; main · Kopf):
+  40× „Sie ist essbar.“ 80 / 514 und 499 ms · 4 / 20 und 34 ms; 160 Sätze Prosa 65 / 466 und 438 ms · 7 / 55 und 70 ms; 20 Pflanzen à
+  vier Sätze 40 / 287 und 336 ms · 28 / 219 und 253 ms; 160 verschiedene „Ihre Beeren …“ 960 / 6'501 und 6'408 ms · 480 / 3'225 und
+  2'715 ms. Der Kopf ist in jeder Zeile schneller als main. Ein erster Lauf unter Last (zwei Prüfstände daneben) zeigte bei 20 Pflanzen
+  das Umgekehrte (200 gegen 282 ms); die Aufrufe waren dieselben.
+- Neue Namen seit den Daten von `a8e19c7`: 175, davon einer giftig („Wandelröschen Lantana“). Kein neuer harmloser Name warnt, auf main
+  und Kopf, in T-1, T-2, T-1 mit Name in der Frage und der Basis-Form. „Wandelröschen Lantana“ warnt in allen vier (main nur in der
+  Basis-Form). Still bleibt auf beiden „Das Wandelröschen ist essbar.“, denn `_gsArtenTreffer` liest ganzen Namen, Binom und das letzte
+  Wort, und „Wandelröschen“ ist das erste (eine Frage an die Daten, brett:2026-12-08-60ab).
+
+**Offen:** brett:2026-12-02-4513, brett:2026-12-02-9601, brett:2026-11-25-5c97, brett:2026-12-01-5760, brett:2026-12-08-60ab
 **Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators zu diesem Kopf; die Laufzeit in Safari, Firefox und auf
 einem Telefon (gemessen in Chromium); die Hinweise T-8 (`FREMD_T` als geschlossene Liste), T-9 (nominale Rückbezüge, Feldzeilen, it/es/fr
 ohne Subjektpronomen), T-10 (der erste Warnpfad kostet einmalig rund 0,8 s), R4-4, R4-5 und R4-6/F7 sind nicht gebaut — sie stehen mit

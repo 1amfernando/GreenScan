@@ -205,7 +205,8 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     **Nach der dritten Leserunde** (`sensor_check` „Lina 21d“): Ein Steckbrief, „Sie sind essbar.“ nach zwei Arten, „Die Tollkirsche
     wächst neben dem Bärlauch. Sie ist essbar.“, „Man kocht mit Tollkirschen. Sie sind essbar.“, „Lass die Beeren über Nacht stehen.“
     und „Es ist gut essbar.“ warnen wieder; „Die Blätter des Bärlauchs …“ bleibt still. Die Prüfung teilt einen Zwischenspeicher je
-    Satz und braucht bei langen Antworten weniger Aufrufe als main (20 Pflanzen à 4 Sätze: 28 Aufrufe und 0,41 s, main 40 und 0,51 s).
+    Satz und braucht bei langen Antworten weniger Aufrufe als main (20 Pflanzen à 4 Sätze: 28 Aufrufe und rund 0,2 s, main 40 und
+    rund 0,3 s; gemessen auf 4'509 Einträgen).
 16. ✅ v33.85 (`sensor_check` „Lina 16 · Abhaken, Tagebuch, Schädling, Beet", Paket 1 „Next Level Aktionen", (kp)) — **Lina
     konnte nichts eintragen, was die Person getan hat.** „Habe gegossen!" blieb ein Satz im Chat; ins Tagebuch einer Pflanze,
     einen Schädling notieren, eine Pflanzung entfernen oder umziehen ging nur von Hand. Jetzt schlägt Lina es als KARTE unter der
