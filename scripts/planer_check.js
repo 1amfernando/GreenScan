@@ -437,12 +437,87 @@ const FAELLE = [
       }
     },
   },
+  // ── (kia) · R5 liest die Ernte in der Form, in der sie GESCHRIEBEN wird ────
+  // Brett 2026-12-08-6818: _gsPlanFolge las x.name || x.crop || x.plant. gsErnteAdd, gsHarvestSubmit, die
+  // Altbestand-Uebernahme und der Abgleich der Anmeldung schreiben `pflanze` — eine Ernte von Hand hat die
+  // Fruchtfolge nie erreicht (gesehen wurde nur, was gsGardenSync.pullAll als `plant` abgelegt hatte).
+  // Der eine Leser ist _gsErnteName(e); „?“ und leer sind KEIN Name (_gsErnteNameFehlt).
+  {
+    name: 'R5 · Fruchtfolge aus dem Ernte-Buch: eine Ernte in der Form von gsErnteAdd zählt — schlecht · gut · Pause · „?“ · Altform, gelesen über _gsErnteName',
+    lauf: () => {
+      const jahr = new Date().getFullYear();
+      // Feld fuer Feld der Eintrag von gsErnteAdd (entry = { id, ts, pflanze, emoji, menge, unit, notes, … })
+      const ernte = (pflanze, j) => ({ id: 'kia-' + j + '-' + pflanze, ts: j + '-08-14T10:00:00.000Z', pflanze: pflanze, emoji: '🧺', menge: 1.5, unit: 'kg', notes: null, destination: null, price_chf: null, buyer: null, quality_rating: null, weather: null });
+      const rechne = (log, kultur) => {
+        _pfAufbau({ beete: [], zwillingPflanzen: [] });               // raeumt gs_plantings, gs_ernte_log, myPlants
+        localStorage.setItem('gs_ernte_log', JSON.stringify(log));
+        return _pfPlan([{ name: kultur, w_m: 0.6, h_m: 0.6, x_m: 0.1, y_m: 1.0 }]);
+      };
+      const kurz = f => f === null ? 'null' : JSON.stringify({ ok: f.ok, konflikt: f.konflikt.map(c => c.name + '/' + c.quelle + '/' + c.pause), eintraege: f.eintraege });
+      const k = [];
+      const echt = window._gsErnteName;
+      try {
+        // 1 · SCHLECHT: Tomate im Vorjahr geerntet, Tomate geplant → Konflikt, Quelle Ernte — und er steht im HTML
+        let plan = rechne([ernte('Tomate', jahr - 1)], 'Tomate'), f = plan._folge;
+        if (!f || f.konflikt.length !== 1 || f.konflikt[0].quelle !== 'Ernte' || f.konflikt[0].pause !== 1 || plan.plants[0]._folge_ok !== false)
+          k.push('schlecht: Tomate nach Tomaten-Ernte des Vorjahrs ergibt keinen Konflikt (Ernte, Pause 1): ' + kurz(f));
+        else {
+          const d = document.createElement('div'); d.innerHTML = gsPPrenderPlan(plan, { width: 4, length: 3 });
+          const txt = d.textContent || '';
+          if (!/Fruchtfolge/.test(txt) || !/stand vor 1 Jahr in deinem Beet \(Ernte\)/.test(txt)) k.push('schlecht: die Zeile „Fruchtfolge … stand vor 1 Jahr in deinem Beet (Ernte)" fehlt im gerenderten Plan');
+          if (/undefined|NaN|\[object Object\]/.test(txt)) k.push('Platzhalter im Text');
+        }
+        // 2 · GUT: dieselbe Ernte, andere Familie → kein Vorwurf, aber GEPRUEFT gegen genau diese eine Ernte
+        plan = rechne([ernte('Tomate', jahr - 1)], 'Kohlrabi'); f = plan._folge;
+        if (!f || f.konflikt.length || f.ok !== 1 || f.eintraege !== 1) k.push('gut: Kohlrabi nach Tomaten-Ernte: erwartet ok 1, kein Konflikt, 1 Eintrag — ist ' + kurz(f));
+        // 3 · GUT: dieselbe Familie, aber vier Jahre her → Pause eingehalten
+        plan = rechne([ernte('Tomate', jahr - 4)], 'Tomate'); f = plan._folge;
+        if (!f || f.konflikt.length || f.ok !== 1 || plan.plants[0]._folge_txt !== 'Familie zuletzt ' + (jahr - 4)) k.push('gut: Tomate vier Jahre nach der Ernte: erwartet ok mit „Familie zuletzt ' + (jahr - 4) + '" — ist ' + kurz(f) + ' / ' + plan.plants[0]._folge_txt);
+        // 4 · NICHT PRUEFBAR: „?“, leer, nur Leerraum sind kein Name — nie ein Konflikt, nie „geprueft gegen N“
+        plan = rechne([ernte('?', jahr - 1), ernte('', jahr - 1), ernte('   ', jahr - 1), { id: 'kia-c', ts: (jahr - 1) + '-08-14T10:00:00.000Z', pflanze: '?', plant: '?', menge: 1, unit: 'kg' }], 'Tomate'); f = plan._folge;
+        if (f !== null) k.push('nur namenlose Ernten („?", leer): erwartet null (nicht prüfbar), ist ' + kurz(f));
+        // 5 · „?“ NEBEN einer echten Ernte: gezaehlt wird nur die mit Namen
+        plan = rechne([ernte('?', jahr - 1), ernte('Tomate', jahr - 1)], 'Tomate'); f = plan._folge;
+        if (!f || f.konflikt.length !== 1 || f.eintraege !== 1) k.push('„?" neben Tomate: erwartet 1 Konflikt aus 1 Eintrag, ist ' + kurz(f));
+        // 6 · ALTFORM bleibt lesbar: so schrieb gsGardenSync.pullAll bis v33.103 (nur `plant`) — nie weniger als vorher
+        plan = rechne([{ id: 'kia-alt', ts: (jahr - 1) + '-08-14T10:00:00.000Z', plant: 'Tomate', menge: 1, unit: 'kg' }], 'Tomate'); f = plan._folge;
+        if (!f || f.konflikt.length !== 1) k.push('Altform { plant } wird nicht mehr gelesen: ' + kurz(f));
+        // 7 · Der Leser IST der Weg (Stellwert, CLAUDE.md §7.1 „wer pruefen will, dass A die Funktion B LIEST …“)
+        if (typeof echt !== 'function') k.push('den einen Leser _gsErnteName gibt es nicht');
+        else {
+          window._gsErnteName = function () { return 'Kohlrabi'; };
+          plan = rechne([ernte('Tomate', jahr - 1)], 'Radieschen'); f = plan._folge;
+          if (!f || f.konflikt.length !== 1 || f.konflikt[0].family !== 'Kreuzblütler') k.push('_gsPlanFolge liest den Namen nicht über _gsErnteName (Stellwert „Kohlrabi" kam nicht an): ' + kurz(f));
+          window._gsErnteName = echt;
+          // … und der Auftrag an die KI nennt dieselben Namen (gsPPbuildUserContext → „BISHERIGE ERNTEN“)
+          _pfAufbau({ beete: [], zwillingPflanzen: [] });
+          localStorage.setItem('gs_ernte_log', JSON.stringify([ernte('Tomate', jahr - 1), ernte('?', jahr - 1), { id: 'kia-alt', ts: (jahr - 1) + '-08-14T10:00:00.000Z', plant: 'Kohlrabi', menge: 1, unit: 'kg' }]));
+          const h = gsPPbuildUserContext().harvests;
+          if (JSON.stringify(h) !== JSON.stringify(['Tomate', 'Kohlrabi'])) k.push('Auftrag an die KI: erwartet ["Tomate","Kohlrabi"], ist ' + JSON.stringify(h));
+        }
+        // 8 · Eine Ernte aus dem PLANJAHR ist kein Vorgaenger: wer erntet, was er geplant hat, bekommt keinen Vorwurf
+        _pfAufbau({ beete: [], zwillingPflanzen: [] });
+        localStorage.setItem('gs_ernte_log', JSON.stringify([ernte('Tomate', jahr)]));
+        plan = _pfPlan([{ name: 'Tomate', w_m: 0.6, h_m: 0.6, x_m: 0.1, y_m: 1.0, sow_date: jahr + '-04-05', harvest_date: jahr + '-08-01' }]); f = plan._folge;
+        if (f && f.konflikt.length) k.push('Ernte im Planjahr: ein Vorwurf gegen die eigene Kultur des Plans: ' + kurz(f));
+        // 9 · Eine Ernte an einer Pflanze aus „Meine Pflanzen“ (plant_local_id, Form von gsHarvestSubmit) sagt WAS, nicht WO: Hinweis
+        plan = rechne([Object.assign(ernte('Tomate', jahr - 1), { plant_local_id: 'p3', species_lat: 'Solanum lycopersicum' })], 'Tomate'); f = plan._folge;
+        if (!f || f.konflikt.length !== 0 || f.hinweis.length !== 1) k.push('Ernte aus „Meine Pflanzen“ (plant_local_id): erwartet Hinweis statt Konflikt, ist ' + kurz(f) + (f ? ' / Hinweise ' + f.hinweis.length : ''));
+      } finally {
+        if (typeof echt === 'function') window._gsErnteName = echt;
+        localStorage.removeItem('gs_ernte_log');
+      }
+      return k.length ? { ok: false, warum: k.join(' · ') } : { ok: true, info: 'Ernte von Hand → Konflikt (HTML) · andere Familie ok · 4 Jahre ok · „?"/leer nicht prüfbar · Altform lesbar · über _gsErnteName · KI-Auftrag ohne „?" · Planjahr kein Vorgänger · plant_local_id nur Hinweis' };
+    },
+  },
   {
     name: 'Guter Plan · Musterplan aus _seed.js loest keinen Fehlalarm aus',
     lauf: () => {
       _pfAufbau({ beete: [], zwillingPflanzen: [] });
       localStorage.removeItem('gs_plantings');
-      localStorage.removeItem('gs_ernte_log');
+      // (kia) Brett 6818: der gute Plan faehrt MIT der Ernte der Beispieldaten (Tomate vor drei Tagen) — eine Ernte aus dem
+      // Planjahr darf keinen Vorwurf gegen die Tomate des Plans ausloesen. Bis hierher loeschte der Fall das Ernte-Buch.
+      localStorage.setItem('gs_ernte_log', JSON.stringify([{ id: 'e1', pflanze: 'Tomate', emoji: '🍅', menge: 420, unit: 'g', ts: new Date(Date.now() - 3 * 864e5).toISOString() }]));
       window.myPlants = [];
       const plan = JSON.parse(JSON.stringify(window._PF_MUSTER));
       _gsSanitizePlannerPlan(plan, { width: 4, length: 3 });   // (kw) FR-6: die Flaeche aus dem Formular, wie _gsPlanAufbereiten sie reicht

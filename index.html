@@ -69379,8 +69379,8 @@ function gsPPbuildUserContext() {
     }
     // v33.34: das Feld heisst `pflanze`. KEIN Schreiber von gs_ernte_log
     // (gsErnteAdd, das Pflanzen-Formular, der Cloud-Abgleich) kennt
-    // name/crop/plant — ctx.harvests war seit jeher leer.
-    var _ernte = JSON.parse(localStorage.getItem('gs_ernte_log')||'[]'); if (Array.isArray(_ernte)) ctx.harvests = _ernte.slice(0,12).map(function(h){ return (h && h.pflanze) || ''; }).filter(Boolean); }catch(_e){}
+    // name/crop/plant (gsGardenSync.pullAll schreibt `plant` daneben) — gelesen wird ueber _gsErnteName.
+    var _ernte = JSON.parse(localStorage.getItem('gs_ernte_log')||'[]'); if (Array.isArray(_ernte)) ctx.harvests = _ernte.slice(0,12).map(function(h){ return _gsErnteName(h); }).filter(Boolean); }catch(_e){}
     // ── v31.58 (Planer V3): der Garten-Zwilling ────────────────────────
     // Bisher kannte der Planer vom Bestand nur NAMEN (myPlants). Der
     // Zwilling liefert Positionen, Beete und Lichtzonen in Metern — damit
@@ -72030,6 +72030,9 @@ var GS_FOLGE_PAUSE = 3;
 function _gsPlanFolge(plan) {
   try {
     if (!plan || !Array.isArray(plan.plants)) { if (plan) plan._folge = null; return; }
+    // (kia) Brett 6818: eine Ernte aus dem PLANJAHR selbst ist kein Vorgaenger — wer erntet, was er geplant hat, bekaeme
+    // sonst einen Vorwurf gegen die eigene Kultur. _gsPlanBelegung laeuft im Pruefwerk vor dieser Regel und setzt _jahr.
+    var planJahr = (plan._jahr && plan._jahr.jahr) || new Date().getFullYear();
     var letzte = {};   // Familie (klein) → juengstes Jahr aus einer BEET-Quelle
     var woher = {};    // Familie → wo gefunden
     var jetzt = {};    // Familie → steht gerade in „Meine Pflanzen"
@@ -72056,9 +72059,12 @@ function _gsPlanFolge(plan) {
     try {
       var el = JSON.parse(localStorage.getItem('gs_ernte_log') || '[]');
       if (Array.isArray(el)) el.forEach(function (x) {
-        var n = x && (x.name || x.crop || x.plant);
+        // (kia) Brett 6818: der EINE Leser — `pflanze` zuerst (so schreiben alle Schreiber von Hand); „?“ und leer sind kein
+        // Name und zaehlen nicht. Bis hierher las die Regel name/crop/plant und sah keine Ernte aus den zwei Formularen.
+        // Eine Ernte, die an einer Pflanze aus „Meine Pflanzen“ haengt (plant_local_id), sagt WAS, nicht WO: nur ein Hinweis.
+        var n = _gsErnteName(x);
         var d = x && x.ts ? new Date(x.ts) : null;
-        if (n && d && !isNaN(d.getTime())) { merke(n, d.getFullYear(), 'Ernte'); gefunden++; }
+        if (n && d && !isNaN(d.getTime()) && d.getFullYear() < planJahr) { merke(n, d.getFullYear(), x.plant_local_id ? 'im Garten' : 'Ernte'); gefunden++; }
       });
     } catch (_) {}
     try {
@@ -91547,6 +91553,20 @@ function _gsStempelGleich(gemerkt, antwort) {
 function _gsErnteNameFehlt(n) {
   var s = (typeof n === 'string') ? n.trim() : '';
   return !s || s === '?';
+}
+// (kia), Brett 2026-12-08-6818: EIN Leser fuer den Namen einer Ernte aus gs_ernte_log — der Leser ist die Regel,
+// nicht das Feld. Alle Schreiber von Hand (gsErnteAdd, gsHarvestSubmit, die Altbestand-Uebernahme, der Abgleich der
+// Anmeldung) schreiben `pflanze`; gsGardenSync.pullAll schrieb bis v33.103 nur `plant` (seit Scheibe 5 beides).
+// `name` und `crop` schreibt niemand — sie bleiben als Rueckfall fuer Zeilen aus fremder Hand, so wie die
+// Fruchtfolge-Regel sie bis hierher las. Rueckgabe: der Name, sonst '' — auch fuer „?“ und Leerraum
+// (_gsErnteNameFehlt): eine Ernte ohne Namen ist fuer keine Rechnung eine Kultur.
+function _gsErnteName(e) {
+  if (!e || typeof e !== 'object') return '';
+  var n = e.pflanze;
+  if (_gsErnteNameFehlt(n)) n = e.plant;
+  if (_gsErnteNameFehlt(n)) n = e.name;
+  if (_gsErnteNameFehlt(n)) n = e.crop;
+  return _gsErnteNameFehlt(n) ? '' : String(n).trim();
 }
 async function gsSyncUserDataOnLogin(anlass){
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return;
