@@ -42444,9 +42444,11 @@ function _gsStimmeRolle(rollenRegeln) {
   return 'nicht_pruefbar';
 }
 function gsPflanzenStimmeLage(p) {
-  var ger = _gsPflanzeGeraete(p), verletzt = [], erfuellt = 0, unklar = 0, alle = [];
+  var ger = _gsPflanzeGeraete(p), verletzt = [], erfuellt = 0, unklar = 0, alle = [], stumm = 0;
   ger.forEach(function (g) {
-    gsRegelnPruefen(g.id).forEach(function (z) {
+    var regeln = gsRegelnPruefen(g.id);
+    if (regeln.some(function (z) { return z.op === 'stale'; })) stumm++;
+    regeln.forEach(function (z) {
       alle.push(z);
       if (z.op === 'stale') return;
       if (z.zustand === 'verletzt') verletzt.push({ metric: z.metric, op: z.op });
@@ -42458,12 +42460,15 @@ function gsPflanzenStimmeLage(p) {
     wasser: _gsStimmeRolle(alle.filter(function (z) { return z.metric === 'soil_moisture'; })),
     licht: _gsStimmeRolle(alle.filter(function (z) { return z.metric === 'light'; }))
   };
-  return { zustand: gsStimmeUrteil(verletzt, ger.length, erfuellt, unklar), geraete: ger.length, erfuellt: erfuellt, unklar: unklar, rollen: rollen };
+  // Ein stummer Sensor ist kein „gut“: wenn ALLE Geraete stumm sind, sagt die Pflanze das.
+  var zustand = (ger.length && stumm === ger.length && !verletzt.length) ? 'stumm' : gsStimmeUrteil(verletzt, ger.length, erfuellt, unklar);
+  return { zustand: zustand, geraete: ger.length, erfuellt: erfuellt, unklar: unklar, rollen: rollen };
 }
 // Der Satz der Pflanze je Zustand (Ich-Form, kurz). Nie eine Zahl, die nicht gemessen wurde.
 function _gsStimmeSatz(zustand, geraete) {
   switch (zustand) {
-    case 'gut': return _gsSatz('Mir geht es gut.');
+    case 'gut': return _gsSatz('Soweit ich messe, geht es mir gut.');
+    case 'stumm': return _gsSatz('Mein Sensor hat sich länger nicht gemeldet. Ich weiss gerade nicht, wie es mir geht.');
     case 'teilweise': return _gsSatz('Bisher ist alles in Ordnung, aber nicht alles kann ich messen.');
     case 'zu_wenig_wasser': return _gsSatz('Ich habe zu wenig Wasser. Bitte giess mich.');
     case 'zu_viel_wasser': return _gsSatz('Ich habe zu viel Wasser. Lass die Erde erst abtrocknen.');
