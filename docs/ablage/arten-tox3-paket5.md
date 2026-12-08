@@ -40,3 +40,15 @@ aspca.org nicht abgerufen. Id-Vorschläge folgen, wenn Fernando freigibt. Wirkst
 | Leucojum vernum (Märzenbecher), Eranthis hyemalis (Winterling), Hyacinthoides non-scripta (Hasenglöckchen) | 3 | Amaryllidaceae-Alkaloide bzw. herzwirksame Glykoside (Winterling), Scillaglykoside (Hasenglöckchen) | – |
 | Lilium lancifolium (Tigerlilie) | 3 | für KATZEN schon in kleinen Mengen nierenschädigend (Lilien) | **Bestandsbefund:** Lilium martagon (P155/W459) und Lilium candidum/bulbiferum (FD1377/FD1378) stehen auf Stufe 0 — für Katzen falsch; Anhebung nur nach oben, mit Fernando |
 | Rhododendron simsii (Zimmerazalee) | 4 | Grayanotoxine | wie die Azalee oben |
+
+## Nachtrag 08.12.2026 — Bestandseinträge auf Stufe 0, die vermutlich zu niedrig stehen (Kandidaten, anfassen nur auf Zuruf)
+
+Einstufung aus eigenem Wissen, **nicht belegt, nicht abgerufen, nicht von einer Fachperson geprüft**. Es sind BESTANDS-Einträge; eine Anhebung geht nur nach oben und braucht für Stufe ≥ 3 Fernandos Freigabe.
+
+| Bestand | Name | Binomen | heute | Vorschlag | Grund (aus Wissen) |
+|---|---|---|---|---|---|
+| FD1379 | Kaiserkrone | Fritillaria meleagris | 0 | 3 | steroidale Alkaloide (Cevan-Typ), herzwirksam; Schachbrettblume und Kaiserkrone gelten als giftig |
+| FD1380 | Kaiserkrone | Fritillaria imperialis | 0 | 3 | wie oben; Zwiebel mit stark riechendem, giftigem Saft |
+| FD1401–FD1408 | Schwertlilie | Iris graminea, I. spuria, I. pumila, I. pallida, I. variegata, I. sambucina, I. squalens, I. sisyrinchium anceps | 0 | 2 | Irisin/Iridin, v. a. Rhizom; Bestand führt I. germanica (K085, W621) und I. sibirica (W271) auf 2, I. pseudacorus (K086, W272, W664) auf 3 |
+
+Vermerk: Bei den Lilien und Taglilien (Branch `claude/arten-daten-lilien`) ist die Stufe 3 eine Aussage über **Katzen**; für Menschen ist die Giftwirkung mild oder nicht bekannt. Die Skala der App mischt Tier- und Menschenaussagen — Fernando soll entscheiden, ob das so stehen soll.
