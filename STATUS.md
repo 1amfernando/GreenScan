@@ -73,8 +73,17 @@ Glocken-Merker beim Abmelden · Frist 15,5 bzw. 14,5 min; dazu die Basis `b3f4fa
   (`?on_conflict=id`, `merge-duplicates` — Live-Katalog, nur lesend: `garden_harvests_pkey PRIMARY KEY (id)`); der Anmelde-Abgleich lässt
   einen Namen, den das Gerät kennt, gegen „?“ oder leer aus der Cloud stehen; `pullAll` bildet die Ernte mit `pflanze` und Notiz ab.
   Neuer Fall **H15l** ((29), sieben Lagen: Takt · Anmeldung · `pullAll` · das echte Formular (`openErnteTracking` + `gsErnteAdd`, Einheit
-  „Stück“) · Zeile schon in der Cloud · alter Auftrag des zweiten Wegs · „?“ aus der Cloud); im H15-Block steht der 30-s-Takt von
-  `gsGardenSync` still und `gs_garden_sync_queue` wird geräumt. `sync_check` 37 Fragen, 0 rot.
+  „Stück“) · Zeile schon in der Cloud · alter Auftrag des zweiten Wegs · „?“ und leerer Name aus der Cloud); im H15-Block steht der
+  30-s-Takt von `gsGardenSync` still und `gs_garden_sync_queue` wird geräumt.
+- **Fund der zweiten gegnerischen Runde (5 Linsen, je Fund ein Widerleger; 15 Funde, davon behoben, was den Diff betrifft):** die
+  Warteschlange des HAUPTWEGS verlor jeden Vorgang, der während eines laufenden Uploads eingereiht wurde — `_flush` las sie vor den
+  `await`s und schrieb danach den Stand vom Beginn zurück (vorbestehend, auch auf `main`; vom Prüfer in Node nachgestellt: A unterwegs,
+  B eingereiht → Cloud [A], Warteschlange leer, Stand „ok“). Für eine Ernte fing das bisher zufällig der zweite Weg auf (als „?“);
+  ohne ihn wäre sie gar nicht mehr angekommen. Behoben am Hauptweg: die Warteschlange wird nach den `await`s neu gelesen, heraus kommt
+  nur, was in diesem Lauf erledigt wurde — das gilt auch für ein Löschen und einen Tagebuch-Eintrag. H15l Lage (h): Antwortzeit 900 ms,
+  zweite Ernte und ein Löschen nach 750 ms → je genau einmal gesendet. Dazu: `_gsErnteNameFehlt` ist die eine Frage für „kein Name“
+  (auch nur Leerraum), die Attrappe lehnt einen `on_conflict` auf etwas anderes als `id` ab wie PostgREST (42P10), und der
+  Toast-Durchgang rechnet „auf Weiss“ ungerundet. `sync_check` 37 Fragen, 0 rot.
 - **`contrast_check` „4,35:1 market DIV.gs-toast-body“** — der Prüfstand räumte beim Start jedes Element mit „toast“ im Namen ab; die App
   hält ihren einen Toast in `_gsToastEl`, also blieb nach dem Start-Toast („Sprache: Deutsch“, vor Scheibe 5 bei jedem Start) jeder spätere
   Toast des Laufs unsichtbar. R2-P-1 schafft den Start-Toast ab — damit wurde der Toast des Markt-Tabs sichtbar, mitten im Einblenden.
@@ -82,12 +91,24 @@ Glocken-Merker beim Abmelden · Frist 15,5 bzw. 14,5 min; dazu die Basis `b3f4fa
   `rgba(160,68,0,.95)`: 5,72:1 bzw. 4,82:1. Der Prüfstand hängt den Toast nicht mehr ab, blendet Toasts während Tabs und Fenstern per
   Stil aus und misst am Ende jedes Modus jeden Typ gezielt (ohne Typ, success, error, warning, info, warn; einzeilig und mit Unterzeile;
   gemessen und auf Weiss gerechnet). Kleinste Werte hell 4,79 (gemessen) / 4,83 (gerechnet), dunkel 5,55 / 4,83.
-@@GEGENPROBEN@@
+- **Gegenproben** (je in einer Kopie, Baum danach sauber; jede rot am genannten Fall): S1 zweiter Schreiber samt Haken zurück, ohne das
+  Verwerfen → (a)(b)(c)(d) · S2 Hauptweg als nacktes INSERT → (e) · S2b `on_conflict` ohne `merge-duplicates` → (e) · S3 `flushQueue`
+  verwirft nicht → (f) · S4 „?“ aus der Cloud gewinnt → (g) · S5 `pullAll` ohne `pflanze` → (c) · S6 `pullAll` ohne Notiz → (c) ·
+  S8 `_flush` schreibt den Stand vom Beginn zurück → (h) · S9 Namens-Frage ohne Leerraum → (g) · S10 `on_conflict=user_id,ts` → (e) ·
+  K1 alte Warn-Farbe (3,49:1) · K4 neuer Prüfstand gegen die App von `main` (3,49:1) · K5 ohne Ausblenden fällt ein halb
+  eingeblendeter Markt-Toast in die Tab-Messung (1,88:1) · K6 die App kennt „warn“ nicht mehr → „es steht ein anderer Toast da“.
+  Zwei Proben mit anderem Ausgang, beide so erwartet bzw. erklärt: **S1b** (zweiter Schreiber zurück, das Verwerfen in `flushQueue`
+  bleibt) ist grün — das Verwerfen ist eine zweite Sicherung; **S7** (Einheiten-Normierung am Engpass des Hauptwegs ausgebaut) ist grün,
+  weil `gsErnteAdd` die Einheit schon selbst normiert — Lage (d) misst die Aufrufstelle, nicht den Engpass (bestehender Code, v29.07).
+- **Nicht behoben, auf dem Brett:** die zwei „?“-Zeilen in der Cloud und ein Weg, einen bekannten Namen zurückzuschreiben (93be) ·
+  `gsGardenSync` als zweiter Schreiber für Gärten, Pflanzungen, Tagebuch (a072) · die Fruchtfolge-Regel liest die Ernte unter anderen
+  Feldnamen (6818) · weisse Schrift auf zu hellem Orange an vier weiteren Stellen (12b8) · der Anmeldebildschirm ist nie vermessen
+  (7411) · die Einheit „Tasse“ (3b9c) · eine Ernte aus „Backup wiederherstellen“ geht nicht in die Tabelle (faf0).
 - Eine zweite Sitzung hatte dieselben zwei Ursachen unabhängig gemessen und lokal behoben; ihr Push kam nicht an, ihre Fassung liegt
   nicht im Repo. Übernommen sind aus ihrer Meldung nur die Befunde (Ursache (20i), „der erste Toast darf nicht abgehängt werden“), der
   Code hier ist eigens gebaut und gemessen. Ihre Scheibe 5b (Plan-Karte, abgelehnte Neben-Listen) ist NICHT enthalten.
 
-**Offen:** brett:2026-12-02-e4cb, brett:2026-12-02-f159, brett:2026-12-02-8891, brett:2026-12-02-f537, brett:2026-12-02-2c1e, brett:2026-12-02-76c7, brett:2026-12-02-848b, brett:2026-12-08-93be, brett:2026-12-08-a072, brett:2026-12-08-6818, brett:2026-12-08-12b8, brett:2026-12-08-7411, brett:2026-12-08-3b9c
+**Offen:** brett:2026-12-02-e4cb, brett:2026-12-02-f159, brett:2026-12-02-8891, brett:2026-12-02-f537, brett:2026-12-02-2c1e, brett:2026-12-02-76c7, brett:2026-12-02-848b, brett:2026-12-08-93be, brett:2026-12-08-a072, brett:2026-12-08-6818, brett:2026-12-08-12b8, brett:2026-12-08-7411, brett:2026-12-08-3b9c, brett:2026-12-08-faf0
 **Nicht geprüft:** ein echter Server (PostgREST-Stempel in Live-Schreibweise nur nachgebildet), ein echtes zweites Gerät, Safari/Firefox,
 die Android-Hülle (Sichtbarkeit und `online` dort), Hintergrund-Tabs mit gedrosselten Zeitgebern; ob die 15 min für die Nutzer passen.
 

@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-08-1fe8",
+  "art": "antwort",
+  "datum": "2026-12-08",
+  "zeit": "17:25:23",
+  "von": "sitzung/ki-arbeit",
+  "stand": "v33.95",
+  "titel": "Nachtrag zu: Zwei Ernte-Zeilen in der Cloud heissen „?“ — die App kann den Namen nicht zurueckholen, und fuer eine Ernte gibt es kein Umbenennen",
+  "text": "Nachtrag aus der gegnerischen Runde: seit Scheibe 5 bleibt ein bekannter Name auf dem Geraet stehen, zurueckgeschrieben wird er nicht — der Erntekalender (liest die Tabelle) und ein zweites Geraet zeigen weiter „?“. Vorschlag des Pruefers, nicht gebaut: je id einmal ein bewachtes PATCH (nur wo species_name „?“ oder leer ist, return=representation, _gsSchreibOk). Das schriebe aus der App in bestehende Zeilen und gehoert zur Entscheidung dieses Eintrags.",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-93be"
+    }
+  ]
+}

@@ -945,17 +945,17 @@ async function medianFarben(leser, pngBuffer, punkte) {
           const bgs = await medianFarben(leser, shot, stellen);
           const fl = (stand.bg.match(/[\d.]+/g) || []).map(Number);
           const flA = fl.length > 3 ? fl[3] : 1;
-          const aufWeiss = fl.slice(0, 3).map(v => Math.round(flA * v + (1 - flA) * 255));
+          const aufWeiss = fl.slice(0, 3).map(v => flA * v + (1 - flA) * 255);   // ungerundet: eine Rundung hoebe den gerechneten Wert ueber den gezeichneten
           stellen.forEach((s2, i) => {
             const gross = s2.fs >= 24 || (s2.fs >= 18.66 && s2.fw >= 700);
             const min = gross ? 3 : 4.5;
-            const paar = (bg) => { const eff = s2.fg.map((v, k) => Math.round(s2.alpha * v + (1 - s2.alpha) * bg[k])); return cr(eff, bg); };
+            const paar = (bg) => { const eff = s2.fg.map((v, k) => s2.alpha * v + (1 - s2.alpha) * bg[k]); return cr(eff, bg); };
             const rG = paar(bgs[i]), rW = paar(aufWeiss);
             if (kleinst === null || rG < kleinst) kleinst = rG;
             if (kleinstWeiss === null || rW < kleinstWeiss) kleinstWeiss = rW;
             const name = 'Toast ' + (typ || 'ohne Typ') + (zwei ? ' (Unterzeile)' : '');
             if (rG < min) { const k = 'toast|' + typ + '|' + zwei + '|g|' + s2.t; if (!gefunden.has(k)) gefunden.set(k, { ...s2, r: Math.round(rG * 100) / 100, min, bg: bgs[i], tab: name }); }
-            if (rW < min) { const k = 'toast|' + typ + '|' + zwei + '|w|' + s2.t; if (!gefunden.has(k)) gefunden.set(k, { ...s2, r: Math.round(rW * 100) / 100, min, bg: aufWeiss, tab: name + ' auf Weiss' }); }
+            if (rW < min) { const k = 'toast|' + typ + '|' + zwei + '|w|' + s2.t; if (!gefunden.has(k)) gefunden.set(k, { ...s2, r: Math.round(rW * 100) / 100, min, bg: aufWeiss.map(Math.round), tab: name + ' auf Weiss' }); }
           });
         }
         if (grund) { toastFehler++; console.log('  !! Toast „' + (typ || 'ohne Typ') + '“ nicht vermessen: ' + grund); zeile.push((typ || 'ohne Typ') + ' —'); }
