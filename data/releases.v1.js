@@ -30,6 +30,100 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.84', date: '25.11.2026',
+      headline: 'Lina erkennt auch kurze Namen giftiger Pflanzen — Goldregen, Germer, Nieswurz, Akelei',
+      summary: 'Sicherheitspaket für Lina. Kurze Namen giftiger Pflanzen und Pilze wie Goldregen, Germer, Nieswurz, Akelei, Buchsbaum oder Clivia kannte die Prüfung nach Linas Antwort nicht: „Ja, Goldregen ist essbar.“ oder „Ja, die kannst du essen.“ auf „Kann ich Goldregen-Samen essen?“ blieben ohne Warnung — auch im Chat zum Scan-Ergebnis. Jetzt warnt Lina dort, und sie weiss schon beim Antworten, dass die Pflanze giftig ist. Ein Wort, das auch harmlose Pflanzen tragen (Täubling), und harmlose Namen wie die Nieswurz-Schafgarbe lösen keine Warnung aus.',
+      user_summary: 'Lina warnt jetzt auch bei kurzen Namen giftiger Pflanzen wie Goldregen oder Germer.',
+      user_items: [
+        {emoji:'🛡️', bold:'Mehr Giftpflanzen erkannt:', text:' Goldregen, Germer, Nieswurz, Akelei, Buchsbaum, Clivia und zehn weitere — auch als „Goldregen-Samen“.'},
+        {emoji:'💬', bold:'Auch im Scan-Chat:', text:' fragst du zu einem Scan-Ergebnis nach, gilt dieselbe Prüfung.'},
+        {emoji:'✅', bold:'Kein Fehlalarm:', text:' die harmlose Nieswurz-Schafgarbe oder „ein zeitloses Rezept“ lösen keine Warnung aus.'},
+      ]
+  },
+  {
+    v: 'v33.83', date: '25.11.2026',
+      headline: 'Lina warnt auch, wenn eine falsche Zusage mit „Keine Sorge“ beginnt',
+      summary: 'Lina 15. „Keine Sorge, die kannst du essen.“, „Das zu essen ist kein Problem.“ und „Sie ist nicht giftig, du kannst sie essen.“ sagen etwas über eine Giftpflanze zu — die Warnung blieb trotzdem aus, weil „kein“ und „nicht“ wie eine Verneinung aussahen. Jetzt liest Lina eine solche Antwort ein zweites Mal und warnt. Eine echte Verneinung („Keine Sorge, essen solltest du sie aber nicht.“) bleibt ohne Warnung.',
+      user_summary: 'Lina erkennt auch beruhigend formulierte Zusagen über Giftpflanzen.',
+      user_items: [
+        {emoji:'🛡️', bold:'Keine falsche Beruhigung:', text:' „Keine Sorge, die kannst du essen.“ über eine Giftpflanze bekommt jetzt eine Warnung.'},
+        {emoji:'✅', bold:'Echte Verbote bleiben ruhig:', text:' „Keine Sorge, essen solltest du sie aber nicht.“ löst keinen Alarm aus.'},
+      ]
+  },
+  {
+    v: 'v33.82', date: '24.11.2026',
+      headline: 'Lina warnt, wenn du nach einem Ort fragst und dort eine Giftpflanze steht — und nicht mehr bei Pflegetipps',
+      summary: 'Lina 13 und 14. Fragst du nach einem Ort statt nach einer Pflanze („Kann ich die Beeren auf dem Balkon essen?“) und sagt Lina „Ja, die kannst du essen.“, warnt sie jetzt vor einer giftigen Pflanze, die du dort eingetragen hast — im Garten dieses Namens oder mit dem Ort in der Notiz. Nur als letzter Rückfall: Nennen Frage oder Antwort eine Pflanze, gilt die. Und Pflegesätze wie „Die Narzisse blüht im März und kann bedenkenlos im Garten bleiben.“ lösen keinen Fehlalarm mehr aus.',
+      user_summary: 'Lina kennt die Giftpflanzen an deinen Orten — und warnt nicht mehr bei Pflegetipps.',
+      user_items: [
+        {emoji:'🏡', bold:'Warnung nach Ort:', text:' „Kann ich die Beeren auf dem Balkon essen?“ — Lina weiss, was dort steht.'},
+        {emoji:'🪴', bold:'Kein Fehlalarm bei Pflegetipps:', text:' „kann bedenkenlos im Garten bleiben“ ist kein Essenstipp.'},
+      ]
+  },
+  {
+    v: 'v33.81', date: '24.11.2026',
+      headline: 'Lina warnt bei giftigen Pflanzen auch in Sätzen mit „aber“ und „und“ — und nicht mehr bei „Geniess den Garten“',
+      summary: 'Lina 12. Die Gift-Gegenprobe liest zusammen, was ein Satz an „aber“ oder „und“ trennt: „Die Herbstzeitlose ist aber ebenfalls essbar.“ und „Herbstzeitlose und Bärlauch sind essbar.“ warnen jetzt. Auch die Rote Rosskastanie warnt; ein Wort auf „-nie“ galt vorher als Verneinung. Still bleibt Lina bei Sätzen, die gar nichts zum Essen zusagen: „Verzehr unbedingt vermeiden.“, „Geniess den Garten, die Narzissen blühen!“ und „Der Kerbel ist essbar, der Gefleckte Schierling giftig.“ Gemessen über alle Namen der Artenliste: Was vorher gewarnt hat, warnt weiter, ausser in diesen drei benannten Fällen.',
+      user_summary: 'Lina warnt bei giftigen Pflanzen zuverlässiger — und seltener, wo gar nicht vom Essen die Rede ist.',
+      user_items: [
+        {emoji:'🌿', bold:'Lina warnt auch in langen Sätzen:', text:' etwa bei „Herbstzeitlose und Bärlauch sind essbar.“'},
+        {emoji:'🌸', bold:'Kein Fehlalarm bei Gartentipps:', text:' „Geniess den Garten“ ist kein Essenstipp.'},
+      ]
+  },
+  {
+    v: 'v33.80', date: '24.11.2026',
+      headline: 'Pflanze anlegen: „grüner tä…“ schlägt nicht mehr den Grünen Knollenblätterpilz vor',
+      summary: 'Suche 12. Bei mehreren Wörtern zählt ein Stück unter vier Zeichen nur noch am Wortanfang. Vorher schlug „grüner tä“ (wer den Grünen Täubling anlegt) den tödlich giftigen Grünen Knollenblätterpilz vor, weil „ta“ mitten in seinem lateinischen Namen steht, und „lila lac“ den giftigen Lila Risspilz statt nur den Lila Lacktrichterling. Gemessen über alle Namen der Artenliste aus mehreren Wörtern, getippt wie von Hand: jede Art bleibt bei ihren eigenen Tipp-Schritten vorgeschlagen, falsche Vorschläge mitten aus einem Wort fallen weg. Dazu nehmen Linas Garten-Zeile, das Tagebuch und der Tagesplan aus ihren festen Tabellen nur noch echte Einträge: ein Garten mit einem unsinnigen Lichtwert zeigte vorher Programmtext.',
+      user_summary: 'Die Vorschläge beim Anlegen einer Pflanze passen genauer zu dem, was du tippst.',
+      user_items: [
+        {emoji:'🔎', bold:'Passendere Vorschläge:', text:' wer „grüner tä…“ tippt, bekommt den Grünen Täubling, nicht mehr den giftigen Grünen Knollenblätterpilz dazwischen.'},
+        {emoji:'🌿', bold:'Lina kennt deine Gärten genauer:', text:' Licht und Boden eines Gartens kommen nur als echte Angabe bei ihr an.'},
+      ]
+  },
+  {
+    v: 'v33.79', date: '24.11.2026',
+      headline: 'Lina warnt bei giftigen Pflanzen zuverlässiger — auch in der Mehrzahl und bei all deinen Pflanzen',
+      summary: 'Lina 11 neu. Die Gift-Gegenprobe behält alles, was sie bisher erkannt hat, und liest dazu Namen, wie Sätze sie schreiben: Mehrzahl, Fälle, „…blätter“ und „…beeren“ (zum Beispiel „Tollkirschen kannst du essen.“ oder „Oleanderblätter“). Sie prüft alle eigenen Pflanzen einer Frage, vorher nur zwei, und „Lilli auch.“ nach einer Zusage. Still bleibt sie nur in zwei engen Fällen: bei Pflegesätzen wie „Du kannst Lilli bedenkenlos umtopfen.“ und bei Gegensätzen, in denen eine andere Art essbar und diese giftig genannt wird. Gemessen über alle Namen der Artenliste: Was bisher warnte, warnt weiter. Ein eben notierter Schädling ist sofort bei Lina.',
+      user_summary: 'Lina warnt bei giftigen Pflanzen zuverlässiger — und nicht mehr bei Pflegetipps.',
+      user_items: [
+        {emoji:'🌿', bold:'Lina warnt, wo es zählt:', text:' auch bei „Tollkirschen“ oder „Oleanderblättern“ und bei allen deinen Pflanzen in einer Frage.'},
+        {emoji:'✂️', bold:'Pflegetipps ohne Fehlalarm:', text:' „Du kannst sie bedenkenlos umtopfen“ ist kein Essenstipp mehr.'},
+        {emoji:'🐛', bold:'Schädling notiert:', text:' Lina weiss es sofort, nicht erst nach einem Neustart.'},
+      ]
+  },
+  {
+    v: 'v33.78', date: '24.11.2026',
+      headline: 'Pilz-Vergleich: die gefährlichsten Doppelgänger zuerst — und wenn Angaben fehlen, steht es da',
+      summary: 'Scanner 14. Der Bildvergleich im Pilz-Scanner zeigt die Doppelgänger zuerst nach ihrer Gefahr laut Register (tödlich, giftig, unbekannt), dann nach dem Verwechslungs-Risiko; je Art zählt ihr höchstes Risiko. Vorher fielen bei sechs Paaren beide Knollenblätterpilze heraus, still gekürzt auf drei. Was nicht ins Fenster passt, wird genannt („N weitere Doppelgänger stehen nur in der Warnbox“). Kam zu einem Doppelgänger keine Angabe aus dem Register, sagt die Warnbox es mit Zahl, und im Vergleich steht „Essbarkeit nicht geladen“.',
+      user_summary: 'Im Pilz-Vergleich stehen die gefährlichsten Doppelgänger vorne — und fehlen Angaben, sagt die App es.',
+      user_items: [
+        {emoji:'☠️', bold:'Die gefährlichsten zuerst:', text:' tödliche und giftige Doppelgänger stehen im Bildvergleich vorne, auch wenn sie seltener verwechselt werden.'},
+        {emoji:'➕', bold:'Nichts still weggelassen:', text:' passen nicht alle Doppelgänger ins Fenster, steht dort, wie viele noch in der Warnbox stehen.'},
+        {emoji:'❓', bold:'Angaben fehlen?', text:' antwortet das Pilz-Register nicht, steht ein Hinweis in der Warnbox, und der Doppelgänger trägt „Essbarkeit nicht geladen“.'},
+      ]
+  },
+  {
+    v: 'v33.77', date: '24.11.2026',
+      headline: 'Ein Register für alles, was zwischen deinen Geräten reist',
+      summary: 'Dritte Scheibe aus „Speicher, Abgleich, Verdrahtung“. Jeder Schlüssel des Gerätespeichers, der im Abgleich zwischen zwei Geräten reist, steht jetzt genau einmal in einem Register (51 Einträge): in welcher Cloud-Zeile er reist, welche Regel zwischen zwei Geräten gilt, ob er beim Abmelden geht oder bleibt, und sein Deckel. Zwei bisher von Hand gepflegte Listen lesen daraus. Beim Eintragen fielen zwei Lücken auf: die Filterwahl des Kalenders sowie Geräte und Sensor-Regeln lagen im Cloud-Backup und kamen beim Wiederherstellen nie zurück. Am Abgleich selbst ändert sich sonst nichts; ein neuer Prüfstandsfall hält Hinweg, Rückweg, Backup und Abmelde-Listen gegen das Register.',
+      user_summary: 'Stellst du deine Daten aus dem Cloud-Backup wieder her, kommen jetzt auch deine Filterwahl im Kalender, deine Geräte und deine Sensor-Regeln zurück. Der Rest ist Vorarbeit unter der Haube, damit beim Gerätewechsel nichts mehr vergessen wird.',
+      user_items: [
+        {emoji:'📅', bold:'Kalender-Filter im Backup:', text:' deine Wahl, was der Kalender zeigt, kam beim Wiederherstellen aus dem Cloud-Backup nicht zurück. Jetzt schon.'},
+        {emoji:'🌡️', bold:'Geräte im Backup:', text:' deine Geräte und Sensor-Regeln lagen im Cloud-Backup, wurden beim Wiederherstellen aber nicht zurückgeholt. Jetzt kommen sie mit — nur dort, wo auf dem Gerät noch nichts steht.'},
+        {emoji:'🧭', bold:'Unter der Haube:', text:' alles, was zwischen deinen Geräten abgeglichen wird, steht an einer Stelle — vergisst jemand einen Teil, fällt es sofort auf, statt erst beim nächsten Gerätewechsel.'}
+      ]
+    },
+  {
+    v: 'v33.76', date: '24.11.2026',
+      headline: 'Pflanze anlegen auch mit Tippfehlern — und mit der Giftstufe der Art',
+      summary: 'Suche 11: die Vorschläge unter „Art / Name“ rechnen wie die Artensuche (Umlaute, Vertipper, Synonyme) und schlagen nur Namen vor — im Fliesstext nennen sich Verwechsler gegenseitig, „maigl“ hätte den Bärlauch vorgeschlagen; „giftig“ fragt wie der Filter an der Art und nennt die Stufe der Skala (58 Einträge mehr gewarnt, keiner weniger).',
+      user_summary: 'Beim Anlegen einer Pflanze findest du die Art auch mit Tippfehlern — und siehst sofort, wie giftig sie ist.',
+      user_items: [
+        {emoji:'🔍', bold:'Pflanze anlegen:', text:' „barlauch“, „brennessel“ oder „lowenzahn“ finden die richtige Art, auch ohne Netz — vorgeschlagen werden nur Pflanzen, deren Name passt.'},
+        {emoji:'⚠️', bold:'Wie giftig:', text:' giftige Arten tragen in den Vorschlägen ihre Stufe („Mässig giftig“, „Tödlich giftig“), auch bei langen Namen.'},
+      ]
+  },
+  {
     v: 'v33.75', date: '24.11.2026',
       headline: 'Was du aufzeichnest, bleibt — Track, Pflegeverlauf und das Tagebuch-Foto ohne Empfang',
       summary: 'Zwei Scheiben aus „Speicher, Abgleich, Verdrahtung“. Erstens: ein gespeicherter GPS-Track wird für den Abgleich vorgemerkt, ein gelöschter Plan oder Track bleibt gelöscht (auch wenn ohne Empfang gelöscht wurde), ein ungesendeter Stand auf einem neuen Gerät wird je Schlüssel gemischt statt überschrieben, Punkte gehen bei einem ungelesenen Profil nicht verloren, und ein neu geschriebenes eigenes Rezept trägt sein Konto. Zweitens: der Pflegeverlauf einer Pflanze hat EINEN Deckel nach Zeit für alle drei Schreiber; ein Tagebuch-Foto ohne Empfang wartet im Ausgangskorb statt als base64 in der Pflanzenliste, der Altbestand zieht nach, und der Foto-Flush gibt bei einem Funkloch nicht mehr auf. Der Tagebuch-Eintrag meldet erst nach dem Schreiben.',

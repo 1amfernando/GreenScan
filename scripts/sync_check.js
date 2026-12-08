@@ -1376,7 +1376,12 @@ const melde = (frage, ok, wie) => {
       raus.erstDa = lies('ps_favs').join(',') + ' | ' + lies('ps_myplants').map(x => x.id).sort().join(',') + ' | ' + lies('gs_gardens').map(x => x.id).join(',');
 
       // (2) Der Takt ohne jede Aenderung: drei Stempel und die Glocke — sonst nichts.
+      // (2b, beim Einreihen hinter die Nachlese v33.103) Der Lader der eigenen Arten laeuft trotzdem mit — er steht nach der
+      // Personen-Pruefung und AUSSERHALB der Neben-Tabellen, stellt keine Anfrage und meldet seinen Stand selbst.
+      raus.erstLader = (window._gsEigeneArtenStand || {}).anlass || '';
+      window._gsEigeneArtenStand = null;
       raus.ruhig = await takt();
+      raus.ruhigLader = window._gsEigeneArtenStand ? (window._gsEigeneArtenStand.anlass + (window._gsEigeneArtenStand.grund === 'fehler' ? ' (fehler)' : '')) : '';
       raus.ruhig2 = await takt();
 
       // (3) Ein ANDERES Geraet hat den state-Blob geschrieben: alles wird geladen, und der neue Stand ist da.
@@ -2478,6 +2483,8 @@ const melde = (frage, ok, wie) => {
       }
       if (h15.erstDa !== 'a1,b2 | p_bleibt,p_h15 | g_h15') f.push('(1) nach dem ersten Abgleich fehlt etwas auf dem Geraet: „' + h15.erstDa + '“');
       if (!istRuhig(h15.ruhig) || !istRuhig(h15.ruhig2)) f.push('(2) der Takt ohne Aenderung stellt nicht GENAU drei Stempel-Anfragen und die Glocke: ' + (h15.ruhig && h15.ruhig.alle) + ' Anfragen — ' + (h15.ruhig && h15.ruhig.liste));
+      if (h15.erstLader !== 'anmelden') f.push('(2b) nach dem ersten Abgleich lief der Lader der eigenen Arten nicht ueber den Abgleich (Anlass „' + h15.erstLader + '“)');
+      if (h15.ruhigLader !== 'anmelden') f.push('(2b) im ruhigen Takt lief der Lader der eigenen Arten nicht (Stand „' + h15.ruhigLader + '“) — eine Art aus einem anderen Fenster kaeme erst mit dem naechsten vollen Durchgang in die Liste');
       if (!h15.fremd || h15.fremd.stempel !== 3 || h15.fremd.blobs !== 3 || h15.fremd.neben < 3) f.push('(3) fremde Aenderung: erwartet drei Stempel, drei Blobs und die Neben-Tabellen — ' + S(h15.fremd));
       if (h15.fremdDa !== 'a1,b2,c3') f.push('(3) der Stand des anderen Geraets ist nicht da: „' + h15.fremdDa + '“');
       if (!istRuhig(h15.nachFremd)) f.push('(3) nach dem Nachladen ist der Takt nicht wieder ruhig: ' + (h15.nachFremd && h15.nachFremd.liste));

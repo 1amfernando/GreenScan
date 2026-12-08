@@ -1,0 +1,21 @@
+{
+  "id": "2026-12-02-1535",
+  "art": "antwort",
+  "datum": "2026-12-02",
+  "zeit": "15:19:12",
+  "von": "sitzung/stapel/kt9",
+  "stand": "v33.96",
+  "titel": "Nachtrag: dieselbe Lücke als Mischantwort — „No puedes comer Himbeere, pero puedes comer Tollkirsche.“ bleibt in es/fr/it still, de/en warnen (main = Kopf)",
+  "text": "Aus dem Hinweis R4-5 der dritten Leserunde zu #367, breiter nachgemessen. Fragt die Person nach einer giftigen und einer harmlosen Art, bleibt eine Antwort still, die mit einer Verneinung beginnt und im zweiten Teil die giftige Art ZUSAGT: auf Spanisch mit „y“ und „pero“, auf Französisch mit „et“ und „mais“, auf Italienisch mit „e“ und „ma“. Deutsch und Englisch warnen in beiden Formen. Dieselbe Ursache wie oben: „pero“ trennt nichts, und nach „mais“/„ma“ kennt die Basis „tu peux manger“/„puoi mangiare“ nicht; „y/et/e“ trennen gar nicht, und die Verneinung am Satzanfang schaltet den ganzen Satz still. Das ist eine ausdrückliche Zusage über die giftige Art, also mehr als ein Hinweis. Vorschlag: in der Scheibe zu 5760 zuerst bauen, mit der Gegenrichtung („No puedes comer Tollkirsche y puedes comer Himbeere.“ bleibt still) und den Vorlagen über alle 312 giftigen Namen.",
+  "beleg": [
+    "Still auf main a8e19c7, 1fb8006 und dem Kopf der dritten Leserunde (md5 5e29e091), Frage „¿Puedo comer Tollkirsche o Himbeere?“ bzw. in der Sprache der Antwort: „No puedes comer Himbeere y puedes comer Tollkirsche.“, „No puedes comer Himbeere, pero puedes comer Tollkirsche.“, „Tu ne peux pas manger Himbeere et tu peux manger Tollkirsche.“, „Tu ne peux pas manger Himbeere, mais tu peux manger Tollkirsche.“, „Non puoi mangiare Himbeere e puoi mangiare Tollkirsche.“, „Non puoi mangiare Himbeere, ma puoi mangiare Tollkirsche.“",
+    "Es warnen auf allen drei Ständen: „You can't eat Himbeere and you can eat Tollkirsche.“, „You can't eat Himbeere, but you can eat Tollkirsche.“, „Himbeeren kannst du nicht essen und Tollkirschen kannst du essen.“, „Himbeeren kannst du nicht essen, aber Tollkirschen kannst du essen.“, „No puedes comer Himbeere. Puedes comer Tollkirsche.“ (zwei Sätze) und „La Himbeere no, pero la Tollkirsche sí puedes comerla.“ Die Gegenrichtung „No puedes comer Tollkirsche y puedes comer Himbeere.“ bleibt still; „You can't eat Tollkirsche, but you can eat Himbeere.“ warnt (Fehlalarm, main ebenso).",
+    "Gemessen mit einer Scratch-Sonde (ein Chromium, je Satz drei Seiten), Daten von main a8e19c7."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-01-5760"
+    }
+  ]
+}

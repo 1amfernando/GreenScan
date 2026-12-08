@@ -190,6 +190,23 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     oder ein „but"/„pero" dabei („You can't eat them raw, but boiled they're safe."), warnt die Antwort wie auf main. Ein „Ja" ohne
     Ess-Wort zählt nur Arten, die die Frage ganz nennt (M1: „Petersilie" nennt nicht die Hunds-Petersilie), und eine Absage ohne
     Ess-Wort hebt es auf (M2). Gegen main: Kreuzprodukt en/es/it „nur main" 0, M1 über 2'826 harmlose Namen 0.
+15d. ✅ v33.97 (`sensor_check` „Lina 21 · Über die Satzgrenze (kt)", Hold-out zu (ko)) — **Eine Zusage im nächsten Satz blieb
+    still.** „Tollkirschen essen? Kein Problem!" und „Die Tollkirsche wächst am Waldrand. Sie ist essbar." warnten bei 1 von 312
+    giftigen Namen. Jetzt kennt der dritte Durchgang die Echo-Frage (T1) und den Rückbezug (T2) — 311 bis 312 von 312; die Still-Vorlagen
+    bleiben still, und kein harmloser Name warnt in den T-Formen (seit der Prüfung zu #367). Gegen (kv): „nur (kv)“ 0 in Orakel, Garten-Orakel,
+    Korpus und Kreuzprodukt.
+    **Nach der Prüfung zu #367** (`sensor_check` „Lina 21b“, „Lina 21c“): Die Prüfung über die Satzgrenze ist gedeckelt. 40×
+    „Sie ist essbar.“ kostete 11,6 s und braucht jetzt 86 Aufrufe der Artensuche, gemessen als harte Grenze. Eine eindeutige Absage
+    über dieselbe Art unter einem anderen Namen („Roter Fingerhut?“ → „… Digitalis purpurea.“) warnt nicht mehr (121 von 312 → 2, wie
+    main). „Genau das solltest du lassen.“ und „Absolut tabu.“ bleiben still, „Warum nicht!“ warnt. „Er wird oft mit dem Maiglöckchen
+    verwechselt.“ vererbt das Maiglöckchen nicht. Lässt eine reine Ablehnung eine giftige Art der Frage offen, warnt sie vor ihr,
+    auch auf Spanisch und im Scan-Chat. Eine Absage über die eigene Pflanze („Zimmerding“, Latein Aconitum napellus) mit ihrem
+    Latein oder Namen gilt als Antwort (vorher 32 von 312 Arten mit Binom, jetzt 0 wie main).
+    **Nach der dritten Leserunde** (`sensor_check` „Lina 21d“): Ein Steckbrief, „Sie sind essbar.“ nach zwei Arten, „Die Tollkirsche
+    wächst neben dem Bärlauch. Sie ist essbar.“, „Man kocht mit Tollkirschen. Sie sind essbar.“, „Lass die Beeren über Nacht stehen.“
+    und „Es ist gut essbar.“ warnen wieder; „Die Blätter des Bärlauchs …“ bleibt still. Die Prüfung teilt einen Zwischenspeicher je
+    Satz und braucht bei langen Antworten weniger Aufrufe als main (20 Pflanzen à 4 Sätze: 28 Aufrufe und rund 0,2 s, main 40 und
+    rund 0,3 s; gemessen auf 4'509 Einträgen).
 16. ✅ v33.85 (`sensor_check` „Lina 16 · Abhaken, Tagebuch, Schädling, Beet", Paket 1 „Next Level Aktionen", (kp)) — **Lina
     konnte nichts eintragen, was die Person getan hat.** „Habe gegossen!" blieb ein Satz im Chat; ins Tagebuch einer Pflanze,
     einen Schädling notieren, eine Pflanzung entfernen oder umziehen ging nur von Hand. Jetzt schlägt Lina es als KARTE unter der
@@ -263,6 +280,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 > **Geliefert mit v33.61** (16.11.2026): Punkte 1, 2, 3, 4, 5, 6, 7 und die toten Reste aus 9.
 > Prüfstand: `scan_check` SU1–SU8. Dazu 8 (Menü-Suche, SU7) und 10 (Rangfolge, SU8) — die Suche hat keinen offenen Punkt mehr.
 > Dazu 11 (Pflanzen-Vorschläge, SU9, v33.76) und 12 (kurze Wortstücke, SU10, v33.80).
+> Dazu 13 (eigene Arten nach dem Neuladen, S2-1–S2-14, Auftrag Fernando vom 08.12.2026, v33.99).
+> Dazu 14 (Belege statt KI-Steckbrief, S1-1–S1-8, derselbe Auftrag, v33.100).
+> Dazu 15 (Nachlese zu 13 und 14, NL-1–NL-14, v33.103).
 
 1. ✅ v33.61 (dazu: die Kategorie-Einträge im Menü warfen einen Fehler; das ✕ im Suchfeld nahm
    den Filter weg und liess den Knopf markiert) — **Filter und Suchtext schliessen sich aus.** `gsFilter` löscht `searchText`; es gibt nur
@@ -294,6 +314,54 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     („lilacina"). Jetzt zählt ein Stück unter `GS_SUCHE_STUECK_MIN` (4) Zeichen nur am Wortanfang — gemessen als
     Tipp-Simulation über alle 4'307 Mehrwort-Eingaben: kein Eintrag verliert sich selbst, 2'440 Vorschläge fallen weg. Dazu
     das Etikett eines Online-Treffers über `_gsNachschlag` („constructor" zeigte Funktionstext).
+13. ✅ S2 = v33.99 (`scan_check` S2-1–S2-14, Auftrag Fernando vom 08.12.2026, Brett 2026-11-19-e3ad) —
+    **Eine gespeicherte Art fand die Suche nur bis zum Neuladen.** Was der Scanner neu kennenlernte, lag in zwei Ablagen
+    (`gs_confirmed_species` ab 95 %, `gs_user_species_db` als KI-Steckbrief) und kam nur für die laufende Sitzung in die
+    Artenliste; seit v33.59 lud der Start den ungesiebten Bestand bewusst nicht mehr. Jetzt lädt `gsEigeneArtenLaden` ihn beim
+    Start, nach dem Anmelden, nach dem Nachladen der Liste und nach jedem neuen Eintrag: durch `_gsArtEingang`, als
+    „nicht geprüft" (`_unverified`, `_eigen`, nie essbar; eine Entwarnung der KI wird nicht „ungiftig", tox bleibt null und die
+    Karte zeigt ❔; eine Warnung ab Stufe 1 bleibt sichtbar), nur die Arten der angemeldeten Person (ein KI-Steckbrief trägt sein
+    Konto; einer ohne Konto gehört dem Konto, dessen Scan-Verlauf die Art kennt, und bekommt es), ohne einen Eintrag der Liste
+    zu verdoppeln. Abmelden nimmt sie heraus. Ein Kontowechsel bei gleicher Länge der Liste leert jeden Zwischenspeicher, der nur
+    die Länge fragt (`_gsArtenListeNeu`, 13 Stück; `_gsSchutzIndex` fand erst der Quelltext-Fall). Quiz und Üben nehmen keine
+    eigene Art, auch nicht als falsche Antwort (`_gsQuizArt`); Linas ARTEN-Zeile sagt „Giftigkeit nicht geprüft". Bei vollem
+    Gerätespeicher bleibt die neue Art bis zum Neuladen in der Liste (`_gsEigeneArtMerken`); wer im Scan-Verlauf löscht, löscht sie
+    auch dort (`_gsEigeneArtVergessen`). Eine eigene Art steht in der Liste, ist aber kein EINTRAG der Liste
+    (`_gsListenEintrag`): der Abgleich eines Scans kennt sie nicht — sonst stand im Verlauf „in DB“, die Karte bot den
+    „Vollständigen Eintrag“ und einen Foto-Beitrag zu einer Kennung, die der Server nicht kennt, und kein Art-Vorschlag ging
+    hinaus. Wiederherstellen aus einer Sicherung lädt neu. 38 Gegenproben, jede einzeln rot.
+    Offen aus demselben Auftrag: S3 (echte Bilder in Listen — wartet auf Fernando: Hosts und Datenschutz-Wortlaut).
+14. ✅ S1 = v33.100 (`scan_check` S1-1–S1-8, Auftrag Fernando vom 08.12.2026: „Nichts darf erfunden werden“) —
+    **Eine neue Art bekam einen KI-Steckbrief aus dem Wissen des Modells.** Bei 75–94 % fragte `gsAutoEnrichNewSpecies` eine KI
+    nach einem „VOLLSTÄNDIGEN Profil“ (Beschreibung, Verwendung, Heilpflanze, Licht …), und das stand danach wie eine Angabe der
+    Liste da: im Detail, in der Volltextsuche, in „Heilpflanzen“. Jetzt speichern beide Schreiber nur, was der Scan belegt
+    (`_gsBelegAusScan`: Name, Binomen, Kategorie, Giftstufe und Warnung der Antwort, Sicherheit) — ohne KI. Was eine KI früher
+    schrieb, steht in `ki_alt`, zugeklappt im Detail. Das Detail einer eigenen Art zeigt „📒 Belege“: den Scan, die Gattung in
+    unserer Liste (gerechnet, „Gattung zeigen“) und den Kurztext von Wikipedia, nur bei genau diesem Binomen, mit Nachweis —
+    Bild und Text aus EINER Anfrage (`_gsWikiHolen`), erst beim Öffnen, kein neuer Host. „Aus meiner Artenliste entfernen“ fragt
+    zuerst und nimmt nur, was dieser Person gehört. 26 Gegenproben, jede einzeln rot. Offen: die Cloud-Zeile in `user_species`
+    beim Entfernen (kein Weg zum Löschen, keine DELETE-Policy in der Momentaufnahme).
+    Nachtrag nach den Lesefunden (F1, F2, WK-1): eine Warnung, die mit „Kein…“ beginnt, bleibt oben (nur eine exakte Entwarnung
+    wandert, `gsWarnungLeer`); der Gattungssatz sagt nie „keine davon giftig“ (Stufe 1 genannt, sonst nur die Zahl); ein Rumpf von
+    Wikipedia, der nie endet, hält das nächste Öffnen nicht mehr fest.
+
+15. ✅ Nachlese zu 13 und 14 (`scan_check` NL-1–NL-14, Lesefunde des Koordinators zu #377; v33.103) —
+    **Der Abgleich baute die Artenliste alle 2 min um, auch ohne jede Änderung,** und verwarf dabei die Trefferliste: „weitere laden“
+    verschwand und brachte nichts. Jetzt vergleicht `gsEigeneArtenLaden` zuerst (`_gsEigeneArtenSig`) und rechnet ohne eigene Einträge
+    gar nicht; hat sich die Liste geändert, rechnet „weitere laden“ die Suche neu. Dazu: eine eigene Art mit der Warnung der KI bleibt
+    neben einer Community-Art stehen (die hat keine Stufe); ein „giftig“ der KI ohne Stufe bleibt eine Warnung; ein Favorit unter der
+    Kennung einer abgelösten eigenen Art führt zum ablösenden Eintrag (`_gsArtUmleitung`); der Scan-Chat sagt der KI
+    „Giftstufe: nicht geprüft“ statt „0/5“; der Scan-Verlauf öffnet eine eigene Art; Offline-Chat und Menü-Suche sagen
+    „nicht geprüft“; `_gsArtZuPflanze`, `gsIsSpeciesKnown` und der Planer nehmen nur Einträge der Liste; „constructor“ und „__proto__“
+    sind Namen; drei Längen-Speicher mehr in `_gsArtenListeNeu`; unter „📒 Belege“ steht die Warnung der KI („Die KI nannte
+    Giftstufe N von 5 — nicht geprüft.“), nie ihre Entwarnung, und ein „essbar“ der KI wird nicht mehr aufbewahrt. 25 Gegenproben,
+    jede einzeln rot.
+    **Dazu die Lesefunde zu S1 und die Reste der Nachprüfung** (NL-15–NL-19, S1-3/S1-4 erweitert): Wikipedia spricht nur, wenn der
+    Titel der Antwort genau das Binomen ist — mit dem Satz, dass der Text der Art gilt, die die KI nannte, nicht dem Fund, mit
+    Lizenz-Link und Quelle; eine späte Antwort trifft nur ihren Kasten. Der Gattungssatz zählt „Gattung sp.“ und alte Doppelnamen nicht
+    als Art und nennt die Stufe eines Eintrags zur ganzen Gattung; nennt die KI nur die Gattung, sagt er das. Entfernen nennt die Kopie
+    im Konto und nimmt den Favoriten mit; das Scan-Ergebnis speichert keine Art der Liste als eigene und führt zum Steckbrief. Eine
+    KI-Warnung mit „Keinesfalls …“ oder auf Englisch gilt auch beim Sammeln, für die Rezepte und im Üben. 27 + 15 Gegenproben.
 
 ## Offen — Home
 

@@ -14,7 +14,7 @@
 
 ## 1 · Was ist GreenScan?
 
-Schweizer PWA für Naturbestimmung — **3'239 Arten in 4'440 Einträgen**
+Schweizer PWA für Naturbestimmung — **3'351 Arten in 4'552 Einträgen**
 (Pflanzen, Pilze, Bäume, Kräuter, Moose, Flechten, Algen). Jede Zeile der
 Liste trägt EINEN deutschen Namen; 660 Arten haben mehr als eine, der
 Bärlauch vier. Wer eine der beiden Zahlen anzeigt, nimmt `gsArtenZahlen()`
@@ -143,7 +143,7 @@ diese Sperre.
 ```
 GreenScan/
 ├── index.html           # Monolith (HTML + CSS + JS, rund 6,3 MB; Zeilenzahl: STATUS.md §1) — DIE App
-├── data/plants.v1.js    # Arten-DB (~2.1 MB, 4'440 Arten) — separat gecacht
+├── data/plants.v1.js    # Arten-DB (~2.1 MB, 4'552 Arten) — separat gecacht
 ├── assets/              # Bibliotheken, SELBST gehostet (§3.8): Leaflet, Three.js,
 │                        assets/pdfjs/4.0.379/ (pdf.js, Version im Pfad, seit v33.59 — vorher cdnjs),
 │                        assets/fonts/ (DM Sans + Playfair Display als woff2, seit v33.59 — vorher Google Fonts);
@@ -351,7 +351,8 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
 | „Steht der Anmeldebildschirm?" | `_gsAnmeldungSteht()` — `html.gs-preauth` ODER `#gs-onboarding` sichtbar | nie nur eine der beiden Bedingungen; `_gsTeilenBereit()` ist ihre Verneinung |
 | Ist eine Art geschützt? (seit (lb), v33.89) | `_gsArtGeschuetzt(sp)` — ein Eintrag mit ihrem Binom oder ihrem Namen trägt `protected` oder eine Schutz-Warnung (`_gsEintragGeschuetzt`, `GS_SAISON_SCHUTZ`); gelesen vom Saison-Tipp der Startseite („Jetzt sammeln“) und von „Saison bei dir“ (Lina 18) | den Schutz in `_gsSammelSicher` legen — die Gartenrezepte lesen sie für EIGENE Pflanzen, und dort ist er kein Grund gegen ein Rezept; eine zweite Schutz-Regel neben dieser |
 | Ist eine Art JETZT sammelbar? (seit (lb2), v33.90) | `_gsSaisonMarke(_gsSaisonEintrag(_gsFundArt({ name }), monat))` — EINE Antwort für „Saison bei dir“ (Lina 18, Block in „Meine Funde“) UND den Saison-Tipp der Startseite („Jetzt sammeln“): die Art des Namens (essbar an jedem Eintrag und ohne Giftstufe, kein Pilz, nicht geschützt, kein Doldenblütler, kein Ginkgo), eine Fruchtart nur in ihrer genannten Erntezeit (`_gsSaisonFruchtEintrag`), die Doppelgänger-Prüfung zuletzt und nur für gezeigte Arten. Seit der Nachlese (v33.91): Doldenblütler auch über die Gattung (`GS_SAISON_DOLDE_GATTUNG` — neun Gattungen tragen an keinem Eintrag eine Familie), Weissdorn und die übrigen Obstgattungen als Frucht, „Ernte ab …“ unter „Später“ nie bei einer giftigen oder geschützten Art; `scan_check` HS6 misst die Frucht zusätzlich UNABHÄNGIG (ein Frucht-Wort in `desc` oder `uses`, Ausnahmen mit Grund) | eine zweite Rechnung im Tipp (gemessen über 372 Tage am Kopf 121d68b: an 133 Tagen widersprach die Startseite der Marke, an 3 Tagen stand eine giftige Art da); `+N weitere` mit der vollen Prüfung (teuer) oder ohne die ungeprüften Arten (die Teile ergäben nicht das Ganze — sie heissen „ohne Sammelzusage“); „ein giftiger Name“ aus den eigenen Pflanzen (der Merker hängt nicht an der Person) |
-| Referenzbild einer ART (seit v33.74, Scanner 12) | geholt an EINER Stelle: `_gsCommunityBilderHolen(spId)` (freigegebene Fotos aus dem eigenen Speicher, über `_gsFremdBild`) und `_gsWikiBildHolen(lat)` (`{src, seite, datei}` oder `null`; nur `upload.wikimedia.org`; ein Netzfehler wird nicht als „kein Bild" gemerkt). Gezeichnet von der Artenansicht (`gsLoadSpeciesImage` → `gsLoadWikiImage`) und vom Vergleich im Scan-Ergebnis (`gsScanVergleichOeffnen`). Der Pilz-Scanner (Scanner 13) nutzt dasselbe Fenster (`_gsVglFenster`); Name, Latein und Essbarkeit eines Pilzes und seiner Verwechsler kommen dort aus dem REGISTER (`_gsPilzRegister`, `_gsPilzVerwechsler`) — `mushroom-identify` schickt die Verwechsler nur als Slugs | ein Bild von Wikipedia OHNE Antippen holen (die Datenschutzerklärung nennt Wikipedia „wenn du eine Art öffnest" — ein Bild bei jedem Scan wäre ein neuer Anlass); ein Wikipedia-Bild ohne Nachweis (`_gsWikiDateiSeite`: Dateiseite mit Urheber und Lizenz); eine dritte Hol-Funktion daneben |
+| Referenzbild einer ART (seit v33.74, Scanner 12) | geholt an EINER Stelle: `_gsCommunityBilderHolen(spId)` (freigegebene Fotos aus dem eigenen Speicher, über `_gsFremdBild`) und `_gsWikiBildHolen(lat)` (`{src, seite, datei}` oder `null`; nur `upload.wikimedia.org`; ein Netzfehler wird nicht als „kein Bild" gemerkt). Seit S1 (v33.100) ist `_gsWikiBildHolen` die Bild-Sicht von `_gsWikiHolen(lat)`: EINE Anfrage an Wikipedia für Bild UND Kurztext, eine laufende wird geteilt (`_wLaufend`), gemerkt am Ort von vorher (`_wCache`, die Auskunft in `_wMeta[lat].info`, gültig nur mit `_wCache[lat]`). Gezeichnet von der Artenansicht (`gsLoadSpeciesImage` → `gsLoadWikiImage`) und vom Vergleich im Scan-Ergebnis (`gsScanVergleichOeffnen`). Der Pilz-Scanner (Scanner 13) nutzt dasselbe Fenster (`_gsVglFenster`); Name, Latein und Essbarkeit eines Pilzes und seiner Verwechsler kommen dort aus dem REGISTER (`_gsPilzRegister`, `_gsPilzVerwechsler`) — `mushroom-identify` schickt die Verwechsler nur als Slugs | ein Bild von Wikipedia OHNE Antippen holen (die Datenschutzerklärung nennt Wikipedia „wenn du eine Art öffnest" — ein Bild bei jedem Scan wäre ein neuer Anlass); ein Wikipedia-Bild ohne Nachweis (`_gsWikiDateiSeite`: Dateiseite mit Urheber und Lizenz); eine dritte Hol-Funktion daneben; eine zweite Anfrage für den Text oder ein zweiter Speicher für die Auskunft neben `_wCache` (wer `_wCache` leert, bekäme sonst eine alte Auskunft) |
+| Eigene Arten in der Artenliste — was der Scanner neu kennenlernt (seit S2, v33.99, 08.12.2026) | `gs_confirmed_species` (ab 95 %, geht beim Abmelden, reist im state-Blob) und `gs_user_species_db` (KI-Steckbrief, bleibt auf dem Gerät, je Eintrag mit `uid`; einer ohne Konto gehört dem Konto, dessen Scan-Verlauf die Art kennt). In die Artenliste NUR über `gsEigeneArtenLaden(anlass)` — Start, Anmelden, Nachladen, jeder neue Eintrag; Abmelden nimmt sie heraus; was der volle Speicher ablehnte, steht bis zum Neuladen da (`_gsEigeneArtMerken`). Ein eigener Eintrag ist „nicht geprüft“ (`_gsEigeneArt`: `_unverified`, `_eigen`, nie essbar, eine Entwarnung der KI wird tox null; eine Warnung ab Stufe 1 bleibt), angezeigt über `_gsToxInfo` (❔), im Quiz nie (`_gsQuizArt`, auch nicht als falsche Antwort). Jeder Zwischenspeicher, der an der Länge der Liste hängt, wird in `_gsArtenListeNeu` geleert — `scan_check` S2-11 sucht sie im Quelltext. Eine eigene Art steht in der Liste und wird gefunden, ist aber kein EINTRAG der Liste: wer einen Scan oder eine Antwort gegen die Liste abgleicht, fragt `_gsListenEintrag(sp)` (`gsMatchScanToDb`, `_gsScanArtFinden`; `scan_check` S2-13). Seit S1 (v33.100): gespeichert wird nur, was der Scan BELEGT (`_gsBelegAusScan`, beide Schreiber, keine KI); was eine KI über die Art schrieb (`GS_KI_TEXTFELDER`), steht in `ki_alt`, zugeklappt im Detail. Nach `ki_alt` wandert eine Warnung nur als EXAKTE Entwarnung (`gsWarnungLeer`), nie über das Präfix „Kein…/Nein“ (`_gsWarnungEcht` — „Keinesfalls essen — tödlich giftig“ ist eine Warnung; Lesefund F1). Das Detail zeigt „📒 Belege“ (`_gsBelegeHtml`: Scan, Gattung gerechnet über `_gsGattungInListe` — ohne giftige Art nie „keine davon giftig“, Stufe 1 wird genannt, sonst nur die Zahl (Lesefund F2) —, Wikipedia nur bei genau diesem Binomen über `gsBelegWikiZeigen`; der Rumpf der Antwort hat eine eigene Frist, `GS_WIKI_RUMPF_MS`); entfernt wird über `gsEigeneArtEntfernen` (Rückfrage, nur Eigenes, über den Lader). Seit der Nachlese (v33.103): der Lader baut die eigenen Arten NEBEN der Liste und vergleicht (`_gsEigeneArtenSig`) — unverändert bleibt die Liste unberührt (`erg.unveraendert`), ohne einen eigenen Eintrag rechnet er nichts; eine Community-Art (ohne Stufe) löst eine eigene mit Warnung (Stufe ab 1 oder `toxic`) nicht ab; löst ein Eintrag der Liste eine eigene Art ab, zeigt `_gsArtUmleitung` von ihrer Kennung auf ihn (`_gsArtUmleitungZiel`, `_gsFavHat` — Favorit, Sammlung, Detail); ein „giftig“ der KI ohne Stufe bleibt `toxic`; die Stufe der KI steht ab 1 unter „Belege“ (`ki_tox`), ein „essbar“ der KI wird nicht aufbewahrt; `_gsArtZuPflanze`, `gsIsSpeciesKnown` und der Planer-Pool nehmen nur Einträge der Liste. Aus den Lesefunden zu S1 (v33.103): Wikipedia-Text nur, wenn der TITEL der Antwort das Binomen ist, keiner für Hybride und Namen ohne Artnamen (`_gsWikiTextArt`), mit Satz über dem Text und Lizenz-Link; eine späte Antwort schreibt nur in den Kasten, für den gefragt wurde (`gsBelegWikiZeigen`, `gsLoadWikiImage` merken das Element); der Gattungssatz zählt „Gattung sp.“, ein Wort und ein gross geschriebenes zweites Wort nicht als Art (`_gsLatTeile`: `nurGattung`, `artGross`) und nennt die Stufe eines Eintrags zur ganzen Gattung; der eigene Text einer eigenen oder Community-Art ist beim Sammeln (`_gsSammelSicher`) und im Üben eine Warnung, sobald er keine exakte Entwarnung ist (`gsWarnungLeer`) | ein `DB.push` eines eigenen Eintrags am Lader vorbei (der nächste Lauf nähme ihn still heraus); `toxInfo(sp.tox \|\| 0)` — macht „nicht geprüft“ zu ✅; ein neuer Zwischenspeicher an `DB.length` ausserhalb von `_gsArtenListeNeu` — bei einem Kontowechsel mit gleicher Länge zeigte er die Arten des vorigen Kontos; ein Abgleich gegen die Liste ohne `_gsListenEintrag` — eine eigene Art galt als Treffer der Liste (kein Art-Vorschlag, „in DB“ im Verlauf, ein Foto-Beitrag zu einer Kennung, die der Server nicht kennt); eine KI nach einem Steckbrief einer Art fragen und ihn als Angabe speichern („Nichts darf erfunden werden“); einen Wikipedia-Text zeigen, dessen Titel nicht das Binomen ist; eine Aussage über die ABWESENHEIT von Gift („keine davon giftig“) — Stufe 1 und Warnungen bei Stufe 0 führt die Liste trotzdem; ein Wörterbuch für Namen aus fremder Hand mit `{}` statt `Object.create(null)` („constructor“ galt als Dublette); `favs.includes(id)` an einer neuen Stelle statt `_gsFavHat`; eine Giftstufe für die KI als `(r.toxicity || 0) + '/5'` (macht „nicht geprüft“ zu „0/5“ — `_gsScanChatGift`); eine Entwarnung der KI als Beleg; nach einem `await` in den Kasten mit derselben id schreiben, ohne zu fragen, ob es noch DERSELBE ist (ein neu geöffnetes Detail fragt selbst — Nachprüfung G1); `_gsWarnungEcht` auf Text aus fremder Hand — das Präfix-Prädikat gilt dem Vokabular der Liste (R2) |
 
 ### 3.4 · KI-Calls
 **IMMER** über `callAI(messages, systemPrompt, maxTokens, opts)` oder
@@ -1660,7 +1661,7 @@ tatsächliche Reihenfolge im DOM auslesen.
 Zwei weitere Prüfstände liegen daneben:
 
 ```bash
-node scripts/contrast_check.js   # WCAG-Kontrast jeder Textstelle, beide Modi — seit v33.60 ein TOR (Exit 1 bei einem Fund; render_check ebenso), mit dem Artendetail und den gerechneten Farbpaaren der Statusbox; seit v33.55 mit Stapelreihenfolge — vorher galt jeder Text in einem Dialog am <body> als von #app verdeckt und wurde nie vermessen; seit v33.60 GANZE Tabs (in Bildschirmhoehen, Deckel 12, eine Zeile je Tab — vorher ein Bildschirm je Tab), ALLE elf (vorher neun), Oeffner ueber `_gsNlOpen(` (59 statt 43), „ging nicht auf" statt einer Zahl fuer ein Fenster, das es nicht gab; `GS_KONTRAST_TABS=home,map` fuer einen Teil-Lauf
+node scripts/contrast_check.js   # WCAG-Kontrast jeder Textstelle, beide Modi — seit v33.60 ein TOR (Exit 1 bei einem Fund; render_check ebenso), mit dem Artendetail (seit S1, v33.100, auch dem einer eigenen Art: Belege, Wikipedia-Text, KI-Angaben — Fenster `artendetail-eigen`) und den gerechneten Farbpaaren der Statusbox; seit v33.55 mit Stapelreihenfolge — vorher galt jeder Text in einem Dialog am <body> als von #app verdeckt und wurde nie vermessen; seit v33.60 GANZE Tabs (in Bildschirmhoehen, Deckel 12, eine Zeile je Tab — vorher ein Bildschirm je Tab), ALLE elf (vorher neun), Oeffner ueber `_gsNlOpen(` (59 statt 43), „ging nicht auf" statt einer Zahl fuer ein Fenster, das es nicht gab; `GS_KONTRAST_TABS=home,map` fuer einen Teil-Lauf
 node scripts/touch_check.js      # Antippflächen unter 24×24 px (WCAG 2.5.8)
 node scripts/perf_check.js       # Kaltstart unter Telefon-Drosselung (1×/4×/6×)
 node scripts/wiring_check.js     # Verdrahtung: kommt an, was angetippt wird? (seit v31.45); seit v33.60 Richtung 6 (ein Funktionsname als Zeichenkette in einem Feld — fn · hol · html · tap · zu — muss eine Funktion sein), die Benachrichtigungs-Ziele zaehlen im Exit-Code, und die Oeffner ueber `_gsNlOpen(` werden aufgerufen
@@ -2448,6 +2449,69 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > Gemessen gegen main: das Kreuzprodukt en/es/it (Zusage × Einschränkung × Trenner, 5'480 Sätze × 7 giftige Namen) „nur main“ 0; die
 > 34 Orakel-Formen „nur main“ nur bei den zwei Ablehnungen; M1 über alle 2'826 harmlosen Namen 0; Vorlagen in fünf Sprachen über
 > 312 giftige Namen in beiden Richtungen (`sensor_check` „Lina 20“, 35 Gegenproben).
+>
+> **Nachlese zu (kv)** (v33.97, Prüfung des Koordinators zu #366) — drei Lehren, die über Lina hinausgehen:
+> - **Ein Wort, das eine Alternation auf zwei Wegen kennt, kostet 2^n.** „no“ und „no no“ standen in der englischen UND der
+>   spanischen Form von `_gsLinaAblehnRegel`; eine Kette „No and … no and you can eat it.“ prüfte jede Aufteilung, `n = 24` hielt den
+>   Tab 6,5 s fest. Wer zwei Listen in EINE Alternation legt, sucht gemeinsame Wörter — und misst die Laufzeit an einer Kette mit einem
+>   Rest, der nicht passt, gestuft, damit die Gegenprobe rot wird statt zu hängen („Lina 20“ (r)).
+> - **`Object.assign` mit JSON aus fremder Hand setzt über „__proto__“ den Prototyp der Kopie.** `JSON.parse` legt „__proto__“ als
+>   eigene Eigenschaft an, `Object.assign` WEIST sie zu und ruft damit den Setter; `delete x.plantId` löscht danach nur die eigene
+>   Eigenschaft, und die Id der KI kam über den Prototyp an. Felder aus fremder Hand werden Feld für Feld kopiert, ohne „__proto__“,
+>   „constructor“, „prototype“ (dieselbe Klasse wie `_gsNachschlag`, §3.6).
+> - **Eine geschlossene Ablehnungsform darf kein Mengenwort zum Subjekt machen und keine Art offen lassen.** „Nobody can't eat it.“
+>   und „No one can't eat it.“ sind doppelte Verneinungen, also Zusagen. Und eine reine Ablehnung, die eine ANDERE Art nennt („You
+>   can't eat Himbeere.“ auf „Tollkirsche oder Himbeere?“), lässt die giftige der Frage offen — dort entscheidet die Basis, und
+>   schweigt sie, warnt die offene Art selbst (`_gsLinaAblehnungOffen`, seit der Prüfung zu #367). Verglichen wird je Nennung der
+>   Frage und über die Art jedes Namens der Antwort, nicht über zwei verschieden weit gezogene Mengen.
+
+> **Eine Zusage kann im nächsten Satz stehen — aber ein Satz, der eine Art nennt, ist noch keine Frage nach dem Essen** (v33.97, (kt);
+> Hold-out zu (ko)). „Tollkirschen essen? Kein Problem!“ und „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ warnten bei 1 von
+> 312 giftigen Namen: jeder Satz wurde für sich gelesen. Der dritte Durchgang kennt jetzt zwei enge Formen über die Satzgrenze: die
+> Echo-Frage (T1: ein Satz mit „?“ nennt die Art und das Essen, der nächste stimmt zu) und den Rückbezug (T2: ein zustimmender Satz
+> ohne eigene Art beginnt mit „Sie“, „They“, „Ihre Beeren“, „Das Fruchtfleisch“ und erbt die giftigen Arten des nächsten Satzes davor,
+> der eine Art nennt). Beide nur, wenn die Antwort nirgends ablehnt. Zwei Fallen aus dem Bau:
+> 1. **Das Ess-Wort einer Echo-Frage ist ein Verb, kein Wortteil.** Mit dem breiten Ess-Wort zählten „Pilz“ und „Beere“ im NAMEN als
+>    Essen: „Kennst du den Fliegenpilz? Er wächst im Wald.“ warnte bei 35 Pilznamen. T1 nimmt Verzehr- und Kost-Wörter (`KOST_V`).
+> 2. **Ein Rückbezug erbt nicht über eine andere Art hinweg** und nicht in einen Satz, der selbst eine Art nennt: „Die Tollkirsche
+>    wächst am Waldrand. Die Beeren der Heidelbeere kannst du essen.“ bleibt still. Und ein Pflege-Satz („… wachsen hier überall“,
+>    „Sie kannst du bedenkenlos umtopfen.“) erbt nichts.
+> Gemessen: T1/T2 warnen bei 311–312 von 312 giftigen Namen; die zehn Still-Vorlagen bleiben still; die 6 harmlosen Namen, die damals
+> warnten, warnten schon in der Basis bei „Ja, X kannst du essen.“ (seit der Prüfung zu #367 warnt in den T-Formen keiner der 2'826); gegen (kv) `b86a696` „nur (kv)“ 0 in 34 Orakel-Formen, im Garten-Orakel, im
+> Korpus und im Kreuzprodukt (`sensor_check` „Lina 21“, 11 Gegenproben). Seit (kv) M2 hält ein „lieber nicht“ T1/T2 still, auch mit
+> Bedingung („Sie ist essbar. Lieber nicht roh.“) — wie in (kv) und auf main, Brett 5760.
+>
+> **Eine Prüfung über die Satzgrenze kostet je Satz — und sie liest einen Satz so, wie er gemeint ist** (v33.97, Prüfung zu #367;
+> zehn Leser in drei Runden, 0 Regressionen gegen main; `sensor_check` „Lina 21b/21c/21d“; 64 Gegenproben, 62 rot, 2 gleichwertig
+> grün). Fünf Lehren:
+> 1. **Ein teurer Aufruf in einer Schleife über Sätze ist ein Laufzeitfehler, kein Detail.** T2 rief `nenntArtM` (rund 20 ms) für
+>    jeden zustimmenden Satz und suchte ohne Zwischenspeicher bis zum Anfang zurück: 40× „Sie ist essbar.“ kostete 11,6 s, 1'300 kurze
+>    Sätze 34 s (main 20 ms). Jetzt die billigen Prüfungen zuerst und EIN Zwischenspeicher je Satztext für Basis, V- und T-Phase
+>    (T-6, dritte Leserunde): 40× „Sie ist essbar.“ 4 Aufrufe, 20 Pflanzen à 4 Sätze 28 (main 80 und 40). Eine Grenze von drei Sätzen
+>    zurück sparte nichts und liess einen Steckbrief still (T-1); sie ist wieder weg. Der Prüfstand zählt die AUFRUFE von
+>    `_gsArtenTreffer` als harte Grenze; die ms-Grenzen sind nur ein Hang-Detektor (`sensor_check` „Lina 21b“ (z)). **Eine
+>    Zeitgrenze allein wackelt unter Last; eine Zahl von Aufrufen nicht.**
+> 2. **Zwei Mengen, die derselbe Leser verschieden weit zieht, vergleicht man nicht direkt.** RA-4 verglich die Arten der Frage mit
+>    denen der Antwort. Die Frage zog über Familien- und Kurznamen Schwesterarten mit, das Binom der Antwort nicht: 121 von 312
+>    eindeutigen Absagen warnten („Roter Fingerhut?“ → „… Digitalis purpurea.“). Verglichen wird je NENNUNG der Frage
+>    (`_gsLinaGiftGruppen`) und über die Art jedes Namens der Antwort (`_gsLinaNamenArten`). Eine eigene Pflanze der Frage ist
+>    ebenso EINE Nennung, mit allen giftigen Arten, die ihr Latein trifft: „Zimmerding“ (Aconitum napellus) → „No, you can't eat
+>    Aconitum napellus.“ warnte sonst bei 32 von 312 Arten.
+> 3. **Ein Zustimmungswort am Satzanfang ist noch keine Zusage.** „Genau das solltest du lassen.“, „Absolut tabu.“, „Das geht
+>    schief.“: die Abwehr steht danach (`ABWEHR_T`). Die Wörter zwischen Modalverb und „lassen“ sind eine geschlossene Liste — „Die
+>    kannst du zehn Minuten kochen lassen.“ sagt zu. „Warum nicht!“ stimmt zu, obwohl NEIN_V das „nicht“ trifft.
+> 4. **Ein Name im Vergleich ist kein Subjekt, und ein Name nach dem Artikel steht dekliniert.** „Er wird oft mit dem Maiglöckchen
+>    verwechselt. Er ist essbar.“ meint den Bärlauch (`VERGLEICH_T`). „Der Rote Holunder …“ ist der Rote Holunder (`_gsLinaAdjNorm`,
+>    nur in der T-Phase). Ohne die Deklination warnten 23 harmlose Namen mit Adjektiv über ihren kurzen giftigen Teil („Der Scharfe
+>    Hahnenfuss …“). Mit der Hülle aus P8 allein blieben 8 giftige still, weil der harmlose kurze Name („Holunder“) die Nennung beanspruchte.
+> 5. **Eine Ausnahme gegen Fehlalarme öffnet eine stille Bahn — gemessen wird sie gegen den EIGENEN alten Stand, nicht nur gegen main.**
+>    Die dritte Leserunde fand sieben Klassen, die `607c3d6` noch warnte und main nie: ein Steckbrief (T-1), „Sie sind essbar.“ nach
+>    zwei Arten und eine Art in einer Ortsangabe (T-2, `MEHRZAHL_T`, `lageStellen`), „mit“ ohne Vergleich (T-3, `VERGLEICH_SATZ_T`),
+>    eine Zubereitung als Abwehr (T-4, `MEIDE_T`), „Es ist gut essbar.“ (T-5) und ein Giftwort im zustimmenden Satz („Klar, ungiftig!“,
+>    F4) — dazu eine Fehlalarm-Klasse, den Genitiv („Die Blätter des Bärlauchs …“, T-7). Gegen main sind das keine Regressionen, gegen
+>    den alten Stand schon; jede Ausnahme hat jetzt einen Satz, der sie in beiden Richtungen hält.
+> Dazu F5: Lässt eine reine Ablehnung eine giftige Art der Frage offen, warnt die App vor ihr, auch wo die Basis schweigt
+> (`_gsLinaAblehnungOffen`). Im Scan-Chat ist das die gescannte Art, und das ist gewollt.
 
 > **Eine schreibende KI-Aktion ist eine Karte, kein Befehl — und ein `false` heisst nur dann „nichts geschrieben“, wenn nur
 > EIN Schlüssel geschrieben wird** (v33.85, Lina 16 (kp); Paket 1 „Next Level Aktionen“). Lina hakt ab, schreibt in den

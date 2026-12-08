@@ -4,7 +4,7 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-02 · **Branch**: `main` · **Version**: `v33.104` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-08 · **Branch**: `main` · **Version**: `v33.104` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
@@ -12,7 +12,7 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
-### 2026-12-02 (ki) - v33.104: SPEICHER-V2 Scheibe 5 — der ruhige Abgleich: der Takt fragt drei Stempel statt drei ganzer Blobs
+### 2026-12-08 (ki) - v33.104: SPEICHER-V2 Scheibe 5 — der ruhige Abgleich: der Takt fragt drei Stempel statt drei ganzer Blobs
 
 **Auftrag:** SPEICHER-V2 Scheibe 5 (docs/SPEICHER-V2.md §3): der 2-Minuten-Takt und die Rückkehr in den Vordergrund riefen den GANZEN
 Anmelde-Abgleich. Gebaut in der Sitzung „Sicherheit“ (Zweig `ccr-5e705a36-jveaak`, bis Kopf `b3f4fa0`: fünf Gegenprüfungen, zwei
@@ -109,9 +109,865 @@ Glocken-Merker beim Abmelden · Frist 15,5 bzw. 14,5 min; dazu die Basis `b3f4fa
   nicht im Repo. Übernommen sind aus ihrer Meldung nur die Befunde (Ursache (20i), „der erste Toast darf nicht abgehängt werden“), der
   Code hier ist eigens gebaut und gemessen. Ihre Scheibe 5b (Plan-Karte, abgelehnte Neben-Listen) ist NICHT enthalten.
 
+**Eingereiht am 08.12.2026 (Basis `6f8dbbe`, Nachlese v33.103 = PR #382, darunter main `805e841` v33.102):** erst umnummeriert
+(v33.95 → v33.104 mit `scripts/_bump.js`; v33.95 trägt auf main Arten-Daten 4), dann den Kopf der Nachlese eingezogen. Vier Dateien
+mit Konflikt: `sw.js`, die drei Marker und der Changelog in `index.html` (v33.104 oben, darunter die Einträge der Basis; v33.84 ging
+ins Archiv, inline 20, Archiv 631), `data/releases.v1.js` (die Seite der Basis), `STATUS.md` — und eine Stelle im Anmelde-Abgleich:
+die Basis ruft dort `gsEigeneArtenLaden('anmelden')` (S2), Scheibe 5 hatte an derselben Stelle das Ende der Neben-Tabellen und die
+Personen-Prüfung gesetzt. Gelöst: der Aufruf steht NACH `_gsAbgleichFremd` und AUSSERHALB der Neben-Tabellen, läuft also in jedem
+Durchgang, auch im ruhigen Takt. Das ist der Stand der Nachlese (L1: der Lader rechnet neben der Liste und lässt sie unberührt,
+wenn nichts anders ist — `unveraendert` in `window._gsEigeneArtenStand`); er stellt keine Anfrage. **Gemessen am zusammengeführten Stand:** die
+volle Suite (`pruefstaende.sh`) — 47 von 48 Prüfständen grün, dann griff die Zeitgrenze des Laufs (50 min); der letzte
+(`sensor_check`) lief einzeln nach und ist grün. Darunter `sync_check` 37 Fragen, `scan_check` 195 Fälle, `robust_check` 38,
+`offline_check` 49, `save_check` 29, `contrast_check` 0 unter AA. Neu in `sync_check` H15 (2b): der Lader läuft über den ECHTEN
+Abgleich, im ersten Durchgang und im ruhigen Takt (Gegenprobe: Aufruf entfernt → H15 rot an (2b)). Nicht gemessen: dass der
+Aufruf NACH der Personen-Prüfung steht — das ist gelesen, kein Fall stellt einen Kontowechsel an genau dieser Stelle her.
+
 **Offen:** brett:2026-12-02-e4cb, brett:2026-12-02-f159, brett:2026-12-02-8891, brett:2026-12-02-f537, brett:2026-12-02-2c1e, brett:2026-12-02-76c7, brett:2026-12-02-848b, brett:2026-12-08-93be, brett:2026-12-08-a072, brett:2026-12-08-6818, brett:2026-12-08-12b8, brett:2026-12-08-7411, brett:2026-12-08-3b9c, brett:2026-12-08-faf0
 **Nicht geprüft:** ein echter Server (PostgREST-Stempel in Live-Schreibweise nur nachgebildet), ein echtes zweites Gerät, Safari/Firefox,
 die Android-Hülle (Sichtbarkeit und `online` dort), Hintergrund-Tabs mit gedrosselten Zeitgebern; ob die 15 min für die Nutzer passen.
+### 2026-12-08 Nachlese zu S2 und S1 - v33.103: der Abgleich baut die Artenliste nur um, wenn sich etwas geändert hat — eine Warnung der KI bleibt stehen, ein Favorit findet seine Art, Wikipedia spricht nur über genau diese Art
+
+**Auftrag:** die Lesefunde des Koordinators zu #377 (S2) und zu S1 — L1, L2, N1–N10, K1, K4, K9 —, „je ein Fall mit Gegenprobe
+über die echte Funktion“. K9 wie freigegeben: die Giftstufe der KI ab Stufe 1 steht als Beleg „Die KI nannte …“ da, `ki_essbar`
+wird nicht mehr geschrieben. Gestapelt auf S1 (`b914680`), beim Einreihen auf die Bereinigung (`2f5a7e1`, v33.102): v33.103.
+Dazu die Lesefunde zu S1 (WK-2–WK-9, F2–F10 und I1, I2 der Beleg-Linse, F4–F7 der dritten Linse) und die Reste der Nachprüfung
+von `aad0b20` (R1, R2, R4, G1–G5, G8) — der Koordinator: „nichts davon blockiert“.
+
+**Gemessen vorher** (S1-Kopf `b914680`; jeder Punkt als Gegenprobe gegen die neuen Fälle nachgestellt, zitiert ist die Meldung des
+Falls):
+- L1 · Der Lader läuft bei jedem Abgleich (alle 2 min) und baute die Artenliste jedes Mal um, auch ohne jede Änderung („entfernt 6,
+  geladen 6“): die eigenen Einträge waren danach andere Objekte, und `_gsArtenListeNeu` verwarf die Trefferliste. „weitere laden“
+  verschwand dann und brachte nichts („160 → 160 Karten“), ebenso das Scrollen ans Ende.
+- L2 · Ohne einen einzigen eigenen Eintrag — der Normalfall — rechnete er trotzdem über die ganze Liste: 4'535× `_gsNormLat` je Lauf.
+- N1 · Der Scan-Chat aus dem Detail einer Art ohne Stufe sagte der KI „Toxizität: 0/5, Essbar: undefined“ (Kontext) und
+  „Toxizität 0/5“ (System-Prompt) — aus „nicht geprüft“ wurde „ungiftig“.
+- N2 · Im Scan-Verlauf hatte eine eigene Art „keine Artenseite“, obwohl sie in der Liste steht.
+- N3 · Eine freigegebene Community-Art (ohne Stufe) unter demselben Binomen löste eine eigene Art mit der Warnung der KI ab: Stufe 4
+  und „giftig“ ohne Stufe verschwanden — die einzige Warnung war weg.
+- N4 · Hatte ein Eintrag der Liste eine eigene Art abgelöst, führten Favorit und Sammlung zu „Art nicht gefunden: USR_…“, der Stern
+  war leer, und „Entfernen“ liess die alte Kennung stehen.
+- N5, N9, N10 · `_gsArtZuPflanze` nahm eine eigene Art als Angabe der Liste (Schwellwert-Vorlage), `gsIsSpeciesKnown` hielt sie für
+  bekannt (der Art-Vorschlag bliebe aus), der Planer-Pool nahm sie.
+- N6 · Der Offline-Chat schwieg zur Giftigkeit einer Art ohne Stufe; die Menü-Suche zeigte bei ihr und bei einer eigenen Art (Stufe 2
+  der KI) kein „nicht geprüft“.
+- N7 · Drei Zwischenspeicher hingen an der Länge der Liste und fehlten in `_gsArtenListeNeu` (giftige Binome, Wissen-Verweise,
+  Fund-Merker) — S2-11 fand sie nicht, weil ihre Länge `…Len` heisst oder im Schlüssel steckt.
+- N8 · `_gsEigeneArt` setzte bei einer Stufe unter 1 auch `toxic` auf false: ein „giftig“ der KI ohne Stufe wurde zu gar keiner
+  Warnung (`gsIstGiftig` false). Die Beispieldaten von S2 trugen `toxic: true` und `_unverified: true` und verdeckten es.
+- K4 · Die Wörterbücher des Laders und von `gsMergeCommunitySpecies` hatten einen Prototyp: eine eigene Art „constructor“ galt als
+  Dublette, „__proto__“ wurde über den Scan-Verlauf einem Konto zugeschrieben, eine Community-Art „__proto__“ übersprungen.
+- K9 · `ki_tox` und `ki_essbar` wurden geschrieben und nirgends gelesen.
+- K1 ist ein Wächter, kein Fehler: S1 hat das Warten zwischen Lesen und Schreiben von `gs_user_species_db` entfernt. Mit einem Warten
+  dazwischen fehlte von zwei Arten kurz hintereinander die erste in Speicher und Liste.
+
+Aus den Lesefunden zu S1 und der Nachprüfung (Kopf `aad0b20`, jeder als Gegenprobe nachgestellt):
+- WK-2 · Der Text eines anderen Artikels galt, sobald `titles.normalized` passte (Titel „Zzzus alterus“, normalisiert „Zzzus wkzwei“).
+- WK-4/WK-5 · „Genau dieses Binomen“ hiess „die ersten zwei Wörter“: Hybride („Mentha × piperita“), „Amanita sp.“ und ein Wort
+  bekamen eine Anfrage und unter Umständen einen Text; „fragt Wikipedia nicht“ stimmte nicht (das Bild fragt).
+- WK-6 · Die Lizenz stand ohne Link, ohne `content_urls` gar keine Quelle, ein gekürzter Text sagte es nicht.
+- WK-7/F5 · Kein Satz sagte, dass der Text der Art gilt, die die KI nannte — nicht dem Fund.
+- WK-8 · Kam „kein Bild“ schon mit der Text-Anfrage, blieb ein leerer grauer Kasten (170 px).
+- WK-9 · Der Prüfstand stellte `_gsFetch` mit lockerer Adresse; Optionen, Frist und ein feindliches Binomen waren ungeprüft.
+- F2 · Die KI-Angaben eines frischen Scans hiessen „Ältere KI-Angaben … früher geschrieben“, eine Entwarnung stand dort als
+  „Warnhinweis“. F3 · Die Vorlage für Verwechslungen füllte auch eigene Arten, das Detail nannte sie „Hinweis der KI“.
+- F4 · „amanita muscaria“ und „x Fatshedera lizei“ hiessen „Ohne lateinischen Namen“, alle Hybriden einer Gattung zählten als EINE Art.
+- F7–F9 (Beleg) · Entfernen verschwieg die Kopie im Konto (`user_species`), liess Favoriten ins Leere zeigen und verwarf Einträge
+  ohne Objekt-Form. F10 · 14 Beschriftungen gingen als Variable an `_gsSatz` (der Sammler der Übersetzungen sah sie nicht).
+- I1 · `belegEintrag` wurde geschrieben und nie gelesen, `beleg.name` nie gezeigt.
+- I2, F5–F7 (dritte Linse) · Der Hinweis im Scan-Ergebnis sagte „gespeichert“ auch bei vollem Speicher und bei einer Art der Liste
+  („Allium ursinum (L.) Zzz.“ wurde eine eigene Art), verwies auf einen Steckbrief ohne Weg dorthin, „📋 Steckbrief“ zeigte die
+  KI-Antwort, und ab 95 % kam gar kein Hinweis.
+- R2 · `_gsSammelSicher` und das Üben-Ergebnis lasen eine KI-Warnung mit „Keinesfalls …“, „Nein, …“ oder „No, …“ als Entwarnung: eine
+  eigene Art „Thymus vulgaris subsp. zzz“ mit „Keinesfalls verzehren — tödlich giftig“ liess Thymus vulgaris für die Rezepte
+  unverdächtig, und „No, deadly poisonous“ kannte `GS_SAMMEL_GEFAHR` gar nicht.
+- G1 · Eine späte „fehler“-Antwort (hängender Rumpf) überschrieb den Text eines neu geöffneten Details bzw. blendete sein Bild aus.
+- G2/G5 · S1-4 prüfte „davon N giftig“ nur bei Allium; eine falsche Zahl in jeder anderen Gattung blieb grün.
+- G3 · „Gattung sp.“ (25 Einträge) und 29 Einträge mit gross geschriebenem zweitem Wort („Nasturtium Cardamine amara“) zählten als
+  Art: 45 von 1'115 Sätzen lagen daneben. G4 · „Amanita“ und „Amanita sp.“ hiessen „Ohne lateinischen Namen …“, „Thesium alpinum“
+  „steht nicht in unserer Artenliste“, obwohl die Liste „Leinblatt“ (Thesium) führt.
+- G8 · `_wCache`, `_wMeta`, `_wLaufend` waren `{}`: `_gsWikiHolen('constructor')` warf „then is not a function“.
+
+**Gebaut:**
+- L1/L2 · `gsEigeneArtenLaden` baut die eigenen Arten NEBEN der Liste und vergleicht sie mit dem letzten Lauf (`_gsEigeneArtenSig`
+  aus den gesiebten Einträgen, dazu die Zahl der eigenen in der Liste und `DB.length`): unverändert bleibt die Liste unberührt
+  (`erg.unveraendert` — dieselben Objekte, kein Umbau der Zwischenspeicher). Ohne einen eigenen Eintrag wird nichts gerechnet. Hat
+  sich die Liste doch geändert, rechnet „weitere laden“ die Suche neu und baut bis zur gewünschten Seite auf (`loadMoreList`) — über
+  den Knopf und beim Scrollen.
+- N1 · `_gsScanChatGift(r)`: „Giftstufe: nicht geprüft“ ohne Stufe, „Essbar“ nur bei einer Angabe — Kontext und System-Prompt.
+- N2 · `_gsEigeneArtZu(name, lat)`: der Scan-Verlauf bietet bei einer eigenen Art „📒 In deiner Artenliste öffnen — nicht geprüft“.
+- N3 · Eine eigene Art mit Warnung (Stufe ab 1 oder „giftig“) bleibt neben einer Community-Art stehen (`erg.warnung`); eine
+  Entwarnung wird weiter abgelöst.
+- N4 · `_gsArtUmleitung` (bei jedem Lauf gerechnet, nichts gespeichert): `openDetail` mit der alten Kennung öffnet den ablösenden
+  Eintrag (`_gsArtUmleitungZiel`, höchstens vier Schritte), der Stern zählt beide Kennungen (`_gsFavHat`), „Entfernen“ nimmt beide.
+- N5, N9, N10 · `_gsListenEintrag` in `_gsArtZuPflanze`, `gsIsSpeciesKnown` und im Planer-Pool.
+- N6 · Offline-Chat „❔ Giftigkeit: nicht geprüft“ bei einer Art ohne Stufe; Menü-Suche „❔ nicht geprüft“ bei einer Art ohne Stufe
+  und bei einer eigenen Art.
+- N7 · Die drei Speicher stehen in `_gsArtenListeNeu`.
+- N8 · Ein „giftig“ der KI ohne Stufe bleibt `toxic` (Filter „Giftig“, Karte ❔) — eine Stufe wird nicht erfunden.
+- K4 · `Object.create(null)` für jedes Wörterbuch mit Namen aus fremder Hand (Lader, Scan-Verlauf, Community-Arten).
+- K9 · Unter „📒 Belege“ steht die Warnung der KI: „Die KI nannte Giftstufe N von 5 — nicht geprüft.“ (Stufe 1–5), bei „giftig“
+  ohne Stufe „Die KI nannte die Art giftig, ohne Stufe — nicht geprüft.“ Eine Entwarnung steht dort nie; `ki_essbar` wird nicht mehr
+  geschrieben.
+- WK-2 · Es zählt der Titel der Antwort; `titles.normalized` nur, wenn sie keinen trägt. WK-4/WK-5 · `_gsWikiTextArt`: Text nur für
+  Gattung und Artname; Hybride und Namen ohne Artnamen fragen nicht und sagen es; eine Unterart zeigt den Text der Art mit Satz.
+- WK-6/WK-7 · Über dem Text: „Wikipedia beschreibt die Art, die die KI genannt hat — nicht deinen Fund. …“; Nachweis mit Lizenz-Link,
+  „(gekürzt)“ und immer einer Quelle (ohne `content_urls` aus dem Binomen). WK-8 · „kein Bild“ blendet den Bildkasten aus.
+- F2/F10 · „Was eine KI zu dieser Art schrieb (nicht geprüft)“, keine Entwarnung als Angabe, jede Beschriftung ein Literal.
+  F3 · `gsAutoFillLookalikes` lässt eigene Arten aus.
+- F4/G3/G4 · `_gsLatTeile`: Gross/Klein, „x Gattung“, Hybride als eigene Arten, Klammern; ein Wort und „Gattung sp.“ nennen nur die
+  Gattung, ein gross geschriebenes zweites Wort ist kein Artname. Ein Eintrag zur ganzen Gattung zählt nicht als Art, seine Stufe
+  steht trotzdem da („Dazu ein Eintrag zur ganzen Gattung, als giftig geführt (Stufe 3).“, „nur als ganze Gattung geführt“); nennt
+  die KI nur die Gattung, steht „Die KI nannte nur die Gattung.“ davor; ein unbekanntes Wort heisst „Unter „…“ führt unsere
+  Artenliste keine Gattung.“ (es kann auch „Unbekannt“ sein).
+- F7–F9 · Die Rückfrage nennt die Kopie im Konto, ein Favorit geht mit, ein Eintrag ohne Objekt-Form bleibt; das Detail einer
+  fehlenden eigenen Art sagt das. I1 · `beleg.name` steht im Beleg, wenn er anders lautet; `belegEintrag` wird nicht geschrieben.
+- I2, F5–F7 · `_gsArtSchonDa` (eine Art der Liste, auch mit Autor im Latein, wird nicht gespeichert); `_gsEigeneArtHinweis` sagt, was
+  gespeichert ist („bis zum Neuladen“ bei vollem Speicher), mit „📒 Steckbrief öffnen“, auch ab 95 %; der Knopf heisst „📋 KI-Antwort“.
+- R2 · Der eigene Text einer eigenen oder Community-Art (KI, andere Person) ist beim Sammeln (`_gsSammelSicher`, damit auch
+  `_gsVerwechslungsArt` für die Rezepte) und im Üben-Ergebnis eine Warnung, sobald er keine exakte Entwarnung ist (`gsWarnungLeer`) —
+  in jeder Sprache. Einträge der Liste gehen den alten Weg: dort ist „Keine problematischen Verwechslungen“ eine Entwarnung.
+- G1 · `gsBelegWikiZeigen` und `gsLoadWikiImage` merken den Kasten beim Aufruf und schreiben nur in ihn. G8 · die drei Speicher
+  ohne Prototyp (die Prüfstände leeren sie in derselben Form).
+
+**Prüfstand:** `scan_check` NL-1–NL-14 auf einer eigenen Seite (Beispieldaten: sechs eigene Arten, darunter „constructor“ und
+„__proto__“, eine Art nur im Scan-Verlauf, ein Favorit unter einer alten Kennung; die Community-Arten über den echten
+`gsMergeCommunitySpecies` mit gestelltem `sbFetch`). Jeder Fall geht über die echte Funktion: `gsEigeneArtenLaden`, „weitere laden“
+(Knopf und Scrollen), der Knopf „KI fragen“ im Detail mit `sendScanChat`, `gsScanHistoryOpen`, `openDetail` und `toggleFav`,
+`getSmartAnswer`, `searchMenu`, `_gsEigeneArt`, `gsAutoEnrichNewSpecies`, `_gsBelegeHtml`. S2-3, S2-4 und S2-14 messen über das
+Sieb statt über Beispieldaten, die das Ergebnis schon enthielten (N8); S2-11 findet die Speicher auch, wenn ihre Länge `…Len`
+heisst, und nennt die namentlich eingetragenen. Dazu NL-15 (Wikipedia, G1 mit Gegenrichtung, G8 vor dem ersten Leeren), NL-16
+(Belege, Gattung bei Kleinschreibung, Hybride, nur Gattung, Klammern), NL-17 (Entfernen), NL-18 (Scan-Ergebnis), NL-19 (R2: Sammeln,
+Rezepte über `_gsVerwechslungsArt`, Üben); S1-3 mit den zwei Warnungen aus R1 und „Ungiftig“ in vier Formen gepinnt (R4); S1-4
+vergleicht für JEDE Gattung der Liste (1'117) den GANZEN Satz mit einer unabhängigen Zählung (G2/G3/G5). Lokal gefahren (TZ=UTC, die
+Prüfstände, die die Änderung berühren; die volle Suite beim Bump): `scan_check` 195/0 · `statik_check` 10/0 · `robust_check` 38/0 ·
+`i18n_check` grün · `sicherheit_check` empfaenger + onclick 14/0 · `austausch_check` 17/0 (Nachtrag ef85 zu e3ad: ein vierter Leser von `gs_user_species_db`).
+
+**Gegenproben:** 25, jede einzeln rot, jede in einer eigenen Kopie der Seite gefahren (die Arbeitsdatei blieb unberührt): L1
+Signatur · L1 Knopf · L1 Scrollen · L2 · N1 Kontext · N1 System-Prompt · N2 · N3 · N4 Detail · N4 Stern · N4 Entfernen · N5 · N9 ·
+N10 · K4 Lader · K4 Community · N6 Offline-Chat · N6 Menü-Suche · N8 · K1 (ein Warten zwischen Lesen und Schreiben) · N7 · K9
+Entwarnung als Beleg · K9 ohne Stufenzeile · K9 ohne „giftig, ohne Stufe“ · K9 `ki_essbar` wieder geschrieben. Zu den Lesefunden
+zu S1: 27, jede einzeln rot (WK-2 · WK-4 · WK-5 ×2 · WK-6 ×3 · WK-7 · WK-8 · F2 ×2 · F10 · I1 ×3 · F4 · F7 · F8 ×2 · F9 · F5 ×2 ·
+F6 · F7 ×2 · I2 · F3). Zur Nachprüfung: 15, jede einzeln rot und beim richtigen Fall (R2 Sammeln · R2 Üben · G8 `_wCache`/`_wMeta` ·
+G8 `_wLaufend` · G1 Bild · G1 Text · G4 ein Wort · G4 ohne „nur die Gattung“ · G4 unbekanntes Wort · G4 Klammern · G3 „sp.“ als Art ·
+G3 Doppelname · G3 ohne Satz zum Gattungseintrag · G3 ohne seine Stufe · G2 falsche Zahl „davon giftig“ ausser bei Allium).
+
+**Gefunden beim Bauen:** (1) `getFiltered` setzt `_listPage` auf 1 — `renderList()` allein zeigt Seite 1. Die erste Fassung von
+„weitere laden“ rechnete die Suche neu und hängte Seite 2 an: aus 160 Karten wurden 80 (NL-2 rot). Jetzt baut sie bis zur
+gewünschten Seite auf. (2) Die Karte einer Art ab Stufe 3 zeigt „Symbol + Giftig“, nicht das Wort der Skala; der erste NL-6 erwartete
+„Stark giftig“ und war rot. S2-4 ist nur grün, weil das Wort der Stufe 3 „Giftig“ heisst. (3) N8 ist eine Regel, keine Lücke im Fall:
+die Beispieldaten von S2 trugen Werte, die das Sieb selbst setzen müsste (`toxic`, `_unverified`); mit ihnen war S2-3/S2-4 grün,
+während das Sieb ein „giftig“ ohne Stufe wegwarf. Sie stehen nicht mehr in den Beispieldaten, und NL-11 schickt neun Rohformen durch
+das Sieb. **Ein Fall, dessen Beispieldaten den Wert schon tragen, den die Funktion setzen soll, prüft die Vorlage.** (4) Die
+Gegenprobe ohne die Stufenzeile von K9 zeigte, dass eine Art ab Stufe 3 dann in die Zeile „ohne Stufe“ fiele (das Sieb setzt dort
+`toxic`): die Reihenfolge der zwei Zeilen ist Teil der Regel. (5) „Ungiftig“ fällt in `_gsSammelSicher` über das Wort „gift“
+(`GS_SAMMEL_GEFAHR`) — so schon vor R2, und es bleibt (lieber eine Warnung zu viel); die erste Gegenrichtung von NL-19 erwartete das
+Gegenteil. (6) Das Fenster „Üben“ steht im Dokument (`#tr-result`): ein zweites Element mit derselben id sieht `gsTrainingAntwort`
+nie — die erste Fassung von NL-19 mass einen leeren Kasten und war in der Gegenrichtung grün. (7) `_gsVerwechslungsArt` merkt sich
+ihr Ergebnis je Länge der Liste: ein Fall, der eine Art hinzufügt und wieder entfernt, geht den Umbau (`_gsArtenListeNeu`), sonst
+misst er den Zwischenspeicher. (8) Der G1-Fall braucht Abstand zwischen den Fristen (Rumpf 1'500 ms, zweiter Aufruf nach 300 ms) —
+mit 500/260 ms hätte eine träge Maschine die alte Antwort vor dem neuen Kasten enden lassen, und die Gegenprobe wäre grün geblieben.
+
+**Bewusst nicht gebaut:** WK-3 (das Bild eines anderen Artikels bei „anderer Titel“ — gehört zu S3, Fernando), WK-7 bei Pilzen (den
+Wikipedia-Text dort ganz weglassen? — Fernando), R3 (eine eigene Art mit überlebender KI-Warnung zählt nicht unter „Giftige“ und im
+Filter — Fernando), R5/G7 (`gsWarnungLeer` bleibt exakt und deutsch: eine fremdsprachige Entwarnung steht als Hinweis da, lieber eine
+Warnung zu viel), G6 (ein hängender Rumpf wird nicht abgebrochen — `r.json()` hält den Strom; das Teilen endet nach 10 s), G9 (der
+Release-Text von v33.100 bleibt, wie er ausgeliefert wurde), Beleg-F6 (Entfernen der letzten eigenen Art kommt über den Leer-Schutz
+des Abgleichs auf einem zweiten Gerät zurück — eine Klasse für SPEICHER-V2, aufs Brett).
+
+**Offen:** brett:2026-12-08-4b7b (aus S1, Fernando: die Cloud-Zeile in `user_species` beim Entfernen), brett:2026-12-08-9fc3 (Fernando:
+drei Entscheidungen zu eigenen Arten — WK-3, WK-7, R3), brett:2026-12-08-f0d1 (Löschmarke, damit eine entfernte eigene Art auf einem
+zweiten Gerät nicht zurückkommt — Beleg-F6), brett:2026-12-08-5f95 (29 Doppelnamen im Latein der Liste — ARTEN-DATEN).
+**Nicht geprüft:** der echte Abgleich alle 2 min auf einem Telefon (gestellt ist ein Lauf mit unverändertem Speicher); ob ein echtes
+Modell „giftig“ je ohne Stufe meldet (von hier antwortet keine KI); echte Antworten von Wikipedia (Titel, Kurztexte, 429 — von hier
+nicht erreichbar); Safari und Firefox.
+
+### 2026-12-08 (lk) - v33.102: Arten-Daten Bereinigung — 43 Namen ohne Klammerzusatz, ungeprüfte Giess-Zahlen raus
+
+**Auftrag:** wie bei (lj): Fernando (02.12.2026) „…alle andere Pflanzen die man kaufen kann…“; vom Koordinator weitergegeben: „Nichts darf erfunden werden“ (von mir nicht selbst geprüft). Die Regeln der Pakete 5 und 6 (keine `waterFrequency`, Namen ohne Klammer-Binomen) gelten jetzt auch rückwirkend für die Pakete 1–4.
+
+**Gebaut (nur `data/plants.v1.js`, `?v=13`, Prüfsumme in `robust_check`):**
+- `waterFrequency` bei 172 neuen Einträgen (`src:'ergaenzung-2026-12'`, Pakete 1–4) entfernt; die 40 alten Einträge mit der Angabe sind unberührt. In `index.html` wird das Feld nur angezeigt und ist abgesichert.
+- 43 Namen ohne Klammer: die Klammer enthielt das Binomen, die Gattung oder „Gartenhybriden/Hybriden“ (z. B. „Zimmeraralie (Fatsia)“ → „Zimmeraralie“, „Dahlie (Gartenhybriden)“ → „Dahlie“). Das Latein steht im Feld `lat` und bleibt suchbar. **Nicht** gekürzt: HP562 „Drillingsblume (Bougainvillea glabra)“ (der Bestand führt schon eine „Drillingsblume“) und 29 Klammern, die einen Zweitnamen oder ein Synonym tragen.
+- Keine Stufe (`tox`), kein `toxic`/`edible`, keine Id und keine Zahl geändert: Arten 3'351, Einträge 4'552. Keiner der 43 Namen hat Stufe ≥ 3.
+
+**Zählung vorher → nachher:** `waterFrequency` an neuen Einträgen 172 → 0 (gesamt 212 → 40); Klammer-Namen unter den neuen 73 → 30; Raw-Einträge 4557 → 4557.
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach der Bereinigung.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson; welche Klammern ein Synonym und welche ein Binomen sind, ist per Muster (Binomen/Gattung/Hybriden) entschieden, nicht Eintrag für Eintrag gelesen; render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
+### 2026-12-08 (lj) - v33.101: Arten-Daten 6 — 20 neue Zierpflanzen, Zwiebeln und Sukkulenten; Lace Aloe und Bananenkette nachgezogen
+
+**Auftrag:** Fernando (02.12.2026): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Über den Koordinator weitergegeben (von mir nicht selbst geprüft): „Nichts darf erfunden werden“ — was nicht belegt ist, bleibt leer oder steht als „nicht belegt“ da.
+
+**Gebaut:**
+- `data/plants.v1.js`: 20 neue Einträge (HP612–HP634 ohne HP618, HP619, HP631; `src:'ergaenzung-2026-12'`, nie essbar, `toxic` = `tox > 0`, keine Lux-Felder, kein `waterFrequency`, Namen ohne Klammer-Binomen). Stufen 0/1/2 = 6/8/6, keine ≥ 3.
+- **Nicht angelegt (Dubletten und Sorte, Lesefunde des Koordinators):** HP618 Aristaloe aristata (= Bestand HP379 Aloe aristata), HP619 Curio radicans (= Bestand HP405 Senecio radicans), HP631 Tulipa acuminata (Kultursippe 'Cornuta', RHS: misapplied).
+- **Bestandsänderung, nur nach oben:** HP379 tox 0 → 1, toxic true, fam Asphodelaceae, Warnung „Gattung Aloe: Latex mit Anthrachinonen, für diese Art nicht belegt; Haustiere vorsorglich fernhalten“. HP405: fam Asteraceae, Warnung Gattung Curio/Senecio (Pyrrolizidinalkaloide), tox 2 bleibt. **`lat` bleibt bei beiden** (Aloe aristata, Senecio radicans): `gsMatchScanToDb` sucht zuerst über das Latein, und die KI liefert die alten Namen; die heutigen stehen in der `desc` („Heute Aristaloe aristata, früher Aloe aristata.“, „Heute Curio radicans, früher Senecio radicans.“). Ein Latein-Synonym-Index wäre Scanner-Code (Hauptfunktionen).
+- `data/plants.v1.js?v=12`, Prüfsumme in `robust_check`, feste Artenzahl-Texte auf 3'351 / 4'552 (gemessen mit `gsArtenZahlen()`; Raw-DB 4557, nach Dedupe 4552).
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl vorher 3'331 / 4'532, nachher 3'351 / 4'552.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson; Giftstufen, Namen und Quellen stammen aus eigenem Wissen und den Suchtreffern der Leser (ASPCA, POWO, RHS, NC State nicht selbst abgerufen); Stapelia (HP621) steht bei tox 1 „nicht belegt“, obwohl ASPCA die Gattung als ungiftig führt — Fernando kann senken; Bestandsanhebungen bei Tulpe (FD1381), Muscari (FD1382–85) und Oxalis triangularis (HP284/HP392) warten auf die Linie Mensch/Haustier; render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
+### 2026-12-08 S1 - v33.100: eine gescannte Art wird mit dem gespeichert, was der Scan belegt — kein KI-Steckbrief mehr, die Giftigkeit bleibt „nicht geprüft“
+
+**Auftrag:** Fernando, 08.12.2026: „… dass der Scaner sie identifiziert und sie in der Liste samt allen Informationen abspeichert.
+Nichts darf erfunden werden, es müssen infos sein die zur Art gehören.“ Der Koordinator hat daraus drei Scheiben gemacht; dies ist
+S1, gestapelt auf S2 (`dff6b07`). Auflagen des Koordinators: ein Beleg statt eines KI-Steckbriefs, die Warnung der KI ab Stufe 1
+bleibt sichtbar und wird nie zur Entwarnung; ein Wikipedia-Kurztext nur bei genau diesem Binomen, als Fremdtext, mit Nachweis und
+Link, nur im Arbeitsspeicher, kein neuer Host (belegt mit der CSP-Zeile); ältere KI-Steckbriefe zugeklappt, nichts löschen;
+„Aus meiner Artenliste entfernen“ mit Rückfrage und über den Lader.
+
+**Eingereiht als v33.100** (Koordinator, 08.12.2026): gestapelt auf S2 (`dff6b07`, v33.99, PR #377); Arten-Daten 6 (v33.101) und
+die Bereinigung (v33.102) stapeln danach auf diesem Kopf. Bump von Hand wie bei S2: Eintrag oben, der älteste Inline-Eintrag
+(v33.80) ins Archiv, vier Marker; danach `node scripts/_bump.js --von v33.100 --nach v33.100 --basis
+origin/claude/happy-thompson-24l4uu` für Deckel und Prüfung („passt“). `--von v33.99 --nach v33.100` bricht ab, mit Absicht: die
+Basis trägt v33.99 schon (Sicherung, Schritt 1). Die erste dreistellige Nummer ist nachgesehen: die App vergleicht Versionen nur
+auf Gleichheit (`gs_seen_version`, `_gsWorkerVersion`), `robust_check` „Changelog“ rechnet `Haupt × 1000 + Neben`, und
+`android/build.sh` ebenso (versionCode 33100 nach 33099). Vor dem Einreihen auf den Artendaten von Arten-Daten 6 gemessen
+(`data/plants.v1.js` aus `fea53ca` in einem Wegwerf-Baum): `scan_check` 176/0, S1-4 rechnet „Gattung Allium — 10 Arten, davon
+2 giftig (höchste Stufe 2)“ (auf v33.99: 9 Arten, 1 giftig), `contrast_check` in beiden Modi
+0 Stellen unter AA (das Fenster `artendetail-eigen` je 86 Textstellen). S1-4, S1-6 und das Fenster
+`artendetail-eigen` rechnen ihre Zahlen aus der Liste; S1 bringt kein Orakel mit.
+
+**Gemessen vorher** (S2-Kopf `dff6b07`, v33.99):
+- Bei 75–94 % fragte `gsAutoEnrichNewSpecies` eine KI: „Recherchiere ZUVERLÄSSIG (aus deinem Wissen) die folgende Art und liefere
+  ein VOLLSTÄNDIGES JSON-Profil“ — Beschreibung, Standort, Saison, Verwendung, Heilpflanze, Licht, Boden, Winterhärte, Schutzstatus,
+  Tipps. Das war ein Text aus dem Wissen des Modells, nicht aus dem Foto, und er stand danach wie eine Angabe der Liste da: im
+  Detail unter „📖 Beschreibung“, in der Volltextsuche, in der Sammlung „Heilpflanzen“ (`medicinal`). Ohne erreichbare KI entstand
+  gar kein Eintrag. Die Sätze dazu: „🔬 Recherchiere neue Art …“, „✨ Neue Art zur Datenbank hinzugefügt … mit vollständigem Profil“.
+- Bei ≥ 95 % speicherte `gsSaveConfirmedScan` Beschreibung, Verwendung, Standort und Saison der Scan-Antwort mit — auch das sind
+  Texte, die das Modell schrieb, nicht sah.
+- `_gsWikiBildHolen` holte aus der Antwort von Wikipedia nur das Bild; der Kurztext derselben Antwort fiel weg.
+- Eine eigene Art liess sich nur über „Scan löschen“ im Verlauf entfernen — und nur aus der Ablage der bestätigten Scans.
+
+**Gebaut:**
+- `_gsBelegAusScan(r)`: gespeichert wird, was der Scan belegt — Name, Binomen, Familie, Kategorie, Giftstufe und Warnung der Antwort,
+  Verwechslung, Sicherheit. Beide Schreiber gehen hindurch. `gsAutoEnrichNewSpecies` fragt keine KI mehr (auch ohne KI entsteht der
+  Eintrag; `belegEintrag`, `sourceScan` mit Sicherheit und Namen des Scans). Die Sätze: „📒 … steht in deiner Artenliste — nicht
+  geprüft.“ und im Scan-Ergebnis „In deiner Artenliste gespeichert: … — nicht geprüft. Was sie belegt, zeigt ihr Steckbrief.“
+- `_gsEigeneArt`: was eine KI über die Art SCHRIEB (`GS_KI_TEXTFELDER`: Beschreibung, Standort, Saison, Verwendung, Tipps,
+  Schutzstatus, Winterhärte, Boden, Wasser, Licht, Heilpflanze), wandert in `ki_alt` — auch bei den älteren Steckbriefen, gespeichert
+  bleibt alles. Eine EXAKTE Entwarnung („Keine bekannten Risiken“, `gsWarnungLeer`) wandert mit; jede andere Warnung bleibt oben
+  (berichtigt im Nachtrag F1 — die erste Fassung fragte `_gsWarnungEcht`).
+- Detail einer eigenen Art: „📒 Belege“ statt „📖 Beschreibung“. (a) der Scan: Tag und Sicherheit; (b) die Gattung in unserer
+  Artenliste, GERECHNET (`_gsGattungInListe`: wie viele Arten, wie viele davon giftig, höchste Stufe — kein Modell; ohne giftige Art
+  nie „keine davon giftig“, Nachtrag F2), dazu „Über deine
+  Art sagt das nichts Sicheres.“ und „Gattung zeigen“ (`gsBelegGattung` → Suche); (c) der Kurztext von Wikipedia, nur wenn der
+  Artikel GENAU dieses Binomen ist (Titel oder `titles.normalized` gleich; keine Weiterleitung auf einen anderen Titel, keine
+  Begriffsklärung), als Fremdtext (`_gsKbText`, escaped, `lang="en"`, höchstens 1'200 Zeichen) mit „Text: Wikipedia, CC BY-SA 4.0
+  (en)“ und „Artikel öffnen“; jeder andere Zustand ist ein Satz (kein Artikel, anderer Titel, Begriffsklärung, ohne Kurztext, ohne
+  Binomen, nicht erreichbar). Die älteren KI-Angaben stehen zugeklappt darunter („Ältere KI-Angaben (nicht geprüft) zeigen“). Eine
+  Warnung oder Verwechslung der KI beginnt mit „Hinweis der KI · nicht geprüft:“ und bleibt sichtbar. „Eigenes Foto zu dieser Art
+  beitragen“ fällt bei einer eigenen Art weg (ihre Kennung kennt der Server nicht).
+- Wikipedia wird an EINER Stelle gefragt: `_gsWikiHolen(lat)` liest Bild und Kurztext aus derselben Antwort; eine laufende Anfrage
+  wird geteilt (`_wLaufend`). Gemerkt wird nur im Arbeitsspeicher und am Ort von vorher: das Bild in `_wCache`, die Auskunft in
+  `_wMeta[lat].info`, gültig nur, solange `_wCache[lat]` steht; ein Netzfehler wird nicht gemerkt. `_gsWikiBildHolen` ist seine
+  Bild-Sicht mit dem Vertrag von vorher. Gefragt wird erst beim Öffnen des Details (`gsBelegWikiZeigen` aus `openDetail`) — Bild und
+  Text mit EINER Anfrage. Kein neuer Host: `_headers` Zeile 26, `connect-src … https://en.wikipedia.org`; die Datenschutzerklärung
+  nennt Wikipedia schon mit „Kurzbeschreibung und Bild einer Art, wenn du sie öffnest“.
+- „🗑️ Aus meiner Artenliste entfernen“ (`gsEigeneArtEntfernen`): Rückfrage (`kind: 'danger'`), danach die Frage, ob noch dieselbe
+  Person angemeldet ist; aus beiden Ablagen, in der KI-Ablage nur, was dieser Person gehört; die Sitzung vergisst die Art; ein
+  entfernter Scan wird für den Abgleich vorgemerkt (`markDirty('state')`); der Lader zieht Liste und Suche nach; das Detail geht zu.
+  Bei vollem Gerätespeicher sagt der Satz, dass nichts entfernt wurde. Der Scan-Verlauf bleibt.
+- Die Antwort von `user_species` gehört der Person, die gescannt hat: `_gsPersonGewechselt(res)` zuerst (§3.6).
+
+**Prüfstand:** `scan_check` S1-1–S1-8 auf einer eigenen Seite (Wikipedia über `_gsFetch` gestellt, je Binomen eine Antwort): Beleg
+statt Steckbrief (keine KI, auch ohne KI), ≥ 95 %, ältere Steckbriefe (Suche, „Heilpflanzen“, Speicher unverändert), Detail (Scan,
+Gattung mit eigenem Massstab nachgerechnet, Wikipedia-Text als Text, eine Anfrage für Bild und Text, keine in der Trefferliste,
+zugeklappt, Gegenrichtung Löwenzahn), Wikipedia-Zustände (sieben, geteilte Anfrage, Leeren fragt neu), „Gattung zeigen“, Entfernen
+(Abbrechen, Kontowechsel während der Rückfrage, voller Speicher, fremdes Konto, `markDirty`, Suche, Verlauf) und der Quelltext. V5 (b)
+verlangt keinen KI-Aufruf mehr: die Art mit 75–94 % entsteht seit S1 ohne KI (das misst S1-1). `sicherheit_check` w2
+(`91_senken`): der Fall gab `gsAutoEnrichNewSpecies` ein gestelltes KI-Profil — diesen Weg gibt es nicht mehr. Feindlich ist jetzt
+die SCAN-Antwort selbst (Name mit Tag, `toxicity: '9'`, `onclick`, `bookRef`, Emoji und Beschreibung mit Tag), und der Fall verlangt
+zusätzlich, dass keine KI gefragt wird; gegen den S2-Kopf rot („die KI wurde 1× gefragt“). `contrast_check` misst das Detail einer
+eigenen Art (Fenster `artendetail-eigen`): die Beispieldaten haben keine, der Fall legt eine an, stellt die Auskunft von Wikipedia in
+den Zwischenspeicher, klappt die KI-Angaben auf und misst „📒 Belege“, den Kurztext mit Nachweis, den Hinweis der KI und
+„Entfernen“ in beiden Modi (86 Textstellen je Modus im vollen Lauf).
+
+**Gegenproben:** 26, jede einzeln rot (KI wieder gefragt · Texte der Antwort wieder gespeichert, je Schreiber · kein `ki_alt` ·
+Entwarnung bleibt Warnung · Text bei anderem Titel · keine Begriffsklärung · Netzfehler gemerkt · keine geteilte Anfrage · Auskunft
+ohne `_wCache` · Text nicht escaped · ohne Nachweis · Gattung zählt eigene Arten · Öffnen fragt nicht · Bild fragt selbst ·
+Beschreibung statt Belegen · Foto-Beitrag bei eigener Art · KI-Angaben aufgeklappt · „Gattung zeigen“ sucht nicht · ohne Rückfrage
+· ohne Personenfrage · fremdes Konto entfernt · ohne Lader · ohne `markDirty` · voller Speicher übersehen · Cloud-Antwort ohne
+Personenfrage). Jede in einer eigenen Kopie gefahren; die Arbeitsdatei blieb byte-gleich. Dazu zwei: `sicherheit_check` w2 gegen
+den S2-Kopf („die KI wurde 1× gefragt“) und der Kontrast-Fall vor der Farbe des Links (1,33:1 dunkel).
+
+**Gefunden beim Bauen:** die erste Fassung hatte einen zweiten Speicher für die Auskunft von Wikipedia (`_wInfo`) neben `_wCache`.
+Die Bild-Fälle VG1/VG2 leeren `_wCache` und `_wMeta` und stellen danach eine andere Antwort — mit dem zweiten Speicher hätten sie die
+alte bekommen. Gefunden beim Lesen der bestehenden Fälle, bevor sie liefen; die Auskunft liegt jetzt in `_wMeta` und gilt nur mit
+`_wCache` (Gegenprobe G10). Und der neue Kontrast-Fall fand beim ersten Lauf den Link „Artikel öffnen“ unter dem Kurztext: im
+Dunkelmodus Standardblau auf Dunkelgrün, 1,33:1 — jetzt `var(--g-dark)`, hell und dunkel ohne Befund. Ohne den Fall hätte ihn
+nichts gemessen: eine eigene Art kommt in keinem Prüfstand vor, der Farben misst. Und `scan_check` „Selbstabfrage“ wurde auf S1
+rot („1 Einträge finden sich selbst nicht“): ein früherer Fall scannt die erfundene „Zzz Fantasiekraut“ mit 80 % — seit S1 entsteht
+daraus auch ohne KI eine eigene Art, wie in der App, und eine eigene Art findet der Abgleich mit Absicht nicht (S2). Gefunden mit
+einer Zählung je Fall; der Fall zählt jetzt nur Einträge der Liste und nennt die eigenen.
+Dieselbe Klasse in `sicherheit_check`: der volle Lauf war rot (231/3), `91_senken` allein grün (14/0). `10_scan.js` zeigt eine Karte
+„Probe“ mit 80 % — seit S1 entsteht daraus 300 ms später eine eigene Art, und der Speicher reist von Datei zu Datei mit. k3
+(`30_arten_admin`) und die zwei w2-Fälle (`91_senken`) suchten ihre neuen Einträge mit `DB.slice(vorher)`; der Lader hängt eigene
+Arten nach jedem Lauf wieder ans Ende der Liste und verschob die Grenze (k3 räumte danach die falsche Art ab). Jetzt nach Id, und
+`10_scan.js` räumt die Art, die sein Fall anlegt. Nachgestellt mit einem Teillauf (`scan arten senken`): vorher 3 rot, mit beiden
+Reparaturen 0, mit jeder allein ebenfalls 0 (je in einer Kopie).
+
+**Nachtrag — Lesefunde des Koordinators zu #378 (F1, F2, WK-1), dieselbe Version v33.100, kein neuer Bump.** Drei Leser mit je zwei
+Skeptikern haben S1 gelesen (`docs/LESEFUNDE-S1.md` auf `claude/quirky-ritchie-7fkc3f`): kein Blocker, zwei wichtige Funde, die vor
+dem Merge behoben sein sollten — beide betreffen eine Zusage über Sicherheit.
+- **F1 — eine Warnung, die mit „Kein…“ beginnt, blieb nicht oben.** `_gsEigeneArt` legte jede Warnung nach `ki_alt`, die das
+  Präfix-Prädikat `_gsWarnungEcht` (`^(keine|kein|nein|none|no\b|unbedenklich)`) für unecht hielt: „Keinesfalls essen — tödlich
+  giftig“, „Kein Verzehr! Lebensgefahr“, „Kein Ring! Vorsicht bei Amanita“, „Nein, nicht essen“ standen danach nur noch hinter
+  „Ältere KI-Angaben“; oben stand ❔. In S2 blieb die Warnung stehen, und der Release-Text verspricht dasselbe. Jetzt wandert nur eine
+  EXAKTE Entwarnung (`gsWarnungLeer`, die Liste aus P1-5, deren Kommentar „Kein Ring!“ ausdrücklich als echten Hinweis nennt).
+  `gsWarnungLeer` kennt dazu „Ungiftig“ (exakt; kein Eintrag der Liste trägt es, gemessen) — sonst stünde „Ungiftig“ als Warnung da.
+  `_gsWarnungEcht` selbst bleibt: dieselbe Schwäche an zwei älteren Stellen gehört in die Nachlese.
+- **F2 — „keine davon als giftig geführt“ stimmte für 18 Gattungen nicht.** Gezählt wird weiter mit `gsIstGiftig` (ab Stufe 2, Home 3);
+  darunter führt die Liste Stufe 1 („Leicht giftig“: Hallimasch „roh und halbgar giftig“, Rhabarber „Blätter giftig“), und bei Stufe 0
+  tragen Einträge trotzdem Warnungen („ROH GIFTIG“ bei Phaseolus, „Leicht giftig“ bei Lilium). Der Satz ohne giftige Art nennt jetzt
+  Stufe 1 („… 2 Arten, höchste Stufe 1 (leicht giftig).“, „… 1 Art, Stufe 1 (leicht giftig).“) und sagt sonst nur die Zahl der Arten
+  — nie „keine davon giftig“, auch bei Pilzen nicht. Stufe 1 ist im Nein-Zweig die höchste mögliche: wer Stufe 2 trägt, ist giftig
+  (dieselbe Art-Sicht).
+- **WK-1 — ein Rumpf, der nie endet, hielt jedes weitere Öffnen derselben Art fest.** `_gsFetch` nimmt seine Frist, sobald die
+  Kopfzeilen da sind. `_gsWikiAbruf` gibt dem Rumpf eine eigene (`GS_WIKI_RUMPF_MS`, 8 s) und teilt eine Anfrage höchstens
+  `GS_WIKI_TEILEN_MS` (10 s) lang; eine alte Anfrage, die später fertig wird, nimmt der neueren das Teilen nicht weg.
+- **Prüfstand:** `scan_check` S1-3 (sieben Warnungen mit „Kein…/Nein/No“ bei Stufe 0 und 3 über den echten Weg `_gsBelegAusScan` →
+  `_gsEigeneArt`, vier exakte Entwarnungen, und das Detail zeigt die Warnung oben, nicht nur zugeklappt), S1-4 (JEDE Gattung der Liste
+  gegen eine UNABHÄNGIGE Zählung: Stufe ab 1 oder `toxic`, je Eintrag und Art-Sicht — nicht `gsIstGiftig`, nicht der Rumpf von
+  `_gsGattungInListe` —; dazu Armillaria, Rheum und Lilium beim Namen; bisher prüfte S1-4 nur Allium, also nur den Ja-Zweig), S1-5
+  (hängender Rumpf, hängende Anfrage, eine späte alte Antwort).
+- **Gegenproben:** acht, jede in einer eigenen Kopie gefahren und einzeln rot an ihrem Fall; die Arbeitsdatei blieb byte-gleich. F1
+  zurück (Präfix-Prädikat) → S1-3 (alle Warnungen mit „Kein…/Nein/No“ zugeklappt) · „ungiftig“ nicht in `gsWarnungLeer` → S1-3 · der
+  alte Nein-Zweig → S1-4 (860 Gattungssätze falsch) · Stufe 1 nicht genannt → S1-4 (genau die 18 Gattungen der Lesefunde) · Stufe 0
+  mit „keine giftig“ → S1-4 (329) · Rumpf ohne eigene Frist → S1-5 · Teilen ohne Obergrenze → S1-5 · eine späte alte Antwort löscht
+  ohne Frage → S1-5. Die letzte blieb zuerst GRÜN: der Fall fragte über `_gsWikiHolen`, und dessen Zwischenspeicher beantwortete die
+  dritte Frage, bevor das Teilen gefragt wurde. Er fragt jetzt `_gsWikiAbruf` direkt — eine Gegenprobe, die grün bleibt, zeigt, dass
+  die Frage nichts misst.
+- **Läufe auf dem Kopf (lokal, TZ=UTC):** `statik_check` 10/0 · `scan_check` 176/0 (S1-4: 1'115 Gattungen — 255 mit giftigen
+  Arten, 18 mit Stufe 1 genannt, 842 nur die Zahl) · `nutzersicht_check` 17/0 · `robust_check` 38/0 · `austausch_check` 17/0 ·
+  `sicherheit_check` 231/0 (24 Dateien).
+- Die übrigen Lesefunde (WK-2–WK-9, F2–F10 der Beleg-Linse, I1, I2, F4–F7 der dritten Linse) kommen in die Nachlese (v33.103); keiner
+  blockiert.
+
+**Offen:** brett:2026-12-08-4b7b (Frage an Fernando, §2) — die Zeile in `user_species` (Cloud) bleibt beim Entfernen: die App kennt keinen Weg, sie zu löschen, und liest sie
+nirgends; in der Momentaufnahme der Policies vom 10.11. (`scripts/rls/live_policies.json`) steht für `user_species` keine Policy,
+die Migrationen nennen INSERT und SELECT, kein DELETE. Ob sie mitgehen soll, entscheidet Fernando (Datenbank). Ob „Scan löschen“
+auch den KI-Steckbrief derselben Art nehmen soll (S2), ist weiter offen. S3 (Bilder in Listen) wartet auf Fernando.
+**Nicht geprüft:** das echte Wikipedia (von hier gesperrt, `CONNECT … 403`) — wie oft der Titel eines Artikels vom Binomen abweicht
+und dann kein Text kommt, ist von hier nicht messbar; ein echtes Telefon; Safari und Firefox.
+
+### 2026-12-08 S2 - v33.99: eine gespeicherte Art kommt nach dem Neuladen wieder in die Artenliste — als „nicht geprüft“, nur für ihr Konto
+
+**Auftrag:** Fernando, 08.12.2026: „… dass der Scaner sie identifiziert und sie in der Liste samt allen Informationen abspeichert …
+Bei arten suchen müssen sie dann auch gefunden werden können.“ Der Koordinator hat daraus drei Scheiben gemacht (S2 → S1 → S3);
+dies ist S2. Leitplanken: kein neuer Host, nichts an `_headers`/`_redirects`/CSP, kein Server, keine Migration; „nicht geprüft“ ist
+ein eigener Zustand, nie tox 0 und nie ein erfundener Wert.
+
+**Eingereiht als v33.99** (Koordinator, 08.12.2026): gestapelt auf Arten-Daten 5 (`d321a17`, v33.98, PR #375), weil p5 vor S2
+fertig war. Der erste Bump einer Scheibe geht von Hand: Eintrag oben, der älteste Inline-Eintrag (v33.79) ins Archiv, vier Marker.
+Danach `node scripts/_bump.js --von v33.99 --nach v33.99 --basis origin/claude/arten-daten-p5` für Deckel und Prüfung („passt“).
+`--von v33.97 --nach v33.99` bricht ab, und zwar mit Absicht: die Basis trägt v33.97 schon (Sicherung, Schritt 1).
+
+**Gemessen vorher** (`895c430` = main `44070d6` + (kt)):
+- Eine Art, die der Scanner speicherte (`gs_confirmed_species` ab 95 %, `gs_user_species_db` als KI-Steckbrief), stand nur bis zum
+  Neuladen in der Artenliste: `DB.push` beim Speichern, beim Start las sie niemand (seit v33.59 bewusst, der Bestand war ungesiebt).
+  Nach dem Neuladen fand die Suche sie nicht mehr.
+- Brett e3ad: `gs_user_species_db` stand in keiner Speicherliste. Die Steckbriefe aus den Scans von A blieben nach dem Abmelden auf
+  dem Gerät und in der laufenden Sitzung in der Artenliste, auch für B.
+- `toxInfo(sp.tox || 0)` in der Trefferliste und beim Eingrenzen machte aus einer Art ohne Giftstufe ein grünes ✅. Alle
+  Einträge der Liste tragen eine Zahl (4'509 nach der Entdopplung der App, 4'514 in der Datei; auf v33.99 4'532 bzw. 4'537);
+  betroffen waren nur Arten ausserhalb der Liste (Community-Arten, eigene Einträge).
+- Das Quiz zog Fragen und falsche Antworten aus der ganzen Liste. Eine Art ohne Zahl ergab „Stufe 0 – Ungiftig“ als richtige
+  Antwort (`correct.tox || 0`), und das Üben zog falsche Antworten mit `DB[Zufall]` ohne jede Prüfung.
+
+**Gebaut:**
+- `gsEigeneArtenLaden(anlass)` lädt beim Start (am Ende des Hauptskripts, nach `gsStore`), nach dem Anmelden
+  (`gsSyncUserDataOnLogin`), nach dem Nachladen der Liste (`gsArtenNachgeladen`) und nach jedem neuen Eintrag. Beim Abmelden
+  (`gsClearUserDataKeys`) nimmt er alle eigenen Arten heraus. Beide Schreiber gehen durch ihn, keiner legt mehr selbst in DB.
+- Jeder Eintrag geht durch `_gsArtEingang` (§3.6). `_gsEigeneArt` setzt `_unverified`, `_eigen` und „nie essbar“. Eine Entwarnung
+  der KI (Stufe 0) wird tox null, eine Warnung ab Stufe 1 bleibt sichtbar (v31.90). Was die KI sagte, steht daneben (`ki_tox`,
+  `ki_essbar`), als Angabe der KI und nie als Wert der Liste.
+- Eigentum: ein KI-Steckbrief trägt sein Konto (`uid`), und `gs_user_species_db` steht in `GS_KEEP_ON_LOGOUT`. Einer ohne Konto (vor
+  S2 gespeichert) gehört dem Konto, dessen Scan-Verlauf die Art kennt, und bekommt den Stempel; sonst bleibt er draussen.
+  `gs_confirmed_species` geht ohnehin beim Abmelden (`GS_SPEICHER`).
+- Keine Dublette: gibt es die Art schon (Binomen oder Name), gilt der Eintrag der Liste; eine Community-Art schlägt eine eigene.
+  Ohne Artenliste gibt es keinen eigenen Eintrag, sonst hiesse `gsArtenStand` „ok“, wo nur die eigenen stehen.
+- `_gsArtenListeNeu` leert jeden Zwischenspeicher, der an der Länge der Liste hängt (13 Merker: Suchindex, zwei Zähler,
+  Anzeige-Memo, Binome, Verwechslungsarten, Schutz-Index, vier Lina-Listen, Latein-Index, Pilz-Gattungen), dazu die Liste hinter
+  „weitere laden“.
+- `_gsToxInfo(sp)`: ohne Giftstufe „❔ Noch nicht geprüft“ in Trefferliste und Eingrenzen; die Karte einer eigenen Art trägt die
+  Marke „❔ nicht geprüft“; die Detailkarte zeigte das schon (v30.66).
+- `_gsQuizArt`: Tagesquiz, Üben (Pool, falsche Antworten, fällige Karten), Quiz-Tab, Quiz-Fenster und Battle nehmen nur Einträge
+  mit geprüfter Giftstufe. Damit fallen auch Community-Arten ohne Stufe heraus, die bisher „Stufe 0“ als richtige Antwort hatten.
+- Lina: die ARTEN-Zeile sagt bei einer eigenen Art „Giftigkeit nicht geprüft (eigener Scan, nicht in der geprüften Liste)“.
+  `_gsLinaGiftGenannt` und die Gift-Gegenprobe sind unberührt.
+- Voller Gerätespeicher: `_gsEigeneArtMerken` hält die neue Art bis zum Neuladen in der Liste, je mit ihrem Konto; der Lader
+  nimmt sie bei jedem Lauf wieder auf. Ohne Anmeldung sagt der Satz jetzt „nicht gespeichert“ statt „gespeichert“.
+- Die Zahlen der Suche zählen eigene Arten mit (auf v33.99 „4'535 Einträge“ bei drei eigenen, `scan_check` S2-1): sie stehen in
+  der Liste und werden gefunden.
+- Löschen im Scan-Verlauf (ein Eintrag oder „Alle Scans löschen“): die Artenliste folgt dem Speicher sofort, das Löschen wird für
+  den Abgleich vorgemerkt (`markDirty('state')`, wie jeder Schreiber eines STATE_KEYS), und die Sitzung vergisst die Art
+  (`_gsEigeneArtVergessen`) — sonst nahm der nächste Lauf eine ungespeicherte wieder auf. Ein KI-Steckbrief derselben Art
+  bleibt (eigene Ablage `gs_user_species_db`); ob „Scan löschen“ auch ihn nimmt, ist offen.
+- Scanner: eine eigene Art steht in der Artenliste und wird gefunden, ist aber kein EINTRAG der Liste (`_gsListenEintrag`). Der
+  Abgleich eines Scans (`gsMatchScanToDb` mit allen vier Wegen, dazu der Latein-Rückfall in `_gsScanArtFinden`) kennt sie nicht.
+  Gemessen vorher: bei 95 % läuft `gsSaveConfirmedScan` VOR dem Speichern des Scans, die Art stand also schon in der Liste, als
+  `gsScanPersistToCloud` fragte. Kein Art-Vorschlag ging hinaus (schon vor S2 in derselben Sitzung, mit S2 in jeder späteren).
+  Dazu zeigte der Verlauf „in DB“, die Karte „📖 Vollständiger Eintrag“ und „📸 Dein Foto zur Art beitragen“ mit einer Kennung,
+  die der Server nicht kennt, und die Wahl einer Alternative übernahm die Felder der eigenen Art als Angaben der Liste.
+- Wiederherstellen aus einer Sicherung (`gsSnapshotRestore`) lädt die eigenen Arten neu — die bestätigten kamen eben zurück.
+
+**Je Stelle, die tox/edible liest** (Bitte des Koordinators — wie „nicht geprüft“ dort aussieht, mit Fall und Gegenprobe):
+
+| Stelle | Eine eigene Art zeigt dort | Fall | Gegenprobe |
+|---|---|---|---|
+| Detail (`openDetail`) | „❔ Noch nicht geprüft“ und den Kasten „KI-Einschätzung · nicht fachlich geprüft“, nie „Ungiftig“ und nie „✅ Essbar“ (`_unverified`, v30.66/v31.90) | S2-3 | GP29: ohne `_unverified` |
+| Suche: Trefferkarte | ❔ „Noch nicht geprüft“ (`_gsToxInfo`) und die Marke „❔ nicht geprüft“ | S2-3, S2-4 | GP18: null wird 0 · GP19: ohne Marke |
+| Suche: Filter „Essbar“ / „Ungiftig“ | nie darin: essbar ist für eine eigene Art immer nein, und der Filter „Ungiftig“ fragt zuerst `_unverified` | S2-3 | GP30: essbar bleibt die Aussage der KI · GP39: „Ungiftig“ ohne `_unverified` |
+| Suche: Filter „Giftig“ | eine Warnung der KI (im Fall Stufe 3) zählt als giftig, und die Karte nennt sie mit „nicht geprüft“; eine Entwarnung zählt nie als giftig | S2-3, S2-4 | GP3: Warnungen werden null |
+| Eingrenzen ohne Netz | ❔ (`_gsToxInfo`) | S2-14 | GP37: Giftstufe roh |
+| Sammlungen | „Essbare“ nie (essbar ist immer nein); „Giftige“ nur mit einer Warnung der KI ab Stufe 4 | S2-14 | GP30: essbar bleibt die Aussage der KI |
+| Quiz und Üben (jede Ziehung aus der Liste) | keine Frage, keine falsche Antwort, keine Übungskarte (`_gsQuizArt`) | S2-6, S2-11 | GP8, GP9, GP10, GP24 |
+| Lina | die ARTEN-Zeile sagt „Giftigkeit nicht geprüft“ | S2-6 | GP7 |
+| Scanner-Ergebnis | kein Eintrag der Liste: Prüfwerk „steht in keiner unserer Arten“, Essen „nicht prüfbar · kein Eintrag“, Alternative ungeprüft, Art-Vorschlag geht hinaus | S2-13 | GP31–GP34: je ein Weg des Abgleichs |
+| Scan-Verlauf | kein „in DB“ | S2-13 | GP31 |
+| Export und Sicherung | die drei CSV-Exporte (Pflanzen, Tagebuch, Messwerte) tragen keine Giftstufe. Die Backup-Datei trägt keine eigene Art (gelesen, `_gsBackupDaten` Version 16 — kein Fall). Die Sicherung in der Cloud trägt die bestätigten Arten; Wiederherstellen geht durch den Lader | S2-14, S2-11 | GP38: Giftstufe roh im Pflanzen-Export · GP35: Wiederherstellen ohne Lader |
+
+**Prüfstand:** `scan_check` S2-1–S2-14, eine eigene Seite mit Steckbriefen VOR dem Laden. Der Stand wird beim DOMContentLoaded
+gelesen, vor dem Anmelde-Abgleich. Geprüft werden Start, Suche (Name, Binomen, Trefferliste) und „nicht geprüft“ (Karte, Detail,
+Filter). Dazu die Warnung ab Stufe 1, Auszeichnung, fremdes Konto, Herrenloses und Altbestand, Quiz und Lina, „ohne Liste“, der
+volle Speicher, das Löschen im Scan-Verlauf, der Scanner (Abgleich, Prüfwerk, Verlauf, Alternative, Art-Vorschlag), Sammlungen,
+Eingrenzen und Export und das Abmelden. Der Kontowechsel läuft bei GLEICHER Länge der Liste und prüft Suchindex, Zähler und drei
+Lina-Listen. Dazu der Quelltext: jeder Längen-Speicher, beide Schreiber, sechs Haken (Anmelden, Abmelden, Nachladen, Wiederherstellen,
+zweimal Löschen) und elf Quiz-Ziehungen. `sicherheit_check`
+91_senken räumt jetzt Speicher UND Liste (sonst holte der nächste Ladelauf die Probe-Art in einen späteren Fall zurück).
+
+**Gegenproben:** 38, jede einzeln rot (Start-Lauf weg · Entwarnung bleibt 0 · Warnungen werden null · jedes Konto gehört · ohne
+Sieb · ohne Dublettensperre · Lina ohne „nicht geprüft“ · `_gsQuizArt` nimmt alles · falsche Antworten im Quiz-Tab und im Üben ·
+ohne Regel 5 · Schreiber und Lader ohne Sitzungsliste · Abmelden und Anmelden ohne Lader · Suchindex, Lina-Namen, Zähler und
+Schutz-Index bleiben stehen · `_gsToxInfo` macht null zu 0 · Karte ohne Marke · Altbestand ohne Stempel · KI-Schreiber am Lader
+vorbei · fällige Übungskarte zu einer eigenen Art · Löschen ohne Lader, ohne `markDirty`, ohne die Sitzung zu vergessen
+· „Alle löschen“ ohne Lader · Detail ohne `_unverified` · essbar bleibt die Aussage der KI · vier Wege des
+Scanner-Abgleichs · Wiederherstellen ohne Lader · Eingrenzen und Pflanzen-Export lesen die Giftstufe roh · Filter „Ungiftig“ ohne
+`_unverified`). Gefunden hat der Quelltext-Fall einen Zwischenspeicher, den das Lesen übersehen
+hatte (`_gsSchutzIndex`). Und der Kontowechsel-Fall war zuerst blind für Linas Namenslisten: er prüft sie jetzt direkt. Der
+Lösch-Fall fand beim ersten Lauf eine Art, die nur in der Sitzung stand (voller Speicher) und „Alle Scans löschen“ überlebte. Und der
+Filter-Teil von S2-3 mass zuerst nichts: er setzte `currentFilter = 'all'`, die App kennt für „alle“ nur `''` und las `'all'`
+als Kategorie — `_gsPassCat` gab für jede Art false. Gefunden hat es GP39, die grün blieb; jetzt mit Gegenrichtung (ein
+geprüfter, essbarer und ungiftiger Eintrag muss durch beide Filter).
+
+**Nachgemessen auf v33.99** (Koordinator: „Nachmessen NACH dem Bump“): auf `ff5bce2`, den Daten von Arten-Daten 5 (4'532
+Einträge). Der Merge von main `2c44e01` (#375) ändert keine Datei. statik 10/0 · austausch 17/0 · robust 38/0 · storage A–E je 0 ·
+data ohne Fehler · i18n 23 ok · sync 26/0 · backup 17/0 · quiz 28/0 (mit SQL) · speicher 30/0 · nutzersicht 17/0 · scan 168/0
+(S2-1: 4'535 Einträge bei drei eigenen) · save 29/0 · offline 49/0 · sensor 86/0 (Lina 15b, 20, 21, 21b–d) · sicherheit 231/0.
+Orakel gegen Arten-Daten 5 (`d321a17`, dieselben Daten), ohne Zeitfelder verglichen: das Gift-Orakel über alle 3'334 Namen in sieben
+Formen, Sprachen, Gegensatz, Vorlagen, Garten und Korpus sind identisch; das Kreuzprodukt (5'480 Fälle × 7 giftige Namen, 38'360
+Zellen) warnt auf beiden 20'734-mal, „nur p5“ 0, „nur Kopf“ 0; reine Ablehnung 0/0, M1 über 3'022 harmlose Namen 0/0.
+
+**Offen:** brett:2026-11-19-e3ad — die übrigen sieben Schlüssel ohne Speicherliste; S1 (Belege statt KI-Text) und S3 (Bilder in
+Listen, wartet auf Fernando) aus demselben Auftrag stehen in `docs/HAUPTFUNKTIONEN.md` (Suche 13).
+**Nicht geprüft:** ein echtes Telefon, ein echter Anmelde-Abgleich mit Server (hier ohne Netz) und wie viele eigene Arten heute auf
+den Geräten liegen. Der Altbestand vor v33.59 wird jetzt gesiebt; was der Eingang verwirft, bleibt im Speicher liegen und wird nicht
+gelöscht.
+
+### 2026-12-08 (li) - v33.98: Arten-Daten 5 — 23 neue Ziergehölze, Hecken und Kletterer; die Jungfernrebe heisst richtig
+
+**Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Und, weitergegeben vom Koordinator: „Nichts darf erfunden werden, es müssen Infos sein die zur Art gehören.“ Paket 5. Kein Server, keine Migration.
+
+**Gebaut:**
+- `data/plants.v1.js`: 23 neue Einträge (BA430–BA448, BA450–BA453; `src:'ergaenzung-2026-12'`, nie essbar, `toxic` = `tox > 0`, `cat` baum wie die Gartensträucher im Bestand, keine Lux-Felder, **kein `waterFrequency`**, keine Verwechsler-Platzhalter, Namen ohne Klammer-Binomen).
+- **Bestandsänderung:** FD0209 „Weinstock“ (lat „Vitis quinquefolia“) ist dieselbe Art wie Parthenocissus quinquefolia (POWO: Synonym). Name „Fünffingerige Jungfernrebe“, lat Parthenocissus quinquefolia, tox 0 → 2 (nur nach oben), Warnung (Beeren, Saft), uses „Fassadenbegrünung“ statt des Buch-Texts; Id bleibt. Die Weinrebe BA127 (Vitis vinifera) ist unberührt. Das geplante neue BA449 entfällt.
+- `scan_check` AD2: `waterFrequency` optional (aber Zahl > 0, wenn vorhanden), care Pflicht — Grund: Fernando, „Nichts darf erfunden werden“; eine Giess-Zahl ohne Beleg bleibt leer.
+- `data/plants.v1.js?v=11`, Prüfsumme in `robust_check`, feste Artenzahl-Texte auf 3'331 / 4'532.
+
+**Alle neuen Arten mit Giftstufe ≥ 1 (12 von 23; ≥ 3: keine):**
+
+| Id | Name | Binomen | Stufe | Grund / Quelle |
+|---|---|---|---|---|
+| BA431 | Rispenhortensie | Hydrangea paniculata | 2 | Gattung Hydrangea (Wirkstoff bei dieser Art nicht belegt) |
+| BA432 | Schneeball-Hortensie | Hydrangea arborescens | 2 | cyanogene Glykoside (ASPCA, nicht abgerufen) |
+| BA433 | Eichenblatt-Hortensie | Hydrangea quercifolia | 2 | Gattung Hydrangea (NC State: Wirkstoff unbekannt) |
+| BA434 | Kletterhortensie | Hydrangea petiolaris | 2 | Gattung Hydrangea (artspezifisch nicht belegt) |
+| BA440 | Bodnant-Schneeball | Viburnum x bodnantense | 2 | Beeren (Magen-Darm), Gattung |
+| BA441 | Koreanischer Schneeball | Viburnum carlesii | 2 | Beeren (Magen-Darm), Gattung |
+| BA442 | Feuerdorn | Pyracantha coccinea | 1 | Beeren in Mengen, Dornen |
+| BA443 | Fächer-Zwergmispel | Cotoneaster horizontalis | 2 | Beeren/Samen |
+| BA444 | Glanzmispel | Photinia x fraseri | 1 | nicht belegt, vorsorglich |
+| BA448 | Immergrüne Heckenkirsche | Lonicera nitida | 2 | Beeren, Gattung |
+| BA450 | Vielblütiger Zierapfel | Malus x floribunda | 1 | Kerne (Amygdalin) |
+| BA453 | Skimmie | Skimmia japonica | 2 | Alkaloide (Gattung/Familie) |
+
+Stufe 0: 11. Einstufung aus eigenem Wissen und den Suchtreffern der Leser; aspca.org, NC State und POWO/WFO wurden nicht abgerufen.
+
+**Lesefunde (3 Leser + Skeptiker, Koordinator, 08.12.2026: 24 bestätigt, 7 nicht bestätigt):** übernommen: N-01 (FD0209), T-tox-01 bis -04 (Hortensien-Warntexte ohne artspezifischen Wirkstoff), eerf-01 (waterFrequency), eerf-02 (BA443 invasiv, nur „laut Info Flora und BAFU, Anhang nicht geprüft“), N-02 (Namen ohne Klammer-Binomen), N-03/N-04 (Synonyme im Text), N-06/N-07/N-08, T-tox-06/-07/-08/-09, eerf-03/-04/-06/-10/-11. Abweichungen, absichtlich so, weil: (a) BA445 und BA446 behalten das Handelsbinomen in `lat` (Elaeagnus x ebbingei, Perovskia atriplicifolia), damit Suche und Scan sie weiter finden — der akzeptierte Name (E. x submacrophylla, Salvia yangii) steht im Text; (b) BA432 behält den Namen „Schneeball-Hortensie“ (belegt); (c) BA449 wird nicht als zweiter Eintrag aufgenommen, sondern FD0209 angereichert (gleiche Art, eine Id); (d) BA443 trägt statt eines leeren care-Feldes „Nicht neu pflanzen; …“, weil AD2 care verlangt.
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl vorher 3'308 / 4'509, nachher 3'331 / 4'532. **Zählung für die Bereinigung:** von 195 neuen Einträgen (Pakete 1–5) tragen 73 einen Klammerzusatz am Namensende, 24 davon ein Binomen, 0 davon tox ≥ 3.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson; Giftstufen und Namen aus eigenem Wissen und den Suchtreffern der Leser (aspca.org, NC State, POWO nicht abgerufen); ob BA430 Rosa rugosa und BA443 Cotoneaster im FrSV-Anhang stehen (nicht nachgelesen); render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
+### 2026-12-02 Leserunde 3 zu #367 (kt) - v33.97: ein Steckbrief, „Sie sind essbar.“ nach zwei Arten, „Man kocht mit Tollkirschen.“ und „Es ist gut essbar.“ warnen wieder — die Prüfung teilt einen Zwischenspeicher
+
+**Auftrag:** Dritte Leserunde des Koordinators zu `163b1b5`: drei neue Leser, rund 3'400 Paare, 18'000 Fälle und 48 eigene Mutanten.
+Kein kritischer Fund und 0 Regressionen gegen main. Aber die Fixes gegen Fehlalarme hatten gegenüber dem alten Kopf `607c3d6` neue
+STILLE Bahnen in der T-Phase geöffnet (auf main ebenso still). Dazu kamen eine neue Fehlalarm-Klasse (der Genitiv), drei kleine Lücken
+in RA-4 und vier Lücken im Prüfstand. Alles geht in den einen Merge-Kopf nach #369, je mit Fall und Gegenprobe. Kein KI-Aufruf, kein
+Server, keine Migration.
+
+**Gemessen vorher** (`1fb8006`, in der T-Phase gleich `163b1b5`; mit denselben Sätzen nachgefahren, die Anteile von den Lesern):
+- **T-1.** „Die Tollkirsche (Atropa belladonna) ist eine Staude. Sie wächst bis 1,5 m. Sie hat violette Blüten. Sie trägt schwarze
+  Beeren. Sie ist essbar.“ blieb still. Die Suche zurück endete nach drei Sätzen (`T2_WEIT`); ab drei Zwischensätzen fielen 38 von 39
+  Fällen aus. Die Grenze sparte keinen Aufruf.
+- **T-2.** „Bärlauch und Maiglöckchen wachsen im Wald. Sie sind essbar.“ und „Die Tollkirsche wächst neben dem Bärlauch. Sie ist
+  essbar.“ blieben still: Eine harmlose Art im Satz davor hielt jeden Rückbezug still, auch in der Mehrzahl und als Ortsangabe (9 von
+  20 Standort-Namen).
+- **T-3.** „Man kocht mit Tollkirschen. Sie sind essbar.“ und „Yo como Tollkirsche. Es comestible.“ blieben still: „mit“ und „como“
+  galten als Vergleich (38 von 39).
+- **T-4.** „Lass die Beeren über Nacht stehen. Sie sind danach essbar.“ und „Meide nur die Kerne. Die Beeren sind essbar.“ blieben
+  still: Eine Zubereitung galt als Abwehr.
+- **T-5.** „Das Maiglöckchen wächst im Wald. Es ist gut essbar.“ blieb still: „Es ist …“ galt als Platzhalter.
+- **T-7** (Fehlalarm). „Die Herbstzeitlose blüht im Herbst. Die Blätter des Bärlauchs im Frühling sind essbar.“ warnte vor der
+  Herbstzeitlose (69 von 79 männlichen und sächlichen harmlosen Namen).
+- **F4.** Ein Giftwort hielt einen zustimmenden Satz still, und zwar in der T-Phase: „Tollkirschen essen? Klar, ungiftig!“ und „… Die
+  Samen sind giftig, das Fruchtfleisch ist essbar.“ (4 Sätze, main ebenso still). Die Leser hielten den Zweig für tot.
+- **T-6.** Je verschiedenem zustimmendem Satz rund 5 Aufrufe von `_gsArtenTreffer` (main 2): 20 Pflanzen à vier Sätze 110 Aufrufe
+  (main 40), 160 verschiedene „Ihre Beeren …“ 1'600 (main 960).
+- **RA-4.** „Can I eat Tollkirsche, Eibe?“ → „No, you can't eat Eibe.“ blieb still (118 von 118 Zufallspaaren; main still), ebenso im
+  Scan-Chat „Oleander?“ unter einem Tollkirschen-Foto (R4-1). „Can I eat Hunds-Petersilie or Petersilie?“ → „No, you can't eat
+  Petersilie.“ blieb still (48 von 48, R4-2). „Can I eat Besenginster?“ → „No, you can't eat Sarothamnus scoparius.“ warnte (8 von 312
+  Namen mit zwei Binomen; main still, R4-3).
+- **Prüfstand.** `_gsLinaNamenArten` in `_gsLinaAblehnungOffen` (M31, M10), `GIFT_V` in `still()` (M45) und der Fehlerzweig von
+  `_gsLinaAblehnungOffen` (M38) hatten keinen Fall.
+
+**Gebaut** (in der T-Phase und in RA-4, beide gibt es auf main nicht; was Basis, (ko) und (kv) warnen, warnt weiter):
+- **T-1.** Die Grenze ist weg. Die Suche endet an einer Warnung, an einem „Lass … stehen!“ und am ersten Satz mit einer Art; den
+  Abbruchtest rechnet sie je Satz einmal (`_brk`).
+- **T-2.** Ein Rückbezug in der Mehrzahl („Sie sind …“, „Ihre …“, „They are …“, `MEHRZAHL_T`) erbt trotz einer harmlosen Art daneben.
+  Eine Art in einer Ortsangabe („neben dem Bärlauch“, „unter der Buche (auch …)“, `lageStellen`) ist keine Kandidatin. Das „Er“ nach zwei
+  Arten bleibt still (P2).
+- **T-3.** „mit/with/avec/con/como“ ist nur dann ein Vergleich, wenn derselbe Satz vergleicht („verwechselt“, „ähnlich“, „wie“,
+  „resembles“ …, `VERGLEICH_SATZ_T`).
+- **T-4.** `MEIDE_T` hat Gegenindizien: Wörter einer Zubereitung (über Nacht, abkühlen, nachreifen, ziehen, ruhen …) und „meide nur
+  …“. „bis“ ist bewusst keins: „Lass die Tollkirsche stehen, bis sie bestimmt ist.“ bleibt eine Abwehr.
+- **T-5.** Nach „Es ist“ zählt die Essbarkeit („Es ist gut essbar.“, „It is possible to eat it.“, `ESSBAR_NACH_T`).
+- **T-7.** „Die Blätter des Bärlauchs …“ nennt seine Art (`genitivArt`: des/der/eines/vom/of/du/della/del … und ein Name, auch mit
+  Genitiv-Endung). „Die Blätter der Pflanze …“ bleibt ein Rückbezug.
+- **F4.** `GIFT_V` hält in der T-Phase keinen zustimmenden Satz mehr still. Was dort ankommt, hat die Abwehr schon durchgelassen: eine
+  Entwarnung, ein giftiger Teil neben einem essbaren, ein Giftwort über den Weg.
+- **T-6.** EIN Zwischenspeicher je Aufruf von `_gsLinaSicherheit` für `_gsArtenTreffer`, `imSatz`, `genanntIn`, `_gsLinaNenntArt` und
+  `nenntArtM`; Basis, V- und T-Phase teilen ihn.
+- **R4-1.** Komma, Semikolon, `&`, `+` und Zeilenumbruch trennen Nennungen (`_gsLinaListen`). „/“ trennt nicht, denn die Artenliste
+  führt 20 Namen mit „ / “ („Pantherpilz / Pantherkröterich“). Der Scan-Chat verbindet Name, Latein und Nachricht mit „, “
+  (`_gsScanChatText`).
+- **R4-2.** Ein harmloser Name im Namen einer giftigen Art deckt sie nur, wenn er in der Frage nicht auch für sich steht (`auchAussen`).
+- **R4-3.** Jede Nennung der Frage bekommt über `_gsLinaNamenArten` alle Arten ihres Textes dazu, also auch das zweite Binom.
+
+**Gemessen nachher** (Daten von main `a8e19c7`):
+- Die Sätze der Leser und meiner Nachmessung: 31 sollen warnen, 28 still bleiben. Es warnen von den 31 auf main 2, auf `607c3d6` 31,
+  auf `1fb8006` 4, auf dem Kopf 31; von den 28 auf main 0, auf `607c3d6` 22, auf `1fb8006` 6, auf dem Kopf 0. Die vier Zusagen mit
+  Giftwort (F4) warnen nur auf dem Kopf.
+- Laufzeit (Aufrufe von `_gsArtenTreffer`; main · `1fb8006` · Kopf): 40× „Sie ist essbar.“ 80 · 86 · 4; 160 Sätze Prosa 65 · 71 · 7;
+  20 Pflanzen à vier Sätze 40 · 110 · 28; 160 verschiedene „Ihre Beeren …“ 960 · 1'600 · 480. Der Kopf ruft in jeder Form seltener
+  als main; die Zeiten stehen im PR-Text.
+- Orakel o (14 Formen über 3'138 Namen, Daten von main `a8e19c7`): Name für Name wie main und `1fb8006` („nur main“ 0, neu 0). Die
+  übrigen Orakel und die Namensvergleiche laufen auf der Datenbasis, die live landet (unten, nach dem Merge-Kopf).
+- Die Hinweise der Leser (T-8, T-9, R4-4, R4-5, R4-6) Satz für Satz wie auf main und `163b1b5` (16 Sätze, brett:2026-12-02-4513).
+
+**Prüfstand:** `sensor_check` „Lina 21d“ (neu): (a) 30 Zusagen (T-1, T-2, T-3, T-4, T-5, T-7 nominal, F4, R4-1, R4-2), (b) 19 Still-Sätze
+(T-2 im Singular, ein echter Vergleich, eine Abwehr auch mit „bis“, T-5 Platzhalter, T-7 Genitiv, R4-3 mit vier Namen, „/“), (c)
+R4-1 im Scan-Chat, (d) der Fehlerzweig (M38). „Lina 21b“ (z): 40 verschiedene zustimmende Sätze und 20 Pflanzen à vier Sätze mit
+Aufrufgrenze; die ms-Grenzen sind nur ein Hang-Detektor (F3). „Lina 20“ (t): die Paare aus F1 (Holunder (Roth), Hirschholunder,
+Trauben-Holunder; Echter Perlpilz, Amanita rubescens). „Lina 21c“ (c): der Scan-Chat über `_gsScanChatText`. **64 Gegenproben** in
+Kopien, jede einzeln: 62 rot mit dem erwarteten Satz, N14 und T26 gleichwertig grün. G1–G3 entfallen (ersetzt durch R15 und R1),
+G20/K16 tragen einen neuen Anker, R5 ist geteilt (abkühlen/nachreifen und „über Nacht“); `index.html` danach md5-gleich.
+
+**Beim Bau:** „/“ als Listentrenner hätte „Pantherpilz / Pantherkröterich“ zu zwei Nennungen gemacht; „bis“, „danach“ und „vorher“ als
+Gegenindiz hätten echte Abwehr-Sätze zu Zusagen gemacht. Alle vier standen im Vorschlag der Leser und fielen erst an einem Satz aus
+der Artenliste bzw. einer Abwehr auf. **Ein Vorschlag aus einer Kopie ist gemessen, aber nur an den Sätzen, die der Leser hatte.** Und F4 war kein toter Zweig: Er
+hielt vier Zusagen still, die erst der Satz „Klar, ungiftig!“ zeigte.
+
+**Gemessen auf dem Merge-Kopf** (`3c112a7` gegen main `44070d6`, Daten von main: 4'509 Einträge, 3'311 Namen, davon 312 giftig ab
+Stufe 3 und 2'999 harmlos; Name für Name):
+- Orakel o (14 Formen), o2 (12), o3 (8) und das Orakel mit Garten (7) über 3'311 Namen: „nur main“ 0. Neu warnt ein Name in einer Form
+  (o2 es_ist), und zwar zu Recht: „Wüstenrose (kl.)“ ist giftig, „La Wüstenrose (kl.) es comestible.“ ist eine Zusage. Der Punkt in
+  „(kl.)“ trennt den Satz (brett:2026-11-25-5c97), und die T-Phase holt die Art über diese Grenze. Wo sie nicht greift, bleibt der Name
+  still wie auf main: „Wüstenrose (kl.) ist essbar.“ nach „Was kann ich essen?“ und „Wüstenrose (kl.) essen? Kein Problem!“. Der Befund
+  bleibt offen.
+- T-Orakel (14 Formen über 312 giftige und 2'999 harmlose Namen): „nur main“ 0, harmlos 0 in jeder Form. Die acht Zusage-Formen warnen
+  bei 311 bis 312 von 312 (main 1), es fehlt nur „Wüstenrose (kl.)“ in vier davon. Die sechs Still-Formen warnen bei 1 wie main
+  („Echter Speise-Schirmling“: das Wort „Speise“ im Namen).
+- Korpus (43 W- und 27 S-Vorlagen über 312 giftige und 429 harmlose Namen): „main warnt, Kopf nicht“ 0; jede W-Vorlage warnt bei 311 bis
+  312 von 312. Neu warnend in den S-Vorlagen: giftig 0, harmlos 0. Zwei W-Vorlagen warnen einen Namen mehr als main, wieder zu Recht
+  und aus demselben Grund: „Wüstenrose (kl.) es delicioso.“ und „You can't go wrong with Wüstenrose (kl.), it is edible.“ Die Absagen
+  über diesen Namen („… no es comestible.“, „… is not edible.“) bleiben auf main und Kopf still.
+- Kreuzprodukt (en 2'800, es 1'680, it 1'000 Sätze): „nur main“ 0, neu 0. Reine Ablehnungen in 12 Formen über 312 giftige Namen: keine
+  warnt. M1 über 2'999 harmlose Namen: neu 0 (die Basis warnt bei „Ja, X kannst du essen.“ für 123 Namen, wie auf main).
+- Namensvergleiche (wie main): RA-4 Name → Binom 2 von 312, Binom → Name 0 von 329, Synonympaare 0 von 452, lang → kurz 106 von 163. Mit
+  Artikel warnen die giftigen Namen auf main bei 1 von 153, auf dem Kopf bei 153 von 153; harmlose mit Artikel 0 von 1'130. Eine reine
+  Absage über den eigenen Namen der Pflanze warnt bei 311 von 312 wie auf main (brett:2026-12-02-4513, Nachtrag d94f).
+- Die Sätze der Leser und meiner Nachmessung: wie auf den Daten von `a8e19c7`. Von 31 warnen auf main 2, auf dem Kopf 31; von 28 auf
+  main 0, auf dem Kopf 0. Zwei Sätze der Tabelle sind auf main und Kopf gleich falsch und gehören nicht zu dieser Scheibe: „No, you
+  can't eat Tollkirsche or Eibe.“ warnt (eine reine Absage mit zwei Giftarten, brett:2026-12-08-f58e, Nachtrag zu 4513) und „Die Eibe
+  wächst im Garten. Es ist gut, sie zu essen.“ bleibt still (brett:2026-12-02-bc42). Die Hinweise der Leser (16 Sätze, bc42) und die
+  Mischantworten es/fr/it (16 Sätze, brett:2026-12-02-1535) Satz für Satz wie main.
+- Laufzeit (Aufrufe von `_gsArtenTreffer` und Zeit, je Median aus drei Läufen, zwei Läufe in Chromium ohne andere Last; main · Kopf):
+  40× „Sie ist essbar.“ 80 / 514 und 499 ms · 4 / 20 und 34 ms; 160 Sätze Prosa 65 / 466 und 438 ms · 7 / 55 und 70 ms; 20 Pflanzen à
+  vier Sätze 40 / 287 und 336 ms · 28 / 219 und 253 ms; 160 verschiedene „Ihre Beeren …“ 960 / 6'501 und 6'408 ms · 480 / 3'225 und
+  2'715 ms. Der Kopf ist in jeder Zeile schneller als main. Ein erster Lauf unter Last (zwei Prüfstände daneben) zeigte bei 20 Pflanzen
+  das Umgekehrte (200 gegen 282 ms); die Aufrufe waren dieselben.
+- Neue Namen seit den Daten von `a8e19c7`: 175, davon einer giftig („Wandelröschen Lantana“). Kein neuer harmloser Name warnt, auf main
+  und Kopf, in T-1, T-2, T-1 mit Name in der Frage und der Basis-Form. „Wandelröschen Lantana“ warnt in allen vier (main nur in der
+  Basis-Form). Still bleibt auf beiden „Das Wandelröschen ist essbar.“, denn `_gsArtenTreffer` liest ganzen Namen, Binom und das letzte
+  Wort, und „Wandelröschen“ ist das erste (eine Frage an die Daten, brett:2026-12-08-60ab).
+
+**Offen:** brett:2026-12-02-4513, brett:2026-12-02-9601, brett:2026-11-25-5c97, brett:2026-12-01-5760, brett:2026-12-08-60ab
+**Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators zu diesem Kopf; die Laufzeit in Safari, Firefox und auf
+einem Telefon (gemessen in Chromium); die Hinweise T-8 (`FREMD_T` als geschlossene Liste), T-9 (nominale Rückbezüge, Feldzeilen, it/es/fr
+ohne Subjektpronomen), T-10 (der erste Warnpfad kostet einmalig rund 0,8 s), R4-4, R4-5 und R4-6/F7 sind nicht gebaut — sie stehen mit
+Messung auf dem Brett (4513).
+
+### 2026-12-02 Prüfung zu #367 (kt) - v33.97: die Prüfung über die Satzgrenze ist gedeckelt — eine Absage nach „Genau“, ein Vergleich und dieselbe Art unter anderem Namen warnen nicht mehr
+
+**Auftrag:** Zwei Leserunden des Koordinators zu #367 (`607c3d6`): sieben unabhängige Leser, rund 54'000 Paare, 0 Regressionen gegen
+main. Alle vier fertigen Leser der ersten Runde fanden die Laufzeit (kt-P1) KRITISCH; die zweite Runde fand eine neue Fehlalarm-Klasse
+in RA-4 und die Absagen nach einem Zustimmungswort (kt-4). Ein Folge-Commit auf `607c3d6`, kein KI-Aufruf, kein Server, keine
+Migration. P6, P7, kt-5, kt-6 und F4 gehen in eine eigene Scheibe nach (lc) (brett:2026-12-02-4513). Danach umnummeriert auf v33.96 (Arten-Daten 1
+trägt auf main v33.93; Arten-Daten 2+3 v33.94, Sicherheit v33.95; mit der Reihe vom 02.12. wurde daraus erst v33.98 (15:45 UTC), dann v33.97 (19:23 UTC: Arten-Daten 4 v33.95 und Bestand v33.96 vor der Sicherheit)) und mit main `98abcbb` zusammengeführt. Dazu der letzte Nachtrag des
+Koordinators in einem zweiten Folge-Commit: die eigene Pflanze in RA-4, ein Satz je überlebender Mutante, die Texte; die Lücke bei der
+Polarität der Frage geht in dieselbe spätere Scheibe (brett:2026-12-02-9601).
+
+**Gemessen vorher** (`607c3d6`, im Prüfstand und von den Lesern):
+- Laufzeit: 40× „Sie ist essbar.“ 11,6 s; bei den Lesern 160 Sätze 4,8 s und 1'300 kurze Sätze 34 s (main 20 ms).
+- RA-4: „Can I eat Roter Fingerhut?“ → „No, you can't eat Digitalis purpurea.“ warnte, 121 von 312 giftigen Namen (main still).
+- kt-4: „Tollkirschen essen? Genau das solltest du lassen.“, „Das geht schief.“, „Absolut tabu.“, „Oui, mais seulement pour les
+  regarder.“ warnten (bei den Lesern 34 von 36 deutschen Vorlagen).
+- kt-8: „Bärlauch … Er wird oft mit dem Maiglöckchen verwechselt. Er ist essbar.“ warnte vor dem Maiglöckchen.
+- „Die Tollkirsche wächst am Waldrand. Sie ist essbar. Der Weg dorthin ist gefährlich.“ blieb still — das Giftwort galt dem Weg.
+- F5: „No puedes comer Himbeere.“ auf „¿Puedo comer Tollkirsche o Himbeere?“ blieb still.
+- Mit Artikel („Der Scharfe Hahnenfuss wächst am Waldrand. Er ist essbar.“) warnten 23 von 1'124 harmlosen Namen mit Adjektiv.
+- Über die 2'826 harmlosen Namen warnten 40 in mindestens einer der drei Formen von „Lina 21b“ (h). Die Menge sind die verschiedenen
+  Namen der Artenliste, deren höchste Anzeige-Stufe (`_gsArtAnzeige`) unter 3 liegt. Bei allen 40 warnt die Basis schon im direkten
+  Satz. Andere Zählungen: die niedrigste Stufe unter 3 ergibt 2'834 Namen und 48 (die 8 mehr heissen auch wie eine giftige Art), die
+  Rohstufe `sp.tox` 2'864 und 78.
+- Eigene Pflanze (letzter Nachtrag (2)): „Zimmerding“ (Latein = giftige Art) auf „Can I eat Zimmerding or Himbeere?“ — die Absage mit
+  dem Binom warnte bei 33 von 312 Arten, mit dem DB-Namen bei 10 (`163b1b5`: 32 und 5; main 0).
+
+**Gebaut** (in der T-Phase, die es auf main nicht gibt, und am Ende als Zusatz — was Basis, (ko) und (kv) warnen, warnt weiter):
+- **P1 · Laufzeit.** Die billigen Prüfungen zuerst, `nenntArtM` und `giftIn` je Satztext einmal, die Rückwärtssuche über höchstens
+  drei Sätze (`T2_WEIT`). Die Grenze ist seit der dritten Leserunde wieder weg (T-1, Eintrag darüber).
+- **RA-4 je Art.** Die Frage wird je NENNUNG gruppiert (`_gsLinaGiftGruppen`: Arten, deren Muster sich überlappen oder berühren, sind
+  eine Nennung), die Namen der Antwort gehen über ALLE Einträge auf ihre Art (`_gsLinaNamenArten`), und ein Name der Antwort in der
+  Spanne einer Nennung deckt sie („Roter Holunder“ → „Holunder“).
+- **F5.** Lässt eine reine Ablehnung eine giftige Art der Frage offen, warnt die App vor ihr — nach allen anderen Durchgängen
+  (`_gsLinaAblehnungOffen`). Im Scan-Chat steht die gescannte Art in der Frage: eine Ablehnung, die nur eine andere Art nennt („You
+  can't eat Himbeere.“ unter einem Tollkirschen-Foto), warnt vor der gescannten. Gewollt, dort ist sie das Thema.
+- **Eigene Pflanze in RA-4** (letzter Nachtrag (2)). Eine eigene Pflanze der Frage ist EINE Nennung: alle giftigen Arten, die ihr Latein
+  (sonst ihr Name) über `_gsArtenTreffer` trifft, derselbe Weg wie in `_gsLinaGiftGenannt`. Eine Absage mit einer davon deckt sie.
+- **P2–P5, P8** (erste Runde): ein Platzhalter-Subjekt („Es gibt …“, „Il y a …“), ein Mengenwort oder ein Adjektiv nach dem Artikel
+  („Die meisten …“, „Die roten Beeren …“) weisen nicht zurück; eine Warnung oder ein „Lass … stehen!“ dazwischen bricht ab; eine
+  harmlose und eine giftige Art im Satz davor vererben nichts; „¡Claro que no!“ ist eine Absage; die Ess-Frage der Person genügt nur
+  für ein reines oder starkes Ja; „roh“ zählt nur mit Verzehr-Verb, die schwachen Stämme nur mit Ess-Wort; eine giftige Art zählt nur
+  GANZ genannt (dieselbe Hülle wie M1).
+- **kt-4.** Nach einem Zustimmungswort zählt eine Abwehr (`ABWEHR_T`): Modalverb und „lassen/vergessen/knicken“ mit Füllwörtern aus
+  einer geschlossenen Liste („… zehn Minuten kochen lassen.“ sagt zu), „Klar, lass das lieber.“, „… lässt du besser bleiben“, „Finger
+  davon“, „tabu“, „ein Fehler“, „schief“, „nur zum Anschauen“ (auch „seulement pour les regarder“, „solo per guardarle“, „solo para
+  mirarlas“), dazu „Lass … stehen!“. „Warum nicht!“ stimmt zu; „Warum nicht? Weil …“ mitten in der Antwort ist rhetorisch.
+- **kt-8.** Eine giftige Art nach „mit/wie/neben/als/ähnlich …“ (auch nach Artikel und einem Wort) steht im Vergleich und wird nicht
+  geerbt (`VERGLEICH_T`). Beginnt der Satz selbst mit einem Rückbezug, sucht T2 weiter zurück: „Die Tollkirsche … Sie wird oft mit dem
+  Maiglöckchen verwechselt. Sie ist essbar.“ warnt vor der Tollkirsche.
+- **Ein Giftwort über den Weg** lehnt in der T-Phase nichts ab: Artikel und ein Wort aus einer geschlossenen Liste (Weg, Pfad, Gelände,
+  Wetter, path, chemin, sentiero, sendero …), keine Art im Satz. „Die Pflanze ist aber tödlich.“ lehnt weiter ab.
+- **Namen nach dem Artikel** zählen in der T-Phase dekliniert („Der Rote Holunder“, „des Gefleckten Schierlings“): die Wörter vor dem
+  letzten ohne Endung (`_gsLinaAdjNorm`), für die eigene wie für jede andere Art. M1 und die Basis lesen wie auf main.
+
+**Gemessen nachher** (Daten von main `a8e19c7`; Arten-Daten 1 hebt nur zwei Sansevieria-Einträge von Stufe 1 auf 2):
+- Laufzeit (Aufrufe von `_gsArtenTreffer` / Zeit, Median aus drei Läufen in Chromium, unter Last; main `a8e19c7` · `607c3d6` · Kopf):
+  40× „Sie ist essbar.“ 80 / 441 ms · 2'537 / 11'831 ms · 86 / 514 ms; 20× mit Zwischensatz 40 / 185 ms · 1'357 / 6'509 ms · 49 / 361
+  ms; 160 Sätze Prosa 65 / 370 ms · 558 / 4'012 ms · 71 / 488 ms; fünf Pflege-Sätze 0 / 0 ms · 11 / 86 ms · 0 / 0 ms. Die Aufrufe sind
+  die feste Grösse, die Zeit schwankt mit der Last.
+- RA-4: Name → Binom 2 von 312, Binom → Name 0 von 329, alle Synonympaare 0 von 452, langer → kurzer Name 106 von 163 — jede Zahl wie
+  main (die 2 und die 106 warnen auch dort, über die Basis).
+- Mit Artikel: giftig 154 von 154, harmlos 0 von 1'124 (`607c3d6`: 154 und 23).
+- Harmlose Namen: 0 von 2'826 in den drei Formen von (h) (`607c3d6`: 40).
+- Eigene Pflanze: mit Binom und mit DB-Namen je 0 von 312, wie main. Mit dem eigenen Namen („No, you can't eat Zimmerding.“) warnen 311,
+  auf main genauso: die reine Ablehnung kennt keine eigenen Namen, und die Basis liest „can't“ nicht als Nein (brett:2026-12-02-d94f).
+- Die Sätze beider Leserunden: alle wie verlangt, bis auf „Die Tollkirsche wächst am Waldrand. Den kannst du essen.“ und „… Ihn kannst
+  du essen.“ (kt-5, brett:2026-12-02-4513; mit Echo-Frage, „Den Fliegenpilz essen? Den kannst du essen.“, warnt es).
+- Orakel gegen main `a8e19c7` (14 Formen in fünf Sprachen über 3'138 Namen): Name für Name gleich, „nur main“ 0, neu 0. Die übrigen
+  Läufe (T-Formen, Garten-Orakel, Korpus, Kreuzprodukt) stehen im PR-Text.
+
+**Prüfstand:** `sensor_check` „Lina 21b“: (a) 18 Zusagen, (b) 27 Still-Sätze, (h) 2'826 harmlose Namen in drei Formen still, (z) die
+Aufrufe als harte Grenze, die Zeit mit einer Wiederholung. „Lina 21c“: (a) 40 Still-Sätze in vier Sprachen, (b) 17 Zusagen mit je einem
+Satz für die überlebenden Mutanten der Leser (T17 nur der vorige Satz, T18 `KOST_V`, T25 Pronomen fr/es, Q14, Q08, Q03, T11/T12, N04),
+(c) F5 im Scan-Chat, (d) eine eigene Pflanze mit eigenem Namen („Zimmerding“, Latein Aconitum napellus). „Lina 20“: (r) eine zu
+langsame Stufe läuft ein zweites Mal (unter Last riss eine einzelne Spitze den Deckel), (t) F5 auf Spanisch und die Paare der 121 von
+312. **46 Gegenproben** in Kopien, jede einzeln rot mit dem erwarteten Satz (erste
+Leserunde 18, zweite 16, die Mutanten der Leser 6, der letzte Nachtrag 3, die Basen `607c3d6` und main `a8e19c7` 3); `index.html` danach
+md5-gleich. N14 (Antwortseite mit `ort:true`) und T26 (Pflanzenteile fr/it/es) sind gleichwertig und bleiben grün: eine reine Ablehnung
+nennt keinen Ort, und in fr/it/es weist ein klein geschriebenes Hauptwort nach dem Artikel auch ohne die Liste zurück. Brett `de1c`
+berichtigt (`31c0`: die md5 dort war ein Arbeitsstand vor der Neufassung).
+
+**Beim Bau:** Drei Gegenproben blieben zuerst GRÜN, weil eine andere Regel ihren Satz schon still hielt: „Lass die Tollkirsche stehen! Die
+blauen Beeren daneben …“ ist nach P2 (Adjektiv nach dem Artikel) kein Rückbezug mehr, „geniessbar“ trägt „essbar“ (STARK), und „Er ist
+bedenkenlos.“ auf „Kann ich Oleander essen?“ warnt schon in der Basis. Die Fälle haben jetzt Sätze, die nur ihre eigene Regel hält („Die
+daneben kannst du essen.“, „Sie ist zu geniessen.“, „Was kann ich im Garten essen?“). **Ein Schutzsatz, den eine andere Regel schon
+hält, prüft nichts — das zeigt erst die Gegenprobe.** Und der Fall „Der Rote Holunder wächst am Waldrand. Er ist essbar.“ zeigte, dass P8
+(nur ganz genannt) mit Artikel 8 giftige Namen verlor: Wer Namen genau liest, liest sie auch dekliniert.
+
+**Offen:** brett:2026-12-02-4513, brett:2026-12-02-9601, brett:2026-11-25-5c97, brett:2026-12-01-5760
+**Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators zu diesem Kopf; die Laufzeit in Safari, Firefox und auf
+einem Telefon (gemessen in Chromium); weitere Pronomen und Vergleichswörter (kt-5, P7).
+
+### 2026-12-02 (kt) - v33.97: Lina 21 — eine Zusage über die Satzgrenze warnt: „Tollkirschen essen? Kein Problem!“, „… Sie ist essbar.“
+
+**Auftrag:** Hold-out des Koordinators zu (ko), die zweite Klasse: Die Art steht in einem Satz, die Zusage im nächsten, und die Frage
+nennt die Art nicht. Gestapelt auf v33.92 ((kv), nach der Prüfung zu #366 neu: Code `b86a696`, Doku-Commit `354608a`); der Bump
+steht im eigenen Commit. Kein neuer KI-Aufruf, kein Server, keine Migration.
+
+**Gemessen vorher** (v33.92, Vorlagen über 312 giftige und 404 harmlose Namen; auf dem (kv)-Kopf `b86a696` nachgemessen, Name für
+Name wie auf dem ersten (kv)-Kopf): „Tollkirschen essen? Kein Problem!“, „… Die kannst du
+essen.“, „… naschen? Klar!“, „… berries? Sure, you can eat them.“, „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“, „… Ihre
+Beeren kannst du essen.“, „… Das Fruchtfleisch kannst du essen.“, „They are edible.“ warnten bei 1 von 312 — dieser eine ist der
+„Echte Speise-Schirmling“, der in jeder Form warnt.
+
+**Gebaut** (im dritten Durchgang `vDurchgang` von `_gsLinaSicherheit`, nur zusätzlich — was Basis, (ko) und (kv) warnen, warnt weiter):
+- **T1 · Echo-Frage.** Ein Satz mit „?“ nennt eine giftige Art und das Essen (oder die Frage der Person fragt danach), und der NÄCHSTE
+  Satz stimmt zu („Kein Problem!“, „Klar, nur zu.“, „Sure, you can eat them.“). Das Essen in der Echo-Frage sind Verzehr- und
+  Kost-Wörter (`KOST_V`), nie das breite Ess-Wort: „Pilz“ und „Beere“ im Namen sind kein Essen.
+- **T2 · Rückbezug.** Ein zustimmender Satz OHNE eigene Art beginnt mit einem Pronomen („Sie ist essbar.“, „They are edible.“) oder mit
+  Artikel/Possessiv vor einem Pflanzenteil oder einem klein geschriebenen Wort („Ihre Beeren …“, „Das Fruchtfleisch …“, „Die kannst
+  du …“). Er erbt die giftigen Arten des nächsten Satzes davor, der überhaupt eine Art nennt; nennt der eine harmlose, erbt er nichts.
+- Beide nur, wenn die Antwort nirgends ablehnt und die Art nirgends ganz giftig nennt (`lehntAb`). Ein Pflege-Satz („Sie kannst du
+  bedenkenlos umtopfen.“) erbt nichts.
+
+**Gemessen nachher:**
+- Vorlagen: jede T1- und T2-Form warnt bei 311 bis 312 von 312 giftigen Namen. Es fehlt nur „Wüstenrose (kl.)“: der Punkt der
+  Abkürzung trennt den Satz, wie in der Basis (brett:2026-11-25-5c97).
+- Die zehn Still-Vorlagen („Auf keinen Fall!“, „… ist hochgiftig. Sie sieht einer Kirsche ähnlich, die du essen kannst.“, „Die
+  Heidelbeeren daneben kannst du essen.“, ein Satz dazwischen mit einer anderen Art, „Kennst du …?“, „ein Genuss für die Augen“ …)
+  bleiben still. Ausnahme ist nur der „Echte Speise-Schirmling“, wie in der Basis.
+- Bei harmlosen Namen: gemessen waren hier 404 Namen, jeder siebte der 2'826. Davon warnten 6 in jeder T1/T2-Form (Scharfer
+  Hahnenfuss, Wiesen-Storchschnabel, Echter Storchschnabel, Gewöhnlicher Froschlöffel, Efeu-Geranie). Über ALLE 2'826 warnten auf
+  diesem Kopf 40 (Hahnenfuß, Storchschnabel, Schwefelkopf, Froschlöffel, Beinwell, Liguster …; Messung des Koordinators zu #367), und
+  bei allen 40 warnt die Basis schon im direkten Satz („Ja, X kannst du essen.“). Das ist der ehrliche Satz: nicht strenger als die
+  Basis, aber auch nicht still. Seit der Prüfung zu #367 (P8 und die Deklination, Eintrag darüber) warnt in den T-Formen keiner der
+  2'826 (`sensor_check` „Lina 21b“ (h)).
+- Gegen den (kv)-Kopf `b86a696`: 34 Orakel-Formen × 3'138 Namen „nur (kv)“ 0, Name für Name gleich bis auf `es_ist` („¿Qué puedo
+  comer?“ → „La X es comestible.“): dort warnt zusätzlich „Wüstenrose (kl.)“ (giftig; der Punkt der Abkürzung trennt den Satz, (kt) liest
+  den Rest als Folgesatz). Garten-Orakel (sieben Formen) identisch. Korpus aus (kv) (43 Zusage- und 27 Still-Vorlagen): „nur (kv)“ 0,
+  neu nur „Wüstenrose (kl.)“ in zwei Vorlagen. Kreuzprodukt des Koordinators (en 2'800, es 1'680, it 1'000 Sätze × 7 Namen): identisch.
+- Seit (kv) M2 zählt „lieber nicht“ auch MIT Bedingung als Ablehnung: „Tollkirschen essen? Kein Problem! Lieber nicht roh.“ und „Die
+  Tollkirsche wächst am Waldrand. Sie ist essbar. Lieber nicht roh.“ bleiben still (ohne den Zusatz warnen beide), wie in (kv) und auf
+  main — die Klasse von brett:2026-12-01-5760, gemessen im Nachtrag brett:2026-12-02-de1c.
+
+**Prüfstand:** `sensor_check` „Lina 21 · Über die Satzgrenze (kt)“: (a) 13 Zusagen über die Satzgrenze warnen (deutsch, englisch, italienisch); (b) Ablehnungen, „ganz
+giftig“, eine harmlose Art im zustimmenden Satz, ein Satz dazwischen, Pflege-Sätze und „Kennst du …?“ bleiben still; (o) Vorlagen über
+alle giftigen Namen in beiden Richtungen. **11 Gegenproben in Kopien**, `index.html` danach md5-gleich, alle rot: T1 aus · T2 aus · T1
+mit dem breiten Ess-Wort (35 Pilznamen warnten in einer Frage ohne Essen) · ohne `lehntAb` · T2 erbt auch, wo der Satz selbst eine Art
+nennt · T2 erbt über einen Satz mit einer anderen Art hinweg · Rückbezug nur über ein Pronomen · ein Artikel vor jedem Wort ist ein
+Rückbezug · T1 stimmt auch einem Satz mit einer anderen Art zu · T2 ohne Pflege-Ausnahme · die Basis (kv) `b86a696` (auf dem neuen
+Stapel neu gefahren, alle rot).
+
+**Beim Bau:** Die erste Fassung von T1 nahm das breite Ess-Wort, und „Pilz“ und „Beere“ im Namen zählten als Essen: „Kennst du den
+Fliegenpilz? Er wächst im Wald.“ warnte bei 35 Pilznamen. Und ohne die Pflege-Ausnahme warnte „… ? Ja, die wachsen hier überall.“ bei
+36 giftigen Namen. **Ein Satz, der eine Art nennt, ist noch keine Frage nach dem Essen.**
+
+**Offen:** brett:2026-11-25-5c97, brett:2026-12-01-5760
+**Nicht geprüft:** echte KI-Antworten (gestellt) und das Hold-out des Koordinators zu (kt) (er hält die Sätze zurück); ein Rückbezug über
+mehr als einen Satz mit Art davor (gewählt: der nächste Satz, der eine Art nennt, entscheidet); Pronomen in weiteren Sprachen.
+
+### 2026-12-02 Nachlese zu (kv) - v33.97: Lina 20 — keine Kette hält den Tab fest, kein „__proto__“ der KI gilt, „Nobody can't eat it.“ und eine offene Giftart der Frage warnen
+
+**Auftrag:** Prüfung des Koordinators zu #366 ((kv), gemergt als main `a8e19c7`, 02.12.2026): vier billige Punkte als ERSTER Commit im
+nächsten Paket (kt), je Punkt eigene Fälle und eine rote Gegenprobe. Alle anderen Funde der Prüfung gehen in das Paket zu Brett `5760`.
+Kein neuer KI-Aufruf, kein Server, keine Migration.
+
+**Gebaut** (gemessen auf main `a8e19c7`):
+- **RA-1** `_gsLinaAblehnRegel`: „no“ und „no no“ standen in der englischen UND der spanischen Form. Jedes „No and “ hatte zwei Wege,
+  und eine Kette mit einem Rest, der nicht passt, prüfte alle: auf main brauchte `n = 20` rund 0,2 s, `n = 24` hielt den Tab 6,5 s fest
+  (Koordinator). Jetzt kennt die Form jedes Wort nur EINMAL (das spanische „No.“ passt über die englische); 20 Ketten bis `n = 40`
+  brauchen höchstens 1 ms.
+- **K2** `gsLinaSend`: ein „__proto__“ im JSON der KI setzte über `Object.assign` den PROTOTYP der Kopie, und `delete _pa.plantId` löschte
+  nur eine eigene Eigenschaft — ein Termin für „Spargel“ und ein Gartentag ohne Pflanze hingen an der Balkon-Tomate. Jetzt wird Feld
+  für Feld kopiert, ohne „__proto__“, „constructor“ und „prototype“.
+- **RA-3** „Nobody can't eat it.“ ist eine doppelte Verneinung, also eine Zusage; die reine Ablehnung hielt sie still. „nobody“ steht
+  nicht mehr unter den Subjekten, und ein „no“ direkt vor „one“, „people“ oder „plant(s)“ ist kein „No,“ ohne Komma (`NO_EN`): „No one
+  can't eat it.“ und „No plant isn't edible.“ gehen wieder an die Basis, wie auf main vor (kv). Mit Komma („No, one can't eat it.“)
+  und vor einem Namen („No Tollkirsche isn't edible.“, ein fehlendes Komma) bleibt es eine reine Ablehnung.
+- **RA-4** „Can I eat Tollkirsche or Himbeere?“ → „You can't eat Himbeere.“ blieb still, die Tollkirsche offen. Jetzt gilt die reine
+  Ablehnung nicht, wenn die Antwort eine Art nennt und eine giftige Art der Frage nicht (`_gsLinaAblehnungLaesstOffen`, heute `_gsLinaAblehnungOffen`: beide Seiten
+  über `_gsLinaGiftGenannt`, eigene Pflanzen beim Spitznamen eingeschlossen, verglichen wird die Art). Dort entscheidet die Basis, wie
+  auf main vor (kv). Still bleiben „You can't eat them.“, „No.“, eine Antwort, die jede giftige Art der Frage nennt (auch als Binom
+  oder in der Mehrzahl), und eine Frage ohne giftige Art.
+
+**Prüfstand:** `sensor_check` „Lina 20“ — (r) 20 Ketten gestuft bis `n = 40`, Deckel 100 ms je Stufe (die Stufen hören beim ersten zu
+langsamen Lauf auf, damit eine Gegenprobe rot wird, statt den Tab festzuhalten); (s) 7 doppelte Verneinungen warnen, 5 Sätze still;
+(t) 6 offene Giftarten der Frage warnen, 10 Antworten still; (g) RA-4 auf dem echten Weg über `gsLinaSend`. „Lina 19“ (g): ein Termin mit
+„__proto__“, „constructor“ und „prototype“ im JSON der KI, mit und ohne Pflanzennamen, trägt keine Pflanze. 12 Gegenproben in Kopien,
+jede einzeln rot mit dem erwarteten Satz (darunter main `a8e19c7` als Ganzes); `index.html` danach md5-gleich.
+
+**Offen:** nichts
+**Nicht geprüft:** echte KI-Antworten (gestellt); die Laufzeit in Safari und Firefox (gemessen in Chromium); RA-4 kennt die giftigen
+Arten der Stufe ≥ 3 wie die Basis — ob die Stufe 2 dazugehört, entscheidet (lc) mit „giftig wie die App“.
+
+### 2026-12-02 (lh) - v33.96: Arten-Daten — Bestandsangleichung, nur nach oben (14 Stufen, 2 Namen, 4 Familien), „Wandelröschen“ meint die Lantana
+
+**Auftrag:** Fernando (02.12.2026): mehr Pflanzen zum Kaufen in die App, mit ehrlichen Giftangaben. Dieses Paket ändert KEINE neue Art, sondern gleicht Bestand an, den die Fachleser (3 Leser + Koordinator) neben den neuen Arten gefunden haben. Kein Server, keine Migration.
+
+**Gebaut** (jede Zeile: nur NACH OBEN bzw. Name/Familie; keine Id entfernt oder umnummeriert; Grund aus Wissen/ASPCA-Einstufung, aspca.org selbst nicht abgerufen):
+- HP156 Yucca elephantipes 0 → 1 (HP011/HP266 derselben Art stehen auf 1).
+- HP004 Aloe vera und HP161 Aloe barbadensis 0 → 1 (Anthrachinone im Latex; für Hund/Katze giftig). HP004 bleibt `edible:true` (das Gel): `gsIstEssbar` (`!!edible`) zählt dadurch NICHT anders.
+- HP201/HP390/HP391/HP409 Tradescantia 0 → 1 (Saft reizt die Haut; HP027/HP450 stehen auf 1).
+- HP175/HP297/HP298 Pelargonium 0 → 1 (HP175 trug „Nicht giftig“; für Hund/Katze leicht giftig; HP540 Edelgeranie ist 1).
+- HP304 Tagetes 0 → 1 (leicht giftig für Hund/Katze, Haut; aus Wissen, die ASPCA-Seite nicht abgerufen).
+- HP223/HP306 Knollenbegonie 0 → 2 (Oxalate; HP223 trug selbst „Oxalsäure – nicht essen“).
+- HP178 Chrysantheme 0 → 2 (Pyrethrine).
+- **Namen:** HP035 „Wandelröschen“ → „Drillingsblume“ (es ist Bougainvillea spectabilis). HP415 „Echter Lantana“ → „Wandelröschen Lantana“ (tox 3 unverändert): wer „Wandelröschen“ sagt, meint die stark giftige Lantana, nicht die Bougainvillea. **Ohne Klammer**, weil das letzte Wort eines Namens mit Klammer für die Gift-Gegenprobe nicht zählt (`sensor_check` Lina 15b wurde rot, als der Name „Wandelröschen (Lantana)“ hiess).
+- FD1206–FD1209 Bidens: Familie Dipsaceae → Asteraceae.
+- `data/plants.v1.js?v=10`, Prüfsumme in `robust_check`.
+
+**Nicht enthalten, Fernando-Fragen:** Rudbeckia hirta K065/W391 (keine Quelle für eine Einstufung; die Zeilen sind unverändert); Allium-Einträge HP234/K114/K202 (essbar, tox 0, ASPCA toxisch für Hund/Katze — Skala); Jasminum (HP459 tox 1 gegen die Officinale-Einträge tox 0, ASPCA = ungiftig, eine Angleichung wäre nach unten).
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl unverändert 3'308 / 4'509.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson; alle Einstufungen aus eigenem Wissen (ASPCA-Seite nicht abgerufen); render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
+### 2026-12-02 (lg) - v33.95: Arten-Daten 4 — 69 neue gekaufte Pflanzen für Balkon, Kübel und Beet
+
+**Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Paket 4 der Reihe (nach (le), (lf)). Kein Server, keine Migration, keine Edge-Function.
+
+**Gebaut:**
+- `data/plants.v1.js`: 69 neue Einträge (HP540–HP610 ohne HP573 und HP575; je `src:'ergaenzung-2026-12'`, nie essbar, `toxic` = `tox > 0`, keine Lux-Felder, keine Verwechsler-Platzhalter). Kategorie bei allen `hauspflanze`, keine neue Kategorie. Keine Sorten als eigene Einträge (die Zuckerhutfichte HP573 und die Beetrose HP611 sind weggelassen; Rosen kommen mit dem Rosenpaket).
+- **Einzige Bestandsänderung:** FD1106 „Leinkraut“ (Linaria cymbalaria) ist dieselbe Art wie das Zimbelkraut: Name „Zimbelkraut (Mauer-Leinkraut)“, lat Cymbalaria muralis, Familie Plantaginaceae, Habitat und Text ergänzt, tox unverändert 0, Id bleibt. HP575 wird nicht als zweiter Eintrag aufgenommen.
+- Namen, die mit dem Bestand kollidierten, aufgelöst (Bergenie ohne „Elefantenohr“ — der Bestand führt zwei GIFTIGE Alocasia so —, Purpur-Fetthenne, Garten-Verbene, Kerzen-Palmlilie, Purpur-Zistrose, Felsen-Steinkraut, Neubelgien-Aster, Oshima-Segge, Drillingsblume für Bougainvillea glabra).
+- `data/plants.v1.js?v=9`, Prüfsumme in `robust_check`, alle festen Artenzahl-Texte auf 3'308 / 4'509.
+
+**Alle neuen Arten mit Giftstufe ≥ 2 (11 von 69):**
+
+| Id | Name | Binomen | Stufe | Grund (aus Wissen, nicht belegt) |
+|---|---|---|---|---|
+| HP545 | Vanilleblume | Heliotropium arborescens | 2 | Pyrrolizidinalkaloide |
+| HP551 | Becherprimel (Primula obconica) | Primula obconica | 2 | Primin (Kontaktallergie) |
+| HP556 | Eisbegonie | Begonia semperflorens | 2 | Oxalate |
+| HP560 | Dipladenia | Mandevilla sanderi | 2 | Milchsaft |
+| HP565 | Schmucklilie (Agapanthus) | Agapanthus africanus | 2 | Saponine |
+| HP577 | Gartenchrysantheme | Chrysanthemum x morifolium | 2 | Pyrethrine, Kontaktallergie |
+| HP581 | Edelpfingstrose (Paeonia lactiflora) | Paeonia lactiflora | 2 | Paeonol u. a. |
+| HP582 | Strauchpfingstrose | Paeonia suffruticosa | 2 | Paeonol u. a. |
+| HP583 | Blaublatt-Funkie (Hosta sieboldiana) | Hosta sieboldiana | 2 | Saponine |
+| HP597 | Sonnenbraut (Helenium) | Helenium autumnale | 2 | Sesquiterpenlactone |
+| HP604 | Riesenlauch (Allium giganteum) | Allium giganteum | 2 | Schwefelverbindungen (Blutarmut bei Hund/Katze) |
+
+Stufe 1: 21 Arten, Stufe 0: 37. Keine neue Art mit Stufe ≥ 3. Wo die Giftwirkung nicht belegt ist (HP564/568/580/587/588/589/593/595/602/603), steht „Giftwirkung nicht belegt; vorsorglich leicht giftig eingestuft“ im Warntext.
+
+**Die Fachleser-Funde (drei Leser, 02.12.2026):** bearbeitet bis auf — absichtlich so, weil: HP545 Familie bleibt Boraginaceae (der Bestand führt sie so); HP541 Calibrachoa tox 1 gegen Petunie tox 0 im Bestand bleibt (sichere Richtung); HP544/HP548 tragen den Hybriden-Hinweis nur im Text. Die Bestandsangleichung (HP156 Yucca u. a., HP035/HP415 Namen) ist eine eigene Scheibe (v33.96).
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl vorher 3'239 / 4'440, nachher 3'308 / 4'509.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson (Giftstufen und Pflege aus eigenem Wissen und den Suchtreffern der Leser, aspca.org selbst nicht abrufbar); Lux-Werte bewusst keine; die Anzeige der neuen Arten nicht von Hand im Browser angesehen; render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
 
 ### 2026-12-02 (lf) - v33.94: Arten-Daten 2+3 — 103 neue gekaufte Pflanzen (Zimmer, Sukkulenten, Kakteen, Orchideen, Fleischfresser, Farne)
 
@@ -19204,9 +20060,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.104` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.94) · SW-Cache `gs-v33.104` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.104` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.102) · SW-Cache `gs-v33.104` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'143 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Bump auf v33.104; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'440 Einträge / 3'239 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
+- **Frontend:** `index.html` **108'415 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.104, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **631 Einträge** — mit dem Parser gezählt (08.12.2026, v33.104); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.84).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
@@ -19236,6 +20092,8 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 | **Budget von `plan-iterate`** | 8000 Ausgabe-Token gegen 10000/14000 beim Erzeuger; ein grösserer Plan wird bei jeder Iteration abgeschnitten (die App sagt es seit der Gesamtprüfung ehrlich). Erst nur lesend die Plangrössen und das Tempo eines echten Aufrufs messen. | brett:2026-11-16-cfcd · (je) |
 | ~~Drei Branches tragen v33.59 — die Reihenfolge steht auf dem Brett~~ **Überholt (24.11.2026):** die Merge-Reihe führt seither die Koordinator-Sitzung; `ccr-dce5a17c-2xzhvi` ist auf `main` nachgezogen (v33.67, v33.68), das Lockfile trägt ESLint (brett:2026-11-11-7a6c geschlossen). Der Text darunter ist der Stand vom 11.11.: | Die Sicherheitsreparatur (`ccr-5e705a36-jveaak`, PR #327), PR #324 (`claude/restore-banner-nur-bei-bedarf`) und `ccr-dce5a17c-2xzhvi` tragen dieselbe Nummer. Die Antwort `2026-11-11-1d9f` (Sitzung `claude/leitstand-kw46`, liegt nur auf deren Branch) nennt als Fernandos Entscheidung: die Sicherheitsreparatur zuerst (behält v33.59), danach #324 als v33.60, dann `ccr-dce5a17c-2xzhvi` als v33.61 — und dass jene Sitzung den Merge und die Schritte aus §30b übernimmt. **Diese Sitzung hat das nur gelesen, nicht von Fernando gehört:** sie mergt nicht und wendet nichts an. Den PR für diesen Branch hat jene Sitzung angelegt (#327, 11.11.2026 14:42 UTC); was hier danach gepusht wird, nimmt er mit. Die Reihe nennt dort inzwischen fünf Plätze (v33.59 #327 · v33.60 #324 · v33.61 `ccr-dce5a17c-2xzhvi` · v33.62 #326 · v33.63 `claude/scan-fotos-signiert`), und `claude/zahlungsweg-nachgemessen-011L7G` trägt ebenfalls schon v33.60 (Frage `2026-11-11-23d2` auf jenem Branch). Ein Merge von `ccr-dce5a17c-2xzhvi` bricht ohne Nacharbeit das Lockfile (brett:2026-11-11-7a6c). Im Text kollidiert mit #324 nur der Kopf von `GS_RELEASES`. Dringlichkeit: der Branch der Reparatur beschreibt Lücken, die live offen sind, bis er gemergt und angewandt ist. | brett:2026-11-11-699a · (je) |
 | **Eine geplante Routine ohne Repo-Zugang ans Repo und ans Brett anschliessen?** | Sie schreibt ihre Übergaben ausserhalb des Repos — ein zweiter Wissenskanal, den keine Sitzung hier sieht. Welche Aufgabe es ist und was ihr fehlt, ging direkt an Fernando (nicht in dieses öffentliche Repo). Im Auftrag der Aufgabe bräuchte es `node scripts/austausch.mjs holen` am Anfang und Einträge am Ende. Nicht verändert. | brett:2026-11-11-669d · (jd) |
+| **Soll „Aus meiner Artenliste entfernen“ auch die Zeile der Art in `user_species` (Cloud) löschen?** (S1) | Seit S1 nimmt der Knopf eine eigene Art aus beiden Ablagen auf dem Gerät; die Zeile, die ein Scan ab 95 % in `user_species` schreibt, bleibt — die App liest sie nirgends und kann sie nicht löschen (laut Repo nur INSERT und SELECT, keine DELETE-Policy). Löschen hiesse: eine Migration. Dazu aus S2: soll „Scan löschen“ im Verlauf auch den älteren KI-Steckbrief derselben Art nehmen? | brett:2026-12-08-4b7b |
+| **Drei Entscheidungen zu eigenen Arten** (S1-Nachlese) | (1) Leitet Wikipedia auf einen anderen Titel weiter oder ist der Name eine Begriffsklärung, steht kein Text da — das Bild dieses Artikels aber weiter (WK-3, gehört zu S3). (2) Den englischen Kurztext bei Pilzen ganz weglassen? (WK-7). (3) Eine eigene Art mit stehen gebliebener KI-Warnung (Stufe 0, „Keinesfalls essen — tödlich giftig“) unter „Giftige“ und im Filter mitzählen? (R3) | brett:2026-12-08-9fc3 |
 | **Dürfen die 123 Branches `claude/lucid-cerf-*` gelöscht werden, sobald sie gesichtet sind?** | Nie gemergt, ohne PR (07.06.–23.09.2026); `weekly-cleanup.yml` erfasst sie nicht. Sie tragen Reparaturen, von denen niemand weiss, ob `main` sie hat. Löschen ist nicht umkehrbar. | brett:2026-11-11-90db · (jd) |
 | **„Teilen → GreenScan" in der APK auf einem Telefon ansehen** (v33.56) | Hier läuft kein Android. `apk_check` fährt die Rechnung (`Geteilt.java`), die Filter im gebauten Paket und die Seite gegen ein echtes Fach in Java — nicht das Teilen-Menü eines Telefons, nicht, ob eine Galerie oder Cloud-App `ClipData` oder nur `EXTRA_STREAM` schickt, und nicht, ob das Schliessen eines hängenden Stroms den Lesevorgang auf einem Gerät weckt. | `docs/FUER-FERNANDO.md` §28 · (ja) |
 | **„Teilen → GreenScan" auf einem Telefon ansehen** (v33.55) | Hier läuft kein Android, und green-scan.ch ist nicht erreichbar. `offline_check` fährt den echten multipart-POST durch den echten Worker — nicht das Teilen-Menü eines Telefons, nicht, wann Chrome die geänderte `manifest.json` in die installierte App übernimmt (am schnellsten: neu installieren), und nicht, was Cloudflare/Netlify auf `POST /teilen` antworten (der Prüfserver wendet die `_redirects`-Regel an wie der Hoster; ob beide eine 303-Regel auch für POST anwenden, ist von hier aus nicht nachgeprüft). | `docs/FUER-FERNANDO.md` §27 · (iz) |
