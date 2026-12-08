@@ -170,7 +170,7 @@ public class Fahrer {
   static void z(String k, String v) { out.append(k).append('\\t').append(v == null ? "NULL" : v).append('\\n'); }
   public static void main(String[] a) throws Exception {
     String[] pfade = { "/", "", "/?source=app", "/index.html",
-      "/data/plants.v1.js?v=11", "/assets/leaflet.css", "/icons/icon-192.png?v=2",
+      "/data/plants.v1.js?v=13", "/assets/leaflet.css", "/icons/icon-192.png?v=2",
       "/gibtsnicht.js", "/x#anker",
       "/../_headers", "/..%2f_headers", "/%2e%2e/x", "/%252e%252e/x",
       "/a/../../b", "/a\\\\b", "//index.html" };
@@ -221,7 +221,7 @@ public class Fahrer {
 
   const erwartetN = {
     'N:/': 'index.html', 'N:': 'index.html', 'N:/?source=app': 'index.html',
-    'N:/index.html': 'index.html', 'N:/data/plants.v1.js?v=11': 'data/plants.v1.js',
+    'N:/index.html': 'index.html', 'N:/data/plants.v1.js?v=13': 'data/plants.v1.js',
     'N:/assets/leaflet.css': 'assets/leaflet.css', 'N:/icons/icon-192.png?v=2': 'icons/icon-192.png',
     'N:/gibtsnicht.js': 'gibtsnicht.js', 'N:/x#anker': 'x', 'N://index.html': 'index.html',
   };
