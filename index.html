@@ -81871,12 +81871,14 @@ window.GS_RELEASES = [
   {
     v: 'v33.95', date: '02.12.2026',
       headline: 'Der Abgleich zwischen deinen Geräten fragt erst, ob sich etwas geändert hat — und lädt nur dann alles',
-      summary: 'SPEICHER-V2 Scheibe 5. Alle zwei Minuten holte die App bisher deine ganzen Pflanzen, Gärten und Einstellungen aus der Cloud, auch wenn sich nichts geändert hatte. Jetzt fragt sie zuerst drei kleine Zeitstempel und lädt nur, was sich geändert hat; spätestens alle 15 Minuten (plus höchstens zwei) liest sie trotzdem alles, solange die App offen ist und Empfang hat. Dazu: eine gespeicherte Sprache wird nicht bei jedem Abgleich neu eingestellt (das löste jedes Mal einen eigenen Upload aus), und ein kurzer Serverfehler nimmt Admins die Admin-Ansicht nicht mehr weg.',
-      user_summary: 'Weniger Datenverkehr im Hintergrund: der Abgleich zwischen deinen Geräten lädt nur noch, was sich geändert hat.',
+      summary: 'SPEICHER-V2 Scheibe 5. Alle zwei Minuten holte die App bisher deine ganzen Pflanzen, Gärten und Einstellungen aus der Cloud, auch wenn sich nichts geändert hatte. Jetzt fragt sie zuerst drei kleine Zeitstempel und lädt nur, was sich geändert hat; spätestens alle 15 Minuten (plus höchstens zwei) liest sie trotzdem alles, solange die App offen ist und Empfang hat. Dazu: eine gespeicherte Sprache wird nicht bei jedem Abgleich neu eingestellt (das löste jedes Mal einen eigenen Upload aus), und ein kurzer Serverfehler nimmt Admins die Admin-Ansicht nicht mehr weg. Ausserdem: der zweite Ernte-Weg (gsGardenSync) schickte jede von Hand eingetragene Ernte mit dem Namen „?“ in die Cloud und jede Ernte aus einem Abgleich noch einmal zurück — er nennt sie jetzt beim Namen und sendet nur noch neue Einträge. Die Warn-Meldung trug weisse Schrift mit 4,07:1 (jetzt 5,72:1); der Kontrast-Prüfstand hatte den Toast der App beim Start abgehängt und sah ihn deshalb nie.',
+      user_summary: 'Weniger Datenverkehr im Hintergrund: der Abgleich zwischen deinen Geräten lädt nur noch, was sich geändert hat. Dazu behält eine Ernte ihren Namen.',
       user_items: [
         {emoji:'📶', bold:'Weniger Daten:', text:' alle zwei Minuten fragt die App nur noch kurz nach, ob sich etwas geändert hat — statt jedes Mal alles zu laden.'},
         {emoji:'🔄', bold:'Trotzdem aktuell:', text:' was du auf einem anderen Gerät änderst, kommt wie bisher an; spätestens nach einer Viertelstunde liest die App ohnehin alles.'},
-        {emoji:'🌍', bold:'Ohne Sprach-Meldung:', text:' die Meldung „Sprache: Deutsch“ erscheint nicht mehr bei jedem Abgleich.'},
+        {emoji:'🌍', bold:'Ohne Sprach-Meldung:', text:' beim Öffnen der App und bei jedem Abgleich erscheint nicht mehr „Sprache: Deutsch“ — nur noch, wenn sich deine Sprache wirklich ändert.'},
+        {emoji:'🧺', bold:'Ernte behält ihren Namen:', text:' eine Ernte, die du einträgst, kam auf deinem zweiten Gerät als „?“ an. Das ist behoben; Ernten, die schon als „?“ gespeichert sind, musst du leider neu benennen.'},
+        {emoji:'⚠️', bold:'Warnungen besser lesbar:', text:' die orange Warn-Meldung oben am Bildschirm ist dunkler, die weisse Schrift darauf klarer.'},
       ]
   },
   {

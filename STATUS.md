@@ -59,7 +59,35 @@ setzt ihn) · M1 (Uhr zurück) · Schlüssel-Memo im Kontowechsel · M5 (Protoko
 Fehler nur bei genau einem · `_stFehler` nicht in `_neben` · `i < 1` · `(!_moeglich && !_blobFaellig)` · ohne Sichtbarkeits-Riegel ·
 Glocken-Merker beim Abmelden · Frist 15,5 bzw. 14,5 min; dazu die Basis `b3f4fa0` mit dem neuen Prüfstand.
 
-**Offen:** brett:2026-12-02-e4cb, brett:2026-12-02-f159, brett:2026-12-02-8891, brett:2026-12-02-f537, brett:2026-12-02-2c1e, brett:2026-12-02-76c7, brett:2026-12-02-848b
+**CI-Nachlauf (08.12.2026, am Kopf `1dc701a`; CI zu #370 vom 02.12.: 48 Prüfstände, 2 rot):**
+- **`sync_check` (20i) „garden_harvests ×6 in einem ruhigen Takt“** — kein Fehler des ruhigen Abgleichs, sondern der ZWEITE Ernte-Schreiber
+  (`gsGardenSync`): ein Haken auf `gs_ernte_log` reihte bei JEDEM Schreiben des Logs einen Upsert des obersten Eintrags ein (Entprellung
+  1,5 s, dazu ein 30-s-Takt) — auch wenn ein Abgleich das Log schrieb. Unter Last fiel das Abarbeiten in ein Messfenster. Dahinter lag ein
+  echter Fehler, vorbestehend und auf `main`: `pushHarvest` las `plant || species_name || '?'`, das Log schreibt `pflanze` — **jede von Hand
+  gespeicherte Ernte ging als „?“ hinaus, und der Upsert überschrieb den Namen in der Cloud.** Live, nur lesend, nur Zählungen (08.12.2026):
+  `garden_harvests` 4 Zeilen, 2 mit `species_name = '?'` (1 Konto, 04.–06.06.2026). Behoben: Name aus `pflanze`, Einheit über
+  `gsErnteUnitDb` („Stück“ verletzte den CHECK), nur Felder, die der Eintrag trägt (ein `null` leerte die Spalte), ohne Namen nichts; der
+  Haken sendet nur einen NEUEN obersten Eintrag und nichts, solange ein Abgleich einspielt (`_gsSyncPullInProgress` bzw. ein Zähler in
+  `pullAll`, das nicht unter der Sperre läuft); `pullAll` bildet die Ernte mit `pflanze` und Notiz ab. Neuer Fall **H15l** ((29): Takt,
+  Anmeldung, `pullAll`, von Hand, Löschen, „?“); im H15-Block steht der 30-s-Takt von `gsGardenSync` still und `gs_garden_sync_queue` wird
+  geräumt. `sync_check` 37 Fragen, 0 rot.
+- **`contrast_check` „4,35:1 market DIV.gs-toast-body“** — der Prüfstand räumte beim Start jedes Element mit „toast“ im Namen ab; die App
+  hält ihren einen Toast in `_gsToastEl`, also blieb nach dem Start-Toast („Sprache: Deutsch“, bis v33.94 bei jedem Start) jeder spätere
+  Toast des Laufs unsichtbar. R2-P-1 schafft den Start-Toast ab — damit wurde der Toast des Markt-Tabs sichtbar, mitten im Einblenden.
+  Die Warn-Fläche `rgba(191,86,0,.92)` trug weisse Schrift mit 4,07:1 (Unterzeile 3,51:1, auf Weiss gerechnet); jetzt
+  `rgba(160,68,0,.95)`: 5,72:1 bzw. 4,82:1. Der Prüfstand hängt den Toast nicht mehr ab, blendet Toasts während Tabs und Fenstern per
+  Stil aus und misst am Ende jedes Modus jeden Typ gezielt (ohne Typ, success, error, warning, info, warn; einzeilig und mit Unterzeile;
+  gemessen und auf Weiss gerechnet). Kleinste Werte hell 4,79 (gemessen) / 4,83 (gerechnet), dunkel 5,55 / 4,83.
+- **Gegenproben** (je in einer Kopie, Baum danach sauber): S1 alter Name · S2 Einheit roh · S3 Felder als `null` · S4 Haken ohne Pull-Sperre ·
+  S5 Haken ohne den Zähler von `pullAll` · S6 Haken sendet auch einen alten obersten Eintrag · S7 „?“ geht hinaus · S8 `pullAll` ohne
+  `pflanze` · S9 `pullAll` ohne Notiz · K1 alte Warn-Farbe · K2 Info-Fläche zu hell · K3 alter Prüfstand gegen die App von `main` („hängt
+  nicht im Dokument“) · K4 neuer Prüfstand gegen die App von `main` (3,49:1) · K5 ohne Ausblenden fällt ein halb eingeblendeter
+  Markt-Toast in die Tab-Messung (1,88:1) · K5b mit Ausblenden nicht.
+- Eine zweite Sitzung hatte dieselben zwei Ursachen unabhängig gemessen und lokal behoben; ihr Push kam nicht an, ihre Fassung liegt
+  nicht im Repo. Übernommen sind aus ihrer Meldung nur die Befunde (Ursache (20i), „der erste Toast darf nicht abgehängt werden“), der
+  Code hier ist eigens gebaut und gemessen. Ihre Scheibe 5b (Plan-Karte, abgelehnte Neben-Listen) ist NICHT enthalten.
+
+**Offen:** brett:2026-12-02-e4cb, brett:2026-12-02-f159, brett:2026-12-02-8891, brett:2026-12-02-f537, brett:2026-12-02-2c1e, brett:2026-12-02-76c7, brett:2026-12-02-848b, brett:2026-12-08-c443, brett:2026-12-08-9290
 **Nicht geprüft:** ein echter Server (PostgREST-Stempel in Live-Schreibweise nur nachgebildet), ein echtes zweites Gerät, Safari/Firefox,
 die Android-Hülle (Sichtbarkeit und `online` dort), Hintergrund-Tabs mit gedrosselten Zeitgebern; ob die 15 min für die Nutzer passen.
 

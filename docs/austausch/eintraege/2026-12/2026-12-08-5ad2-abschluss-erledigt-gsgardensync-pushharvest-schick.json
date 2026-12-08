@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-08-5ad2",
+  "art": "abschluss",
+  "datum": "2026-12-08",
+  "zeit": "12:56:29",
+  "von": "sitzung/ki-arbeit",
+  "stand": "v33.95",
+  "titel": "erledigt: gsGardenSync.pushHarvest schickte jede von Hand gespeicherte Ernte als „?“ in die Cloud und ueberschrieb dort ihren Namen; jede Ernte aus einem Abgle…",
+  "ergebnis": "erledigt",
+  "wohin": "v33.95",
+  "geschwister": "gesucht: die vier push-Funktionen von gsGardenSync (pushHarvest, pushPlanting, pushDiary, pushGarden) und jeder Schreiber von gs_ernte_log (grep \"'gs_ernte_log'\": sieben Schreibstellen). pushHarvest und der Haken sind umgestellt, pullAll bildet mit pflanze und Notiz ab; die drei anderen push-Funktionen haben dieselbe Bauform und stehen als brett:2026-12-08-9290, die zwei verdorbenen Live-Zeilen als brett:2026-12-08-c443.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-08-7862"
+    }
+  ]
+}

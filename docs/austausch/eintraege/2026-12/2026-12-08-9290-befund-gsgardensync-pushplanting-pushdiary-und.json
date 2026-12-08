@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-08-9290",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "12:55:14",
+  "von": "sitzung/ki-arbeit",
+  "stand": "v33.95",
+  "titel": "gsGardenSync: pushPlanting, pushDiary und pushGarden haben dieselbe Bauform wie der Ernte-Fund — ein Ersatzname „?“ und null fuer jedes Feld, das der Eintrag nicht traegt",
+  "vorschlag": "Entweder den zweiten Schreiber fuer diese drei Tabellen entfernen (die Blobs sichern dieselben Daten) oder ihn wie pushHarvest bauen: nur getragene Felder, kein Ersatzname.",
+  "beleg": [
+    "Quelltext (08.12.2026): pushPlanting baut species_name: pl.plantName || pl.species_name || '?' und notes/position/harvested_at als null; pushDiary und pushGarden setzen fehlende Felder ebenfalls auf null; alle gehen als Upsert mit merge-duplicates hinaus. NICHT gemessen, ob es heute etwas ueberschreibt: laut Kommentar von v30.96 tragen diese Eintraege keine uuid-Ids, die Vorgaenge scheitern dauerhaft und werden verworfen (gardens, garden_plantings, garden_diary hatten damals 0 Zeilen). Sobald ein Eintrag eine uuid traegt, gilt dasselbe wie bei der Ernte."
+  ],
+  "stichworte": [
+    "gsgardensync",
+    "zwei-schreiber",
+    "upsert"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "species_name: pl.plantName || pl.species_name || '?'"
+    }
+  ]
+}
