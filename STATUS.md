@@ -30,8 +30,9 @@ Danach `node scripts/_bump.js --von v33.99 --nach v33.99 --basis origin/claude/a
   Nach dem Neuladen fand die Suche sie nicht mehr.
 - Brett e3ad: `gs_user_species_db` stand in keiner Speicherliste. Die Steckbriefe aus den Scans von A blieben nach dem Abmelden auf
   dem Gerät und in der laufenden Sitzung in der Artenliste, auch für B.
-- `toxInfo(sp.tox || 0)` in der Trefferliste und beim Eingrenzen machte aus einer Art ohne Giftstufe ein grünes ✅. Alle 4'514
-  Einträge der Liste tragen eine Zahl; betroffen waren nur Arten ausserhalb der Liste (Community-Arten, eigene Einträge).
+- `toxInfo(sp.tox || 0)` in der Trefferliste und beim Eingrenzen machte aus einer Art ohne Giftstufe ein grünes ✅. Alle
+  Einträge der Liste tragen eine Zahl (4'509 nach der Entdopplung der App, 4'514 in der Datei; auf v33.99 4'532 bzw. 4'537);
+  betroffen waren nur Arten ausserhalb der Liste (Community-Arten, eigene Einträge).
 - Das Quiz zog Fragen und falsche Antworten aus der ganzen Liste. Eine Art ohne Zahl ergab „Stufe 0 – Ungiftig“ als richtige
   Antwort (`correct.tox || 0`), und das Üben zog falsche Antworten mit `DB[Zufall]` ohne jede Prüfung.
 
@@ -58,7 +59,8 @@ Danach `node scripts/_bump.js --von v33.99 --nach v33.99 --basis origin/claude/a
   `_gsLinaGiftGenannt` und die Gift-Gegenprobe sind unberührt.
 - Voller Gerätespeicher: `_gsEigeneArtMerken` hält die neue Art bis zum Neuladen in der Liste, je mit ihrem Konto; der Lader
   nimmt sie bei jedem Lauf wieder auf. Ohne Anmeldung sagt der Satz jetzt „nicht gespeichert“ statt „gespeichert“.
-- Die Zahlen der Suche zählen eigene Arten mit („4'512 Einträge“ bei drei eigenen): sie stehen in der Liste und werden gefunden.
+- Die Zahlen der Suche zählen eigene Arten mit (auf v33.99 „4'535 Einträge“ bei drei eigenen, `scan_check` S2-1): sie stehen in
+  der Liste und werden gefunden.
 - Löschen im Scan-Verlauf (ein Eintrag oder „Alle Scans löschen“): die Artenliste folgt dem Speicher sofort, das Löschen wird für
   den Abgleich vorgemerkt (`markDirty('state')`, wie jeder Schreiber eines STATE_KEYS), und die Sitzung vergisst die Art
   (`_gsEigeneArtVergessen`) — sonst nahm der nächste Lauf eine ungespeicherte wieder auf. Ein KI-Steckbrief derselben Art
@@ -110,11 +112,19 @@ Filter-Teil von S2-3 mass zuerst nichts: er setzte `currentFilter = 'all'`, die 
 als Kategorie — `_gsPassCat` gab für jede Art false. Gefunden hat es GP39, die grün blieb; jetzt mit Gegenrichtung (ein
 geprüfter, essbarer und ungiftiger Eintrag muss durch beide Filter).
 
+**Nachgemessen auf v33.99** (Koordinator: „Nachmessen NACH dem Bump“): auf `ff5bce2`, den Daten von Arten-Daten 5 (4'532
+Einträge). Der Merge von main `2c44e01` (#375) ändert keine Datei. statik 10/0 · austausch 17/0 · robust 38/0 · storage A–E je 0 ·
+data ohne Fehler · i18n 23 ok · sync 26/0 · backup 17/0 · quiz 28/0 (mit SQL) · speicher 30/0 · nutzersicht 17/0 · scan 168/0
+(S2-1: 4'535 Einträge bei drei eigenen) · save 29/0 · offline 49/0 · sensor 86/0 (Lina 15b, 20, 21, 21b–d) · sicherheit 231/0.
+Orakel gegen Arten-Daten 5 (`d321a17`, dieselben Daten), ohne Zeitfelder verglichen: das Gift-Orakel über alle 3'334 Namen in sieben
+Formen, Sprachen, Gegensatz, Vorlagen, Garten und Korpus sind identisch; das Kreuzprodukt (5'480 Fälle × 7 giftige Namen, 38'360
+Zellen) warnt auf beiden 20'734-mal, „nur p5“ 0, „nur Kopf“ 0; reine Ablehnung 0/0, M1 über 3'022 harmlose Namen 0/0.
+
 **Offen:** brett:2026-11-19-e3ad — die übrigen sieben Schlüssel ohne Speicherliste; S1 (Belege statt KI-Text) und S3 (Bilder in
 Listen, wartet auf Fernando) aus demselben Auftrag stehen in `docs/HAUPTFUNKTIONEN.md` (Suche 13).
 **Nicht geprüft:** ein echtes Telefon, ein echter Anmelde-Abgleich mit Server (hier ohne Netz) und wie viele eigene Arten heute auf
 den Geräten liegen. Der Altbestand vor v33.59 wird jetzt gesiebt; was der Eingang verwirft, bleibt im Speicher liegen und wird nicht
-gelöscht. Die SQL-Hälfte von `quiz_check` lief ohne lokales Postgres nicht (S2 fasst kein SQL an).
+gelöscht.
 
 ### 2026-12-08 (li) - v33.98: Arten-Daten 5 — 23 neue Ziergehölze, Hecken und Kletterer; die Jungfernrebe heisst richtig
 
