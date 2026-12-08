@@ -111,6 +111,8 @@ if [ "$SCHNELL" != "schnell" ]; then
   TAILN=14 run einstellungen node scripts/einstellungen_check.js
   run offline      node scripts/offline_check.js
   run sensor       node scripts/sensor_check.js
+  run stimme      node scripts/stimme_check.js
+  run stimme_browser node scripts/stimme_browser_check.js
 fi
 echo "##### FERTIG — $N Pruefstaende · rot: $ROT · nicht pruefbar: $WARN"
 [ "$ROT" = 0 ]
