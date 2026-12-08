@@ -291,6 +291,17 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Scan von eben (…):“. Eine Art, die der Scan selbst als Verwechslung nennt (Bärlauch bei der Herbstzeitlose: Artenliste und
     Alternativen des Scans), zählt dabei nicht als andere Art; dann sagt die Zeile „Dein Scan von eben (Herbstzeitlose) kann mit
     Bärlauch verwechselt werden:“ (`scan_check` SL8–SL14).
+20b. ✅ Lese-Prüfung des Koordinators zu #384 (v33.105 + v33.106; `scan_check` SL15–SL20, A0-1 erweitert; SL2/SL3/SL4/SL7/SL13
+    nachgezogen) — **Fünf Lücken in der Sicherheitslinie von Scheibe A und A1b.** (B1) Über „🌿 Lina fragen“ schaltete die gescannte
+    Art im Treffer den Ort-Rückfall ab: „Kann ich die Beeren im Hinterhof essen?“ (Eibe im Hinterhof) blieb still. Jetzt läuft die
+    Gegenprobe zuerst mit der Frage allein, die Art des Scans kommt in einem zweiten Durchgang dazu (`_gsLinaScanBezugWarnung`), mit
+    der Zeile „Bezogen auf deinen Scan (…):“ (F4). (B2) Der Scan-Chat sagte „Essbar: ja“, wenn die Liste die Art essbar führt und die
+    KI warnt; jetzt „nicht zusagen“ mit beiden Angaben. (B3) Die SCAN-Zeile siebte Warnungen der KI mit dem Sieb der Artenliste und
+    verlor „Kein Verzehr! Tödlich giftig.“; jetzt nur `gsWarnungLeer`. (B4) Nach einem geladenen Gespräch galt dessen letzte Frage als
+    „Frage davor“; jetzt zählt nur eine mit `zeit` nach dem Scan. (B5) Ein schwaches „Ja, das geht.“ warnte im Scan-Chat, über Lina
+    nicht; jetzt 21 von 21 auf beiden Wegen. Dazu Freitext der KI ohne Marken (`_gsScanKiText`, F7), ein Ergebnis ohne Namen fragt
+    ehrlich (K1), und der Deckel der SCAN-Zeile wuchs mit ihrem Kopf (900 → 960). 14 Gegenproben, jede einzeln rot; neun weitere
+    Funde stehen auf dem Brett (2026-12-08-4a0d).
 
 ## Offen — Suche
 

@@ -486,3 +486,21 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   darin WARTET, fragt danach noch einmal, wer angemeldet ist: oeffnet die naechste Person Lina
   innerhalb der Wartezeit, ist das gefundene Feld IHRES (`gsScanZuLina`, `scan_check` SL5). Die
   Zeile stand im Code, aber kein Fall mass sie — gefunden beim Lesen der eigenen Warteschleife.
+- **08.12.2026 (Lese-Pruefung #384)** Eine Art MEHR im Treffer kann eine Warnung WEGNEHMEN. Der
+  Ort-Rueckfall der Gift-Gegenprobe gilt nur, wenn die Frage keine Art nennt (`treffer.zahl`); mit der
+  gescannten Art im Treffer fiel er weg, und „Kann ich die Beeren im Hinterhof essen?“ (Eibe im
+  Hinterhof) blieb nach „🌿 Lina fragen“ still. Was nur hinzufuegen soll, laeuft als zweiter Durchgang
+  NACH der Basis, nie als erweiterter erster (`_gsLinaScanBezugWarnung`, `scan_check` SL15).
+- **08.12.2026 (Lese-Pruefung #384)** Ein Sieb fuer die Artenliste ist keines fuer Fremdtext.
+  `_gsWarnungEcht` verwirft die Praefix-Entwarnungen der LISTE („Keine bekannten Risiken“) und warf
+  damit auch „Kein Verzehr! Toedlich giftig.“ der KI weg. Fuer Text aus fremder Hand gilt nur
+  `gsWarnungLeer`, die exakte Entwarnung (`scan_check` SL16).
+- **08.12.2026 (Lese-Pruefung #384)** Ein Deckel, der den Kopf mitzaehlt, schrumpft, wenn der Kopf
+  waechst. Der Kopf der SCAN-Zeile wurde um 60 Zeichen laenger (F7), und der letzte Hinweis der
+  Pruefung fiel weg — gefunden hat es ein ALTER Fall (SL2), nicht der neue. Wer festen Text vor eine
+  gedeckelte Zeile setzt, hebt den Deckel um genau diese Laenge (`GS_LINA_SCAN_MAX` 900 → 960).
+- **08.12.2026 (Lese-Pruefung #384)** Eine Nachricht aus einem geladenen Gespraech hat keine Zeit.
+  „Die Frage davor“ war die vorletzte im Verlauf — nach dem Laden eine von gestern („Wie ernte ich
+  Brennnessel?“), und sie hielt die Warnung zum Scan von eben still. Jetzt traegt jede gesendete
+  Frage `zeit`, und es zaehlt nur eine nach dem Scan (`scan_check` SL17; dass eine Frage NACH dem
+  Scan weiter zaehlt, misst SL12 — SL17 allein blieb ohne den Stempel gruen).
