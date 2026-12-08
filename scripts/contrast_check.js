@@ -523,6 +523,40 @@ async function medianFarben(leser, pngBuffer, punkte) {
         if (dm) { dm.style.display = 'flex'; dm.classList.add('open'); }
         return mc;
       }],
+      // S1 (08.12.2026): das Detail einer EIGENEN Art. Die Beispieldaten haben keine — der Fall legt eine an (Ablage der
+      // bestaetigten Scans, mit der Person der Sitzung), stellt die Auskunft von Wikipedia in den Zwischenspeicher (der
+      // Pruefstand bricht jede Anfrage ab; sonst stuende nur „nicht erreichbar“ da), oeffnet das Detail, wartet auf den
+      // Kurztext und klappt die aelteren KI-Angaben auf. Gemessen wird, was S1 dort zeichnet: „📒 Belege“ (Scan, Gattung,
+      // Wikipedia-Text mit Nachweis), „Hinweis der KI · nicht geprüft:“, die KI-Angaben und „Aus meiner Artenliste entfernen“.
+      // Danach geht die Art aus Speicher und Liste; das Fenster bleibt stehen, wie es gezeichnet wurde.
+      ['artendetail-eigen', async () => {
+        if (typeof openDetail !== 'function' || typeof gsEigeneArtenLaden !== 'function' || typeof gsBelegWikiZeigen !== 'function') return 0;
+        const wer = (typeof _gsPersonJetzt === 'function') ? _gsPersonJetzt() : null;
+        if (!wer) throw new Error('artendetail-eigen: niemand angemeldet — der Fall stellt seinen Zustand nicht her');
+        const lat = 'Allium kontrastum', id = 'SCAN_kontrast-eigen', seite = 'https://en.wikipedia.org/wiki/Allium_kontrastum';
+        const vorher = localStorage.getItem('gs_confirmed_species');
+        localStorage.setItem('gs_confirmed_species', JSON.stringify([{ id, uid: wer, name: 'Kontrast-Lauch', lat, fam: 'Amaryllidaceae', cat: 'kraut',
+          tox: 2, warning: 'Reizt die Haut.', lookalike: 'Maiglöckchen', desc: 'Ein älterer Text einer KI.', uses: 'Würze', season: 'Mai',
+          scannedAt: '2026-12-01T10:00:00Z', sourceScan: { confidence: 97, original_name: 'Kontrast-Lauch' } }]));
+        gsEigeneArtenLaden('kontrast');
+        _wCache[lat] = 'none';
+        _wMeta[lat] = { seite, datei: null, info: { zustand: 'text', bin: lat, bild: null, titel: lat, seite,
+          text: 'Allium kontrastum is a perennial herb of the onion genus.' } };
+        openDetail(id);
+        await gsBelegWikiZeigen(id, lat);
+        const mc = document.getElementById('modal-content');
+        if (!mc) throw new Error('artendetail-eigen: kein #modal-content');
+        const d = mc.querySelector('details.gs-ki-alt');
+        if (d) d.open = true;
+        const tx = mc.textContent;
+        if (!d || !/Belege/.test(tx) || !/onion genus/.test(tx) || !/CC BY-SA/.test(tx) || !/Gattung Allium/.test(tx) || !/nicht geprüft:/.test(tx) || !/Aus meiner Artenliste entfernen/.test(tx))
+          throw new Error('artendetail-eigen: Belege, Gattung, Wikipedia-Text, Nachweis, Hinweis der KI, KI-Angaben oder „Entfernen“ fehlen — der Fall stellt seinen Zustand nicht her');
+        if (vorher === null) localStorage.removeItem('gs_confirmed_species'); else localStorage.setItem('gs_confirmed_species', vorher);
+        gsEigeneArtenLaden('kontrast');
+        const dm = document.getElementById('detail-modal');
+        if (dm) { dm.style.display = 'flex'; dm.classList.add('open'); }
+        return mc;
+      }],
       // v33.55: die Vorschau eines geteilten Fotos. Sie ist ein dynamischer
       // Dialog (kein Oeffner mit openModal), der automatische Durchgang sieht
       // sie also nie. Zwei Fotos, damit auch die Hinweiszeile dasteht.

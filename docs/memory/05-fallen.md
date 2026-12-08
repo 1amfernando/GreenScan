@@ -460,3 +460,20 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Ein Filter-Fall mit `'all'` mass nichts (`_gsPassCat` gab fuer jede Art false) und war gruen;
   gefunden, weil die Gegenprobe gruen blieb. Wer „der Filter nimmt X nicht“ prueft, prueft im
   selben Fall „der Filter nimmt Y“.
+- **08.12.2026 (Wikipedia, S1, v33.100)** Ein zweiter Speicher fuer dieselbe Antwort neben dem ersten
+  gibt nach dem Leeren des ersten eine ALTE Auskunft weiter. Die erste Fassung merkte den
+  Kurztext in `_wInfo`, das Bild weiter in `_wCache`; die Bild-Faelle leeren `_wCache` und
+  stellen danach eine andere Antwort. Die Auskunft liegt jetzt in `_wMeta[lat].info` und gilt
+  nur, solange `_wCache[lat]` steht (`scan_check` S1-5, Gegenprobe G10). Gefunden beim Lesen
+  der bestehenden Faelle — wer einen Zwischenspeicher teilt, sucht zuerst, wer ihn leert.
+- **08.12.2026 (Artenliste, S1, v33.100)** Ein KI-Steckbrief „aus dem Wissen des Modells“ ist keine
+  Angabe der Art, auch wenn er wie eine aussieht: er stand in Detail, Volltextsuche und
+  „Heilpflanzen“. Gespeichert wird, was der Scan BELEGT (`_gsBelegAusScan`); was eine KI
+  schrieb, steht in `ki_alt` und nur zugeklappt da (`scan_check` S1-1, S1-3).
+- **08.12.2026 (Lesefunde zu S1, v33.100)** Ein Praefix ist keine Entwarnung, und eine Zaehlung
+  ist keine Abwesenheit. `_gsEigeneArt` klappte jede Warnung zu, die mit „Kein…“ beginnt
+  („Keinesfalls essen — tödlich giftig“); jetzt nur die EXAKTE Liste `gsWarnungLeer`. Und
+  „keine davon als giftig geführt“ stimmte fuer 18 Gattungen nicht, weil `gsIstGiftig` erst ab
+  Stufe 2 zaehlt — der Satz nennt Stufe 1, sonst nur die Zahl. Der Fall dazu rechnet mit einem
+  EIGENEN Mass (Stufe ab 1 oder toxic) ueber jede Gattung; der alte prüfte nur Allium, also nur
+  den Ja-Zweig (`scan_check` S1-3, S1-4).
