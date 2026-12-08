@@ -282,6 +282,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 > Dazu 11 (Pflanzen-Vorschläge, SU9, v33.76) und 12 (kurze Wortstücke, SU10, v33.80).
 > Dazu 13 (eigene Arten nach dem Neuladen, S2-1–S2-14, Auftrag Fernando vom 08.12.2026, v33.99).
 > Dazu 14 (Belege statt KI-Steckbrief, S1-1–S1-8, derselbe Auftrag, v33.100).
+> Dazu 15 (Nachlese zu 13 und 14, NL-1–NL-14, Nummer folgt beim Einreihen).
 
 1. ✅ v33.61 (dazu: die Kategorie-Einträge im Menü warfen einen Fehler; das ✕ im Suchfeld nahm
    den Filter weg und liess den Knopf markiert) — **Filter und Suchtext schliessen sich aus.** `gsFilter` löscht `searchText`; es gibt nur
@@ -343,6 +344,24 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Nachtrag nach den Lesefunden (F1, F2, WK-1): eine Warnung, die mit „Kein…“ beginnt, bleibt oben (nur eine exakte Entwarnung
     wandert, `gsWarnungLeer`); der Gattungssatz sagt nie „keine davon giftig“ (Stufe 1 genannt, sonst nur die Zahl); ein Rumpf von
     Wikipedia, der nie endet, hält das nächste Öffnen nicht mehr fest.
+
+15. ✅ Nachlese zu 13 und 14 (`scan_check` NL-1–NL-14, Lesefunde des Koordinators zu #377; Nummer folgt beim Einreihen) —
+    **Der Abgleich baute die Artenliste alle 2 min um, auch ohne jede Änderung,** und verwarf dabei die Trefferliste: „weitere laden“
+    verschwand und brachte nichts. Jetzt vergleicht `gsEigeneArtenLaden` zuerst (`_gsEigeneArtenSig`) und rechnet ohne eigene Einträge
+    gar nicht; hat sich die Liste geändert, rechnet „weitere laden“ die Suche neu. Dazu: eine eigene Art mit der Warnung der KI bleibt
+    neben einer Community-Art stehen (die hat keine Stufe); ein „giftig“ der KI ohne Stufe bleibt eine Warnung; ein Favorit unter der
+    Kennung einer abgelösten eigenen Art führt zum ablösenden Eintrag (`_gsArtUmleitung`); der Scan-Chat sagt der KI
+    „Giftstufe: nicht geprüft“ statt „0/5“; der Scan-Verlauf öffnet eine eigene Art; Offline-Chat und Menü-Suche sagen
+    „nicht geprüft“; `_gsArtZuPflanze`, `gsIsSpeciesKnown` und der Planer nehmen nur Einträge der Liste; „constructor“ und „__proto__“
+    sind Namen; drei Längen-Speicher mehr in `_gsArtenListeNeu`; unter „📒 Belege“ steht die Warnung der KI („Die KI nannte
+    Giftstufe N von 5 — nicht geprüft.“), nie ihre Entwarnung, und ein „essbar“ der KI wird nicht mehr aufbewahrt. 25 Gegenproben,
+    jede einzeln rot.
+    **Dazu die Lesefunde zu S1 und die Reste der Nachprüfung** (NL-15–NL-19, S1-3/S1-4 erweitert): Wikipedia spricht nur, wenn der
+    Titel der Antwort genau das Binomen ist — mit dem Satz, dass der Text der Art gilt, die die KI nannte, nicht dem Fund, mit
+    Lizenz-Link und Quelle; eine späte Antwort trifft nur ihren Kasten. Der Gattungssatz zählt „Gattung sp.“ und alte Doppelnamen nicht
+    als Art und nennt die Stufe eines Eintrags zur ganzen Gattung; nennt die KI nur die Gattung, sagt er das. Entfernen nennt die Kopie
+    im Konto und nimmt den Favoriten mit; das Scan-Ergebnis speichert keine Art der Liste als eigene und führt zum Steckbrief. Eine
+    KI-Warnung mit „Keinesfalls …“ oder auf Englisch gilt auch beim Sammeln, für die Rezepte und im Üben. 27 + 15 Gegenproben.
 
 ## Offen — Home
 

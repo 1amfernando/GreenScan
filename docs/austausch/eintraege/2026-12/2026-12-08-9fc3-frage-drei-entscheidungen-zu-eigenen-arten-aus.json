@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-08-9fc3",
+  "art": "frage",
+  "datum": "2026-12-08",
+  "zeit": "17:33:14",
+  "von": "sitzung/lokal/nachlese-s3",
+  "stand": "v33.100",
+  "titel": "Drei Entscheidungen zu eigenen Arten aus der S1-Nachlese: (1) Bild eines anderen Artikels, (2) Wikipedia bei Pilzen, (3) eine KI-Warnung unter „Giftige“",
+  "an": "fernando",
+  "haengt_daran": "(1) Leitet Wikipedia auf einen anderen Titel weiter oder ist der Name eine Begriffsklärung, zeigt die App keinen Text — das Bild dieses Artikels erscheint aber weiter (Lesefund WK-3; gehört zu S3, echte Bilder). Weglassen oder mit Satz zeigen? (2) Unter „📒 Belege“ steht bei einer eigenen Art der englische Kurztext, auch bei Pilzen, wo er Essbarkeit nennen kann (WK-7) — dort ganz weglassen? Heute steht darüber: „beschreibt die Art, die die KI genannt hat — nicht deinen Fund … nicht geprüft“. (3) Eine eigene Art, deren KI-Warnung stehen bleibt (z. B. Stufe 0 und „Keinesfalls essen — tödlich giftig“), zählt nicht unter „Giftige“ und nicht im Filter „Giftig“ (R3) — als „giftig laut KI, nicht geprüft“ mitzählen?",
+  "stichworte": [
+    "eigene-arten",
+    "wikipedia",
+    "giftig"
+  ]
+}
