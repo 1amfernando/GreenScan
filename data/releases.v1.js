@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.77', date: '24.11.2026',
+      headline: 'Ein Register für alles, was zwischen deinen Geräten reist',
+      summary: 'Dritte Scheibe aus „Speicher, Abgleich, Verdrahtung“. Jeder Schlüssel des Gerätespeichers, der im Abgleich zwischen zwei Geräten reist, steht jetzt genau einmal in einem Register (51 Einträge): in welcher Cloud-Zeile er reist, welche Regel zwischen zwei Geräten gilt, ob er beim Abmelden geht oder bleibt, und sein Deckel. Zwei bisher von Hand gepflegte Listen lesen daraus. Beim Eintragen fielen zwei Lücken auf: die Filterwahl des Kalenders sowie Geräte und Sensor-Regeln lagen im Cloud-Backup und kamen beim Wiederherstellen nie zurück. Am Abgleich selbst ändert sich sonst nichts; ein neuer Prüfstandsfall hält Hinweg, Rückweg, Backup und Abmelde-Listen gegen das Register.',
+      user_summary: 'Stellst du deine Daten aus dem Cloud-Backup wieder her, kommen jetzt auch deine Filterwahl im Kalender, deine Geräte und deine Sensor-Regeln zurück. Der Rest ist Vorarbeit unter der Haube, damit beim Gerätewechsel nichts mehr vergessen wird.',
+      user_items: [
+        {emoji:'📅', bold:'Kalender-Filter im Backup:', text:' deine Wahl, was der Kalender zeigt, kam beim Wiederherstellen aus dem Cloud-Backup nicht zurück. Jetzt schon.'},
+        {emoji:'🌡️', bold:'Geräte im Backup:', text:' deine Geräte und Sensor-Regeln lagen im Cloud-Backup, wurden beim Wiederherstellen aber nicht zurückgeholt. Jetzt kommen sie mit — nur dort, wo auf dem Gerät noch nichts steht.'},
+        {emoji:'🧭', bold:'Unter der Haube:', text:' alles, was zwischen deinen Geräten abgeglichen wird, steht an einer Stelle — vergisst jemand einen Teil, fällt es sofort auf, statt erst beim nächsten Gerätewechsel.'}
+      ]
+    },
+  {
     v: 'v33.76', date: '24.11.2026',
       headline: 'Pflanze anlegen auch mit Tippfehlern — und mit der Giftstufe der Art',
       summary: 'Suche 11: die Vorschläge unter „Art / Name“ rechnen wie die Artensuche (Umlaute, Vertipper, Synonyme) und schlagen nur Namen vor — im Fliesstext nennen sich Verwechsler gegenseitig, „maigl“ hätte den Bärlauch vorgeschlagen; „giftig“ fragt wie der Filter an der Art und nennt die Stufe der Skala (58 Einträge mehr gewarnt, keiner weniger).',
