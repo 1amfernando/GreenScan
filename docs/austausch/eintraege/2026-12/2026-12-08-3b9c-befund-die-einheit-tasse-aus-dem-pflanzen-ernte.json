@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-08-3b9c",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "14:16:29",
+  "von": "sitzung/ki-arbeit",
+  "stand": "v33.95",
+  "titel": "Die Einheit „Tasse“ aus dem Pflanzen-Ernteformular wird zu „kg“: 2 Tassen stehen als 2 kg in Liste, Jahresauswertung und Cloud",
+  "vorschlag": "Die Option entfernen oder als ml umrechnen und das sagen — nie still eine andere Einheit schreiben.",
+  "beleg": [
+    "Gegenpruefung zu Scheibe 5 (08.12.2026), gelesen und ausgefuehrt: #harvest-unit bietet <option value=\"tasse\">Tasse</option>; gsErnteUnitDb kennt g, kg, stk, bund, ml, l und faellt fuer alles andere auf kg zurueck. Vorbestehend, vom Diff nicht beruehrt."
+  ],
+  "stichworte": [
+    "ernte",
+    "einheit"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "if (x==='stück'||x==='stueck'||x==='stk'||x==='stk.') return 'stk';"
+    }
+  ]
+}

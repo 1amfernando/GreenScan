@@ -81871,13 +81871,13 @@ window.GS_RELEASES = [
   {
     v: 'v33.95', date: '02.12.2026',
       headline: 'Der Abgleich zwischen deinen Geräten fragt erst, ob sich etwas geändert hat — und lädt nur dann alles',
-      summary: 'SPEICHER-V2 Scheibe 5. Alle zwei Minuten holte die App bisher deine ganzen Pflanzen, Gärten und Einstellungen aus der Cloud, auch wenn sich nichts geändert hatte. Jetzt fragt sie zuerst drei kleine Zeitstempel und lädt nur, was sich geändert hat; spätestens alle 15 Minuten (plus höchstens zwei) liest sie trotzdem alles, solange die App offen ist und Empfang hat. Dazu: eine gespeicherte Sprache wird nicht bei jedem Abgleich neu eingestellt (das löste jedes Mal einen eigenen Upload aus), und ein kurzer Serverfehler nimmt Admins die Admin-Ansicht nicht mehr weg. Ausserdem: der zweite Ernte-Weg (gsGardenSync) schickte jede von Hand eingetragene Ernte mit dem Namen „?“ in die Cloud und jede Ernte aus einem Abgleich noch einmal zurück — er nennt sie jetzt beim Namen und sendet nur noch neue Einträge. Die Warn-Meldung trug weisse Schrift mit 4,07:1 (jetzt 5,72:1); der Kontrast-Prüfstand hatte den Toast der App beim Start abgehängt und sah ihn deshalb nie.',
+      summary: 'SPEICHER-V2 Scheibe 5. Alle zwei Minuten holte die App bisher deine ganzen Pflanzen, Gärten und Einstellungen aus der Cloud, auch wenn sich nichts geändert hatte. Jetzt fragt sie zuerst drei kleine Zeitstempel und lädt nur, was sich geändert hat; spätestens alle 15 Minuten (plus höchstens zwei) liest sie trotzdem alles, solange die App offen ist und Empfang hat. Dazu: eine gespeicherte Sprache wird nicht bei jedem Abgleich neu eingestellt (das löste jedes Mal einen eigenen Upload aus), und ein kurzer Serverfehler nimmt Admins die Admin-Ansicht nicht mehr weg. Ausserdem: ein zweiter Ernte-Weg (gsGardenSync) schickte jede von Hand eingetragene Ernte mit dem Namen „?“ in die Cloud und bei jedem Abgleich den obersten Eintrag des Ernte-Logs noch einmal zurück. Er ist entfernt: eine Ernte geht nur noch über den Hauptweg hinaus, und der überschreibt eine Zeile, die schon da ist, statt daran hängen zu bleiben. Ein Name, den dieses Gerät kennt, wird nicht mehr durch ein „?“ aus der Cloud ersetzt. Die Warn-Meldung trug weisse Schrift mit 4,07:1 (jetzt 5,72:1); der Kontrast-Prüfstand hatte den Toast der App beim Start abgehängt und sah ihn deshalb nie.',
       user_summary: 'Weniger Datenverkehr im Hintergrund: der Abgleich zwischen deinen Geräten lädt nur noch, was sich geändert hat. Dazu behält eine Ernte ihren Namen.',
       user_items: [
         {emoji:'📶', bold:'Weniger Daten:', text:' alle zwei Minuten fragt die App nur noch kurz nach, ob sich etwas geändert hat — statt jedes Mal alles zu laden.'},
         {emoji:'🔄', bold:'Trotzdem aktuell:', text:' was du auf einem anderen Gerät änderst, kommt wie bisher an; spätestens nach einer Viertelstunde liest die App ohnehin alles.'},
         {emoji:'🌍', bold:'Ohne Sprach-Meldung:', text:' beim Öffnen der App und bei jedem Abgleich erscheint nicht mehr „Sprache: Deutsch“ — nur noch, wenn sich deine Sprache wirklich ändert.'},
-        {emoji:'🧺', bold:'Ernte behält ihren Namen:', text:' eine Ernte, die du einträgst, kam auf deinem zweiten Gerät als „?“ an. Das ist behoben; Ernten, die schon als „?“ gespeichert sind, musst du leider neu benennen.'},
+        {emoji:'🧺', bold:'Ernte behält ihren Namen:', text:' eine Ernte, die du einträgst, kam auf deinem zweiten Gerät als „?“ an. Das ist behoben. Ernten, die schon als „?“ gespeichert sind, bleiben so — du kannst sie löschen und neu eintragen.'},
         {emoji:'⚠️', bold:'Warnungen besser lesbar:', text:' die orange Warn-Meldung oben am Bildschirm ist dunkler, die weisse Schrift darauf klarer.'},
       ]
   },
@@ -91295,11 +91295,22 @@ async function gsSyncUserDataOnLogin(anlass){
       if (_gsAbgleichFremd(_person0, _sitz0)) return;
       _gsNebenMerk('ernte', !!(gh && !gh.error), _nl0);
       if (gh && !gh.error && Array.isArray(gh.data)) {
+        // Scheibe 5: ein „?“ (oder ein leerer Name) aus der Cloud ersetzt keinen Namen, den dieses Geraet kennt.
+        // Der abgeschaltete zweite Ernte-Weg schrieb „?“ ueber den Namen; ein Geraet mit aelterem Stand tut es
+        // noch, bis es aktualisiert ist — und bei gleicher id gewinnt hier sonst die Cloud.
+        var _nameLokal = {};
+        try {
+          (JSON.parse(localStorage.getItem('gs_ernte_log') || '[]') || []).forEach(function(e){
+            if (e && e.id != null && e.pflanze && String(e.pflanze).trim() !== '?') _nameLokal[String(e.id)] = e.pflanze;
+          });
+        } catch(_){}
         var mapped = gh.data.map(function(row){
+          var _nm = row.species_name || '';
+          if ((!_nm || String(_nm).trim() === '?') && _nameLokal[String(row.id)]) _nm = _nameLokal[String(row.id)];
           return {
             id: row.id,
             ts: row.ts,
-            pflanze: row.species_name || '',
+            pflanze: _nm,
             emoji: _gsEmoji(row.emoji, '🧺'),   // v33.59
             menge: Number(row.menge) || 0,
             unit: row.unit || 'kg',
@@ -91787,9 +91798,16 @@ window.gsCloudSync = (function(){
           // v29.07: unit IMMER auf DB-CHECK-Enum normalisieren (Chokepoint für ALLE pushHarvestAdd-Caller).
           var _hrow = Object.assign({user_id: _uid()}, op.row);
           try { if (typeof gsErnteUnitDb === 'function') _hrow.unit = gsErnteUnitDb(_hrow.unit); } catch(_){}
-          var r = await sbFetch('/rest/v1/garden_harvests', {
+          // Scheibe 5: als Upsert auf die id (Primaerschluessel). Bis hierher war es ein nacktes INSERT — und
+          // daneben schrieb gsGardenSync dieselbe Zeile per Upsert (ein Haken auf gs_ernte_log). Kam dessen
+          // Upsert zuerst an, scheiterte dieses INSERT an der Dublette (23505) — bei JEDEM Versuch: der Vorgang
+          // blieb fuer immer in der Warteschlange („Abgleich klemmt“), und Ziel, Preis, Bewertung und Wetter der
+          // Ernte kamen nie in der Cloud an. Der zweite Schreiber ist abgeschaltet; der Upsert laesst einen
+          // schon haengenden Vorgang beim naechsten Lauf durch und macht die Reihenfolge gleichgueltig
+          // (sync_check H15l (e)).
+          var r = await sbFetch('/rest/v1/garden_harvests?on_conflict=id', {
             method:'POST',
-            headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
+            headers:{'Content-Type':'application/json','Prefer':'return=minimal,resolution=merge-duplicates'},
             body: JSON.stringify(_hrow)
           });
           return !!(r && !r.error);
@@ -104860,6 +104878,9 @@ if (typeof window.gsGoBack !== 'function') {
       if (_gsPersonAnders(_wer)) { _syncing = false; setStatus(''); return; }
       var op = q[i];
       var err = null;
+      // Scheibe 5: Ernte-Vorgaenge des abgeschalteten zweiten Wegs, die noch von frueher warten, gehen nicht
+      // mehr hinaus — sie truegen „?“ als Namen und null fuer die uebrigen Felder in die Cloud.
+      if (op && op.table === 'garden_harvests') { dropOp(op, 'zweiter Ernte-Weg abgeschaltet'); dropped++; continue; }
       try {
         if (op.action === 'upsert') {
           var r = await supaPost(op.table, [op.row]);
@@ -104951,9 +104972,6 @@ if (typeof window.gsGoBack !== 'function') {
     catch(_){ return []; }
   }
 
-  // Scheibe 5: > 0, solange pullAll das Ernte-Log aus der Cloud einspielt — der Haken auf gs_ernte_log
-  // (installHooks) sendet dann nichts zurueck. pullAll laeuft NICHT unter _gsPullSperre.
-  var _ernteAusCloud = 0;
   async function pullAll() {
     if (!loggedIn() || !isOnline()) return;
     setStatus('⬇️ Laden…');
@@ -104980,8 +104998,7 @@ if (typeof window.gsGoBack !== 'function') {
           return { id: r.id, ts: r.ts, pflanze: r.species_name || '', plant: r.species_name, menge: r.menge, unit: r.unit, garden_id: r.garden_id, emoji: r.emoji, planting_id: r.planting_id, notes: r.notes || null };
         });
         var mergedLog = _gsMergeById(_gsReadArr('gs_ernte_log'), remoteLog, 1000);
-        _ernteAusCloud++;
-        try { _gsListeEinspielen('gs_ernte_log', mergedLog); } finally { _ernteAusCloud--; }
+        _gsListeEinspielen('gs_ernte_log', mergedLog);
       }
       // Gardens — v31.05: mergen statt ersetzen (kein ts, Sortierung bleibt wie geliefert).
       var g = await supaGet('gardens', 'select=*&is_archived=eq.false&order=created_at.asc');
@@ -105022,32 +105039,20 @@ if (typeof window.gsGoBack !== 'function') {
     if (!loggedIn() || !id) return;
     enqueue({ action: 'delete', table: 'garden_diary', id: id });
   }
-  // Scheibe 5 (CI-Nachlauf zu #370, Brett eea8): der ZWEITE Ernte-Schreiber neben gsCloudSync harvest_add.
-  // Drei Dinge, alle gemessen (sync_check H15l):
-  //  · der NAME. Das Ernte-Log schreibt `pflanze`; gelesen wurde `plant || species_name || '?'`. Jede von Hand
-  //    gespeicherte Ernte ging deshalb als „?“ hinaus, und der Upsert (merge-duplicates) schrieb das UEBER den
-  //    Namen, den der Hauptweg gerade gesetzt hatte. Live gemessen am 08.12.2026 (nur lesend): 2 von 4 Zeilen
-  //    in garden_harvests heissen „?“. Ohne Namen wird nichts gesendet — ein erfundener Name ist schlechter
-  //    als keiner, und ein „?“ aus der Cloud geht nicht wieder hinauf.
-  //  · die EINHEIT geht durch gsErnteUnitDb wie im Hauptweg („Stück“ verletzt den CHECK der Tabelle).
-  //  · nur Felder, die der Eintrag TRAEGT. Ein `garden_id: null` im Upsert leert die Spalte, die der Hauptweg
-  //    oder ein anderes Geraet gefuellt hat; was der Eintrag nicht kennt, bleibt in der Zeile, wie es ist.
-  function pushHarvest(entry) {
-    if (!loggedIn() || !entry || entry.id == null) return;
-    var u = uid(); if (!u) return;
-    var name = entry.pflanze || entry.plant || entry.species_name;
-    if (!name || String(name).trim() === '?') return;
-    var unit = entry.unit || 'kg';
-    try { if (typeof gsErnteUnitDb === 'function') unit = gsErnteUnitDb(unit); } catch(_){}
-    var row = {
-      id: entry.id, user_id: u, ts: entry.ts || new Date().toISOString(),
-      species_name: String(name), menge: entry.menge || 0, unit: unit
-    };
-    ['emoji', 'garden_id', 'planting_id', 'notes'].forEach(function(k){
-      if (entry[k] != null && entry[k] !== '') row[k] = entry[k];
-    });
-    enqueue({ action: 'upsert', table: 'garden_harvests', row: row });
-  }
+  // Scheibe 5 (CI-Nachlauf zu #370, STATUS (ki)): hier stand pushHarvest — der ZWEITE Schreiber auf
+  // garden_harvests neben gsCloudSync.pushHarvestAdd. Er ist ersatzlos weg. Jede Stelle, die eine Ernte anlegt
+  // (gsErnteAdd, gsHarvestSubmit, die Altbestand-Uebernahme), ruft den Hauptweg selbst; der zweite Weg hing an
+  // einem Haken auf gs_ernte_log und war nie mehr als eine Dublette davon — mit vier gemessenen Folgen:
+  //  · er las `plant || species_name || '?'`, das Log schreibt `pflanze`: jede von Hand gespeicherte Ernte ging
+  //    als „?“ hinaus, und der Upsert schrieb das UEBER den Namen des Hauptwegs (live, nur lesend gemessen am
+  //    08.12.2026: 2 von 4 Zeilen heissen „?“);
+  //  · er sendete bei JEDEM Schreiben des Logs den obersten Eintrag, auch wenn ein Abgleich es schrieb
+  //    (CI zu #370: „garden_harvests ×6“ in einem ruhigen Takt), und mit `null` fuer jedes Feld, das der
+  //    Eintrag nicht trug — das leerte die Spalte;
+  //  · kam sein Upsert VOR dem INSERT des Hauptwegs an, klemmte dessen Warteschlange fuer immer (23505);
+  //  · eine ohne Empfang angelegte und wieder geloeschte Ernte legte er nach dem Loeschen neu an (er kannte
+  //    kein Loeschen).
+  // Ein Schreiber je Zeile (CLAUDE.md §3.3). Was noch von frueher in der Warteschlange liegt, verwirft flushQueue.
   function pushGarden(garden) {
     if (!loggedIn()) return;
     var u = uid(); if (!u) return;
@@ -105106,37 +105111,7 @@ if (typeof window.gsGoBack !== 'function') {
       };
       window.saveGardenData._syncHook = true;
     }
-    // Ernte (harvest) — hook setItem on the ernte log key
-    try { void window.localStorage.length; } catch (_gsLsErr) { return; } /* v33.58 · P1-11 */
-    var _origSetItem = localStorage.setItem.bind(localStorage);
-    if (!localStorage.setItem._gsErnteHook) {
-      localStorage.setItem = function(k, v) {
-        // Scheibe 5: gesendet wird nur ein NEUER oberster Eintrag, den die Person gerade angelegt hat.
-        //  · Was ein Abgleich hier hineinschreibt, KOMMT aus der Cloud (pullAll: _ernteAusCloud; der Abgleich
-        //    der Anmeldung und der Takt: _gsSyncPullInProgress). Bis v33.94 ging der oberste Eintrag jedes
-        //    Abgleichs als Upsert zurueck — sechs Schreibvorgaenge in einem Lauf des Prueffalls (20i), und
-        //    bei einer Ernte aus pullAll ohne ihre Notiz.
-        //  · Stand der oberste Eintrag schon im Log (Loeschen eines anderen, Umsortieren), ist nichts neu:
-        //    ein Upsert haette eine Ernte wieder angelegt, die ein anderes Geraet geloescht hat.
-        var _vorher = null;
-        if (k === 'gs_ernte_log') { try { _vorher = localStorage.getItem(k); } catch(_){} }
-        var r = _origSetItem(k, v);
-        if (k === 'gs_ernte_log') {
-          try {
-            if (_ernteAusCloud > 0 || window._gsSyncPullInProgress === true) return r;
-            var arr = JSON.parse(v || '[]');
-            var _neu = Array.isArray(arr) ? arr[0] : null;
-            if (!_neu || _neu.id == null) return r;
-            var _alt = [];
-            try { _alt = JSON.parse(_vorher || '[]'); } catch(_){ _alt = []; }
-            if (Array.isArray(_alt) && _alt.some(function(e){ return e && String(e.id) === String(_neu.id); })) return r;
-            pushHarvest(_neu);
-          } catch(e){}
-        }
-        return r;
-      };
-      localStorage.setItem._gsErnteHook = true;
-    }
+    // Ernte: KEIN Haken mehr auf gs_ernte_log (Scheibe 5, siehe den Kommentar an der Stelle von pushHarvest).
   }
 
   // ── Public API ───────────────────────────────────────────────────────
@@ -105144,7 +105119,6 @@ if (typeof window.gsGoBack !== 'function') {
     pullAll: pullAll,
     flushQueue: flushQueue,
     pushDiary: pushDiary,
-    pushHarvest: pushHarvest,
     pushGarden: pushGarden,
     pushPlanting: pushPlanting,
     deleteDiary: deleteDiary,

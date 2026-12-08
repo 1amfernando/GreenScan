@@ -74,10 +74,11 @@ Tagebuch in `CLAUDE.md`.
    Schreib-Nein des Speichers, keine Ruhe mit ungesendetem Stand. Die
    Sperre zählt (`_gsPullSperre`), ein Lauf gehört einer Person UND Sitzung (`_gsSitzungNr`).
    Wer einen Blob schreibt — auch von Hand in der Datenbank —, setzt `updated_at`.
-   Und der zweite Ernte-Weg (`gsGardenSync`, Haken auf `gs_ernte_log`) sendet nur einen
-   neuen obersten Eintrag, nie während eines Abgleichs, mit dem Namen aus `pflanze` und nur
-   den Feldern, die der Eintrag trägt — ein `null` oder ein „?“ im Upsert überschreibt die
-   Cloud. *(CLAUDE.md §3.3; docs/SPEICHER-V2.md Scheibe 5; `sync_check` H15, H15g, H15l)*
+   Und eine Ernte hat EINEN Schreiber in die Cloud (`gsCloudSync.pushHarvestAdd`, Upsert auf
+   `id`); der zweite Weg (`gsGardenSync`, Haken auf `gs_ernte_log`) ist entfernt — er schrieb
+   „?“ über den Namen und sendete bei jedem Abgleich. Kein Haken auf einen Speicher-Schlüssel,
+   der bei jedem Schreiben sendet; kein `null` und kein Ersatzname in einem Upsert.
+   *(CLAUDE.md §3.3; docs/SPEICHER-V2.md Scheibe 5; `sync_check` H15, H15g, H15l)*
 
 5b. **Eine Antwort nach einem `await` gehört der Person, die gefragt hat.**
    `sbLogout` lädt nicht neu. Wer nach einem `await` zeichnet oder schreibt, merkt

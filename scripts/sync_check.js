@@ -1273,7 +1273,7 @@ const melde = (frage, ok, wie) => {
     const BLOB = { user_plants: 1, user_gardens: 1, user_app_state: 1 };
     const cloud = {};
     const anfragen = [];
-    let nr = 0, stoer = null, bremse = 0, serverUhr = false, haenger = null, prefsZeile = null, adminAntwort = false, profilZeile = null, ernteZeilen = null;
+    let nr = 0, stoer = null, bremse = 0, serverUhr = false, haenger = null, prefsZeile = null, adminAntwort = false, profilZeile = null, ernteZeilen = null, dublette = null;
     const stempel = () => '2026-11-21T08:' + String(10 + Math.floor((++nr) / 50)) + ':' + String(10 + (nr % 50)) + '.123456+00:00';
     // Ein Push: der Server OHNE eigene Uhr speichert das updated_at aus dem Rumpf (in der Schreibweise von PostgREST,
     // sechs Nachkommastellen, +00:00 statt Z); mit `serverUhr` stempelt er selbst — beides muss die App aushalten.
@@ -1288,7 +1288,8 @@ const melde = (frage, ok, wie) => {
       const tab = (p.match(/\/rest\/v1\/(?:rpc\/)?([A-Za-z_0-9]+)/) || [])[1] || p;
       const sel = decodeURIComponent((p.match(/[?&]select=([^&]*)/) || [])[1] || '');
       // Der Rumpf eines Ernte-Schreibvorgangs wird mitgeschrieben: (29) liest, WAS der zweite Ernte-Weg hinausschickt.
-      anfragen.push({ tab: tab, sel: sel, m: m, rumpf: (tab === 'garden_harvests' && m !== 'GET') ? String(opts.body || '') : undefined });
+      anfragen.push({ tab: tab, sel: sel, m: m, rumpf: (tab === 'garden_harvests' && m !== 'GET') ? String(opts.body || '') : undefined,
+        prefer: (tab === 'garden_harvests' && m !== 'GET') ? String((opts.headers || {}).Prefer || '') : undefined });
       if (bremse) await warte(bremse);
       if (haenger && haenger.passt(tab, sel, m)) { const h0 = haenger; h0.haengt = true; await h0.p; }
       if (stoer) { const r = stoer(tab, sel, m); if (r) return r; }
@@ -1301,6 +1302,8 @@ const melde = (frage, ok, wie) => {
       if (tab === 'is_admin_user') return adminAntwort === 503 ? { data: null, error: { message: 'HTTP 503', status: 503 }, status: 503 } : { data: adminAntwort, error: null, status: 200 };
       if (tab === 'profiles' && m === 'GET' && profilZeile) return { data: [JSON.parse(JSON.stringify(profilZeile))], error: null, status: 200 };
       if (tab === 'user_preferences' && m === 'GET' && prefsZeile) return { data: [JSON.parse(JSON.stringify(prefsZeile))], error: null, status: 200 };
+      if (tab === 'garden_harvests' && m === 'POST' && dublette && dublette(String(opts.body || ''), String((opts.headers || {}).Prefer || '')))
+        return { data: null, error: { message: 'duplicate key value violates unique constraint "garden_harvests_pkey"', code: '23505', status: 409 }, status: 409 };
       if (tab === 'garden_harvests' && m === 'GET' && ernteZeilen) return { data: JSON.parse(JSON.stringify(ernteZeilen)), error: null, status: 200 };
       // Eine Tagebuch-Zeile, die NUR in der Tabelle liegt (Schaedling, Duengung) — nicht im Pflanzen-Blob.
       if (tab === 'garden_diary' && m === 'GET') return { data: [{ id: 'row-pest', ts: '2026-11-20T10:00:00Z', text: 'Blattlaus an der Tomate', tag: 'pest' }], error: null, status: 200 };
@@ -1326,8 +1329,8 @@ const melde = (frage, ok, wie) => {
     // Die zwei Takte der App duerfen nicht in die Zaehlung laufen.
     try { clearInterval(window._gsConstPullInterval); clearInterval(window._gsAutoSyncInterval); } catch (_) {}
     // Und der 30-s-Takt von gsGardenSync auch nicht (CI zu #370, 02.12.2026: „(20i) garden_harvests ×6“ in einem ruhigen
-    // Takt). Er arbeitet gs_garden_sync_queue ab — NICHT gs_sync_queue, die hier schon geraeumt wurde. Bis v33.94 reihte
-    // der Haken auf gs_ernte_log bei jedem Abgleich mit einer Ernte-Zeile einen Upsert ein; das ist behoben und hat
+    // Takt). Er arbeitet gs_garden_sync_queue ab — NICHT gs_sync_queue, die hier schon geraeumt wurde. Vor Scheibe 5 reihte
+    // ein Haken auf gs_ernte_log bei jedem Abgleich mit einer Ernte-Zeile einen Upsert ein; der Haken ist weg und hat
     // seinen eigenen Fall ((29), H15l). Hier zaehlen nur die Abgleich-Anfragen.
     try { clearInterval(window._gsGartenSyncInterval); } catch (_) {}
     try { if (typeof _gsSetupConstantSync === 'function') { _gsSetupConstantSync(); clearInterval(window._gsConstPullInterval); } } catch (_) {}
@@ -2254,18 +2257,22 @@ const melde = (frage, ok, wie) => {
         await takt();
       }
 
-      // (29) Brett eea8 · der ZWEITE Ernte-Schreiber (gsGardenSync: ein Haken auf gs_ernte_log, Upsert nach 1,5 s).
-      // Gemessen am 08.12.2026: jede Ernte, die ein Abgleich einspielte, ging als Upsert zurueck; eine von Hand
-      // gespeicherte ging als „?“ hinaus (das Log schreibt `pflanze`, gelesen wurde `plant`) und ueberschrieb den Namen
-      // in der Cloud. Hier laeuft der echte Haken; gezaehlt wird, was die Attrappe an Schreibvorgaengen SIEHT.
+      // (29) STATUS (ki) · EIN Schreiber auf garden_harvests. Bis Scheibe 5 hing gsGardenSync einen Haken auf
+      // gs_ernte_log und schickte bei jedem Schreiben den obersten Eintrag als Upsert (1,5 s spaeter): nach jedem
+      // Abgleich ging der oberste Eintrag zurueck, eine von Hand gespeicherte Ernte als „?“ (das Log schreibt `pflanze`, gelesen wurde `plant`), und
+      // kam der Upsert vor dem INSERT des Hauptwegs an, klemmte dessen Warteschlange. Der zweite Weg ist weg; hier laeuft
+      // der echte Code, gezaehlt wird, was die Attrappe an Schreibvorgaengen SIEHT — ueber das GANZE Fenster (die Liste
+      // wird VOR dem Vorgang geleert, nicht danach: sonst wirft das Leeren ein Echo weg, das es zaehlen soll).
       {
         const out = {};
-        const ernte0 = localStorage.getItem('gs_ernte_log');
+        const ernte0 = localStorage.getItem('gs_ernte_log'), einheit0 = localStorage.getItem('gs_ernte_unit');
         const hoch = () => anfragen.filter(a => a.tab === 'garden_harvests' && a.m !== 'GET');
-        // 1,5 s Entprellung des Hakens, dann die Warteschlange wirklich abarbeiten (der 30-s-Takt steht hier still)
-        const ruhe = async () => { await warte(1800); try { await gsGardenSync.flushQueue(); } catch (_) {} await warte(200); };
-        const zeile0 = (z) => { try { return JSON.parse(z.rumpf)[0]; } catch (_) { return null; } };
-        localStorage.removeItem('gs_garden_sync_queue'); localStorage.removeItem('gs_ernte_log');
+        // 1,5 s war die Entprellung des zweiten Wegs, 0,5 s ist die des Hauptwegs (er laeuft in diesem Fenster von selbst);
+        // danach die Warteschlange des zweiten Wegs wirklich abarbeiten (sein 30-s-Takt steht hier still).
+        const ruhe = async () => { await warte(1900); try { await gsGardenSync.flushQueue(); } catch (_) {} await warte(250); };
+        const zeile0 = (z) => { try { const b = JSON.parse(z.rumpf); return Array.isArray(b) ? b[0] : b; } catch (_) { return null; } };
+        const wartend = () => { try { return (JSON.parse(localStorage.getItem('gs_sync_queue') || '[]') || []).filter(o => o && o.kind === 'harvest_add').length; } catch (_) { return -1; } };
+        localStorage.removeItem('gs_garden_sync_queue'); localStorage.removeItem('gs_sync_queue'); localStorage.removeItem('gs_ernte_log');
         try { window._gsErnteLog = []; } catch (_) {}
         const uidE = localStorage.getItem('gs_sb_uid');
         const cE = { id: '11111111-2222-4333-8444-555555555551', user_id: uidE, ts: '2026-11-20T09:00:00Z', species_name: 'Tomate', emoji: '🍅', menge: 3, unit: 'kg', garden_id: null, planting_id: null, notes: 'vom anderen Geraet' };
@@ -2273,56 +2280,97 @@ const melde = (frage, ok, wie) => {
         await takt();
         ernteZeilen = [cE];
         cloud.user_app_state = { data: Object.assign({}, (cloud.user_app_state || {}).data, { h15_ernte: 1 }), updated_at: stempel() };
-        const tA = await takt();
+        const tA = await takt();                       // takt() leert die Liste an seinem Anfang
         out.taktFragte = /(^| )garden_harvests( |$)/.test(tA.liste);
         out.taktDa = lies('gs_ernte_log').some(e => e && e.id === cE.id);
-        anfragen.length = 0; await ruhe();
+        await ruhe();
         out.taktEcho = hoch().length;
         // (b) im Abgleich der Anmeldung
         const cE2 = Object.assign({}, cE, { id: '11111111-2222-4333-8444-555555555552', ts: '2026-11-21T09:00:00Z', species_name: 'Gurke' });
         ernteZeilen = [cE2, cE];
-        await gsSyncUserDataOnLogin(); await warte(900);
+        anfragen.length = 0;
+        await gsSyncUserDataOnLogin(); await warte(300);
         out.loginDa = lies('gs_ernte_log').some(e => e && e.id === cE2.id);
-        anfragen.length = 0; await ruhe();
+        await ruhe();
         out.loginEcho = hoch().length;
-        // (c) in gsGardenSync.pullAll selbst — der laeuft NICHT unter der Pull-Sperre
+        // (c) in gsGardenSync.pullAll selbst — der laeuft nicht unter der Pull-Sperre
         const cE3 = Object.assign({}, cE, { id: '11111111-2222-4333-8444-555555555553', ts: '2026-11-22T09:00:00Z', species_name: 'Zucchini' });
         ernteZeilen = [cE3, cE2, cE];
-        out.sperreVorPull = window._gsSyncPullInProgress === true;
+        anfragen.length = 0;
         await gsGardenSync.pullAll();
         const e3 = lies('gs_ernte_log').find(e => e && e.id === cE3.id);
         out.pullDa = !!e3; out.pullName = e3 ? e3.pflanze : '(fehlt)'; out.pullNotiz = e3 ? e3.notes : '(fehlt)';
-        anfragen.length = 0; await ruhe();
+        await ruhe();
         out.pullEcho = hoch().length;
-        // (d) von HAND gespeichert — derselbe Eintrag und derselbe Schreibvorgang wie gsErnteSave (`pflanze`, Einheit „Stück“)
-        const hand = { id: '11111111-2222-4333-8444-555555555554', ts: new Date().toISOString(), pflanze: 'Bohne', emoji: '🫘', menge: 2, unit: 'Stück', notes: null,
-          destination: null, price_chf: null, buyer: null, quality_rating: null, weather: null };
-        const logD = lies('gs_ernte_log'); logD.unshift(hand);
+        // (d) von HAND, ueber das echte Formular und die echte Funktion (gsErnteAdd): genau EIN Schreibvorgang, mit dem Namen
+        try {
+          localStorage.setItem('gs_ernte_unit', 'Stück');   // Altbestand: die Einstellung trug frueher die Beschriftung
+          openErnteTracking(); await warte(250);
+          const fP = document.getElementById('ernte-pflanze'), fM = document.getElementById('ernte-menge');
+          out.formular = !!(fP && fM);
+          if (fP && fM) { fP.value = 'Bohne'; fM.value = '2'; }
+          anfragen.length = 0;
+          gsErnteAdd();
+          await ruhe();
+          const hz = hoch(), z = hz.length ? zeile0(hz[0]) : null;
+          out.handZahl = hz.length;
+          out.handName = z ? z.species_name : '(nicht gesendet)';
+          out.handEinheit = z ? z.unit : '(nicht gesendet)';
+          out.handLokal = (lies('gs_ernte_log')[0] || {}).pflanze || '(fehlt)';
+          out.handWartet = wartend();
+        } catch (e) { out.handFehler = String(e && e.message || e); }
+        try { closeModal('modal-recipe-detail'); } catch (_) {}
+        try { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); } catch (_) {}
+        // (e) die Zeile steht schon in der Cloud (der zweite Weg eines Geraets mit aelterem Stand war schneller): ein nacktes
+        // INSERT scheitert an der Dublette — bei jedem Versuch. Die Attrappe antwortet wie PostgREST: 409/23505 ohne
+        // merge-duplicates, 201 mit.
+        {
+          const idE = '11111111-2222-4333-8444-555555555555';
+          ernteZeilen = [Object.assign({}, cE, { id: idE, species_name: '?' })].concat(ernteZeilen);
+          const stoer0 = stoer;
+          stoer = (tab, sel, m) => null;
+          dublette = (rumpf, prefer) => { let b = null; try { b = JSON.parse(rumpf); } catch (_) {} const z1 = Array.isArray(b) ? b[0] : b;
+            return !!(z1 && ernteZeilen.some(x => x.id === z1.id) && !/resolution=merge-duplicates/.test(prefer || '')); };
+          anfragen.length = 0;
+          gsCloudSync.pushHarvestAdd({ id: idE, species_name: 'Erbse', emoji: '🫛', ts: new Date().toISOString(), menge: 1, unit: 'kg', notes: null, destination: 'eaten', price_chf: null, buyer: null, quality_rating: 4, weather: null });
+          await ruhe();
+          const hz = hoch();
+          out.dublZahl = hz.length;
+          out.dublWartet = wartend();
+          out.dublPrefer = hz.length ? String(hz[0].prefer || '') : '';
+          const z = hz.length ? zeile0(hz[hz.length - 1]) : null;
+          out.dublName = z ? z.species_name : '(nicht gesendet)';
+          out.dublZiel = z ? z.destination : '(nicht gesendet)';
+          dublette = null; stoer = stoer0;
+          localStorage.removeItem('gs_sync_queue');
+        }
+        // (f) ein Vorgang des abgeschalteten zweiten Wegs wartet noch von frueher: er geht nicht mehr hinaus
+        localStorage.setItem('gs_garden_sync_queue', JSON.stringify([{ t: Date.now(), action: 'upsert', table: 'garden_harvests',
+          row: { id: '11111111-2222-4333-8444-555555555556', user_id: uidE, ts: new Date().toISOString(), species_name: '?', emoji: null, menge: 1, unit: 'kg', garden_id: null, planting_id: null, notes: null } }]));
         anfragen.length = 0;
-        localStorage.setItem('gs_ernte_log', JSON.stringify(logD));
-        await ruhe();
-        const hz = hoch(), z = hz.length ? zeile0(hz[0]) : null;
-        out.handZahl = hz.length;
-        out.handName = z ? z.species_name : '(nicht gesendet)';
-        out.handEinheit = z ? z.unit : '(nicht gesendet)';
-        out.handLeereFelder = z ? ['garden_id', 'planting_id', 'notes'].filter(k2 => k2 in z).join(',') : '(nicht gesendet)';
-        // (e) ein ANDERER Eintrag wird geloescht: der oberste ist nicht neu — kein Upsert
-        const logE = lies('gs_ernte_log').filter(e => e && e.id !== cE.id);
-        out.loeschOben = logE.length ? logE[0].id === hand.id : false;
-        anfragen.length = 0;
-        localStorage.setItem('gs_ernte_log', JSON.stringify(logE));
-        await ruhe();
-        out.loeschEcho = hoch().length;
-        // (f) ein Eintrag ohne Namen bzw. mit „?“ (so kommt eine verdorbene Zeile aus der Cloud zurueck): nichts geht hinaus
-        const logF = lies('gs_ernte_log');
-        logF.unshift({ id: '11111111-2222-4333-8444-555555555556', ts: new Date().toISOString(), pflanze: '?', menge: 1, unit: 'kg' });
-        anfragen.length = 0;
-        localStorage.setItem('gs_ernte_log', JSON.stringify(logF));
-        await ruhe();
-        out.fragezeichenEcho = hoch().length;
+        try { await gsGardenSync.flushQueue(); } catch (_) {}
+        await warte(200);
+        out.altEcho = hoch().length;
+        try { out.altWartet = (JSON.parse(localStorage.getItem('gs_garden_sync_queue') || '[]') || []).length; } catch (_) { out.altWartet = -1; }
+        // (g) die Cloud nennt eine Ernte „?“, dieses Geraet kennt ihren Namen: der Abgleich der Anmeldung laesst ihn stehen
+        {
+          const idG = '11111111-2222-4333-8444-555555555557';
+          const logG = lies('gs_ernte_log');
+          logG.unshift({ id: idG, ts: '2026-11-25T09:00:00Z', pflanze: 'Kürbis', emoji: '🎃', menge: 1, unit: 'stk', notes: null });
+          window._gsSyncPullInProgress = true; try { localStorage.setItem('gs_ernte_log', JSON.stringify(logG)); } finally { window._gsSyncPullInProgress = false; }
+          ernteZeilen = [Object.assign({}, cE, { id: idG, ts: '2026-11-25T09:00:00Z', species_name: '?' })].concat(ernteZeilen);
+          await gsSyncUserDataOnLogin(); await warte(300);
+          const eG = lies('gs_ernte_log').find(e => e && e.id === idG);
+          out.fragName = eG ? eG.pflanze : '(fehlt)';
+          // … und eine Zeile, deren Namen das Geraet NICHT kennt, bleibt, was die Cloud sagt (kein erfundener Name)
+          const eF = lies('gs_ernte_log').find(e => e && e.id === '11111111-2222-4333-8444-555555555555');
+          out.fragFremd = eF ? eF.pflanze : '(fehlt)';
+        }
         ernteZeilen = null;
-        localStorage.removeItem('gs_garden_sync_queue');
-        if (ernte0 == null) localStorage.removeItem('gs_ernte_log'); else { window._gsSyncPullInProgress = true; try { localStorage.setItem('gs_ernte_log', ernte0); } finally { window._gsSyncPullInProgress = false; } }
+        localStorage.removeItem('gs_garden_sync_queue'); localStorage.removeItem('gs_sync_queue');
+        if (einheit0 == null) localStorage.removeItem('gs_ernte_unit'); else localStorage.setItem('gs_ernte_unit', einheit0);
+        window._gsSyncPullInProgress = true;
+        try { if (ernte0 == null) localStorage.removeItem('gs_ernte_log'); else localStorage.setItem('gs_ernte_log', ernte0); } finally { window._gsSyncPullInProgress = false; }
         try { if (typeof gsErnteLoad === 'function') gsErnteLoad(); } catch (_) {}
         raus.ernte = out;
         await takt();
@@ -2603,21 +2651,25 @@ const melde = (frage, ok, wie) => {
       if (e.taktEcho !== 0) z.push('(a) eine Ernte AUS der Cloud ging nach dem Takt wieder hinaus: ' + e.taktEcho + ' Schreibvorgaenge auf garden_harvests (erwartet 0)');
       if (!e.loginDa) z.push('(b) Aufbau: der Abgleich der Anmeldung spielte die Ernte nicht ein — der Fall misst nichts');
       if (e.loginEcho !== 0) z.push('(b) eine Ernte aus dem Abgleich der Anmeldung ging wieder hinaus: ' + e.loginEcho + ' Schreibvorgaenge (erwartet 0)');
-      if (e.sperreVorPull) z.push('(c) Aufbau: die Pull-Sperre stand vor gsGardenSync.pullAll — der Fall misst die Sperre, nicht den eigenen Zaehler');
       if (!e.pullDa) z.push('(c) Aufbau: gsGardenSync.pullAll spielte die Ernte nicht ein — der Fall misst nichts');
       if (e.pullName !== 'Zucchini') z.push('(c) eine Ernte aus gsGardenSync.pullAll traegt ihren Namen nicht im Feld `pflanze`, das das Ernte-Log liest: „' + e.pullName + '“ (erwartet Zucchini)');
       if (e.pullNotiz !== 'vom anderen Geraet') z.push('(c) eine Ernte aus gsGardenSync.pullAll verliert ihre Notiz: „' + e.pullNotiz + '“');
       if (e.pullEcho !== 0) z.push('(c) eine Ernte aus gsGardenSync.pullAll ging wieder hinaus: ' + e.pullEcho + ' Schreibvorgaenge (erwartet 0)');
-      if (e.handZahl !== 1) z.push('(d) eine von Hand gespeicherte Ernte loeste ' + e.handZahl + ' Schreibvorgaenge im zweiten Weg aus (erwartet genau 1)');
-      if (e.handName !== 'Bohne') z.push('(d) eine von Hand gespeicherte Ernte ging im zweiten Weg als „' + e.handName + '“ hinaus (erwartet Bohne) — der Upsert ueberschreibt den Namen in der Cloud');
+      if (e.handFehler || !e.formular) z.push('(d) Aufbau: das Ernte-Formular liess sich nicht fuellen (' + (e.handFehler || 'Felder fehlen') + ') — der Fall misst nichts');
+      if (e.handLokal !== 'Bohne') z.push('(d) Aufbau: gsErnteAdd legte die Ernte nicht ins Log („' + e.handLokal + '“) — der Fall misst nichts');
+      if (e.handZahl !== 1) z.push('(d) eine von Hand gespeicherte Ernte loeste ' + e.handZahl + ' Schreibvorgaenge auf garden_harvests aus (erwartet genau 1 — EIN Schreiber)');
+      if (e.handName !== 'Bohne') z.push('(d) eine von Hand gespeicherte Ernte ging als „' + e.handName + '“ hinaus (erwartet Bohne)');
       if (e.handEinheit !== 'stk') z.push('(d) die Einheit ging als „' + e.handEinheit + '“ hinaus (erwartet stk — „Stück“ verletzt den CHECK der Tabelle)');
-      if (e.handLeereFelder !== '') z.push('(d) der Upsert schickt Felder mit, die der Eintrag nicht traegt (' + e.handLeereFelder + ') — ein null leert die Spalte in der Cloud');
-      if (!e.loeschOben) z.push('(e) Aufbau: nach dem Loeschen steht nicht mehr die Hand-Ernte oben — der Fall misst nichts');
-      if (e.loeschEcho !== 0) z.push('(e) das Loeschen eines ANDEREN Eintrags schickte den obersten noch einmal hinaus: ' + e.loeschEcho + ' Schreibvorgaenge (erwartet 0)');
-      if (e.fragezeichenEcho !== 0) z.push('(f) ein Eintrag mit dem Namen „?“ ging hinaus: ' + e.fragezeichenEcho + ' Schreibvorgaenge (erwartet 0)');
-      melde('H15l · Der zweite Ernte-Weg (gsGardenSync) schickt nichts zurueck, was aus der Cloud kam (Takt, Anmeldung, sein eigener Pull), und eine von Hand gespeicherte Ernte geht einmal hinaus — mit ihrem Namen, der Einheit der Tabelle und nur den Feldern, die sie traegt',
+      if (e.handWartet !== 0) z.push('(d) nach dem Speichern wartet noch ein Ernte-Vorgang in der Warteschlange: ' + e.handWartet);
+      if (e.dublWartet !== 0) z.push('(e) die Zeile stand schon in der Cloud: der Vorgang des Hauptwegs bleibt in der Warteschlange haengen (' + e.dublWartet + ' wartend, ' + e.dublZahl + ' Versuche, Prefer „' + e.dublPrefer + '“) — ein nacktes INSERT scheitert an der Dublette, bei jedem Versuch');
+      if (e.dublName !== 'Erbse' || e.dublZiel !== 'eaten') z.push('(e) der Hauptweg schrieb nicht die ganze Zeile ueber die vorhandene: Name „' + e.dublName + '“, Ziel „' + e.dublZiel + '“ (erwartet Erbse / eaten)');
+      if (e.altEcho !== 0) z.push('(f) ein alter Vorgang des abgeschalteten zweiten Wegs ging noch hinaus: ' + e.altEcho + ' Schreibvorgaenge (er traegt „?“ als Namen)');
+      if (e.altWartet !== 0) z.push('(f) der alte Vorgang liegt weiter in gs_garden_sync_queue (' + e.altWartet + ')');
+      if (e.fragName !== 'Kürbis') z.push('(g) die Cloud nennt die Ernte „?“, das Geraet kannte ihren Namen — nach dem Abgleich heisst sie „' + e.fragName + '“ (erwartet Kürbis)');
+      if (e.fragFremd !== '?') z.push('(g) eine Zeile, deren Namen das Geraet nicht kennt, heisst nach dem Abgleich „' + e.fragFremd + '“ (erwartet „?“ — kein erfundener Name)');
+      melde('H15l · EIN Schreiber auf garden_harvests: was aus der Cloud kam, geht nicht zurueck (Takt, Anmeldung, pullAll); eine von Hand gespeicherte Ernte geht genau einmal hinaus, mit Namen und Einheit; eine Zeile, die schon dort steht, laesst den Hauptweg nicht haengen; ein alter Vorgang des zweiten Wegs wird verworfen; ein „?“ der Cloud ersetzt keinen bekannten Namen',
         z.length === 0,
-        z.length === 0 ? 'Echo nach Takt ' + e.taktEcho + ' · Anmeldung ' + e.loginEcho + ' · pullAll ' + e.pullEcho + ' · von Hand ' + e.handZahl + '× als „' + e.handName + '“ / ' + e.handEinheit + ' · Loeschen ' + e.loeschEcho + ' · „?“ ' + e.fragezeichenEcho
+        z.length === 0 ? 'Echo nach Takt ' + e.taktEcho + ' · Anmeldung ' + e.loginEcho + ' · pullAll ' + e.pullEcho + ' · von Hand ' + e.handZahl + '× als „' + e.handName + '“ / ' + e.handEinheit + ' · Dublette: ' + e.dublWartet + ' wartend · alter Vorgang ' + e.altEcho + ' · „?“ → „' + e.fragName + '“'
           : z.join(' · '));
     }
     melde('H15h · Ein Konto mit Einstellungs-Zeile und gespeicherter Sprache bleibt ruhig — das Holen der Einstellungen stellt dieselbe Sprache nicht neu ein (kein ungesendeter Zustand, kein fn_user_prefs_save, kein eigener Push, der den naechsten Takt alle Blobs lesen laesst)',

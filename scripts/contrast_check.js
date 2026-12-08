@@ -894,6 +894,12 @@ async function medianFarben(leser, pngBuffer, punkte) {
         const st = document.getElementById('gs-pruef-toast-aus'); if (st) st.remove();
         try { switchTab('home'); } catch (_) {}
         try { window.scrollTo(0, 0); } catch (_) {}
+        // Waehrend des Durchgangs zeigt nur der Pruefstand einen Toast: was die App selbst melden will, wartet nicht in
+        // der Schlange und kommt nicht dazwischen (sonst wuerde ein Toast der App unter dem Namen des Pruef-Typs
+        // vermessen). Gezeigt wird ueber _gsToastShowNow, den Baustein, durch den jeder Toast geht.
+        window.__gsToastMelder = window.showProfileToast;
+        window.showProfileToast = function () {};
+        try { _gsToastQueue.length = 0; } catch (_) {}
       });
       await p.waitForTimeout(500);
       const zeile = [];
@@ -917,8 +923,12 @@ async function medianFarben(leser, pngBuffer, punkte) {
               vor = k;
             }
             if (!ruhig) return { fehler: 'der Uebergang endete nicht (opacity ' + getComputedStyle(el).opacity + ')' };
+            // Steht wirklich DIESER Toast da? Die App normiert `warn` auf `warning`; ohne Typ bleibt die neutrale Flaeche.
+            const soll = 'gs-toast' + (typ ? ' ' + (typ === 'warn' ? 'warning' : typ) : '') + ' show';
+            if (el.className !== soll) return { fehler: 'es steht ein anderer Toast da (Klasse „' + el.className + '“, erwartet „' + soll + '“)' };
+            if ((el.textContent || '').indexOf('Pruefmeldung') < 0) return { fehler: 'es steht ein anderer Toast da („' + (el.textContent || '').slice(0, 40) + '“)' };
             const r = el.getBoundingClientRect();
-            return { x: r.left, y: r.top, w: r.width, h: r.height, bg: getComputedStyle(el).backgroundColor, klasse: el.className };
+            return { x: r.left, y: r.top, w: r.width, h: r.height, bg: getComputedStyle(el).backgroundColor };
           }, [typ, zwei]);
           if (stand.fehler) { grund = stand.fehler; break; }
           const stellen = (await p.evaluate(STELLEN)).filter(s2 => s2.x >= stand.x - 1 && s2.y >= stand.y - 1 && s2.x + s2.w <= stand.x + stand.w + 1 && s2.y + s2.h <= stand.y + stand.h + 1);
@@ -951,7 +961,10 @@ async function medianFarben(leser, pngBuffer, punkte) {
         if (grund) { toastFehler++; console.log('  !! Toast „' + (typ || 'ohne Typ') + '“ nicht vermessen: ' + grund); zeile.push((typ || 'ohne Typ') + ' —'); }
         else zeile.push((typ || 'ohne Typ') + ' ' + kleinst.toFixed(2) + '/' + kleinstWeiss.toFixed(2));
       }
-      await p.evaluate(() => { const el = document.querySelector('.gs-toast'); if (el) el.classList.remove('show'); });
+      await p.evaluate(() => {
+        const el = document.querySelector('.gs-toast'); if (el) el.classList.remove('show');
+        if (window.__gsToastMelder) { window.showProfileToast = window.__gsToastMelder; window.__gsToastMelder = null; }
+      });
       console.log('  Toasts (kleinster Wert je Typ, gemessen / auf Weiss gerechnet): ' + zeile.join(' · '));
     }
 
