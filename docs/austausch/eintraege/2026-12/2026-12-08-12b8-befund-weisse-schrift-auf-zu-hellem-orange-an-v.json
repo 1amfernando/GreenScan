@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-08-12b8",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "14:16:14",
+  "von": "sitzung/ki-arbeit",
+  "stand": "v33.95",
+  "titel": "Weisse Schrift auf zu hellem Orange an vier weiteren Stellen, keine davon vom Kontrast-Pruefstand vermessen: Zahlungs-Banner, Trial-Banner, Schutz-Streifen der Wissens-Dossiers, Abzeichen „MITTEL“",
+  "vorschlag": "Die vier Flaechen auf eine feste dunkle Fuellung stellen (wie .gs-toast.warning seit Scheibe 5) und die zwei Banner in contrast_check gestellt oeffnen.",
+  "beleg": [
+    "Gegenpruefung zu Scheibe 5 (08.12.2026), gerechnet mit der WCAG-Formel aus contrast_check (die neuen Toast-Werte damit nachgerechnet: 5,73 / 4,83): Zahlungs-Banner linear-gradient(90deg,#e65100,#bf360c), weiss, 14 px: links 3,79:1 (Unterzeile 3,42), erst ab etwa der Mitte ueber 4,5. Trial-Banner linear-gradient(135deg,#f57f17,#ff9800), weiss, 12 px: 2,16 bis 2,65:1 ueber die ganze Flaeche. Schutz- und Rote-Liste-Streifen der Dossiers: weiss 12 px auf #e65100 = 3,79:1. Abzeichen „MITTEL“ und „HOCH“: weiss 10 px auf #f57c00 = 2,70:1. Der Zahlungs-Banner steht namentlich in DYN_AUS von contrast_check, der Trial-Banner hat einen Parameter, die Dossiers brauchen Zeilen vom Server — NICHT im Browser gemessen."
+  ],
+  "stichworte": [
+    "kontrast",
+    "banner",
+    "nie-vermessen"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "background:linear-gradient(135deg,#f57f17,#ff9800);color:#fff"
+    }
+  ]
+}

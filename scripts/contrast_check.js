@@ -226,7 +226,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
   // v33.60: ein TOR — unterAA zaehlt ueber beide Modi und die gerechneten Paare.
   // v33.72: dazu dynFehler — Durchgang 3 (Dialoge, die sich selbst an den <body>
   // haengen): einer, der nicht aufgeht, oder ein DYN_AUS-Name, den es nicht mehr gibt.
-  let unterAA = 0, dynFehler = 0;
+  let unterAA = 0, dynFehler = 0, toastFehler = 0;   // toastFehler (Scheibe 5): ein Toast-Typ, der sich nicht vermessen liess
   for (const dark of [false, true]) {
     const ctx = await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     const p = await ctx.newPage();
@@ -239,8 +239,22 @@ async function medianFarben(leser, pngBuffer, punkte) {
     // jedes Fenster meldete dann seine eigenen „12 Textstellen" (69 von 102
     // Zeilen), und der eine echte Fund des Dunkelmodus verschwand.
     await SEED_MOD.anmeldebildWeg(p);
+    // Scheibe 5 (CI-Nachlauf zu #370, 02.12.2026): der EINE Toast der App (.gs-toast) wird nicht mehr entfernt.
+    // Bis hierher stand hier `[class*="toast"] … e.remove()`. Die App haelt ihren Toast in einer Variablen
+    // (_gsToastEl) und legt ihn nur einmal an: stand beim Start einer da („Sprache: Deutsch“), hing er danach
+    // ausserhalb des Dokuments, und JEDER spaetere Toast des Laufs blieb unsichtbar — also auch unvermessen.
+    // Die Warn-Flaeche trug weisse Schrift mit 4,07:1 und stand in keinem Bericht. Seit Scheibe 5 gibt es den
+    // Start-Toast nicht mehr; der Toast des Markt-Tabs („konnte nicht geladen werden“) erschien mitten in der
+    // Messung, halb eingeblendet, und der Lauf wurde rot — je nach Last.
+    // Jetzt: waehrend der Tabs und Fenster sind Toasts ausgeblendet (ein Stil, kein Entfernen — sie kommen und
+    // gehen nach der Uhr und ueberdecken, was gemessen werden soll), und am Ende jedes Modus wird JEDER Typ
+    // gezielt gezeigt, nach dem Uebergang vermessen und auf Weiss nachgerechnet („Toasts“ weiter unten).
     await p.evaluate(d => {
-      document.querySelectorAll('[class*="toast"],[id*="toast"]').forEach(e => e.remove());
+      document.querySelectorAll('[class*="toast"],[id*="toast"]').forEach(e => { if (e.closest && e.closest('.gs-toast')) return; e.remove(); });
+      const st = document.createElement('style');
+      st.id = 'gs-pruef-toast-aus';
+      st.textContent = '.gs-toast{display:none!important}';
+      document.head.appendChild(st);
       document.body.classList.toggle('dark', d);
     }, dark);
 
@@ -902,6 +916,92 @@ async function medianFarben(leser, pngBuffer, punkte) {
     // Ein Dialog, der nicht aufgeht, ist nicht vermessen — und das ist kein Gruen.
     if (dynZu.length) dynFehler++;
 
+    // ── Toasts (Scheibe 5): jeder Typ gezielt, nach dem Uebergang ──────────────────────────
+    // Ein Toast ist ueber _gsToastShowNow der echte Baustein der App (dieselbe Funktion, durch die jeder
+    // Toast geht), in zwei Formen: einzeilig und mit Titel und Unterzeile (die Unterzeile traegt opacity .88).
+    // Gemessen wird wie ueberall (Schrift gegen die Pixel darunter) UND gerechnet gegen WEISS: die Flaeche ist
+    // halbdurchsichtig, und was unter ihr liegt, haengt vom Bildschirm ab — Weiss ist der unguenstigste Fall.
+    // Ein Typ, der sich nicht zeigen oder nicht vermessen laesst, ist NICHT gruen (toastFehler).
+    {
+      const TOAST_TYPEN = ['', 'success', 'error', 'warning', 'info', 'warn'];
+      await p.evaluate(() => {
+        const st = document.getElementById('gs-pruef-toast-aus'); if (st) st.remove();
+        try { switchTab('home'); } catch (_) {}
+        try { window.scrollTo(0, 0); } catch (_) {}
+        // Waehrend des Durchgangs zeigt nur der Pruefstand einen Toast: was die App selbst melden will, wartet nicht in
+        // der Schlange und kommt nicht dazwischen (sonst wuerde ein Toast der App unter dem Namen des Pruef-Typs
+        // vermessen). Gezeigt wird ueber _gsToastShowNow, den Baustein, durch den jeder Toast geht.
+        window.__gsToastMelder = window.showProfileToast;
+        window.showProfileToast = function () {};
+        try { _gsToastQueue.length = 0; } catch (_) {}
+      });
+      await p.waitForTimeout(500);
+      const zeile = [];
+      for (const typ of TOAST_TYPEN) {
+        let kleinst = null, kleinstWeiss = null, grund = '';
+        for (const zwei of [false, true]) {
+          const stand = await p.evaluate(async ([typ, zwei]) => {
+            const warte = ms => new Promise(r => setTimeout(r, ms));
+            if (typeof _gsToastShowNow !== 'function') return { fehler: '_gsToastShowNow gibt es nicht' };
+            // Der Text traegt kein Wort, aus dem die App selbst einen Typ ableitet (erfolg, fehl, info …).
+            try { _gsToastShowNow(zwei ? 'Pruefmeldung mit Titel · und einer Unterzeile darunter' : 'Pruefmeldung ohne Titel', typ || undefined, 600000); }
+            catch (e) { return { fehler: 'Ausnahme: ' + String(e && e.message || e) }; }
+            const el = document.querySelector('.gs-toast');
+            if (!el || !el.isConnected) return { fehler: 'der Toast der App haengt nicht im Dokument' };
+            if (el.style.opacity || el.style.transition) return { fehler: 'der Toast traegt Inline-Werte (opacity/transition) aus einem frueheren Schritt' };
+            let vor = null, ruhig = false;
+            for (let i = 0; i < 100 && !ruhig; i++) {
+              await warte(50);
+              const r = el.getBoundingClientRect(), k = [r.left, r.top, r.width, r.height].map(Math.round).join(',');
+              if (getComputedStyle(el).opacity === '1' && k === vor) ruhig = true;
+              vor = k;
+            }
+            if (!ruhig) return { fehler: 'der Uebergang endete nicht (opacity ' + getComputedStyle(el).opacity + ')' };
+            // Steht wirklich DIESER Toast da? Die App normiert `warn` auf `warning`; ohne Typ bleibt die neutrale Flaeche.
+            const soll = 'gs-toast' + (typ ? ' ' + (typ === 'warn' ? 'warning' : typ) : '') + ' show';
+            if (el.className !== soll) return { fehler: 'es steht ein anderer Toast da (Klasse „' + el.className + '“, erwartet „' + soll + '“)' };
+            if ((el.textContent || '').indexOf('Pruefmeldung') < 0) return { fehler: 'es steht ein anderer Toast da („' + (el.textContent || '').slice(0, 40) + '“)' };
+            const r = el.getBoundingClientRect();
+            return { x: r.left, y: r.top, w: r.width, h: r.height, bg: getComputedStyle(el).backgroundColor };
+          }, [typ, zwei]);
+          if (stand.fehler) { grund = stand.fehler; break; }
+          const stellen = (await p.evaluate(STELLEN)).filter(s2 => s2.x >= stand.x - 1 && s2.y >= stand.y - 1 && s2.x + s2.w <= stand.x + stand.w + 1 && s2.y + s2.h <= stand.y + stand.h + 1);
+          if (stellen.length < (zwei ? 2 : 1)) { grund = 'nur ' + stellen.length + ' Textstelle(n) im Toast vermessen (erwartet ' + (zwei ? 2 : 1) + ')'; break; }
+          await p.evaluate(() => {
+            const s3 = document.createElement('style');
+            s3.id = 'gs-nur-hintergrund';
+            s3.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}';
+            document.head.appendChild(s3); return true;
+          });
+          await p.waitForTimeout(120);
+          const shot = await p.screenshot({ clip: { x: 0, y: 0, width: W, height: H } });
+          await p.evaluate(() => { const s3 = document.getElementById('gs-nur-hintergrund'); if (s3) s3.remove(); });
+          const bgs = await medianFarben(leser, shot, stellen);
+          const fl = (stand.bg.match(/[\d.]+/g) || []).map(Number);
+          const flA = fl.length > 3 ? fl[3] : 1;
+          const aufWeiss = fl.slice(0, 3).map(v => flA * v + (1 - flA) * 255);   // ungerundet: eine Rundung hoebe den gerechneten Wert ueber den gezeichneten
+          stellen.forEach((s2, i) => {
+            const gross = s2.fs >= 24 || (s2.fs >= 18.66 && s2.fw >= 700);
+            const min = gross ? 3 : 4.5;
+            const paar = (bg) => { const eff = s2.fg.map((v, k) => s2.alpha * v + (1 - s2.alpha) * bg[k]); return cr(eff, bg); };
+            const rG = paar(bgs[i]), rW = paar(aufWeiss);
+            if (kleinst === null || rG < kleinst) kleinst = rG;
+            if (kleinstWeiss === null || rW < kleinstWeiss) kleinstWeiss = rW;
+            const name = 'Toast ' + (typ || 'ohne Typ') + (zwei ? ' (Unterzeile)' : '');
+            if (rG < min) { const k = 'toast|' + typ + '|' + zwei + '|g|' + s2.t; if (!gefunden.has(k)) gefunden.set(k, { ...s2, r: Math.round(rG * 100) / 100, min, bg: bgs[i], tab: name }); }
+            if (rW < min) { const k = 'toast|' + typ + '|' + zwei + '|w|' + s2.t; if (!gefunden.has(k)) gefunden.set(k, { ...s2, r: Math.round(rW * 100) / 100, min, bg: aufWeiss.map(Math.round), tab: name + ' auf Weiss' }); }
+          });
+        }
+        if (grund) { toastFehler++; console.log('  !! Toast „' + (typ || 'ohne Typ') + '“ nicht vermessen: ' + grund); zeile.push((typ || 'ohne Typ') + ' —'); }
+        else zeile.push((typ || 'ohne Typ') + ' ' + kleinst.toFixed(2) + '/' + kleinstWeiss.toFixed(2));
+      }
+      await p.evaluate(() => {
+        const el = document.querySelector('.gs-toast'); if (el) el.classList.remove('show');
+        if (window.__gsToastMelder) { window.showProfileToast = window.__gsToastMelder; window.__gsToastMelder = null; }
+      });
+      console.log('  Toasts (kleinster Wert je Typ, gemessen / auf Weiss gerechnet): ' + zeile.join(' · '));
+    }
+
     // v33.60: stand der Anmeldebildschirm am Ende (wieder)? Dann ist dieser
     // Modus nicht gemessen — drei Zustaende, nicht zwei.
     const anmeldebildStand = await p.evaluate(SEED_MOD.ANMELDEBILD_STEHT);
@@ -953,8 +1053,8 @@ async function medianFarben(leser, pngBuffer, punkte) {
   // „EXIT=0", in jedem Lauf, gruen. Eine Zahl, die niemand lesen MUSS, liest
   // niemand (CLAUDE.md: „Eine Regel ohne Auslöser ist eine Bitte"). Nicht pruefbar
   // (Exit 2: der Anmeldebildschirm stand) geht vor.
-  if ((unterAA || dynFehler) && process.exitCode !== 2) {
-    console.log('\n  ROT: ' + unterAA + ' Stelle(n) unter AA' + (dynFehler ? ' · dynamische Dialoge nicht vermessen: ' + dynFehler : '') + ' — siehe oben.');
+  if ((unterAA || dynFehler || toastFehler) && process.exitCode !== 2) {
+    console.log('\n  ROT: ' + unterAA + ' Stelle(n) unter AA' + (dynFehler ? ' · dynamische Dialoge nicht vermessen: ' + dynFehler : '') + (toastFehler ? ' · Toast-Typen nicht vermessen: ' + toastFehler : '') + ' — siehe oben.');
     process.exitCode = 1;
   }
 })();

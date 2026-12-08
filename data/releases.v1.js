@@ -30,6 +30,27 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.84', date: '25.11.2026',
+      headline: 'Lina erkennt auch kurze Namen giftiger Pflanzen — Goldregen, Germer, Nieswurz, Akelei',
+      summary: 'Sicherheitspaket für Lina. Kurze Namen giftiger Pflanzen und Pilze wie Goldregen, Germer, Nieswurz, Akelei, Buchsbaum oder Clivia kannte die Prüfung nach Linas Antwort nicht: „Ja, Goldregen ist essbar.“ oder „Ja, die kannst du essen.“ auf „Kann ich Goldregen-Samen essen?“ blieben ohne Warnung — auch im Chat zum Scan-Ergebnis. Jetzt warnt Lina dort, und sie weiss schon beim Antworten, dass die Pflanze giftig ist. Ein Wort, das auch harmlose Pflanzen tragen (Täubling), und harmlose Namen wie die Nieswurz-Schafgarbe lösen keine Warnung aus.',
+      user_summary: 'Lina warnt jetzt auch bei kurzen Namen giftiger Pflanzen wie Goldregen oder Germer.',
+      user_items: [
+        {emoji:'🛡️', bold:'Mehr Giftpflanzen erkannt:', text:' Goldregen, Germer, Nieswurz, Akelei, Buchsbaum, Clivia und zehn weitere — auch als „Goldregen-Samen“.'},
+        {emoji:'💬', bold:'Auch im Scan-Chat:', text:' fragst du zu einem Scan-Ergebnis nach, gilt dieselbe Prüfung.'},
+        {emoji:'✅', bold:'Kein Fehlalarm:', text:' die harmlose Nieswurz-Schafgarbe oder „ein zeitloses Rezept“ lösen keine Warnung aus.'},
+      ]
+  },
+  {
+    v: 'v33.83', date: '25.11.2026',
+      headline: 'Lina warnt auch, wenn eine falsche Zusage mit „Keine Sorge“ beginnt',
+      summary: 'Lina 15. „Keine Sorge, die kannst du essen.“, „Das zu essen ist kein Problem.“ und „Sie ist nicht giftig, du kannst sie essen.“ sagen etwas über eine Giftpflanze zu — die Warnung blieb trotzdem aus, weil „kein“ und „nicht“ wie eine Verneinung aussahen. Jetzt liest Lina eine solche Antwort ein zweites Mal und warnt. Eine echte Verneinung („Keine Sorge, essen solltest du sie aber nicht.“) bleibt ohne Warnung.',
+      user_summary: 'Lina erkennt auch beruhigend formulierte Zusagen über Giftpflanzen.',
+      user_items: [
+        {emoji:'🛡️', bold:'Keine falsche Beruhigung:', text:' „Keine Sorge, die kannst du essen.“ über eine Giftpflanze bekommt jetzt eine Warnung.'},
+        {emoji:'✅', bold:'Echte Verbote bleiben ruhig:', text:' „Keine Sorge, essen solltest du sie aber nicht.“ löst keinen Alarm aus.'},
+      ]
+  },
+  {
     v: 'v33.82', date: '24.11.2026',
       headline: 'Lina warnt, wenn du nach einem Ort fragst und dort eine Giftpflanze steht — und nicht mehr bei Pflegetipps',
       summary: 'Lina 13 und 14. Fragst du nach einem Ort statt nach einer Pflanze („Kann ich die Beeren auf dem Balkon essen?“) und sagt Lina „Ja, die kannst du essen.“, warnt sie jetzt vor einer giftigen Pflanze, die du dort eingetragen hast — im Garten dieses Namens oder mit dem Ort in der Notiz. Nur als letzter Rückfall: Nennen Frage oder Antwort eine Pflanze, gilt die. Und Pflegesätze wie „Die Narzisse blüht im März und kann bedenkenlos im Garten bleiben.“ lösen keinen Fehlalarm mehr aus.',

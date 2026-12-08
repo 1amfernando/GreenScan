@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-08-93be",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "14:15:53",
+  "von": "sitzung/ki-arbeit",
+  "stand": "v33.95",
+  "titel": "Zwei Ernte-Zeilen in der Cloud heissen „?“ — die App kann den Namen nicht zurueckholen, und fuer eine Ernte gibt es kein Umbenennen",
+  "vorschlag": "Entscheidung fuer Fernando: die zwei Zeilen von Hand benennen oder stehen lassen; von einer Sitzung wird live nichts geschrieben. Im Code offen: EIN Leser fuer den Namen einer Ernte (pflanze, sonst plant; „?“ ist kein Name) und ein Weg, eine Ernte umzubenennen.",
+  "beleg": [
+    "Live, nur lesend, nur Zaehlungen (08.12.2026): garden_harvests 4 Zeilen, 2 mit species_name '?', 1 Konto, 04.–06.06.2026; garden_id und planting_id bei 4 von 4 null. Quelltext: der Abgleich der Anmeldung liess bei gleicher id die Cloud gewinnen — der lokale Name wurde beim naechsten Abgleich durch „?“ ersetzt (seit Scheibe 5 nicht mehr, aber fuer diese zwei Zeilen zu spaet). Die Funktionen fuer Ernten sind Add und Delete; ein PATCH auf garden_harvests gibt es im ganzen index.html nicht. Leser nehmen „?“ als Namen: die Kalender-Regel zur Ernte zaehlt nur null und '' als unlesbar, Linas Kontext bekaeme „?“ als geerntete Art (gelesen, nicht im Browser gemessen)."
+  ],
+  "stichworte": [
+    "ernte",
+    "live-daten",
+    "fernando"
+  ]
+}

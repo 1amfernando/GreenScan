@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.102.20261208">
+<meta name="app-version" content="33.104.20261208">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -8373,6 +8373,9 @@ window.gsScrollBehavior = function(){
   localStorage.setItem = function(k, v) {
     try { _origSet(k, v); return true; }
     catch(e) {
+      // v33.104: jedes Nein wird gezaehlt — der Abgleich merkt sich nach einem Durchgang, in dem der Speicher etwas
+      // abgelehnt hat, KEINEN Stempel (sonst gaelte ein Cloud-Stand als eingespielt, der nie ankam).
+      try { window._gsSchreibNeinNr = (window._gsSchreibNeinNr || 0) + 1; } catch(__){}
       console.warn('localStorage.setItem quota/fail for "' + k + '":', e.message);
       // v28.91 HL#10: zentraler Choke-Point → throttled User-Feedback bei Quota.
       // Schützt ALLE setItem-Calls (305+) ohne Einzel-Eingriffe. Toast max 1×/60s,
@@ -9757,7 +9760,8 @@ function gsSetupAutoLoad() {
   _gsAutoLoadObserver = new IntersectionObserver(function(entries) {
     entries.forEach(function(entry) {
       if (!entry.isIntersecting) return;
-      var validRes = window._lastSearchResults || [];
+      if (!window._lastSearchResults) { loadMoreList(); return; }   // Nachlese L1: die Liste hat sich geaendert
+      var validRes = window._lastSearchResults;
       var loaded = _listPage * _LIST_PAGE_SIZE;
       if (loaded < validRes.length) loadMoreList();
     });
@@ -14400,7 +14404,12 @@ function gsTrainingAntwort(pos) {
     if (sp.fam && sp.fam !== '–') fakten.push(gsEscHtml(sp.fam));
     if (typeof toxInfo === 'function' && (sp.tox | 0) > 0) fakten.push(gsEscHtml(toxInfo(sp.tox | 0).label));
     if (fakten.length) zeilen.push('<div style="font-size:var(--fs-sm);color:rgba(255,255,255,.8);margin-bottom:4px;">' + fakten.join(' · ') + '</div>');
-    if (_gsWarnungEcht(sp.warning)) zeilen.push('<div style="font-size:var(--fs-sm);color:#ffcc80;line-height:1.4;margin-bottom:4px;">⚠️ ' + gsEscHtml(sp.warning) + '</div>');
+    // Nachprüfung R2 (08.12.2026): der eigene Text einer eigenen oder Community-Art kommt aus fremder Hand (KI, andere Person) —
+    // dort ist „Keinesfalls …“ oder „No, …“ eine Warnung. Das Präfix-Prädikat (_gsWarnungEcht) gilt dem Vokabular der Liste; für
+    // diesen Text zählt nur die exakte Entwarnung (gsWarnungLeer). Kommt der Text von einem anderen Eintrag der Art (_gsArtAnzeige),
+    // gilt weiter die Regel der Liste.
+    var _fremdText = !!(t.sp && (t.sp._eigen || t.sp._community) && sp.warning === t.sp.warning);
+    if (_fremdText ? !gsWarnungLeer(sp.warning) : _gsWarnungEcht(sp.warning)) zeilen.push('<div style="font-size:var(--fs-sm);color:#ffcc80;line-height:1.4;margin-bottom:4px;">⚠️ ' + gsEscHtml(sp.warning) + '</div>');
     else if (sp.warning && String(sp.warning).trim() && String(sp.warning).trim() !== '\u2013') zeilen.push('<div style="font-size:var(--fs-sm);color:rgba(255,255,255,.72);line-height:1.4;margin-bottom:4px;">' + gsEscHtml(sp.warning) + '</div>');
     else if (sp.desc) {
       var d = String(sp.desc).trim();
@@ -21544,6 +21553,12 @@ window._gsArtGeschuetzt = _gsArtGeschuetzt;
 function _gsSammelSicher(sp) {
   try {
     if (!sp || _gsIstPilz(sp)) return false;
+    // Nachprüfung R2 (08.12.2026): der eigene Text einer eigenen oder Community-Art kommt aus fremder Hand (KI, andere Person).
+    // Dort ist „Keinesfalls sammeln — tödlich giftig“ eine Warnung — das Präfix-Prädikat unten (_gsWarnungEcht) las sie als
+    // Entwarnung, und GS_SAMMEL_GEFAHR kennt nur deutsche Wörter („No, deadly poisonous“). Für diesen Text genügt jede Warnung,
+    // die keine exakte Entwarnung ist (gsWarnungLeer) — lieber eine Warnung zu viel. Einträge der Liste gehen weiter den Weg
+    // darunter: dort ist „Keine problematischen Verwechslungen“ eine Entwarnung.
+    if ((sp._eigen || sp._community) && (!gsWarnungLeer(sp.warning) || !gsWarnungLeer(sp.lookalike))) return false;
     var a = (typeof _gsArtAnzeige === 'function') ? (_gsArtAnzeige(sp) || sp) : sp;
     var texte = [a.warning, sp.warning, a.lookalike, sp.lookalike];
     for (var i = 0; i < texte.length; i++) {
@@ -21720,6 +21735,9 @@ function gsAutoFillLookalikes() {
   try { localStorage.removeItem('gs_lookalike_filled'); } catch (_) {}
   var filled = 0;
   DB.forEach(function(sp) {
+    // Lesefund F3 (08.12.2026): eine eigene Art bekommt keine Vorlage — das Detail schreibt vor ihre Verwechslung „Hinweis der KI“,
+    // und eine Vorlage hat keine KI geschrieben. Ohne eigenen Hinweis zeigt das Detail den allgemeinen Satz der Kategorie.
+    if (!sp || sp._eigen) return;
     if (sp.lookalike && sp.lookalike !== '' && sp.lookalike !== '–') return;
     var key = sp.cat === 'pilz' ? (sp.tox > 0 ? 'pilz_toxic' : 'pilz_edible') :
               sp.cat === 'baum' ? 'baum' :
@@ -22040,6 +22058,7 @@ function gsScanHistoryOpen(uidOrIdx) {
 
   // SCANNER-6: dieselbe Art wie auf der Ergebniskarte (gsMatchScanToDb), nicht der erste Eintrag mit diesem Namen
   var dbMatch = _gsVerlaufArt(item);
+  var eigenMatch = dbMatch ? null : _gsEigeneArtZu(item.name, item.lat != null ? item.lat : item.latin);   // Nachlese N2
 
   // Detail-Modal bauen + zeigen
   var existing = document.getElementById('scan-detail-modal');
@@ -22064,6 +22083,9 @@ function gsScanHistoryOpen(uidOrIdx) {
   var actions = '';
   if (dbMatch) {
     actions = '<button onclick="closeScanDetail();closeScanHistoryFull();setTimeout(function(){openDetail(\'' + _gsOcStr(dbMatch.id) + '\');},200);" style="flex:1;padding:13px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">📖 In Datenbank öffnen</button>';
+  } else if (eigenMatch) {
+    // Nachlese N2: die Art steht als EIGENE in der Artenliste (S2) — sie hat eine Seite, nur keine gepruefte.
+    actions = '<button onclick="closeScanDetail();closeScanHistoryFull();setTimeout(function(){openDetail(\'' + _gsOcStr(eigenMatch.id) + '\');},200);" data-eigene-art="1" style="flex:1;padding:13px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">📒 ' + escHtml(_gsSatz('In deiner Artenliste öffnen — nicht geprüft')) + '</button>';
   } else {
     // SCANNER-6: nur, was die App weiss. „Dein Scan wurde automatisch zur Prüfung vorgeschlagen"
     // stand hier fuer JEDEN Scan ohne Treffer — auch fuer die, die nie vorgeschlagen wurden
@@ -22846,7 +22868,9 @@ function gsInitDynamicFacts(){
 }
 
 
-var _wCache={}, _wMeta={};
+// Nachprüfung G8 (08.12.2026): der Schlüssel ist ein lateinischer Name aus fremder Hand (KI, Liste) — „constructor“ oder
+// „__proto__“ trafen in einem {} die Prototypkette (ein Bildkasten mit dem Quelltext einer Funktion als Adresse, ein Abruf ohne then).
+var _wCache=Object.create(null), _wMeta=Object.create(null);
 // ── Scanner 12 (24.11.2026): das Bild einer Art wird an EINER Stelle geholt ───────────────
 // Zwei Anzeigen fragen „welches Bild zeigt diese Art?": die Artenansicht (gsLoadSpeciesImage →
 // gsLoadWikiImage) und der Vergleich im Scan-Ergebnis (gsScanVergleichOeffnen). Geholt wird hier,
@@ -22863,23 +22887,42 @@ var _wCache={}, _wMeta={};
 // auch fuer den Text (ein zweiter Speicher daneben haette eine alte Auskunft weitergegeben). Ein Netzfehler wird nicht
 // gemerkt. Der Text gilt nur, wenn der Artikel GENAU dieses Binomen ist (Titel gleich — eine Weiterleitung auf einen anderen
 // Titel zaehlt nicht, eine Begriffsklaerung auch nicht): die Antwort ist fremde Eingabe.
-var _wLaufend = {};
+var _wLaufend = Object.create(null);   // G8: ohne Prototyp, wie _wCache
 function _gsWikiName(lat) { return String(lat || '').trim().split(' ').slice(0, 2).join(' '); }
+// Lesefund WK-5 (08.12.2026): „genau dieses Binomen“ hiess bis hier: die ersten zwei Woerter. Fuer den TEXT gilt jetzt: Gattung
+// und Artname (der Artname klein). Eine Hybride („Mentha × piperita“, „x Fatshedera lizei“) und ein Name ohne Artnamen („Amanita
+// sp.“, ein Wort) bekommen keinen Text; eine Unterart, Varietaet oder Sorte („Prunus domestica ssp. insititia“) den Text der ART,
+// mit einem Satz dazu. Die Anfrage bleibt dieselbe wie fuer das Bild (_gsWikiName) — eine je Art. Klein geschrieben („amanita
+// muscaria“) ist es ein Binomen: Wikipedia schreibt den ersten Buchstaben selbst gross, verglichen wird ohne Gross/Klein.
+function _gsWikiTextArt(lat) {
+  var roh = String(lat || '').trim(), w = roh.split(/\s+/);
+  if (!roh) return { art: 'kein_binomen' };
+  if (/×/.test(roh) || /^[x×]$/i.test(w[0]) || /^[x×]$/i.test(w[1] || '')) return { art: 'hybride' };
+  if (w.length < 2 || !/^[A-Za-zß-ÿ-]{2,40}$/.test(w[0]) || !/^[a-zß-ÿ-]{2,40}$/.test(w[1]) ||
+      /^(sp|spp|ssp|subsp|var|agg|cv)$/.test(w[1])) return { art: 'kein_binomen' };
+  var rest = w.slice(2).join(' ');
+  var unter = /(^|\s)(ssp|subsp|var|f|cv|convar|nothosubsp|nothovar)\.?(\s|$)|['‘’"]/i.test(rest);
+  return { art: unter ? 'unterart' : 'art', binom: w[0] + ' ' + w[1] };
+}
+window._gsWikiTextArt = _gsWikiTextArt;
 function _gsWikiAuswerten(d, name) {
   var src = (d && d.thumbnail && typeof d.thumbnail.source === 'string') ? d.thumbnail.source.replace(/\/\d+px-/, '/400px-') : null;
   if (src && src.indexOf('https://upload.wikimedia.org/') !== 0) src = null;
   var norm = function (x) { return String(x == null ? '' : x).replace(/<[^>]*>/g, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); };
-  var titel = (d && typeof d.title === 'string') ? d.title : '';
-  var titelN = (d && d.titles && typeof d.titles.normalized === 'string') ? d.titles.normalized : titel;
+  // Lesefund WK-2 (08.12.2026): verglichen wird der TITEL der Antwort — der Artikel, dessen Text kommt. Bis hier genuegte
+  // „Titel ODER normalisierter Titel“: passte nur `titles.normalized`, stand der Text eines anderen Artikels als Beleg da.
+  // `titles.normalized` gilt nur, wenn die Antwort keinen Titel traegt; angezeigt wird derselbe Titel, mit Leerzeichen.
+  var titel = (d && typeof d.title === 'string' && d.title.trim()) ? d.title
+    : ((d && d.titles && typeof d.titles.normalized === 'string') ? d.titles.normalized : '');
   var typ = (d && typeof d.type === 'string') ? d.type : '';
-  var info = { zustand: '', bin: name, bild: src, text: '', seite: _gsWikiSeite(d),
-    titel: String(titelN || titel || '').replace(/<[^>]*>/g, '').replace(/[<>"`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) };
+  var info = { zustand: '', bin: name, bild: src, text: '', seite: _gsWikiSeite(d), gekuerzt: false,
+    titel: String(titel || '').replace(/<[^>]*>/g, '').replace(/_/g, ' ').replace(/[<>"`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) };
   if (name.indexOf(' ') < 0) info.zustand = 'kein_binomen';
   else if (typ === 'disambiguation') info.zustand = 'begriffsklaerung';
-  else if (norm(titel) !== norm(name) && norm(titelN) !== norm(name)) info.zustand = 'anderer_titel';
+  else if (norm(titel) !== norm(name)) info.zustand = 'anderer_titel';
   else {
     var t = (typ === 'standard' && typeof d.extract === 'string') ? _gsKbText(d.extract).replace(/\s+/g, ' ').trim() : '';
-    if (t.length > 1200) t = t.slice(0, 1200).replace(/\s+\S*$/, '') + ' …';
+    if (t.length > 1200) { t = t.slice(0, 1200).replace(/\s+\S*$/, '') + ' …'; info.gekuerzt = true; }   // WK-6: „gekürzt“ steht im Nachweis
     info.text = t;
     info.zustand = t ? 'text' : 'ohne_text';
   }
@@ -22956,7 +22999,9 @@ function gsLoadWikiImage(lat,cid){
   if(!lat||!cid) return;
   var el=document.getElementById(cid);
   if(!el) return;
-  if(_wCache[lat]==='none') return;
+  // Lesefund WK-8 (08.12.2026): kam die Antwort „kein Bild“ schon vorher (die Text-Anfrage der Belege, ein frueheres Oeffnen),
+  // blieb hier der leere graue Kasten (170 px) stehen — nach einer frischen Antwort ohne Bild verschwindet er.
+  if(_wCache[lat]==='none'){ el.style.display='none'; return; }
   var zeichne=function(c, src, nachSchimmer){
     var img=document.createElement('img');
     img.src=src; img.alt='';
@@ -22967,9 +23012,11 @@ function gsLoadWikiImage(lat,cid){
   };
   if(_wCache[lat]){ zeichne(el, _wCache[lat], false); return; }
   el.style.cssText='width:100%;height:120px;background:var(--surface2);border-radius:var(--r-md);animation:shimmer 1.5s ease infinite;background-image:linear-gradient(90deg,var(--surface2) 25%,var(--border) 50%,var(--surface2) 75%);background-size:200%;';
+  // Nachprüfung G1 (08.12.2026): die Antwort gehört dem Kasten, für den gefragt wurde. Ein neu geöffnetes Detail (neuer Kasten,
+  // dieselbe id) ruft selbst — eine späte „fehler“-Antwort des alten Aufrufs blendete seinen frisch gezeichneten Kasten aus.
   _gsWikiBildHolen(lat).then(function(w){
     var c=document.getElementById(cid);
-    if(!c) return;
+    if(!c || c!==el) return;
     if(w) zeichne(c, w.src, true); else c.style.display='none';
   });
 }
@@ -26448,7 +26495,7 @@ async function gsMergeCommunitySpecies(){
     window._gsCommunityMerged = true;
     if (!Array.isArray(rows) || !rows.length) return 0;
     var norm = function(s){ return String(s||'').toLowerCase().trim(); };
-    var haveLat = {}, haveName = {};
+    var haveLat = Object.create(null), haveName = Object.create(null);   // Nachlese K4: Schluessel aus fremder Hand
     window.DB.forEach(function(s){ if(s && !s._eigen){ if(s.lat) haveLat[norm(s.lat)]=1; if(s.name) haveName[norm(s.name)]=1; } });   // S2: eine eigene Art verdraengt keine freigegebene
     var added = 0;
     rows.forEach(function(c){
@@ -26486,11 +26533,13 @@ setTimeout(function(){ try { if (typeof gsCloudTagebuchLaden === 'function') gsC
 //   1. Derselbe Eingang wie jede Art aus fremder Hand (_gsArtEingang, §3.6): der Bestand vor v33.59 ist ungesiebt.
 //   2. „Nicht geprueft" ist ein EIGENER Zustand: _unverified, nie essbar, und eine ENTWARNUNG der KI (Stufe 0) wird nicht
 //      „ungiftig" — tox bleibt null (❔). Eine Warnung (ab Stufe 1) bleibt sichtbar (v31.90: im Zweifel lieber eine Warnung
-//      zu viel). Was die KI sagte, steht daneben (ki_tox, ki_essbar), als Angabe der KI und nie als Wert der Liste.
+//      zu viel). Was die KI zur Giftigkeit sagte, steht daneben (ki_tox) und ab Stufe 1 unter „Belege“ — als Angabe der KI,
+//      nie als Wert der Liste. Ein „essbar“ der KI wird nicht aufbewahrt (Nachlese K9).
 //   3. Nur fuer die Person, der sie gehoeren: ohne Anmeldung nichts. Ein KI-Steckbrief traegt sein Konto (uid); einer ohne
 //      Konto (vor S2 gespeichert) gehoert dem Konto, dessen Scan-Verlauf die Art kennt, und bekommt es dann. Bis hier
 //      ueberlebten sie das Abmelden und standen fuer das naechste Konto in DB (Brett 2026-11-19-e3ad).
 //   4. Kein Eintrag der Liste wird verdoppelt: gibt es die Art schon (Binomen oder Name), gilt der Eintrag der Liste.
+//      Ausnahme (Nachlese N3): eine Community-Art hat keine Giftstufe — warnt die eigene Art (Stufe ab 1 oder „giftig“), bleibt sie daneben.
 //   5. Ohne Artenliste kein eigener Eintrag: sonst hiesse gsArtenStand „ok", wo nur die eigenen Arten stehen.
 var GS_EIGENE_ARTEN = [
   { key: 'gs_confirmed_species', quelle: 'scan' },   // geht beim Abmelden (GS_SPEICHER), reist im state-Blob
@@ -26513,6 +26562,9 @@ function _gsArtenListeNeu() {
   try { _gsLinaBinomNamenCache = null; _gsLinaBinomNamenN = -1; } catch (_) {}
   try { _gsLinaNamenArtenCache = null; _gsLinaNamenArtenN = -1; } catch (_) {}
   try { _gsLinaGiftCache = null; _gsLinaGiftCacheN = -1; } catch (_) {}
+  try { _gsUnsafeBinomCache = null; _gsUnsafeBinomLen = -1; } catch (_) {}   // Nachlese N7/L3: hingen an der Laenge
+  try { _gsWissenLinkCache = {}; } catch (_) {}
+  try { _gsFundArtMerker = { schluessel: '', art: null, name: null, binom: null }; } catch (_) {}
   try { window._lastSearchResults = null; } catch (_) {}   // „weitere laden" zeichnete sonst Karten der alten Liste
 }
 // S1 (08.12.2026): Felder, die eine KI ueber eine Art SCHRIEB (nicht auf dem Foto sah). Bei einer eigenen Art stehen sie in
@@ -26528,16 +26580,19 @@ function _gsEigeneArt(roh, quelle) {
   var id = _gsIdSicher(roh.id);
   if (id.indexOf(vor) !== 0) id = vor + (String(a.lat || a.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'art');
   a.id = id;
-  a.ki_tox = (typeof a.tox === 'number') ? a.tox : null;   // was die KI sagte — Angabe der KI, nicht der Liste
-  a.ki_essbar = a.edible === true;
-  if (!(a.tox >= 1)) { a.tox = null; a.toxic = false; }    // eine Entwarnung ist keine Angabe: „nicht geprueft"
+  a.ki_tox = (typeof a.tox === 'number') ? a.tox : null;   // was die KI sagte — Angabe der KI, nicht der Liste (Belege, ab Stufe 1)
+  // Ein „essbar“ der KI wird nicht aufbewahrt (Nachlese K9, 08.12.2026): niemand zeigte es, und eine Zusage zum Essen aus einer
+  // ungeprueften Bestimmung gehoert nirgends hin — auch nicht als „die KI sagte“.
+  // Eine Entwarnung ist keine Angabe: „nicht geprueft“. Ein „giftig“ der KI OHNE Stufe (toxic, Stufe 0 oder keine) ist keine
+  // Entwarnung — es bleibt als Warnung stehen (Filter „Giftig“), ohne eine Stufe zu erfinden (Nachlese N8, 08.12.2026).
+  if (!(a.tox >= 1)) a.tox = null;
   a.edible = false;
   a._unverified = true;
   a._eigen = quelle;
   var z = Date.parse(roh.scannedAt);
   if (isFinite(z)) a.scannedAt = new Date(z).toISOString();
   // S1 (08.12.2026): was eine KI ueber die Art SCHRIEB, ist keine Angabe der Artenliste. Es wandert nach `ki_alt` und steht
-  // nur zugeklappt im Detail („Ältere KI-Angaben (nicht geprüft) zeigen“). Gespeichert bleibt es — geloescht wird nichts.
+  // nur zugeklappt im Detail („Was eine KI zu dieser Art schrieb (nicht geprüft)“). Gespeichert bleibt es — geloescht wird nichts.
   // Eine Warnung bleibt oben. Nach `ki_alt` wandert nur eine EXAKTE Entwarnung (gsWarnungLeer: „Keine bekannten Risiken“,
   // „Nicht giftig“, „Ungiftig“) — nie ein Satz, der mit „Kein…“ oder „Nein“ beginnt: „Keinesfalls essen — tödlich giftig“ und
   // „Kein Ring! Vorsicht bei Amanita“ sind Warnungen (Lesefund F1, 08.12.2026; das Praefix-Praedikat _gsWarnungEcht klappte sie
@@ -26590,24 +26645,47 @@ function _gsEigeneArtVergessen(quelle, name) {
   });
 }
 window._gsEigeneArtVergessen = _gsEigeneArtVergessen;
+// Nachlese zu S2 (08.12.2026, Lesefunde des Koordinators zu #377):
+//   L1 · Der Lader laeuft bei jedem Abgleich (alle 2 min). Er baut die eigenen Arten zuerst NEBEN der Liste und vergleicht sie
+//        mit dem, was schon drin steht (_gsEigeneArtenSig, gerechnet aus den gesiebten Eintraegen). Ist nichts anders, bleibt
+//        die Liste unberuehrt: dieselben Objekte, kein Umbau der Zwischenspeicher, und „weitere laden“ zeichnet weiter.
+//   N3 · Eine freigegebene Community-Art hat keine Giftstufe (tox null). Steht eine eigene Art mit einer Warnung der KI (Stufe
+//        ab 1 oder „giftig“) unter demselben Binomen oder Namen, bleibt sie daneben stehen — sonst verschwaende die einzige Warnung.
+//   N4 · Loest ein Eintrag der Liste eine eigene Art ab, zeigt `_gsArtUmleitung` von ihrer Kennung auf ihn: ein Favorit und ein
+//        Eintrag in einer Sammlung fuehren dorthin statt zu „Art nicht gefunden“. Gerechnet bei jedem Lauf, nichts gespeichert.
+//   K4 · Die Woerterbuecher haben keinen Prototyp: ein Name „constructor“ oder „__proto__“ ist ein Name, kein Treffer.
+var _gsEigeneArtenSig = null, _gsEigeneArtenDbN = -1;
+window._gsArtUmleitung = Object.create(null);
 function gsEigeneArtenLaden(anlass, opts) {
-  var erg = { anlass: anlass || '', geladen: 0, entfernt: 0, doppelt: 0, verworfen: 0, fremd: 0, zugeordnet: 0, sitzung: 0, grund: '' };
+  var erg = { anlass: anlass || '', geladen: 0, entfernt: 0, doppelt: 0, verworfen: 0, fremd: 0, zugeordnet: 0, sitzung: 0,
+    warnung: 0, unveraendert: false, grund: '' };
   try {
     if (typeof DB === 'undefined' || !Array.isArray(DB)) { erg.grund = 'keine_liste'; return erg; }
-    for (var i = DB.length - 1; i >= 0; i--) if (DB[i] && DB[i]._eigen) { DB.splice(i, 1); erg.entfernt++; }
     if (opts && opts.niemand) _gsEigeneSitzung = [];
     var wer = (opts && opts.niemand) ? null : ((typeof _gsPersonJetzt === 'function') ? _gsPersonJetzt() : null);
-    if (!DB.length) erg.grund = 'keine_liste';
+    var neu = [], umleitung = Object.create(null), nListe = 0;
+    DB.forEach(function (sp) { if (sp && !sp._eigen) nListe++; });
+    var ablagen = [], sitzung = [];
+    if (nListe && wer) {
+      ablagen = GS_EIGENE_ARTEN.map(function (ab) {
+        return { ab: ab, liste: (typeof window._gsListeLesen === 'function' ? window._gsListeLesen(ab.key) : null) || [] };
+      });
+      sitzung = _gsEigeneSitzung.filter(function (s) { return s.wer === wer; });
+    }
+    var etwas = sitzung.length > 0 || ablagen.some(function (x) { return x.liste.some(function (o) { return o && typeof o === 'object'; }); });
+    if (!nListe) erg.grund = 'keine_liste';
     else if (!wer) erg.grund = 'abgemeldet';
-    else {
-      var latDa = {}, nameDa = {};
-      var merke = function (sp) {
-        var k = (typeof _gsNormLat === 'function') ? _gsNormLat(sp.lat || '') : '';
-        if (k && k.indexOf(' ') > 0) latDa[k] = 1;
-        var n = String(sp.name || '').toLowerCase().trim(); if (n) nameDa[n] = 1;
+    else if (etwas) {   // L2: ohne einen einzigen eigenen Eintrag wird nichts gerechnet — der Normalfall bei jedem Abgleich
+      var nl = function (sp) { return (typeof _gsNormLat === 'function') ? _gsNormLat(sp.lat || '') : ''; };
+      var nn = function (sp) { return String(sp.name || '').toLowerCase().trim(); };
+      var latDa = Object.create(null), nameDa = Object.create(null), latEigen = Object.create(null), nameEigen = Object.create(null);
+      var merke = function (sp, lat, nam) {
+        var k = nl(sp), n = nn(sp);
+        if (k && k.indexOf(' ') > 0 && !lat[k]) lat[k] = sp;
+        if (n && !nam[n]) nam[n] = sp;
       };
-      DB.forEach(function (sp) { if (sp) merke(sp); });
-      var verlauf = { namen: {}, lat: {} };
+      DB.forEach(function (sp) { if (sp && !sp._eigen) merke(sp, latDa, nameDa); });
+      var verlauf = { namen: Object.create(null), lat: Object.create(null) };
       ((typeof window._gsListeLesen === 'function' ? window._gsListeLesen('gs_scan_history') : null) || []).forEach(function (h) {
         var n = String(h.name || '').toLowerCase().trim(); if (n) verlauf.namen[n] = 1;
         var l = (typeof _gsNormLat === 'function') ? _gsNormLat(h.latin || '') : ''; if (l && l.indexOf(' ') > 0) verlauf.lat[l] = 1;
@@ -26615,13 +26693,22 @@ function gsEigeneArtenLaden(anlass, opts) {
       var nimm = function (roh, quelle) {
         var a = _gsEigeneArt(roh, quelle);
         if (!a) { erg.verworfen++; return false; }
-        var k = (typeof _gsNormLat === 'function') ? _gsNormLat(a.lat || '') : '';
-        if ((k && k.indexOf(' ') > 0 && latDa[k]) || nameDa[String(a.name).toLowerCase().trim()]) { erg.doppelt++; return false; }
-        DB.push(a); merke(a); erg.geladen++;
+        var k = nl(a), n = nn(a), binom = !!(k && k.indexOf(' ') > 0);
+        var da = (binom && latEigen[k]) || (n && nameEigen[n]) || null;   // dieselbe Art zweimal in den eigenen Ablagen
+        if (!da) {
+          da = (binom && latDa[k]) || (n && nameDa[n]) || null;
+          if (da && da._community && ((typeof a.tox === 'number' && a.tox >= 1) || a.toxic === true)) { erg.warnung++; da = null; }   // N3
+        }
+        if (da) {
+          erg.doppelt++;
+          if (a.id && da.id && a.id !== da.id) umleitung[a.id] = da.id;   // N4
+          return false;
+        }
+        neu.push(a); merke(a, latEigen, nameEigen); erg.geladen++;
         return true;
       };
-      GS_EIGENE_ARTEN.forEach(function (ab) {
-        var liste = (typeof window._gsListeLesen === 'function' ? window._gsListeLesen(ab.key) : null) || [];
+      ablagen.forEach(function (x) {
+        var ab = x.ab, liste = x.liste;
         var gestempelt = 0;
         liste.forEach(function (roh) {
           if (!roh || typeof roh !== 'object') return;   // ein Name als Zeichenkette (Bestand vor v33.59) ist kein Steckbrief
@@ -26635,14 +26722,50 @@ function gsEigeneArtenLaden(anlass, opts) {
           try { if (localStorage.setItem(ab.key, JSON.stringify(liste)) !== false) erg.zugeordnet += gestempelt; } catch (_) {}
         }
       });
-      _gsEigeneSitzung.forEach(function (s) { if (s.wer === wer && nimm(s.roh, s.quelle)) erg.sitzung++; });
+      sitzung.forEach(function (s) { if (nimm(s.roh, s.quelle)) erg.sitzung++; });
     }
-    if (erg.entfernt || erg.geladen) _gsArtenListeNeu();
+    window._gsArtUmleitung = umleitung;
+    // L1: dieselben eigenen Arten wie beim letzten Lauf, und die Liste ist dieselbe → nichts umbauen
+    var sig = (wer || '') + '\n' + neu.map(function (a) { return JSON.stringify(a); }).join('\n');
+    var drin = 0; DB.forEach(function (sp) { if (sp && sp._eigen) drin++; });
+    if (sig === _gsEigeneArtenSig && drin === neu.length && DB.length === _gsEigeneArtenDbN) {
+      erg.unveraendert = true;
+    } else {
+      for (var i = DB.length - 1; i >= 0; i--) if (DB[i] && DB[i]._eigen) { DB.splice(i, 1); erg.entfernt++; }
+      neu.forEach(function (a) { DB.push(a); });
+      _gsEigeneArtenSig = sig; _gsEigeneArtenDbN = DB.length;
+      if (erg.entfernt || neu.length) _gsArtenListeNeu();
+    }
   } catch (e) { erg.grund = 'fehler'; }
   window._gsEigeneArtenStand = erg;
   return erg;
 }
 window.gsEigeneArtenLaden = gsEigeneArtenLaden;
+// N4: wohin eine Kennung fuehrt, die die Liste nicht mehr kennt ('' = nirgends hin). Hoechstens vier Schritte.
+function _gsArtUmleitungZiel(id) {
+  var u = window._gsArtUmleitung, z = String(id == null ? '' : id), n = 0;
+  while (u && Object.prototype.hasOwnProperty.call(u, z) && n < 4) { z = u[z]; n++; }
+  return n ? z : '';
+}
+window._gsArtUmleitungZiel = _gsArtUmleitungZiel;
+// N4: ist die Art ein Favorit — unter ihrer Kennung oder unter der einer eigenen Art, die sie abgeloest hat?
+function _gsFavHat(id) {
+  if (typeof favs === 'undefined' || !Array.isArray(favs)) return false;
+  return favs.indexOf(id) >= 0 || favs.some(function (f) { return _gsArtUmleitungZiel(f) === id; });
+}
+window._gsFavHat = _gsFavHat;
+// N2: die eigene Art dieser Person zu einem Namen oder Binomen (die Artenliste enthaelt nur die eigenen der angemeldeten Person)
+function _gsEigeneArtZu(name, lat) {
+  if (typeof DB === 'undefined' || !Array.isArray(DB)) return null;
+  var k = (typeof _gsNormLat === 'function') ? _gsNormLat(lat || '') : '', n = String(name || '').toLowerCase().trim();
+  for (var i = 0; i < DB.length; i++) {
+    var sp = DB[i];
+    if (!sp || !sp._eigen) continue;
+    if ((k && k.indexOf(' ') > 0 && _gsNormLat(sp.lat || '') === k) || (n && String(sp.name || '').toLowerCase().trim() === n)) return sp;
+  }
+  return null;
+}
+window._gsEigeneArtZu = _gsEigeneArtZu;
 
 // ── S1 (08.12.2026): Belege einer EIGENEN Art ────────────────────────────────────────────────────────────────────────
 // Das Detail einer Art, die du gescannt hast, zeigt statt einer Beschreibung, was sie BELEGT — und woher:
@@ -26651,21 +26774,51 @@ window.gsEigeneArtenLaden = gsEigeneArtenLaden;
 //   (c) Wikipedia: der Kurztext nur, wenn der Artikel genau dieses Binomen ist (gsBelegWikiZeigen, _gsWikiHolen).
 // Dazu, zugeklappt, was eine KI früher über die Art schrieb (ki_alt), und „Aus meiner Artenliste entfernen“. Fremdtext geht
 // durch escHtml (Wikipedia zusätzlich durch _gsKbText); eine Zahl, die die Liste nicht hergibt, steht nicht da.
+// Lesefund F4 (08.12.2026, beide Linsen): Gattung und Art aus einem lateinischen Namen. Eine KI schreibt ihn auch klein („amanita
+// muscaria“ — dann stand „Ohne lateinischen Namen …“), eine Hybridgattung traegt ein Zeichen davor („× Fatshedera lizei“), und eine
+// Hybride ist eine eigene Art („Mentha × piperita“ neben „Mentha × villosa“ — bis hier zaehlten alle Hybriden einer Gattung als
+// EINE Art „x“).
+// Nachprüfung G3/G4 (08.12.2026): ein einzelnes Wort und „Gattung sp./spp.“ nennen NUR die Gattung (`nurGattung`; `einWort`, wenn
+// kein zweites Wort da ist) — bis hier hiess ein Wort „Ohne lateinischen Namen …“, und in der Liste zaehlte „Narcissus sp.“ als
+// Art. Ein gross geschriebenes zweites Wort („Nasturtium Cardamine amara“, ein Gattungsname aus einer alten Flora) ist kein
+// Artname (`artGross`). Klammern („Capsicum annuum (Strauch)“) zaehlen nicht.
+function _gsLatTeile(s) {
+  var w = String(s || '').replace(/\([^)]*\)/g, ' ').trim().replace(/^[x×]\s+/i, '').split(/\s+/);
+  if (!w[0]) return null;
+  var gattung = w[0].charAt(0).toUpperCase() + w[0].slice(1).toLowerCase();
+  if (w.length < 2 || /^(sp|spp|spec)\.?$/i.test(w[1])) return { gattung: gattung, art: '', nurGattung: true, einWort: w.length < 2, artGross: false };
+  var art = w[1].toLowerCase();
+  if ((art === 'x' || art === '×') && w[2]) art = '× ' + w[2].toLowerCase();
+  return { gattung: gattung, art: art, nurGattung: false, einWort: false, artGross: /^[A-ZÄÖÜ][a-zß-ÿ]/.test(w[1]) };
+}
+window._gsLatTeile = _gsLatTeile;
 function _gsGattungInListe(lat) {
-  var erg = { gattung: '', arten: 0, giftig: 0, hoechste: null };
-  var w = String(lat || '').trim().split(/\s+/);
-  if (w.length < 2 || !/^[A-Z][a-zß-ÿ-]{1,40}$/.test(w[0])) return erg;
-  erg.gattung = w[0];
-  var g = w[0].toLowerCase(), arten = {};
+  var erg = { gattung: '', arten: 0, giftig: 0, hoechste: null, nurGattung: false, einWort: false,
+    gattungEintrag: false, gattungGiftig: false, gattungStufe: null };
+  var t0 = _gsLatTeile(lat);
+  if (!t0 || !/^[A-Z][a-zß-ÿ-]{1,40}$/.test(t0.gattung)) return erg;
+  erg.gattung = t0.gattung; erg.nurGattung = !!t0.nurGattung; erg.einWort = !!t0.einWort;
+  var g = t0.gattung.toLowerCase(), arten = Object.create(null);
   (typeof DB !== 'undefined' && Array.isArray(DB) ? DB : []).forEach(function (e) {
     if (!e || e._eigen || e._community || typeof e.lat !== 'string') return;
-    var ew = e.lat.trim().split(/\s+/);
-    if (ew.length < 2 || ew[0].toLowerCase() !== g) return;
-    var key = ew[0].toLowerCase() + ' ' + ew[1].toLowerCase();
+    var et = _gsLatTeile(e.lat);
+    // G3: „Nasturtium Cardamine amara“ ist kein Artname der Gattung (gemessen 08.12.2026: 29 solche Einträge, keiner giftig)
+    if (!et || et.gattung.toLowerCase() !== g || et.artGross) return;
     var a = (typeof _gsArtAnzeige === 'function' ? _gsArtAnzeige(e) : e) || e;
+    var gift = (typeof gsIstGiftig === 'function') ? gsIstGiftig(a) : (a.toxic === true || a.tox >= 2);
+    var stufe = (typeof a.tox === 'number' && isFinite(a.tox)) ? a.tox : null;
+    if (et.nurGattung) {
+      // G3: „Narcissus sp.“ oder „Thesium“ ist ein Eintrag zur ganzen Gattung, keine Art — gezählt wird er nicht, seine Giftstufe
+      // nennt der Satz trotzdem (26 Einträge, 5 davon mit Stufe: Narcissus, Hippeastrum, Anabaena, Oscillatoria, Tulipa)
+      erg.gattungEintrag = true;
+      if (gift) erg.gattungGiftig = true;
+      if (stufe != null && (erg.gattungStufe == null || stufe > erg.gattungStufe)) erg.gattungStufe = stufe;
+      return;
+    }
+    var key = g + ' ' + et.art;
     var art = arten[key] || (arten[key] = { giftig: false, tox: null });
-    if (typeof gsIstGiftig === 'function' ? gsIstGiftig(a) : (a.toxic === true || a.tox >= 2)) art.giftig = true;
-    if (typeof a.tox === 'number' && isFinite(a.tox) && (art.tox == null || a.tox > art.tox)) art.tox = a.tox;
+    if (gift) art.giftig = true;
+    if (stufe != null && (art.tox == null || stufe > art.tox)) art.tox = stufe;
   });
   Object.keys(arten).forEach(function (k) {
     erg.arten++;
@@ -26679,18 +26832,24 @@ window._gsGattungInListe = _gsGattungInListe;
 function _gsKiAltHtml(sp) {
   var alt = sp && sp.ki_alt;
   if (!alt || typeof alt !== 'object') return '';
-  var NAMEN = [['desc', 'Beschreibung'], ['habitat', 'Standort'], ['season', 'Saison'], ['uses', 'Verwendung'], ['tips', 'Tipps'],
-    ['conservation', 'Schutzstatus'], ['hardiness', 'Winterhärte'], ['soilPh', 'Boden-pH'], ['waterNeed', 'Wasserbedarf'],
-    ['lightMin', 'Licht mindestens'], ['lightMax', 'Licht höchstens'], ['lightOpt', 'Licht am besten'], ['medicinal', 'Heilpflanze'],
-    ['warning', 'Warnhinweis']];
+  // Lesefund F10 (08.12.2026): jede Beschriftung als eigenes Literal (der Sammler der Uebersetzungen sieht nur Literale), jeder
+  // Satz unter 120 Zeichen. Lesefund F2: die Ueberschrift sagt nicht mehr „aeltere … frueher geschrieben“ — auch ein frischer Scan
+  // legt hier ab. Und eine ENTWARNUNG der KI (`ki_alt.warning`, seit F1 nur noch exakt „Keine bekannten Risiken“ & Co.) steht
+  // nicht als „Warnhinweis“ da — sie steht gar nicht da, wie in den Belegen (K9): als Angabe gelesen waere sie eine Zusage.
+  var NAMEN = [['desc', _gsSatz('Beschreibung')], ['habitat', _gsSatz('Standort')], ['season', _gsSatz('Saison')],
+    ['uses', _gsSatz('Verwendung')], ['tips', _gsSatz('Tipps')], ['conservation', _gsSatz('Schutzstatus')],
+    ['hardiness', _gsSatz('Winterhärte')], ['soilPh', _gsSatz('Boden-pH')], ['waterNeed', _gsSatz('Wasserbedarf')],
+    ['lightMin', _gsSatz('Licht mindestens')], ['lightMax', _gsSatz('Licht höchstens')], ['lightOpt', _gsSatz('Licht am besten')],
+    ['medicinal', _gsSatz('Heilpflanze')]];
   var zeilen = NAMEN.filter(function (n) { return alt[n[0]] != null && alt[n[0]] !== ''; }).map(function (n) {
-    var wert = n[0] === 'medicinal' ? _gsSatz('ja') : _gsKbText(alt[n[0]]);
-    return '<div style="margin-top:6px;"><b>' + escHtml(_gsSatz(n[1])) + ':</b> ' + escHtml(wert) + '</div>';
+    var wert = n[0] === 'medicinal' ? _gsSatz('Ja (laut KI)') : _gsKbText(alt[n[0]]);
+    return '<div style="margin-top:6px;"><b>' + escHtml(n[1]) + ':</b> ' + escHtml(wert) + '</div>';
   });
   if (!zeilen.length) return '';
   return '<details class="gs-ki-alt" style="margin-top:10px;font-size:var(--fs-sm);color:var(--text2);">' +
-    '<summary style="cursor:pointer;font-weight:700;color:var(--text);">' + escHtml(_gsSatz('Ältere KI-Angaben (nicht geprüft) zeigen')) + '</summary>' +
-    '<div style="margin-top:6px;">' + escHtml(_gsSatz('Diese Texte hat eine KI früher zu dieser Art geschrieben. Niemand hat sie geprüft; sie sind keine Angaben unserer Artenliste.')) + '</div>' +
+    '<summary style="cursor:pointer;font-weight:700;color:var(--text);">' + escHtml(_gsSatz('Was eine KI zu dieser Art schrieb (nicht geprüft)')) + '</summary>' +
+    '<div style="margin-top:6px;">' + escHtml(_gsSatz('Diese Texte hat eine KI zu dieser Art geschrieben.')) + ' ' +
+    escHtml(_gsSatz('Niemand hat sie geprüft; sie sind keine Angaben unserer Artenliste.')) + '</div>' +
     zeilen.join('') + '</details>';
 }
 window._gsKiAltHtml = _gsKiAltHtml;
@@ -26706,12 +26865,33 @@ function _gsBelegeHtml(sp) {
   var scanSatz = (datum && k != null) ? _gsSatz('Aus deinem Scan vom {1} · {2} % sicher', datum, k)
     : datum ? _gsSatz('Aus deinem Scan vom {1}', datum)
     : (k != null ? _gsSatz('Aus deinem Scan · {1} % sicher', k) : _gsSatz('Aus einem deiner Scans'));
+  // Lesefund I1 (08.12.2026): `beleg.name` stand im Eintrag und wurde nirgends gelesen — er steht da, wenn er anders lautet.
+  var bName = (typeof b.name === 'string') ? b.name.trim() : '';
+  if (bName && bName.toLowerCase() !== String(sp.name || '').toLowerCase().trim()) scanSatz += ' · ' + _gsSatz('die KI nannte sie „{1}“', bName);
   zeilen.push(li('📷', escHtml(scanSatz)));
+  // (a2) was die KI zur Giftigkeit sagte — nur eine WARNUNG (Nachlese K9, 08.12.2026). Eine Entwarnung (Stufe 0) steht nicht da:
+  // als Beleg gelesen waere sie eine Zusage, die niemand geprueft hat. „Giftig“ ohne Stufe (N8) sagt, woher die Warnung kommt.
+  var kiStufe = (typeof sp.ki_tox === 'number' && isFinite(sp.ki_tox)) ? Math.round(sp.ki_tox) : null;
+  if (kiStufe != null && kiStufe >= 1 && kiStufe <= 5) zeilen.push(li('⚠️', escHtml(_gsSatz('Die KI nannte Giftstufe {1} von 5 — nicht geprüft.', kiStufe))));
+  else if (sp.toxic === true) zeilen.push(li('⚠️', escHtml(_gsSatz('Die KI nannte die Art giftig, ohne Stufe — nicht geprüft.'))));
   // (b) die Gattung in unserer Artenliste — gerechnet
   var g = _gsGattungInListe(sp.lat);
   var gSatz;
+  // Nachprüfung G4 (08.12.2026): nennt die KI nur die Gattung („Amanita“, „Amanita sp.“), sagt der Satz das. Ein einzelnes Wort,
+  // das die Liste nicht als Gattung kennt, kann auch „Unbekannt“ sein — dann heisst es nur, dass unter dem Wort nichts steht.
+  var vorG = g.nurGattung ? escHtml(_gsSatz('Die KI nannte nur die Gattung.')) + ' ' : '';
   if (!g.gattung) gSatz = escHtml(_gsSatz('Ohne lateinischen Namen lässt sich die Gattung nicht nachsehen.'));
-  else if (!g.arten) gSatz = escHtml(_gsSatz('Die Gattung {1} steht nicht in unserer Artenliste.', g.gattung));
+  else if (!g.arten && !g.gattungEintrag) gSatz = g.einWort ? escHtml(_gsSatz('Unter „{1}“ führt unsere Artenliste keine Gattung.', g.gattung))
+    : vorG + escHtml(_gsSatz('Die Gattung {1} steht nicht in unserer Artenliste.', g.gattung));
+  else if (!g.arten) {
+    // G3: die Liste führt die Gattung nur als Ganzes („Spirogyra sp.“) — keine Art, aber ihre Giftstufe
+    var t0 = g.gattungGiftig ? _gsSatz('In unserer Artenliste: Gattung {1} — nur als ganze Gattung geführt, als giftig (Stufe {2}).', g.gattung, g.gattungStufe)
+      : g.gattungStufe === 1 ? _gsSatz('In unserer Artenliste: Gattung {1} — nur als ganze Gattung geführt, Stufe 1 (leicht giftig).', g.gattung)
+      : _gsSatz('In unserer Artenliste: Gattung {1} — nur als ganze Gattung geführt.', g.gattung);
+    gSatz = vorG + escHtml(t0) + ' ' + escHtml(_gsSatz('Über deine Art sagt das nichts Sicheres.')) +
+      ' <button type="button" onclick="gsBelegGattung(\'' + _gsOcStr(g.gattung) + '\')" style="margin-top:4px;padding:5px 10px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);font-weight:700;font-size:var(--fs-sm);cursor:pointer;">' +
+      escHtml(_gsSatz('Gattung zeigen')) + '</button>';
+  }
   else {
     // Lesefund F2 (08.12.2026): ohne giftige Art (gsIstGiftig, ab Stufe 2 — Home 3) sagt der Satz nie „keine davon giftig“. Darunter
     // fuehrt die Liste 18 Gattungen mit Stufe 1 („Leicht giftig“: Hallimasch „roh und halbgar giftig“, Rhabarber „Blätter giftig“) —
@@ -26726,7 +26906,10 @@ function _gsBelegeHtml(sp) {
                        : _gsSatz('In unserer Artenliste: Gattung {1} — {2} Arten, höchste Stufe 1 (leicht giftig).', g.gattung, g.arten))
       : (g.arten === 1 ? _gsSatz('In unserer Artenliste: Gattung {1} — 1 Art.', g.gattung)
                        : _gsSatz('In unserer Artenliste: Gattung {1} — {2} Arten.', g.gattung, g.arten));
-    gSatz = escHtml(t) + ' ' + escHtml(_gsSatz('Über deine Art sagt das nichts Sicheres.')) +
+    // G3: ein Eintrag zur ganzen Gattung zählt nicht als Art — trägt er eine Stufe, steht sie in einem eigenen Satz
+    if (g.gattungEintrag && g.gattungGiftig) t += ' ' + _gsSatz('Dazu ein Eintrag zur ganzen Gattung, als giftig geführt (Stufe {1}).', g.gattungStufe);
+    else if (g.gattungEintrag && g.gattungStufe === 1) t += ' ' + _gsSatz('Dazu ein Eintrag zur ganzen Gattung, Stufe 1 (leicht giftig).');
+    gSatz = vorG + escHtml(t) + ' ' + escHtml(_gsSatz('Über deine Art sagt das nichts Sicheres.')) +
       ' <button type="button" onclick="gsBelegGattung(\'' + _gsOcStr(g.gattung) + '\')" style="margin-top:4px;padding:5px 10px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);font-weight:700;font-size:var(--fs-sm);cursor:pointer;">' +
       escHtml(_gsSatz('Gattung zeigen')) + '</button>';
   }
@@ -26742,34 +26925,51 @@ function _gsBelegeHtml(sp) {
     '</div>';
 }
 window._gsBelegeHtml = _gsBelegeHtml;
-function _gsWikiBelegHtml(w, name) {
+// Lesefund WK-6 (08.12.2026): der Nachweis nennt die Lizenz mit Link und immer eine Quelle — fehlt `content_urls` in der Antwort,
+// kommt die Adresse aus dem Binomen (der Text steht nur, wenn der Titel genau dieses Binomen ist), nie aus fremder Eingabe.
+// Lesefund WK-7/F5: ueber dem Text steht, wovon er spricht — von der Art, die die KI nannte, nicht vom Fund.
+var GS_WIKI_LIZENZ = 'https://creativecommons.org/licenses/by-sa/4.0/';
+function _gsWikiBelegHtml(w, name, unterart) {
   var z = w && w.zustand;
   if (z === 'text') {
-    var link = w.seite ? ' · <a href="' + escHtml(w.seite) + '" target="_blank" rel="noopener noreferrer" style="color:var(--g-dark);font-weight:700;">' + escHtml(_gsSatz('Artikel öffnen')) + '</a>' : '';
-    return '<div class="gs-wiki-text" lang="en" style="color:var(--text);line-height:1.5;">' + escHtml(w.text) + '</div>' +
-      '<div class="gs-wiki-quelle" style="margin-top:3px;font-size:var(--fs-xs);color:var(--text2);">' + escHtml(_gsSatz('Text: Wikipedia, CC BY-SA 4.0')) + ' (en)' + link + '</div>';
+    var seite = w.seite || ('https://en.wikipedia.org/wiki/' + encodeURIComponent(String(name || '').replace(/ /g, '_')));
+    var link = ' · <a href="' + escHtml(seite) + '" target="_blank" rel="noopener noreferrer" style="color:var(--g-dark);font-weight:700;">' + escHtml(_gsSatz('Artikel öffnen')) + '</a>';
+    var lizenz = '<a href="' + GS_WIKI_LIZENZ + '" target="_blank" rel="noopener noreferrer license" style="color:inherit;text-decoration:underline;">CC BY-SA 4.0</a>';
+    var vorne = escHtml(_gsSatz('Wikipedia beschreibt die Art, die die KI genannt hat — nicht deinen Fund.')) + ' ' +
+      escHtml(_gsSatz('Ob dein Fund diese Art ist, ist nicht geprüft.')) +
+      (unterart ? ' ' + escHtml(_gsSatz('Der Artikel gilt der Art „{1}“, nicht genau „{2}“.', name, unterart)) : '');
+    return '<div class="gs-wiki-hinweis" style="color:var(--text2);margin-bottom:3px;">' + vorne + '</div>' +
+      '<div class="gs-wiki-text" lang="en" style="color:var(--text);line-height:1.5;">' + escHtml(w.text) + '</div>' +
+      '<div class="gs-wiki-quelle" style="margin-top:3px;font-size:var(--fs-xs);color:var(--text2);">' + escHtml(_gsSatz('Text: Wikipedia')) +
+      (w.gekuerzt ? ' ' + escHtml(_gsSatz('(gekürzt)')) : '') + ' · ' + lizenz + ' (en)' + link + '</div>';
   }
   var satz;
   if (z === 'kein_artikel') satz = _gsSatz('Wikipedia hat keinen Artikel unter „{1}“.', name);
   else if (z === 'anderer_titel') satz = _gsSatz('Wikipedia führt „{1}“ unter „{2}“. Ob das dieselbe Art ist, ist nicht geprüft — darum steht hier kein Text.', name, (w && w.titel) || '?');
   else if (z === 'begriffsklaerung') satz = _gsSatz('Unter „{1}“ hat Wikipedia nur eine Begriffsklärung — darum steht hier kein Text.', name);
   else if (z === 'ohne_text') satz = _gsSatz('Der Wikipedia-Artikel zu „{1}“ hat keinen Kurztext.', name);
-  else if (z === 'kein_binomen') satz = _gsSatz('Ohne lateinischen Namen fragt die App Wikipedia nicht.');
+  // Lesefund WK-4 (08.12.2026): „fragt Wikipedia nicht“ stimmte nicht — das Bild der Art wird auch ohne Binomen gefragt.
+  else if (z === 'kein_binomen') satz = _gsSatz('Ohne Gattung und Artnamen im lateinischen Namen zeigt die App keinen Text von Wikipedia.');
+  else if (z === 'hybride') satz = _gsSatz('Für eine Hybride zeigt die App keinen Text von Wikipedia.');
   else satz = _gsSatz('Wikipedia ist gerade nicht erreichbar — der Kurztext braucht eine Verbindung.');
   return '<span style="color:var(--text2);">' + escHtml(satz) + '</span>';
 }
 window._gsWikiBelegHtml = _gsWikiBelegHtml;
 function gsBelegWikiZeigen(id, lat) {
   var elId = 'sp-wiki-' + String(id || '');
-  if (!document.getElementById(elId)) return Promise.resolve(null);
-  var name = _gsWikiName(lat);
-  if (name.indexOf(' ') < 0) {
-    document.getElementById(elId).innerHTML = _gsWikiBelegHtml({ zustand: 'kein_binomen' }, name);
+  var el0 = document.getElementById(elId);
+  if (!el0) return Promise.resolve(null);
+  var name = _gsWikiName(lat), ta = _gsWikiTextArt(lat);
+  if (ta.art === 'kein_binomen' || ta.art === 'hybride' || name.indexOf(' ') < 0) {
+    el0.innerHTML = _gsWikiBelegHtml({ zustand: ta.art === 'hybride' ? 'hybride' : 'kein_binomen' }, name);
     return Promise.resolve(null);
   }
+  var unter = ta.art === 'unterart' ? String(lat || '').trim().replace(/[<>"`\\]/g, '').replace(/\s+/g, ' ').slice(0, 120) : '';
   return _gsWikiHolen(lat).then(function (w) {
-    var c = document.getElementById(elId);   // das Detail kann inzwischen zu sein — dann gehört die Antwort niemandem
-    if (c) c.innerHTML = _gsWikiBelegHtml(w, name);
+    // Das Detail kann inzwischen zu sein — dann gehört die Antwort niemandem. Nachprüfung G1 (08.12.2026): und ein neu geöffnetes
+    // Detail (neuer Kasten, dieselbe id) hat seinen eigenen Aufruf; eine späte „fehler“-Antwort überschrieb dessen Text.
+    var c = document.getElementById(elId);
+    if (c && c === el0) c.innerHTML = _gsWikiBelegHtml(w, name, unter);
     return w;
   });
 }
@@ -26790,11 +26990,6 @@ async function gsEigeneArtEntfernen(id) {
   if (!sp) { if (typeof showProfileToast === 'function') showProfileToast(_gsSatz('Diese Art steht nicht (mehr) in deiner Artenliste.')); return false; }
   var wer = (typeof _gsPersonJetzt === 'function') ? _gsPersonJetzt() : null;
   if (!wer) return false;
-  var ok = await gsConfirmModal({ title: _gsSatz('Aus deiner Artenliste entfernen?'),
-    message: _gsSatz('„{1}“ verschwindet aus deiner Artenliste und aus der Suche. Dein Scan-Verlauf bleibt.', sp.name),
-    ok: _gsSatz('Entfernen'), kind: 'danger' });
-  if (!ok) return false;
-  if (typeof _gsPersonAnders === 'function' && _gsPersonAnders(wer)) return false;   // während der Rückfrage abgemeldet
   var name = String(sp.name || '').toLowerCase().trim();
   var lk = (typeof _gsNormLat === 'function') ? _gsNormLat(sp.lat || '') : '';
   var trifft = function (roh) {
@@ -26803,6 +26998,15 @@ async function gsEigeneArtEntfernen(id) {
     var l = (typeof _gsNormLat === 'function') ? _gsNormLat(roh.lat || '') : '';
     return !!((n && n === name) || (lk && lk.indexOf(' ') > 0 && l === lk));
   };
+  // Lesefund F7 (08.12.2026): ein KI-Steckbrief ging beim Speichern auch nach `user_species` (Cloud) — diese Zeile kann die App
+  // nicht loeschen. Die Rueckfrage sagt es, wenn es einen solchen Eintrag gibt.
+  var kopie = ((typeof window._gsListeLesen === 'function' ? window._gsListeLesen('gs_user_species_db') : null) || []).some(trifft);
+  var ok = await gsConfirmModal({ title: _gsSatz('Aus deiner Artenliste entfernen?'),
+    message: _gsSatz('„{1}“ verschwindet aus deiner Artenliste und aus der Suche. Dein Scan-Verlauf bleibt.', sp.name) +
+      (kopie ? ' ' + _gsSatz('Liegt sie schon in deinem Konto (Cloud), bleibt sie dort, bis du das Konto löschst.') : ''),
+    ok: _gsSatz('Entfernen'), kind: 'danger' });
+  if (!ok) return false;
+  if (typeof _gsPersonAnders === 'function' && _gsPersonAnders(wer)) return false;   // während der Rückfrage abgemeldet
   var verlauf = { namen: {}, lat: {} };
   ((typeof window._gsListeLesen === 'function' ? window._gsListeLesen('gs_scan_history') : null) || []).forEach(function (h) {
     var n = String(h.name || '').toLowerCase().trim(); if (n) verlauf.namen[n] = 1;
@@ -26810,7 +27014,11 @@ async function gsEigeneArtEntfernen(id) {
   });
   var weg = { scan: 0, ki: 0 }, fehler = false;
   GS_EIGENE_ARTEN.forEach(function (ab) {
-    var liste = (typeof window._gsListeLesen === 'function' ? window._gsListeLesen(ab.key) : null) || [];
+    // Lesefund F9 (08.12.2026): zurueckgeschrieben wird die ROHE Liste ohne den einen Eintrag — die gesiebte (_gsListeLesen) liess
+    // aeltere Eintraege als Zeichenkette (Bestand vor v33.59, die „Meine Arten“ noch liest) still wegfallen.
+    var liste = null;
+    try { liste = JSON.parse(localStorage.getItem(ab.key) || 'null'); } catch (_) { liste = null; }
+    if (!Array.isArray(liste)) return;
     var neu = liste.filter(function (roh) {
       if (!trifft(roh)) return true;
       if (ab.quelle === 'ki' && !_gsEigeneArtGehoert(roh, wer, verlauf)) return true;   // ein fremdes Konto bleibt unberührt
@@ -26820,7 +27028,18 @@ async function gsEigeneArtEntfernen(id) {
     if (neu.length !== liste.length && localStorage.setItem(ab.key, JSON.stringify(neu)) === false) fehler = true;
   });
   _gsEigeneArtVergessen(null, sp.name);
-  if (weg.scan) { try { if (window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('state'); } catch (_) {} }
+  // Lesefund F8 (08.12.2026): ein Favorit auf die entfernte Art geht mit (er zaehlte weiter und fuehrte zu „Art nicht gefunden“).
+  // Ein Eintrag in einer Sammlung liegt auf dem Server — ihn beantwortet openDetail mit einem Satz statt einem Fehler.
+  var favWeg = false;
+  try {
+    if (typeof favs !== 'undefined' && Array.isArray(favs) && favs.indexOf(sp.id) >= 0) {
+      favs = favs.filter(function (f) { return f !== sp.id; });
+      localStorage.setItem('ps_favs', JSON.stringify(favs));   // scheitert es, kommt der Favorit nach dem Neuladen wieder — harmlos (openDetail)
+      favWeg = true;
+      var sf = document.getElementById('stat-favs'); if (sf && typeof gsPflanzenZahl === 'function') sf.textContent = gsPflanzenZahl();
+    }
+  } catch (_) {}
+  if (weg.scan || favWeg) { try { if (window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('state'); } catch (_) {} }
   gsEigeneArtenLaden('geloescht');
   if (fehler) {
     if (typeof showProfileToast === 'function') showProfileToast(_gsSatz('„{1}“ konnte nicht entfernt werden — der Gerätespeicher hat das Schreiben abgelehnt.', sp.name), 'error');
@@ -30517,7 +30736,7 @@ function _gsArtZuPflanze(p) {
   try {
     if (!p || typeof DB === 'undefined' || !Array.isArray(DB)) return null;
     var lat = _gsNormLat(p.species || p.latin || p.lat || '');
-    if (lat) { for (var i = 0; i < DB.length; i++) { var e = DB[i]; if (e && _gsNormLat(e.lat || '') === lat) return e; } }
+    if (lat) { for (var i = 0; i < DB.length; i++) { var e = DB[i]; if (e && _gsListenEintrag(e) && _gsNormLat(e.lat || '') === lat) return e; } }   // Nachlese N5: eine eigene Art ist keine Angabe der Liste
     return null;
   } catch (_) { return null; }
 }
@@ -36949,13 +37168,11 @@ window._gsBelegAusScan = _gsBelegAusScan;
 async function gsAutoEnrichNewSpecies(r){
   try {
     if (!r || !r.name || (r.confidence || 0) < 75) return;
-    // Bereits in Haupt-DB?
-    var already = (typeof DB !== 'undefined' && Array.isArray(DB)) ? DB.find(function(s){
-      var n = (s.name||'').toLowerCase();
-      var l = (s.lat||'').toLowerCase();
-      return n === (r.name||'').toLowerCase() || (r.latin && l === (r.latin||'').toLowerCase());
-    }) : null;
-    if (already) return; // schon drin
+    // Bereits in der Artenliste? Lesefund F5 der dritten Linse (08.12.2026): dieselbe Regel wie der Lader (_gsArtSchonDa) — vorher
+    // genau gleiche Zeichen: „Amanita muscaria (L.) Lam.“ kam an „Amanita muscaria“ vorbei, wurde gespeichert, und der Lader
+    // nahm sie als Dublette nicht auf. Im Scan-Ergebnis stand trotzdem „In deiner Artenliste gespeichert“.
+    var _probe = _gsBelegAusScan(r);
+    if (!_probe || _gsArtSchonDa(_probe)) return; // schon drin
     // Bereits in User-DB? S2: nur ein Eintrag, den DIESE Person sieht — einer mit fremdem Konto zaehlt nicht
     // (ohne Konto: der Lader ordnet ihn ueber den Scan-Verlauf zu, und dieser Scan steht schon darin).
     var USER_KEY = 'gs_user_species_db';
@@ -36970,7 +37187,6 @@ async function gsAutoEnrichNewSpecies(r){
     eintrag._unverified = true;
     eintrag.sourceScan = { confidence: Number(r.confidence) || 0, original_name: String(r.name || '').slice(0, 120) };
     eintrag.isUserAdded = true;
-    eintrag.belegEintrag = true;   // S1: ein Beleg aus dem Scan — ein KI-Steckbrief von frueher traegt enrichedByAI
     eintrag.uid = _wer || null;    // S2: der Eintrag gehoert dem Konto, das gescannt hat (Brett e3ad)
 
     // In User-DB speichern — der Rueckgabewert sagt, ob es geklappt hat (setItem wirft nie, §3.5)
@@ -36982,6 +37198,7 @@ async function gsAutoEnrichNewSpecies(r){
     // Ging das Speichern daneben, steht die Art bis zum Neuladen in der Liste, und der Satz unten sagt das.
     if (!_gespeichert) _gsEigeneArtMerken(eintrag, 'ki');
     gsEigeneArtenLaden('neu');
+    var _sichtbar = _gsEigeneArtZu(eintrag.name, eintrag.lat);   // F5: nur was der Lader wirklich aufnahm, steht in der Liste
     // Stats aktualisieren — v29.08: war updateStats (Phantom, HL#9)
     try { if (typeof gsUpdateMoreStats === 'function') gsUpdateMoreStats(); } catch(_){}
 
@@ -37017,24 +37234,52 @@ async function gsAutoEnrichNewSpecies(r){
       }
     } catch(_){}
 
-    // S1: ehrliche Saetze — vorher „🔬 Recherchiere neue Art…“ und „✅ Neue Art in DB“
-    if (typeof showProfileToast === 'function') showProfileToast(_gespeichert ? _gsSatz('📒 {1} steht in deiner Artenliste — nicht geprüft.', eintrag.name)
+    // S1: ehrliche Saetze — vorher „🔬 Recherchiere neue Art…“ und „✅ Neue Art in DB“. F5 (dritte Linse): nur, wenn sie dasteht.
+    if (_sichtbar && typeof showProfileToast === 'function') showProfileToast(_gespeichert ? _gsSatz('📒 {1} steht in deiner Artenliste — nicht geprüft.', eintrag.name)
       : _gsSatz('{1} steht bis zum Neuladen in der Artenliste — der Gerätespeicher ist voll.', eintrag.name));
 
-    // Hinweis im Scan-Ergebnis (bis S1: „mit vollständigem Profil“)
-    try {
-      var info = document.createElement('div');
-      info.style.cssText = 'margin:8px 0;padding:10px 12px;background:linear-gradient(135deg,#fffbe6,#fff4c7);border:1px solid rgba(212,175,55,.4);border-radius:var(--r-md);font-size:var(--fs-sm);color:#6b5400;font-weight:700;';
-      info.innerHTML = '📒 ' + escHtml(_gsSatz('In deiner Artenliste gespeichert:')) + ' <b>' + escHtml(eintrag.name) + '</b> — ' +
-        escHtml(_gsSatz('nicht geprüft. Was sie belegt, zeigt ihr Steckbrief.'));
-      var body = document.querySelector('#scan-result .sr2-body');
-      if (body) body.insertBefore(info, body.firstChild);
-    } catch(_){}
+    // Hinweis im Scan-Ergebnis (bis S1: „mit vollständigem Profil“) — mit dem Weg zum Steckbrief (I2)
+    if (_sichtbar) _gsEigeneArtHinweis(_sichtbar, _gespeichert);
 
   } catch(e){
     console.warn('[enrich] new-species enrich failed:', e && e.message);
   }
 }
+
+// Gibt es die Art schon in der Artenliste? Dieselbe Regel wie der Lader (gsEigeneArtenLaden): Binomen (_gsNormLat, mit Leerzeichen)
+// oder Name; eine Community-Art (ohne Giftstufe) zaehlt nicht, wenn die neue Art warnt (Nachlese N3). Lesefund F5 der dritten Linse.
+function _gsArtSchonDa(a) {
+  if (!a || typeof DB === 'undefined' || !Array.isArray(DB)) return null;
+  var k = (typeof _gsNormLat === 'function') ? _gsNormLat(a.lat || '') : '', n = String(a.name || '').toLowerCase().trim();
+  var binom = !!(k && k.indexOf(' ') > 0), warnt = (typeof a.tox === 'number' && a.tox >= 1) || a.toxic === true;
+  for (var i = 0; i < DB.length; i++) {
+    var s = DB[i];
+    if (!s) continue;
+    if (!((binom && _gsNormLat(s.lat || '') === k) || (n && String(s.name || '').toLowerCase().trim() === n))) continue;
+    if (s._community && !s._eigen && warnt) continue;
+    return s;
+  }
+  return null;
+}
+window._gsArtSchonDa = _gsArtSchonDa;
+// Der Hinweis im Scan-Ergebnis, wenn ein Scan eine EIGENE Art angelegt hat — fuer beide Schreiber derselbe (Lesefund F7 der dritten
+// Linse: ab 95 % kam er nie). Mit dem Weg zum Steckbrief (Lesefund I2: „zeigt ihr Steckbrief“ stand da ohne Weg dorthin).
+function _gsEigeneArtHinweis(sp, gespeichert) {
+  try {
+    var body = document.querySelector('#scan-result .sr2-body');
+    if (!body || !sp || !sp.id) return;
+    var vorher = body.querySelector('.gs-eigene-art-hinweis'); if (vorher) vorher.remove();
+    var info = document.createElement('div');
+    info.className = 'gs-eigene-art-hinweis';
+    info.style.cssText = 'margin:8px 0;padding:10px 12px;background:linear-gradient(135deg,#fffbe6,#fff4c7);border:1px solid rgba(212,175,55,.4);border-radius:var(--r-md);font-size:var(--fs-sm);color:#6b5400;font-weight:700;';
+    info.innerHTML = '📒 ' + escHtml(gespeichert ? _gsSatz('In deiner Artenliste gespeichert:') : _gsSatz('Bis zum Neuladen in deiner Artenliste:')) +
+      ' <b>' + escHtml(sp.name) + '</b> — ' + escHtml(_gsSatz('nicht geprüft.')) +
+      ' <button type="button" class="gs-eigene-art-oeffnen" onclick="openDetail(\'' + _gsOcStr(sp.id) + '\')" style="margin-left:4px;padding:4px 10px;background:#fff;color:#6b5400;border:1px solid rgba(107,84,0,.45);border-radius:var(--r-sm);font-weight:800;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;">' +
+      escHtml(_gsSatz('📒 Steckbrief öffnen')) + '</button>';
+    body.insertBefore(info, body.firstChild);
+  } catch (_) {}
+}
+window._gsEigeneArtHinweis = _gsEigeneArtHinweis;
 
 // Bei >= 95% Konfidenz: Scan-Ergebnis als bestätigte Infokarte speichern
 function gsSaveConfirmedScan(r) {
@@ -37065,7 +37310,6 @@ function gsSaveConfirmedScan(r) {
   var newSpecies = _gsBelegAusScan(r);
   if (!newSpecies) return;
   newSpecies.sourceScan = { confidence: Number(r.confidence) || 0, original_name: String(r.name || '').slice(0, 120) };
-  newSpecies.belegEintrag = true;
   newSpecies.id = 'SCAN_' + Date.now();
   newSpecies.emoji = '🔬';
   newSpecies.scannedAt = new Date().toISOString();
@@ -37084,6 +37328,11 @@ function gsSaveConfirmedScan(r) {
   // Ging das Speichern daneben, steht sie bis zum Neuladen in der Liste (wie bisher).
   if (!_gespeichert) _gsEigeneArtMerken(newSpecies, 'scan');
   gsEigeneArtenLaden('neu');
+  // Lesefund F7 der dritten Linse (08.12.2026): legte der Scan eine EIGENE Art an (die Liste kennt sie nicht), sagt das Ergebnis
+  // dasselbe wie unter 95 %: Hinweis mit dem Weg zum Steckbrief, und der Satz „nicht geprüft“ — vorher nur „gespeichert!“.
+  var _eigenNeu = already ? null : _gsEigeneArtZu(newSpecies.name, newSpecies.lat);
+  if (_eigenNeu) _gsEigeneArtHinweis(_eigenNeu, _gespeichert);
+  var _ungeprueft = _eigenNeu ? ' ' + _gsSatz('In deiner Artenliste steht sie als „nicht geprüft“.') : '';
 
   // In Supabase user_scans speichern
   var uid = gsStore.get('gs_sb_uid', null);
@@ -37099,11 +37348,11 @@ function gsSaveConfirmedScan(r) {
       body:JSON.stringify({user_id:uid, species_name:r.name, species_latin:r.latin||'',
         confidence:r.confidence, context:{description:r.description||''}})
     }).then(function(_rs){
-      if (_gsSchreibOk(_rs)) showProfileToast('✅ ' + r.name + ' ('+r.confidence+'%) gespeichert!');
-      else showProfileToast({ title: 'Lokal gespeichert — nicht in der Cloud', body: ((_rs && _rs.error && _gsFehlerText(_rs.error)) || 'Der Server hat den Scan nicht angenommen.') + ' Er bleibt auf diesem Gerät.', kind: 'warn', duration: 7000 });
+      if (_gsSchreibOk(_rs)) showProfileToast('✅ ' + r.name + ' ('+r.confidence+'%) gespeichert!' + _ungeprueft);
+      else showProfileToast({ title: 'Lokal gespeichert — nicht in der Cloud', body: ((_rs && _rs.error && _gsFehlerText(_rs.error)) || 'Der Server hat den Scan nicht angenommen.') + ' Er bleibt auf diesem Gerät.' + _ungeprueft, kind: 'warn', duration: 7000 });
     }).catch(function(){});
   } else {
-    showProfileToast(_gespeichert ? '✅ ' + r.name + ' ('+r.confidence+'%) gespeichert (nur dieses Gerät)'
+    showProfileToast(_gespeichert ? '✅ ' + r.name + ' ('+r.confidence+'%) gespeichert (nur dieses Gerät)' + _ungeprueft
       : _gsSatz('{1} ist nicht gespeichert — der Gerätespeicher ist voll.', r.name));
   }
 }
@@ -39939,7 +40188,8 @@ function showScanResult(r, opts){
     var _extra2 = document.createElement('div');
     _extra2.className = 'sr2-cta-row';
     _extra2.style.marginTop = '12px';
-    _extra2.innerHTML = '<button class="sr2-cta sr2-cta-primary" onclick="gsShowScanSteckbrief()">📋 Steckbrief</button>' +
+    // Lesefund F6 der dritten Linse (08.12.2026): der Knopf zeigt die Antwort der KI — „Steckbrief“ heisst seit S1 die Seite der Art
+    _extra2.innerHTML = '<button class="sr2-cta sr2-cta-primary" onclick="gsShowScanSteckbrief()">📋 ' + escHtml(_gsSatz('KI-Antwort')) + '</button>' +
       '<button class="sr2-cta sr2-cta-secondary" onclick="openScanChat()">🤖 KI fragen</button>';
     _container.appendChild(_extra2);
   }
@@ -39999,6 +40249,16 @@ function setFilter(f, el) { gsSucheMitFilter(f); }
 // Quick-Answer aus DB-Daten
 
 // ══ DETAIL-CHAT: KI über bestimmte Art befragen ═════════════
+// Nachlese N1: die Giftstufe im Kontext des Scan-Chats. Ohne Stufe (eine eigene Art, eine Community-Art) heisst es
+// „nicht geprueft“ — nie „0/5“; „essbar“ steht nur da, wenn es eine Angabe gibt (vorher „Essbar: undefined“).
+function _gsScanChatGift(r) {
+  var t = r ? r.toxicity : null;
+  var n = (typeof t === 'number' && isFinite(t)) ? t : ((typeof t === 'string' && /^\s*[0-5]\s*$/.test(t)) ? Number(t) : null);
+  var txt = (n != null && n >= 0 && n <= 5) ? 'Toxizität: ' + n + '/5' : 'Giftstufe: nicht geprüft';
+  if (r && typeof r.edible === 'boolean') txt += ', Essbar: ' + r.edible;
+  return txt;
+}
+window._gsScanChatGift = _gsScanChatGift;
 function openDetailChat(spId, spName, spLatin, spTox) {
   // v33.61 (Scanner 8): aus der Artenliste geöffnet ist das keine Bestimmung — der Chat sagt dann
   // nicht „soeben identifiziert (100 %)".
@@ -40060,7 +40320,7 @@ function openScanChat() {
     // System-Kontext für KI
     _scanChatHistory.push({
       role: 'user',
-      content: r ? '[Kontext: Gerade identifiziert: ' + r.name + ' (' + r.latin + '), Konfidenz: ' + conf + '%, Toxizität: ' + (r.toxicity||0) + '/5, Essbar: ' + r.edible + '. Nutzer kann jetzt Fragen stellen.]' : '[Kontext: Scan-Ergebnis unklar]'
+      content: r ? '[Kontext: Gerade identifiziert: ' + r.name + ' (' + r.latin + '), Konfidenz: ' + conf + '%, ' + _gsScanChatGift(r) + '. Nutzer kann jetzt Fragen stellen.]' : '[Kontext: Scan-Ergebnis unklar]'
     });
     _scanChatHistory.push({ role: 'assistant', content: initMsg.replace(/\*\*/g, '') });
   }
@@ -40161,7 +40421,7 @@ async function sendScanChat() {
   
   var r = _lastScanResult;
   var systemPrompt = 'Du bist ein Schweizer Botanik- und Mykologie-Experte. ' +
-    (r ? 'Gerade identifiziert: ' + r.name + ' (' + (r.latin||'') + '), Toxizität ' + (r.toxicity||0) + '/5. ' : '') +
+    (r ? 'Gerade identifiziert: ' + r.name + ' (' + (r.latin||'') + '), ' + _gsScanChatGift(r) + '. ' : '') +
     // v33.61 (Scanner 8): in der Sprache der App — dieselbe Regel wie Lina (_gsKiSprache).
     'Beantworte Fragen präzise auf ' + _gsKiSprache() + '. Wenn Pilze: immer auf VAPKO-Regel hinweisen (im Zweifel NICHT essen). ' +
     'Bei Giftig: Tox Info Suisse 145 nennen. Sei konkret und hilfreich.';
@@ -40500,7 +40760,7 @@ function gsIsSpeciesKnown(name, latin) {
   if (Array.isArray(DB)) {
     for (var i=0; i<DB.length; i++) {
       var s = DB[i];
-      if (!s) continue;
+      if (!s || !_gsListenEintrag(s)) continue;   // Nachlese N9: eine eigene Art ist kein Eintrag der Liste
       var sN = gsNormalizeName(s.name||'');
       var sL = gsNormalizeName(s.lat||'');
       if (normL && sL && normL === sL) return { match: s, via: 'latin' };
@@ -40593,7 +40853,7 @@ function getScanHistory() {
 // Wird gerufen: (1) beim App-Boot wenn eingeloggt, (2) nach erfolgreichem Login.
 // Strategie: cloud-Eintrag identifiziert über (created_at + species_name) → dedupe,
 // dann lokal+cloud merged, sortiert nach ts desc, auf MAX_SCAN_HISTORY gekürzt.
-async function gsLoadCloudScans() {
+async function gsLoadCloudScans(_nebenZiel) {
   try {
     if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return 0;
     if (typeof sbFetch !== 'function') return 0;
@@ -40605,6 +40865,8 @@ async function gsLoadCloudScans() {
            + '&limit=' + MAX_SCAN_HISTORY;
     // v24.07 FIX: sbFetch returnt {data,error} — NICHT direkt das Array
     var r = await sbFetch('/rest/v1/user_scans?' + qs, { method: 'GET' });
+    // v33.104: nur der Abgleich reicht ein Protokoll herein — ein Aufruf von anderswo faerbt sein Urteil nicht.
+    try { if (_nebenZiel && typeof _gsNebenMerk === 'function') _gsNebenMerk('scans', !!(r && !r.error && Array.isArray(r.data)), _nebenZiel); } catch(_){}
     if (!r || r.error || !Array.isArray(r.data)) {
       if (r && r.error) console.warn('[gsLoadCloudScans]', r.error.message);
       return 0;
@@ -41284,20 +41546,27 @@ function loadMoreList() {
   if (!list) { _listPage++; renderList(); return; }
   var scrollEl = document.getElementById('screen-search');
   var scrollTop = scrollEl ? scrollEl.scrollTop : 0;
-  _listPage++;
-  var oldBtn = list.querySelector('[data-loadmore]');
-  if (oldBtn) oldBtn.remove();
+  var ziel = _listPage + 1;
+  // Nachlese L1 (08.12.2026): hat sich die Artenliste seit der Anzeige geaendert (eigene Arten), ist die gemerkte Trefferliste
+  // verworfen. Dann wird die Suche neu gerechnet (renderList zeigt Seite 1 — getFiltered setzt die Seite zurueck) und bis zur
+  // gewuenschten Seite wieder aufgebaut. Vorher verschwand der Knopf, und es kam nichts.
+  if (!window._lastSearchResults) renderList();
   var validRes = window._lastSearchResults || [];
-  var start = (_listPage - 1) * _LIST_PAGE_SIZE;
-  var slice = validRes.slice(start, start + _LIST_PAGE_SIZE);
-  if (!slice.length) return;
-  // SUCHE-5: dieselbe Karte und derselbe Knopf wie auf der ersten Seite (renderList)
-  var cards = slice.map(function (_rohSp) { return _gsArtKarteHtml(_rohSp, _t); });
-  var remaining = validRes.length - (_listPage * _LIST_PAGE_SIZE);
-  if (remaining > 0) cards.push(_gsMehrLadenHtml(remaining, _t));
-  var tmp = document.createElement('div');
-  tmp.innerHTML = cards.join('');
-  while (tmp.firstChild) list.appendChild(tmp.firstChild);
+  while (_listPage < ziel) {
+    _listPage++;
+    var oldBtn = list.querySelector('[data-loadmore]');
+    if (oldBtn) oldBtn.remove();
+    var start = (_listPage - 1) * _LIST_PAGE_SIZE;
+    var slice = validRes.slice(start, start + _LIST_PAGE_SIZE);
+    if (!slice.length) break;
+    // SUCHE-5: dieselbe Karte und derselbe Knopf wie auf der ersten Seite (renderList)
+    var cards = slice.map(function (_rohSp) { return _gsArtKarteHtml(_rohSp, _t); });
+    var remaining = validRes.length - (_listPage * _LIST_PAGE_SIZE);
+    if (remaining > 0) cards.push(_gsMehrLadenHtml(remaining, _t));
+    var tmp = document.createElement('div');
+    tmp.innerHTML = cards.join('');
+    while (tmp.firstChild) list.appendChild(tmp.firstChild);
+  }
   if (scrollEl) requestAnimationFrame(function(){ scrollEl.scrollTop = scrollTop; });
 }
 
@@ -41433,8 +41702,13 @@ function openDetail(id){
   const idStr = String(id).trim();
   if(!idStr) return;
   const _rohEintrag = DB.find(s => s && s.id && s.id===idStr);
+  // Nachlese N4: eine eigene Art, die die Liste inzwischen kennt, oeffnet den Eintrag, der sie abloest (Favorit, Sammlung)
+  if (!_rohEintrag) { const _ziel = _gsArtUmleitungZiel(idStr); if (_ziel && _ziel !== idStr && DB.some(s => s && s.id === _ziel)) return openDetail(_ziel); }
   if(!_rohEintrag || !_rohEintrag.id){
     console.warn('openDetail: not found:',idStr);
+    // Lesefund F8 (08.12.2026): eine eigene Art (SCAN_/USR_) aus einem Favoriten oder einer Sammlung, die nicht (mehr) in der Liste
+    // steht — entfernt, oder abgemeldet — ist kein Fehler: ein Satz statt „Art nicht gefunden: SCAN_…“.
+    if (/^(SCAN|USR)_/.test(idStr)) { showProfileToast(_gsSatz('Diese eigene Art steht nicht (mehr) in deiner Artenliste.')); return; }
     showProfileToast(_t('detail_not_found','Art nicht gefunden:') + ' ' + idStr, 'error');
     return;
   }
@@ -41490,7 +41764,7 @@ function openDetail(id){
       escHtml(_gsSatz('Diese Art steht mehrfach in der Liste, mit unterschiedlichen Angaben. Gezeigt wird die vorsichtigere: {1}.', _teile.join(', '))) +
       '</div></div></div>';
   }
-  const isFav = favs.includes(id);
+  const isFav = _gsFavHat(id);   // Nachlese N4
 
   // Toxizitäts-Skala
   const dots = Array.from({length:6},(_,i)=>{
@@ -41781,7 +42055,8 @@ function isMonthInSeason(seasonStr, monthIdx) {
   });
 }
 function toggleFav(id){
-  favs = favs.includes(id) ? favs.filter(f=>f!==id) : [...favs,id];
+  // Nachlese N4: ein Favorit unter der Kennung einer abgeloesten eigenen Art zaehlt fuer den Eintrag, der sie abloest
+  favs = _gsFavHat(id) ? favs.filter(f => f !== id && _gsArtUmleitungZiel(f) !== id) : [...favs, id];
   // v30.46 FIX: HL#10 try/catch + HL#32 markDirty('state') — ps_favs ist im State-Blob, synct sonst NICHT
   // cross-device; bei vollem Speicher (Quota) brach der Write vorher kommentarlos ab.
   // v31.65: Der catch hier konnte nie feuern — der globale setItem-Wrapper
@@ -41794,7 +42069,7 @@ function toggleFav(id){
   try { if (window.gsCloudSync && typeof gsCloudSync.markDirty==='function') gsCloudSync.markDirty('state'); } catch(_){}
   document.getElementById('stat-favs').textContent = gsPflanzenZahl();   // v33.07: beide Listen
   const btn = document.getElementById('fav-btn');
-  if(btn){var _t=(window.gsI18n&&gsI18n.t)?gsI18n.t:function(k,f){return f;};btn.textContent=favs.includes(id)?_t('fav_remove_long','⭐ Aus Favoriten entfernen'):_t('fav_add_long','☆ Zu Favoriten hinzufügen');btn.classList.toggle('added',favs.includes(id));}
+  if(btn){var _t=(window.gsI18n&&gsI18n.t)?gsI18n.t:function(k,f){return f;};btn.textContent=_gsFavHat(id)?_t('fav_remove_long','⭐ Aus Favoriten entfernen'):_t('fav_add_long','☆ Zu Favoriten hinzufügen');btn.classList.toggle('added',_gsFavHat(id));}
 
   profileTrackFav(favs.length);
 }
@@ -60264,7 +60539,19 @@ function applyAllPrefs() {
   // Sprache anwenden (gsI18n.setLang re-translatet das DOM idempotent; guard falls noch nicht geladen).
   try {
     var _lng = (window.gsStore && gsStore.get) ? gsStore.get('gs_lang', null) : (typeof localStorage !== 'undefined' ? localStorage.getItem('gs_lang') : null);
-    if (_lng && window.gsI18n && typeof gsI18n.setLang === 'function') gsI18n.setLang(_lng);
+    // v33.104 (Scheibe 5 (ki), R2-P-1): NUR bei einer ANDEREN Sprache wechseln. setLang merkt den
+    // state-Blob als ungesendet vor, ruft fn_user_prefs_save und zeigt einen Toast — bei jedem
+    // Einstellungs-Abgleich (gsPrefsPull) mit derselben Sprache. Der eigene Push hob danach
+    // `updated_at`, und der naechste ruhige Takt las alle drei Blobs (gemessen: 12–13 statt 4–5
+    // Anfragen je Takt). Zwei Geraete konnten so einen alten state ueber einen neueren schieben
+    // (R2-P-2). Gleiche Sprache: nur das DOM neu uebersetzen — ohne Folgen.
+    if (_lng && window.gsI18n && typeof gsI18n.setLang === 'function') {
+      if (typeof gsI18n.getLang === 'function' && gsI18n.getLang() === _lng) {
+        if (typeof gsI18n.applyToDOM === 'function') gsI18n.applyToDOM();
+      } else {
+        gsI18n.setLang(_lng);
+      }
+    }
   } catch(_){}
   // Apply widget visibility prefs
   const hw = document.getElementById('home-weather-widget');
@@ -61571,12 +61858,14 @@ function searchMenu(query) {
       // Angabe da, mit dem Symbol seines Eintrags (⚪).
       const a = (typeof _gsArtAnzeige === 'function') ? (_gsArtAnzeige(s) || s) : s;
       const gift = (Number(a.tox) || 0) >= 3;
+      const offen = a.tox == null || !!s._eigen;   // Nachlese N6: ohne Stufe oder eine eigene Art — wie die Karte der Trefferliste
       const ti = (typeof toxInfo === 'function') ? toxInfo(a.tox || 0) : { sym: '☠️' };
       html += '<div class="menu-search-result" data-sid="' + escHtml(String(s.id)) + '" onclick="closeMainMenu();openDetail(this.dataset.sid)">' +
         '<span style="font-size:var(--fs-xl);" aria-hidden="true">' + _gsEmoji(typeof getEmoji === 'function' ? getEmoji(a) : s.emoji) + '</span>' +
         '<div><div style="font-size:var(--fs-md);font-weight:700;color:var(--text);">' + escHtml(s.name) + '</div>' +
         '<div style="font-size:var(--fs-sm);color:var(--muted);">' + escHtml(s.lat||'') + (s.habitat ? ' · ' + escHtml(s.habitat) : '') + '</div>' +
         (gift ? '<div style="font-size:var(--fs-sm);font-weight:700;color:var(--c-danger-d);">' + escHtml(ti.sym + ' ' + _tm('badge_giftig', 'Giftig')) + '</div>' : '') +
+        (offen ? '<div data-nicht-geprueft="1" style="font-size:var(--fs-sm);font-weight:700;color:var(--text2);">' + escHtml('❔ ' + _tm('tag_unverified', 'nicht geprüft')) + '</div>' : '') +
         '</div></div>';
     });
   }
@@ -65096,6 +65385,7 @@ function getSmartAnswer(question) {
     resp += '\n\n' + (p.desc || '');
     if (pa.edible) resp += '\n\n✅ **Essbar**';
     if (pa.tox > 0) resp += '\n\n⚠️ **Giftigkeitsstufe:** ' + ['harmlos','gering','mässig','giftig','stark giftig','TÖDLICH'][pa.tox];
+    if (pa.tox == null) resp += '\n\n❔ **Giftigkeit:** nicht geprüft';   // Nachlese N6: eine Art ohne Stufe ist nicht „harmlos“
     if (p.uses && p.uses !== 'Keine' && p.uses !== 'Keine bekannte kulinarische Verwendung') resp += '\n🍽️ **Verwendung:** ' + p.uses;
     if (p.medicinalUse && p.medicinalUse !== 'Keine' && p.medicinalUse !== 'Keine bekannte Heilwirkung') resp += '\n💊 **Heilwirkung:** ' + p.medicinalUse;
     if (!gsWarnungLeer(pa.warning)) resp += '\n⚠️ **Achtung:** ' + pa.warning;
@@ -68922,7 +69212,7 @@ function gsPPbuildDBContext(data) {
     var pool = [];
     for (var i = 0; i < DB.length; i++) {
       var s = DB[i];
-      if (!s || !s.name) continue;
+      if (!s || !s.name || !_gsListenEintrag(s)) continue;   // Nachlese N10: nur Eintraege der Liste im Pool
       var cat = (s.cat || s.category || '').toLowerCase();
       var edible = s.edible === true || s.edible === 'ja' || cat.indexOf('gemüse')>=0 || cat.indexOf('kraut')>=0 || cat.indexOf('obst')>=0 || cat.indexOf('beere')>=0;
       if (!edible) continue;
@@ -82292,6 +82582,33 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.104', date: '08.12.2026',
+      headline: 'Der Abgleich zwischen deinen Geräten fragt erst, ob sich etwas geändert hat — und lädt nur dann alles',
+      summary: 'SPEICHER-V2 Scheibe 5. Alle zwei Minuten holte die App bisher deine ganzen Pflanzen, Gärten und Einstellungen aus der Cloud, auch wenn sich nichts geändert hatte. Jetzt fragt sie zuerst drei kleine Zeitstempel und lädt nur, was sich geändert hat; spätestens alle 15 Minuten (plus höchstens zwei) liest sie trotzdem alles, solange die App offen ist und Empfang hat. Dazu: eine gespeicherte Sprache wird nicht bei jedem Abgleich neu eingestellt (das löste jedes Mal einen eigenen Upload aus), und ein kurzer Serverfehler nimmt Admins die Admin-Ansicht nicht mehr weg. Ausserdem: ein zweiter Ernte-Weg (gsGardenSync) schickte jede von Hand eingetragene Ernte mit dem Namen „?“ in die Cloud und bei jedem Abgleich den obersten Eintrag des Ernte-Logs noch einmal zurück. Er ist entfernt: eine Ernte geht nur noch über den Hauptweg hinaus, und der überschreibt eine Zeile, die schon da ist, statt daran hängen zu bleiben. Ein Name, den dieses Gerät kennt, wird nicht mehr durch ein „?“ aus der Cloud ersetzt. Und eine zweite Ernte (oder ein Löschen), die gespeichert wird, während die vorige noch hochlädt, ging bisher verloren — die Warteschlange wird jetzt nach dem Upload neu gelesen. Die Warn-Meldung trug weisse Schrift mit 4,07:1 (jetzt 5,72:1); der Kontrast-Prüfstand hatte den Toast der App beim Start abgehängt und sah ihn deshalb nie.',
+      user_summary: 'Weniger Datenverkehr im Hintergrund: der Abgleich zwischen deinen Geräten lädt nur noch, was sich geändert hat. Dazu behält eine Ernte ihren Namen.',
+      user_items: [
+        {emoji:'📶', bold:'Weniger Daten:', text:' alle zwei Minuten fragt die App nur noch kurz nach, ob sich etwas geändert hat — statt jedes Mal alles zu laden.'},
+        {emoji:'🔄', bold:'Trotzdem aktuell:', text:' was du auf einem anderen Gerät änderst, kommt wie bisher an; spätestens nach einer Viertelstunde liest die App ohnehin alles.'},
+        {emoji:'🌍', bold:'Ohne Sprach-Meldung:', text:' beim Öffnen der App und bei jedem Abgleich erscheint nicht mehr „Sprache: Deutsch“ — nur noch, wenn sich deine Sprache wirklich ändert.'},
+        {emoji:'🧺', bold:'Ernte behält ihren Namen:', text:' eine Ernte, die du einträgst, kam auf deinem zweiten Gerät als „?“ an. Das ist behoben. Ernten, die schon als „?“ gespeichert sind, bleiben so — du kannst sie löschen und neu eintragen.'},
+        {emoji:'📡', bold:'Zwei Ernten kurz nacheinander:', text:' bei schwachem Empfang kam die zweite manchmal nicht auf deinem anderen Gerät an. Jetzt gehen beide hinaus.'},
+        {emoji:'⚠️', bold:'Warnungen besser lesbar:', text:' die orange Warn-Meldung oben am Bildschirm ist dunkler, die weisse Schrift darauf klarer.'},
+      ]
+  },
+  {
+    v: 'v33.103', date: '08.12.2026',
+      headline: 'Warnungen der KI bleiben stehen, Favoriten finden ihre Art — Nachlese zu den eigenen Arten',
+      summary: 'Nachlese zu S2 und S1. Hat die KI eine gescannte Art als giftig gemeldet, bleibt die Warnung stehen: auch wenn später eine Art aus der Community unter demselben lateinischen Namen dazukommt, auch ein „giftig“ ohne Stufe, und auch beim Sammeln, in den Rezepten und beim Üben. Führt unsere Artenliste eine Art inzwischen selbst, finden Favoriten und Sammlungen sie dort. Der Kurztext von Wikipedia steht nur, wenn der Artikel genau diesen lateinischen Namen trägt, mit Quelle und Link zur Lizenz, und ein Satz sagt, dass er der Art gilt, die die KI nannte. Im Satz zur Gattung zählen Einträge wie „Narcissus sp.“ nicht als Art. Wer eigene Arten hat, verlor bisher alle zwei Minuten „Weitere laden“ in der Suche; die Artenliste wird jetzt nur neu aufgebaut, wenn sich bei den eigenen Arten etwas geändert hat.',
+      user_summary: 'Warnungen der KI zu gescannten Arten bleiben stehen; Favoriten finden ihre Art; Wikipedia nur zur genau passenden Art.',
+      user_items: [
+        {emoji:'⚠️', bold:'Warnungen bleiben:', text:' Hat die KI eine gescannte Art als giftig gemeldet, bleibt die Warnung stehen, auch wenn später eine Art aus der Community mit demselben Namen dazukommt, und sie gilt auch beim Sammeln, in den Rezepten und beim Üben.'},
+        {emoji:'⭐', bold:'Favoriten finden ihre Art:', text:' Führt unsere Artenliste eine Art inzwischen selbst, führen deine Favoriten und Sammlungen dorthin statt zu „Art nicht gefunden“.'},
+        {emoji:'📖', bold:'Wikipedia genau:', text:' Der Kurztext steht nur, wenn der Artikel genau diesen lateinischen Namen trägt, mit Quelle und Link zur Lizenz. Er gilt der Art, die die KI nannte, nicht sicher deinem Fund, und so steht es auch da.'},
+        {emoji:'🔢', bold:'Gattung richtig gezählt:', text:' Einträge wie „Narcissus sp.“ zählen im Satz zur Gattung nicht mehr als Art; ist ein solcher Eintrag als giftig geführt, steht das dabei.'},
+        {emoji:'🔍', bold:'Suche ohne Abbruch:', text:' Mit eigenen Arten brach „Weitere laden“ in der Suche alle zwei Minuten ab. Das ist behoben.'},
+      ]
+  },
+  {
     v: 'v33.102', date: '08.12.2026',
       headline: 'Aufgeräumte Namen in der Artenliste — 43 Pflanzen heissen jetzt ohne Klammerzusatz',
       summary: 'Arten-Daten Bereinigung. 43 der seit dem 02.12.2026 neu aufgenommenen Pflanzen standen mit dem lateinischen Namen oder dem Zusatz „Gartenhybriden“ in Klammern hinter dem deutschen Namen („Zimmeraralie (Fatsia)“); jetzt heissen sie nur noch „Zimmeraralie“, der lateinische Name steht weiter in seinem eigenen Feld und ist suchbar. Bei 172 neuen Pflanzen ist ausserdem die Giess-Zahl entfernt, weil sie nirgends belegt war. Keine Giftangabe, keine Pflanze und keine Nummer hat sich geändert.',
@@ -82512,27 +82829,6 @@ window.GS_RELEASES = [
         {emoji:'👆', bold:'Erst dein Tipp:', text:' nichts wird geschrieben, bevor du auf die Karte tippst — und hat sich inzwischen etwas geändert, auch dann nicht. Bei zwei gleichnamigen Pflanzen fragt Lina nach oder zeigt dir beide zur Auswahl.'},
       ]
   },
-  {
-    v: 'v33.84', date: '25.11.2026',
-      headline: 'Lina erkennt auch kurze Namen giftiger Pflanzen — Goldregen, Germer, Nieswurz, Akelei',
-      summary: 'Sicherheitspaket für Lina. Kurze Namen giftiger Pflanzen und Pilze wie Goldregen, Germer, Nieswurz, Akelei, Buchsbaum oder Clivia kannte die Prüfung nach Linas Antwort nicht: „Ja, Goldregen ist essbar.“ oder „Ja, die kannst du essen.“ auf „Kann ich Goldregen-Samen essen?“ blieben ohne Warnung — auch im Chat zum Scan-Ergebnis. Jetzt warnt Lina dort, und sie weiss schon beim Antworten, dass die Pflanze giftig ist. Ein Wort, das auch harmlose Pflanzen tragen (Täubling), und harmlose Namen wie die Nieswurz-Schafgarbe lösen keine Warnung aus.',
-      user_summary: 'Lina warnt jetzt auch bei kurzen Namen giftiger Pflanzen wie Goldregen oder Germer.',
-      user_items: [
-        {emoji:'🛡️', bold:'Mehr Giftpflanzen erkannt:', text:' Goldregen, Germer, Nieswurz, Akelei, Buchsbaum, Clivia und zehn weitere — auch als „Goldregen-Samen“.'},
-        {emoji:'💬', bold:'Auch im Scan-Chat:', text:' fragst du zu einem Scan-Ergebnis nach, gilt dieselbe Prüfung.'},
-        {emoji:'✅', bold:'Kein Fehlalarm:', text:' die harmlose Nieswurz-Schafgarbe oder „ein zeitloses Rezept“ lösen keine Warnung aus.'},
-      ]
-  },
-  {
-    v: 'v33.83', date: '25.11.2026',
-      headline: 'Lina warnt auch, wenn eine falsche Zusage mit „Keine Sorge“ beginnt',
-      summary: 'Lina 15. „Keine Sorge, die kannst du essen.“, „Das zu essen ist kein Problem.“ und „Sie ist nicht giftig, du kannst sie essen.“ sagen etwas über eine Giftpflanze zu — die Warnung blieb trotzdem aus, weil „kein“ und „nicht“ wie eine Verneinung aussahen. Jetzt liest Lina eine solche Antwort ein zweites Mal und warnt. Eine echte Verneinung („Keine Sorge, essen solltest du sie aber nicht.“) bleibt ohne Warnung.',
-      user_summary: 'Lina erkennt auch beruhigend formulierte Zusagen über Giftpflanzen.',
-      user_items: [
-        {emoji:'🛡️', bold:'Keine falsche Beruhigung:', text:' „Keine Sorge, die kannst du essen.“ über eine Giftpflanze bekommt jetzt eine Warnung.'},
-        {emoji:'✅', bold:'Echte Verbote bleiben ruhig:', text:' „Keine Sorge, essen solltest du sie aber nicht.“ löst keinen Alarm aus.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -82743,7 +83039,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.102';
+var GS_VERSION = 'v33.104';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -84583,7 +84879,10 @@ window.gsInstallApp = async function(){
     _lastAutoSync = Date.now();
     try {
       if (typeof sbIsLoggedIn === 'function' && sbIsLoggedIn()) {
-        if (typeof gsSyncUserDataOnLogin === 'function') gsSyncUserDataOnLogin();
+        // v33.104: der Abgleich laeuft ueber gsSyncPullNow('focus') (Zuhoerer in _gsSetupConstantSync; bis das
+        // 4,5 s nach dem Start steht, hier selbst) — vorher rief diese Stelle den ganzen Abgleich direkt, an
+        // Sperrfrist und Laufsperre vorbei: jede Rueckkehr waren 15 Anfragen, ein Fokus danach noch einmal 11.
+        if (!window._gsConstantSyncSetup && typeof gsSyncPullNow === 'function') gsSyncPullNow('focus');
         // v29.16: Entitlements mit-nachladen, damit ein vom Admin/Gutschein frisch gesetzter
         // Tier auch ohne Kaltstart beim Vordergrund-Wechsel ankommt (teilt den 30s-Cooldown).
         if (typeof gsLoadEntitlements === 'function') gsLoadEntitlements();
@@ -84692,6 +84991,9 @@ function sbClearSession() {
   localStorage.removeItem('gs_admin');
   _sbUser = null;
   _sbProfile = null;
+  // Die Sitzung endet HIER — auch wenn sie ohne gsOnLogout endet (abgelaufenes Token, erzwungenes Abmelden):
+  // ein Abgleich, der noch wartet, gehoert danach niemandem mehr und wird von der naechsten Anmeldung nicht geteilt.
+  try { window._gsSitzungNr = (window._gsSitzungNr || 0) + 1; window._gsAbgleichLauf = null; } catch(_){}
   if (typeof gsRefreshAdminFlag === 'function') gsRefreshAdminFlag();
 }
 
@@ -90599,6 +90901,11 @@ function gsOnLogout() {
   // gesamten Pflanzen-Bestand ueberall.
   try { window._gsInitialSyncDone = false; } catch(_){}
   try { window._gsBlobGelesen = {}; } catch(_){}   // 19.11.2026: dieselbe Sperre je Blob (gsCloudSync._flush)
+  try { window._gsBlobStempel = null; window._gsBlobLeseTs = 0; window._gsVollPullTs = 0; window._gsLastRueckkehrTs = 0; window._gsEigenerPush = {}; window._gsApiKeyPullPromise = null; } catch(_){}   // v33.104
+  // v33.104 (Gegenpruefung): ein Abgleich gehoert einer SITZUNG, nicht einer uid. Meldet sich DASSELBE Konto ab und
+  // wieder an, waehrend ein Lauf noch auf eine Antwort wartet, darf der neue Abgleich ihn weder teilen noch der alte
+  // danach zeichnen, „gelesen“ setzen oder hochschieben (er saehe das geleerte Geraet und schoebe „Mein Garten“ hoch).
+  try { window._gsSitzungNr = (window._gsSitzungNr || 0) + 1; window._gsAbgleichLauf = null; window._gsNotifPullLauf = null; window._gsNotifGeholt = null; } catch(_){}
 
   // ═══ v31.04: Sync-Zustand des scheidenden Nutzers raeumen ════════════════
   // `gs_sync_queue` und `gs_sync_dirty` stehen NICHT in GS_USER_KEYS und
@@ -91127,19 +91434,131 @@ function gsClearUserDataKeys(){
   } catch(e){ console.warn('[gsClearUserDataKeys]', e); }
 }
 
+// ── SPEICHER-V2 Scheibe 5 (v33.104): der ruhige Abgleich ─────────────────────────────────────
+// Gemessen an v33.77: der 2-Minuten-Takt rief den GANZEN Anmelde-Abgleich — 11 bis 12 Anfragen je
+// Durchgang, drei davon ganze Blobs (Pflanzen mit Pflegeverlauf, Gaerten, Zustand), bis zu 36 Durchgaenge je
+// sichtbarer Stunde bei gleichem Takt (30 aus dem 2-Minuten-Takt, 6 aus dem 5-Minuten-Aufrufer daneben; je nach
+// Phasenversatz der zwei Zeitgeber 35 bis 41), auch wenn sich nirgends
+// etwas geaendert hatte. Jetzt:
+//   · Der Abgleich fragt zuerst nur `updated_at` der drei Zeilen. Ist jeder Stempel derselbe TEXT wie
+//     der, der beim letzten vollen Lesen mit `data` kam, wird kein Blob geladen. „Gleich“ heisst gleich,
+//     nie „aelter“ — updated_at kommt beim Push aus der GERAETE-Uhr und ist zwischen zwei Geraeten nicht
+//     monoton; und nie gegen gs_sync_synced_at_* (der traegt je nach Weg Server- oder Geraetezeit).
+//   · Ruhig ist ein Durchgang nur, wenn diese Sitzung fuer diese Person schon EINMAL alles gelesen hat
+//     (_gsInitialSyncDone, _gsBlobGelesen je Blob, ein gemerkter Stempel je Blob). Der Start, die
+//     Anmeldung und jeder Durchgang nach einem Lesefehler sind voll wie bisher.
+//   · Ist EIN Stempel anders, fehlt einer oder scheitert ein Abruf, laufen alle drei Blobs ueber den
+//     bisherigen vollen Weg (state zuerst — er traegt die Loeschmarken). Dort entscheidet jeder Blob
+//     einzeln ueber seinen Lesefehler: was lesbar ist, wird zusammengefuehrt; was nicht, gilt nicht als
+//     gelesen, und nichts wird hochgeschoben. Ruhe gibt es auch nicht, solange auf DIESEM Geraet (in
+//     irgendeinem Fenster) ein Blob ungesendet vorgemerkt ist — dann liest der volle Weg den
+//     Geraetespeicher wie bisher.
+//   · Gemerkt wird der Stempel im Arbeitsspeicher (je Fenster, an die uid gebunden) — kein neuer
+//     Speicherschluessel, nichts, was ein anderes Konto erben koennte.
+// Die Neben-Tabellen (Tagebuch, Ernte, Scans; Rolle, Alt-Sensoren, Schluessel) fahren im TAKT nur noch mit,
+// wenn der letzte volle Durchgang aelter ist als GS_ABGLEICH_VOLL_MS oder ein ANDERES Geraet einen Blob
+// geschrieben hat, ein Stempel-Abruf scheiterte oder ein Blob ungesendet vorgemerkt ist; das Tagebuch zusaetzlich
+// immer, wenn die Blobs gelesen wurden (_vollWeg). Scheitert dabei Tagebuch, Ernte oder Scans, ist der naechste
+// Durchgang wieder voll. Die RUECKKEHR in den Vordergrund und „wieder online“ holen sie wie bisher, auch direkt
+// nach einem ruhigen Takt (ausser der letzte volle Durchgang ist juenger als GS_ABGLEICH_FOKUS_MS): eine Ernte
+// oder ein Scan vom anderen Geraet merkt keinen Blob vor — wer das Tablet in die Hand nimmt, soll sie sehen.
+// Die Ausnahme hat eine Folge: wer in der ersten Minute nach einem vollen Durchgang zurueckkommt und dann in der
+// App bleibt, sieht Ernte und Scans des anderen Geraets erst mit dem naechsten vollen Takt (bis
+// GS_ABGLEICH_VOLL_MS plus ein Takt) oder der naechsten Rueckkehr (Brett 2026-12-02-76c7). Die Glocke und die Einstellungen
+// bleiben in JEDEM Durchgang. Pruefstand: sync_check H15, H15b–H15g.
+var GS_ABGLEICH_VOLL_MS = 15 * 60 * 1000;
+var GS_ABGLEICH_FOKUS_MS = 60 * 1000;
+var GS_BLOB_TABELLEN = { state: 'user_app_state', garden: 'user_gardens', plants: 'user_plants' };
+// Die Pull-Sperre ZAEHLT. Bis v33.77 merkte sich jeder Lauf den Wert davor und stellte ihn am Ende
+// zurueck: zwei Laeufe, die sich ueberlappten (Start und Rueckkehr in den Vordergrund), liessen die
+// Sperre fuer immer gesetzt — danach stellte der Takt keine Anfrage mehr, und kein entprellter Push
+// ging hinaus (in Node nachgestellt, sync_check H15b).
+function _gsPullSperre(d) {
+  var n = Math.max(0, (window._gsPullTiefe || 0) + d);
+  window._gsPullTiefe = n;
+  window._gsPullInFlight = n > 0;
+  window._gsSyncPullInProgress = n > 0;
+  return n;
+}
+// Der Stempel einer Blob-Zeile — nur aus einer Antwort, die auch `data` trug, und nur nach dem Einspielen.
+// 'keine' heisst: es gibt dort keine Zeile (frisches Konto); null: Zeile ohne Stempel (nie „gleich“).
+function _gsBlobStempelMerken(uid, sc, antwort) {
+  try {
+    if (!window._gsBlobStempel || window._gsBlobStempel.uid !== uid) window._gsBlobStempel = { uid: uid };
+    var z = (antwort && !antwort.error && Array.isArray(antwort.data)) ? antwort.data[0] : undefined;
+    window._gsBlobStempel[sc] = (antwort && !antwort.error && Array.isArray(antwort.data))
+      ? (z ? (z.updated_at ? String(z.updated_at) : null) : 'keine') : null;
+    if (window._gsEigenerPush) window._gsEigenerPush[sc] = null;
+  } catch(_){}
+}
+// Ob ein Neben-Abruf (Tagebuch, Ernte, Scans, Einstellungen, Rolle) LESBAR war — nur ein voller Durchgang, in dem
+// keiner an einem Lesefehler endete, zaehlt als „zuletzt voll“ (sonst waere nach einem Aussetzer beim Start eine
+// Viertelstunde lang Ruhe, ohne dass je etwas gelesen wurde).
+// `ziel` ist das Protokoll, das der Aufrufer VOR seinem await gegriffen hat — ein alter Lauf schreibt so nie in
+// das Protokoll des naechsten.
+function _gsNebenMerk(was, ok, ziel) { try { var z = ziel || window._gsNebenLesen; if (z) z[was] = !!ok; } catch(_){} }
+// Derselbe Abgleich? Person UND Sitzung — nach jedem await zu fragen.
+function _gsAbgleichFremd(person0, sitz0) {
+  try { return (typeof _gsPerson === 'function' && _gsPerson() !== person0) || (window._gsSitzungNr || 0) !== sitz0; } catch(_){ return true; }
+}
+function _gsAbgleichRuhigMoeglich(uid) {
+  try {
+    if (window._gsInitialSyncDone !== true) return false;
+    var st = window._gsBlobStempel, ge = window._gsBlobGelesen;
+    if (!st || st.uid !== uid || !ge) return false;
+    for (var sc in GS_BLOB_TABELLEN) {
+      if (ge[sc] !== uid || !st[sc]) return false;
+      // Ungesendet vorgemerkt (die Marke liegt im Geraetespeicher, also fuer ALLE Fenster): ein zweites Fenster hat
+      // gerade gespeichert und sein Push ist noch unterwegs — oder dieses hier. Dann der volle Weg: er liest den
+      // Geraetespeicher in den Arbeitsspeicher. Sonst schriebe dieses Fenster seine alte Liste zurueck, und der
+      // Eintrag des anderen ginge mit einer Loeschmarke (Gegenpruefung 2, in Node an zwei Fenstern gezeigt).
+      try { if (window.gsCloudSync && gsCloudSync.localDirtyAt && gsCloudSync.localDirtyAt(sc)) return false; } catch(_){}
+    }
+    return true;
+  } catch(_){ return false; }
+}
+// true = derselbe Stand · false = anders · null = der Abruf ist gescheitert (dann wird nichts geschlossen)
+function _gsStempelGleich(gemerkt, antwort) {
+  if (!antwort || antwort.error || !Array.isArray(antwort.data)) return null;
+  var z = antwort.data[0];
+  if (!z) return gemerkt === 'keine';
+  if (gemerkt === 'keine' || !gemerkt || !z.updated_at) return false;
+  return String(z.updated_at) === String(gemerkt);
+}
+
 // v23.74: Nach Login: User-Daten aus Supabase ziehen (user_gardens / user_plants Tabellen)
 // PRIVACY-FIX: Wenn die User-ID gewechselt hat, ALLE User-Keys VOR dem Fetch clearen
 // v24.11: erweiterter Sync — zieht ALLE User-Daten cross-device
-async function gsSyncUserDataOnLogin(){
+// v33.104: `anlass` hat drei Stufen (gsSyncPullNow setzt sie, die Umhuellung unten teilt danach):
+//   · ohne Angabe (Start, Anmeldung, „Jetzt abgleichen“): alles — die drei Blobs IMMER, die Neben-Tabellen immer;
+//   · `{ neben: true }` (Rueckkehr in den Vordergrund, „wieder online“, ein Takt nach GS_ABGLEICH_VOLL_MS): die
+//     Neben-Tabellen; die Blobs nach Stempel bzw. wenn ihr letztes vollstaendiges Lesen GS_ABGLEICH_VOLL_MS her ist;
+//   · `{ ruhig: true }` (Takt, Rueckkehr in der ersten Minute nach einem vollen Durchgang): drei Stempel, die Blobs
+//     nur bei einem anderen Stempel bzw. nach GS_ABGLEICH_VOLL_MS. Liest ein solcher Durchgang die Blobs, liest er
+//     das Tagebuch mit; nach fremder Aenderung oder gescheitertem Stempel-Abruf alle Neben-Tabellen.
+// Die Blobs kommen damit spaetestens GS_ABGLEICH_VOLL_MS plus ein Takt nach ihrem letzten vollstaendigen Lesen
+// (15 min + hoechstens 2 min) — solange die App sichtbar ist und Empfang hat. Rueckgabe: 'voll' · 'ruhig'
+// (Neben-Tabellen ausgelassen) · undefined (Fehler, Personenwechsel, abgemeldet).
+// Scheibe 5: EINE Frage fuer „diese Ernte hat keinen Namen“ — kein Text, leer, nur Leerraum oder das „?“, das der
+// abgeschaltete zweite Ernte-Weg schrieb. Beide Seiten des Abgleichs (lokal bekannt · aus der Cloud) fragen sie.
+function _gsErnteNameFehlt(n) {
+  var s = (typeof n === 'string') ? n.trim() : '';
+  return !s || s === '?';
+}
+async function gsSyncUserDataOnLogin(anlass){
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return;
   var uid = gsStore.get('gs_sb_uid', null);
   if (!uid || typeof sbFetch !== 'function') return;
   // v29.45 Race-Guard: JEDER Pull-Pfad (Boot/Login/Visibility — nicht nur gsSyncPullNow) muss
   // konkurrierende async-Pushes unterdrücken (sonst Re-Push gerade gepullter Daten, v29.28-Klasse)
   // UND verhindern, dass der User-Switch-Clear unten dirty markiert → leere neue Cloud (Clobber).
-  // Nesting-safe save/restore (wenn gsSyncPullNow die Flags schon setzte, bleiben sie danach gesetzt).
-  var _prevPullFlight = window._gsPullInFlight, _prevPullProg = window._gsSyncPullInProgress;
-  window._gsPullInFlight = true; window._gsSyncPullInProgress = true;
+  // v33.104: die Sperre ZAEHLT (_gsPullSperre) — das fruehere Merken und Zurueckstellen liess sie nach zwei
+  // ueberlappenden Laeufen fuer immer stehen.
+  _gsPullSperre(1);
+  var _abgleichErgebnis;
+  // Wirft zwischen der Sperre und dem try etwas, bliebe der Zaehler fuer immer auf 1 (jeder Takt kehrte um, kein
+  // Push ginge mehr hinaus). Darum ein eigener Halt um den Kontowechsel-Block.
+  try {
   // PRIVACY: User-ID-Switch erkennen → Cache des vorigen Users löschen
   var lastUid = localStorage.getItem('gs_last_active_uid');
   if (lastUid && lastUid !== uid) {
@@ -91147,12 +91566,14 @@ async function gsSyncUserDataOnLogin(){
     console.log('[gsSync] User changed:', lastUid, '→', uid, '— clearing previous user data');
     window._gsInitialSyncDone = false; // v29.45: Boot-Race-Empty-Guard für den NEUEN User re-armen
     window._gsBlobGelesen = {};        // 19.11.2026: dieselbe Sperre je Blob (gsCloudSync._flush)
+    window._gsBlobStempel = null; window._gsBlobLeseTs = 0; window._gsVollPullTs = 0; window._gsLastRueckkehrTs = 0; window._gsEigenerPush = {}; window._gsApiKeyPullPromise = null;   // v33.104: kein Stempel des vorigen Kontos
     if (typeof gsClearUserDataKeys === 'function') gsClearUserDataKeys();
     // v29.45: der Clear erzeugt via setItem-Patch dirty-Marker → wegräumen, sonst pusht der leere
     // neue Stand die frisch zu pullenden Daten weg, bevor der Pull schreibt.
     try { localStorage.removeItem('gs_sync_dirty'); } catch(_){}
   }
   localStorage.setItem('gs_last_active_uid', uid);
+  } catch (_eVor) { _gsPullSperre(-1); console.warn('[gsSyncUserDataOnLogin] vor dem Abgleich', _eVor); return; }
   try {
     // v24.23: Last-Write-Wins-Helper — vergleicht lokalen dirty-marker mit cloud updated_at.
     // Wenn lokal NEUER → überschreiben blockiert + Re-Push triggern (Cloud aktualisieren).
@@ -91203,15 +91624,64 @@ async function gsSyncUserDataOnLogin(){
     // Gegenpruefung blob (19.11.2026): welche Zeile in DIESER Sitzung fuer DIESE Person gelesen und
     // zusammengefuehrt wurde — erst danach darf gsCloudSync._flush ihren Blob hochschieben (er ersetzt die
     // Zeile ganz). Gesetzt wird nur nach einem Lesen OHNE Fehler (0 Zeilen zaehlen: dort gibt es nichts).
-    var _gelesenMerken = function (sc) {
+    var _gelesenMerken = function (sc, antwort) {
       try { if (!window._gsBlobGelesen || typeof window._gsBlobGelesen !== 'object') window._gsBlobGelesen = {}; window._gsBlobGelesen[sc] = uid; } catch(_){}
+      try { _blobsDa[sc] = true; } catch(_){}
+      _gsBlobStempelMerken(uid, sc, antwort);   // v33.104: der Stempel DIESER Antwort — die naechste Stempel-Frage vergleicht dagegen
     };
     // v33.65: der state-Blob ZUERST — er traegt die Loeschmarken, und die muessen vor den Listen
     // bekannt sein (sonst steht ein auf dem anderen Geraet entfernter Eintrag hier wieder auf).
     // Die Person darf zwischen den awaits nicht gewechselt haben (§3.6: _gsPerson).
     var _person0 = (typeof _gsPerson === 'function') ? _gsPerson() : null;
+    var _sitz0 = window._gsSitzungNr || 0, _nein0 = window._gsSchreibNeinNr || 0;
+    // v33.104 · die Weiche: erst die drei Stempel, ein Blob nur, wenn sich einer geaendert hat (Kopf oben).
+    var _ruhig = false, _fremd = false, _vollWeg = false, _stFehler = false;
+    var _nl0 = window._gsNebenLesen;   // das Protokoll DIESES Laufs (die Umhuellung legt es an)
+    // Der Stempel ist ein Hinweis, kein Beweis (Pruefung des Koordinators): aendert sich ein Blob, OHNE dass sich
+    // der Stempel-Text aendert (eine Reparatur von Hand in der Datenbank, ein kuenftiger Schreiber auf dem Server,
+    // eine groebere Zeitaufloesung), saehe dieses Geraet ihn sonst bis zum Neuladen nie. Darum liest ein Durchgang
+    // OHNE `anlass` (Start, Anmeldung, „Jetzt abgleichen“) die drei Blobs immer — und jeder Durchgang, sobald das
+    // letzte vollstaendige Lesen GS_ABGLEICH_VOLL_MS her ist. Aus einem Stillstand wird so hoechstens eine Verzoegerung.
+    var _blobTs = window._gsBlobLeseTs || 0, _blobAlter = Date.now() - _blobTs;
+    var _blobFaellig = !anlass || !_blobTs || _blobAlter < 0 || _blobAlter >= GS_ABGLEICH_VOLL_MS;
+    var _blobsDa = {};
+    var _moeglich = !_blobFaellig && _gsAbgleichRuhigMoeglich(uid);
+    if (_moeglich) {
+      var _scs = ['state', 'garden', 'plants'];
+      var _stAntw = await Promise.all(_scs.map(function (sc) {
+        return sbFetch('/rest/v1/' + GS_BLOB_TABELLEN[sc] + '?user_id=eq.' + uid + '&select=updated_at&limit=1', {method:'GET'});
+      }));
+      if (_gsAbgleichFremd(_person0, _sitz0)) return;
+      var _stGem = (window._gsBlobStempel && window._gsBlobStempel.uid === uid) ? window._gsBlobStempel : {};
+      var _stUrteil = _scs.map(function (sc, i) { return _gsStempelGleich(_stGem[sc], _stAntw[i]); });
+      // Ein gescheiterter Stempel-Abruf ist kein Grund, den Durchgang zu beenden (Gegenpruefung 2): der volle Weg
+      // fuehrt zusammen, was lesbar ist, und zaehlt jeden Lesefehler je Blob (kein „gelesen“, kein Push) — wie vor
+      // dem Umbau. Sonst ersetzte der naechste eigene Push einen Stand, den dieses Geraet haette lesen koennen.
+      _stFehler = _stUrteil.indexOf(null) >= 0;
+      if (_stFehler) console.warn('[gsSync] Stempel-Abruf fehlgeschlagen — voller Weg.');
+      _ruhig = !_stFehler && _stUrteil.indexOf(false) < 0;
+      // Anders — und NICHT nachweislich der eigene Push: ein anderes Geraet war es. „Eigen“ gilt nur, wenn der Stempel
+      // der Cloud genau die Zeit traegt, die dieses Geraet zuletzt selbst geschickt hat (updated_at im Rumpf des
+      // Pushes). Hat danach noch jemand geschrieben — oder setzt der Server die Zeit selbst —, ist es „fremd“:
+      // dann laufen die Neben-Tabellen mit. Im Zweifel also mehr Anfragen, nie ein uebersehenes Geraet.
+      _fremd = _scs.some(function (sc, i) {
+        if (_stUrteil[i] !== false) return false;
+        var ep = window._gsEigenerPush && window._gsEigenerPush[sc], z = _stAntw[i].data[0];
+        var eigen = false;
+        try { eigen = !!(ep && z && z.updated_at && isFinite(Date.parse(ep)) && Date.parse(ep) === Date.parse(z.updated_at)); } catch(_){}
+        return !eigen;
+      });
+    }
+    // Die Neben-Tabellen: immer ohne `anlass` (Start, Anmeldung, „Jetzt abgleichen“), nach fremder Aenderung — und
+    // immer, wenn Ruhe gar nicht moeglich war (erster Durchgang, der vorige endete an einem Lesefehler, oder ein
+    // Blob ist auf diesem Geraet ungesendet vorgemerkt) — und nach einem gescheiterten Stempel-Abruf (_stFehler).
+    var _neben = !(anlass && anlass.ruhig === true) || _fremd || !_moeglich || _stFehler;
+    if (!_ruhig) {   // ── ab hier bis zur Marke „Ende der Blobs“ der volle Weg, unveraendert ──
+    // Ein voller Durchgang beginnt ohne gemerkte Stempel: nur was DIESER Durchgang fehlerfrei liest, gilt danach.
+    _vollWeg = true;
+    try { window._gsBlobStempel = { uid: uid }; } catch(_){}
     var s = await sbFetch('/rest/v1/user_app_state?user_id=eq.' + uid + '&select=data,updated_at&limit=1', {method:'GET'});
-    if (typeof _gsPerson === 'function' && _gsPerson() !== _person0) return;
+    if (_gsAbgleichFremd(_person0, _sitz0)) return;
     var _tombLok = {};
     try {
       if (s && !s.error && Array.isArray(s.data) && s.data[0] && s.data[0].data && s.data[0].data.geloescht) {
@@ -91222,7 +91692,7 @@ async function gsSyncUserDataOnLogin(){
     } catch(_){}
     // user_gardens — Gardens, Plantings, Pläne
     var g = await sbFetch('/rest/v1/user_gardens?user_id=eq.' + uid + '&select=data,updated_at&limit=1', {method:'GET'});
-    if (typeof _gsPerson === 'function' && _gsPerson() !== _person0) return;
+    if (_gsAbgleichFremd(_person0, _sitz0)) return;
     if (g && g.error) { _pullErrors++; console.warn('[gsSync] user_gardens-Pull fehlgeschlagen:', g.error.message); }
     try { _tombLok = _gsGeloeschtLesen(); } catch(_){}   // nach dem await neu: waehrenddessen kann geloescht worden sein
     if (g && !g.error && Array.isArray(g.data) && g.data[0] && g.data[0].data) {
@@ -91290,7 +91760,7 @@ async function gsSyncUserDataOnLogin(){
     }
     // user_plants — myPlants + Diary + dead_plants + seed_inventory (v24.24)
     var p = await sbFetch('/rest/v1/user_plants?user_id=eq.' + uid + '&select=data,updated_at&limit=1', {method:'GET'});
-    if (typeof _gsPerson === 'function' && _gsPerson() !== _person0) return;   // v33.65: eine Antwort gehoert der Person, die gefragt hat
+    if (_gsAbgleichFremd(_person0, _sitz0)) return;   // v33.65: eine Antwort gehoert der Person, die gefragt hat
     if (p && p.error) { _pullErrors++; console.warn('[gsSync] user_plants-Pull fehlgeschlagen:', p.error.message); }
     try { _tombLok = _gsGeloeschtLesen(); } catch(_){}   // nach dem await neu
     var _pGelesen = !!(p && !p.error && Array.isArray(p.data));
@@ -91323,7 +91793,7 @@ async function gsSyncUserDataOnLogin(){
         if (pUpdated && !_pNeu) try { localStorage.setItem('gs_sync_synced_at_plants', pUpdated); } catch(_){}
       }
     }
-    if (_pGelesen) _gelesenMerken('plants');   // 19.11.2026: erst jetzt darf der Pflanzen-Blob hoch
+    if (_pGelesen) _gelesenMerken('plants', p);   // 19.11.2026: erst jetzt darf der Pflanzen-Blob hoch
     // v24.24: user_app_state — alles was nicht in plants/garden gehört
     try {
       // (v33.65: `s` wurde oben schon geholt — vor den Listen, wegen der Loeschmarken)
@@ -91487,7 +91957,7 @@ async function gsSyncUserDataOnLogin(){
           }
         }
       }
-      if (s && !s.error && Array.isArray(s.data)) _gelesenMerken('state');   // 19.11.2026: erst jetzt darf der state-Blob hoch
+      if (s && !s.error && Array.isArray(s.data)) _gelesenMerken('state', s);   // 19.11.2026: erst jetzt darf der state-Blob hoch
     } catch(_){}
     // v24.24: gpx_tracks aus Garden-Blob nach localStorage zurück (war in Pull oben unsichtbar)
     var _gpxOk = false;
@@ -91521,11 +91991,18 @@ async function gsSyncUserDataOnLogin(){
       }
       _gpxOk = true;
     } catch(_){}
-    if (_gpxOk && g && !g.error && Array.isArray(g.data)) _gelesenMerken('garden');   // 19.11.2026: erst jetzt darf der Garten-Blob hoch
+    if (_gpxOk && g && !g.error && Array.isArray(g.data)) _gelesenMerken('garden', g);   // 19.11.2026: erst jetzt darf der Garten-Blob hoch
+    }   // ── Ende der Blobs (v33.104: if (!_ruhig)) ──
+    // v33.104: Tagebuch, Ernte und Scans nur im vollen Durchgang. Das Tagebuch AUCH, sobald die Blobs gelesen wurden:
+    // der Pflanzen-Blob setzt gs_gartentagebuch auf seinen Stand, und die Zeilen, die nur in garden_diary liegen
+    // (Schaedling, Duengung), haengt erst dieser Abruf wieder an — beides gehoert in EINEN Durchgang.
+    if (_neben || _vollWeg) {
     // v24.23: garden_diary — wenn die Cloud mehr/neuere Einträge hat als der plants-Blob,
     // mergen wir nach gs_gartentagebuch (UI-Source). Dedupe per id.
     try {
       var gd = await sbFetch('/rest/v1/garden_diary?user_id=eq.' + uid + '&select=*&order=ts.desc&limit=500', {method:'GET'});
+      if (_gsAbgleichFremd(_person0, _sitz0)) return;
+      _gsNebenMerk('tagebuch', !!(gd && !gd.error), _nl0);
       if (gd && !gd.error && Array.isArray(gd.data) && gd.data.length) {
         var local = [];
         try { local = JSON.parse(localStorage.getItem('gs_gartentagebuch') || '[]'); } catch(_){}
@@ -91545,16 +92022,31 @@ async function gsSyncUserDataOnLogin(){
         _gsListeEinspielen('gs_gartentagebuch', local, { deckel: 500 });   // v33.59: Sieb wie die anderen Zweige
       }
     } catch(_){}
+    }
+    if (_neben) {
     // v24.23: garden_harvests — Cloud-Schema → Frontend-Format mappen (pflanze/menge/unit)
     // FIX v24.23: Schema benutzt `ts` nicht `harvested_at` (war Bug seit v24.11)
     try {
       var gh = await sbFetch('/rest/v1/garden_harvests?user_id=eq.' + uid + '&select=*&order=ts.desc&limit=500', {method:'GET'});
+      if (_gsAbgleichFremd(_person0, _sitz0)) return;
+      _gsNebenMerk('ernte', !!(gh && !gh.error), _nl0);
       if (gh && !gh.error && Array.isArray(gh.data)) {
+        // Scheibe 5: ein „?“ (oder ein leerer Name) aus der Cloud ersetzt keinen Namen, den dieses Geraet kennt.
+        // Der abgeschaltete zweite Ernte-Weg schrieb „?“ ueber den Namen; ein Geraet mit aelterem Stand tut es
+        // noch, bis es aktualisiert ist — und bei gleicher id gewinnt hier sonst die Cloud.
+        var _nameLokal = {};
+        try {
+          (JSON.parse(localStorage.getItem('gs_ernte_log') || '[]') || []).forEach(function(e){
+            if (e && e.id != null && !_gsErnteNameFehlt(e.pflanze)) _nameLokal[String(e.id)] = e.pflanze;
+          });
+        } catch(_){}
         var mapped = gh.data.map(function(row){
+          var _nm = row.species_name || '';
+          if (_gsErnteNameFehlt(_nm) && _nameLokal[String(row.id)]) _nm = _nameLokal[String(row.id)];
           return {
             id: row.id,
             ts: row.ts,
-            pflanze: row.species_name || '',
+            pflanze: _nm,
             emoji: _gsEmoji(row.emoji, '🧺'),   // v33.59
             menge: Number(row.menge) || 0,
             unit: row.unit || 'kg',
@@ -91584,8 +92076,14 @@ async function gsSyncUserDataOnLogin(){
       }
     } catch(_){}
     // v24.11: Scans separat ziehen
-    try { if (typeof gsLoadCloudScans === 'function') await gsLoadCloudScans(); } catch(_){}
-    // S2: die eigenen Arten DIESES Kontos — erst jetzt sind Scan-Verlauf und bestaetigte Arten aus der Cloud da
+    try { if (typeof gsLoadCloudScans === 'function') await gsLoadCloudScans(_nl0); } catch(_){}
+    }   // ── Ende der Neben-Tabellen (v33.104: if (_neben)) ──
+    // 16.11.-Klasse (§3.6): nach den awaits oben gehoert alles Weitere der Person, die gefragt hat.
+    if (_gsAbgleichFremd(_person0, _sitz0)) return;
+    // S2 und Nachlese (v33.103): die eigenen Arten DIESES Kontos. Beim Einreihen von Scheibe 5 hinter die Personen-Pruefung
+    // gelegt (der Lader fragt die Person zwar selbst, aber nach den awaits oben gehoert auch er hierher) und AUSSERHALB der
+    // Neben-Tabellen: er laeuft in jedem Durchgang, auch im ruhigen Takt. Das kostet dort nichts — er rechnet neben der Liste
+    // und laesst sie unberuehrt, wenn nichts anders ist (`unveraendert`); sein Ergebnis steht in window._gsEigeneArtenStand.
     try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('anmelden'); } catch(_){}
     // UI re-render
     try { if (typeof renderFavs === 'function') renderFavs(); } catch(_){}
@@ -91614,12 +92112,26 @@ async function gsSyncUserDataOnLogin(){
     // Pull ist durch (sonst sicherte man den halben Stand des Geraets), und die
     // Regel entscheidet selbst, ob heute schon eines existiert.
     try { if (typeof _gsSnapshotAuto === 'function') _gsSnapshotAuto('sitzung'); } catch(_){}
+    _abgleichErgebnis = _neben ? 'voll' : 'ruhig';
   } catch(e){ console.warn('[gsSyncUserDataOnLogin]', e); }
   finally {
-    // v29.45: Race-Guards nesting-safe zurücksetzen — gilt für ALLE Pull-Pfade (Boot/Login/Visibility)
-    window._gsPullInFlight = _prevPullFlight;
-    window._gsSyncPullInProgress = _prevPullProg;
+    // v29.45: Race-Guards zurücksetzen — gilt für ALLE Pull-Pfade (Boot/Login/Visibility); v33.104: gezaehlt
+    _gsPullSperre(-1);
+    // v33.104 (Gegenpruefung): hat der Geraetespeicher in diesem vollen Durchgang einen Schreibversuch abgelehnt,
+    // ist der Cloud-Stand hier NICHT angekommen — dann gilt kein Stempel, und der naechste Durchgang liest wieder alles.
+    try {
+      if (_vollWeg && (window._gsSchreibNeinNr || 0) !== _nein0 && window._gsBlobStempel && window._gsBlobStempel.uid === uid) window._gsBlobStempel = { uid: uid };
+    } catch(_){}
+    // „Zuletzt alle drei Blobs gelesen“: nur wenn dieser Durchgang jeden der drei fehlerfrei las, der Speicher nichts
+    // ablehnte und es noch dieselbe Person und Sitzung ist. Das Protokoll (`blobs`) sagt es der Umhuellung.
+    try {
+      if (_vollWeg && _blobsDa && _blobsDa.state && _blobsDa.garden && _blobsDa.plants && (window._gsSchreibNeinNr || 0) === _nein0 && !_gsAbgleichFremd(_person0, _sitz0)) {
+        window._gsBlobLeseTs = Date.now();
+        _gsNebenMerk('blobs', true, _nl0);
+      }
+    } catch(_){}
   }
+  return _abgleichErgebnis;
 }
 window.gsSyncUserDataOnLogin = gsSyncUserDataOnLogin;
 
@@ -91767,14 +92279,22 @@ window.gsCloudSync = (function(){
       if (_weg()) return;   // Tor (19.11.2026): nach dem Wechsel nichts von A in den geräumten Speicher (71_person „Tor f")
       // Drain Pending-Queue (granulare Operationen: harvest_add/del, tb_add/del)
       var q = _getQueue();
-      var remaining = [];
+      var _erledigt = {};
       for (var i = 0; i < q.length; i++){
         var op = q[i];
         if (_weg()) return;
         var done = await _runOp(op, sync);
-        if (!done) remaining.push(op); else _gepusht++;
+        if (done) { _erledigt[JSON.stringify(op)] = true; _gepusht++; }
       }
       if (_weg()) return;
+      // Scheibe 5: die Warteschlange NEU lesen und nur herausnehmen, was in diesem Lauf erledigt wurde. Bis hierher
+      // schrieb `_setQueue(remaining)` den Stand vom BEGINN der Schleife zurueck — ein Vorgang, der waehrend der
+      // awaits oben eingereiht wurde (zweite Ernte, ein Loeschen, ein Tagebuch-Eintrag bei langsamem Netz), war
+      // danach weg: nie gesendet, Abgleich-Stand „ok“. Fuer die dirty-Marken ist dieselbe Klasse seit v33.65
+      // behoben (gleich darunter), fuer die Warteschlange stand sie noch — und fuer eine Ernte fing sie bisher nur
+      // zufaellig der zweite Ernte-Weg auf, den es nicht mehr gibt (sync_check H15l (h)). Der Schluessel ist der
+      // Vorgang selbst (er traegt `ts` aus enqueue); zwei wortgleiche Vorgaenge sind derselbe Auftrag.
+      var remaining = _getQueue().filter(function(o){ return !_erledigt[JSON.stringify(o)]; });
       _setQueue(remaining);
       // v33.65: eine Aenderung, die WAEHREND dieses Pushes vorgemerkt wurde (anderer Zeitstempel als
       // beim Start), bleibt vorgemerkt. Bis v33.64 ueberschrieb `_setDirty(stillDirty)` den Stand mit dem
@@ -91953,6 +92473,8 @@ window.gsCloudSync = (function(){
     try { _dirtyAtVorher = scope ? localStorage.getItem('gs_sync_dirty_at_' + scope) : null; } catch(_){}
     var _markSuccess = function(){
       if (!scope) return;
+      // v33.104: dieses Geraet hat die Zeile selbst geschrieben — der naechste Stempel ist „anders“, aber nicht fremd
+      try { if (!window._gsEigenerPush) window._gsEigenerPush = {}; window._gsEigenerPush[scope] = pushTs; } catch(_){}
       try { localStorage.setItem('gs_sync_synced_at_' + scope, pushTs); } catch(_){}
       // v33.65: nur wegraeumen, was dieser Push wirklich gesendet hat — eine spaetere Aenderung bleibt vorgemerkt
       try { if (localStorage.getItem('gs_sync_dirty_at_' + scope) === _dirtyAtVorher) localStorage.removeItem('gs_sync_dirty_at_' + scope); } catch(_){}
@@ -92025,9 +92547,16 @@ window.gsCloudSync = (function(){
           // v29.07: unit IMMER auf DB-CHECK-Enum normalisieren (Chokepoint für ALLE pushHarvestAdd-Caller).
           var _hrow = Object.assign({user_id: _uid()}, op.row);
           try { if (typeof gsErnteUnitDb === 'function') _hrow.unit = gsErnteUnitDb(_hrow.unit); } catch(_){}
-          var r = await sbFetch('/rest/v1/garden_harvests', {
+          // Scheibe 5: als Upsert auf die id (Primaerschluessel). Bis hierher war es ein nacktes INSERT — und
+          // daneben schrieb gsGardenSync dieselbe Zeile per Upsert (ein Haken auf gs_ernte_log). Kam dessen
+          // Upsert zuerst an, scheiterte dieses INSERT an der Dublette (23505) — bei JEDEM Versuch: der Vorgang
+          // blieb fuer immer in der Warteschlange („Abgleich klemmt“), und Ziel, Preis, Bewertung und Wetter der
+          // Ernte kamen nie in der Cloud an. Der zweite Schreiber ist abgeschaltet; der Upsert laesst einen
+          // schon haengenden Vorgang beim naechsten Lauf durch und macht die Reihenfolge gleichgueltig
+          // (sync_check H15l (e)).
+          var r = await sbFetch('/rest/v1/garden_harvests?on_conflict=id', {
             method:'POST',
-            headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
+            headers:{'Content-Type':'application/json','Prefer':'return=minimal,resolution=merge-duplicates'},
             body: JSON.stringify(_hrow)
           });
           return !!(r && !r.error);
@@ -92923,24 +93452,87 @@ async function gsSyncPullNow(reason){
   // Guards VOR dem try — damit das finally (Flag-Restore) nicht bei Early-Return feuert.
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return;
   if (reason !== 'manual' && document.visibilityState !== 'visible') return;
+  // v33.104: ohne Empfang kein Takt — vorher liefen alle Anfragen in den Fehler (und die Rolle fiel auf 'user').
+  if (reason !== 'manual' && navigator.onLine === false) return;
   if (window._gsPullInFlight) {
     // v29.28 (Review-P3): manueller Sync wartet auf den laufenden Pull, statt still zu no-op'en
     // (sonst sichert das Backup ggf. veraltete Daten vor dem Merge).
-    if (reason === 'manual' && window._gsPullPromise) { try { await window._gsPullPromise; } catch(_){} }
-    return;
+    // v33.104: und er kehrt danach nicht mehr um — der laufende Pull kann ein RUHIGER Takt gewesen sein. „Jetzt
+    // abgleichen“ faehrt seinen eigenen, vollen Durchgang (die Umhuellung teilt einen laufenden vollen Lauf).
+    // Die RUECKKEHR (Fokus, „wieder online“) wartet ebenfalls auf einen laufenden TAKT, statt umzukehren
+    // (Gegenpruefung 3): der Takt kann ruhig sein und hat dann Ernte und Scans des anderen Geraets nicht geholt.
+    // Sie wartet NUR, wenn es etwas nachzuholen gibt (Gegenpruefung 4 und 5): auf einen Takt (_gsPullGrund) — oder auf
+    // eine RUHIGE Rueckkehr (_gsPullRuhig), wenn ein neuer Durchgang JETZT voll waere (der letzte volle ist eine Minute
+    // alt). Laeuft sonst schon eine Rueckkehr oder „Jetzt abgleichen“, ist das zweite Ereignis derselben Rueckkehr
+    // (visibilitychange + focus) erledigt — wartete es immer mit, startete es nach einem langsamen ersten Durchgang
+    // (ueber 25 s) einen zweiten. Laeuft der Abgleich direkt (Anmeldung — kein _gsPullPromise), ist er voll: dann
+    // kehrt sie ebenfalls um.
+    if (reason === 'periodic') return;
+    var _mitV = window._gsVollPullTs || 0, _mitA = Date.now() - _mitV;
+    var _mit = window._gsPullGrund === 'periodic' || (window._gsPullRuhig === true && (!_mitV || _mitA < 0 || _mitA >= GS_ABGLEICH_FOKUS_MS));
+    if (reason !== 'manual' && (!window._gsPullPromise || !_mit)) return;
+    if (window._gsPullPromise) { try { await window._gsPullPromise; } catch(_){} }
+    if (reason !== 'manual') {
+      // Nach dem Warten gilt alles noch einmal. Die letzte Zeile ist ein zusaetzlicher Riegel: dass zwei Rueckkehren,
+      // die auf denselben Takt warteten, nicht beide fahren, haelt schon die Sperrfrist darunter (die erste setzt
+      // _gsLastRueckkehrTs, bevor die zweite weiterlaeuft) und die geteilte Umhuellung.
+      if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return;
+      if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
+      if (window._gsPullInFlight) return;
+    }
   }
   var now = Date.now();
-  if (reason !== 'manual' && (now - (window._gsLastPullTs||0)) < 25000) return; // 25s Cooldown
-  window._gsPullInFlight = true;
+  // 25 s Sperrfrist. Der TAKT misst gegen den letzten Pull ueberhaupt. Die RUECKKEHR misst gegen die letzte Rueckkehr
+  // bzw. den letzten VOLLEN Durchgang (Gegenpruefung 3): ein ruhiger Takt vor zehn Sekunden hat die Neben-Tabellen
+  // nicht geholt und darf die Rueckkehr nicht verschlucken — sie blieb sonst bis zu einer Viertelstunde ohne Ernte
+  // und Scans des anderen Geraets. Das kostet dort einen zweiten Durchgang ohne Blob (drei Stempel und die
+  // Neben-Tabellen). „Letzte Rueckkehr“ schliesst „Jetzt abgleichen“ ein. Zwei Ereignisse derselben Rueckkehr
+  // (visibilitychange + focus) bleiben eines. Eine zurueckgestellte Geraete-Uhr (Abstand negativ) sperrt nicht —
+  // und ein Stempel des letzten vollen Durchgangs, der in der ZUKUNFT liegt, zaehlt fuer die Sperrfrist nicht
+  // (Gegenpruefung 4: sonst haette die Rueckkehr nach einer zurueckgestellten Uhr gar keine Sperrfrist mehr).
+  var _vollTs = window._gsVollPullTs || 0;
+  var _sperre = (reason === 'periodic') ? (window._gsLastPullTs || 0) : Math.max(window._gsLastRueckkehrTs || 0, _vollTs <= now ? _vollTs : 0);
+  var _seit = now - _sperre;
+  if (reason !== 'manual' && _seit >= 0 && _seit < 25000) return;
+  // v33.104: Der TAKT ist ruhig, solange der letzte VOLLE Durchgang juenger ist als GS_ABGLEICH_VOLL_MS (ein Alter,
+  // kein Verbergen: ein Tab, der nie verborgen wird, ist sonst nie „abwesend“; eine zurueckgestellte Uhr gilt als
+  // alt). „Jetzt abgleichen“ ist immer voll.
+  // Die RUECKKEHR in den Vordergrund und „wieder online“ sind die Momente, in denen jemand hinsieht: sie holen die
+  // Neben-Tabellen wie bisher (Ernte und Scans eines anderen Geraets merken keinen Blob vor — kein Stempel verraet
+  // sie), nur nicht zweimal in einer Minute (GS_ABGLEICH_FOKUS_MS). Die Blobs selbst entscheidet auch dann der Stempel.
+  // Die Folge der einen Minute, ehrlich: eine Rueckkehr in der ersten Minute nach einem vollen Durchgang ist ruhig
+  // (in den ersten 25 s stellt sie gar keine Anfrage). Bleibt die App danach sichtbar, kommen Ernte und Scans des
+  // anderen Geraets erst mit dem naechsten vollen Takt oder der naechsten Rueckkehr (Brett 2026-12-02-76c7).
+  var _alter = now - _vollTs;
+  var _frist = (reason === 'periodic') ? GS_ABGLEICH_VOLL_MS : GS_ABGLEICH_FOKUS_MS;
+  // Drei Formen: „Jetzt abgleichen“ ohne `anlass` (liest die drei Blobs IMMER) · `{ruhig:true}` · `{neben:true}`
+  // (mit den Neben-Tabellen, die Blobs entscheidet der Stempel — und ihr Alter, siehe _gsBlobLeseTs im Abgleich).
+  var _ruhigGewollt = (reason !== 'manual' && _vollTs && _alter >= 0 && _alter < _frist);
+  var _anlass = (reason === 'manual') ? undefined : (_ruhigGewollt ? { ruhig: true } : { neben: true });
+  _gsPullSperre(1);                    // unterdrückt Re-Push der gerade gepullten Daten (ganzer Pull); v33.104: gezaehlt
+  var sigBefore, _w0, _s0, pp;
+  try {   // wirft zwischen der Sperre und dem try unten etwas, bliebe der Zaehler fuer immer stehen
   window._gsLastPullTs = now;
-  var _prevPull = window._gsSyncPullInProgress;
-  window._gsSyncPullInProgress = true; // unterdrückt Re-Push der gerade gepullten Daten (ganzer Pull)
+  // Der Anker der Rueckkehr-Sperrfrist. Eine RUHIGE Rueckkehr sperrt nur, bis der letzte volle Durchgang eine Minute
+  // alt ist (Gegenpruefung 4): sonst verschluckte sie die naechste Rueckkehr, die die Neben-Tabellen holen soll.
+  if (reason !== 'periodic') window._gsLastRueckkehrTs = _ruhigGewollt ? Math.min(now, _vollTs + GS_ABGLEICH_FOKUS_MS - 25000) : now;
   _gsSetSyncSyncing(true);
-  var sigBefore = _gsDataSig();
-  var pp = (async function(){ try { if (typeof gsSyncUserDataOnLogin === 'function') await gsSyncUserDataOnLogin(); } catch(_){} })();
-  window._gsPullPromise = pp;
+  sigBefore = _gsDataSig();
+  _w0 = (typeof _gsPerson === 'function') ? _gsPerson() : null; _s0 = window._gsSitzungNr || 0;
+  pp = (async function(){ try { if (typeof gsSyncUserDataOnLogin === 'function') await gsSyncUserDataOnLogin(_anlass); } catch(_){} })();
+  window._gsPullPromise = pp; window._gsPullGrund = reason; window._gsPullRuhig = _ruhigGewollt;
+  } catch (_eVor) {
+    _gsPullSperre(-1);
+    window._gsPullPromise = null; window._gsPullGrund = null; window._gsPullRuhig = false;
+    try { _gsSetSyncSyncing(false); } catch(_){}
+    console.warn('[gsSyncPullNow] vor dem Abgleich', _eVor);
+    return;
+  }
   try {
     await pp;
+    // Abgemeldet oder gewechselt, waehrend der Pull lief (Gegenpruefung 2): dann wird hier nichts mehr gestempelt
+    // und nichts gezeichnet — renderGarden legte sonst auf dem geleerten Geraet „Mein Garten“ an und merkte ihn vor.
+    if (_gsAbgleichFremd(_w0, _s0)) return;
     try { localStorage.setItem('gs_last_pull', new Date().toISOString()); } catch(_){}
     // v29.28 (Review-P2): nur re-rendern wenn sich Daten WIRKLICH geändert haben UND der Nutzer
     // gerade nicht tippt / kein Modal offen ist → kein Scroll-Sprung / kein Karten-Kollaps.
@@ -92954,9 +93546,8 @@ async function gsSyncPullNow(reason){
     }
   } catch(_){}
   finally {
-    window._gsSyncPullInProgress = _prevPull; // synchron + immer zurücksetzen
-    window._gsPullInFlight = false;
-    window._gsPullPromise = null;
+    _gsPullSperre(-1);                 // synchron + immer zurücksetzen (v33.104: gezaehlt — ein direkter Lauf daneben bleibt geschuetzt)
+    window._gsPullPromise = null; window._gsPullGrund = null; window._gsPullRuhig = false;
     _gsSetSyncSyncing(false);
     try { _gsUpdateSyncStatusEl(); } catch(_){}
   }
@@ -97838,15 +98429,26 @@ async function gsNotifPull(){
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return [];
   var uid = gsStore.get('gs_sb_uid', null);
   if (!uid || typeof sbFetch !== 'function') return [];
-  try {
-    var r = await sbFetch('/rest/v1/notifications?user_id=eq.' + uid + '&order=created_at.desc&limit=50', {method:'GET'});
-    if (r && !r.error && Array.isArray(r.data)) {
-      window._gsServerNotifs = r.data;
-      try { if (typeof gsRenderNotifBadge === 'function') gsRenderNotifBadge(); } catch(_){}
-      return r.data;
-    }
-  } catch(e){ console.warn('[gsNotifPull]', e); }
-  return [];
+  // v33.104: zwei Ausloeser im selben Moment (Rueckkehr in den Vordergrund: der Glocken-Zuhoerer UND der
+  // Abgleich) teilen EINEN Abruf — vorher wurde die Liste zweimal geholt.
+  var lf = window._gsNotifPullLauf;
+  if (lf && lf.uid === uid) return lf.p;
+  var lauf = { uid: uid, p: null };
+  lauf.p = (async function(){
+    try {
+      var r = await sbFetch('/rest/v1/notifications?user_id=eq.' + uid + '&order=created_at.desc&limit=50', {method:'GET'});
+      if (r && !r.error && Array.isArray(r.data)) {
+        window._gsServerNotifs = r.data;
+        try { window._gsNotifGeholt = { uid: uid, t: performance.now() }; } catch(_){}
+        try { if (typeof gsRenderNotifBadge === 'function') gsRenderNotifBadge(); } catch(_){}
+        return r.data;
+      }
+    } catch(e){ console.warn('[gsNotifPull]', e); }
+    finally { if (window._gsNotifPullLauf === lauf) window._gsNotifPullLauf = null; }
+    return [];
+  })();
+  window._gsNotifPullLauf = lauf;
+  return lauf.p;
 }
 async function gsNotifMarkRead(id){
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return;
@@ -98961,11 +99563,13 @@ window.gsWxAck = gsWxAck;
 
 // ── USER-PREFERENCES ────────────────────────────────────────────────────────
 async function gsPrefsPull(){
+  var _nl0 = window._gsNebenLesen;   // v33.104: das Protokoll des Laufs, der gerade ruft
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return null;
   var uid = gsStore.get('gs_sb_uid', null);
   if (!uid || typeof sbFetch !== 'function') return null;
   try {
     var r = await sbFetch('/rest/v1/user_preferences?user_id=eq.' + uid + '&select=*&limit=1', {method:'GET'});
+    try { if (typeof _gsNebenMerk === 'function') _gsNebenMerk('prefs', !!(r && !r.error && Array.isArray(r.data)), _nl0); } catch(_){}
     if (r && !r.error && Array.isArray(r.data) && r.data[0]) {
       var row = r.data[0];
       // v26.69: prefs jsonb in gs_prefs-Blob mergen — Frontend-Code liest weiterhin flach
@@ -99231,20 +99835,96 @@ async function gsOpenRedeemVoucher(){
 window.gsOpenRedeemVoucher = gsOpenRedeemVoucher;
 
 // ═══ ERWEITERT: gsSyncUserDataOnLogin zieht jetzt ALLES ═══
+// v33.104 (SPEICHER-V2 Scheibe 5): diese Umhuellung ist der EINE Eingang aller fuenf Aufrufer (Start, Anmeldung,
+// Rueckkehr, „Jetzt abgleichen“, Takt). Zwei Dinge sitzen deshalb hier:
+//   · Ein laufender Abgleich derselben Person wird GETEILT — der zweite Aufrufer wartet auf denselben Lauf,
+//     statt daneben einen zweiten zu starten (vorher: doppelte Anfragen und eine haengende Sperre). Wer voll
+//     will und auf einen ruhigen Lauf traf, startet danach seinen eigenen.
+//   · Rolle, Alt-Sensoren und Schluessel fahren nur mit, wenn der Abgleich selbst voll war; die Glocke und die
+//     Einstellungen immer.
 var _gsOrigSyncOnLogin = window.gsSyncUserDataOnLogin;
-window.gsSyncUserDataOnLogin = async function(){
-  try { if (typeof _gsOrigSyncOnLogin === 'function') await _gsOrigSyncOnLogin(); } catch(_){}
-  try {
-    await Promise.all([
-      gsSensorSync().catch(function(){}),
-      gsNotifPull().catch(function(){}),
-      gsPrefsPull().catch(function(){}),
-      // v23.76: Rolle vom Server pullen
-      gsSyncUserRole().catch(function(){}),
-      // v23.77: Globalen API-Key pullen (admin → alle)
-      gsPullGlobalApiKey().catch(function(){})
-    ]);
-  } catch(e){ console.warn('[gsSyncUserDataOnLogin-extended]', e); }
+window.gsSyncUserDataOnLogin = async function(anlass){
+  var ruhigGewollt = !!(anlass && anlass.ruhig === true);
+  // Drei Stufen: 0 = ruhig (drei Stempel) · 1 = mit den Neben-Tabellen, die Blobs nach Stempel (`{neben:true}`:
+  // Rueckkehr, Takt nach einer Viertelstunde) · 2 = alles, die Blobs immer (ohne `anlass`: Start, Anmeldung,
+  // „Jetzt abgleichen“).
+  var stufe = !anlass ? 2 : (ruhigGewollt ? 0 : 1);
+  var werJetzt = function () {
+    var u = null;
+    try { u = (typeof sbIsLoggedIn === 'function' && sbIsLoggedIn()) ? gsStore.get('gs_sb_uid', null) : null; } catch(_){}
+    return { uid: u, sitz: window._gsSitzungNr || 0 };
+  };
+  var wer = werJetzt();
+  for (var i = 0; i < 3; i++) {
+    var l = window._gsAbgleichLauf;
+    if (!l || l.uid !== wer.uid || l.sitz !== wer.sitz) break;
+    try { await l.p; } catch(_){}
+    // Nach dem Warten kann die Person gewechselt haben — neu lesen (Gegenpruefung): sonst liefe ein Abgleich als B,
+    // eingetragen unter A.
+    var danach = werJetzt();
+    if (danach.uid !== wer.uid || danach.sitz !== wer.sitz) { wer = danach; continue; }
+    // Der fertige Lauf deckt diesen Aufrufer, wenn er nicht weniger wollte — oder wenn der Lauf so AUSFIEL, wie der
+    // Aufrufer es braucht (das Ergebnis zaehlt, nicht der Wunsch: ein ruhig gewollter Lauf wird voll, wenn ein
+    // anderes Geraet schrieb). Wer ALLES will (Stufe 2), braucht dazu, dass die drei Blobs wirklich gelesen wurden.
+    if (stufe <= (l.stufe || 0)) return l.ergebnis;
+    if (l.ergebnis === 'voll' && (stufe < 2 || (l.neben && l.neben.blobs === true))) return l.ergebnis;
+  }
+  var uid = wer.uid;
+  var lauf = { uid: uid, sitz: wer.sitz, ruhig: ruhigGewollt, stufe: stufe, p: null, ergebnis: undefined };
+  window._gsAbgleichLauf = lauf;
+  lauf.p = (async function(){
+    var erg;
+    try {
+      lauf.neben = {};
+      try { window._gsNebenLesen = lauf.neben; } catch(_){}
+      try { if (typeof _gsOrigSyncOnLogin === 'function') erg = await _gsOrigSyncOnLogin(anlass); } catch(_){}
+      lauf.ergebnis = erg;
+      var jetzt = werJetzt();
+      if (jetzt.uid !== lauf.uid || jetzt.sitz !== lauf.sitz) return erg;   // abgemeldet oder gewechselt: nichts weiter fuer diese Person
+      var voll = (erg === 'voll') || (erg === undefined && !ruhigGewollt);
+      try { window._gsNebenLesen = lauf.neben; } catch(_){}   // die Neben-Abrufe unten greifen ihr Protokoll beim Start
+      // Die Glocke — ausser sie wurde in den letzten Sekunden schon geholt (der Glocken-Zuhoerer bei der Rueckkehr in
+      // den Vordergrund ist schneller als die drei Stempel). performance.now(): laeuft auch bei gestellter Uhr.
+      var glocke = function () { var g = window._gsNotifGeholt; return (g && g.uid === uid && (performance.now() - g.t) < 8000) ? Promise.resolve() : gsNotifPull().catch(function(){}); };
+      try {
+        await Promise.all(voll ? [
+          gsSensorSync().catch(function(){}),
+          glocke(),
+          gsPrefsPull().catch(function(){}),
+          // v23.76: Rolle vom Server pullen
+          gsSyncUserRole().catch(function(){}),
+          // v23.77: Globalen API-Key pullen (admin → alle)
+          gsPullGlobalApiKey().catch(function(){})
+        ] : [
+          glocke(),
+          // Die Einstellungen bleiben in JEDEM Durchgang (Gegenpruefung): gsPrefsPushNow schickt den ganzen lokalen
+          // Block — ein Geraet, das die Einstellung des anderen noch nicht kennt, drehte sie mit seiner naechsten
+          // eigenen Aenderung zurueck. Eine Zeile, wie die Glocke.
+          gsPrefsPull().catch(function(){})
+        ]);
+      } catch(e){ console.warn('[gsSyncUserDataOnLogin-extended]', e); }
+      // Nur ein GELUNGENER voller Durchgang zaehlt als „zuletzt voll“: derselben Person, und kein Neben-Abruf endete an
+      // einem Lesefehler (Alt-Sensoren und Schluessel zaehlen nicht mit — sie sind nicht Teil der Zusage).
+      var nl = lauf.neben || {};
+      var nebenOk = ['tagebuch', 'ernte', 'scans', 'prefs', 'rolle', 'admin'].every(function (k) { return nl[k] !== false; });
+      var nachher = werJetzt();
+      if (erg === 'voll' && nebenOk && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) { try { window._gsVollPullTs = Date.now(); } catch(_){} }
+      // Scheiterte Tagebuch, Ernte oder Scans (Gegenpruefung 3) — auch in einem Durchgang, der nur die Blobs und das
+      // Tagebuch las —, ist der NAECHSTE Durchgang voll: der Anlass (ein anderer Stempel) ist verbraucht, die Zeile
+      // fehlte sonst, bis der letzte volle Durchgang eine Viertelstunde alt ist. Einstellungen und Rolle setzen den
+      // Stempel hier nicht zurueck: die Einstellungen laufen ohnehin in jedem Durchgang, und ein anhaltender Fehler
+      // machte sonst SOFORT jeden Takt voll. Ueber nebenOk (oben) haelt ein solcher Fehler den Stempel trotzdem an:
+      // ist der letzte gelungene volle Durchgang GS_ABGLEICH_VOLL_MS alt, ist jeder Takt voll, bis der Abruf wieder
+      // lesbar ist (sync_check (13)). Fuer Tagebuch, Ernte und Scans traegt diese Zeile den Schutz (gemessen in der zweiten Leserunde zu (ki): ein
+      // Rueckbau hier wird rot, einer in nebenOk nicht — der Durchgang, der nur Blobs und Tagebuch las (sync_check
+      // (7b)), setzt _gsVollPullTs ohnehin nicht). In nebenOk stehen sie nur, damit die Liste der Neben-Abrufe EINE ist.
+      if (['tagebuch', 'ernte', 'scans'].some(function (k) { return nl[k] === false; }) && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) { try { window._gsVollPullTs = 0; } catch(_){} }
+    } finally {
+      if (window._gsAbgleichLauf === lauf) window._gsAbgleichLauf = null;
+    }
+    return erg;
+  })();
+  return lauf.p;
 };
 
 // ════════════════════════════════════════════════════════════════
@@ -99305,29 +99985,57 @@ function gsRoleBadge(role, opts) {
 
 // Server-Role nach Login synchronisieren
 async function gsSyncUserRole() {
+  var _nl0 = window._gsNebenLesen;   // v33.104: das Protokoll des Laufs, der gerade ruft
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return null;
   if (typeof sbFetch !== 'function') return null;
   try {
     var uid = gsStore.get('gs_sb_uid', null);
     if (!uid) return null;
+    // Pruefung des Koordinators (P1): die Person VOR dem ersten await merken und nach jedem fragen. Meldet sich ein
+    // Admin ab und ein anderes Konto an, waehrend die Admin-Frage unterwegs ist, kommt die Antwort als
+    // „person_gewechselt“ zurueck — und der Rueckfall unten nahm dann die PROFILZEILE DES VORIGEN Kontos:
+    // die Admin-Marke stand in der Sitzung des naechsten.
+    var _wer0 = (typeof _gsPerson === 'function') ? _gsPerson() : null;
+    var _anders = function () { try { return typeof _gsPerson === 'function' && _gsPerson() !== _wer0; } catch(_) { return true; } };
     var r = await sbFetch('/rest/v1/profiles?id=eq.' + uid + '&select=role,is_admin,is_expert', {method:'GET'});
-    var rows = (r && r.data && Array.isArray(r.data)) ? r.data : (Array.isArray(r) ? r : []);
+    if (_anders()) return null;
+    // v33.104: ein Lesefehler ist keine Antwort. Vorher fiel der Spiegel bei jedem Netzfehler auf 'user' — ohne
+    // Empfang verlor ein Konto mit Rolle sie im Spiegel spaetestens beim naechsten Takt (sync_check H15c).
+    // (Der Admin-Spiegel darunter wird trotzdem gefragt — er hat seine eigene Antwort.)
+    var _rolleLesbar = !!(r && !r.error && Array.isArray(r.data));
+    try { if (typeof _gsNebenMerk === 'function') _gsNebenMerk('rolle', _rolleLesbar, _nl0); } catch(_){}
+    var rows = _rolleLesbar ? r.data : [];
     var role = (rows[0] && rows[0].role) ? rows[0].role : 'user';
-    localStorage.setItem('gs_user_role', role);
+    if (_rolleLesbar) localStorage.setItem('gs_user_role', role);
     // v32.74 (Audit A6): `gs_is_admin` ist der Spiegel von is_admin_user() —
     // dieselbe Funktion, die jede Admin-RPC prüft (profiles.is_admin ODER
     // app_settings.admin_emails). Die eigene Profilzeile allein kennt die
     // zweite Quelle nicht. Antwortet der Server nicht, bleibt der alte Spiegel.
     var adm = null;
-    try { var ra = await sbFetch('/rest/v1/rpc/is_admin_user', { method: 'POST', body: '{}' }); if (ra && !ra.error && typeof ra.data === 'boolean') adm = ra.data; } catch(_){}
-    if (adm === null && rows[0]) adm = !!rows[0].is_admin;
+    var _admServer = false;   // hat der SERVER selbst geantwortet (nicht der Rueckfall auf die Profilzeile)?
+    try { var ra = await sbFetch('/rest/v1/rpc/is_admin_user', { method: 'POST', body: '{}' }); if (ra && !ra.error && typeof ra.data === 'boolean') { adm = ra.data; _admServer = true; } } catch(_){}
+    if (_anders()) return null;   // P1: kein Schreiben und kein Rueckfall fuer ein anderes Konto
+    // v33.104 (R2-P-4, zweite Leserunde zu (ki)): eine Admin-Frage, die scheitert, ist keine Antwort. Der Rueckfall auf
+    // die Profilzeile kennt nur `profiles.is_admin` — ein Konto, das ueber `app_settings.admin_emails` Admin ist, fiel
+    // bei EINEM 503 auf „kein Admin“, und weil die folgenden Takte ruhig sind, fehlte die Admin-Oberflaeche bis zum
+    // naechsten vollen Durchgang (bis 15 min plus ein Takt). Jetzt: die Profilzeile zaehlt nur, wenn sie JA sagt (dann
+    // sagt is_admin_user() dasselbe); sonst bleibt der alte Spiegel stehen. Und das Scheitern steht im Protokoll des
+    // Laufs (`admin` in nebenOk): der Durchgang gilt nicht als vollstaendig.
+    try { if (typeof _gsNebenMerk === 'function') _gsNebenMerk('admin', _admServer, _nl0); } catch(_){}
+    if (adm === null && rows[0] && rows[0].is_admin === true) adm = true;
+    // Ein ausdrueckliches Nein des Servers gewinnt (P2): war die Profilzeile diesmal nicht lesbar, bleibt der
+    // Rollen-Spiegel stehen (oben) — steht dort noch 'admin', hielte _gsServerSagtAdmin() das Konto weiter fuer
+    // einen Admin, gegen die Antwort von eben. Dann faellt der Spiegel auf 'user', bis die Zeile wieder lesbar ist.
+    if (_admServer && adm === false && !_rolleLesbar) {
+      try { if (localStorage.getItem('gs_user_role') === 'admin') localStorage.setItem('gs_user_role', 'user'); } catch(_){}
+    }
     if (adm !== null) {
       try { window.IS_ADMIN = adm; } catch(_){}
       try { localStorage.setItem('gs_is_admin', adm ? '1' : '0'); } catch(_){}
     }
     // UI refresh wenn nötig
     try { if (typeof gsUpdateAdminUIVisibility === 'function') gsUpdateAdminUIVisibility(); } catch(_){}
-    return role;
+    return _rolleLesbar ? role : null;
   } catch(e) { return null; }
 }
 
@@ -103902,7 +104610,10 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 .gs-toast .gs-toast-body span { display: block; font-size: var(--fs-sm); opacity: .88; font-weight: 500; }
 .gs-toast.success { background: rgba(27, 94, 32, 0.92); }
 .gs-toast.error   { background: rgba(183, 28, 28, 0.92); }
-.gs-toast.warning { background: rgba(191, 86, 0, 0.92); }
+/* Scheibe 5 (CI-Nachlauf zu #370): rgba(191,86,0,.92) trug weisse Schrift nur mit 4,07:1 (auf Weiss gerechnet),
+   die Unterzeile (.88) mit 3,51:1 — nie gemessen, weil contrast_check den Toast der App beim Start abgehaengt hat.
+   Jetzt 5,72:1 bzw. 4,82:1; contrast_check misst jeden Typ gezielt und rechnet ihn auf Weiss nach. */
+.gs-toast.warning { background: rgba(160, 68, 0, 0.95); }
 .gs-toast.info    { background: rgba(13, 71, 161, 0.92); }
 @media (prefers-reduced-motion: reduce) {
   .gs-toast { transition: opacity var(--dur) ease-out; }
@@ -105420,6 +106131,9 @@ if (typeof window.gsGoBack !== 'function') {
       if (_gsPersonAnders(_wer)) { _syncing = false; setStatus(''); return; }
       var op = q[i];
       var err = null;
+      // Scheibe 5: Ernte-Vorgaenge des abgeschalteten zweiten Wegs, die noch von frueher warten, gehen nicht
+      // mehr hinaus — sie truegen „?“ als Namen und null fuer die uebrigen Felder in die Cloud.
+      if (op && op.table === 'garden_harvests') { dropOp(op, 'zweiter Ernte-Weg abgeschaltet'); dropped++; continue; }
       try {
         if (op.action === 'upsert') {
           var r = await supaPost(op.table, [op.row]);
@@ -105531,7 +106245,10 @@ if (typeof window.gsGoBack !== 'function') {
       var h = await supaGet('garden_harvests', 'select=*&order=ts.desc&limit=500');
       if (h && h.data && h.data.length) {
         var remoteLog = h.data.map(function(r){
-          return { id: r.id, ts: r.ts, plant: r.species_name, menge: r.menge, unit: r.unit, garden_id: r.garden_id, emoji: r.emoji, planting_id: r.planting_id };
+          // Scheibe 5: `pflanze` ist das Feld, das das Ernte-Log liest und schreibt (der Abgleich der Anmeldung
+          // bildet so ab); `plant` bleibt daneben fuer aeltere Leser. Die Notiz reist mit, sonst haette sie nur
+          // der andere Abgleich.
+          return { id: r.id, ts: r.ts, pflanze: r.species_name || '', plant: r.species_name, menge: r.menge, unit: r.unit, garden_id: r.garden_id, emoji: r.emoji, planting_id: r.planting_id, notes: r.notes || null };
         });
         var mergedLog = _gsMergeById(_gsReadArr('gs_ernte_log'), remoteLog, 1000);
         _gsListeEinspielen('gs_ernte_log', mergedLog);
@@ -105575,17 +106292,23 @@ if (typeof window.gsGoBack !== 'function') {
     if (!loggedIn() || !id) return;
     enqueue({ action: 'delete', table: 'garden_diary', id: id });
   }
-  function pushHarvest(entry) {
-    if (!loggedIn()) return;
-    var u = uid(); if (!u) return;
-    enqueue({ action: 'upsert', table: 'garden_harvests', row: {
-      id: entry.id, user_id: u, ts: entry.ts || new Date().toISOString(),
-      species_name: entry.plant || entry.species_name || '?',
-      emoji: entry.emoji || null, menge: entry.menge || 0,
-      unit: entry.unit || 'kg', garden_id: entry.garden_id || null,
-      planting_id: entry.planting_id || null, notes: entry.notes || null
-    }});
-  }
+  // Scheibe 5 (CI-Nachlauf zu #370, STATUS (ki)): hier stand pushHarvest — der ZWEITE Schreiber auf
+  // garden_harvests neben gsCloudSync.pushHarvestAdd. Er ist ersatzlos weg. Jede Stelle, die eine Ernte anlegt
+  // (gsErnteAdd, gsHarvestSubmit, die Altbestand-Uebernahme), ruft den Hauptweg selbst; der zweite Weg hing an
+  // einem Haken auf gs_ernte_log und war eine Dublette davon — mit vier gemessenen Folgen:
+  //  · er las `plant || species_name || '?'`, das Log schreibt `pflanze`: jede von Hand gespeicherte Ernte ging
+  //    als „?“ hinaus, und der Upsert schrieb das UEBER den Namen des Hauptwegs (live, nur lesend gemessen am
+  //    08.12.2026: 2 von 4 Zeilen heissen „?“);
+  //  · er sendete bei JEDEM Schreiben des Logs den obersten Eintrag, auch wenn ein Abgleich es schrieb
+  //    (CI zu #370: „garden_harvests ×6“ in einem ruhigen Takt), und mit `null` fuer jedes Feld, das der
+  //    Eintrag nicht trug — das leerte die Spalte;
+  //  · kam sein Upsert VOR dem INSERT des Hauptwegs an, klemmte dessen Warteschlange fuer immer (23505);
+  //  · eine ohne Empfang angelegte und wieder geloeschte Ernte legte er nach dem Loeschen neu an (er kannte
+  //    kein Loeschen).
+  // Ein Schreiber je Zeile (CLAUDE.md §3.3). Was noch von frueher in der Warteschlange liegt, verwirft flushQueue.
+  // EINEN Fall fing der zweite Weg zufaellig auf: eine Ernte, die eingereiht wurde, WAEHREND der Hauptweg seine
+  // Warteschlange abarbeitete, ging dort verloren. Das ist am Hauptweg selbst behoben (gsCloudSync._flush liest die
+  // Warteschlange nach den awaits neu).
   function pushGarden(garden) {
     if (!loggedIn()) return;
     var u = uid(); if (!u) return;
@@ -105644,22 +106367,7 @@ if (typeof window.gsGoBack !== 'function') {
       };
       window.saveGardenData._syncHook = true;
     }
-    // Ernte (harvest) — hook setItem on the ernte log key
-    try { void window.localStorage.length; } catch (_gsLsErr) { return; } /* v33.58 · P1-11 */
-    var _origSetItem = localStorage.setItem.bind(localStorage);
-    if (!localStorage.setItem._gsErnteHook) {
-      localStorage.setItem = function(k, v) {
-        var r = _origSetItem(k, v);
-        if (k === 'gs_ernte_log') {
-          try {
-            var arr = JSON.parse(v || '[]');
-            if (arr && arr[0]) pushHarvest(arr[0]);
-          } catch(e){}
-        }
-        return r;
-      };
-      localStorage.setItem._gsErnteHook = true;
-    }
+    // Ernte: KEIN Haken mehr auf gs_ernte_log (Scheibe 5, siehe den Kommentar an der Stelle von pushHarvest).
   }
 
   // ── Public API ───────────────────────────────────────────────────────
@@ -105667,7 +106375,6 @@ if (typeof window.gsGoBack !== 'function') {
     pullAll: pullAll,
     flushQueue: flushQueue,
     pushDiary: pushDiary,
-    pushHarvest: pushHarvest,
     pushGarden: pushGarden,
     pushPlanting: pushPlanting,
     deleteDiary: deleteDiary,

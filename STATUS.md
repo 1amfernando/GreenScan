@@ -4,7 +4,7 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-02 · **Branch**: `main` · **Version**: `v33.97` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-08 · **Branch**: `main` · **Version**: `v33.104` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
@@ -59,6 +59,276 @@ Installation — ein roter Prüfstand nimmt dem nächsten Lauf den Speicher nich
 
 **Offen:** brett:2026-11-18-cf93 (schliesst sich erst mit zwei gemessenen CI-Läufen am PR: einer ohne, einer mit Speicher), brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen)
 **Nicht geprüft:** ob `actions/cache` in der CI trifft und wie viel Zeit es spart (erst der Lauf am PR); ein Fork-PR; die Unversehrtheit der Browser im Speicher (keine signierte Liste); der Wächter auf `main` (läuft erst nach dem Merge)
+
+### 2026-12-08 (ki) - v33.104: SPEICHER-V2 Scheibe 5 — der ruhige Abgleich: der Takt fragt drei Stempel statt drei ganzer Blobs
+
+**Auftrag:** SPEICHER-V2 Scheibe 5 (docs/SPEICHER-V2.md §3): der 2-Minuten-Takt und die Rückkehr in den Vordergrund riefen den GANZEN
+Anmelde-Abgleich. Gebaut in der Sitzung „Sicherheit“ (Zweig `ccr-5e705a36-jveaak`, bis Kopf `b3f4fa0`: fünf Gegenprüfungen, zwei
+Prüfungen des Koordinators, 66 Gegenproben); fertiggestellt von ihrer Fortsetzung nach der zweiten Leserunde (6 Leser) — die Funde
+dieser Runde stehen unten unter „Zweite Leserunde“. Kein Server, keine Migration.
+
+**Gebaut (bis `b3f4fa0`):**
+- **Drei Stempel statt drei Blobs.** `gsSyncUserDataOnLogin` fragt im Takt zuerst `updated_at` der drei Zeilen (`user_plants`,
+  `user_gardens`, `user_app_state`); ein Blob wird nur geladen, wenn ein Stempel ein anderer TEXT ist als der beim letzten vollen
+  Lesen (`_gsStempelGleich`, `_gsBlobStempelMerken`), ein Abruf scheitert oder ein Blob auf diesem Gerät ungesendet ist. Eigener
+  Push ≠ fremder Push (`_gsEigenerPush`): nur fremd holt die Neben-Tabellen.
+- **Drei Stufen** in der Umhüllung (der EINE Eingang aller fünf Aufrufer): ohne `anlass` alles (Start, Anmeldung, „Jetzt abgleichen“) ·
+  `{neben:true}` (Rückkehr, „wieder online“, Takt nach 15 min) · `{ruhig:true}` (Takt). Ein laufender Lauf wird GETEILT, wenn er so
+  ausfiel, wie der Aufrufer es braucht.
+- **Ein Stempel ist ein Hinweis, kein Beweis (F1):** die Blobs werden spätestens `GS_ABGLEICH_VOLL_MS` (15 min) plus ein Takt nach ihrem
+  letzten vollständigen Lesen (`_gsBlobLeseTs`) wieder gelesen — solange die App sichtbar ist und Empfang hat.
+- Sperre zählt (`_gsPullSperre`), auch bei Ausnahmen (F5); Admin-Marke von A nicht bei B (P1); ein Server-Nein gewinnt bei unlesbarer
+  Profilzeile (P2); der Schlüssel-Abruf geht beim Abmelden (P3); jeder Blob-Schreiber schickt `updated_at` selbst (H15g).
+
+**Zweite Leserunde (Fortsetzung, am Kopf `b3f4fa0`):**
+- **R2-P-1 (vorbestehend, frass den Gewinn):** jedes Konto mit `gs_lang` und Einstellungs-Zeile: `gsPrefsPull` → `applyAllPrefs` →
+  `gsI18n.setLang` auch bei DERSELBEN Sprache — state ungesendet, `fn_user_prefs_save`, Toast, eigener Push, der nächste Takt las alle
+  drei Blobs. Gemessen vorher je Takt 11 Anfragen (3 Blobs, 1 Push, 1 × `fn_user_prefs_save`), nachher 5 (3 Stempel, Glocke,
+  Einstellungen, 0 Schreibvorgänge). `applyAllPrefs` wechselt nur bei einer anderen Sprache.
+- **R2-P-4 (Regression durch (ki)):** ein Konto, das nur über `app_settings.admin_emails` Admin ist, verlor bei EINEM 503 der Admin-Frage
+  die Marke (der Rückfall auf die Profilzeile sagte nein), und die ruhigen Takte danach hielten sie bis 16 min weg. Jetzt zählt die
+  Profilzeile nur mit JA, sonst bleibt der Spiegel; `admin` steht in `nebenOk` (der Durchgang gilt nicht als vollständig).
+- Texte: Kopf von `gsSyncUserDataOnLogin` (drei Stufen), „doppelt gesichert“ berichtigt, „bis zu 36 Durchgänge bei gleichem Takt (35–41
+  je Phasenversatz)“, SPEICHER-V2 §1 (rund 400–490 statt 330) und §3 (Betriebsregel: wer eine Blob-Zeile von Hand ändert, setzt
+  `updated_at` mit).
+
+**Gemessen** (`sync_check`, gestellter Server, gezählt je Takt): vorher (v33.91) 11–12 Anfragen je Takt, drei ganze Blobs, bis zu 36
+Takte je sichtbarer Stunde (rund 400–490 Anfragen, rund 108 Blob-Lesungen); jetzt ohne Änderung 4–5 Anfragen je Takt, 0 Blobs; Blob-Lesungen
+je sichtbarer Stunde ohne fremde Änderung: 3 × 4 = 12 (eine je Viertelstunde und Blob). Ein Blob ohne neuen Stempel kommt mit echt
+laufender Zeit nach 16,0 min (Takt alle 2 min) bzw. 15,3 min (Rückkehr alle 70 s, 12 Rückkehren mit Neben-Tabellen davor).
+
+**Prüfstand:** `sync_check` H15 (mit (20a)–(20j), (20b2), (20b3), T-04, T-05, PR-5, T-08) · H15b–H15g · neu **H15h** (Sprache) · **H15i**
+(Admin 503) · **H15j** ((23) echte Zeit, Takt und Rückkehr, ohne gesetzte Merker · (24) Uhr zurück · (25) sbClearSession + anderes Konto
+· (26) zwei Aufrufer · (27) verborgen · (28) Glocke nach Neuanmeldung). Das Sammlungs-Vakuum und die alte Warteschlange sind im
+H15-Fenster stillgelegt (unter Last fielen sie in einen ruhigen Takt); die Fragenzahl kommt aus einem Zähler (36). **Gegenproben:** die 66
+bis `b3f4fa0` und 17 neue, je in einer Kopie, jede einzeln rot am erwarteten Fall, `index.html` und `sync_check.js` danach md5-gleich:
+setLang immer · Profilzeile sagt nein · `admin` nicht in nebenOk · M40 (jeder Lauf setzt `_gsBlobLeseTs`) · M41 (der volle Durchgang
+setzt ihn) · M1 (Uhr zurück) · Schlüssel-Memo im Kontowechsel · M5 (Protokoll `blobs`) · `_blobsDa.garden` aus der Bedingung · Stempel-
+Fehler nur bei genau einem · `_stFehler` nicht in `_neben` · `i < 1` · `(!_moeglich && !_blobFaellig)` · ohne Sichtbarkeits-Riegel ·
+Glocken-Merker beim Abmelden · Frist 15,5 bzw. 14,5 min; dazu die Basis `b3f4fa0` mit dem neuen Prüfstand.
+
+**CI-Nachlauf (08.12.2026, am Kopf `1dc701a`; CI zu #370 vom 02.12.: 48 Prüfstände, 2 rot):**
+- **`sync_check` (20i) „garden_harvests ×6 in einem ruhigen Takt“** — kein Fehler des ruhigen Abgleichs, sondern ein ZWEITER Ernte-Schreiber
+  (`gsGardenSync`): ein Haken auf `gs_ernte_log` reihte bei JEDEM Schreiben des Logs einen Upsert des obersten Eintrags ein (Entprellung
+  1,5 s, dazu ein 30-s-Takt) — auch wenn ein Abgleich das Log schrieb. Unter Last fiel das Abarbeiten in ein Messfenster. Dahinter lagen
+  echte Fehler, vorbestehend und auf `main`: `pushHarvest` las `plant || species_name || '?'`, das Log schreibt `pflanze` — **jede von Hand
+  gespeicherte Ernte ging als „?“ hinaus, und der Upsert überschrieb den Namen in der Cloud.** Live, nur lesend, nur Zählungen (08.12.2026):
+  `garden_harvests` 4 Zeilen, 2 mit `species_name = '?'` (1 Konto, 04.–06.06.2026). Dazu aus der gegnerischen Prüfung der ersten
+  Reparatur (sie liess den zweiten Weg stehen und machte ihn nur vorsichtiger): kam sein Upsert VOR dem INSERT des Hauptwegs an, blieb
+  dessen Warteschlange an 23505 hängen; eine ohne Empfang angelegte und wieder gelöschte Ernte legte er nach dem Löschen neu an.
+  **Behoben, indem es den zweiten Weg nicht mehr gibt:** `pushHarvest` und der Haken sind entfernt, `flushQueue` verwirft, was davon noch
+  in `gs_garden_sync_queue` liegt; der Hauptweg (`gsCloudSync`, `harvest_add`) schreibt als Upsert auf den Primärschlüssel
+  (`?on_conflict=id`, `merge-duplicates` — Live-Katalog, nur lesend: `garden_harvests_pkey PRIMARY KEY (id)`); der Anmelde-Abgleich lässt
+  einen Namen, den das Gerät kennt, gegen „?“ oder leer aus der Cloud stehen; `pullAll` bildet die Ernte mit `pflanze` und Notiz ab.
+  Neuer Fall **H15l** ((29), sieben Lagen: Takt · Anmeldung · `pullAll` · das echte Formular (`openErnteTracking` + `gsErnteAdd`, Einheit
+  „Stück“) · Zeile schon in der Cloud · alter Auftrag des zweiten Wegs · „?“ und leerer Name aus der Cloud); im H15-Block steht der
+  30-s-Takt von `gsGardenSync` still und `gs_garden_sync_queue` wird geräumt.
+- **Fund der zweiten gegnerischen Runde (5 Linsen, je Fund ein Widerleger; 15 Funde, davon behoben, was den Diff betrifft):** die
+  Warteschlange des HAUPTWEGS verlor jeden Vorgang, der während eines laufenden Uploads eingereiht wurde — `_flush` las sie vor den
+  `await`s und schrieb danach den Stand vom Beginn zurück (vorbestehend, auch auf `main`; vom Prüfer in Node nachgestellt: A unterwegs,
+  B eingereiht → Cloud [A], Warteschlange leer, Stand „ok“). Für eine Ernte fing das bisher zufällig der zweite Weg auf (als „?“);
+  ohne ihn wäre sie gar nicht mehr angekommen. Behoben am Hauptweg: die Warteschlange wird nach den `await`s neu gelesen, heraus kommt
+  nur, was in diesem Lauf erledigt wurde — das gilt auch für ein Löschen und einen Tagebuch-Eintrag. H15l Lage (h): Antwortzeit 900 ms,
+  zweite Ernte und ein Löschen nach 750 ms → je genau einmal gesendet. Dazu: `_gsErnteNameFehlt` ist die eine Frage für „kein Name“
+  (auch nur Leerraum), die Attrappe lehnt einen `on_conflict` auf etwas anderes als `id` ab wie PostgREST (42P10), und der
+  Toast-Durchgang rechnet „auf Weiss“ ungerundet. `sync_check` 37 Fragen, 0 rot.
+- **`contrast_check` „4,35:1 market DIV.gs-toast-body“** — der Prüfstand räumte beim Start jedes Element mit „toast“ im Namen ab; die App
+  hält ihren einen Toast in `_gsToastEl`, also blieb nach dem Start-Toast („Sprache: Deutsch“, vor Scheibe 5 bei jedem Start) jeder spätere
+  Toast des Laufs unsichtbar. R2-P-1 schafft den Start-Toast ab — damit wurde der Toast des Markt-Tabs sichtbar, mitten im Einblenden.
+  Die Warn-Fläche `rgba(191,86,0,.92)` trug weisse Schrift mit 4,07:1 (Unterzeile 3,51:1, auf Weiss gerechnet); jetzt
+  `rgba(160,68,0,.95)`: 5,72:1 bzw. 4,82:1. Der Prüfstand hängt den Toast nicht mehr ab, blendet Toasts während Tabs und Fenstern per
+  Stil aus und misst am Ende jedes Modus jeden Typ gezielt (ohne Typ, success, error, warning, info, warn; einzeilig und mit Unterzeile;
+  gemessen und auf Weiss gerechnet). Kleinster Wert im vollen Lauf: auf Weiss gerechnet 4,82 (warning, beide Modi; ungerundet), gemessen 5,23 hell und 5,61 dunkel —
+  der gemessene Wert hängt vom Hintergrund unter der halbdurchsichtigen Fläche ab, der gerechnete nicht.
+- **Gegenproben** (je in einer Kopie, Baum danach sauber; jede rot am genannten Fall): S1 zweiter Schreiber samt Haken zurück, ohne das
+  Verwerfen → (a)(b)(c)(d) · S2 Hauptweg als nacktes INSERT → (e) · S2b `on_conflict` ohne `merge-duplicates` → (e) · S3 `flushQueue`
+  verwirft nicht → (f) · S4 „?“ aus der Cloud gewinnt → (g) · S5 `pullAll` ohne `pflanze` → (c) · S6 `pullAll` ohne Notiz → (c) ·
+  S8 `_flush` schreibt den Stand vom Beginn zurück → (h) · S9 Namens-Frage ohne Leerraum → (g) · S10 `on_conflict=user_id,ts` → (e) ·
+  K1 alte Warn-Farbe (3,49:1) · K4 neuer Prüfstand gegen die App von `main` (3,49:1) · K5 ohne Ausblenden fällt ein halb
+  eingeblendeter Markt-Toast in die Tab-Messung (1,88:1) · K6 die App kennt „warn“ nicht mehr → „es steht ein anderer Toast da“.
+  Zwei Proben mit anderem Ausgang, beide so erwartet bzw. erklärt: **S1b** (zweiter Schreiber zurück, das Verwerfen in `flushQueue`
+  bleibt) ist grün — das Verwerfen ist eine zweite Sicherung; **S7** (Einheiten-Normierung am Engpass des Hauptwegs ausgebaut) ist grün,
+  weil `gsErnteAdd` die Einheit schon selbst normiert — Lage (d) misst die Aufrufstelle, nicht den Engpass (bestehender Code, v29.07).
+- **Nicht behoben, auf dem Brett:** die zwei „?“-Zeilen in der Cloud und ein Weg, einen bekannten Namen zurückzuschreiben (93be) ·
+  `gsGardenSync` als zweiter Schreiber für Gärten, Pflanzungen, Tagebuch (a072) · die Fruchtfolge-Regel liest die Ernte unter anderen
+  Feldnamen (6818) · weisse Schrift auf zu hellem Orange an vier weiteren Stellen (12b8) · der Anmeldebildschirm ist nie vermessen
+  (7411) · die Einheit „Tasse“ (3b9c) · eine Ernte aus „Backup wiederherstellen“ geht nicht in die Tabelle (faf0).
+- Eine zweite Sitzung hatte dieselben zwei Ursachen unabhängig gemessen und lokal behoben; ihr Push kam nicht an, ihre Fassung liegt
+  nicht im Repo. Übernommen sind aus ihrer Meldung nur die Befunde (Ursache (20i), „der erste Toast darf nicht abgehängt werden“), der
+  Code hier ist eigens gebaut und gemessen. Ihre Scheibe 5b (Plan-Karte, abgelehnte Neben-Listen) ist NICHT enthalten.
+
+**Eingereiht am 08.12.2026 (Basis `6f8dbbe`, Nachlese v33.103 = PR #382, darunter main `805e841` v33.102):** erst umnummeriert
+(v33.95 → v33.104 mit `scripts/_bump.js`; v33.95 trägt auf main Arten-Daten 4), dann den Kopf der Nachlese eingezogen. Vier Dateien
+mit Konflikt: `sw.js`, die drei Marker und der Changelog in `index.html` (v33.104 oben, darunter die Einträge der Basis; v33.84 ging
+ins Archiv, inline 20, Archiv 631), `data/releases.v1.js` (die Seite der Basis), `STATUS.md` — und eine Stelle im Anmelde-Abgleich:
+die Basis ruft dort `gsEigeneArtenLaden('anmelden')` (S2), Scheibe 5 hatte an derselben Stelle das Ende der Neben-Tabellen und die
+Personen-Prüfung gesetzt. Gelöst: der Aufruf steht NACH `_gsAbgleichFremd` und AUSSERHALB der Neben-Tabellen, läuft also in jedem
+Durchgang, auch im ruhigen Takt. Das ist der Stand der Nachlese (L1: der Lader rechnet neben der Liste und lässt sie unberührt,
+wenn nichts anders ist — `unveraendert` in `window._gsEigeneArtenStand`); er stellt keine Anfrage. **Gemessen am zusammengeführten Stand:** die
+volle Suite (`pruefstaende.sh`) — 47 von 48 Prüfständen grün, dann griff die Zeitgrenze des Laufs (50 min); der letzte
+(`sensor_check`) lief einzeln nach und ist grün. Darunter `sync_check` 37 Fragen, `scan_check` 195 Fälle, `robust_check` 38,
+`offline_check` 49, `save_check` 29, `contrast_check` 0 unter AA. Neu in `sync_check` H15 (2b): der Lader läuft über den ECHTEN
+Abgleich, im ersten Durchgang und im ruhigen Takt (Gegenprobe: Aufruf entfernt → H15 rot an (2b)). Nicht gemessen: dass der
+Aufruf NACH der Personen-Prüfung steht — das ist gelesen, kein Fall stellt einen Kontowechsel an genau dieser Stelle her.
+
+**Offen:** brett:2026-12-02-e4cb, brett:2026-12-02-f159, brett:2026-12-02-8891, brett:2026-12-02-f537, brett:2026-12-02-2c1e, brett:2026-12-02-76c7, brett:2026-12-02-848b, brett:2026-12-08-93be, brett:2026-12-08-a072, brett:2026-12-08-6818, brett:2026-12-08-12b8, brett:2026-12-08-7411, brett:2026-12-08-3b9c, brett:2026-12-08-faf0
+**Nicht geprüft:** ein echter Server (PostgREST-Stempel in Live-Schreibweise nur nachgebildet), ein echtes zweites Gerät, Safari/Firefox,
+die Android-Hülle (Sichtbarkeit und `online` dort), Hintergrund-Tabs mit gedrosselten Zeitgebern; ob die 15 min für die Nutzer passen.
+### 2026-12-08 Nachlese zu S2 und S1 - v33.103: der Abgleich baut die Artenliste nur um, wenn sich etwas geändert hat — eine Warnung der KI bleibt stehen, ein Favorit findet seine Art, Wikipedia spricht nur über genau diese Art
+
+**Auftrag:** die Lesefunde des Koordinators zu #377 (S2) und zu S1 — L1, L2, N1–N10, K1, K4, K9 —, „je ein Fall mit Gegenprobe
+über die echte Funktion“. K9 wie freigegeben: die Giftstufe der KI ab Stufe 1 steht als Beleg „Die KI nannte …“ da, `ki_essbar`
+wird nicht mehr geschrieben. Gestapelt auf S1 (`b914680`), beim Einreihen auf die Bereinigung (`2f5a7e1`, v33.102): v33.103.
+Dazu die Lesefunde zu S1 (WK-2–WK-9, F2–F10 und I1, I2 der Beleg-Linse, F4–F7 der dritten Linse) und die Reste der Nachprüfung
+von `aad0b20` (R1, R2, R4, G1–G5, G8) — der Koordinator: „nichts davon blockiert“.
+
+**Gemessen vorher** (S1-Kopf `b914680`; jeder Punkt als Gegenprobe gegen die neuen Fälle nachgestellt, zitiert ist die Meldung des
+Falls):
+- L1 · Der Lader läuft bei jedem Abgleich (alle 2 min) und baute die Artenliste jedes Mal um, auch ohne jede Änderung („entfernt 6,
+  geladen 6“): die eigenen Einträge waren danach andere Objekte, und `_gsArtenListeNeu` verwarf die Trefferliste. „weitere laden“
+  verschwand dann und brachte nichts („160 → 160 Karten“), ebenso das Scrollen ans Ende.
+- L2 · Ohne einen einzigen eigenen Eintrag — der Normalfall — rechnete er trotzdem über die ganze Liste: 4'535× `_gsNormLat` je Lauf.
+- N1 · Der Scan-Chat aus dem Detail einer Art ohne Stufe sagte der KI „Toxizität: 0/5, Essbar: undefined“ (Kontext) und
+  „Toxizität 0/5“ (System-Prompt) — aus „nicht geprüft“ wurde „ungiftig“.
+- N2 · Im Scan-Verlauf hatte eine eigene Art „keine Artenseite“, obwohl sie in der Liste steht.
+- N3 · Eine freigegebene Community-Art (ohne Stufe) unter demselben Binomen löste eine eigene Art mit der Warnung der KI ab: Stufe 4
+  und „giftig“ ohne Stufe verschwanden — die einzige Warnung war weg.
+- N4 · Hatte ein Eintrag der Liste eine eigene Art abgelöst, führten Favorit und Sammlung zu „Art nicht gefunden: USR_…“, der Stern
+  war leer, und „Entfernen“ liess die alte Kennung stehen.
+- N5, N9, N10 · `_gsArtZuPflanze` nahm eine eigene Art als Angabe der Liste (Schwellwert-Vorlage), `gsIsSpeciesKnown` hielt sie für
+  bekannt (der Art-Vorschlag bliebe aus), der Planer-Pool nahm sie.
+- N6 · Der Offline-Chat schwieg zur Giftigkeit einer Art ohne Stufe; die Menü-Suche zeigte bei ihr und bei einer eigenen Art (Stufe 2
+  der KI) kein „nicht geprüft“.
+- N7 · Drei Zwischenspeicher hingen an der Länge der Liste und fehlten in `_gsArtenListeNeu` (giftige Binome, Wissen-Verweise,
+  Fund-Merker) — S2-11 fand sie nicht, weil ihre Länge `…Len` heisst oder im Schlüssel steckt.
+- N8 · `_gsEigeneArt` setzte bei einer Stufe unter 1 auch `toxic` auf false: ein „giftig“ der KI ohne Stufe wurde zu gar keiner
+  Warnung (`gsIstGiftig` false). Die Beispieldaten von S2 trugen `toxic: true` und `_unverified: true` und verdeckten es.
+- K4 · Die Wörterbücher des Laders und von `gsMergeCommunitySpecies` hatten einen Prototyp: eine eigene Art „constructor“ galt als
+  Dublette, „__proto__“ wurde über den Scan-Verlauf einem Konto zugeschrieben, eine Community-Art „__proto__“ übersprungen.
+- K9 · `ki_tox` und `ki_essbar` wurden geschrieben und nirgends gelesen.
+- K1 ist ein Wächter, kein Fehler: S1 hat das Warten zwischen Lesen und Schreiben von `gs_user_species_db` entfernt. Mit einem Warten
+  dazwischen fehlte von zwei Arten kurz hintereinander die erste in Speicher und Liste.
+
+Aus den Lesefunden zu S1 und der Nachprüfung (Kopf `aad0b20`, jeder als Gegenprobe nachgestellt):
+- WK-2 · Der Text eines anderen Artikels galt, sobald `titles.normalized` passte (Titel „Zzzus alterus“, normalisiert „Zzzus wkzwei“).
+- WK-4/WK-5 · „Genau dieses Binomen“ hiess „die ersten zwei Wörter“: Hybride („Mentha × piperita“), „Amanita sp.“ und ein Wort
+  bekamen eine Anfrage und unter Umständen einen Text; „fragt Wikipedia nicht“ stimmte nicht (das Bild fragt).
+- WK-6 · Die Lizenz stand ohne Link, ohne `content_urls` gar keine Quelle, ein gekürzter Text sagte es nicht.
+- WK-7/F5 · Kein Satz sagte, dass der Text der Art gilt, die die KI nannte — nicht dem Fund.
+- WK-8 · Kam „kein Bild“ schon mit der Text-Anfrage, blieb ein leerer grauer Kasten (170 px).
+- WK-9 · Der Prüfstand stellte `_gsFetch` mit lockerer Adresse; Optionen, Frist und ein feindliches Binomen waren ungeprüft.
+- F2 · Die KI-Angaben eines frischen Scans hiessen „Ältere KI-Angaben … früher geschrieben“, eine Entwarnung stand dort als
+  „Warnhinweis“. F3 · Die Vorlage für Verwechslungen füllte auch eigene Arten, das Detail nannte sie „Hinweis der KI“.
+- F4 · „amanita muscaria“ und „x Fatshedera lizei“ hiessen „Ohne lateinischen Namen“, alle Hybriden einer Gattung zählten als EINE Art.
+- F7–F9 (Beleg) · Entfernen verschwieg die Kopie im Konto (`user_species`), liess Favoriten ins Leere zeigen und verwarf Einträge
+  ohne Objekt-Form. F10 · 14 Beschriftungen gingen als Variable an `_gsSatz` (der Sammler der Übersetzungen sah sie nicht).
+- I1 · `belegEintrag` wurde geschrieben und nie gelesen, `beleg.name` nie gezeigt.
+- I2, F5–F7 (dritte Linse) · Der Hinweis im Scan-Ergebnis sagte „gespeichert“ auch bei vollem Speicher und bei einer Art der Liste
+  („Allium ursinum (L.) Zzz.“ wurde eine eigene Art), verwies auf einen Steckbrief ohne Weg dorthin, „📋 Steckbrief“ zeigte die
+  KI-Antwort, und ab 95 % kam gar kein Hinweis.
+- R2 · `_gsSammelSicher` und das Üben-Ergebnis lasen eine KI-Warnung mit „Keinesfalls …“, „Nein, …“ oder „No, …“ als Entwarnung: eine
+  eigene Art „Thymus vulgaris subsp. zzz“ mit „Keinesfalls verzehren — tödlich giftig“ liess Thymus vulgaris für die Rezepte
+  unverdächtig, und „No, deadly poisonous“ kannte `GS_SAMMEL_GEFAHR` gar nicht.
+- G1 · Eine späte „fehler“-Antwort (hängender Rumpf) überschrieb den Text eines neu geöffneten Details bzw. blendete sein Bild aus.
+- G2/G5 · S1-4 prüfte „davon N giftig“ nur bei Allium; eine falsche Zahl in jeder anderen Gattung blieb grün.
+- G3 · „Gattung sp.“ (25 Einträge) und 29 Einträge mit gross geschriebenem zweitem Wort („Nasturtium Cardamine amara“) zählten als
+  Art: 45 von 1'115 Sätzen lagen daneben. G4 · „Amanita“ und „Amanita sp.“ hiessen „Ohne lateinischen Namen …“, „Thesium alpinum“
+  „steht nicht in unserer Artenliste“, obwohl die Liste „Leinblatt“ (Thesium) führt.
+- G8 · `_wCache`, `_wMeta`, `_wLaufend` waren `{}`: `_gsWikiHolen('constructor')` warf „then is not a function“.
+
+**Gebaut:**
+- L1/L2 · `gsEigeneArtenLaden` baut die eigenen Arten NEBEN der Liste und vergleicht sie mit dem letzten Lauf (`_gsEigeneArtenSig`
+  aus den gesiebten Einträgen, dazu die Zahl der eigenen in der Liste und `DB.length`): unverändert bleibt die Liste unberührt
+  (`erg.unveraendert` — dieselben Objekte, kein Umbau der Zwischenspeicher). Ohne einen eigenen Eintrag wird nichts gerechnet. Hat
+  sich die Liste doch geändert, rechnet „weitere laden“ die Suche neu und baut bis zur gewünschten Seite auf (`loadMoreList`) — über
+  den Knopf und beim Scrollen.
+- N1 · `_gsScanChatGift(r)`: „Giftstufe: nicht geprüft“ ohne Stufe, „Essbar“ nur bei einer Angabe — Kontext und System-Prompt.
+- N2 · `_gsEigeneArtZu(name, lat)`: der Scan-Verlauf bietet bei einer eigenen Art „📒 In deiner Artenliste öffnen — nicht geprüft“.
+- N3 · Eine eigene Art mit Warnung (Stufe ab 1 oder „giftig“) bleibt neben einer Community-Art stehen (`erg.warnung`); eine
+  Entwarnung wird weiter abgelöst.
+- N4 · `_gsArtUmleitung` (bei jedem Lauf gerechnet, nichts gespeichert): `openDetail` mit der alten Kennung öffnet den ablösenden
+  Eintrag (`_gsArtUmleitungZiel`, höchstens vier Schritte), der Stern zählt beide Kennungen (`_gsFavHat`), „Entfernen“ nimmt beide.
+- N5, N9, N10 · `_gsListenEintrag` in `_gsArtZuPflanze`, `gsIsSpeciesKnown` und im Planer-Pool.
+- N6 · Offline-Chat „❔ Giftigkeit: nicht geprüft“ bei einer Art ohne Stufe; Menü-Suche „❔ nicht geprüft“ bei einer Art ohne Stufe
+  und bei einer eigenen Art.
+- N7 · Die drei Speicher stehen in `_gsArtenListeNeu`.
+- N8 · Ein „giftig“ der KI ohne Stufe bleibt `toxic` (Filter „Giftig“, Karte ❔) — eine Stufe wird nicht erfunden.
+- K4 · `Object.create(null)` für jedes Wörterbuch mit Namen aus fremder Hand (Lader, Scan-Verlauf, Community-Arten).
+- K9 · Unter „📒 Belege“ steht die Warnung der KI: „Die KI nannte Giftstufe N von 5 — nicht geprüft.“ (Stufe 1–5), bei „giftig“
+  ohne Stufe „Die KI nannte die Art giftig, ohne Stufe — nicht geprüft.“ Eine Entwarnung steht dort nie; `ki_essbar` wird nicht mehr
+  geschrieben.
+- WK-2 · Es zählt der Titel der Antwort; `titles.normalized` nur, wenn sie keinen trägt. WK-4/WK-5 · `_gsWikiTextArt`: Text nur für
+  Gattung und Artname; Hybride und Namen ohne Artnamen fragen nicht und sagen es; eine Unterart zeigt den Text der Art mit Satz.
+- WK-6/WK-7 · Über dem Text: „Wikipedia beschreibt die Art, die die KI genannt hat — nicht deinen Fund. …“; Nachweis mit Lizenz-Link,
+  „(gekürzt)“ und immer einer Quelle (ohne `content_urls` aus dem Binomen). WK-8 · „kein Bild“ blendet den Bildkasten aus.
+- F2/F10 · „Was eine KI zu dieser Art schrieb (nicht geprüft)“, keine Entwarnung als Angabe, jede Beschriftung ein Literal.
+  F3 · `gsAutoFillLookalikes` lässt eigene Arten aus.
+- F4/G3/G4 · `_gsLatTeile`: Gross/Klein, „x Gattung“, Hybride als eigene Arten, Klammern; ein Wort und „Gattung sp.“ nennen nur die
+  Gattung, ein gross geschriebenes zweites Wort ist kein Artname. Ein Eintrag zur ganzen Gattung zählt nicht als Art, seine Stufe
+  steht trotzdem da („Dazu ein Eintrag zur ganzen Gattung, als giftig geführt (Stufe 3).“, „nur als ganze Gattung geführt“); nennt
+  die KI nur die Gattung, steht „Die KI nannte nur die Gattung.“ davor; ein unbekanntes Wort heisst „Unter „…“ führt unsere
+  Artenliste keine Gattung.“ (es kann auch „Unbekannt“ sein).
+- F7–F9 · Die Rückfrage nennt die Kopie im Konto, ein Favorit geht mit, ein Eintrag ohne Objekt-Form bleibt; das Detail einer
+  fehlenden eigenen Art sagt das. I1 · `beleg.name` steht im Beleg, wenn er anders lautet; `belegEintrag` wird nicht geschrieben.
+- I2, F5–F7 · `_gsArtSchonDa` (eine Art der Liste, auch mit Autor im Latein, wird nicht gespeichert); `_gsEigeneArtHinweis` sagt, was
+  gespeichert ist („bis zum Neuladen“ bei vollem Speicher), mit „📒 Steckbrief öffnen“, auch ab 95 %; der Knopf heisst „📋 KI-Antwort“.
+- R2 · Der eigene Text einer eigenen oder Community-Art (KI, andere Person) ist beim Sammeln (`_gsSammelSicher`, damit auch
+  `_gsVerwechslungsArt` für die Rezepte) und im Üben-Ergebnis eine Warnung, sobald er keine exakte Entwarnung ist (`gsWarnungLeer`) —
+  in jeder Sprache. Einträge der Liste gehen den alten Weg: dort ist „Keine problematischen Verwechslungen“ eine Entwarnung.
+- G1 · `gsBelegWikiZeigen` und `gsLoadWikiImage` merken den Kasten beim Aufruf und schreiben nur in ihn. G8 · die drei Speicher
+  ohne Prototyp (die Prüfstände leeren sie in derselben Form).
+
+**Prüfstand:** `scan_check` NL-1–NL-14 auf einer eigenen Seite (Beispieldaten: sechs eigene Arten, darunter „constructor“ und
+„__proto__“, eine Art nur im Scan-Verlauf, ein Favorit unter einer alten Kennung; die Community-Arten über den echten
+`gsMergeCommunitySpecies` mit gestelltem `sbFetch`). Jeder Fall geht über die echte Funktion: `gsEigeneArtenLaden`, „weitere laden“
+(Knopf und Scrollen), der Knopf „KI fragen“ im Detail mit `sendScanChat`, `gsScanHistoryOpen`, `openDetail` und `toggleFav`,
+`getSmartAnswer`, `searchMenu`, `_gsEigeneArt`, `gsAutoEnrichNewSpecies`, `_gsBelegeHtml`. S2-3, S2-4 und S2-14 messen über das
+Sieb statt über Beispieldaten, die das Ergebnis schon enthielten (N8); S2-11 findet die Speicher auch, wenn ihre Länge `…Len`
+heisst, und nennt die namentlich eingetragenen. Dazu NL-15 (Wikipedia, G1 mit Gegenrichtung, G8 vor dem ersten Leeren), NL-16
+(Belege, Gattung bei Kleinschreibung, Hybride, nur Gattung, Klammern), NL-17 (Entfernen), NL-18 (Scan-Ergebnis), NL-19 (R2: Sammeln,
+Rezepte über `_gsVerwechslungsArt`, Üben); S1-3 mit den zwei Warnungen aus R1 und „Ungiftig“ in vier Formen gepinnt (R4); S1-4
+vergleicht für JEDE Gattung der Liste (1'117) den GANZEN Satz mit einer unabhängigen Zählung (G2/G3/G5). Lokal gefahren (TZ=UTC, die
+Prüfstände, die die Änderung berühren; die volle Suite beim Bump): `scan_check` 195/0 · `statik_check` 10/0 · `robust_check` 38/0 ·
+`i18n_check` grün · `sicherheit_check` empfaenger + onclick 14/0 · `austausch_check` 17/0 (Nachtrag ef85 zu e3ad: ein vierter Leser von `gs_user_species_db`).
+
+**Gegenproben:** 25, jede einzeln rot, jede in einer eigenen Kopie der Seite gefahren (die Arbeitsdatei blieb unberührt): L1
+Signatur · L1 Knopf · L1 Scrollen · L2 · N1 Kontext · N1 System-Prompt · N2 · N3 · N4 Detail · N4 Stern · N4 Entfernen · N5 · N9 ·
+N10 · K4 Lader · K4 Community · N6 Offline-Chat · N6 Menü-Suche · N8 · K1 (ein Warten zwischen Lesen und Schreiben) · N7 · K9
+Entwarnung als Beleg · K9 ohne Stufenzeile · K9 ohne „giftig, ohne Stufe“ · K9 `ki_essbar` wieder geschrieben. Zu den Lesefunden
+zu S1: 27, jede einzeln rot (WK-2 · WK-4 · WK-5 ×2 · WK-6 ×3 · WK-7 · WK-8 · F2 ×2 · F10 · I1 ×3 · F4 · F7 · F8 ×2 · F9 · F5 ×2 ·
+F6 · F7 ×2 · I2 · F3). Zur Nachprüfung: 15, jede einzeln rot und beim richtigen Fall (R2 Sammeln · R2 Üben · G8 `_wCache`/`_wMeta` ·
+G8 `_wLaufend` · G1 Bild · G1 Text · G4 ein Wort · G4 ohne „nur die Gattung“ · G4 unbekanntes Wort · G4 Klammern · G3 „sp.“ als Art ·
+G3 Doppelname · G3 ohne Satz zum Gattungseintrag · G3 ohne seine Stufe · G2 falsche Zahl „davon giftig“ ausser bei Allium).
+
+**Gefunden beim Bauen:** (1) `getFiltered` setzt `_listPage` auf 1 — `renderList()` allein zeigt Seite 1. Die erste Fassung von
+„weitere laden“ rechnete die Suche neu und hängte Seite 2 an: aus 160 Karten wurden 80 (NL-2 rot). Jetzt baut sie bis zur
+gewünschten Seite auf. (2) Die Karte einer Art ab Stufe 3 zeigt „Symbol + Giftig“, nicht das Wort der Skala; der erste NL-6 erwartete
+„Stark giftig“ und war rot. S2-4 ist nur grün, weil das Wort der Stufe 3 „Giftig“ heisst. (3) N8 ist eine Regel, keine Lücke im Fall:
+die Beispieldaten von S2 trugen Werte, die das Sieb selbst setzen müsste (`toxic`, `_unverified`); mit ihnen war S2-3/S2-4 grün,
+während das Sieb ein „giftig“ ohne Stufe wegwarf. Sie stehen nicht mehr in den Beispieldaten, und NL-11 schickt neun Rohformen durch
+das Sieb. **Ein Fall, dessen Beispieldaten den Wert schon tragen, den die Funktion setzen soll, prüft die Vorlage.** (4) Die
+Gegenprobe ohne die Stufenzeile von K9 zeigte, dass eine Art ab Stufe 3 dann in die Zeile „ohne Stufe“ fiele (das Sieb setzt dort
+`toxic`): die Reihenfolge der zwei Zeilen ist Teil der Regel. (5) „Ungiftig“ fällt in `_gsSammelSicher` über das Wort „gift“
+(`GS_SAMMEL_GEFAHR`) — so schon vor R2, und es bleibt (lieber eine Warnung zu viel); die erste Gegenrichtung von NL-19 erwartete das
+Gegenteil. (6) Das Fenster „Üben“ steht im Dokument (`#tr-result`): ein zweites Element mit derselben id sieht `gsTrainingAntwort`
+nie — die erste Fassung von NL-19 mass einen leeren Kasten und war in der Gegenrichtung grün. (7) `_gsVerwechslungsArt` merkt sich
+ihr Ergebnis je Länge der Liste: ein Fall, der eine Art hinzufügt und wieder entfernt, geht den Umbau (`_gsArtenListeNeu`), sonst
+misst er den Zwischenspeicher. (8) Der G1-Fall braucht Abstand zwischen den Fristen (Rumpf 1'500 ms, zweiter Aufruf nach 300 ms) —
+mit 500/260 ms hätte eine träge Maschine die alte Antwort vor dem neuen Kasten enden lassen, und die Gegenprobe wäre grün geblieben.
+
+**Bewusst nicht gebaut:** WK-3 (das Bild eines anderen Artikels bei „anderer Titel“ — gehört zu S3, Fernando), WK-7 bei Pilzen (den
+Wikipedia-Text dort ganz weglassen? — Fernando), R3 (eine eigene Art mit überlebender KI-Warnung zählt nicht unter „Giftige“ und im
+Filter — Fernando), R5/G7 (`gsWarnungLeer` bleibt exakt und deutsch: eine fremdsprachige Entwarnung steht als Hinweis da, lieber eine
+Warnung zu viel), G6 (ein hängender Rumpf wird nicht abgebrochen — `r.json()` hält den Strom; das Teilen endet nach 10 s), G9 (der
+Release-Text von v33.100 bleibt, wie er ausgeliefert wurde), Beleg-F6 (Entfernen der letzten eigenen Art kommt über den Leer-Schutz
+des Abgleichs auf einem zweiten Gerät zurück — eine Klasse für SPEICHER-V2, aufs Brett).
+
+**Offen:** brett:2026-12-08-4b7b (aus S1, Fernando: die Cloud-Zeile in `user_species` beim Entfernen), brett:2026-12-08-9fc3 (Fernando:
+drei Entscheidungen zu eigenen Arten — WK-3, WK-7, R3), brett:2026-12-08-f0d1 (Löschmarke, damit eine entfernte eigene Art auf einem
+zweiten Gerät nicht zurückkommt — Beleg-F6), brett:2026-12-08-5f95 (29 Doppelnamen im Latein der Liste — ARTEN-DATEN).
+**Nicht geprüft:** der echte Abgleich alle 2 min auf einem Telefon (gestellt ist ein Lauf mit unverändertem Speicher); ob ein echtes
+Modell „giftig“ je ohne Stufe meldet (von hier antwortet keine KI); echte Antworten von Wikipedia (Titel, Kurztexte, 429 — von hier
+nicht erreichbar); Safari und Firefox.
 
 ### 2026-12-08 (lk) - v33.102: Arten-Daten Bereinigung — 43 Namen ohne Klammerzusatz, ungeprüfte Giess-Zahlen raus
 
@@ -20051,9 +20321,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.102` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.99) · SW-Cache `gs-v33.102` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.104` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.102) · SW-Cache `gs-v33.104` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'682 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.100, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **627 Einträge** — mit dem Parser gezählt (08.12.2026, v33.100); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.80).
+- **Frontend:** `index.html` **108'415 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.104, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **631 Einträge** — mit dem Parser gezählt (08.12.2026, v33.104); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.84).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
@@ -20085,6 +20355,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 | **Eine geplante Routine ohne Repo-Zugang ans Repo und ans Brett anschliessen?** | Sie schreibt ihre Übergaben ausserhalb des Repos — ein zweiter Wissenskanal, den keine Sitzung hier sieht. Welche Aufgabe es ist und was ihr fehlt, ging direkt an Fernando (nicht in dieses öffentliche Repo). Im Auftrag der Aufgabe bräuchte es `node scripts/austausch.mjs holen` am Anfang und Einträge am Ende. Nicht verändert. | brett:2026-11-11-669d · (jd) |
 | **Den Brett-Wächter einschalten** (`.github/workflows/brett-waechter.yml`) | Er läuft erst, wenn er auf `main` liegt; er schreibt NUR auf `zz-sicherung` und wird rot, wenn eine Fassung eines Eintrags nur noch dort liegt oder die Sicherung zurückgesetzt wurde. Zu entscheiden: der Merge, eine Branch-Regel für `zz-sicherung` (ohne sie merkt der Wächter ein Löschen, verhindert es aber nicht), ob auch die Sitzungs-Branches geschützt werden (das Schutzziel des Schwarms erkennt Fälschungen durch Push-Berechtigte nur, verhindern kann sie nur ein Branch-Schutz — README „Grenzen") und wer einen roten Lauf liest. brett:2026-11-18-70cd | (jh) |
 | **Soll „Aus meiner Artenliste entfernen“ auch die Zeile der Art in `user_species` (Cloud) löschen?** (S1) | Seit S1 nimmt der Knopf eine eigene Art aus beiden Ablagen auf dem Gerät; die Zeile, die ein Scan ab 95 % in `user_species` schreibt, bleibt — die App liest sie nirgends und kann sie nicht löschen (laut Repo nur INSERT und SELECT, keine DELETE-Policy). Löschen hiesse: eine Migration. Dazu aus S2: soll „Scan löschen“ im Verlauf auch den älteren KI-Steckbrief derselben Art nehmen? | brett:2026-12-08-4b7b |
+| **Drei Entscheidungen zu eigenen Arten** (S1-Nachlese) | (1) Leitet Wikipedia auf einen anderen Titel weiter oder ist der Name eine Begriffsklärung, steht kein Text da — das Bild dieses Artikels aber weiter (WK-3, gehört zu S3). (2) Den englischen Kurztext bei Pilzen ganz weglassen? (WK-7). (3) Eine eigene Art mit stehen gebliebener KI-Warnung (Stufe 0, „Keinesfalls essen — tödlich giftig“) unter „Giftige“ und im Filter mitzählen? (R3) | brett:2026-12-08-9fc3 |
 | **Dürfen die 123 Branches `claude/lucid-cerf-*` gelöscht werden, sobald sie gesichtet sind?** | Nie gemergt, ohne PR (07.06.–23.09.2026); `weekly-cleanup.yml` erfasst sie nicht. Sie tragen Reparaturen, von denen niemand weiss, ob `main` sie hat. Löschen ist nicht umkehrbar. | brett:2026-11-11-90db · (jd) |
 | **„Teilen → GreenScan" in der APK auf einem Telefon ansehen** (v33.56) | Hier läuft kein Android. `apk_check` fährt die Rechnung (`Geteilt.java`), die Filter im gebauten Paket und die Seite gegen ein echtes Fach in Java — nicht das Teilen-Menü eines Telefons, nicht, ob eine Galerie oder Cloud-App `ClipData` oder nur `EXTRA_STREAM` schickt, und nicht, ob das Schliessen eines hängenden Stroms den Lesevorgang auf einem Gerät weckt. | `docs/FUER-FERNANDO.md` §28 · (ja) |
 | **„Teilen → GreenScan" auf einem Telefon ansehen** (v33.55) | Hier läuft kein Android, und green-scan.ch ist nicht erreichbar. `offline_check` fährt den echten multipart-POST durch den echten Worker — nicht das Teilen-Menü eines Telefons, nicht, wann Chrome die geänderte `manifest.json` in die installierte App übernimmt (am schnellsten: neu installieren), und nicht, was Cloudflare/Netlify auf `POST /teilen` antworten (der Prüfserver wendet die `_redirects`-Regel an wie der Hoster; ob beide eine 303-Regel auch für POST anwenden, ist von hier aus nicht nachgeprüft). | `docs/FUER-FERNANDO.md` §27 · (iz) |
