@@ -187,8 +187,11 @@ const FAELLE = [
       gsRenderDayPlan();
       const hp = document.getElementById('home-dayplan');
       if (!hp || !hp.querySelector('[onclick*="gsKalenderOeffnen"]')) fehlt.push('Startseite („Heute zu tun")');
-      const fav = document.getElementById('plants-due-section');
-      if (!fav || !fav.querySelector('[onclick*="gsKalenderOeffnen"]')) fehlt.push('Meine Pflanzen (Fällig-Liste)');
+      // seit „Heute" (gsHeuteOeffnen) steht die Faellig-Liste dort, nicht mehr in „Meine Pflanzen"
+      try { gsHeuteOeffnen(); } catch (_) {}
+      const fav = document.getElementById('gs-heute');
+      if (!fav || !fav.querySelector('[onclick*="gsKalenderOeffnen"]')) fehlt.push('„Heute" (Fällig-Liste)');
+      try { closeModal('gs-nl-modal'); } catch (_) {}
       // MENU_ITEMS ist ein Skript-Bereichs-Name, NICHT auf window (dieselbe Falle wie socialPosts, CLAUDE.md §7.1)
       let menu = []; try { menu = MENU_ITEMS; } catch (_) { menu = window.MENU_ITEMS || []; }
       if (!(menu || []).some(m => /gsKalenderOeffnen/.test(String(m.action || '')))) fehlt.push('Menü-Suche');
@@ -372,8 +375,11 @@ const FAELLE = [
         if (b.total !== pl.length) return { ok: false, warum: 'ohne Zimmerpflanzen: Kopfzahl ' + b.total + ' statt ' + pl.length };
         if (/Noch keine Pflanzen/.test(txt)) return { ok: false, warum: 'ohne Zimmerpflanzen, mit ' + pl.length + ' Pflanzung: „Noch keine Pflanzen" — daneben die Kopfzahl ' + b.total };
         if (!/Garten/.test(txt)) return { ok: false, warum: 'der Leerzustand sagt nicht, wo die Pflanzen stehen' };
-        const sec = document.getElementById('plants-due-section');
-        if (!sec || getComputedStyle(sec).display === 'none') return { ok: false, warum: 'die Aufgaben-Sektion ist ausgeblendet, obwohl die Pflanzung fällig ist' };
+        // die Aufgabenliste steht in „Heute" — dort muss die faellige Pflanzung stehen
+        gsHeuteOeffnen();
+        const karte = document.querySelector('#gs-heute [data-duetask^="plant_seed_1|"]');
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+        if (!karte) return { ok: false, warum: '„Heute" zeigt die fällige Pflanzung nicht, obwohl die Kachel sie zählt' };
         if (b.due < 1) return { ok: false, warum: '„heute fällig" = ' + b.due + ' trotz fälliger Pflanzung' };
         return { ok: true, info: 'mit Zimmerpflanzen ' + a.total + ' · ' + a.due + ' · ' + a.ok + ' (' + mitAufgaben + ' mit Aufgaben) · ohne: ' + b.total + ' · ' + b.due + ' · ' + b.ok + ', Leerzustand führt zum Garten' };
       } finally {
@@ -743,12 +749,19 @@ const FAELLE = [
         if (zZahl !== gezeigt)
           return { ok: false, warum: 'zwei Zahlen auf einem Bildschirm: Kachel ' + gezeigt + ', Notizzettel ' + zZahl };
 
-        // Die bald faelligen sind nicht verschwunden — die Ueberschrift nennt sie.
-        const kopf = document.getElementById('plants-due-heading');
-        const kt = kopf ? (kopf.textContent || '') : '';
-        if (!/\(3\)/.test(kt))
-          return { ok: false, warum: 'die Liste darunter nennt nicht alle drei: „' + kt.trim() + '"' };
-        return { ok: true, info: '„' + beschriftung + '" ' + gezeigt + ' · Notizzettel ' + zZahl + ' · Liste „' + kt.trim() + '"' };
+        // Die bald faelligen sind nicht verschwunden — „Heute" nennt sie unter „Diese Woche",
+        // und die Zahl „fällig" dort ist dieselbe wie die der Kachel.
+        gsHeuteOeffnen();
+        const hz = document.querySelector('#gs-heute .gs-heute-zahl');
+        const nGr = (g) => document.querySelectorAll('#gs-heute [data-gruppe="' + g + '"] .due-card').length;
+        const heuteF = hz ? +hz.getAttribute('data-faellig') : NaN, woche = nGr('woche'), heuteN = nGr('heute') + nGr('ueberfaellig');
+        const kt = hz ? hz.textContent.trim() : '';
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+        if (heuteF !== gezeigt || heuteN !== gezeigt)
+          return { ok: false, warum: '„Heute" sagt ' + heuteF + ' fällig (' + heuteN + ' Karten), die Kachel ' + gezeigt };
+        if (woche !== 2)
+          return { ok: false, warum: '„Heute" nennt unter „Diese Woche" ' + woche + ' statt 2 (morgen, übermorgen): „' + kt + '"' };
+        return { ok: true, info: '„' + beschriftung + '" ' + gezeigt + ' · Notizzettel ' + zZahl + ' · „Heute": „' + kt + '"' };
       } finally {
         myPlants = sichern.mp;
         if (sichern.pl && typeof plantings !== 'undefined') plantings = sichern.pl;
@@ -757,6 +770,164 @@ const FAELLE = [
         if (sichern.lsG === null) localStorage.removeItem('gs_plantings'); else localStorage.setItem('gs_plantings', sichern.lsG);
         if (sichern.lsGa === null) localStorage.removeItem('gs_gardens'); else localStorage.setItem('gs_gardens', sichern.lsGa);
         try { if (typeof renderMyPlants === 'function') renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
+    // v33.110: die Aufgabenliste stand im Reiter Wohnung von „Meine Pflanzen" — „Aufgaben (52)"
+    // unter einer Kachel „33 heute fällig", Garten-Pflanzungen eingeschlossen. Jetzt hat sie
+    // einen eigenen Ort, „Heute" (gsHeuteOeffnen). Der Fall misst: Wohnung ohne Liste, die
+    // Gruppen aus der EINEN Rechnung (gsKalenderEreignisse), die Kachel = überfällig + heute,
+    // nach Ort, Abhaken über den echten Knopf (gsQuickDone) und beide Leerzustände.
+    name: '„Heute" · die Aufgaben stehen nicht mehr im Reiter Wohnung; überfällig · heute · diese Woche aus dem Kalender, die Kachel zählt dasselbe, nach Ort, Abhaken über den echten Knopf',
+    lauf: async () => {
+      const sichern = { mp: myPlants, pl: (typeof plantings !== 'undefined') ? plantings : null,
+                        ga: (typeof gardens !== 'undefined') ? gardens : null,
+                        lsP: localStorage.getItem('ps_myplants'), lsG: localStorage.getItem('gs_plantings'),
+                        lsGa: localStorage.getItem('gs_gardens') };
+      const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
+      const warte = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        switchTab('favs'); renderMyPlants();
+        const fav = document.getElementById('screen-favs');
+        if (fav.querySelector('.due-card')) return { ok: false, warum: 'im Reiter Wohnung stehen noch Aufgaben-Karten' };
+        if (fav.querySelector('[onclick*="gsDoneAllDue"]')) return { ok: false, warum: 'im Reiter Wohnung steht noch „Alle erledigt"' };
+        if (!/gsHeuteOeffnen/.test(document.getElementById('plants-stat-due').getAttribute('onclick') || '')) return { ok: false, warum: 'die Kachel „Heute fällig" führt nicht nach „Heute"' };
+        gardens = [{ id: 'gh1', name: 'Hochbeet Süd', kind: 'hochbeet' }];
+        myPlants = [
+          { id: 'h-alt',   name: 'Altfaellig', emoji: '🌿', tasks: { water: { active: true, intervalDays: 3, lastDone: iso(n - 5 * D) } } },
+          { id: 'h-heute', name: 'Heutig',     emoji: '🌿', tasks: { water: { active: true, intervalDays: 3, lastDone: iso(n - 3 * D) } } },
+          { id: 'h-woche', name: 'Woechig',    emoji: '🌿', tasks: { water: { active: true, intervalDays: 7, lastDone: iso(n - 3 * D) } } },
+          { id: 'h-spaet', name: 'Spaeter',    emoji: '🌿', tasks: { water: { active: true, intervalDays: 14, lastDone: iso(n - 1 * D) } } },
+        ];
+        plantings = [{ id: 'h-beet', name: 'Mangold', emoji: '🥬', gardenId: 'gh1', tasks: { water: { active: true, intervalDays: 2, lastDone: iso(n - 6 * D) } } }];
+        localStorage.setItem('ps_myplants', JSON.stringify(myPlants));
+        localStorage.setItem('gs_plantings', JSON.stringify(plantings));
+        localStorage.setItem('gs_gardens', JSON.stringify(gardens));
+        const g = gsHeuteGruppen();
+        const ids = l => l.map(e => e.pflanze.id).sort().join(',');
+        if (ids(g.ueberfaellig) !== 'h-alt,h-beet' || ids(g.heute) !== 'h-heute' || ids(g.woche) !== 'h-woche')
+          return { ok: false, warum: 'Gruppen: überfällig [' + ids(g.ueberfaellig) + '] heute [' + ids(g.heute) + '] Woche [' + ids(g.woche) + '] — erwartet [h-alt,h-beet] [h-heute] [h-woche]; h-spaet (in 13 Tagen) gehört nicht hinein' };
+        // die Kachel und „Heute" zählen dasselbe — und dieselbe Rechnung wie „Heute zu tun"
+        renderMyPlants();
+        const kachel = +document.getElementById('plants-due-count').textContent;
+        const dueHeute = gsGetDueTasks().filter(t => t.days <= 0).length;
+        if (kachel !== 3 || dueHeute !== 3) return { ok: false, warum: 'Kachel ' + kachel + ', gsGetDueTasks ' + dueHeute + ', „Heute" 3' };
+        gsHeuteOeffnen();
+        const box = document.getElementById('gs-heute');
+        if (!box || !document.getElementById('gs-nl-modal').classList.contains('open')) return { ok: false, warum: '„Heute" ging nicht auf' };
+        const hz = box.querySelector('.gs-heute-zahl');
+        if (+hz.getAttribute('data-faellig') !== kachel) return { ok: false, warum: '„Heute" nennt ' + hz.getAttribute('data-faellig') + ' fällig, die Kachel ' + kachel };
+        const grp = x => Array.from(box.querySelectorAll('[data-gruppe="' + x + '"] .due-card')).map(c => c.getAttribute('data-duetask').split('|')[0]).sort().join(',');
+        if (grp('ueberfaellig') !== 'h-alt,h-beet' || grp('heute') !== 'h-heute' || grp('woche') !== 'h-woche') return { ok: false, warum: 'HTML-Gruppen: ' + grp('ueberfaellig') + ' / ' + grp('heute') + ' / ' + grp('woche') };
+        if (!/Hochbeet Süd/.test(box.querySelector('[data-duetask^="h-beet|"]').textContent)) return { ok: false, warum: 'die Garten-Pflanzung nennt ihren Ort nicht' };
+        if (/undefined|NaN|\[object Object\]/.test(box.textContent)) return { ok: false, warum: 'Platzhalter im Text: ' + box.textContent.slice(0, 120) };
+        // nach Ort
+        gsHeuteSicht('ort');
+        const orte = Array.from(box.querySelectorAll('.gs-heute-gruppe')).map(x => x.getAttribute('data-gruppe') + ':' + x.querySelectorAll('.due-card').length).join(' ');
+        gsHeuteSicht('zeit');
+        if (orte !== 'garten:gh1:1 wohnung:3' && orte !== 'wohnung:3 garten:gh1:1') return { ok: false, warum: 'nach Ort: ' + orte + ' (erwartet Wohnung 3, Hochbeet Süd 1)' };
+        // Abhaken über den echten Knopf — es geht durch gsQuickDone
+        let quick = 0; const qd = window.gsQuickDone;
+        window.gsQuickDone = function () { quick++; return qd.apply(this, arguments); };
+        try {
+          document.querySelector('#gs-heute [data-duetask="h-heute|water"] .due-card-check').click();
+          for (let i = 0; i < 40 && document.querySelector('#gs-heute [data-gruppe="heute"] [data-duetask="h-heute|water"]'); i++) await warte(100);
+        } finally { window.gsQuickDone = qd; }
+        const p = myPlants.find(x => x.id === 'h-heute');
+        if (quick !== 1) return { ok: false, warum: 'der Haken rief gsQuickDone ' + quick + '× statt 1×' };
+        if (_gsTaskDays(p.tasks.water) <= 0) return { ok: false, warum: 'nach dem Haken ist die Aufgabe weiter fällig' };
+        // erledigt heisst: nicht mehr unter „Heute" — giessen alle 3 Tage steht danach unter „Diese Woche"
+        if (document.querySelector('#gs-heute [data-gruppe="heute"] [data-duetask="h-heute|water"]')) return { ok: false, warum: 'die abgehakte Karte steht nach dem Neuzeichnen noch unter „Heute"' };
+        if (!document.querySelector('#gs-heute [data-gruppe="woche"] [data-duetask="h-heute|water"]')) return { ok: false, warum: 'die abgehakte Aufgabe (alle 3 Tage) steht nicht unter „Diese Woche"' };
+        const nach = +document.querySelector('#gs-heute .gs-heute-zahl').getAttribute('data-faellig');
+        if (nach !== 2 || +document.getElementById('plants-due-count').textContent !== 2) return { ok: false, warum: 'nach dem Haken: „Heute" ' + nach + ', Kachel ' + document.getElementById('plants-due-count').textContent + ' (erwartet 2)' };
+        // Leerzustände: nichts in dieser Woche · keine Pflanze
+        myPlants = [myPlants.find(x => x.id === 'h-spaet')]; plantings = [];
+        gsHeuteRender();
+        const leer1 = (document.getElementById('gs-heute') || {}).textContent || '';
+        myPlants = []; gsHeuteRender();
+        const leer2 = (document.getElementById('gs-heute') || {}).textContent || '';
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+        if (!/Alles versorgt/.test(leer1)) return { ok: false, warum: 'ohne Aufgaben in dieser Woche: „' + leer1.slice(0, 80) + '"' };
+        if (!/Noch keine Pflanze/.test(leer2)) return { ok: false, warum: 'ohne Pflanzen: „' + leer2.slice(0, 80) + '"' };
+        return { ok: true, info: 'Wohnung ohne Liste · Gruppen 2/1/1 (+1 ausserhalb der Woche weg) · Kachel = „Heute" = gsGetDueTasks = 3 · nach Ort Wohnung 3 / Hochbeet Süd 1 · Haken → gsQuickDone 1×, danach 2 fällig und die Aufgabe unter „Diese Woche“ · beide Leerzustände' };
+      } finally {
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+        myPlants = sichern.mp;
+        if (sichern.pl && typeof plantings !== 'undefined') plantings = sichern.pl;
+        if (sichern.ga && typeof gardens !== 'undefined') gardens = sichern.ga;
+        if (sichern.lsP === null) localStorage.removeItem('ps_myplants'); else localStorage.setItem('ps_myplants', sichern.lsP);
+        if (sichern.lsG === null) localStorage.removeItem('gs_plantings'); else localStorage.setItem('gs_plantings', sichern.lsG);
+        if (sichern.lsGa === null) localStorage.removeItem('gs_gardens'); else localStorage.setItem('gs_gardens', sichern.lsGa);
+        try { renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
+    // v33.111 (Scheibe A): das Pflanzenprofil — die aufgeklappte Karte in fünf Abschnitten.
+    // Nur Anzeige und Bedienung: kein neuer Speicher-Schlüssel, die Aufgaben-Tage aus
+    // _gsTaskDays (derselben Rechnung wie „Heute"), Abhaken über gsQuickDone, und die Karte
+    // bleibt nach dem Neuzeichnen offen (vorher klappte sie nach jedem Haken zu).
+    name: 'Pflanzenprofil · fünf Abschnitte, je einer sichtbar; Aufgaben-Tage aus derselben Rechnung, ✓ über gsQuickDone, Verlauf/Fotos/Notizen aus den Feldern der Pflanze, kein neuer Speicher, die Karte bleibt offen',
+    lauf: async () => {
+      const sichern = { mp: myPlants, lsP: localStorage.getItem('ps_myplants') };
+      const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
+      const warte = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        myPlants = [{ id: 'prof1', name: 'Profilpflanze', emoji: '🌿', nick: 'Fensterbank', water: 2, sun: 3, added: iso(n - 40 * D),
+          notes: 'Mag keine <b>Zugluft</b>',
+          tasks: { water: { active: true, intervalDays: 3, lastDone: iso(n - 4 * D) }, fertilize: { active: true, intervalDays: 30, lastDone: iso(n - 5 * D) } },
+          diary: [ { ts: iso(n - 2 * D), action: 'note', title: '📝 Neuer Trieb', note: 'unten links' },
+                   { ts: iso(n - 9 * D), action: 'photo', title: '📸 Foto', photo: 'data:image/png;base64,iVBORw0KGgo=' } ] }];
+        localStorage.setItem('ps_myplants', JSON.stringify(myPlants));
+        switchTab('favs'); renderMyPlants();
+        const schluessel = () => { const a = []; for (let i = 0; i < localStorage.length; i++) a.push(localStorage.key(i)); return a.sort().join('|'); };
+        const vorher = schluessel();
+        document.querySelector('[data-action="toggle"][data-id="prof1"]').click();
+        const ex = document.getElementById('expand-prof1');
+        if (getComputedStyle(ex).display === 'none') return { ok: false, warum: 'die Karte geht beim ersten Tipp nicht auf' };
+        const tabs = Array.from(ex.querySelectorAll('[role="tab"]')).map(t => t.getAttribute('data-abschnitt'));
+        if (tabs.join(',') !== 'pflege,verlauf,standort,notizen,fotos') return { ok: false, warum: 'Abschnitte: ' + tabs.join(',') };
+        const sichtbar = () => Array.from(ex.querySelectorAll('[role="tabpanel"]')).filter(t => !t.hidden).map(t => t.getAttribute('data-abschnitt')).join(',');
+        if (sichtbar() !== 'pflege') return { ok: false, warum: 'sichtbar zu Beginn: ' + sichtbar() };
+        const tafel = k => ex.querySelector('[role="tabpanel"][data-abschnitt="' + k + '"]');
+        // Pflege: jede aktive Aufgabe mit IHREM Tag
+        const zeilen = Array.from(tafel('pflege').querySelectorAll('[data-aufgabe]')).map(z => z.getAttribute('data-aufgabe') + ':' + z.querySelector('.gs-prof-aufgabe-tag').textContent);
+        const erw = ['water', 'fertilize'].map(k => k + ':' + getDueLabel(_gsTaskDays(myPlants[0].tasks[k])).text);
+        if (zeilen.join('|') !== erw.join('|')) return { ok: false, warum: 'Aufgaben im Profil ' + JSON.stringify(zeilen) + ', erwartet ' + JSON.stringify(erw) };
+        // je Abschnitt: Antippen zeigt genau ihn
+        for (const k of ['verlauf', 'standort', 'notizen', 'fotos', 'pflege']) {
+          ex.querySelector('[role="tab"][data-abschnitt="' + k + '"]').click();
+          if (sichtbar() !== k) return { ok: false, warum: 'nach „' + k + '" sichtbar: ' + sichtbar() };
+          if (ex.querySelector('[role="tab"][data-abschnitt="' + k + '"]').getAttribute('aria-selected') !== 'true') return { ok: false, warum: '„' + k + '" ist nicht als gewählt markiert' };
+        }
+        const vt = tafel('verlauf').textContent;
+        if (!/Neuer Trieb/.test(vt) || !/unten links/.test(vt) || vt.indexOf('Neuer Trieb') > vt.indexOf('Foto')) return { ok: false, warum: 'Verlauf (neuester zuerst): „' + vt.slice(0, 120) + '"' };
+        if (!/Fensterbank/.test(tafel('standort').textContent) || !/Sonne/.test(tafel('standort').textContent)) return { ok: false, warum: 'Standort: „' + tafel('standort').textContent.slice(0, 120) + '"' };
+        if (tafel('notizen').querySelector('b') || !/Mag keine <b>Zugluft<\/b>/.test(tafel('notizen').textContent)) return { ok: false, warum: 'die Notiz steht nicht als Text da' };
+        if (tafel('fotos').querySelectorAll('img').length !== 1) return { ok: false, warum: 'Fotos: ' + tafel('fotos').querySelectorAll('img').length + ' statt 1 (aus dem Pflegeverlauf)' };
+        if (/undefined|NaN|\[object Object\]/.test(ex.textContent)) return { ok: false, warum: 'Platzhalter im Profil' };
+        // ✓ im Profil → gsQuickDone, und die Karte bleibt offen, im gewählten Abschnitt
+        let quick = 0; const qd = window.gsQuickDone;
+        window.gsQuickDone = function () { quick++; return qd.apply(this, arguments); };
+        try { tafel('pflege').querySelector('[data-aufgabe="water"] .gs-prof-erledigt').click(); } finally { window.gsQuickDone = qd; }
+        await warte(1100);
+        const ex2 = document.getElementById('expand-prof1');
+        if (quick !== 1) return { ok: false, warum: '✓ rief gsQuickDone ' + quick + '×' };
+        if (_gsTaskDays(myPlants[0].tasks.water) <= 0) return { ok: false, warum: 'Giessen ist nach ✓ weiter fällig' };
+        if (!ex2 || getComputedStyle(ex2).display === 'none') return { ok: false, warum: 'nach dem Haken ist die Karte wieder zugeklappt' };
+        if (!/In 3 Tagen/.test(ex2.querySelector('[data-aufgabe="water"]').textContent)) return { ok: false, warum: 'Giessen nach dem Haken: „' + ex2.querySelector('[data-aufgabe="water"]').textContent + '"' };
+        // kein neuer Speicher-Schlüssel (Scheibe A ist nur Anzeige)
+        const nachher = schluessel();
+        if (nachher !== vorher) { const neu = nachher.split('|').filter(k => vorher.split('|').indexOf(k) < 0); if (neu.length) return { ok: false, warum: 'neuer Speicher-Schlüssel: ' + neu.join(', ') }; }
+        document.querySelector('[data-action="toggle"][data-id="prof1"]').click();
+        if (getComputedStyle(document.getElementById('expand-prof1')).display !== 'none') return { ok: false, warum: 'die Karte geht nicht wieder zu' };
+        return { ok: true, info: '5 Abschnitte, je einer sichtbar · Aufgaben ' + zeilen.join(', ') + ' · Verlauf neuester zuerst · Notiz als Text · 1 Foto aus dem Verlauf · ✓ → gsQuickDone, Karte bleibt offen · kein neuer Schlüssel' };
+      } finally {
+        myPlants = sichern.mp;
+        if (sichern.lsP === null) localStorage.removeItem('ps_myplants'); else localStorage.setItem('ps_myplants', sichern.lsP);
+        try { renderMyPlants(); } catch (_) {}
       }
     },
   },

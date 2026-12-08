@@ -293,16 +293,17 @@ module.exports = [
     },
   },
   {
-    name: 'w2 · Faellig-Karten (Pflanzen-Tab): Pflanzen-Id mit \' und &#39; im Erledigt-/Verschieben-Knopf kommt unveraendert an',
+    name: 'w2 · Faellig-Karten („Heute“): Pflanzen-Id mit \' und &#39; im Erledigt-/Verschieben-Knopf kommt unveraendert an',
     lauf: async (seite, h) => {
       const r = await seite.evaluate(async ({ OC, OCQ }) => {
         const alt = Date.now() - 9 * 864e5;
         myPlants = [OC, OCQ].map(id => ({ id, name: 'A', emoji: '🌿', tasks: { water: { active: true, intervalDays: 2, lastDone: alt } } }));
         window.myPlants = myPlants;
         try { switchTab('plants'); } catch (_) {}
-        try { renderMyPlants(); } catch (e) { return { err: String(e) }; }
+        try { renderMyPlants(); gsHeuteOeffnen(); } catch (e) { return { err: String(e) }; }
         await new Promise(x => setTimeout(x, 500));
         const knoepfe = Array.from(document.querySelectorAll('[onclick*="gsSnoozeTask"],[onclick*="gsDueCardDone"]'));
+        try { closeModal('gs-nl-modal'); } catch (_) {}
         const an = [];
         const e1 = window.gsSnoozeTask, e2 = window.gsDueCardDone;
         window.gsSnoozeTask = (id) => an.push(id); window.gsDueCardDone = (_, id) => an.push(id);

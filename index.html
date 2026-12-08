@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3331 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.99.20261208">
+<meta name="app-version" content="33.111.20261208">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -1263,6 +1263,7 @@ details > summary::marker { content: ''; }
 #gs-task-note:active{transform:rotate(-1.5deg) scale(.94);}
 /* v32.49: Platz fuer den Zettel — nur solange er da ist (gsRenderTaskNote setzt die Klasse) */
 body.gs-zettel-da #screen-favs .plant-card-head{padding-right:56px;}
+body.gs-zettel-da #screen-favs .plant-card-expand{padding-right:50px;}   /* v33.111: das Pflanzenprofil traegt rechts ✓ und ⏰ — dieselbe Luft wie der Kartenkopf, gemessen bei 412 px */
 body.gs-zettel-da #screen-favs .due-card{padding-right:44px;}   /* v32.50: bei 3 und 8 faelligen Aufgaben lag der Zettel auf den ⏰-Knoepfen der Faellig-Liste (19–40 % verdeckt). 44 px, nicht 56 wie am Kartenkopf: der Zettel beginnt bei x=367, der Knopf endet dann bei 352 — und die Aufgabenzeile behaelt 12 px mehr Text */
 #gs-task-note.gs-note-open{box-shadow:var(--elev-1);}
 body.dark #gs-task-note{background:linear-gradient(160deg,#4a4224,#3a331b);color:#f5e6a8;}
@@ -3691,7 +3692,7 @@ window._gsArtenFehlstart = function () {
       <div style="font-size:var(--fs-xl);font-weight:900;">0</div>
       <div data-i18n="favs_stat_plants" data-i18n-fallback="Pflanzen" style="font-size:var(--fs-xs);opacity:.95;font-weight:700;text-transform:uppercase;">Pflanzen</div>
     </div>
-    <div id="plants-stat-due" onclick="gsShowAllDue()" style="flex:1;background:rgba(0,0,0,.22);border-radius:var(--r-md);padding:8px 10px;text-align:center;cursor:pointer;">
+    <div id="plants-stat-due" onclick="gsHeuteOeffnen()" style="flex:1;background:rgba(0,0,0,.22);border-radius:var(--r-md);padding:8px 10px;text-align:center;cursor:pointer;">
       <div id="plants-due-count" style="font-size:var(--fs-xl);font-weight:900;">0</div>
       <div data-i18n="favs_stat_due" data-i18n-fallback="Heute fällig" style="font-size:var(--fs-xs);opacity:.95;font-weight:700;text-transform:uppercase;">Heute fällig</div>
     </div>
@@ -3742,17 +3743,11 @@ window._gsArtenFehlstart = function () {
   </div>
 </div>
 
-<!-- ── HEUTE FÄLLIG (dynamisch gefüllt) ──────────────────────── -->
-<div id="plants-due-section" style="display:none;flex-shrink:0;">
-  <div style="padding:8px 16px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <div id="plants-due-heading" style="font-size:var(--fs-sm);font-weight:800;color:var(--c-warn-d,#bf360c);text-transform:uppercase;letter-spacing:.5px;">📋 Aufgaben</div>
-    <div style="display:flex;align-items:center;gap:6px;">
-      <button type="button" onclick="gsKalenderOeffnen()" title="Kalender" aria-label="Kalender öffnen" style="font-size:var(--fs-md);font-weight:800;color:var(--g-dark);background:var(--g-bg);border:1px solid var(--g-light);border-radius:var(--r-sm);padding:5px 9px;cursor:pointer;font-family:inherit;">📅</button>      <button onclick="if(typeof gsOpenNotifCenter==='function')gsOpenNotifCenter('done')" title="Verlauf ansehen" aria-label="Erledigte Aufgaben ansehen" style="font-size:var(--fs-sm);font-weight:800;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:var(--r-sm);padding:3px 9px;cursor:pointer;font-family:inherit;">🕘 Verlauf</button>
-      <button onclick="gsDoneAllDue()" style="font-size:var(--fs-sm);font-weight:800;color:var(--g-dark);background:var(--g-bg);border:1px solid var(--g-light);border-radius:var(--r-sm);padding:3px 10px;cursor:pointer;font-family:inherit;">Alle erledigt ✓</button>
-    </div>
-  </div>
-  <div id="plants-due-list" style="padding:0 16px 8px;display:flex;flex-direction:column;gap:6px;"></div>
-</div>
+<!-- v33.110: Hier stand die Aufgabenliste („📋 Aufgaben (N)" mit Kalender, Verlauf
+     und „Alle erledigt"). Sie hat einen eigenen Ort bekommen: „Heute"
+     (gsHeuteOeffnen), gruppiert nach überfällig · heute · diese Woche. Der Reiter
+     Wohnung zeigt Pflanzen, Suche und Zustand; die Kachel „Heute fällig" oben
+     führt dorthin. Die Liste zählte drei Tage weit (52), die Kachel nur heute (33). -->
 
 <!-- ── BENACHRICHTIGUNG + BANNER ──────────────────────────────── -->
 <div id="mp-notif-banner"></div>
@@ -9098,7 +9093,7 @@ window.gsRenderGardenOverview = function () {
       titel: esc(tk.plant.name) + ' ' + esc(verb),
       unter: (typeof _gsDayPlanWhen === 'function') ? _gsDayPlanWhen(tk.days) : '',
       erledigbar: { id: tk.plant.id, key: tk.key },
-      aktion: "if(typeof switchTab==='function')switchTab('favs')"
+      aktion: "if(typeof gsHeuteOeffnen==='function')gsHeuteOeffnen()"
     });
   });
   if (tasks.length > 3) {
@@ -9110,7 +9105,7 @@ window.gsRenderGardenOverview = function () {
     // ohnehin ihr Zweck. Und als `_gsSatz`-Vorlage ist sie uebersetzbar
     // (ein zusammengesetzter Satz ist fuer den Sammler kein Satz, v32.83).
     schritte.push({ icon: '📋', titel: _gsSatz('Und {1} weitere', tasks.length - 3),
-                    unter: 'Alle in „Meine Pflanzen"', aktion: "if(typeof switchTab==='function')switchTab('favs')" });
+                    unter: _gsSatz('Alle unter „Heute"'), aktion: "if(typeof gsHeuteOeffnen==='function')gsHeuteOeffnen()" });
   }
 
   // 2 · Saison-Aufgaben werden nachgeladen (Supabase) und von
@@ -9850,45 +9845,153 @@ function gsNewPlantCard(p) {
     '</div>' +
     // Aufgaben-Schnellleiste
     (taskBtns ? '<div class="plant-task-bar">' + taskBtns + '</div>' : '') +
-    // Expandierter Bereich
-    '<div class="plant-card-expand" id="expand-' + _pidA + '">' +
-      '<div class="plant-expand-grid">' +
-        '<div class="plant-expand-stat">' +
-          '<div class="stat-icon">💧</div>' +
-          '<div class="stat-val">' + (['', _t('water_low','Wenig'), _t('water_mid','Mittel'), _t('water_high','Viel')][p.water||1]) + '</div>' +
-          '<div class="stat-lbl">' + _t('stat_water','Wasser') + '</div>' +
-        '</div>' +
-        '<div class="plant-expand-stat">' +
-          '<div class="stat-icon">☀️</div>' +
-          '<div class="stat-val">' + (['', _t('light_shade','Schatten'), _t('light_part','Halbschatten'), _t('light_full','Sonne')][p.sun||1]) + '</div>' +
-          '<div class="stat-lbl">' + _t('stat_light','Licht') + '</div>' +
-        '</div>' +
-        '<div class="plant-expand-stat">' +
-          '<div class="stat-icon">📅</div>' +
-          '<div class="stat-val">' + (p.added ? new Date(p.added).toLocaleDateString(gsLocale(),{day:'numeric',month:'short',year:'2-digit'}) : '–') + '</div>' +
-          '<div class="stat-lbl">' + _t('stat_added','Hinzugefügt') + '</div>' +
-        '</div>' +
-      '</div>' +
-      // AI + Aktionen
-      '<div style="display:flex;gap:7px;margin-bottom:8px;">' +
-        '<button style="flex:1;padding:9px;background:var(--bg-success-soft);border:1.5px solid var(--g-light);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;color:var(--g-dark);cursor:pointer;font-family:inherit;" data-action="ai" data-id="' + _pidA + '">' + _t('btn_ai_care','🤖 KI-Pflegeberatung') + '</button>' +
-        '<button style="padding:9px 12px;background:var(--bg-warn-soft);border:1.5px solid #ffcc80;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;color:var(--c-warn-d);cursor:pointer;font-family:inherit;" onclick="event.stopPropagation();openDiagnosisCamera()">🔬</button>' +
-      '</div>' +
-      '<div id="ai-result-' + _pidA + '" style="display:none;" class="mp-ai-result"></div>' +
-      // v28.23: Pflanzen-Dossier (alle verknüpften Inhalte). v30.75: „📁 Sammlung"-Button entfernt (funktionslos
-      // in der Wohnung-Ansicht; Sammlungen leben seit v30.60 in den Einstellungen → gsOpenCollections).
-      '<div style="display:flex;gap:7px;margin-bottom:8px;">' +
-        '<button style="flex:1;padding:9px;background:var(--bg-violet-soft);border:1.5px solid #b39ddb;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;color:var(--c-violet);cursor:pointer;font-family:inherit;" onclick="event.stopPropagation();if(typeof gsOpenPlantDossier===\'function\')gsOpenPlantDossier(\''+_gsOcStr(_pidSafe)+'\')">' + _t('btn_dossier','📂 Dossier') + '</button>' +
-      '</div>' +
-      // Edit / Delete
-      '<div style="display:flex;gap:7px;">' +
-        '<button style="flex:1;padding:9px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;" data-action="tasks" data-id="' + _pidA + '">' + _t('btn_tasks','⚙️ Aufgaben') + '</button>' +
-        '<button style="flex:1;padding:9px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;" data-action="edit" data-id="' + _pidA + '">' + _t('btn_edit','✏️ Bearbeiten') + '</button>' +
-        '<button style="padding:9px 11px;background:var(--bg-danger-soft);border:1.5px solid #ffcdd2;border-radius:var(--r-md);font-size:var(--fs-md);cursor:pointer;font-family:inherit;" data-action="cemetery" data-id="' + _pidA + '">🪦</button>' +
-      '</div>' +
+    // Expandierter Bereich — v33.111: das Pflanzenprofil in fünf Abschnitten
+    // (Pflege · Verlauf · Standort · Notizen · Fotos). Nur Anzeige und Bedienung: es
+    // liest dieselben Felder wie vorher (p.water/sun/added/tasks/diary/notes/photo) und
+    // schreibt nur über die vorhandenen Wege (gsQuickDone, gsSnoozeTask, editPlant …).
+    '<div class="plant-card-expand" id="expand-' + _pidA + '"' + (_gsProfilOffen[p.id] ? ' style="display:block"' : '') + '>' +
+      _gsProfilHtml(p, _pidA, _pidSafe) +
     '</div>' +
   '</div>';
 }
+
+// v33.111 · PFLANZENPROFIL (Scheibe A) ─────────────────────────────────────────
+// Welche Karte offen ist und welcher Abschnitt gezeigt wird, merkt sich nur der
+// Arbeitsspeicher: nach dem Abhaken zeichnet renderMyPlants die Liste neu, und die
+// Karte blieb bis hierher nicht offen — man landete wieder in der zugeklappten Liste.
+var _gsProfilOffen = {};     // { plantId: true }
+var _gsProfilAbschnitt = {}; // { plantId: 'pflege' | 'verlauf' | 'standort' | 'notizen' | 'fotos' }
+var GS_PROFIL_ABSCHNITTE = [
+  { k: 'pflege',   emoji: '🌱' }, { k: 'verlauf', emoji: '📓' }, { k: 'standort', emoji: '📍' },
+  { k: 'notizen',  emoji: '📝' }, { k: 'fotos',   emoji: '📸' }
+];
+// Die Titel als ganze Sätze im Quelltext — sonst findet sie der Übersetzungs-Sammler nicht.
+function _gsProfilTitel(k) {
+  return k === 'pflege' ? _gsSatz('Pflege') : k === 'verlauf' ? _gsSatz('Verlauf') : k === 'standort' ? _gsSatz('Standort')
+    : k === 'notizen' ? _gsSatz('Notizen') : k === 'fotos' ? _gsSatz('Fotos') : '';
+}
+function _gsProfilFotos(p) {
+  var out = [], gesehen = {};
+  var add = function (u, ts) { var x = _gsFundFoto(u, false); if (!x || /^gsphoto:/.test(x) || gesehen[x]) return; gesehen[x] = true; out.push({ src: x, ts: ts || null }); };
+  try { if (p.photo) add(p.photo, p.added); } catch (_) {}
+  try { (Array.isArray(p.diary) ? p.diary : []).slice().sort(function (a, b) { return (new Date(b && b.ts).getTime() || 0) - (new Date(a && a.ts).getTime() || 0); })
+    .forEach(function (e) { if (e && e.photo) add(e.photo, e.ts); }); } catch (_) {}
+  return out;
+}
+function _gsProfilKnopf(txt, onclick, art) {
+  return '<button type="button" class="gs-prof-knopf' + (art ? ' ' + art : '') + '" onclick="event.stopPropagation();' + onclick + '">' + txt + '</button>';
+}
+function _gsProfilHtml(p, _pidA, _pidSafe) {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  var akt = _gsNachschlag({ pflege: 1, verlauf: 1, standort: 1, notizen: 1, fotos: 1 }, _gsProfilAbschnitt[p.id], null) ? _gsProfilAbschnitt[p.id] : 'pflege';
+  var leiste = '<div class="gs-prof-tabs" role="tablist" aria-label="' + escHtml(_gsSatz('Pflanzenprofil')) + '">' +
+    GS_PROFIL_ABSCHNITTE.map(function (a) {
+      var an = a.k === akt;
+      return '<button type="button" role="tab" class="gs-prof-tab" data-abschnitt="' + a.k + '" aria-selected="' + an + '" tabindex="' + (an ? '0' : '-1') + '"' +
+        ' onclick="event.stopPropagation();gsProfilAbschnitt(this,\'' + _gsOcStr(a.k) + '\')">' +
+        '<span aria-hidden="true">' + a.emoji + '</span> ' + escHtml(_gsProfilTitel(a.k)) + '</button>';
+    }).join('') + '</div>';
+  var tafel = function (k, html) { return '<div class="gs-prof-tafel" role="tabpanel" data-abschnitt="' + k + '"' + (k === akt ? '' : ' hidden') + '>' + html + '</div>'; };
+
+  // 🌱 Pflege — Werte, ALLE Aufgaben mit ihrem Tag (gsGetMostUrgentTask zeigt oben nur eine), Abhaken über gsQuickDone
+  var aufgaben = [];
+  Object.keys(p.tasks || {}).forEach(function (k) {
+    var t = p.tasks[k], def = _gsNachschlag(TASK_DEFS, k, null);
+    if (!t || !t.active || !def) return;
+    aufgaben.push({ k: k, def: def, d: _gsTaskDays(t) });
+  });
+  aufgaben.sort(function (a, b) { return a.d - b.d; });
+  var aufgabenHtml = aufgaben.length ? '<div class="gs-prof-aufgaben">' + aufgaben.map(function (x) {
+      var lbl = getDueLabel(x.d);
+      return '<div class="gs-prof-aufgabe" data-aufgabe="' + escHtml(x.k) + '">' +
+        '<span class="gs-prof-aufgabe-name">' + _gsEmoji(x.def.icon, '') + ' ' + escHtml(x.def.name) + '</span>' +
+        '<span class="gs-prof-aufgabe-tag ' + lbl.cls + '">' + escHtml(lbl.text) + '</span>' +
+        (x.d <= 0 ? '<button type="button" class="gs-prof-mini" aria-label="' + escHtml(_gsSatz('Um einen Tag verschieben')) + '" onclick="event.stopPropagation();gsSnoozeTask(\'' + _gsOcStr(p.id) + '\',\'' + _gsOcStr(x.k) + '\',1)">⏰</button>' : '') +
+        '<button type="button" class="gs-prof-mini gs-prof-erledigt" aria-label="' + escHtml(_gsSatz('{1} erledigt', x.def.name)) + '" onclick="event.stopPropagation();gsQuickDone(\'' + _gsOcStr(p.id) + '\',\'' + _gsOcStr(x.k) + '\')">✓</button>' +
+      '</div>';
+    }).join('') + '</div>'
+    : '<div class="gs-prof-leer">' + escHtml(_gsSatz('Keine Pflege-Aufgabe eingestellt.')) + '</div>';
+  var pflege =
+    '<div class="plant-expand-grid">' +
+      '<div class="plant-expand-stat"><div class="stat-icon">💧</div><div class="stat-val">' + (['', _t('water_low','Wenig'), _t('water_mid','Mittel'), _t('water_high','Viel')][p.water||1]) + '</div><div class="stat-lbl">' + _t('stat_water','Wasser') + '</div></div>' +
+      '<div class="plant-expand-stat"><div class="stat-icon">☀️</div><div class="stat-val">' + (['', _t('light_shade','Schatten'), _t('light_part','Halbschatten'), _t('light_full','Sonne')][p.sun||1]) + '</div><div class="stat-lbl">' + _t('stat_light','Licht') + '</div></div>' +
+      '<div class="plant-expand-stat"><div class="stat-icon">📅</div><div class="stat-val">' + (p.added ? new Date(p.added).toLocaleDateString(gsLocale(),{day:'numeric',month:'short',year:'2-digit'}) : '–') + '</div><div class="stat-lbl">' + _t('stat_added','Hinzugefügt') + '</div></div>' +
+    '</div>' +
+    aufgabenHtml +
+    '<div class="gs-prof-reihe">' +
+      '<button style="flex:1;padding:9px;background:var(--bg-success-soft);border:1.5px solid var(--g-light);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;color:var(--g-dark);cursor:pointer;font-family:inherit;" data-action="ai" data-id="' + _pidA + '">' + _t('btn_ai_care','🤖 KI-Pflegeberatung') + '</button>' +
+      '<button style="padding:9px 12px;background:var(--bg-warn-soft);border:1.5px solid #ffcc80;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;color:var(--c-warn-d);cursor:pointer;font-family:inherit;" aria-label="' + escHtml(_gsSatz('Krankheit bestimmen')) + '" onclick="event.stopPropagation();openDiagnosisCamera()">🔬</button>' +
+    '</div>' +
+    '<div id="ai-result-' + _pidA + '" style="display:none;" class="mp-ai-result"></div>' +
+    '<div class="gs-prof-reihe">' +
+      '<button style="flex:1;padding:9px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;" data-action="tasks" data-id="' + _pidA + '">' + _t('btn_tasks','⚙️ Aufgaben') + '</button>' +
+      _gsProfilKnopf('📝 ' + escHtml(_gsSatz('Eintrag')), 'openPlantDiary(\'' + _gsOcStr(p.id) + '\')') +
+    '</div>';
+
+  // 📓 Verlauf — die letzten Einträge des Pflegeverlaufs (lesend), der volle Verlauf im Tagebuch
+  var tb = (Array.isArray(p.diary) ? p.diary : []).filter(Boolean).slice().sort(function (a, b) { return (new Date(b.ts).getTime() || 0) - (new Date(a.ts).getTime() || 0); });
+  var verlauf = (tb.length ? '<ul class="gs-prof-verlauf">' + tb.slice(0, 5).map(function (e) {
+      var dt = new Date(e.ts), tag = isNaN(dt.getTime()) ? '' : dt.toLocaleDateString(gsLocale(), { day: 'numeric', month: 'short' });
+      return '<li><span class="gs-prof-v-tag">' + escHtml(tag) + '</span> <span class="gs-prof-v-titel">' + escHtml(_gsTbTitel(e) || _gsSatz('Eintrag')) + '</span>' +
+        (e.note ? '<div class="gs-prof-v-notiz">' + escHtml(String(e.note).slice(0, 140)) + '</div>' : '') + '</li>';
+    }).join('') + '</ul>' + (tb.length > 5 ? '<div class="gs-prof-leer">' + escHtml(_gsSatz('+{1} ältere Einträge im Tagebuch', tb.length - 5)) + '</div>' : '')
+    : '<div class="gs-prof-leer">' + escHtml(_gsSatz('Noch kein Eintrag im Pflegeverlauf.')) + '</div>') +
+    '<div class="gs-prof-reihe">' +
+      _gsProfilKnopf('📓 ' + escHtml(_gsSatz('Tagebuch öffnen')), 'openPlantDiary(\'' + _gsOcStr(p.id) + '\')') +
+      '<button style="flex:1;padding:9px;background:var(--bg-violet-soft);border:1.5px solid #b39ddb;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;color:var(--c-violet);cursor:pointer;font-family:inherit;" onclick="event.stopPropagation();if(typeof gsOpenPlantDossier===\'function\')gsOpenPlantDossier(\''+_gsOcStr(_pidSafe)+'\')">' + _t('btn_dossier','📂 Dossier') + '</button>' +
+    '</div>';
+
+  // 📍 Standort — wo sie steht, wie viel Licht sie bekommt, welches Gerät an ihr misst
+  var geraete = []; try { geraete = (typeof _gsPflanzeGeraete === 'function') ? _gsPflanzeGeraete(p) : []; } catch (_) {}
+  var standort =
+    '<dl class="gs-prof-dl">' +
+      '<dt>' + escHtml(_gsSatz('Ort')) + '</dt><dd>🏠 ' + escHtml(_gsSatz('Wohnung')) + (p.nick ? ' · ' + escHtml(p.nick) : '') + '</dd>' +
+      '<dt>' + escHtml(_gsSatz('Licht')) + '</dt><dd>☀️ ' + (['', _t('light_shade','Schatten'), _t('light_part','Halbschatten'), _t('light_full','Sonne')][p.sun||1]) + '</dd>' +
+      '<dt>' + escHtml(_gsSatz('Messgeräte')) + '</dt><dd>' + (geraete.length
+        ? geraete.map(function (g) { return '📶 ' + escHtml(g.name || _gsSatz('Gerät')); }).join('<br>')
+        : escHtml(_gsSatz('Kein Gerät an dieser Pflanze.'))) + '</dd>' +
+    '</dl>' +
+    '<div class="gs-prof-reihe">' +
+      _gsProfilKnopf('📊 ' + escHtml(_gsSatz('Messwerte')), 'if(typeof gsMesswerteOeffnen===\'function\')gsMesswerteOeffnen()') +
+      '<button style="flex:1;padding:9px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;" data-action="edit" data-id="' + _pidA + '">' + _t('btn_edit','✏️ Bearbeiten') + '</button>' +
+    '</div>';
+
+  // 📝 Notizen — das Notizfeld der Pflanze (dasselbe wie im Formular), bearbeitet über das Formular
+  var notizen = (p.notes ? '<div class="gs-prof-notiz">' + escHtml(String(p.notes)) + '</div>'
+      : '<div class="gs-prof-leer">' + escHtml(_gsSatz('Noch keine Notiz.')) + '</div>') +
+    '<div class="gs-prof-reihe">' + _gsProfilKnopf('✏️ ' + escHtml(_gsSatz('Notiz bearbeiten')), 'editPlant(\'' + _gsOcStr(p.id) + '\')') + '</div>';
+
+  // 📸 Fotos — Profilfoto und die Fotos aus dem Pflegeverlauf; ein Tipp vergrössert
+  var fotos = _gsProfilFotos(p), fotoName = escHtml(_gsSatz('Foto vergrössern'));
+  var fotosHtml = (fotos.length ? '<div class="gs-prof-fotos">' + fotos.slice(0, 9).map(function (f) {
+      return '<img src="' + f.src + '" loading="lazy" alt="' + fotoName + '" role="button" tabindex="0" onclick="event.stopPropagation();gsFotoAnsicht(this.src)">';
+    }).join('') + '</div>' + (fotos.length > 9 ? '<div class="gs-prof-leer">' + escHtml(_gsSatz('+{1} weitere im Foto-Verlauf', fotos.length - 9)) + '</div>' : '')
+    : '<div class="gs-prof-leer">' + escHtml(_gsSatz('Noch kein Foto.')) + '</div>') +
+    '<div class="gs-prof-reihe">' +
+      _gsProfilKnopf('📸 ' + escHtml(_gsSatz('Foto-Verlauf')), 'if(typeof gsOpenPhotoTimeline===\'function\')gsOpenPhotoTimeline(\'' + _gsOcStr(p.id) + '\')') +
+      _gsProfilKnopf('➕ ' + escHtml(_gsSatz('Foto hinzufügen')), 'openPlantDiary(\'' + _gsOcStr(p.id) + '\')') +
+    '</div>';
+
+  return leiste +
+    tafel('pflege', pflege) + tafel('verlauf', verlauf) + tafel('standort', standort) + tafel('notizen', notizen) + tafel('fotos', fotosHtml) +
+    // Bearbeiten · Friedhof — in jedem Abschnitt erreichbar
+    '<div class="gs-prof-reihe gs-prof-fuss">' +
+      '<button style="flex:1;padding:9px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;" data-action="edit" data-id="' + _pidA + '">' + _t('btn_edit','✏️ Bearbeiten') + '</button>' +
+      '<button style="padding:9px 11px;background:var(--bg-danger-soft);border:1.5px solid #ffcdd2;border-radius:var(--r-md);font-size:var(--fs-md);cursor:pointer;font-family:inherit;" aria-label="' + escHtml(_gsSatz('In den Pflanzenfriedhof')) + '" data-action="cemetery" data-id="' + _pidA + '">🪦</button>' +
+    '</div>';
+}
+function gsProfilAbschnitt(btn, k) {
+  try {
+    var karte = btn && btn.closest ? btn.closest('.plant-card') : null; if (!karte) return;
+    var gueltig = GS_PROFIL_ABSCHNITTE.some(function (a) { return a.k === k; }); if (!gueltig) return;
+    var pid = (karte.querySelector('[data-action="toggle"]') || {}).getAttribute ? karte.querySelector('[data-action="toggle"]').getAttribute('data-id') : null;
+    if (pid) _gsProfilAbschnitt[pid] = k;
+    karte.querySelectorAll('.gs-prof-tab').forEach(function (b) { var an = b.getAttribute('data-abschnitt') === k; b.setAttribute('aria-selected', String(an)); b.setAttribute('tabindex', an ? '0' : '-1'); });
+    karte.querySelectorAll('.gs-prof-tafel').forEach(function (t) { t.hidden = t.getAttribute('data-abschnitt') !== k; });
+    try { if (typeof gsHaptic === 'function') gsHaptic('tap'); } catch (_) {}
+  } catch (_) {}
+}
+window.gsProfilAbschnitt = gsProfilAbschnitt;
 
 // ── v28.23: Pflanzen-Dossier — intelligente serverseitige Verdrahtung pro Pflanze ──────────
 // Sammelt ALLE verknüpften Inhalte (Ernten/Diagnosen/Foto-Diffs/Scans via fn_plant_dossier,
@@ -10627,13 +10730,130 @@ function _gsDoneAllDueAusfuehren(faellig) {
   setTimeout(renderMyPlants, 300);
 }
 
-// Alle fälligen zeigen (Scroll)
-function gsShowAllDue() {
-  var dueSection = document.getElementById('plants-due-section');
-  if (dueSection && dueSection.style.display !== 'none') {
-    dueSection.scrollIntoView({behavior:gsScrollBehavior(), block:'start'});
-  }
+// v33.110: hier stand gsShowAllDue (scrollte zur Liste im Reiter Wohnung). Die Kachel ruft jetzt gsHeuteOeffnen.
+
+// ═══ v33.110 · „HEUTE" — die Aufgaben an EINEM Ort ═══════════════════════════
+// Bis hierher stand die Aufgabenliste („📋 Aufgaben (52)") im Reiter Wohnung von
+// „Meine Pflanzen" — mit Garten-Pflanzungen darin, drei Tage weit gezählt, während
+// die Kachel darüber „33 heute fällig" sagte. Jetzt hat sie ihren eigenen Ort,
+// gruppiert nach überfällig · heute · diese Woche (oder nach Ort), und die Kachel
+// führt hierher. Keine eigene Rechnung: die Aufgaben kommen aus
+// gsKalenderEreignisse (KALENDER-V1: EINE Frage, EINE Funktion), abgehakt wird
+// über gsDueCardDone → gsQuickDone, verschoben über gsSnoozeTask.
+var GS_HEUTE_TAGE = 6;          // heute + 6 Tage = „diese Woche"
+var _gsHeuteSicht = 'zeit';     // 'zeit' | 'ort' — nur im Arbeitsspeicher, eine Ansicht, keine Einstellung
+function _gsHeuteOrt(e) {
+  var pf = (e && e.pflanze) || {};
+  if (pf.liste === 'myPlants') return { schl: 'wohnung', text: _gsSatz('Wohnung'), emoji: '🏠' };
+  var g = null;
+  try { if (e.garten_id && typeof gardens !== 'undefined' && Array.isArray(gardens)) g = gardens.find(function (x) { return x && x.id === e.garten_id; }) || null; } catch (_) {}
+  return { schl: 'garten:' + (g ? g.id : '?'), text: g && g.name ? String(g.name) : _gsSatz('Garten'), emoji: '🌳' };
 }
+// Die Rechnung hinter der Anzeige — rein, damit ein Prüfstand sie ohne Bildschirm lesen kann.
+function gsHeuteGruppen() {
+  var g = { ueberfaellig: [], heute: [], woche: [], pflanzen: 0 };
+  try {
+    try { if (typeof gsGetDueTasks === 'function') gsGetDueTasks(); } catch (_) {}   // rüstet Garten-Pflanzungen nach (dieselbe Stelle wie überall)
+    g.pflanzen = (typeof gsPflanzenZahl === 'function') ? gsPflanzenZahl() : 0;
+    var h = gsHeuteTag();
+    (gsKalenderEreignisse(h, _gsKalTagPlus(h, GS_HEUTE_TAGE)) || []).forEach(function (e) {
+      if (!e || e.art !== 'aufgabe') return;
+      var d = (typeof e.faellig_seit === 'number') ? e.faellig_seit : 0;
+      (d < 0 ? g.ueberfaellig : d === 0 ? g.heute : g.woche).push(e);
+    });
+    g.ueberfaellig.sort(function (a, b) { return a.faellig_seit - b.faellig_seit; });
+    g.woche.sort(function (a, b) { return a.faellig_seit - b.faellig_seit; });
+  } catch (_) {}
+  return g;
+}
+window.gsHeuteGruppen = gsHeuteGruppen;
+function _gsHeuteWann(d) {
+  if (d < -1) return '<span class="urgent">' + escHtml(_gsSatz('seit {1} Tagen überfällig', -d)) + '</span>';
+  if (d === -1) return '<span class="urgent">' + escHtml(_gsSatz('seit 1 Tag überfällig')) + '</span>';
+  if (d === 0) return '<span class="urgent">' + escHtml(_gsSatz('heute')) + '</span>';
+  if (d === 1) return escHtml(_gsSatz('morgen'));
+  return escHtml(_gsSatz('in {1} Tagen', d));
+}
+function _gsHeuteKarte(e) {
+  var pf = e.pflanze || {}, f = (typeof _gsPflanzeFinden === 'function') ? _gsPflanzeFinden(pf.id) : null, p = f && f.p;
+  if (!p) return '';
+  var def = _gsNachschlag(TASK_DEFS, e.key, null) || { icon: '', name: e.key };
+  var ort = _gsHeuteOrt(e), d = e.faellig_seit || 0;
+  var hinweis = (Array.isArray(e.hinweise) ? e.hinweise : []).filter(function (x) { return x && x.zustand === 'verletzt' && x.text; })
+    .map(function (x) { return '<div class="gs-heute-hinweis">ℹ️ ' + escHtml(x.text) + '</div>'; }).join('');
+  return '<div class="due-card' + (d <= 0 ? '' : ' soon') + '" data-duetask="' + escHtml(p.id) + '|' + escHtml(e.key) + '">' +
+    '<button type="button" class="due-card-check" aria-label="' + escHtml(_gsSatz('{1}: {2} erledigt', p.name || '', def.name || e.key)) + '" onclick="gsDueCardDone(this,\'' + _gsOcStr(p.id) + '\',\'' + _gsOcStr(e.key) + '\')">✓</button>' +
+    '<div class="due-card-info">' +
+      '<div class="due-card-name">' + _gsEmoji(p.emoji, '🌿') + ' ' + escHtml(p.name || '') + '</div>' +
+      '<div class="due-card-task">' + _gsEmoji(def.icon, '') + ' ' + escHtml(def.name || e.key) + ' · ' + _gsHeuteWann(d) +
+        (_gsHeuteSicht === 'ort' ? '' : ' · ' + ort.emoji + ' ' + escHtml(ort.text)) + '</div>' +
+      hinweis +
+    '</div>' +
+    (d <= 0 ? '<button type="button" class="due-card-btn" title="' + escHtml(_gsSatz('Um einen Tag verschieben')) + '" aria-label="' + escHtml(_gsSatz('Um einen Tag verschieben')) + '" onclick="gsSnoozeTask(\'' + _gsOcStr(p.id) + '\',\'' + _gsOcStr(e.key) + '\',1)" style="background:transparent;border:1.5px solid var(--border);color:var(--muted);padding:7px 9px;">⏰</button>' : '') +
+  '</div>';
+}
+function _gsHeuteGruppeHtml(schl, titel, liste) {
+  if (!liste.length) return '';
+  return '<section class="gs-heute-gruppe" data-gruppe="' + escHtml(schl) + '">' +
+    '<h3 class="gs-heute-gruppe-kopf">' + escHtml(titel) + ' <span class="gs-heute-n">' + liste.length + '</span></h3>' +
+    '<div class="gs-heute-liste">' + liste.map(_gsHeuteKarte).join('') + '</div></section>';
+}
+function gsHeuteRender() {
+  var box = document.getElementById('gs-heute');
+  if (!box) return;
+  var m = document.getElementById('gs-nl-modal');
+  if (m && !m.classList.contains('open')) return;   // das Fenster ist zu — nichts zu zeichnen
+  var g = gsHeuteGruppen(), faellig = g.ueberfaellig.length + g.heute.length, alle = faellig + g.woche.length;
+  var kopf = '<div class="gs-heute-kopf">' +
+      '<h2 class="gs-heute-titel">📋 ' + escHtml(_gsSatz('Heute')) + '</h2>' +
+      '<div class="gs-heute-zahl" data-faellig="' + faellig + '" data-woche="' + g.woche.length + '">' +
+        escHtml(faellig === 1 ? _gsSatz('1 Aufgabe fällig') : _gsSatz('{1} Aufgaben fällig', faellig)) +
+        (g.woche.length ? ' · ' + escHtml(_gsSatz('{1} weitere diese Woche', g.woche.length)) : '') + '</div>' +
+    '</div>' +
+    '<div class="gs-heute-leiste">' +
+      '<div class="gs-heute-sicht" role="group" aria-label="' + escHtml(_gsSatz('Sortieren')) + '">' +
+        '<button type="button" aria-pressed="' + (_gsHeuteSicht === 'zeit') + '" onclick="gsHeuteSicht(\'zeit\')">' + escHtml(_gsSatz('Nach Zeit')) + '</button>' +
+        '<button type="button" aria-pressed="' + (_gsHeuteSicht === 'ort') + '" onclick="gsHeuteSicht(\'ort\')">' + escHtml(_gsSatz('Nach Ort')) + '</button>' +
+      '</div>' +
+      '<button type="button" class="gs-heute-knopf" onclick="closeModal(\'gs-nl-modal\');gsKalenderOeffnen()" aria-label="' + escHtml(_gsSatz('Kalender öffnen')) + '">📅</button>' +
+      '<button type="button" class="gs-heute-knopf" onclick="closeModal(\'gs-nl-modal\');if(typeof gsOpenNotifCenter===\'function\')gsOpenNotifCenter(\'done\')" aria-label="' + escHtml(_gsSatz('Erledigte Aufgaben ansehen')) + '">🕘</button>' +
+    '</div>';
+  var rumpf;
+  if (!g.pflanzen) {
+    rumpf = '<div class="gs-heute-leer"><b>' + escHtml(_gsSatz('Noch keine Pflanze')) + '</b><br>' + escHtml(_gsSatz('Lege eine an — danach steht hier, was ansteht.')) + '</div>' +
+      '<button type="button" class="gs-heute-alle" onclick="closeModal(\'gs-nl-modal\');if(typeof switchTab===\'function\')switchTab(\'favs\');if(typeof openAddPlant===\'function\')setTimeout(openAddPlant,300)">＋ ' + escHtml(_gsSatz('Pflanze hinzufügen')) + '</button>';
+  } else if (!alle) {
+    rumpf = '<div class="gs-heute-leer">✅ <b>' + escHtml(_gsSatz('Alles versorgt')) + '</b><br>' + escHtml(_gsSatz('Diese Woche steht keine Pflege an.')) + '</div>';
+  } else if (_gsHeuteSicht === 'ort') {
+    var orte = {}, reihe = [];
+    g.ueberfaellig.concat(g.heute, g.woche).forEach(function (e) {
+      var o = _gsHeuteOrt(e);
+      if (!orte[o.schl]) { orte[o.schl] = { o: o, l: [] }; reihe.push(o.schl); }
+      orte[o.schl].l.push(e);
+    });
+    rumpf = reihe.map(function (s) { var x = orte[s]; return _gsHeuteGruppeHtml(s, x.o.emoji + ' ' + x.o.text, x.l); }).join('');
+  } else {
+    rumpf = _gsHeuteGruppeHtml('ueberfaellig', '⚠️ ' + _gsSatz('Überfällig'), g.ueberfaellig) +
+      _gsHeuteGruppeHtml('heute', '📌 ' + _gsSatz('Heute'), g.heute) +
+      _gsHeuteGruppeHtml('woche', '🗓️ ' + _gsSatz('Diese Woche'), g.woche);
+    if (!faellig) rumpf = '<div class="gs-heute-leer">✅ ' + escHtml(_gsSatz('Heute ist nichts fällig.')) + '</div>' + rumpf;
+  }
+  var fuss = faellig ? '<button type="button" class="gs-heute-alle" onclick="gsDoneAllDue()">' + escHtml(_gsSatz('Alle fälligen als erledigt eintragen')) + ' ✓</button>' : '';
+  var push = ''; try { if (faellig && typeof _gsPushPromptHtml === 'function') push = _gsPushPromptHtml(); } catch (_) {}
+  box.innerHTML = kopf + push + rumpf + fuss;
+}
+window.gsHeuteRender = gsHeuteRender;
+function gsHeuteSicht(sicht) {
+  _gsHeuteSicht = (sicht === 'ort') ? 'ort' : 'zeit';
+  try { if (typeof gsHaptic === 'function') gsHaptic('tap'); } catch (_) {}
+  gsHeuteRender();
+}
+window.gsHeuteSicht = gsHeuteSicht;
+function gsHeuteOeffnen() {
+  _gsNlOpen('<div id="gs-heute" class="gs-heute"></div>');
+  gsHeuteRender();
+}
+window.gsHeuteOeffnen = gsHeuteOeffnen;
 
 // Pflanzen filtern
 // v26.57: Suche erweitert um Latin-Name + Diary-Notes (statt nur Name+Nick)
@@ -32413,7 +32633,7 @@ window.gsRenderDayPlan = function(){
   var _heute = tasks.filter(function (t) { return (t.days || 0) <= 0; }).length;
   el.innerHTML = head(_heute, tasks.length - _heute) +
     '<div class="gs-dp-card">' + rows +
-      '<button type="button" class="gs-dp-all" onclick="if(typeof switchTab===\'function\')switchTab(\'favs\')">' +
+      '<button type="button" class="gs-dp-all" onclick="if(typeof gsHeuteOeffnen===\'function\')gsHeuteOeffnen()">' +
         '<span>Alle Aufgaben anzeigen</span><span aria-hidden="true">→</span></button>' +
     '</div>' +
     _gsDayPlanArten(esc) + _gsDayPlanSync(esc) + _gsDayPlanKalender(esc) + _gsDayPlanWoche(esc) + _gsDayPlanPlanJahr(esc);   // v33.19 · v33.40
@@ -41777,27 +41997,16 @@ function renderMyPlants() {
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
   try { _gsRefreshPushSubState(); } catch(_){}
 
-  // v30.76: Stats + flache "Heute fällig"-Liste über ALLE aktiven Aufgaben (vorher nur die dringendste pro Pflanze
-  // → zweite überfällige Aufgabe derselben Pflanze blieb versteckt). Sortiert nach Dringlichkeit.
-  var allDue = [];   // {plant, key, days}
-  var okCount = 0;
-  // v32.47: Garten-Pflanzungen zaehlen mit — „Aufgaben" ist keine Frage des Reiters
-  var _alleMitAufgaben = myPlants.slice();
-  try { if (typeof plantings !== 'undefined' && Array.isArray(plantings)) { _gsPflanzungenNachruesten(); _alleMitAufgaben = _alleMitAufgaben.concat(plantings); } } catch(_){}
-  _alleMitAufgaben.forEach(function(p) {
-    if (!p) return;
-    var anyDue = false;
-    if (p.tasks) {
-      Object.keys(p.tasks).forEach(function(k){
-        var t = p.tasks[k];
-        if (!t || !t.active || !TASK_DEFS[k]) return;
-        var d = getDaysUntilDue(t.lastDone, t.intervalDays, t.snoozedUntil, t.vorgezogenAuf);
-        if (d <= 2) { allDue.push({ plant:p, key:k, days:d }); anyDue = true; }
-      });
-    }
-    if (!anyDue) okCount++;
-  });
-  allDue.sort(function(a,b){ return a.days - b.days; });
+  // v30.76/v32.47: Zahlen über BEIDE Listen. v33.110: aus gsGetDueTasks (der einen
+  // Rechnung, d <= 2) statt aus einer eigenen Schleife mit getDaysUntilDue — die
+  // Aufgabenliste selbst steht seit v33.110 in „Heute" (gsHeuteOeffnen).
+  var _alleMitAufgaben = [];
+  try { if (typeof myPlants !== 'undefined' && Array.isArray(myPlants)) _alleMitAufgaben = _alleMitAufgaben.concat(myPlants); } catch(_){}
+  try { if (typeof plantings !== 'undefined' && Array.isArray(plantings)) _alleMitAufgaben = _alleMitAufgaben.concat(plantings); } catch(_){}
+  var allDue = (typeof gsGetDueTasks === 'function') ? (gsGetDueTasks() || []) : [];   // {plant, key, days, def}
+  var _mitAufgabe = {};
+  allDue.forEach(function(x){ if (x && x.plant) _mitAufgabe[x.plant.id] = true; });
+  var okCount = _alleMitAufgaben.filter(function(p){ return p && !_mitAufgabe[p.id]; }).length;
   var overdueCount = allDue.filter(function(x){ return x.days <= 0; }).length;
   var soonCount = allDue.length - overdueCount;
 
@@ -41815,14 +42024,13 @@ function renderMyPlants() {
   // ueberfaellig, die zehnte in ZWEI Tagen — waehrend der Notizzettel auf
   // DEMSELBEN Bildschirm 9 zeigte. Dieselbe Klasse wie v32.85 (Startkarte)
   // und v32.70 (Menue-Zahlen): eine Zahl muss wahr sein fuer das, was sie
-  // benennt. Die bald faelligen bleiben sichtbar — in der Liste darunter mit
-  // ihrem eigenen Tag, in der Ueberschrift „Aufgaben (N)" und hier im
-  // Vorlese-Text.
+  // benennt. Die bald faelligen bleiben sichtbar — in „Heute" (gsHeuteOeffnen,
+  // seit v33.110) mit ihrem eigenen Tag und hier im Vorlese-Text.
   if (dueEl) dueEl.textContent = overdueCount;
   if (dueBoxAria) {
     dueBoxAria.setAttribute('aria-label', overdueCount + ' heute fällig'
       + (soonCount ? ', ' + soonCount + ' in den nächsten Tagen' : '')
-      + '. Antippen zeigt alle.');
+      + '. ' + _gsSatz('Antippen öffnet „Heute“.'));
   }
   if (okEl) okEl.textContent = okCount;
   // v26.90: Sub-Tab-Badge-Counts mitziehen
@@ -41834,43 +42042,9 @@ function renderMyPlants() {
     ? 'rgba(244,67,54,.3)' : (soonCount > 0)
     ? 'rgba(255,152,0,.25)' : 'rgba(255,255,255,.15)';
 
-  // "Heute fällig" Section — flache Liste, je Aufgabe ✓ Erledigt + ⏰ Snooze
-  var dueSection = document.getElementById('plants-due-section');
-  var dueList    = document.getElementById('plants-due-list');
-  if (dueSection && dueList) {
-    // v30.81: To-do-Look — Abhak-Kreis links (haptisch, mit Häkchen-Animation),
-    // präzise Fälligkeit ("Seit N Tagen überfällig" statt pauschal "Jetzt fällig!").
-    if (allDue.length > 0) {
-      var heading = document.getElementById('plants-due-heading');
-      if (heading) heading.textContent = '📋 ' + _t('tasks_heading','Aufgaben') + ' (' + allDue.length + ')';
-      dueSection.style.display = 'block';
-      dueList.innerHTML = _gsPushPromptHtml() + allDue.map(function(item) {
-        var p = item.plant, k = item.key, isDue = item.days <= 0;
-        var def = TASK_DEFS[k] || { icon:'', name:k };
-        var when;
-        if (item.days < 0) when = '<span class="urgent">' + _t('due_since_prefix','Seit') + ' ' + (-item.days) + ' ' + (item.days === -1 ? _t('day_unit','Tag') : _t('days_unit','Tagen')) + ' ' + _t('due_overdue','überfällig') + '</span>';
-        else if (item.days === 0) when = '<span class="urgent">' + _t('due_today','Heute fällig') + '</span>';
-        else if (item.days === 1) when = _t('due_tomorrow','Morgen fällig');
-        else when = _t('due_in','In') + ' ' + item.days + ' ' + _t('days_unit','Tagen');
-        return '<div class="due-card' + (isDue?'':' soon') + '" data-duetask="' + escHtml(p.id) + '|' + escHtml(k) + '">' +
-          '<button type="button" class="due-card-check" aria-label="' + _t('btn_done_aria','Erledigt') + '" onclick="gsDueCardDone(this,\''+_gsOcStr(p.id)+'\',\''+_gsOcStr(k)+'\')">✓</button>' +
-          '<div class="due-card-info" style="cursor:pointer;" onclick="gsDueCardDone(this.parentElement.querySelector(\'.due-card-check\'),\''+_gsOcStr(p.id)+'\',\''+_gsOcStr(k)+'\')">' +
-            '<div class="due-card-name">' + _gsEmoji(p.emoji, '🌿') + ' ' + escHtml(p.name) + '</div>' +
-            '<div class="due-card-task">' + (def.icon||'') + ' ' + escHtml(def.name||k) + ' · ' + when + '</div>' +
-          '</div>' +
-          '<button class="due-card-btn" title="' + _t('btn_snooze','Verschieben') + '" onclick="event.stopPropagation();gsSnoozeTask(\''+_gsOcStr(p.id)+'\',\''+_gsOcStr(k)+'\',1)" style="background:transparent;border:1.5px solid var(--border);color:var(--muted);padding:7px 9px;">⏰</button>' +
-        '</div>';
-      }).join('');
-    } else if (_alleMitAufgaben.length > 0) {   // v32.50: auch bei nur Garten-Pflanzungen
-      // v30.76: schöner "alles erledigt"-Zustand statt die Sektion ganz auszublenden
-      var heading2 = document.getElementById('plants-due-heading');
-      if (heading2) heading2.textContent = '📋 ' + _t('tasks_heading','Aufgaben');
-      dueSection.style.display = 'block';
-      dueList.innerHTML = '<div style="text-align:center;padding:16px 12px;color:var(--g-dark);font-weight:700;font-size:var(--fs-md);background:rgba(46,125,50,.07);border-radius:var(--r-md);">✅ ' + _t('tasks_all_done','Alles erledigt für heute') + ' 🎉</div>';
-    } else {
-      dueSection.style.display = 'none';
-    }
-  }
+  // v33.110: die flache Aufgabenliste („📋 Aufgaben (N)") stand hier. Sie steht jetzt in
+  // „Heute" (gsHeuteRender) — ist das Fenster offen, zieht es mit.
+  try { if (typeof gsHeuteRender === 'function') gsHeuteRender(); } catch(_){}
 
   // Benachrichtigung — v30.81: Token-Farben (Dark-Mode-fähig) statt hardcoded Hex
   var nb = document.getElementById('mp-notif-banner');
@@ -42061,9 +42235,14 @@ function togglePlantCard(id){
   const expand = document.getElementById('expand-' + id);
   const chev   = document.getElementById('chev-' + id);
   if(!expand) return;
-  const open = expand.style.display !== 'none';
+  // v33.111: „offen" ist, was gerade sichtbar ist — nicht `!== 'none'` (der Ausgangszustand
+  // kommt aus dem CSS, das Inline-Feld ist dann leer). Und der Zustand wird gemerkt, damit
+  // die Karte nach einem Neuzeichnen (Abhaken im Profil) offen bleibt.
+  const open = getComputedStyle(expand).display !== 'none';
   expand.style.display = open ? 'none' : 'block';
   if(chev) chev.classList.toggle('open', !open);
+  try { var _pid = (expand.closest('.plant-card') || {}).querySelector ? expand.closest('.plant-card').querySelector('[data-action="toggle"]').getAttribute('data-id') : null;
+        if (_pid) { if (open) delete _gsProfilOffen[_pid]; else _gsProfilOffen[_pid] = true; } } catch(_){}
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -82037,6 +82216,30 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.111', date: '08.12.2026',
+      headline: 'Pflanzenprofil: Pflege, Verlauf, Standort, Notizen und Fotos auf einen Blick',
+      summary: 'Die aufgeklappte Pflanzenkarte in „Meine Pflanzen“ hat fünf Abschnitte. Pflege zeigt alle eingestellten Aufgaben mit ihrem Tag, jede lässt sich direkt abhaken oder um einen Tag verschieben. Verlauf zeigt die letzten Einträge des Pflegeverlaufs, Standort den Ort, das Licht und die Messgeräte an der Pflanze, Notizen das Notizfeld und Fotos das Profilfoto und die Fotos aus dem Verlauf. Nur Anzeige und Bedienung: es wird nichts Neues gespeichert, abgehakt wird über denselben Weg wie überall. Nach dem Abhaken bleibt die Karte offen, im gewählten Abschnitt.',
+      user_summary: 'Die Pflanzenkarte zeigt jetzt Pflege, Verlauf, Standort, Notizen und Fotos in eigenen Abschnitten.',
+      user_items: [
+        {emoji:'🌱', bold:'Pflege:', text:' alle Aufgaben der Pflanze mit ihrem Tag, direkt abhaken oder verschieben.'},
+        {emoji:'📓', bold:'Verlauf:', text:' die letzten Einträge aus dem Pflegeverlauf, das ganze Tagebuch einen Tipp weiter.'},
+        {emoji:'📍', bold:'Standort und Notizen:', text:' Ort, Licht, Messgeräte und deine Notiz zur Pflanze.'},
+        {emoji:'📸', bold:'Fotos:', text:' das Profilfoto und die Fotos aus dem Verlauf; ein Tipp vergrössert.'},
+      ]
+  },
+  {
+    v: 'v33.110', date: '08.12.2026',
+      headline: '„Heute“: alle Pflege-Aufgaben an einem Ort — überfällig, heute, diese Woche',
+      summary: 'Die Aufgabenliste stand im Reiter Wohnung von „Meine Pflanzen“, mit den Garten-Pflanzungen darin und drei Tage weit gezählt („Aufgaben (52)“), während die Kachel darüber „33 heute fällig“ sagte. Jetzt hat sie einen eigenen Ort: „Heute“, gruppiert nach überfällig, heute und diese Woche, auf Wunsch nach Ort (Wohnung oder Garten). Die Kachel „Heute fällig“ und „Alle Aufgaben anzeigen“ auf der Startseite führen dorthin, und „Heute“ nennt dieselbe Zahl wie die Kachel. Die Aufgaben kommen aus derselben Rechnung wie der Kalender; abgehakt wird wie bisher. Der Reiter Wohnung zeigt nur noch Pflanzen, Suche und ihren Zustand.',
+      user_summary: 'Alle Pflege-Aufgaben stehen jetzt unter „Heute“ — sortiert nach überfällig, heute und diese Woche.',
+      user_items: [
+        {emoji:'📋', bold:'„Heute“:', text:' tippe auf „Heute fällig“ in „Meine Pflanzen“ oder auf der Startseite auf „Alle Aufgaben anzeigen“. Dort stehen die Aufgaben nach überfällig, heute und diese Woche.'},
+        {emoji:'📍', bold:'Nach Ort:', text:' auf Wunsch nach Wohnung und Garten sortiert.'},
+        {emoji:'🔢', bold:'Eine Zahl:', text:' „Heute fällig“ und „Heute“ zählen dasselbe. Was erst in den nächsten Tagen ansteht, steht getrennt darunter.'},
+        {emoji:'🏠', bold:'Aufgeräumt:', text:' der Reiter Wohnung zeigt nur noch deine Pflanzen, die Suche und ihren Zustand.'},
+      ]
+  },
+  {
     v: 'v33.99', date: '08.12.2026',
       headline: 'Arten aus deinen Scans bleiben in der Artenliste — mit dem Vermerk „nicht geprüft“',
       summary: 'Hauptfunktionen S2. Eine Art, die der Scanner gespeichert hat (sicher erkannt oder als Steckbrief der KI), stand bisher nur bis zum Neuladen in der Artenliste. Jetzt lädt die App sie bei jedem Start wieder, und die Suche findet sie über den deutschen und den lateinischen Namen. Überall steht „❔ nicht geprüft“ statt einer Giftstufe: nie „ungiftig“, nie „essbar“; eine Warnung der KI bleibt sichtbar. Die Arten gehören dem Konto, das sie gescannt hat, und stehen nach dem Abmelden nicht mehr in der Liste. Quiz und Üben fragen nur nach Arten der Artenliste mit einer Giftstufe, und der Scanner zählt eine eigene Art nicht als Eintrag der Liste.',
@@ -82252,26 +82455,6 @@ window.GS_RELEASES = [
         {emoji:'🪴', bold:'Kein Fehlalarm bei Pflegetipps:', text:' „kann bedenkenlos im Garten bleiben“ ist kein Essenstipp.'},
       ]
   },
-  {
-    v: 'v33.81', date: '24.11.2026',
-      headline: 'Lina warnt bei giftigen Pflanzen auch in Sätzen mit „aber“ und „und“ — und nicht mehr bei „Geniess den Garten“',
-      summary: 'Lina 12. Die Gift-Gegenprobe liest zusammen, was ein Satz an „aber“ oder „und“ trennt: „Die Herbstzeitlose ist aber ebenfalls essbar.“ und „Herbstzeitlose und Bärlauch sind essbar.“ warnen jetzt. Auch die Rote Rosskastanie warnt; ein Wort auf „-nie“ galt vorher als Verneinung. Still bleibt Lina bei Sätzen, die gar nichts zum Essen zusagen: „Verzehr unbedingt vermeiden.“, „Geniess den Garten, die Narzissen blühen!“ und „Der Kerbel ist essbar, der Gefleckte Schierling giftig.“ Gemessen über alle Namen der Artenliste: Was vorher gewarnt hat, warnt weiter, ausser in diesen drei benannten Fällen.',
-      user_summary: 'Lina warnt bei giftigen Pflanzen zuverlässiger — und seltener, wo gar nicht vom Essen die Rede ist.',
-      user_items: [
-        {emoji:'🌿', bold:'Lina warnt auch in langen Sätzen:', text:' etwa bei „Herbstzeitlose und Bärlauch sind essbar.“'},
-        {emoji:'🌸', bold:'Kein Fehlalarm bei Gartentipps:', text:' „Geniess den Garten“ ist kein Essenstipp.'},
-      ]
-  },
-  {
-    v: 'v33.80', date: '24.11.2026',
-      headline: 'Pflanze anlegen: „grüner tä…“ schlägt nicht mehr den Grünen Knollenblätterpilz vor',
-      summary: 'Suche 12. Bei mehreren Wörtern zählt ein Stück unter vier Zeichen nur noch am Wortanfang. Vorher schlug „grüner tä“ (wer den Grünen Täubling anlegt) den tödlich giftigen Grünen Knollenblätterpilz vor, weil „ta“ mitten in seinem lateinischen Namen steht, und „lila lac“ den giftigen Lila Risspilz statt nur den Lila Lacktrichterling. Gemessen über alle Namen der Artenliste aus mehreren Wörtern, getippt wie von Hand: jede Art bleibt bei ihren eigenen Tipp-Schritten vorgeschlagen, falsche Vorschläge mitten aus einem Wort fallen weg. Dazu nehmen Linas Garten-Zeile, das Tagebuch und der Tagesplan aus ihren festen Tabellen nur noch echte Einträge: ein Garten mit einem unsinnigen Lichtwert zeigte vorher Programmtext.',
-      user_summary: 'Die Vorschläge beim Anlegen einer Pflanze passen genauer zu dem, was du tippst.',
-      user_items: [
-        {emoji:'🔎', bold:'Passendere Vorschläge:', text:' wer „grüner tä…“ tippt, bekommt den Grünen Täubling, nicht mehr den giftigen Grünen Knollenblätterpilz dazwischen.'},
-        {emoji:'🌿', bold:'Lina kennt deine Gärten genauer:', text:' Licht und Boden eines Gartens kommen nur als echte Angabe bei ihr an.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -82482,7 +82665,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.99';
+var GS_VERSION = 'v33.111';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -104020,6 +104203,50 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
 .due-card-name { font-size: var(--fs-md); font-weight: 800; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .due-card-task { font-size: var(--fs-sm); color: var(--muted); margin-top: 1px; }
 .due-card-task .urgent { color: var(--c-danger, #c62828); font-weight: 800; }
+/* v33.111: Pflanzenprofil (Scheibe A) — fünf Abschnitte in der aufgeklappten Karte */
+.gs-prof-tabs { display: flex; gap: 4px; margin: 0 0 10px; }
+.gs-prof-tab { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 2px; border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: var(--fs-xs); font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.15; overflow-wrap: anywhere; }
+.gs-prof-tab > span { font-size: var(--fs-md); }
+.gs-prof-tab[aria-selected="true"] { border-color: var(--g-main); background: var(--g-bg); color: var(--g-dark); }
+.gs-prof-reihe { display: flex; gap: 7px; margin-bottom: 8px; flex-wrap: wrap; }
+.gs-prof-knopf { flex: 1; min-height: 40px; padding: 9px; background: var(--surface2); border: 1.5px solid var(--border); border-radius: var(--r-md); font-size: var(--fs-sm); font-weight: 700; color: var(--text); cursor: pointer; font-family: inherit; }
+.gs-prof-aufgaben { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.gs-prof-aufgabe { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); }
+.gs-prof-aufgabe-name { flex: 1; min-width: 0; font-size: var(--fs-sm); font-weight: 700; color: var(--text); }
+.gs-prof-aufgabe-tag { font-size: var(--fs-xs); font-weight: 800; color: var(--muted); white-space: nowrap; }
+.gs-prof-aufgabe-tag.overdue { color: var(--c-danger-d); }
+.gs-prof-aufgabe-tag.soon { color: var(--c-warn-d); }
+.gs-prof-mini { min-width: 36px; min-height: 36px; border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-size: var(--fs-md); font-weight: 800; cursor: pointer; font-family: inherit; }
+.gs-prof-erledigt { border-color: var(--g-light); color: var(--g-dark); background: var(--g-bg); }
+.gs-prof-leer { font-size: var(--fs-sm); color: var(--muted); padding: 6px 2px 10px; }
+.gs-prof-verlauf { list-style: none; margin: 0 0 8px; padding: 0; }
+.gs-prof-verlauf li { padding: 6px 0; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); color: var(--text); }
+.gs-prof-v-tag { color: var(--muted); font-weight: 700; }
+.gs-prof-v-titel { font-weight: 700; }
+.gs-prof-v-notiz { color: var(--text2); margin-top: 2px; white-space: pre-wrap; }
+.gs-prof-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0 0 10px; font-size: var(--fs-sm); }
+.gs-prof-dl dt { color: var(--muted); font-weight: 700; }
+.gs-prof-dl dd { margin: 0; color: var(--text); }
+.gs-prof-notiz { white-space: pre-wrap; font-size: var(--fs-sm); color: var(--text); line-height: 1.55; background: var(--surface2); border-radius: var(--r-md); padding: 10px 12px; margin-bottom: 8px; }
+.gs-prof-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.gs-prof-fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); cursor: zoom-in; background: var(--surface2); }
+.gs-prof-fuss { border-top: 1px solid var(--border); padding-top: 8px; margin: 2px 0 0; }
+/* v33.110: „Heute" (gsHeuteOeffnen) — die Aufgaben an einem Ort */
+.gs-heute-kopf { padding-right: 34px; margin-bottom: 8px; }
+.gs-heute-titel { font-family: inherit; font-size: var(--fs-xl); font-weight: 900; color: var(--text); margin: 0 0 2px; }
+.gs-heute-zahl { font-size: var(--fs-sm); color: var(--muted); font-weight: 700; }
+.gs-heute-leiste { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px; }
+.gs-heute-sicht { display: flex; flex: 1; gap: 4px; }
+.gs-heute-sicht button { flex: 1; min-height: 36px; padding: 6px 8px; border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: var(--fs-sm); font-family: inherit; cursor: pointer; }
+.gs-heute-sicht button[aria-pressed="true"] { border-color: var(--g-main); background: var(--g-bg); color: var(--g-dark); }
+.gs-heute-knopf { min-width: 40px; min-height: 36px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: var(--fs-md); cursor: pointer; font-family: inherit; }
+.gs-heute-gruppe { margin-bottom: 12px; }
+.gs-heute-gruppe-kopf { font-family: inherit; font-size: var(--fs-sm); font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: .4px; margin: 0 0 6px; }
+.gs-heute-n { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: var(--r-sm); background: var(--surface2); color: var(--text); text-align: center; }
+.gs-heute-liste { display: flex; flex-direction: column; gap: 6px; }
+.gs-heute-hinweis { font-size: var(--fs-xs); color: var(--text2); margin-top: 2px; }
+.gs-heute-leer { text-align: center; padding: 16px 12px; color: var(--text); font-size: var(--fs-md); background: var(--surface2); border-radius: var(--r-md); margin-bottom: 10px; line-height: 1.5; }
+.gs-heute-alle { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 10px; border-radius: var(--r-md); border: 1px solid var(--g-light); background: var(--g-bg); color: var(--g-dark); font-weight: 800; font-size: var(--fs-md); cursor: pointer; font-family: inherit; }
 .due-card-btn {
   padding: 7px 14px;
   border-radius: var(--r-md);

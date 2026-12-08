@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-08-cdcb",
+  "art": "frage",
+  "datum": "2026-12-08",
+  "zeit": "17:03:57",
+  "von": "sitzung/ccr-ec8bbd66-mc9h8r",
+  "stand": "v33.99",
+  "titel": "Pflanzen-Meldungen aus Sensor-Regeln (Scheibe B) und je Pflanze ein Push (Scheibe C): baut das #376 (Pflanzen-Stimme) oder dieser Zweig — und wer legt Wortlaut und Zustellung fest?",
+  "an": "fernando",
+  "haengt_daran": "Auftrag 'Pflanzenprofile erweitern' Scheiben B und C: #376 (claude/plant-sensor-warnings-wb7mc5) zeigt schon Sätze aus Sicht der Pflanze aus gsRegelnPruefen (gsPflanzenStimmeLage, _gsStimmeSatz, 'Ich habe zu wenig Wasser. Bitte giess mich.'); eine zweite Fassung wäre eine zweite Rechnung. Dieser Zweig (ccr-ec8bbd66-mc9h8r) hat B deshalb NICHT gebaut. Für C offen: Wortlaut je Ereignis, Zustellung lokal (gsNotif.showKategorie) oder Server-Push, Kategorie je Pflanze+Ereignis, Cooldown 1×/Tag, nur bei Bedarf."
+}

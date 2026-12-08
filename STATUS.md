@@ -12,6 +12,62 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-08 Pflanzenprofil A - v33.111: die aufgeklappte Pflanzenkarte in fünf Abschnitten
+
+**Auftrag** (Fernando, über die aufrufende Sitzung): „Pflanzenprofile erweitern“, Scheibe A — Abschnitte (Pflege, Verlauf,
+Standort, Notizen, Fotos), mehr Aktionen direkt am Profil; nur Anzeige und Bedienung, keine neue Datenhaltung, keine Sensorik.
+**Nummer v33.111 ist ein Platzhalter** wie v33.110 darunter.
+
+**Gebaut:** `_gsProfilHtml(p, …)` in `gsNewPlantCard` (Abschnitte als `role="tablist"`/`tabpanel`, `gsProfilAbschnitt(btn, k)`).
+Pflege: Werte und ALLE aktiven Aufgaben mit `_gsTaskDays` → `getDueLabel`, ✓ über `gsQuickDone`, ⏰ über `gsSnoozeTask`, KI-Pflege,
+Diagnose, Aufgaben einstellen, Eintrag. Verlauf: die fünf neuesten `p.diary` (`_gsTbTitel`), Tagebuch, Dossier. Standort: Ort, Licht,
+Geräte aus `_gsPflanzeGeraete` (nur Namen — keine Regel, keine Aussage; die gehört zu #376), Messwerte, Bearbeiten. Notizen: `p.notes`
+als Text, bearbeitet über `editPlant`. Fotos: `p.photo` und Fotos aus dem Verlauf über `_gsFundFoto`, Tipp → `gsFotoAnsicht`.
+Offene Karte und gewählter Abschnitt nur im Arbeitsspeicher (`_gsProfilOffen`, `_gsProfilAbschnitt`) — nach dem Abhaken klappte
+die Karte bisher zu. `togglePlantCard` liest den berechneten Zustand. Unter dem Notizzettel 50 px Luft für die Knöpfe rechts.
+
+**Prüfstände:** `kalender_check` 60/0 (neu: „Pflanzenprofil“ — fünf Abschnitte, je einer sichtbar, Aufgaben-Tage aus derselben
+Rechnung, ✓ → `gsQuickDone`, Notiz als Text, Foto aus dem Verlauf, kein neuer Speicher-Schlüssel, Karte bleibt offen; Gegenprobe
+ohne `_gsProfilOffen` → rot); `sicherheit_check` 10_scan · 50_eigene_daten · 91_senken · 92_onclick 49/0 (die Ids in den Profil-Knöpfen gehen
+im Attribut selbst durch `_gsOcStr` — die Suche 92 war rot, solange sie in einer Variablen standen); nach dem Bump kalender, nutzersicht,
+render, robust, austausch, statik, escape Exit 0; davor auf dem vollen Stand dieselbe Liste wie unter v33.110, alle Exit 0; Kontrast der offenen Karte in beiden Modi von Hand
+gemessen (0 unter 4,5:1).
+
+**Offen:** brett:2026-12-08-cdcb
+**Nicht geprüft:** ein echtes Telefon; perf, offline, sync, apk nur in der CI; `contrast_check`/`touch_check` öffnen keine
+Pflanzenkarte von selbst (die offene Karte ist nur von Hand gemessen).
+
+### 2026-12-08 Heute - v33.110: die Aufgabenliste verlässt den Reiter Wohnung und steht unter „Heute“
+
+**Auftrag** (Fernando, über die aufrufende Sitzung): die Liste „AUFGABEN (52)“ mit Kalender-, Verlauf- und „Alle erledigt“-Knopf
+gehört nicht in den Reiter Wohnung; „33 heute fällig“ in der Kopfzeile passte nicht zu den 52 darunter. **Nummer v33.110 ist ein
+Platzhalter** — die Merge-Reihe (`docs/WARTESCHLANGE.md` auf `claude/quirky-ritchie-7fkc3f`) hat v33.100–v33.105 vergeben; die
+Nummer vergibt der Koordinator beim Einreihen (`node scripts/_bump.js --von v33.110 --nach v33.1NN`).
+
+**Gemessen vorher** (`d003c4b`): `renderMyPlants` rechnete die Fälligkeit selbst (`getDaysUntilDue` je Aufgabe, `d <= 2`). Die
+Kachel zählte `d <= 0`, die Überschrift `Aufgaben (N)` alle drei Tage, Garten-Pflanzungen eingeschlossen — zwei Zahlen für eine
+Frage auf einem Bildschirm (die Klasse aus v32.85/v32.87).
+
+**Gebaut:**
+- `gsHeuteOeffnen()` / `gsHeuteRender()` / `gsHeuteGruppen()`: ein Fenster „Heute“ (über `_gsNlOpen`, damit `wiring_check` und
+  `contrast_check` es von selbst öffnen). Die Aufgaben kommen aus `gsKalenderEreignisse(heute, heute+6)` (`art: 'aufgabe'`),
+  gruppiert nach `faellig_seit` < 0 · = 0 · > 0, oder nach Ort (Wohnung bzw. Name des Gartens). Abhaken über `gsDueCardDone` →
+  `gsQuickDone`, verschieben über `gsSnoozeTask`, „Alle fälligen als erledigt eintragen“ über `gsDoneAllDue`. Hinweise des
+  Prüfwerks (`verletzt`, z. B. Regen) stehen unter der Aufgabe. Zwei Leerzustände (keine Pflanze · nichts in dieser Woche).
+- `renderMyPlants` zählt aus `gsGetDueTasks()` statt aus einer eigenen Schleife; der Block `#plants-due-section` ist aus dem Reiter
+  Wohnung entfernt. Die Kachel „Heute fällig“, „Alle Aufgaben anzeigen“ (Startseite) und die Aufgaben-Zeilen der Garten-Übersicht
+  öffnen „Heute“. `gsShowAllDue` (scrollte zur alten Liste) ist weg.
+- Der Notizzettel im Reiter Wohnung bleibt unverändert (eigener Wunsch aus v30.85) — Idee dazu: brett:2026-12-08-edb5.
+
+**Prüfstände:** `kalender_check` 59/0 (neu: „Heute“ · Gruppen, Kachel = „Heute“ = `gsGetDueTasks`, nach Ort, Haken über den echten
+Knopf, Leerzustände; Gegenprobe „überfällig in heute gezählt“ → rot; „Zugänge“, „Kopfzahlen“ und „HEUTE FÄLLIG“ lesen jetzt „Heute“);
+`sicherheit_check` 10_scan · 91_senken · 92_onclick 31/0 (die Aufgaben-Karten werden in „Heute“ angetippt); robust, nutzersicht,
+render, wiring (Öffner 60, alle gehen auf), statik, i18n, a11y, touch, escape, save, speicher, data, contrast (Fenster
+`gsHeuteOeffnen`: 24 Textstellen, 0 unter AA), field, versprechen — alle Exit 0, gelaufen auf dem Stand mit Scheibe A.
+
+**Offen:** brett:2026-12-08-edb5, brett:2026-12-08-cdcb
+**Nicht geprüft:** ein echtes Telefon; perf, offline, sync, apk und die übrigen Teile von sicherheit nur in der CI.
+
 ### 2026-12-08 S2 - v33.99: eine gespeicherte Art kommt nach dem Neuladen wieder in die Artenliste — als „nicht geprüft“, nur für ihr Konto
 
 **Auftrag:** Fernando, 08.12.2026: „… dass der Scaner sie identifiziert und sie in der Liste samt allen Informationen abspeichert …
@@ -19615,7 +19671,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.99` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.97) · SW-Cache `gs-v33.99` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.111` (Client; Platzhalter-Nummer dieses Zweigs, die Merge-Reihe vergibt sie neu; auf main v33.99) · SW-Cache `gs-v33.111` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
 - **Frontend:** `index.html` **107'447 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.99, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **626 Einträge** — mit dem Parser gezählt (08.12.2026, v33.99); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.79).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
@@ -19628,6 +19684,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 | Punkt | Warum es wartet | Belegt in |
 |---|---|---|
+| **Pflanzen-Meldungen (Scheibe B) und Push je Pflanze (Scheibe C): wer baut, welcher Wortlaut, welche Zustellung?** (ccr-ec8bbd66-mc9h8r) | B ist mit #376 (Pflanzen-Stimme) schon gebaut und wurde hier deshalb nicht ein zweites Mal gerechnet. Für C fehlen Wortlaut je Ereignis, lokal (`gsNotif.showKategorie`) oder Server-Push, und die Kategorie je Pflanze und Ereignis (höchstens 1×/Tag, nur bei Bedarf). | brett:2026-12-08-cdcb |
 | **Gartenrezepte bei giftigem Doppelgänger erst nach „sicher bestimmt“?** (#360, RZ-8) | Seit #360 steht hinter einem Bärlauch-Rezept in Linas Zeile ein Vermerk, seit (kw) mit dem Text der Warnung („(Verwechslungswarnung: „⚠️ Verwechslung mit Herbstzeitlose …“)“), und Lina rät, die Pflanze vor dem Essen sicher zu bestimmen. Strenger wäre eine Bestätigung wie bei „Jetzt sammeln“ (`_gsSammelSicher`): kein Gartenrezept zu einer Art mit giftigem Doppelgänger, bevor die Person „sicher bestimmt“ bestätigt. Das kostet einen Schritt — eine Entscheidung, keine Code-Frage. | brett:2026-11-25-12f1 · (ks) |
 | **Kommt ein offline aufgenommenes Pflanzen- oder Fund-Foto je im Speicher an?** (v33.75) | Der Foto-Ausgangskorb lädt mit Überschreiben hoch; laut den Migrationen im Repo fehlt den Buckets `user-plant-photos` und `map-find-photos` dafür das Leserecht. Live nicht gemessen. Zwei Wege: eine lesende Abfrage auf die Storage-Policies, oder ein Foto im Flugmodus aufnehmen und nach dem Einschalten nachsehen. Für Tagebuch-Fotos umgeht die App das seit v33.75. | brett:2026-11-24-e247 · (kb) |
 | **Datenschutzerklärung gegenlesen** (v33.72) | `privacy.html` nannte Nutzungs- und Fehlerdaten „anonym"; beide tragen die Konto-Kennung (`client_errors.user_id`, `analytics_events.user_id` + `session_id`). Zwei Sitzungen haben das parallel berichtigt; es gilt der Satz von `main` („pseudonym"), dort stehen seit v33.59 auch Netlify und Wikipedia, und Google Fonts ist keiner mehr (Schriften selbst gehostet). Ein Rechtstext gehört von dir gelesen — und das Stand-Datum der Erklärung („17. Juni 2026") ist nicht mitgezogen. | brett:2026-11-11-5bef · `docs/FUER-FERNANDO.md` §32 · (jv) |

@@ -21,7 +21,8 @@ async function pflanzenFall(seite, h, emoji) {
     const zaehle = () => { const l = document.querySelectorAll('img[src="x"]'); l.forEach(x => x.removeAttribute('src')); return l.length; };
     zaehle();
     try { if (typeof renderMyPlants === 'function') renderMyPlants(); } catch (e) { out.fehler = String(e.message); }
-    out.listeDa = !!document.querySelector('.due-card-name');
+    try { if (typeof gsHeuteOeffnen === 'function') gsHeuteOeffnen(); } catch (e) { out.fehler = String(e.message); }   // die Faellig-Liste steht in „Heute“
+    out.listeDa = !!document.querySelector('#gs-heute .due-card-name');
     out.imgListe = zaehle();
     try { await window.gsOpenPlantDossier('mp_sich1'); } catch (e) {}
     out.dossierDa = document.body.textContent.indexOf('Dossier · alles zu dieser Pflanze') >= 0;
