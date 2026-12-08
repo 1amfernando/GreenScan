@@ -42503,7 +42503,7 @@ function gsPflanzenStimmeOeffnen(pid) {
     '<div id="stimme-verlauf" style="padding:14px 18px;overflow-y:auto;flex:1;"></div>' +
     '<div style="padding:10px 18px 16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;">' +
       Object.keys(_GS_STIMME_FRAGEN).map(function (k) {
-        return '<button onclick="gsPflanzenStimmeFragen(\'' + _gsOcStr(pid) + '\',\'' + k + '\')" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--r-sm);background:var(--surface2);color:var(--text);font-family:inherit;font-size:var(--fs-sm);cursor:pointer;">' + escHtml(_gsSatz(_GS_STIMME_FRAGEN[k])) + '</button>';
+        return '<button onclick="gsPflanzenStimmeFragen(\'' + _gsOcStr(pid) + '\',\'' + _gsOcStr(k) + '\')" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--r-sm);background:var(--surface2);color:var(--text);font-family:inherit;font-size:var(--fs-sm);cursor:pointer;">' + escHtml(_gsSatz(_GS_STIMME_FRAGEN[k])) + '</button>';
       }).join('') +
     '</div></div>';
   document.body.appendChild(m);
