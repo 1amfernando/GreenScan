@@ -4889,10 +4889,31 @@ traegt `animation: rrFadeSlideUp .42s … both` mit
 
 Neun Fragen, alle mit gestellten Faehigkeiten: Seitenverhaeltnis folgt dem
 Behaelter · Spanne kommt vom Geraet · weitester Punkt erreichbar · am oberen
-und am unteren Anschlag uebernimmt die Nachbarlinse · ohne Zoom-Faehigkeit
+und am unteren Anschlag ~~uebernimmt die Nachbarlinse~~ bleibt die Kamera (seit v33.102) · ohne Zoom-Faehigkeit
 sind die Linsen die Stufen (iOS) · bei Ablehnung aendert sich die Anzeige
 nicht · ist keine Linse mehr da, sagt die App das · die Objektivnamen kommen
 aus der Beschriftung, sonst eine Nummer.
+
+> **Dieselbe Regel stand im Code — und der Weg daneben hat sie gebrochen** (v33.102,
+> Fernandos Bildschirm vom 08.12.2026: Leiste „Linse 1 · 2 · 3 · 4" UND Pille „Linse 4").
+> Drei Wege fuehrten an „EIN Bedienelement" vorbei: (1) die Faehigkeiten wurden EINMAL,
+> 500 ms nach dem Start, gelesen — Chrome fuellt `getCapabilities().zoom` aber erst nach
+> einer Rueckfrage an die Kamera; (2) am Zoom-Ende sprang die App auf das naechste Objektiv,
+> auf Android oft eine Hilfskamera OHNE Zoom; (3) die Pille zeigte ohne Zoom den
+> Objektivnamen und tat dasselbe wie die Leiste. Jetzt fragt `gsKam.bereit()` nach jedem
+> neuen Stream in Versuchen nach, `gsKam.art()` sagt `zoom` · `linsen` · `keins` · `warten`,
+> und genau eines davon steht da. Und `gsKam.linse` schliesst die laufende Kamera, BEVOR es
+> die neue oeffnet: viele Android-Telefone oeffnen nur eine Rueckkamera zugleich; der alte
+> Ablauf scheiterte dort mit `NotReadableError` in `console.warn`, und auf dem Bildschirm
+> geschah nichts. **Eine Kette, die man nur mit gestellten Faehigkeiten prueft, prueft die
+> Rechnung:** `kamera_check` faehrt deshalb seit v33.102 einen zweiten Teil (WIRKUNG) mit
+> ECHTEM `getUserMedia` in Chromium (`--use-fake-device-for-media-stream=device-count=3`,
+> unter `http://localhost`, weil `file:` kein sicherer Kontext ist): welcher Track laeuft,
+> wie viele zugleich, ob Bilder kommen, wann nach dem Tipp angefragt wird, und ob nach dem
+> Verlassen — auch WAEHREND die Kamera noch oeffnet — nichts mehr laeuft (`_gsKamGen`).
+> Grenze: die gefaelschte Kamera meldet keinen Zoom, und sie laesst zwei Kameras zugleich
+> offen — „alt zu, dann neu" wird am `readyState` beim Aufruf gemessen, nicht an einem
+> Telefon, das ablehnt (Brett `2026-12-08-1f4c`).
 
 **Zwei Fallen beim Bau, beide schon bekannt und trotzdem wieder eingetreten:**
 
