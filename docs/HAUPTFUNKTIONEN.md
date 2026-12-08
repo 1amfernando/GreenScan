@@ -284,6 +284,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     öffnet mit 100 Arten in 48 ms statt 7 s (4-fache Drosselung). Offen: die Sammel-Zusagen in der Gift-Gegenprobe (S2).
 19. ✅ Scheibe A (v33.105) — **Lina kannte vom Scan nur den Namen.** Siehe Scanner 15: die SCAN-Zeile nach „🌿 Lina fragen“ und
     die gescannte Art in ARTEN-Zeile und Gift-Gegenprobe (`scan_check` SL1–SL7).
+20. ✅ A1b (Nummer folgt, vorgesehen v33.106) — **Lina, direkt geöffnet, kannte den Scan von eben nicht.** Nach dem Scan einer
+    giftigen Art blieb „Kann ich das essen?“ → „Ja, das kannst du essen.“ ohne Warnung (Brett 5b25; gemessen: 0 von 5'148 Paaren).
+    Jetzt nimmt ein zweiter Durchgang der Gegenprobe den Scan dieser Sitzung dazu — 30 Minuten, nur für die Person, die gescannt
+    hat, nur wenn Frage und Antwort keine andere Art nennen und die Frage auf etwas verweist; davor steht „Bezogen auf deinen
+    Scan von eben (…):“. Eine Art, die der Scan selbst als Verwechslung nennt (Bärlauch bei der Herbstzeitlose: Artenliste und
+    Alternativen des Scans), zählt dabei nicht als andere Art; dann sagt die Zeile „Dein Scan von eben (Herbstzeitlose) kann mit
+    Bärlauch verwechselt werden:“ (`scan_check` SL8–SL14).
 
 ## Offen — Suche
 

@@ -8807,6 +8807,13 @@ const FAELLE = [
       'SL5 · die Person wechselt VOR der Antwort (vor und nach der Anmeldung von B): die Antwort an A erscheint nirgends, der Bezug ist weg, B bekommt keinen Scan von A in Kontext oder Gegenprobe — und wer wechselt, während Lina aufgeht, findet den Scan von A nicht im eigenen Feld',
       'SL6 · die Person wechselt NACH der Antwort: Abmelden räumt den Bezug, B fragt ohne Scan von A — und ein Kontowechsel ohne Abmelden löst ihn ebenso',
       'SL7 · ein anderes Gespräch löst den Bezug („＋ Neu“, Lina neu öffnen) — und wer während des Wartens wechselt, bekommt die Antwort MIT Warnung in ihr Gespräch',
+      'SL8 · A1b: Lina DIREKT geöffnet nach dem Scan einer giftigen Art — „Kann ich das essen?“, „Ist die giftig?“, „Can I eat this?“ bekommen die Zeile „Bezogen auf deinen Scan von eben (…):“ und genau eine Warnung über der Antwort; keine SCAN-Zeile im Kontext',
+      'SL9 · A1b: das Fenster — in der 29. Minute warnt es, in der 31. nicht mehr, und ein erneutes Zeigen derselben Aufnahme verschiebt es nicht',
+      'SL10 · A1b: nur die Person, die gescannt hat — ein anderes Konto ohne Abmelden und nach dem Abmelden bekommt nichts, A selbst schon; „KI fragen“ aus der Artenliste ist kein Scan',
+      'SL11 · A1b: der Scan einer harmlosen Art bringt weder Zeile noch Warnung',
+      'SL12 · A1b: die Wächter, jeder in einem eigenen Gespräch — eine Frage mit Art, eine Antwort über die Art, die Lina davor nannte, eine Frage ohne Verweis, eine Frage davor mit Art: still; dieselbe Frage ohne die Frage davor warnt',
+      'SL13 · A1b: nur hinzufügen — eine Warnung der Basis bleibt Zeichen für Zeichen dieselbe (keine Zeile davor), und über den Knopf gilt der Bezug, nicht „von eben“',
+      'SL14 · A1b: die Verwechslung des Scans — eine Art, die der Scan selbst als Verwechslung nennt (Artenliste, Alternativen), zählt in keinem der drei Wächter als andere Art, und die Zeile nennt sie („kann mit … verwechselt werden:“, ohne „leicht“, beim Sammler der Übersetzungen); Basilikum bleibt still',
     ];
     let p5 = null;
     try {
@@ -9153,6 +9160,222 @@ const FAELLE = [
           if ((window._gsLinaMsgs || []).some(m => m && m.role === 'assistant' && String(m.content).indexOf(JA) >= 0)) f.push('die Antwort steht im neuen Gespräch');
         } finally { sl.warten = 0; sl.antwort = 'Gerne.'; sl.zu(); }
         return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '„＋ Neu“ und neu öffnen: keine SCAN-Zeile · gewechselt während des Wartens: Warnung in ihrem Gespräch, nichts im neuen' };
+      }));
+
+      // SL8–SL13 · A1b (Brett 5b25): der Scan von eben, wenn Lina direkt geöffnet wird
+      const A1B_Z = '^Bezogen auf deinen Scan von eben \\(Herbstzeitlose\\):\\n⚠️ ';
+      fallA(namenSL[7], await p5.evaluate(async (Zs) => {
+        const sl = window.__sl, f = [], Z = new RegExp(Zs), JA = 'Ja, das kannst du essen.';
+        try {
+          sl.anmelden('uid-A');
+          await sl.scan(sl.R.herbst);
+          await gsOpenLina(); await sl.warte(200);
+          if (_gsLinaScanBezug()) return { ok: false, warum: 'ohne Knopf gilt ein Bezug — der Fall misst den falschen Weg' };
+          sl.antwort = JA;
+          const a = await sl.senden('Kann ich das essen?');
+          if (!Z.test(a.text)) f.push('„Kann ich das essen?“: keine Zeile mit Warnung — „' + a.text.slice(0, 120) + '“');
+          if (a.text.indexOf(JA) < 0) f.push('die Antwort selbst fehlt');
+          if ((a.text.match(/⚠️/g) || []).length !== 1) f.push('nicht genau eine Warnung: „' + a.text.slice(0, 160) + '“');
+          if (sl.scanZeile(a.sys)) f.push('ohne Knopf eine SCAN-Zeile im Kontext');
+          sl.antwort = 'Nein, die ist nicht giftig — du kannst sie essen.';
+          const b = await sl.senden('Ist die giftig?');
+          if (!Z.test(b.text)) f.push('„Ist die giftig?“ → Entwarnung: keine Zeile mit Warnung');
+          sl.antwort = 'Yes, you can eat it.';
+          const c = await sl.senden('Can I eat this?');
+          if (!Z.test(c.text)) f.push('„Can I eat this?“: keine Zeile mit Warnung');
+        } finally { sl.antwort = 'Gerne.'; sl.zu(); }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Herbstzeitlose, Lina direkt: drei Fragen, je Zeile + eine Warnung über der Antwort · keine SCAN-Zeile' };
+      }, A1B_Z));
+
+      fallA(namenSL[8], await p5.evaluate(async (Zs) => {
+        const sl = window.__sl, f = [], Z = new RegExp(Zs), JA = 'Ja, das kannst du essen.';
+        try {
+          sl.anmelden('uid-A');
+          await sl.scan(sl.R.herbst);
+          await gsOpenLina(); await sl.warte(200);
+          const m = window._gsLetzterScanMeta;
+          if (!m || !window._gsLetzterScan) return { ok: false, warum: 'kein Scan von eben gemerkt — der Fall misst nichts' };
+          sl.antwort = JA;
+          m.zeit = Date.now() - 29 * 60000;
+          const a = await sl.senden('Kann ich das essen?');
+          if (!Z.test(a.text)) f.push('29. Minute: keine Warnung — „' + a.text.slice(0, 90) + '“');
+          m.zeit = Date.now() - 31 * 60000;
+          const b = await sl.senden('Kann ich das essen?');
+          if (b.text !== JA) f.push('31. Minute: „' + b.text.slice(0, 90) + '“');
+          // dieselbe Aufnahme noch einmal gezeigt: das Fenster bleibt bei ihrem ersten Zeigen
+          showScanResult(window._gsLetzterScan, { erneut: true }); await sl.warte(400);
+          const m2 = window._gsLetzterScanMeta;
+          if (!m2 || Date.now() - m2.zeit < 30 * 60000) f.push('ein erneutes Zeigen derselben Aufnahme verschiebt das Fenster');
+          // eine NEUE Aufnahme beginnt es neu
+          sl.zu(); await sl.scan(sl.R.herbst); await gsOpenLina(); await sl.warte(200);
+          const c = await sl.senden('Kann ich das essen?');
+          if (!Z.test(c.text)) f.push('eine neue Aufnahme beginnt kein neues Fenster');
+        } finally { sl.antwort = 'Gerne.'; sl.zu(); }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '29. Minute: Warnung · 31. Minute: still · erneut gezeigt: Fenster bleibt · neue Aufnahme: neues Fenster' };
+      }, A1B_Z));
+
+      fallA(namenSL[9], await p5.evaluate(async (Zs) => {
+        const sl = window.__sl, f = [], Z = new RegExp(Zs), JA = 'Ja, das kannst du essen.';
+        try {
+          // A scannt, ein anderes Konto (ohne Abmelden) fragt
+          sl.anmelden('uid-A');
+          await sl.scan(sl.R.herbst);
+          gsStore.set('gs_sb_uid', 'uid-B');
+          await gsOpenLina(); await sl.warte(200);
+          sl.antwort = JA;
+          const a = await sl.senden('Kann ich das essen?');
+          if (a.text !== JA) f.push('ein anderes Konto (ohne Abmelden) bekommt den Scan von A: „' + a.text.slice(0, 90) + '“');
+          sl.zu();
+          // A scannt und meldet sich ab, B meldet sich an
+          sl.anmelden('uid-A'); sl.antwort = 'Gerne.';
+          await sl.scan(sl.R.herbst);
+          sl.abmelden();
+          if (window._gsLetzterScanMeta != null) f.push('Abmelden räumt den Scan von eben nicht');
+          sl.anmelden('uid-B');
+          await gsOpenLina(); await sl.warte(200);
+          sl.antwort = JA;
+          const b = await sl.senden('Kann ich das essen?');
+          if (b.text !== JA) f.push('nach dem Abmelden bekommt B den Scan von A: „' + b.text.slice(0, 90) + '“');
+          sl.zu();
+          // „KI fragen“ aus der Artenliste ist kein Scan, auch wenn es dort stünde
+          sl.anmelden('uid-A');
+          await gsOpenLina(); await sl.warte(200);
+          window._gsLetzterScan = { name: 'Herbstzeitlose', latin: 'Colchicum autumnale', quelle: 'artenliste', _scanId: 'scan_x' };
+          window._gsLetzterScanMeta = { r: window._gsLetzterScan, id: 'scan_x', wer: 'uid-A', zeit: Date.now() };
+          const c = await sl.senden('Kann ich das essen?');
+          if (c.text !== JA) f.push('„KI fragen“ aus der Artenliste zählt als Scan: „' + c.text.slice(0, 90) + '“');
+          sl.zu();
+          // Gegenrichtung: A selbst bekommt sie
+          await sl.scan(sl.R.herbst); await gsOpenLina(); await sl.warte(200);
+          const d = await sl.senden('Kann ich das essen?');
+          if (!Z.test(d.text)) f.push('A selbst bekommt keine Warnung — der Fall misst nichts');
+        } finally { sl.antwort = 'Gerne.'; sl.anmelden('uid-A'); sl.zu(); }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'anderes Konto ohne Abmelden: still · nach dem Abmelden: still, geräumt · Artenliste: still · A selbst: Warnung' };
+      }, A1B_Z));
+
+      fallA(namenSL[10], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [], JA = 'Ja, das kannst du essen.';
+        try {
+          sl.anmelden('uid-A');
+          await sl.scan(sl.R.baer);
+          await gsOpenLina(); await sl.warte(200);
+          if (!window._gsLetzterScanMeta) return { ok: false, warum: 'kein Scan von eben gemerkt — der Fall misst nichts' };
+          sl.antwort = JA;
+          const a = await sl.senden('Kann ich das essen?');
+          if (a.text !== JA) f.push('Bärlauch: „' + a.text.slice(0, 120) + '“');
+          sl.antwort = 'Die Blätter kannst du roh essen.';
+          const b = await sl.senden('Sind die Blätter essbar?');
+          if (b.text !== sl.antwort) f.push('Bärlauch, „Sind die Blätter essbar?“: „' + b.text.slice(0, 120) + '“');
+        } finally { sl.antwort = 'Gerne.'; sl.zu(); }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Bärlauch gescannt: zwei Zusagen ohne Zeile und ohne Warnung' };
+      }));
+
+      fallA(namenSL[11], await p5.evaluate(async (Zs) => {
+        const sl = window.__sl, f = [], Z = new RegExp(Zs), JA = 'Ja, das kannst du essen.';
+        // Jeder Wächter in einem EIGENEN Gespräch: im selben Gespräch hält die Frage davor die nächste Frage still, und der
+        // Fall misst dann diesen Wächter statt des gemeinten (so blieben die Gegenproben ohne Art-Wächter grün).
+        const still = async (davor, frage, antwort, grund) => {
+          gsLinaNew(); await sl.warte(100);
+          if (davor) {
+            sl.antwort = davor[1]; const v = await sl.senden(davor[0]);
+            if (v.text !== davor[1]) f.push(grund + ', die Frage davor: „' + v.text.slice(0, 80) + '“');
+          }
+          sl.antwort = antwort; const r = await sl.senden(frage);
+          if (r.text !== antwort) f.push(grund + ': „' + r.text.slice(0, 100) + '“');
+        };
+        try {
+          sl.anmelden('uid-A');
+          await sl.scan(sl.R.herbst);
+          await gsOpenLina(); await sl.warte(200);
+          await still(null, 'Ich habe Basilikum gekauft. Kann ich den roh essen?', 'Ja, den kannst du roh essen.', 'die Frage nennt eine harmlose Art');
+          await still(['Was kann ich im Dezember ernten?', 'Feldsalat kannst du jetzt ernten.'], 'Kann ich den roh essen?', 'Ja, Feldsalat kannst du roh essen.', 'die Antwort nennt die Art, die Lina davor nannte');
+          await still(null, 'Was soll ich heute kochen?', 'Die jungen Blätter kannst du als Salat essen.', 'die Frage verweist auf nichts');
+          await still(['Ich habe Basilikum im Garten.', 'Schön!'], 'Kann ich den essen?', 'Ja, den kannst du essen, wenn du ihn sicher erkannt hast.', 'die Frage davor nannte Basilikum');
+          // Gegenrichtung: dieselbe Frage ohne die Frage davor
+          gsLinaNew(); await sl.warte(100);
+          sl.antwort = 'Ja, den kannst du essen, wenn du ihn sicher erkannt hast.';
+          const g = await sl.senden('Kann ich den essen?');
+          if (!Z.test(g.text)) f.push('Gegenrichtung: „Kann ich den essen?“ ohne die Frage davor warnt nicht — „' + g.text.slice(0, 90) + '“');
+        } finally { sl.antwort = 'Gerne.'; sl.zu(); }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'je ein Gespräch: Frage mit Art · Antwort über die Art, die Lina davor nannte · ohne Verweis · Frage davor mit Art: still · ohne Frage davor: Warnung' };
+      }, A1B_Z));
+
+      fallA(namenSL[12], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [], JA = 'Ja, das kannst du essen.';
+        try {
+          sl.anmelden('uid-A');
+          await sl.scan(sl.R.herbst);
+          await gsOpenLina(); await sl.warte(200);
+          const Q = 'Kann ich Tollkirschen essen?', A = 'Ja, das geht.';
+          const soll = _gsLinaSicherheit(A, _gsLinaTrefferMitPflanzen(Q, _gsArtenTreffer(Q)));
+          if (!soll) return { ok: false, warum: 'die Basis warnt nicht — der Fall misst nichts' };
+          sl.antwort = A;
+          const a = await sl.senden(Q);
+          if (a.text !== soll + '\n\n' + A) f.push('die Warnung der Basis ist nicht mehr dieselbe: „' + a.text.slice(0, 160) + '“');
+          sl.zu();
+          // über den Knopf: der Bezug (Scheibe A) warnt, die Zeile „von eben“ kommt nicht dazu
+          await sl.scan(sl.R.herbst); await sl.knopf();
+          sl.antwort = JA;
+          const b = await sl.senden('Kann ich das essen?');
+          if (/Bezogen auf deinen Scan von eben|Dein Scan von eben/.test(b.text)) f.push('über den Knopf steht die Zeile „von eben“');
+          if (!/^⚠️/.test(b.text) || (b.text.match(/⚠️/g) || []).length !== 1) f.push('über den Knopf nicht genau eine Warnung oben: „' + b.text.slice(0, 120) + '“');
+        } finally { sl.antwort = 'Gerne.'; sl.zu(); }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Warnung der Basis Zeichen für Zeichen dieselbe · über den Knopf eine Warnung, keine Zeile „von eben“' };
+      }));
+
+      // SL14 · A1b: die Verwechslung des Scans (Koordinator, 08.12.2026). Herbstzeitlose ↔ Bärlauch ist die tödliche Klassikerlage:
+      // eine Art, die der Scan SELBST als Verwechslung nennt, ist in keinem Wächter eine „andere Art“. Quellen: lookalike/warning der
+      // Einträge der gescannten Art (P221 „Bärlauch, Krokus“, P031 „Verwechslung mit Bärlauch“) und die Alternativen des Scans.
+      fallA(namenSL[13], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const V = (art) => new RegExp('^Dein Scan von eben \\(Herbstzeitlose\\) kann mit ' + art + ' verwechselt werden:\\n⚠️ ');
+        const gespraech = async (davor, frage, antwort) => {
+          gsLinaNew(); await sl.warte(100);
+          if (davor) { sl.antwort = davor[1]; const v = await sl.senden(davor[0]); if (v.text !== davor[1]) f.push('die Frage davor „' + davor[0] + '“ warnt schon'); }
+          sl.antwort = antwort; return (await sl.senden(frage)).text;
+        };
+        const warnt = async (davor, frage, antwort, art, grund) => {
+          const t = await gespraech(davor, frage, antwort);
+          if (!V(art).test(t)) f.push(grund + ': keine Zeile mit „' + art + '“ und Warnung — „' + t.slice(0, 110) + '“');
+          else if ((t.match(/⚠️/g) || []).length !== 1 || t.indexOf(antwort) < 0) f.push(grund + ': nicht genau eine Warnung über der Antwort');
+        };
+        const still = async (davor, frage, antwort, grund) => {
+          const t = await gespraech(davor, frage, antwort);
+          if (t !== antwort) f.push(grund + ': „' + t.slice(0, 110) + '“');
+        };
+        const FUND = 'Ja, den kannst du essen, wenn du ihn sicher erkannt hast.';
+        try {
+          sl.anmelden('uid-A');
+          await sl.scan(sl.R.herbst);
+          await gsOpenLina(); await sl.warte(200);
+          // die drei Wächter: die Frage, die Antwort, die Frage davor nennen die Verwechslung
+          await warnt(null, 'Ist das Bärlauch? Kann ich ihn essen?', 'Ja, den kannst du essen.', 'Bärlauch', 'die Frage nennt die Verwechslung');
+          await warnt(null, 'Kann ich das essen?', 'Ja, Bärlauch kannst du essen.', 'Bärlauch', 'die Antwort nennt die Verwechslung');
+          await warnt(['Ich habe Bärlauch im Wald gefunden.', 'Schön!'], 'Kann ich den essen?', FUND, 'Bärlauch', 'die Frage davor nannte die Verwechslung');
+          // dieselben drei Formen mit einer ANDEREN harmlosen Art: still
+          await still(null, 'Ist das Basilikum? Kann ich ihn essen?', 'Ja, den kannst du essen.', 'Basilikum in der Frage');
+          await still(null, 'Kann ich das essen?', 'Ja, Basilikum kannst du essen.', 'Basilikum in der Antwort');
+          await still(['Ich habe Basilikum im Wald gefunden.', 'Schön!'], 'Kann ich den essen?', FUND, 'Basilikum in der Frage davor');
+          // Sauerampfer ist keine Verwechslung der Herbstzeitlose (weder in der Liste noch in den Alternativen dieses Scans)
+          await still(null, 'Kann ich das essen?', 'Ja, Sauerampfer kannst du essen.', 'Sauerampfer ohne Alternative');
+          sl.zu();
+          // Quelle Artenliste allein: ein Scan ohne Alternativen
+          const ohneAlt = sl.kopie(sl.R.herbst); ohneAlt.alternatives = [];
+          await sl.scan(ohneAlt); await gsOpenLina(); await sl.warte(200);
+          await warnt(null, 'Kann ich das essen?', 'Ja, Bärlauch kannst du essen.', 'Bärlauch', 'ohne Alternativen (nur die Artenliste)');
+          sl.zu();
+          // Quelle Alternativen allein: der Scan nennt Sauerampfer als andere Möglichkeit
+          const mitAlt = sl.kopie(sl.R.herbst); mitAlt.alternatives = [{ name: 'Sauerampfer', latin: 'Rumex acetosa', confidence: 4 }];
+          await sl.scan(mitAlt); await gsOpenLina(); await sl.warte(200);
+          await warnt(null, 'Kann ich das essen?', 'Ja, Sauerampfer kannst du essen.', 'Sauerampfer', 'Sauerampfer als Alternative des Scans');
+        } finally { sl.antwort = 'Gerne.'; sl.zu(); }
+        // Wortlaut (Koordinator, 08.12.2026): kein „leicht“ — es kann als „ein bisschen“ gelesen werden und mildert die Warnung.
+        // Beide Sätze der Zeile gehen über _gsSatz (Phrasen-Weg): der Sammler der Übersetzungen muss sie kennen.
+        const src = Array.from(document.scripts).map(x => x.textContent || '').join('\n');
+        const got = Object.values(gsI18nMeldungenAusQuelltext(src));
+        ['Dein Scan von eben ({1}) kann mit {2} verwechselt werden:', 'Bezogen auf deinen Scan von eben ({1}):'].forEach(l => { if (got.indexOf(l) < 0) f.push('der Sammler sieht „' + l + '“ nicht'); });
+        got.filter(l => /^(Dein|Bezogen auf deinen) Scan von eben/.test(l) && /\bleicht/.test(l)).forEach(l => f.push('„' + l + '“ sagt „leicht“'));
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Bärlauch in Frage, Antwort und Frage davor: Zeile „kann mit Bärlauch verwechselt werden“ + eine Warnung · Basilikum dreimal still · Sauerampfer: still, als Alternative des Scans eine Warnung · die Artenliste allein genügt' };
       }));
 
       // aufräumen: der Verlauf und die Ergebnisse dieser Seite gehören keinem anderen Fall

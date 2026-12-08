@@ -12,6 +12,113 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-08 A1b - (Nummer folgt, vorgesehen v33.106): Lina, direkt geöffnet, kennt den Scan von eben — „Kann ich das essen?“ nach einem giftigen Scan warnt, auch wenn die Verwechslung genannt wird
+
+**Auftrag:** Brett 2026-12-08-5b25 (aus Scheibe A): Wird Lina nach einem giftigen Scan über ihren eigenen Knopf geöffnet (nicht über
+„🌿 Lina fragen“), dann kennt die Gift-Gegenprobe den Scan nicht. Der Koordinator: „erst messen, dann den Weg wählen“, entschieden
+wurde Variante a5 als zweiter Durchgang. Sie gilt nur für einen Scan, den die App in DIESER Sitzung gezeigt hat (`_gsLetzterScan` mit
+`_scanId`, nie aus der Artenliste), nur 30 Minuten lang, und davor steht die Zeile „Bezogen auf deinen Scan von eben (…):“. Variante (b)
+wird nicht gebaut, `_gsLinaSicherheit` und `_gsLinaGiftGenannt` bleiben byte-gleich, und keine Warnung wird weggenommen. Gestapelt auf
+Scheibe A (`4500a73`). Nachtrag des Koordinators auf Rückfrage: Eine Art, die der Scan selbst als Verwechslung nennt, zählt in keinem
+der drei Wächter als andere Art. Bedingungen: zugeordnet über `_gsArtenTreffer` (kein Teilstring); Quellen sind die Artenliste und
+die Alternativen des Scans; die Kosten werden vorher gemessen; die Zeile nennt die Verwechslung; Fälle und Gegenproben je Wächter;
+Basilikum bleibt still.
+
+**Gemessen vorher** (Scheibe A, in der Seite mit denselben Aufrufen wie `gsLinaSend`, Skripte im Scratchpad der Sitzung):
+- Die Lücke: jede zweite giftige Art der Liste (156) × 33 Paare aus Frage und Antwort ohne Artnamen („Kann ich das essen?“ →
+  „Ja, das kannst du essen.“, de/en/fr/it). Die Basis warnt in **0 von 5'148**.
+- Fünf Varianten eines zweiten Durchgangs:
+
+  | Variante | Lücke | allgemeine Fragen ohne Artikel | mit Artikel | Antworten mit dem Namen einer harmlosen Art | zwei Züge |
+  |---|---|---|---|---|---|
+  | a0 · die Frage nennt keine Art | 5'115 | 432 von 504 | 432 von 504 | 1'216 von 1'818 (Stichprobe) | 303 von 303 |
+  | a1 · a0 + die Antwort nennt keine andere Art | 5'115 | 432 | 432 | 0 von 9'066 | 303 |
+  | a3 · a1 + die Frage fragt nach dem Essen | 2'790 | 54 | 0 | 0 | 303 |
+  | **a5** · a1 + die Frage verweist auf etwas + die Frage davor nennt keine Art | **5'115** | **0** | 432 | **0** | **0** |
+
+  Die allgemeinen Fragen kommen aus den Lina-Vorschlägen und dem Garten („Was wächst gerade bei mir?“, „Was soll ich heute
+  kochen?“), mit Artikel etwa „Wie lange halten die Beeren im Kühlschrank?“. Die Antworten nennen keine Art, gescannt sind drei
+  giftige Arten. Zwei Züge heisst: „Ich habe {Art} im Wald gefunden.“ → „Kann ich den essen?“.
+- In der Lücke bleibt a5 nur beim Kleinen Perlpilz still (Amanita rubescens f. annulosulphurea; `_gsArtenTreffer` löst die Form
+  anders auf, über den Bezug aus Scheibe A ebenso).
+- Die Wortform trennt „die Beeren“ nicht von der Lücke: jede strengere Regel (a3) verliert rund die Hälfte der Lücke. Deshalb das
+  Fenster und die Zeile davor.
+
+**Gebaut:**
+- `showScanResult` merkt zur Aufnahme `window._gsLetzterScanMeta` (`r`, `_scanId`, Person, Zeit des ERSTEN Zeigens; ein erneutes
+  Zeigen derselben Aufnahme verschiebt das Fenster nicht). `gsOnLogout` räumt den Merker.
+- `_gsLinaScanEben()` gibt den Scan von eben zurück, und nur ihn: in dieser Sitzung gezeigt, dieselbe Person, höchstens
+  `GS_LINA_SCAN_EBEN_MIN` = 30 Minuten, nie `quelle: 'artenliste'`.
+- `_gsLinaScanEbenWarnung(frage, antwort, vorher, r)` ist der zweite Durchgang. Er gibt nur dann etwas zurück, wenn
+  - die Frage keine Art nennt (auch keine eigene Pflanze),
+  - die Frage auf etwas verweist (`GS_LINA_VERWEIS`: „das, die, den, daraus, this, it, le, questo“, „mangiarlo“),
+  - die Frage davor keine Art nannte,
+  - die Antwort keine andere Art nennt.
+
+  Dann ruft er `_gsLinaSicherheit` mit den Treffern, die auch der Bezug aus Scheibe A nimmt
+  (`_gsArtenTreffer(_gsScanChatText(r, frage))`), und setzt „Bezogen auf deinen Scan von eben (…):“ davor.
+- `_gsLinaScanVerwechslung(r)` sammelt die Verwechslungen des Scans. Das sind die Arten, die `lookalike` und `warning` der Einträge
+  der gescannten Art nennen (über `gsMatchScanToDb` → `_gsArtGruppe`, nie eine Vorlage aus `gsAutoFillLookalikes`), dazu die
+  Alternativen des Scans. Zugeordnet wird über `_gsArtenTreffer` und nach der Art (`_gsLinaArtSchluessel`: normiertes Binomen),
+  nicht nach dem Anzeigenamen. In keinem der drei Wächter zählt eine solche Art als „andere Art“. Wird sie genannt, lautet die
+  Zeile „Dein Scan von eben (Herbstzeitlose) kann mit Bärlauch verwechselt werden:“ — mit der zuerst genannten Art, denn
+  „Sauerampfer“ zieht über `_gsArtenTreffer` auch „Kleiner Sauerampfer“ mit.
+- `gsLinaSend` merkt den Scan von eben und die Frage davor beim SENDEN, nur ohne Bezug. Der zweite Durchgang läuft nur, wenn der
+  erste nichts fand. Was die Basis warnt, warnt weiter, durch den Bau.
+
+**Gemessen nachher** (Kosten der Verwechslung, Bedingung des Koordinators): A1b ohne und mit `_gsLinaScanVerwechslung`, je drei
+giftige Scans ohne Alternativen, über 3'022 harmlose Namen der Liste. B: drei Antworten mit dem Namen auf „Kann ich das essen?“ (9'066
+je Scan). D: jeder zehnte Name in zwei Zügen (303). Q: „Ist das {Art}? Kann ich ihn essen?“ → „Ja, den kannst du essen.“ (3'022).
+
+| Scan | Verwechslungen laut Liste | B neu | D neu | Q neu |
+|---|---|---|---|---|
+| Herbstzeitlose | Giersch, Bärlauch, Krokus, Echter Frühlings-Krokus | 14 | 1 | 7 |
+| Tollkirsche | vier Johannisbeeren | 14 | 1 | 7 |
+| Grüner Knollenblätterpilz | 11 (Champignons, Grüner Täubling, Safran-Schirmpilz) | 44 | 3 | 14 |
+
+- Jede neue Warnung steht bei einem Namen, den der Scan als Verwechslung nennt (Bärlauch, Bärlauch-Pesto, Portobello, Grünfelderiger
+  Täubling …), und trägt die Zeile. Bei allen anderen harmlosen Namen: 0 neu. Keine Warnung ging verloren, die Basis zählt gleich
+  (B 80 · D 0 · Q 127 je Scan).
+- Still bleiben Namen, die über den Familien-Zug von `_gsArtenTreffer` eine Verwechslung UND eine andere Art treffen („Anis“,
+  „Safran“, „Knabenkraut“).
+- Die Form „{Art} kannst du jetzt ernten und essen.“ warnt auch mit Verwechslung nicht. Regel F erbt das Subjekt, und die
+  Gift-Gegenprobe liest die Zusage dann als Zusage zur harmlosen Art (Brett 2026-12-08-dc96; ihre Regel, byte-gleich).
+
+**Geprüft** (`scan_check` SL8–SL14, alle grün; SL1–SL7 aus Scheibe A unverändert grün):
+- SL8 · drei Fragen nach einem Herbstzeitlose-Scan: je die Zeile und genau eine Warnung über der Antwort, keine SCAN-Zeile.
+- SL9 · in der 29. Minute warnt es, in der 31. nicht mehr; erneut zeigen verschiebt das Fenster nicht, eine neue Aufnahme beginnt
+  ein neues.
+- SL10 · ein anderes Konto ohne Abmelden bekommt nichts, ebenso eines nach dem Abmelden (der Merker ist geräumt), ebenso die
+  Artenliste; A selbst bekommt die Warnung.
+- SL11 · ein Bärlauch-Scan bringt weder Zeile noch Warnung.
+- SL12 · die vier Wächter, jeder in einem eigenen Gespräch, dazu die Gegenrichtung ohne Frage davor. Im ersten Bau liefen sie in
+  EINEM Gespräch: die Frage davor hielt die nächste Frage still, und zwei Gegenproben (ohne die Wächter „die Frage nennt eine Art“
+  und „die Antwort nennt eine andere Art“) blieben grün. Ein Fall, der mehrere Wächter nacheinander prüft, misst den ersten, der greift.
+- SL13 · eine Warnung der Basis bleibt Zeichen für Zeichen dieselbe; über den Knopf gilt der Bezug, ohne die Zeile „von eben“.
+- SL14 · die Verwechslung: Bärlauch in der Frage, in der Antwort und in der Frage davor warnt nach einem Herbstzeitlose-Scan, mit
+  der Zeile „kann mit Bärlauch verwechselt werden“ (Wortlaut des Koordinators: ohne „leicht“, das eine Warnung mildert; beide Sätze liegen beim Sammler der Übersetzungen). Dieselben drei Formen mit Basilikum bleiben still. Sauerampfer bleibt still,
+  warnt aber, wenn ihn der Scan als Alternative nennt. Ohne Alternativen genügt die Artenliste allein.
+- 22 Gegenproben, jede einzeln am richtigen Fall rot: ohne zweiten Durchgang · ohne Fenster · ohne Person · Abmelden räumt nicht ·
+  Zeile ohne Warnung · je ein Wächter weg (4) · die Frage davor um eins verschoben · die Zeile auch vor einer Warnung der Basis ·
+  erneutes Zeigen verschiebt das Fenster · die Artenliste zählt · je Wächter die Verwechslung als andere Art (3) · ohne Quelle
+  Artenliste · ohne Quelle Alternativen · die Zeile nennt die Verwechslung nicht · jede Art gilt als Verwechslung · der alte
+  Wortlaut „wird leicht mit … verwechselt:“ · derselbe Satz am Sammler der Übersetzungen vorbei (ohne `_gsSatz`, alle SL14).
+- Der erste Bau merkte sich die Verwechslungen je Scan, mit `DB.length` als Schlüssel. `scan_check` S2-11 meldete ihn: ein
+  Zwischenspeicher, der an der Länge der Artenliste hängt, veraltet, wenn der Lader eigene Arten austauscht und die Zahl gleich bleibt.
+  Er ist ersatzlos weg — der zweite Durchgang rechnet einmal je Nachricht, ein Merker brachte nur der Messung etwas.
+- `_gsLinaSicherheit` und `_gsLinaGiftGenannt` sind byte-gleich mit Scheibe A (Prüfsumme der Rümpfe vor und nach).
+- N9 aus der Lese-Prüfung von #382 (`_gsLinaGiftArten` überspringt `_unverified`), gemessen mit zwei eigenen Arten: Trägt die eigene
+  Art eine Stufe der KI (4), warnen der Bezug, der zweite Durchgang, die Frage mit ihrem Namen und eine Antwort mit ihrem Namen — die
+  Treffer tragen die Stufe. Trägt sie die Warnung nur als Text (ohne Stufe), bleiben alle vier still. Entscheidung Fernando.
+
+**Offen:** brett:2026-12-08-9533 (Daten, ARTEN-DATEN: die 14 Einträge „Krokus“ FD0604–FD0617 sind Schwertlilien mit
+Crocus-Binomen, FD0213–FD0233 „Stachel- und Johannisbeere“ tragen Steinbrech-Epitheta, und P031 Herbstzeitlose nennt „Anderer Giersch“
+als Verwechslung), brett:2026-12-08-dc96 (Gift-Gegenprobe: ein über Regel F geerbtes Subjekt verdrängt die Art des Scans). Der Nebenbefund zu Scheibe A (im Bezug-Gespräch warnt auch die Zusage zu einer ANDEREN
+harmlosen Art: Bärlauch ↔ Herbstzeitlose 1'005 von 1'008, Basis 46) steht beim Eintrag von A.
+**Nicht geprüft:** ein echtes Modell. Ob Lina nach einem giftigen Scan wirklich „Ja, das kannst du essen“ sagt, zeigt nur ein
+echter Lauf. Hier ist die Antwort gestellt. Offline (`getSmartAnswer`) gibt es den zweiten Durchgang nicht: dort sagt eine Frage
+ohne Art nichts zu.
+
 ### 2026-12-08 Scheibe A - v33.105: „🌿 Lina fragen“ — vom Scan-Ergebnis zu Lina, mit dem, was die App zeigt
 
 **Auftrag:** Fernando, 08.12.2026 (über den Koordinator): „Ich will dass der Scanner und Lina verknüpft werden. Lina soll mithilfe

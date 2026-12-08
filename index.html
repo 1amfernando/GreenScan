@@ -39828,6 +39828,9 @@ function showScanResult(r, opts){
   // Tageskontingent, und darüber entscheidet der Mensch. Der Knopf sagt
   // deshalb beides: warum es sich lohnt und was es kostet.
   try { window._gsLetzterScan = r; } catch (_) {}
+  // A1b: wer die Aufnahme gesehen hat und wann zuerst — die Gift-Gegenprobe nimmt sie nur für diese Person und nur eine Weile
+  // dazu (_gsLinaScanEben). Ein erneutes Zeigen derselben Aufnahme (`_scanId` bleibt) verschiebt das Fenster nicht.
+  try { var _m0 = window._gsLetzterScanMeta; window._gsLetzterScanMeta = { r: r, id: r && r._scanId, wer: _gsPerson(), zeit: (_m0 && r && r._scanId && _m0.id === r._scanId) ? _m0.zeit : Date.now() }; } catch (_) {}
   if (gsGegenprobeNoetig(r)) {
     body += '<div class="sr2-card gs-gp" id="gs-gegenprobe">' +
       '<div class="sr2-card-lbl" style="color:var(--c-danger-d);">\u2696\ufe0f Zweite Meinung einholen?</div>' +
@@ -40473,6 +40476,98 @@ function _gsLinaScanBezug() {
   } catch (_) { return null; }
 }
 window._gsLinaScanBezug = _gsLinaScanBezug;
+// A1b (Brett 5b25): Lina DIREKT geöffnet, kurz nach einem Scan — „Kann ich das essen?“ meint dann oft genau ihn, und die
+// Gegenprobe kannte ihn nicht (nur über „🌿 Lina fragen“). Sie bekommt seine Art in einem ZWEITEN Durchgang dazu, der nur
+// hinzufügt: was die Basis warnt, warnt weiter, durch den Bau (_gsLinaSicherheit und _gsLinaGiftGenannt bleiben, wie sie sind).
+// Nur für einen Scan, den die App in DIESER Sitzung gezeigt hat, derselben Person, höchstens GS_LINA_SCAN_EBEN_MIN Minuten alt —
+// und nur, wenn die Frage keine Art nennt, aber auf etwas verweist („das“, „die Beeren“, „daraus“, „this“, „le“, „mangiarlo“),
+// die Antwort keine andere Art nennt und die Frage davor keine Art nannte („Ich habe Bärlauch gefunden.“ → „Kann ich den essen?“).
+// Gemessen am 08.12.2026 (Scheibe A): die Lücke 0 → 5'115 von 5'148 Paaren (156 giftige Arten × 33); allgemeine Fragen ohne
+// Artikel 0 von 504; Antworten mit dem Namen einer harmlosen Art 0 von 9'066; zwei Züge 0 von 303. Warnt dagegen bei Fragen mit
+// Artikel („Wie lange halten die Beeren im Kühlschrank?“: 432 von 504) — die Wortform trennt sie nicht von der Lücke, deshalb das
+// Fenster und die Zeile davor, die sagt, worauf sich die Warnung bezieht.
+var GS_LINA_SCAN_EBEN_MIN = 30;
+var GS_LINA_VERWEIS = /(?:^| )(?:das|dies|diese|dieser|dieses|diesen|diesem|die|der|den|dem|des|es|sie|ihn|ihm|davon|daraus|damit|dazu|this|that|these|those|it|them|ça|ca|cela|ceci|le|la|les|l|en|questo|questa|questi|queste|lo|li|ne|esto|esta|este|estos|estas|eso|esa|ese|los|las)(?= |$)|\S(?:arlo|arla|arli|arle|erlo|erla|erli|erle|irlo|irla|irli|irle|arne|erne|irne|arlos|arlas|erlos|erlas|irlos|irlas)(?= |$)/;
+function _gsLinaScanEben() {
+  try {
+    var r = window._gsLetzterScan, m = window._gsLetzterScanMeta, wer = _gsPerson();
+    if (!r || !r._scanId || r.quelle === 'artenliste' || !m || m.r !== r || !wer || m.wer !== wer) return null;
+    var alt = Date.now() - m.zeit;
+    return (alt >= 0 && alt <= GS_LINA_SCAN_EBEN_MIN * 60000) ? r : null;
+  } catch (_) { return null; }
+}
+window._gsLinaScanEben = _gsLinaScanEben;
+// Eine Art, die der Scan SELBST als Verwechslung nennt, ist keine „andere Art“ (Koordinator, 08.12.2026): „Ist das Bärlauch?
+// Kann ich ihn essen?“ nach einem Herbstzeitlose-Scan ist genau die tödliche Lage, für die es diesen Durchgang gibt. Quellen:
+// lookalike und warning der Einträge der gescannten ART (nie eine Vorlage aus gsAutoFillLookalikes) und die Alternativen des
+// Scans. Zugeordnet wird über _gsArtenTreffer (ganzer Name oder ganzes Binomen an Wortgrenzen, kein Teilstring) und nach der ART
+// (normiertes Binomen), nicht nach dem Anzeigenamen.
+function _gsLinaArtSchluessel(a) {
+  try { var k = (a && a.lat) ? _gsNormLat(a.lat) : ''; return k || (a && a.name ? 'n:' + _gsLinaNorm(a.name) : ''); } catch (_) { return ''; }
+}
+window._gsLinaArtSchluessel = _gsLinaArtSchluessel;
+function _gsLinaScanArten(r) {
+  var eig = {};
+  try { ((_gsArtenTreffer(_gsScanChatText(r, '')) || {}).arten || []).forEach(function (a) { var k = _gsLinaArtSchluessel(a); if (k) eig[k] = a.name; }); } catch (_) {}
+  return eig;
+}
+window._gsLinaScanArten = _gsLinaScanArten;
+function _gsLinaScanVerwechslung(r) {
+  var v = {};
+  try {
+    if (!r) return v;
+    var texte = [];
+    var hit = (typeof gsMatchScanToDb === 'function') ? gsMatchScanToDb(r.name, r.latin) : null;
+    if (hit) (_gsArtGruppe(hit, r.latin) || []).forEach(function (e) {
+      if (e && e.lookalike && !e._lookalike_tpl) texte.push(String(e.lookalike));
+      if (e && e.warning && !e._warning_tpl) texte.push(String(e.warning));
+    });
+    (Array.isArray(r.alternatives) ? r.alternatives : []).slice(0, 8).forEach(function (x) {
+      if (x && (x.name || x.latin)) texte.push(String(x.name || '') + ', ' + String(x.latin || ''));
+    });
+    var eig = _gsLinaScanArten(r);
+    texte.forEach(function (t) {
+      ((_gsArtenTreffer(t) || {}).arten || []).forEach(function (a) {
+        var k = _gsLinaArtSchluessel(a);
+        if (k && !eig[k] && !v[k]) v[k] = a.name;
+      });
+    });
+  } catch (_) {}
+  return v;
+}
+window._gsLinaScanVerwechslung = _gsLinaScanVerwechslung;
+function _gsLinaScanEbenWarnung(frage, antwort, vorher, r) {
+  try {
+    if (!r || typeof _gsLinaSicherheit !== 'function') return '';
+    var eig = _gsLinaScanArten(r), verw = _gsLinaScanVerwechslung(r), genannt = [];
+    // die Arten eines Texts, die weder die gescannte Art noch eine ihrer Verwechslungen sind; die Verwechslungen werden gemerkt
+    var andere = function (t) {
+      var aus = [];
+      ((t && t.arten) || []).forEach(function (a) {
+        var k = _gsLinaArtSchluessel(a);
+        if (k && verw[k]) { if (genannt.indexOf(verw[k]) < 0) genannt.push(verw[k]); }
+        else if (!k || !eig[k]) aus.push(a);
+      });
+      return aus;
+    };
+    var tq = _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage));
+    if (andere(tq).length) return '';                                          // die Frage nennt etwas anderes — dafür ist der erste Durchgang da
+    if (!GS_LINA_VERWEIS.test(_gsLinaNorm(String(frage == null ? '' : frage)))) return '';   // „Was soll ich heute kochen?“
+    var tv = vorher ? _gsArtenTreffer(vorher) : null;
+    if (andere(tv).length) return '';                                          // die Frage davor nannte, worum es geht
+    var ta = _gsArtenTreffer(antwort);
+    if (andere(ta).length) return '';                                          // die Antwort spricht über eine andere Art
+    var w = _gsLinaSicherheit(antwort, _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(_gsScanChatText(r, frage))));
+    if (!w) return '';
+    var rein = function (x) { return String(x || '').replace(/[*_`<>\[\]]/g, '').trim().slice(0, 60); };
+    var name = rein(r.name || r.latin);
+    var zeile = genannt.length
+      ? _gsSatz('Dein Scan von eben ({1}) kann mit {2} verwechselt werden:', name, rein(genannt[0]))   // die zuerst genannte: „Sauerampfer“ zieht „Kleiner Sauerampfer“ mit
+      : _gsSatz('Bezogen auf deinen Scan von eben ({1}):', name);
+    return zeile + '\n' + w;
+  } catch (_) { return ''; }
+}
+window._gsLinaScanEbenWarnung = _gsLinaScanEbenWarnung;
 // Vom Ergebnis (oder aus dem Scan-Chat) zu Lina — wie gsDoctorToLina, aber ohne selbst zu senden: die Frage steht im
 // Feld, die Person schickt sie ab (oder ändert sie). Eine Anfrage, die sie nicht ausgelöst hat, kostete ihr Kontingent.
 async function gsScanZuLina(r, frage) {
@@ -91027,7 +91122,7 @@ function gsOnLogout() {
   try { _lastScanResult = null; } catch(_){}
   // Die Vergleiche (Scanner 12/13) tragen das Foto der Person — es gehört ihr und liegt nur im Speicher (§3.6).
   try { _gsVglStand = null; _gsPilzVglStand = null; } catch(_){}
-  try { window._gsLastScanB64 = null; window._gsLastScanMt = null; window._gsLastScanBilder = []; window._gsLetzterScan = null; } catch(_){}
+  try { window._gsLastScanB64 = null; window._gsLastScanMt = null; window._gsLastScanBilder = []; window._gsLetzterScan = null; window._gsLetzterScanMeta = null; } catch(_){}
   try { window._gsFundeGeladen = null; window._gsMyFindsRows = []; } catch(_){}   // (kx) F3: die geladenen Funde (mit Ort) gehören der Person
   // Prüfung zu #363 (1): der Merker der Fund-Arten trägt die getippten Fundnamen als Schlüssel — auch sie gehören der Person
   try { _gsFundArtMerker = { schluessel: '', art: null, name: null, binom: null }; } catch(_){}
@@ -97567,6 +97662,10 @@ async function gsLinaSend(){
     // Scheibe A: beim SENDEN gemerkt (LINA-9) — die Gegenprobe liest die gescannte Art wie in der Frage genannt (R4-1).
     var _scanBezug = (typeof _gsLinaScanBezug === 'function') ? _gsLinaScanBezug() : null;
     var _trefferGift = (_scanBezug && typeof _gsArtenTreffer === 'function') ? _gsArtenTreffer(_gsScanChatText(_scanBezug.r, text)) : _treffer;
+    // A1b: ohne Bezug der Scan von eben (diese Sitzung, diese Person, das Fenster) und die Frage davor — beide beim SENDEN gemerkt
+    var _scanEben = (!_scanBezug && typeof _gsLinaScanEben === 'function') ? _gsLinaScanEben() : null;
+    var _vorherFrage = '';
+    if (_scanEben) { try { var _uf = _gefragtIn.filter(function (m) { return m && m.role === 'user'; }); _vorherFrage = _uf.length >= 2 ? String(_uf[_uf.length - 2].content || '') : ''; } catch (_) {} }
     var reply = await callAI(hist, LINA_SYSTEM + gsLinaContext(text), 900, { quotaFeature:'lina', timeout:45000 });
     if (_gsPerson() !== _wer) return;
     // v33.21: kam eine Antwort — nie der Text. v33.30: dazu, WIE geerdet wurde.
@@ -97597,6 +97696,8 @@ async function gsLinaSend(){
     // Frage einen blossen Verzehr nennt.
     try {
       var _warn = (typeof _gsLinaSicherheit === 'function') ? _gsLinaSicherheit(reply, _gsLinaTrefferMitPflanzen(text, _trefferGift)) : '';
+      // A1b: der zweite Durchgang nur, wenn der erste nichts fand — er fügt hinzu, nie nimmt er weg
+      if (!_warn && _scanEben && typeof _gsLinaScanEbenWarnung === 'function') _warn = _gsLinaScanEbenWarnung(text, reply, _vorherFrage, _scanEben);
       if (_warn) reply = _warn + '\n\n' + reply;
       if (window._gsLinaNotfallHinweis) {
         var _th = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
