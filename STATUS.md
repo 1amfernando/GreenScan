@@ -12,11 +12,11 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
-### 2026-12-08 Nachlese zu S2 und S1 - Nummer folgt: der Abgleich baut die Artenliste nur um, wenn sich etwas geändert hat — eine Warnung der KI bleibt stehen, ein Favorit findet seine Art, Wikipedia spricht nur über genau diese Art
+### 2026-12-08 Nachlese zu S2 und S1 - v33.103: der Abgleich baut die Artenliste nur um, wenn sich etwas geändert hat — eine Warnung der KI bleibt stehen, ein Favorit findet seine Art, Wikipedia spricht nur über genau diese Art
 
 **Auftrag:** die Lesefunde des Koordinators zu #377 (S2) und zu S1 — L1, L2, N1–N10, K1, K4, K9 —, „je ein Fall mit Gegenprobe
 über die echte Funktion“. K9 wie freigegeben: die Giftstufe der KI ab Stufe 1 steht als Beleg „Die KI nannte …“ da, `ki_essbar`
-wird nicht mehr geschrieben. Gestapelt auf S1 (`b914680`); die Nummer kommt beim Einreihen, nach den Arten-Paketen.
+wird nicht mehr geschrieben. Gestapelt auf S1 (`b914680`), beim Einreihen auf die Bereinigung (`2f5a7e1`, v33.102): v33.103.
 Dazu die Lesefunde zu S1 (WK-2–WK-9, F2–F10 und I1, I2 der Beleg-Linse, F4–F7 der dritten Linse) und die Reste der Nachprüfung
 von `aad0b20` (R1, R2, R4, G1–G5, G8) — der Koordinator: „nichts davon blockiert“.
 
@@ -19946,7 +19946,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.102` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.99) · SW-Cache `gs-v33.102` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.103` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.99) · SW-Cache `gs-v33.103` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
 - **Frontend:** `index.html` **107'682 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.100, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **627 Einträge** — mit dem Parser gezählt (08.12.2026, v33.100); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.80).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.

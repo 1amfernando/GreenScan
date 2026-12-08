@@ -282,7 +282,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 > Dazu 11 (Pflanzen-Vorschläge, SU9, v33.76) und 12 (kurze Wortstücke, SU10, v33.80).
 > Dazu 13 (eigene Arten nach dem Neuladen, S2-1–S2-14, Auftrag Fernando vom 08.12.2026, v33.99).
 > Dazu 14 (Belege statt KI-Steckbrief, S1-1–S1-8, derselbe Auftrag, v33.100).
-> Dazu 15 (Nachlese zu 13 und 14, NL-1–NL-14, Nummer folgt beim Einreihen).
+> Dazu 15 (Nachlese zu 13 und 14, NL-1–NL-14, v33.103).
 
 1. ✅ v33.61 (dazu: die Kategorie-Einträge im Menü warfen einen Fehler; das ✕ im Suchfeld nahm
    den Filter weg und liess den Knopf markiert) — **Filter und Suchtext schliessen sich aus.** `gsFilter` löscht `searchText`; es gibt nur
@@ -345,7 +345,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     wandert, `gsWarnungLeer`); der Gattungssatz sagt nie „keine davon giftig“ (Stufe 1 genannt, sonst nur die Zahl); ein Rumpf von
     Wikipedia, der nie endet, hält das nächste Öffnen nicht mehr fest.
 
-15. ✅ Nachlese zu 13 und 14 (`scan_check` NL-1–NL-14, Lesefunde des Koordinators zu #377; Nummer folgt beim Einreihen) —
+15. ✅ Nachlese zu 13 und 14 (`scan_check` NL-1–NL-14, Lesefunde des Koordinators zu #377; v33.103) —
     **Der Abgleich baute die Artenliste alle 2 min um, auch ohne jede Änderung,** und verwarf dabei die Trefferliste: „weitere laden“
     verschwand und brachte nichts. Jetzt vergleicht `gsEigeneArtenLaden` zuerst (`_gsEigeneArtenSig`) und rechnet ohne eigene Einträge
     gar nicht; hat sich die Liste geändert, rechnet „weitere laden“ die Suche neu. Dazu: eine eigene Art mit der Warnung der KI bleibt
