@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.81', date: '24.11.2026',
+      headline: 'Lina warnt bei giftigen Pflanzen auch in Sätzen mit „aber“ und „und“ — und nicht mehr bei „Geniess den Garten“',
+      summary: 'Lina 12. Die Gift-Gegenprobe liest zusammen, was ein Satz an „aber“ oder „und“ trennt: „Die Herbstzeitlose ist aber ebenfalls essbar.“ und „Herbstzeitlose und Bärlauch sind essbar.“ warnen jetzt. Auch die Rote Rosskastanie warnt; ein Wort auf „-nie“ galt vorher als Verneinung. Still bleibt Lina bei Sätzen, die gar nichts zum Essen zusagen: „Verzehr unbedingt vermeiden.“, „Geniess den Garten, die Narzissen blühen!“ und „Der Kerbel ist essbar, der Gefleckte Schierling giftig.“ Gemessen über alle Namen der Artenliste: Was vorher gewarnt hat, warnt weiter, ausser in diesen drei benannten Fällen.',
+      user_summary: 'Lina warnt bei giftigen Pflanzen zuverlässiger — und seltener, wo gar nicht vom Essen die Rede ist.',
+      user_items: [
+        {emoji:'🌿', bold:'Lina warnt auch in langen Sätzen:', text:' etwa bei „Herbstzeitlose und Bärlauch sind essbar.“'},
+        {emoji:'🌸', bold:'Kein Fehlalarm bei Gartentipps:', text:' „Geniess den Garten“ ist kein Essenstipp.'},
+      ]
+  },
+  {
     v: 'v33.80', date: '24.11.2026',
       headline: 'Pflanze anlegen: „grüner tä…“ schlägt nicht mehr den Grünen Knollenblätterpilz vor',
       summary: 'Suche 12. Bei mehreren Wörtern zählt ein Stück unter vier Zeichen nur noch am Wortanfang. Vorher schlug „grüner tä“ (wer den Grünen Täubling anlegt) den tödlich giftigen Grünen Knollenblätterpilz vor, weil „ta“ mitten in seinem lateinischen Namen steht, und „lila lac“ den giftigen Lila Risspilz statt nur den Lila Lacktrichterling. Gemessen über alle Namen der Artenliste aus mehreren Wörtern, getippt wie von Hand: jede Art bleibt bei ihren eigenen Tipp-Schritten vorgeschlagen, falsche Vorschläge mitten aus einem Wort fallen weg. Dazu nehmen Linas Garten-Zeile, das Tagebuch und der Tagesplan aus ihren festen Tabellen nur noch echte Einträge: ein Garten mit einem unsinnigen Lichtwert zeigte vorher Programmtext.',

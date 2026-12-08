@@ -7299,7 +7299,7 @@ const FAELLE = [
         // Lesefund F2 (08.12.2026): der Gattungssatz für JEDE Gattung der Liste — gegen eine UNABHÄNGIGE Zählung: Giftstufe ab 1 ODER
         // toxic, je Eintrag UND je Art-Sicht (nicht gsIstGiftig, nicht der Rumpf von _gsGattungInListe). Der Satz sagt nie „keine davon
         // giftig“ oder „nicht als giftig“, nennt jede Stufe ab 1, die die Liste dort führt, sagt bei Stufe 0 nichts über Gift und zählt
-        // die Arten wie wir. Dazu drei Gattungen beim Namen: Armillaria (Pilz, Stufe 1), Rheum (1 Art, Stufe 1), Lilium (Stufe 0 —
+        // die Arten wie wir. Dazu drei Gattungen beim Namen: Armillaria (Pilz, Stufe 1), Rheum (seit v33.101 2 Arten, davon 1 giftig, höchste Stufe 2: der Zierrhabarber HP613), Lilium (Stufe 0 —
         // die Einträge sagen trotzdem „Leicht giftig“).
         const gattungen = {};
         DB.forEach(e => {
@@ -7336,7 +7336,7 @@ const FAELLE = [
         });
         if (falsch.length) f.push(falsch.length + ' Gattungssätze stimmen nicht: ' + falsch.slice(0, 6).join(' · '));
         const NAMEN_G = { Armillaria: /^In unserer Artenliste: Gattung Armillaria — \d+ Arten, höchste Stufe 1 \(leicht giftig\)\.$/,
-          Rheum: /^In unserer Artenliste: Gattung Rheum — 1 Art, Stufe 1 \(leicht giftig\)\.$/,
+          Rheum: /^In unserer Artenliste: Gattung Rheum — 2 Arten, davon 1 giftig \(höchste Stufe 2\)\.$/,
           Lilium: /^In unserer Artenliste: Gattung Lilium — \d+ Arten\.$/ };
         Object.keys(NAMEN_G).forEach(G => { if (!NAMEN_G[G].test(saetze[G] || '')) f.push(G + ': „' + (saetze[G] || 'kein Satz') + '“'); });
         if (zahlen.stufe1 < 10 || zahlen.nurZahl < 100 || zahlen.ja < 50) f.push('Aufbau: ' + JSON.stringify(zahlen) + ' — zu wenige Gattungen je Zweig, der Fall misst nichts');
