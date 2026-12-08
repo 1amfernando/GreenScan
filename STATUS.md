@@ -111,6 +111,42 @@ Listen, wartet auf Fernando) aus demselben Auftrag stehen in `docs/HAUPTFUNKTION
 den Geräten liegen. Der Altbestand vor v33.59 wird jetzt gesiebt; was der Eingang verwirft, bleibt im Speicher liegen und wird nicht
 gelöscht. Die SQL-Hälfte von `quiz_check` lief ohne lokales Postgres nicht (S2 fasst kein SQL an).
 
+### 2026-12-08 (li) - v33.98: Arten-Daten 5 — 23 neue Ziergehölze, Hecken und Kletterer; die Jungfernrebe heisst richtig
+
+**Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Und, weitergegeben vom Koordinator: „Nichts darf erfunden werden, es müssen Infos sein die zur Art gehören.“ Paket 5. Kein Server, keine Migration.
+
+**Gebaut:**
+- `data/plants.v1.js`: 23 neue Einträge (BA430–BA448, BA450–BA453; `src:'ergaenzung-2026-12'`, nie essbar, `toxic` = `tox > 0`, `cat` baum wie die Gartensträucher im Bestand, keine Lux-Felder, **kein `waterFrequency`**, keine Verwechsler-Platzhalter, Namen ohne Klammer-Binomen).
+- **Bestandsänderung:** FD0209 „Weinstock“ (lat „Vitis quinquefolia“) ist dieselbe Art wie Parthenocissus quinquefolia (POWO: Synonym). Name „Fünffingerige Jungfernrebe“, lat Parthenocissus quinquefolia, tox 0 → 2 (nur nach oben), Warnung (Beeren, Saft), uses „Fassadenbegrünung“ statt des Buch-Texts; Id bleibt. Die Weinrebe BA127 (Vitis vinifera) ist unberührt. Das geplante neue BA449 entfällt.
+- `scan_check` AD2: `waterFrequency` optional (aber Zahl > 0, wenn vorhanden), care Pflicht — Grund: Fernando, „Nichts darf erfunden werden“; eine Giess-Zahl ohne Beleg bleibt leer.
+- `data/plants.v1.js?v=11`, Prüfsumme in `robust_check`, feste Artenzahl-Texte auf 3'331 / 4'532.
+
+**Alle neuen Arten mit Giftstufe ≥ 1 (12 von 23; ≥ 3: keine):**
+
+| Id | Name | Binomen | Stufe | Grund / Quelle |
+|---|---|---|---|---|
+| BA431 | Rispenhortensie | Hydrangea paniculata | 2 | Gattung Hydrangea (Wirkstoff bei dieser Art nicht belegt) |
+| BA432 | Schneeball-Hortensie | Hydrangea arborescens | 2 | cyanogene Glykoside (ASPCA, nicht abgerufen) |
+| BA433 | Eichenblatt-Hortensie | Hydrangea quercifolia | 2 | Gattung Hydrangea (NC State: Wirkstoff unbekannt) |
+| BA434 | Kletterhortensie | Hydrangea petiolaris | 2 | Gattung Hydrangea (artspezifisch nicht belegt) |
+| BA440 | Bodnant-Schneeball | Viburnum x bodnantense | 2 | Beeren (Magen-Darm), Gattung |
+| BA441 | Koreanischer Schneeball | Viburnum carlesii | 2 | Beeren (Magen-Darm), Gattung |
+| BA442 | Feuerdorn | Pyracantha coccinea | 1 | Beeren in Mengen, Dornen |
+| BA443 | Fächer-Zwergmispel | Cotoneaster horizontalis | 2 | Beeren/Samen |
+| BA444 | Glanzmispel | Photinia x fraseri | 1 | nicht belegt, vorsorglich |
+| BA448 | Immergrüne Heckenkirsche | Lonicera nitida | 2 | Beeren, Gattung |
+| BA450 | Vielblütiger Zierapfel | Malus x floribunda | 1 | Kerne (Amygdalin) |
+| BA453 | Skimmie | Skimmia japonica | 2 | Alkaloide (Gattung/Familie) |
+
+Stufe 0: 11. Einstufung aus eigenem Wissen und den Suchtreffern der Leser; aspca.org, NC State und POWO/WFO wurden nicht abgerufen.
+
+**Lesefunde (3 Leser + Skeptiker, Koordinator, 08.12.2026: 24 bestätigt, 7 nicht bestätigt):** übernommen: N-01 (FD0209), T-tox-01 bis -04 (Hortensien-Warntexte ohne artspezifischen Wirkstoff), eerf-01 (waterFrequency), eerf-02 (BA443 invasiv, nur „laut Info Flora und BAFU, Anhang nicht geprüft“), N-02 (Namen ohne Klammer-Binomen), N-03/N-04 (Synonyme im Text), N-06/N-07/N-08, T-tox-06/-07/-08/-09, eerf-03/-04/-06/-10/-11. Abweichungen, absichtlich so, weil: (a) BA445 und BA446 behalten das Handelsbinomen in `lat` (Elaeagnus x ebbingei, Perovskia atriplicifolia), damit Suche und Scan sie weiter finden — der akzeptierte Name (E. x submacrophylla, Salvia yangii) steht im Text; (b) BA432 behält den Namen „Schneeball-Hortensie“ (belegt); (c) BA449 wird nicht als zweiter Eintrag aufgenommen, sondern FD0209 angereichert (gleiche Art, eine Id); (d) BA443 trägt statt eines leeren care-Feldes „Nicht neu pflanzen; …“, weil AD2 care verlangt.
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl vorher 3'308 / 4'509, nachher 3'331 / 4'532. **Zählung für die Bereinigung:** von 195 neuen Einträgen (Pakete 1–5) tragen 73 einen Klammerzusatz am Namensende, 24 davon ein Binomen, 0 davon tox ≥ 3.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson; Giftstufen und Namen aus eigenem Wissen und den Suchtreffern der Leser (aspca.org, NC State, POWO nicht abgerufen); ob BA430 Rosa rugosa und BA443 Cotoneaster im FrSV-Anhang stehen (nicht nachgelesen); render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
 ### 2026-12-02 Leserunde 3 zu #367 (kt) - v33.97: ein Steckbrief, „Sie sind essbar.“ nach zwei Arten, „Man kocht mit Tollkirschen.“ und „Es ist gut essbar.“ warnen wieder — die Prüfung teilt einen Zwischenspeicher
 
 **Auftrag:** Dritte Leserunde des Koordinators zu `163b1b5`: drei neue Leser, rund 3'400 Paare, 18'000 Fälle und 48 eigene Mutanten.
@@ -19564,9 +19600,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.97` (Client; die Nummer ist der Platz in der Merge-Reihe, gestapelt auf v33.96) · SW-Cache `gs-v33.97` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.98` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.97) · SW-Cache `gs-v33.98` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'248 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Merge mit main `44070d6`, v33.97; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'509 Einträge / 3'308 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
+- **Frontend:** `index.html` **107'248 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Merge mit main `44070d6`, v33.97; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

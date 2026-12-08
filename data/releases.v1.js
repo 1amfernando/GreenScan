@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.78', date: '24.11.2026',
+      headline: 'Pilz-Vergleich: die gefährlichsten Doppelgänger zuerst — und wenn Angaben fehlen, steht es da',
+      summary: 'Scanner 14. Der Bildvergleich im Pilz-Scanner zeigt die Doppelgänger zuerst nach ihrer Gefahr laut Register (tödlich, giftig, unbekannt), dann nach dem Verwechslungs-Risiko; je Art zählt ihr höchstes Risiko. Vorher fielen bei sechs Paaren beide Knollenblätterpilze heraus, still gekürzt auf drei. Was nicht ins Fenster passt, wird genannt („N weitere Doppelgänger stehen nur in der Warnbox“). Kam zu einem Doppelgänger keine Angabe aus dem Register, sagt die Warnbox es mit Zahl, und im Vergleich steht „Essbarkeit nicht geladen“.',
+      user_summary: 'Im Pilz-Vergleich stehen die gefährlichsten Doppelgänger vorne — und fehlen Angaben, sagt die App es.',
+      user_items: [
+        {emoji:'☠️', bold:'Die gefährlichsten zuerst:', text:' tödliche und giftige Doppelgänger stehen im Bildvergleich vorne, auch wenn sie seltener verwechselt werden.'},
+        {emoji:'➕', bold:'Nichts still weggelassen:', text:' passen nicht alle Doppelgänger ins Fenster, steht dort, wie viele noch in der Warnbox stehen.'},
+        {emoji:'❓', bold:'Angaben fehlen?', text:' antwortet das Pilz-Register nicht, steht ein Hinweis in der Warnbox, und der Doppelgänger trägt „Essbarkeit nicht geladen“.'},
+      ]
+  },
+  {
     v: 'v33.77', date: '24.11.2026',
       headline: 'Ein Register für alles, was zwischen deinen Geräten reist',
       summary: 'Dritte Scheibe aus „Speicher, Abgleich, Verdrahtung“. Jeder Schlüssel des Gerätespeichers, der im Abgleich zwischen zwei Geräten reist, steht jetzt genau einmal in einem Register (51 Einträge): in welcher Cloud-Zeile er reist, welche Regel zwischen zwei Geräten gilt, ob er beim Abmelden geht oder bleibt, und sein Deckel. Zwei bisher von Hand gepflegte Listen lesen daraus. Beim Eintragen fielen zwei Lücken auf: die Filterwahl des Kalenders sowie Geräte und Sensor-Regeln lagen im Cloud-Backup und kamen beim Wiederherstellen nie zurück. Am Abgleich selbst ändert sich sonst nichts; ein neuer Prüfstandsfall hält Hinweg, Rückweg, Backup und Abmelde-Listen gegen das Register.',
