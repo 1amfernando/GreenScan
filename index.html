@@ -21848,9 +21848,15 @@ async function gsScanHistDelete(uid) {
     } else if (uid && uid.indexOf('c_') === 0) {
       var idx2 = parseInt(uid.slice(2));
       var conf = JSON.parse(localStorage.getItem('gs_confirmed_species')||'[]');
-      conf.splice(idx2, 1);
+      var weg = conf.splice(idx2, 1)[0];
       localStorage.setItem('gs_confirmed_species', JSON.stringify(conf));
+      try { if (weg && typeof _gsEigeneArtVergessen === 'function') _gsEigeneArtVergessen('scan', weg.name || weg); } catch(_){}   // S2
+      // S2: gs_confirmed_species reist im state-Blob — wie jeder Schreiber eines STATE_KEYS ruft auch das Loeschen
+      // markDirty (CLAUDE.md §7.1, v32.36: der Auto-Track ist verdeckt; sonst reist der Wert nur zufaellig)
+      try { if (window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('state'); } catch(_){}
     }
+    // S2: die Artenliste folgt dem Speicher — sonst fand die Suche eine geloeschte Art bis zum Neuladen
+    try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('geloescht'); } catch(_){}
     renderScanHistFull();
     if (typeof updateScanHistoryBadge === 'function') updateScanHistoryBadge();
   } catch(_){}
@@ -21860,7 +21866,10 @@ async function gsScanHistDeleteAll() {
   try {
     localStorage.removeItem(SCAN_HISTORY_KEY);
     localStorage.removeItem('gs_confirmed_species');
+    try { if (window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('state'); } catch(_){}   // S2: wie oben
+    try { if (typeof _gsEigeneArtVergessen === 'function') _gsEigeneArtVergessen('scan'); } catch(_){}   // S2: auch was nur in der Sitzung stand
   } catch(_){}
+  try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('geloescht'); } catch(_){}   // S2: die Artenliste folgt dem Speicher
   renderScanHistFull();
   if (typeof updateScanHistoryBadge === 'function') updateScanHistoryBadge();
   if (typeof showProfileToast === 'function') showProfileToast('🗑 Scan-Historie geleert');
@@ -26479,6 +26488,15 @@ function _gsEigeneArtMerken(roh, quelle) {
   return true;
 }
 window._gsEigeneArtMerken = _gsEigeneArtMerken;
+// Was die Person loescht, vergisst auch die Sitzung — sonst naehme der naechste Lauf eine Art wieder auf, die nur hier stand
+// (sie konnte nicht gespeichert werden, oder ein zweiter Scan hat sie spaeter doch gespeichert). Ohne Namen: alle dieser Quelle.
+function _gsEigeneArtVergessen(quelle, name) {
+  _gsEigeneSitzung = _gsEigeneSitzung.filter(function (s) {
+    if (quelle && s.quelle !== quelle) return true;
+    return !!(name && String((s.roh && s.roh.name) || '') !== String(name));
+  });
+}
+window._gsEigeneArtVergessen = _gsEigeneArtVergessen;
 function gsEigeneArtenLaden(anlass, opts) {
   var erg = { anlass: anlass || '', geladen: 0, entfernt: 0, doppelt: 0, verworfen: 0, fremd: 0, zugeordnet: 0, sitzung: 0, grund: '' };
   try {

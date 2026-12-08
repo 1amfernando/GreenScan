@@ -6564,6 +6564,7 @@ const FAELLE = [
       'S2-6 · Quiz und Lina: eine eigene Art ist keine Quizfrage, und Linas ARTEN-Zeile sagt „nicht geprüft“',
       'S2-7 · Ohne Artenliste kein eigener Eintrag — sonst hiesse gsArtenStand „ok“, wo nur die eigenen stehen',
       'S2-8 · Voller Gerätespeicher: die neue Art steht bis zum Neuladen in der Liste — auch nach dem nächsten Laden',
+      'S2-12 · Löschen im Scan-Verlauf: die gelöschte Art verlässt die Artenliste sofort (nicht erst nach dem Neuladen), und das Löschen wird für den Abgleich vorgemerkt',
       'S2-9 · Abmelden nimmt die eigenen Arten heraus — die Suche findet sie danach nicht mehr',
       'S2-10 · Kontowechsel bei gleicher Länge der Liste: das nächste Konto sieht nur seine Arten (Suchindex, Lina, Zähler)',
       'S2-11 · Quelltext: jeder Zwischenspeicher, der an der Länge der Artenliste hängt, wird beim Umbau geleert — und die Schreiber gehen durch den Lader',
@@ -6776,6 +6777,47 @@ const FAELLE = [
         return { ok: true, info: 'Speicher sagte Nein · in der Liste und gefunden · nach dem nächsten Laden weiter da (sitzung 1)' };
       }));
 
+      // S2-12 · Löschen im Scan-Verlauf: der Speicher verliert die Art, die Artenliste muss folgen. Der Fall stellt danach den
+      // Stand wieder her (S2-10 braucht genau so viele eigene Arten wie vorher).
+      fall(namen[8], await p3.evaluate(async () => {
+        const f = [];
+        const vorher = localStorage.getItem('gs_confirmed_species'), sitz = _gsEigeneSitzung.slice();   // die Sitzung traegt Zzz Vollkraut aus S2-8
+        const echtFrage = window.gsConfirmModal, md = window.gsCloudSync && gsCloudSync.markDirty;
+        let dirty = 0;
+        window.gsConfirmModal = async () => true;
+        if (window.gsCloudSync) gsCloudSync.markDirty = (x) => { if (x === 'state') dirty++; };
+        const such = () => _gsSucheRang('zzz scankraut').filter(s => s.name === 'Zzz Scankraut').length;
+        const imDb = () => DB.filter(s => s && s.name === 'Zzz Scankraut').length;
+        let info = '';
+        try {
+          if (imDb() !== 1 || such() < 1) f.push('Aufbau: Zzz Scankraut steht vor dem Löschen nicht in Liste und Suche (' + imDb() + '/' + such() + ')');
+          const e = _gsBuildScanHistList().find(x => x.source === 'confirmed' && x.name === 'Zzz Scankraut');
+          if (!e) f.push('Aufbau: kein Eintrag „Zzz Scankraut“ im Scan-Verlauf');
+          else {
+            await gsScanHistDelete(e.uid);
+            const im = JSON.parse(localStorage.getItem('gs_confirmed_species') || '[]').some(c => c && c.name === 'Zzz Scankraut');
+            if (im) f.push('Aufbau: der Speicher hat die Art noch — gelöscht wurde nichts');
+            if (imDb()) f.push('nach dem Löschen steht sie noch ' + imDb() + '× in der Artenliste');
+            if (such()) f.push('die Suche findet sie nach dem Löschen noch');
+            if (dirty < 1) f.push('das Löschen ist für den Abgleich nicht vorgemerkt (markDirty state: 0)');
+          }
+          // „Alle Scans löschen": die bestaetigten gehen, die KI-Steckbriefe (eigene Ablage) bleiben
+          dirty = 0;
+          await gsScanHistDeleteAll();
+          const scanRest = DB.filter(s => s && s._eigen === 'scan').map(s => s.name);
+          if (scanRest.length) f.push('nach „Alle Scans löschen“ noch in der Liste: ' + scanRest.join(', ') + (scanRest.indexOf('Zzz Vollkraut') >= 0 ? ' (stand nur in der Sitzung — der volle Speicher aus S2-8)' : ''));
+          if (dirty < 1) f.push('„Alle Scans löschen“ ist für den Abgleich nicht vorgemerkt');
+          info = 'gelöscht → sofort aus Liste und Suche · alle gelöscht → 0 aus Scans, ' + DB.filter(s => s && s._eigen === 'ki').length + ' KI-Steckbriefe bleiben (eigene Ablage)';
+        } finally {
+          window.gsConfirmModal = echtFrage; if (window.gsCloudSync && md) gsCloudSync.markDirty = md;
+          if (vorher == null) localStorage.removeItem('gs_confirmed_species'); else localStorage.setItem('gs_confirmed_species', vorher);
+          _gsEigeneSitzung = sitz;
+          gsEigeneArtenLaden('neu');
+        }
+        if (imDb() !== 1) f.push('Aufbau: der Stand danach ist nicht wiederhergestellt (' + imDb() + ')');
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: info };
+      }));
+
       // S2-10 · Kontowechsel OHNE Neuladen: A hat Suchindex, Linas Namen und die Zaehler bei Laenge n0 gebaut; B bringt genau so
       // viele eigene Arten mit (eine ohne Binomen, damit die Zahl der Arten sich unterscheidet). Ohne _gsArtenListeNeu galten
       // alle drei Speicher weiter — sie fragen nur die Laenge.
@@ -6837,8 +6879,8 @@ const FAELLE = [
         if (localStorage.getItem('gs_confirmed_species') !== null) f.push('gs_confirmed_species überlebt das Abmelden');
         return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: st.entfernt + ' herausgenommen · Suche leer · Steckbriefe bleiben auf dem Gerät, bestätigte Scans gehen' };
       });
-      fall(namen[8], aus);
-      fall(namen[9], wech);
+      fall(namen[9], aus);
+      fall(namen[10], wech);
       await p3.close(); p3 = null;
     } catch (e) {
       for (let i = extra - 1; i < namen.length - 1; i++) fall(namen[i], { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] });
@@ -6900,7 +6942,7 @@ const FAELLE = [
         if (!r || r.indexOf(s) < 0) f.push(w + ' ruft ' + s + ' nicht');
       });
       if (!/\ntry \{ if \(typeof gsEigeneArtenLaden === 'function'\) gsEigeneArtenLaden\('start'\); \} catch \(_\) \{\}\n\s*<\/script>/.test(q)) f.push('der Lauf beim Start steht nicht am Ende des Hauptskripts');
-      fall(namen[10], f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: gefunden.size + ' Zwischenspeicher gefunden, ' + (gefunden.size - Object.keys(OHNE).length) + ' geleert, ' + Object.keys(OHNE).length + ' mit Grund ausgenommen · zwei Schreiber über den Lader · drei Haken · ' + ziehungen + ' Quiz-Ziehungen mit _gsQuizArt' });
+      fall(namen[11], f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: gefunden.size + ' Zwischenspeicher gefunden, ' + (gefunden.size - Object.keys(OHNE).length) + ' geleert, ' + Object.keys(OHNE).length + ' mit Grund ausgenommen · zwei Schreiber über den Lader · drei Haken · ' + ziehungen + ' Quiz-Ziehungen mit _gsQuizArt' });
     }
   }
   console.log('  ---');

@@ -54,20 +54,26 @@ ein eigener Zustand, nie tox 0 und nie ein erfundener Wert.
 - Voller Gerätespeicher: `_gsEigeneArtMerken` hält die neue Art bis zum Neuladen in der Liste, je mit ihrem Konto; der Lader
   nimmt sie bei jedem Lauf wieder auf. Ohne Anmeldung sagt der Satz jetzt „nicht gespeichert“ statt „gespeichert“.
 - Die Zahlen der Suche zählen eigene Arten mit („4'512 Einträge“ bei drei eigenen): sie stehen in der Liste und werden gefunden.
+- Löschen im Scan-Verlauf (ein Eintrag oder „Alle Scans löschen“): die Artenliste folgt dem Speicher sofort, das Löschen wird für
+  den Abgleich vorgemerkt (`markDirty('state')`, wie jeder Schreiber eines STATE_KEYS), und die Sitzung vergisst die Art
+  (`_gsEigeneArtVergessen`) — sonst nahm der nächste Lauf eine ungespeicherte wieder auf. Ein KI-Steckbrief derselben Art
+  bleibt (eigene Ablage `gs_user_species_db`); ob „Scan löschen“ auch ihn nimmt, ist offen.
 
-**Prüfstand:** `scan_check` S2-1–S2-11, eine eigene Seite mit Steckbriefen VOR dem Laden. Der Stand wird beim DOMContentLoaded
+**Prüfstand:** `scan_check` S2-1–S2-12, eine eigene Seite mit Steckbriefen VOR dem Laden. Der Stand wird beim DOMContentLoaded
 gelesen, vor dem Anmelde-Abgleich. Geprüft werden Start, Suche (Name, Binomen, Trefferliste) und „nicht geprüft“ (Karte, Detail,
 Filter). Dazu die Warnung ab Stufe 1, Auszeichnung, fremdes Konto, Herrenloses und Altbestand, Quiz und Lina, „ohne Liste“, der
-volle Speicher und das Abmelden. Der Kontowechsel läuft bei GLEICHER Länge der Liste und prüft Suchindex, Zähler und drei
+volle Speicher, das Löschen im Scan-Verlauf und das Abmelden. Der Kontowechsel läuft bei GLEICHER Länge der Liste und prüft Suchindex, Zähler und drei
 Lina-Listen. Dazu der Quelltext: jeder Längen-Speicher, beide Schreiber, drei Haken und elf Quiz-Ziehungen. `sicherheit_check`
 91_senken räumt jetzt Speicher UND Liste (sonst holte der nächste Ladelauf die Probe-Art in einen späteren Fall zurück).
 
-**Gegenproben:** 24, jede einzeln rot (Start-Lauf weg · Entwarnung bleibt 0 · Warnungen werden null · jedes Konto gehört · ohne
+**Gegenproben:** 28, jede einzeln rot (Start-Lauf weg · Entwarnung bleibt 0 · Warnungen werden null · jedes Konto gehört · ohne
 Sieb · ohne Dublettensperre · Lina ohne „nicht geprüft“ · `_gsQuizArt` nimmt alles · falsche Antworten im Quiz-Tab und im Üben ·
 ohne Regel 5 · Schreiber und Lader ohne Sitzungsliste · Abmelden und Anmelden ohne Lader · Suchindex, Lina-Namen, Zähler und
 Schutz-Index bleiben stehen · `_gsToxInfo` macht null zu 0 · Karte ohne Marke · Altbestand ohne Stempel · KI-Schreiber am Lader
-vorbei · fällige Übungskarte zu einer eigenen Art). Gefunden hat der Quelltext-Fall einen Zwischenspeicher, den das Lesen übersehen
-hatte (`_gsSchutzIndex`). Und der Kontowechsel-Fall war zuerst blind für Linas Namenslisten: er prüft sie jetzt direkt.
+vorbei · fällige Übungskarte zu einer eigenen Art · Löschen ohne Lader, ohne `markDirty`, ohne die Sitzung zu vergessen
+· „Alle löschen“ ohne Lader). Gefunden hat der Quelltext-Fall einen Zwischenspeicher, den das Lesen übersehen
+hatte (`_gsSchutzIndex`). Und der Kontowechsel-Fall war zuerst blind für Linas Namenslisten: er prüft sie jetzt direkt. Der
+Lösch-Fall fand beim ersten Lauf eine Art, die nur in der Sitzung stand (voller Speicher) und „Alle Scans löschen“ überlebte.
 
 **Offen:** brett:2026-11-19-e3ad — die übrigen sieben Schlüssel ohne Speicherliste; S1 (Belege statt KI-Text) und S3 (Bilder in
 Listen, wartet auf Fernando) aus demselben Auftrag stehen in `docs/HAUPTFUNKTIONEN.md` (Suche 13).
