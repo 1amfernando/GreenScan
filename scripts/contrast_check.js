@@ -226,7 +226,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
   // v33.60: ein TOR — unterAA zaehlt ueber beide Modi und die gerechneten Paare.
   // v33.72: dazu dynFehler — Durchgang 3 (Dialoge, die sich selbst an den <body>
   // haengen): einer, der nicht aufgeht, oder ein DYN_AUS-Name, den es nicht mehr gibt.
-  let unterAA = 0, dynFehler = 0, toastFehler = 0;   // toastFehler (Scheibe 5): ein Toast-Typ, der sich nicht vermessen liess
+  let unterAA = 0, dynFehler = 0, toastFehler = 0, bannerFehler = 0, anmeldeFehler = 0;   // toastFehler (Scheibe 5): ein Toast-Typ, der sich nicht vermessen liess
   for (const dark of [false, true]) {
     const ctx = await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     const p = await ctx.newPage();
@@ -625,6 +625,74 @@ async function medianFarben(leser, pngBuffer, punkte) {
         if (!w || !w.firstElementChild) throw new Error('track-wiederherstellen: kein #gs-track-recover');
         return w.firstElementChild;
       }],
+      // (kia, Brett 2026-12-08-12b8) Fuenf Fenster, deren Inhalt sonst vom SERVER kommt und die deshalb nie vermessen
+      // waren: drei Wissens-Dossiers mit Schutz- bzw. Rote-Liste-Streifen (weiss 12 px auf #e65100 = 3,79:1), der
+      // Bestaeuber-Garten („⭐ HOCH“, weiss 10 px auf #f57c00 = 2,70:1; Kopf weiss auf Gelb 1,40–2,70) und das
+      // Krankheits-Lexikon („MITTEL“, 2,70:1). Gestellt wird nur der ZWISCHENSPEICHER, aus dem die echte Funktion
+      // liest (_gsWave9Cache[section].rows, _gsPollinatorsCache, _gsDiseasesCache) — geoeffnet und gezeichnet wird
+      // ueber die echte Funktion; der Zwischenspeicher geht sofort zurueck. Jeder Fall wirft, wenn sein Streifen
+      // bzw. Abzeichen nicht dasteht (ein Fenster ohne Messung saehe sonst aus wie eines ohne Funde).
+      ['dossier-vogel-gefaehrdet', () => {
+        if (typeof gsWave9OpenDetail !== 'function' || !window._gsWave9Cache) return 0;
+        const alt = window._gsWave9Cache.voegel;
+        window._gsWave9Cache.voegel = { rows: [{ slug: 'kia-vogel', common_name_de: 'Prüfvogel', scientific_name: 'Avis probata', family: 'Probidae', red_list_status: 'gefährdet (VU)' }], fetchedAt: Date.now() };
+        try { gsWave9OpenDetail('voegel', 'kia-vogel'); } finally { if (alt === undefined) delete window._gsWave9Cache.voegel; else window._gsWave9Cache.voegel = alt; }
+        const mc = document.getElementById('modal-content');
+        if (!mc || !/⚠ gefährdet \(VU\)/.test(mc.textContent) || !/Avis probata/.test(mc.textContent)) throw new Error('dossier-vogel-gefaehrdet: der Rote-Liste-Streifen steht nicht da — der Fall stellt seinen Zustand nicht her');
+        const dm = document.getElementById('detail-modal');
+        if (dm) { dm.style.display = 'flex'; dm.classList.add('open'); }
+        return mc;
+      }],
+      ['dossier-alpen-geschuetzt', () => {
+        if (typeof gsWave9OpenDetail !== 'function' || !window._gsWave9Cache) return 0;
+        const alt = window._gsWave9Cache.alpen;
+        window._gsWave9Cache.alpen = { rows: [{ slug: 'kia-alpen', common_name_de: 'Prüf-Enzian', scientific_name: 'Gentiana probata', family: 'Gentianaceae', protected_species: true }], fetchedAt: Date.now() };
+        try { gsWave9OpenDetail('alpen', 'kia-alpen'); } finally { if (alt === undefined) delete window._gsWave9Cache.alpen; else window._gsWave9Cache.alpen = alt; }
+        const mc = document.getElementById('modal-content');
+        if (!mc || !/GESCHÜTZT/.test(mc.textContent) || !/Gentiana probata/.test(mc.textContent)) throw new Error('dossier-alpen-geschuetzt: der Schutz-Streifen steht nicht da — der Fall stellt seinen Zustand nicht her');
+        const dm = document.getElementById('detail-modal');
+        if (dm) { dm.style.display = 'flex'; dm.classList.add('open'); }
+        return mc;
+      }],
+      ['dossier-besucher-gefaehrdet', () => {
+        if (typeof gsWave9OpenDetail !== 'function' || !window._gsWave9Cache) return 0;
+        const alt = window._gsWave9Cache.besucher;
+        window._gsWave9Cache.besucher = { rows: [{ slug: 'kia-besucher', common_name_de: 'Prüf-Igel', scientific_name: 'Erinaceus probatus', category: 'saeugetier', damage_severity: 'mittel', red_list_status: 'gefährdet' }], fetchedAt: Date.now() };
+        try { gsWave9OpenDetail('besucher', 'kia-besucher'); } finally { if (alt === undefined) delete window._gsWave9Cache.besucher; else window._gsWave9Cache.besucher = alt; }
+        const mc = document.getElementById('modal-content');
+        if (!mc || !/⚠ gefährdet/.test(mc.textContent) || !/Erinaceus probatus/.test(mc.textContent)) throw new Error('dossier-besucher-gefaehrdet: der Rote-Liste-Streifen steht nicht da — der Fall stellt seinen Zustand nicht her');
+        const dm = document.getElementById('detail-modal');
+        if (dm) { dm.style.display = 'flex'; dm.classList.add('open'); }
+        return mc;
+      }],
+      ['bestaeuber', async () => {
+        if (typeof gsBeeFriendlyOpen !== 'function') return 0;
+        const alt = [window._gsPollinatorsCache, window._gsPollinatorsCacheTs];
+        window._gsPollinatorsCache = [
+          { name: 'Prüfbiene', type: 'Wildbiene', lat_name: 'Apis probata', ecological_value: 'hoch', preferred_flowers: ['Salbei', 'Thymian'], note: 'Fliegt ab März.' },
+          { name: 'Prüfhummel', type: 'Hummel', ecological_value: 'kritisch', preferred_flowers: ['Salbei'] }];
+        window._gsPollinatorsCacheTs = Date.now();
+        try { await gsBeeFriendlyOpen(); } finally { window._gsPollinatorsCache = alt[0]; window._gsPollinatorsCacheTs = alt[1]; }
+        const mc = document.getElementById('modal-content');
+        if (!mc || !/HOCH/.test(mc.textContent) || !/KRITISCH/.test(mc.textContent) || !/2 Bestäuber dokumentiert/.test(mc.textContent)) throw new Error('bestaeuber: die Abzeichen „HOCH“/„KRITISCH“ stehen nicht da — der Fall stellt seinen Zustand nicht her');
+        const dm = document.getElementById('detail-modal');
+        if (dm) { dm.style.display = 'flex'; dm.classList.add('open'); }
+        return mc;
+      }],
+      ['krankheiten', async () => {
+        if (typeof gsDiseaseOpen !== 'function') return 0;
+        const alt = [window._gsDiseasesCache, window._gsDiseasesCacheTs];
+        window._gsDiseasesCache = [
+          { name: 'Prüf-Mehltau', lat_name: 'Erysiphe probata', cause_type: 'fungal', severity: 'mittel', symptoms: 'Weisser, mehliger Belag auf den Blättern.', treatment_bio: 'Befallene Blätter entfernen.', prevention: 'Luftig pflanzen.' },
+          { name: 'Prüf-Fäule', cause_type: 'bacterial', severity: 'hoch', symptoms: 'Braune, weiche Stellen am Stängel.' }];
+        window._gsDiseasesCacheTs = Date.now();
+        try { await gsDiseaseOpen(); } finally { window._gsDiseasesCache = alt[0]; window._gsDiseasesCacheTs = alt[1]; }
+        const mc = document.getElementById('modal-content');
+        if (!mc || !/MITTEL/.test(mc.textContent) || !/HOCH/.test(mc.textContent) || !/Prüf-Mehltau/.test(mc.textContent)) throw new Error('krankheiten: die Abzeichen „MITTEL“/„HOCH“ stehen nicht da — der Fall stellt seinen Zustand nicht her');
+        const dm = document.getElementById('detail-modal');
+        if (dm) { dm.style.display = 'flex'; dm.classList.add('open'); }
+        return mc;
+      }],
       // v33.59: das Standort-Fenster OHNE Standort. Mit dem kleinen Seed (ohne Ort) mass
       // der automatische Durchgang diesen Zustand zufaellig — und fand 1,51:1 im
       // Dunkelmodus (var(--g-dark) auf fest hellem #f0f7ee). Der volle Seed hat einen Ort;
@@ -846,7 +914,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
     // Grund in DYN_AUS — die Liste ist die Pruefung: ein Name darin, den es
     // nicht mehr gibt, wird gemeldet.
     const DYN_AUS = {
-      gsCheckPastDueBanner: 'Banner bei ueberfaelliger Zahlung — erscheint nur mit einem Abo-Zustand vom Server',
+      gsCheckPastDueBanner: 'Banner bei ueberfaelliger Zahlung — erscheint nur mit einem Abo-Zustand vom Server; wird unten mit gestellter Abo-Zeile gezeigt und vermessen („Banner“, Brett 12b8)',
       loadHomeWeather: 'laedt das Wetter der Startseite; das Fenster darin ist ein Fehlerfall ohne Netz',
       _gsBattleMaybeOfferResume: 'bietet nur an, wenn eine unterbrochene Runde im Speicher liegt',
       _gsInstallInit: 'Start-Routine (Install-Banner)',
@@ -915,6 +983,91 @@ async function medianFarben(leser, pngBuffer, punkte) {
                 (dynZu.length ? ' · NICHT aufgegangen: ' + dynZu.join(', ') : ''));
     // Ein Dialog, der nicht aufgeht, ist nicht vermessen — und das ist kein Gruen.
     if (dynZu.length) dynFehler++;
+
+    // ── Banner (kia, Brett 2026-12-08-12b8): zwei Streifen, die nur ein Abo-Zustand vom Server zeigt ──────────
+    // Der Zahlungs-Banner steht in DYN_AUS (er erscheint nur mit status past_due), der Trial-Banner hat einen
+    // Parameter — beide waren nie vermessen: weiss auf linear-gradient(90deg,#e65100,#bf360c) (links 3,79:1,
+    // Unterzeile 3,42) bzw. auf linear-gradient(135deg,#f57f17,#ff9800) (2,16–2,65 ueber die ganze Flaeche).
+    // Gezeigt wird ueber die ECHTE Funktion (gsCheckPastDueBanner mit gestellter Abo-Zeile; gsShowTrialEndingBanner(20)),
+    // vermessen wie ein Toast (nur die Textstellen IM Banner) — und dazu GERECHNET gegen jede Farbe, die die
+    // Fuellung nennt: bei einem Verlauf haengt es von Sprache und Breite ab, wo der Text steht; die hellste Stelle
+    // ist der unguenstigste Fall. Gerechnet wird nur Schrift in der Farbe des Banners (der weisse Knopf darin hat
+    // seine eigene Flaeche und wird gemessen). Ein Banner, der nicht erscheint oder zu wenige Textstellen hat,
+    // ist NICHT gruen (bannerFehler). Laeuft VOR den Toasts: solange sind diese noch ausgeblendet.
+    {
+      const BANNER = [
+        ['zahlungs-banner', 'gs-past-due-banner', 3, async () => {
+          // Die Attrappe bleibt bis NACH der Messung stehen (zurueck beim Abraeumen unten): gsLoadEntitlements ruft
+          // gsCheckPastDueBanner nach jedem Abruf — ein spaeter Abruf mit dem echten gsLoadSubInfo naehme den Banner weg.
+          window.__kiaSubEcht = window.gsLoadSubInfo;
+          window.gsLoadSubInfo = async function () { return { status: 'past_due' }; };
+          await gsCheckPastDueBanner();
+        }],
+        ['trial-banner', 'gs-trial-banner', 3, async () => { gsShowTrialEndingBanner(20); }],
+      ];
+      const bLauf = NUR_TABS ? [] : (NUR ? BANNER.filter(b => NUR.test(b[0])) : BANNER);
+      if (bLauf.length) {
+        await p.evaluate(() => { try { switchTab('home'); } catch (_) {} try { window.scrollTo(0, 0); } catch (_) {} });
+        await p.waitForTimeout(700);   // die Eintritts-Animation des Tabs abwarten (v32.32)
+      }
+      const bZeile = [];
+      for (const [bname, bid, bmin, zeigen] of bLauf) {
+        let grund = '', kleinst = null, kleinstFl = null;
+        const stand = await p.evaluate(async ([quelleTxt, id]) => {
+          const warte = ms => new Promise(r => setTimeout(r, ms));
+          try { await (new Function('return (' + quelleTxt + ')'))()(); } catch (e) { return { fehler: 'Ausnahme: ' + String(e && e.message || e) }; }
+          const el = document.getElementById(id);
+          if (!el || !el.isConnected) return { fehler: 'der Banner erschien nicht (#' + id + ')' };
+          await warte(300);
+          const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+          if (cs.display === 'none' || r.width < 100 || r.height < 20) return { fehler: 'der Banner hat keine Flaeche (' + Math.round(r.width) + '×' + Math.round(r.height) + ')' };
+          return { x: r.left, y: r.top, w: r.width, h: r.height, bild: cs.backgroundImage, farbe: cs.backgroundColor, schrift: cs.color };
+        }, [zeigen.toString(), bid]);
+        if (stand.fehler) grund = stand.fehler;
+        else {
+          const stellen = (await p.evaluate(STELLEN)).filter(s2 => s2.x >= stand.x - 1 && s2.y >= stand.y - 1 && s2.x + s2.w <= stand.x + stand.w + 1 && s2.y + s2.h <= stand.y + stand.h + 1);
+          const zahlen = (s) => ((s || '').match(/[\d.]+/g) || []).map(Number);
+          const flQuelle = (stand.bild && stand.bild !== 'none') ? stand.bild : stand.farbe;
+          const stopps = (flQuelle.match(/rgba?\([^)]*\)/g) || []).map(zahlen).filter(c => c.length >= 3 && (c.length < 4 || c[3] > 0.95)).map(c => c.slice(0, 3));
+          const eigen = zahlen(stand.schrift).slice(0, 3).join(',');
+          if (stellen.length < bmin) grund = 'nur ' + stellen.length + ' Textstelle(n) im Banner vermessen (erwartet mindestens ' + bmin + ')';
+          else if (!stopps.length) grund = 'die Fuellung nennt keine deckende Farbe („' + flQuelle.slice(0, 60) + '“)';
+          else if (!stellen.some(s2 => s2.fg.join(',') === eigen)) grund = 'keine Textstelle in der Schriftfarbe des Banners (' + stand.schrift + ') — die Rechnung ueber die Fuellung haette nichts gerechnet';
+          else {
+            await p.evaluate(() => {
+              const s3 = document.createElement('style');
+              s3.id = 'gs-nur-hintergrund';
+              s3.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}';
+              document.head.appendChild(s3); return true;
+            });
+            await p.waitForTimeout(120);
+            const shot = await p.screenshot({ clip: { x: 0, y: 0, width: W, height: H } });
+            await p.evaluate(() => { const s3 = document.getElementById('gs-nur-hintergrund'); if (s3) s3.remove(); });
+            const bgs = await medianFarben(leser, shot, stellen);
+            stellen.forEach((s2, i) => {
+              const gross = s2.fs >= 24 || (s2.fs >= 18.66 && s2.fw >= 700);
+              const min = gross ? 3 : 4.5;
+              const paar = (bg) => { const eff = s2.fg.map((v, k) => s2.alpha * v + (1 - s2.alpha) * bg[k]); return cr(eff, bg); };
+              const rG = paar(bgs[i]);
+              if (kleinst === null || rG < kleinst) kleinst = rG;
+              if (rG < min) { const k = 'banner|' + bname + '|g|' + s2.t; if (!gefunden.has(k)) gefunden.set(k, { ...s2, r: Math.round(rG * 100) / 100, min, bg: bgs[i], tab: bname }); }
+              if (s2.fg.join(',') !== eigen) return;
+              stopps.forEach(st => {
+                const rF = paar(st);
+                if (kleinstFl === null || rF < kleinstFl) kleinstFl = rF;
+                const k = 'banner|' + bname + '|f|' + s2.t;
+                if (rF < min && (!gefunden.has(k) || gefunden.get(k).r > rF)) gefunden.set(k, { ...s2, r: Math.round(rF * 100) / 100, min, bg: st, tab: bname + ' · hellste Stelle der Fuellung' });
+              });
+            });
+          }
+        }
+        // Weg damit: stehen gelassen, laege der Banner ueber den Toasts. Die App selbst entfernt ihn ueber die id.
+        await p.evaluate(id => { const e = document.getElementById(id); if (e) e.remove(); if (window.__kiaSubEcht) { window.gsLoadSubInfo = window.__kiaSubEcht; delete window.__kiaSubEcht; } }, bid);
+        if (grund) { bannerFehler++; console.log('  !! Banner „' + bname + '“ nicht vermessen: ' + grund); bZeile.push(bname + ' —'); }
+        else bZeile.push(bname + ' ' + kleinst.toFixed(2) + '/' + kleinstFl.toFixed(2));
+      }
+      if (bLauf.length) console.log('  Banner (kleinster Wert, gemessen / ueber die ganze Fuellung gerechnet): ' + bZeile.join(' · '));
+    }
 
     // ── Toasts (Scheibe 5): jeder Typ gezielt, nach dem Uebergang ──────────────────────────
     // Ein Toast ist ueber _gsToastShowNow der echte Baustein der App (dieselbe Funktion, durch die jeder
@@ -1022,6 +1175,166 @@ async function medianFarben(leser, pngBuffer, punkte) {
     if (liste.length > 70) console.log(`  … und ${liste.length-70} weitere`);
     unterAA += liste.length;
   }
+  // ── Durchgang 4 ((kia), Brett 2026-12-08-7411): der ANMELDEBILDSCHIRM — OHNE Sitzung ──────────
+  //
+  // Alles oben misst die App ANGEMELDET und blendet #gs-onboarding weg (anmeldebildWeg). Der Bildschirm, den
+  // jede neue Person als ERSTEN sieht, stand deshalb in keinem Bericht. Hier ist er der Bildschirm: ein eigener
+  // Kontext ohne gs_sb_token (SEED_MOD.OHNE_SITZUNG — nur was ein Geraet nach dem Abmelden behaelt), der
+  // Flash-Guard setzt html.gs-preauth, #app ist display:none. Die Zustaende entstehen auf dem ECHTEN Weg:
+  // onbShowRegister/onbShowLogin, Eintippen (fill → oninput → gsUpdatePwStrength), der Klick auf den Knopf
+  // (→ _onbShowErr), ein Tastendruck mit Caps-Lock, _gsAuthSatz(…, 'success').
+  // Drei Dinge, die nur hier gelten:
+  //  · EINGABEFELDER. STELLEN liest Textknoten — der getippte Text und der Platzhalter eines <input> sind keine.
+  //    FELDER liest ihre Farbe aus dem berechneten Stil (dort gewinnt `input{color:var(--text)!important}` gegen
+  //    das Inline-Weiss) und den Grund aus dem linken Innenabstand des Feldes.
+  //  · DIE FLECKEN. Zwei Unschaerfe-Flecken wandern ueber den Verlauf (18 s / 22 s). Sie werden angehalten und
+  //    in ZWEI Lagen vermessen (Ruhe, Umkehrpunkt); die Blaetter (Emoji, Deckkraft ≤ .16) sind ausgeblendet.
+  //  · HELL UND DUNKEL. Der Bildschirm selbst ist fest dunkel, aber die globalen Regeln fuer <input> kippen:
+  //    hell ist der getippte Text #111111, dunkel der Platzhalter var(--muted) mit Deckkraft .8.
+  // Je Zustand steht die Zahl der vermessenen Stellen da, und ein Zustand, dessen Pflichttext nicht unter den
+  // VERMESSENEN Stellen ist, ist rot (anmeldeFehler) — ein Bildschirm ohne Messung saehe sonst aus wie einer
+  // ohne Fund (CLAUDE.md §7.1).
+  if ((!NUR && !NUR_TABS) || (NUR && NUR.test('anmeldebildschirm'))) {
+    const FELDER = () => [].slice.call(document.querySelectorAll('#gs-onboarding input[type=text],#gs-onboarding input[type=email],#gs-onboarding input[type=password]')).map(el => {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (cs.display === 'none' || cs.visibility === 'hidden' || r.width < 40 || r.height < 20 || r.top < 0 || r.bottom > innerHeight) return null;
+      const zahl = c => (String(c).match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+      const leer = !el.value;
+      const ps = getComputedStyle(el, '::placeholder');
+      const f = zahl(leer ? ps.color : cs.color);
+      let op = 1;
+      for (let q = el; q && q !== document.documentElement; q = q.parentElement) op *= parseFloat(getComputedStyle(q).opacity || 1);
+      if (leer) op *= parseFloat(ps.opacity || 1);
+      return { t: (leer ? 'Platzhalter „' + el.placeholder : 'getippt in ' + el.id).slice(0, 34), sel: 'INPUT#' + el.id + (leer ? '::placeholder' : ''), leer,
+               x: Math.round(r.left + 4), y: Math.round(r.top + r.height / 2 - 4), w: 8, h: 8,   // linker Innenabstand: dort steht nie eine Glyphe
+               fg: f.slice(0, 3), alpha: (f.length > 3 ? f[3] : 1) * op, fs: parseFloat(cs.fontSize), fw: parseInt(cs.fontWeight) || 400,
+               feld: cs.color, platz: ps.color };
+    }).filter(Boolean);
+    // [Name, Textstellen mindestens, Felder genau, Pflichttexte unter den VERMESSENEN Stellen, Weg dorthin]
+    const ZUSTAENDE = [
+      ['start', 5, 0, [/kostenlos registrieren/, /bereits ein Konto/, /^GreenScan$/], async () => {}],
+      ['registrieren-leer', 7, 3, [/^Konto erstellen$/, /Zurück/, /^Datenschutzerklärung$/, /Schon registriert/], async p => { await p.evaluate(() => onbShowRegister()); }],
+      ['staerke-1', 8, 3, [/^Sehr schwach$/], async p => { await p.fill('#onb-reg-name', 'Pruef Person'); await p.fill('#onb-reg-email', 'pruef@example.invalid'); await p.fill('#onb-reg-pw', 'abcdefgh'); }],
+      ['staerke-2', 8, 3, [/^Schwach$/], async p => { await p.fill('#onb-reg-pw', 'abcdefg1'); }],
+      ['staerke-3', 8, 3, [/^Mittel$/], async p => { await p.fill('#onb-reg-pw', 'Abcdefg1'); }],
+      ['staerke-4', 8, 3, [/^Stark$/], async p => { await p.fill('#onb-reg-pw', 'Abcdefg1!'); }],
+      ['registrieren-meldung', 9, 3, [/Bitte gib deinen Namen ein/, /Caps-Lock ist aktiv/], async p => {
+        await p.fill('#onb-reg-name', '');
+        await p.evaluate(() => document.getElementById('onb-reg-pw').dispatchEvent(new KeyboardEvent('keydown', { key: 'A', modifierCapsLock: true, bubbles: true })));
+        await p.click('#onb-reg-btn');   // ohne Namen: onbDoRegister kehrt VOR jeder Anfrage um
+      }],
+      ['anmelden-leer', 6, 2, [/^Willkommen zurück$/, /Passwort vergessen/, /Angemeldet bleiben/, /Zurück/, /Noch kein Konto/], async p => { await p.evaluate(() => onbShowLogin()); }],
+      ['anmelden-fehler', 7, 2, [/E-Mail und Passwort erforderlich/], async p => { await p.click('#onb-login-btn'); }],
+      ['anmelden-caps', 7, 2, [/Caps-Lock ist aktiv/], async p => {
+        await p.evaluate(() => document.getElementById('onb-login-pw').dispatchEvent(new KeyboardEvent('keydown', { key: 'A', modifierCapsLock: true, bubbles: true })));
+      }],
+      ['anmelden-getippt-erfolg', 7, 2, [/Passwort geändert/], async p => {
+        await p.fill('#onb-login-email', 'pruef@example.invalid'); await p.fill('#onb-login-pw', 'Abcdefg1!');
+        await p.evaluate(() => _gsAuthSatz('Passwort geändert. Jetzt anmelden.', 'success'));
+      }],
+    ];
+    for (const dark of [false, true]) for (const [vw, vh] of [[W, H], [360, 640]]) {
+      const kopf = 'Anmeldebildschirm ' + (dark ? 'dunkel' : 'hell') + ' ' + vw + '×' + vh;
+      const ctxA = await br.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1, locale: 'de-CH' });
+      const pa = await ctxA.newPage();
+      await pa.route('**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+      await pa.addInitScript(SEED_MOD.OHNE_SITZUNG, dark);
+      await pa.goto('file://' + FILE, { waitUntil: 'domcontentloaded', timeout: 120000 });
+      // Warten, bis der Bildschirm STEHT (gsCheckOnboarding hat display:flex gesetzt, der Splash ist weg) —
+      // in Versuchen gezaehlt, nicht mit der Uhr (v32.61).
+      let st = null;
+      for (let i = 0; i < 200; i++) {
+        st = await pa.evaluate(() => { const o = document.getElementById('gs-onboarding'), a = document.getElementById('app'); return {
+          pre: document.documentElement.classList.contains('gs-preauth'), tok: localStorage.getItem('gs_sb_token'),
+          drin: typeof sbIsLoggedIn === 'function' ? !!sbIsLoggedIn() : null,
+          flex: !!(o && o.style.display === 'flex'), splash: !!document.getElementById('gs-splash'),
+          app: a ? getComputedStyle(a).display : '?', dunkel: document.body.classList.contains('dark'),
+          fn: typeof onbShowRegister === 'function' && typeof onbShowLogin === 'function' && typeof _gsAuthSatz === 'function' }; });
+        if (st.flex && !st.splash) break;
+        await pa.waitForTimeout(100);
+      }
+      if (!(st && st.flex && !st.splash && st.pre && st.tok === null && st.drin === false && st.app === 'none' && st.dunkel === dark && st.fn)) {
+        console.log('  !! NICHT PRUEFBAR (' + kopf + '): der abgemeldete Zustand steht nicht — ' + JSON.stringify(st));
+        process.exitCode = 2; await ctxA.close(); continue;
+      }
+      const fleckenZahl = await pa.evaluate(() => {
+        const s = document.createElement('style');
+        s.textContent = '#gs-onboarding .onb-leaf{animation:none!important}.gs-toast{display:none!important}';
+        document.head.appendChild(s);
+        try { if (window._gsOnbHlState && _gsOnbHlState.timer) clearInterval(_gsOnbHlState.timer); } catch (_) {}   // das Karussell blendet alle 3,8 s um
+        return document.querySelectorAll('#gs-onboarding .onb-blob').length;
+      });
+      const flecken = (lage) => pa.evaluate(lg => {
+        let n = 0;
+        document.querySelectorAll('#gs-onboarding .onb-blob').forEach(b => (b.getAnimations ? b.getAnimations() : []).forEach(a => {
+          const d = a.effect && a.effect.getComputedTiming ? Number(a.effect.getComputedTiming().duration) : 0;
+          if (!d) return;
+          a.pause(); a.currentTime = lg * d; n++;
+        }));
+        return n;
+      }, lage);
+      const gefA = new Map(), zeilen = [];
+      let nText = 0, nFeld = 0, nUnsichtbar = 0;
+      for (const [zname, minText, sollFeld, muss, tun] of ZUSTAENDE) {
+        try { await tun(pa); } catch (e) { anmeldeFehler++; console.log('  !! ' + kopf + ' · ' + zname + ': der Weg dorthin wirft — ' + String(e && e.message || e).split('\n')[0]); continue; }
+        await pa.waitForTimeout(750);   // onbViewIn .42 s, onbMsgIn .35 s, .onb-caps var(--dur-slow)
+        const hoch = await pa.evaluate(() => { const o = document.getElementById('gs-onboarding'); return o ? o.scrollHeight : 0; });
+        const schritte = Math.max(1, Math.min(4, Math.ceil(hoch / (vh - 120))));
+        const gesehen = new Set(), felderGesehen = new Set();
+        for (let si = 0; si < schritte; si++) {
+          await pa.evaluate(y => { const o = document.getElementById('gs-onboarding'); if (o) o.scrollTop = y; }, si * (vh - 120));
+          await pa.waitForTimeout(150);
+          // Nur in diesem Durchgang: eine Stelle mit Deckkraft ~0 (die verborgene Caps-Lock-Warnung, .onb-caps ohne .show) ist
+          // nicht zu sehen und wird ausgelassen und GEZAEHLT. Im Hauptlauf faellt Text mit Deckkraft 0 weiter als 1:1 auf (v32.11).
+          const roh = await pa.evaluate(STELLEN);
+          const stellen = roh.filter(s => s.alpha >= 0.05); nUnsichtbar += roh.length - stellen.length;
+          const felder = await pa.evaluate(FELDER);
+          stellen.forEach(s => gesehen.add(s.t)); felder.forEach(f => felderGesehen.add(f.sel.replace('::placeholder', '')));
+          // Ein Platzhalter, dessen Farbe der Browser nicht hergibt (dieselbe wie die des Feldes), ist NICHT vermessen.
+          felder.filter(f => f.leer && f.platz === f.feld).forEach(f => { anmeldeFehler++; console.log('  !! ' + kopf + ' · ' + zname + ': ' + f.sel + ' — die Platzhalter-Farbe ist die des Feldes (' + f.platz + '); so nicht pruefbar'); });
+          const alle = stellen.concat(felder);
+          if (!alle.length) continue;
+          for (const lage of [0, 0.5]) {
+            const nF = await flecken(lage);
+            if (nF !== fleckenZahl || nF < 2) { anmeldeFehler++; console.log('  !! ' + kopf + ' · ' + zname + ': ' + nF + ' von ' + fleckenZahl + ' Flecken angehalten (erwartet 2) — der Grund ist nicht der gemeinte'); break; }
+            await pa.evaluate(() => { const s = document.createElement('style'); s.id = 'gs-nur-hintergrund';
+              s.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}'; document.head.appendChild(s); return true; });
+            await pa.waitForTimeout(120);
+            const shot = await pa.screenshot({ clip: { x: 0, y: 0, width: vw, height: vh } });
+            await pa.evaluate(() => { const s = document.getElementById('gs-nur-hintergrund'); if (s) s.remove(); });
+            const bgs = await medianFarben(leser, shot, alle);
+            alle.forEach((s, i) => {
+              const bg = bgs[i];
+              const eff = s.fg.map((v, k) => Math.round(s.alpha * v + (1 - s.alpha) * bg[k]));
+              const r = cr(eff, bg);
+              const min = (s.fs >= 24 || (s.fs >= 18.66 && s.fw >= 700)) ? 3 : 4.5;
+              if (r >= min) return;
+              const k = s.sel + '|' + s.t, alt = gefA.get(k);
+              if (!alt || r < alt.r) gefA.set(k, { ...s, r: Math.round(r * 100) / 100, min, bg, tab: zname + (lage ? ' ◐' : '') });
+            });
+          }
+        }
+        nText += gesehen.size; nFeld += felderGesehen.size;
+        const fehlt = muss.filter(re => ![...gesehen].some(t => re.test(t))).map(String);
+        if (fehlt.length || gesehen.size < minText || felderGesehen.size !== sollFeld) {
+          anmeldeFehler++;
+          console.log('  !! ' + kopf + ' · ' + zname + ': Zustand nicht hergestellt oder nicht vermessen — ' + gesehen.size + ' Textstellen (mind. ' + minText + '), ' + felderGesehen.size + ' Felder (soll ' + sollFeld + ')' + (fehlt.length ? ', nicht unter den vermessenen: ' + fehlt.join(' ') : ''));
+        }
+        zeilen.push(zname + ' ' + gesehen.size + '+' + felderGesehen.size);
+      }
+      // Die Gegenrichtung zu oben: HIER muss der Anmeldebildschirm am Ende noch stehen.
+      const stehtNoch = await pa.evaluate(SEED_MOD.ANMELDEBILD_STEHT);
+      await ctxA.close();
+      if (!stehtNoch) { console.log('  !! NICHT PRUEFBAR (' + kopf + '): der Anmeldebildschirm stand am Ende nicht mehr'); process.exitCode = 2; }
+      console.log('  ' + kopf + ' (Textstellen+Felder je Zustand, je zwei Flecken-Lagen): ' + zeilen.join(' · '));
+      const listeA = [...gefA.values()].sort((a, b) => a.r - b.r);
+      console.log('\n=== ' + kopf.toUpperCase() + ' (ohne Sitzung) — ' + nText + ' Textstellen und ' + nFeld + ' Felder in ' + zeilen.length + ' von ' + ZUSTAENDE.length + ' Zustaenden vermessen (' + nUnsichtbar + ' unsichtbare Stellen ausgelassen), ' + listeA.length + ' unter AA');
+      listeA.forEach(o => console.log(
+        `  !! ${String(o.r).padStart(5)}:1 (soll ${o.min})  ${o.tab.padEnd(24)} ${o.sel.slice(0,32).padEnd(33)} ` +
+        `rgb(${o.fg})@${o.alpha.toFixed(2)} auf rgb(${o.bg})  „${o.t}"`));
+      unterAA += listeA.length;
+    }
+  }
   await br.close();
 
   // ── v33.60: Zustaende, die kein Fenster herstellt — gerechnet statt gerendert ──
@@ -1047,14 +1360,69 @@ async function medianFarben(leser, pngBuffer, punkte) {
   if (paare.length < 5) { console.log('  !! nur ' + paare.length + ' Paare gefunden — die Suche sieht etwas nicht (stEl.style.… / setStatus)'); unterAA++; }
   unterAA += schlecht.length;
 
+  // ── (kia) Klassenwaechter, gerechnet: weisse Schrift im SELBEN Stil wie eine helle Orange-Fuellung ──────────
+  // Brett 2026-12-08-12b8 nannte vier Stellen; gezaehlt waren es 21 (Stand ec6821c). Weiss auf diesen sechs
+  // Toenen traegt hoechstens 3,79:1 (#e65100) — fuer Text unter 18,66 px fett immer unter AA. Was der Pruefstand
+  // nicht oeffnet (Admin-Panel, Lichtmesser, Server-Zustaende), sieht nur diese Zaehlung. Der Deckel darf FALLEN,
+  // nie steigen; wer eine Stelle repariert, senkt ihn.
+  const ORANGE_HELL = ['#f57c00', '#ff9800', '#f57f17', '#e65100', '#fb8c00', '#ef6c00'];
+  const ORANGE_WEISS_MAX = 12;
+  const orangeWeiss = [];
+  // Gezaehlt wird OHNE Kommentarzeilen und OHNE den Changelog (GS_RELEASES beschreibt die Sache und enthaelt sie woertlich,
+  // CLAUDE.md §4d) — die Zeilen bleiben als Leerzeilen stehen, damit die Zeilennummer aus demselben Text kommt wie der Treffer.
+  const ohneChangelog = (() => {
+    const zz = quelle.split('\n'); let drin = false;
+    return zz.map(z => { if (/^window\.GS_RELEASES = \[/.test(z)) drin = true; const raus = drin || /^\s*\/\//.test(z); if (drin && /^\];/.test(z)) drin = false; return raus ? '' : z; });
+  })();
+  ohneChangelog.forEach((z, i) => {
+    const re = /style=\\?"([^"]*)"|cssText\s*\+?=\s*'([^']*)'|\{([^{}]*)\}/g;
+    let m;
+    while ((m = re.exec(z))) {
+      const seg = (m[1] || m[2] || m[3] || '').toLowerCase();
+      const fl = (seg.match(/background(?:-color|-image)?\s*:\s*[^;]*/g) || []).join(' ');
+      if (!ORANGE_HELL.some(c => fl.indexOf(c) >= 0)) continue;
+      if (!/(?:^|;|\s)color\s*:\s*(#fff(?:fff)?\b|white\b)/.test(seg)) continue;
+      orangeWeiss.push('Zeile ' + (i + 1) + ': ' + fl.slice(0, 80));
+    }
+  });
+  console.log('\n=== WEISS AUF HELLEM ORANGE — ' + orangeWeiss.length + ' Stil-Segmente im Code (Deckel ' + ORANGE_WEISS_MAX + ')');
+  if (orangeWeiss.length > ORANGE_WEISS_MAX) { orangeWeiss.forEach(x => console.log('  !! ' + x)); unterAA += orangeWeiss.length - ORANGE_WEISS_MAX; }
+  if (orangeWeiss.length < ORANGE_WEISS_MAX) console.log('  (weniger als der Deckel — ORANGE_WEISS_MAX auf ' + orangeWeiss.length + ' senken)');
+
+  // ── (kia): die Passwort-Staerke — gerechnet, auch fuer die Stufe, die sich nicht eintippen laesst ──
+  // Durchgang 4 tippt vier Stufen ein; `colors` in gsPwStrength hat sechs Eintraege, und der letzte
+  // („Sehr stark") ist heute unerreichbar (score wird bei 4 gedeckelt). Gerechnet wird jede beschriftete
+  // Stufe gegen die drei Farben des Verlaufs von #gs-onboarding — ohne Browser, ohne die Flecken (die hellen
+  // den Grund auf; ein Wert, der hier knapp haelt, faellt in Durchgang 4).
+  {
+    const mG = quelle.match(/<div id="gs-onboarding" style="[^"]*background:linear-gradient\(([^)]*)\)/);
+    const verlauf = mG ? (mG[1].match(/#[0-9a-fA-F]{6}/g) || []) : [];
+    const mF = quelle.match(/function gsPwStrength\(pw\) \{[\s\S]{0,900}?var labels = \[([^\]]*)\];\s*var colors = \[([^\]]*)\];/);
+    const teile = (s) => (s.match(/'[^']*'/g) || []).map(x => x.slice(1, -1));
+    const namen = mF ? teile(mF[1]) : [], farben = mF ? teile(mF[2]) : [];
+    const schlechtS = [];
+    let nStufen = 0;
+    namen.forEach((n, i) => {
+      if (!n) return;   // die leere Stufe traegt keinen Text
+      nStufen++;
+      const fg = farben[i];
+      if (!/^#[0-9a-fA-F]{6}$/.test(fg || '')) { schlechtS.push('„' + n + '“ ' + fg + ' — keine feste Farbe'); return; }
+      verlauf.forEach(bg => { const a = lum(fg), b = lum(bg), k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); if (k < 4.5) schlechtS.push('„' + n + '“ ' + fg + ' auf ' + bg + ' — ' + (Math.floor(k * 100) / 100).toFixed(2) + ':1'); });
+    });
+    console.log('\n=== PASSWORT-STAERKE #onb-pw-label — ' + nStufen + ' Stufen × ' + verlauf.length + ' Verlaufsfarben aus dem Code gerechnet, ' + schlechtS.length + ' unter AA');
+    schlechtS.forEach(x => console.log('  !! ' + x));
+    if (nStufen < 5 || verlauf.length !== 3 || namen.length !== farben.length) { console.log('  !! ' + nStufen + ' Stufen, ' + verlauf.length + ' Verlaufsfarben, ' + namen.length + '/' + farben.length + ' Namen/Farben — die Suche sieht etwas nicht (gsPwStrength / #gs-onboarding)'); unterAA++; }
+    unterAA += schlechtS.length;
+  }
+
   // ── v33.60: ein TOR, kein Bericht ──────────────────────────────────────────
   // Bis v33.59 endete dieser Pruefstand IMMER mit 0. Im CI-Lauf von v33.59 stand
   // „DUNKELMODUS — 1 Textstellen unter AA · 1.51:1 · #loc-status" — und darunter
   // „EXIT=0", in jedem Lauf, gruen. Eine Zahl, die niemand lesen MUSS, liest
   // niemand (CLAUDE.md: „Eine Regel ohne Auslöser ist eine Bitte"). Nicht pruefbar
   // (Exit 2: der Anmeldebildschirm stand) geht vor.
-  if ((unterAA || dynFehler || toastFehler) && process.exitCode !== 2) {
-    console.log('\n  ROT: ' + unterAA + ' Stelle(n) unter AA' + (dynFehler ? ' · dynamische Dialoge nicht vermessen: ' + dynFehler : '') + (toastFehler ? ' · Toast-Typen nicht vermessen: ' + toastFehler : '') + ' — siehe oben.');
+  if ((unterAA || dynFehler || toastFehler || bannerFehler || anmeldeFehler) && process.exitCode !== 2) {
+    console.log('\n  ROT: ' + unterAA + ' Stelle(n) unter AA' + (dynFehler ? ' · dynamische Dialoge nicht vermessen: ' + dynFehler : '') + (toastFehler ? ' · Toast-Typen nicht vermessen: ' + toastFehler : '') + (bannerFehler ? ' · Banner nicht vermessen: ' + bannerFehler : '') + (anmeldeFehler ? ' · Anmeldebildschirm: Zustaende nicht vermessen: ' + anmeldeFehler : '') + ' — siehe oben.');
     process.exitCode = 1;
   }
 })();

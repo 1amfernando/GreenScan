@@ -1740,6 +1740,25 @@ const melde = (frage, ok, wie) => {
         stoer = null;
       }
 
+      // (12d) Nachlese (kia) Z3: die Admin-Frage scheitert (503), die Profilzeile IST lesbar. Sagt sie „nein“ (oder gibt
+      // es keine Zeile), ist das KEINE Antwort — ein Konto nur ueber admin_emails hat genau dieses Profil; die Marke bleibt.
+      // Sagt sie is_admin true, ist das eine Antwort — die Marke geht an. Gegenrichtung: ohne Marke und ohne Ja entsteht keine.
+      {
+        const fehl503 = { data: null, error: { message: 'HTTP 503', status: 503 }, status: 503 };
+        const mit = async (zeilen, marke) => {
+          localStorage.setItem('gs_user_role', 'user'); localStorage.setItem('gs_is_admin', marke);
+          stoer = (tab) => tab === 'profiles' ? { data: zeilen, error: null, status: 200 } : (tab === 'is_admin_user' ? fehl503 : null);
+          await gsSyncUserRole();
+          return { marke: localStorage.getItem('gs_is_admin'), sagt: _gsServerSagtAdmin() };
+        };
+        raus.rolleP3Nein = await mit([{ role: 'user', is_admin: false, is_expert: false }], '1');
+        raus.rolleP3Leer = await mit([], '1');
+        raus.rolleP3Ja = await mit([{ role: 'user', is_admin: true, is_expert: false }], '0');
+        raus.rolleP3NeinAus = await mit([{ role: 'user', is_admin: false, is_expert: false }], '0');
+        localStorage.setItem('gs_user_role', 'user'); localStorage.setItem('gs_is_admin', '0'); try { window.IS_ADMIN = false; } catch (_) {}
+        stoer = null;
+      }
+
       // (16) Der Geraetespeicher ist WIRKLICH voll, waehrend ein anderes Geraet geschrieben hat: der Stand kommt nicht an —
       // also gilt kein Stempel, und nach dem Aufraeumen holt der naechste Takt ihn nach.
       await takt(); await takt();
@@ -2452,6 +2471,17 @@ const melde = (frage, ok, wie) => {
         if (!k.still16 || k.still16.blobs !== 3 || !/p_still/.test(k.stillDa || '')) f.push('(20a) 16 Minuten nach dem letzten vollstaendigen Lesen liest der Takt die Blobs nicht — ein Blob, dessen Stempel sich nie aendert, kaeme bis zum Neuladen nie an: ' + S(k.still16) + ' · „' + k.stillDa + '“');
         if (!istRuhig(k.stillDanach)) f.push('(20a) der Takt danach ist nicht wieder ruhig: ' + S(k.stillDanach));
         if (!k.still16 || !(k.still16.neben >= 5) || !/ernte-alt16/.test(k.stillErnte || '')) f.push('(20a/PR-5) das Lesen wegen Alter holte die Neben-Tabellen nicht mit — die Ernte des anderen Geraets fehlt: neben ' + (k.still16 && k.still16.neben) + ', Ernte „' + k.stillErnte + '“');
+        // (kia) Z1: was die Notiz zu v33.104 ueber den ruhigen Takt ZUSAGT, haelt (20a/PR-5) dagegen — eine Ernte oder ein Scan des
+        // anderen Geraets aendert keinen Stempel und kommt erst mit dem vollen Lesen. Die Notiz sagte „kommt wie bisher an“.
+        // Geprueft wird der EINTRAG (je Feld, nicht die Verkettung), solange er in index.html steht; im Archiv nicht mehr.
+        { const m = QUELLE.match(/\{\s*v:\s*'v33\.104'[\s\S]*?\n  \},?\n/);
+          if (m) {
+            const felder = Array.from(m[0].matchAll(/\b(?:text|user_summary|summary):\s*'((?:[^'\\]|\\.)*)'/g)).map(x => x[1]);
+            if (felder.length < 4) f.push('(Z1) der Eintrag v33.104 liess sich nicht in Felder zerlegen (' + felder.length + ') — die Pruefung misst nichts');
+            if (felder.some(t => /kommt wie bisher an/.test(t))) f.push('(Z1) die Notiz zu v33.104 sagt „kommt wie bisher an“ — eine Ernte oder ein Scan des anderen Geraets kommt im ruhigen Takt erst mit dem vollen Lesen ((20a/PR-5))');
+            if (!felder.some(t => /Ernte/.test(t) && /Scan/.test(t) && /(länger|später)/.test(t))) f.push('(Z1) kein Satz der Notiz zu v33.104 sagt, dass Ernte und Scan des anderen Geraets laenger brauchen');
+          }
+        }
         if (!k.teilenPosHing || k.teilenPosVor !== 3) f.push('(20b2) Aufbau: die Rueckkehr hing nicht an ihrem Tagebuch bzw. hatte die faelligen Blobs nicht gelesen (' + k.teilenPosHing + ', ' + k.teilenPosVor + ' Blob-Lesungen) — der Fall misst nichts');
         if (!k.teilenPos || k.teilenPos.blobs !== 3) f.push('(20b2) ein Abgleich ohne Anlass teilte die Rueckkehr nicht, obwohl sie die drei Blobs gelesen hatte: ' + (k.teilenPos && k.teilenPos.blobs) + ' Blob-Lesungen statt 3');
         if (!k.blob503 || k.blob503.blobs !== 3) f.push('(20b3) Aufbau: der faellige Durchgang las die Blobs nicht: ' + S(k.blob503));
@@ -2760,11 +2790,15 @@ const melde = (frage, ok, wie) => {
       if (!h15.rolleP1 || h15.rolleP1.marke !== '0' || h15.rolleP1.variable !== false) r.push('(12b) nach Abmelden von A und Anmelden von B steht die Admin-Marke von A in der Sitzung von B: ' + S(h15.rolleP1));
       if (!h15.rolleP2 || h15.rolleP2.marke !== '0' || h15.rolleP2.sagt !== false) r.push('(12c) der Server sagt „kein Admin“, die App haelt das Konto weiter fuer einen Admin (Profilzeile nicht lesbar, Spiegel „admin“): ' + S(h15.rolleP2));
       if (!h15.rolleP2Ja || h15.rolleP2Ja.marke !== '1' || h15.rolleP2Ja.rolle !== 'admin') r.push('(12c) Gegenrichtung: der Server sagt Ja, die Rolle im Spiegel blieb nicht „admin“: ' + S(h15.rolleP2Ja));
+      if (!h15.rolleP3Nein || h15.rolleP3Nein.marke !== '1' || h15.rolleP3Nein.sagt !== true) r.push('(12d) Admin-Frage 503, Profilzeile lesbar „nein“: die Marke fiel: ' + S(h15.rolleP3Nein) + ' — ein Konto nur ueber admin_emails hat genau dieses Profil (R2-P-4)');
+      if (!h15.rolleP3Leer || h15.rolleP3Leer.marke !== '1') r.push('(12d) Admin-Frage 503, keine Profilzeile: die Marke fiel: ' + S(h15.rolleP3Leer));
+      if (!h15.rolleP3Ja || h15.rolleP3Ja.marke !== '1') r.push('(12d) Admin-Frage 503, Profilzeile sagt is_admin true: die Marke ging nicht an: ' + S(h15.rolleP3Ja));
+      if (!h15.rolleP3NeinAus || h15.rolleP3NeinAus.marke !== '0' || h15.rolleP3NeinAus.sagt !== false) r.push('(12d) Gegenrichtung: ohne Marke und ohne Ja entstand eine: ' + S(h15.rolleP3NeinAus));
       if (h15.rolleAdminGefragt !== 1) r.push('bei einem Lesefehler der Profilzeile wurde der Admin-Spiegel ' + h15.rolleAdminGefragt + '-mal gefragt (erwartet 1)');
     }
     melde('H15c · Die Rolle im Spiegel: ein Lesefehler (kein Empfang) aendert sie nicht — nur eine Antwort des Servers',
       r.length === 0,
-      r.length === 0 ? 'Fehler → „expert“ bleibt · Antwort → „staff“ · keine Zeile → „user“ · keine Admin-Marke fuer das naechste Konto · ein Server-Nein gewinnt' : r.join(' · '));
+      r.length === 0 ? 'Fehler → „expert“ bleibt · Antwort → „staff“ · keine Zeile → „user“ · keine Admin-Marke fuer das naechste Konto · ein Server-Nein gewinnt · Admin-Frage 503: Profil-nein nimmt die Marke nicht, Profil-ja setzt sie' : r.join(' · '));
   }
 
   // ── SPEICHER-V2 Scheibe 3 · die Fakten fuer den Fall „Register“ (gelesen, solange die Seite lebt) ──

@@ -202,6 +202,20 @@ module.exports.ANMELDEBILD_STEHT = () => {
 // Der eine Satz dazu, fuer alle vier Berichte gleich.
 module.exports.ANMELDEBILD_SATZ = 'NICHT PRUEFBAR: der Anmeldebildschirm stand waehrend der Messung — dieser Lauf hat (auch) ihn vermessen und sagt nichts ueber die App. Wiederholen; steht er wieder: scripts/_seed.js „anmeldebildWeg".';
 
+// ── (kia), Brett 2026-12-08-7411: Start OHNE Sitzung ────────────────────────
+// Fuer den EINEN Durchgang, in dem der Anmeldebildschirm der Bildschirm ist
+// (contrast_check Durchgang 4). Laeuft IM Browser (addInitScript). Gesetzt wird nur,
+// was ein Geraet nach dem Abmelden behaelt (GS_KEEP_ON_LOGOUT: Sprache, Hell/Dunkel,
+// Einwilligung) — kein Token, keine uid, keine Daten: ohne Token setzt der
+// Login-Flash-Guard html.gs-preauth, und genau das soll hier gemessen werden.
+// Abgemeldet messen ausserdem (ohne diesen Helfer): robust_check „Rechtstexte vor der Anmeldung“ (laedt ohne
+// Seed) und sicherheit/70_sitzung.js (raeumt die Sitzung im Fall ab).
+module.exports.OHNE_SITZUNG = (dunkel) => { try {
+  localStorage.setItem('gs_lang', 'de');
+  localStorage.setItem('gs_dark', dunkel ? '1' : '0');
+  localStorage.setItem('gs_consent', JSON.stringify({ analytics: false }));
+} catch (e) {} };
+
 // ── v31.77: ein Musterplan fuer den KI-Planer ────────────────────────────
 // Damit `contrast_check.js` auch messen kann, was in einem FENSTER steckt.
 // Bis hierher galt die Grenze aus CLAUDE.md §7.1: „beide vermessen, was auf

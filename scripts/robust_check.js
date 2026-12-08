@@ -474,6 +474,12 @@ const FAELLE = [
           merk.nein = { rueck: await doAdminLogin(), flag: localStorage.getItem('gs_admin'), text: err(), reloads };
           setz({ data: null, error: { message: 'JWT expired', status: 401 } });
           merk.fehler = { rueck: await doAdminLogin(), flag: localStorage.getItem('gs_admin'), text: err() };
+          localStorage.setItem('gs_is_admin', '1');
+          // (kia) Z3b: 200 mit unlesbarem, leerem oder abgebrochenem Rumpf — sbFetch macht daraus data = {} ohne Fehler. Gestellt ist
+          // hier sbFetch als Ganzes: gemessen ist die Rechnung in doAdminLogin, nicht die Kette Rumpf → sbFetch → Login.
+          setz({ data: {}, error: null });
+          merk.unlesbar = { rueck: await doAdminLogin(), spiegel: localStorage.getItem('gs_is_admin'), text: err() };
+          localStorage.setItem('gs_is_admin', '0');   // sonst misst der Ja-Schritt den Spiegel nicht mehr
           setz({ data: true, error: null });
           merk.ja = { rueck: await doAdminLogin(), flag: localStorage.getItem('gs_admin'), spiegel: localStorage.getItem('gs_is_admin'), reloads, rpc: rufe.filter(u => /rpc\/is_admin_user/.test(u)).length };
           merk.jetztAdmin = gsIsActuallyAdmin();
@@ -489,10 +495,11 @@ const FAELLE = [
       if (r.profilJa !== true || r.profilNein !== false) f.push('Profil-Urteil: ' + JSON.stringify({ ja: r.profilJa, nein: r.profilNein }));
       if (!r.nein || r.nein.rueck !== false || r.nein.flag !== null || !/kein Admin/.test(r.nein.text) || r.nein.reloads !== 0) f.push('Server nein: ' + JSON.stringify(r.nein));
       if (!r.fehler || r.fehler.rueck !== false || r.fehler.flag !== null || !/Sitzung/.test(r.fehler.text) || /JWT/.test(r.fehler.text)) f.push('Server-Fehler: ' + JSON.stringify(r.fehler));
-      if (!r.ja || r.ja.rueck !== true || r.ja.flag !== 'true' || r.ja.spiegel !== '1' || r.ja.reloads !== 1 || r.ja.rpc !== 3) f.push('Server ja: ' + JSON.stringify(r.ja));
+      if (!r.ja || r.ja.rueck !== true || r.ja.flag !== 'true' || r.ja.spiegel !== '1' || r.ja.reloads !== 1 || r.ja.rpc !== 4) f.push('Server ja: ' + JSON.stringify(r.ja));
+      if (!r.unlesbar || r.unlesbar.rueck !== false || r.unlesbar.spiegel !== '1' || /kein Admin/.test(r.unlesbar.text) || !/Keine Antwort/.test(r.unlesbar.text)) f.push('Antwort ohne Boolean (200 mit unlesbarem Rumpf) gilt als Server-Nein: ' + JSON.stringify(r.unlesbar));
       if (r.jetztAdmin !== true) f.push('nach dem Server-Ja kein Admin');
       if (f.length) return { ok: false, warum: f.join(' · ') };
-      return { ok: true, info: 'kein Hash, keine Liste im HTML · Speicher-„ja" allein zaehlt nicht · fremde Adresse: nein · Server nein → „kein Admin", kein Neustart · 401 → „Sitzung" · Server ja → Flag + Spiegel + ein Neustart · 3 RPC-Aufrufe' };
+      return { ok: true, info: 'kein Hash, keine Liste im HTML · Speicher-„ja" allein zaehlt nicht · fremde Adresse: nein · Server nein → „kein Admin", kein Neustart · 401 → „Sitzung" · 200 ohne Boolean → „Keine Antwort“, Spiegel bleibt · Server ja → Flag + Spiegel + ein Neustart · 4 RPC-Aufrufe' };
     },
   },
   {

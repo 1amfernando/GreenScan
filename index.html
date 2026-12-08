@@ -18650,7 +18650,7 @@ async function gsCheckPastDueBanner() {
     var b = document.createElement('div');
     b.id = 'gs-past-due-banner';
     b.setAttribute('role', 'alert');
-    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:var(--z-toast,9999);background:linear-gradient(90deg,#e65100,#bf360c);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--elev-1);font-size:var(--fs-md);line-height:1.35;';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:var(--z-toast,9999);background:var(--fill-warn);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--elev-1);font-size:var(--fs-md);line-height:1.35;';
     b.innerHTML =
       '<span style="font-size:var(--fs-xl);flex-shrink:0;">⚠️</span>' +
       '<div style="flex:1;min-width:0;"><b>Zahlung fehlgeschlagen</b><div style="font-size:var(--fs-sm);opacity:.92;">Bitte Karte aktualisieren — sonst endet dein Abo in wenigen Tagen.</div></div>' +
@@ -34061,7 +34061,7 @@ function gsShowTrialEndingBanner(hoursLeft) {
   banner.setAttribute('role', 'status');
   banner.setAttribute('aria-live', 'polite');
   var hoursText = (hoursLeft < 24) ? (Math.max(1, Math.round(hoursLeft)) + 'h') : '24h';
-  banner.style.cssText = 'position:fixed;left:14px;right:14px;bottom:calc(var(--tab-h,64px) + var(--sb,0px) + 12px);background:linear-gradient(135deg,#f57f17,#ff9800);color:#fff;padding:13px 16px;border-radius:var(--r-lg);box-shadow:var(--elev-3);z-index:var(--z-overlay,8000);display:flex;gap:12px;align-items:center;font-family:inherit;-webkit-tap-highlight-color:transparent;';
+  banner.style.cssText = 'position:fixed;left:14px;right:14px;bottom:calc(var(--tab-h,64px) + var(--sb,0px) + 12px);background:var(--fill-warn);color:#fff;padding:13px 16px;border-radius:var(--r-lg);box-shadow:var(--elev-3);z-index:var(--z-overlay,8000);display:flex;gap:12px;align-items:center;font-family:inherit;-webkit-tap-highlight-color:transparent;';
   banner.innerHTML =
     '<div style="font-size:var(--fs-2xl);flex-shrink:0;">⏰</div>' +
     '<div style="flex:1;font-size:var(--fs-sm);line-height:1.4;">' +
@@ -59301,12 +59301,12 @@ function _gsWave9RenderBird(r, ed) {
   var endangered = rl.indexOf('vom aussterben') >= 0 || rl.indexOf('stark gef') >= 0;
   var vulnerable = !endangered && (rl.indexOf('gef') >= 0 || rl.indexOf('verletzlich') >= 0);
   var gradient = endangered ? 'linear-gradient(135deg,#b71c1c,#7f0000)'
-              : vulnerable ? 'linear-gradient(135deg,#e65100,#bf360c)'
+              : vulnerable ? 'linear-gradient(135deg,#b34000,#8f3400)'
               : 'linear-gradient(135deg,#558b2f,#33691e)';
   var html = _gsWave9HeaderHtml('🦜', r.common_name_de, r.scientific_name + (r.family ? ' · ' + r.family : ''), gradient, ed);
 
   if (endangered) html += '<div style="background:#b71c1c;color:#fff;padding:11px 14px;text-align:center;font-size:var(--fs-md);font-weight:800;">⚠ ' + ed(r.red_list_status) + ' — Schutz prioritär!</div>';
-  else if (vulnerable) html += '<div style="background:#e65100;color:#fff;padding:9px 14px;text-align:center;font-size:var(--fs-sm);font-weight:700;">⚠ ' + ed(r.red_list_status) + '</div>';
+  else if (vulnerable) html += '<div style="background:var(--fill-warn);color:#fff;padding:9px 14px;text-align:center;font-size:var(--fs-sm);font-weight:700;">⚠ ' + ed(r.red_list_status) + '</div>';
 
   html += '<div style="padding:16px 18px 20px;">';
 
@@ -59352,7 +59352,7 @@ function _gsWave9RenderAlpine(r, ed) {
   var rl = String(r.red_list_status || '').toLowerCase();
   var isEndangered = rl.indexOf('gef') >= 0 || rl.indexOf('verletzlich') >= 0 || rl.indexOf('aussterben') >= 0;
   var gradient = isToxic ? 'linear-gradient(135deg,#b71c1c,#7f0000)'
-              : isProtected ? 'linear-gradient(135deg,#e65100,#bf360c)'
+              : isProtected ? 'linear-gradient(135deg,#b34000,#8f3400)'
               : 'linear-gradient(135deg,#01579b,#0d47a1)';
 
   var html = _gsWave9HeaderHtml('🏔️', r.common_name_de, r.scientific_name + (r.family ? ' · ' + r.family : ''), gradient, ed);
@@ -59366,7 +59366,7 @@ function _gsWave9RenderAlpine(r, ed) {
   }
   // Schutz-Banner bei protected_species
   if (isProtected && !isToxic) {
-    html += '<div style="background:#e65100;color:#fff;padding:10px 16px;text-align:center;font-weight:800;font-size:var(--fs-sm);line-height:1.5;">' +
+    html += '<div style="background:var(--fill-warn);color:#fff;padding:10px 16px;text-align:center;font-weight:800;font-size:var(--fs-sm);line-height:1.5;">' +
       '🔒 GESCHÜTZT — Pflücken/Ausgraben in CH verboten (NHG)' +
     '</div>';
   }
@@ -59547,7 +59547,7 @@ function _gsWave9RenderVisitor(r, ed) {
   };
   var emoji = _gsNachschlag(catEmojiMap, r.category, null) || '🦔';
   var gradient = isDanger ? 'linear-gradient(135deg,#c62828,#7f0000)'
-              : isModerate ? 'linear-gradient(135deg,#e65100,#bf360c)'
+              : isModerate ? 'linear-gradient(135deg,#b34000,#8f3400)'
               : isEndangered ? 'linear-gradient(135deg,#b71c1c,#7f0000)'
               : isBeneficial ? 'linear-gradient(135deg,#2e7d32,#1b5e20)'
               : 'linear-gradient(135deg,#558b2f,#33691e)';
@@ -59555,7 +59555,7 @@ function _gsWave9RenderVisitor(r, ed) {
 
   // Rote-Liste-Banner ZUERST bei gefährdet
   if (isEndangered) html += '<div style="background:#b71c1c;color:#fff;padding:11px 14px;text-align:center;font-weight:900;font-size:var(--fs-md);line-height:1.5;">⚠ ' + ed(r.red_list_status) + ' — Schutz prioritär!</div>';
-  else if (isVulnerable) html += '<div style="background:#e65100;color:#fff;padding:9px 14px;text-align:center;font-weight:700;font-size:var(--fs-sm);">⚠ ' + ed(r.red_list_status) + '</div>';
+  else if (isVulnerable) html += '<div style="background:var(--fill-warn);color:#fff;padding:9px 14px;text-align:center;font-weight:700;font-size:var(--fs-sm);">⚠ ' + ed(r.red_list_status) + '</div>';
   // Nützling-Highlight als grünes Banner
   if (isBeneficial && !isEndangered && !isVulnerable) html += '<div style="background:#2e7d32;color:#fff;padding:10px 14px;text-align:center;font-weight:800;font-size:var(--fs-sm);line-height:1.5;">🌿 NÜTZLING IM GARTEN · ' + ed(_gsNachschlag(catLblMap, r.category, null) || r.category) + '</div>';
 
@@ -77097,7 +77097,7 @@ async function gsBeeFriendlyOpen() {
   if (!mc) return;
   // Skeleton während laden
   mc.innerHTML = '<div style="padding:0;">' +
-    '<div style="background:linear-gradient(135deg,#f57c00,#fbc02d,#fdd835);padding:22px 18px;color:#fff;text-align:center;position:relative;">' +
+    '<div style="background:linear-gradient(135deg,#f57c00,#fbc02d,#fdd835);padding:22px 18px;color:#1a1a1a;text-align:center;position:relative;">' +
       '<button onclick="closeModal(\'detail-modal\')" aria-label="Schliessen" style="position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.18);color:#fff;font-size:var(--fs-xl);cursor:pointer;">×</button>' +
       '<div style="font-size:42px;margin-bottom:6px;">🐝</div>' +
       '<div style="font-family:\'Playfair Display\',serif;font-size:var(--fs-xl);font-weight:900;margin-bottom:4px;">Bestäuber-Garten</div>' +
@@ -77129,7 +77129,7 @@ function gsBuildBeeFriendlyModal(rows) {
     if (r.ecological_value === 'kritisch' || r.ecological_value === 'critical') {
       ecoBadge = '<span style="background:#d32f2f;color:#fff;font-size:var(--fs-xs);font-weight:800;padding:2px 6px;border-radius:var(--r-sm);margin-left:6px;">🚨 KRITISCH</span>';
     } else if (r.ecological_value === 'hoch' || r.ecological_value === 'high') {
-      ecoBadge = '<span style="background:#f57c00;color:#fff;font-size:var(--fs-xs);font-weight:800;padding:2px 6px;border-radius:var(--r-sm);margin-left:6px;">⭐ HOCH</span>';
+      ecoBadge = '<span style="background:var(--fill-warn);color:#fff;font-size:var(--fs-xs);font-weight:800;padding:2px 6px;border-radius:var(--r-sm);margin-left:6px;">⭐ HOCH</span>';
     }
     var prefList = prefs.length
       ? '<div style="font-size:var(--fs-sm);color:var(--muted);margin-top:4px;line-height:1.4;">🌸 Mag: ' + prefs.slice(0, 6).map(gsEscHtml).join(' · ') + (prefs.length > 6 ? ' …' : '') + '</div>'
@@ -77182,7 +77182,7 @@ function gsBuildBeeFriendlyModal(rows) {
   } catch(_){}
 
   return '<div style="padding:0;">' +
-    '<div style="background:linear-gradient(135deg,#f57c00,#fbc02d,#fdd835);padding:22px 18px;color:#fff;text-align:center;position:relative;">' +
+    '<div style="background:linear-gradient(135deg,#f57c00,#fbc02d,#fdd835);padding:22px 18px;color:#1a1a1a;text-align:center;position:relative;">' +
       '<button onclick="closeModal(\'detail-modal\')" aria-label="Schliessen" style="position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.18);color:#fff;font-size:var(--fs-xl);cursor:pointer;">×</button>' +
       '<div style="font-size:42px;margin-bottom:6px;">🐝</div>' +
       '<div style="font-family:\'Playfair Display\',serif;font-size:var(--fs-xl);font-weight:900;margin-bottom:4px;">Bestäuber-Garten</div>' +
@@ -77297,7 +77297,7 @@ function gsBuildDiseaseModal(rows, query) {
     var severity = d.severity || '';
     var severityBadge = '';
     if (severity === 'high' || severity === 'hoch') severityBadge = '<span style="background:#d32f2f;color:#fff;font-size:var(--fs-xs);font-weight:800;padding:2px 6px;border-radius:var(--r-sm);margin-left:6px;">⚠️ HOCH</span>';
-    else if (severity === 'medium' || severity === 'mittel') severityBadge = '<span style="background:#f57c00;color:#fff;font-size:var(--fs-xs);font-weight:800;padding:2px 6px;border-radius:var(--r-sm);margin-left:6px;">MITTEL</span>';
+    else if (severity === 'medium' || severity === 'mittel') severityBadge = '<span style="background:var(--fill-warn);color:#fff;font-size:var(--fs-xs);font-weight:800;padding:2px 6px;border-radius:var(--r-sm);margin-left:6px;">MITTEL</span>';
 
     var symptoms = d.symptoms_visual || d.symptoms || '';
     var affected = d.affected_plants;
@@ -81428,7 +81428,7 @@ async function doAdminLogin() {
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Server fragt …'; }
   var r = await sbFetch('/rest/v1/rpc/is_admin_user', { method: 'POST', body: '{}' });
   if (btn) { btn.disabled = false; btn.textContent = '🔐 Admin-Modus einschalten'; }
-  if (!r || r.error) { sag('⚠️ ' + (r && r.error ? _gsFehlerText(r.error) : 'Keine Antwort vom Server.')); return false; }
+  if (!r || r.error || typeof r.data !== 'boolean') { sag('⚠️ ' + (r && r.error ? _gsFehlerText(r.error) : 'Keine Antwort vom Server.')); return false; }
   if (r.data !== true) {
     sag('⛔ Dieser Account ist kein Admin');
     try { localStorage.removeItem('gs_admin'); localStorage.setItem('gs_is_admin', '0'); } catch(_){}
@@ -82593,11 +82593,11 @@ window.GS_RELEASES = [
   {
     v: 'v33.104', date: '08.12.2026',
       headline: 'Der Abgleich zwischen deinen Geräten fragt erst, ob sich etwas geändert hat — und lädt nur dann alles',
-      summary: 'SPEICHER-V2 Scheibe 5. Alle zwei Minuten holte die App bisher deine ganzen Pflanzen, Gärten und Einstellungen aus der Cloud, auch wenn sich nichts geändert hatte. Jetzt fragt sie zuerst drei kleine Zeitstempel und lädt nur, was sich geändert hat; spätestens alle 15 Minuten (plus höchstens zwei) liest sie trotzdem alles, solange die App offen ist und Empfang hat. Dazu: eine gespeicherte Sprache wird nicht bei jedem Abgleich neu eingestellt (das löste jedes Mal einen eigenen Upload aus), und ein kurzer Serverfehler nimmt Admins die Admin-Ansicht nicht mehr weg. Ausserdem: ein zweiter Ernte-Weg (gsGardenSync) schickte jede von Hand eingetragene Ernte mit dem Namen „?“ in die Cloud und bei jedem Abgleich den obersten Eintrag des Ernte-Logs noch einmal zurück. Er ist entfernt: eine Ernte geht nur noch über den Hauptweg hinaus, und der überschreibt eine Zeile, die schon da ist, statt daran hängen zu bleiben. Ein Name, den dieses Gerät kennt, wird nicht mehr durch ein „?“ aus der Cloud ersetzt. Und eine zweite Ernte (oder ein Löschen), die gespeichert wird, während die vorige noch hochlädt, ging bisher verloren — die Warteschlange wird jetzt nach dem Upload neu gelesen. Die Warn-Meldung trug weisse Schrift mit 4,07:1 (jetzt 5,72:1); der Kontrast-Prüfstand hatte den Toast der App beim Start abgehängt und sah ihn deshalb nie.',
-      user_summary: 'Weniger Datenverkehr im Hintergrund: der Abgleich zwischen deinen Geräten lädt nur noch, was sich geändert hat. Dazu behält eine Ernte ihren Namen.',
+      summary: 'SPEICHER-V2 Scheibe 5. Alle zwei Minuten holte die App bisher deine ganzen Pflanzen, Gärten und Einstellungen aus der Cloud, auch wenn sich nichts geändert hatte. Jetzt fragt sie zuerst drei kleine Zeitstempel und lädt nur, was sich geändert hat; spätestens alle 15 Minuten (plus höchstens zwei) liest sie trotzdem alles, solange die App offen ist und Empfang hat. Eine Ernte, ein Scan oder ein Tagebuch-Eintrag zu Schädling oder Düngung von einem anderen Gerät ändert keinen dieser drei Zeitstempel: sie kommen mit, wenn du die App wieder nach vorn holst (frühestens eine Minute nach dem letzten vollen Lesen) oder sobald ein anderes Gerät auch Pflanzen, Gärten oder Favoriten ändert, sonst mit dem vollen Lesen nach 15 Minuten (plus höchstens zwei) statt wie bisher alle zwei Minuten. Dazu: eine gespeicherte Sprache wird nicht bei jedem Abgleich neu eingestellt (das löste jedes Mal einen eigenen Upload aus), und ein kurzer Serverfehler nimmt Admins die Admin-Ansicht nicht mehr weg. Ausserdem: ein zweiter Ernte-Weg (gsGardenSync) schickte jede von Hand eingetragene Ernte mit dem Namen „?“ in die Cloud und bei jedem Abgleich den obersten Eintrag des Ernte-Logs noch einmal zurück. Er ist entfernt: eine Ernte geht nur noch über den Hauptweg hinaus, und der überschreibt eine Zeile, die schon da ist, statt daran hängen zu bleiben. Ein Name, den dieses Gerät kennt, wird nicht mehr durch ein „?“ aus der Cloud ersetzt. Und eine zweite Ernte (oder ein Löschen), die gespeichert wird, während die vorige noch hochlädt, ging bisher verloren — die Warteschlange wird jetzt nach dem Upload neu gelesen. Die Warn-Meldung trug weisse Schrift mit 4,07:1 (jetzt 5,72:1); der Kontrast-Prüfstand hatte den Toast der App beim Start abgehängt und sah ihn deshalb nie.',
+      user_summary: 'Weniger Datenverkehr im Hintergrund: der Abgleich zwischen deinen Geräten lädt nur noch, was sich geändert hat; Ernten und Scans vom anderen Gerät kommen dafür später an. Dazu behält eine Ernte ihren Namen.',
       user_items: [
         {emoji:'📶', bold:'Weniger Daten:', text:' alle zwei Minuten fragt die App nur noch kurz nach, ob sich etwas geändert hat — statt jedes Mal alles zu laden.'},
-        {emoji:'🔄', bold:'Trotzdem aktuell:', text:' was du auf einem anderen Gerät änderst, kommt wie bisher an; spätestens nach einer Viertelstunde liest die App ohnehin alles.'},
+        {emoji:'🔄', bold:'Trotzdem aktuell:', text:' Pflanzen, Gärten, Favoriten und Einstellungen von deinem anderen Gerät kommen wie bisher nach rund zwei Minuten an. Eine Ernte, ein Scan oder ein Schädlings- oder Düngungs-Eintrag von dort braucht jetzt länger: meist erscheinen sie, sobald du die App wieder nach vorn holst; bleibt die App offen, spätestens nach gut einer Viertelstunde.'},
         {emoji:'🌍', bold:'Ohne Sprach-Meldung:', text:' beim Öffnen der App und bei jedem Abgleich erscheint nicht mehr „Sprache: Deutsch“ — nur noch, wenn sich deine Sprache wirklich ändert.'},
         {emoji:'🧺', bold:'Ernte behält ihren Namen:', text:' eine Ernte, die du einträgst, kam auf deinem zweiten Gerät als „?“ an. Das ist behoben. Ernten, die schon als „?“ gespeichert sind, bleiben so — du kannst sie löschen und neu eintragen.'},
         {emoji:'📡', bold:'Zwei Ernten kurz nacheinander:', text:' bei schwachem Empfang kam die zweite manchmal nicht auf deinem anderen Gerät an. Jetzt gehen beide hinaus.'},
@@ -100044,6 +100044,9 @@ async function gsSyncUserRole() {
     // naechsten vollen Durchgang (bis 15 min plus ein Takt). Jetzt: die Profilzeile zaehlt nur, wenn sie JA sagt (dann
     // sagt is_admin_user() dasselbe); sonst bleibt der alte Spiegel stehen. Und das Scheitern steht im Protokoll des
     // Laufs (`admin` in nebenOk): der Durchgang gilt nicht als vollstaendig.
+    // Nachlese (kia) Z3 — der Preis, bewusst: ein lesbares Profil-„nein“ (auch 0 Zeilen) ist KEINE Antwort (v28_33b: is_admin_user()
+    // sagt auch ueber admin_emails Ja). Ein Konto, dem is_admin entzogen wurde, behaelt die Marke also, bis die RPC wieder antwortet —
+    // die Marke steuert nur die eigene Oberflaeche. Wer „Profil-nein → 0“ einbaut, baut R2-P-4 wieder ein (sync_check H15i, H15c (12d)).
     try { if (typeof _gsNebenMerk === 'function') _gsNebenMerk('admin', _admServer, _nl0); } catch(_){}
     if (adm === null && rows[0] && rows[0].is_admin === true) adm = true;
     // Ein ausdrueckliches Nein des Servers gewinnt (P2): war die Profilzeile diesmal nicht lesbar, bleibt der
