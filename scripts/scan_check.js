@@ -7038,9 +7038,9 @@ const FAELLE = [
     const namenS1 = [
       'S1-1 · Neue Art (75–94 %): ein Beleg aus dem Scan, kein KI-Steckbrief — keine KI gefragt, keine Beschreibung, die Warnung der Antwort bleibt, ehrlicher Satz',
       'S1-2 · Sicher erkannt (≥ 95 %): gespeichert wird der Beleg — Sicherheit und Name des Scans, keine Beschreibung, keine Verwendung',
-      'S1-3 · Ältere KI-Steckbriefe: was die KI schrieb, ist keine Angabe der Liste (Suche, Filter, Heilpflanze) — es bleibt gespeichert und steht zugeklappt im Detail',
-      'S1-4 · Detail „📒 Belege“: Scan, Gattung (gerechnet), Wikipedia-Text als Text mit Nachweis — eine Anfrage für Bild und Text, erst beim Öffnen',
-      'S1-5 · Wikipedia: Text nur bei genau diesem Binomen — Weiterleitung, Begriffsklärung, kein Artikel, ohne Text, Netzfehler; eine Anfrage je Art, ein Leeren des Bildspeichers fragt neu',
+      'S1-3 · Ältere KI-Steckbriefe: was die KI schrieb, ist keine Angabe der Liste (Suche, Filter, Heilpflanze) — es bleibt gespeichert und steht zugeklappt im Detail; eine Warnung mit „Kein…/Nein/No“ bleibt oben, nur eine exakte Entwarnung wandert',
+      'S1-4 · Detail „📒 Belege“: Scan, Gattung (gerechnet), Wikipedia-Text als Text mit Nachweis — eine Anfrage für Bild und Text, erst beim Öffnen; jede Gattung der Liste gegen eine unabhängige Zählung: nie „keine davon giftig“, Stufe 1 genannt, bei Stufe 0 nur die Zahl',
+      'S1-5 · Wikipedia: Text nur bei genau diesem Binomen — Weiterleitung, Begriffsklärung, kein Artikel, ohne Text, Netzfehler; eine Anfrage je Art, ein Leeren des Bildspeichers fragt neu; ein hängender Rumpf und eine hängende Anfrage halten das nächste Öffnen nicht fest',
       'S1-6 · „Gattung zeigen“ öffnet die Suche mit der Gattung — und eine Gattung, die die Liste nicht kennt, sagt das',
       'S1-7 · „Aus meiner Artenliste entfernen“: Rückfrage, beide Ablagen, ein fremdes Konto bleibt unberührt, Abgleich vorgemerkt, Liste und Suche folgen, voller Speicher sagt es',
       'S1-8 · Quelltext: der Schreiber fragt keine KI, Wikipedia wird an EINER Stelle gefragt, die Cloud-Antwort gehört der Person, die gescannt hat',
@@ -7155,7 +7155,7 @@ const FAELLE = [
       }));
 
       // S1-3 · ältere KI-Steckbriefe
-      fall(namenS1[2], await p4.evaluate(() => {
+      fall(namenS1[2], await p4.evaluate(async () => {
         const f = [];
         const b = DB.find(s => s && s._eigen && s.name === 'Zzz Belegkraut'), w = DB.find(s => s && s._eigen && s.name === 'Zzz Warnkraut');
         if (!b || !w) return { ok: false, warum: 'Aufbau: Zzz Belegkraut / Zzz Warnkraut stehen nicht als eigene Arten in der Liste' };
@@ -7174,7 +7174,39 @@ const FAELLE = [
         else if (sys.test(b)) f.push('die Sammlung „Heilpflanzen“ nimmt die Art (medicinal der KI)');
         const kontrolle = DB.find(s => s && !s._eigen && s.medicinal);
         if (sys && kontrolle && !sys.test(kontrolle)) f.push('Gegenrichtung: „Heilpflanzen“ nimmt ' + kontrolle.name + ' nicht — der Fall misst nichts');
-        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '7 KI-Felder in ki_alt · Entwarnung keine Warnung · echte Warnung (Stufe 2) bleibt · Speicher unverändert · Suche und „Heilpflanzen“ ohne die KI-Texte' };
+        // Lesefund F1 (08.12.2026): eine Warnung, die mit „Kein…“, „Nein“ oder „No“ beginnt, IST eine Warnung — sie bleibt oben, bei
+        // Stufe 0 wie bei Stufe 3. Nach ki_alt wandert nur eine EXAKTE Entwarnung. Über den echten Weg: _gsBelegAusScan → _gsEigeneArt.
+        const WARN = ['Keinesfalls essen — tödlich giftig', 'Kein Verzehr! Lebensgefahr', 'Kein Ring! Vorsicht bei Amanita', 'Nein, nicht essen',
+          'Keine Verwechslung riskieren — der Knollenblätterpilz ist tödlich', 'No, do not eat', 'Keine bekannten Risiken in Speisemengen'];
+        const ENTW = ['Keine bekannten Risiken', 'Keine bekannten Risiken.', 'Ungiftig', 'Nicht giftig'];
+        const ausScan = (w, tox) => _gsEigeneArt(_gsBelegAusScan({ name: 'Zzz Warnpilz', latin: 'Zzzus monens', category: 'pilz', confidence: 80, toxicity: tox, warning: w }), 'scan');
+        let nWarn = 0;
+        [0, 3].forEach(tox => WARN.forEach(w => {
+          const e = ausScan(w, tox);
+          if (!e) { f.push('Aufbau: „' + w + '“ ergibt keinen Eintrag'); return; }
+          nWarn++;
+          if (e.warning !== w) f.push('„' + w + '“ (Stufe ' + tox + ') steht nicht mehr als Warnung da' + (e.ki_alt && e.ki_alt.warning ? ' — sie liegt zugeklappt in ki_alt' : ' (warning „' + e.warning + '“)'));
+        }));
+        ENTW.forEach(w => {
+          const e = ausScan(w, 0);
+          if (!e || e.warning || !e.ki_alt || e.ki_alt.warning !== w) f.push('die Entwarnung „' + w + '“ steht weiter als Warnung da (warning „' + (e && e.warning) + '“)');
+        });
+        // … und im Detail steht die Warnung OBEN, nicht nur hinter „Ältere KI-Angaben“
+        const probe = ausScan('Keinesfalls essen — tödlich giftig', 0);
+        if (probe) {
+          probe.id = 'SCAN_1765000000777';
+          DB.push(probe); _gsArtenListeNeu();
+          try {
+            openDetail(probe.id);
+            await new Promise(r => setTimeout(r, 350));
+            const m = document.getElementById('detail-modal') || document.getElementById('modal-content');
+            const kl = m ? m.cloneNode(true) : null;
+            if (kl) kl.querySelectorAll('details.gs-ki-alt').forEach(x => x.remove());
+            if (!kl || kl.textContent.indexOf('Keinesfalls essen — tödlich giftig') < 0) f.push('im Detail steht „Keinesfalls essen — tödlich giftig“ nicht sichtbar da (nur zugeklappt oder gar nicht)');
+            try { closeModal('detail-modal'); } catch (_) {}
+          } finally { const i = DB.indexOf(probe); if (i >= 0) DB.splice(i, 1); _gsArtenListeNeu(); }
+        }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '7 KI-Felder in ki_alt · Entwarnung keine Warnung · echte Warnung (Stufe 2) bleibt · Speicher unverändert · Suche und „Heilpflanzen“ ohne die KI-Texte · ' + nWarn + ' Warnungen mit „Kein…/Nein/No“ bleiben oben (Stufe 0 und 3), ' + ENTW.length + ' exakte Entwarnungen wandern, im Detail sichtbar' };
       }));
 
       // S1-4 · Detail „Belege“
@@ -7264,7 +7296,51 @@ const FAELLE = [
           if (!/📖 Beschreibung/.test(t2)) f.push('Gegenrichtung: beim Löwenzahn fehlt die Beschreibung');
           try { closeModal('detail-modal'); } catch (_) {}
         }
-        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Scan · „' + soll + '“ · Wikipedia-Text als Text mit lang="en", Nachweis und Link · 1 Anfrage für Bild und Text, 0 in der Trefferliste · KI-Angaben zugeklappt · Löwenzahn unverändert' };
+        // Lesefund F2 (08.12.2026): der Gattungssatz für JEDE Gattung der Liste — gegen eine UNABHÄNGIGE Zählung: Giftstufe ab 1 ODER
+        // toxic, je Eintrag UND je Art-Sicht (nicht gsIstGiftig, nicht der Rumpf von _gsGattungInListe). Der Satz sagt nie „keine davon
+        // giftig“ oder „nicht als giftig“, nennt jede Stufe ab 1, die die Liste dort führt, sagt bei Stufe 0 nichts über Gift und zählt
+        // die Arten wie wir. Dazu drei Gattungen beim Namen: Armillaria (Pilz, Stufe 1), Rheum (1 Art, Stufe 1), Lilium (Stufe 0 —
+        // die Einträge sagen trotzdem „Leicht giftig“).
+        const gattungen = {};
+        DB.forEach(e => {
+          if (!e || e._eigen || e._community || typeof e.lat !== 'string') return;
+          const w = e.lat.trim().split(/\s+/);
+          if (w.length < 2) return;
+          const g = gattungen[w[0].toLowerCase()] || (gattungen[w[0].toLowerCase()] = {});
+          const z = g[w[1].toLowerCase()] || (g[w[1].toLowerCase()] = { stufe: null, mitStufe: false });
+          [e, _gsArtAnzeige(e) || e].forEach(x => {
+            const t = Number(x.tox);
+            if (x.tox != null && x.tox !== '' && isFinite(t) && (z.stufe == null || t > z.stufe)) z.stufe = t;
+            if (x.toxic === true || (isFinite(t) && t >= 1)) z.mitStufe = true;
+          });
+        });
+        const probeG = { _eigen: 'scan', id: 'SCAN_GATTUNG_PROBE', lat: '', beleg: {} };
+        const gSatz = (G) => { probeG.lat = G + ' zzzensis'; const d = document.createElement('div'); d.innerHTML = _gsBelegeHtml(probeG); return (d.textContent.replace(/\s+/g, ' ').match(/In unserer Artenliste: Gattung [^.]*\./) || [''])[0]; };
+        const falsch = [], zahlen = { ja: 0, stufe1: 0, nurZahl: 0 }, saetze = {};
+        Object.keys(gattungen).forEach(k => {
+          const G = k.charAt(0).toUpperCase() + k.slice(1);
+          if (!/^[A-Z][a-zß-ÿ-]{1,40}$/.test(G)) return;   // so fragt die App nicht (_gsGattungInListe verlangt diese Form)
+          const arten = Object.values(gattungen[k]);
+          const mit = arten.filter(a => a.mitStufe).length;
+          const stufe = arten.reduce((x, a) => (a.stufe != null && (x == null || a.stufe > x)) ? a.stufe : x, null);
+          const s = gSatz(G); saetze[G] = s;
+          const zahl = arten.length === 1 ? 'Gattung ' + G + ' — 1 Art' : 'Gattung ' + G + ' — ' + arten.length + ' Arten';
+          if (!s) falsch.push(G + ': kein Satz');
+          else if (/keine davon|nicht als giftig/.test(s)) falsch.push(G + ': „' + s + '“');
+          else if (s.indexOf(zahl) < 0) falsch.push(G + ': ' + arten.length + ' Arten gezählt, der Satz sagt „' + s + '“');
+          else if (mit) {
+            if (!/giftig/.test(s) || (stufe >= 1 && s.indexOf('Stufe ' + stufe) < 0)) falsch.push(G + ' (Stufe ' + stufe + ', ' + mit + ' Arten mit Stufe ab 1): „' + s + '“');
+            else if (/\(leicht giftig\)/.test(s)) zahlen.stufe1++; else zahlen.ja++;
+          } else if (s !== 'In unserer Artenliste: ' + zahl + '.') falsch.push(G + ' (Stufe ' + stufe + '): „' + s + '“ — dort führt die Liste keine Stufe ab 1');
+          else zahlen.nurZahl++;
+        });
+        if (falsch.length) f.push(falsch.length + ' Gattungssätze stimmen nicht: ' + falsch.slice(0, 6).join(' · '));
+        const NAMEN_G = { Armillaria: /^In unserer Artenliste: Gattung Armillaria — \d+ Arten, höchste Stufe 1 \(leicht giftig\)\.$/,
+          Rheum: /^In unserer Artenliste: Gattung Rheum — 1 Art, Stufe 1 \(leicht giftig\)\.$/,
+          Lilium: /^In unserer Artenliste: Gattung Lilium — \d+ Arten\.$/ };
+        Object.keys(NAMEN_G).forEach(G => { if (!NAMEN_G[G].test(saetze[G] || '')) f.push(G + ': „' + (saetze[G] || 'kein Satz') + '“'); });
+        if (zahlen.stufe1 < 10 || zahlen.nurZahl < 100 || zahlen.ja < 50) f.push('Aufbau: ' + JSON.stringify(zahlen) + ' — zu wenige Gattungen je Zweig, der Fall misst nichts');
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Scan · „' + soll + '“ · Wikipedia-Text als Text mit lang="en", Nachweis und Link · 1 Anfrage für Bild und Text, 0 in der Trefferliste · KI-Angaben zugeklappt · Löwenzahn unverändert · ' + (zahlen.ja + zahlen.stufe1 + zahlen.nurZahl) + ' Gattungen gegen eine unabhängige Zählung: ' + zahlen.ja + ' mit giftigen Arten, ' + zahlen.stufe1 + ' mit Stufe 1 genannt, ' + zahlen.nurZahl + ' nur die Zahl · Armillaria, Rheum, Lilium beim Namen' };
       }));
 
       // S1-5 · Wikipedia-Zustände (_gsWikiHolen, _gsWikiBelegHtml, gsBelegWikiZeigen)
@@ -7325,6 +7401,49 @@ const FAELLE = [
         _wCache = {};
         const neu = await _gsWikiHolen('Zzzus mutans');
         if (!neu || neu.text !== 'Zweite Fassung.') f.push('nach dem Leeren des Bildspeichers kam die alte Auskunft: „' + (neu && neu.text) + '“');
+        // Lesefund WK-1 (08.12.2026): ein Rumpf, der nie endet, und eine Anfrage, die nie antwortet, halten das nächste Öffnen derselben
+        // Art nicht fest; und eine spät fertige alte Anfrage nimmt einer neueren das Teilen nicht weg. Die Fristen werden für den Fall
+        // verkürzt — es sind dieselben Namen, die der Code liest.
+        const rumpf0 = GS_WIKI_RUMPF_MS, teilen0 = GS_WIKI_TEILEN_MS;
+        GS_WIKI_RUMPF_MS = 150; GS_WIKI_TEILEN_MS = 300;
+        const frist = (pr) => Promise.race([pr, new Promise(r => setTimeout(() => r('haengt'), 2000))]);
+        try {
+          A['Zzzus haerens'] = () => Promise.resolve({ ok: true, status: 200, json: () => new Promise(() => {}) });
+          window.__wikiRufe = [];
+          const h1 = await frist(_gsWikiHolen('Zzzus haerens'));
+          if (h1 === 'haengt') f.push('ein Rumpf, der nie endet, hält das Öffnen fest (nach 2 s keine Auskunft)');
+          else if (!h1 || h1.zustand !== 'fehler') f.push('ein Rumpf, der nie endet: ' + (h1 && h1.zustand) + ' statt fehler');
+          A['Zzzus haerens'] = { type: 'standard', title: 'Zzzus haerens', extract: 'Zzzus haerens is a herb.' };
+          const h2 = await frist(_gsWikiHolen('Zzzus haerens'));
+          if (!h2 || h2.zustand !== 'text') f.push('nach einem hängenden Rumpf: ' + ((h2 && h2.zustand) || h2) + ' statt text — das nächste Öffnen fragt nicht neu');
+          const nH = window.__wikiRufe.filter(u => /Zzzus%20haerens/.test(u)).length;
+          if (nH !== 2) f.push('hängender Rumpf: ' + nH + ' Anfragen statt 2');
+          A['Zzzus tacens'] = () => new Promise(() => {});
+          window.__wikiRufe = [];
+          _gsWikiHolen('Zzzus tacens');
+          await new Promise(r => setTimeout(r, 450));
+          A['Zzzus tacens'] = { type: 'standard', title: 'Zzzus tacens', extract: 'Zzzus tacens is a herb.' };
+          const t2 = await frist(_gsWikiHolen('Zzzus tacens'));
+          if (!t2 || t2.zustand !== 'text') f.push('eine Anfrage, die nie antwortet, hält das nächste Öffnen fest: ' + ((t2 && t2.zustand) || t2));
+          const nT = window.__wikiRufe.filter(u => /Zzzus%20tacens/.test(u)).length;
+          if (nT !== 2) f.push('hängende Anfrage: ' + nT + ' Anfragen statt 2');
+          // eine alte Anfrage, die erst NACH dem Ende ihres Teilens fertig wird, räumt die neuere nicht weg. Direkt am Teilen
+          // (_gsWikiAbruf): über _gsWikiHolen beantwortete der Zwischenspeicher die dritte Frage, und der Fall mass nichts (Gegenprobe).
+          const spaet = [];
+          A['Zzzus tardus'] = () => new Promise(res => { spaet.push(() => res(new Response(JSON.stringify({ type: 'standard', title: 'Zzzus tardus', extract: 'Zzzus tardus is a herb.' }), { status: 200 }))); });
+          window.__wikiRufe = [];
+          const q1 = _gsWikiAbruf('Zzzus tardus');
+          await new Promise(r => setTimeout(r, 400));          // das Teilen der ersten ist abgelaufen
+          const q2 = _gsWikiAbruf('Zzzus tardus');             // eine neue Anfrage, ab jetzt geteilt
+          await new Promise(r => setTimeout(r, 20));
+          if (spaet.length) spaet[0]();                          // die ALTE wird erst jetzt fertig
+          await frist(q1);
+          const q3 = _gsWikiAbruf('Zzzus tardus');             // teilt die neuere
+          const nS = window.__wikiRufe.filter(u => /Zzzus%20tardus/.test(u)).length;
+          if (nS !== 2) f.push('späte alte Antwort: ' + nS + ' Anfragen statt 2 — die dritte Frage teilt die neuere Anfrage nicht');
+          spaet.forEach(l => l());
+          await frist(Promise.all([q2, q3]));
+        } finally { GS_WIKI_RUMPF_MS = rumpf0; GS_WIKI_TEILEN_MS = teilen0; }
         // ohne Binomen fragt das Detail nicht
         const el = document.createElement('div'); el.id = 'sp-wiki-ZZZ_PROBE'; document.body.appendChild(el);
         window.__wikiRufe = [];
@@ -7332,7 +7451,7 @@ const FAELLE = [
         if (window.__wikiRufe.length) f.push('ohne Binomen ging eine Anfrage hinaus');
         if (el.textContent.indexOf('Ohne lateinischen Namen') < 0) f.push('ohne Binomen: „' + el.textContent + '“');
         el.remove();
-        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '7 Zustände je mit Satz · Titel über titles.normalized · kein Artikel gemerkt, Netzfehler nicht · gleichzeitig 1 Anfrage · Bild-Vertrag unverändert · Leeren fragt neu · ohne Binomen 0 Anfragen' };
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '7 Zustände je mit Satz · Titel über titles.normalized · kein Artikel gemerkt, Netzfehler nicht · gleichzeitig 1 Anfrage · Bild-Vertrag unverändert · Leeren fragt neu · hängender Rumpf und hängende Anfrage halten nicht fest, eine späte alte Antwort nimmt der neueren das Teilen nicht · ohne Binomen 0 Anfragen' };
       }));
 
       // S1-6 · Gattung zeigen

@@ -470,3 +470,10 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Angabe der Art, auch wenn er wie eine aussieht: er stand in Detail, Volltextsuche und
   „Heilpflanzen“. Gespeichert wird, was der Scan BELEGT (`_gsBelegAusScan`); was eine KI
   schrieb, steht in `ki_alt` und nur zugeklappt da (`scan_check` S1-1, S1-3).
+- **08.12.2026 (Lesefunde zu S1, v33.100)** Ein Praefix ist keine Entwarnung, und eine Zaehlung
+  ist keine Abwesenheit. `_gsEigeneArt` klappte jede Warnung zu, die mit „Kein…“ beginnt
+  („Keinesfalls essen — tödlich giftig“); jetzt nur die EXAKTE Liste `gsWarnungLeer`. Und
+  „keine davon als giftig geführt“ stimmte fuer 18 Gattungen nicht, weil `gsIstGiftig` erst ab
+  Stufe 2 zaehlt — der Satz nennt Stufe 1, sonst nur die Zahl. Der Fall dazu rechnet mit einem
+  EIGENEN Mass (Stufe ab 1 oder toxic) ueber jede Gattung; der alte prüfte nur Allium, also nur
+  den Ja-Zweig (`scan_check` S1-3, S1-4).
