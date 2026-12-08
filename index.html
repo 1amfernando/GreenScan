@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.101.20261208">
+<meta name="app-version" content="33.102.20261208">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -2553,7 +2553,7 @@ window._gsArtenFehlstart = function () {
     var s = document.createElement('script');
     // Cache umgehen: eine ANDERE Adresse, sonst liefert derselbe kaputte
     // Cache-Eintrag noch einmal dasselbe.
-    s.src = 'data/plants.v1.js?v=12&r=' + Date.now();
+    s.src = 'data/plants.v1.js?v=13&r=' + Date.now();
     s.onerror = window._gsArtenFehlstart;
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
@@ -2570,7 +2570,7 @@ window._gsArtenFehlstart = function () {
   }
 };
 </script>
-  <script src="data/plants.v1.js?v=12" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
+  <script src="data/plants.v1.js?v=13" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════
 // v31.89 — EIN WIDERSPRUCH AUF DERSELBEN KARTE
@@ -82292,6 +82292,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.102', date: '08.12.2026',
+      headline: 'Aufgeräumte Namen in der Artenliste — 43 Pflanzen heissen jetzt ohne Klammerzusatz',
+      summary: 'Arten-Daten Bereinigung. 43 der seit dem 02.12.2026 neu aufgenommenen Pflanzen standen mit dem lateinischen Namen oder dem Zusatz „Gartenhybriden“ in Klammern hinter dem deutschen Namen („Zimmeraralie (Fatsia)“); jetzt heissen sie nur noch „Zimmeraralie“, der lateinische Name steht weiter in seinem eigenen Feld und ist suchbar. Bei 172 neuen Pflanzen ist ausserdem die Giess-Zahl entfernt, weil sie nirgends belegt war. Keine Giftangabe, keine Pflanze und keine Nummer hat sich geändert.',
+      user_summary: '43 Pflanzennamen ohne Klammerzusatz; ungeprüfte Giess-Zahlen entfernt.',
+      user_items: [
+        {emoji:'🏷️', bold:'Klarere Namen:', text:' „Zimmeraralie (Fatsia)“ heisst jetzt „Zimmeraralie“; den lateinischen Namen findest du weiter in der Artenansicht und in der Suche.'},
+        {emoji:'💧', bold:'Keine erfundenen Giess-Zahlen:', text:' bei 172 neuen Pflanzen stand ein Giessabstand ohne Beleg; er ist entfernt, die Pflegehinweise bleiben.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, Giftangaben sind unverändert, deine Favoriten und Sammlungen bleiben.'},
+      ]
+  },
+  {
     v: 'v33.101', date: '08.12.2026',
       headline: '20 neue Zierpflanzen, Zwiebeln und Sukkulenten — Lace Aloe und Bananenkette warnen jetzt',
       summary: 'Arten-Daten 6. 20 gekaufte Zierpflanzen sind neu in der Artenliste (jetzt 3\u2019351 Arten in 4\u2019552 Einträgen): Zierrhabarber, Wasserhyazinthe, Kamelie, Blaustern, Zierlauch, Gladiole, Freesie und weitere. Keine ist essbar. Bei jeder steht, ob und wie sie giftig ist; wo die Wirkung nicht belegt ist, steht das auch da. Zwei Pflanzen, die schon in der Liste standen, tragen jetzt eine Warnung: die Lace Aloe (leicht giftig für Haustiere) und die Bananenkette hat ihren heutigen und ihren früheren Namen im Text.',
@@ -82522,16 +82533,6 @@ window.GS_RELEASES = [
         {emoji:'✅', bold:'Echte Verbote bleiben ruhig:', text:' „Keine Sorge, essen solltest du sie aber nicht.“ löst keinen Alarm aus.'},
       ]
   },
-  {
-    v: 'v33.82', date: '24.11.2026',
-      headline: 'Lina warnt, wenn du nach einem Ort fragst und dort eine Giftpflanze steht — und nicht mehr bei Pflegetipps',
-      summary: 'Lina 13 und 14. Fragst du nach einem Ort statt nach einer Pflanze („Kann ich die Beeren auf dem Balkon essen?“) und sagt Lina „Ja, die kannst du essen.“, warnt sie jetzt vor einer giftigen Pflanze, die du dort eingetragen hast — im Garten dieses Namens oder mit dem Ort in der Notiz. Nur als letzter Rückfall: Nennen Frage oder Antwort eine Pflanze, gilt die. Und Pflegesätze wie „Die Narzisse blüht im März und kann bedenkenlos im Garten bleiben.“ lösen keinen Fehlalarm mehr aus.',
-      user_summary: 'Lina kennt die Giftpflanzen an deinen Orten — und warnt nicht mehr bei Pflegetipps.',
-      user_items: [
-        {emoji:'🏡', bold:'Warnung nach Ort:', text:' „Kann ich die Beeren auf dem Balkon essen?“ — Lina weiss, was dort steht.'},
-        {emoji:'🪴', bold:'Kein Fehlalarm bei Pflegetipps:', text:' „kann bedenkenlos im Garten bleiben“ ist kein Essenstipp.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -82742,7 +82743,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.101';
+var GS_VERSION = 'v33.102';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

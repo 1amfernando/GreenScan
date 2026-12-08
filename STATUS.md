@@ -12,6 +12,22 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-08 (lk) - v33.102: Arten-Daten Bereinigung — 43 Namen ohne Klammerzusatz, ungeprüfte Giess-Zahlen raus
+
+**Auftrag:** wie bei (lj): Fernando (02.12.2026) „…alle andere Pflanzen die man kaufen kann…“; vom Koordinator weitergegeben: „Nichts darf erfunden werden“ (von mir nicht selbst geprüft). Die Regeln der Pakete 5 und 6 (keine `waterFrequency`, Namen ohne Klammer-Binomen) gelten jetzt auch rückwirkend für die Pakete 1–4.
+
+**Gebaut (nur `data/plants.v1.js`, `?v=13`, Prüfsumme in `robust_check`):**
+- `waterFrequency` bei 172 neuen Einträgen (`src:'ergaenzung-2026-12'`, Pakete 1–4) entfernt; die 40 alten Einträge mit der Angabe sind unberührt. In `index.html` wird das Feld nur angezeigt und ist abgesichert.
+- 43 Namen ohne Klammer: die Klammer enthielt das Binomen, die Gattung oder „Gartenhybriden/Hybriden“ (z. B. „Zimmeraralie (Fatsia)“ → „Zimmeraralie“, „Dahlie (Gartenhybriden)“ → „Dahlie“). Das Latein steht im Feld `lat` und bleibt suchbar. **Nicht** gekürzt: HP562 „Drillingsblume (Bougainvillea glabra)“ (der Bestand führt schon eine „Drillingsblume“) und 29 Klammern, die einen Zweitnamen oder ein Synonym tragen.
+- Keine Stufe (`tox`), kein `toxic`/`edible`, keine Id und keine Zahl geändert: Arten 3'351, Einträge 4'552. Keiner der 43 Namen hat Stufe ≥ 3.
+
+**Zählung vorher → nachher:** `waterFrequency` an neuen Einträgen 172 → 0 (gesamt 212 → 40); Klammer-Namen unter den neuen 73 → 30; Raw-Einträge 4557 → 4557.
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach der Bereinigung.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson; welche Klammern ein Synonym und welche ein Binomen sind, ist per Muster (Binomen/Gattung/Hybriden) entschieden, nicht Eintrag für Eintrag gelesen; render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
 ### 2026-12-08 (lj) - v33.101: Arten-Daten 6 — 20 neue Zierpflanzen, Zwiebeln und Sukkulenten; Lace Aloe und Bananenkette nachgezogen
 
 **Auftrag:** Fernando (02.12.2026): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Über den Koordinator weitergegeben (von mir nicht selbst geprüft): „Nichts darf erfunden werden“ — was nicht belegt ist, bleibt leer oder steht als „nicht belegt“ da.
@@ -19774,7 +19790,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.101` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.98) · SW-Cache `gs-v33.101` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.102` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.99) · SW-Cache `gs-v33.102` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
 - **Frontend:** `index.html` **107'682 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.100, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **627 Einträge** — mit dem Parser gezählt (08.12.2026, v33.100); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.80).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
