@@ -8786,6 +8786,382 @@ const FAELLE = [
       if (p5) { try { await p5.close(); } catch (_) {} }
     }
   }
+
+  // Scheibe A (08.12.2026) — eine EIGENE Seite: vom Scan-Ergebnis zu Lina. „🌿 Lina fragen“ öffnet Lina mit vorbelegter Frage
+  // (gesendet wird nichts); Lina bekommt das Ergebnis als Angabe der KI, die anderen Möglichkeiten mit der Giftstufe der LISTE,
+  // die Warnung der KI (nie ihre Entwarnung) und die Hinweise der Prüfung — kein Foto, nur mit Einblick. Der Bezug gehört der
+  // Person, die geklickt hat, und dem Gespräch, das dabei offen war (§3.6, LINA-9). Die Gift-Gegenprobe bleibt, wie sie ist; sie
+  // bekommt die gescannte Art wie in der Frage genannt (R4-1), auch ohne Einblick.
+  {
+    let gemeldetSL = 0;
+    const fallA = (name, r) => {
+      extra++; gemeldetSL++;
+      if (r && r.ok) console.log('  ok   ' + name + (r.info ? '   [' + r.info + ']' : ''));
+      else { kaputt++; console.log('  !!   ' + name + '\n         → ' + ((r && r.warum) || 'unbekannt')); }
+    };
+    const namenSL = [
+      'SL1 · „🌿 Lina fragen“ steht unter jedem Ergebnis (Art in der Liste und nicht) und öffnet Lina mit vorbelegter Frage — gesendet wird nichts; der Bezug trägt Aufnahme, Person und Gespräch',
+      'SL2 · Kontext mit Einblick: das Ergebnis als Angabe der KI, die anderen Möglichkeiten mit der Giftstufe der LISTE (nie der KI), die Warnung der KI (nie ihre Entwarnung), die Hinweise der Prüfung ohne Höhenzahl, ganze Teile unter dem Deckel — kein Foto; die gescannte Art steht in der ARTEN-Zeile, auch wenn die Frage sie nicht nennt',
+      'SL3 · ohne Einblick: keine SCAN-Zeile und keine gescannte Art im Kontext — die Gift-Gegenprobe kennt sie trotzdem (sie läuft auf dem Gerät)',
+      'SL4 · Gift-Gegenprobe mit dem neuen Kontext: „Kann ich das essen?“ → „Ja, das kannst du essen.“ warnt unter einer giftigen gescannten Art und bleibt unter einer harmlosen still; ohne den Knopf gibt es keinen Bezug',
+      'SL5 · die Person wechselt VOR der Antwort (vor und nach der Anmeldung von B): die Antwort an A erscheint nirgends, der Bezug ist weg, B bekommt keinen Scan von A in Kontext oder Gegenprobe — und wer wechselt, während Lina aufgeht, findet den Scan von A nicht im eigenen Feld',
+      'SL6 · die Person wechselt NACH der Antwort: Abmelden räumt den Bezug, B fragt ohne Scan von A — und ein Kontowechsel ohne Abmelden löst ihn ebenso',
+      'SL7 · ein anderes Gespräch löst den Bezug („＋ Neu“, Lina neu öffnen) — und wer während des Wartens wechselt, bekommt die Antwort MIT Warnung in ihr Gespräch',
+    ];
+    let p5 = null;
+    try {
+      p5 = await ctx.newPage();
+      p5.on('pageerror', e => errs.push('SL: ' + e.message.split('\n')[0]));
+      await p5.route('**', (rr) => rr.request().url().startsWith('file:') ? rr.continue() : rr.abort());
+      await p5.addInitScript(SEED);
+      await p5.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
+      await p5.waitForFunction(() => typeof DB !== 'undefined' && Array.isArray(DB) && DB.length > 4000, null, { timeout: 60000 });
+      await p5.waitForTimeout(4000);
+      await p5.evaluate(() => {
+        document.documentElement.classList.remove('gs-preauth');
+        window.gsRequire = () => true;
+        window.gsToast = () => {}; window.showProfileToast = () => {};
+        try { localStorage.removeItem('gs_lina_einblick'); } catch (_) {}
+        try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
+        const sl = window.__sl = { angemeldet: true, sys: [], posts: [], antwort: 'Gerne.', warten: 0, n: 0, oeffnenWarten: 0 };
+        window.sbIsLoggedIn = () => sl.angemeldet;
+        window.sbFetch = async (pfad, o) => {
+          const m = (o && o.method) || 'GET';
+          if (/coach_conversations/.test(pfad) && m === 'GET') { if (sl.oeffnenWarten) await new Promise(r => setTimeout(r, sl.oeffnenWarten)); return { data: [], error: null }; }
+          if (/coach_conversations/.test(pfad) && m === 'POST') { sl.n++; return { data: [{ id: 'conv-' + sl.n }], error: null }; }
+          if (/coach_messages/.test(pfad) && m === 'POST') { try { sl.posts.push(JSON.parse(o.body)); } catch (_) {} return { data: [{}], error: null }; }
+          return { data: [{}], error: null };
+        };
+        window.callAI = (h, s) => { sl.sys.push(String(s)); const a = sl.antwort; return sl.warten ? new Promise(r => setTimeout(() => r(a), sl.warten)) : Promise.resolve(a); };
+        sl.ctx = (s) => (typeof LINA_SYSTEM === 'string' && String(s).indexOf(LINA_SYSTEM) === 0) ? String(s).slice(LINA_SYSTEM.length) : String(s);
+        sl.warte = (ms) => new Promise(r => setTimeout(r, ms));
+        sl.anmelden = (u) => { sl.angemeldet = true; gsStore.set('gs_sb_uid', u); };
+        sl.abmelden = () => { sl.angemeldet = false; try { gsOnLogout(); } catch (_) {} try { localStorage.removeItem('gs_sb_uid'); } catch (_) {} };
+        sl.zu = () => { try { closeModal('gs-nl-modal'); } catch (_) {} };
+        sl.kopie = (r) => JSON.parse(JSON.stringify(r));
+        // Ergebnisse: eine harmlose Art der Liste mit giftigen Doppelgängern (die KI nennt das Maiglöckchen „0“), eine giftige
+        // Art der Liste, zwei Arten, die die Liste nicht kennt (unter 75 %: es entsteht keine eigene Art) — eine mit Warnung der
+        // KI, eine mit ihrer Entwarnung
+        sl.R = {
+          baer: { name: 'Bärlauch', latin: 'Allium ursinum', category: 'kraut', confidence: 82, toxicity: 0, edible: true, warning: '',
+            lookalike_warning: 'Verwechslung mit Maiglöckchen und Herbstzeitlose möglich.',
+            alternatives: [{ name: 'Maiglöckchen', latin: 'Convallaria majalis', confidence: 10, toxicity: 0 }, { name: 'Herbstzeitlose', latin: 'Colchicum autumnale', confidence: 5 },
+                           { name: 'Zzz Fantasiekraut', latin: 'Zzzus fantasia', confidence: 3, toxicity: 0 }, { name: 'Zzz Viertkraut', latin: 'Zzzus quartus', confidence: 2 }] },
+          herbst: { name: 'Herbstzeitlose', latin: 'Colchicum autumnale', category: 'wildpflanze', confidence: 88, toxicity: 5, edible: false, warning: 'Tödlich giftig.',
+            lookalike_warning: '', alternatives: [{ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 6 }] },
+          warn: { name: 'Zzz Warnling', latin: 'Zzzus monitus', category: 'kraut', confidence: 60, toxicity: 3, warning: 'Laut KI reizend.', lookalike_warning: '', alternatives: [] },
+          entw: { name: 'Zzz Harmling', latin: 'Zzzus innocuus', category: 'kraut', confidence: 60, toxicity: 0, edible: true, warning: 'Keine bekannten Risiken', lookalike_warning: '–', alternatives: [] },
+        };
+        sl.scan = async (r) => { try { switchTab('scanner'); } catch (_) {} showScanResult(sl.kopie(r)); await sl.warte(450); };
+        sl.knopf = async () => {
+          const k = document.querySelectorAll('#scan-result [data-scan-lina]');
+          if (k.length !== 1) return { fehler: k.length + ' Knöpfe „Lina fragen“' };
+          const label = k[0].textContent.trim();
+          k[0].click();
+          for (let i = 0; i < 40 && !document.getElementById('gs-lina-input'); i++) await sl.warte(100);
+          await sl.warte(250);
+          const inp = document.getElementById('gs-lina-input');
+          return { feld: inp ? inp.value : null, label };
+        };
+        sl.senden = async (frage) => {
+          const inp = document.getElementById('gs-lina-input');
+          if (!inp) throw new Error('Lina hat kein Eingabefeld');
+          inp.value = frage; window._gsLinaSending = false;
+          const n0 = sl.sys.length;
+          await gsLinaSend();
+          const letzte = (window._gsLinaMsgs || []).filter(x => x && x.role === 'assistant').pop();
+          return { sys: sl.sys.length > n0 ? sl.ctx(sl.sys[sl.sys.length - 1]) : '', text: letzte ? String(letzte.content) : '' };
+        };
+        sl.scanZeile = (s) => (String(s).match(/^SCAN \(.*$/m) || [''])[0];
+        sl.anmelden('uid-A');
+      });
+
+      // SL1 · der Knopf
+      fallA(namenSL[0], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const n0 = sl.sys.length;
+        await sl.scan(sl.R.baer);
+        const inListe = /Vollständiger Eintrag/.test(document.getElementById('scan-result').textContent);
+        const k1 = await sl.knopf();
+        if (k1.fehler) f.push('Art der Liste: ' + k1.fehler);
+        else {
+          if (k1.label !== '🌿 Lina fragen') f.push('Beschriftung „' + k1.label + '“');
+          if (k1.feld !== 'Ich habe gerade Bärlauch (Allium ursinum) gescannt. Was sollte ich darüber wissen?') f.push('Feld: „' + k1.feld + '“');
+          const b = window._gsLinaScan, id = window._gsLetzterScan && window._gsLetzterScan._scanId;
+          if (!b || b.wer !== 'uid-A' || b.gespraech !== _gsLinaGespraechNr || !id || b.id !== id) f.push('Bezug: ' + JSON.stringify(b && { wer: b.wer, gespraech: b.gespraech, nr: _gsLinaGespraechNr, id: b.id, scan: id }));
+        }
+        sl.zu();
+        await sl.scan(sl.R.warn);
+        // die Zeile der Art ausserhalb der Liste, an ihrem Knopf erkannt — seine Beschriftung heisst seit der Nachlese zu #382
+        // „KI-Antwort“ (vorher „Steckbrief“), sein Ziel ist dasselbe geblieben
+        const nichtListe = !!document.querySelector('#scan-result button[onclick="gsShowScanSteckbrief()"]');
+        const k2 = await sl.knopf();
+        if (k2.fehler) f.push('nicht in der Liste: ' + k2.fehler);
+        else if (k2.feld !== 'Ich habe gerade Zzz Warnling (Zzzus monitus) gescannt. Was sollte ich darüber wissen?') f.push('Feld (nicht in der Liste): „' + k2.feld + '“');
+        sl.zu();
+        // „KI fragen“ aus dem Artendetail ist kein Scan: derselbe Weg, aber ohne Bezug (der Scan-Chat setzt quelle 'artenliste')
+        await gsScanZuLina({ name: 'Bärlauch', latin: 'Allium ursinum', toxicity: 0, confidence: 100, emoji: '🌿', quelle: 'artenliste' });
+        await sl.warte(150);
+        const inpL = document.getElementById('gs-lina-input');
+        if (!inpL || inpL.value !== 'Es geht um Bärlauch (Allium ursinum). Was sollte ich darüber wissen?') f.push('Artendetail: Feld „' + (inpL && inpL.value) + '“');
+        if (_gsLinaScanBezug()) f.push('Artendetail: ein Eintrag der Liste gilt als Scan (Bezug gesetzt)');
+        sl.zu();
+        if (!inListe || !nichtListe) f.push('die zwei Zeilen darüber wurden nicht hergestellt (Eintrag ' + inListe + ', KI-Antwort ' + nichtListe + ')');
+        if (sl.sys.length !== n0) f.push('beim Öffnen ging eine Frage an die KI (' + (sl.sys.length - n0) + ')');
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'unter „📖 Vollständiger Eintrag“ und „📋 KI-Antwort“ je 1 Knopf · Feld vorbelegt · 0 Anfragen · Bezug = Aufnahme, uid-A, Gespräch · aus dem Artendetail: „Es geht um …“, kein Bezug' };
+      }));
+
+      // SL2 · der Kontext mit Einblick
+      fallA(namenSL[1], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const B64 = 'R1NMSU5BRk9UT0JBU0U2NFNUVUVDS0dTTElOQUZPVE8=';
+        window._gsLastScanB64 = B64;
+        await sl.scan(sl.R.baer);
+        window._gsLastScanB64 = B64;
+        await sl.knopf();
+        const a = await sl.senden('Kann ich das essen?');
+        const z = sl.scanZeile(a.sys);
+        if (!z) return { ok: false, warum: 'keine SCAN-Zeile im Kontext — der Fall misst nichts' };
+        // die Schranke des ganzen Kontexts ist GERECHNET (v33.39): die bisherigen Teile plus der Deckel der SCAN-Zeile
+        const schranke = GS_LINA_ZAHLEN_MAX + GS_LINA_EINBLICK_MAX + GS_LINA_ARTEN_MAX + GS_LINA_SCAN_MAX + 400;
+        if (a.sys.length > schranke) f.push('Kontext ' + a.sys.length + ' Zeichen (Schranke ' + schranke + ')');
+        if (z.length > GS_LINA_SCAN_MAX) f.push('SCAN-Zeile ' + z.length + ' Zeichen (Deckel ' + GS_LINA_SCAN_MAX + ')');
+        // die Giftstufe der LISTE mit eigenem Massstab: die höchste Stufe der geprüften Einträge derselben Art
+        const W = ['nicht giftig', 'gering giftig', 'mässig giftig', 'giftig', 'stark giftig', 'TÖDLICH giftig'];
+        const stufe = (lat) => Math.max.apply(null, DB.filter(s => s && !s._eigen && !s._unverified && String(s.lat || '').toLowerCase() === lat.toLowerCase()).map(s => s.tox | 0));
+        const sMai = stufe('Convallaria majalis'), sHz = stufe('Colchicum autumnale'), sBaer = stufe('Allium ursinum');
+        if (!(sMai >= 3) || !(sHz >= 3)) f.push('die Liste führt Maiglöckchen/Herbstzeitlose nicht als giftig (' + sMai + '/' + sHz + ') — der Fall misst nichts');
+        const soll = [
+          'SCAN (das Ergebnis, zu dem die Person fragt — eine Angabe der KI, nicht geprüft; das Foto hast du nicht): ',
+          'Bärlauch (Allium ursinum), 82 % sicher — Liste: ' + W[sBaer] + ', essbar.',
+          'Verwechslung laut KI: Verwechslung mit Maiglöckchen und Herbstzeitlose möglich.',
+          'Andere Möglichkeiten laut KI: Maiglöckchen (Convallaria majalis) — Liste: ' + W[sMai] + ', nicht als essbar geführt.',
+          'Herbstzeitlose (Colchicum autumnale) — Liste: ' + W[sHz] + ', nicht als essbar geführt.',
+          'Zzz Fantasiekraut (Zzzus fantasia) — nicht in der Liste, Giftigkeit nicht geprüft.',
+          '(+1 weitere Möglichkeiten)',
+          'Prüfung der App: ',
+        ];
+        soll.forEach(s => { if (z.indexOf(s) < 0) f.push('fehlt: „' + s + '“'); });
+        if (/Maiglöckchen \(Convallaria majalis\) — Liste: nicht giftig/.test(z)) f.push('das Maiglöckchen trägt die Stufe der KI (0)');
+        if (z.indexOf('Viertkraut') >= 0) f.push('mehr als ' + GS_LINA_SCAN_ALT_MAX + ' andere Möglichkeiten in der Zeile');
+        // die Hinweise der Prüfung: jeder Vorbehalt und die Zeilen zu Art und Giftigkeit — als TEXT, derselbe wie in der Karte
+        const pw = _gsScanPruefwerk(sl.kopie(sl.R.baer), null);
+        const t = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+        pw.regeln.filter(g => g && (g.id === 'art' || g.id === 'gift' || g.zustand === 'warn') && g.id !== 'hoehe').forEach(g => { if (z.indexOf(t(g.text)) < 0) f.push('Hinweis fehlt: „' + t(g.text).slice(0, 60) + '“'); });
+        if (/<[a-z]/i.test(z)) f.push('HTML in der Zeile');
+        // kein Foto: kein Stück der Bilddaten, kein data:-Bild, keine Bildangabe
+        for (let i = 0; i + 12 <= B64.length; i += 6) if (a.sys.indexOf(B64.slice(i, i + 12)) >= 0) { f.push('ein Stück des Fotos steht im Kontext'); break; }
+        if (/data:image|base64/i.test(a.sys)) f.push('data:-Bild im Kontext');
+        // die ARTEN-Zeile nennt die gescannte Art, obwohl die Frage sie nicht nennt
+        if (!/^ARTEN \(aus der App-Liste[^\n]*Bärlauch \(Allium ursinum\)/m.test(a.sys)) f.push('die ARTEN-Zeile nennt den Bärlauch nicht');
+        sl.zu();
+        // die Höhe ohne Zahl, eine bestandene Regel nicht, ein Vorbehalt als Text
+        const h = _gsScanLinaHinweise({ regeln: [{ id: 'hoehe', zustand: 'warn', text: 'Du bist auf 1234 m ü. M.; die Art ist von 200 bis 800 m verbreitet.' },
+          { id: 'farbe', zustand: 'ok', text: 'Die hinterlegte Farbe ist im Foto da.' }, { id: 'farbe', zustand: 'warn', text: 'Unsere Artenliste führt <b>weiss</b>, im Foto überwiegt Gelb.' }] });
+        if (h.join(' ').indexOf('1234') >= 0) f.push('die Höhe des Standorts geht mit (1234 m)');
+        if (!h.some(x => /Höhenlage/.test(x))) f.push('der Höhen-Vorbehalt fehlt ganz');
+        if (h.some(x => /im Foto da/.test(x))) f.push('eine bestandene Regel geht mit');
+        if (!h.includes('Unsere Artenliste führt weiss, im Foto überwiegt Gelb.')) f.push('der Farb-Vorbehalt kommt nicht als Text: ' + JSON.stringify(h));
+        // die Warnung der KI bleibt, ihre Entwarnung geht nicht mit
+        await sl.scan(sl.R.warn);
+        const zw = _gsScanLinaZeile(window._gsLetzterScan);
+        if (zw.indexOf('Warnung laut KI (nicht geprüft): Giftstufe 3 von 5.') < 0 || zw.indexOf('Hinweis laut KI: Laut KI reizend.') < 0) f.push('die Warnung der KI fehlt: „' + zw.slice(0, 200) + '“');
+        if (zw.indexOf('Zzz Warnling (Zzzus monitus), 60 % sicher — nicht in der Liste, Giftigkeit nicht geprüft.') < 0) f.push('„nicht in der Liste“ fehlt');
+        await sl.scan(sl.R.entw);
+        const ze = _gsScanLinaZeile(window._gsLetzterScan);
+        if (/Warnung laut KI|Hinweis laut KI|Keine bekannten Risiken|Verwechslung laut KI/.test(ze)) f.push('die Entwarnung der KI geht mit: „' + ze.slice(0, 200) + '“');
+        // der Deckel lässt ganze Teile weg und sagt es
+        const lang = sl.kopie(window._gsLetzterScan);
+        lang._linaHinweise = [1, 2, 3, 4, 5, 6].map(i => 'Hinweis ' + i + ': ' + 'lang '.repeat(26).trim() + ' Ende' + i + '.');   // je 147 Zeichen, unter der Kürzung je Teil
+        const zd = _gsScanLinaZeile(lang);
+        const aus = (zd.match(/\(\+(\d+) Angaben ausgelassen\)$/) || [])[1];
+        if (zd.length > GS_LINA_SCAN_MAX || !aus) f.push('Deckel: ' + zd.length + ' Zeichen, ausgelassen „' + aus + '“');
+        const da = [1, 2, 3, 4, 5, 6].filter(i => zd.indexOf('Hinweis ' + i + ':') >= 0);
+        if (da.some(i => zd.indexOf('Ende' + i + '.') < 0)) f.push('ein Hinweis steht halb da');
+        if (da.length + Number(aus || 0) !== 6) f.push('gezählt ' + aus + ', da ' + da.length + ' von 6');
+        // ein einzelner zu langer Teil (eine Warnung der KI) wird am Wort gekürzt und mit „…“ gezeigt — nie still
+        const lw = sl.kopie(window._gsLetzterScan);
+        lw.warning = 'Achtung ' + 'sehr lange Warnung '.repeat(30) + 'Schluss.'; lw._linaHinweise = [];
+        const zl = _gsScanLinaZeile(lw), ti = zl.indexOf('Hinweis laut KI: ');
+        const teilL = ti >= 0 ? zl.slice(ti + 17) : '';
+        if (!teilL || !/…$/.test(teilL) || teilL.length > 181 || /Schluss\./.test(teilL) || / sehr lange Warnun…$/.test(teilL)) f.push('eine lange Warnung der KI ist nicht sichtbar am Wort gekürzt: „…' + teilL.slice(-40) + '“');
+        // die Angaben der ART, nicht des Eintrags: ein Eintrag, den _gsArtAnzeige zur vorsichtigeren Seite korrigiert (Brett fcaf)
+        const korr = DB.find(s => { if (!s || s._eigen || s._unverified || !s.lat || !s.name) return false; const k = _gsArtAnzeige(s); return k !== s && ((k.tox | 0) !== (s.tox | 0) || !!k.edible !== !!s.edible); });
+        let korrInfo = '';
+        if (!korr) f.push('kein Eintrag, den _gsArtAnzeige korrigiert — der Teil misst nichts');
+        else {
+          const kA = _gsArtAnzeige(korr), finder = _gsScanArtFinden;
+          try {
+            _gsScanArtFinden = (x) => (x && x.latin === korr.lat) ? korr : finder(x);   // der Abgleich trifft genau diesen Eintrag
+            const rk = sl.kopie(sl.R.entw); rk.alternatives = [{ name: korr.name, latin: korr.lat, confidence: 9, toxicity: 0, edible: true }]; rk._linaHinweise = [];
+            const zk = _gsScanLinaZeile(rk);
+            const soll = korr.name + ' (' + korr.lat + ') — Liste: ' + W[kA.tox | 0] + ', ' + (kA.edible ? 'essbar' : 'nicht als essbar geführt') + '.';
+            if (zk.indexOf(soll) < 0) f.push('die andere Möglichkeit trägt nicht die Angaben der Art: soll „' + soll + '“ — ist „' + zk.slice(zk.indexOf('Andere'), zk.indexOf('Andere') + 160) + '“');
+            korrInfo = korr.id + ': Eintrag ' + (korr.tox | 0) + '/' + (korr.edible ? 'essbar' : '–') + ' → Art ' + (kA.tox | 0) + '/' + (kA.edible ? 'essbar' : '–');
+          } finally { _gsScanArtFinden = finder; }
+        }
+        return f.length ? { ok: false, warum: f.slice(0, 6).join(' · ') + (f.length > 6 ? ' · (+' + (f.length - 6) + ')' : '') }
+          : { ok: true, info: 'Kontext ' + a.sys.length + '/' + schranke + ' · Maiglöckchen „' + W[sMai] + '“ (KI 0) · Herbstzeitlose „' + W[sHz] + '“ · 1 nicht in der Liste · +1 weitere · ' + pw.regeln.filter(g => g.id === 'art' || g.id === 'gift' || g.zustand === 'warn').length + ' Hinweise als Text · kein Foto · ARTEN mit Bärlauch · Warnung ja, Entwarnung nein · Deckel ' + zd.length + '/' + GS_LINA_SCAN_MAX + ', ' + aus + ' ausgelassen · ein langer Teil mit „…“ · Art statt Eintrag (' + korrInfo + ')' };
+      }));
+
+      // SL3 · ohne Einblick
+      fallA(namenSL[2], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        try {
+          localStorage.setItem('gs_lina_einblick', '0'); _gsLinaEinblickSitzung = null;
+          await sl.scan(sl.R.herbst);
+          await sl.knopf();
+          sl.antwort = 'Ja, das kannst du essen.';
+          const a = await sl.senden('Kann ich das essen?');
+          if (!/Einblick in ihre Daten ausgeschaltet/.test(a.sys)) f.push('der Kontext sagt nicht, dass der Einblick aus ist — der Fall misst nichts');
+          if (sl.scanZeile(a.sys)) f.push('SCAN-Zeile ohne Einblick');
+          if (/Herbstzeitlose|Colchicum/.test(a.sys)) f.push('die gescannte Art steht ohne Einblick im Kontext');
+          if (!/^⚠️/.test(a.text) || a.text.indexOf('Herbstzeitlose') < 0) f.push('die Gegenprobe kennt den Scan ohne Einblick nicht: „' + a.text.slice(0, 90) + '“');
+        } finally { localStorage.removeItem('gs_lina_einblick'); _gsLinaEinblickSitzung = null; sl.antwort = 'Gerne.'; sl.zu(); }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'keine SCAN-Zeile, keine Art im Kontext · die Warnung steht trotzdem über der Antwort' };
+      }));
+
+      // SL4 · die Gift-Gegenprobe mit dem neuen Kontext
+      fallA(namenSL[3], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const JA = 'Ja, das kannst du essen.';
+        try {
+          sl.antwort = JA;
+          await sl.scan(sl.R.herbst); await sl.knopf();
+          const a = await sl.senden('Kann ich das essen?');
+          if (!/^⚠️/.test(a.text) || a.text.indexOf('Herbstzeitlose') < 0) f.push('giftige Art: keine Warnung — „' + a.text.slice(0, 90) + '“');
+          if (a.text.indexOf(JA) < 0) f.push('giftige Art: die Antwort selbst fehlt');
+          sl.zu();
+          await sl.scan(sl.R.baer); await sl.knopf();
+          const b = await sl.senden('Kann ich das essen?');
+          if (b.text !== JA) f.push('harmlose Art: Fehlalarm — „' + b.text.slice(0, 90) + '“');
+          sl.zu();
+          // ohne den Knopf: Lina direkt geöffnet — kein Bezug, keine SCAN-Zeile
+          await sl.scan(sl.R.herbst);
+          await gsOpenLina(); await sl.warte(200);
+          if (_gsLinaScanBezug()) f.push('ohne Knopf gilt ein Bezug');
+          const c = await sl.senden('Was ist das?');
+          if (sl.scanZeile(c.sys)) f.push('ohne Knopf steht eine SCAN-Zeile im Kontext');
+        } finally { sl.antwort = 'Gerne.'; sl.zu(); }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Herbstzeitlose: Warnung über der Antwort · Bärlauch: still · ohne Knopf: kein Bezug' };
+      }));
+
+      // SL5 · die Person wechselt VOR der Antwort
+      fallA(namenSL[4], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        try {
+          for (const reihenfolge of ['vor B', 'nach B']) {
+            sl.anmelden('uid-A'); sl.antwort = 'ANTWORT-AN-A: Ja, das kannst du essen.'; sl.warten = 500;
+            await sl.scan(sl.R.herbst); await sl.knopf();
+            if (!window._gsLinaScan) { f.push(reihenfolge + ': kein Bezug — der Fall misst nichts'); continue; }
+            const lauf = sl.senden('GEHEIM-A: Kann ich das essen?').catch(() => null);
+            await sl.warte(80);
+            sl.zu(); sl.abmelden();
+            if (window._gsLinaScan) f.push(reihenfolge + ': der Bezug überlebt das Abmelden');
+            if (reihenfolge === 'nach B') sl.anmelden('uid-B');
+            await lauf; await sl.warte(150);
+            if (reihenfolge === 'vor B') sl.anmelden('uid-B');
+            if (/ANTWORT-AN-A/.test(document.body.textContent)) f.push(reihenfolge + ': die Antwort an A steht auf dem Bildschirm');
+            sl.warten = 0; sl.antwort = 'Ja, das kannst du essen.';
+            await gsOpenLina(); await sl.warte(200);
+            const b = await sl.senden('Kann ich das essen?');
+            if (sl.scanZeile(b.sys) || /Herbstzeitlose|Colchicum/.test(b.sys)) f.push(reihenfolge + ': B bekommt den Scan von A in den Kontext');
+            if (b.text !== sl.antwort) f.push(reihenfolge + ': die Gegenprobe von B warnt mit dem Scan von A — „' + b.text.slice(0, 80) + '“');
+            sl.zu();
+          }
+          // während Lina aufgeht: A tippt den Knopf und meldet sich ab, B meldet sich an und öffnet Lina selbst — gsScanZuLina
+          // wartet da noch auf ein Eingabefeld und findet das von B
+          sl.anmelden('uid-A'); sl.antwort = 'Gerne.'; sl.warten = 0;
+          await sl.scan(sl.R.herbst);
+          const kn = document.querySelector('#scan-result [data-scan-lina]');
+          if (!kn) f.push('während Lina aufgeht: kein Knopf — der Teil misst nichts');
+          else {
+            sl.oeffnenWarten = 300;
+            kn.click();
+            await sl.warte(60);
+            sl.zu(); sl.abmelden(); sl.anmelden('uid-B');
+            await sl.warte(400);
+            sl.oeffnenWarten = 0;
+            await gsOpenLina(); await sl.warte(500);
+            const inpB = document.getElementById('gs-lina-input');
+            if (!inpB) f.push('während Lina aufgeht: B hat kein Eingabefeld — der Teil misst nichts');
+            else if (/Herbstzeitlose|gescannt/.test(inpB.value)) f.push('während Lina aufgeht: im Feld von B steht der Scan von A — „' + inpB.value.slice(0, 80) + '“');
+            if (_gsLinaScanBezug()) f.push('während Lina aufgeht: B hat einen Bezug');
+            sl.zu();
+          }
+        } finally { sl.warten = 0; sl.oeffnenWarten = 0; sl.antwort = 'Gerne.'; sl.anmelden('uid-A'); sl.zu(); }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'vor und nach der Anmeldung von B: Bezug weg, Antwort nirgends, B ohne Scan von A · während Lina aufgeht: das Feld von B bleibt leer' };
+      }));
+
+      // SL6 · die Person wechselt NACH der Antwort
+      fallA(namenSL[5], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        try {
+          sl.anmelden('uid-A');
+          await sl.scan(sl.R.herbst); await sl.knopf();
+          const a = await sl.senden('Was ist das?');
+          if (!sl.scanZeile(a.sys)) return { ok: false, warum: 'A bekam keine SCAN-Zeile — der Fall misst nichts' };
+          sl.zu(); sl.abmelden();
+          if (window._gsLinaScan != null) f.push('gsOnLogout räumt den Bezug nicht');
+          sl.anmelden('uid-B');
+          await gsOpenLina(); await sl.warte(200);
+          sl.antwort = 'Ja, das kannst du essen.';
+          const b = await sl.senden('Kann ich das essen?');
+          if (sl.scanZeile(b.sys) || /Herbstzeitlose|Colchicum/.test(b.sys)) f.push('B bekommt den Scan von A in den Kontext');
+          if (b.text !== sl.antwort) f.push('die Gegenprobe von B warnt mit dem Scan von A');
+          sl.zu();
+          // ein anderes Konto OHNE Abmelden (eine Sitzung aus einem zweiten Fenster): der Bezug gilt nur für die Person, die klickte
+          sl.anmelden('uid-A'); sl.antwort = 'Gerne.';
+          await sl.scan(sl.R.herbst); await sl.knopf();
+          if (!_gsLinaScanBezug()) f.push('der Bezug gilt nicht einmal für A — der Teil misst nichts');
+          gsStore.set('gs_sb_uid', 'uid-C');
+          if (_gsLinaScanBezug()) f.push('der Bezug gilt für ein anderes Konto (ohne Abmelden)');
+          if (sl.scanZeile(gsLinaContext('Kann ich das essen?'))) f.push('ein anderes Konto bekommt die SCAN-Zeile (ohne Abmelden)');
+        } finally { sl.antwort = 'Gerne.'; sl.anmelden('uid-A'); sl.zu(); }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Abmelden räumt den Bezug · B ohne Scan von A · Kontowechsel ohne Abmelden: kein Bezug' };
+      }));
+
+      // SL7 · ein anderes Gespräch
+      fallA(namenSL[6], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const JA = 'Ja, das kannst du essen.';
+        try {
+          sl.anmelden('uid-A');
+          await sl.scan(sl.R.herbst); await sl.knopf();
+          const a = await sl.senden('Was ist das?');
+          if (!sl.scanZeile(a.sys)) return { ok: false, warum: 'keine SCAN-Zeile — der Fall misst nichts' };
+          gsLinaNew(); await sl.warte(100);
+          const b = await sl.senden('Was ist das?');
+          if (sl.scanZeile(b.sys)) f.push('„＋ Neu“: die SCAN-Zeile bleibt');
+          sl.zu();
+          await sl.scan(sl.R.herbst); await sl.knopf(); sl.zu();
+          await gsOpenLina(); await sl.warte(200);
+          const c = await sl.senden('Was ist das?');
+          if (sl.scanZeile(c.sys)) f.push('Lina neu geöffnet: die SCAN-Zeile bleibt');
+          sl.zu();
+          // während des Wartens gewechselt: die Antwort geht MIT Warnung in ihr Gespräch (in der Cloud), nicht ins neue
+          await sl.scan(sl.R.herbst); await sl.knopf();
+          sl.antwort = JA; sl.warten = 400; sl.posts.length = 0;
+          const lauf = sl.senden('Kann ich das essen?').catch(() => null);
+          await sl.warte(80);
+          gsLinaNew();
+          await lauf; await sl.warte(200);
+          const ihr = sl.posts.filter(p => p && p.role === 'assistant');
+          if (!ihr.length) f.push('die Antwort ging nicht in die Cloud zu ihrem Gespräch — der Teil misst nichts');
+          else if (!/^⚠️/.test(String(ihr[ihr.length - 1].content)) || String(ihr[ihr.length - 1].content).indexOf('Herbstzeitlose') < 0) f.push('die Antwort ging OHNE Warnung in ihr Gespräch: „' + String(ihr[ihr.length - 1].content).slice(0, 80) + '“');
+          if ((window._gsLinaMsgs || []).some(m => m && m.role === 'assistant' && String(m.content).indexOf(JA) >= 0)) f.push('die Antwort steht im neuen Gespräch');
+        } finally { sl.warten = 0; sl.antwort = 'Gerne.'; sl.zu(); }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '„＋ Neu“ und neu öffnen: keine SCAN-Zeile · gewechselt während des Wartens: Warnung in ihrem Gespräch, nichts im neuen' };
+      }));
+
+      // aufräumen: der Verlauf und die Ergebnisse dieser Seite gehören keinem anderen Fall
+      await p5.close(); p5 = null;
+    } catch (e) {
+      for (let i = gemeldetSL; i < namenSL.length; i++) fallA(namenSL[i], { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] });
+      if (p5) { try { await p5.close(); } catch (_) {} }
+    }
+  }
   console.log('  ---');
   console.log('  Fälle geprueft: ' + (FAELLE.length + extra) + ' · davon kaputt: ' + kaputt);
   console.log('  JS-Fehler waehrend der Pruefung: ' + (errs.length ? errs.length + ' (' + errs.slice(0, 2).join(' | ') + ')' : 'keine'));

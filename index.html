@@ -16938,6 +16938,8 @@ window.GS_I18N_JS_STRINGS = {
   'lina_knopf_abgemeldet':     'Nichts geöffnet — du bist nicht mehr angemeldet.',
   // ── (kx) Lina 18: „Was wächst gerade bei dir?" — der Knopf zu den eigenen Funden ──
   'lina_funde_knopf':          '📋 Deine Funde öffnen',
+  // ── Scheibe A (08.12.2026): vom Scan-Ergebnis zu Lina ──
+  'scan_lina_fragen':          '🌿 Lina fragen',
   // v33.61 (Lina 7): Linas feste Vorschlaege (GS_LINA_VORSCHLAEGE) — bis hier ohne Eintrag
   'ai_sug_1':                  'Was ist der giftigste Pilz der Schweiz?',
   'ai_sug_3':                  'Bärlauch richtig bestimmen',
@@ -39534,6 +39536,9 @@ function showScanResult(r, opts){
   // Anzeige-Block wegen der Reihenfolge tot war und niemand es merkte.
   var _pw = null;
   try { _pw = _gsScanPruefwerk(r, r._qual || null); } catch (_) { _pw = null; }
+  // Scheibe A (08.12.2026): die Hinweise der Pruefung als TEXT fuer Lina (gsScanZuLina) — ein Feld an der Aufnahme wie
+  // _altGefahr; der Verlauf baut seine Eintraege selbst und nimmt es nicht mit.
+  if (r) { try { r._linaHinweise = _gsScanLinaHinweise(_pw); } catch (_) { r._linaHinweise = null; } }
   // v32.10: die gefaehrlichste Alternative — GLEICH HIER, weil die
   // Gegenprobe-Karte weiter oben steht als der Alternativen-Streifen.
   try { r._altGefahr = _gsAltGefahr(r); } catch (_) { r._altGefahr = 0; }
@@ -40207,6 +40212,16 @@ function showScanResult(r, opts){
       '<button class="sr2-cta sr2-cta-secondary" onclick="openScanChat()">🤖 KI fragen</button>';
     _container.appendChild(_extra2);
   }
+  // Scheibe A (08.12.2026): mit Lina weiter — sie kennt die eigenen Pflanzen und behaelt das Gespraech. Eine eigene
+  // Zeile, damit die zwei Knoepfe darueber bleiben, wie sie sind (ein dritter daneben bricht bei 320 px um).
+  try {
+    var _tLs = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+    var _linaZeile = document.createElement('div');
+    _linaZeile.className = 'sr2-cta-row';
+    _linaZeile.style.marginTop = '8px';
+    _linaZeile.innerHTML = '<button class="sr2-cta sr2-cta-secondary" data-scan-lina="1" onclick="gsScanZuLina()">' + gsEscHtml(_tLs('scan_lina_fragen', '🌿 Lina fragen')) + '</button>';
+    _container.appendChild(_linaZeile);
+  } catch (_) {}
   // v26.86: "Zu meinen Pflanzen hinzufügen" — prominent, vor allen anderen CTAs
   // Nur wenn Confidence akzeptabel ist (>=60) — sonst macht es keinen Sinn, eine unklare Bestimmung in den Garten zu übernehmen.
   // Pflanzen-Kategorie filtern (kein Pilz / kein Tier — die landen nicht in Mein-Garten).
@@ -40370,18 +40385,104 @@ function closeScanChat() {
   if (modal) modal.classList.remove('open');
 }
 
-// v33.61 (Scanner 8): weiter mit Lina — sie behält das Gespräch (coach_messages), kennt die eigenen
-// Pflanzen und kann eine Erinnerung anlegen. Wie gsDoctorToLina, aber ohne selbst zu senden: die
-// Frage steht im Feld, die Person schickt sie ab (oder ändert sie) — eine Anfrage, die sie nicht
-// ausgelöst hat, kostete ihr Kontingent.
-async function gsScanChatZuLina() {
-  var r = _lastScanResult;
-  var letzte = '';
-  for (var j = _scanChatHistory.length - 1; j >= 0; j--) {
-    var m = _scanChatHistory[j];
-    if (m && m.role === 'user' && m.content && m.content.indexOf('[Kontext:') !== 0) { letzte = m.content; break; }
-  }
-  closeScanChat();
+// ── Scheibe A (08.12.2026): Scanner ↔ Lina ─────────────────────────────────────────────────────────────────────
+// Fernando: „Ich will dass der Scanner und Lina verknüpft werden.“ „🌿 Lina fragen“ im Ergebnis und „Mit Lina
+// weiterreden“ im Scan-Chat gehen durch EINE Funktion (gsScanZuLina). Lina bekommt, was die App zeigt: das Ergebnis
+// als Angabe der KI (nicht geprüft), die anderen Möglichkeiten mit der Giftstufe der ART aus der LISTE (_gsArtAnzeige —
+// nie die Zahl der KI), die Warnung der KI (nie ihre Entwarnung) und die Hinweise der Prüfung. Kein Foto, keine neue
+// Bildanfrage, und nur mit Einblick (gsLinaContext). Der Bezug gehört der Person, die geklickt hat, und dem Gespräch,
+// das dabei offen war (§3.6, LINA-9): ein neues Gespräch, ein anderes Konto oder das Abmelden lösen ihn. Die
+// Gift-Gegenprobe (_gsLinaSicherheit) bleibt, wie sie ist — sie bekommt die gescannte Art wie in der Frage genannt
+// (R4-1, wie der Scan-Chat), auch ohne Einblick: sie läuft auf dem Gerät (wie die eigenen Pflanzen, v33.74).
+var GS_LINA_SCAN_MAX = 900;      // die SCAN-Zeile — ganze Teile fallen weg, nie ein halber (v33.39)
+var GS_LINA_SCAN_ALT_MAX = 3;    // so viele andere Möglichkeiten wie der Streifen im Ergebnis (_gsAltGefahr)
+function _gsHtmlText(html) {
+  try {
+    var tpl = document.createElement('template');   // träge: kein Skript läuft, kein Bild wird geladen
+    tpl.innerHTML = String(html == null ? '' : html);
+    return String(tpl.content.textContent || '').replace(/\s+/g, ' ').trim();
+  } catch (_) { return String(html == null ? '' : html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
+}
+window._gsHtmlText = _gsHtmlText;
+// Die Hinweise der Prüfung als Text: ob die Art in der Liste steht und was die Liste zur Giftigkeit sagt (immer), dazu
+// jeder Vorbehalt. Der Vorbehalt zur Höhe nennt die Höhe des Standorts — Lina kennt den Ort nur als Namen; sie bekommt
+// ihn ohne Zahl.
+function _gsScanLinaHinweise(pw) {
+  var raus = [];
+  try {
+    (pw && Array.isArray(pw.regeln) ? pw.regeln : []).forEach(function (g) {
+      if (!g || !g.text) return;
+      if (g.id !== 'art' && g.id !== 'gift' && g.zustand !== 'warn') return;
+      var t = g.id === 'hoehe' ? 'Die Höhenlage des Standorts passt nicht zur hinterlegten Verbreitung der Art.' : _gsHtmlText(g.text);
+      if (t) raus.push(t);
+    });
+  } catch (_) {}
+  return raus;
+}
+window._gsScanLinaHinweise = _gsScanLinaHinweise;
+// Eine Art des Ergebnisses in der LISTE: Giftstufe und „essbar“ der ART (_gsArtAnzeige, wie die ARTEN-Zeile) — oder null.
+// Derselbe Abgleich wie Prüfung und Karte (_gsScanArtFinden); ein ungeprüfter Einlese-Eintrag und eine eigene Art sind keiner.
+function _gsScanLinaListe(x) {
+  try {
+    if (!x || !(x.name || x.latin)) return null;
+    var art = _gsScanArtFinden({ name: x.name, latin: x.latin });
+    if (!art || art._nur_ungeprueft || art._unverified || !_gsListenEintrag(art)) return null;
+    var a = _gsArtAnzeige(art) || art;
+    return { tox: (typeof a.tox === 'number' && isFinite(a.tox)) ? (a.tox | 0) : null, essbar: !!a.edible };
+  } catch (_) { return null; }
+}
+window._gsScanLinaListe = _gsScanLinaListe;
+// Die SCAN-Zeile für Linas Kontext — oder ''. Teile in der Reihenfolge ihrer Wichtigkeit; über dem Deckel fallen ganze
+// Teile von hinten weg und werden gezählt.
+function _gsScanLinaZeile(r) {
+  try {
+    if (!r || !(r.name || r.latin)) return '';
+    var nm = function (x) { return _gsLinaKurz(x.name || x.latin, 60) + (x.name && x.latin ? ' (' + _gsLinaKurz(x.latin, 60) + ')' : ''); };
+    var liste = function (l) { return l ? 'Liste: ' + _gsLinaGiftWort(l.tox) + ', ' + (l.essbar ? 'essbar' : 'nicht als essbar geführt') : 'nicht in der Liste, Giftigkeit nicht geprüft'; };
+    var teile = [];
+    var conf = _gsScanKonfidenz(r);
+    var haupt = _gsScanLinaListe(r);
+    teile.push(nm(r) + (conf != null ? ', ' + Math.round(conf) + ' % sicher' : '') + ' — ' + liste(haupt) + '.');
+    // Eine Warnung der KI bleibt eine Warnung (S1); ihre Entwarnung geht nicht mit — sie ist nicht geprüft.
+    var kiTox = r._tox_korrigiert ? Number(r._tox_korrigiert.von) : Number(r.toxicity);
+    if (!isFinite(kiTox) && r.toxic === true) kiTox = 3;
+    if (isFinite(kiTox) && kiTox >= 1 && !(haupt && haupt.tox != null && haupt.tox >= kiTox)) teile.push('Warnung laut KI (nicht geprüft): Giftstufe ' + Math.round(kiTox) + ' von 5.');
+    if (_gsWarnungEcht(r.warning) && !gsWarnungLeer(r.warning)) teile.push('Hinweis laut KI: ' + _gsLinaKurz(r.warning, 180));
+    if (!gsWarnungLeer(r.lookalike_warning)) teile.push('Verwechslung laut KI: ' + _gsLinaKurz(r.lookalike_warning, 180));
+    var alts = (Array.isArray(r.alternatives) ? r.alternatives : []).filter(function (a) { return a && (a.name || a.latin); });
+    alts.slice(0, GS_LINA_SCAN_ALT_MAX).forEach(function (a, i) {
+      teile.push((i === 0 ? 'Andere Möglichkeiten laut KI: ' : '') + nm(a) + ' — ' + liste(_gsScanLinaListe(a)) + '.');
+    });
+    if (alts.length > GS_LINA_SCAN_ALT_MAX) teile.push('(+' + (alts.length - GS_LINA_SCAN_ALT_MAX) + ' weitere Möglichkeiten)');
+    (Array.isArray(r._linaHinweise) ? r._linaHinweise : []).forEach(function (h, i) {
+      teile.push((i === 0 ? 'Prüfung der App: ' : '') + _gsLinaKurz(h, 200));
+    });
+    var kopf = 'SCAN (das Ergebnis, zu dem die Person fragt — eine Angabe der KI, nicht geprüft; das Foto hast du nicht): ';
+    var aus = 0;
+    while (teile.length > 1 && (kopf + teile.join(' ')).length > GS_LINA_SCAN_MAX - 40) { teile.pop(); aus++; }
+    return kopf + teile.join(' ') + (aus ? ' (+' + aus + ' Angaben ausgelassen)' : '');
+  } catch (_) { return ''; }
+}
+window._gsScanLinaZeile = _gsScanLinaZeile;
+// Der Bezug gilt nur für die Person, die geklickt hat, und nur im Gespräch, das dabei offen war.
+function _gsLinaScanBezug() {
+  try {
+    var b = window._gsLinaScan;
+    if (!b || !b.wer || b.wer !== _gsPerson() || b.gespraech !== _gsLinaGespraechNr) return null;
+    return b;
+  } catch (_) { return null; }
+}
+window._gsLinaScanBezug = _gsLinaScanBezug;
+// Vom Ergebnis (oder aus dem Scan-Chat) zu Lina — wie gsDoctorToLina, aber ohne selbst zu senden: die Frage steht im
+// Feld, die Person schickt sie ab (oder ändert sie). Eine Anfrage, die sie nicht ausgelöst hat, kostete ihr Kontingent.
+async function gsScanZuLina(r, frage) {
+  var wer = _gsPerson();
+  r = r || window._gsLetzterScan || null;
+  // Ein Scan ist es nur, wenn die App ihn gezeigt hat (_scanId) — „KI fragen“ aus dem Artendetail ist keiner.
+  var bezug = (wer && r && r._scanId && r.quelle !== 'artenliste')
+    ? { id: r._scanId, wer: wer, zeile: _gsScanLinaZeile(r), r: { name: r.name || '', latin: r.latin || '' } } : null;
+  window._gsLinaScan = null;   // ein älterer Bezug gilt hier nicht mehr — auch wenn Lina nicht aufgeht
+  try { closeScanChat(); } catch (_) {}
   if (typeof gsOpenLina !== 'function') return;
   try { await gsOpenLina(); } catch (_) {}
   var inp = null;
@@ -40390,10 +40491,23 @@ async function gsScanChatZuLina() {
     if (!inp) await new Promise(function (res) { setTimeout(res, 100); });
   }
   if (!inp) return;   // nicht angemeldet: Lina zeigt ihren Hinweis — hier wird nichts vorgetäuscht
+  if (!wer || _gsPerson() !== wer) return;   // §3.6: während Lina lud, wechselte die Person
+  if (bezug) { bezug.gespraech = _gsLinaGespraechNr; window._gsLinaScan = bezug; }   // das Gespräch, das jetzt offen ist
   var art = r && r.name ? r.name + (r.latin ? ' (' + r.latin + ')' : '') : '';
   var anfang = art ? (r.quelle === 'artenliste' ? _gsSatz('Es geht um {1}.', art) : _gsSatz('Ich habe gerade {1} gescannt.', art)) : '';
-  inp.value = (anfang ? anfang + ' ' : '') + (letzte || _gsSatz('Was sollte ich darüber wissen?'));
+  inp.value = (anfang ? anfang + ' ' : '') + (frage || _gsSatz('Was sollte ich darüber wissen?'));
   try { inp.focus(); } catch (_) {}
+}
+window.gsScanZuLina = gsScanZuLina;
+// v33.61 (Scanner 8): weiter mit Lina aus dem Scan-Chat — die letzte Frage der Person geht mit.
+async function gsScanChatZuLina() {
+  var r = _lastScanResult;
+  var letzte = '';
+  for (var j = _scanChatHistory.length - 1; j >= 0; j--) {
+    var m = _scanChatHistory[j];
+    if (m && m.role === 'user' && m.content && m.content.indexOf('[Kontext:') !== 0) { letzte = m.content; break; }
+  }
+  return gsScanZuLina(r, letzte);
 }
 window.gsScanChatZuLina = gsScanChatZuLina;
 
@@ -90897,6 +91011,7 @@ function gsOnLogout() {
   // die nach dem Abmelden und Wiederanmelden DESSELBEN Kontos ankam, allein im neuen Gespräch und ging als
   // Vorgeschichte mit der nächsten Frage an die KI.
   try { if (typeof _gsLinaGespraechWechsel === 'function') _gsLinaGespraechWechsel(); window._gsLinaMsgs = []; window._gsLinaConvId = null; window._gsLinaInhaltZeit = null; } catch(_){}
+  try { window._gsLinaScan = null; } catch(_){}   // Scheibe A: der Scan-Bezug in Lina gehört der Person, die geht
   try { window._gsDiaryPhotoB64 = null; } catch(_){}   // Scheibe 2: ein im Tagebuch gewaehltes, nicht gespeichertes Foto
   // Gegenpruefung Scheibe 1 (vorbestehend): der XP-Puffer lebt nur im Arbeitsspeicher und ueberlebte das
   // Abmelden — ein nicht gebuchter Betrag von A ging mit dem ersten Gewinn von B auf dessen Konto.
@@ -94824,15 +94939,19 @@ function _gsArtenNamen(arten) {
   return raus;
 }
 
+/** Das Wort zu einer Giftstufe der LISTE, wie Lina es liest — `null` heisst „nicht geprüft“ (S2), nie „nicht giftig“. */
+function _gsLinaGiftWort(n) {
+  if (n == null) return 'Giftigkeit nicht geprüft (eigener Scan, nicht in der geprüften Liste)';   // S2
+  return ['nicht giftig', 'gering giftig', 'mässig giftig', 'giftig', 'stark giftig', 'TÖDLICH giftig'][n] || ('Giftstufe ' + n);
+}
+window._gsLinaGiftWort = _gsLinaGiftWort;
+
 /** Die ARTEN-Zeile für den KI-Kontext — oder '' , wenn nichts erkannt wurde. */
 function _gsLinaArtenZeile(text) {
   try {
     var t = _gsArtenTreffer(text);
     if (!t.zahl) return '';
-    var giftWort = function (n) {
-      if (n == null) return 'Giftigkeit nicht geprüft (eigener Scan, nicht in der geprüften Liste)';   // S2
-      return ['nicht giftig', 'gering giftig', 'mässig giftig', 'giftig', 'stark giftig', 'TÖDLICH giftig'][n] || ('Giftstufe ' + n);
-    };
+    var giftWort = _gsLinaGiftWort;   // Scheibe A: dieselben Wörter stehen in der SCAN-Zeile (_gsScanLinaZeile)
     var zeile;
     if (t.zahl === 1 && t.nurTeilname) {
       var a1 = t.arten[0];
@@ -96753,9 +96872,13 @@ function gsLinaContext(frageText){
       var _eb = (typeof gsLinaEinblick === 'function') ? gsLinaEinblick(frageText || '') : '';
       if (_eb) ctx += '\n' + _eb;
     } catch(_){}
-    // v33.30: die Arten aus der FRAGE — nur wenn eine erkannt wurde.
+    // Scheibe A: das Scan-Ergebnis, zu dem die Person Lina gefragt hat — nur in DIESEM Gespräch, nur für DIESE Person.
+    var _sb = (typeof _gsLinaScanBezug === 'function') ? _gsLinaScanBezug() : null;
+    try { if (_sb && _sb.zeile) ctx += '\n' + _sb.zeile; } catch(_){}
+    // v33.30: die Arten aus der FRAGE — nur wenn eine erkannt wurde. Scheibe A: die gescannte Art zählt wie in der
+    // Frage genannt (R4-1, wie der Scan-Chat) — „Kann ich das essen?“ nennt sie nicht.
     try {
-      var _az = (typeof _gsLinaArtenZeile === 'function') ? _gsLinaArtenZeile(frageText || '') : '';
+      var _az = (typeof _gsLinaArtenZeile === 'function') ? _gsLinaArtenZeile(_sb ? _gsScanChatText(_sb.r, frageText || '') : (frageText || '')) : '';
       if (_az) ctx += '\n' + _az;
     } catch(_){}
     ctx += '\nREGEL: Zahlen, Daten und Gerätenamen nur aus diesem KONTEXT zitieren. Fehlt ein Wert, sag, dass keiner vorliegt — nichts schätzen, nichts interpolieren.';
@@ -97439,6 +97562,9 @@ async function gsLinaSend(){
     // Die Vorgeschichte ist die des Gesprächs, in dem gefragt wurde (LINA-9) — nicht die eines anderen.
     var hist = _gefragtIn.slice(-16).map(function(m){ return { role:m.role, content:m.content }; });
     var _treffer = (typeof _gsArtenTreffer === 'function') ? _gsArtenTreffer(text) : null;
+    // Scheibe A: beim SENDEN gemerkt (LINA-9) — die Gegenprobe liest die gescannte Art wie in der Frage genannt (R4-1).
+    var _scanBezug = (typeof _gsLinaScanBezug === 'function') ? _gsLinaScanBezug() : null;
+    var _trefferGift = (_scanBezug && typeof _gsArtenTreffer === 'function') ? _gsArtenTreffer(_gsScanChatText(_scanBezug.r, text)) : _treffer;
     var reply = await callAI(hist, LINA_SYSTEM + gsLinaContext(text), 900, { quotaFeature:'lina', timeout:45000 });
     if (_gsPerson() !== _wer) return;
     // v33.21: kam eine Antwort — nie der Text. v33.30: dazu, WIE geerdet wurde.
@@ -97468,7 +97594,7 @@ async function gsLinaSend(){
     // Antwort wird nicht verschluckt. Dazu die ruhige Notfall-Zeile, wenn die
     // Frage einen blossen Verzehr nennt.
     try {
-      var _warn = (typeof _gsLinaSicherheit === 'function') ? _gsLinaSicherheit(reply, _gsLinaTrefferMitPflanzen(text, _treffer)) : '';
+      var _warn = (typeof _gsLinaSicherheit === 'function') ? _gsLinaSicherheit(reply, _gsLinaTrefferMitPflanzen(text, _trefferGift)) : '';
       if (_warn) reply = _warn + '\n\n' + reply;
       if (window._gsLinaNotfallHinweis) {
         var _th = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };

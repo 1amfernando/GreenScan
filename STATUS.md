@@ -12,6 +12,92 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-08 Scheibe A - (Nummer folgt): „🌿 Lina fragen“ — vom Scan-Ergebnis zu Lina, mit dem, was die App zeigt
+
+**Auftrag:** Fernando, 08.12.2026 (über den Koordinator): „Ich will dass der Scanner und Lina verknüpft werden. Lina soll mithilfe
+des Internets so Pflanzen besser finden können. Der Scanner soll so auch ein Upgrade bekommen. Gestalte auch die Oberfläche des
+Scanners noch optimiert und schöner zu bedienen.“ Der Koordinator hat daraus Scheiben gemacht; dies ist A (Scanner ↔ Lina),
+gestapelt auf S1 (`b914680`, v33.100). Auflagen: Kontext nur aus dem Ergebnis in der App (Name, Binomen, andere Möglichkeiten, Hinweise der
+Prüfung); kein Foto, keine neue Bildanfrage, nichts über das hinaus, was Lina mit Einblick schon bekommt; das Ergebnis bleibt
+„Angabe der KI, nicht geprüft“; die Giftstufe der anderen Möglichkeiten nur über `_gsArtAnzeige`; die Gift-Gegenprobe unverändert,
+mit einem Fall auf dem neuen Kontext; §3.6: Person und Aufnahme am Bezug, `gsOnLogout` räumt ihn, je ein Fall mit Personenwechsel
+VOR und NACH der Antwort; neue Texte über `GS_I18N_JS_STRINGS`. A3 (Lina stösst einen Scan an), A2a (Arten aus Linas Antwort als
+Karten) und B (Oberfläche, drei Schritte) folgen als eigene Scheiben; A2b entscheidet Fernando.
+
+**Gemessen vorher** (S1-Kopf `07a2b25`):
+- Vom Scan-Ergebnis führte kein Weg zu Lina. Nur der Scan-Chat hatte „Mit Lina weiterreden“ (`gsScanChatZuLina`, v33.61): Lina
+  bekam die vorbelegte Frage mit dem Namen der Art, sonst nichts vom Ergebnis. Mit Einblick stand im Kontext nur „Letzter Scan:
+  Name (Latein), N % sicher, heute.“ — keine anderen Möglichkeiten, keine Warnung, keine Hinweise der Prüfung.
+- Die Gift-Gegenprobe sah die gescannte Art nur, wenn die Frage sie nennt: nach einem Scan der Herbstzeitlose (Liste: Stufe 5)
+  blieb „Kann ich das essen?“ → „Ja, das kannst du essen.“ ohne Warnung (Probe mit gestelltem `callAI`).
+
+**Gebaut:**
+- „🌿 Lina fragen“ unter jedem Ergebnis, in einer eigenen Zeile unter „📖 Vollständiger Eintrag“ bzw. „📋 KI-Antwort“ (ein dritter
+  Knopf daneben bräche bei 320 px um). Er öffnet Lina mit der Frage „Ich habe gerade <Art> (<Binomen>) gescannt. Was sollte ich
+  darüber wissen?“ im Feld — gesendet wird nichts, eine Anfrage kostet Kontingent. „Mit Lina weiterreden“ im Scan-Chat geht durch
+  dieselbe Funktion (`gsScanZuLina(r, frage)`) und nimmt die letzte Frage mit.
+- Der Bezug (`window._gsLinaScan`: Aufnahme `_scanId`, Person `_gsPerson()`, Gespräch `_gsLinaGespraechNr`, Zeile) wird erst
+  gesetzt, wenn Lina offen ist — das Öffnen beginnt ein neues Gespräch —, und gilt nur über `_gsLinaScanBezug()`: für die Person,
+  die geklickt hat, im Gespräch, das dabei offen war. „＋ Neu“, ein früheres Gespräch, Lina neu öffnen, ein anderes Konto und das
+  Abmelden lösen ihn; `gsOnLogout` räumt ihn. Wechselt die Person, während Lina lädt, schreibt `gsScanZuLina` nichts in das Feld, das
+  es danach findet. „KI fragen“ aus dem Artendetail ist kein Scan (`quelle: 'artenliste'`, keine Aufnahme) und bekommt keinen Bezug.
+- Die SCAN-Zeile (`_gsScanLinaZeile`), nur mit Einblick, im Kontext nach dem Einblick-Block:
+  - das Ergebnis als Angabe der KI: Name, Binomen, Sicherheit und was die LISTE dazu sagt (Giftstufe und „essbar“ der ART über
+    `_gsScanArtFinden` → `_gsArtAnzeige`), sonst „nicht in der Liste, Giftigkeit nicht geprüft“;
+  - eine Warnung der KI ab Stufe 1 („Warnung laut KI (nicht geprüft): Giftstufe N von 5.“), wenn die Liste nicht schon mindestens so
+    hoch steht, und ihr Warnungstext; ihre Entwarnung („Keine bekannten Risiken“, Stufe 0) geht nicht mit; dazu ihre Verwechslung;
+  - bis zu drei andere Möglichkeiten (`GS_LINA_SCAN_ALT_MAX`, wie der Streifen im Ergebnis), jede mit Giftstufe und „essbar“ der ART
+    aus der Liste — nie mit der Zahl der KI — oder „nicht in der Liste“, dazu „(+N weitere Möglichkeiten)“;
+  - die Hinweise der Prüfung als Text (`_gsScanLinaHinweise`: Art und Giftigkeit immer, sonst jeder Vorbehalt; der Höhen-Vorbehalt
+    ohne die Höhe des Standorts — Lina kennt den Ort nur als Namen).
+  - Kein Foto, keine Bildanfrage. Deckel `GS_LINA_SCAN_MAX` (900): ganze Teile fallen von hinten weg und werden gezählt („(+N Angaben
+    ausgelassen)“); ein einzelner zu langer Text der KI wird am Wort gekürzt und mit „…“ gezeigt.
+- Die ARTEN-Zeile nimmt die gescannte Art dazu, als stünde sie in der Frage (R4-1, wie der Scan-Chat): „Kann ich das essen?“ nennt sie
+  nicht.
+- Die Gift-Gegenprobe (`_gsLinaSicherheit`, `_gsLinaGiftGenannt`) ist Byte für Byte, wie sie war. Sie bekommt die gescannte Art wie in
+  der Frage genannt (`_trefferGift`, beim SENDEN gemerkt, LINA-9) — auch ohne Einblick: sie läuft auf dem Gerät, wie bei den eigenen
+  Pflanzen (v33.74).
+- `_gsLinaGiftWort` ist aus `_gsLinaArtenZeile` herausgelöst: ARTEN- und SCAN-Zeile sagen dieselben Wörter.
+- Neuer Text: `scan_lina_fragen` in `GS_I18N_JS_STRINGS`; die vorbelegten Sätze gab es schon (Scanner 8).
+- Kein neuer Satz in den Datenschutztexten: `privacy.html` nennt für Lina schon „deine letzten Scans“ und „Fotos und Koordinaten gehen
+  dabei nicht mit“ — beides gilt (auch die Höhe des Standorts geht nicht mit), und ohne Einblick geht nichts davon hinaus.
+
+**Prüfstand:** `scan_check` SL1–SL7 auf einer eigenen Seite (`callAI` und `sbFetch` gestellt): der Knopf (beide Varianten, Feld,
+keine Anfrage, Bezug, Artendetail ohne Bezug) · der Kontext mit Einblick (die Stufe der anderen Möglichkeiten mit eigenem Massstab
+aus der Liste nachgerechnet; Art statt Eintrag an einem Eintrag, den `_gsArtAnzeige` korrigiert; Warnung ja, Entwarnung nein;
+Hinweise als Text und ohne Höhe; kein Stück des Fotos; ARTEN-Zeile; Deckel in ganzen Teilen; die Schranke des ganzen Kontexts aus
+den Teil-Deckeln gerechnet) · ohne Einblick (keine SCAN-Zeile, keine Art im Kontext, die Gegenprobe warnt trotzdem) · die Gegenprobe
+(giftig warnt, harmlos still, ohne Knopf kein Bezug) · Personenwechsel VOR der Antwort (vor und nach der Anmeldung von B, und während
+Lina aufgeht) · NACH der Antwort (Abmelden, Kontowechsel ohne Abmelden) · Gesprächswechsel („＋ Neu“, neu öffnen; während des
+Wartens geht die Antwort MIT Warnung in ihr Gespräch, nicht ins neue).
+
+**Gegenproben:** 26, jede einzeln rot (die Möglichkeiten mit der Stufe der KI · ohne `_gsArtAnzeige` · die Entwarnung der KI als
+Hinweis · Stufe 0 als Warnung · ohne Warnung der KI · ein Stück des Fotos · die Höhe mit Zahl · Hinweise als HTML · bestandene
+Regeln · der Deckel schneidet Zeichen · kein Deckel · alle Möglichkeiten statt drei · SCAN-Zeile ohne Einblick · ARTEN-Zeile ohne
+Einblick mit der Art · Gegenprobe ohne den Scan · Bezug erst nach der Antwort gelesen · Abmelden räumt nicht · ohne Personenfrage ·
+ohne Gesprächsfrage · der Knopf sendet selbst · nach dem Öffnen keine Personenfrage · Bezug vor dem Öffnen gesetzt · Artendetail
+gilt als Scan · Knopf nur bei Arten der Liste · ARTEN-Zeile ohne die Art · SCAN-Zeile ohne Bezug). Jede in einer eigenen Kopie
+gefahren; die Arbeitsdatei blieb byte-gleich.
+
+**Gefunden beim Bauen:** (1) SL2 war im ersten Lauf rot („ein Hinweis steht halb da“): die Hinweise des Falls waren länger als die
+Kürzung je Teil (200 Zeichen). Kein Fehler der App — ein einzelner Teil wird am Wort gekürzt und mit „…“ gezeigt; der Fall misst
+jetzt beides getrennt. (2) SL4 war rot („ohne Knopf steht ein Bezug“): der Fall las `window._gsLinaScan`. Ein alter Bezug bleibt
+dort liegen, gilt aber in einem neu geöffneten Gespräch nicht; gelesen wird er nur über `_gsLinaScanBezug()`, und danach fragt der
+Fall jetzt. (3) Die Personenfrage NACH dem Öffnen in `gsScanZuLina` hatte keinen Fall: wechselt die Person, während Lina lädt, und
+öffnet die nächste Lina, bevor `gsScanZuLina` fertig gewartet hat (bis 2 s), fände es IHR Feld. SL5 stellt das jetzt her (Gegenprobe:
+die Zeile entfernt → der Scan von A steht im Feld von B). (4) `_gsArtAnzeige` ändert an einem Treffer des Abgleichs heute nichts:
+`gsMatchScanToDb` gibt schon die vorsichtigste Fassung der Art — gemessen über alle Binomen der Liste, 0 Unterschiede. Der Aufruf
+bleibt (Auflage; die Regel hängt so nicht an der Bauart des Abgleichs), und der Fall stellt den Abgleich auf einen Eintrag, den
+`_gsArtAnzeige` korrigiert (P004: Eintrag Stufe 0, essbar → Art Stufe 1, nicht als essbar geführt).
+
+**Offen:** brett:2026-12-08-5b25 — Lina über ihren eigenen Knopf geöffnet nach einem giftigen Scan: der Kontext nennt den „Letzten
+Scan“, die Gift-Gegenprobe kennt ihn nicht (vorbestehend, auf S1 und A gleich gemessen). Ob die Gegenprobe den letzten Scan
+dazunimmt (Fehlalarm gegen stille Zusage) oder Linas Knopf nach einem frischen Scan fragt, ist eine eigene Scheibe. Ebenfalls nicht
+gebaut: ob die anderen Möglichkeiten in die Gegenprobe gehören. A3, A2a und B folgen.
+**Nicht geprüft:** ein echtes Modell (von hier antwortet keine KI) — ob Lina die Zeile so liest, wie sie gemeint ist, zeigt erst ein
+echtes Gespräch; die Übersetzung des neuen Knopfs in fr/it/en/es (sie kommt aus der Datenbank); ein echtes Telefon; Safari und
+Firefox.
+
 ### 2026-12-08 A0 - (Anfang von Scheibe A, vorgesehen v33.105): Lese-Prüfung #382 — der Scan-Chat sagt, was die Karte sagt; eine Warnung als Text bleibt neben einer Community-Art
 
 **Auftrag:** Koordinator, 08.12.2026, Lese-Prüfung von PR #382 (Kopf `6f8dbbe`, `docs/LESEFUNDE-NACHLESE.md` auf seinem Branch,

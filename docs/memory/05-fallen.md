@@ -477,3 +477,12 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Stufe 2 zaehlt — der Satz nennt Stufe 1, sonst nur die Zahl. Der Fall dazu rechnet mit einem
   EIGENEN Mass (Stufe ab 1 oder toxic) ueber jede Gattung; der alte prüfte nur Allium, also nur
   den Ja-Zweig (`scan_check` S1-3, S1-4).
+- **08.12.2026 (Scanner ↔ Lina, Scheibe A)** Ein gespeicherter Bezug ist nicht der wirksame.
+  `window._gsLinaScan` bleibt nach dem Schliessen liegen; er gilt nur ueber `_gsLinaScanBezug()`
+  (dieselbe Person, dasselbe Gespraech). Der erste Fall las das Feld und war rot, ohne dass die
+  App etwas falsch machte — wer einen Zustand mit Gueltigkeit prueft, fragt den Leser, nicht
+  den Speicher (`scan_check` SL4).
+- **08.12.2026 (Scanner ↔ Lina, Scheibe A)** Wer ein Fenster oeffnet und danach auf ein Feld
+  darin WARTET, fragt danach noch einmal, wer angemeldet ist: oeffnet die naechste Person Lina
+  innerhalb der Wartezeit, ist das gefundene Feld IHRES (`gsScanZuLina`, `scan_check` SL5). Die
+  Zeile stand im Code, aber kein Fall mass sie — gefunden beim Lesen der eigenen Warteschleife.

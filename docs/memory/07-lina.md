@@ -11,6 +11,7 @@ gsLinaSend()                                index.html, grep "async function gsL
  ├─ gsLinaContext(text)                      Sprache · Pflanzenzahl (gsPflanzenZahl) · Region · Jahreszeit
  │    │                                      Einblick aus (gsLinaEinblickAn): NUR Sprache, Jahreszeit, ARTEN — sonst nichts
  │    ├─ gsLinaZahlen()                       Faellig · Alarme · Messwerte · letzter Scan · Aussaatfenster · Plan-Termine
+ │    ├─ _gsLinaScanBezug() → .zeile           die SCAN-Zeile nach „🌿 Lina fragen“ (Scheibe A): nur mit Einblick, eigener Deckel
  │    └─ _gsLinaArtenZeile(text)              die Arten aus der FRAGE, geerdet ueber _gsArtenTreffer + _gsArtAnzeige
  ├─ callAI(hist.slice(-16), LINA_SYSTEM + ctx, 900)   kein Tool-Use: {model, max_tokens, system, messages}
  ├─ _gsLinaSicherheit(antwort, treffer)      Zusage „essbar" ueber eine Art mit tox ≥ 3 → Warnzeile darueber
@@ -371,6 +372,11 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   „Lina · handeln" — auch fuer die Ablehnung im Dialog. Ein NEUES schreibendes
   Werkzeug geht seit Lina 16 als Karte (`GS_LINA_KARTEN_TOOLS`): Bauen in
   `_gsLinaKarteBauen`, Ausfuehren in `_gsLinaKarteAusfuehren` — mit den fuenf Regeln oben.
+- Ein Ergebnis aus einer anderen Ansicht (Scheibe A, `gsScanZuLina`): ein Bezug
+  mit Person und Gespraech, gelesen nur ueber `_gsLinaScanBezug()`, gesetzt erst,
+  wenn Lina offen ist; eine eigene Zeile mit eigenem Deckel wie die ARTEN-Zeile,
+  nur mit Einblick; die Gegenprobe bekommt die Art wie in der Frage genannt —
+  ihre Regel bleibt (`scan_check` SL1–SL7).
 - Nie: `gsTagebuchDelete` (die einzige loeschende Funktion ohne Rueckfrage,
   0 UI-Aufrufer) als Tool. Nie eine zweite Rechnung fuer etwas, das der
   Kalender beantwortet (`06-kalender.md`).
