@@ -106,7 +106,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Jetzt zuerst nach der Gefahr laut Register (tödlich vor giftig vor unbekannt), je Art ihr höchstes Paar-Risiko,
     „N weitere Doppelgänger stehen nur in der Warnbox“; fehlt die Register-Angabe, sagt die Warnbox es (mit Zahl), und
     am Verwechsler steht „❓ Essbarkeit nicht geladen“.
-15. ✅ Scheibe A (Nummer folgt; `scan_check` SL1–SL7, Auftrag Fernando vom 08.12.2026: „Ich will dass der Scanner und Lina
+15. ✅ Scheibe A (v33.105; `scan_check` SL1–SL7, Auftrag Fernando vom 08.12.2026: „Ich will dass der Scanner und Lina
     verknüpft werden“) — **Vom Ergebnis führte kein Weg zu Lina.** Jetzt steht „🌿 Lina fragen“ unter jedem Ergebnis; es öffnet
     Lina mit vorbelegter Frage und sendet nichts. Lina bekommt mit Einblick eine SCAN-Zeile (`_gsScanLinaZeile`): das Ergebnis als
     Angabe der KI, die anderen Möglichkeiten mit Giftstufe und „essbar“ der ART aus der Liste (nie der Zahl der KI), eine Warnung der
@@ -282,7 +282,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     **(lb), v33.89:** Früchte nur in ihrer Erntezeit sammelbar (103 Namen ohne Erntezeit), Doldenblütler nie, ein giftiger Name
     ohne eindeutige Art genannt, beide Fund-Zeilen aus einer Funktion, die Frage-Regel in fünf Sprachen, der Block gedeckelt; Lina
     öffnet mit 100 Arten in 48 ms statt 7 s (4-fache Drosselung). Offen: die Sammel-Zusagen in der Gift-Gegenprobe (S2).
-19. ✅ Scheibe A (Nummer folgt) — **Lina kannte vom Scan nur den Namen.** Siehe Scanner 15: die SCAN-Zeile nach „🌿 Lina fragen“ und
+19. ✅ Scheibe A (v33.105) — **Lina kannte vom Scan nur den Namen.** Siehe Scanner 15: die SCAN-Zeile nach „🌿 Lina fragen“ und
     die gescannte Art in ARTEN-Zeile und Gift-Gegenprobe (`scan_check` SL1–SL7).
 
 ## Offen — Suche

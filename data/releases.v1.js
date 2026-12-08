@@ -30,6 +30,18 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.85', date: '25.11.2026',
+      headline: 'Lina trägt ein, was du im Garten getan hast — erst nach deinem Tipp',
+      summary: 'Lina 16. Schreibst du Lina „Habe die Tomaten gegossen!“, schlägt sie unter ihrer Antwort eine Karte vor: die Aufgabe abhaken, einen Eintrag in den Pflegeverlauf schreiben, einen Schädling oder eine Krankheit notieren, eine Pflanzung aus dem Beet nehmen oder in einen anderen Garten ziehen. Geschrieben wird erst, wenn du auf die Karte tippst. Ist unklar, welche Pflanze gemeint ist, fragt Lina nach, statt zu raten. Notierte Krankheiten erscheinen jetzt auch bei „Braucht Hilfe“.',
+      user_summary: 'Lina kann abhaken, notieren und Pflanzungen umziehen — immer erst nach deinem Tipp auf ihre Karte.',
+      user_items: [
+        {emoji:'✅', bold:'„Habe gegossen!“:', text:' Lina schlägt vor, die Aufgabe abzuhaken. Nennst du keine Pflanze, zeigt sie dir die heute fälligen zur Auswahl.'},
+        {emoji:'📝', bold:'Notizen, Schädlinge, Krankheiten:', text:' sie landen im Pflegeverlauf der Pflanze, genau dort, wo du sie auch von Hand einträgst — bei einer Pflanzung im Garten im Gartentagebuch. Eingetragen wird mit dem heutigen Datum.'},
+        {emoji:'🪴', bold:'Beet aufräumen:', text:' Lina kann eine Pflanzung entfernen oder in einen anderen Garten ziehen. Die entfernte bleibt weg, solange kein anderes Gerät sie danach ändert.'},
+        {emoji:'👆', bold:'Erst dein Tipp:', text:' nichts wird geschrieben, bevor du auf die Karte tippst — und hat sich inzwischen etwas geändert, auch dann nicht. Bei zwei gleichnamigen Pflanzen fragt Lina nach oder zeigt dir beide zur Auswahl.'},
+      ]
+  },
+  {
     v: 'v33.84', date: '25.11.2026',
       headline: 'Lina erkennt auch kurze Namen giftiger Pflanzen — Goldregen, Germer, Nieswurz, Akelei',
       summary: 'Sicherheitspaket für Lina. Kurze Namen giftiger Pflanzen und Pilze wie Goldregen, Germer, Nieswurz, Akelei, Buchsbaum oder Clivia kannte die Prüfung nach Linas Antwort nicht: „Ja, Goldregen ist essbar.“ oder „Ja, die kannst du essen.“ auf „Kann ich Goldregen-Samen essen?“ blieben ohne Warnung — auch im Chat zum Scan-Ergebnis. Jetzt warnt Lina dort, und sie weiss schon beim Antworten, dass die Pflanze giftig ist. Ein Wort, das auch harmlose Pflanzen tragen (Täubling), und harmlose Namen wie die Nieswurz-Schafgarbe lösen keine Warnung aus.',

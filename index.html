@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.104.20261208">
+<meta name="app-version" content="33.105.20261208">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -82728,6 +82728,20 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.105', date: '08.12.2026',
+      headline: 'Vom Scan-Ergebnis mit einem Tipp zu Lina — und sie weiss, was der Scanner gesehen hat',
+      summary: 'Scheibe A. Unter jedem Scan-Ergebnis steht „🌿 Lina fragen“. Der Knopf öffnet Lina mit einer vorbelegten Frage zur gescannten Art; gesendet wird erst, wenn du auf Senden tippst. Mit Einblick bekommt Lina das Ergebnis als Angabe der KI, die anderen Möglichkeiten mit der Giftstufe unserer Artenliste, eine Warnung der KI (nie ihre Entwarnung) und die Hinweise der Prüfung, aber kein Foto. Fragst du in diesem Gespräch „Kann ich das essen?“, prüft die Gift-Gegenprobe die gescannte Art mit, auch ohne Einblick. Dazu: der Scan-Chat bekommt über Giftigkeit und Essbarkeit dieselben Angaben, die die Ergebniskarte zeigt, eine eigene Art mit einer Warnung der KI wird nicht mehr von einem Community-Eintrag derselben Art verdrängt, und eine eigene Art mit „giftig“ ohne Stufe zeigt oben „Giftig (Stufe unbekannt)“.',
+      user_summary: 'Vom Scan-Ergebnis geht es jetzt mit einem Tipp zu Lina, und sie kennt das Ergebnis. Dazu bekommen Scan-Chat und Ergebniskarte dieselben Angaben zur Giftigkeit.',
+      user_items: [
+        {emoji:'🌿', bold:'Lina fragen:', text:' unter jedem Scan-Ergebnis öffnet ein Knopf Lina mit einer Frage zur gescannten Art. Gesendet wird erst, wenn du auf Senden tippst.'},
+        {emoji:'🔎', bold:'Lina kennt dein Ergebnis:', text:' mit eingeschaltetem Einblick sieht sie, was der Scanner erkannt hat, die anderen Möglichkeiten mit der Giftstufe aus unserer Artenliste und die Hinweise der Prüfung. Dein Foto bekommt sie nicht.'},
+        {emoji:'⚠️', bold:'Warnung beim Essen:', text:' öffnest du Lina über diesen Knopf und fragst bei einer giftigen Art „Kann ich das essen?“, steht über einer zustimmenden Antwort eine Warnung, auch ohne Einblick.'},
+        {emoji:'💬', bold:'Scan-Chat und Karte einig:', text:' der Scan-Chat bekommt über Giftigkeit und Essbarkeit dieselben Angaben, die die Ergebniskarte zeigt. Was unsere Liste nicht geprüft hat, steht dort als „nicht geprüft“.'},
+        {emoji:'📒', bold:'Warnung bleibt:', text:' eine eigene Art, zu der die KI eine Warnung geschrieben hat, wird nicht mehr von einem Community-Eintrag derselben Art verdrängt.'},
+        {emoji:'☠️', bold:'Giftig ohne Stufe:', text:' eine eigene Art, die als giftig gilt, aber keine Stufe hat, zeigt oben „Giftig (Stufe unbekannt)“ statt „Noch nicht geprüft“.'},
+      ]
+  },
+  {
     v: 'v33.104', date: '08.12.2026',
       headline: 'Der Abgleich zwischen deinen Geräten fragt erst, ob sich etwas geändert hat — und lädt nur dann alles',
       summary: 'SPEICHER-V2 Scheibe 5. Alle zwei Minuten holte die App bisher deine ganzen Pflanzen, Gärten und Einstellungen aus der Cloud, auch wenn sich nichts geändert hatte. Jetzt fragt sie zuerst drei kleine Zeitstempel und lädt nur, was sich geändert hat; spätestens alle 15 Minuten (plus höchstens zwei) liest sie trotzdem alles, solange die App offen ist und Empfang hat. Dazu: eine gespeicherte Sprache wird nicht bei jedem Abgleich neu eingestellt (das löste jedes Mal einen eigenen Upload aus), und ein kurzer Serverfehler nimmt Admins die Admin-Ansicht nicht mehr weg. Ausserdem: ein zweiter Ernte-Weg (gsGardenSync) schickte jede von Hand eingetragene Ernte mit dem Namen „?“ in die Cloud und bei jedem Abgleich den obersten Eintrag des Ernte-Logs noch einmal zurück. Er ist entfernt: eine Ernte geht nur noch über den Hauptweg hinaus, und der überschreibt eine Zeile, die schon da ist, statt daran hängen zu bleiben. Ein Name, den dieses Gerät kennt, wird nicht mehr durch ein „?“ aus der Cloud ersetzt. Und eine zweite Ernte (oder ein Löschen), die gespeichert wird, während die vorige noch hochlädt, ging bisher verloren — die Warteschlange wird jetzt nach dem Upload neu gelesen. Die Warn-Meldung trug weisse Schrift mit 4,07:1 (jetzt 5,72:1); der Kontrast-Prüfstand hatte den Toast der App beim Start abgehängt und sah ihn deshalb nie.',
@@ -82963,18 +82977,6 @@ window.GS_RELEASES = [
         {emoji:'🔒', bold:'Einblick aus:', text:' dann gehen auch Linas Hinweise zu deinen Gärten und Rezepten nicht an die KI.'},
       ]
   },
-  {
-    v: 'v33.85', date: '25.11.2026',
-      headline: 'Lina trägt ein, was du im Garten getan hast — erst nach deinem Tipp',
-      summary: 'Lina 16. Schreibst du Lina „Habe die Tomaten gegossen!“, schlägt sie unter ihrer Antwort eine Karte vor: die Aufgabe abhaken, einen Eintrag in den Pflegeverlauf schreiben, einen Schädling oder eine Krankheit notieren, eine Pflanzung aus dem Beet nehmen oder in einen anderen Garten ziehen. Geschrieben wird erst, wenn du auf die Karte tippst. Ist unklar, welche Pflanze gemeint ist, fragt Lina nach, statt zu raten. Notierte Krankheiten erscheinen jetzt auch bei „Braucht Hilfe“.',
-      user_summary: 'Lina kann abhaken, notieren und Pflanzungen umziehen — immer erst nach deinem Tipp auf ihre Karte.',
-      user_items: [
-        {emoji:'✅', bold:'„Habe gegossen!“:', text:' Lina schlägt vor, die Aufgabe abzuhaken. Nennst du keine Pflanze, zeigt sie dir die heute fälligen zur Auswahl.'},
-        {emoji:'📝', bold:'Notizen, Schädlinge, Krankheiten:', text:' sie landen im Pflegeverlauf der Pflanze, genau dort, wo du sie auch von Hand einträgst — bei einer Pflanzung im Garten im Gartentagebuch. Eingetragen wird mit dem heutigen Datum.'},
-        {emoji:'🪴', bold:'Beet aufräumen:', text:' Lina kann eine Pflanzung entfernen oder in einen anderen Garten ziehen. Die entfernte bleibt weg, solange kein anderes Gerät sie danach ändert.'},
-        {emoji:'👆', bold:'Erst dein Tipp:', text:' nichts wird geschrieben, bevor du auf die Karte tippst — und hat sich inzwischen etwas geändert, auch dann nicht. Bei zwei gleichnamigen Pflanzen fragt Lina nach oder zeigt dir beide zur Auswahl.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83185,7 +83187,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.104';
+var GS_VERSION = 'v33.105';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
