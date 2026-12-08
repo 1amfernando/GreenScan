@@ -3038,8 +3038,8 @@ window._gsArtenFehlstart = function () {
 #gs-onboarding .onb-anim-in{ animation:onbViewIn .42s cubic-bezier(.22,.7,.3,1) both; }
 @keyframes onbViewIn{ from{ opacity:0; transform:translateY(14px) scale(.985) } to{ opacity:1; transform:none } }
 /* Inputs: lesbarer + sichtbarer Fokus (WCAG 2.4.7) */
-#gs-onboarding input[type=text],#gs-onboarding input[type=email],#gs-onboarding input[type=password]{ background:rgba(255,255,255,.11)!important; border-color:rgba(255,255,255,.2)!important; transition:border-color var(--dur), box-shadow var(--dur), background var(--dur); }
-#gs-onboarding input::placeholder{ color:rgba(255,255,255,.52); }
+#gs-onboarding input[type=text],#gs-onboarding input[type=email],#gs-onboarding input[type=password]{ color:#fff!important; background:rgba(255,255,255,.11)!important; border-color:rgba(255,255,255,.2)!important; transition:border-color var(--dur), box-shadow var(--dur), background var(--dur); }
+#gs-onboarding input::placeholder{ color:rgba(255,255,255,.72)!important; opacity:1; }
 #gs-onboarding input:focus,#gs-onboarding input:focus-visible{ outline:none!important; border-color:#81c784!important; background:rgba(255,255,255,.15)!important; box-shadow:0 0 0 3px rgba(129,199,132,.22)!important; }
 /* Sichtbarer Tastatur-Fokus für Buttons/Links */
 #gs-onboarding button:focus-visible,#gs-onboarding a:focus-visible{ outline:2px solid #a5d6a7!important; outline-offset:2px; border-radius:var(--r-md); }
@@ -3151,7 +3151,7 @@ window._gsArtenFehlstart = function () {
       <button data-i18n="btn_onb_show_login" data-i18n-fallback="Schon registriert? → Anmelden" onclick="onbShowLogin()" style="width:100%;padding:11px;background:transparent;color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.15);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:8px;-webkit-tap-highlight-color:transparent;">
         Schon registriert? → Anmelden
       </button>
-      <button data-i18n="btn_onb_back" data-i18n-fallback="← Zurück" onclick="onbBackToStart()" style="width:100%;padding:10px;background:transparent;color:rgba(255,255,255,.45);border:none;font-size:var(--fs-md);cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">
+      <button data-i18n="btn_onb_back" data-i18n-fallback="← Zurück" onclick="onbBackToStart()" style="width:100%;padding:10px;background:transparent;color:rgba(255,255,255,.6);border:none;font-size:var(--fs-md);cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">
         ← Zurück
       </button>
     </div>
@@ -3191,7 +3191,7 @@ window._gsArtenFehlstart = function () {
       <button data-i18n="btn_onb_show_register" data-i18n-fallback="Noch kein Konto? → Jetzt kostenlos registrieren" onclick="onbShowRegister()" style="width:100%;padding:11px;background:transparent;color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.15);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:8px;-webkit-tap-highlight-color:transparent;">
         Noch kein Konto? → Jetzt kostenlos registrieren
       </button>
-      <button data-i18n="btn_onb_back2" data-i18n-fallback="← Zurück" onclick="onbBackToStart()" style="width:100%;padding:10px;background:transparent;color:rgba(255,255,255,.45);border:none;font-size:var(--fs-md);cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">
+      <button data-i18n="btn_onb_back2" data-i18n-fallback="← Zurück" onclick="onbBackToStart()" style="width:100%;padding:10px;background:transparent;color:rgba(255,255,255,.6);border:none;font-size:var(--fs-md);cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">
         ← Zurück
       </button>
     </div>
@@ -90373,7 +90373,7 @@ function gsPwStrength(pw) {
   if (/^(12345|passwort|password|qwerty|letmein|hallo|admin)/i.test(pw)) score = Math.max(0, score - 2);
   if (score > 4) score = 4;
   var labels = ['', 'Sehr schwach', 'Schwach', 'Mittel', 'Stark', 'Sehr stark'];
-  var colors = ['#555', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#2e7d32'];
+  var colors = ['#555', '#ff8a80', '#fb8c00', '#fdd835', '#66bb6a', '#81c784'];
   return {
     score: score,
     label: labels[score] || '',
