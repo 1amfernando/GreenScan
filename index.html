@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3239 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.95.20261202">
+<meta name="app-version" content="33.104.20261208">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -8370,7 +8370,7 @@ window.gsScrollBehavior = function(){
   localStorage.setItem = function(k, v) {
     try { _origSet(k, v); return true; }
     catch(e) {
-      // v33.95: jedes Nein wird gezaehlt — der Abgleich merkt sich nach einem Durchgang, in dem der Speicher etwas
+      // v33.104: jedes Nein wird gezaehlt — der Abgleich merkt sich nach einem Durchgang, in dem der Speicher etwas
       // abgelehnt hat, KEINEN Stempel (sonst gaelte ein Cloud-Stand als eingespielt, der nie ankam).
       try { window._gsSchreibNeinNr = (window._gsSchreibNeinNr || 0) + 1; } catch(__){}
       console.warn('localStorage.setItem quota/fail for "' + k + '":', e.message);
@@ -40176,7 +40176,7 @@ async function gsLoadCloudScans(_nebenZiel) {
            + '&limit=' + MAX_SCAN_HISTORY;
     // v24.07 FIX: sbFetch returnt {data,error} — NICHT direkt das Array
     var r = await sbFetch('/rest/v1/user_scans?' + qs, { method: 'GET' });
-    // v33.95: nur der Abgleich reicht ein Protokoll herein — ein Aufruf von anderswo faerbt sein Urteil nicht.
+    // v33.104: nur der Abgleich reicht ein Protokoll herein — ein Aufruf von anderswo faerbt sein Urteil nicht.
     try { if (_nebenZiel && typeof _gsNebenMerk === 'function') _gsNebenMerk('scans', !!(r && !r.error && Array.isArray(r.data)), _nebenZiel); } catch(_){}
     if (!r || r.error || !Array.isArray(r.data)) {
       if (r && r.error) console.warn('[gsLoadCloudScans]', r.error.message);
@@ -59829,7 +59829,7 @@ function applyAllPrefs() {
   // Sprache anwenden (gsI18n.setLang re-translatet das DOM idempotent; guard falls noch nicht geladen).
   try {
     var _lng = (window.gsStore && gsStore.get) ? gsStore.get('gs_lang', null) : (typeof localStorage !== 'undefined' ? localStorage.getItem('gs_lang') : null);
-    // v33.95 (Scheibe 5 (ki), R2-P-1): NUR bei einer ANDEREN Sprache wechseln. setLang merkt den
+    // v33.104 (Scheibe 5 (ki), R2-P-1): NUR bei einer ANDEREN Sprache wechseln. setLang merkt den
     // state-Blob als ungesendet vor, ruft fn_user_prefs_save und zeigt einen Toast — bei jedem
     // Einstellungs-Abgleich (gsPrefsPull) mit derselben Sprache. Der eigene Push hob danach
     // `updated_at`, und der naechste ruhige Takt las alle drei Blobs (gemessen: 12–13 statt 4–5
@@ -81869,7 +81869,7 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
-    v: 'v33.95', date: '02.12.2026',
+    v: 'v33.104', date: '02.12.2026',
       headline: 'Der Abgleich zwischen deinen Geräten fragt erst, ob sich etwas geändert hat — und lädt nur dann alles',
       summary: 'SPEICHER-V2 Scheibe 5. Alle zwei Minuten holte die App bisher deine ganzen Pflanzen, Gärten und Einstellungen aus der Cloud, auch wenn sich nichts geändert hatte. Jetzt fragt sie zuerst drei kleine Zeitstempel und lädt nur, was sich geändert hat; spätestens alle 15 Minuten (plus höchstens zwei) liest sie trotzdem alles, solange die App offen ist und Empfang hat. Dazu: eine gespeicherte Sprache wird nicht bei jedem Abgleich neu eingestellt (das löste jedes Mal einen eigenen Upload aus), und ein kurzer Serverfehler nimmt Admins die Admin-Ansicht nicht mehr weg. Ausserdem: ein zweiter Ernte-Weg (gsGardenSync) schickte jede von Hand eingetragene Ernte mit dem Namen „?“ in die Cloud und bei jedem Abgleich den obersten Eintrag des Ernte-Logs noch einmal zurück. Er ist entfernt: eine Ernte geht nur noch über den Hauptweg hinaus, und der überschreibt eine Zeile, die schon da ist, statt daran hängen zu bleiben. Ein Name, den dieses Gerät kennt, wird nicht mehr durch ein „?“ aus der Cloud ersetzt. Und eine zweite Ernte (oder ein Löschen), die gespeichert wird, während die vorige noch hochlädt, ging bisher verloren — die Warteschlange wird jetzt nach dem Upload neu gelesen. Die Warn-Meldung trug weisse Schrift mit 4,07:1 (jetzt 5,72:1); der Kontrast-Prüfstand hatte den Toast der App beim Start abgehängt und sah ihn deshalb nie.',
       user_summary: 'Weniger Datenverkehr im Hintergrund: der Abgleich zwischen deinen Geräten lädt nur noch, was sich geändert hat. Dazu behält eine Ernte ihren Namen.',
@@ -82313,7 +82313,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.95';
+var GS_VERSION = 'v33.104';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -84153,7 +84153,7 @@ window.gsInstallApp = async function(){
     _lastAutoSync = Date.now();
     try {
       if (typeof sbIsLoggedIn === 'function' && sbIsLoggedIn()) {
-        // v33.95: der Abgleich laeuft ueber gsSyncPullNow('focus') (Zuhoerer in _gsSetupConstantSync; bis das
+        // v33.104: der Abgleich laeuft ueber gsSyncPullNow('focus') (Zuhoerer in _gsSetupConstantSync; bis das
         // 4,5 s nach dem Start steht, hier selbst) — vorher rief diese Stelle den ganzen Abgleich direkt, an
         // Sperrfrist und Laufsperre vorbei: jede Rueckkehr waren 15 Anfragen, ein Fokus danach noch einmal 11.
         if (!window._gsConstantSyncSetup && typeof gsSyncPullNow === 'function') gsSyncPullNow('focus');
@@ -90175,8 +90175,8 @@ function gsOnLogout() {
   // gesamten Pflanzen-Bestand ueberall.
   try { window._gsInitialSyncDone = false; } catch(_){}
   try { window._gsBlobGelesen = {}; } catch(_){}   // 19.11.2026: dieselbe Sperre je Blob (gsCloudSync._flush)
-  try { window._gsBlobStempel = null; window._gsBlobLeseTs = 0; window._gsVollPullTs = 0; window._gsLastRueckkehrTs = 0; window._gsEigenerPush = {}; window._gsApiKeyPullPromise = null; } catch(_){}   // v33.95
-  // v33.95 (Gegenpruefung): ein Abgleich gehoert einer SITZUNG, nicht einer uid. Meldet sich DASSELBE Konto ab und
+  try { window._gsBlobStempel = null; window._gsBlobLeseTs = 0; window._gsVollPullTs = 0; window._gsLastRueckkehrTs = 0; window._gsEigenerPush = {}; window._gsApiKeyPullPromise = null; } catch(_){}   // v33.104
+  // v33.104 (Gegenpruefung): ein Abgleich gehoert einer SITZUNG, nicht einer uid. Meldet sich DASSELBE Konto ab und
   // wieder an, waehrend ein Lauf noch auf eine Antwort wartet, darf der neue Abgleich ihn weder teilen noch der alte
   // danach zeichnen, „gelesen“ setzen oder hochschieben (er saehe das geleerte Geraet und schoebe „Mein Garten“ hoch).
   try { window._gsSitzungNr = (window._gsSitzungNr || 0) + 1; window._gsAbgleichLauf = null; window._gsNotifPullLauf = null; window._gsNotifGeholt = null; } catch(_){}
@@ -90705,7 +90705,7 @@ function gsClearUserDataKeys(){
   } catch(e){ console.warn('[gsClearUserDataKeys]', e); }
 }
 
-// ── SPEICHER-V2 Scheibe 5 (v33.95): der ruhige Abgleich ─────────────────────────────────────
+// ── SPEICHER-V2 Scheibe 5 (v33.104): der ruhige Abgleich ─────────────────────────────────────
 // Gemessen an v33.77: der 2-Minuten-Takt rief den GANZEN Anmelde-Abgleich — 11 bis 12 Anfragen je
 // Durchgang, drei davon ganze Blobs (Pflanzen mit Pflegeverlauf, Gaerten, Zustand), bis zu 36 Durchgaenge je
 // sichtbarer Stunde bei gleichem Takt (30 aus dem 2-Minuten-Takt, 6 aus dem 5-Minuten-Aufrufer daneben; je nach
@@ -90800,7 +90800,7 @@ function _gsStempelGleich(gemerkt, antwort) {
 // v23.74: Nach Login: User-Daten aus Supabase ziehen (user_gardens / user_plants Tabellen)
 // PRIVACY-FIX: Wenn die User-ID gewechselt hat, ALLE User-Keys VOR dem Fetch clearen
 // v24.11: erweiterter Sync — zieht ALLE User-Daten cross-device
-// v33.95: `anlass` hat drei Stufen (gsSyncPullNow setzt sie, die Umhuellung unten teilt danach):
+// v33.104: `anlass` hat drei Stufen (gsSyncPullNow setzt sie, die Umhuellung unten teilt danach):
 //   · ohne Angabe (Start, Anmeldung, „Jetzt abgleichen“): alles — die drei Blobs IMMER, die Neben-Tabellen immer;
 //   · `{ neben: true }` (Rueckkehr in den Vordergrund, „wieder online“, ein Takt nach GS_ABGLEICH_VOLL_MS): die
 //     Neben-Tabellen; die Blobs nach Stempel bzw. wenn ihr letztes vollstaendiges Lesen GS_ABGLEICH_VOLL_MS her ist;
@@ -90823,7 +90823,7 @@ async function gsSyncUserDataOnLogin(anlass){
   // v29.45 Race-Guard: JEDER Pull-Pfad (Boot/Login/Visibility — nicht nur gsSyncPullNow) muss
   // konkurrierende async-Pushes unterdrücken (sonst Re-Push gerade gepullter Daten, v29.28-Klasse)
   // UND verhindern, dass der User-Switch-Clear unten dirty markiert → leere neue Cloud (Clobber).
-  // v33.95: die Sperre ZAEHLT (_gsPullSperre) — das fruehere Merken und Zurueckstellen liess sie nach zwei
+  // v33.104: die Sperre ZAEHLT (_gsPullSperre) — das fruehere Merken und Zurueckstellen liess sie nach zwei
   // ueberlappenden Laeufen fuer immer stehen.
   _gsPullSperre(1);
   var _abgleichErgebnis;
@@ -90837,7 +90837,7 @@ async function gsSyncUserDataOnLogin(anlass){
     console.log('[gsSync] User changed:', lastUid, '→', uid, '— clearing previous user data');
     window._gsInitialSyncDone = false; // v29.45: Boot-Race-Empty-Guard für den NEUEN User re-armen
     window._gsBlobGelesen = {};        // 19.11.2026: dieselbe Sperre je Blob (gsCloudSync._flush)
-    window._gsBlobStempel = null; window._gsBlobLeseTs = 0; window._gsVollPullTs = 0; window._gsLastRueckkehrTs = 0; window._gsEigenerPush = {}; window._gsApiKeyPullPromise = null;   // v33.95: kein Stempel des vorigen Kontos
+    window._gsBlobStempel = null; window._gsBlobLeseTs = 0; window._gsVollPullTs = 0; window._gsLastRueckkehrTs = 0; window._gsEigenerPush = {}; window._gsApiKeyPullPromise = null;   // v33.104: kein Stempel des vorigen Kontos
     if (typeof gsClearUserDataKeys === 'function') gsClearUserDataKeys();
     // v29.45: der Clear erzeugt via setItem-Patch dirty-Marker → wegräumen, sonst pusht der leere
     // neue Stand die frisch zu pullenden Daten weg, bevor der Pull schreibt.
@@ -90898,14 +90898,14 @@ async function gsSyncUserDataOnLogin(anlass){
     var _gelesenMerken = function (sc, antwort) {
       try { if (!window._gsBlobGelesen || typeof window._gsBlobGelesen !== 'object') window._gsBlobGelesen = {}; window._gsBlobGelesen[sc] = uid; } catch(_){}
       try { _blobsDa[sc] = true; } catch(_){}
-      _gsBlobStempelMerken(uid, sc, antwort);   // v33.95: der Stempel DIESER Antwort — die naechste Stempel-Frage vergleicht dagegen
+      _gsBlobStempelMerken(uid, sc, antwort);   // v33.104: der Stempel DIESER Antwort — die naechste Stempel-Frage vergleicht dagegen
     };
     // v33.65: der state-Blob ZUERST — er traegt die Loeschmarken, und die muessen vor den Listen
     // bekannt sein (sonst steht ein auf dem anderen Geraet entfernter Eintrag hier wieder auf).
     // Die Person darf zwischen den awaits nicht gewechselt haben (§3.6: _gsPerson).
     var _person0 = (typeof _gsPerson === 'function') ? _gsPerson() : null;
     var _sitz0 = window._gsSitzungNr || 0, _nein0 = window._gsSchreibNeinNr || 0;
-    // v33.95 · die Weiche: erst die drei Stempel, ein Blob nur, wenn sich einer geaendert hat (Kopf oben).
+    // v33.104 · die Weiche: erst die drei Stempel, ein Blob nur, wenn sich einer geaendert hat (Kopf oben).
     var _ruhig = false, _fremd = false, _vollWeg = false, _stFehler = false;
     var _nl0 = window._gsNebenLesen;   // das Protokoll DIESES Laufs (die Umhuellung legt es an)
     // Der Stempel ist ein Hinweis, kein Beweis (Pruefung des Koordinators): aendert sich ein Blob, OHNE dass sich
@@ -91263,8 +91263,8 @@ async function gsSyncUserDataOnLogin(anlass){
       _gpxOk = true;
     } catch(_){}
     if (_gpxOk && g && !g.error && Array.isArray(g.data)) _gelesenMerken('garden', g);   // 19.11.2026: erst jetzt darf der Garten-Blob hoch
-    }   // ── Ende der Blobs (v33.95: if (!_ruhig)) ──
-    // v33.95: Tagebuch, Ernte und Scans nur im vollen Durchgang. Das Tagebuch AUCH, sobald die Blobs gelesen wurden:
+    }   // ── Ende der Blobs (v33.104: if (!_ruhig)) ──
+    // v33.104: Tagebuch, Ernte und Scans nur im vollen Durchgang. Das Tagebuch AUCH, sobald die Blobs gelesen wurden:
     // der Pflanzen-Blob setzt gs_gartentagebuch auf seinen Stand, und die Zeilen, die nur in garden_diary liegen
     // (Schaedling, Duengung), haengt erst dieser Abruf wieder an — beides gehoert in EINEN Durchgang.
     if (_neben || _vollWeg) {
@@ -91348,7 +91348,7 @@ async function gsSyncUserDataOnLogin(anlass){
     } catch(_){}
     // v24.11: Scans separat ziehen
     try { if (typeof gsLoadCloudScans === 'function') await gsLoadCloudScans(_nl0); } catch(_){}
-    }   // ── Ende der Neben-Tabellen (v33.95: if (_neben)) ──
+    }   // ── Ende der Neben-Tabellen (v33.104: if (_neben)) ──
     // 16.11.-Klasse (§3.6): nach den awaits oben gehoert alles Weitere der Person, die gefragt hat.
     if (_gsAbgleichFremd(_person0, _sitz0)) return;
     // UI re-render
@@ -91381,9 +91381,9 @@ async function gsSyncUserDataOnLogin(anlass){
     _abgleichErgebnis = _neben ? 'voll' : 'ruhig';
   } catch(e){ console.warn('[gsSyncUserDataOnLogin]', e); }
   finally {
-    // v29.45: Race-Guards zurücksetzen — gilt für ALLE Pull-Pfade (Boot/Login/Visibility); v33.95: gezaehlt
+    // v29.45: Race-Guards zurücksetzen — gilt für ALLE Pull-Pfade (Boot/Login/Visibility); v33.104: gezaehlt
     _gsPullSperre(-1);
-    // v33.95 (Gegenpruefung): hat der Geraetespeicher in diesem vollen Durchgang einen Schreibversuch abgelehnt,
+    // v33.104 (Gegenpruefung): hat der Geraetespeicher in diesem vollen Durchgang einen Schreibversuch abgelehnt,
     // ist der Cloud-Stand hier NICHT angekommen — dann gilt kein Stempel, und der naechste Durchgang liest wieder alles.
     try {
       if (_vollWeg && (window._gsSchreibNeinNr || 0) !== _nein0 && window._gsBlobStempel && window._gsBlobStempel.uid === uid) window._gsBlobStempel = { uid: uid };
@@ -91739,7 +91739,7 @@ window.gsCloudSync = (function(){
     try { _dirtyAtVorher = scope ? localStorage.getItem('gs_sync_dirty_at_' + scope) : null; } catch(_){}
     var _markSuccess = function(){
       if (!scope) return;
-      // v33.95: dieses Geraet hat die Zeile selbst geschrieben — der naechste Stempel ist „anders“, aber nicht fremd
+      // v33.104: dieses Geraet hat die Zeile selbst geschrieben — der naechste Stempel ist „anders“, aber nicht fremd
       try { if (!window._gsEigenerPush) window._gsEigenerPush = {}; window._gsEigenerPush[scope] = pushTs; } catch(_){}
       try { localStorage.setItem('gs_sync_synced_at_' + scope, pushTs); } catch(_){}
       // v33.65: nur wegraeumen, was dieser Push wirklich gesendet hat — eine spaetere Aenderung bleibt vorgemerkt
@@ -92717,12 +92717,12 @@ async function gsSyncPullNow(reason){
   // Guards VOR dem try — damit das finally (Flag-Restore) nicht bei Early-Return feuert.
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return;
   if (reason !== 'manual' && document.visibilityState !== 'visible') return;
-  // v33.95: ohne Empfang kein Takt — vorher liefen alle Anfragen in den Fehler (und die Rolle fiel auf 'user').
+  // v33.104: ohne Empfang kein Takt — vorher liefen alle Anfragen in den Fehler (und die Rolle fiel auf 'user').
   if (reason !== 'manual' && navigator.onLine === false) return;
   if (window._gsPullInFlight) {
     // v29.28 (Review-P3): manueller Sync wartet auf den laufenden Pull, statt still zu no-op'en
     // (sonst sichert das Backup ggf. veraltete Daten vor dem Merge).
-    // v33.95: und er kehrt danach nicht mehr um — der laufende Pull kann ein RUHIGER Takt gewesen sein. „Jetzt
+    // v33.104: und er kehrt danach nicht mehr um — der laufende Pull kann ein RUHIGER Takt gewesen sein. „Jetzt
     // abgleichen“ faehrt seinen eigenen, vollen Durchgang (die Umhuellung teilt einen laufenden vollen Lauf).
     // Die RUECKKEHR (Fokus, „wieder online“) wartet ebenfalls auf einen laufenden TAKT, statt umzukehren
     // (Gegenpruefung 3): der Takt kann ruhig sein und hat dann Ernte und Scans des anderen Geraets nicht geholt.
@@ -92759,7 +92759,7 @@ async function gsSyncPullNow(reason){
   var _sperre = (reason === 'periodic') ? (window._gsLastPullTs || 0) : Math.max(window._gsLastRueckkehrTs || 0, _vollTs <= now ? _vollTs : 0);
   var _seit = now - _sperre;
   if (reason !== 'manual' && _seit >= 0 && _seit < 25000) return;
-  // v33.95: Der TAKT ist ruhig, solange der letzte VOLLE Durchgang juenger ist als GS_ABGLEICH_VOLL_MS (ein Alter,
+  // v33.104: Der TAKT ist ruhig, solange der letzte VOLLE Durchgang juenger ist als GS_ABGLEICH_VOLL_MS (ein Alter,
   // kein Verbergen: ein Tab, der nie verborgen wird, ist sonst nie „abwesend“; eine zurueckgestellte Uhr gilt als
   // alt). „Jetzt abgleichen“ ist immer voll.
   // Die RUECKKEHR in den Vordergrund und „wieder online“ sind die Momente, in denen jemand hinsieht: sie holen die
@@ -92774,7 +92774,7 @@ async function gsSyncPullNow(reason){
   // (mit den Neben-Tabellen, die Blobs entscheidet der Stempel — und ihr Alter, siehe _gsBlobLeseTs im Abgleich).
   var _ruhigGewollt = (reason !== 'manual' && _vollTs && _alter >= 0 && _alter < _frist);
   var _anlass = (reason === 'manual') ? undefined : (_ruhigGewollt ? { ruhig: true } : { neben: true });
-  _gsPullSperre(1);                    // unterdrückt Re-Push der gerade gepullten Daten (ganzer Pull); v33.95: gezaehlt
+  _gsPullSperre(1);                    // unterdrückt Re-Push der gerade gepullten Daten (ganzer Pull); v33.104: gezaehlt
   var sigBefore, _w0, _s0, pp;
   try {   // wirft zwischen der Sperre und dem try unten etwas, bliebe der Zaehler fuer immer stehen
   window._gsLastPullTs = now;
@@ -92811,7 +92811,7 @@ async function gsSyncPullNow(reason){
     }
   } catch(_){}
   finally {
-    _gsPullSperre(-1);                 // synchron + immer zurücksetzen (v33.95: gezaehlt — ein direkter Lauf daneben bleibt geschuetzt)
+    _gsPullSperre(-1);                 // synchron + immer zurücksetzen (v33.104: gezaehlt — ein direkter Lauf daneben bleibt geschuetzt)
     window._gsPullPromise = null; window._gsPullGrund = null; window._gsPullRuhig = false;
     _gsSetSyncSyncing(false);
     try { _gsUpdateSyncStatusEl(); } catch(_){}
@@ -97194,7 +97194,7 @@ async function gsNotifPull(){
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return [];
   var uid = gsStore.get('gs_sb_uid', null);
   if (!uid || typeof sbFetch !== 'function') return [];
-  // v33.95: zwei Ausloeser im selben Moment (Rueckkehr in den Vordergrund: der Glocken-Zuhoerer UND der
+  // v33.104: zwei Ausloeser im selben Moment (Rueckkehr in den Vordergrund: der Glocken-Zuhoerer UND der
   // Abgleich) teilen EINEN Abruf — vorher wurde die Liste zweimal geholt.
   var lf = window._gsNotifPullLauf;
   if (lf && lf.uid === uid) return lf.p;
@@ -98328,7 +98328,7 @@ window.gsWxAck = gsWxAck;
 
 // ── USER-PREFERENCES ────────────────────────────────────────────────────────
 async function gsPrefsPull(){
-  var _nl0 = window._gsNebenLesen;   // v33.95: das Protokoll des Laufs, der gerade ruft
+  var _nl0 = window._gsNebenLesen;   // v33.104: das Protokoll des Laufs, der gerade ruft
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return null;
   var uid = gsStore.get('gs_sb_uid', null);
   if (!uid || typeof sbFetch !== 'function') return null;
@@ -98600,7 +98600,7 @@ async function gsOpenRedeemVoucher(){
 window.gsOpenRedeemVoucher = gsOpenRedeemVoucher;
 
 // ═══ ERWEITERT: gsSyncUserDataOnLogin zieht jetzt ALLES ═══
-// v33.95 (SPEICHER-V2 Scheibe 5): diese Umhuellung ist der EINE Eingang aller fuenf Aufrufer (Start, Anmeldung,
+// v33.104 (SPEICHER-V2 Scheibe 5): diese Umhuellung ist der EINE Eingang aller fuenf Aufrufer (Start, Anmeldung,
 // Rueckkehr, „Jetzt abgleichen“, Takt). Zwei Dinge sitzen deshalb hier:
 //   · Ein laufender Abgleich derselben Person wird GETEILT — der zweite Aufrufer wartet auf denselben Lauf,
 //     statt daneben einen zweiten zu starten (vorher: doppelte Anfragen und eine haengende Sperre). Wer voll
@@ -98750,7 +98750,7 @@ function gsRoleBadge(role, opts) {
 
 // Server-Role nach Login synchronisieren
 async function gsSyncUserRole() {
-  var _nl0 = window._gsNebenLesen;   // v33.95: das Protokoll des Laufs, der gerade ruft
+  var _nl0 = window._gsNebenLesen;   // v33.104: das Protokoll des Laufs, der gerade ruft
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return null;
   if (typeof sbFetch !== 'function') return null;
   try {
@@ -98764,7 +98764,7 @@ async function gsSyncUserRole() {
     var _anders = function () { try { return typeof _gsPerson === 'function' && _gsPerson() !== _wer0; } catch(_) { return true; } };
     var r = await sbFetch('/rest/v1/profiles?id=eq.' + uid + '&select=role,is_admin,is_expert', {method:'GET'});
     if (_anders()) return null;
-    // v33.95: ein Lesefehler ist keine Antwort. Vorher fiel der Spiegel bei jedem Netzfehler auf 'user' — ohne
+    // v33.104: ein Lesefehler ist keine Antwort. Vorher fiel der Spiegel bei jedem Netzfehler auf 'user' — ohne
     // Empfang verlor ein Konto mit Rolle sie im Spiegel spaetestens beim naechsten Takt (sync_check H15c).
     // (Der Admin-Spiegel darunter wird trotzdem gefragt — er hat seine eigene Antwort.)
     var _rolleLesbar = !!(r && !r.error && Array.isArray(r.data));
@@ -98780,7 +98780,7 @@ async function gsSyncUserRole() {
     var _admServer = false;   // hat der SERVER selbst geantwortet (nicht der Rueckfall auf die Profilzeile)?
     try { var ra = await sbFetch('/rest/v1/rpc/is_admin_user', { method: 'POST', body: '{}' }); if (ra && !ra.error && typeof ra.data === 'boolean') { adm = ra.data; _admServer = true; } } catch(_){}
     if (_anders()) return null;   // P1: kein Schreiben und kein Rueckfall fuer ein anderes Konto
-    // v33.95 (R2-P-4, zweite Leserunde zu (ki)): eine Admin-Frage, die scheitert, ist keine Antwort. Der Rueckfall auf
+    // v33.104 (R2-P-4, zweite Leserunde zu (ki)): eine Admin-Frage, die scheitert, ist keine Antwort. Der Rueckfall auf
     // die Profilzeile kennt nur `profiles.is_admin` — ein Konto, das ueber `app_settings.admin_emails` Admin ist, fiel
     // bei EINEM 503 auf „kein Admin“, und weil die folgenden Takte ruhig sind, fehlte die Admin-Oberflaeche bis zum
     // naechsten vollen Durchgang (bis 15 min plus ein Takt). Jetzt: die Profilzeile zaehlt nur, wenn sie JA sagt (dann
