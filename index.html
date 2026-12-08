@@ -42431,17 +42431,34 @@ function gsStimmeUrteil(verletzt, anzahlGeraete, erfuellt, unklar) {
   if (!erfuellt) return 'nicht_geprueft';                // Sensor da, aber kein plausibler Wert
   return unklar ? 'teilweise' : 'gut';
 }
+// Teilzustand je Rolle (Wasser = soil_moisture, Licht = light): aus den Regeln DIESER Rolle,
+// nie aus dem Gesamturteil. Stumme Sensoren (op 'stale') sind ein eigener Zustand, kein „gut".
+function _gsStimmeRolle(rollenRegeln) {
+  if (!rollenRegeln.length) return 'keine_regel';
+  if (rollenRegeln.some(function (z) { return z.op === 'stale'; })) return 'stumm';
+  var v = rollenRegeln.filter(function (z) { return z.zustand === 'verletzt'; });
+  if (v.some(function (z) { return z.op === 'below'; })) return 'verletzt_unten';
+  if (v.length) return 'verletzt_oben';
+  if (rollenRegeln.some(function (z) { return z.zustand === 'erfuellt' && z.op === 'below'; })) return 'erfuellt_untergrenze';
+  if (rollenRegeln.some(function (z) { return z.zustand === 'erfuellt'; })) return 'erfuellt_obergrenze';
+  return 'nicht_pruefbar';
+}
 function gsPflanzenStimmeLage(p) {
-  var ger = _gsPflanzeGeraete(p), verletzt = [], erfuellt = 0, unklar = 0;
+  var ger = _gsPflanzeGeraete(p), verletzt = [], erfuellt = 0, unklar = 0, alle = [];
   ger.forEach(function (g) {
     gsRegelnPruefen(g.id).forEach(function (z) {
+      alle.push(z);
       if (z.op === 'stale') return;
       if (z.zustand === 'verletzt') verletzt.push({ metric: z.metric, op: z.op });
       else if (z.zustand === 'erfuellt') erfuellt++;
       else unklar++;
     });
   });
-  return { zustand: gsStimmeUrteil(verletzt, ger.length, erfuellt, unklar), geraete: ger.length, erfuellt: erfuellt, unklar: unklar };
+  var rollen = {
+    wasser: _gsStimmeRolle(alle.filter(function (z) { return z.metric === 'soil_moisture'; })),
+    licht: _gsStimmeRolle(alle.filter(function (z) { return z.metric === 'light'; }))
+  };
+  return { zustand: gsStimmeUrteil(verletzt, ger.length, erfuellt, unklar), geraete: ger.length, erfuellt: erfuellt, unklar: unklar, rollen: rollen };
 }
 // Der Satz der Pflanze je Zustand (Ich-Form, kurz). Nie eine Zahl, die nicht gemessen wurde.
 function _gsStimmeSatz(zustand, geraete) {
@@ -42464,18 +42481,24 @@ function _gsStimmeSchreiben(pid, liste) {
   return localStorage.setItem(GS_STIMME_KEY, JSON.stringify(o)) !== false;
 }
 // Antworten auf die drei Schnellfragen — nur aus dem Zustand, nie geraten.
-function _gsStimmeAntwort(frage, zustand, geraete) {
+function _gsStimmeAntwort(frage, zustand, geraete, rollen) {
+  rollen = rollen || {};
   if (frage === 'wie') return _gsStimmeSatz(zustand, geraete);
   if (frage === 'wasser') {
-    if (zustand === 'zu_wenig_wasser') return _gsSatz('Ja, jetzt wäre Giessen gut.');
-    if (zustand === 'zu_viel_wasser') return _gsSatz('Nein, eher zu viel als zu wenig.');
-    if (zustand === 'gut' || zustand === 'teilweise') return _gsSatz('Im Moment nicht, meine Erde ist feucht genug.');
+    var w = rollen.wasser;
+    if (w === 'verletzt_unten') return _gsSatz('Ja, jetzt wäre Giessen gut.');
+    if (w === 'verletzt_oben') return _gsSatz('Nein, eher zu viel als zu wenig.');
+    if (w === 'erfuellt_untergrenze') return _gsSatz('Im Moment nicht, meine Erde ist feucht genug.');
+    if (w === 'stumm') return _gsSatz('Mein Feuchte-Sensor hat sich länger nicht gemeldet, deshalb kann ich es nicht sagen.');
+    if (w === 'keine_regel' || w === 'erfuellt_obergrenze' || w === 'nicht_pruefbar') return _gsSatz('Dazu habe ich keinen gültigen Wert mit Regel.');
     return _gsSatz('Das kann ich nicht sagen, ich habe keinen Feuchte-Sensor.');
   }
   if (frage === 'licht') {
-    if (zustand === 'zu_viel_licht') return _gsSatz('Ja, mir ist gerade zu viel Licht.');
-    if (zustand === 'zu_wenig_licht') return _gsSatz('Mir fehlt Licht, bitte stell mich heller.');
-    if (zustand === 'gut' || zustand === 'teilweise') return _gsSatz('Mein Licht passt.');
+    var l = rollen.licht;
+    if (l === 'verletzt_oben') return _gsSatz('Ja, mir ist gerade zu viel Licht.');
+    if (l === 'verletzt_unten') return _gsSatz('Mir fehlt Licht, bitte stell mich heller.');
+    if (l === 'erfuellt_untergrenze' || l === 'erfuellt_obergrenze') return _gsSatz('Mein Licht passt.');
+    if (l === 'stumm') return _gsSatz('Mein Lichtsensor hat sich länger nicht gemeldet.');
     return _gsSatz('Das kann ich nicht sagen, ich messe mein Licht nicht.');
   }
   return '';
@@ -42527,7 +42550,7 @@ function gsPflanzenStimmeFragen(pid, frage) {
   if (!p || !_GS_STIMME_FRAGEN[frage]) return;
   var lage = gsPflanzenStimmeLage(p), v = _gsStimmeVerlauf(pid);
   v.push({ ts: new Date().toISOString(), von: 'nutzer', text: _gsSatz(_GS_STIMME_FRAGEN[frage]) });
-  v.push({ ts: new Date().toISOString(), von: 'pflanze', z: lage.zustand, text: _gsStimmeAntwort(frage, lage.zustand, lage.geraete) });
+  v.push({ ts: new Date().toISOString(), von: 'pflanze', z: lage.zustand, text: _gsStimmeAntwort(frage, lage.zustand, lage.geraete, lage.rollen) });
   if (!_gsStimmeSchreiben(pid, v) && typeof gsToast === 'function') gsToast(_gsSatz('Speicher voll — die Antwort wurde nicht gesichert.'), 'warn', 5000);
   _gsStimmeRender(pid);
 }
