@@ -3516,6 +3516,15 @@ einem untergeschobenen Token. 188 Fälle in 23 Dateien (Stand 16.11.2026).
 > Quellen schon normalisieren. Das ist kein Fehler, aber ein ungemessener
 > Schutz — so steht er in der Gegenprüfung, nicht als „geprüft".
 
+> **Ein Fall, der Anfragen ZÄHLT, zählt ab seinem eigenen Aufruf** (08.12.2026, CI-Lauf 1 von #382). `fang()`
+> und der Fall waren zwei `evaluate`-Aufrufe, und dazwischen liefen Zeitgeber der App: beim Start wiederholt sie ihre im
+> abgebrochenen Netz gescheiterten Wetter-Anfragen (`loadHomeWeather` nach 0,7/1,4 s, `loadGardenWeather` nach 2 s). Eine
+> davon landete in der Attrappe — `n1` = 2, in einem Diff, der das Wetter nicht anfasst. Gemessen: elf Wetter-Anfragen der
+> App zwischen 1,1 und 4,0 s nach dem Laden, der Fall beginnt bei rund 4,4 s; mit 1,5 s Lücke war der alte Fall rot, der
+> neue nicht. Wer zählt, setzt den Ab-Punkt im selben `evaluate` direkt vor den Aufruf (`const ab = W.urls.length`) und
+> weiss, ob der Weg bis zur Zählung nur Mikroaufgaben hat — ein `setTimeout` darin lässt wieder fremde Zeitgeber herein
+> (Brett 7706, der GPS-Fall). **Und wer eine Wackel-Stelle sucht, stellt die Lücke HER**, statt auf Last zu hoffen.
+
 **`edge_check.js` (seit v33.59) fragt, ob die Edge-Functions halten, was sie
 über ihre Tore sagen.** 80 Fälle in neun Dateien unter `scripts/edge/` (Stand 19.11.2026; 80_pilz seit v33.64). Deno gibt es hier
 nicht; deshalb dieselbe Aufteilung wie bei `device-ingest` (v32.61): was sich

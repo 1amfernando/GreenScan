@@ -12,6 +12,33 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-08 Prüfstand (vor Scheibe A, keine Version): der Wetter-Fall in `sicherheit_check` zählt ab seinem eigenen Aufruf
+
+**Anlass:** CI-Lauf 1 von #382 (Nachlese v33.103) war rot an „Wetter · loadGardenWeather: an Open-Meteo nur ~1 km …“ mit
+`erste Wetter-Anfrage fehlt: {"n1":2,"n2":2,…}` — der Diff fasst das Wetter nicht an, lokal einzeln 3/3 grün. Derselbe Fall war in einem
+lokalen Lauf von Scheibe A2a neben sechzehn anderen Prüfständen rot und allein grün. Der Koordinator hat die Reparatur als ersten Commit
+im Stapel A eingereiht.
+
+**Gemessen** (6f8dbbe, Nachstellung mit dem Ladeweg von `sicherheit_check`: Seed, nur `file:`, 4 s nach `domcontentloaded`):
+- Die App stellt beim Start elf Wetter-Anfragen zwischen 1,1 und 4,0 s nach dem Laden. Im Prüfstand bricht das Netz jede ab, und die App
+  wiederholt sie: `loadHomeWeather` nach 0,7 und 1,4 s, `loadGardenWeather` im `catch` nach 2 s. Der Fall beginnt bei rund 4,4 s.
+- `fang()` (die Attrappe für `_gsFetch`) und der Fall sind zwei getrennte `evaluate`-Aufrufe. Fällt eine Wiederholung in die Lücke dazwischen,
+  geht sie in die Attrappe und zählt mit. Mit 1,5 s Lücke: `n1` = 3, Aufrufer laut Stapel `loadHomeWeather` und `loadGardenWeather` (der
+  `catch`-Zweig).
+
+**Gebaut:** Jeder der fünf Fälle mit `fang()` in `scripts/sicherheit/97_empfaenger.js` zählt ab seinem eigenen Aufruf (`const ab =
+W.urls.length` direkt davor, danach `W.urls.slice(ab)`). Im Fall `loadGardenWeather` läuft der Weg bis `n1` und `n2` nur über Mikroaufgaben
+— dort kann kein Zeitgeber der App mehr dazwischen.
+
+**Geprüft** mit dem echten Prüfstand (`node scripts/sicherheit_check.js empfaenger`), die Lücke in einer Kopie von `fang()` hergestellt (1,5 s):
+alt + Lücke rot (genau der Fall aus der CI), neu + Lücke 9/9, neu ohne Lücke 9/9. Gegenprobe: ein Wetter-Zwischenspeicher, der nie als frisch
+gilt, ist weiter rot („zweiter Aufruf mit demselben Ort fragte erneut (2 Anfragen)“).
+
+**Offen:** brett:2026-12-08-7706 (der GPS-Fall wartet im Geolocation-Stub per `setTimeout` — nach dem Ab-Punkt kann dort noch ein Zeitgeber
+der App dazwischen; rot gesehen: nie).
+**Nicht geprüft:** die CI selbst (von hier nicht zu starten) — ob der Lauf dort nun hält, zeigt der erste CI-Lauf von Scheibe A; die ganze
+Datei `sicherheit_check` ausser `empfaenger` (unverändert).
+
 ### 2026-12-08 (ki) - v33.104: SPEICHER-V2 Scheibe 5 — der ruhige Abgleich: der Takt fragt drei Stempel statt drei ganzer Blobs
 
 **Auftrag:** SPEICHER-V2 Scheibe 5 (docs/SPEICHER-V2.md §3): der 2-Minuten-Takt und die Rückkehr in den Vordergrund riefen den GANZEN
@@ -126,6 +153,7 @@ Aufruf NACH der Personen-Prüfung steht — das ist gelesen, kein Fall stellt ei
 **Offen:** brett:2026-12-02-e4cb, brett:2026-12-02-f159, brett:2026-12-02-8891, brett:2026-12-02-f537, brett:2026-12-02-2c1e, brett:2026-12-02-76c7, brett:2026-12-02-848b, brett:2026-12-08-93be, brett:2026-12-08-a072, brett:2026-12-08-6818, brett:2026-12-08-12b8, brett:2026-12-08-7411, brett:2026-12-08-3b9c, brett:2026-12-08-faf0
 **Nicht geprüft:** ein echter Server (PostgREST-Stempel in Live-Schreibweise nur nachgebildet), ein echtes zweites Gerät, Safari/Firefox,
 die Android-Hülle (Sichtbarkeit und `online` dort), Hintergrund-Tabs mit gedrosselten Zeitgebern; ob die 15 min für die Nutzer passen.
+
 ### 2026-12-08 Nachlese zu S2 und S1 - v33.103: der Abgleich baut die Artenliste nur um, wenn sich etwas geändert hat — eine Warnung der KI bleibt stehen, ein Favorit findet seine Art, Wikipedia spricht nur über genau diese Art
 
 **Auftrag:** die Lesefunde des Koordinators zu #377 (S2) und zu S1 — L1, L2, N1–N10, K1, K4, K9 —, „je ein Fall mit Gegenprobe
