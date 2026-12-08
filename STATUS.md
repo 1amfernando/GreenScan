@@ -12,6 +12,44 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-08 A0 - (Anfang von Scheibe A, vorgesehen v33.105): Lese-Prüfung #382 — der Scan-Chat sagt, was die Karte sagt; eine Warnung als Text bleibt neben einer Community-Art
+
+**Auftrag:** Koordinator, 08.12.2026, Lese-Prüfung von PR #382 (Kopf `6f8dbbe`, `docs/LESEFUNDE-NACHLESE.md` auf seinem Branch,
+`0762b8d`; je Fund zwei Skeptiker): kein Blocker. N1, N3 und N5 als erste Änderung von Scheibe A, Bedingung für deren Merge, dazu N10
+prüfen. N9 misst A1b; N6, N7 und N11 stehen auf dem Brett (2026-12-08-e46a); N8 ist ein Satz (unten).
+
+**Gebaut:**
+- N1 · `_gsScanChatGift(r)` fragt dieselbe Regel wie die Karte (`_gsListeZumEssen`). Kennt die Liste die Art geprüft: die Stufe (die
+  vorsichtigere von KI und Liste) und „Essbar: ja · nur bedingt (leicht giftig) · nein“ der Liste. Sonst bleibt eine Warnung der KI
+  stehen („Toxizität: 4/5 (Angabe der KI, nicht geprüft)“, „Essbar: nein (Angabe der KI)“), eine Entwarnung nie: „Giftstufe und
+  Essbarkeit nicht geprüft“. Bis hier ging „Essbar: true“ einer Art ohne Eintrag in den System-Prompt, während die Karte
+  „❔ Essbar nicht geprüft“ sagte.
+- N3 · `_gsEigeneArtWarnt(a)`: Stufe ab 1, `toxic` oder eine Warnung als Text (`warning`, `lookalike`), die keine exakte Entwarnung ist
+  (`gsWarnungLeer`, nie `_gsWarnungEcht` auf Fremdtext). Der Lader (`nimm`) und `_gsArtSchonDa` fragen beide sie. Bis hier fiel eine
+  Text-Warnung der KI weg, sobald eine Community-Art dasselbe Binomen trug, und `gsAutoEnrichNewSpecies` speicherte den Scan gar nicht.
+- N5 · Detail: „giftig“ ohne Stufe zeigt oben „⚠️ Giftig (Stufe unbekannt)“ (die Farben der Stufe 3) statt „❔ Noch nicht geprüft“.
+- N10 · „KI-Antwort“ geht über `_gsSatz` und liegt beim Sammler der Übersetzungen (A0-4); übersetzt ist sie erst mit einem Eintrag
+  in der Datenbank.
+- N8 (Satz zu v33.103): „der Lader ist im Normalfall schneller“ gilt nur ohne eigene Einträge; mit bestätigten Scans rechnet er wie
+  vorher (kein Gewinn, kein Verlust).
+
+**Geprüft** (`scan_check` 199 Fälle, 0 rot; NL-4 auf die neue Wortwahl — seine Gegenrichtung nimmt jetzt eine Art, deren ART Stufe 0 hat):
+- A0-1 · der echte System-Prompt über `sendScanChat` (callAI gestellt): ein Pilz, den die Liste nicht kennt, {Stufe 0, essbar} der
+  KI → „Giftstufe und Essbarkeit nicht geprüft“, kein „essbar“, kein „0/5“ (die Karte sagt dasselbe); eine Warnung der KI (4, nicht
+  essbar) bleibt; Bärlauch (Liste, essbar) → „Toxizität: 0/5, Essbar: ja“.
+- A0-2 · der Lader: `warning` und `lookalike` als Text halten die eigene Art neben der Community-Art, „Keine bekannten Risiken.“ wird
+  abgelöst.
+- A0-3 · `_gsArtSchonDa` mit derselben Regel; über den echten Weg `gsAutoEnrichNewSpecies` wird ein Scan mit Text-Warnung gespeichert
+  und steht in der Liste, eine Entwarnung nicht.
+- A0-4 · N5 oben im Detail, die Gegenrichtung „Noch nicht geprüft“; N10 beim Sammler.
+- 7 Gegenproben, jede einzeln am erwarteten Fall rot: die alte Regel im Scan-Chat (NL-4, A0-1) · ohne die Warnung der KI (NL-4,
+  A0-1) · „essbar“ aus dem Rohfeld (NL-4, A0-1) · die alte Regel im Lader (A0-2; A0-3 über den echten Weg) · die alte Regel in
+  `_gsArtSchonDa` (A0-3) · ohne N5 (A0-4) · `lookalike` zählt nicht (A0-2, A0-3).
+
+**Offen:** brett:2026-12-08-e46a (N6, N7, N11 der Lese-Prüfung)
+**Nicht geprüft:** ein echtes Modell (gemessen ist der System-Prompt, nicht die Antwort); die Übersetzungen von „KI-Antwort“ und
+„Giftig (Stufe unbekannt)“ in fr/it/en/es (Datenbank).
+
 ### 2026-12-08 Prüfstand (vor Scheibe A, keine Version): der Wetter-Fall in `sicherheit_check` zählt ab seinem eigenen Aufruf
 
 **Anlass:** CI-Lauf 1 von #382 (Nachlese v33.103) war rot an „Wetter · loadGardenWeather: an Open-Meteo nur ~1 km …“ mit

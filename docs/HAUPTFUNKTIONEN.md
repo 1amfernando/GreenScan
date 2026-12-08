@@ -362,6 +362,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     als Art und nennt die Stufe eines Eintrags zur ganzen Gattung; nennt die KI nur die Gattung, sagt er das. Entfernen nennt die Kopie
     im Konto und nimmt den Favoriten mit; das Scan-Ergebnis speichert keine Art der Liste als eigene und führt zum Steckbrief. Eine
     KI-Warnung mit „Keinesfalls …“ oder auf Englisch gilt auch beim Sammeln, für die Rezepte und im Üben. 27 + 15 Gegenproben.
+15b. ✅ A0 — Lese-Prüfung des Koordinators zu #382 (`scan_check` A0-1–A0-4, NL-4 angepasst; Anfang von Scheibe A, v33.105) —
+    **Der Scan-Chat bekam „Essbar: true“ aus dem Rohfeld der KI,** während die Karte für denselben Scan „❔ Essbar nicht geprüft“
+    sagte. `_gsScanChatGift` fragt jetzt dieselbe Regel wie die Karte (`_gsListeZumEssen`): eine Entwarnung (Stufe 0, „essbar“) nur,
+    wenn die Liste die Art geprüft kennt; eine Warnung der KI bleibt, als „Angabe der KI, nicht geprüft“. Eine Warnung als TEXT
+    (`warning`, `lookalike`) hält eine eigene Art neben einer gleichnamigen Community-Art — im Lader und in `_gsArtSchonDa`, EINE Regel
+    (`_gsEigeneArtWarnt`). „giftig“ ohne Stufe steht oben im Detail („Giftig (Stufe unbekannt)“). „KI-Antwort“ liegt beim Sammler.
+    7 Gegenproben, jede einzeln rot.
 
 ## Offen — Home
 

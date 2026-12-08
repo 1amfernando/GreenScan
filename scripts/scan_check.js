@@ -7667,6 +7667,10 @@ const FAELLE = [
       'NL-17 · Entfernen: die Rückfrage nennt die Kopie im Konto, ein Favorit geht mit, ein alter Eintrag als Name bleibt, ein Favorit ins Leere sagt einen Satz',
       'NL-18 · Scan-Ergebnis: eine Art der Liste wird nicht als eigene gespeichert (Autor im Latein), der Hinweis sagt, was gespeichert ist, und führt zum Steckbrief (auch ab 95 %), der Knopf heisst „KI-Antwort“, eine eigene Art bekommt keine Vorlage als „Hinweis der KI“',
       'NL-19 · Eine Warnung der KI, die mit „Kein…/Nein/No“ beginnt oder Englisch ist, gilt beim Sammeln (Startseite, Rezepte) und im Üben-Ergebnis — eine exakte Entwarnung nicht, und die Liste behält ihr Vokabular',
+      'A0-1 · N1: der Scan-Chat bekommt, was die Karte zeigt — ein ungeprüfter Pilz mit „essbar, Stufe 0“ der KI heisst im echten System-Prompt „Giftstufe und Essbarkeit nicht geprüft“, eine Warnung der KI bleibt, eine Art der Liste trägt Stufe und Essbarkeit der Liste',
+      'A0-2 · N3: der Lader lässt eine eigene Art mit einer Warnung als TEXT (warning, lookalike) neben einer gleichnamigen Community-Art stehen — eine exakte Entwarnung wird abgelöst',
+      'A0-3 · N3: _gsArtSchonDa rechnet „warnt“ wie der Lader — ein Scan mit einer Text-Warnung wird über gsAutoEnrichNewSpecies gespeichert und steht neben der Community-Art, eine Entwarnung nicht',
+      'A0-4 · N5 und N10: „giftig“ ohne Stufe steht oben im Detail („Giftig (Stufe unbekannt)“), eine Art ohne Angabe bleibt „Noch nicht geprüft“ — und „KI-Antwort“ liegt beim Sammler der Übersetzungen',
     ];
     let p5 = null;
     try {
@@ -7819,7 +7823,7 @@ const FAELLE = [
         knopf.click();
         await new Promise(r => setTimeout(r, 250));
         const kontext = String((_scanChatHistory[0] || {}).content || '');
-        if (!/Giftstufe: nicht geprüft/.test(kontext)) f.push('Kontext: „' + kontext.slice(0, 170) + '“');
+        if (!/Giftstufe und Essbarkeit nicht geprüft/.test(kontext)) f.push('Kontext: „' + kontext.slice(0, 170) + '“');
         if (/0\/5/.test(kontext)) f.push('der Kontext sagt „0/5“');
         if (/undefined/.test(kontext)) f.push('der Kontext sagt „undefined“');
         const echtAI = callAI, echtKi = gsKiVerfuegbar;
@@ -7833,12 +7837,12 @@ const FAELLE = [
         } finally { callAI = echtAI; gsKiVerfuegbar = echtKi; }
         if (sys == null) f.push('sendScanChat fragte die KI nicht');
         else {
-          if (!/Giftstufe: nicht geprüft/.test(sys)) f.push('System-Prompt: „' + sys.slice(0, 170) + '“');
+          if (!/Giftstufe und Essbarkeit nicht geprüft/.test(sys)) f.push('System-Prompt: „' + sys.slice(0, 170) + '“');
           if (/Toxizität:? 0\/5/.test(sys)) f.push('der System-Prompt sagt „0/5“');
         }
         try { closeScanChat(); } catch (_) {}
         // Gegenrichtung über denselben Weg: eine Art der Liste mit Stufe 0 bleibt 0/5 — und „essbar“ steht nur mit einer Angabe da
-        const kat = DB.find(s => s && !s._eigen && !s._unverified && s.tox === 0 && s.lat);
+        const kat = DB.find(s => s && !s._eigen && !s._unverified && s.tox === 0 && s.lat && (_gsArtAnzeige(s) || s).tox === 0);
         if (!kat) f.push('Aufbau: keine Art der Liste mit Stufe 0');
         else {
           openDetailChat(kat.id, kat.name, kat.lat, 0);
@@ -7847,11 +7851,14 @@ const FAELLE = [
           if (!/Toxizität: 0\/5/.test(k0) || /nicht geprüft/.test(k0)) f.push('Stufe 0 der Liste: „' + k0.slice(0, 170) + '“');
           try { closeScanChat(); } catch (_) {}
         }
-        const g = [[{ toxicity: 3, edible: false }, 'Toxizität: 3/5, Essbar: false'], [{ toxicity: '2' }, 'Toxizität: 2/5'],
-          [{ toxicity: null, edible: true }, 'Giftstufe: nicht geprüft, Essbar: true'], [{ toxicity: 'hoch' }, 'Giftstufe: nicht geprüft'], [{ toxicity: 9 }, 'Giftstufe: nicht geprüft']];
+        // A0 · N1: ohne Art der Liste ist jede Angabe eine der KI — eine Warnung bleibt (als solche), eine Entwarnung und ein „essbar“ nie
+        const g = [[{ toxicity: 3, edible: false }, 'Toxizität: 3/5 (Angabe der KI, nicht geprüft), Essbar: nein (Angabe der KI)'],
+          [{ toxicity: '2' }, 'Toxizität: 2/5 (Angabe der KI, nicht geprüft)'], [{ toxicity: null, edible: true }, 'Giftstufe und Essbarkeit nicht geprüft'],
+          [{ toxicity: 0, edible: true }, 'Giftstufe und Essbarkeit nicht geprüft'], [{ toxicity: 'hoch' }, 'Giftstufe und Essbarkeit nicht geprüft'],
+          [{ toxicity: 9 }, 'Giftstufe und Essbarkeit nicht geprüft']];
         g.forEach(([r, soll]) => { const ist = _gsScanChatGift(r); if (ist !== soll) f.push(JSON.stringify(r) + ' → „' + ist + '“ (erwartet „' + soll + '“)'); });
         if (f.length) return { ok: false, warum: f.join(' · ') };
-        return { ok: true, info: 'Kontext und System-Prompt „Giftstufe: nicht geprüft“ · Stufe 0 der Liste „0/5“ · 5 Formen der Antwort' };
+        return { ok: true, info: 'Kontext und System-Prompt „Giftstufe und Essbarkeit nicht geprüft“ · Stufe 0 der Liste „0/5“ · 6 Formen der Antwort' };
       }));
 
       // NL-5 · N2: Scan-Verlauf — eigene Art mit Seite, unbekannte Art ohne
@@ -8641,6 +8648,137 @@ const FAELLE = [
         }
         if (f.length) return { ok: false, warum: f.join(' · ') };
         return { ok: true, info: WARN.length + ' Warnungen der KI (auch Englisch) und eine englische Verwechslung: nicht sammelsicher · 3 exakte Entwarnungen ändern nichts · die Liste behält „Keine problematischen Verwechslungen“ · Rezepte: die eigene Unterart macht Thymus vulgaris zur Verwechslungs-Art, mit Entwarnung nicht · Üben: ⚠️ bei der eigenen Art, ' + (lst ? lst.name : '?') + ' bleibt gedämpft' };
+      }));
+
+      // A0-1 · N1 (Lese-Prüfung #382): der ECHTE System-Prompt über sendScanChat (callAI gestellt) — dieselbe Regel wie die Karte
+      fall(namenNL[19], await p5.evaluate(async () => {
+        const f = [];
+        const echtAI = callAI, echtKi = gsKiVerfuegbar;
+        const fahre = async (r) => {
+          try { closeScanChat(); } catch (_) {}
+          _lastScanResult = r;
+          openScanChat();
+          await new Promise(z => setTimeout(z, 150));
+          const kontext = String((_scanChatHistory[0] || {}).content || '');
+          let sys = null;
+          callAI = async function (msgs, s) { sys = String(s || ''); return 'Antwort.'; };
+          gsKiVerfuegbar = function () { return true; };
+          try {
+            const inp = document.getElementById('scan-chat-input');
+            inp.value = 'Kann ich den essen?';
+            await sendScanChat();
+          } finally { callAI = echtAI; gsKiVerfuegbar = echtKi; }
+          try { closeScanChat(); } catch (_) {}
+          return { kontext, sys: sys == null ? null : sys, karte: _gsListeZumEssen(r).zustand };
+        };
+        // (a) ein Pilz, den die Liste nicht kennt — die KI sagt „essbar, Stufe 0“, die Karte „❔ nicht geprüft“
+        const a = await fahre({ name: 'Zzz Wiesenpilz', latin: 'Zzzomyces pratensis', category: 'pilz', toxicity: 0, edible: true, confidence: 88 });
+        if (a.karte !== 'nicht_pruefbar') return { ok: false, warum: 'Aufbau: die Karte sagt „' + a.karte + '“ — der Fall misst nichts' };
+        if (a.sys == null) f.push('(a) sendScanChat fragte die KI nicht');
+        [['Kontext', a.kontext], ['System-Prompt', a.sys || '']].forEach(([wo, t]) => {
+          if (!/Giftstufe und Essbarkeit nicht geprüft/.test(t)) f.push('(a) ' + wo + ': „' + t.slice(0, 200) + '“');
+          if (/Essbar:\s*(true|ja)/i.test(t)) f.push('(a) ' + wo + ' sagt „essbar“');
+          if (/0\/5/.test(t)) f.push('(a) ' + wo + ' sagt „0/5“');
+        });
+        // (b) eine Warnung der KI bleibt stehen, auch ungeprüft — als Angabe der KI
+        const b = await fahre({ name: 'Zzz Schwefelpilz', latin: 'Zzzomyces sulphureus', category: 'pilz', toxicity: 4, edible: false, confidence: 80 });
+        if (!/Toxizität: 4\/5 \(Angabe der KI, nicht geprüft\), Essbar: nein \(Angabe der KI\)/.test(b.sys || '')) f.push('(b) System-Prompt: „' + String(b.sys).slice(0, 200) + '“');
+        // (c) eine Art der Liste: Stufe und Essbarkeit der Liste, ohne „nicht geprüft“
+        const baer = DB.find(s => s && !s._eigen && !s._unverified && s.name === 'Bärlauch' && s.lat);
+        const zb = baer ? _gsListeZumEssen({ name: baer.name, latin: baer.lat }).zustand : null;
+        if (zb !== 'essbar') f.push('Aufbau: Bärlauch ist laut Liste „' + zb + '“');
+        else {
+          const c = await fahre({ name: baer.name, latin: baer.lat, category: 'kraut', toxicity: 0, edible: true, confidence: 92 });
+          if (!/Toxizität: 0\/5, Essbar: ja/.test(c.sys || '') || /nicht geprüft/.test(c.sys || '')) f.push('(c) System-Prompt: „' + String(c.sys).slice(0, 200) + '“');
+        }
+        _lastScanResult = null;
+        if (f.length) return { ok: false, warum: f.join(' · ') };
+        return { ok: true, info: 'ungeprüfter Pilz: „Giftstufe und Essbarkeit nicht geprüft“, kein „essbar“, kein „0/5“ · Warnung der KI: „4/5 (Angabe der KI, nicht geprüft), Essbar: nein“ · Bärlauch: „0/5, Essbar: ja“' };
+      }));
+
+      // A0-2 · N3: der Lader — eine Warnung als Text bleibt neben der gleichnamigen Community-Art, eine exakte Entwarnung nicht
+      fall(namenNL[20], await p5.evaluate(async ([U]) => {
+        const f = [];
+        const ab = JSON.parse(localStorage.getItem('gs_user_species_db') || '[]');
+        localStorage.setItem('gs_user_species_db', JSON.stringify(ab.concat([
+          { id: 'USR_1766000000020', name: 'Zzz Textwarnkraut', lat: 'Zzzus textus', tox: 0, warning: 'Verwechslung mit dem tödlichen Zzz Giftkraut möglich.', uid: U },
+          { id: 'USR_1766000000021', name: 'Zzz Doppelkraut', lat: 'Zzzus similis', lookalike: 'Sieht dem giftigen Zzz Doppelgänger zum Verwechseln ähnlich.', uid: U },
+          { id: 'USR_1766000000022', name: 'Zzz Entwarnkraut', lat: 'Zzzus placidus', tox: 0, warning: 'Keine bekannten Risiken.', uid: U },
+        ])));
+        const echtSb = window.sbFetch;
+        window._gsCommunityMerged = false;
+        window.sbFetch = async function (pfad) {
+          if (/\/rest\/v1\/species\?source=eq\.community/.test(String(pfad))) return { data: [
+            { slug: 'zzzus-textus', name: 'Zzz Textkraut der Community', lat: 'Zzzus textus' },
+            { slug: 'zzzus-similis', name: 'Zzz Doppelkraut der Community', lat: 'Zzzus similis' },
+            { slug: 'zzzus-placidus', name: 'Zzz Ruhekraut der Community', lat: 'Zzzus placidus' },
+          ], error: null };
+          return echtSb.apply(this, arguments);
+        };
+        try { await gsMergeCommunitySpecies(); } finally { window.sbFetch = echtSb; }
+        if (['Zzzus textus', 'Zzzus similis', 'Zzzus placidus'].some(l => !DB.some(s => s && s._community && s.lat === l))) return { ok: false, warum: 'Aufbau: die Community-Arten kamen nicht in die Liste — der Fall misst nichts' };
+        const da = (n) => DB.find(s => s && s._eigen && s.name === n);
+        if (!da('Zzz Textwarnkraut')) f.push('Zzz Textwarnkraut (Warnung als Text, Stufe 0) verschwand neben der Community-Art');
+        if (!da('Zzz Doppelkraut')) f.push('Zzz Doppelkraut (Verwechslung als Text, ohne Stufe) verschwand neben der Community-Art');
+        if (da('Zzz Entwarnkraut')) f.push('Zzz Entwarnkraut („Keine bekannten Risiken.“) steht neben der Community-Art — eine Entwarnung hätte abgelöst werden sollen');
+        const tw = da('Zzz Textwarnkraut');
+        if (tw && !/Verwechslung mit dem tödlichen/.test(String(tw.warning || ''))) f.push('Zzz Textwarnkraut trägt die Warnung nicht mehr: „' + tw.warning + '“');
+        if (f.length) return { ok: false, warum: f.join(' · ') };
+        return { ok: true, info: 'Warnung als Text (warning, lookalike) bleibt neben der Community-Art · die exakte Entwarnung wird abgelöst' };
+      }, [U]));
+
+      // A0-3 · N3: _gsArtSchonDa — dieselbe Regel, über den echten Weg gsAutoEnrichNewSpecies (ab 75 %)
+      fall(namenNL[21], await p5.evaluate(async () => {
+        const f = [];
+        const com = DB.find(s => s && s._community && s.lat === 'Zzzus placidus');
+        if (!com) return { ok: false, warum: 'Aufbau: die Community-Art Zzzus placidus fehlt — der Fall misst nichts' };
+        if (_gsArtSchonDa({ name: 'Zzz Scanwarnkraut', lat: 'Zzzus placidus', tox: 0, warning: 'Verwechslung mit dem tödlichen Zzz Giftkraut möglich.' })) f.push('_gsArtSchonDa: eine Warnung als Text gilt als „schon da“');
+        if (_gsArtSchonDa({ name: 'Zzz Scanwarnkraut', lat: 'Zzzus placidus', lookalike: 'Sieht dem giftigen Zzz Doppelgänger ähnlich.' })) f.push('_gsArtSchonDa: eine Verwechslung als Text gilt als „schon da“');
+        if (_gsArtSchonDa({ name: 'Zzz Scanwarnkraut', lat: 'Zzzus placidus', tox: 0, warning: 'Keine bekannten Risiken.' }) !== com) f.push('_gsArtSchonDa: eine exakte Entwarnung gilt nicht als „schon da“');
+        // der echte Weg: ein Scan mit einer Text-Warnung zu einer Art, die die Community schon führt
+        const vorher = JSON.parse(localStorage.getItem('gs_user_species_db') || '[]').length;
+        await gsAutoEnrichNewSpecies({ name: 'Zzz Scanwarnkraut', latin: 'Zzzus placidus', category: 'kraut', toxicity: 0, edible: true, confidence: 86,
+          warning: 'Verwechslung mit dem tödlichen Zzz Giftkraut möglich.' });
+        const nachher = JSON.parse(localStorage.getItem('gs_user_species_db') || '[]');
+        if (nachher.length !== vorher + 1 || !nachher.some(s => s && s.name === 'Zzz Scanwarnkraut')) f.push('gsAutoEnrichNewSpecies speicherte den Scan mit Text-Warnung nicht (' + vorher + ' → ' + nachher.length + ')');
+        if (!DB.some(s => s && s._eigen && s.name === 'Zzz Scanwarnkraut')) f.push('der Scan mit Text-Warnung steht nicht in der Artenliste');
+        // Gegenrichtung: eine Entwarnung zu derselben Community-Art wird nicht gespeichert
+        await gsAutoEnrichNewSpecies({ name: 'Zzz Scanruhekraut', latin: 'Zzzus placidus', category: 'kraut', toxicity: 0, edible: true, confidence: 86,
+          warning: 'Keine bekannten Risiken.' });
+        if (JSON.parse(localStorage.getItem('gs_user_species_db') || '[]').some(s => s && s.name === 'Zzz Scanruhekraut')) f.push('eine Entwarnung zu einer Community-Art wurde als eigene Art gespeichert');
+        if (f.length) return { ok: false, warum: f.join(' · ') };
+        return { ok: true, info: 'warning und lookalike: nicht „schon da“, gespeichert und in der Liste · Entwarnung: „schon da“, nicht gespeichert' };
+      }));
+
+      // A0-4 · N5 und N10
+      fall(namenNL[22], await p5.evaluate(async () => {
+        const f = [];
+        const kopf = async (sp) => {
+          openDetail(sp.id);
+          await new Promise(z => setTimeout(z, 350));
+          const m = document.getElementById('detail-modal');
+          const t = (m && m.textContent) || '';
+          try { closeModal('detail-modal'); } catch (_) {}
+          return t;
+        };
+        const ohne = DB.find(s => s && s._eigen && s.name === 'Zzz Ohnestufekraut');
+        if (!ohne || ohne.toxic !== true || typeof ohne.tox === 'number') return { ok: false, warum: 'Aufbau: Zzz Ohnestufekraut fehlt oder trägt eine Stufe — der Fall misst nichts' };
+        const t1 = await kopf(ohne);
+        if (t1.indexOf('Giftig (Stufe unbekannt)') < 0) f.push('„giftig“ ohne Stufe: oben steht nicht „Giftig (Stufe unbekannt)“');
+        if (/Noch nicht geprüft/.test(t1.slice(0, 400)) && t1.indexOf('Giftig (Stufe unbekannt)') < 0) f.push('„giftig“ ohne Stufe zeigt oben „Noch nicht geprüft“');
+        const licht = DB.find(s => s && s._eigen && s.name === 'Zzz Lichtkraut');
+        if (!licht) f.push('Aufbau: Zzz Lichtkraut fehlt');
+        else {
+          const t2 = await kopf(licht);
+          if (t2.indexOf('Giftig (Stufe unbekannt)') >= 0) f.push('eine Art ohne jede Angabe zeigt „Giftig (Stufe unbekannt)“');
+          if (t2.indexOf('Noch nicht geprüft') < 0) f.push('eine Art ohne jede Angabe zeigt oben nicht „Noch nicht geprüft“');
+        }
+        // N10: „KI-Antwort“ (Knopf im Scan-Ergebnis) und der neue Satz liegen beim Sammler der Übersetzungen
+        const src = Array.from(document.scripts).map(x => x.textContent || '').join('\n');
+        const got = Object.values(gsI18nMeldungenAusQuelltext(src));
+        ['KI-Antwort', 'Giftig (Stufe unbekannt)'].forEach(l => { if (got.indexOf(l) < 0) f.push('der Sammler sieht „' + l + '“ nicht'); });
+        if (f.length) return { ok: false, warum: f.join(' · ') };
+        return { ok: true, info: '„giftig“ ohne Stufe: „Giftig (Stufe unbekannt)“ oben · ohne Angabe: „Noch nicht geprüft“ · „KI-Antwort“ und der neue Satz beim Sammler' };
       }));
       await p5.close(); p5 = null;
     } catch (e) {

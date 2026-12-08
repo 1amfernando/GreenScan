@@ -26539,7 +26539,8 @@ setTimeout(function(){ try { if (typeof gsCloudTagebuchLaden === 'function') gsC
 //      Konto (vor S2 gespeichert) gehoert dem Konto, dessen Scan-Verlauf die Art kennt, und bekommt es dann. Bis hier
 //      ueberlebten sie das Abmelden und standen fuer das naechste Konto in DB (Brett 2026-11-19-e3ad).
 //   4. Kein Eintrag der Liste wird verdoppelt: gibt es die Art schon (Binomen oder Name), gilt der Eintrag der Liste.
-//      Ausnahme (Nachlese N3): eine Community-Art hat keine Giftstufe — warnt die eigene Art (Stufe ab 1 oder „giftig“), bleibt sie daneben.
+//      Ausnahme (Nachlese N3): eine Community-Art hat keine Giftstufe — warnt die eigene Art (Stufe ab 1, „giftig“ oder eine Warnung
+//      als Text, A0: _gsEigeneArtWarnt), bleibt sie daneben.
 //   5. Ohne Artenliste kein eigener Eintrag: sonst hiesse gsArtenStand „ok", wo nur die eigenen Arten stehen.
 var GS_EIGENE_ARTEN = [
   { key: 'gs_confirmed_species', quelle: 'scan' },   // geht beim Abmelden (GS_SPEICHER), reist im state-Blob
@@ -26651,11 +26652,23 @@ window._gsEigeneArtVergessen = _gsEigeneArtVergessen;
 //        die Liste unberuehrt: dieselben Objekte, kein Umbau der Zwischenspeicher, und „weitere laden“ zeichnet weiter.
 //   N3 · Eine freigegebene Community-Art hat keine Giftstufe (tox null). Steht eine eigene Art mit einer Warnung der KI (Stufe
 //        ab 1 oder „giftig“) unter demselben Binomen oder Namen, bleibt sie daneben stehen — sonst verschwaende die einzige Warnung.
+//        A0 (Lese-Pruefung #382): auch eine Warnung als TEXT (warning, lookalike — keine exakte Entwarnung) — _gsEigeneArtWarnt.
 //   N4 · Loest ein Eintrag der Liste eine eigene Art ab, zeigt `_gsArtUmleitung` von ihrer Kennung auf ihn: ein Favorit und ein
 //        Eintrag in einer Sammlung fuehren dorthin statt zu „Art nicht gefunden“. Gerechnet bei jedem Lauf, nichts gespeichert.
 //   K4 · Die Woerterbuecher haben keinen Prototyp: ein Name „constructor“ oder „__proto__“ ist ein Name, kein Treffer.
 var _gsEigeneArtenSig = null, _gsEigeneArtenDbN = -1;
 window._gsArtUmleitung = Object.create(null);
+// A0 · N3 (Lese-Pruefung #382, 08.12.2026): wann WARNT eine eigene Art (oder der Beleg eines Scans)? EINE Regel fuer den Lader
+// (nimm) und fuer _gsArtSchonDa: eine Stufe ab 1, „giftig“ — oder eine Warnung als Text (warning, lookalike), die keine exakte
+// Entwarnung ist (gsWarnungLeer; nie _gsWarnungEcht auf Fremdtext: das ist die Regel fuer die Felder der Liste). Bis hier fiel
+// eine Text-Warnung der KI (Stufe 0 oder ohne) weg, sobald eine Community-Art dasselbe Binomen trug — derselbe Massstab wie R2.
+function _gsEigeneArtWarnt(a) {
+  if (!a) return false;
+  if ((typeof a.tox === 'number' && a.tox >= 1) || a.toxic === true) return true;
+  var leer = (typeof window.gsWarnungLeer === 'function') ? window.gsWarnungLeer : function (w) { return !String(w == null ? '' : w).trim(); };
+  return !leer(a.warning) || !leer(a.lookalike);
+}
+window._gsEigeneArtWarnt = _gsEigeneArtWarnt;
 function gsEigeneArtenLaden(anlass, opts) {
   var erg = { anlass: anlass || '', geladen: 0, entfernt: 0, doppelt: 0, verworfen: 0, fremd: 0, zugeordnet: 0, sitzung: 0,
     warnung: 0, unveraendert: false, grund: '' };
@@ -26697,7 +26710,7 @@ function gsEigeneArtenLaden(anlass, opts) {
         var da = (binom && latEigen[k]) || (n && nameEigen[n]) || null;   // dieselbe Art zweimal in den eigenen Ablagen
         if (!da) {
           da = (binom && latDa[k]) || (n && nameDa[n]) || null;
-          if (da && da._community && ((typeof a.tox === 'number' && a.tox >= 1) || a.toxic === true)) { erg.warnung++; da = null; }   // N3
+          if (da && da._community && _gsEigeneArtWarnt(a)) { erg.warnung++; da = null; }   // N3, A0: auch eine Warnung als Text
         }
         if (da) {
           erg.doppelt++;
@@ -37248,10 +37261,11 @@ async function gsAutoEnrichNewSpecies(r){
 
 // Gibt es die Art schon in der Artenliste? Dieselbe Regel wie der Lader (gsEigeneArtenLaden): Binomen (_gsNormLat, mit Leerzeichen)
 // oder Name; eine Community-Art (ohne Giftstufe) zaehlt nicht, wenn die neue Art warnt (Nachlese N3). Lesefund F5 der dritten Linse.
+// A0: „warnt“ ist dieselbe Regel wie im Lader (_gsEigeneArtWarnt) — auch eine Warnung als Text.
 function _gsArtSchonDa(a) {
   if (!a || typeof DB === 'undefined' || !Array.isArray(DB)) return null;
   var k = (typeof _gsNormLat === 'function') ? _gsNormLat(a.lat || '') : '', n = String(a.name || '').toLowerCase().trim();
-  var binom = !!(k && k.indexOf(' ') > 0), warnt = (typeof a.tox === 'number' && a.tox >= 1) || a.toxic === true;
+  var binom = !!(k && k.indexOf(' ') > 0), warnt = _gsEigeneArtWarnt(a);
   for (var i = 0; i < DB.length; i++) {
     var s = DB[i];
     if (!s) continue;
@@ -40251,11 +40265,26 @@ function setFilter(f, el) { gsSucheMitFilter(f); }
 // ══ DETAIL-CHAT: KI über bestimmte Art befragen ═════════════
 // Nachlese N1: die Giftstufe im Kontext des Scan-Chats. Ohne Stufe (eine eigene Art, eine Community-Art) heisst es
 // „nicht geprueft“ — nie „0/5“; „essbar“ steht nur da, wenn es eine Angabe gibt (vorher „Essbar: undefined“).
+// A0 · N1 (Lese-Pruefung #382, 08.12.2026): der Chat bekommt, was die Karte zeigt — nicht das Rohfeld der KI. Eine Entwarnung
+// (Stufe 0, „essbar“) gilt nur, wenn die Artenliste die Art geprueft kennt (_gsListeZumEssen, dieselbe Regel wie die Karte); eine
+// Warnung der KI (ab Stufe 1, „nicht essbar“) bleibt stehen, als Angabe der KI: das Feld der KI darf die Antwort vorsichtiger
+// machen, nie nachgiebiger. Bis hier ging „Essbar: true“ einer Art ohne Eintrag in den System-Prompt, waehrend die Karte
+// „❔ Essbar nicht geprueft“ sagte.
 function _gsScanChatGift(r) {
   var t = r ? r.toxicity : null;
   var n = (typeof t === 'number' && isFinite(t)) ? t : ((typeof t === 'string' && /^\s*[0-5]\s*$/.test(t)) ? Number(t) : null);
-  var txt = (n != null && n >= 0 && n <= 5) ? 'Toxizität: ' + n + '/5' : 'Giftstufe: nicht geprüft';
-  if (r && typeof r.edible === 'boolean') txt += ', Essbar: ' + r.edible;
+  if (n != null && !(n >= 0 && n <= 5)) n = null;
+  var ze = null;
+  try { ze = (r && typeof _gsListeZumEssen === 'function') ? _gsListeZumEssen(r) : null; } catch (_) { ze = null; }
+  var geprueft = !!(ze && ze.zustand && ze.zustand !== 'nicht_pruefbar');
+  // die vorsichtigere Stufe gewinnt (dieselbe Regel wie das Pruefwerk) — eine Stufe der Liste senkt nie die der KI
+  if (geprueft && ze.art && typeof ze.art.tox === 'number' && isFinite(ze.art.tox)) n = (n == null) ? ze.art.tox : Math.max(n, ze.art.tox);
+  var txt;
+  if (geprueft && n != null) txt = 'Toxizität: ' + n + '/5';
+  else if (n != null && n >= 1) txt = 'Toxizität: ' + n + '/5 (Angabe der KI, nicht geprüft)';
+  else txt = 'Giftstufe und Essbarkeit nicht geprüft';
+  if (geprueft) txt += ', Essbar: ' + (ze.zustand === 'essbar' ? 'ja' : (ze.zustand === 'bedingt' ? 'nur bedingt (leicht giftig)' : 'nein'));
+  else if (r && r.edible === false) txt += ', Essbar: nein (Angabe der KI)';
   return txt;
 }
 window._gsScanChatGift = _gsScanChatGift;
@@ -41743,6 +41772,9 @@ function openDetail(id){
   // vorliegt neutral „Noch nicht geprüft" zeigen; liegt eine KI-Tox-Schätzung vor, diese SICHTBAR lassen (eine
   // giftige Art soll gewarnt sein) — die Essbarkeit wird aber nie als grün „Essbar" gezeigt (Edit unten).
   if (_unv && typeof sp.tox !== 'number') t = { sym:'❔', label:'Noch nicht geprüft', color:'#8a7600' };
+  // A0 · N5 (Lese-Pruefung #382): „giftig“ ohne Stufe stand nur unter „Belege“ und im Filter — oben „❔ Noch nicht geprueft“ (eine
+  // Art der Liste ohne Stufe zeigte sogar „Ungiftig“, toxInfo(null)). Eine Warnung steht oben, auch ohne Zahl.
+  if (sp.toxic === true && typeof sp.tox !== 'number') t = { sym: TOX[3].sym, label: _gsSatz('Giftig (Stufe unbekannt)'), color: TOX[3].color, bg: TOX[3].bg, voll: TOX[3].voll };
   var unvBox = _unv ? ('<div style="background:var(--bg-yellow-soft);border:2px solid #ffe082;border-radius:var(--r-md);padding:10px 14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px;">' +
     '<span style="font-size:var(--fs-xl);flex-shrink:0;">⚠️</span><div>' +
     '<div style="font-size:var(--fs-md);font-weight:800;color:var(--c-warn-d);margin-bottom:2px;">KI-Einschätzung · nicht fachlich geprüft</div>' +
