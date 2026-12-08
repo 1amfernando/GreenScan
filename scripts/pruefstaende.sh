@@ -113,6 +113,7 @@ if [ "$SCHNELL" != "schnell" ]; then
   run sensor       node scripts/sensor_check.js
   run stimme      node scripts/stimme_check.js
   run stimme_browser node scripts/stimme_browser_check.js
+  run stimme_dialog node scripts/stimme_dialog_check.js
 fi
 echo "##### FERTIG — $N Pruefstaende · rot: $ROT · nicht pruefbar: $WARN"
 [ "$ROT" = 0 ]

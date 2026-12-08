@@ -46,6 +46,7 @@ Siebzehn der Playwright-Pruefstaende teilen die Beispieldaten in
 | `sensor_check` | funktioniert das Messwerte-Dashboard, bevor es ein Geraet gibt? (seit v32.48) |
 | `stimme_check` | spricht die Pflanze, was ihre Messwerte hergeben? Reine Rechnung der Zustaende und Saetze aus index.html (erste Scheibe Pflanzen-Stimme) |
 | `stimme_browser_check` | dasselbe im Browser: Wasser-Satz, keine Wiederholung ohne Zustandswechsel, Schnellfrage, ohne Sensor ehrlich, Knopf im Tagebuch |
+| `stimme_dialog_check` | der Dialog der Pflanzen-Stimme im Browser: Oeffnen, feindlicher Name als Text, Kontrast hell und dunkel, Antippflaechen 412 und 320 px, Escape und Zurueck |
 | `ingest_check` | rechnet der Empfaenger device-ingest, was der Vertrag verspricht? (seit 05.09.2026, ohne Deno) |
 | `sensor_push_check` | wird aus einem Sensor-Alarm ein Push, und nur einer? (seit 06.09.2026, ohne Deno) |
 | `naht_check` | passen App, Empfaenger, Cron und Pusher zusammen? Spalten und Schluessel ueber die Naht (seit 06.09.2026). **Seit v33.41 mit einer SQL-Haelfte** (lokales Postgres, GS_PG_URL): die Sicht `v_plant_tasks_due` liest BEIDE Pflanzenlisten, und jede Sicht-Migration laesst sich WIRKLICH anwenden (DROP + CREATE; `CREATE OR REPLACE VIEW` darf Spalten nur anhaengen). Ohne Postgres „nicht pruefbar" (Exit 2), nie gruen; seit v33.52 die Freundschafts-Naht: Knopf nur fuer den Empfaenger, und die Policy erlaubt es nur ihm (Live-Stand im lokalen Postgres nachgespielt, Reproduktion, Migration zweimal, Gegenprobe) |

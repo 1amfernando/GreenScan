@@ -27724,7 +27724,7 @@ window.gsDismissOverlay = gsDismissOverlay;
 var GS_DISMISSIBLE_OVERLAYS = [
   'achievements-modal','gs-confirm-modal','gs-prompt-modal','gs-gallery-overlay',
   'gs-gal-species-ov','modal-mushroom-lookalikes','gs-scan-tips-modal',
-  'modal-shot-preview','gs-loc-pick','plant-diary-modal','verify-post-modal',
+  'modal-shot-preview','gs-loc-pick','plant-diary-modal','plant-stimme-modal','verify-post-modal',
   'gs-conn-test-modal','modal-plan-3dcad','photo-timeline-modal','voice-mode-modal',
   'modal-saved-plans','modal-agent','gs-global-key-admin','gs-conn-detail',
   'gs-storage-modal','gs-univ-modal','gs-export-modal','gs-wx-overlay',
@@ -42494,7 +42494,7 @@ function gsPflanzenStimmeOeffnen(pid) {
   }
   var m = document.createElement('div');
   m.id = 'plant-stimme-modal';
-  m.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;';
+  m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;';
   m.innerHTML = '<div style="background:var(--card);border-radius:var(--r-xl) var(--r-xl) 0 0;width:100%;max-width:520px;max-height:85vh;display:flex;flex-direction:column;">' +
     '<div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">' +
       '<div style="font-size:var(--fs-lg);font-weight:800;color:var(--text);">🗣️ ' + escHtml(p.name || '') + '</div>' +
