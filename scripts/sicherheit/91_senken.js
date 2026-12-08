@@ -34,6 +34,9 @@ module.exports = [
         const detName = mc ? (mc.textContent || '').indexOf("Zz Scankraut d'Or") >= 0 : false;
         try { closeModal('detail-modal'); } catch (_) {}
         doSearch(''); await new Promise(res => setTimeout(res, 200));
+        // S2 (08.12.2026): die Artenliste liest eigene Arten aus dem Speicher — der Fall raeumt BEIDES, sonst holt der naechste
+        // Ladelauf (gsEigeneArtenLaden) die Probe-Art in einen spaeteren Fall zurueck.
+        try { localStorage.removeItem('gs_confirmed_species'); } catch (_) {}
         DB.splice(vorher, DB.length - vorher); window._gsSearchIdx = null;
         return { namen: neu.map(s => s.name), gespeichert: gesp.map(s => s.name), felder, tox: gut.tox, edible: gut.edible, unv: gut._unverified, cat: gut.cat,
           listeNamen, listeImgs, detImgs, detName };
@@ -77,6 +80,7 @@ module.exports = [
         const mc = document.getElementById('modal-content');
         const detImgs = mc ? mc.querySelectorAll('img[src="x"]').length : -1;
         try { closeModal('detail-modal'); } catch (_) {}
+        try { localStorage.removeItem('gs_user_species_db'); } catch (_) {}   // S2: Speicher UND Liste (siehe oben)
         DB.splice(vorher, DB.length - vorher); window._gsSearchIdx = null;
         return { namen: neu.map(s => s.name), emoji: gut.emoji, tox: gut.tox, unv: gut._unverified, onclick: 'onclick' in gut, bookRef: 'bookRef' in gut,
           lightMin: gut.lightMin, felder: Object.keys(gut).filter(k => /[<>]/.test(String(gut[k]))), menuImgs, menuText, detImgs };

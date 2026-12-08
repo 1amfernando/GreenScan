@@ -30,6 +30,39 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.79', date: '24.11.2026',
+      headline: 'Lina warnt bei giftigen Pflanzen zuverlässiger — auch in der Mehrzahl und bei all deinen Pflanzen',
+      summary: 'Lina 11 neu. Die Gift-Gegenprobe behält alles, was sie bisher erkannt hat, und liest dazu Namen, wie Sätze sie schreiben: Mehrzahl, Fälle, „…blätter“ und „…beeren“ (zum Beispiel „Tollkirschen kannst du essen.“ oder „Oleanderblätter“). Sie prüft alle eigenen Pflanzen einer Frage, vorher nur zwei, und „Lilli auch.“ nach einer Zusage. Still bleibt sie nur in zwei engen Fällen: bei Pflegesätzen wie „Du kannst Lilli bedenkenlos umtopfen.“ und bei Gegensätzen, in denen eine andere Art essbar und diese giftig genannt wird. Gemessen über alle Namen der Artenliste: Was bisher warnte, warnt weiter. Ein eben notierter Schädling ist sofort bei Lina.',
+      user_summary: 'Lina warnt bei giftigen Pflanzen zuverlässiger — und nicht mehr bei Pflegetipps.',
+      user_items: [
+        {emoji:'🌿', bold:'Lina warnt, wo es zählt:', text:' auch bei „Tollkirschen“ oder „Oleanderblättern“ und bei allen deinen Pflanzen in einer Frage.'},
+        {emoji:'✂️', bold:'Pflegetipps ohne Fehlalarm:', text:' „Du kannst sie bedenkenlos umtopfen“ ist kein Essenstipp mehr.'},
+        {emoji:'🐛', bold:'Schädling notiert:', text:' Lina weiss es sofort, nicht erst nach einem Neustart.'},
+      ]
+  },
+  {
+    v: 'v33.78', date: '24.11.2026',
+      headline: 'Pilz-Vergleich: die gefährlichsten Doppelgänger zuerst — und wenn Angaben fehlen, steht es da',
+      summary: 'Scanner 14. Der Bildvergleich im Pilz-Scanner zeigt die Doppelgänger zuerst nach ihrer Gefahr laut Register (tödlich, giftig, unbekannt), dann nach dem Verwechslungs-Risiko; je Art zählt ihr höchstes Risiko. Vorher fielen bei sechs Paaren beide Knollenblätterpilze heraus, still gekürzt auf drei. Was nicht ins Fenster passt, wird genannt („N weitere Doppelgänger stehen nur in der Warnbox“). Kam zu einem Doppelgänger keine Angabe aus dem Register, sagt die Warnbox es mit Zahl, und im Vergleich steht „Essbarkeit nicht geladen“.',
+      user_summary: 'Im Pilz-Vergleich stehen die gefährlichsten Doppelgänger vorne — und fehlen Angaben, sagt die App es.',
+      user_items: [
+        {emoji:'☠️', bold:'Die gefährlichsten zuerst:', text:' tödliche und giftige Doppelgänger stehen im Bildvergleich vorne, auch wenn sie seltener verwechselt werden.'},
+        {emoji:'➕', bold:'Nichts still weggelassen:', text:' passen nicht alle Doppelgänger ins Fenster, steht dort, wie viele noch in der Warnbox stehen.'},
+        {emoji:'❓', bold:'Angaben fehlen?', text:' antwortet das Pilz-Register nicht, steht ein Hinweis in der Warnbox, und der Doppelgänger trägt „Essbarkeit nicht geladen“.'},
+      ]
+  },
+  {
+    v: 'v33.77', date: '24.11.2026',
+      headline: 'Ein Register für alles, was zwischen deinen Geräten reist',
+      summary: 'Dritte Scheibe aus „Speicher, Abgleich, Verdrahtung“. Jeder Schlüssel des Gerätespeichers, der im Abgleich zwischen zwei Geräten reist, steht jetzt genau einmal in einem Register (51 Einträge): in welcher Cloud-Zeile er reist, welche Regel zwischen zwei Geräten gilt, ob er beim Abmelden geht oder bleibt, und sein Deckel. Zwei bisher von Hand gepflegte Listen lesen daraus. Beim Eintragen fielen zwei Lücken auf: die Filterwahl des Kalenders sowie Geräte und Sensor-Regeln lagen im Cloud-Backup und kamen beim Wiederherstellen nie zurück. Am Abgleich selbst ändert sich sonst nichts; ein neuer Prüfstandsfall hält Hinweg, Rückweg, Backup und Abmelde-Listen gegen das Register.',
+      user_summary: 'Stellst du deine Daten aus dem Cloud-Backup wieder her, kommen jetzt auch deine Filterwahl im Kalender, deine Geräte und deine Sensor-Regeln zurück. Der Rest ist Vorarbeit unter der Haube, damit beim Gerätewechsel nichts mehr vergessen wird.',
+      user_items: [
+        {emoji:'📅', bold:'Kalender-Filter im Backup:', text:' deine Wahl, was der Kalender zeigt, kam beim Wiederherstellen aus dem Cloud-Backup nicht zurück. Jetzt schon.'},
+        {emoji:'🌡️', bold:'Geräte im Backup:', text:' deine Geräte und Sensor-Regeln lagen im Cloud-Backup, wurden beim Wiederherstellen aber nicht zurückgeholt. Jetzt kommen sie mit — nur dort, wo auf dem Gerät noch nichts steht.'},
+        {emoji:'🧭', bold:'Unter der Haube:', text:' alles, was zwischen deinen Geräten abgeglichen wird, steht an einer Stelle — vergisst jemand einen Teil, fällt es sofort auf, statt erst beim nächsten Gerätewechsel.'}
+      ]
+    },
+  {
     v: 'v33.76', date: '24.11.2026',
       headline: 'Pflanze anlegen auch mit Tippfehlern — und mit der Giftstufe der Art',
       summary: 'Suche 11: die Vorschläge unter „Art / Name“ rechnen wie die Artensuche (Umlaute, Vertipper, Synonyme) und schlagen nur Namen vor — im Fliesstext nennen sich Verwechsler gegenseitig, „maigl“ hätte den Bärlauch vorgeschlagen; „giftig“ fragt wie der Filter an der Art und nennt die Stufe der Skala (58 Einträge mehr gewarnt, keiner weniger).',

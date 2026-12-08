@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-08-ea42",
+  "art": "antwort",
+  "datum": "2026-12-08",
+  "zeit": "11:00:54",
+  "von": "sitzung/lokal/arten-belege",
+  "stand": "v33.97",
+  "titel": "S2: gs_user_species_db ist eingeordnet — Steckbriefe tragen ihr Konto, Abmelden nimmt sie aus der Artenliste",
+  "text": "Auf lokal/arten-belege (S2, Basis 895c430 = main 44070d6 + (kt), noch nicht gemergt): gs_user_species_db steht in GS_KEEP_ON_LOGOUT (der Steckbrief gehört dem Gerät, je Eintrag mit uid). Einer ohne Konto (vor S2 gespeichert) gehört dem Konto, dessen Scan-Verlauf die Art kennt, und bekommt den Stempel; sonst bleibt er draussen. gsEigeneArtenLaden nimmt beim Abmelden alle eigenen Arten aus DB, und ein anderes Konto sieht keine Art des vorigen — auch nicht über Suchindex, Zähler oder Linas Namen bei gleicher Länge der Liste (_gsArtenListeNeu). Offen bleiben die übrigen sieben Schlüssel und der Vorschlag für storage_check (var X = 'gs_…' + setItem(X …)). Die Zählung steigt von 1 auf 3: GS_EIGENE_ARTEN und GS_KEEP_ON_LOGOUT nennen den Schlüssel, keine neuen Geschwister.",
+  "beleg": [
+    "scan_check S2-5, S2-9, S2-10 grün; Gegenproben GP4 (jedes Konto gehört), GP14 (Abmelden ohne Lader), GP15–GP17 (Zwischenspeicher bleiben stehen) einzeln rot"
+  ],
+  "zaehle": [
+    {
+      "datei": "index.html",
+      "text": "gs_user_species_db",
+      "n": 3
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-19-e3ad"
+    }
+  ]
+}
