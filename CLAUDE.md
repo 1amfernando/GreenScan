@@ -2446,6 +2446,69 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > Gemessen gegen main: das Kreuzprodukt en/es/it (Zusage × Einschränkung × Trenner, 5'480 Sätze × 7 giftige Namen) „nur main“ 0; die
 > 34 Orakel-Formen „nur main“ nur bei den zwei Ablehnungen; M1 über alle 2'826 harmlosen Namen 0; Vorlagen in fünf Sprachen über
 > 312 giftige Namen in beiden Richtungen (`sensor_check` „Lina 20“, 35 Gegenproben).
+>
+> **Nachlese zu (kv)** (v33.97, Prüfung des Koordinators zu #366) — drei Lehren, die über Lina hinausgehen:
+> - **Ein Wort, das eine Alternation auf zwei Wegen kennt, kostet 2^n.** „no“ und „no no“ standen in der englischen UND der
+>   spanischen Form von `_gsLinaAblehnRegel`; eine Kette „No and … no and you can eat it.“ prüfte jede Aufteilung, `n = 24` hielt den
+>   Tab 6,5 s fest. Wer zwei Listen in EINE Alternation legt, sucht gemeinsame Wörter — und misst die Laufzeit an einer Kette mit einem
+>   Rest, der nicht passt, gestuft, damit die Gegenprobe rot wird statt zu hängen („Lina 20“ (r)).
+> - **`Object.assign` mit JSON aus fremder Hand setzt über „__proto__“ den Prototyp der Kopie.** `JSON.parse` legt „__proto__“ als
+>   eigene Eigenschaft an, `Object.assign` WEIST sie zu und ruft damit den Setter; `delete x.plantId` löscht danach nur die eigene
+>   Eigenschaft, und die Id der KI kam über den Prototyp an. Felder aus fremder Hand werden Feld für Feld kopiert, ohne „__proto__“,
+>   „constructor“, „prototype“ (dieselbe Klasse wie `_gsNachschlag`, §3.6).
+> - **Eine geschlossene Ablehnungsform darf kein Mengenwort zum Subjekt machen und keine Art offen lassen.** „Nobody can't eat it.“
+>   und „No one can't eat it.“ sind doppelte Verneinungen, also Zusagen. Und eine reine Ablehnung, die eine ANDERE Art nennt („You
+>   can't eat Himbeere.“ auf „Tollkirsche oder Himbeere?“), lässt die giftige der Frage offen — dort entscheidet die Basis, und
+>   schweigt sie, warnt die offene Art selbst (`_gsLinaAblehnungOffen`, seit der Prüfung zu #367). Verglichen wird je Nennung der
+>   Frage und über die Art jedes Namens der Antwort, nicht über zwei verschieden weit gezogene Mengen.
+
+> **Eine Zusage kann im nächsten Satz stehen — aber ein Satz, der eine Art nennt, ist noch keine Frage nach dem Essen** (v33.97, (kt);
+> Hold-out zu (ko)). „Tollkirschen essen? Kein Problem!“ und „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ warnten bei 1 von
+> 312 giftigen Namen: jeder Satz wurde für sich gelesen. Der dritte Durchgang kennt jetzt zwei enge Formen über die Satzgrenze: die
+> Echo-Frage (T1: ein Satz mit „?“ nennt die Art und das Essen, der nächste stimmt zu) und den Rückbezug (T2: ein zustimmender Satz
+> ohne eigene Art beginnt mit „Sie“, „They“, „Ihre Beeren“, „Das Fruchtfleisch“ und erbt die giftigen Arten des nächsten Satzes davor,
+> der eine Art nennt). Beide nur, wenn die Antwort nirgends ablehnt. Zwei Fallen aus dem Bau:
+> 1. **Das Ess-Wort einer Echo-Frage ist ein Verb, kein Wortteil.** Mit dem breiten Ess-Wort zählten „Pilz“ und „Beere“ im NAMEN als
+>    Essen: „Kennst du den Fliegenpilz? Er wächst im Wald.“ warnte bei 35 Pilznamen. T1 nimmt Verzehr- und Kost-Wörter (`KOST_V`).
+> 2. **Ein Rückbezug erbt nicht über eine andere Art hinweg** und nicht in einen Satz, der selbst eine Art nennt: „Die Tollkirsche
+>    wächst am Waldrand. Die Beeren der Heidelbeere kannst du essen.“ bleibt still. Und ein Pflege-Satz („… wachsen hier überall“,
+>    „Sie kannst du bedenkenlos umtopfen.“) erbt nichts.
+> Gemessen: T1/T2 warnen bei 311–312 von 312 giftigen Namen; die zehn Still-Vorlagen bleiben still; die 6 harmlosen Namen, die damals
+> warnten, warnten schon in der Basis bei „Ja, X kannst du essen.“ (seit der Prüfung zu #367 warnt in den T-Formen keiner der 2'826); gegen (kv) `b86a696` „nur (kv)“ 0 in 34 Orakel-Formen, im Garten-Orakel, im
+> Korpus und im Kreuzprodukt (`sensor_check` „Lina 21“, 11 Gegenproben). Seit (kv) M2 hält ein „lieber nicht“ T1/T2 still, auch mit
+> Bedingung („Sie ist essbar. Lieber nicht roh.“) — wie in (kv) und auf main, Brett 5760.
+>
+> **Eine Prüfung über die Satzgrenze kostet je Satz — und sie liest einen Satz so, wie er gemeint ist** (v33.97, Prüfung zu #367;
+> zehn Leser in drei Runden, 0 Regressionen gegen main; `sensor_check` „Lina 21b/21c/21d“; 64 Gegenproben, 62 rot, 2 gleichwertig
+> grün). Fünf Lehren:
+> 1. **Ein teurer Aufruf in einer Schleife über Sätze ist ein Laufzeitfehler, kein Detail.** T2 rief `nenntArtM` (rund 20 ms) für
+>    jeden zustimmenden Satz und suchte ohne Zwischenspeicher bis zum Anfang zurück: 40× „Sie ist essbar.“ kostete 11,6 s, 1'300 kurze
+>    Sätze 34 s (main 20 ms). Jetzt die billigen Prüfungen zuerst und EIN Zwischenspeicher je Satztext für Basis, V- und T-Phase
+>    (T-6, dritte Leserunde): 40× „Sie ist essbar.“ 4 Aufrufe, 20 Pflanzen à 4 Sätze 28 (main 80 und 40). Eine Grenze von drei Sätzen
+>    zurück sparte nichts und liess einen Steckbrief still (T-1); sie ist wieder weg. Der Prüfstand zählt die AUFRUFE von
+>    `_gsArtenTreffer` als harte Grenze; die ms-Grenzen sind nur ein Hang-Detektor (`sensor_check` „Lina 21b“ (z)). **Eine
+>    Zeitgrenze allein wackelt unter Last; eine Zahl von Aufrufen nicht.**
+> 2. **Zwei Mengen, die derselbe Leser verschieden weit zieht, vergleicht man nicht direkt.** RA-4 verglich die Arten der Frage mit
+>    denen der Antwort. Die Frage zog über Familien- und Kurznamen Schwesterarten mit, das Binom der Antwort nicht: 121 von 312
+>    eindeutigen Absagen warnten („Roter Fingerhut?“ → „… Digitalis purpurea.“). Verglichen wird je NENNUNG der Frage
+>    (`_gsLinaGiftGruppen`) und über die Art jedes Namens der Antwort (`_gsLinaNamenArten`). Eine eigene Pflanze der Frage ist
+>    ebenso EINE Nennung, mit allen giftigen Arten, die ihr Latein trifft: „Zimmerding“ (Aconitum napellus) → „No, you can't eat
+>    Aconitum napellus.“ warnte sonst bei 32 von 312 Arten.
+> 3. **Ein Zustimmungswort am Satzanfang ist noch keine Zusage.** „Genau das solltest du lassen.“, „Absolut tabu.“, „Das geht
+>    schief.“: die Abwehr steht danach (`ABWEHR_T`). Die Wörter zwischen Modalverb und „lassen“ sind eine geschlossene Liste — „Die
+>    kannst du zehn Minuten kochen lassen.“ sagt zu. „Warum nicht!“ stimmt zu, obwohl NEIN_V das „nicht“ trifft.
+> 4. **Ein Name im Vergleich ist kein Subjekt, und ein Name nach dem Artikel steht dekliniert.** „Er wird oft mit dem Maiglöckchen
+>    verwechselt. Er ist essbar.“ meint den Bärlauch (`VERGLEICH_T`). „Der Rote Holunder …“ ist der Rote Holunder (`_gsLinaAdjNorm`,
+>    nur in der T-Phase). Ohne die Deklination warnten 23 harmlose Namen mit Adjektiv über ihren kurzen giftigen Teil („Der Scharfe
+>    Hahnenfuss …“). Mit der Hülle aus P8 allein blieben 8 giftige still, weil der harmlose kurze Name („Holunder“) die Nennung beanspruchte.
+> 5. **Eine Ausnahme gegen Fehlalarme öffnet eine stille Bahn — gemessen wird sie gegen den EIGENEN alten Stand, nicht nur gegen main.**
+>    Die dritte Leserunde fand sieben Klassen, die `607c3d6` noch warnte und main nie: ein Steckbrief (T-1), „Sie sind essbar.“ nach
+>    zwei Arten und eine Art in einer Ortsangabe (T-2, `MEHRZAHL_T`, `lageStellen`), „mit“ ohne Vergleich (T-3, `VERGLEICH_SATZ_T`),
+>    eine Zubereitung als Abwehr (T-4, `MEIDE_T`), „Es ist gut essbar.“ (T-5) und ein Giftwort im zustimmenden Satz („Klar, ungiftig!“,
+>    F4) — dazu eine Fehlalarm-Klasse, den Genitiv („Die Blätter des Bärlauchs …“, T-7). Gegen main sind das keine Regressionen, gegen
+>    den alten Stand schon; jede Ausnahme hat jetzt einen Satz, der sie in beiden Richtungen hält.
+> Dazu F5: Lässt eine reine Ablehnung eine giftige Art der Frage offen, warnt die App vor ihr, auch wo die Basis schweigt
+> (`_gsLinaAblehnungOffen`). Im Scan-Chat ist das die gescannte Art, und das ist gewollt.
 
 > **Eine schreibende KI-Aktion ist eine Karte, kein Befehl — und ein `false` heisst nur dann „nichts geschrieben“, wenn nur
 > EIN Schlüssel geschrieben wird** (v33.85, Lina 16 (kp); Paket 1 „Next Level Aktionen“). Lina hakt ab, schreibt in den
