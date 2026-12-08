@@ -3253,7 +3253,9 @@ const FAELLE = [
         if (/^Alocasia/.test(s.lat) && !(s.tox >= 3)) f.push(s.id + ': Alocasia unter Stufe 3');
         if (/Rhododendron|Azalea/i.test(s.lat) && !(s.tox >= 4)) f.push(s.id + ': Azalee unter Stufe 4');
         if (s.tox > 0 && !s.warning) f.push(s.id + ': giftig ohne Warnung');
-        ['care', 'waterFrequency'].forEach((k2) => { if (s[k2] == null || s[k2] === '') f.push(s.id + ': Feld ' + k2 + ' fehlt'); });
+        ['care'].forEach((k2) => { if (s[k2] == null || s[k2] === '') f.push(s.id + ': Feld ' + k2 + ' fehlt'); });
+        // waterFrequency ist optional (Leser/Fernando 02.12.2026: nichts erfinden — eine Giess-Zahl ohne Beleg bleibt leer).
+        if (s.waterFrequency != null && !(Number(s.waterFrequency) > 0)) f.push(s.id + ': waterFrequency ist keine Zahl > 0');
         // Lichtwerte: ALLE drei oder KEINER. Wo es keine belegten Lux-Werte gibt (Orchideen, Farne, Fleischfresser, Aussenpflanzen),
         // bleiben sie leer — die App rechnet dann mit ihrem Rueckfall; eine ungenaue Zahl waere schlechter als keine (Leser-Fund, 02.12.2026).
         const lux = ['lightMin', 'lightOptimal', 'lightMax'].filter((k2) => s[k2] != null && s[k2] !== '').length;
