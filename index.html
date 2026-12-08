@@ -103337,7 +103337,10 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 .gs-toast .gs-toast-body span { display: block; font-size: var(--fs-sm); opacity: .88; font-weight: 500; }
 .gs-toast.success { background: rgba(27, 94, 32, 0.92); }
 .gs-toast.error   { background: rgba(183, 28, 28, 0.92); }
-.gs-toast.warning { background: rgba(191, 86, 0, 0.92); }
+/* Scheibe 5 (CI-Nachlauf zu #370): rgba(191,86,0,.92) trug weisse Schrift nur mit 4,07:1 (auf Weiss gerechnet),
+   die Unterzeile (.88) mit 3,51:1 — nie gemessen, weil contrast_check den Toast der App beim Start abgehaengt hat.
+   Jetzt 5,72:1 bzw. 4,82:1; contrast_check misst jeden Typ gezielt und rechnet ihn auf Weiss nach. */
+.gs-toast.warning { background: rgba(160, 68, 0, 0.95); }
 .gs-toast.info    { background: rgba(13, 71, 161, 0.92); }
 @media (prefers-reduced-motion: reduce) {
   .gs-toast { transition: opacity var(--dur) ease-out; }
@@ -104946,6 +104949,9 @@ if (typeof window.gsGoBack !== 'function') {
     catch(_){ return []; }
   }
 
+  // Scheibe 5: > 0, solange pullAll das Ernte-Log aus der Cloud einspielt — der Haken auf gs_ernte_log
+  // (installHooks) sendet dann nichts zurueck. pullAll laeuft NICHT unter _gsPullSperre.
+  var _ernteAusCloud = 0;
   async function pullAll() {
     if (!loggedIn() || !isOnline()) return;
     setStatus('⬇️ Laden…');
@@ -104966,10 +104972,14 @@ if (typeof window.gsGoBack !== 'function') {
       var h = await supaGet('garden_harvests', 'select=*&order=ts.desc&limit=500');
       if (h && h.data && h.data.length) {
         var remoteLog = h.data.map(function(r){
-          return { id: r.id, ts: r.ts, plant: r.species_name, menge: r.menge, unit: r.unit, garden_id: r.garden_id, emoji: r.emoji, planting_id: r.planting_id };
+          // Scheibe 5: `pflanze` ist das Feld, das das Ernte-Log liest und schreibt (der Abgleich der Anmeldung
+          // bildet so ab); `plant` bleibt daneben fuer aeltere Leser. Die Notiz reist mit, sonst haette sie nur
+          // der andere Abgleich.
+          return { id: r.id, ts: r.ts, pflanze: r.species_name || '', plant: r.species_name, menge: r.menge, unit: r.unit, garden_id: r.garden_id, emoji: r.emoji, planting_id: r.planting_id, notes: r.notes || null };
         });
         var mergedLog = _gsMergeById(_gsReadArr('gs_ernte_log'), remoteLog, 1000);
-        _gsListeEinspielen('gs_ernte_log', mergedLog);
+        _ernteAusCloud++;
+        try { _gsListeEinspielen('gs_ernte_log', mergedLog); } finally { _ernteAusCloud--; }
       }
       // Gardens — v31.05: mergen statt ersetzen (kein ts, Sortierung bleibt wie geliefert).
       var g = await supaGet('gardens', 'select=*&is_archived=eq.false&order=created_at.asc');
@@ -105010,16 +105020,31 @@ if (typeof window.gsGoBack !== 'function') {
     if (!loggedIn() || !id) return;
     enqueue({ action: 'delete', table: 'garden_diary', id: id });
   }
+  // Scheibe 5 (CI-Nachlauf zu #370, Brett eea8): der ZWEITE Ernte-Schreiber neben gsCloudSync harvest_add.
+  // Drei Dinge, alle gemessen (sync_check H15l):
+  //  · der NAME. Das Ernte-Log schreibt `pflanze`; gelesen wurde `plant || species_name || '?'`. Jede von Hand
+  //    gespeicherte Ernte ging deshalb als „?“ hinaus, und der Upsert (merge-duplicates) schrieb das UEBER den
+  //    Namen, den der Hauptweg gerade gesetzt hatte. Live gemessen am 08.12.2026 (nur lesend): 2 von 4 Zeilen
+  //    in garden_harvests heissen „?“. Ohne Namen wird nichts gesendet — ein erfundener Name ist schlechter
+  //    als keiner, und ein „?“ aus der Cloud geht nicht wieder hinauf.
+  //  · die EINHEIT geht durch gsErnteUnitDb wie im Hauptweg („Stück“ verletzt den CHECK der Tabelle).
+  //  · nur Felder, die der Eintrag TRAEGT. Ein `garden_id: null` im Upsert leert die Spalte, die der Hauptweg
+  //    oder ein anderes Geraet gefuellt hat; was der Eintrag nicht kennt, bleibt in der Zeile, wie es ist.
   function pushHarvest(entry) {
-    if (!loggedIn()) return;
+    if (!loggedIn() || !entry || entry.id == null) return;
     var u = uid(); if (!u) return;
-    enqueue({ action: 'upsert', table: 'garden_harvests', row: {
+    var name = entry.pflanze || entry.plant || entry.species_name;
+    if (!name || String(name).trim() === '?') return;
+    var unit = entry.unit || 'kg';
+    try { if (typeof gsErnteUnitDb === 'function') unit = gsErnteUnitDb(unit); } catch(_){}
+    var row = {
       id: entry.id, user_id: u, ts: entry.ts || new Date().toISOString(),
-      species_name: entry.plant || entry.species_name || '?',
-      emoji: entry.emoji || null, menge: entry.menge || 0,
-      unit: entry.unit || 'kg', garden_id: entry.garden_id || null,
-      planting_id: entry.planting_id || null, notes: entry.notes || null
-    }});
+      species_name: String(name), menge: entry.menge || 0, unit: unit
+    };
+    ['emoji', 'garden_id', 'planting_id', 'notes'].forEach(function(k){
+      if (entry[k] != null && entry[k] !== '') row[k] = entry[k];
+    });
+    enqueue({ action: 'upsert', table: 'garden_harvests', row: row });
   }
   function pushGarden(garden) {
     if (!loggedIn()) return;
@@ -105084,11 +105109,26 @@ if (typeof window.gsGoBack !== 'function') {
     var _origSetItem = localStorage.setItem.bind(localStorage);
     if (!localStorage.setItem._gsErnteHook) {
       localStorage.setItem = function(k, v) {
+        // Scheibe 5: gesendet wird nur ein NEUER oberster Eintrag, den die Person gerade angelegt hat.
+        //  · Was ein Abgleich hier hineinschreibt, KOMMT aus der Cloud (pullAll: _ernteAusCloud; der Abgleich
+        //    der Anmeldung und der Takt: _gsSyncPullInProgress). Bis v33.94 ging der oberste Eintrag jedes
+        //    Abgleichs als Upsert zurueck — sechs Schreibvorgaenge in einem Lauf des Prueffalls (20i), und
+        //    bei einer Ernte aus pullAll ohne ihre Notiz.
+        //  · Stand der oberste Eintrag schon im Log (Loeschen eines anderen, Umsortieren), ist nichts neu:
+        //    ein Upsert haette eine Ernte wieder angelegt, die ein anderes Geraet geloescht hat.
+        var _vorher = null;
+        if (k === 'gs_ernte_log') { try { _vorher = localStorage.getItem(k); } catch(_){} }
         var r = _origSetItem(k, v);
         if (k === 'gs_ernte_log') {
           try {
+            if (_ernteAusCloud > 0 || window._gsSyncPullInProgress === true) return r;
             var arr = JSON.parse(v || '[]');
-            if (arr && arr[0]) pushHarvest(arr[0]);
+            var _neu = Array.isArray(arr) ? arr[0] : null;
+            if (!_neu || _neu.id == null) return r;
+            var _alt = [];
+            try { _alt = JSON.parse(_vorher || '[]'); } catch(_){ _alt = []; }
+            if (Array.isArray(_alt) && _alt.some(function(e){ return e && String(e.id) === String(_neu.id); })) return r;
+            pushHarvest(_neu);
           } catch(e){}
         }
         return r;
