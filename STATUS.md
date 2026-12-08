@@ -90,7 +90,8 @@ Glocken-Merker beim Abmelden · Frist 15,5 bzw. 14,5 min; dazu die Basis `b3f4fa
   Die Warn-Fläche `rgba(191,86,0,.92)` trug weisse Schrift mit 4,07:1 (Unterzeile 3,51:1, auf Weiss gerechnet); jetzt
   `rgba(160,68,0,.95)`: 5,72:1 bzw. 4,82:1. Der Prüfstand hängt den Toast nicht mehr ab, blendet Toasts während Tabs und Fenstern per
   Stil aus und misst am Ende jedes Modus jeden Typ gezielt (ohne Typ, success, error, warning, info, warn; einzeilig und mit Unterzeile;
-  gemessen und auf Weiss gerechnet). Kleinste Werte hell 4,79 (gemessen) / 4,83 (gerechnet), dunkel 5,55 / 4,83.
+  gemessen und auf Weiss gerechnet). Kleinster Wert im vollen Lauf: auf Weiss gerechnet 4,82 (warning, beide Modi; ungerundet), gemessen 5,23 hell und 5,61 dunkel —
+  der gemessene Wert hängt vom Hintergrund unter der halbdurchsichtigen Fläche ab, der gerechnete nicht.
 - **Gegenproben** (je in einer Kopie, Baum danach sauber; jede rot am genannten Fall): S1 zweiter Schreiber samt Haken zurück, ohne das
   Verwerfen → (a)(b)(c)(d) · S2 Hauptweg als nacktes INSERT → (e) · S2b `on_conflict` ohne `merge-duplicates` → (e) · S3 `flushQueue`
   verwirft nicht → (f) · S4 „?“ aus der Cloud gewinnt → (g) · S5 `pullAll` ohne `pflanze` → (c) · S6 `pullAll` ohne Notiz → (c) ·
