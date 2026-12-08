@@ -12,14 +12,14 @@ module.exports = [
     name: 'w2 · gsSaveConfirmedScan: ein KI-Name mit Auszeichnung kommt nicht in DB/gs_confirmed_species; ein guter Name kommt mit gesaeuberten Feldern, tox als Zahl, _unverified — Liste, Suche und Detail fuehren nichts aus',
     lauf: async (seite, h) => {
       const r = await seite.evaluate(async ({ B }) => {
-        const vorher = DB.length;
+        const vorIds = new Set(DB.map(s => s && s.id));   // S1: neu nach Id — eigene Arten stehen am Ende (siehe 30_arten_admin k3)
         try { localStorage.removeItem('gs_confirmed_species'); } catch (_) {}
         window.sbFetch = async () => ({ data: [{ id: 1 }], error: null });
         gsSaveConfirmedScan({ name: 'Bosname ' + B, latin: 'Xx yy', confidence: 99 });
         gsSaveConfirmedScan({ name: "Zz Scanprobe d'Or", latin: 'Scanus ' + B, confidence: 99 });   // Latein boese → verworfen
         gsSaveConfirmedScan({ name: "Zz Scankraut d'Or", latin: 'Scanus probus', family: 'Probaceae', category: '<b>x</b>',
           description: 'Beschr ' + B, season: 'Mai ' + B, habitat: 'Wald ' + B, toxicity: B, edible: 'ja', confidence: 99 });
-        const neu = DB.slice(vorher);
+        const neu = DB.filter(s => s && !vorIds.has(s.id));
         const gesp = JSON.parse(localStorage.getItem('gs_confirmed_species') || '[]');
         const gut = neu.find(s => /Scankraut/.test(s.name)) || {};
         const felder = Object.keys(gut).filter(k => /[<>]/.test(String(gut[k])));
@@ -34,7 +34,11 @@ module.exports = [
         const detName = mc ? (mc.textContent || '').indexOf("Zz Scankraut d'Or") >= 0 : false;
         try { closeModal('detail-modal'); } catch (_) {}
         doSearch(''); await new Promise(res => setTimeout(res, 200));
-        DB.splice(vorher, DB.length - vorher); window._gsSearchIdx = null;
+        // S2 (08.12.2026): die Artenliste liest eigene Arten aus dem Speicher — der Fall raeumt BEIDES, sonst holt der naechste
+        // Ladelauf (gsEigeneArtenLaden) die Probe-Art in einen spaeteren Fall zurueck.
+        try { localStorage.removeItem('gs_confirmed_species'); } catch (_) {}
+        for (let i = DB.length - 1; i >= 0; i--) if (DB[i] && !vorIds.has(DB[i].id)) DB.splice(i, 1);
+        window._gsSearchIdx = null;
         return { namen: neu.map(s => s.name), gespeichert: gesp.map(s => s.name), felder, tox: gut.tox, edible: gut.edible, unv: gut._unverified, cat: gut.cat,
           listeNamen, listeImgs, detImgs, detName };
       }, { B: h.BOESE });
@@ -51,21 +55,22 @@ module.exports = [
     },
   },
   {
-    name: 'w2 · gsAutoEnrichNewSpecies: das KI-Profil geht durch dieselbe Regel (Felder-Allowlist, emoji aus der Kategorie, tox 0–5, _unverified) — Menuesuche und Detail fuehren nichts aus',
+    // S1 (08.12.2026): gsAutoEnrichNewSpecies fragt keine KI mehr nach einem Profil — gespeichert wird, was der Scan belegt
+    // (_gsBelegAusScan). Fremd bleibt die SCAN-ANTWORT selbst (auch sie schreibt ein Modell): sie geht durch denselben Eingang.
+    name: 'w2 · gsAutoEnrichNewSpecies: der Beleg aus der Scan-Antwort geht durch dieselbe Regel (Felder-Allowlist, emoji aus der Kategorie, tox 0–5, _unverified) — keine KI, Menuesuche und Detail fuehren nichts aus',
     lauf: async (seite, h) => {
       const r = await seite.evaluate(async ({ B }) => {
-        const vorher = DB.length;
+        const vorIds = new Set(DB.map(s => s && s.id));   // S1: neu nach Id (siehe 30_arten_admin k3)
         try { localStorage.removeItem('gs_user_species_db'); } catch (_) {}
         window.getApiConfig = () => ({ key: 'k', source: 'own' });
         window.sbFetch = async () => ({ data: [], error: null });
-        let antwort = null;
-        window.callAI = async () => JSON.stringify(antwort);
-        antwort = { name: 'Boese ' + B, lat: 'Aa bb', cat: 'pilz' };
-        await gsAutoEnrichNewSpecies({ name: 'Zz Ki Boese', confidence: 90 });
-        antwort = { name: 'Zz Kiprobe', lat: 'Kius probus', fam: 'Kiaceae', cat: 'pilz', emoji: B, desc: 'Text ' + B, season: 'Mai', tox: '9',
-          edible: true, lightMin: '<b>', onclick: 'window.__pwned=9', __proto__x: 1, bookRef: B };
-        await gsAutoEnrichNewSpecies({ name: 'Zz Kiprobe', confidence: 90 });
-        const neu = DB.slice(vorher);
+        let ki = 0;
+        window.callAI = async () => { ki++; return JSON.stringify({ name: 'Zz Kiprobe', desc: 'erfunden ' + B }); };
+        await gsAutoEnrichNewSpecies({ name: 'Boese ' + B, latin: 'Aa bb', category: 'pilz', confidence: 90 });
+        await gsAutoEnrichNewSpecies({ name: 'Zz Kiprobe', latin: 'Kius probus', family: 'Kiaceae', category: 'pilz', emoji: B, description: 'Text ' + B,
+          season: 'Mai', toxicity: '9', edible: true, warning: 'Warnung ' + B, lookalike_warning: B, lightMin: '<b>', onclick: 'window.__pwned=9',
+          bookRef: B, confidence: 90 });
+        const neu = DB.filter(s => s && !vorIds.has(s.id));
         const gut = neu.find(s => s.name === 'Zz Kiprobe') || {};
         // Menuesuche
         const res = document.getElementById('menu-search-results');
@@ -76,21 +81,26 @@ module.exports = [
         if (gut.id) { openDetail(gut.id); await new Promise(x => setTimeout(x, 400)); }
         const mc = document.getElementById('modal-content');
         const detImgs = mc ? mc.querySelectorAll('img[src="x"]').length : -1;
+        const detText = mc ? (mc.textContent || '').indexOf('Zz Kiprobe') >= 0 : false;
         try { closeModal('detail-modal'); } catch (_) {}
-        DB.splice(vorher, DB.length - vorher); window._gsSearchIdx = null;
-        return { namen: neu.map(s => s.name), emoji: gut.emoji, tox: gut.tox, unv: gut._unverified, onclick: 'onclick' in gut, bookRef: 'bookRef' in gut,
-          lightMin: gut.lightMin, felder: Object.keys(gut).filter(k => /[<>]/.test(String(gut[k]))), menuImgs, menuText, detImgs };
+        try { localStorage.removeItem('gs_user_species_db'); } catch (_) {}   // S2: Speicher UND Liste (siehe oben)
+        for (let i = DB.length - 1; i >= 0; i--) if (DB[i] && !vorIds.has(DB[i].id)) DB.splice(i, 1);
+        window._gsSearchIdx = null;
+        return { ki, namen: neu.map(s => s.name), emoji: gut.emoji, tox: gut.tox, unv: gut._unverified, onclick: 'onclick' in gut, bookRef: 'bookRef' in gut,
+          lightMin: gut.lightMin, desc: gut.desc, felder: Object.keys(gut).filter(k => /[<>]/.test(typeof gut[k] === 'object' ? JSON.stringify(gut[k]) : String(gut[k]))),
+          menuImgs, menuText, detImgs, detText };
       }, { B: h.BOESE });
       await h.warte(350);
       const p = await h.pwned();
       if (p !== null) return { ok: false, warum: 'Code lief (__pwned=' + p + ') · ' + JSON.stringify(r) };
+      if (r.ki) return { ok: false, warum: 'die KI wurde ' + r.ki + '× gefragt — der Beleg braucht keine' };
       if (r.namen.length !== 1 || r.namen[0] !== 'Zz Kiprobe') return { ok: false, warum: 'DB-Eintraege: ' + JSON.stringify(r.namen) };
       if (r.emoji !== '🍄') return { ok: false, warum: 'emoji nicht aus der Kategorie: ' + r.emoji };
       if (r.tox !== 5 || r.unv !== true) return { ok: false, warum: 'tox/_unverified: ' + JSON.stringify({ tox: r.tox, unv: r.unv }) };
-      if (r.onclick || r.bookRef || r.lightMin !== undefined) return { ok: false, warum: 'unbekannte/falsch typisierte Felder uebernommen: ' + JSON.stringify(r) };
+      if (r.onclick || r.bookRef || r.lightMin !== undefined || r.desc !== undefined) return { ok: false, warum: 'unbekannte, falsch typisierte oder erfundene Felder uebernommen: ' + JSON.stringify(r) };
       if (r.felder.length) return { ok: false, warum: 'Felder mit < >: ' + r.felder.join(', ') };
-      if (r.menuImgs || !r.menuText || r.detImgs) return { ok: false, warum: 'Anzeige: ' + JSON.stringify(r) };
-      return { ok: true, info: 'Name mit Tag verworfen · emoji 🍄 aus der Kategorie · tox "9"→5 · onclick/bookRef verworfen · Menuesuche zeigt "Zz Kiprobe"' };
+      if (r.menuImgs || !r.menuText || r.detImgs || !r.detText) return { ok: false, warum: 'Anzeige: ' + JSON.stringify(r) };
+      return { ok: true, info: 'keine KI gefragt · Name mit Tag verworfen · emoji 🍄 aus der Kategorie · tox "9"→5 · onclick/bookRef/Beschreibung nicht uebernommen · Menuesuche und Detail zeigen "Zz Kiprobe"' };
     },
   },
   {

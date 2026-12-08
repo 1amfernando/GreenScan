@@ -12,6 +12,256 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-08 (lk) - v33.102: Arten-Daten Bereinigung — 43 Namen ohne Klammerzusatz, ungeprüfte Giess-Zahlen raus
+
+**Auftrag:** wie bei (lj): Fernando (02.12.2026) „…alle andere Pflanzen die man kaufen kann…“; vom Koordinator weitergegeben: „Nichts darf erfunden werden“ (von mir nicht selbst geprüft). Die Regeln der Pakete 5 und 6 (keine `waterFrequency`, Namen ohne Klammer-Binomen) gelten jetzt auch rückwirkend für die Pakete 1–4.
+
+**Gebaut (nur `data/plants.v1.js`, `?v=13`, Prüfsumme in `robust_check`):**
+- `waterFrequency` bei 172 neuen Einträgen (`src:'ergaenzung-2026-12'`, Pakete 1–4) entfernt; die 40 alten Einträge mit der Angabe sind unberührt. In `index.html` wird das Feld nur angezeigt und ist abgesichert.
+- 43 Namen ohne Klammer: die Klammer enthielt das Binomen, die Gattung oder „Gartenhybriden/Hybriden“ (z. B. „Zimmeraralie (Fatsia)“ → „Zimmeraralie“, „Dahlie (Gartenhybriden)“ → „Dahlie“). Das Latein steht im Feld `lat` und bleibt suchbar. **Nicht** gekürzt: HP562 „Drillingsblume (Bougainvillea glabra)“ (der Bestand führt schon eine „Drillingsblume“) und 29 Klammern, die einen Zweitnamen oder ein Synonym tragen.
+- Keine Stufe (`tox`), kein `toxic`/`edible`, keine Id und keine Zahl geändert: Arten 3'351, Einträge 4'552. Keiner der 43 Namen hat Stufe ≥ 3.
+
+**Zählung vorher → nachher:** `waterFrequency` an neuen Einträgen 172 → 0 (gesamt 212 → 40); Klammer-Namen unter den neuen 73 → 30; Raw-Einträge 4557 → 4557.
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach der Bereinigung.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson; welche Klammern ein Synonym und welche ein Binomen sind, ist per Muster (Binomen/Gattung/Hybriden) entschieden, nicht Eintrag für Eintrag gelesen; render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
+### 2026-12-08 (lj) - v33.101: Arten-Daten 6 — 20 neue Zierpflanzen, Zwiebeln und Sukkulenten; Lace Aloe und Bananenkette nachgezogen
+
+**Auftrag:** Fernando (02.12.2026): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Über den Koordinator weitergegeben (von mir nicht selbst geprüft): „Nichts darf erfunden werden“ — was nicht belegt ist, bleibt leer oder steht als „nicht belegt“ da.
+
+**Gebaut:**
+- `data/plants.v1.js`: 20 neue Einträge (HP612–HP634 ohne HP618, HP619, HP631; `src:'ergaenzung-2026-12'`, nie essbar, `toxic` = `tox > 0`, keine Lux-Felder, kein `waterFrequency`, Namen ohne Klammer-Binomen). Stufen 0/1/2 = 6/8/6, keine ≥ 3.
+- **Nicht angelegt (Dubletten und Sorte, Lesefunde des Koordinators):** HP618 Aristaloe aristata (= Bestand HP379 Aloe aristata), HP619 Curio radicans (= Bestand HP405 Senecio radicans), HP631 Tulipa acuminata (Kultursippe 'Cornuta', RHS: misapplied).
+- **Bestandsänderung, nur nach oben:** HP379 tox 0 → 1, toxic true, fam Asphodelaceae, Warnung „Gattung Aloe: Latex mit Anthrachinonen, für diese Art nicht belegt; Haustiere vorsorglich fernhalten“. HP405: fam Asteraceae, Warnung Gattung Curio/Senecio (Pyrrolizidinalkaloide), tox 2 bleibt. **`lat` bleibt bei beiden** (Aloe aristata, Senecio radicans): `gsMatchScanToDb` sucht zuerst über das Latein, und die KI liefert die alten Namen; die heutigen stehen in der `desc` („Heute Aristaloe aristata, früher Aloe aristata.“, „Heute Curio radicans, früher Senecio radicans.“). Ein Latein-Synonym-Index wäre Scanner-Code (Hauptfunktionen).
+- `data/plants.v1.js?v=12`, Prüfsumme in `robust_check`, feste Artenzahl-Texte auf 3'351 / 4'552 (gemessen mit `gsArtenZahlen()`; Raw-DB 4557, nach Dedupe 4552).
+
+**Orakel** (`sensor_check` Lina 20/21): 312 giftige Namen vor und nach dem Paket. Artenzahl vorher 3'331 / 4'532, nachher 3'351 / 4'552.
+
+**Offen:** brett:2026-12-02-d456
+**Nicht geprüft:** keine Fachperson; Giftstufen, Namen und Quellen stammen aus eigenem Wissen und den Suchtreffern der Leser (ASPCA, POWO, RHS, NC State nicht selbst abgerufen); Stapelia (HP621) steht bei tox 1 „nicht belegt“, obwohl ASPCA die Gattung als ungiftig führt — Fernando kann senken; Bestandsanhebungen bei Tulpe (FD1381), Muscari (FD1382–85) und Oxalis triangularis (HP284/HP392) warten auf die Linie Mensch/Haustier; render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
+
+### 2026-12-08 S1 - v33.100: eine gescannte Art wird mit dem gespeichert, was der Scan belegt — kein KI-Steckbrief mehr, die Giftigkeit bleibt „nicht geprüft“
+
+**Auftrag:** Fernando, 08.12.2026: „… dass der Scaner sie identifiziert und sie in der Liste samt allen Informationen abspeichert.
+Nichts darf erfunden werden, es müssen infos sein die zur Art gehören.“ Der Koordinator hat daraus drei Scheiben gemacht; dies ist
+S1, gestapelt auf S2 (`dff6b07`). Auflagen des Koordinators: ein Beleg statt eines KI-Steckbriefs, die Warnung der KI ab Stufe 1
+bleibt sichtbar und wird nie zur Entwarnung; ein Wikipedia-Kurztext nur bei genau diesem Binomen, als Fremdtext, mit Nachweis und
+Link, nur im Arbeitsspeicher, kein neuer Host (belegt mit der CSP-Zeile); ältere KI-Steckbriefe zugeklappt, nichts löschen;
+„Aus meiner Artenliste entfernen“ mit Rückfrage und über den Lader.
+
+**Eingereiht als v33.100** (Koordinator, 08.12.2026): gestapelt auf S2 (`dff6b07`, v33.99, PR #377); Arten-Daten 6 (v33.101) und
+die Bereinigung (v33.102) stapeln danach auf diesem Kopf. Bump von Hand wie bei S2: Eintrag oben, der älteste Inline-Eintrag
+(v33.80) ins Archiv, vier Marker; danach `node scripts/_bump.js --von v33.100 --nach v33.100 --basis
+origin/claude/happy-thompson-24l4uu` für Deckel und Prüfung („passt“). `--von v33.99 --nach v33.100` bricht ab, mit Absicht: die
+Basis trägt v33.99 schon (Sicherung, Schritt 1). Die erste dreistellige Nummer ist nachgesehen: die App vergleicht Versionen nur
+auf Gleichheit (`gs_seen_version`, `_gsWorkerVersion`), `robust_check` „Changelog“ rechnet `Haupt × 1000 + Neben`, und
+`android/build.sh` ebenso (versionCode 33100 nach 33099). Vor dem Einreihen auf den Artendaten von Arten-Daten 6 gemessen
+(`data/plants.v1.js` aus `fea53ca` in einem Wegwerf-Baum): `scan_check` 176/0, S1-4 rechnet „Gattung Allium — 10 Arten, davon
+2 giftig (höchste Stufe 2)“ (auf v33.99: 9 Arten, 1 giftig), `contrast_check` in beiden Modi
+0 Stellen unter AA (das Fenster `artendetail-eigen` je 86 Textstellen). S1-4, S1-6 und das Fenster
+`artendetail-eigen` rechnen ihre Zahlen aus der Liste; S1 bringt kein Orakel mit.
+
+**Gemessen vorher** (S2-Kopf `dff6b07`, v33.99):
+- Bei 75–94 % fragte `gsAutoEnrichNewSpecies` eine KI: „Recherchiere ZUVERLÄSSIG (aus deinem Wissen) die folgende Art und liefere
+  ein VOLLSTÄNDIGES JSON-Profil“ — Beschreibung, Standort, Saison, Verwendung, Heilpflanze, Licht, Boden, Winterhärte, Schutzstatus,
+  Tipps. Das war ein Text aus dem Wissen des Modells, nicht aus dem Foto, und er stand danach wie eine Angabe der Liste da: im
+  Detail unter „📖 Beschreibung“, in der Volltextsuche, in der Sammlung „Heilpflanzen“ (`medicinal`). Ohne erreichbare KI entstand
+  gar kein Eintrag. Die Sätze dazu: „🔬 Recherchiere neue Art …“, „✨ Neue Art zur Datenbank hinzugefügt … mit vollständigem Profil“.
+- Bei ≥ 95 % speicherte `gsSaveConfirmedScan` Beschreibung, Verwendung, Standort und Saison der Scan-Antwort mit — auch das sind
+  Texte, die das Modell schrieb, nicht sah.
+- `_gsWikiBildHolen` holte aus der Antwort von Wikipedia nur das Bild; der Kurztext derselben Antwort fiel weg.
+- Eine eigene Art liess sich nur über „Scan löschen“ im Verlauf entfernen — und nur aus der Ablage der bestätigten Scans.
+
+**Gebaut:**
+- `_gsBelegAusScan(r)`: gespeichert wird, was der Scan belegt — Name, Binomen, Familie, Kategorie, Giftstufe und Warnung der Antwort,
+  Verwechslung, Sicherheit. Beide Schreiber gehen hindurch. `gsAutoEnrichNewSpecies` fragt keine KI mehr (auch ohne KI entsteht der
+  Eintrag; `belegEintrag`, `sourceScan` mit Sicherheit und Namen des Scans). Die Sätze: „📒 … steht in deiner Artenliste — nicht
+  geprüft.“ und im Scan-Ergebnis „In deiner Artenliste gespeichert: … — nicht geprüft. Was sie belegt, zeigt ihr Steckbrief.“
+- `_gsEigeneArt`: was eine KI über die Art SCHRIEB (`GS_KI_TEXTFELDER`: Beschreibung, Standort, Saison, Verwendung, Tipps,
+  Schutzstatus, Winterhärte, Boden, Wasser, Licht, Heilpflanze), wandert in `ki_alt` — auch bei den älteren Steckbriefen, gespeichert
+  bleibt alles. Eine Entwarnung („Keine bekannten Risiken“) wandert mit; eine echte Warnung bleibt oben (`_gsWarnungEcht`).
+- Detail einer eigenen Art: „📒 Belege“ statt „📖 Beschreibung“. (a) der Scan: Tag und Sicherheit; (b) die Gattung in unserer
+  Artenliste, GERECHNET (`_gsGattungInListe`: wie viele Arten, wie viele davon giftig, höchste Stufe — kein Modell), dazu „Über deine
+  Art sagt das nichts Sicheres.“ und „Gattung zeigen“ (`gsBelegGattung` → Suche); (c) der Kurztext von Wikipedia, nur wenn der
+  Artikel GENAU dieses Binomen ist (Titel oder `titles.normalized` gleich; keine Weiterleitung auf einen anderen Titel, keine
+  Begriffsklärung), als Fremdtext (`_gsKbText`, escaped, `lang="en"`, höchstens 1'200 Zeichen) mit „Text: Wikipedia, CC BY-SA 4.0
+  (en)“ und „Artikel öffnen“; jeder andere Zustand ist ein Satz (kein Artikel, anderer Titel, Begriffsklärung, ohne Kurztext, ohne
+  Binomen, nicht erreichbar). Die älteren KI-Angaben stehen zugeklappt darunter („Ältere KI-Angaben (nicht geprüft) zeigen“). Eine
+  Warnung oder Verwechslung der KI beginnt mit „Hinweis der KI · nicht geprüft:“ und bleibt sichtbar. „Eigenes Foto zu dieser Art
+  beitragen“ fällt bei einer eigenen Art weg (ihre Kennung kennt der Server nicht).
+- Wikipedia wird an EINER Stelle gefragt: `_gsWikiHolen(lat)` liest Bild und Kurztext aus derselben Antwort; eine laufende Anfrage
+  wird geteilt (`_wLaufend`). Gemerkt wird nur im Arbeitsspeicher und am Ort von vorher: das Bild in `_wCache`, die Auskunft in
+  `_wMeta[lat].info`, gültig nur, solange `_wCache[lat]` steht; ein Netzfehler wird nicht gemerkt. `_gsWikiBildHolen` ist seine
+  Bild-Sicht mit dem Vertrag von vorher. Gefragt wird erst beim Öffnen des Details (`gsBelegWikiZeigen` aus `openDetail`) — Bild und
+  Text mit EINER Anfrage. Kein neuer Host: `_headers` Zeile 26, `connect-src … https://en.wikipedia.org`; die Datenschutzerklärung
+  nennt Wikipedia schon mit „Kurzbeschreibung und Bild einer Art, wenn du sie öffnest“.
+- „🗑️ Aus meiner Artenliste entfernen“ (`gsEigeneArtEntfernen`): Rückfrage (`kind: 'danger'`), danach die Frage, ob noch dieselbe
+  Person angemeldet ist; aus beiden Ablagen, in der KI-Ablage nur, was dieser Person gehört; die Sitzung vergisst die Art; ein
+  entfernter Scan wird für den Abgleich vorgemerkt (`markDirty('state')`); der Lader zieht Liste und Suche nach; das Detail geht zu.
+  Bei vollem Gerätespeicher sagt der Satz, dass nichts entfernt wurde. Der Scan-Verlauf bleibt.
+- Die Antwort von `user_species` gehört der Person, die gescannt hat: `_gsPersonGewechselt(res)` zuerst (§3.6).
+
+**Prüfstand:** `scan_check` S1-1–S1-8 auf einer eigenen Seite (Wikipedia über `_gsFetch` gestellt, je Binomen eine Antwort): Beleg
+statt Steckbrief (keine KI, auch ohne KI), ≥ 95 %, ältere Steckbriefe (Suche, „Heilpflanzen“, Speicher unverändert), Detail (Scan,
+Gattung mit eigenem Massstab nachgerechnet, Wikipedia-Text als Text, eine Anfrage für Bild und Text, keine in der Trefferliste,
+zugeklappt, Gegenrichtung Löwenzahn), Wikipedia-Zustände (sieben, geteilte Anfrage, Leeren fragt neu), „Gattung zeigen“, Entfernen
+(Abbrechen, Kontowechsel während der Rückfrage, voller Speicher, fremdes Konto, `markDirty`, Suche, Verlauf) und der Quelltext. V5 (b)
+verlangt keinen KI-Aufruf mehr: die Art mit 75–94 % entsteht seit S1 ohne KI (das misst S1-1). `sicherheit_check` w2
+(`91_senken`): der Fall gab `gsAutoEnrichNewSpecies` ein gestelltes KI-Profil — diesen Weg gibt es nicht mehr. Feindlich ist jetzt
+die SCAN-Antwort selbst (Name mit Tag, `toxicity: '9'`, `onclick`, `bookRef`, Emoji und Beschreibung mit Tag), und der Fall verlangt
+zusätzlich, dass keine KI gefragt wird; gegen den S2-Kopf rot („die KI wurde 1× gefragt“). `contrast_check` misst das Detail einer
+eigenen Art (Fenster `artendetail-eigen`): die Beispieldaten haben keine, der Fall legt eine an, stellt die Auskunft von Wikipedia in
+den Zwischenspeicher, klappt die KI-Angaben auf und misst „📒 Belege“, den Kurztext mit Nachweis, den Hinweis der KI und
+„Entfernen“ in beiden Modi (86 Textstellen je Modus im vollen Lauf).
+
+**Gegenproben:** 26, jede einzeln rot (KI wieder gefragt · Texte der Antwort wieder gespeichert, je Schreiber · kein `ki_alt` ·
+Entwarnung bleibt Warnung · Text bei anderem Titel · keine Begriffsklärung · Netzfehler gemerkt · keine geteilte Anfrage · Auskunft
+ohne `_wCache` · Text nicht escaped · ohne Nachweis · Gattung zählt eigene Arten · Öffnen fragt nicht · Bild fragt selbst ·
+Beschreibung statt Belegen · Foto-Beitrag bei eigener Art · KI-Angaben aufgeklappt · „Gattung zeigen“ sucht nicht · ohne Rückfrage
+· ohne Personenfrage · fremdes Konto entfernt · ohne Lader · ohne `markDirty` · voller Speicher übersehen · Cloud-Antwort ohne
+Personenfrage). Jede in einer eigenen Kopie gefahren; die Arbeitsdatei blieb byte-gleich. Dazu zwei: `sicherheit_check` w2 gegen
+den S2-Kopf („die KI wurde 1× gefragt“) und der Kontrast-Fall vor der Farbe des Links (1,33:1 dunkel).
+
+**Gefunden beim Bauen:** die erste Fassung hatte einen zweiten Speicher für die Auskunft von Wikipedia (`_wInfo`) neben `_wCache`.
+Die Bild-Fälle VG1/VG2 leeren `_wCache` und `_wMeta` und stellen danach eine andere Antwort — mit dem zweiten Speicher hätten sie die
+alte bekommen. Gefunden beim Lesen der bestehenden Fälle, bevor sie liefen; die Auskunft liegt jetzt in `_wMeta` und gilt nur mit
+`_wCache` (Gegenprobe G10). Und der neue Kontrast-Fall fand beim ersten Lauf den Link „Artikel öffnen“ unter dem Kurztext: im
+Dunkelmodus Standardblau auf Dunkelgrün, 1,33:1 — jetzt `var(--g-dark)`, hell und dunkel ohne Befund. Ohne den Fall hätte ihn
+nichts gemessen: eine eigene Art kommt in keinem Prüfstand vor, der Farben misst. Und `scan_check` „Selbstabfrage“ wurde auf S1
+rot („1 Einträge finden sich selbst nicht“): ein früherer Fall scannt die erfundene „Zzz Fantasiekraut“ mit 80 % — seit S1 entsteht
+daraus auch ohne KI eine eigene Art, wie in der App, und eine eigene Art findet der Abgleich mit Absicht nicht (S2). Gefunden mit
+einer Zählung je Fall; der Fall zählt jetzt nur Einträge der Liste und nennt die eigenen.
+Dieselbe Klasse in `sicherheit_check`: der volle Lauf war rot (231/3), `91_senken` allein grün (14/0). `10_scan.js` zeigt eine Karte
+„Probe“ mit 80 % — seit S1 entsteht daraus 300 ms später eine eigene Art, und der Speicher reist von Datei zu Datei mit. k3
+(`30_arten_admin`) und die zwei w2-Fälle (`91_senken`) suchten ihre neuen Einträge mit `DB.slice(vorher)`; der Lader hängt eigene
+Arten nach jedem Lauf wieder ans Ende der Liste und verschob die Grenze (k3 räumte danach die falsche Art ab). Jetzt nach Id, und
+`10_scan.js` räumt die Art, die sein Fall anlegt. Nachgestellt mit einem Teillauf (`scan arten senken`): vorher 3 rot, mit beiden
+Reparaturen 0, mit jeder allein ebenfalls 0 (je in einer Kopie).
+
+**Offen:** brett:2026-12-08-4b7b (Frage an Fernando, §2) — die Zeile in `user_species` (Cloud) bleibt beim Entfernen: die App kennt keinen Weg, sie zu löschen, und liest sie
+nirgends; in der Momentaufnahme der Policies vom 10.11. (`scripts/rls/live_policies.json`) steht für `user_species` keine Policy,
+die Migrationen nennen INSERT und SELECT, kein DELETE. Ob sie mitgehen soll, entscheidet Fernando (Datenbank). Ob „Scan löschen“
+auch den KI-Steckbrief derselben Art nehmen soll (S2), ist weiter offen. S3 (Bilder in Listen) wartet auf Fernando.
+**Nicht geprüft:** das echte Wikipedia (von hier gesperrt, `CONNECT … 403`) — wie oft der Titel eines Artikels vom Binomen abweicht
+und dann kein Text kommt, ist von hier nicht messbar; ein echtes Telefon; Safari und Firefox.
+
+### 2026-12-08 S2 - v33.99: eine gespeicherte Art kommt nach dem Neuladen wieder in die Artenliste — als „nicht geprüft“, nur für ihr Konto
+
+**Auftrag:** Fernando, 08.12.2026: „… dass der Scaner sie identifiziert und sie in der Liste samt allen Informationen abspeichert …
+Bei arten suchen müssen sie dann auch gefunden werden können.“ Der Koordinator hat daraus drei Scheiben gemacht (S2 → S1 → S3);
+dies ist S2. Leitplanken: kein neuer Host, nichts an `_headers`/`_redirects`/CSP, kein Server, keine Migration; „nicht geprüft“ ist
+ein eigener Zustand, nie tox 0 und nie ein erfundener Wert.
+
+**Eingereiht als v33.99** (Koordinator, 08.12.2026): gestapelt auf Arten-Daten 5 (`d321a17`, v33.98, PR #375), weil p5 vor S2
+fertig war. Der erste Bump einer Scheibe geht von Hand: Eintrag oben, der älteste Inline-Eintrag (v33.79) ins Archiv, vier Marker.
+Danach `node scripts/_bump.js --von v33.99 --nach v33.99 --basis origin/claude/arten-daten-p5` für Deckel und Prüfung („passt“).
+`--von v33.97 --nach v33.99` bricht ab, und zwar mit Absicht: die Basis trägt v33.97 schon (Sicherung, Schritt 1).
+
+**Gemessen vorher** (`895c430` = main `44070d6` + (kt)):
+- Eine Art, die der Scanner speicherte (`gs_confirmed_species` ab 95 %, `gs_user_species_db` als KI-Steckbrief), stand nur bis zum
+  Neuladen in der Artenliste: `DB.push` beim Speichern, beim Start las sie niemand (seit v33.59 bewusst, der Bestand war ungesiebt).
+  Nach dem Neuladen fand die Suche sie nicht mehr.
+- Brett e3ad: `gs_user_species_db` stand in keiner Speicherliste. Die Steckbriefe aus den Scans von A blieben nach dem Abmelden auf
+  dem Gerät und in der laufenden Sitzung in der Artenliste, auch für B.
+- `toxInfo(sp.tox || 0)` in der Trefferliste und beim Eingrenzen machte aus einer Art ohne Giftstufe ein grünes ✅. Alle
+  Einträge der Liste tragen eine Zahl (4'509 nach der Entdopplung der App, 4'514 in der Datei; auf v33.99 4'532 bzw. 4'537);
+  betroffen waren nur Arten ausserhalb der Liste (Community-Arten, eigene Einträge).
+- Das Quiz zog Fragen und falsche Antworten aus der ganzen Liste. Eine Art ohne Zahl ergab „Stufe 0 – Ungiftig“ als richtige
+  Antwort (`correct.tox || 0`), und das Üben zog falsche Antworten mit `DB[Zufall]` ohne jede Prüfung.
+
+**Gebaut:**
+- `gsEigeneArtenLaden(anlass)` lädt beim Start (am Ende des Hauptskripts, nach `gsStore`), nach dem Anmelden
+  (`gsSyncUserDataOnLogin`), nach dem Nachladen der Liste (`gsArtenNachgeladen`) und nach jedem neuen Eintrag. Beim Abmelden
+  (`gsClearUserDataKeys`) nimmt er alle eigenen Arten heraus. Beide Schreiber gehen durch ihn, keiner legt mehr selbst in DB.
+- Jeder Eintrag geht durch `_gsArtEingang` (§3.6). `_gsEigeneArt` setzt `_unverified`, `_eigen` und „nie essbar“. Eine Entwarnung
+  der KI (Stufe 0) wird tox null, eine Warnung ab Stufe 1 bleibt sichtbar (v31.90). Was die KI sagte, steht daneben (`ki_tox`,
+  `ki_essbar`), als Angabe der KI und nie als Wert der Liste.
+- Eigentum: ein KI-Steckbrief trägt sein Konto (`uid`), und `gs_user_species_db` steht in `GS_KEEP_ON_LOGOUT`. Einer ohne Konto (vor
+  S2 gespeichert) gehört dem Konto, dessen Scan-Verlauf die Art kennt, und bekommt den Stempel; sonst bleibt er draussen.
+  `gs_confirmed_species` geht ohnehin beim Abmelden (`GS_SPEICHER`).
+- Keine Dublette: gibt es die Art schon (Binomen oder Name), gilt der Eintrag der Liste; eine Community-Art schlägt eine eigene.
+  Ohne Artenliste gibt es keinen eigenen Eintrag, sonst hiesse `gsArtenStand` „ok“, wo nur die eigenen stehen.
+- `_gsArtenListeNeu` leert jeden Zwischenspeicher, der an der Länge der Liste hängt (13 Merker: Suchindex, zwei Zähler,
+  Anzeige-Memo, Binome, Verwechslungsarten, Schutz-Index, vier Lina-Listen, Latein-Index, Pilz-Gattungen), dazu die Liste hinter
+  „weitere laden“.
+- `_gsToxInfo(sp)`: ohne Giftstufe „❔ Noch nicht geprüft“ in Trefferliste und Eingrenzen; die Karte einer eigenen Art trägt die
+  Marke „❔ nicht geprüft“; die Detailkarte zeigte das schon (v30.66).
+- `_gsQuizArt`: Tagesquiz, Üben (Pool, falsche Antworten, fällige Karten), Quiz-Tab, Quiz-Fenster und Battle nehmen nur Einträge
+  mit geprüfter Giftstufe. Damit fallen auch Community-Arten ohne Stufe heraus, die bisher „Stufe 0“ als richtige Antwort hatten.
+- Lina: die ARTEN-Zeile sagt bei einer eigenen Art „Giftigkeit nicht geprüft (eigener Scan, nicht in der geprüften Liste)“.
+  `_gsLinaGiftGenannt` und die Gift-Gegenprobe sind unberührt.
+- Voller Gerätespeicher: `_gsEigeneArtMerken` hält die neue Art bis zum Neuladen in der Liste, je mit ihrem Konto; der Lader
+  nimmt sie bei jedem Lauf wieder auf. Ohne Anmeldung sagt der Satz jetzt „nicht gespeichert“ statt „gespeichert“.
+- Die Zahlen der Suche zählen eigene Arten mit (auf v33.99 „4'535 Einträge“ bei drei eigenen, `scan_check` S2-1): sie stehen in
+  der Liste und werden gefunden.
+- Löschen im Scan-Verlauf (ein Eintrag oder „Alle Scans löschen“): die Artenliste folgt dem Speicher sofort, das Löschen wird für
+  den Abgleich vorgemerkt (`markDirty('state')`, wie jeder Schreiber eines STATE_KEYS), und die Sitzung vergisst die Art
+  (`_gsEigeneArtVergessen`) — sonst nahm der nächste Lauf eine ungespeicherte wieder auf. Ein KI-Steckbrief derselben Art
+  bleibt (eigene Ablage `gs_user_species_db`); ob „Scan löschen“ auch ihn nimmt, ist offen.
+- Scanner: eine eigene Art steht in der Artenliste und wird gefunden, ist aber kein EINTRAG der Liste (`_gsListenEintrag`). Der
+  Abgleich eines Scans (`gsMatchScanToDb` mit allen vier Wegen, dazu der Latein-Rückfall in `_gsScanArtFinden`) kennt sie nicht.
+  Gemessen vorher: bei 95 % läuft `gsSaveConfirmedScan` VOR dem Speichern des Scans, die Art stand also schon in der Liste, als
+  `gsScanPersistToCloud` fragte. Kein Art-Vorschlag ging hinaus (schon vor S2 in derselben Sitzung, mit S2 in jeder späteren).
+  Dazu zeigte der Verlauf „in DB“, die Karte „📖 Vollständiger Eintrag“ und „📸 Dein Foto zur Art beitragen“ mit einer Kennung,
+  die der Server nicht kennt, und die Wahl einer Alternative übernahm die Felder der eigenen Art als Angaben der Liste.
+- Wiederherstellen aus einer Sicherung (`gsSnapshotRestore`) lädt die eigenen Arten neu — die bestätigten kamen eben zurück.
+
+**Je Stelle, die tox/edible liest** (Bitte des Koordinators — wie „nicht geprüft“ dort aussieht, mit Fall und Gegenprobe):
+
+| Stelle | Eine eigene Art zeigt dort | Fall | Gegenprobe |
+|---|---|---|---|
+| Detail (`openDetail`) | „❔ Noch nicht geprüft“ und den Kasten „KI-Einschätzung · nicht fachlich geprüft“, nie „Ungiftig“ und nie „✅ Essbar“ (`_unverified`, v30.66/v31.90) | S2-3 | GP29: ohne `_unverified` |
+| Suche: Trefferkarte | ❔ „Noch nicht geprüft“ (`_gsToxInfo`) und die Marke „❔ nicht geprüft“ | S2-3, S2-4 | GP18: null wird 0 · GP19: ohne Marke |
+| Suche: Filter „Essbar“ / „Ungiftig“ | nie darin: essbar ist für eine eigene Art immer nein, und der Filter „Ungiftig“ fragt zuerst `_unverified` | S2-3 | GP30: essbar bleibt die Aussage der KI · GP39: „Ungiftig“ ohne `_unverified` |
+| Suche: Filter „Giftig“ | eine Warnung der KI (im Fall Stufe 3) zählt als giftig, und die Karte nennt sie mit „nicht geprüft“; eine Entwarnung zählt nie als giftig | S2-3, S2-4 | GP3: Warnungen werden null |
+| Eingrenzen ohne Netz | ❔ (`_gsToxInfo`) | S2-14 | GP37: Giftstufe roh |
+| Sammlungen | „Essbare“ nie (essbar ist immer nein); „Giftige“ nur mit einer Warnung der KI ab Stufe 4 | S2-14 | GP30: essbar bleibt die Aussage der KI |
+| Quiz und Üben (jede Ziehung aus der Liste) | keine Frage, keine falsche Antwort, keine Übungskarte (`_gsQuizArt`) | S2-6, S2-11 | GP8, GP9, GP10, GP24 |
+| Lina | die ARTEN-Zeile sagt „Giftigkeit nicht geprüft“ | S2-6 | GP7 |
+| Scanner-Ergebnis | kein Eintrag der Liste: Prüfwerk „steht in keiner unserer Arten“, Essen „nicht prüfbar · kein Eintrag“, Alternative ungeprüft, Art-Vorschlag geht hinaus | S2-13 | GP31–GP34: je ein Weg des Abgleichs |
+| Scan-Verlauf | kein „in DB“ | S2-13 | GP31 |
+| Export und Sicherung | die drei CSV-Exporte (Pflanzen, Tagebuch, Messwerte) tragen keine Giftstufe. Die Backup-Datei trägt keine eigene Art (gelesen, `_gsBackupDaten` Version 16 — kein Fall). Die Sicherung in der Cloud trägt die bestätigten Arten; Wiederherstellen geht durch den Lader | S2-14, S2-11 | GP38: Giftstufe roh im Pflanzen-Export · GP35: Wiederherstellen ohne Lader |
+
+**Prüfstand:** `scan_check` S2-1–S2-14, eine eigene Seite mit Steckbriefen VOR dem Laden. Der Stand wird beim DOMContentLoaded
+gelesen, vor dem Anmelde-Abgleich. Geprüft werden Start, Suche (Name, Binomen, Trefferliste) und „nicht geprüft“ (Karte, Detail,
+Filter). Dazu die Warnung ab Stufe 1, Auszeichnung, fremdes Konto, Herrenloses und Altbestand, Quiz und Lina, „ohne Liste“, der
+volle Speicher, das Löschen im Scan-Verlauf, der Scanner (Abgleich, Prüfwerk, Verlauf, Alternative, Art-Vorschlag), Sammlungen,
+Eingrenzen und Export und das Abmelden. Der Kontowechsel läuft bei GLEICHER Länge der Liste und prüft Suchindex, Zähler und drei
+Lina-Listen. Dazu der Quelltext: jeder Längen-Speicher, beide Schreiber, sechs Haken (Anmelden, Abmelden, Nachladen, Wiederherstellen,
+zweimal Löschen) und elf Quiz-Ziehungen. `sicherheit_check`
+91_senken räumt jetzt Speicher UND Liste (sonst holte der nächste Ladelauf die Probe-Art in einen späteren Fall zurück).
+
+**Gegenproben:** 38, jede einzeln rot (Start-Lauf weg · Entwarnung bleibt 0 · Warnungen werden null · jedes Konto gehört · ohne
+Sieb · ohne Dublettensperre · Lina ohne „nicht geprüft“ · `_gsQuizArt` nimmt alles · falsche Antworten im Quiz-Tab und im Üben ·
+ohne Regel 5 · Schreiber und Lader ohne Sitzungsliste · Abmelden und Anmelden ohne Lader · Suchindex, Lina-Namen, Zähler und
+Schutz-Index bleiben stehen · `_gsToxInfo` macht null zu 0 · Karte ohne Marke · Altbestand ohne Stempel · KI-Schreiber am Lader
+vorbei · fällige Übungskarte zu einer eigenen Art · Löschen ohne Lader, ohne `markDirty`, ohne die Sitzung zu vergessen
+· „Alle löschen“ ohne Lader · Detail ohne `_unverified` · essbar bleibt die Aussage der KI · vier Wege des
+Scanner-Abgleichs · Wiederherstellen ohne Lader · Eingrenzen und Pflanzen-Export lesen die Giftstufe roh · Filter „Ungiftig“ ohne
+`_unverified`). Gefunden hat der Quelltext-Fall einen Zwischenspeicher, den das Lesen übersehen
+hatte (`_gsSchutzIndex`). Und der Kontowechsel-Fall war zuerst blind für Linas Namenslisten: er prüft sie jetzt direkt. Der
+Lösch-Fall fand beim ersten Lauf eine Art, die nur in der Sitzung stand (voller Speicher) und „Alle Scans löschen“ überlebte. Und der
+Filter-Teil von S2-3 mass zuerst nichts: er setzte `currentFilter = 'all'`, die App kennt für „alle“ nur `''` und las `'all'`
+als Kategorie — `_gsPassCat` gab für jede Art false. Gefunden hat es GP39, die grün blieb; jetzt mit Gegenrichtung (ein
+geprüfter, essbarer und ungiftiger Eintrag muss durch beide Filter).
+
+**Nachgemessen auf v33.99** (Koordinator: „Nachmessen NACH dem Bump“): auf `ff5bce2`, den Daten von Arten-Daten 5 (4'532
+Einträge). Der Merge von main `2c44e01` (#375) ändert keine Datei. statik 10/0 · austausch 17/0 · robust 38/0 · storage A–E je 0 ·
+data ohne Fehler · i18n 23 ok · sync 26/0 · backup 17/0 · quiz 28/0 (mit SQL) · speicher 30/0 · nutzersicht 17/0 · scan 168/0
+(S2-1: 4'535 Einträge bei drei eigenen) · save 29/0 · offline 49/0 · sensor 86/0 (Lina 15b, 20, 21, 21b–d) · sicherheit 231/0.
+Orakel gegen Arten-Daten 5 (`d321a17`, dieselben Daten), ohne Zeitfelder verglichen: das Gift-Orakel über alle 3'334 Namen in sieben
+Formen, Sprachen, Gegensatz, Vorlagen, Garten und Korpus sind identisch; das Kreuzprodukt (5'480 Fälle × 7 giftige Namen, 38'360
+Zellen) warnt auf beiden 20'734-mal, „nur p5“ 0, „nur Kopf“ 0; reine Ablehnung 0/0, M1 über 3'022 harmlose Namen 0/0.
+
+**Offen:** brett:2026-11-19-e3ad — die übrigen sieben Schlüssel ohne Speicherliste; S1 (Belege statt KI-Text) und S3 (Bilder in
+Listen, wartet auf Fernando) aus demselben Auftrag stehen in `docs/HAUPTFUNKTIONEN.md` (Suche 13).
+**Nicht geprüft:** ein echtes Telefon, ein echter Anmelde-Abgleich mit Server (hier ohne Netz) und wie viele eigene Arten heute auf
+den Geräten liegen. Der Altbestand vor v33.59 wird jetzt gesiebt; was der Eingang verwirft, bleibt im Speicher liegen und wird nicht
+gelöscht.
+
 ### 2026-12-08 (li) - v33.98: Arten-Daten 5 — 23 neue Ziergehölze, Hecken und Kletterer; die Jungfernrebe heisst richtig
 
 **Auftrag:** Fernando (02.12.2026, wörtlich): „Ich will das bei den Pflanzenarten mehr hinzugefügt und gespeichert werden. Schwiegermutterzunge und alle andere Pflanzen die man kaufen kann sollen ebenso zur app hinzugefügt werden.“ Und, weitergegeben vom Koordinator: „Nichts darf erfunden werden, es müssen Infos sein die zur Art gehören.“ Paket 5. Kein Server, keine Migration.
@@ -19501,9 +19751,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.98` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.97) · SW-Cache `gs-v33.98` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.102` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.99) · SW-Cache `gs-v33.102` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'248 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` nach dem Merge mit main `44070d6`, v33.97; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **604 Einträge** — mit dem Parser gezählt (24.11.2026, v33.77); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.72).
+- **Frontend:** `index.html` **107'682 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.100, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **627 Einträge** — mit dem Parser gezählt (08.12.2026, v33.100); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.80).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
@@ -19533,6 +19783,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 | **Budget von `plan-iterate`** | 8000 Ausgabe-Token gegen 10000/14000 beim Erzeuger; ein grösserer Plan wird bei jeder Iteration abgeschnitten (die App sagt es seit der Gesamtprüfung ehrlich). Erst nur lesend die Plangrössen und das Tempo eines echten Aufrufs messen. | brett:2026-11-16-cfcd · (je) |
 | ~~Drei Branches tragen v33.59 — die Reihenfolge steht auf dem Brett~~ **Überholt (24.11.2026):** die Merge-Reihe führt seither die Koordinator-Sitzung; `ccr-dce5a17c-2xzhvi` ist auf `main` nachgezogen (v33.67, v33.68), das Lockfile trägt ESLint (brett:2026-11-11-7a6c geschlossen). Der Text darunter ist der Stand vom 11.11.: | Die Sicherheitsreparatur (`ccr-5e705a36-jveaak`, PR #327), PR #324 (`claude/restore-banner-nur-bei-bedarf`) und `ccr-dce5a17c-2xzhvi` tragen dieselbe Nummer. Die Antwort `2026-11-11-1d9f` (Sitzung `claude/leitstand-kw46`, liegt nur auf deren Branch) nennt als Fernandos Entscheidung: die Sicherheitsreparatur zuerst (behält v33.59), danach #324 als v33.60, dann `ccr-dce5a17c-2xzhvi` als v33.61 — und dass jene Sitzung den Merge und die Schritte aus §30b übernimmt. **Diese Sitzung hat das nur gelesen, nicht von Fernando gehört:** sie mergt nicht und wendet nichts an. Den PR für diesen Branch hat jene Sitzung angelegt (#327, 11.11.2026 14:42 UTC); was hier danach gepusht wird, nimmt er mit. Die Reihe nennt dort inzwischen fünf Plätze (v33.59 #327 · v33.60 #324 · v33.61 `ccr-dce5a17c-2xzhvi` · v33.62 #326 · v33.63 `claude/scan-fotos-signiert`), und `claude/zahlungsweg-nachgemessen-011L7G` trägt ebenfalls schon v33.60 (Frage `2026-11-11-23d2` auf jenem Branch). Ein Merge von `ccr-dce5a17c-2xzhvi` bricht ohne Nacharbeit das Lockfile (brett:2026-11-11-7a6c). Im Text kollidiert mit #324 nur der Kopf von `GS_RELEASES`. Dringlichkeit: der Branch der Reparatur beschreibt Lücken, die live offen sind, bis er gemergt und angewandt ist. | brett:2026-11-11-699a · (je) |
 | **Eine geplante Routine ohne Repo-Zugang ans Repo und ans Brett anschliessen?** | Sie schreibt ihre Übergaben ausserhalb des Repos — ein zweiter Wissenskanal, den keine Sitzung hier sieht. Welche Aufgabe es ist und was ihr fehlt, ging direkt an Fernando (nicht in dieses öffentliche Repo). Im Auftrag der Aufgabe bräuchte es `node scripts/austausch.mjs holen` am Anfang und Einträge am Ende. Nicht verändert. | brett:2026-11-11-669d · (jd) |
+| **Soll „Aus meiner Artenliste entfernen“ auch die Zeile der Art in `user_species` (Cloud) löschen?** (S1) | Seit S1 nimmt der Knopf eine eigene Art aus beiden Ablagen auf dem Gerät; die Zeile, die ein Scan ab 95 % in `user_species` schreibt, bleibt — die App liest sie nirgends und kann sie nicht löschen (laut Repo nur INSERT und SELECT, keine DELETE-Policy). Löschen hiesse: eine Migration. Dazu aus S2: soll „Scan löschen“ im Verlauf auch den älteren KI-Steckbrief derselben Art nehmen? | brett:2026-12-08-4b7b |
 | **Dürfen die 123 Branches `claude/lucid-cerf-*` gelöscht werden, sobald sie gesichtet sind?** | Nie gemergt, ohne PR (07.06.–23.09.2026); `weekly-cleanup.yml` erfasst sie nicht. Sie tragen Reparaturen, von denen niemand weiss, ob `main` sie hat. Löschen ist nicht umkehrbar. | brett:2026-11-11-90db · (jd) |
 | **„Teilen → GreenScan" in der APK auf einem Telefon ansehen** (v33.56) | Hier läuft kein Android. `apk_check` fährt die Rechnung (`Geteilt.java`), die Filter im gebauten Paket und die Seite gegen ein echtes Fach in Java — nicht das Teilen-Menü eines Telefons, nicht, ob eine Galerie oder Cloud-App `ClipData` oder nur `EXTRA_STREAM` schickt, und nicht, ob das Schliessen eines hängenden Stroms den Lesevorgang auf einem Gerät weckt. | `docs/FUER-FERNANDO.md` §28 · (ja) |
 | **„Teilen → GreenScan" auf einem Telefon ansehen** (v33.55) | Hier läuft kein Android, und green-scan.ch ist nicht erreichbar. `offline_check` fährt den echten multipart-POST durch den echten Worker — nicht das Teilen-Menü eines Telefons, nicht, wann Chrome die geänderte `manifest.json` in die installierte App übernimmt (am schnellsten: neu installieren), und nicht, was Cloudflare/Netlify auf `POST /teilen` antworten (der Prüfserver wendet die `_redirects`-Regel an wie der Hoster; ob beide eine 303-Regel auch für POST anwenden, ist von hier aus nicht nachgeprüft). | `docs/FUER-FERNANDO.md` §27 · (iz) |

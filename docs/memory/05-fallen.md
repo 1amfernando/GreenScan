@@ -440,3 +440,33 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   wenn beim Lesen nichts zusammengeführt wird: der Verlust wandert nur hinter das
   Lesen (`sync_check` H11). Und ein Ersatzwert ist kein Messwert: xp 0 aus dem
   ungelesenen Profil galt als Cloud-Stand, die lokale XP wurde doppelt gebucht (H12).
+- **08.12.2026 (Artenliste)** Ein Zwischenspeicher, der nur die LAENGE der Liste fragt,
+  sieht einen Wechsel bei gleicher Laenge nicht: nimmt der Lader beim Kontowechsel vier
+  eigene Arten heraus und legt vier andere hinein, zeigen Suche, Zaehler und Linas Namen
+  die Arten des vorigen Kontos. `_gsArtenListeNeu` leert jeden davon; `scan_check` S2-11
+  sucht sie im Quelltext und fand einen, den das Lesen uebersehen hatte (`_gsSchutzIndex`).
+- **08.12.2026 (Artenliste)** Ein Lader, der bei jedem Lauf alles Eigene herausnimmt und
+  aus dem Speicher neu liest, verliert, was NICHT gespeichert werden konnte — der Satz
+  „steht bis zum Neuladen in der Liste" waere beim naechsten Scan falsch geworden. Was nur
+  im Arbeitsspeicher liegt, braucht eine eigene Liste, die der Lader mitliest
+  (`_gsEigeneArtMerken`, `scan_check` S2-8).
+- **08.12.2026 (Artenliste)** Was in der Liste STEHT, ist nicht unbedingt ein EINTRAG der
+  Liste. Bei 95 % legt `gsSaveConfirmedScan` die Art eine Zeile vor dem Speichern des Scans
+  hinein, und der Abgleich fand sie als Treffer: kein Art-Vorschlag, „in DB“ im Verlauf, ein
+  Foto-Beitrag zu einer Kennung, die der Server nicht kennt. Wer etwas in die Liste legt, das
+  keine Angabe der Liste ist, sucht jeden Leser, der „steht drin“ als „ist belegt“ liest
+  (`_gsListenEintrag`, `scan_check` S2-13).
+- **08.12.2026 (Pruefstand)** `currentFilter = 'all'` ist eine KATEGORIE — „alle“ ist `''`.
+  Ein Filter-Fall mit `'all'` mass nichts (`_gsPassCat` gab fuer jede Art false) und war gruen;
+  gefunden, weil die Gegenprobe gruen blieb. Wer „der Filter nimmt X nicht“ prueft, prueft im
+  selben Fall „der Filter nimmt Y“.
+- **08.12.2026 (Wikipedia, S1, v33.100)** Ein zweiter Speicher fuer dieselbe Antwort neben dem ersten
+  gibt nach dem Leeren des ersten eine ALTE Auskunft weiter. Die erste Fassung merkte den
+  Kurztext in `_wInfo`, das Bild weiter in `_wCache`; die Bild-Faelle leeren `_wCache` und
+  stellen danach eine andere Antwort. Die Auskunft liegt jetzt in `_wMeta[lat].info` und gilt
+  nur, solange `_wCache[lat]` steht (`scan_check` S1-5, Gegenprobe G10). Gefunden beim Lesen
+  der bestehenden Faelle — wer einen Zwischenspeicher teilt, sucht zuerst, wer ihn leert.
+- **08.12.2026 (Artenliste, S1, v33.100)** Ein KI-Steckbrief „aus dem Wissen des Modells“ ist keine
+  Angabe der Art, auch wenn er wie eine aussieht: er stand in Detail, Volltextsuche und
+  „Heilpflanzen“. Gespeichert wird, was der Scan BELEGT (`_gsBelegAusScan`); was eine KI
+  schrieb, steht in `ki_alt` und nur zugeklappt da (`scan_check` S1-1, S1-3).

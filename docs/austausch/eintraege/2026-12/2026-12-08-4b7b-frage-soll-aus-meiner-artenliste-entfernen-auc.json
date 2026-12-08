@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-08-4b7b",
+  "art": "frage",
+  "datum": "2026-12-08",
+  "zeit": "14:03:05",
+  "von": "sitzung/lokal/s1-belege",
+  "stand": "v33.99",
+  "titel": "Soll „Aus meiner Artenliste entfernen“ auch die Zeile der Art in user_species (Cloud) löschen?",
+  "text": "Seit S1 entfernt „🗑️ Aus meiner Artenliste entfernen“ eine eigene Art aus beiden Ablagen auf dem Gerät (gs_confirmed_species und, nur für die eigene Person, gs_user_species_db), die Sitzung vergisst sie, und der Abgleich ist vorgemerkt. Die Zeile, die gsSaveConfirmedScan bei ≥ 95 % in user_species schreibt, bleibt: die App kennt keinen Weg, sie zu löschen, und liest sie nirgends. In der Momentaufnahme der Policies vom 10.11.2026 (scripts/rls/live_policies.json) steht für user_species keine Policy; die Migrationen im Repo nennen INSERT und SELECT, kein DELETE. Dazu, aus S2 offen: soll „Scan löschen“ im Verlauf auch den älteren KI-Steckbrief derselben Art (gs_user_species_db) nehmen? Heute nimmt es nur die Ablage der bestätigten Scans; S1 hat dafür den eigenen Knopf im Detail.",
+  "an": "fernando",
+  "haengt_daran": "Ob eine entfernte Art in der Datenbank liegen bleibt. Ein Löschen braucht eine DELETE-Policy, also eine Migration — das ist ein Eingriff in die Datenbank und deshalb eine Frage, kein Handgriff. Bis dahin sagt der STATUS-Eintrag von S1, dass die Zeile bleibt.",
+  "stichworte": [
+    "user_species",
+    "eigene-art",
+    "entfernen",
+    "cloud",
+    "s1"
+  ]
+}
