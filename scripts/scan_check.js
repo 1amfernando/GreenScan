@@ -1323,7 +1323,8 @@ const FAELLE = [
         if (ra && ra.zustand === 'ok') klagen.push('Prüfwerk beim nächsten Blick: „' + ra.text + '"');
         if (rg && rg.zustand === 'ok') klagen.push('Prüfwerk: „' + rg.text + '"');
         if (/vertretbar/i.test(zeile(r))) klagen.push('die Gegenprobe stimmt dem Verzehr zu — gestützt auf den Eintrag der KI');
-        // (b) nachrecherchierte Art (Sicherheit 75–94): die KI schreibt ein ganzes Profil
+        // (b) Art mit 75–94 %: bis S1 schrieb die KI ein ganzes Profil, seit S1 ist es ein Beleg aus dem Scan (keine KI —
+        // das misst scan_check S1-1). Hier zählt nur: auch dieser Eintrag ist kein Beleg für die nächste Bestimmung.
         let gerufen = 0;
         window.getApiConfig = () => ({ key: 'k' });
         window.callAI = async () => { gerufen++; return JSON.stringify({ name: 'Zzz Anreicherkraut', lat: 'Zzzus auctus', fam: 'Zzzaceae', cat: 'wildpflanze', desc: 'x', edible: true, tox: 0, warning: 'Keine bekannten Risiken', lookalike: 'Keine' }); };
@@ -1331,12 +1332,12 @@ const FAELLE = [
         showScanResult(r2);
         for (let i = 0; i < 40 && !DB.some(s => s && s.name === 'Zzz Anreicherkraut'); i++) await new Promise(res => setTimeout(res, 100));
         const neu2 = DB.filter(s => s && s.name === 'Zzz Anreicherkraut');
-        if (!gerufen || neu2.length !== 1) return { ok: false, warum: 'Aufbau: die Nachrecherche hat keinen Eintrag angelegt (KI gerufen ' + gerufen + '×, Einträge ' + neu2.length + ') — der Fall misst nichts' };
+        if (neu2.length !== 1) return { ok: false, warum: 'Aufbau: die Nachrecherche hat keinen Eintrag angelegt (KI gerufen ' + gerufen + '×, Einträge ' + neu2.length + ') — der Fall misst nichts' };
         const art2 = _gsScanArtFinden(Object.assign({}, r2));
         if (art2 && !art2._nur_ungeprueft) klagen.push('Nachrecherche: der KI-Eintrag ' + kurz(neu2[0]) + ' gilt als Beleg');
         if (/vertretbar/i.test(zeile(r2))) klagen.push('die Gegenprobe stimmt zu — gestützt auf die Nachrecherche der KI');
         if (klagen.length) return { ok: false, warum: klagen.length + ' von 6: ' + klagen.join(' · ') };
-        return { ok: true, info: 'zwei KI-Einträge angelegt (' + kurz(neu[0]) + ', ' + kurz(neu2[0]) + ') — beide zählen nur als „ungeprüft": kein Beleg, keine Zustimmung' };
+        return { ok: true, info: 'zwei Einträge aus Scans angelegt (' + kurz(neu[0]) + ', ' + kurz(neu2[0]) + ') — beide zählen nur als „ungeprüft": kein Beleg, keine Zustimmung' };
       } finally {
         raeumen();
         window.callAI = echtKI; window.getApiConfig = echtCfg;
@@ -2217,9 +2218,13 @@ const FAELLE = [
         .replace(/ö/g, 'o').replace(/ä/g, 'a').replace(/ü/g, 'u').replace(/ß/g, 'ss')
         .replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ');
       const t0 = performance.now();
-      let n = 0, kein = 0, andere = 0, gleich = 0, bsp = '';
+      let n = 0, kein = 0, andere = 0, gleich = 0, bsp = '', eigen = 0;
       DB.forEach(sp => {
         if (!sp || !sp.name) return;
+        // S1 (08.12.2026): eine eigene Art ist kein Eintrag der Liste (S2) — der Abgleich sucht sie mit Absicht nicht. Seit S1
+        // entsteht sie bei einem Scan einer unbekannten Art auch ohne KI, also auch in diesem Lauf (ein früherer Fall scannt
+        // „Zzz Fantasiekraut“ mit 80 %). Gezählt wird sie hier nicht, genannt schon.
+        if (sp._eigen) { eigen++; return; }
         const k = nl(sp.lat); if (!k || k.indexOf(' ') < 0) return;
         n++;
         const h = gsMatchScanToDb(sp.name, sp.lat);
@@ -2231,7 +2236,7 @@ const FAELLE = [
       if (n < 4000) return { ok: false, warum: 'nur ' + n + ' Einträge mit Binomen — der Fall misst nicht, was er behauptet' };
       if (kein) return { ok: false, warum: kein + ' Einträge finden sich selbst nicht (kein Treffer)' };
       if (andere) return { ok: false, warum: andere + ' von ' + n + ' Einträgen landen auf einer ANDEREN Art, z.B. ' + bsp + ' (v32.42: 1\'194)' };
-      return { ok: true, info: n + ' Einträge, alle finden ihre eigene Art · ' + ms + ' ms' };
+      return { ok: true, info: n + ' Einträge, alle finden ihre eigene Art' + (eigen ? ' · ' + eigen + ' eigene Art(en) nicht mitgezählt (kein Eintrag der Liste)' : '') + ' · ' + ms + ' ms' };
     },
   },
   {
@@ -7016,6 +7021,452 @@ const FAELLE = [
       });
       if (!/\ntry \{ if \(typeof gsEigeneArtenLaden === 'function'\) gsEigeneArtenLaden\('start'\); \} catch \(_\) \{\}\n\s*<\/script>/.test(q)) f.push('der Lauf beim Start steht nicht am Ende des Hauptskripts');
       fall(namen[13], f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: gefunden.size + ' Zwischenspeicher gefunden, ' + (gefunden.size - Object.keys(OHNE).length) + ' geleert, ' + Object.keys(OHNE).length + ' mit Grund ausgenommen · zwei Schreiber über den Lader · ' + HAKEN.length + ' Haken · ' + ziehungen + ' Quiz-Ziehungen mit _gsQuizArt' });
+    }
+  }
+  // S1 (08.12.2026) — eine EIGENE Seite: eine gescannte Art wird mit dem gespeichert, was der Scan BELEGT (Tag, Sicherheit, die
+  // Angaben der Antwort zu Giftigkeit und Warnung), nicht mit dem, was eine KI über die Art SCHRIEB. Das Detail zeigt die Belege:
+  // (a) den Scan, (b) die Gattung in der Artenliste — gerechnet —, (c) den Kurztext von Wikipedia, nur bei GENAU diesem Binomen.
+  // Was eine KI früher schrieb, steht zugeklappt daneben; „Aus meiner Artenliste entfernen“ fragt zuerst.
+  {
+    const U = '00000000-0000-4000-8000-000000000001', F = 'ffffffff-0000-4000-8000-00000000000f';
+    let gemeldet = 0;
+    const fall = (name, r) => {
+      extra++; gemeldet++;
+      if (r && r.ok) console.log('  ok   ' + name + (r.info ? '   [' + r.info + ']' : ''));
+      else { kaputt++; console.log('  !!   ' + name + '\n         → ' + ((r && r.warum) || 'unbekannt')); }
+    };
+    const namenS1 = [
+      'S1-1 · Neue Art (75–94 %): ein Beleg aus dem Scan, kein KI-Steckbrief — keine KI gefragt, keine Beschreibung, die Warnung der Antwort bleibt, ehrlicher Satz',
+      'S1-2 · Sicher erkannt (≥ 95 %): gespeichert wird der Beleg — Sicherheit und Name des Scans, keine Beschreibung, keine Verwendung',
+      'S1-3 · Ältere KI-Steckbriefe: was die KI schrieb, ist keine Angabe der Liste (Suche, Filter, Heilpflanze) — es bleibt gespeichert und steht zugeklappt im Detail',
+      'S1-4 · Detail „📒 Belege“: Scan, Gattung (gerechnet), Wikipedia-Text als Text mit Nachweis — eine Anfrage für Bild und Text, erst beim Öffnen',
+      'S1-5 · Wikipedia: Text nur bei genau diesem Binomen — Weiterleitung, Begriffsklärung, kein Artikel, ohne Text, Netzfehler; eine Anfrage je Art, ein Leeren des Bildspeichers fragt neu',
+      'S1-6 · „Gattung zeigen“ öffnet die Suche mit der Gattung — und eine Gattung, die die Liste nicht kennt, sagt das',
+      'S1-7 · „Aus meiner Artenliste entfernen“: Rückfrage, beide Ablagen, ein fremdes Konto bleibt unberührt, Abgleich vorgemerkt, Liste und Suche folgen, voller Speicher sagt es',
+      'S1-8 · Quelltext: der Schreiber fragt keine KI, Wikipedia wird an EINER Stelle gefragt, die Cloud-Antwort gehört der Person, die gescannt hat',
+    ];
+    let p4 = null;
+    try {
+      p4 = await ctx.newPage();
+      p4.on('pageerror', e => errs.push('S1: ' + e.message.split('\n')[0]));
+      await p4.route('**', (rr) => rr.request().url().startsWith('file:') ? rr.continue() : rr.abort());
+      await p4.addInitScript(SEED);
+      await p4.addInitScript(([U, F]) => {
+        const sh = JSON.parse(localStorage.getItem('gs_scan_history') || '[]');
+        sh.push({ name: 'Zzz Belegkraut', latin: 'Allium zzzense', confidence: 97, timestamp: '2026-12-01T09:00:00Z' });
+        localStorage.setItem('gs_scan_history', JSON.stringify(sh));
+        // ein bestätigter Scan von FRÜHER — mit allem, was die KI damals schrieb (auch einer Beschreibung aus fremder Hand)
+        localStorage.setItem('gs_confirmed_species', JSON.stringify([
+          { id: 'SCAN_1765000000000', name: 'Zzz Belegkraut', lat: 'Allium zzzense', fam: 'Amaryllidaceae', cat: 'kraut', tox: 0, edible: true,
+            desc: 'Zzzwurzelduft <img src=x onerror="window.__pwned=1">', uses: 'Würze für Suppen', habitat: 'Feuchter Laubwald', season: 'Frühling',
+            medicinal: true, tips: 'Nur junge Blätter.', warning: 'Keine bekannten Risiken', scannedAt: '2026-12-01T09:00:00Z',
+            sourceScan: { confidence: 97, original_name: 'Zzz Belegkraut' } },
+        ]));
+        localStorage.setItem('gs_user_species_db', JSON.stringify([
+          { id: 'USR_1765000000010', name: 'Zzz Warnkraut', lat: 'Zzzus monitus', tox: 2, toxic: true, edible: false, warning: 'Laut KI reizend.',
+            desc: 'Alter Steckbrief.', lookalike: 'Ähnelt dem Zzz Harmloskraut.', uid: U, enrichedByAI: true },
+          { id: 'USR_1765000000011', name: 'Zzz Belegkraut', lat: 'Allium zzzense', tox: 0, edible: true, desc: 'Steckbrief eines anderen Kontos.', uid: F },
+          { id: 'USR_1765000000012', name: 'Zzz Belegkraut', lat: 'Allium zzzense', tox: 0, edible: true, desc: 'Eigener alter Steckbrief.', uid: U },
+        ]));
+      }, [U, F]);
+      await p4.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
+      await p4.waitForFunction(() => typeof DB !== 'undefined' && Array.isArray(DB) && DB.length > 4000 && DB.some(s => s && s._eigen), null, { timeout: 60000 });
+      await p4.waitForTimeout(5000);
+      await p4.evaluate(() => {
+        document.documentElement.classList.remove('gs-preauth');
+        window.gsRequire = () => true;
+        window.__s1Toasts = [];
+        window.gsToast = (m) => { window.__s1Toasts.push(String((m && m.title) || m)); };
+        window.showProfileToast = (m) => { window.__s1Toasts.push(typeof m === 'string' ? m : String((m && ((m.title || '') + ' ' + (m.body || ''))) || m)); };
+        window.__pwned = 0;
+        // Wikipedia gestellt: je Binomen eine Antwort; gezählt wird jede Anfrage an Wikipedia
+        window.__wikiRufe = [];
+        window.__wikiAntwort = {};
+        const echt = window._gsFetch;
+        window._gsFetch = function (u) {
+          const s = String(u || '');
+          if (!/wikipedia\.org/.test(s)) return echt.apply(this, arguments);
+          window.__wikiRufe.push(s);
+          const name = decodeURIComponent(s.split('/page/summary/')[1] || '');
+          const a = window.__wikiAntwort[name];
+          if (typeof a === 'function') return a();
+          if (a === 'netz') return Promise.reject(new TypeError('Failed to fetch'));
+          if (a === 404) return Promise.resolve(new Response('{}', { status: 404 }));
+          return Promise.resolve(new Response(JSON.stringify(a || {}), { status: 200 }));
+        };
+        const es = window.sbFetch;
+        window.sbFetch = async function (pfad) { if (/fn_species_images/.test(String(pfad))) return { data: [], error: null }; return es.apply(this, arguments); };
+      });
+
+      // S1-1 · 75–94 %: ein Beleg, keine KI
+      fall(namenS1[0], await p4.evaluate(async () => {
+        const f = [];
+        const echtAI = window.callAI, echtKi = window.gsKiVerfuegbar;
+        let rufe = 0;
+        window.callAI = async () => { rufe++; return JSON.stringify({ name: 'Zzz Neukraut', desc: 'erfunden', edible: true, tox: 0 }); };
+        window.gsKiVerfuegbar = () => false;   // der Weg braucht keine KI mehr — er darf nicht an ihr hängen
+        window.__s1Toasts = [];
+        try {
+          await gsAutoEnrichNewSpecies({ name: 'Zzz Neukraut', latin: 'Zzzus novus', family: 'Zzzaceae', category: 'kraut', confidence: 82,
+            toxicity: 0, edible: true, description: 'KI-Text über das Kraut.', uses: 'Tee', habitat: 'Wiese', season: 'Sommer', warning: '' });
+          await gsAutoEnrichNewSpecies({ name: 'Zzz Brennkraut', latin: 'Zzzus urens', category: 'kraut', confidence: 78,
+            toxicity: 3, toxic: true, edible: false, description: 'KI-Text.', warning: 'Laut Antwort giftig — nicht essen.' });
+        } finally { window.callAI = echtAI; window.gsKiVerfuegbar = echtKi; }
+        if (rufe) f.push('die KI wurde ' + rufe + '× gefragt — ein Beleg braucht keine KI');
+        const ab = JSON.parse(localStorage.getItem('gs_user_species_db') || '[]');
+        const n = ab.find(s => s && s.name === 'Zzz Neukraut'), b = ab.find(s => s && s.name === 'Zzz Brennkraut');
+        if (!n || !b) return { ok: false, warum: 'gespeichert: ' + (n ? '' : 'Zzz Neukraut fehlt ') + (b ? '' : 'Zzz Brennkraut fehlt') + ' — der Fall misst nichts' };
+        ['desc', 'uses', 'habitat', 'season', 'enrichedByAI', 'medicinal'].forEach(k => { if (n[k] != null) f.push('gespeichert mit „' + k + '“ = ' + JSON.stringify(n[k])); });
+        if (n.belegEintrag !== true) f.push('ohne belegEintrag');
+        if (n.uid !== '00000000-0000-4000-8000-000000000001') f.push('ohne Konto (uid ' + n.uid + ')');
+        if (!n.sourceScan || n.sourceScan.confidence !== 82 || n.sourceScan.original_name !== 'Zzz Neukraut') f.push('sourceScan ' + JSON.stringify(n.sourceScan));
+        if (b.tox !== 3 || b.warning !== 'Laut Antwort giftig — nicht essen.') f.push('die Warnung der Antwort ging verloren (tox ' + b.tox + ', warning „' + b.warning + '“)');
+        const dn = DB.find(s => s && s._eigen && s.name === 'Zzz Neukraut'), db = DB.find(s => s && s._eigen && s.name === 'Zzz Brennkraut');
+        if (!dn || !db) f.push('nicht in der Artenliste');
+        else {
+          if (dn.tox !== null || dn.edible !== false || dn.desc != null) f.push('in der Liste: tox ' + dn.tox + ', edible ' + dn.edible + ', desc ' + JSON.stringify(dn.desc));
+          if (!dn.beleg || dn.beleg.konfidenz !== 82) f.push('Beleg ohne Sicherheit: ' + JSON.stringify(dn.beleg));
+          if (db.tox !== 3 || !gsIstGiftig(db) || db.warning !== 'Laut Antwort giftig — nicht essen.') f.push('die Warnung steht nicht in der Liste (tox ' + db.tox + ', warning „' + db.warning + '“)');
+        }
+        const t = window.__s1Toasts.join(' | ');
+        if (t.indexOf('📒 Zzz Neukraut steht in deiner Artenliste — nicht geprüft.') < 0) f.push('Satz: „' + t + '“');
+        if (/Recherchier|Neue Art in DB|vollständig/i.test(t)) f.push('ein alter Satz steht noch da: „' + t + '“');
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'KI 0× gefragt (auch ohne KI) · gespeichert ohne Beschreibung, Verwendung, Standort, Saison · Warnung der Antwort bleibt (Stufe 3) · „📒 … nicht geprüft.“' };
+      }));
+
+      // S1-2 · ≥ 95 %
+      fall(namenS1[1], await p4.evaluate(() => {
+        const f = [];
+        gsSaveConfirmedScan({ name: 'Zzz Sicherkraut', latin: 'Zzzus certus', category: 'kraut', confidence: 98, toxicity: 0, edible: true,
+          description: 'KI-Text', uses: 'Salat', habitat: 'Garten', season: 'Herbst' });
+        const ab = JSON.parse(localStorage.getItem('gs_confirmed_species') || '[]');
+        const e = ab.find(s => s && s.name === 'Zzz Sicherkraut');
+        if (!e) return { ok: false, warum: 'nicht gespeichert — der Fall misst nichts' };
+        ['desc', 'uses', 'habitat', 'season'].forEach(k => { if (e[k] != null) f.push('gespeichert mit „' + k + '“ = ' + JSON.stringify(e[k])); });
+        if (e.belegEintrag !== true) f.push('ohne belegEintrag');
+        if (!e.sourceScan || e.sourceScan.confidence !== 98) f.push('sourceScan ' + JSON.stringify(e.sourceScan));
+        const d = DB.find(s => s && s._eigen === 'scan' && s.name === 'Zzz Sicherkraut');
+        if (!d) f.push('nicht in der Artenliste');
+        else {
+          if (d.tox !== null || d.edible !== false) f.push('in der Liste tox ' + d.tox + ', edible ' + d.edible);
+          if (!d.beleg || d.beleg.konfidenz !== 98) f.push('Beleg: ' + JSON.stringify(d.beleg));
+        }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'gespeichert: Name, Binomen, Kategorie, Sicherheit 98 % — ohne Beschreibung, Verwendung, Standort, Saison' };
+      }));
+
+      // S1-3 · ältere KI-Steckbriefe
+      fall(namenS1[2], await p4.evaluate(() => {
+        const f = [];
+        const b = DB.find(s => s && s._eigen && s.name === 'Zzz Belegkraut'), w = DB.find(s => s && s._eigen && s.name === 'Zzz Warnkraut');
+        if (!b || !w) return { ok: false, warum: 'Aufbau: Zzz Belegkraut / Zzz Warnkraut stehen nicht als eigene Arten in der Liste' };
+        ['desc', 'uses', 'habitat', 'season', 'medicinal', 'tips'].forEach(k => { if (b[k] != null && b[k] !== '' && b[k] !== false) f.push('Zzz Belegkraut trägt „' + k + '“ als Angabe der Liste'); });
+        const alt = b.ki_alt || {};
+        ['desc', 'uses', 'habitat', 'season', 'medicinal', 'tips', 'warning'].forEach(k => { if (alt[k] == null) f.push('ki_alt ohne „' + k + '“ — eine KI-Angabe ging verloren'); });
+        if (b.warning) f.push('„Keine bekannten Risiken“ steht weiter als Warnung (' + b.warning + ')');
+        if (w.warning !== 'Laut KI reizend.' || w.tox !== 2) f.push('Zzz Warnkraut: die echte Warnung ging verloren (tox ' + w.tox + ', „' + w.warning + '“)');
+        if (!w.ki_alt || w.ki_alt.desc !== 'Alter Steckbrief.') f.push('Zzz Warnkraut: die alte Beschreibung fehlt in ki_alt');
+        const roh = JSON.parse(localStorage.getItem('gs_confirmed_species') || '[]').find(s => s && s.name === 'Zzz Belegkraut');
+        if (!roh || !roh.desc || !roh.uses) f.push('im Speicher fehlen die alten KI-Felder — gelöscht wird nichts');
+        if (_gsSucheRang('zzzwurzelduft').some(s => s.name === 'Zzz Belegkraut')) f.push('die Suche findet die Art über die Beschreibung der KI');
+        if (_gsSucheRang('feuchter laubwald').some(s => s.name === 'Zzz Belegkraut')) f.push('die Suche findet die Art über den Standort der KI');
+        const sys = (typeof GS_SYSTEM_COLLECTIONS !== 'undefined' ? GS_SYSTEM_COLLECTIONS : []).find(c => c && c.key === 'sys_heil');
+        if (!sys) f.push('Aufbau: die Sammlung „Heilpflanzen“ fehlt');
+        else if (sys.test(b)) f.push('die Sammlung „Heilpflanzen“ nimmt die Art (medicinal der KI)');
+        const kontrolle = DB.find(s => s && !s._eigen && s.medicinal);
+        if (sys && kontrolle && !sys.test(kontrolle)) f.push('Gegenrichtung: „Heilpflanzen“ nimmt ' + kontrolle.name + ' nicht — der Fall misst nichts');
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '7 KI-Felder in ki_alt · Entwarnung keine Warnung · echte Warnung (Stufe 2) bleibt · Speicher unverändert · Suche und „Heilpflanzen“ ohne die KI-Texte' };
+      }));
+
+      // S1-4 · Detail „Belege“
+      fall(namenS1[3], await p4.evaluate(async () => {
+        const f = [];
+        const ID = 'SCAN_1765000000000';
+        _wCache = {}; _wMeta = {}; _spImgCache = {};
+        window.__wikiRufe = [];
+        window.__wikiAntwort['Allium zzzense'] = { type: 'standard', title: 'Allium zzzense', extract: 'Allium zzzense is a perennial herb. <img src=x onerror="window.__pwned=1"> It grows in woods.',
+          thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Allium_zzzense.jpg/320px-Allium_zzzense.jpg' },
+          content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Allium_zzzense' } } };
+        try { switchTab('search'); } catch (_) {}
+        doSearch('Zzz Belegkraut');
+        await new Promise(r => setTimeout(r, 450));
+        if (window.__wikiRufe.length) f.push('die Trefferliste fragt Wikipedia schon (' + window.__wikiRufe.length + '×) — erst das Detail darf fragen');
+        openDetail(ID);
+        await new Promise(r => setTimeout(r, 900));
+        const m = document.getElementById('detail-modal') || document.getElementById('modal-content');
+        const html = m ? m.innerHTML : '', txt = m ? m.textContent.replace(/\s+/g, ' ') : '';
+        if (!m || !txt) return { ok: false, warum: 'die Detailkarte wird nicht gerendert' };
+        if (!/📒 Belege/.test(txt)) f.push('kein Abschnitt „📒 Belege“');
+        if (/📖 Beschreibung/.test(txt)) f.push('die Detailkarte zeigt den Abschnitt „📖 Beschreibung“');
+        if (!/Aus deinem Scan vom .*2026 · 97 % sicher/.test(txt)) f.push('der Scan-Beleg fehlt („Aus deinem Scan vom … · 97 % sicher“)');
+        // (b) die Gattung — mit eigenem Massstab gerechnet (erste zwei Wörter des Binomens, nur Einträge der Liste)
+        const arten = {};
+        DB.forEach(e => {
+          if (!e || e._eigen || e._community || typeof e.lat !== 'string') return;
+          const w = e.lat.trim().split(/\s+/);
+          if (w.length < 2 || w[0].toLowerCase() !== 'allium') return;
+          const k = w[0].toLowerCase() + ' ' + w[1].toLowerCase();
+          const a = _gsArtAnzeige(e) || e;
+          const z = arten[k] || (arten[k] = { gift: false, tox: null });
+          if (a.toxic === true || (typeof a.tox === 'number' && a.tox >= 2)) z.gift = true;
+          if (typeof a.tox === 'number' && (z.tox == null || a.tox > z.tox)) z.tox = a.tox;
+        });
+        const ks = Object.keys(arten), gift = ks.filter(k => arten[k].gift).length;
+        const hoechste = ks.reduce((x, k) => (arten[k].tox != null && (x == null || arten[k].tox > x)) ? arten[k].tox : x, null);
+        if (ks.length < 2) f.push('Aufbau: nur ' + ks.length + ' Allium-Arten in der Liste');
+        const soll = gift ? 'In unserer Artenliste: Gattung Allium — ' + ks.length + ' Arten, davon ' + gift + ' giftig (höchste Stufe ' + hoechste + ').'
+          : 'In unserer Artenliste: Gattung Allium — ' + ks.length + ' Arten, keine davon als giftig geführt.';
+        if (txt.indexOf(soll) < 0) f.push('Gattung: erwartet „' + soll + '“, da steht „' + (txt.match(/In unserer Artenliste:[^.]*\./) || ['nichts'])[0] + '“');
+        if (txt.indexOf('Über deine Art sagt das nichts Sicheres.') < 0) f.push('ohne den Satz „Über deine Art sagt das nichts Sicheres.“');
+        // (c) Wikipedia
+        const wk = document.getElementById('sp-wiki-' + ID);
+        const wt = wk ? wk.textContent.replace(/\s+/g, ' ') : '';
+        if (!wk) f.push('kein Feld für Wikipedia');
+        else {
+          if (wt.indexOf('Allium zzzense is a perennial herb. <img src=x onerror="window.__pwned=1"> It grows in woods.') < 0) f.push('der Kurztext steht nicht als Text da: „' + wt.slice(0, 160) + '“');
+          if (wk.querySelector('img')) f.push('im Kurztext steht ein Bild-Element');
+          if (!wk.querySelector('[lang="en"]')) f.push('der Kurztext trägt kein lang="en"');
+          if (wt.indexOf('Text: Wikipedia, CC BY-SA 4.0') < 0) f.push('ohne Nachweis „Text: Wikipedia, CC BY-SA 4.0“');
+          const a = wk.querySelector('a');
+          if (!a || a.getAttribute('href') !== 'https://en.wikipedia.org/wiki/Allium_zzzense' || !/noopener/.test(a.getAttribute('rel') || '')) f.push('Link zum Artikel: ' + (a ? a.getAttribute('href') + ' rel=' + a.getAttribute('rel') : 'keiner'));
+        }
+        if (window.__pwned) f.push('window.__pwned wurde gesetzt');
+        const rufe = window.__wikiRufe.filter(u => /Allium%20zzzense/.test(u)).length;
+        if (rufe !== 1) f.push(rufe + ' Anfragen an Wikipedia für Bild und Text — eine reicht');
+        // KI-Angaben von früher: zugeklappt, als Text
+        const d = m.querySelector('details.gs-ki-alt');
+        if (!d) f.push('die älteren KI-Angaben fehlen');
+        else {
+          if (d.open) f.push('die älteren KI-Angaben sind aufgeklappt');
+          const st = (d.querySelector('summary') || {}).textContent || '';
+          if (st.trim() !== 'Ältere KI-Angaben (nicht geprüft) zeigen') f.push('Knopf „' + st.trim() + '“');
+          // der Eingang (_gsArtEingang) nimmt < und > aus Texten — gezeigt wird der Rest, als Text
+          if (d.textContent.indexOf('Zzzwurzelduft') < 0 || d.textContent.indexOf('Würze für Suppen') < 0) f.push('die alten KI-Angaben stehen nicht darin: „' + d.textContent.replace(/\s+/g, ' ').slice(0, 160) + '“');
+          if (d.querySelector('img')) f.push('in den alten KI-Angaben steht ein Bild-Element');
+        }
+        const kl = m.cloneNode(true); kl.querySelectorAll('details.gs-ki-alt').forEach(x => x.remove());
+        const ausserhalb = kl.textContent;
+        if (/Zzzwurzelduft|Würze für Suppen/.test(ausserhalb)) f.push('eine KI-Angabe steht ausserhalb der zugeklappten Liste');
+        if (/Eigenes Foto zu dieser Art beitragen/.test(txt)) f.push('„Eigenes Foto zu dieser Art beitragen“ — die Kennung kennt der Server nicht');
+        const knopf = [...m.querySelectorAll('button')].find(x => /Aus meiner Artenliste entfernen/.test(x.textContent));
+        if (!knopf || knopf.getAttribute('onclick') !== "gsEigeneArtEntfernen('" + ID + "')") f.push('Knopf „Aus meiner Artenliste entfernen“: ' + (knopf ? knopf.getAttribute('onclick') : 'fehlt'));
+        try { closeModal('detail-modal'); } catch (_) {}
+        // Gegenrichtung: das Detail einer Art der Liste bleibt, wie es war
+        const lz = DB.find(s => s && !s._eigen && /^Taraxacum officinale$/.test(s.lat || ''));
+        if (!lz) f.push('Aufbau: kein Löwenzahn in der Liste');
+        else {
+          window.__wikiRufe = [];
+          openDetail(lz.id);
+          await new Promise(r => setTimeout(r, 400));
+          const m2 = document.getElementById('detail-modal') || document.getElementById('modal-content');
+          const t2 = m2 ? m2.textContent : '';
+          if (/📒 Belege|Aus meiner Artenliste entfernen/.test(t2)) f.push('Gegenrichtung: das Detail des Löwenzahns zeigt Belege oder „entfernen“');
+          if (!/Eigenes Foto zu dieser Art beitragen/.test(t2)) f.push('Gegenrichtung: beim Löwenzahn fehlt „Eigenes Foto zu dieser Art beitragen“');
+          if (!/📖 Beschreibung/.test(t2)) f.push('Gegenrichtung: beim Löwenzahn fehlt die Beschreibung');
+          try { closeModal('detail-modal'); } catch (_) {}
+        }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Scan · „' + soll + '“ · Wikipedia-Text als Text mit lang="en", Nachweis und Link · 1 Anfrage für Bild und Text, 0 in der Trefferliste · KI-Angaben zugeklappt · Löwenzahn unverändert' };
+      }));
+
+      // S1-5 · Wikipedia-Zustände (_gsWikiHolen, _gsWikiBelegHtml, gsBelegWikiZeigen)
+      fall(namenS1[4], await p4.evaluate(async () => {
+        const f = [];
+        _wCache = {}; _wMeta = {};
+        const A = window.__wikiAntwort;
+        A['Zzzus redirectus'] = { type: 'standard', title: 'Zzzus alius', extract: 'Zzzus alius is another plant.' };
+        A['Zzzus normatus'] = { type: 'standard', title: 'Zzzus_normatus', titles: { normalized: 'Zzzus normatus' }, extract: 'Zzzus normatus is a herb.' };
+        A['Zzzus ambiguus'] = { type: 'disambiguation', title: 'Zzzus ambiguus', extract: 'Zzzus ambiguus may refer to:' };
+        A['Zzzus nullus'] = 404;
+        A['Zzzus fragilis'] = 'netz';
+        A['Zzzus mutus'] = { type: 'standard', title: 'Zzzus mutus', extract: '' };
+        A['Zzzus longus'] = { type: 'standard', title: 'Zzzus longus', extract: ('Lang ' + 'x'.repeat(30) + ' ').repeat(60) };
+        const zustand = async (lat) => { const w = await _gsWikiHolen(lat); return w ? w.zustand : null; };
+        const erwartet = { 'Zzzus redirectus': 'anderer_titel', 'Zzzus normatus': 'text', 'Zzzus ambiguus': 'begriffsklaerung', 'Zzzus nullus': 'kein_artikel',
+          'Zzzus fragilis': 'fehler', 'Zzzus mutus': 'ohne_text', 'Zzzus longus': 'text' };
+        for (const lat of Object.keys(erwartet)) { const z = await zustand(lat); if (z !== erwartet[lat]) f.push(lat + ': ' + z + ' statt ' + erwartet[lat]); }
+        const umg = await _gsWikiHolen('Zzzus redirectus');
+        if (umg.text) f.push('eine Weiterleitung auf einen anderen Titel liefert Text');
+        const satz = (w, n) => { const d = document.createElement('div'); d.innerHTML = _gsWikiBelegHtml(w, n); return d.textContent; };
+        if (satz(umg, 'Zzzus redirectus').indexOf('Wikipedia führt „Zzzus redirectus“ unter „Zzzus alius“') < 0) f.push('Satz zur Weiterleitung: „' + satz(umg, 'Zzzus redirectus') + '“');
+        if (satz(await _gsWikiHolen('Zzzus ambiguus'), 'Zzzus ambiguus').indexOf('nur eine Begriffsklärung') < 0) f.push('Satz zur Begriffsklärung fehlt');
+        if (satz(await _gsWikiHolen('Zzzus nullus'), 'Zzzus nullus').indexOf('keinen Artikel') < 0) f.push('Satz „kein Artikel“ fehlt');
+        if (satz(await _gsWikiHolen('Zzzus mutus'), 'Zzzus mutus').indexOf('keinen Kurztext') < 0) f.push('Satz „ohne Kurztext“ fehlt');
+        if (satz({ zustand: 'fehler' }, 'Zzzus fragilis').indexOf('nicht erreichbar') < 0) f.push('Satz „nicht erreichbar“ fehlt');
+        const lang = await _gsWikiHolen('Zzzus longus');
+        if (!(lang.text.length <= 1202 && / …$/.test(lang.text))) f.push('ein langer Text wird nicht gekürzt (' + lang.text.length + ' Zeichen)');
+        // gemerkt: kein Artikel ja, Netzfehler nein
+        window.__wikiRufe = [];
+        await _gsWikiHolen('Zzzus nullus'); await _gsWikiHolen('Zzzus fragilis');
+        const n404 = window.__wikiRufe.filter(u => /Zzzus%20nullus/.test(u)).length, nNetz = window.__wikiRufe.filter(u => /Zzzus%20fragilis/.test(u)).length;
+        if (n404 !== 0) f.push('„kein Artikel“ wird nicht gemerkt (' + n404 + ' neue Anfrage)');
+        if (nNetz !== 1) f.push('ein Netzfehler wird gemerkt (' + nNetz + ' neue Anfragen statt 1)');
+        // eine Anfrage je Art, auch wenn Bild und Text gleichzeitig fragen
+        // jede Anfrage bekommt ihre Antwort erst NACH der zweiten Frage — und jede bekommt eine (ohne geteilte Anfrage sind es
+        // zwei; ein Fall, der nur die letzte aufloest, haengt dann, statt rot zu werden). Dazu eine Frist.
+        const offen = [];
+        A['Zzzus simul'] = () => new Promise(res => { offen.push(() => res(new Response(JSON.stringify({ type: 'standard', title: 'Zzzus simul', extract: 'Zzzus simul is a herb.',
+          thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Simul.jpg/320px-Simul.jpg' } }), { status: 200 }))); });
+        window.__wikiRufe = [];
+        const pb = _gsWikiBildHolen('Zzzus simul'), pt = _gsWikiHolen('Zzzus simul');
+        await new Promise(r => setTimeout(r, 30));
+        offen.forEach(l => l());
+        const [bild, text] = await Promise.race([Promise.all([pb, pt]), new Promise(r => setTimeout(() => r([null, null]), 3000))]);
+        const nSim = window.__wikiRufe.filter(u => /Zzzus%20simul/.test(u)).length;
+        if (nSim !== 1) f.push('Bild und Text gleichzeitig: ' + nSim + ' Anfragen statt 1');
+        if (!bild || !/400px-Simul\.jpg$/.test(bild.src)) f.push('das Bild kam nicht an (' + JSON.stringify(bild) + ')');
+        if (!text || text.zustand !== 'text') f.push('der Text kam nicht an (' + (text && text.zustand) + ')');
+        // das Bild hat seinen Vertrag behalten: aus dem Speicher, ohne neue Anfrage, mit Nachweis
+        window.__wikiRufe = [];
+        const b2 = await _gsWikiBildHolen('Zzzus simul');
+        if (window.__wikiRufe.length || !b2 || b2.datei !== 'https://commons.wikimedia.org/wiki/File:Simul.jpg') f.push('Bild ein zweites Mal: ' + window.__wikiRufe.length + ' Anfragen, ' + JSON.stringify(b2));
+        // wer den Bildspeicher leert, bekommt auch einen frischen Text (kein zweiter Speicher mit einer alten Auskunft)
+        A['Zzzus mutans'] = { type: 'standard', title: 'Zzzus mutans', extract: 'Erste Fassung.' };
+        await _gsWikiHolen('Zzzus mutans');
+        A['Zzzus mutans'] = { type: 'standard', title: 'Zzzus mutans', extract: 'Zweite Fassung.' };
+        _wCache = {};
+        const neu = await _gsWikiHolen('Zzzus mutans');
+        if (!neu || neu.text !== 'Zweite Fassung.') f.push('nach dem Leeren des Bildspeichers kam die alte Auskunft: „' + (neu && neu.text) + '“');
+        // ohne Binomen fragt das Detail nicht
+        const el = document.createElement('div'); el.id = 'sp-wiki-ZZZ_PROBE'; document.body.appendChild(el);
+        window.__wikiRufe = [];
+        await gsBelegWikiZeigen('ZZZ_PROBE', 'Zzzus');
+        if (window.__wikiRufe.length) f.push('ohne Binomen ging eine Anfrage hinaus');
+        if (el.textContent.indexOf('Ohne lateinischen Namen') < 0) f.push('ohne Binomen: „' + el.textContent + '“');
+        el.remove();
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '7 Zustände je mit Satz · Titel über titles.normalized · kein Artikel gemerkt, Netzfehler nicht · gleichzeitig 1 Anfrage · Bild-Vertrag unverändert · Leeren fragt neu · ohne Binomen 0 Anfragen' };
+      }));
+
+      // S1-6 · Gattung zeigen
+      fall(namenS1[5], await p4.evaluate(async () => {
+        const f = [];
+        openDetail('SCAN_1765000000000');
+        await new Promise(r => setTimeout(r, 300));
+        const m = document.getElementById('detail-modal') || document.getElementById('modal-content');
+        const k = m ? [...m.querySelectorAll('button')].find(x => /Gattung zeigen/.test(x.textContent)) : null;
+        if (!k) return { ok: false, warum: 'kein Knopf „Gattung zeigen“' };
+        k.click();
+        await new Promise(r => setTimeout(r, 500));
+        const inp = document.getElementById('search-input');
+        if (!inp || inp.value !== 'Allium') f.push('Suchfeld: „' + (inp && inp.value) + '“ statt „Allium“');
+        const liste = document.getElementById('results-list');
+        const lt = liste ? liste.textContent : '';
+        if (!/Bärlauch/.test(lt)) f.push('die Trefferliste zeigt keine Art der Gattung (Bärlauch fehlt)');
+        const dm = document.getElementById('detail-modal');
+        if (dm && dm.classList.contains('open')) f.push('das Detail bleibt offen');
+        const w = DB.find(s => s && s._eigen && s.name === 'Zzz Warnkraut');
+        const d = document.createElement('div'); d.innerHTML = _gsBelegeHtml(w);
+        if (d.textContent.indexOf('Die Gattung Zzzus steht nicht in unserer Artenliste.') < 0) f.push('Gattung, die die Liste nicht kennt: „' + (d.textContent.match(/Gattung[^.]*\./) || [''])[0] + '“');
+        if (d.querySelector('button[onclick^="gsBelegGattung"]')) f.push('für eine unbekannte Gattung steht trotzdem „Gattung zeigen“ da');
+        doSearch('');
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Suchfeld „Allium“, Bärlauch in der Trefferliste, Detail zu · Zzzus: „steht nicht in unserer Artenliste“, kein Knopf' };
+      }));
+
+      // S1-7 · entfernen
+      fall(namenS1[6], await p4.evaluate(async () => {
+        const f = [];
+        const ID = 'SCAN_1765000000000';
+        const echtFrage = window.gsConfirmModal, md = window.gsCloudSync && gsCloudSync.markDirty, echtSet = localStorage.setItem;
+        const lies = (k) => JSON.parse(localStorage.getItem(k) || '[]');
+        const zahl = () => ({ scan: lies('gs_confirmed_species').filter(s => s && s.name === 'Zzz Belegkraut').length,
+          ki: lies('gs_user_species_db').filter(s => s && s.name === 'Zzz Belegkraut').length,
+          db: DB.filter(s => s && s._eigen && s.name === 'Zzz Belegkraut').length });
+        let fragen = 0, dirty = 0;
+        if (window.gsCloudSync) gsCloudSync.markDirty = (x) => { if (x === 'state') dirty++; };
+        try {
+          const z0 = zahl();
+          if (z0.scan !== 1 || z0.ki !== 2 || z0.db !== 1) f.push('Aufbau: ' + JSON.stringify(z0) + ' statt {scan:1, ki:2, db:1}');
+          // (1) „Abbrechen“
+          window.gsConfirmModal = async () => { fragen++; return false; };
+          const r1 = await gsEigeneArtEntfernen(ID);
+          const z1 = zahl();
+          if (fragen !== 1) f.push('keine Rückfrage (' + fragen + ')');
+          if (r1 !== false || JSON.stringify(z1) !== JSON.stringify(z0)) f.push('nach „Abbrechen“: ' + JSON.stringify(z1));
+          // (2) während der Rückfrage abgemeldet / anderes Konto
+          window.gsConfirmModal = async () => { localStorage.setItem('gs_sb_uid', 'aaaaaaaa-0000-4000-8000-00000000000a'); return true; };
+          const r2 = await gsEigeneArtEntfernen(ID);
+          localStorage.setItem('gs_sb_uid', '00000000-0000-4000-8000-000000000001');
+          const z2 = zahl();
+          if (r2 !== false || JSON.stringify(z2) !== JSON.stringify(z0)) f.push('nach einem Kontowechsel während der Rückfrage: ' + JSON.stringify(z2));
+          // (3) voller Speicher
+          window.gsConfirmModal = async () => true;
+          window.__s1Toasts = [];
+          localStorage.setItem = function (k, v) { if (k === 'gs_user_species_db') return false; return echtSet.call(localStorage, k, v); };
+          let r3;
+          try { r3 = await gsEigeneArtEntfernen(DB.find(s => s && s._eigen && s.name === 'Zzz Warnkraut').id); } finally { localStorage.setItem = echtSet; }
+          const wDa = DB.some(s => s && s._eigen && s.name === 'Zzz Warnkraut');
+          const t3 = window.__s1Toasts.join(' | ');
+          if (r3 !== false || !wDa || t3.indexOf('„Zzz Warnkraut“ konnte nicht entfernt werden') < 0) f.push('voller Speicher: Rückgabe ' + r3 + ', noch da ' + wDa + ', Satz „' + t3 + '“');
+          if (/ist aus deiner Artenliste entfernt/.test(t3)) f.push('voller Speicher: der Satz sagt „entfernt“');
+          // (4) entfernen
+          dirty = 0; window.__s1Toasts = [];
+          openDetail(ID);
+          await new Promise(r => setTimeout(r, 300));
+          const r4 = await gsEigeneArtEntfernen(ID);
+          const z4 = zahl();
+          if (r4 !== true) f.push('Rückgabe ' + r4);
+          if (z4.scan !== 0) f.push('der bestätigte Scan steht noch im Speicher');
+          if (z4.db !== 0) f.push('die Art steht noch ' + z4.db + '× in der Liste');
+          const kiRest = lies('gs_user_species_db').filter(s => s && s.name === 'Zzz Belegkraut');
+          if (kiRest.length !== 1 || kiRest[0].uid !== 'ffffffff-0000-4000-8000-00000000000f') f.push('KI-Ablage danach: ' + JSON.stringify(kiRest.map(s => s.uid)) + ' — der eigene muss weg, der fremde bleiben');
+          if (_gsSucheRang('zzz belegkraut').some(s => s.name === 'Zzz Belegkraut')) f.push('die Suche findet sie noch');
+          if (dirty < 1) f.push('nicht für den Abgleich vorgemerkt (markDirty state: 0)');
+          if (!lies('gs_scan_history').some(h => h && h.name === 'Zzz Belegkraut')) f.push('der Scan-Verlauf hat den Eintrag verloren — er soll bleiben');
+          const dm = document.getElementById('detail-modal');
+          if (dm && dm.classList.contains('open')) f.push('das Detail bleibt offen');
+          const t4 = window.__s1Toasts.join(' | ');
+          if (t4.indexOf('„Zzz Belegkraut“ ist aus deiner Artenliste entfernt.') < 0) f.push('Satz: „' + t4 + '“');
+          // (5) noch einmal: die Art steht nicht mehr da — kein zweites Entfernen
+          window.__s1Toasts = [];
+          const r5 = await gsEigeneArtEntfernen(ID);
+          if (r5 !== false || !/nicht \(mehr\) in deiner Artenliste/.test(window.__s1Toasts.join(' | '))) f.push('ein zweites Entfernen: ' + r5 + ' · „' + window.__s1Toasts.join(' | ') + '“');
+          // (6) eine Art der Liste kann man nicht entfernen
+          const lz = DB.find(s => s && !s._eigen && /^Taraxacum officinale$/.test(s.lat || ''));
+          const n0 = DB.length;
+          if (lz && (await gsEigeneArtEntfernen(lz.id)) !== false) f.push('eine Art der Liste lässt sich entfernen');
+          if (DB.length !== n0) f.push('die Liste wurde kürzer');
+        } finally {
+          window.gsConfirmModal = echtFrage; localStorage.setItem = echtSet;
+          if (window.gsCloudSync && md) gsCloudSync.markDirty = md;
+        }
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Abbrechen und Kontowechsel: nichts weg · voller Speicher: „konnte nicht entfernt werden“, Art bleibt · entfernt aus beiden Ablagen, das fremde Konto bleibt, markDirty, Suche leer, Verlauf bleibt · Liste unberührt' };
+      }));
+      await p4.close(); p4 = null;
+    } catch (e) {
+      for (let i = gemeldet; i < namenS1.length - 1; i++) fall(namenS1[i], { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] });
+      if (p4) { try { await p4.close(); } catch (_) {} }
+    }
+    // S1-8 · Quelltext
+    {
+      const q = require('fs').readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+      const src = q.split('\n').map((z) => z.replace(/^\s*\/\/.*$/, '')).join('\n');
+      const f = [];
+      const fn = (name) => { const j = src.search(new RegExp('(?:async )?function ' + name + '\\s*\\(')); return j < 0 ? '' : src.slice(j, src.indexOf('\n}\n', j)); };
+      const anr = fn('gsAutoEnrichNewSpecies');
+      if (!anr) f.push('gsAutoEnrichNewSpecies gibt es nicht');
+      else {
+        if (/callAI\(|callVisionAI\(/.test(anr)) f.push('gsAutoEnrichNewSpecies fragt eine KI');
+        if (/enrichedByAI\s*(?::|=(?!=))/.test(anr)) f.push('gsAutoEnrichNewSpecies schreibt enrichedByAI');
+        if (!/_gsBelegAusScan\(r\)/.test(anr)) f.push('gsAutoEnrichNewSpecies baut den Eintrag nicht über _gsBelegAusScan');
+        const th = anr.slice(anr.indexOf("sbFetch('/rest/v1/user_species'"));
+        if (!/\.then\(function \(res\) \{\s*(?:\/\/[^\n]*\n\s*)*if \(_gsPersonGewechselt\(res\)\) return;/.test(th)) f.push('die Antwort von user_species fragt nicht zuerst _gsPersonGewechselt');
+      }
+      const sc = fn('gsSaveConfirmedScan');
+      if (!/_gsBelegAusScan\(r\)/.test(sc)) f.push('gsSaveConfirmedScan baut den Eintrag nicht über _gsBelegAusScan');
+      const n = (q.match(/en\.wikipedia\.org\/api\/rest_v1\/page\/summary\//g) || []).length;
+      if (n !== 1) f.push(n + ' Stellen fragen Wikipedia (rest_v1/page/summary) — eine soll es sein');
+      const bild = fn('_gsWikiBildHolen');
+      if (!/_gsWikiHolen\(lat\)/.test(bild) || /fetch\(/.test(bild)) f.push('_gsWikiBildHolen fragt Wikipedia selbst statt über _gsWikiHolen');
+      if (/\b_wInfo\b/.test(src)) f.push('ein zweiter Speicher für Wikipedia (_wInfo) steht wieder da');
+      const aufrufe = [];
+      const re = /gsBelegWikiZeigen\(/g; let mm;
+      while ((mm = re.exec(src))) {
+        const vor = src.slice(Math.max(0, mm.index - 40), mm.index);
+        if (/function\s+$/.test(vor)) continue;
+        const z = src.slice(0, mm.index).split('\n').length;
+        const fnStart = src.lastIndexOf('\nfunction ', mm.index), fnName = (src.slice(fnStart + 10, fnStart + 60).match(/^\w+/) || ['?'])[0];
+        aufrufe.push(fnName + ':' + z);
+      }
+      if (!aufrufe.length || aufrufe.some(a => !/^openDetail:/.test(a))) f.push('gsBelegWikiZeigen wird gerufen von: ' + (aufrufe.join(', ') || 'niemandem') + ' — nur das Öffnen des Details darf fragen');
+      fall(namenS1[7], f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'kein callAI im Schreiber · beide Schreiber über _gsBelegAusScan · 1 Stelle fragt Wikipedia · Bild über _gsWikiHolen · gerufen nur aus openDetail · user_species-Antwort mit _gsPersonGewechselt' });
     }
   }
   console.log('  ---');

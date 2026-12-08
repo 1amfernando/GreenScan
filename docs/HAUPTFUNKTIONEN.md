@@ -281,6 +281,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 > Prüfstand: `scan_check` SU1–SU8. Dazu 8 (Menü-Suche, SU7) und 10 (Rangfolge, SU8) — die Suche hat keinen offenen Punkt mehr.
 > Dazu 11 (Pflanzen-Vorschläge, SU9, v33.76) und 12 (kurze Wortstücke, SU10, v33.80).
 > Dazu 13 (eigene Arten nach dem Neuladen, S2-1–S2-14, Auftrag Fernando vom 08.12.2026, v33.99).
+> Dazu 14 (Belege statt KI-Steckbrief, S1-1–S1-8, derselbe Auftrag, v33.100).
 
 1. ✅ v33.61 (dazu: die Kategorie-Einträge im Menü warfen einen Fehler; das ✕ im Suchfeld nahm
    den Filter weg und liess den Knopf markiert) — **Filter und Suchtext schliessen sich aus.** `gsFilter` löscht `searchText`; es gibt nur
@@ -328,8 +329,17 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     (`_gsListenEintrag`): der Abgleich eines Scans kennt sie nicht — sonst stand im Verlauf „in DB“, die Karte bot den
     „Vollständigen Eintrag“ und einen Foto-Beitrag zu einer Kennung, die der Server nicht kennt, und kein Art-Vorschlag ging
     hinaus. Wiederherstellen aus einer Sicherung lädt neu. 38 Gegenproben, jede einzeln rot.
-    Offen aus demselben Auftrag: S1 (Belege statt KI-Text, Giftigkeit aus einer Quelle), S3 (echte Bilder in Listen — wartet
-    auf Fernando: Hosts und Datenschutz-Wortlaut).
+    Offen aus demselben Auftrag: S3 (echte Bilder in Listen — wartet auf Fernando: Hosts und Datenschutz-Wortlaut).
+14. ✅ S1 = v33.100 (`scan_check` S1-1–S1-8, Auftrag Fernando vom 08.12.2026: „Nichts darf erfunden werden“) —
+    **Eine neue Art bekam einen KI-Steckbrief aus dem Wissen des Modells.** Bei 75–94 % fragte `gsAutoEnrichNewSpecies` eine KI
+    nach einem „VOLLSTÄNDIGEN Profil“ (Beschreibung, Verwendung, Heilpflanze, Licht …), und das stand danach wie eine Angabe der
+    Liste da: im Detail, in der Volltextsuche, in „Heilpflanzen“. Jetzt speichern beide Schreiber nur, was der Scan belegt
+    (`_gsBelegAusScan`: Name, Binomen, Kategorie, Giftstufe und Warnung der Antwort, Sicherheit) — ohne KI. Was eine KI früher
+    schrieb, steht in `ki_alt`, zugeklappt im Detail. Das Detail einer eigenen Art zeigt „📒 Belege“: den Scan, die Gattung in
+    unserer Liste (gerechnet, „Gattung zeigen“) und den Kurztext von Wikipedia, nur bei genau diesem Binomen, mit Nachweis —
+    Bild und Text aus EINER Anfrage (`_gsWikiHolen`), erst beim Öffnen, kein neuer Host. „Aus meiner Artenliste entfernen“ fragt
+    zuerst und nimmt nur, was dieser Person gehört. 26 Gegenproben, jede einzeln rot. Offen: die Cloud-Zeile in `user_species`
+    beim Entfernen (kein Weg zum Löschen, keine DELETE-Policy in der Momentaufnahme).
 
 ## Offen — Home
 

@@ -27,6 +27,111 @@
 **Offen:** brett:2026-12-02-d456
 **Nicht geprüft:** keine Fachperson; Giftstufen, Namen und Quellen stammen aus eigenem Wissen und den Suchtreffern der Leser (ASPCA, POWO, RHS, NC State nicht selbst abgerufen); Stapelia (HP621) steht bei tox 1 „nicht belegt“, obwohl ASPCA die Gattung als ungiftig führt — Fernando kann senken; Bestandsanhebungen bei Tulpe (FD1381), Muscari (FD1382–85) und Oxalis triangularis (HP284/HP392) warten auf die Linie Mensch/Haustier; render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
 
+### 2026-12-08 S1 - v33.100: eine gescannte Art wird mit dem gespeichert, was der Scan belegt — kein KI-Steckbrief mehr, die Giftigkeit bleibt „nicht geprüft“
+
+**Auftrag:** Fernando, 08.12.2026: „… dass der Scaner sie identifiziert und sie in der Liste samt allen Informationen abspeichert.
+Nichts darf erfunden werden, es müssen infos sein die zur Art gehören.“ Der Koordinator hat daraus drei Scheiben gemacht; dies ist
+S1, gestapelt auf S2 (`dff6b07`). Auflagen des Koordinators: ein Beleg statt eines KI-Steckbriefs, die Warnung der KI ab Stufe 1
+bleibt sichtbar und wird nie zur Entwarnung; ein Wikipedia-Kurztext nur bei genau diesem Binomen, als Fremdtext, mit Nachweis und
+Link, nur im Arbeitsspeicher, kein neuer Host (belegt mit der CSP-Zeile); ältere KI-Steckbriefe zugeklappt, nichts löschen;
+„Aus meiner Artenliste entfernen“ mit Rückfrage und über den Lader.
+
+**Eingereiht als v33.100** (Koordinator, 08.12.2026): gestapelt auf S2 (`dff6b07`, v33.99, PR #377); Arten-Daten 6 (v33.101) und
+die Bereinigung (v33.102) stapeln danach auf diesem Kopf. Bump von Hand wie bei S2: Eintrag oben, der älteste Inline-Eintrag
+(v33.80) ins Archiv, vier Marker; danach `node scripts/_bump.js --von v33.100 --nach v33.100 --basis
+origin/claude/happy-thompson-24l4uu` für Deckel und Prüfung („passt“). `--von v33.99 --nach v33.100` bricht ab, mit Absicht: die
+Basis trägt v33.99 schon (Sicherung, Schritt 1). Die erste dreistellige Nummer ist nachgesehen: die App vergleicht Versionen nur
+auf Gleichheit (`gs_seen_version`, `_gsWorkerVersion`), `robust_check` „Changelog“ rechnet `Haupt × 1000 + Neben`, und
+`android/build.sh` ebenso (versionCode 33100 nach 33099). Vor dem Einreihen auf den Artendaten von Arten-Daten 6 gemessen
+(`data/plants.v1.js` aus `fea53ca` in einem Wegwerf-Baum): `scan_check` 176/0, S1-4 rechnet „Gattung Allium — 10 Arten, davon
+2 giftig (höchste Stufe 2)“ (auf v33.99: 9 Arten, 1 giftig), `contrast_check` in beiden Modi
+0 Stellen unter AA (das Fenster `artendetail-eigen` je 86 Textstellen). S1-4, S1-6 und das Fenster
+`artendetail-eigen` rechnen ihre Zahlen aus der Liste; S1 bringt kein Orakel mit.
+
+**Gemessen vorher** (S2-Kopf `dff6b07`, v33.99):
+- Bei 75–94 % fragte `gsAutoEnrichNewSpecies` eine KI: „Recherchiere ZUVERLÄSSIG (aus deinem Wissen) die folgende Art und liefere
+  ein VOLLSTÄNDIGES JSON-Profil“ — Beschreibung, Standort, Saison, Verwendung, Heilpflanze, Licht, Boden, Winterhärte, Schutzstatus,
+  Tipps. Das war ein Text aus dem Wissen des Modells, nicht aus dem Foto, und er stand danach wie eine Angabe der Liste da: im
+  Detail unter „📖 Beschreibung“, in der Volltextsuche, in der Sammlung „Heilpflanzen“ (`medicinal`). Ohne erreichbare KI entstand
+  gar kein Eintrag. Die Sätze dazu: „🔬 Recherchiere neue Art …“, „✨ Neue Art zur Datenbank hinzugefügt … mit vollständigem Profil“.
+- Bei ≥ 95 % speicherte `gsSaveConfirmedScan` Beschreibung, Verwendung, Standort und Saison der Scan-Antwort mit — auch das sind
+  Texte, die das Modell schrieb, nicht sah.
+- `_gsWikiBildHolen` holte aus der Antwort von Wikipedia nur das Bild; der Kurztext derselben Antwort fiel weg.
+- Eine eigene Art liess sich nur über „Scan löschen“ im Verlauf entfernen — und nur aus der Ablage der bestätigten Scans.
+
+**Gebaut:**
+- `_gsBelegAusScan(r)`: gespeichert wird, was der Scan belegt — Name, Binomen, Familie, Kategorie, Giftstufe und Warnung der Antwort,
+  Verwechslung, Sicherheit. Beide Schreiber gehen hindurch. `gsAutoEnrichNewSpecies` fragt keine KI mehr (auch ohne KI entsteht der
+  Eintrag; `belegEintrag`, `sourceScan` mit Sicherheit und Namen des Scans). Die Sätze: „📒 … steht in deiner Artenliste — nicht
+  geprüft.“ und im Scan-Ergebnis „In deiner Artenliste gespeichert: … — nicht geprüft. Was sie belegt, zeigt ihr Steckbrief.“
+- `_gsEigeneArt`: was eine KI über die Art SCHRIEB (`GS_KI_TEXTFELDER`: Beschreibung, Standort, Saison, Verwendung, Tipps,
+  Schutzstatus, Winterhärte, Boden, Wasser, Licht, Heilpflanze), wandert in `ki_alt` — auch bei den älteren Steckbriefen, gespeichert
+  bleibt alles. Eine Entwarnung („Keine bekannten Risiken“) wandert mit; eine echte Warnung bleibt oben (`_gsWarnungEcht`).
+- Detail einer eigenen Art: „📒 Belege“ statt „📖 Beschreibung“. (a) der Scan: Tag und Sicherheit; (b) die Gattung in unserer
+  Artenliste, GERECHNET (`_gsGattungInListe`: wie viele Arten, wie viele davon giftig, höchste Stufe — kein Modell), dazu „Über deine
+  Art sagt das nichts Sicheres.“ und „Gattung zeigen“ (`gsBelegGattung` → Suche); (c) der Kurztext von Wikipedia, nur wenn der
+  Artikel GENAU dieses Binomen ist (Titel oder `titles.normalized` gleich; keine Weiterleitung auf einen anderen Titel, keine
+  Begriffsklärung), als Fremdtext (`_gsKbText`, escaped, `lang="en"`, höchstens 1'200 Zeichen) mit „Text: Wikipedia, CC BY-SA 4.0
+  (en)“ und „Artikel öffnen“; jeder andere Zustand ist ein Satz (kein Artikel, anderer Titel, Begriffsklärung, ohne Kurztext, ohne
+  Binomen, nicht erreichbar). Die älteren KI-Angaben stehen zugeklappt darunter („Ältere KI-Angaben (nicht geprüft) zeigen“). Eine
+  Warnung oder Verwechslung der KI beginnt mit „Hinweis der KI · nicht geprüft:“ und bleibt sichtbar. „Eigenes Foto zu dieser Art
+  beitragen“ fällt bei einer eigenen Art weg (ihre Kennung kennt der Server nicht).
+- Wikipedia wird an EINER Stelle gefragt: `_gsWikiHolen(lat)` liest Bild und Kurztext aus derselben Antwort; eine laufende Anfrage
+  wird geteilt (`_wLaufend`). Gemerkt wird nur im Arbeitsspeicher und am Ort von vorher: das Bild in `_wCache`, die Auskunft in
+  `_wMeta[lat].info`, gültig nur, solange `_wCache[lat]` steht; ein Netzfehler wird nicht gemerkt. `_gsWikiBildHolen` ist seine
+  Bild-Sicht mit dem Vertrag von vorher. Gefragt wird erst beim Öffnen des Details (`gsBelegWikiZeigen` aus `openDetail`) — Bild und
+  Text mit EINER Anfrage. Kein neuer Host: `_headers` Zeile 26, `connect-src … https://en.wikipedia.org`; die Datenschutzerklärung
+  nennt Wikipedia schon mit „Kurzbeschreibung und Bild einer Art, wenn du sie öffnest“.
+- „🗑️ Aus meiner Artenliste entfernen“ (`gsEigeneArtEntfernen`): Rückfrage (`kind: 'danger'`), danach die Frage, ob noch dieselbe
+  Person angemeldet ist; aus beiden Ablagen, in der KI-Ablage nur, was dieser Person gehört; die Sitzung vergisst die Art; ein
+  entfernter Scan wird für den Abgleich vorgemerkt (`markDirty('state')`); der Lader zieht Liste und Suche nach; das Detail geht zu.
+  Bei vollem Gerätespeicher sagt der Satz, dass nichts entfernt wurde. Der Scan-Verlauf bleibt.
+- Die Antwort von `user_species` gehört der Person, die gescannt hat: `_gsPersonGewechselt(res)` zuerst (§3.6).
+
+**Prüfstand:** `scan_check` S1-1–S1-8 auf einer eigenen Seite (Wikipedia über `_gsFetch` gestellt, je Binomen eine Antwort): Beleg
+statt Steckbrief (keine KI, auch ohne KI), ≥ 95 %, ältere Steckbriefe (Suche, „Heilpflanzen“, Speicher unverändert), Detail (Scan,
+Gattung mit eigenem Massstab nachgerechnet, Wikipedia-Text als Text, eine Anfrage für Bild und Text, keine in der Trefferliste,
+zugeklappt, Gegenrichtung Löwenzahn), Wikipedia-Zustände (sieben, geteilte Anfrage, Leeren fragt neu), „Gattung zeigen“, Entfernen
+(Abbrechen, Kontowechsel während der Rückfrage, voller Speicher, fremdes Konto, `markDirty`, Suche, Verlauf) und der Quelltext. V5 (b)
+verlangt keinen KI-Aufruf mehr: die Art mit 75–94 % entsteht seit S1 ohne KI (das misst S1-1). `sicherheit_check` w2
+(`91_senken`): der Fall gab `gsAutoEnrichNewSpecies` ein gestelltes KI-Profil — diesen Weg gibt es nicht mehr. Feindlich ist jetzt
+die SCAN-Antwort selbst (Name mit Tag, `toxicity: '9'`, `onclick`, `bookRef`, Emoji und Beschreibung mit Tag), und der Fall verlangt
+zusätzlich, dass keine KI gefragt wird; gegen den S2-Kopf rot („die KI wurde 1× gefragt“). `contrast_check` misst das Detail einer
+eigenen Art (Fenster `artendetail-eigen`): die Beispieldaten haben keine, der Fall legt eine an, stellt die Auskunft von Wikipedia in
+den Zwischenspeicher, klappt die KI-Angaben auf und misst „📒 Belege“, den Kurztext mit Nachweis, den Hinweis der KI und
+„Entfernen“ in beiden Modi (86 Textstellen je Modus im vollen Lauf).
+
+**Gegenproben:** 26, jede einzeln rot (KI wieder gefragt · Texte der Antwort wieder gespeichert, je Schreiber · kein `ki_alt` ·
+Entwarnung bleibt Warnung · Text bei anderem Titel · keine Begriffsklärung · Netzfehler gemerkt · keine geteilte Anfrage · Auskunft
+ohne `_wCache` · Text nicht escaped · ohne Nachweis · Gattung zählt eigene Arten · Öffnen fragt nicht · Bild fragt selbst ·
+Beschreibung statt Belegen · Foto-Beitrag bei eigener Art · KI-Angaben aufgeklappt · „Gattung zeigen“ sucht nicht · ohne Rückfrage
+· ohne Personenfrage · fremdes Konto entfernt · ohne Lader · ohne `markDirty` · voller Speicher übersehen · Cloud-Antwort ohne
+Personenfrage). Jede in einer eigenen Kopie gefahren; die Arbeitsdatei blieb byte-gleich. Dazu zwei: `sicherheit_check` w2 gegen
+den S2-Kopf („die KI wurde 1× gefragt“) und der Kontrast-Fall vor der Farbe des Links (1,33:1 dunkel).
+
+**Gefunden beim Bauen:** die erste Fassung hatte einen zweiten Speicher für die Auskunft von Wikipedia (`_wInfo`) neben `_wCache`.
+Die Bild-Fälle VG1/VG2 leeren `_wCache` und `_wMeta` und stellen danach eine andere Antwort — mit dem zweiten Speicher hätten sie die
+alte bekommen. Gefunden beim Lesen der bestehenden Fälle, bevor sie liefen; die Auskunft liegt jetzt in `_wMeta` und gilt nur mit
+`_wCache` (Gegenprobe G10). Und der neue Kontrast-Fall fand beim ersten Lauf den Link „Artikel öffnen“ unter dem Kurztext: im
+Dunkelmodus Standardblau auf Dunkelgrün, 1,33:1 — jetzt `var(--g-dark)`, hell und dunkel ohne Befund. Ohne den Fall hätte ihn
+nichts gemessen: eine eigene Art kommt in keinem Prüfstand vor, der Farben misst. Und `scan_check` „Selbstabfrage“ wurde auf S1
+rot („1 Einträge finden sich selbst nicht“): ein früherer Fall scannt die erfundene „Zzz Fantasiekraut“ mit 80 % — seit S1 entsteht
+daraus auch ohne KI eine eigene Art, wie in der App, und eine eigene Art findet der Abgleich mit Absicht nicht (S2). Gefunden mit
+einer Zählung je Fall; der Fall zählt jetzt nur Einträge der Liste und nennt die eigenen.
+Dieselbe Klasse in `sicherheit_check`: der volle Lauf war rot (231/3), `91_senken` allein grün (14/0). `10_scan.js` zeigt eine Karte
+„Probe“ mit 80 % — seit S1 entsteht daraus 300 ms später eine eigene Art, und der Speicher reist von Datei zu Datei mit. k3
+(`30_arten_admin`) und die zwei w2-Fälle (`91_senken`) suchten ihre neuen Einträge mit `DB.slice(vorher)`; der Lader hängt eigene
+Arten nach jedem Lauf wieder ans Ende der Liste und verschob die Grenze (k3 räumte danach die falsche Art ab). Jetzt nach Id, und
+`10_scan.js` räumt die Art, die sein Fall anlegt. Nachgestellt mit einem Teillauf (`scan arten senken`): vorher 3 rot, mit beiden
+Reparaturen 0, mit jeder allein ebenfalls 0 (je in einer Kopie).
+
+**Offen:** brett:2026-12-08-4b7b (Frage an Fernando, §2) — die Zeile in `user_species` (Cloud) bleibt beim Entfernen: die App kennt keinen Weg, sie zu löschen, und liest sie
+nirgends; in der Momentaufnahme der Policies vom 10.11. (`scripts/rls/live_policies.json`) steht für `user_species` keine Policy,
+die Migrationen nennen INSERT und SELECT, kein DELETE. Ob sie mitgehen soll, entscheidet Fernando (Datenbank). Ob „Scan löschen“
+auch den KI-Steckbrief derselben Art nehmen soll (S2), ist weiter offen. S3 (Bilder in Listen) wartet auf Fernando.
+**Nicht geprüft:** das echte Wikipedia (von hier gesperrt, `CONNECT … 403`) — wie oft der Titel eines Artikels vom Binomen abweicht
+und dann kein Text kommt, ist von hier nicht messbar; ein echtes Telefon; Safari und Firefox.
+
 ### 2026-12-08 S2 - v33.99: eine gespeicherte Art kommt nach dem Neuladen wieder in die Artenliste — als „nicht geprüft“, nur für ihr Konto
 
 **Auftrag:** Fernando, 08.12.2026: „… dass der Scaner sie identifiziert und sie in der Liste samt allen Informationen abspeichert …
@@ -19632,7 +19737,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 - **Version:** `v33.101` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.98) · SW-Cache `gs-v33.101` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **107'447 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.99, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **626 Einträge** — mit dem Parser gezählt (08.12.2026, v33.99); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.79).
+- **Frontend:** `index.html` **107'682 Zeilen / rund 6,3 MB** (gezählt mit `wc -l` auf v33.100, 08.12.2026; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **627 Einträge** — mit dem Parser gezählt (08.12.2026, v33.100); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.80).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
@@ -19662,6 +19767,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 | **Budget von `plan-iterate`** | 8000 Ausgabe-Token gegen 10000/14000 beim Erzeuger; ein grösserer Plan wird bei jeder Iteration abgeschnitten (die App sagt es seit der Gesamtprüfung ehrlich). Erst nur lesend die Plangrössen und das Tempo eines echten Aufrufs messen. | brett:2026-11-16-cfcd · (je) |
 | ~~Drei Branches tragen v33.59 — die Reihenfolge steht auf dem Brett~~ **Überholt (24.11.2026):** die Merge-Reihe führt seither die Koordinator-Sitzung; `ccr-dce5a17c-2xzhvi` ist auf `main` nachgezogen (v33.67, v33.68), das Lockfile trägt ESLint (brett:2026-11-11-7a6c geschlossen). Der Text darunter ist der Stand vom 11.11.: | Die Sicherheitsreparatur (`ccr-5e705a36-jveaak`, PR #327), PR #324 (`claude/restore-banner-nur-bei-bedarf`) und `ccr-dce5a17c-2xzhvi` tragen dieselbe Nummer. Die Antwort `2026-11-11-1d9f` (Sitzung `claude/leitstand-kw46`, liegt nur auf deren Branch) nennt als Fernandos Entscheidung: die Sicherheitsreparatur zuerst (behält v33.59), danach #324 als v33.60, dann `ccr-dce5a17c-2xzhvi` als v33.61 — und dass jene Sitzung den Merge und die Schritte aus §30b übernimmt. **Diese Sitzung hat das nur gelesen, nicht von Fernando gehört:** sie mergt nicht und wendet nichts an. Den PR für diesen Branch hat jene Sitzung angelegt (#327, 11.11.2026 14:42 UTC); was hier danach gepusht wird, nimmt er mit. Die Reihe nennt dort inzwischen fünf Plätze (v33.59 #327 · v33.60 #324 · v33.61 `ccr-dce5a17c-2xzhvi` · v33.62 #326 · v33.63 `claude/scan-fotos-signiert`), und `claude/zahlungsweg-nachgemessen-011L7G` trägt ebenfalls schon v33.60 (Frage `2026-11-11-23d2` auf jenem Branch). Ein Merge von `ccr-dce5a17c-2xzhvi` bricht ohne Nacharbeit das Lockfile (brett:2026-11-11-7a6c). Im Text kollidiert mit #324 nur der Kopf von `GS_RELEASES`. Dringlichkeit: der Branch der Reparatur beschreibt Lücken, die live offen sind, bis er gemergt und angewandt ist. | brett:2026-11-11-699a · (je) |
 | **Eine geplante Routine ohne Repo-Zugang ans Repo und ans Brett anschliessen?** | Sie schreibt ihre Übergaben ausserhalb des Repos — ein zweiter Wissenskanal, den keine Sitzung hier sieht. Welche Aufgabe es ist und was ihr fehlt, ging direkt an Fernando (nicht in dieses öffentliche Repo). Im Auftrag der Aufgabe bräuchte es `node scripts/austausch.mjs holen` am Anfang und Einträge am Ende. Nicht verändert. | brett:2026-11-11-669d · (jd) |
+| **Soll „Aus meiner Artenliste entfernen“ auch die Zeile der Art in `user_species` (Cloud) löschen?** (S1) | Seit S1 nimmt der Knopf eine eigene Art aus beiden Ablagen auf dem Gerät; die Zeile, die ein Scan ab 95 % in `user_species` schreibt, bleibt — die App liest sie nirgends und kann sie nicht löschen (laut Repo nur INSERT und SELECT, keine DELETE-Policy). Löschen hiesse: eine Migration. Dazu aus S2: soll „Scan löschen“ im Verlauf auch den älteren KI-Steckbrief derselben Art nehmen? | brett:2026-12-08-4b7b |
 | **Dürfen die 123 Branches `claude/lucid-cerf-*` gelöscht werden, sobald sie gesichtet sind?** | Nie gemergt, ohne PR (07.06.–23.09.2026); `weekly-cleanup.yml` erfasst sie nicht. Sie tragen Reparaturen, von denen niemand weiss, ob `main` sie hat. Löschen ist nicht umkehrbar. | brett:2026-11-11-90db · (jd) |
 | **„Teilen → GreenScan" in der APK auf einem Telefon ansehen** (v33.56) | Hier läuft kein Android. `apk_check` fährt die Rechnung (`Geteilt.java`), die Filter im gebauten Paket und die Seite gegen ein echtes Fach in Java — nicht das Teilen-Menü eines Telefons, nicht, ob eine Galerie oder Cloud-App `ClipData` oder nur `EXTRA_STREAM` schickt, und nicht, ob das Schliessen eines hängenden Stroms den Lesevorgang auf einem Gerät weckt. | `docs/FUER-FERNANDO.md` §28 · (ja) |
 | **„Teilen → GreenScan" auf einem Telefon ansehen** (v33.55) | Hier läuft kein Android, und green-scan.ch ist nicht erreichbar. `offline_check` fährt den echten multipart-POST durch den echten Worker — nicht das Teilen-Menü eines Telefons, nicht, wann Chrome die geänderte `manifest.json` in die installierte App übernimmt (am schnellsten: neu installieren), und nicht, was Cloudflare/Netlify auf `POST /teilen` antworten (der Prüfserver wendet die `_redirects`-Regel an wie der Hoster; ob beide eine 303-Regel auch für POST anwenden, ist von hier aus nicht nachgeprüft). | `docs/FUER-FERNANDO.md` §27 · (iz) |
