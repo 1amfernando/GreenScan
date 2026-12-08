@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.105.20261208">
+<meta name="app-version" content="33.106.20261208">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -82823,6 +82823,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.106', date: '08.12.2026',
+      headline: 'Lina kennt deinen Scan von eben — auch wenn du sie direkt öffnest',
+      summary: 'A1b. Öffnest du Lina nach einem Scan über ihren eigenen Knopf und fragst „Kann ich das essen?“ oder „Ist die giftig?“, ohne die Art zu nennen, prüft die App Linas Antwort auch gegen den Scan von eben: höchstens 30 Minuten nach dem Scan, nur für die Person, die gescannt hat, und nur für einen Scan, den die App in dieser Sitzung gezeigt hat. Sagt Lina dann ja zu einer giftigen Art, steht eine Warnung über der Antwort, mit der Zeile „Bezogen auf deinen Scan von eben (…):“. Nennt die Frage eine Art, mit der der Scan verwechselt werden kann (laut Artenliste oder den anderen Möglichkeiten des Scans), sagt die Zeile das: „Dein Scan von eben (…) kann mit … verwechselt werden:“. Eine Warnung, die es schon gab, bleibt, wie sie war.',
+      user_summary: 'Lina bezieht „Kann ich das essen?“ jetzt auch dann auf deinen letzten Scan, wenn du sie direkt öffnest.',
+      user_items: [
+        {emoji:'🌿', bold:'Der Scan von eben zählt:', text:' öffnest du Lina nach einem Scan direkt und fragst „Kann ich das essen?“, prüft die App ihre Antwort auch gegen den Scan. Sagt Lina ja zu einer giftigen Art, steht eine Warnung darüber, und eine Zeile sagt, dass sie sich auf deinen Scan bezieht.'},
+        {emoji:'🔀', bold:'Verwechslungen beim Namen:', text:' fragst du bei einer Art nach, mit der deine gescannte Pflanze verwechselt werden kann — etwa „Ist das Bärlauch? Kann ich ihn essen?“ nach einer Herbstzeitlose —, nennt die Warnung genau diese Verwechslung.'},
+        {emoji:'⏱️', bold:'Nur kurz und nur für dich:', text:' das gilt 30 Minuten nach dem Scan, nur für dein Konto und nur für einen Scan, den du in dieser Sitzung gesehen hast.'},
+      ]
+  },
+  {
     v: 'v33.105', date: '08.12.2026',
       headline: 'Vom Scan-Ergebnis mit einem Tipp zu Lina — und sie weiss, was der Scanner gesehen hat',
       summary: 'Scheibe A. Unter jedem Scan-Ergebnis steht „🌿 Lina fragen“. Der Knopf öffnet Lina mit einer vorbelegten Frage zur gescannten Art; gesendet wird erst, wenn du auf Senden tippst. Mit Einblick bekommt Lina das Ergebnis als Angabe der KI, die anderen Möglichkeiten mit der Giftstufe unserer Artenliste, eine Warnung der KI (nie ihre Entwarnung) und die Hinweise der Prüfung, aber kein Foto. Fragst du in diesem Gespräch „Kann ich das essen?“, prüft die Gift-Gegenprobe die gescannte Art mit, auch ohne Einblick. Dazu: der Scan-Chat bekommt über Giftigkeit und Essbarkeit dieselben Angaben, die die Ergebniskarte zeigt, eine eigene Art mit einer Warnung der KI wird nicht mehr von einem Community-Eintrag derselben Art verdrängt, und eine eigene Art mit „giftig“ ohne Stufe zeigt oben „Giftig (Stufe unbekannt)“.',
@@ -83060,18 +83071,6 @@ window.GS_RELEASES = [
         {emoji:'✅', bold:'Prüfstände:', text:' sensor_check „Lina 17 · (kw)“ und planer_check „FR-6“, 35 Gegenproben einzeln rot, die Basis rot; Orakel der Namens-Sperre 1978 → 0 Durchgänge.'}
       ]
   },
-  {
-    v: 'v33.86', date: '25.11.2026',
-      headline: 'Lina denkt mit: sie warnt vor Frost, kennt Rezepte aus deinem Garten und öffnet die Beetplanung',
-      summary: 'Lina 17. Stehen frostempfindliche Pflanzen in ihrer Saison draussen und meldet die zuletzt geladene Vorhersage Frost, sagt die App es — einmal am Tag, nie in deiner Stille-Zeit, nur solange der Frost noch kommt, solange die App offen ist und wo dein Gerät lokale Meldungen erlaubt. Die Vorhersage lädt die App beim Start und wenn du den Garten oder das Wetter öffnest. Lina nennt den Frost auch, wenn du sie nach deinem Garten fragst. Sie kennt die Rezepte der App zu den Pflanzen, die du hast: nur zu genau derselben Art, nie zu einer giftigen und nie zu Pilzen. Kann die App einer Pflanze keine Art sicher zuordnen, sagt sie das, statt „kein Rezept“. Für die Beetplanung öffnet Lina den Planer mit dem, was zu deinem Garten hinterlegt ist; was fehlt, trägst du dort ein.',
-      user_summary: 'Lina warnt vor Frost, kennt Rezepte aus deinem Garten und öffnet die Beetplanung für dein Beet.',
-      user_items: [
-        {emoji:'❄️', bold:'Frost:', text:' stehen frostempfindliche Pflanzen in ihrer Saison draussen, meldet die App Frost aus der Vorhersage, die sie zuletzt geladen hat (beim Start, beim Öffnen von Garten oder Wetter) — mit Tiefstwert und Tag, einmal am Tag, solange die App offen ist, nie in deiner Stille-Zeit und wo dein Gerät lokale Meldungen erlaubt. Ein- und ausschalten: Einstellungen › Benachrichtigungen.'},
-        {emoji:'🍲', bold:'Rezepte aus deinem Garten:', text:' Lina zeigt die Rezepte zu Pflanzen, die du hast — nur zu genau derselben Art, nie zu einer giftigen und nie zu Pilzen.'},
-        {emoji:'🧠', bold:'Beetplanung:', text:' Lina öffnet den Planer für dein Beet mit Masse, Licht und Boden, die du dort hinterlegt hast. Fehlt etwas, bleibt das Feld leer.'},
-        {emoji:'🔒', bold:'Einblick aus:', text:' dann gehen auch Linas Hinweise zu deinen Gärten und Rezepten nicht an die KI.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83282,7 +83281,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.105';
+var GS_VERSION = 'v33.106';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
