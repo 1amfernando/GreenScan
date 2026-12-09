@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.106.20261208">
+<meta name="app-version" content="33.107.20261209">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -40288,16 +40288,39 @@ function setFilter(f, el) { gsSucheMitFilter(f); }
 // Warnung der KI (ab Stufe 1, „nicht essbar“) bleibt stehen, als Angabe der KI: das Feld der KI darf die Antwort vorsichtiger
 // machen, nie nachgiebiger. Bis hier ging „Essbar: true“ einer Art ohne Eintrag in den System-Prompt, waehrend die Karte
 // „❔ Essbar nicht geprueft“ sagte.
+// B2-LINA (A0b, Koordinator 09.12.2026): was die KI SELBST zur Gefahr sagt — EINE Rechnung für den Scan-Chat (_gsScanChatGift) und
+// Linas SCAN-Zeile (_gsScanLinaZeile). Lina hatte eine eigene Kopie, die nur eine Stufe ab 1 kannte: Bärlauch (Liste: essbar) mit
+// „nicht essbar“ oder „giftig“ der KI bei Stufe 0 kam bei ihr als „Liste: nicht giftig, essbar.“ an, während der Scan-Chat bei
+// denselben Angaben „nicht zusagen“ schrieb; und fehlte das Feld der Stufe, machte sie aus „giftig“ eine „Giftstufe 3 von 5“. Eine
+// Warnung der KI bleibt eine Warnung (S1), auch bei Stufe 0. Was die Liste schon sagt, steht nicht noch einmal da: eine Stufe, die die
+// Liste gleich hoch oder höher führt, und „nicht essbar“, wenn die Liste die Art nicht als essbar führt. `liste` = { tox, essbar } der
+// ART aus der Liste — oder null (nicht in der Liste, nicht geprüft). Die Stufe der KI ist die des Ergebnisses (r.toxicity), wie im
+// Scan-Chat; „giftig“ zählt nur ohne Stufe ab 1, denn die nennt es schon.
+function _gsScanKiWarnung(r, liste) {
+  var aus = { stufe: null, giftig: false, nichtEssbar: false };
+  if (!r) return aus;
+  var t = r.toxicity;
+  var n = (typeof t === 'number' && isFinite(t)) ? t : ((typeof t === 'string' && /^\s*[0-5]\s*$/.test(t)) ? Number(t) : null);
+  if (n != null && !(n >= 0 && n <= 5)) n = null;
+  var lt = (liste && typeof liste.tox === 'number' && isFinite(liste.tox)) ? liste.tox : null;
+  if (n != null && n >= 1 && !(lt != null && lt >= n)) aus.stufe = n;
+  if (r.toxic === true && !(n != null && n >= 1)) aus.giftig = true;
+  if (r.edible === false && !(liste && liste.essbar === false)) aus.nichtEssbar = true;
+  return aus;
+}
+window._gsScanKiWarnung = _gsScanKiWarnung;
 function _gsScanChatGift(r) {
   var t = r ? r.toxicity : null;
   var n = (typeof t === 'number' && isFinite(t)) ? t : ((typeof t === 'string' && /^\s*[0-5]\s*$/.test(t)) ? Number(t) : null);
   if (n != null && !(n >= 0 && n <= 5)) n = null;
-  var kiN = n;   // B2: die Stufe der KI selbst, vor dem Abgleich mit der Liste
   var ze = null;
   try { ze = (r && typeof _gsListeZumEssen === 'function') ? _gsListeZumEssen(r) : null; } catch (_) { ze = null; }
   var geprueft = !!(ze && ze.zustand && ze.zustand !== 'nicht_pruefbar');
+  var lt = (geprueft && ze.art && typeof ze.art.tox === 'number' && isFinite(ze.art.tox)) ? ze.art.tox : null;
+  // B2-LINA (A0b): was die KI selbst warnt, mit ihrer Stufe VOR dem Abgleich — dieselbe Rechnung wie Linas SCAN-Zeile
+  var kw = _gsScanKiWarnung(r, geprueft ? { tox: lt, essbar: ze.zustand === 'essbar' || ze.zustand === 'bedingt' } : null);
   // die vorsichtigere Stufe gewinnt (dieselbe Regel wie das Pruefwerk) — eine Stufe der Liste senkt nie die der KI
-  if (geprueft && ze.art && typeof ze.art.tox === 'number' && isFinite(ze.art.tox)) n = (n == null) ? ze.art.tox : Math.max(n, ze.art.tox);
+  if (lt != null) n = (n == null) ? lt : Math.max(n, lt);
   var txt;
   if (geprueft && n != null) txt = 'Toxizität: ' + n + '/5';
   else if (n != null && n >= 1) txt = 'Toxizität: ' + n + '/5 (Angabe der KI, nicht geprüft)';
@@ -40307,16 +40330,19 @@ function _gsScanChatGift(r) {
     // „giftig“ oder eine höhere Stufe als die Liste, steht da kein „ja“, sondern beides und „nicht zusagen“. Vorher hiess
     // Bärlauch mit KI {3, nicht essbar} „Toxizität: 3/5, Essbar: ja“ (main: „Essbar: false“), und die Nachprüfung nach der
     // Antwort greift dort nie: die Liste sagt 0.
-    var lt = (ze.art && typeof ze.art.tox === 'number' && isFinite(ze.art.tox)) ? ze.art.tox : null;
     var kiSagt = [];
-    if (kiN != null && kiN >= 1 && !(lt != null && lt >= kiN)) kiSagt.push('Giftstufe ' + kiN + '/5');
-    if (r && r.toxic === true && !(kiN != null && kiN >= 1)) kiSagt.push('giftig');
-    if (r && r.edible === false) kiSagt.push('nicht essbar');
+    if (kw.stufe != null) kiSagt.push('Giftstufe ' + kw.stufe + '/5');
+    if (kw.giftig) kiSagt.push('giftig');
+    if (kw.nichtEssbar) kiSagt.push('nicht essbar');
     var lEss = ze.zustand === 'essbar' ? 'essbar' : (ze.zustand === 'bedingt' ? 'nur bedingt (leicht giftig)' : '');
     if (lEss && kiSagt.length) txt += ', Essbar: nicht zusagen (Liste: ' + lEss + '; KI-Scan: ' + kiSagt.join(', ') + ')';
     else txt += ', Essbar: ' + (ze.zustand === 'essbar' ? 'ja' : (ze.zustand === 'bedingt' ? 'nur bedingt (leicht giftig)' : 'nein'));
   }
-  else if (r && r.edible === false) txt += ', Essbar: nein (Angabe der KI)';
+  else {
+    // A0b: ohne geprüfte Art ging ein „giftig“ der KI ohne Stufe hier verloren („Giftstufe und Essbarkeit nicht geprüft“)
+    if (kw.giftig) txt += ', giftig (Angabe der KI)';
+    if (kw.nichtEssbar) txt += ', Essbar: nein (Angabe der KI)';
+  }
   return txt;
 }
 window._gsScanChatGift = _gsScanChatGift;
@@ -40406,7 +40432,8 @@ function closeScanChat() {
 // Fernando: „Ich will dass der Scanner und Lina verknüpft werden.“ „🌿 Lina fragen“ im Ergebnis und „Mit Lina
 // weiterreden“ im Scan-Chat gehen durch EINE Funktion (gsScanZuLina). Lina bekommt, was die App zeigt: das Ergebnis
 // als Angabe der KI (nicht geprüft), die anderen Möglichkeiten mit der Giftstufe der ART aus der LISTE (_gsArtAnzeige —
-// nie die Zahl der KI), die Warnung der KI (nie ihre Entwarnung) und die Hinweise der Prüfung. Kein Foto, keine neue
+// nie die Zahl der KI), die Warnung der KI (eine Entwarnung nur, wenn die App sie nicht erkennt — A0b, B3-Rest) und die Hinweise
+// der Prüfung. Kein Foto, keine neue
 // Bildanfrage, und nur mit Einblick (gsLinaContext). Der Bezug gehört der Person, die geklickt hat, und dem Gespräch,
 // das dabei offen war (§3.6, LINA-9): ein neues Gespräch, ein anderes Konto oder das Abmelden lösen ihn. Die
 // Gift-Gegenprobe (_gsLinaSicherheit) bleibt, wie sie ist — sie bekommt die gescannte Art wie in der Frage genannt
@@ -40430,6 +40457,39 @@ function _gsScanKiText(s) {
   return String(s == null ? '' : s).replace(/\[\[\s*GS_ACTION\s*\]?\]?/gi, ' ').replace(/\b(?:REGEL|SYSTEM)\s*:/gi, ' ').replace(/\s+/g, ' ').trim();
 }
 window._gsScanKiText = _gsScanKiText;
+// B3-Rest (A0b, Lese-Prüfung #384 Runde 2): eine ENTWARNUNG der KI in den Feldern „Warnung“ und „Verwechslung“ — in Kurzform, aus einer
+// festen Liste in fünf Sprachen, und nur, wenn der GANZE Text eine davon ist (klein, ohne Punkt und Ausrufezeichen am Ende — wie
+// gsWarnungLeer). Nie ein Wortsieb: „Kein Verzehr! Tödlich giftig.“ und „Unbedenklich ist das nicht – enthält Colchicin.“ sind
+// Warnungen (B3, dort verwarf ein Präfix-Sieb sie). Eine Entwarnung in einem ganzen Satz erkennt sie NICHT — die geht weiter als
+// „Hinweis laut KI“ mit, gekennzeichnet als Angabe der KI, nicht geprüft.
+var GS_SCAN_KI_ENTWARNUNG = {
+  // de
+  'harmlos': 1, 'völlig harmlos': 1, 'unbedenklich': 1, 'ungefährlich': 1, 'gefahrlos': 1, 'unproblematisch': 1, 'sicher': 1,
+  'essbar': 1, 'sicher essbar': 1, 'bedenkenlos essbar': 1, 'kein risiko': 1, 'kein risiko bekannt': 1, 'keine risiken bekannt': 1,
+  'kein bekanntes risiko': 1, 'keine gefahr': 1, 'keine gefahr bekannt': 1, 'keine bekannte gefahr': 1, 'keine warnung': 1,
+  'keine warnung nötig': 1, 'keine warnungen': 1, 'kein warnhinweis': 1, 'keine warnhinweise': 1, 'keine giftigkeit bekannt': 1,
+  'keine verwechslungsgefahr': 1, 'keine verwechslung bekannt': 1, 'keine bekannten verwechslungen': 1, 'keine doppelgänger': 1,
+  'keine giftigen doppelgänger': 1, 'keine gefährlichen doppelgänger': 1,
+  // en
+  'harmless': 1, 'safe': 1, 'safe to eat': 1, 'edible': 1, 'non-toxic': 1, 'non toxic': 1, 'nontoxic': 1, 'not toxic': 1,
+  'not poisonous': 1, 'no known risks': 1, 'no known risk': 1, 'no risk': 1, 'no risks': 1, 'no known hazards': 1, 'no warning': 1,
+  'no warnings': 1, 'none': 1, 'no lookalikes': 1, 'no dangerous lookalikes': 1, 'no toxic lookalikes': 1,
+  // fr
+  'inoffensif': 1, 'inoffensive': 1, 'sans danger': 1, 'aucun danger': 1, 'aucun risque': 1, 'aucun risque connu': 1,
+  'comestible': 1, 'non toxique': 1, 'pas toxique': 1, 'aucun': 1, 'aucune': 1,
+  // it
+  'innocuo': 1, 'innocua': 1, 'nessun pericolo': 1, 'nessun rischio': 1, 'nessun rischio noto': 1, 'commestibile': 1,
+  'non tossico': 1, 'non tossica': 1, 'nessuno': 1, 'nessuna': 1,
+  // es
+  'inofensivo': 1, 'inofensiva': 1, 'sin peligro': 1, 'ningún peligro': 1, 'sin riesgo': 1, 'ningún riesgo': 1,
+  'ningún riesgo conocido': 1, 'no tóxico': 1, 'no tóxica': 1, 'ninguno': 1, 'ninguna': 1
+};
+function _gsScanKiEntwarnung(s) {
+  if (s == null) return false;
+  var t = String(s).replace(/\s+/g, ' ').trim().replace(/[.!\s]+$/, '').toLowerCase();
+  return !!t && Object.prototype.hasOwnProperty.call(GS_SCAN_KI_ENTWARNUNG, t);
+}
+window._gsScanKiEntwarnung = _gsScanKiEntwarnung;
 // K1 (Lese-Prüfung #384): ein Name, der keiner ist („Unbekannt“, „Unbekannte Pflanze“, „—“) — dann gibt es nichts zu nennen.
 function _gsScanNameLeer(s) {
   var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -40477,15 +40537,19 @@ function _gsScanLinaZeile(r) {
     var conf = _gsScanKonfidenz(r);
     var haupt = _gsScanLinaListe(r);
     teile.push(nm(r) + (conf != null ? ', ' + Math.round(conf) + ' % sicher' : '') + ' — ' + liste(haupt) + '.');
-    // Eine Warnung der KI bleibt eine Warnung (S1); ihre Entwarnung geht nicht mit — sie ist nicht geprüft.
-    var kiTox = r._tox_korrigiert ? Number(r._tox_korrigiert.von) : Number(r.toxicity);
-    if (!isFinite(kiTox) && r.toxic === true) kiTox = 3;
-    if (isFinite(kiTox) && kiTox >= 1 && !(haupt && haupt.tox != null && haupt.tox >= kiTox)) teile.push('Warnung laut KI (nicht geprüft): Giftstufe ' + Math.round(kiTox) + ' von 5.');
+    // Eine Warnung der KI bleibt eine Warnung (S1), auch bei Stufe 0 — dieselbe Rechnung wie der Scan-Chat (_gsScanKiWarnung,
+    // B2-LINA): eine Stufe über der Liste, „giftig“ ohne erfundene Zahl, „nicht essbar“ gegen eine Liste, die die Art essbar führt.
+    var kw = _gsScanKiWarnung(r, haupt), kwT = [];
+    if (kw.stufe != null) kwT.push('Giftstufe ' + Math.round(kw.stufe) + ' von 5');
+    if (kw.giftig) kwT.push('giftig');
+    if (kw.nichtEssbar) kwT.push('nicht essbar');
+    if (kwT.length) teile.push('Warnung laut KI (nicht geprüft): ' + kwT.join(', ') + '.');
     // B3 (Lese-Prüfung #384): nur gsWarnungLeer — nie _gsWarnungEcht auf Text aus fremder Hand (R2, N3). Das Präfix-Sieb für die
-    // Artenliste verwarf „Kein Verzehr! Tödlich giftig.“, „Nein, auf keinen Fall essen.“, „No! Deadly poisonous.“
-    var _hw = gsWarnungLeer(r.warning) ? '' : _gsLinaKurz(_gsScanKiText(r.warning), 180);
+    // Artenliste verwarf „Kein Verzehr! Tödlich giftig.“, „Nein, auf keinen Fall essen.“, „No! Deadly poisonous.“ — dazu (A0b,
+    // B3-Rest) eine Entwarnung der KI in Kurzform (_gsScanKiEntwarnung, ganzer Text); eine in einem ganzen Satz geht als Hinweis mit.
+    var _hw = (gsWarnungLeer(r.warning) || _gsScanKiEntwarnung(r.warning)) ? '' : _gsLinaKurz(_gsScanKiText(r.warning), 180);
     if (_hw) teile.push('Hinweis laut KI: ' + _hw);
-    var _vw = gsWarnungLeer(r.lookalike_warning) ? '' : _gsLinaKurz(_gsScanKiText(r.lookalike_warning), 180);
+    var _vw = (gsWarnungLeer(r.lookalike_warning) || _gsScanKiEntwarnung(r.lookalike_warning)) ? '' : _gsLinaKurz(_gsScanKiText(r.lookalike_warning), 180);
     if (_vw) teile.push('Verwechslung laut KI: ' + _vw);
     var alts = (Array.isArray(r.alternatives) ? r.alternatives : []).filter(function (a) { return a && (a.name || a.latin); });
     alts.slice(0, GS_LINA_SCAN_ALT_MAX).forEach(function (a, i) {
@@ -40594,8 +40658,9 @@ function _gsLinaScanEbenWarnung(frage, antwort, vorher, r) {
     if (andere(ta).length) return '';                                          // die Antwort spricht über eine andere Art
     var w = _gsLinaSicherheit(antwort, _gsLinaScanTreffer(r, frage));
     if (!w) return '';
-    var rein = function (x) { return String(x || '').replace(/[*_`<>\[\]]/g, '').trim().slice(0, 60); };
-    var name = rein(r.name || r.latin);
+    // F7-2 (A0b): der Name der KI wie in der SCAN-Zeile — ohne Zeilenumbruch, [[GS_ACTION, REGEL:, SYSTEM: (die Zeile steht im Verlauf)
+    var rein = function (x) { return _gsScanKiText(x).replace(/[*_`<>\[\]]/g, '').trim().slice(0, 60); };
+    var name = rein(r.name) || rein(r.latin);
     var zeile = genannt.length
       ? _gsSatz('Dein Scan von eben ({1}) kann mit {2} verwechselt werden:', name, rein(genannt[0]))   // die zuerst genannte: „Sauerampfer“ zieht „Kleiner Sauerampfer“ mit
       : _gsSatz('Bezogen auf deinen Scan von eben ({1}):', name);
@@ -40641,7 +40706,7 @@ function _gsLinaScanBezugWarnung(frage, antwort, r) {
       });
     });
     var rein = function (x) { return _gsScanKiText(x).replace(/[*_`<>\[\]]/g, '').trim().slice(0, 60); };
-    var name = rein(r.name || r.latin);
+    var name = rein(r.name) || rein(r.latin);
     var zeile = genannt.length
       ? _gsSatz('Dein Scan ({1}) kann mit {2} verwechselt werden:', name, rein(genannt[0]))
       : _gsSatz('Bezogen auf deinen Scan ({1}):', name);
@@ -40676,6 +40741,7 @@ async function gsScanZuLina(r, frage) {
   var latK = (r && !_gsScanNameLeer(r.latin)) ? _gsLinaKurz(_gsScanKiText(r.latin), 60) : '';
   var art = nmK ? nmK + (latK ? ' (' + latK + ')' : '') : latK;
   var anfang = art ? (r.quelle === 'artenliste' ? _gsSatz('Es geht um {1}.', art) : _gsSatz('Ich habe gerade {1} gescannt.', art)) : '';
+  if (bezug) bezug.anfang = anfang;   // F1 (A0b): gsLinaSend prüft die Frage auch ohne diesen Satz
   inp.value = (anfang ? anfang + ' ' : '') + (frage || (art ? _gsSatz('Was sollte ich darüber wissen?') : _gsSatz('Der Scanner konnte mein Foto nicht bestimmen. Wie finde ich heraus, was es ist?')));
   try { inp.focus(); } catch (_) {}
 }
@@ -82909,6 +82975,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.107', date: '09.12.2026',
+      headline: 'Lina und der Scan-Chat sagen nach einem Scan dasselbe — und zwei Versprechen sind berichtigt',
+      summary: 'A0b, aus der zweiten Lese-Prüfung von v33.105 und v33.106. Lina und der Scan-Chat lesen die Warnung der KI zu einem Scan jetzt aus derselben Rechnung: nennt die KI „giftig“ oder „nicht essbar“, wissen es beide, auch wenn die KI keine Giftstufe nennt, und eine Stufe, die die KI nicht genannt hat, steht nirgends mehr. Eine kurze Entwarnung der KI („Harmlos.“, „Keine Verwechslungsgefahr“, in fünf Sprachen) geht nicht mehr als Hinweis an Lina. Ein Name, den die KI liefert, trägt in Linas Kontext keine Steuerzeichen mehr. Eine Frage behält ihre Zeit, wenn Lina ein Gespräch neu lädt, und über „🌿 Lina fragen“ warnt die Gegenprobe auch vor einer giftigen Pflanze an dem Ort, den die Frage nennt. Berichtigt: v33.105 versprach, Lina bekomme „nie ihre Entwarnung“ — das galt für Giftstufe und „essbar“ der KI, nicht für ihren Warntext; eine Entwarnung in einem ganzen Satz geht weiter als Hinweis der KI mit. v33.106 nannte „Ist die giftig?“ — die Prüfung nach einem giftigen Scan prüft Zusagen zum Essen, nicht die Antwort auf diese Frage.',
+      user_summary: 'Nach einem Scan sagen Lina und der Scan-Chat jetzt dasselbe über Giftigkeit. Dazu zwei Berichtigungen zu den letzten Updates.',
+      user_items: [
+        {emoji:'🌿', bold:'Scan und Lina einig:', text:' warnt die KI beim Scan, dass eine Pflanze giftig oder nicht essbar ist, weiss Lina es genauso wie der Scan-Chat, auch wenn die KI keine Giftstufe nennt.'},
+        {emoji:'📍', bold:'Auch mit dem Satz zum Scan:', text:' fragst du über „🌿 Lina fragen“ etwa nach den Beeren in deinem Hinterhof, warnt Lina vor einer giftigen Pflanze, die dort wächst, auch wenn die Frage mit dem Satz zu deinem Scan beginnt.'},
+        {emoji:'✏️', bold:'Berichtigung zu v33.105:', text:' dort stand, Lina bekomme „nie die Entwarnung“ der KI. Das galt für Giftstufe und Essbarkeit, nicht für den Warntext. Eine kurze Entwarnung wie „Harmlos.“ hält die App erst jetzt zurück; eine Entwarnung in einem ganzen Satz bekommt Lina weiter als Hinweis der KI.'},
+        {emoji:'✏️', bold:'Berichtigung zu v33.106:', text:' die Prüfung nach einem giftigen Scan prüft Zusagen zum Essen. Fragst du „Ist die giftig?“, prüft sie Linas Antwort darauf nicht.'},
+      ]
+  },
+  {
     v: 'v33.106', date: '08.12.2026',
       headline: 'Lina kennt deinen Scan von eben — auch wenn du sie direkt öffnest',
       summary: 'A1b. Öffnest du Lina nach einem Scan über ihren eigenen Knopf und fragst „Kann ich das essen?“ oder „Ist die giftig?“, ohne die Art zu nennen, prüft die App Linas Antwort auch gegen den Scan von eben: höchstens 30 Minuten nach dem Scan, nur für die Person, die gescannt hat, und nur für einen Scan, den die App in dieser Sitzung gezeigt hat. Sagt Lina dann ja zu einer giftigen Art, steht eine Warnung über der Antwort, mit der Zeile „Bezogen auf deinen Scan von eben (…):“. Nennt die Frage eine Art, mit der der Scan verwechselt werden kann (laut Artenliste oder den anderen Möglichkeiten des Scans), sagt die Zeile das: „Dein Scan von eben (…) kann mit … verwechselt werden:“. Eine Warnung, die es schon gab, bleibt, wie sie war.',
@@ -83137,26 +83215,6 @@ window.GS_RELEASES = [
         {emoji:'❔', bold:'Ehrlich, wo nichts bekannt ist:', text:' ein Fund ohne bekannte Art oder ohne Datum zählt als „nicht bekannt“, und gleich nach dem Anmelden heisst es „noch nicht geladen“ statt „kein Fund“.'},
       ]
   },
-  {
-    v: 'v33.87', date: '01.12.2026',
-      headline: 'Gartenrezepte erkennen Giftpflanzen in jeder Schreibweise — und die Frostwarnung kennt auch deine Cherrytomate',
-      summary: 'Prüfung zu Lina 17. Rezepte aus dem Garten: die Sperre gegen giftige Namen liest jetzt jede Schreibweise — „Maigloeckchen“, „Fingerhüte“, „Gartenmaiglöckchen“ —, und eine Art mit giftigem Doppelgänger, die nur über das Latein kommt und deren Name sie nicht bestätigt, heisst „nicht geprüft“ statt Rezepte. Hinter einem Rezept mit Verwechslungswarnung nennt Lina die Warnung wörtlich. Frost: die App erkennt eine Pflanze auch an ihrem Latein und an Namen wie „Cherrytomate“, „Tomatenpflanze“ oder „Chili“, prüft zuerst deine Pflanzen und erst dann die Vorhersage, sagt, was sie nicht geprüft hat, und hält eine Lücke in der Vorhersage nicht für eine Entwarnung. Das Frost-Banner im Garten nennt den richtigen Wochentag.',
-      user_summary: 'Gartenrezepte erkennen Giftpflanzen in jeder Schreibweise, und die Frostwarnung kennt auch Cherrytomate, Tomatenpflanze und Chili.',
-      user_items: [
-        {emoji:'🛡️', bold:'Rezepte aus deinem Garten:', text:' eine giftige Pflanze bekommt kein Rezept, auch wenn du sie „Maigloeckchen“, „Fingerhüte“ oder „Gartenmaiglöckchen“ nennst. Bestätigt der Name eine Art mit giftigem Doppelgänger nicht, steht „nicht geprüft“ da statt Rezepte.'},
-        {emoji:'⚠️', bold:'Verwechslungswarnung:', text:' hinter einem Rezept wie dem Bärlauch-Pesto nennt Lina die Warnung jetzt wörtlich.'},
-        {emoji:'❄️', bold:'Frost:', text:' die App erkennt deine Pflanze auch an ihrem Latein und an Namen wie „Cherrytomate“, „Tomatenpflanze“ oder „Chili“. Fehlt der Vorhersage ein Tag, sagt sie „nicht prüfbar“ statt „kein Frost“.'},
-        {emoji:'📅', bold:'Frost-Banner im Garten:', text:' nennt den richtigen Wochentag und zeigt auch einen Tiefstwert von genau 2 °C.'}
-      ],
-      items: [
-        {emoji:'🔤', bold:'_gsRezFalten:', text:' die Namens-Sperre liest gefaltet (NFD, ß, ae/oe/ue), in Einzahl und Mehrzahl und einen giftigen Namen ab 7 Zeichen auch als Teil eines Wortes; die Bestimmung der Art bleibt beim genauen Namen.'},
-        {emoji:'🧭', bold:'nur_latein:', text:' kommt eine Art mit Verwechsler nur über das Latein und bestätigt kein Wort des Namens sie (_gsNameBestaetigt), ist sie nicht geprüft. Die Gattung einer giftigen Art allein sperrt nicht mehr.'},
-        {emoji:'🍅', bold:'_gsKulturZuPflanze:', text:' liest species, lat, latin und variety, kennt Solanum lycopersicum (_gsLatKanon) — auch für die Rezepte — und für den Frost einen Namens-Teil (_gsKulturNachTeil).'},
-        {emoji:'🌦️', bold:'Wetter:', text:' gsFrostGefaehrdet prüft erst die Pflanzen, nennt „nicht geprüft“ in jedem Zustand und hält eine Lücke ab heute für nicht prüfbar; Warnfenster und Linas Wetterzeile ebenso. Das Garten-Banner rechnet mit _gsWetterTage.'},
-        {emoji:'⚙️', bold:'Einstellungen und Planer:', text:' der Spiegel der Push-Einstellungen trägt Stille-Zeit, Stille Tage und Vorlauf; der Frost-Schalter ist übersetzbar; der Garten-Zwilling gehört zur Fläche aus dem Formular.'},
-        {emoji:'✅', bold:'Prüfstände:', text:' sensor_check „Lina 17 · (kw)“ und planer_check „FR-6“, 35 Gegenproben einzeln rot, die Basis rot; Orakel der Namens-Sperre 1978 → 0 Durchgänge.'}
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83367,7 +83425,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.106';
+var GS_VERSION = 'v33.107';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -94919,7 +94977,8 @@ function gsLinaZahlen(){
       if (letzter) {
         var alterT = Math.max(0, Math.round((Date.now() - _gsScanZeit(letzter)) / 864e5));
         var sicherT = _gsScanKonfidenz(letzter);       // v33.39: EIN Leser — vorher stand hier „1 % sicher" fuer 0.94
-        teile.push('Letzter Scan: ' + String(letzter.name).slice(0, 40) + (letzter.latin ? ' (' + String(letzter.latin).slice(0, 40) + ')' : '') +
+        // F7-1 (A0b): Name und Latein kommen von der KI — ohne [[GS_ACTION, REGEL:, SYSTEM: und Zeilenumbruch (_gsScanKiText)
+        teile.push('Letzter Scan: ' + _gsScanKiText(letzter.name).slice(0, 40) + (letzter.latin ? ' (' + _gsScanKiText(letzter.latin).slice(0, 40) + ')' : '') +
           (sicherT != null && sicherT > 0 ? ', ' + sicherT + ' % sicher' : '') + ', ' +
           (alterT === 0 ? 'heute' : alterT === 1 ? 'gestern' : 'vor ' + alterT + ' Tagen') + '.');
       }
@@ -96994,7 +97053,7 @@ function gsLinaEinblick(frageText) {
       var sc = (Array.isArray(hist) ? hist : []).filter(function (h) { return h && h.name && _gsScanZeit(h) != null; })
         .sort(function (a, b) { return _gsScanZeit(b) - _gsScanZeit(a); }).slice(1);
       if (sc.length) teile.push('Frühere Scans: ' + sc.slice(0, 3).map(function (h) {
-        return _gsLinaKurz(h.name, 30) + ' (' + _gsLinaVorTagen(_gsScanZeit(h)) + ')';
+        return _gsLinaKurz(_gsScanKiText(h.name), 30) + ' (' + _gsLinaVorTagen(_gsScanZeit(h)) + ')';   // F7-1 (A0b)
       }).join('; ') + (sc.length > 3 ? '; +' + (sc.length - 3) + ' weitere' : '') + '.');
     } catch (_) {}
     // 7 · eigene Fundorte der Karte — Name und Tag, NIE die Koordinate
@@ -97139,11 +97198,18 @@ function _gsLinaSpiegeln() {
   try {
     var wer = _gsPerson();
     if (!wer) return;
+    // F2 (A0b): die Zeit, zu der eine Frage gesendet wurde, reist mit — ohne sie zählt nach dem Neuladen keine Frage mehr als „Frage
+    // davor“ (B4). Verglichen wird weiter nur Rolle und Text: ein Spiegel ohne Zeiten ist derselbe Inhalt.
     var msgs = (window._gsLinaMsgs || []).filter(function (m) { return m && (m.role === 'user' || m.role === 'assistant') && m.content; })
-      .slice(-GS_LINA_SPIEGEL_MAX).map(function (m) { return { role: m.role, content: String(m.content) }; });
+      .slice(-GS_LINA_SPIEGEL_MAX).map(function (m) {
+        var o = { role: m.role, content: String(m.content) };
+        if (m.role === 'user' && typeof m.zeit === 'number' && isFinite(m.zeit)) o.zeit = m.zeit;
+        return o;
+      });
     if (!msgs.length) { localStorage.removeItem('gs_lina_verlauf'); return; }
     var conv = window._gsLinaConvId || null, alt = _gsLinaSpiegelLesen();
-    var gleich = !!(alt && alt.convId === conv && JSON.stringify(alt.msgs) === JSON.stringify(msgs));
+    var inhalt = function (l) { return JSON.stringify(l.map(function (m) { return [m && m.role, m && m.content]; })); };
+    var gleich = !!(alt && alt.convId === conv && inhalt(alt.msgs) === inhalt(msgs));
     var ts = gleich ? alt.ts : ((typeof vorgabe === 'number' && isFinite(vorgabe)) ? vorgabe : Date.now());
     localStorage.setItem('gs_lina_verlauf', JSON.stringify({ uid: wer, convId: conv, ts: ts, msgs: msgs }));
   } catch (_) {}
@@ -97223,11 +97289,13 @@ function gsLinaVorschlaege() {
   // 2 · der letzte Scan — die Zeit über _gsScanZeit, den einen Leser fuer drei Schreiber (v33.33)
   try {
     var hist = (typeof getScanHistory === 'function') ? getScanHistory() : [], neu = null, neuZ = 0;
+    // F7 (A0b): der Name kommt von der KI — ohne Marken (_gsScanKiText), gekürzt; ein Name, der keiner ist („Unbekannt“, K1), gibt
+    // keinen Vorschlag: dann zählt der jüngste Scan MIT Namen
     (hist || []).forEach(function (h) {
       var z = (typeof _gsScanZeit === 'function') ? _gsScanZeit(h) : null;
-      if (h && h.name && z && z > neuZ) { neu = h; neuZ = z; }
+      if (h && h.name && !_gsScanNameLeer(h.name) && _gsScanKiText(h.name) && z && z > neuZ) { neu = h; neuZ = z; }
     });
-    if (neu && (Date.now() - neuZ) <= GS_LINA_SCAN_TAGE * 864e5) out.push(_gsSatz('Was sollte ich über {1} wissen?', String(neu.name).trim()));
+    if (neu && (Date.now() - neuZ) <= GS_LINA_SCAN_TAGE * 864e5) out.push(_gsSatz('Was sollte ich über {1} wissen?', _gsLinaKurz(_gsScanKiText(neu.name), 60)));
   } catch (_) {}
   // 3 · der laufende Monat, in der Sprache der App
   try {
@@ -97489,8 +97557,26 @@ async function _gsLinaLadeGespraech(id) {
   _gsLinaGespraechWechsel();   // LINA-9: die gezeigte Liste wird ersetzt
   window._gsLinaConvId = id;
   window._gsLinaMsgs = rm.data.map(function (m) { return { role: m.role, content: m.content }; }).reverse();
+  _gsLinaZeitAusSpiegel(window._gsLinaMsgs, _gsLinaSpiegelLesen(), id);   // F2 (A0b)
   return true;
 }
+// F2 (A0b): ein Gespräch aus der Cloud trägt keine `zeit` — coach_messages kennt nur die Zeit des SERVERS, und die gehört einer anderen
+// Uhr als `_gsLetzterScanMeta.zeit`. Ist der Spiegel dasselbe Gespräch, bekommen die Fragen ihre Zeit von dort: von hinten ausgerichtet
+// und nur, solange Rolle und Text übereinstimmen; beim ersten Unterschied hört es auf (ein anderes Gerät hat weitergeschrieben). Ohne
+// Zeit zählt eine Frage nicht als „Frage davor“ — die sichere Richtung (B4).
+function _gsLinaZeitAusSpiegel(msgs, spiegel, convId) {
+  try {
+    if (!Array.isArray(msgs) || !spiegel || !convId || spiegel.convId !== convId || !Array.isArray(spiegel.msgs)) return 0;
+    var n = 0;
+    for (var i = msgs.length - 1, j = spiegel.msgs.length - 1; i >= 0 && j >= 0; i--, j--) {
+      var a = msgs[i], b = spiegel.msgs[j];
+      if (!a || !b || a.role !== b.role || String(a.content) !== String(b.content)) break;
+      if (a.role === 'user' && typeof b.zeit === 'number' && isFinite(b.zeit)) { a.zeit = b.zeit; n++; }
+    }
+    return n;
+  } catch (_) { return 0; }
+}
+window._gsLinaZeitAusSpiegel = _gsLinaZeitAusSpiegel;
 async function gsLinaGespraeche() {
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
   var sc = document.getElementById('gs-lina-scroll');
@@ -97786,6 +97872,13 @@ async function gsLinaSend(){
       var _warn = (typeof _gsLinaSicherheit === 'function') ? _gsLinaSicherheit(reply, _gsLinaTrefferMitPflanzen(text, _treffer)) : '';
       // Scheibe A und A1b: der zweite Durchgang nur, wenn der erste nichts fand — er fügt hinzu, nie nimmt er weg
       if (!_warn && _scanBezug && typeof _gsLinaScanBezugWarnung === 'function') _warn = _gsLinaScanBezugWarnung(text, reply, _scanBezug.r);
+      // F1 (A0b): über den Knopf beginnt die Frage mit dem vorbelegten Satz („Ich habe gerade Bärlauch (…) gescannt.“). Er nennt eine
+      // Art, und eine Art in der Frage schaltet den Ort-Rückfall ab: „… Kann ich die Beeren im Hinterhof essen?“ blieb still, obwohl im
+      // Hinterhof eine Eibe steht. Ein DRITTER Durchgang nimmt die Frage ohne diesen Satz — er fügt nur hinzu, wie die anderen.
+      if (!_warn && _scanBezug && _scanBezug.anfang && typeof _gsLinaSicherheit === 'function' && text.indexOf(_scanBezug.anfang) === 0) {
+        var _ohneAnfang = text.slice(_scanBezug.anfang.length).trim();
+        if (_ohneAnfang) _warn = _gsLinaSicherheit(reply, _gsLinaTrefferMitPflanzen(_ohneAnfang, _gsArtenTreffer(_ohneAnfang)));
+      }
       if (!_warn && _scanEben && typeof _gsLinaScanEbenWarnung === 'function') _warn = _gsLinaScanEbenWarnung(text, reply, _vorherFrage, _scanEben);
       if (_warn) reply = _warn + '\n\n' + reply;
       if (window._gsLinaNotfallHinweis) {

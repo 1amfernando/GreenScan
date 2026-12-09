@@ -110,7 +110,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     verknüpft werden“) — **Vom Ergebnis führte kein Weg zu Lina.** Jetzt steht „🌿 Lina fragen“ unter jedem Ergebnis; es öffnet
     Lina mit vorbelegter Frage und sendet nichts. Lina bekommt mit Einblick eine SCAN-Zeile (`_gsScanLinaZeile`): das Ergebnis als
     Angabe der KI, die anderen Möglichkeiten mit Giftstufe und „essbar“ der ART aus der Liste (nie der Zahl der KI), eine Warnung der
-    KI (nie ihre Entwarnung) und die Hinweise der Prüfung — kein Foto. Der Bezug gilt nur für die Person, die geklickt hat, und das
+    KI (eine Entwarnung nur, wenn die App sie erkennt — Lina 20c) und die Hinweise der Prüfung — kein Foto. Der Bezug gilt nur für die Person, die geklickt hat, und das
     Gespräch, das dabei offen war (`_gsLinaScanBezug`). Die Gift-Gegenprobe bleibt, wie sie ist, und kennt die gescannte Art wie in
     der Frage genannt — auch ohne Einblick. 26 Gegenproben, jede einzeln rot. Offen: Lina über ihren eigenen Knopf nach einem
     giftigen Scan (Brett 2026-12-08-5b25). Es folgen A3, A2a und B.
@@ -302,6 +302,17 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     nicht; jetzt 21 von 21 auf beiden Wegen. Dazu Freitext der KI ohne Marken (`_gsScanKiText`, F7), ein Ergebnis ohne Namen fragt
     ehrlich (K1), und der Deckel der SCAN-Zeile wuchs mit ihrem Kopf (900 → 960). 14 Gegenproben, jede einzeln rot; neun weitere
     Funde stehen auf dem Brett (2026-12-08-4a0d).
+20c. ✅ A0b (v33.107; zu #384, Runde 2 der Lese-Prüfung; `scan_check` SL21–SL26) — **Lina und der Scan-Chat lasen die Warnung der KI mit
+    zwei Rechnungen.** Über Bärlauch mit sechs Warnformen der KI sagten sie nur bei einer dasselbe: die SCAN-Zeile schwieg bei Stufe 0,
+    kannte „nicht essbar“ nicht und machte aus „giftig“ ohne Stufe eine „Giftstufe 3 von 5“. Jetzt rechnet `_gsScanKiWarnung` für beide
+    (6 von 6). Eine Entwarnung der KI in Kurzform („Harmlos.“, „Keine Verwechslungsgefahr“, „Sans danger“ …, fünf Sprachen) ging als
+    „Hinweis laut KI“ mit — der Satz „nie ihre Entwarnung“ stimmte nicht; jetzt erkennt `_gsScanKiEntwarnung` 27 von 27 als ganzen
+    Text, eine Entwarnung in einem ganzen Satz geht weiter mit, und so steht es jetzt da. Ein Name der KI mit `[[GS_ACTION]]` und
+    `SYSTEM:` stand in „Letzter Scan:“, „Frühere Scans:“, im Vorschlag und in der Zeile über einer Warnung; jetzt überall durch
+    `_gsScanKiText`. Dazu: eine Frage behält ihre `zeit`, wenn Lina das Gespräch neu lädt (Spiegel und Cloud, dieselbe Gesprächs-Id),
+    und über den Knopf prüft ein dritter Durchgang die Frage ohne den vorbelegten Satz — der Hinterhof mit Eibe warnt (2 von 2).
+    T-BED und T-GUARD (41 Arten „nur bedingt“) sind Fälle. 16 Gegenproben, jede einzeln rot. Offen: ein Ergebnis ohne erkannten Namen
+    (Brett 2026-12-09-7588).
 
 ## Offen — Suche
 

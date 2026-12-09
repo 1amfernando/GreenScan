@@ -504,3 +504,22 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Brennnessel?“), und sie hielt die Warnung zum Scan von eben still. Jetzt traegt jede gesendete
   Frage `zeit`, und es zaehlt nur eine nach dem Scan (`scan_check` SL17; dass eine Frage NACH dem
   Scan weiter zaehlt, misst SL12 — SL17 allein blieb ohne den Stempel gruen).
+- **09.12.2026 (A0b, v33.107, Runde 2 zu #384)** Eine Reparatur an EINER Anzeige laesst die zweite Anzeige
+  derselben Angabe zurueck. B2 machte den Scan-Chat ehrlich; Linas SCAN-Zeile rechnete daneben
+  selbst und sagte bei 5 von 6 Warnformen der KI etwas anderes — bei Stufe 0 nichts, und aus
+  „giftig“ ohne Stufe wurde „Giftstufe 3 von 5“, eine Zahl, die die KI nie nannte. Gemessen wird, ob
+  BEIDE dasselbe sagen, und gerechnet wird an EINER Stelle (`_gsScanKiWarnung`, `scan_check` SL21).
+- **09.12.2026 (A0b)** Ein Satz, der „nie“ verspricht, braucht eine Liste, die es haelt. „Nie ihre
+  Entwarnung“ stand in Doku und Release-Text, geprueft war nur die exakte Entwarnung: „Harmlos.“,
+  „Keine Verwechslungsgefahr“, „Sans danger“ gingen als „Hinweis laut KI“ mit (0 von 27 erkannt).
+  Jetzt eine geschlossene Liste ganzer Texte in fuenf Sprachen (`_gsScanKiEntwarnung`) — und was sie
+  nicht kennt (eine Entwarnung in einem ganzen Satz), sagt die Doku, statt es zu verneinen (SL24).
+- **09.12.2026 (A0b)** Ein Wert, dem eine Regel Bedeutung gibt, muss jeden Weg durch den Speicher
+  ueberleben. `zeit` sagt „nach dem Scan gefragt“ — der Spiegel liess sie weg, die Cloud kennt sie
+  nicht, und nach dem Neuladen warnte A1b bei einer Frage, die schon eine Art genannt hatte. Der
+  Spiegel traegt sie jetzt, die Cloud uebernimmt sie vom Ende her, nur fuer dieselbe Gespraechs-Id
+  (`_gsLinaZeitAusSpiegel`, SL25) — und „unveraendert?“ vergleicht nur Rolle und Text.
+- **09.12.2026 (A0b)** Ein vorbelegter Satz ist fuer die Gegenprobe Teil der Frage. „Ich habe
+  gerade Baerlauch gescannt.“ nennt eine Art und schaltete damit den Ort-Rueckfall ab — dieselbe
+  Falle wie die Art im Treffer (B1), eine Ebene weiter vorn. Ein dritter Durchgang prueft die Frage
+  ohne den Satz und fuegt nur hinzu (`bezug.anfang`, SL26).
