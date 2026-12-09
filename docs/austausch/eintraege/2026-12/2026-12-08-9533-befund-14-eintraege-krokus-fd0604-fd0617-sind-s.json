@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-08-9533",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "18:54:27",
+  "von": "sitzung/lokal/a1b",
+  "stand": "v33.100",
+  "titel": "14 Einträge „Krokus“ (FD0604–FD0617) sind Schwertlilien mit Crocus-Binomen — und die Herbstzeitlose P031 nennt „Anderer Giersch“ als Verwechslung",
+  "vorschlag": "ARTEN-DATEN: die FD-Einträge gegen die Buchquelle halten (vermutlich falsche Gattung beim Einlesen; Iris pseudacorus ist giftig) und P031 lookalike wie P221. Eine Datenkorrektur mit Flora, keine Code-Frage. Es ist dieselbe Klasse wie docs/ARTEN-LUECKEN.md §2 (133 Trivialnamen mit mehr als zwei Binomen, Buch-Einlese ohne Review).",
+  "beleg": [
+    "Gemessen am 08.12.2026 in data/plants.v1.js (beim Bau von A1b): FD0604–FD0617 heissen alle „Krokus“ und tragen Crocus luteus, communis, paluster, imbricatus, pseudacorus, graminea, sibirica, spuria, pumila, pallida, variegata, germanica, sambucina, squalens. Zehn davon sind Epitheta von Schwertlilien (Iris pseudacorus, graminea, sibirica, spuria, pumila, pallida, variegata, germanica, sambucina, squalens), die Beschreibungen sind Buchzeilen über „Iris L., Schwertlilie“ (FD0608), alle stehen auf tox 0. _gsArtenTreffer('Krokus') liefert deshalb 14 Arten. Dazu P031 Herbstzeitlose: lookalike „Anderer Giersch“ (P221, dieselbe Art: „Bärlauch, Krokus“). In A1b gilt Giersch damit als Verwechslung der Herbstzeitlose — das fügt nur eine Warnung hinzu, ist aber keine Aussage über die Art.",
+    "Geschwister derselben Klasse, beim Messen der Kosten von A1b gefunden: FD0213–FD0233 heissen alle „Stachel- und Johannisbeere“ und tragen Ribes mit Epitheta von Steinbrechen (Ribes oppositifolia, stellaris, hirculus, aizoides, hypnoides, moschata, bryoides …). Saxifraga oppositifolia heisst in der Liste selbst „Gegenblättriger Steinbrech“. Nach einem Tollkirschen-Scan zählen in A1b deshalb 21 Binomen dieses einen Namens als Verwechslung (die Tollkirsche nennt „Johannisbeere“). Das fügt nur Warnungen hinzu."
+  ],
+  "stichworte": [
+    "arten-daten",
+    "krokus",
+    "herbstzeitlose",
+    "lookalike",
+    "fd-einlese"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "name:'Krokus',lat:'Crocus pseudacorus'"
+    },
+    {
+      "datei": "data/plants.v1.js",
+      "text": "name:'Stachel- und Johannisbeere',lat:'Ribes oppositifolia'"
+    }
+  ]
+}

@@ -30,6 +30,30 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.86', date: '25.11.2026',
+      headline: 'Lina denkt mit: sie warnt vor Frost, kennt Rezepte aus deinem Garten und öffnet die Beetplanung',
+      summary: 'Lina 17. Stehen frostempfindliche Pflanzen in ihrer Saison draussen und meldet die zuletzt geladene Vorhersage Frost, sagt die App es — einmal am Tag, nie in deiner Stille-Zeit, nur solange der Frost noch kommt, solange die App offen ist und wo dein Gerät lokale Meldungen erlaubt. Die Vorhersage lädt die App beim Start und wenn du den Garten oder das Wetter öffnest. Lina nennt den Frost auch, wenn du sie nach deinem Garten fragst. Sie kennt die Rezepte der App zu den Pflanzen, die du hast: nur zu genau derselben Art, nie zu einer giftigen und nie zu Pilzen. Kann die App einer Pflanze keine Art sicher zuordnen, sagt sie das, statt „kein Rezept“. Für die Beetplanung öffnet Lina den Planer mit dem, was zu deinem Garten hinterlegt ist; was fehlt, trägst du dort ein.',
+      user_summary: 'Lina warnt vor Frost, kennt Rezepte aus deinem Garten und öffnet die Beetplanung für dein Beet.',
+      user_items: [
+        {emoji:'❄️', bold:'Frost:', text:' stehen frostempfindliche Pflanzen in ihrer Saison draussen, meldet die App Frost aus der Vorhersage, die sie zuletzt geladen hat (beim Start, beim Öffnen von Garten oder Wetter) — mit Tiefstwert und Tag, einmal am Tag, solange die App offen ist, nie in deiner Stille-Zeit und wo dein Gerät lokale Meldungen erlaubt. Ein- und ausschalten: Einstellungen › Benachrichtigungen.'},
+        {emoji:'🍲', bold:'Rezepte aus deinem Garten:', text:' Lina zeigt die Rezepte zu Pflanzen, die du hast — nur zu genau derselben Art, nie zu einer giftigen und nie zu Pilzen.'},
+        {emoji:'🧠', bold:'Beetplanung:', text:' Lina öffnet den Planer für dein Beet mit Masse, Licht und Boden, die du dort hinterlegt hast. Fehlt etwas, bleibt das Feld leer.'},
+        {emoji:'🔒', bold:'Einblick aus:', text:' dann gehen auch Linas Hinweise zu deinen Gärten und Rezepten nicht an die KI.'},
+      ]
+  },
+  {
+    v: 'v33.85', date: '25.11.2026',
+      headline: 'Lina trägt ein, was du im Garten getan hast — erst nach deinem Tipp',
+      summary: 'Lina 16. Schreibst du Lina „Habe die Tomaten gegossen!“, schlägt sie unter ihrer Antwort eine Karte vor: die Aufgabe abhaken, einen Eintrag in den Pflegeverlauf schreiben, einen Schädling oder eine Krankheit notieren, eine Pflanzung aus dem Beet nehmen oder in einen anderen Garten ziehen. Geschrieben wird erst, wenn du auf die Karte tippst. Ist unklar, welche Pflanze gemeint ist, fragt Lina nach, statt zu raten. Notierte Krankheiten erscheinen jetzt auch bei „Braucht Hilfe“.',
+      user_summary: 'Lina kann abhaken, notieren und Pflanzungen umziehen — immer erst nach deinem Tipp auf ihre Karte.',
+      user_items: [
+        {emoji:'✅', bold:'„Habe gegossen!“:', text:' Lina schlägt vor, die Aufgabe abzuhaken. Nennst du keine Pflanze, zeigt sie dir die heute fälligen zur Auswahl.'},
+        {emoji:'📝', bold:'Notizen, Schädlinge, Krankheiten:', text:' sie landen im Pflegeverlauf der Pflanze, genau dort, wo du sie auch von Hand einträgst — bei einer Pflanzung im Garten im Gartentagebuch. Eingetragen wird mit dem heutigen Datum.'},
+        {emoji:'🪴', bold:'Beet aufräumen:', text:' Lina kann eine Pflanzung entfernen oder in einen anderen Garten ziehen. Die entfernte bleibt weg, solange kein anderes Gerät sie danach ändert.'},
+        {emoji:'👆', bold:'Erst dein Tipp:', text:' nichts wird geschrieben, bevor du auf die Karte tippst — und hat sich inzwischen etwas geändert, auch dann nicht. Bei zwei gleichnamigen Pflanzen fragt Lina nach oder zeigt dir beide zur Auswahl.'},
+      ]
+  },
+  {
     v: 'v33.84', date: '25.11.2026',
       headline: 'Lina erkennt auch kurze Namen giftiger Pflanzen — Goldregen, Germer, Nieswurz, Akelei',
       summary: 'Sicherheitspaket für Lina. Kurze Namen giftiger Pflanzen und Pilze wie Goldregen, Germer, Nieswurz, Akelei, Buchsbaum oder Clivia kannte die Prüfung nach Linas Antwort nicht: „Ja, Goldregen ist essbar.“ oder „Ja, die kannst du essen.“ auf „Kann ich Goldregen-Samen essen?“ blieben ohne Warnung — auch im Chat zum Scan-Ergebnis. Jetzt warnt Lina dort, und sie weiss schon beim Antworten, dass die Pflanze giftig ist. Ein Wort, das auch harmlose Pflanzen tragen (Täubling), und harmlose Namen wie die Nieswurz-Schafgarbe lösen keine Warnung aus.',

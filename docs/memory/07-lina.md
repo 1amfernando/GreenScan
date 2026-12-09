@@ -11,10 +11,17 @@ gsLinaSend()                                index.html, grep "async function gsL
  ├─ gsLinaContext(text)                      Sprache · Pflanzenzahl (gsPflanzenZahl) · Region · Jahreszeit
  │    │                                      Einblick aus (gsLinaEinblickAn): NUR Sprache, Jahreszeit, ARTEN — sonst nichts
  │    ├─ gsLinaZahlen()                       Faellig · Alarme · Messwerte · letzter Scan · Aussaatfenster · Plan-Termine
+ │    ├─ _gsLinaScanBezug() → .zeile           die SCAN-Zeile nach „🌿 Lina fragen“ (Scheibe A): nur mit Einblick, eigener Deckel
  │    └─ _gsLinaArtenZeile(text)              die Arten aus der FRAGE, geerdet ueber _gsArtenTreffer + _gsArtAnzeige
  ├─ callAI(hist.slice(-16), LINA_SYSTEM + ctx, 900)   kein Tool-Use: {model, max_tokens, system, messages}
  ├─ _gsLinaSicherheit(antwort, treffer)      Zusage „essbar" ueber eine Art mit tox ≥ 3 → Warnzeile darueber
- │    └─ _gsLinaTrefferMitPflanzen(text, t) dazu die Arten eigener Pflanzen, die die Frage (auch beim Spitznamen) nennt
+ │    ├─ _gsLinaTrefferMitPflanzen(text, t) dazu die Arten eigener Pflanzen, die die Frage (auch beim Spitznamen) nennt
+ │    ├─ _gsLinaScanBezugWarnung(…)        nach „🌿 Lina fragen“: fand die Basis (nur die Frage) nichts, ein ZWEITER Durchgang mit
+ │    │                                    der gescannten Art — so bleibt der Ort der Frage der letzte Rueckfall (Lese-Pruefung #384)
+ │    └─ _gsLinaScanEbenWarnung(…)        A1b: fand er nichts und gibt es keinen Bezug, ein ZWEITER Durchgang mit dem Scan von eben
+ │                                         (_gsLinaScanEben: diese Sitzung, diese Person, 30 min) — nur hinzufügen, mit der Zeile davor;
+ │                                         „die Frage davor“ nur mit `zeit` nach dem Scan (eine geladene hat keine);
+ │                                         eine Verwechslung des Scans (_gsLinaScanVerwechslung) ist keine „andere Art“
  ├─ _gsLinaKarteBauen(aktion, frage)         die fuenf Karten-Werkzeuge (Lina 16): eine KARTE unter der Antwort — oder eine Rueckfrage
  │    └─ gsLinaKarteTun(mi, wahl, nr)        erst der Tipp schreibt: Person, Gespraech, Karte, Stand geprueft → EIN Schreiber, EIN Satz
  └─ gsLinaDispatch(aktion)                   EINE Textzeile am Antwortende, Whitelist, die aelteren Schreib-Tools nach gsConfirmModal
@@ -371,6 +378,13 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   „Lina · handeln" — auch fuer die Ablehnung im Dialog. Ein NEUES schreibendes
   Werkzeug geht seit Lina 16 als Karte (`GS_LINA_KARTEN_TOOLS`): Bauen in
   `_gsLinaKarteBauen`, Ausfuehren in `_gsLinaKarteAusfuehren` — mit den fuenf Regeln oben.
+- Ein Ergebnis aus einer anderen Ansicht (Scheibe A, `gsScanZuLina`): ein Bezug
+  mit Person und Gespraech, gelesen nur ueber `_gsLinaScanBezug()`, gesetzt erst,
+  wenn Lina offen ist; eine eigene Zeile mit eigenem Deckel wie die ARTEN-Zeile,
+  nur mit Einblick; die Gegenprobe laeuft zuerst mit der Frage allein und nimmt
+  die Art des Scans in einem zweiten Durchgang dazu, der nur hinzufuegt — ihre
+  Regel bleibt (`scan_check` SL1–SL7, SL15–SL20). Freitext der KI in der Zeile
+  nur ueber `_gsScanKiText`, eine Warnung der KI nur ueber `gsWarnungLeer`.
 - Nie: `gsTagebuchDelete` (die einzige loeschende Funktion ohne Rueckfrage,
   0 UI-Aufrufer) als Tool. Nie eine zweite Rechnung fuer etwas, das der
   Kalender beantwortet (`06-kalender.md`).

@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-08-dc96",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "19:28:01",
+  "von": "sitzung/lokal/a1b",
+  "stand": "v33.100",
+  "titel": "Eine über Regel F geerbte harmlose Art verdrängt die giftige Art des Scans: „Bärlauch kannst du jetzt ernten und essen.“ bleibt still, „Bärlauch kannst du essen.“ warnt",
+  "vorschlag": "Prüfen, ob ein über F geerbtes Subjekt eine Art ist, die der Kontext (Scan oder Frage) als Verwechslung einer giftigen Art nennt, und es dann wie die direkte Zusage behandeln. Nur hinzufügen, gemessen am Orakel („nur Basis“ 0) und an harmlosen Sätzen.",
+  "beleg": [
+    "Gemessen am 08.12.2026 im Arbeitsbaum von A1b (Scheibe A 4500a73 + A1b), _gsLinaSicherheit mit den Treffern eines Herbstzeitlose-Scans (über _gsScanChatText, wie der Bezug aus Scheibe A): „Bärlauch kannst du jetzt ernten und essen.“ still · „Bärlauch kannst du essen.“ warnt · „Ja, Bärlauch ist essbar.“ warnt · „Das kannst du jetzt ernten und essen.“ warnt · „Den kannst du jetzt ernten und essen.“ warnt · „Basilikum kannst du jetzt ernten und essen.“ still. Der Teil „essen“ erbt über F das Subjekt Bärlauch, und die Zusage gilt dann nur noch Bärlauch. In der Kostenmessung von A1b blieb deshalb die Antwortform „{Art} kannst du jetzt ernten und essen.“ bei allen Verwechslungsnamen still; neu warnten nur die zwei anderen Formen."
+  ],
+  "stichworte": [
+    "lina-sicherheit",
+    "gift-gegenprobe",
+    "verwechslung",
+    "regel-f"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "kand = kand.concat(geerbt(teile, j));"
+    }
+  ]
+}
