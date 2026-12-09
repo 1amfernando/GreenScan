@@ -302,7 +302,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     nicht; jetzt 21 von 21 auf beiden Wegen. Dazu Freitext der KI ohne Marken (`_gsScanKiText`, F7), ein Ergebnis ohne Namen fragt
     ehrlich (K1), und der Deckel der SCAN-Zeile wuchs mit ihrem Kopf (900 → 960). 14 Gegenproben, jede einzeln rot; neun weitere
     Funde stehen auf dem Brett (2026-12-08-4a0d).
-20c. ✅ A0b (zu #384, Runde 2 der Lese-Prüfung; `scan_check` SL21–SL26) — **Lina und der Scan-Chat lasen die Warnung der KI mit
+20c. ✅ A0b (v33.107; zu #384, Runde 2 der Lese-Prüfung; `scan_check` SL21–SL26) — **Lina und der Scan-Chat lasen die Warnung der KI mit
     zwei Rechnungen.** Über Bärlauch mit sechs Warnformen der KI sagten sie nur bei einer dasselbe: die SCAN-Zeile schwieg bei Stufe 0,
     kannte „nicht essbar“ nicht und machte aus „giftig“ ohne Stufe eine „Giftstufe 3 von 5“. Jetzt rechnet `_gsScanKiWarnung` für beide
     (6 von 6). Eine Entwarnung der KI in Kurzform („Harmlos.“, „Keine Verwechslungsgefahr“, „Sans danger“ …, fünf Sprachen) ging als

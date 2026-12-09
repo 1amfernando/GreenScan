@@ -30,6 +30,26 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.87', date: '01.12.2026',
+      headline: 'Gartenrezepte erkennen Giftpflanzen in jeder Schreibweise — und die Frostwarnung kennt auch deine Cherrytomate',
+      summary: 'Prüfung zu Lina 17. Rezepte aus dem Garten: die Sperre gegen giftige Namen liest jetzt jede Schreibweise — „Maigloeckchen“, „Fingerhüte“, „Gartenmaiglöckchen“ —, und eine Art mit giftigem Doppelgänger, die nur über das Latein kommt und deren Name sie nicht bestätigt, heisst „nicht geprüft“ statt Rezepte. Hinter einem Rezept mit Verwechslungswarnung nennt Lina die Warnung wörtlich. Frost: die App erkennt eine Pflanze auch an ihrem Latein und an Namen wie „Cherrytomate“, „Tomatenpflanze“ oder „Chili“, prüft zuerst deine Pflanzen und erst dann die Vorhersage, sagt, was sie nicht geprüft hat, und hält eine Lücke in der Vorhersage nicht für eine Entwarnung. Das Frost-Banner im Garten nennt den richtigen Wochentag.',
+      user_summary: 'Gartenrezepte erkennen Giftpflanzen in jeder Schreibweise, und die Frostwarnung kennt auch Cherrytomate, Tomatenpflanze und Chili.',
+      user_items: [
+        {emoji:'🛡️', bold:'Rezepte aus deinem Garten:', text:' eine giftige Pflanze bekommt kein Rezept, auch wenn du sie „Maigloeckchen“, „Fingerhüte“ oder „Gartenmaiglöckchen“ nennst. Bestätigt der Name eine Art mit giftigem Doppelgänger nicht, steht „nicht geprüft“ da statt Rezepte.'},
+        {emoji:'⚠️', bold:'Verwechslungswarnung:', text:' hinter einem Rezept wie dem Bärlauch-Pesto nennt Lina die Warnung jetzt wörtlich.'},
+        {emoji:'❄️', bold:'Frost:', text:' die App erkennt deine Pflanze auch an ihrem Latein und an Namen wie „Cherrytomate“, „Tomatenpflanze“ oder „Chili“. Fehlt der Vorhersage ein Tag, sagt sie „nicht prüfbar“ statt „kein Frost“.'},
+        {emoji:'📅', bold:'Frost-Banner im Garten:', text:' nennt den richtigen Wochentag und zeigt auch einen Tiefstwert von genau 2 °C.'}
+      ],
+      items: [
+        {emoji:'🔤', bold:'_gsRezFalten:', text:' die Namens-Sperre liest gefaltet (NFD, ß, ae/oe/ue), in Einzahl und Mehrzahl und einen giftigen Namen ab 7 Zeichen auch als Teil eines Wortes; die Bestimmung der Art bleibt beim genauen Namen.'},
+        {emoji:'🧭', bold:'nur_latein:', text:' kommt eine Art mit Verwechsler nur über das Latein und bestätigt kein Wort des Namens sie (_gsNameBestaetigt), ist sie nicht geprüft. Die Gattung einer giftigen Art allein sperrt nicht mehr.'},
+        {emoji:'🍅', bold:'_gsKulturZuPflanze:', text:' liest species, lat, latin und variety, kennt Solanum lycopersicum (_gsLatKanon) — auch für die Rezepte — und für den Frost einen Namens-Teil (_gsKulturNachTeil).'},
+        {emoji:'🌦️', bold:'Wetter:', text:' gsFrostGefaehrdet prüft erst die Pflanzen, nennt „nicht geprüft“ in jedem Zustand und hält eine Lücke ab heute für nicht prüfbar; Warnfenster und Linas Wetterzeile ebenso. Das Garten-Banner rechnet mit _gsWetterTage.'},
+        {emoji:'⚙️', bold:'Einstellungen und Planer:', text:' der Spiegel der Push-Einstellungen trägt Stille-Zeit, Stille Tage und Vorlauf; der Frost-Schalter ist übersetzbar; der Garten-Zwilling gehört zur Fläche aus dem Formular.'},
+        {emoji:'✅', bold:'Prüfstände:', text:' sensor_check „Lina 17 · (kw)“ und planer_check „FR-6“, 35 Gegenproben einzeln rot, die Basis rot; Orakel der Namens-Sperre 1978 → 0 Durchgänge.'}
+      ]
+  },
+  {
     v: 'v33.86', date: '25.11.2026',
       headline: 'Lina denkt mit: sie warnt vor Frost, kennt Rezepte aus deinem Garten und öffnet die Beetplanung',
       summary: 'Lina 17. Stehen frostempfindliche Pflanzen in ihrer Saison draussen und meldet die zuletzt geladene Vorhersage Frost, sagt die App es — einmal am Tag, nie in deiner Stille-Zeit, nur solange der Frost noch kommt, solange die App offen ist und wo dein Gerät lokale Meldungen erlaubt. Die Vorhersage lädt die App beim Start und wenn du den Garten oder das Wetter öffnest. Lina nennt den Frost auch, wenn du sie nach deinem Garten fragst. Sie kennt die Rezepte der App zu den Pflanzen, die du hast: nur zu genau derselben Art, nie zu einer giftigen und nie zu Pilzen. Kann die App einer Pflanze keine Art sicher zuordnen, sagt sie das, statt „kein Rezept“. Für die Beetplanung öffnet Lina den Planer mit dem, was zu deinem Garten hinterlegt ist; was fehlt, trägst du dort ein.',

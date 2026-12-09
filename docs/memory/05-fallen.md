@@ -504,7 +504,7 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Brennnessel?“), und sie hielt die Warnung zum Scan von eben still. Jetzt traegt jede gesendete
   Frage `zeit`, und es zaehlt nur eine nach dem Scan (`scan_check` SL17; dass eine Frage NACH dem
   Scan weiter zaehlt, misst SL12 — SL17 allein blieb ohne den Stempel gruen).
-- **09.12.2026 (A0b, Runde 2 zu #384)** Eine Reparatur an EINER Anzeige laesst die zweite Anzeige
+- **09.12.2026 (A0b, v33.107, Runde 2 zu #384)** Eine Reparatur an EINER Anzeige laesst die zweite Anzeige
   derselben Angabe zurueck. B2 machte den Scan-Chat ehrlich; Linas SCAN-Zeile rechnete daneben
   selbst und sagte bei 5 von 6 Warnformen der KI etwas anderes — bei Stufe 0 nichts, und aus
   „giftig“ ohne Stufe wurde „Giftstufe 3 von 5“, eine Zahl, die die KI nie nannte. Gemessen wird, ob
