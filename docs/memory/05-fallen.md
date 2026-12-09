@@ -523,7 +523,7 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   gerade Baerlauch gescannt.“ nennt eine Art und schaltete damit den Ort-Rueckfall ab — dieselbe
   Falle wie die Art im Treffer (B1), eine Ebene weiter vorn. Ein dritter Durchgang prueft die Frage
   ohne den Satz und fuegt nur hinzu (`bezug.anfang`, SL26).
-- **09.12.2026 (A0c, Lese-Pruefung #385)** Eine strengere Lese-Regel ist ein Rueckschritt, wenn sie
+- **09.12.2026 (A0c, v33.108, Lese-Pruefung #385)** Eine strengere Lese-Regel ist ein Rueckschritt, wenn sie
   stiller macht als die Anzeige daneben. A0b nahm die Stufe der KI nur als EINE Ziffer 0–5; bei 9, „7“,
   5.5 oder `true` schwiegen Lina und Scan-Chat, waehrend die Karte (`toxInfo`: `Number()`, gerundet,
   geklemmt) „Toedlich giftig“ zeigte. Ein fremder Wert wird mit der Regel der Anzeige gelesen, die die
@@ -540,7 +540,7 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   `_gsLinaKurz` faltet jetzt selbst; die Gegenprobe „Hinweis ohne `_gsScanKiText`“ blieb deshalb gruen,
   erst ohne beide wird sie rot. Wer eine Schutzschicht verdoppelt, nimmt in der Gegenprobe beide
   weg — und sagt, welche Gegenprobe gleichwertig ist (SL29).
-- **09.12.2026 (K-STUFE)** Eine fehlende Zahl ist keine 0. `toxInfo(r.toxicity||0)` machte aus einer Stufe,
+- **09.12.2026 (K-STUFE, v33.108)** Eine fehlende Zahl ist keine 0. `toxInfo(r.toxicity||0)` machte aus einer Stufe,
   die die KI nicht nannte, „✅ Ungiftig“ — bei allen 553 giftigen Arten der Liste —, und die Pruefung daneben
   korrigierte nur eine endliche Zahl. Wer einen fremden Wert liest, trennt drei Faelle: eine Zahl, „giftig“ ohne
   Zahl, keine Angabe; nur die erste ist eine Stufe (`_gsScanKarteTox`, SL32). Und auf DERSELBEN Karte las der

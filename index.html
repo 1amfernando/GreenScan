@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.107.20261209">
+<meta name="app-version" content="33.108.20261209">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -83075,6 +83075,19 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.108', date: '09.12.2026',
+      headline: 'Ohne lesbare Giftstufe der KI gilt auf der Scan-Karte die unserer Artenliste — Karte, Lina und Scan-Chat lesen die Stufe gleich',
+      summary: 'A0c und K-STUFE, aus der Lese-Prüfung von v33.107. Wenn die KI keine lesbare Giftstufe nennt — auch wenn ihre Antwort abgeschnitten ankam —, gilt auf der Scan-Karte die unserer Artenliste, und die Prüfung auf der Karte sagt das; steht die Art nicht in der Liste, heisst es „Giftig laut KI“ oder „Einstufung offen“. Vorher stand in diesem Fall bei allen 553 giftigen Arten der Liste „Ungiftig“. Die Karte (Plakette, Vergleich, Fakten-Chip, Warn- und Hinweiskasten), Lina und der Scan-Chat lesen die Stufe der KI mit derselben Regel: eine Zahl gerundet und höchstens 5, „giftig“ ohne Zahl als eigene Angabe. Was die App selbst festlegt (etwa die Quelle eines Ergebnisses oder dass die Gegenprobe schon lief), kann eine Antwort der KI nicht mehr vorgeben. Berichtigungen zu v33.107: „eine Stufe, die die KI nicht genannt hat, steht nirgends mehr“ galt für Lina und den Scan-Chat — die Karte machte aus „giftig“ ohne Zahl noch eine Stufe (jetzt nicht mehr), Steckbrief, Leiste der anderen Möglichkeiten und Verlauf tun es noch; „einig, auch wenn die KI keine Giftstufe nennt“ galt nur für eine Ziffer von 0 bis 5 oder gar keine Stufe — bei 9, „7“, 5.5 oder „giftig“ an Stelle der Zahl schwiegen Lina und der Scan-Chat; die kurze Entwarnung, die die App zurückhält, stammt aus einer geschlossenen Liste von 81 Kurzformen; und ein Name der KI trug in Linas Kontext ausser in der Zeile zum Scan noch an elf Stellen Steuerzeichen — die sind jetzt gefaltet, über eine eigene Art aus einem Scan kann ein solcher Name noch in die Artenzeile kommen.',
+      user_summary: 'Nennt die KI beim Scan keine lesbare Giftstufe, gilt auf der Karte jetzt die unserer Artenliste. Dazu Berichtigungen zu v33.107.',
+      user_items: [
+        {emoji:'☠️', bold:'Giftstufe aus unserer Liste:', text:' nennt die KI beim Scan keine lesbare Giftstufe, gilt auf der Karte die unserer Artenliste, und die Prüfung darunter sagt das.'},
+        {emoji:'🔎', bold:'Eine Regel für die Giftstufe:', text:' Scan-Karte, Lina und der Scan-Chat lesen die Giftstufe der KI gleich, auch eine Angabe wie „7“ oder 5.5. Sagt die KI nur „giftig“, ohne Zahl, macht keiner der drei eine Stufe daraus.'},
+        {emoji:'✏️', bold:'Berichtigung zu v33.107:', text:' „Scan und Lina einig“ galt nur, wenn die KI die Giftstufe als Ziffer von 0 bis 5 nannte oder gar keine. Bei 9, „7“, 5.5 oder „giftig“ an Stelle der Zahl schwiegen Lina und der Scan-Chat; erst jetzt lesen beide die Stufe wie die Karte.'},
+        {emoji:'✏️', bold:'Berichtigung zu v33.107:', text:' dort stand, eine Giftstufe, die die KI nicht genannt hat, stehe nirgends mehr. Das galt für Lina und den Scan-Chat; die Scan-Karte machte aus „giftig“ ohne Zahl noch eine Stufe, jetzt nicht mehr. Der Steckbrief, die Leiste der anderen Möglichkeiten und der Verlauf tun es noch.'},
+        {emoji:'✏️', bold:'Berichtigung zu v33.107:', text:' eine kurze Entwarnung der KI erkennt die App nur aus einer festen Liste von 81 Kurzformen in fünf Sprachen. Eine anders formulierte Entwarnung erkennt sie nicht.'},
+      ]
+  },
+  {
     v: 'v33.107', date: '09.12.2026',
       headline: 'Lina und der Scan-Chat sagen nach einem Scan dasselbe — und zwei Versprechen sind berichtigt',
       summary: 'A0b, aus der zweiten Lese-Prüfung von v33.105 und v33.106. Lina und der Scan-Chat lesen die Warnung der KI zu einem Scan jetzt aus derselben Rechnung: nennt die KI „giftig“ oder „nicht essbar“, wissen es beide, auch wenn die KI keine Giftstufe nennt, und eine Stufe, die die KI nicht genannt hat, steht nirgends mehr. Eine kurze Entwarnung der KI („Harmlos.“, „Keine Verwechslungsgefahr“, in fünf Sprachen) geht nicht mehr als Hinweis an Lina. Ein Name, den die KI liefert, trägt in Linas Kontext keine Steuerzeichen mehr. Eine Frage behält ihre Zeit, wenn Lina ein Gespräch neu lädt, und über „🌿 Lina fragen“ warnt die Gegenprobe auch vor einer giftigen Pflanze an dem Ort, den die Frage nennt. Berichtigt: v33.105 versprach, Lina bekomme „nie ihre Entwarnung“ — das galt für Giftstufe und „essbar“ der KI, nicht für ihren Warntext; eine Entwarnung in einem ganzen Satz geht weiter als Hinweis der KI mit. v33.106 nannte „Ist die giftig?“ — die Prüfung nach einem giftigen Scan prüft Zusagen zum Essen, nicht die Antwort auf diese Frage.',
@@ -83302,19 +83315,6 @@ window.GS_RELEASES = [
         {emoji:'🛡️', bold:'Geschützte Arten:', text:' „Jetzt sammeln“ auf der Startseite empfiehlt keine geschützte Art mehr, etwa den Wildapfel oder die Kornblume.'},
       ]
   },
-  {
-    v: 'v33.88', date: '01.12.2026',
-      headline: 'Lina weiss, was bei dir gerade wächst — aus deinen eigenen Funden',
-      summary: 'Lina 18. Fragst du Lina „Was wächst gerade bei mir?“, rechnet die App aus deinen eigenen Funden auf der Karte und der Saison der Artenliste, welche Arten jetzt Saison haben. Giftige Arten stehen vorn und sind markiert, ein Pilz ist nie „sammelbar“, und „sammelbar“ heisst: essbar und ohne Giftstufe, nicht geschützt und ohne gefährlichen Doppelgänger, an jedem Eintrag der Art — und die Artenliste führt die Art jetzt in Saison. Eine geschützte Art heisst „geschützt — nicht pflücken“, ein Pilz, den die Liste nicht als essbar führt, „Pilz — nicht essbar“. An die KI gehen nur der Name aus der Artenliste, die Marke, Monat und Jahr — nie ein Ort und nie deine Notiz. „Meine Funde“ zeigt dieselbe Rechnung oben. Kennt die App die Art eines Fundes nicht oder fehlt das Datum, sagt sie das.',
-      user_summary: 'Lina sagt dir, was von deinen Funden gerade Saison hat — Giftiges zuerst, und ohne deinen Ort an die KI zu schicken.',
-      user_items: [
-        {emoji:'🌱', bold:'Jetzt bei dir in Saison:', text:' aus deinen Funden auf der Karte und der Saison der Artenliste — oben in „Meine Funde“ und bei Lina.'},
-        {emoji:'☠️', bold:'Giftiges zuerst:', text:' giftige Arten stehen vorn und fallen nie unter „+N weitere“. Ein Pilz ist nie „sammelbar“ — ein essbarer nur mit Pilzkontrolle, die anderen heissen „Pilz — nicht essbar“.'},
-        {emoji:'🛡️', bold:'Geschützt heisst nicht pflücken:', text:' Schlüsselblume, Elsbeere oder Wildapfel stehen als „geschützt — nicht pflücken“. „Sammelbar“ steht nur, wenn die Artenliste die Art jetzt in Saison führt.'},
-        {emoji:'🔒', bold:'An die KI nur Name, Marke, Monat und Jahr:', text:' Lina bekommt den Namen aus der Artenliste, die Marke, Monat und Jahr eines Fundes — keine Koordinate und keine Notiz.'},
-        {emoji:'❔', bold:'Ehrlich, wo nichts bekannt ist:', text:' ein Fund ohne bekannte Art oder ohne Datum zählt als „nicht bekannt“, und gleich nach dem Anmelden heisst es „noch nicht geladen“ statt „kein Fund“.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83525,7 +83525,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.107';
+var GS_VERSION = 'v33.108';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

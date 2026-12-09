@@ -4,7 +4,7 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-09 · **Branch**: `main` · **Version**: `v33.107` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-09 · **Branch**: `main` · **Version**: `v33.108` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
@@ -45,11 +45,12 @@ und der Fall misst die Karte im DOM. Kein eigener Bump. `_gsLinaSicherheit`, `_g
   lässt sie offen (`null`). Mit der 0 schrieb die Prüfung „… als die Bestimmung (0)“ oder „Giftigkeit stimmt mit unserer Artenliste
   überein (0 von 5).“ — über eine Zahl, die die KI nie genannt hat.
 
-**Für den Release-Eintrag v33.108 (ergänzt die Berichtigung aus A0c):** (a) gilt nach K-STUFE so: Karte (Plakette, Vergleich,
-Fakten-Chip, Warn- und Hinweiskasten), Lina und der Scan-Chat lesen die Stufe der KI mit derselben Regel; `true` und `[3]` heissen auf der Karte „Giftig laut KI“,
-ohne Stufe. Anders lesen noch der Steckbrief (macht aus „giftig“ eine 4), die Alternativen-Leiste (eine 3) und der Verlauf (`true` →
-„Leicht giftig“) — der Satz im Release-Eintrag nennt deshalb nur Karte, Lina und Scan-Chat. Neuer Punkt für Nutzer: „Die Scan-Karte sagt
-nie mehr ‚Ungiftig‘, nur weil die KI keine Giftstufe nennt — bei einer Art unserer Liste gilt deren Stufe.“
+**Release-Eintrag v33.108** (neu oben in `GS_RELEASES`, die alten bleiben; der Deckel schiebt v33.88 ins Archiv; ergänzt die
+Berichtigung aus A0c): (a) gilt nach K-STUFE so: Karte (Plakette, Vergleich, Fakten-Chip, Warn- und Hinweiskasten), Lina und der
+Scan-Chat lesen die Stufe der KI mit derselben Regel; „giftig“ ohne Zahl (`true`, `[3]`) macht keiner der drei zur Stufe. Anders lesen
+noch der Steckbrief (macht aus „giftig“ eine 4), die Alternativen-Leiste (eine 3) und der Verlauf (`true` → „Leicht giftig“) — der
+Eintrag nennt deshalb nur Karte, Lina und Scan-Chat und sagt, dass die drei anderen es noch tun. Der Punkt für Nutzer sagt genau den
+Satz des Koordinators: nennt die KI keine lesbare Giftstufe, gilt auf der Karte die unserer Artenliste — nicht mehr.
 
 **Gefunden beim Bau (nicht in K-STUFE, Brett):** 2026-12-09-80e6 — Steckbrief, Alternativen-Leiste und Verlauf lesen die Stufe der KI je
 anders (gemessen in sechs Lagen; im Steckbrief bekommt `toxicity: true` gar keinen Giftkasten). Die Suche nach jedem `toxicity`
@@ -120,7 +121,8 @@ keinen eigenen Bump. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callV
   5 galt als keine Angabe. Die Karte zeigt sie als „Tödlich giftig“; die Erwartung heisst jetzt „Toxizität: 5/5 (Angabe der KI, nicht
   geprüft)“.
 
-**Für den Release-Eintrag v33.108 (Berichtigung zu v33.107, der Eintrag selbst bleibt):** (a) „eine Stufe, die die KI nicht genannt hat,
+**Release-Eintrag v33.108** (Berichtigung zu v33.107, der Eintrag v33.107 selbst bleibt; dazu (d): v33.107 schrieb, ein Name der KI
+trage in Linas Kontext keine Steuerzeichen mehr — das galt für die Zeile zum Scan, A0c faltet elf weitere, Brett a946 bleibt offen): (a) „eine Stufe, die die KI nicht genannt hat,
 steht nirgends mehr“ gilt für Linas Kontext und den Scan-Chat — die Karte liest `true` als Stufe 1 und `[3]` als 3 (`toxInfo`), die
 Leiste der Möglichkeiten (`_gsAltTox`) rechnet „giftig“ ohne Stufe als 3; (b) „Scan und Lina einig, auch wenn die KI keine Giftstufe
 nennt“ galt für eine Stufe als Ziffer 0–5 — bei 9, „7“, 5.5 oder `true` schwiegen beide (R1); (c) „eine kurze Entwarnung hält die App
@@ -20587,9 +20589,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.107` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.106) · SW-Cache `gs-v33.107` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.108` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.107) · SW-Cache `gs-v33.108` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **108'858 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.107, 09.12.2026, 7'179'739 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **634 Einträge** — mit dem Parser gezählt (09.12.2026, v33.107); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.87).
+- **Frontend:** `index.html` **108'964 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.108, 09.12.2026, 7'190'352 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

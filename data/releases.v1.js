@@ -30,6 +30,19 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.88', date: '01.12.2026',
+      headline: 'Lina weiss, was bei dir gerade wächst — aus deinen eigenen Funden',
+      summary: 'Lina 18. Fragst du Lina „Was wächst gerade bei mir?“, rechnet die App aus deinen eigenen Funden auf der Karte und der Saison der Artenliste, welche Arten jetzt Saison haben. Giftige Arten stehen vorn und sind markiert, ein Pilz ist nie „sammelbar“, und „sammelbar“ heisst: essbar und ohne Giftstufe, nicht geschützt und ohne gefährlichen Doppelgänger, an jedem Eintrag der Art — und die Artenliste führt die Art jetzt in Saison. Eine geschützte Art heisst „geschützt — nicht pflücken“, ein Pilz, den die Liste nicht als essbar führt, „Pilz — nicht essbar“. An die KI gehen nur der Name aus der Artenliste, die Marke, Monat und Jahr — nie ein Ort und nie deine Notiz. „Meine Funde“ zeigt dieselbe Rechnung oben. Kennt die App die Art eines Fundes nicht oder fehlt das Datum, sagt sie das.',
+      user_summary: 'Lina sagt dir, was von deinen Funden gerade Saison hat — Giftiges zuerst, und ohne deinen Ort an die KI zu schicken.',
+      user_items: [
+        {emoji:'🌱', bold:'Jetzt bei dir in Saison:', text:' aus deinen Funden auf der Karte und der Saison der Artenliste — oben in „Meine Funde“ und bei Lina.'},
+        {emoji:'☠️', bold:'Giftiges zuerst:', text:' giftige Arten stehen vorn und fallen nie unter „+N weitere“. Ein Pilz ist nie „sammelbar“ — ein essbarer nur mit Pilzkontrolle, die anderen heissen „Pilz — nicht essbar“.'},
+        {emoji:'🛡️', bold:'Geschützt heisst nicht pflücken:', text:' Schlüsselblume, Elsbeere oder Wildapfel stehen als „geschützt — nicht pflücken“. „Sammelbar“ steht nur, wenn die Artenliste die Art jetzt in Saison führt.'},
+        {emoji:'🔒', bold:'An die KI nur Name, Marke, Monat und Jahr:', text:' Lina bekommt den Namen aus der Artenliste, die Marke, Monat und Jahr eines Fundes — keine Koordinate und keine Notiz.'},
+        {emoji:'❔', bold:'Ehrlich, wo nichts bekannt ist:', text:' ein Fund ohne bekannte Art oder ohne Datum zählt als „nicht bekannt“, und gleich nach dem Anmelden heisst es „noch nicht geladen“ statt „kein Fund“.'},
+      ]
+  },
+  {
     v: 'v33.87', date: '01.12.2026',
       headline: 'Gartenrezepte erkennen Giftpflanzen in jeder Schreibweise — und die Frostwarnung kennt auch deine Cherrytomate',
       summary: 'Prüfung zu Lina 17. Rezepte aus dem Garten: die Sperre gegen giftige Namen liest jetzt jede Schreibweise — „Maigloeckchen“, „Fingerhüte“, „Gartenmaiglöckchen“ —, und eine Art mit giftigem Doppelgänger, die nur über das Latein kommt und deren Name sie nicht bestätigt, heisst „nicht geprüft“ statt Rezepte. Hinter einem Rezept mit Verwechslungswarnung nennt Lina die Warnung wörtlich. Frost: die App erkennt eine Pflanze auch an ihrem Latein und an Namen wie „Cherrytomate“, „Tomatenpflanze“ oder „Chili“, prüft zuerst deine Pflanzen und erst dann die Vorhersage, sagt, was sie nicht geprüft hat, und hält eine Lücke in der Vorhersage nicht für eine Entwarnung. Das Frost-Banner im Garten nennt den richtigen Wochentag.',
