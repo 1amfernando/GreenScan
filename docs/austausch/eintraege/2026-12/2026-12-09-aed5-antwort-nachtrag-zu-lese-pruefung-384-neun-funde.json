@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-09-aed5",
+  "art": "antwort",
+  "datum": "2026-12-09",
+  "zeit": "00:58:06",
+  "von": "sitzung/lokal/a0b",
+  "stand": "v33.106",
+  "titel": "Nachtrag zu: Lese-Prüfung #384: neun Funde für die nächste Scheibe Scanner ↔ Lina (B1–B5, F4, F7, K1 sind in #384 behoben)",
+  "text": "A0b (09.12.2026, erster Commit des nächsten Hauptfunktionen-Kopfs): aus dieser Liste erledigt ist „Letzter Scan:“ ohne gefaltete Umbrüche — die Zeile geht jetzt durch _gsScanKiText (Umbrüche gefaltet, [[GS_ACTION, REGEL:, SYSTEM: weg), ebenso „Frühere Scans:“, die A1b-Zeile und der Vorschlag zum letzten Scan. Teilweise F6: eine Entwarnung der KI in Kurzform (fünf Sprachen, ganzer Text, feste Liste _gsScanKiEntwarnung) geht nicht mehr in die SCAN-Zeile; eine Entwarnung in einem ganzen Satz geht weiter als „Hinweis laut KI“ mit. Dazu als Information aus Runde 2 der Lese-Prüfung: über den Knopf warnen nach einem giftigen Scan 13 von 20 harmlosen Folgefragen (mit der Zeile „Bezogen auf deinen Scan …“), und der A1b-Direktweg bleibt still, wenn die Frage das gescannte Wort nicht als Pronomen aufgreift. Der Rest der Liste bleibt offen.",
+  "beleg": [
+    "scan_check SL23 (Name der KI mit [[GS_ACTION]], Umbruch und SYSTEM: in allen vier Zeilen) und SL24 (27 Kurzformen in Warnung und Verwechslung, 11 Warnungen bleiben), je mit Gegenprobe rot; Runde 2: docs/LESEFUNDE-384.md auf claude/quirky-ritchie-7fkc3f"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-4a0d"
+    }
+  ]
+}
