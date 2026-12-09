@@ -22362,7 +22362,7 @@ async function gsGalCompareGrowth(){
     if(!iA||!iB) throw new Error(_t('gal_img_fail','Fotos konnten nicht geladen werden.'));
     var dA=a.ts?new Date(a.ts).toLocaleDateString(gsLocale()):'?', dB=b.ts?new Date(b.ts).toLocaleDateString(gsLocale()):'?';
     var days=(a.ts&&b.ts)?Math.max(0,Math.round((b.ts-a.ts)/86400000)):null;
-    var prompt='Du bist ein erfahrener Pflanzen-Experte. Vergleiche zwei Fotos derselben Art ('+(s.name||'Pflanze')+'). '
+    var prompt='Du bist ein erfahrener Pflanzen-Experte. Vergleiche zwei Fotos derselben Art ('+(_gsScanKiText(s.name)||'Pflanze')+'). '
       +'Foto 1 (Vorher) am '+dA+', Foto 2 (Nachher) am '+dB+(days!=null?' ('+days+' Tage später)':'')+'. '
       +'Analysiere die sichtbare Veränderung (Größe, Blattanzahl, Farbe, Gesundheit, Schädlinge). '
       +'Antworte AUSSCHLIESSLICH mit gültigem JSON in genau diesem Schema, ohne Markdown:\n'
@@ -36899,6 +36899,8 @@ async function analyzeImage(b64, mt, organContext, extraImages, opts){
       _jsErr.code = 'ki_antwort';
       throw _jsErr;
     }
+    // INJ-2 (Lese-Prüfung #385, A0c): Steuerfelder der App kommen nie aus dem JSON der KI — vor allem anderen
+    _gsScanKiSteuerfelderWeg(res);
     // v31.79: EINE Skala, bevor irgendetwas damit rechnet oder es anzeigt.
     try {
       res.confidence = gsNormConfidence(res.confidence);
@@ -39207,14 +39209,14 @@ async function gsScanGegenprobe() {
     '<div class="gs-gp-laeuft" aria-hidden="true"></div>';
 
   var alts = (Array.isArray(r.alternatives) ? r.alternatives : []).slice(0, 3)
-    .map(function (a) { return (a.name || '?') + (a.latin ? ' (' + a.latin + ')' : ''); }).join(', ');
+    .map(function (a) { return (_gsScanKiText(a.name) || '?') + (a.latin ? ' (' + _gsScanKiText(a.latin) + ')' : ''); }).join(', ');   // A0c: Namen der KI gefaltet
   var frage =
     'BEHAUPTUNG, die du prüfen sollst:\n' +
-    '  Art: ' + (r.name || '?') + (r.latin ? ' (' + r.latin + ')' : '') + '\n' +
+    '  Art: ' + (_gsScanKiText(r.name) || '?') + (r.latin ? ' (' + _gsScanKiText(r.latin) + ')' : '') + '\n' +
     '  Als essbar eingestuft, Sicherheit ' + (r.confidence || '?') + ' %.\n' +
     (alts ? '  Genannte Verwechslungsmöglichkeiten: ' + alts + '\n' : '') +
     (r.diagnostic_features && r.diagnostic_features.length
-      ? '  Angeführte Merkmale: ' + r.diagnostic_features.slice(0, 6).join(' · ') + '\n' : '') +
+      ? '  Angeführte Merkmale: ' + r.diagnostic_features.slice(0, 6).map(function (t) { return _gsScanKiText(t); }).join(' · ') + '\n' : '') +
     '\nPrüfe diese Behauptung am Foto. Antworte im vorgegebenen JSON-Format.';
 
   var text = null, fehler = null, _wer = _gsPerson();
@@ -40296,23 +40298,42 @@ function setFilter(f, el) { gsSucheMitFilter(f); }
 // Liste gleich hoch oder höher führt, und „nicht essbar“, wenn die Liste die Art nicht als essbar führt. `liste` = { tox, essbar } der
 // ART aus der Liste — oder null (nicht in der Liste, nicht geprüft). Die Stufe der KI ist die des Ergebnisses (r.toxicity), wie im
 // Scan-Chat; „giftig“ zählt nur ohne Stufe ab 1, denn die nennt es schon.
+// R1 (Lese-Prüfung #385, A0c): die Stufe der KI, gelesen wie die Ergebniskarte (toxInfo: Number(), gerundet, höchstens 5). Eine Zahl
+// über 5 ist 5, eine Zahl als Zeichenkette („3.0“, „7“) ist eine Zahl, 3.5 ist 4 — wie die Karte; vorher sagte der Scan-Chat „3.5/5“
+// und Lina „4 von 5“. A0b nahm nur EINE Ziffer 0–5 und schwieg bei allem anderen (6, 9, „7“: main sagte „Giftstufe n von 5“, A0b nichts,
+// während die Karte „Tödlich giftig“ zeigte). Was keine Zahl ist, aber „giftig“ sagt (true, [3]), ist eine Warnung OHNE Stufe — die App
+// erfindet keine Zahl, und still bleibt es nie. Eine Stufe als Wort („hoch“, „3/5“) liest weder die Karte noch diese Regel als Zahl.
+// Rückgabe { n: ganze Zahl 0–5 oder null, giftig: true | false }.
+function _gsScanKiStufe(t) {
+  var aus = { n: null, giftig: false };
+  if (t === true) { aus.giftig = true; return aus; }
+  if (Array.isArray(t)) {
+    // nur die oberste Ebene: true oder eine Zahl ab 1 darin heisst „giftig“ — eine Stufe nennt eine Liste nicht
+    aus.giftig = t.some(function (x) {
+      if (x === true) return true;
+      var z = (typeof x === 'number') ? x : ((typeof x === 'string' && /^\s*\+?(?:\d+(?:\.\d+)?|\.\d+)\s*$/.test(x)) ? Number(x) : NaN);
+      return isFinite(z) && Math.round(z) >= 1;
+    });
+    return aus;
+  }
+  var z = (typeof t === 'number') ? t : ((typeof t === 'string' && /^\s*\+?(?:\d+(?:\.\d+)?|\.\d+)\s*$/.test(t)) ? Number(t) : NaN);
+  if (isFinite(z) && z >= 0) aus.n = Math.min(5, Math.round(z));
+  return aus;
+}
+window._gsScanKiStufe = _gsScanKiStufe;
 function _gsScanKiWarnung(r, liste) {
   var aus = { stufe: null, giftig: false, nichtEssbar: false };
   if (!r) return aus;
-  var t = r.toxicity;
-  var n = (typeof t === 'number' && isFinite(t)) ? t : ((typeof t === 'string' && /^\s*[0-5]\s*$/.test(t)) ? Number(t) : null);
-  if (n != null && !(n >= 0 && n <= 5)) n = null;
+  var st = _gsScanKiStufe(r.toxicity), n = st.n;
   var lt = (liste && typeof liste.tox === 'number' && isFinite(liste.tox)) ? liste.tox : null;
   if (n != null && n >= 1 && !(lt != null && lt >= n)) aus.stufe = n;
-  if (r.toxic === true && !(n != null && n >= 1)) aus.giftig = true;
+  if ((r.toxic === true || st.giftig) && !(n != null && n >= 1)) aus.giftig = true;
   if (r.edible === false && !(liste && liste.essbar === false)) aus.nichtEssbar = true;
   return aus;
 }
 window._gsScanKiWarnung = _gsScanKiWarnung;
 function _gsScanChatGift(r) {
-  var t = r ? r.toxicity : null;
-  var n = (typeof t === 'number' && isFinite(t)) ? t : ((typeof t === 'string' && /^\s*[0-5]\s*$/.test(t)) ? Number(t) : null);
-  if (n != null && !(n >= 0 && n <= 5)) n = null;
+  var n = _gsScanKiStufe(r ? r.toxicity : null).n;   // R1 (A0c): dieselbe Lese-Regel wie Linas SCAN-Zeile und die Karte
   var ze = null;
   try { ze = (r && typeof _gsListeZumEssen === 'function') ? _gsListeZumEssen(r) : null; } catch (_) { ze = null; }
   var geprueft = !!(ze && ze.zustand && ze.zustand !== 'nicht_pruefbar');
@@ -40336,7 +40357,12 @@ function _gsScanChatGift(r) {
     if (kw.nichtEssbar) kiSagt.push('nicht essbar');
     var lEss = ze.zustand === 'essbar' ? 'essbar' : (ze.zustand === 'bedingt' ? 'nur bedingt (leicht giftig)' : '');
     if (lEss && kiSagt.length) txt += ', Essbar: nicht zusagen (Liste: ' + lEss + '; KI-Scan: ' + kiSagt.join(', ') + ')';
-    else txt += ', Essbar: ' + (ze.zustand === 'essbar' ? 'ja' : (ze.zustand === 'bedingt' ? 'nur bedingt (leicht giftig)' : 'nein'));
+    else {
+      txt += ', Essbar: ' + (ze.zustand === 'essbar' ? 'ja' : (ze.zustand === 'bedingt' ? 'nur bedingt (leicht giftig)' : 'nein'));
+      // R1 (A0c): die Liste führt die Art nicht als essbar — ein „giftig“ der KI ohne Stufe ging hier verloren, Lina bekam es
+      // (eine höhere Stufe der KI steht schon in der Zahl davor, „nicht essbar“ sagt die Liste selbst)
+      if (kw.giftig) txt += ' (KI-Scan: giftig)';
+    }
   }
   else {
     // A0b: ohne geprüfte Art ging ein „giftig“ der KI ohne Stufe hier verloren („Giftstufe und Essbarkeit nicht geprüft“)
@@ -40394,7 +40420,8 @@ function openScanChat() {
     if (log) log.innerHTML = '';
     // Erster Satz: was bestimmt wurde, mit demselben Wort zur Trefferquote wie die Ergebniskarte
     // („Sicherheit: 85 %" las sich bei einer Giftpflanze wie eine Sicherheitsangabe).
-    var art = r && r.name ? r.name + (r.latin ? ' (' + r.latin + ')' : '') : '';
+    // INJ-4 (Lese-Prüfung #385, A0c): der Name kommt von der KI — dieser Satz geht als Antwort in den Verlauf an die KI zurück
+    var art = r && r.name ? _gsScanKiText(r.name) + (r.latin ? ' (' + _gsScanKiText(r.latin) + ')' : '') : '';
     var conf = r ? (Number(r.confidence) || 0) : 0;
     var initMsg;
     if (!art) initMsg = _gsSatz('Was hast du fotografiert? Ich helfe dir bei der Bestimmung.');
@@ -40407,7 +40434,7 @@ function openScanChat() {
     // System-Kontext für KI
     _scanChatHistory.push({
       role: 'user',
-      content: r ? '[Kontext: Gerade identifiziert: ' + r.name + ' (' + r.latin + '), Konfidenz: ' + conf + '%, ' + _gsScanChatGift(r) + '. Nutzer kann jetzt Fragen stellen.]' : '[Kontext: Scan-Ergebnis unklar]'
+      content: r ? '[Kontext: Gerade identifiziert: ' + _gsScanKiText(r.name) + (r.latin ? ' (' + _gsScanKiText(r.latin) + ')' : '') + ', Konfidenz: ' + conf + '%, ' + _gsScanChatGift(r) + '. Nutzer kann jetzt Fragen stellen.]' : '[Kontext: Scan-Ergebnis unklar]'
     });
     _scanChatHistory.push({ role: 'assistant', content: initMsg.replace(/\*\*/g, '') });
   }
@@ -40457,9 +40484,26 @@ function _gsScanKiText(s) {
   return String(s == null ? '' : s).replace(/\[\[\s*GS_ACTION\s*\]?\]?/gi, ' ').replace(/\b(?:REGEL|SYSTEM)\s*:/gi, ' ').replace(/\s+/g, ' ').trim();
 }
 window._gsScanKiText = _gsScanKiText;
+// INJ-2 (Lese-Prüfung #385, A0c): das JSON der KI ist Fremdtext — Felder, die nur die APP setzt, kommen nie daraus. Ein Feld mit „_“
+// vorn (die App legt ihre eigenen an: _scanId, _gegenprobe, _tox_korrigiert, _userPicked, _ohneKiZahl …) und `quelle` (nur „KI fragen“
+// aus der Artenliste setzt es) fallen nach dem Parsen weg, oben und in den Alternativen: `quelle:'artenliste'` aus dem Foto schaltete
+// Linas SCAN-Zeile und die Gegenprobe nach dem Scan (A1b) ab.
+function _gsScanKiSteuerfelderWeg(res) {
+  var weg = function (o) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return;
+    Object.keys(o).forEach(function (k) { if (k.charAt(0) === '_' || k === 'quelle') { try { delete o[k]; } catch (_) {} } });
+  };
+  weg(res);
+  if (res && Array.isArray(res.alternatives)) res.alternatives.forEach(weg);
+  return res;
+}
+window._gsScanKiSteuerfelderWeg = _gsScanKiSteuerfelderWeg;
 // B3-Rest (A0b, Lese-Prüfung #384 Runde 2): eine ENTWARNUNG der KI in den Feldern „Warnung“ und „Verwechslung“ — in Kurzform, aus einer
-// festen Liste in fünf Sprachen, und nur, wenn der GANZE Text eine davon ist (klein, ohne Punkt und Ausrufezeichen am Ende — wie
-// gsWarnungLeer). Nie ein Wortsieb: „Kein Verzehr! Tödlich giftig.“ und „Unbedenklich ist das nicht – enthält Colchicin.“ sind
+// festen Liste in fünf Sprachen, und nur, wenn der GANZE Text eine davon ist (klein, ohne Punkt und Ausrufezeichen am Ende).
+// ENT-2 (Lese-Prüfung #385, A0c): hier stand „wie gsWarnungLeer“ — die streicht nur den Punkt; „Harmlos!“ fiel weg, „Nicht giftig!“
+// und „Ungiftig!“ gingen als Hinweis der KI mit. Jetzt zählt die exakte Liste von gsWarnungLeer auch mit Ausrufezeichen. Beide Listen
+// bleiben geschlossen (81 und 12 Texte): eine Entwarnung in anderen Worten erkennen sie nicht — sie geht als Hinweis der KI mit.
+// Nie ein Wortsieb: „Kein Verzehr! Tödlich giftig.“ und „Unbedenklich ist das nicht – enthält Colchicin.“ sind
 // Warnungen (B3, dort verwarf ein Präfix-Sieb sie). Eine Entwarnung in einem ganzen Satz erkennt sie NICHT — die geht weiter als
 // „Hinweis laut KI“ mit, gekennzeichnet als Angabe der KI, nicht geprüft.
 var GS_SCAN_KI_ENTWARNUNG = {
@@ -40487,7 +40531,7 @@ var GS_SCAN_KI_ENTWARNUNG = {
 function _gsScanKiEntwarnung(s) {
   if (s == null) return false;
   var t = String(s).replace(/\s+/g, ' ').trim().replace(/[.!\s]+$/, '').toLowerCase();
-  return !!t && Object.prototype.hasOwnProperty.call(GS_SCAN_KI_ENTWARNUNG, t);
+  return !!t && (Object.prototype.hasOwnProperty.call(GS_SCAN_KI_ENTWARNUNG, t) || (typeof gsWarnungLeer === 'function' && gsWarnungLeer(t)));
 }
 window._gsScanKiEntwarnung = _gsScanKiEntwarnung;
 // K1 (Lese-Prüfung #384): ein Name, der keiner ist („Unbekannt“, „Unbekannte Pflanze“, „—“) — dann gibt es nichts zu nennen.
@@ -40575,6 +40619,17 @@ function _gsLinaScanBezug() {
   } catch (_) { return null; }
 }
 window._gsLinaScanBezug = _gsLinaScanBezug;
+// PZR-04 (Lese-Prüfung #385, A0c): der vorbelegte Satz über den Knopf („Ich habe gerade … gescannt.“, „Es geht um ….“) gehört der
+// Person und dem Gespräch wie der Scan-Bezug — aber auch OHNE ihn: aus der Artenliste („KI fragen“ → „Mit Lina weiterreden“) gibt es
+// keinen Scan, und der Satz nannte trotzdem eine Art und schaltete den Ort-Rückfall ab (die F1-Schwester).
+function _gsLinaAnfangBezug() {
+  try {
+    var b = window._gsLinaAnfang;
+    if (!b || !b.satz || !b.wer || b.wer !== _gsPerson() || b.gespraech !== _gsLinaGespraechNr) return null;
+    return b;
+  } catch (_) { return null; }
+}
+window._gsLinaAnfangBezug = _gsLinaAnfangBezug;
 // A1b (Brett 5b25): Lina DIREKT geöffnet, kurz nach einem Scan — „Kann ich das essen?“ meint dann oft genau ihn, und die
 // Gegenprobe kannte ihn nicht (nur über „🌿 Lina fragen“). Sie bekommt seine Art in einem ZWEITEN Durchgang dazu, der nur
 // hinzufügt: was die Basis warnt, warnt weiter, durch den Bau (_gsLinaSicherheit und _gsLinaGiftGenannt bleiben, wie sie sind).
@@ -40724,6 +40779,7 @@ async function gsScanZuLina(r, frage) {
   var bezug = (wer && r && r._scanId && r.quelle !== 'artenliste' && _gsScanHatNamen(r))
     ? { id: r._scanId, wer: wer, zeile: _gsScanLinaZeile(r), r: { name: r.name || '', latin: r.latin || '' } } : null;
   window._gsLinaScan = null;   // ein älterer Bezug gilt hier nicht mehr — auch wenn Lina nicht aufgeht
+  window._gsLinaAnfang = null;
   try { closeScanChat(); } catch (_) {}
   if (typeof gsOpenLina !== 'function') return;
   try { await gsOpenLina(); } catch (_) {}
@@ -40742,6 +40798,8 @@ async function gsScanZuLina(r, frage) {
   var art = nmK ? nmK + (latK ? ' (' + latK + ')' : '') : latK;
   var anfang = art ? (r.quelle === 'artenliste' ? _gsSatz('Es geht um {1}.', art) : _gsSatz('Ich habe gerade {1} gescannt.', art)) : '';
   if (bezug) bezug.anfang = anfang;   // F1 (A0b): gsLinaSend prüft die Frage auch ohne diesen Satz
+  // PZR-04 (Lese-Prüfung #385, A0c): der Satz gilt auch OHNE Scan-Bezug — aus der Artenliste („Es geht um ….“) gibt es keinen
+  if (anfang) window._gsLinaAnfang = { satz: anfang, wer: wer, gespraech: _gsLinaGespraechNr };
   inp.value = (anfang ? anfang + ' ' : '') + (frage || (art ? _gsSatz('Was sollte ich darüber wissen?') : _gsSatz('Der Scanner konnte mein Foto nicht bestimmen. Wie finde ich heraus, was es ist?')));
   try { inp.focus(); } catch (_) {}
 }
@@ -40811,7 +40869,7 @@ async function sendScanChat() {
   
   var r = _lastScanResult;
   var systemPrompt = 'Du bist ein Schweizer Botanik- und Mykologie-Experte. ' +
-    (r ? 'Gerade identifiziert: ' + r.name + ' (' + (r.latin||'') + '), ' + _gsScanChatGift(r) + '. ' : '') +
+    (r ? 'Gerade identifiziert: ' + _gsScanKiText(r.name) + ' (' + _gsScanKiText(r.latin) + '), ' + _gsScanChatGift(r) + '. ' : '') +   // INJ-4 (A0c)
     // v33.61 (Scanner 8): in der Sprache der App — dieselbe Regel wie Lina (_gsKiSprache).
     'Beantworte Fragen präzise auf ' + _gsKiSprache() + '. Wenn Pilze: immer auf VAPKO-Regel hinweisen (im Zweifel NICHT essen). ' +
     'Bei Giftig: Tox Info Suisse 145 nennen. Sei konkret und hilfreich.';
@@ -43840,8 +43898,8 @@ async function aiAnalyzePlant(plantId){
     .join(', ') : 'keine';
 
   const prompt = 'Du bist ein Pflanzen-Experte. Gib präzise Pflegetipps für diese Pflanze:\n' +
-    'Name: ' + p.name + '\n' +
-    'Standort: ' + (p.nick || 'nicht angegeben') + '\n' +
+    'Name: ' + _gsScanKiText(p.name) + '\n' +   // A0c: ein übernommener Name aus dem Scan, gefaltet
+    'Standort: ' + (_gsScanKiText(p.nick) || 'nicht angegeben') + '\n' +
     'Wasserbedarf: ' + (waterLabels[p.water] || 'mittel') + '\n' +
     'Sonnenbedarf: ' + (sunLabels[p.sun] || 'mittel') + '\n' +
     'Aktive Aufgaben: ' + taskSummary + '\n' +
@@ -78701,7 +78759,7 @@ async function gsPhotoDiffAnalyze() {
     if (_gsPersonAnders(_wer)) throw _gsPersonAusnahme();
     if (!imgA || !imgB) throw new Error('Fotos konnten nicht geladen werden.');
     var p = (typeof myPlants !== 'undefined') ? myPlants.find(function(x){ return x.id === s.plantId; }) : null;
-    var plantName = (p && p.name) ? p.name : 'Pflanze';
+    var plantName = (p && p.name) ? (_gsScanKiText(p.name) || 'Pflanze') : 'Pflanze';   // A0c: ein übernommener Name aus dem Scan
     var dA = pa.ts ? new Date(pa.ts).toLocaleDateString(gsLocale()) : '?';
     var dB = pb.ts ? new Date(pb.ts).toLocaleDateString(gsLocale()) : '?';
     var days = (pa.ts && pb.ts) ? Math.max(0, Math.round((pb.ts - pa.ts) / 86400000)) : null;
@@ -91251,7 +91309,7 @@ function gsOnLogout() {
   // die nach dem Abmelden und Wiederanmelden DESSELBEN Kontos ankam, allein im neuen Gespräch und ging als
   // Vorgeschichte mit der nächsten Frage an die KI.
   try { if (typeof _gsLinaGespraechWechsel === 'function') _gsLinaGespraechWechsel(); window._gsLinaMsgs = []; window._gsLinaConvId = null; window._gsLinaInhaltZeit = null; } catch(_){}
-  try { window._gsLinaScan = null; } catch(_){}   // Scheibe A: der Scan-Bezug in Lina gehört der Person, die geht
+  try { window._gsLinaScan = null; window._gsLinaAnfang = null; } catch(_){}   // Scheibe A: der Scan-Bezug in Lina gehört der Person, die geht (A0c: auch der vorbelegte Satz)
   try { window._gsDiaryPhotoB64 = null; } catch(_){}   // Scheibe 2: ein im Tagebuch gewaehltes, nicht gespeichertes Foto
   // Gegenpruefung Scheibe 1 (vorbestehend): der XP-Puffer lebt nur im Arbeitsspeicher und ueberlebte das
   // Abmelden — ein nicht gebuchter Betrag von A ging mit dem ersten Gewinn von B auf dessen Konto.
@@ -94892,7 +94950,7 @@ function gsLinaZahlen(){
     if (faellig.length) {
       teile.push('Fällig: ' + faellig.slice(0, 5).map(function(x){
         var verb = (typeof _GS_DP_VERB !== 'undefined' && _gsNachschlag(_GS_DP_VERB, x.key, null)) || String((x.def && x.def.name) || x.key).toLowerCase();
-        return (x.plant.name || '?') + ' ' + verb + (x.days < 0 ? ' (seit ' + (-x.days) + ' Tag' + (x.days === -1 ? '' : 'en') + ')' : ' (heute)') + (x.sensor ? ' [Sensor]' : '');
+        return (_gsScanKiText(x.plant.name) || '?') + ' ' + verb + (x.days < 0 ? ' (seit ' + (-x.days) + ' Tag' + (x.days === -1 ? '' : 'en') + ')' : ' (heute)') + (x.sensor ? ' [Sensor]' : '');
       }).join('; ') + (faellig.length > 5 ? '; +' + (faellig.length - 5) + ' weitere' : '') + '.');
     } else teile.push('Fällig: keine Aufgaben heute.');
     var ger = (typeof gsGeraete === 'function') ? gsGeraete() : [];
@@ -94949,7 +95007,8 @@ function gsLinaZahlen(){
       var RUECK = ['tagebuch', 'gepflanzt', 'fund'];
       var heuteTun = evH.filter(function (e) { return RUECK.indexOf(e.art) < 0; });
       if (heuteTun.length) {
-        var h3 = heuteTun.slice(0, 3).map(function (e) { return e.titel; });
+        // INJ-1 (Lese-Prüfung #385, A0c): ein Titel kann einen Namen aus dem Scan tragen („{1} gescannt“) — gefaltet wie in „Letzter Scan:“
+        var h3 = heuteTun.slice(0, 3).map(function (e) { return _gsScanKiText(e.titel); });
         teile.push('Kalender heute: ' + h3.join('; ') + (heuteTun.length > 3 ? '; +' + (heuteTun.length - 3) + ' weitere' : '') + '.');
       }
       // v33.40: die Woche kommt aus der EINEN Rechnung (`_gsKalWocheZeile`,
@@ -94962,7 +95021,7 @@ function gsLinaZahlen(){
       // gehoert nicht hierher: es ist keine Aussage, sondern das Fehlen einer.
       var hTexte = [];
       evW.forEach(function (e) { (e.hinweise || []).forEach(function (h) { if (h && h.zustand === 'verletzt' && h.text && hTexte.indexOf(h.text) < 0) hTexte.push(h.text); }); });
-      if (hTexte.length) teile.push('Hinweise: ' + hTexte.slice(0, 3).join('; ') + (hTexte.length > 3 ? '; +' + (hTexte.length - 3) + ' weitere' : '') + '.');
+      if (hTexte.length) teile.push('Hinweise: ' + hTexte.slice(0, 3).map(function (t) { return _gsScanKiText(t); }).join('; ') + (hTexte.length > 3 ? '; +' + (hTexte.length - 3) + ' weitere' : '') + '.');
     } catch (_) {}
     // v33.23: der letzte Scan. Lina wird oft direkt danach gefragt („was war
     // das gerade?") — und wusste es nicht. Aus dem Scan-Verlauf
@@ -94993,8 +95052,8 @@ function gsLinaZahlen(){
       // Eintraege, Quelle in zwei Worten — die Lagen-Anmerkung steht im
       // Kalender-Ereignis selbst (Grund), nicht hier.
       var aus3 = aus.slice(0, 3), pla3 = pla.slice(0, 3);
-      if (aus3.length) teile.push('Nächste Aussaat (Aussaatkalender, 400–800 m): ' + aus3.map(function (e) { return e.titel + ' ab ' + kurzT(e.datum); }).join('; ') + (aus.length > 3 ? '; +' + (aus.length - 3) : '') + '.');
-      if (pla3.length) teile.push('Plan (' + GS_LINA_KAL_TAGE + ' Tage): ' + pla3.map(function (e) { return e.titel + ' ' + kurzT(e.datum); }).join('; ') + (pla.length > 3 ? '; +' + (pla.length - 3) : '') + '.');
+      if (aus3.length) teile.push('Nächste Aussaat (Aussaatkalender, 400–800 m): ' + aus3.map(function (e) { return _gsScanKiText(e.titel) + ' ab ' + kurzT(e.datum); }).join('; ') + (aus.length > 3 ? '; +' + (aus.length - 3) : '') + '.');
+      if (pla3.length) teile.push('Plan (' + GS_LINA_KAL_TAGE + ' Tage): ' + pla3.map(function (e) { return _gsScanKiText(e.titel) + ' ' + kurzT(e.datum); }).join('; ') + (pla.length > 3 ? '; +' + (pla.length - 3) : '') + '.');
     } catch (_) {}
     // Lina 17 (Paket 4): Rezepte aus dem eigenen Garten — aus der EINEN Rechnung (gsGartenRezepte: nur Essen, exakt
     // dieselbe Art, nie giftig). Nur Titel, hoechstens GS_GARTEN_REZEPTE_NENNEN, der Rest gezaehlt. Hat die Person
@@ -96564,8 +96623,11 @@ function _gsOrtNameFuerKi(name) {
 }
 
 // Eine Zeile, an der Wortgrenze gekuerzt — nie mitten im Wert (02-regeln.md).
+// INJ-6 (Lese-Prüfung #385, A0c): jeder Text, der gekürzt in Linas Kontext geht, wird dabei gefaltet wie ein Name der KI (_gsScanKiText:
+// ohne [[GS_ACTION]], SYSTEM:, REGEL:, ohne Zeilenumbruch) — ein übernommener Pflanzenname, ein Garten, eine Notiz. Bis hier nur der
+// Leerraum: „Pflanzen:“ und „Rezepte aus deinem Garten“ trugen einen Namen aus dem Scan mit seinen Marken.
 function _gsLinaKurz(t, n) {
-  var s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+  var s = _gsScanKiText(t);
   if (s.length <= n) return s;
   var k = s.slice(0, n), l = k.lastIndexOf(' ');
   return (l > n * 0.5 ? k.slice(0, l) : k) + '…';
@@ -97833,6 +97895,7 @@ async function gsLinaSend(){
     // Scheibe A: beim SENDEN gemerkt (LINA-9) — die Gegenprobe liest die gescannte Art wie in der Frage genannt (R4-1), in einem
     // zweiten Durchgang nach der Basis (Lese-Prüfung #384, B1)
     var _scanBezug = (typeof _gsLinaScanBezug === 'function') ? _gsLinaScanBezug() : null;
+    var _anfangB = (typeof _gsLinaAnfangBezug === 'function') ? _gsLinaAnfangBezug() : null;   // PZR-04 (A0c): beim SENDEN gemerkt
     // A1b: ohne Bezug der Scan von eben (diese Sitzung, diese Person, das Fenster) und die Frage davor — beide beim SENDEN gemerkt
     var _scanEben = (!_scanBezug && typeof _gsLinaScanEben === 'function') ? _gsLinaScanEben() : null;
     var _vorherFrage = '';
@@ -97875,8 +97938,9 @@ async function gsLinaSend(){
       // F1 (A0b): über den Knopf beginnt die Frage mit dem vorbelegten Satz („Ich habe gerade Bärlauch (…) gescannt.“). Er nennt eine
       // Art, und eine Art in der Frage schaltet den Ort-Rückfall ab: „… Kann ich die Beeren im Hinterhof essen?“ blieb still, obwohl im
       // Hinterhof eine Eibe steht. Ein DRITTER Durchgang nimmt die Frage ohne diesen Satz — er fügt nur hinzu, wie die anderen.
-      if (!_warn && _scanBezug && _scanBezug.anfang && typeof _gsLinaSicherheit === 'function' && text.indexOf(_scanBezug.anfang) === 0) {
-        var _ohneAnfang = text.slice(_scanBezug.anfang.length).trim();
+      // PZR-04 (A0c): der Satz kommt aus _gsLinaAnfangBezug — auch aus der Artenliste („Es geht um …“), wo es keinen Scan-Bezug gibt
+      if (!_warn && _anfangB && typeof _gsLinaSicherheit === 'function' && text.indexOf(_anfangB.satz) === 0) {
+        var _ohneAnfang = text.slice(_anfangB.satz.length).trim();
         if (_ohneAnfang) _warn = _gsLinaSicherheit(reply, _gsLinaTrefferMitPflanzen(_ohneAnfang, _gsArtenTreffer(_ohneAnfang)));
       }
       if (!_warn && _scanEben && typeof _gsLinaScanEbenWarnung === 'function') _warn = _gsLinaScanEbenWarnung(text, reply, _vorherFrage, _scanEben);

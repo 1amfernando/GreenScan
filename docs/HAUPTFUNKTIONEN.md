@@ -307,12 +307,26 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     kannte „nicht essbar“ nicht und machte aus „giftig“ ohne Stufe eine „Giftstufe 3 von 5“. Jetzt rechnet `_gsScanKiWarnung` für beide
     (6 von 6). Eine Entwarnung der KI in Kurzform („Harmlos.“, „Keine Verwechslungsgefahr“, „Sans danger“ …, fünf Sprachen) ging als
     „Hinweis laut KI“ mit — der Satz „nie ihre Entwarnung“ stimmte nicht; jetzt erkennt `_gsScanKiEntwarnung` 27 von 27 als ganzen
-    Text, eine Entwarnung in einem ganzen Satz geht weiter mit, und so steht es jetzt da. Ein Name der KI mit `[[GS_ACTION]]` und
+    Text, eine Entwarnung in einem ganzen Satz geht weiter mit, und so steht es jetzt da. *(Berichtigt in A0c: die 27 sind die Texte,
+    aus denen die Liste gebaut wurde — die Zählung misst nur die Liste. Gegen unabhängig formulierte Entwarnungen erkennt sie 3 von 86
+    (Lese-Prüfung #385); die übrigen gehen als Hinweis mit.)* Ein Name der KI mit `[[GS_ACTION]]` und
     `SYSTEM:` stand in „Letzter Scan:“, „Frühere Scans:“, im Vorschlag und in der Zeile über einer Warnung; jetzt überall durch
     `_gsScanKiText`. Dazu: eine Frage behält ihre `zeit`, wenn Lina das Gespräch neu lädt (Spiegel und Cloud, dieselbe Gesprächs-Id),
     und über den Knopf prüft ein dritter Durchgang die Frage ohne den vorbelegten Satz — der Hinterhof mit Eibe warnt (2 von 2).
     T-BED und T-GUARD (41 Arten „nur bedingt“) sind Fälle. 16 Gegenproben, jede einzeln rot. Offen: ein Ergebnis ohne erkannten Namen
     (Brett 2026-12-09-7588).
+20d. ✅ A0c (v33.108, erster Commit des Kopfes; Bedingung zu #385; `scan_check` SL27–SL31) — **Lina und der Scan-Chat lesen die Stufe
+    der KI wie die Karte.** A0b verlangte genau eine Ziffer 0–5: bei 9, „7“, 5.5 oder `true` schwiegen beide, während die Karte
+    „Tödlich giftig“ bzw. „Leicht giftig“ zeigte (main nannte „Giftstufe 9 von 5“). Jetzt liest `_gsScanKiStufe` wie `toxInfo`:
+    `Number()`, gerundet, über 5 → 5; `true` oder eine Liste heisst „giftig“ ohne Stufe, nie still. Lina und Scan-Chat nennen dieselbe
+    Stufe, auch bei 3.5. Die App setzt ihre Steuerfelder selbst: `quelle` und jedes Feld mit `_` vorn kommen nicht mehr aus dem JSON
+    der KI (`_gsScanKiSteuerfelderWeg`) — vorher schaltete `quelle:'artenliste'` die SCAN-Zeile ab, und ein mitgeliefertes
+    „bestätigt“ sparte die Gegenprobe. Ein Name, der direkt aus einem Scan kommt, geht nur gefaltet in einen Prompt: „Fällig“,
+    „Kalender heute“, die Zeilen mit übernommenen Pflanzen (`_gsLinaKurz` faltet jetzt selbst), der Scan-Chat, die Gegenprobe und drei
+    Pflanzen-Prompts; eine eigene Art kommt über die Artenliste und liegt ausserhalb (Brett 2026-12-09-a946). Aus der
+    Artenliste („Mit Lina weiterreden“) prüft ein dritter Durchgang die Frage ohne den vorbelegten Satz — nur in diesem Gespräch
+    (`_gsLinaAnfangBezug`). Dazu Fälle für Ein-Wort-Warnungen (M8), Stufe 1 über „essbar“ (M16) und Zeichenketten-Stufen (M40).
+    26 Gegenproben: 25 rot, eine gleichwertig (der Hinweis geht danach durch `_gsLinaKurz`).
 
 ## Offen — Suche
 

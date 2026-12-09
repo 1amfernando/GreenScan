@@ -523,3 +523,20 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   gerade Baerlauch gescannt.“ nennt eine Art und schaltete damit den Ort-Rueckfall ab — dieselbe
   Falle wie die Art im Treffer (B1), eine Ebene weiter vorn. Ein dritter Durchgang prueft die Frage
   ohne den Satz und fuegt nur hinzu (`bezug.anfang`, SL26).
+- **09.12.2026 (A0c, Lese-Pruefung #385)** Eine strengere Lese-Regel ist ein Rueckschritt, wenn sie
+  stiller macht als die Anzeige daneben. A0b nahm die Stufe der KI nur als EINE Ziffer 0–5; bei 9, „7“,
+  5.5 oder `true` schwiegen Lina und Scan-Chat, waehrend die Karte (`toxInfo`: `Number()`, gerundet,
+  geklemmt) „Toedlich giftig“ zeigte. Ein fremder Wert wird mit der Regel der Anzeige gelesen, die die
+  Person sieht, und was keine Zahl ist, aber „giftig“ sagt, bleibt „giftig“ — nie still (`_gsScanKiStufe`, SL27).
+- **09.12.2026 (A0c)** Ein Feld, das die App selbst liest, darf nie aus dem JSON der KI kommen. Das
+  geparste Ergebnis ging unveraendert weiter: `quelle:'artenliste'` schaltete SCAN-Zeile und A1b ab,
+  ein `_gegenprobe` mit „bestaetigt“ sparte den zweiten Blick, `_userPicked` schrieb „Von dir gewaehlt“
+  auf die Karte. Direkt nach dem Parsen faellt jedes solche Feld weg (`_gsScanKiSteuerfelderWeg`, SL30).
+- **09.12.2026 (A0c)** Eine Zaehlung, die mit der Liste gebaut wurde, misst die Liste. A0b schrieb
+  „27 von 27 erkannt“ — die 27 waren die Texte, aus denen die Liste entstand. Gegen unabhaengig
+  formulierte Entwarnungen erkennt sie 3 von 86 (Lese-Pruefung #385). Wer eine Erkennung misst,
+  nimmt Saetze, die NICHT beim Bau der Liste dabei waren — sonst bleibt nur „geschlossene Liste“ als Aussage.
+- **09.12.2026 (A0c)** Eine Faltung an der Engstelle macht die an der Aufrufstelle gleichwertig.
+  `_gsLinaKurz` faltet jetzt selbst; die Gegenprobe „Hinweis ohne `_gsScanKiText`“ blieb deshalb gruen,
+  erst ohne beide wird sie rot. Wer eine Schutzschicht verdoppelt, nimmt in der Gegenprobe beide
+  weg — und sagt, welche Gegenprobe gleichwertig ist (SL29).
