@@ -20,3 +20,9 @@
 | R5 | „Lina ohne Scan byte-gleich main“ stimmt bis auf: lange Namen im Vorschlag werden auf 60 Zeichen gekürzt. | info |
 
 **Einordnung der Merge-Entscheidung:** R1 ist ein echter, aber enger Rückschritt (gegen den Prompt-Vertrag verstossende KI-Antwort ohne jedes weitere Warnsignal); die Alternative (Fix-Commit jetzt) hätte eine 60-min-CI neu gestartet und die ganze Reihe um eine Stunde verschoben. Er ist deshalb Bedingung Nr. 1 für den nächsten Kopf, nicht Wunsch.
+
+---
+
+## Nachtrag 09.12.2026, 03:10 UTC — Fund der Sitzung Hauptfunktionen, vom Koordinator nachgestellt (K-Karte)
+
+**Die Ergebniskarte zeigt eine giftige Listen-Art als „✅ Ungiftig“, wenn die KI keine lesbare Giftstufe nennt.** Gemessen auf main `e4aee91` (Chromium, `showScanResult`, echte Artenliste): Gefleckter Schierling, Herbstzeitlose, Grüner Knollenblätterpilz × KI `{}` / `{toxicity:null}` / `{toxicity:'hoch'}` / `{toxicity:'3/5'}` → Karte „✅ Ungiftig“ und „Keine widersprüchliche Sicherheitsangabe“; mit `{toxicity:'hoch', toxic:true}` steht oben weiter „✅ Ungiftig“ (die Zeile darunter sagt „Giftig hoch/5“). Mit `toxicity` 0, 5 oder `toxic:true` allein stimmt die Karte („Tödlich giftig“). Betroffen laut Sitzung: alle 553 Arten der Liste mit Stufe ≥ 1 (197 ab Stufe 3, 36 tödliche); mit „giftig“ der KI ohne Stufe 475. Ursache: das Prüfwerk korrigiert nur gegen eine lesbare Zahl der KI; die Karte liest `toxInfo(r.toxicity||0)`. Auslöser: eine KI-Antwort ohne Giftstufe oder mit Wort — enger als „immer“, aber die Folge ist die schwerste dieses Bildschirms. Kein Rückschritt dieser Reihe, Bestand. **Schutzziel-Verletzung → geht vor allem anderen:** eigener Kopf **v33.108** (A0c + Karten-Fix), (kia) wird v33.109, A2a v33.110.
