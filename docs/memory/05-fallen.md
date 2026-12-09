@@ -540,3 +540,10 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   `_gsLinaKurz` faltet jetzt selbst; die Gegenprobe „Hinweis ohne `_gsScanKiText`“ blieb deshalb gruen,
   erst ohne beide wird sie rot. Wer eine Schutzschicht verdoppelt, nimmt in der Gegenprobe beide
   weg — und sagt, welche Gegenprobe gleichwertig ist (SL29).
+- **09.12.2026 (K-STUFE)** Eine fehlende Zahl ist keine 0. `toxInfo(r.toxicity||0)` machte aus einer Stufe,
+  die die KI nicht nannte, „✅ Ungiftig“ — bei allen 553 giftigen Arten der Liste —, und die Pruefung daneben
+  korrigierte nur eine endliche Zahl. Wer einen fremden Wert liest, trennt drei Faelle: eine Zahl, „giftig“ ohne
+  Zahl, keine Angabe; nur die erste ist eine Stufe (`_gsScanKarteTox`, SL32). Und auf DERSELBEN Karte las der
+  Fakten-Chip denselben Wert roh („true/5“) — gefunden erst bei der Suche nach Geschwistern, kein Fall sah ihn.
+  Ebenso die zwei Kaesten („Toxizitaet 9/5“ neben „Toedlich giftig“) und der Reparaturweg einer abgeschnittenen
+  Antwort, der eine fehlende Stufe als 0 schrieb — erst die Suche nach JEDEM `toxicity` fand sie (SL33).

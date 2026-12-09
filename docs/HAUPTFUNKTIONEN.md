@@ -328,6 +328,17 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     (`_gsLinaAnfangBezug`). Dazu Fälle für Ein-Wort-Warnungen (M8), Stufe 1 über „essbar“ (M16) und Zeichenketten-Stufen (M40).
     26 Gegenproben: 25 rot, eine gleichwertig (der Hinweis geht danach durch `_gsLinaKurz`).
 
+20e. ✅ K-STUFE (v33.108, zweiter Commit des Kopfes; Brett 2026-12-09-4c0a; `scan_check` SL32, SL33) — **Die Scan-Karte sagt nie „Ungiftig“,
+    wenn die KI keine lesbare Giftstufe nennt.** Die Plakette las `toxInfo(r.toxicity||0)`. Ohne Stufe, mit „hoch“ oder „3/5“ stand
+    deshalb bei allen 553 giftigen Arten der Liste „✅ Ungiftig“ (197 ab Stufe 3, darunter der Gefleckte Schierling), mit „giftig“ ohne
+    Stufe bei 475; ausserhalb der Liste auch bei `toxic: true`. Das Prüfwerk korrigierte nur eine endliche Zahl und machte aus „giftig“
+    eine 3. Jetzt liest es die Stufe mit `_gsScanKiStufe`: ohne lesbare Zahl gilt die Stufe der Liste, und die Prüfung sagt das. Die
+    Plakette (`_gsScanKarteTox`, auch im Vergleich) zeigt eine Stufe ab 1, sonst „Giftig laut KI“ oder „Einstufung offen“ — „Ungiftig“
+    nur für eine 0 bei einer Art der Liste. Der Fakten-Chip derselben Karte liest ebenso („true/5“, „hoch/5“, „9/5“ → „?/5“, „?/5“,
+    „5/5“), ebenso die zwei Kästen („Toxizität 9/5“ → „5/5“, `[3]` ohne erfundene „3/5“, „giftig“ mit „hoch“ bekommt den
+    Hinweis), und eine abgeschnittene Antwort ohne Stufe hat keine Stufe 0 mehr. Steckbrief, Alternativen-Leiste und Verlauf lesen
+    noch anders (Brett 2026-12-09-80e6). 11 Gegenproben rot.
+
 ## Offen — Suche
 
 > **Geliefert mit v33.61** (16.11.2026): Punkte 1, 2, 3, 4, 5, 6, 7 und die toten Reste aus 9.

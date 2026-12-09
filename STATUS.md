@@ -12,6 +12,62 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-09 K-STUFE - v33.108 (zweiter Commit des Kopfes, nach A0c): die Scan-Karte sagt nie „Ungiftig“, wenn die KI keine lesbare Giftstufe nennt
+
+**Auftrag:** Brett 2026-12-09-4c0a, gefunden beim Bau von A0c. Dem Koordinator als eigener kleiner Commit direkt nach A0c und vor A2a
+angekündigt; seine Antwort (03:03 UTC) kreuzte sich mit dieser Meldung: A0c und K-STUFE bilden EINEN Kopf v33.108, ohne A2a,
+und der Fall misst die Karte im DOM. Kein eigener Bump. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`,
+`callVisionAI` und `_gsFriendlyApiError` sind byte-gleich.
+
+**Gemessen** (A0c 8f0fccf, an diesen Stellen gleich main 4e5fc12; Prüfwerk und Karte in der Reihenfolge von `showScanResult`):
+
+| Lage der KI | vorher | neu |
+|---|---|---|
+| 553 geprüfte Arten der Liste ab Stufe 1, je Binomen einmal; keine Stufe, „hoch“ oder „3/5“ | „✅ Ungiftig“ bei 553 von 553, davon 197 ab Stufe 3 (z. B. Gefleckter Schierling, 5). Die Prüfung sagt „Keine widersprüchliche Sicherheitsangabe.“ | die Stufe der Liste; die Prüfung sagt „Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste (n von 5).“ |
+| dieselben, „giftig“ ohne Stufe (`toxic: true`) | „Ungiftig“ bei 475, davon 119 ab Stufe 3. Bei Stufe 4–5 der Liste erfand die Prüfung „… als die Bestimmung (3)“. | die Stufe der Liste, keine erfundene 3 |
+| eine Art ausserhalb der Liste: `toxic: true` · `toxicity: true` · „hoch“ mit `toxic` · 0.6 | „✅ Ungiftig“ · „🟡 Leicht giftig“ · „✅ Ungiftig“ · „❔ Einstufung offen“ | „Giftig laut KI“ · „Giftig laut KI“ · „Giftig laut KI“ · „Leicht giftig“ (wie Lina und der Scan-Chat seit A0c) |
+| der Fakten-Chip derselben Karte: `true` · „hoch“ · 9 · 0.6 | „true/5“ · „hoch/5“ · „9/5“ · kein Chip | „?/5“ · „?/5“ · „5/5“ · „1/5“ |
+| die zwei Kästen derselben Karte, eine Art ausserhalb der Liste: „9“ · 4.6 · 2.6 · `[3]` · „hoch“ mit `toxic` | roter Kasten „Toxizität 9/5“ neben „Tödlich giftig“ · „Toxizität 4.6/5“ · nur der orange Hinweis neben „Giftig“ · roter Kasten „Toxizität 3/5“ · kein Kasten | „Toxizität 5/5“ · „Toxizität 5/5“ · roter Kasten „Toxizität 3/5“ · Hinweis „Nicht essen. Bei Vergiftung: Tox Info Suisse 145“ · derselbe Hinweis |
+| eine abgeschnittene Antwort der KI ohne Stufe, über `analyzeImage` (Reparaturweg von `_gsRobustJsonParse`): Gefleckter Schierling (Liste 5) · Echte Engelwurz (1) · Bärlauch (0) · eine Art ausserhalb der Liste, ohne bzw. mit `"toxic":true` | „… giftiger ein (5 von 5) als die Bestimmung (0)“ · ebenso „(0)“ · „Giftigkeit stimmt mit unserer Artenliste überein (0 von 5).“ · Stufe 0 („Einstufung offen“) bzw. „✅ Ungiftig“ ohne Kasten | „Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste (n von 5).“ · ebenso · ebenso · keine Stufe: „Einstufung offen“ bzw. „Giftig laut KI“ mit dem Hinweis |
+
+**Gebaut:**
+- `_gsScanKarteTox(r, ungeprueft)` ist EINE Regel für die Plakette und damit für den Vergleich, der sie übernimmt. Sie liest die Stufe mit
+  `_gsScanKiStufe`: ab 1 gilt `toxInfo`; „giftig“ ohne Stufe heisst „Giftig laut KI“ (Farben der Stufe 3, neuer Text `tox_ki_giftig`
+  beim Sammler); eine 0 heisst nur bei einer Art der Liste „Ungiftig“, sonst „Einstufung offen“.
+- Das Prüfwerk (S2) liest die Stufe ebenso. Nennt die KI keine lesbare Zahl und führt die Liste die Art mit einer Stufe, setzt es deren
+  Stufe ein (`_tox_aus_liste`, ab 3 nicht essbar und giftig) und sagt das in der Prüfung. „Giftig“ der KI bleibt als `toxic` erhalten.
+  Für `toxic: true` gibt es keine erfundene 3 mehr.
+- Der Fakten-Chip „Giftig n/5“ derselben Karte liest wie die Plakette (gefunden bei der Suche nach Geschwistern).
+- Die zwei Kästen derselben Karte (der rote „Wichtig — Verwechslungsgefahr / Toxizität“, der orange „Hinweis“) lesen ebenso: der rote ab
+  Stufe 3 mit der gerundeten Zahl der Plakette, der orange ab 1 oder bei „giftig“ ohne Zahl (gefunden bei der Suche nach jedem
+  `toxicity`, verlangt vom Koordinator).
+- Der Reparaturweg einer abgeschnittenen Antwort (`_gsRobustJsonParse`, Schritt 5) setzt eine fehlende Stufe nicht mehr auf 0, sondern
+  lässt sie offen (`null`). Mit der 0 schrieb die Prüfung „… als die Bestimmung (0)“ oder „Giftigkeit stimmt mit unserer Artenliste
+  überein (0 von 5).“ — über eine Zahl, die die KI nie genannt hat.
+
+**Für den Release-Eintrag v33.108 (ergänzt die Berichtigung aus A0c):** (a) gilt nach K-STUFE so: Karte (Plakette, Vergleich,
+Fakten-Chip, Warn- und Hinweiskasten), Lina und der Scan-Chat lesen die Stufe der KI mit derselben Regel; `true` und `[3]` heissen auf der Karte „Giftig laut KI“,
+ohne Stufe. Anders lesen noch der Steckbrief (macht aus „giftig“ eine 4), die Alternativen-Leiste (eine 3) und der Verlauf (`true` →
+„Leicht giftig“) — der Satz im Release-Eintrag nennt deshalb nur Karte, Lina und Scan-Chat. Neuer Punkt für Nutzer: „Die Scan-Karte sagt
+nie mehr ‚Ungiftig‘, nur weil die KI keine Giftstufe nennt — bei einer Art unserer Liste gilt deren Stufe.“
+
+**Gefunden beim Bau (nicht in K-STUFE, Brett):** 2026-12-09-80e6 — Steckbrief, Alternativen-Leiste und Verlauf lesen die Stufe der KI je
+anders (gemessen in sechs Lagen; im Steckbrief bekommt `toxicity: true` gar keinen Giftkasten). Die Suche nach jedem `toxicity`
+(57 Zeilen in `index.html`, je gelesen; die Liste steht im PR-Text) fand dazu vier Schreiber, die den Wert roh nehmen: den Scan in der
+Cloud (`Number(true)` = 1, 9 bleibt 9), eine eigene Art aus dem Scan (`true` → Stufe 1), `_gsScanNeueArt` (`toxic` aus `>= 3`: `true` →
+nicht giftig; die Karte liest die Stufe selbst) und den Verlauf aus der Cloud — alle in 80e6, für K-STUFE 2.
+
+**Geprüft:** `scan_check` 232/0 (neu SL32 und SL33), `i18n_check` 23/0, `statik_check` 10/0, `nutzersicht_check` 17/0, `robust_check`
+38/0, `austausch_check` 17/0. SL32 misst die Karte im DOM (`showScanResult`): 3165 Karten — 553 giftige und 80 harmlose Arten der
+Liste × 5 Lagen ohne lesbare Stufe, davon 240 harmlose ohne „giftig“ der KI, die nichts Giftiges zeigen. 11 Gegenproben in Kopien der
+App, jede rot an ihrem Teil: für SL32 die alte Plakette (c), ein
+Prüfwerk ohne die Stufe der Liste (a), „giftig“ wieder als erfundene 3 (a), keine „Giftig laut KI“ (a), die Regel ohne den Satz (a),
+„giftig“ der KI nicht gemerkt (a), eine 0 ausserhalb der Liste wieder „Ungiftig“ (b), der alte Fakten-Chip (c); für SL33 der rohe Warnkasten (b), der rohe
+Hinweiskasten (b und a), der Reparaturweg mit 0 (a). Auf main e4aee91 sind SL32 und SL33 rot. `contrast_check` nicht gefahren: keine neue Farbe (Plakette in den Farben der Stufe 3, „Einstufung offen“ wie bisher).
+
+**Offen:** brett:2026-12-09-80e6, brett:2026-12-09-a946, brett:2026-12-09-7588, brett:2026-12-08-4a0d
+**Nicht geprüft:** ein echtes Modell (wie oft eine Stufe fehlt oder als Wort kommt), Netz, Android und iOS.
+
 ### 2026-12-09 A0c - v33.108 (erster Commit des Kopfes, vor K-STUFE): Lina und der Scan-Chat lesen die Stufe der KI wie die Karte, die App setzt ihre Steuerfelder selbst, und ein Name aus dem Scan geht nur gefaltet in einen Prompt
 
 **Auftrag:** Bedingung „A0c“ des Koordinators (09.12.2026) aus der Lese-Prüfung #385 (A0b, v33.107, Kopf 4e5fc12): der erste Commit des
