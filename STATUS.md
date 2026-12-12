@@ -4,13 +4,153 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-09 · **Branch**: `main` · **Version**: `v33.107` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-09 · **Branch**: `main` · **Version**: `v33.108` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
 ## 0 · Daily-/Weekly-/Monthly-Routine-Eintraege (neueste zuerst)
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
+
+### 2026-12-09 K-STUFE - v33.108 (zweiter Commit des Kopfes, nach A0c): die Scan-Karte sagt nie „Ungiftig“, wenn die KI keine lesbare Giftstufe nennt
+
+**Auftrag:** Brett 2026-12-09-4c0a, gefunden beim Bau von A0c. Dem Koordinator als eigener kleiner Commit direkt nach A0c und vor A2a
+angekündigt; seine Antwort (03:03 UTC) kreuzte sich mit dieser Meldung: A0c und K-STUFE bilden EINEN Kopf v33.108, ohne A2a,
+und der Fall misst die Karte im DOM. Kein eigener Bump. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`,
+`callVisionAI` und `_gsFriendlyApiError` sind byte-gleich.
+
+**Gemessen** (A0c 8f0fccf, an diesen Stellen gleich main 4e5fc12; Prüfwerk und Karte in der Reihenfolge von `showScanResult`):
+
+| Lage der KI | vorher | neu |
+|---|---|---|
+| 553 geprüfte Arten der Liste ab Stufe 1, je Binomen einmal; keine Stufe, „hoch“ oder „3/5“ | „✅ Ungiftig“ bei 553 von 553, davon 197 ab Stufe 3 (z. B. Gefleckter Schierling, 5). Die Prüfung sagt „Keine widersprüchliche Sicherheitsangabe.“ | die Stufe der Liste; die Prüfung sagt „Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste (n von 5).“ |
+| dieselben, „giftig“ ohne Stufe (`toxic: true`) | „Ungiftig“ bei 475, davon 119 ab Stufe 3. Bei Stufe 4–5 der Liste erfand die Prüfung „… als die Bestimmung (3)“. | die Stufe der Liste, keine erfundene 3 |
+| eine Art ausserhalb der Liste: `toxic: true` · `toxicity: true` · „hoch“ mit `toxic` · 0.6 | „✅ Ungiftig“ · „🟡 Leicht giftig“ · „✅ Ungiftig“ · „❔ Einstufung offen“ | „Giftig laut KI“ · „Giftig laut KI“ · „Giftig laut KI“ · „Leicht giftig“ (wie Lina und der Scan-Chat seit A0c) |
+| der Fakten-Chip derselben Karte: `true` · „hoch“ · 9 · 0.6 | „true/5“ · „hoch/5“ · „9/5“ · kein Chip | „?/5“ · „?/5“ · „5/5“ · „1/5“ |
+| die zwei Kästen derselben Karte, eine Art ausserhalb der Liste: „9“ · 4.6 · 2.6 · `[3]` · „hoch“ mit `toxic` | roter Kasten „Toxizität 9/5“ neben „Tödlich giftig“ · „Toxizität 4.6/5“ · nur der orange Hinweis neben „Giftig“ · roter Kasten „Toxizität 3/5“ · kein Kasten | „Toxizität 5/5“ · „Toxizität 5/5“ · roter Kasten „Toxizität 3/5“ · Hinweis „Nicht essen. Bei Vergiftung: Tox Info Suisse 145“ · derselbe Hinweis |
+| eine abgeschnittene Antwort der KI ohne Stufe, über `analyzeImage` (Reparaturweg von `_gsRobustJsonParse`): Gefleckter Schierling (Liste 5) · Echte Engelwurz (1) · Bärlauch (0) · eine Art ausserhalb der Liste, ohne bzw. mit `"toxic":true` | „… giftiger ein (5 von 5) als die Bestimmung (0)“ · ebenso „(0)“ · „Giftigkeit stimmt mit unserer Artenliste überein (0 von 5).“ · Stufe 0 („Einstufung offen“) bzw. „✅ Ungiftig“ ohne Kasten | „Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste (n von 5).“ · ebenso · ebenso · keine Stufe: „Einstufung offen“ bzw. „Giftig laut KI“ mit dem Hinweis |
+
+**Gebaut:**
+- `_gsScanKarteTox(r, ungeprueft)` ist EINE Regel für die Plakette und damit für den Vergleich, der sie übernimmt. Sie liest die Stufe mit
+  `_gsScanKiStufe`: ab 1 gilt `toxInfo`; „giftig“ ohne Stufe heisst „Giftig laut KI“ (Farben der Stufe 3, neuer Text `tox_ki_giftig`
+  beim Sammler); eine 0 heisst nur bei einer Art der Liste „Ungiftig“, sonst „Einstufung offen“.
+- Das Prüfwerk (S2) liest die Stufe ebenso. Nennt die KI keine lesbare Zahl und führt die Liste die Art mit einer Stufe, setzt es deren
+  Stufe ein (`_tox_aus_liste`, ab 3 nicht essbar und giftig) und sagt das in der Prüfung. „Giftig“ der KI bleibt als `toxic` erhalten.
+  Für `toxic: true` gibt es keine erfundene 3 mehr.
+- Der Fakten-Chip „Giftig n/5“ derselben Karte liest wie die Plakette (gefunden bei der Suche nach Geschwistern).
+- Die zwei Kästen derselben Karte (der rote „Wichtig — Verwechslungsgefahr / Toxizität“, der orange „Hinweis“) lesen ebenso: der rote ab
+  Stufe 3 mit der gerundeten Zahl der Plakette, der orange ab 1 oder bei „giftig“ ohne Zahl (gefunden bei der Suche nach jedem
+  `toxicity`, verlangt vom Koordinator).
+- Der Reparaturweg einer abgeschnittenen Antwort (`_gsRobustJsonParse`, Schritt 5) setzt eine fehlende Stufe nicht mehr auf 0, sondern
+  lässt sie offen (`null`). Mit der 0 schrieb die Prüfung „… als die Bestimmung (0)“ oder „Giftigkeit stimmt mit unserer Artenliste
+  überein (0 von 5).“ — über eine Zahl, die die KI nie genannt hat.
+
+**Release-Eintrag v33.108** (neu oben in `GS_RELEASES`, die alten bleiben; der Deckel schiebt v33.88 ins Archiv; ergänzt die
+Berichtigung aus A0c): (a) gilt nach K-STUFE so: Karte (Plakette, Vergleich, Fakten-Chip, Warn- und Hinweiskasten), Lina und der
+Scan-Chat lesen die Stufe der KI mit derselben Regel; „giftig“ ohne Zahl (`true`, `[3]`) macht keiner der drei zur Stufe. Anders lesen
+noch der Steckbrief (macht aus „giftig“ eine 4), die Alternativen-Leiste (eine 3) und der Verlauf (`true` → „Leicht giftig“) — der
+Eintrag nennt deshalb nur Karte, Lina und Scan-Chat und sagt, dass die drei anderen es noch tun. Der Punkt für Nutzer sagt genau den
+Satz des Koordinators: nennt die KI keine lesbare Giftstufe, gilt auf der Karte die unserer Artenliste — nicht mehr.
+
+**Gefunden beim Bau (nicht in K-STUFE, Brett):** 2026-12-09-80e6 — Steckbrief, Alternativen-Leiste und Verlauf lesen die Stufe der KI je
+anders (gemessen in sechs Lagen; im Steckbrief bekommt `toxicity: true` gar keinen Giftkasten). Die Suche nach jedem `toxicity`
+(57 Zeilen in `index.html`, je gelesen; die Liste steht im PR-Text) fand dazu vier Schreiber, die den Wert roh nehmen: den Scan in der
+Cloud (`Number(true)` = 1, 9 bleibt 9), eine eigene Art aus dem Scan (`true` → Stufe 1), `_gsScanNeueArt` (`toxic` aus `>= 3`: `true` →
+nicht giftig; die Karte liest die Stufe selbst) und den Verlauf aus der Cloud — alle in 80e6, für K-STUFE 2.
+
+**Geprüft:** `scan_check` 232/0 (neu SL32 und SL33), `i18n_check` 23/0, `statik_check` 10/0, `nutzersicht_check` 17/0, `robust_check`
+38/0, `austausch_check` 17/0. SL32 misst die Karte im DOM (`showScanResult`): 3165 Karten — 553 giftige und 80 harmlose Arten der
+Liste × 5 Lagen ohne lesbare Stufe, davon 240 harmlose ohne „giftig“ der KI, die nichts Giftiges zeigen. 11 Gegenproben in Kopien der
+App, jede rot an ihrem Teil: für SL32 die alte Plakette (c), ein
+Prüfwerk ohne die Stufe der Liste (a), „giftig“ wieder als erfundene 3 (a), keine „Giftig laut KI“ (a), die Regel ohne den Satz (a),
+„giftig“ der KI nicht gemerkt (a), eine 0 ausserhalb der Liste wieder „Ungiftig“ (b), der alte Fakten-Chip (c); für SL33 der rohe Warnkasten (b), der rohe
+Hinweiskasten (b und a), der Reparaturweg mit 0 (a). Auf main e4aee91 sind SL32 und SL33 rot. `contrast_check` nicht gefahren: keine neue Farbe (Plakette in den Farben der Stufe 3, „Einstufung offen“ wie bisher).
+
+**Offen:** brett:2026-12-09-80e6, brett:2026-12-09-a946, brett:2026-12-09-7588, brett:2026-12-08-4a0d
+**Nicht geprüft:** ein echtes Modell (wie oft eine Stufe fehlt oder als Wort kommt), Netz, Android und iOS.
+
+### 2026-12-09 A0c - v33.108 (erster Commit des Kopfes, vor K-STUFE): Lina und der Scan-Chat lesen die Stufe der KI wie die Karte, die App setzt ihre Steuerfelder selbst, und ein Name aus dem Scan geht nur gefaltet in einen Prompt
+
+**Auftrag:** Bedingung „A0c“ des Koordinators (09.12.2026) aus der Lese-Prüfung #385 (A0b, v33.107, Kopf 4e5fc12): der erste Commit des
+nächsten Hauptfunktionen-Kopfes, vor A2a, je Punkt ein Fall und eine Gegenprobe — (1) R1: `_gsScanKiWarnung` liest die Stufe der KI wie
+die Karte, Fall für die SCAN-Zeile UND den Scan-Chat; (2) R2: Fälle für M8, M16, M40 und M36; (3) INJ-1/4/6: der Name aus dem Scan auch
+in „Kalender heute“, im Scan-Chat und in den Zeilen mit übernommenen Pflanzen durch `_gsScanKiText`, geprüft gegen eine Liste aller
+Stellen, die einen Namen in einen Prompt setzen; (4) INJ-2: `quelle` setzt nur die App; (5) klein: ENT-2, PZR-04 und ehrliche Sätze zu
+v33.107. Die Nummern hat der Koordinator vergeben (zuletzt 09.12.2026, 03:03 UTC): #385 = v33.107, dieser Kopf mit A0c und K-STUFE =
+v33.108 (ohne A2a), (ki) = v33.109, A2a = v33.110 — A0c trägt
+keinen eigenen Bump. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich.
+
+**Gemessen** (main 3196b35, A0b 4e5fc12 und der neue Stand, dieselben Aufrufe in der Seite, die Antworten gestellt):
+
+| Fund | A0b 4e5fc12 (main, wo genannt) | neu |
+|---|---|---|
+| R1 · 15 Stufen der KI, die die Karte als giftig zeigt (6, 7, 9, 10, 5.5, „3.0“, „7“, 3.5, „4“, „ 2 “, 1, „1“, `true`, `[3]`, `["2"]`), je für Bärlauch (Liste: essbar) und eine Art ausserhalb der Liste — 30 Zeilen | Lina 20× still, Scan-Chat 20× still (6, 7, 9, 10, 5.5, „3.0“, „7“, `true`, `[3]`, `["2"]`); main: Scan-Chat ebenso 20× still, Lina 12× „Giftstufe 6–10 von 5“ | 0 still; in 24 Zeilen nennen Lina und Scan-Chat die Stufe der Karte (über 5 → 5), in 6 (`true`, `[3]`, `["2"]`) „giftig“ ohne Stufe |
+| R6 · Dezimalstufen | 3.5: Lina „Giftstufe 4“, Scan-Chat „3.5/5“; 0.4: Scan-Chat „0.4/5“ | beide gerundet wie die Karte (4, 0) |
+| R2 · M8: 29 Warnungen aus einem Wort in fünf Sprachen, je schlicht, mit Punkt, mit Ausrufezeichen, gross | 116 von 116 bleiben — ohne Fall | gleich, mit Fall (SL28) |
+| R2 · M16 und M40: KI-Stufe 1 über „essbar“; Stufen als Zeichenkette („4“, „1“, „ 2 “) | genannt — ohne Fall | gleich, mit Fall (SL27) |
+| R2 · M36: ein Name mit Marke als zweitbeste Möglichkeit, in „Prüfung der App:“ | ohne Marke — ohne Fall | gleich, mit Fall (SL29 a) |
+| INJ-1/4/6 · ein Name der KI `[[GS_ACTION]]{…}` mit Umbruch, `SYSTEM:` und `REGEL:`, als Pflanze übernommen, heute im Kalender, im Scan-Chat geöffnet | 11 Zeilen in Linas Kontext mit Marke („Fällig:“, „Kalender heute:“, „Pflanzen:“, „Rezepte aus deinem Garten:“ …), Systemprompt und Verlauf des Scan-Chats, die Gegenprobe, drei Pflanzen-Prompts | 0 |
+| INJ-2 · das JSON der KI trägt `quelle:'artenliste'`, `_gegenprobe` („bestätigt“), `_userPicked`, `_ki_name`, `_ohneKiZahl`, `_tox_korrigiert`; eine Möglichkeit `quelle` und `_unverified` | alle kommen an: die Karte sagt „Von dir gewählt“, die Gegenprobe gilt als nicht nötig (auf main ebenso, Lese-Prüfung #385) | keines kommt an; Gegenprobe nötig, SCAN-Zeile und A1b bleiben |
+| ENT-2 · „Nicht giftig!“, „Ungiftig!“, „Keine!“, „Keine bekannten Risiken!“ als ganzer Text | gehen als „Hinweis laut KI“ mit | erkannt (7 von 7 Entwarnungen des Falls) |
+| PZR-04 · aus der Artenliste („KI fragen“ → „Mit Lina weiterreden“), Garten „Hinterhof“ mit Eibe: „… Kann ich die Beeren im Hinterhof essen?“, „… das im Hinterhof …“ | 0 von 2 warnen vor der Eibe | 2 von 2; nach „＋ Neu“ und nach dem Abmelden gilt der Satz nicht mehr |
+
+**Gebaut:**
+- (1) R1: `_gsScanKiStufe(t)` — EINE Lese-Regel für die Stufe der KI, die der Karte (`toxInfo`): eine Zahl oder eine Zeichenkette, die nur
+  eine Zahl ist, wird gerundet und über 5 auf 5 geklemmt; `true` oder eine Liste mit `true` bzw. einer Zahl ab 1 heisst „giftig“ ohne
+  Stufe; alles andere (`'hoch'`, `'3/5'`, eine negative Zahl) ist keine Angabe. `_gsScanKiWarnung` (Lina) und `_gsScanChatGift`
+  (Scan-Chat) lesen beide sie. Führt die Liste die Art nicht als essbar, nennt der Scan-Chat ein „giftig“ der KI ohne Stufe jetzt dazu
+  („(KI-Scan: giftig)“) — Lina bekam es schon.
+- (2) R2: SL27 (24 Werte, zwei Arten, die Karte daneben, M16, M40, eine Art „nicht essbar“, der echte Weg über den Knopf), SL28 (M8 und
+  ENT-2), SL29 (M36 und INJ).
+- (3) INJ-1/4/6: `_gsLinaKurz` faltet selbst (`_gsScanKiText`) — damit jede Zeile, die über sie kürzt („Pflanzen:“, „Rezepte aus deinem
+  Garten“, „Prüfung der App:“ …); dazu in `gsLinaZahlen` „Fällig“, „Kalender heute“, die Hinweise, „Nächste Aussaat“ und „Plan“; im
+  Scan-Chat Systemprompt und Kontext-Eintrag (`openScanChat`, `sendScanChat`); die Gegenprobe (`gsScanGegenprobe`: Name, Binomen, die
+  Möglichkeiten, die Merkmale); `aiAnalyzePlant` (Name und Standort), `gsGalCompareGrowth`, `gsPhotoDiffAnalyze`. Gesucht wurde jede
+  Stelle, die `r.name`, `h.name`, `p.name`, ein Binomen oder einen Titel des Kalenders in einen Text an `callAI`/`callVisionAI` setzt.
+  Kein Name aus einem Scan: die Quiz-Erklärung (`dqAskKIExplain`, Namen der Artenliste), der Planer (Pool der Artenliste), Feedback,
+  Rezepte. Ausserhalb: eine eigene Art (S2) kommt über die Artenliste — `_gsArtEingang` nimmt einen Namen mit Marke ohne
+  Anführungszeichen unverändert an (Brett 2026-12-09-a946).
+- (4) INJ-2: `_gsScanKiSteuerfelderWeg(res)` direkt nach dem Parsen in `analyzeImage`: `quelle` und jedes Feld mit `_` vorn fallen weg,
+  auch in den Möglichkeiten; die App setzt sie danach selbst.
+- (5a) ENT-2: `_gsScanKiEntwarnung` gibt den bereinigten Text auch an `gsWarnungLeer` — „Nicht giftig!“ zählt wie „Nicht giftig.“; der
+  Kommentar sagt jetzt, was die Funktion tut, und dass beide Listen geschlossen sind (81 und 12 Texte).
+- (5b) PZR-04: `gsScanZuLina` merkt den vorbelegten Satz auch ohne Scan-Bezug (`window._gsLinaAnfang`: Satz, Person, Gespräch);
+  `gsLinaSend` liest ihn über `_gsLinaAnfangBezug()` für den dritten Durchgang — nur dieselbe Person und dasselbe Gespräch; „＋ Neu“ und
+  Abmelden lassen ihn verfallen.
+- (5c) Ein alter Fall zieht mit: NL-4 (A0, N1) erwartete für `{toxicity: 9}` „Giftstufe und Essbarkeit nicht geprüft“ — eine Stufe über
+  5 galt als keine Angabe. Die Karte zeigt sie als „Tödlich giftig“; die Erwartung heisst jetzt „Toxizität: 5/5 (Angabe der KI, nicht
+  geprüft)“.
+
+**Release-Eintrag v33.108** (Berichtigung zu v33.107, der Eintrag v33.107 selbst bleibt; dazu (d): v33.107 schrieb, ein Name der KI
+trage in Linas Kontext keine Steuerzeichen mehr — das galt für die Zeile zum Scan, A0c faltet elf weitere, Brett a946 bleibt offen): (a) „eine Stufe, die die KI nicht genannt hat,
+steht nirgends mehr“ gilt für Linas Kontext und den Scan-Chat — die Karte liest `true` als Stufe 1 und `[3]` als 3 (`toxInfo`), die
+Leiste der Möglichkeiten (`_gsAltTox`) rechnet „giftig“ ohne Stufe als 3; (b) „Scan und Lina einig, auch wenn die KI keine Giftstufe
+nennt“ galt für eine Stufe als Ziffer 0–5 — bei 9, „7“, 5.5 oder `true` schwiegen beide (R1); (c) „eine kurze Entwarnung hält die App
+zurück“ meint eine geschlossene Liste (81 Kurzformen, dazu die 12 von `gsWarnungLeer`) — die „27 von 27“ waren die Texte, aus denen sie
+gebaut wurde; gegen unabhängig formulierte Entwarnungen erkennt sie 3 von 86 (Lese-Prüfung #385). Die Sätze sagen das ohne ein
+Erkennungs-Versprechen.
+
+**Gefunden beim Bau (nicht in A0c, Brett):** 2026-12-09-4c0a — die Karte zeigt „✅ Ungiftig“ für alle 553 giftigen Arten der Liste,
+wenn die KI keine lesbare Stufe nennt (197 davon ab Stufe 3, z. B. Gefleckter Schierling); gleich auf main. Vorschlag beim Koordinator:
+ein eigener kleiner Commit (K-STUFE) direkt nach A0c. 2026-12-09-a946 — eine eigene Art trägt einen Namen der KI mit Marke unverändert
+in die Artenliste und von dort roh in Linas ARTEN-Zeile.
+
+**Geprüft:** `scan_check` 230/0 (neu SL27–SL31; NL-4 zieht mit, siehe (5c)), `sensor_check` 86/0, `statik_check` 10/0, `i18n_check` 23/0,
+`nutzersicht_check` 17/0, `robust_check` 38/0, `austausch_check` 17/0, `sicherheit_check` 71_person und 98_schluss_a/b/d/e 89/0. Die fünf
+Rümpfe sind byte-gleich (Prüfsumme vor und nach). 26 Gegenproben in Kopien der App, jede am eigenen Fall; rot: R1 nur mit einer Ziffer
+SL27 · ohne Klammer über 5 SL27 · ohne Runden SL27 · `true` nicht als „giftig“ SL27 · eine Liste nicht als „giftig“ SL27 · Stufen als
+Zeichenkette ignoriert (M40) SL27 · der Scan-Chat mit eigener Lese-Regel SL27 · ohne „(KI-Scan: giftig)“ SL27 · KI-Stufe 1 über
+„essbar“ ausgelassen (M16) SL27 · „giftig“ und „vorsicht“ in der Entwarnungsliste (M8) SL28 · `gsWarnungLeer` ohne Ausrufezeichen
+(ENT-2) SL28 · `_gsLinaKurz` ohne Faltung SL29 · beide Faltungen der Hinweise weg (M36) SL29 · „Kalender heute“ roh SL29 · „Fällig“ roh
+SL29 · Systemprompt des Scan-Chats roh SL29 · sein Kontext-Eintrag roh SL29 · die Gegenprobe roh SL29 · die drei Pflanzen-Prompts roh, je
+einzeln SL29 · ohne `_gsScanKiSteuerfelderWeg` SL30 · ohne den Satz aus der Artenliste SL31 · ohne Blick aufs Gespräch SL31 · ohne Räumen
+beim Abmelden SL31. Gleichwertig und grün: nur `_gsScanKiText` an den Hinweisen weg — sie gehen danach durch `_gsLinaKurz`, das jetzt
+selbst faltet. Dieselben fünf Fälle auf A0b 4e5fc12: alle rot.
+
+**Offen:** brett:2026-12-09-4c0a (Karte „Ungiftig“ ohne lesbare Stufe der KI), brett:2026-12-09-a946 (eigene Art mit Marke),
+brett:2026-12-09-7588 (K1-Rest), brett:2026-12-08-4a0d (Rest der neun Funde).
+**Nicht geprüft:** ein echtes Modell — ob es auf eine gefaltete Zeile anders reagiert als auf eine rohe, und ob Lina die „giftig“-Angabe
+ohne Stufe so stark gewichtet wie eine Stufe; ein echtes Netz, Android und iOS.
 
 ### 2026-12-09 A0b - v33.107: Lina und der Scan-Chat lesen die Warnung der KI aus EINER Rechnung, ein Name der KI trägt nirgends eine Marke, und eine Entwarnung in Kurzform geht nicht als Hinweis mit
 
@@ -20449,9 +20589,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.107` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.106) · SW-Cache `gs-v33.107` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.108` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.107) · SW-Cache `gs-v33.108` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **108'858 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.107, 09.12.2026, 7'179'739 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **634 Einträge** — mit dem Parser gezählt (09.12.2026, v33.107); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.87).
+- **Frontend:** `index.html` **108'964 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.108, 09.12.2026, 7'190'352 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

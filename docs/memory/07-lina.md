@@ -12,7 +12,7 @@ gsLinaSend()                                index.html, grep "async function gsL
  │    │                                      Einblick aus (gsLinaEinblickAn): NUR Sprache, Jahreszeit, ARTEN — sonst nichts
  │    ├─ gsLinaZahlen()                       Faellig · Alarme · Messwerte · letzter Scan · Aussaatfenster · Plan-Termine
  │    ├─ _gsLinaScanBezug() → .zeile           die SCAN-Zeile nach „🌿 Lina fragen“ (Scheibe A): nur mit Einblick, eigener Deckel
- │    │                                        die Warnung der KI aus _gsScanKiWarnung (wie der Scan-Chat), Kurz-Entwarnung nie (A0b)
+ │    │                                        die Warnung der KI aus _gsScanKiWarnung (wie der Scan-Chat), Stufe wie die Karte (A0c)
  │    └─ _gsLinaArtenZeile(text)              die Arten aus der FRAGE, geerdet ueber _gsArtenTreffer + _gsArtAnzeige
  ├─ callAI(hist.slice(-16), LINA_SYSTEM + ctx, 900)   kein Tool-Use: {model, max_tokens, system, messages}
  ├─ _gsLinaSicherheit(antwort, treffer)      Zusage „essbar" ueber eine Art mit tox ≥ 3 → Warnzeile darueber
@@ -394,7 +394,12 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   `_gsScanKiEntwarnung` (geschlossene Liste, ganzer Text) — eine in einem ganzen
   Satz geht weiter als „Hinweis laut KI“ mit, und die Doku sagt das; jeder Name
   der KI geht durch `_gsScanKiText`, auch in „Letzter Scan:“ und im Vorschlag
-  (`scan_check` SL21–SL26).
+  (`scan_check` SL21–SL26). Seit A0c: die Stufe der KI liest `_gsScanKiStufe`
+  wie die Karte (`toxInfo`), `true` oder eine Liste heisst „giftig“ ohne Stufe;
+  ein Steuerfeld der App (`quelle`, alles mit `_` vorn) kommt nie aus dem JSON der
+  KI (`_gsScanKiSteuerfelderWeg`); `_gsLinaKurz` faltet selbst; aus der
+  Artenliste prueft `_gsLinaAnfangBezug` die Frage ohne den vorbelegten Satz,
+  nur in diesem Gespraech (`scan_check` SL27–SL31).
 - Nie: `gsTagebuchDelete` (die einzige loeschende Funktion ohne Rueckfrage,
   0 UI-Aufrufer) als Tool. Nie eine zweite Rechnung fuer etwas, das der
   Kalender beantwortet (`06-kalender.md`).
