@@ -8848,6 +8848,7 @@ const FAELLE = [
       'SL31 · A0c PZR-04: aus der Artenliste („KI fragen“ → „Mit Lina weiterreden“) bleibt der Ort der Frage der letzte Rückfall — der vorbelegte Satz gilt ohne Scan-Bezug, nur in diesem Gespräch',
       'SL32 · K-STUFE: eine fehlende oder unlesbare Stufe der KI ist auf der Karte nie „Ungiftig“ — bei einer Art der Liste gilt deren Stufe (mit Satz in der Prüfung), ausserhalb „Giftig laut KI“ oder „Einstufung offen“; keine erfundene Stufe, auch nicht im Fakten-Chip derselben Karte',
       'SL33 · K-STUFE: die zwei Kästen derselben Karte (Warnung, Hinweis) lesen die Stufe wie die Plakette — keine „Toxizität 9/5“, kein „3/5“ aus [3], „giftig“ ohne Zahl bekommt den Hinweis; und eine abgeschnittene Antwort der KI ohne Stufe hat keine Stufe 0 (über analyzeImage)',
+      'SL34 · LR-1/LR-2 (Lese-Prüfung zu #386): ein „giftig“ der KI ohne lesbare Stufe nennen Lina und der Scan-Chat auch dort, wo das Prüfwerk die Stufe der Liste eingesetzt hat (7 Arten, Stufe 0–5, drei Formen) — ein toxic, das erst die Liste setzt, nie als Angabe der KI; die Karte bleibt; eine Zahl als Zeichenkette liest Number() („3.“, „1e1“), eine leere bleibt unlesbar',
     ];
     let p5 = null;
     try {
@@ -10338,6 +10339,56 @@ const FAELLE = [
           sl.zu();
         }
         return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: FAELLE.length + ' Angaben der KI ausserhalb der Liste: die Kästen nennen die Stufe der Plakette, „giftig“ ohne Zahl bekommt den Hinweis, 0 und keine Angabe keinen Kasten · abgeschnittene Antworten über analyzeImage: ' + gesehen.join(', ') };
+      }));
+
+      // SL34 · LR-1/LR-2 (Lese-Prüfung des Koordinators zu #386): was die KI SELBST sagte, nicht die eingesetzte Stufe der Liste
+      fallA(namenSL[33], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const el = () => document.getElementById('scan-result');
+        const plakette = () => { const b = el() && el().querySelector('.scan-tox-badge'); return b ? b.textContent.replace(/\s+/g, ' ').trim().replace(/^\S+ /, '') : '—'; };
+        // wenige Arten je Stufe der Liste (gemessen 13.12.2026): 0 Bärlauch · 1 Huflattich, Wald-Sauerklee · 2 Schwarzer Holunder,
+        // Wiesenkerbel · 3 Efeu · 5 Maiglöckchen — „giftig“ der KI ohne lesbare Stufe in drei Formen, und die Gegenrichtung ohne Angabe
+        const ARTEN = [['Bärlauch', 'Allium ursinum', 0], ['Huflattich', 'Tussilago farfara', 1], ['Wald-Sauerklee', 'Oxalis acetosella', 1],
+          ['Schwarzer Holunder', 'Sambucus nigra', 2], ['Wiesenkerbel', 'Anthriscus sylvestris', 2], ['Efeu', 'Hedera helix', 3], ['Maiglöckchen', 'Convallaria majalis', 5]];
+        const GIFTIG = [{ toxic: true }, { toxic: true, edible: true }, { toxicity: 'hoch', toxic: true }];
+        const zeige = (name, latin, ki) => {
+          sl.zu(); localStorage.setItem('gs_scan_history', '[]'); window._gsLastScanIdInfo = null;
+          const r = sl.kopie(Object.assign({ name, latin, category: 'kraut', confidence: 80, description: 'x', alternatives: [] }, ki));
+          showScanResult(r);
+          return r;
+        };
+        let lagen = 0;
+        try { switchTab('scanner'); } catch (_) {}
+        for (const [name, latin, lt] of ARTEN) {
+          const ze = _gsListeZumEssen({ name, latin });
+          if (!ze || !ze.art || ze.art.tox !== lt) { f.push('Aufbau: ' + name + ' steht nicht mit Stufe ' + lt + ' in der Liste'); continue; }
+          for (const ki of GIFTIG) {
+            const r = zeige(name, latin, ki), z = _gsScanLinaZeile(r), c = _gsScanChatGift(r), k = JSON.stringify(ki);
+            lagen++;
+            if (z.indexOf('Warnung laut KI (nicht geprüft): giftig') < 0) f.push(name + ' (' + lt + ') ' + k + ': Lina ohne „giftig“ der KI');
+            if (c.indexOf('KI-Scan: giftig') < 0) f.push(name + ' (' + lt + ') ' + k + ': Scan-Chat ohne „KI-Scan: giftig“ — ' + c);
+            // die Karte bleibt, wie K-STUFE sie zeigt: ab Stufe 1 der Liste deren Stufe, bei 0 „Giftig laut KI“
+            const soll = lt >= 1 ? toxInfo(lt).label : 'Giftig laut KI';
+            if (plakette() !== soll) f.push(name + ' ' + k + ': Plakette „' + plakette() + '“ statt „' + soll + '“');
+          }
+          // die Gegenrichtung: sagt die KI nichts, nennen Lina und der Scan-Chat kein „giftig“ der KI — auch wo die Liste ab 3 toxic setzt
+          const r0 = zeige(name, latin, {}), z0 = _gsScanLinaZeile(r0), c0 = _gsScanChatGift(r0);
+          lagen++;
+          if (z0.indexOf('Warnung laut KI') >= 0) f.push(name + ' (' + lt + ') ohne Angabe der KI: Lina nennt eine Warnung der KI');
+          if (c0.indexOf('KI-Scan') >= 0 || c0.indexOf('Angabe der KI') >= 0) f.push(name + ' (' + lt + ') ohne Angabe der KI: Scan-Chat — ' + c0);
+        }
+        // LR-2: eine Zahl als Zeichenkette liest Number() — auch „3.“, „1e1“, „0x3“; eine leere ist keine 0, eine negative unlesbar
+        for (const [t, soll] of [['3.', 3], ['1e1', 5], ['0x3', 3], [' 4 ', 4], ['2.6', 3], ['  ', null], ['', null], ['-1', null], ['hoch', null], ['3/5', null]]) {
+          const st = _gsScanKiStufe(t);
+          if (st.n !== soll) f.push('LR-2: „' + t + '“ gelesen als ' + st.n + ' statt ' + soll);
+          if (_gsScanKiStufe([t]).giftig !== (soll != null && soll >= 1)) f.push('LR-2: [„' + t + '“] giftig ' + _gsScanKiStufe([t]).giftig);
+        }
+        const rb = zeige('Bärlauch', 'Allium ursinum', { toxicity: '3.' });
+        if (plakette() !== toxInfo(3).label) f.push('LR-2: Bärlauch mit „3.“: Plakette „' + plakette() + '“ statt „' + toxInfo(3).label + '“');
+        if (_gsScanLinaZeile(rb).indexOf('Warnung laut KI (nicht geprüft): Giftstufe 3 von 5') < 0) f.push('LR-2: Bärlauch mit „3.“: Lina ohne „Giftstufe 3 von 5“');
+        sl.zu(); localStorage.setItem('gs_scan_history', '[]');
+        return f.length ? { ok: false, warum: f.slice(0, 12).join(' · ') + (f.length > 12 ? ' · (+' + (f.length - 12) + ' weitere)' : '') }
+          : { ok: true, info: ARTEN.length + ' Arten der Liste (Stufe 0–5), ' + lagen + ' Lagen: „giftig“ der KI ohne lesbare Stufe (3 Formen) nennen Lina und der Scan-Chat, die Karte bleibt · ohne Angabe der KI keine Warnung der KI · LR-2: 10 Zeichenketten, Bärlauch mit „3.“' };
       }));
 
       // aufräumen: der Verlauf und die Ergebnisse dieser Seite gehören keinem anderen Fall

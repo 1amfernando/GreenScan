@@ -38944,6 +38944,9 @@ function _gsScanPruefwerk(res, qual) {
     if (_toxOhneKi) {
       // „giftig“ der KI ohne Stufe bleibt als Angabe stehen (r.toxic) — die Karte und Lina lesen es auch über einer Stufe 0
       if (_kiSt.giftig) res.toxic = true;
+      // LR-1 (Lese-Prüfung zu #386): was die KI SELBST sagte, gemerkt VOR dem Einsetzen — ab Stufe 3 setzt gleich darauf die
+      // Liste toxic, und die eingesetzte Stufe ist keine Angabe der KI. _gsScanKiAngabe liest beides so (Lina, Scan-Chat).
+      res._tox_ki_giftig = res.toxic === true;
       res.toxicity = dbTox;
       res._tox_aus_liste = true;
       if (dbTox >= 3) { res.edible = false; res.toxic = true; }
@@ -40334,21 +40337,41 @@ function setFilter(f, el) { gsSucheMitFilter(f); }
 // Rückgabe { n: ganze Zahl 0–5 oder null, giftig: true | false }.
 function _gsScanKiStufe(t) {
   var aus = { n: null, giftig: false };
+  // LR-2 (Lese-Prüfung zu #386): eine Zahl als Zeichenkette liest Number(), wie toxInfo vor K-STUFE — auch „3.“, „1e1“, „0x3“;
+  // nur eine leere ist keine 0. Das enge Muster davor las „3.“ als unlesbar: über einer Art der Liste mit Stufe 0 stand dann
+  // „Ungiftig“, wo die KI 3 nannte. Ein Wort („hoch“, „3/5“) bleibt unlesbar, eine negative Zahl ebenso.
+  var zahl = function (x) { return (typeof x === 'number') ? x : ((typeof x === 'string' && x.trim() !== '') ? Number(x) : NaN); };
   if (t === true) { aus.giftig = true; return aus; }
   if (Array.isArray(t)) {
     // nur die oberste Ebene: true oder eine Zahl ab 1 darin heisst „giftig“ — eine Stufe nennt eine Liste nicht
     aus.giftig = t.some(function (x) {
       if (x === true) return true;
-      var z = (typeof x === 'number') ? x : ((typeof x === 'string' && /^\s*\+?(?:\d+(?:\.\d+)?|\.\d+)\s*$/.test(x)) ? Number(x) : NaN);
+      var z = zahl(x);
       return isFinite(z) && Math.round(z) >= 1;
     });
     return aus;
   }
-  var z = (typeof t === 'number') ? t : ((typeof t === 'string' && /^\s*\+?(?:\d+(?:\.\d+)?|\.\d+)\s*$/.test(t)) ? Number(t) : NaN);
+  var z = zahl(t);
   if (isFinite(z) && z >= 0) aus.n = Math.min(5, Math.round(z));
   return aus;
 }
 window._gsScanKiStufe = _gsScanKiStufe;
+// LR-1 (Lese-Prüfung zu #386): was die KI SELBST zur Giftigkeit sagte — für jeden, der die Angabe der KI liest (Lina, Scan-Chat),
+// nicht für die Karte. Hat das Prüfwerk die Stufe der Liste eingesetzt (_tox_aus_liste: die KI nannte keine lesbare), ist
+// r.toxicity keine Angabe der KI — die Stufe ist dann null, und „giftig“ ist, was die KI vor dem Einsetzen sagte (_tox_ki_giftig;
+// ab Stufe 3 setzt die Liste toxic selbst). Vorher las Lina die eingesetzte Stufe als Stufe der KI: bei Stufe 1–2 der Liste ging ein
+// „giftig“ der KI verloren (Huflattich, Schwarzer Holunder). Rückgabe { toxicity: ganze Zahl 0–5 oder null, giftig, toxic: true ·
+// false · undefined }.
+function _gsScanKiAngabe(r) {
+  if (r && r._tox_aus_liste === true) {
+    var g = r._tox_ki_giftig === true;
+    return { toxicity: null, giftig: g, toxic: g ? true : undefined };
+  }
+  var st = _gsScanKiStufe(r ? r.toxicity : null);
+  var giftig = !!(r && r.toxic === true) || st.giftig;
+  return { toxicity: st.n, giftig: giftig, toxic: (giftig || (st.n != null && st.n >= 3)) ? true : (st.n != null ? false : undefined) };
+}
+window._gsScanKiAngabe = _gsScanKiAngabe;
 // K-STUFE (Brett 2026-12-09-4c0a): die Plakette der Ergebniskarte. Die Stufe liest dieselbe Regel wie Lina und der Scan-Chat
 // (_gsScanKiStufe). Vorher toxInfo(r.toxicity||0): eine FEHLENDE Stufe hiess „✅ Ungiftig“ — ausserhalb der Liste auch dann,
 // wenn die KI „giftig“ sagte —, und `true` hiess „Leicht giftig“ (Number(true) = 1). Eine Stufe ab 1 zeigt ihre Stufe; sagt die
@@ -40366,10 +40389,10 @@ window._gsScanKarteTox = _gsScanKarteTox;
 function _gsScanKiWarnung(r, liste) {
   var aus = { stufe: null, giftig: false, nichtEssbar: false };
   if (!r) return aus;
-  var st = _gsScanKiStufe(r.toxicity), n = st.n;
+  var ki = _gsScanKiAngabe(r), n = ki.toxicity;   // LR-1: die Angabe der KI, nie eine vom Prüfwerk eingesetzte Stufe der Liste
   var lt = (liste && typeof liste.tox === 'number' && isFinite(liste.tox)) ? liste.tox : null;
   if (n != null && n >= 1 && !(lt != null && lt >= n)) aus.stufe = n;
-  if ((r.toxic === true || st.giftig) && !(n != null && n >= 1)) aus.giftig = true;
+  if (ki.giftig && !(n != null && n >= 1)) aus.giftig = true;
   if (r.edible === false && !(liste && liste.essbar === false)) aus.nichtEssbar = true;
   return aus;
 }
