@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.108.20261209">
+<meta name="app-version" content="33.109.20261213">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -22542,7 +22542,10 @@ async function gsScanPersistToCloud(r) {
       species_latin: r.latin || r.scientific || null,
       category: r.category || null,
       confidence: conf,
-      toxicity: r.toxicity != null ? Number(r.toxicity) : null,
+      // K-STUFE 2 (Brett 80e6): die Angabe der KI als ganze Zahl oder null (_gsScanKiAngabe) — die Spalte ist smallint (gemessen
+      // 12.12.2026, nur lesend). Vorher Number(r.toxicity): aus true wurde 1, eine 9 blieb 9, eine 4.6 lehnt die Spalte ab, und eine
+      // vom Prüfwerk eingesetzte Stufe der Liste ging als Angabe der KI hinaus.
+      toxicity: _gsScanKiAngabe(r).toxicity,
       edible: r.edible != null ? !!r.edible : null,
       thumb: photoUrl,
       context: ctx
@@ -37176,7 +37179,10 @@ async function _gsRetryLastScan(){
 // Giftstufe macht _gsEigeneArt „nicht geprüft“ (0) oder eine sichtbare Warnung (ab 1, v31.90).
 function _gsBelegAusScan(r) {
   if (!r || !r.name) return null;
-  var a = _gsArtEingang({ name: r.name, lat: r.latin, fam: r.family, cat: r.category, tox: r.toxicity, edible: r.edible,
+  // K-STUFE 2 (Brett 80e6): die Stufe wie die Karte sie liest; ein „giftig“ der KI geht als toxic weiter (vorher: true → Stufe 1,
+  // [3] → 3, und toxic fiel weg).
+  var _ang = _gsScanKiAngabe(r);
+  var a = _gsArtEingang({ name: r.name, lat: r.latin, fam: r.family, cat: r.category, tox: _ang.toxicity, toxic: _ang.toxic === true, edible: r.edible,
     warning: r.warning, lookalike: r.lookalike_warning, confidence: r.confidence });
   if (!a) return null;
   ['desc', 'habitat', 'season', 'uses'].forEach(function (k) { delete a[k]; });
@@ -37845,23 +37851,29 @@ function _gsScanNeueArt(original, art, quelle) {
     if (db.uses) neu.uses = db.uses;
     neu.warning = db.warning || '';
     neu.lookalike_warning = db.lookalike || '';
-    neu.toxicity = (db.tox != null) ? db.tox : ((art.toxicity != null) ? art.toxicity : null);
+    // K-STUFE 2 (Brett 2026-12-09-80e6): die Stufe der Liste gilt; fehlt sie, die der KI — gelesen wie auf der Karte (_gsScanKiAngabe).
+    var _angL = _gsScanKiAngabe(art);
+    neu.toxicity = (db.tox != null) ? db.tox : _angL.toxicity;
     neu.edible = (db.edible != null) ? db.edible : undefined;
-    neu.toxic = (neu.toxicity != null) ? (Number(neu.toxicity) >= 3) : undefined;
+    neu.toxic = (db.tox != null) ? (Number(db.tox) >= 3) : _angL.toxic;
   } else {
     // v30.72 SICHERHEIT (HL#24): ohne Eintrag in der Artenliste gibt es KEIN
     // Sicherheitsprofil — und schon gar nicht das der vorigen Art.
     neu._ungeprueft = true;
-    neu.toxicity = (art.toxicity != null) ? art.toxicity : null;
+    // K-STUFE 2 (Brett 2026-12-09-80e6): die Angabe der KI, gelesen wie auf der Karte. Vorher toxic = (art.toxicity >= 3): true
+    // galt als nicht giftig, ein „giftig“ ohne Stufe ging verloren — und der Steckbrief liest genau dieses toxic.
+    var _ang = _gsScanKiAngabe(art);
+    neu.toxicity = _ang.toxicity;
     neu.edible = (art.edible != null) ? art.edible : undefined;
-    neu.toxic = (art.toxicity != null) ? (art.toxicity >= 3) : undefined;
+    neu.toxic = _ang.toxic;
     neu.warning = '';
     neu.lookalike_warning = GS_SCAN_UNGEPRUEFT_TEXT;
   }
   // Die bisherige Bestimmung wird zur ersten Alternative — mit IHRER Zahl.
   var bisher = {
     name: original.name, latin: original.latin, confidence: original.confidence || 0,
-    toxicity: original.toxicity, edible: original.edible,
+    // K-STUFE 2: die Angabe der KI (_gsScanKiAngabe) — nie eine vom Prüfwerk eingesetzte Stufe der Liste, und ihr „giftig“ geht mit
+    toxicity: _gsScanKiAngabe(original).toxicity, toxic: _gsScanKiAngabe(original).toxic, edible: original.edible,
     distinguishing_feature: original._userPicked ? 'Zuvor von dir gewählt' : 'Erste Bestimmung der KI'
   };
   var nl = neu.name.toLowerCase();
@@ -37885,7 +37897,11 @@ function _gsVerlaufEintragUmbenennen(h, r) {
   var ohne = !!r._ohneKiZahl;
   h.confidence = ohne ? null : (r.confidence || 0);
   h.conf = ohne ? null : (r.confidence || 0);
-  h.tox = (r.toxicity != null && isFinite(Number(r.toxicity))) ? Number(r.toxicity) : 0;
+  // K-STUFE 2 (Brett 2026-12-09-80e6): die Stufe, wie die Karte sie liest — eine ganze Zahl oder null (nicht bekannt), nie true
+  // oder 9; „giftig“ steht als eigenes Merkmal (`toxic`), auch ohne Stufe — nicht als 0 oder 1.
+  var _ang = _gsScanKiAngabe(r);
+  h.tox = _ang.toxicity;
+  if (_ang.toxic === true) h.toxic = true; else delete h.toxic;
   h.edible = r.edible === true;
   h.warning = r.warning || (r._ungeprueft ? GS_SCAN_UNGEPRUEFT_TEXT : '');
   if (r.category) h.category = r.category;
@@ -38198,7 +38214,7 @@ async function gsSubmitScanMistake() {
       var _a = (orig.alternatives || []).filter(function (a) { return a && String(a.name || '').toLowerCase() === _cn; })[0] || null;
       var _neu = _gsScanNeueArt(orig, {
         name: corrName.trim(), latin: corrLatin.trim() || (_a && _a.latin) || '',
-        confidence: _a ? _a.confidence : null, toxicity: _a ? _a.toxicity : null, edible: _a ? _a.edible : null
+        confidence: _a ? _a.confidence : null, toxicity: _a ? _a.toxicity : null, toxic: _a ? _a.toxic : null, edible: _a ? _a.edible : null
       }, 'korrektur');
       showScanResult(_neu, { erneut: true });
     }
@@ -38265,17 +38281,23 @@ function gsShowScanSteckbrief(){
   if (!r || !(r.name||r.latin)) { if (typeof gsToast==='function') gsToast('Kein Scan-Ergebnis vorhanden.', 'info'); return; }
   try { var real = (typeof gsMatchScanToDb==='function') ? gsMatchScanToDb(r.name, r.latin) : null; if (real && real.id) { openDetail(real.id); return; } } catch(_){}
   var esc = (typeof escHtml==='function') ? escHtml : function(s){ return String(s==null?'':s); };
-  var tox = (typeof r.toxicity==='number') ? r.toxicity : (r.toxic ? 4 : null);
+  // K-STUFE 2 (Brett 2026-12-09-80e6): die Stufe der KI liest dieselbe Regel wie die Scan-Karte (_gsScanKiStufe). Eine Stufe ab 1
+  // steht da (gerundet, höchstens 5) — im roten und im gelben Kasten, wie die Plakette der Karte. „Giftig“ ohne Stufe (toxic,
+  // true, [3]) ist der Giftkasten OHNE „Geschätzte Stufe“, und eine 0 heisst hier nie „Ungiftig“: die Art steht nicht in der
+  // Liste. Vorher erfand toxic eine 4 („Stark giftig (4/5)“), true und „2“ gaben keinen Giftkasten, eine 9 hiess „(9/5)“ und
+  // eine 0 mit edible:false „Ungiftig (0/5). NICHT verzehren.“
+  var _st = _gsScanKiStufe(r.toxicity);
+  var tox = (_st.n != null && _st.n >= 1) ? _st.n : null;
   var ti  = (typeof toxInfo==='function' && tox!=null) ? toxInfo(tox) : null;
   var sec = function(title, body){ return (body && String(body).trim() && body!=='–') ? ('<div class="dsec" style="margin-bottom:9px;"><h3>'+title+'</h3><p>'+esc(body)+'</p></div>') : ''; };
-  var dangerous = (tox!=null && tox>=3) || r.toxic===true || r.edible===false;
+  var dangerous = (tox!=null && tox>=3) || r.toxic===true || _st.giftig || r.edible===false;
   var safetyBox = dangerous
     ? ('<div style="background:var(--bg-danger-soft);border:2px solid #ef9a9a;border-radius:var(--r-md);padding:11px 14px;margin-bottom:10px;">' +
         '<div style="font-size:var(--fs-md);font-weight:800;color:var(--c-danger);margin-bottom:3px;">☠️ KI-Einschätzung: giftig / nicht essbar</div>' +
         '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">'+(ti?('Geschätzte Stufe: '+esc(ti.label)+' ('+tox+'/5). '):'')+'NICHT verzehren. KI-generiert, nicht fachlich geprüft.</div></div>')
     : ('<div style="background:var(--bg-yellow-soft);border:2px solid #ffe082;border-radius:var(--r-md);padding:11px 14px;margin-bottom:10px;">' +
         '<div style="font-size:var(--fs-md);font-weight:800;color:var(--c-warn-d);margin-bottom:3px;">🤖 KI-Einschätzung · nicht fachlich geprüft</div>' +
-        '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">Essbarkeit &amp; Giftigkeit sind nicht verifiziert — verlass dich nicht darauf. Im Zweifel nicht verzehren. Bei Pilzen: Pilzkontrolle (VAPKO).</div></div>');
+        '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">'+(ti?('Geschätzte Stufe: '+esc(ti.label)+' ('+tox+'/5). '):'')+'Essbarkeit &amp; Giftigkeit sind nicht verifiziert — verlass dich nicht darauf. Im Zweifel nicht verzehren. Bei Pilzen: Pilzkontrolle (VAPKO).</div></div>');
   var feats = (Array.isArray(r.diagnostic_features) && r.diagnostic_features.length)
     ? ('<div class="dsec" style="margin-bottom:9px;"><h3>🔍 Merkmale</h3><ul style="margin:0;padding-left:18px;font-size:var(--fs-md);line-height:1.5;">'+r.diagnostic_features.slice(0,6).map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul></div>') : '';
   var confTxt = (typeof r.confidence==='number') ? (' · '+r.confidence+'%') : '';
@@ -38977,11 +38999,22 @@ function _gsScanPruefwerk(res, qual) {
       res._essbar_korrigiert = true;
     }
     // K-STUFE: ohne lesbare Stufe der KI sagt die Regel, woher die Stufe kommt — nie „keine widersprüchliche Angabe“
-    var _ohneKiSatz = _toxOhneKi ? ('Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste (' + dbTox + ' von 5).') : '';
+    // K-STUFE 2: nennt die Bestimmung die Art „giftig“ (ohne Stufe ab 1) und die Liste sie ungiftig, zeigt die Karte „Giftig laut KI“
+    // (_gsScanKarteTox liest r.toxic auch über einer 0) — die Regel sagt dasselbe. Vorher stand darunter „es gilt die unserer
+    // Artenliste (0 von 5)“ bzw. „stimmt mit unserer Artenliste überein (0 von 5)“. res.toxic ist hier nur dann true, wenn die KI es
+    // sagt: die Liste setzt es erst ab 3.
+    var _kiGiftigListeNull = !!(db && dbTox != null && isFinite(dbTox) && dbTox < 1 && res.toxic === true && !(kiTox >= 1));
+    var _ohneKiSatz = _kiGiftigListeNull
+      ? ('Die Bestimmung nennt die Art giftig, unsere Artenliste führt sie als ungiftig (' + dbTox + ' von 5). Es gilt die vorsichtigere Angabe.')
+      : (_toxOhneKi ? ('Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste (' + dbTox + ' von 5).') : '');
     if (_toxHoeher || _essbarWeg) {
       regel('gift', 'warn', p.warnung + (_ohneKiSatz ? ' ' + _ohneKiSatz : ''));
-    } else if (_toxOhneKi) {
+    } else if (_toxOhneKi || _kiGiftigListeNull) {
       regel('gift', 'ok', _ohneKiSatz);
+    } else if (_toxVergleich && kiTox > dbTox) {
+      // K-STUFE 2: die Bestimmung nennt eine HÖHERE Stufe als die Liste — sie bleibt stehen (die vorsichtigere gilt), und die Regel
+      // sagt es. Vorher hiess es auch hier „stimmt mit unserer Artenliste überein (2 von 5)“, während die Karte 4 zeigte.
+      regel('gift', 'ok', 'Die Bestimmung stuft die Art giftiger ein (' + kiTox + ' von 5) als unsere Artenliste (' + dbTox + ' von 5). Es gilt die vorsichtigere Angabe.');
     } else if (_toxVergleich) {
       regel('gift', 'ok', 'Giftigkeit stimmt mit unserer Artenliste überein (' + dbTox + ' von 5).');
     } else if (!db) {
@@ -39456,9 +39489,15 @@ window._gsErgebnisAufbau = _gsErgebnisAufbau;
 // weil die Gegenprobe sie frueher braucht als der Alternativen-Streifen.
 function _gsAltTox(a) {
   if (!a) return null;
+  // K-STUFE 2 (Brett 2026-12-09-80e6): die Stufe der KI liest dieselbe Regel wie die Scan-Karte (_gsScanKiStufe). Vorher galt nur
+  // eine Zahl: „2“ und true gingen verloren (keine Marke, kein Kasten, keine Gegenprobe), und toxic galt über einer 0 nicht. „Giftig“
+  // ohne Stufe (toxic, true, [3]) zählt hier als 3 — die kleinste Stufe, die die Marke „giftig“ und der Kasten „Achtung bei den
+  // Alternativen“ nennen; als Zahl steht sie nirgends auf dem Bildschirm (die Karte sagt dazu „Giftig laut KI“).
+  var _st = _gsScanKiStufe(a.toxicity);
   var vomModell = null;
-  if (typeof a.toxicity === 'number' && isFinite(a.toxicity)) vomModell = Math.max(0, Math.min(5, Math.round(a.toxicity)));
-  else if (a.toxic === true) vomModell = 3;
+  if (_st.n != null && _st.n >= 1) vomModell = _st.n;
+  else if (a.toxic === true || _st.giftig) vomModell = 3;
+  else if (_st.n === 0) vomModell = 0;
   var ausDB = null;
   try {
     if (a.latin && typeof DB !== 'undefined' && Array.isArray(DB)) {
@@ -40105,12 +40144,12 @@ function showScanResult(r, opts){
       var acc = ac >= 70 ? '#1b7a43' : ac >= 50 ? '#8a5a00' : '#c0392b';
       var atox = _gsAltTox(a);
       var alt = { name:a.name||'', latin:a.latin||'', confidence:ac, distinguishing_feature:a.distinguishing_feature||a.reason||'',
-                  toxicity:(a.toxicity != null ? a.toxicity : null), edible:(a.edible != null ? a.edible : null) };
+                  toxicity:(a.toxicity != null ? a.toxicity : null), toxic:(a.toxic === true ? true : null), edible:(a.edible != null ? a.edible : null) };
       window._gsAltCandidates = window._gsAltCandidates || {};
       var altKey = 'alt_' + Date.now() + '_' + idx;
       window._gsAltCandidates[altKey] = alt;
       // EINE Rechnung fuer die Marke — der Vergleich (Scanner 12) zeigt genau, was dieser Streifen zeigt
-      // (die rohe Antwort `a` traegt auch `toxic`, das `alt` nicht mehr hat).
+      // K-STUFE 2: `alt` traegt `toxic` mit — vorher fehlte es, und ein „giftig“ ohne Stufe ging beim Waehlen verloren.
       var _marke = _gsAltMarke(a);
       _vglAlts.push({ key: altKey, marke: _marke });
       body += '<div class="sr2-alt-card" onclick="gsPickAlternative(\'' + _gsOcStr(altKey) + '\')">' +
@@ -40362,6 +40401,9 @@ window._gsScanKiStufe = _gsScanKiStufe;
 // ab Stufe 3 setzt die Liste toxic selbst). Vorher las Lina die eingesetzte Stufe als Stufe der KI: bei Stufe 1–2 der Liste ging ein
 // „giftig“ der KI verloren (Huflattich, Schwarzer Holunder). Rückgabe { toxicity: ganze Zahl 0–5 oder null, giftig, toxic: true ·
 // false · undefined }.
+// K-STUFE 2 (Brett 2026-12-09-80e6): dieselbe Form nimmt jeder, der die Angabe WEITERGIBT — Verlauf, Cloud, eigene Art, Vorschlag,
+// gewählte Alternative und die bisherige Bestimmung. Vorher nahmen sie den Wert roh: aus true wurde 1 („Leicht giftig“), eine 9
+// blieb 9, ein „giftig“ ohne Stufe wurde 0 und ging verloren.
 function _gsScanKiAngabe(r) {
   if (r && r._tox_aus_liste === true) {
     var g = r._tox_ki_giftig === true;
@@ -41209,6 +41251,7 @@ function saveScanToHistory(result, imageB64thumb) {
   // Wenn gsAddToScanHistory schon mit derselben gsCurrentScanId() einen Eintrag
   // erzeugt hat (häufig der Fall — beide werden vom Scanner direkt nacheinander
   // gerufen), dann mergen die Felder rein, statt einen zweiten Eintrag zu pushen.
+  var _kiAng = _gsScanKiAngabe(result);   // K-STUFE 2 (Brett 80e6): die Stufe wie die Karte sie liest
   var entry = {
     id:       (typeof gsCurrentScanId === 'function') ? gsCurrentScanId() : undefined,
     ts:       Date.now(),
@@ -41216,7 +41259,7 @@ function saveScanToHistory(result, imageB64thumb) {
     latin:    result.latin  || '',
     emoji:    _gsEmoji(result.emoji, '🌿'),   // v33.59
     conf:     result.confidence || 0,
-    tox:      result.toxicity || 0,
+    tox:      _kiAng.toxicity,        // ganze Zahl 0–5 oder null — vorher toxicity || 0: true blieb true, „nicht bekannt“ wurde 0
     edible:   result.edible || false,
     warning:  result.warning || '',
     thumb:    imageB64thumb || '',  // klein-thumbnail (64px)
@@ -41227,6 +41270,7 @@ function saveScanToHistory(result, imageB64thumb) {
     context:  ctx,                  // {lat, lon, locName}
     category: result.category || '' // v30.39: für Kategorie-Achievements (mushroom/tree/herb/flower_count)
   };
+  if (_kiAng.toxic === true) entry.toxic = true;   // „giftig“ als eigenes Merkmal, auch ohne Stufe (K-STUFE 2)
   gsAddScanHistory(entry);
   // v29.80: Falls kein Kamera-Thumb (z.B. Galerie-Upload), volles Scan-Foto async auf Medium
   // verkleinern und per id-Merge als photo nachtragen (gsAddScanHistory dedupt+merged by id).
@@ -41328,7 +41372,8 @@ async function gsProposeNewSpeciesFromScan(result, imageB64thumb) {
     latin: result.latin || '',
     conf: conf,
     emoji: result.emoji || '🌿',
-    tox: result.toxicity || 0,
+    tox: _gsScanKiAngabe(result).toxicity,        // K-STUFE 2: ganze Zahl oder null — vorher toxicity || 0
+    toxic: _gsScanKiAngabe(result).toxic === true,
     warning: result.warning || '',
     edible: result.edible || false,
     scan_context: {
@@ -41389,7 +41434,8 @@ async function gsLoadCloudScans(_nebenZiel) {
     var emojiFor = function(cat, edible, tox) {
       if (cat && /pilz|fung/i.test(cat)) return '🍄';
       if (cat && /tier|fauna|insek/i.test(cat)) return '🐛';
-      if (tox >= 3) return '☠️';
+      var _st = _gsScanKiStufe(tox);   // K-STUFE 2: dieselbe Lese-Regel wie die Karte
+      if (_st.n != null && _st.n >= 3) return '☠️';
       if (edible) return '🥗';
       return '🌿';
     };
@@ -41401,7 +41447,7 @@ async function gsLoadCloudScans(_nebenZiel) {
         emoji:    emojiFor(c.category, c.edible, c.toxicity),
         conf:     typeof c.confidence === 'number' ? c.confidence : 0,
         category: c.category || '',   // v30.54 FIX: Cloud-Map ließ category weg → Scan-Historie zeigte "unbekannt"
-        tox:      typeof c.toxicity === 'number' ? c.toxicity : 0,
+        tox:      _gsScanKiStufe(c.toxicity).n,   // K-STUFE 2: null heisst „nicht bekannt“ — vorher 0
         edible:   !!c.edible,
         warning:  '',
         thumb:    c.thumb || '',         // Cloud speichert die volle URL im thumb-Feld
@@ -41444,6 +41490,8 @@ async function gsLoadCloudScans(_nebenZiel) {
         if (e.thumb && !seen[k].thumb) seen[k].thumb = e.thumb;
         if (e.note && !seen[k].note) seen[k].note = e.note;
         if (e.warning && !seen[k].warning) seen[k].warning = e.warning;
+        // K-STUFE 2: „giftig“ ohne Stufe kennt user_scans nicht (nur eine Zahl) — das Merkmal bleibt auf dem Gerät
+        if (e.toxic === true && !seen[k].toxic) seen[k].toxic = true;
         return;
       }
       seen[k] = e;
@@ -41524,9 +41572,14 @@ function openScanHistoryDetail(idx) {
   // Gegenprobe tragen dort, was damals galt). Ohne Treffer in der Liste bleibt eine WARNUNG der KI
   // stehen (sie ist vorsichtig); ein „Essbar" der KI ohne Gegenprobe steht hier nicht.
   var _a = sp ? ((typeof _gsArtAnzeige === 'function') ? _gsArtAnzeige(sp) : sp) : null;
-  var _tox = _a ? (Number(_a.tox) || 0) : (Number(e.tox) || 0);
+  // K-STUFE 2 (Brett 2026-12-09-80e6): ohne Treffer in der Liste die Angabe der KI, gelesen wie auf der Karte (_gsScanKiStufe).
+  // Ein Eintrag mit tox:true (so schrieb ihn der Verlauf bis hier) hiess „Leicht giftig“, und ein „giftig“ ohne Stufe stand als 0
+  // da und zeigte nichts. Eine 0 oder „nicht bekannt“ zeigt hier weiter nichts — eine Entwarnung der KI steht nicht im Verlauf.
+  var _kiSt = _a ? null : _gsScanKiStufe(e.tox);
+  var _tox = _a ? (Number(_a.tox) || 0) : ((_kiSt.n != null) ? _kiSt.n : 0);
+  var _kiGiftig = !_a && !(_tox >= 1) && (e.toxic === true || _kiSt.giftig);
   var _essbar = sp ? ((typeof gsIstEssbar === 'function') ? gsIstEssbar(sp) : !!(_a && _a.edible)) : false;
-  var toxLabel = _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : '';
+  var toxLabel = _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : (_kiGiftig ? '⚠️ ' + _t('tox_ki_giftig', 'Giftig laut KI') : '');
   var ctx = e.context || {};
   var _lat = Number(ctx.lat), _lon = Number(ctx.lon);
   var loc = (ctx.lat && ctx.lon && isFinite(_lat) && isFinite(_lon)) ? (_lat.toFixed(4) + ', ' + _lon.toFixed(4)) : '';
@@ -83098,6 +83151,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.109', date: '13.12.2026',
+      headline: 'Die Giftstufe der KI gilt überall so, wie die Scan-Karte sie zeigt — Steckbrief, Alternativen, Verlauf und Lina',
+      summary: 'K-STUFE 2 und LR-1/LR-2 aus der Lese-Prüfung zu v33.108. Steckbrief, Leiste der anderen Möglichkeiten, Verlauf, Scan in der Cloud, eigene Art, Vorschlag, die gewählte und die bisherige Bestimmung lesen die Stufe der KI mit derselben Regel wie die Karte: eine ganze Zahl bis 5, „giftig“ ohne Zahl als eigene Angabe, nie eine erfundene 3 oder 4 und keine 0 für „nicht bekannt“. Die Prüfung auf der Karte sagt es, wenn die KI eine Art giftiger einstuft als unsere Artenliste oder eine Art mit Stufe 0 „giftig“ nennt — vorher stand dort „stimmt überein“ bzw. „es gilt die unserer Artenliste“. Lina und der Scan-Chat nennen ein „giftig“ der KI auch dort, wo die Karte die Stufe der Liste zeigt; seit v33.108 ging es bei Stufe 1 und 2 der Liste verloren. Eine Stufe als Zeichenkette wie „3.“ liest die App als Zahl.',
+      user_summary: 'Die Giftstufe der KI gilt jetzt überall so, wie die Scan-Karte sie zeigt: im Steckbrief, bei den anderen Möglichkeiten, im Verlauf und bei Lina.',
+      user_items: [
+        {emoji:'☠️', bold:'Überall dieselbe Giftstufe:', text:' Steckbrief, die Leiste der anderen Möglichkeiten und der Scan-Verlauf lesen die Giftstufe der KI jetzt wie die Scan-Karte. Sagt die KI nur „giftig“, ohne Zahl, steht „Giftig laut KI“, nie eine erfundene Stufe.'},
+        {emoji:'🌿', bold:'Lina und der Scan-Chat:', text:' nennt die KI eine Art „giftig“, ohne Zahl, sagen beide das wieder, auch wenn unsere Artenliste die Art leicht oder mässig giftig führt. Seit v33.108 ging es dort verloren.'},
+        {emoji:'🔎', bold:'Prüfung auf der Karte:', text:' stuft die KI eine Art giftiger ein als unsere Artenliste, sagt die Prüfung das, statt „stimmt überein“.'},
+      ]
+  },
+  {
     v: 'v33.108', date: '09.12.2026',
       headline: 'Ohne lesbare Giftstufe der KI gilt auf der Scan-Karte die unserer Artenliste — Karte, Lina und Scan-Chat lesen die Stufe gleich',
       summary: 'A0c und K-STUFE, aus der Lese-Prüfung von v33.107. Wenn die KI keine lesbare Giftstufe nennt — auch wenn ihre Antwort abgeschnitten ankam —, gilt auf der Scan-Karte die unserer Artenliste, und die Prüfung auf der Karte sagt das; steht die Art nicht in der Liste, heisst es „Giftig laut KI“ oder „Einstufung offen“. Vorher stand in diesem Fall bei allen 553 giftigen Arten der Liste „Ungiftig“. Die Karte (Plakette, Vergleich, Fakten-Chip, Warn- und Hinweiskasten), Lina und der Scan-Chat lesen die Stufe der KI mit derselben Regel: eine Zahl gerundet und höchstens 5, „giftig“ ohne Zahl als eigene Angabe. Was die App selbst festlegt (etwa die Quelle eines Ergebnisses oder dass die Gegenprobe schon lief), kann eine Antwort der KI nicht mehr vorgeben. Berichtigungen zu v33.107: „eine Stufe, die die KI nicht genannt hat, steht nirgends mehr“ galt für Lina und den Scan-Chat — die Karte machte aus „giftig“ ohne Zahl noch eine Stufe (jetzt nicht mehr), Steckbrief, Leiste der anderen Möglichkeiten und Verlauf tun es noch; „einig, auch wenn die KI keine Giftstufe nennt“ galt nur für eine Ziffer von 0 bis 5 oder gar keine Stufe — bei 9, „7“, 5.5 oder „giftig“ an Stelle der Zahl schwiegen Lina und der Scan-Chat; die kurze Entwarnung, die die App zurückhält, stammt aus einer geschlossenen Liste von 81 Kurzformen; und ein Name der KI trug in Linas Kontext ausser in der Zeile zum Scan noch an elf Stellen Steuerzeichen — die sind jetzt gefaltet, über eine eigene Art aus einem Scan kann ein solcher Name noch in die Artenzeile kommen.',
@@ -83326,18 +83390,6 @@ window.GS_RELEASES = [
         {emoji:'⚠️', bold:'Ginkgo:', text:' seine Samen sind roh giftig — er ist nie „sammelbar“.'},
       ]
   },
-  {
-    v: 'v33.89', date: '01.12.2026',
-      headline: 'Lina sagt „sammelbar“ bei Früchten nur in der Erntezeit — und öffnet schnell, auch mit vielen Funden',
-      summary: 'Bei Früchten, Beeren und Nüssen ist die Saison der Artenliste oft die Blütezeit. „Sammelbar“ steht dort jetzt nur noch in einer Erntezeit, die die Liste ausdrücklich nennt; sonst heisst es „Erntezeit nicht bekannt“. Doldenblütler sind nie „sammelbar“ — sie lassen sich mit dem Schierling verwechseln. Ein giftiger Name ohne eindeutige Art wird genannt, und „Funde auf deiner Karte“ zeigt nur deine eigenen Funde. Mit vielen Funden öffnet Lina schneller. Der Saison-Tipp auf der Startseite empfiehlt keine geschützte Art mehr zum Sammeln.',
-      user_summary: 'Früchte nur „sammelbar“ in ihrer Erntezeit, Doldenblütler nie, keine geschützte Art unter „Jetzt sammeln“, und Lina öffnet schneller.',
-      user_items: [
-        {emoji:'🍒', bold:'Früchte in ihrer Erntezeit:', text:' bei Früchten, Beeren und Nüssen nennt die Artenliste oft nur die Blütezeit — „sammelbar“ steht jetzt nur, wenn sie eine Erntezeit nennt.'},
-        {emoji:'⚠️', bold:'Doldenblütler nie sammelbar:', text:' Anis, Bergkümmel und Verwandte lassen sich mit dem Schierling verwechseln.'},
-        {emoji:'⚡', bold:'Schneller:', text:' mit vielen Funden öffnet Lina sofort; „Meine Funde“ zeigt die Liste zuerst.'},
-        {emoji:'🛡️', bold:'Geschützte Arten:', text:' „Jetzt sammeln“ auf der Startseite empfiehlt keine geschützte Art mehr, etwa den Wildapfel oder die Kornblume.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83548,7 +83600,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.108';
+var GS_VERSION = 'v33.109';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

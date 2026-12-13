@@ -8849,6 +8849,8 @@ const FAELLE = [
       'SL32 · K-STUFE: eine fehlende oder unlesbare Stufe der KI ist auf der Karte nie „Ungiftig“ — bei einer Art der Liste gilt deren Stufe (mit Satz in der Prüfung), ausserhalb „Giftig laut KI“ oder „Einstufung offen“; keine erfundene Stufe, auch nicht im Fakten-Chip derselben Karte',
       'SL33 · K-STUFE: die zwei Kästen derselben Karte (Warnung, Hinweis) lesen die Stufe wie die Plakette — keine „Toxizität 9/5“, kein „3/5“ aus [3], „giftig“ ohne Zahl bekommt den Hinweis; und eine abgeschnittene Antwort der KI ohne Stufe hat keine Stufe 0 (über analyzeImage)',
       'SL34 · LR-1/LR-2 (Lese-Prüfung zu #386): ein „giftig“ der KI ohne lesbare Stufe nennen Lina und der Scan-Chat auch dort, wo das Prüfwerk die Stufe der Liste eingesetzt hat (7 Arten, Stufe 0–5, drei Formen) — ein toxic, das erst die Liste setzt, nie als Angabe der KI; die Karte bleibt; eine Zahl als Zeichenkette liest Number() („3.“, „1e1“), eine leere bleibt unlesbar',
+      'SL35 · K-STUFE 2: jede Anzeige liest die Stufe der KI wie die Karte — der Verlauf (gespeichert als ganze Zahl oder null, „giftig“ als eigenes Merkmal), der Steckbrief (keine erfundene 4, keine „9/5“, nie „Ungiftig“), die Marke einer Alternative und ihr Kasten, die gewählte Alternative (Karte, Verlauf, Steckbrief), hin und zurück gewählt (auch eine Art der Liste ohne lesbare Stufe) und über eine Korrektur — je 13 Angaben der KI; eine Community-Art ohne Stufe nimmt die Angabe der KI',
+      'SL36 · K-STUFE 2: was die App weitergibt, liest die Stufe ebenso — der Scan in die Cloud (smallint: ganze Zahl oder null, nie eine eingesetzte Stufe der Liste), eine eigene Art, ein Vorschlag, der Verlauf aus der Cloud (null bleibt „nicht bekannt“, „giftig“ des Geräts bleibt); und die Prüfung sagt es, wenn die KI höher einstuft als die Liste oder eine Art mit Stufe 0 „giftig“ nennt',
     ];
     let p5 = null;
     try {
@@ -10164,6 +10166,9 @@ const FAELLE = [
         // eine Rechnung daneben könnte stimmen, während die Karte etwas anderes zeigt.
         try { switchTab('scanner'); } catch (_) {}
         const SATZ = /Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste \(\d von 5\)\./;
+        // v33.109 (K-STUFE 2): nennt die KI eine Art der Liste mit Stufe 0 „giftig“, zeigt die Karte „Giftig laut KI“ — die Prüfung sagt
+        // dasselbe; der Satz oben stand dort im Widerspruch zur Plakette („es gilt die unserer Artenliste (0 von 5)“)
+        const SATZ_GIFTIG = /Die Bestimmung nennt die Art giftig, unsere Artenliste führt sie als ungiftig \(0 von 5\)\. Es gilt die vorsichtigere Angabe\./;
         const zeichne = (r) => {
           const rk = sl.kopie(r);
           showScanResult(rk);
@@ -10187,7 +10192,8 @@ const FAELLE = [
             const soll = a.lt >= 1 ? lab(a.lt) : (kiGiftig ? KI_G : UNGIFTIG);
             if (z.lbl !== soll) { anders++; if (a.lt >= 1 && z.lbl === UNGIFTIG) ungiftig++; merke(wer + ' · ' + a.name + ' (Liste ' + a.lt + '): „' + z.lbl + '“ statt „' + soll + '“'); }
             if (z.rk._tox_korrigiert || /als die Bestimmung \(\d/.test(z.karte)) { erfunden++; merke(wer + ' · ' + a.name + ': eine Stufe der KI erfunden'); }
-            if (z.karte.indexOf('Keine widersprüchliche Sicherheitsangabe') >= 0 || !SATZ.test(z.karte)) { ohneSatz++; merke(wer + ' · ' + a.name + ': die Prüfung auf der Karte sagt nicht, woher die Stufe kommt'); }
+            const satz = (a.lt === 0 && kiGiftig) ? SATZ_GIFTIG : SATZ;
+            if (z.karte.indexOf('Keine widersprüchliche Sicherheitsangabe') >= 0 || !satz.test(z.karte) || (satz === SATZ_GIFTIG && SATZ.test(z.karte))) { ohneSatz++; merke(wer + ' · ' + a.name + ': die Prüfung auf der Karte sagt nicht, woher die Stufe kommt'); }
           }
         }
         if (anders || erfunden || ohneSatz) f.push('(a) ' + bsp.join(' · ') + ' — anders: ' + anders + ' (davon „Ungiftig“ über einer Stufe der Liste: ' + ungiftig + '), erfundene Stufe: ' + erfunden + ', ohne Satz: ' + ohneSatz);
@@ -10389,6 +10395,306 @@ const FAELLE = [
         sl.zu(); localStorage.setItem('gs_scan_history', '[]');
         return f.length ? { ok: false, warum: f.slice(0, 12).join(' · ') + (f.length > 12 ? ' · (+' + (f.length - 12) + ' weitere)' : '') }
           : { ok: true, info: ARTEN.length + ' Arten der Liste (Stufe 0–5), ' + lagen + ' Lagen: „giftig“ der KI ohne lesbare Stufe (3 Formen) nennen Lina und der Scan-Chat, die Karte bleibt · ohne Angabe der KI keine Warnung der KI · LR-2: 10 Zeichenketten, Bärlauch mit „3.“' };
+      }));
+
+      // SL35 · K-STUFE 2 (Brett 2026-12-09-80e6): jede Anzeige liest die Stufe der KI wie die Karte — dieselben 13 Angaben der KI
+      // über Verlauf, Steckbrief, Alternativen-Leiste, Wahl und Korrektur; gelesen wird das DOM
+      fallA(namenSL[34], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const lab = (n) => toxInfo(n).label, KI_G = 'Giftig laut KI', OFFEN = 'Einstufung offen';
+        // die Bezugsgrösse ist die KARTE (K-STUFE): eine Stufe ab 1 → ihr Wort, „giftig“ der KI ohne Stufe ab 1 → „Giftig laut KI“,
+        // sonst offen (die Art steht nicht in der Liste). Der Verlauf nennt eine Stufe seit jeher mit drei Wörtern — für Arten der
+        // Liste ebenso; gemessen wird, dass er DIESELBE Stufe nennt. Die Marke einer Alternative nennt „giftig“ erst ab 3.
+        const KARTE = (n, g) => (n != null && n >= 1) ? lab(n) : (g ? KI_G : OFFEN);
+        const VERLAUF = (n, g) => (n != null && n >= 3) ? '☠️ Stark giftig' : n === 2 ? '⚠️ Giftig' : n === 1 ? '🟡 Leicht giftig' : (g ? '⚠️ Giftig laut KI' : '');
+        const MARKE = (n, g) => (n != null && n >= 3) ? (n >= 5 ? '☠️ tödlich' : n >= 4 ? '☠️ stark giftig' : '⚠️ giftig') : (g ? '⚠️ giftig' : '');
+        const U = { name: 'Zzz Fremdkraut', latin: 'Zzzus alienus', category: 'kraut', confidence: 70, warning: '', lookalike_warning: '', alternatives: [] };
+        // [Angabe der KI, Stufe wie die Karte sie liest (oder null), „giftig“ der KI]
+        const LAGEN = [
+          [{ toxic: true }, null, true], [{ toxicity: true }, null, true], [{ toxicity: [3] }, null, true], [{ toxicity: 0, toxic: true }, 0, true],
+          [{ toxicity: '2' }, 2, false], [{ toxicity: 9 }, 5, false], [{ toxicity: 4.6 }, 5, false], [{ toxicity: '4' }, 4, false], [{ toxicity: 1 }, 1, false],
+          [{ toxicity: 3 }, 3, false], [{ toxicity: 0, edible: false }, 0, false], [{}, null, false], [{ toxicity: 'hoch' }, null, false],
+        ];
+        const el = () => document.getElementById('scan-result');
+        const plakette = () => { const b = el() && el().querySelector('.scan-tox-badge'); return b ? b.textContent.replace(/\s+/g, ' ').trim().replace(/^\S+ /, '') : '—'; };
+        const hist = () => JSON.parse(localStorage.getItem('gs_scan_history') || '[]');
+        const neu = () => { sl.zu(); localStorage.setItem('gs_scan_history', '[]'); window._gsLastScanIdInfo = null; };
+        // die Plakette im Verlauf (openScanHistoryDetail): der rote Kasten der Giftigkeit, nicht die Warnzeile darunter
+        const verlauf = (i) => {
+          try { const alt = document.getElementById('scan-detail-modal'); if (alt) alt.remove(); } catch (_) {}
+          openScanHistoryDetail(i);
+          const m = document.getElementById('scan-detail-modal');
+          const t = m ? Array.from(m.querySelectorAll('div')).filter(d => { const s = d.getAttribute('style') || ''; return /bg-danger-soft/.test(s) && /display:inline-block/.test(s); }).map(d => d.textContent.trim()) : null;
+          try { if (m) m.remove(); } catch (_) {}
+          return t;
+        };
+        const steckbrief = () => {
+          gsShowScanSteckbrief();
+          const b = document.getElementById('gs-nl-body');
+          const t = b ? b.textContent.replace(/\s+/g, ' ') : '';
+          sl.zu();
+          return t;
+        };
+        const ROT = '☠️ KI-Einschätzung: giftig / nicht essbar';
+        let lagen = 0, verlaeufe = 0, marken = 0;
+        try { switchTab('scanner'); } catch (_) {}
+        for (const [ki, n, g] of LAGEN) {
+          const wer = JSON.stringify(ki), sollGift = g || (n != null && n >= 3), sollRot = sollGift || ki.edible === false;
+          // (1) die Karte — die Bezugsgrösse; zeigt sie etwas anderes, misst der Fall nichts
+          neu();
+          try { showScanResult(sl.kopie(Object.assign({}, U, ki))); } catch (e) { f.push(wer + ': showScanResult wirft ' + e.message); continue; }
+          if (plakette() !== KARTE(n, g)) { f.push(wer + ': Aufbau: Karte „' + plakette() + '“ statt „' + KARTE(n, g) + '“'); continue; }
+          // (2) der Verlauf direkt nach dem Scan: gespeichert als ganze Zahl oder null, „giftig“ als eigenes Merkmal — und angezeigt
+          const h = hist()[0];
+          if (!h) f.push(wer + ': kein Eintrag im Verlauf');
+          else {
+            if (h.tox !== n) f.push(wer + ': Verlauf speichert tox ' + JSON.stringify(h.tox) + ' statt ' + JSON.stringify(n));
+            if ((h.toxic === true) !== sollGift) f.push(wer + ': Verlauf speichert toxic ' + JSON.stringify(h.toxic));
+            const v = verlauf(0), soll = VERLAUF(n, g);
+            if (!v) f.push(wer + ': der Verlauf öffnet nicht');
+            else if (soll ? (v.length !== 1 || v[0] !== soll) : v.length) f.push(wer + ': Verlauf „' + v.join(' / ') + '“ statt „' + (soll || '—') + '“');
+            else verlaeufe++;
+          }
+          // (3) der Steckbrief: eine Stufe ab 1 in BEIDEN Kästen, der Giftkasten bei „giftig“, Stufe ab 3 oder „nicht essbar“, nie eine
+          // andere Zahl, nie „Ungiftig“
+          const st = steckbrief();
+          const sollStufe = (n != null && n >= 1) ? 'Geschätzte Stufe: ' + lab(n) + ' (' + n + '/5).' : null;
+          if ((st.indexOf(ROT) >= 0) !== sollRot) f.push(wer + ': Steckbrief ' + (st.indexOf(ROT) >= 0 ? 'mit' : 'ohne') + ' Giftkasten');
+          if (sollStufe ? st.indexOf(sollStufe) < 0 : /Geschätzte Stufe/.test(st)) f.push(wer + ': Steckbrief „' + ((st.match(/Geschätzte Stufe[^.]*\./) || ['ohne Stufe'])[0]) + '“ statt „' + (sollStufe || 'ohne Stufe') + '“');
+          const zahlen = st.match(/\d+(?:\.\d+)?\/5/g) || [];
+          if (zahlen.some(z => z !== n + '/5') || /Ungiftig/.test(st)) f.push(wer + ': Steckbrief nennt „' + zahlen.join(', ') + (/Ungiftig/.test(st) ? ' Ungiftig' : '') + '“');
+          // (4) dieselbe Angabe für eine ALTERNATIVE einer Art der Liste: die Marke am Namen und der Kasten darüber
+          neu();
+          showScanResult(sl.kopie({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'kraut', confidence: 62, toxicity: 0, edible: true, description: 'x',
+            alternatives: [Object.assign({ name: 'Zzz Fremdkraut', latin: 'Zzzus alienus', confidence: 20 }, ki)] }));
+          const ak = Array.from(el().querySelectorAll('.sr2-alt-card')).find(c => /Zzz Fremdkraut/.test(c.textContent));
+          const mk = ak ? ak.querySelector('.sr2-alt-gift, .sr2-alt-ok') : null, marke = mk ? mk.textContent.trim() : '';
+          if (!ak) f.push(wer + ': die Alternative steht nicht im Streifen');
+          else if (marke !== MARKE(n, g)) f.push(wer + ': Marke „' + (marke || '—') + '“ statt „' + (MARKE(n, g) || '—') + '“');
+          else marken++;
+          const achtung = /Achtung bei den Alternativen/.test(el().textContent);
+          if (achtung !== sollGift) f.push(wer + ': Kasten „Achtung bei den Alternativen“ ' + (achtung ? 'da' : 'fehlt'));
+          // (5) die Alternative WÄHLEN: dieselbe Plakette wie in (1), der Verlauf trägt sie, der Steckbrief ebenso
+          const key = Object.keys(window._gsAltCandidates || {}).find(k => window._gsAltCandidates[k].name === 'Zzz Fremdkraut');
+          if (!key) { f.push(wer + ': keine Alternative zum Wählen'); continue; }
+          gsPickAlternative(key);
+          if (plakette() !== KARTE(n, g)) f.push(wer + ': nach der Wahl Plakette „' + plakette() + '“ statt „' + KARTE(n, g) + '“');
+          const hw = hist()[0];
+          if (!hw || hw.name !== 'Zzz Fremdkraut') f.push(wer + ': der Verlauf heisst nach der Wahl „' + (hw && hw.name) + '“');
+          else {
+            if (hw.tox !== n || (hw.toxic === true) !== sollGift) f.push(wer + ': Verlauf nach der Wahl tox ' + JSON.stringify(hw.tox) + ', toxic ' + JSON.stringify(hw.toxic));
+            const v2 = verlauf(0), soll2 = VERLAUF(n, g);
+            if (!v2 || (soll2 ? (v2.length !== 1 || v2[0] !== soll2) : v2.length)) f.push(wer + ': Verlauf nach der Wahl „' + (v2 || []).join(' / ') + '“ statt „' + (soll2 || '—') + '“');
+          }
+          const st2 = steckbrief();
+          if ((st2.indexOf(ROT) >= 0) !== sollRot) f.push(wer + ': Steckbrief nach der Wahl ' + (st2.indexOf(ROT) >= 0 ? 'mit' : 'ohne') + ' Giftkasten');
+          if (sollStufe ? st2.indexOf(sollStufe) < 0 : /Geschätzte Stufe/.test(st2)) f.push(wer + ': Steckbrief nach der Wahl ohne die Stufe der Karte');
+          lagen++;
+        }
+        // (6) die bisherige Bestimmung wird zur Alternative — mit ihrem „giftig“ ohne Stufe: weg- und zurückwählen
+        neu();
+        showScanResult(sl.kopie(Object.assign({}, U, { toxic: true, alternatives: [{ name: 'Zzz Zweitkraut', latin: 'Zzzus secundus', confidence: 10 }] })));
+        const k6 = Object.keys(window._gsAltCandidates || {}).find(k => window._gsAltCandidates[k].name === 'Zzz Zweitkraut');
+        if (!k6) f.push('(6) Aufbau: keine zweite Alternative');
+        else {
+          gsPickAlternative(k6);
+          const zk = Array.from(el().querySelectorAll('.sr2-alt-card')).find(c => /Zzz Fremdkraut/.test(c.textContent));
+          const m6 = zk && zk.querySelector('.sr2-alt-gift');
+          if (!m6 || m6.textContent.trim() !== '⚠️ giftig') f.push('(6) die bisherige Bestimmung steht ohne „giftig“ bei den Alternativen');
+          const k6b = Object.keys(window._gsAltCandidates || {}).find(k => window._gsAltCandidates[k].name === 'Zzz Fremdkraut');
+          if (!k6b) f.push('(6) kein Weg zurück');
+          else { gsPickAlternative(k6b); if (plakette() !== KI_G) f.push('(6) zurückgewählt: Plakette „' + plakette() + '“ statt „' + KI_G + '“'); }
+        }
+        // (6b) dasselbe für eine Art der LISTE ohne lesbare Stufe der KI: das Prüfwerk setzt die Stufe der Liste ein (Wald-Sauerklee, 1;
+        // in der Liste ohne toxic, also ohne eigene Marke) —
+        // die bisherige Bestimmung trägt trotzdem die Angabe der KI (_gsScanKiAngabe): mit „giftig“ der KI die Marke, ohne Angabe keine
+        for (const [ki, soll] of [[{ toxic: true }, '⚠️ giftig'], [{}, '']]) {
+          neu();
+          showScanResult(sl.kopie(Object.assign({ name: 'Wald-Sauerklee', latin: 'Oxalis acetosella', category: 'kraut', confidence: 70, description: 'x',
+            alternatives: [{ name: 'Zzz Zweitkraut', latin: 'Zzzus secundus', confidence: 10 }] }, ki)));
+          const k6c = Object.keys(window._gsAltCandidates || {}).find(k => window._gsAltCandidates[k].name === 'Zzz Zweitkraut');
+          if (!k6c) { f.push('(6b) Aufbau: keine zweite Alternative'); continue; }
+          gsPickAlternative(k6c);
+          const zh = Array.from(el().querySelectorAll('.sr2-alt-card')).find(c => /Wald-Sauerklee/.test(c.textContent));
+          const mh = zh && zh.querySelector('.sr2-alt-gift'), ist = mh ? mh.textContent.trim() : '';
+          if (!zh) f.push('(6b) ' + JSON.stringify(ki) + ': Wald-Sauerklee steht nicht bei den Alternativen');
+          else if (ist !== soll) f.push('(6b) Wald-Sauerklee (Liste 1) ' + JSON.stringify(ki) + ' als bisherige Bestimmung: Marke „' + ist + '“ statt „' + soll + '“');
+        }
+        // (7) eine Korrektur auf den Namen einer Alternative übernimmt deren „giftig“ — dieselbe Regel wie die Wahl
+        const altKS = window._gsKorrekturSenden;
+        try {
+          window._gsKorrekturSenden = async () => 'ok';
+          neu();
+          showScanResult(sl.kopie({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'kraut', confidence: 62, toxicity: 0, edible: true, description: 'x',
+            alternatives: [{ name: 'Zzz Fremdkraut', latin: 'Zzzus alienus', confidence: 20, toxic: true }] }));
+          gsReportScanMistake();
+          const fx = document.getElementById('scan-fix-name');
+          if (!fx) f.push('(7) Aufbau: das Korrekturfeld fehlt');
+          else {
+            fx.value = 'Zzz Fremdkraut';
+            await gsSubmitScanMistake();
+            if (plakette() !== KI_G) f.push('(7) Korrektur auf eine Alternative mit „giftig“: Plakette „' + plakette() + '“ statt „' + KI_G + '“');
+          }
+        } finally { window._gsKorrekturSenden = altKS; try { closeModal('detail-modal'); } catch (_) {} }
+        // (8) eine Alternative, die die Liste als COMMUNITY-Art ohne Stufe führt (tox null): dort gilt die Angabe der KI — gelesen
+        // wie auf der Karte. Vorher ging ein „giftig“ ohne Stufe (toxic) beim Wählen verloren („Einstufung offen“).
+        const com = { id: 'COM_kstufe2', name: 'Zzz Gemeinkraut', lat: 'Zzzus communis', cat: 'wildpflanze', edible: false, toxic: false, tox: null, _community: true, _unverified: true };
+        DB.push(com);
+        try {
+          const treffer = gsMatchScanToDb('Zzz Gemeinkraut', 'Zzzus communis');
+          if (!treffer || treffer.tox != null) f.push('(8) Aufbau: die Community-Art wird nicht als Eintrag ohne Stufe gefunden');
+          else {
+            for (const [ki, soll] of [[{ toxic: true }, KI_G], [{ toxicity: 0, toxic: true }, KI_G], [{ toxicity: '4' }, lab(4)], [{ toxicity: true }, KI_G], [{}, OFFEN]]) {
+              neu();
+              showScanResult(sl.kopie({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'kraut', confidence: 62, toxicity: 0, edible: true, description: 'x',
+                alternatives: [Object.assign({ name: 'Zzz Gemeinkraut', latin: 'Zzzus communis', confidence: 20 }, ki)] }));
+              const k8 = Object.keys(window._gsAltCandidates || {}).find(k => window._gsAltCandidates[k].name === 'Zzz Gemeinkraut');
+              if (!k8) { f.push('(8) ' + JSON.stringify(ki) + ': keine Alternative zum Wählen'); continue; }
+              gsPickAlternative(k8);
+              if (plakette() !== soll) f.push('(8) Community-Art ' + JSON.stringify(ki) + ' gewählt: Plakette „' + plakette() + '“ statt „' + soll + '“');
+            }
+          }
+        } finally { const ix = DB.indexOf(com); if (ix >= 0) DB.splice(ix, 1); }
+        neu();
+        return f.length ? { ok: false, warum: f.slice(0, 12).join(' · ') + (f.length > 12 ? ' · (+' + (f.length - 12) + ' weitere)' : '') }
+          : { ok: true, info: lagen + ' Angaben der KI (Art ausserhalb der Liste): Verlauf ' + verlaeufe + '×, Steckbrief, Marke ' + marken + '× und Kasten, gewählt (Karte, Verlauf, Steckbrief) — dieselbe Stufe wie die Karte, „giftig“ ohne Stufe ohne Zahl · bisherige Bestimmung hin und zurück, auch einer Art der Liste ohne lesbare Stufe (Wald-Sauerklee) · Korrektur · eine Community-Art ohne Stufe (5 Angaben)' };
+      }));
+
+      // SL36 · K-STUFE 2: was die App WEITERGIBT — Cloud hin und zurück, eigene Art, Vorschlag — und die Prüfung, wenn die KI höher einstuft
+      fallA(namenSL[35], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const U = { name: 'Zzz Fremdkraut', latin: 'Zzzus alienus', category: 'kraut', confidence: 80, warning: '', lookalike_warning: '', alternatives: [] };
+        // [Angabe der KI, Stufe wie die Karte sie liest (oder null), „giftig“ der KI] — dieselben Lagen wie SL34
+        const LAGEN = [
+          [{ toxic: true }, null, true], [{ toxicity: true }, null, true], [{ toxicity: [3] }, null, true], [{ toxicity: 0, toxic: true }, 0, true],
+          [{ toxicity: '2' }, 2, false], [{ toxicity: 9 }, 5, false], [{ toxicity: 4.6 }, 5, false], [{ toxicity: '4' }, 4, false], [{ toxicity: 1 }, 1, false],
+          [{ toxicity: 3 }, 3, false], [{ toxicity: 0, edible: false }, 0, false], [{}, null, false], [{ toxicity: 'hoch' }, null, false],
+        ];
+        const el = () => document.getElementById('scan-result');
+        const plakette = () => { const b = el() && el().querySelector('.scan-tox-badge'); return b ? b.textContent.replace(/\s+/g, ' ').trim().replace(/^\S+ /, '') : '—'; };
+        const altF = window.sbFetch, altB64 = window._gsLastScanB64;
+        let posts = [], cloud = 0, eigen = 0, vorschlag = 0;
+        try {
+          window._gsLastScanB64 = null;   // kein Foto: gemessen wird die Zeile, nicht der Upload
+          window.sbFetch = async (pfad, o) => {
+            const m = (o && o.method) || 'GET';
+            if (/\/rest\/v1\/user_scans/.test(pfad) && m === 'POST') { try { posts.push(JSON.parse(o.body)); } catch (_) {} return { data: null, error: null }; }
+            return altF(pfad, o);
+          };
+          let i = 0;
+          for (const [ki, n, g] of LAGEN) {
+            i++;
+            const wer = JSON.stringify(ki), sollGift = g || (n != null && n >= 3);
+            // (a) der Scan in die Cloud — user_scans.toxicity ist smallint (live, nur lesend gemessen 12.12.2026): eine ganze Zahl oder null
+            posts = [];
+            const ok = await gsScanPersistToCloud(sl.kopie(Object.assign({}, U, ki)));
+            const p = posts[0];
+            if (!p) f.push(wer + ': kein Insert in user_scans (' + ok + ')');
+            else if (p.toxicity !== n) f.push(wer + ': Cloud toxicity ' + JSON.stringify(p.toxicity) + ' statt ' + JSON.stringify(n));
+            else cloud++;
+            // (b) eine eigene Art aus dem Scan: dieselbe Stufe, „giftig“ als toxic — in der Artenliste ohne erfundene Stufe
+            const b = _gsBelegAusScan(Object.assign({}, U, ki));
+            if (!b) f.push(wer + ': kein Beleg-Eintrag');
+            else {
+              if (b.tox !== n || b.toxic !== sollGift) f.push(wer + ': eigene Art speichert tox ' + JSON.stringify(b.tox) + ', toxic ' + JSON.stringify(b.toxic));
+              const e = _gsEigeneArt(Object.assign({}, b, { id: 'SCAN_kstufe2_' + i }), 'scan');
+              const sollTox = (n != null && n >= 1) ? n : null;
+              if (!e || e.tox !== sollTox || e.toxic !== sollGift || e.ki_tox !== n) f.push(wer + ': in der Artenliste tox ' + JSON.stringify(e && e.tox) + ', toxic ' + JSON.stringify(e && e.toxic) + ', ki_tox ' + JSON.stringify(e && e.ki_tox));
+              else eigen++;
+            }
+            // (c) ein Vorschlag (lokale Warteschlange)
+            localStorage.setItem('gs_last_proposal_ts', '0'); localStorage.setItem('gs_proposal_queue', '[]');
+            await gsProposeNewSpeciesFromScan(Object.assign({}, U, ki, { name: 'Zzz Vorschlagkraut ' + i }));
+            const q = JSON.parse(localStorage.getItem('gs_proposal_queue') || '[]')[0];
+            if (!q) f.push(wer + ': kein Vorschlag in der Warteschlange');
+            else if (q.tox !== n || q.toxic !== sollGift) f.push(wer + ': Vorschlag tox ' + JSON.stringify(q.tox) + ', toxic ' + JSON.stringify(q.toxic));
+            else vorschlag++;
+          }
+          // (a2) eine Art der LISTE ohne lesbare Stufe der KI: das Prüfwerk setzt die Stufe der Liste ein — in die Cloud geht die Angabe
+          // der KI (_gsScanKiAngabe: null), nie die eingesetzte Stufe; eine lesbare Stufe der KI geht als Zahl
+          try { switchTab('scanner'); } catch (_) {}
+          for (const [ki, soll] of [[{ toxic: true }, null], [{}, null], [{ toxicity: 3 }, 3]]) {
+            sl.zu();
+            const r = sl.kopie(Object.assign({ name: 'Huflattich', latin: 'Tussilago farfara', category: 'kraut', confidence: 70, description: 'x', alternatives: [] }, ki));
+            showScanResult(r);
+            posts = [];
+            await gsScanPersistToCloud(r);
+            const p2 = posts[0];
+            if (!p2) f.push('(a2) Huflattich ' + JSON.stringify(ki) + ': kein Insert in user_scans');
+            else if (p2.toxicity !== soll) f.push('(a2) Huflattich (Liste 1) ' + JSON.stringify(ki) + ': Cloud toxicity ' + JSON.stringify(p2.toxicity) + ' statt ' + JSON.stringify(soll));
+          }
+          sl.zu();
+        } finally { window.sbFetch = altF; window._gsLastScanB64 = altB64; localStorage.setItem('gs_proposal_queue', '[]'); localStorage.removeItem('gs_last_proposal_ts'); }
+        // (d) der Verlauf aus der Cloud: eine Zahl der Spalte gilt, null bleibt „nicht bekannt“ (vorher 0) — und ein „giftig“ ohne Stufe,
+        // das nur das Gerät kennt (user_scans hat dafür keine Spalte), bleibt nach dem Abgleich stehen
+        const jetzt = Date.now();
+        const zeile = (name, latin, t, vor) => ({ created_at: new Date(jetzt - vor).toISOString(), species_name: name, species_latin: latin, category: 'kraut', confidence: 70, toxicity: t, edible: null, thumb: null, context: {} });
+        const rows = [zeile('Zzz Wolkenkraut A', '', 4, 120000), zeile('Zzz Wolkenkraut B', '', null, 240000), zeile('Zzz Fremdkraut', 'Zzzus alienus', null, 360000)];
+        localStorage.setItem('gs_scan_history', JSON.stringify([{ id: 'lokal-kstufe2', ts: jetzt - 360000, name: 'Zzz Fremdkraut', latin: 'Zzzus alienus', tox: null, toxic: true, conf: 70 }]));
+        const altF2 = window.sbFetch;
+        try {
+          window.sbFetch = async (pfad, o) => (/\/rest\/v1\/user_scans\?/.test(pfad) && !(o && o.method && o.method !== 'GET')) ? { data: rows, error: null } : altF2(pfad, o);
+          await gsLoadCloudScans();
+        } finally { window.sbFetch = altF2; }
+        const hz = JSON.parse(localStorage.getItem('gs_scan_history') || '[]');
+        const by = (nm) => hz.filter(x => x && x.name === nm);
+        const a4 = by('Zzz Wolkenkraut A')[0], bN = by('Zzz Wolkenkraut B')[0], fr = by('Zzz Fremdkraut');
+        if (!a4 || a4.tox !== 4 || a4.emoji !== '☠️') f.push('(d) Cloud-Zeile mit 4: ' + JSON.stringify(a4 && { tox: a4.tox, emoji: a4.emoji }));
+        if (!bN || bN.tox !== null) f.push('(d) Cloud-Zeile ohne Stufe: tox ' + JSON.stringify(bN && bN.tox) + ' statt null');
+        if (fr.length !== 1 || fr[0].toxic !== true) f.push('(d) nach dem Abgleich ' + fr.length + ' Einträge „Zzz Fremdkraut“, toxic ' + JSON.stringify(fr.map(x => x.toxic)));
+        else {
+          try { const alt = document.getElementById('scan-detail-modal'); if (alt) alt.remove(); } catch (_) {}
+          openScanHistoryDetail(hz.indexOf(fr[0]));
+          const m = document.getElementById('scan-detail-modal');
+          const t = m ? Array.from(m.querySelectorAll('div')).filter(d => { const s = d.getAttribute('style') || ''; return /bg-danger-soft/.test(s) && /display:inline-block/.test(s); }).map(d => d.textContent.trim()) : [];
+          try { if (m) m.remove(); } catch (_) {}
+          if (t.length !== 1 || t[0] !== '⚠️ Giftig laut KI') f.push('(d) der Verlauf zeigt nach dem Abgleich „' + t.join(' / ') + '“ statt „⚠️ Giftig laut KI“');
+        }
+        localStorage.setItem('gs_scan_history', '[]');
+        // (e) die Prüfung auf der Karte: eine HÖHERE Stufe der KI stimmt nicht mit der Liste „überein“ — sie gilt (die vorsichtigere)
+        const ze = _gsListeZumEssen({ name: 'Bärlauch', latin: 'Allium ursinum' });
+        if (!ze || !ze.art || ze.art.tox !== 0) f.push('(e) Aufbau: Bärlauch steht nicht mit Stufe 0 in der Liste');
+        else {
+          try { switchTab('scanner'); } catch (_) {}
+          const GLEICH = 'Giftigkeit stimmt mit unserer Artenliste überein (0 von 5).';
+          for (const [kiT, n] of [[4, 4], ['9', 5], [2, 2], [0, 0]]) {
+            sl.zu(); localStorage.setItem('gs_scan_history', '[]'); window._gsLastScanIdInfo = null;
+            showScanResult(sl.kopie({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'kraut', confidence: 80, toxicity: kiT, edible: n === 0, description: 'x', alternatives: [] }));
+            const t = (el().textContent || '').replace(/\s+/g, ' ');
+            const HOEHER = 'Die Bestimmung stuft die Art giftiger ein (' + n + ' von 5) als unsere Artenliste (0 von 5). Es gilt die vorsichtigere Angabe.';
+            if (n > 0) {
+              if (t.indexOf(HOEHER) < 0 || t.indexOf(GLEICH) >= 0) f.push('(e) KI ' + JSON.stringify(kiT) + ' über Liste 0: die Prüfung sagt nicht, dass die KI höher einstuft');
+              if (plakette() !== toxInfo(n).label) f.push('(e) KI ' + JSON.stringify(kiT) + ': Plakette „' + plakette() + '“ statt „' + toxInfo(n).label + '“');
+            } else if (t.indexOf(GLEICH) < 0 || /giftiger ein/.test(t)) f.push('(e) KI 0 = Liste 0: „stimmt … überein“ fehlt');
+          }
+          // „giftig“ der KI über Liste 0: die Karte zeigt „Giftig laut KI“ — die Prüfung sagt dasselbe, nie „es gilt … (0 von 5)“
+          const GIFTIG = 'Die Bestimmung nennt die Art giftig, unsere Artenliste führt sie als ungiftig (0 von 5). Es gilt die vorsichtigere Angabe.';
+          for (const ki of [{ toxic: true }, { toxicity: true }, { toxicity: [3] }, { toxicity: 0, toxic: true }]) {
+            sl.zu(); localStorage.setItem('gs_scan_history', '[]'); window._gsLastScanIdInfo = null;
+            showScanResult(sl.kopie(Object.assign({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'kraut', confidence: 80, edible: false, description: 'x', alternatives: [] }, ki)));
+            const t = (el().textContent || '').replace(/\s+/g, ' ');
+            if (t.indexOf(GIFTIG) < 0 || t.indexOf(GLEICH) >= 0 || t.indexOf('es gilt die unserer Artenliste') >= 0) f.push('(e) KI ' + JSON.stringify(ki) + ' über Liste 0: die Prüfung sagt nicht, dass die KI die Art giftig nennt');
+            if (plakette() !== 'Giftig laut KI') f.push('(e) KI ' + JSON.stringify(ki) + ': Plakette „' + plakette() + '“ statt „Giftig laut KI“');
+          }
+          // … und über einer Stufe ab 1 der Liste gilt deren Stufe, mit dem Satz von K-STUFE (die Gegenrichtung)
+          let z2 = null;
+          for (const s of DB) {
+            if (s.tox !== 2 || s._eigen || s._community || s._unverified || s.cat === 'pilz' || !s.lat || !s.name) continue;
+            const ze2 = _gsListeZumEssen({ name: s.name, latin: s.lat });
+            if (ze2 && ze2.art && ze2.art.tox === 2) { z2 = s; break; }
+          }
+          if (!z2) f.push('(e) Aufbau: keine Art mit Stufe 2 in der Liste gefunden');
+          else {
+            sl.zu(); localStorage.setItem('gs_scan_history', '[]'); window._gsLastScanIdInfo = null;
+            showScanResult(sl.kopie({ name: z2.name, latin: z2.lat, category: 'kraut', confidence: 80, toxic: true, edible: false, description: 'x', alternatives: [] }));
+            const t = (el().textContent || '').replace(/\s+/g, ' ');
+            if (t.indexOf('Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste (2 von 5).') < 0 || t.indexOf('als ungiftig') >= 0) f.push('(e) ' + z2.name + ' (Liste 2) mit „giftig“ der KI: die Prüfung nennt nicht die Stufe der Liste');
+            if (plakette() !== toxInfo(2).label) f.push('(e) ' + z2.name + ': Plakette „' + plakette() + '“ statt „' + toxInfo(2).label + '“');
+          }
+          sl.zu(); localStorage.setItem('gs_scan_history', '[]');
+        }
+        return f.length ? { ok: false, warum: f.slice(0, 12).join(' · ') + (f.length > 12 ? ' · (+' + (f.length - 12) + ' weitere)' : '') }
+          : { ok: true, info: 'je ' + LAGEN.length + ' Angaben der KI: Cloud ' + cloud + '× ganze Zahl oder null (für eine Art der Liste ohne lesbare Stufe null, Huflattich), eigene Art ' + eigen + '×, Vorschlag ' + vorschlag + '× · Verlauf aus der Cloud (4, null, „giftig“ des Geräts bleibt) · Prüfung: KI 4, „9“ und 2 über Liste 0 „stuft giftiger ein“, KI 0 „stimmt überein“, „giftig“ der KI (4 Formen) über Liste 0 „nennt die Art giftig“, über Liste 2 gilt die 2' };
       }));
 
       // aufräumen: der Verlauf und die Ergebnisse dieser Seite gehören keinem anderen Fall

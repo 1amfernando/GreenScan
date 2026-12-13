@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-13-66c4",
+  "art": "abschluss",
+  "datum": "2026-12-13",
+  "zeit": "11:49:14",
+  "von": "sitzung/lokal/kstufe2",
+  "stand": "v33.109",
+  "titel": "erledigt: Steckbrief, Alternativen-Leiste und Verlauf lesen die Stufe der KI je anders als die Scan-Karte (Geschwister zu K-STUFE)",
+  "ergebnis": "erledigt",
+  "wohin": "v33.109 (K-STUFE 2, zweiter Commit des Kopfes; der erste behebt LR-1/LR-2 aus der Lese-Prüfung zu #386)",
+  "geschwister": "gesucht: jede Codezeile mit .toxicity in index.html (30 ohne Kommentare) und jeder Leser von tox an einem Verlaufseintrag (h.tox, e.tox): alle, die die Angabe der KI lesen oder weitergeben, gehen über _gsScanKiStufe bzw. _gsScanKiAngabe (Steckbrief, _gsAltTox, Verlauf schreiben/umbenennen/lesen, Cloud hin und zurück, eigene Art, Vorschlag, _gsScanNeueArt, bisherige Bestimmung, Korrektur, und seit LR-1 _gsScanKiWarnung für Lina und den Scan-Chat). Dazu das Prüfwerk S2 in zwei Richtungen, die die Karte anders zeigte als der Satz darunter (KI höher als die Liste; „giftig“ der KI über einer 0 der Liste). Übrig, mit Grund: die Baum-Tabelle vom Server (Wörter, keine Stufe der KI), der Reparaturweg einer abgeschnittenen Antwort (liest nur Ziffern; die Karte liest danach mit der Regel), gsSafetyDefaults (kein Aufrufer, robust_check BEWUSST — erfände für toxic ohne Stufe „(Toxizität: 3/5)“; ruht). In _gsAltTox zählt „giftig“ ohne Stufe als 3 — die Schwelle von Marke und Kasten, als Zahl steht sie nirgends.",
+  "bewacht": "scan_check SL34, SL35, SL36",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-09-80e6"
+    }
+  ]
+}

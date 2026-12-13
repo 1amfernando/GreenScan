@@ -338,6 +338,23 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     „5/5“), ebenso die zwei Kästen („Toxizität 9/5“ → „5/5“, `[3]` ohne erfundene „3/5“, „giftig“ mit „hoch“ bekommt den
     Hinweis), und eine abgeschnittene Antwort ohne Stufe hat keine Stufe 0 mehr. Steckbrief, Alternativen-Leiste und Verlauf lesen
     noch anders (Brett 2026-12-09-80e6). 11 Gegenproben rot.
+20f. ✅ v33.109 — K-STUFE 2 und LR-1/LR-2 (Brett 2026-12-09-80e6; Lese-Prüfung des Koordinators zu #386; `scan_check` SL34–SL36) —
+    **Jede Anzeige und jeder Schreiber liest die Stufe der KI wie die Scan-Karte, und Lina und der Scan-Chat lesen, was die KI
+    sagte.** Nach K-STUFE las nur die Karte richtig. Der Steckbrief erfand für `toxic` eine „Stark giftig (4/5)“, zeigte „(9/5)“ und im
+    roten Kasten „Ungiftig (0/5)“, und `true` gab gar keinen Giftkasten. Die Marke einer Alternative kannte nur eine Zahl („4“, `true`
+    und `[3]` blieben ohne Marke). Verlauf, Cloud, eigene Art und Vorschlag nahmen den Wert roh (`true` → „🟡 Leicht giftig“ bzw. 1,
+    „giftig“ ohne Stufe → 0, 9 blieb 9). Eine gewählte Alternative verlor ein „giftig“ ohne Stufe, auch eine Community-Art der Liste
+    ohne Stufe. Jetzt geben alle Schreiber `_gsScanKiAngabe` weiter (ganze Zahl oder `null`, „giftig“ als eigenes Merkmal), Steckbrief,
+    Marke und Verlauf lesen über `_gsScanKiStufe`, und das Prüfwerk sagt, was die Karte zeigt: stuft die KI höher ein als die Liste oder
+    nennt sie eine Art mit Stufe 0 „giftig“, steht das da (vorher „stimmt überein“ bzw. unter „Giftig laut KI“ „es gilt die unserer
+    Artenliste (0 von 5)“). LR-1: setzte das Prüfwerk die Stufe der Liste ein, weil die KI keine lesbare nannte, lasen Lina und der
+    Scan-Chat sie als Stufe der KI — bei Stufe 1–2 der Liste ging ein „giftig“ der KI verloren (Huflattich, Schwarzer Holunder). Das
+    Prüfwerk merkt sich jetzt, was die KI selbst sagte (`_tox_ki_giftig`), und `_gsScanKiAngabe` liest es so; ein toxic, das erst die
+    Liste setzt (ab 3), gilt nie als Angabe der KI. LR-2: eine Zahl als Zeichenkette liest Number() („3.“, „1e1“). Offen: eine gewählte
+    Alternative, deren Eintrag eine Stufe trägt, nimmt die Stufe der Liste, auch wenn die KI sie höher nannte (Frage,
+    brett:2026-12-12-9482), und der Verlauf nennt eine Stufe mit drei Wörtern statt der sechs der Karte (brett:2026-12-12-852d).
+    Gegenproben: LR 4 rot; K-STUFE 2 25, davon 24 rot, eine gleichwertig (das Symbol im Verlauf aus der Cloud — die Spalte liefert nur
+    Zahlen).
 
 ## Offen — Suche
 
