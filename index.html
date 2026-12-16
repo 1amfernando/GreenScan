@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.110.20261216">
+<meta name="app-version" content="33.111.20261217">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -40651,13 +40651,82 @@ function _gsScanKiEntwarnung(s) {
 }
 window._gsScanKiEntwarnung = _gsScanKiEntwarnung;
 // K1 (Lese-Prüfung #384): ein Name, der keiner ist („Unbekannt“, „Unbekannte Pflanze“, „—“) — dann gibt es nichts zu nennen.
+// K1-Rest (Brett 7588, v33.111): in fünf Sprachen, und auch wenn das Wort nicht vorn steht („Pilz (unbestimmt)“, „Plante
+// inconnue“, „Hongo no identificado“) oder nur ein Gattungswort dasteht („Pflanze“, „Mushroom“, „Pianta“). Leer ist ein Name nur,
+// wenn er GANZ aus solchen Wörtern besteht: „Knollenblätterpilz (unbestimmt)“ und „Unbekannter Knollenblätterpilz“ nennen eine Art
+// und bleiben Namen (vorher galt der zweite als leer). Erst seit ein Ergebnis ohne Namen seine Möglichkeiten behält
+// (_gsLinaScanAlts) — vorher nahm jeder weitere erkannte leere Name einem Ergebnis seine Alternativen. „Champignon“ fehlt bewusst:
+// auf Deutsch ist es eine Art. Gemessen am 16.12.2026: kein Name und kein Binomen der Artenliste gilt als leer (scan_check SL39).
+var GS_SCAN_NAME_LEER_WOERTER = (function () {
+  var w = Object.create(null);
+  ('unbekannt unbekannte unbekannter unbekanntes unbekannten unbestimmt unbestimmte unbestimmter unbestimmtes unbestimmten unklar '
+   + 'unklare unklarer nicht kein keine keiner eindeutig eindeutige eindeutiger sicher genau bestimmt bestimmbar bestimmung erkannt '
+   + 'erkennbar identifiziert identifizierbar unknown unidentified unidentifiable unclear not identified identifiable recognized '
+   + 'recognised determined inconnu inconnue inconnus inconnues non identifié identifiée identifiés identifiées reconnu reconnue '
+   + 'déterminé déterminée sconosciuto sconosciuta sconosciuti sconosciute identificato identificata identificati identificate '
+   + 'riconosciuto riconosciuta determinato determinata desconocido desconocida desconocidos desconocidas no identificado '
+   + 'identificada reconocido reconocida determinado determinada '
+   + 'pflanze pflanzen pilz pilze gras gräser kraut kräuter blume blumen baum bäume strauch sträucher moos flechte alge art arten '
+   + 'plant plants mushroom mushrooms fungus fungi grass grasses flower flowers tree trees shrub shrubs herb herbs moss lichen alga '
+   + 'algae species plante plantes fleur fleurs arbre arbres herbe herbes mousse algue pianta piante fungo funghi fiore fiori albero '
+   + 'alberi erba erbe muschio planta plantas hongo hongos seta setas flor flores árbol árboles hierba hierbas musgo '
+   + 'ein eine einer eines einen a an the un une una uno il la le les lo el los las de des du di del della')
+    .split(' ').forEach(function (x) { if (x) w[x] = 1; });
+  return w;
+})();
 function _gsScanNameLeer(s) {
-  var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
-  return !t || /^(?:unbekannt|unknown|inconnu|sconosciut|desconocid|nicht (?:bestimm|erkannt|identifiz)|keine? (?:pflanze|art|bestimmung)|n\/a\b|[-–—?]+$)/i.test(t);
+  var t = String(s == null ? '' : s).toLowerCase();
+  if (/^\s*n\/a\s*$/.test(t)) return true;
+  var woerter = t.split(/[^a-zà-ÿß0-9]+/).filter(Boolean);
+  return !woerter.length || woerter.every(function (x) { return GS_SCAN_NAME_LEER_WOERTER[x] === 1; });
 }
 window._gsScanNameLeer = _gsScanNameLeer;
 function _gsScanHatNamen(r) { return !!r && (!_gsScanNameLeer(r.name) || !_gsScanNameLeer(r.latin)); }
 window._gsScanHatNamen = _gsScanHatNamen;
+// K1-Rest (Brett 7588, v33.111): die Möglichkeiten der KI zu einem Ergebnis — nur Name und Binomen, als Text, höchstens
+// GS_LINA_SCAN_ALTS_MAX (wie _gsLinaScanVerwechslung). Der Bezug über den Knopf trägt sie mit; vorher trug er nur {name, latin},
+// und „kann mit … verwechselt werden“ kannte über den Knopf nur die Artenliste. Ein Ergebnis ohne erkannten Namen behält sie:
+// SCAN-Zeile, Gegenprobe und Scan-Chat prüfen gegen sie (_gsLinaScanText) — vorher verlor es den ganzen Bezug.
+var GS_LINA_SCAN_ALTS_MAX = 8;
+function _gsLinaScanAlts(r) {
+  var raus = [];
+  try {
+    (r && Array.isArray(r.alternatives) ? r.alternatives : []).forEach(function (a) {
+      if (raus.length >= GS_LINA_SCAN_ALTS_MAX || !a || typeof a !== 'object') return;
+      var n = typeof a.name === 'string' ? a.name : '', l = typeof a.latin === 'string' ? a.latin : '';
+      if (_gsScanNameLeer(n) && _gsScanNameLeer(l)) return;
+      raus.push({ name: n.slice(0, 120), latin: l.slice(0, 120) });
+    });
+  } catch (_) {}
+  return raus;
+}
+window._gsLinaScanAlts = _gsLinaScanAlts;
+// Der Text, an dem die Gegenprobe ein Ergebnis prüft: mit Namen wie bisher (_gsScanChatText — Name, Latein und Frage als drei
+// Nennungen, R4-1); ohne erkannten Namen jede Möglichkeit der KI als eigene Nennung. Ohne Namen und ohne Möglichkeit bleibt es
+// _gsScanChatText.
+function _gsLinaScanText(r, frage) {
+  if (r && !_gsScanHatNamen(r)) {
+    var alts = _gsLinaScanAlts(r);
+    if (alts.length) return alts.map(function (a) { return a.name + ', ' + a.latin; }).join(', ') + ', ' + (frage == null ? '' : frage);
+  }
+  return _gsScanChatText(r, frage);
+}
+window._gsLinaScanText = _gsLinaScanText;
+// Ohne erkannten Namen nennt die Zeile über einer Warnung die Möglichkeiten der KI — nur über die Liste (Vorgabe des Koordinators zu
+// K1-Rest): der Name der Art aus der Artenliste (_gsScanLinaListe → _gsArtAnzeige), nie der Text der KI („Maiglöckchen (essbar,
+// Stufe 0)“) und nie eine Stufe der KI. Was die Liste nicht kennt, wird gezählt, nicht genannt.
+function _gsLinaScanAltNamen(r) {
+  var n = [], ohne = 0;
+  _gsLinaScanAlts(r).forEach(function (a) {
+    var l = _gsScanLinaListe(a);
+    if (!l || !l.name) { ohne++; return; }
+    if (n.indexOf(l.name) < 0) n.push(l.name);
+  });
+  if (!n.length) return ohne === 1 ? _gsSatz('eine Art ohne Eintrag in der Liste') : _gsSatz('{1} Arten ohne Eintrag in der Liste', ohne);
+  var rest = Math.max(0, n.length - 3) + ohne;
+  return n.slice(0, 3).join(', ') + (rest ? ' ' + _gsSatz('+{1} weitere', rest) : '');
+}
+window._gsLinaScanAltNamen = _gsLinaScanAltNamen;
 // Die Hinweise der Prüfung als Text: ob die Art in der Liste steht und was die Liste zur Giftigkeit sagt (immer), dazu
 // jeder Vorbehalt. Der Vorbehalt zur Höhe nennt die Höhe des Standorts — Lina kennt den Ort nur als Namen; sie bekommt
 // ihn ohne Zahl.
@@ -40682,7 +40751,7 @@ function _gsScanLinaListe(x) {
     var art = _gsScanArtFinden({ name: x.name, latin: x.latin });
     if (!art || art._nur_ungeprueft || art._unverified || !_gsListenEintrag(art)) return null;
     var a = _gsArtAnzeige(art) || art;
-    return { tox: (typeof a.tox === 'number' && isFinite(a.tox)) ? (a.tox | 0) : null, essbar: !!a.edible };
+    return { tox: (typeof a.tox === 'number' && isFinite(a.tox)) ? (a.tox | 0) : null, essbar: !!a.edible, name: String(a.name || art.name || '') };
   } catch (_) { return null; }
 }
 window._gsScanLinaListe = _gsScanLinaListe;
@@ -40690,13 +40759,16 @@ window._gsScanLinaListe = _gsScanLinaListe;
 // Teile von hinten weg und werden gezählt.
 function _gsScanLinaZeile(r) {
   try {
-    if (!r || !(r.name || r.latin)) return '';
+    if (!r || !(r.name || r.latin || (Array.isArray(r.alternatives) && r.alternatives.length))) return '';
+    // K1-Rest (Brett 7588): ohne erkannten Namen nur mit Möglichkeiten der KI — und dann ohne Liste und Sicherheit für den „Namen“
+    var ohneNamen = !_gsScanHatNamen(r), altsO = ohneNamen ? _gsLinaScanAlts(r) : null;
+    if (ohneNamen && !altsO.length) return '';
     var nm = function (x) { return _gsLinaKurz(_gsScanKiText(x.name || x.latin), 60) + (x.name && x.latin ? ' (' + _gsLinaKurz(_gsScanKiText(x.latin), 60) + ')' : ''); };
     var liste = function (l) { return l ? 'Liste: ' + _gsLinaGiftWort(l.tox) + ', ' + (l.essbar ? 'essbar' : 'nicht als essbar geführt') : 'nicht in der Liste, Giftigkeit nicht geprüft'; };
     var teile = [];
-    var conf = _gsScanKonfidenz(r);
-    var haupt = _gsScanLinaListe(r);
-    teile.push(nm(r) + (conf != null ? ', ' + Math.round(conf) + ' % sicher' : '') + ' — ' + liste(haupt) + '.');
+    var conf = ohneNamen ? null : _gsScanKonfidenz(r);
+    var haupt = ohneNamen ? null : _gsScanLinaListe(r);
+    teile.push(ohneNamen ? 'Nicht bestimmt: die KI nannte keine Art, nur Möglichkeiten.' : nm(r) + (conf != null ? ', ' + Math.round(conf) + ' % sicher' : '') + ' — ' + liste(haupt) + '.');
     // Eine Warnung der KI bleibt eine Warnung (S1), auch bei Stufe 0 — dieselbe Rechnung wie der Scan-Chat (_gsScanKiWarnung,
     // B2-LINA): eine Stufe über der Liste, „giftig“ ohne erfundene Zahl, „nicht essbar“ gegen eine Liste, die die Art essbar führt.
     var kw = _gsScanKiWarnung(r, haupt), kwT = [];
@@ -40711,9 +40783,9 @@ function _gsScanLinaZeile(r) {
     if (_hw) teile.push('Hinweis laut KI: ' + _hw);
     var _vw = (gsWarnungLeer(r.lookalike_warning) || _gsScanKiEntwarnung(r.lookalike_warning)) ? '' : _gsLinaKurz(_gsScanKiText(r.lookalike_warning), 180);
     if (_vw) teile.push('Verwechslung laut KI: ' + _vw);
-    var alts = (Array.isArray(r.alternatives) ? r.alternatives : []).filter(function (a) { return a && (a.name || a.latin); });
+    var alts = ohneNamen ? altsO : (Array.isArray(r.alternatives) ? r.alternatives : []).filter(function (a) { return a && (a.name || a.latin); });
     alts.slice(0, GS_LINA_SCAN_ALT_MAX).forEach(function (a, i) {
-      teile.push((i === 0 ? 'Andere Möglichkeiten laut KI: ' : '') + nm(a) + ' — ' + liste(_gsScanLinaListe(a)) + '.');
+      teile.push((i === 0 ? (ohneNamen ? 'Möglichkeiten laut KI: ' : 'Andere Möglichkeiten laut KI: ') : '') + nm(a) + ' — ' + liste(_gsScanLinaListe(a)) + '.');
     });
     if (alts.length > GS_LINA_SCAN_ALT_MAX) teile.push('(+' + (alts.length - GS_LINA_SCAN_ALT_MAX) + ' weitere Möglichkeiten)');
     (Array.isArray(r._linaHinweise) ? r._linaHinweise : []).forEach(function (h, i) {
@@ -40787,7 +40859,7 @@ function _gsLinaScanVerwechslung(r) {
   try {
     if (!r) return v;
     var texte = [];
-    var hit = (typeof gsMatchScanToDb === 'function') ? gsMatchScanToDb(r.name, r.latin) : null;
+    var hit = (_gsScanHatNamen(r) && typeof gsMatchScanToDb === 'function') ? gsMatchScanToDb(r.name, r.latin) : null;   // K1-Rest: „Pilz“ ist keine Art
     if (hit) (_gsArtGruppe(hit, r.latin) || []).forEach(function (e) {
       if (e && e.lookalike && !e._lookalike_tpl) texte.push(String(e.lookalike));
       if (e && e.warning && !e._warning_tpl) texte.push(String(e.warning));
@@ -40832,7 +40904,9 @@ function _gsLinaScanEbenWarnung(frage, antwort, vorher, r) {
     // F7-2 (A0b): der Name der KI wie in der SCAN-Zeile — ohne Zeilenumbruch, [[GS_ACTION, REGEL:, SYSTEM: (die Zeile steht im Verlauf)
     var rein = function (x) { return _gsScanKiText(x).replace(/[*_`<>\[\]]/g, '').trim().slice(0, 60); };
     var name = rein(r.name) || rein(r.latin);
-    var zeile = genannt.length
+    var zeile = !_gsScanHatNamen(r)
+      ? _gsSatz('Bezogen auf deinen Scan von eben (nicht bestimmt, laut KI möglich: {1}):', _gsLinaScanAltNamen(r))   // K1-Rest
+      : genannt.length
       ? _gsSatz('Dein Scan von eben ({1}) kann mit {2} verwechselt werden:', name, rein(genannt[0]))   // die zuerst genannte: „Sauerampfer“ zieht „Kleiner Sauerampfer“ mit
       : _gsSatz('Bezogen auf deinen Scan von eben ({1}):', name);
     return zeile + '\n' + w;
@@ -40843,8 +40917,8 @@ window._gsLinaScanEbenWarnung = _gsLinaScanEbenWarnung;
 // Frage: ein schwaches „Ja“ („Ja, das geht.“) zählt nur Arten, die die Frage ganz nennt (M1), und im Scan-Chat steht die Art in
 // diesem Text. Mit der reinen Frage blieben 7 schwache Zusagen × 3 Fragen still (Scan-Chat 21/21).
 function _gsLinaScanTreffer(r, frage) {
-  var t = _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(_gsScanChatText(r, frage)));
-  t.frage = _gsScanChatText(r, frage);
+  var t = _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(_gsLinaScanText(r, frage)));   // K1-Rest: ohne Namen die Möglichkeiten
+  t.frage = _gsLinaScanText(r, frage);
   return t;
 }
 window._gsLinaScanTreffer = _gsLinaScanTreffer;
@@ -40857,7 +40931,7 @@ function _gsLinaScanBezugWarnung(frage, antwort, r) {
   try {
     if (!r || typeof _gsLinaSicherheit !== 'function') return '';
     // wie bisher über den Knopf: die gescannte Art wie in der Frage genannt (R4-1)
-    var w = _gsLinaSicherheit(antwort, _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(_gsScanChatText(r, frage))));
+    var w = _gsLinaSicherheit(antwort, _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(_gsLinaScanText(r, frage))));   // K1-Rest: ohne Namen die Möglichkeiten
     var verw = _gsLinaScanVerwechslung(r);
     if (!w) {
       // B5: für ein schwaches „Ja“ die gescannte Art auch als FRAGE (_gsLinaScanTreffer) — aber nur, wenn die Frage keine andere Art
@@ -40878,7 +40952,9 @@ function _gsLinaScanBezugWarnung(frage, antwort, r) {
     });
     var rein = function (x) { return _gsScanKiText(x).replace(/[*_`<>\[\]]/g, '').trim().slice(0, 60); };
     var name = rein(r.name) || rein(r.latin);
-    var zeile = genannt.length
+    var zeile = !_gsScanHatNamen(r)
+      ? _gsSatz('Bezogen auf deinen Scan (nicht bestimmt, laut KI möglich: {1}):', _gsLinaScanAltNamen(r))   // K1-Rest
+      : genannt.length
       ? _gsSatz('Dein Scan ({1}) kann mit {2} verwechselt werden:', name, rein(genannt[0]))
       : _gsSatz('Bezogen auf deinen Scan ({1}):', name);
     return zeile + '\n' + w;
@@ -40891,9 +40967,11 @@ async function gsScanZuLina(r, frage) {
   var wer = _gsPerson();
   r = r || window._gsLetzterScan || null;
   // Ein Scan ist es nur, wenn die App ihn gezeigt hat (_scanId) — „KI fragen“ aus dem Artendetail ist keiner.
-  // K1 (Lese-Prüfung #384): ein Ergebnis ohne Namen und ohne Binomen gibt keinen Bezug — es gibt nichts zu nennen
-  var bezug = (wer && r && r._scanId && r.quelle !== 'artenliste' && _gsScanHatNamen(r))
-    ? { id: r._scanId, wer: wer, zeile: _gsScanLinaZeile(r), r: { name: r.name || '', latin: r.latin || '' } } : null;
+  // K1 (Lese-Prüfung #384): ein Ergebnis ohne Namen und ohne Binomen gibt keinen Bezug — es gibt nichts zu nennen.
+  // K1-Rest (Brett 7588): ausser die KI nannte Möglichkeiten — dann geht es um sie. Und der Bezug trägt sie mit (_gsLinaScanAlts).
+  var _alts = r ? _gsLinaScanAlts(r) : [];
+  var bezug = (wer && r && r._scanId && r.quelle !== 'artenliste' && (_gsScanHatNamen(r) || _alts.length))
+    ? { id: r._scanId, wer: wer, zeile: _gsScanLinaZeile(r), r: { name: r.name || '', latin: r.latin || '', alternatives: _alts } } : null;
   window._gsLinaScan = null;   // ein älterer Bezug gilt hier nicht mehr — auch wenn Lina nicht aufgeht
   window._gsLinaAnfang = null;
   try { closeScanChat(); } catch (_) {}
@@ -41008,7 +41086,7 @@ async function sendScanChat() {
     // Frage steht. Sagt die Antwort „essbar" ueber eine Art mit Giftstufe >= 3, steht die
     // Warnzeile DARUEBER; die Antwort selbst bleibt.
     try {
-      var _scText = _gsScanChatText(r, msg);   // R4-1: Name, Latein und Nachricht als drei Nennungen
+      var _scText = _gsLinaScanText(r, msg);   // R4-1: Name, Latein und Nachricht als drei Nennungen; K1-Rest: ohne Namen die Möglichkeiten (wie Lina)
       var _scTreffer = (typeof _gsArtenTreffer === 'function') ? _gsArtenTreffer(_scText) : null;
       var _scWarn = (typeof _gsLinaSicherheit === 'function') ? _gsLinaSicherheit(answer, _scTreffer) : '';
       if (_scWarn) answer = _scWarn + '\n\n' + answer;
@@ -83160,6 +83238,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.111', date: '17.12.2026',
+      headline: 'Lina kennt auch einen Scan ohne Namen — mit den Möglichkeiten, die die KI genannt hat',
+      summary: 'K1-Rest (Brett 7588). Kann der Scanner ein Foto nicht bestimmen, nennt die KI oft trotzdem Möglichkeiten. Bisher bekam Lina dann gar nichts: keinen Bezug zum Scan und keine Prüfung, auch wenn eine Möglichkeit tödlich giftig ist. Jetzt gibt „🌿 Lina fragen“ diese Möglichkeiten mit, mit der Giftigkeit aus unserer Artenliste, und die Prüfung von Linas Antwort rechnet mit ihnen — über den Knopf, nach einem Scan von eben und im Scan-Chat. Die Zeile über einer Warnung nennt sie mit den Namen aus unserer Artenliste, nie mit dem Text oder einer Giftstufe der KI. Über den Knopf kennt die Prüfung die Möglichkeiten der KI jetzt auch bei einem bestimmten Scan („Dein Scan (Eibe) kann mit Bärlauch verwechselt werden“). Und die App erkennt mehr Namen, die keine sind, in fünf Sprachen („Pilz (unbestimmt)“, „Plante inconnue“, „Mushroom“) — aber nur, wenn sie keine Art nennen.',
+      user_summary: 'Kann der Scanner ein Foto nicht bestimmen, prüft Lina jetzt die Möglichkeiten, die die KI genannt hat.',
+      user_items: [
+        {emoji:'🌿', bold:'Scan ohne Namen:', text:' nennt die KI nur Möglichkeiten, bekommt Lina sie mit, samt Giftigkeit aus unserer Artenliste. Sagt Lina, man könne es essen, und ist eine Möglichkeit laut unserer Liste giftig, steht eine Warnung darüber. Sie nennt die Möglichkeiten mit den Namen aus unserer Artenliste, nie mit dem Text der KI.'},
+        {emoji:'💬', bold:'Auch im Scan-Chat:', text:' dort gilt dieselbe Prüfung.'},
+        {emoji:'🔀', bold:'Verwechslungen:', text:' über „🌿 Lina fragen“ kennt die Prüfung jetzt auch die Möglichkeiten der KI zu einem bestimmten Scan, etwa „Dein Scan (Eibe) kann mit Bärlauch verwechselt werden“.'},
+        {emoji:'🔎', bold:'Namen, die keine sind:', text:' „Pilz (unbestimmt)“, „Plante inconnue“ oder nur „Mushroom“ erkennt die App jetzt als nicht bestimmt, in fünf Sprachen. Ein Name, der eine Art nennt, bleibt ein Name, etwa „Knollenblätterpilz (unbestimmt)“.'},
+      ]
+  },
+  {
     v: 'v33.110', date: '16.12.2026',
       headline: 'Die Arten aus Linas Antwort stehen als Karten darunter — Name, Latein und Giftstufe aus unserer Artenliste',
       summary: 'A2a und Brett a946. Unter jeder der letzten sechs Antworten von Lina stehen bis zu vier Karten für die Arten, die die Antwort mit ganzem Namen oder Binomen nennt. Name, Binomen und Giftstufe kommen aus unserer Artenliste, nie aus dem Text der KI; giftige stehen vorn, und was über vier hinausgeht, wird gezählt, giftige mit Namen. Eine Art, die nur der eigene Scanner kennt, bekommt keine Karte; eine Art aus der Community steht als „Noch nicht geprüft“ da. Antippen öffnet die Art über Lina, das Gespräch bleibt offen; erst dann holt die App Bild und Text. Dazu a946: Name, Latein und Familie einer neuen Art aus dem Scanner werden gesäubert wie jeder Text der KI, bevor sie in der Artenliste und in dem stehen, was Lina über deine Arten weiss.',
@@ -83388,18 +83478,6 @@ window.GS_RELEASES = [
         {emoji:'📅', bold:'Termine:', text:' nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender — die Rückfrage sagt es vorher.'},
       ]
   },
-  {
-    v: 'v33.91', date: '01.12.2026',
-      headline: 'Erinnerungen und Termine von Lina landen bei der richtigen Pflanze',
-      summary: 'Lina 19. Schlägt Lina vor, eine Pflanze hinzuzufügen, eine Erinnerung einzurichten oder einen Termin einzutragen, fragt die App zuerst nach. Gab es zwei Pflanzen mit demselben Namen, stand ein Termin bisher ohne Pflanze im Kalender, und eine Erinnerung ging nur direkt bei der Pflanze — auch mit dem Gartennamen. Jetzt fragt Lina, welche du meinst, und mit dem Gartennamen trifft sie genau diese. Stehen zwei gleichnamige im selben Garten, nennt Lina beide mit Sorte oder Pflanzdatum und sagt, wo es geht. Meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts. Dazu bei „Saison bei dir“: kein „Ernte ab …“ neben einer giftigen oder geschützten Art, der Weissdorn erst in seiner Erntezeit, Doldenblütler nie sammelbar.',
-      user_summary: 'Erinnerungen und Termine von Lina landen bei der richtigen Pflanze — und nach einem Kontowechsel nirgends.',
-      user_items: [
-        {emoji:'🌿', bold:'Zwei gleichnamige Pflanzen:', text:' Lina fragt, welche du meinst — ein Termin steht nicht mehr ohne Pflanze im Kalender. Mit dem Gartennamen trifft sie genau diese.'},
-        {emoji:'📅', bold:'Termin mit Pflanze:', text:' ein Eintrag im Kalender gehört genau zu der Pflanze, die du meinst.'},
-        {emoji:'🔒', bold:'Kontowechsel:', text:' meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts — und sagt es.'},
-        {emoji:'🧺', bold:'Saison bei dir:', text:' neben einer giftigen oder geschützten Art steht kein „Ernte ab …“ mehr, der Weissdorn heisst in der Blüte nicht mehr sammelbar, und Doldenblütler wie der Liebstöckel nie.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83610,7 +83688,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.110';
+var GS_VERSION = 'v33.111';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -95447,9 +95525,11 @@ function _gsLinaArtVorkommen(q, a, idx) {
 // Wo stand im Text ein Bindestrich zwischen zwei Buchstaben? _gsLinaNorm macht aus „-“ ein Leerzeichen — dann steht „Kerbel“ als
 // ganzer Name in „Wiesen-Kerbel“ und „Rose“ in „Christ-Rose“ (Prüfung von #388; die Liste führt beide Arten zusammengeschrieben,
 // Wiesenkerbel 2, Christrose 5, und die Karte sagte „✅ Ungiftig“). Gerechnet mit denselben Schritten wie _gsLinaNorm, mit der Stelle
-// jedes Leerzeichens im Ergebnis; nur ein einzelner Bindestrich zwischen zwei Buchstaben zählt („Kerbel – Suppe“, „-Kerbel“ und ein
-// Zeilenumbruch bleiben, wie sie waren). Weicht die Nachrechnung von _gsLinaNorm ab, gilt jede Stelle als Bindestrich: dann gibt es
-// keine Karte, nie eine falsche.
+// jedes Leerzeichens im Ergebnis; nur ein einzelnes Zeichen zwischen zwei Buchstaben zählt: ein Bindestrich, ein Halbgeviertstrich ohne
+// Leerzeichen („Wiesen–Kerbel“) oder ein weiches Trennzeichen („Kerbel – Suppe“, „-Kerbel“ und ein Zeilenumbruch bleiben, wie sie
+// waren). Ein Geviertstrich ohne Leerzeichen bleibt ein Gedankenstrich (englisch üblich: „Yew—every part is toxic“). Zwei Wörter
+// („Wiesen Kerbel“) lassen sich von einer Aufzählung nicht unterscheiden und geben weiter die Karte. Weicht die Nachrechnung von
+// _gsLinaNorm ab, gilt jede Stelle als Bindestrich: dann gibt es keine Karte, nie eine falsche.
 function _gsLinaBindestriche(t) {
   var q = ' ' + _gsLinaNorm(t) + ' ', an = Object.create(null);
   try {
@@ -95460,7 +95540,7 @@ function _gsLinaBindestriche(t) {
       var c = z[i];
       if (!wort(c)) { lauf.push(c); continue; }
       if (lauf.length && out.length > 1) {
-        if (lauf.length === 1 && /^[-‐‑]$/.test(lauf[0]) && buch(vorher) && buch(c)) an[out.length] = 1;
+        if (lauf.length === 1 && /^[-\u2010\u2011\u2013\u00ad]$/.test(lauf[0]) && buch(vorher) && buch(c)) an[out.length] = 1;
         out += ' ';
       }
       lauf = [];

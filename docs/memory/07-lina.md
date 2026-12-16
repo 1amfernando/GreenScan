@@ -37,7 +37,8 @@ Artkarte gilt nur, wenn `_gsArtenTreffer` dieselbe Art nennt.
 Unter jeder der letzten sechs Antworten zeichnet `gsLinaRender` die Arten, die die
 Antwort mit ganzem Namen oder Binomen nennt, als Karten (`_gsLinaArtKarten`, A2a,
 v33.110): Name, Binomen und Stufe aus der Artenliste, nie aus dem Text der KI; nie ein Teil
-eines Bindestrich-Worts (`_gsLinaBindestriche`), eine Karte je Name; giftige zuerst,
+eines Bindestrich-Worts (`_gsLinaBindestriche`; auch Halbgeviertstrich ohne Leerzeichen
+und weiches Trennzeichen, nie ein Geviertstrich), eine Karte je Name; giftige zuerst,
 hoechstens vier, der Rest nach Namen gezaehlt. Antippen oeffnet die Art UEBER Lina
 (`gsLinaArtKarteOeffnen`, `_gsUeberLina`) — das Gespraech und der Bezug zum Scan
 bleiben. Die Karten gehen nie an die KI. *(scan_check SL37)*
@@ -407,7 +408,13 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   ein Steuerfeld der App (`quelle`, alles mit `_` vorn) kommt nie aus dem JSON der
   KI (`_gsScanKiSteuerfelderWeg`); `_gsLinaKurz` faltet selbst; aus der
   Artenliste prueft `_gsLinaAnfangBezug` die Frage ohne den vorbelegten Satz,
-  nur in diesem Gespraech (`scan_check` SL27–SL31).
+  nur in diesem Gespraech (`scan_check` SL27–SL31). Seit K1-Rest (v33.111): ein
+  Ergebnis ohne erkannten Namen behaelt die Moeglichkeiten der KI (`_gsLinaScanAlts`) —
+  Bezug, SCAN-Zeile und Gegenprobe (Knopf, A1b, Scan-Chat) rechnen mit ihnen ueber
+  `_gsLinaScanText`; die Zeile ueber einer Warnung nennt sie nur mit dem Namen der Liste
+  (`_gsLinaScanAltNamen` → `_gsScanLinaListe`), nie mit Text oder Stufe der KI; nie gilt
+  ein Bezug auf die vorige Art; der Bezug traegt sie auch mit Namen; leer ist ein Name nur, wenn er
+  GANZ aus Unsicherheits-, Gattungs- und Fuellwoertern besteht (`_gsScanNameLeer`, SL39).
 - Eine Anzeige UNTER einer Antwort (A2a, `_gsLinaArtKarten`): rechnet aus der Antwort
   mit den Regeln der Liste, steht nur auf dem Bildschirm (nicht in `_gsLinaMsgs[].content`,
   nicht im Spiegel), laedt beim Zeichnen nichts und oeffnet ueber Lina, ohne sie zu

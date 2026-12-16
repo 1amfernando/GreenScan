@@ -30,6 +30,18 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.91', date: '01.12.2026',
+      headline: 'Erinnerungen und Termine von Lina landen bei der richtigen Pflanze',
+      summary: 'Lina 19. Schlägt Lina vor, eine Pflanze hinzuzufügen, eine Erinnerung einzurichten oder einen Termin einzutragen, fragt die App zuerst nach. Gab es zwei Pflanzen mit demselben Namen, stand ein Termin bisher ohne Pflanze im Kalender, und eine Erinnerung ging nur direkt bei der Pflanze — auch mit dem Gartennamen. Jetzt fragt Lina, welche du meinst, und mit dem Gartennamen trifft sie genau diese. Stehen zwei gleichnamige im selben Garten, nennt Lina beide mit Sorte oder Pflanzdatum und sagt, wo es geht. Meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts. Dazu bei „Saison bei dir“: kein „Ernte ab …“ neben einer giftigen oder geschützten Art, der Weissdorn erst in seiner Erntezeit, Doldenblütler nie sammelbar.',
+      user_summary: 'Erinnerungen und Termine von Lina landen bei der richtigen Pflanze — und nach einem Kontowechsel nirgends.',
+      user_items: [
+        {emoji:'🌿', bold:'Zwei gleichnamige Pflanzen:', text:' Lina fragt, welche du meinst — ein Termin steht nicht mehr ohne Pflanze im Kalender. Mit dem Gartennamen trifft sie genau diese.'},
+        {emoji:'📅', bold:'Termin mit Pflanze:', text:' ein Eintrag im Kalender gehört genau zu der Pflanze, die du meinst.'},
+        {emoji:'🔒', bold:'Kontowechsel:', text:' meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts — und sagt es.'},
+        {emoji:'🧺', bold:'Saison bei dir:', text:' neben einer giftigen oder geschützten Art steht kein „Ernte ab …“ mehr, der Weissdorn heisst in der Blüte nicht mehr sammelbar, und Doldenblütler wie der Liebstöckel nie.'},
+      ]
+  },
+  {
     v: 'v33.90', date: '01.12.2026',
       headline: '„Jetzt sammeln“ fragt dasselbe wie Lina — keine giftige Art, kein Doldenblütler, Früchte nur in ihrer Erntezeit',
       summary: 'Der Saison-Tipp auf der Startseite stellt jetzt dieselbe Frage wie „Saison bei dir“: er empfiehlt nur, was Lina „sammelbar“ nennt — keine geschützte oder giftige Art, keine mit Giftstufe, keinen Doldenblütler und Früchte nur in ihrer Erntezeit. Früchte, Beeren und Nüsse erkennt die App jetzt auch, wenn die Verwendung sie erst später nennt (Johannisbeere, Preiselbeere, Kletterrose, Weinrebe). Unter „Später“ steht bei Früchten der Beginn der Ernte, nicht der Blüte. Der Ginkgo ist nie „sammelbar“.',
