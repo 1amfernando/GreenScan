@@ -547,3 +547,14 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Fakten-Chip denselben Wert roh („true/5“) — gefunden erst bei der Suche nach Geschwistern, kein Fall sah ihn.
   Ebenso die zwei Kaesten („Toxizitaet 9/5“ neben „Toedlich giftig“) und der Reparaturweg einer abgeschnittenen
   Antwort, der eine fehlende Stufe als 0 schrieb — erst die Suche nach JEDEM `toxicity` fand sie (SL33).
+- **13.12.2026 (v33.109, K-STUFE 2 und LR-1)** Wer einen fremden Wert WEITERGIBT, legt ihn in der Form ab, in der die Anzeige ihn
+  liest. Verlauf, Cloud, eigene Art und Vorschlag nahmen die Stufe der KI roh: `true` wurde 1 („Leicht giftig“), „giftig“ ohne Stufe
+  wurde 0 und verschwand, 9 blieb 9 — eine Anzeige, die selbst richtig liest, zeigt dann trotzdem das Falsche, weil es schon
+  gespeichert ist. EINE Form fuer alles Weitergeben (`_gsScanKiAngabe`); wo die Ablage keine Spalte dafuer hat (`user_scans`), bleibt
+  das Merkmal auf dem Geraet (SL35, SL36). Und ein Wert, den eine Pruefung ERSETZT, ist danach keine Angabe der Quelle mehr: das
+  Pruefwerk setzte die Stufe der Liste in r.toxicity ein, Lina las sie als Stufe der KI, und ein „giftig“ der KI ging bei Stufe 1–2
+  verloren (LR-1). Wer einen Wert ersetzt, merkt sich, was die Quelle sagte (`_tox_ki_giftig`), und gibt den Lesern EINE Lesart.
+  Ein Vergleich zweier Angaben braucht fuer JEDE Richtung einen Satz: „stimmt mit unserer Artenliste ueberein“ stand auch da, wenn
+  die KI hoeher einstufte, und „es gilt die unserer Artenliste (0 von 5)“ unter „Giftig laut KI“. Gefunden haben es der Fall ueber
+  ALLE Anzeigen und eine Lese-Pruefung; eine Community-Art (Stufe null) fand erst das Nachpruefen einer eigenen Behauptung („jeder
+  Eintrag traegt eine Stufe“ stimmt nur fuer die gepflegten).

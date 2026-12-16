@@ -30,6 +30,18 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.89', date: '01.12.2026',
+      headline: 'Lina sagt „sammelbar“ bei Früchten nur in der Erntezeit — und öffnet schnell, auch mit vielen Funden',
+      summary: 'Bei Früchten, Beeren und Nüssen ist die Saison der Artenliste oft die Blütezeit. „Sammelbar“ steht dort jetzt nur noch in einer Erntezeit, die die Liste ausdrücklich nennt; sonst heisst es „Erntezeit nicht bekannt“. Doldenblütler sind nie „sammelbar“ — sie lassen sich mit dem Schierling verwechseln. Ein giftiger Name ohne eindeutige Art wird genannt, und „Funde auf deiner Karte“ zeigt nur deine eigenen Funde. Mit vielen Funden öffnet Lina schneller. Der Saison-Tipp auf der Startseite empfiehlt keine geschützte Art mehr zum Sammeln.',
+      user_summary: 'Früchte nur „sammelbar“ in ihrer Erntezeit, Doldenblütler nie, keine geschützte Art unter „Jetzt sammeln“, und Lina öffnet schneller.',
+      user_items: [
+        {emoji:'🍒', bold:'Früchte in ihrer Erntezeit:', text:' bei Früchten, Beeren und Nüssen nennt die Artenliste oft nur die Blütezeit — „sammelbar“ steht jetzt nur, wenn sie eine Erntezeit nennt.'},
+        {emoji:'⚠️', bold:'Doldenblütler nie sammelbar:', text:' Anis, Bergkümmel und Verwandte lassen sich mit dem Schierling verwechseln.'},
+        {emoji:'⚡', bold:'Schneller:', text:' mit vielen Funden öffnet Lina sofort; „Meine Funde“ zeigt die Liste zuerst.'},
+        {emoji:'🛡️', bold:'Geschützte Arten:', text:' „Jetzt sammeln“ auf der Startseite empfiehlt keine geschützte Art mehr, etwa den Wildapfel oder die Kornblume.'},
+      ]
+  },
+  {
     v: 'v33.88', date: '01.12.2026',
       headline: 'Lina weiss, was bei dir gerade wächst — aus deinen eigenen Funden',
       summary: 'Lina 18. Fragst du Lina „Was wächst gerade bei mir?“, rechnet die App aus deinen eigenen Funden auf der Karte und der Saison der Artenliste, welche Arten jetzt Saison haben. Giftige Arten stehen vorn und sind markiert, ein Pilz ist nie „sammelbar“, und „sammelbar“ heisst: essbar und ohne Giftstufe, nicht geschützt und ohne gefährlichen Doppelgänger, an jedem Eintrag der Art — und die Artenliste führt die Art jetzt in Saison. Eine geschützte Art heisst „geschützt — nicht pflücken“, ein Pilz, den die Liste nicht als essbar führt, „Pilz — nicht essbar“. An die KI gehen nur der Name aus der Artenliste, die Marke, Monat und Jahr — nie ein Ort und nie deine Notiz. „Meine Funde“ zeigt dieselbe Rechnung oben. Kennt die App die Art eines Fundes nicht oder fehlt das Datum, sagt sie das.',
