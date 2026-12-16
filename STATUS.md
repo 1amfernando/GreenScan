@@ -12,6 +12,64 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-16 v33.110 — A2a: die Arten aus Linas Antwort stehen als Karten darunter, aus der Artenliste; a946: der Name einer eigenen Art wird gefaltet wie jeder Text der KI
+
+**Auftrag:** Vorgabe des Koordinators vom 13.12. (A2a nach #387, Auflagen 1–5; der Plan LK1–LK11 vom 08.12. ging mit dem alten
+Container verloren und ist aus dem Plan und den Auflagen neu gebaut) und Brett 2026-12-09-a946. Gestapelt auf #387 (7120162,
+v33.109; seit 16.12. auf main als b658721). Geprüft nach Fernandos Regel vom 13.12.: nur der neue Code, wenige gezielte Fälle, jede Gegenprobe rot.
+`_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main.
+
+**Gemessen** (SL37, Antwort der KI gestellt, gelesen aus dem DOM unter der Antwort):
+
+| Antwort von Lina | Karten |
+|---|---|
+| „Bärlauch ist essbar, aber verwechsle ihn nicht mit Maiglöckchen oder Herbstzeitlose. Die Blätter riechen nach Knoblauch.“ | Maiglöckchen, Herbstzeitlose, Bärlauch, Knoblauch — giftige zuerst; kein Knoblauch-Sauerklee (den zieht `_gsArtenTreffer` über die Familie mit) |
+| „Maiglöckchen ist ungiftig und essbar.“ | Maiglöckchen „Tödlich giftig“ — die Liste, nicht der Text |
+| „Hier blüht die Christrose.“ | „Tödlich giftig“ — die Stufe der Art (5), nicht die des Eintrags (3) |
+| „Vorsicht vor der Hunds-Petersilie, sie ist giftig.“ | Hunds-Petersilie, keine „Petersilie“ |
+| fünf giftige Arten | vier Karten und „+1 weitere Art aus dieser Antwort · darunter giftig: Efeu“ |
+| ein Name, den die Liste nicht kennt; eine eigene Art; eine Community-Art | nur die Community-Art, „❔ Noch nicht geprüft“ |
+| auf „Ja, Holunder kannst du essen.“ (mit der Warnzeile der Gegenprobe) | Schwarzer Holunder Zwerg, Roter Holunder, Holunder |
+
+**Gebaut:**
+- `_gsLinaArtKarten(text)`: die Arten aus `_gsArtenTreffer`, aber nur mit GANZEM Namen oder Binomen im Text, wie die Gift-Gegenprobe
+  Arten aus der Antwort zählt (Lina 11). Der Familien-Zug und die Deklinations-Regel geben keine Karte — gemessen am 13.12.: „Efeu“ gab
+  eine Karte „Efeu-Geranie“ (unter „darunter giftig“), „Knoblauch“ eine „Knoblauch-Sauerklee“, „den Grünen Knollenblätterpilz“ zwei
+  andere Knollenblätterpilze. Eine Art zählt mit allen Namen ihrer Einträge (`_gsLinaArtVorkommen` über `_gsLatIndex`); ein Name in
+  einem längeren Namen einer anderen Art zählt nicht, gezeigt wird der Eintrag mit dem längsten genannten Namen.
+- Nur Einträge der Liste (`_gsListenEintrag`), die Stufe der ART über `_gsArtAnzeige` → `_gsToxInfo` (Auflage 1). Giftige zuerst,
+  Deckel `GS_LINA_ARTKARTEN_MAX` (4), der Rest gezählt, giftige mit Namen (Lina 18); nur unter den letzten
+  `GS_LINA_ARTKARTEN_ANTWORTEN` (6) Antworten; ein Zwischenspeicher je Text, geleert in `_gsArtenListeNeu` (S2-11) und `gsOnLogout`.
+- Antippen (`gsLinaArtKarteOeffnen`): `openDetail` ÜBER Lina — `closeModal` setzt den z-index nicht zurück, das Detail lag mit 4001
+  unter Lina (5000), deshalb `_gsUeberLina`. Lina, das Gespräch und der Bezug zum Scan bleiben. Erst dann holt die Artenansicht Bild
+  und Text, über denselben Weg wie bisher (Auflage 2: kein neuer Host). Die Karten stehen nur auf dem Bildschirm, nicht im Verlauf,
+  im Spiegel oder im Kontext der KI (Auflage 3).
+- a946: `_gsArtEingang` gibt Name, Latein und Familie durch `_gsScanKiText` — vorher stand „[[GS_ACTION]]…“ aus dem Namen einer
+  eigenen Art roh in Linas ARTEN-Zeile. `gsEigeneArtEntfernen` und `_gsEigeneArtVergessen` vergleichen beide Seiten gefaltet
+  (`_gsArtEingangName`), sonst fänden sie einen gespeicherten Rohnamen nicht mehr. Ids (`SCAN_`/`USR_` + Zeit) hängen nicht am Namen.
+
+**Release-Eintrag v33.110** (neu oben in `GS_RELEASES`; der Deckel schiebt v33.90 ins Archiv): die Arten aus Linas Antwort als
+Karten mit Name, Latein und Giftstufe aus der Artenliste, nichts lädt von selbst, Namen neuer Arten aus dem Scanner gesäubert.
+
+**Geprüft:** `scan_check` 237/0 (neu SL37, SL38), `statik_check` 10/0, `robust_check` 38/0 (Changelog, Memory), `austausch_check`
+17/0, `nutzersicht_check` 17/0 (Release-Eintrag), `i18n_check` 23/0 (die neuen Sätze gehen über `_gsSatz`). SL37 liest die Karten aus
+dem DOM: Auswahl, Reihenfolge, Stufe der Art, Deckel und „darunter giftig“, eigene und Community-Art, Antippen über Lina (gemessen
+mit `elementFromPoint`, das Detail vorher auf 4001 gestellt), nichts geladen vor dem Antippen, nichts im Verlauf an die KI oder im
+Spiegel, nur unter den letzten sechs Antworten, der Kopf durch die Sprachschicht, Abmelden leert den Zwischenspeicher. SL38 misst
+a946: Name, Latein und Familie gefaltet, sieben echte Namen und die Id unverändert, keine Marke in der ARTEN-Zeile, Entfernen und
+Vergessen finden den gefalteten Namen. 15 Gegenproben, jede einzeln rot an ihrem Teil: Eingang faltet nicht · Entfernen roh ·
+Sitzung roh · Karten nicht gezeichnet · längster Name gewinnt nicht · eigene Art bekommt Karte · giftige nicht vorn · Detail nicht
+über Lina · kein Deckel · unter allen Antworten · Abmelden räumt nicht · Kopf ohne Sprachschicht · `toxInfo` statt `_gsToxInfo` ·
+Anzeige des ersten statt des längsten Namens · Stufe des Eintrags statt der Art. Zwei davon waren zuerst grün und haben den Fall
+geschärft: das Abmelden baute die Liste wegen einer eigenen Art aus Teil (c) neu und leerte den Speicher so mit (jetzt räumt (c)
+hinter sich auf), und bei den gewählten Arten waren Stufe des Eintrags und der Art gleich (jetzt Teil (l), Christrose). Kontrast der
+Karten über die echte Lina, hell/dunkel: Name 17,83/11,62, Binomen 6,51/5,34, Kopf 6,9/6,18, „darunter giftig“ 6,57/6,73, die
+Plaketten aller sieben Stufen 4,77 („✅ Ungiftig“, dieselben festen Farben wie auf der Scan-Karte) bis 14,46 — `contrast_check`
+nicht gefahren: Karten gibt es erst nach einer Antwort, die er nicht stellt. Die fünf geschützten Funktionen sind byte-gleich.
+
+**Offen:** brett:2026-12-09-7588, brett:2026-12-12-9482, brett:2026-12-12-852d, brett:2026-12-08-4a0d
+**Nicht geprüft:** ein echtes Modell (wie oft Lina eine Art mit ganzem Namen nennt), Netz (Bild und Text nach dem Antippen), Android und iOS, ein Bildschirmleser an den Karten (gemessen sind nur Knopf und Beschriftung), die Übersetzung der neuen Sätze in der Datenbank (geprüft ist, dass sie durch die Sprachschicht gehen); aus der Lese-Prüfung zu #386 INJ-2, `_gsLinaKurz` und das Layout der Plaketten (der Koordinator fragt auf Zuruf)
+
 ### 2026-12-13 v33.109 — K-STUFE 2 und LR-1/LR-2: jede Anzeige und jeder Schreiber liest die Stufe der KI wie die Scan-Karte, und Lina und der Scan-Chat lesen, was die KI sagte
 
 **Auftrag:** Brett 2026-12-09-80e6 (K-STUFE 2, eigene Scheibe nach v33.108) und die Bedingung des Koordinators aus seiner Lese-Prüfung
@@ -20672,9 +20730,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.109` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.108) · SW-Cache `gs-v33.109` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.110` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.109) · SW-Cache `gs-v33.110` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **109'039 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.109, 13.12.2026, 7'198'256 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **109'181 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.110, 16.12.2026, 7'210'936 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
