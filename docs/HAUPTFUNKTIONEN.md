@@ -365,8 +365,10 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Community-Art steht als „Noch nicht geprüft“ da. Antippen öffnet die Art über Lina (`_gsUeberLina` — das Detail lag mit einem alten
     z-index darunter); erst dann holt die Artenansicht Bild und Text, kein neuer Host. Die Karten gehen nicht an die KI. a946:
     `_gsArtEingang` faltet Name, Latein und Familie mit `_gsScanKiText`; Entfernen und das Vergessen der Sitzung vergleichen beide
-    Seiten gefaltet. 15 Gegenproben, jede rot an ihrem Teil. Offen: das Ergebnis ohne erkannten Namen (K1-Rest, Brett 2026-12-09-7588),
-    danach A3 (nur der Knopf) und B.
+    Seiten gefaltet. 15 Gegenproben, jede rot an ihrem Teil. Aus der Prüfung des Koordinators zu #388: ein Teil eines Bindestrich-Worts
+    gibt keine Karte mehr („Rose“ in „Christ-Rose“ sagte „Ungiftig“, die Christrose hat Stufe 5 — vorher 38 von 43 solchen Schreibweisen,
+    jetzt 0), und es gibt eine Karte je Name (vorsichtigste Stufe, der Rest nach Namen gezählt); sieben Gegenproben dazu, alle rot.
+    Offen: das Ergebnis ohne erkannten Namen (K1-Rest, Brett 2026-12-09-7588), danach A3 (nur der Knopf) und B.
 
 ## Offen — Suche
 

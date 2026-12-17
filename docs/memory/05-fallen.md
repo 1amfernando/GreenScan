@@ -572,3 +572,10 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Zwischenspeicher nicht“ blieb gruen: eine eigene Art aus Teil (c) stand noch in der Liste, das Abmelden baute die Liste neu und
   leerte den Speicher ueber `_gsArtenListeNeu` mit. Erst als (c) hinter sich aufraeumte, war sie rot. Ebenso „Stufe des Eintrags
   statt der Art“: bei den gewaehlten Arten waren beide gleich — erst die Christrose (Eintrag 3, Art 5) trennt sie.
+- **16.12.2026 (A2a, Pruefung von #388)** `_gsLinaNorm` macht aus einem Bindestrich ein Leerzeichen — danach ist ein TEIL eines
+  Bindestrich-Worts ein ganzer Name: „Rose“ in „Christ-Rose“, „Kerbel“ in „Wiesen-Kerbel“. Die Liste fuehrt beide Arten
+  zusammengeschrieben (Christrose 5), und die Karte sagte „Rose ✅ Ungiftig“ — 38 von 43 solchen Schreibweisen. Mein Fall kannte nur
+  Bindestrich-Namen, die die Liste MIT Bindestrich fuehrt (Hunds-Petersilie); gefunden hat es die Pruefung des Koordinators. Wer
+  normierten Text durchsucht, fragt, welche Grenze die Normierung verwischt, und rechnet sie mit (`_gsLinaBindestriche`). Und wer
+  zwei Regeln hintereinander baut (Rang, dann Gleichstand), braucht Testdaten, in denen sie verschieden waehlen — sonst bleibt die
+  Gegenprobe gruen (die Stufe der ART hoeher als die des Eintrags trennt sie).

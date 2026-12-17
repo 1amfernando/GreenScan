@@ -91436,8 +91436,8 @@ function gsOnLogout() {
   // die nach dem Abmelden und Wiederanmelden DESSELBEN Kontos ankam, allein im neuen Gespräch und ging als
   // Vorgeschichte mit der nächsten Frage an die KI.
   try { if (typeof _gsLinaGespraechWechsel === 'function') _gsLinaGespraechWechsel(); window._gsLinaMsgs = []; window._gsLinaConvId = null; window._gsLinaInhaltZeit = null; } catch(_){}
-  try { window._gsLinaScan = null; window._gsLinaAnfang = null; } catch(_){}
-  try { _gsLinaArtKartenMemo = Object.create(null); _gsLinaArtKartenMemoN = -1; _gsLinaArtKartenMemoZahl = 0; } catch(_){}   // A2a: der Zwischenspeicher trägt Linas Antworten als Schlüssel   // Scheibe A: der Scan-Bezug in Lina gehört der Person, die geht (A0c: auch der vorbelegte Satz)
+  try { window._gsLinaScan = null; window._gsLinaAnfang = null; } catch(_){}   // Scheibe A: der Scan-Bezug in Lina gehört der Person, die geht (A0c: auch der vorbelegte Satz)
+  try { _gsLinaArtKartenMemo = Object.create(null); _gsLinaArtKartenMemoN = -1; _gsLinaArtKartenMemoZahl = 0; } catch(_){}   // A2a: der Zwischenspeicher trägt Linas Antworten als Schlüssel
   try { window._gsDiaryPhotoB64 = null; } catch(_){}   // Scheibe 2: ein im Tagebuch gewaehltes, nicht gespeichertes Foto
   // Gegenpruefung Scheibe 1 (vorbestehend): der XP-Puffer lebt nur im Arbeitsspeicher und ueberlebte das
   // Abmelden — ein nicht gebuchter Betrag von A ging mit dem ersten Gewinn von B auf dessen Konto.
@@ -95444,6 +95444,34 @@ function _gsLinaArtVorkommen(q, a, idx) {
   if (l.length > 5) vork(l, '');
   return { eintraege: eintraege, spannen: spannen };
 }
+// Wo stand im Text ein Bindestrich zwischen zwei Buchstaben? _gsLinaNorm macht aus „-“ ein Leerzeichen — dann steht „Kerbel“ als
+// ganzer Name in „Wiesen-Kerbel“ und „Rose“ in „Christ-Rose“ (Prüfung von #388; die Liste führt beide Arten zusammengeschrieben,
+// Wiesenkerbel 2, Christrose 5, und die Karte sagte „✅ Ungiftig“). Gerechnet mit denselben Schritten wie _gsLinaNorm, mit der Stelle
+// jedes Leerzeichens im Ergebnis; nur ein einzelner Bindestrich zwischen zwei Buchstaben zählt („Kerbel – Suppe“, „-Kerbel“ und ein
+// Zeilenumbruch bleiben, wie sie waren). Weicht die Nachrechnung von _gsLinaNorm ab, gilt jede Stelle als Bindestrich: dann gibt es
+// keine Karte, nie eine falsche.
+function _gsLinaBindestriche(t) {
+  var q = ' ' + _gsLinaNorm(t) + ' ', an = Object.create(null);
+  try {
+    var z = Array.from(String(t == null ? '' : t).toLowerCase().normalize('NFC').replace(/ß/g, 'ss'));
+    var wort = function (c) { return /[\p{L}\p{N}]/u.test(c); }, buch = function (c) { return /\p{L}/u.test(c); };
+    var out = ' ', lauf = [], vorher = '';
+    for (var i = 0; i < z.length; i++) {
+      var c = z[i];
+      if (!wort(c)) { lauf.push(c); continue; }
+      if (lauf.length && out.length > 1) {
+        if (lauf.length === 1 && /^[-‐‑]$/.test(lauf[0]) && buch(vorher) && buch(c)) an[out.length] = 1;
+        out += ' ';
+      }
+      lauf = [];
+      out += c; vorher = c;
+    }
+    out += ' ';
+    if (out !== q) return { q: q, an: null };
+  } catch (_) { return { q: q, an: null }; }
+  return { q: q, an: an };
+}
+window._gsLinaBindestriche = _gsLinaBindestriche;
 function _gsLinaArtKarten(text) {
   var leer = { karten: [], weitere: 0, giftigWeiter: [] };
   try {
@@ -95454,8 +95482,12 @@ function _gsLinaArtKarten(text) {
     var erg = { karten: [], weitere: 0, giftigWeiter: [] };
     var tr = _gsArtenTreffer(t);
     if (tr && tr.zahl) {
-      var q = ' ' + _gsLinaNorm(t) + ' ', idx = _gsLatIndex();   // Binomen → Einträge, einmal je Länge der Liste gebaut
+      var bs = _gsLinaBindestriche(t), q = bs.q, idx = _gsLatIndex();   // Binomen → Einträge, einmal je Länge der Liste gebaut
       var arten = tr.arten.map(function (a) { return _gsLinaArtVorkommen(q, a, idx); });
+      // Ein Treffer, der an ein Bindestrich-Wort grenzt, ist ein TEIL dieses Worts und gibt keine Karte — ausser der ganze
+      // Bindestrich-Name ist ein Name der Liste: dann beginnt und endet SEIN Treffer an einem echten Leerzeichen („Hunds-Petersilie“,
+      // „Wald-Geissblatt“). Keine Karte ist hier Stille, nie eine falsche Entwarnung.
+      arten.forEach(function (x) { x.spannen = x.spannen.filter(function (s) { return !!bs.an && !bs.an[s.a] && !bs.an[s.e - 1]; }); });
       var innen = function (s, x) {
         return arten.some(function (y) { return y !== x && y.spannen.some(function (o) { return o.a <= s.a && s.e <= o.e && (o.e - o.a) > (s.e - s.a); }); });
       };
@@ -95474,7 +95506,25 @@ function _gsLinaArtKarten(text) {
         var ang = _gsArtAnzeige(sp) || sp, ti = _gsToxInfo(ang);
         kand.push({ id: sp.id, name: String(sp.name || ''), lat: String(sp.lat || ''), emoji: sp.emoji, sym: ti.sym, label: ti.label, bg: ti.bg, color: ti.color,
           giftig: !!(ang.toxic || ang.tox >= 2),   // = gsIstGiftig(sp), der Filter „☠️ Giftig“
-          stelle: frei[0].a, rang: (typeof ang.tox === 'number') ? ang.tox : (ang.toxic ? 3 : 0.5) });
+          stelle: frei[0].a, rang: (typeof ang.tox === 'number') ? ang.tox : (ang.toxic ? 3 : 0.5), sp: sp, gleichnamig: 0 });
+      });
+      // EINE Karte je Name (Prüfung von #388): die Liste führt „Rose“ 19-mal und „Brennnessel“ 4-mal, je mit eigenem Binomen — sie
+      // füllten den Deckel mit demselben Namen, und der Rest zählte Binomen statt Namen („+400 weitere“ bei 40 Namen). Gezeigt wird die
+      // vorsichtigste Stufe dieses Namens; bei Gleichstand der Eintrag, den _gsVorsichtigste aus ihnen wählt, und die Karte sagt, wie
+      // viele weitere Arten der Liste so heissen.
+      var nachName = Object.create(null), namen = [];
+      kand.forEach(function (k) { var n = _gsLinaNorm(k.name); if (!nachName[n]) { nachName[n] = []; namen.push(n); } nachName[n].push(k); });
+      kand = namen.map(function (n) {
+        var g = nachName[n];
+        if (g.length === 1) return g[0];
+        var vs = _gsVorsichtigste(g.map(function (k) { return k.sp; }));
+        var best = g.slice().sort(function (x, y) { return (y.rang - x.rang) || ((y.sp === vs ? 1 : 0) - (x.sp === vs ? 1 : 0)) || (x.stelle - y.stelle); })[0];
+        var k = {};
+        for (var f in best) if (Object.prototype.hasOwnProperty.call(best, f)) k[f] = best[f];
+        k.stelle = Math.min.apply(null, g.map(function (x) { return x.stelle; }));
+        k.giftig = g.some(function (x) { return x.giftig; });
+        k.gleichnamig = g.length - 1;
+        return k;
       });
       kand.sort(function (x, y) { return (y.rang - x.rang) || (x.stelle - y.stelle); });
       erg.karten = kand.slice(0, GS_LINA_ARTKARTEN_MAX);
@@ -95498,7 +95548,9 @@ function _gsLinaArtKartenHtml(ak, mi) {
         + 'style="display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;padding:8px 10px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">'
         + '<span aria-hidden="true" style="font-size:22px;line-height:1;flex:0 0 auto;">' + _gsEmoji(k.emoji, '🌿') + '</span>'
         + '<span style="flex:1;min-width:0;"><span style="display:block;font-weight:800;font-size:var(--fs-sm);line-height:1.3;">' + escHtml(k.name) + '</span>'
-        + (k.lat ? '<span style="display:block;font-style:italic;font-size:var(--fs-xs);color:var(--muted);line-height:1.3;">' + escHtml(k.lat) + '</span>' : '') + '</span>'
+        + (k.lat ? '<span style="display:block;font-style:italic;font-size:var(--fs-xs);color:var(--muted);line-height:1.3;">' + escHtml(k.lat) + '</span>' : '')
+        + (k.gleichnamig ? '<span data-lina-art-gleich="' + (k.gleichnamig | 0) + '" style="display:block;font-size:var(--fs-xs);color:var(--muted);line-height:1.3;">'
+          + escHtml(k.gleichnamig === 1 ? _gsSatz('+1 weitere Art dieses Namens in der Liste') : _gsSatz('+{1} weitere Arten dieses Namens in der Liste', k.gleichnamig)) + '</span>' : '') + '</span>'
         + '<span class="scan-tox-badge" style="margin:0;padding:3px 8px;font-size:var(--fs-xs);white-space:nowrap;flex:0 0 auto;background:' + k.bg + ';color:' + k.color + ';">' + k.sym + ' ' + escHtml(k.label) + '</span>'
         + '</button>';
     });

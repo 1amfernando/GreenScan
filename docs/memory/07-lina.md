@@ -36,8 +36,9 @@ Artkarte gilt nur, wenn `_gsArtenTreffer` dieselbe Art nennt.
 
 Unter jeder der letzten sechs Antworten zeichnet `gsLinaRender` die Arten, die die
 Antwort mit ganzem Namen oder Binomen nennt, als Karten (`_gsLinaArtKarten`, A2a,
-v33.110): Name, Binomen und Stufe aus der Artenliste, nie aus dem Text der KI; giftige
-zuerst, hoechstens vier, der Rest gezaehlt. Antippen oeffnet die Art UEBER Lina
+v33.110): Name, Binomen und Stufe aus der Artenliste, nie aus dem Text der KI; nie ein Teil
+eines Bindestrich-Worts (`_gsLinaBindestriche`), eine Karte je Name; giftige zuerst,
+hoechstens vier, der Rest nach Namen gezaehlt. Antippen oeffnet die Art UEBER Lina
 (`gsLinaArtKarteOeffnen`, `_gsUeberLina`) — das Gespraech und der Bezug zum Scan
 bleiben. Die Karten gehen nie an die KI. *(scan_check SL37)*
 
