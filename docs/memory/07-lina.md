@@ -34,6 +34,14 @@ gsLinaSend()                                index.html, grep "async function gsL
 Ohne Netz oder Schluessel antwortet `getSmartAnswer` (Offline-Chat) — seine
 Artkarte gilt nur, wenn `_gsArtenTreffer` dieselbe Art nennt.
 
+Unter jeder der letzten sechs Antworten zeichnet `gsLinaRender` die Arten, die die
+Antwort mit ganzem Namen oder Binomen nennt, als Karten (`_gsLinaArtKarten`, A2a,
+v33.110): Name, Binomen und Stufe aus der Artenliste, nie aus dem Text der KI; nie ein Teil
+eines Bindestrich-Worts (`_gsLinaBindestriche`), eine Karte je Name; giftige zuerst,
+hoechstens vier, der Rest nach Namen gezaehlt. Antippen oeffnet die Art UEBER Lina
+(`gsLinaArtKarteOeffnen`, `_gsUeberLina`) — das Gespraech und der Bezug zum Scan
+bleiben. Die Karten gehen nie an die KI. *(scan_check SL37)*
+
 ## Der Spiegel und wem eine Antwort gehört (v33.61)
 
 `gs_lina_verlauf` (in `GS_USER_KEYS`) hält das laufende Gespräch auf dem Gerät,
@@ -400,6 +408,11 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   KI (`_gsScanKiSteuerfelderWeg`); `_gsLinaKurz` faltet selbst; aus der
   Artenliste prueft `_gsLinaAnfangBezug` die Frage ohne den vorbelegten Satz,
   nur in diesem Gespraech (`scan_check` SL27–SL31).
+- Eine Anzeige UNTER einer Antwort (A2a, `_gsLinaArtKarten`): rechnet aus der Antwort
+  mit den Regeln der Liste, steht nur auf dem Bildschirm (nicht in `_gsLinaMsgs[].content`,
+  nicht im Spiegel), laedt beim Zeichnen nichts und oeffnet ueber Lina, ohne sie zu
+  schliessen (`scan_check` SL37). Seit a946 (v33.110) ist auch ein Name aus der
+  Artenliste gefaltet: `_gsArtEingang` gibt Name, Latein und Familie durch `_gsScanKiText`.
 - Nie: `gsTagebuchDelete` (die einzige loeschende Funktion ohne Rueckfrage,
   0 UI-Aufrufer) als Tool. Nie eine zweite Rechnung fuer etwas, das der
   Kalender beantwortet (`06-kalender.md`).

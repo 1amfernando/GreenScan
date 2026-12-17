@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.90', date: '01.12.2026',
+      headline: '„Jetzt sammeln“ fragt dasselbe wie Lina — keine giftige Art, kein Doldenblütler, Früchte nur in ihrer Erntezeit',
+      summary: 'Der Saison-Tipp auf der Startseite stellt jetzt dieselbe Frage wie „Saison bei dir“: er empfiehlt nur, was Lina „sammelbar“ nennt — keine geschützte oder giftige Art, keine mit Giftstufe, keinen Doldenblütler und Früchte nur in ihrer Erntezeit. Früchte, Beeren und Nüsse erkennt die App jetzt auch, wenn die Verwendung sie erst später nennt (Johannisbeere, Preiselbeere, Kletterrose, Weinrebe). Unter „Später“ steht bei Früchten der Beginn der Ernte, nicht der Blüte. Der Ginkgo ist nie „sammelbar“.',
+      user_summary: '„Jetzt sammeln“ empfiehlt nur noch, was Lina sammelbar nennt — und Früchte erst, wenn sie reif sind.',
+      user_items: [
+        {emoji:'🧺', bold:'„Jetzt sammeln“ wie Lina:', text:' die Startseite empfiehlt keine giftige Art, keine mit Giftstufe und keinen Doldenblütler mehr.'},
+        {emoji:'🍒', bold:'Früchte in ihrer Erntezeit:', text:' auch Johannisbeere, Preiselbeere, Kletterrose und Weinrebe — und „Später“ nennt bei Früchten den Beginn der Ernte.'},
+        {emoji:'⚠️', bold:'Ginkgo:', text:' seine Samen sind roh giftig — er ist nie „sammelbar“.'},
+      ]
+  },
+  {
     v: 'v33.89', date: '01.12.2026',
       headline: 'Lina sagt „sammelbar“ bei Früchten nur in der Erntezeit — und öffnet schnell, auch mit vielen Funden',
       summary: 'Bei Früchten, Beeren und Nüssen ist die Saison der Artenliste oft die Blütezeit. „Sammelbar“ steht dort jetzt nur noch in einer Erntezeit, die die Liste ausdrücklich nennt; sonst heisst es „Erntezeit nicht bekannt“. Doldenblütler sind nie „sammelbar“ — sie lassen sich mit dem Schierling verwechseln. Ein giftiger Name ohne eindeutige Art wird genannt, und „Funde auf deiner Karte“ zeigt nur deine eigenen Funde. Mit vielen Funden öffnet Lina schneller. Der Saison-Tipp auf der Startseite empfiehlt keine geschützte Art mehr zum Sammeln.',

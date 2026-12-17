@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.109.20261213">
+<meta name="app-version" content="33.110.20261216">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -26466,11 +26466,15 @@ function _gsArtEingang(c) {
     if (s == null || typeof s === 'object') return '';
     return String(s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
   };
-  var nm = txt(c.name, 80);
+  // a946 (A2a, 13.12.2026): Name, Latein und Familie einer Art aus fremder Hand tragen keine Marke, an der Lina eine Aktion erkennt
+  // oder ein Prompt Regeln setzt ([[GS_ACTION]], REGEL:, SYSTEM:) — gefaltet wie jeder Freitext der KI (_gsScanKiText). Bis hier kam
+  // ein solcher Name einer eigenen Art über die Artenliste roh in Linas ARTEN-Zeile. Ein Name ohne Marke geht unverändert durch; die
+  // Ids eigener Arten (SCAN_/USR_ mit Zeitstempel) und der Community-Arten (Slug des Servers) hängen nicht am Namen.
+  var nm = _gsScanKiText(txt(c.name, 80));
   if (!nm) return null;
   var kat = GS_ART_KATEGORIEN[String(c.cat || '').toLowerCase()] ? String(c.cat).toLowerCase() : 'wildpflanze';
   var a = {
-    name: nm, lat: txt(c.lat, 80), fam: txt(c.fam, 80), cat: kat,
+    name: nm, lat: _gsScanKiText(txt(c.lat, 80)), fam: _gsScanKiText(txt(c.fam, 80)), cat: kat,
     emoji: _gsEmoji(c.emoji, (typeof gsCatEmoji === 'function' ? gsCatEmoji({ cat: kat }) : '🌿')),
     desc: txt(c.desc, 1500), habitat: txt(c.habitat, 400), season: txt(c.season, 200),
     uses: txt(c.uses, 600), warning: txt(c.warning, 600), lookalike: txt(c.lookalike, 600)
@@ -26487,6 +26491,10 @@ function _gsArtEingang(c) {
   return a;
 }
 window._gsArtEingang = _gsArtEingang;
+// a946: der Name, wie ihn die Artenliste nach dem Eingang trägt — für Vergleiche mit gespeicherten ROHEN Namen (Entfernen, Sitzung).
+// Ein Name, den der Eingang verwirft, bleibt roh (er steht ohnehin nie in der Liste).
+function _gsArtEingangName(s) { var a = _gsArtEingang({ name: s }); return a ? a.name : String(s == null ? '' : s); }
+window._gsArtEingangName = _gsArtEingangName;
 
 // v30.66: admin-freigegebene Community-Arten (species.source='community', via Arten-Vorschlag-Review)
 // live in window.DB mergen → erscheinen im Scanner/Detail. SICHERHEIT (HL#24): tox bleibt null +
@@ -26573,6 +26581,7 @@ function _gsArtenListeNeu() {
   try { _gsWissenLinkCache = {}; } catch (_) {}
   try { _gsFundArtMerker = { schluessel: '', art: null, name: null, binom: null }; } catch (_) {}
   try { window._lastSearchResults = null; } catch (_) {}   // „weitere laden" zeichnete sonst Karten der alten Liste
+  try { _gsLinaArtKartenMemo = Object.create(null); _gsLinaArtKartenMemoN = -1; _gsLinaArtKartenMemoZahl = 0; } catch (_) {}   // A2a: Karten unter Linas Antworten
 }
 // S1 (08.12.2026): Felder, die eine KI ueber eine Art SCHRIEB (nicht auf dem Foto sah). Bei einer eigenen Art stehen sie in
 // `ki_alt` und nur zugeklappt im Detail — nie als Angabe der Liste (Suche, Filter „Heilpflanze“, Offline-Chat, Lichtmesser).
@@ -26648,7 +26657,7 @@ window._gsEigeneArtMerken = _gsEigeneArtMerken;
 function _gsEigeneArtVergessen(quelle, name) {
   _gsEigeneSitzung = _gsEigeneSitzung.filter(function (s) {
     if (quelle && s.quelle !== quelle) return true;
-    return !!(name && String((s.roh && s.roh.name) || '') !== String(name));
+    return !!(name && _gsArtEingangName((s.roh && s.roh.name) || '') !== _gsArtEingangName(name));   // a946: beide Seiten wie in der Liste
   });
 }
 window._gsEigeneArtVergessen = _gsEigeneArtVergessen;
@@ -27013,7 +27022,7 @@ async function gsEigeneArtEntfernen(id) {
   var lk = (typeof _gsNormLat === 'function') ? _gsNormLat(sp.lat || '') : '';
   var trifft = function (roh) {
     if (!roh || typeof roh !== 'object') return false;
-    var n = String(roh.name || '').toLowerCase().trim();
+    var n = _gsArtEingangName(roh.name || '').toLowerCase().trim();   // a946: gefaltet wie der Name in der Liste (sp.name)
     var l = (typeof _gsNormLat === 'function') ? _gsNormLat(roh.lat || '') : '';
     return !!((n && n === name) || (lk && lk.indexOf(' ') > 0 && l === lk));
   };
@@ -83151,6 +83160,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.110', date: '16.12.2026',
+      headline: 'Die Arten aus Linas Antwort stehen als Karten darunter — Name, Latein und Giftstufe aus unserer Artenliste',
+      summary: 'A2a und Brett a946. Unter jeder der letzten sechs Antworten von Lina stehen bis zu vier Karten für die Arten, die die Antwort mit ganzem Namen oder Binomen nennt. Name, Binomen und Giftstufe kommen aus unserer Artenliste, nie aus dem Text der KI; giftige stehen vorn, und was über vier hinausgeht, wird gezählt, giftige mit Namen. Eine Art, die nur der eigene Scanner kennt, bekommt keine Karte; eine Art aus der Community steht als „Noch nicht geprüft“ da. Antippen öffnet die Art über Lina, das Gespräch bleibt offen; erst dann holt die App Bild und Text. Dazu a946: Name, Latein und Familie einer neuen Art aus dem Scanner werden gesäubert wie jeder Text der KI, bevor sie in der Artenliste und in dem stehen, was Lina über deine Arten weiss.',
+      user_summary: 'Nennt Lina eine Art, steht darunter eine Karte mit Name, Latein und Giftstufe aus unserer Artenliste. Antippen öffnet die Art.',
+      user_items: [
+        {emoji:'🌿', bold:'Arten aus Linas Antwort:', text:' nennt Lina eine Art mit ganzem Namen, steht darunter eine Karte mit Name, Latein und Giftstufe, giftige zuerst. Antippen öffnet die Art, das Gespräch mit Lina bleibt offen.'},
+        {emoji:'☠️', bold:'Die Artenliste zählt, nicht die KI:', text:' schreibt Lina etwa „Maiglöckchen ist ungiftig“, zeigt die Karte trotzdem „Tödlich giftig“, so wie unsere Artenliste die Art führt.'},
+        {emoji:'🔒', bold:'Nichts lädt von selbst:', text:' Bild und Text einer Art holt die App erst, wenn du ihre Karte antippst.'},
+        {emoji:'🛡️', bold:'Neue Arten aus dem Scanner:', text:' Name, Latein und Familie, die die KI einer neuen Art gibt, werden gesäubert wie jeder Text der KI, bevor sie in der Artenliste und bei Lina stehen.'},
+      ]
+  },
+  {
     v: 'v33.109', date: '13.12.2026',
       headline: 'Die Giftstufe der KI gilt überall so, wie die Scan-Karte sie zeigt — Steckbrief, Alternativen, Verlauf und Lina',
       summary: 'K-STUFE 2 und LR-1/LR-2 aus der Lese-Prüfung zu v33.108. Steckbrief, Leiste der anderen Möglichkeiten, Verlauf, Scan in der Cloud, eigene Art, Vorschlag, die gewählte und die bisherige Bestimmung lesen die Stufe der KI mit derselben Regel wie die Karte: eine ganze Zahl bis 5, „giftig“ ohne Zahl als eigene Angabe, nie eine erfundene 3 oder 4 und keine 0 für „nicht bekannt“. Die Prüfung auf der Karte sagt es, wenn die KI eine Art giftiger einstuft als unsere Artenliste oder eine Art mit Stufe 0 „giftig“ nennt — vorher stand dort „stimmt überein“ bzw. „es gilt die unserer Artenliste“. Lina und der Scan-Chat nennen ein „giftig“ der KI auch dort, wo die Karte die Stufe der Liste zeigt; seit v33.108 ging es bei Stufe 1 und 2 der Liste verloren. Eine Stufe als Zeichenkette wie „3.“ liest die App als Zahl.',
@@ -83379,17 +83400,6 @@ window.GS_RELEASES = [
         {emoji:'🧺', bold:'Saison bei dir:', text:' neben einer giftigen oder geschützten Art steht kein „Ernte ab …“ mehr, der Weissdorn heisst in der Blüte nicht mehr sammelbar, und Doldenblütler wie der Liebstöckel nie.'},
       ]
   },
-  {
-    v: 'v33.90', date: '01.12.2026',
-      headline: '„Jetzt sammeln“ fragt dasselbe wie Lina — keine giftige Art, kein Doldenblütler, Früchte nur in ihrer Erntezeit',
-      summary: 'Der Saison-Tipp auf der Startseite stellt jetzt dieselbe Frage wie „Saison bei dir“: er empfiehlt nur, was Lina „sammelbar“ nennt — keine geschützte oder giftige Art, keine mit Giftstufe, keinen Doldenblütler und Früchte nur in ihrer Erntezeit. Früchte, Beeren und Nüsse erkennt die App jetzt auch, wenn die Verwendung sie erst später nennt (Johannisbeere, Preiselbeere, Kletterrose, Weinrebe). Unter „Später“ steht bei Früchten der Beginn der Ernte, nicht der Blüte. Der Ginkgo ist nie „sammelbar“.',
-      user_summary: '„Jetzt sammeln“ empfiehlt nur noch, was Lina sammelbar nennt — und Früchte erst, wenn sie reif sind.',
-      user_items: [
-        {emoji:'🧺', bold:'„Jetzt sammeln“ wie Lina:', text:' die Startseite empfiehlt keine giftige Art, keine mit Giftstufe und keinen Doldenblütler mehr.'},
-        {emoji:'🍒', bold:'Früchte in ihrer Erntezeit:', text:' auch Johannisbeere, Preiselbeere, Kletterrose und Weinrebe — und „Später“ nennt bei Früchten den Beginn der Ernte.'},
-        {emoji:'⚠️', bold:'Ginkgo:', text:' seine Samen sind roh giftig — er ist nie „sammelbar“.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83600,7 +83610,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.109';
+var GS_VERSION = 'v33.110';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -91427,6 +91437,7 @@ function gsOnLogout() {
   // Vorgeschichte mit der nächsten Frage an die KI.
   try { if (typeof _gsLinaGespraechWechsel === 'function') _gsLinaGespraechWechsel(); window._gsLinaMsgs = []; window._gsLinaConvId = null; window._gsLinaInhaltZeit = null; } catch(_){}
   try { window._gsLinaScan = null; window._gsLinaAnfang = null; } catch(_){}   // Scheibe A: der Scan-Bezug in Lina gehört der Person, die geht (A0c: auch der vorbelegte Satz)
+  try { _gsLinaArtKartenMemo = Object.create(null); _gsLinaArtKartenMemoN = -1; _gsLinaArtKartenMemoZahl = 0; } catch(_){}   // A2a: der Zwischenspeicher trägt Linas Antworten als Schlüssel
   try { window._gsDiaryPhotoB64 = null; } catch(_){}   // Scheibe 2: ein im Tagebuch gewaehltes, nicht gespeichertes Foto
   // Gegenpruefung Scheibe 1 (vorbestehend): der XP-Puffer lebt nur im Arbeitsspeicher und ueberlebte das
   // Abmelden — ein nicht gebuchter Betrag von A ging mit dem ersten Gewinn von B auf dessen Konto.
@@ -95399,6 +95410,185 @@ function _gsLinaArtenZeile(text) {
 }
 window._gsLinaArtenZeile = _gsLinaArtenZeile;
 
+// ══ A2a (13.12.2026): Arten aus Linas Antwort als Karten ══════════════════════════════════════════════════════════════
+// Fernando (08.12.): „Ich will dass der Scanner und Lina verknüpft werden.“ Unter einer Antwort Linas stehen die Arten, die sie
+// nennt, als Karten aus der ARTENLISTE. Welche Arten, sagt _gsArtenTreffer (die eine Regel für Arten in einem Freitext, §3.3);
+// Name, Binomen und Giftstufe kommen aus dem Eintrag der Liste über _gsArtAnzeige — nie aus dem Text der KI, nie eine Stufe der
+// KI. Eine eigene Art (Scan, KI-Steckbrief) bekommt keine Karte: sie ist kein Eintrag der Liste (_gsListenEintrag).
+// Gerechnet wird beim Zeichnen, einmal je Text (_gsArtenTreffer kostet 6–10 ms je Antwort, gemessen 13.12.2026), und nur unter den
+// letzten GS_LINA_ARTKARTEN_ANTWORTEN Antworten. Die Karte lädt nichts: Bild und Text von Wikipedia lädt erst das Artendetail,
+// das sie beim Antippen öffnet — wie aus der Trefferliste („wenn du eine Art öffnest“). An die KI geht nichts davon.
+// Eine Karte bekommt nur eine Art, deren GANZER Name oder Binomen im Text steht — so zählt die Gift-Gegenprobe eine Art aus der
+// ANTWORT (Lina 11). Über den Umgangsnamen und die Deklinations-Regel bringt _gsArtenTreffer weitere Arten mit, die dort nicht
+// stehen: „Efeu“ die Efeu-Geranie (eine Pelargonie), „Knoblauch“ den Knoblauch-Sauerklee, „den Grünen Knollenblätterpilz“ auch
+// den Weissen und den Frühlings-Knollenblätterpilz (gemessen 13.12.2026). Warnt die Gegenprobe, nennt ihre Zeile die Art mit
+// vollem Namen — dann hat sie ihre Karte. Reihenfolge: die giftigen vorn (Stufe absteigend, „nicht geprüft“ vor „ungiftig“),
+// sonst wie im Text. Was der Deckel weglässt, wird gezählt, und eine giftige Art darunter wird genannt (Lina 18: eine Warnung
+// fällt nie unter einen Deckel).
+var GS_LINA_ARTKARTEN_MAX = 4;          // so viele Karten unter einer Antwort
+var GS_LINA_ARTKARTEN_ANTWORTEN = 6;    // unter so vielen der letzten Antworten
+var _gsLinaArtKartenMemo = Object.create(null), _gsLinaArtKartenMemoN = -1, _gsLinaArtKartenMemoZahl = 0;
+// Wo im Text steht die Art? Jedes Vorkommen eines ihrer GANZEN Namen (alle Einträge mit ihrem Binomen) oder des Binomens — dieselben
+// zwei Vergleiche wie in _gsArtenTreffer. Ein Vorkommen IN einem längeren gefundenen Namen zählt nicht: „Petersilie“ steht in
+// „Hunds-Petersilie“, „Schwarzer Holunder“ in „Schwarzer Holunder Zwerg“ — nennt die Antwort nur die giftige Art, bekäme sonst die
+// harmlose eine Karte („Petersilie ✅ Ungiftig“ unter einer Warnung vor der Hunds-Petersilie).
+function _gsLinaArtVorkommen(q, a, idx) {
+  var k = (typeof _gsNormLat === 'function') ? _gsNormLat(a.lat || '') : '', binom = !!(k && k.indexOf(' ') > 0);
+  var eintraege = binom ? (Object.prototype.hasOwnProperty.call(idx, k) ? idx[k] : []) : DB.filter(function (s) { return s && s.name === a.name; });
+  var spannen = [], gesehen = Object.create(null);
+  var vork = function (s, name) {
+    for (var i = q.indexOf(' ' + s + ' '); i >= 0; i = q.indexOf(' ' + s + ' ', i + 1)) spannen.push({ a: i, e: i + s.length + 2, name: name });
+  };
+  eintraege.concat([a]).forEach(function (e) { var n = _gsLinaNorm(e && e.name); if (n.length > 3 && !gesehen[n]) { gesehen[n] = 1; vork(n, n); } });
+  var l = _gsLinaNorm(a.lat);
+  if (l.length > 5) vork(l, '');
+  return { eintraege: eintraege, spannen: spannen };
+}
+// Wo stand im Text ein Bindestrich zwischen zwei Buchstaben? _gsLinaNorm macht aus „-“ ein Leerzeichen — dann steht „Kerbel“ als
+// ganzer Name in „Wiesen-Kerbel“ und „Rose“ in „Christ-Rose“ (Prüfung von #388; die Liste führt beide Arten zusammengeschrieben,
+// Wiesenkerbel 2, Christrose 5, und die Karte sagte „✅ Ungiftig“). Gerechnet mit denselben Schritten wie _gsLinaNorm, mit der Stelle
+// jedes Leerzeichens im Ergebnis; nur ein einzelner Bindestrich zwischen zwei Buchstaben zählt („Kerbel – Suppe“, „-Kerbel“ und ein
+// Zeilenumbruch bleiben, wie sie waren). Weicht die Nachrechnung von _gsLinaNorm ab, gilt jede Stelle als Bindestrich: dann gibt es
+// keine Karte, nie eine falsche.
+function _gsLinaBindestriche(t) {
+  var q = ' ' + _gsLinaNorm(t) + ' ', an = Object.create(null);
+  try {
+    var z = Array.from(String(t == null ? '' : t).toLowerCase().normalize('NFC').replace(/ß/g, 'ss'));
+    var wort = function (c) { return /[\p{L}\p{N}]/u.test(c); }, buch = function (c) { return /\p{L}/u.test(c); };
+    var out = ' ', lauf = [], vorher = '';
+    for (var i = 0; i < z.length; i++) {
+      var c = z[i];
+      if (!wort(c)) { lauf.push(c); continue; }
+      if (lauf.length && out.length > 1) {
+        if (lauf.length === 1 && /^[-‐‑]$/.test(lauf[0]) && buch(vorher) && buch(c)) an[out.length] = 1;
+        out += ' ';
+      }
+      lauf = [];
+      out += c; vorher = c;
+    }
+    out += ' ';
+    if (out !== q) return { q: q, an: null };
+  } catch (_) { return { q: q, an: null }; }
+  return { q: q, an: an };
+}
+window._gsLinaBindestriche = _gsLinaBindestriche;
+function _gsLinaArtKarten(text) {
+  var leer = { karten: [], weitere: 0, giftigWeiter: [] };
+  try {
+    var t = String(text == null ? '' : text);
+    if (!t.trim() || typeof DB === 'undefined' || !Array.isArray(DB) || !DB.length) return leer;
+    if (_gsLinaArtKartenMemoN !== DB.length || _gsLinaArtKartenMemoZahl > 60) { _gsLinaArtKartenMemo = Object.create(null); _gsLinaArtKartenMemoN = DB.length; _gsLinaArtKartenMemoZahl = 0; }
+    if (_gsLinaArtKartenMemo[t]) return _gsLinaArtKartenMemo[t];
+    var erg = { karten: [], weitere: 0, giftigWeiter: [] };
+    var tr = _gsArtenTreffer(t);
+    if (tr && tr.zahl) {
+      var bs = _gsLinaBindestriche(t), q = bs.q, idx = _gsLatIndex();   // Binomen → Einträge, einmal je Länge der Liste gebaut
+      var arten = tr.arten.map(function (a) { return _gsLinaArtVorkommen(q, a, idx); });
+      // Ein Treffer, der an ein Bindestrich-Wort grenzt, ist ein TEIL dieses Worts und gibt keine Karte — ausser der ganze
+      // Bindestrich-Name ist ein Name der Liste: dann beginnt und endet SEIN Treffer an einem echten Leerzeichen („Hunds-Petersilie“,
+      // „Wald-Geissblatt“). Keine Karte ist hier Stille, nie eine falsche Entwarnung.
+      arten.forEach(function (x) { x.spannen = x.spannen.filter(function (s) { return !!bs.an && !bs.an[s.a] && !bs.an[s.e - 1]; }); });
+      var innen = function (s, x) {
+        return arten.some(function (y) { return y !== x && y.spannen.some(function (o) { return o.a <= s.a && s.e <= o.e && (o.e - o.a) > (s.e - s.a); }); });
+      };
+      var kand = [], ids = Object.create(null);
+      arten.forEach(function (x) {
+        var frei = x.spannen.filter(function (s) { return !innen(s, x); }).sort(function (p, r) { return p.a - r.a; });
+        if (!frei.length) return;   // nur über Umgangsnamen, Deklination oder als Teil eines längeren Namens dazugekommen
+        var liste = x.eintraege.filter(function (s) { return s && s.id && _gsListenEintrag(s); });
+        if (!liste.length) return;   // eine eigene Art (Scan, KI-Steckbrief) ist kein Eintrag der Liste
+        // der Name, der im Text steht — der längste („Echter Beinwell“, nicht „Beinwell“: beide sind Namen derselben Art)
+        var lang = frei.slice().sort(function (p, r) { return (r.e - r.a) - (p.e - p.a); }), sp = null;
+        for (var li = 0; li < lang.length && !sp; li++) { var ln = lang[li].name; if (ln) sp = liste.filter(function (s) { return _gsLinaNorm(s.name) === ln; })[0] || null; }
+        sp = sp || liste[0];
+        if (ids[sp.id]) return;
+        ids[sp.id] = 1;
+        var ang = _gsArtAnzeige(sp) || sp, ti = _gsToxInfo(ang);
+        kand.push({ id: sp.id, name: String(sp.name || ''), lat: String(sp.lat || ''), emoji: sp.emoji, sym: ti.sym, label: ti.label, bg: ti.bg, color: ti.color,
+          giftig: !!(ang.toxic || ang.tox >= 2),   // = gsIstGiftig(sp), der Filter „☠️ Giftig“
+          stelle: frei[0].a, rang: (typeof ang.tox === 'number') ? ang.tox : (ang.toxic ? 3 : 0.5), sp: sp, gleichnamig: 0 });
+      });
+      // EINE Karte je Name (Prüfung von #388): die Liste führt „Rose“ 19-mal und „Brennnessel“ 4-mal, je mit eigenem Binomen — sie
+      // füllten den Deckel mit demselben Namen, und der Rest zählte Binomen statt Namen („+400 weitere“ bei 40 Namen). Gezeigt wird die
+      // vorsichtigste Stufe dieses Namens; bei Gleichstand der Eintrag, den _gsVorsichtigste aus ihnen wählt, und die Karte sagt, wie
+      // viele weitere Arten der Liste so heissen.
+      var nachName = Object.create(null), namen = [];
+      kand.forEach(function (k) { var n = _gsLinaNorm(k.name); if (!nachName[n]) { nachName[n] = []; namen.push(n); } nachName[n].push(k); });
+      kand = namen.map(function (n) {
+        var g = nachName[n];
+        if (g.length === 1) return g[0];
+        var vs = _gsVorsichtigste(g.map(function (k) { return k.sp; }));
+        var best = g.slice().sort(function (x, y) { return (y.rang - x.rang) || ((y.sp === vs ? 1 : 0) - (x.sp === vs ? 1 : 0)) || (x.stelle - y.stelle); })[0];
+        var k = {};
+        for (var f in best) if (Object.prototype.hasOwnProperty.call(best, f)) k[f] = best[f];
+        k.stelle = Math.min.apply(null, g.map(function (x) { return x.stelle; }));
+        k.giftig = g.some(function (x) { return x.giftig; });
+        k.gleichnamig = g.length - 1;
+        return k;
+      });
+      kand.sort(function (x, y) { return (y.rang - x.rang) || (x.stelle - y.stelle); });
+      erg.karten = kand.slice(0, GS_LINA_ARTKARTEN_MAX);
+      var rest = kand.slice(GS_LINA_ARTKARTEN_MAX);
+      erg.weitere = rest.length;
+      erg.giftigWeiter = rest.filter(function (k) { return k.giftig; }).map(function (k) { return k.name; });
+    }
+    _gsLinaArtKartenMemo[t] = erg; _gsLinaArtKartenMemoZahl++;
+    return erg;
+  } catch (_) { return leer; }
+}
+window._gsLinaArtKarten = _gsLinaArtKarten;
+function _gsLinaArtKartenHtml(ak, mi) {
+  try {
+    if (!ak || !ak.karten || !ak.karten.length) return '';
+    var nr = mi | 0;
+    var h = '<div data-lina-arten="' + nr + '" style="display:flex;flex-direction:column;gap:6px;max-width:82%;margin:-2px 0 10px;">'
+      + '<div style="font-size:var(--fs-xs);color:var(--muted);line-height:1.4;">' + escHtml(_gsSatz('In dieser Antwort genannt — so führt sie die Artenliste:')) + '</div>';
+    ak.karten.forEach(function (k, ki) {
+      h += '<button type="button" data-lina-art="' + nr + ':' + ki + '" onclick="gsLinaArtKarteOeffnen(' + nr + ',' + ki + ')" '
+        + 'style="display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;padding:8px 10px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">'
+        + '<span aria-hidden="true" style="font-size:22px;line-height:1;flex:0 0 auto;">' + _gsEmoji(k.emoji, '🌿') + '</span>'
+        + '<span style="flex:1;min-width:0;"><span style="display:block;font-weight:800;font-size:var(--fs-sm);line-height:1.3;">' + escHtml(k.name) + '</span>'
+        + (k.lat ? '<span style="display:block;font-style:italic;font-size:var(--fs-xs);color:var(--muted);line-height:1.3;">' + escHtml(k.lat) + '</span>' : '')
+        + (k.gleichnamig ? '<span data-lina-art-gleich="' + (k.gleichnamig | 0) + '" style="display:block;font-size:var(--fs-xs);color:var(--muted);line-height:1.3;">'
+          + escHtml(k.gleichnamig === 1 ? _gsSatz('+1 weitere Art dieses Namens in der Liste') : _gsSatz('+{1} weitere Arten dieses Namens in der Liste', k.gleichnamig)) + '</span>' : '') + '</span>'
+        + '<span class="scan-tox-badge" style="margin:0;padding:3px 8px;font-size:var(--fs-xs);white-space:nowrap;flex:0 0 auto;background:' + k.bg + ';color:' + k.color + ';">' + k.sym + ' ' + escHtml(k.label) + '</span>'
+        + '</button>';
+    });
+    if (ak.weitere) {
+      var gw = ak.giftigWeiter || [], gn = gw.slice(0, 3).join(', ') + (gw.length > 3 ? ' ' + _gsSatz('+{1} weitere', gw.length - 3) : '');
+      h += '<div data-lina-arten-weitere="1" style="font-size:var(--fs-xs);color:var(--muted);line-height:1.4;">'
+        + escHtml(ak.weitere === 1 ? _gsSatz('+1 weitere Art aus dieser Antwort') : _gsSatz('+{1} weitere Arten aus dieser Antwort', ak.weitere))
+        + (gw.length ? ' · <b style="color:var(--c-danger-d);">' + escHtml(_gsSatz('darunter giftig: {1}', gn)) + '</b>' : '') + '</div>';
+    }
+    return h + '</div>';
+  } catch (_) { return ''; }
+}
+window._gsLinaArtKartenHtml = _gsLinaArtKartenHtml;
+// Antippen öffnet das Artendetail ÜBER Lina — das Gespräch bleibt darunter offen, mit seinem Scan-Bezug.
+function gsLinaArtKarteOeffnen(mi, ki) {
+  try {
+    var m = (window._gsLinaMsgs || [])[mi];
+    if (!m || m.role === 'user') return;
+    var k = (_gsLinaArtKarten(m.content).karten || [])[ki];
+    if (!k) return;
+    if (!DB.some(function (s) { return s && s.id === k.id; })) {
+      if (typeof gsToast === 'function') gsToast(_gsSatz('Diese Art steht nicht (mehr) in der Artenliste.'), 'info', 3000);
+      return;
+    }
+    openDetail(k.id);
+    _gsUeberLina('detail-modal');
+  } catch (_) {}
+}
+window.gsLinaArtKarteOeffnen = gsLinaArtKarteOeffnen;
+// openModal legt ein Fenster über das oberste offene — aber nur, solange es keinen eigenen z-index trägt. Das Artendetail behält
+// den aus einem früheren Öffnen über einem anderen Fenster (4001) und läge dann unter Lina (5000): offen, aber nicht zu sehen.
+function _gsUeberLina(id) {
+  var d = document.getElementById(id), l = document.getElementById('gs-nl-modal');
+  if (!d || !l || !d.classList.contains('open') || !l.classList.contains('open')) return;
+  var zl = parseInt(getComputedStyle(l).zIndex, 10) || 0, zd = parseInt(getComputedStyle(d).zIndex, 10) || 0;
+  if (zd <= zl) d.style.zIndex = String(zl + 1);
+}
+
 // (ko) NEIN-Rolle (25.11.2026, Hold-out des Koordinators zu (kj)): ein Verneinungsstamm, der nur eine SORGE, eine Gefahr
 // oder das GIFT verneint, ist eine Entwarnung — „Keine Sorge, die kannst du essen.“, „… zu essen ist kein Problem.“, „Sie ist
 // nicht giftig, du kannst sie essen.“ NEIN machte den ganzen Teil still, und die Entwarnung selbst war die falsche Zusage. Die
@@ -97643,6 +97833,9 @@ function gsLinaRender(typing){
   if (!msgs.length) {
     body = '<div style="text-align:center;padding:24px 10px;color:var(--muted);"><div style="font-size:40px;">🌿</div><div style="font-weight:800;color:var(--g-dark);margin:8px 0 4px;font-size:var(--fs-lg);">' + _t('lina_greeting','Hallo, ich bin Lina!') + '</div><div style="font-size:var(--fs-md);line-height:1.6;max-width:300px;margin:0 auto;">' + _t('lina_greeting_sub','Deine Garten- &amp; Natur-Coachin — frag mich alles zu Pflanzen, Garten, Kräutern, Pilzen &amp; Saison. 🌱') + '</div></div>';
   } else {
+    // A2a: Karten nur unter den letzten GS_LINA_ARTKARTEN_ANTWORTEN Antworten — je Text einmal gerechnet (_gsLinaArtKarten)
+    var _akAb = msgs.length, _akN = 0;
+    for (var _ai = msgs.length - 1; _ai >= 0 && _akN < GS_LINA_ARTKARTEN_ANTWORTEN; _ai--) { if (msgs[_ai] && msgs[_ai].role !== 'user') { _akN++; _akAb = _ai; } }
     msgs.forEach(function(m, mi){
       var isU = m.role === 'user';
       body += '<div style="display:flex;justify-content:'+(isU?'flex-end':'flex-start')+';margin:8px 0;">'
@@ -97658,6 +97851,7 @@ function gsLinaRender(typing){
         var _al = m.aktion ? _gsLinaAktionLabel(m.aktion) : '';
         if (_al) _kn += '<button data-lina-aktion="' + mi + '" onclick="gsLinaAktionTun(' + mi + ')" style="' + _ks + '">' + escHtml(_al) + '</button>';
         if (_kn) body += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 10px;">' + _kn + '</div>';
+        if (mi >= _akAb) body += _gsLinaArtKartenHtml(_gsLinaArtKarten(m.content), mi);   // A2a: die Arten aus dieser Antwort
       }
     });
   }

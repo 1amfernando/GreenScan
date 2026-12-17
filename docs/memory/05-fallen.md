@@ -558,3 +558,24 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   die KI hoeher einstufte, und „es gilt die unserer Artenliste (0 von 5)“ unter „Giftig laut KI“. Gefunden haben es der Fall ueber
   ALLE Anzeigen und eine Lese-Pruefung; eine Community-Art (Stufe null) fand erst das Nachpruefen einer eigenen Behauptung („jeder
   Eintrag traegt eine Stufe“ stimmt nur fuer die gepflegten).
+- **16.12.2026 (A2a, v33.110)** Was eine Warnung vorsichtig macht, macht eine Anzeige falsch. `_gsArtenTreffer` zieht zu
+  einem Namen die Familie und deklinierte Teilnamen mit — fuer die Gift-Gegenprobe richtig, fuer eine Karte „in dieser Antwort
+  genannt“ nicht: „Efeu“ ergab eine Karte „Efeu-Geranie“ (sogar unter „darunter giftig“), „Knoblauch“ eine „Knoblauch-Sauerklee“,
+  „den Gruenen Knollenblaetterpilz“ zwei andere Knollenblaetterpilze. Eine Karte zaehlt nur den ganzen Namen oder das Binomen, und
+  ein Name in einem laengeren gehoert dem laengeren („Petersilie“ in „Hunds-Petersilie“). Wer eine Rechnung fuer einen zweiten
+  Zweck nimmt, fragt, welcher ihrer Rueckfaelle fuer DIESEN Zweck eine Behauptung waere (SL37).
+- **16.12.2026 (A2a)** `closeModal` setzt den z-index nicht zurueck. Ein Fenster, das schon einmal offen war, behaelt seine Zahl
+  (4001) und liegt beim naechsten Oeffnen UNTER einem Fenster, das seither darueber kam (Lina, 5000) — `.open` stimmt, zu sehen ist
+  es nicht. Wer ein Fenster ueber ein anderes oeffnet, misst mit `document.elementFromPoint` an seiner Stelle (`_gsUeberLina`,
+  SL37 (f)).
+- **16.12.2026 (A2a)** Eine Gegenprobe kann ein FRUEHERER Teil desselben Falls gruen machen. „Abmelden raeumt den
+  Zwischenspeicher nicht“ blieb gruen: eine eigene Art aus Teil (c) stand noch in der Liste, das Abmelden baute die Liste neu und
+  leerte den Speicher ueber `_gsArtenListeNeu` mit. Erst als (c) hinter sich aufraeumte, war sie rot. Ebenso „Stufe des Eintrags
+  statt der Art“: bei den gewaehlten Arten waren beide gleich — erst die Christrose (Eintrag 3, Art 5) trennt sie.
+- **16.12.2026 (A2a, Pruefung von #388)** `_gsLinaNorm` macht aus einem Bindestrich ein Leerzeichen — danach ist ein TEIL eines
+  Bindestrich-Worts ein ganzer Name: „Rose“ in „Christ-Rose“, „Kerbel“ in „Wiesen-Kerbel“. Die Liste fuehrt beide Arten
+  zusammengeschrieben (Christrose 5), und die Karte sagte „Rose ✅ Ungiftig“ — 38 von 43 solchen Schreibweisen. Mein Fall kannte nur
+  Bindestrich-Namen, die die Liste MIT Bindestrich fuehrt (Hunds-Petersilie); gefunden hat es die Pruefung des Koordinators. Wer
+  normierten Text durchsucht, fragt, welche Grenze die Normierung verwischt, und rechnet sie mit (`_gsLinaBindestriche`). Und wer
+  zwei Regeln hintereinander baut (Rang, dann Gleichstand), braucht Testdaten, in denen sie verschieden waehlen — sonst bleibt die
+  Gegenprobe gruen (die Stufe der ART hoeher als die des Eintrags trennt sie).

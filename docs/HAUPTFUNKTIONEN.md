@@ -355,6 +355,20 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     brett:2026-12-12-9482), und der Verlauf nennt eine Stufe mit drei Wörtern statt der sechs der Karte (brett:2026-12-12-852d).
     Gegenproben: LR 4 rot; K-STUFE 2 25, davon 24 rot, eine gleichwertig (das Symbol im Verlauf aus der Cloud — die Spalte liefert nur
     Zahlen).
+20g. ✅ v33.110 — A2a und Brett a946 (Vorgabe des Koordinators vom 13.12.; `scan_check` SL37, SL38) — **Die Arten aus Linas Antwort
+    stehen als Karten darunter, aus der Artenliste.** Unter jeder der letzten sechs Antworten stehen bis zu vier Karten für die Arten,
+    deren ganzer Name oder Binomen in der Antwort steht: Name, Binomen und Stufe der ART aus der Liste (`_gsArtAnzeige` →
+    `_gsToxInfo`), nie aus dem Text der KI — „Maiglöckchen ist ungiftig und essbar.“ zeigt „Tödlich giftig“, die Christrose (Eintrag 3)
+    die Stufe der Art (5). Giftige zuerst; was über vier hinausgeht, wird gezählt, giftige mit Namen. Der Familien-Zug und die
+    Deklinations-Regel von `_gsArtenTreffer` geben keine Karte (gemessen: „Efeu“ → „Efeu-Geranie“, „Knoblauch“ → „Knoblauch-Sauerklee“),
+    und ein Name in einem längeren gehört dem längeren („Petersilie“ in „Hunds-Petersilie“). Eine eigene Art bekommt keine Karte, eine
+    Community-Art steht als „Noch nicht geprüft“ da. Antippen öffnet die Art über Lina (`_gsUeberLina` — das Detail lag mit einem alten
+    z-index darunter); erst dann holt die Artenansicht Bild und Text, kein neuer Host. Die Karten gehen nicht an die KI. a946:
+    `_gsArtEingang` faltet Name, Latein und Familie mit `_gsScanKiText`; Entfernen und das Vergessen der Sitzung vergleichen beide
+    Seiten gefaltet. 15 Gegenproben, jede rot an ihrem Teil. Aus der Prüfung des Koordinators zu #388: ein Teil eines Bindestrich-Worts
+    gibt keine Karte mehr („Rose“ in „Christ-Rose“ sagte „Ungiftig“, die Christrose hat Stufe 5 — vorher 38 von 43 solchen Schreibweisen,
+    jetzt 0), und es gibt eine Karte je Name (vorsichtigste Stufe, der Rest nach Namen gezählt); sieben Gegenproben dazu, alle rot.
+    Offen: das Ergebnis ohne erkannten Namen (K1-Rest, Brett 2026-12-09-7588), danach A3 (nur der Knopf) und B.
 
 ## Offen — Suche
 
