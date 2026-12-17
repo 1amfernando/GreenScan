@@ -10943,13 +10943,16 @@ const FAELLE = [
           'Keine eindeutige Bestimmung', 'Non identifié', 'Non identificato', 'No identificado', 'Pflanze', 'Pilz', 'Gras', 'Unbekannte Pflanze',
           'Unknown plant', 'Plante inconnue', 'Pianta sconosciuta', 'Planta desconocida', 'Nicht identifizierbar', 'Unidentified mushroom',
           'Fungo non identificato', 'Hongo no identificado', 'Plant', 'Mushroom', 'Fungus', 'Plante', 'Pianta', 'Planta', 'Fungo', 'Hongo',
-          'Grass', 'Unbestimmte Pflanze', 'Nicht eindeutig bestimmbar', 'unklar', 'Not identifiable', 'Inconnu', '?', '—', 'N/A'];
+          'Grass', 'Unbestimmte Pflanze', 'Nicht eindeutig bestimmbar', 'unklar', 'Not identifiable', 'Inconnu', '?', '—', 'N/A', '123', '…'];
         const ECHT = ['Unbekannter Knollenblätterpilz', 'Knollenblätterpilz (unbestimmt)', 'Amanita sp.', 'Champignon', 'Champignon non identifié',
           'Steinpilz', 'Zittergras', 'Grasnelke', 'Plantain', 'Herb Robert', 'Champignon de Paris', 'Fungo porcino', 'Planta de tomate',
-          'Herbe aux chats', 'Erba cipollina', 'Hongo ostra', 'Pilz, vermutlich Täubling', 'Seta de cardo', 'Bärlauch (nicht sicher)'];
+          'Herbe aux chats', 'Erba cipollina', 'Hongo ostra', 'Pilz, vermutlich Täubling', 'Seta de cardo', 'Bärlauch (nicht sicher)',
+          // Prüfung des Koordinators zu #389: ein Name in einer anderen Schrift ist ein Name — der Schnitt an [a-zà-ÿß] liess von ihm kein Wort übrig
+          'Зверобой', '蒲公英', 'Ромашка аптечная', 'Œillet'];
         const nichtLeer = LEER.filter(s => !_gsScanNameLeer(s)), leerEcht = ECHT.filter(s => _gsScanNameLeer(s));
         if (nichtLeer.length) f.push('(a) nicht als leer erkannt: ' + nichtLeer.join(' | '));
         if (leerEcht.length) f.push('(a) als leer genommen, nennt aber eine Art: ' + leerEcht.join(' | '));
+        if (!_gsScanHatNamen({ name: '蒲公英', latin: '蒲公英属' }) || !_gsScanHatNamen({ name: 'Зверобой', latin: '' })) f.push('(a) ein Scan mit einem Namen in anderer Schrift hat für _gsScanHatNamen keinen Namen');
         const namen = new Set(); DB.forEach(s => { if (s && s.name) namen.add(s.name); if (s && s.lat) namen.add(s.lat); });
         const leerListe = [...namen].filter(n => _gsScanNameLeer(n));
         if (namen.size < 4000) f.push('(a) Aufbau: nur ' + namen.size + ' Namen in der Artenliste');

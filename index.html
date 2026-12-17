@@ -40675,10 +40675,14 @@ var GS_SCAN_NAME_LEER_WOERTER = (function () {
   return w;
 })();
 function _gsScanNameLeer(s) {
-  var t = String(s == null ? '' : s).toLowerCase();
+  var t = String(s == null ? '' : s).toLowerCase().normalize('NFC');
   if (/^\s*n\/a\s*$/.test(t)) return true;
-  var woerter = t.split(/[^a-zà-ÿß0-9]+/).filter(Boolean);
-  return !woerter.length || woerter.every(function (x) { return GS_SCAN_NAME_LEER_WOERTER[x] === 1; });
+  // Prüfung des Koordinators zu #389: die Wörter in JEDER Schrift (\p{L}, \p{N}). Der Schnitt an [a-zà-ÿß0-9] liess von „Зверобой“
+  // und „蒲公英“ kein Wort übrig — beide galten als leer, auf main waren sie Namen. Leer ist ein Name nur ohne einen einzigen
+  // Buchstaben („—“, „?“, „123“) oder wenn jedes Wort ein Unsicherheits-, Gattungs- oder Füllwort ist.
+  if (!/\p{L}/u.test(t)) return true;
+  var woerter = t.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return woerter.every(function (x) { return GS_SCAN_NAME_LEER_WOERTER[x] === 1; });
 }
 window._gsScanNameLeer = _gsScanNameLeer;
 function _gsScanHatNamen(r) { return !!r && (!_gsScanNameLeer(r.name) || !_gsScanNameLeer(r.latin)); }
