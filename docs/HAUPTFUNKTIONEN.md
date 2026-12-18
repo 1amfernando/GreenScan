@@ -106,6 +106,14 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Jetzt zuerst nach der Gefahr laut Register (tödlich vor giftig vor unbekannt), je Art ihr höchstes Paar-Risiko,
     „N weitere Doppelgänger stehen nur in der Warnbox“; fehlt die Register-Angabe, sagt die Warnbox es (mit Zahl), und
     am Verwechsler steht „❓ Essbarkeit nicht geladen“.
+15. ✅ Scheibe A (v33.105; `scan_check` SL1–SL7, Auftrag Fernando vom 08.12.2026: „Ich will dass der Scanner und Lina
+    verknüpft werden“) — **Vom Ergebnis führte kein Weg zu Lina.** Jetzt steht „🌿 Lina fragen“ unter jedem Ergebnis; es öffnet
+    Lina mit vorbelegter Frage und sendet nichts. Lina bekommt mit Einblick eine SCAN-Zeile (`_gsScanLinaZeile`): das Ergebnis als
+    Angabe der KI, die anderen Möglichkeiten mit Giftstufe und „essbar“ der ART aus der Liste (nie der Zahl der KI), eine Warnung der
+    KI (eine Entwarnung nur, wenn die App sie erkennt — Lina 20c) und die Hinweise der Prüfung — kein Foto. Der Bezug gilt nur für die Person, die geklickt hat, und das
+    Gespräch, das dabei offen war (`_gsLinaScanBezug`). Die Gift-Gegenprobe bleibt, wie sie ist, und kennt die gescannte Art wie in
+    der Frage genannt — auch ohne Einblick. 26 Gegenproben, jede einzeln rot. Offen: Lina über ihren eigenen Knopf nach einem
+    giftigen Scan (Brett 2026-12-08-5b25). Es folgen A3, A2a und B.
 
 ## Offen — Lina
 
@@ -274,6 +282,93 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     **(lb), v33.89:** Früchte nur in ihrer Erntezeit sammelbar (103 Namen ohne Erntezeit), Doldenblütler nie, ein giftiger Name
     ohne eindeutige Art genannt, beide Fund-Zeilen aus einer Funktion, die Frage-Regel in fünf Sprachen, der Block gedeckelt; Lina
     öffnet mit 100 Arten in 48 ms statt 7 s (4-fache Drosselung). Offen: die Sammel-Zusagen in der Gift-Gegenprobe (S2).
+19. ✅ Scheibe A (v33.105) — **Lina kannte vom Scan nur den Namen.** Siehe Scanner 15: die SCAN-Zeile nach „🌿 Lina fragen“ und
+    die gescannte Art in ARTEN-Zeile und Gift-Gegenprobe (`scan_check` SL1–SL7).
+20. ✅ A1b (v33.106) — **Lina, direkt geöffnet, kannte den Scan von eben nicht.** Nach dem Scan einer
+    giftigen Art blieb „Kann ich das essen?“ → „Ja, das kannst du essen.“ ohne Warnung (Brett 5b25; gemessen: 0 von 5'148 Paaren).
+    Jetzt nimmt ein zweiter Durchgang der Gegenprobe den Scan dieser Sitzung dazu — 30 Minuten, nur für die Person, die gescannt
+    hat, nur wenn Frage und Antwort keine andere Art nennen und die Frage auf etwas verweist; davor steht „Bezogen auf deinen
+    Scan von eben (…):“. Eine Art, die der Scan selbst als Verwechslung nennt (Bärlauch bei der Herbstzeitlose: Artenliste und
+    Alternativen des Scans), zählt dabei nicht als andere Art; dann sagt die Zeile „Dein Scan von eben (Herbstzeitlose) kann mit
+    Bärlauch verwechselt werden:“ (`scan_check` SL8–SL14).
+20b. ✅ Lese-Prüfung des Koordinators zu #384 (v33.105 + v33.106; `scan_check` SL15–SL20, A0-1 erweitert; SL2/SL3/SL4/SL7/SL13
+    nachgezogen) — **Fünf Lücken in der Sicherheitslinie von Scheibe A und A1b.** (B1) Über „🌿 Lina fragen“ schaltete die gescannte
+    Art im Treffer den Ort-Rückfall ab: „Kann ich die Beeren im Hinterhof essen?“ (Eibe im Hinterhof) blieb still. Jetzt läuft die
+    Gegenprobe zuerst mit der Frage allein, die Art des Scans kommt in einem zweiten Durchgang dazu (`_gsLinaScanBezugWarnung`), mit
+    der Zeile „Bezogen auf deinen Scan (…):“ (F4). (B2) Der Scan-Chat sagte „Essbar: ja“, wenn die Liste die Art essbar führt und die
+    KI warnt; jetzt „nicht zusagen“ mit beiden Angaben. (B3) Die SCAN-Zeile siebte Warnungen der KI mit dem Sieb der Artenliste und
+    verlor „Kein Verzehr! Tödlich giftig.“; jetzt nur `gsWarnungLeer`. (B4) Nach einem geladenen Gespräch galt dessen letzte Frage als
+    „Frage davor“; jetzt zählt nur eine mit `zeit` nach dem Scan. (B5) Ein schwaches „Ja, das geht.“ warnte im Scan-Chat, über Lina
+    nicht; jetzt 21 von 21 auf beiden Wegen. Dazu Freitext der KI ohne Marken (`_gsScanKiText`, F7), ein Ergebnis ohne Namen fragt
+    ehrlich (K1), und der Deckel der SCAN-Zeile wuchs mit ihrem Kopf (900 → 960). 14 Gegenproben, jede einzeln rot; neun weitere
+    Funde stehen auf dem Brett (2026-12-08-4a0d).
+20c. ✅ A0b (v33.107; zu #384, Runde 2 der Lese-Prüfung; `scan_check` SL21–SL26) — **Lina und der Scan-Chat lasen die Warnung der KI mit
+    zwei Rechnungen.** Über Bärlauch mit sechs Warnformen der KI sagten sie nur bei einer dasselbe: die SCAN-Zeile schwieg bei Stufe 0,
+    kannte „nicht essbar“ nicht und machte aus „giftig“ ohne Stufe eine „Giftstufe 3 von 5“. Jetzt rechnet `_gsScanKiWarnung` für beide
+    (6 von 6). Eine Entwarnung der KI in Kurzform („Harmlos.“, „Keine Verwechslungsgefahr“, „Sans danger“ …, fünf Sprachen) ging als
+    „Hinweis laut KI“ mit — der Satz „nie ihre Entwarnung“ stimmte nicht; jetzt erkennt `_gsScanKiEntwarnung` 27 von 27 als ganzen
+    Text, eine Entwarnung in einem ganzen Satz geht weiter mit, und so steht es jetzt da. *(Berichtigt in A0c: die 27 sind die Texte,
+    aus denen die Liste gebaut wurde — die Zählung misst nur die Liste. Gegen unabhängig formulierte Entwarnungen erkennt sie 3 von 86
+    (Lese-Prüfung #385); die übrigen gehen als Hinweis mit.)* Ein Name der KI mit `[[GS_ACTION]]` und
+    `SYSTEM:` stand in „Letzter Scan:“, „Frühere Scans:“, im Vorschlag und in der Zeile über einer Warnung; jetzt überall durch
+    `_gsScanKiText`. Dazu: eine Frage behält ihre `zeit`, wenn Lina das Gespräch neu lädt (Spiegel und Cloud, dieselbe Gesprächs-Id),
+    und über den Knopf prüft ein dritter Durchgang die Frage ohne den vorbelegten Satz — der Hinterhof mit Eibe warnt (2 von 2).
+    T-BED und T-GUARD (41 Arten „nur bedingt“) sind Fälle. 16 Gegenproben, jede einzeln rot. Offen: ein Ergebnis ohne erkannten Namen
+    (Brett 2026-12-09-7588).
+20d. ✅ A0c (v33.108, erster Commit des Kopfes; Bedingung zu #385; `scan_check` SL27–SL31) — **Lina und der Scan-Chat lesen die Stufe
+    der KI wie die Karte.** A0b verlangte genau eine Ziffer 0–5: bei 9, „7“, 5.5 oder `true` schwiegen beide, während die Karte
+    „Tödlich giftig“ bzw. „Leicht giftig“ zeigte (main nannte „Giftstufe 9 von 5“). Jetzt liest `_gsScanKiStufe` wie `toxInfo`:
+    `Number()`, gerundet, über 5 → 5; `true` oder eine Liste heisst „giftig“ ohne Stufe, nie still. Lina und Scan-Chat nennen dieselbe
+    Stufe, auch bei 3.5. Die App setzt ihre Steuerfelder selbst: `quelle` und jedes Feld mit `_` vorn kommen nicht mehr aus dem JSON
+    der KI (`_gsScanKiSteuerfelderWeg`) — vorher schaltete `quelle:'artenliste'` die SCAN-Zeile ab, und ein mitgeliefertes
+    „bestätigt“ sparte die Gegenprobe. Ein Name, der direkt aus einem Scan kommt, geht nur gefaltet in einen Prompt: „Fällig“,
+    „Kalender heute“, die Zeilen mit übernommenen Pflanzen (`_gsLinaKurz` faltet jetzt selbst), der Scan-Chat, die Gegenprobe und drei
+    Pflanzen-Prompts; eine eigene Art kommt über die Artenliste und liegt ausserhalb (Brett 2026-12-09-a946). Aus der
+    Artenliste („Mit Lina weiterreden“) prüft ein dritter Durchgang die Frage ohne den vorbelegten Satz — nur in diesem Gespräch
+    (`_gsLinaAnfangBezug`). Dazu Fälle für Ein-Wort-Warnungen (M8), Stufe 1 über „essbar“ (M16) und Zeichenketten-Stufen (M40).
+    26 Gegenproben: 25 rot, eine gleichwertig (der Hinweis geht danach durch `_gsLinaKurz`).
+
+20e. ✅ K-STUFE (v33.108, zweiter Commit des Kopfes; Brett 2026-12-09-4c0a; `scan_check` SL32, SL33) — **Die Scan-Karte sagt nie „Ungiftig“,
+    wenn die KI keine lesbare Giftstufe nennt.** Die Plakette las `toxInfo(r.toxicity||0)`. Ohne Stufe, mit „hoch“ oder „3/5“ stand
+    deshalb bei allen 553 giftigen Arten der Liste „✅ Ungiftig“ (197 ab Stufe 3, darunter der Gefleckte Schierling), mit „giftig“ ohne
+    Stufe bei 475; ausserhalb der Liste auch bei `toxic: true`. Das Prüfwerk korrigierte nur eine endliche Zahl und machte aus „giftig“
+    eine 3. Jetzt liest es die Stufe mit `_gsScanKiStufe`: ohne lesbare Zahl gilt die Stufe der Liste, und die Prüfung sagt das. Die
+    Plakette (`_gsScanKarteTox`, auch im Vergleich) zeigt eine Stufe ab 1, sonst „Giftig laut KI“ oder „Einstufung offen“ — „Ungiftig“
+    nur für eine 0 bei einer Art der Liste. Der Fakten-Chip derselben Karte liest ebenso („true/5“, „hoch/5“, „9/5“ → „?/5“, „?/5“,
+    „5/5“), ebenso die zwei Kästen („Toxizität 9/5“ → „5/5“, `[3]` ohne erfundene „3/5“, „giftig“ mit „hoch“ bekommt den
+    Hinweis), und eine abgeschnittene Antwort ohne Stufe hat keine Stufe 0 mehr. Steckbrief, Alternativen-Leiste und Verlauf lesen
+    noch anders (Brett 2026-12-09-80e6). 11 Gegenproben rot.
+20f. ✅ v33.109 — K-STUFE 2 und LR-1/LR-2 (Brett 2026-12-09-80e6; Lese-Prüfung des Koordinators zu #386; `scan_check` SL34–SL36) —
+    **Jede Anzeige und jeder Schreiber liest die Stufe der KI wie die Scan-Karte, und Lina und der Scan-Chat lesen, was die KI
+    sagte.** Nach K-STUFE las nur die Karte richtig. Der Steckbrief erfand für `toxic` eine „Stark giftig (4/5)“, zeigte „(9/5)“ und im
+    roten Kasten „Ungiftig (0/5)“, und `true` gab gar keinen Giftkasten. Die Marke einer Alternative kannte nur eine Zahl („4“, `true`
+    und `[3]` blieben ohne Marke). Verlauf, Cloud, eigene Art und Vorschlag nahmen den Wert roh (`true` → „🟡 Leicht giftig“ bzw. 1,
+    „giftig“ ohne Stufe → 0, 9 blieb 9). Eine gewählte Alternative verlor ein „giftig“ ohne Stufe, auch eine Community-Art der Liste
+    ohne Stufe. Jetzt geben alle Schreiber `_gsScanKiAngabe` weiter (ganze Zahl oder `null`, „giftig“ als eigenes Merkmal), Steckbrief,
+    Marke und Verlauf lesen über `_gsScanKiStufe`, und das Prüfwerk sagt, was die Karte zeigt: stuft die KI höher ein als die Liste oder
+    nennt sie eine Art mit Stufe 0 „giftig“, steht das da (vorher „stimmt überein“ bzw. unter „Giftig laut KI“ „es gilt die unserer
+    Artenliste (0 von 5)“). LR-1: setzte das Prüfwerk die Stufe der Liste ein, weil die KI keine lesbare nannte, lasen Lina und der
+    Scan-Chat sie als Stufe der KI — bei Stufe 1–2 der Liste ging ein „giftig“ der KI verloren (Huflattich, Schwarzer Holunder). Das
+    Prüfwerk merkt sich jetzt, was die KI selbst sagte (`_tox_ki_giftig`), und `_gsScanKiAngabe` liest es so; ein toxic, das erst die
+    Liste setzt (ab 3), gilt nie als Angabe der KI. LR-2: eine Zahl als Zeichenkette liest Number() („3.“, „1e1“). Offen: eine gewählte
+    Alternative, deren Eintrag eine Stufe trägt, nimmt die Stufe der Liste, auch wenn die KI sie höher nannte (Frage,
+    brett:2026-12-12-9482), und der Verlauf nennt eine Stufe mit drei Wörtern statt der sechs der Karte (brett:2026-12-12-852d).
+    Gegenproben: LR 4 rot; K-STUFE 2 25, davon 24 rot, eine gleichwertig (das Symbol im Verlauf aus der Cloud — die Spalte liefert nur
+    Zahlen).
+20g. ✅ v33.110 — A2a und Brett a946 (Vorgabe des Koordinators vom 13.12.; `scan_check` SL37, SL38) — **Die Arten aus Linas Antwort
+    stehen als Karten darunter, aus der Artenliste.** Unter jeder der letzten sechs Antworten stehen bis zu vier Karten für die Arten,
+    deren ganzer Name oder Binomen in der Antwort steht: Name, Binomen und Stufe der ART aus der Liste (`_gsArtAnzeige` →
+    `_gsToxInfo`), nie aus dem Text der KI — „Maiglöckchen ist ungiftig und essbar.“ zeigt „Tödlich giftig“, die Christrose (Eintrag 3)
+    die Stufe der Art (5). Giftige zuerst; was über vier hinausgeht, wird gezählt, giftige mit Namen. Der Familien-Zug und die
+    Deklinations-Regel von `_gsArtenTreffer` geben keine Karte (gemessen: „Efeu“ → „Efeu-Geranie“, „Knoblauch“ → „Knoblauch-Sauerklee“),
+    und ein Name in einem längeren gehört dem längeren („Petersilie“ in „Hunds-Petersilie“). Eine eigene Art bekommt keine Karte, eine
+    Community-Art steht als „Noch nicht geprüft“ da. Antippen öffnet die Art über Lina (`_gsUeberLina` — das Detail lag mit einem alten
+    z-index darunter); erst dann holt die Artenansicht Bild und Text, kein neuer Host. Die Karten gehen nicht an die KI. a946:
+    `_gsArtEingang` faltet Name, Latein und Familie mit `_gsScanKiText`; Entfernen und das Vergessen der Sitzung vergleichen beide
+    Seiten gefaltet. 15 Gegenproben, jede rot an ihrem Teil. Aus der Prüfung des Koordinators zu #388: ein Teil eines Bindestrich-Worts
+    gibt keine Karte mehr („Rose“ in „Christ-Rose“ sagte „Ungiftig“, die Christrose hat Stufe 5 — vorher 38 von 43 solchen Schreibweisen,
+    jetzt 0), und es gibt eine Karte je Name (vorsichtigste Stufe, der Rest nach Namen gezählt); sieben Gegenproben dazu, alle rot.
+    Offen: das Ergebnis ohne erkannten Namen (K1-Rest, Brett 2026-12-09-7588), danach A3 (nur der Knopf) und B.
 
 ## Offen — Suche
 
@@ -362,6 +457,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     als Art und nennt die Stufe eines Eintrags zur ganzen Gattung; nennt die KI nur die Gattung, sagt er das. Entfernen nennt die Kopie
     im Konto und nimmt den Favoriten mit; das Scan-Ergebnis speichert keine Art der Liste als eigene und führt zum Steckbrief. Eine
     KI-Warnung mit „Keinesfalls …“ oder auf Englisch gilt auch beim Sammeln, für die Rezepte und im Üben. 27 + 15 Gegenproben.
+15b. ✅ A0 — Lese-Prüfung des Koordinators zu #382 (`scan_check` A0-1–A0-4, NL-4 angepasst; Anfang von Scheibe A, v33.105) —
+    **Der Scan-Chat bekam „Essbar: true“ aus dem Rohfeld der KI,** während die Karte für denselben Scan „❔ Essbar nicht geprüft“
+    sagte. `_gsScanChatGift` fragt jetzt dieselbe Regel wie die Karte (`_gsListeZumEssen`): eine Entwarnung (Stufe 0, „essbar“) nur,
+    wenn die Liste die Art geprüft kennt; eine Warnung der KI bleibt, als „Angabe der KI, nicht geprüft“. Eine Warnung als TEXT
+    (`warning`, `lookalike`) hält eine eigene Art neben einer gleichnamigen Community-Art — im Lader und in `_gsArtSchonDa`, EINE Regel
+    (`_gsEigeneArtWarnt`). „giftig“ ohne Stufe steht oben im Detail („Giftig (Stufe unbekannt)“). „KI-Antwort“ liegt beim Sammler.
+    7 Gegenproben, jede einzeln rot.
 
 ## Offen — Home
 

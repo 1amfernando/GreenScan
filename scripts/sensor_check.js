@@ -4298,7 +4298,19 @@ const FAELLE = [
         await tippe(0);
         if (!/✓ Bei „Kürbis" im Gartentagebuch eingetragen\./.test(text())) klagen.push('(u) der Satz für eine Pflanzung sagt nicht „im Gartentagebuch": ' + text().slice(-120));
         if (!gsTagebuchAlle().some(e => e && e.pflanze_id === 'pl_l16_k' && /GARTEN-NOTIZ/.test(String(e.note || '') + String(e.text || '')))) klagen.push('(u) die Notiz der Pflanzung steht nicht im Gartentagebuch');
-        const rel = JSON.stringify((window.GS_RELEASES || []).find(r => r && r.v === 'v33.85') || {});
+        // Eine Release-Notiz steht inline oder — sobald der Deckel (20) sie hinausschiebt — im Archiv. Gelesen wird die GANZE
+        // Liste über den Lader der App; danach ist der Zustand wie vorher. Bis v33.106 las der Fall nur die Inline-Liste: (u)
+        // wurde rot, als v33.85 ins Archiv ging, und N9 prüfte v33.86 dort still nicht mehr. Fehlt die Notiz, misst der Fall nichts.
+        const relHolen = async (v) => {
+          const vorher = window.GS_RELEASES_ARCHIVE;
+          await new Promise(ok => { setTimeout(ok, 5000); try { gsLoadReleaseArchive(() => ok()); } catch (_) { ok(); } });
+          const r = gsAllReleases().find(x => x && x.v === v) || null;
+          if (vorher === undefined) { try { delete window.GS_RELEASES_ARCHIVE; } catch (_) { window.GS_RELEASES_ARCHIVE = undefined; } }
+          return r;
+        };
+        const v3385 = await relHolen('v33.85');
+        if (!v3385) klagen.push('(u) die Release-Notiz v33.85 steht weder inline noch im Archiv — der Fall misst nichts');
+        const rel = JSON.stringify(v3385 || {});
         if (/kommt die entfernte nicht zurück/.test(rel) || !/solange kein anderes Gerät sie danach ändert/.test(rel)) klagen.push('(u) der Changelog verspricht zu viel über die Löschmarke');
 
         // (v) Prüfung des Koordinators, c: der Text einer Karte kommt von der KI und geht in die Daten — er läuft durch die
@@ -5349,8 +5361,19 @@ const FAELLE = [
         m = melde([pf('n8', { date: '2025-05-10' })]);
         if (m.n !== 1 || /Stand vor 0 h/.test(m.b) || m.b.indexOf('Tiefstwert -1 °C am ' + t1) < 0) klagen.push('N8 Gegenrichtung (ein Frost-Tag, Vorhersage eben geladen): „' + m.b + '"');
         // ── N9 · die Release-Notiz ────────────────────────────────────────────────────────────────────
-        const rel = (window.GS_RELEASES || []).find(r => r && r.v === 'v33.86');   // liegt sie im Archiv, prüft der Fall sie nicht mehr
-        if (rel) [['die Zusammenfassung', String(rel.summary || '')], ['der Frost-Eintrag', JSON.stringify((rel.user_items || []).filter(x => x && /Frost/.test(String(x.bold || ''))))]].forEach(([wo, t]) => {
+        // Eine Release-Notiz steht inline oder — sobald der Deckel (20) sie hinausschiebt — im Archiv. Gelesen wird die GANZE
+        // Liste über den Lader der App; danach ist der Zustand wie vorher. Bis v33.106 las der Fall nur die Inline-Liste: (u)
+        // wurde rot, als v33.85 ins Archiv ging, und N9 prüfte v33.86 dort still nicht mehr. Fehlt die Notiz, misst der Fall nichts.
+        const relHolen = async (v) => {
+          const vorher = window.GS_RELEASES_ARCHIVE;
+          await new Promise(ok => { setTimeout(ok, 5000); try { gsLoadReleaseArchive(() => ok()); } catch (_) { ok(); } });
+          const r = gsAllReleases().find(x => x && x.v === v) || null;
+          if (vorher === undefined) { try { delete window.GS_RELEASES_ARCHIVE; } catch (_) { window.GS_RELEASES_ARCHIVE = undefined; } }
+          return r;
+        };
+        const rel = await relHolen('v33.86');
+        if (!rel) klagen.push('N9 die Release-Notiz v33.86 steht weder inline noch im Archiv — der Fall misst nichts');
+        else [['die Zusammenfassung', String(rel.summary || '')], ['der Frost-Eintrag', JSON.stringify((rel.user_items || []).filter(x => x && /Frost/.test(String(x.bold || ''))))]].forEach(([wo, t]) => {
           if (!/beim Start/.test(t) || !/solange die App offen ist/.test(t)) klagen.push('N9 ' + wo + ' der Release-Notiz sagt nicht „beim Start" und „solange die App offen ist"'); });
         if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
         return { ok: true, info: 'RZ-1 · RZ-2 · RZ-5 · RZ-3/4 · RZ-6 · RZ-8 · N1 · N2 · N3 · N4a · N5 · N6 · N7 · N8 · N9 je mit Gegenrichtung' };
