@@ -30,6 +30,18 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.92', date: '01.12.2026',
+      headline: 'Lina warnt auch bei „Ja, das geht.“ — und wenn sie auf Italienisch, Spanisch, Englisch oder Französisch zusagt',
+      summary: 'Lina 20. Fragst du, ob du eine giftige Pflanze essen kannst, und Lina antwortet nur „Ja, das geht.“, „Iss sie ruhig.“ oder „Die sind ein Genuss.“, prüft die App das jetzt auch gegen die Artenliste. Dasselbe gilt, wenn Lina auf Italienisch, Spanisch, Englisch oder Französisch zusagt. Steht dort eine giftige Art, kommt die Warnung über die Antwort. Umgekehrt löst eine Antwort, die auf Spanisch oder Englisch nur ablehnt („No es comestible, no la comas.“, „No, you can’t eat it.“), keine Warnung mehr aus. Steht eine Einschränkung dabei („pero sí cocida“, „but boiled they’re safe“), bleibt die Warnung. Dazu bei Terminen und Erinnerungen: nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender, und gibt es eine Pflanze mehrmals am selben Ort, sagt Lina, wie oft.',
+      user_summary: 'Linas Gift-Warnung versteht jetzt auch kurze Zusagen und andere Sprachen.',
+      user_items: [
+        {emoji:'⚠️', bold:'Auch ohne Ess-Wort:', text:' „Ja, das geht.“, „Iss sie ruhig.“ oder „Guten Appetit!“ auf die Frage, ob du eine giftige Pflanze essen kannst, bringen jetzt die Warnung.'},
+        {emoji:'🌍', bold:'In fünf Sprachen:', text:' auch „Sì, puoi mangiarle.“, „Sí, puedes comerlas.“ oder „Tu peux les manger.“ prüft die App gegen die Artenliste.'},
+        {emoji:'✅', bold:'Eine reine Absage:', text:' sagt Lina auf Spanisch oder Englisch nur Nein („No es comestible, no la comas.“), kommt keine Warnung mehr darüber. Mit einer Einschränkung („pero sí cocida“) bleibt sie.'},
+        {emoji:'📅', bold:'Termine:', text:' nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender — die Rückfrage sagt es vorher.'},
+      ]
+  },
+  {
     v: 'v33.91', date: '01.12.2026',
       headline: 'Erinnerungen und Termine von Lina landen bei der richtigen Pflanze',
       summary: 'Lina 19. Schlägt Lina vor, eine Pflanze hinzuzufügen, eine Erinnerung einzurichten oder einen Termin einzutragen, fragt die App zuerst nach. Gab es zwei Pflanzen mit demselben Namen, stand ein Termin bisher ohne Pflanze im Kalender, und eine Erinnerung ging nur direkt bei der Pflanze — auch mit dem Gartennamen. Jetzt fragt Lina, welche du meinst, und mit dem Gartennamen trifft sie genau diese. Stehen zwei gleichnamige im selben Garten, nennt Lina beide mit Sorte oder Pflanzdatum und sagt, wo es geht. Meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts. Dazu bei „Saison bei dir“: kein „Ernte ab …“ neben einer giftigen oder geschützten Art, der Weissdorn erst in seiner Erntezeit, Doldenblütler nie sammelbar.',
