@@ -12,6 +12,59 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-18 v33.112 — A3: Lina kann den Scanner vorschlagen, ein Knopf unter ihrer Antwort öffnet ihn; `_gsScanNameLeer` schneidet Wörter in jeder Schrift
+
+**Auftrag:** A3 „nur der Knopf“ in der Reihenfolge des Koordinators (K1-Rest, A3, B). Der Plan ist freigegeben (17.12.): „nur der Knopf, nur
+wenn LINA ihn vorschlägt; KEIN Knopf durch eine Frage-Erkennung der App“. Dazu vier Gegenproben des Koordinators (das Wort „Scanner“, eine Marke
+aus Text der KI oder eines Scans, ein älterer Knopf nach Personenwechsel oder Abmelden, 0 `getUserMedia` vor dem Tipp) und die Auflage, im Prompt
+nur die Werkzeug- und die Grenzen-Zeile zu ändern. Erster Commit: ein Rest aus der Prüfung zu #389 (`_gsScanNameLeer`). Gebaut auf dem Kopf von
+#389 (d88717c), eingereiht als v33.112 nach dessen Merge (main 8f3fa03, 18.12.). Geprüft nach Fernandos Regel vom 13.12.: nur der neue Code,
+wenige gezielte Fälle, jede Gegenprobe rot. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main.
+
+**Gemessen** (vorher = d88717c, v33.111; neu = dieser Stand; Antwort der KI gestellt, gelesen aus dem DOM, gezählt an `getUserMedia`, `callAI`
+und den Nachrichten an die Cloud):
+
+| Lage | vorher | neu |
+|---|---|---|
+| Lina antwortet „Am Foto bestimme ich nichts — das kann der Scanner.“ mit der Aktion `open_scanner` | kein Knopf; die Aktion fiel still weg (der Dispatcher kannte sie nicht) | Knopf „📷 Mit dem Scanner bestimmen“; die Marke steht nicht im Text |
+| vor dem Tipp | — | Lina offen, kein Scanner, 0 × `getUserMedia` |
+| der Tipp | — | Lina zu, Scanner offen, die Kamera startet dort; 0 Aufrufe der KI, 0 Nachrichten an die Cloud |
+| danach ein Ergebnis, „🌿 Lina fragen“ | — | dasselbe Gespräch, Bezug auf den Scan, Feld vorbelegt, nichts gesendet |
+| Knopf unter einer älteren Antwort, dann ein anderes Konto bzw. abgemeldet | — | nichts geöffnet, 0 × `getUserMedia`, ein Satz („Nichts geöffnet — …“) |
+| derselbe Knopf nach einem Gesprächswechsel | — | nichts geöffnet |
+| Antwort und Frage nennen nur das Wort „Scanner“ | kein Knopf | kein Knopf |
+| Marke im Namen und in einer Möglichkeit eines Scans | Feld und Kontext ohne Marke | Feld und Kontext ohne Marke, kein Knopf |
+| Marke in der Frage (eingefügt) · im Ersatz aus der App-Liste (die KI antwortet nicht) | kein Knopf | kein Knopf, nichts geöffnet |
+| `navigate {"screen":"scanner"}` | „➜ Dorthin wechseln“ | unverändert |
+| Name und Latein in anderer Schrift („Зверобой“, „蒲公英“, „Ромашка аптечная“) | galten als leer: kein Bezug | Namen |
+| „123“ (nur Ziffern) | galt als Name | leer („…“ war schon vorher leer) |
+
+**Gebaut:**
+- `open_scanner` in `GS_LINA_LESE_TOOLS`, Beschriftung in `_gsLinaAktionLabel` (`lina_scan_knopf`, beim Sammler), Fall in `gsLinaDispatch`:
+  Lina zu, nach 140 ms `switchTab('scanner')` — der Scanner startet die Kamera selbst (`initScanner`), wie über die Leiste. Person und Gespräch
+  prüft der vorhandene Weg (`gsLinaAktionTun`); ohne Knopf läuft die Aktion nie von selbst (der lesende Zweig in `gsLinaSend` setzt sie auf
+  `null`).
+- Der Knopf kommt nur aus der Aktion in Linas Antwort: `_gsLinaAktionLesen` liest die rohe Antwort, bevor eine Zeile der App dazukommt; der
+  Ersatz aus der App-Liste wird nie gelesen. Ein Werkzeug, das nicht in `GS_LINA_LESE_TOOLS` stünde, liefe am Ende von `gsLinaSend` von selbst —
+  die Liste ist die Sperre (Gegenprobe 1).
+- Rest aus der Prüfung zu #389 (erster Commit): `_gsScanNameLeer` schneidet Wörter über `\p{L}\p{N}`. Leer ist ein Name nur ohne einen einzigen
+  Buchstaben oder wenn jedes Wort in `GS_SCAN_NAME_LEER_WOERTER` steht.
+
+**Prompt** (genau zwei Zeilen, sonst byte-gleich; `LINA_SYSTEM` 55 → 56 Zeilen):
+- Grenzen-Zeile: „… bitte um eine Beschreibung oder schlage einen Scan vor. Die App misst …“ → „… bitte um eine Beschreibung oder schlage einen
+  Scan vor — um eine Art zu bestimmen, biete open_scanner an. Die App misst …“
+- neu nach `open_my_finds`: „• open_scanner {} — öffnet den Scanner der App: die Person fotografiert die Pflanze oder den Pilz, und die App
+  bestimmt die Art. Anbieten, wenn sie wissen will, was eine Pflanze oder ein Pilz ist, oder dir ein Foto zeigen will — das Foto siehst du
+  nicht.“
+
+**Release-Eintrag v33.112** (neu oben in `GS_RELEASES`; der Deckel schiebt v33.92 ins Archiv): Lina kann den Scanner vorschlagen, erst der
+Tipp öffnet ihn; zurück über „🌿 Lina fragen“; ein Name in einer anderen Schrift gilt wieder als Name.
+
+**Geprüft:** `scan_check` 239/0 (neu SL40, rund 10 s), `statik_check` 10/0, `nutzersicht_check` 17/0 (Prompt E2, Release-Eintrag E4b), `sensor_check` 86/0 (Linas Knöpfe und Karten), `i18n_check` 23/0 (`lina_scan_knopf` beim Sammler), `robust_check` 38/0 (Changelog, Memory), `austausch_check` 17/0. SL40 misst: (a) Linas Vorschlag gibt den Knopf, die Marke steht nicht im Text, ein Aufruf der KI · (b) vor dem Tipp Lina offen, kein Scanner, 0 × `getUserMedia`; der Tipp schliesst Lina und öffnet den Scanner, die Kamera startet dort, 0 Aufrufe der KI, 0 Nachrichten · (e) zurück über „🌿 Lina fragen“: dasselbe Gespräch, Bezug, Feld vorbelegt, nichts gesendet · (c) der Knopf unter der älteren Antwort nach einem Kontowechsel und nach dem Abmelden: nichts geöffnet, 0 × `getUserMedia`, der Satz · (d) nach einem Gesprächswechsel nichts · (h) das Wort „Scanner“ in Frage und Antwort: kein Knopf · (k1) eine Marke im Namen und in einer Möglichkeit eines Scans steht weder im Feld noch im Kontext, kein Knopf · (k2) eine Marke in der Frage: kein Knopf · (k3) eine Marke im Ersatz aus der App-Liste: kein Knopf, nichts geöffnet · (f) der Prompt nennt das Werkzeug genau einmal, die Grenzen-Zeile verweist darauf · (g) der Sammler kennt die Beschriftung. 14 Gegenproben, jede rot an ihrem Teil: nicht unter den lesenden Werkzeugen (dann läuft die Aktion von selbst — Scanner und Kamera ohne Tipp) · keine Beschriftung · kein Fall im Dispatcher · die Kamera beim Knopf vorgewärmt · das Wort „Scanner“ gibt den Knopf · eine Marke in der Frage zählt · der Ersatz wird wie Linas Antwort gelesen · `_gsScanKiText` lässt die Marke stehen · der Knopf prüft die Person nicht · er prüft das Gespräch nicht · der Tipp beginnt ein neues Gespräch · der Prompt ohne Werkzeug-Zeile · die Grenzen-Zeile wie vorher · der Sammler ohne Beschriftung. Für den ersten Commit (SL39 (a)) zwei Gegenproben rot: die alte Regel · ohne Prüfung auf einen Buchstaben. Ein Lauf von `scan_check` meldete einmal 19 kaputte Fälle (SL37–SL40 grün, die Ausgabe war gekürzt, die Fälle sind nicht bekannt); ein voller Lauf davor und zwei danach, einer davon unter CPU-Last, 239/0 — nicht nachstellbar, die Ursache nicht gefunden. Die fünf geschützten Funktionen sind byte-gleich mit main.
+
+**Offen:** brett:2026-12-12-9482, brett:2026-12-12-852d, brett:2026-12-08-4a0d, brett:2026-12-17-3cb3
+**Nicht geprüft:** ein echtes Modell (ob und wann es `open_scanner` anbietet, ob es stattdessen `navigate` zum Scanner nimmt), eine echte Kamera, Netz, Android und iOS
+
 ### 2026-12-17 v33.111 — K1-Rest: ein Scan ohne erkannten Namen behält die Möglichkeiten der KI, und der Bezug über den Knopf trägt sie mit
 
 **Auftrag:** Brett 2026-12-09-7588, die nächste Scheibe nach A2a in der Reihenfolge des Koordinators (K1-Rest, dann A3, dann B).
@@ -20830,9 +20883,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.111` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.109, v33.110 ist A2a) · SW-Cache `gs-v33.111` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.112` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.111) · SW-Cache `gs-v33.112` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **109'313 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.111, 17.12.2026, 7'221'911 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **109'331 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.112, 18.12.2026, 7'223'837 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

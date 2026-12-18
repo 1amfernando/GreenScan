@@ -383,6 +383,16 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     zwei Wörtern bleibt eine benannte Grenze (drei Gegenproben rot). Beim Einreihen dazu (Vorgabe des Koordinators): die Zeile über
     einer Warnung nennt die Möglichkeiten nur mit dem Namen aus der Liste, nie mit Text oder Stufe der KI, und nie gilt ein Bezug auf
     die vorige Art (vier Gegenproben rot). Es folgen A3 (nur der Knopf) und B.
+20i. ✅ v33.112 — A3 „nur der Knopf“ (`scan_check` SL40) und ein Rest aus der Prüfung von #389 (SL39 (a)) — **Lina kann den Scanner
+    vorschlagen.** Lina sieht keine Fotos. Schlägt sie einen Scan vor (die Aktion `open_scanner` in ihrer Antwort), steht unter der
+    Antwort „📷 Mit dem Scanner bestimmen“. Erst der Tipp schliesst Lina und öffnet den Scanner; die Kamera startet dort, vorher nie
+    (gezählt: 0 `getUserMedia` bis zum Tipp). Nichts geht dabei an die KI, Lina bekommt kein Foto. Den Knopf gibt es nur aus Linas
+    eigener Antwort — nie, weil die Frage oder die Antwort das Wort „Scanner“ nennt, nie aus Text eines Scans oder aus dem Ersatz der
+    App-Liste. Zurück geht es über „🌿 Lina fragen“ ins zuletzt gezeigte Gespräch, mit dem Scan als Bezug, ohne selbst zu senden. Ein
+    Knopf unter einer älteren Antwort öffnet nach einem Konto-, Anmelde- oder Gesprächswechsel nichts. Im Prompt ändern sich genau zwei
+    Zeilen: die Werkzeug-Zeile ist neu, die Grenzen-Zeile verweist auf sie. 14 Gegenproben, jede rot an ihrem Teil. Dazu der Rest aus
+    der Prüfung von #389: `_gsScanNameLeer` schneidet Wörter in jeder Schrift — „Зверобой“ und „蒲公英“ sind wieder Namen (zwei
+    Gegenproben rot). Es folgt B.
 
 ## Offen — Suche
 

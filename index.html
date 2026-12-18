@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.111.20261217">
+<meta name="app-version" content="33.112.20261218">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -16939,6 +16939,8 @@ window.GS_I18N_JS_STRINGS = {
   'lina_knopf_abgemeldet':     'Nichts geöffnet — du bist nicht mehr angemeldet.',
   // ── (kx) Lina 18: „Was wächst gerade bei dir?" — der Knopf zu den eigenen Funden ──
   'lina_funde_knopf':          '📋 Deine Funde öffnen',
+  // ── A3 (17.12.2026): Lina schlägt einen Scan vor — der Knopf zum Scanner ──
+  'lina_scan_knopf':           '📷 Mit dem Scanner bestimmen',
   // ── Scheibe A (08.12.2026): vom Scan-Ergebnis zu Lina ──
   'scan_lina_fragen':          '🌿 Lina fragen',
   // v33.61 (Lina 7): Linas feste Vorschlaege (GS_LINA_VORSCHLAEGE) — bis hier ohne Eintrag
@@ -40675,10 +40677,14 @@ var GS_SCAN_NAME_LEER_WOERTER = (function () {
   return w;
 })();
 function _gsScanNameLeer(s) {
-  var t = String(s == null ? '' : s).toLowerCase();
+  var t = String(s == null ? '' : s).toLowerCase().normalize('NFC');
   if (/^\s*n\/a\s*$/.test(t)) return true;
-  var woerter = t.split(/[^a-zà-ÿß0-9]+/).filter(Boolean);
-  return !woerter.length || woerter.every(function (x) { return GS_SCAN_NAME_LEER_WOERTER[x] === 1; });
+  // Prüfung des Koordinators zu #389: die Wörter in JEDER Schrift (\p{L}, \p{N}). Der Schnitt an [a-zà-ÿß0-9] liess von „Зверобой“
+  // und „蒲公英“ kein Wort übrig — beide galten als leer, auf main waren sie Namen. Leer ist ein Name nur ohne einen einzigen
+  // Buchstaben („—“, „?“, „123“) oder wenn jedes Wort ein Unsicherheits-, Gattungs- oder Füllwort ist.
+  if (!/\p{L}/u.test(t)) return true;
+  var woerter = t.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return woerter.every(function (x) { return GS_SCAN_NAME_LEER_WOERTER[x] === 1; });
 }
 window._gsScanNameLeer = _gsScanNameLeer;
 function _gsScanHatNamen(r) { return !!r && (!_gsScanNameLeer(r.name) || !_gsScanNameLeer(r.latin)); }
@@ -83238,6 +83244,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.112', date: '18.12.2026',
+      headline: 'Lina kann den Scanner vorschlagen — ein Knopf unter ihrer Antwort öffnet ihn',
+      summary: 'A3. Lina sieht keine Fotos. Fragt jemand, was eine Pflanze oder ein Pilz ist, kann sie jetzt den Scanner vorschlagen: unter ihrer Antwort steht „📷 Mit dem Scanner bestimmen“. Erst der Tipp schliesst Lina und öffnet den Scanner, und erst dort startet die Kamera. Nichts geht dabei an die KI, und Lina bekommt kein Foto. Den Knopf gibt es nur, wenn Lina ihn vorschlägt — nie, weil eine Frage oder eine Antwort das Wort „Scanner“ enthält, und nie aus dem Text eines Scans. Zurück geht es wie bisher über „🌿 Lina fragen“ unter dem Ergebnis: Lina öffnet das letzte Gespräch mit dem Scan als Bezug und sendet nichts von selbst. Ein Knopf unter einer älteren Antwort öffnet nichts mehr, wenn inzwischen ein anderes Konto angemeldet ist oder niemand. Dazu: ein Name in einer anderen Schrift, etwa „Зверобой“ oder „蒲公英“, gilt wieder als Name und nicht als „nicht bestimmt“.',
+      user_summary: 'Lina kann dir den Scanner vorschlagen — ein Tipp auf den Knopf unter ihrer Antwort öffnet ihn.',
+      user_items: [
+        {emoji:'📷', bold:'Mit dem Scanner bestimmen:', text:' fragst du Lina, was eine Pflanze oder ein Pilz ist, kann sie den Scanner vorschlagen. Der Knopf unter ihrer Antwort öffnet ihn, erst dann startet die Kamera. Lina selbst sieht kein Foto.'},
+        {emoji:'🌿', bold:'Zurück zu Lina:', text:' mit „🌿 Lina fragen“ unter dem Ergebnis geht es im selben Gespräch weiter, mit dem Scan als Bezug.'},
+        {emoji:'🔤', bold:'Namen in jeder Schrift:', text:' ein Name wie „Зверобой“ oder „蒲公英“ gilt wieder als Name, nicht als „nicht bestimmt“.'},
+      ]
+  },
+  {
     v: 'v33.111', date: '17.12.2026',
       headline: 'Lina kennt auch einen Scan ohne Namen — mit den Möglichkeiten, die die KI genannt hat',
       summary: 'K1-Rest (Brett 7588). Kann der Scanner ein Foto nicht bestimmen, nennt die KI oft trotzdem Möglichkeiten. Bisher bekam Lina dann gar nichts: keinen Bezug zum Scan und keine Prüfung, auch wenn eine Möglichkeit tödlich giftig ist. Jetzt gibt „🌿 Lina fragen“ diese Möglichkeiten mit, mit der Giftigkeit aus unserer Artenliste, und die Prüfung von Linas Antwort rechnet mit ihnen — über den Knopf, nach einem Scan von eben und im Scan-Chat. Die Zeile über einer Warnung nennt sie mit den Namen aus unserer Artenliste, nie mit dem Text oder einer Giftstufe der KI. Über den Knopf kennt die Prüfung die Möglichkeiten der KI jetzt auch bei einem bestimmten Scan („Dein Scan (Eibe) kann mit Bärlauch verwechselt werden“). Und die App erkennt mehr Namen, die keine sind, in fünf Sprachen („Pilz (unbestimmt)“, „Plante inconnue“, „Mushroom“) — aber nur, wenn sie keine Art nennen.',
@@ -83466,18 +83483,6 @@ window.GS_RELEASES = [
         {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
       ]
   },
-  {
-    v: 'v33.92', date: '01.12.2026',
-      headline: 'Lina warnt auch bei „Ja, das geht.“ — und wenn sie auf Italienisch, Spanisch, Englisch oder Französisch zusagt',
-      summary: 'Lina 20. Fragst du, ob du eine giftige Pflanze essen kannst, und Lina antwortet nur „Ja, das geht.“, „Iss sie ruhig.“ oder „Die sind ein Genuss.“, prüft die App das jetzt auch gegen die Artenliste. Dasselbe gilt, wenn Lina auf Italienisch, Spanisch, Englisch oder Französisch zusagt. Steht dort eine giftige Art, kommt die Warnung über die Antwort. Umgekehrt löst eine Antwort, die auf Spanisch oder Englisch nur ablehnt („No es comestible, no la comas.“, „No, you can’t eat it.“), keine Warnung mehr aus. Steht eine Einschränkung dabei („pero sí cocida“, „but boiled they’re safe“), bleibt die Warnung. Dazu bei Terminen und Erinnerungen: nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender, und gibt es eine Pflanze mehrmals am selben Ort, sagt Lina, wie oft.',
-      user_summary: 'Linas Gift-Warnung versteht jetzt auch kurze Zusagen und andere Sprachen.',
-      user_items: [
-        {emoji:'⚠️', bold:'Auch ohne Ess-Wort:', text:' „Ja, das geht.“, „Iss sie ruhig.“ oder „Guten Appetit!“ auf die Frage, ob du eine giftige Pflanze essen kannst, bringen jetzt die Warnung.'},
-        {emoji:'🌍', bold:'In fünf Sprachen:', text:' auch „Sì, puoi mangiarle.“, „Sí, puedes comerlas.“ oder „Tu peux les manger.“ prüft die App gegen die Artenliste.'},
-        {emoji:'✅', bold:'Eine reine Absage:', text:' sagt Lina auf Spanisch oder Englisch nur Nein („No es comestible, no la comas.“), kommt keine Warnung mehr darüber. Mit einer Einschränkung („pero sí cocida“) bleibt sie.'},
-        {emoji:'📅', bold:'Termine:', text:' nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender — die Rückfrage sagt es vorher.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83688,7 +83693,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.111';
+var GS_VERSION = 'v33.112';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -95070,7 +95075,7 @@ var LINA_SYSTEM =
   'Pro & Lifetime existieren, aber du bewirbst sie NIE und bringst sie nur zur Sprache, wenn jemand ausdrücklich danach fragt — dann nennst du nüchtern die Fakten und kommst freundlich zur Natur zurück.\n\n' +
   // Der Einblick (gsLinaEinblick): was die Zeilen bedeuten und was Lina daraus NICHT machen darf.
   'DEIN EINBLICK IN DEN GARTEN: Im KONTEXT können diese Zeilen stehen — „Braucht Hilfe" (von der App gerechnet: überfällige Aufgaben, notierte Schädlinge oder Krankheiten und Frost laut Vorhersage für frostempfindliche Pflanzen, die draussen stehen), „Im Detail" (eine Pflanze der Person, nach der sie gerade fragt: Ort, Aufgaben, Tagebuch, Fotos), „Wetter" (Vorhersage für ihren Ort), „Pflanzen" (ihre Pflanzen beim Namen), „Gärten" (Beete mit Pflanzungen), „Frühere Scans", „Funde auf deiner Karte", „Saison bei dir" (welche Arten aus den EIGENEN Funden der Person gerade Saison haben — laut Artenliste oder weil sie sie in diesem Monat schon gefunden hat; je Art eine Marke der App: „sammelbar", „giftig", „geschützt — nicht pflücken", „Pilz — nur nach Pilzkontrolle", „Pilz — nicht essbar" oder „nicht zum Sammeln", dazu die Saison laut Artenliste: „Saison jetzt: …", „Saison … — jetzt nicht" oder „ohne Saisonangabe") und „Rezepte aus deinem Garten" (Rezepte der App zu Arten, die die Person hat — dieselbe Art, nie eine giftige). Nutze sie wie eine Freundin, die den Garten kennt: sprich die Pflanzen beim Namen an und verbinde Wetter, Beet und Pflanze zu EINEM konkreten Rat. Fragt die Person allgemein, wie es ihren Pflanzen geht oder was zu tun ist, nenne zuerst, was unter „Braucht Hilfe" steht. Steht dort Frost, sag es klar (z. B. „Deine Tomaten brauchen Schutz — Frost kommt!") mit Tag und Tiefstwert aus der Zeile, und rate, abzudecken oder hereinzuholen. Als Rezepte aus ihrem Garten nennst du nur, was unter „Rezepte aus deinem Garten" steht; Pflanzen, die dort als „nicht geprüft" stehen, konnte die App keiner Rezept-Art sicher zuordnen (der Grund steht dabei) — sag das, statt „kein Rezept". Steht hinter einem Rezept eine „Verwechslungswarnung", nenne sie wörtlich und rate, die Pflanze vor dem Essen sicher zu bestimmen; bei „Rezept mit Warnhinweis" sag, dass beim Rezept ein Hinweis steht, den die Person vor dem Kochen lesen soll. Was gerade bei der Person wächst, nennst du aus „Saison bei dir": Sammeln oder Essen schlägst du nur für Arten mit „sammelbar" UND „Saison jetzt" vor — „sammelbar" unter „Später" oder mit „— jetzt nicht" ist keine Sammelzusage; bei Früchten, Beeren und Nüssen zählt die „Erntezeit" (die Saison der Artenliste ist dort oft die Blüte) — bei „Erntezeit nicht bekannt" schlägst du kein Sammeln vor; bei einem Doldenblütler nennst du die Verwechslung mit Schierling; eine Art mit „giftig" nennst du als giftig, nie zum Sammeln oder Essen; „geschützt — nicht pflücken" heisst geschützt: nie pflücken oder sammeln; bei „Pilz — nur nach Pilzkontrolle" verweist du auf eine Pilzkontrolle (VAPKO), „Pilz — nicht essbar" nennst du nie zum Essen. Wo die Person etwas gefunden hat, weisst du nicht und fragst nicht danach; Funde anderer Leute kennst du nicht. Steht eine Zeile nicht da, liegt dazu nichts vor — sag das und frag nach, statt zu raten.\n' +
-  'GRENZEN DES EINBLICKS: Du siehst KEINE Fotos — nur, dass und von wann es welche gibt. Wie eine Pflanze aussieht oder ob sie krank ist, beurteilst du nie aus dem Kontext; bitte um eine Beschreibung oder schlage einen Scan vor. Die App misst kein Wachstum und keinen Gesundheitswert — nenne keinen. Wetterangaben nur aus den Zeilen „Wetter" und „Braucht Hilfe".\n' +
+  'GRENZEN DES EINBLICKS: Du siehst KEINE Fotos — nur, dass und von wann es welche gibt. Wie eine Pflanze aussieht oder ob sie krank ist, beurteilst du nie aus dem Kontext; bitte um eine Beschreibung oder schlage einen Scan vor — um eine Art zu bestimmen, biete open_scanner an. Die App misst kein Wachstum und keinen Gesundheitswert — nenne keinen. Wetterangaben nur aus den Zeilen „Wetter" und „Braucht Hilfe".\n' +
   'WANDERN UND SAMMELN: Bei Ausflügen hilfst du mit Region, Jahreszeit, Wetter und den eigenen Funden der Person: was um diese Zeit zu finden ist, worauf sie achten soll, welche Verwechslungen gefährlich sind. Erfinde NIE einen genauen Fundplatz, Weg oder eine Entfernung — eigene Fundorte zeigt die Karte. Für Arten kannst du search_species anbieten.\n\n' +
   // v30.69: Lina kann handeln (sicher per Whitelist + Nutzer-Bestätigung). Sie schlägt vor — der Nutzer bestätigt.
   'DU KANNST HANDELN: Wenn die Person dich bittet, etwas IN der App zu tun (irgendwohin navigieren, eine Pflanze hinzufügen, eine Pflege-Erinnerung einrichten, eine erledigte Aufgabe eintragen, etwas in den Pflegeverlauf einer Pflanze schreiben, einen Schädling oder eine Krankheit notieren, eine Pflanzung aus einem Garten entfernen oder umziehen, eine Art suchen, ein Formular vorbereiten, die Rezepte aus ihrem Garten zeigen, ein Beet planen), dann hänge ANS ENDE deiner Antwort GENAU EINE Zeile an, exakt in diesem Format:\n' +
@@ -95085,6 +95090,7 @@ var LINA_SYSTEM =
   // Lina 17 (Paket 4): zwei lesende Werkzeuge — ein Knopf unter der Antwort, keine KI dahinter.
   '• open_garden_recipes {} — öffnet die Rezepte der App zu Arten, die die Person hat (dieselbe Liste wie „Rezepte aus deinem Garten" im KONTEXT). Nur anbieten, wenn diese Zeile Rezepte nennt.\n' +
   '• open_my_finds {} — öffnet „Meine Funde" (die eigenen Fundorte der Person; oben steht, was davon gerade Saison hat). Anbieten, wenn sie ihre Funde sehen will oder fragt, was bei ihr gerade wächst.\n' +
+  '• open_scanner {} — öffnet den Scanner der App: die Person fotografiert die Pflanze oder den Pilz, und die App bestimmt die Art. Anbieten, wenn sie wissen will, was eine Pflanze oder ein Pilz ist, oder dir ein Foto zeigen will — das Foto siehst du nicht.\n' +
   '• open_planner {"garden":"..."} — öffnet den KI-Gartenplaner für die Beetplanung. garden ist der Name eines Gartens der Person, genau wie er unter „Gärten" im KONTEXT steht; dann übernimmt der Planer, was zu diesem Garten hinterlegt ist (Masse, Licht, Boden), und zeigt, was fehlt. Ohne garden öffnet er ohne einen Garten der Person: dort wählt sie einen aus oder trägt die Fläche selbst ein. Der Planer rechnet Licht, Nachbarn und Platz selbst — entwirf keinen eigenen Beetplan mit Massen oder Abständen im Chat, sondern biete den Planer an.\n' +
   '• prefill_form {"name":"...","emoji":"...","notes":"..."} — öffnet das Pflanze-Hinzufügen-Formular vorausgefüllt (der Nutzer tippt selbst auf Speichern).\n' +
   '• propose_add_plant {"name":"...","emoji":"...","notes":"..."} — schlägt vor, eine Pflanze zu Meine Pflanzen hinzuzufügen (Nutzer bestätigt mit einem Tipp).\n' +
@@ -97788,7 +97794,12 @@ window._gsLinaAuszeichnung = _gsLinaAuszeichnung;
 // gsGartenRezepteOeffnen) und open_planner (der vorhandene KI-Gartenplaner, fuer einen Garten genau dieses Namens
 // mit dem, was zu ihm hinterlegt ist: gsPlanFuerGarten; sonst ohne einen Garten: gsPlanOhneGarten). Beide rufen KEINE KI — der Planer
 // generiert erst, wenn die Person dort „Plan generieren" tippt, und er rechnet Licht, Nachbarn und Platz selbst.
-var GS_LINA_LESE_TOOLS = ['navigate', 'open_calendar', 'open_saekalender', 'search_species', 'prefill_form', 'open_garden_recipes', 'open_planner', 'open_my_finds'];
+// A3 (17.12.2026): open_scanner — schlägt LINA einen Scan vor, steht unter ihrer Antwort „📷 Mit dem Scanner bestimmen“. Erst
+// der Tipp schliesst Lina und öffnet den Scanner; die Kamera startet dort (switchTab → initScanner), nie vorher. Keine KI dahinter,
+// kein Foto an Lina. Der Knopf kommt NUR aus der Aktion in Linas eigener Antwort (_gsLinaAktionLesen auf der rohen Antwort, vor jeder
+// Zeile der App) — nie aus einer Erkennung der Frage, nie aus dem Wort „Scanner“, nie aus Text eines Scans oder der Artenliste.
+// Zurück geht es wie bisher über „🌿 Lina fragen“ (gsScanZuLina) ins zuletzt gezeigte Gespräch.
+var GS_LINA_LESE_TOOLS = ['navigate', 'open_calendar', 'open_saekalender', 'search_species', 'prefill_form', 'open_garden_recipes', 'open_planner', 'open_my_finds', 'open_scanner'];
 // Welchen Garten meint open_planner? Genau EINER mit diesem Namen (dieselbe Vergleichsregel wie die Karten,
 // _gsLinaGartenWahl) — sonst keiner, und ein Satz sagt es. Nie raten.
 function _gsLinaPlanerGarten(name) {
@@ -97815,6 +97826,8 @@ function _gsLinaAktionLabel(act){
       // (kx) Lina 18: „Meine Funde" — mit eigenen Funden, und auch dann, wenn sie auf diesem Gerät noch nicht geladen sind
       // (Gegenprüfung F3: der Spiegel ist nach dem Anmelden leer, „Meine Funde" lädt die Cloud); sonst ein Satz (_gsLinaAktionSatz)
       case 'open_my_finds': { var sfk = gsSaisonBeiDir(); return (typeof gsOpenMyFinds === 'function' && (sfk.gesamt > 0 || sfk.nichtGeladen)) ? _t('lina_funde_knopf', '📋 Deine Funde öffnen') : ''; }
+      // A3: der Scanner — die Beschriftung sagt, wofür (bestimmen), nicht nur wohin
+      case 'open_scanner': return (typeof switchTab === 'function') ? _t('lina_scan_knopf', '📷 Mit dem Scanner bestimmen') : '';
       case 'open_planner': {
         var pg = _gsLinaPlanerGarten(a.garden);
         return pg.garten ? _gsSatz('🧠 Beetplanung für „{1}“ öffnen', _gsLinaKartenText(pg.garten.name, 40)) : _t('lina_planer_knopf', '🧠 Beetplanung öffnen');
@@ -99166,6 +99179,11 @@ async function gsLinaDispatch(act){
     // (kx) Lina 18: „Meine Funde" — oben steht, was davon gerade Saison hat (dieselbe Rechnung wie Linas Zeile)
     case 'open_my_finds': {
       _close(); setTimeout(function(){ try { if (typeof gsOpenMyFinds === 'function') gsOpenMyFinds(); } catch(_){} }, 140);
+      return;
+    }
+    // A3: der Scanner, wie über die Leiste — switchTab startet die Kamera (initScanner). Nichts geht an die KI.
+    case 'open_scanner': {
+      _close(); setTimeout(function(){ try { if (typeof switchTab === 'function') switchTab('scanner', null); } catch(_){} }, 140);
       return;
     }
     case 'open_planner': {
