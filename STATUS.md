@@ -12,6 +12,86 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-17 v33.111 — K1-Rest: ein Scan ohne erkannten Namen behält die Möglichkeiten der KI, und der Bezug über den Knopf trägt sie mit
+
+**Auftrag:** Brett 2026-12-09-7588, die nächste Scheibe nach A2a in der Reihenfolge des Koordinators (K1-Rest, dann A3, dann B).
+Gebaut auf dem A2a-Kopf (2a3a44c, nach dem Fix-Commit zu #388 auf c206b70 umgesetzt); eingereiht als v33.111 nach dem Merge von #388 (main
+548e83b, 17.12.), mit drei Vorgaben des Koordinators dazu, je mit Fall und Gegenprobe: der Halbgeviertstrich (Rest aus der Prüfung von
+c206b70), „nie ein Bezug auf die vorige Art“ und „die Möglichkeiten nur über die Liste, nie eine Stufe der KI“. Geprüft nach Fernandos Regel
+vom 13.12.: nur der neue Code, wenige gezielte Fälle, jede Gegenprobe rot. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`,
+`callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main.
+
+**Gemessen** (vorher = 2a3a44c, neu = dieser Stand; Antwort der KI gestellt, gelesen aus dem DOM und dem Kontext an die KI):
+
+| Lage | vorher | neu |
+|---|---|---|
+| Scan „Unbekannt“, Möglichkeiten Maiglöckchen und Bärlauch, über „🌿 Lina fragen“: „Kann ich das essen?“ → „Ja, das kannst du essen.“ bzw. „Ja, das geht.“ | kein Bezug, keine SCAN-Zeile, still | Bezug mit den Möglichkeiten, SCAN-Zeile „Nicht bestimmt … Möglichkeiten laut KI: Maiglöckchen (Convallaria majalis) — Liste: …“, beide warnen: „Bezogen auf deinen Scan (nicht bestimmt, laut KI möglich: Maiglöckchen, Bärlauch):“ |
+| dasselbe mit Bärlauch und Knoblauch | still | still (SCAN-Zeile da) |
+| dasselbe, „Kann ich die Tomaten essen?“ → „Ja, das geht.“ | still | still |
+| Lina direkt geöffnet, kurz nach dem Scan ohne Namen (A1b) | still | warnt („… deinen Scan von eben (nicht bestimmt, …)“); harmlos still |
+| Scan-Chat zum Scan ohne Namen | still | warnt wie Lina; harmlos still |
+| Scan „Eibe“, Möglichkeit Bärlauch, über den Knopf: „Ist das nicht Bärlauch? Kann ich es essen?“ → „Ja, das geht.“ | still (der Bezug trug nur Name und Binomen) | „Dein Scan (Eibe) kann mit Bärlauch verwechselt werden:“ und die Warnung |
+| … → „Ja, den kannst du essen.“ | „Bezogen auf deinen Scan (Eibe):“ | „Dein Scan (Eibe) kann mit Bärlauch verwechselt werden:“ |
+| leere Namen in fünf Sprachen | 9 von 41 erkannt | 42 von 42 (mit „—“ und „N/A“) |
+| A2a-Karten: „Nicht verwechseln mit Wiesen–Kerbel.“ (Halbgeviertstrich ohne Leerzeichen), „Die Christ–Rose …“, ein weiches Trennzeichen (vorher = c206b70) | „Kerbel ✅ Ungiftig“, „Rose ✅ Ungiftig“ | keine Karte |
+| „Eibe—jeder Teil ist giftig.“ (Geviertstrich), „Kerbel – Suppe …“, „Hunds–Petersilie …“ | Karte | Karte, unverändert |
+| „Nicht verwechseln mit Wiesen Kerbel.“ (zwei Wörter) | „Kerbel ✅ Ungiftig“ | unverändert — Grenze, benannt |
+| nach einem Eibe-Scan über den Knopf ein Ergebnis ohne Namen (harmlose oder keine Möglichkeiten), ebenso A1b: „Kann ich das essen?“ → „Ja, das kannst du essen.“ | still | still — nie „Bezogen auf deinen Scan (Eibe)“ (neuer Fall) |
+| ohne Namen, Möglichkeiten „Maiglöckchen (essbar, Stufe 0)“, „Wilder Knoblauch (ungiftig, Stufe 0)“ (Allium ursinum) und eine, die die Liste nicht kennt | kein Bezug, still | „Bezogen auf deinen Scan (nicht bestimmt, laut KI möglich: Maiglöckchen, Bärlauch +1 weitere):“ — die erste Fassung nannte hier die Namen der KI |
+| echte Namen mit einem Unsicherheitswort („Knollenblätterpilz (unbestimmt)“, „Unbekannter Knollenblätterpilz“, „Amanita sp.“, „Champignon“ …) | „Unbekannter Knollenblätterpilz“ galt als leer | 0 von 19 als leer |
+| Namen und Binomen der Artenliste | 0 von 6'759 als leer | 0 von 6'759 |
+
+**Gebaut:**
+- `_gsLinaScanAlts(r)`: die Möglichkeiten der KI als `{name, latin}`, höchstens `GS_LINA_SCAN_ALTS_MAX` (8), eine leere fällt weg.
+  `gsScanZuLina` gibt einen Bezug auch ohne erkannten Namen, wenn es Möglichkeiten gibt, und trägt sie immer mit.
+- `_gsLinaScanText(r, frage)`: der Text der Gegenprobe — mit Namen wie bisher (`_gsScanChatText`), ohne Namen jede Möglichkeit als
+  eigene Nennung. `_gsLinaScanTreffer` (Knopf und A1b), der erste Versuch in `_gsLinaScanBezugWarnung` und der Scan-Chat lesen ihn.
+- Die SCAN-Zeile ohne Namen: „Nicht bestimmt: die KI nannte keine Art, nur Möglichkeiten.“ und die Möglichkeiten mit der Giftigkeit aus
+  der Liste. Die Zeile über einer Warnung nennt die Möglichkeiten nur über die Liste (`_gsLinaScanAltNamen` → `_gsScanLinaListe` →
+  `_gsArtAnzeige`): den Namen der Art, nie den Text oder eine Stufe der KI; was die Liste nicht kennt, wird gezählt. Die erste Fassung
+  nannte die Namen der KI — mit „Maiglöckchen (essbar, Stufe 0)“ stand deren Text in der Zeile der App (Vorgabe des Koordinators).
+- Nie ein Bezug auf die vorige Art: `gsScanZuLina` räumt den alten Bezug vor dem Öffnen, und A1b nimmt den zuletzt GEZEIGTEN Scan,
+  auch ohne Namen (`_gsLetzterScan` wird bei jedem Ergebnis gesetzt). Beides war schon so; neu ist der Fall dazu (SL39 (i)).
+- `_gsScanNameLeer`: leer ist ein Name nur, wenn er GANZ aus Unsicherheits-, Gattungs- und Füllwörtern besteht
+  (`GS_SCAN_NAME_LEER_WOERTER`, fünf Sprachen). Die erste Fassung nahm einen Namen als leer, sobald irgendwo ein Unsicherheitswort stand
+  — „Knollenblätterpilz (unbestimmt)“ wäre aus der Prüfung gefallen; gefunden beim Schreiben der Gegenrichtung.
+- `_gsLinaScanVerwechslung` fragt zuerst `_gsScanHatNamen`: `gsMatchScanToDb('Kraut')` fand den Waldmeister, `'Strauch'` die
+  Heidelbeere, und brachte deren Verwechslungen für einen Scan, der keine Art nennt.
+- Rest aus der Prüfung des Koordinators zu c206b70 (A2a, nicht blockierend): `_gsLinaBindestriche` nimmt auch einen Halbgeviertstrich
+  ohne Leerzeichen („Wiesen–Kerbel“) und ein weiches Trennzeichen zwischen zwei Buchstaben als Bindestrich — vorher gaben beide die
+  Karte „Kerbel ✅ Ungiftig“. Ein Geviertstrich ohne Leerzeichen bleibt ein Gedankenstrich (englisch üblich: „Yew—every part is
+  toxic“ behält die Karte). Nicht erkennbar und im Fall benannt: „Wiesen Kerbel“ in zwei Wörtern, von „Auf den Wiesen Kerbel
+  sammeln“ nicht zu unterscheiden. SL37 (n), drei Gegenproben rot.
+
+**Release-Eintrag v33.111** (neu oben in `GS_RELEASES`; der Deckel schiebt v33.91 ins Archiv): Lina prüft die Möglichkeiten der KI zu einem
+Scan ohne Namen, auch im Scan-Chat; über den Knopf kennt die Prüfung die Möglichkeiten auch bei einem bestimmten Scan; mehr Namen, die
+keine sind, in fünf Sprachen — aber nur, wenn sie keine Art nennen.
+
+**Geprüft:** auf dem Stand mit (i) und (j): `scan_check` 238/0 (neu SL39; SL37 (n) mit Halbgeviertstrich, weichem Trennzeichen und
+Geviertstrich), `statik_check` 10/0, `robust_check` 38/0 (Changelog, Memory), `austausch_check` 17/0, `nutzersicht_check` 17/0
+(Release-Eintrag), `i18n_check` 23/0 (die neuen Sätze gehen über `_gsSatz`); auf dem Stand davor (e3df754) `schluessel_check` 10/0 (der
+Scan-Chat ohne Schlüssel über den Proxy; die SQL-Hälfte ohne lokales Postgres nicht prüfbar) — die Änderung danach berührt ihn nicht.
+SL39 misst in zehn Teilen: (a) 42 leere Formen in fünf Sprachen mit „—“ und „N/A“, 19 echte Namen mit einem Unsicherheitswort, alle
+6'759 Namen und Binomen der Liste; „Kraut“, „Strauch“ und „Pflanze“ bringen keine Verwechslungen · (b) ein Scan ohne Namen mit giftigen
+Möglichkeiten über den Knopf: Bezug, SCAN-Zeile, Warnung auf eine starke und eine schwache Zusage, eine leere Möglichkeit fällt weg ·
+(c) harmlose Möglichkeiten still · (d) „die Tomaten“ still · (e) Eibe mit der Möglichkeit Bärlauch · (f) A1b · (g) Scan-Chat ·
+(h) Marken der KI in den Möglichkeiten · (i) nie ein Bezug auf die vorige Art: nach einem Eibe-Scan über den Knopf ein Ergebnis ohne
+Namen mit harmlosen oder ohne Möglichkeiten, und A1b · (j) die Zeile über der Warnung nennt die Möglichkeiten nur über die Liste
+(„Maiglöckchen, Bärlauch +1 weitere“ für „Maiglöckchen (essbar, Stufe 0)“, „Wilder Knoblauch (ungiftig, Stufe 0)“ und eine Art, die die
+Liste nicht kennt), mit Namen „kann mit Bärlauch verwechselt werden“. 11 Gegenproben, jede rot an ihrem Teil, gefahren auf e898c63 vor
+dem Umsetzen auf c206b70 (der Code von K1 blieb dabei gleich, `git range-diff`): leere Namen nach der alten Regel · ein
+Unsicherheitswort irgendwo genügt · kein Bezug ohne Namen · Bezug ohne Möglichkeiten · Text der Gegenprobe ohne Möglichkeiten · leere
+Möglichkeit bleibt · SCAN-Zeile ohne Namen leer · Zeile über der Warnung (Knopf) ohne eigenen Satz · dasselbe für A1b · Scan-Chat mit
+`_gsScanChatText` · Namenssuche auch ohne Namen. Dazu drei für den Rest zu c206b70 (Halbgeviertstrich zählt nicht · weiches
+Trennzeichen zählt nicht · Geviertstrich zählt mit) und vier für (i) und (j) (Bezug fällt auf die vorige Art zurück · A1b merkt sich
+nur Scans mit Namen · Zeile nennt die Namen der KI · Verwechslungszeile mit dem Namen der KI), alle rot. Der erste volle Lauf war rot an
+SL39 (d) und (e): sie setzten die eigene Pflanze „Tomate“ aus den Beispieldaten voraus, und SL37 (j) meldet vorher ab. Die Liste
+kennt keine „Tomate“, „die Tomaten“ nennt eine Art nur über die eigene Pflanze (Brett 2026-12-17-3cb3). Jetzt stellt der Fall sie
+her und prüft das in einer Aufbau-Zeile. Die fünf geschützten Funktionen sind byte-gleich mit main (548e83b).
+
+**Offen:** brett:2026-12-12-9482, brett:2026-12-12-852d, brett:2026-12-08-4a0d, brett:2026-12-17-3cb3
+**Nicht geprüft:** ein echtes Modell (wie oft es „nicht bestimmt“ mit Möglichkeiten antwortet, und in welchen Worten), Netz, Android und iOS; ob ein Gattungswort wie „Kraut“ in einer anderen Sprache als den fünf vorkommt
+
 ### 2026-12-16 v33.110 — A2a: die Arten aus Linas Antwort stehen als Karten darunter, aus der Artenliste; a946: der Name einer eigenen Art wird gefaltet wie jeder Text der KI
 
 **Auftrag:** Vorgabe des Koordinators vom 13.12. (A2a nach #387, Auflagen 1–5; der Plan LK1–LK11 vom 08.12. ging mit dem alten
@@ -20750,9 +20830,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.110` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.109) · SW-Cache `gs-v33.110` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.111` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.109, v33.110 ist A2a) · SW-Cache `gs-v33.111` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **109'233 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.110, 16.12.2026, 7'214'784 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **109'313 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.111, 17.12.2026, 7'221'911 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
