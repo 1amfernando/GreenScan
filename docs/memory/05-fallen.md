@@ -579,3 +579,34 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   normierten Text durchsucht, fragt, welche Grenze die Normierung verwischt, und rechnet sie mit (`_gsLinaBindestriche`). Und wer
   zwei Regeln hintereinander baut (Rang, dann Gleichstand), braucht Testdaten, in denen sie verschieden waehlen — sonst bleibt die
   Gegenprobe gruen (die Stufe der ART hoeher als die des Eintrags trennt sie).
+- **16.12.2026 (K1-Rest, v33.111)** Wer mehr „leere“ Namen erkennt, nimmt mehr Ergebnissen etwas weg — darum zuerst den Weg
+  bauen, auf dem ein Ergebnis ohne Namen seine Moeglichkeiten behaelt, dann die Erkennung erweitern (Brett 7588). Und „leer“ heisst
+  GANZ leer: die erste Fassung nahm einen Namen als leer, sobald IRGENDWO ein Unsicherheitswort stand — „Knollenblaetterpilz
+  (unbestimmt)“ waere aus der Pruefung gefallen. Jetzt besteht ein leerer Name nur aus Unsicherheits-, Gattungs- und Fuellwoertern,
+  gemessen in beiden Richtungen (42 leere Formen, 19 echte Namen, alle 6'759 Namen der Artenliste). Gefunden beim Schreiben der
+  Gegenrichtung, nicht im ersten Lauf (SL39).
+- **16.12.2026 (K1-Rest)** Eine Namenssuche mit Rueckfall sucht auch dort, wo es nichts zu finden gibt: `gsMatchScanToDb('Kraut')`
+  ergab den Waldmeister, `'Strauch'` die Heidelbeere — und damit deren Verwechslungen fuer einen Scan, der keine Art nennt. Wer
+  einen leeren Namen haben kann, fragt zuerst, ob er leer ist (SL39 (a)).
+- **17.12.2026 (K1-Rest, Rest der Pruefung von c206b70)** Der Fix fuer den Bindestrich kannte nur Bindestriche — „Wiesen–Kerbel“
+  (Halbgeviertstrich ohne Leerzeichen) und ein weiches Trennzeichen gaben weiter „Kerbel ✅ Ungiftig“. Wer eine Klasse repariert,
+  sucht ihre Geschwister: jedes Zeichen, das die Normierung zu einem Leerzeichen macht und das ein Leser nicht als Wortgrenze liest.
+  Und umgekehrt fragt er je Zeichen, was es meint — ein Geviertstrich ohne Leerzeichen trennt im Englischen zwei Satzteile
+  („Yew—every part is toxic“) und bleibt deshalb eine Grenze (SL37 (n)).
+- **17.12.2026 (K1-Rest, Vorgabe des Koordinators)** Die erste Fassung nannte in der Zeile ueber einer Warnung die
+  Moeglichkeiten mit dem Namen der KI — „Maiglöckchen (essbar, Stufe 0)“ stand dann in einer Zeile der App, die eine Warnung
+  einleitet. Ein Name aus der Antwort der KI ist Text der KI, auch ohne Marken; was die App selbst sagt, nimmt den Namen aus der
+  Liste (`_gsScanLinaListe`). Und der Fall dafuer braucht einen Namen der KI, der vom Namen der Liste ABWEICHT: mit
+  „Maiglöckchen“ gegen „Maiglöckchen“ war die alte Fassung gruen (SL39 (b) blieb es mit beiden, erst (j) trennt sie).
+- **18.12.2026 (Pruefung zu #389)** Ein Wortschnitt an einem Zeichenbereich (`[a-zà-ÿß0-9]`) laesst von einem Namen in
+  einer anderen Schrift kein Wort uebrig: „Зверобой“ und „蒲公英“ galten nach K1-Rest als leer, und ein Scan mit Name UND
+  Latein in dieser Schrift bekam keinen Bezug. Woerter ueber `\p{L}\p{N}`; leer heisst: kein einziger Buchstabe, oder jedes
+  Wort steht in der Menge (SL39 (a)). Wer eine Wortliste baut, misst sie auch an einem Wort, das sie nicht schreiben kann.
+- **18.12.2026 (A3, v33.112)** Ein lesendes Werkzeug, das nicht in `GS_LINA_LESE_TOOLS` steht, laeuft am Ende von `gsLinaSend`
+  VON SELBST (`gsLinaDispatch(_linaAct)`): `open_scanner` ausserhalb der Liste haette den Scanner ohne Tipp geoeffnet, mit
+  Kamera. Die Liste ist die Sperre — die Gegenprobe „nicht in der Liste“ zeigt genau das (SL40 (a), (b)).
+- **18.12.2026 (A3)** „Lina ist zu“ misst man am Fenster, nicht am Eingabefeld: `closeModal` laesst `#gs-lina-input` im DOM,
+  offen heisst `#gs-nl-modal.open`. Der erste Fall meldete nach dem Tipp „Lina noch offen“ — die Sache stimmte, der Fall
+  nicht. Und wer die Kamera zaehlt (`getUserMedia`), wartet zuerst die Zeitgeber eines frueheren Scans ab: `switchTab('scanner')`
+  startet sie nach 200 ms, `showCameraPermDialog` nach weiteren 900 ms — ein Scan kurz davor zaehlte in den naechsten Teil
+  hinein (SL40 (k3)).
