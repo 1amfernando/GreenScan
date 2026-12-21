@@ -6,7 +6,9 @@ Ein **Zeiger**, kein zweites Regelwerk (nicht jedes Werkzeug lädt `CLAUDE.md` v
 2. `node scripts/austausch.mjs holen` — du bist nicht die einzige Sitzung. Was andere gefunden,
    gefragt und vorgeschlagen haben, steht auf dem Brett; was du findest, gehört dorthin
    (`docs/austausch/README.md`), nicht in einen Bericht, den nach dir niemand liest.
-3. `bash scripts/pruefstaende.sh`, bevor du etwas behauptest.
+3. Die Prüfstände, die deine Änderung berühren, bevor du etwas behauptest (`bash scripts/pruefstaende.sh`
+   fährt alle; die CI tut es an jedem PR).
+4. Sparsam arbeiten (Kopf von `CLAUDE.md`): bündeln, gezielt lesen, wenige Agenten, kein Polling, kurz berichten.
 
 Nie direkt auf `main`. Nie eine Migration auf der Produktivdatenbank anwenden. Das Repo ist
 öffentlich: keine Schlüssel, keine Adressen, keine Nutzerdaten.
