@@ -12,6 +12,39 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-22 (ll) - kein Bump: `naechste` rechnet dreistellige Versionen richtig; der Schwarm liegt auf `main`
+
+**Auftrag:** Fernando, „Weiter machen“ nach dem Merge von #341 (`f200327`, 21.12.2026, 23:40 UTC).
+
+**Befund, live gemessen:** `main` steht auf v33.112, #391 trägt v33.113 — und `node scripts/austausch.mjs naechste`
+empfahl **v34.14**. `versionNr` packte eine Version als `Major × 100 + Minor`; ab v33.100 (08.12.2026) kippt das. Zweite
+Folge derselben Rechnung: ein echter Wechsel auf v34.00 lag UNTER v33.112 und wäre still übergangen worden. Kein Branch
+trägt eine v34, die falsche Empfehlung hat also niemand übernommen.
+
+- **Reparatur** (`scripts/_austausch.mjs`): die Stufe ist 1'000'000 statt 100; `versionLage` misst den Abstand (höchstens 20)
+  in derselben Major, die nächste Major zählt ab ihrer Null. v33.112 → v33.114 (mit #391), v33.99 → v33.100, v34.00 zählt mit,
+  v34.30 · v33.140 · v35.00 werden genannt und nicht gezählt.
+- **`--nur-lokal zeige <id>` druckte still das ganze Brett** (Befehl und id hinter einem Schalter verschluckt, Exit 0) — statt
+  einer Antwort, bei jeder Sitzung, die es so tippt. Jetzt derselbe Weg wie `zeige <id> --nur-lokal`; ein
+  unbekanntes Wort endet mit Exit 2.
+- **`… | head` warf einen Stacktrace** („write EPIPE“). Die geschlossene Leitung ist kein Fehler mehr, das Programm läuft zu Ende.
+- **C3 war allein gefahren rot** (`AUSTAUSCH_FALL=C3`), in der Suite grün: seine feste id war die erste, die der Zähler
+  der Fixtures vergibt. Wer die Suite aufteilt, braucht Fälle, die einander nicht brauchen.
+
+> **Eine Fixture, die unter der Schwelle endet, zeigt die Klippe nicht.** C10 baute v1.00 bis v1.09 und war vier Wochen
+> grün, während das Werkzeug live falsch zählte. Wer eine Zahl packt, gibt dem Fall die Werte links UND rechts der Stufe.
+
+**CI, nachgemessen:** 14 Läufe der Suite vom 08. bis 21.12. dauern **52,5 bis 61,2 min**. Einer davon hätte die alte Grenze von
+60 min gerissen, und #391 ist am 21.12. nach 60 min 15 s an ihr abgebrochen (erster Versuch, kein Fall rot); 75 min lassen rund 14 min Luft. Eine Hebung auf 90
+ist damit nicht nötig. Der Zwischenspeicher wirkt: bis zu den Prüfständen 83 s ohne Speicher (45402735960), 54 s mit
+(45455777230), 48 bis 88 s in fünf weiteren; ein Ausreisser mit 244 s (08.12.) lag am Prüfen der apt-Pakete, nicht am Laden.
+
+**Geprüft:** `austausch_check` 49/0, jeder Fall einzeln in einem eigenen Prozess; `robust_check` grün. Gegenproben: alte Stufe → C10 rot
+mit genau v34.14; ohne die Regel für die nächste Major → rot; der alte C10 sah nichts davon.
+
+**Offen:** brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen)
+**Nicht geprüft:** der erste Lauf des Wächters auf `main` (geplant 22.12., 00:23 UTC); ein Speicher-Treffer in einem ANDEREN PR — die Suite läuft nur an Pull-Requests, und ein Speicher gilt dort je PR
+
 ### 2026-11-24 (kh) - kein Bump: die CI speichert ihre Downloads zwischen, der Wächter ist entschieden, und der Schwarm geht als EIN Pull-Request
 
 **Auftrag:** Fernando, 24.11.2026, drei Entscheidungen zu den offenen Fragen des Schwarms (Branch

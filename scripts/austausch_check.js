@@ -546,8 +546,9 @@ const FAELLE = [
     lauf: () => {
       const fr = mk('frage'), bf = mk('befund'), alt = mk('idee'), offen = mk('befund', { anker: [{ datei: 'a.js', text: 'der erste Anker' }], zaehle: [{ datei: 'a.js', text: 'abc', n: 1 }] });
       const an = mk('antwort', { bezug: [bz('beantwortet', fr)] }), zu = mk('abschluss', { bezug: [bz('schliesst', bf)] }), neu = mk('idee', { bezug: [bz('ersetzt', alt)] });
-      // Der SPAETERE Nachtrag traegt die KLEINERE id — nur die Uhrzeit kann richtig entscheiden.
-      const spaet = mk('antwort', { id: '2026-01-01-0001', zeit: '15:00:00', bezug: [bz('baut_auf', offen)], anker: [{ datei: 'a.js', text: 'der spaetere Anker' }], zaehle: [{ datei: 'a.js', text: 'abc', n: 5 }] });
+      // Der SPAETERE Nachtrag traegt die KLEINERE id — nur die Uhrzeit kann richtig entscheiden. 0000 vergibt mk() nie (es zaehlt
+      // ab 1); mit 0001 trug dieser Nachtrag die id der Frage, sobald der Fall ALLEIN lief (AUSTAUSCH_FALL=C3: rot, die Suite gruen).
+      const spaet = mk('antwort', { id: '2026-01-01-0000', zeit: '15:00:00', bezug: [bz('baut_auf', offen)], anker: [{ datei: 'a.js', text: 'der spaetere Anker' }], zaehle: [{ datei: 'a.js', text: 'abc', n: 5 }] });
       const frueh = mk('antwort', { id: '2026-01-01-fff0', zeit: '11:00:00', bezug: [bz('baut_auf', offen)], anker: [{ datei: 'a.js', text: 'der fruehere Anker' }], zaehle: [{ datei: 'a.js', text: 'abc', n: 3 }] });
       const alle = [fr, bf, alt, offen, an, zu, neu, frueh, spaet], abl = A.ableiten(alle), z = (e) => abl.zustand.get(e.id).z;
       const ist = [z(fr), z(bf), z(alt), z(offen), z(an), z(zu), z(neu)].join(' '), soll = 'beantwortet geschlossen ersetzt offen notiz notiz offen';
@@ -702,6 +703,10 @@ const FAELLE = [
         r = werkzeug(d, ['neu', 'befund', '--titel']); if (r.code !== 2) f.push('Schalter ohne Wert: Exit ' + r.code);
         r = werkzeug(d, ['antworte', e ? e.id.slice(-4) : 'x']); if (r.code !== 2 || !/braucht Inhalt/.test(r.aus)) f.push('Antwort ohne Inhalt: Exit ' + r.code);
         r = werkzeug(d, ['wasanderes']); if (r.code !== 2) f.push('unbekannter Befehl: Exit ' + r.code);
+        r = werkzeug(d, ['--nur-lokal', 'wasanderes']); if (r.code !== 2 || !/Unbekannter Befehl/.test(r.aus)) f.push('unbekannter Befehl hinter einem Schalter: Exit ' + r.code + ' — verschluckt');
+        if (e) { r = werkzeug(d, ['--nur-lokal', 'zeige', e.id]); const nach = werkzeug(d, ['zeige', e.id, '--nur-lokal']); if (r.code !== 0 || r.aus !== nach.aus || !/Flacher Abruf/.test(nach.aus)) f.push('`--nur-lokal zeige <id>` ist nicht dasselbe wie `zeige <id> --nur-lokal`: ' + kurz(r.aus, 160)); }
+        // Eine Leitung, die nach der ersten Zeile schliesst (`| head -1`): kein Stacktrace, der eigene Exit-Code bleibt.
+        { const h = cp.spawnSync('bash', ['-c', 'set -o pipefail; "$1" "$2" hilfe | (read -r x; exec 0<&-; sleep 0.2)', 'x', process.execPath, WERKZEUG], { encoding: 'utf8', env: Object.assign({}, process.env, { AUSTAUSCH_WURZEL: d }) }); if (h.status !== 0 || /EPIPE/.test(h.stderr)) f.push('`hilfe | head -1`: Exit ' + h.status + ' · ' + kurz(h.stderr, 160)); }
         for (const name of ['constructor', 'toString']) {
           r = werkzeug(d, ['hilfe', name]); if (r.code !== 0 || /TypeError/.test(r.aus)) f.push('`hilfe ' + name + '`: Exit ' + r.code + ' (ein geerbter Name ist keine Art)');
           r = werkzeug(d, ['neu', name, '--titel', 'x']); if (r.code !== 2 || /TypeError/.test(r.aus)) f.push('`neu ' + name + '`: Exit ' + r.code);
@@ -972,8 +977,27 @@ const FAELLE = [
         // Die Reihenfolge der Kuerzel: a … z, aa … zz.
         const folge = [['z', 'aa'], ['jd', 'je'], ['az', 'ba'], ['zz', 'aaa']].filter(([a, b]) => A.kuerzelNach(a) !== b);
         if (folge.length) f.push('kuerzelNach: ' + folge.map(([a, b]) => a + ' → ' + A.kuerzelNach(a) + ' (erwartet ' + b + ')').join(', '));
+        // Dreistellige Minor (22.12.2026, live gemessen: main v33.112, ein Branch v33.113 — `naechste` empfahl v34.14, seit
+        // v33.100). Die Fixtures oben enden bei v1.09: sie konnten es nicht zeigen. Dazu die zweite Folge derselben Rechnung:
+        // ein echter Wechsel auf v34.00 lag UNTER v33.112 und wurde still uebergangen. Je Stand ein eigener Klon.
+        for (const [mainV, zweigV, soll, zuWeit] of [['v33.112', 'v33.113', 'v33.114', ''], ['v33.99', null, 'v33.100', ''], ['v33.112', 'v34.00', 'v34.01', ''], ['v33.112', 'v34.30', 'v33.113', 'v34.30'], ['v33.112', 'v33.140', 'v33.113', 'v33.140'], ['v33.112', 'v35.00', 'v33.113', 'v35.00'], ['v33.112', 'v33.99', 'v33.113', '']]) {
+          const b3 = tmp('origin-nr3'), d3 = tmp('klon-nr3');
+          try {
+            const c3 = (msg) => { g(d3, ['add', '-A']); cp.execFileSync('git', ['-C', d3, '-c', 'user.email=p@example.com', '-c', 'user.name=p', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', msg]); };
+            const s3 = (v, k, t) => { fs.writeFileSync(path.join(d3, 'sw.js'), sw(v)); fs.writeFileSync(path.join(d3, 'index.html'), ix(v, t)); fs.writeFileSync(path.join(d3, 'STATUS.md'), st(k, v, t)); };
+            cp.execFileSync('git', ['init', '-q', '--bare', '-b', 'main', b3]);
+            g(d3, ['init', '-q', '-b', 'main', '.']); g(d3, ['remote', 'add', 'origin', b3]);
+            s3(mainV, 'aa', 'Start'); c3('main'); g(d3, ['push', '-q', 'origin', 'main']);
+            if (zweigV) { g(d3, ['checkout', '-q', '-b', 'claude/x']); s3(zweigV, 'ab', 'Neu'); c3('x'); g(d3, ['push', '-q', 'origin', 'claude/x']); g(d3, ['checkout', '-q', 'main']); }
+            g(d3, ['checkout', '-q', '-b', 'claude/ich']); g(d3, ['fetch', '-q', 'origin']);
+            const m4 = A.vergebeneMarken(d3, Date.now(), 14), weit = (m4.unplausibel || []).map(u => u.wert).join();
+            if (m4.naechsteVersion !== soll || weit !== zuWeit) f.push('main ' + mainV + ', Branch ' + (zweigV || '(keiner)') + ': naechste freie ' + (m4.naechsteVersion || m4.grund) + ', nicht gezaehlt „' + weit + '" — erwartet ' + soll + ' und „' + zuWeit + '"');
+            // Derselbe Sprung im EIGENEN Arbeitsbaum, noch ohne Commit: dieselbe Regel.
+            if (zweigV) { s3(zweigV, 'ac', 'Eigen'); const m5 = A.vergebeneMarken(d3, Date.now(), 14); if ((m5.hier.unplausibel || '') !== zuWeit || (m5.hier.version || '') !== (zuWeit || zweigV === 'v33.99' ? '' : zweigV)) f.push('main ' + mainV + ', eigener Arbeitsbaum ' + zweigV + ': ' + JSON.stringify({ version: m5.hier.version, unplausibel: m5.hier.unplausibel })); }
+          } finally { weg(b3); weg(d3); }
+        }
         if (f.length) return { ok: false, warum: f.join(' · ') };
-        return { ok: true, info: 'acht Branches + origin/HEAD: v1.01 auf zwei Linien (a+a2+f | b), v1.03; claude/e ueberholt (v1.00/(aa) traegt main fuer „Start"); der 40 Tage alte zaehlt nicht · naechste frei v1.04 / (af) (die eigene (ae) zaehlt mit) · Arbeitsbaum: fremde Linien gemeldet, die eigene nicht, ueberholt erkannt · ohne origin/main „nicht rechenbar" · z → aa, zz → aaa' };
+        return { ok: true, info: 'acht Branches + origin/HEAD: v1.01 auf zwei Linien (a+a2+f | b), v1.03; claude/e ueberholt (v1.00/(aa) traegt main fuer „Start"); der 40 Tage alte zaehlt nicht · naechste frei v1.04 / (af) (die eigene (ae) zaehlt mit) · Arbeitsbaum: fremde Linien gemeldet, die eigene nicht, ueberholt erkannt · ohne origin/main „nicht rechenbar" · z → aa, zz → aaa · dreistellig: v33.112 + v33.113 → v33.114, v33.99 → v33.100, v34.00 zaehlt, v34.30 / v33.140 / v35.00 nicht' };
       } catch (e) { return { ok: false, warum: 'Ausnahme: ' + String(e.message).split('\n')[0] }; } finally { weg(bare); weg(d); }
     },
   },
