@@ -5996,7 +5996,12 @@ window._gsArtenFehlstart = function () {
    Der Streifen ist Zierde. Er behauptet nichts: er sagt „es laeuft", und
    das stimmt. Die Texte daneben bleiben die gemessenen (v31.79). */
 .gs-scanview{display:flex;flex-direction:column;align-items:center;}
-.gs-scanfoto{position:relative;width:min(72vw,260px);aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;margin-bottom:14px;background:var(--surface2);box-shadow:var(--elev-2);}
+/* v33.113: auf kurzen Bildschirmen wird das Foto kleiner (höchstens 32 % der kleinen
+   Bildschirmhöhe). Sonst ist die Wartefläche höher als die Karte, der Abbrechen-Knopf
+   klebt unten (sticky) und deckt die letzten Schritte ab: auf v33.112 bei 320 × 640 auch
+   den Sekundenzähler der KI (gemessen). Ohne `svh` (vor Chrome 108 / Safari 15.4) gilt
+   die erste Zeile. */
+.gs-scanfoto{position:relative;width:min(72vw,260px);width:min(72vw,260px,32svh);aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;margin-bottom:14px;background:var(--surface2);box-shadow:var(--elev-2);}
 .gs-scanfoto img{width:100%;height:100%;object-fit:cover;display:block;}
 /* v32.08: der CSS-Streifen ist raus. Er lag ueber der Pflanze, ohne sie zu
    kennen. Jetzt zeichnet eine Leinwand die aus dem Foto GERECHNETEN Kanten —
