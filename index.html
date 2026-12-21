@@ -827,13 +827,10 @@ input[type=range].gs-regler::-moz-range-thumb {
 .sc.br { bottom:0; right:0; border-bottom-width:3px; border-right-width:3px; border-bottom-right-radius:8px; }
 /* v23.55: alte .sl-line & @keyframes scanLine entfernt — ersetzt durch scanLinePremium weiter unten */
 
-/* Zoom-Pille */
+/* Zoom-Pille — v33.113: in der Spalte unten (.scan-unten), rechts */
 .scan-zoom {
-  position: absolute;
-  top: auto;
-  bottom: 130px;
-  right: 14px;
-  z-index: 35;
+  position: relative;
+  align-self: flex-end;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -865,11 +862,8 @@ input[type=range].gs-regler::-moz-range-thumb {
 /* v32.29: Objektiv-Wahl. Waagerecht unter der Zoom-Pille, damit sie mit dem
    Daumen erreichbar ist und die Pille nicht in die Länge zieht. */
 .scan-linsen {
-  position: absolute;
-  bottom: 92px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 35;
+  position: relative;
+  align-self: center;
   display: flex;
   gap: 6px;
   background: rgba(0, 0, 0, 0.5);
@@ -878,7 +872,8 @@ input[type=range].gs-regler::-moz-range-thumb {
   border-radius: var(--r-pill);
   padding: 5px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  max-width: calc(100% - 28px);
+  max-width: 100%;
+  box-sizing: border-box;
   overflow-x: auto;
 }
 .scan-linse {
@@ -956,12 +951,9 @@ input[type=range].gs-regler::-moz-range-thumb {
    im Hellmodus in #111 auf Schwarz: gemessen ≈1,1:1, also unlesbar — genau die
    Fehler- und Wartesätze. Jetzt sieht jeder Inhalt gleich aus. */
 .scan-status {
-  position: absolute;
-  left: 0;
-  right: 0;
-  margin: 0 auto;
-  bottom: calc(94px + env(safe-area-inset-bottom, 0px));
-  z-index: 49;
+  position: relative;
+  align-self: center;
+  margin: 0 14px 8px;
   pointer-events: none;
   width: max-content;
   max-width: min(340px, calc(100% - 28px));
@@ -1006,18 +998,73 @@ input[type=range].gs-regler::-moz-range-thumb {
    (Android, Desktop, ältere iPhones) — Shutter rutscht nicht mehr nach unten.
    Mindestens 28px Abstand zum unteren Rand, mehr falls Home-Indicator vorhanden. */
 .scan-ctrls {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 14px 14px max(28px, calc(env(safe-area-inset-bottom, 0px) + 14px));
   background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.45) 70%, transparent 100%);
-  z-index: 50;
   pointer-events: auto;
+}
+/* v33.113 (Scheibe B): die EINE Spalte unten. Ihre Teile stehen im Fluss
+   übereinander; nur die Spalte selbst hängt am Rand. Wo sie nichts zeigt,
+   gehen Berührungen hindurch aufs Bild (Fokus per Antippen). */
+.scan-unten {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.scan-unten > * { pointer-events: auto; }
+.scan-unten > .scan-status, .scan-unten > .scan-unten-oben { pointer-events: none; }
+.scan-unten-oben > * { pointer-events: auto; }
+.scan-unten-oben {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px 8px;
+}
+#gs-multishot-bar { padding: 10px 14px; min-height: 84px; }
+/* Querformat auf dem Telefon: die Höhe reicht nicht für alles übereinander.
+   Objektive, Statuszeile und Zoom teilen sich EINE Zeile (ein Raster mit drei
+   Spalten; die äusseren sind mindestens so breit wie ihr Inhalt — `max-content`,
+   nicht `auto`: die Objektivleiste scrollt, und ein Rollkasten zählt mit `auto`
+   als 0 px breit —, die Statuszeile höchstens 480 px, sie gibt nach und bricht um),
+   der Zoom liegt dann quer („− 1.0× +“). Darunter die
+   gesammelten Fotos (mittig, höchstens 640 px), dann die Leiste. Abstände 6 statt
+   8 px, Innenabstände knapper — der Auslöser und der Rand unten (Gesten,
+   Safe-Area) bleiben, wie sie sind. Gemessen: 915×412, 844×390 und 780×360 in
+   allen Zuständen, nichts liegt über etwas anderem. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .scan-unten {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, 480px) minmax(max-content, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 6px;
+    padding: 0 14px;
+  }
+  .scan-unten-oben { display: contents; }
+  .scan-unten-oben > #gs-linsen { grid-area: 1 / 1; justify-self: end; }
+  .scan-unten > .scan-status { grid-area: 1 / 2; justify-self: center; margin: 0; max-width: 100%; }
+  .scan-unten-oben > .scan-zoom { grid-area: 1 / 3; justify-self: start; align-self: center; flex-direction: row-reverse; }
+  #gs-multishot-bar { grid-area: 2 / 1 / 3 / 4; justify-self: center; width: min(640px, 100%); box-sizing: border-box; padding: 6px 14px; min-height: 0; }
+  .scan-ctrls { grid-area: 3 / 1 / 4 / 4; margin: 0 -14px; padding-top: 8px; }
+  /* Der Tipp rückt nach links unter den ersten Knopf — mittig läge er, sobald
+     die Spalte hoch ist, unter der Zeile mit Statuszeile und Zoom. */
+  .sr-topbar > .scan-tip { left: 0; transform: none; animation-name: tipFadeLinks; }
+}
+@keyframes tipFadeLinks {
+  0% { opacity: 0; transform: translateY(6px); }
+  15% { opacity: 1; transform: none; }
+  80% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
 }
 /* v33.113: Die Höhe des Kamerabereichs kommt aus dieser Regel, nicht aus
    einem Inline-Wert. Bis hierher stand `display:flex` nur im style-Attribut —
@@ -3570,6 +3617,20 @@ window._gsArtenFehlstart = function () {
         <span id="scan-torch-ico">🔦</span>
       </button>
 
+    </div>
+
+    <!-- v33.113 (Scheibe B): EINE Spalte unten, im Fluss — Zoom und Objektive,
+         Statuszeile, gesammelte Fotos, Bedienleiste. Bis hierher hatte jede
+         Ebene ihren eigenen festen Abstand vom Rand (Zoom 130, Objektive 92,
+         Status 94, Mehrfach-Leiste 106 px) über einer Leiste, die ~120 px hoch
+         ist — sie lagen übereinander: auf dem iPhone die Objektive ganz unter
+         Statuszeile und Leiste (0 von 9 Punkten frei), mit zwei gesammelten
+         Fotos der Zoom ganz, der Auslöser 12 px in der Statuszeile. In einer
+         Spalte kann nichts über dem Nachbarn liegen, und wie hoch die Leiste
+         ist (Safe-Area, Schrift), sagt das Layout. Die Statuszeile behält beim
+         Ausblenden ihren Platz (opacity/visibility) — nichts springt. -->
+    <div class="scan-unten">
+      <div class="scan-unten-oben">
       <!-- Zoom-Controls (schwebende Pille rechts) -->
       <div class="scan-zoom">
         <button onclick="gsZoomIn()" class="scan-zoom-btn" aria-label="Reinzoomen">+</button>
@@ -3581,8 +3642,7 @@ window._gsArtenFehlstart = function () {
            die Namen kommen aus der Geräte-Beschriftung, nicht aus einer
            Annahme. Was sich nicht erkennen lässt, heisst „Linse 2". -->
       <div id="gs-linsen" class="scan-linsen" style="display:none;" role="group" aria-label="Objektiv wählen"></div>
-
-    </div>
+      </div>
 
     <!-- Status-Bar · v23.68: klarer Call-to-Action, verhindert Verwechslung mit Auto-Scan -->
     <div class="scan-status" id="scan-status">
@@ -3592,8 +3652,8 @@ window._gsArtenFehlstart = function () {
       </div>
     </div>
 
-    <!-- Multi-Shot-Leiste · v23.84: position fixed über Control-Bar, klar sichtbar -->
-    <div id="gs-multishot-bar" style="display:none;position:absolute;left:0;right:0;bottom:106px;align-items:center;gap:10px;padding:10px 14px;background:rgba(0,0,0,.78);backdrop-filter:blur(var(--blur-lg));-webkit-backdrop-filter:blur(var(--blur-lg));min-height:84px;z-index:38;flex-wrap:wrap;justify-content:flex-start;border-top:1px solid rgba(255,255,255,.1);"></div>
+    <!-- Multi-Shot-Leiste · v23.84 · v33.113: in der Spalte direkt über der Bedienleiste (vorher 14 px darunter) -->
+    <div id="gs-multishot-bar" style="display:none;align-items:center;gap:10px;background:rgba(0,0,0,.78);backdrop-filter:blur(var(--blur-lg));-webkit-backdrop-filter:blur(var(--blur-lg));flex-wrap:wrap;justify-content:flex-start;border-top:1px solid rgba(255,255,255,.1);"></div>
 
     <!-- Control-Bar
          v23.74 hatte den Galerie-Knopf hier entfernt: „Doppel-Button — Top-Bar
@@ -3630,6 +3690,7 @@ window._gsArtenFehlstart = function () {
       </button>
 
     </div>
+    </div><!-- /.scan-unten -->
   </div>
 
   <!-- UPLOAD-FALLBACK (Kamera nicht verfügbar) — v23.67: warmer Ton -->
@@ -35914,12 +35975,14 @@ function gsRenderMultiShotBar() {
   bar.style.display = 'flex';
   // v23.82: Bilder sichtbar mit echtem Tap-Preview und stabilem X-Verwerfen
   bar.innerHTML =
+    // v33.113: das ✕ sitzt IM Vorschaubild (top/right 2px, 24 × 24). Vorher hing es mit −7 px über den Rand,
+    // und `overflow:hidden` am Bild schnitt es auf 15 × 15 px zu — unter der Mindestgrösse für Antippen.
     shots.map(function(s,i){
       var lbl = s.label ? '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.85);color:#fff;font-size:var(--fs-xs);text-align:center;padding:2px 0;font-weight:700;letter-spacing:.2px;">' + s.label.slice(0,12) + '</div>' : '';
       return '<div style="position:relative;width:64px;height:64px;border-radius:var(--r-sm);overflow:hidden;border:2px solid #fff;box-shadow:var(--elev-1);background:#000;cursor:pointer;flex-shrink:0;" data-msi="'+i+'" onclick="gsPreviewMultiShot('+i+')">' +
         '<img src="data:'+(s.mt||'image/jpeg')+';base64,'+s.b64+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">' +
         lbl +
-        '<button type="button" onclick="event.stopPropagation();gsDiscardMultiShot('+i+');" aria-label="Verwerfen" style="position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:#c62828;color:#fff;font-size:var(--fs-md);font-weight:800;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;z-index:5;">✕</button>' +
+        '<button type="button" onclick="event.stopPropagation();gsDiscardMultiShot('+i+');" aria-label="Verwerfen" style="position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#c62828;color:#fff;font-size:var(--fs-md);font-weight:800;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;z-index:5;">✕</button>' +
         '</div>';
     }).join('') +
     '<button onclick="gsAnalyzeMultiShot()" style="flex:1;padding:10px 14px;background:linear-gradient(135deg,#1a5c1a,#1f6b2f);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">✨ Auswerten ('+shots.length+')</button>';
