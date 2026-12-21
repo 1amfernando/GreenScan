@@ -1682,7 +1682,7 @@ node scripts/sync_check.js       # kommt zurueck, was hochgeladen wird? (seit v3
 node scripts/versprechen_check.js # wer verspricht etwas, das niemand geprueft hat? (seit v32.28); seit v33.52 braucht ein PATCH mit Versprechen den Blick auf die ZEILEN (`.error` allein und `return=minimal` sind rot)
 node scripts/einstellungen_check.js # haelt der Schalter, was er verspricht? (seit v32.33)
 node scripts/tour_check.js       # zeigt die App-Tour auf etwas, oder erzaehlt sie nur? (seit v32.39)
-node scripts/kamera_check.js     # stimmt, was der Scanner ueber seine Kamera behauptet? (seit v32.29)
+node scripts/kamera_check.js     # stimmt, was der Scanner ueber seine Kamera behauptet? (seit v32.29); seit v33.113 Teil 2: die Oberflaeche UM das Bild mit einer Kamera-Attrappe des Browsers (`--use-fake-device-for-media-stream`), nichts selbst gesetzt — Kamerabereich in sechs Zustaenden, nichts verdeckt (5 Bildschirme × 5 Lagen, Punkte ueber jedem Knopf und jeder Textzeile), Statuszeile, ✕ der gesammelten Fotos, Wartefläche bei 320×640 und 320×568, Ergebniskarte inert und Fokus, jeder Weg zu
 node scripts/arten_quellen_vergleich.js # was sagen die zwei belegten Repo-Datensaetze zur Artenliste? (seit v32.43, nur Messung)
 node scripts/speicher_check.js   # was tut die App, wenn der Geraetespeicher voll ist? (seit v32.44)
 node scripts/kalender_check.js   # beantwortet der Kalender dieselbe Frage wie „Heute zu tun"? (seit v32.46); seit v33.33 auch die Scan-Zeit aus EINEM Leser (die Garten-Timeline, an der es gemessen wurde, ist seit v33.38 weg — M2); seit v33.34 das PRUEFWERK (KALENDER-V2 §3): Frost×Aussaat, Regen×Giessen (eine Rechnung mit gsGetDueTasks), Ernte nur mit Kulturdaten, erntereif ohne Eintrag, Ueberfaellig-Stufe, drei Leerzustaende — je gut · schlecht · nicht pruefbar aus dem HTML; seit v33.35 das SIEB (§4): Filter auf dem Ergebnis (die Rechnung bleibt), fuenf Gruppen-Chips mit ihren Zahlen aus der UNGEFILTERTEN Liste, Zustand ueberlebt, Punkte nach Gruppe, dritter Leerzustand; seit v33.36 EIN WETTER (GS_WETTER_GRENZEN, vier Schwellen, R6/R7, dasselbe im Warnfenster); seit v33.37 die DREI QUELLEN, die es laengst gab (Scan-Verlauf, Karten-Fundorte mit _gsFundZeit, die wirkliche Ernte quelle hand neben der Schaetzung); seit v33.38 zaehlt „Mein Naturjahr“ aus dem KALENDER (M1) und die Garten-Timeline ist darin aufgegangen (M2); seit v33.60 der Pflegeverlauf (der ECHTE Knopf auf der Pflanzenkarte schreibt einen Eintrag, „Alle erledigt ✓" zaehlt als erledigt und nicht als Notiz, jeder Eintrag hat seine eigene Zeit, kein „(Quick)"/„(Bulk)") und N5: jeder Verweis des Kalenders nennt eine Funktion, die es gibt, und der Knopf „›" wird angetippt
@@ -4920,6 +4920,44 @@ aus der Beschriftung, sonst eine Nummer.
 - **Eine Attrappe ist kein MediaStream.** `video.srcObject = …` wirft bei
   einem gestellten Objekt; der Linsenwechsel schlug daran fehl, nicht am
   Code. Im Pruefstand wird `srcObject` deshalb entschaerft.
+
+> **Und die Oberfläche UM das Bild (v33.113, Scheibe B) — Teil 2 von `kamera_check`.**
+> Teil 1 stellt seinen Zustand selbst her (`camSec.style.display = 'flex'`) und hat
+> deshalb nie gesehen, dass `#cam-section` nach einem ✕ auf `block` fiel. Das
+> `display:flex` stand nur im style-Attribut, `gsResetScanner` und `showScanResult`
+> setzen `''`, `tryStartCamera` setzte bei laufendem Strom `'block'` — und der
+> Bildrahmen schrumpfte von 859 auf 309 px (Vorlage statt Ware, v33.00). Seither sagt
+> eine Regel `#cam-section { display: flex; }`, und Teil 2 setzt nichts davon: eine
+> Kamera-Attrappe des Browsers, der echte Weg der App. Vier Regeln daraus:
+>
+> - **Die Ergebniskarte zeigt und verbirgt nur ihr `style.display` — `inert` und den
+>   Fokus setzt EIN Beobachter** (`_gsScanKarteBeobachten`). Vier Stellen zeigen die
+>   Karte, fünf verbergen sie (Abbrechen, „Nächste Aufnahme“, Hauptmenü und Abmelden
+>   gehen über diese fünf). Der Beobachter rechnet bei jeder Änderung aus dem JETZIGEN
+>   Zustand und schaltet nicht um: die Gegenprobe „umschalten statt rechnen“ liess die
+>   Kamera schon beim Start gesperrt. Wer eine weitere Stelle baut, braucht nichts dazu;
+>   wer `inert` von Hand setzt, baut diesen Fehler nach. WebViews ohne `inert` (vor
+>   Chrome 102 / Safari 15.5) ignorieren das Attribut — dort bleibt die Tastatur wie
+>   vorher, der Fokus wird trotzdem geführt.
+> - **Die Statuszeile ist die Pille selbst.** Acht Stellen schreiben nackten Text
+>   hinein, andere gehen über `gsScanStatusShow`; jeder Inhalt steht auf derselben
+>   dunklen Fläche (vorher nackter Text 1,1:1 auf dem Kamerabild), und leer oder nur
+>   Leerraum blendet ein Beobachter aus (`_gsScanStatusLeerBeobachten`, Klasse `leer`).
+> - **Wer Teile umordnet, misst Positionen und Stapelung** — der Fall legt Punkte über
+>   jeden Knopf und jede Textzeile und fragt, ob dort DIESES Element obenauf liegt
+>   (render_check paart bei einer Umordnung falsch, s. o.). Zwei Fallen dabei:
+>   `elementFromPoint` sieht durch `pointer-events:none` hindurch (die Hinweise
+>   bekommen es für die Messung zurück), und es überspringt `inert` — eine gesperrte
+>   Kamera ist für die Messung unsichtbar; zwei Gegenproben der Karte wurden deshalb
+>   auch in der Spalte rot.
+> - **Eine Messung, die vor jeder Lage aufräumt, sieht keine Kombination.** Meine
+>   Messung vor dem Bau setzte den Statustext vor jeder Lage zurück und war in 30
+>   Kombinationen grün. Der Prüffall lässt den langen Text stehen, wenn Fotos
+>   dazukommen, und fand bei 780 × 360 die Statuszeile 7 px über dem 💡-Knopf — und eine
+>   Stelle, die schon auf main stand: bei 320 × 640 deckte der klebende Abbrechen-Knopf
+>   der Wartefläche den Sekundenzähler der KI ab. Beide in derselben Scheibe behoben
+>   (quer engere Abstände und der Tipp tritt zurück; das Foto der Wartefläche passt sich
+>   der Höhe an).
 
 **`tour_check.js` (seit v32.39) fragt, ob die App-Tour auf etwas ZEIGT.**
 Anlass war Fernandos „eine bessere App Tour". Vor dem Bauen gemessen — und

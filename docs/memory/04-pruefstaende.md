@@ -39,7 +39,7 @@ Siebzehn der Playwright-Pruefstaende teilen die Beispieldaten in
 | `versprechen_check` | wer verspricht etwas, das niemand geprueft hat? (seit v32.28); seit v33.52 braucht ein PATCH mit Versprechen den Blick auf die ZEILEN (`_gsSchreibOk` + `return=representation`) — ein abgewiesenes UPDATE kommt als 0 Zeilen OHNE Fehler |
 | `einstellungen_check` | haelt der Schalter, was er verspricht? (seit v32.33) |
 | `tour_check` | zeigt die App-Tour auf etwas, oder erzaehlt sie nur? (seit v32.39) |
-| `kamera_check` | stimmt, was der Scanner ueber seine Kamera behauptet? (seit v32.29) |
+| `kamera_check` | stimmt, was der Scanner ueber seine Kamera behauptet? (seit v32.29); Teil 2 (v33.113): die Oberflaeche um das Bild — Kamera-Attrappe des Browsers, nichts selbst gesetzt; nichts verdeckt (5 Bildschirme × 5 Lagen), Ergebniskarte inert und Fokus |
 | `arten_quellen_vergleich` | was sagen die zwei belegten Repo-Datensaetze zur Artenliste? (seit v32.43, nur Messung) |
 | `speicher_check` | was tut die App, wenn der Geraetespeicher voll ist? (seit v32.44); seit v33.59 auch das Abmelden mit einem Plan, der nur lokal liegt (die einzige Kopie bleibt, bis der Rettungsweg „geschrieben" meldet) |
 | `kalender_check` | beantwortet der Kalender dieselbe Frage wie „Heute zu tun"? (seit v32.46); seit v33.60 der Pflegeverlauf: der ECHTE Knopf auf der Pflanzenkarte schreibt einen Eintrag, „Alle erledigt ✓" zaehlt als erledigt, jeder Eintrag hat seine eigene Zeit — und N5: jeder Verweis fuehrt irgendwohin, der Knopf „›" wird angetippt |

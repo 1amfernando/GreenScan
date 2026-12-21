@@ -17,6 +17,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 | v33.61 (16.11.) | Suche 1–8, 10 · Lina 1, 2, 3, 5, 6 (Lina-Untersitzung), 4, 7, 8 · Scanner 1, 2, 3, 5, 7 (Scanner-Untersitzung) · Scanner 6, 8, 10 · Home 1, 1b, 2, 5, 6, 7 — Einzelheiten in STATUS (je) |
 | v33.64 (19.11.) | Scanner 11 — Pilz-Scanner: alle Register-Arten ans Modell (Server, braucht die Auslieferung), Schwelle wie am Server, rote Kopfzeile auch ohne Farbe, Kandidaten mit Namen und Warnung, Fehler als Satz, keine Antwort nach dem Abmelden |
 | v33.67 (19.11.) | Scanner 4 — „Abbrechen" auf der Wartefläche (die späte Antwort wird weder gezeigt noch gespeichert), ein neuer Scan ersetzt den laufenden (ein Zähler, eine Antwort), keine erfundenen Meldungen mehr über der Kamera |
+| v33.113 (21.12.) | Scanner 16 (Scheibe B) — Oberfläche um das Bild: nichts liegt übereinander (eine Spalte unten, quer eine Zeile), die Statuszeile ist für jeden Inhalt eine Pille, der Kamerabereich behält seine Höhe, das ✕ der Fotos 24 × 24, die Wartefläche passt auf kurze Bildschirme, die Ergebniskarte sperrt alles dahinter (inert) und führt den Fokus — `kamera_check` Teil 2 |
 
 ## Offen — Scanner
 
@@ -114,6 +115,15 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Gespräch, das dabei offen war (`_gsLinaScanBezug`). Die Gift-Gegenprobe bleibt, wie sie ist, und kennt die gescannte Art wie in
     der Frage genannt — auch ohne Einblick. 26 Gegenproben, jede einzeln rot. Offen: Lina über ihren eigenen Knopf nach einem
     giftigen Scan (Brett 2026-12-08-5b25). Es folgen A3, A2a und B.
+16. ✅ Scheibe B (v33.113; `kamera_check` Teil 2, A–G) — **Die Oberfläche um das Bild überdeckte sich selbst.** Gemessen auf
+    v33.112: der Tipp lag unter Zoom und Objektiven (0 von 21 Punkten frei), auf dem iPhone alle drei Objektiv-Knöpfe unter
+    Statuszeile und Leiste, nackter Text in der Statuszeile 1,1:1 auf dem Kamerabild, das ✕ eines gesammelten Fotos auf
+    15 × 15 px beschnitten, nach einem ✕ auf der Ergebniskarte schrumpfte der Bildrahmen von 859 auf 309 px, und hinter der
+    Karte landeten 19 von 70 Tab-Schritten auf verdeckten Knöpfen. Jetzt: Tipp unter der oberen Leiste, die Statuszeile als
+    Pille für jeden Inhalt (leer unsichtbar), unten EINE Spalte im Fluss (quer eine gemeinsame Zeile), `#cam-section` bekommt
+    `display` aus einer Regel, die Wartefläche passt auf 320 × 568, und solange die Karte steht, ist alles dahinter `inert`,
+    der Fokus auf dem Artnamen. Überschneidung mit dem Entwurf #380 (Zoom-Pille, Objektiv-Leiste, obere Knöpfe): B fasst
+    davon nichts vor und dreht nichts zurück; wer #380 auf main bringt, setzt es um.
 
 ## Offen — Lina
 
