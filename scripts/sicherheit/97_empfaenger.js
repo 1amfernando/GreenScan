@@ -126,13 +126,17 @@ module.exports = [
         localStorage.removeItem('gs_weather_cache');
         try { userLocation = JSON.parse(localStorage.getItem('gs_user_location')); } catch (e) {}
         _gsWeatherLoaded = false; _gsWeatherData = null;
+        // Gezählt wird ab dem EIGENEN Aufruf (CI #382, 08.12.2026: n1 = 2). Die App wiederholt beim Start ihre gescheiterten
+        // Wetter-Anfragen (loadHomeWeather nach 0,7/1,4 s, loadGardenWeather nach 2 s); fällt eine Wiederholung zwischen fang()
+        // und diesen Fall, landet sie in der Attrappe. Bis n1 und n2 wartet der Weg nur auf Mikroaufgaben — kein Zeitgeber kann dazwischen.
+        const ab = W.urls.length;
         await loadGardenWeather(true);
-        const n1 = W.urls.filter(u => /api\.open-meteo\.com\/v1\/forecast/.test(u)).length;
+        const n1 = W.urls.slice(ab).filter(u => /api\.open-meteo\.com\/v1\/forecast/.test(u)).length;
         const cache = JSON.parse(localStorage.getItem('gs_weather_cache') || 'null');
         _gsWeatherLoaded = false;          // wie ein neuer Start: der Speicher muss tragen
         await loadGardenWeather(false);
-        const n2 = W.urls.filter(u => /api\.open-meteo\.com\/v1\/forecast/.test(u)).length;
-        const u = W.urls.find(x => /api\.open-meteo\.com\/v1\/forecast/.test(x)) || '';
+        const n2 = W.urls.slice(ab).filter(u => /api\.open-meteo\.com\/v1\/forecast/.test(u)).length;
+        const u = W.urls.slice(ab).find(x => /api\.open-meteo\.com\/v1\/forecast/.test(x)) || '';
         return { n1, n2, koord: W.koord(u), zuGenau: W.zuGenau(u), cache: cache && { lat: cache.lat, lon: cache.lon }, wLat: _gsWeatherLat };
       }, GENAU);
       if (r.n1 !== 1) return { ok: false, warum: 'erste Wetter-Anfrage fehlt: ' + JSON.stringify(r) };
@@ -152,8 +156,9 @@ module.exports = [
         const W = window.__em;
         localStorage.setItem('gs_user_location', JSON.stringify({ lat: G.lat, lng: G.lon, lon: G.lon, name: 'Zürich' }));
         const card = document.createElement('div'); document.body.appendChild(card);
+        const ab = W.urls.length;                       // nur die eigenen Anfragen (Fall 1)
         await gsAttachMushroomForecast(card, {});
-        const u = W.urls.find(x => /api\.open-meteo\.com/.test(x)) || '';
+        const u = W.urls.slice(ab).find(x => /api\.open-meteo\.com/.test(x)) || '';
         const txt = card.textContent; card.remove();
         return { u, koord: W.koord(u), zuGenau: W.zuGenau(u), txt: txt.slice(0, 80) };
       }, GENAU);
@@ -173,9 +178,10 @@ module.exports = [
         try { userLocation = null; } catch (e) {}
         Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: (ok) => setTimeout(() => ok({ coords: { latitude: G.lat, longitude: G.lon, accuracy: 10 } }), 10) } });
         if (!document.getElementById('home-weather-widget')) { const d = document.createElement('div'); d.id = 'home-weather-widget'; document.body.appendChild(d); }
+        const ab = W.urls.length;                       // nur die eigenen Anfragen (Fall 1)
         await loadHomeWeather();
-        const nom = W.urls.find(x => /nominatim\.openstreetmap\.org\/reverse/.test(x)) || '';
-        const fc = W.urls.find(x => /api\.open-meteo\.com\/v1\/forecast/.test(x)) || '';
+        const nom = W.urls.slice(ab).find(x => /nominatim\.openstreetmap\.org\/reverse/.test(x)) || '';
+        const fc = W.urls.slice(ab).find(x => /api\.open-meteo\.com\/v1\/forecast/.test(x)) || '';
         const loc = JSON.parse(localStorage.getItem('gs_user_location') || 'null');
         const w = document.getElementById('home-weather-widget');
         return { nom, fc, zu: W.zuGenau(nom).concat(W.zuGenau(fc)), loc, txt: w ? w.textContent : '' };
@@ -194,8 +200,9 @@ module.exports = [
       await fang(seite);
       const r = await seite.evaluate(async (G) => {
         const W = window.__em;
+        const ab = W.urls.length;                       // nur die eigenen Anfragen (Fall 1)
         const loc = await new Promise(res => gsReverseGeocode(G.lat, G.lon, res));
-        const u = W.urls.find(x => /nominatim/.test(x)) || '';
+        const u = W.urls.slice(ab).find(x => /nominatim/.test(x)) || '';
         return { u, zu: W.zuGenau(u), loc };
       }, GENAU);
       if (!r.u) return { ok: false, warum: 'keine Anfrage gestellt' };
@@ -210,8 +217,9 @@ module.exports = [
       await fang(seite);
       const r = await seite.evaluate(async () => {
         const W = window.__em;
+        const ab = W.urls.length;                       // nur die eigenen Anfragen (Fall 1)
         try { await fetchWeather('Testort ' + Date.now()); } catch (e) { return { fehler: String(e && e.message) }; }
-        const u = W.urls.find(x => /api\.open-meteo\.com\/v1\/forecast/.test(x)) || '';
+        const u = W.urls.slice(ab).find(x => /api\.open-meteo\.com\/v1\/forecast/.test(x)) || '';
         return { u, zu: W.zuGenau(u) };
       });
       if (r.fehler) return { ok: false, warum: 'fetchWeather warf: ' + r.fehler };

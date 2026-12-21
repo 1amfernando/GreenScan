@@ -30,6 +30,110 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.92', date: '01.12.2026',
+      headline: 'Lina warnt auch bei „Ja, das geht.“ — und wenn sie auf Italienisch, Spanisch, Englisch oder Französisch zusagt',
+      summary: 'Lina 20. Fragst du, ob du eine giftige Pflanze essen kannst, und Lina antwortet nur „Ja, das geht.“, „Iss sie ruhig.“ oder „Die sind ein Genuss.“, prüft die App das jetzt auch gegen die Artenliste. Dasselbe gilt, wenn Lina auf Italienisch, Spanisch, Englisch oder Französisch zusagt. Steht dort eine giftige Art, kommt die Warnung über die Antwort. Umgekehrt löst eine Antwort, die auf Spanisch oder Englisch nur ablehnt („No es comestible, no la comas.“, „No, you can’t eat it.“), keine Warnung mehr aus. Steht eine Einschränkung dabei („pero sí cocida“, „but boiled they’re safe“), bleibt die Warnung. Dazu bei Terminen und Erinnerungen: nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender, und gibt es eine Pflanze mehrmals am selben Ort, sagt Lina, wie oft.',
+      user_summary: 'Linas Gift-Warnung versteht jetzt auch kurze Zusagen und andere Sprachen.',
+      user_items: [
+        {emoji:'⚠️', bold:'Auch ohne Ess-Wort:', text:' „Ja, das geht.“, „Iss sie ruhig.“ oder „Guten Appetit!“ auf die Frage, ob du eine giftige Pflanze essen kannst, bringen jetzt die Warnung.'},
+        {emoji:'🌍', bold:'In fünf Sprachen:', text:' auch „Sì, puoi mangiarle.“, „Sí, puedes comerlas.“ oder „Tu peux les manger.“ prüft die App gegen die Artenliste.'},
+        {emoji:'✅', bold:'Eine reine Absage:', text:' sagt Lina auf Spanisch oder Englisch nur Nein („No es comestible, no la comas.“), kommt keine Warnung mehr darüber. Mit einer Einschränkung („pero sí cocida“) bleibt sie.'},
+        {emoji:'📅', bold:'Termine:', text:' nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender — die Rückfrage sagt es vorher.'},
+      ]
+  },
+  {
+    v: 'v33.91', date: '01.12.2026',
+      headline: 'Erinnerungen und Termine von Lina landen bei der richtigen Pflanze',
+      summary: 'Lina 19. Schlägt Lina vor, eine Pflanze hinzuzufügen, eine Erinnerung einzurichten oder einen Termin einzutragen, fragt die App zuerst nach. Gab es zwei Pflanzen mit demselben Namen, stand ein Termin bisher ohne Pflanze im Kalender, und eine Erinnerung ging nur direkt bei der Pflanze — auch mit dem Gartennamen. Jetzt fragt Lina, welche du meinst, und mit dem Gartennamen trifft sie genau diese. Stehen zwei gleichnamige im selben Garten, nennt Lina beide mit Sorte oder Pflanzdatum und sagt, wo es geht. Meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts. Dazu bei „Saison bei dir“: kein „Ernte ab …“ neben einer giftigen oder geschützten Art, der Weissdorn erst in seiner Erntezeit, Doldenblütler nie sammelbar.',
+      user_summary: 'Erinnerungen und Termine von Lina landen bei der richtigen Pflanze — und nach einem Kontowechsel nirgends.',
+      user_items: [
+        {emoji:'🌿', bold:'Zwei gleichnamige Pflanzen:', text:' Lina fragt, welche du meinst — ein Termin steht nicht mehr ohne Pflanze im Kalender. Mit dem Gartennamen trifft sie genau diese.'},
+        {emoji:'📅', bold:'Termin mit Pflanze:', text:' ein Eintrag im Kalender gehört genau zu der Pflanze, die du meinst.'},
+        {emoji:'🔒', bold:'Kontowechsel:', text:' meldet sich während der Rückfrage jemand ab oder ein anderes Konto an, schreibt die App nichts — und sagt es.'},
+        {emoji:'🧺', bold:'Saison bei dir:', text:' neben einer giftigen oder geschützten Art steht kein „Ernte ab …“ mehr, der Weissdorn heisst in der Blüte nicht mehr sammelbar, und Doldenblütler wie der Liebstöckel nie.'},
+      ]
+  },
+  {
+    v: 'v33.90', date: '01.12.2026',
+      headline: '„Jetzt sammeln“ fragt dasselbe wie Lina — keine giftige Art, kein Doldenblütler, Früchte nur in ihrer Erntezeit',
+      summary: 'Der Saison-Tipp auf der Startseite stellt jetzt dieselbe Frage wie „Saison bei dir“: er empfiehlt nur, was Lina „sammelbar“ nennt — keine geschützte oder giftige Art, keine mit Giftstufe, keinen Doldenblütler und Früchte nur in ihrer Erntezeit. Früchte, Beeren und Nüsse erkennt die App jetzt auch, wenn die Verwendung sie erst später nennt (Johannisbeere, Preiselbeere, Kletterrose, Weinrebe). Unter „Später“ steht bei Früchten der Beginn der Ernte, nicht der Blüte. Der Ginkgo ist nie „sammelbar“.',
+      user_summary: '„Jetzt sammeln“ empfiehlt nur noch, was Lina sammelbar nennt — und Früchte erst, wenn sie reif sind.',
+      user_items: [
+        {emoji:'🧺', bold:'„Jetzt sammeln“ wie Lina:', text:' die Startseite empfiehlt keine giftige Art, keine mit Giftstufe und keinen Doldenblütler mehr.'},
+        {emoji:'🍒', bold:'Früchte in ihrer Erntezeit:', text:' auch Johannisbeere, Preiselbeere, Kletterrose und Weinrebe — und „Später“ nennt bei Früchten den Beginn der Ernte.'},
+        {emoji:'⚠️', bold:'Ginkgo:', text:' seine Samen sind roh giftig — er ist nie „sammelbar“.'},
+      ]
+  },
+  {
+    v: 'v33.89', date: '01.12.2026',
+      headline: 'Lina sagt „sammelbar“ bei Früchten nur in der Erntezeit — und öffnet schnell, auch mit vielen Funden',
+      summary: 'Bei Früchten, Beeren und Nüssen ist die Saison der Artenliste oft die Blütezeit. „Sammelbar“ steht dort jetzt nur noch in einer Erntezeit, die die Liste ausdrücklich nennt; sonst heisst es „Erntezeit nicht bekannt“. Doldenblütler sind nie „sammelbar“ — sie lassen sich mit dem Schierling verwechseln. Ein giftiger Name ohne eindeutige Art wird genannt, und „Funde auf deiner Karte“ zeigt nur deine eigenen Funde. Mit vielen Funden öffnet Lina schneller. Der Saison-Tipp auf der Startseite empfiehlt keine geschützte Art mehr zum Sammeln.',
+      user_summary: 'Früchte nur „sammelbar“ in ihrer Erntezeit, Doldenblütler nie, keine geschützte Art unter „Jetzt sammeln“, und Lina öffnet schneller.',
+      user_items: [
+        {emoji:'🍒', bold:'Früchte in ihrer Erntezeit:', text:' bei Früchten, Beeren und Nüssen nennt die Artenliste oft nur die Blütezeit — „sammelbar“ steht jetzt nur, wenn sie eine Erntezeit nennt.'},
+        {emoji:'⚠️', bold:'Doldenblütler nie sammelbar:', text:' Anis, Bergkümmel und Verwandte lassen sich mit dem Schierling verwechseln.'},
+        {emoji:'⚡', bold:'Schneller:', text:' mit vielen Funden öffnet Lina sofort; „Meine Funde“ zeigt die Liste zuerst.'},
+        {emoji:'🛡️', bold:'Geschützte Arten:', text:' „Jetzt sammeln“ auf der Startseite empfiehlt keine geschützte Art mehr, etwa den Wildapfel oder die Kornblume.'},
+      ]
+  },
+  {
+    v: 'v33.88', date: '01.12.2026',
+      headline: 'Lina weiss, was bei dir gerade wächst — aus deinen eigenen Funden',
+      summary: 'Lina 18. Fragst du Lina „Was wächst gerade bei mir?“, rechnet die App aus deinen eigenen Funden auf der Karte und der Saison der Artenliste, welche Arten jetzt Saison haben. Giftige Arten stehen vorn und sind markiert, ein Pilz ist nie „sammelbar“, und „sammelbar“ heisst: essbar und ohne Giftstufe, nicht geschützt und ohne gefährlichen Doppelgänger, an jedem Eintrag der Art — und die Artenliste führt die Art jetzt in Saison. Eine geschützte Art heisst „geschützt — nicht pflücken“, ein Pilz, den die Liste nicht als essbar führt, „Pilz — nicht essbar“. An die KI gehen nur der Name aus der Artenliste, die Marke, Monat und Jahr — nie ein Ort und nie deine Notiz. „Meine Funde“ zeigt dieselbe Rechnung oben. Kennt die App die Art eines Fundes nicht oder fehlt das Datum, sagt sie das.',
+      user_summary: 'Lina sagt dir, was von deinen Funden gerade Saison hat — Giftiges zuerst, und ohne deinen Ort an die KI zu schicken.',
+      user_items: [
+        {emoji:'🌱', bold:'Jetzt bei dir in Saison:', text:' aus deinen Funden auf der Karte und der Saison der Artenliste — oben in „Meine Funde“ und bei Lina.'},
+        {emoji:'☠️', bold:'Giftiges zuerst:', text:' giftige Arten stehen vorn und fallen nie unter „+N weitere“. Ein Pilz ist nie „sammelbar“ — ein essbarer nur mit Pilzkontrolle, die anderen heissen „Pilz — nicht essbar“.'},
+        {emoji:'🛡️', bold:'Geschützt heisst nicht pflücken:', text:' Schlüsselblume, Elsbeere oder Wildapfel stehen als „geschützt — nicht pflücken“. „Sammelbar“ steht nur, wenn die Artenliste die Art jetzt in Saison führt.'},
+        {emoji:'🔒', bold:'An die KI nur Name, Marke, Monat und Jahr:', text:' Lina bekommt den Namen aus der Artenliste, die Marke, Monat und Jahr eines Fundes — keine Koordinate und keine Notiz.'},
+        {emoji:'❔', bold:'Ehrlich, wo nichts bekannt ist:', text:' ein Fund ohne bekannte Art oder ohne Datum zählt als „nicht bekannt“, und gleich nach dem Anmelden heisst es „noch nicht geladen“ statt „kein Fund“.'},
+      ]
+  },
+  {
+    v: 'v33.87', date: '01.12.2026',
+      headline: 'Gartenrezepte erkennen Giftpflanzen in jeder Schreibweise — und die Frostwarnung kennt auch deine Cherrytomate',
+      summary: 'Prüfung zu Lina 17. Rezepte aus dem Garten: die Sperre gegen giftige Namen liest jetzt jede Schreibweise — „Maigloeckchen“, „Fingerhüte“, „Gartenmaiglöckchen“ —, und eine Art mit giftigem Doppelgänger, die nur über das Latein kommt und deren Name sie nicht bestätigt, heisst „nicht geprüft“ statt Rezepte. Hinter einem Rezept mit Verwechslungswarnung nennt Lina die Warnung wörtlich. Frost: die App erkennt eine Pflanze auch an ihrem Latein und an Namen wie „Cherrytomate“, „Tomatenpflanze“ oder „Chili“, prüft zuerst deine Pflanzen und erst dann die Vorhersage, sagt, was sie nicht geprüft hat, und hält eine Lücke in der Vorhersage nicht für eine Entwarnung. Das Frost-Banner im Garten nennt den richtigen Wochentag.',
+      user_summary: 'Gartenrezepte erkennen Giftpflanzen in jeder Schreibweise, und die Frostwarnung kennt auch Cherrytomate, Tomatenpflanze und Chili.',
+      user_items: [
+        {emoji:'🛡️', bold:'Rezepte aus deinem Garten:', text:' eine giftige Pflanze bekommt kein Rezept, auch wenn du sie „Maigloeckchen“, „Fingerhüte“ oder „Gartenmaiglöckchen“ nennst. Bestätigt der Name eine Art mit giftigem Doppelgänger nicht, steht „nicht geprüft“ da statt Rezepte.'},
+        {emoji:'⚠️', bold:'Verwechslungswarnung:', text:' hinter einem Rezept wie dem Bärlauch-Pesto nennt Lina die Warnung jetzt wörtlich.'},
+        {emoji:'❄️', bold:'Frost:', text:' die App erkennt deine Pflanze auch an ihrem Latein und an Namen wie „Cherrytomate“, „Tomatenpflanze“ oder „Chili“. Fehlt der Vorhersage ein Tag, sagt sie „nicht prüfbar“ statt „kein Frost“.'},
+        {emoji:'📅', bold:'Frost-Banner im Garten:', text:' nennt den richtigen Wochentag und zeigt auch einen Tiefstwert von genau 2 °C.'}
+      ],
+      items: [
+        {emoji:'🔤', bold:'_gsRezFalten:', text:' die Namens-Sperre liest gefaltet (NFD, ß, ae/oe/ue), in Einzahl und Mehrzahl und einen giftigen Namen ab 7 Zeichen auch als Teil eines Wortes; die Bestimmung der Art bleibt beim genauen Namen.'},
+        {emoji:'🧭', bold:'nur_latein:', text:' kommt eine Art mit Verwechsler nur über das Latein und bestätigt kein Wort des Namens sie (_gsNameBestaetigt), ist sie nicht geprüft. Die Gattung einer giftigen Art allein sperrt nicht mehr.'},
+        {emoji:'🍅', bold:'_gsKulturZuPflanze:', text:' liest species, lat, latin und variety, kennt Solanum lycopersicum (_gsLatKanon) — auch für die Rezepte — und für den Frost einen Namens-Teil (_gsKulturNachTeil).'},
+        {emoji:'🌦️', bold:'Wetter:', text:' gsFrostGefaehrdet prüft erst die Pflanzen, nennt „nicht geprüft“ in jedem Zustand und hält eine Lücke ab heute für nicht prüfbar; Warnfenster und Linas Wetterzeile ebenso. Das Garten-Banner rechnet mit _gsWetterTage.'},
+        {emoji:'⚙️', bold:'Einstellungen und Planer:', text:' der Spiegel der Push-Einstellungen trägt Stille-Zeit, Stille Tage und Vorlauf; der Frost-Schalter ist übersetzbar; der Garten-Zwilling gehört zur Fläche aus dem Formular.'},
+        {emoji:'✅', bold:'Prüfstände:', text:' sensor_check „Lina 17 · (kw)“ und planer_check „FR-6“, 35 Gegenproben einzeln rot, die Basis rot; Orakel der Namens-Sperre 1978 → 0 Durchgänge.'}
+      ]
+  },
+  {
+    v: 'v33.86', date: '25.11.2026',
+      headline: 'Lina denkt mit: sie warnt vor Frost, kennt Rezepte aus deinem Garten und öffnet die Beetplanung',
+      summary: 'Lina 17. Stehen frostempfindliche Pflanzen in ihrer Saison draussen und meldet die zuletzt geladene Vorhersage Frost, sagt die App es — einmal am Tag, nie in deiner Stille-Zeit, nur solange der Frost noch kommt, solange die App offen ist und wo dein Gerät lokale Meldungen erlaubt. Die Vorhersage lädt die App beim Start und wenn du den Garten oder das Wetter öffnest. Lina nennt den Frost auch, wenn du sie nach deinem Garten fragst. Sie kennt die Rezepte der App zu den Pflanzen, die du hast: nur zu genau derselben Art, nie zu einer giftigen und nie zu Pilzen. Kann die App einer Pflanze keine Art sicher zuordnen, sagt sie das, statt „kein Rezept“. Für die Beetplanung öffnet Lina den Planer mit dem, was zu deinem Garten hinterlegt ist; was fehlt, trägst du dort ein.',
+      user_summary: 'Lina warnt vor Frost, kennt Rezepte aus deinem Garten und öffnet die Beetplanung für dein Beet.',
+      user_items: [
+        {emoji:'❄️', bold:'Frost:', text:' stehen frostempfindliche Pflanzen in ihrer Saison draussen, meldet die App Frost aus der Vorhersage, die sie zuletzt geladen hat (beim Start, beim Öffnen von Garten oder Wetter) — mit Tiefstwert und Tag, einmal am Tag, solange die App offen ist, nie in deiner Stille-Zeit und wo dein Gerät lokale Meldungen erlaubt. Ein- und ausschalten: Einstellungen › Benachrichtigungen.'},
+        {emoji:'🍲', bold:'Rezepte aus deinem Garten:', text:' Lina zeigt die Rezepte zu Pflanzen, die du hast — nur zu genau derselben Art, nie zu einer giftigen und nie zu Pilzen.'},
+        {emoji:'🧠', bold:'Beetplanung:', text:' Lina öffnet den Planer für dein Beet mit Masse, Licht und Boden, die du dort hinterlegt hast. Fehlt etwas, bleibt das Feld leer.'},
+        {emoji:'🔒', bold:'Einblick aus:', text:' dann gehen auch Linas Hinweise zu deinen Gärten und Rezepten nicht an die KI.'},
+      ]
+  },
+  {
+    v: 'v33.85', date: '25.11.2026',
+      headline: 'Lina trägt ein, was du im Garten getan hast — erst nach deinem Tipp',
+      summary: 'Lina 16. Schreibst du Lina „Habe die Tomaten gegossen!“, schlägt sie unter ihrer Antwort eine Karte vor: die Aufgabe abhaken, einen Eintrag in den Pflegeverlauf schreiben, einen Schädling oder eine Krankheit notieren, eine Pflanzung aus dem Beet nehmen oder in einen anderen Garten ziehen. Geschrieben wird erst, wenn du auf die Karte tippst. Ist unklar, welche Pflanze gemeint ist, fragt Lina nach, statt zu raten. Notierte Krankheiten erscheinen jetzt auch bei „Braucht Hilfe“.',
+      user_summary: 'Lina kann abhaken, notieren und Pflanzungen umziehen — immer erst nach deinem Tipp auf ihre Karte.',
+      user_items: [
+        {emoji:'✅', bold:'„Habe gegossen!“:', text:' Lina schlägt vor, die Aufgabe abzuhaken. Nennst du keine Pflanze, zeigt sie dir die heute fälligen zur Auswahl.'},
+        {emoji:'📝', bold:'Notizen, Schädlinge, Krankheiten:', text:' sie landen im Pflegeverlauf der Pflanze, genau dort, wo du sie auch von Hand einträgst — bei einer Pflanzung im Garten im Gartentagebuch. Eingetragen wird mit dem heutigen Datum.'},
+        {emoji:'🪴', bold:'Beet aufräumen:', text:' Lina kann eine Pflanzung entfernen oder in einen anderen Garten ziehen. Die entfernte bleibt weg, solange kein anderes Gerät sie danach ändert.'},
+        {emoji:'👆', bold:'Erst dein Tipp:', text:' nichts wird geschrieben, bevor du auf die Karte tippst — und hat sich inzwischen etwas geändert, auch dann nicht. Bei zwei gleichnamigen Pflanzen fragt Lina nach oder zeigt dir beide zur Auswahl.'},
+      ]
+  },
+  {
     v: 'v33.84', date: '25.11.2026',
       headline: 'Lina erkennt auch kurze Namen giftiger Pflanzen — Goldregen, Germer, Nieswurz, Akelei',
       summary: 'Sicherheitspaket für Lina. Kurze Namen giftiger Pflanzen und Pilze wie Goldregen, Germer, Nieswurz, Akelei, Buchsbaum oder Clivia kannte die Prüfung nach Linas Antwort nicht: „Ja, Goldregen ist essbar.“ oder „Ja, die kannst du essen.“ auf „Kann ich Goldregen-Samen essen?“ blieben ohne Warnung — auch im Chat zum Scan-Ergebnis. Jetzt warnt Lina dort, und sie weiss schon beim Antworten, dass die Pflanze giftig ist. Ein Wort, das auch harmlose Pflanzen tragen (Täubling), und harmlose Namen wie die Nieswurz-Schafgarbe lösen keine Warnung aus.',

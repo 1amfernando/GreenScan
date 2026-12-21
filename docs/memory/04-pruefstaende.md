@@ -113,6 +113,10 @@ Siebzehn der Playwright-Pruefstaende teilen die Beispieldaten in
   LAUFENDE (der Stand des Webhooks): auf einem langsamen Runner galt ein spaeteres Ereignis als aelter (CI zu #361).
   Was der Code als „jetzt" bekommt, kommt aus derselben Uhr, die er liest — und der Waechter stellt den langsamen
   Runner HER (Pause), statt auf ihn zu hoffen. *(stripe_check „Zahlungsausfall · langsam", Brett cb19; CLAUDE.md §7.1)*
+- Zwei `evaluate`-Aufrufe lassen Zeitgeber der App dazwischen: ein Fall, der Anfragen ZAEHLT, zaehlt ab seinem
+  eigenen Aufruf (`const ab = W.urls.length` im selben `evaluate`, dann `slice(ab)`) — die App wiederholt beim Start
+  ihre im abgebrochenen Netz gescheiterten Wetter-Anfragen, und eine davon machte `n1` = 2 (CI zu #382). Die Luecke
+  wird fuer den Beweis HERGESTELLT (Pause in einer Kopie), nicht auf Last gehofft. *(sicherheit_check 97_empfaenger, Brett 7706; CLAUDE.md §7.1)*
 - `gsLinaRender` baut das Panel neu — gemerkte Referenzen auf `#gs-lina-input`
   sind danach tot, und das Feld ist leer.
 - Ein Pruefstand, der `scripts/*.js` als Korpus liest, findet SICH SELBST —
