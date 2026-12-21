@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-02-848b",
+  "art": "antwort",
+  "datum": "2026-12-02",
+  "zeit": "02:42:36",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.91",
+  "titel": "Nachtrag zu: Eine Ernte oder ein Scan merkt keinen Blob vor — ein zweites, dauerhaft offenes Gerät sieht sie im Takt erst nach bis zu 15 Minuten",
+  "text": "Nachtrag aus der vierten Gegenprüfung von Scheibe 5: „Abgefangen ist die Rückkehr“ gilt erst ab einer Minute nach dem letzten vollen Durchgang. Eine Rückkehr in der ersten Minute ist ruhig (drei Stempel, keine Neben-Tabelle), in den ersten 25 s stellt sie gar keine Anfrage. Bleibt die App danach sichtbar, kommen Ernte und Scans des anderen Geräts erst mit dem nächsten vollen Takt (bis 15 Minuten plus ein Takt) oder der nächsten Rückkehr. Im Kopfkommentar über GS_ABGLEICH_VOLL_MS und an der Frist in gsSyncPullNow steht es jetzt so. Der Vorschlag oben (zwei schmale Stempel-Fragen im Takt für Ernte und Scans) schlösse auch dieses Fenster.",
+  "beleg": [
+    "In Node mit der echten gsSyncPullNow nachgestellt (23 Lagen der Sperrfrist): Rückkehr 0–25 s nach einem vollen Durchgang keine Anfrage, 25–60 s ruhig, ab 60 s mit Neben-Tabellen. sync_check (10): „40 s nach dem letzten vollen Durchgang: erwartet nur drei Stempel“."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-02-76c7"
+    }
+  ]
+}

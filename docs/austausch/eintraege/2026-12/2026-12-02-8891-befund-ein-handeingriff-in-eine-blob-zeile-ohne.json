@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-02-8891",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "14:12:32",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.91",
+  "titel": "Ein Handeingriff in eine Blob-Zeile ohne neues updated_at kann innerhalb von bis zu 17 Minuten von einem offenen Gerät überschrieben werden",
+  "vorschlag": "Betriebsregel (steht seit v33.95 in docs/SPEICHER-V2.md §3): wer eine der drei Zeilen von Hand ändert, setzt updated_at = now() mit. Gehört auch in FUER-FERNANDO, wenn dort ein Betriebshandbuch-Abschnitt entsteht.",
+  "beleg": [
+    "Folge des ruhigen Abgleichs (Scheibe 5 (ki)): der Takt vergleicht nur updated_at der drei Zeilen; eine Änderung ohne neuen Stempel sieht ein offenes Gerät erst, wenn ihr letztes vollständiges Lesen GS_ABGLEICH_VOLL_MS (15 min) plus ein Takt her ist (sync_check H15 (20a), H15j (23)). Schiebt das Gerät vorher seinen eigenen Stand hoch, ersetzt es die Zeile. Vorher (2-Minuten-Vollabgleich) war das Fenster 2 Minuten."
+  ],
+  "stichworte": [
+    "abgleich",
+    "betrieb",
+    "speicher"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var GS_ABGLEICH_VOLL_MS = 15 * 60 * 1000;"
+    }
+  ]
+}
