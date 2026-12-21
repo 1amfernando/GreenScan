@@ -1050,18 +1050,25 @@ input[type=range].gs-regler::-moz-range-thumb {
     grid-template-columns: minmax(max-content, 1fr) minmax(0, 480px) minmax(max-content, 1fr);
     align-items: center;
     column-gap: 8px;
-    row-gap: 6px;
+    row-gap: 4px;
     padding: 0 14px;
   }
   .scan-unten-oben { display: contents; }
   .scan-unten-oben > #gs-linsen { grid-area: 1 / 1; justify-self: end; }
   .scan-unten > .scan-status { grid-area: 1 / 2; justify-self: center; margin: 0; max-width: 100%; }
   .scan-unten-oben > .scan-zoom { grid-area: 1 / 3; justify-self: start; align-self: center; flex-direction: row-reverse; }
-  #gs-multishot-bar { grid-area: 2 / 1 / 3 / 4; justify-self: center; width: min(640px, 100%); box-sizing: border-box; padding: 6px 14px; min-height: 0; }
-  .scan-ctrls { grid-area: 3 / 1 / 4 / 4; margin: 0 -14px; padding-top: 8px; }
+  #gs-multishot-bar { grid-area: 2 / 1 / 3 / 4; justify-self: center; width: min(640px, 100%); box-sizing: border-box; padding: 4px 14px; min-height: 0; }
+  .scan-ctrls { grid-area: 3 / 1 / 4 / 4; margin: 0 -14px; padding-top: 4px; }
   /* Der Tipp rückt nach links unter den ersten Knopf — mittig läge er, sobald
      die Spalte hoch ist, unter der Zeile mit Statuszeile und Zoom. */
   .sr-topbar > .scan-tip { left: 0; transform: none; animation-name: tipFadeLinks; }
+  /* Mit gesammelten Fotos hat die Spalte drei Zeilen. Bei 360 px Höhe passt sie
+     nur unter die obere Leiste, wenn die Abstände enger sind (oben: 4 statt 6 und
+     8 px) und der Tipp Platz macht. Er ist ein Starthinweis und blendet sich nach
+     fünf Sekunden ohnehin aus. Gemessen bei 780 × 360 mit langem Statustext:
+     vorher lag die Statuszeile 7 px über dem 💡-Knopf und über dem Tipp. Ohne
+     `:has()` (vor Chrome 105 / Safari 15.4) bleibt der Tipp stehen. */
+  #cam-section:has(#gs-multishot-bar [data-msi]) .sr-topbar > .scan-tip { visibility: hidden; }
 }
 @keyframes tipFadeLinks {
   0% { opacity: 0; transform: translateY(6px); }
