@@ -797,6 +797,8 @@ input[type=range].gs-regler::-moz-range-thumb {
   pointer-events: none;
 }
 .sr-topbar > * { pointer-events: auto; }
+/* v33.113: der Tipp ist kein Bedienelement — Berührungen gehen durch ihn hindurch aufs Bild */
+.sr-topbar > .scan-tip { pointer-events: none; }
 .sr-topbtn {
   background: rgba(0,0,0,.48);
   backdrop-filter: blur(var(--blur-lg));
@@ -911,12 +913,18 @@ input[type=range].gs-regler::-moz-range-thumb {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tipp-Hinweis */
+/* Tipp-Hinweis — v33.113: unter der oberen Leiste, nicht mehr unter der
+   Bedienleiste (dort war er seit v23.69 verdeckt). `top:100%` misst die
+   Leiste, wie hoch sie auch ist; `max-content` hält ihn in einer Zeile, solange
+   sie reicht. */
 .scan-tip {
   position: absolute;
-  bottom: 14px;
+  top: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(var(--blur-lg));
   -webkit-backdrop-filter: blur(var(--blur-lg));
@@ -940,43 +948,56 @@ input[type=range].gs-regler::-moz-range-thumb {
 }
 
 /* Status-Bar */
-/* v23.69: Status-Bar schwebt knapp über den Controls — part des Floating-Overlays */
+/* v23.69: Status-Bar schwebt knapp über den Controls — part des Floating-Overlays
+   v33.113 (Scheibe B): Die PILLE sitzt jetzt am Kasten selbst. Bis hierher trug
+   sie nur `.scan-status-inner` — und acht Stellen schreiben direkt in
+   `textContent` (`'Keine Verbindung'`, „Neuer Versuch in 3 s“,
+   „Bild geladen – analysiere…“ …). Die standen ohne Fläche auf dem Kamerabild,
+   im Hellmodus in #111 auf Schwarz: gemessen ≈1,1:1, also unlesbar — genau die
+   Fehler- und Wartesätze. Jetzt sieht jeder Inhalt gleich aus. */
 .scan-status {
   position: absolute;
   left: 0;
   right: 0;
+  margin: 0 auto;
   bottom: calc(94px + env(safe-area-inset-bottom, 0px));
   z-index: 49;
-  padding: 0;
   pointer-events: none;
-}
-.scan-status-inner {
-  margin: 0 auto;
-  max-width: 340px;
+  width: max-content;
+  max-width: min(340px, calc(100% - 28px));
+  box-sizing: border-box;
   padding: 9px 16px;
   font-size: var(--fs-sm);
   color: #fff;
   text-align: center;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
   font-weight: 600;
+  letter-spacing: .1px;
   background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(var(--blur-lg));
   -webkit-backdrop-filter: blur(var(--blur-lg));
   border-radius: var(--r-xl);
-  letter-spacing: .1px;
 }
-/* Wrapper um .scan-status-inner damit Inline-flex sauber zentriert wird */
+/* Der innere Block bleibt (gsScanStatusShow schreibt ihn), trägt aber keine
+   eigene Fläche mehr — sonst stünde eine Pille in der Pille. */
+.scan-status-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
 .scan-status {
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 7px;
   opacity: 1;
   transition: opacity var(--dur-slow) ease;
 }
 .scan-status.fade-out { opacity: 0; pointer-events: none; }
 .scan-status.hidden { display: none !important; }
+/* Leer heisst unsichtbar — auch nur aus Leerraum (`leer` setzt ein Beobachter,
+   gleich wer schreibt). `visibility` statt `display`: der Platz bleibt, nichts springt. */
+.scan-status:empty, .scan-status.leer { visibility: hidden; }
 
 /* Control-Bar */
 /* v23.69: Controls als Floating-Overlay über Video (iOS-Camera-Style)
@@ -3504,6 +3525,17 @@ window._gsArtenFehlstart = function () {
         <button id="sr-apikey-chip" class="sr-topbtn" onclick="openApiKey()" aria-label="API-Key setzen" style="display:none;padding:8px 12px;background:linear-gradient(135deg,#d32f2f,#b71c1c);color:#fff;box-shadow:var(--elev-1);border-color:rgba(255,255,255,.25);">
           <span class="sr-ico">🔑</span><span style="font-weight:800;">Key setzen</span>
         </button>
+        <!-- Tipp-Hinweis (fade-in/out) · v23.67: kein "Scan"-Jargon.
+             v33.113 (Scheibe B): Er stand seit v23.69 mit `bottom:14px` an der
+             Unterkante — genau dort, wo seither die Bedienleiste über dem Bild
+             liegt. Gemessen: 0 von 21 Textpunkten sichtbar, bei 412 und 320 px.
+             Jetzt hängt er an der oberen Leiste (`top:100%` + Abstand): wie hoch
+             sie ist, sagt das Layout, keine Zahl. Er ist kein Knopf — er fängt
+             keine Berührung ab. -->
+        <div id="scan-tip" class="scan-tip">
+          <span>💡</span>
+          <span data-i18n="sr_tip_center" data-i18n-fallback="Art ruhig im Zentrum halten">Art ruhig im Zentrum halten</span>
+        </div>
       </div>
 
       <!-- Overlay: Ecken + Scan-Linie + v23.70 Drittel-Raster -->
@@ -3541,11 +3573,6 @@ window._gsArtenFehlstart = function () {
            Annahme. Was sich nicht erkennen lässt, heisst „Linse 2". -->
       <div id="gs-linsen" class="scan-linsen" style="display:none;" role="group" aria-label="Objektiv wählen"></div>
 
-      <!-- Tipp-Hinweis (fade-in/out) · v23.67: kein "Scan"-Jargon -->
-      <div id="scan-tip" class="scan-tip">
-        <span>💡</span>
-        <span data-i18n="sr_tip_center" data-i18n-fallback="Art ruhig im Zentrum halten">Art ruhig im Zentrum halten</span>
-      </div>
     </div>
 
     <!-- Status-Bar · v23.68: klarer Call-to-Action, verhindert Verwechslung mit Auto-Scan -->
@@ -21308,6 +21335,22 @@ function gsScanStatusShow(html, autoHideMs) {
     }, autoHideMs);
   }
 }
+// v33.113 (Scheibe B): Die Statuszeile ist jetzt selbst die Pille. Leer wäre
+// sie ein dunkler Fleck über dem Kamerabild. `:empty` (CSS) fängt das Leeren,
+// aber keinen Text aus Leerraum — dafür dieser eine Beobachter, gleich welcher
+// der acht Schreiber zuletzt geschrieben hat. Er setzt nur die Klasse `leer`.
+(function _gsScanStatusLeerBeobachten() {
+  function los() {
+    var el = document.getElementById('scan-status');
+    if (!el || el._gsLeerBeob || typeof MutationObserver === 'undefined') return;
+    el._gsLeerBeob = true;
+    var pruefen = function () { el.classList.toggle('leer', !String(el.textContent || '').trim()); };
+    new MutationObserver(pruefen).observe(el, { childList: true, characterData: true, subtree: true });
+    pruefen();
+  }
+  if (document.getElementById('scan-status')) los();
+  else document.addEventListener('DOMContentLoaded', los);
+})();
 function gsScanStatusHide() {
   if (window._gsScanStatusFadeTimer) { clearTimeout(window._gsScanStatusFadeTimer); window._gsScanStatusFadeTimer = null; }
   var el = document.getElementById('scan-status');
