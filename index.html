@@ -1019,6 +1019,15 @@ input[type=range].gs-regler::-moz-range-thumb {
   z-index: 50;
   pointer-events: auto;
 }
+/* v33.113: Die Höhe des Kamerabereichs kommt aus dieser Regel, nicht aus
+   einem Inline-Wert. Bis hierher stand `display:flex` nur im style-Attribut —
+   `gsResetScanner` und `showScanResult` setzen `style.display = ''`, und
+   `tryStartCamera` (über initScanner) setzte bei laufendem Strom `'block'`. Danach war der Abschnitt
+   ein Block, der Bildrahmen nahm die Höhe des Videoformats an (859 → 309 px
+   bei 412×915), darunter blieb ~500 px Schwarz, Zoom und Tipp sprangen nach
+   oben — die tote Fläche aus v32.32, auf einem anderen Weg. `''` heisst jetzt
+   flex; `'none'` blendet weiter aus. */
+#cam-section { display: flex; }
 .scan-sidebtn {
   width: 60px;
   min-height: 52px;
@@ -3490,7 +3499,7 @@ window._gsArtenFehlstart = function () {
 <div class="screen" id="screen-scanner" style="overflow:hidden;background:#0a0a0a;">
 
   <!-- KAMERA-SECTION (fullscreen) -->
-  <div id="cam-section" style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative;">
+  <div id="cam-section" style="flex:1;flex-direction:column;min-height:0;position:relative;">
 
     <!-- Video-Wrap -->
     <div class="scan-wrap">
@@ -35121,7 +35130,7 @@ async function tryStartCamera(){
     if (typeof stream !== 'undefined' && stream && stream.getTracks && stream.getTracks().some(function(tr){return tr.readyState==='live';})) {
       var _vExist = document.getElementById('video');
       if (_vExist && _vExist.srcObject === stream) {
-        document.getElementById('cam-section').style.display = 'block';
+        document.getElementById('cam-section').style.display = '';   // v33.113: die Regel #cam-section sagt flex — 'block' liess den Bildrahmen schrumpfen
         document.getElementById('upload-section').style.display = 'none';
         _gsSrLoadingHide();
         var stEx = document.getElementById('scan-status');
