@@ -38,6 +38,9 @@ const WURZEL = process.env.AUSTAUSCH_WURZEL ? path.resolve(process.env.AUSTAUSCH
 // Die letzte Wand (Gegenpruefung 5): JEDE Zeile geht durch A.ausgabeSicher — ESC, Wagenruecklauf, Bidi- und andere
 // Format-Zeichen werden zu sichtbarem \uXXXX (in JSON dasselbe Zeichen). Das Werkzeug selbst gibt keines aus; was hier
 // noch ankommt, kam aus fremder Hand an einer Stelle vorbei, die knapp()/A.fremd() vergessen hat.
+// `… | head -5` schliesst die Leitung: das ist kein Fehler. Verschluckt statt beendet — ein `neu … | head -1` muss trotzdem
+// zu Ende schreiben (vorher: Stacktrace „write EPIPE", und was danach kam, lief nicht mehr).
+process.stdout.on('error', (e) => { if (e.code !== 'EPIPE') throw e; });
 const aus = (s) => process.stdout.write(A.ausgabeSicher(s) + '\n');
 const ende = (code, s) => { if (s) aus(s); process.exit(code); };
 
@@ -63,8 +66,11 @@ function argumente(liste) {
   return o;
 }
 const argv = process.argv.slice(2);
-const befehl = (argv[0] && argv[0].slice(0, 2) !== '--') ? argv.shift() : 'lesen';
+const vorne = (argv[0] && argv[0].slice(0, 2) !== '--') ? argv.shift() : null;
 const o = argumente(argv);
+// Der Befehl darf auch NACH einem Schalter stehen: `--nur-lokal zeige <id>` druckte bis 22.12.2026 still das ganze Brett
+// (Befehl und id verschluckt, Exit 0). Ein Wort, das kein Befehl ist, endet jetzt auch dort mit „Unbekannter Befehl".
+const befehl = vorne || o._.shift() || 'lesen';
 const mehrere = (v) => v == null ? [] : [].concat(v);
 // Was durch knapp geht, ist danach SICHER zu drucken: eine Zeile (Leerraum zusammengefasst), Steuer-, Format- und
 // Bidi-Zeichen als sichtbares \uXXXX (A.fremd), gedeckelt (Gegenpruefung 5: vorher ersetzte knapp nur Leerraum — ESC[8m

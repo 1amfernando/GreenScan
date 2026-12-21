@@ -1952,8 +1952,21 @@ const SW_VERSION = /\bVERSION\s*=\s*'gs-(v\d+\.\d+)'/;
 // (gemessen: ein Branch mit gs-v99.99 liess `naechste` fuer immer v100.00 empfehlen).
 export const SPRUNG_MAX = 20;
 const KOPF_KUERZEL = /^\d{4}-\d{2}-\d{2} \(([a-z]{1,3})\)/;
-export function versionNr(v) { const m = /^v(\d+)\.(\d+)$/.exec(String(v || '')); return m ? Number(m[1]) * 100 + Number(m[2]) : null; }
-function versionAus(n) { return 'v' + Math.floor(n / 100) + '.' + String(n % 100).padStart(2, '0'); }
+// Eine Version in EINER Zahl — die Stufe muss groesser sein als jede Minor. Bis 22.12.2026 stand hier 100: ab v33.100 kippte
+// die Rechnung (main v33.112, ein Branch v33.113 → „naechste freie v34.14"), und v34.00 lag UNTER v33.112, ein echter Wechsel
+// der Major waere also still uebergangen worden. Die Faelle endeten bei v1.09 und waren gruen.
+const V_STUFE = 1e6;
+export function versionNr(v) { const m = /^v(\d+)\.(\d+)$/.exec(String(v || '')); return m ? Number(m[1]) * V_STUFE + Number(m[2]) : null; }
+function versionAus(n) { return 'v' + Math.floor(n / V_STUFE) + '.' + String(n % V_STUFE).padStart(2, '0'); }
+// Wo steht v gegen main? 'keine' (nicht lesbar) · 'drunter' (gleich oder kleiner) · 'drueber' (vergeben, zaehlt mit) · 'zuweit'.
+// Der Abstand gilt in DERSELBEN Major; die naechste Major beginnt neu und darf dort bis SPRUNG_MAX stehen (v33.112 → v34.00).
+function versionLage(v, basis) {
+  const a = versionNr(v), b = versionNr(basis);
+  if (a == null || b == null) return 'keine';
+  if (a <= b) return 'drunter';
+  const naechsteMajor = Math.floor(a / V_STUFE) === Math.floor(b / V_STUFE) + 1;
+  return (naechsteMajor ? a % V_STUFE : a - b) > SPRUNG_MAX ? 'zuweit' : 'drueber';
+}
 // Kuerzel laufen a … z, aa … zz: erst die Laenge, dann das Alphabet.
 function kuerzelVor(a, b) { return a.length - b.length || (a < b ? -1 : a > b ? 1 : 0); }
 export function kuerzelNach(k) {
@@ -2073,8 +2086,9 @@ export function vergebeneMarken(wurzel, jetzt, tage) {
     let v = null, k = null;
     if (versionNr(m.version) != null) {
       const titel = refTitel(voll, m.version);
-      if (versionNr(m.version) > versionNr(basis.version) + SPRUNG_MAX) unplausibel.push({ ref: z.ref, wert: m.version });
-      else if (versionNr(m.version) > versionNr(basis.version)) { v = m.version; dazu(vGruppen, v, { ref: z.ref, voll, titel }); }
+      const lage = versionLage(m.version, basis.version);
+      if (lage === 'zuweit') unplausibel.push({ ref: z.ref, wert: m.version });
+      else if (lage === 'drueber') { v = m.version; dazu(vGruppen, v, { ref: z.ref, voll, titel }); }
       else {
         // Gleich oder kleiner als main: nur ein Zusammenstoss, wenn main fuer DIESE Version einen
         // anderen Release traegt. Unbekannter Titel auf einer Seite: keine Behauptung.
@@ -2112,7 +2126,7 @@ export function vergebeneMarken(wurzel, jetzt, tage) {
   const kopfMarken = markenAus(blob('HEAD', 'sw.js'), blob('HEAD', 'STATUS.md'));
   const eigeneLinie = (v, wert, art) => vorfahr(v, 'HEAD') || ((art === 'version' ? kopfMarken.version : kopfMarken.kuerzel) === wert && vorfahr('HEAD', v));
   const fremdeLinien = (g, titel, art) => !g ? [] : g.linien.filter((l, i) => !(titel && g._titel[i].indexOf(titel) >= 0) && !g._voll[i].some(v => eigeneLinie(v, g.wert, art))).map(l => l.refs).flat().sort();
-  const hierV = versionNr(hier.version) > versionNr(basis.version) && versionNr(hier.version) <= versionNr(basis.version) + SPRUNG_MAX ? hier.version : null;
+  const hierLage = versionLage(hier.version, basis.version), hierV = hierLage === 'drueber' ? hier.version : null;
   const hierK = hier.kuerzel && !mainKopf.has(hier.kuerzel) ? hier.kuerzel : null;
   const auchAuf = { version: fremdeLinien(versionen.find(x => x.wert === hierV), hierTitel, 'version'), kuerzel: fremdeLinien(kuerzel.find(x => x.wert === hierK), hierKopf, 'kuerzel') };
   const hierUeberholt = { version: null, kuerzel: null };
@@ -2124,7 +2138,7 @@ export function vergebeneMarken(wurzel, jetzt, tage) {
   const alleK = basis.alle.concat(kuerzel.map(x => x.wert), hierK ? [hierK] : []).sort(kuerzelVor);
   return {
     basis: { version: basis.version, kuerzel: basis.kuerzel },
-    hier: { version: hierV, kuerzel: hierK, auchAuf, ueberholt: hierUeberholt, unplausibel: versionNr(hier.version) > versionNr(basis.version) + SPRUNG_MAX ? hier.version : null },
+    hier: { version: hierV, kuerzel: hierK, auchAuf, ueberholt: hierUeberholt, unplausibel: hierLage === 'zuweit' ? hier.version : null },
     versionen, kuerzel, ueberholt: ueberholt.sort((a, b) => a.ref.localeCompare(b.ref) || a.art.localeCompare(b.art)), nachRef, unplausibel, zukunft: zweige.zukunft || [],
     naechsteVersion: versionAus(maxV + 1), naechstesKuerzel: alleK.length ? kuerzelNach(alleK[alleK.length - 1]) : null,
     // Ohne Kuerzel der Grund, als Satz (Gegenpruefung 5, Skeptiker: `naechste` druckte „STATUS-Kuerzel: (null)"). `naechstesKuerzel`
