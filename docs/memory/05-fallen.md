@@ -598,3 +598,15 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   einleitet. Ein Name aus der Antwort der KI ist Text der KI, auch ohne Marken; was die App selbst sagt, nimmt den Namen aus der
   Liste (`_gsScanLinaListe`). Und der Fall dafuer braucht einen Namen der KI, der vom Namen der Liste ABWEICHT: mit
   „Maiglöckchen“ gegen „Maiglöckchen“ war die alte Fassung gruen (SL39 (b) blieb es mit beiden, erst (j) trennt sie).
+- **18.12.2026 (Pruefung zu #389)** Ein Wortschnitt an einem Zeichenbereich (`[a-zà-ÿß0-9]`) laesst von einem Namen in
+  einer anderen Schrift kein Wort uebrig: „Зверобой“ und „蒲公英“ galten nach K1-Rest als leer, und ein Scan mit Name UND
+  Latein in dieser Schrift bekam keinen Bezug. Woerter ueber `\p{L}\p{N}`; leer heisst: kein einziger Buchstabe, oder jedes
+  Wort steht in der Menge (SL39 (a)). Wer eine Wortliste baut, misst sie auch an einem Wort, das sie nicht schreiben kann.
+- **18.12.2026 (A3, v33.112)** Ein lesendes Werkzeug, das nicht in `GS_LINA_LESE_TOOLS` steht, laeuft am Ende von `gsLinaSend`
+  VON SELBST (`gsLinaDispatch(_linaAct)`): `open_scanner` ausserhalb der Liste haette den Scanner ohne Tipp geoeffnet, mit
+  Kamera. Die Liste ist die Sperre — die Gegenprobe „nicht in der Liste“ zeigt genau das (SL40 (a), (b)).
+- **18.12.2026 (A3)** „Lina ist zu“ misst man am Fenster, nicht am Eingabefeld: `closeModal` laesst `#gs-lina-input` im DOM,
+  offen heisst `#gs-nl-modal.open`. Der erste Fall meldete nach dem Tipp „Lina noch offen“ — die Sache stimmte, der Fall
+  nicht. Und wer die Kamera zaehlt (`getUserMedia`), wartet zuerst die Zeitgeber eines frueheren Scans ab: `switchTab('scanner')`
+  startet sie nach 200 ms, `showCameraPermDialog` nach weiteren 900 ms — ein Scan kurz davor zaehlte in den naechsten Teil
+  hinein (SL40 (k3)).
