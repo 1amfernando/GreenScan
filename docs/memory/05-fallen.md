@@ -610,3 +610,15 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   nicht. Und wer die Kamera zaehlt (`getUserMedia`), wartet zuerst die Zeitgeber eines frueheren Scans ab: `switchTab('scanner')`
   startet sie nach 200 ms, `showCameraPermDialog` nach weiteren 900 ms — ein Scan kurz davor zaehlte in den naechsten Teil
   hinein (SL40 (k3)).
+- **21.12.2026 (Nachlese zu Scheibe 5, v33.113)** Eine allgemeine Regel mit `!important` schlaegt ein Inline-Weiss:
+  `input{color:var(--text)!important}` machte getippten Text auf dem dunkelgruenen Anmeldebildschirm im hellen Modus fast
+  schwarz (1,5–1,9:1). Gesehen hat es kein Pruefstand, weil alle ANGEMELDET messen — `contrast_check` Durchgang 4 misst jetzt
+  ohne Sitzung (`OHNE_SITZUNG` in `_seed.js`, eigener Kontext, damit der Rest des Laufs angemeldet bleibt) und liest die
+  Farbe getippter Zeichen und Platzhalter aus dem FELD: ein Eingabewert ist kein Textknoten.
+- **21.12.2026 (v33.113)** Eine Option in einem Waehler, die der Normalisierer nicht kennt, wird still zu seiner Vorgabe:
+  „Tasse“ stand in `#harvest-unit`, `gsErnteUnitDb` machte kg daraus. Jede Option bildet auf sich selbst ab (`robust_check`
+  „Ernte-Einheit“); der Bestand wird nicht umgeschrieben, sondern mit seinem Wert gezeigt (`gsErnteUnitBekannt`).
+- **21.12.2026 (v33.113)** Der Name einer Ernte hat EINEN Leser: `_gsErnteName(e)`. Die Fruchtfolge las `name/crop/plant`,
+  die Formulare schreiben `pflanze` — der Planer kannte keine von Hand eingetragene Ernte (`planer_check` R5).
+- **21.12.2026 (v33.113)** Eine Release-Notiz ist eine Zusage: v33.104 sagte „kommt wie bisher an“, fuer Ernten und Scans
+  vom anderen Geraet stimmte das nicht mehr. Berichtigt wird die alte Notiz UND in der neuen gesagt (`sync_check` bindet den Text).
