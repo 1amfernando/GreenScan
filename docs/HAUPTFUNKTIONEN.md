@@ -19,6 +19,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 | v33.67 (19.11.) | Scanner 4 — „Abbrechen" auf der Wartefläche (die späte Antwort wird weder gezeigt noch gespeichert), ein neuer Scan ersetzt den laufenden (ein Zähler, eine Antwort), keine erfundenen Meldungen mehr über der Kamera |
 | v33.113 (21.12.) | Scanner 16 (Scheibe B) — Oberfläche um das Bild: nichts liegt übereinander (eine Spalte unten, quer eine Zeile), die Statuszeile ist für jeden Inhalt eine Pille, der Kamerabereich behält seine Höhe, das ✕ der Fotos 24 × 24, die Wartefläche passt auf kurze Bildschirme, die Ergebniskarte sperrt alles dahinter (inert) und führt den Fokus — `kamera_check` Teil 2 |
 | v33.115 (22.12.) | Gift-Fix (Brett 5609) — eine gewählte Alternative, eine Korrektur und der Weg zurück behalten die höhere Giftstufe von Liste und KI (wie der direkte Scan), „stimmt überein“ nur bei gleicher Stufe, kein „Essbar Ja“ neben einem „giftig“ der KI (auch im direkten Scan mit Stufe und „essbar“, mit und ohne Eintrag der Liste, Brett fcff957a und 53ff7620), der Verlauf speichert und zeigt die höhere Stufe |
+| v33.116 (21.12.) | Lina L1 — Vorlieben: drei feste Angaben (Anbau, Zeit pro Woche, Erfahrung) unter „👤 Profil“, nur mit Einblick als eine Zeile im Kontext, Lina schlägt sie auf einer Karte vor, gespeichert wird erst beim Tipp; Warnungen, Giftstufen und Essbarkeit ändern sich nie |
 
 ## Offen — Scanner
 
@@ -417,6 +418,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Zeilen: die Werkzeug-Zeile ist neu, die Grenzen-Zeile verweist auf sie. 14 Gegenproben, jede rot an ihrem Teil. Dazu der Rest aus
     der Prüfung von #389: `_gsScanNameLeer` schneidet Wörter in jeder Schrift — „Зверобой“ und „蒲公英“ sind wieder Namen (zwei
     Gegenproben rot). Es folgt B.
+20j. ✅ v33.116 — L1 „Präferenzen lernen“ aus Fernandos Lina-Liste (`sensor_check` „Lina 22“, `sync_check` „L1“) — **Lina wusste nichts
+    darüber, wie jemand gärtnert.** Jetzt gibt es drei feste Angaben, die die Person selbst setzt: Anbau (bio · konventionell), Zeit für den Garten pro
+    Woche (unter 1 · 1 bis 3 · mehr als 3 Stunden), Erfahrung (Anfänger · Mittel · Profi), jede auch „Ohne Angabe“. Kein Freitext. Lina sieht sie nur mit
+    Einblick, als eine Zeile aus dem Vokabular, vorn im Deckel; erzählt man ihr davon, schlägt sie es auf einer Karte vor (`propose_preference`), und
+    erst der Tipp speichert. Ein Wert ausserhalb des Vokabulars gibt keine Karte. Die Gift-Gegenprobe ist mit „Profi, bio“ dieselbe (gerendert
+    verglichen); der Prompt hat genau eine Zeile mehr. Das Profil reist im state-Blob und geht beim Abmelden. 15 Gegenproben, jede rot an ihrem Teil.
+    Es folgen L2 (Muster aus dem Kalender) und L3 (Lina meldet beim Öffnen); L4–L6 warten auf Fernandos Antworten.
 
 ## Offen — Suche
 

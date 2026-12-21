@@ -12,6 +12,71 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-21 v33.116 — L1: Linas Vorlieben — drei feste Angaben, die die Person selbst setzt
+
+**Auftrag:** Fernandos Lina-Liste, Punkt „Präferenzen lernen – Bio/konventionell? Zeitbudget? Erfahrungslevel?“. Bestandsaufnahme und
+Reihenfolge L1–L6 hat der Koordinator angenommen; L1 freigegeben als v33.116, neuer Zweig vom B-Kopf a480791. Sechs Auflagen:
+- Die Karte zeigt Wert und Text aus dem FESTEN Vokabular, nie Text der KI. Gespeichert wird erst beim Tipp, mit Person UND Gespräch
+  geprüft. Ein Wert ausserhalb des Vokabulars oder eine Marke im Vorschlag gibt keine Karte.
+- Prompt: GENAU eine Zeile dazu, alle anderen Zeilen byte-gleich. Die Kontextzeile nur mit Einblick, aus dem Vokabular, im Deckel von
+  `_gsLinaDeckeln`, in `GS_LINA_ZEILEN_RANG` eingeordnet.
+- Gegenprobe Sicherheit über den GERENDERTEN Weg: „Profi, bio“ und eine Frage nach einem Pilz der Stufe 5 → Warnung unverändert
+  (Antwort UND Karte); die fünf Gift-Körper byte-gleich.
+- `gs_lina_profil` in beiden Blobs und im Backup, `markDirty('state')` ausdrücklich, „leer überschreibt gefüllt nicht“, „Blob erst nach
+  Lesen“. Abmelden räumt Variable und Oberfläche; ein Personenwechsel zeigt das Profil der anderen Person nie.
+- Texte über `_t` und `GS_I18N_JS_STRINGS`, kein Freitextfeld.
+- Datenschutz: kein neuer Wortlaut — die Frage steht im PR-Text unter „Für Fernando“.
+
+Geprüft nach Fernandos Regel vom 13.12.: nur der neue Code, gezielte Fälle, jede Gegenprobe rot. `_gsLinaSicherheit`,
+`_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main.
+
+**Gebaut:**
+- Vokabular `GS_LINA_PROFIL_WERTE` (Anbau: bio · konventionell; Zeit für den Garten pro Woche: unter 1 · 1 bis 3 · mehr als 3 Stunden;
+  Erfahrung: Anfänger · Mittel · Profi; jede Angabe auch „Ohne Angabe“). Lesen `_gsLinaProfil()` (immer drei Felder, nur Werte aus dem
+  Vokabular, nur mit der uid der angemeldeten Person), schreiben `_gsLinaProfilSchreiben()` (Rückgabe von `setItem`, danach
+  `gsCloudSync.markDirty('state')`). Löschen schreibt alle drei Felder leer, nicht ein leeres Objekt: ein leeres hielte der Schutz
+  „leer überschreibt gefüllt nicht“ auf dem anderen Gerät für einen Unfall, und das gelöschte Profil käme von dort zurück.
+- Das Feld „👤 Profil“ im Lina-Fenster (im leeren Verlauf und in der Einblick-Zeile des laufenden Gesprächs): je Angabe eine
+  Auswahl (`role="radio"`), „Alles löschen“, „Zurück zum Gespräch“; im `onclick` stehen nur Zahlen. Bei vollem Speicher ein Satz, und
+  die gespeicherte Wahl bleibt gezeigt.
+- Die Kontextzeile „Vorlieben (von der Person gesetzt): …“ baut `_gsLinaProfilZeile()` aus dem Vokabular; sie steht in
+  `gsLinaZahlen` und vorn in `GS_LINA_ZEILEN_RANG` (höchstens 129 Zeichen über alle 48 Wahlen, fällt zuletzt). Ohne Einblick kehrt
+  `gsLinaContext` vorher zurück.
+- Das Werkzeug `propose_preference` ist ein Karten-Werkzeug (`GS_LINA_KARTEN_TOOLS`). Die Karte zeigt nur Wörter aus dem Vokabular
+  und nur die Angaben, die sich ändern; dieselbe Angabe gibt keine Karte, sondern einen Satz. Jedes Feld der Aktion muss eines der drei
+  sein und einen bekannten Wert tragen, sonst keine Karte, nur der Satz, dass die Aktion nicht angekommen ist. Beim Tipp prüft
+  `gsLinaKarteTun` Person und Gespräch, `_gsLinaKarteAusfuehren` den Stand des Profils (hat es sich seit der Karte geändert, wird nichts
+  geschrieben).
+- Der Prompt hat genau eine Zeile mehr: das Werkzeug, seine Werte und die Grenze („ändert nie eine Warnung, eine Giftstufe oder ob etwas
+  essbar ist“). Diff gegen main: 58 → 59 Zeilen, ohne die neue Zeile byte-gleich.
+- Speicher: Eintrag in `GS_SPEICHER` (state-Blob, `regel: 'ganz'`, geht beim Abmelden), Hinweg in `_gsBuildStateBlob`, Rückweg in
+  der `stateMap` über `_gsLinaProfilEingang` (null für leer oder kaputt — dann bleibt der Stand des Geräts —, sonst gesiebt), das Backup
+  über das Register. `gs_lina_profil` steht in `GS_USER_KEYS`; `gsOnLogout` räumt die zwei Merker des Felds.
+- 28 neue Schlüssel in `GS_I18N_JS_STRINGS`, alle über `_t`, mit demselben deutschen Text wie am Aufrufort.
+
+**Geprüft:**
+- `sensor_check` „Lina 22 · Vorlieben (L1)“ (a–h) und `sync_check` „L1 · Linas Vorlieben im Abgleich“ (fünf Lagen über den echten
+  Abgleich) neu; dazu ein Probewert für das Register.
+- Sicherheit gerendert: dieselbe Frage nach dem Grünen Knollenblätterpilz mit einer Zusage der KI und einer Tagebuch-Karte,
+  einmal ohne und einmal mit „Profi, bio“ im Kontext. Antwort, Warnung der Karte und gerendertes HTML sind gleich, bis auf die
+  Nummer der Karte und das Attribut `data-tast`, das die Tastatur-Nachrüstung zeitversetzt anheftet.
+- 15 Gegenproben, jede einzeln rot an ihrer Stelle: Zeile ohne Einblick → (c) · KI-Text auf der Karte → (d1) · kein Vokabular → (d3) ·
+  schreiben vor dem Tipp → (d1) · ohne Stand-Prüfung → (d5) · ohne markDirty → (b), (d1) · Rückgabe von setItem überhört → (b), (d8) ·
+  uid egal → (f1) · Rang hinten → (c) · das Profil nimmt die Warnung weg → (e) · ein leeres Objekt reist → (g) · Merker überlebt das
+  Abmelden → (f2) · nicht in `GS_USER_KEYS` → (f2) · Prompt ohne Grenze → (h) · das Feld zeigt eine nicht gespeicherte Wahl → (b).
+- Fahren lassen, nur was der Diff berührt: `sensor_check` voll 87/0, `sync_check` 38/0, `i18n_check`, `storage_check`, `robust_check` 38/0
+  (Changelog, Memory, Prototypkette), `nutzersicht_check` 17/0 (E4b rendert den neuen Eintrag), `statik_check` 10/0, `sicherheit_check onclick`
+  5/0.
+- Zwei Gegenproben für den Abgleich-Fall: Rückweg ohne Sieb → L1 (a), (e) rot; ohne Rückweg → L1 (a), (d), (e) rot, dazu das Register
+  („schreibt ihn nie zurück“) und die Rundreise („kommt NICHT zurück: gs_lina_profil“).
+- Kontrast und Antippflächen von Feld, Karte und Einblick-Zeile, hell und dunkel, bei 412 und 320 px: 0 Funde. Gegenprobe: eine blasse
+  Schrift auf den nicht gewählten Knöpfen gibt 8 Funde mit 1,52:1.
+
+**Offen:** nichts
+**Nicht geprüft:** eine echte Antwort der KI (ob sie `propose_preference` vorschlägt und Ton und Tiefe anpasst; von hier antwortet kein
+Modell) · ein echtes zweites Gerät und der echte Server (der Abgleich ist mit gestellter Cloud gefahren) · ein echter Vorleser auf den
+Auswahlknöpfen · der Datenschutz-Satz (Fernandos Entscheidung, PR-Text „Für Fernando“).
+
 ### 2026-12-22 v33.115 — Gift-Fix: eine gewählte Alternative behält die höhere Giftstufe von Liste und KI; kein „Essbar Ja“ neben einer höheren Stufe der KI
 
 **Auftrag:** Koordinator, dringend, Giftlinie, vor L1 (Brett 2026-12-22-5609b3f4). Nachgestellt auf main f200327: Scan
@@ -21295,9 +21360,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.115` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.113) · SW-Cache `gs-v33.115` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.116` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.115) · SW-Cache `gs-v33.116` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **109'549 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.115, 22.12.2026, 7'241'052 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **109'788 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.116, 22.12.2026, 7'261'871 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

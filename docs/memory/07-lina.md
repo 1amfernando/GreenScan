@@ -284,6 +284,20 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    UNABHAENGIG (ein Frucht-Wort in desc oder uses, Ausnahmen namentlich mit Grund) — ein Pruefstand mit derselben Wortliste wie der
    Code sieht dessen Luecken nicht. *(„Lina 18" (z), (aa)–(ae); scan_check HS6)*
 
+### Seit L1 (v33.116): Vorlieben — was die Person selbst ueber sich setzt
+
+- Drei feste Felder (`GS_LINA_PROFIL_WERTE`: Anbau, Zeit fuer den Garten pro Woche, Erfahrung), je ein Wert oder
+  „Ohne Angabe“ (null). Kein Freitext. Gesetzt wird im Feld „👤 Profil“ (im Lina-Fenster) oder mit dem Tipp auf eine
+  Karte (`propose_preference`, ein Karten-Werkzeug wie in Lina 16): die Karte zeigt nur Woerter aus dem Vokabular;
+  jedes Feld der Aktion muss eines der drei sein und einen bekannten Wert tragen, sonst keine Karte, nur der Satz,
+  dass die Aktion nicht angekommen ist. Beim Tipp: Person, Gespraech und der Stand des Profils.
+- Lesen nur ueber `_gsLinaProfil()` (die uid muss die der angemeldeten Person sein), schreiben nur ueber
+  `_gsLinaProfilSchreiben()`. Loeschen schreibt alle drei Felder leer, nie ein leeres Objekt — ein leeres haelt der
+  Schutz „leer ueberschreibt gefuellt nicht“ fuer einen Unfall, und das Geloeschte kaeme vom anderen Geraet zurueck.
+- Lina sieht es nur mit Einblick, als EINE Zeile aus dem Vokabular (`_gsLinaProfilZeile`, vorn in
+  `GS_LINA_ZEILEN_RANG`, hoechstens 129 Zeichen). Es aendert nie eine Warnung, eine Giftstufe oder die Essbarkeit:
+  `_gsLinaSicherheit` liest es nicht (`sensor_check` „Lina 22“ (e) vergleicht das Gerenderte mit und ohne Profil).
+
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 
 1. **Erdung ueber `_gsArtenTreffer`** — ganzer Name oder Binomen an Wortgrenzen;
@@ -376,8 +390,8 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   solange sie laeuft — auch sie ohne Lina, und Lina selbst meldet nichts.
 - **Bilder sehen**: `callVisionAI` gibt es, das Lina-Fenster hat keinen
   Foto-Weg; der Scanner ist der Weg zum Foto.
-- **Praeferenzen lernen**: Es gibt keinen Ort fuer Praeferenzen der PERSON
-  (`DEFAULT_PREFS` hat 9 technische Felder). Eine aus dem Verhalten ERRATENE
+- **Praeferenzen erraten**: Seit L1 (v33.116) gibt es drei feste Angaben, die die
+  Person SELBST setzt (`gs_lina_profil`, oben). Eine aus dem Verhalten ERRATENE
   Praeferenz waere eine Behauptung ueber die Person — nur ausdruecklich
   Angegebenes darf in den Kontext, und Gesundheitsnaehe (Allergien, Kinder)
   nie ungefragt.
