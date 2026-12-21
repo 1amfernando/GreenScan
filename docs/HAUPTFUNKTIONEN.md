@@ -20,6 +20,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 | v33.113 (21.12.) | Scanner 16 (Scheibe B) — Oberfläche um das Bild: nichts liegt übereinander (eine Spalte unten, quer eine Zeile), die Statuszeile ist für jeden Inhalt eine Pille, der Kamerabereich behält seine Höhe, das ✕ der Fotos 24 × 24, die Wartefläche passt auf kurze Bildschirme, die Ergebniskarte sperrt alles dahinter (inert) und führt den Fokus — `kamera_check` Teil 2 |
 | v33.115 (22.12.) | Gift-Fix (Brett 5609) — eine gewählte Alternative, eine Korrektur und der Weg zurück behalten die höhere Giftstufe von Liste und KI (wie der direkte Scan), „stimmt überein“ nur bei gleicher Stufe, kein „Essbar Ja“ neben einem „giftig“ der KI (auch im direkten Scan mit Stufe und „essbar“, mit und ohne Eintrag der Liste, Brett fcff957a und 53ff7620), der Verlauf speichert und zeigt die höhere Stufe |
 | v33.116 (21.12.) | Lina L1 — Vorlieben: drei feste Angaben (Anbau, Zeit pro Woche, Erfahrung) unter „👤 Profil“, nur mit Einblick als eine Zeile im Kontext, Lina schlägt sie auf einer Karte vor, gespeichert wird erst beim Tipp; Warnungen, Giftstufen und Essbarkeit ändern sich nie |
+| v33.117 (21.12.) | Lina L2 — Muster: aus den abgehakten Aufgaben gerechnet, welche Pflege oft später kam als geplant; „nicht prüfbar“ ohne Intervall, mit zu wenigen Erledigungen und beim Giessen draussen; nur mit Einblick als eine Zeile, nie „vergessen“ |
 
 ## Offen — Scanner
 
@@ -425,6 +426,12 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     erst der Tipp speichert. Ein Wert ausserhalb des Vokabulars gibt keine Karte. Die Gift-Gegenprobe ist mit „Profi, bio“ dieselbe (gerendert
     verglichen); der Prompt hat genau eine Zeile mehr. Das Profil reist im state-Blob und geht beim Abmelden. 15 Gegenproben, jede rot an ihrem Teil.
     Es folgen L2 (Muster aus dem Kalender) und L3 (Lina meldet beim Öffnen); L4–L6 warten auf Fernandos Antworten.
+20k. ✅ v33.117 — L2 „Muster erkennen“ aus Fernandos Lina-Liste (`sensor_check` „Lina 23“, `datum_check` T9) — **Lina wusste nicht,
+    wie pünktlich jemand pflegt.** Jetzt rechnet die App aus den abgehakten Aufgaben jeder Pflanze die Abstände in Kalendertagen und hält
+    sie gegen das Intervall; drei zu späte unter den letzten fünf sind ein Muster. Ohne Intervall, mit weniger als vier Erledigungen und
+    beim Giessen draussen heisst es „nicht prüfbar“, nie ein Muster. Lina bekommt eine Zeile, nur mit Einblick, und genau eine Prompt-Zeile:
+    freundlich, nur wenn es passt, nie „vergessen“ — ein Verschieben sieht die App nicht. Kein neuer Speicher. 18 Gegenproben, jede rot an
+    ihrer Stelle. Es folgt L3 (Lina meldet beim Öffnen).
 
 ## Offen — Suche
 

@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.116.20261222">
+<meta name="app-version" content="33.117.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -83490,6 +83490,19 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.117', date: '22.12.2026',
+      headline: 'Lina sieht, welche Pflege oft später kam als geplant — gerechnet aus deinem Pflegeverlauf, nie geraten',
+      summary: 'L2 (Muster erkennen). Die App rechnet aus den abgehakten Aufgaben jeder Pflanze (beide Listen, nur abgehakt — eine Notiz zählt nicht), wie viele Tage zwischen zwei Erledigungen lagen, und hält das gegen das Intervall. Zu spät ist ein Abstand über Intervall plus der Hälfte, mindestens zwei Tage; ein Muster sind drei zu späte unter den letzten fünf. Gezählt werden Kalendertage der Person, auch um Mitternacht und beim Wechsel der Sommerzeit. Ohne Intervall, mit weniger als vier Erledigungen oder beim Giessen draussen (der Regen übernimmt, ohne Spur im Verlauf) heisst es „nicht prüfbar“, nie ein Muster. Lina bekommt eine Zeile „Muster (gerechnet aus dem Pflegeverlauf)“, nur mit Einblick, und genau eine Zeile im Prompt: freundlich, nur wenn es zur Frage passt, nie als Vorwurf, nie „vergessen“ (ein Verschieben sieht die App nicht). Ein Muster ändert keine Warnung.',
+      user_summary: 'Lina sieht jetzt, welche Pflege bei welcher Pflanze oft später kam als geplant — gerechnet aus dem, was du abgehakt hast. Sie spricht es nur an, wenn es zu deiner Frage passt, und nie als Vorwurf.',
+      user_items: [
+        {emoji:'📈', bold:'Muster aus deinem Pflegeverlauf:', text:' aus deinen abgehakten Aufgaben rechnet die App, was in den letzten Malen oft später kam als geplant, zum Beispiel „Düngen kam 4 von 5 Mal später“.'},
+        {emoji:'🗓️', bold:'In deinen Tagen gezählt:', text:' auch um Mitternacht und beim Wechsel der Sommerzeit stimmt der Abstand.'},
+        {emoji:'🤔', bold:'Ehrlich, wo sie nichts weiss:', text:' ohne Intervall, mit zu wenigen Erledigungen oder beim Giessen draussen, wo der Regen mithilft, sagt die App „nicht prüfbar“ statt ein Muster zu erfinden.'},
+        {emoji:'💬', bold:'Später, nicht vergessen:', text:' ein Verschieben sieht die App nicht, darum sagt Lina „später als geplant“ und nie „vergessen“.'},
+        {emoji:'🛡️', bold:'Nur mit Einblick:', text:' Lina bekommt das Muster nur, wenn ihr Einblick an ist, und an Warnungen ändert es nichts.'},
+      ]
+  },
+  {
     v: 'v33.116', date: '22.12.2026',
       headline: 'Lina merkt sich, wie du gärtnerst — drei feste Angaben, die du selbst setzt',
       summary: 'L1 (Präferenzen lernen). Im Lina-Fenster steht „👤 Profil" mit drei festen Angaben: Anbau (bio oder konventionell), Zeit für den Garten pro Woche (unter 1, 1 bis 3, mehr als 3 Stunden) und Erfahrung (Anfänger, Mittel, Profi); jede lässt sich auf „Ohne Angabe" stellen, „Alles löschen" leert sie. Es gibt kein Freitextfeld. Lina sieht die Angaben nur mit Einblick, als eine Zeile im Kontext, gebaut aus diesem Vokabular, und passt Ton, Tiefe und Vorschläge daran an. Warnungen, Giftstufen und die Essbarkeit ändern sich dadurch nie: die Gift-Gegenprobe liest das Profil nicht, und der Prompt sagt es in einer Zeile. Erzählt man Lina davon, schlägt sie es auf einer Karte vor (propose_preference); die Karte zeigt nur Wörter aus dem Vokabular, gespeichert wird erst beim Tipp, und ein Wert ausserhalb des Vokabulars gibt keine Karte. Das Profil reist im bestehenden App-Zustand mit dem Konto und geht beim Abmelden vom Gerät.',
@@ -83721,18 +83734,6 @@ window.GS_RELEASES = [
         {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
       ]
   },
-  {
-    v: 'v33.97', date: '02.12.2026',
-      headline: 'Lina warnt auch, wenn die Zusage im nächsten Satz steht',
-      summary: 'Lina 21. Sagt Lina in zwei Sätzen, dass du eine giftige Pflanze essen kannst — die Art im einen Satz, die Zusage im nächsten —, prüft die App das jetzt auch gegen die Artenliste, auch wenn deine Frage die Art nicht nennt: „Tollkirschen essen? Kein Problem!“ oder „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ bringen die Warnung. Eine Ablehnung, ein Pflege-Satz oder ein zweiter Satz über eine harmlose Art bleiben still. Dazu eine Nachlese zu Lina 20: Lehnt Lina nur die harmlose von zwei Pflanzen deiner Frage ab („You can’t eat Himbeere.“ auf „Tollkirsche oder Himbeere?“) oder verneint sie doppelt („Nobody can’t eat it.“), kommt die Warnung ebenfalls, auch auf Spanisch. Eine Absage wie „Genau das solltest du lassen.“ und ein Vergleich wie „Er wird oft mit dem Maiglöckchen verwechselt.“ bringen keine falsche Warnung; eine sehr lange Antwort hält die App nicht mehr fest, und eine Pflanzen-Angabe der KI zählt nie.',
-      user_summary: 'Linas Gift-Warnung liest jetzt auch über die Satzgrenze.',
-      user_items: [
-        {emoji:'⚠️', bold:'Zusage im nächsten Satz:', text:' „Tollkirschen essen? Kein Problem!“ oder „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ bringen jetzt die Warnung.'},
-        {emoji:'✅', bold:'Still bleibt:', text:' eine Ablehnung, auch „Genau das solltest du lassen.“, ein Pflege-Satz wie „Sie kannst du bedenkenlos umtopfen.“, ein Vergleich („… wird oft mit dem Maiglöckchen verwechselt.“) oder ein zweiter Satz, der eine harmlose Art nennt.'},
-        {emoji:'🛡️', bold:'Genauer bei Ablehnungen:', text:' Lehnt Lina nur die harmlose von zwei Pflanzen ab („You can’t eat Himbeere.“ auf „Tollkirsche oder Himbeere?“, auch auf Spanisch) oder verneint sie doppelt („Nobody can’t eat it.“), kommt die Warnung jetzt auch.'},
-        {emoji:'⚡', bold:'Auch bei langen Antworten:', text:' die Prüfung über die Satzgrenze hält die App nicht mehr auf.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83943,7 +83944,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.116';
+var GS_VERSION = 'v33.117';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -95330,6 +95331,8 @@ var LINA_SYSTEM =
   // Der Einblick (gsLinaEinblick): was die Zeilen bedeuten und was Lina daraus NICHT machen darf.
   'DEIN EINBLICK IN DEN GARTEN: Im KONTEXT können diese Zeilen stehen — „Braucht Hilfe" (von der App gerechnet: überfällige Aufgaben, notierte Schädlinge oder Krankheiten und Frost laut Vorhersage für frostempfindliche Pflanzen, die draussen stehen), „Im Detail" (eine Pflanze der Person, nach der sie gerade fragt: Ort, Aufgaben, Tagebuch, Fotos), „Wetter" (Vorhersage für ihren Ort), „Pflanzen" (ihre Pflanzen beim Namen), „Gärten" (Beete mit Pflanzungen), „Frühere Scans", „Funde auf deiner Karte", „Saison bei dir" (welche Arten aus den EIGENEN Funden der Person gerade Saison haben — laut Artenliste oder weil sie sie in diesem Monat schon gefunden hat; je Art eine Marke der App: „sammelbar", „giftig", „geschützt — nicht pflücken", „Pilz — nur nach Pilzkontrolle", „Pilz — nicht essbar" oder „nicht zum Sammeln", dazu die Saison laut Artenliste: „Saison jetzt: …", „Saison … — jetzt nicht" oder „ohne Saisonangabe") und „Rezepte aus deinem Garten" (Rezepte der App zu Arten, die die Person hat — dieselbe Art, nie eine giftige). Nutze sie wie eine Freundin, die den Garten kennt: sprich die Pflanzen beim Namen an und verbinde Wetter, Beet und Pflanze zu EINEM konkreten Rat. Fragt die Person allgemein, wie es ihren Pflanzen geht oder was zu tun ist, nenne zuerst, was unter „Braucht Hilfe" steht. Steht dort Frost, sag es klar (z. B. „Deine Tomaten brauchen Schutz — Frost kommt!") mit Tag und Tiefstwert aus der Zeile, und rate, abzudecken oder hereinzuholen. Als Rezepte aus ihrem Garten nennst du nur, was unter „Rezepte aus deinem Garten" steht; Pflanzen, die dort als „nicht geprüft" stehen, konnte die App keiner Rezept-Art sicher zuordnen (der Grund steht dabei) — sag das, statt „kein Rezept". Steht hinter einem Rezept eine „Verwechslungswarnung", nenne sie wörtlich und rate, die Pflanze vor dem Essen sicher zu bestimmen; bei „Rezept mit Warnhinweis" sag, dass beim Rezept ein Hinweis steht, den die Person vor dem Kochen lesen soll. Was gerade bei der Person wächst, nennst du aus „Saison bei dir": Sammeln oder Essen schlägst du nur für Arten mit „sammelbar" UND „Saison jetzt" vor — „sammelbar" unter „Später" oder mit „— jetzt nicht" ist keine Sammelzusage; bei Früchten, Beeren und Nüssen zählt die „Erntezeit" (die Saison der Artenliste ist dort oft die Blüte) — bei „Erntezeit nicht bekannt" schlägst du kein Sammeln vor; bei einem Doldenblütler nennst du die Verwechslung mit Schierling; eine Art mit „giftig" nennst du als giftig, nie zum Sammeln oder Essen; „geschützt — nicht pflücken" heisst geschützt: nie pflücken oder sammeln; bei „Pilz — nur nach Pilzkontrolle" verweist du auf eine Pilzkontrolle (VAPKO), „Pilz — nicht essbar" nennst du nie zum Essen. Wo die Person etwas gefunden hat, weisst du nicht und fragst nicht danach; Funde anderer Leute kennst du nicht. Steht eine Zeile nicht da, liegt dazu nichts vor — sag das und frag nach, statt zu raten.\n' +
   'GRENZEN DES EINBLICKS: Du siehst KEINE Fotos — nur, dass und von wann es welche gibt. Wie eine Pflanze aussieht oder ob sie krank ist, beurteilst du nie aus dem Kontext; bitte um eine Beschreibung oder schlage einen Scan vor — um eine Art zu bestimmen, biete open_scanner an. Die App misst kein Wachstum und keinen Gesundheitswert — nenne keinen. Wetterangaben nur aus den Zeilen „Wetter" und „Braucht Hilfe".\n' +
+  // L2 (v33.117): die eine Zeile zum Muster — was es heisst und was Lina daraus NICHT macht (_gsPflegeMuster)
+  'MUSTER: Die Zeile „Muster (gerechnet aus dem Pflegeverlauf)" sagt, welche Pflege bei welcher Pflanze in den letzten Malen oft später kam als geplant — die App rechnet es aus den abgehakten Aufgaben, ein Verschieben ist darin nicht erfasst. Erwähne es freundlich und nur, wenn es zur Frage passt, nie als Vorwurf und nie als „vergessen"; „nicht prüfbar" heisst, dass die App dazu nichts weiss. Ein Muster ändert nie eine Warnung, eine Giftstufe oder ob etwas essbar ist.\n' +
   'WANDERN UND SAMMELN: Bei Ausflügen hilfst du mit Region, Jahreszeit, Wetter und den eigenen Funden der Person: was um diese Zeit zu finden ist, worauf sie achten soll, welche Verwechslungen gefährlich sind. Erfinde NIE einen genauen Fundplatz, Weg oder eine Entfernung — eigene Fundorte zeigt die Karte. Für Arten kannst du search_species anbieten.\n\n' +
   // v30.69: Lina kann handeln (sicher per Whitelist + Nutzer-Bestätigung). Sie schlägt vor — der Nutzer bestätigt.
   'DU KANNST HANDELN: Wenn die Person dich bittet, etwas IN der App zu tun (irgendwohin navigieren, eine Pflanze hinzufügen, eine Pflege-Erinnerung einrichten, eine erledigte Aufgabe eintragen, etwas in den Pflegeverlauf einer Pflanze schreiben, einen Schädling oder eine Krankheit notieren, eine Pflanzung aus einem Garten entfernen oder umziehen, eine Art suchen, ein Formular vorbereiten, die Rezepte aus ihrem Garten zeigen, ein Beet planen), dann hänge ANS ENDE deiner Antwort GENAU EINE Zeile an, exakt in diesem Format:\n' +
@@ -95385,8 +95388,10 @@ var GS_LINA_ZAHLEN_MAX = 1000;  // v33.39: der Kalender-Block kommt dazu (heute 
 // verdraengte die Zeile sie im ersten Lauf aus dem Deckel (sensor_check „Lina · jede Zahl", gemessen).
 // L1 (v33.116): „Vorlieben (von der Person gesetzt):" steht VORN — eine kurze Zeile (höchstens 129 Zeichen, über alle 48 Wahlen gerechnet), die jede
 // Antwort betrifft (Ton, Tiefe, Vorschläge); sie fällt zuletzt. Ohne Profil gibt es sie nicht, und alles andere bleibt, wie es war.
+// L2 (v33.117): „Muster (gerechnet aus dem Pflegeverlauf):" steht nach den Messwerten und vor den Rezepten — eine Angabe über
+// Gewohnheiten, kein Alarm; gemessene Werte gehen vor, ein Vorschlag fällt vorher.
 var GS_LINA_ZEILEN_RANG = ['Vorlieben (', 'Fällig:', 'Hinweise:', 'Diese Woche:', 'Alarme:', 'Kalender heute:',
-                           'Nächste Aussaat', 'Plan (', 'Letzter Scan:', 'Geräte:', 'Messwerte:', 'Rezepte aus deinem Garten:'];
+                           'Nächste Aussaat', 'Plan (', 'Letzter Scan:', 'Geräte:', 'Messwerte:', 'Muster (', 'Rezepte aus deinem Garten:'];
 function _gsLinaRang(zeile) {
   for (var i = 0; i < GS_LINA_ZEILEN_RANG.length; i++) if (String(zeile).indexOf(GS_LINA_ZEILEN_RANG[i]) === 0) return i;
   return GS_LINA_ZEILEN_RANG.length;
@@ -95509,6 +95514,96 @@ function _gsLinaProfilZeile() {
   return teile.length ? 'Vorlieben (von der Person gesetzt): ' + teile.join('; ') + '.' : '';
 }
 window._gsLinaProfilZeile = _gsLinaProfilZeile;
+// L2 (v33.117): „Muster erkennen" aus Fernandos Lina-Liste („Du vergisst immer zu düngen"). GERECHNET, nie geraten (§4b):
+// je Pflanze und Aufgabe die ABGEHAKTEN Einträge des Pflegeverlaufs (p.diary über _gsTbAbgehakt — eine Handnotiz ist keine
+// Erledigung), beide Listen (Meine Pflanzen und die Pflanzungen der Gärten), als KALENDERTAGE der Person (_gsDayKey, _gsDayDiff:
+// um Mitternacht und beim Wechsel der Sommerzeit stimmt der Tag, eine Rechnung in Millisekunden nicht), gegen das Intervall der
+// Aufgabe. Zu spät heisst: der Abstand liegt über Intervall + max(2 Tage, ½ Intervall). Ein Muster sind mindestens
+// GS_PFLEGEMUSTER_SPAET zu späte unter den letzten GS_PFLEGEMUSTER_FENSTER Abständen.
+// Drei Zustände je Aufgabe: muster · ohne Muster · nicht prüfbar, mit Grund und NIE ein Muster — kein Intervall (fehlt, 0,
+// kaputt), zu wenige Erledigungen, Giessen draussen (der Regen übernimmt das Giessen und hinterlässt keine Spur im Verlauf),
+// Giessen ohne bekannten Standort.
+// Der Wortlaut ist „kam später als geplant", nie „vergessen": ein Verschieben (snoozedUntil) hinterlässt keine Spur im Verlauf,
+// und ein geändertes Intervall kennt die Rechnung nur in seiner heutigen Form. Keine Meldung von selbst — das ist L3.
+var GS_PFLEGEMUSTER_MIN = 4;       // so viele Erledigungen (an verschiedenen Tagen) braucht eine Aussage
+var GS_PFLEGEMUSTER_FENSTER = 5;   // die letzten so vielen Abstände zählen
+var GS_PFLEGEMUSTER_SPAET = 3;     // davon so viele zu spät → ein Muster
+var GS_PFLEGEMUSTER_NENNEN = 3;    // so viele Muster nennt die Zeile, der Rest steht als „+N weitere" da
+var GS_PFLEGEMUSTER_GRUENDE = { intervall: 'ohne Intervall', wenige: 'zu wenige Erledigungen', regen: 'Giessen draussen (Regen ohne Verlauf)', standort: 'Giessen, Standort unbekannt' };
+// Ein Intervall ist eine Zahl über 0 (auch als Ziffern aus Cloud oder Backup) — fehlt, 0, Text, true oder eine Liste: null.
+function _gsPflegeIntervall(v) {
+  var n = (typeof v === 'number') ? v : ((typeof v === 'string' && /^\s*\d+(?:[.,]\d+)?\s*$/.test(v)) ? Number(v.replace(',', '.')) : NaN);
+  return (isFinite(n) && n > 0 && n <= 3650) ? n : null;
+}
+function _gsPflegeSpaet(abstand, intervall) { return abstand > intervall + Math.max(2, intervall / 2); }
+function _gsPflegeMuster() {
+  var out = { zustand: 'leer', muster: [], ohne: [], nicht: [] };
+  try {
+    var alle = [];
+    if (typeof myPlants !== 'undefined' && Array.isArray(myPlants)) myPlants.forEach(function (p) { alle.push({ p: p, liste: 'myPlants' }); });
+    if (typeof plantings !== 'undefined' && Array.isArray(plantings)) plantings.forEach(function (p) { alle.push({ p: p, liste: 'plantings' }); });
+    alle.forEach(function (x) {
+      var p = x.p;
+      if (!p || !p.tasks || typeof p.tasks !== 'object') return;
+      Object.keys(p.tasks).forEach(function (k) {
+        var t = p.tasks[k];
+        if (!t || !t.active || !TASK_DEFS[k]) return;
+        var e = { id: p.id, liste: x.liste, name: String(p.name || p.nick || ''), key: k, aufgabe: TASK_DEFS[k].name };
+        var iv = _gsPflegeIntervall(t.intervalDays);
+        if (iv == null) { e.grund = 'intervall'; out.nicht.push(e); return; }
+        e.intervall = iv;
+        if (k === 'water') {
+          var dr = gsPflanzeDraussen(p);
+          if (dr !== false) { e.grund = (dr === true) ? 'regen' : 'standort'; out.nicht.push(e); return; }
+        }
+        var tage = [];
+        (Array.isArray(p.diary) ? p.diary : []).forEach(function (d) {
+          if (!_gsTbAbgehakt(d) || d.action !== k) return;
+          var ms = window._gsEintragZeit(d);
+          if (!(ms > 0)) return;
+          var tag = _gsDayKey(new Date(ms));
+          if (tage.indexOf(tag) < 0) tage.push(tag);
+        });
+        tage.sort();
+        if (tage.length < GS_PFLEGEMUSTER_MIN) { e.grund = 'wenige'; e.erledigt = tage.length; out.nicht.push(e); return; }
+        var letzte = tage.slice(-(GS_PFLEGEMUSTER_FENSTER + 1)), ab = [];
+        for (var i = 1; i < letzte.length; i++) ab.push(_gsDayDiff(letzte[i], letzte[i - 1]));
+        e.abstaende = ab;
+        e.von = ab.length;
+        e.spaet = ab.filter(function (a) { return _gsPflegeSpaet(a, iv); }).length;
+        (e.spaet >= GS_PFLEGEMUSTER_SPAET ? out.muster : out.ohne).push(e);
+      });
+    });
+    out.muster.sort(function (a, b) { return (b.spaet - a.spaet) || (b.von - a.von) || a.name.localeCompare(b.name); });
+    out.zustand = out.muster.length ? 'muster' : (out.ohne.length ? 'kein_muster' : (out.nicht.length ? 'nicht_pruefbar' : 'leer'));
+  } catch (_) { out = { zustand: 'nicht_pruefbar', muster: [], ohne: [], nicht: [], fehler: true }; }
+  return out;
+}
+// Die Kontextzeile: nur, wenn mindestens eine Aufgabe geprüft werden konnte — fehlt sie, weiss Lina dazu nichts (der Prompt sagt
+// das). Namen durch denselben Weg wie in den übrigen Zeilen (_gsLinaKurz: gefaltet wie ein Name der KI, an der Wortgrenze gekürzt).
+function _gsPflegeMusterZeile(m) {
+  try {
+    m = m || _gsPflegeMuster();
+    if (!m || (m.zustand !== 'muster' && m.zustand !== 'kein_muster')) return '';
+    var auf = function (n) { return n + ' Aufgabe' + (n === 1 ? '' : 'n'); };
+    var geplant = function (iv) { return iv === 1 ? 'täglich' : 'alle ' + iv + ' Tage'; };
+    var teil;
+    if (m.zustand === 'muster') {
+      teil = m.muster.slice(0, GS_PFLEGEMUSTER_NENNEN).map(function (e) {
+        return (_gsLinaKurz(e.name, 30) || '?') + ' — ' + e.aufgabe + ' kam ' + e.spaet + ' von ' + e.von + ' Mal später als geplant (geplant ' + geplant(e.intervall) + ')';
+      }).join('; ') + (m.muster.length > GS_PFLEGEMUSTER_NENNEN ? '; +' + (m.muster.length - GS_PFLEGEMUSTER_NENNEN) + ' weitere' : '') + '.';
+      if (m.ohne.length) teil += ' Ohne Muster: ' + auf(m.ohne.length) + '.';
+    } else teil = 'keines — ' + auf(m.ohne.length) + ' geprüft.';
+    if (m.nicht.length) {
+      var z = {};
+      m.nicht.forEach(function (e) { z[e.grund] = (z[e.grund] || 0) + 1; });
+      teil += ' Nicht prüfbar: ' + Object.keys(GS_PFLEGEMUSTER_GRUENDE).filter(function (g) { return z[g]; }).map(function (g) { return z[g] + '× ' + GS_PFLEGEMUSTER_GRUENDE[g]; }).join(', ') + '.';
+    }
+    return 'Muster (gerechnet aus dem Pflegeverlauf): ' + teil;
+  } catch (_) { return ''; }
+}
+window._gsPflegeMuster = _gsPflegeMuster;
+window._gsPflegeMusterZeile = _gsPflegeMusterZeile;
 function gsLinaZahlen(){
   try {
     var teile = [];
@@ -95520,6 +95615,7 @@ function gsLinaZahlen(){
         return (_gsScanKiText(x.plant.name) || '?') + ' ' + verb + (x.days < 0 ? ' (seit ' + (-x.days) + ' Tag' + (x.days === -1 ? '' : 'en') + ')' : ' (heute)') + (x.sensor ? ' [Sensor]' : '');
       }).join('; ') + (faellig.length > 5 ? '; +' + (faellig.length - 5) + ' weitere' : '') + '.');
     } else teile.push('Fällig: keine Aufgaben heute.');
+    try { var _mu = _gsPflegeMusterZeile(); if (_mu) teile.push(_mu); } catch (_) {}   // L2: das gerechnete Muster (nur mit Einblick — gsLinaContext ruft gsLinaZahlen erst danach)
     var ger = (typeof gsGeraete === 'function') ? gsGeraete() : [];
     if (!ger.length) teile.push('Geräte: keine — es liegen keine Messwerte vor.');
     else {

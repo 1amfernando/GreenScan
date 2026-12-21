@@ -342,6 +342,7 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
 | User-Plan/Tier | Supabase `v_user_entitlements` | NICHT auf `localStorage` für Server-Decisions vertrauen |
 | KI-Modell | `localStorage.gs_claude_model` | wird auto-bestimmt durch Fallback-Chain |
 | Lina-Gedächtnis | Supabase `coach_conversations` / `coach_messages` | (gsBrain/`gs_brain_memory` ENTFERNT — siehe §4) |
+| Welche Pflege kam oft später als geplant? (seit v33.117, L2) | `_gsPflegeMuster()` — aus den ABGEHAKTEN Einträgen von `p.diary` (`_gsTbAbgehakt`, `action` = Aufgabe), beide Listen, nur aktive Aufgaben, je Tag einmal (`_gsDayKey`), Abstände in Kalendertagen (`_gsDayDiff`) gegen das Intervall (`_gsPflegeIntervall`); zu spät über Intervall + max(2 Tage, ½ Intervall), ein Muster bei 3 von den letzten 5; „nicht prüfbar“ mit Grund (kein Intervall, weniger als 4 Erledigungen, Giessen draussen oder ohne bekannten Standort); an Lina nur als `_gsPflegeMusterZeile()` und nur mit Einblick | Abstände in Millisekunden (um Mitternacht und beim Wechsel der Sommerzeit falsch — `datum_check` T9); eine Handnotiz oder ein Eintrag von Lina als Erledigung; ein Muster ohne Intervall, aus weniger als vier Erledigungen oder beim Giessen draussen; „vergessen“ (ein Verschieben hinterlässt keine Spur im Verlauf); ein Name ohne `_gsLinaKurz` in der Zeile |
 | Linas Vorlieben (seit v33.116, L1) | `gs_lina_profil` im state-Blob — drei Felder aus `GS_LINA_PROFIL_WERTE` (Anbau · Zeit pro Woche · Erfahrung), mit der uid; gelesen nur über `_gsLinaProfil()`, geschrieben nur über `_gsLinaProfilSchreiben()` (Rückgabe von `setItem`, dann `markDirty('state')`), im Kontext nur mit Einblick als `_gsLinaProfilZeile()`, zurück aus der Cloud über `_gsLinaProfilEingang` | Freitext; ein Wert ausserhalb des Vokabulars (auch auf einer Karte von Lina); ein leeres Objekt als Löschen (reist nicht — der Schutz v32.23 hält es für einen Unfall); das Profil in `_gsLinaSicherheit` oder in einer Warnung |
 | Garten-Zwilling | `localStorage.gs_garden_twin` (über `gsTwinGet`/`gsTwinSave`) | nie direkt parsen — `gsTwinNormalize` klemmt und verwirft |
 | Mischkultur | Supabase `plant_companion_matrix` / `v_companion_lookup` | **keine** Nachbarschaftstabelle im Code anlegen |
@@ -2805,6 +2806,15 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > `sensor_check` „Lina 22“ (e) — dieselbe Gift-Antwort mit und ohne Profil — war ungleich, nur weil die Tastatur-Nachrüstung
 > (`gsTastaturNachruesten`) `data-tast` in Leerlaufzeit anheftet: einmal war sie schon durch, einmal nicht. **Wer zwei gerenderte
 > Fassungen vergleicht, wartet die Leerlauf-Arbeit der App ab und nennt, was er aus dem Vergleich streicht.**
+
+> **Wer aus einem Verlauf ein Urteil über eine Person rechnet, fragt zuerst, was der Verlauf NICHT sieht — und schreibt es in den
+> Wortlaut** (v33.117, L2). Fernandos Satz war „Du vergisst immer zu düngen“. Der Pflegeverlauf kennt Erledigungen, aber kein Verschieben
+> (`snoozedUntil` steht nur als heutiger Stand an der Aufgabe) und kein früheres Intervall. „Vergessen“ wäre eine Behauptung über die
+> Person, die die Daten nicht tragen; die Zeile sagt „kam … Mal später als geplant“, und der Prompt verbietet „vergessen“. Ebenso beim
+> Giessen draussen: der Regen übernimmt, ohne Spur — dort heisst es „nicht prüfbar“, nie ein Muster. Und ein Tag ist ein Kalendertag:
+> in Millisekunden ist 23:50 → 00:10 elf Tage später nur zehn, und beim Wechsel der Sommerzeit fehlt oder kommt eine Stunde dazu
+> (`datum_check` T9). `sensor_check` läuft in UTC mit Mittagszeiten — die Gegenprobe „in Millisekunden“ blieb dort grün und wurde erst
+> in Europe/Zurich rot. **Ein Fall für eine Tagesrechnung gehört in die Zeitzone der Person, mit Zeiten an der Tagesgrenze.**
 
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen

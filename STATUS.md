@@ -12,6 +12,55 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-21 v33.117 — L2: Muster — welche Pflege oft später kam als geplant, gerechnet aus dem Pflegeverlauf
+
+**Auftrag:** L2 aus Fernandos Lina-Liste („Muster erkennen – ‚Du vergisst immer zu düngen‘“). Den Plan in fünf Zeilen hat der Koordinator
+angenommen (v33.117, auf L1), mit zwei Auflagen:
+- Pflanzennamen gehen durch denselben gefalteten, gedeckelten Weg wie in den übrigen Lina-Zeilen; ein Fall prüft einen Namen mit Marke.
+- Ein fehlendes, 0 oder kaputtes Intervall heisst „nicht prüfbar“ mit Grund. Die Abstände zählen in Kalendertagen der Ortszeit, mit einem
+  Fall um Mitternacht und beim Wechsel der Sommerzeit.
+
+**Gebaut:**
+- `_gsPflegeMuster()` rechnet ohne KI. Je Pflanze und Aufgabe (beide Listen, nur aktive Aufgaben aus `TASK_DEFS`) nimmt es die abgehakten
+  Einträge aus `p.diary` (`_gsTbAbgehakt`, `action` = Aufgabe). Eine Handnotiz oder ein Eintrag von Lina zählt nicht. Jeder Tag zählt einmal
+  (`_gsDayKey`), die Abstände sind Kalendertage (`_gsDayDiff`), es zählen die letzten fünf. Zu spät ist ein Abstand über Intervall
+  + max(2 Tage, ½ Intervall); ein Muster sind mindestens drei zu späte.
+- Drei Zustände je Aufgabe. „Nicht prüfbar“ trägt einen Grund und ist nie ein Muster:
+  - ohne Intervall (`_gsPflegeIntervall`: fehlt, 0, negativ, Text, `true`, Liste, `NaN`; Ziffern aus Cloud oder Backup gelten);
+  - weniger als vier Erledigungen;
+  - Giessen draussen, weil der Regen das Giessen übernimmt und keine Spur im Verlauf hinterlässt;
+  - Giessen mit unbekanntem Standort (`gsPflanzeDraussen`).
+- `_gsPflegeMusterZeile()` baut EINE Zeile „Muster (gerechnet aus dem Pflegeverlauf): …“. Die Namen gehen über `_gsLinaKurz(name, 30)`;
+  genannt werden höchstens drei Muster, der Rest als „+N weitere“. Dazu kommen „Ohne Muster: N Aufgaben“ und die gezählten Gründe von
+  „nicht prüfbar“. Ohne eine prüfbare Aufgabe gibt es keine Zeile. Der Wortlaut ist „kam … Mal später als geplant“, nie „vergessen“.
+- Lina bekommt die Zeile nur mit Einblick (`gsLinaZahlen`). Im Rang steht sie nach den Messwerten und vor den Rezepten.
+- Der Prompt hat genau eine Zeile mehr. Sie sagt, was die Zeile heisst (ein Verschieben ist nicht erfasst) und wie Lina sie nennt:
+  freundlich, nur wenn es zur Frage passt, nie als Vorwurf, nie „vergessen“. An Warnung, Giftstufe und Essbarkeit ändert das Muster nichts.
+  Diff gegen L1: 59 → 60 Zeilen, ohne die neue Zeile byte-gleich.
+- Es gibt keinen neuen Speicher, nichts auf dem Server und keine Meldung von selbst (das ist L3).
+
+**Geprüft:**
+- Neu: `sensor_check` „Lina 23 · Muster (L2)“ (a–n). `datum_check` T9 läuft in Europe/Zurich mit der Uhr auf 01:30:
+  - 23:50 → 00:10 elf Tage später sind 11 Tage, 00:10 → 23:50 zehn Tage später sind 10;
+  - über den 29.03. sind es 11, über den 25.10. 10;
+  - ein Eintrag um 00:30 heute ist ein neuer Tag.
+- 18 Gegenproben, jede einzeln rot an ihrer Stelle:
+  - in Millisekunden → T9 (in „Lina 23“ grün, denn dort liegen alle Zeiten auf Mittag);
+  - Tag in UTC → T9 und T0;
+  - Intervall mit Rückfall → (c–f); Handnotiz zählt → (e); ohne Tages-Dublettenschutz → (c–f); Giessen draussen zählt → (c–f);
+  - `>=` statt `>` → (a/b); ohne die zwei Tage → (a/b);
+  - Name roh → (i); auch ohne Einblick → (j); alle genannt → (k); Rang vorn → (l); Prompt-Zeile weg → (n);
+  - „vergessen“ → (b); inaktive Aufgabe zählt → (g); nur Meine Pflanzen → (h); alle Abstände statt der letzten fünf → (a/b);
+    schon ab drei Erledigungen → (c–f).
+- Gefahren, nur was der Diff berührt: `sensor_check` voll 88/0, `datum_check` 10/0, dazu `robust_check` 38/0 (Changelog, Memory), `nutzersicht_check` 17/0 (E4b rendert den neuen Eintrag), `statik_check` 10/0,
+  `austausch_check` 17/0, `i18n_check` grün. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError`
+  sind byte-gleich mit main.
+
+**Offen:** nichts
+**Nicht geprüft:** eine echte Antwort der KI (ob sie das Muster freundlich und nur passend nennt; von hier antwortet kein Modell) · ob die
+Schwellen zu echten Pflegeverläufen passen (½ Intervall, mindestens zwei Tage, drei von fünf — gesetzt, nicht gemessen) · ein Verschieben (es
+hinterlässt keine Spur, darum der Wortlaut) · ein früher anderes Intervall (die Rechnung kennt nur das heutige).
+
 ### 2026-12-21 v33.116 — L1: Linas Vorlieben — drei feste Angaben, die die Person selbst setzt
 
 **Auftrag:** Fernandos Lina-Liste, Punkt „Präferenzen lernen – Bio/konventionell? Zeitbudget? Erfahrungslevel?“. Bestandsaufnahme und
@@ -21360,9 +21409,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.116` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.115) · SW-Cache `gs-v33.116` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.117` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.116) · SW-Cache `gs-v33.117` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **109'788 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.116, 22.12.2026, 7'261'871 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **109'884 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.117, 22.12.2026, 7'269'381 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

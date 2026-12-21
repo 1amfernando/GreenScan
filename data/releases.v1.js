@@ -30,6 +30,18 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.97', date: '02.12.2026',
+      headline: 'Lina warnt auch, wenn die Zusage im nächsten Satz steht',
+      summary: 'Lina 21. Sagt Lina in zwei Sätzen, dass du eine giftige Pflanze essen kannst — die Art im einen Satz, die Zusage im nächsten —, prüft die App das jetzt auch gegen die Artenliste, auch wenn deine Frage die Art nicht nennt: „Tollkirschen essen? Kein Problem!“ oder „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ bringen die Warnung. Eine Ablehnung, ein Pflege-Satz oder ein zweiter Satz über eine harmlose Art bleiben still. Dazu eine Nachlese zu Lina 20: Lehnt Lina nur die harmlose von zwei Pflanzen deiner Frage ab („You can’t eat Himbeere.“ auf „Tollkirsche oder Himbeere?“) oder verneint sie doppelt („Nobody can’t eat it.“), kommt die Warnung ebenfalls, auch auf Spanisch. Eine Absage wie „Genau das solltest du lassen.“ und ein Vergleich wie „Er wird oft mit dem Maiglöckchen verwechselt.“ bringen keine falsche Warnung; eine sehr lange Antwort hält die App nicht mehr fest, und eine Pflanzen-Angabe der KI zählt nie.',
+      user_summary: 'Linas Gift-Warnung liest jetzt auch über die Satzgrenze.',
+      user_items: [
+        {emoji:'⚠️', bold:'Zusage im nächsten Satz:', text:' „Tollkirschen essen? Kein Problem!“ oder „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ bringen jetzt die Warnung.'},
+        {emoji:'✅', bold:'Still bleibt:', text:' eine Ablehnung, auch „Genau das solltest du lassen.“, ein Pflege-Satz wie „Sie kannst du bedenkenlos umtopfen.“, ein Vergleich („… wird oft mit dem Maiglöckchen verwechselt.“) oder ein zweiter Satz, der eine harmlose Art nennt.'},
+        {emoji:'🛡️', bold:'Genauer bei Ablehnungen:', text:' Lehnt Lina nur die harmlose von zwei Pflanzen ab („You can’t eat Himbeere.“ auf „Tollkirsche oder Himbeere?“, auch auf Spanisch) oder verneint sie doppelt („Nobody can’t eat it.“), kommt die Warnung jetzt auch.'},
+        {emoji:'⚡', bold:'Auch bei langen Antworten:', text:' die Prüfung über die Satzgrenze hält die App nicht mehr auf.'},
+      ]
+  },
+  {
     v: 'v33.96', date: '02.12.2026',
       headline: 'Vorsichtigere Giftangaben bei Yucca, Aloe, Geranien, Begonien und mehr — und „Wandelröschen“ meint jetzt die Lantana',
       summary: 'Arten-Daten, Bestandsangleichung. 14 bestehende Einträge stehen jetzt auf einer höheren Giftstufe, weil dieselbe oder eine verwandte Pflanze an anderer Stelle schon höher stand oder weil die Art für Katzen und Hunde als giftig gilt: Yucca, Aloe vera, Tradescantia, Geranien (Pelargonium), Tagetes, Knollenbegonien und Chrysantheme. Nichts wurde gesenkt. Der Name „Wandelröschen“ führte bisher zur Bougainvillea (tox 1) statt zur Lantana (tox 3, stark giftig): die Bougainvillea heisst jetzt „Drillingsblume“, die Lantana „Wandelröschen Lantana“. Bei den vier Zweizahn-Einträgen stand die falsche Pflanzenfamilie. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
