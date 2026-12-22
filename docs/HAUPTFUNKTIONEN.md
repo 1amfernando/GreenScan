@@ -23,6 +23,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 | v33.117 (21.12.) | Lina L2 — Muster: aus den abgehakten Aufgaben gerechnet, welche Pflege oft später kam als geplant; „nicht prüfbar“ ohne Intervall, mit zu wenigen Erledigungen und beim Giessen draussen; nur mit Einblick als eine Zeile, nie „vergessen“ |
 | v33.118 (21.12.) | Lina L3 — „Mir fällt auf“: beim Öffnen sagt Lina von selbst, was ansteht — Frost mit Quelle und Stand, ein notierter Schädling mit Tag, die voraussichtliche Ernte (nie für eine Pflanzung, deren Art die App als giftig kennt), ein Muster; gerechnet, ohne KI, nur mit Einblick, ohne Anlass keine Zeile; „Lina fragen“ füllt nur das Feld |
 | v33.120 (22.12.) | Giftlinie (Brett 865e4e4c) — eine Pflanzung mit dem Latein einer giftigen Art, auch im Sortenfeld, wo ein KI-Plan es ablegt: keine Ernte-Schätzung im Kalender, keine Gartenrezepte, kein Ernte-Punkt bei Lina; das Sortenfeld schränkt nur ein; ohne Artenliste sagt der Kalender, warum er nicht schätzt; ein Datum am Satzende trägt einen Punkt |
+| v33.122 (22.12.) | Lina-Sicherheit, Fund 1 von (kia) — nach einem Scan trägt eine Zusage zum Essen die giftigen Verwechslungen des Scans und das Urteil der Karte (Pilzkontrolle, nicht essbar, nicht gegengeprüft, nach einer widersprechenden Gegenprobe „Nicht verzehren.“), im Wortlaut der Karte; Geschmack und Küche zählen als Zusage, Pflege, Standort und Schnecken nicht; je Scan und Person einmal gerechnet; die Karte erkennt den Lärchen-Röhrling (in der Liste unter „baum“) als Pilz |
 
 ## Offen — Scanner
 
@@ -448,6 +449,11 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Gartenrezepte lesen das Latein im Sortenfeld, nur einschränkend (gezählt über die Liste: keine Antwort in die andere Richtung). Ohne
     Artenliste keine Schätzung, mit Satz und Grund. Ein Namens-Index hält die Zeit, wie sie war. Sieben Sätze mit doppeltem Punkt
     (Befund ae52f7ce). 11 Gegenproben, jede rot an ihrer Stelle.
+20n. ✅ v33.122 — Lina-Sicherheit, Fund 1 von (kia) (`scan_check` SL43–SL45; SL4, SL11, SL39 angepasst) — **nach „🌿 Lina fragen“
+    blieb „Kann ich das essen?“ → „Ja, das geht.“ still, sobald die gescannte Art laut Liste essbar ist** (0 von 18 Zusagen), auch
+    neben dem Knollenblätterpilz als Möglichkeit der KI. Ein vierter Durchgang (`_gsLinaScanZusatzWarnung`) prüft die Zusage und
+    stellt die giftigen Verwechslungen und das Urteil der Karte darüber, nur hinzufügend. Je Scan einmal gerechnet: warm 4–8 Aufrufe
+    von `_gsArtenTreffer`, 12–44 ms; ohne Zusage keiner. 12 Gegenproben, jede rot an ihrer Stelle.
 
 ## Offen — Suche
 
