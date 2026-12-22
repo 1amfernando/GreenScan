@@ -843,6 +843,61 @@ const FAELLE = [
       } finally { window.sbFetch = echt.sf; try { localStorage.removeItem('gs_push_settings'); } catch (_) {} }
     },
   },
+  {
+    // Pflanzen-Stimme, erste Scheibe (PR #376, Fund B7): der Rettungsweg bei vollem Speicher. Die Pflanze sagt ihren Satz
+    // und beantwortet die Schnellfrage trotzdem (gezeichnet wird, was gerechnet wurde, nicht was im Speicher ankam), je ein
+    // Satz sagt „nicht gesichert“, und gespeichert ist nichts Halbes. Das Aufraeumen (_gsStimmeRaeumen) meldet bei vollem
+    // Speicher 0 — es behauptet nicht, einen Verlauf entfernt zu haben, der noch dasteht.
+    name: 'Pflanzen-Stimme bei vollem Speicher: Nachricht und Antwort stehen im Dialog, je ein Satz „nicht gesichert", nichts Halbes im Speicher — mit Platz gespeichert',
+    lauf: () => {
+      if (typeof gsPflanzenStimmeOeffnen !== 'function' || typeof gsPflanzenStimmeFragen !== 'function' || typeof _gsStimmeRaeumen !== 'function') return { ok: false, warum: 'die Funktionen der Pflanzen-Stimme fehlen' };
+      const SCHL = 'gs_pflanzen_stimme';
+      const p = { id: 'mp_stimme_voll', name: 'Probe-Stimme', emoji: '🌿', water: 2, sun: 2, notes: '', diary: [], added: new Date().toISOString(), tasks: {} };
+      myPlants.push(p);
+      const zu = () => { const m = document.getElementById('plant-stimme-modal'); if (m) m.remove(); };
+      const blasen = () => [...document.querySelectorAll('#stimme-verlauf > div')].map(d => d.innerText);
+      const lies = () => { try { return JSON.parse(localStorage.getItem(SCHL) || '{}'); } catch (_) { return null; } };
+      const versuche = () => __VOLL_LOG.filter(k => k === SCHL).length;
+      const f = [];
+      try {
+        const vorher = localStorage.getItem(SCHL);
+        // 1 · Oeffnen bei vollem Speicher
+        __voll(true); gsPflanzenStimmeOeffnen(p.id);
+        const v1 = versuche(), b1 = blasen(), t1 = __TOASTS.slice();
+        // 2 · Schnellfrage bei vollem Speicher
+        gsPflanzenStimmeFragen(p.id, 'wasser');
+        const v2 = versuche(), b2 = blasen(), t2 = __TOASTS.slice(t1.length);
+        __voll(false);
+        if (!v1) return { ok: false, warum: 'kein Schreibversuch auf ' + SCHL + ' beim Öffnen — Fall nicht hergestellt' };
+        if (v2 <= v1) return { ok: false, warum: 'kein Schreibversuch auf ' + SCHL + ' bei der Schnellfrage — Fall nicht hergestellt' };
+        if (b1.length !== 1 || /Noch nichts gesagt/.test(b1[0]) || b1[0].length < 10) f.push('nach dem Öffnen steht die Nachricht der Pflanze nicht da: ' + JSON.stringify(b1));
+        if (!t1.some(t => /Speicher voll/.test(t) && /nicht gesichert/.test(t))) f.push('Öffnen: keine Meldung „nicht gesichert": ' + JSON.stringify(t1));
+        if (b2.length !== 2 || !/Brauchst du Wasser\?/.test(b2[0]) || !(b2[1] && b2[1].length > 10)) f.push('Frage und Antwort stehen nicht da: ' + JSON.stringify(b2));
+        if (!t2.some(t => /Speicher voll/.test(t) && /nicht gesichert/.test(t))) f.push('Schnellfrage: keine Meldung „nicht gesichert": ' + JSON.stringify(t2));
+        if (localStorage.getItem(SCHL) !== vorher) f.push('der Speicher hat sich trotz „voll" geändert');
+        zu();
+        // 3 · Aufraeumen bei vollem Speicher: ein Verlauf ohne Pflanze bleibt, und die Funktion meldet 0
+        localStorage.setItem(SCHL, JSON.stringify({ 'gibt-es-nicht': [{ ts: 'x', von: 'pflanze', z: 'gut', text: 'alt' }] }));
+        __voll(true); const r3 = _gsStimmeRaeumen(); const v3 = versuche(); __voll(false);
+        if (!v3) return { ok: false, warum: 'kein Schreibversuch beim Aufräumen — Fall nicht hergestellt' };
+        if (r3 !== 0 || !(lies() || {})['gibt-es-nicht']) f.push('Aufräumen bei vollem Speicher meldet ' + r3 + ' entfernte Verläufe, im Speicher steht ' + JSON.stringify(Object.keys(lies() || {})));
+        // Gegenrichtung: mit Platz wird geraeumt und gespeichert, ohne Meldung
+        __TOASTS = [];
+        const r4 = _gsStimmeRaeumen();
+        gsPflanzenStimmeOeffnen(p.id); const n1 = ((lies() || {})[p.id] || []).length;
+        gsPflanzenStimmeFragen(p.id, 'wasser'); const n2 = ((lies() || {})[p.id] || []).length, b4 = blasen();
+        if (r4 !== 1 || (lies() || {})['gibt-es-nicht']) f.push('mit Platz: Aufräumen meldet ' + r4 + ' statt 1');
+        if (n1 !== 1 || n2 !== 3 || b4.length !== 3) f.push('mit Platz: gespeichert ' + n1 + ' / ' + n2 + ' (erwartet 1 / 3), Blasen ' + b4.length);
+        if (__TOASTS.some(t => /Speicher voll/.test(t))) f.push('mit Platz trotzdem „Speicher voll"');
+        if (f.length) return { ok: false, warum: f.join(' · ') };
+        return { ok: true, info: 'voll: ' + v2 + ' Schreibversuche, 1 + 2 Blasen, „' + t1.find(t => /Speicher voll/.test(t)).slice(0, 44) + '…" · Aufräumen 0 · mit Platz 1 / 3 gespeichert' };
+      } finally {
+        __voll(false); zu();
+        const i = myPlants.indexOf(p); if (i >= 0) myPlants.splice(i, 1);
+        try { localStorage.removeItem(SCHL); } catch (_) {}
+      }
+    },
+  },
 ];
 
 (async () => {
