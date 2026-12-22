@@ -354,9 +354,6 @@ vor, ihn auf „Messwerte" umzuleiten — sag Ja, dann mache ich es.
 
 ## 7 · Migration `20260907_quiz_antwort_formate.sql` — die Quiz-Rangliste zählt wieder
 
-> **Stand 22.12.2026: weiter nicht angewandt, Frist 31.12.2026, 23:00 UTC.** Die Anleitung mit
-> Vorher-/Nachher-Abfrage steht in [`docs/QUIZ-EINSPIELEN.md`](QUIZ-EINSPIELEN.md).
->
 > **Nachtrag v33.59:** die Datei hat einen Wächter bekommen, damit sie die Tagesbindung
 > aus `20261110_sicherheit_quiz_punkte.sql` nicht rückgängig macht. Empfohlen: zuerst
 > diese, dann jene — beide Reihenfolgen sind nachgespielt. Siehe §30.
