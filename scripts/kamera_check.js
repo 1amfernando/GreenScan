@@ -473,6 +473,7 @@ function KC_WELT() {
     _gsKamWechsel = null; _gsKamStartLaeuft = null; _gsKamFehler = null;
     GS_KAM_PAUSE_MS = 20;            // die Pause zwischen zwei Öffnungsversuchen — kurz, damit die Fälle nicht warten
     GS_KAM_NACHLAUF_MS = 2000;
+    GS_KAM_WECHSEL_FRIST_MS = 8000;  // die Frist einer Kamera-Anfrage im Wechsel (K4) — die Fälle dazu stellen sie kurz
     window._gsCamFacing = 'environment'; window._gsKamTorFrei = false; window._gsSharedCameraStream = null;
     _gsCurrentTab = 'scanner'; cameraPermGranted = true;
     window.gsPermState = window.gsPermState || {}; window.gsPermState.camera = 'granted';
@@ -940,6 +941,97 @@ function KC_FAELLE() {
         return [mitten.scans === 0 && mitten.offen === 1 && a.scans() === 0, { mitten, danach: a.scans() }];
       } finally { a.ende(); }
     },
+    async 'F28 Ein Objektivwechsel DIESER Sitzung antwortet nie: nach der Frist das Fehlerbild „Die Kamera antwortet nicht“ mit „Kamera erneut öffnen“ — keine Bedienelemente, Statuszeile leer, der Riegel frei; „erneut öffnen“ fragt sofort an; antwortet der alte danach doch, bleibt es EINE Kamera (K4)'() {
+      const w = welt({ geraete: android, capsVon: zoomNurHaupt }); await w.start();
+      gsKam.aufklappen();
+      GS_KAM_WECHSEL_FRIST_MS = 300;
+      const zeile = () => w.el('scan-status').textContent.trim();
+      const p = gsKam.linse(1); await w.takt();
+      const vor = { belegt: _gsKamBelegt(), status: zeile(), offen: w.wartend.length, karten: w.karten().length };
+      await w.takt(500);                                         // die Frist ist um — die Anfrage ist weiter offen
+      const b = w.bild();
+      const nach = { belegt: _gsKamBelegt(), status: zeile(), karten: w.karten().join(), kt: w.kartenText(), upload: w.el('upload-section').style.display,
+        cam: w.el('cam-section').style.display, retry: w.el('sr-retry-cam').style.display, live: w.live().length, s: w.stream(), ohneBild: w.video.srcObject === null, offen: w.wartend.length };
+      const n0 = w.gums().length;
+      w.el('sr-retry-cam').click();                              // der echte Knopf → initScanner → tryStartCamera
+      const sofort = w.gums().length - n0;                       // synchron: kein Nachlauf auf den hängenden Wechsel
+      await w.loese(1); await w.takt(20);                        // die NEUE Anfrage antwortet
+      const neu = { s: w.stream(), live: w.live().length };
+      await w.loese(0); const r = await p; await w.takt(20);     // … und der alte Wechsel antwortet doch noch
+      const ende = { r, s: w.stream(), live: w.live(), sh: w.shared(), karten: w.karten().length, cam: w.el('cam-section').style.display };
+      stopCamera();
+      const ok = vor.belegt && vor.status === 'Objektiv wird gewechselt …' && vor.offen === 1 && vor.karten === 0
+        && !nach.belegt && nach.status === '' && nach.karten === 'Die Kamera antwortet nicht' && nach.kt === 'Die Kamera antwortet nicht' && nach.upload === 'block' && nach.cam === 'none'
+        && nach.retry === 'block' && nach.live === 0 && nach.s === null && nach.ohneBild && nach.offen === 1 && !b.pille && b.knoepfe === 0
+        && sofort === 1 && /^haupt#/.test(neu.s) && neu.live === 1
+        && ende.r === false && ende.s === neu.s && ende.live.length === 1 && ende.live[0] === neu.s && ende.sh === neu.s && ende.karten === 1 && ende.cam !== 'none';
+      return [ok, { vor, nach, b, sofort, neu, ende }];
+    },
+    async 'F28b … antwortet die Kamera NACH der Frist: ihr Stream wird geschlossen (kein laufender Track), das Fehlerbild bleibt, kein „✓“, kein Satz, keine weitere Anfrage (K4)'() {
+      const w = welt({ geraete: android, capsVon: () => ({}) }); await w.start();
+      GS_KAM_WECHSEL_FRIST_MS = 300;
+      const p = gsKam.linse(1); await w.takt(500);
+      const karte = w.karten().join(), n0 = w.log.length, g0 = w.gums().length;
+      await w.loese(0); const r = await p; await w.takt(20);
+      const spaet = w.log.slice(n0);
+      const ok = karte === 'Die Kamera antwortet nicht' && r === false && w.streams.length === 2 && w.live().length === 0 && w.stream() === null && w.shared() === null
+        && w.gums().length === g0 && w.wartend.length === 0 && !spaet.some(x => /^(STATUS|TOAST|FEHLERKARTE|LADEN)/.test(x))
+        && w.el('upload-section').style.display === 'block' && w.bild().knoepfe === 0 && !_gsKamBelegt();
+      return [ok, { karte, r, streams: w.streams.length, live: w.live(), s: w.stream(), sh: w.shared(), spaet }];
+    },
+    async 'F28c … SCHEITERT die Anfrage nach der Frist: kein zweiter Versuch, das vorige Objektiv wird nicht angefragt, das Fehlerbild bleibt, wie es ist (K4)'() {
+      const w = welt({ geraete: android, capsVon: () => ({}), scheitert: (d) => d === 'weit' ? 'NotReadableError' : null }); await w.start();
+      GS_KAM_WECHSEL_FRIST_MS = 300;
+      const p = gsKam.linse(1); await w.takt(500);
+      const g0 = w.gums().length;
+      await w.loese(0); const r = await p; await w.takt(100);
+      const ok = r === false && w.gums().length === g0 && w.wartend.length === 0 && w.karten().join() === 'Die Kamera antwortet nicht' && w.kartenText() === 'Die Kamera antwortet nicht'
+        && w.live().length === 0 && !w.toasts().length;
+      return [ok, { r, g: w.gums(), k: w.karten(), kt: w.kartenText(), t: w.toasts() }];
+    },
+    async 'F28d „Wechseln“ (Front/Rück) antwortet nie: dieselbe Frist, dasselbe Fehlerbild; nach einem Anhalten zeigt die Frist NICHTS, und ausserhalb des Scanners hält sie nur an (K4)'() {
+      const w = welt({ geraete: android, capsVon: () => ({}), seiteVon: seite }); await w.start();
+      GS_KAM_WECHSEL_FRIST_MS = 300;
+      const p = gsToggleCamera(); await w.takt();
+      const vor = _gsKamBelegt();
+      await w.takt(500);
+      const a = { belegt: _gsKamBelegt(), k: w.karten().join(), retry: w.el('sr-retry-cam').style.display, live: w.live().length };
+      await w.loese(0); const r = await p; await w.takt(20);
+      const spaet = { r, live: w.live().length, f: window._gsCamFacing, t: w.toasts().length };
+      // zweite Lage: die Kamera-Sitzung wurde ANGEHALTEN, während die Anfrage hängt — die Frist gehört dann niemandem mehr
+      const w2 = welt({ geraete: android, capsVon: () => ({}) }); await w2.start();
+      GS_KAM_WECHSEL_FRIST_MS = 300;
+      gsKam.linse(1); await w2.takt();
+      stopCamera();
+      await w2.takt(500);
+      const weg = { k: w2.karten().length, upload: w2.el('upload-section').style.display, live: w2.live().length };
+      // dritte Lage: der Scanner ist nicht mehr der Bildschirm, ohne dass jemand angehalten hat — die Frist hält an und zeigt nichts
+      const w3 = welt({ geraete: android, capsVon: () => ({}) }); await w3.start();
+      GS_KAM_WECHSEL_FRIST_MS = 300;
+      const p3 = gsKam.linse(1); await w3.takt();
+      _gsCurrentTab = 'home';
+      await w3.takt(500);
+      const fort = { k: w3.karten().length, upload: w3.el('upload-section').style.display, belegt: _gsKamBelegt() };
+      await w3.loese(0); await p3; await w3.takt(20);
+      fort.live = w3.live().length; fort.s = w3.stream();
+      const ok = vor && !a.belegt && a.k === 'Die Kamera antwortet nicht' && a.retry === 'block' && a.live === 0
+        && spaet.r === false && spaet.live === 0 && spaet.f === 'environment' && spaet.t === 0
+        && weg.k === 0 && weg.upload !== 'block' && weg.live === 0
+        && fort.k === 0 && fort.upload !== 'block' && !fort.belegt && fort.live === 0 && fort.s === null;
+      return [ok, { vor, a, spaet, weg, fort }];
+    },
+    async 'F28e Gegenrichtung: JEDE Anfrage hat ihre eigene Frist — ein Wechsel aus drei langsamen Anfragen (länger als die Frist) kommt an, und eine laufende Kamera hält die Frist danach nicht an (K4)'() {
+      const w = welt({ geraete: android, capsVon: () => ({}), scheitert: (d) => d === 'tele' ? 'NotReadableError' : null }); await w.start();
+      GS_KAM_WECHSEL_FRIST_MS = 600;
+      const p = gsKam.linse(2);
+      for (let i = 0; i < 3; i++) { await w.takt(350); await w.loese(0); }   // tele, tele, haupt — je 350 ms, zusammen über 1 s
+      const r = await p; await gsKam.bereit(0);
+      const gleich = { r, s: w.stream(), live: w.live().length, t: w.toasts().join(), k: w.karten().length, g: w.gums().join() };
+      await w.takt(800);                                         // weit über die Frist hinaus
+      const ok = gleich.r === false && /^haupt#/.test(gleich.s) && gleich.live === 1 && gleich.t === 'Linse 3 liess sich nicht öffnen. Linse 1 läuft wieder.' && gleich.k === 0
+        && gleich.g === 'haupt,tele,tele,haupt' && w.live().length === 1 && w.stream() === gleich.s && !w.karten().length && w.bild().knoepfe === 3;
+      return [ok, { gleich, live: w.live(), s: w.stream(), k: w.karten() }];
+    },
     async 'F11 Kamera endet von aussen (Erlaubnis entzogen, andere App): kein Standbild — Bedienelemente weg, Fehlerbild „unterbrochen“, KEINE Kamera-Anfrage von selbst'() {
       const w = welt({ geraete: android, capsVon: zoomNurHaupt }); await w.start();
       const n0 = w.gums().length;
@@ -1176,7 +1268,7 @@ async function objektive(melde, fehler) {
     '{1} ist die Frontkamera und steht nicht mehr bei den Objektiven. Die Kamera läuft wieder.',
     'Die andere Kamera liess sich nicht öffnen. Die bisherige läuft wieder.',
     'Dein Gerät hat keine andere Kamera geöffnet. Die bisherige läuft weiter.',
-    'Die Kamera wurde unterbrochen', 'Öffne sie erneut oder lade ein Foto hoch.',
+    'Die Kamera wurde unterbrochen', 'Die Kamera antwortet nicht', 'Öffne sie erneut oder lade ein Foto hoch.',
     'Kamera nicht verfügbar', 'Du kannst stattdessen ein Foto hochladen.', 'Kamera-Zugriff verweigert',
     'Browser-Einstellungen öffnen und Kamera für diese Seite erlauben.', 'Keine Kamera gefunden',
     'Dein Gerät hat keine zugängliche Kamera — bitte Foto hochladen.', 'Kamera wird bereits verwendet',

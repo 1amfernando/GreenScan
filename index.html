@@ -35554,6 +35554,10 @@ function _gsKamFehlerZeigen(err, gen){
     // Die Kamera lief und endete von aussen (Erlaubnis entzogen, andere App, abgesteckt).
     friendly = _gsSatz('Die Kamera wurde unterbrochen');
     subMsg   = _gsSatz('Öffne sie erneut oder lade ein Foto hoch.');
+  } else if (errName === 'GsKameraHaengt'){
+    // K4: ein Objektiv- oder Seitenwechsel hat in GS_KAM_WECHSEL_FRIST_MS keine Antwort der Kamera bekommen.
+    friendly = _gsSatz('Die Kamera antwortet nicht');
+    subMsg   = _gsSatz('Öffne sie erneut oder lade ein Foto hoch.');
   } else if (location.protocol === 'file:' || location.protocol === 'http:'){
     friendly = _gsSatz('HTTPS erforderlich');
     subMsg   = _gsSatz('Kamera funktioniert nur über HTTPS oder localhost.');
@@ -35667,15 +35671,21 @@ function gsShowScanTips(){
 var _gsKamGen = 0;
 var _gsKamStartLaeuft = null;
 // EIN Platz fuer einen laufenden Objektiv- oder Seitenwechsel: { gen, art: 'objektiv'|'seite', ziel, p }
-// (dazu, erst nach einem Anhalten: nachlauf = die EINE Wartefrist eines neuen Starts auf ihn, abgewartet = sie ist um).
+// (dazu, erst nach einem Anhalten: nachlauf = die EINE Wartefrist eines neuen Starts auf ihn, abgewartet = sie ist um
+// — oder die eigene Frist dieses Wechsels ist abgelaufen, _gsKamFristAn).
 // Er gilt nur in SEINER Kamera-Sitzung (gen) — nach einem Anhalten sperrt er nichts mehr, auch wenn
 // getUserMedia nie antwortet. Er bleibt aber stehen, bis sein Vorgang zu Ende ist: ein neuer Start wartet
 // kurz auf ihn (tryStartCamera). Keine Warteschlange: Vorgaenge derselben Sitzung schliessen sich aus.
+// In SEINER Sitzung sperrt er hoechstens GS_KAM_WECHSEL_FRIST_MS je Kamera-Anfrage (K4).
 var _gsKamWechsel = null;
 var _gsKamFehler = null;            // der letzte Fehler von _gsKamOeffnen
 var GS_KAM_VERSUCHE = 2;
 var GS_KAM_PAUSE_MS = 300;
 var GS_KAM_NACHLAUF_MS = 2000;
+// K4 · So lange darf EINE Kamera-Anfrage eines Objektiv- oder Seitenwechsels offen bleiben. Gesetzt, nicht an
+// einem Geraet gemessen: lang genug fuer ein langsames Telefon und einen Erlaubnis-Dialog des Browsers, kurz
+// genug, dass „Objektiv wird gewechselt …" nicht ohne Ende dasteht.
+var GS_KAM_WECHSEL_FRIST_MS = 8000;
 // Laeuft in DIESER Kamera-Sitzung schon ein Vorgang, der eine Kamera oeffnet?
 function _gsKamBelegt(){
   return !!_gsKamStartLaeuft || !!(_gsKamWechsel && _gsKamWechsel.gen === _gsKamGen);
@@ -35719,23 +35729,39 @@ async function _gsKamErlaubt(){
   if (!fragen || typeof _gsKamFragen !== 'function') return true;
   return !!(await _gsKamFragen());
 }
+// K4 · Die Frist fuer EINE Kamera-Anfrage eines Wechsels dieser Sitzung — EIN Zeitgeber, der nichts zaehlt und
+// die Uhr nicht fragt (v32.61). Antwortet die Anfrage nicht, endet die Kamera-Sitzung wie bei einer Kamera, die
+// von aussen endet: anhalten (die Nummer wechselt) und das Fehlerbild mit „Kamera erneut öffnen". Antwortet sie
+// danach doch noch, ist ihr Vorgang ueberholt — der Uebernehmer schliesst ihren Stream (kein zweiter Track).
+function _gsKamFristAn(gen){
+  return setTimeout(function(){
+    if (gen !== _gsKamGen) return;                 // die Sitzung ist schon zu Ende (verlassen, Hintergrund)
+    var w = _gsKamWechsel;
+    if (w && w.gen === gen) w.abgewartet = true;   // K1: „Kamera erneut öffnen" wartet nicht noch einmal auf ihn
+    _gsKamAnhalten();
+    if (document.hidden || (typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab !== 'scanner')) return;
+    _gsKamFehlerZeigen({ name: 'GsKameraHaengt' }, _gsKamGen);
+  }, GS_KAM_WECHSEL_FRIST_MS);
+}
 // EIN Oeffner fuer Objektiv- und Seitenwechsel. Zwei Versuche (eine eben geschlossene Kamera ist nicht auf jedem
 // Geraet sofort frei); kein zweiter, wenn die Erlaubnis fehlt oder es die Kennung nicht gibt. null = ging nicht auf
-// oder ueberholt; der Grund steht in _gsKamFehler.
+// oder ueberholt; der Grund steht in _gsKamFehler. Jede Anfrage hat ihre EIGENE Frist (_gsKamFristAn).
 async function _gsKamOeffnen(wunsch, gen){
   _gsKamFehler = null;
   for (var v = 0; v < GS_KAM_VERSUCHE; v++) {
     if (gen !== _gsKamGen) return null;
+    var frist = _gsKamFristAn(gen), s = null, fehler = null;
     try {
       // Gefragt wurde schon (_gsKamErlaubt); das Tor an getUserMedia fragt fuer diesen Aufruf nicht noch einmal.
       try { if (typeof gsCamAlwaysAsk === 'function' && gsCamAlwaysAsk()) window._gsKamTorFrei = true; } catch(_){}
-      return await navigator.mediaDevices.getUserMedia({ video: Object.assign({}, wunsch, _gsKamMasse()), audio: false });
-    } catch(e){
-      _gsKamFehler = e;
-      var n = (e && e.name) || '';
-      if (/NotAllowed|PermissionDenied|Security|Overconstrained|NotFound/.test(n)) return null;
-      if (v + 1 < GS_KAM_VERSUCHE) await new Promise(function(r){ setTimeout(r, GS_KAM_PAUSE_MS); });
-    }
+      s = await navigator.mediaDevices.getUserMedia({ video: Object.assign({}, wunsch, _gsKamMasse()), audio: false });
+    } catch(e){ fehler = e || { name: '' }; }
+    clearTimeout(frist);
+    if (!fehler) return s;                         // (nach der Frist: der Aufrufer ist ueberholt und schliesst ihn)
+    _gsKamFehler = fehler;
+    var n = fehler.name || '';
+    if (/NotAllowed|PermissionDenied|Security|Overconstrained|NotFound/.test(n)) return null;
+    if (v + 1 < GS_KAM_VERSUCHE) await new Promise(function(r){ setTimeout(r, GS_KAM_PAUSE_MS); });
   }
   return null;
 }
