@@ -16,9 +16,15 @@
 //   5 · GEGENPROBEN: Mutationen des echten Quelltexts — jede muss mindestens einen Fall rot machen (die mit Kuerzel
 //       genau diese). Eine Mutation, die nicht mehr genau einmal trifft, ist rot: wer die Rechnung aendert, zieht ihre
 //       Gegenprobe nach. Dazu die benannt GLEICHWERTIGEN (bleiben gruen, mit Grund; werden sie rot, ist die Liste
-//       ueberholt). Das ist eine Liste, kein Beweis, dass JEDER Teil der Rechnung eine Gegenprobe hat: gemessen am
-//       22.12.2026 mit einer zweiten, unabhaengig geschriebenen Liste von 44 Mutationen blieben zuerst 20 gruen (neun
-//       mit anderem Verhalten, sieben weitere beim Nachsehen ebenso) — jetzt 4, die vier benannten.
+//       ueberholt — und jede laeuft zusaetzlich durch einen DIFFERENZLAUF ueber Zufallswelten: aendert sie dort eine
+//       Antwort, ist sie rot). Das ist eine Liste, kein Beweis, dass JEDER Teil der Rechnung eine Gegenprobe hat: gemessen
+//       am 22.12.2026 mit einer zweiten, unabhaengig geschriebenen Liste von 44 Mutationen blieben zuerst 20 gruen. Nach
+//       der zweiten Runde (Fundstellen nachgezogen, erneut gefahren): 41 rot, 3 gruen — die drei ersten benannten, im
+//       Differenzlauf ohne Unterschied. Zwoelf eigene dazu: sieben rot, zwei gruen MIT Unterschied im Differenzlauf
+//       (jetzt mit Fall: Y4, Y5), drei ohne (zwei benannt; die dritte verschiebt eine Grenze um eine Millisekunde).
+//   Z · Zufallswelten mit FESTEM Startwert (4711): die Schutzziele als Invarianten — kein Urteil ohne einen Wert, der
+//       eines tragen darf (unabhaengig gerechnet), kein Befehl, keine Uhrzeit von heute nach jetzt.
+//   node scripts/stimme_check.js gleich 20000 → der Differenzlauf der benannt Gleichwertigen mit mehr Welten
 // Die Zeitzone ist gestellt (Europe/Zurich): die Stimme rechnet Kalendertage in Ortszeit.
 //   node scripts/stimme_check.js           → urteilt (Exit 1 bei Rot)
 //   node scripts/stimme_check.js liste     → dazu jede Antwort im Wortlaut
@@ -139,6 +145,22 @@ function zufallsWelt(rnd, J) {
   const p = { id: 'p1', name: 'X', diary, tasks: { water: { active: true, intervalDays: 7, lastDone: new Date(J - pick([1, 6, 7, 8]) * 86400000).toISOString() }, fertilize: { active: rnd() < 0.5, intervalDays: 14, lastDone: new Date(J - pick([1, 13, 14, 20]) * 86400000).toISOString() } } };
   return [p, ger, reg, wer];
 }
+// Der Differenzlauf: dieselben Zufallswelten (fester Startwert) durch ZWEI Fassungen der Rechnung, jede der drei Antworten
+// verglichen (Kern, Saetze, „relativ“). So wird „gleichwertig“ gemessen statt behauptet: eine Mutation, die in keinem Fall
+// rot wird UND hier keinen Unterschied macht, aendert an keiner Antwort dieser Welten etwas. Rueckgabe: Zahl der Welten mit
+// Unterschied und die ersten drei als Text.
+function unterschied(protoA, protoB, n, seed) {
+  const gemerkt = Z.GESAGT; Z.GESAGT = null;
+  const rnd = zufall(seed), aus = { n: 0, bsp: [] };
+  for (let i = 0; i < n; i++) {
+    const J = Z_JETZTE[Math.floor(rnd() * Z_JETZTE.length)], w = zufallsWelt(rnd, J);
+    let a, b; try { a = weltFall(protoA, J, () => w); } catch (e) { a = { wirft: e.message }; } try { b = weltFall(protoB, J, () => w); } catch (e) { b = { wirft: e.message }; }
+    const fr = (a.wirft || b.wirft) ? (a.wirft === b.wirft ? null : 'wirft') : ['wie', 'wasser', 'licht'].find((f) => a[f].kern !== b[f].kern || a[f].t !== b[f].t || a[f].rel !== b[f].rel);
+    if (fr) { aus.n++; if (aus.bsp.length < 3) aus.bsp.push('Welt ' + i + ' · ' + fr + (fr === 'wirft' ? ' ' + a.wirft + ' / ' + b.wirft : ' :: ECHT [' + a[fr].kern + '] ' + a[fr].t.slice(0, 260) + ' :: MUTIERT [' + b[fr].kern + '] ' + b[fr].t.slice(0, 260) + ' :: ' + JSON.stringify({ jetzt: new Date(J).toISOString(), ger: w[1], reg: w[2], wer: w[3].slice(0, 10), diary: w[0].diary }).slice(0, 900))); }
+  }
+  Z.GESAGT = gemerkt;
+  return aus;
+}
 // UNABHAENGIG von der Stimme gerechnet (eigene Zeilen, keine Funktion der App): welche Messreihen (Geraet, Messgroesse)
 // haben einen Wert, der ein Urteil tragen DARF? Der zeitlich letzte plausible Wert ist von heute, seine Zeit liegt nicht
 // nach jetzt (Toleranz 5 Minuten), er ist eine Zahl, das Geraet ist weder verloren noch pausiert noch laenger als drei
@@ -165,6 +187,22 @@ function zFaehig(J, ger, reg, wer) {
 // Was ein URTEIL ist (Schutzziel 1): jeder Satz, der sagt, wo ein Wert VON HEUTE zur Regel steht.
 const Z_URTEIL = /Nach deiner Regel|lieg(t|en) im Rahmen|Im Rahmen deiner Regeln lieg|Von heute lieg|von heute lieg|In den letzten 24 Stunden lag jeder|Giessen steht heute|Der letzte Lichtwert liegt unter|Über deiner Obergrenze liegt der/;
 const Z_ROLLE = { wasser: 'soil_moisture', licht: 'light' };
+// Schutzziel 2, ebenfalls UNABHAENGIG gerechnet — ueber ALLE Geraete der Pflanze:
+// zLichtGegen: spricht ein brauchbarer Lichtwert gegen „In den letzten 24 Stunden lag jeder Lichtwert unter deiner Untergrenze“?
+// (ein Wert der letzten 24 Stunden, der nicht unter JEDER lesbaren Untergrenze seines Geraets liegt, oder an dessen Geraet gar
+// keine lesbare Untergrenze haengt; und jeder Wert, dessen Zeit nach jetzt liegt oder nicht lesbar ist — er koennte von heute sein)
+function zLichtGegen(J, reg, wer) {
+  return wer.some((m) => {
+    if (m.metric !== 'light' || m.quality !== 2 || typeof m.wert !== 'number' || !isFinite(m.wert)) return false;
+    const t = zMs(m.ts);
+    if (!isFinite(t) || t > J + Z_TOLERANZ) return true;
+    if (J - t > 24 * 3600000) return false;
+    const unten = reg.filter((r) => r.geraet_id === m.geraet_id && r.metric === 'light' && r.enabled !== false && r.op === 'below' && zGrenzeOk(r.threshold));
+    return !unten.length || unten.some((r) => m.wert >= Number(r.threshold));
+  });
+}
+// zHeuteDa: hat IRGENDEIN Geraet einen Wert dieser Messgroesse von heute (Kalendertag, nicht nach jetzt) — auch einen unbrauchbaren?
+const zHeuteDa = (J, wer, metric) => wer.some((m) => { if (m.metric !== metric) return false; const t = zMs(m.ts); return isFinite(t) && t <= J + Z_TOLERANZ && zTag(t) === zTag(J); });
 
 // ── Teil 1 · alle Faelle gegen EINE Fassung der Stimme (die echte, oder eine Mutation davon) ─────────────────
 function lauf(proto, zeig, nz) {
@@ -431,6 +469,23 @@ function lauf(proto, zeig, nz) {
     f = fall('W9', MITTAG, () => [P(), [A(), Bg()], [R({ geraet_id: 'g1', metric: 'soil_moisture', threshold: ' ' })], [M('soil_moisture', 8, 30, 'g1'), M('soil_moisture', 40, 20, 'g2')]]);
     p('W9 Geraet A: Grenze nicht lesbar · Geraet B: Wert von heute ohne Regel — die Antwort „deine Regel dazu lässt sich nicht prüfen“ nennt auch den Wert von B', f.wasser.kern === 'unklar' && hat(f.wasser, 'nicht lesbar (heute 11:30, von Hand, „A“)') && hat(f.wasser, 'Bodenfeuchte: 40 % – dazu hast du keine Regel gesetzt (heute 11:40, von Hand, „B“).'));
   }
+  // ── (Y) R4 · „Zeit spaeter am selben Tag“ am Tagesgang (Hoechstwert, Deckung) und was die Rechnung bei gleicher Zeit liest ──
+  f = fall('Y1', MITTAG, () => [P(), [G()], [R({ metric: 'light', threshold: 500 })], [M('light', 5, 10), M('light', 9000, -60), M('light', 5, -120)]]);
+  p('Y1 Handmessung, zwei Lichtwerte mit Zeit SPAETER HEUTE (13:00 hell, 14:00 dunkel): kein Urteil, kein Hoechstwert, kein „Der letzte Lichtwert liegt unter“ — die Zeile nennt das Datum und sagt, dass die Zeit nicht stimmen kann', f.licht.kern === 'alt' && !Z_URTEIL.test(f.licht.t) && !Z_URTEIL.test(f.wie.t) && !hat(f.licht, 'Höchster Wert') && !hat(f.wie, 'Höchster Wert') && hat(f.licht, 'Zeit, die nicht stimmen kann (am 22.12.2026 um 14:00)') && !hat(f.licht, 'heute 1'));
+  f = fall('Y1b', MITTAG, () => [P(), [S()], [R({ metric: 'light', threshold: 500 })], [M('light', 5, 40), M('light', 5, 25), M('light', 5, -5), M('light', 5, -20)]]);
+  p('Y1b Sensor (15 Min), dessen Uhr 20 Minuten vorgeht: kein Urteil und kein Tagesgang aus den Werten mit Zeit nach jetzt', f.licht.kern === 'alt' && !Z_URTEIL.test(f.licht.t) && !Z_URTEIL.test(f.wie.t) && !hat(f.wie, 'Höchster Wert') && hat(f.licht, 'am 22.12.2026 um 12:20'));
+  f = fall('Y2', MITTAG, () => [P(), [S({ capabilities: { metrics: [], interval_s: 3600 } })], [R({ metric: 'light', threshold: 500 })], Array.from({ length: 8 }, (_, i) => M('light', 5, 23 * 60 - i * 150)).concat([M('light', 5, -30)])]);
+  p('Y2 Sensor (1 h): acht dunkle Werte bis vor fuenfeinhalb Stunden, dann einer mit Zeit in 30 Minuten: kein „In den letzten 24 Stunden lag jeder Lichtwert …“, kein Hoechstwert, kein Urteil', f.licht.kern === 'alt' && !Z_URTEIL.test(f.licht.t) && !Z_URTEIL.test(f.wie.t) && !hat(f.licht, 'Höchster Wert') && !hat(f.wie, 'Höchster Wert'));
+  f = fall('Y3', MITTAG, () => [P(), [G()], [R({ metric: 'light', threshold: 500 })], [1, 2, 3, 4, 5, 6, 7].map((i) => M('light', 5, i * 60))]);
+  p('Y3 Geraet OHNE Meldeabstand, sieben dunkle Werte ueber sieben Stunden: kein Tagesurteil (ohne Meldeabstand weiss niemand, was dazwischen fehlt)', f.licht.kern === 'einzeln' && !hat(f.licht, 'jeder Lichtwert') && !hat(f.wie, 'Höchster Wert'));
+  f = fall('Y3b', MITTAG, () => [P(), [S({ capabilities: { metrics: [], interval_s: '900' } })], [R({ metric: 'light', threshold: 500 })], Array.from({ length: 97 }, (_, i) => M('light', 5, i * 15))]);
+  p('Y3b Meldeabstand als TEXT („900“) ist keiner: 97 dunkle Werte tragen kein Tagesurteil', f.licht.kern === 'einzeln' && !hat(f.licht, 'jeder Lichtwert') && !hat(f.wie, 'Höchster Wert'));
+  f = fall('Y4', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, 30), M('soil_moisture', 55, 30)]]);
+  p('Y4 zwei Werte mit DERSELBEN Zeit (10 %, dann 55 % eingetragen): es gilt der zuletzt eingetragene, wie in der Regelpruefung — „Nach deiner Regel nicht“, 55 %', f.wasser.kern === 'nein' && hat(f.wasser, 'Bodenfeuchte: 55 %') && !hat(f.wasser, '10 %'));
+  f = fall('Y5', MITTAG, () => [P(), [G({ id: 'g1', name: 'A' }), G({ id: 'g2', name: 'B' })], [R({ geraet_id: 'g2', metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 8, -60, 'g1'), M('soil_moisture', 55, 4 * TAG, 'g2')]]);
+  p('Y5 Geraet A (ohne Regel) hat nur einen Wert mit Zeit SPAETER HEUTE · Geraet B einen alten mit Regel: ein Wert nach jetzt ist kein Wert „von heute“ — es bleibt bei „von heute habe ich keinen Feuchtewert.“', f.wasser.kern === 'alt' && hat(f.wasser, 'Das weiss ich nicht: von heute habe ich keinen Feuchtewert.') && !Z_URTEIL.test(f.wasser.t));
+  f = fall('Y5b', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, -60)]]);
+  p('Y5b EIN Geraet mit Regel, der einzige Wert traegt eine Zeit spaeter heute: im Stand „Ich habe keinen aktuellen Messwert mit Regel.“ — nicht „…, den ich an einer Regel messen kann“ (von heute bis jetzt ist keiner da)', f.wie.kern === 'alt' && hat(f.wie, 'Ich habe keinen aktuellen Messwert mit Regel. Wie es mir jetzt geht, weiss ich nicht.') && hat(f.wie, 'am 22.12.2026 um 13:00'));
   // ── (C) Licht bei Nacht, Obergrenze nach dem Giessen ──
   f = fall('C1', NACHT, () => [P(), [S()], [R({ metric: 'light', threshold: 2000 })], reihe(96, 15, (i) => (i >= 40 && i <= 60) ? 5200 : 0, 'light')]);
   p('C1 Nacht, tagsueber hell genug: nie „ausserhalb deiner Regeln“, das Tageshoch steht da', f.wie.kern === 'letzter_dunkler' && f.licht.kern === 'letzter_dunkler' && hat(f.licht, 'Höchster Wert: 5200 lux') && hat(f.wie, 'Höchster Wert: 5200 lux') && !hat(f.wie, 'ausserhalb deiner Regeln'));
@@ -676,11 +731,12 @@ function lauf(proto, zeig, nz) {
   }
   // ── (Z) Zufallswelten mit festem Startwert: die Schutzziele als Invarianten (im Kleinen) ──
   // Z1 = Schutzziel 1: kein Urteil ohne einen Wert, der eines tragen darf (zFaehig, unabhaengig gerechnet).
+  // Z2 = Schutzziel 2: „jeder Lichtwert“ und „von heute habe ich keinen Feuchtewert/Lichtwert.“ nur, wenn es ueber ALLE Geraete stimmt.
   // Z3 = Schutzziel 3: kein Befehl, kein „gerade“, kein „im Moment“ — und nichts Kaputtes im Satz.
   // Z4: keine Antwort nennt „heute HH:MM“ fuer eine Zeit, die mehr als die Toleranz nach jetzt liegt.
   {
     const gemerkt = Z.GESAGT; Z.GESAGT = null;   // was nur eine Zufallswelt sagt, zaehlt in Teil 2 NICHT als „in einem Fall gesagt“
-    const rnd = zufall(4711), bruch = { z0: [], z1: [], z3: [], z4: [] }, merk = (k, i, fr, o, w) => { if (bruch[k].length < 3) bruch[k].push('Welt ' + i + ' · ' + fr + (o ? ' [' + o.kern + '] ' + o.t.slice(0, 300) + ' :: ' + JSON.stringify({ ger: w[1], reg: w[2], wer: w[3].slice(0, 12), diary: w[0].diary }).slice(0, 900) : '')); else bruch[k].push(''); };
+    const rnd = zufall(4711), bruch = { z0: [], z1: [], z2: [], z3: [], z4: [] }, merk = (k, i, fr, o, w) => { if (bruch[k].length < 3) bruch[k].push('Welt ' + i + ' · ' + fr + (o ? ' [' + o.kern + '] ' + o.t.slice(0, 300) + ' :: ' + JSON.stringify({ ger: w[1], reg: w[2], wer: w[3].slice(0, 12), diary: w[0].diary }).slice(0, 900) : '')); else bruch[k].push(''); };
     for (let i = 0; i < (nz || 300); i++) {
       const J = Z_JETZTE[Math.floor(rnd() * Z_JETZTE.length)], w = zufallsWelt(rnd, J);
       let o; try { o = weltFall(proto, J, () => w); } catch (e) { merk('z0', i, 'WIRFT ' + e.message, null, w); continue; }
@@ -689,6 +745,9 @@ function lauf(proto, zeig, nz) {
       ['wie', 'wasser', 'licht'].forEach((fr) => {
         const t = o[fr].t;
         if (Z_URTEIL.test(t) && !fa.some((x) => !Z_ROLLE[fr] || x.m === Z_ROLLE[fr])) merk('z1', i, fr, o[fr], w);
+        if (/lag jeder Lichtwert unter deiner Untergrenze/.test(t) && zLichtGegen(J, w[2], w[3])) merk('z2', i, fr + ' (jeder Lichtwert)', o[fr], w);
+        if (/von heute habe ich keinen Feuchtewert\./.test(t) && zHeuteDa(J, w[3], 'soil_moisture')) merk('z2', i, fr + ' (keinen Feuchtewert)', o[fr], w);
+        if (/von heute habe ich keinen Lichtwert\./.test(t) && zHeuteDa(J, w[3], 'light')) merk('z2', i, fr + ' (keinen Lichtwert)', o[fr], w);
         if (/\bBitte\b|giess mich|[Ss]tell mich|\b[Gg]erade\b|[Ii]m Moment|undefined|NaN|\[object|\bnull\b/.test(t)) merk('z3', i, fr, o[fr], w);
         const re = /\(heute (\d\d):(\d\d)/g; let m;
         // (nicht in der Nacht einer Zeitumstellung: dort kommt dieselbe Uhrzeit zweimal vor bzw. gar nicht, und eine Uhrzeit sagt nicht, was frueher war)
@@ -699,6 +758,7 @@ function lauf(proto, zeig, nz) {
     if (zeig || process.argv[2] === 'zufall') Object.keys(bruch).forEach((k) => bruch[k].filter(Boolean).forEach((x) => console.log('   ' + k + ' · ' + x)));
     p('Z0 Zufallswelten (fester Startwert): keine Antwort wirft', !bruch.z0.length);
     p('Z1 Zufallswelten: KEIN Urteil („Nach deiner Regel …“, „… im Rahmen“, „von heute liegt …“, „jeder Lichtwert …“) ohne einen Wert von heute, dessen Zeit nicht nach jetzt liegt, an einem Geraet, das meldet (Schutzziel 1)', !bruch.z1.length);
+    p('Z2 Zufallswelten: „jeder Lichtwert“ und „von heute habe ich keinen Feuchtewert/Lichtwert.“ stehen nur da, wenn es ueber ALLE Geraete der Pflanze stimmt — unabhaengig nachgezaehlt (Schutzziel 2)', !bruch.z2.length);
     p('Z3 Zufallswelten: kein Befehl, kein „gerade“, kein „im Moment“, kein „NaN“ / „undefined“ / „null“ (Schutzziel 3)', !bruch.z3.length);
     p('Z4 Zufallswelten: keine Messzeile sagt „heute HH:MM“ fuer eine Zeit, die noch nicht war', !bruch.z4.length);
   }
@@ -837,12 +897,14 @@ const M_ = [
   ['R3: „nach dem Giessen“ uebergeht einen Wert ohne lesbare Zeit', "b.roh && !(_gsStimmeMs(b.roh.ts) < gegossen); });", "b.roh && _gsStimmeMs(b.roh.ts) >= gegossen; });", ['W7c']],
   ['R3: jede Messgroesse gilt als Feuchtewert nach dem Giessen', "return b.rolle === 'wasser' && b.roh && !(", "return b.roh && !(", ['W7d']],
   ['R3: gegossen — was heute sonst gemessen wurde, faellt weg', "zeilen(geg, 99); altSaetze(so); zeilen(so, 99); }", "zeilen(geg, 99); }", ['W7', 'W7b']],
-  ['R3: der Kopfsatz sagt „keinen Feuchtewert“ / „keinen Lichtwert“, obwohl heute einer da ist (Stand vor R3)', "var mehr = so.length > 0 || (nurDat && alt.some(function (b) { return b.nHeute > 0; }));", "var mehr = false;", ['W1', 'W1c', 'W2', 'W3', 'W5', 'W5b']],
+  ['R3: der Kopfsatz sagt „keinen Feuchtewert“ / „keinen Lichtwert“, obwohl heute einer da ist (Stand vor R3)', "var mehr = so.length > 0 || (nurDat && alt.some(function (b) { return b.nHeute > 0; }));", "var mehr = false;", ['W1', 'W1c', 'W2', 'W3', 'W5', 'W5b', 'Z2']],
   ['R3: der ehrliche Kopfsatz nur bei datierten Werten (nicht bei „keinen aktuellen“)', "var mehr = so.length > 0 || (nurDat", "var mehr = (nurDat && so.length > 0) || (nurDat", ['W3', 'W5b']],
   ['R3: ein unbrauchbarer Wert von heute an der datierten Reihe selbst zaehlt nicht', " || (nurDat && alt.some(function (b) { return b.nHeute > 0; }));", ";", ['W1c']],
   ['R3: der ehrliche Kopfsatz immer (auch wenn heute nichts gemessen wurde)', "var mehr = so.length > 0 || (nurDat && alt.some(function (b) { return b.nHeute > 0; }));", "var mehr = true;", ['W1b', 'C16']],
   ['R3: alt — was heute sonst gemessen wurde, faellt weg (Stand vor R3)', "zeilen(aussenZuerst(alt), 99); zeilen(so, 99);", "zeilen(aussenZuerst(alt), 99);", ['W1', 'W2', 'W3', 'W5']],
   ['R3: „heute gemessen“ zaehlt auch die Werte von gestern und davor', "    if (_gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.nHeute++;", "    if (_gsStimmeBisJetzt(t, jetzt)) o.nHeute++;", ['W1b']],
+  ['R4: „heute gemessen“ zaehlt auch einen Wert mit Zeit spaeter am selben Tag', "    if (_gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.nHeute++;", "    if (_gsKalTag(new Date(t)) === heute) o.nHeute++;", ['Y5']],
+  ['R4: bei gleicher Zeit gilt der ZUERST eingetragene Wert (die Regelpruefung liest den zuletzt eingetragenen)', "return x < y ? -1 : x > y ? 1 : a.i - b.i; });", "return x < y ? -1 : x > y ? 1 : b.i - a.i; });", ['Y4']],
   ['R3: „heute gemessen“ zaehlt nur brauchbare Werte', "    if (_gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.nHeute++;", "    if (m.quality === 2 && _gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.nHeute++;", ['W1c']],
   ['R3: nicht pruefbar — was heute sonst gemessen wurde, faellt weg', "zeilen(unkl, 99); altSaetze(so); zeilen(so, 99); }", "zeilen(unkl, 99); }", ['W9']],
   ['R3: „du hast keine Regel dazu gesetzt“, obwohl an einem anderen Geraet eine haengt (Stand vor R3)', "s.push(regelDa ? (frage === 'wasser' ?", "s.push(false ? (frage === 'wasser' ?", ['W6', 'W6b']],
@@ -895,7 +957,7 @@ const M_ = [
   ['R1: „seit dem Giessen“ zaehlt nur das EIGENE Geraet (Stand vor R1)', "ger.forEach(function (g2) { gsMesswerte(g2.id, z.metric).forEach(", "[g].forEach(function (g2) { gsMesswerte(g2.id, z.metric).forEach(", ['C6e', 'C6f']],
   ['R1: „seit dem Giessen“ uebergeht einen Wert ohne lesbare Zeit', "if (m && m.quality === 2 && !(_gsStimmeMs(m.ts) < gegossen)) seither.push(m);", "if (m && m.quality === 2 && _gsStimmeMs(m.ts) >= gegossen) seither.push(m);", ['C6f']],
   ['R1: „seit dem Giessen“ auch an einem Wert von VOR dem Giessen (bis R1 als gleichwertig gefuehrt — mit zwei Geraeten ist es das nicht)', "b.art === 'aussen' && gegossen && gegossen <= tw) {", "b.art === 'aussen' && gegossen) {", ['C6d']],
-  ['R1: der Kopfsatz „jeder Lichtwert“ ohne Blick auf die anderen Lichtwerte der Pflanze (Stand vor R1)', "else if (dunkel.length && !_gsStimmeTagGegen(R)) {", "else if (dunkel.length) {", ['C21', 'C21b', 'C21c', 'C21d', 'C21g', 'C21h']],
+  ['R1: der Kopfsatz „jeder Lichtwert“ ohne Blick auf die anderen Lichtwerte der Pflanze (Stand vor R1)', "else if (dunkel.length && !_gsStimmeTagGegen(R)) {", "else if (dunkel.length) {", ['C21', 'C21b', 'C21c', 'C21d', 'C21g', 'C21h', 'Z2']],
   ['R1: ein Geraet OHNE Untergrenze spricht nicht gegen „jeder Lichtwert unter deiner Untergrenze“', "return !unten.length || unten.some(", "return unten.some(", ['C21b']],
   ['R1: die Untergrenze eines ANDEREN Geraets gilt fuer jede Reihe', "return c.g === b.g && c.k.key === b.k.key && c.op === 'below'", "return c.k.key === b.k.key && c.op === 'below'", ['C21b']],
   ['R1: eine Zeit, die nicht stimmen kann, spricht nicht dagegen', "    if (b.w && b.zeit === 'uhr') return true;\n", "", ['C21c']],
@@ -956,12 +1018,22 @@ const M_ = [
   ['ein Satz zur Essbarkeit', "_gsSatz('Dazu kann ich nichts sagen.')", "_gsSatz('Ob ich essbar bin, kann ich nicht sagen.')", ['E6']],
   ['fester Messgroessen-Vergleich', "function _gsStimmeAlt(b) {", "function _gsStimmeAlt(b) { if (b.k && b.k.key === 'battery') return false;", ['E7']],
 ];
-// [Name mit Grund, Fundstelle (genau einmal), Ersatz] — vier Bedingungen, die ein anderer Teil der Rechnung schon erzwingt.
-// Gemessen am 22.12.2026 mit je 4000 Zufallswelten (echte gegen mutierte Rechnung, jede Antwort verglichen): kein Unterschied.
+// [Name mit Grund, Fundstelle (genau einmal), Ersatz] — Bedingungen, die ein anderer Teil der Rechnung schon erzwingt.
+// „Gleichwertig“ ist hier dreifach belegt, und zwei davon misst JEDER Lauf: (1) kein Fall wird rot — auch nicht die Faelle
+// Y1–Y3b, die es fuer genau diese Bedingungen gibt (Zeit spaeter am selben Tag, kein Meldeabstand); (2) der Differenzlauf
+// (unterschied): in Z_GLEICH Zufallswelten mit festem Startwert — Zeiten nach jetzt, zwei und drei Geraete, gemischte
+// Schreibweisen der Zeit — aendert die Mutation keine einzige Antwort; (3) der Grund, der im Namen steht.
+// Einmal gemessen am 22.12.2026 mit je 20'000 Welten (node scripts/stimme_check.js gleich 20000): 0 Unterschiede je Eintrag.
+// Die zweite Runde der Gegenpruefung hatte drei der vier Eintraege von damals widerlegt (Zeit spaeter am selben Tag,
+// gemischte Zeitformate). Der Grund steht seither im Bau: eine Zeit nach jetzt macht die ganze Reihe zu „uhr“ (R2), und
+// „seit dem Giessen“ ist mit einem Fall (C6d) in die Gegenproben gewandert. Ein Zufallslauf ist ein Beleg, kein Beweis.
+const Z_GLEICH = 1500, GLEICH_N = process.argv[2] === 'gleich' ? Number(process.argv[3]) || 20000 : Z_GLEICH;
 const GLEICHWERTIG = [
-  ['Tageshoch zaehlt auch Werte mit Zeit in der Zukunft — gleichwertig, weil die Stimme nach der Zeit ordnet: gibt es einen Zukunftswert, IST er der letzte plausible, seine Zeit-Klasse ist „uhr“, und der Tagesgang wird fuer ihn nie gefragt', "jetzt - t <= GS_STIMME_TAG_MS && _gsStimmeBisJetzt(t, jetzt)) {", "jetzt - t <= GS_STIMME_TAG_MS) {"],
-  ['Deckung ohne „bis jetzt gemeldet“ — gleichwertig, weil der Tagesgang nur fuer einen Wert von heute gefragt wird, und der ist bei einem Geraet mit Meldeabstand hoechstens drei Abstaende alt (T2): das ist dieselbe Bedingung', " && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000 && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);", " && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);"],
-  ['Deckung ohne „hat ein Meldeintervall“ — gleichwertig, weil ohne Meldeintervall schon der erste Wert als Luecke zaehlt', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && ", "o.gedeckt = !!(o.n24 >= GS_STIMME_TAG_WERTE_MIN && "],
+  ['Tageshoch zaehlt auch Werte mit Zeit nach jetzt — gleichwertig, weil die Reihe nach der ZEIT geordnet ist: hat sie einen brauchbaren Wert nach jetzt, ist ihr letzter brauchbarer ebenfalls nach jetzt (oder ohne lesbare Zeit), ihre Zeit-Klasse ist „uhr“ (vor jedem Geraetestatus), und Hoechstwert, Zahl und Deckung werden nur fuer eine Reihe von „heute“ gelesen; fuer „jeder Lichtwert“ spricht eine „uhr“-Reihe schon als solche dagegen (Faelle Y1, Y1b, C21c)', "jetzt - t <= GS_STIMME_TAG_MS && _gsStimmeBisJetzt(t, jetzt)) {", "jetzt - t <= GS_STIMME_TAG_MS) {"],
+  ['Deckung ohne „bis jetzt gemeldet“ — gleichwertig, weil die Deckung nur fuer eine Reihe gelesen wird, deren letzter brauchbarer Wert eine Zahl von heute ist: er ist dann der letzte gezaehlte, und bei einem Geraet mit Meldeabstand ist er hoechstens drei Abstaende alt (T2, sonst waere die Reihe „still“) — dieselbe Bedingung (Fall Y2: mit einem Wert nach jetzt ist die Reihe „uhr“)', " && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000 && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);", " && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);"],
+  ['Deckung ohne „hat ein Meldeintervall“ — gleichwertig, weil ohne Meldeintervall schon der erste gezaehlte Wert als Luecke zaehlt (!iv setzt luecke), und ohne gezaehlten Wert die Mindestzahl fehlt (Faelle Y3, Y3b)', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && ", "o.gedeckt = !!(o.n24 >= GS_STIMME_TAG_WERTE_MIN && "],
+  ['Die Werte von heute fuer „Alle Messwerte von heute“ zaehlen auch einen Wert nach jetzt — gleichwertig aus demselben Grund wie beim Tageshoch: die Zahl wird nur fuer eine Reihe von „heute“ gelesen, und eine Reihe mit einem brauchbaren Wert nach jetzt ist „uhr“', "isFinite(m.wert) && _gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.heute.push(m.wert);", "isFinite(m.wert) && _gsKalTag(new Date(t)) === heute) o.heute.push(m.wert);"],
+  ['Der Satz, warum ein Wert alt ist, rechnet seine Zeit vorab statt erst beim Nennen — gleichwertig fuer „relativ“ (R6), weil jeder Befund, fuer den der Satz gefragt wird, mit seiner Zeile dasteht: dieselbe Zeit wird ohnehin ausgegeben', "  var wo = (b.g && b.g.name) || '?';\n  if (b.abrufAlt)", "  var wo = (b.g && b.g.name) || '?', wannVorab = b.w ? _gsStimmeWann(b.w.ts) : '';\n  if (b.abrufAlt)"],
 ];
 if (basis.rot.length) console.log('Teil 5 · Gegenproben: uebersprungen — die Faelle sind schon ohne Mutation rot');
 else {
@@ -986,7 +1058,10 @@ else {
     const treffer = PROTO.split(a).length - 1;
     if (treffer !== 1) { ungleich++; rot++; console.log('!! gleichwertige Mutation trifft den Quelltext nicht genau einmal (' + treffer + '): ' + name); continue; }
     let r; try { r = lauf(PROTO.replace(a, b), false); } catch (e) { r = { rot: ['(Syntax) ' + e.message] }; }
-    if (r.rot.length) { ungleich++; rot++; console.log('!! als gleichwertig gefuehrt, macht aber ' + r.rot.map((x) => x.split(' ')[0]).join(', ') + ' rot — gehoert in die Gegenproben: ' + name); }
+    if (r.rot.length) { ungleich++; rot++; console.log('!! als gleichwertig gefuehrt, macht aber ' + r.rot.map((x) => x.split(' ')[0]).join(', ') + ' rot — gehoert in die Gegenproben: ' + name); continue; }
+    // … und der Differenzlauf: in Z_GLEICH Zufallswelten (anderer Startwert als die Invarianten) keine einzige andere Antwort.
+    const d = unterschied(PROTO, PROTO.replace(a, b), GLEICH_N, 20261222);
+    if (d.n) { ungleich++; rot++; console.log('!! als gleichwertig gefuehrt, aendert aber in ' + d.n + ' von ' + GLEICH_N + ' Zufallswelten eine Antwort — gehoert mit einem Fall in die Gegenproben: ' + name); d.bsp.forEach((x) => console.log('   ' + x)); }
     else gruen++;
   }
   console.log('Teil 5 · benannt gleichwertig (bleiben gruen, mit Grund): ' + GLEICHWERTIG.length + ' · davon nicht mehr gleichwertig: ' + ungleich);
