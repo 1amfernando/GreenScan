@@ -2257,3 +2257,14 @@ dessen Schnell-Kette und werden angenommen; das Feld `rolle` wird ignoriert. Gel
 **Bevor du es ausreichst:** ein echter Haiku-Aufruf durch das KI-Tor (`kiTor`) ist NICHT gemessen. Seit dem
 17.11. gab es keinen erfolgreichen Aufruf durch das Tor (Hauptfunktionen, lesend). Erst messen, dann ausliefern.
 Reihenfolge wie immer: Migration zuerst, Function danach (§30).
+
+## 34 · Pflanzen-Stimme (#376): eine Frage an dich, ein Vorschlag ohne dein Ja
+
+**Die Frage** (`brett:2026-12-22-887c9731`): Hängen zwei Geräte mit derselben Messgrösse an einer Pflanze und nur
+eines hat einen Wert von heute, dann nennt die Antwort auf „Brauchst du Wasser?“ den älteren Wert des zweiten Geräts
+nicht mit (gemessen am 22.12.2026; der Stand „Wie geht es dir?“ nennt beide). Gebaut ist die kurze Fassung. Soll der
+ältere Wert in der Schnellfrage als datierte Zeile ohne Urteil dazu?
+
+**Der Vorschlag** (`brett:2026-12-22-4c1273ca`, nicht gebaut): eine Benachrichtigung der Pflanzen-Stimme — der Satz der
+Pflanze als Titel, darunter Name und Messwert, bei mehreren Pflanzen EINE gebündelte Meldung; nie ohne Wert von heute,
+nie ein Befehl. Er stammt von der zweiten Koordinations-Sitzung und wartet auf dein Ja oder Nein.
