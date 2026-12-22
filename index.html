@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.114.20261221">
+<meta name="app-version" content="33.122.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -1263,7 +1263,7 @@ details > summary::marker { content: ''; }
 #gs-task-note:active{transform:rotate(-1.5deg) scale(.94);}
 /* v32.49: Platz fuer den Zettel — nur solange er da ist (gsRenderTaskNote setzt die Klasse) */
 body.gs-zettel-da #screen-favs .plant-card-head{padding-right:56px;}
-body.gs-zettel-da #screen-favs .plant-card-expand{padding-right:50px;}   /* v33.111: das Pflanzenprofil traegt rechts ✓ und ⏰ — dieselbe Luft wie der Kartenkopf, gemessen bei 412 px */
+body.gs-zettel-da #screen-favs .plant-card-expand{padding-right:50px;}   /* v33.122: das Pflanzenprofil traegt rechts ✓ und ⏰ — dieselbe Luft wie der Kartenkopf, gemessen bei 412 px */
 body.gs-zettel-da #screen-favs .due-card{padding-right:44px;}   /* v32.50: bei 3 und 8 faelligen Aufgaben lag der Zettel auf den ⏰-Knoepfen der Faellig-Liste (19–40 % verdeckt). 44 px, nicht 56 wie am Kartenkopf: der Zettel beginnt bei x=367, der Knopf endet dann bei 352 — und die Aufgabenzeile behaelt 12 px mehr Text */
 #gs-task-note.gs-note-open{box-shadow:var(--elev-1);}
 body.dark #gs-task-note{background:linear-gradient(160deg,#4a4224,#3a331b);color:#f5e6a8;}
@@ -3746,7 +3746,7 @@ window._gsArtenFehlstart = function () {
   </div>
 </div>
 
-<!-- v33.110: Hier stand die Aufgabenliste („📋 Aufgaben (N)" mit Kalender, Verlauf
+<!-- v33.121: Hier stand die Aufgabenliste („📋 Aufgaben (N)" mit Kalender, Verlauf
      und „Alle erledigt"). Sie hat einen eigenen Ort bekommen: „Heute"
      (gsHeuteOeffnen), gruppiert nach überfällig · heute · diese Woche. Der Reiter
      Wohnung zeigt Pflanzen, Suche und Zustand; die Kachel „Heute fällig" oben
@@ -9852,7 +9852,7 @@ function gsNewPlantCard(p) {
     '</div>' +
     // Aufgaben-Schnellleiste
     (taskBtns ? '<div class="plant-task-bar">' + taskBtns + '</div>' : '') +
-    // Expandierter Bereich — v33.111: das Pflanzenprofil in fünf Abschnitten
+    // Expandierter Bereich — v33.122: das Pflanzenprofil in fünf Abschnitten
     // (Pflege · Verlauf · Standort · Notizen · Fotos). Nur Anzeige und Bedienung: es
     // liest dieselben Felder wie vorher (p.water/sun/added/tasks/diary/notes/photo) und
     // schreibt nur über die vorhandenen Wege (gsQuickDone, gsSnoozeTask, editPlant …).
@@ -9862,7 +9862,7 @@ function gsNewPlantCard(p) {
   '</div>';
 }
 
-// v33.111 · PFLANZENPROFIL (Scheibe A) ─────────────────────────────────────────
+// v33.122 · PFLANZENPROFIL (Scheibe A) ─────────────────────────────────────────
 // Welche Karte offen ist und welcher Abschnitt gezeigt wird, merkt sich nur der
 // Arbeitsspeicher: nach dem Abhaken zeichnet renderMyPlants die Liste neu, und die
 // Karte blieb bis hierher nicht offen — man landete wieder in der zugeklappten Liste.
@@ -10737,9 +10737,9 @@ function _gsDoneAllDueAusfuehren(faellig) {
   setTimeout(renderMyPlants, 300);
 }
 
-// v33.110: hier stand gsShowAllDue (scrollte zur Liste im Reiter Wohnung). Die Kachel ruft jetzt gsHeuteOeffnen.
+// v33.121: hier stand gsShowAllDue (scrollte zur Liste im Reiter Wohnung). Die Kachel ruft jetzt gsHeuteOeffnen.
 
-// ═══ v33.110 · „HEUTE" — die Aufgaben an EINEM Ort ═══════════════════════════
+// ═══ v33.121 · „HEUTE" — die Aufgaben an EINEM Ort ═══════════════════════════
 // Bis hierher stand die Aufgabenliste („📋 Aufgaben (52)") im Reiter Wohnung von
 // „Meine Pflanzen" — mit Garten-Pflanzungen darin, drei Tage weit gezählt, während
 // die Kachel darüber „33 heute fällig" sagte. Jetzt hat sie ihren eigenen Ort,
@@ -43189,9 +43189,9 @@ function renderMyPlants() {
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
   try { _gsRefreshPushSubState(); } catch(_){}
 
-  // v30.76/v32.47: Zahlen über BEIDE Listen. v33.110: aus gsGetDueTasks (der einen
+  // v30.76/v32.47: Zahlen über BEIDE Listen. v33.121: aus gsGetDueTasks (der einen
   // Rechnung, d <= 2) statt aus einer eigenen Schleife mit getDaysUntilDue — die
-  // Aufgabenliste selbst steht seit v33.110 in „Heute" (gsHeuteOeffnen).
+  // Aufgabenliste selbst steht seit v33.121 in „Heute" (gsHeuteOeffnen).
   var _alleMitAufgaben = [];
   try { if (typeof myPlants !== 'undefined' && Array.isArray(myPlants)) _alleMitAufgaben = _alleMitAufgaben.concat(myPlants); } catch(_){}
   try { if (typeof plantings !== 'undefined' && Array.isArray(plantings)) _alleMitAufgaben = _alleMitAufgaben.concat(plantings); } catch(_){}
@@ -43217,7 +43217,7 @@ function renderMyPlants() {
   // DEMSELBEN Bildschirm 9 zeigte. Dieselbe Klasse wie v32.85 (Startkarte)
   // und v32.70 (Menue-Zahlen): eine Zahl muss wahr sein fuer das, was sie
   // benennt. Die bald faelligen bleiben sichtbar — in „Heute" (gsHeuteOeffnen,
-  // seit v33.110) mit ihrem eigenen Tag und hier im Vorlese-Text.
+  // seit v33.121) mit ihrem eigenen Tag und hier im Vorlese-Text.
   if (dueEl) dueEl.textContent = overdueCount;
   if (dueBoxAria) {
     dueBoxAria.setAttribute('aria-label', overdueCount + ' heute fällig'
@@ -43234,7 +43234,7 @@ function renderMyPlants() {
     ? 'rgba(244,67,54,.3)' : (soonCount > 0)
     ? 'rgba(255,152,0,.25)' : 'rgba(255,255,255,.15)';
 
-  // v33.110: die flache Aufgabenliste („📋 Aufgaben (N)") stand hier. Sie steht jetzt in
+  // v33.121: die flache Aufgabenliste („📋 Aufgaben (N)") stand hier. Sie steht jetzt in
   // „Heute" (gsHeuteRender) — ist das Fenster offen, zieht es mit.
   try { if (typeof gsHeuteRender === 'function') gsHeuteRender(); } catch(_){}
 
@@ -43427,7 +43427,7 @@ function togglePlantCard(id){
   const expand = document.getElementById('expand-' + id);
   const chev   = document.getElementById('chev-' + id);
   if(!expand) return;
-  // v33.111: „offen" ist, was gerade sichtbar ist — nicht `!== 'none'` (der Ausgangszustand
+  // v33.122: „offen" ist, was gerade sichtbar ist — nicht `!== 'none'` (der Ausgangszustand
   // kommt aus dem CSS, das Inline-Feld ist dann leer). Und der Zustand wird gemerkt, damit
   // die Karte nach einem Neuzeichnen (Abhaken im Profil) offen bleibt.
   const open = getComputedStyle(expand).display !== 'none';
@@ -83423,7 +83423,7 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
-    v: 'v33.114', date: '21.12.2026',
+    v: 'v33.122', date: '22.12.2026',
       headline: 'Pflanzenprofil: Pflege, Verlauf, Standort, Notizen und Fotos auf einen Blick',
       summary: 'Die aufgeklappte Pflanzenkarte in „Meine Pflanzen“ hat fünf Abschnitte. Pflege zeigt alle eingestellten Aufgaben mit ihrem Tag, jede lässt sich direkt abhaken oder um einen Tag verschieben. Verlauf zeigt die letzten Einträge des Pflegeverlaufs, Standort den Ort, das Licht und die Messgeräte an der Pflanze, Notizen das Notizfeld und Fotos das Profilfoto und die Fotos aus dem Verlauf. Nur Anzeige und Bedienung: es wird nichts Neues gespeichert, abgehakt wird über denselben Weg wie überall. Nach dem Abhaken bleibt die Karte offen, im gewählten Abschnitt.',
       user_summary: 'Die Pflanzenkarte zeigt jetzt Pflege, Verlauf, Standort, Notizen und Fotos in eigenen Abschnitten.',
@@ -83435,7 +83435,7 @@ window.GS_RELEASES = [
       ]
   },
   {
-    v: 'v33.113', date: '21.12.2026',
+    v: 'v33.121', date: '22.12.2026',
       headline: '„Heute“: alle Pflege-Aufgaben an einem Ort — überfällig, heute, diese Woche',
       summary: 'Die Aufgabenliste stand im Reiter Wohnung von „Meine Pflanzen“, mit den Garten-Pflanzungen darin und drei Tage weit gezählt („Aufgaben (52)“), während die Kachel darüber „33 heute fällig“ sagte. Jetzt hat sie einen eigenen Ort: „Heute“, gruppiert nach überfällig, heute und diese Woche, auf Wunsch nach Ort (Wohnung oder Garten). Die Kachel „Heute fällig“ und „Alle Aufgaben anzeigen“ auf der Startseite führen dorthin, und „Heute“ nennt dieselbe Zahl wie die Kachel. Die Aufgaben kommen aus derselben Rechnung wie der Kalender; abgehakt wird wie bisher. Der Reiter Wohnung zeigt nur noch Pflanzen, Suche und ihren Zustand.',
       user_summary: 'Alle Pflege-Aufgaben stehen jetzt unter „Heute“ — sortiert nach überfällig, heute und diese Woche.',
@@ -83873,7 +83873,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.114';
+var GS_VERSION = 'v33.122';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -106088,7 +106088,7 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
 .due-card-name { font-size: var(--fs-md); font-weight: 800; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .due-card-task { font-size: var(--fs-sm); color: var(--muted); margin-top: 1px; }
 .due-card-task .urgent { color: var(--c-danger, #c62828); font-weight: 800; }
-/* v33.111: Pflanzenprofil (Scheibe A) — fünf Abschnitte in der aufgeklappten Karte */
+/* v33.122: Pflanzenprofil (Scheibe A) — fünf Abschnitte in der aufgeklappten Karte */
 .gs-prof-tabs { display: flex; gap: 4px; margin: 0 0 10px; }
 .gs-prof-tab { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 2px; border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: var(--fs-xs); font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.15; overflow-wrap: anywhere; }
 .gs-prof-tab > span { font-size: var(--fs-md); }
@@ -106116,7 +106116,7 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
 .gs-prof-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
 .gs-prof-fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); cursor: zoom-in; background: var(--surface2); }
 .gs-prof-fuss { border-top: 1px solid var(--border); padding-top: 8px; margin: 2px 0 0; }
-/* v33.110: „Heute" (gsHeuteOeffnen) — die Aufgaben an einem Ort */
+/* v33.121: „Heute" (gsHeuteOeffnen) — die Aufgaben an einem Ort */
 .gs-heute-kopf { padding-right: 34px; margin-bottom: 8px; }
 .gs-heute-titel { font-family: inherit; font-size: var(--fs-xl); font-weight: 900; color: var(--text); margin: 0 0 2px; }
 .gs-heute-zahl { font-size: var(--fs-sm); color: var(--muted); font-weight: 700; }

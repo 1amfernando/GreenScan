@@ -774,7 +774,7 @@ const FAELLE = [
     },
   },
   {
-    // v33.110: die Aufgabenliste stand im Reiter Wohnung von „Meine Pflanzen" — „Aufgaben (52)"
+    // v33.121: die Aufgabenliste stand im Reiter Wohnung von „Meine Pflanzen" — „Aufgaben (52)"
     // unter einer Kachel „33 heute fällig", Garten-Pflanzungen eingeschlossen. Jetzt hat sie
     // einen eigenen Ort, „Heute" (gsHeuteOeffnen). Der Fall misst: Wohnung ohne Liste, die
     // Gruppen aus der EINEN Rechnung (gsKalenderEreignisse), die Kachel = überfällig + heute,
@@ -865,7 +865,7 @@ const FAELLE = [
     },
   },
   {
-    // v33.111 (Scheibe A): das Pflanzenprofil — die aufgeklappte Karte in fünf Abschnitten.
+    // v33.122 (Scheibe A): das Pflanzenprofil — die aufgeklappte Karte in fünf Abschnitten.
     // Nur Anzeige und Bedienung: kein neuer Speicher-Schlüssel, die Aufgaben-Tage aus
     // _gsTaskDays (derselben Rechnung wie „Heute"), Abhaken über gsQuickDone, und die Karte
     // bleibt nach dem Neuzeichnen offen (vorher klappte sie nach jedem Haken zu).
