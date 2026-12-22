@@ -960,6 +960,32 @@ const FAELLE = [
     }),
   },
   {
+    // Bildpruefung 22.12.2026 (Punkt 5): vier Paare von Zahlen, die sich auf dem Bildschirm widersprachen.
+    name: 'E22 · Dieselbe Frage, dieselbe Zahl: „Mein Garten in Zahlen" zaehlt beide Pflanzenlisten; „Favoriten" unter Mehr zaehlt Arten, Rezepte und Heilmittel; jede Seite nur ihre eigenen; ein archiviertes Inserat ist kein Angebot, bleibt aber erreichbar',
+    lauf: async () => __seite.evaluate(async () => {
+      const f = [], ls = {}; ['ps_favs', 'gs_recipe_favs'].forEach(k => { ls[k] = localStorage.getItem(k); });
+      const altR = _recipeFavs.slice(), altLoad = window.gsMarketLoad, altUid = gsStore.get;
+      try {
+        const d = document.createElement('div'); d.innerHTML = gsRenderGardenStats();
+        const n = d.innerText.match(/(\d+)\s*Pflanzen/); if (!n || +n[1] !== gsPflanzenZahl() || !plantings.length) f.push('Garten in Zahlen: ' + (n && n[1]) + ', Pflanzen: ' + gsPflanzenZahl() + ' (davon Garten ' + plantings.length + ')');
+        const rz = recipesData[0].id, hm = remediesData[0].id;
+        localStorage.setItem('ps_favs', JSON.stringify([DB[0].id])); _recipeFavs = [rz, hm]; localStorage.setItem('gs_recipe_favs', JSON.stringify(_recipeFavs));
+        gsUpdateMoreStats(); const mehr = document.getElementById('more-fav-count').textContent; if (mehr !== '3') f.push('Mehr › Favoriten: ' + mehr + ' statt 3 (1 Art, 1 Rezept, 1 Heilmittel)');
+        [[false, 'Rezepte'], [true, 'Heilmittel']].forEach(([rem, wort]) => { const h = gsRenderRecipesStatsBar([], rem), m = h.match(/\((\d+)\)/); if (!m || m[1] !== '1') f.push(wort + ' › Favoriten: ' + (m && m[1]) + ' statt 1'); });
+        const uid = 'ich'; gsStore.get = (k, v) => k === 'gs_sb_uid' ? uid : altUid.call(gsStore, k, v);
+        const ins = (id, status, title) => ({ id, status, title, desc: '', cat: 'samen', region: 'BE', price: '5', sellerId: uid, createdAt: Date.now() });
+        window.gsMarketLoad = () => [ins('a', 'active', 'Bohnensamen'), ins('b', 'archived', 'Altes Inserat')];
+        ['gs_market_search', 'gs_market_cat', 'gs_market_region'].forEach(k => localStorage.removeItem(k));
+        renderMarket(); const L = document.getElementById('market-listings'), z = document.getElementById('market-stat-count').textContent;
+        if (z !== '1') f.push('Marktplatz: „' + z + ' Angebote" bei einem aktiven und einem archivierten');
+        const alt = [...L.querySelectorAll('.mk-card')].find(e => /Altes Inserat/.test(e.textContent));
+        if (!alt || !alt.closest('details') || alt.closest('details').open) f.push('archiviertes Inserat ' + (alt ? 'steht zwischen den Angeboten' : 'ist gar nicht mehr erreichbar'));
+        if (document.getElementById('market-status').textContent) f.push('Status ohne Filter: ' + document.getElementById('market-status').textContent);
+      } finally { window.gsMarketLoad = altLoad; gsStore.get = altUid; _recipeFavs = altR; Object.keys(ls).forEach(k => ls[k] === null ? localStorage.removeItem(k) : localStorage.setItem(k, ls[k])); try { renderMarket(); } catch (_) {} }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Garten ' + gsPflanzenZahl() + ' · Favoriten 3 = 1 + 1 + 1 · 1 Angebot, das archivierte eingeklappt' };
+    }),
+  },
+  {
     // v33.60 · gemessen am 11.11.2026 (Befund IDEE-B, vom Head nachgefahren): die Menue-Suche
     // (51 Eintraege) fand zu „Notfall", „145", „Tox", „Vergiftung" NICHTS, und „gegessen" fuehrte
     // zu den Rezepten. Die Nummern standen nur dort, wo ein Scan oder ein Chat sie ausloest.

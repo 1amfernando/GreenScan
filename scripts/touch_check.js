@@ -171,6 +171,37 @@ const AUSSERHALB = (wurzelSel) => {
   return out;
 };
 
+// ── Bildpruefung 22.12.2026 (Punkt 4): die SEITEN selbst ─────────────────
+// „Mehr" war 479 px breit auf einem 360-px-Bildschirm und gemeldet hat es
+// niemand: `more`, `season` und `settings` standen nicht in TABS, und ein
+// Knopf INNERHALB der zu breiten Flex-Zeile ist noch kein Bedienelement
+// ausserhalb. Hier misst jede `.screen`: nichts im Fluss ist breiter als das
+// Fenster, und im Seitenkopf (.gs-kopf) steht der Untertitel UNTER dem Titel.
+const MIT_KOPF = ['more', 'social', 'recipes', 'remedies', 'season', 'market', 'map', 'garden'];
+const SEITE = (mitKopf) => {
+  const s = document.querySelector('.screen.active'), W = document.documentElement.clientWidth, f = [];
+  if (!s) return { f: ['kein aktiver Bildschirm'], n: 0 };
+  const name = s.id.replace('screen-', '');
+  if (s.scrollWidth > s.clientWidth + 1) f.push('Seite ' + s.scrollWidth + ' px breit, Fenster ' + s.clientWidth);
+  let n = 0; const breit = [];
+  s.querySelectorAll('*').forEach(el => {
+    const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; n++;
+    if (r.right <= W + 1 && r.left >= -1) return;
+    for (let a = el; a && a !== s; a = a.parentElement) { const c = getComputedStyle(a); if (/absolute|fixed/.test(c.position)) return; if (a !== el && /auto|scroll|hidden|clip/.test(c.overflowX)) return; }
+    breit.push(el.tagName + (el.id ? '#' + el.id : '') + ' ' + Math.round(r.left) + '…' + Math.round(r.right));
+  });
+  if (breit.length) f.push(breit.length + ' Elemente ragen hinaus: ' + breit.slice(0, 3).join(', '));
+  if (mitKopf.includes(name)) {
+    const k = s.querySelector('.gs-kopf'), t = k && k.querySelector('.gs-kopf-titel'), u = k && k.querySelector('.gs-kopf-unter');
+    if (!t || !u) f.push('kein Seitenkopf (.gs-kopf mit Titel und Untertitel)');
+    else { const a = t.getBoundingClientRect(), b = u.getBoundingClientRect(); if (b.top < a.bottom - 2 || Math.abs(a.left - b.left) > 2) f.push('Untertitel steht neben dem Titel'); if (a.width < 150) f.push('Titel nur ' + Math.round(a.width) + ' px breit'); }
+    if (s.querySelectorAll('.gs-kopf').length > 1) f.push('zwei Seitenkoepfe');
+  }
+  s.querySelectorAll('.gs-wisch').forEach(w => { if (w.getClientRects().length && w.scrollWidth > w.clientWidth + 4 && !w.getAttribute('data-mehr')) f.push('Leiste ' + (w.id || w.className) + ' geht weiter und zeigt es nicht'); });
+  if (name === 'more') { const c = document.getElementById('support-content'); if (!c || c.getBoundingClientRect().height < 60) f.push('unter „Support & Hilfe" steht nichts'); }
+  return { f, n };
+};
+
 // v32.25: ZWEI Breiten. Bis v32.24 mass dieser Pruefstand nur 412 px — die
 // Breite eines heutigen Mittelklasse-Telefons. 320 px (iPhone SE, aeltere
 // Android-Geraete) ist die schmalste Breite, die real vorkommt, und dort
@@ -220,6 +251,7 @@ const BREITEN = [412, 320];
     return '#' + el.id;
   };
   let anmeldebildStand = false;
+  const seiten = []; let seitenGemessen = 0;
   for (const BR of BREITEN) {
   const ctx=await br.newContext({viewport:{width:BR,height:915}}); const p=await ctx.newPage();
   await p.route('**',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
@@ -260,6 +292,15 @@ const BREITEN = [412, 320];
     rF.funde.forEach(o=>{const k=BR+'|'+o.el+'|'+o.txt; if(!seen.has(k))seen.set(k,{...o,tab:name,br:BR});});
     (await p.evaluate(AUSSERHALB, sel)).forEach(o=>{const k=BR+'|'+o.el+'|'+o.txt; if(!raus.has(k))raus.set(k,{...o,tab:name,br:BR});});
   }
+  for (const b of (BR === 412 ? [412, 360] : [BR])) {
+    await p.setViewportSize({ width: b, height: 915 });
+    await p.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id)); });
+    for (const t of await p.evaluate(() => [...document.querySelectorAll('.screen')].map(e => e.id.replace('screen-', '')).filter(x => x !== 'scanner'))) {
+      await p.evaluate(t => switchTab(t), t).catch(() => {}); await p.waitForTimeout(500);
+      const r = await p.evaluate(SEITE, MIT_KOPF); seitenGemessen++;
+      r.f.forEach(x => seiten.push(b + ' px · ' + t + ' · ' + x));
+    }
+  }
   if (await p.evaluate(ANMELDEBILD_STEHT)) anmeldebildStand = true;
   await ctx.close();
   }
@@ -273,8 +314,10 @@ const BREITEN = [412, 320];
   const rausL=[...raus.values()].sort((a,b)=>b.fehlt-a.fehlt);
   console.log('Bedienelemente, die seitlich aus dem Bildschirm ragen:', rausL.length);
   rausL.slice(0,15).forEach(o=>console.log(`   ${String(o.fehlt).padStart(3)}px draussen  ${(o.br+'px').padEnd(6)} ${o.tab.padEnd(9)} ${o.el.slice(0,40).padEnd(41)} „${o.txt}"`));
+  console.log('Seiten: ' + seitenGemessen + ' gemessen (412, 360, 320 px) · mit Befund: ' + seiten.length);
+  seiten.slice(0, 20).forEach(x => console.log('!! ' + x));
   await br.close();
-  process.exitCode = (list.length + rausL.length) ? 1 : 0;
+  process.exitCode = (list.length + rausL.length + seiten.length) ? 1 : 0;
   // v33.60: drei Zustaende — ein Lauf hinter dem Anmeldebildschirm ist weder
   // gruen noch rot.
   if (anmeldebildStand) { console.log('!! ' + ANMELDEBILD_SATZ); process.exitCode = 2; }
