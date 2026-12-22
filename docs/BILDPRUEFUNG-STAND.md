@@ -1,0 +1,40 @@
+# Bildprüfung vom 22.12.2026: Stand je Scheibe
+
+Zum Auftrag `docs/AUFTRAG-2026-12-22-BILDPRUEFUNG.md`. Wer weitermacht, beginnt hier und führt diese Datei nach.
+Alle PRs sind Entwürfe auf `main` v33.117, **ohne Bump und ohne STATUS-Eintrag**; beides kommt, wenn der Koordinator einreiht.
+A, B und C liessen sich probeweise ohne Konflikt zusammenführen; die Prüfstände auf dem vereinten Stand stehen noch aus.
+
+| Scheibe | Stand | PR | Branch |
+|---|---|---|---|
+| A Quiz-Rangliste (1a) | gebaut, **SQL nicht eingespielt** | #402 | `claude/quiz-ein-urteil` |
+| B Falsche Ratschläge (3) | gebaut | #404 | `claude/aufgaben-saison-mond` |
+| B Aufgaben am falschen Ort, „Meine Pflanzen“ (2) | **nicht hier**, macht #383 | #383 | fremd |
+| C Layout und Zahlen (4, 5) | gebaut | #405 | `claude/mehr-layout-koepfe` |
+| D Lina übernimmt den Pflanzendoktor (7) | nicht begonnen, **die nächste** | – | – |
+| E Quiz: Fragen und Bilder (1b) | nicht begonnen | – | – |
+| F Rezepte und Heilmittel (6) | nicht begonnen, wartet auf Entscheid 2 | – | – |
+| G Kalender (8) | nicht begonnen, zuerst Entwurf als Bild | – | – |
+| H Community (9) | nicht begonnen, zuerst Entwurf als Bild | – | – |
+| I Gartenwissen (10) | nicht begonnen | – | – |
+
+## Fernando
+
+1. **Vor dem 31.12.2026, 23:00 UTC:** die Quiz-Migrationen einspielen. Anleitung mit Kontrollabfragen: `docs/QUIZ-EINSPIELEN.md` in #402. Der Merge allein ändert die Jahreswertung nicht.
+2. Bilddienst mit Kosten oder eigene Illustrationen (F).
+3. Testbeiträge und Testinserate löschen: ja oder nein. Gelöscht wurde nichts.
+4. Mondkalender: Der Tagestyp folgt dem Tierkreiszeichen. Kalender nach Sternbildern kommen oft auf andere Tage.
+
+## Reste aus A bis C
+
+- **#383 und #404 berühren dieselben Zeilen-Arten:** jede Fälligkeit braucht `_gsTaskDays(t, p, key)` mit Pflanze und Schlüssel. Wer als Zweiter einreiht, prüft das.
+- Der Server kennt die Winterpause nicht (Brett-Befund auf diesem Branch): Dünge-Pushes im Winter bleiben möglich.
+- Brett `2026-12-22-aa722c92`: Vorschläge 1 bis 3 stecken in #404; Vorschlag 4 (Prompt in `garden-scan-analyze`) ist offen und braucht eine Auslieferung.
+- „Nach der Ernte ist die Aufgabe weg“ ist nicht rechenbar: nichts markiert eine Pflanzung als abgeerntet. Es gilt nur das Saisonende.
+- Der Pilz-Scanner schickt weiter die gespeicherte Handwahl der Region mit.
+- Die Zahl an der Glocke zählt weiter Aufgaben plus Mitteilungen.
+- Zwei Suchfelder in „Gartenwissen“ gehören zu I.
+
+## Für D schon nachgesehen
+
+- Der Doktor ist ein eigenes Fenster (`gsOpenPlantDoctor`, Edge-Function `plant-doctor-diagnose`, Verlauf in `plant_doctor_history`, Nachfrage nach sieben Tagen); `gsDoctorToLina` führt vom Ergebnis zu Lina.
+- Auf `claude/lina-fotos-011L7` liegt ein Foto-Anhang für Lina vom 24.11.2026 (v33.70, nicht gemergt). Zuerst dort lesen, nicht neu bauen.
