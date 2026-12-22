@@ -67,8 +67,12 @@ bekommt für einen weiteren Eintrag (jh). Nicht gezählt wird ein Sprung von meh
 ist nicht „frisch" (er bliebe es sonst für immer), seine Nummer zählt aber **mit** und wird genannt —
 sonst vergab `naechste` sie still ein zweites Mal. Trägt weder `main` noch ein frischer Branch noch der
 eigene Arbeitsbaum ein STATUS-Kürzel, heisst es „naechstes freies STATUS-Kuerzel: nicht bestimmbar:
-<Grund>" (`--json`: `naechstesKuerzel: null` und daneben `naechstesKuerzelGrund`). `naechste` holt
-vorher selbst (wie `nehme`). Exit-Codes, auch mit `--json`: 1 bei einem fremden Bump-Halt (geht vor), 2
+<Grund>" (`--json`: `naechstesKuerzel: null` und daneben `naechstesKuerzelGrund`). **Vergeben wird eine
+Version vom Koordinator:** führt ein frischer Branch `docs/WARTESCHLANGE.md`, nennt `naechste` seine
+Adresse und überspringt, was dort in der obersten „**Reihe:**" schon versprochen ist, auch wenn noch
+kein Branch die Nummer trägt (C43; gemessen 22.12.2026: v33.121 bis v33.124 waren versprochen, zwei neue
+Sitzungen nahmen v33.121 und v33.122). Die Reihe ist Freitext: sie lässt eine Nummer höchstens aus, sie
+nennt nie eine frei, und mehr als 20 über `main` zählt nicht. `naechste` holt vorher selbst (wie `nehme`). Exit-Codes, auch mit `--json`: 1 bei einem fremden Bump-Halt (geht vor), 2
 bei „Nicht rechenbar", sonst 0.
 
 `wer` sagt, **welche Sitzung gerade woran arbeitet**, und holt vorher selbst: je frischem Branch ihre Adresse, die Version, die
@@ -1218,7 +1222,7 @@ innerhalb der Gesamtfrist. Die Reihenfolge:
    „Mit Netz noch einmal: … naechste" führte im Kreis (Gegenprüfung 5c, Skeptiker R5d-Le4: Exit 2, wo
    der Stand vor 5c 0 sagte; jetzt wieder 0);
 4. nur bei `naechste`: die **Dateien der Nummern** (`sw.js`, `STATUS.md`, `index.html`,
-   `data/releases.v1.js` und `docs/status/` der frischen Branches) — vor den älteren Fassungen, sonst blieb ihnen keine Zeit
+   `data/releases.v1.js`, `docs/status/` und `docs/WARTESCHLANGE.md` der frischen Branches) — vor den älteren Fassungen, sonst blieb ihnen keine Zeit
    (gemessen: 20 ehrliche Branches, 0,8 s je Abruf — Exit 2);
 5. die **älteren Fassungen** jeder Lage und jedes Halts auf dem Branch ihres Schreibers (aus ihnen
    rechnet das Brett, seit wann derselbe Anspruch dort liegt): zuerst in **einem** Abruf für alle

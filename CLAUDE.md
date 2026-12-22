@@ -245,6 +245,9 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
   sechs das Kürzel (je); wer als Zweiter merged, nummeriert alle fünf Marken um.
   Gezählt werden LINIEN (Vorfahren und Kopien desselben Release-Titels sind eine), und
   „überholt" heisst: main trägt deine Nummer schon für etwas anderes (17.11.: sieben Branches).
+  **Vergeben wird die Version vom Koordinator:** `naechste` nennt seine Adresse und überspringt, was er in
+  `docs/WARTESCHLANGE.md` schon versprochen hat (22.12.: zwei neue Sitzungen nahmen zwei versprochene Nummern,
+  weil kein Branch sie trug). Vor dem Bump fragen; das Kürzel nimmt jede Sitzung selbst.
 - Commit-Message-Format: `vXX.YY: <kurze Aussage>` + Markdown-Body mit
   Bullets pro Bereich (Sicherheit / UX / Feature). Beispiel siehe letzte
   Commits auf `main`.

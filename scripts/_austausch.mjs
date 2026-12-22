@@ -2032,7 +2032,29 @@ export function releaseTitel(texte, version) {
 // Nachlade-Prozesse bei sechs Branches, auch mit `--nur-lokal` (Gegenpruefung 3). Fehlt eine Datei, die die
 // Rechnung braucht, ist sie NICHT rechenbar, und `grund` nennt Branch und Datei: eine Nummer ohne STATUS.md
 // oder Titel waere still falsch (kein Kuerzel, kein „ueberholt").
-const MARKEN_DATEIEN = ['sw.js', 'STATUS.md', 'index.html', 'data/releases.v1.js', STATUS_ORDNER];
+// Die Reihe des Koordinators: welche Nummern sind VERSPROCHEN, bevor ein Branch sie traegt? (22.12.2026) An dem Tag hatte er v33.121 bis
+// v33.124 vergeben; zwei neue Sitzungen fragten `naechste` und nahmen v33.121 und v33.122, denn was nur versprochen ist, stand auf keinem
+// Branch. Koordinator ist, wer REIHE_DATEI fuehrt (CLAUDE.md §5). Gelesen wird die oberste Reihe in der Form, in der er sie ohnehin
+// schreibt: „**Reihe:** Eibe v33.121 → Lina v33.122 → 5b .123". Das ist Freitext aus fremder Hand: er laesst eine Nummer hoechstens
+// UEBERSPRINGEN (eine Luecke kostet nichts, eine doppelte Nummer eine CI-Stunde) und nennt nie eine frei. Es zaehlt nur, was ueber main
+// liegt, hoechstens SPRUNG_MAX darueber.
+export const REIHE_DATEI = 'docs/WARTESCHLANGE.md';
+export function reiheLesen(text, basis) {
+  const haupt = (/^v(\d+)\./.exec(String(basis || '')) || [])[1];
+  if (!haupt) return [];
+  for (const m of String(text || '').matchAll(/\*\*[^*\n]{0,60}\bReihe\b[^*\n]{0,60}:\*\*([^\n]*)/g)) {
+    const da = [];
+    // Bis zur naechsten fetten Ueberschrift („**Parallel offen:**"): dahinter steht etwas anderes. Fett INNERHALB der Reihe gehoert dazu.
+    for (const teil of m[1].split(/\*\*[^*\n]{1,80}:\*\*/)[0].split('→')) {
+      const zahl = /\bv(\d+\.\d+)\b|(?<![\w.])\.(\d{2,3})\b/g, name = teil.replace(zahl, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').replace(/^[\s/·,;:-]+|[\s/·,;:-]+$/g, '');
+      for (const z of teil.matchAll(zahl)) da.push({ wert: 'v' + (z[1] || haupt + '.' + z[2]), text: name });
+    }
+    // Die oberste Reihe MIT Nummern gilt; aeltere darunter sind ueberholt, auch wenn von der obersten nichts mehr ueber main liegt.
+    if (da.length) return da.filter((x, i) => versionLage(x.wert, basis) === 'drueber' && da.findIndex(y => y.wert === x.wert) === i);
+  }
+  return [];
+}
+const MARKEN_DATEIEN = ['sw.js', 'STATUS.md', 'index.html', 'data/releases.v1.js', STATUS_ORDNER, REIHE_DATEI];
 export function vergebeneMarken(wurzel, jetzt, tage) {
   const MAIN = 'refs/remotes/origin/main';
   if (git(wurzel, ['rev-parse', '--verify', '--quiet', MAIN]) == null) return { grund: 'origin/main ist nicht bekannt (kein Remote oder nie geholt) — vergebene Nummern lassen sich nicht rechnen' };
@@ -2186,19 +2208,27 @@ export function vergebeneMarken(wurzel, jetzt, tage) {
   const hierLage = versionLage(hier.version, basis.version), hierV = hierLage === 'drueber' ? hier.version : null;
   const hierK = hierFrei.length ? hierFrei[0][0] : null;
   const doppelt = hierFrei.map(([wert, titel]) => ({ kuerzel: wert, refs: fremdeLinien(kuerzel.find(x => x.wert === wert), titel, 'kuerzel') })).filter(x => x.refs.length);
-  const auchAuf = { version: fremdeLinien(versionen.find(x => x.wert === hierV), [hierTitel], 'version'), kuerzel: [...new Set(doppelt.flatMap(x => x.refs))].sort() };
+  // Im Stapel traegt der Arbeitsbaum die Nummer seines Vorgaengers mit (ein Branch, den HEAD enthaelt): sie ist dessen. Der eigene
+  // Branch steht hier nicht zur Wahl — frischeZweige laesst ihn aus.
+  const hierG = versionen.find(x => x.wert === hierV), versionGeerbt = !!hierG && hierG._voll.flat().some(v => vorfahr(v, 'HEAD'));
+  const auchAuf = { version: fremdeLinien(hierG, [hierTitel], 'version'), kuerzel: [...new Set(doppelt.flatMap(x => x.refs))].sort() };
   const hierUeberholt = { version: null, kuerzel: null };
   if (hier.version && !hierV) { const mt = mainTitel(hier.version); if (hierTitel && mt && hierTitel !== mt) hierUeberholt.version = mt; }
   { const x = ueberholteKuerzel('HEAD', null, hierEintraege, obenIn(lies('STATUS.md'))).find(y => !vomVorgaenger(y, 'HEAD')); if (x) hierUeberholt.kuerzel = x.mainTitel; }
   for (const g of versionen.concat(kuerzel)) { delete g._voll; delete g._titel; }
   // Die eigenen Marken zaehlen mit: wer (jg) schon traegt, bekommt fuer einen WEITEREN Eintrag (jh).
-  const maxV = Math.max(versionNr(basis.version), ...versionen.map(x => versionNr(x.wert)), hierV ? versionNr(hierV) : 0);
+  // Der Koordinator: wer REIHE_DATEI anders traegt als main. Tragen sie mehrere (wer seinen Branch eingezogen hat, traegt eine Kopie),
+  // gilt der juengste Commit an der Datei — nicht der juengste Branch.
+  const reiheOid = (ref) => (kennungen(ref) || new Map()).get(REIHE_DATEI) || null, reiheZeit = (ref) => Number(git(wurzel, ['log', '-1', '--format=%ct', ref, '--', REIHE_DATEI], { ohneNachladen: true })) || 0;
+  const fuehrt = zweige.map(z => 'refs/remotes/' + z.ref).filter(r => reiheOid(r) && reiheOid(r) !== reiheOid(MAIN)).map(r => ({ r, t: reiheZeit(r) })).sort((a, b) => b.t - a.t);
+  const reihe = fuehrt.length ? { ref: fuehrt[0].r.replace(/^refs\/remotes\//, ''), sitzung: sitzungAm(wurzel, fuehrt[0].r).sitzung || null, nummern: reiheLesen(blob(fuehrt[0].r, REIHE_DATEI), basis.version) } : null;
+  const maxV = Math.max(versionNr(basis.version), ...versionen.map(x => versionNr(x.wert)), ...(reihe ? reihe.nummern.map(x => versionNr(x.wert)) : []), hierV ? versionNr(hierV) : 0);
   const alleK = basis.alle.concat(kuerzel.map(x => x.wert), hierK ? [hierK] : []).sort(kuerzelVor);
   return {
     basis: { version: basis.version, kuerzel: basis.kuerzel },
-    hier: { version: hierV, kuerzel: hierK, auchAuf, doppelt, ueberholt: hierUeberholt, unplausibel: hierLage === 'zuweit' ? hier.version : null },
+    hier: { version: hierV, versionGeerbt, kuerzel: hierK, auchAuf, doppelt, ueberholt: hierUeberholt, unplausibel: hierLage === 'zuweit' ? hier.version : null },
     versionen, kuerzel, ueberholt: ueberholtEigen.sort((a, b) => a.ref.localeCompare(b.ref) || a.art.localeCompare(b.art)), ungeklaert, nachRef, unplausibel, zukunft: zweige.zukunft || [],
-    naechsteVersion: versionAus(maxV + 1), naechstesKuerzel: alleK.length ? kuerzelNach(alleK[alleK.length - 1]) : null,
+    reihe, naechsteVersion: versionAus(maxV + 1), naechstesKuerzel: alleK.length ? kuerzelNach(alleK[alleK.length - 1]) : null,
     // Ohne Kuerzel der Grund, als Satz (Gegenpruefung 5, Skeptiker: `naechste` druckte „STATUS-Kuerzel: (null)"). `naechstesKuerzel`
     // bleibt null — wer es als JSON liest, sieht dieselbe Lage wie bisher und daneben, warum.
     naechstesKuerzelGrund: alleK.length ? null : (blob(MAIN, 'STATUS.md') == null ? 'origin/main traegt hier keine lesbare STATUS.md' : 'auf origin/main traegt weder STATUS.md §0 noch docs/status/ einen Eintrag mit Kuerzel (Ueberschrift „JJJJ-MM-TT (xy) …"), und weder ein frischer Branch noch dein Arbeitsbaum traegt eines'),

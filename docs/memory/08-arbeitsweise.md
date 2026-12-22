@@ -125,8 +125,9 @@ ersetzen, und die Pruefstaende beider Seiten an die vereinte Form anpassen,
 nicht ruhigstellen (CLAUDE.md §5, §7.1).
 
 Welche Nummer frei ist: `node scripts/austausch.mjs naechste` (nach `holen`) — sie
-rechnet die Branches mit, die noch nicht auf main sind. „Die naechste nach main"
-trugen am 16.11.2026 vier Branches zugleich.
+rechnet die Branches mit, die noch nicht auf main sind, und was der Koordinator in
+`docs/WARTESCHLANGE.md` schon versprochen hat. Vergeben wird die Nummer von ihm: `naechste`
+nennt seine Adresse. „Die naechste nach main" trugen am 16.11.2026 vier Branches zugleich.
 
 Vier Marker, immer zusammen (`robust_check` „Changelog“ haelt sie zusammen) — gesetzt mit
 `node scripts/_bump.js --von vA.B --nach vC.D [--kennung alt:neu] [--basis <ref>]` (seit v33.72; der Kopf der

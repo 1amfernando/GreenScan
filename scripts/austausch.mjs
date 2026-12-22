@@ -686,6 +686,13 @@ function markenBlock(m, ausfuehrlich) {
   // Ein Kuerzel, das sich nicht bestimmen laesst, heisst so — mit Grund, nie „(null)" (Gegenpruefung 5, Skeptiker).
   aus('\nVERGEBEN auf frischen Branches, noch nicht auf main (' + m.basis.version + (m.basis.kuerzel ? ', (' + m.basis.kuerzel + ')' : ', kein STATUS-Kuerzel') + '): ' + (vs || 'keine Version') + '   ·   Kuerzel: ' + (ks || 'keines'));
   aus('  → naechste freie Version: ' + m.naechsteVersion + '   ·   naechstes freies STATUS-Kuerzel: ' + kuerzelText(m) + '   (wer zuerst auf main kommt, behaelt seine; die anderen nummerieren um)');
+  if (m.reihe) {
+    const n = m.reihe.nummern, wer = m.reihe.sitzung ? knapp(m.reihe.sitzung, 80) : 'seine Sitzung nennt er nicht — am Brett: neu frage --an koordinator';
+    aus('  → Nummern vergibt der KOORDINATOR: ' + wer + '   (' + A.REIHE_DATEI + ' auf ' + nameSicher(m.reihe.ref, 120) + ') — vor dem Bump fragen: Platz und Nummer');
+    if (n.length) aus('     schon versprochen, oben uebersprungen: ' + n.map(x => x.wert + (x.text ? ' „' + knapp(x.text, 60) + '"' : '')).join(' · '));
+    const mein = m.hier.version && !m.hier.versionGeerbt && n.find(x => x.wert === m.hier.version);
+    if (mein) aus('  !! Dein Arbeitsbaum traegt ' + mein.wert + ' — in seiner Reihe steht sie fuer „' + knapp(mein.text || '?', 80) + '". Bist das nicht du, frag ihn vor dem naechsten Push.');
+  }
   if (ausfuehrlich) aus('  → dein Eintrag dazu ist eine eigene Datei: ' + A.STATUS_ORDNER + '/' + new Date().toISOString().slice(0, 10) + '-' + (m.naechstesKuerzel || '<kuerzel>') + '.md   (nicht mehr oben in STATUS.md §0 — ' + A.STATUS_ORDNER + '/README.md)');
   for (const x of m.versionen) if (x.linien.length > 1) aus('  !! ' + x.wert + ' ist auf ' + x.linien.length + ' Linien zugleich vergeben: ' + x.linien.map(l => l.refs.map(kurzRef).join(', ')).join('  |  '));
   for (const x of m.kuerzel) if (x.linien.length > 1) aus('  !! (' + x.wert + ') ist auf ' + x.linien.length + ' Linien zugleich vergeben: ' + x.linien.map(l => l.refs.map(kurzRef).join(', ')).join('  |  '));
