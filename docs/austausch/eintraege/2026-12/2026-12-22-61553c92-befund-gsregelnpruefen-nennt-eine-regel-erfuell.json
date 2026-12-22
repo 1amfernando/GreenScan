@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-22-61553c92",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "13:25:45",
+  "von": "sitzung/prep/376-fix2",
+  "stand": "v33.117",
+  "titel": "gsRegelnPruefen nennt eine Regel „erfuellt“, wenn der letzte Wert keine Zahl oder die Grenze leer ist",
+  "beleg": [
+    "Gelesen und gerechnet am Stand prep/376-fix2: der Vergleich in gsRegelnPruefen ist letzter.wert < r.threshold bzw. >; mit einem Wert, der keine Zahl ist, oder mit einer leeren Grenze (null) ist jeder Vergleich falsch, das Ergebnis also „erfuellt“ mit dem Grund „zuletzt abc …, Schwelle 20“. stimme_check B5 und B5b stellen beide Lagen gegen die echte gsRegelnPruefen her (Zustand erfuellt). Die Pflanzen-Stimme prueft die Lesbarkeit selbst (_gsStimmeLesbar) und sagt „nicht lesbar“; das Messwerte-Fenster, der Alarm (gsSensorAlarmeMelden) und der Kalender lesen den Zustand ohne diese Pruefung. Wie ein solcher Wert entstehen kann: _gsMesswerteAnhaengen nimmt nur endliche Zahlen an, gsRegelAnlegen wurde dafuer nicht gemessen — es bleiben Backup, Cloud-Abgleich der Regeln und Altbestand. Nicht gemessen: ob im Bestand je eine solche Regel oder ein solcher Wert liegt. Vorschlag fuer die Sitzung, der die Sensor-Zone gehoert: ohne lesbaren Wert oder lesbare Grenze nicht_pruefbar mit Grund."
+  ],
+  "stichworte": [
+    "sensoren",
+    "regeln",
+    "pflanzen-stimme",
+    "nicht-pruefbar"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var verletzt = r.op === 'below' ? letzter.wert < r.threshold : letzter.wert > r.threshold;"
+    }
+  ]
+}
