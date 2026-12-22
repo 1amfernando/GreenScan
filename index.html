@@ -11008,6 +11008,47 @@ function gsHeuteOeffnen() {
   gsHeuteRender();
 }
 window.gsHeuteOeffnen = gsHeuteOeffnen;
+// Eine Aufgaben-Erinnerung fuehrt zu „Heute" — EIN Eingang fuer den Server-Push (sw.js haengt beim Klick #heute an,
+// PUSH_TAG_ANKER), die lokale Meldung (gsNotif.show, opts.ziel) und die Glocke (GS_NOTIF_ZIELE plant_tasks,
+// weekly_summary). Steht der Anmeldebildschirm, wird gezaehlt gewartet (Versuche, nicht die Uhr — v32.61):
+// #gs-nl-modal liegt in #app und waere darunter unsichtbar offen. Nach der Anmeldung erst der erste Abgleich,
+// sonst stuende „Noch keine Pflanze" vor den eigenen Pflanzen. Ist der Rahmen besetzt, sagt ein Satz, wo die Liste ist.
+// Regel fuer Aufrufer: eine Erinnerung wird nie an der ADRESSE erkannt („/?screen=favs" tragen auch der Test-Push
+// und ein Lesezeichen) — nur am Tag der Meldung (Worker) oder an der Art der Mitteilung (Glocke).
+var GS_ERINNERUNG_TAKT_MS = 500;
+var GS_ERINNERUNG_ANMELDEN_VERSUCHE = 600;   // 5 min ueber den Anmeldebildschirm hinweg
+var GS_ERINNERUNG_ABGLEICH_VERSUCHE = 20;    // danach bis zu 10 s auf den ersten Abgleich
+function _gsAnkerHeute(h) { return String(h || '').replace(/^#/, '') === 'heute'; }
+function _gsNlOffen() { try { var m = document.getElementById('gs-nl-modal'); return !!(m && m.classList.contains('open')); } catch (_) { return false; } }
+function _gsErinnerungBesetzt() {
+  try {
+    if (_gsNlOffen() && !document.getElementById('gs-heute')) return true;
+    return GS_VOLLBILD_OVERLAYS.some(function (v) { return _gsSichtbar(document.getElementById(v.id)); });
+  } catch (_) { return false; }
+}
+function _gsErinnerungEnde() { var s = window._gsErinnerung; window._gsErinnerung = null; try { if (s && s.timer) clearInterval(s.timer); } catch (_) {} }
+function gsErinnerungZuHeute() {
+  if (_gsAnmeldungSteht()) {
+    if (window._gsErinnerung) return 'wartet';
+    var s = window._gsErinnerung = { anmelden: GS_ERINNERUNG_ANMELDEN_VERSUCHE, abgleich: GS_ERINNERUNG_ABGLEICH_VERSUCHE, timer: 0 };
+    s.timer = setInterval(function () {
+      if (window._gsErinnerung !== s) { clearInterval(s.timer); return; }
+      if (_gsAnmeldungSteht()) { if (--s.anmelden <= 0) _gsErinnerungEnde(); return; }
+      if (window._gsInitialSyncDone !== true && --s.abgleich > 0) return;
+      _gsErinnerungEnde();
+      try { gsErinnerungZuHeute(); } catch (_) {}
+    }, GS_ERINNERUNG_TAKT_MS);
+    return 'wartet';
+  }
+  _gsErinnerungEnde();
+  if (_gsErinnerungBesetzt()) {
+    try { gsToast(_gsSatz('Deine Aufgaben stehen unter „Heute“ — tippe in „Meine Pflanzen“ auf „Heute fällig“.'), 'info', 6000); } catch (_) {}
+    return 'besetzt';
+  }
+  gsHeuteOeffnen();
+  return 'offen';
+}
+window.gsErinnerungZuHeute = gsErinnerungZuHeute;
 
 // Pflanzen filtern
 // v26.57: Suche erweitert um Latin-Name + Diary-Notes (statt nur Name+Nick)
@@ -18399,13 +18440,22 @@ window.gsNotif = (function(){
     var st = stille();
     if (st.aktiv && !opts.dringend) { letzterGrund = st.grund; return false; }
     try {
-      new Notification(opts.title || '🌿 GreenScan', {
+      var meldung = new Notification(opts.title || '🌿 GreenScan', {
         body: opts.body || '',
         icon: opts.icon || ICON,
         tag:  opts.tag  || ('gs-notif-' + Date.now()),
         renotify: !!opts.renotify,
         silent: !!opts.silent
       });
+      // F12: ein Tipp auf die Meldung fuehrt an ihr Ziel (heute nur die Aufgaben-Erinnerung → gsErinnerungZuHeute).
+      // Der Rueckruf lebt nur, solange die Seite lebt.
+      if (typeof opts.ziel === 'function') {
+        meldung.onclick = function () {
+          try { window.focus(); } catch (_) {}
+          try { meldung.close(); } catch (_) {}
+          try { opts.ziel(); } catch (_) {}
+        };
+      }
     } catch(e) {
       letzterGrund = 'fehler';
       if (typeof console !== 'undefined') console.warn('[gsNotif.show]', e);
@@ -29711,6 +29761,8 @@ var GS_NOTIF_ZIELE = {
   harvest:            { tab: 'garden' },
   garden:             { tab: 'garden' },
   plant:              { tab: 'favs' },
+  plant_tasks:        { fn: 'gsErinnerungZuHeute' },   // die Bruecke push_send_log → notifications schreibt die Kategorie als Art, der Link ist leer
+  weekly_summary:     { fn: 'gsErinnerungZuHeute' },
   trial_ending:       { fn: 'gsShowAboScreen' },
   billing:            { fn: 'gsShowAboScreen' },
   abo:                { fn: 'gsShowAboScreen' },
@@ -29719,7 +29771,7 @@ var GS_NOTIF_ZIELE = {
   sensor_alert:       { fn: 'gsMesswerteOeffnen' },   // v32.48: OEKOSYSTEM-V1.md §3.4 — Stufe 1 schreibt diese Art
 };
 function _gsNotifZiel(kind) {
-  var z = GS_NOTIF_ZIELE[String(kind || '').toLowerCase()];
+  var z = _gsNachschlag(GS_NOTIF_ZIELE, String(kind || '').toLowerCase(), null);   // die Art kommt vom Server: „constructor" ergab switchTab('undefined')
   if (!z) return null;
   if (z.fn) {
     // Der typeof-Schutz bleibt: eine Zielfunktion, die es nicht (mehr) gibt,
@@ -44628,7 +44680,7 @@ function scheduleAllNotifications(){
     var warten = _zeitpunkt(ms);
     if (warten > MAX_AHEAD + 12 * 3600000) return; // ausserhalb des Fensters: beim naechsten Oeffnen neu
     var t = setTimeout(function(){
-      gsNotif.showKategorie('plant_tasks', { title: _titel(liste, wann), body: _text(liste), tag: 'gs-tasks-' + wann });
+      gsNotif.showKategorie('plant_tasks', { title: _titel(liste, wann), body: _text(liste), tag: 'gs-tasks-' + wann, ziel: gsErinnerungZuHeute });
     }, warten);
     window._notifTimeouts.push(t);
   }
@@ -48233,6 +48285,7 @@ async function gsDoctorCheckFollowups() {
     });
     var due = (r && r.data) || [];
     if (!due.length) return;
+    if (typeof _gsNlOffen === 'function' && _gsNlOffen()) return;   // der Rahmen ist besetzt (z. B. „Heute" nach einer Erinnerung) — die Nachfrage kommt beim naechsten Start, der Tages-Merker bleibt ungesetzt
     try { sessionStorage.setItem(guardKey, '1'); } catch(_){}
     gsDoctorShowFollowupBanner(due[0]);
   } catch(_){}
@@ -83712,6 +83765,7 @@ window.GS_RELEASES = [
         {emoji:'📍', bold:'Nach Ort:', text:' auf Wunsch nach Wohnung und Garten sortiert.'},
         {emoji:'🔢', bold:'Eine Zahl:', text:' „Heute fällig“ und „Heute“ zählen dasselbe. Was erst in den nächsten Tagen ansteht, steht getrennt darunter.'},
         {emoji:'🏠', bold:'Aufgeräumt:', text:' der Reiter Wohnung zeigt nur noch deine Pflanzen, die Suche und ihren Zustand.'},
+        {emoji:'🔔', bold:'Erinnerungen:', text:' ein Tipp auf eine Pflege-Erinnerung führt zur Liste „Heute“.'},
       ]
   },
   {
@@ -90305,7 +90359,7 @@ window.gsShowExportModal = function(){
 // `scripts/wiring_check.js` haelt diese Liste gegen die Arten, die im Repo
 // wirklich ERZEUGT werden. Eine Messung „hat der Leser gewartet?" waere eine
 // Zeitmessung und damit ein Zufall; eine Liste ist eine Aussage.
-window.GS_ANKER_ARTEN = ['post', 'comment', 'geraet'];   // v32.61: #geraet-<id> — der Cron device-alerts verlinkt so (§3.4)
+window.GS_ANKER_ARTEN = ['post', 'comment', 'geraet', 'heute'];   // v32.61: #geraet-<id> — der Cron device-alerts verlinkt so (§3.4)
 // Und die Gegenliste: Arten, die erzeugt, aber bewusst NICHT angesprungen
 // werden — mit Grund. Ohne sie stuende `task` dauerhaft als Fehler im
 // Bericht, obwohl die Entscheidung getroffen ist.
@@ -90359,6 +90413,12 @@ async function _gsBeitragNachladen(postId){
 window.gsAnkerAnspringen = async function(hash){
   var roh = String(hash || '').replace(/^#/, '');
   if (!roh) return false;
+  // F12: #heute ist kein Element, sondern das Fenster „Heute" — der Worker haengt den Anker an den Klick auf eine
+  // Aufgaben-Erinnerung (sw.js PUSH_TAG_ANKER). „wartet" zaehlt als angenommen: der Eingang oeffnet nach der Anmeldung.
+  if (_gsAnkerHeute(roh)) {
+    var _erg = (typeof gsErinnerungZuHeute === 'function') ? gsErinnerungZuHeute() : null;
+    return _erg === 'offen' || _erg === 'wartet';
+  }
   // Nur bekannte Anker-Arten. Was hier nicht steht, ist kein Anker, sondern
   // z.B. der Rueckgabe-Hash eines Magic-Links — davon bleiben die Finger weg.
   // `#comment-<id>` zuerst aufloesen: der geteilte Link kennt nur den
@@ -90459,14 +90519,15 @@ function gsHandleShortcutUrl() {
         screen = null;
       }
     }
-    if (screen) {
+    var _nurAnker = !screen && _gsAnkerHeute(location.hash);   // der Worker liefert bei fehlender Adresse „/#heute"
+    if (screen || _nurAnker) {
       // v32.24: den Anker VOR dem Aufraeumen sichern. Die Bereinigung unten
       // schreibt `location.pathname` ohne Hash zurueck — bis v32.23 war er
       // danach weg, und zwar bevor ihn jemand gelesen hatte.
       var _anker = location.hash || '';
       setTimeout(function(){
         try {
-          if (typeof switchTab === 'function') switchTab(tab);
+          if (screen && typeof switchTab === 'function') switchTab(tab);
           if (_anker && typeof gsAnkerAnspringen === 'function') {
             try { gsAnkerAnspringen(_anker); } catch(_a){}
           }
