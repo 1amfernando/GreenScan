@@ -1896,22 +1896,47 @@ export function sitzungAm(wurzel, rev, merk) {
   const antwort = (l, aufMain) => { const alle = [...new Set(l.map(x => x.sitzung).filter(Boolean))]; return { sitzung: alle[0] || null, weitere: alle.slice(1), eigene: aufMain ? 0 : l.length, aufMain, leer: !l.length, grund: null }; };
   const l = lesen(['-n', String(ADRESSE_COMMITS), MAIN + '..' + rev]);
   if (l == null) return nichts('nicht lesbar');
+  // Ohne gemeinsamen Vorfahr (flacher Klon) ist nicht bekannt, wo main aufhoert: dann hiessen Commits von main „eigene" und die Adresse
+  // waere die des letzten Mergers (gemessen: 2 von 162 Branches im flachen Klon einer Cloud-Sitzung).
+  if (l.length && git(wurzel, ['merge-base', MAIN, rev], NL) == null) return nichts('kein gemeinsamer Vorfahr mit origin/main — flacher Klon? `git fetch --unshallow`');
   if (l.length) return antwort(l, false);
   merk = merk || {};
   if (!merk.mainLinie) merk.mainLinie = new Set((git(wurzel, ['rev-list', '--first-parent', '-n', '5000', MAIN], NL) || '').split('\n').filter(Boolean));
   const kette = lesen(['-n', String(ADRESSE_COMMITS), rev]) || [], ab = kette.findIndex(x => merk.mainLinie.has(x.commit));
   return antwort(ab < 0 ? kette : kette.slice(0, ab), true);
 }
+// Welche Sitzung bin ICH? Zuerst die Umgebung: „cse_X" in CLAUDE_CODE_REMOTE_SESSION_ID ist die Sitzung, die in den Commits „session_X"
+// heisst. Sonst die Commits von HEAD — aber nur, was auf keinem ANDEREN Branch von origin liegt: wer auf dem Branch eines anderen
+// weiterbaut und noch nichts committet hat, erbt dessen Zeile und hielte sich fuer ihn; dann bliebe genau der Zusammenstoss still, der dort
+// am ehesten passiert. Im Zweifel null: lieber einen eigenen Branch zu viel gemeldet als einen fremden verschwiegen.
+export function eigeneSitzung(wurzel, umgebung, ez) {
+  const m = String((umgebung || {}).CLAUDE_CODE_REMOTE_SESSION_ID || '').match(/^(?:cse|session)_([A-Za-z0-9]{8,64})$/);
+  if (m) return 'session_' + m[1];
+  const meine = eigeneNamen(ez).map(n => '--exclude=' + REMOTE + '/' + n.replace(/^sitzung\//, ''));
+  const roh = git(wurzel, ['log', '--first-parent', '--no-show-signature', '--format=%x1e%B', '-n', String(ADRESSE_COMMITS), 'HEAD', '--not'].concat(meine, ['--remotes=' + REMOTE, '--']), { ohneNachladen: true });
+  for (const x of String(roh || '').split('\x1e').slice(1)) { const s = sitzungAusText(x); if (s) return s; }
+  return null;
+}
 export function sitzungenDerZweige(wurzel, refs) { const merk = {}, aus = new Map(); for (const r of refs) aus.set(r, sitzungAm(wurzel, 'refs/remotes/' + r, merk)); return aus; }
-// Wer schrieb diesen Eintrag? Der Commit, der seine Datei anlegte, nennt die Sitzung — auch wenn ihr Branch laengst gemergt und
-// geloescht ist. `ref`: wo der Eintrag gelesen wurde. Traegt der Commit keine Zeile, die Adresse seines Branches (`von`), solange es ihn gibt.
+// Wen fragt man zu diesem Eintrag? Den, der ihn schrieb: der Commit, der seine Datei auf dem Branch des Schreibers (`von`) anlegte
+// (`beimSchreiber`). Gibt es den Branch nicht mehr, der Commit, der sie dorthin brachte, wo sie gelesen wurde (`ref`) — meist derselbe,
+// nach `ernten` oder einem Cherry-Pick aber der, der sie holte; darum sagt die Anzeige dann nicht „schrieb". Traegt keiner eine Zeile:
+// die Sitzung, die auf dem Branch des Schreibers arbeitet.
 export function sitzungDesEintrags(wurzel, e, ref) {
   const NL = { ohneNachladen: true };
   const pfad = e && (e._pfad || (e._datei ? ORDNER + '/' + String(e.id || '').slice(0, 7) + '/' + e._datei : null));
-  const roh = pfad ? git(wurzel, ['--literal-pathspecs', 'log', '--no-show-signature', '--diff-filter=A', '-n', '1', '--format=%H%x1f%B', ref, '--', pfad], NL) : null;
-  if (roh && roh.indexOf('\x1f') > 0) { const s = sitzungAusText(roh.slice(roh.indexOf('\x1f') + 1)); if (s) return { sitzung: s, commit: roh.slice(0, roh.indexOf('\x1f')).trim() }; }
-  const z = e && /^sitzung\//.test(String(e.von || '')) ? REMOTE + '/' + String(e.von).replace(/^sitzung\//, '') : null;
-  if (z && git(wurzel, ['rev-parse', '--verify', '--quiet', 'refs/remotes/' + z + '^{commit}'], NL) != null) { const a = sitzungAm(wurzel, 'refs/remotes/' + z); if (a.sitzung) return { sitzung: a.sitzung, zweig: z }; }
+  const anlage = (rev) => {
+    const roh = pfad ? git(wurzel, ['--literal-pathspecs', 'log', '--no-show-signature', '--diff-filter=A', '-n', '1', '--format=%H%x1f%B', rev, '--', pfad], NL) : null, i = roh ? roh.indexOf('\x1f') : -1;
+    const s = i > 0 ? sitzungAusText(roh.slice(i + 1)) : null;
+    return s ? { sitzung: s, commit: roh.slice(0, i).trim() } : null;
+  };
+  let z = e && /^sitzung\//.test(String(e.von || '')) ? REMOTE + '/' + String(e.von).replace(/^sitzung\//, '') : null;
+  if (z && git(wurzel, ['rev-parse', '--verify', '--quiet', 'refs/remotes/' + z + '^{commit}'], NL) == null) z = null;
+  const beim = z ? anlage('refs/remotes/' + z) : null;
+  if (beim) return Object.assign(beim, { zweig: z, beimSchreiber: true });
+  const hier = anlage(ref);
+  if (hier) return hier;
+  if (z) { const a = sitzungAm(wurzel, 'refs/remotes/' + z); if (a.sitzung) return { sitzung: a.sitzung, zweig: z }; }
   return null;
 }
 
@@ -2355,7 +2380,10 @@ export function marken(e, abl, quelltext) {
   // Branch schrieb so eigene Zeilen in die Ausgabe jedes Lesers („DICH BETREFFEND", eine GELIEFERT-Zeile mit Befehl). Jetzt eine Zeile:
   // Umbrueche werden zu „ · ", der Rest geht durch fremd (die Quelle streng — sie ist ein Ref-Name).
   if (zs && zs.anderswo) m.push('auf ' + (zs.anderswo._quelle ? fremd(zs.anderswo._quelle, 120, { streng: true }) : 'einem anderen Branch') + ' als erledigt geschlossen (' + (zs.anderswo.wohin ? fremd(String(zs.anderswo.wohin).split(/\r?\n/).map(x => x.trim()).filter(Boolean).join(' · '), 160) : '?') + ') — in diesem Baum noch nicht');
-  if (e.art === 'frage') m.push('ohne Antwort' + (e.an === 'fernando' ? ' · an Fernando' : ''));
+  // Die Vorarbeit eines anderen beantwortet eine Frage nicht, steht aber dabei: am 22.12.2026 trugen 14 von 22 Fragen eine gemessene
+  // Vorarbeit mit Empfehlung und hiessen in der Liste weiter nur „ohne Antwort" — der Naechste haette noch einmal gemessen.
+  const vorarbeit = e.art === 'frage' ? r.filter(x => x.von.art === 'antwort' && x.von.von !== e.von) : [];
+  if (e.art === 'frage') m.push('ohne Antwort' + (vorarbeit.length ? ', Vorarbeit in ' + vorarbeit[vorarbeit.length - 1].von.id : '') + (e.an === 'fernando' ? ' · an Fernando' : ''));
   // Ein eigener Nachtrag ist kein Echo: es zaehlt, was ein ANDERER schreibt — oder alles ausser einer Antwort.
   if (e.art === 'befund' && !r.some(x => x.von.art !== 'antwort' || x.von.von !== e.von)) m.push('noch niemand dazu');
   if (e.art === 'idee' && !r.some(x => x.von.von !== e.von)) m.push('kein Zweiter hat sie angesehen');
@@ -3178,18 +3206,21 @@ export function eigeneAenderung(wurzel, opts) {
 }
 // ── Wer aendert was? (22.12.2026, das Adressbuch) Dieselbe Frage wie eigeneAenderung, an einem fremden Ref statt am Arbeitsbaum:
 //    seit dem Abzweigen UND heute anders als main — was main inzwischen genauso traegt (uebernommen, squash-gemergt), ist keine
-//    offene Arbeit mehr. Ohne die Eintraege des Bretts. index.html zaehlt als FUNKTIONEN; „anders als main" heisst dort: der Text
+//    offene Arbeit mehr. Ohne die Eintraege des Bretts (seine Doku zaehlt). index.html zaehlt als FUNKTIONEN; „anders als main" heisst dort: der Text
 //    aller Stellen dieses Namens. Gelesen wird ohne Nachladen; was fehlt, heisst `grund`, nie „nichts geaendert".
 //    opts.basis: zwei Branches, die aufeinander bauen, haben eine gemeinsame Geschichte, die nicht auf main liegt — dann ab dort.
 export function aenderungVonRef(wurzel, ref, opts) {
-  opts = opts || {};
+  // EIN sonderbarer Branch darf nie `lesen`, `holen` und `wer` fuer alle beenden (gemessen: einer, der index.html umbenannt hatte).
+  try { return aenderungRechnen(wurzel, ref, opts || {}); } catch (e) { return { ref, basis: null, dateien: [], funktionen: [], aussen: null, unsicher: false, version: null, grund: 'die Rechnung ist gescheitert: ' + String(e && e.message).split('\n')[0].slice(0, 120) }; }
+}
+function aenderungRechnen(wurzel, ref, opts) {
   const NL = { ohneNachladen: true }, MAIN = 'refs/remotes/' + REMOTE + '/main', voll = 'refs/remotes/' + ref;
   const TEIL = 'liegt nicht im lokalen Objektspeicher (Teilabruf; gelesen wird ohne Nachladen)';
-  const aus = { ref, basis: opts.basis || (git(wurzel, ['merge-base', voll, MAIN], NL) || '').trim() || null, dateien: [], funktionen: [], mehrfach: new Set(), unsicher: false, version: null, grund: null };
+  const aus = { ref, basis: opts.basis || (git(wurzel, ['merge-base', voll, MAIN], NL) || '').trim() || null, dateien: [], funktionen: [], aussen: null, unsicher: false, version: null, grund: null };
   if (!aus.basis) { aus.grund = 'kein gemeinsamer Vorfahr mit origin/main'; return aus; }
   const seit = dateiNamen(wurzel, ['diff', '--name-only', '--no-renames', aus.basis, voll, '--']), gegen = dateiNamen(wurzel, ['diff', '--name-only', '--no-renames', MAIN, voll, '--']);
   if (!seit || !gegen) { aus.grund = 'ein Dateibaum ' + TEIL; return aus; }
-  aus.dateien = [...seit].filter(n => gegen.has(n) && n.indexOf('docs/austausch/') !== 0).sort();
+  aus.dateien = [...seit].filter(n => gegen.has(n) && n.indexOf(ORDNER + '/') !== 0).sort();
   // Seine Version nur, wenn ER sie geaendert hat (sw.js traegt auch die Adresse der Artenliste).
   if (aus.dateien.indexOf('sw.js') >= 0) { const v = (rev) => markenAus(textAnRev(wurzel, rev, 'sw.js').t, null).version; const n = v(voll); if (n && n !== v(aus.basis)) aus.version = n; }
   if (aus.dateien.indexOf('index.html') < 0 || opts.nurDateien) return aus;
@@ -3201,14 +3232,32 @@ export function aenderungVonRef(wurzel, ref, opts) {
   aus.unsicher = !!fa.unsicher;
   // main einmal lesen und zerlegen, nicht je Branch (opts.merk): 6 MB, gemessen 0,15 s.
   const merk = opts.merk || {}, fn = funktionsBereiche(neu.t);
-  // Innere Helfer heissen oft gleich (`los`, `fmt`, `render`): ein Name, den es mehrmals gibt, belegt keine gemeinsame Stelle.
-  { const wieOftDa = new Map(); for (const b of fn.bereiche) wieOftDa.set(b.name, (wieOftDa.get(b.name) || 0) + 1); aus.mehrfach = new Set([...fa].filter(x => wieOftDa.get(x) > 1)); }
+  const fertig = (l) => { aus.funktionen = l.sort(); aus.aussen = aussenGeaendert(alt.t, neu.t, new Set(l)); return aus; };
   if (!merk.main) { const m = textAnRev(wurzel, MAIN, 'index.html'); merk.main = { t: m.t, fb: m.t == null ? null : funktionsBereiche(m.t) }; }
   // Fehlt main hier, oder hat es index.html seit dem Abzweigen nicht geaendert, ist nichts abzuziehen (die sichere Richtung).
-  if (merk.main.t == null || merk.main.t === alt.t) { aus.funktionen = [...fa].sort(); return aus; }
-  const stellen = (t, fb) => { const z = t.split('\n'), m = new Map(); for (const b of fb.bereiche) if (fa.has(b.name)) m.set(b.name, (m.get(b.name) || '') + '\0' + z.slice(b.von - 1, b.bis).join('\n')); return m; };
+  if (merk.main.t == null || merk.main.t === alt.t) return fertig([...fa]);
+  const stellen = (t, fb) => { const z = (t || '').split('\n'), m = new Map(); for (const b of fb.bereiche) if (fa.has(b.name)) m.set(b.name, (m.get(b.name) || '') + '\0' + z.slice(b.von - 1, b.bis).join('\n')); return m; };
   const hier = stellen(neu.t, fn), dort = stellen(merk.main.t, merk.main.fb), offen = new Set([fn, merk.main.fb].flatMap(x => x.unsicherBloecke.flatMap(u => u.namen)));
-  aus.funktionen = [...fa].filter(x => offen.has(x) || hier.get(x) !== dort.get(x)).sort();
+  return fertig([...fa].filter(x => offen.has(x) || hier.get(x) !== dort.get(x)));
+}
+// Welche ganz AUSSEN stehende Deklaration eines Namens ist geaendert? Ein innerer Helfer (`los`, `fmt`) zaehlt nicht fuer sich: die
+// Funktion um ihn herum steht selbst in der Liste. Und aussen gibt es denselben Namen auch mehrmals — sbFetch, openModal, closeModal und
+// gsSyncUserDataOnLogin stehen in index.html zweimal, gsOnLoginSuccess dreimal, `run` und `boot` in mehreren namenlosen Bloecken: dann
+// zaehlt, WELCHE ({ von: wie viele, nr: die geaenderten, in Dateireihenfolge }). Die erste Fassung schloss jeden mehrfachen Namen aus und
+// schwieg damit gerade am Netz-Helfer und am Abgleich. Verglichen wird der Text (wie mit main): nur verschoben ist nicht geaendert.
+// null: nicht bestimmbar, ihre Zahl hat sich geaendert — dann gilt der Name als dieselbe Stelle.
+function aussenGeaendert(altText, neuText, namen) {
+  const aus = new Map();
+  const texte = (t) => {
+    const fb = funktionsBereiche(t), m = new Map(); let z = null;
+    fb.bereiche.forEach((b, i) => { if (fb.eltern[i] >= 0 || !namen.has(b.name)) return; z = z || t.split('\n'); if (!m.has(b.name)) m.set(b.name, []); m.get(b.name).push(z.slice(b.von - 1, b.bis).join('\n')); });
+    return m;
+  };
+  const a = texte(altText), n = texte(neuText);
+  for (const x of namen) {
+    const la = a.get(x) || [], ln = n.get(x) || [];
+    if (la.length || ln.length) aus.set(x, la.length === ln.length ? { von: ln.length, nr: ln.map((s, i) => s === la[i] ? -1 : i).filter(i => i >= 0) } : null);
+  }
   return aus;
 }
 // Dieselbe Stelle in zwei Aenderungen: eine gemeinsame Funktion in index.html oder eine gemeinsame Datei. Nicht die vier Dateien, die
@@ -3216,18 +3265,28 @@ export function aenderungVonRef(wurzel, ref, opts) {
 // Paar da, und die eine Zeile, auf die es ankommt, liest niemand.
 const JEDER_BUMP = new Set(['index.html', 'sw.js', 'STATUS.md', 'data/releases.v1.js']);
 export function gemeinsameStellen(a, b) {
-  const f = new Set(b.funktionen), d = new Set(b.dateien), mehrfach = (x) => (a.mehrfach && a.mehrfach.has(x)) || (b.mehrfach && b.mehrfach.has(x));
-  return { funktionen: a.funktionen.filter(x => f.has(x) && !mehrfach(x)), dateien: a.dateien.filter(n => d.has(n) && !JEDER_BUMP.has(n) && !/\.md$/i.test(n)) };
+  const f = new Set(b.funktionen), d = new Set(b.dateien);
+  // `aussen` fehlt (nur Namen bekannt): der Name genuegt. Sonst muss aussen etwas geaendert sein, und bei beiden dieselbe Deklaration.
+  const gemeint = (s, x) => !s.aussen || (s.aussen.has(x) && (!s.aussen.get(x) || s.aussen.get(x).nr.length > 0));
+  const dieselbe = (x) => { const p = a.aussen && a.aussen.get(x), q = b.aussen && b.aussen.get(x); return !p || !q || p.von !== q.von || p.nr.some(i => q.nr.indexOf(i) >= 0); };
+  return { funktionen: a.funktionen.filter(x => f.has(x) && gemeint(a, x) && gemeint(b, x) && dieselbe(x)), dateien: a.dateien.filter(n => d.has(n) && !JEDER_BUMP.has(n) && !/\.md$/i.test(n)) };
 }
 const keineStelle = (g) => !g.funktionen.length && !g.dateien.length;
 // Bringen zwei Staende eine gemeinsame Geschichte mit, die nicht auf main liegt — aufeinander gestapelt, oder beide auf derselben
-// unfertigen Grundlage —, hat diesen Teil keiner von beiden HIER geaendert: neu gerechnet ab der Gabelung. Steckt einer ganz im anderen,
-// bleibt nichts uebrig: eine Linie, kein Zusammenstoss. Liegt die Gabelung auf main, stimmt `g` schon (nur eine Abkuerzung).
+// unfertigen Grundlage —, hat diesen Teil keiner von beiden HIER geaendert: es zaehlt nur, was beide auch seit der Gabelung geaendert
+// haben. Steckt einer ganz im anderen, bleibt nichts uebrig: eine Linie, kein Zusammenstoss. Haben beide danach main hereingeholt, gibt es
+// MEHRERE Gabelungen (`merge-base` allein nennt nur eine, oft die auf main): jede, die nicht auf main liegt, schraenkt ein. Eingeschraenkt
+// wird `g`, nie ersetzt — sonst gaelte als meine Aenderung, was ein Merge von main mitbrachte. Nicht rechenbar: `g` bleibt, als unsicher.
 function abDerGabelung(wurzel, g, revA, revB, rechne) {
-  const NL = { ohneNachladen: true }, mb = (git(wurzel, ['merge-base', revA, revB], NL) || '').trim();
-  if (!mb || git(wurzel, ['merge-base', '--is-ancestor', mb, 'refs/remotes/' + REMOTE + '/main'], NL) != null) return g;
-  const neu = rechne(mb);
-  return keineStelle(neu) ? null : neu;
+  const NL = { ohneNachladen: true };
+  for (const mb of (git(wurzel, ['merge-base', '--all', revA, revB], NL) || '').split('\n').filter(Boolean)) {
+    if (git(wurzel, ['merge-base', '--is-ancestor', mb, 'refs/remotes/' + REMOTE + '/main'], NL) != null) continue;
+    const neu = rechne(mb);
+    if (!neu) { g = Object.assign({}, g, { unsicher: true }); continue; }
+    g = { funktionen: g.funktionen.filter(x => neu.funktionen.indexOf(x) >= 0), dateien: g.dateien.filter(x => neu.dateien.indexOf(x) >= 0), unsicher: g.unsicher };
+    if (keineStelle(g)) return null;
+  }
+  return g;
 }
 // Alle Paare frischer Branches, die dieselbe Stelle aendern. Zwei Branches EINER Sitzung sind ihre eigene Sache.
 export function zusammenstoesse(wurzel, aenderungen, adressen, merk) {
@@ -3237,8 +3296,8 @@ export function zusammenstoesse(wurzel, aenderungen, adressen, merk) {
     if (sa && sa === sb) continue;
     let g = gemeinsameStellen(a, b);
     if (keineStelle(g)) continue;
-    g = abDerGabelung(wurzel, g, 'refs/remotes/' + a.ref, 'refs/remotes/' + b.ref, (mb) => gemeinsameStellen(aenderungVonRef(wurzel, a.ref, { basis: mb, merk }), aenderungVonRef(wurzel, b.ref, { basis: mb, merk })));
-    if (g) aus.push({ a: a.ref, b: b.ref, funktionen: g.funktionen, dateien: g.dateien, unsicher: a.unsicher || b.unsicher });
+    g = abDerGabelung(wurzel, g, 'refs/remotes/' + a.ref, 'refs/remotes/' + b.ref, (mb) => { const x = aenderungVonRef(wurzel, a.ref, { basis: mb, merk }), y = aenderungVonRef(wurzel, b.ref, { basis: mb, merk }); return x.grund || y.grund ? null : gemeinsameStellen(x, y); });
+    if (g) aus.push({ a: a.ref, b: b.ref, funktionen: g.funktionen, dateien: g.dateien, unsicher: !!(a.unsicher || b.unsicher || g.unsicher) });
   }
   return aus;
 }
@@ -3246,13 +3305,16 @@ export function zusammenstoesse(wurzel, aenderungen, adressen, merk) {
 export function gleicheStelle(wurzel, eigen, aenderungen, adressen, meine, merk) {
   if (!eigen || eigen.grund || !eigen.dateien || !eigen.dateien.length) return [];
   const aus = [];
+  // eigeneAenderung (sie rechnet auch die Halts) kennt nur Namen; welche Deklaration es ist, wird erst gefragt, wenn ein Name passt.
+  const genau = (e) => { if (!e.aussen && e.funktionen.length) { let hier = null; try { hier = fs.readFileSync(path.join(wurzel, 'index.html'), 'utf8'); } catch (_) {} const alt = textAnRev(wurzel, e.basis, 'index.html'); if (!alt.fehlt) e.aussen = aussenGeaendert(alt.t, hier, new Set(e.funktionen)); } return e; };
   for (const [ref, x] of aenderungen) {
     if (meine && (adressen.get(ref) || {}).sitzung === meine) continue;
     let g = gemeinsameStellen(eigen, x);
+    if (g.funktionen.length) g = gemeinsameStellen(genau(eigen), x);
     if (keineStelle(g)) continue;
-    // Baut der andere auf HEAD auf, zaehlt hier, was seither dazukam — auch Ungespeichertes.
-    g = abDerGabelung(wurzel, g, 'HEAD', 'refs/remotes/' + ref, (mb) => { const e = eigeneAenderung(wurzel, { basis: mb }); return gemeinsameStellen(e.grund ? { funktionen: [], dateien: [] } : e, aenderungVonRef(wurzel, ref, { basis: mb, merk })); });
-    if (g) aus.push({ ref, funktionen: g.funktionen, dateien: g.dateien, unsicher: x.unsicher || !!eigen.unsicher });
+    // Baut der andere auf HEAD auf (oder ich auf ihm), zaehlt hier, was seither dazukam — auch Ungespeichertes.
+    g = abDerGabelung(wurzel, g, 'HEAD', 'refs/remotes/' + ref, (mb) => { const e = eigeneAenderung(wurzel, { basis: mb }), y = aenderungVonRef(wurzel, ref, { basis: mb, merk }); return e.grund || y.grund ? null : gemeinsameStellen(genau(e), y); });
+    if (g) aus.push({ ref, funktionen: g.funktionen, dateien: g.dateien, unsicher: !!(x.unsicher || eigen.unsicher || g.unsicher) });
   }
   return aus;
 }

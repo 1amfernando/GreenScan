@@ -229,15 +229,19 @@ const shWort = (s) => { s = String(s); return /^[A-Za-z0-9._\/:@%+=,-]+$/.test(s
 const zeigeBefehl = (g) => 'git show ' + shWort(g.commit + ':' + g.pfad) + '   (nach einem Squash-Merge: git show ' + shWort('origin/main:' + g.pfad) + ')';
 // ── Das Adressbuch (22.12.2026): je frischem Branch die Sitzung, die dort arbeitet, laut ihren Commits (A.sitzungAm — eine Auskunft,
 // kein Beleg). EINE Rechnung je Lauf; `wer` ruft sie erst nach dem Holen.
+// `dazu`: was „frisch" auslaesst und doch mitarbeitet — ein Branch mit vorgehender Uhr, und der auf origin, der heisst wie dieser hier (wer
+// den PR eines anderen unter dessen Namen auscheckt, las sonst „Niemand" ueber genau diesen PR).
 let buch = null;
 function adressbuch() {
   if (buch) return buch;
   const zweige = A.frischeZweige(WURZEL, Date.now(), 14) || [];
-  return buch = { zweige, adressen: A.sitzungenDerZweige(WURZEL, zweige.map(z => z.ref)), ich: A.sitzungAm(WURZEL, 'HEAD') };
+  const dazu = (zweige.zukunft || []).map(z => ({ ref: z.ref, alter: 'Uhr geht vor' })).concat(A.eigeneNamen(zweig).map(n => 'origin/' + n.replace(/^sitzung\//, ''))
+    .filter(r => A.git(WURZEL, ['rev-parse', '--verify', '--quiet', 'refs/remotes/' + r + '^{commit}']) != null).map((ref, i) => ({ ref, alter: i ? 'so hiess dein Branch' : 'heisst wie dein Branch' })));
+  return buch = { zweige, dazu, adressen: A.sitzungenDerZweige(WURZEL, zweige.concat(dazu).map(z => z.ref)), ich: A.eigeneSitzung(WURZEL, process.env, zweig) };
 }
 function adresseText(a) {
   if (!a) return '';
-  const wer = a.sitzung ? '→ ' + nameSicher(a.sitzung, 80) + (a.weitere.length ? ' (davor ' + a.weitere.slice(0, 2).map(x => nameSicher(x, 80)).join(', ') + (a.weitere.length > 2 ? ' … +' + (a.weitere.length - 2) : '') + ')' : '') : (a.leer ? '' : '→ Sitzung unbekannt (kein eigener Commit nennt sie' + (a.grund ? ': ' + knapp(a.grund, 80) : '') + ')');
+  const wer = a.sitzung ? '→ ' + nameSicher(a.sitzung, 80) + (a.weitere.length ? ' (davor ' + a.weitere.slice(0, 2).map(x => nameSicher(x, 80)).join(', ') + (a.weitere.length > 2 ? ' … +' + (a.weitere.length - 2) : '') + ')' : '') : (a.leer ? '' : '→ Sitzung unbekannt (' + (a.grund ? knapp(a.grund, 120) : 'kein eigener Commit nennt sie') + ')');
   return (a.leer ? '· noch kein eigener Commit' : (a.aufMain ? '· schon ganz auf main ' : '')) + wer;
 }
 const alterText = (tage) => tage === 0 ? 'heute' : 'vor ' + tage + (tage === 1 ? ' Tag' : ' Tagen');
@@ -499,10 +503,11 @@ function dichBetreffend(b, abl, sw, aend) {
   // Zwei Koepfe an derselben Stelle (22.12.2026): bis dahin sah es nur, wer die Diffs fremder Branches von Hand las — zwei offene PRs
   // aenderten tryStartCamera, und keine der beiden Sitzungen wusste es. Gerechnet nur, wenn DIESER Stand etwas geaendert hat; die
   // Funktionen fremder Branches (rund 0,5 s je Branch) nur, wenn er welche geaendert hat.
-  if (b.gitDa && !aend.grund && aend.dateien.length) {
+  // Eine Zugabe: scheitert sie, sagt sie es — Halt, Lage und KRITISCH darueber und darunter stehen trotzdem da.
+  if (b.gitDa && !aend.grund && aend.dateien.length) try {
     const ab = adressbuch(), merk = {}, mitFunktionen = aend.funktionen.length > 0, aendVon = new Map();
-    for (const zw of ab.zweige) if (!(ab.adressen.get(zw.ref) || {}).aufMain) aendVon.set(zw.ref, A.aenderungVonRef(WURZEL, zw.ref, { merk, nurDateien: !mitFunktionen }));
-    const gl = A.gleicheStelle(WURZEL, aend, aendVon, ab.adressen, ab.ich.sitzung, merk);
+    for (const zw of ab.zweige.concat(ab.dazu)) { const ad = ab.adressen.get(zw.ref) || {}; if (!ad.aufMain && !(ab.ich && ad.sitzung === ab.ich)) aendVon.set(zw.ref, A.aenderungVonRef(WURZEL, zw.ref, { merk, nurDateien: !mitFunktionen })); }
+    const gl = A.gleicheStelle(WURZEL, aend, aendVon, ab.adressen, ab.ich, merk);
     for (const g of gl.slice(0, o.alles ? 1e9 : 6)) {
       const zl = 'GLEICHE STELLE wie ' + nameSicher(g.ref, 120) + ' ' + adresseText(ab.adressen.get(g.ref)) + ': ' + stellenText(g, 6) + ' — wer zuerst auf main ist, laesst den anderen nachziehen; sprecht es ab';
       befehle.add(zl); z.push(zl);
@@ -510,7 +515,7 @@ function dichBetreffend(b, abl, sw, aend) {
     if (gl.length > 6 && !o.alles) z.push('… +' + (gl.length - 6) + ' weitere Branches an derselben Stelle — `--alles`');
     const offenF = mitFunktionen ? [...aendVon.values()].filter(x => x.grund) : [];
     if (offenF.length) z.push('Ob ' + offenF.length + ' Branch(es) dieselben Funktionen aendern, ist nicht rechenbar: ' + offenF.slice(0, 3).map(x => nameSicher(x.ref, 60)).join(', ') + ' — ' + knapp(offenF[0].grund, 120));
-  }
+  } catch (e) { z.push('!! GLEICHE STELLE ist nicht rechenbar: ' + knapp(e && e.message, 160)); }
   // Was nicht auf origin liegt, sieht niemand: keine Nummer, keine Stelle, keine Adresse (gemessen am selben Abend: zwei Sitzungen
   // bauten Scheiben, die nur in ihrem Container lagen).
   if (b.gitDa && name) {
@@ -795,12 +800,12 @@ function wer() {
   if (!A.git(WURZEL, ['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main'])) ende(2, 'Nicht rechenbar: origin/main ist nicht bekannt (erst `node scripts/austausch.mjs holen`).');
   const adresse = (ref) => { if (!b.adressen.has(ref)) b.adressen.set(ref, A.sitzungAm(WURZEL, 'refs/remotes/' + ref)); return b.adressen.get(ref); };
   const rechne = (ref) => { if (!aend.has(ref)) aend.set(ref, A.aenderungVonRef(WURZEL, ref, { merk })); return aend.get(ref); };
-  const alter = new Map(b.zweige.map(z => [z.ref, z.tage]));
-  const kopfzeile = (ref) => '  ' + nameSicher(ref, 120) + (alter.has(ref) ? '   ' + alterText(alter.get(ref)) : '') + (rechne(ref).version ? '   ' + knapp(rechne(ref).version, 20) : '') + '   ' + adresseText(adresse(ref));
+  const alter = new Map(b.zweige.map(z => [z.ref, z.tage])), dazu = new Map(b.dazu.map(z => [z.ref, z.alter])), alle = [...alter.keys(), ...dazu.keys()];
+  const kopfzeile = (ref) => '  ' + nameSicher(ref, 120) + (alter.has(ref) ? '   ' + alterText(alter.get(ref)) : dazu.has(ref) ? '   (' + dazu.get(ref) + ')' : '') + (rechne(ref).version ? '   ' + knapp(rechne(ref).version, 20) : '') + '   ' + adresseText(adresse(ref));
   const inhalt = (x) => (x.funktionen.length ? x.funktionen.length + (x.funktionen.length === 1 ? ' Funktion' : ' Funktionen') + ': ' + stellenText({ funktionen: x.funktionen, dateien: [], unsicher: x.unsicher }, o.alles ? 1e9 : 8) : '')
     + (x.funktionen.length && x.dateien.length ? '   ·   ' : '') + (x.dateien.length ? x.dateien.length + (x.dateien.length === 1 ? ' Datei' : ' Dateien') + ': ' + stellenText({ funktionen: [], dateien: x.dateien }, o.alles ? 1e9 : 8) : (x.funktionen.length ? '' : 'nichts, was main nicht schon hat')) + (x.grund ? '   !! ' + knapp(x.grund, 160) : '');
-  const laufend = b.zweige.map(z => z.ref).filter(r => !adresse(r).aufMain), fertig = b.zweige.map(z => z.ref).filter(r => adresse(r).aufMain);
-  const alsJson = (ref) => { const x = rechne(ref), a = adresse(ref); return { ref, tage: alter.has(ref) ? alter.get(ref) : null, sitzung: a.sitzung, davor: a.weitere, aufMain: a.aufMain, version: x.version, funktionen: x.funktionen, dateien: x.dateien, unsicher: x.unsicher, grund: x.grund || a.grund }; };
+  const laufend = alle.filter(r => !adresse(r).aufMain), fertig = alle.filter(r => adresse(r).aufMain);
+  const alsJson = (ref) => { const x = rechne(ref), a = adresse(ref); return { ref, tage: alter.has(ref) ? alter.get(ref) : null, hinweis: dazu.get(ref) || null, sitzung: a.sitzung, davor: a.weitere, aufMain: a.aufMain, version: x.version, funktionen: x.funktionen, dateien: x.dateien, unsicher: x.unsicher, grund: x.grund || a.grund }; };
   const schluss = () => aus('\n' + SCHREIB_REGEL + '\nGerechnet aus den Commits auf origin (hoechstens 14 Tage alt' + (geholt ? ', eben geholt' : '') + '): was nicht gepusht ist, sieht niemand; die session_… ist eine Auskunft, kein Beleg.\nNichts geschrieben.');
   if (!was) {
     laufend.forEach(rechne);
@@ -818,7 +823,7 @@ function wer() {
   // Ein Branch (origin/<b>, <b>, sitzung/<b>) oder eine Sitzung.
   const kurz = was.replace(/^(?:refs\/remotes\/)?(?:origin|sitzung)\//, ''), refDa = A.git(WURZEL, ['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/' + kurz + '^{commit}']) != null;
   if (refDa || /^session_/.test(was)) {
-    let refs = refDa ? ['origin/' + kurz] : b.zweige.map(z => z.ref).filter(r => { const a = adresse(r); return a.sitzung === was || a.weitere.indexOf(was) >= 0; });
+    let refs = refDa ? ['origin/' + kurz] : alle.filter(r => { const a = adresse(r); return a.sitzung === was || a.weitere.indexOf(was) >= 0; });
     // Kein frischer Branch: auch die alten ansehen (rund 5 ms je Branch).
     if (!refs.length) refs = (A.git(WURZEL, ['for-each-ref', '--sort=-committerdate', '--format=%(refname:lstrip=2)', 'refs/remotes/origin']) || '').split('\n').filter(r => r && r !== 'origin/HEAD' && r !== 'origin/main').filter(r => { const a = adresse(r); return a.sitzung === was || a.weitere.indexOf(was) >= 0; });
     if (o.json) return aus(JSON.stringify({ geholt, zweige: refs.map(alsJson) }, null, 1));
@@ -830,7 +835,7 @@ function wer() {
   // Eine Stelle: Funktion, Datei oder Ordner.
   const pfad = path.posix.normalize(was.replace(/^\.\//, '')), ordner = pfad.replace(/\/$/, '') + '/';
   laufend.forEach(rechne);
-  const trifft = (x) => x.funktionen.indexOf(was) >= 0 || x.dateien.some(n => n === pfad || n.indexOf(ordner) === 0);
+  const trifft = (x) => x.funktionen.indexOf(was) >= 0 || x.dateien.some(n => pfad === '.' || n === pfad || n.indexOf(ordner) === 0);
   const da = laufend.filter(r => trifft(rechne(r))), offen = laufend.filter(r => rechne(r).grund);
   const namen = A.funktionsNamen(liesRel('index.html')), dateiDa = fs.existsSync(path.join(WURZEL, pfad)) || !!(A.git(WURZEL, ['--literal-pathspecs', 'ls-tree', '--name-only', 'refs/remotes/origin/main', '--', pfad]) || '').trim();
   const istFunktion = namen.has(was);
@@ -838,12 +843,12 @@ function wer() {
     const w = was.toLowerCase(), aehnlich = w.length < 3 ? [] : [...namen].filter(n => n.toLowerCase().indexOf(w) >= 0).slice(0, 6);
     ende(2, '„' + A.fremd(was, 120) + '" kenne ich nicht: keine Funktion in index.html, keine Datei, kein Branch auf origin, keine session_….' + (aehnlich.length ? ' Aehnlich: ' + aehnlich.map(x => knapp(x, 80)).join(', ') : ''));
   }
+  if (!da.length && offen.length) process.exitCode = 2;   // vor der JSON-Ausgabe: auch dort ist „nicht rechenbar" kein „niemand"
   if (o.json) return aus(JSON.stringify({ geholt, stelle: was, zweige: da.map(alsJson), nichtRechenbar: offen }, null, 1));
   if (da.length) { aus('\n„' + A.fremd(was, 120) + '" ' + (da.length === 1 ? 'aendert gerade ein frischer Branch' : 'aendern gerade ' + da.length + ' frische Branches') + ':'); da.forEach(r => aus(kopfzeile(r))); }
   else aus('\nNiemand aendert „' + A.fremd(was, 120) + '" auf einem der ' + laufend.length + ' frischen Branches mit offener Arbeit' + (offen.length ? ' — SOWEIT RECHENBAR' : '') + '.');
-  if (istFunktion && was.length && [...A.funktionsBereiche(liesRel('index.html') || '').bereiche].filter(x => x.name === was).length > 1) aus('  (Diesen Namen tragen mehrere Funktionen in index.html — es kann eine andere sein.)');
+  if (da.length && istFunktion && [...A.funktionsBereiche(liesRel('index.html') || '').bereiche].filter(x => x.name === was).length > 1) aus('  (Diesen Namen tragen mehrere Funktionen in index.html — es kann eine andere sein.)');
   if (offen.length) aus('  !! Nicht rechenbar: ' + offen.map(x => nameSicher(x, 60)).join(', ') + ' — ' + knapp(rechne(offen[0]).grund, 160));
-  if (!da.length && offen.length) process.exitCode = 2;
   schluss();
 }
 
@@ -918,11 +923,13 @@ function andereZeigen(b, e) {
   if (ga.eigenWirktNicht) { aus('  Fuer die anderen gilt: die gesicherte Fassung {' + nameSicher(ga.quelle) + '}' + (ga.andereWirkt ? ', und sie wirkt noch' : ', auch sie wirkt nicht mehr') + ' — ' + knapp(ga.grund, 240)); return; }
   aus('  Fuer die anderen gilt: ' + (ga.quelle ? 'eine andere Fassung {' + nameSicher(ga.quelle) + '}' : 'keine (strittig)') + (ga.grund ? ' — ' + knapp(ga.grund, 240) : '') + (ga.neuAngelegt ? ' (deine Berichtigung zaehlt dort nicht — berichtigen ueber main oder mit neuer id)' : ''));
 }
-// Wen fragen? Der Commit, der den Eintrag anlegte, nennt die Sitzung — auch wenn ihr Branch laengst weg ist (22.12.2026: 22 Fragen
-// ohne eine Antwort, und wer eine beantworten wollte, konnte nicht zurueckfragen).
+// Wen fragen? Die Sitzung, die den Eintrag schrieb, laut ihrem Commit — auch wenn ihr Branch laengst weg ist (22.12.2026: 22 Fragen ohne
+// eine Antwort, und wer eine beantworten wollte, konnte nicht zurueckfragen). Ist der Branch weg, ist nur bekannt, wer ihn hierher brachte.
 function wenFragen(e) {
   const q = e._quelle && e._quelle !== 'Arbeitsbaum' ? 'refs/remotes/' + e._quelle : 'HEAD', s = A.sitzungDesEintrags(WURZEL, e, q);
-  if (s) aus('  Wen fragen: ' + nameSicher(s.sitzung, 80) + (s.commit ? ' (laut dem Commit ' + s.commit.slice(0, 12) + ', der ihn anlegte)' : ' (arbeitet auf ' + nameSicher(s.zweig, 120) + ')') + ' — Auskunft, kein Beleg');
+  if (!s) return;
+  const beleg = s.commit ? 'laut dem Commit ' + s.commit.slice(0, 12) + (s.beimSchreiber ? ' auf ' + nameSicher(s.zweig, 120) : ', der ihn hierher brachte') : 'arbeitet auf ' + nameSicher(s.zweig, 120);
+  aus('  Wen fragen: ' + nameSicher(s.sitzung, 80) + ' (' + beleg + ') — Auskunft, kein Beleg');
 }
 function zeige() { const b = brett(), abl = A.ableiten(b.eintraege), sw = schwarmVon(b); if (!o._.length) ende(2, 'Gebrauch: node scripts/austausch.mjs zeige <id>'); for (const k of o._) { const x = finde(b, k, { strittig: true }); if (x._strittig) strittigZeigen(b, x); else { ganz(x, abl, sw); andereZeigen(b, x); wenFragen(x); } } aus('\nNichts geschrieben.'); }
 function suche() {

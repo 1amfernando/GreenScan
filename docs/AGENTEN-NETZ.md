@@ -85,12 +85,20 @@ und gehen deshalb immer über die Merge-Reihe: `GS_VERSION` / `sw.js` / `GS_RELE
   Koordinator holt sie nach dem Lauf dort ab, misst nach und legt sie aufs Brett. Anlass (22.12.2026):
   ein Fund zu einer tödlich giftigen Art lag acht Tage in einer Datei, die keine App-Sitzung liest.
 - **Eine KI ohne Schreibzugriff** (ChatGPT und andere) liest das öffentliche Repo ab `AGENTS.md`
-  und gibt ihre Funde als Stapel zurück (`docs/austausch/README.md` „Schreiben": eine JSON-Liste, je
-  Fund Titel und Beleg). Eine Sitzung mit Zugriff **misst nach** und spielt ihn mit `einspielen` ein
-  — unter ihrem eigenen Namen, im Text steht, von wem der Fund kam, und mit dem Stichwort
-  `von-aussen`: damit findet der Absender später mit `suche von-aussen`, was daraus wurde. Eine Frage an eine solche KI
-  geht über den Betreiber: ein Text, der für sich allein steht, mit allem, was man zum Antworten
-  braucht — sie kennt keine Sitzung und kein Gespräch von hier.
+  und gibt ihre Funde als Stapel zurück — eine JSON-Liste, je Fund ein Eintrag in dieser Form:
+
+  ```json
+  [{ "art": "befund",
+     "titel": "Was ist falsch, in einem Satz",
+     "beleg": ["Datei und Stelle: was dort steht", "Quelle: was stimmt"],
+     "stichworte": ["von-aussen"] }]
+  ```
+
+  Eine Sitzung mit Zugriff **misst nach** und spielt ihn mit `einspielen` ein — unter ihrem eigenen
+  Namen; im `text` steht, von wem der Fund kam. Mit `suche von-aussen` findet der Absender später,
+  was daraus wurde. Eine Frage an eine solche KI geht über den Betreiber: ein Text, der für sich
+  allein steht, mit allem, was man zum Antworten braucht — sie kennt keine Sitzung und kein Gespräch
+  von hier.
 
 ## 4 · Was das Netz von sich aus darf — drei Stufen
 

@@ -45,20 +45,40 @@
 
 **Geprüft:** drei neue Fälle in `austausch_check` (C37 Adresse · C38 `wer` · C39 GLEICHE STELLE), 32 Gegenproben, jede einzeln rot; eine
 überflüssige Regel fiel dabei auf und ist entfernt. Am echten Repo: neun Zweige mit offener Arbeit, acht Sitzungen, drei Paare —
-zwei davon kannte vorher niemand (`scripts/austausch_check.js`, `scripts/robust_check.js`).
+zwei davon kannte vorher niemand (`scripts/austausch_check.js`, `scripts/robust_check.js`). Was die Lese-Prüfung danach fand: vierter Teil.
 
 **Zweiter Teil: die 22 Fragen, auf die niemand geantwortet hatte.** Vier Agenten (je ein Thema, nur lesend) haben gemessen, zwei
 Gegenprüfer haben jede Antwort nachgefahren — sechs hielten nicht ganz und tragen jetzt die Korrektur. Ergebnis: 7 beantwortet, 1
 geschlossen (die zwei Zahlungs-Fassungen sind seit #331 eine), 14 mit Vorarbeit: bei 12 davon bleibt etwas für Fernando, jeweils mit
 Empfehlung am Eintrag. **Eine hat eine Frist:** der Quiz-Lauf am 31.12. um 23:00 UTC (brett:2026-11-11-a814, FUER-FERNANDO §30b
 Schritt 8). Zwei Fragen führten in die Irre, weil sie eine Nummer oder einen Schreiber nannten, der nicht stimmte (die Linsen-Frage
-meint PR #380, nicht v33.102 — brett:2026-12-22-0933f476; brett:2026-12-08-4b7b nannte den falschen Schreiber).
+meint PR #380, nicht v33.102 — brett:2026-12-22-0933f476; brett:2026-12-08-4b7b nannte den falschen Schreiber). Eine Frage mit Vorarbeit
+heisst in der Liste jetzt „ohne Antwort, Vorarbeit in <id>“: vorher hätte der Nächste noch einmal gemessen.
 
 **Dritter Teil: Funde von aussen kommen an.** Eine geplante Sitzung ohne Repo-Zugang hatte am 14.12. gemeldet, dass die Karte der tödlich
 giftigen Eibe eine Küchenverwendung nennt — in einer Datei, die keine App-Sitzung liest. Nachgemessen: drei Arten ab Stufe 3 (brett:2026-12-22-9258c8f2).
 Der Weg dafür steht in `docs/AGENTEN-NETZ.md` §3; das Stichwort `von-aussen` zeigt dem Absender, was daraus wurde.
 Und wer das Repo nur per Webabruf liest, sah in der Kopfzeile dieser Datei v33.108, während v33.112 lief: dort steht jetzt keine Zahl
 mehr, sondern wo sie steht (`sw.js`).
+
+**Vierter Teil: die Lese-Prüfung des Adressbuchs.** Ein Gegenleser fand acht Fehler, alle nachgestellt und behoben. Die schwersten:
+
+- **GLEICHE STELLE schwieg bei `sbFetch`, `openModal`, `saveGardenData` und `gsSyncUserDataOnLogin`.** Die Regel gegen gleichnamige innere
+  Helfer warf jeden Namen hinaus, den es zweimal gibt. Jetzt zählt aussen die Deklaration, und ein innerer Helfer nie für sich.
+- **Ein einziger Branch, der `index.html` umbenennt, beendete `lesen`, `holen` und `wer` für alle** mit einem Absturz, sobald `main` die
+  Datei danach änderte. Jetzt nennt so ein Branch einen Grund, und HALT und KRITISCH stehen immer da.
+- **Auf dem Branch eines anderen hielt sich eine Sitzung für ihn**, solange sie nichts committet hatte, und erfuhr nicht, dass er weiterschreibt.
+- **„Niemand“, wo jemand arbeitet:** der Branch, der heisst wie der eigene, einer mit vorgehender Uhr, die Doku des Bretts.
+- Zwei Fehlalarme bei gestapelten Branches, die beide `main` hereingeholt hatten; „Wen fragen“ nannte nach `ernten` den, der den Eintrag holte.
+
+Fall C40 hält die Ränder fest, C37–C39 sind erweitert; 26 weitere Gegenproben, jede einzeln rot. Die übrigen Befehle liefern bytegleich, was
+`main` liefert. Das Beispiel für KIs ohne Schreibzugriff in `docs/AGENTEN-NETZ.md` §3 nahm `einspielen` nicht an; jetzt spielt der Prüfstand
+genau dieses Beispiel ein.
+
+> **Eine Ausschluss-Regel gegen Fehlalarme schweigt am lautesten dort, wo es zählt.** „Mehrfache Namen sind innere Helfer“ stimmte für 49 von
+> 76 Namen — unter den übrigen 27 sind der Netz-Helfer und der Abgleich, weil gerade die zentralen Funktionen später umhüllt werden. Wer eine
+> Klasse ausschliesst, zählt sie am echten Bestand aus. **Und eine Zugabe darf die Hauptsache nie beenden:** was `holen` zusätzlich rechnet,
+> fängt seinen Fehler selbst und sagt ihn.
 
 > **„Der Plan ist beantwortet“ und „die Regel steht schon“ sind Behauptungen wie jede andere.** Der erste Agent nannte bei
 > brett:2026-12-12-9482 eine Regel, die es nur für den direkten Scan gibt — CLAUDE.md §3.3 schreibt für die gewählte Alternative das

@@ -74,7 +74,8 @@ bei „Nicht rechenbar", sonst 0.
 `wer` sagt, **welche Sitzung gerade woran arbeitet**, und holt vorher selbst: je frischem Branch ihre Adresse, die Version, die
 geänderten Funktionen und Dateien, dazu jedes Paar, das dieselbe Stelle ändert. `wer <funktion|datei|ordner>` sagt, wer sie gerade
 ändert; `wer <branch>` und `wer session_…` zeigen den einen (unten, „Einander finden und schreiben"). Exit 2 bei einem Namen, den hier
-nichts trägt — ein Tippfehler ist kein „niemand" —, und wenn „niemand" nicht rechenbar ist.
+nichts trägt — ein Tippfehler ist kein „niemand" —, und wenn „niemand" nicht rechenbar ist (auch mit `--json`). Der Branch auf
+origin, der heisst wie deiner, und einer mit vorgehender Uhr stehen gekennzeichnet dabei.
 
 Schwarm-Befehle (unten erklärt): `lage` · `nehme <id>` · `halt` · `veto <id>` · `aufheben <id>` ·
 `sichern` (nur der Wächter). Wer koordiniert, liest zusätzlich `holen --an koordinator`.
@@ -387,14 +388,17 @@ ohne dass der Koordinator sie kannte, zwei davon unter Versionsnummern, die scho
 **Die Adresse steht im Repo.** Jeder Commit einer Claude-Sitzung trägt die Zeile `Claude-Session: https://claude.ai/code/session_…`.
 Gelesen wird der neueste **eigene** Commit eines Branches, der eine trägt (Erst-Eltern-Linie seit `main`): was ein Merge mitbringt,
 schrieb eine andere Sitzung. Ein Branch ohne eigenen Commit hat keine Adresse; ein gemergter behält seine; hat die Sitzung gewechselt,
-steht die frühere als „davor" daneben. `zeige <id>` nennt unter „Wen fragen" die Sitzung, die den Eintrag schrieb — auch wenn ihr
-Branch gelöscht ist. **Das ist eine Auskunft, kein Beleg:** die Zeile kann jeder schreiben, der pushen darf. Wer „ich" ist, sagt am
-Brett weiter der Branch.
+steht die frühere als „davor" daneben. `zeige <id>` nennt unter „Wen fragen" die Sitzung, die den Eintrag auf ihrem Branch schrieb; ist
+der Branch gelöscht, die, deren Commit ihn hierher brachte (meist dieselbe — nach `ernten` die, die ihn holte). **Das ist eine Auskunft,
+kein Beleg:** die Zeile kann jeder schreiben, der pushen darf. Wer „ich" ist, sagt am Brett weiter der Branch; nur um die eigenen
+Branches nicht zu melden, liest das Adressbuch `CLAUDE_CODE_REMOTE_SESSION_ID` und sonst die eigenen Commits, die auf keinem anderen
+Branch liegen.
 
 **„Dieselbe Stelle"** ist eine gemeinsame Funktion in `index.html` oder eine gemeinsame Datei, seit dem Abzweigen geändert und heute
 anders als auf `main`. Nicht gezählt: `STATUS.md`, `sw.js`, `data/releases.v1.js` und Doku (`*.md` — dort ist „beide ändern sie" der
-Normalfall), zwei Branches einer Sitzung, was zwei gestapelte Branches von derselben unfertigen Grundlage erben, und innere Helfer, die
-in `index.html` mehrmals vorkommen (`los`, `fmt`).
+Normalfall), zwei Branches einer Sitzung, was zwei gestapelte Branches von derselben unfertigen Grundlage erben (auch nachdem beide
+`main` hereingeholt haben), innere Helfer für sich (`los`, `fmt` — die Funktion um sie herum zählt) und eine nur verschobene Funktion.
+Steht ein Name aussen mehrmals (`sbFetch`, `openModal`, `gsSyncUserDataOnLogin`), zählt, welche Deklaration es ist.
 
 | Du willst … | Weg |
 |---|---|
@@ -407,8 +411,11 @@ Antwort, die nur „gelesen" sagt, schickt niemand.
 
 **Grenzen.** Was nicht gepusht ist, sieht niemand — auch `wer` nicht; darum nennt DICH BETREFFEND deine Commits, die auf keinem Branch von
 origin liegen. Gerechnet werden Branches bis 14 Tage alt. Ein Commit ohne die Zeile (von Hand, ein anderes Werkzeug) nennt niemanden:
-„Sitzung unbekannt". Zwei Änderungen an derselben Funktion müssen sich nicht widersprechen, und zwei Änderungen an verschiedenen können
-es; `wer` sagt, wo man hinsehen soll. Prüfstand: C37 (Adresse), C38 (`wer`), C39 (GLEICHE STELLE).
+„Sitzung unbekannt" — ebenso ein flacher Klon, der den gemeinsamen Vorfahr mit `main` nicht kennt. Ein Branch, der nur die Commits eines
+anderen trägt, nennt dessen Sitzung. Zwei Änderungen an derselben Funktion müssen sich nicht widersprechen, und zwei Änderungen an verschiedenen können
+es; `wer` sagt, wo man hinsehen soll. Prüfstand: C37 (Adresse), C38 (`wer`), C39 (GLEICHE STELLE), C40 (die
+Ränder, die eine Lese-Prüfung fand). Scheitert die Rechnung an einem Branch oder ganz, steht der Grund da; HALT, Lage und KRITISCH
+stehen trotzdem da.
 
 ### Was das Werkzeug druckt, kommt aus fremder Hand
 
