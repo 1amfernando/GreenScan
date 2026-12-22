@@ -795,7 +795,8 @@ entfernt den Eintrag dann für alle Leser. Die Regeln:
 
 ### Wächter 2 und die Sicherung
 
-`.github/workflows/brett-waechter.yml` läuft **ohne Sitzung** stündlich (cron `23 * * * *`; `node
+`.github/workflows/brett-waechter.yml` läuft **ohne Sitzung** bei jedem Merge auf `main` und nach Zeitplan
+(cron `23 * * * *` — ein Wunsch an GitHub, keine Frist: am 22.12.2026 startete einer von sieben; `node
 scripts/austausch.mjs sichern`) und kopiert jede Eintragsdatei jedes Branches byte-gleich auf den Branch
 **`zz-sicherung`** (das Z-Präfix: er sortiert hinter allen, und das Brett liest ihn ausdrücklich zuletzt
 — wo das Original noch liegt, gilt das Original, aber die Fassung unter `eintraege/` bestimmt den
@@ -1387,7 +1388,7 @@ Teilabruf, kein flacher Klon).
   er hat berichtigt, seine id war einmal strittig (eine Fassung mit fremdem `von`), er arbeitet auf einem
   anderen Branch weiter, und sein alter Branch und die fremde Fassung verschwinden. Dann hält die
   Sicherung seine ältere Heim-Fassung unter `fassungen/`, und die aktuelle ist bis zum nächsten
-  Wächterlauf (stündlich) „nicht entscheidbar" — bei einem Halt ist `naechste` so lange nicht rechenbar
+  Wächterlauf „nicht entscheidbar" — bei einem Halt ist `naechste` so lange nicht rechenbar
   (sichere Richtung). Gemessen mit dem echten Wächter (Runde 5d, Gruppe Leser): nach dem Lauf, der die
   fremde Fassung weg sieht, strittig; nach dem nächsten liegt die berichtigte Fassung unter `eintraege/`
   und gilt. Ohne Vorgeschichte (die id lag schon unter `eintraege/`) tritt es nicht auf. *Aufheben:* die

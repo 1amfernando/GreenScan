@@ -7,7 +7,7 @@ name: Brett-Wächter
 # Gemessen am 17.11.2026: 72 von 165 Brett-Einträgen lagen auf genau EINEM Branch und nirgends sonst.
 # Ein Force-Push, ein von Hand gelöschter Branch oder ein stale PR (weekly-cleanup: delete-branch)
 # hätte sie ohne jede Meldung vernichtet — eine Sitzung, die das bemerken könnte, gibt es dann nicht
-# mehr. Deshalb läuft der Wächter OHNE Sitzung: stündlich kopiert er jede Eintragsdatei jedes Branches
+# mehr. Deshalb läuft der Wächter OHNE Sitzung: bei jedem Merge auf main und nach Zeitplan kopiert er jede Eintragsdatei jedes Branches
 # byte-gleich auf den Branch `zz-sicherung` (Z-Präfix: er sortiert hinter allen anderen, und das Brett
 # liest ihn zuletzt — nur, wo kein Original mehr liegt). Was nur noch dort liegt, meldet er.
 #
@@ -24,7 +24,13 @@ name: Brett-Wächter
 #   zurückgesetzt oder gelöscht — dann wird der Lauf ROT. Ein gescheiterter Push gibt keinen Fehlalarm.
 #
 # Er schreibt NUR auf zz-sicherung. Keine Migration, kein Ausliefern, kein Löschen fremder Branches.
+#
+# Zwei Auslöser (Fernando, 22.12.2026): der Zeitplan ist ein Wunsch an GitHub, keine Frist — von den ersten sieben
+# bestellten Läufen startete einer. Der Start beim Merge auf main ist sicher. Und NUR main: ein `push` auf jedem Branch
+# oder ein `pull_request` führe Workflow und Werkzeug des FREMDEN Branches mit Schreibrecht aus (austausch_check C13).
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
