@@ -162,7 +162,9 @@ der Zusammenführung mit `main` (22.12.2026, `main` bei v33.117).
   `gsSecurityInit`, weil `sbIsLoggedIn()` in den ersten 500 ms mit so einem Token noch „ja“ sagt). K2: in der schon offenen App liest
   ein `hashchange`-Zuhörer genau `#heute` (derselbe Eingang wie beim Laden, die Adresse verliert den Anker; jeder andere Anker bleibt
   unberührt), und der Zurück-Zuhörer nimmt diese Navigation nicht mehr als Zurück-Druck (Chromium meldet sie auch als `popstate`:
-  „Meine Pflanzen“ sprang auf die Startseite). K3: `/?screen=constructor`, `__proto__`, `toString` liessen die App leer —
+  „Meine Pflanzen“ sprang auf die Startseite). Reichweite von K2: es greift nur, wenn die Meldung keine Adresse trägt und die App
+  auf `/` steht; mit `/?screen=favs` (so sendet `daily-push-checker`) und in der installierten PWA (`start_url` `/?source=pwa`)
+  lädt die App beim Klick neu — das ist der Kaltstart-Weg (L1/L3), nicht K2. K3: `/?screen=constructor`, `__proto__`, `toString` liessen die App leer —
   `gsHandleShortcutUrl` schlägt über `_gsNachschlag` nach, der Parameter verschwindet wie bei jedem unbekannten Bildschirm.
   `wiring_check` Richtung 7: L4b, L11, L12 neu (16 Fälle, 0 rot; sieben Gegenproben einzeln rot); L4 meldet jetzt wirklich an (Sitzung
   im Speicher und Bild weg) und prüft davor „Bild weg, niemand angemeldet → nichts geht auf“; `robust_check` „Pruefstands-Sitzung“
@@ -173,6 +175,14 @@ der Zusammenführung mit `main` (22.12.2026, `main` bei v33.117).
   (wegen der Zeile im Zurück-Zuhörer). Was die Gegenprüfung selbst als nicht gemessen nennt: sie hat keinen Playwright-Prüfstand
   gefahren (die Zahlen zu F12 und N1–N3 oben sind die Angabe des Baus, von ihr gelesen und in Node nachgerechnet), die Lagen K1 und
   K2 hatte sie aus dem Code hergeleitet; `naht_check` endete beim Bau mit Exit 2 (kein Postgres).
+- **A1 (22.12.2026, Nachzug auf der gestapelten Kette nach der dritten Gegenprüfung, Lage G):** `gsHandleShortcutUrl` nimmt den
+  Anker `#heute` sofort aus der Adresse, nicht erst im 800-ms-Zeitgeber (`screen` und `source` räumt weiter der Zeitgeber). Legte
+  in dieser Zeit etwas den Zurück-Eintrag an, erbte er den Anker: der erste Zurück-Druck landete auf `/#heute` und öffnete „Heute“
+  neu, der zweite verliess die App bei offenem Fenster. `wiring_check` Richtung 7, L13 (17 Fälle, 0 rot): Kaltstart mit `/#heute`,
+  ein Tab-Wechsel 300 ms nach `DOMContentLoaded`; Gegenprobe auf einer Kopie ohne die Zeile rot — an der Adresse und, mit
+  abgeschalteter Adress-Prüfung, an „Zurück 1 hat ‚Heute‘ nicht geschlossen“ (die Gegenprüfung hatte die Lage im Modell gerechnet,
+  hier steht sie im Browser). Grenze: der Handler läuft 100 ms nach `DOMContentLoaded`; ein Verlaufs-Eintrag, der davor entsteht,
+  erbt den Anker weiter.
 - **Nicht behoben, bewusst (vollständig, Stand nach K3):**
   - der Spitzname steht als Ort — im Abschnitt „Standort“ und im Kartenkopf (dort so schon auf `main`; `kalender_check` verlangt
     „Fensterbank“ im Standort): eine Entscheidung über beide Stellen;
