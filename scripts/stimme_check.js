@@ -1,10 +1,14 @@
 // scripts/stimme_check.js — spricht die Pflanze, was ihre Messwerte hergeben? (erste Scheibe)
-// Liest die ECHTEN Funktionen aus index.html (kein Nachbau) und fuehrt die reine Rechnung aus:
-// gsStimmeUrteil (Zustand aus verletzten Regeln) und _gsStimmeSatz (Satz je Zustand).
-// Gegenproben: ohne Sensor nie „gut"; eine unbekannte Messgroesse nie „gut"; Wasser vor Licht.
+// Liest die ECHTEN Funktionen aus index.html (kein Nachbau) und fuehrt sie aus. Zwei Teile:
+//   1 · die reine Rechnung: gsStimmeUrteil (Zustand aus verletzten Regeln), _gsStimmeSatz (Satz je Zustand)
+//   2 · die LAGE mit gestellten Geraeten, Regeln und Messwerten: die echte gsRegelnPruefen, _gsPflanzeGeraete,
+//       gsPflanzenStimmeLage und _gsStimmeAntwort laufen durch — gestellt sind nur die Speicher-Leser
+//       (gsGeraete, gsRegeln, gsMesswerte), der Katalog und die Uhr. Jeder Fall traegt das Kuerzel seines
+//       Lesefunds (L1, L2, L3, N1 …): Teil 1 allein mass die Vorlage, nicht die Ware (Fund T1).
+// Gegenprobe gegen einen anderen Stand: GS_STIMME_HTML=<datei> node scripts/stimme_check.js
 const fs = require('fs');
 const path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(process.env.GS_STIMME_HTML || path.join(__dirname, '..', 'index.html'), 'utf8');
 
 function ausziehen(name) {
   const i = html.indexOf('\nfunction ' + name + '(');
@@ -24,7 +28,7 @@ function pruefe(name, ist, soll) {
   else { rot++; console.log('!! ' + name + ': ist ' + JSON.stringify(ist) + ', soll ' + JSON.stringify(soll)); }
 }
 
-// Urteil
+// ── Teil 1 · Urteil ──────────────────────────────────────────────────────────
 pruefe('ohne Sensor ist nie gut', urteil([], 0, 0, 0), 'nicht_geprueft');
 pruefe('Sensor ohne plausiblen Wert ist nicht gut', urteil([], 1, 0, 2), 'nicht_geprueft');
 pruefe('alles erfuellt ist gut', urteil([], 1, 2, 0), 'gut');
@@ -37,11 +41,91 @@ pruefe('Luft', urteil([{ metric: 'air_humidity', op: 'below' }], 1, 0, 0), 'schl
 pruefe('Wasser geht vor Licht', urteil([{ metric: 'light', op: 'above' }, { metric: 'soil_moisture', op: 'below' }], 2, 0, 0), 'zu_wenig_wasser');
 pruefe('unbekannte Messgroesse ist nicht gut', urteil([{ metric: 'ph', op: 'above' }], 1, 1, 0), 'unbekannt');
 
-// Saetze: jeder Zustand hat einen eigenen Satz, und „gut" behauptet nichts Falsches
-const alle = ['gut', 'teilweise', 'zu_wenig_wasser', 'zu_viel_wasser', 'zu_viel_licht', 'zu_wenig_licht', 'schlechte_luft', 'unbekannt', 'nicht_geprueft'];
+// Saetze: jeder Zustand hat einen eigenen Satz
+const alle = ['gut', 'stumm', 'teilweise', 'zu_wenig_wasser', 'zu_viel_wasser', 'zu_viel_licht', 'zu_wenig_licht', 'schlechte_luft', 'unbekannt', 'nicht_geprueft'];
 const saetze = alle.map((z) => satz(z, 1));
 pruefe('je Zustand ein eigener Satz', new Set(saetze).size, alle.length);
 pruefe('ohne Sensor sagt sie es', satz('nicht_geprueft', 0).indexOf('keinen Sensor') >= 0, true);
+
+// ── Teil 2 · die Lage mit gestellten Geraeten, Regeln und Werten (T1) ───────────────
+// Alle Funktionen der Stimme (gsStimme*, _gsStimme*) werden aus dem Quelltext GEFUNDEN, nicht aufgezaehlt:
+// ein neuer Helfer laeuft mit, ein entfernter macht den Fall rot (die Lage wirft).
+const JETZT = Date.parse('2026-12-22T12:00:00Z');
+const stimmeNamen = [];
+html.replace(/\nfunction ((?:gsStimme|_gsStimme)\w*)\(/g, (_, n) => { if (stimmeNamen.indexOf(n) < 0) stimmeNamen.push(n); return _; });
+const lageSrc = ['gsRegelnPruefen', '_gsPflanzeGeraete', 'gsPflanzenStimmeLage'].concat(stimmeNamen).map(ausziehen).join('\n');
+function welt(geraete, regeln, werte) {
+  const W = {};
+  const env = {
+    gsGeraete: () => geraete,
+    gsRegeln: () => regeln,
+    gsMesswerte: (gid, m) => werte.filter((w) => w.geraet_id === gid && w.metric === m).sort((a, b) => String(a.ts).localeCompare(String(b.ts))),
+    _gsMetric: (m) => ({ key: m, unit: '' }), _gsMetricLabel: (k) => k.key,
+    _gsKalZeit: (t) => String(t).slice(11, 16), _gsKalDatumKurz: (t) => String(t).slice(0, 10),
+    _gsSatz: (s) => s,
+  };
+  class Uhr extends Date { constructor(...a) { if (a.length) super(...a); else super(JETZT); } static now() { return JETZT; } }
+  new Function(...Object.keys(env), 'Date', 'W', lageSrc + '\nW.lage = gsPflanzenStimmeLage; W.antwort = _gsStimmeAntwort; W.pruefen = gsRegelnPruefen;')(...Object.values(env), Uhr, W);
+  return W;
+}
+const vor = (min) => new Date(JETZT - min * 60000).toISOString();
+const G = (o) => Object.assign({ id: 'g1', kind: 'manual', plant_id: 'p1' }, o || {});
+let rNr = 0;
+const R = (o) => Object.assign({ id: 'r' + (++rNr), geraet_id: 'g1', op: 'below', for_minutes: 0, enabled: true }, o);
+const M = (metric, wert, minVor, gid) => ({ geraet_id: gid || 'g1', metric, wert, ts: vor(minVor), quality: 2 });
+// Faehrt einen Fall: die Lage und die drei Antworten. Wirft die Rechnung, ist der Fall rot (nicht der Lauf).
+function fall(geraete, regeln, werte) {
+  try {
+    const W = welt(geraete, regeln, werte), l = W.lage({ id: 'p1' });
+    const a = (f) => W.antwort(f, l.zustand, l.geraete, l.rollen);
+    return { z: l.zustand, wie: a('wie'), wasser: a('wasser'), licht: a('licht'), regeln: geraete.map((g) => W.pruefen(g.id).map((z) => z.zustand)) };
+  } catch (e) { return { z: 'WIRFT: ' + e.message, wie: '', wasser: '', licht: '', regeln: [] }; }
+}
+const sagt = (text, stueck) => String(text).indexOf(stueck) >= 0;
+const TAG = 1440;
+let f;
+
+// Selbstprobe: der Fall misst die ECHTE Regelpruefung (ein gestellter Wert unter der Schwelle ist „verletzt“)
+f = fall([G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 12, 5)]);
+pruefe('Selbstprobe · die echte gsRegelnPruefen rechnet (12 unter 20 ist verletzt)', f.regeln, [['verletzt']]);
+pruefe('Feuchte unter der Schwelle → zu wenig Wasser, Antwort „Giessen“', [f.z, sagt(f.wasser, 'Giessen')], ['zu_wenig_wasser', true]);
+
+// L1/s1/W1 · eine Schnellfrage antwortet nur aus den Regeln IHRER Messgroesse
+f = fall([G()], [R({ metric: 'air_temp', threshold: 3 })], [M('air_temp', 15, 5)]);
+pruefe('L1 · nur ein Thermometer: Wasser sagt nie „feucht genug“, Licht nie „passt“', [f.z, sagt(f.wasser, 'feucht genug'), sagt(f.licht, 'passt')], ['gut', false, false]);
+f = fall([G()], [R({ metric: 'battery', threshold: 20 })], [M('battery', 90, 5)]);
+pruefe('W1 · nur eine Batterie-Regel: Wasser sagt nie „feucht genug“', sagt(f.wasser, 'feucht genug'), false);
+f = fall([G()], [R({ metric: 'soil_moisture', threshold: 20 }), R({ metric: 'air_temp', threshold: 3 })], [M('air_temp', 15, 5)]);
+pruefe('L1 (Fall K) · Feuchte-Regel ohne Wert + Thermometer: teilweise, Wasser sagt nie „feucht genug“', [f.z, sagt(f.wasser, 'feucht genug')], ['teilweise', false]);
+f = fall([G()], [R({ metric: 'soil_moisture', threshold: 20, for_minutes: 60 }), R({ metric: 'air_temp', threshold: 3 })], [M('soil_moisture', 50, 30), M('soil_moisture', 5, 10), M('soil_moisture', 5, 0), M('air_temp', 15, 5)]);
+pruefe('s1 (c) · Feuchte unter der Schwelle, Regel wartet noch: Wasser sagt nie „feucht genug“', sagt(f.wasser, 'feucht genug'), false);
+f = fall([G()], [R({ metric: 'soil_moisture', op: 'above', threshold: 80 })], [M('soil_moisture', 5, 5)]);
+pruefe('L1 · nur eine Obergrenze erfuellt (Erde bei 5): Wasser sagt nie „feucht genug“', sagt(f.wasser, 'feucht genug'), false);
+
+// L3 · ein Zustand verdeckt die andere Messgroesse nicht
+f = fall([G()], [R({ metric: 'light', threshold: 2000 }), R({ metric: 'soil_moisture', threshold: 20 })], [M('light', 0, 5), M('soil_moisture', 50, 5)]);
+pruefe('L3 · Licht verletzt, Feuchte erfuellt: Wasser leugnet den Sensor nicht', [f.z, sagt(f.wasser, 'feucht genug'), sagt(f.wasser, 'keinen Feuchte-Sensor')], ['zu_wenig_licht', true, false]);
+f = fall([G()], [R({ metric: 'light', threshold: 2000 }), R({ metric: 'soil_moisture', threshold: 20 })], [M('light', 9000, 5), M('soil_moisture', 10, 5)]);
+pruefe('L3 · Feuchte verletzt, Licht erfuellt: Licht leugnet die Messung nicht', [f.z, sagt(f.licht, 'passt'), sagt(f.licht, 'messe mein Licht nicht')], ['zu_wenig_wasser', true, false]);
+
+// N1 · eine Stale-Regel zu HABEN heisst nicht stumm: erfuellt = das Geraet meldet sich
+const sensor = (o) => G(Object.assign({ kind: 'sensor', capabilities: { interval_s: 900 } }, o));
+f = fall([sensor({ last_seen_at: vor(5) })], [R({ op: 'stale', metric: null }), R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 5)]);
+pruefe('N1 · Stale-Regel ERFUELLT (meldet sich vor 5 Min): die Pflanze sagt nicht „laenger nicht gemeldet“', [f.regeln, f.z, sagt(f.wie, 'nicht gemeldet')], [[['erfuellt', 'erfuellt']], 'gut', false]);
+f = fall([G()], [R({ op: 'stale', metric: null }), R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 5)]);
+pruefe('N1 · Stale-Regel nicht pruefbar (Geraet von Hand, Wert vor 5 Min): nicht „stumm“', [f.z, sagt(f.wie, 'nicht gemeldet')], ['gut', false]);
+
+// L2/s2/W2 · ein stummer Sensor ergibt nie „gut“ und nie „feucht genug“ aus seinem alten Wert
+f = fall([sensor({ last_seen_at: vor(5 * TAG) })], [R({ op: 'stale', metric: null }), R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 5 * TAG)]);
+pruefe('L2 · Stale-Regel VERLETZT (5 Tage still): Zustand stumm, Wasser sagt nie „feucht genug“', [f.z, sagt(f.wasser, 'feucht genug'), sagt(f.wasser, 'nicht gemeldet')], ['stumm', false, true]);
+f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 30 * TAG)]);
+pruefe('L2 (Fall B) · Geraet „lost“, Wert 30 Tage alt, keine Stale-Regel: stumm statt gut', [f.z, sagt(f.wasser, 'feucht genug')], ['stumm', false]);
+f = fall([sensor({ last_seen_at: vor(5 * TAG) }), G({ id: 'g2' })],
+  [R({ op: 'stale', metric: null }), R({ metric: 'soil_moisture', threshold: 20 }), R({ geraet_id: 'g2', metric: 'air_temp', threshold: 3 })],
+  [M('soil_moisture', 55, 5 * TAG), M('air_temp', 15, 5, 'g2')]);
+pruefe('L2 · eines von zwei Geraeten stumm: nicht „gut“, sondern teilweise; Wasser nennt den stummen Sensor', [f.z, sagt(f.wasser, 'feucht genug'), sagt(f.wasser, 'nicht gemeldet')], ['teilweise', false, true]);
+f = fall([sensor({ last_seen_at: vor(5 * TAG) })], [R({ op: 'stale', metric: null }), R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 5 * TAG)]);
+pruefe('L2 · stummer Lichtsensor: Licht sagt nie „passt“', [sagt(f.licht, 'passt'), sagt(f.licht, 'nicht gemeldet')], [false, true]);
 
 console.log('stimme_check: ' + gruen + ' gruen, ' + rot + ' rot');
 process.exit(rot ? 1 : 0);

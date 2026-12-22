@@ -44054,27 +44054,35 @@ function gsStimmeUrteil(verletzt, anzahlGeraete, erfuellt, unklar) {
   return unklar ? 'teilweise' : 'gut';
 }
 // Teilzustand je Rolle (Wasser = soil_moisture, Licht = light): aus den Regeln DIESER Rolle,
-// nie aus dem Gesamturteil. Stumme Sensoren (op 'stale') sind ein eigener Zustand, kein „gut".
+// nie aus dem Gesamturteil. Eine Regel an einem STUMMEN Geraet (z.stumm) zaehlt nie als erfuellt:
+// ihr letzter Wert ist alt. Reihenfolge wie im Gesamturteil: verletzt · erfuellt (frisch) · stumm.
 function _gsStimmeRolle(rollenRegeln) {
   if (!rollenRegeln.length) return 'keine_regel';
-  if (rollenRegeln.some(function (z) { return z.op === 'stale'; })) return 'stumm';
   var v = rollenRegeln.filter(function (z) { return z.zustand === 'verletzt'; });
   if (v.some(function (z) { return z.op === 'below'; })) return 'verletzt_unten';
   if (v.length) return 'verletzt_oben';
-  if (rollenRegeln.some(function (z) { return z.zustand === 'erfuellt' && z.op === 'below'; })) return 'erfuellt_untergrenze';
-  if (rollenRegeln.some(function (z) { return z.zustand === 'erfuellt'; })) return 'erfuellt_obergrenze';
+  var frisch = rollenRegeln.filter(function (z) { return !z.stumm; });
+  if (frisch.some(function (z) { return z.zustand === 'erfuellt' && z.op === 'below'; })) return 'erfuellt_untergrenze';
+  if (frisch.some(function (z) { return z.zustand === 'erfuellt'; })) return 'erfuellt_obergrenze';
+  if (rollenRegeln.some(function (z) { return z.stumm; })) return 'stumm';
   return 'nicht_pruefbar';
+}
+// Stumm ist ein Geraet, wenn seine Stale-Regel VERLETZT ist (gsRegelnPruefen: laenger als drei
+// Meldeintervalle still) oder der Server es als verloren fuehrt (status 'lost') — nicht schon,
+// weil es eine Stale-Regel HAT: eine erfuellte heisst gerade, dass es sich meldet (Fund N1).
+function _gsStimmeGeraetStumm(g, regeln) {
+  return !!(g && g.status === 'lost') || (regeln || []).some(function (z) { return z.op === 'stale' && z.zustand === 'verletzt'; });
 }
 function gsPflanzenStimmeLage(p) {
   var ger = _gsPflanzeGeraete(p), verletzt = [], erfuellt = 0, unklar = 0, alle = [], stumm = 0;
   ger.forEach(function (g) {
-    var regeln = gsRegelnPruefen(g.id);
-    if (regeln.some(function (z) { return z.op === 'stale'; })) stumm++;
+    var regeln = gsRegelnPruefen(g.id), gStumm = _gsStimmeGeraetStumm(g, regeln);
+    if (gStumm) stumm++;
     regeln.forEach(function (z) {
-      alle.push(z);
       if (z.op === 'stale') return;
+      alle.push({ metric: z.metric, op: z.op, zustand: z.zustand, stumm: gStumm });
       if (z.zustand === 'verletzt') verletzt.push({ metric: z.metric, op: z.op });
-      else if (z.zustand === 'erfuellt') erfuellt++;
+      else if (z.zustand === 'erfuellt' && !gStumm) erfuellt++;   // ein alter Wert eines stummen Geraets ist kein „erfuellt“
       else unklar++;
     });
   });
