@@ -34028,7 +34028,11 @@ async function gsRequestCamera(constraints){
   constraints = constraints || {video: {facingMode:'environment'}, audio: false};
   var cached = gsGetCachedPermission('camera');
   if (cached === 'denied') {
-    throw new Error('Kamera wurde abgelehnt — bitte in Browser-Einstellungen erlauben.');
+    // v33.125: mit dem Namen, den das Fehlerbild kennt — ohne ihn stand dort „Kamera nicht verfügbar“
+    // (oder „HTTPS erforderlich“) statt „Kamera-Zugriff verweigert“.
+    var _abg = new Error('Kamera wurde abgelehnt — bitte in Browser-Einstellungen erlauben.');
+    _abg.name = 'NotAllowedError';
+    throw _abg;
   }
   // Wenn schon ein aktiver Stream existiert: wiederverwenden
   if (window._gsSharedCameraStream) {
@@ -35341,13 +35345,31 @@ function tryStartCamera(){
   // `getUserMedia` (Tab-Wechsel + Rueckkehr aus dem Hintergrund + „Erneut
   // versuchen") ergaben zwei Streams, und der erste lief unsichtbar weiter.
   if (_gsKamStartLaeuft) return _gsKamStartLaeuft;
-  var p = _gsKamStarten(_gsKamGen);
+  var w = _gsKamWechsel;
+  if (w && w.gen === _gsKamGen) {
+    // Ein Objektiv- oder Seitenwechsel DIESER Kamera-Sitzung laeuft: ER liefert die Kamera oder das Fehlerbild.
+    // initScanner hat das Wartebild schon gezeigt — es geht weg, sobald danach eine Kamera laeuft.
+    var nachher = function(){ try { if (stream && stream.getTracks().some(function(tr){ return tr.readyState === 'live'; })) _gsSrLoadingHide(); } catch(_){} };
+    return Promise.resolve(w.p).then(nachher, nachher);
+  }
+  var gen = _gsKamGen, p;
+  if (w && w.p) {
+    // Ein Wechsel einer FRUEHEREN Sitzung hat seine Kamera-Anfrage noch offen (Scanner verlassen und sofort
+    // zurueck). Zwei verschiedene Rueckkameras nebeneinander oeffnen viele Telefone nicht: kurz auf ihn warten,
+    // hoechstens GS_KAM_NACHLAUF_MS. Der GEWOEHNLICHE Start (kein alter Wechsel offen) geht ohne jede
+    // Verzoegerung durch — gleicher Aufrufstapel wie der Tipp (v32.34).
+    p = _gsKamNach(w.p, GS_KAM_NACHLAUF_MS).then(function(){ if (gen === _gsKamGen) return _gsKamStarten(gen); });
+  } else {
+    p = _gsKamStarten(gen);
+  }
   _gsKamStartLaeuft = p;
   p.then(function(){ if (_gsKamStartLaeuft === p) _gsKamStartLaeuft = null; },
          function(){ if (_gsKamStartLaeuft === p) _gsKamStartLaeuft = null; });
   return p;
 }
 async function _gsKamStarten(gen){
+  if (gen !== _gsKamGen) return;      // angehalten, bevor dieser Start an der Reihe war: gar nicht erst fragen
+  var s = null;                       // LOKAL — `stream` schreibt nur _gsKamUebernehmen
   // v23.65: Loading-Overlay zeigen — präziser Text für echten Kamera-Start
   _gsSrLoadingShow('Kamera wird gestartet…', 'Browser fragt gleich nach Kamera-Zugriff.');
   // Wenn bereits ein Stream läuft, NICHT neu starten — nur Overlay weg.
@@ -35368,26 +35390,28 @@ async function _gsKamStarten(gen){
     // v23.78: Permission-Cache nutzen + Shared-Stream wiederverwenden
     if (typeof gsRequestCamera === 'function') {
       try {
-        stream = await gsRequestCamera({video: Object.assign({facingMode:{ideal:'environment'}}, _gsKamMasse()), audio:false});
+        s = await gsRequestCamera({video: Object.assign({facingMode:{ideal:'environment'}}, _gsKamMasse()), audio:false});
       } catch(e1) {
-        try { stream = await gsRequestCamera({video:true, audio:false}); }
+        if (gen !== _gsKamGen) return;      // ueberholt: kein zweiter Versuch (er bekaeme den Stream des Neueren)
+        try { s = await gsRequestCamera({video:true, audio:false}); }
         catch(e2) { throw e1; }
       }
     } else {
       // Legacy-Fallback (sollte nie mehr triggern)
       try {
-        stream = await navigator.mediaDevices.getUserMedia({video: Object.assign({facingMode:{ideal:'environment'}}, _gsKamMasse())});
-      } catch(e1){ stream = await navigator.mediaDevices.getUserMedia({video:true}); }
+        s = await navigator.mediaDevices.getUserMedia({video: Object.assign({facingMode:{ideal:'environment'}}, _gsKamMasse())});
+      } catch(e1){ if (gen !== _gsKamGen) return; s = await navigator.mediaDevices.getUserMedia({video:true}); }
     }
     // v33.125: Inzwischen angehalten (Scanner verlassen, App im Hintergrund)?
-    // Dann gehoert dieser Stream niemandem — sofort zu.
-    if (gen !== _gsKamGen || (typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab !== 'scanner')) {
-      try { if (stream && stream.getTracks) stream.getTracks().forEach(function(t){ try { t.stop(); } catch(_){} }); } catch(_){}
-      stream = null;
-      try { window._gsSharedCameraStream = null; } catch(_){}
-      return;
-    }
-    window._gsCamFacing = 'environment';
+    // Dann gehoert dieser Stream niemandem — sofort zu. Aber NUR dieser: bis hierher schrieb ein ueberholter
+    // Start, der NACH dem neueren antwortete, `stream = null` und nahm dem laufenden Start seine Kamera aus
+    // der Hand (sie lief weiter, und stopCamera fand sie nicht mehr).
+    // Scanner verlassen, ohne dass jemand angehalten hat: jetzt anhalten (die Nummer wechselt).
+    if (gen === _gsKamGen && typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab !== 'scanner') _gsKamAnhalten();
+    // Wer ueberholt wurde, schliesst nur das EIGENE; `stream` und der geteilte Zeiger gehoeren dem laufenden Start.
+    if (!_gsKamUebernehmen(s, gen)) return;
+    // Welche Seite laeuft, sagt das Geraet (der Rueckfall {video:true} kann die Frontkamera oeffnen).
+    window._gsCamFacing = (_gsKamSeite(s) === 'user') ? 'user' : 'environment';
     // Permission merken — kein erneutes Prompt bei nächstem Öffnen
     try { cameraPermGranted = true; localStorage.setItem('gs_cam_perm','granted'); } catch(e){}   // v31.46: schrieb '1'
     var v = document.getElementById('video');
@@ -35395,6 +35419,7 @@ async function _gsKamStarten(gen){
       v.srcObject = stream;
       try { await v.play(); } catch(_){}
     }
+    if (gen !== _gsKamGen) return;      // waehrend play() angehalten: nichts mehr zeigen
     // v23.70: Torch-Button anzeigen wenn das Gerät es unterstützt
     try { if (typeof window._gsCheckTorchAvailable === 'function') window._gsCheckTorchAvailable(); } catch(_){}
     try { setTimeout(function(){ if (gen === _gsKamGen && typeof window._gsCheckTorchAvailable === 'function') window._gsCheckTorchAvailable(); }, 600); } catch(_){}
@@ -35427,52 +35452,64 @@ async function _gsKamStarten(gen){
       _fadeIn();
     }
   }catch(err){
-    // v23.65: Präzise Fehler-Diagnose
-    var errName = err && err.name || '';
-    var errMsg  = err && err.message || '';
-    var friendly = 'Kamera nicht verfügbar';
-    var subMsg   = 'Du kannst stattdessen ein Foto hochladen.';
-    if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError'){
-      friendly = 'Kamera-Zugriff verweigert';
-      subMsg   = 'Browser-Einstellungen öffnen und Kamera für diese Seite erlauben.';
-    } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError'){
-      friendly = 'Keine Kamera gefunden';
-      subMsg   = 'Dein Gerät hat keine zugängliche Kamera — bitte Foto hochladen.';
-    } else if (errName === 'NotReadableError' || errName === 'TrackStartError'){
-      friendly = 'Kamera wird bereits verwendet';
-      subMsg   = 'Andere App nutzt die Kamera — bitte dort schliessen.';
-    } else if (errName === 'OverconstrainedError'){
-      friendly = 'Kamera-Einstellungen nicht unterstützt';
-      subMsg   = 'Bitte Foto hochladen.';
-    } else if (location.protocol === 'file:' || location.protocol === 'http:'){
-      friendly = 'HTTPS erforderlich';
-      subMsg   = 'Kamera funktioniert nur über HTTPS oder localhost.';
-    }
-    _gsSrLoadingError(friendly);
-    try {
-      var sub = document.getElementById('sr-loading-sub');
-      if (sub) sub.textContent = subMsg;
-    } catch(_){}
-    document.getElementById('cam-section').style.display = 'none';
-    document.getElementById('upload-section').style.display = 'block';
-    // v31.67: Hat das Geraet gar keine Kamera, kann „erneut oeffnen" nie
-    // gelingen. Den Knopf dann verstecken statt ins Leere zeigen zu lassen.
-    // Bei allen anderen Faellen (Erlaubnis fehlt, andere App belegt sie,
-    // HTTPS) kann der Mensch etwas aendern und es erneut versuchen — dort
-    // bleibt er.
-    try {
-      var _retry = document.getElementById('sr-retry-cam');
-      if (_retry) _retry.style.display = (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') ? 'none' : 'block';
-    } catch (_) {}
-    // Upload-Section Text updaten
-    try {
-      var uzSub = document.querySelector('#upload-section .uz-sub');
-      if (uzSub) uzSub.innerHTML = '<b>'+friendly+'</b><br>'+subMsg;
-    } catch(_){}
-    var st2 = document.getElementById('scan-status');
-    if (st2) st2.textContent = '';
-    console.warn('[scanner] getUserMedia:', errName, errMsg);
+    _gsKamFehlerZeigen(err, gen);      // prueft selbst, ob dieser Start noch gilt
   }
+}
+// v33.125 · Das EINE Fehlerbild der Kamera: Grund, „Foto hochladen", „Kamera erneut öffnen" — fuer den Start,
+// fuer einen Objektiv- oder Seitenwechsel, bei dem gar keine Kamera mehr aufgeht, und fuer eine Kamera, die von
+// aussen endet. Jeder Satz ist ein eigenes _gsSatz-Literal (der Uebersetzungs-Sammler nimmt nur Literale).
+function _gsKamFehlerZeigen(err, gen){
+  if (typeof gen === 'number' && gen !== _gsKamGen) return;      // ein ueberholter Vorgang zeichnet nichts ueber eine laufende Kamera
+  try { if (window.gsKam && gsKam.ruhe) gsKam.ruhe(); } catch(_){}
+  // v23.65: Präzise Fehler-Diagnose
+  var errName = err && err.name || '';
+  var errMsg  = err && err.message || '';
+  var friendly = _gsSatz('Kamera nicht verfügbar');
+  var subMsg   = _gsSatz('Du kannst stattdessen ein Foto hochladen.');
+  if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError'){
+    friendly = _gsSatz('Kamera-Zugriff verweigert');
+    subMsg   = _gsSatz('Browser-Einstellungen öffnen und Kamera für diese Seite erlauben.');
+  } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError'){
+    friendly = _gsSatz('Keine Kamera gefunden');
+    subMsg   = _gsSatz('Dein Gerät hat keine zugängliche Kamera — bitte Foto hochladen.');
+  } else if (errName === 'NotReadableError' || errName === 'TrackStartError'){
+    friendly = _gsSatz('Kamera wird bereits verwendet');
+    subMsg   = _gsSatz('Andere App nutzt die Kamera — bitte dort schliessen.');
+  } else if (errName === 'OverconstrainedError'){
+    friendly = _gsSatz('Kamera-Einstellungen nicht unterstützt');
+    subMsg   = _gsSatz('Bitte Foto hochladen.');
+  } else if (errName === 'GsKameraWeg'){
+    // Die Kamera lief und endete von aussen (Erlaubnis entzogen, andere App, abgesteckt).
+    friendly = _gsSatz('Die Kamera wurde unterbrochen');
+    subMsg   = _gsSatz('Öffne sie erneut oder lade ein Foto hoch.');
+  } else if (location.protocol === 'file:' || location.protocol === 'http:'){
+    friendly = _gsSatz('HTTPS erforderlich');
+    subMsg   = _gsSatz('Kamera funktioniert nur über HTTPS oder localhost.');
+  }
+  _gsSrLoadingError(friendly);
+  try {
+    var sub = document.getElementById('sr-loading-sub');
+    if (sub) sub.textContent = subMsg;
+  } catch(_){}
+  document.getElementById('cam-section').style.display = 'none';
+  document.getElementById('upload-section').style.display = 'block';
+  // v31.67: Hat das Geraet gar keine Kamera, kann „erneut oeffnen" nie
+  // gelingen. Den Knopf dann verstecken statt ins Leere zeigen zu lassen.
+  // Bei allen anderen Faellen (Erlaubnis fehlt, andere App belegt sie,
+  // HTTPS) kann der Mensch etwas aendern und es erneut versuchen — dort
+  // bleibt er.
+  try {
+    var _retry = document.getElementById('sr-retry-cam');
+    if (_retry) _retry.style.display = (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') ? 'none' : 'block';
+  } catch (_) {}
+  // Upload-Section Text updaten
+  try {
+    var uzSub = document.querySelector('#upload-section .uz-sub');
+    if (uzSub) uzSub.innerHTML = '<b>' + escHtml(friendly) + '</b><br>' + escHtml(subMsg);
+  } catch(_){}
+  var st2 = document.getElementById('scan-status');
+  if (st2) st2.textContent = '';
+  console.warn('[scanner] Kamera:', errName, errMsg);
 }
 
 // v23.55: Kamera-Auto-Off bei Tab-Wechsel/Hintergrund/Screen-Lock
@@ -35484,12 +35521,8 @@ async function _gsKamStarten(gen){
       if (document.hidden) {
         // App im Hintergrund — alle Kameras sofort stoppen (Energie + Privatsphäre)
         try {
-          // v33.125: auch einen Start, der gerade erst auf die Kamera wartet.
-          _gsKamGen++; _gsKamStartLaeuft = null;
-          if (typeof stream !== 'undefined' && stream) {
-            _gsKamStreamStoppen();
-            var v = document.getElementById('video'); if(v) v.srcObject = null;
-          }
+          // v33.125: auch einen Start, der gerade erst auf die Kamera wartet — EIN Weg zum Anhalten.
+          _gsKamAnhalten();
         } catch(e){}
         try {
           if (typeof lightStream !== 'undefined' && lightStream) {
@@ -35519,7 +35552,7 @@ async function _gsKamStarten(gen){
     });
     // Zusätzlich: pagehide/beforeunload räumt auf
     window.addEventListener('pagehide', function(){
-      try { _gsKamGen++; _gsKamStartLaeuft = null; if (stream) _gsKamStreamStoppen(); } catch(e){}
+      try { _gsKamAnhalten(); } catch(e){}
       try { if (lightStream) { lightStream.getTracks().forEach(function(tr){ tr.stop(); }); lightStream = null; } } catch(e){}
     });
   } catch(e){}
@@ -35561,25 +35594,117 @@ function gsShowScanTips(){
 // ohne Bildschirm dazu.
 var _gsKamGen = 0;
 var _gsKamStartLaeuft = null;
+// EIN Platz fuer einen laufenden Objektiv- oder Seitenwechsel: { gen, art: 'objektiv'|'seite', ziel, p }.
+// Er gilt nur in SEINER Kamera-Sitzung (gen) — nach einem Anhalten sperrt er nichts mehr, auch wenn
+// getUserMedia nie antwortet. Er bleibt aber stehen, bis sein Vorgang zu Ende ist: ein neuer Start wartet
+// kurz auf ihn (tryStartCamera). Keine Warteschlange: Vorgaenge derselben Sitzung schliessen sich aus.
+var _gsKamWechsel = null;
+var _gsKamFehler = null;            // der letzte Fehler von _gsKamOeffnen
+var GS_KAM_VERSUCHE = 2;
+var GS_KAM_PAUSE_MS = 300;
+var GS_KAM_NACHLAUF_MS = 2000;
+// Laeuft in DIESER Kamera-Sitzung schon ein Vorgang, der eine Kamera oeffnet?
+function _gsKamBelegt(){
+  return !!_gsKamStartLaeuft || !!(_gsKamWechsel && _gsKamWechsel.gen === _gsKamGen);
+}
+// Wartet auf p, hoechstens ms — in einem Zeitgeber, ohne die Uhr zu fragen (v32.61).
+function _gsKamNach(p, ms){
+  var nix = function(){};
+  return Promise.race([Promise.resolve(p).then(nix, nix), new Promise(function(r){ setTimeout(r, ms); })]);
+}
+// 'user' · 'environment' · null (das Geraet sagt es nicht)
+function _gsKamSeite(s){
+  try { var t = s && s.getVideoTracks && s.getVideoTracks()[0]; var f = (t && t.getSettings) ? t.getSettings().facingMode : null; return (f === 'user' || f === 'environment') ? f : null; }
+  catch(_){ return null; }
+}
+function _gsKamVerweigert(name){
+  var n = (typeof name === 'string') ? name : ((_gsKamFehler && _gsKamFehler.name) || '');
+  return /NotAllowed|PermissionDenied|Security/.test(n);
+}
+// „Kamera immer neu abfragen": die Frage kommt VOR dem Schliessen der laufenden Kamera — ein Nein laesst sie,
+// wie sie ist. (Das Tor an getUserMedia fragte erst, wenn die alte Kamera schon zu war.)
+async function _gsKamErlaubt(){
+  var fragen = false;
+  try { fragen = (typeof gsCamAlwaysAsk === 'function') && gsCamAlwaysAsk(); } catch(_){}
+  if (!fragen || typeof _gsKamFragen !== 'function') return true;
+  return !!(await _gsKamFragen());
+}
+// EIN Oeffner fuer Objektiv- und Seitenwechsel. Zwei Versuche (eine eben geschlossene Kamera ist nicht auf jedem
+// Geraet sofort frei); kein zweiter, wenn die Erlaubnis fehlt oder es die Kennung nicht gibt. null = ging nicht auf
+// oder ueberholt; der Grund steht in _gsKamFehler.
+async function _gsKamOeffnen(wunsch, gen){
+  _gsKamFehler = null;
+  for (var v = 0; v < GS_KAM_VERSUCHE; v++) {
+    if (gen !== _gsKamGen) return null;
+    try {
+      // Gefragt wurde schon (_gsKamErlaubt); das Tor an getUserMedia fragt fuer diesen Aufruf nicht noch einmal.
+      try { if (typeof gsCamAlwaysAsk === 'function' && gsCamAlwaysAsk()) window._gsKamTorFrei = true; } catch(_){}
+      return await navigator.mediaDevices.getUserMedia({ video: Object.assign({}, wunsch, _gsKamMasse()), audio: false });
+    } catch(e){
+      _gsKamFehler = e;
+      var n = (e && e.name) || '';
+      if (/NotAllowed|PermissionDenied|Security|Overconstrained|NotFound/.test(n)) return null;
+      if (v + 1 < GS_KAM_VERSUCHE) await new Promise(function(r){ setTimeout(r, GS_KAM_PAUSE_MS); });
+    }
+  }
+  return null;
+}
+// EIN Uebernehmer — der einzige Schreiber von `stream` und window._gsSharedCameraStream (neben dem Stoppen und
+// gsRequestCamera, das den geteilten Zeiger beim Oeffnen setzt). Nur wer noch gilt, legt seinen Stream hinein.
+// Wer ueberholt wurde, schliesst seinen EIGENEN Stream und stellt den geteilten Zeiger zurueck, falls
+// gsRequestCamera ihn ueberschrieben hat.
+function _gsKamUebernehmen(s, gen){
+  if (gen !== _gsKamGen) {
+    if (s && s !== stream) {
+      try { s.getTracks().forEach(function(t){ try { t.stop(); } catch(_){} }); } catch(_){}
+      try { if (window._gsSharedCameraStream === s) window._gsSharedCameraStream = stream || null; } catch(_){}
+    }
+    return false;
+  }
+  if (!s) return true;
+  if (stream && stream !== s) { try { stream.getTracks().forEach(function(t){ try { t.stop(); } catch(_){} }); } catch(_){} }
+  stream = s;
+  try { window._gsSharedCameraStream = s; } catch(_){}
+  // Die Kamera kann von AUSSEN enden (Erlaubnis entzogen, andere App, abgesteckt). Ein eigenes track.stop()
+  // loest dieses Ereignis nicht aus. Dann: sagen, statt ein Standbild zu zeigen — und NICHT von selbst neu
+  // anfragen (v23.71: kein Kamera-Dialog ohne Tipp).
+  try {
+    var t0 = s.getVideoTracks()[0];
+    if (t0 && t0.addEventListener && !t0._gsBeobachtet) {
+      t0._gsBeobachtet = true;
+      t0.addEventListener('ended', function(){
+        if (stream !== s) return;                 // nicht mehr der laufende Stream
+        _gsKamAnhalten();
+        if (document.hidden || (typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab !== 'scanner')) return;
+        _gsKamFehlerZeigen({ name: 'GsKameraWeg' }, _gsKamGen);
+      });
+    }
+  } catch(_){}
+  return true;
+}
 function _gsKamStreamStoppen(){
   try { if (stream && stream.getTracks) stream.getTracks().forEach(function(t){ try { t.stop(); } catch(_){} }); } catch(_){}
   stream = null;
   try { window._gsSharedCameraStream = null; } catch(_){}
   try { window._gsTorchOn = false; if (typeof _gsTorchKnopf === 'function') _gsTorchKnopf(); } catch(_){}
 }
-function stopCamera(){
+// EIN Weg zum Anhalten (Scanner verlassen, Hintergrund, pagehide, Kamera weg). `_gsKamWechsel` bleibt stehen:
+// ein Wechsel, dessen Anfrage noch offen ist, raeumt seinen Platz selbst, wenn sie antwortet.
+function _gsKamAnhalten(){
   _gsKamGen++;
   _gsKamStartLaeuft = null;
   _gsKamStreamStoppen();
-  const v = document.getElementById('video');
-  if(v) v.srcObject = null;
+  try { var v = document.getElementById('video'); if (v) v.srcObject = null; } catch(_){}
+  try { if (window.gsKam && gsKam.ruhe) gsKam.ruhe(); } catch(_){}
+}
+function stopCamera(){
+  _gsKamAnhalten();
   // v24.36: Wake-Lock release wenn Scanner zu
   try {
     window._gsScannerActive = false;
     window.gsWakeLockRelease && window.gsWakeLockRelease();
   } catch(e){}
 }
-
 
 function uploadImage(){
   document.getElementById('file-input').click();
