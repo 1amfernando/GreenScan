@@ -37,11 +37,49 @@ der Zusammenführung mit `main` (22.12.2026, `main` bei v33.117).
   F1 und F2 im Fall „Heute“; jede Reparatur zurückgenommen → rot, ausser `_gsProfilAbschnitt` allein: dort fing `_gsNachschlag` den Wert
   schon ab) · `sicherheit_check scan senken onclick` 31/0 · `statik_check` 10/0 · `robust_check` 39/0 · `nutzersicht_check` 17/0 ·
   `a11y_check`, `i18n_check`, `touch_check`, `wiring_check`, `contrast_check` (beide Modi 0 unter AA, „Heute“ 25 Textstellen) Exit 0.
-- **Nicht behoben, bewusst:** der Spitzname steht als Ort (auch im Kartenkopf, so schon auf `main` — eine Entscheidung über beide Stellen);
-  im Abschnitt „Standort“ zwei Knöpfe „✏️ Bearbeiten“; die Push-Erinnerung führt weiter nach „Meine Pflanzen“ (die Adresse setzt
-  `daily-push-checker` auf dem Server); drei Wortlaute für eine überfällige Aufgabe („Jetzt fällig!“ · „seit N Tagen überfällig“ ·
-  „Seit N Tagen fällig“); `_gsProfilKnopf` setzt beide Parameter roh ein (die Regel für Aufrufer steht jetzt als Kommentar an der
-  Funktion); der Kartenkopf ist kein Tastaturziel (auch auf `main`); `_gsProfilOffen` wird beim Abmelden nicht geleert.
+- **F12 (nach der Gegenprüfung von F1–F11): eine Pflege-Erinnerung führt zu „Heute“.** Befund: der Server-Push für Aufgaben
+  (`/?screen=favs`) führte weiter nach „Meine Pflanzen“, die Mitteilung desselben Pushs in der Glocke (Art `plant_tasks` bzw.
+  `weekly_summary`, Link leer) hatte kein Ziel, die lokale Meldung keinen Klick-Weg, und die Doktor-Nachfrage ersetzte sechs Sekunden
+  nach dem Start ein offenes Fenster im Rahmen. Reparatur: der Service Worker erkennt die Erinnerung am TAG der Meldung
+  (`PUSH_TAG_ANKER`, `swKlickAnker`) und hängt beim Klick `#heute` an — nie an der Adresse, die auch der Test-Push und ein Lesezeichen
+  tragen; die Zeile `const url = swSafeUrl(` bleibt wörtlich. Die Seite hat EINEN Eingang `gsErinnerungZuHeute()` für Push
+  (`gsAnkerAnspringen`, `gsHandleShortcutUrl`, auch als nackter Anker), lokale Meldung (`gsNotif.show`, `opts.ziel`) und Glocke
+  (`GS_NOTIF_ZIELE`; `_gsNotifZiel` schlägt über `_gsNachschlag` nach). Steht der Anmeldebildschirm, wartet er gezählt (600 Blicke auf
+  die Anmeldung, dann 20 auf den ersten Abgleich); ist der Rahmen besetzt, bleibt das stehen und ein Satz sagt, wo die Liste ist.
+  Die Doktor-Nachfrage lässt ein offenes Fenster stehen (der Tages-Merker bleibt ungesetzt). `sw.js` VERSION unverändert.
+  Grenzen: bearbeitet noch der alte Worker den Klick, bleibt es einmal bei „Meine Pflanzen“; ein Neuladen während des Wartens am
+  Anmeldebildschirm vergisst den Tipp; `client.navigate` lädt eine offene App neu wie bei jedem Push; die lokale Meldung gibt es
+  nur, wo `new Notification` geht. Vorschlag an Fernando, nicht eingetragen: eine Zeile in CLAUDE.md §3.3 für diesen Eingang.
+- N1: der Satz aus F9 sagte einen Upload zu, den es nicht geben muss (ein achtmal abgelehntes Profilfoto verlässt den Korb, der
+  Platzhalter bleibt) — jetzt „1 Foto ist noch nicht hochgeladen.“ / „N Fotos sind noch nicht hochgeladen.“ N2: das „zweite Zeichnen
+  nach dem Tab-Wechsel“ war kein Wechsel, sondern `switchTab` auf den SCHON AKTIVEN Reiter (`gsSameTabAction`: `renderFavs` sofort und
+  `setTimeout(renderMyPlants, 50)` dazu). Die doppelte Zeile ist weg; die zwei Tastatur-Fälle warten auf Ruhe der Liste (gezählte
+  Zeichnungen) statt 1,5 s. N3: diese Liste.
+- **Gemessen nach F12 und N1–N3 (22.12.2026, lokal, nacheinander, Kopf `b548b37`):** `wiring_check` Exit 0 (Richtung 7: 13 Fälle,
+  0 rot; 15 Gegenproben einzeln rot; Benachrichtigungs-Ziele 33/0) · `kalender_check` 67/0 (neu: „ein Tipp auf den aktiven Reiter
+  zeichnet einmal“, gegen den Stand davor rot mit „2×“; der Foto-Fall auf den neuen Satz umgestellt, gegen den alten Satz rot) ·
+  `offline_check` 49/0 · `escape_check` 18/0 · `robust_check` 39/0 · `statik_check` 10/0 · `nutzersicht_check` 17/0 ·
+  `sicherheit_check scan senken onclick` 31/0, `schluss_e` 18/0 · `i18n_check` Exit 0 · `austausch_check` 49/0 (A3 war nach F12 rot:
+  der offene Befund brett:2026-11-11-21ed ankert an `client.navigate(url);` — gelesen, gilt weiter, Anker auf `client.navigate(ziel);`
+  nachgetragen).
+- **Nicht behoben, bewusst (vollständig, Stand nach N3):**
+  - der Spitzname steht als Ort — im Abschnitt „Standort“ und im Kartenkopf (dort so schon auf `main`; `kalender_check` verlangt
+    „Fensterbank“ im Standort): eine Entscheidung über beide Stellen;
+  - im Abschnitt „Standort“ zwei gleiche Knöpfe „✏️ Bearbeiten“ (im Abschnitt und im Fuss); „Eintrag“, „Tagebuch öffnen“ und
+    „Foto hinzufügen“ öffnen dasselbe Fenster;
+  - mehrere Wortlaute für dieselbe Fälligkeit: Profil „Jetzt fällig!“ · „Heute“ „seit N Tagen überfällig“ · Startseite
+    „Seit N Tagen fällig“ (für morgen sagen „Heute“ und Profil seit F3 beide „Morgen fällig“);
+  - `openPlantDiary` liest die Zeit eines Eintrags weiter mit `new Date(e.ts || …)` (so auf `main`; F8 hat nur die drei Stellen im
+    Profil auf `_gsEintragZeit` umgestellt);
+  - der bestehende Fall „Pflanzenprofil · fünf Abschnitte“ hängt an der Startzeit: allein und in den ersten Sekunden nach dem Laden
+    gefahren ist er rot mit „neuer Speicher-Schlüssel: gs_photos_migrated_v29_40“ (die Foto-Migration beim Start setzt ihn während
+    des Falls); im vollen Lauf grün. Gemeldet beim Bau von F1–F11, hier nicht nachgestellt und nicht angefasst;
+  - das zweite Zeichnen der Pflanzenliste: war offen, mit N2 gefunden und behoben;
+  - `_gsProfilKnopf` setzt beide Parameter roh ein (die Regel für Aufrufer steht als Kommentar an der Funktion, ein Deckel im
+    Prüfstand fehlt); der Kartenkopf ist kein Tastaturziel (auch auf `main`); `_gsProfilOffen` und `_gsProfilAbschnitt` werden beim
+    Abmelden nicht geleert;
+  - aus F12, auf dem Brett: geplante lokale Meldungen überleben das Abmelden (brett:2026-12-22-927eeb38); sechs Arten aus der
+    Brücke `push_send_log → notifications` haben in der Glocke kein Ziel (brett:2026-12-22-7af3d84d).
 
 **Gebaut:** `_gsProfilHtml(p, …)` in `gsNewPlantCard` (Abschnitte als `role="tablist"`/`tabpanel`, `gsProfilAbschnitt(btn, k)`).
 Pflege: Werte und ALLE aktiven Aufgaben mit `_gsTaskDays` → `getDueLabel`, ✓ über `gsQuickDone`, ⏰ über `gsSnoozeTask`, KI-Pflege,
@@ -58,9 +96,11 @@ im Attribut selbst durch `_gsOcStr` — die Suche 92 war rot, solange sie in ein
 render, robust, austausch, statik, escape Exit 0; davor auf dem vollen Stand dieselbe Liste wie unter v33.121, alle Exit 0; Kontrast der offenen Karte in beiden Modi von Hand
 gemessen (0 unter 4,5:1).
 
-**Offen:** brett:2026-12-08-cdcb
-**Nicht geprüft:** ein echtes Telefon; perf, offline, sync, apk nur in der CI; `contrast_check`/`touch_check` öffnen keine
-Pflanzenkarte von selbst (die offene Karte ist nur von Hand gemessen).
+**Offen:** brett:2026-12-08-cdcb, brett:2026-12-22-927eeb38, brett:2026-12-22-7af3d84d
+**Nicht geprüft:** ein echtes Telefon; perf, sync, apk nur in der CI; `contrast_check`/`touch_check` öffnen keine
+Pflanzenkarte von selbst (die offene Karte ist nur von Hand gemessen). Zu F12: ein echter Klick auf eine Systemmeldung
+(`notificationclick` im Browser), Safari, iOS und Firefox; ob live der Tag gesendet wird (Beleg nur der Repo-Stand von
+`daily-push-checker` und `docs/_archiv/SW-CHANGELOG.md`, Eintrag v26.93); ob für den neuen Satz Übersetzungen vorliegen.
 
 ### 2026-12-22 Heute - v33.121: die Aufgabenliste verlässt den Reiter Wohnung und steht unter „Heute“
 
