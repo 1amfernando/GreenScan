@@ -82,7 +82,7 @@ const pruefe = (bedingung, name, warum) => (bedingung ? ok(name) : nein(name, wa
     ergebnis.mitBtn ? ok('Schnellfrage „Wasser" ist da') : nein('Schnellfrage fehlt', 'kein Knopf mit Wasser');
     pruefe(/^Nach deiner Regel ja/.test(ergebnis.antwort.trim()) && /Bodenfeuchte: 12 %/.test(ergebnis.antwort), 'die Antwort auf die Wasser-Frage beginnt mit „Nach deiner Regel ja“ und nennt den Wert', ergebnis.antwort.slice(0, 160));
     pruefe(ergebnis.n3 === 3, 'eine Schnellfrage ergibt zwei Blasen (Frage und Antwort)', 'Blasen ' + ergebnis.n3 + ' statt 3');
-    pruefe(ergebnis.n4 === 4 && ergebnis.s4 === 3 && /liegen im Rahmen/.test(ergebnis.nachWechsel) && /Bodenfeuchte: 50 % – nicht unter/.test(ergebnis.nachWechsel), 'die Lage ändert sich (Erde wieder feucht) → genau eine neue Blase „… liegen im Rahmen“ mit dem neuen Wert', 'Blasen ' + ergebnis.n4 + ', gespeichert ' + ergebnis.s4 + ', letzte: ' + ergebnis.nachWechsel.slice(0, 120));
+    pruefe(ergebnis.n4 === 4 && ergebnis.s4 === 3 && /^Der letzte brauchbare Messwert von heute, für den du eine Regel gesetzt hast, liegt im Rahmen\./.test(ergebnis.nachWechsel.trim()) && !/Alle Messwerte von heute/.test(ergebnis.nachWechsel) && /Bodenfeuchte: 50 % – nicht unter/.test(ergebnis.nachWechsel), 'die Lage ändert sich (Erde wieder feucht) → genau eine neue Blase mit dem neuen Wert: „Der letzte brauchbare Messwert von heute … liegt im Rahmen“ — nicht „Alle Messwerte von heute“ (der Wert davor lag heute ausserhalb, R1)', 'Blasen ' + ergebnis.n4 + ', gespeichert ' + ergebnis.s4 + ', letzte: ' + ergebnis.nachWechsel.slice(0, 120));
   }
 
   // Fall 2: zweite Pflanze ohne Sensor → ehrlich „keinen Sensor"
