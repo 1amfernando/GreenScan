@@ -2232,6 +2232,13 @@ const melde = (frage, ok, wie) => {
           out.tbGestempelt = window._gsVollPullTs !== vd && window._gsVollPullTs !== 0;
         } finally { localStorage.setItem = setI0; }
         out.tbDanach = await takt(); await warte(600);
+        // Dauerhaft voller Speicher: EIN Nachlesen, dann Ruhe bis zum naechsten vollen Durchgang (nicht jeder Takt voll).
+        localStorage.setItem = function (k, v) { return (k === 'gs_ernte_log' || k === 'gs_gartentagebuch') ? false : setI0.call(this, k, v); };
+        try {
+          window._gsVollPullTs = Date.now() - 16 * 60 * 1000; out.dauerNein = [];
+          for (let i = 0; i < 4; i++) { out.dauerNein.push(await takt()); await warte(300); }
+        } finally { localStorage.setItem = setI0; }
+        window._gsVollPullTs = Date.now() - 16 * 60 * 1000; await takt(); await warte(300);
         if (plan0 == null) localStorage.removeItem('gs_abo_plan'); else localStorage.setItem('gs_abo_plan', plan0);
         try { gsUpdateSettingsPlanCard(); } catch (_) {}
         await takt();
@@ -2840,12 +2847,14 @@ const melde = (frage, ok, wie) => {
         if (!o.ernteDanach || !(o.ernteDanach.neben >= 5)) fb.push('(d) der Takt nach dem abgelehnten Schreiben fragte die Ernte nicht wieder: ' + S(o.ernteDanach));
         if (!o.ernteDa) fb.push('(d) nach dem Takt mit freiem Speicher ist die Ernte nicht da');
         if (!o.tbNein || !(o.tbNein.neben >= 5)) fb.push('(d) Aufbau Tagebuch: der Durchgang war nicht voll: ' + S(o.tbNein));
+        const dn = (o.dauerNein || []).map(x => x.neben >= 5 ? 'voll' : istRuhig(x) ? 'ruhig' : S(x)).join(' ');
+        if (dn !== 'voll voll ruhig ruhig') fb.push('(d) dauerhaft voller Speicher, vier Takte: „' + dn + '“ (erwartet voll voll ruhig ruhig — EIN Nachlesen, dann Ruhe)');
         if (o.tbGestempelt) fb.push('(d) der Geraetespeicher lehnte das Tagebuch ab — der Durchgang galt trotzdem als vollstaendig');
         if (!o.tbDanach || !(o.tbDanach.neben >= 5)) fb.push('(d) der Takt nach dem abgelehnten Tagebuch fragte nicht wieder: ' + S(o.tbDanach));
       }
       melde('H15k · Scheibe 5b: die Plan-Karte ueberlebt den Abgleich, eine andere Sprache wechselt genau einmal, die Admin-Marke haelt Profilzeile und Dauerfehler aus, und eine abgelehnte Ernte oder ein abgelehntes Tagebuch gilt nicht als eingespielt',
         fb.length === 0,
-        fb.length === 0 ? 'Plan „' + o.planVorher + '“ bleibt · setLang 1 → 0 (' + o.langNach + ') · Admin 1 bei 503 und zwei Dauerfehler-Takten, beide voll · Ernte und Tagebuch abgelehnt → nicht gestempelt → naechster Takt voll, Ernte da' : fb.join(' · '));
+        fb.length === 0 ? 'Plan „' + o.planVorher + '“ bleibt · setLang 1 → 0 (' + o.langNach + ') · Admin 1 bei 503 und zwei Dauerfehler-Takten, beide voll · Ernte und Tagebuch abgelehnt → nicht gestempelt → naechster Takt voll, Ernte da · dauerhaft voll: ' + (o.dauerNein || []).map(x => x.alle).join('/') + ' Anfragen je Takt, Blobs ' + (o.dauerNein || []).map(x => x.blobs).join('/') : fb.join(' · '));
     }
     melde('H15h · Ein Konto mit Einstellungs-Zeile und gespeicherter Sprache bleibt ruhig — das Holen der Einstellungen stellt dieselbe Sprache nicht neu ein (kein ungesendeter Zustand, kein fn_user_prefs_save, kein eigener Push, der den naechsten Takt alle Blobs lesen laesst)',
       sp.length === 0,

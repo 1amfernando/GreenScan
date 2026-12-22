@@ -92153,6 +92153,18 @@ function _gsBlobStempelMerken(uid, sc, antwort) {
 // Viertelstunde lang Ruhe, ohne dass je etwas gelesen wurde).
 // `ziel` ist das Protokoll, das der Aufrufer VOR seinem await gegriffen hat — ein alter Lauf schreibt so nie in
 // das Protokoll des naechsten.
+// Scheibe 5b: der Geraetespeicher nahm eine Neben-Liste nicht an. Die ERSTE Ablehnung zaehlt wie ein Lesefehler — der
+// naechste Takt liest wieder. Lehnt er noch einmal ab, ist der Speicher voll und nicht kurz gestoert: dann gilt der
+// Durchgang, und gelesen wird erst mit dem naechsten vollen (GS_ABGLEICH_VOLL_MS). Ohne diese Bremse waere bei einem
+// dauerhaft vollen Speicher JEDER Takt voll. Ein gelungenes Schreiben setzt die Zaehlung zurueck.
+function _gsNebenSchreibMerk(was, ok, ziel) {
+  try {
+    var z = window._gsNebenNein = window._gsNebenNein || {};
+    if (ok) { z[was] = 0; return; }
+    z[was] = (z[was] || 0) + 1;
+    if (z[was] === 1) _gsNebenMerk(was, false, ziel);
+  } catch(_){}
+}
 function _gsNebenMerk(was, ok, ziel) { try { var z = ziel || window._gsNebenLesen; if (z) z[was] = !!ok; } catch(_){} }
 // Derselbe Abgleich? Person UND Sitzung — nach jedem await zu fragen.
 function _gsAbgleichFremd(person0, sitz0) {
@@ -92679,7 +92691,7 @@ async function gsSyncUserDataOnLogin(anlass){
         var _tbE = _gsListeEinspielen('gs_gartentagebuch', local, { deckel: 500 });   // v33.59: Sieb wie die anderen Zweige
         // Scheibe 5b: lehnt der Geraetespeicher das Schreiben ab, ist das Tagebuch NICHT eingespielt — der Durchgang
         // gilt dann nicht als vollstaendig, und der naechste Takt liest es wieder (wie bei einem Lesefehler).
-        if (!_tbE || _tbE.ok !== true) _gsNebenMerk('tagebuch', false, _nl0);
+        _gsNebenSchreibMerk('tagebuch', !!(_tbE && _tbE.ok === true), _nl0);
       }
     } catch(_){}
     }
@@ -92734,7 +92746,7 @@ async function gsSyncUserDataOnLogin(anlass){
         } catch(_){}
         var _ehE = _gsListeEinspielen('gs_ernte_log', mapped, { deckel: 1000 });   // v33.59: Sieb wie die anderen Zweige
         // Scheibe 5b: ein abgelehntes Schreiben ist keine eingespielte Ernte (siehe Tagebuch oben).
-        if (!_ehE || _ehE.ok !== true) _gsNebenMerk('ernte', false, _nl0);
+        _gsNebenSchreibMerk('ernte', !!(_ehE && _ehE.ok === true), _nl0);
       }
     } catch(_){}
     // v24.11: Scans separat ziehen
@@ -100838,7 +100850,7 @@ window.gsSyncUserDataOnLogin = async function(anlass){
       // machte sonst SOFORT jeden Takt voll. Ueber nebenOk (oben) haelt ein solcher Fehler den Stempel trotzdem an:
       // ist der letzte gelungene volle Durchgang GS_ABGLEICH_VOLL_MS alt, ist jeder Takt voll, bis der Abruf wieder
       // lesbar ist (sync_check (13) fuer Einstellungen und Rolle, H15k (c) fuer die Admin-Frage). Ein Tagebuch oder eine
-      // Ernte, deren Schreiben der Geraetespeicher ABLEHNT, zaehlt wie ein Lesefehler (Scheibe 5b, H15k (d)). Fuer Tagebuch, Ernte und Scans traegt diese Zeile den Schutz (gemessen in der zweiten Leserunde zu (ki): ein
+      // Ernte, deren Schreiben der Geraetespeicher ABLEHNT, zaehlt beim ersten Mal wie ein Lesefehler (Scheibe 5b, _gsNebenSchreibMerk, H15k (d)). Fuer Tagebuch, Ernte und Scans traegt diese Zeile den Schutz (gemessen in der zweiten Leserunde zu (ki): ein
       // Rueckbau hier wird rot, einer in nebenOk nicht — der Durchgang, der nur Blobs und Tagebuch las (sync_check
       // (7b)), setzt _gsVollPullTs ohnehin nicht). In nebenOk stehen sie nur, damit die Liste der Neben-Abrufe EINE ist.
       if (['tagebuch', 'ernte', 'scans'].some(function (k) { return nl[k] === false; }) && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) { try { window._gsVollPullTs = 0; } catch(_){} }

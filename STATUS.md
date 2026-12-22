@@ -19,8 +19,10 @@ Der Rest von Scheibe 5, der in v33.104 (#370) ausdrücklich NICHT enthalten war.
   tut der Zweig nichts.
 - **Voller Gerätespeicher:** lehnt der Speicher Ernte oder Tagebuch ab (`_gsListeEinspielen` → `ok:false`), zählt das wie ein Lesefehler: der
   Durchgang gilt nicht als vollständig, der nächste Takt liest wieder. Vorher fehlte die Ernte bis zu 15 min plus einen Takt.
+  **Bremse** (`_gsNebenSchreibMerk`, Frage des Koordinators): nur die ERSTE Ablehnung in Folge löst das Nachlesen aus. Bei dauerhaft vollem
+  Speicher sind es 11/11/5/5 Anfragen in vier Takten (Blobs 0) — ohne Bremse wäre jeder Takt voll.
 - **Gemessen:** `sync_check` 38/0 mit dem neuen Fall H15k (Plan-Karte · andere Sprache wechselt genau einmal · Admin-Marke bei Profil-Ja und
-  zwei Takten Dauerfehler · abgelehnte Ernte und abgelehntes Tagebuch). Fünf Rückbauten einzeln, jeder rot an seinem Teil von H15k.
+  zwei Takten Dauerfehler · abgelehnte Ernte und abgelehntes Tagebuch, dauerhaft voll). Sieben Rückbauten einzeln, jeder rot an seinem Teil von H15k.
 
 **Offen:** brett:2026-12-02-7859, brett:2026-12-02-0cfc, brett:2026-12-02-e86c, brett:2026-12-02-a33f
 **Nicht geprüft:** echter Server, echtes zweites Gerät, ein Gerät mit wirklich vollem Speicher (der Fall lehnt EINEN Schlüssel ab), Safari/Firefox, Android-Hülle; die volle Suite (fährt die CI).
