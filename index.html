@@ -10088,7 +10088,10 @@ function _gsProfilHtml(p, _pidA, _pidSafe) {
   // 📸 Fotos — Profilfoto und die Fotos aus dem Pflegeverlauf; ein Tipp vergrössert
   var fotos = _gsProfilFotos(p), fotoName = escHtml(_gsSatz('Foto vergrössern'));
   var fotosHtml = (fotos.length ? '<div class="gs-prof-fotos">' + fotos.slice(0, 9).map(function (f) {
-      return '<img src="' + f.src + '" loading="lazy" alt="' + fotoName + '" role="button" tabindex="0" onclick="event.stopPropagation();gsFotoAnsicht(this.src)">';
+      // Ein echter <button> um das Bild (F5): ein <img role="button" tabindex="0" onclick> bekam den Fokus, aber
+      // Enter und Leertaste taten nichts — die Tastatur-Nachruestung laesst aus, was schon role UND tabindex traegt.
+      return '<button type="button" class="gs-prof-foto" aria-label="' + fotoName + '" onclick="event.stopPropagation();gsFotoAnsicht(this.firstChild.src)">' +
+        '<img src="' + f.src + '" loading="lazy" alt=""></button>';
     }).join('') + '</div>' + (fotos.length > 9 ? '<div class="gs-prof-leer">' + escHtml(_gsSatz('+{1} weitere im Foto-Verlauf', fotos.length - 9)) + '</div>' : '')
     : '<div class="gs-prof-leer">' + escHtml(_gsSatz('Noch kein Foto.')) + '</div>') +
     '<div class="gs-prof-reihe">' +
@@ -106675,7 +106678,8 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
 .gs-prof-dl dd { margin: 0; color: var(--text); }
 .gs-prof-notiz { white-space: pre-wrap; font-size: var(--fs-sm); color: var(--text); line-height: 1.55; background: var(--surface2); border-radius: var(--r-md); padding: 10px 12px; margin-bottom: 8px; }
 .gs-prof-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-.gs-prof-fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); cursor: zoom-in; background: var(--surface2); }
+.gs-prof-foto { display: block; width: 100%; padding: 0; margin: 0; border: none; background: none; border-radius: var(--r-sm); cursor: zoom-in; font: inherit; }
+.gs-prof-fotos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); background: var(--surface2); }
 .gs-prof-fuss { border-top: 1px solid var(--border); padding-top: 8px; margin: 2px 0 0; }
 /* v33.121: „Heute" (gsHeuteOeffnen) — die Aufgaben an einem Ort */
 .gs-heute-kopf { padding-right: 34px; margin-bottom: 8px; }

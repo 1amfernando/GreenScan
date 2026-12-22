@@ -1026,6 +1026,55 @@ const FAELLE = [
     },
   },
   {
+    // F5 (Gegenprüfung #383): das Vorschaubild im Abschnitt „Fotos" war ein <img role="button" tabindex="0" onclick>.
+    // Es bekam den Fokus, aber Enter und Leertaste lösten nichts aus: gsTastaturNachruesten markiert, was role UND
+    // tabindex schon trägt, als „schon" und der eine Tasten-Zuhörer klickt nur bei „auf". Jetzt ein <button>.
+    // Der Fall läuft in Node: gedrückt wird mit ECHTEN Tasten (ein el.click() im Fall hätte den Draht nicht gemessen).
+    name: 'Pflanzenprofil · das Vorschaubild im Abschnitt „Fotos" öffnet mit Enter und mit der Leertaste (echte Tasten) und hat einen Namen',
+    aussen: async (p) => {
+      const stand = await p.evaluate(async () => {
+        window.__f5 = { mp: myPlants, ansicht: window.gsFotoAnsicht, rufe: [] };
+        const iso = t => new Date(t).toISOString(), n = Date.now(), D = 86400000;
+        myPlants = [{ id: 'f5-foto', name: 'Fotopflanze', emoji: '🌿', added: iso(n - 40 * D), tasks: {},
+          diary: [{ ts: iso(n - 2 * D), action: 'photo', title: '📸 Foto', photo: 'data:image/png;base64,iVBORw0KGgo=' }] }];
+        switchTab('favs'); renderMyPlants();
+        // Die Liste wird nach einem Tab-Wechsel verzögert noch einmal gezeichnet (gemessen: innert 500 ms) — ein
+        // Fokus, der davor gesetzt wird, hängt danach an einem Element ausserhalb des Dokuments. Erst ruhen lassen.
+        await new Promise(r => setTimeout(r, 1500));
+        window.gsFotoAnsicht = function (u) { window.__f5.rufe.push(String(u).slice(0, 22)); return true; };
+        document.querySelector('[data-action="toggle"][data-id="f5-foto"]').click();
+        document.querySelector('#expand-f5-foto [role="tab"][data-abschnitt="fotos"]').click();
+        try { if (typeof gsTastaturNachruesten === 'function') gsTastaturNachruesten(); } catch (_) {}
+        const bild = document.querySelector('#expand-f5-foto [role="tabpanel"][data-abschnitt="fotos"] img');
+        if (!bild) return { fehler: 'kein Vorschaubild im Abschnitt Fotos' };
+        const ziel = bild.closest('button,[role="button"],a[href]') || bild;
+        ziel.setAttribute('data-f5', '1');
+        return { tag: ziel.tagName, name: ziel.getAttribute('aria-label') || ziel.getAttribute('alt') || '', bildAlt: bild.getAttribute('alt') };
+      });
+      try {
+        if (stand.fehler) return { ok: false, warum: stand.fehler };
+        if (!stand.name) return { ok: false, warum: 'das Bedienelement um das Vorschaubild hat keinen Namen (' + stand.tag + ')' };
+        await p.focus('[data-f5="1"]');
+        const fokus = await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-f5') === '1');
+        if (!fokus) return { ok: false, warum: 'das Vorschaubild nimmt den Fokus nicht an' };
+        await p.keyboard.press('Enter');
+        const nEnter = await p.evaluate(() => window.__f5.rufe.length);
+        await p.keyboard.press('Space');
+        const nSpace = await p.evaluate(() => window.__f5.rufe.length);
+        const nochDa = await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-f5') === '1');
+        if (!nochDa) return { ok: false, warum: 'Fall nicht hergestellt: die Liste wurde während der Messung neu gezeichnet, der Fokus ist weg' };
+        if (nEnter !== 1 || nSpace !== 2) return { ok: false, warum: 'Fokus auf dem Vorschaubild (' + stand.tag + '): Enter öffnete ' + nEnter + '×, danach die Leertaste ' + (nSpace - nEnter) + '× (erwartet je 1×) — mit der Tastatur lässt sich das Foto nicht vergrössern' };
+        const adr = await p.evaluate(() => window.__f5.rufe[0]);
+        if (!/^data:image\/png/.test(adr)) return { ok: false, warum: 'geöffnet wurde nicht das Foto, sondern „' + adr + '"' };
+        return { ok: true, info: stand.tag + ' „' + stand.name + '" · Enter 1× · Leertaste 1× · geöffnet wird die Adresse des Fotos' };
+      } finally {
+        await p.evaluate(() => {
+          try { window.gsFotoAnsicht = window.__f5.ansicht; myPlants = window.__f5.mp; delete window.__f5; renderMyPlants(); } catch (_) {}
+        });
+      }
+    },
+  },
+  {
     name: 'Heute im Kalender · die Startseite nennt heutige Aussaatfenster und Plan-Termine unter „Heute zu tun" — dieselbe Antwort wie der Kalender; ohne Ereignis keine Zeile; der Kopf zählt weiter nur Aufgaben',
     lauf: async () => {
       // v33.19. Bis dahin las die Startseite nur gsGetDueTasks — wer heute
