@@ -12,6 +12,24 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Seit 22.12.2026 ist jeder neue Eintrag eine eigene Datei: `docs/status/` (dort steht, wie und warum). Hier stehen die älteren.
 
+### 2026-12-21 (ki5b) - kein Bump: SPEICHER-V2 Scheibe 5b — die Plan-Karte überlebt den Abgleich, abgelehnte Neben-Listen gelten nicht als eingespielt
+Der Rest von Scheibe 5, der in v33.104 (#370) ausdrücklich NICHT enthalten war. Keine Nummer vergeben: die nächste setzt, wer einreiht.
+- **Plan-Karte:** `applyAllPrefs` rief bei gleicher Sprache `gsI18n.applyToDOM()`. Das setzt jedes `data-i18n`-Element auf seinen Rückfall,
+  ohne die von Hand gefüllten Anzeigen neu zu zeichnen: ein Pro-Konto sah in den Einstellungen nach jedem Abgleich „Gratis-Plan“. Jetzt
+  tut der Zweig nichts.
+- **Voller Gerätespeicher:** lehnt der Speicher Ernte oder Tagebuch ab (`_gsListeEinspielen` → `ok:false`), zählt das wie ein Lesefehler: der
+  Durchgang gilt nicht als vollständig, der nächste Takt liest wieder. Vorher fehlte die Ernte bis zu 15 min plus einen Takt.
+  **Bremse** (`_gsNebenSchreibMerk`, Frage des Koordinators): nur die ERSTE Ablehnung in Folge löst das Nachlesen aus. Bei dauerhaft vollem
+  Speicher sind es 11/11/5/5 Anfragen in vier Takten (Blobs 0) — ohne Bremse wäre jeder Takt voll.
+- **Gemessen:** `sync_check` 38/0 mit dem neuen Fall H15k (Plan-Karte · andere Sprache wechselt genau einmal · Admin-Marke bei Profil-Ja und
+  zwei Takten Dauerfehler · abgelehnte Ernte und abgelehntes Tagebuch, dauerhaft voll). Sieben Rückbauten einzeln, jeder rot an seinem Teil von H15k.
+- **Nachtrag aus der CI zu #398:** ohne das gestrichene `applyToDOM()` blieben auf Französisch 19 „Schliessen“-Knöpfe, die sechs Farbfelder und
+  „Inaktiv“ (Admin) deutsch — sie bekommen ihren Text erst NACH der Start-Übersetzung und wurden nur nebenbei übersetzt. Jetzt übersetzen die
+  zwei Nachrüstungen und der Admin-Status selbst und merken das Original; `i18n_check` hält alle drei.
+
+**Offen:** brett:2026-12-02-7859, brett:2026-12-02-0cfc, brett:2026-12-02-e86c, brett:2026-12-02-a33f
+**Nicht geprüft:** echter Server, echtes zweites Gerät, ein Gerät mit wirklich vollem Speicher (der Fall lehnt EINEN Schlüssel ab), Safari/Firefox, Android-Hülle; die volle Suite (fährt die CI).
+
 ### 2026-12-22 v33.120 — Giftlinie nach L3: keine Ernte-Schätzung und keine Gartenrezepte für eine Pflanzung mit dem Latein einer giftigen Art, auch im Sortenfeld
 
 **Auftrag:** Brett 865e4e4c, vom Koordinator als nächste Scheibe nach L3 gesetzt, mit Vorrang vor allem anderen in der Reihe. Der Plan
