@@ -1927,6 +1927,16 @@ const FAELLE = [
       const regelHaelt = (t) => t.split('.').length === 3;
       // Bewusst abgemeldete Stellen: Datei → Grund. Heute keine.
       const AUSNAHMEN = {};
+      // Enger als eine ganze Datei: Datei → { Wert: Grund }. Ein Fall, der die Lage „Token im Speicher, aber keine
+      // Sitzung" HERSTELLT, braucht genau so einen Wert — erlaubt ist nur dieser Wert in dieser Datei, jeder andere
+      // Token ohne drei Teile dort bleibt rot.
+      const BEWUSST_OHNE_FORM = {
+        'scripts/wiring_check.js': {
+          'pruefstandtokenohnepunkte': 'L4b (K1): Kaltstart mit einem Token, das keine Sitzung ist — der Eingang zu „Heute" muss warten',
+          'ohnepunkte': 'L4b (K1): die ersten 500 ms, in denen sbIsLoggedIn() mit so einem Token noch „ja" sagt; wird im selben Fall zurueckgestellt',
+        },
+      };
+      const bewusst = (rel, t) => { const d = BEWUSST_OHNE_FORM[rel]; return !!(d && Object.prototype.hasOwnProperty.call(d, t)); };
       // Setzen ohne Literal: Datei → Grund (der Wert wird gelesen und zurueckgestellt).
       const OHNE_LITERAL = {
         'scripts/sicherheit/98_schluss_d.js': 'stellt den vorher GELESENEN Token zurueck (alt.tok) — keine eigene Sitzung',
@@ -1960,7 +1970,7 @@ const FAELLE = [
           const lits = (arg.match(/'[^'\n]*'|"[^"\n]*"/g) || []).map(s => s.slice(1, -1));
           stellen.push(rel + ':' + zeile);
           lits.filter(t => !regelHaelt(t)).forEach(t => {
-            if (!AUSNAHMEN[rel]) funde.push(rel + ':' + zeile + " '" + t + "'");
+            if (!AUSNAHMEN[rel] && !bewusst(rel, t)) funde.push(rel + ':' + zeile + " '" + t + "'");
           });
           // Gegenpruefung s3: ein Wert OHNE Literal (Variable, Konstante) entzieht sich der
           // Regel — eine Konstante als Wert (statt des Literals) waere sonst gruen.

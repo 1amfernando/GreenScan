@@ -30,6 +30,29 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.102', date: '08.12.2026',
+      headline: 'Aufgeräumte Namen in der Artenliste — 43 Pflanzen heissen jetzt ohne Klammerzusatz',
+      summary: 'Arten-Daten Bereinigung. 43 der seit dem 02.12.2026 neu aufgenommenen Pflanzen standen mit dem lateinischen Namen oder dem Zusatz „Gartenhybriden“ in Klammern hinter dem deutschen Namen („Zimmeraralie (Fatsia)“); jetzt heissen sie nur noch „Zimmeraralie“, der lateinische Name steht weiter in seinem eigenen Feld und ist suchbar. Bei 172 neuen Pflanzen ist ausserdem die Giess-Zahl entfernt, weil sie nirgends belegt war. Keine Giftangabe, keine Pflanze und keine Nummer hat sich geändert.',
+      user_summary: '43 Pflanzennamen ohne Klammerzusatz; ungeprüfte Giess-Zahlen entfernt.',
+      user_items: [
+        {emoji:'🏷️', bold:'Klarere Namen:', text:' „Zimmeraralie (Fatsia)“ heisst jetzt „Zimmeraralie“; den lateinischen Namen findest du weiter in der Artenansicht und in der Suche.'},
+        {emoji:'💧', bold:'Keine erfundenen Giess-Zahlen:', text:' bei 172 neuen Pflanzen stand ein Giessabstand ohne Beleg; er ist entfernt, die Pflegehinweise bleiben.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, Giftangaben sind unverändert, deine Favoriten und Sammlungen bleiben.'},
+      ]
+  },
+  {
+    v: 'v33.101', date: '08.12.2026',
+      headline: '20 neue Zierpflanzen, Zwiebeln und Sukkulenten — Lace Aloe und Bananenkette warnen jetzt',
+      summary: 'Arten-Daten 6. 20 gekaufte Zierpflanzen sind neu in der Artenliste (jetzt 3\u2019351 Arten in 4\u2019552 Einträgen): Zierrhabarber, Wasserhyazinthe, Kamelie, Blaustern, Zierlauch, Gladiole, Freesie und weitere. Keine ist essbar. Bei jeder steht, ob und wie sie giftig ist; wo die Wirkung nicht belegt ist, steht das auch da. Zwei Pflanzen, die schon in der Liste standen, tragen jetzt eine Warnung: die Lace Aloe (leicht giftig für Haustiere) und die Bananenkette hat ihren heutigen und ihren früheren Namen im Text.',
+      user_summary: '20 neue Zierpflanzen; Lace Aloe warnt jetzt für Haustiere.',
+      user_items: [
+        {emoji:'🌷', bold:'20 neue Pflanzen:', text:' Zierrhabarber, Kamelie, Blaustern, Gladiole, Freesie, Zierlauch und mehr — du findest sie über ihren deutschen Namen und den lateinischen Namen.'},
+        {emoji:'⚠️', bold:'Lace Aloe:', text:' warnt jetzt, dass der Latex für Haustiere leicht giftig sein kann; für diese Art ist das nicht belegt, deshalb vorsorglich.'},
+        {emoji:'🌿', bold:'Bananenkette:', text:' der heutige Name Curio radicans steht jetzt im Text, gesucht und gescannt wird sie weiter als Senecio radicans.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
     v: 'v33.100', date: '08.12.2026',
       headline: 'Eine gescannte Art wird mit dem gespeichert, was der Scan belegt — kein KI-Steckbrief mehr',
       summary: 'Hauptfunktionen S1. Eine Art, die der Scanner neu in deine Artenliste aufnahm, bekam bisher einen Steckbrief, den eine KI aus ihrem Wissen schrieb (Beschreibung, Standort, Verwendung, Heilpflanze …). Er stand danach wie eine Angabe der Liste da, auch in der Suche und in der Sammlung „Heilpflanzen“. Jetzt wird nur gespeichert, was der Scan belegt: Name, Binomen, Familie, Giftstufe und Warnung der Antwort, Sicherheit. Der Eintrag entsteht auch ohne erreichbare KI. Das Detail zeigt „📒 Belege“: den Scan, die Gattung in unserer Artenliste (gerechnet: wie viele Arten und, wenn die Liste dort giftige führt, wie viele und die höchste Stufe) und den Kurztext der englischen Wikipedia, wenn der Artikel genau dieses Binomen ist, mit Nachweis und Link. Die Giftigkeit bleibt „nicht geprüft“. Ältere KI-Angaben stehen zugeklappt darunter, gelöscht wird nichts. Eine Warnung der KI bleibt sichtbar und wird nie zur Entwarnung. Neu: „Aus meiner Artenliste entfernen“, mit Rückfrage.',

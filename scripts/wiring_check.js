@@ -19,6 +19,10 @@
  * Deshalb baut er vorher jeden der elf Tabs auf und oeffnet danach jedes
  * Modal, das sich ohne Netz oeffnen laesst.
  *
+ * Seit v33.121 Richtung 7: fuehrt eine Aufgaben-Erinnerung (Server-Push, lokale
+ * Meldung, Glocke) zum Fenster „Heute" — und ein Test-Push oder Lesezeichen mit
+ * derselben Adresse NICHT? (N1–N3 rechnen sw.js in Node, L1–L10 laden die Seite.)
+ *
  *   node scripts/wiring_check.js
  */
 const path = require('path');
@@ -639,10 +643,491 @@ const IGNORIEREN = new Set([
        (anker.daneben && anker.daneben.gemeldet === false) ? 0 : 1)
     : 1);
 
+  // ── Richtung 7 (v33.121): Erinnerung → Heute ─────────────────────────────
+  //
+  // Die Aufgabenliste steht seit v33.121 im Fenster „Heute". Eine Aufgaben-Erinnerung
+  // (Server-Push, lokale Meldung, Mitteilung in der Glocke) muss dorthin fuehren — und
+  // NUR sie: dieselbe Adresse „/?screen=favs" tragen auch der Test-Push und ein
+  // Lesezeichen. Erkannt wird die Erinnerung am TAG der Meldung, und den sieht nur der
+  // Service Worker (sw.js PUSH_TAG_ANKER); die Seite hat EINEN Eingang
+  // (gsErinnerungZuHeute). N1–N3 rechnen den Worker in Node, L1–L10 laden die Seite
+  // wirklich mit der Adresse, die der Worker liefert (der Draht, nicht die Rechnung —
+  // v33.43). Je Fall ein eigener Kontext: ein Fall meldet ab, einer leert die Listen.
+  let erinnerungRot = 0, erinnerungN = 0;
+  {
+    const efs = require('fs');
+    const wurz = path.join(__dirname, '..');
+    const rot = (name, warum) => { erinnerungRot++; console.log('    !! ' + name + ' — ' + warum); };
+    const fall = async (name, fn) => {
+      erinnerungN++;
+      try { const w = await fn(); if (w) rot(name, w); }
+      catch (e) { rot(name, 'Fall abgebrochen: ' + String(e && e.message || e).split('\n')[0].slice(0, 200)); }
+    };
+    const OFFEN = '#gs-nl-modal.open #gs-heute .gs-heute-zahl';
+    const neueSeite = async (adresse, opts) => {
+      const k = await browser.newContext({ viewport: { width: 412, height: 915 } });
+      const s = await k.newPage();
+      await s.route('**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+      await s.addInitScript(SEED);
+      if (opts && opts.abgemeldet) {
+        await s.addInitScript(() => { try { ['gs_sb_token', 'gs_sb_uid', 'gs_sb_email', 'gs_sb_expires', 'gs_sb_refresh'].forEach(x => localStorage.removeItem(x)); } catch (e) {} });
+      }
+      if (opts && opts.init) await s.addInitScript(opts.init);   // laeuft NACH dem Seed: stellt eine Lage, die der Seed nicht kennt
+      await s.goto('file://' + path.resolve(datei) + (adresse || ''), { waitUntil: 'domcontentloaded', timeout: 90000 });
+      s.__zu = () => k.close();
+      return s;
+    };
+    // Eine angemeldete Seite ohne Adresse: warten, bis der Start durch ist (Splash weg, Anmeldebild weggeblendet).
+    const bereit = async () => { const s = await neueSeite(''); await SEED.anmeldebildWeg(s, 20000); await s.waitForFunction(() => typeof gsErinnerungZuHeute === 'function' && typeof gsHeuteOeffnen === 'function' && !document.getElementById('gs-splash'), null, { timeout: 20000 }); return s; };
+    const lage = s => s.evaluate(() => ({
+      aktiv: [...document.querySelectorAll('.screen.active')].map(x => x.id),
+      offen: !!document.querySelector('#gs-nl-modal.open'), heute: !!document.querySelector('#gs-nl-modal.open #gs-heute'),
+      search: location.search, hash: location.hash,
+    }));
+    // „Anmelden" im Pruefstand heisst seit K1 BEIDES: die Sitzung steht im Speicher (dieselben Werte wie im Seed —
+    // drei Teile, eine uid), und der Anmeldebildschirm ist weg. Nur das Bild wegzublenden ist keine Anmeldung:
+    // genau diese Lage (Bild weg, niemand angemeldet) muss der Eingang als „warten" lesen.
+    const anmelden = async (s) => {
+      await s.evaluate(() => {
+        localStorage.setItem('gs_sb_token', 'pruef.stand.token');
+        localStorage.setItem('gs_sb_uid', '00000000-0000-4000-8000-000000000001');
+        localStorage.setItem('gs_sb_email', 'pruefstand@example.invalid');
+        localStorage.setItem('gs_sb_expires', String(Date.now() + 30 * 86400000));
+      });
+      await SEED.anmeldebildWeg(s, 20000);
+    };
+    const heuteObenauf = s => s.evaluate(() => { const h = document.getElementById('gs-heute'), r = h.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height, innerHeight - r.top) / 2); return !!(e && e.closest('#gs-nl-modal')); });
+
+    // N1 · die Rechnung des Workers, aus sw.js geschnitten und ausgefuehrt
+    const swText = efs.readFileSync(path.join(wurz, 'sw.js'), 'utf8');
+    const mSafe = swText.match(/function swSafeUrl\(u\) \{[\s\S]*?\n\}/);
+    const mTab = swText.match(/const PUSH_TAG_ANKER = \{[^}]*\};/);
+    const mAnk = swText.match(/function swKlickAnker\(ziel, tag\) \{[\s\S]*?\n\}/);
+    let swTabelle = null;
+    await fall('N1 · der Worker haengt #heute nur an eine Aufgaben-Erinnerung', async () => {
+      if (!mSafe || !mTab || !mAnk) return 'sw.js: swSafeUrl, PUSH_TAG_ANKER oder swKlickAnker nicht gefunden';
+      const bau = new Function('self', mSafe[0] + '\n' + mTab[0] + '\n' + mAnk[0] + '\nreturn { z: function (u, t) { return swKlickAnker(swSafeUrl(u), t); }, tab: PUSH_TAG_ANKER };');
+      const w = bau({ location: { origin: 'https://green-scan.ch' } });
+      swTabelle = w.tab;
+      const F = '/?screen=favs', f = [];
+      const soll = (u, t, erw, wie) => { let ist; try { ist = w.z(u, t); } catch (e) { ist = 'wirft: ' + e.message; } if (ist !== erw) f.push((wie || JSON.stringify(t)) + ' mit ' + JSON.stringify(u) + ': erwartet ' + JSON.stringify(erw) + ', gemessen ' + JSON.stringify(String(ist).slice(0, 90))); };
+      soll(F, 'gs-plant_tasks', F + '#heute'); soll(F, 'gs-weekly_summary', F + '#heute');
+      ['gs-test', 'greenscan', undefined, null, '', 'constructor', '__proto__', 'toString', 'GS-PLANT_TASKS', 'gs-plant_tasks '].forEach(t => soll(F, t, F));
+      soll(F, { toString: () => 'gs-plant_tasks' }, F, 'ein Objekt mit toString');
+      soll('/?screen=garden#geraet-abc', 'gs-plant_tasks', '/?screen=garden#geraet-abc');
+      ['https://fremd.example/?screen=favs', 'javascript:alert(1)', '//fremd.example/x', undefined].forEach(u => soll(u, 'gs-plant_tasks', '/#heute'));
+      soll('/?screen=favs&source=pwa-shortcut', undefined, '/?screen=favs&source=pwa-shortcut');
+      return f.length ? f.join(' · ') : null;
+    });
+    // N2 · der Klick-Handler benutzt das Ziel — und die Zeile, die escape_check A4 liest, steht noch
+    await fall('N2 · der Klick-Handler navigiert zum Ziel mit Anker', async () => {
+      const i = swText.indexOf("self.addEventListener('notificationclick'");
+      if (i < 0) return 'sw.js: kein notificationclick-Handler';
+      const j = swText.indexOf('\n});', i); const rumpf = swText.slice(i, j < 0 ? i + 1500 : j);
+      const f = [];
+      ['const url = swSafeUrl(', 'const ziel = swKlickAnker(url, event.notification.tag)', 'client.navigate(ziel)', 'openWindow(ziel)'].forEach(x => { if (rumpf.indexOf(x) < 0) f.push('fehlt: ' + x); });
+      ['navigate(url)', 'openWindow(url)'].forEach(x => { if (rumpf.indexOf(x) >= 0) f.push('steht noch da: ' + x); });
+      return f.length ? f.join(' · ') : null;
+    });
+    // N3 · die Tabelle des Workers, der Sender und der Leser der Seite meinen dasselbe
+    await fall('N3 · Tabelle des Workers ↔ daily-push-checker ↔ GS_ANKER_ARTEN', async () => {
+      if (!swTabelle) return 'PUSH_TAG_ANKER nicht lesbar (siehe N1)';
+      const dpc = efs.readFileSync(path.join(wurz, 'supabase', 'functions', 'daily-push-checker', 'index.ts'), 'utf8');
+      const f = [], schl = Object.keys(swTabelle);
+      if (!schl.length) f.push('PUSH_TAG_ANKER ist leer');
+      schl.forEach(k => { if (dpc.indexOf('"' + k + '"') < 0 && dpc.indexOf("'" + k + "'") < 0) f.push('der Tag ' + k + ' steht nicht in daily-push-checker'); });
+      const sender = (dpc.match(/sendPush\([^;]*\);/g) || []).filter(x => x.indexOf('/?screen=favs') >= 0);
+      if (!sender.length) f.push('kein sendPush mit /?screen=favs gefunden — der Fall misst nichts');
+      sender.forEach(x => { const t = (x.match(/["'](gs-[a-z0-9_-]+)["']/i) || [])[1]; if (!t || !Object.prototype.hasOwnProperty.call(swTabelle, t)) f.push('ein Push mit /?screen=favs traegt den Tag ' + (t || '(keinen)') + ', den PUSH_TAG_ANKER nicht kennt'); });
+      const arten = (quelle.match(/window\.GS_ANKER_ARTEN = \[([^\]]*)\]/) || [])[1] || '';
+      schl.forEach(k => { if (arten.indexOf("'" + swTabelle[k] + "'") < 0) f.push('der Anker #' + swTabelle[k] + ' steht nicht in GS_ANKER_ARTEN (' + arten + ')'); });
+      return f.length ? f.join(' · ') : null;
+    });
+
+    // L1 · Kaltstart mit der Adresse, die der Worker liefert
+    await fall('L1 · /?screen=favs#heute oeffnet „Heute" ueber „Meine Pflanzen"', async () => {
+      const s = await neueSeite('?screen=favs#heute');
+      try {
+        try { await s.waitForSelector(OFFEN, { timeout: 8000 }); } catch (e) { const l = await lage(s); return '„Heute" ging in 8 s nicht auf (aktiv ' + l.aktiv.join(',') + ', Rahmen offen ' + l.offen + ', Adresse ' + l.search + l.hash + ')'; }
+        await s.waitForFunction(() => location.search === '' && location.hash === '', null, { timeout: 3000 }).catch(() => {});
+        const l = await lage(s);
+        if (l.aktiv.length !== 1 || l.aktiv[0] !== 'screen-favs') return 'erwartet genau screen-favs aktiv, gemessen ' + JSON.stringify(l.aktiv);
+        if (l.search !== '' || l.hash !== '') return 'die Adresse ist nicht aufgeraeumt: ' + JSON.stringify(l.search + l.hash) + ' — ein Neuladen oeffnete das Fenster erneut';
+        return null;
+      } finally { await s.__zu(); }
+    });
+    // L2 · dieselbe Adresse OHNE Anker (Test-Push, Lesezeichen, Kurzbefehl): kein Fenster
+    await fall('L2 · /?screen=favs ohne Anker oeffnet kein Fenster', async () => {
+      for (const adr of ['?screen=favs', '?screen=favs&source=pwa-shortcut']) {
+        const s = await neueSeite(adr);
+        try {
+          await s.waitForFunction(() => { const a = document.querySelectorAll('.screen.active'); return a.length === 1 && a[0].id === 'screen-favs' && location.search === ''; }, null, { timeout: 8000 });
+          await s.waitForTimeout(700);
+          const l = await lage(s);
+          if (l.offen) return adr + ': der Rahmen ist offen (Heute: ' + l.heute + ') — erwartet war nur „Meine Pflanzen"';
+        } finally { await s.__zu(); }
+      }
+      return null;
+    });
+    // L3 · nur der Anker (die Adresse im Push fehlte oder war fremd)
+    await fall('L3 · /#heute oeffnet „Heute" ueber der Startseite', async () => {
+      const s = await neueSeite('#heute');
+      try {
+        try { await s.waitForSelector(OFFEN, { timeout: 8000 }); } catch (e) { const l = await lage(s); return '„Heute" ging in 8 s nicht auf (aktiv ' + l.aktiv.join(',') + ', Adresse ' + l.search + l.hash + ')'; }
+        await s.waitForFunction(() => location.hash === '', null, { timeout: 3000 }).catch(() => {});
+        const l = await lage(s);
+        if (l.aktiv.length !== 1 || l.aktiv[0] !== 'screen-home') return 'erwartet screen-home aktiv, gemessen ' + JSON.stringify(l.aktiv);
+        if (l.hash !== '') return 'der Anker steht noch in der Adresse: ' + l.hash;
+        return null;
+      } finally { await s.__zu(); }
+    });
+    // L4 · WIRKLICH abgemeldet: nichts geht unter dem Anmeldebildschirm auf, nach der Anmeldung kommt die Liste
+    await fall('L4 · der Anmeldebildschirm steht: der Eingang wartet', async () => {
+      const s = await neueSeite('?screen=favs#heute', { abgemeldet: true });
+      try {
+        // Warten auf ZUSTAENDE, nicht auf die Uhr: (1) der Start-Handler hat den Anker gelesen (der Waechter steht, die
+        // Adresse ist aufgeraeumt), (2) die App hat ihren Anmeldebildschirm selbst gezeigt (gsCheckOnboarding setzt
+        // display:flex rund 3,2 s nach dem Laden — wer vorher wegblendet, bekommt ihn danach wieder, _seed.js).
+        try { await s.waitForFunction(() => !!window._gsErinnerung && location.search === '' && location.hash === '', null, { timeout: 10000 }); }
+        catch (e) { const l = await s.evaluate(() => ({ w: !!window._gsErinnerung, o: !!document.querySelector('#gs-nl-modal.open'), a: location.search + location.hash })); return 'der Eingang wartet nicht: window._gsErinnerung ' + (l.w ? 'gesetzt' : 'NICHT gesetzt') + ', Rahmen offen: ' + l.o + ', Adresse ' + JSON.stringify(l.a) + ' (erwartet: Waechter gesetzt, Adresse aufgeraeumt)'; }
+        try { await s.waitForFunction(() => { const o = document.getElementById('gs-onboarding'); return !!(o && o.style.display === 'flex'); }, null, { timeout: 20000 }); }
+        catch (e) { return 'Fall nicht hergestellt: der Anmeldebildschirm erschien in 20 s nicht'; }
+        const a = await s.evaluate(() => ({
+          preauth: document.documentElement.classList.contains('gs-preauth'), offen: !!document.querySelector('#gs-nl-modal.open'),
+          overflow: document.body.style.overflow, wartet: !!window._gsErinnerung, search: location.search, hash: location.hash,
+        }));
+        if (!a.preauth) return 'Fall nicht hergestellt: html traegt kein gs-preauth (die Seite ist nicht abgemeldet)';
+        if (a.offen) return 'der Rahmen ist UNTER dem Anmeldebildschirm offen (unsichtbar, sperrt das Scrollen)';
+        if (a.overflow === 'hidden') return 'body.style.overflow ist hidden, obwohl kein Fenster zu sehen ist';
+        if (!a.wartet) return 'window._gsErinnerung ist nicht gesetzt — der Tipp ist vergessen statt vorgemerkt';
+        if (a.search !== '' || a.hash !== '') return 'die Adresse ist nicht aufgeraeumt: ' + JSON.stringify(a.search + a.hash);
+        // K1: das Bild ist weg, aber NIEMAND ist angemeldet (keine Sitzung im Speicher) — auch mit gelesenem Abgleich
+        // darf nichts aufgehen. Drei Takte des Waechters (500 ms) abwarten.
+        await SEED.anmeldebildWeg(s, 20000);
+        const syncVor = await s.evaluate(() => { const v = window._gsInitialSyncDone; window._gsInitialSyncDone = true; return v === true; });
+        await s.waitForTimeout(1700);
+        const b = await s.evaluate(() => ({ offen: !!document.querySelector('#gs-nl-modal.open'), wartet: !!window._gsErinnerung, li: typeof sbIsLoggedIn === 'function' && !!sbIsLoggedIn() }));
+        if (b.li) return 'Fall nicht hergestellt: nach dem Wegblenden gilt die Seite als angemeldet';
+        if (b.offen) return 'der Anmeldebildschirm ist weg, aber niemand ist angemeldet — und der Rahmen ging auf';
+        if (!b.wartet) return 'ohne Sitzung hat der Waechter aufgegeben, statt auf die Anmeldung zu warten';
+        await s.evaluate((v) => { window._gsInitialSyncDone = v; }, syncVor);
+        await anmelden(s);
+        await s.waitForTimeout(1200);
+        if (await s.evaluate(() => !!document.querySelector('#gs-nl-modal.open'))) return 'offen, bevor der erste Abgleich gelesen hat — „Noch keine Pflanze" stuende vor den eigenen Pflanzen';
+        await s.evaluate(() => { window._gsInitialSyncDone = true; });
+        try { await s.waitForSelector('#gs-nl-modal.open #gs-heute', { timeout: 3000 }); } catch (e) { return 'nach Anmeldung und Abgleich ging „Heute" in 3 s nicht auf'; }
+        if (!(await heuteObenauf(s))) return '„Heute" ist offen, aber an seiner Stelle liegt etwas anderes obenauf';
+        return null;
+      } finally { await s.__zu(); }
+    });
+    // L4b · K1: ein Token liegt im Speicher, aber es ist keine Sitzung. Der Flash-Guard setzt dann KEIN gs-preauth,
+    // und der Anmeldebildschirm kommt erst rund 3 s nach dem Laden — der Eingang laeuft nach rund 0,9 s. Gemessen am
+    // 22.12.2026 vor der Reparatur: „Heute" offen bei 1,5 s, das Anmeldebild bei 3,7 s darueber.
+    await fall('L4b · ein Token ohne Sitzung: der Eingang wartet bis zur Anmeldung', async () => {
+      const s = await neueSeite('?screen=favs#heute', { init: () => { try { localStorage.setItem('gs_sb_token', 'pruefstandtokenohnepunkte'); } catch (e) {} } });
+      try {
+        // Entweder der Waechter steht (richtig) oder der Rahmen ging auf (der Fehler) — beides ist ein Zustand, keine Uhr.
+        try { await s.waitForFunction(() => !!window._gsErinnerung || !!document.querySelector('#gs-nl-modal.open'), null, { timeout: 10000 }); }
+        catch (e) { return 'weder Waechter noch Rahmen in 10 s — der Start-Handler hat den Anker nicht gelesen'; }
+        const a0 = await s.evaluate(() => ({ offen: !!document.querySelector('#gs-nl-modal.open'), wartet: !!window._gsErinnerung, preauth: document.documentElement.classList.contains('gs-preauth') }));
+        if (a0.preauth) return 'Fall nicht hergestellt: html traegt gs-preauth — das ist die Lage von L4, nicht „Token ohne Sitzung"';
+        if (a0.offen) return 'mit einem Token ohne drei Teile ging „Heute" auf, BEVOR der Anmeldebildschirm steht — es liegt danach unsichtbar darunter';
+        try { await s.waitForFunction(() => { const o = document.getElementById('gs-onboarding'); return !!(o && o.style.display === 'flex'); }, null, { timeout: 20000 }); }
+        catch (e) { return 'Fall nicht hergestellt: der Anmeldebildschirm erschien in 20 s nicht'; }
+        const a = await s.evaluate(() => ({
+          offen: !!document.querySelector('#gs-nl-modal.open'), overflow: document.body.style.overflow, wartet: !!window._gsErinnerung,
+          tok: localStorage.getItem('gs_sb_token'), search: location.search, hash: location.hash,
+        }));
+        if (a.tok) return 'Fall nicht hergestellt: gsSecurityInit hat das Token ohne drei Teile nicht geraeumt (' + a.tok + ')';
+        if (a.offen) return 'der Rahmen ist UNTER dem Anmeldebildschirm offen (unsichtbar, haelt den Fokus)';
+        if (a.overflow === 'hidden') return 'body.style.overflow ist hidden, obwohl kein Fenster zu sehen ist';
+        if (!a.wartet) return 'window._gsErinnerung ist nicht gesetzt — der Tipp ist vergessen statt vorgemerkt';
+        if (a.search !== '' || a.hash !== '') return 'die Adresse ist nicht aufgeraeumt: ' + JSON.stringify(a.search + a.hash);
+        await anmelden(s);
+        await s.evaluate(() => { window._gsInitialSyncDone = true; });
+        try { await s.waitForSelector('#gs-nl-modal.open #gs-heute', { timeout: 3000 }); } catch (e) { return 'nach der Anmeldung ging „Heute" in 3 s nicht auf'; }
+        if (!(await heuteObenauf(s))) return '„Heute" ist offen, aber an seiner Stelle liegt etwas anderes obenauf';
+        // Die zwei Lagen einzeln am Eingang, ohne Uhr: (1) gs_sb_uid fehlt; (2) Token ohne drei Teile, WAEHREND
+        // sbIsLoggedIn() noch „ja" sagt — das sind die ersten 500 ms nach dem Laden, bevor gsSecurityInit raeumt.
+        return await s.evaluate(async () => {
+          const offen = () => !!document.querySelector('#gs-nl-modal.open');
+          const warteAuf = async (fn) => { for (let i = 0; i < 40; i++) { if (fn()) return true; await new Promise(r => setTimeout(r, 100)); } return false; };
+          const uid = localStorage.getItem('gs_sb_uid');
+          try {
+            closeModal('gs-nl-modal');
+            if (gsErinnerungZuHeute() !== 'offen') return 'Gegenrichtung: mit gueltiger Sitzung oeffnet der Eingang nicht sofort';
+            closeModal('gs-nl-modal');
+            localStorage.removeItem('gs_sb_uid');
+            const r1 = gsErinnerungZuHeute();
+            if (r1 !== 'wartet' || offen()) return 'gs_sb_uid fehlt: erwartet „wartet" und kein Rahmen, gemessen ' + r1 + ' / offen ' + offen();
+            localStorage.setItem('gs_sb_uid', uid);
+            if (!(await warteAuf(() => !!document.querySelector('#gs-nl-modal.open #gs-heute')))) return 'gs_sb_uid wieder da: der Waechter hat in 4 s nicht geoeffnet';
+            closeModal('gs-nl-modal');
+            localStorage.setItem('gs_sb_token', 'ohnepunkte');
+            if (!sbIsLoggedIn()) return 'Fall nicht hergestellt: sbIsLoggedIn() sagt mit Token ohne Punkte und uid schon „nein"';
+            const r2 = gsErinnerungZuHeute();
+            if (r2 !== 'wartet' || offen()) return 'Token ohne drei Teile, sbIsLoggedIn() sagt noch „ja" (die ersten 500 ms): erwartet „wartet", gemessen ' + r2 + ' / offen ' + offen();
+            localStorage.setItem('gs_sb_token', 'pruef.stand.token');
+            if (!(await warteAuf(() => !!document.querySelector('#gs-nl-modal.open #gs-heute')))) return 'Token wieder gueltig: der Waechter hat in 4 s nicht geoeffnet';
+            return null;
+          } finally { localStorage.setItem('gs_sb_uid', uid); localStorage.setItem('gs_sb_token', 'pruef.stand.token'); try { closeModal('gs-nl-modal'); } catch (e) {} }
+        });
+      } finally { await s.__zu(); }
+    });
+    // L5 · gezaehlt, nicht an der Uhr: setInterval wird gemerkt und von Hand getaktet
+    await fall('L5 · der Eingang wartet 600 Blicke auf die Anmeldung und 20 auf den Abgleich', async () => {
+      const s = await bereit();
+      try {
+        return await s.evaluate(() => {
+          const echt = window.setInterval, gemerkt = []; let fang = false;
+          window.setInterval = function (fn) { if (fang) { gemerkt.push(fn); return 987654; } return echt.apply(window, arguments); };
+          const H = document.documentElement, offen = () => !!document.querySelector('#gs-nl-modal.open');
+          const ruf = () => { fang = true; try { return gsErinnerungZuHeute(); } finally { fang = false; } };
+          try {
+            H.classList.add('gs-preauth');
+            const r1 = ruf(), r2 = ruf();
+            if (r1 !== 'wartet' || r2 !== 'wartet') return 'am Anmeldebildschirm erwartet „wartet", gemessen ' + r1 + ' / ' + r2;
+            if (gemerkt.length !== 1) return 'zwei Tipps ergeben ' + gemerkt.length + ' Waechter, erwartet 1';
+            const takt = gemerkt[0];
+            for (let i = 0; i < 599; i++) takt();
+            if (!window._gsErinnerung) return 'nach 599 Blicken ist der Waechter schon weg (erwartet: der 600. beendet ihn)';
+            takt();
+            if (window._gsErinnerung) return 'nach 600 Blicken wartet der Waechter weiter — er endet nie';
+            if (offen()) return 'nach 600 Blicken ist der Rahmen offen, obwohl der Anmeldebildschirm steht';
+            H.classList.remove('gs-preauth');
+            for (let i = 0; i < 5; i++) takt();
+            if (offen()) return 'ein beendeter Waechter hat nach der Anmeldung doch noch geoeffnet';
+            // zweiter Durchgang: angemeldet, der Abgleich bleibt aus
+            gemerkt.length = 0;
+            H.classList.add('gs-preauth');
+            if (ruf() !== 'wartet' || gemerkt.length !== 1) return 'zweiter Durchgang: kein neuer Waechter';
+            H.classList.remove('gs-preauth');
+            window._gsInitialSyncDone = false;
+            const t2 = gemerkt[0];
+            for (let i = 0; i < 19; i++) t2();
+            if (offen()) return 'ohne Abgleich schon vor dem 20. Blick offen';
+            t2();
+            if (!document.querySelector('#gs-nl-modal.open #gs-heute')) return 'nach 20 Blicken ohne Abgleich ging „Heute" nicht auf — der Tipp wartet ewig';
+            return null;
+          } finally { window.setInterval = echt; H.classList.remove('gs-preauth'); try { closeModal('gs-nl-modal'); } catch (e) {} }
+        });
+      } finally { await s.__zu(); }
+    });
+    // L6 · nichts faellig bzw. keine Pflanze: das Fenster geht trotzdem auf und sagt den Zustand
+    await fall('L6 · nichts faellig / keine Pflanze: „Heute" sagt es', async () => {
+      const s = await bereit();
+      try {
+        return await s.evaluate(() => {
+          const jetzt = new Date().toISOString();
+          // OHNE window.: myPlants und plantings sind Skript-Bereichs-Namen
+          myPlants.concat(plantings).forEach(p => { if (p && p.tasks) Object.keys(p.tasks).forEach(k => { if (p.tasks[k]) { p.tasks[k].lastDone = jetzt; delete p.tasks[k].snoozedUntil; } }); });
+          const r1 = gsErinnerungZuHeute();
+          const a = { leer: !!document.querySelector('#gs-heute .gs-heute-leer'), karten: document.querySelectorAll('#gs-heute .due-card').length, faellig: (document.querySelector('#gs-heute .gs-heute-zahl') || {}).dataset };
+          if (r1 !== 'offen') return 'nichts faellig: erwartet „offen", gemessen ' + r1;
+          if (a.faellig && a.faellig.faellig !== '0') return 'Fall nicht hergestellt: nach dem Abhaken aller Aufgaben sind noch ' + a.faellig.faellig + ' faellig';
+          if (!a.leer) return 'nichts faellig: das Fenster sagt es nicht (.gs-heute-leer fehlt)';
+          myPlants.length = 0; plantings.length = 0;
+          const r2 = gsErinnerungZuHeute();
+          const t = (document.querySelector('#gs-heute .gs-heute-leer') || {}).textContent || '';
+          if (r2 !== 'offen') return 'keine Pflanze: erwartet „offen", gemessen ' + r2;
+          if (!t) return 'keine Pflanze: .gs-heute-leer fehlt';
+          if (document.querySelectorAll('#gs-heute .due-card').length) return 'keine Pflanze, aber Aufgabenkarten im Fenster';
+          return null;
+        });
+      } finally { await s.__zu(); }
+    });
+    // L7 · besetzt: ein fremdes Fenster im Rahmen oder ein Vollbild-Fenster wird nicht ueberschrieben
+    await fall('L7 · ein besetzter Rahmen bleibt stehen, ein Satz sagt, wo die Liste ist', async () => {
+      const s = await bereit();
+      try {
+        return await s.evaluate(() => {
+          const echt = window.gsToast, toasts = [];
+          window.gsToast = function (t) { toasts.push(String(t)); };
+          const q = document.getElementById('modal-daily-quiz'); const qAlt = q ? q.style.display : '';
+          try {
+            _gsNlOpen('<div id="pruef-fremd">x</div>');
+            const r1 = gsErinnerungZuHeute();
+            if (r1 !== 'besetzt') return 'fremdes Fenster im Rahmen: erwartet „besetzt", gemessen ' + r1;
+            if (!document.getElementById('pruef-fremd')) return 'das fremde Fenster im Rahmen wurde ersetzt';
+            const meine = toasts.filter(t => t.indexOf('Deine Aufgaben stehen unter') === 0);
+            if (meine.length !== 1) return 'erwartet genau ein Satz „Deine Aufgaben stehen unter …", gemessen ' + meine.length + ' (' + toasts.length + ' Toasts)';
+            closeModal('gs-nl-modal');
+            if (!q) return 'Fall nicht hergestellt: #modal-daily-quiz fehlt';
+            q.style.display = 'flex';
+            if (!q.getClientRects().length) return 'Fall nicht hergestellt: das Tagesquiz ist nicht sichtbar';
+            const r2 = gsErinnerungZuHeute();
+            if (r2 !== 'besetzt') return 'sichtbares Tagesquiz: erwartet „besetzt", gemessen ' + r2;
+            if (document.querySelector('#gs-nl-modal.open')) return 'der Rahmen ging ueber dem Tagesquiz auf';
+            q.style.display = qAlt;
+            // Gegenrichtung: ein offenes „Heute" ist NICHT besetzt (es wird neu gezeichnet)
+            gsHeuteOeffnen();
+            const r3 = gsErinnerungZuHeute();
+            if (r3 !== 'offen') return 'offenes „Heute": erwartet „offen", gemessen ' + r3;
+            return null;
+          } finally { window.gsToast = echt; if (q) q.style.display = qAlt; try { closeModal('gs-nl-modal'); } catch (e) {} }
+        });
+      } finally { await s.__zu(); }
+    });
+    // L8 · die Glocke: die Mitteilung desselben Pushs hat ein Ziel
+    await fall('L8 · Glocke: plant_tasks und weekly_summary fuehren zu „Heute"', async () => {
+      const s = await bereit();
+      try {
+        await s.evaluate(() => {
+          window.__toasts = []; const echt = window.gsToast; window.gsToast = function (t) { window.__toasts.push(String(t)); return echt.apply(this, arguments); };
+          window.gsNotifPull = async () => {};
+          window.gsNotifArchiveOne = function () {};   // sonst verschwindet die zweite Zeile nicht — aber der Server ist hier nicht das Thema
+        });
+        for (const art of ['plant_tasks', 'weekly_summary']) {
+          const titel = 'Pruef-' + art;
+          await s.evaluate(({ art, titel }) => {
+            window._gsServerNotifs = [{ id: 'n-' + art, kind: art, title: titel, body: 'x', link: null, is_read: false, created_at: new Date().toISOString() }];
+            gsOpenNotifCenter();
+          }, { art, titel });
+          const zeile = s.locator('#modal-notif-center .gs-nc-row-body', { hasText: titel });
+          if (!(await zeile.count())) return art + ': die Mitteilung steht nicht in der Glocke (Fall nicht hergestellt)';
+          await zeile.first().click();
+          try { await s.waitForSelector('#gs-nl-modal.open #gs-heute', { timeout: 3000 }); } catch (e) { return art + ': nach dem Tipp ging „Heute" in 3 s nicht auf (Toasts: ' + JSON.stringify(await s.evaluate(() => window.__toasts)).slice(0, 160) + ')'; }
+          const z = await s.evaluate(() => ({ glocke: !!document.querySelector('#modal-notif-center.open'), keinZiel: window.__toasts.filter(t => t.indexOf('kein Ziel hinterlegt') >= 0).length }));
+          if (z.glocke) return art + ': die Glocke steht noch offen';
+          if (z.keinZiel) return art + ': „kein Ziel hinterlegt" wurde gemeldet';
+          await s.evaluate(() => { closeModal('gs-nl-modal'); });
+          await s.waitForFunction(() => !document.querySelector('#gs-nl-modal.open'), null, { timeout: 3000 });
+        }
+        const proto = await s.evaluate(() => [_gsNotifZiel('constructor'), _gsNotifZiel('__proto__'), _gsNotifZiel('toString')]);
+        if (proto.some(x => x !== null)) return 'eine Art aus der Prototypkette bekommt ein Ziel: ' + JSON.stringify(proto).slice(0, 160);
+        return null;
+      } finally { await s.__zu(); }
+    });
+    // L9 · die lokale Meldung: ein Tipp fuehrt zu „Heute" — und nur die Aufgaben-Erinnerung traegt ein Ziel
+    await fall('L9 · lokale Meldung: der Tipp oeffnet „Heute"', async () => {
+      const s = await bereit();
+      try {
+        await s.evaluate(() => {
+          window.__meld = [];
+          window.Notification = class { constructor(t, o) { this.t = t; this.o = o || {}; this.onclick = null; window.__meld.push(this); } static get permission() { return 'granted'; } static requestPermission() { return Promise.resolve('granted'); } close() {} };
+          localStorage.setItem('gs_notif_enabled', '1');
+          localStorage.setItem('gs_push_settings', '{"quietStart":0,"quietEnd":0}');
+          localStorage.removeItem('gs_notif_kat');
+          scheduleAllNotifications();
+        });
+        try { await s.waitForFunction(() => window.__meld.some(m => m.o.tag === 'gs-tasks-heute'), null, { timeout: 3000 }); } catch (e) { return 'Fall nicht hergestellt: keine Meldung mit dem Tag gs-tasks-heute (' + (await s.evaluate(() => window.__meld.map(m => m.o.tag).join(',') + ' · Grund ' + (gsNotif.letzterGrund ? gsNotif.letzterGrund() : '?'))) + ')'; }
+        return await s.evaluate(() => {
+          const m = window.__meld.filter(x => x.o.tag === 'gs-tasks-heute')[0];
+          if (typeof m.onclick !== 'function') return 'die Aufgaben-Meldung hat keinen Klick-Weg (onclick ist ' + typeof m.onclick + ')';
+          m.onclick();
+          if (!document.querySelector('#gs-nl-modal.open #gs-heute')) return 'nach dem Tipp auf die Meldung ist „Heute" nicht offen';
+          closeModal('gs-nl-modal');
+          const vor = window.__meld.length;
+          const ok = gsNotif.show({ title: 'x', dringend: true });
+          const n = window.__meld[window.__meld.length - 1];
+          if (!ok || window.__meld.length !== vor + 1) return 'Fall nicht hergestellt: gsNotif.show hat keine zweite Meldung erzeugt';
+          if (n.onclick) return 'eine Meldung ohne Ziel traegt einen Klick-Weg';
+          return null;
+        });
+      } finally { await s.__zu(); }
+    });
+    // L10 · die Doktor-Nachfrage ersetzt kein offenes Fenster — und kommt, wenn der Rahmen frei ist
+    await fall('L10 · die Doktor-Nachfrage laesst ein offenes Fenster stehen', async () => {
+      const s = await bereit();
+      try {
+        const a = await s.evaluate(async () => {
+          window.__sbEcht = window.sbFetch;
+          window.sbFetch = async function (p) { if (String(p).indexOf('fn_followup_due') >= 0) return { data: [{ id: 'd1', plant_name: 'Basilikum' }], error: null }; return { data: [], error: null }; };
+          const merker = () => Object.keys(sessionStorage).filter(k => k.indexOf('gs_followup_shown_') === 0);
+          merker().forEach(k => sessionStorage.removeItem(k));
+          if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return 'Fall nicht hergestellt: die Seite ist nicht angemeldet';
+          gsHeuteOeffnen();
+          await gsDoctorCheckFollowups();
+          if (!document.querySelector('#gs-nl-modal.open #gs-heute')) return 'die Nachfrage hat „Heute" ersetzt (im Rahmen steht: ' + ((document.querySelector('#gs-nl-modal h3') || {}).textContent || '?').slice(0, 60) + ')';
+          if (merker().length) return 'der Tages-Merker ist gesetzt, obwohl die Nachfrage nicht gezeigt wurde — sie kaeme heute nie mehr';
+          closeModal('gs-nl-modal');
+          return null;
+        });
+        if (a) return a;
+        await s.waitForTimeout(300);
+        return await s.evaluate(async () => {
+          try {
+            await gsDoctorCheckFollowups();
+            const h = [...document.querySelectorAll('#gs-nl-modal.open h3')].map(x => x.textContent).join(' | ');
+            if (h.indexOf('Wie geht es') < 0) return 'bei freiem Rahmen kam die Nachfrage nicht (h3: ' + h.slice(0, 80) + ') — der Riegel haelt sie immer zurueck';
+            if (!Object.keys(sessionStorage).some(k => k.indexOf('gs_followup_shown_') === 0)) return 'die Nachfrage wurde gezeigt, der Tages-Merker fehlt';
+            return null;
+          } finally { window.sbFetch = window.__sbEcht; try { closeModal('gs-nl-modal'); } catch (e) {} }
+        });
+      } finally { await s.__zu(); }
+    });
+    // L11 · K2: die App ist schon offen, der Worker navigiert im selben Dokument auf „/#heute" (kein Neuladen).
+    // Gemessen vor der Reparatur: nichts ging auf, der Anker blieb stehen, und der popstate-Zuhoerer nahm die
+    // Navigation als Zurueck-Druck (der Tab sprang von „Meine Pflanzen" auf die Startseite).
+    await fall('L11 · App offen, die Adresse bekommt #heute: „Heute" geht auf — und nur bei diesem Anker', async () => {
+      const s = await bereit();
+      try {
+        await s.evaluate(() => { window.__selbesDokument = 1; switchTab('favs'); });
+        try { await s.waitForFunction(() => { const a = document.querySelectorAll('.screen.active'); return a.length === 1 && a[0].id === 'screen-favs' && !!(history.state && history.state.gsBack); }, null, { timeout: 5000 }); }
+        catch (e) { return 'Fall nicht hergestellt: „Meine Pflanzen" ist nicht aktiv oder der Verlaufs-Eintrag steht nicht'; }
+        await s.evaluate(() => { location.hash = '#heute'; });
+        try { await s.waitForSelector(OFFEN, { timeout: 3000 }); } catch (e) { const l = await lage(s); return '„Heute" ging in 3 s nicht auf (aktiv ' + l.aktiv.join(',') + ', Rahmen offen ' + l.offen + ', Adresse ' + JSON.stringify(l.search + l.hash) + ')'; }
+        await s.waitForFunction(() => location.hash === '', null, { timeout: 2000 }).catch(() => {});
+        const l = await lage(s);
+        if (!(await s.evaluate(() => window.__selbesDokument === 1))) return 'Fall nicht hergestellt: die Seite hat neu geladen (gemeint ist die Navigation im selben Dokument)';
+        if (l.hash !== '' || l.search !== '') return 'die Adresse ist nicht aufgeraeumt: ' + JSON.stringify(l.search + l.hash) + ' — ein Neuladen oeffnete das Fenster erneut';
+        if (l.aktiv.length !== 1 || l.aktiv[0] !== 'screen-favs') return 'die Navigation auf #heute wurde als Zurueck-Druck genommen: aktiv ist ' + JSON.stringify(l.aktiv) + ', erwartet screen-favs';
+        if (!(await heuteObenauf(s))) return '„Heute" ist offen, aber an seiner Stelle liegt etwas anderes obenauf';
+        // Gegenrichtung: jeder andere Anker oeffnet „Heute" nicht und bleibt in der Adresse stehen
+        await s.evaluate(() => { closeModal('gs-nl-modal'); });
+        for (const anker of ['#geraet-pruef', '#post-pruef', '#heute2', '#Heute']) {
+          await s.evaluate((a) => { location.hash = a; }, anker);
+          await s.waitForTimeout(350);
+          const g = await lage(s);
+          if (g.heute) return anker + ' hat „Heute" geoeffnet — der Zuhoerer gilt nur fuer #heute';
+          if (g.hash !== anker) return anker + ' steht nicht mehr in der Adresse (' + JSON.stringify(g.hash) + ') — fremde Anker bleiben unberuehrt';
+        }
+        // Besetzt: ein fremdes Fenster im Rahmen bleibt stehen (wie L7), die Navigation schliesst es nicht
+        const b = await s.evaluate(async () => {
+          const echt = window.gsToast, toasts = [];
+          window.gsToast = function (t) { toasts.push(String(t)); };
+          try {
+            history.replaceState(history.state, '', location.pathname);
+            _gsNlOpen('<div id="pruef-fremd">x</div>');
+            await new Promise(r => setTimeout(r, 300));   // _gsHistSyncBald (120 ms) hat den Verlaufs-Eintrag gesetzt
+            location.hash = '#heute';
+            for (let i = 0; i < 30 && location.hash !== ''; i++) await new Promise(r => setTimeout(r, 100));
+            if (location.hash !== '') return 'besetzt: der Anker steht nach 3 s noch in der Adresse';
+            if (!document.querySelector('#gs-nl-modal.open #pruef-fremd')) return 'besetzt: das fremde Fenster im Rahmen ist weg (geschlossen oder durch „Heute" ersetzt: ' + !!document.getElementById('gs-heute') + ')';
+            const meine = toasts.filter(t => t.indexOf('Deine Aufgaben stehen unter') === 0);
+            if (meine.length !== 1) return 'besetzt: erwartet genau ein Satz „Deine Aufgaben stehen unter …", gemessen ' + meine.length;
+            return null;
+          } finally { window.gsToast = echt; try { closeModal('gs-nl-modal'); } catch (e) {} }
+        });
+        return b;
+      } finally { await s.__zu(); }
+    });
+    // L12 · K3: ?screen=<Name aus der Prototypkette>. Gemessen vor der Reparatur: SCREEN_MAP['constructor'] ist eine
+    // Funktion, switchTab bekam sie, und KEIN Bildschirm war mehr aktiv — die App stand leer.
+    await fall('L12 · ?screen=constructor / __proto__ / toString lassen den Bildschirm stehen', async () => {
+      // Die Gegenrichtung steht in L1/L2: ?screen=favs oeffnet weiter „Meine Pflanzen" (sonst waere „nie umschalten" gruen).
+      for (const name of ['constructor', '__proto__', 'toString']) {
+        const s = await neueSeite('?screen=' + name);
+        try {
+          // der Parameter verschwindet fuer einen unbekannten Bildschirm sofort (im Handler, nicht erst im Zeitgeber)
+          try { await s.waitForFunction(() => location.search === '', null, { timeout: 8000 }); } catch (e) { return name + ': der Parameter steht nach 8 s noch in der Adresse (' + (await lage(s)).search + ')'; }
+          await s.waitForTimeout(1300);   // laenger als der Zeitgeber des Handlers (800 ms), der frueher switchTab rief
+          const l = await lage(s);
+          if (l.aktiv.length !== 1 || l.aktiv[0] !== 'screen-home') return '?screen=' + name + ': erwartet genau screen-home aktiv, gemessen ' + JSON.stringify(l.aktiv) + ' — die App steht leer';
+          if (l.search !== '') return '?screen=' + name + ': der Parameter ist wieder in der Adresse: ' + l.search;
+          if (l.offen) return '?screen=' + name + ': ein Fenster ging auf';
+        } finally { await s.__zu(); }
+      }
+      return null;
+    });
+    console.log('  ---');
+    console.log('  Erinnerung → Heute: ' + erinnerungN + ' Fälle · davon rot: ' + erinnerungRot);
+  }
+
   await browser.close();
   // v33.60: die Benachrichtigungs-Ziele und die Funktionsnamen in Feldern zaehlen mit.
   // Bis hierher stand „davon kaputt: N" bei den Benachrichtigungs-Zielen nur im Bericht —
   // der Exit-Code kannte die Zahl nicht (ein Bericht ist kein Tor, v33.60).
-  process.exit((kaputt.length + ungesichert.length + klassenKette.length + oeffnerKaputt.length + ankerKaputt + verweisLeer +
+  process.exit((kaputt.length + ungesichert.length + klassenKette.length + oeffnerKaputt.length + ankerKaputt + verweisLeer + erinnerungRot +
     (menue ? menue.kaputt.length : 0) + (notif ? notif.kaputt.length : 0)) ? 1 : 0);
 })();

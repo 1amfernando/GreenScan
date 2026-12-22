@@ -12,6 +12,155 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-22 Pflanzenprofil A - v33.122: die aufgeklappte Pflanzenkarte in fünf Abschnitten
+
+**Auftrag** (Fernando, über die aufrufende Sitzung): „Pflanzenprofile erweitern“, Scheibe A — Abschnitte (Pflege, Verlauf,
+Standort, Notizen, Fotos), mehr Aktionen direkt am Profil; nur Anzeige und Bedienung, keine neue Datenhaltung, keine Sensorik.
+**Nummer v33.122 ist ein Platzhalter** wie v33.121 darunter. Gebaut wurde die Scheibe am 08.12.2026; der Eintrag trägt das Datum
+der Zusammenführung mit `main` (22.12.2026, `main` bei v33.117).
+
+**Nachzug 22.12.2026 — Lese-Prüfung und zwei Gegenprüfer zu #383, elf Funde (gilt für v33.121 und v33.122), je Fund ein Commit:**
+- F1 (mittel): das Fenster „Heute“ trug `class="gs-heute"` — die Klasse gehört seit v31.68 dem Wetter-und-Mond-Block der Startseite,
+  dessen `!important`-Regeln den Kopf (kein Platz für das Schliessen-Kreuz), die Leiste und den Behälter überschrieben. Jetzt
+  `gs-heute-fenster`; die id `gs-heute` bleibt. F2: die Gruppen-Köpfe verloren gegen `.obox h3` (Playfair, 20px) — Selektor mit zwei Klassen.
+- F3: „heute“/„morgen“ auf den Karten blieben in fr/it/en/es deutsch (der Sammler verwirft ein einzelnes klein geschriebenes Wort).
+  Jetzt `_t('due_today', 'Heute fällig')` / `_t('due_tomorrow', 'Morgen fällig')` — deutsch steht damit „Heute fällig“ / „Morgen fällig“ da.
+- F4: `_gsProfilOffen`, `_gsProfilAbschnitt`, `_mitAufgabe` ohne Prototyp (`Object.create(null)`): eine Pflanze mit der Id „constructor“
+  kam aufgeklappt zurück und fehlte unter „versorgt“.
+- F5: das Vorschaubild unter „Fotos“ ist ein `<button>` (Enter und Leertaste öffnen; vorher ein `<img role="button">`, das nichts tat).
+  F6: die fünf Reiter stehen alle in der Tab-Folge (kein `tabindex="-1"` ohne Pfeiltasten).
+- F7: `sicherheit` 10_scan schliesst „Heute“ nach der Messung. F8: Verlauf und Fotos lesen die Zeit über `_gsEintragZeit` (ein `ts` als
+  Ziffernfolge stand ohne Tag am Ende). F9: ein Foto im Ausgangskorb (`gsphoto://`) heisst nicht mehr „Noch kein Foto.“, sondern
+  „1 Foto wartet noch auf den Upload.“ F10: sieben Tabellen-Schlüssel ohne Aufrufer und die Regel `#screen-favs .due-card` entfernt
+  (`due_today` blieb, F3 benutzt ihn). F11: dieser Eintrag (Datum, vorläufige Nummern, Archiv-Zahl in §1).
+- **Gemessen auf dem reparierten Stand (22.12.2026, lokal, je einzeln):** `kalender_check` 66/0 (sechs neue Fälle: F3, F4, F5, F6, F8, F9;
+  F1 und F2 im Fall „Heute“; jede Reparatur zurückgenommen → rot, ausser `_gsProfilAbschnitt` allein: dort fing `_gsNachschlag` den Wert
+  schon ab) · `sicherheit_check scan senken onclick` 31/0 · `statik_check` 10/0 · `robust_check` 39/0 · `nutzersicht_check` 17/0 ·
+  `a11y_check`, `i18n_check`, `touch_check`, `wiring_check`, `contrast_check` (beide Modi 0 unter AA, „Heute“ 25 Textstellen) Exit 0.
+- **F12 (nach der Gegenprüfung von F1–F11): eine Pflege-Erinnerung führt zu „Heute“.** Befund: der Server-Push für Aufgaben
+  (`/?screen=favs`) führte weiter nach „Meine Pflanzen“, die Mitteilung desselben Pushs in der Glocke (Art `plant_tasks` bzw.
+  `weekly_summary`, Link leer) hatte kein Ziel, die lokale Meldung keinen Klick-Weg, und die Doktor-Nachfrage ersetzte sechs Sekunden
+  nach dem Start ein offenes Fenster im Rahmen. Reparatur: der Service Worker erkennt die Erinnerung am TAG der Meldung
+  (`PUSH_TAG_ANKER`, `swKlickAnker`) und hängt beim Klick `#heute` an — nie an der Adresse, die auch der Test-Push und ein Lesezeichen
+  tragen; die Zeile `const url = swSafeUrl(` bleibt wörtlich. Die Seite hat EINEN Eingang `gsErinnerungZuHeute()` für Push
+  (`gsAnkerAnspringen`, `gsHandleShortcutUrl`, auch als nackter Anker), lokale Meldung (`gsNotif.show`, `opts.ziel`) und Glocke
+  (`GS_NOTIF_ZIELE`; `_gsNotifZiel` schlägt über `_gsNachschlag` nach). Steht der Anmeldebildschirm, wartet er gezählt (600 Blicke auf
+  die Anmeldung, dann 20 auf den ersten Abgleich); ist der Rahmen besetzt, bleibt das stehen und ein Satz sagt, wo die Liste ist.
+  Die Doktor-Nachfrage lässt ein offenes Fenster stehen (der Tages-Merker bleibt ungesetzt). `sw.js` VERSION unverändert.
+  Grenzen: bearbeitet noch der alte Worker den Klick, bleibt es einmal bei „Meine Pflanzen“; ein Neuladen während des Wartens am
+  Anmeldebildschirm vergisst den Tipp; `client.navigate` lädt eine offene App neu wie bei jedem Push; die lokale Meldung gibt es
+  nur, wo `new Notification` geht. Vorschlag an Fernando, nicht eingetragen: eine Zeile in CLAUDE.md §3.3 für diesen Eingang.
+- N1: der Satz aus F9 sagte einen Upload zu, den es nicht geben muss (ein achtmal abgelehntes Profilfoto verlässt den Korb, der
+  Platzhalter bleibt) — jetzt „1 Foto ist noch nicht hochgeladen.“ / „N Fotos sind noch nicht hochgeladen.“ N2: das „zweite Zeichnen
+  nach dem Tab-Wechsel“ war kein Wechsel, sondern `switchTab` auf den SCHON AKTIVEN Reiter (`gsSameTabAction`: `renderFavs` sofort und
+  `setTimeout(renderMyPlants, 50)` dazu). Die doppelte Zeile ist weg; die zwei Tastatur-Fälle warten auf Ruhe der Liste (gezählte
+  Zeichnungen) statt 1,5 s. N3: diese Liste.
+- **Gemessen nach F12 und N1–N3 (22.12.2026, lokal, nacheinander, Kopf `b548b37`):** `wiring_check` Exit 0 (Richtung 7: 13 Fälle,
+  0 rot; 15 Gegenproben einzeln rot; Benachrichtigungs-Ziele 33/0) · `kalender_check` 67/0 (neu: „ein Tipp auf den aktiven Reiter
+  zeichnet einmal“, gegen den Stand davor rot mit „2×“; der Foto-Fall auf den neuen Satz umgestellt, gegen den alten Satz rot) ·
+  `offline_check` 49/0 · `escape_check` 18/0 · `robust_check` 39/0 · `statik_check` 10/0 · `nutzersicht_check` 17/0 ·
+  `sicherheit_check scan senken onclick` 31/0, `schluss_e` 18/0 · `i18n_check` Exit 0 · `austausch_check` 49/0 (A3 war nach F12 rot:
+  der offene Befund brett:2026-11-11-21ed ankert an `client.navigate(url);` — gelesen, gilt weiter, Anker auf `client.navigate(ziel);`
+  nachgetragen).
+- **K1–K3 (22.12.2026, zweite Gegenprüfung nach F12: drei kleine Lagen, je ein Commit mit Fall und Gegenprobe):** K1: ein Token im
+  Speicher, das keine Sitzung ist (keine drei Teile, oder `gs_sb_uid` fehlt) — „Heute“ ging nach rund 1,5 s auf und lag ab rund 3,7 s
+  unsichtbar unter dem Anmeldebildschirm (hier im Browser nachgestellt); der Eingang und sein Zeitgeber warten jetzt auch, solange
+  keine Sitzung steht (`_gsErinnerungWarten`: `_gsAnmeldungSteht()` oder nicht `_gsSitzungSteht()` — mit der Form-Regel aus
+  `gsSecurityInit`, weil `sbIsLoggedIn()` in den ersten 500 ms mit so einem Token noch „ja“ sagt). K2: in der schon offenen App liest
+  ein `hashchange`-Zuhörer genau `#heute` (derselbe Eingang wie beim Laden, die Adresse verliert den Anker; jeder andere Anker bleibt
+  unberührt), und der Zurück-Zuhörer nimmt diese Navigation nicht mehr als Zurück-Druck (Chromium meldet sie auch als `popstate`:
+  „Meine Pflanzen“ sprang auf die Startseite). K3: `/?screen=constructor`, `__proto__`, `toString` liessen die App leer —
+  `gsHandleShortcutUrl` schlägt über `_gsNachschlag` nach, der Parameter verschwindet wie bei jedem unbekannten Bildschirm.
+  `wiring_check` Richtung 7: L4b, L11, L12 neu (16 Fälle, 0 rot; sieben Gegenproben einzeln rot); L4 meldet jetzt wirklich an (Sitzung
+  im Speicher und Bild weg) und prüft davor „Bild weg, niemand angemeldet → nichts geht auf“; `robust_check` „Pruefstands-Sitzung“
+  kennt die zwei bewusst formlosen Token von L4b namentlich. **Gemessen nach K1–K3 (22.12.2026, lokal, nacheinander, Kopf `78ab41f`):**
+  `statik_check` 10/0 · `wiring_check` Exit 0 · `kalender_check` 67/0 · `sensor_check` 88/0 (beim Bau von F12 nicht gefahren, obwohl
+  `gsNotif.show` und `gsAnkerAnspringen` geändert waren — jetzt nachgeholt) · `offline_check` 49/0 · `robust_check` 39/0 ·
+  `sicherheit_check scan senken onclick schluss_e` 49/0 · `i18n_check` Exit 0 · `nutzersicht_check` 17/0 · `android_check` 10/0
+  (wegen der Zeile im Zurück-Zuhörer). Was die Gegenprüfung selbst als nicht gemessen nennt: sie hat keinen Playwright-Prüfstand
+  gefahren (die Zahlen zu F12 und N1–N3 oben sind die Angabe des Baus, von ihr gelesen und in Node nachgerechnet), die Lagen K1 und
+  K2 hatte sie aus dem Code hergeleitet; `naht_check` endete beim Bau mit Exit 2 (kein Postgres).
+- **Nicht behoben, bewusst (vollständig, Stand nach K3):**
+  - der Spitzname steht als Ort — im Abschnitt „Standort“ und im Kartenkopf (dort so schon auf `main`; `kalender_check` verlangt
+    „Fensterbank“ im Standort): eine Entscheidung über beide Stellen;
+  - im Abschnitt „Standort“ zwei gleiche Knöpfe „✏️ Bearbeiten“ (im Abschnitt und im Fuss); „Eintrag“, „Tagebuch öffnen“ und
+    „Foto hinzufügen“ öffnen dasselbe Fenster;
+  - mehrere Wortlaute für dieselbe Fälligkeit: Profil „Jetzt fällig!“ · „Heute“ „seit N Tagen überfällig“ · Startseite
+    „Seit N Tagen fällig“ (für morgen sagen „Heute“ und Profil seit F3 beide „Morgen fällig“);
+  - `openPlantDiary` liest die Zeit eines Eintrags weiter mit `new Date(e.ts || …)` (so auf `main`; F8 hat nur die drei Stellen im
+    Profil auf `_gsEintragZeit` umgestellt);
+  - der bestehende Fall „Pflanzenprofil · fünf Abschnitte“ hängt an der Startzeit: allein und in den ersten Sekunden nach dem Laden
+    gefahren ist er rot mit „neuer Speicher-Schlüssel: gs_photos_migrated_v29_40“ (die Foto-Migration beim Start setzt ihn während
+    des Falls); im vollen Lauf grün. Gemeldet beim Bau von F1–F11, hier nicht nachgestellt und nicht angefasst;
+  - das zweite Zeichnen der Pflanzenliste: war offen, mit N2 gefunden und behoben;
+  - `_gsProfilKnopf` setzt beide Parameter roh ein (die Regel für Aufrufer steht als Kommentar an der Funktion, ein Deckel im
+    Prüfstand fehlt); der Kartenkopf ist kein Tastaturziel (auch auf `main`); `_gsProfilOffen` und `_gsProfilAbschnitt` werden beim
+    Abmelden nicht geleert;
+  - aus F12, auf dem Brett: geplante lokale Meldungen überleben das Abmelden (brett:2026-12-22-927eeb38); sechs Arten aus der
+    Brücke `push_send_log → notifications` haben in der Glocke kein Ziel (brett:2026-12-22-7af3d84d);
+  - aus K2, gemessen: die Navigation auf `#heute` legt in der offenen App einen Verlaufs-Eintrag an — nach dem Schliessen von
+    „Heute“ bleibt ein Zurück-Druck ohne Wirkung (nicht beim Kaltstart). Aus K1, nur gelesen: scheitert kurz nach dem Start die
+    Token-Erneuerung, schliesst das Abmelden ein schon offenes „Heute“, und nach der Anmeldung öffnet nichts.
+
+**Gebaut:** `_gsProfilHtml(p, …)` in `gsNewPlantCard` (Abschnitte als `role="tablist"`/`tabpanel`, `gsProfilAbschnitt(btn, k)`).
+Pflege: Werte und ALLE aktiven Aufgaben mit `_gsTaskDays` → `getDueLabel`, ✓ über `gsQuickDone`, ⏰ über `gsSnoozeTask`, KI-Pflege,
+Diagnose, Aufgaben einstellen, Eintrag. Verlauf: die fünf neuesten `p.diary` (`_gsTbTitel`), Tagebuch, Dossier. Standort: Ort, Licht,
+Geräte aus `_gsPflanzeGeraete` (nur Namen — keine Regel, keine Aussage; die gehört zu #376), Messwerte, Bearbeiten. Notizen: `p.notes`
+als Text, bearbeitet über `editPlant`. Fotos: `p.photo` und Fotos aus dem Verlauf über `_gsFundFoto`, Tipp → `gsFotoAnsicht`.
+Offene Karte und gewählter Abschnitt nur im Arbeitsspeicher (`_gsProfilOffen`, `_gsProfilAbschnitt`) — nach dem Abhaken klappte
+die Karte bisher zu. `togglePlantCard` liest den berechneten Zustand. Unter dem Notizzettel 50 px Luft für die Knöpfe rechts.
+
+**Prüfstände:** `kalender_check` 60/0 (neu: „Pflanzenprofil“ — fünf Abschnitte, je einer sichtbar, Aufgaben-Tage aus derselben
+Rechnung, ✓ → `gsQuickDone`, Notiz als Text, Foto aus dem Verlauf, kein neuer Speicher-Schlüssel, Karte bleibt offen; Gegenprobe
+ohne `_gsProfilOffen` → rot); `sicherheit_check` 10_scan · 50_eigene_daten · 91_senken · 92_onclick 49/0 (die Ids in den Profil-Knöpfen gehen
+im Attribut selbst durch `_gsOcStr` — die Suche 92 war rot, solange sie in einer Variablen standen); nach dem Bump kalender, nutzersicht,
+render, robust, austausch, statik, escape Exit 0; davor auf dem vollen Stand dieselbe Liste wie unter v33.121, alle Exit 0; Kontrast der offenen Karte in beiden Modi von Hand
+gemessen (0 unter 4,5:1).
+
+**Offen:** brett:2026-12-08-cdcb, brett:2026-12-22-927eeb38, brett:2026-12-22-7af3d84d
+**Nicht geprüft:** ein echtes Telefon; perf, sync, apk nur in der CI; `contrast_check`/`touch_check` öffnen keine
+Pflanzenkarte von selbst (die offene Karte ist nur von Hand gemessen). Zu F12: ein echter Klick auf eine Systemmeldung
+(`notificationclick` im Browser), Safari, iOS und Firefox; ob live der Tag gesendet wird (Beleg nur der Repo-Stand von
+`daily-push-checker` und `docs/_archiv/SW-CHANGELOG.md`, Eintrag v26.93); ob für den neuen Satz und die zwei Foto-Sätze
+Übersetzungen vorliegen. Zu K1–K3: `client.navigate` des Workers selbst (L11 setzt `location.hash` — dieselbe Art Navigation,
+aber nicht der Worker; ob er einen Verlaufs-Eintrag anlegt oder ersetzt); eine echte Anmeldung nach dem Warten (L4 und L4b
+schreiben die Sitzung in den Speicher und blenden das Bild weg); eine Neuregistrierung während des Wartens (Erststart-Tour und
+„Heute“ können übereinander liegen, `_gsErinnerungBesetzt` kennt die Tour nicht — nur gelesen); die Laufzeit von `wiring_check`
+in der CI (Richtung 7 lädt die Seite rund 20-mal; lokal rund 70 s für den ganzen Prüfstand); `naht_check` (kein Postgres hier).
+
+### 2026-12-22 Heute - v33.121: die Aufgabenliste verlässt den Reiter Wohnung und steht unter „Heute“
+
+**Auftrag** (Fernando, über die aufrufende Sitzung): die Liste „AUFGABEN (52)“ mit Kalender-, Verlauf- und „Alle erledigt“-Knopf
+gehört nicht in den Reiter Wohnung; „33 heute fällig“ in der Kopfzeile passte nicht zu den 52 darunter. **Nummer v33.121 ist ein
+Platzhalter** — gebaut am 08.12.2026 (damals hatte die Merge-Reihe v33.100–v33.105 vergeben). Stand 22.12.2026: `main` steht bei
+v33.117, v33.118–v33.120 sind laut `docs/WARTESCHLANGE.md` (auf `claude/quirky-ritchie-7fkc3f`) für andere Scheiben vorgesehen;
+v33.121 („Heute“) und v33.122 (Pflanzenprofil) sind **vorläufig**. Die endgültige Nummer vergibt der Koordinator beim Einreihen
+(`node scripts/_bump.js --von v33.121 --nach v33.1NN`; die höhere Nummer zuletzt, sonst zeigt das meta-Tag die niedrigere).
+
+**Gemessen vorher** (`d003c4b`): `renderMyPlants` rechnete die Fälligkeit selbst (`getDaysUntilDue` je Aufgabe, `d <= 2`). Die
+Kachel zählte `d <= 0`, die Überschrift `Aufgaben (N)` alle drei Tage, Garten-Pflanzungen eingeschlossen — zwei Zahlen für eine
+Frage auf einem Bildschirm (die Klasse aus v32.85/v32.87).
+
+**Gebaut:**
+- `gsHeuteOeffnen()` / `gsHeuteRender()` / `gsHeuteGruppen()`: ein Fenster „Heute“ (über `_gsNlOpen`, damit `wiring_check` und
+  `contrast_check` es von selbst öffnen). Die Aufgaben kommen aus `gsKalenderEreignisse(heute, heute+6)` (`art: 'aufgabe'`),
+  gruppiert nach `faellig_seit` < 0 · = 0 · > 0, oder nach Ort (Wohnung bzw. Name des Gartens). Abhaken über `gsDueCardDone` →
+  `gsQuickDone`, verschieben über `gsSnoozeTask`, „Alle fälligen als erledigt eintragen“ über `gsDoneAllDue`. Hinweise des
+  Prüfwerks (`verletzt`, z. B. Regen) stehen unter der Aufgabe. Zwei Leerzustände (keine Pflanze · nichts in dieser Woche).
+- `renderMyPlants` zählt aus `gsGetDueTasks()` statt aus einer eigenen Schleife; der Block `#plants-due-section` ist aus dem Reiter
+  Wohnung entfernt. Die Kachel „Heute fällig“, „Alle Aufgaben anzeigen“ (Startseite) und die Aufgaben-Zeilen der Garten-Übersicht
+  öffnen „Heute“. `gsShowAllDue` (scrollte zur alten Liste) ist weg.
+- Der Notizzettel im Reiter Wohnung bleibt unverändert (eigener Wunsch aus v30.85) — Idee dazu: brett:2026-12-08-edb5.
+
+**Prüfstände:** `kalender_check` 59/0 (neu: „Heute“ · Gruppen, Kachel = „Heute“ = `gsGetDueTasks`, nach Ort, Haken über den echten
+Knopf, Leerzustände; Gegenprobe „überfällig in heute gezählt“ → rot; „Zugänge“, „Kopfzahlen“ und „HEUTE FÄLLIG“ lesen jetzt „Heute“);
+`sicherheit_check` 10_scan · 91_senken · 92_onclick 31/0 (die Aufgaben-Karten werden in „Heute“ angetippt); robust, nutzersicht,
+render, wiring (Öffner 60, alle gehen auf), statik, i18n, a11y, touch, escape, save, speicher, data, contrast (Fenster
+`gsHeuteOeffnen`: 24 Textstellen, 0 unter AA), field, versprechen — alle Exit 0, gelaufen auf dem Stand mit Scheibe A.
+
+**Offen:** brett:2026-12-08-edb5, brett:2026-12-08-cdcb
+**Nicht geprüft:** ein echtes Telefon; perf, offline, sync, apk und die übrigen Teile von sicherheit nur in der CI.
+
 ### 2026-12-22 v33.120 — Giftlinie nach L3: keine Ernte-Schätzung und keine Gartenrezepte für eine Pflanzung mit dem Latein einer giftigen Art, auch im Sortenfeld
 
 **Auftrag:** Brett 865e4e4c, vom Koordinator als nächste Scheibe nach L3 gesetzt, mit Vorrang vor allem anderen in der Reihe. Der Plan
@@ -21764,9 +21913,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.120` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.119) · SW-Cache `gs-v33.120` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.122` (Client; VORLÄUFIGE Nummer der gestapelten Kette auf `ccr-5e705a36-jveaak` — „Heute“ v33.121 und Pflanzenprofil v33.122 auf main v33.120; umnummeriert wird beim Einreihen) · SW-Cache `gs-v33.122` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **110'163 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.120, 22.12.2026, 7'296'617 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **110'513 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf dem gestapelten Stand v33.122 über main v33.120, 22.12.2026, 7'327'353 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **649 Einträge** — mit dem Parser gezählt (22.12.2026, gestapelter Stand v33.122); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.102 und v33.101).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
@@ -21777,6 +21926,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 | Punkt | Warum es wartet | Belegt in |
 |---|---|---|
+| **Pflanzen-Meldungen (Scheibe B) und Push je Pflanze (Scheibe C): wer baut, welcher Wortlaut, welche Zustellung?** (ccr-ec8bbd66-mc9h8r) | B ist mit #376 (Pflanzen-Stimme) schon gebaut und wurde hier deshalb nicht ein zweites Mal gerechnet. Für C fehlen Wortlaut je Ereignis, lokal (`gsNotif.showKategorie`) oder Server-Push, und die Kategorie je Pflanze und Ereignis (höchstens 1×/Tag, nur bei Bedarf). | brett:2026-12-08-cdcb |
 | **Gartenrezepte bei giftigem Doppelgänger erst nach „sicher bestimmt“?** (#360, RZ-8) | Seit #360 steht hinter einem Bärlauch-Rezept in Linas Zeile ein Vermerk, seit (kw) mit dem Text der Warnung („(Verwechslungswarnung: „⚠️ Verwechslung mit Herbstzeitlose …“)“), und Lina rät, die Pflanze vor dem Essen sicher zu bestimmen. Strenger wäre eine Bestätigung wie bei „Jetzt sammeln“ (`_gsSammelSicher`): kein Gartenrezept zu einer Art mit giftigem Doppelgänger, bevor die Person „sicher bestimmt“ bestätigt. Das kostet einen Schritt — eine Entscheidung, keine Code-Frage. | brett:2026-11-25-12f1 · (ks) |
 | **Kommt ein offline aufgenommenes Pflanzen- oder Fund-Foto je im Speicher an?** (v33.75) | Der Foto-Ausgangskorb lädt mit Überschreiben hoch; laut den Migrationen im Repo fehlt den Buckets `user-plant-photos` und `map-find-photos` dafür das Leserecht. Live nicht gemessen. Zwei Wege: eine lesende Abfrage auf die Storage-Policies, oder ein Foto im Flugmodus aufnehmen und nach dem Einschalten nachsehen. Für Tagebuch-Fotos umgeht die App das seit v33.75. | brett:2026-11-24-e247 · (kb) |
 | **Datenschutzerklärung gegenlesen** (v33.72) | `privacy.html` nannte Nutzungs- und Fehlerdaten „anonym"; beide tragen die Konto-Kennung (`client_errors.user_id`, `analytics_events.user_id` + `session_id`). Zwei Sitzungen haben das parallel berichtigt; es gilt der Satz von `main` („pseudonym"), dort stehen seit v33.59 auch Netlify und Wikipedia, und Google Fonts ist keiner mehr (Schriften selbst gehostet). Ein Rechtstext gehört von dir gelesen — und das Stand-Datum der Erklärung („17. Juni 2026") ist nicht mitgezogen. | brett:2026-11-11-5bef · `docs/FUER-FERNANDO.md` §32 · (jv) |

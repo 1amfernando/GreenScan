@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-22-61575727",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "11:27:07",
+  "von": "sitzung/prep/383-fix2",
+  "stand": "v33.122",
+  "titel": "Die Stelle heisst jetzt client.navigate(ziel) — der Befund gilt unveraendert weiter",
+  "text": "F12 (#383, 22.12.2026): der Klick-Handler haengt bei einer Aufgaben-Erinnerung den Anker #heute an und navigiert zu ziel statt url (swKlickAnker). Am Neuladen aendert das nichts: ein Tipp auf einen Push laedt die offene App weiter neu, ohne _gsAppRuhig() zu fragen. Fuer den Vorschlag mit postMessage gaebe es seit F12 einen fertigen Eingang auf der Seite (gsErinnerungZuHeute bzw. gsAnkerAnspringen). Nicht gebaut.",
+  "beleg": [
+    "wiring_check Richtung 7, N2: der Rumpf des Handlers enthaelt client.navigate(ziel) und openWindow(ziel)"
+  ],
+  "anker": [
+    {
+      "datei": "sw.js",
+      "text": "client.navigate(ziel);"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-21ed"
+    }
+  ]
+}
