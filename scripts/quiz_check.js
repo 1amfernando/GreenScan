@@ -188,11 +188,17 @@ function sqlHaelfte() {
     if (!e1 || !/daily_quizzes_options_format_chk/.test(e1)) return { ok: false, warum: 'viertes Format angenommen: ' + e1 };
     if (!e2 || !/daily_quizzes_options_format_chk/.test(e2)) return { ok: false, warum: 'correct als Text angenommen: ' + e2 };
     if (!e3) return { ok: false, warum: 'leeres Array angenommen' };
+    // 22.12.2026: lesbar heisst auch loesbar — genau EINE richtige Option (der alte CHECK sah nur Option 0 an)
+    for (const [o, was] of [['{"answers":["a","b","c","d"],"correct":9}', 'correct ausserhalb'], ['[{"label":"a","is_correct":false},{"label":"b","is_correct":false}]', 'keine richtige'],
+      ['[{"label":"a","is_correct":true},{"label":"b","is_correct":true}]', 'zwei richtige'], ['[{"label":"a","is_correct":true},{"label":"b"}]', 'eine Option nicht entscheidbar'], ['{"answers":["a"],"correct":0}', 'nur eine Option']]) {
+      const e = sqlFehler(url, `insert into daily_quizzes (question, options) values ('x', '${o}'::jsonb)`);
+      if (!e || !/daily_quizzes_options_format_chk/.test(e)) return { ok: false, warum: was + ' angenommen: ' + e };
+    }
     const ok = sqlFehler(url, `insert into daily_quizzes (question, options) values
       ('a', '[{"label":"a","is_correct":true},{"label":"b","is_correct":false}]'::jsonb),
       ('b', '{"answers":["a","b"],"correct":0}'::jsonb), ('c', '{"choices":["a","b"],"correct":1}'::jsonb)`);
     if (ok) return { ok: false, warum: 'bekanntes Format abgewiesen: ' + ok };
-    return { ok: true, info: '{"foo"} → abgewiesen · correct:"1" → abgewiesen · [] → abgewiesen · A/B/C → angenommen' };
+    return { ok: true, info: '{"foo"} → abgewiesen · correct:"1" → abgewiesen · [] → abgewiesen · fuenf unloesbare Fragen → abgewiesen · A/B/C → angenommen' };
   });
 
   fallS('Jahres-Ranking (fn_grant_quiz_top3_pro) · zaehlt mit derselben Funktion: U1 3, U3 2, U2 1 → alle drei Pro, U1 zuerst', () => {
