@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-22-1163bce8",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "10:00:51",
+  "von": "sitzung/claude/auftrag-bildpruefung-2212",
+  "stand": "v33.117",
+  "titel": "Seite „Mehr“: die Überschrift-Zeile (display:flex) umschliesst Statistik, Artendatenbank und XP — die Seite steht in Spalten, rechts abgeschnitten",
+  "vorschlag": "Zeile nach der Überschrift schliessen, doppelte Überschrift entfernen; Fall: kein Element breiter als das Fenster auf jedem .screen",
+  "dringlichkeit": "dringend",
+  "beleg": [
+    "Bildschirmfoto von Fernando, 22.12.2026, v33.117; im Quelltext öffnet die Flex-Zeile mit der Überschrift „Mehr“ und schliesst nicht nach ihr. Der ganze Auftrag mit zehn Punkten: docs/AUFTRAG-2026-12-22-BILDPRUEFUNG.md auf claude/auftrag-bildpruefung-2212"
+  ],
+  "stichworte": [
+    "layout",
+    "mehr",
+    "auftrag-fernando"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "<div class=\"screen\" id=\"screen-more\">"
+    }
+  ]
+}
