@@ -799,6 +799,10 @@ function lauf(proto, zeig, nz) {
     p('S2g dasselbe fuer „gestern 08:00“ (der Wert des Vortags kam nachtraeglich an): ein neuer Stand', okGestern);
     p('S2d der Tag ist der Kalendertag in ORTSZEIT (23:50 → 00:10 in Europe/Zurich ist ein anderer Tag, in UTC derselbe)', okNacht);
   }
+  // Q3 · „relativ“ und der Zeilen-Deckel: vier Messwerte OHNE Regel an einem Handgeraet, drei vom 19.12. und ein Lichtwert von heute.
+  // Der Stand zeigt drei Zeilen (GS_STIMME_ZEILEN_MAX) und zaehlt den vierten nur — die Zeit von heute steht NICHT im Text.
+  f = fall('E9c', MITTAG, () => [P(), [G()], [], [M('air_temp', 20, 4400), M('air_humidity', 50, 4390), M('soil_temp', 15, 4380), M('light', 300, 60)]]);
+  p('E9c der Wert von heute faellt unter den Zeilen-Deckel („Dazu kommt ein weiterer Messwert.“): der Text nennt kein „heute“, also ist die Antwort NICHT relativ — sonst kaeme sie am naechsten Tag wortgleich noch einmal', f.wie.kern === 'ohne_regel' && hat(f.wie, 'Dazu kommt ein weiterer Messwert.') && !/heute|gestern/.test(f.wie.t) && f.wie.rel === false && hat(f.wie, 'am 19.12.2026'));
   // ── (Z) Zufallswelten mit festem Startwert: die Schutzziele als Invarianten (im Kleinen) ──
   // Z1 = Schutzziel 1: kein Urteil ohne einen Wert, der eines tragen darf (zFaehig, unabhaengig gerechnet).
   // Z2 = Schutzziel 2: „jeder Lichtwert“ und „von heute habe ich keinen Feuchtewert/Lichtwert.“ nur, wenn es ueber ALLE Geraete stimmt —
@@ -1097,6 +1101,7 @@ const M_ = [
   ['R6 Stand: die ausgegebenen Zeiten werden nicht gemerkt', "  if (_gsStimmeWann.merk) _gsStimmeWann.merk.push(st);\n", "", ['S2', 'S2e', 'S2f', 'S2g', 'E9']],
   ['R6 Stand: die gemerkten Zeiten der Antwort DAVOR zaehlen mit (kein Neubeginn je Antwort)', "  _gsStimmeWann.merk = [];   //", "  _gsStimmeWann.merk = _gsStimmeWann.merk || [];   //", ['E9']],
   ['R6 Stand: nur eine Zeit von heute wird gemerkt („gegossen: heute“ und „gestern“ nicht)', "  if (_gsStimmeWann.merk) _gsStimmeWann.merk.push(st);\n", "  if (_gsStimmeWann.merk && st === 'heute' && !_gsStimmeWann.merk.length) _gsStimmeWann.merk.push(st);\n", ['S2g']],
+  ['R6: der Satz, warum ein Wert alt ist, rechnet seine Zeit vorab statt erst beim Nennen (bis Q3 als gleichwertig gefuehrt — unter dem Zeilen-Deckel steht die Zeit eines gefragten Befunds NICHT da)', "  var wo = (b.g && b.g.name) || '?';\n  if (b.abrufAlt)", "  var wo = (b.g && b.g.name) || '?', wannVorab = b.w ? _gsStimmeWann(b.w.ts) : '';\n  if (b.abrufAlt)", ['E9c', 'E9']],
   ['Stand: nur „heute“ zaehlt als relative Angabe, „gestern“ nicht', "return (stufen || []).some(function (st) { return st === 'heute' || st === 'gestern'; });", "return (stufen || []).some(function (st) { return st === 'heute'; });", ['S2g', 'E9']],
   ['Stand: relativ wird nie erkannt', "return (stufen || []).some(function (st) { return st === 'heute' || st === 'gestern'; });", "return false;", ['S2', 'E9']],
   ['Stand: relativ gilt immer (auch ein datierter Stand wiederholt sich taeglich)', "return (stufen || []).some(function (st) { return st === 'heute' || st === 'gestern'; });", "return true;", ['S2b', 'S2c', 'S2h', 'E9']],
@@ -1119,14 +1124,16 @@ const M_ = [
 // Einmal gemessen am 22.12.2026 mit je 20'000 Welten (node scripts/stimme_check.js gleich 20000): 0 Unterschiede je Eintrag.
 // Die zweite Runde der Gegenpruefung hatte drei der vier Eintraege von damals widerlegt (Zeit spaeter am selben Tag,
 // gemischte Zeitformate). Der Grund steht seither im Bau: eine Zeit nach jetzt macht die ganze Reihe zu „uhr“ (R2), und
-// „seit dem Giessen“ ist mit einem Fall (C6d) in die Gegenproben gewandert. Ein Zufallslauf ist ein Beleg, kein Beweis.
+// „seit dem Giessen“ ist mit einem Fall (C6d) in die Gegenproben gewandert. Ein Zufallslauf ist ein Beleg, kein Beweis:
+// die dritte Runde widerlegte einen fuenften Eintrag („der Alt-Satz rechnet seine Zeit vorab“) mit EINER Handwelt, die weder
+// die 1500 Welten hier noch 24'000 der Pruefung bauten (ein Wert von heute unter dem Zeilen-Deckel) — er steht seither mit
+// dem Fall E9c in den Gegenproben.
 const Z_GLEICH = 1500, GLEICH_N = process.argv[2] === 'gleich' ? Number(process.argv[3]) || 20000 : Z_GLEICH;
 const GLEICHWERTIG = [
   ['Tageshoch zaehlt auch Werte mit Zeit nach jetzt — gleichwertig, weil die Reihe nach der ZEIT geordnet ist: hat sie einen brauchbaren Wert nach jetzt, ist ihr letzter brauchbarer ebenfalls nach jetzt (oder ohne lesbare Zeit), ihre Zeit-Klasse ist „uhr“ (vor jedem Geraetestatus), und Hoechstwert, Zahl und Deckung werden nur fuer eine Reihe von „heute“ gelesen; fuer „jeder Lichtwert“ spricht eine „uhr“-Reihe schon als solche dagegen (Faelle Y1, Y1b, C21c)', "jetzt - t <= GS_STIMME_TAG_MS && _gsStimmeBisJetzt(t, jetzt)) {", "jetzt - t <= GS_STIMME_TAG_MS) {"],
   ['Deckung ohne „bis jetzt gemeldet“ — gleichwertig, weil die Deckung nur fuer eine Reihe gelesen wird, deren letzter brauchbarer Wert eine Zahl von heute ist: er ist dann der letzte gezaehlte, und bei einem Geraet mit Meldeabstand ist er hoechstens drei Abstaende alt (T2, sonst waere die Reihe „still“) — dieselbe Bedingung (Fall Y2: mit einem Wert nach jetzt ist die Reihe „uhr“)', " && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000 && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);", " && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);"],
   ['Deckung ohne „hat ein Meldeintervall“ — gleichwertig, weil ohne Meldeintervall schon der erste gezaehlte Wert als Luecke zaehlt (!iv setzt luecke), und ohne gezaehlten Wert die Mindestzahl fehlt (Faelle Y3, Y3b)', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && ", "o.gedeckt = !!(o.n24 >= GS_STIMME_TAG_WERTE_MIN && "],
   ['Die Werte von heute fuer „Alle Messwerte von heute“ zaehlen auch einen Wert nach jetzt — gleichwertig aus demselben Grund wie beim Tageshoch: die Zahl wird nur fuer eine Reihe von „heute“ gelesen, und eine Reihe mit einem brauchbaren Wert nach jetzt ist „uhr“', "isFinite(m.wert) && _gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.heute.push(m.wert);", "isFinite(m.wert) && _gsKalTag(new Date(t)) === heute) o.heute.push(m.wert);"],
-  ['Der Satz, warum ein Wert alt ist, rechnet seine Zeit vorab statt erst beim Nennen — gleichwertig fuer „relativ“ (R6), weil jeder Befund, fuer den der Satz gefragt wird, mit seiner Zeile dasteht: dieselbe Zeit wird ohnehin ausgegeben', "  var wo = (b.g && b.g.name) || '?';\n  if (b.abrufAlt)", "  var wo = (b.g && b.g.name) || '?', wannVorab = b.w ? _gsStimmeWann(b.w.ts) : '';\n  if (b.abrufAlt)"],
 ];
 if (basis.rot.length) console.log('Teil 5 · Gegenproben: uebersprungen — die Faelle sind schon ohne Mutation rot');
 else {
