@@ -1888,6 +1888,25 @@ const FAELLE = [
     },
   },
   {
+    name: 'Verlassener Bildschirm · „Marktplatz konnte nicht geladen werden" kommt nicht mehr auf der Startseite — auf dem Marktplatz selbst schon',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(x => setTimeout(x, ms));
+        const altF = window.sbFetch, altT = window.gsToast; const meld = [];
+        window.sbFetch = () => W(150).then(() => ({ data: null, error: { message: 'Netz' } }));
+        window.gsToast = m => meld.push(String(m));
+        try {
+          switchTab('market'); await W(20); switchTab('home'); await W(300);
+          const weg = meld.filter(m => m.includes('Marktplatz')).length;
+          meld.length = 0; switchTab('market'); await W(300);
+          const da = meld.filter(m => m.includes('Marktplatz')).length;
+          return { weg, da };
+        } finally { window.sbFetch = altF; window.gsToast = altT; switchTab('home'); }
+      });
+      return (r.weg === 0 && r.da === 1) ? { ok: true, info: 'verlassen 0 · dort 1' } : { ok: false, warum: 'Meldungen verlassen/dort: ' + r.weg + '/' + r.da };
+    },
+  },
+  {
     // v33.59 (Austausch-Runde, bestand-b1). Die Reparatur von _seed.js (eine Sitzung,
     // die BLEIBT) kam bei drei Pruefstaenden mit EIGENEM Seed nie an: contrast_check,
     // touch_check und perf_check setzten einen Token ohne drei Teile, gsSecurityInit

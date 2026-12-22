@@ -20936,13 +20936,15 @@ async function loadMarketFromSupabase() {
     renderMarket();
     return;
   }
+  // v33.126: die Antwort kommt manchmal erst, wenn man laengst weiter ist — dann keine Meldung.
+  var _von = (typeof _gsCurrentTab !== 'undefined') ? _gsCurrentTab : null;
   try {
     var result = await sbFetch('/rest/v1/v_marketplace_listings?select=*&order=created_at.desc&limit=50', {method:'GET'});
     // v28.20 B-012-Härtung: Lade-Fehler nicht mehr still schlucken (Trust). Hinweis: KEIN
     // &status=eq.active-Filter — die View liefert bewusst active/reserved/sold für die Status-Badges.
     if (result && result.error) {
       console.warn('[market] load error:', (result.error && result.error.message) || result.error);
-      if (typeof gsToast === 'function') gsToast('⚠️ Marktplatz konnte nicht geladen werden — bitte später erneut.', 'warn');
+      if (typeof gsToast === 'function' && (_von === null || _gsCurrentTab === _von)) gsToast('⚠️ Marktplatz konnte nicht geladen werden — bitte später erneut.', 'warn');
     } else if (result && result.data) {
       var cloud = (result.data || []).map(function(dbRow){
         return {
@@ -46266,6 +46268,7 @@ async function gsRefreshGlobalFeedback(showToast){
   if (typeof sbGetConfig !== 'function' || !sbGetConfig()) return;
   if (typeof sbFetch !== 'function') return;
   window._gsFbFetching = true;
+  var _von = _gsCurrentTab;   // v33.126: Fehlermeldung nur, solange man noch dort ist
   var btn = document.getElementById('fb-refresh-btn');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Lade…'; }
   try {
@@ -46283,7 +46286,7 @@ async function gsRefreshGlobalFeedback(showToast){
       window._gsFbLastFetch = Date.now();
       window._gsFbLastError = (resp && resp.error && resp.error.message) || 'Unbekannter Fehler';
       if (document.getElementById('feedback-list')) renderFeedback();
-      if (showToast && typeof showProfileToast==='function') showProfileToast(_gsSatz('⚠️ Feed-Update fehlgeschlagen: {1}', window._gsFbLastError));
+      if (showToast && _gsCurrentTab === _von && typeof showProfileToast==='function') showProfileToast(_gsSatz('⚠️ Feed-Update fehlgeschlagen: {1}', window._gsFbLastError));
       return;
     }
     var rows = Array.isArray(resp.data) ? resp.data : [];
@@ -46371,7 +46374,7 @@ async function gsRefreshGlobalFeedback(showToast){
     window._gsFbLastFetch = Date.now();
     window._gsFbLastError = e && e.message || 'Netzwerkfehler';
     if (document.getElementById('feedback-list')) { try { renderFeedback(); } catch(_){} }
-    if (showToast && typeof showProfileToast==='function') showProfileToast(_gsSatz('⚠️ Feed-Update: {1}', (e.message||'')));
+    if (showToast && _gsCurrentTab === _von && typeof showProfileToast==='function') showProfileToast(_gsSatz('⚠️ Feed-Update: {1}', (e.message||'')));
   } finally {
     window._gsFbFetching = false;
     if (btn) { btn.disabled = false; btn.textContent = '🔄 Aktualisieren'; }
@@ -63093,7 +63096,7 @@ function _gsAddLayerWithFallback(name, isInitial) {
     if (errCount >= 5 && !didFallback && name !== 'osm') {
       didFallback = true;
       try { clearTimeout(watchTimer); } catch(_){}
-      try { if (typeof gsToast === 'function') gsToast('🗺️ Karte über Standard-Layer geladen', 'info', 3500); } catch(_){}
+      try { if (_gsCurrentTab === 'map' && typeof gsToast === 'function') gsToast('🗺️ Karte über Standard-Layer geladen', 'info', 3500); } catch(_){}
       // Auto-Switch auf OSM
       gsMapCurrentLayer = 'osm';
       try { document.querySelectorAll('.gs-map-lb').forEach(function(b){ b.classList.remove('active'); }); } catch(_){}
