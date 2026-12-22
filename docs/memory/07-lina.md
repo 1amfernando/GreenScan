@@ -298,6 +298,17 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   `GS_LINA_ZEILEN_RANG`, hoechstens 129 Zeichen). Es aendert nie eine Warnung, eine Giftstufe oder die Essbarkeit:
   `_gsLinaSicherheit` liest es nicht (`sensor_check` „Lina 22“ (e) vergleicht das Gerenderte mit und ohne Profil).
 
+### Seit L2 (v33.117): Muster — welche Pflege oft spaeter kam als geplant
+
+- Gerechnet, nie geraten: `_gsPflegeMuster()` nimmt je Pflanze und Aufgabe die ABGEHAKTEN Eintraege des Pflegeverlaufs
+  (`_gsTbAbgehakt`; eine Handnotiz zaehlt nicht), je Tag einmal, und haelt die Abstaende in Kalendertagen (`_gsDayKey`,
+  `_gsDayDiff`) gegen das Intervall: zu spaet ueber Intervall + max(2 Tage, ½ Intervall), ein Muster bei 3 von den letzten 5.
+- „Nicht pruefbar“ mit Grund, nie ein Muster: kein Intervall, weniger als 4 Erledigungen, Giessen draussen (der Regen hilft
+  ohne Spur im Verlauf) oder ohne bekannten Standort.
+- Wortlaut „spaeter als geplant“, nie „vergessen“: ein Verschieben hinterlaesst keine Spur im Verlauf. Lina sieht es nur mit
+  Einblick, als EINE Zeile (`_gsPflegeMusterZeile`, im Rang nach den Messwerten), Namen ueber `_gsLinaKurz`. Keine Meldung
+  von selbst — das waere L3. *(„Lina 23“; `datum_check` T9 in Europe/Zurich, um Mitternacht und beim Wechsel der Sommerzeit)*
+
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 
 1. **Erdung ueber `_gsArtenTreffer`** — ganzer Name oder Binomen an Wortgrenzen;
