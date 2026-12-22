@@ -1116,6 +1116,42 @@ const FAELLE = [
     },
   },
   {
+    // F8 (Lese-Prüfung #383): das Profil las die Zeit eines Verlaufs-Eintrags mit new Date(e.ts). `ts` kommt als Zahl
+    // (gsAddDiaryEntry), als ISO-Text (gsQuickDone) und als Ziffernfolge vor — new Date('1756684800000') ist kein
+    // Datum: der Eintrag stand ohne Tag am ENDE des Verlaufs, sein Foto hinter den älteren. Der eine Leser ist
+    // _gsEintragZeit (CLAUDE.md §3.3). Der Fall füttert alle drei Formen und liest das gerenderte Profil.
+    name: 'Pflanzenprofil · die Zeit eines Verlaufs-Eintrags über den einen Leser: ts als Ziffernfolge, Zahl und ISO-Text — neuester zuerst, jeder mit seinem Tag, das neueste Foto vorn',
+    lauf: async () => {
+      const sichern = { mp: myPlants };
+      const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
+      const png = c => 'data:image/png;base64,iVBORw0KGgo' + c + '=';
+      try {
+        myPlants = [{ id: 'f8-zeit', name: 'Zeitpflanze', emoji: '🌿', added: iso(n - 40 * D), tasks: {},
+          diary: [ { ts: iso(n - 6 * D),     action: 'photo', title: 'C-ISO-alt',     photo: png('C') },
+                   { ts: String(n - 1 * D),  action: 'photo', title: 'A-Ziffern-neu', photo: png('A') },
+                   { ts: n - 3 * D,          action: 'note',  title: 'B-Zahl-mitte' } ] }];
+        switchTab('favs'); renderMyPlants();
+        document.querySelector('[data-action="toggle"][data-id="f8-zeit"]').click();
+        const ex = document.getElementById('expand-f8-zeit');
+        const zeilen = Array.from(ex.querySelectorAll('[role="tabpanel"][data-abschnitt="verlauf"] li')).map(li => ({
+          titel: (li.querySelector('.gs-prof-v-titel') || {}).textContent || '', tag: ((li.querySelector('.gs-prof-v-tag') || {}).textContent || '').trim() }));
+        const folge = zeilen.map(z => z.titel.replace(/-.*/, '')).join('');
+        if (folge !== 'ABC') return { ok: false, warum: 'Verlauf in der Reihenfolge ' + zeilen.map(z => z.titel).join(' · ') + ' (erwartet A-Ziffern-neu · B-Zahl-mitte · C-ISO-alt) — eine Ziffernfolge als ts wird nicht als Zeit gelesen' };
+        const ohneTag = zeilen.filter(z => !z.tag).map(z => z.titel);
+        if (ohneTag.length) return { ok: false, warum: 'ohne Tag im Verlauf: ' + ohneTag.join(', ') };
+        const soll = t => new Date(t).toLocaleDateString(gsLocale(), { day: 'numeric', month: 'short' });
+        if (zeilen[0].tag !== soll(n - 1 * D) || zeilen[1].tag !== soll(n - 3 * D) || zeilen[2].tag !== soll(n - 6 * D)) return { ok: false, warum: 'Tage im Verlauf: ' + zeilen.map(z => z.tag).join(' · ') + ' (erwartet ' + [1, 3, 6].map(k => soll(n - k * D)).join(' · ') + ')' };
+        const bilder = Array.from(ex.querySelectorAll('[role="tabpanel"][data-abschnitt="fotos"] img')).map(i => (i.getAttribute('src') || '').slice(-2, -1)).join('');
+        if (bilder !== 'AC') return { ok: false, warum: 'Fotos in der Reihenfolge „' + bilder + '" (erwartet „AC": das neueste zuerst)' };
+        return { ok: true, info: 'Verlauf A (Ziffernfolge, ' + zeilen[0].tag + ') · B (Zahl, ' + zeilen[1].tag + ') · C (ISO, ' + zeilen[2].tag + ') · Fotos A vor C' };
+      } finally {
+        try { const t = document.querySelector('[data-action="toggle"][data-id="f8-zeit"]'); const e = document.getElementById('expand-f8-zeit'); if (t && e && getComputedStyle(e).display !== 'none') t.click(); } catch (_) {}
+        myPlants = sichern.mp;
+        try { renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
     name: 'Heute im Kalender · die Startseite nennt heutige Aussaatfenster und Plan-Termine unter „Heute zu tun" — dieselbe Antwort wie der Kalender; ohne Ereignis keine Zeile; der Kopf zählt weiter nur Aufgaben',
     lauf: async () => {
       // v33.19. Bis dahin las die Startseite nur gsGetDueTasks — wer heute

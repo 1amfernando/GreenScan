@@ -9998,7 +9998,9 @@ function _gsProfilFotos(p) {
   var out = [], gesehen = {};
   var add = function (u, ts) { var x = _gsFundFoto(u, false); if (!x || /^gsphoto:/.test(x) || gesehen[x]) return; gesehen[x] = true; out.push({ src: x, ts: ts || null }); };
   try { if (p.photo) add(p.photo, p.added); } catch (_) {}
-  try { (Array.isArray(p.diary) ? p.diary : []).slice().sort(function (a, b) { return (new Date(b && b.ts).getTime() || 0) - (new Date(a && a.ts).getTime() || 0); })
+  // Die Zeit eines Eintrags liest _gsEintragZeit (F8): `ts` kommt als Zahl, als Ziffernfolge oder als ISO-Text vor —
+  // new Date('1756684800000') ist kein Datum, der Eintrag rutschte ans Ende.
+  try { (Array.isArray(p.diary) ? p.diary : []).slice().sort(function (a, b) { return window._gsEintragZeit(b) - window._gsEintragZeit(a); })
     .forEach(function (e) { if (e && e.photo) add(e.photo, e.ts); }); } catch (_) {}
   return out;
 }
@@ -10056,9 +10058,9 @@ function _gsProfilHtml(p, _pidA, _pidSafe) {
     '</div>';
 
   // 📓 Verlauf — die letzten Einträge des Pflegeverlaufs (lesend), der volle Verlauf im Tagebuch
-  var tb = (Array.isArray(p.diary) ? p.diary : []).filter(Boolean).slice().sort(function (a, b) { return (new Date(b.ts).getTime() || 0) - (new Date(a.ts).getTime() || 0); });
+  var tb = (Array.isArray(p.diary) ? p.diary : []).filter(Boolean).slice().sort(function (a, b) { return window._gsEintragZeit(b) - window._gsEintragZeit(a); });
   var verlauf = (tb.length ? '<ul class="gs-prof-verlauf">' + tb.slice(0, 5).map(function (e) {
-      var dt = new Date(e.ts), tag = isNaN(dt.getTime()) ? '' : dt.toLocaleDateString(gsLocale(), { day: 'numeric', month: 'short' });
+      var ms = window._gsEintragZeit(e), tag = ms ? new Date(ms).toLocaleDateString(gsLocale(), { day: 'numeric', month: 'short' }) : '';
       return '<li><span class="gs-prof-v-tag">' + escHtml(tag) + '</span> <span class="gs-prof-v-titel">' + escHtml(_gsTbTitel(e) || _gsSatz('Eintrag')) + '</span>' +
         (e.note ? '<div class="gs-prof-v-notiz">' + escHtml(String(e.note).slice(0, 140)) + '</div>' : '') + '</li>';
     }).join('') + '</ul>' + (tb.length > 5 ? '<div class="gs-prof-leer">' + escHtml(_gsSatz('+{1} ältere Einträge im Tagebuch', tb.length - 5)) + '</div>' : '')
