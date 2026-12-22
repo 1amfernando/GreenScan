@@ -30,6 +30,19 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.100', date: '08.12.2026',
+      headline: 'Eine gescannte Art wird mit dem gespeichert, was der Scan belegt — kein KI-Steckbrief mehr',
+      summary: 'Hauptfunktionen S1. Eine Art, die der Scanner neu in deine Artenliste aufnahm, bekam bisher einen Steckbrief, den eine KI aus ihrem Wissen schrieb (Beschreibung, Standort, Verwendung, Heilpflanze …). Er stand danach wie eine Angabe der Liste da, auch in der Suche und in der Sammlung „Heilpflanzen“. Jetzt wird nur gespeichert, was der Scan belegt: Name, Binomen, Familie, Giftstufe und Warnung der Antwort, Sicherheit. Der Eintrag entsteht auch ohne erreichbare KI. Das Detail zeigt „📒 Belege“: den Scan, die Gattung in unserer Artenliste (gerechnet: wie viele Arten und, wenn die Liste dort giftige führt, wie viele und die höchste Stufe) und den Kurztext der englischen Wikipedia, wenn der Artikel genau dieses Binomen ist, mit Nachweis und Link. Die Giftigkeit bleibt „nicht geprüft“. Ältere KI-Angaben stehen zugeklappt darunter, gelöscht wird nichts. Eine Warnung der KI bleibt sichtbar und wird nie zur Entwarnung. Neu: „Aus meiner Artenliste entfernen“, mit Rückfrage.',
+      user_summary: 'Gescannte Arten werden nur mit dem gespeichert, was der Scan belegt. Dazu kommen die Gattung in unserer Artenliste und, wenn es ihn gibt, der Kurztext von Wikipedia.',
+      user_items: [
+        {emoji:'📒', bold:'Belege statt Steckbrief:', text:' Eine neu gescannte Art bekommt keinen Text mehr, den eine KI aus ihrem Wissen schreibt. Gespeichert wird, was der Scan zeigt: Name, lateinischer Name, Familie und wie sicher der Scan war.'},
+        {emoji:'🔢', bold:'Die Gattung, nachgezählt:', text:' Im Steckbrief steht, wie viele Arten derselben Gattung unsere Artenliste kennt und, wenn sie dort giftige führt, die höchste Giftstufe. Über deine Art selbst sagt das nichts Sicheres, und genau das steht daneben.'},
+        {emoji:'📖', bold:'Wikipedia mit Quelle:', text:' Gibt es auf der englischen Wikipedia einen Artikel genau zu diesem lateinischen Namen, steht sein Kurztext da, auf Englisch, mit Quelle, Lizenz und Link. Geladen wird er erst, wenn du die Art öffnest.'},
+        {emoji:'⚠️', bold:'Warnungen bleiben:', text:' Eine Warnung der KI steht weiter sichtbar da, mit dem Vermerk „nicht geprüft“. Ältere KI-Angaben sind zugeklappt, gelöscht wurde nichts.'},
+        {emoji:'🗑️', bold:'Entfernen:', text:' Eine eigene Art lässt sich jetzt aus deiner Artenliste entfernen, mit Rückfrage. Dein Scan-Verlauf bleibt.'},
+      ]
+  },
+  {
     v: 'v33.99', date: '08.12.2026',
       headline: 'Arten aus deinen Scans bleiben in der Artenliste — mit dem Vermerk „nicht geprüft“',
       summary: 'Hauptfunktionen S2. Eine Art, die der Scanner gespeichert hat (sicher erkannt oder als Steckbrief der KI), stand bisher nur bis zum Neuladen in der Artenliste. Jetzt lädt die App sie bei jedem Start wieder, und die Suche findet sie über den deutschen und den lateinischen Namen. Überall steht „❔ nicht geprüft“ statt einer Giftstufe: nie „ungiftig“, nie „essbar“; eine Warnung der KI bleibt sichtbar. Die Arten gehören dem Konto, das sie gescannt hat, und stehen nach dem Abmelden nicht mehr in der Liste. Quiz und Üben fragen nur nach Arten der Artenliste mit einer Giftstufe, und der Scanner zählt eine eigene Art nicht als Eintrag der Liste.',
