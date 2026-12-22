@@ -284,6 +284,44 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    UNABHAENGIG (ein Frucht-Wort in desc oder uses, Ausnahmen namentlich mit Grund) — ein Pruefstand mit derselben Wortliste wie der
    Code sieht dessen Luecken nicht. *(„Lina 18" (z), (aa)–(ae); scan_check HS6)*
 
+### Seit L1 (v33.116): Vorlieben — was die Person selbst ueber sich setzt
+
+- Drei feste Felder (`GS_LINA_PROFIL_WERTE`: Anbau, Zeit fuer den Garten pro Woche, Erfahrung), je ein Wert oder
+  „Ohne Angabe“ (null). Kein Freitext. Gesetzt wird im Feld „👤 Profil“ (im Lina-Fenster) oder mit dem Tipp auf eine
+  Karte (`propose_preference`, ein Karten-Werkzeug wie in Lina 16): die Karte zeigt nur Woerter aus dem Vokabular;
+  jedes Feld der Aktion muss eines der drei sein und einen bekannten Wert tragen, sonst keine Karte, nur der Satz,
+  dass die Aktion nicht angekommen ist. Beim Tipp: Person, Gespraech und der Stand des Profils.
+- Lesen nur ueber `_gsLinaProfil()` (die uid muss die der angemeldeten Person sein), schreiben nur ueber
+  `_gsLinaProfilSchreiben()`. Loeschen schreibt alle drei Felder leer, nie ein leeres Objekt — ein leeres haelt der
+  Schutz „leer ueberschreibt gefuellt nicht“ fuer einen Unfall, und das Geloeschte kaeme vom anderen Geraet zurueck.
+- Lina sieht es nur mit Einblick, als EINE Zeile aus dem Vokabular (`_gsLinaProfilZeile`, vorn in
+  `GS_LINA_ZEILEN_RANG`, hoechstens 129 Zeichen). Es aendert nie eine Warnung, eine Giftstufe oder die Essbarkeit:
+  `_gsLinaSicherheit` liest es nicht (`sensor_check` „Lina 22“ (e) vergleicht das Gerenderte mit und ohne Profil).
+
+### Seit L3 (v33.118): „Mir faellt auf“ — Lina sagt beim Oeffnen, was ansteht
+
+- Ohne KI gerechnet, hoechstens drei Punkte, in dieser Reihenfolge: Frost (`gsFrostGefaehrdet`: nur, was noch kommt, nur mit bekanntem
+  Stand bis `GS_FROST_MELDEN_ALTER_H`, der Satz nennt Wetterdienst und Stand) · ein notierter Schaedling oder eine Krankheit
+  (`gsSchaedlingeNotiert`: nur die Kategorie, 14 Tage, „notiert am“, nichts ueber heute) · die Ernte-Schaetzung (`gsKalenderEreignisse`,
+  nur mit Kulturdaten, 7 Tage, „voraussichtlich“) · das Muster (`_gsPflegeMuster`).
+- Die Ernte nie fuer eine Pflanzung, deren Art die App als giftig kennt oder nicht pruefen kann: `_gsPflanzeGiftig(p)` (true · false ·
+  null) fragt `_gsPflanzeArt` ('gift') UND ein Binomen der Artenliste in `variety` — dorthin legt die Uebernahme eines KI-Plans das
+  Latein. Der Punkt erscheint nur bei false; der Kalender selbst prueft es noch nicht (Brett 865e4e4c). *(„Lina 24b“)*
+- Nur im leeren Gespraech und nur mit Einblick; ohne Punkt keine Zeile, nie „alles in Ordnung“.
+- Der Block ist keine Nachricht: nicht in `_gsLinaMsgs`, nicht in `coach_messages`, nicht im Kontext. „Lina fragen“
+  (`gsLinaAuffaelligFragen`) fuellt nur das Feld; gesendet wird erst mit Senden. *(„Lina 24“; `datum_check` T10)*
+
+### Seit L2 (v33.117): Muster — welche Pflege oft spaeter kam als geplant
+
+- Gerechnet, nie geraten: `_gsPflegeMuster()` nimmt je Pflanze und Aufgabe die ABGEHAKTEN Eintraege des Pflegeverlaufs
+  (`_gsTbAbgehakt`; eine Handnotiz zaehlt nicht), je Tag einmal, und haelt die Abstaende in Kalendertagen (`_gsDayKey`,
+  `_gsDayDiff`) gegen das Intervall: zu spaet ueber Intervall + max(2 Tage, ½ Intervall), ein Muster bei 3 von den letzten 5.
+- „Nicht pruefbar“ mit Grund, nie ein Muster: kein Intervall, weniger als 4 Erledigungen, Giessen draussen (der Regen hilft
+  ohne Spur im Verlauf) oder ohne bekannten Standort.
+- Wortlaut „spaeter als geplant“, nie „vergessen“: ein Verschieben hinterlaesst keine Spur im Verlauf. Lina sieht es nur mit
+  Einblick, als EINE Zeile (`_gsPflegeMusterZeile`, im Rang nach den Messwerten), Namen ueber `_gsLinaKurz`. Keine Meldung
+  von selbst — das waere L3. *(„Lina 23“; `datum_check` T9 in Europe/Zurich, um Mitternacht und beim Wechsel der Sommerzeit)*
+
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 
 1. **Erdung ueber `_gsArtenTreffer`** — ganzer Name oder Binomen an Wortgrenzen;
@@ -376,8 +414,8 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   solange sie laeuft — auch sie ohne Lina, und Lina selbst meldet nichts.
 - **Bilder sehen**: `callVisionAI` gibt es, das Lina-Fenster hat keinen
   Foto-Weg; der Scanner ist der Weg zum Foto.
-- **Praeferenzen lernen**: Es gibt keinen Ort fuer Praeferenzen der PERSON
-  (`DEFAULT_PREFS` hat 9 technische Felder). Eine aus dem Verhalten ERRATENE
+- **Praeferenzen erraten**: Seit L1 (v33.116) gibt es drei feste Angaben, die die
+  Person SELBST setzt (`gs_lina_profil`, oben). Eine aus dem Verhalten ERRATENE
   Praeferenz waere eine Behauptung ueber die Person — nur ausdruecklich
   Angegebenes darf in den Kontext, und Gesundheitsnaehe (Allergien, Kinder)
   nie ungefragt.

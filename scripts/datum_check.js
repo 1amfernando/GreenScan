@@ -340,6 +340,64 @@ const SEITE = [
       return { ok: true, info: 'Marke „' + r.marke + '" um 01:30 Ortszeit · zweiter Versuch: „' + r.grund + '"' };
     },
   },
+  {
+    name: 'T9 · Ein Muster im Pflegeverlauf (L2) zählt die Kalendertage der Person: 23:50 → 00:10 elf Tage später sind 11 Tage, 00:10 → 23:50 zehn Tage später sind 10 — auch über den Wechsel der Sommerzeit im März und im Oktober; und nach Mitternacht beginnt ein neuer Tag',
+    lauf: () => {
+      const alt = { mp: myPlants, pl: plantings, ga: gardens };
+      try {
+        if (typeof _gsPflegeMuster !== 'function') return { fehlt: true };
+        const P = (id, key, iv, isos) => ({ id: id, name: id, location: 'Wohnzimmer', tasks: { [key]: { active: true, intervalDays: iv } },
+          diary: isos.map(s => ({ ts: s, action: key, title: key, source: 'quick_done' })) });
+        myPlants = [
+          // 23:50 → 00:10 elf Kalendertage später: in Millisekunden 10 Tage und 20 Minuten
+          P('m1', 'rotate', 7, ['2026-06-01T21:50:00Z', '2026-06-11T22:10:00Z', '2026-06-22T22:05:00Z', '2026-07-03T22:00:00Z']),
+          // 00:10 → 23:50 zehn Kalendertage später: in Millisekunden 10 Tage und 23 h 40 min
+          P('m2', 'rotate', 7, ['2026-05-31T22:10:00Z', '2026-06-11T21:50:00Z', '2026-06-21T21:55:00Z', '2026-07-01T21:59:00Z']),
+          // über den 29.03. (eine Stunde fehlt): 08.03. 00:30 · 19.03. 00:20 · 30.03. 00:10 · 10.04. 00:05 Ortszeit
+          P('m3', 'rotate', 7, ['2026-03-07T23:30:00Z', '2026-03-18T23:20:00Z', '2026-03-29T22:10:00Z', '2026-04-09T22:05:00Z']),
+          // über den 25.10. (eine Stunde mehr): 10.10., 20.10., 30.10. und 09.11., je 12:00 Ortszeit
+          P('m4', 'rotate', 7, ['2026-10-10T10:00:00Z', '2026-10-20T10:00:00Z', '2026-10-30T11:00:00Z', '2026-11-09T11:00:00Z']),
+          // nach Mitternacht: 13., 14. und 15.07. je 23:30, dann heute (16.07.) 00:30 Ortszeit — vier Tage, in UTC nur drei
+          P('m5', 'mist', 1, ['2026-07-13T21:30:00Z', '2026-07-14T21:30:00Z', '2026-07-15T21:30:00Z', '2026-07-15T22:30:00Z']),
+        ];
+        plantings = []; gardens = [];
+        const m = _gsPflegeMuster(), aus = {};
+        ['muster', 'ohne', 'nicht'].forEach(l => m[l].forEach(e => { aus[e.id] = l + ' [' + (e.abstaende || []).join(',') + ']' + (e.grund ? ' ' + e.grund : ''); }));
+        return { aus: aus };
+      } finally { myPlants = alt.mp; plantings = alt.pl; gardens = alt.ga; }
+    },
+    urteil: (r) => {
+      if (r.fehlt) return { ok: false, warum: '_gsPflegeMuster fehlt' };
+      const soll = { m1: 'muster [11,11,11]', m2: 'ohne [10,10,10]', m3: 'muster [11,11,11]', m4: 'ohne [10,10,10]', m5: 'ohne [1,1,1]' };
+      const falsch = Object.keys(soll).filter(k => r.aus[k] !== soll[k]);
+      if (falsch.length) return { ok: false, warum: falsch.map(k => k + ': ' + r.aus[k] + ' statt ' + soll[k]).join(' · ') };
+      return { ok: true, info: 'Mitternacht 11 und 10 · Sommerzeit März 11 · Oktober 10 · nach Mitternacht ein neuer Tag (vier Tage, in UTC drei)' };
+    },
+  },
+  {
+    name: 'T10 · „Mir fällt auf" (L3) zitiert eine Notiz mit dem Tag der Person: notiert um 00:45 Ortszeit am 16.07. heisst „am 16.07." — in UTC wäre es der 15.07.',
+    lauf: () => {
+      const schl = ['gs_gartentagebuch', 'gs_garden_diary_cache', 'gs_weather_cache', 'gs_lina_einblick'];
+      const alt = { mp: myPlants, pl: plantings, ga: gardens, ls: schl.map(k => localStorage.getItem(k)) };
+      try {
+        if (typeof _gsLinaAuffaellig !== 'function') return { fehlt: true };
+        localStorage.setItem('gs_gartentagebuch', '[]');
+        ['gs_garden_diary_cache', 'gs_weather_cache', 'gs_lina_einblick'].forEach(k => localStorage.removeItem(k));
+        myPlants = [{ id: 't10r', name: 'Rose', location: 'Garten', tasks: {}, diary: [{ ts: '2026-07-15T22:45:00Z', action: 'pest', title: 'Blattläuse' }] }];
+        plantings = []; gardens = [];
+        return { punkte: _gsLinaAuffaellig().map(x => x.art + ': ' + x.satz) };
+      } finally {
+        myPlants = alt.mp; plantings = alt.pl; gardens = alt.ga;
+        schl.forEach((k, i) => { if (alt.ls[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, alt.ls[i]); });
+      }
+    },
+    urteil: (r) => {
+      if (r.fehlt) return { ok: false, warum: '_gsLinaAuffaellig fehlt' };
+      const soll = 'schaedling: Rose: Schädling notiert am 16.07. — „Blattläuse".';
+      if (r.punkte.length !== 1 || r.punkte[0] !== soll) return { ok: false, warum: JSON.stringify(r.punkte) + ' statt [' + soll + ']' };
+      return { ok: true, info: 'notiert 00:45 Ortszeit → „am 16.07." (in UTC der 15.07.)' };
+    },
+  },
 ];
 
 (async () => {

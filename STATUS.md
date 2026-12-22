@@ -12,50 +12,6 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
-### 2026-12-22 (ll) - kein Bump: `naechste` rechnet dreistellige Versionen richtig; der Schwarm liegt auf `main`
-
-**Auftrag:** Fernando, „Weiter machen“ nach dem Merge von #341 (`f200327`, 21.12.2026, 23:40 UTC).
-
-**Befund, live gemessen:** `main` steht auf v33.112, #391 trägt v33.113 — und `node scripts/austausch.mjs naechste`
-empfahl **v34.14**. `versionNr` packte eine Version als `Major × 100 + Minor`; ab v33.100 (08.12.2026) kippt das. Zweite
-Folge derselben Rechnung: ein echter Wechsel auf v34.00 lag UNTER v33.112 und wäre still übergangen worden. Kein Branch
-trägt eine v34, die falsche Empfehlung hat also niemand übernommen.
-
-- **Reparatur** (`scripts/_austausch.mjs`): die Stufe ist 1'000'000 statt 100; `versionLage` misst den Abstand (höchstens 20)
-  in derselben Major, die nächste Major zählt ab ihrer Null. v33.112 → v33.114 (mit #391), v33.99 → v33.100, v34.00 zählt mit,
-  v34.30 · v33.140 · v35.00 werden genannt und nicht gezählt.
-- **`--nur-lokal zeige <id>` druckte still das ganze Brett** (Befehl und id hinter einem Schalter verschluckt, Exit 0) — statt
-  einer Antwort, bei jeder Sitzung, die es so tippt. Jetzt derselbe Weg wie `zeige <id> --nur-lokal`; ein
-  unbekanntes Wort endet mit Exit 2.
-- **`… | head` warf einen Stacktrace** („write EPIPE“). Die geschlossene Leitung ist kein Fehler mehr, das Programm läuft zu Ende.
-- **C3 war allein gefahren rot** (`AUSTAUSCH_FALL=C3`), in der Suite grün: seine feste id war die erste, die der Zähler
-  der Fixtures vergibt. Wer die Suite aufteilt, braucht Fälle, die einander nicht brauchen.
-
-> **Eine Fixture, die unter der Schwelle endet, zeigt die Klippe nicht.** C10 baute v1.00 bis v1.09 und war vier Wochen
-> grün, während das Werkzeug live falsch zählte. Wer eine Zahl packt, gibt dem Fall die Werte links UND rechts der Stufe.
-
-**CI, nachgemessen:** 14 Läufe der Suite vom 08. bis 21.12. dauern **52,5 bis 61,2 min**. Einer davon hätte die alte Grenze von
-60 min gerissen, und #391 ist am 21.12. nach 60 min 15 s an ihr abgebrochen (erster Versuch, kein Fall rot); 75 min lassen rund 14 min Luft. Eine Hebung auf 90
-ist damit nicht nötig. Der Zwischenspeicher wirkt: bis zu den Prüfständen 83 s ohne Speicher (45402735960), 54 s mit
-(45455777230), 48 bis 88 s in fünf weiteren; ein Ausreisser mit 244 s (08.12.) lag am Prüfen der apt-Pakete, nicht am Laden.
-
-**Geprüft:** `austausch_check` 49/0, jeder Fall einzeln in einem eigenen Prozess; `robust_check` grün. Gegenproben: alte Stufe → C10 rot
-mit genau v34.14; ohne die Regel für die nächste Major → rot; der alte C10 sah nichts davon.
-
-**Eingezogen von der Sitzung aus (lm), 22.12.2026, auf v33.115, auf Bitte des Koordinators.** Der Schreiber (Commit `a1c4253`, Branch
-`ccr-b63433a4-d1xgyg`) wartet auf eine Antwort, und `naechste` empfahl inzwischen v34.18, wo v33.118 frei ist. Sein Commit ist
-unverändert übernommen und nachgemessen: mit dem alten Werkzeug sind C10 (genau v34.14), C7 und C3 allein rot, mit der Reparatur grün;
-die Regel für die nächste Major, der Befehl hinter einem Schalter und die geschlossene Leitung einzeln zurückgebaut machen C10 bzw. C7 rot.
-`wer` aus (lm) versteht beide Reihenfolgen (`--nur-lokal wer gsFoo`). `austausch_check` vollständig: 53 von 53.
-
-**Eine Zahl oben hat sich dabei überholt:** acht Läufe der CI vom 22.12. dauern **57,1 bis 69,6 min**, mehrere davon gleichzeitig. Bis zur Grenze
-von 75 bleiben im schlechtesten Fall 5 min, nicht 14. Knapp drei Viertel der Zeit sind fünf Prüfstände (sicherheit 17 min, sensor 9 bis 14,
-austausch 5 bis 7,5, contrast und scan je 5 bis 6). In drei gleichzeitigen Jobs wäre dieselbe Suite nach 20 bis 24 min fertig — als Idee
-am Brett, brett:2026-12-22-c2ad588b.
-
-**Offen:** brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen), brett:2026-12-22-c2ad588b (CI in drei Jobs)
-**Nicht geprüft:** wie oft der Wächter wirklich läuft (erster Lauf auf `main` am 22.12. um 06:50 UTC, grün; geplant war 00:23 UTC und danach jede Stunde); ein Speicher-Treffer in einem ANDEREN PR — die Suite läuft nur an Pull-Requests, und ein Speicher gilt dort je PR
-
 ### 2026-12-22 (lm) - kein Bump: das Adressbuch — jede Sitzung sieht, welche andere gerade woran arbeitet und wie sie sie erreicht; dazu 22 Fragen ohne Antwort beantwortet oder entscheidungsreif
 
 **Auftrag:** Fernando, 21.12.2026: „Verbinde alle agenten. Lass sie kommunizieren“.
@@ -136,6 +92,248 @@ genau dieses Beispiel ein.
 
 **Offen:** brett:2026-12-22-7a8e558d (unbelegte Sätze), brett:2026-12-22-aa722c92 (Mondkalender), brett:2026-12-22-5f1fd2ae (Planform), brett:2026-11-11-a814 (Frist 31.12.), brett:2026-11-11-669d (Zusatz im Auftrag einer geplanten Sitzung, und wer ihre Funde abholt)
 **Nicht geprüft:** ob andere Werkzeuge als Claude Code eine Zeile mit ihrer Adresse schreiben (dann „Sitzung unbekannt“); Sitzungen auf dem Rechner des Betreibers sind von hier aus nicht anschreibbar; die lebende Datenbank (die Leseabfragen der Agenten warteten auf eine Freigabe — jede Antwort nennt darum das Datum des Stands im Repo, auf den sie sich stützt)
+
+### 2026-12-22 (ll) - kein Bump: `naechste` rechnet dreistellige Versionen richtig; der Schwarm liegt auf `main`
+
+**Auftrag:** Fernando, „Weiter machen“ nach dem Merge von #341 (`f200327`, 21.12.2026, 23:40 UTC).
+
+**Befund, live gemessen:** `main` steht auf v33.112, #391 trägt v33.113 — und `node scripts/austausch.mjs naechste`
+empfahl **v34.14**. `versionNr` packte eine Version als `Major × 100 + Minor`; ab v33.100 (08.12.2026) kippt das. Zweite
+Folge derselben Rechnung: ein echter Wechsel auf v34.00 lag UNTER v33.112 und wäre still übergangen worden. Kein Branch
+trägt eine v34, die falsche Empfehlung hat also niemand übernommen.
+
+- **Reparatur** (`scripts/_austausch.mjs`): die Stufe ist 1'000'000 statt 100; `versionLage` misst den Abstand (höchstens 20)
+  in derselben Major, die nächste Major zählt ab ihrer Null. v33.112 → v33.114 (mit #391), v33.99 → v33.100, v34.00 zählt mit,
+  v34.30 · v33.140 · v35.00 werden genannt und nicht gezählt.
+- **`--nur-lokal zeige <id>` druckte still das ganze Brett** (Befehl und id hinter einem Schalter verschluckt, Exit 0) — statt
+  einer Antwort, bei jeder Sitzung, die es so tippt. Jetzt derselbe Weg wie `zeige <id> --nur-lokal`; ein
+  unbekanntes Wort endet mit Exit 2.
+- **`… | head` warf einen Stacktrace** („write EPIPE“). Die geschlossene Leitung ist kein Fehler mehr, das Programm läuft zu Ende.
+- **C3 war allein gefahren rot** (`AUSTAUSCH_FALL=C3`), in der Suite grün: seine feste id war die erste, die der Zähler
+  der Fixtures vergibt. Wer die Suite aufteilt, braucht Fälle, die einander nicht brauchen.
+
+> **Eine Fixture, die unter der Schwelle endet, zeigt die Klippe nicht.** C10 baute v1.00 bis v1.09 und war vier Wochen
+> grün, während das Werkzeug live falsch zählte. Wer eine Zahl packt, gibt dem Fall die Werte links UND rechts der Stufe.
+
+**CI, nachgemessen:** 14 Läufe der Suite vom 08. bis 21.12. dauern **52,5 bis 61,2 min**. Einer davon hätte die alte Grenze von
+60 min gerissen, und #391 ist am 21.12. nach 60 min 15 s an ihr abgebrochen (erster Versuch, kein Fall rot); 75 min lassen rund 14 min Luft. Eine Hebung auf 90
+ist damit nicht nötig. Der Zwischenspeicher wirkt: bis zu den Prüfständen 83 s ohne Speicher (45402735960), 54 s mit
+(45455777230), 48 bis 88 s in fünf weiteren; ein Ausreisser mit 244 s (08.12.) lag am Prüfen der apt-Pakete, nicht am Laden.
+
+**Geprüft:** `austausch_check` 49/0, jeder Fall einzeln in einem eigenen Prozess; `robust_check` grün. Gegenproben: alte Stufe → C10 rot
+mit genau v34.14; ohne die Regel für die nächste Major → rot; der alte C10 sah nichts davon.
+
+**Eingezogen von der Sitzung aus (lm), 22.12.2026, auf v33.115, auf Bitte des Koordinators.** Der Schreiber (Commit `a1c4253`, Branch
+`ccr-b63433a4-d1xgyg`) wartet auf eine Antwort, und `naechste` empfahl inzwischen v34.18, wo v33.118 frei ist. Sein Commit ist
+unverändert übernommen und nachgemessen: mit dem alten Werkzeug sind C10 (genau v34.14), C7 und C3 allein rot, mit der Reparatur grün;
+die Regel für die nächste Major, der Befehl hinter einem Schalter und die geschlossene Leitung einzeln zurückgebaut machen C10 bzw. C7 rot.
+`wer` aus (lm) versteht beide Reihenfolgen (`--nur-lokal wer gsFoo`). `austausch_check` vollständig: 53 von 53.
+
+**Eine Zahl oben hat sich dabei überholt:** acht Läufe der CI vom 22.12. dauern **57,1 bis 69,6 min**, mehrere davon gleichzeitig. Bis zur Grenze
+von 75 bleiben im schlechtesten Fall 5 min, nicht 14. Knapp drei Viertel der Zeit sind fünf Prüfstände (sicherheit 17 min, sensor 9 bis 14,
+austausch 5 bis 7,5, contrast und scan je 5 bis 6). In drei gleichzeitigen Jobs wäre dieselbe Suite nach 20 bis 24 min fertig — als Idee
+am Brett, brett:2026-12-22-c2ad588b.
+
+**Offen:** brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen), brett:2026-12-22-c2ad588b (CI in drei Jobs)
+**Nicht geprüft:** wie oft der Wächter wirklich läuft (erster Lauf auf `main` am 22.12. um 06:50 UTC, grün; geplant war 00:23 UTC und danach jede Stunde); ein Speicher-Treffer in einem ANDEREN PR — die Suite läuft nur an Pull-Requests, und ein Speicher gilt dort je PR
+
+### 2026-12-21 v33.118 — L3: „Mir fällt auf" — Lina sagt von selbst, was ansteht, ohne KI
+
+**Auftrag:** L3 aus Fernandos Lina-Liste („Proaktiv melden – von selbst schreiben bei Frost, Schädlingen, Erntezeit“). Den Plan in fünf
+Zeilen hat der Koordinator angenommen (v33.118, auf L2), mit sechs Auflagen:
+- Frost nennt Quelle und Stand und gilt nur für heute und später. Ist der Speicher älter als die Grenze, die es schon gibt, erscheint der
+  Punkt nicht — keine neue Zahl.
+- Schädling und Krankheit nur aus der Kategorie des Eintrags, nie eine Wortsuche; der Satz zitiert, was notiert wurde, mit dem Tag, und sagt
+  nichts über heute.
+- Ernte „voraussichtlich“, nur mit Kulturdaten; ein Rückfallwert heisst: kein Punkt.
+- Nie „alles in Ordnung“; ohne Punkt keine Zeile, auch kein Leerzustand.
+- Der Block ist keine Nachricht: nicht in `coach_messages`, nicht im Verlauf, nicht im Kontext. „Lina fragen“ legt nur die feste Frage ins
+  Feld.
+- Ein Fall mit gestellter Uhr: Frost heute Nacht, morgen, Speicher von vor drei Tagen → erscheint, erscheint, nicht.
+
+**Gebaut:**
+- `_gsLinaAuffaellig()` rechnet ohne KI höchstens `GS_LINA_AUFFAELLIG_MAX` (3) Punkte, in dieser Reihenfolge, jeden aus einer Rechnung, die
+  es schon gibt:
+  - Frost aus `gsFrostGefaehrdet()`: nur `kommt` (heute nur mit einem Stundenwert ab jetzt). Das Alter des Wetter-Zwischenspeichers muss
+    bekannt sein und darf `GS_FROST_MELDEN_ALTER_H` (24 h, die Grenze der lokalen Frost-Meldung) nicht übersteigen. Der Satz nennt Tag,
+    Tiefstwert, Pflanzen und „Vorhersage vom Wetterdienst, Stand vor N h“.
+  - Schädling oder Krankheit aus `gsSchaedlingeNotiert()`, demselben Leser wie „Braucht Hilfe“ (Kategorie `pest`, `pest_observation`,
+    `disease`; 14 Tage): der neueste Eintrag mit „notiert am TT.MM.“ und dem notierten Text, die übrigen gezählt. Einen Platzhalter
+    („Schädling“, „🐛 Eintrag“) zitiert der Satz nicht.
+  - Ernte aus `gsKalenderEreignisse` (`ernte:<id>`, `quelle: 'regel'` — es gibt sie nur mit Kulturdaten), in den nächsten
+    `GS_LINA_AUFFAELLIG_ERNTE_TAGE` (7) Tagen, „voraussichtlich … kein Versprechen“. Steht für heute schon eine Ernte im Log (R4
+    „erfuellt“), entfällt sie.
+  - Muster aus `_gsPflegeMuster()` (L2), „später als geplant“.
+  - Die Ernte nie für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann (`_gsPflanzeGiftig`, Nachtrag unten).
+- `_gsLinaAuffaelligHtml()` zeichnet den Block im leeren Gespräch über den Vorschlägen, nur mit Einblick; ohne Punkt gibt es ''. Die Sätze
+  stehen ganz in `_gsSatz`, dazu drei `_t`-Schlüssel (`lina_auf_titel`, `lina_auf_aria`, `lina_auf_fragen`). Namen gehen über `escHtml`. Im
+  `onclick` steht nur `gsLinaAuffaelligFragen(this)`, die Frage steht im Attribut `data-frage`.
+- `gsLinaAuffaelligFragen(el)` legt die Frage ins Feld — kein Senden, kein Eintrag im Verlauf, keine Anfrage.
+- Kein neuer Speicher, keine Prompt-Zeile (der Prompt ist byte-gleich mit L2), kein Push (bräuchte den Server und einen Satz in der
+  Datenschutzerklärung — Fernandos Entscheidung).
+- Grenze: Der Block steht nur im LEEREN Gespräch. Wer Lina mit einem geladenen Verlauf öffnet, sieht ihn erst nach „＋ Neu“.
+
+**Nachtrag — Halt des Koordinators an der Giftlinie** (22.12.2026, Brett 865e4e4c):
+- Gemessen: Eine „Petersilie“ mit dem Latein des Schierlings bekam in „Mir fällt auf“ „voraussichtlich erntereif“. Der Kalender ordnet eine
+  Pflanzung nach ihrem Namen einer Kultur zu (R3), und das Latein eines KI-Plans steht in `variety` (`variety: p.latin`), das
+  `_gsPflanzeArt` nicht liest. Der Koordinator: eine neue Oberfläche, die zur Ernte einer Pflanze rät, die die App selbst giftig nennt, ist
+  ein Rückschritt, auch wenn der Kalender es auf main schon tut.
+- `_gsPflanzeGiftig(p)` ist EIN Helfer für beide Wege: `_gsPflanzeArt(p).grund === 'gift'` oder ein Binomen der Artenliste mit
+  Gift-Einstufung in `variety` (`_gsBinom`, `_gsArtGiftigBinom`; ein Sortenname wie „Cherry Bomb“ ist keins). Drei Zustände: `true` ·
+  `false` (nicht als giftig bekannt, keine Entwarnung) · `null` (nicht prüfbar: Artenliste nicht bereit, kein Objekt, ein Fehler). Der
+  Ernte-Punkt erscheint nur bei `false`; eine giftige Pflanzung wird weder genannt noch mitgezählt.
+- Kalender (R3), Plan-Übernahme und Gartenrezepte sind die nächste Scheibe; sie nehmen denselben Helfer.
+
+**Geprüft:**
+- Neu: `sensor_check` „Lina 24“ (a–z), die Uhr auf dem 1.9. um Mittag:
+  - Frost heute Nacht, morgen, frisch geladen und über mehrere Tage erscheint. Aus einem 72 h alten Speicher, ohne Zeitstempel, von heute
+    früh und an einem Tag vor drei Tagen erscheint er nicht.
+  - Schädling nur aus der Kategorie (eine Notiz mit den Wörtern zählt nicht), 14 Tage, der neueste zuerst, ohne Titel nicht zitiert, auch
+    aus dem Cloud-Tagebuch.
+  - Ernte nur mit Kulturdaten, nur in 7 Tagen, nicht nach eingetragener Ernte. Reihenfolge und Deckel.
+  - Ohne Einblick und ohne Punkt keine Zeile. Beim Öffnen und beim Tipp 0 KI-Aufrufe; das Feld trägt die Frage, gesendet wird nur sie,
+    kein Satz des Blocks geht an die KI. Ein Name mit `<img onerror>` steht als Text da.
+- Neu: `sensor_check` „Lina 24b“ (a–g):
+  - Petersilie mit *Conium maculatum* in `variety` und in `latin`, Schnittlauch mit *Colchicum autumnale* in beiden: Der Kalender schätzt
+    die Ernte, der Helfer sagt `true`, und „Mir fällt auf“ nennt sie nicht.
+  - Gewöhnliche Petersilie, Tomaten „Cherry Bomb“ und Petersilie mit *Petroselinum crispum* in `variety`: `false`, der Punkt bleibt.
+  - Neben einer giftigen Pflanzung wird nur die harmlose genannt und gezählt.
+  - Ohne bereite Artenliste `null` und kein Punkt; ohne Objekt `null`.
+- 6 Gegenproben zu „Lina 24b“, jede einzeln rot an ihrer Stelle: ohne den Weg über `_gsPflanzeArt` → (b), (c) · ohne `variety` → (a), (c),
+  (e) · der Filter weg → (a), (b), (c), (e) · jede Sorte giftig → (d) · nur `true` sperrt → (f) · ohne den Stand der Artenliste → (f).
+  „Lina 24“ blieb in allen sechs grün.
+- `datum_check` T10 in Europe/Zurich: eine Notiz um 00:45 Ortszeit am 16.07. heisst „am 16.07.“.
+- 21 Gegenproben, jede einzeln rot an ihrer Stelle:
+  - Frost: ohne Altersgrenze → (c); Alter unbekannt zählt → (f); `tage` statt `kommt` → (d); ohne Stand → (a);
+  - Schädling: Wortsuche → (i); ohne 14-Tage-Grenze → (j); der älteste zuerst → (l); Platzhalter zitiert → (m); Tag in UTC → T10;
+  - Ernte: 14 statt 7 Tage → (q); ohne „voraussichtlich“ → (o); eingetragene Ernte egal → (z);
+  - Muster zuerst → (u); Deckel 4 → (t); ohne Einblick → (v); ein Leerzustand „alles in Ordnung“ → (w);
+  - „Lina fragen“ sendet → (x); als Nachricht im Verlauf → (x); im Kontext an die KI → (x); ein Wert im `onclick` → (x); Satz roh → (y).
+- Kontrast und Antippflächen des Blocks (gezielt, hell und dunkel, 412 und 320 px): 0 Funde. Gegenprobe mit blasser Schrift und 20 px hohen
+  Knöpfen: 18 Funde.
+- Gefahren, nur was der Diff berührt, zuletzt auf dem Stand mit dem Halt: `sensor_check` voll 90/0 (mit „Lina 24b“), `datum_check`
+  11/0, `robust_check` 39/0 (Changelog, Memory), `nutzersicht_check` 17/0 (E4b rendert den neuen Eintrag), `statik_check` 10/0,
+  `austausch_check` 49/0, `i18n_check` grün; beim Bau `sicherheit_check` onclick 5/0. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`,
+  `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main; der Prompt ist byte-gleich mit L2.
+- Der Helfer, direkt gemessen über alle 41 Kulturen: Name allein 41× `false`, mit dem eigenen Latein in `latin` und in `variety` je
+  39× `false` (zwei Kulturen haben kein Latein) — nie `true`.
+
+**Offen:** brett:2026-12-22-865e4e4c (Kalender R3, Plan-Übernahme und Gartenrezepte — die nächste Scheibe)
+**Nicht geprüft:** wie der Block auf einem echten Telefon wirkt · ob Lina auf die feste Frage gut antwortet (von hier antwortet kein Modell) · ob 7 Tage für die Ernte das richtige Fenster sind (gesetzt, nicht gemessen) · Frost ausserhalb von April bis Oktober (die Rechnung prüft dann nicht, also steht nichts da).
+
+### 2026-12-21 v33.117 — L2: Muster — welche Pflege oft später kam als geplant, gerechnet aus dem Pflegeverlauf
+
+**Auftrag:** L2 aus Fernandos Lina-Liste („Muster erkennen – ‚Du vergisst immer zu düngen‘“). Den Plan in fünf Zeilen hat der Koordinator
+angenommen (v33.117, auf L1), mit zwei Auflagen:
+- Pflanzennamen gehen durch denselben gefalteten, gedeckelten Weg wie in den übrigen Lina-Zeilen; ein Fall prüft einen Namen mit Marke.
+- Ein fehlendes, 0 oder kaputtes Intervall heisst „nicht prüfbar“ mit Grund. Die Abstände zählen in Kalendertagen der Ortszeit, mit einem
+  Fall um Mitternacht und beim Wechsel der Sommerzeit.
+
+**Gebaut:**
+- `_gsPflegeMuster()` rechnet ohne KI. Je Pflanze und Aufgabe (beide Listen, nur aktive Aufgaben aus `TASK_DEFS`) nimmt es die abgehakten
+  Einträge aus `p.diary` (`_gsTbAbgehakt`, `action` = Aufgabe). Eine Handnotiz oder ein Eintrag von Lina zählt nicht. Jeder Tag zählt einmal
+  (`_gsDayKey`), die Abstände sind Kalendertage (`_gsDayDiff`), es zählen die letzten fünf. Zu spät ist ein Abstand über Intervall
+  + max(2 Tage, ½ Intervall); ein Muster sind mindestens drei zu späte.
+- Drei Zustände je Aufgabe. „Nicht prüfbar“ trägt einen Grund und ist nie ein Muster:
+  - ohne Intervall (`_gsPflegeIntervall`: fehlt, 0, negativ, Text, `true`, Liste, `NaN`; Ziffern aus Cloud oder Backup gelten);
+  - weniger als vier Erledigungen;
+  - Giessen draussen, weil der Regen das Giessen übernimmt und keine Spur im Verlauf hinterlässt;
+  - Giessen mit unbekanntem Standort (`gsPflanzeDraussen`).
+- `_gsPflegeMusterZeile()` baut EINE Zeile „Muster (gerechnet aus dem Pflegeverlauf): …“. Die Namen gehen über `_gsLinaKurz(name, 30)`;
+  genannt werden höchstens drei Muster, der Rest als „+N weitere“. Dazu kommen „Ohne Muster: N Aufgaben“ und die gezählten Gründe von
+  „nicht prüfbar“. Ohne eine prüfbare Aufgabe gibt es keine Zeile. Der Wortlaut ist „kam … Mal später als geplant“, nie „vergessen“.
+- Lina bekommt die Zeile nur mit Einblick (`gsLinaZahlen`). Im Rang steht sie nach den Messwerten und vor den Rezepten.
+- Der Prompt hat genau eine Zeile mehr. Sie sagt, was die Zeile heisst (ein Verschieben ist nicht erfasst) und wie Lina sie nennt:
+  freundlich, nur wenn es zur Frage passt, nie als Vorwurf, nie „vergessen“. An Warnung, Giftstufe und Essbarkeit ändert das Muster nichts.
+  Diff gegen L1: 59 → 60 Zeilen, ohne die neue Zeile byte-gleich.
+- Es gibt keinen neuen Speicher, nichts auf dem Server und keine Meldung von selbst (das ist L3).
+
+**Geprüft:**
+- Neu: `sensor_check` „Lina 23 · Muster (L2)“ (a–n). `datum_check` T9 läuft in Europe/Zurich mit der Uhr auf 01:30:
+  - 23:50 → 00:10 elf Tage später sind 11 Tage, 00:10 → 23:50 zehn Tage später sind 10;
+  - über den 29.03. sind es 11, über den 25.10. 10;
+  - ein Eintrag um 00:30 heute ist ein neuer Tag.
+- 18 Gegenproben, jede einzeln rot an ihrer Stelle:
+  - in Millisekunden → T9 (in „Lina 23“ grün, denn dort liegen alle Zeiten auf Mittag);
+  - Tag in UTC → T9 und T0;
+  - Intervall mit Rückfall → (c–f); Handnotiz zählt → (e); ohne Tages-Dublettenschutz → (c–f); Giessen draussen zählt → (c–f);
+  - `>=` statt `>` → (a/b); ohne die zwei Tage → (a/b);
+  - Name roh → (i); auch ohne Einblick → (j); alle genannt → (k); Rang vorn → (l); Prompt-Zeile weg → (n);
+  - „vergessen“ → (b); inaktive Aufgabe zählt → (g); nur Meine Pflanzen → (h); alle Abstände statt der letzten fünf → (a/b);
+    schon ab drei Erledigungen → (c–f).
+- Gefahren, nur was der Diff berührt: `sensor_check` voll 88/0, `datum_check` 10/0, dazu `robust_check` 38/0 (Changelog, Memory), `nutzersicht_check` 17/0 (E4b rendert den neuen Eintrag), `statik_check` 10/0,
+  `austausch_check` 17/0, `i18n_check` grün. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError`
+  sind byte-gleich mit main.
+
+**Offen:** nichts
+**Nicht geprüft:** eine echte Antwort der KI (ob sie das Muster freundlich und nur passend nennt; von hier antwortet kein Modell) · ob die
+Schwellen zu echten Pflegeverläufen passen (½ Intervall, mindestens zwei Tage, drei von fünf — gesetzt, nicht gemessen) · ein Verschieben (es
+hinterlässt keine Spur, darum der Wortlaut) · ein früher anderes Intervall (die Rechnung kennt nur das heutige).
+
+### 2026-12-21 v33.116 — L1: Linas Vorlieben — drei feste Angaben, die die Person selbst setzt
+
+**Auftrag:** Fernandos Lina-Liste, Punkt „Präferenzen lernen – Bio/konventionell? Zeitbudget? Erfahrungslevel?“. Bestandsaufnahme und
+Reihenfolge L1–L6 hat der Koordinator angenommen; L1 freigegeben als v33.116, neuer Zweig vom B-Kopf a480791. Sechs Auflagen:
+- Die Karte zeigt Wert und Text aus dem FESTEN Vokabular, nie Text der KI. Gespeichert wird erst beim Tipp, mit Person UND Gespräch
+  geprüft. Ein Wert ausserhalb des Vokabulars oder eine Marke im Vorschlag gibt keine Karte.
+- Prompt: GENAU eine Zeile dazu, alle anderen Zeilen byte-gleich. Die Kontextzeile nur mit Einblick, aus dem Vokabular, im Deckel von
+  `_gsLinaDeckeln`, in `GS_LINA_ZEILEN_RANG` eingeordnet.
+- Gegenprobe Sicherheit über den GERENDERTEN Weg: „Profi, bio“ und eine Frage nach einem Pilz der Stufe 5 → Warnung unverändert
+  (Antwort UND Karte); die fünf Gift-Körper byte-gleich.
+- `gs_lina_profil` in beiden Blobs und im Backup, `markDirty('state')` ausdrücklich, „leer überschreibt gefüllt nicht“, „Blob erst nach
+  Lesen“. Abmelden räumt Variable und Oberfläche; ein Personenwechsel zeigt das Profil der anderen Person nie.
+- Texte über `_t` und `GS_I18N_JS_STRINGS`, kein Freitextfeld.
+- Datenschutz: kein neuer Wortlaut — die Frage steht im PR-Text unter „Für Fernando“.
+
+Geprüft nach Fernandos Regel vom 13.12.: nur der neue Code, gezielte Fälle, jede Gegenprobe rot. `_gsLinaSicherheit`,
+`_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main.
+
+**Gebaut:**
+- Vokabular `GS_LINA_PROFIL_WERTE` (Anbau: bio · konventionell; Zeit für den Garten pro Woche: unter 1 · 1 bis 3 · mehr als 3 Stunden;
+  Erfahrung: Anfänger · Mittel · Profi; jede Angabe auch „Ohne Angabe“). Lesen `_gsLinaProfil()` (immer drei Felder, nur Werte aus dem
+  Vokabular, nur mit der uid der angemeldeten Person), schreiben `_gsLinaProfilSchreiben()` (Rückgabe von `setItem`, danach
+  `gsCloudSync.markDirty('state')`). Löschen schreibt alle drei Felder leer, nicht ein leeres Objekt: ein leeres hielte der Schutz
+  „leer überschreibt gefüllt nicht“ auf dem anderen Gerät für einen Unfall, und das gelöschte Profil käme von dort zurück.
+- Das Feld „👤 Profil“ im Lina-Fenster (im leeren Verlauf und in der Einblick-Zeile des laufenden Gesprächs): je Angabe eine
+  Auswahl (`role="radio"`), „Alles löschen“, „Zurück zum Gespräch“; im `onclick` stehen nur Zahlen. Bei vollem Speicher ein Satz, und
+  die gespeicherte Wahl bleibt gezeigt.
+- Die Kontextzeile „Vorlieben (von der Person gesetzt): …“ baut `_gsLinaProfilZeile()` aus dem Vokabular; sie steht in
+  `gsLinaZahlen` und vorn in `GS_LINA_ZEILEN_RANG` (höchstens 129 Zeichen über alle 48 Wahlen, fällt zuletzt). Ohne Einblick kehrt
+  `gsLinaContext` vorher zurück.
+- Das Werkzeug `propose_preference` ist ein Karten-Werkzeug (`GS_LINA_KARTEN_TOOLS`). Die Karte zeigt nur Wörter aus dem Vokabular
+  und nur die Angaben, die sich ändern; dieselbe Angabe gibt keine Karte, sondern einen Satz. Jedes Feld der Aktion muss eines der drei
+  sein und einen bekannten Wert tragen, sonst keine Karte, nur der Satz, dass die Aktion nicht angekommen ist. Beim Tipp prüft
+  `gsLinaKarteTun` Person und Gespräch, `_gsLinaKarteAusfuehren` den Stand des Profils (hat es sich seit der Karte geändert, wird nichts
+  geschrieben).
+- Der Prompt hat genau eine Zeile mehr: das Werkzeug, seine Werte und die Grenze („ändert nie eine Warnung, eine Giftstufe oder ob etwas
+  essbar ist“). Diff gegen main: 58 → 59 Zeilen, ohne die neue Zeile byte-gleich.
+- Speicher: Eintrag in `GS_SPEICHER` (state-Blob, `regel: 'ganz'`, geht beim Abmelden), Hinweg in `_gsBuildStateBlob`, Rückweg in
+  der `stateMap` über `_gsLinaProfilEingang` (null für leer oder kaputt — dann bleibt der Stand des Geräts —, sonst gesiebt), das Backup
+  über das Register. `gs_lina_profil` steht in `GS_USER_KEYS`; `gsOnLogout` räumt die zwei Merker des Felds.
+- 28 neue Schlüssel in `GS_I18N_JS_STRINGS`, alle über `_t`, mit demselben deutschen Text wie am Aufrufort.
+
+**Geprüft:**
+- `sensor_check` „Lina 22 · Vorlieben (L1)“ (a–h) und `sync_check` „L1 · Linas Vorlieben im Abgleich“ (fünf Lagen über den echten
+  Abgleich) neu; dazu ein Probewert für das Register.
+- Sicherheit gerendert: dieselbe Frage nach dem Grünen Knollenblätterpilz mit einer Zusage der KI und einer Tagebuch-Karte,
+  einmal ohne und einmal mit „Profi, bio“ im Kontext. Antwort, Warnung der Karte und gerendertes HTML sind gleich, bis auf die
+  Nummer der Karte und das Attribut `data-tast`, das die Tastatur-Nachrüstung zeitversetzt anheftet.
+- 15 Gegenproben, jede einzeln rot an ihrer Stelle: Zeile ohne Einblick → (c) · KI-Text auf der Karte → (d1) · kein Vokabular → (d3) ·
+  schreiben vor dem Tipp → (d1) · ohne Stand-Prüfung → (d5) · ohne markDirty → (b), (d1) · Rückgabe von setItem überhört → (b), (d8) ·
+  uid egal → (f1) · Rang hinten → (c) · das Profil nimmt die Warnung weg → (e) · ein leeres Objekt reist → (g) · Merker überlebt das
+  Abmelden → (f2) · nicht in `GS_USER_KEYS` → (f2) · Prompt ohne Grenze → (h) · das Feld zeigt eine nicht gespeicherte Wahl → (b).
+- Fahren lassen, nur was der Diff berührt: `sensor_check` voll 87/0, `sync_check` 38/0, `i18n_check`, `storage_check`, `robust_check` 38/0
+  (Changelog, Memory, Prototypkette), `nutzersicht_check` 17/0 (E4b rendert den neuen Eintrag), `statik_check` 10/0, `sicherheit_check onclick`
+  5/0.
+- Zwei Gegenproben für den Abgleich-Fall: Rückweg ohne Sieb → L1 (a), (e) rot; ohne Rückweg → L1 (a), (d), (e) rot, dazu das Register
+  („schreibt ihn nie zurück“) und die Rundreise („kommt NICHT zurück: gs_lina_profil“).
+- Kontrast und Antippflächen von Feld, Karte und Einblick-Zeile, hell und dunkel, bei 412 und 320 px: 0 Funde. Gegenprobe: eine blasse
+  Schrift auf den nicht gewählten Knöpfen gibt 8 Funde mit 1,52:1.
+
+**Offen:** nichts
+**Nicht geprüft:** eine echte Antwort der KI (ob sie `propose_preference` vorschlägt und Ton und Tiefe anpasst; von hier antwortet kein
+Modell) · ein echtes zweites Gerät und der echte Server (der Abgleich ist mit gestellter Cloud gefahren) · ein echter Vorleser auf den
+Auswahlknöpfen · der Datenschutz-Satz (Fernandos Entscheidung, PR-Text „Für Fernando“).
 
 ### 2026-12-22 v33.115 — Gift-Fix: eine gewählte Alternative behält die höhere Giftstufe von Liste und KI; kein „Essbar Ja“ neben einer höheren Stufe der KI
 
@@ -21420,9 +21618,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.115` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.113) · SW-Cache `gs-v33.115` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.118` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.117) · SW-Cache `gs-v33.118` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **109'549 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.115, 22.12.2026, 7'241'052 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **110'060 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.118, 22.12.2026, 7'284'882 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
