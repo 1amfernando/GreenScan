@@ -12,11 +12,36 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
-### 2026-12-08 Pflanzenprofil A - v33.122: die aufgeklappte Pflanzenkarte in fünf Abschnitten
+### 2026-12-22 Pflanzenprofil A - v33.122: die aufgeklappte Pflanzenkarte in fünf Abschnitten
 
 **Auftrag** (Fernando, über die aufrufende Sitzung): „Pflanzenprofile erweitern“, Scheibe A — Abschnitte (Pflege, Verlauf,
 Standort, Notizen, Fotos), mehr Aktionen direkt am Profil; nur Anzeige und Bedienung, keine neue Datenhaltung, keine Sensorik.
-**Nummer v33.122 ist ein Platzhalter** wie v33.121 darunter.
+**Nummer v33.122 ist ein Platzhalter** wie v33.121 darunter. Gebaut wurde die Scheibe am 08.12.2026; der Eintrag trägt das Datum
+der Zusammenführung mit `main` (22.12.2026, `main` bei v33.117).
+
+**Nachzug 22.12.2026 — Lese-Prüfung und zwei Gegenprüfer zu #383, elf Funde (gilt für v33.121 und v33.122), je Fund ein Commit:**
+- F1 (mittel): das Fenster „Heute“ trug `class="gs-heute"` — die Klasse gehört seit v31.68 dem Wetter-und-Mond-Block der Startseite,
+  dessen `!important`-Regeln den Kopf (kein Platz für das Schliessen-Kreuz), die Leiste und den Behälter überschrieben. Jetzt
+  `gs-heute-fenster`; die id `gs-heute` bleibt. F2: die Gruppen-Köpfe verloren gegen `.obox h3` (Playfair, 20px) — Selektor mit zwei Klassen.
+- F3: „heute“/„morgen“ auf den Karten blieben in fr/it/en/es deutsch (der Sammler verwirft ein einzelnes klein geschriebenes Wort).
+  Jetzt `_t('due_today', 'Heute fällig')` / `_t('due_tomorrow', 'Morgen fällig')` — deutsch steht damit „Heute fällig“ / „Morgen fällig“ da.
+- F4: `_gsProfilOffen`, `_gsProfilAbschnitt`, `_mitAufgabe` ohne Prototyp (`Object.create(null)`): eine Pflanze mit der Id „constructor“
+  kam aufgeklappt zurück und fehlte unter „versorgt“.
+- F5: das Vorschaubild unter „Fotos“ ist ein `<button>` (Enter und Leertaste öffnen; vorher ein `<img role="button">`, das nichts tat).
+  F6: die fünf Reiter stehen alle in der Tab-Folge (kein `tabindex="-1"` ohne Pfeiltasten).
+- F7: `sicherheit` 10_scan schliesst „Heute“ nach der Messung. F8: Verlauf und Fotos lesen die Zeit über `_gsEintragZeit` (ein `ts` als
+  Ziffernfolge stand ohne Tag am Ende). F9: ein Foto im Ausgangskorb (`gsphoto://`) heisst nicht mehr „Noch kein Foto.“, sondern
+  „1 Foto wartet noch auf den Upload.“ F10: sieben Tabellen-Schlüssel ohne Aufrufer und die Regel `#screen-favs .due-card` entfernt
+  (`due_today` blieb, F3 benutzt ihn). F11: dieser Eintrag (Datum, vorläufige Nummern, Archiv-Zahl in §1).
+- **Gemessen auf dem reparierten Stand (22.12.2026, lokal, je einzeln):** `kalender_check` 66/0 (sechs neue Fälle: F3, F4, F5, F6, F8, F9;
+  F1 und F2 im Fall „Heute“; jede Reparatur zurückgenommen → rot, ausser `_gsProfilAbschnitt` allein: dort fing `_gsNachschlag` den Wert
+  schon ab) · `sicherheit_check scan senken onclick` 31/0 · `statik_check` 10/0 · `robust_check` 39/0 · `nutzersicht_check` 17/0 ·
+  `a11y_check`, `i18n_check`, `touch_check`, `wiring_check`, `contrast_check` (beide Modi 0 unter AA, „Heute“ 25 Textstellen) Exit 0.
+- **Nicht behoben, bewusst:** der Spitzname steht als Ort (auch im Kartenkopf, so schon auf `main` — eine Entscheidung über beide Stellen);
+  im Abschnitt „Standort“ zwei Knöpfe „✏️ Bearbeiten“; die Push-Erinnerung führt weiter nach „Meine Pflanzen“ (die Adresse setzt
+  `daily-push-checker` auf dem Server); drei Wortlaute für eine überfällige Aufgabe („Jetzt fällig!“ · „seit N Tagen überfällig“ ·
+  „Seit N Tagen fällig“); `_gsProfilKnopf` setzt beide Parameter roh ein (die Regel für Aufrufer steht jetzt als Kommentar an der
+  Funktion); der Kartenkopf ist kein Tastaturziel (auch auf `main`); `_gsProfilOffen` wird beim Abmelden nicht geleert.
 
 **Gebaut:** `_gsProfilHtml(p, …)` in `gsNewPlantCard` (Abschnitte als `role="tablist"`/`tabpanel`, `gsProfilAbschnitt(btn, k)`).
 Pflege: Werte und ALLE aktiven Aufgaben mit `_gsTaskDays` → `getDueLabel`, ✓ über `gsQuickDone`, ⏰ über `gsSnoozeTask`, KI-Pflege,
@@ -37,12 +62,14 @@ gemessen (0 unter 4,5:1).
 **Nicht geprüft:** ein echtes Telefon; perf, offline, sync, apk nur in der CI; `contrast_check`/`touch_check` öffnen keine
 Pflanzenkarte von selbst (die offene Karte ist nur von Hand gemessen).
 
-### 2026-12-08 Heute - v33.121: die Aufgabenliste verlässt den Reiter Wohnung und steht unter „Heute“
+### 2026-12-22 Heute - v33.121: die Aufgabenliste verlässt den Reiter Wohnung und steht unter „Heute“
 
 **Auftrag** (Fernando, über die aufrufende Sitzung): die Liste „AUFGABEN (52)“ mit Kalender-, Verlauf- und „Alle erledigt“-Knopf
 gehört nicht in den Reiter Wohnung; „33 heute fällig“ in der Kopfzeile passte nicht zu den 52 darunter. **Nummer v33.121 ist ein
-Platzhalter** — die Merge-Reihe (`docs/WARTESCHLANGE.md` auf `claude/quirky-ritchie-7fkc3f`) hat v33.100–v33.105 vergeben; die
-Nummer vergibt der Koordinator beim Einreihen (`node scripts/_bump.js --von v33.121 --nach v33.1NN`).
+Platzhalter** — gebaut am 08.12.2026 (damals hatte die Merge-Reihe v33.100–v33.105 vergeben). Stand 22.12.2026: `main` steht bei
+v33.117, v33.118–v33.120 sind laut `docs/WARTESCHLANGE.md` (auf `claude/quirky-ritchie-7fkc3f`) für andere Scheiben vorgesehen;
+v33.121 („Heute“) und v33.122 (Pflanzenprofil) sind **vorläufig**. Die endgültige Nummer vergibt der Koordinator beim Einreihen
+(`node scripts/_bump.js --von v33.121 --nach v33.1NN`; die höhere Nummer zuletzt, sonst zeigt das meta-Tag die niedrigere).
 
 **Gemessen vorher** (`d003c4b`): `renderMyPlants` rechnete die Fälligkeit selbst (`getDaysUntilDue` je Aufgabe, `d <= 2`). Die
 Kachel zählte `d <= 0`, die Überschrift `Aufgaben (N)` alle drei Tage, Garten-Pflanzungen eingeschlossen — zwei Zahlen für eine
@@ -21467,7 +21494,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 - **Version:** `v33.122` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.117) · SW-Cache `gs-v33.122` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **110'107 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.122, 22.12.2026, 7'289'277 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **110'132 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.122 nach dem Nachzug F1–F11, 22.12.2026, 7'291'914 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **646 Einträge** — mit dem Parser gezählt (22.12.2026, v33.122; auf `main` v33.117 sind es 644); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.99 und v33.98).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
