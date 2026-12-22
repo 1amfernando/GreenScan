@@ -10010,6 +10010,12 @@ function _gsProfilFotos(p) {
     .forEach(function (e) { if (e && e.photo) add(e.photo, e.ts); }); } catch (_) {}
   return out;
 }
+// ACHTUNG, rohe Senke (Lese-Pruefung #383): BEIDE Parameter werden unveraendert eingesetzt — `txt` als HTML,
+// `onclick` als JavaScript in ein onclick-Attribut. Die Regel fuer jeden Aufrufer (CLAUDE.md §3.6):
+//   · txt     = festes Emoji + escHtml(_gsSatz('…')) — nie ein Wert aus Pflanze, Cloud, Backup oder KI ohne escHtml
+//   · onclick = fester Funktionsname; jede Id oder jeder Text darin als '\'' + _gsOcStr(wert) + '\'' (bzw. _gsOcJson)
+// Der Klassenwaechter (sicherheit_check 92_onclick) sieht diese Zeile NICHT: das Fragment entsteht beim Aufrufer in
+// einer Variablen, in der kein `on…=` steht. Wer einen Aufrufer hinzufuegt, prueft ihn von Hand gegen diese Regel.
 function _gsProfilKnopf(txt, onclick, art) {
   return '<button type="button" class="gs-prof-knopf' + (art ? ' ' + art : '') + '" onclick="event.stopPropagation();' + onclick + '">' + txt + '</button>';
 }
