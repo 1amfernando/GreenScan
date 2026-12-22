@@ -4372,14 +4372,16 @@ window._gsArtenFehlstart = function () {
 <div class="screen" id="screen-season">
 
 
-  <div style="background:var(--hero-bg);padding:10px 16px 12px;color:#fff;display:flex;align-items:center;gap:12px;;position:relative;overflow:hidden;"><button onclick="gsGoBack()" aria-label="Zurück" style="width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:var(--fs-2xl);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;">&#8249;</button><div style="flex:1;">
-    <div style="position:absolute;right:-10px;top:-10px;font-size:100px;opacity:.07;">📅</div></div>
-    <div style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;"><span data-i18n="season_title" data-i18n-fallback="📅 Saisonkalender">📅 Saisonkalender</span>
-<div id="season-calendar-content" style="overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;"></div>
-</div>
-    <div style="font-size:var(--fs-sm);opacity:.85;margin-top:2px;" data-i18n="season_subtitle" data-i18n-fallback="Schweiz · Was jetzt Saison hat">Schweiz · Was jetzt Saison hat</div>
+  <div style="background:var(--hero-bg);padding:10px 16px 12px;color:#fff;position:relative;overflow:hidden;">
+    <div style="position:absolute;right:-10px;top:-10px;font-size:100px;opacity:.07;pointer-events:none;" aria-hidden="true">📅</div>
+    <div style="display:flex;align-items:center;gap:12px;position:relative;"><button onclick="gsGoBack()" aria-label="Zurück" style="width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:var(--fs-2xl);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;">&#8249;</button>
+      <div style="flex:1;min-width:0;">
+        <div style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;"><span data-i18n="season_title" data-i18n-fallback="📅 Saisonkalender">📅 Saisonkalender</span></div>
+        <div style="font-size:var(--fs-sm);opacity:.85;margin-top:2px;" data-i18n="season_subtitle" data-i18n-fallback="Schweiz · Was jetzt Saison hat">Schweiz · Was jetzt Saison hat</div>
+      </div>
+    </div>
     <!-- Monats-Schieberegler -->
-    <div style="display:flex;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none;" id="month-tabs">
+    <div style="display:flex;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none;position:relative;" id="month-tabs">
     </div>
   </div>
   <!-- Filter Chips -->
@@ -46569,6 +46571,9 @@ function initSeasonCalendar() {
     (i === currentSeasonMonth ? '#fff' : 'rgba(255,255,255,.2)') + ';color:' +
     (i === currentSeasonMonth ? '#1a3d1a' : '#fff') + ';" id="sm-' + i + '">' + m + '</button>'
   ).join('');
+  // v33.126: der gewaehlte Monat ist beim Oeffnen zu sehen (vorher stand die Reihe auf Januar).
+  const _akt = document.getElementById('sm-' + currentSeasonMonth);
+  if (_akt) tabsEl.scrollLeft = _akt.offsetLeft - (tabsEl.clientWidth - _akt.offsetWidth) / 2;
   renderSeasonList();
   gsRenderSeasonRegionPanel();
   // v29.59: Mischkultur-Daten laden, dann mit Companion-Hinweisen neu rendern
@@ -46736,9 +46741,9 @@ async function gsRenderSeasonRegionPanel() {
 
   // Keine Region → sanfte Einladung (kein Druck)
   if (!slug) {
-    host.innerHTML = '<div style="background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:1.5px dashed #81c784;border-radius:var(--r-md);padding:13px 15px;margin-bottom:14px;">' +
+    host.innerHTML = '<div style="background:var(--bg-success-soft);border:1.5px dashed #81c784;border-radius:var(--r-md);padding:13px 15px;margin-bottom:14px;">' +
       '<div style="font-size:var(--fs-md);font-weight:800;color:var(--c-success-d);margin-bottom:3px;">📍 ' + ed(_t('season_region_cta_title','Lokale Saison-Tipps')) + '</div>' +
-      '<div style="font-size:var(--fs-sm);color:var(--c-lime-d);line-height:1.5;margin-bottom:9px;">' + ed(_t('season_region_cta_body','Wähle deine Schweizer Region — dann zeigt der Kalender Frostdaten, Wachstumssaison und was genau bei dir gerade dran ist.')) + '</div>' +
+      '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;margin-bottom:9px;">' + ed(_t('season_region_cta_body','Wähle deine Schweizer Region — dann zeigt der Kalender Frostdaten, Wachstumssaison und was genau bei dir gerade dran ist.')) + '</div>' +
       '<button onclick="openRegionalCalendarModal()" style="background:#2e7d32;color:#fff;border:none;border-radius:var(--r-sm);padding:8px 14px;font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">' + ed(_t('season_region_cta_btn','Region wählen')) + ' ›</button>' +
     '</div>';
     return;
