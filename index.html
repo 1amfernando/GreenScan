@@ -42447,7 +42447,8 @@ function gsPflanzenStimmeLage(p) {
   var ger = _gsPflanzeGeraete(p), verletzt = [], erfuellt = 0, unklar = 0, alle = [], stumm = 0;
   ger.forEach(function (g) {
     var regeln = gsRegelnPruefen(g.id);
-    if (regeln.some(function (z) { return z.op === 'stale'; })) stumm++;
+    // Stumm = Server meldet 'lost' ODER eine Stale-Regel ist verletzt. Eine erfuellte Stale-Regel heisst: der Sensor meldet sich.
+    if (g.status === 'lost' || regeln.some(function (z) { return z.op === 'stale' && z.zustand === 'verletzt'; })) stumm++;
     regeln.forEach(function (z) {
       alle.push(z);
       if (z.op === 'stale') return;
