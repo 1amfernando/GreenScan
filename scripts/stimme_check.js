@@ -184,6 +184,21 @@ function lauf(proto, zeig, nz) {
   p('A1 Hand, 30 Tage alt: nie „im Rahmen“, Wasser nie „Nach deiner Regel“, das Datum steht da', f.wie.kern === 'alt' && !hat(f.wie, 'im Rahmen') && f.wasser.kern === 'alt' && !hat(f.wasser, 'Nach deiner Regel') && hat(f.wasser, '22.11.2026'));
   f = fall('A2', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 120)]]);
   p('A2 Hand, heute: „im Rahmen“ mit Uhrzeit und Quelle, Wasser „nicht“', f.wie.kern === 'gut' && hat(f.wie, 'heute 10:00') && hat(f.wie, 'von Hand, „Topf“') && f.wasser.kern === 'nein');
+  // R1 · „Alle Messwerte von heute“ gilt nur, wenn heute an keiner Reihe mit Regel ein brauchbarer Wert ausserhalb lag
+  f = fall('A20', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, 240), M('soil_moisture', 55, 30)]]);
+  p('A20 morgens 10 % (unter der Grenze), mittags 55 %: nicht „Alle Messwerte von heute … liegen im Rahmen“ (einer lag ausserhalb), sondern „Der letzte brauchbare Messwert von heute …“', f.wie.kern === 'gut' && !hat(f.wie, 'Alle Messwerte') && hat(f.wie, 'Der letzte brauchbare Messwert von heute, für den du eine Regel gesetzt hast, liegt im Rahmen.') && hat(f.wie, 'Bodenfeuchte: 55 %'));
+  f = fall('A20b', MITTAG, () => [P(), [G(), G({ id: 'g2', name: 'Kübel' })], [R({ metric: 'soil_moisture', threshold: 20 }), R({ geraet_id: 'g2', metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, 240), M('soil_moisture', 55, 30), M('soil_moisture', 60, 20, 'g2')]]);
+  p('A20b dieselbe Lage mit ZWEI Geraeten (nur an einem lag morgens ein Wert ausserhalb): Mehrzahl „Die letzten brauchbaren Messwerte von heute …“, nicht „Alle Messwerte“', f.wie.kern === 'gut' && !hat(f.wie, 'Alle Messwerte') && hat(f.wie, 'Die letzten brauchbaren Messwerte von heute, für die du eine Regel gesetzt hast, liegen im Rahmen.'));
+  f = fall('A20c', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', op: 'above', threshold: 80 })], [M('soil_moisture', 90, 240), M('soil_moisture', 55, 30)]]);
+  p('A20c dasselbe an einer OBERGRENZE (morgens 90 % darueber, mittags 55 %): „Der letzte brauchbare Messwert …“', f.wie.kern === 'gut' && !hat(f.wie, 'Alle Messwerte') && hat(f.wie, 'Der letzte brauchbare Messwert von heute'));
+  f = fall('A20d', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, TAG + 60), M('soil_moisture', -5, 240, 'g1', 1), M('soil_moisture', 55, 30)]]);
+  p('A20d Gegenrichtung: GESTERN lag ein Wert ausserhalb, und heute steht ein UNBRAUCHBARER dazwischen (−5 %, quality 1) — „Alle Messwerte von heute … liegen im Rahmen“ bleibt (gezaehlt werden die brauchbaren von heute)', f.wie.kern === 'gut' && hat(f.wie, 'Alle Messwerte von heute, für die du eine Regel gesetzt hast, liegen im Rahmen.'));
+  f = fall('A20f', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', op: 'above', threshold: 80 })], [M('soil_moisture', 50, 240), M('soil_moisture', 55, 30)]]);
+  p('A20f Gegenrichtung an der OBERGRENZE: beide Werte von heute liegen nicht darueber — „Alle Messwerte von heute … liegen im Rahmen“ bleibt', f.wie.kern === 'gut' && hat(f.wie, 'Alle Messwerte von heute, für die du eine Regel gesetzt hast, liegen im Rahmen.'));
+  {
+    const zweiRegeln = fall('A20e', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 }), R({ metric: 'soil_moisture', op: 'above', threshold: 80 })], [M('soil_moisture', 10, 240), M('soil_moisture', 55, 30)]]);
+    p('A20e ZWEI Regeln an EINEM Wert (Unter- und Obergrenze), morgens lag einer darunter: Einzahl — es ist EIN Messwert, auch wenn zwei Regeln an ihm haengen', zweiRegeln.wie.kern === 'gut' && hat(zweiRegeln.wie, 'Der letzte brauchbare Messwert von heute') && !hat(zweiRegeln.wie, 'Die letzten brauchbaren'));
+  }
   f = fall('A3', new Date('2026-12-22T00:30:00+01:00').getTime(), () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 55, ts: new Date('2026-12-21T23:50:00+01:00').toISOString(), quality: 2 }]]);
   p('A3 Mitternacht (Europe/Zurich): 23:50 ist um 00:30 „gestern“, kein Urteil', f.wie.kern === 'alt' && hat(f.wie, 'gestern 23:50'));
   f = fall('A3b', new Date('2026-12-22T00:05:00+01:00').getTime(), () => [P(), [S({ last_seen_at: new Date('2026-12-21T23:55:00+01:00').toISOString() })], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 55, ts: new Date('2026-12-21T23:55:00+01:00').toISOString(), quality: 2 }]]);
@@ -403,6 +418,29 @@ function lauf(proto, zeig, nz) {
   p('C19 zwei Lichtwerte mit Zeit SPAETER AM SELBEN TAG (13:00: 9000 lux · 14:00: 5 lux, gefragt 12:00): kein Urteil zum Licht und kein „Höchster Wert: 9000 lux“ aus einer Zeit, die noch nicht war', f.licht.kern === 'alt' && !hat(f.licht, 'Höchster Wert') && !Z_URTEIL.test(f.licht.t + f.wie.t) && hat(f.wie, 'nicht stimmen kann'));
   f = fall('C20', MITTAG, () => [P(), [S({ capabilities: { metrics: [], interval_s: 3600 } })], [R({ metric: 'light', threshold: 500 })], Array.from({ length: 8 }, (_, i) => M('light', 5, 23 * 60 - i * 150)).concat([M('light', 5, -30)])]);
   p('C20 Sensor (1 h): acht dunkle Werte bis vor 5,5 Stunden, der letzte traegt eine Zeit 30 Min in der ZUKUNFT: kein Tagesurteil („jeder Lichtwert“) und kein Urteil aus dem Zukunftswert', f.licht.kern === 'alt' && !hat(f.licht, 'jeder Lichtwert') && !Z_URTEIL.test(f.licht.t));
+  {
+    // R1 · ZWEI Lichtgeraete an einer Pflanze: „In den letzten 24 Stunden lag JEDER Lichtwert …“ spricht fuer alle — gezaehlt wird ueber alle.
+    // g1 = Sensor (15 Min), lueckenlos dunkel (97 Werte, 5 lux, Untergrenze 500); g2 = „Fenster“, von Hand.
+    const dunkelReihe = () => Array.from({ length: 97 }, (_, i) => M('light', 5, i * 15, 'g1'));
+    const F = (o) => G(Object.assign({ id: 'g2', name: 'Fenster' }, o || {})), r1 = () => R({ geraet_id: 'g1', metric: 'light', threshold: 500 }), r2 = () => R({ geraet_id: 'g2', metric: 'light', threshold: 500 });
+    const zwei = (regeln2, werte2) => () => [P(), [S({ id: 'g1' }), F()], [r1()].concat(regeln2), dunkelReihe().concat(werte2)];
+    f = fall('C21', MITTAG, zwei([r2()], [M('light', 9000, 120, 'g2'), M('light', 5, 10, 'g2')]));
+    p('C21 das zweite Geraet mass heute 9000 lux (10:00) und zuletzt 5 lux: NICHT „jeder Lichtwert unter deiner Untergrenze“, sondern kein Urteil ueber den Tag — je Befund seine Zeile und direkt darunter SEIN Tagesgang (97 Messwerte bzw. „Höchster Wert: 9000 lux“)', f.licht.kern === 'tag_gemischt' && !hat(f.licht, 'jeder Lichtwert') && hat(f.licht, '2 Lichtwerte von heute liegen unter deiner Untergrenze. Ein Urteil über den ganzen Tag lese ich daraus nicht ab.') && f.licht.s.findIndex((x) => x.indexOf('97 Messwerte), deine Untergrenze: 500 lux.') >= 0) === f.licht.s.findIndex((x) => x.indexOf('Gerät „Balkon Süd“') >= 0) + 1 && f.licht.s.indexOf('Höchster Wert: 9000 lux (heute 10:00).') === f.licht.s.findIndex((x) => x.indexOf('„Fenster“') >= 0) + 1);
+    f = fall('C21b', MITTAG, zwei([], [M('light', 3, 30, 'g2')]));
+    p('C21b das zweite Geraet hat KEINE Regel (3 lux heute): an keiner Untergrenze messbar, also kein „jeder Lichtwert unter deiner Untergrenze“ — Einzahl „Ein Lichtwert von heute …“, und sein Wert steht darunter', f.licht.kern === 'tag_gemischt' && !hat(f.licht, 'jeder Lichtwert') && hat(f.licht, 'Ein Lichtwert von heute liegt unter deiner Untergrenze. Ein Urteil über den ganzen Tag lese ich daraus nicht ab.') && hat(f.licht, 'Licht: 3 lux – dazu hast du keine Regel gesetzt (heute 11:30, von Hand, „Fenster“).'));
+    f = fall('C21c', MITTAG, zwei([r2()], [M('light', 5, -360, 'g2')]));
+    p('C21c das zweite Geraet traegt eine Zeit, die nicht stimmen kann (heute 18:00): wann es gemessen hat, ist offen — kein „jeder Lichtwert“, der Satz zur Zeit und seine Zeile stehen darunter', f.licht.kern === 'tag_gemischt' && !hat(f.licht, 'jeder Lichtwert') && hat(f.licht, 'nicht stimmen kann (am 22.12.2026 um 18:00)') && hat(f.licht, 'von Hand, „Fenster“'));
+    f = fall('C21d', MITTAG, zwei([r2()], [M('light', 500, 180, 'g2')]));
+    p('C21d das zweite Geraet mass GENAU die Untergrenze (500 lux): das lag nicht darunter — kein „jeder Lichtwert“', f.licht.kern === 'tag_gemischt' && !hat(f.licht, 'jeder Lichtwert') && hat(f.licht, 'Licht: 500 lux – nicht unter deiner Untergrenze von 500 lux (heute 09:00, von Hand, „Fenster“).'));
+    f = fall('C21e', MITTAG, zwei([r2()], [M('light', 5, 30, 'g2')]));
+    p('C21e Gegenrichtung: auch das zweite Geraet mass nur darunter (5 lux): das Tagesurteil BLEIBT („jeder Lichtwert unter deiner Untergrenze“), und sein Wert steht darunter', f.licht.kern === 'tag_dunkel' && hat(f.licht, 'In den letzten 24 Stunden lag jeder Lichtwert unter deiner Untergrenze.') && hat(f.licht, 'von Hand, „Fenster“'));
+    f = fall('C21f', MITTAG, () => [P(), [S({ id: 'g1' }), F(), G({ id: 'g3', name: 'Regal' })], [r1(), r2(), R({ geraet_id: 'g3', metric: 'light', threshold: 500 })], dunkelReihe().concat([M('light', 5, 30, 'g2'), M('light', 9000, 120, 'g3'), M('light', 5, 10, 'g3')])]);
+    p('C21f DREI Geraete (lueckenlos dunkel · ein einzelner dunkler Wert · tagsueber hell): „3 Lichtwerte von heute …“, und der Satz zum einzelnen Lichtwert steht da', f.licht.kern === 'tag_gemischt' && hat(f.licht, '3 Lichtwerte von heute liegen unter deiner Untergrenze.') && hat(f.licht, 'Ein einzelner Lichtwert sagt nicht, ob mir über den Tag Licht fehlt.') && hat(f.licht, 'Höchster Wert: 9000 lux'));
+    f = fall('C21g', MITTAG, () => [P(), [S({ id: 'g1' })], [r1(), R({ geraet_id: 'g1', metric: 'light', threshold: 2000 })], Array.from({ length: 97 }, (_, i) => M('light', (i >= 40 && i <= 60) ? 1000 : 5, i * 15, 'g1'))]);
+    p('C21g EIN Geraet, ZWEI Untergrenzen (500 und 2000), Tageshoch 1000 lux: unter der einen lag nicht jeder Wert — kein „jeder Lichtwert unter deiner Untergrenze“; und es ist EIN Lichtwert, nicht zwei', f.licht.kern === 'tag_gemischt' && !hat(f.licht, 'jeder Lichtwert') && hat(f.licht, 'Ein Lichtwert von heute liegt unter deiner Untergrenze.') && hat(f.licht, 'Höchster Wert: 1000 lux'));
+    f = fall('C21h', MITTAG, zwei([r2()], [M('light', 9000, 22 * 60, 'g2')]));
+    p('C21h das zweite Geraet mass GESTERN um 14:00 (vor 22 Stunden) 9000 lux und seither nichts: das liegt in den letzten 24 Stunden — kein „jeder Lichtwert“, die datierte Zeile steht darunter', f.licht.kern === 'tag_gemischt' && !hat(f.licht, 'jeder Lichtwert') && hat(f.licht, 'Licht: 9000 lux – nicht unter deiner Untergrenze von 500 lux (gestern 14:00, von Hand, „Fenster“).'));
+  }
   f = fall('C5', MITTAG, () => [P(), [G()], [R({ metric: 'light', op: 'above', threshold: 50000 })], [M('light', 0, 5)]]);
   p('C5 nur Licht-Obergrenze erfuellt bei 0 lux: nie „nicht unter deiner Untergrenze“', f.licht.kern === 'nur_oben' && !hat(f.licht, 'nicht unter deiner Untergrenze'));
   f = fall('C5b', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', op: 'above', threshold: 80 })], [M('soil_moisture', 5, 5)]]);
@@ -411,6 +449,17 @@ function lauf(proto, zeig, nz) {
   p('C6 Obergrenze nach dem Giessen: „Seit dem Giessen …“ mit Giesszeit', f.wasser.kern === 'nein_nass' && hat(f.wasser, 'Seit dem Giessen lag jeder Messwert darüber (gegossen: heute 11:00)') && hat(f.wie, 'Seit dem Giessen'));
   f = fall('C6b', MITTAG, () => [P({ diary: [{ ts: vor(60), action: 'water' }] }), [S()], [R({ metric: 'soil_moisture', op: 'above', threshold: 60 })], [M('soil_moisture', 40, 90), M('soil_moisture', 70, 30), M('soil_moisture', -5, 20, 'g1', 1), M('soil_moisture', 70, 5)]]);
   p('C6b seit dem Giessen ein UNPLAUSIBLER Wert dazwischen (−5 %, quality 1): er zaehlt nicht — „Seit dem Giessen lag jeder Messwert darüber“ steht da', f.wasser.kern === 'nein_nass' && hat(f.wasser, 'Seit dem Giessen lag jeder Messwert darüber (gegossen: heute 11:00)'));
+  {
+    // R1 · „Seit dem Giessen lag JEDER Messwert darüber“ zaehlt jedes Geraet der Pflanze mit dieser Messgroesse
+    const K = (o) => G(Object.assign({ id: 'g2', name: 'Kübel' }, o || {})), oben = (gid) => R({ geraet_id: gid, metric: 'soil_moisture', op: 'above', threshold: 60 }), giess = () => P({ diary: [{ ts: vor(60), action: 'water' }] });
+    const seit = (o) => o.wasser.s.filter((x) => x.indexOf('Seit dem Giessen') >= 0).length;
+    f = fall('C6d', MITTAG, () => [giess(), [G(), K()], [oben('g1'), oben('g2')], [M('soil_moisture', 70, 90), M('soil_moisture', 75, 30, 'g2')]]);
+    p('C6d zwei Geraete ueber der Obergrenze, eines VOR dem Giessen gemessen, eines danach: der Satz „Seit dem Giessen …“ steht EINMAL da (am Wert danach), nicht auch am Wert von davor', f.wasser.kern === 'nein_nass' && seit(f) === 1);
+    f = fall('C6e', MITTAG, () => [giess(), [G(), K()], [oben('g1'), oben('g2')], [M('soil_moisture', 70, 30), M('soil_moisture', 50, 20, 'g2')]]);
+    p('C6e seit dem Giessen mass das ZWEITE Geraet 50 % (nicht ueber der Grenze): kein „Seit dem Giessen lag jeder Messwert darüber“', f.wasser.kern === 'nein_nass' && seit(f) === 0 && hat(f.wasser, 'Bodenfeuchte: 50 %'));
+    f = fall('C6f', MITTAG, () => [giess(), [G(), K()], [oben('g1')], [M('soil_moisture', 70, 30), { geraet_id: 'g2', metric: 'soil_moisture', wert: 50, ts: 'kaputt', quality: 2 }]]);
+    p('C6f das zweite Geraet hat einen Wert OHNE lesbare Zeit (50 %): er koennte von nach dem Giessen sein — kein „jeder Messwert“', f.wasser.kern === 'nein_nass' && seit(f) === 0);
+  }
   f = fall('C7', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', op: 'above', threshold: 60 })], [M('soil_moisture', 70, 5)]]);
   p('C7 Obergrenze OHNE eingetragenes Giessen: kein Giess-Satz', f.wasser.kern === 'nein_nass' && !hat(f.wasser, 'Giessen'));
   f = fall('C8', MITTAG, () => [P({ diary: [{ ts: vor(300), action: 'water' }] }), [S()], [R({ metric: 'soil_moisture', op: 'above', threshold: 60 })], [M('soil_moisture', 50, 200), M('soil_moisture', 70, 5)]]);
@@ -756,7 +805,28 @@ const M_ = [
   ['Licht: Obergrenze erfuellt heisst „nicht unter deiner Untergrenze“', "else if (iU.length) { kern = 'passt';", "else if (iU.length || iO.length) { kern = 'passt'; iU = iU.concat(iO);", ['C5']],
   ['Wasser: Obergrenze erfuellt heisst „Nach deiner Regel nicht“', "else if (iU.length) { kern = 'nein';", "else if (iU.length || iO.length) { kern = 'nein'; iU = iU.concat(iO);", ['C5b']],
   ['Obergrenze: „seit dem Giessen“ ohne Pruefung der Werte', "if (seither.length && seither.every(function (m) { return typeof m.wert === 'number' && m.wert > sw; })) b.nachGiessen = gegossen;", "b.nachGiessen = gegossen;", ['C8']],
-  ['Obergrenze: „seit dem Giessen“ zaehlt auch unplausible Werte', "return m && m.quality === 2 && _gsStimmeMs(m.ts) >= gegossen;", "return m && _gsStimmeMs(m.ts) >= gegossen;", ['C6b']],
+  ['Obergrenze: „seit dem Giessen“ zaehlt auch unplausible Werte', "if (m && m.quality === 2 && !(_gsStimmeMs(m.ts) < gegossen)) seither.push(m);", "if (m && !(_gsStimmeMs(m.ts) < gegossen)) seither.push(m);", ['C6b']],
+  ['R1: „seit dem Giessen“ zaehlt nur das EIGENE Geraet (Stand vor R1)', "ger.forEach(function (g2) { gsMesswerte(g2.id, z.metric).forEach(", "[g].forEach(function (g2) { gsMesswerte(g2.id, z.metric).forEach(", ['C6e', 'C6f']],
+  ['R1: „seit dem Giessen“ uebergeht einen Wert ohne lesbare Zeit', "if (m && m.quality === 2 && !(_gsStimmeMs(m.ts) < gegossen)) seither.push(m);", "if (m && m.quality === 2 && _gsStimmeMs(m.ts) >= gegossen) seither.push(m);", ['C6f']],
+  ['R1: „seit dem Giessen“ auch an einem Wert von VOR dem Giessen (bis R1 als gleichwertig gefuehrt — mit zwei Geraeten ist es das nicht)', "b.art === 'aussen' && gegossen && gegossen <= tw) {", "b.art === 'aussen' && gegossen) {", ['C6d']],
+  ['R1: der Kopfsatz „jeder Lichtwert“ ohne Blick auf die anderen Lichtwerte der Pflanze (Stand vor R1)', "else if (dunkel.length && !_gsStimmeTagGegen(R)) {", "else if (dunkel.length) {", ['C21', 'C21b', 'C21c', 'C21d', 'C21g', 'C21h']],
+  ['R1: ein Geraet OHNE Untergrenze spricht nicht gegen „jeder Lichtwert unter deiner Untergrenze“', "return !unten.length || unten.some(", "return unten.some(", ['C21b']],
+  ['R1: die Untergrenze eines ANDEREN Geraets gilt fuer jede Reihe', "return c.g === b.g && c.k.key === b.k.key && c.op === 'below'", "return c.k.key === b.k.key && c.op === 'below'", ['C21b']],
+  ['R1: eine Zeit, die nicht stimmen kann, spricht nicht dagegen', "    if (b.w && b.zeit === 'uhr') return true;\n", "", ['C21c']],
+  ['R1: ein Tageshoch GENAU auf der Untergrenze gilt als darunter (> statt >=)', "return b.hoch.wert >= Number(c.schwelle); });\n  });", "return b.hoch.wert > Number(c.schwelle); });\n  });", ['C21d']],
+  ['R1: gemischt ohne den Tagesgang des lueckenlos dunklen Geraets', "          if (x.t === 'tag_dunkel') s.push(_gsStimmeHochSatz(x.b));\n", "", ['C21']],
+  ['R1: gemischt ohne das Tageshoch des Geraets, das mehr gemessen hat', "else if (x.t === 'tag_ok') s.push(_gsSatz('Höchster Wert: {1} ({2}).', _gsStimmeZahl(x.b.hoch.wert, x.b.k, x.b.schwelle), _gsStimmeWann(x.b.hoch.ts))); });\n        if (einzeln.length)", "});\n        if (einzeln.length)", ['C21', 'C21f']],
+  ['R1: gemischt ohne den Satz zum einzelnen Lichtwert', "        if (einzeln.length) s.push(_gsSatz('Ein einzelner Lichtwert sagt nicht, ob mir über den Tag Licht fehlt.')); }", "        }", ['C21f']],
+  ['R1: gemischt zaehlt Befunde statt Messwerte („2 Lichtwerte“ fuer einen Wert an zwei Regeln)', "var nL = _gsStimmeWerteZahl(aU);", "var nL = aU.length;", ['C21g']],
+  ['R1: gemischt ohne Einzahl', "s.push(nL === 1 ? _gsSatz('Ein Lichtwert von heute liegt unter deiner Untergrenze.", "s.push(false ? _gsSatz('Ein Lichtwert von heute liegt unter deiner Untergrenze.", ['C21b', 'C21g']],
+  ['R1: gemischt: was dem Tagesurteil entgegensteht, faellt weg', "altSaetze(gegenL); zeilen(aussenZuerst(gegenL), 99); }", "}", ['C21b', 'C21c', 'C21h']],
+  ['R1: gemischt: die falsche Zeit des anderen Geraets steht ohne ihren Satz da', "altSaetze(gegenL); zeilen(aussenZuerst(gegenL), 99); }", "zeilen(aussenZuerst(gegenL), 99); }", ['C21c']],
+  ['R1: „gut“ sagt „Alle Messwerte von heute“, auch wenn heute frueher einer ausserhalb lag (Stand vor R1)', "s.push(!innen.some(function (b) { return b.heuteAussen > 0; }) ?", "s.push(true ?", ['A20', 'A20b', 'A20c', 'A20e']],
+  ['R1: „gut“ ohne Einzahl', ": _gsStimmeWerteZahl(innen) === 1 ? _gsSatz('Der letzte brauchbare Messwert", ": false ? _gsSatz('Der letzte brauchbare Messwert", ['A20', 'A20c', 'A20e']],
+  ['R1: „gut“ zaehlt Befunde statt Messwerte', ": _gsStimmeWerteZahl(innen) === 1 ? _gsSatz('Der letzte brauchbare Messwert", ": innen.length === 1 ? _gsSatz('Der letzte brauchbare Messwert", ['A20e']],
+  ['R1: „gut“ ohne Mehrzahl', ": _gsStimmeWerteZahl(innen) === 1 ? _gsSatz('Der letzte brauchbare Messwert", ": true ? _gsSatz('Der letzte brauchbare Messwert", ['A20b']],
+  ['R1: „heute ausserhalb“ wird nur an der Untergrenze gezaehlt', "return b.op === 'below' ? v < sw : v > sw; }).length;", "return v < sw; }).length;", ['A20f']],
+  ['R1: „heute ausserhalb“ zaehlt auch die Werte von gestern', "isFinite(m.wert) && _gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.heute.push(m.wert);", "isFinite(m.wert) && _gsStimmeBisJetzt(t, jetzt)) o.heute.push(m.wert);", ['A20d']],
   ['Obergrenze: Giessen wird nie genannt', "b.nachGiessen = gegossen;", "b.nachGiessen = null;", ['C6']],
   ['Plan-Satz ohne Blick auf die Aktion der Regel', "if (aU.some(function (b) { return b.aktion === 'task:water'; }) && L.giessenFaellig)", "if (L.giessenFaellig)", ['D2']],
   ['Plan-Satz ohne Blick auf den Plan', "if (aU.some(function (b) { return b.aktion === 'task:water'; }) && L.giessenFaellig)", "if (aU.some(function (b) { return b.aktion === 'task:water'; }))", ['D3']],
@@ -803,7 +873,6 @@ const GLEICHWERTIG = [
   ['Tageshoch zaehlt auch Werte mit Zeit in der Zukunft — gleichwertig, weil die Stimme nach der Zeit ordnet: gibt es einen Zukunftswert, IST er der letzte plausible, seine Zeit-Klasse ist „uhr“, und der Tagesgang wird fuer ihn nie gefragt', "jetzt - t <= GS_STIMME_TAG_MS && _gsStimmeBisJetzt(t, jetzt)) {", "jetzt - t <= GS_STIMME_TAG_MS) {"],
   ['Deckung ohne „bis jetzt gemeldet“ — gleichwertig, weil der Tagesgang nur fuer einen Wert von heute gefragt wird, und der ist bei einem Geraet mit Meldeabstand hoechstens drei Abstaende alt (T2): das ist dieselbe Bedingung', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000);", "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke);"],
   ['Deckung ohne „hat ein Meldeintervall“ — gleichwertig, weil ohne Meldeintervall schon der erste Wert als Luecke zaehlt', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && ", "o.gedeckt = !!(o.n24 >= GS_STIMME_TAG_WERTE_MIN && "],
-  ['„Seit dem Giessen“ ohne „gegossen vor dem letzten Wert“ — gleichwertig, weil nach einem Giessen NACH dem letzten Wert kein plausibler Wert seither da ist und der Satz an „mindestens einer“ haengt', "b.art === 'aussen' && gegossen && gegossen <= tw) {", "b.art === 'aussen' && gegossen) {"],
 ];
 if (basis.rot.length) console.log('Teil 5 · Gegenproben: uebersprungen — die Faelle sind schon ohne Mutation rot');
 else {
