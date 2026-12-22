@@ -17,6 +17,11 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 | v33.61 (16.11.) | Suche 1–8, 10 · Lina 1, 2, 3, 5, 6 (Lina-Untersitzung), 4, 7, 8 · Scanner 1, 2, 3, 5, 7 (Scanner-Untersitzung) · Scanner 6, 8, 10 · Home 1, 1b, 2, 5, 6, 7 — Einzelheiten in STATUS (je) |
 | v33.64 (19.11.) | Scanner 11 — Pilz-Scanner: alle Register-Arten ans Modell (Server, braucht die Auslieferung), Schwelle wie am Server, rote Kopfzeile auch ohne Farbe, Kandidaten mit Namen und Warnung, Fehler als Satz, keine Antwort nach dem Abmelden |
 | v33.67 (19.11.) | Scanner 4 — „Abbrechen" auf der Wartefläche (die späte Antwort wird weder gezeigt noch gespeichert), ein neuer Scan ersetzt den laufenden (ein Zähler, eine Antwort), keine erfundenen Meldungen mehr über der Kamera |
+| v33.113 (21.12.) | Scanner 16 (Scheibe B) — Oberfläche um das Bild: nichts liegt übereinander (eine Spalte unten, quer eine Zeile), die Statuszeile ist für jeden Inhalt eine Pille, der Kamerabereich behält seine Höhe, das ✕ der Fotos 24 × 24, die Wartefläche passt auf kurze Bildschirme, die Ergebniskarte sperrt alles dahinter (inert) und führt den Fokus — `kamera_check` Teil 2 |
+| v33.115 (22.12.) | Gift-Fix (Brett 5609) — eine gewählte Alternative, eine Korrektur und der Weg zurück behalten die höhere Giftstufe von Liste und KI (wie der direkte Scan), „stimmt überein“ nur bei gleicher Stufe, kein „Essbar Ja“ neben einem „giftig“ der KI (auch im direkten Scan mit Stufe und „essbar“, mit und ohne Eintrag der Liste, Brett fcff957a und 53ff7620), der Verlauf speichert und zeigt die höhere Stufe |
+| v33.116 (21.12.) | Lina L1 — Vorlieben: drei feste Angaben (Anbau, Zeit pro Woche, Erfahrung) unter „👤 Profil“, nur mit Einblick als eine Zeile im Kontext, Lina schlägt sie auf einer Karte vor, gespeichert wird erst beim Tipp; Warnungen, Giftstufen und Essbarkeit ändern sich nie |
+| v33.117 (21.12.) | Lina L2 — Muster: aus den abgehakten Aufgaben gerechnet, welche Pflege oft später kam als geplant; „nicht prüfbar“ ohne Intervall, mit zu wenigen Erledigungen und beim Giessen draussen; nur mit Einblick als eine Zeile, nie „vergessen“ |
+| v33.118 (21.12.) | Lina L3 — „Mir fällt auf“: beim Öffnen sagt Lina von selbst, was ansteht — Frost mit Quelle und Stand, ein notierter Schädling mit Tag, die voraussichtliche Ernte, ein Muster; gerechnet, ohne KI, nur mit Einblick, ohne Anlass keine Zeile; „Lina fragen“ füllt nur das Feld |
 
 ## Offen — Scanner
 
@@ -114,6 +119,28 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Gespräch, das dabei offen war (`_gsLinaScanBezug`). Die Gift-Gegenprobe bleibt, wie sie ist, und kennt die gescannte Art wie in
     der Frage genannt — auch ohne Einblick. 26 Gegenproben, jede einzeln rot. Offen: Lina über ihren eigenen Knopf nach einem
     giftigen Scan (Brett 2026-12-08-5b25). Es folgen A3, A2a und B.
+16. ✅ Scheibe B (v33.113; `kamera_check` Teil 2, A–G) — **Die Oberfläche um das Bild überdeckte sich selbst.** Gemessen auf
+    v33.112: der Tipp lag unter Zoom und Objektiven (0 von 21 Punkten frei), auf dem iPhone alle drei Objektiv-Knöpfe unter
+    Statuszeile und Leiste, nackter Text in der Statuszeile 1,1:1 auf dem Kamerabild, das ✕ eines gesammelten Fotos auf
+    15 × 15 px beschnitten, nach einem ✕ auf der Ergebniskarte schrumpfte der Bildrahmen von 859 auf 309 px, und hinter der
+    Karte landeten 19 von 70 Tab-Schritten auf verdeckten Knöpfen. Jetzt: Tipp unter der oberen Leiste, die Statuszeile als
+    Pille für jeden Inhalt (leer unsichtbar), unten EINE Spalte im Fluss (quer eine gemeinsame Zeile), `#cam-section` bekommt
+    `display` aus einer Regel, die Wartefläche passt auf 320 × 568, und solange die Karte steht, ist alles dahinter `inert`,
+    der Fokus auf dem Artnamen. Überschneidung mit dem Entwurf #380 (Zoom-Pille, Objektiv-Leiste, obere Knöpfe): B fasst
+    davon nichts vor und dreht nichts zurück; wer #380 auf main bringt, setzt es um.
+17. ✅ Gift-Fix (v33.115; `scan_check` SL41 und SL42, Brett 2026-12-22-5609, fcff957a und 53ff7620) — **Eine gewählte Alternative verlor die Stufe der KI.**
+    Nachgestellt auf main f200327: Scan „Herbstzeitlose“, Alternative Bärlauch mit KI 4 gewählt → „✅ Ungiftig · Essbar Ja · stimmt
+    überein“; Edelweiss (KI 5) „Ungiftig“, Wald-Sauerklee (Liste 1, KI 3) „Leicht giftig“. `_gsScanNeueArt` setzte die Stufe der
+    Liste ein, und das Prüfwerk sah die der KI nie. Jetzt trägt die gewählte Art die Angabe der KI, und S2 hält sie wie beim
+    direkten Scan gegen die Liste. Dabei mitgefunden: der Verlauf zeigte für eine Art der Liste nur deren Stufe (auch nach einem
+    direkten Scan mit KI 4 „Essbar“), und der Weg zurück zur ersten Antwort sagte „stimmt überein“, wo die Liste höher lag.
+    12 Gegenproben, jede einzeln rot; gegen den alten Stand ist SL41 rot.
+    Mit im selben Stand (Brett fcff957a): der DIREKTE Scan zeigte „✅ Essbar Ja“ neben „Stark giftig“, wenn die KI zugleich eine
+    Stufe ab 1 und „essbar“ nannte und die Liste die Art essbar führt (Bärlauch, KI 1/3/4). Eine Regel in S2, dieselbe wie bei
+    der Wahl: die Essbarkeit bleibt offen (null). Nicht false — das las `_gsScanKiWarnung` als „nicht essbar“ der KI, und Scan-Chat
+    und Lina gaben es auf dem Wahl-Weg schon so weiter. Dieselbe Regel gilt ohne Eintrag der Liste (Brett 53ff7620, Entscheidung
+    des Koordinators): dort stand „❔ Essbar · nicht geprüft“ neben „Stark giftig“, auch nach einer Wahl. SL42 (16 Lagen),
+    6 Gegenproben einzeln rot; gegen 7e483e5 rot, und gegen 47cd7bc rot in den Lagen ohne Eintrag.
 
 ## Offen — Lina
 
@@ -393,6 +420,25 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Zeilen: die Werkzeug-Zeile ist neu, die Grenzen-Zeile verweist auf sie. 14 Gegenproben, jede rot an ihrem Teil. Dazu der Rest aus
     der Prüfung von #389: `_gsScanNameLeer` schneidet Wörter in jeder Schrift — „Зверобой“ und „蒲公英“ sind wieder Namen (zwei
     Gegenproben rot). Es folgt B.
+20j. ✅ v33.116 — L1 „Präferenzen lernen“ aus Fernandos Lina-Liste (`sensor_check` „Lina 22“, `sync_check` „L1“) — **Lina wusste nichts
+    darüber, wie jemand gärtnert.** Jetzt gibt es drei feste Angaben, die die Person selbst setzt: Anbau (bio · konventionell), Zeit für den Garten pro
+    Woche (unter 1 · 1 bis 3 · mehr als 3 Stunden), Erfahrung (Anfänger · Mittel · Profi), jede auch „Ohne Angabe“. Kein Freitext. Lina sieht sie nur mit
+    Einblick, als eine Zeile aus dem Vokabular, vorn im Deckel; erzählt man ihr davon, schlägt sie es auf einer Karte vor (`propose_preference`), und
+    erst der Tipp speichert. Ein Wert ausserhalb des Vokabulars gibt keine Karte. Die Gift-Gegenprobe ist mit „Profi, bio“ dieselbe (gerendert
+    verglichen); der Prompt hat genau eine Zeile mehr. Das Profil reist im state-Blob und geht beim Abmelden. 15 Gegenproben, jede rot an ihrem Teil.
+    Es folgen L2 (Muster aus dem Kalender) und L3 (Lina meldet beim Öffnen); L4–L6 warten auf Fernandos Antworten.
+20k. ✅ v33.117 — L2 „Muster erkennen“ aus Fernandos Lina-Liste (`sensor_check` „Lina 23“, `datum_check` T9) — **Lina wusste nicht,
+    wie pünktlich jemand pflegt.** Jetzt rechnet die App aus den abgehakten Aufgaben jeder Pflanze die Abstände in Kalendertagen und hält
+    sie gegen das Intervall; drei zu späte unter den letzten fünf sind ein Muster. Ohne Intervall, mit weniger als vier Erledigungen und
+    beim Giessen draussen heisst es „nicht prüfbar“, nie ein Muster. Lina bekommt eine Zeile, nur mit Einblick, und genau eine Prompt-Zeile:
+    freundlich, nur wenn es passt, nie „vergessen“ — ein Verschieben sieht die App nicht. Kein neuer Speicher. 18 Gegenproben, jede rot an
+    ihrer Stelle. Es folgt L3 (Lina meldet beim Öffnen).
+20l. ✅ v33.118 — L3 „Proaktiv melden“ aus Fernandos Lina-Liste (`sensor_check` „Lina 24“, `datum_check` T10) — **Lina wartete, bis
+    man fragte.** Jetzt steht im leeren Gespräch „Mir fällt auf“: bis zu drei Punkte aus Rechnungen, die es schon gibt. Frost nur, wenn er
+    noch kommt, aus einer Vorhersage mit bekanntem Stand bis 24 h; ein Schädling nur aus der Kategorie, mit dem Tag der Notiz; die
+    Ernte-Schätzung nur mit Kulturdaten; das Muster aus L2. Ohne Anlass keine Zeile, nie „alles in Ordnung“. Der Block ist keine Nachricht;
+    „Lina fragen“ füllt nur das Feld. Kein Push (Server und Datenschutzerklärung: Fernandos Entscheidung). 21 Gegenproben, jede rot an
+    ihrer Stelle.
 
 ## Offen — Suche
 

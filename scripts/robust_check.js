@@ -645,6 +645,42 @@ const FAELLE = [
     },
   },
   {
+    name: 'Giftlinie · Daten · kein Eintrag ab Stufe 3 nennt in uses eine Zubereitung, die er nicht selbst verneint — „Rote Beeren gekocht essbar (Gelee)“ bei einer Art der Stufe 3 sagt „probier es“',
+    lauf: async () => {
+      // 22.12.2026, Brett 2026-12-22-9258c8f2: Eibe (5), Gemeiner Schneeball (3) und Trauben-Holunder (3)
+      // nannten in `uses` eine Zubereitung ohne Warnung. Die Regel ist eine Zeile und läuft in Node
+      // über die echte Datei. Eine Zubereitung mit Verneinung oder Warnwort im selben Text bleibt
+      // erlaubt („Roh GIFTIG – in Osteuropa eingelegt“). Eine Ausnahme steht namentlich mit Grund.
+      const vm = require('vm');
+      const W = path.join(__dirname, '..');
+      const fenster = {};
+      vm.runInNewContext(fs.readFileSync(path.join(W, 'data', 'plants.v1.js'), 'utf8'), { window: fenster });
+      const DB = fenster.DB;
+      const ZUBEREITUNG = /gekocht|kochen|gelee|kuchen|backf|fruchtfleisch|eingelegt|verarbeit|essbar|speise|salat|suppe|marmelade|likör|sirup|pesto|gemüse|rezept|zubereit/i;
+      const WARNUNG = /nicht|kein|nie\b|giftig|tödlich|vorsicht|verboten|gefahr/i;
+      const AUSNAHMEN = {
+        W845: 'Schlafmohn: die Samen (Speisemohn) sind Lebensmittel, die Giftangabe steht in medicinalUse — Entscheid Fernando offen',
+      };
+      const verstoesse = (liste) => liste.filter(x => x.tox >= 3 && ZUBEREITUNG.test(String(x.uses || '')) && !WARNUNG.test(String(x.uses || '')) && !AUSNAHMEN[x.id]);
+      const f = [];
+      const ist = verstoesse(DB);
+      if (ist.length) f.push(ist.length + ' Eintrag/Eintraege ab Stufe 3 mit Zubereitung in uses ohne Warnung: ' + ist.map(x => x.id + ' ' + x.name + ' „' + x.uses + '“').join(' · '));
+      // Gegenprobe: die drei alten Texte MÜSSEN die Regel auslösen, sonst misst sie nichts.
+      const alt = [
+        { id: 'T095', tox: 3, uses: 'Beeren nach intensivem Kochen (theoretisch)' },
+        { id: 'T118', tox: 5, uses: 'Rotes Fruchtfleisch (ohne Samen)' },
+        { id: 'BA339', tox: 3, uses: 'Rote Beeren gekocht essbar (Gelee)' },
+      ];
+      if (verstoesse(alt).length !== 3) f.push('Gegenprobe: die alten Texte loesen die Regel nicht aus (' + verstoesse(alt).length + ' von 3)');
+      // Und eine Zubereitung mit Warnung im selben Text bleibt still (kein Fehlalarm).
+      if (verstoesse([{ id: 'X1', tox: 4, uses: 'GIFTIG roh – eingelegt nicht empfohlen' }]).length !== 0) f.push('Gegenprobe: eine Zubereitung mit Warnung wird faelschlich gemeldet');
+      const t118 = DB.find(x => x.id === 'T118');
+      if (!t118 || /essbar/i.test(t118.desc || '')) f.push('T118 (Gemeine Eibe) nennt „essbar“ in der Beschreibung');
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: DB.filter(x => x.tox >= 3).length + ' Eintraege ab Stufe 3 gelesen, 0 mit Zubereitung ohne Warnung · 1 Ausnahme mit Grund (W845) · Gegenprobe: die drei alten Texte loesen die Regel aus' };
+    },
+  },
+  {
     name: 'Adressen ziehen mit · jede Datei unter /data und /assets (ein Jahr immutable) hat die Pruefsumme, mit der ihre Adresse gilt — geaendert heisst: neue Adresse (?v= oder Name), dann hier nachtragen',
     lauf: async () => {
       // v33.59: `_headers` liefert /data/* und /assets/* ein Jahr `immutable`. Eine Datei, die
@@ -661,7 +697,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', '3f8ed46c163029f1', 'data/plants.v1.js?v=13'],
+        ['data/plants.v1.js', '051c8165ebd35a62', 'data/plants.v1.js?v=14'],
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
         ['assets/three.min.js', '9274bbcec8d96168', '/assets/three.min.js'],
