@@ -946,6 +946,35 @@ const FAELLE = [
     },
   },
   {
+    name: 'G7 · Datenlinie: Lage, Haus, Norden und Planer-Angaben überleben den Weg durch die Cloud; ein Kontowechsel während der Rückfrage legt nichts an; Abmelden räumt Modell, Bilder und Entwurf; an den Messwerten ändert sich nichts',
+    lauf: async () => {
+      const f = [], K = ['gs_gardens', 'gs_plantings', 'gs_messwerte', 'gs_geraete', 'gs_sb_uid', 'gs_garden_twin'], alt = {}, a = { l: window.sbIsLoggedIn, c: window.gsConfirmModal, o: window.gsGarten3D, w: window.gsPPfetchWeather, s: window.gsPPloadAgronomy }; K.forEach(k => { alt[k] = localStorage.getItem(k); });
+      try {
+        localStorage.removeItem('gs_garden_twin'); window.gsPPfetchWeather = async () => {}; window.gsPPloadAgronomy = async () => {}; window.gsGarten3D = () => {}; localStorage.setItem('gs_sb_uid', 'uid-A'); window.sbIsLoggedIn = () => !!localStorage.getItem('gs_sb_uid');   // frühere Fälle lassen die Anmeldung abgelaufen zurück
+        const G = { id: 'g', name: 'G', width: 4, length: 3, light: 'full_sun', soil: 'loam', nord: 'links', form: 'L-Form', ph: 'acid', feucht: 'moist', umriss: [[0, 0], [4, 0], [4, 3], [0, 3]], dinge: [{ id: 'd1', art: 'haus', x_m: -5, y_m: 0, w_m: 4, h_m: 3, hoch_m: 5 }], planer: { personen: 3, level: 'medium', extra: 'ohne Kürbis', wunsch: 'Salat', ts: 5 } }, P = { id: 'x1', gardenId: 'g', name: 'Salat', count: 3, date: '2026-05-01', platz_in: 'g', x_m: 1.25, y_m: 0.5, w_m: 1, h_m: 0.3, plant_date: '2026-05-10', harvest_from: '2026-07-01', harvest_to: '2026-07-20', tasks: {} };
+        const reise = x => JSON.parse(JSON.stringify(x)); _gsListeEinspielen('gs_gardens', [reise(G)]); _gsListeEinspielen('gs_plantings', [reise(P)]); const lg = JSON.parse(localStorage.getItem('gs_gardens')).find(x => x.id === 'g'), lp = JSON.parse(localStorage.getItem('gs_plantings')).find(x => x.id === 'x1');
+        Object.keys(G).forEach(k => { if (JSON.stringify(lg[k]) !== JSON.stringify(G[k])) f.push('Garten verliert ' + k); }); Object.keys(P).forEach(k => { if (JSON.stringify(lp[k]) !== JSON.stringify(P[k])) f.push('Pflanzung verliert ' + k); });
+        gardens = [reise(G)]; plantings = []; saveGardenData(); const mess = localStorage.getItem('gs_messwerte'), ger = localStorage.getItem('gs_geraete'); openGardenAI(); await gsPPrun({ ohneKi: true }); let ja; const frage = () => { ja = null; window.gsConfirmModal = () => new Promise(r => { ja = r; }); const w = gsPPalles(); if (!ja) throw new Error('keine Rückfrage: ' + JSON.stringify([!!_gsPP.plan, _gsPP.plan && _gsPP.plan.plants.length, _gsPP.gartenId, gardens.length, document.getElementById('pp-plan-result').innerText.slice(0, 120)])); return w; };
+        let w = frage(); localStorage.setItem('gs_sb_uid', 'uid-B'); ja(true); await w; if (plantings.length) f.push('Plan von A bei B: ' + plantings.length); localStorage.setItem('gs_sb_uid', 'uid-A'); w = frage(); localStorage.removeItem('gs_sb_uid'); ja(true); await w; if (plantings.length) f.push('Plan von A nach dem Abmelden'); localStorage.setItem('gs_sb_uid', 'uid-A'); w = frage(); ja(true); await w; if (!plantings.length) f.push('ohne Wechsel nichts angelegt');
+        gsGartenModell(gardens[0]); gsGartenSensorAngaben(gardens[0]); if (localStorage.getItem('gs_messwerte') !== mess || localStorage.getItem('gs_geraete') !== ger) f.push('Messwerte oder Geräte verändert');
+        _gsG3Bilder.g = { sig: 'x', url: 'data:,A' }; _gsPP.live = {}; const i = document.getElementById('pp-plan-result'); i.innerHTML = 'Plan von A'; const src = String(gsOnLogout), teil = src.slice(src.indexOf('try { gsSimZu(); _gsG3Bilder'), src.indexOf('// Dasselbe für den Scanner')); if (!/_gsG3Bilder = \{\}/.test(teil)) f.push('Abmelden räumt nicht'); else { (0, eval)(teil.slice(0, teil.indexOf('catch(_){}') + 10)); if (Object.keys(_gsG3Bilder).length || _gsPP.live || _gsPP.plan || _gsPP.gartenId || i.innerHTML) f.push('Rest nach dem Abmelden'); }
+        return { ok: !f.length, warum: f.join(' · '), info: Object.keys(G).length + '+' + Object.keys(P).length + ' Felder reisen' };
+      } finally { window.sbIsLoggedIn = a.l; window.gsConfirmModal = a.c; window.gsGarten3D = a.o; window.gsPPfetchWeather = a.w; window.gsPPloadAgronomy = a.s; closeModal('modal-planner-pro'); K.forEach(k => alt[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, alt[k])); gardens = JSON.parse(alt.gs_gardens || '[]'); plantings = JSON.parse(alt.gs_plantings || '[]'); }
+    },
+  },
+  {
+    name: 'V4 · selbst gezeichnet: der Umriss aus der Zeichenfläche ergibt Beete, die ganz darin liegen, und einen Plan mit Pflanzen',
+    lauf: async () => {
+      const f = [], alt = { tw: localStorage.getItem('gs_garden_twin'), w: window.gsPPfetchWeather, a: window.gsPPloadAgronomy, p: window.gsPromptModal, n: window.prompt };
+      try {
+        localStorage.removeItem('gs_garden_twin'); window.gsPPfetchWeather = async () => {}; window.gsPPloadAgronomy = async () => {}; window.prompt = () => '6'; window.gsPromptModal = async () => '6'; openGardenAI(true);
+        _gsPP.canvasPoints = [{ x: 40, y: 40 }, { x: 280, y: 40 }, { x: 280, y: 100 }, { x: 160, y: 100 }, { x: 160, y: 180 }, { x: 40, y: 180 }]; await gsPPcanvasDone(); const u = _gsPP.umriss; if (!u || u.length !== 6) return { ok: false, warum: 'kein Umriss: ' + JSON.stringify(u) };
+        await gsPPrun({ ohneKi: true }); const pl = _gsPP.plan, drin = _gsP4Drin({ art: 'recht' }, 0, 0, u); if (!pl.beds.length || !pl.plants.length) f.push(pl.beds.length + ' Beete, ' + pl.plants.length + ' Felder'); pl.beds.forEach(b => { [[0.05, 0.05], [b.w - 0.05, 0.05], [0.05, b.h - 0.05], [b.w - 0.05, b.h - 0.05]].forEach(e => { if (!drin(b.x + e[0], b.y + e[1])) f.push(b.label + ' ragt hinaus'); }); });
+        return { ok: !f.length, warum: f.join(' · '), info: pl.beds.length + ' Beete, ' + pl.plants.length + ' Felder' };
+      } finally { closeModal('modal-planner-pro'); window.gsPPfetchWeather = alt.w; window.gsPPloadAgronomy = alt.a; window.gsPromptModal = alt.p; window.prompt = alt.n; if (alt.tw) localStorage.setItem('gs_garden_twin', alt.tw); }
+    },
+  },
+  {
     name: 'V4 · der ganze Weg (gsPPrun): ohne KI steht ein Plan mit Band da, mit KI ohne Band; Wünsche, Beetplan, Simulation und Anpassen sind da; „ohne Tomaten" und − / ✕ rechnen ohne Anfrage neu',
     lauf: async () => {
       const f = [], alt = { ai: window.callAI, w: window.gsPPfetchWeather, a: window.gsPPloadAgronomy, tw: localStorage.getItem('gs_garden_twin') }; let rufe = 0, auftrag = '';

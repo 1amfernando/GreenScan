@@ -71048,7 +71048,7 @@ function _gsP4Form(text) {
   return { art: 'recht', hoch: /hochbeet/.test(n) };
 }
 function _gsP4Drin(form, W, L, poly) {
-  if (poly) return function (x, y) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
+  if (poly) return function (x, y) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   if (form.art === 'L') { var ex = form.ecke ? Math.min(W * 0.9, form.ecke[0]) : W / 2, ey = form.ecke ? Math.min(L * 0.9, form.ecke[1]) : L / 2; return function (x, y) { return !(x > W - ex && y < ey); }; }
   if (form.art === 'U') return function (x, y) { return !(x > W / 3 && x < W * 2 / 3 && y < L / 2); };
   if (form.art === 'rund') return function (x, y) { var u = (x - W / 2) / (W / 2), v = (y - L / 2) / (L / 2); return u * u + v * v <= 1; };
@@ -72547,7 +72547,7 @@ function gsPlanAlsGarten() {
 }
 // Den ganzen Plan in den Garten setzen — das 3D-Modell in „Mein Garten“ zeigt ihn danach an seinem Platz
 async function gsPPalles() {
-  var plan = _gsPP.plan, g = _gsPPgarten() || gardens[0], host = document.getElementById('gs-umsetzen'); if (!plan || !g) { gsToast('Bitte zuerst einen Garten anlegen.', 'warning'); return; } var wer = _gsPersonJetzt(), pid = host ? host.getAttribute('data-plan') : null, fertig = pid ? _gsPPumgesetzt(pid) : {}, l = plan.plants.map(function (p, i) { return i; }).filter(function (i) { return !plan.plants[i].existing && !fertig[i]; });
+  var plan = _gsPP.plan, g = _gsPPgarten() || gardens[0], host = document.getElementById('gs-umsetzen'); if (!plan || !g) { gsToast('Bitte zuerst einen Garten anlegen.', 'warning'); return; } var wer = _gsPersonJetzt(), pid = host ? host.getAttribute('data-plan') : null, fertig = pid ? _gsPPumgesetzt(pid) : {}, l = plan.plants.map(function (p, i) { return i; }).filter(function (i) { return !plan.plants[i].existing && !(fertig[i] && plantings.some(function (x) { return x && x.id === fertig[i]; })); });   // was du seither geloescht hast, laesst sich wieder anlegen
   if (!l.length) { gsToast('Alle Pflanzen aus diesem Plan stehen schon im Garten.', 'info'); return; }
   if (!(await gsConfirmModal({ title: 'Plan in den Garten', message: _gsSatz('{1} Einträge aus dem Plan in „{2}“ anlegen?', l.length, g.name || 'Garten'), ok: 'Anlegen' }))) return; if (_gsPersonAnders(wer)) return;
   var vor = plantings.length, t = Date.now(); l.forEach(function (i) { plantings.push(_gsPlanPflanzung(plan.plants[i], g, pid, 'plant_' + t + '_' + i)); });

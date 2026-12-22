@@ -1357,7 +1357,7 @@ Name durch dieselbe Sperre `_gsP4Sperre`. Fällt die KI aus, steht der Plan trot
 
 Die Simulation (`gsSimOeffnen`) zeigt den Plan, keine Kulisse: Lage, Termine und Höhen kommen aus dem Plan, der Schatten aus dem
 Sonnenstand. Fälle: `planer_check` „V4 · …“. Das lebende Modell in „Mein Garten“, das Garten-Gedächtnis und die Sensoren:
-`docs/GARTEN-3D.md` (G1–G6). **Was die App nicht weiss, heisst dort „geschätzt“ oder „angenommen“ — nie anders.**
+`docs/GARTEN-3D.md` (G1–G7). **Was die App nicht weiss, heisst dort „geschätzt“ oder „angenommen“ — nie anders.**
 
 > **Eine Aufräum-Funktion, die zeitversetzt läuft, räumt das Falsche weg** (v33.122). `gsDispose3DScenes` läuft nach dem Schliessen
 > des letzten Fensters mit Verzögerung; die Simulation, die inzwischen aufgegangen war, verlor damit ihren Zustand und blieb als totes Bild
