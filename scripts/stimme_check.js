@@ -221,6 +221,18 @@ function lauf(proto, zeig) {
   f = fall('B5', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 'abc', 60)]]);
   const fnull = fall('B5b', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: null })], [M('soil_moisture', 50, 60)]]);
   p('B5 kaputte Daten (Wert keine Zahl / Grenze leer): nie „im Rahmen“, nie „NaN“, sondern „nicht lesbar“', f.wie.kern === 'offen' && fnull.wie.kern === 'offen' && hat(f.wie, 'nicht lesbar') && hat(fnull.wasser, 'nicht lesbar') && !/NaN|im Rahmen|Untergrenze von  /.test(f.wie.t + fnull.wie.t + f.wasser.t + fnull.wasser.t));
+  {
+    // S5 · was eine Grenze IST: eine endliche Zahl oder ein nicht-leerer Zahl-Text. Jede andere Form ist „nicht lesbar“.
+    const mitGrenze = (name, sw, wert) => fall(name, MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: sw })], [M('soil_moisture', wert == null ? 10 : wert, 60)]]);
+    const unlesbar = (o) => o.wie.kern === 'offen' && o.wasser.kern === 'unklar' && hat(o.wie, 'nicht lesbar') && hat(o.wasser, 'nicht lesbar') && !/Nach deiner Regel|im Rahmen|ausserhalb deiner Regeln|Untergrenze von/.test(o.wie.t + o.wasser.t);
+    p('B5d Grenze aus LEERRAUM („ “): nicht lesbar — nie „nicht unter deiner Untergrenze von 0 %“', unlesbar(mitGrenze('B5d', ' ')));
+    p('B5e Grenze als LISTE ([20]): nicht lesbar — nie ein Urteil an 20 %', unlesbar(mitGrenze('B5e', [20])));
+    p('B5f Grenze als leerer Text („“): nicht lesbar', unlesbar(mitGrenze('B5f', '')));
+    p('B5g Grenze true bzw. ein Objekt: nicht lesbar', unlesbar(mitGrenze('B5g', true, 0.5)) && unlesbar(mitGrenze('B5g2', {})));
+    p('B5j Grenze unendlich (Zahl) bzw. „1e999“ (Text): nicht lesbar', unlesbar(mitGrenze('B5j', Infinity)) && unlesbar(mitGrenze('B5j2', '1e999')));
+    const txt = mitGrenze('B5h', '20'), txtRand = mitGrenze('B5h2', ' 20 ');
+    p('B5h Grenze als Zahl-TEXT („20“, auch mit Leerraum drumherum): lesbar — das Urteil steht da wie bei der Zahl', txt.wasser.kern === 'ja' && hat(txt.wie, 'Bodenfeuchte: 10 % – unter deiner Untergrenze von 20 %') && txtRand.wasser.kern === 'ja' && hat(txtRand.wie, 'unter deiner Untergrenze von 20 %'));
+  }
   f = fall('B5c', MITTAG, () => [P(), [G()], [], [M('soil_moisture', 'abc', 60)]]);
   p('B5c ein Wert OHNE Regel, der keine Zahl ist: „nicht lesbar“, nie „NaN“', hat(f.wie, 'nicht lesbar') && !/NaN/.test(f.wie.t + f.wasser.t + f.licht.t));
   f = fall('B6', MITTAG, () => [P(), [G()], [], []]);
@@ -496,6 +508,13 @@ const M_ = [
   ['ein unplausibler Wert gilt als plausibel', "    if (m.quality !== 2) return;\n", "", ['B3']],
   ['unplausibel und keine Zahl: „NaN“ im Satz', "if (b.art === 'unplausibel' && rohZahl) return", "if (b.art === 'unplausibel') return", ['B3b/c']],
   ['kaputte Daten werden gewertet (keine Lesbarkeits-Pruefung)', "if (!_gsStimmeLesbar(lp.wert, z.threshold)) { b.art = 'unlesbar'; befunde.push(b); return; }", "", ['B5', 'E8']],
+  ['Lesbar: jede Grenze, aus der Number() eine Zahl macht (Stand vor S5: Leerraum = 0, [20] = 20)', "  if (typeof schwelle === 'number') return isFinite(schwelle);\n  return typeof schwelle === 'string' && schwelle.trim() !== '' && isFinite(Number(schwelle));", "  return schwelle !== null && schwelle !== '' && typeof schwelle !== 'boolean' && isFinite(Number(schwelle));", ['B5d', 'B5e']],
+  ['Lesbar: Leerraum gilt als Grenze 0', "schwelle.trim() !== ''", "schwelle !== ''", ['B5d']],
+  ['Lesbar: ein leerer Text gilt als Grenze 0', " && schwelle.trim() !== ''", "", ['B5d', 'B5f']],
+  ['Lesbar: jede Form von Grenze gilt (Liste, true, Objekt), solange Number() endlich ist', "return typeof schwelle === 'string' && schwelle.trim() !== '' && isFinite(Number(schwelle));", "return String(schwelle).trim() !== '' && isFinite(Number(schwelle));", ['B5e', 'B5g']],
+  ['Lesbar: ein Zahl-Text gilt nicht mehr als Grenze', "return typeof schwelle === 'string' && schwelle.trim() !== '' && isFinite(Number(schwelle));", "return false;", ['B5h']],
+  ['Lesbar: eine unendliche Grenze gilt', "if (typeof schwelle === 'number') return isFinite(schwelle);", "if (typeof schwelle === 'number') return true;", ['B5j']],
+  ['Lesbar: ein unendlicher Zahl-Text gilt', "schwelle.trim() !== '' && isFinite(Number(schwelle));", "schwelle.trim() !== '' && !isNaN(Number(schwelle));", ['B5j']],
   ['„gut“ sagt wieder „Alle Messwerte von heute liegen im Rahmen“ ohne Einschraenkung', "_gsSatz('Alle Messwerte von heute, für die du eine Regel gesetzt hast, liegen im Rahmen.')", "_gsSatz('Alle Messwerte von heute liegen im Rahmen deiner Regeln.')", ['B1c']],
   ['Nacht-Licht zaehlt nicht mehr als eigener Kern („gut“ daneben)', "if (letzterDunkler.length) { if (!kernW) kernW = 'letzter_dunkler';", "if (letzterDunkler.length) {", ['C1', 'C1b']],
   ['Licht: Tagesgang ausgebaut', "if (!(b.rolle === 'licht' && b.op === 'below' && b.art === 'aussen')) return null;", "return null;", ['C1', 'C1b', 'C2', 'C3', 'C4', 'C9', 'C10']],

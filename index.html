@@ -44147,8 +44147,13 @@ function _gsStimmeGegossen(p) {
   (Array.isArray(p && p.diary) ? p.diary : []).forEach(function (e) { if (e && e.action === 'water') { var x = window._gsEintragZeit(e); if (x <= jetzt && x > t) t = x; } });
   return t || null;
 }
+// Lesbar: der Wert IST eine endliche Zahl, und die Grenze ist eine endliche Zahl oder ein nicht-leerer Zahl-Text („20“).
+// Alles andere ist keine Grenze — Number() machte aus Leerraum 0, aus der Liste [20] 20 und aus true 1, und die Pflanze
+// haette daran geurteilt. (Nur ueber Backup oder Abgleich erreichbar; gsRegelAnlegen schreibt Zahlen.)
 function _gsStimmeLesbar(wert, schwelle) {
-  return typeof wert === 'number' && isFinite(wert) && schwelle !== null && schwelle !== '' && typeof schwelle !== 'boolean' && isFinite(Number(schwelle));
+  if (!(typeof wert === 'number' && isFinite(wert))) return false;
+  if (typeof schwelle === 'number') return isFinite(schwelle);
+  return typeof schwelle === 'string' && schwelle.trim() !== '' && isFinite(Number(schwelle));
 }
 // Die Befunde: je Regel einer, je Messgroesse ohne Regel einer, je Geraet ohne alles einer.
 function gsPflanzenStimmeBefunde(p) {
