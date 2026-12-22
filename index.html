@@ -26752,6 +26752,7 @@ function _gsArtenListeNeu() {
   try { window._lastSearchResults = null; } catch (_) {}   // „weitere laden" zeichnete sonst Karten der alten Liste
   try { _gsLinaArtKartenMemo = Object.create(null); _gsLinaArtKartenMemoN = -1; _gsLinaArtKartenMemoZahl = 0; } catch (_) {}   // A2a: Karten unter Linas Antworten
   try { _gsLinaScanMerkEintrag = null; } catch (_) {}   // v33.122: Verwechslungen und Lesart je Scan rechnen mit der Liste
+  try { _gsPilzSchluesselMemo = null; } catch (_) {}   // v33.122 (Nachtrag): die Binomen der Pilze für „ein Pilz ist kein Doppelgänger einer Pflanze“
 }
 // S1 (08.12.2026): Felder, die eine KI ueber eine Art SCHRIEB (nicht auf dem Foto sah). Bei einer eigenen Art stehen sie in
 // `ki_alt` und nur zugeklappt im Detail — nie als Angabe der Liste (Suche, Filter „Heilpflanze“, Offline-Chat, Lichtmesser).
@@ -41381,6 +41382,41 @@ function _gsLinaScanUrteil(r) {
   } catch (_) { return null; }
 }
 window._gsLinaScanUrteil = _gsLinaScanUrteil;
+// Nachtrag zu Fund 1 (22.12.2026): ein Pilz ist kein Doppelgänger einer Pflanze — dieselbe Regel wie in _gsSammelSicher (16.11.2026,
+// gemessen an Wermut und Estragon). Der Familien-Zug von _gsArtenTreffer zieht aus „Gemeiner Beifuss“ (Estragon, Wermut, Eberraute)
+// den Beifuss-Ritterling mit, und der vierte Durchgang sagte „kann mit Beifuss-Ritterling verwechselt werden“. Weggenommen wird nur,
+// wenn die Liste den Scan als Pflanze kennt (Treffer und Gruppe ohne Pilz, die Kategorie der KI ohne „pilz“), und nie eine Art, die
+// eine Möglichkeit der KI nennt: was die KI selbst für möglich hält, bleibt. Umgekehrt bleibt alles — ein Pilz mit einer Pflanze steht
+// so in der Liste (Sommer-Trüffel F301: „Rosskastanie-Samen“). Gibt null zurück, wenn nichts wegzunehmen ist; _gsLinaScanVerwechslung
+// (main) bleibt, wie sie ist — sie nimmt Arten aus der Gegenprobe heraus, sie behauptet nichts.
+var _gsPilzSchluesselMemo = null;
+function _gsLinaScanVerwPilzWeg(r) {
+  try {
+    if (!r || !_gsScanHatNamen(r) || /pilz/i.test(String(r.category || '')) || typeof gsMatchScanToDb !== 'function') return null;
+    var hit = gsMatchScanToDb(r.name, r.latin);
+    if (!hit || _gsIstPilz(hit) || (_gsArtGruppe(hit, r.latin) || []).some(function (e) { return _gsIstPilz(e); })) return null;
+    if (!_gsPilzSchluesselMemo || _gsPilzSchluesselMemo.n !== DB.length) {
+      var ps = Object.create(null);
+      DB.forEach(function (e) { if (e && e.lat && _gsIstPilz(e)) { var kk = _gsNormLat(e.lat); if (kk) ps[kk] = true; } });
+      _gsPilzSchluesselMemo = { n: DB.length, s: ps };
+    }
+    var pilzS = _gsPilzSchluesselMemo.s, ki = null;
+    var kiS = function () {
+      if (ki) return ki;
+      ki = Object.create(null);
+      (Array.isArray(r.alternatives) ? r.alternatives : []).slice(0, 8).forEach(function (x) {
+        if (!x || !(x.name || x.latin)) return;
+        ((_gsArtenTreffer(String(x.name || '') + ', ' + String(x.latin || '')) || {}).arten || []).forEach(function (a) { var kk = _gsLinaArtSchluessel(a); if (kk) ki[kk] = true; });
+      });
+      return ki;
+    };
+    return {
+      schluessel: function (kk) { return !!(kk && pilzS[kk]) && !kiS()[kk]; },
+      art: function (a) { var kk = _gsLinaArtSchluessel(a); return !!a && _gsIstPilz(a) && !(kk && kiS()[kk]); }
+    };
+  } catch (_) { return null; }
+}
+window._gsLinaScanVerwPilzWeg = _gsLinaScanVerwPilzWeg;
 // die Zeile der Verwechslungen — je Scan einmal: der Satz der Basis über die giftigen Verwechslungen (tox ≥ 3), gelesen an einer
 // festen Zusage. Ob die Antwort zusagt, steht zu diesem Zeitpunkt schon fest (_gsLinaBejahtVerzehr); WELCHE Verwechslungen giftig
 // sind, hängt nicht von ihrem Wortlaut ab. Genannt wird die gefährlichste, bei Gleichstand die zuerst genannte.
@@ -41388,10 +41424,12 @@ function _gsLinaScanVerwSatz(r) {
   var m = _gsLinaScanMerk(r);
   if (m.verwSatz == null) {
     m.verwSatz = ''; m.verwGift = '';
-    var verw = _gsLinaScanVerwechslung(r), namen = [];
-    for (var k in verw) if (namen.length < GS_LINA_SCAN_ALTS_MAX && namen.indexOf(verw[k]) < 0) namen.push(verw[k]);
+    var verw = _gsLinaScanVerwechslung(r), namen = [], weg = _gsLinaScanVerwPilzWeg(r);
+    for (var k in verw) if (!(weg && weg.schluessel(k)) && namen.length < GS_LINA_SCAN_ALTS_MAX && namen.indexOf(verw[k]) < 0) namen.push(verw[k]);
     if (namen.length) {
       var t = _gsLinaScanTreffer({ name: '', latin: '', alternatives: namen.map(function (x) { return { name: x, latin: '' }; }) }, '');
+      // der Familien-Zug holt den Pilz aus dem verbliebenen Namen zurück („Beifuss“ → „Beifuss-Ritterling“): auch aus dem Treffer heraus
+      if (weg && t && Array.isArray(t.arten) && t.arten.some(weg.art)) { t.arten = t.arten.filter(function (a) { return !weg.art(a); }); t.zahl = t.arten.length; }
       m.verwSatz = _gsLinaSicherheit('Ja, das kannst du essen.', t) || '';
       if (m.verwSatz) {
         var best = -1, platz = 1e9;

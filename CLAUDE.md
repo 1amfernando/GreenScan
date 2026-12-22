@@ -2894,6 +2894,13 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 >   an, wenn die KI „essbar“ sagt und eine Möglichkeit giftig ist (`gsGegenprobeNoetig`). „Karte = Lina“ vergleicht dort mit dem Feld
 >   nach der Gegenprobe, sonst mit der Rechnung, die das Feld füllt (`_gsGegenprobeVerzehr`), und der Fall prüft, dass beide gleich
 >   sind, wo es das Feld gibt.
+> - **Ein Pilz ist kein Doppelgänger einer Pflanze — auch in einer neuen Rechnung, die dieselbe Menge liest.** Der Familien-Zug von
+>   `_gsArtenTreffer` zieht aus „Gemeiner Beifuss“ den Beifuss-Ritterling und aus „Veilchen“ über den Veilchen-Rötelritterling den
+>   Nebelgrauen Rötelritterling. `_gsSammelSicher` kennt die Regel seit dem 16.11.; der vierte Durchgang las die Verwechslungen ohne sie
+>   und sagte unter Estragon „kann mit Beifuss-Ritterling verwechselt werden“. Gefunden hat es das Zählen für die Rezept-Warnung, kein
+>   Fall. `_gsLinaScanVerwPilzWeg` nimmt einen Pilz heraus, wenn die Liste den Scan als Pflanze kennt, und nie einen, den die KI für
+>   möglich hält. Über alle 4'545 Namen der Liste ändern sich 10 Zeilen, alle zehn eine Pflanze mit einem Pilz. **Wer eine Menge in
+>   eine BEHAUPTUNG verwandelt, liest zuerst, welche Regeln die anderen Leser derselben Menge schon tragen.**
 
 > **Eine Angabe für Menschen ist für ein Tier keine Angabe — und ein Tierwort steckt auch in Pflanzennamen** (v33.122, Fund 2; gemeldet
 > von (kia)). Auf „Ist die Lilie giftig für Katzen?“ bekam die KI „3 Arten in der Liste, alle nicht giftig“ und davor „nicht raten, nicht

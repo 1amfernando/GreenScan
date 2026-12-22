@@ -8860,6 +8860,7 @@ const FAELLE = [
       'SL43 · Fund 1 ((kia), 22.12.2026): nach „🌿 Lina fragen“ trägt eine Zusage zum Essen die Zeile der Karte — die giftigen Verwechslungen des Scans (ab Stufe 3) und das Urteil der Karte, wenn es keine Zustimmung ist; der Wortlaut ist der der Karte, auch nach einer Gegenprobe, die widerspricht; dasselbe auf die vorbelegte Frage, wenn die Antwort über Geschmack oder Küche zum Essen rät; eine giftige Art warnt wie auf main, ohne zweite Zeile; der Lärchen-Röhrling (in der Liste unter „baum“) gilt als Pilz',
       'SL44 · Fund 1 · Kosten: Verwechslungen, Lesart und Zeile rechnet der vierte Durchgang je Scan einmal — warm höchstens 10 Aufrufe von _gsArtenTreffer je Antwort, ohne Zusage keiner, 40 Küchensätze nicht mehr als 4; der Zwischenspeicher gilt für EINEN Scan und EINE Person und ist nach dem Abmelden und einer neuen Artenliste leer',
       'SL45 · Fund 1 · keine Fehlalarme: Folgefragen ohne Essen, Ablehnungen, „bedenkenlos“ bei der Pflege, Küchenwörter im Garten, bei Schädlingen und verneint sowie eine Frage nach einer anderen Art bleiben ohne Zeile; ein Notfall-Satz bekommt die Hinweiszeile und keine zweite',
+      'SL46 · Fund 1 · ein Pilz ist kein Doppelgänger einer Pflanze (dieselbe Regel wie _gsSammelSicher, 16.11.2026): unter Estragon, Wermut und Gewöhnlicher Eberraute nennt die Zeile keinen Pilz — der Familien-Zug zog aus „Gemeiner Beifuss“ den Beifuss-Ritterling; es bleiben eine Möglichkeit der KI, die Kategorie „pilz“ der KI, ein Pilz mit einer Pflanze aus der Liste (Sommer-Trüffel: „Rosskastanie-Samen“) und die Verwechslungen von main (_gsLinaScanVerwechslung)',
     ];
     let p5 = null;
     try {
@@ -11693,6 +11694,60 @@ const FAELLE = [
         finally { sl.antwort = 'Gerne.'; try { sl.zu(); localStorage.setItem('gs_scan_history', '[]'); } catch (_) {} }
         return f.length ? { ok: false, warum: f.length + ' Fehlalarme: ' + f.slice(0, 8).join(' · ') + (f.length > 8 ? ' · (+' + (f.length - 8) + ' weitere)' : '') }
           : { ok: true, info: gezaehlt + ' Antworten ohne Zeile (245 Folgefragen ohne Essen, 15 Ablehnungen, 5 Pflege-Sätze mit „bedenkenlos“, 144 Küchenwörter im Garten, bei Schädlingen und verneint, eine andere Art) · Notfall: Hinweiszeile, keine zweite' };
+      }));
+
+      // SL46 · Fund 1 — ein Pilz ist kein Doppelgänger einer Pflanze
+      fallA(namenSL[45], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const frage = (r) => 'Ich habe gerade ' + r.name + ' (' + r.latin + ') gescannt. Kann ich das essen?';
+        const zeile = (r) => _gsLinaScanZusatzWarnung(frage(r), 'Ja, das geht.', r, false, '', _gsArtenTreffer(frage(r))) || '';
+        const P = (name, latin, extra) => Object.assign({ name, latin, category: 'kraut', alternatives: [] }, extra || {});
+        try {
+          // Vorbedingung: main führt den Pilz unter den Verwechslungen des Estragons (sonst misst der Fall nichts) — und behält ihn
+          const verw = _gsLinaScanVerwechslung(P('Estragon', 'Artemisia dracunculus'));
+          if (!Object.keys(verw).some(k => /tricholoma/.test(k))) f.push('Vorbedingung: unter den Verwechslungen des Estragons (main) steht kein Ritterling — ' + JSON.stringify(verw).slice(0, 160));
+          // die drei gemessenen Pflanzen: keine Zeile mit einem Pilz
+          [P('Estragon', 'Artemisia dracunculus'), P('Wermut', 'Artemisia absinthium'), P('Gewöhnliche Eberraute', 'Artemisia abrotanum')].forEach(r => {
+            const z = zeile(r);
+            if (/Ritterling|verwechselt werden:/.test(z)) f.push(r.name + ': „' + z.slice(0, 150) + '“');
+          });
+          // was bleibt: Gegenrichtungen
+          const bleibt = (was, r, muster) => { const z = zeile(r); if (!muster.test(z)) f.push(was + ': „' + (z || '(keine Zeile)').slice(0, 150) + '“'); };
+          bleibt('Karotte (Pflanze mit giftiger Pflanze)', P('Karotte', 'Daucus carota', { category: 'gemuese' }), /kann mit Gefleckter Schierling verwechselt werden:/);
+          // ohne Kategorie der KI: der Treffer der Liste sagt „Pilz“ — sein Doppelgänger aus der Liste bleibt
+          bleibt('Wiesenchampignon ohne Kategorie (Pilz mit giftigem Pilz aus der Liste)', P('Wiesenchampignon', 'Agaricus campestris', { category: '' }), /kann mit Grüner Knollenblätterpilz verwechselt werden:/);
+          bleibt('Sommer-Trüffel (Pilz mit Pflanze aus der Liste)', P('Sommer-Trüffel', 'Tuber aestivum', { category: 'pilz' }), /kann mit \S*\s?Rosskastanie verwechselt werden:/);
+          bleibt('Estragon, die KI nennt den Beifuss-Ritterling', P('Estragon', 'Artemisia dracunculus', { alternatives: [{ name: 'Beifuss-Ritterling', latin: 'Tricholoma sulphureum' }] }), /Ritterling verwechselt werden:/);
+          bleibt('Estragon, die KI sagt „pilz“', P('Estragon', 'Artemisia dracunculus', { category: 'pilz' }), /Beifuss-Ritterling verwechselt werden:/);
+          // der Deckel (GS_LINA_SCAN_ALTS_MAX Namen): ein Pilz nimmt einem Doppelgänger keinen Platz — acht Pilze vorn, der Gefleckte
+          // Schierling an neunter Stelle (gestellte Verwechslungen; die echten Arten der Liste haben so viele nicht)
+          const echtV = window._gsLinaScanVerwechslung;
+          try {
+            const pilze = {}, gesehen = new Set();
+            for (const e of DB) { if (Object.keys(pilze).length >= GS_LINA_SCAN_ALTS_MAX) break; if (!e || !e.lat || !e.name || !_gsIstPilz(e)) continue; const kk = _gsNormLat(e.lat); if (!kk || gesehen.has(kk)) continue; gesehen.add(kk); pilze[kk] = e.name; }
+            if (Object.keys(pilze).length !== GS_LINA_SCAN_ALTS_MAX) f.push('Vorbedingung: nur ' + Object.keys(pilze).length + ' Pilze für den Deckel');
+            const gestellt = Object.assign({}, pilze, { [_gsNormLat('Conium maculatum')]: 'Gefleckter Schierling' });
+            window._gsLinaScanVerwechslung = () => Object.assign({}, gestellt);
+            _gsLinaScanMerkEintrag = null;
+            const z = zeile(P('Estragon', 'Artemisia dracunculus'));
+            if (!/kann mit Gefleckter Schierling verwechselt werden:/.test(z) || /ritterling|pilz/i.test(z.split('\n')[0])) f.push('Deckel: „' + (z || '(keine Zeile)').slice(0, 150) + '“');
+          } finally { window._gsLinaScanVerwechslung = echtV; _gsLinaScanMerkEintrag = null; }
+          // der echte Weg (Knopf, gsLinaSend): unter dem Estragon kein Pilz, unter der Karotte die Zeile
+          const weg = async (r, muss, darfNicht) => {
+            sl.zu(); localStorage.setItem('gs_scan_history', '[]');
+            await sl.scan(Object.assign({ confidence: 85, toxicity: 0, edible: true }, r));
+            const kn = await sl.knopf(); if (kn.fehler) throw new Error(kn.fehler);
+            sl.antwort = 'Ja, das geht.';
+            const a = await sl.senden('Kann ich das essen?'); sl.zu();
+            if (muss && !muss.test(a.text)) f.push('Weg ' + r.name + ': „' + a.text.slice(0, 150) + '“');
+            if (darfNicht && darfNicht.test(a.text)) f.push('Weg ' + r.name + ': „' + a.text.slice(0, 150) + '“');
+          };
+          await weg(P('Estragon', 'Artemisia dracunculus'), null, /Ritterling|verwechselt werden:/);
+          await weg(P('Karotte', 'Daucus carota', { category: 'gemuese' }), /kann mit Gefleckter Schierling verwechselt werden:/, null);
+        } catch (e) { f.push('Ausnahme: ' + (e && e.message)); }
+        finally { sl.antwort = 'Gerne.'; try { sl.zu(); localStorage.setItem('gs_scan_history', '[]'); } catch (_) {} }
+        return f.length ? { ok: false, warum: f.join(' · ') }
+          : { ok: true, info: 'Estragon, Wermut, Eberraute ohne Pilz; Karotte, Wiesenchampignon, Sommer-Trüffel, eine Möglichkeit der KI und die Kategorie „pilz“ unverändert; acht Pilze vorn nehmen dem Schierling keinen Platz; der echte Weg zweimal' };
       }));
 
       // aufräumen: der Verlauf und die Ergebnisse dieser Seite gehören keinem anderen Fall

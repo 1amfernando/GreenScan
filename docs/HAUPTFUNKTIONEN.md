@@ -449,11 +449,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Gartenrezepte lesen das Latein im Sortenfeld, nur einschränkend (gezählt über die Liste: keine Antwort in die andere Richtung). Ohne
     Artenliste keine Schätzung, mit Satz und Grund. Ein Namens-Index hält die Zeit, wie sie war. Sieben Sätze mit doppeltem Punkt
     (Befund ae52f7ce). 11 Gegenproben, jede rot an ihrer Stelle.
-20n. ✅ v33.122 — Lina-Sicherheit, Fund 1 von (kia) (`scan_check` SL43–SL45; SL4, SL11, SL39 angepasst) — **nach „🌿 Lina fragen“
+20n. ✅ v33.122 — Lina-Sicherheit, Fund 1 von (kia) (`scan_check` SL43–SL46; SL4, SL11, SL39 angepasst) — **nach „🌿 Lina fragen“
     blieb „Kann ich das essen?“ → „Ja, das geht.“ still, sobald die gescannte Art laut Liste essbar ist** (0 von 18 Zusagen), auch
     neben dem Knollenblätterpilz als Möglichkeit der KI. Ein vierter Durchgang (`_gsLinaScanZusatzWarnung`) prüft die Zusage und
     stellt die giftigen Verwechslungen und das Urteil der Karte darüber, nur hinzufügend. Je Scan einmal gerechnet: warm 4–8 Aufrufe
-    von `_gsArtenTreffer`, 12–44 ms; ohne Zusage keiner. 12 Gegenproben, jede rot an ihrer Stelle.
+    von `_gsArtenTreffer`, 12–44 ms; ohne Zusage keiner. 12 Gegenproben, jede rot an ihrer Stelle. Nachtrag: ein Pilz ist kein
+    Doppelgänger einer Pflanze (`_gsLinaScanVerwPilzWeg`, wie `_gsSammelSicher`) — unter Estragon, Wermut, Eberraute und vier Veilchen
+    nannte die Zeile einen Pilz aus dem Familien-Zug; 10 von 4'545 Namen der Liste ändern sich, sonst keine Zeile.
     **Fund 2 (zweiter Commit, `sensor_check` „Lina 26“): auf „Ist die Lilie giftig für Katzen?“ bekam die KI „alle nicht giftig“** —
     die Giftstufen der Liste gelten für Menschen. Bei einer Tierfrage (`_gsLinaTierFrage`, ganze Wörter in fünf Sprachen) nennt die
     ARTEN-Zeile die Arten ohne „nicht giftig“ und „essbar“, eine Warnung bleibt, und eine Zeile sagt der KI, dass die Liste für Tiere

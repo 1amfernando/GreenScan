@@ -303,7 +303,9 @@ fanden und kein Notfall-Satz dasteht (der sagt schon, was zu tun ist):
   wie „Kueche“, „Tee“, „Salat“, ohne Saetze ueber Tiere, denen es schmeckt) wird gelesen wie die erste Antwort auf „Kann ich das
   essen?“ — mit „Ja,“ davor; die Verneinung und das Giftwort liest die Basis selbst. Hoechstens `GS_LINA_KUECHE_SAETZE_MAX` Saetze.
 - **Verwechslungen:** `_gsLinaScanVerwSatz` — der Satz der Basis ueber die giftigen Verwechslungen (ab Stufe 3), an einer festen
-  Zusage gelesen; genannt wird die gefaehrlichste. „Dein Scan (…) kann mit … verwechselt werden:“.
+  Zusage gelesen; genannt wird die gefaehrlichste. „Dein Scan (…) kann mit … verwechselt werden:“. Ein Pilz ist kein Doppelgaenger
+  einer Pflanze (`_gsLinaScanVerwPilzWeg`, dieselbe Regel wie `_gsSammelSicher`): kennt die Liste den Scan als Pflanze, faellt ein Pilz
+  aus ihren Texten weg (der Familien-Zug zog aus „Gemeiner Beifuss“ den Beifuss-Ritterling), eine Moeglichkeit der KI nie.
 - **Urteil der Karte:** `_gsLinaScanUrteil` → `_gsGegenprobeVerzehr`, mit der Gegenprobe der Karte, wenn sie fuer diesen Scan
   lief, sonst mit der bestaetigenden (der mildesten — Lina sagt nie mehr als die Karte). Steht da, wenn es keine Zustimmung ist:
   Pilzkontrolle, Fachperson, nicht essbar, nicht gegengeprueft. Ohne Namen UND ohne Moeglichkeiten keine Zeile (wie der Bezug).
@@ -312,7 +314,7 @@ fanden und kein Notfall-Satz dasteht (der sagt schon, was zu tun ist):
   ohne Zusage keiner.
 - **Die Karte:** `_gsListeZumEssen` erkennt einen Pilz auch ueber die Gattung (`_gsIstPilz`) — der Lärchen-Röhrling steht in der
   Liste unter „baum“.
-*(scan_check SL43–SL45; SL4, SL11 und SL39 erwarten seit v33.122 die Zeile unter einer Art mit giftigen Verwechslungen)*
+*(scan_check SL43–SL46; SL4, SL11 und SL39 erwarten seit v33.122 die Zeile unter einer Art mit giftigen Verwechslungen)*
 
 ### Seit v33.122 (Fund 2): eine Frage zu einem Tier
 
