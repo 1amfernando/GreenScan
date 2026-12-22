@@ -203,6 +203,20 @@ function zLichtGegen(J, reg, wer) {
 }
 // zHeuteDa: hat IRGENDEIN Geraet einen Wert dieser Messgroesse von heute (Kalendertag, nicht nach jetzt) — auch einen unbrauchbaren?
 const zHeuteDa = (J, wer, metric) => wer.some((m) => { if (m.metric !== metric) return false; const t = zMs(m.ts); return isFinite(t) && t <= J + Z_TOLERANZ && zTag(t) === zTag(J); });
+// zAktuellDa (Q1): hat ein Geraet, das WEDER verloren NOCH pausiert ist, einen Wert von heute (Kalendertag, nicht nach jetzt), der
+// nicht aelter ist als drei seiner Meldeabstaende — auch einen unbrauchbaren? Mit metric: ein Wert dieser Messgroesse (gegen
+// „ich habe keinen aktuellen Feuchtewert/Lichtwert.“). Ohne: ein Wert an einer Messgroesse, an der an DIESEM Geraet eine Regel
+// haengt (gegen „Ich habe keinen aktuellen Messwert mit Regel.“).
+const zAktuellDa = (J, ger, reg, wer, metric) => ger.some((g) => {
+  if (g.status === 'lost' || g.status === 'paused') return false;
+  const iv = g.capabilities && g.capabilities.interval_s;
+  return wer.some((m) => {
+    if (!m || m.geraet_id !== g.id || m.metric == null) return false;
+    if (metric ? m.metric !== metric : !reg.some((r) => r && r.geraet_id === g.id && r.metric === m.metric && r.enabled !== false && r.op !== 'stale')) return false;
+    const t = zMs(m.ts);
+    return isFinite(t) && t <= J + Z_TOLERANZ && zTag(t) === zTag(J) && !(typeof iv === 'number' && iv > 0 && J - t > 3 * iv * 1000);
+  });
+});
 
 // ── Teil 1 · alle Faelle gegen EINE Fassung der Stimme (die echte, oder eine Mutation davon) ─────────────────
 function lauf(proto, zeig, nz) {
@@ -469,6 +483,33 @@ function lauf(proto, zeig, nz) {
     f = fall('W9', MITTAG, () => [P(), [A(), Bg()], [R({ geraet_id: 'g1', metric: 'soil_moisture', threshold: ' ' })], [M('soil_moisture', 8, 30, 'g1'), M('soil_moisture', 40, 20, 'g2')]]);
     p('W9 Geraet A: Grenze nicht lesbar · Geraet B: Wert von heute ohne Regel — die Antwort „deine Regel dazu lässt sich nicht prüfen“ nennt auch den Wert von B', f.wasser.kern === 'unklar' && hat(f.wasser, 'nicht lesbar (heute 11:30, von Hand, „A“)') && hat(f.wasser, 'Bodenfeuchte: 40 % – dazu hast du keine Regel gesetzt (heute 11:40, von Hand, „B“).'));
   }
+  // ── (V) Q1 · „ich habe keinen aktuellen …“ / „Ich habe keinen aktuellen Messwert mit Regel.“ nur, wenn KEIN Geraet der Pflanze, das
+  // weder verloren noch pausiert ist, heute etwas gemessen hat, das der Satz verschweigt (die drei Handwelten der dritten Gegenpruefung) ──
+  {
+    const rF = (o) => R(Object.assign({ metric: 'soil_moisture', threshold: 20 }, o || {}));
+    const GEDECKT_W = 'Das weiss ich nicht: ich habe keinen aktuellen Feuchtewert, den ich an einer Regel messen kann.', NACKT_W = 'Das weiss ich nicht: ich habe keinen aktuellen Feuchtewert.';
+    const GEDECKT_S = 'Ich habe keinen aktuellen Messwert, den ich an einer Regel messen kann. Wie es mir jetzt geht, weiss ich nicht.', NACKT_S = 'Ich habe keinen aktuellen Messwert mit Regel. Wie es mir jetzt geht, weiss ich nicht.';
+    f = fall('V1', MITTAG, () => [P(), [G()], [rF()], [M('soil_moisture', 10, 10), M('soil_moisture', 55, -30)]]);
+    p('V1 EIN Handgeraet: 10 % um 11:50 (brauchbar), dazu 55 % mit Zeit 12:30 (die Uhr geht vor) — die Reihe traegt kein Urteil, aber NICHT „ich habe keinen aktuellen Feuchtewert.“ (der von 11:50 ist da), sondern „…, den ich an einer Regel messen kann.“; der Satz zur falschen Zeit steht darunter', f.wasser.kern === 'alt' && f.wasser.s[0] === GEDECKT_W && !hat(f.wasser, 'aktuellen Feuchtewert.') && !Z_URTEIL.test(f.wasser.t) && hat(f.wasser, 'nicht stimmen kann (am 22.12.2026 um 12:30)'));
+    p('V1s dieselbe Welt im Stand: nicht „Ich habe keinen aktuellen Messwert mit Regel.“, sondern „…, den ich an einer Regel messen kann.“ — und kein Urteil aus der Reihe mit der unmoeglichen Zeit', f.wie.kern === 'alt' && f.wie.s[0] === GEDECKT_S && !hat(f.wie, 'Messwert mit Regel') && !Z_URTEIL.test(f.wie.t));
+    f = fall('V1b', MITTAG, () => [P(), [G()], [rF()], [M('soil_moisture', 10, 10), { geraet_id: 'g1', metric: 'soil_moisture', wert: 55, ts: 'kaputt', quality: 2 }]]);
+    p('V1b dasselbe mit einer UNLESBAREN Zeit neben dem Wert von 11:50: „…, den ich an einer Regel messen kann.“ in Schnellfrage und Stand, kein Urteil', f.wasser.s[0] === GEDECKT_W && !hat(f.wasser, 'aktuellen Feuchtewert.') && f.wie.s[0] === GEDECKT_S && !Z_URTEIL.test(f.wasser.t + f.wie.t) && hat(f.wasser, 'Zeitpunkt unbekannt'));
+    f = fall('V1L', MITTAG, () => [P(), [G()], [R({ metric: 'light', threshold: 500 })], [M('light', 5, 10), M('light', 9000, -30)]]);
+    p('V1L dasselbe fuer das LICHT: nicht „ich habe keinen aktuellen Lichtwert.“, sondern „…, den ich an einer Regel messen kann.“', f.licht.kern === 'alt' && f.licht.s[0] === 'Das weiss ich nicht: ich habe keinen aktuellen Lichtwert, den ich an einer Regel messen kann.' && !hat(f.licht, 'aktuellen Lichtwert.') && !Z_URTEIL.test(f.licht.t));
+    f = fall('V2', MITTAG, () => [P(), [S({ id: 'gA', name: 'Sensor', status: 'lost' }), G({ id: 'gB' })], [rF({ geraet_id: 'gA' }), rF({ geraet_id: 'gB' })], [M('soil_moisture', 30, 300, 'gA'), M('soil_moisture', 30, 1500, 'gB'), M('soil_moisture', 9000, 10, 'gB', 1)]]);
+    p('V2 Sensor A verloren (Wert von 07:00) · Handgeraet B: gestern 30 %, heute 11:50 ein UNBRAUCHBARER Wert — B ist nicht verloren und hat heute gemessen: nicht „ich habe keinen aktuellen Feuchtewert.“ (bis Q1 zaehlte die Reihe selbst nur, wenn ALLE alten Befunde datiert waren)', f.wasser.kern === 'alt' && f.wasser.s[0] === GEDECKT_W && !hat(f.wasser, 'aktuellen Feuchtewert.') && hat(f.wasser, 'nicht erreichbar') && f.wie.s[0] === GEDECKT_S);
+    f = fall('V3', MITTAG, () => [P(), [S({ name: 'Sensor' })], [rF()], [M('soil_moisture', 30, 240), M('soil_moisture', 9000, 5, 'g1', 1)]]);
+    p('V3 Sensor (15 Min): 08:00 brauchbar, 11:55 ein UNBRAUCHBARER Wert — der letzte brauchbare ist aelter als drei Meldeabstaende, aber der Sensor hat eben gemessen: nicht „ich habe keinen aktuellen Feuchtewert.“', f.wasser.kern === 'alt' && f.wasser.s[0] === GEDECKT_W && !hat(f.wasser, 'aktuellen Feuchtewert.') && hat(f.wasser, 'älter als drei seiner Meldeabstände'));
+    p('V3s dieselbe Welt im Stand: nicht „Ich habe keinen aktuellen Messwert mit Regel.“', f.wie.kern === 'alt' && f.wie.s[0] === GEDECKT_S && !hat(f.wie, 'Messwert mit Regel'));
+    f = fall('V4', MITTAG, () => [P(), [S({ name: 'Sensor', status: 'lost' })], [rF()], [M('soil_moisture', 30, 240), M('soil_moisture', 9000, 5, 'g1', 1)]]);
+    p('V4 Gegenrichtung: dieselbe Reihe an einem VERLORENEN Geraet — bei ihm ist nichts „aktuell“: „ich habe keinen aktuellen Feuchtewert.“ und im Stand „Ich habe keinen aktuellen Messwert mit Regel.“ bleiben (wie A6d)', f.wasser.s[0] === NACKT_W && f.wie.s[0] === NACKT_S);
+    f = fall('V4b', MITTAG, () => [P(), [S({ name: 'Sensor', status: 'paused' })], [rF()], [M('soil_moisture', 30, 240), M('soil_moisture', 9000, 5, 'g1', 1)]]);
+    p('V4b Gegenrichtung: dasselbe an einem PAUSIERTEN Geraet', f.wasser.s[0] === NACKT_W && f.wie.s[0] === NACKT_S);
+    f = fall('V5', MITTAG, () => [P(), [G()], [rF()], [M('soil_moisture', 10, -60)]]);
+    p('V5 Gegenrichtung: der EINZIGE Wert traegt eine Zeit spaeter heute — von heute bis jetzt ist keiner da: „ich habe keinen aktuellen Feuchtewert.“ bleibt (Stand: Fall Y5b)', f.wasser.kern === 'alt' && f.wasser.s[0] === NACKT_W && f.wie.s[0] === NACKT_S);
+    f = fall('V6', MITTAG, () => [P(), [S({ name: 'Sensor', last_seen_at: vor(60) })], [rF()], [M('soil_moisture', 30, 60)]]);
+    p('V6 Gegenrichtung: Sensor (15 Min), dessen LETZTER Wert der brauchbare von 11:00 ist (vier Meldeabstaende alt), danach kam nichts: „ich habe keinen aktuellen Feuchtewert.“ und „Ich habe keinen aktuellen Messwert mit Regel.“ bleiben', f.wasser.kern === 'alt' && f.wasser.s[0] === NACKT_W && f.wie.s[0] === NACKT_S);
+  }
   // ── (Y) R4 · „Zeit spaeter am selben Tag“ am Tagesgang (Hoechstwert, Deckung) und was die Rechnung bei gleicher Zeit liest ──
   f = fall('Y1', MITTAG, () => [P(), [G()], [R({ metric: 'light', threshold: 500 })], [M('light', 5, 10), M('light', 9000, -60), M('light', 5, -120)]]);
   p('Y1 Handmessung, zwei Lichtwerte mit Zeit SPAETER HEUTE (13:00 hell, 14:00 dunkel): kein Urteil, kein Hoechstwert, kein „Der letzte Lichtwert liegt unter“ — die Zeile nennt das Datum und sagt, dass die Zeit nicht stimmen kann', f.licht.kern === 'alt' && !Z_URTEIL.test(f.licht.t) && !Z_URTEIL.test(f.wie.t) && !hat(f.licht, 'Höchster Wert') && !hat(f.wie, 'Höchster Wert') && hat(f.licht, 'Zeit, die nicht stimmen kann (am 22.12.2026 um 14:00)') && !hat(f.licht, 'heute 1'));
@@ -731,7 +772,9 @@ function lauf(proto, zeig, nz) {
   }
   // ── (Z) Zufallswelten mit festem Startwert: die Schutzziele als Invarianten (im Kleinen) ──
   // Z1 = Schutzziel 1: kein Urteil ohne einen Wert, der eines tragen darf (zFaehig, unabhaengig gerechnet).
-  // Z2 = Schutzziel 2: „jeder Lichtwert“ und „von heute habe ich keinen Feuchtewert/Lichtwert.“ nur, wenn es ueber ALLE Geraete stimmt.
+  // Z2 = Schutzziel 2: „jeder Lichtwert“ und „von heute habe ich keinen Feuchtewert/Lichtwert.“ nur, wenn es ueber ALLE Geraete stimmt —
+  //      und (Q1) „ich habe keinen aktuellen Feuchtewert/Lichtwert.“ / „Ich habe keinen aktuellen Messwert mit Regel.“ nur, wenn kein
+  //      Geraet, das weder verloren noch pausiert ist, heute einen Wert hat, der juenger ist als drei seiner Meldeabstaende.
   // Z3 = Schutzziel 3: kein Befehl, kein „gerade“, kein „im Moment“ — und nichts Kaputtes im Satz.
   // Z4: keine Antwort nennt „heute HH:MM“ fuer eine Zeit, die mehr als die Toleranz nach jetzt liegt.
   {
@@ -748,6 +791,9 @@ function lauf(proto, zeig, nz) {
         if (/lag jeder Lichtwert unter deiner Untergrenze/.test(t) && zLichtGegen(J, w[2], w[3])) merk('z2', i, fr + ' (jeder Lichtwert)', o[fr], w);
         if (/von heute habe ich keinen Feuchtewert\./.test(t) && zHeuteDa(J, w[3], 'soil_moisture')) merk('z2', i, fr + ' (keinen Feuchtewert)', o[fr], w);
         if (/von heute habe ich keinen Lichtwert\./.test(t) && zHeuteDa(J, w[3], 'light')) merk('z2', i, fr + ' (keinen Lichtwert)', o[fr], w);
+        if (/ich habe keinen aktuellen Feuchtewert\./.test(t) && zAktuellDa(J, w[1], w[2], w[3], 'soil_moisture')) merk('z2', i, fr + ' (keinen aktuellen Feuchtewert)', o[fr], w);
+        if (/ich habe keinen aktuellen Lichtwert\./.test(t) && zAktuellDa(J, w[1], w[2], w[3], 'light')) merk('z2', i, fr + ' (keinen aktuellen Lichtwert)', o[fr], w);
+        if (/Ich habe keinen aktuellen Messwert mit Regel\./.test(t) && zAktuellDa(J, w[1], w[2], w[3], null)) merk('z2', i, fr + ' (keinen aktuellen Messwert mit Regel)', o[fr], w);
         if (/\bBitte\b|giess mich|[Ss]tell mich|\b[Gg]erade\b|[Ii]m Moment|undefined|NaN|\[object|\bnull\b/.test(t)) merk('z3', i, fr, o[fr], w);
         const re = /\(heute (\d\d):(\d\d)/g; let m;
         // (nicht in der Nacht einer Zeitumstellung: dort kommt dieselbe Uhrzeit zweimal vor bzw. gar nicht, und eine Uhrzeit sagt nicht, was frueher war)
@@ -758,7 +804,7 @@ function lauf(proto, zeig, nz) {
     if (zeig || process.argv[2] === 'zufall') Object.keys(bruch).forEach((k) => bruch[k].filter(Boolean).forEach((x) => console.log('   ' + k + ' · ' + x)));
     p('Z0 Zufallswelten (fester Startwert): keine Antwort wirft', !bruch.z0.length);
     p('Z1 Zufallswelten: KEIN Urteil („Nach deiner Regel …“, „… im Rahmen“, „von heute liegt …“, „jeder Lichtwert …“) ohne einen Wert von heute, dessen Zeit nicht nach jetzt liegt, an einem Geraet, das meldet (Schutzziel 1)', !bruch.z1.length);
-    p('Z2 Zufallswelten: „jeder Lichtwert“ und „von heute habe ich keinen Feuchtewert/Lichtwert.“ stehen nur da, wenn es ueber ALLE Geraete der Pflanze stimmt — unabhaengig nachgezaehlt (Schutzziel 2)', !bruch.z2.length);
+    p('Z2 Zufallswelten: „jeder Lichtwert“, „von heute habe ich keinen Feuchtewert/Lichtwert.“, „ich habe keinen aktuellen Feuchtewert/Lichtwert.“ und „Ich habe keinen aktuellen Messwert mit Regel.“ stehen nur da, wenn es ueber ALLE Geraete der Pflanze stimmt — unabhaengig nachgezaehlt (Schutzziel 2)', !bruch.z2.length);
     p('Z3 Zufallswelten: kein Befehl, kein „gerade“, kein „im Moment“, kein „NaN“ / „undefined“ / „null“ (Schutzziel 3)', !bruch.z3.length);
     p('Z4 Zufallswelten: keine Messzeile sagt „heute HH:MM“ fuer eine Zeit, die noch nicht war', !bruch.z4.length);
   }
@@ -890,17 +936,25 @@ const M_ = [
   ['Empfangs-Satz auch fuer Geraete von Hand', "if (b.g && b.g.cloud_id && _gsStimmeAlt(b)) fern = true;", "if (b.g && _gsStimmeAlt(b)) fern = true;", ['A14']],
   ['Kopfsatz im Stand: immer „Von heute habe ich keinen“ (auch bei verlorenem Geraet mit Wert von heute)', "        : rest2.every(function (b) { return b.zeit === 'datiert'; })\n        ? _gsSatz('Von heute habe ich keinen Messwert mit Regel.", "        : true\n        ? _gsSatz('Von heute habe ich keinen Messwert mit Regel.", ['A6d']],
   ['R3 Stand: „Von heute habe ich keinen Messwert mit Regel“, obwohl an einer Regel heute gemessen wurde (Stand vor R3)', "if (!heute.length) s.push(mitHeute ?", "if (!heute.length) s.push(false ?", ['W1c', 'W2', 'W8']],
-  ['R3 Stand: der ehrliche Kopfsatz auch fuer ein verlorenes Geraet mit Wert von heute (dort stimmt „keinen aktuellen … mit Regel“)', "return b.op && b.nHeute > 0 && (rest2.indexOf(b) < 0 || b.zeit === 'datiert'); });", "return b.op && b.nHeute > 0; });", ['A6d']],
-  ['R3 Stand: ein unbrauchbarer Wert von heute an der datierten Reihe selbst zaehlt nicht', "return b.op && b.nHeute > 0 && (rest2.indexOf(b) < 0 || b.zeit === 'datiert'); });", "return b.op && b.nHeute > 0 && rest2.indexOf(b) < 0; });", ['W1c']],
+  ['R3 Stand: der ehrliche Kopfsatz auch fuer ein verlorenes Geraet mit Wert von heute (dort stimmt „keinen aktuellen … mit Regel“)', "return b.op && b.nHeute > 0 && (rest2.indexOf(b) < 0 || _gsStimmeHeuteGemessen(b)); });", "return b.op && b.nHeute > 0; });", ['A6d', 'V4', 'V4b', 'V6']],
+  ['R3 Stand: ein unbrauchbarer Wert von heute an der Reihe selbst zaehlt nicht', "return b.op && b.nHeute > 0 && (rest2.indexOf(b) < 0 || _gsStimmeHeuteGemessen(b)); });", "return b.op && b.nHeute > 0 && rest2.indexOf(b) < 0; });", ['W1c', 'V1s', 'V3s']],
+  ['Q1 Stand: die Reihe selbst zaehlt nur, wenn ihr letzter brauchbarer Wert datiert ist (Stand vor Q1)', "(rest2.indexOf(b) < 0 || _gsStimmeHeuteGemessen(b)); });", "(rest2.indexOf(b) < 0 || b.zeit === 'datiert'); });", ['V1s', 'V1b', 'V3s', 'Z2']],
+  ['Q1 Schnellfrage: die Reihe selbst zaehlt nur, wenn ALLE alten Befunde datiert sind (Stand vor Q1)', "var mehr = so.length > 0 || alt.some(_gsStimmeHeuteGemessen);", "var mehr = so.length > 0 || (nurDat && alt.some(function (b) { return b.nHeute > 0; }));", ['V1', 'V1b', 'V1L', 'V2', 'V3', 'Z2']],
+  ['Q1: ein Wert von heute, den eine unmoegliche Zeit in derselben Reihe verdeckt, zaehlt nicht', "(b.zeit === 'datiert' || b.zeit === 'uhr' || (b.roh !== b.w", "(b.zeit === 'datiert' || (b.roh !== b.w", ['V1', 'V1s', 'V1b', 'V1L', 'Z2']],
+  ['Q1: ein unbrauchbarer Wert NACH dem letzten brauchbaren zaehlt nicht (Z2 sieht es erst in den 4000 Welten der Basis, nicht in den ersten 300)', " || (b.roh !== b.w && b.zeit !== 'verloren' && b.zeit !== 'pausiert'));", ");", ['V3', 'V3s']],
+  ['Q1: der gedeckte Kopfsatz auch an einem VERLORENEN Geraet', "(b.roh !== b.w && b.zeit !== 'verloren' && b.zeit !== 'pausiert')", "(b.roh !== b.w && b.zeit !== 'pausiert')", ['V4']],
+  ['Q1: der gedeckte Kopfsatz auch an einem PAUSIERTEN Geraet', "(b.roh !== b.w && b.zeit !== 'verloren' && b.zeit !== 'pausiert')", "(b.roh !== b.w && b.zeit !== 'verloren')", ['V4b']],
+  ['Q1: der gedeckte Kopfsatz auch, wenn der letzte Wert der Reihe selbst der brauchbare ist (stiller Sensor)', "(b.roh !== b.w && b.zeit !== 'verloren' && b.zeit !== 'pausiert')", "(b.zeit !== 'verloren' && b.zeit !== 'pausiert')", ['V6', 'C16']],
+  ['Q1: der gedeckte Kopfsatz auch ohne einen Wert von heute (bis jetzt)', "  return b.nHeute > 0 && (b.zeit === 'datiert'", "  return (b.zeit === 'datiert'", ['V5', 'W1b']],
   ['R3 Stand: „Einen neueren habe ich nicht“ trotz eines neueren Werts an einem anderen Geraet (Stand vor R3)', "s.push(_gsStimmeNachGiessenDa(B, gg[0].gegossen) ?", "s.push(false ?", ['W7', 'W7c']],
   ['R3: „mein letzter Feuchtewert ist von vor dem Giessen“ trotz eines neueren an einem anderen Geraet (Stand vor R3)', "s.push(_gsStimmeNachGiessenDa(R, geg[0].gegossen) ?", "s.push(false ?", ['W7', 'W7c']],
   ['R3: „nach dem Giessen“ uebergeht einen Wert ohne lesbare Zeit', "b.roh && !(_gsStimmeMs(b.roh.ts) < gegossen); });", "b.roh && _gsStimmeMs(b.roh.ts) >= gegossen; });", ['W7c']],
   ['R3: jede Messgroesse gilt als Feuchtewert nach dem Giessen', "return b.rolle === 'wasser' && b.roh && !(", "return b.roh && !(", ['W7d']],
   ['R3: gegossen — was heute sonst gemessen wurde, faellt weg', "zeilen(geg, 99); altSaetze(so); zeilen(so, 99); }", "zeilen(geg, 99); }", ['W7', 'W7b']],
-  ['R3: der Kopfsatz sagt „keinen Feuchtewert“ / „keinen Lichtwert“, obwohl heute einer da ist (Stand vor R3)', "var mehr = so.length > 0 || (nurDat && alt.some(function (b) { return b.nHeute > 0; }));", "var mehr = false;", ['W1', 'W1c', 'W2', 'W3', 'W5', 'W5b', 'Z2']],
-  ['R3: der ehrliche Kopfsatz nur bei datierten Werten (nicht bei „keinen aktuellen“)', "var mehr = so.length > 0 || (nurDat", "var mehr = (nurDat && so.length > 0) || (nurDat", ['W3', 'W5b']],
-  ['R3: ein unbrauchbarer Wert von heute an der datierten Reihe selbst zaehlt nicht', " || (nurDat && alt.some(function (b) { return b.nHeute > 0; }));", ";", ['W1c']],
-  ['R3: der ehrliche Kopfsatz immer (auch wenn heute nichts gemessen wurde)', "var mehr = so.length > 0 || (nurDat && alt.some(function (b) { return b.nHeute > 0; }));", "var mehr = true;", ['W1b', 'C16']],
+  ['R3: der Kopfsatz sagt „keinen Feuchtewert“ / „keinen Lichtwert“, obwohl heute einer da ist (Stand vor R3)', "var mehr = so.length > 0 || alt.some(_gsStimmeHeuteGemessen);", "var mehr = false;", ['W1', 'W1c', 'W2', 'W3', 'W5', 'W5b', 'V1', 'V2', 'V3', 'Z2']],
+  ['R3: der ehrliche Kopfsatz nur bei datierten Werten (nicht bei „keinen aktuellen“)', "var mehr = so.length > 0 || alt.some(_gsStimmeHeuteGemessen);", "var mehr = nurDat && (so.length > 0 || alt.some(_gsStimmeHeuteGemessen));", ['W3', 'W5b', 'V1', 'V2', 'V3']],
+  ['R3: ein unbrauchbarer Wert von heute an der Reihe selbst zaehlt nicht', " || alt.some(_gsStimmeHeuteGemessen);", ";", ['W1c', 'V1', 'V3']],
+  ['R3: der ehrliche Kopfsatz immer (auch wenn heute nichts gemessen wurde)', "var mehr = so.length > 0 || alt.some(_gsStimmeHeuteGemessen);", "var mehr = true;", ['W1b', 'C16', 'V4', 'V5', 'V6']],
   ['R3: alt — was heute sonst gemessen wurde, faellt weg (Stand vor R3)', "zeilen(aussenZuerst(alt), 99); zeilen(so, 99);", "zeilen(aussenZuerst(alt), 99);", ['W1', 'W2', 'W3', 'W5']],
   ['R3: „heute gemessen“ zaehlt auch die Werte von gestern und davor', "    if (_gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.nHeute++;", "    if (_gsStimmeBisJetzt(t, jetzt)) o.nHeute++;", ['W1b']],
   ['R4: „heute gemessen“ zaehlt auch einen Wert mit Zeit spaeter am selben Tag', "    if (_gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.nHeute++;", "    if (_gsKalTag(new Date(t)) === heute) o.nHeute++;", ['Y5']],

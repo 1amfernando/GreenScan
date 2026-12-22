@@ -44366,6 +44366,19 @@ function _gsStimmeTagGegen(R) {
 function _gsStimmeNachGiessenDa(liste, gegossen) {
   return liste.some(function (b) { return b.rolle === 'wasser' && b.roh && !(_gsStimmeMs(b.roh.ts) < gegossen); });
 }
+// Q1 · Hat DIESE Reihe heute (bis jetzt) etwas gemessen, das ein Kopfsatz mit „keinen“ nicht verschweigen darf? Die EINE
+// Frage fuer die Schnellfrage („ich habe keinen aktuellen Feuchtewert.“ / „von heute habe ich keinen …“) und fuer den Stand
+// („Ich habe keinen aktuellen Messwert mit Regel.“ / „Von heute habe ich keinen …“). Ja, wenn die Reihe einen Wert von heute hat und
+//   · ihr letzter brauchbarer Wert nur nicht von heute ist („datiert“: der von heute ist dann ein unbrauchbarer), oder
+//   · sie eine Zeit traegt, die nicht stimmen kann („uhr“: nach jetzt oder nicht lesbar — der Wert von heute steht davor und
+//     wird von ihr verdeckt; ein Urteil gibt es aus so einer Reihe trotzdem nie, Schutzziel 1), oder
+//   · ihr letzter Wert ein ANDERER ist als ihr letzter brauchbarer (nach dem brauchbaren kam noch etwas Unbrauchbares) und das
+//     Geraet weder verloren noch pausiert ist (bei einem verlorenen oder pausierten ist nichts „aktuell“: Fall A6d).
+// Dann sagt der Kopfsatz „…, den ich an einer Regel messen kann“ — das stimmt immer, wenn kein Urteil dasteht. Was bleibt:
+// ein Wert von heute an einem verlorenen, pausierten oder stillen Geraet, der selbst der letzte der Reihe ist („keinen aktuellen“).
+function _gsStimmeHeuteGemessen(b) {
+  return b.nHeute > 0 && (b.zeit === 'datiert' || b.zeit === 'uhr' || (b.roh !== b.w && b.zeit !== 'verloren' && b.zeit !== 'pausiert'));
+}
 // Wie viele MESSWERTE stehen hinter einer Liste von Befunden? Zwei Regeln an einer Reihe sind zwei Befunde, aber ein Wert.
 function _gsStimmeWerteZahl(liste) {
   var da = [];
@@ -44476,8 +44489,9 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
                                                          : _gsSatz('Das weiss ich nicht: mein letzter Feuchtewert ist von vor dem Giessen (gegossen: {1}).', wg));
         zeilen(geg, 99); altSaetze(so); zeilen(so, 99); }
       else if (alt.length) { kern = 'alt'; so = sonst(alt); var nurDat = alt.every(function (b) { return b.zeit === 'datiert'; });
-        // „mehr“: heute wurde doch etwas gemessen — an einem anderen Befund der Rolle, oder (bei lauter datierten) an der Reihe selbst, nur nichts Brauchbares
-        var mehr = so.length > 0 || (nurDat && alt.some(function (b) { return b.nHeute > 0; }));
+        // „mehr“: heute wurde doch etwas gemessen — an einem anderen Befund der Rolle, oder an der Reihe selbst, nur nichts, was
+        // ein Urteil traegt (_gsStimmeHeuteGemessen: unbrauchbar, oder von einer Zeit verdeckt, die nicht stimmen kann)
+        var mehr = so.length > 0 || alt.some(_gsStimmeHeuteGemessen);
         s.push(frage === 'wasser' ? (mehr ? (nurDat ? _gsSatz('Das weiss ich nicht: von heute habe ich keinen Feuchtewert, den ich an einer Regel messen kann.') : _gsSatz('Das weiss ich nicht: ich habe keinen aktuellen Feuchtewert, den ich an einer Regel messen kann.'))
                                           : (nurDat ? _gsSatz('Das weiss ich nicht: von heute habe ich keinen Feuchtewert.') : _gsSatz('Das weiss ich nicht: ich habe keinen aktuellen Feuchtewert.')))
                                   : (mehr ? (nurDat ? _gsSatz('Das weiss ich nicht: von heute habe ich keinen Lichtwert, den ich an einer Regel messen kann.') : _gsSatz('Das weiss ich nicht: ich habe keinen aktuellen Lichtwert, den ich an einer Regel messen kann.'))
@@ -44519,8 +44533,10 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
     if (rest2.length) {
       // R3 · „Von heute habe ich keinen Messwert mit Regel“ stimmt nicht, wenn an einer Regel heute doch gemessen wurde und der
       // Wert nur kein Urteil traegt (vor dem Giessen gemessen, Grenze nicht lesbar, ausserhalb des Messbereichs): dann sagt der Satz das.
-      // (Ein Wert von heute an einem verlorenen oder stillen Geraet steht selbst in rest2 — dort stimmt „keinen aktuellen … mit Regel“.)
-      var mitHeute = B.some(function (b) { return b.op && b.nHeute > 0 && (rest2.indexOf(b) < 0 || b.zeit === 'datiert'); });
+      // Fuer einen Befund, der selbst in rest2 steht, gilt dieselbe Frage wie in der Schnellfrage (_gsStimmeHeuteGemessen): ein Wert
+      // von heute, den eine unmoegliche Zeit verdeckt oder nach dem noch ein unbrauchbarer kam, ist ein Wert — „keinen aktuellen
+      // Messwert mit Regel“ bleibt fuer den Wert, der selbst der letzte ist, an einem verlorenen, pausierten oder stillen Geraet.
+      var mitHeute = B.some(function (b) { return b.op && b.nHeute > 0 && (rest2.indexOf(b) < 0 || _gsStimmeHeuteGemessen(b)); });
       if (!heute.length) s.push(mitHeute ? _gsSatz('Ich habe keinen aktuellen Messwert, den ich an einer Regel messen kann. Wie es mir jetzt geht, weiss ich nicht.')
         : rest2.every(function (b) { return b.zeit === 'datiert'; })
         ? _gsSatz('Von heute habe ich keinen Messwert mit Regel. Wie es mir jetzt geht, weiss ich nicht.')
