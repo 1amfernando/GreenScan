@@ -44038,7 +44038,7 @@ async function savePlant(){
 // keine Aussage ist staerker als die Regel, die sie traegt. Keine KI, keine Schaetzung — was sich nicht rechnen
 // laesst, sagt sie (kein Wert, nicht lesbar, Regel wartet, ohne Regel).
 // Liest nur (fremde Zone, nichts davon aendern): gsRegelnPruefen, gsRegeln, gsMesswerte, _gsPflanzeGeraete, _gsMetric,
-// _gsMetricLabel, _gsMwFmt, gsGetDueTasks, _gsKalTag, gsHeuteTag, _gsKalZeit, gsLocale, _gsNachschlag, _gsSatz,
+// _gsMetricLabel, _gsMwFmt, gsGetDueTasks, _gsKalTag, gsHeuteTag, _gsKalZeit, _gsDayKey, gsLocale, _gsNachschlag, _gsSatz,
 // window._gsEintragZeit — und ruft gsGeraeteCloudAbgleich (nur aufrufen).
 //
 // DIE ALTERS-REGEL (eine Rechnung: gsPflanzenStimmeBefunde). Ein Wert traegt ein Urteil („von heute … liegt …“,
@@ -44054,7 +44054,8 @@ async function savePlant(){
 // Ein einzelner dunkler Lichtwert ist kein Lichtmangel (_gsStimmeLichtTag: Hoch der letzten 24 Stunden).
 //
 // DER DIALOG. Die Pflanze spricht nur, wenn das Fenster GEOEFFNET wird (kein Hintergrundlauf, keine Benachrichtigung),
-// und schreibt dann nur, wenn ihr Stand ein anderer TEXT ist als ihr letzter Stand. Haengt ein GEKOPPELTES Geraet an
+// und schreibt dann nur, wenn ihr Stand ein anderer TEXT ist als ihr letzter Stand (oder derselbe mit „heute“ an einem
+// anderen Tag). Haengt ein GEKOPPELTES Geraet an
 // ihr, holt die App beim Oeffnen neue Werte (_gsStimmeNachholen → gsGeraeteCloudAbgleich) und sagt bis dahin „noch
 // nicht abgeholt“ statt „der Sensor schweigt“; kommt etwas, wird der eben geschriebene Stand ersetzt. Unter jeder
 // Blase steht, wann sie gesagt wurde. Der Verlauf liegt nur auf dem Geraet (GS_USER_KEYS, in keinem Blob und keinem
@@ -44282,6 +44283,13 @@ function _gsStimmeAltSatz(b) {
     default: return '';
   }
 }
+// Traegt die Antwort eine RELATIVE Zeitangabe („heute 08:00“, „gestern 23:50“, „von heute“)? Dann gilt ihr Text nur an
+// dem Tag, an dem er gesagt wurde. Gerechnet an den Befunden (Messwert, Rohwert, Giessen), nicht am Wortlaut — der ist uebersetzt.
+function _gsStimmeRelativ(befunde) {
+  return befunde.some(function (b) {
+    return [b.w && b.w.ts, b.roh && b.roh.ts, b.gegossen, b.nachGiessen].some(function (t) { if (t == null) return false; var st = _gsStimmeZeitstufe(t); return st === 'heute' || st === 'gestern'; });
+  });
+}
 // Die Antwort: eine Liste ganzer Saetze. frage: wie · wasser · licht
 function gsPflanzenStimmeAntwort(p, frage) {
   var L = gsPflanzenStimmeBefunde(p), s = [], B = L.befunde;
@@ -44291,7 +44299,7 @@ function gsPflanzenStimmeAntwort(p, frage) {
     if (fern && typeof navigator !== 'undefined' && navigator.onLine === false) s.push(_gsSatz('Ohne Empfang kommen hier keine neuen Messwerte an.')); };
   // Was ausserhalb lag, steht in einer Liste alter Werte zuerst.
   var aussenZuerst = function (liste) { return liste.filter(function (b) { return b.art === 'aussen' || b.art === 'wartet'; }).concat(liste.filter(function (b) { return b.art !== 'aussen' && b.art !== 'wartet'; })); };
-  var fertig = function (kern) { if (!s.length) s.push(_gsSatz('Dazu kann ich nichts sagen.')); return { saetze: s, lage: L, kern: kern }; };
+  var fertig = function (kern) { if (!s.length) s.push(_gsSatz('Dazu kann ich nichts sagen.')); return { saetze: s, lage: L, kern: kern, relativ: _gsStimmeRelativ(B) }; };
   if (!L.geraete) {
     s.push(frage === 'wasser' ? _gsSatz('Das kann ich nicht sagen: meine Erde wird nicht gemessen.') : frage === 'licht' ? _gsSatz('Das kann ich nicht sagen: mein Licht wird nicht gemessen.') : _gsSatz('Ich habe keinen Sensor und keine Messung von Hand. Wie es mir geht, kann ich nicht sagen.'));
     return fertig('kein_geraet');
@@ -44387,14 +44395,16 @@ function gsPflanzenStimmeAntwort(p, frage) {
   return fertig(kernW || 'offen');
 }
 // Der Stand beim Oeffnen: der Text der Antwort auf „Wie geht es dir?“ — eine Zeile je Satz. Angehaengt wird nur, wenn er ein
-// anderer ist als der des letzten Stands (neuer Wert, anderer Tag, andere Lage, andere Sprache). `ersetze` ist der Stand, den
+// anderer ist als der des letzten Stands (neuer Wert, andere Lage, andere Sprache) — oder derselbe Text an einem ANDEREN
+// Kalendertag (Ortszeit, _gsDayKey), sobald er eine relative Zeitangabe traegt: „heute 08:00“ von gestern ist nicht der Stand
+// von heute. Ein Stand ohne Zeitangabe („kein Sensor“, ein Wert mit Datum) wiederholt sich nicht taeglich. `ersetze` ist der Stand, den
 // DIESES Oeffnen eben geschrieben hat: kommt gleich darauf der Abgleich mit neuen Werten, wird er ueberschrieben statt verdoppelt —
 // aber nur, solange er der letzte Eintrag ist (keine Frage dazwischen). Rein: schreibt nicht in den Speicher.
 // Rueckgabe: der neue bzw. ueberschriebene Eintrag, oder null (nichts geaendert).
 function _gsStimmeStandAnhaengen(liste, antwort, jetztIso, ersetze) {
   var text = antwort.saetze.join('\n'), letzter = null;
   liste.forEach(function (e) { if (e && e.von === 'pflanze' && e.art === 'stand') letzter = e; });
-  if (letzter && letzter.text === text) return null;
+  if (letzter && letzter.text === text && !(antwort.relativ && _gsDayKey(new Date(letzter.ts)) !== _gsDayKey(new Date(jetztIso)))) return null;
   if (ersetze && liste.length && liste[liste.length - 1] === ersetze && ersetze.art === 'stand') { ersetze.ts = jetztIso; ersetze.z = antwort.kern; ersetze.text = text; return ersetze; }
   var e = { ts: jetztIso, von: 'pflanze', art: 'stand', z: antwort.kern, text: text };
   liste.push(e);

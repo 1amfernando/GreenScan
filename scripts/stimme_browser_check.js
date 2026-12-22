@@ -233,6 +233,32 @@ const pruefe = (bedingung, name, warum) => (bedingung ? ok(name) : nein(name, wa
   pruefe(alt2.length === 3, 'zwei Tage später, derselbe Text (das Datum steht absolut da): keine neue Blase', 'Blasen ' + alt2.length + ', letzte: ' + String(alt2[alt2.length - 1]).slice(0, 120));
   await p.clock.setFixedTime(new Date(HEUTE_MS));
 
+  // Fall 6b (S3): der zweite Tag mit GLEICHEM Messbild. Handmessung vier Stunden vor dem Oeffnen, 10 %; am naechsten
+  // Tag dieselbe Messung zur selben Uhrzeit. Der Text ist derselbe („heute HH:MM“) — aber er ist der Stand von HEUTE,
+  // also steht eine zweite Blase mit dem Datum von heute da. Am selben Tag wiederholt sie sich nicht.
+  const s3a = await p.evaluate(() => {
+    const S = window.__st, pf = S.pflanze('mp_stimme_s3', 'Probe-Salbei');
+    const g = gsGeraetAnlegen({ kind: 'manual', name: 'Test-Tag', plant_id: pf.id });
+    gsRegelAnlegen({ geraet_id: g.id, metric: 'soil_moisture', op: 'below', threshold: 20 });
+    gsMesswertEintragen(g.id, 'soil_moisture', 10, S.vor(240));
+    gsPflanzenStimmeOeffnen(pf.id); const erst = S.blasen(); S.zu();
+    gsPflanzenStimmeOeffnen(pf.id); const zweit = S.blasen().length; S.zu();
+    return { gid: g.id, erst, zweit };
+  });
+  await p.clock.setFixedTime(new Date(HEUTE_MS + 864e5));
+  const s3b = await p.evaluate((gid) => {
+    const S = window.__st;
+    gsMesswertEintragen(gid, 'soil_moisture', 10, S.vor(240));
+    gsPflanzenStimmeOeffnen('mp_stimme_s3'); const b = S.blasen(), zeiten = [...document.querySelectorAll('#stimme-verlauf .gs-stimme-zeit')].map((z) => z.innerText.trim()); S.zu();
+    gsPflanzenStimmeOeffnen('mp_stimme_s3'); const nochmal = S.blasen().length; S.zu();
+    const ohneZeit = (t) => String(t).split('\n').slice(0, -1).join('\n');
+    return { b, zeiten, nochmal, werte: gsMesswerte(gid, 'soil_moisture').length, gleicherText: b.length === 2 && ohneZeit(b[0]) === ohneZeit(b[1]), gespeichert: S.speicher('mp_stimme_s3').length };
+  }, s3a.gid);
+  pruefe(s3a.erst.length === 1 && s3a.zweit === 1 && /Bodenfeuchte: 10 % – unter deiner Untergrenze von 20 % \(heute \d\d:\d\d, von Hand/.test(s3a.erst[0]) && s3b.werte === 2, 'S3 · der Fall stellt die Lage her (Tag 1: eine Blase mit „heute HH:MM“, am selben Tag keine zweite; Tag 2: ein zweiter Messwert)', JSON.stringify({ erst: s3a.erst.length, zweit: s3a.zweit, werte: s3b.werte }) + ' · ' + String(s3a.erst[0]).slice(0, 120));
+  pruefe(s3b.b.length === 2 && s3b.gleicherText && s3b.zeiten.length === 2 && s3b.zeiten[0] !== s3b.zeiten[1] && s3b.gespeichert === 2, 'S3 · zweiter Tag, gleiches Messbild: derselbe Text, aber eine NEUE Blase mit dem Datum von heute (der Stand von gestern ist nicht der von heute)', 'Blasen ' + s3b.b.length + ', gleicher Text ' + s3b.gleicherText + ', Zeiten ' + JSON.stringify(s3b.zeiten) + ', gespeichert ' + s3b.gespeichert);
+  pruefe(s3b.nochmal === 2, 'S3 · am zweiten Tag wiederholt sie sich nicht noch einmal', 'Blasen ' + s3b.nochmal);
+  await p.clock.setFixedTime(new Date(HEUTE_MS));
+
   // D7: ein feindlicher GERAETEname steht als Text da und fuehrt keinen Code aus
   const d7 = await p.evaluate(async () => {
     const S = window.__st, pf = S.pflanze('mp_stimme_d7', 'Probe-Efeu');

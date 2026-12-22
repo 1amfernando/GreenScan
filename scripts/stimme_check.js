@@ -2,7 +2,7 @@
 // Liest die ECHTEN Funktionen aus index.html (kein Nachbau) und fuehrt sie aus. Fuenf Teile:
 //   1 · die Befunde und Antworten mit gestellten Geraeten, Regeln, Messwerten und gestellter Uhr. Echt laufen
 //       gsRegelnPruefen, _gsPflanzeGeraete, _gsSatz, _gsMwFmt, _gsKalTag, gsHeuteTag, _gsKalZeit, _gsKalDatumKurz,
-//       getDaysUntilDue, _gsTaskDays, _gsNachschlag, gsLocale, _gsMetricLabel, window._gsEintragZeit, der Katalog
+//       getDaysUntilDue, _gsTaskDays, _gsNachschlag, gsLocale, _gsMetricLabel, _gsDayKey, window._gsEintragZeit, der Katalog
 //       (GS_METRIC_KATALOG_START) — und JEDE Funktion der Stimme (gsStimme*, _gsStimme*, gsPflanzenStimme*; sie werden
 //       aus dem Quelltext GEFUNDEN, nicht aufgezaehlt). Gestellt sind nur gsGeraete, gsRegeln, gsMesswerte,
 //       gsGetDueTasks, navigator.onLine und die Uhr. Kuerzel: A = Alter (T1–T4, Abruf) · B = was fehlt (ohne Regel,
@@ -41,7 +41,7 @@ function pruefe(name, ist, soll) {
 }
 
 // ── Die Welt: echte Funktionen der App, gestellte Speicher-Leser und Uhr ─────────────────────────────────────
-const ECHT_NAMEN = ['gsRegelnPruefen', '_gsPflanzeGeraete', '_gsSatz', '_gsMwFmt', '_gsKalTag', 'gsHeuteTag', '_gsKalZeit', '_gsKalDatumKurz', 'getDaysUntilDue', '_gsTaskDays', '_gsNachschlag', 'gsLocale', '_gsMetricLabel'];
+const ECHT_NAMEN = ['gsRegelnPruefen', '_gsPflanzeGeraete', '_gsSatz', '_gsMwFmt', '_gsKalTag', 'gsHeuteTag', '_gsKalZeit', '_gsKalDatumKurz', 'getDaysUntilDue', '_gsTaskDays', '_gsNachschlag', 'gsLocale', '_gsMetricLabel', '_gsDayKey'];
 const echt = ECHT_NAMEN.map(ausziehen).join('\n');
 const kStart = html.indexOf('var GS_METRIC_KATALOG_START = [');
 const KATALOG = new Function(html.slice(kStart, html.indexOf('];', kStart) + 2) + '\nreturn GS_METRIC_KATALOG_START;')();
@@ -340,6 +340,36 @@ function lauf(proto, zeig) {
     } catch (e) { ok = false; }
     p('S1 Stand: gleiche Lage → EINE Blase, auch nach einer Schnellfrage; anderer Text → eine neue; der Abgleich gleich nach dem Oeffnen ueberschreibt statt zu verdoppeln', ok);
   }
+  {
+    // S2 · der zweite Tag mit GLEICHEM Messbild: derselbe Text mit „heute“ ist an einem anderen Kalendertag ein neuer Stand.
+    // Jeder Tag hat seine eigene Welt (eigene Uhr); die Liste reist mit, wie im Speicher.
+    const T1 = new Date('2026-12-21T12:00:00+01:00').getTime(), T1b = new Date('2026-12-21T23:50:00+01:00').getTime(), T2a = new Date('2026-12-22T00:10:00+01:00').getTime(), T2 = MITTAG, T3 = new Date('2026-12-23T12:00:00+01:00').getTime();
+    const mess = (tag) => ({ geraet_id: 'g1', metric: 'soil_moisture', wert: 10, ts: new Date('2026-12-' + tag + 'T08:00:00+01:00').toISOString(), quality: 2 });
+    const stand = (liste, zeit, p0, ger, reg, wer) => { Z.JETZT = zeit; const W = welt(proto + '\nW.stand = _gsStimmeStandAnhaengen;', p0, ger, reg, wer); const a = W.antwort(p0, 'wie'); return { e: W.stand(liste, a, new Date(zeit).toISOString()), a: a }; };
+    let ok = false, okKein = false, okDatiert = false, okNacht = false;
+    try {
+      const pl = P(), reg = [R({ metric: 'soil_moisture', threshold: 20 })], v = [];
+      const s1 = stand(v, T1, pl, [G()], reg, [mess('21')]), s1b = stand(v, T1 + 3600000, pl, [G()], reg, [mess('21')]);
+      const s2 = stand(v, T2, pl, [G()], reg, [mess('21'), mess('22')]), s2b = stand(v, T2 + 3600000, pl, [G()], reg, [mess('21'), mess('22')]);
+      ok = !!s1.e && s1b.e === null && !!s2.e && s2.e !== s1.e && s2b.e === null && v.length === 2 && v[0].text === v[1].text && /heute 08:00/.test(v[1].text) && s1.a.relativ === true && v[1].ts === new Date(T2).toISOString();
+      // ohne Zeitangabe („kein Sensor“): auch am naechsten Tag KEINE zweite Blase
+      const vk = [], k1 = stand(vk, T1, pl, [], [], []), k2 = stand(vk, T2, pl, [], [], []);
+      okKein = !!k1.e && k2.e === null && vk.length === 1 && k1.a.relativ === false;
+      // ein Wert mit DATUM (drei Tage alt): der Text bleibt an den Folgetagen wahr → keine neue Blase
+      const vd = [], alt = [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 55, ts: new Date('2026-12-19T08:00:00+01:00').toISOString(), quality: 2 }];
+      const d1 = stand(vd, T2, pl, [G()], reg, alt), d2 = stand(vd, T3, pl, [G()], reg, alt);
+      okDatiert = !!d1.e && d2.e === null && vd.length === 1 && d1.a.relativ === false && /19\.12\.2026/.test(vd[0].text);
+      // der Tag ist der KALENDERTAG in Ortszeit: 23:50 und 00:10 (Europe/Zurich) sind zwei Tage, in UTC derselbe (22:50 / 23:10)
+      const vn = [], n1 = stand(vn, T1b, pl, [], [], []);
+      Z.JETZT = T2a; const Wn = welt(proto + '\nW.stand = _gsStimmeStandAnhaengen;', pl, [], [], []);
+      const gleicherText = { saetze: vn[0].text.split('\n'), kern: 'x', relativ: true }, n2 = Wn.stand(vn, gleicherText, new Date(T2a).toISOString());
+      okNacht = !!n1.e && !!n2 && vn.length === 2;
+    } catch (e) { ok = false; }
+    p('S2 zweiter Tag, gleiches Messbild (Handmessung 08:00, 10 %, an zwei Tagen): der Text ist derselbe, aber an Tag 2 steht EIN NEUER Stand von heute da — am selben Tag keiner', ok);
+    p('S2b ein Stand ohne Zeitangabe („kein Sensor“) wiederholt sich am naechsten Tag nicht', okKein);
+    p('S2c ein Stand mit DATIERTEM Wert (drei Tage alt, „am 19.12.2026“) wiederholt sich am naechsten Tag nicht', okDatiert);
+    p('S2d der Tag ist der Kalendertag in ORTSZEIT (23:50 → 00:10 in Europe/Zurich ist ein anderer Tag, in UTC derselbe)', okNacht);
+  }
   // ── (E) Querschnitt ueber ALLE Faelle ──
   const alleSaetze = [].concat(...alle.map((o) => [].concat(o.wie.s, o.wasser.s, o.licht.s)));
   p('E1 kein Befehl in irgendeinem Satz', !alleSaetze.some((s) => /\bBitte\b|giess mich|[Ss]tell mich|Lass die|abtrocknen/.test(s)));
@@ -480,7 +510,11 @@ const M_ = [
   ['Quelle fehlt in der Zeile (Geraet von Hand ohne Namen)', "_gsSatz('von Hand, „{1}“', (g && g.name) || '?')", "_gsSatz('von Hand gemessen')", ['A2', 'E2b']],
   ['die Rolle Wasser steht nicht mehr in der Tabelle', "var GS_STIMME_GROESSEN = { soil_moisture: { rolle: 'wasser' }, light: { rolle: 'licht' } };", "var GS_STIMME_GROESSEN = { light: { rolle: 'licht' } };", ['A2', 'D1']],
   ['eine Rolle aus dem Katalog zaehlt nicht', "  if (k && typeof k.rolle === 'string') return k.rolle;\n", "", ['D13']],
-  ['Stand: jede Oeffnung schreibt', "if (letzter && letzter.text === text) return null;", "", ['S1']],
+  ['Stand: jede Oeffnung schreibt', "if (letzter && letzter.text === text && !(antwort.relativ && _gsDayKey(new Date(letzter.ts)) !== _gsDayKey(new Date(jetztIso)))) return null;", "", ['S1', 'S2']],
+  ['Stand: derselbe Text mit „heute“ gilt auch am naechsten Tag (Stand vor S3)', " && !(antwort.relativ && _gsDayKey(new Date(letzter.ts)) !== _gsDayKey(new Date(jetztIso)))) return null;", ") return null;", ['S2']],
+  ['Stand: JEDER gleiche Text wiederholt sich am naechsten Tag (auch „kein Sensor“ und ein datierter Wert)', "!(antwort.relativ && _gsDayKey(", "!(_gsDayKey(", ['S2b', 'S2c']],
+  ['Stand: relativ wird nie erkannt', "return st === 'heute' || st === 'gestern'; });\n  });", "return false; });\n  });", ['S2']],
+  ['Stand: der Tag wird in UTC verglichen (toISOString) statt in Ortszeit', "_gsDayKey(new Date(letzter.ts)) !== _gsDayKey(new Date(jetztIso))", "new Date(letzter.ts).toISOString().slice(0, 10) !== new Date(jetztIso).toISOString().slice(0, 10)", ['S2d']],
   ['Stand: der Abgleich verdoppelt statt zu ueberschreiben', "if (ersetze && liste.length && liste[liste.length - 1] === ersetze && ersetze.art === 'stand') {", "if (false) {", ['S1']],
   ['Stand: ueberschrieben wird auch nach einer Frage dazwischen', "if (ersetze && liste.length && liste[liste.length - 1] === ersetze && ersetze.art === 'stand') {", "if (ersetze) {", ['S1']],
   ['Stand: verglichen wird mit der letzten Nachricht der Pflanze, nicht mit dem letzten Stand', "if (e && e.von === 'pflanze' && e.art === 'stand') letzter = e;", "if (e && e.von === 'pflanze') letzter = e;", ['S1']],
