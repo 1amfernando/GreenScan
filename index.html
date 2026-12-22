@@ -44055,6 +44055,24 @@ async function savePlant(){
 // Ein einzelner dunkler Lichtwert ist kein Lichtmangel (_gsStimmeLichtTag: Hoch der letzten 24 Stunden; ein Urteil ueber
 // den Tag braucht eine lueckenlose Reihe mit mindestens GS_STIMME_TAG_WERTE_MIN Werten ueber mindestens GS_STIMME_TAG_SPANNE_MS).
 //
+// DAS SCHUTZZIEL (zweite Gegenpruefung, 22.12.2026 — in dieser Rangfolge, daran wird jede Abwaegung gemessen):
+//   1 kein URTEIL ohne einen Wert von HEUTE, dessen Zeit nicht nach jetzt liegt (Toleranz GS_STIMME_ZUKUNFT_MS), an einem
+//     Geraet, das weder verloren noch pausiert ist;
+//   2 kein Satz ueber ALLE oder KEINE Messwerte („jeder Lichtwert“, „Alle Messwerte von heute“, „keinen Feuchtewert“,
+//     „mein letzter“, „Einen neueren habe ich nicht“), den nicht ALLE Geraete der Pflanze mit dieser Messgroesse tragen;
+//   3 kein Befehl, kein „gerade“, kein „im Moment“.
+// Was sich nicht entscheiden laesst, sagt WENIGER (eine datierte Zeile ohne Urteil). stimme_check haelt 1–3 als Invarianten
+// ueber Zufallswelten mit festem Startwert fest (Z1–Z4), unabhaengig von dieser Rechnung nachgezaehlt.
+// BENANNTE GRENZEN (so gewollt oder offen, nicht uebersehen):
+//   · Eine Schnellfrage MIT Urteil nennt nur, was von heute ein Urteil traegt; den alten Wert eines zweiten Geraets nennt
+//     der Stand, nicht sie (Frage an Fernando, Brett 2026-12-22-887c9731).
+//   · Sechs Stunden Spanne koennen sechs Nachtstunden sein: der Satz nennt Zahl und Uhrzeit, nicht „der Tag war dunkel“.
+//   · „jeder“ / „alle“ zaehlen BRAUCHBARE Werte (quality 2), „keinen“ zaehlt jeden Wert von heute.
+//   · gsMesswerte und gsRegelnPruefen ordnen Zeiten als Text, die Stimme als Zeit. Lesen beide verschiedene Werte
+//     (gemischte Schreibweisen, nur ueber Backup oder Fremddaten), heisst es „laesst sich nicht pruefen“.
+//   · Ein Wert mit unmoeglicher Zeit an einer Reihe OHNE Regel steht im Stand, nicht in der Schnellfrage.
+//   · Die Toleranz von fuenf Minuten laesst „heute 12:04“ um 12:00 zu (eine Uhr, die leicht vorgeht).
+//
 // DER DIALOG. Die Pflanze spricht nur, wenn das Fenster GEOEFFNET wird (kein Hintergrundlauf, keine Benachrichtigung),
 // und schreibt dann nur, wenn ihr Stand ein anderer TEXT ist als ihr letzter Stand (oder derselbe mit „heute“ an einem
 // anderen Tag). Haengt ein GEKOPPELTES Geraet an
