@@ -7,7 +7,9 @@
 //       aus dem Quelltext GEFUNDEN, nicht aufgezaehlt). Gestellt sind nur gsGeraete, gsRegeln, gsMesswerte,
 //       gsGetDueTasks (jede aktive Aufgabenart, drei Tage weit, wie die echte), navigator.onLine und die Uhr. Kuerzel: A = Alter (T1–T4, Abruf) · B = was fehlt (ohne Regel,
 //       wartet, unplausibel, unlesbar) · C = Licht und Obergrenze · D = Ton, Quelle, Rundung, Plan · S = Stand ·
-//       U = Regelpruefung und Wert widersprechen sich · E = Querschnitt ueber ALLE Faelle (kein Befehl, kein „gerade“,
+//       U = Regelpruefung und Wert widersprechen sich · W = „keinen …“ / „mein letzter …“ ueber zwei Geraete · V = „keinen
+//       aktuellen …“, wenn ein Geraet, das meldet, heute gemessen hat · K = brauchbare Werte, die keine Zahl sind ·
+//       Y = Zeit spaeter am selben Tag am Tagesgang · E = Querschnitt ueber ALLE Faelle (kein Befehl, kein „gerade“,
 //       jede Messzeile mit Zeit und Quelle, nichts wirft, kein „NaN“).
 //   2 · jede Vorlage der Rechnung wird in mindestens einem Fall GESAGT (ein Satz ohne Fall ist ungeprueft).
 //   3 · fuenf Sprachen: jeder gesagte Satz und jede Vorlage steht im Uebersetzer-Sammler (die echte
@@ -22,8 +24,13 @@
 //       der zweiten Runde (Fundstellen nachgezogen, erneut gefahren): 41 rot, 3 gruen — die drei ersten benannten, im
 //       Differenzlauf ohne Unterschied. Zwoelf eigene dazu: sieben rot, zwei gruen MIT Unterschied im Differenzlauf
 //       (jetzt mit Fall: Y4, Y5), drei ohne (zwei benannt; die dritte verschiebt eine Grenze um eine Millisekunde).
+//       Dritte Runde (22.12.2026), eine dritte Liste mit 73 Mutationen: zuerst 17 gruen — zwoelf davon nicht gleichwertig
+//       (jetzt mit Fall: W7e, C21i, C21j, C21k, C21m, C21d2, E9c, A8h, A9j, W1s, W1d, W7f, W9b). Erneut gefahren: 68 rot, 5 gruen — zwei
+//       benannte und drei, die im Differenzlauf der Pruefung (15'000 Welten) keine Antwort aenderten und NICHT benannt sind:
+//       _gsStimmeMs ohne Leertext-Pruefung, eine Zahl ohne isFinite, das Alter ueber new Date.
 //   Z · Zufallswelten mit FESTEM Startwert (4711): die Schutzziele als Invarianten — kein Urteil ohne einen Wert, der
-//       eines tragen darf (unabhaengig gerechnet), kein Befehl, keine Uhrzeit von heute nach jetzt.
+//       eines tragen darf (unabhaengig gerechnet), „jeder“ / „keinen“ / „keinen aktuellen“ ueber alle Geraete nachgezaehlt,
+//       kein Befehl, keine Uhrzeit von heute nach jetzt.
 //   node scripts/stimme_check.js gleich 20000 → der Differenzlauf der benannt Gleichwertigen mit mehr Welten
 // Die Zeitzone ist gestellt (Europe/Zurich): die Stimme rechnet Kalendertage in Ortszeit.
 //   node scripts/stimme_check.js           → urteilt (Exit 1 bei Rot)

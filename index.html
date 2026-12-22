@@ -44059,19 +44059,32 @@ async function savePlant(){
 //   1 kein URTEIL ohne einen Wert von HEUTE, dessen Zeit nicht nach jetzt liegt (Toleranz GS_STIMME_ZUKUNFT_MS), an einem
 //     Geraet, das weder verloren noch pausiert ist;
 //   2 kein Satz ueber ALLE oder KEINE Messwerte („jeder Lichtwert“, „Alle Messwerte von heute“, „keinen Feuchtewert“,
-//     „mein letzter“, „Einen neueren habe ich nicht“), den nicht ALLE Geraete der Pflanze mit dieser Messgroesse tragen;
+//     „keinen aktuellen Feuchtewert/Lichtwert“, „keinen aktuellen Messwert mit Regel“, „mein letzter“, „Einen neueren habe
+//     ich nicht“), den nicht ALLE Geraete der Pflanze mit dieser Messgroesse tragen;
 //   3 kein Befehl, kein „gerade“, kein „im Moment“.
 // Was sich nicht entscheiden laesst, sagt WENIGER (eine datierte Zeile ohne Urteil). stimme_check haelt 1–3 als Invarianten
 // ueber Zufallswelten mit festem Startwert fest (Z1–Z4), unabhaengig von dieser Rechnung nachgezaehlt.
+// Dritte Gegenpruefung (22.12.2026): „ich habe keinen aktuellen …“ stand ungedeckt da, waehrend ein Geraet, das meldet, heute
+// gemessen hatte (verdeckt von einer unmoeglichen Zeit in derselben Reihe, oder unbrauchbar). Schnellfrage und Stand fragen
+// seither EINE Funktion (_gsStimmeHeuteGemessen); und ein brauchbarer Wert, der keine Zahl ist, nimmt seiner Reihe die All-Saetze.
 // BENANNTE GRENZEN (so gewollt oder offen, nicht uebersehen):
 //   · Eine Schnellfrage MIT Urteil nennt nur, was von heute ein Urteil traegt; den alten Wert eines zweiten Geraets nennt
-//     der Stand, nicht sie (Frage an Fernando, Brett 2026-12-22-887c9731).
+//     der Stand, nicht sie (Frage an Fernando, Brett 2026-12-22-887c9731). Ebenso unter dem gemischten Licht-Kopfsatz:
+//     dort steht nur, was dem Tagesurteil entgegensteht.
 //   · Sechs Stunden Spanne koennen sechs Nachtstunden sein: der Satz nennt Zahl und Uhrzeit, nicht „der Tag war dunkel“.
-//   · „jeder“ / „alle“ zaehlen BRAUCHBARE Werte (quality 2), „keinen“ zaehlt jeden Wert von heute.
+//   · „jeder“ / „alle“ zaehlen BRAUCHBARE Werte (quality 2), „keinen“ zaehlt jeden Wert von heute. „Höchster Wert (… N
+//     Messwerte)“ zaehlt die brauchbaren Werte, die Zahlen sind.
 //   · gsMesswerte und gsRegelnPruefen ordnen Zeiten als Text, die Stimme als Zeit. Lesen beide verschiedene Werte
 //     (gemischte Schreibweisen, nur ueber Backup oder Fremddaten), heisst es „laesst sich nicht pruefen“.
-//   · Ein Wert mit unmoeglicher Zeit an einer Reihe OHNE Regel steht im Stand, nicht in der Schnellfrage.
+//   · „Von heute“ heisst: Kalendertag UND bis jetzt. Ein Wert mit einer Zeit SPAETER am selben Tag ist kein Wert von heute —
+//     an einer Reihe ohne Regel, an einer mit unlesbarer Grenze, oder als unbrauchbarer Wert: „von heute habe ich keinen
+//     Feuchtewert.“ bleibt dann stehen (Fall Y5), und der Wert steht im Stand, nicht in der Schnellfrage.
+//   · Aus einer Reihe mit unmoeglicher Zeit wird nie ein Urteil. Der brauchbare Wert DAVOR (von vor zehn Minuten) wird dann
+//     nicht eigens genannt: der Kopfsatz sagt „…, den ich an einer Regel messen kann“, darunter steht die Zeile mit der Zeit.
+//   · „ich habe keinen aktuellen …“ bleibt fuer ein verlorenes oder pausiertes Geraet, auch wenn es heute gemessen hat, und
+//     fuer einen stillen Sensor, dessen letzter Wert der brauchbare ist: „aktuell“ ist dort nichts.
 //   · Die Toleranz von fuenf Minuten laesst „heute 12:04“ um 12:00 zu (eine Uhr, die leicht vorgeht).
+//   · Offen: eine Zeit als ZAHL ausserhalb des Datumsbereichs (nur ueber Fremddaten) steht als „am Invalid Date“ da — ohne Urteil.
 //
 // DER DIALOG. Die Pflanze spricht nur, wenn das Fenster GEOEFFNET wird (kein Hintergrundlauf, keine Benachrichtigung),
 // und schreibt dann nur, wenn ihr Stand ein anderer TEXT ist als ihr letzter Stand (oder derselbe mit „heute“ an einem
