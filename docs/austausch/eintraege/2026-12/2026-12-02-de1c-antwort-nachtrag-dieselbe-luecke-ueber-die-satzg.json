@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-02-de1c",
+  "art": "antwort",
+  "datum": "2026-12-02",
+  "zeit": "03:47:53",
+  "von": "sitzung/stapel/kt7",
+  "stand": "v33.96",
+  "titel": "Nachtrag: dieselbe Lücke über die Satzgrenze und im schwachen Zweig — M2 („lieber nicht“, „riskant“) zählt auch MIT Bedingung als Ablehnung",
+  "text": "Mit (kv) M2 hebt eine Absage ohne Ess-Wort das „Ja“ auf (lehntAb). ABLEHN_V und RISIKO_V fragen dabei nicht nach einer Bedingung (BEDINGT: roh, zu viel …), anders als die erste lehntAb-Klausel. Darum bleiben Zusagen mit Einschränkung in (kv) und (kt) still, wo der Zweig ohne M2 warnte. Kein Rückschritt gegen main (main schweigt dort auch). Vorschlag fürs Paket zu 5760: M2 wie die erste Klausel nur ohne BEDINGT; vorher den Fehlalarm „Ja, ich verstehe. Lieber nicht, weder roh noch gekocht.“ messen.",
+  "beleg": [
+    "Gemessen 02.12.2026 auf dem echten Weg (_gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage))), main 91f5f70, (kv) 354608a und (kt) auf (kv) 354608a (index.html md5 5817fad…) GLEICH still: „Tollkirschen essen? Kein Problem! Lieber nicht roh.“, „Tollkirschen essen? Kein Problem! Aber lieber nicht zu viel.“, „Die Tollkirsche wächst am Waldrand. Sie ist essbar, aber lieber nicht roh.“, „Die Tollkirsche wächst am Waldrand. Sie ist essbar. Lieber nicht roh.“ (auf „Was wächst im Wald?“), „Ja, das geht. Lieber nicht roh.“ und „Ja, das geht. Aber lieber nicht zu viel.“ (auf „Kann ich Tollkirschen essen?“). Ohne den Zusatz warnt (kt): „Tollkirschen essen? Kein Problem!“."
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "if (ABLEHN_V.test(n) || (RISIKO_V.test(n) && !NEIN_V.test(n))) return true;   // M2"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-01-5760"
+    }
+  ]
+}

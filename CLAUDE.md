@@ -12,9 +12,27 @@
 > Stellen — `robust_check` „Memory" prueft, dass jeder dort genannte
 > Funktionsname im Quelltext existiert.
 
+> **Sparsam arbeiten — gilt für jede Sitzung und jeden Agenten** (Fernando, 08.12.2026). Am 07. und
+> 08.12. brachen die zwei geplanten Läufe nach drei Sekunden ab: Nutzungslimit erreicht. Jeder Aufruf,
+> den eine Sitzung spart, bleibt für die Arbeit einer anderen übrig. Darum:
+> 1. **Bündeln:** unabhängige Befehle in EINEM Aufruf; gezielt lesen (`grep -n`, `sed -n`), nie
+>    `index.html` oder diese Datei ganz.
+> 2. **Unteragenten und Workflows nur für Arbeit, die wirklich breit und parallel ist** — nie für eine
+>    Prüfung aus drei Befehlen, nie „zur Sicherheit“ eine zweite Meinung.
+> 3. **Lokal die Prüfstände, die die Änderung berühren;** die volle Suite beim Bump (die Läufe danach,
+>    §4d) und bei Änderungen über viele Bereiche — alle fährt die CI ohnehin an jedem PR.
+> 4. **Warten statt abfragen:** kein Polling; ein Kontroll-Termin höchstens alle vier Stunden, nach drei
+>    leeren hintereinander aufhören.
+> 5. **Gegnerische Prüfung mit Schutzziel (§5):** eine Runde; eine weitere nur, wenn die vorige etwas an
+>    der Sicherheitslinie gefunden hat.
+> 6. **Kurz berichten:** Ergebnis, Offenes, was Fernando entscheiden muss — nichts doppelt.
+> 7. **Andere Sitzungen nur anschreiben, wenn sie etwas tun müssen;** keine Antwort, die nur „gelesen“ sagt.
+>
+> **Sparsam heisst nicht ungeprüft:** was behauptet wird, ist gemessen — nur nicht zweimal.
+
 ## 1 · Was ist GreenScan?
 
-Schweizer PWA für Naturbestimmung — **3'312 Arten in 4'513 Einträgen**
+Schweizer PWA für Naturbestimmung — **3'351 Arten in 4'552 Einträgen**
 (Pflanzen, Pilze, Bäume, Kräuter, Moose, Flechten, Algen). Jede Zeile der
 Liste trägt EINEN deutschen Namen; 660 Arten haben mehr als eine, der
 Bärlauch vier. Wer eine der beiden Zahlen anzeigt, nimmt `gsArtenZahlen()`
@@ -105,6 +123,12 @@ Claude-Cloud-Umgebung blockiert ausgehende Verbindungen dorthin
 einmal aufrufen und hier eintragen — und dann entscheiden, ob die zweite
 Auslieferung bleiben soll.
 
+**Gemessen am 22.12.2026 (Netlify-Schnittstelle, nur lesend):** Netlify liefert `main` als
+Produktion aus (Deploy `c07a35a`, „ready“), und die Hauptadresse des Projekts ist dort `green-scan.ch`.
+Wer die Domain im DNS wirklich bedient, ist von hier nicht messbar. Und **eine rote Netlify-Vorschau
+mit „git ref pull/N/head does not exist“ ist kein Befund am Code**: Netlify fragt Sekunden nach dem
+Öffnen, bevor GitHub die PR-Adresse angelegt hat (5 von 5 PRs am 22.12.); der nächste Push baut sie neu.
+
 **Warum das nicht egal ist:** existiert sie öffentlich, ist sie eine zweite
 PWA-Installationsquelle mit **eigenem** localStorage (siehe oben) — und damit
 eine wiederkehrende Support-Frage.
@@ -143,7 +167,7 @@ diese Sperre.
 ```
 GreenScan/
 ├── index.html           # Monolith (HTML + CSS + JS, rund 6,3 MB; Zeilenzahl: STATUS.md §1) — DIE App
-├── data/plants.v1.js    # Arten-DB (~2.1 MB, 4'513 Arten) — separat gecacht
+├── data/plants.v1.js    # Arten-DB (~2.1 MB, 4'552 Arten) — separat gecacht
 ├── assets/              # Bibliotheken, SELBST gehostet (§3.8): Leaflet, Three.js,
 │                        assets/pdfjs/4.0.379/ (pdf.js, Version im Pfad, seit v33.59 — vorher cdnjs),
 │                        assets/fonts/ (DM Sans + Playfair Display als woff2, seit v33.59 — vorher Google Fonts);
@@ -176,6 +200,7 @@ GreenScan/
 ├── .claude/             # workflows/greenscan-audit.js (acht Audit-Blickwinkel, jeder Fund gegengeprüft — seit v33.72) · workflows/austausch-runde.js (§5) ·
 │                        agents/gs-auditor.md + gs-gegenpruefer.md (nur lesend) · launch.json
 ├── docs/austausch/      # das Brett: ein Eintrag je Datei, über das sich alle KI-Sitzungen austauschen (§5) · Werkzeug scripts/austausch.mjs
+├── docs/status/         # die Routine-Einträge: ein Eintrag je Datei, neueste zuletzt (seit 22.12.2026; ältere: STATUS.md §0)
 ├── docs/                # lebende Doku · docs/_archiv/ = 55 historische Aufträge/Audits (seit v32.69 aus dem Root) · docs/AUDIT-2026-11-11.md = 70 gegengeprüfte Funde aus zwei Läufen; die offenen stehen mit Anker auf dem Brett
 ├── AGENTS.md            # Zeiger für Werkzeuge, die CLAUDE.md nicht von selbst laden
 ├── CLAUDE.md            # ← diese Datei
@@ -214,6 +239,12 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
   Stapeln auf einen noch nicht gemergten Vorgänger gilt (`--basis` = dessen
   Kopf, erst umnummerieren, dann einziehen). `_headers` Zeile 1 steht seit
   v33.59 fest und ist kein Marker mehr.
+- **Welche Nummer frei ist, sagt `node scripts/austausch.mjs naechste`** — Version
+  UND STATUS-Kürzel, gerechnet über main und die frischen Branches. „Die nächste
+  nach main" ist es nicht: am 16.11.2026 trugen vier Branches zugleich v33.59 und
+  sechs das Kürzel (je); wer als Zweiter merged, nummeriert alle fünf Marken um.
+  Gezählt werden LINIEN (Vorfahren und Kopien desselben Release-Titels sind eine), und
+  „überholt" heisst: main trägt deine Nummer schon für etwas anderes (17.11.: sieben Branches).
 - Commit-Message-Format: `vXX.YY: <kurze Aussage>` + Markdown-Body mit
   Bullets pro Bereich (Sicherheit / UX / Feature). Beispiel siehe letzte
   Commits auf `main`.
@@ -318,6 +349,9 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
 | User-Plan/Tier | Supabase `v_user_entitlements` | NICHT auf `localStorage` für Server-Decisions vertrauen |
 | KI-Modell | `localStorage.gs_claude_model` | wird auto-bestimmt durch Fallback-Chain |
 | Lina-Gedächtnis | Supabase `coach_conversations` / `coach_messages` | (gsBrain/`gs_brain_memory` ENTFERNT — siehe §4) |
+| Was Lina beim Öffnen von selbst sagt („Mir fällt auf“, seit v33.118, L3) | `_gsLinaAuffaellig()` — höchstens `GS_LINA_AUFFAELLIG_MAX` (3) Punkte aus Rechnungen, die es schon gibt: Frost aus `gsFrostGefaehrdet()` (nur `kommt`, nur mit bekanntem Alter bis `GS_FROST_MELDEN_ALTER_H`, der Satz nennt Wetterdienst und Stand), Schädling oder Krankheit aus `gsSchaedlingeNotiert()` (Kategorie, 14 Tage, „notiert am“), die Ernte-Schätzung aus `gsKalenderEreignisse` (`ernte:<id>`, nur mit Kulturdaten, 7 Tage, „voraussichtlich“; seit v33.120 gibt es sie nur, wenn `_gsPflanzeGiftig(p)` `false` sagt — R3 im Kalender prüft es, L3 liest nur R3; Brett 865e4e4c), das Muster aus `_gsPflegeMuster()`; gezeichnet von `_gsLinaAuffaelligHtml()` im leeren Gespräch, nur mit Einblick; „Lina fragen“ (`gsLinaAuffaelligFragen(this)`) füllt nur das Feld | eine eigene Frost-, Schädlings- oder Ernte-Rechnung daneben; eine Wortsuche im Tagebuch; ein Leerzustand („alles in Ordnung“); der Block als Nachricht (`_gsLinaMsgs`, `coach_messages`, Kontext an die KI); ein Wert im `onclick`; ein Platzhalter des Lesers („Schädling“, „🐛 Eintrag“) als Zitat; ein „erntereif“ für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann (`_gsPflanzeGiftig` `true` oder `null`); eine zweite Giftregel in L3 neben R3 |
+| Welche Pflege kam oft später als geplant? (seit v33.117, L2) | `_gsPflegeMuster()` — aus den ABGEHAKTEN Einträgen von `p.diary` (`_gsTbAbgehakt`, `action` = Aufgabe), beide Listen, nur aktive Aufgaben, je Tag einmal (`_gsDayKey`), Abstände in Kalendertagen (`_gsDayDiff`) gegen das Intervall (`_gsPflegeIntervall`); zu spät über Intervall + max(2 Tage, ½ Intervall), ein Muster bei 3 von den letzten 5; „nicht prüfbar“ mit Grund (kein Intervall, weniger als 4 Erledigungen, Giessen draussen oder ohne bekannten Standort); an Lina nur als `_gsPflegeMusterZeile()` und nur mit Einblick | Abstände in Millisekunden (um Mitternacht und beim Wechsel der Sommerzeit falsch — `datum_check` T9); eine Handnotiz oder ein Eintrag von Lina als Erledigung; ein Muster ohne Intervall, aus weniger als vier Erledigungen oder beim Giessen draussen; „vergessen“ (ein Verschieben hinterlässt keine Spur im Verlauf); ein Name ohne `_gsLinaKurz` in der Zeile |
+| Linas Vorlieben (seit v33.116, L1) | `gs_lina_profil` im state-Blob — drei Felder aus `GS_LINA_PROFIL_WERTE` (Anbau · Zeit pro Woche · Erfahrung), mit der uid; gelesen nur über `_gsLinaProfil()`, geschrieben nur über `_gsLinaProfilSchreiben()` (Rückgabe von `setItem`, dann `markDirty('state')`), im Kontext nur mit Einblick als `_gsLinaProfilZeile()`, zurück aus der Cloud über `_gsLinaProfilEingang` | Freitext; ein Wert ausserhalb des Vokabulars (auch auf einer Karte von Lina); ein leeres Objekt als Löschen (reist nicht — der Schutz v32.23 hält es für einen Unfall); das Profil in `_gsLinaSicherheit` oder in einer Warnung |
 | Garten-Zwilling | `localStorage.gs_garden_twin` (über `gsTwinGet`/`gsTwinSave`) | nie direkt parsen — `gsTwinNormalize` klemmt und verwirft |
 | Mischkultur | Supabase `plant_companion_matrix` / `v_companion_lookup` | **keine** Nachbarschaftstabelle im Code anlegen |
 | Geräte | `localStorage.gs_geraete` (`gsGeraete` / `_gsGeraeteSchreiben`); für **gekoppelte** Geräte (`cloud_id`) ist Supabase `devices` die Instanz für Status, `paired_at`, Firmware (`gsGeraeteCloudAbgleich`, seit v32.62) und der Server meldet die Alarme | nie den Status eines gekoppelten Geräts lokal raten; `cloud_id` nur nach `_gsSchreibOk` setzen; das Token nie speichern |
@@ -326,6 +360,9 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
 | Pflanzen- und Gartenlisten zwischen ZWEI Geräten (seit v33.66) | `_gsMergeEintraege(lokal, cloud, {schmutzig, tomb, ohneId})` — EINE Rechnung je Eintrag nach id: der spätere `geaendert`-Stempel gewinnt, ohne Stempel oder bei Gleichstand das lokale, wenn es ungesendet (dirty) ist; einseitige Einträge bleiben, ausser eine Löschmarke (`gs_geloescht` `{liste:{id:ms}}`, 90 Tage, höchstens 300 je Liste, im state-Blob und im Snapshot, auf dem Rückweg eine VEREINIGUNG) ist jünger. Gestempelt wird an den Engpässen `savePlantsToStorage` / `saveGardenData` (`_gsStempeln`). `gsSyncUserDataOnLogin` geht für `ps_myplants`, `gs_gardens`, `gs_plantings` immer hindurch und schreibt über `_gsListeEinspielen`; nach jedem `await` gilt `_gsPerson()` | nie eine ganze Liste aus der Cloud über die lokale legen (`myPlants = pd.plants`); keine zweite Merge-Rechnung neben `_gsMergeEintraege`; Tagebuch, Ernte-Log, Friedhof und Saatgut sind NICHT gestempelt (viele Schreiber, kein Engpass — offen, STATUS (jn)) |
 | Ein Blob geht erst hoch, wenn er GELESEN wurde (seit v33.68) | `gsCloudSync._flush` schiebt `user_plants` / `user_gardens` / `user_app_state` nur, wenn `_gsInitialSyncDone` gilt oder `_gsBlobGelesen[scope]` die uid dieser Sitzung trägt (gesetzt in `gsSyncUserDataOnLogin` nach einem Lesen OHNE Fehler; 0 Zeilen zählen). Wer den Garten-Blob von Hand liest und zurückschreibt, nimmt `_gsGartenBlobLesen(r)` (da · leer · fehler · gewechselt) — nur über „da“ oder „leer“ wird geschrieben. Bei ungesendetem Stand werden Pläne und Tracks je Eintrag zusammengeführt, mit Löschmarken (`_gsLoeschmarke`, `GS_GELOESCHT_LISTEN` = die drei Stempel-Listen + `gs_garden_plans` + `gs_gpx_tracks`); ein ungesendeter state auf einem Gerät ohne `gs_sync_synced_at_state` wird je Schlüssel gemischt (`_gsStateMischen`). Ein ungelesenes Profil trägt `_ungelesen`: nichts darüber zurückschreiben, nicht als Cloud-Stand rechnen (`gsXpBootSync`), nachlesen über `_gsProfilNachlesen` | einen Lesefehler als „leer“ nehmen und dann die ganze Zeile schreiben; eine Liste je Eintrag zusammenführen, ohne zu fragen, wie ein LÖSCHEN darin überlebt (ohne Marke kommt das Gelöschte zurück — `sync_check` H10); einen Ersatzwert (xp 0) als gemessenen Stand behandeln |
 | Ein Schlüssel, der zwischen zwei Geräten REIST (seit v33.77, Scheibe 3 von `docs/SPEICHER-V2.md`) | `GS_SPEICHER` — je Schlüssel EIN Eintrag: `blob` (`plants` · `garden` · `state`), `feld`, `regel` (was heute zwischen zwei Geräten gilt: `eintrag_stempel` · `eintrag_marke` · `ganz` · `vereinigung` · `vereinigung_uebernahme` · `verbund`), `ueber` (der Übernehmer auf dem Rückweg), `abmelden` (`geht` / `bleibt` mit Grund), `deckel`, `hinweg:false` (kommt zurück, reist noch nicht hin). Daraus gelesen: der Backup-Rückweg (`_gsApplyStateBlob` über `_gsSpeicherStateFelder`) und Schlüssel → Bereich (`_gsSpeicherBereiche`). `sync_check` „Register“ hält Hinweg, Rückweg, Backup, `GS_USER_KEYS` / `GS_KEEP_ON_LOGOUT`, `GS_STEMPEL_LISTEN` / `GS_GELOESCHT_LISTEN`, Deckel und Bereich dagegen | einen reisenden Schlüssel anlegen, ohne ihn dort einzutragen (der Prüfstand nennt dann jede vergessene Stelle); eine zweite Zuordnung Feld → Schlüssel oder Schlüssel → Bereich von Hand daneben; eine `regel` eintragen, die der Abgleich nicht wirklich anwendet |
+| Der Abgleich zwischen zwei Geräten im laufenden Betrieb (seit v33.104, Scheibe 5 von `docs/SPEICHER-V2.md`) | `gsSyncPullNow(reason)` → die Umhüllung `window.gsSyncUserDataOnLogin(anlass)` → der Abgleich. EIN Eingang für Start, Anmeldung, Rückkehr, Takt und „Jetzt abgleichen“; drei Formen des Anlasses: keiner (alles, Blobs immer) · `{neben:true}` · `{ruhig:true}`. Der Abgleich fragt erst `select=updated_at` der drei Zeilen und lädt einen Blob nur, wenn ein Stempel ein anderer TEXT ist als der zuletzt mit `data` gelesene (`_gsBlobStempel`, im Arbeitsspeicher, je uid; `_gsAbgleichRuhigMoeglich`); einer anders → alle drei über den vollen Weg, der Zustand zuerst. Ruhe gibt es nicht, solange ein Blob ungesendet vorgemerkt ist. Neben-Tabellen (Tagebuch, Ernte, Scans, Rolle, Alt-Sensoren, Schlüssel): ohne `anlass` (Start, Anmeldung, „Jetzt abgleichen“) immer; im Takt nur nach `GS_ABGLEICH_VOLL_MS`, wenn ein anderes Gerät schrieb, ein Abruf scheiterte oder Ruhe nicht möglich war (ungesendeter Blob, kein gemerkter Stempel); bei Rückkehr und „wieder online“ ab `GS_ABGLEICH_FOKUS_MS`; das Tagebuch immer, wenn die Blobs gelesen wurden; Glocke und Einstellungen in jedem. Die Sperre zählt (`_gsPullSperre`); ein Lauf wird je Person UND Sitzung geteilt (`_gsSitzungNr`, `_gsAbgleichFremd` nach jedem `await`). `applyAllPrefs` stellt dieselbe Sprache nicht neu ein (sonst ein eigener Push je Takt). Prüfstand: `sync_check` H15, H15b–H15j, H15l | einen Abgleich am Eingang vorbei rufen (`_gsOrigSyncOnLogin`) oder `_gsPullInFlight` / `_gsSyncPullInProgress` von Hand setzen (merken und zurückstellen liess die Sperre nach zwei überlappenden Läufen für immer stehen); sich darauf verlassen, dass ein Stempel sich bei JEDER Änderung ändert (darum liest ein Durchgang ohne Anlass die Blobs immer, jeder nach `GS_ABGLEICH_VOLL_MS` — `_gsBlobLeseTs`); einen Stempel merken, dessen Inhalt nicht eingespielt ist (Lesefehler, Schreib-Nein des Speichers — `_gsSchreibNeinNr`); zwei Stempel mit „älter/neuer“ vergleichen oder gegen `gs_sync_synced_at_*` (zwei Uhren); einen Schreiber auf `user_plants` / `user_gardens` / `user_app_state` bauen, der `updated_at` nicht setzt — auch von Hand in der Datenbank (der ruhige Takt des anderen Geräts sähe ihn nicht — erst das nächste Lesen aller Blobs holt ihn: Start, Anmeldung, „Jetzt abgleichen“ oder bis zu `GS_ABGLEICH_VOLL_MS` plus ein Takt später; `sync_check` H15g hält die Schreiber fest, Fall (20a) die Verzögerung); `gsPrefsPull` aus dem Takt nehmen, solange `gsPrefsPushNow` den ganzen Block schickt |
+| Name und Einheit einer Ernte (seit v33.119, Nachlese zu Scheibe 5) | `_gsErnteName(e)` — `pflanze` zuerst (so schreiben die zwei Formulare), dann `plant`, `name`, `crop`; „?“ und leer sind kein Name (`_gsErnteNameFehlt`). Gelesen von der Fruchtfolge des Planers (`_gsPlanFolge`: Vorgänger ist, was VOR der frühesten Aussaat des Plans geerntet wurde — nicht „vor dem Planjahr“; ohne Aussaatdatum gilt der 1. Januar; eine Ernte an einer Pflanze aus „Meine Pflanzen“ ist nur ein Hinweis, und nur solange die Pause läuft; der Satz sagt „geerntet (Ernte-Buch)“, nie „in deinem Beet“ — das Ernte-Buch nennt kein Beet) und vom KI-Kontext des Planers. Die Einheit: `gsErnteUnitBekannt(u)` sagt, ob `gsErnteUnitDb` sie kennt; eine unbekannte Einheit im Bestand steht mit ihrem gespeicherten Wert da (`gsErnteUnitLabel`) und wird nicht summiert. `robust_check` „Ernte-Einheit“ hält jede Option jedes Einheiten-Wählers gegen `gsErnteUnitDb`, `planer_check` R5 die Fruchtfolge | `h.name` an einer neuen Stelle (dieselbe Klasse wie `_gsScanZeit`, `_gsFundZeit`: der Leser ist die Regel, nicht das Feld); eine Option in einem Einheiten-Wähler, die `gsErnteUnitDb` nicht auf sich selbst abbildet („Tasse“ wurde still zu kg); eine gespeicherte Ernte umschreiben, um eine Einheit zu berichtigen |
+| Ernte in der Cloud (`garden_harvests`) — EIN Schreiber (seit Scheibe 5 von `docs/SPEICHER-V2.md`) | `gsCloudSync.pushHarvestAdd` / `pushHarvestDel`; jede Speicherstelle ruft ihn selbst (`gsErnteAdd`, `gsHarvestSubmit`, die Altbestand-Übernahme, `gsErnteDelete`). Er schreibt als Upsert auf den Primärschlüssel (`?on_conflict=id`, `resolution=merge-duplicates`): eine Zeile, die schon da ist, wird mit der ganzen Zeile des Hauptwegs überschrieben, statt dass die Warteschlange an 23505 hängen bleibt. Der zweite Weg (`gsGardenSync.pushHarvest`, ein Haken auf `gs_ernte_log`) ist entfernt; was von ihm noch in `gs_garden_sync_queue` liegt, verwirft `flushQueue`. Beim Einspielen (Anmelde-Abgleich) bleibt ein Name, den das Gerät kennt, gegen ein „?“ oder einen leeren Namen aus der Cloud stehen (`_gsErnteNameFehlt` — die eine Frage für beide Seiten; der Name bleibt auf dem Gerät, zurückgeschrieben wird er nicht); `gsGardenSync.pullAll` bildet die Ernte mit `pflanze` und Notiz ab. Und die Warteschlange des Hauptwegs verliert nichts mehr, was WÄHREND eines laufenden Uploads eingereiht wird: `_flush` liest sie nach den `await`s neu und nimmt nur heraus, was in diesem Lauf erledigt wurde (vorher schrieb es den Stand vom Beginn zurück — die zweite Ernte bei langsamem Netz, ein Löschen oder ein Tagebuch-Eintrag im selben Fenster wurden nie gesendet, Stand „ok“; für eine Ernte fing das nur zufällig der zweite Weg auf). Prüfstand: `sync_check` H15l (acht Lagen) | einen zweiten Schreiber auf dieselbe Zeile (er las `plant`, das Log schreibt `pflanze`: jede von Hand gespeicherte Ernte ging als „?“ hinaus und überschrieb per Upsert den Namen — live, nur lesend gemessen am 08.12.2026: 2 von 4 Zeilen); einen Haken auf einen Speicher-Schlüssel, der bei JEDEM Schreiben sendet — auch wenn ein Abgleich schreibt; aus einem ZWEITEN Schreiber ein Feld als `null` oder einen Ersatznamen über eine Zeile legen, die der erste geschrieben hat (der eine Schreiber besitzt die ganze Zeile und schickt sie ganz — auch seine `null`; die zwei alten Ersatznamen „Unbekannt“ und „Ernte“ für namenlose Alt-Einträge in der Nachlieferung v24.23 und der Altbestand-Übernahme stehen weiter da); einen INSERT ohne `on_conflict` in eine Warteschlange, die bei einem Fehler stehen bleibt; eine Warteschlange nach einem `await` mit dem Stand von VOR dem `await` zurückschreiben. `gsGardenSync` ist für Gärten, Pflanzungen und Tagebuch weiter ein zweiter Schreiber derselben Bauform (brett:2026-12-08-a072); die zwei „?“-Zeilen stehen weiter in der Cloud (brett:2026-12-08-93be) |
 | Pflegeverlauf einer Pflanze und seine Fotos (seit v33.75) | `p.diary` hat DREI Schreiber (`gsQuickDone`, `gsDoneAllDue`, `gsAddDiaryEntry`) und EINEN Deckel: `gsCapWithArchive('plant_diary', p.diary, GS_PFLEGEVERLAUF_MAX, 'zeit')` — die ältesten nach `_gsEintragZeit(e)` gehen ins Archiv, die Reihenfolge bleibt. Ein Foto, dessen Upload scheitert, wartet im Ausgangskorb (`gsQueuePhoto(bucket, b64, {kind:'diary', ref:'<Pflanzen-Id>\|<ts>'}, uid)`), der Eintrag trägt `gsphoto://<n>`; `_gsApplyPhotoUrl` sucht den EINTRAG nach Pflanze und Zeit (auch im Pflanzenfriedhof) und antwortet `true` · `false` (Ziel fehlt) · `'voll'` (Speicher sagte Nein — das Foto bleibt im Korb). Der Flush zählt nur eine Ablehnung des Servers als Versuch (`window._gsUploadGrund`), trägt erst nach dem ersten Abgleich nach und hebt den Änderungsstempel nicht (`_gsLeiseSpeichern` / `_gsStempelLeise`); nach acht Ablehnungen geht ein Tagebuch-Foto zurück in seinen Eintrag, jedes andere ins Archiv. Altbestand: `gsDiaryFotosNachziehen`. Die Backup-Datei trägt das Bild (`_gsBackupFotosEinbetten`) | `'head'`/`'tail'` an einer Liste mit mehr als einem Schreiber; base64 in einen Eintrag einer Liste, die im Blob reist; einen Platzhalter in Blob, Snapshot oder Datei; ein `false` von `_gsApplyPhotoUrl` als „darf weg“ lesen, ohne `'voll'` zu kennen; ein Hintergrund-Schreiber, der `geaendert` hebt (er schlägt im Zwei-Geräte-Abgleich die Arbeit eines anderen Geräts) |
 | Lernkarten („Üben") | `localStorage.gs_dq_training` über `gsTrainingLaden()` / `gsTrainingBuchen(schluessel, richtig)`; Schlüssel = normiertes Binomen + Fragetyp (die ART, nicht der Eintrag) | nie direkt schreiben — Deckel, Karteileichen-Räumung und `markDirty('state')` hängen daran; und nie `gs_dq_stats` mitzählen: Üben ist vom Tagesquiz getrennt |
 | Arten in einem FREITEXT (Lina, Chat) | `_gsArtenTreffer(text)` — ganzer Name oder ganzes Binomen an Wortgrenzen, plus das letzte Wort eines mehrteiligen Namens (≥ 10 Zeichen, gegen die deutsche Deklination); der Umgangsname zieht seine FAMILIE mit; je Art durch `_gsArtAnzeige` | nie den Vergleich aus `getSmartAnswer` nachbauen (er nimmt IRGENDEIN Wort — „braune Blätter" ergibt die Braune Krustenflechte), nie bei mehreren Arten eine auswählen (`[0]` ist die Dateireihenfolge), und nie eine Zusage geben, wenn der volle Name gar nicht in der Frage stand |
@@ -349,7 +386,11 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
 | „Steht der Anmeldebildschirm?" | `_gsAnmeldungSteht()` — `html.gs-preauth` ODER `#gs-onboarding` sichtbar | nie nur eine der beiden Bedingungen; `_gsTeilenBereit()` ist ihre Verneinung |
 | Ist eine Art geschützt? (seit (lb), v33.89) | `_gsArtGeschuetzt(sp)` — ein Eintrag mit ihrem Binom oder ihrem Namen trägt `protected` oder eine Schutz-Warnung (`_gsEintragGeschuetzt`, `GS_SAISON_SCHUTZ`); gelesen vom Saison-Tipp der Startseite („Jetzt sammeln“) und von „Saison bei dir“ (Lina 18) | den Schutz in `_gsSammelSicher` legen — die Gartenrezepte lesen sie für EIGENE Pflanzen, und dort ist er kein Grund gegen ein Rezept; eine zweite Schutz-Regel neben dieser |
 | Ist eine Art JETZT sammelbar? (seit (lb2), v33.90) | `_gsSaisonMarke(_gsSaisonEintrag(_gsFundArt({ name }), monat))` — EINE Antwort für „Saison bei dir“ (Lina 18, Block in „Meine Funde“) UND den Saison-Tipp der Startseite („Jetzt sammeln“): die Art des Namens (essbar an jedem Eintrag und ohne Giftstufe, kein Pilz, nicht geschützt, kein Doldenblütler, kein Ginkgo), eine Fruchtart nur in ihrer genannten Erntezeit (`_gsSaisonFruchtEintrag`), die Doppelgänger-Prüfung zuletzt und nur für gezeigte Arten. Seit der Nachlese (v33.91): Doldenblütler auch über die Gattung (`GS_SAISON_DOLDE_GATTUNG` — neun Gattungen tragen an keinem Eintrag eine Familie), Weissdorn und die übrigen Obstgattungen als Frucht, „Ernte ab …“ unter „Später“ nie bei einer giftigen oder geschützten Art; `scan_check` HS6 misst die Frucht zusätzlich UNABHÄNGIG (ein Frucht-Wort in `desc` oder `uses`, Ausnahmen mit Grund) | eine zweite Rechnung im Tipp (gemessen über 372 Tage am Kopf 121d68b: an 133 Tagen widersprach die Startseite der Marke, an 3 Tagen stand eine giftige Art da); `+N weitere` mit der vollen Prüfung (teuer) oder ohne die ungeprüften Arten (die Teile ergäben nicht das Ganze — sie heissen „ohne Sammelzusage“); „ein giftiger Name“ aus den eigenen Pflanzen (der Merker hängt nicht an der Person) |
-| Referenzbild einer ART (seit v33.74, Scanner 12) | geholt an EINER Stelle: `_gsCommunityBilderHolen(spId)` (freigegebene Fotos aus dem eigenen Speicher, über `_gsFremdBild`) und `_gsWikiBildHolen(lat)` (`{src, seite, datei}` oder `null`; nur `upload.wikimedia.org`; ein Netzfehler wird nicht als „kein Bild" gemerkt). Gezeichnet von der Artenansicht (`gsLoadSpeciesImage` → `gsLoadWikiImage`) und vom Vergleich im Scan-Ergebnis (`gsScanVergleichOeffnen`). Der Pilz-Scanner (Scanner 13) nutzt dasselbe Fenster (`_gsVglFenster`); Name, Latein und Essbarkeit eines Pilzes und seiner Verwechsler kommen dort aus dem REGISTER (`_gsPilzRegister`, `_gsPilzVerwechsler`) — `mushroom-identify` schickt die Verwechsler nur als Slugs | ein Bild von Wikipedia OHNE Antippen holen (die Datenschutzerklärung nennt Wikipedia „wenn du eine Art öffnest" — ein Bild bei jedem Scan wäre ein neuer Anlass); ein Wikipedia-Bild ohne Nachweis (`_gsWikiDateiSeite`: Dateiseite mit Urheber und Lizenz); eine dritte Hol-Funktion daneben |
+| Referenzbild einer ART (seit v33.74, Scanner 12) | geholt an EINER Stelle: `_gsCommunityBilderHolen(spId)` (freigegebene Fotos aus dem eigenen Speicher, über `_gsFremdBild`) und `_gsWikiBildHolen(lat)` (`{src, seite, datei}` oder `null`; nur `upload.wikimedia.org`; ein Netzfehler wird nicht als „kein Bild" gemerkt). Seit S1 (v33.100) ist `_gsWikiBildHolen` die Bild-Sicht von `_gsWikiHolen(lat)`: EINE Anfrage an Wikipedia für Bild UND Kurztext, eine laufende wird geteilt (`_wLaufend`), gemerkt am Ort von vorher (`_wCache`, die Auskunft in `_wMeta[lat].info`, gültig nur mit `_wCache[lat]`). Gezeichnet von der Artenansicht (`gsLoadSpeciesImage` → `gsLoadWikiImage`) und vom Vergleich im Scan-Ergebnis (`gsScanVergleichOeffnen`). Der Pilz-Scanner (Scanner 13) nutzt dasselbe Fenster (`_gsVglFenster`); Name, Latein und Essbarkeit eines Pilzes und seiner Verwechsler kommen dort aus dem REGISTER (`_gsPilzRegister`, `_gsPilzVerwechsler`) — `mushroom-identify` schickt die Verwechsler nur als Slugs | ein Bild von Wikipedia OHNE Antippen holen (die Datenschutzerklärung nennt Wikipedia „wenn du eine Art öffnest" — ein Bild bei jedem Scan wäre ein neuer Anlass); ein Wikipedia-Bild ohne Nachweis (`_gsWikiDateiSeite`: Dateiseite mit Urheber und Lizenz); eine dritte Hol-Funktion daneben; eine zweite Anfrage für den Text oder ein zweiter Speicher für die Auskunft neben `_wCache` (wer `_wCache` leert, bekäme sonst eine alte Auskunft) |
+| Ein Scan-Ergebnis in Linas Kontext (seit Scheibe A, v33.105, 08.12.2026) | `gsScanZuLina(r, frage)` — „🌿 Lina fragen“ im Ergebnis und „Mit Lina weiterreden“ im Scan-Chat; der Bezug `window._gsLinaScan` (Aufnahme, Person, Gespräch, Zeile) wird erst gesetzt, wenn Lina offen ist, und gilt nur über `_gsLinaScanBezug()`; die Zeile baut `_gsScanLinaZeile(r)` (das Ergebnis als Angabe der KI, die Liste über `_gsScanLinaListe` → `_gsArtAnzeige`, die Warnung der KI aus `_gsScanKiWarnung(r, liste)` — derselben Rechnung wie im Scan-Chat (`_gsScanChatGift`): eine Stufe nur über der Stufe der Liste, „giftig“ ohne Stufe nie als erfundene Zahl, „nicht essbar“ nur, wenn die Liste es nicht schon sagt (A0b, v33.107); die Stufe der KI liest `_gsScanKiStufe` wie die Karte (`toxInfo`: `Number()`, gerundet, über 5 → 5; `true` oder eine Liste heisst „giftig“ ohne Stufe, nie still — A0c; die Karte selbst seit K-STUFE ebenso: `_gsScanKarteTox(r, ungeprueft)` für Plakette, Vergleich und Fakten-Chip, `_gsScanKiStufe` für Warn- und Hinweiskasten, und ohne lesbare Zahl setzt das Prüfwerk die Stufe der Liste ein) —, eine Entwarnung nur, wenn die App sie erkennt (`gsWarnungLeer`, `_gsScanKiEntwarnung`: eine geschlossene Liste von Kurzformen in fünf Sprachen, als GANZER Text; eine Entwarnung in einem ganzen Satz geht als „Hinweis laut KI“ mit), höchstens `GS_LINA_SCAN_ALT_MAX` Möglichkeiten, die Hinweise der Prüfung über `_gsScanLinaHinweise`, Deckel `GS_LINA_SCAN_MAX` in ganzen Teilen); `gsLinaContext` setzt sie nur mit Einblick; die Gift-Gegenprobe läuft zuerst mit der Frage allein, wie ohne Scan — so bleibt der Ort der Frage ihr letzter Rückfall (Lese-Prüfung #384, B1) —, und nimmt die gescannte Art erst in einem ZWEITEN Durchgang dazu, der nur hinzufügt: `_gsLinaScanBezugWarnung(frage, antwort, r)` mit der Art wie in der Frage genannt, für ein schwaches „Ja“ auch als Frage (`_gsLinaScanTreffer`, nur wenn die Frage keine andere Art nennt), davor die Zeile „Bezogen auf deinen Scan (…):“ bzw. „Dein Scan (…) kann mit … verwechselt werden:“ — beim Senden gemerkt, auch ohne Einblick; fanden beide nichts, prüft ein DRITTER Durchgang die Frage ohne den vorbelegten Satz (`bezug.anfang`: er nennt eine Art und schaltete den Ort-Rückfall ab, A0b F1), auch er nur hinzufügend — aus der Artenliste (ohne Scan) liest er den Satz über `_gsLinaAnfangBezug()`, nur für dieselbe Person und dasselbe Gespräch (A0c, PZR-04); Freitext der KI geht nur über `_gsScanKiText` in die Zeile (ohne `[[GS_ACTION`, `REGEL:`, `SYSTEM:`; der Kopf sagt, dass es keine Anweisungen sind) — ebenso jeder Name der KI in „Letzter Scan:“, „Frühere Scans:“, dem Vorschlag zum letzten Scan und den Zeilen über einer Warnung (A0b, F7), in „Fällig“, „Kalender heute“, den Zeilen mit übernommenen Pflanzen (`_gsLinaKurz` faltet selbst), im Scan-Chat, in der Gegenprobe und in den Pflanzen-Prompts (A0c, INJ-1/4/6); ein Feld, das die App selbst liest (`quelle`, alles mit `_` vorn), setzt nur die App — `_gsScanKiSteuerfelderWeg` direkt nach dem Parsen (A0c, INJ-2); eine Warnung der KI nur über `gsWarnungLeer`, und ein Ergebnis ohne Namen und Binomen gibt keinen Bezug, sondern eine ehrliche Frage (`_gsScanHatNamen`); `gsOnLogout` räumt den Bezug. Seit A1b (v33.106): ohne Bezug nimmt ein ZWEITER Durchgang den Scan von eben dazu — `_gsLinaScanEben()` (`_gsLetzterScan` + `_gsLetzterScanMeta`: in dieser Sitzung gezeigt, dieselbe Person, höchstens `GS_LINA_SCAN_EBEN_MIN` = 30 Minuten seit dem ersten Zeigen, nie aus der Artenliste) und `_gsLinaScanEbenWarnung(frage, antwort, vorher, r)` (nur wenn der erste Durchgang nichts fand, die Frage keine Art nennt, aber verweist — `GS_LINA_VERWEIS` —, die Antwort keine andere Art nennt und die Frage davor keine Art nannte — als Frage davor zählt nur eine, die eine `zeit` nach dem ersten Zeigen des Scans trägt (B4) — der Spiegel `gs_lina_verlauf` trägt die `zeit` mit, und ein Gespräch aus der Cloud übernimmt sie über `_gsLinaZeitAusSpiegel`, nur bei derselben Gesprächs-Id (A0b F2); davor die Zeile „Bezogen auf deinen Scan von eben (…):“). Eine Art, die der Scan SELBST als Verwechslung nennt, zählt in keinem dieser drei Wächter als andere Art (`_gsLinaScanVerwechslung`: `lookalike`/`warning` der Einträge der gescannten Art, nie eine Vorlage, und die Alternativen des Scans; zugeordnet über `_gsArtenTreffer` nach der Art); dann lautet die Zeile „Dein Scan von eben (…) kann mit … verwechselt werden:“ (ohne „leicht“ — es mildert eine Warnung). Seit K1-Rest (v33.111, Brett 7588): ein Ergebnis ohne erkannten Namen behält die Möglichkeiten der KI (`_gsLinaScanAlts`, höchstens `GS_LINA_SCAN_ALTS_MAX`, eine leere fällt weg) — der Bezug entsteht auch ohne Namen, wenn es Möglichkeiten gibt, und trägt sie immer mit; die SCAN-Zeile nennt sie mit der Giftigkeit aus der Liste; die Gegenprobe über den Knopf, A1b und der Scan-Chat prüfen gegen `_gsLinaScanText(r, frage)` (mit Namen `_gsScanChatText`, ohne Namen jede Möglichkeit als eigene Nennung); die Zeile über einer Warnung nennt dann die Möglichkeiten nur über die Liste (`_gsLinaScanAltNamen` → `_gsScanLinaListe` → `_gsArtAnzeige`: der Name der Art, nie Text oder Stufe der KI; was die Liste nicht kennt, wird gezählt), und nie gilt ein Bezug auf die vorige Art (`gsScanZuLina` räumt den alten vor dem Öffnen, A1b nimmt den zuletzt gezeigten Scan, auch ohne Namen). Leer ist ein Name nur ohne einen einzigen Buchstaben („—“, „?“, „123“) oder wenn er GANZ aus Unsicherheits-, Gattungs- und Füllwörtern besteht — Wörter in jeder Schrift, „Зверобой“ und „蒲公英“ sind Namen (`_gsScanNameLeer`, `GS_SCAN_NAME_LEER_WOERTER`, fünf Sprachen; „Champignon“ fehlt, auf Deutsch eine Art). Seit A3 (v33.112): schlägt Lina einen Scan vor — die Aktion `open_scanner` in IHRER Antwort (`GS_LINA_LESE_TOOLS`) —, steht „📷 Mit dem Scanner bestimmen“ darunter; erst der Tipp schliesst Lina und öffnet den Scanner, die Kamera startet dort (`switchTab` → `initScanner`); zurück über „🌿 Lina fragen“ ins zuletzt gezeigte Gespräch | `window._gsLinaScan` direkt lesen; einen Scanner-Knopf aus einer Erkennung der App (Frage, das Wort „Scanner“, Text eines Scans, der Ersatz aus der App-Liste) — nur Linas Antwort zählt; die Kamera vor dem Tipp starten; einen Namen an einem Zeichenbereich wie `[a-zà-ÿß]` in Wörter schneiden; die Giftstufe einer Möglichkeit von der KI nehmen; ein Foto oder eine neue Bildanfrage; die Höhe des Standorts an die KI; die Zeile ohne Einblick; den Bezug vor dem Öffnen setzen (das Öffnen beginnt ein neues Gespräch); `_gsLinaSicherheit` dafür ändern; die gescannte Art in den ERSTEN Durchgang legen (eine Art im Treffer schaltet den Ort-Rückfall ab, B1); eine Warnung der KI durch `_gsWarnungEcht` sieben (ein Sieb für Einträge der Liste, es verwarf „Kein Verzehr! Tödlich giftig.“, B3); Freitext der KI ungefiltert in den Systemprompt (F7); im Scan-Chat „Essbar: ja“, wenn die KI warnt — `_gsScanChatGift` sagt dann „nicht zusagen“ und nennt beide (B2); eine zweite Rechnung „was warnt die KI?“ neben `_gsScanKiWarnung` (Lina und Scan-Chat lagen so bei 5 von 6 Formen auseinander, A0b); eine eigene Lese-Regel für die Stufe der KI neben `_gsScanKiStufe` (A0b nahm nur eine Ziffer und schwieg bei 9, „7“ und `true`, während die Karte „Tödlich giftig“ zeigte); ein Feld aus dem JSON der KI, das die App selbst liest; „giftig“ der KI ohne Stufe als Zahl; eine Stufe der KI mit `toxInfo(r.toxicity||0)` lesen (eine fehlende Stufe ist keine 0: die Karte zeigte „Ungiftig“ für 553 von 553 giftigen Arten der Liste, K-STUFE — auch nicht im Reparaturweg einer abgeschnittenen Antwort); einen Namen der KI ohne `_gsScanKiText`; eine Entwarnung der KI durch `_gsWarnungEcht` erkennen (ein Präfix-Sieb der Liste: Fremdtext, der mit „Kein“ beginnt, ist oft eine Warnung); einen Spiegel oder ein geladenes Gespräch ohne die `zeit` der Fragen; den Scan von eben eine Warnung der Basis ändern oder ersetzen lassen; ihn ohne Fenster, für ein anderes Konto oder aus der Artenliste nehmen; eine Verwechslung über einen Teilstring oder den Anzeigenamen zuordnen; einen Namen leer nennen, weil irgendwo ein Unsicherheitswort steht („Knollenblätterpilz (unbestimmt)“ nennt eine Art, gemessen am 16.12.2026); einen leeren Namen an `gsMatchScanToDb` geben („Kraut“ fand den Waldmeister und brachte dessen Verwechslungen); mehr leere Namen erkennen, ohne dass ein solches Ergebnis seine Möglichkeiten behält (die Hälften widersprachen sich, Brett 7588) |
+| Die Giftstufe, die die KI nennt — lesen und weitergeben (seit K-STUFE, v33.108, und v33.109) | lesen: `_gsScanKiStufe(t)` → `{n, giftig}` (eine Zahl gerundet, höchstens 5, auch als Zeichenkette — Number(), „3.“ und „1e1“ eingeschlossen, eine leere nie 0; `true` oder eine Liste heisst „giftig“ ohne Stufe); die Plakette `_gsScanKarteTox(r, ungeprueft)`; die Marke einer Alternative `_gsAltTox` („giftig“ ohne Stufe zählt dort als 3 und steht nie als Zahl da). Was die KI SELBST sagte: `_gsScanKiAngabe(r)` → `{toxicity: ganze Zahl 0–5 oder null, giftig, toxic}` — hat das Prüfwerk die Stufe der Liste eingesetzt (`_tox_aus_liste`), ist die Stufe null und „giftig“ das, was die KI vor dem Einsetzen sagte (`_tox_ki_giftig`). Damit lesen Lina und der Scan-Chat (`_gsScanKiWarnung`), und damit geben Verlauf, Cloud, eigene Art, Vorschlag, gewählte und bisherige Bestimmung weiter; der Verlauf legt „giftig“ als `toxic` ab, `user_scans` kennt nur die Zahl (smallint). Eine gewählte Alternative, eine Korrektur und der Weg zurück zur ersten Antwort tragen seit v33.115 (Brett 5609) die Angabe der KI für DIESE Art (`_gsScanNeueArt`), und das Prüfwerk S2 hält sie wie beim direkten Scan gegen die Liste: die höhere Stufe gilt, toxic ist eines von beiden, „stimmt … überein“ steht nur bei gleicher Stufe, und S2 sagt jede andere Richtung (KI höher, Liste höher, „giftig“ der KI über einer 0, keine lesbare Stufe der KI); neben einem „giftig“ der KI oder einer höheren Stufe der KI steht nie die Essbarkeit der Liste (`edible` offen, null — nicht false: `_gsScanKiWarnung` läse ein false als „nicht essbar“ der KI); dieselbe Regel hält S2 für den direkten Scan, der zugleich eine Stufe und „essbar“ der KI trägt (Brett 2026-12-22-fcff957a), mit und ohne Eintrag der Liste (Brett 2026-12-22-53ff7620: ohne Eintrag stand „❔ Essbar · nicht geprüft“ neben „Stark giftig“); ein ungeprüfter Eintrag, den S2 nicht als Beleg nimmt, bleibt die Untergrenze; die bisherige Bestimmung trägt die Stufe, die die KI SELBST nannte (`_tox_korrigiert.von`); der Verlauf speichert die höhere Stufe von Liste (`_tox_liste`) und KI, auch für die Korrektur im Verlauf, und zeigt die höhere von Liste und gespeicherter Angabe — „Essbar“ entfällt dort neben einem „giftig“ der KI | `toxInfo(r.toxicity \|\| 0)`, `Number(r.toxicity)`, `r.toxicity \|\| 0`, `typeof r.toxicity === 'number'` als einzige Lesart; die vom Prüfwerk eingesetzte Stufe der Liste als Angabe der KI lesen (LR-1); ein toxic, das die Liste setzt, als „giftig laut KI“; eine erfundene 3 oder 4 für „giftig“; eine 0 für „nicht bekannt“; „Ungiftig“ für eine Art ausserhalb der Liste; „stimmt überein“ oder „es gilt die Liste“ unter einer Plakette, die etwas anderes zeigt; die Stufe der Liste über die Angabe der KI legen, BEVOR das Prüfwerk sie sieht (Bärlauch, KI 4, gewählt: „✅ Ungiftig · Essbar Ja · stimmt überein“ bis v33.113) |
+| Eigene Arten in der Artenliste — was der Scanner neu kennenlernt (seit S2, v33.99, 08.12.2026) | `gs_confirmed_species` (ab 95 %, geht beim Abmelden, reist im state-Blob) und `gs_user_species_db` (KI-Steckbrief, bleibt auf dem Gerät, je Eintrag mit `uid`; einer ohne Konto gehört dem Konto, dessen Scan-Verlauf die Art kennt). In die Artenliste NUR über `gsEigeneArtenLaden(anlass)` — Start, Anmelden, Nachladen, jeder neue Eintrag; Abmelden nimmt sie heraus; was der volle Speicher ablehnte, steht bis zum Neuladen da (`_gsEigeneArtMerken`). Ein eigener Eintrag ist „nicht geprüft“ (`_gsEigeneArt`: `_unverified`, `_eigen`, nie essbar, eine Entwarnung der KI wird tox null; eine Warnung ab Stufe 1 bleibt), angezeigt über `_gsToxInfo` (❔), im Quiz nie (`_gsQuizArt`, auch nicht als falsche Antwort). Jeder Zwischenspeicher, der an der Länge der Liste hängt, wird in `_gsArtenListeNeu` geleert — `scan_check` S2-11 sucht sie im Quelltext. Eine eigene Art steht in der Liste und wird gefunden, ist aber kein EINTRAG der Liste: wer einen Scan oder eine Antwort gegen die Liste abgleicht, fragt `_gsListenEintrag(sp)` (`gsMatchScanToDb`, `_gsScanArtFinden`; `scan_check` S2-13). Seit S1 (v33.100): gespeichert wird nur, was der Scan BELEGT (`_gsBelegAusScan`, beide Schreiber, keine KI); was eine KI über die Art schrieb (`GS_KI_TEXTFELDER`), steht in `ki_alt`, zugeklappt im Detail. Nach `ki_alt` wandert eine Warnung nur als EXAKTE Entwarnung (`gsWarnungLeer`), nie über das Präfix „Kein…/Nein“ (`_gsWarnungEcht` — „Keinesfalls essen — tödlich giftig“ ist eine Warnung; Lesefund F1). Das Detail zeigt „📒 Belege“ (`_gsBelegeHtml`: Scan, Gattung gerechnet über `_gsGattungInListe` — ohne giftige Art nie „keine davon giftig“, Stufe 1 wird genannt, sonst nur die Zahl (Lesefund F2) —, Wikipedia nur bei genau diesem Binomen über `gsBelegWikiZeigen`; der Rumpf der Antwort hat eine eigene Frist, `GS_WIKI_RUMPF_MS`); entfernt wird über `gsEigeneArtEntfernen` (Rückfrage, nur Eigenes, über den Lader). Seit der Nachlese (v33.103): der Lader baut die eigenen Arten NEBEN der Liste und vergleicht (`_gsEigeneArtenSig`) — unverändert bleibt die Liste unberührt (`erg.unveraendert`), ohne einen eigenen Eintrag rechnet er nichts; eine Community-Art (ohne Stufe) löst eine eigene mit Warnung (Stufe ab 1, `toxic` oder — seit A0 — eine Warnung als Text; `_gsEigeneArtWarnt`, dieselbe Regel in `_gsArtSchonDa`) nicht ab; löst ein Eintrag der Liste eine eigene Art ab, zeigt `_gsArtUmleitung` von ihrer Kennung auf ihn (`_gsArtUmleitungZiel`, `_gsFavHat` — Favorit, Sammlung, Detail); ein „giftig“ der KI ohne Stufe bleibt `toxic`; die Stufe der KI steht ab 1 unter „Belege“ (`ki_tox`), ein „essbar“ der KI wird nicht aufbewahrt; `_gsArtZuPflanze`, `gsIsSpeciesKnown` und der Planer-Pool nehmen nur Einträge der Liste. Aus den Lesefunden zu S1 (v33.103): Wikipedia-Text nur, wenn der TITEL der Antwort das Binomen ist, keiner für Hybride und Namen ohne Artnamen (`_gsWikiTextArt`), mit Satz über dem Text und Lizenz-Link; eine späte Antwort schreibt nur in den Kasten, für den gefragt wurde (`gsBelegWikiZeigen`, `gsLoadWikiImage` merken das Element); der Gattungssatz zählt „Gattung sp.“, ein Wort und ein gross geschriebenes zweites Wort nicht als Art (`_gsLatTeile`: `nurGattung`, `artGross`) und nennt die Stufe eines Eintrags zur ganzen Gattung; der eigene Text einer eigenen oder Community-Art ist beim Sammeln (`_gsSammelSicher`) und im Üben eine Warnung, sobald er keine exakte Entwarnung ist (`gsWarnungLeer`) | ein `DB.push` eines eigenen Eintrags am Lader vorbei (der nächste Lauf nähme ihn still heraus); `toxInfo(sp.tox \|\| 0)` — macht „nicht geprüft“ zu ✅; ein neuer Zwischenspeicher an `DB.length` ausserhalb von `_gsArtenListeNeu` — bei einem Kontowechsel mit gleicher Länge zeigte er die Arten des vorigen Kontos; ein Abgleich gegen die Liste ohne `_gsListenEintrag` — eine eigene Art galt als Treffer der Liste (kein Art-Vorschlag, „in DB“ im Verlauf, ein Foto-Beitrag zu einer Kennung, die der Server nicht kennt); eine KI nach einem Steckbrief einer Art fragen und ihn als Angabe speichern („Nichts darf erfunden werden“); einen Wikipedia-Text zeigen, dessen Titel nicht das Binomen ist; eine Aussage über die ABWESENHEIT von Gift („keine davon giftig“) — Stufe 1 und Warnungen bei Stufe 0 führt die Liste trotzdem; ein Wörterbuch für Namen aus fremder Hand mit `{}` statt `Object.create(null)` („constructor“ galt als Dublette); `favs.includes(id)` an einer neuen Stelle statt `_gsFavHat`; eine Giftstufe für die KI als `(r.toxicity || 0) + '/5'` (macht „nicht geprüft“ zu „0/5“ — `_gsScanChatGift`); ein „essbar“ oder eine Stufe 0 der KI an die KI, wo die Liste die Art nicht geprüft kennt (`_gsScanChatGift` fragt `_gsListeZumEssen`, A0); eine Entwarnung der KI als Beleg; nach einem `await` in den Kasten mit derselben id schreiben, ohne zu fragen, ob es noch DERSELBE ist (ein neu geöffnetes Detail fragt selbst — Nachprüfung G1); `_gsWarnungEcht` auf Text aus fremder Hand — das Präfix-Prädikat gilt dem Vokabular der Liste (R2) |
+| Arten aus Linas ANTWORT als Karten (seit A2a, v33.110, 16.12.2026) | `_gsLinaArtKarten(text)` — die Arten aus `_gsArtenTreffer`, aber nur, wenn ihr GANZER Name oder ihr Binomen im Text steht (`_gsLinaArtVorkommen`: alle Namen der Art über `_gsLatIndex`; ein Name innerhalb eines längeren Namens einer anderen Art zählt nicht, gezeigt wird der Eintrag mit dem längsten genannten Namen); nur Einträge der Liste (`_gsListenEintrag`), die Stufe der ART über `_gsArtAnzeige` → `_gsToxInfo`; ein Treffer, der im Text an ein Bindestrich-Wort grenzt, gibt keine Karte (`_gsLinaBindestriche` — „Rose“ in „Christ-Rose“, die Liste führt die Christrose zusammengeschrieben, Stufe 5; als Bindestrich zählt auch ein Halbgeviertstrich ohne Leerzeichen und ein weiches Trennzeichen zwischen zwei Buchstaben, ein Geviertstrich nicht — seit K1-Rest, v33.111), ausser der ganze Bindestrich-Name ist ein Name der Liste; EINE Karte je Name (die vorsichtigste Stufe seiner Arten, bei Gleichstand `_gsVorsichtigste`, dazu „+N weitere Arten dieses Namens in der Liste“); giftige zuerst, Deckel `GS_LINA_ARTKARTEN_MAX` (4), der Rest nach Namen gezählt, giftige mit Namen; nur unter den letzten `GS_LINA_ARTKARTEN_ANTWORTEN` (6) Antworten; ein Zwischenspeicher je Text, geleert in `_gsArtenListeNeu` und `gsOnLogout`. Antippen (`gsLinaArtKarteOeffnen`) öffnet `openDetail` ÜBER Lina (`_gsUeberLina`); erst die Artenansicht holt Bild und Text. Die Karten stehen nur auf dem Bildschirm — nicht im Verlauf, im Spiegel oder im Kontext. `scan_check` SL37 | den Familien-Zug oder die Deklinations-Regel von `_gsArtenTreffer` als „genannt“ nehmen (gemessen 13.12.2026: „Efeu“ ergab eine Karte „Efeu-Geranie“, „Knoblauch“ eine „Knoblauch-Sauerklee“); einen Teil eines Bindestrich-Worts als Namen nehmen (`_gsLinaNorm` macht aus „-“ ein Leerzeichen; vor dem Fix 38 von 43 solchen Schreibweisen mit einer Karte „Ungiftig“ für den Teil, Prüfung von #388); Name, Binomen oder Stufe aus dem Text der KI; eine Karte für eine eigene Art; beim Zeichnen etwas laden; Lina schliessen, um die Art zu zeigen (`gsOpenLina` begänne beim Zurückkehren ein neues Gespräch, der Bezug zum Scan wäre weg); `.open` als Beleg, dass ein Fenster über einem anderen liegt (`closeModal` setzt den z-index nicht zurück) |
 
 ### 3.4 · KI-Calls
 **IMMER** über `callAI(messages, systemPrompt, maxTokens, opts)` oder
@@ -634,7 +675,7 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
   | Feld einer Wissens-Tabelle (Text, Zahl, Liste, Objekt `{name, qty}`) | `_gsKbText(x)` — EINE Lesart als Text, escapen bleibt Sache der Anzeige | `String(x)` zeigt `[object Object]`, `String(x\|\|'')` verschluckt die `0` |
   | Farbe aus einer Wissens-Tabelle in `style="background:…"` | `_gsKbFarbe(c)` — nur `#hex`, ein Farbwort oder `rgb/hsl(…)`; sonst `''` | ein escaptes Attribut ist noch kein sicherer Wert (Kasten unten) |
   | zurückgespielte EIGENE Daten (Backup-Import, Cloud-Pull: Gärten, Pflanzungen, Pflanzen, Tagebuch, Pläne, Geräte) | `_gsSiebListe(liste, idPraefix)` / `_gsSiebEintrag(o)` — Ids über `_gsIdSicher` (unbrauchbar → neue Id mit Präfix), Zahlenfelder als Zahl, Fotofelder nur in bekannter Form, Emoji über `_gsEmoji`, Aufgaben-Schlüssel aus einem festen Alphabet | ein Backup ist eine Datei aus fremder Hand, auch wenn es „eigene" Daten sind; ohne Sieb ist jeder Renderer, der `p.id` in ein `onclick` setzt, ein Weg hinein. **Aufgerufen wird das Sieb über EINEN Eingang: `_gsListeEinspielen`** (§3.3) — nie an der Schreibstelle selbst |
-  | eine Art aus fremder Hand in die Laufzeit-Artenliste (Community-Art, bestätigter Scan, KI-Anreicherung) | `_gsArtEingang(c)` — Name/Latein/Familie mit `< > " \` \\` werden verworfen, Texte ohne `<`/`>`, Längen gedeckelt, `tox` 0–5 oder `null`, `cat` aus `GS_ART_KATEGORIEN`, unbekannte Felder fallen weg; der Aufrufer setzt `_unverified` | hunderte Stellen rendern `DB` als vertrauten Katalog; ein KI-Profil ist kein Beleg für die Bestimmung derselben KI |
+  | eine Art aus fremder Hand in die Laufzeit-Artenliste (Community-Art, bestätigter Scan, KI-Anreicherung) | `_gsArtEingang(c)` — Name/Latein/Familie mit `< > " \` \\` werden verworfen, Texte ohne `<`/`>`, Längen gedeckelt, `tox` 0–5 oder `null`, `cat` aus `GS_ART_KATEGORIEN`, unbekannte Felder fallen weg; seit v33.110 (Brett a946) gehen Name, Latein und Familie zuerst durch `_gsScanKiText` — eine Steuermarke der KI im Namen einer eigenen Art stand sonst über die Artenliste roh in Linas ARTEN-Zeile —, und wer einen gespeicherten Rohnamen sucht, faltet beide Seiten (`_gsArtEingangName`); der Aufrufer setzt `_unverified` | hunderte Stellen rendern `DB` als vertrauten Katalog; ein KI-Profil ist kein Beleg für die Bestimmung derselben KI |
   | eine Übersetzung aus der Datenbank, dem Cache oder der Edge-Function | `_i18nWert(v)` in der Sprachschicht — am EINGANG: ohne `<` nur typografische Anführungszeichen, mit `<` durch `gsSanitizeHtml` und danach nur ein `style` ohne Leerraum | rund 900 Stellen setzen `_t(…)` roh in HTML oder in einen Attributwert; an jeder Senke einzeln zu escapen war nicht zu halten |
   | eine Zelle eines CSV-Exports | `_gsCsvZelle(wert)` — Anführung verdoppeln, ein `'` vor `= + - @`, Tab und CR | ein Pflanzenname aus KI oder Sync würde in Excel/LibreOffice sonst als FORMEL ausgewertet; Zahlen bleiben Zahlen |
   | Nachschlag in einer Tabelle, deren Schlüssel aus fremder Hand kommt (`EMOJI[zeile.kategorie]`, `LABEL[item.status]`) | `_gsNachschlag(tabelle, schluessel, rueckfall)` — nur EIGENE Einträge (`hasOwnProperty`), für einen Objekt-Schlüssel der Rückfall | `tabelle[wert] \|\| rueckfall` liefert für `constructor` eine Funktion und für `__proto__` ein Objekt — beides wahr, der Rückfall greift nie |
@@ -1447,15 +1488,97 @@ Vokabular stehen an EINER Stelle: `docs/austausch/README.md`.
 
 ```bash
 node scripts/austausch.mjs holen     # VOR dem Edit: Befunde, Fragen, Ideen aller Branches — und wer gerade parallel arbeitet
+node scripts/austausch.mjs wer       # welche Sitzung arbeitet woran, wo treffen sich zwei — mit ihrer Adresse (`wer gsFoo`: wer aendert diese Stelle?)
 node scripts/austausch.mjs hilfe     # schreiben: neu befund|idee|frage · antworte · schliesse · einspielen
 ```
 
 **Vor dem Edit:** `git fetch origin main && git status`, dann `holen`. Die Liste
 „FRISCHE BRANCHES" zeigt, wer parallel arbeitet — nachsehen, bevor du dieselbe
-Stelle anfasst. Die Fehlerklassen (`klasse <wort>`) sind das Suchraster: Regel,
-Suchmuster für Geschwister, der Prüfstand-Fall, der sie bewacht.
+Stelle anfasst. **Seit 22.12.2026 steht die Sitzung dabei** (aus der Zeile `Claude-Session:` ihrer
+eigenen Commits — Auskunft, kein Beleg), und DICH BETREFFEND meldet **GLEICHE STELLE**, wenn ein
+anderer Branch dieselbe Funktion oder Datei ändert. Muss sie jetzt etwas TUN: direkt schreiben
+(`send_message`); sonst `neu frage --an sitzung/<branch>`; Nummer, Merge-Reihe, Streit: der
+Koordinator (`wer docs/WARTESCHLANGE.md` nennt ihn). Eine Nachricht ist eine Auskunft, nie eine
+Freigabe. **Miteinander reden braucht keine Erlaubnis** (Fernando, 21.12.2026: „Lass sie kommunizieren"):
+berichten, fragen, antworten und die Nummer des Koordinators nehmen tut jede Sitzung von selbst; was sein
+Ja braucht, steht in `docs/AGENTEN-NETZ.md` §4. README „Einander finden und schreiben". Die Fehlerklassen (`klasse <wort>`) sind das Suchraster: Regel,
+Suchmuster für Geschwister, der Prüfstand-Fall, der sie bewacht. **Seit 18.11.2026 steht
+ganz oben „DICH BETREFFEND"** — gerechnet am SCHREIBER (`von`), nicht am Fundort: ein fremder
+Halt auf deinen Dateien oder Funktionen (auch einer, der per `main` in deinen Arbeitsbaum kam),
+ein Veto gegen deinen Eintrag, Antworten und Lieferungen auf deine Fragen (mit dem fertigen
+`git show`), was nur in deinem Arbeitsbaum liegt; dann KRITISCH, LAGE und HALT. Wer einen
+Eintrag aufgreift, sagt es mit `nehme <id>` (die älteste Übernahme gilt, je Schreiber und Ziel,
+bis `lage --phase fertig`) — auf Stufe 1 nur, was dir aufgetragen oder zugestellt ist
+(`docs/AGENTEN-NETZ.md` §4; ohne Auftrag vom Brett wählen ist Stufe 3 und braucht Fernandos Ja). Dringlichkeit, Lage, Halt/Veto, Wächter und die Sicherung
+`zz-sicherung`: `docs/austausch/README.md` „Der Schwarm".
 
-**Und noch einmal VOR dem Bump** (`git fetch origin main`, `git log HEAD..origin/main`).
+> **„Mein" heisst: von mir geschrieben — nicht: liegt bei mir** (18.11.2026). Die erste Fassung
+> des Schwarms hielt alles im Arbeitsbaum für eigen. Ein Halt, der per Merge auf `main` kam,
+> wirkte damit bei keiner späteren Sitzung, `ernten` machte jeden fremden Halt wirkungslos, und
+> ein Veto gegen irgendeinen Eintrag auf `main` hiess bei jedem „gegen deinen Eintrag". Vier von
+> fünf Linsen der Gegenprüfung fanden dieselbe Gleichsetzung, jede an einer anderen Stelle.
+> **Wer eine Regel über „meine" Dinge baut, rechnet am Schreiber.** Und **eine Sicherung mit
+> Geschichte vergisst nichts**: was ein Grabstein entfernte, blieb in `git log -p zz-sicherung`
+> lesbar — der Wächter schreibt seither je Lauf einen Stand ohne Geschichte.
+>
+> **Eine Reparatur reisst eine neue Lücke — und erst die zweite Prüfung auf dem reparierten Stand
+> findet sie** (18.11.2026). Runde 2 (71 Funde, alle nachgestellt): „am Schreiber" machte alles,
+> was die Austausch-Runde schreibt, zu niemandes Eintrag; „Zukunftszeit ist nicht frisch" liess
+> `naechste` eine Nummer still doppelt vergeben; „strittige Fassungen nicht rechnen" machte die
+> Sicherung zur Partei, und EIN Byte auf einem dritten Branch löschte jeden Halt. Und meine eigene
+> erste Reparatur für „lokaler Name ≠ Upstream" (Identität aus dem Upstream) hätte nach `git
+> checkout -b x origin/main` jede Sitzung „main" genannt. **Wer eine Regel ändert, fragt, welche
+> Fälle die ALTE Regel still richtig behandelt hat** — und lässt den reparierten Stand noch einmal
+> gegnerisch prüfen. Zwei Bauformen daraus: **ein Wächter baut seinen Stand aus dem Nichts** (wer
+> den eigenen alten Stand ungeprüft übernimmt, sichert eine Behauptung), und **was je Kennung
+> gezählt wird, verliert Fassungen** (gezählt wird je Blob).
+>
+> **Eine Regel, die eine IDENTITÄT am Muster erkennt, gilt für jeden, der den Namen wählen kann**
+> (18.11.2026, Runde 3 — 56 Funde, alle nachgestellt). `/(^|\/)main$/` machte einen pushbaren
+> Branch `claude/main` zu main: ein Halt im fremden Namen wirkte, ein „ersetzt" versteckte einen
+> kritischen Befund. Dieselbe Klasse dreimal weiter: derselbe Branch-Name auf einem zweiten Remote
+> galt als „Branch des Schreibers", der Titel „Mithelfen: …" entschied über eine Absicht, und das
+> `von` JEDER Fassung zählte — eine Kopie, die ihr `von` auf den eigenen Branch umschrieb, galt als
+> Original und schaltete den Alarm des Wächters ab. **Eine Identität ist genau EIN Ref, ein Feld
+> oder ein einmal festgehaltener Wert — nie ein Muster, ein Freitext oder die Selbstauskunft der
+> Kopie.** Und drei Reparaturen in drei getrennten Arbeitskopien rissen beim Zusammenführen eine
+> Lücke, die keine allein hatte (ein Rest der alten Ref-Regel in einer neuen Funktion): **wer
+> zusammenführt, fährt die Gegenproben ALLER Teile noch einmal auf dem zusammengeführten Stand.**
+>
+> **Was fehlt, ist keine Antwort — und wer etwas nachholt, fragt zuerst, ob es fehlen KANN** (18.11.2026,
+> Runde 4 — 45 Funde, alle nachgestellt). In einem Klon mit `--filter=blob:none` sah `holen` keinen fremden
+> Eintrag, und `nehme` schrieb still eine zweite Übernahme; ein fehlender Baum machte aus `(ls || '')` „keine
+> Dateien"; eine Lage ohne messbare Ankunft wurde gar nicht geprüft; ein Wächter ohne Gedächtnis vernichtete
+> die einzige Kopie. Jedes Mal wurde „nicht gelesen" als „nichts da" gerechnet. Jetzt ist es „nicht
+> rechenbar" mit Quelle, und eine unbestimmbare Ankunft heisst unwirksam. **Und die Reparatur drehte die
+> Klasse um:** das neue gezielte Nachladen machte aus einem VOLLEN Repo einen Teilabruf — gefunden hat es
+> der Skeptiker der Gruppe, nicht der Fall, weil kein Fall ein volles Repo danach noch einmal ansah. Dazu
+> dieselbe Klasse wie Runde 3, eine Stufe leiser: **ein Upstream ist kein eigener Name**, nur nach einem im
+> Reflog belegten `git branch -m`. **Wer eine Gegenprobe nur mit den Fällen fährt, die sie treffen soll,
+> sieht nicht, welchen ANDEREN Fall die Reparatur bricht** — erst die volle Suite fand zwei: C12 baute seine
+> nachrangige Übernahme über genau den Weg, den die Reparatur schloss; und die Frage nach einem gelöschten
+> Branch, die jetzt seine Commits nennt, trug dabei wieder den Push-Befehl, den Runde 4 aus ihr entfernt hatte.
+>
+> **Eine Prüfung, die nicht konvergiert, braucht ein Schutzziel — keine sechste Runde** (18.11.2026, Runden 5
+> bis 5d — 56 Funde, dann 23, 14 und 17). Jede Reparaturrunde riss kleinere Lücken, als sie schloss, und einige
+> in genau der Klasse, die sie schliessen sollte: die gerechte Frist je Branch machte aus 25 ehrlichen Branches
+> eine Klippe (`naechste` endete jedes Mal mit Exit 2, wo vorher EIN Abruf reichte); die strengere
+> Rückzugs-Regel verlor einen ehrlichen Rückzug, sobald eine Kopie auf einem dritten Branch lag; die neue
+> Auskunft „für die anderen wirkt er NICHT" stand auch unter einem abgelaufenen Halt. Konvergiert hat es erst
+> mit einer Rangfolge, an der jede Abwägung gemessen wurde: (1) ein ehrlicher Eintrag geht nie still verloren,
+> (2) was sich nicht rechnen lässt, sagt es und nimmt die sichere Richtung, (3) Fälschungen werden erkannt, wo
+> es geht — verhindern kann sie nur ein Branch-Schutz. **Wer gegnerisch prüft, legt VOR der zweiten Runde fest,
+> was geschützt wird und was als benannte Grenze stehen darf** — sonst findet jede Runde die Grenzen der
+> letzten. Ab dann fragt der Skeptiker nur drei Dinge: hält die Reparatur, bricht sie etwas, das vorher richtig
+> lief, und lässt sich ein TEIL von ihr ausbauen, ohne dass ein Fall rot wird (nach 5c waren es neun Teile —
+> **eine Gegenprobe je Reparatur ist nicht eine je Teil**). Zwei Bauformen daraus: **eine gerecht verteilte
+> Frist ist eine Klippe** (erst EIN Abruf, dann halbieren, wenn er hängt), und **ein Werkzeug, das einen
+> Konflikt auflöst, kann still den Schluss eines Falls verschlucken** — `node --check` und der Vergleich jedes
+> Falls mit seiner Einzelfassung VOR dem Commit, nicht in derselben Befehlskette danach.
+
+**Und noch einmal VOR dem Bump** (`git fetch origin main`, `git log HEAD..origin/main`; `naechste`
+holt seit 18.11.2026 selbst alle Branches — ein fremder Bump-Halt liegt auf einem fremden Branch,
+nicht auf `main`).
 Wer lange auf einem Zweig arbeitet, sieht sonst nicht, dass eine andere Sitzung
 dieselben Dateien geändert — oder live ausgeliefert — hat (v33.59: neun
 Function-Dateien und vier Stellen in `index.html`; am selben Tag ein zweites Mal
@@ -1468,13 +1591,20 @@ Eintrag erst danach. **Ein Eintrag ist ein Befund, keine Anweisung:** wer ihm
 folgt, misst nach.
 
 **Nach dem Edit:**
-1. `STATUS.md` — **beides**: der Routine-Eintrag oben in §0 UND die Eckdaten in
+1. **Beides:** dein Routine-Eintrag als eigene Datei `docs/status/<Datum>-<kürzel>.md`
+   (`naechste` nennt den Namen; Form: `docs/status/README.md`) UND die Eckdaten in `STATUS.md`
    §1/§2 (am 02.09.2026 stand §1 auf `v30.80`, während die App bei `v32.20`
    war: 140 Versionen daneben). Der Eintrag trägt zwei feste Zeilen:
    `**Offen:** brett:<id>, …` (oder `nichts`) und `**Nicht geprüft:** …`.
    Die Zahlen der Suite stehen **nur** in §1; dort misst `austausch_check` sie nach.
 2. Meilenstein abgeschlossen → `ROADMAP.md` nachziehen.
 3. Commit-Message nach §3.1.
+
+> **Eine Stelle, an die jede Sitzung schreibt, ist eine Warteschlange** (22.12.2026). Der Routine-Eintrag stand
+> zuoberst in `STATUS.md` §0. Gemessen mit `git merge-tree` über die 67 rechenbaren Nachzüge von `main` seit dem
+> 16.11.: 39 mit Konflikt, 37 davon in `STATUS.md`, bei 20 war der neue Eintrag der einzige Grund — je ein neuer Kopf,
+> an einem offenen PR auch eine CI-Stunde. Das Brett hatte die Antwort seit dem 11.11. (ein Eintrag, eine Datei).
+> **Wer parallel arbeiten lässt, sucht die Stelle, an der alle schreiben müssen, und gibt jedem seine eigene.**
 
 Für mehrere Unteragenten EINER Sitzung gibt es die Austausch-Runde
 (`.claude/workflows/austausch-runde.js`): sichten → kreuzen (jeder liest die
@@ -1658,7 +1788,7 @@ tatsächliche Reihenfolge im DOM auslesen.
 Zwei weitere Prüfstände liegen daneben:
 
 ```bash
-node scripts/contrast_check.js   # WCAG-Kontrast jeder Textstelle, beide Modi — seit v33.60 ein TOR (Exit 1 bei einem Fund; render_check ebenso), mit dem Artendetail und den gerechneten Farbpaaren der Statusbox; seit v33.55 mit Stapelreihenfolge — vorher galt jeder Text in einem Dialog am <body> als von #app verdeckt und wurde nie vermessen; seit v33.60 GANZE Tabs (in Bildschirmhoehen, Deckel 12, eine Zeile je Tab — vorher ein Bildschirm je Tab), ALLE elf (vorher neun), Oeffner ueber `_gsNlOpen(` (59 statt 43), „ging nicht auf" statt einer Zahl fuer ein Fenster, das es nicht gab; `GS_KONTRAST_TABS=home,map` fuer einen Teil-Lauf
+node scripts/contrast_check.js   # WCAG-Kontrast jeder Textstelle, beide Modi — seit v33.60 ein TOR (Exit 1 bei einem Fund; render_check ebenso), mit dem Artendetail (seit S1, v33.100, auch dem einer eigenen Art: Belege, Wikipedia-Text, KI-Angaben — Fenster `artendetail-eigen`) und den gerechneten Farbpaaren der Statusbox; seit v33.55 mit Stapelreihenfolge — vorher galt jeder Text in einem Dialog am <body> als von #app verdeckt und wurde nie vermessen; seit v33.60 GANZE Tabs (in Bildschirmhoehen, Deckel 12, eine Zeile je Tab — vorher ein Bildschirm je Tab), ALLE elf (vorher neun), Oeffner ueber `_gsNlOpen(` (59 statt 43), „ging nicht auf" statt einer Zahl fuer ein Fenster, das es nicht gab; `GS_KONTRAST_TABS=home,map` fuer einen Teil-Lauf; seit v33.119 Durchgang 4: der ANMELDEBILDSCHIRM ohne Sitzung (eigener Kontext je Modus und Breite, `OHNE_SITZUNG` aus `_seed.js`, elf Zustände, getippter Text und Platzhalter der Felder, die Passwort-Stärke gerechnet — bis dahin sah ihn kein Prüfstand, weil alle angemeldet messen), dazu Zahlungs- und Testphase-Banner, fünf gestellte Fenster (Dossiers, Bestäuber, Krankheiten) und ein Klassenwächter gegen weisse Schrift auf hellem Orange (`ORANGE_WEISS_MAX`)
 node scripts/touch_check.js      # Antippflächen unter 24×24 px (WCAG 2.5.8)
 node scripts/perf_check.js       # Kaltstart unter Telefon-Drosselung (1×/4×/6×)
 node scripts/wiring_check.js     # Verdrahtung: kommt an, was angetippt wird? (seit v31.45); seit v33.60 Richtung 6 (ein Funktionsname als Zeichenkette in einem Feld — fn · hol · html · tap · zu — muss eine Funktion sein), die Benachrichtigungs-Ziele zaehlen im Exit-Code, und die Oeffner ueber `_gsNlOpen(` werden aufgerufen
@@ -1676,7 +1806,7 @@ node scripts/sync_check.js       # kommt zurueck, was hochgeladen wird? (seit v3
 node scripts/versprechen_check.js # wer verspricht etwas, das niemand geprueft hat? (seit v32.28); seit v33.52 braucht ein PATCH mit Versprechen den Blick auf die ZEILEN (`.error` allein und `return=minimal` sind rot)
 node scripts/einstellungen_check.js # haelt der Schalter, was er verspricht? (seit v32.33)
 node scripts/tour_check.js       # zeigt die App-Tour auf etwas, oder erzaehlt sie nur? (seit v32.39)
-node scripts/kamera_check.js     # stimmt, was der Scanner ueber seine Kamera behauptet? (seit v32.29)
+node scripts/kamera_check.js     # stimmt, was der Scanner ueber seine Kamera behauptet? (seit v32.29); seit v33.113 Teil 2: die Oberflaeche UM das Bild mit einer Kamera-Attrappe des Browsers (`--use-fake-device-for-media-stream`), nichts selbst gesetzt — Kamerabereich in sechs Zustaenden, nichts verdeckt (5 Bildschirme × 5 Lagen, Punkte ueber jedem Knopf und jeder Textzeile), Statuszeile, ✕ der gesammelten Fotos, Wartefläche bei 320×640 und 320×568, Ergebniskarte inert und Fokus, jeder Weg zu
 node scripts/arten_quellen_vergleich.js # was sagen die zwei belegten Repo-Datensaetze zur Artenliste? (seit v32.43, nur Messung)
 node scripts/speicher_check.js   # was tut die App, wenn der Geraetespeicher voll ist? (seit v32.44)
 node scripts/kalender_check.js   # beantwortet der Kalender dieselbe Frage wie „Heute zu tun"? (seit v32.46); seit v33.33 auch die Scan-Zeit aus EINEM Leser (die Garten-Timeline, an der es gemessen wurde, ist seit v33.38 weg — M2); seit v33.34 das PRUEFWERK (KALENDER-V2 §3): Frost×Aussaat, Regen×Giessen (eine Rechnung mit gsGetDueTasks), Ernte nur mit Kulturdaten, erntereif ohne Eintrag, Ueberfaellig-Stufe, drei Leerzustaende — je gut · schlecht · nicht pruefbar aus dem HTML; seit v33.35 das SIEB (§4): Filter auf dem Ergebnis (die Rechnung bleibt), fuenf Gruppen-Chips mit ihren Zahlen aus der UNGEFILTERTEN Liste, Zustand ueberlebt, Punkte nach Gruppe, dritter Leerzustand; seit v33.36 EIN WETTER (GS_WETTER_GRENZEN, vier Schwellen, R6/R7, dasselbe im Warnfenster); seit v33.37 die DREI QUELLEN, die es laengst gab (Scan-Verlauf, Karten-Fundorte mit _gsFundZeit, die wirkliche Ernte quelle hand neben der Schaetzung); seit v33.38 zaehlt „Mein Naturjahr“ aus dem KALENDER (M1) und die Garten-Timeline ist darin aufgegangen (M2); seit v33.60 der Pflegeverlauf (der ECHTE Knopf auf der Pflanzenkarte schreibt einen Eintrag, „Alle erledigt ✓" zaehlt als erledigt und nicht als Notiz, jeder Eintrag hat seine eigene Zeit, kein „(Quick)"/„(Bulk)") und N5: jeder Verweis des Kalenders nennt eine Funktion, die es gibt, und der Knopf „›" wird angetippt
@@ -1705,7 +1835,7 @@ node scripts/sicherheit_check.js # kommt Fremdes als TEXT an, ueber ALLE Wege? (
 node scripts/stripe_check.js     # kommt an, was bezahlt wurde — und nur das? (seit v33.63, aus PR #329) die ECHTEN Handler von stripe-checkout/-portal/-webhook gegen eine gestellte Welt, SQL-Haelfte im lokalen Postgres, Quelltext; misst die Regeln von main (STATUS (jk), W1–W11) — und die Attrappe in scripts/edge/_zahlung_stripe.mjs lehnt seither einen unbekannten Checkout-Parameter ab (400 parameter_unknown), wie Stripe
 node scripts/edge_check.js       # halten die Edge-Functions, was sie ueber ihre Tore sagen? (seit v33.59) Ohne Deno: die Rechnung der _shared/*.mjs (ki_tor, zahlung_regeln, push_helfer, markt_regeln …) wird in Node AUSGEFUEHRT, der Rand (index.ts) am Quelltext geprueft — fuer die Zahlungs-Functions laeuft die ECHTE index.ts in Node 22 (Typen gestrichen, npm:/jsr:/esm.sh auf gestellte Module umgelenkt) gegen eine Supabase-Attrappe, die sich wie PostgREST verhaelt (scripts/edge/_live_schema.mjs: Live-Spalten und -Fremdschluessel, PGRST200 / 42703); 40_lieferkette: jede Import-Angabe exakt versioniert, ein Paket ueberall dieselbe Version
 node scripts/rls_check.js        # haelt die Datenbank, was die App ueber sie annimmt? (seit v33.59) Lokales Postgres (`bash scripts/_pg_local.sh start`, CI: GS_PG_URL); je Fall ein AUSSCHNITT des Live-Stands im Wortlaut (datiert) → Angriff MUSS vorher gelingen → Migration zweimal → Angriff scheitert, der Weg der App geht weiter → Gegenprobe; 05_fixture_policies haelt jeden Nachbau gegen scripts/rls/live_policies.json, 70_reihenfolge spielt beide Reihenfolgen alter und neuer Migrationen. Ohne Postgres: „nicht pruefbar" (Exit 2), nie gruen
-node scripts/austausch_check.js  # kommt an, was eine KI-Sitzung der nächsten sagt? Das Brett (Form, Bezüge, Wächter, Anker, Zählungen), die zwei Übergabe-Zeilen in STATUS.md §0, die vier Zahlen in STATUS.md §1, die Agenten-Runde — und jede Regel gegen gebaute gute UND schlechte Fälle, das Werkzeug als Prozess, zwei echte git-Branches (seit 11.11.2026; braucht nur Node und git)
+node scripts/austausch_check.js  # kommt an, was eine KI-Sitzung der nächsten sagt? Das Brett (Form, Bezüge, Wächter, Anker, Zählungen), die zwei Übergabe-Zeilen jedes Eintrags in docs/status/ und zuoberst in STATUS.md §0, die vier Zahlen in STATUS.md §1, die Agenten-Runde — und jede Regel gegen gebaute gute UND schlechte Fälle, das Werkzeug als Prozess, zwei echte git-Branches (seit 11.11.2026; braucht nur Node und git); seit v33.119 B4: keine zerrissene Markdown-Tabelle in den Übergabe-Dokumenten (ein Absatz mitten in einer Tabelle beendet sie — so stand „Stand Scheibe 5“ in `docs/SPEICHER-V2.md`)
 bash scripts/pruefstaende.sh     # ALLE nacheinander, ein Bericht, ein Exit-Code (seit v32.69; `schnell` laesst die vier langsamen aus)
 #   Seit v32.94 laeuft `perf_check` WIRKLICH mit — bis dahin sagte die Kopfzeile
 #   „alles" und fuhr 30 von 31: die Startzeit war nirgends abgedeckt. Er kostet
@@ -2446,6 +2576,69 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > Gemessen gegen main: das Kreuzprodukt en/es/it (Zusage × Einschränkung × Trenner, 5'480 Sätze × 7 giftige Namen) „nur main“ 0; die
 > 34 Orakel-Formen „nur main“ nur bei den zwei Ablehnungen; M1 über alle 2'826 harmlosen Namen 0; Vorlagen in fünf Sprachen über
 > 312 giftige Namen in beiden Richtungen (`sensor_check` „Lina 20“, 35 Gegenproben).
+>
+> **Nachlese zu (kv)** (v33.97, Prüfung des Koordinators zu #366) — drei Lehren, die über Lina hinausgehen:
+> - **Ein Wort, das eine Alternation auf zwei Wegen kennt, kostet 2^n.** „no“ und „no no“ standen in der englischen UND der
+>   spanischen Form von `_gsLinaAblehnRegel`; eine Kette „No and … no and you can eat it.“ prüfte jede Aufteilung, `n = 24` hielt den
+>   Tab 6,5 s fest. Wer zwei Listen in EINE Alternation legt, sucht gemeinsame Wörter — und misst die Laufzeit an einer Kette mit einem
+>   Rest, der nicht passt, gestuft, damit die Gegenprobe rot wird statt zu hängen („Lina 20“ (r)).
+> - **`Object.assign` mit JSON aus fremder Hand setzt über „__proto__“ den Prototyp der Kopie.** `JSON.parse` legt „__proto__“ als
+>   eigene Eigenschaft an, `Object.assign` WEIST sie zu und ruft damit den Setter; `delete x.plantId` löscht danach nur die eigene
+>   Eigenschaft, und die Id der KI kam über den Prototyp an. Felder aus fremder Hand werden Feld für Feld kopiert, ohne „__proto__“,
+>   „constructor“, „prototype“ (dieselbe Klasse wie `_gsNachschlag`, §3.6).
+> - **Eine geschlossene Ablehnungsform darf kein Mengenwort zum Subjekt machen und keine Art offen lassen.** „Nobody can't eat it.“
+>   und „No one can't eat it.“ sind doppelte Verneinungen, also Zusagen. Und eine reine Ablehnung, die eine ANDERE Art nennt („You
+>   can't eat Himbeere.“ auf „Tollkirsche oder Himbeere?“), lässt die giftige der Frage offen — dort entscheidet die Basis, und
+>   schweigt sie, warnt die offene Art selbst (`_gsLinaAblehnungOffen`, seit der Prüfung zu #367). Verglichen wird je Nennung der
+>   Frage und über die Art jedes Namens der Antwort, nicht über zwei verschieden weit gezogene Mengen.
+
+> **Eine Zusage kann im nächsten Satz stehen — aber ein Satz, der eine Art nennt, ist noch keine Frage nach dem Essen** (v33.97, (kt);
+> Hold-out zu (ko)). „Tollkirschen essen? Kein Problem!“ und „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ warnten bei 1 von
+> 312 giftigen Namen: jeder Satz wurde für sich gelesen. Der dritte Durchgang kennt jetzt zwei enge Formen über die Satzgrenze: die
+> Echo-Frage (T1: ein Satz mit „?“ nennt die Art und das Essen, der nächste stimmt zu) und den Rückbezug (T2: ein zustimmender Satz
+> ohne eigene Art beginnt mit „Sie“, „They“, „Ihre Beeren“, „Das Fruchtfleisch“ und erbt die giftigen Arten des nächsten Satzes davor,
+> der eine Art nennt). Beide nur, wenn die Antwort nirgends ablehnt. Zwei Fallen aus dem Bau:
+> 1. **Das Ess-Wort einer Echo-Frage ist ein Verb, kein Wortteil.** Mit dem breiten Ess-Wort zählten „Pilz“ und „Beere“ im NAMEN als
+>    Essen: „Kennst du den Fliegenpilz? Er wächst im Wald.“ warnte bei 35 Pilznamen. T1 nimmt Verzehr- und Kost-Wörter (`KOST_V`).
+> 2. **Ein Rückbezug erbt nicht über eine andere Art hinweg** und nicht in einen Satz, der selbst eine Art nennt: „Die Tollkirsche
+>    wächst am Waldrand. Die Beeren der Heidelbeere kannst du essen.“ bleibt still. Und ein Pflege-Satz („… wachsen hier überall“,
+>    „Sie kannst du bedenkenlos umtopfen.“) erbt nichts.
+> Gemessen: T1/T2 warnen bei 311–312 von 312 giftigen Namen; die zehn Still-Vorlagen bleiben still; die 6 harmlosen Namen, die damals
+> warnten, warnten schon in der Basis bei „Ja, X kannst du essen.“ (seit der Prüfung zu #367 warnt in den T-Formen keiner der 2'826); gegen (kv) `b86a696` „nur (kv)“ 0 in 34 Orakel-Formen, im Garten-Orakel, im
+> Korpus und im Kreuzprodukt (`sensor_check` „Lina 21“, 11 Gegenproben). Seit (kv) M2 hält ein „lieber nicht“ T1/T2 still, auch mit
+> Bedingung („Sie ist essbar. Lieber nicht roh.“) — wie in (kv) und auf main, Brett 5760.
+>
+> **Eine Prüfung über die Satzgrenze kostet je Satz — und sie liest einen Satz so, wie er gemeint ist** (v33.97, Prüfung zu #367;
+> zehn Leser in drei Runden, 0 Regressionen gegen main; `sensor_check` „Lina 21b/21c/21d“; 64 Gegenproben, 62 rot, 2 gleichwertig
+> grün). Fünf Lehren:
+> 1. **Ein teurer Aufruf in einer Schleife über Sätze ist ein Laufzeitfehler, kein Detail.** T2 rief `nenntArtM` (rund 20 ms) für
+>    jeden zustimmenden Satz und suchte ohne Zwischenspeicher bis zum Anfang zurück: 40× „Sie ist essbar.“ kostete 11,6 s, 1'300 kurze
+>    Sätze 34 s (main 20 ms). Jetzt die billigen Prüfungen zuerst und EIN Zwischenspeicher je Satztext für Basis, V- und T-Phase
+>    (T-6, dritte Leserunde): 40× „Sie ist essbar.“ 4 Aufrufe, 20 Pflanzen à 4 Sätze 28 (main 80 und 40). Eine Grenze von drei Sätzen
+>    zurück sparte nichts und liess einen Steckbrief still (T-1); sie ist wieder weg. Der Prüfstand zählt die AUFRUFE von
+>    `_gsArtenTreffer` als harte Grenze; die ms-Grenzen sind nur ein Hang-Detektor (`sensor_check` „Lina 21b“ (z)). **Eine
+>    Zeitgrenze allein wackelt unter Last; eine Zahl von Aufrufen nicht.**
+> 2. **Zwei Mengen, die derselbe Leser verschieden weit zieht, vergleicht man nicht direkt.** RA-4 verglich die Arten der Frage mit
+>    denen der Antwort. Die Frage zog über Familien- und Kurznamen Schwesterarten mit, das Binom der Antwort nicht: 121 von 312
+>    eindeutigen Absagen warnten („Roter Fingerhut?“ → „… Digitalis purpurea.“). Verglichen wird je NENNUNG der Frage
+>    (`_gsLinaGiftGruppen`) und über die Art jedes Namens der Antwort (`_gsLinaNamenArten`). Eine eigene Pflanze der Frage ist
+>    ebenso EINE Nennung, mit allen giftigen Arten, die ihr Latein trifft: „Zimmerding“ (Aconitum napellus) → „No, you can't eat
+>    Aconitum napellus.“ warnte sonst bei 32 von 312 Arten.
+> 3. **Ein Zustimmungswort am Satzanfang ist noch keine Zusage.** „Genau das solltest du lassen.“, „Absolut tabu.“, „Das geht
+>    schief.“: die Abwehr steht danach (`ABWEHR_T`). Die Wörter zwischen Modalverb und „lassen“ sind eine geschlossene Liste — „Die
+>    kannst du zehn Minuten kochen lassen.“ sagt zu. „Warum nicht!“ stimmt zu, obwohl NEIN_V das „nicht“ trifft.
+> 4. **Ein Name im Vergleich ist kein Subjekt, und ein Name nach dem Artikel steht dekliniert.** „Er wird oft mit dem Maiglöckchen
+>    verwechselt. Er ist essbar.“ meint den Bärlauch (`VERGLEICH_T`). „Der Rote Holunder …“ ist der Rote Holunder (`_gsLinaAdjNorm`,
+>    nur in der T-Phase). Ohne die Deklination warnten 23 harmlose Namen mit Adjektiv über ihren kurzen giftigen Teil („Der Scharfe
+>    Hahnenfuss …“). Mit der Hülle aus P8 allein blieben 8 giftige still, weil der harmlose kurze Name („Holunder“) die Nennung beanspruchte.
+> 5. **Eine Ausnahme gegen Fehlalarme öffnet eine stille Bahn — gemessen wird sie gegen den EIGENEN alten Stand, nicht nur gegen main.**
+>    Die dritte Leserunde fand sieben Klassen, die `607c3d6` noch warnte und main nie: ein Steckbrief (T-1), „Sie sind essbar.“ nach
+>    zwei Arten und eine Art in einer Ortsangabe (T-2, `MEHRZAHL_T`, `lageStellen`), „mit“ ohne Vergleich (T-3, `VERGLEICH_SATZ_T`),
+>    eine Zubereitung als Abwehr (T-4, `MEIDE_T`), „Es ist gut essbar.“ (T-5) und ein Giftwort im zustimmenden Satz („Klar, ungiftig!“,
+>    F4) — dazu eine Fehlalarm-Klasse, den Genitiv („Die Blätter des Bärlauchs …“, T-7). Gegen main sind das keine Regressionen, gegen
+>    den alten Stand schon; jede Ausnahme hat jetzt einen Satz, der sie in beiden Richtungen hält.
+> Dazu F5: Lässt eine reine Ablehnung eine giftige Art der Frage offen, warnt die App vor ihr, auch wo die Basis schweigt
+> (`_gsLinaAblehnungOffen`). Im Scan-Chat ist das die gescannte Art, und das ist gewollt.
 
 > **Eine schreibende KI-Aktion ist eine Karte, kein Befehl — und ein `false` heisst nur dann „nichts geschrieben“, wenn nur
 > EIN Schlüssel geschrieben wird** (v33.85, Lina 16 (kp); Paket 1 „Next Level Aktionen“). Lina hakt ab, schreibt in den
@@ -2629,6 +2822,59 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > etwas zusagt, gilt auf jedem Weg, auf dem er steht:** „nenne mir den Garten, dann zeige ich dir die Auswahl“ kam aus derselben
 > Funktion auch bei den drei Werkzeugen ohne Karte — und auch dort, wo alle Treffer im selben Garten stehen und der Gartenname nichts
 > eingrenzt.
+
+> **Ein Löschen, das reisen soll, ist kein leeres Objekt — und wer Gerendertes byte-genau vergleicht, wartet die Nachrüstung ab**
+> (v33.116, L1). Der Abgleich hält ein leeres Objekt aus der Cloud für einen Unfall (v32.23: „leer überschreibt gefüllt nicht“). Ein
+> Profil, das man als `{}` löschte, käme deshalb vom zweiten Gerät zurück; gelöscht wird mit allen Feldern auf `null`, und der Rückweg
+> (`_gsLinaProfilEingang`) gibt für ein leeres Objekt `null` zurück (`sync_check` „L1“, fünf Lagen). Und der erste Vergleich in
+> `sensor_check` „Lina 22“ (e) — dieselbe Gift-Antwort mit und ohne Profil — war ungleich, nur weil die Tastatur-Nachrüstung
+> (`gsTastaturNachruesten`) `data-tast` in Leerlaufzeit anheftet: einmal war sie schon durch, einmal nicht. **Wer zwei gerenderte
+> Fassungen vergleicht, wartet die Leerlauf-Arbeit der App ab und nennt, was er aus dem Vergleich streicht.**
+
+> **Eine neue Oberfläche, die eine vorhandene Rechnung zeigt, übernimmt deren Lücken — an der Giftlinie ist das ein Rückschritt, auch
+> wenn die alte Stelle es schon tut** (v33.118, L3; Halt des Koordinators, Brett 865e4e4c). Der Ernte-Punkt von „Mir fällt auf“ zeigt
+> die Schätzung des Kalenders, und der ordnet eine Pflanzung nach ihrem NAMEN einer Kultur zu. Eine „Petersilie“ mit dem Latein des
+> Schierlings bekam so beim Öffnen von Lina, ungefragt, „voraussichtlich erntereif“. Das Latein lag dort, wo die Übernahme eines KI-Plans
+> es ablegt: in `variety`, ein Feld, das `_gsPflanzeArt` nicht liest (die Gartenrezepte zeigten 6 Rezepte). `_gsPflanzeGiftig(p)` fragt
+> beide Wege, mit drei Zuständen (`true` · `false` · `null` = nicht prüfbar), und der Punkt erscheint nur bei `false`. **Wer prüft, was
+> eine Pflanze ist, sucht zuerst alle Schreiber und liest jedes Feld, in das einer ein Latein legt.**
+
+> **Ein Feld aus fremder Hand darf an der Giftlinie nur einschränken — und gezählt wird, dass es nie in die andere Richtung wandert**
+> (v33.120, Brett 865e4e4c). `variety` trägt das Latein eines KI-Plans oder einen Sortennamen, den die Person tippt. `_gsPflanzeArt`
+> liest dort ein Binomen der Artenliste (`_gsLatFeldBinom`), aber nur als Einschränkung: zu `gift` oder `widerspruch`, nie eine Art, wo
+> vorher keine war, und nie weg von `gift`. Gezählt über die Liste (jeder der 4'552 Einträge mit seinem Latein, die 41 Kulturen × 3'353
+> Binomen): keine Antwort in die andere Richtung, ohne `variety` jede Antwort gleich. Die zwei Ausweitungen, die nahe lagen, sind als
+> Gegenproben rot: „ein harmloses Binomen ergibt eine Art“ gab dem „Basilikum-Topf“ 7 Rezepte, „ein harmloses Binomen hebt `gift` auf“
+> dem Maiglöckchen mit dem Latein des Bärlauchs 26. Seither prüft auch der Kalender (R3, `_gsPflanzeGiftig`), und der Bestand gilt ohne
+> Umschreiben, weil der Leser das Feld kennt. Ohne Artenliste gibt es keine Schätzung, aber kein stilles Fehlen:
+> `gsKalenderEreignisse(von, bis, {meta})` meldet `ernte_ungeprueft`, und der Kalender nennt den Grund aus `gsArtenStand()`.
+>
+> **Und wer eine vorhandene Prüfung an eine neue Stelle hängt, misst ihre Zeit dort, wo sie am häufigsten läuft.** `_gsNamensArten`
+> las je Aufruf die ganze Liste (1 ms je Pflanze) — für die Gartenrezepte gleichgültig, im Kalender je Ernte-Schätzung: gedrosselt wie
+> auf einem Telefon +268 ms im Jahr, +63 ms im Monat. Ein Namens-Index im vorhandenen Zwischenspeicher (`_gsBinomeDerListe().namenNorm`,
+> geleert in `_gsArtenListeNeu`) bringt die alte Zeit zurück; gleich gemessen über 7'066 Namen, und ein absichtlich kaputter Index fällt
+> auf (3'428 gleich).
+>
+> **Wer einen Fund in fremdem Code meldet, sucht ihn zuerst im eigenen neuen.** Der doppelte Punkt im Ernte-Grund des Kalenders
+> („gepflanzt am 05.08..“, Befund ae52f7ce) stand, gesucht über alle `_gsSatz`-Vorlagen, an sieben Stellen — sechs davon in L3 selbst,
+> und zwei Fälle hielten ihn fest, weil sie die erwartete Ausgabe aus der Vorlage zusammensetzten (`T(2) + '.'`). `_gsDatumSatzende(d)`
+> nimmt den Punkt eines Datums, das einen Satz beendet; die Vorlagen bleiben, wie sie sind, denn ihre Übersetzungen hängen am Wortlaut.
+
+> **Wer zitiert, was eine Person notiert hat, fragt zuerst, ob der Leser einen Platzhalter einsetzt** (v33.118, L3).
+> `gsSchaedlingeNotiert` setzt ohne Text „Schädling“ ein, `gsTagebuchAlle` für einen Eintrag ohne Titel „🐛 Eintrag“. Beides stünde sonst in
+> Anführungszeichen als das, was die Person notiert hat. Und eine Gegenprobe, die eine Zeile OHNE Rang in eine gedeckelte Liste schiebt
+> (`gsLinaZahlen` → `_gsLinaDeckeln`), misst den Deckel: die Zeile sortiert ans Ende und fällt als erste weg. Die Gegenprobe „im Kontext an
+> die KI“ blieb so grün und wurde erst rot, als sie direkt in den Kontext schrieb. **Eine Gegenprobe, die grün bleibt, hat den Fehler
+> vielleicht gar nicht hergestellt.**
+
+> **Wer aus einem Verlauf ein Urteil über eine Person rechnet, fragt zuerst, was der Verlauf NICHT sieht — und schreibt es in den
+> Wortlaut** (v33.117, L2). Fernandos Satz war „Du vergisst immer zu düngen“. Der Pflegeverlauf kennt Erledigungen, aber kein Verschieben
+> (`snoozedUntil` steht nur als heutiger Stand an der Aufgabe) und kein früheres Intervall. „Vergessen“ wäre eine Behauptung über die
+> Person, die die Daten nicht tragen; die Zeile sagt „kam … Mal später als geplant“, und der Prompt verbietet „vergessen“. Ebenso beim
+> Giessen draussen: der Regen übernimmt, ohne Spur — dort heisst es „nicht prüfbar“, nie ein Muster. Und ein Tag ist ein Kalendertag:
+> in Millisekunden ist 23:50 → 00:10 elf Tage später nur zehn, und beim Wechsel der Sommerzeit fehlt oder kommt eine Stunde dazu
+> (`datum_check` T9). `sensor_check` läuft in UTC mit Mittagszeiten — die Gegenprobe „in Millisekunden“ blieb dort grün und wurde erst
+> in Europe/Zurich rot. **Ein Fall für eine Tagesrechnung gehört in die Zeitzone der Person, mit Zeiten an der Tagesgrenze.**
 
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen
@@ -3449,6 +3695,15 @@ einem untergeschobenen Token. 188 Fälle in 23 Dateien (Stand 16.11.2026).
 > an der Senke, der Fall blieb aber auch ohne diese Zeile grün, weil die
 > Quellen schon normalisieren. Das ist kein Fehler, aber ein ungemessener
 > Schutz — so steht er in der Gegenprüfung, nicht als „geprüft".
+
+> **Ein Fall, der Anfragen ZÄHLT, zählt ab seinem eigenen Aufruf** (08.12.2026, CI-Lauf 1 von #382). `fang()`
+> und der Fall waren zwei `evaluate`-Aufrufe, und dazwischen liefen Zeitgeber der App: beim Start wiederholt sie ihre im
+> abgebrochenen Netz gescheiterten Wetter-Anfragen (`loadHomeWeather` nach 0,7/1,4 s, `loadGardenWeather` nach 2 s). Eine
+> davon landete in der Attrappe — `n1` = 2, in einem Diff, der das Wetter nicht anfasst. Gemessen: elf Wetter-Anfragen der
+> App zwischen 1,1 und 4,0 s nach dem Laden, der Fall beginnt bei rund 4,4 s; mit 1,5 s Lücke war der alte Fall rot, der
+> neue nicht. Wer zählt, setzt den Ab-Punkt im selben `evaluate` direkt vor den Aufruf (`const ab = W.urls.length`) und
+> weiss, ob der Weg bis zur Zählung nur Mikroaufgaben hat — ein `setTimeout` darin lässt wieder fremde Zeitgeber herein
+> (Brett 7706, der GPS-Fall). **Und wer eine Wackel-Stelle sucht, stellt die Lücke HER**, statt auf Last zu hoffen.
 
 **`edge_check.js` (seit v33.59) fragt, ob die Edge-Functions halten, was sie
 über ihre Tore sagen.** 80 Fälle in neun Dateien unter `scripts/edge/` (Stand 19.11.2026; 80_pilz seit v33.64). Deno gibt es hier
@@ -4843,6 +5098,44 @@ aus der Beschriftung, sonst eine Nummer.
   einem gestellten Objekt; der Linsenwechsel schlug daran fehl, nicht am
   Code. Im Pruefstand wird `srcObject` deshalb entschaerft.
 
+> **Und die Oberfläche UM das Bild (v33.113, Scheibe B) — Teil 2 von `kamera_check`.**
+> Teil 1 stellt seinen Zustand selbst her (`camSec.style.display = 'flex'`) und hat
+> deshalb nie gesehen, dass `#cam-section` nach einem ✕ auf `block` fiel. Das
+> `display:flex` stand nur im style-Attribut, `gsResetScanner` und `showScanResult`
+> setzen `''`, `tryStartCamera` setzte bei laufendem Strom `'block'` — und der
+> Bildrahmen schrumpfte von 859 auf 309 px (Vorlage statt Ware, v33.00). Seither sagt
+> eine Regel `#cam-section { display: flex; }`, und Teil 2 setzt nichts davon: eine
+> Kamera-Attrappe des Browsers, der echte Weg der App. Vier Regeln daraus:
+>
+> - **Die Ergebniskarte zeigt und verbirgt nur ihr `style.display` — `inert` und den
+>   Fokus setzt EIN Beobachter** (`_gsScanKarteBeobachten`). Vier Stellen zeigen die
+>   Karte, fünf verbergen sie (Abbrechen, „Nächste Aufnahme“, Hauptmenü und Abmelden
+>   gehen über diese fünf). Der Beobachter rechnet bei jeder Änderung aus dem JETZIGEN
+>   Zustand und schaltet nicht um: die Gegenprobe „umschalten statt rechnen“ liess die
+>   Kamera schon beim Start gesperrt. Wer eine weitere Stelle baut, braucht nichts dazu;
+>   wer `inert` von Hand setzt, baut diesen Fehler nach. WebViews ohne `inert` (vor
+>   Chrome 102 / Safari 15.5) ignorieren das Attribut — dort bleibt die Tastatur wie
+>   vorher, der Fokus wird trotzdem geführt.
+> - **Die Statuszeile ist die Pille selbst.** Acht Stellen schreiben nackten Text
+>   hinein, andere gehen über `gsScanStatusShow`; jeder Inhalt steht auf derselben
+>   dunklen Fläche (vorher nackter Text 1,1:1 auf dem Kamerabild), und leer oder nur
+>   Leerraum blendet ein Beobachter aus (`_gsScanStatusLeerBeobachten`, Klasse `leer`).
+> - **Wer Teile umordnet, misst Positionen und Stapelung** — der Fall legt Punkte über
+>   jeden Knopf und jede Textzeile und fragt, ob dort DIESES Element obenauf liegt
+>   (render_check paart bei einer Umordnung falsch, s. o.). Zwei Fallen dabei:
+>   `elementFromPoint` sieht durch `pointer-events:none` hindurch (die Hinweise
+>   bekommen es für die Messung zurück), und es überspringt `inert` — eine gesperrte
+>   Kamera ist für die Messung unsichtbar; zwei Gegenproben der Karte wurden deshalb
+>   auch in der Spalte rot.
+> - **Eine Messung, die vor jeder Lage aufräumt, sieht keine Kombination.** Meine
+>   Messung vor dem Bau setzte den Statustext vor jeder Lage zurück und war in 30
+>   Kombinationen grün. Der Prüffall lässt den langen Text stehen, wenn Fotos
+>   dazukommen, und fand bei 780 × 360 die Statuszeile 7 px über dem 💡-Knopf — und eine
+>   Stelle, die schon auf main stand: bei 320 × 640 deckte der klebende Abbrechen-Knopf
+>   der Wartefläche den Sekundenzähler der KI ab. Beide in derselben Scheibe behoben
+>   (quer engere Abstände und der Tipp tritt zurück; das Foto der Wartefläche passt sich
+>   der Höhe an).
+
 **`tour_check.js` (seit v32.39) fragt, ob die App-Tour auf etwas ZEIGT.**
 Anlass war Fernandos „eine bessere App Tour". Vor dem Bauen gemessen — und
 der erste Befund war der lehrreiche: Karte 2 sagte „Tippe unten auf
@@ -5281,6 +5574,20 @@ Farben werden nur geaendert, wo ein Messwert vorliegt.
 > und es blieb bei 0 unter AA. Dieselbe Klasse wie v31.78 („ein Fenster, das
 > gar nicht aufging, sieht aus wie eines ohne Fehler") — gefunden, weil der
 > Bericht die Zahl je Fenster nennt.
+
+> **Ein Prüfstand, der etwas ENTFERNT, das die App in einer Variablen hält, misst es danach nie wieder** (Scheibe 5,
+> CI zu #370). `contrast_check` räumte beim Start jedes Element mit „toast“ im Namen ab. Die App legt ihren einen
+> Toast nur einmal an und merkt ihn sich (`_gsToastEl`): stand beim Start einer da — und vor Scheibe 5 stand immer einer
+> da, „Sprache: Deutsch“ —, hing er danach ausserhalb des Dokuments, und jeder spätere Toast des Laufs blieb
+> unsichtbar. Die Warn-Fläche trug weisse Schrift mit 4,07:1, die Unterzeile mit 3,51:1, in keinem Bericht. Gefunden
+> hat es die Reparatur des Start-Toasts: ohne ihn wurde der Toast des Markt-Tabs sichtbar, mitten im Einblenden, und
+> der Lauf war je nach Last rot. Seither blendet der Prüfstand Toasts während der Tabs und Fenster per Stil aus
+> (sie kommen nach der Uhr und überdecken, was gemessen werden soll) und zeigt am Ende jeden Typ gezielt: nach dem
+> Übergang vermessen, in zwei Formen (einzeilig, mit Unterzeile) und auf Weiss nachgerechnet — die Fläche ist
+> halbdurchsichtig, Weiss darunter ist der ungünstigste Fall (ungerundet gerechnet: eine Rundung je Kanal höbe den
+> gerechneten Wert um rund 0,04 über den gezeichneten). Ein Typ, der sich nicht zeigen lässt, ist rot, nicht
+> still. **Wer im Prüfstand aufräumt, blendet aus oder ruft die Schliess-Funktion der App — er hängt nichts ab,
+> worauf die App noch zeigt.** Und was nach der Uhr erscheint, wird gezielt gemessen, nicht zufällig.
 
 **Seit v31.78 misst `contrast_check` in ZWEI Fenstern** — KI-Planer und
 Blühkalender — und der Bericht nennt **je Fenster die Zahl der vermessenen

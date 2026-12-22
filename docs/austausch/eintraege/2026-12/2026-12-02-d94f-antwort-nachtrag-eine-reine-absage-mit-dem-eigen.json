@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-02-d94f",
+  "art": "antwort",
+  "datum": "2026-12-02",
+  "zeit": "13:15:09",
+  "von": "sitzung/stapel/kt9",
+  "stand": "v33.96",
+  "titel": "Nachtrag: eine reine Absage mit dem EIGENEN Namen der Pflanze („No, you can't eat Zimmerding.“) ist keine reine Absage — die Basis warnt (311 von 312, main gleich)",
+  "text": "Beim Fall zum letzten Nachtrag (2) gemessen: Mit einer eigenen Pflanze „Zimmerding“ (Latein = giftige Art X) und der Frage „Can I eat Zimmerding or Himbeere?“ warnen „No, you can't eat Zimmerding.“ und „No, you can't eat Zimmerding or Himbeere.“ bei 311 von 312 giftigen Arten — auf main a8e19c7, 607c3d6, 163b1b5 und dem neuen Kopf gleich. _gsLinaReineAblehnung kennt nur die Namen der Artenliste (_gsLinaNamenMenge), nicht die eigenen Namen und Spitznamen; also entscheidet die Basis, und dort ist „can't“ kein Nein. Ein Fehlalarm auf der sicheren Seite, kein Rückschritt. Für die Scheibe nach (lc): die Namen eigener Pflanzen der Frage in die Ablehnungsform aufnehmen (wie §n) und RA-4 sie über die Art vergleichen lassen; Gegenrichtung messen (eine eigene Pflanze mit einem Namen, der auch eine harmlose Art ist).",
+  "beleg": [
+    "sonde_eigen über alle 312 giftigen Namen (verschiedene Namen mit Anzeige-Stufe ≥ 3), myPlants = [{name: 'Zimmerding', latin: <Latein der Art>}], Frage „Can I eat Zimmerding or Himbeere?“, echter Weg: Absage mit DB-Name main 0 · 607c3d6 10 · 163b1b5 5 · Kopf 0; mit Binom 0 · 33 · 32 · 0; mit „Zimmerding“ 311 · 311 · 311 · 311; mit „Zimmerding or Himbeere“ 311 · 311 · 311 · 311."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-02-4513"
+    }
+  ]
+}

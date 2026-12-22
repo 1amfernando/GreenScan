@@ -11,10 +11,21 @@ gsLinaSend()                                index.html, grep "async function gsL
  ├─ gsLinaContext(text)                      Sprache · Pflanzenzahl (gsPflanzenZahl) · Region · Jahreszeit
  │    │                                      Einblick aus (gsLinaEinblickAn): NUR Sprache, Jahreszeit, ARTEN — sonst nichts
  │    ├─ gsLinaZahlen()                       Faellig · Alarme · Messwerte · letzter Scan · Aussaatfenster · Plan-Termine
+ │    ├─ _gsLinaScanBezug() → .zeile           die SCAN-Zeile nach „🌿 Lina fragen“ (Scheibe A): nur mit Einblick, eigener Deckel
+ │    │                                        die Warnung der KI aus _gsScanKiWarnung (wie der Scan-Chat), Stufe wie die Karte (A0c)
  │    └─ _gsLinaArtenZeile(text)              die Arten aus der FRAGE, geerdet ueber _gsArtenTreffer + _gsArtAnzeige
  ├─ callAI(hist.slice(-16), LINA_SYSTEM + ctx, 900)   kein Tool-Use: {model, max_tokens, system, messages}
  ├─ _gsLinaSicherheit(antwort, treffer)      Zusage „essbar" ueber eine Art mit tox ≥ 3 → Warnzeile darueber
- │    └─ _gsLinaTrefferMitPflanzen(text, t) dazu die Arten eigener Pflanzen, die die Frage (auch beim Spitznamen) nennt
+ │    ├─ _gsLinaTrefferMitPflanzen(text, t) dazu die Arten eigener Pflanzen, die die Frage (auch beim Spitznamen) nennt
+ │    ├─ _gsLinaScanBezugWarnung(…)        nach „🌿 Lina fragen“: fand die Basis (nur die Frage) nichts, ein ZWEITER Durchgang mit
+ │    │                                    der gescannten Art — so bleibt der Ort der Frage der letzte Rueckfall (Lese-Pruefung #384)
+ │    ├─ (dritter Durchgang, A0b)          fanden beide nichts: die Frage noch einmal OHNE den vorbelegten Satz (bezug.anfang) —
+ │    │                                    er nennt eine Art und schaltete den Ort-Rueckfall ab (F1); nur hinzufuegen
+ │    └─ _gsLinaScanEbenWarnung(…)        A1b: fand er nichts und gibt es keinen Bezug, ein ZWEITER Durchgang mit dem Scan von eben
+ │                                         (_gsLinaScanEben: diese Sitzung, diese Person, 30 min) — nur hinzufügen, mit der Zeile davor;
+ │                                         „die Frage davor“ nur mit `zeit` nach dem Scan (Spiegel und Cloud tragen
+ │                                         sie mit, nur fuer dieselbe Gespraechs-Id — _gsLinaZeitAusSpiegel, A0b);
+ │                                         eine Verwechslung des Scans (_gsLinaScanVerwechslung) ist keine „andere Art“
  ├─ _gsLinaKarteBauen(aktion, frage)         die fuenf Karten-Werkzeuge (Lina 16): eine KARTE unter der Antwort — oder eine Rueckfrage
  │    └─ gsLinaKarteTun(mi, wahl, nr)        erst der Tipp schreibt: Person, Gespraech, Karte, Stand geprueft → EIN Schreiber, EIN Satz
  └─ gsLinaDispatch(aktion)                   EINE Textzeile am Antwortende, Whitelist, die aelteren Schreib-Tools nach gsConfirmModal
@@ -22,6 +33,15 @@ gsLinaSend()                                index.html, grep "async function gsL
 
 Ohne Netz oder Schluessel antwortet `getSmartAnswer` (Offline-Chat) — seine
 Artkarte gilt nur, wenn `_gsArtenTreffer` dieselbe Art nennt.
+
+Unter jeder der letzten sechs Antworten zeichnet `gsLinaRender` die Arten, die die
+Antwort mit ganzem Namen oder Binomen nennt, als Karten (`_gsLinaArtKarten`, A2a,
+v33.110): Name, Binomen und Stufe aus der Artenliste, nie aus dem Text der KI; nie ein Teil
+eines Bindestrich-Worts (`_gsLinaBindestriche`; auch Halbgeviertstrich ohne Leerzeichen
+und weiches Trennzeichen, nie ein Geviertstrich), eine Karte je Name; giftige zuerst,
+hoechstens vier, der Rest nach Namen gezaehlt. Antippen oeffnet die Art UEBER Lina
+(`gsLinaArtKarteOeffnen`, `_gsUeberLina`) — das Gespraech und der Bezug zum Scan
+bleiben. Die Karten gehen nie an die KI. *(scan_check SL37)*
 
 ## Der Spiegel und wem eine Antwort gehört (v33.61)
 
@@ -90,7 +110,11 @@ Kontext.
 ## Was Lina DARF (`gsLinaDispatch`, 9 Faelle)
 
 Lesend: `navigate`, `open_calendar {day}`, `open_saekalender`, `search_species`,
-`prefill_form`, seit Lina 17 `open_garden_recipes` und `open_planner {garden}` (unten). Ein lesender
+`prefill_form`, seit Lina 17 `open_garden_recipes` und `open_planner {garden}` (unten), seit A3 (v33.112)
+`open_scanner` („📷 Mit dem Scanner bestimmen“: erst der Tipp schliesst Lina und oeffnet den Scanner, die
+Kamera startet dort; der Knopf kommt nur aus Linas eigener Antwort, nie aus einer Erkennung der App —
+`scan_check` SL40). Ein lesendes Werkzeug, das NICHT in `GS_LINA_LESE_TOOLS` steht, liefe am Ende von
+`gsLinaSend` von selbst (`gsLinaDispatch(_linaAct)`) — die Liste ist die Sperre. Ein lesender
 Knopf merkt sich Person und Gespraech; `gsLinaAktionTun` oeffnet nichts fuer eine andere Person.
 Schreibend, nur nach `gsConfirmModal`: `propose_add_plant`,
 `propose_reminder` / `propose_task` (Intervall aus `TASK_DEFS`, Pflanze ueber
@@ -208,6 +232,9 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
    aus lat/latin/variety mit Synonym (`_gsLatKanon`), ein Namens-Teil nur fuer den Frost (`_gsKulturNachTeil`); erst die
    Pflanzen, dann die Vorhersage; „nicht geprüft" in jedem Zustand; eine Luecke ab heute ist keine Entwarnung, auch nicht im
    Warnfenster oder in Linas Wetterzeile. Der Zwilling gehoert zur Flaeche des Formulars (`_gsPlanTwinZurFlaeche`). *(sensor_check „Lina 17 · (kw)")*
+5. **Seit v33.120 zaehlt `variety` mit, nur einschraenkend:** ein Binomen der Liste dort (`_gsLatFeldBinom`) wendet `_gsPflanzeArt`
+   zu 'gift' oder 'widerspruch', nie zu einer Art und nie weg von 'gift' — der Bestand aus KI-Plaenen gilt ohne Umschreiben.
+   *(„Lina 17 · Sorte“)*
 
 ### Seit Lina 19 (ky, v33.91): die aelteren Schreib-Werkzeuge wie die Karten
 
@@ -260,6 +287,45 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    UNABHAENGIG (ein Frucht-Wort in desc oder uses, Ausnahmen namentlich mit Grund) — ein Pruefstand mit derselben Wortliste wie der
    Code sieht dessen Luecken nicht. *(„Lina 18" (z), (aa)–(ae); scan_check HS6)*
 
+### Seit L1 (v33.116): Vorlieben — was die Person selbst ueber sich setzt
+
+- Drei feste Felder (`GS_LINA_PROFIL_WERTE`: Anbau, Zeit fuer den Garten pro Woche, Erfahrung), je ein Wert oder
+  „Ohne Angabe“ (null). Kein Freitext. Gesetzt wird im Feld „👤 Profil“ (im Lina-Fenster) oder mit dem Tipp auf eine
+  Karte (`propose_preference`, ein Karten-Werkzeug wie in Lina 16): die Karte zeigt nur Woerter aus dem Vokabular;
+  jedes Feld der Aktion muss eines der drei sein und einen bekannten Wert tragen, sonst keine Karte, nur der Satz,
+  dass die Aktion nicht angekommen ist. Beim Tipp: Person, Gespraech und der Stand des Profils.
+- Lesen nur ueber `_gsLinaProfil()` (die uid muss die der angemeldeten Person sein), schreiben nur ueber
+  `_gsLinaProfilSchreiben()`. Loeschen schreibt alle drei Felder leer, nie ein leeres Objekt — ein leeres haelt der
+  Schutz „leer ueberschreibt gefuellt nicht“ fuer einen Unfall, und das Geloeschte kaeme vom anderen Geraet zurueck.
+- Lina sieht es nur mit Einblick, als EINE Zeile aus dem Vokabular (`_gsLinaProfilZeile`, vorn in
+  `GS_LINA_ZEILEN_RANG`, hoechstens 129 Zeichen). Es aendert nie eine Warnung, eine Giftstufe oder die Essbarkeit:
+  `_gsLinaSicherheit` liest es nicht (`sensor_check` „Lina 22“ (e) vergleicht das Gerenderte mit und ohne Profil).
+
+### Seit L3 (v33.118): „Mir faellt auf“ — Lina sagt beim Oeffnen, was ansteht
+
+- Ohne KI gerechnet, hoechstens drei Punkte, in dieser Reihenfolge: Frost (`gsFrostGefaehrdet`: nur, was noch kommt, nur mit bekanntem
+  Stand bis `GS_FROST_MELDEN_ALTER_H`, der Satz nennt Wetterdienst und Stand) · ein notierter Schaedling oder eine Krankheit
+  (`gsSchaedlingeNotiert`: nur die Kategorie, 14 Tage, „notiert am“, nichts ueber heute) · die Ernte-Schaetzung (`gsKalenderEreignisse`,
+  nur mit Kulturdaten, 7 Tage, „voraussichtlich“) · das Muster (`_gsPflegeMuster`).
+- Die Ernte nie fuer eine Pflanzung, deren Art die App als giftig kennt oder nicht pruefen kann: `_gsPflanzeGiftig(p)` (true · false ·
+  null) fragt `_gsPflanzeArt` ('gift') UND jedes Latein-Feld (species, latin, lat, `variety` — dorthin legt die Uebernahme eines
+  KI-Plans das Latein). Seit v33.120 schaetzt schon der Kalender (R3) nur bei false, und L3 liest nur R3 — keine zweite Regel
+  (Brett 865e4e4c). *(„Lina 24b“, `kalender_check` „Prüfwerk R3 · Gift“)*
+- Nur im leeren Gespraech und nur mit Einblick; ohne Punkt keine Zeile, nie „alles in Ordnung“.
+- Der Block ist keine Nachricht: nicht in `_gsLinaMsgs`, nicht in `coach_messages`, nicht im Kontext. „Lina fragen“
+  (`gsLinaAuffaelligFragen`) fuellt nur das Feld; gesendet wird erst mit Senden. *(„Lina 24“; `datum_check` T10)*
+
+### Seit L2 (v33.117): Muster — welche Pflege oft spaeter kam als geplant
+
+- Gerechnet, nie geraten: `_gsPflegeMuster()` nimmt je Pflanze und Aufgabe die ABGEHAKTEN Eintraege des Pflegeverlaufs
+  (`_gsTbAbgehakt`; eine Handnotiz zaehlt nicht), je Tag einmal, und haelt die Abstaende in Kalendertagen (`_gsDayKey`,
+  `_gsDayDiff`) gegen das Intervall: zu spaet ueber Intervall + max(2 Tage, ½ Intervall), ein Muster bei 3 von den letzten 5.
+- „Nicht pruefbar“ mit Grund, nie ein Muster: kein Intervall, weniger als 4 Erledigungen, Giessen draussen (der Regen hilft
+  ohne Spur im Verlauf) oder ohne bekannten Standort.
+- Wortlaut „spaeter als geplant“, nie „vergessen“: ein Verschieben hinterlaesst keine Spur im Verlauf. Lina sieht es nur mit
+  Einblick, als EINE Zeile (`_gsPflegeMusterZeile`, im Rang nach den Messwerten), Namen ueber `_gsLinaKurz`. Keine Meldung
+  von selbst — das waere L3. *(„Lina 23“; `datum_check` T9 in Europe/Zurich, um Mitternacht und beim Wechsel der Sommerzeit)*
+
 ## Die sechs Regeln, die fuer jeden Freitext-Weg gelten
 
 1. **Erdung ueber `_gsArtenTreffer`** — ganzer Name oder Binomen an Wortgrenzen;
@@ -310,6 +376,24 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    eine eigene Pflanze der Frage zaehlt immer, auch wenn sie wie eine andere Art heisst (`_gsLinaEigeneArten`);
    eine Absage ohne Ess-Wort („Ja, aber nur zum Anschauen.", „Lieber nicht.") hebt es auf (M2). Wer an dieser Linie eine
    Warnung WEGNIMMT, misst mit einem Generator gegen main (Zusage × Einschraenkung × Trenner), nicht mit eigenen Saetzen.
+   Nachlese (v33.97): die Ablehnungsform kennt jedes Wort nur EINMAL (zwei Wege fuer „no" kosteten 2^n — `n = 24`
+   hielt den Tab 6,5 s fest); „Nobody/No one can't eat it." ist eine Zusage; eine reine Ablehnung, die eine ANDERE Art
+   nennt und eine giftige der Frage offen laesst, geht an die Basis — und schweigt die, warnt die offene Art selbst
+   (`_gsLinaAblehnungOffen`; verglichen je Nennung der Frage — eine eigene Pflanze ist EINE Nennung mit allen giftigen
+   Arten ihres Lateins — und ueber die Art jedes Namens der Antwort). Argumente der KI
+   werden Feld fuer Feld kopiert, nie mit `Object.assign` („__proto__" setzt sonst den Prototyp).
+   Seit v33.97 ((kt)) liest der dritte Durchgang auch UEBER DIE SATZGRENZE: eine Echo-Frage mit giftiger Art und
+   Essen („Tollkirschen essen?") und danach eine Zustimmung („Kein Problem!") warnt (T1, das Essen ueber `KOST_V`,
+   nie das breite Ess-Wort); ein zustimmender Satz ohne eigene Art mit Rueckbezug („Sie ist essbar.", „Ihre Beeren
+   …") erbt die giftigen Arten des naechsten Satzes davor, der eine Art nennt (T2). Beide nur ohne Ablehnung
+   (`lehntAb`); ein Pflege-Satz erbt nichts. Nach der Pruefung zu #367: die billigen Pruefungen zuerst, EIN
+   Zwischenspeicher je Satz fuer die ganze Pruefung und zurueck bis zum ersten Satz mit einer Art (der Pruefstand
+   zaehlt die Aufrufe von `_gsArtenTreffer`); ein Rueckbezug in der Mehrzahl („Sie sind …") erbt trotz einer
+   harmlosen Art daneben, eine Art in einer Ortsangabe („neben dem Baerlauch") ist kein Kandidat, „mit" ist nur mit
+   einem Vergleichswort ein Vergleich, „Die Blaetter des Baerlauchs …" nennt seine Art; eine Abwehr nach einem Zustimmungswort („Genau das solltest du lassen.", „Absolut tabu.")
+   ist keine Zusage, „Warum nicht!" ist eine; ein Name im Vergleich („mit dem Maiglöckchen verwechselt") wird nicht
+   geerbt; ein Giftwort ueber den Weg lehnt nichts ab; ein Name nach dem Artikel zaehlt dekliniert („Der Rote
+   Holunder", `_gsLinaAdjNorm`, nur in der T-Phase).
 3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg.
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in
@@ -334,8 +418,8 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   solange sie laeuft — auch sie ohne Lina, und Lina selbst meldet nichts.
 - **Bilder sehen**: `callVisionAI` gibt es, das Lina-Fenster hat keinen
   Foto-Weg; der Scanner ist der Weg zum Foto.
-- **Praeferenzen lernen**: Es gibt keinen Ort fuer Praeferenzen der PERSON
-  (`DEFAULT_PREFS` hat 9 technische Felder). Eine aus dem Verhalten ERRATENE
+- **Praeferenzen erraten**: Seit L1 (v33.116) gibt es drei feste Angaben, die die
+  Person SELBST setzt (`gs_lina_profil`, oben). Eine aus dem Verhalten ERRATENE
   Praeferenz waere eine Behauptung ueber die Person — nur ausdruecklich
   Angegebenes darf in den Kontext, und Gesundheitsnaehe (Allergien, Kinder)
   nie ungefragt.
@@ -353,6 +437,38 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   „Lina · handeln" — auch fuer die Ablehnung im Dialog. Ein NEUES schreibendes
   Werkzeug geht seit Lina 16 als Karte (`GS_LINA_KARTEN_TOOLS`): Bauen in
   `_gsLinaKarteBauen`, Ausfuehren in `_gsLinaKarteAusfuehren` — mit den fuenf Regeln oben.
+- Ein Ergebnis aus einer anderen Ansicht (Scheibe A, `gsScanZuLina`): ein Bezug
+  mit Person und Gespraech, gelesen nur ueber `_gsLinaScanBezug()`, gesetzt erst,
+  wenn Lina offen ist; eine eigene Zeile mit eigenem Deckel wie die ARTEN-Zeile,
+  nur mit Einblick; die Gegenprobe laeuft zuerst mit der Frage allein und nimmt
+  die Art des Scans in einem zweiten Durchgang dazu, der nur hinzufuegt — ihre
+  Regel bleibt (`scan_check` SL1–SL7, SL15–SL20). Freitext der KI in der Zeile
+  nur ueber `_gsScanKiText`, eine Warnung der KI nur ueber `gsWarnungLeer`.
+  Seit A0b: was die KI warnt, rechnet EINE Funktion fuer Lina und den
+  Scan-Chat (`_gsScanKiWarnung`); eine Entwarnung in Kurzform erkennt
+  `_gsScanKiEntwarnung` (geschlossene Liste, ganzer Text) — eine in einem ganzen
+  Satz geht weiter als „Hinweis laut KI“ mit, und die Doku sagt das; jeder Name
+  der KI geht durch `_gsScanKiText`, auch in „Letzter Scan:“ und im Vorschlag
+  (`scan_check` SL21–SL26). Seit A0c: die Stufe der KI liest `_gsScanKiStufe`
+  wie die Karte (`toxInfo`), `true` oder eine Liste heisst „giftig“ ohne Stufe;
+  ein Steuerfeld der App (`quelle`, alles mit `_` vorn) kommt nie aus dem JSON der
+  KI (`_gsScanKiSteuerfelderWeg`); `_gsLinaKurz` faltet selbst; aus der
+  Artenliste prueft `_gsLinaAnfangBezug` die Frage ohne den vorbelegten Satz,
+  nur in diesem Gespraech (`scan_check` SL27–SL31). Seit K1-Rest (v33.111): ein
+  Ergebnis ohne erkannten Namen behaelt die Moeglichkeiten der KI (`_gsLinaScanAlts`) —
+  Bezug, SCAN-Zeile und Gegenprobe (Knopf, A1b, Scan-Chat) rechnen mit ihnen ueber
+  `_gsLinaScanText`; die Zeile ueber einer Warnung nennt sie nur mit dem Namen der Liste
+  (`_gsLinaScanAltNamen` → `_gsScanLinaListe`), nie mit Text oder Stufe der KI; nie gilt
+  ein Bezug auf die vorige Art; der Bezug traegt sie auch mit Namen; leer ist ein Name nur, wenn er
+  GANZ aus Unsicherheits-, Gattungs- und Fuellwoertern besteht oder keinen einzigen Buchstaben hat — Woerter in
+  jeder Schrift (`_gsScanNameLeer`, SL39; „Зверобой“ und „蒲公英“ sind Namen, seit der Pruefung zu #389). Seit A3
+  schlaegt Lina einen Scan mit `open_scanner` vor; zurueck geht es ueber „🌿 Lina fragen“ ins zuletzt gezeigte
+  Gespraech, mit Bezug, ohne selbst zu senden (SL40).
+- Eine Anzeige UNTER einer Antwort (A2a, `_gsLinaArtKarten`): rechnet aus der Antwort
+  mit den Regeln der Liste, steht nur auf dem Bildschirm (nicht in `_gsLinaMsgs[].content`,
+  nicht im Spiegel), laedt beim Zeichnen nichts und oeffnet ueber Lina, ohne sie zu
+  schliessen (`scan_check` SL37). Seit a946 (v33.110) ist auch ein Name aus der
+  Artenliste gefaltet: `_gsArtEingang` gibt Name, Latein und Familie durch `_gsScanKiText`.
 - Nie: `gsTagebuchDelete` (die einzige loeschende Funktion ohne Rueckfrage,
   0 UI-Aufrufer) als Tool. Nie eine zweite Rechnung fuer etwas, das der
   Kalender beantwortet (`06-kalender.md`).

@@ -1,6 +1,6 @@
 # GreenScan 🌿
 
-Schweizer Naturbestimmungs-PWA — **3'312 Arten in 4'513 Einträgen** (Pflanzen,
+Schweizer Naturbestimmungs-PWA — **3'351 Arten in 4'552 Einträgen** (Pflanzen,
 Pilze, Bäume, Kräuter, Moose, Flechten, Algen; wer eine der beiden Zahlen
 anzeigt, nimmt `gsArtenZahlen()`). KI-Scanner, Garten-Planer, Pilz-Sicherheit,
 Marketplace, mehrsprachig.
@@ -48,7 +48,8 @@ Marketplace, mehrsprachig.
 - 📖 [`CLAUDE.md`](./CLAUDE.md) — das ausführliche Tagebuch dahinter
   (Konventionen, KI-Call-Wrapper, RLS-Regeln, Multi-Agent-Sync, jede Falle mit
   ihrer Version).
-- 📊 [`STATUS.md`](./STATUS.md) — Operativer Snapshot + tägliche Routine-Einträge.
+- 📊 [`STATUS.md`](./STATUS.md) — Operativer Snapshot; die Routine-Einträge
+  stehen seit 22.12.2026 je als eigene Datei in [`docs/status/`](./docs/status/).
 - 🗺️ [`ROADMAP.md`](./ROADMAP.md) — Priorisierte Meilensteine.
 - 🧭 [`docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md`](./BACKEND_FRONTEND_MAP_v26.76.md) —
   Architektur-Detailkarte (Tabellen, Edge-Fns, Advisor-Stand).
@@ -67,8 +68,8 @@ python3 -m http.server 8000   # kein Build nötig — statische Files
 ## Multi-Agent-Workflow
 
 Mehrere AI-Sessions arbeiten parallel (Frontend-Code + „Cowork"-Backend).
-Vor jedem Edit: `STATUS.md` lesen. Nach jedem Edit: Routine-Eintrag oben in
-`STATUS.md` Sektion 0 anhängen. Konventionen in `CLAUDE.md`.
+Vor jedem Edit: die neuesten Einträge in `docs/status/` lesen. Nach jedem Edit: der eigene
+Routine-Eintrag als neue Datei dort. Konventionen in `CLAUDE.md`.
 
 ## Kontakt
 

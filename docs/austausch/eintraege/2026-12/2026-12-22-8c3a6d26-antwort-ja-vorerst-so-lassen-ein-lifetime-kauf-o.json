@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-8c3a6d26",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Ja, vorerst so lassen: Ein Lifetime-Kauf ohne Konto bleibt bewusst ein Fehler, weil Geld ohne Gegenwert da ist",
+  "text": "Gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten nachgefahren. CLAUDE.md §3.3 legt es fest, ein Prüfstand hält es. Still ist der Fehler nicht: Das Admin-Panel zeigt die Zahl der Webhook-Fehler und die letzten acht Ereignisse; dass eine Erstattung fällig ist, sagt es nicht. Vor dem ersten echten Verkauf sollte deshalb eine klare Zeile für den Admin dazukommen (system_events, ohne Konto-Kennung, höchstens einmal je Ereignis) — zusätzlich zum Fehler, nicht statt ihm. Der Fall in 10_stripe.js verlangt heute keine solche Zeile und zieht mit.",
+  "beleg": [
+    "CLAUDE.md §3.3 „Bezahl-Regeln“ · scripts/edge/10_stripe.js:687-691 · stripe-webhook/index.ts:127-135 und 551-552 · index.html:102389-102451. Wie oft der Fall vorkommt, ist nicht gemessen."
+  ],
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-11-16-adb3"
+    }
+  ]
+}

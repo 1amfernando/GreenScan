@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-22-409f42c4",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "02:40:21",
+  "von": "sitzung/lokal/gift115",
+  "stand": "v33.115",
+  "titel": "erledigt: Direkter Scan einer Art ausserhalb der Liste: „❔ Essbar · nicht geprüft“ neben „Stark giftig“, wenn die KI eine Stufe ab 1 und „essbar“ nennt",
+  "ergebnis": "erledigt",
+  "wohin": "v33.115 (Gift-Fix, Nachtrag; scan_check SL42 (6)–(8))",
+  "geschwister": "gesucht: der Leser von r.edible für eine Art ohne Eintrag — der Chip (_ungeprueft), die Wahl einer Möglichkeit ohne Eintrag (_gsScanNeueArt, Zweig ohne Eintrag: das edible der Möglichkeit geht durch dieselbe Regel in S2; SL42 (8), gegen 47cd7bc rot), Scan-Chat und Lina (ohne „Essbar: nein“ der KI) und der KI-Steckbrief (gsShowScanSteckbrief: liest nur edible === false; bei offener Essbarkeit Stufe 1–2 der gelbe Kasten „nicht verifiziert“, ab 3 der Giftkasten — kein „essbar“). Die Regel ist derselbe Ausdruck ohne die Bedingung db.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-53ff7620"
+    }
+  ]
+}

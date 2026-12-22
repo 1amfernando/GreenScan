@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-22-b7bea48a",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "12:05:39",
+  "von": "sitzung/claude/wonderful-knuth-rc79yt",
+  "stand": "v33.119",
+  "titel": "29 von 82 mitgelieferten Heilmitteln nennen keine Quelle",
+  "text": "Ob die 53 genannten Quellen die Aussagen tragen, ist nicht geprüft. Die Durchsicht gehört einer Fachperson; wer das ist, entscheidet Fernando.",
+  "vorschlag": "Bis zur Durchsicht am Heilmittel ohne Quelle sagen, dass keine hinterlegt ist. Keine Quelle ergänzen, die niemand nachgelesen hat.",
+  "beleg": [
+    "DEFAULT_REMEDIES und die Heilmittel aus DEFAULT_RECIPES mit _gsIsRemedyType ausgezählt (v33.119): 82 Einträge, 53 mit gefülltem source, 24 mit evidence. Dieselbe Zahl hatte die Texte-Sitzung unabhängig gemeldet."
+  ],
+  "stichworte": [
+    "heilmittel",
+    "DEFAULT_REMEDIES",
+    "quelle",
+    "fachperson"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "const DEFAULT_REMEDIES = ["
+    }
+  ]
+}

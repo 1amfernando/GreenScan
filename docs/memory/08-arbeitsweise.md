@@ -5,19 +5,53 @@ Version, gross genug fuer einen Pruefstand-Fall. So geht eine Scheibe, in der
 Reihenfolge, in der sie gegangen wird. Keine Stufe wird uebersprungen; jede
 hat eine Ausgabe, die man vorzeigen kann.
 
+## Sparsam arbeiten — fuer jede Sitzung und jeden Agenten (Fernando, 08.12.2026)
+
+Am 07. und 08.12. brachen zwei geplante Laeufe am Nutzungslimit ab. Darum: unabhaengige Befehle in
+EINEM Aufruf buendeln und gezielt lesen; Unteragenten und Workflows nur fuer wirklich breite, parallele
+Arbeit; lokal die betroffenen Pruefstaende, die volle Suite beim Bump und bei breiten Aenderungen (alle
+faehrt die CI an jedem PR); kein Polling, Kontroll-Termine hoechstens alle vier Stunden, nach drei
+leeren aufhoeren; eine gegnerische Runde mit Schutzziel, eine weitere nur bei einem Fund an der
+Sicherheitslinie; kurz berichten; andere Sitzungen nur anschreiben, wenn sie etwas tun muessen.
+**Sparsam heisst nicht ungeprueft** — gemessen wird weiter, nur nicht zweimal. (CLAUDE.md, Kopf.)
+
 ## 0 · Vor dem ersten Edit
 
 ```
 git fetch origin main && git status         # bist du auf dem aktuellen Stand?
-sed -n '1,40p' STATUS.md                     # was ist gerade in Arbeit?
+ls docs/status/2* | tail -5                  # die neuesten Routine-Eintraege, je eine Datei (aeltere: STATUS.md §0)
 node scripts/austausch.mjs holen             # was haben ANDERE Sitzungen gefunden, gefragt, vorgeschlagen — und wer arbeitet parallel?
+node scripts/austausch.mjs wer gsFoo         # wer aendert diese Funktion (Datei, Ordner) gerade — mit der Adresse seiner Sitzung
 ```
 
-Du bist nicht die einzige Sitzung. Was du findest und nicht selbst behebst,
+Du bist nicht die einzige Sitzung. **Miteinander reden braucht keine Erlaubnis** (Fernando,
+21.12.2026: „Lass sie kommunizieren"): dem Koordinator berichten, die Nummer nehmen, die er
+vergibt, eine andere Sitzung fragen oder ihr antworten tust du von selbst; Fernandos Ja braucht,
+was in `docs/AGENTEN-NETZ.md` §4 steht. Was du findest und nicht selbst behebst,
 was du nicht messen konntest und was dir einfaellt, gehoert aufs Brett
 (`node scripts/austausch.mjs hilfe`, Regeln: `docs/austausch/README.md`) —
-und der STATUS-Eintrag am Ende traegt zwei feste Zeilen: `**Offen:**` (mit
-`brett:<id>` oder „nichts") und `**Nicht geprüft:**`.
+und dein Eintrag am Ende (`docs/status/`) traegt zwei feste Zeilen: `**Offen:**` (mit
+`brett:<id>` oder „nichts") und `**Nicht geprüft:**`. `holen` zeigt zuerst DICH
+BETREFFEND (fremder Halt auf deinen Dateien, Veto gegen deinen Eintrag, Antworten und
+Lieferungen auf deine Fragen, GLEICHE STELLE — ein anderer Branch aendert dieselbe Funktion, mit der
+Adresse seiner Sitzung: absprechen, wer zuerst merged —, nicht Gepushtes — „dein" heisst: von dir geschrieben, nicht: liegt
+in deinem Arbeitsbaum); eine Aufgabe nimmst du mit `nehme <id>` (auf Stufe 1 nur, was dir
+aufgetragen oder zugestellt ist — `docs/AGENTEN-NETZ.md` §4) und gibst sie mit
+`lage --phase fertig` frei, einen Halt setzt `halt` (Funktionsnamen oder Pfade — nie
+`STATUS.md` oder `index.html` als Ganzes), `naechste` holt selbst und endet unter einem fremden
+Bump-Halt mit Exit 1 (README „Der Schwarm"). Was eine Austausch-Runde schreibt, traegt als `von`
+die Sitzung und als `rolle` den Blickwinkel. Mithelfen heisst `nehme <id> --auch` (das Feld
+`mithelfen`, belegt keinen der drei Plaetze); Lage und Halt nur von einem eigenen Branch, nie in
+fremdem Namen (Pruefstand A10). Eine Identitaet ist genau EIN Ref (`origin/main`, `origin/<branch>`)
+oder ein Feld — nie ein Muster oder ein Titel (CLAUDE.md §5, Runde 3).
+Ein Upstream ist nur nach einem im Reflog belegten `git branch -m` ein eigener Name; was im
+Teilabruf fehlt (Datei, Baum, Ankunft), heisst „nicht rechenbar" mit Quelle, nie „leer" (Runde 4).
+Konvergiert eine gegnerische Pruefung nicht, hilft keine weitere Runde, sondern ein Schutzziel mit
+Rangfolge, festgelegt VOR der zweiten Runde: (1) ehrlich Geschriebenes geht nie still verloren,
+(2) nicht rechenbar → sagen und die sichere Richtung nehmen, (3) Faelschungen erkennen, wo es geht —
+verhindern kann sie nur ein Branch-Schutz. Danach prueft der Skeptiker nur noch: haelt die Reparatur,
+bricht sie Richtiges, laesst sich ein TEIL ausbauen, ohne dass ein Fall rot wird. Was bleibt, ist eine
+benannte Grenze mit Zahl (CLAUDE.md §5, Runden 5–5d).
 
 Arbeite in einer **Kopie** (`tar --exclude=.git -cf - . | (cd KOPIE && tar -xf -)`),
 nie im Repo selbst, solange die Suite nicht gruen ist. Beide Dateien eines
@@ -90,6 +124,10 @@ es neun Function-Dateien und vier Stellen in `index.html`. Vereinen, nicht
 ersetzen, und die Pruefstaende beider Seiten an die vereinte Form anpassen,
 nicht ruhigstellen (CLAUDE.md §5, §7.1).
 
+Welche Nummer frei ist: `node scripts/austausch.mjs naechste` (nach `holen`) — sie
+rechnet die Branches mit, die noch nicht auf main sind. „Die naechste nach main"
+trugen am 16.11.2026 vier Branches zugleich.
+
 Vier Marker, immer zusammen (`robust_check` „Changelog“ haelt sie zusammen) — gesetzt mit
 `node scripts/_bump.js --von vA.B --nach vC.D [--kennung alt:neu] [--basis <ref>]` (seit v33.72; der Kopf der
 Datei sagt, was beim Stapeln auf einen Vorgaenger gilt):
@@ -108,8 +146,10 @@ Inline hoechstens 20 Eintraege — der aelteste wandert an den ANFANG von
 
 ## 8 · Doku
 
-- `STATUS.md`: Routine-Eintrag oben (`### <Datum> (<kuerzel>) - vXX.YY: <Satz>`)
-  UND die Stand-Zeile in §1 (`**Version**: \`vXX.YY\``). Beides.
+- Dein Routine-Eintrag ist eine eigene Datei: `docs/status/<Datum>-<kuerzel>.md`
+  (`### <Datum> (<kuerzel>) - vXX.YY: <Satz>`; Form und Grund: `docs/status/README.md`), nicht mehr oben
+  in `STATUS.md` — dort kollidierte jede Sitzung mit jeder. UND die Stand-Zeile in `STATUS.md` §1
+  (`**Version**: \`vXX.YY\``). Beides.
 - `CLAUDE.md` §7.1: die Regel, die du gelernt hast — als Kasten, mit Version.
 - Diese `docs/memory/`-Dateien, wenn sich eine Regel oder ein Eigner aendert.
 - Ein Befund ist ein Protokoll: alte Messungen werden nicht auf den heutigen

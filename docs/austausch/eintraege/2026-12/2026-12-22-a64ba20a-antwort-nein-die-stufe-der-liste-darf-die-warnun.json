@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-a64ba20a",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Nein — die Stufe der Liste darf die Warnung der KI nicht verdrängen; der Fehler besteht auf v33.112 und steht jetzt als eigener Befund da",
+  "text": "Gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten nachgefahren. Der Vorrang der vorsichtigeren Angabe steht im Prüfwerk S2 und gilt heute nur für den direkten Scan. Nach der Wahl einer Alternative sieht das Prüfwerk die Angabe der KI nicht mehr. Reparatur und Messung stehen im Befund dazu.",
+  "beleg": [
+    "12 von 12 Lagen nach der Wahl milder als die Marke, 11 von 12 milder als der direkte Scan (index.html:37835-37869, 38966-39036, 39501)."
+  ],
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-12-9482"
+    }
+  ]
+}

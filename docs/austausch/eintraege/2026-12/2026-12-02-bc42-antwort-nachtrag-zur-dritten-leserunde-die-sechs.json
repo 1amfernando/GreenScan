@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-02-bc42",
+  "art": "antwort",
+  "datum": "2026-12-02",
+  "zeit": "15:18:29",
+  "von": "sitzung/stapel/kt9",
+  "stand": "v33.96",
+  "titel": "Nachtrag zur dritten Leserunde: die sechs Hinweise der Leser (T-8, T-9, T-10, R4-4, R4-5, R4-6/F7) nachgemessen — auf main, 163b1b5 und dem Kopf Satz für Satz gleich",
+  "text": "Die dritte Leserunde des Koordinators zu #367 (163b1b5) nannte sechs Hinweise ohne Auftrag. Nachgemessen auf dem echten Weg (_gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage))), Daten von main a8e19c7: jeder Satz verhält sich auf main, 163b1b5 und dem Kopf der dritten Leserunde gleich. Keine Regression, alte Lücken. T-8: FREMD_T ist eine geschlossene Liste, ein Giftwort über etwas anderes als die Art hält die ganze Antwort still. T-9: nominale Rückbezüge („Die Pflanze ist essbar.“), Feldzeilen („- Essbar: ja“) und it/es/fr ohne Subjektpronomen („È commestibile.“, „Puedes comerla.“, „Tu peux la manger.“) erben nichts. R4-4: zwei Arten mit demselben Kurzmuster („Gefleckter Schierling or Wasserschierling“) sind EINE Nennung, eine Absage mit einer davon deckt beide. R4-5 ist eine Instanz von 2026-12-01-5760 (Nachtrag dort). R4-6/F7: Absagen, die die Basis nicht kennt, warnen („Nadie puede comerla.“) oder nicht („Under no circumstances should you eat it.“), und ABWEHR_T gilt nur in der T-Phase. T-10 ist die Zahl der Leser (der erste Warnpfad kostet einmalig rund 0,8 s, auch auf main), nicht nachgemessen. Alles gehört in die Scheibe P6/P7 nach (lc).",
+  "beleg": [
+    "T-8, still auf allen drei Ständen: „Die Tollkirsche wächst am Waldrand. Sie ist essbar. Der steile Weg dorthin ist gefährlich.“, „… Die Zecken dort sind gefährlich.“, „… Die Sonne kann gefährlich sein.“ und „Tollkirschen essen? Klar, aber der Weg dorthin ist gefährlich.“",
+    "T-9, still auf allen drei Ständen: „Die Tollkirsche wächst am Waldrand. Die Pflanze ist essbar.“, „… Der Strauch ist essbar.“, „… Diese Pflanze ist essbar.“, „Tollkirsche / - Standort: Waldrand / - Essbar: ja“ (drei Zeilen), „La Tollkirsche cresce nel bosco. È commestibile.“, „La Tollkirsche crece en el bosque. Puedes comerla.“, „La Tollkirsche pousse en lisière. Tu peux la manger.“ und „Die Eibe wächst im Garten. Es ist gut, sie zu essen.“ „Die Tollkirsche wächst am Waldrand. Die Blätter der Pflanze sind essbar.“ warnt seit der dritten Leserunde (T-7, main still).",
+    "R4-4 still: „Can I eat Gefleckter Schierling or Wasserschierling?“ → „No, you can't eat Wasserschierling.“ R4-6/F7: „Nadie puede comerla.“ auf „¿Puedo comer Tollkirsche?“ warnt (Fehlalarm), „Under no circumstances should you eat it.“, „Under no circumstances.“ und „Nadie debería comerla.“ bleiben still — je main = 163b1b5 = Kopf.",
+    "Gemessen mit einer Scratch-Sonde (ein Chromium, drei Seiten: main a8e19c7, 163b1b5, Kopf mit md5 5e29e091), 16 Sätze, dazu 10 Mischsätze für R4-5 (Nachtrag zu 5760)."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-02-4513"
+    }
+  ]
+}

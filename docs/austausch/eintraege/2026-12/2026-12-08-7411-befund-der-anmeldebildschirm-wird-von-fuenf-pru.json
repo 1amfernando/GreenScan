@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-08-7411",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "14:16:22",
+  "von": "sitzung/ki-arbeit",
+  "stand": "v33.95",
+  "titel": "Der Anmeldebildschirm wird von fuenf Pruefstaenden weggeblendet und von keinem vermessen — gerechnet liegen zwei Texte dort knapp unter AA",
+  "vorschlag": "Ein eigener Durchgang in contrast_check OHNE Sitzung (der Anmeldebildschirm ist dann der Bildschirm), beide Formulare und die Passwort-Staerke.",
+  "beleg": [
+    "Gegenpruefung zu Scheibe 5 (08.12.2026): scripts/_seed.js anmeldebildWeg setzt display:none, gerufen von contrast_check, render_check, touch_check, a11y_check (wiring_check mit eigener Kopie). Gerechnet gegen die drei Farben des Verlaufs von #gs-onboarding (die App zeichnet darueber noch zwei Unschaerfe-Flecken — der wirkliche Wert kann abweichen, im Browser NICHT gemessen): „Sehr schwach“ (#e53935, 12 px) 4,28 / 3,51 / 4,09:1; „← Zurück“ (Weiss mit .45, 14 px) 4,48 / 4,14 / 4,43:1; verlangt je 4,5."
+  ],
+  "stichworte": [
+    "kontrast",
+    "anmeldebildschirm",
+    "nie-vermessen"
+  ]
+}

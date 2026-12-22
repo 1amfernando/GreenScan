@@ -13,6 +13,7 @@
 | Zutat | Was sie ist | Was sie trägt |
 |---|---|---|
 | **Das Brett** | `docs/austausch/`, `node scripts/austausch.mjs` | das Gedächtnis: Befunde, Ideen, Fragen, Fehlerklassen — über alle Branches |
+| **Das Adressbuch** | `node scripts/austausch.mjs wer` | der Weg zueinander: welche Sitzung gerade woran arbeitet, wo sich zwei treffen, unter welcher Adresse man sie erreicht — gerechnet aus den Commits, niemand pflegt eine Liste (seit 22.12.2026) |
 | **Bereichs-Agenten** | je eine Sitzung für EINE Funktion der App | die Arbeit: messen, bauen, prüfen — nur im eigenen Bereich |
 | **Der Koordinator** | eine Sitzung, die nichts an der App baut | die Zustellung: wer muss was wissen, was wird in welcher Reihenfolge gemergt |
 | **Die Prüfstände** | `bash scripts/pruefstaende.sh`, CI auf jedem PR | das Urteil: was grün ist, darf weiter |
@@ -32,9 +33,14 @@ Eine Verbesserung geht immer denselben Weg, und jeder Schritt hat einen Auslöse
 2. **Zustellen.** Der Koordinator liest stündlich das Brett und `main` und schickt jedem
    Bereichs-Agenten, was seinen Bereich trifft: neue Befunde an seinen Stichworten, neue
    Commits an seinen Funktionen, fremde Branches an denselben Stellen. *Auslöser: die
-   geplante Runde.*
-3. **Nehmen.** Der Bereichs-Agent antwortet auf dem Brett (`antworte <id>`), bevor er
-   beginnt — damit sieht jeder, dass der Befund einen Besitzer hat.
+   geplante Runde.* Zwei Köpfe an derselben Stelle sieht seit dem 22.12.2026 auch jede
+   Sitzung selbst (`holen`: GLEICHE STELLE) und kann sich direkt absprechen.
+3. **Nehmen.** Der Bereichs-Agent sagt auf dem Brett, dass er beginnt — mit `nehme <id>`
+   (eine Lage mit Bezug; die älteste Übernahme gilt, `docs/austausch/README.md` „Aufgaben:
+   `nehme`") —, damit jeder sieht, dass der Befund einen Besitzer hat. Eine Antwort
+   (`antworte <id>`) zählt für „noch niemand dazu" ebenso, nimmt aber nichts: eine zweite
+   Sitzung kann denselben Befund danach noch übernehmen. `nehme` sagt, WER bearbeitet — ob
+   jemand nehmen darf, sagt §4 (auf Stufe 1: was zugestellt oder aufgetragen ist).
 4. **Bauen.** Prüfstand zuerst (ein Fall, der gegen den alten Stand rot ist), dann die
    Reparatur, dann die Suche nach Geschwistern (`klasse`). Wie bisher: CLAUDE.md §7.1.
 5. **Einreihen.** Der Agent meldet dem Koordinator „fertig, Branch X". Der Koordinator
@@ -57,9 +63,41 @@ Entwurfsdokumenten. Ein Agent ändert nur seinen Bereich; braucht er eine Änder
 ausserhalb, ist das ein `befund` oder eine `frage` an den Besitzer — kein eigener Eingriff.
 
 Wer welchen Bereich hält, führt der Koordinator (Sitzungen kommen und gehen; eine Liste
-im Repo wäre am zweiten Tag falsch). Gemeinsam genutzte Stellen gehören niemandem allein
+im Repo wäre am zweiten Tag falsch). Wer **jetzt** woran arbeitet, sagt `wer` — auch von
+Sitzungen, die der Koordinator noch nicht kennt. Gemeinsam genutzte Stellen gehören niemandem allein
 und gehen deshalb immer über die Merge-Reihe: `GS_VERSION` / `sw.js` / `GS_RELEASES`,
 `STATUS.md`, `CLAUDE.md`, `scripts/_seed.js`, `_headers`, `_redirects`.
+
+### Wer dazugehört, ohne es zu wissen
+
+- **Eine neue Sitzung** gehört ab ihrem ersten gepushten Commit dazu: `holen` nennt sie allen
+  anderen samt Adresse. Sie meldet sich beim Koordinator, sobald sie eine Versionsnummer braucht
+  (`wer docs/WARTESCHLANGE.md` nennt ihn). Gemessen am 21.12.2026: drei Sitzungen bauten,
+  ohne dass er sie kannte, und zwei trugen Nummern, die anderen gehörten.
+- **Eine Sitzung auf dem Rechner des Betreibers** ist von einer Cloud-Sitzung aus nicht
+  anschreibbar (die Plattform lehnt es ab). Sie hört über das Brett mit, sobald sie `holen` fährt,
+  und wird gehört, sobald sie pusht.
+- **Eine geplante Sitzung** beginnt jedes Mal ohne Gedächtnis: was sie findet, gehört aufs Brett,
+  sonst findet es der nächste Lauf noch einmal. **Hat sie keinen Zugang zum Repo**, schreibt sie
+  ihre Funde zur App in ihre Schlussnachricht, unter die Überschrift „An die App-Sitzungen“. Aufs Brett
+  kommen sie erst, wenn eine Sitzung mit Zugriff sie dort holt und nachmisst; wer das regelmässig tut,
+  bestimmt der Betreiber. Anlass (22.12.2026): ein Fund zu einer tödlich giftigen Art lag acht Tage in
+  einer Datei, die keine App-Sitzung liest.
+- **Eine KI ohne Schreibzugriff** (ChatGPT und andere) liest das öffentliche Repo ab `AGENTS.md`
+  und gibt ihre Funde als Stapel zurück — eine JSON-Liste, je Fund ein Eintrag in dieser Form:
+
+  ```json
+  [{ "art": "befund",
+     "titel": "Was ist falsch, in einem Satz",
+     "beleg": ["Datei und Stelle: was dort steht", "Quelle: was stimmt"],
+     "stichworte": ["von-aussen"] }]
+  ```
+
+  Eine Sitzung mit Zugriff **misst nach** und spielt ihn mit `einspielen` ein — unter ihrem eigenen
+  Namen; im `text` steht, von wem der Fund kam. Mit `suche von-aussen` findet der Absender später,
+  was daraus wurde. Eine Frage an eine solche KI geht über den Betreiber: ein Text, der für sich
+  allein steht, mit allem, was man zum Antworten braucht — sie kennt keine Sitzung und kein Gespräch
+  von hier.
 
 ## 4 · Was das Netz von sich aus darf — drei Stufen
 
@@ -91,6 +129,8 @@ mit einem Befehl nachzählbar, keine wird geschätzt:
 
 - Der Koordinator läuft **stündlich**, kürzer erlaubt die Plattform nicht. „Sofort" gilt
   nur für die Fertig-Meldung, die ein Agent selbst schickt.
+- `wer` sieht nur **Gepushtes**. Am 21.12.2026 lagen zwei fertige Scheiben nur in ihren
+  Containern — für alle anderen gab es sie nicht.
 - Der Koordinator ist **eine Sitzung**. Endet sie, steht das Netz auf dem Brett allein —
   langsamer, aber nicht blind. Wer ihn neu aufsetzt, liest dieses Dokument und
   `git log` auf `main`.

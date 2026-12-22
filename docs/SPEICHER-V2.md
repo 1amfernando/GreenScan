@@ -29,7 +29,7 @@ erledigen lässt. Unten steht, was ich ohne Antwort tue — und die zwei Dinge, 
 | Stellen, an denen man EINEN neuen reisenden Schlüssel von Hand eintragen muss | **9** (eine Liste: bis zu 13) |
 | Felder im state-Blob, die bei zwei Geräten als Ganzes ersetzt werden | 40, mit EINEM Merker „ungesendet" für alle |
 | Supabase-Anfragen in den ersten 9 Sekunden nach dem Start | rund 35, etwa 8 davon doppelt |
-| Anfragen des Dauer-Abgleichs (alle 2 Minuten und bei jedem Fokus) | 11–12, drei ganze Blobs, rund 330 je sichtbarer Stunde |
+| Anfragen des Dauer-Abgleichs (alle 2 Minuten und bei jedem Fokus) | 11–12 je Durchgang, drei ganze Blobs; bis zu 36 Durchgänge je sichtbarer Stunde bei gleichem Takt (30 aus dem 2-Minuten-Takt, 6 aus dem 5-Minuten-Aufrufer; je nach Phasenversatz 35–41), also rund 400–490 Anfragen (bis v33.104 stand hier „rund 330“ — ohne den 5-Minuten-Aufrufer) |
 | Anteil der Kommentare an der Übertragung von `index.html` | 26 % (490 KB von 1,88 MB gzip) |
 | Mindestdauer des Start-Bildschirms, unabhängig vom Gerät | 2,7 s, reine Zeitgeber |
 
@@ -65,6 +65,8 @@ Eine Scheibe ist ein PR und eine Version. Reihenfolge: Datenverlust → falsche 
 | 7 | **Start ohne Wartezimmer** | Der Start-Bildschirm endet, sobald die Artenliste da ist, statt nach 2,7 s Zeitgebern; Schritte ohne Wirkung entfallen. Ein Taktgeber pausiert die rund 14 Dauer-Zeitgeber im verborgenen Tab. | `perf_check` bekommt die Spalte „bedienbar" · `robust_check`: jedes Start-Intervall erklärt, ob es verborgen läuft | klein |
 | 8 | **Ein Backup, das alles enthält** | Die Export-Datei entsteht aus demselben Bauer wie das Cloud-Backup (heute fehlen ihr Tagebuch, Ernte, Saatgut, Pläne, Fundorte und Favoriten). | `backup_check`: jede Liste aus `GS_LISTEN_EINGANG` steht in der Datei | mittel |
 | 9 | **Weniger übertragen** | Rezepte und Heilmittel (376 KB) in eine eigene Datei, im Offline-Vorrat. Erzähl-Kommentare aus `index.html` nach `docs/` — das ist der grösste Hebel (ein Viertel jeder Auslieferung), aber auch der riskanteste Eingriff. | `offline_check`: Rezepte ohne Netz weiter da · `robust_check` „Kommentar-Deckel" | gross, eigene Entscheidung |
+
+**Stand Scheibe 5 (v33.104, gebaut):** der Takt fragt drei Stempel, die Glocke und die Einstellungen (4–5 Anfragen); ein Blob kommt bei einem anderen Stempel sofort und ohne neuen Stempel spätestens 15 Minuten plus höchstens ein Takt nach seinem letzten vollständigen Lesen — **solange die App sichtbar ist und Empfang hat**. Daraus folgt eine Regel für den Betrieb: **wer eine der drei Blob-Zeilen (`user_plants`, `user_gardens`, `user_app_state`) von Hand in der Datenbank ändert, setzt `updated_at` mit** (`updated_at = now()`). Ohne neuen Stempel sieht ein offenes Gerät die Änderung erst nach bis zu 17 Minuten, und schiebt es in der Zwischenzeit seinen eigenen Stand hoch, ersetzt es die Zeile (Brett, Befund D-1).
 
 ### Scheibe 1 — was sie nach zwei Gegenprüfungen enthält, und ihre Grenzen
 
