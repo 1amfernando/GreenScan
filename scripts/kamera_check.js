@@ -794,6 +794,41 @@ function KC_FAELLE() {
       await w.loese(0); await p; await w.takt();
       return [offen === 'tele,haupt' && /^haupt#/.test(mitten.s) && mitten.live === 1 && w.live().length === 1 && w.stream() === w.live()[0] && w.shared() === w.stream(), { offen, mitten, live: w.live(), s: w.stream(), sh: w.shared() }];
     },
+    async 'F10e … und der ZWEITE Wiedereintritt wartet nicht noch einmal: er fragt im selben Aufrufstapel an; der späte Stream des alten Wechsels wird weiter geschlossen (K1)'() {
+      const w = welt({ geraete: android, capsVon: () => ({}) }); await w.start();
+      GS_KAM_NACHLAUF_MS = 60;
+      const p = gsKam.linse(2); await w.takt();
+      stopCamera(); tryStartCamera(); await w.takt(150);          // erster Wiedereintritt: der Nachlauf läuft ab, dann fragt er an
+      const erster = w.wartend.map(x => x.dev).join();
+      stopCamera();                                                // wieder hinaus …
+      GS_KAM_NACHLAUF_MS = 2000;                                   // die echte Frist: ein zweites Warten fiele auf
+      const n0 = w.gums().length;
+      const q = tryStartCamera();                                  // … und zurück
+      const sofort = w.gums().length - n0;                         // synchron, bevor irgendein await läuft
+      const offen = w.wartend.map(x => x.dev).join();
+      await w.loese(2); await q; const mitten = { s: w.stream(), live: w.live().length };
+      await w.loese(0); await p; await w.takt();                   // der alte Wechsel antwortet doch noch
+      while (w.wartend.length) await w.loese(0);                   // und der überholte erste Wiedereintritt
+      await w.takt(20);
+      const ok = erster === 'tele,haupt' && sofort === 1 && offen === 'tele,haupt,haupt' && /^haupt#/.test(mitten.s) && mitten.live === 1
+        && w.live().length === 1 && w.stream() === w.live()[0] && w.stream() === mitten.s && w.shared() === w.stream();
+      return [ok, { erster, sofort, offen, mitten, live: w.live(), s: w.stream(), sh: w.shared() }];
+    },
+    async 'F10f Wiedereintritt WÄHREND des Nachlaufs: EINE Frist je altem Wechsel — der zweite Start wartet den Rest ab, nicht noch einmal die ganze (K1)'() {
+      const w = welt({ geraete: android, capsVon: () => ({}) }); await w.start();
+      GS_KAM_NACHLAUF_MS = 600;
+      const p = gsKam.linse(2); await w.takt();
+      stopCamera(); tryStartCamera(); await w.takt(200);           // der Nachlauf (600 ms) läuft seit 200 ms
+      const vorher = w.wartend.map(x => x.dev).join();
+      stopCamera(); const n0 = w.gums().length;
+      const q = tryStartCamera();
+      const sofort = w.gums().length - n0;                         // noch im Nachlauf: nicht sofort
+      await w.takt(500);                                           // 700 ms nach dem Beginn: die EINE Frist (600) ist um — eine zweite liefe bis 800
+      const nach = w.gums().length - n0;
+      await w.bis(Promise.all([p, q])); await w.takt();
+      const ok = vorher === 'tele' && sofort === 0 && nach === 1 && w.live().length === 1 && /^haupt#/.test(w.stream()) && w.shared() === w.stream();
+      return [ok, { vorher, sofort, nach, live: w.live(), s: w.stream() }];
+    },
     async 'F10d Der GEWÖHNLICHE Start fragt die Kamera im selben Aufrufstapel an — kein Warten davor (v32.34)'() {
       const w = welt({ geraete: android, capsVon: () => ({}) });
       const vorher = w.gums().length;

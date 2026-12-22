@@ -35403,12 +35403,19 @@ function tryStartCamera(){
     return Promise.resolve(w.p).then(nachher, nachher);
   }
   var gen = _gsKamGen, p;
-  if (w && w.p) {
+  if (w && w.p && !w.abgewartet) {
     // Ein Wechsel einer FRUEHEREN Sitzung hat seine Kamera-Anfrage noch offen (Scanner verlassen und sofort
     // zurueck). Zwei verschiedene Rueckkameras nebeneinander oeffnen viele Telefone nicht: kurz auf ihn warten,
     // hoechstens GS_KAM_NACHLAUF_MS. Der GEWOEHNLICHE Start (kein alter Wechsel offen) geht ohne jede
     // Verzoegerung durch — gleicher Aufrufstapel wie der Tipp (v32.34).
-    p = _gsKamNach(w.p, GS_KAM_NACHLAUF_MS).then(function(){ if (gen === _gsKamGen) return _gsKamStarten(gen); });
+    // EINE Frist je Platz, nicht eine je Start: wer waehrend des Nachlaufs noch einmal hinaus- und hereingeht,
+    // wartet den Rest ab. Ist sie abgelaufen und der alte Wechsel hat nie geantwortet, traegt der Platz
+    // `abgewartet` — jeder spaetere Start fragt dann sofort an (vorher wartete JEDER wieder 2 s). Antwortet der
+    // alte Wechsel doch noch, schliesst der Uebernehmer seinen Stream wie bisher.
+    if (!w.nachlauf) {
+      w.nachlauf = _gsKamNach(w.p, GS_KAM_NACHLAUF_MS).then(function(fertig){ if (!fertig) w.abgewartet = true; });
+    }
+    p = w.nachlauf.then(function(){ if (gen === _gsKamGen) return _gsKamStarten(gen); });
   } else {
     p = _gsKamStarten(gen);
   }
@@ -35645,7 +35652,8 @@ function gsShowScanTips(){
 // ohne Bildschirm dazu.
 var _gsKamGen = 0;
 var _gsKamStartLaeuft = null;
-// EIN Platz fuer einen laufenden Objektiv- oder Seitenwechsel: { gen, art: 'objektiv'|'seite', ziel, p }.
+// EIN Platz fuer einen laufenden Objektiv- oder Seitenwechsel: { gen, art: 'objektiv'|'seite', ziel, p }
+// (dazu, erst nach einem Anhalten: nachlauf = die EINE Wartefrist eines neuen Starts auf ihn, abgewartet = sie ist um).
 // Er gilt nur in SEINER Kamera-Sitzung (gen) — nach einem Anhalten sperrt er nichts mehr, auch wenn
 // getUserMedia nie antwortet. Er bleibt aber stehen, bis sein Vorgang zu Ende ist: ein neuer Start wartet
 // kurz auf ihn (tryStartCamera). Keine Warteschlange: Vorgaenge derselben Sitzung schliessen sich aus.
@@ -35659,9 +35667,10 @@ function _gsKamBelegt(){
   return !!_gsKamStartLaeuft || !!(_gsKamWechsel && _gsKamWechsel.gen === _gsKamGen);
 }
 // Wartet auf p, hoechstens ms — in einem Zeitgeber, ohne die Uhr zu fragen (v32.61).
+// Ergebnis: true = p ist fertig geworden · false = die Frist war zuerst um.
 function _gsKamNach(p, ms){
-  var nix = function(){};
-  return Promise.race([Promise.resolve(p).then(nix, nix), new Promise(function(r){ setTimeout(r, ms); })]);
+  var ja = function(){ return true; };
+  return Promise.race([Promise.resolve(p).then(ja, ja), new Promise(function(r){ setTimeout(function(){ r(false); }, ms); })]);
 }
 // 'user' · 'environment' · null (das Geraet sagt es nicht)
 function _gsKamSeite(s){
