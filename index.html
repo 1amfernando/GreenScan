@@ -44283,7 +44283,7 @@ function gsPflanzenStimmeBefunde(p, opts) {
       if (mitRegel[mk]) return;
       var k = _gsMetric(mk) || { key: mk, unit: '', label_de: mk }, w = werte[mk];
       var b = { g: g, k: k, rolle: _gsStimmeRolleVon(k), op: null, schwelle: null, aktion: null, warte: 0, w: w.plausibel, roh: w.letzter, hoch: w.hoch, gedeckt: !!w.gedeckt, n24: w.n24 || 0,
-                gegossen: null, nachGiessen: null, abrufAlt: false, nHeute: w.nHeute || 0, ohneZahlHeute: w.ohneZahlHeute || 0, ohneZahlTag: w.ohneZahlTag || 0, art: w.plausibel ? 'ohne_regel' : 'unplausibel' };
+                gegossen: null, nachGiessen: null, abrufAlt: false, nHeute: w.nHeute || 0, ohneZahlTag: w.ohneZahlTag || 0, art: w.plausibel ? 'ohne_regel' : 'unplausibel' };   // ohneZahlHeute traegt nur ein Befund MIT Regel („Alle Messwerte von heute, für die du eine Regel gesetzt hast“)
       b.zeit = w.plausibel ? _gsStimmeZeit(g, w.plausibel.ts) : 'ohne';
       if (w.plausibel && !(typeof w.plausibel.wert === 'number' && isFinite(w.plausibel.wert))) b.art = 'unlesbar';
       b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g, fehlAm);
@@ -44394,15 +44394,17 @@ function _gsStimmeNachGiessenDa(liste, gegossen) {
 // Q1 · Hat DIESE Reihe heute (bis jetzt) etwas gemessen, das ein Kopfsatz mit „keinen“ nicht verschweigen darf? Die EINE
 // Frage fuer die Schnellfrage („ich habe keinen aktuellen Feuchtewert.“ / „von heute habe ich keinen …“) und fuer den Stand
 // („Ich habe keinen aktuellen Messwert mit Regel.“ / „Von heute habe ich keinen …“). Ja, wenn die Reihe einen Wert von heute hat und
-//   · ihr letzter brauchbarer Wert nur nicht von heute ist („datiert“: der von heute ist dann ein unbrauchbarer), oder
 //   · sie eine Zeit traegt, die nicht stimmen kann („uhr“: nach jetzt oder nicht lesbar — der Wert von heute steht davor und
 //     wird von ihr verdeckt; ein Urteil gibt es aus so einer Reihe trotzdem nie, Schutzziel 1), oder
 //   · ihr letzter Wert ein ANDERER ist als ihr letzter brauchbarer (nach dem brauchbaren kam noch etwas Unbrauchbares) und das
 //     Geraet weder verloren noch pausiert ist (bei einem verlorenen oder pausierten ist nichts „aktuell“: Fall A6d).
+// Der Fall „ihr letzter brauchbarer Wert ist nur nicht von heute“ („datiert“) braucht keine eigene Klausel (bis zur vierten
+// Gegenpruefung stand sie da): die Reihe ist nach der Zeit geordnet, ein Wert von heute steht also NACH einem brauchbaren von
+// gestern — der letzte Wert ist dann ein anderer als der letzte brauchbare, und „datiert“ heisst nie verloren oder pausiert.
 // Dann sagt der Kopfsatz „…, den ich an einer Regel messen kann“ — das stimmt immer, wenn kein Urteil dasteht. Was bleibt:
 // ein Wert von heute an einem verlorenen, pausierten oder stillen Geraet, der selbst der letzte der Reihe ist („keinen aktuellen“).
 function _gsStimmeHeuteGemessen(b) {
-  return b.nHeute > 0 && (b.zeit === 'datiert' || b.zeit === 'uhr' || (b.roh !== b.w && b.zeit !== 'verloren' && b.zeit !== 'pausiert'));
+  return b.nHeute > 0 && (b.zeit === 'uhr' || (b.roh !== b.w && b.zeit !== 'verloren' && b.zeit !== 'pausiert'));
 }
 // Wie viele MESSWERTE stehen hinter einer Liste von Befunden? Zwei Regeln an einer Reihe sind zwei Befunde, aber ein Wert.
 function _gsStimmeWerteZahl(liste) {

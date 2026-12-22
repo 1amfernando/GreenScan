@@ -9,6 +9,7 @@
 //       wartet, unplausibel, unlesbar) · C = Licht und Obergrenze · D = Ton, Quelle, Rundung, Plan · S = Stand ·
 //       U = Regelpruefung und Wert widersprechen sich · W = „keinen …“ / „mein letzter …“ ueber zwei Geraete · V = „keinen
 //       aktuellen …“, wenn ein Geraet, das meldet, heute gemessen hat · K = brauchbare Werte, die keine Zahl sind ·
+//       N = keine Entwarnung („Nach deiner Regel nicht“) neben einer Untergrenze von heute, die sich nicht pruefen laesst ·
 //       Y = Zeit spaeter am selben Tag am Tagesgang · E = Querschnitt ueber ALLE Faelle (kein Befehl, kein „gerade“,
 //       jede Messzeile mit Zeit und Quelle, nichts wirft, kein „NaN“).
 //   2 · jede Vorlage der Rechnung wird in mindestens einem Fall GESAGT (ein Satz ohne Fall ist ungeprueft).
@@ -26,8 +27,14 @@
 //       (jetzt mit Fall: Y4, Y5), drei ohne (zwei benannt; die dritte verschiebt eine Grenze um eine Millisekunde).
 //       Dritte Runde (22.12.2026), eine dritte Liste mit 73 Mutationen: zuerst 17 gruen — zwoelf davon nicht gleichwertig
 //       (jetzt mit Fall: W7e, C21i, C21j, C21k, C21m, C21d2, E9c, A8h, A9j, W1s, W1d, W7f, W9b). Erneut gefahren: 68 rot, 5 gruen — zwei
-//       benannte und drei, die im Differenzlauf der Pruefung (15'000 Welten) keine Antwort aenderten und NICHT benannt sind:
+//       benannte und drei, die im Differenzlauf der Pruefung (15'000 Welten) keine Antwort aenderten und damals NICHT benannt waren:
 //       _gsStimmeMs ohne Leertext-Pruefung, eine Zahl ohne isFinite, das Alter ueber new Date.
+//       Vierte Runde (22.12.2026): zwei der drei sind NICHT gleichwertig — eine Zeit als Zahl unterhalb des Datumsbereichs hat ueber
+//       new Date kein Alter (Fall A5f), und −Infinity als Zahl laege „vor dem Giessen“ (Fall W7g); beide stehen jetzt in den
+//       Gegenproben. Die dritte (Leertext) ist benannt gleichwertig. Die Klausel „datiert“ in _gsStimmeHeuteGemessen liess sich ohne
+//       roten Fall ausbauen, weil sie aus der Zeit-Ordnung der Reihe folgt: sie ist gestrichen (Differenzlauf ueber 288'000 Antworten
+//       des Orakels: 0 Unterschiede), und die Bedingung „ein Wert von heute“ hat fuer den verbleibenden Zweig den Fall V7.
+//       Dazu Block N (keine Entwarnung neben einer Untergrenze von heute, die sich nicht pruefen laesst) und C22 (Gegenzeilen unter „einzeln“).
 //   Z · Zufallswelten mit FESTEM Startwert (4711): die Schutzziele als Invarianten — kein Urteil ohne einen Wert, der
 //       eines tragen darf (unabhaengig gerechnet), „jeder“ / „keinen“ / „keinen aktuellen“ ueber alle Geraete nachgezaehlt,
 //       kein Befehl, keine Uhrzeit von heute nach jetzt.
@@ -278,6 +285,8 @@ function lauf(proto, zeig, nz) {
     const kipp = [44, 45, 46].map((min) => { const o = fall('A5e/' + min, MITTAG, () => [P(), [S({ last_seen_at: vor(min) })], [R({ op: 'stale', metric: null }), R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 50, min)]]); let st = '?'; try { Z.JETZT = MITTAG; st = welt(proto, P(), [S({ last_seen_at: vor(min) })], [R({ op: 'stale', metric: null })], []).pruefen('g1')[0].zustand; } catch (_) {} return st + '/' + o.wie.kern; });
     p('A5e gegen das Urteil der echten Stale-Regel gehalten (44 · 45 · 46 Min bei 900 s): beide kippen am selben Alter', kipp.join(' ') === 'erfuellt/gut erfuellt/gut verletzt/alt');
   }
+  f = fall('A5f', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 50, ts: -9e15, quality: 2 }]]);
+  p('A5f Sensor (15 Min), die Zeit des Werts ist eine ZAHL unterhalb des Datumsbereichs (−9e15 ms, nur ueber Fremddaten): das Alter rechnet der EINE Leser der Zeit (_gsStimmeMs) — der Wert ist aelter als drei Meldeabstaende, also „ich habe keinen aktuellen Feuchtewert.“ mit dem Satz dazu; new Date(ts) gaebe dort kein Alter, und der Wert gaelte als bloss „nicht von heute“ (das Datum selbst ist die benannte offene Grenze „am Invalid Date“)', f.wasser.kern === 'alt' && f.wasser.s[0] === 'Das weiss ich nicht: ich habe keinen aktuellen Feuchtewert.' && hat(f.wasser, 'Bodenfeuchte: Dieser Wert von Gerät „Balkon Süd“ ist älter als drei seiner Meldeabstände.') && hat(f.wie, 'älter als drei seiner Meldeabstände') && !Z_URTEIL.test(f.wasser.t + f.wie.t));
   f = fall('A6', MITTAG, () => [P(), [S({ status: 'lost', last_seen_at: vor(30 * TAG) })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, 30 * TAG)]]);
   p('A6 lost + alter verletzter Wert: kein „ja“, kein Plan-Satz', f.wasser.kern === 'alt' && !hat(f.wasser, 'Nach deiner Regel ja') && hat(f.wie, 'nicht erreichbar'));
   f = fall('A6b', MITTAG, () => [P(), [S({ status: 'lost' })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, 5)]]);
@@ -490,6 +499,8 @@ function lauf(proto, zeig, nz) {
     p('W7b Gegenrichtung: auch Geraet B mass VOR dem Giessen — „mein letzter Feuchtewert ist von vor dem Giessen“ und „Einen neueren habe ich nicht“ bleiben; der Wert von B (von heute) steht trotzdem darunter', f.wasser.kern === 'gegossen' && hat(f.wasser, 'Das weiss ich nicht: mein letzter Feuchtewert ist von vor dem Giessen (gegossen: heute 11:00).') && hat(f.wasser, 'Bodenfeuchte: 40 %') && hat(f.wie, 'Einen neueren habe ich nicht.'));
     f = fall('W7c', MITTAG, () => [giess(), [A(), Bg()], [rA()], [M('soil_moisture', 11, 90, 'g1'), { geraet_id: 'g2', metric: 'soil_moisture', wert: 40, ts: 'kaputt', quality: 2 }]]);
     p('W7c Geraet B hat einen Feuchtewert OHNE lesbare Zeit: er koennte von nach dem Giessen sein — kein „mein letzter“, kein „Einen neueren habe ich nicht“', f.wasser.kern === 'gegossen' && !hat(f.wasser, 'mein letzter Feuchtewert') && !hat(f.wie, 'Einen neueren habe ich nicht'));
+    f = fall('W7g', MITTAG, () => [giess(), [A(), Bg()], [rA()], [M('soil_moisture', 11, 90, 'g1'), { geraet_id: 'g2', metric: 'soil_moisture', wert: 40, ts: -Infinity, quality: 2 }]]);
+    p('W7g dasselbe mit der Zeit −Infinity als ZAHL (nur im Arbeitsspeicher moeglich, JSON legt sie nicht ab): auch das ist keine Zeit und damit nicht „vor dem Giessen“ — kein „mein letzter“, kein „Einen neueren habe ich nicht“, und im Stand sagt seine Zeile „Zeitpunkt unbekannt“', f.wasser.kern === 'gegossen' && !hat(f.wasser, 'mein letzter Feuchtewert') && !hat(f.wie, 'Einen neueren habe ich nicht') && hat(f.wie, 'dazu hast du keine Regel gesetzt (Zeitpunkt unbekannt, von Hand, „B“)'));
     f = fall('W7d', MITTAG, () => [giess(), [A(), Bg()], [rA()], [M('soil_moisture', 11, 90, 'g1'), M('air_temp', 21, 30, 'g2')]]);
     p('W7d Gegenrichtung: Geraet B mass nach dem Giessen nur die LUFTTEMPERATUR — das ist kein neuerer Feuchtewert: „Einen neueren habe ich nicht“ bleibt', hat(f.wasser, 'mein letzter Feuchtewert ist von vor dem Giessen') && hat(f.wie, 'Einen neueren habe ich nicht.'));
     f = fall('W7e', MITTAG, () => [giess(), [A()], [rA()], [M('soil_moisture', 11, 120, 'g1'), M('soil_moisture', 9000, 10, 'g1', 1)]]);
@@ -529,6 +540,8 @@ function lauf(proto, zeig, nz) {
     p('V5 Gegenrichtung: der EINZIGE Wert traegt eine Zeit spaeter heute — von heute bis jetzt ist keiner da: „ich habe keinen aktuellen Feuchtewert.“ bleibt (Stand: Fall Y5b)', f.wasser.kern === 'alt' && f.wasser.s[0] === NACKT_W && f.wie.s[0] === NACKT_S);
     f = fall('V6', MITTAG, () => [P(), [S({ name: 'Sensor', last_seen_at: vor(60) })], [rF()], [M('soil_moisture', 30, 60)]]);
     p('V6 Gegenrichtung: Sensor (15 Min), dessen LETZTER Wert der brauchbare von 11:00 ist (vier Meldeabstaende alt), danach kam nichts: „ich habe keinen aktuellen Feuchtewert.“ und „Ich habe keinen aktuellen Messwert mit Regel.“ bleiben', f.wasser.kern === 'alt' && f.wasser.s[0] === NACKT_W && f.wie.s[0] === NACKT_S);
+    f = fall('V7', MITTAG, () => [P(), [G()], [rF()], [M('soil_moisture', 30, TAG + 240), M('soil_moisture', 9000, TAG + 60, 'g1', 1)]]);
+    p('V7 Gegenrichtung: GESTERN 08:00 brauchbar, gestern 11:00 ein unbrauchbarer Wert, heute nichts — der letzte Wert ist ein anderer als der letzte brauchbare, aber von heute ist keiner da: „von heute habe ich keinen Feuchtewert.“ und „Von heute habe ich keinen Messwert mit Regel.“ bleiben', f.wasser.kern === 'alt' && f.wasser.s[0] === 'Das weiss ich nicht: von heute habe ich keinen Feuchtewert.' && f.wie.s[0] === 'Von heute habe ich keinen Messwert mit Regel. Wie es mir jetzt geht, weiss ich nicht.');
   }
   // ── (K) Q5 · ein BRAUCHBARER Wert (quality 2), der keine endliche Zahl ist (Zeichenkette, NaN, null, Infinity — nur ueber Backup oder
   // Fremddaten), nimmt seiner Reihe die All-Saetze: was er gemessen hat, weiss die Stimme nicht ──
@@ -1078,12 +1091,12 @@ const M_ = [
   ['R3 Stand: ein unbrauchbarer Wert von heute an der Reihe selbst zaehlt nicht', "return b.op && b.nHeute > 0 && (rest2.indexOf(b) < 0 || _gsStimmeHeuteGemessen(b)); });", "return b.op && b.nHeute > 0 && rest2.indexOf(b) < 0; });", ['W1c', 'V1s', 'V3s']],
   ['Q1 Stand: die Reihe selbst zaehlt nur, wenn ihr letzter brauchbarer Wert datiert ist (Stand vor Q1)', "(rest2.indexOf(b) < 0 || _gsStimmeHeuteGemessen(b)); });", "(rest2.indexOf(b) < 0 || b.zeit === 'datiert'); });", ['V1s', 'V1b', 'V3s', 'Z2']],
   ['Q1 Schnellfrage: die Reihe selbst zaehlt nur, wenn ALLE alten Befunde datiert sind (Stand vor Q1)', "var mehr = so.length > 0 || alt.some(_gsStimmeHeuteGemessen);", "var mehr = so.length > 0 || (nurDat && alt.some(function (b) { return b.nHeute > 0; }));", ['V1', 'V1b', 'V1L', 'V2', 'V3', 'Z2']],
-  ['Q1: ein Wert von heute, den eine unmoegliche Zeit in derselben Reihe verdeckt, zaehlt nicht', "(b.zeit === 'datiert' || b.zeit === 'uhr' || (b.roh !== b.w", "(b.zeit === 'datiert' || (b.roh !== b.w", ['V1', 'V1s', 'V1b', 'V1L', 'Z2']],
+  ['Q1: ein Wert von heute, den eine unmoegliche Zeit in derselben Reihe verdeckt, zaehlt nicht', "(b.zeit === 'uhr' || (b.roh !== b.w", "((b.roh !== b.w", ['V1', 'V1s', 'V1b', 'V1L', 'Z2']],
   ['Q1: ein unbrauchbarer Wert NACH dem letzten brauchbaren zaehlt nicht (Z2 sieht es erst in den 4000 Welten der Basis, nicht in den ersten 300)', " || (b.roh !== b.w && b.zeit !== 'verloren' && b.zeit !== 'pausiert'));", ");", ['V3', 'V3s']],
   ['Q1: der gedeckte Kopfsatz auch an einem VERLORENEN Geraet', "(b.roh !== b.w && b.zeit !== 'verloren' && b.zeit !== 'pausiert')", "(b.roh !== b.w && b.zeit !== 'pausiert')", ['V4']],
   ['Q1: der gedeckte Kopfsatz auch an einem PAUSIERTEN Geraet', "(b.roh !== b.w && b.zeit !== 'verloren' && b.zeit !== 'pausiert')", "(b.roh !== b.w && b.zeit !== 'verloren')", ['V4b']],
   ['Q1: der gedeckte Kopfsatz auch, wenn der letzte Wert der Reihe selbst der brauchbare ist (stiller Sensor)', "(b.roh !== b.w && b.zeit !== 'verloren' && b.zeit !== 'pausiert')", "(b.zeit !== 'verloren' && b.zeit !== 'pausiert')", ['V6', 'C16']],
-  ['Q1: der gedeckte Kopfsatz auch ohne einen Wert von heute (bis jetzt)', "  return b.nHeute > 0 && (b.zeit === 'datiert'", "  return (b.zeit === 'datiert'", ['V5', 'W1b']],
+  ['Q1: der gedeckte Kopfsatz auch ohne einen Wert von heute (bis jetzt)', "  return b.nHeute > 0 && (b.zeit === 'uhr'", "  return (b.zeit === 'uhr'", ['V5', 'V7']],
   ['R3 Stand: „Einen neueren habe ich nicht“ trotz eines neueren Werts an einem anderen Geraet (Stand vor R3)', "s.push(_gsStimmeNachGiessenDa(B, gg[0].gegossen) ?", "s.push(false ?", ['W7', 'W7c']],
   ['R3: „mein letzter Feuchtewert ist von vor dem Giessen“ trotz eines neueren an einem anderen Geraet (Stand vor R3)', "s.push(_gsStimmeNachGiessenDa(R, geg[0].gegossen) ?", "s.push(false ?", ['W7', 'W7c']],
   ['R3: „nach dem Giessen“ uebergeht einen Wert ohne lesbare Zeit', "b.roh && !(_gsStimmeMs(b.roh.ts) < gegossen); });", "b.roh && _gsStimmeMs(b.roh.ts) >= gegossen; });", ['W7c']],
@@ -1239,6 +1252,8 @@ const M_ = [
   ['P2: unter „einzeln“ fehlen die Zeilen der anderen Lichtreihen wieder (Stand nach Q5)', "if (kern === 'tag_gemischt' || kern === 'einzeln') {", "if (kern === 'tag_gemischt') {", ['C22', 'C22b']],
   ['P2: die Gegenzeilen stehen NUR noch unter „einzeln“, nicht mehr unter dem gemischten Kopfsatz', "if (kern === 'tag_gemischt' || kern === 'einzeln') {", "if (kern === 'einzeln') {", ['C21b', 'C21c', 'C21h', 'K3']],
   ['P2: die Gegenzeilen stehen unter JEDEM Kopfsatz (auch unter einem mit Urteil)', "if (kern === 'tag_gemischt' || kern === 'einzeln') {", "if (kern) {", ['C22d', 'C22e']],
+  ['R2: das Alter eines Werts ueber new Date(ts) statt ueber den EINEN Leser der Zeit (bis zur vierten Gegenpruefung ohne Fall: eine Zahl unterhalb des Datumsbereichs hat dort kein Alter)', "alt = Date.now() - _gsStimmeMs(ts);", "alt = Date.now() - new Date(ts).getTime();", ['A5f']],
+  ['R2: _gsStimmeMs gibt eine Zahl ungeprueft zurueck (bis zur vierten Gegenpruefung ohne Fall: −Infinity laege dann „vor dem Giessen“)', "if (typeof ts === 'number') return isFinite(ts) ? ts : NaN;", "if (typeof ts === 'number') return ts;", ['W7g']],
   ['ein Befehl kehrt zurueck', "_gsSatz('Nach deiner Regel ja: der Feuchtewert von heute liegt unter deiner Untergrenze.')", "_gsSatz('Nach deiner Regel ja: der Feuchtewert von heute liegt unter deiner Untergrenze. Bitte giess mich.')", ['E1']],
   ['„gerade“ kehrt zurueck', "_gsSatz('Von heute liegt ein Messwert ausserhalb deiner Regeln.')", "_gsSatz('Gerade liegt ein Messwert ausserhalb deiner Regeln.')", ['A16', 'E1b']],
   ['eine Vorlage ueber 120 Zeichen', "_gsSatz('Für mich ist noch nichts Brauchbares gemessen.')", "_gsSatz('Für mich ist noch nichts Brauchbares gemessen, und deshalb kann ich dir zu Wasser, Licht und allem anderen leider gar nichts sagen.')", ['E5']],
@@ -1251,7 +1266,8 @@ const M_ = [
 // Y1–Y3b, die es fuer genau diese Bedingungen gibt (Zeit spaeter am selben Tag, kein Meldeabstand); (2) der Differenzlauf
 // (unterschied): in Z_GLEICH Zufallswelten mit festem Startwert — Zeiten nach jetzt, zwei und drei Geraete, gemischte
 // Schreibweisen der Zeit — aendert die Mutation keine einzige Antwort; (3) der Grund, der im Namen steht.
-// Einmal gemessen am 22.12.2026 mit je 20'000 Welten (node scripts/stimme_check.js gleich 20000): 0 Unterschiede je Eintrag.
+// Gemessen am 22.12.2026 mit je 20'000 Welten (node scripts/stimme_check.js gleich 20000): 0 Unterschiede je Eintrag — zuletzt mit
+// allen fuenf Eintraegen (vierte Runde: „_gsStimmeMs ohne Leertext-Pruefung“ kam dazu).
 // Die zweite Runde der Gegenpruefung hatte drei der vier Eintraege von damals widerlegt (Zeit spaeter am selben Tag,
 // gemischte Zeitformate). Der Grund steht seither im Bau: eine Zeit nach jetzt macht die ganze Reihe zu „uhr“ (R2), und
 // „seit dem Giessen“ ist mit einem Fall (C6d) in die Gegenproben gewandert. Ein Zufallslauf ist ein Beleg, kein Beweis:
@@ -1264,6 +1280,7 @@ const GLEICHWERTIG = [
   ['Deckung ohne „bis jetzt gemeldet“ — gleichwertig, weil die Deckung nur fuer eine Reihe gelesen wird, deren letzter brauchbarer Wert eine Zahl von heute ist: er ist dann der letzte gezaehlte, und bei einem Geraet mit Meldeabstand ist er hoechstens drei Abstaende alt (T2, sonst waere die Reihe „still“) — dieselbe Bedingung (Fall Y2: mit einem Wert nach jetzt ist die Reihe „uhr“)', " && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000 && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);", " && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);"],
   ['Deckung ohne „hat ein Meldeintervall“ — gleichwertig, weil ohne Meldeintervall schon der erste gezaehlte Wert als Luecke zaehlt (!iv setzt luecke), und ohne gezaehlten Wert die Mindestzahl fehlt (Faelle Y3, Y3b)', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && ", "o.gedeckt = !!(o.n24 >= GS_STIMME_TAG_WERTE_MIN && "],
   ['Die Werte von heute fuer „Alle Messwerte von heute“ zaehlen auch einen Wert nach jetzt — gleichwertig aus demselben Grund wie beim Tageshoch: die Zahl wird nur fuer eine Reihe von „heute“ gelesen, und eine Reihe mit einem brauchbaren Wert nach jetzt ist „uhr“', "isFinite(m.wert) && _gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.heute.push(m.wert);", "isFinite(m.wert) && _gsKalTag(new Date(t)) === heute) o.heute.push(m.wert);"],
+  ['_gsStimmeMs ohne die Pruefung auf LEEREN Text — gleichwertig, weil der Leser dahinter dasselbe liefert: new Date(\'\') und new Date(\'   \') sind kein Datum, getTime() ist NaN, und die naechste Zeile macht daraus „nicht lesbar“; die Klausel schreibt nur aus, was nicht am Motor haengen soll (Date.parse ist fuer Unbekanntes nicht festgelegt). Die Faelle A8g und V1b fahren den leeren und den kaputten Text', "if (typeof ts !== 'string' || ts.trim() === '') return NaN;", "if (typeof ts !== 'string') return NaN;"],
 ];
 if (basis.rot.length) console.log('Teil 5 · Gegenproben: uebersprungen — die Faelle sind schon ohne Mutation rot');
 else {
