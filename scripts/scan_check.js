@@ -3252,7 +3252,15 @@ const FAELLE = [
         if (altLat.has(k)) f.push(s.id + ' ' + s.lat + ': die Art stand schon in der Liste');
         if (lat[k]) f.push(s.id + ' und ' + lat[k] + ' sind dieselbe Art'); lat[k] = s.id;
         if (/[<>"`\\]/.test(s.name + s.lat + s.fam)) f.push(s.id + ': Zeichen < > " ` \\ im Namen');
-        if (s.edible !== false) f.push(s.id + ': edible ist nicht false (Zierpflanze)');
+        // Essbar nur fuer eine AUSDRUECKLICHE Liste (Fernando 22.12.2026 „Ja, essbare“; Nutzpflanzenpaket) — nie ueber cat: unter cat baum stehen auch Eibe und Goldregen.
+        const NUTZ = ['G042','G043','G044','G045','G046','G047','G048','BA454','BA455','BA456','BA457','BA458','BA459','BA461','BA462','BA463','BA464'];
+        const nutz = NUTZ.indexOf(s.id) >= 0;
+        if (s.edible !== false && !nutz) f.push(s.id + ': edible true, aber nicht in der Nutzpflanzen-Liste (Zierpflanze)');
+        if (nutz && s.edible !== true) f.push(s.id + ': Nutzpflanze ohne edible true');
+        if (nutz && s.tox >= 3) f.push(s.id + ': essbare Nutzpflanze mit Stufe ' + s.tox + ' (braucht Fernando)');
+        if (nutz && s.cat === 'gemuese' && !s.subcat) f.push(s.id + ': Gemüse ohne subcat');
+        if (nutz && s.tox > 0 && !s.warning) f.push(s.id + ': giftige Nutzpflanze ohne Warnsatz');
+        if (nutz && !/nicht geprüft/.test(s.bookRef || '')) f.push(s.id + ': Nutzpflanze ohne Herkunftsvermerk „nicht geprüft“ in bookRef');
         if (s.toxic !== (s.tox > 0)) f.push(s.id + ': toxic und tox widersprechen sich');
         if (s.fam === 'Araceae' && !(s.tox >= 2)) f.push(s.id + ': Aronstabgewaechs unter Stufe 2');
         if (/^Alocasia/.test(s.lat) && !(s.tox >= 3)) f.push(s.id + ': Alocasia unter Stufe 3');
