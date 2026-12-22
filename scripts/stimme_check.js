@@ -127,5 +127,15 @@ pruefe('L2 · eines von zwei Geraeten stumm: nicht „gut“, sondern teilweise;
 f = fall([sensor({ last_seen_at: vor(5 * TAG) })], [R({ op: 'stale', metric: null }), R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 5 * TAG)]);
 pruefe('L2 · stummer Lichtsensor: Licht sagt nie „passt“', [sagt(f.licht, 'passt'), sagt(f.licht, 'nicht gemeldet')], [false, true]);
 
+// L3/L4 (Rest) · „ich messe mein Licht nicht“ / „keinen Feuchte-Sensor“ nur OHNE jedes Geraet
+f = fall([G()], [R({ metric: 'light', threshold: 2000, for_minutes: 600 }), R({ metric: 'soil_moisture', threshold: 20 })], [M('light', 9000, 30), M('light', 100, 5), M('soil_moisture', 50, 5)]);
+pruefe('L3 · Licht wird gemessen, die Regel wartet noch: Licht sagt nie „ich messe mein Licht nicht“', [f.regeln, sagt(f.licht, 'messe mein Licht nicht'), sagt(f.licht, 'passt')], [[['nicht_pruefbar', 'erfuellt']], false, false]);
+f = fall([G()], [R({ metric: 'air_temp', threshold: 3 })], [M('air_temp', 15, 5), M('light', 9000, 5)]);
+pruefe('L4 · Lichtwert da, keine Licht-Regel: Licht sagt nie „ich messe mein Licht nicht“', sagt(f.licht, 'messe mein Licht nicht'), false);
+f = fall([G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 5), M('soil_moisture', 50, 5)]);
+pruefe('L4 · Feuchtewert da, keine Feuchte-Regel: Wasser sagt nie „keinen Feuchte-Sensor“ und nie „feucht genug“', [sagt(f.wasser, 'keinen Feuchte-Sensor'), sagt(f.wasser, 'feucht genug')], [false, false]);
+f = fall([], [], []);
+pruefe('ohne jedes Geraet: alle drei Antworten sagen, dass nichts gemessen wird', [f.z, sagt(f.wie, 'keinen Sensor'), sagt(f.wasser, 'keinen Feuchte-Sensor'), sagt(f.licht, 'messe mein Licht nicht')], ['nicht_geprueft', true, true, true]);
+
 console.log('stimme_check: ' + gruen + ' gruen, ' + rot + ' rot');
 process.exit(rot ? 1 : 0);

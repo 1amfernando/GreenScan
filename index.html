@@ -44116,25 +44116,30 @@ function _gsStimmeSchreiben(pid, liste) {
   return localStorage.setItem(GS_STIMME_KEY, JSON.stringify(o)) !== false;
 }
 // Antworten auf die drei Schnellfragen — nur aus dem Zustand, nie geraten.
+// „Ich habe keinen Feuchte-Sensor“ / „ich messe mein Licht nicht“ sagt die Pflanze nur OHNE jedes Geraet:
+// ob ein Geraet eine Groesse misst, steht nicht in der Regelliste (ein Wert ohne Regel, eine Regel, die
+// noch wartet). Mit Geraet, aber ohne brauchbare Regel dieser Groesse heisst es fuer beide Fragen gleich
+// „keinen gültigen Wert mit Regel“ (Lesefunde L3/L4, Rest).
 function _gsStimmeAntwort(frage, zustand, geraete, rollen) {
   rollen = rollen || {};
   if (frage === 'wie') return _gsStimmeSatz(zustand, geraete);
   if (frage === 'wasser') {
+    if (!geraete) return _gsSatz('Das kann ich nicht sagen, ich habe keinen Feuchte-Sensor.');
     var w = rollen.wasser;
     if (w === 'verletzt_unten') return _gsSatz('Ja, jetzt wäre Giessen gut.');
     if (w === 'verletzt_oben') return _gsSatz('Nein, eher zu viel als zu wenig.');
     if (w === 'erfuellt_untergrenze') return _gsSatz('Im Moment nicht, meine Erde ist feucht genug.');
     if (w === 'stumm') return _gsSatz('Mein Feuchte-Sensor hat sich länger nicht gemeldet, deshalb kann ich es nicht sagen.');
-    if (w === 'keine_regel' || w === 'erfuellt_obergrenze' || w === 'nicht_pruefbar') return _gsSatz('Dazu habe ich keinen gültigen Wert mit Regel.');
-    return _gsSatz('Das kann ich nicht sagen, ich habe keinen Feuchte-Sensor.');
+    return _gsSatz('Dazu habe ich keinen gültigen Wert mit Regel.');
   }
   if (frage === 'licht') {
+    if (!geraete) return _gsSatz('Das kann ich nicht sagen, ich messe mein Licht nicht.');
     var l = rollen.licht;
     if (l === 'verletzt_oben') return _gsSatz('Ja, mir ist gerade zu viel Licht.');
     if (l === 'verletzt_unten') return _gsSatz('Mir fehlt Licht, bitte stell mich heller.');
     if (l === 'erfuellt_untergrenze' || l === 'erfuellt_obergrenze') return _gsSatz('Mein Licht passt.');
     if (l === 'stumm') return _gsSatz('Mein Lichtsensor hat sich länger nicht gemeldet.');
-    return _gsSatz('Das kann ich nicht sagen, ich messe mein Licht nicht.');
+    return _gsSatz('Dazu habe ich keinen gültigen Wert mit Regel.');
   }
   return '';
 }
