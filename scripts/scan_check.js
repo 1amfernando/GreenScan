@@ -3259,7 +3259,8 @@ const FAELLE = [
         if (nutz && s.edible !== true) f.push(s.id + ': Nutzpflanze ohne edible true');
         if (nutz && s.tox >= 3) f.push(s.id + ': essbare Nutzpflanze mit Stufe ' + s.tox + ' (braucht Fernando)');
         if (nutz && s.cat === 'gemuese' && !s.subcat) f.push(s.id + ': Gemüse ohne subcat');
-        if (nutz && !s.warning) f.push(s.id + ': Nutzpflanze ohne Warnsatz');
+        if (nutz && s.tox > 0 && !s.warning) f.push(s.id + ': giftige Nutzpflanze ohne Warnsatz');
+        if (nutz && !/nicht geprüft/.test(s.bookRef || '')) f.push(s.id + ': Nutzpflanze ohne Herkunftsvermerk „nicht geprüft“ in bookRef');
         if (s.toxic !== (s.tox > 0)) f.push(s.id + ': toxic und tox widersprechen sich');
         if (s.fam === 'Araceae' && !(s.tox >= 2)) f.push(s.id + ': Aronstabgewaechs unter Stufe 2');
         if (/^Alocasia/.test(s.lat) && !(s.tox >= 3)) f.push(s.id + ': Alocasia unter Stufe 3');
