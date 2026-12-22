@@ -128,6 +128,9 @@ if [ "$SCHNELL" != "schnell" ]; then
   TAILN=14 run einstellungen node scripts/einstellungen_check.js
   run offline      node scripts/offline_check.js
   run sensor       node scripts/sensor_check.js
+  run stimme      node scripts/stimme_check.js
+  run stimme_browser node scripts/stimme_browser_check.js
+  run stimme_dialog node scripts/stimme_dialog_check.js
 fi
 [ -n "${GS_NUR_LISTE:-}" ] && exit 0
 if [ "$N" = 0 ]; then echo "##### kein einziger Pruefstand gefahren <<< ROT"; exit 1; fi

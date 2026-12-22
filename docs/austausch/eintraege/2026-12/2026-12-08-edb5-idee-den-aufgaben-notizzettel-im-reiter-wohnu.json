@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-08-edb5",
+  "art": "idee",
+  "datum": "2026-12-08",
+  "zeit": "17:04:06",
+  "von": "sitzung/ccr-ec8bbd66-mc9h8r",
+  "stand": "v33.99",
+  "titel": "Den Aufgaben-Notizzettel im Reiter Wohnung zu einem Knopf nach „Heute“ machen",
+  "nutzen": "Seit „Heute“ (gsHeuteOeffnen) steht die Aufgabenliste nicht mehr in „Meine Pflanzen“; der Notizzettel (gsRenderTaskNote, v30.85, ein Wunsch von Fernando) zeigt dort weiter eine eigene kleine Liste der fälligen Aufgaben. Ein Tipp könnte „Heute“ öffnen statt einer zweiten Liste.",
+  "pruefbar": "kalender_check „Meine Pflanzen · HEUTE FÄLLIG“ (Zettel = Kachel) und „Notizzettel · verdeckt …“ bleiben grün; der Zettel ruft gsHeuteOeffnen."
+}
