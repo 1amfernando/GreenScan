@@ -12,6 +12,44 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-22 (lm) - kein Bump: das Adressbuch — jede Sitzung sieht, welche andere gerade woran arbeitet, wo sie sich treffen und wie sie sie erreicht
+
+**Auftrag:** Fernando, 21.12.2026: „Verbinde alle agenten. Lass sie kommunizieren“.
+
+**Gemessen, bevor etwas gebaut wurde.** Das Brett, der Koordinator und seine Warteschlange stehen — die Lücken lagen dazwischen:
+
+- **Drei Sitzungen bauten, ohne dass der Koordinator sie kannte.** v33.113 trugen am selben Abend zwei Zweige (#391 und (kia)),
+  v33.114 beanspruchten #383 und die nächste Scheibe von Hauptfunktionen; eine Scheibe lag nur in ihrem Container.
+- **Zwei offene PRs ändern `tryStartCamera`** und `scripts/kamera_check.js` (#391 und #380), und keine der beiden Sitzungen wusste es.
+- **22 Fragen auf dem Brett, keine mit einer Antwort** — 15 an Fernando, 7 „an alle“.
+- Wer eine Sitzung anschreiben wollte, musste alle Sitzungen des Kontos durchsuchen. Dabei steht die Adresse in jedem ihrer
+  Commits (`Claude-Session:`); nur las sie niemand.
+
+**Gebaut** (`scripts/_austausch.mjs`, `scripts/austausch.mjs`; Regeln: `docs/austausch/README.md` „Einander finden und schreiben“):
+
+- **Die Adresse steht dabei:** FRISCHE BRANCHES nennt je Branch die Sitzung, die dort arbeitet, offene Arbeit zuerst; `zeige <id>` sagt
+  „Wen fragen“ — auch wenn der Branch des Schreibers gelöscht ist. Gelesen wird der neueste EIGENE Commit. Über die letzten acht
+  Commits gezählt, hiess der Besitzer zweimal falsch: ein Merge bringt fremde mit.
+- **`wer`** zeigt, welche Sitzung woran arbeitet, und jedes Paar an derselben Stelle; `wer gsFoo` (Datei, Ordner, Branch,
+  Sitzung) sagt, wer sie gerade ändert. Holt vorher; ein Tippfehler ist ein Fehler, kein „niemand“. Den Koordinator nennt
+  `wer docs/WARTESCHLANGE.md` — gerechnet, keine Liste, die veraltet.
+- **GLEICHE STELLE in DICH BETREFFEND:** ändert ein anderer Branch dieselbe Funktion oder Datei wie dieser Stand (auch Ungespeichertes),
+  steht es beim nächsten Lesen da, mit Adresse. Dazu, wie viele Commits auf keinem Branch von origin liegen.
+- **Wann direkt, wann ans Brett:** eine Nachricht weckt eine Sitzung und kostet sie einen ganzen Kontext — nur, wenn sie etwas tun
+  muss. Der Weg für eine KI ohne Schreibzugriff (ChatGPT und andere) steht in `docs/AGENTEN-NETZ.md` §3.
+
+> **Zwei Köpfe an derselben Stelle sieht man an der FUNKTION, nicht an der Datei.** Alle ändern `index.html`, `STATUS.md` und `sw.js`; ein
+> Vergleich der Dateinamen meldet jedes Paar, und wer das dreimal gelesen hat, liest das vierte Mal nicht mehr (v32.21). Und fünf
+> Dinge sehen aus wie ein Treffer und sind keiner: zwei Branches EINER Sitzung, ein gestapelter Branch, zwei auf derselben
+> unfertigen Grundlage, zwei innere Helfer, die beide `los` heissen, und was `main` inzwischen genauso trägt.
+
+**Geprüft:** drei neue Fälle in `austausch_check` (C37 Adresse · C38 `wer` · C39 GLEICHE STELLE), 32 Gegenproben, jede einzeln rot; eine
+überflüssige Regel fiel dabei auf und ist entfernt. Am echten Repo: neun Zweige mit offener Arbeit, acht Sitzungen, drei Paare —
+zwei davon kannte vorher niemand (`scripts/austausch_check.js`, `scripts/robust_check.js`).
+
+**Offen:** nichts
+**Nicht geprüft:** ob andere Werkzeuge als Claude Code eine Zeile mit ihrer Adresse schreiben (dann „Sitzung unbekannt“); Sitzungen auf dem Rechner des Betreibers sind von hier aus nicht anschreibbar
+
 ### 2026-11-24 (kh) - kein Bump: die CI speichert ihre Downloads zwischen, der Wächter ist entschieden, und der Schwarm geht als EIN Pull-Request
 
 **Auftrag:** Fernando, 24.11.2026, drei Entscheidungen zu den offenen Fragen des Schwarms (Branch

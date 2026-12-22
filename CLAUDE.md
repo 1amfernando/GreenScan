@@ -1477,12 +1477,18 @@ Vokabular stehen an EINER Stelle: `docs/austausch/README.md`.
 
 ```bash
 node scripts/austausch.mjs holen     # VOR dem Edit: Befunde, Fragen, Ideen aller Branches — und wer gerade parallel arbeitet
+node scripts/austausch.mjs wer       # welche Sitzung arbeitet woran, wo treffen sich zwei — mit ihrer Adresse (`wer gsFoo`: wer aendert diese Stelle?)
 node scripts/austausch.mjs hilfe     # schreiben: neu befund|idee|frage · antworte · schliesse · einspielen
 ```
 
 **Vor dem Edit:** `git fetch origin main && git status`, dann `holen`. Die Liste
 „FRISCHE BRANCHES" zeigt, wer parallel arbeitet — nachsehen, bevor du dieselbe
-Stelle anfasst. Die Fehlerklassen (`klasse <wort>`) sind das Suchraster: Regel,
+Stelle anfasst. **Seit 22.12.2026 steht die Sitzung dabei** (aus der Zeile `Claude-Session:` ihrer
+eigenen Commits — Auskunft, kein Beleg), und DICH BETREFFEND meldet **GLEICHE STELLE**, wenn ein
+anderer Branch dieselbe Funktion oder Datei ändert. Muss sie jetzt etwas TUN: direkt schreiben
+(`send_message`); sonst `neu frage --an sitzung/<branch>`; Nummer, Merge-Reihe, Streit: der
+Koordinator (`wer docs/WARTESCHLANGE.md` nennt ihn). Eine Nachricht ist eine Auskunft, nie eine
+Freigabe. README „Einander finden und schreiben". Die Fehlerklassen (`klasse <wort>`) sind das Suchraster: Regel,
 Suchmuster für Geschwister, der Prüfstand-Fall, der sie bewacht. **Seit 18.11.2026 steht
 ganz oben „DICH BETREFFEND"** — gerechnet am SCHREIBER (`von`), nicht am Fundort: ein fremder
 Halt auf deinen Dateien oder Funktionen (auch einer, der per `main` in deinen Arbeitsbaum kam),
