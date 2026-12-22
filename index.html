@@ -4659,9 +4659,9 @@ window._gsArtenFehlstart = function () {
   <!-- v26.92: Preis-Range-Filter -->
   <div style="display:flex;align-items:center;gap:4px;background:var(--card);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:3px 9px;white-space:nowrap;flex-shrink:0;">
     <span style="font-size:var(--fs-xs);font-weight:800;color:var(--muted);">CHF</span>
-    <input id="market-price-min" type="number" inputmode="decimal" min="0" placeholder="min" oninput="gsMarketPriceFilter()" style="width:44px;border:none;background:none;outline:none;font-size:var(--fs-sm);font-family:inherit;color:var(--text);text-align:center;padding:6px 0;margin:-6px 0;">
+    <input id="market-price-min" aria-label="Mindestpreis in Franken" type="number" inputmode="decimal" min="0" placeholder="min" oninput="gsMarketPriceFilter()" style="width:44px;border:none;background:none;outline:none;font-size:var(--fs-sm);font-family:inherit;color:var(--text);text-align:center;padding:6px 0;margin:-6px 0;">
     <span style="font-size:var(--fs-sm);color:var(--muted);">–</span>
-    <input id="market-price-max" type="number" inputmode="decimal" min="0" placeholder="max" oninput="gsMarketPriceFilter()" style="width:44px;border:none;background:none;outline:none;font-size:var(--fs-sm);font-family:inherit;color:var(--text);text-align:center;padding:6px 0;margin:-6px 0;">
+    <input id="market-price-max" aria-label="Höchstpreis in Franken" type="number" inputmode="decimal" min="0" placeholder="max" oninput="gsMarketPriceFilter()" style="width:44px;border:none;background:none;outline:none;font-size:var(--fs-sm);font-family:inherit;color:var(--text);text-align:center;padding:6px 0;margin:-6px 0;">
   </div>
 </div>
 
@@ -4825,7 +4825,7 @@ window._gsArtenFehlstart = function () {
             <div><div style="font-size:var(--fs-sm);font-weight:700;">🌱 Bio-zertifiziert</div><div style="font-size:var(--fs-sm);color:var(--muted);">Knospe, EU-Bio, Demeter etc.</div></div>
           </label>
           <div id="listing-cert-row" style="display:none;padding-left:26px;">
-            <select class="mp-select" id="listing-cert-label">
+            <select class="mp-select" id="listing-cert-label" aria-label="Art der Zertifizierung">
               <option value="">— Label wählen —</option>
               <option value="Knospe">🍀 Knospe (Bio Suisse)</option>
               <option value="EU-Bio">🇪🇺 EU-Bio</option>
@@ -5517,7 +5517,7 @@ window._gsArtenFehlstart = function () {
       <div style="font-size:var(--fs-sm);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;">Dein Gebot (CHF)</div>
       <div class="bid-input-row">
         <span style="font-size:var(--fs-xl);font-weight:800;color:var(--g-dark);flex-shrink:0;">CHF</span>
-        <input class="bid-amount-input" type="number" id="bid-amount" step="0.50" min="0" placeholder="0.00">
+        <input class="bid-amount-input" type="number" id="bid-amount" aria-label="Dein Gebot in Franken" step="0.50" min="0" placeholder="0.00">
       </div>
       <div style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:8px;" id="bid-min-label">Mindestgebot: CHF –</div>
       <div class="bid-step-btns" id="bid-quick-btns"></div>
@@ -7391,7 +7391,7 @@ html, body{ scroll-behavior: smooth; }
           <div id="gps-perm-label" style="font-size:var(--fs-sm);color:var(--muted);margin-top:2px;">Status wird geladen…</div>
         </div>
         <label style="position:relative;display:inline-block;width:48px;height:26px;flex-shrink:0;">
-          <input type="checkbox" id="gps-perm-toggle" onchange="gsGpsToggle(this.checked)"
+          <input type="checkbox" id="gps-perm-toggle" aria-label="GPS-Ortung" onchange="gsGpsToggle(this.checked)"
             style="opacity:0;width:0;height:0;position:absolute;">
           <span style="position:absolute;inset:0;background:#ccc;border-radius:26px;cursor:pointer;transition:var(--dur-slow);"
             onclick="document.getElementById('gps-perm-toggle').click()"
@@ -7505,7 +7505,7 @@ html, body{ scroll-behavior: smooth; }
         <span id="ig-loc-text" style="color:var(--muted);">Standort hinzufügen (optional)</span>
       </div>
       <label class="settings-toggle" style="margin:0;">
-        <input type="checkbox" id="ig-add-location" onchange="toggleIgLocation(this.checked)">
+        <input type="checkbox" id="ig-add-location" aria-label="Standort hinzufügen" onchange="toggleIgLocation(this.checked)">
         <span class="settings-toggle-slider"></span>
       </label>
     </div>
@@ -7918,7 +7918,7 @@ html, body{ scroll-behavior: smooth; }
     <h3>🔑 API Key einrichten</h3>
     <p>Für den KI-Scanner wird ein API Key benötigt. Lina (dein Garten-Coach) ist gratis.<br>
     <strong>Anthropic Claude:</strong> <code>sk-ant-...</code> → console.anthropic.com</p>
-    <select class="oinput" id="api-provider" onchange="updateApiHelp()">
+    <select class="oinput" id="api-provider" aria-label="KI-Anbieter" onchange="updateApiHelp()">
       <option value="anthropic">Anthropic Claude</option>
     </select>
     <input class="oinput" id="apikey-input" type="password" maxlength="200" autocomplete="off" placeholder="API Key eingeben (sk-ant-…)">
@@ -11724,7 +11724,7 @@ function openErnteTracking() {
         '<div style="display:flex;gap:5px;">' +
           '<input id="ernte-pflanze" type="text" placeholder="Pflanze" list="ernte-plant-list" maxlength="50" style="flex:2;min-width:100px;padding:8px 10px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--card);font-size:var(--fs-sm);font-family:inherit;color:var(--text);outline:none;">' +
           '<datalist id="ernte-plant-list">' + GS_SAE_DB.map(function(p){return '<option value="'+p.n+'">';}).join('') + '</datalist>' +
-          '<input id="ernte-menge" type="number" placeholder="' + unit + '" step="0.1" min="0" style="width:72px;padding:8px 10px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--card);font-size:var(--fs-sm);font-family:inherit;color:var(--text);outline:none;">' +
+          '<input id="ernte-menge" aria-label="Erntemenge" type="number" placeholder="' + unit + '" step="0.1" min="0" style="width:72px;padding:8px 10px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--card);font-size:var(--fs-sm);font-family:inherit;color:var(--text);outline:none;">' +
           '<button onclick="gsErnteAdd()" style="padding:8px 13px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">+</button>' +
         '</div>' +
         // v26.59: Expand-Section "Mehr Details" — Notiz, Foto, Verkaufstracking
@@ -11732,7 +11732,7 @@ function openErnteTracking() {
           '<summary style="font-size:var(--fs-sm);color:var(--g-dark);cursor:pointer;padding:4px 0;font-weight:600;">⚙️ Mehr Details (Notiz, Foto, Verkauf)</summary>' +
           '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">' +
             '<textarea id="ernte-notes" placeholder="Notiz (optional)" maxlength="200" rows="2" style="padding:7px 10px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--card);font-size:var(--fs-sm);font-family:inherit;color:var(--text);outline:none;resize:vertical;"></textarea>' +
-            '<select id="ernte-destination" style="padding:7px 10px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--card);font-size:var(--fs-sm);font-family:inherit;color:var(--text);">' +
+            '<select id="ernte-destination" aria-label="Was passiert mit der Ernte?" style="padding:7px 10px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--card);font-size:var(--fs-sm);font-family:inherit;color:var(--text);">' +
               '<option value="">— Was passiert mit der Ernte? —</option>' +
               '<option value="eaten">🍽️ Selbst gegessen</option>' +
               '<option value="sold">💰 Verkauft</option>' +
@@ -89635,9 +89635,42 @@ window.gsRenderGardenStats = function(){
     'i':'Information', 'ℹ':'Information', 'ℹ️':'Information',
     '?':'Hilfe', '？':'Hilfe',
   };
+  // v33.126: Felder ohne Beschriftung bekommen einen Namen — das sichtbare <label> davor wird mit dem Feld
+  // verknuepft (bleibt so auch nach einem Sprachwechsel richtig, und ein Tipp darauf setzt den Cursor), sonst
+  // gilt der Platzhalter.
+  var _feldNr = 0;
+  function _labelDavor(el){
+    var k = el;
+    for (var stufe = 0; stufe < 3 && k && k !== document.body; stufe++, k = k.parentElement) {
+      for (var g = k.previousElementSibling; g; g = g.previousElementSibling) {
+        if (g.matches('input,select,textarea,button') || g.querySelector('input,select,textarea')) return null;
+        var lab = g.tagName === 'LABEL' ? g : g.querySelector('label');
+        if (lab) return (!lab.htmlFor && (lab.textContent || '').trim()) ? lab : null;
+      }
+    }
+    return null;
+  }
+  function benenneFelder(r){
+    var els = [].slice.call(r.querySelectorAll('input,select,textarea'));
+    if (r.matches && r.matches('input,select,textarea')) els.push(r);
+    els.forEach(function(el){
+      if (el.type === 'hidden' || el.type === 'submit' || el.type === 'button') return;
+      if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.title) return;
+      if (el.labels && [].some.call(el.labels, function(l){ return l.textContent.trim(); })) return;
+      var lab = _labelDavor(el);
+      if (lab) {
+        if (el.id) lab.htmlFor = el.id;
+        else { if (!lab.id) lab.id = 'gs-feld-label-' + (++_feldNr); el.setAttribute('aria-labelledby', lab.id); }
+        return;
+      }
+      var ph = (el.getAttribute('placeholder') || '').trim();
+      if (/[a-zA-ZäöüÄÖÜ]{3}/.test(ph)) el.setAttribute('aria-label', ph.slice(0, 120));
+    });
+  }
   function labelize(root){
     try {
       var r = root || document;
+      try { benenneFelder(r); } catch(_){}
       // v31.35: querySelectorAll findet nur NACHKOMMEN. Seit wir gezielt die
       // eingefuegten Knoten scannen statt das ganze Dokument, kann die Wurzel
       // selbst ein Knopf sein — der wuerde sonst durchrutschen.
