@@ -76,7 +76,7 @@ module.exports = () => { try {
       // Der Leser `_gsTbTitel` nimmt es ab; mit diesem Eintrag ist der Bestand in jedem Pruefstand dabei.
       diary:[{ ts:iso(now-4*D), action:'water', title:'💧 Giessen (Quick)', source:'quick_done' }] },
     { id:'p2', name:'Monstera',  lat:'Monstera deliciosa', emoji:'🪴', added:now-90*D, location:'Wohnzimmer', nick:'Wohnzimmer',
-      tasks:{ water:{active:true,intervalDays:7,lastDone:iso(now-1*D)}, fertilize:{active:true,intervalDays:30,lastDone:iso(now-5*D)}, dust:{active:true,intervalDays:30,lastDone:iso(now-12*D)} } },
+      tasks:{ water:{active:true,intervalDays:7,lastDone:iso(now-1*D)}, fertilize:{active:true,intervalDays:30,lastDone:iso(now-5*D)}, dust:{active:true,intervalDays:30,lastDone:iso(now-30*D)} } },   // heute fällig und DRINNEN: die Tomate auf dem Balkon pausiert im Winter (_gsAufgabePause), dann gäbe es keine „heute fällige“
     { id:'p3', name:'Tomate',    lat:'Solanum lycopersicum', emoji:'🍅', added:now-45*D, location:'Balkon', nick:'Balkon', outdoor:true,
       tasks:{ water:{active:true,intervalDays:2,lastDone:iso(now-2*D)}, fertilize:{active:true,intervalDays:14,lastDone:iso(now-14*D)}, check:{active:true,intervalDays:7,lastDone:iso(now-2*D)} } }
   ]);

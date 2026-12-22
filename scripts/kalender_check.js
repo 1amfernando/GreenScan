@@ -2417,6 +2417,122 @@ const FAELLE = [
     },
   },
 
+  {
+    // Bildpruefung 22.12.2026 (Punkt 3): am 22. Dezember bei Frost standen Tomaten, Gurken und Schwarzwurzel im Freien
+    // zum Duengen da, der Lauch hiess „bald vorbei", und die App nannte zwei Mondphasen. Ein Fall fuer EINEN Tag haette
+    // das nie gesehen — darum der 15. jedes Monats, und jeder Tag muss sich selbst treu sein.
+    name: 'Plausibel uebers Jahr · am 15. jedes Monats: im Freien kein Duengen von November bis Februar, keine Aufgabe fuer eine frostempfindliche Kultur ausserhalb der Saison, jede Pause nennt ihren Grund, drinnen und unter Glas unveraendert, keine Ernte „bald vorbei“, die im naechsten Monat weitergeht, EINE Mondphase',
+    aussen: async (p) => {
+      const klagen = [], info = { pausen: 0, faellig: 0 };
+      try {
+        for (let m = 0; m < 12; m++) {
+          const ms = Date.UTC(2026, m, 15, 12);
+          await p.clock.setFixedTime(ms);
+          const r = await p.evaluate((m) => {
+            const f = [], alt = { mp: myPlants, pl: plantings, ga: gardens, mo: currentSeasonMonth };
+            const vor = new Date(Date.now() - 40 * 864e5).toISOString();
+            const auf = () => ({ water: { active: true, intervalDays: 3, lastDone: vor }, fertilize: { active: true, intervalDays: 14, lastDone: vor } });
+            try {
+              gardens = [{ id: 'gf', name: 'Beet', kind: 'freiland' }, { id: 'gg', name: 'Glas', kind: 'gewaechshaus' }, { id: 'g0', name: 'Alt' }];
+              const datum = '2026-05-20';   // im Winter vor Mai: eine Pflanzung aus dem Vorjahr
+              const d = m < 4 ? '2025-05-20' : datum;
+              plantings = [
+                { id: 'tf', name: 'Tomaten', gardenId: 'gf', date: d, count: 1, tasks: auf() }, { id: 't0', name: 'Gurken', gardenId: 'g0', date: d, count: 1, tasks: auf() },
+                { id: 'sf', name: 'Schwarzwurzel', gardenId: 'gf', date: d, count: 1, tasks: auf() }, { id: 'tg', name: 'Tomaten', gardenId: 'gg', date: d, count: 1, tasks: auf() } ];
+              myPlants = [{ id: 'mi', name: 'Monstera', location: 'Wohnzimmer', added: Date.now() - 400 * 864e5, tasks: auf() }];
+              const winter = m >= 10 || m <= 1, saison = m >= 4 && m <= 9;
+              const due = gsGetDueTasks().map(x => x.plant.id + ':' + x.key);
+              const heute = gsHeuteTag(), kal = gsKalenderEreignisse(heute, heute).filter(e => e.art === 'aufgabe').map(e => e.pflanze.id + ':' + e.key);
+              const soll = ['tg:water', 'tg:fertilize', 'mi:water', 'mi:fertilize', 'sf:water'];
+              if (!winter) soll.push('sf:fertilize');
+              if (saison) soll.push('tf:water', 'tf:fertilize', 't0:water', 't0:fertilize');
+              const gl = (a, b) => a.slice().sort().join(' ') === b.slice().sort().join(' ');
+              if (!gl(due, soll)) f.push('faellig: ' + due.sort().join(' ') + ' — erwartet ' + soll.sort().join(' '));
+              if (!gl(kal, soll)) f.push('Kalender: ' + kal.sort().join(' '));
+              if (countOverdueTasks() !== soll.length) f.push('Abzeichen ' + countOverdueTasks() + ' statt ' + soll.length);
+              let pausen = 0;
+              for (const pl of plantings.concat(myPlants)) for (const k of ['water', 'fertilize']) {
+                const ist = soll.includes(pl.id + ':' + k), l = _gsAufgabeLabel(pl.tasks[k], pl, k);
+                if (!ist) { pausen++; if (!l.pause || !(l.grund || '').length || l.cls === 'overdue') f.push(pl.id + ':' + k + ' pausiert ohne Grund: ' + JSON.stringify(l)); }
+                else if (l.pause) f.push(pl.id + ':' + k + ' heisst Pause und ist faellig');
+              }
+              if (!saison) { openPlantingDetail('tf'); const t = document.getElementById('pd2-body').innerText; if (!/Saison vorbei/.test(t) || !/verträgt keinen Frost/i.test(t)) f.push('Pflanzungs-Detail nennt den Grund nicht'); if (/idealer Tag/.test(t)) f.push('„idealer Tag" fuer Tomaten'); if (/Erntebereit/.test(t)) f.push('„Erntebereit" nach dem Saisonende'); closeModal('modal-planting-detail'); }
+              // Saisonkalender: was naechsten Monat weitergeht, ist nicht „bald vorbei"
+              currentSeasonMonth = m; currentSeasonFilter = 'all'; renderSeasonList();
+              const karten = [...document.querySelectorAll('#season-list [onclick^="toggleSeasonDetail"]')].map(e => e.innerText);
+              SEASON_DATA.forEach(x => { if (x.harvest && x.harvest[m] && x.harvest[(m + 1) % 12] && karten.some(t => t.includes(x.name) && /Letzte Ernte/.test(t))) f.push(x.name + ': „Letzte Ernte — bald vorbei" im Monat ' + (m + 1)); });
+              if (karten.some(t => /Gemuese/.test(t))) f.push('„Gemuese" auf dem Bildschirm');
+              // Mond: EINE Phase, und sie passt zur Beleuchtung
+              const mo = getMoonPhase(new Date()), pp = gsPPmoonPhase(new Date());
+              if (!pp.phase.includes(mo.phase)) f.push('zwei Mondphasen: ' + mo.phase + ' / ' + pp.phase);
+              return { f, pausen, faellig: due.length };
+            } finally { myPlants = alt.mp; plantings = alt.pl; gardens = alt.ga; currentSeasonMonth = alt.mo; }
+          }, m);
+          info.pausen += r.pausen; info.faellig += r.faellig;
+          r.f.forEach(x => klagen.push((m + 1) + '. Monat · ' + x));
+        }
+      } finally { await p.clock.setFixedTime(HEUTE_MS); }
+      if (klagen.length) return { ok: false, warum: klagen.length + ' Widersprueche: ' + klagen.slice(0, 6).join(' | ') };
+      return { ok: true, info: '12 Monate · ' + info.faellig + ' faellige und ' + info.pausen + ' pausierte Aufgaben, jede Pause mit Grund · Kalender, Liste und Abzeichen gleich' };
+    },
+  },
+  {
+    name: 'Mond · die Phase stimmt mit bekannten Zeitpunkten ueberein, heisst nie „Halbmond“ bei ueber 60 % Beleuchtung, und der Tagestyp folgt dem Tierkreiszeichen (nicht der Phase)',
+    lauf: () => {
+      const f = [];
+      // Zeitpunkte nach den Tabellen von USNO/NASA (UTC): die Rechnung muss auf 1 Stunde (0,5°) treffen
+      [['2024-01-11T11:57Z', 0], ['2024-04-08T18:21Z', 0], ['2025-03-14T06:55Z', 180], ['2025-09-07T18:09Z', 180], ['2026-08-12T17:37Z', 0], ['2026-03-03T11:38Z', 180]].forEach(([t, soll]) => {
+        const a = _gsMondLage(new Date(t)).abstand, ab = Math.abs(((a - soll + 540) % 360) - 180);
+        if (ab > 1) f.push(t + ': ' + a.toFixed(2) + '° statt ' + soll + '°');
+      });
+      // Finsternis: Sonne und Mond stehen am selben Ort — am 08.04.2024 bei 19,4° (Widder)
+      const l = _gsMondLage(new Date('2024-04-08T18:21Z')).laenge; if (Math.abs(l - 19.4) > 1) f.push('Mondlaenge 08.04.2024: ' + l.toFixed(1) + '°');
+      const w = {}, typen = {}; let wechsel = 0, vorher = null;
+      for (let i = 0; i < 365; i++) {
+        const m = getMoonPhase(new Date(Date.UTC(2026, 0, 1 + i, 12)));
+        w[m.phase] = (w[m.phase] || 0) + 1; typen[m.type] = (typen[m.type] || 0) + 1;
+        if (vorher && vorher !== m.zeichen) wechsel++; vorher = m.zeichen;
+        if (/Viertel|Halbmond/.test(m.phase) && (m.illumination > 60 || m.illumination < 40)) f.push('„' + m.phase + '" bei ' + m.illumination + ' %');
+        if (/Vollmond/.test(m.phase) && m.illumination < 98) f.push('Vollmond bei ' + m.illumination + ' %');
+        if (/Ruhephase|nicht pflanzen|Perfekt|Ideal/.test(m.gardenTip)) f.push('Versprechen im Tipp: ' + m.gardenTip);
+      }
+      if (wechsel < 150 || wechsel > 170) f.push(wechsel + ' Zeichenwechsel im Jahr (rund 160 erwartet: der Mond bleibt 2 bis 3 Tage)');
+      if (Object.keys(typen).length !== 4 || Math.min(...Object.values(typen)) < 80) f.push('Tagestypen: ' + JSON.stringify(typen));
+      const h = getMoonPhase(new Date('2026-12-22T11:00Z'));
+      if (h.phase !== 'Zunehmender Mond' || h.type !== 'blüte') f.push('22.12.2026: ' + h.phase + ' / ' + h.type + ' (Zwillinge → Blüte erwartet)');
+      return f.length ? { ok: false, warum: f.slice(0, 5).join(' · ') } : { ok: true, info: '6 bekannte Zeitpunkte unter 1° · ' + wechsel + ' Zeichenwechsel · 22.12.2026: ' + h.phase + ', ' + h.illumination + ' %, ' + h.zeichen };
+    },
+  },
+  {
+    name: 'Region · der Saisonkalender folgt dem Standort; eine Handwahl, die nicht dazu passt, wird gefragt statt gezeigt; bestaetigt bleibt sie; ohne passenden Kalender steht das da, ohne Netz nichts Falsches',
+    lauf: async () => {
+      const f = [], echt = window.sbFetch, ls = {}; ['gs_region', 'gs_region_bestaetigt', 'gs_user_location'].forEach(k => { ls[k] = localStorage.getItem(k); });
+      const R = (slug, n, k, a, b) => ({ slug, region_name: n, canton_codes: k, altitude_m_min: a, altitude_m_max: b, december_tasks: ['Aufgabe ' + n], september_tasks: ['Aufgabe ' + n] });
+      const rows = [R('mittelland', 'Mittelland', ['ZH', 'BE'], 400, 700), R('walliserkern', 'Walliser Talkern', ['VS'], 500, 800), R('voralpen', 'Voralpen', ['BE'], 700, 1000)];
+      let gem = { name: 'Probedorf', canton_code: 'BE', elevation_m: 560, lat: 46.95, lon: 7.45 }, netz = true, gefragt = [];
+      window.sbFetch = async (p) => { gefragt.push(p); if (!netz) return { data: null, error: { message: 'offline' } }; return /regional_garden_calendars/.test(p) ? { data: rows, error: null } : /ch_municipalities/.test(p) ? { data: [gem], error: null } : { data: [], error: null }; };
+      const host = document.getElementById('season-region-panel');
+      const zeig = async (wahl, best) => {
+        window._gsRegionCache = null; window._gsOrtGemeindeCache = null;
+        wahl ? localStorage.setItem('gs_region', wahl) : localStorage.removeItem('gs_region'); best ? localStorage.setItem('gs_region_bestaetigt', best) : localStorage.removeItem('gs_region_bestaetigt');
+        host.innerHTML = 'ALT'; await gsRenderSeasonRegionPanel(); return host.innerText;
+      };
+      try {
+        localStorage.setItem('gs_user_location', JSON.stringify({ lat: 46.951234, lon: 7.451234, name: 'Probe' }));
+        let t = await zeig(null); if (!/Mittelland/.test(t) || !/nach deinem Standort bei Probedorf/.test(t)) f.push('ohne Wahl: ' + t);
+        if (gefragt.some(p => /46\.9512|7\.4512/.test(p))) f.push('der genaue Punkt ging hinaus');
+        t = await zeig('walliserkern'); if (!/Welche Region gilt/.test(t) || /Aufgabe Walliser/.test(t)) f.push('Widerspruch: ' + t);
+        if ((await gsGetRegionContext()).slug !== 'mittelland') f.push('der Planer bekommt weiter das Wallis');
+        host.querySelectorAll('button')[1].click(); await new Promise(r => setTimeout(r, 60)); t = host.innerText; if (!/Aufgabe Walliser/.test(t)) f.push('„behalten" wirkt nicht: ' + t);
+        t = await zeig('walliserkern'); host.querySelectorAll('button')[0].click(); await new Promise(r => setTimeout(r, 60)); if (localStorage.getItem('gs_region') !== 'mittelland' || !/Aufgabe Mittelland/.test(host.innerText)) f.push('„verwenden" wirkt nicht: ' + host.innerText);
+        t = await zeig('mittelland'); if (!/Aufgabe Mittelland/.test(t) || /nach deinem Standort/.test(t)) f.push('passende Wahl: ' + t);
+        gem = Object.assign({}, gem, { elevation_m: 950 }); t = await zeig(null); if (!/Voralpen/.test(t)) f.push('950 m in BE: ' + t);
+        gem = { name: 'Seedorf', canton_code: 'VD', elevation_m: 400, lat: 46.95, lon: 7.45 }; t = await zeig(null); if (!/noch keinen Regional-Kalender/.test(t)) f.push('VD: ' + t);
+        netz = false; t = await zeig('walliserkern'); if (t.trim() !== '') f.push('ohne Netz: ' + t);
+      } finally { window.sbFetch = echt; Object.keys(ls).forEach(k => ls[k] === null ? localStorage.removeItem(k) : localStorage.setItem(k, ls[k])); window._gsRegionCache = null; window._gsOrtGemeindeCache = null; host.innerHTML = ''; }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'nach Ort · gefragt · behalten · gewechselt · 950 m → Voralpen · ohne Kalender gesagt · ohne Netz still' };
+    },
+  },
 ];
 
 (async () => {
