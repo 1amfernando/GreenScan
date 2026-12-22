@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3368 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.123.20261222">
+<meta name="app-version" content="33.124.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -83807,6 +83807,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.124', date: '22.12.2026',
+      headline: 'Siebzehn Nutzpflanzen sind neu in der Artenliste — Süsskartoffel, Kaki, Avocado, Physalis und mehr, mit Warnung, wo roh oder unreif ein Problem ist',
+      summary: 'Nutzpflanzen (Auftrag Fernando, 02.12. und „Ja, essbare“ vom 22.12.): 7 Gemüse (Süsskartoffel, Artischocke, Okra, Wassermelone, Physalis, Tomatillo, Feuerbohne) und 10 Obstarten (Kaki, Aronia, Avocado, Papaya, Feijoa, Jostabeere, Cranberry, Pomelo, Asiatische Birne, Mini-Kiwi); G036–G041 tragen jetzt eine Unterkategorie. Jetzt 3\u2019368 Arten in 4\u2019569 Einträgen. Wo roh oder unreif ein Problem ist (Feuerbohne, Physalis, Tomatillo, Papaya, Süsskartoffel, Avocado), steht es in der Warnung; keine Art ab Giftstufe 3. Die Angaben stammen aus eigenem Wissen, nicht von einer Fachperson geprüft. Gemessen: keine bisherige Marke und keine Sperre ändert sich.',
+      user_summary: 'Siebzehn Pflanzen, die man kaufen und essen kann, sind neu in der Artenliste — mit Hinweis, wo man sie nicht roh oder unreif essen darf.',
+      user_items: [
+        {emoji:'🍠', bold:'Gemüse:', text:' Süsskartoffel, Artischocke, Okra, Wassermelone, Physalis, Tomatillo und Feuerbohne. Die Feuerbohne nur gekocht essen, Physalis und Tomatillo nur reif.'},
+        {emoji:'🥑', bold:'Obst:', text:' Kaki, Aronia, Avocado, Papaya, Feijoa, Jostabeere, Cranberry, Pomelo, Asiatische Birne und Mini-Kiwi. Bei der Avocado steht, dass Blätter und Kern für Haustiere giftig sind.'},
+      ],
+    },
+  {
     v: 'v33.123', date: '22.12.2026',
       headline: 'Rezepte und Heilmittel zeigen, was unsere Artenliste über ihre Pflanzen sagt',
       summary: 'Rezept-/Heilmittel-Warnung: 259 von 524 Einträgen zeigten keine eigene Warnung, darunter die Bärlauch-Butter, die Holunder-Pancakes und der Vogelbeer-Apfelgelee. Jetzt steht im Detail jedes Rezepts und Heilmittels der Block „Aus unserer Artenliste“. Er nennt je Pflanze die Giftstufe ab 1, den Warn- und den Verwechslungstext der Liste im Wortlaut und die giftigen Verwechslungen ab Stufe 3, mit derselben Rechnung wie Linas vierter Durchgang. Bei Pilzen steht der Satz der Pilzkontrolle; kennt die Liste eine Pflanze nicht, steht „nicht geprüft“, und führt sie zu einer Pflanze nichts, steht „Zu dieser Pflanze führt unsere Artenliste keine Warnung — das ist keine Entwarnung.“ Die Pflanzen sind die verknüpften Zutaten, die gesperrten Zutaten (die Verknüpfung ist gesperrt, die Warnung nicht) und die Hauptpflanze über ihr Binomen, nie ein Name allein. Bei 186 der 259 steht jetzt eine Warnung der Liste, bei 60 eine giftige Verwechslung. Die Gartenrezepte und Linas Zeile dazu lesen dieselben Angaben. Dazu, gefunden beim ersten Messen des Rezept-Details: eine verlinkte Zutat hatte im Dunkelmodus 2,37:1 (feste Farbe), jetzt 6,58:1.',
@@ -84039,20 +84049,6 @@ window.GS_RELEASES = [
         {emoji:'☠️', bold:'Giftig ohne Stufe:', text:' eine eigene Art, die als giftig gilt, aber keine Stufe hat, zeigt oben „Giftig (Stufe unbekannt)“ statt „Noch nicht geprüft“.'},
       ]
   },
-  {
-    v: 'v33.104', date: '08.12.2026',
-      headline: 'Der Abgleich zwischen deinen Geräten fragt erst, ob sich etwas geändert hat — und lädt nur dann alles',
-      summary: 'SPEICHER-V2 Scheibe 5. Alle zwei Minuten holte die App bisher deine ganzen Pflanzen, Gärten und Einstellungen aus der Cloud, auch wenn sich nichts geändert hatte. Jetzt fragt sie zuerst drei kleine Zeitstempel und lädt nur, was sich geändert hat; spätestens alle 15 Minuten (plus höchstens zwei) liest sie trotzdem alles, solange die App offen ist und Empfang hat. Eine Ernte, ein Scan oder ein Tagebuch-Eintrag zu Schädling oder Düngung von einem anderen Gerät ändert keinen dieser drei Zeitstempel: sie kommen mit, wenn du die App wieder nach vorn holst (frühestens eine Minute nach dem letzten vollen Lesen) oder sobald ein anderes Gerät auch Pflanzen, Gärten oder Favoriten ändert, sonst mit dem vollen Lesen nach 15 Minuten (plus höchstens zwei) statt wie bisher alle zwei Minuten. Dazu: eine gespeicherte Sprache wird nicht bei jedem Abgleich neu eingestellt (das löste jedes Mal einen eigenen Upload aus), und ein kurzer Serverfehler nimmt Admins die Admin-Ansicht nicht mehr weg. Ausserdem: ein zweiter Ernte-Weg (gsGardenSync) schickte jede von Hand eingetragene Ernte mit dem Namen „?“ in die Cloud und bei jedem Abgleich den obersten Eintrag des Ernte-Logs noch einmal zurück. Er ist entfernt: eine Ernte geht nur noch über den Hauptweg hinaus, und der überschreibt eine Zeile, die schon da ist, statt daran hängen zu bleiben. Ein Name, den dieses Gerät kennt, wird nicht mehr durch ein „?“ aus der Cloud ersetzt. Und eine zweite Ernte (oder ein Löschen), die gespeichert wird, während die vorige noch hochlädt, ging bisher verloren — die Warteschlange wird jetzt nach dem Upload neu gelesen. Die Warn-Meldung trug weisse Schrift mit 4,07:1 (jetzt 5,72:1); der Kontrast-Prüfstand hatte den Toast der App beim Start abgehängt und sah ihn deshalb nie.',
-      user_summary: 'Weniger Datenverkehr im Hintergrund: der Abgleich zwischen deinen Geräten lädt nur noch, was sich geändert hat; Ernten und Scans vom anderen Gerät kommen dafür später an. Dazu behält eine Ernte ihren Namen.',
-      user_items: [
-        {emoji:'📶', bold:'Weniger Daten:', text:' alle zwei Minuten fragt die App nur noch kurz nach, ob sich etwas geändert hat — statt jedes Mal alles zu laden.'},
-        {emoji:'🔄', bold:'Trotzdem aktuell:', text:' Pflanzen, Gärten, Favoriten und Einstellungen von deinem anderen Gerät kommen wie bisher nach rund zwei Minuten an. Eine Ernte, ein Scan oder ein Schädlings- oder Düngungs-Eintrag von dort braucht jetzt länger: meist erscheinen sie, sobald du die App wieder nach vorn holst; bleibt die App offen, spätestens nach gut einer Viertelstunde.'},
-        {emoji:'🌍', bold:'Ohne Sprach-Meldung:', text:' beim Öffnen der App und bei jedem Abgleich erscheint nicht mehr „Sprache: Deutsch“ — nur noch, wenn sich deine Sprache wirklich ändert.'},
-        {emoji:'🧺', bold:'Ernte behält ihren Namen:', text:' eine Ernte, die du einträgst, kam auf deinem zweiten Gerät als „?“ an. Das ist behoben. Ernten, die schon als „?“ gespeichert sind, bleiben so — du kannst sie löschen und neu eintragen.'},
-        {emoji:'📡', bold:'Zwei Ernten kurz nacheinander:', text:' bei schwachem Empfang kam die zweite manchmal nicht auf deinem anderen Gerät an. Jetzt gehen beide hinaus.'},
-        {emoji:'⚠️', bold:'Warnungen besser lesbar:', text:' die orange Warn-Meldung oben am Bildschirm ist dunkler, die weisse Schrift darauf klarer.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -84263,7 +84259,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.123';
+var GS_VERSION = 'v33.124';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

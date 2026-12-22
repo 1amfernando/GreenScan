@@ -1,4 +1,4 @@
-### 2026-12-22 (nutzpflanzen) - v33.121: 17 essbare Nutzpflanzen (7 Gemüse, 10 Obst) und subcat für G036–G041
+### 2026-12-22 (nutzpflanzen) - v33.124: 17 essbare Nutzpflanzen (7 Gemüse, 10 Obst) und subcat für G036–G041
 
 **Auftrag:** Fernando „Ja, essbare“ (22.12.2026) auf die Frage, ob essbare Nutzpflanzen in die Artenliste dürfen; „Kategorisiere sie alle … durchdacht und sauber“. Gestapelt auf den Kopf von #409 (218a710), ohne eigenen Bump (die Nummer vergibt der Koordinator beim Einreihen; `?v=16`).
 - **17 neue Arten**, alle `edible:true` nur über eine ausdrückliche Id-Liste in `scan_check` AD2 (G042–G048, BA454–BA459, BA461–BA464; BA460 Taybeere gestrichen, Binomen kollidierte), Stufe < 3, `src:'ergaenzung-2026-12'`, `care` kurz, kein `waterFrequency`, keine Lux-Werte, Warnsatz nur, wo ein belegter Grund besteht: Physalis/Tomatillo Stufe 1 (unreife Teile), Avocado Stufe 1 (Haustiere), Feuerbohne Stufe 0 wie Buschbohne G007 („ROH GIFTIG – Phasin … 10 Min. kochen“), Papaya (nur reife Früchte, Milchsaft nicht), Süsskartoffel (verschimmelte Knollen).
