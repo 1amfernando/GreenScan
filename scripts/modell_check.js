@@ -593,7 +593,7 @@ const GS_ROLLE_SCHNELL_BEWUSST = [
 ];
 // Aufrufe, deren Tokenzahl zur Laufzeit feststeht, aber nicht als Zahl im Quelltext steht.
 const GS_ROLLE_VARIABEL = [
-  // leer seit v33.122: der Planer nennt seine Rolle an beiden Aufrufen selbst
+  // leer seit v33.131: der Planer nennt seine Rolle an beiden Aufrufen selbst
 ];
 // Liest die Aufrufe aus einem Quelltext. Gibt die Verstoesse zurueck (leere Liste = alles in Ordnung).
 function rollenFunde(src) {

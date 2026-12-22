@@ -1,6 +1,6 @@
 # Dein Garten in 3D, Garten-Gedächtnis, Sensoren
 
-> Stand 22.12.2026 · seit v33.122 · gehört zu `docs/PLANER-V4.md`
+> Stand 22.12.2026 · seit v33.131 · gehört zu `docs/PLANER-V4.md`
 
 **Auftrag (Fernando):** In „Mein Garten“ steht immer ein aktuelles 3D-Modell mit genau dem, was der Garten wirklich hat. Der Planer
 fragt nichts zweimal, und sobald es Sensoren gibt, kommen die Angaben von dort.

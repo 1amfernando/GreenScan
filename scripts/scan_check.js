@@ -4631,7 +4631,7 @@ const FAELLE = [
         }
         window.sbIsLoggedIn = eLogin;
         // 5c · und die Vorlage: aus dem Plan von J-1 wird eine Vorlage für das nächste GARTENJAHR — J, ab Oktober J+1
-        // (Brett eb4b, v33.122: nie ein Jahr, das vorbei ist) — nicht für 1971
+        // (Brett eb4b, v33.131: nie ein Jahr, das vorbei ist) — nicht für 1971
         const JV = J + (new Date().getMonth() >= 9 ? 1 : 0);
         window.gsPPopenSavedPlans = function () { geoeffnet++; };
         let neu = null;
