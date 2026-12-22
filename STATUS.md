@@ -24,8 +24,14 @@
 - Ohne Änderung: die genannten IDs stehen zur Laufzeit nur einmal im Dokument; die fünf `href="#"`-Links verhindern das Springen schon;
   im laufenden Dokument fand sich kein `<img>` ohne `alt`.
 
-**Offen:** im Saisonkalender ist der Kopf bei 375 px gequetscht (Untertitel in schmaler Spalte, Monatsknöpfe abgeschnitten), und im
-Dunkelmodus ist die Karte „Lokale Saison-Tipps“ kaum lesbar.
+- Kopfzeilen (B-03): in Saisonkalender, Community, Rezepte und Heilmittel hatte ein `</div></div>` den Kopf zerlegt (Untertitel und
+  Monate daneben statt darunter; `robust_check` „Kopfzeilen“). Auf Karte und Marktplatz brechen die Knöpfe in eine eigene Zeile um.
+  Der gewählte Monat ist beim Öffnen sichtbar; Chip-Reihen, die rechts weitergehen, laufen weich aus.
+- Die Karte „Lokale Saison-Tipps“ ist im Dunkelmodus lesbar (7,6:1 und 9,3:1).
+- Die neuen Feldnamen laufen über die Satz-Übersetzung (gemessen: alle sind im Sammler); FR/IT/EN entstehen beim nächsten Bestellen
+  der Übersetzungen im Admin.
+
+**Offen:** die Chip-Reihen der Karte laufen nicht weich aus (eigener dunkler Balken). „Mein Garten“ und Planer nicht angesehen.
 
 **Nicht geprüft:** die Prüfstände (kein Node auf diesem Mac, erst in der CI); die neuen `aria-label` in fr/it/en; Formulare, die erst mit
 echten Server-Daten entstehen; ein echtes Telefon mit Screenreader.

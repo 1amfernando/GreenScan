@@ -1918,6 +1918,22 @@ const FAELLE = [
     },
   },
   {
+    name: 'Kopfzeilen · Titel und Untertitel stehen untereinander, nicht nebeneinander (v33.126: Saison, Community, Rezepte, Heilmittel)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const schief = [];
+        for (const [t, key] of [['season', 'season_subtitle'], ['social', 'social_sub'], ['recipes', 'recipes_sub'], ['remedies', 'remedies_sub']]) {
+          switchTab(t); await new Promise(x => setTimeout(x, 700));
+          const sub = document.querySelector('#screen-' + t + ' [data-i18n="' + key + '"]');
+          const titel = sub.previousElementSibling.getBoundingClientRect(), u = sub.getBoundingClientRect();
+          if (!(u.width > 0 && u.top >= titel.bottom - 1)) schief.push(t);
+        }
+        switchTab('home'); return schief;
+      });
+      return r.length ? { ok: false, warum: 'daneben statt darunter: ' + r.join(', ') } : { ok: true, info: '4 Koepfe' };
+    },
+  },
+  {
     // v33.59 (Austausch-Runde, bestand-b1). Die Reparatur von _seed.js (eine Sitzung,
     // die BLEIBT) kam bei drei Pruefstaenden mit EIGENEM Seed nie an: contrast_check,
     // touch_check und perf_check setzten einen Token ohne drei Teile, gsSecurityInit
