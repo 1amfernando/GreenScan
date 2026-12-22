@@ -771,10 +771,188 @@ const FAELLE = [
       return { ok: true, info: 'Formular 3 × 2 · _twinPasst=false · Vorgabe-Masse · ohne Daten · anderes KI-Beet: keine Beete des Zwillings · Formular = Zwilling = KI-Beet: ' + eigen._beetgeo.beete.length + ' Beete des Zwillings gelten, Beet-Fruchtfolge gerechnet' };
     },
   },
+  // ══ v33.120 · PLANER V4 — der Code plant, die KI verfeinert (docs/PLANER-V4.md) ════════════════════
+  // Jeder Fall stellt den Tag selbst (_heute): was „jetzt waechst", haengt sonst am Kalender des Rechners.
+  {
+    name: 'V4 · Wunschleser: Mengen, Verbote mit Liste, Allergie, Ziele, Personen, Mundart und drei Sprachen — und was er nicht kennt, sagt er',
+    lauf: () => {
+      const f = [], p = (w, x, t) => { const W = gsP4Wunsch(w, x); const e = t(W); if (e) f.push('„' + w + ' | ' + x + '": ' + e); };
+      p('10 Tomaten, drei Zucchini und viel Salat', '', W => W.muss.Tomate.n !== 10 || W.muss.Zucchini.n !== 3 || !(W.muss.Salat.w > 1) ? JSON.stringify(W.muss) : '');
+      p('keine Tomaten, Gurken und Kürbis, dafür Karotten', '', W => !W.nicht.Tomate || !W.nicht.Gurke || !W.nicht['Kürbis'] || !W.muss.Karotte || W.muss.Gurke ? JSON.stringify([W.muss, W.nicht]) : '');
+      p('ohne Kürbis, viel Salat', '', W => !W.nicht['Kürbis'] || !W.muss.Salat || W.nicht.Salat ? JSON.stringify([W.muss, W.nicht]) : '');
+      p('Kräuter', 'Allergie gegen Sellerie, zwei Kinder und ein Hund', W => W.gruppen[0] !== 'kraeuter' || W.nicht.Sellerie !== 'Allergie' || !W.ziele.kinder || !W.ziele.tiere ? JSON.stringify(W) : '');
+      p('Rüebli und Randen für 4 Personen', '', W => !W.muss.Karotte || !W.muss.Randen || W.personen !== 4 ? JSON.stringify(W) : '');
+      p('des tomates et des carottes, sans courgettes', '', W => !W.muss.Tomate || !W.muss.Karotte || !W.nicht.Zucchini ? JSON.stringify([W.muss, W.nicht]) : '');
+      p('pomodori, niente zucchine', '', W => !W.muss.Tomate || !W.nicht.Zucchini ? JSON.stringify([W.muss, W.nicht]) : '');
+      p('Tomaten und ein Trampolin', '', W => W.offen.indexOf('Trampolin') < 0 ? 'Trampolin nicht als offen genannt' : '');
+      p('constructor __proto__ toString', '', W => Object.keys(W.muss).length ? JSON.stringify(W.muss) : '');
+      return { ok: !f.length, warum: f.join(' · '), info: '9 Sätze' };
+    },
+  },
+  {
+    name: 'V4 · 240 Pläne (Grösse × Form × Licht × Jahreszeit × Wunsch): alles im Beet, nichts übereinander, Abstände nie gestaucht, keine Gegenspieler unter 50 cm, jeder Termin im Fenster',
+    lauf: () => {
+      const f = [], mass = [[0.8, 1.2], [1.2, 3], [2, 2], [4, 3], [8, 6]], formen = ['Rechteck', 'L-Form', 'rund', 'Dreieck'], tage = [['winter', new Date(2026, 11, 22)], ['spring', new Date(2027, 3, 10)], ['summer', new Date(2027, 6, 20)], ['autumn', new Date(2027, 8, 20)]], w = ['', '6 Tomaten, viel Salat, Karotten, Bohnen, Zwiebeln, Erbsen, Kartoffeln, Kürbis', 'Kräuter und Beeren, bienenfreundlich'];
+      let n = 0, leer = 0, pfl = 0;
+      mass.forEach(m => formen.forEach(fo => tage.forEach(t => w.forEach((wu, wi) => {
+        n++; const li = ['full_sun', 'part_sun', 'shade'][n % 3], d = { width: m[0], length: m[1], shape: fo, light: li, soil: {}, level: 'medium', season: t[0], wishes: wu, extra: '', _heute: t[1] }, wo = m.join('×') + ' ' + fo + ' ' + t[0] + ' ' + li + ' w' + wi + ': ';
+        const plan = gsP4Plan(d), P = plan.plants, muss = plan._W.muss; if (!P.length) { leer++; return; }
+        P.forEach((p, i) => { pfl++; const k = _gsP4K(p.name), a = p.count * k.a * k.r;
+          if (p.x_m < -0.02 || p.y_m < -0.02 || p.x_m + p.w_m > m[0] + 0.03 || p.y_m + p.h_m > m[1] + 0.03) f.push(wo + p.name + ' ragt aus der Fläche');
+          if (!plan.beds.some(b => p.x_m >= b.x - 0.02 && p.y_m >= b.y - 0.02 && p.x_m + p.w_m <= b.x + b.w + 0.03 && p.y_m + p.h_m <= b.y + b.h + 0.03)) f.push(wo + p.name + ' steht auf dem Weg');
+          if (a > p.w_m * p.h_m * 1.12 + 0.02 && Math.min(p.w_m, p.h_m) >= Math.min(k.a, k.r)) f.push(wo + p.count + '× ' + p.name + ' brauchen ' + a.toFixed(2) + ' m², haben ' + (p.w_m * p.h_m).toFixed(2));
+          const fe = _gsP4Fenster(k, _gsP4Zeitraum(t[0], t[1]), _gsP4Klima(d)); if (!fe.ok || p.plant_date < _gsDayKey(t[1])) f.push(wo + p.name + ' am ' + p.plant_date + ' ausserhalb des Fensters');
+          (p.folge || []).forEach(x => { if (x.family === p.family) f.push(wo + x.name + ' folgt auf dieselbe Familie'); if (x.rolle === 'vor' ? x.harvest_to > p.plant_date : x.plant_date < p.harvest_to) f.push(wo + x.name + ' überschneidet sich mit ' + p.name); });
+          for (let j = i + 1; j < P.length; j++) { const q = P[j]; if (Math.min(p.x_m + p.w_m, q.x_m + q.w_m) - Math.max(p.x_m, q.x_m) > 0.03 && Math.min(p.y_m + p.h_m, q.y_m + q.h_m) - Math.max(p.y_m, q.y_m) > 0.03) f.push(wo + p.name + ' liegt auf ' + q.name);
+            if (gsP4Paar(k, _gsP4K(q.name)) < 0 && _gsAbstand(p, q) < 0.48 && !(muss[p.name] && muss[q.name]) && !(plan._C.gewollt(k) && plan._C.gewollt(_gsP4K(q.name)))) f.push(wo + p.name + ' neben Gegenspieler ' + q.name); } });
+        if (plan.rechenkern !== 4 || !_gsP4Sauber(plan)) f.push(wo + 'der Platzierer nimmt den Plan nicht an');
+      }))));
+      if (n !== 240) f.push('nur ' + n + ' Pläne'); if (leer > 60) f.push(leer + ' leere Pläne');
+      return { ok: !f.length, warum: f.length + ' Verstösse: ' + f.slice(0, 5).join(' · '), info: n + ' Pläne, ' + pfl + ' Felder, ' + leer + ' leer (nichts passt)' };
+    },
+  },
+  {
+    name: 'V4 · Jahreszeit: im Juli keine Tomate mehr (mit Grund), im Frühling keine vor den Eisheiligen, auf 1500 m später, im Gewächshaus früher',
+    lauf: () => {
+      const f = [], P = o => gsP4Plan(Object.assign({ width: 4, length: 3, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'spring', wishes: 'Tomaten', extra: '', _heute: new Date(2027, 2, 10) }, o)), t = p => (p.plants.filter(x => x.name === 'Tomate')[0] || {}).plant_date;
+      const j = P({ season: 'summer', _heute: new Date(2027, 6, 20) }), w = j.wish_check.filter(x => x.t === 'Tomate')[0];
+      if (t(j)) f.push('Tomate im Juli gesetzt'); if (!w || w.z !== 'nein' || !/Zeitfenster/.test(w.g)) f.push('kein Grund genannt: ' + JSON.stringify(w));
+      const n = t(P({})), h = t(P({ weather: { hoehe: 1500, lat: 46.5, lon: 8 } })), g = t(P({ greenhouse: true }));
+      if (!(n >= '2027-05-10')) f.push('Tomate schon am ' + n); if (!(h > n)) f.push('1500 m: ' + h + ' nicht später als ' + n); if (!(g < n)) f.push('Glas: ' + g + ' nicht früher als ' + n);
+      return { ok: !f.length, warum: f.join(' · '), info: 'Mittelland ' + n + ' · 1500 m ' + h + ' · Glas ' + g };
+    },
+  },
+  {
+    name: 'V4 · Einschränkungen gelten auch für Vor- und Nachkultur: Hund → kein Lauchgewächs, Allergie → nirgends, „nur Beeren" → nur Beeren; ausdrücklich Gewünschtes bleibt und wird gewarnt',
+    lauf: () => {
+      const f = [], P = (w, x) => gsP4Plan({ width: 5, length: 4, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: w, extra: x, _heute: new Date(2026, 11, 22) }), alle = p => p.plants.reduce((l, q) => l.concat([q.name], (q.folge || []).map(z => z.name)), []);
+      const h = alle(P('viel Ertrag', 'Hund')).filter(n => _gsP4Hat(_gsP4K(n), 'T')); if (h.length) f.push('mit Hund: ' + h);
+      const a = alle(P('Salat', 'Allergie gegen Sellerie und Karotten')).filter(n => /Sellerie|Karotte/.test(n)); if (a.length) f.push('trotz Allergie: ' + a);
+      const b = P('nur Beeren', '').plants.map(q => q.name).filter(n => GS_P4_GRUPPEN.beeren.k.indexOf(n) < 0); if (b.length) f.push('nur Beeren: ' + b);
+      const z = P('Zwiebeln', 'wir haben eine Katze'), wz = z.wish_check.filter(x => /Hund und Katze/.test(x.t))[0]; if (!z.plants.some(q => q.name === 'Zwiebel')) f.push('gewünschte Zwiebel fehlt'); if (!wz || wz.z !== 'teil' || !/giftig/.test(wz.g)) f.push('keine Warnung: ' + JSON.stringify(wz));
+      return { ok: !f.length, warum: f.join(' · ') };
+    },
+  },
+  {
+    name: 'V4 · Masse: 0,8 m bleiben 0,8 m; „20 Zucchini" auf 6 m² werden gekürzt UND gesagt; derselbe Auftrag ergibt denselben Plan; Hohes steht nördlich vom Niedrigen',
+    lauf: () => {
+      const f = [], D = o => Object.assign({ width: 3, length: 2, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: '', extra: '', _heute: new Date(2026, 11, 22) }, o);
+      const k = gsP4Plan(D({ width: 0.8, length: 1.2, wishes: 'Basilikum' })); _gsPlanAufbereiten(k, D({ width: 0.8, length: 1.2 })); if (k.bed.width_m !== 0.8 || k.plants.some(p => p.x_m + p.w_m > 0.83)) f.push('0,8 m wurden zu ' + k.bed.width_m);
+      const z = gsP4Plan(D({ wishes: '20 Zucchini' })), w = z.wish_check.filter(x => /Zucchini/.test(x.t))[0], n = z.plants.reduce((s, p) => s + (p.name === 'Zucchini' ? p.count : 0), 0); if (n < 3 || n > 8) f.push(n + ' Zucchini auf 6 m²'); if (!w || w.z !== 'teil' || w.g.indexOf(n + ' statt 20') < 0) f.push('nicht gesagt: ' + JSON.stringify(w));
+      const s = x => JSON.stringify(x.plants); if (s(gsP4Plan(D({ wishes: 'Tomaten, Salat' }))) !== s(gsP4Plan(D({ wishes: 'Tomaten, Salat' })))) f.push('zweimal gerechnet, zwei Pläne');
+      ['oben', 'unten'].forEach(nord => { const p = gsP4Plan(D({ width: 1.2, length: 4, nord: nord, wishes: '3 Tomaten, Salat, Radieschen', extra: '' })), y = m => { const l = p.plants.filter(q => q.name === m); return l.length ? l.reduce((a, q) => a + q.y_m + q.h_m / 2, 0) / l.length : null; }, t = y('Tomate'), sa = y('Salat'); if (t == null || sa == null) f.push('Nord ' + nord + ': Kultur fehlt'); else if (nord === 'oben' ? t > sa : t < sa) f.push('Nord ' + nord + ': Tomate bei y ' + t.toFixed(1) + ', Salat bei ' + sa.toFixed(1)); });
+      return { ok: !f.length, warum: f.join(' · '), info: n + ' statt 20 Zucchini' };
+    },
+  },
+  {
+    name: 'V4 · KI: ein guter Vorschlag kommt hinein; Unbekanntes, Verbotenes und Unzeitiges wird abgelehnt mit Grund; Masse und Termine der KI liest niemand; eine abgeschnittene Antwort zählt',
+    lauf: () => {
+      const f = [], d = { width: 4, length: 3, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'summer', wishes: 'etwas Schönes, Dahabohne', extra: 'ohne Fenchel', _heute: new Date(2027, 6, 20) }, e = gsP4Plan(d);
+      const ki = { plants: [{ name: 'Pak Choi', sorte: 'Joi Choi <img src=x onerror=1>', note: 'wächst schnell', x_m: 99, count: 5000, sow_date: '1999-01-01' }, { name: 'Tomate' }, { name: 'Fenchel' }, { name: 'Mondbeere' }], tips: ['Tipp'], wunsch_extra: { muss: ['Mangold', 'Tomate'], nicht: ['Spinat'] }, summary: 'gut' };
+      const p = _gsP4KiEinarbeiten(e, ki, d), pc = p.plants.filter(q => q.name === 'Pak Choi')[0], rj = p.ki.rejected.map(x => x.name);
+      if (!pc) f.push('Pak Choi fehlt'); else { if (pc.x_m > 4 || pc.count > 200 || pc.plant_date < '2027') f.push('Zahlen der KI übernommen'); if (/[<>]/.test(pc.variety)) f.push('Auszeichnung in der Sorte'); }
+      if (p.plants.some(q => /Tomate|Fenchel|Mondbeere/.test(q.name))) f.push('Abgelehntes steht im Plan'); ['Tomate', 'Fenchel', 'Mondbeere'].forEach(n => { if (rj.indexOf(n) < 0) f.push(n + ' nicht als abgelehnt genannt'); });
+      if (!p.ki.rejected.every(x => x.grund)) f.push('Ablehnung ohne Grund');
+      const ab = _gsP4Lesen('```json\n{"plants":[{"name":"Salat","note":"gut"},{"name":"Kohlrabi","no'); if (!ab || !ab.plants || ab.plants[0].name !== 'Salat') f.push('abgeschnittene Antwort verworfen'); if (_gsP4Lesen('Tut mir leid.') !== null) f.push('Fliesstext gelesen');
+      return { ok: !f.length, warum: f.join(' · '), info: 'abgelehnt: ' + rj.join(', ') };
+    },
+  },
+  {
+    name: 'V4 · der ganze Weg (gsPPrun): ohne KI steht ein Plan mit Band da, mit KI ohne Band; Wünsche, Beetplan, Simulation und Anpassen sind da; „ohne Tomaten" und − / ✕ rechnen ohne Anfrage neu',
+    lauf: async () => {
+      const f = [], alt = { ai: window.callAI, w: window.gsPPfetchWeather, a: window.gsPPloadAgronomy, tw: localStorage.getItem('gs_garden_twin') }; let rufe = 0, auftrag = '';
+      try {
+        localStorage.removeItem('gs_garden_twin'); window.gsPPfetchWeather = async () => {}; window.gsPPloadAgronomy = async () => {}; openGardenAI(); const s = (i, v) => { const e = document.getElementById(i); e.value = v; e.dispatchEvent(new Event('input')); };
+        s('pp-width', '4'); s('pp-length', '3'); s('pp-light', 'full_sun'); s('pp-season', 'winter'); gsPPgoStep(4); s('pp-wishes', 'Tomaten, Salat <img src=x onerror="window.__pwned=1">'); s('pp-extra', 'ohne Kürbis'); gsPPverstehen();
+        if (!/Tomate ab /.test(document.getElementById('pp-verstanden').textContent)) f.push('Live-Anzeige nennt Tomate nicht'); if (document.querySelectorAll('#pp-saison-chips button').length < 8) f.push('keine Auswahl „wächst jetzt"');
+        window.callAI = async (m) => { rufe++; auftrag = m[0].content; throw new Error('Failed to fetch'); }; const res = document.getElementById('pp-plan-result');
+        await gsPPrun(); if (!/Dein Plan steht trotzdem/.test(res.innerText)) f.push('kein Band beim Ausfall'); if (rufe !== 1 || !/ERLAUBT: /.test(auftrag) || !/VERBOTEN: Kürbis/.test(auftrag)) f.push('Auftrag: ' + rufe + ' · ' + auftrag.slice(0, 80));
+        [['Simulation', /Simulation ansehen/], ['Wünsche', /Deine Wünsche — \d+ von \d+/], ['Beetplan', /Beetplan im Massstab/]].forEach(x => { if (!x[1].test(res.textContent)) f.push(x[0] + ' fehlt'); }); if (!res.querySelector('svg.gs-p4-svg text')) f.push('Beetplan ohne Beschriftung');
+        window.callAI = async () => { rufe++; return '{"plants":[{"name":"Mangold","note":"passt"}],"summary":"Schöner Plan"}'; }; await gsPPrun(); if (/trotzdem/.test(res.innerText)) f.push('Band trotz Antwort'); if (!_gsPP.plan.plants.some(p => p.name === 'Mangold')) f.push('Mangold der KI fehlt');
+        rufe = 0; await gsPPRefine('ohne Tomaten, mehr Salat'); const salat = _gsPP.plan.plants.reduce((a, p) => a + (p.name === 'Salat' ? p.count : 0), 0); if (rufe) f.push('verstandener Wunsch fragt die KI'); if (_gsPP.plan.plants.some(p => p.name === 'Tomate' || (p.folge || []).some(q => q.name === 'Tomate'))) f.push('Tomate noch da');
+        const kn = Array.from(res.querySelectorAll('.gs-p4-mini')).filter(b => /^Salat entfernen/.test(b.getAttribute('aria-label')))[0]; if (!kn) f.push('Knopf „Salat entfernen" fehlt'); else { kn.click(); if (_gsPP.plan.plants.some(p => p.name === 'Salat')) f.push('Salat nach ✕ noch da'); }
+        const g = _gsPP.plan.plants.length; gsPPClimateScenario('cold'); if (!_gsPP.data._szenario || rufe) f.push('Szenario nicht gerechnet'); if (window.__pwned) f.push('Fremdtext lief als Code');
+        const kopie = JSON.parse(JSON.stringify(_gsPP.plan)); _gsPlanAufbereiten(kopie, _gsPP.data); if (JSON.stringify(kopie.plants.map(p => [p.name, p.x_m, p.y_m])) !== JSON.stringify(_gsPP.plan.plants.map(p => [p.name, p.x_m, p.y_m]))) f.push('ein gespeicherter Plan verschiebt sich beim Öffnen');
+        return { ok: !f.length, warum: f.join(' · '), info: salat + '× Salat nach „mehr Salat", ' + g + ' Felder' };
+      } finally { window.callAI = alt.ai; window.gsPPfetchWeather = alt.w; window.gsPPloadAgronomy = alt.a; if (alt.tw) localStorage.setItem('gs_garden_twin', alt.tw); closeModal('modal-planner-pro'); }
+    },
+  },
+  {
+    name: 'V4 · Garten-Scan: Vorhandenes bleibt stehen, Neues liegt in den gescannten Beeten und nie darauf, Sonnenhungriges nicht im gemessenen Schatten, wenn die Sonne reicht',
+    lauf: () => {
+      const f = [], alt = localStorage.getItem('gs_garden_twin'), t = { v: 1, uid: _gsPersonJetzt(), ts: Date.now(), bed: { width_m: 6, length_m: 3 }, plants: [{ id: 'a', name: 'Rosmarin', x_m: 0.2, y_m: 0.2, w_m: 0.5, h_m: 0.5 }], beds: [{ label: 'A', x_m: 0, y_m: 0, w_m: 1.2, h_m: 3 }, { label: 'B', x_m: 2, y_m: 0, w_m: 1.2, h_m: 3 }, { label: 'C', x_m: 4, y_m: 0, w_m: 1.6, h_m: 3 }], zones: [{ kind: 'Schatten', x_m: 0, y_m: 0, w_m: 1.2, h_m: 3 }] };
+      localStorage.setItem('gs_garden_twin', JSON.stringify(t));
+      try {
+        const d = { width: 6, length: 3, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: 'Tomaten, Salat, Zucchini', extra: '', _twinPasst: true, _heute: new Date(2026, 11, 22) }, p = gsP4Plan(d); delete p._C; delete p._W; _gsPlanAufbereiten(p, d);
+        const r = p.plants.filter(q => q.existing)[0]; if (!r || r.x_m !== 0.2 || r.y_m !== 0.2) f.push('Rosmarin verschoben');
+        p.plants.filter(q => !q.existing).forEach(q => { const b = t.beds.filter(b => q.x_m >= b.x_m - 0.02 && q.x_m + q.w_m <= b.x_m + b.w_m + 0.03 && q.y_m + q.h_m <= 3.03)[0]; if (!b) f.push(q.name + ' neben den Beeten'); if (r && q.x_m < 0.7 && q.x_m + q.w_m > 0.2 && q.y_m < 0.7 && q.y_m + q.h_m > 0.2) f.push(q.name + ' auf dem Rosmarin'); if (b && b.label === 'A' && /Tomate|Zucchini/.test(q.name)) f.push(q.name + ' im Schattenbeet'); });
+        ['Tomate', 'Salat', 'Zucchini'].forEach(n => { if (!p.plants.some(q => q.name === n)) f.push(n + ' fehlt'); }); if (!p._licht || !p._beete || p._beete.daneben.length || p._ohnePlatz.length) f.push('Prüfung: ' + JSON.stringify([p._licht, p._beete, p._ohnePlatz]).slice(0, 200));
+        return { ok: !f.length, warum: f.join(' · '), info: p.plants.length + ' Felder in 3 Beeten' };
+      } finally { if (alt) localStorage.setItem('gs_garden_twin', alt); else localStorage.removeItem('gs_garden_twin'); }
+    },
+  },
+  {
+    name: 'V4 · Nachprüfung und Suchlauf: ein gespeicherter Plan mit übereinander liegenden oder hinausragenden Feldern gilt nicht als gerechnet; von acht gewünschten Kulturen steht höchstens ein Gegenspieler-Paar zu nah, und der Plan sagt es',
+    lauf: () => {
+      const f = [], d = { width: 8, length: 6, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'spring', wishes: '6 Tomaten, Kartoffeln, Fenchel, Salat, Zwiebeln, Erbsen, Bohnen, Karotten', extra: '', _heute: new Date(2027, 3, 1) }, p = gsP4Plan(d), P = p.plants; let paare = 0, nah = 0;
+      if (!_gsP4Sauber(p)) f.push('guter Plan abgelehnt');
+      P.forEach((a, i) => P.forEach((b, j) => { if (j > i && gsP4Paar(_gsP4K(a.name), _gsP4K(b.name)) < 0) { paare++; if (_gsAbstand(a, b) < 0.48) { nah++; if (!p.adjusted.some(t => t.indexOf(a.name) >= 0 && t.indexOf(b.name) >= 0)) f.push(a.name + ' neben ' + b.name + ' — und nichts gesagt'); } } }));
+      if (nah > 1) f.push(nah + ' Gegenspieler-Paare zu nah'); if (paare < 3) f.push('nur ' + paare + ' Gegenspieler-Paare — misst nichts');
+      const alt = [P[1].x_m, P[1].y_m]; P[1].x_m = P[0].x_m; P[1].y_m = P[0].y_m; if (_gsP4Sauber(p)) f.push('übereinander angenommen'); P[1].x_m = alt[0]; P[1].y_m = alt[1];
+      P[0].x_m = 7.9; if (_gsP4Sauber(p)) f.push('hinausragend angenommen'); P[0].x_m = 'x'; if (_gsP4Sauber(p)) f.push('Lage ohne Zahl angenommen');
+      return { ok: !f.length, warum: f.join(' · '), info: paare + ' gewünschte Gegenspieler-Paare auf 48 m², ' + nah + ' unter 50 cm und genannt' };
+    },
+  },
+  {
+    name: 'V4 · Umfeld des Plans: eine Vorlage landet nie in einem vergangenen Jahr und nimmt Vor- und Nachkultur mit; „Salat“ ist keine Gurke; ein umgesetzter Plan klagt sich nicht selbst an; Masse nennen ihre Herkunft; „Ohne Garten“ holt keinen alten Ort',
+    lauf: () => {
+      const f = [], S = {}, J = new Date().getFullYear(), merk = ['gs_garden_plans', 'gs_plantings', 'gs_ernte_log', 'gs_pp_garden_location', 'gs_garden_twin']; merk.forEach(k => { S[k] = localStorage.getItem(k); });
+      const li = window.sbIsLoggedIn, og = window.gsPPopenSavedPlans, tt = window.gsToast, mp = myPlants, ga = gardens;
+      try {
+        window.sbIsLoggedIn = () => false; window.gsPPopenSavedPlans = () => {}; window.gsToast = () => {}; localStorage.removeItem('gs_garden_twin');
+        const alt = J - 3; localStorage.setItem('gs_garden_plans', JSON.stringify([{ id: 'v4a', title: 'Alt', created: alt + '-03-01T10:00:00Z', plan: { plants: [{ name: 'Tomate', sow_date: alt + '-03-10', plant_date: alt + '-05-16', harvest_from: alt + '-07-20', harvest_to: alt + '-09-30', folge: [{ name: 'Spinat', plant_date: alt + '-10-01' }] }] } }]));
+        const v = gsPPvorlageNaechstesJahr('v4a'), t = v && v.plan.plants[0], jn = t && +t.sow_date.slice(0, 4);
+        if (!(jn >= J)) f.push('Vorlage im Jahr ' + jn); else if ([t.plant_date, t.harvest_to, t.folge[0].plant_date].some(x => +x.slice(0, 4) !== jn)) f.push('nicht alle Termine mitgenommen: ' + JSON.stringify(t).slice(0, 200));
+        if (_gsFamilieVon('Salat') !== 'Korbblütler') f.push('Salat → ' + _gsFamilieVon('Salat')); if (_gsFamilieVon('Bohne') !== 'Hülsenfrüchte') f.push('Bohne → ' + _gsFamilieVon('Bohne')); if (_gsFamilieVon('Xyzkraut') !== null) f.push('Unbekanntes bekommt eine Familie');
+        myPlants = []; localStorage.setItem('gs_ernte_log', '[]');
+        const plan = () => ({ plants: [{ name: 'Tomate', family: 'Nachtschattengewächse', sow_date: J + '-03-10' }] }), pf = (o) => localStorage.setItem('gs_plantings', JSON.stringify([Object.assign({ id: 'x', name: 'Tomate', date: J + '-05-16' }, o)]));
+        pf({ fromPlan: 'p' }); let p = plan(); _gsPlanFolge(p); if (p._folge && p._folge.konflikt.length) f.push('umgesetzter Plan klagt sich an');
+        pf({ date: (J - 1) + '-05-16' }); p = plan(); _gsPlanFolge(p); if (!p._folge || p._folge.konflikt.length !== 1) f.push('Vorjahr nicht gemeldet: ' + JSON.stringify(p._folge));
+        gardens = [{ id: 'g1', name: 'Süd<b>beet', width: 3.3, length: 2.2 }]; openGardenAI(); const h = document.getElementById('pp-twin-hint'); if (!/Süd<b>beet/.test(h.textContent) || h.style.display === 'none' || h.querySelector('b b')) f.push('Herkunft der Masse: ' + h.innerHTML);
+        localStorage.setItem('gs_pp_garden_location', 'Altdorf-Test'); gsPlanOhneGarten(); document.getElementById('pp-location').value = ''; gsPPgoStep(3); if (/Altdorf-Test/.test(document.getElementById('pp-location').value)) f.push('alter Garten-Ort bei „Ohne Garten“');
+        const wu = document.getElementById('pp-wishes'); wu.value = 'Tomaten'; gsPPverstehen(); const ch = () => document.getElementById('pp-saison-chips').textContent; const vor = /Zwiebel|Lauch|Schnittlauch/.test(ch()); wu.value = 'Tomaten, wir haben einen Hund'; gsPPverstehen(); if (!vor) f.push('Knöpfe: ohne Hund kein Lauchgewächs — misst nichts'); if (/Zwiebel|Lauch|Schnittlauch|Knoblauch/.test(ch())) f.push('Knöpfe bieten trotz Hund Lauchgewächse an'); wu.value = '';
+        return { ok: !f.length, warum: f.join(' · '), info: 'Vorlage aus ' + alt + ' → ' + jn };
+      } finally { window.sbIsLoggedIn = li; window.gsPPopenSavedPlans = og; window.gsToast = tt; myPlants = mp; gardens = ga; merk.forEach(k => { if (S[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, S[k]); }); }
+    },
+  },
+  {
+    name: 'V4 · Sonnenstand gegen bekannte Werte (47° N: 66,4° am 21. Juni, 19,6° am 21. Dezember) und Schatten: hinter der Tomate weniger Stunden als davor',
+    lauf: () => {
+      const f = [], g = 180 / Math.PI, j = gsP4Sonne(new Date(2027, 5, 21), 12, 47).hoehe * g, d = gsP4Sonne(new Date(2027, 11, 21), 12, 47).hoehe * g; if (Math.abs(j - 66.4) > 0.6) f.push('Juni ' + j.toFixed(1)); if (Math.abs(d - 19.6) > 0.6) f.push('Dezember ' + d.toFixed(1));
+      const m = gsP4Sonne(new Date(2027, 5, 21), 8, 47).azimut, a = gsP4Sonne(new Date(2027, 5, 21), 17, 47).azimut; if (!(m < 0 && a > 0)) f.push('Morgensonne nicht im Osten');
+      const b = [{ x: 0, y: 1, w: 4, h: 0.6, hoch: 1.8 }], N = [0, -1], nord = gsP4Sonnenstunden(b, 2, 0.6, new Date(2027, 3, 20), 47, N, 0), sued = gsP4Sonnenstunden(b, 2, 2.2, new Date(2027, 3, 20), 47, N, 0), frei = gsP4Sonnenstunden([], 2, 1, new Date(2027, 3, 20), 47, N, 0); if (!(nord < sued - 2 && sued <= frei)) f.push('nördlich ' + nord + ' h, südlich ' + sued + ' h, frei ' + frei + ' h');
+      return { ok: !f.length, warum: f.join(' · '), info: 'nördlich ' + nord + ' h · südlich ' + sued + ' h · frei ' + frei + ' h' };
+    },
+  },
+  {
+    name: 'V4 · Simulation: öffnet, wächst durchs Jahr, zoomt bis unter 40 cm an eine Pflanze, Karte und Sonnenstunden rechnen, Boden wird durchsichtig — und Schliessen gibt alles frei',
+    lauf: async () => {
+      const f = [], warte = ms => new Promise(r => setTimeout(r, ms)); if (typeof THREE === 'undefined') return { ok: false, warum: 'Three.js fehlt im Prüfstand' };
+      const plan = gsP4Plan({ width: 3, length: 2, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: '3 Tomaten, Karotten', extra: '', _heute: new Date(2026, 11, 22) }); delete plan._C; delete plan._W; window._gsPP = { plan: plan, data: {} };
+      gsSimOeffnen(plan); for (let i = 0; i < 60 && !window._gsSim; i++) await warte(100); const S = window._gsSim; if (!S) return { ok: false, warum: 'geht nicht auf: ' + ((document.getElementById('gs-sim') || {}).innerText || '').slice(0, 120) };
+      const i = S.besetzung.liste.findIndex(e => e.name === 'Tomate'), e = S.besetzung.liste[i], gr = d => { S.tag(d); return e.z.s; }, a = gr(e.von + 5), b = gr(e.von + 40), c = gr(e.ernte + 5), rf = e.z.reif; if (!(a < b && b < c && c > 0.85)) f.push('wächst nicht: ' + [a, b, c].map(x => x.toFixed(2))); if (rf < 0.9) f.push('zur Ernte nicht reif'); S.tag(e.von - 3); if (e.z.da) f.push('steht vor dem Pflanztag da');
+      S.zu(i, true); S.zeichne(); if (!(S.kamera.r < 3.6)) f.push('kein Anflug'); for (let k = 0; k < 12; k++) S.kamera.r *= 0.7; S.zeichne(); if (!(S.kamera.r <= 0.4)) f.push('Zoom endet bei ' + S.kamera.r.toFixed(2) + ' m'); if (!(S.dreiecke() > 1000)) f.push('nichts gezeichnet');
+      const info = document.getElementById('gs-sim-info'); if (info.hidden || !/Tomate/.test(info.textContent) || !/Höhe jetzt/.test(info.textContent)) f.push('Karte fehlt');
+      document.getElementById('gs-sim-sonne').click(); if (document.getElementById('gs-sim-legende').hidden || !(S.zustand.max > 8)) f.push('Sonnenkarte leer'); document.getElementById('gs-sim-wurzel').click(); if (!S.zustand.wurzel) f.push('Boden bleibt zu');
+      const zu = gsZurueck(); await warte(50); if (document.getElementById('gs-sim') || window._gsSim) f.push('Zurück schliesst nicht (' + zu + ')');
+      return { ok: !f.length, warum: f.join(' · '), info: 'Höhe ' + [a, b, c].map(x => Math.round(x * 100) + ' %').join(' → ') };
+    },
+  },
 ];
 
 (async () => {
-  const br = await chromium.launch();
+  // WebGL ohne Grafikkarte: die Simulation (V4) zeichnet wirklich
+  const br = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await br.newContext({ viewport: { width: 412, height: 915 } });
   const p = await ctx.newPage();
   const errs = [];
@@ -784,6 +962,7 @@ const FAELLE = [
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
   await p.waitForTimeout(4000);
 
+  await p.addScriptTag({ path: path.resolve(__dirname, '..', 'assets', 'three.min.js') });   // file:// kennt /assets nicht
   // Die zwei Werkzeuge, die jeder Fall benutzt. Sie leben im Seitenkontext.
   await p.evaluate(({ agro, muster }) => {
     document.documentElement.classList.remove('gs-preauth');

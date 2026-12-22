@@ -593,8 +593,7 @@ const GS_ROLLE_SCHNELL_BEWUSST = [
 ];
 // Aufrufe, deren Tokenzahl zur Laufzeit feststeht, aber nicht als Zahl im Quelltext steht.
 const GS_ROLLE_VARIABEL = [
-  { muster: "callAI([{ role: 'user', content: userPrompt }], systemPrompt, maxTokens, { timeout: timeoutMs, retries: 0 })",
-    grund: 'maxTokens ist 2000 (Kompakt) oder 3500 (Pro) — immer ueber 600, also vision.' },
+  // leer seit v33.120: der Planer nennt seine Rolle an beiden Aufrufen selbst
 ];
 // Liest die Aufrufe aus einem Quelltext. Gibt die Verstoesse zurueck (leere Liste = alles in Ordnung).
 function rollenFunde(src) {

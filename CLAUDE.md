@@ -1342,9 +1342,26 @@ Wer am Teilen-Ziel arbeitet, muss sieben Dinge wissen; die Pruefstaende sind
 > Aufraeum-Funktion an eine Folge haengt (Loeschen, Senden, Bezahlen), fragt,
 > WER sie ausgeloest hat.
 
-## 4b · KI-Planer — der Entwurf steht in `docs/PLANER-V3.md`
+## 4b · KI-Planer — der Ablauf steht in `docs/PLANER-V4.md`, das Prüfwerk in `docs/PLANER-V3.md`
 
-Wer am Planer arbeitet, liest **zuerst** `docs/PLANER-V3.md`. Dort steht, was V3
+**Seit v33.120 plant der Code, die KI verfeinert nur.** `gsP4Wunsch` versteht den Freitext, `gsP4Plan` rechnet einen ganzen Plan
+(Auswahl, Mengen, Lage, Vor- und Nachkultur), `_gsP4KiEinarbeiten` nimmt aus der Antwort der KI nur Namen, Sorten und Texte — jeder
+Name durch dieselbe Sperre `_gsP4Sperre`. Fällt die KI aus, steht der Plan trotzdem da. Drei Regeln:
+
+- **Eine Zahl aus der KI-Antwort (Masse, Menge, Termin) liest niemand.** Wer dem Auftrag ein Feld hinzufügt, sagt, wer es prüft.
+- **`rechenkern: 4` ist eine Behauptung, bis `_gsP4Sauber` sie nachgerechnet hat** — ein gespeicherter Plan ist Fremdeingabe.
+- **Was der Planer nicht versteht oder nicht erfüllt, sagt er** (`W.offen`, `wish_check`, `adjusted`), mit Grund. Ein Wunsch, der still
+  verschwindet, ist der Fehler, wegen dem V4 gebaut wurde.
+
+Die Simulation (`gsSimOeffnen`) zeigt den Plan, keine Kulisse: Lage, Termine und Höhen kommen aus dem Plan, der Schatten aus dem
+Sonnenstand. Fälle: `planer_check` „V4 · …“.
+
+> **Eine Aufräum-Funktion, die zeitversetzt läuft, räumt das Falsche weg** (v33.120). `gsDispose3DScenes` läuft nach dem Schliessen
+> des letzten Fensters mit Verzögerung; die Simulation, die inzwischen aufgegangen war, verlor damit ihren Zustand und blieb als totes Bild
+> stehen. Wer etwas mit eigener Lebensdauer baut, räumt es über sein EIGENES Schliessen (`gsRegisterOverlay(el, aufraeumen)`), nicht über
+> eine Sammelliste.
+
+Für das Prüfwerk und seine Regeln: `docs/PLANER-V3.md`. Dort steht, was V3
 sein soll, in fuenf Stufen — und die eine Regel, die ueber den Planer
 hinausgeht:
 

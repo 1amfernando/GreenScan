@@ -1,0 +1,58 @@
+# KI-Planer V4 — der Code plant, die KI verfeinert
+
+> Stand 22.12.2026 · seit v33.120 · löst den Ablauf aus `docs/PLANER-V3.md` ab. Das Prüfwerk von dort (R1–R12) gilt weiter.
+
+**Auftrag (Fernando):** ein High-End-Werkzeug, das auf Wünsche eingeht, selber nachhilft, nur empfiehlt, was in der Jahreszeit
+wächst und sich verträgt, die Masse ernst nimmt — und den Garten als Simulation zeigt, in die man hineinzoomen kann.
+
+## 1 · Was vorher war (gemessen am Code von v33.119)
+
+- Wünsche und Einschränkungen standen nur im Auftrag an die KI. Niemand prüfte einen einzelnen Wunsch.
+- Ohne Garten-Scan packte `_gsSanitizePlannerPlan` in Reihen und stauchte Felder, bis sie passten; aus 0,8 m wurde 1 m.
+- Die Kandidatenliste waren die ersten sechzig Treffer. Fiel die KI aus oder brach die Antwort ab, gab es keinen Plan.
+
+## 2 · Der Ablauf
+
+```
+Formular → gsP4Wunsch (versteht) → gsP4Plan (rechnet) ─┬─ ohne KI: fertig
+                                                       └─ _gsP4Auftrag → KI → _gsP4KiEinarbeiten → gsP4Plan
+         → _gsPlanAufbereiten (Sieb, Nachprüfung, Prüfwerk) → Anzeige → gsSimOeffnen
+```
+
+**Eine Regel:** aus der Antwort der KI werden nur Namen, Sorten und Texte gelesen. Masse, Mengen und Termine nie. Jeder Name geht
+durch dieselbe Sperre (`_gsP4Sperre`) wie der eigene Vorschlag; Abgelehntes steht mit Grund im Plan.
+
+| Schritt | Funktion | Was sie hält |
+|---|---|---|
+| Verstehen | `gsP4Wunsch(wunsch, extra)` | Mengen, „ohne …", Allergie, 12 Gruppen, Ziele, Personen; de mit Mundart, fr, it, en. Unbekanntes steht in `offen` und wird gezeigt |
+| Auswahl | `_gsP4Waehlen` | Fenster (`_gsP4Fenster`: ab heute, Höhe, Glas, Frost), Licht, Boden, Stufe, Fruchtfolge, Saatgut, Verträglichkeit |
+| Mengen | `_gsP4Mengen` | ganze Reihen; passt ein Wunsch nicht, steht die Zahl da, die passt |
+| Setzen | `_gsP4Setzen` | Beete höchstens 1,4 m breit mit 35 cm Weg; Suchlauf mit festem Startwert: Gegenspieler ab 50 cm, Hohes nach Norden, gemessener Schatten |
+| Vor- und Nachkultur | `_gsP4Folge` | andere Familie, Fenster passt, wird vor dem Räumen geerntet |
+| Nachprüfung | `_gsP4Sauber` | nur wenn alles im Beet und nichts übereinander liegt, gilt die Lage — sonst setzt der alte Platzierer |
+
+Der Plan trägt `rechenkern: 4`. Alte Pläne ohne diese Zahl gehen unverändert den alten Weg.
+
+## 3 · Woher die Zahlen kommen
+
+- `GS_P4_ANBAU`: Familie, Nachbarn, Monate, Frosthärte — Abzug der Live-Tabelle `garden_crop_agronomy` (112 Kulturen, Stand
+  22.12.2026, Prüfsumme gleich). Ist die Tabelle erreichbar, gilt sie; der Abzug ist der Rückfall ohne Empfang.
+- `GS_P4_BAU`: Abstand, Reihe, Höhe, Breite, Dauer, Ertrag je m², Nährstoffbedarf — **übliche Richtwerte aus Gartenliteratur**, nicht
+  je Sorte gemessen. Die Anzeige sagt „rund" und „Richtwert". Wer eine Zahl belegen kann, trägt sie dort ein.
+- Höhenverzug: ab 500 m drei Tage je 100 m (Phänologie-Studien nennen 22 bis 34 Tage je 1000 m), höchstens 45.
+- „Sicher für Hund und Katze" schliesst nur Lauchgewächse aus. Mehr ist nicht belegt, und der Satz sagt das.
+
+## 4 · Die Simulation (`gsSimOeffnen`)
+
+Three.js aus `assets/`, erst beim Öffnen geladen. Die Pflanzen sind aus Dreiecken gebaut (`_gsSimPflanze`, je Wuchsform), darum bleibt
+der Nah-Zoom scharf. Sonnenstand aus Datum, Uhrzeit, Breite und Länge (`gsP4Sonne`); Sonnenstunden als Strahl gegen die Pflanzenhöhen
+(`gsP4Sonnenstunden`). Häuser, Bäume und Wolken kennt die App nicht — die Legende sagt es. Wachstum ist eine Modellkurve zwischen
+Pflanztag und Ernte, keine Vorhersage. Fern schlichte, nah feine Gestalt (`naehe`); gezeichnet wird nur, wenn sich etwas ändert.
+
+## 5 · Prüfstand und offene Punkte
+
+`planer_check` „V4 · …" (zwölf Fälle, darunter 240 Pläne über Grösse, Form, Licht, Jahreszeit und Wunsch) und `contrast_check`
+(`planer-v4`, `planer-wuensche`, `simulation`).
+
+Nicht geprüft: ein echtes Telefon (Bildrate, Fingergesten) und eine echte KI-Antwort. Offen: die Sorte wird nicht gegen eine Liste
+gehalten; der Kalender liest von einem Plan weiter das Aussaatdatum, nicht die Nachkultur.

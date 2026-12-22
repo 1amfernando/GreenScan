@@ -70,7 +70,7 @@ wie alles andere.**
 ## 2 · Entwerfen
 
 Ein kurzer Entwurf mit den Entscheidungen, die zu treffen sind, und je einem
-Grund. Regel, die ueber alles geht (PLANER-V3, CLAUDE.md §4b): **Was der Code
+Grund. Regel, die ueber alles geht (PLANER-V3 und V4, CLAUDE.md §4b): **Was der Code
 ausrechnen kann, entscheidet nie die KI allein.** Jede rechnende Regel hat
 drei Zustaende — erfuellt · verletzt · nicht pruefbar — nie `{}` oder `0` fuer
 „keine Daten".
