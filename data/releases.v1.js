@@ -30,6 +30,18 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.94', date: '02.12.2026',
+      headline: '103 neue Zimmerpflanzen, Sukkulenten und Orchideen — dazu die Schwiegermutterzunge, die Kanonierblume und mehr',
+      summary: 'Arten-Daten 2+3. 103 gekaufte Pflanzen sind neu in der Artenliste (jetzt 3\u2019239 Arten in 4\u2019440 Einträgen): Zimmerpflanzen, Sukkulenten, Kakteen, Orchideen, Fleischfresser und Farne. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; Lichtwerte fehlen bei Orchideen, Farnen und Fleischfressern, weil keine belegten Zahlen vorliegen. Zwei bestehende Einträge (Zimmer-Bambus, Begonie) stehen jetzt auf Giftstufe 2 statt 1 bzw. 0. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
+      user_summary: '103 neue Pflanzen zum Kaufen in der Artenliste, mit Giftangabe und Pflegehinweisen.',
+      user_items: [
+        {emoji:'🪴', bold:'103 neue Pflanzen:', text:' Monstera, Philodendron, Hoya, Orchideen, Kakteen, Agaven, Farne und viele mehr — du findest sie über Name und lateinischen Namen.'},
+        {emoji:'🐈', bold:'Giftig für Haustiere:', text:' bei jeder neuen Pflanze steht, ob sie für Katzen, Hunde oder Kinder giftig ist. Zimmer-Bambus und Begonie wurden vorsichtiger eingestuft.'},
+        {emoji:'🔎', bold:'Besser gefunden:', text:' „Glücksbambus“ und „Kanonierblume“ führen jetzt zur richtigen Pflanze.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
     v: 'v33.93', date: '02.12.2026',
       headline: 'Schwiegermutterzunge: die Suche findet jetzt alle vier Einträge — mit der vorsichtigen Giftstufe',
       summary: 'Arten-Daten 1. Wer „Schwiegermutterzunge“ sucht, bekam bisher drei der vier Einträge dieser Pflanze, weil einer unter dem neuen lateinischen Namen Dracaena trifasciata steht. Jetzt kennt ein Synonym mehrere lateinische Namen. Zwei der vier Einträge standen auf Giftstufe 1, die anderen auf 2; die Art ist für Katzen und Hunde giftig, alle vier zeigen jetzt Stufe 2. Keine Pflanze ist entfernt, jede gemerkte Pflanze bleibt, wo sie ist.',
