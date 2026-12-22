@@ -18,7 +18,18 @@ import arten_gbif_abgleich as G
 WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZIEL = os.path.join(WURZEL, 'data', 'artfotos.v1.js')
 SPEICHER = 'https://vowbiueikwrauuceilhc.supabase.co/storage/v1/object/public/art-fotos/v1/'
-SPERRE = set()   # iNaturalist-Foto-Nummern als Text, mit Grund als Kommentar
+SPERRE = {   # iNaturalist-Foto-Nummern als Text, mit Grund (von Hand angesehen, 22.12.2026)
+    '125424627',   # Hyoscyamus niger: dürr
+    '622604591',   # Rhododendron tomentosum: vertrocknet
+    '631425053',   # Ledum palustre: nicht erkennbar
+    '205114633',   # Amanita verna: nur der verschmutzte Hut
+    '662850048',   # Cicuta virosa: andere Pflanzen im Vordergrund
+    '616929428',   # Tropaeolum majus: nicht erkennbar
+    '625010741',   # Buxus sempervirens: nicht erkennbar
+    '610630037',   # Nerium oleander: nicht erkennbar
+    '705947704',   # Allium sativum: zweifelhaft
+    '520817589',   # Prunus cerasus: zweifelhaft
+}
 # Ein alter Name kann heute eine ANDERE Art meinen („Agaricus silvaticus“ ergab einen roten Täubling, „Allium porrum“ einen sibirischen Lauch).
 # Regel: führt GBIF den Namen als Synonym und lassen sich seine Einträge auf mehrere Arten lesen, gibt es kein Foto — ausser die Zuordnung
 # wurde von Hand geprüft (NAME_OK). NAME_NEIN: eindeutig in GBIF, aber eine andere Art, Sorte oder Farbe als in unserer Liste gemeint.
@@ -29,7 +40,7 @@ Fragaria elatior|Hemerocallis flava|Prunus insititia|Prunus nana|Cirsium lanceol
 Peplis portula|Sorbus intermedia|Saxifraga nivalis|Orobanche purpurea|Orchis maculata|Orchis globosa|Muscari racemosum|Linaria elatine'''.replace('\n', '|').split('|'))
 NAME_NEIN = set('''Anagallis coerulea|Gentiana aspera|Gentiana lingulata|Gentiana norica|Gentiana sturmiana|Menyanthes punctata|Nicandra physaloides|Orchis cordata|Orchis rubra
 Cucurbita alba|Aira paludosa|Calamintha officinalis|Begonia elatior|Cerastium triviale|Cotoneaster tomentosa|Citrus bergamia|Citrus sinensis|Russula nigricans|Laetiporus cincinnatus
-Solanum rostratum|Tilia cordifolia|Inocybe lilacina|Lonicera nitida|Tagetes patula|Triticum spelta|Viola silvatica|Festuca pseudomyurus|Prunus pissardi'''.replace('\n', '|').split('|'))
+Solanum rostratum|Tilia cordifolia|Inocybe lilacina|Lonicera nitida|Tagetes patula|Triticum spelta|Viola silvatica|Festuca pseudomyurus|Prunus pissardi|Curcuma longa'''.replace('\n', '|').split('|'))
 
 def lesarten(b):   # auf wie viele heutige Arten lässt sich dieser Name im GBIF-Rückgrat lesen?
     r = [y for y in G.hol('species', name=b, datasetKey=G.RUECKGRAT, limit=50)['results'] if y.get('canonicalName') == b and y.get('kingdom') != 'Animalia']
@@ -148,7 +159,7 @@ def waehlen():
     def tauglich(d):
         q=d['q']; w,h=d['wh']
         # 0 ganz, 1 Blatt, 2 Baum | 3 Herbar 4 Mikroskop 5 Person 6 Hand 7 Text 8 Tier 9 unscharf 10 Landschaft
-        return d['rang']==1 and d['p']>=.35 and q[3]+q[4]+q[5]+q[7]<.25 and q[8]<.5 and q[6]<.6 and q[9]<.5 and d['lap']>60 and 45<d['hell']<215 and min(w,h)>=300
+        return d['rang']==1 and d['p']>=.6 and q[3]+q[4]+q[5]+q[7]<.25 and q[8]<.5 and q[6]<.6 and q[9]<.5 and d['lap']>60 and 45<d['hell']<215 and min(w,h)>=300
     def note(d):
         q=d['q']; w,h=d['wh']; ch=meta[d['b'],d['pid']]['land']=='CH'
         return d['p']+.5*(q[0]+q[2])-.6*q[6]-.5*q[8]-.4*q[10]+(.1 if w>=h else 0)+(.05 if ch else 0)+min(d['lap'],800)/4000
