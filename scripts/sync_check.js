@@ -70,6 +70,7 @@ const PROBEN = {
   'ps_myplants': '[{"id":"p1","name":"Tomate"}]',
   'gs_gartentagebuch': '[{"id":"d1","text":"Notiz"}]',
   'gs_kal_filter': '{"aus":["messung"],"garten":null}',
+  'gs_lina_profil': '{"uid":"nutzer-A","anbau":"bio","zeit":"1_3h","erfahrung":"profi"}',   // L1 (v33.116): in der Form, die der Rueckweg schreibt
   'gs_dead_plants': '[{"id":"t1"}]',
   'gs_seed_inventory': '[{"id":"s1"}]',
   'gs_garden_plans': '[{"id":"pl1"}]',
@@ -984,6 +985,75 @@ const melde = (frage, ok, wie) => {
         : h11.fehler ? 'Ausnahme: ' + h11.fehler
           : (!okA ? 'frisches Geraet — Start ok=' + h11.a_start + ' · Cloud vor dem Lesen: ' + h11.a_c1 + ' · danach Cloud: ' + S(h11.a_cloud) + ' · Geraet: ' + S(h11.a_lokal) + ' · Stimmen: ' + h11.a_votes + ' · Rezepte: ' + h11.a_rezepte + ' · Erinnerung: ' + h11.a_erinnerung + ' · wartet: ' + h11.a_wartet + ' (erwartet 21 Favoriten mit allen zwanzig der Cloud)'
             : 'abgeglichenes Geraet — Cloud: ' + S(h11.b_cloud) + ' · lokal: ' + h11.b_lokal + ' (erwartet 19, der entfernte Favorit bleibt weg)'));
+  }
+
+  // ── L1 (v33.116) · Linas Vorlieben im Abgleich ──
+  // gs_lina_profil reist im state-Blob (GS_SPEICHER). Der Rueckweg siebt (_gsLinaProfilEingang): ein leeres Objekt aus der Cloud
+  // (ein frisches Geraet, eine alte App) aendert ein gesetztes Profil nicht — der Schutz „leer ueberschreibt gefuellt nicht"
+  // (v32.23); ein geloeschtes Profil (alle Felder leer) reist und loescht auch hier; ein Wert ausserhalb des Vokabulars faellt weg.
+  // Und der Abgleich merkt nichts als ungesendet vor.
+  const l1 = await page.evaluate(async () => {
+    const raus = {};
+    const alt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); alt[k] = localStorage.getItem(k); }
+    const echt = { fetch: window.sbFetch, login: window.sbIsLoggedIn, raw: window.fetch, agent: window.gsAgentScheduleNotifications };
+    const TAB = /\/rest\/v1\/(user_plants|user_gardens|user_app_state)/;
+    const cloud = {};
+    window.sbFetch = async function (pfad, opts) {
+      opts = opts || {}; const m = (opts.method || 'GET').toUpperCase();
+      const tab = (String(pfad).match(TAB) || [])[1];
+      if (tab && (m === 'POST' || m === 'PATCH')) return { data: [{}], error: null, status: 200 };
+      if (tab && m === 'GET') return cloud[tab] ? { data: [cloud[tab]], error: null, status: 200 } : { data: [], error: null, status: 200 };
+      return { data: [], error: null, status: 200 };
+    };
+    window.fetch = async function (url) { if (TAB.test(String(url))) return new Response('[{}]', { status: 200, headers: { 'Content-Type': 'application/json' } }); return echt.raw.apply(this, arguments); };
+    window.sbIsLoggedIn = () => true;
+    window.gsAgentScheduleNotifications = async () => {};
+    localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3));
+    if (!localStorage.getItem('gs_sb_token')) localStorage.setItem('gs_sb_token', 'x.y.z');
+    const UID = 'nutzer-L1';
+    const P = (o) => JSON.stringify(Object.assign({ uid: UID, anbau: null, zeit: null, erfahrung: null }, o));
+    let n = 0;
+    const holen = async (lokal, cloudProfil) => {
+      ['gs_sync_dirty', 'gs_sync_dirty_at_state', 'gs_sync_synced_at_state'].forEach(k => localStorage.removeItem(k));
+      if (lokal == null) localStorage.removeItem('gs_lina_profil'); else localStorage.setItem('gs_lina_profil', lokal);
+      const data = { favs: ['f-l1'] };
+      if (cloudProfil !== undefined) data.lina_profil = cloudProfil;
+      cloud.user_app_state = { data: data, updated_at: new Date(Date.now() + (++n) * 1000).toISOString() };
+      window._gsBlobGelesen = {}; window._gsInitialSyncDone = false;
+      await gsSyncUserDataOnLogin();
+      await new Promise(r2 => setTimeout(r2, 300));
+      return localStorage.getItem('gs_lina_profil');
+    };
+    try {
+      localStorage.setItem('gs_sb_uid', UID); localStorage.setItem('gs_last_active_uid', UID);
+      raus.a = await holen(null, { uid: UID, anbau: 'bio', zeit: 'mehr', erfahrung: 'profi', notiz: 'x' });
+      raus.b = await holen(P({ anbau: 'bio' }), {});
+      raus.c = await holen(P({ anbau: 'bio' }), undefined);
+      raus.d = await holen(P({ anbau: 'bio', erfahrung: 'profi' }), { uid: UID, anbau: null, zeit: null, erfahrung: null });
+      raus.e = await holen(null, { uid: UID, anbau: 'biologisch', zeit: '1_3h', erfahrung: '<img src=x>' });
+      raus.dirty = localStorage.getItem('gs_sync_dirty') || '';
+    } catch (e) { raus.fehler = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
+    finally {
+      window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.fetch = echt.raw; window.gsAgentScheduleNotifications = echt.agent;
+      try {
+        const jetzt = []; for (let i = 0; i < localStorage.length; i++) jetzt.push(localStorage.key(i));
+        jetzt.forEach(k => { if (!Object.prototype.hasOwnProperty.call(alt, k)) localStorage.removeItem(k); });
+        Object.keys(alt).forEach(k => { if (localStorage.getItem(k) !== alt[k]) localStorage.setItem(k, alt[k]); });
+        favs = safeGetItem('ps_favs', []); if (!Array.isArray(favs)) favs = [];
+      } catch (_) {}
+    }
+    return raus;
+  });
+  {
+    const P = (o) => JSON.stringify(Object.assign({ uid: 'nutzer-L1', anbau: null, zeit: null, erfahrung: null }, o));
+    const soll = { a: P({ anbau: 'bio', zeit: 'mehr', erfahrung: 'profi' }), b: P({ anbau: 'bio' }), c: P({ anbau: 'bio' }), d: P({}), e: P({ zeit: '1_3h' }) };
+    const falsch = Object.keys(soll).filter(k => l1[k] !== soll[k]);
+    const ok = !l1.fehler && !falsch.length && !/state/.test(l1.dirty || '');
+    melde('L1 · Linas Vorlieben im Abgleich: ein Profil aus der Cloud kommt gesiebt an, ein leeres oder fehlendes aendert ein gesetztes nicht, ein geloeschtes reist, und der Abgleich merkt nichts als ungesendet vor',
+      ok,
+      ok ? 'fuenf Lagen: kommt (ohne fremdes Feld) · leer bleibt · ohne Feld bleibt · geloescht reist · fremde Werte fallen weg'
+        : l1.fehler ? 'Ausnahme: ' + l1.fehler
+          : falsch.length ? falsch.map(k => '(' + k + ') ' + l1[k] + ' statt ' + soll[k]).join(' · ') : 'gs_sync_dirty nach dem Abgleich: ' + l1.dirty);
   }
 
   // ── H12 · ein UNGELESENES Profil ist kein Cloud-Stand ──
