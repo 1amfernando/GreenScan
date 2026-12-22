@@ -1314,6 +1314,52 @@ const FAELLE = [
     },
   },
   {
+    name: 'Werbetexte · keine unbelegten Versprechen, keine alten Preise, ueberall dieselbe Artenzahl wie in den Daten',
+    lauf: async () => {
+      // v33.127 (R-01/A9). Gemessen: „#1“, „98%“, „100% offline“, „500 Rezepte“ (es sind 442 + 82 Heilmittel),
+      // „über 3'100“ / „4330+“ neben 3351, „6 Jahre Pro gratis“ fuer CHF 45.60, „Plus CHF 3.90“ (abgeschaltet),
+      // „unbegrenzt“, obwohl der Server Pro bei 2000 Aufrufen je Tag deckelt. Das Changelog bleibt draussen (Protokoll).
+      const vm = require('vm');
+      const W = path.join(__dirname, '..');
+      const lies = d => fs.readFileSync(path.join(W, d), 'utf8');
+      const roh = lies('index.html');
+      const von = roh.indexOf('window.GS_RELEASES'), bis = von < 0 ? -1 : roh.indexOf('\n];', von);
+      const idx = (bis > von ? roh.slice(0, von) + roh.slice(bis) : roh).split('\n').filter(z => !/^\s*(\/\/|\/?\*)/.test(z)).join('\n');
+      const seiten = { 'index.html': idx, 'install.html': lies('install.html'), 'offline.html': lies('offline.html'), 'manifest.json': lies('manifest.json') };
+      const VERBOTEN = [/#1 Natur/, /98 ?% ?Präzision/, /100% offline/, /500 Rezepte/, /Plus \(CHF 3\.90|Plus 3\.90/, /6 Jahre Pro/, /In 30 Sekunden/, /Unbegrenzte KI-Nutzung/, /unbegrenzte KI/,
+        /wissenschaftlichen Quellen/, /auch offline!/, /viele Funktionen sind weiterhin/, /alle wichtigen Inhalte gecached/];
+      const f = [];
+      Object.keys(seiten).forEach(n => VERBOTEN.forEach(r => { const m = seiten[n].match(r); if (m) f.push(n + ': „' + m[0] + '“'); }));
+      const fenster = {};
+      vm.runInNewContext(lies('data/plants.v1.js'), { window: fenster });
+      const norm = vm.runInNewContext('(' + roh.match(/function _gsNormLat\(s\)\{[\s\S]*?\n\}/)[0] + ')');
+      const arten = new Set(fenster.DB.map(x => x.lat ? norm(x.lat) : '').filter(Boolean)).size;
+      let gelesen = 0;
+      Object.keys(seiten).forEach(n => {
+        for (const m of seiten[n].replace(/\\u2019/g, '’').matchAll(/(\d(?:\\?['’]?\d){3})\+? (?:Schweizer )?Arten(?! in 4)/g)) {
+          gelesen++;
+          const z = Number(m[1].replace(/\D/g, ''));
+          if (z !== arten) f.push(n + ': „' + m[0] + '“ statt ' + arten);
+        }
+      });
+      if (gelesen < 8) f.push('nur ' + gelesen + ' Artenzahlen gelesen — das Muster greift nicht mehr');
+      if (f.length) return { ok: false, warum: f.length + ' Befunde: ' + f.slice(0, 20).join(' · ') };
+      return { ok: true, info: gelesen + ' Angaben, alle ' + arten + ' Arten · ' + VERBOTEN.length + ' Muster ohne Treffer' };
+    },
+  },
+  {
+    name: 'Rezepte · kein Vitamin-C-Vergleich ohne Beleg (r_hagebutte_tee_2, r_sanddorn_marmelade)',
+    lauf: async () => {
+      // v33.127 (A-07): „20x mehr Vitamin C als Zitronen“ stand ohne Quelle in Tipp und Notiz.
+      const idx = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+      const zeilen = idx.split('\n').filter(z => /\b(tip|notes): ?'/.test(z));
+      if (zeilen.length < 100) return { ok: false, warum: 'nur ' + zeilen.length + ' Zeilen mit tip/notes gelesen' };
+      const t = zeilen.filter(z => /mehr Vitamin C als|mehr als Zitrone/.test(z));
+      if (t.length) return { ok: false, warum: t.length + ' Vergleiche: ' + t.map(z => (z.match(/(tip|notes): ?'[^']*'/) || [''])[0]).join(' · ') };
+      return { ok: true, info: zeilen.length + ' Tipps und Notizen ohne den Vergleich' };
+    },
+  },
+  {
     name: 'Navigation · jeder Zurueck-Druck wirkt, die Kamera bleibt aus, kein Uebergang bleibt haengen, kein Bildschirm ragt hinaus, der Scrollstand bleibt, ein Tipp daneben schliesst den Aufgaben-Zettel',
     lauf: async () => {
       // v33.125. Fuenf Funde an der sichtbaren App: Karte → Garten → Zurueck → Karte → Zurueck → KARTE; die Kamera

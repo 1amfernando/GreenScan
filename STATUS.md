@@ -12,6 +12,23 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-22 v33.127 — Sichtbare Texte: keine unbelegten Versprechen, klare Preise, Schweizer Schreibweise
+
+**Auftrag:** Fernando, Auftragsbuch R-01, R-02, A-07, A9 (nur Text), A13. Die Nummer ist geplant; Bump und Release-Zeile kommen beim Einreihen.
+
+- Werbung: „#1“, „98%“, „100% offline“, „500 Rezepte“, „über 3’100“ / „4330+“ entfernt oder berichtigt (3351 Arten). „Offline“ sagt nur noch,
+  was ohne Netz geht (`robust_check` „Werbetexte“).
+- Preise: „Plus CHF 3.90“ und „= 6 Jahre Pro gratis“ sind weg; „unbegrenzt“ heisst jetzt „bis 2000 KI-Aufrufe pro Tag“ (Grenze im KI-Tor);
+  „In 30 Sekunden“ sagt, was es braucht (Name, E-Mail, Passwort).
+- Mond: überall „nach der Mondtradition“. Vitamin-C-Vergleich (3 Stellen) gestrichen, auch in gespeicherten Rezepten (`robust_check` „Rezepte“).
+- `ß` → `ss` in 44 sichtbaren Wörtern; ältere Übersetzungen mit `ß` werden weiter gefunden. Regel: `docs/REDAKTION.md`.
+
+**Gemessen:** die zwei neuen Fälle alt rot (18 und 3 Befunde), neu grün, ohne Node über `osascript` gefahren; Sicht bei 375×812.
+
+**Offen:** neue deutsche Sätze haben noch keine Übersetzung (Datenbank `i18n_translations`, bis dahin Deutsch) · Fotos liegen unter
+öffentlichen Adressen · Voll-Export nur für Admins · Preis-Aussagen an Fernando.
+**Nicht geprüft:** die Prüfstände mit Playwright (kein Node) · die Server-Grenze live · Dunkelmodus · ein echtes Telefon.
+
 ### 2026-12-22 v33.126 — Meldungen am falschen Ort, Feld-Namen, Saison-Kopf
 
 **Auftrag:** erstes Paket der Bugfix-Sitzung. Die Nummer ist geplant; Bump und Release-Zeile kommen beim Einreihen.
