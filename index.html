@@ -35672,6 +35672,22 @@ function _gsKamNach(p, ms){
   var ja = function(){ return true; };
   return Promise.race([Promise.resolve(p).then(ja, ja), new Promise(function(r){ setTimeout(function(){ r(false); }, ms); })]);
 }
+// K2 · Darf der Ausloeser jetzt aufnehmen? Oeffnet in dieser Kamera-Sitzung gerade eine Kamera (Start,
+// Objektiv- oder Seitenwechsel), dann nicht: `linse()` und „Wechseln" schliessen die alte Kamera, das <video>
+// behaelt aber ihr letztes Bild — ein Tipp auf den Ausloeser gab dieses Standbild in einen Scan (Kontingent).
+// false = nichts aufnehmen; der Satz steht dann in der Statuszeile.
+function _gsKamAusloeserFrei(){
+  if (!_gsKamBelegt()) return true;
+  var objektiv = false;
+  try { objektiv = !!(window.gsKam && gsKam.wechselt && gsKam.wechselt()); } catch(_){}
+  // Beim Objektivwechsel bleibt die Zeile stehen, bis er endet (er schreibt sie selbst neu); sonst 3 s.
+  try {
+    gsScanStatusShow('<div class="scan-status-inner"><span>' + escHtml(objektiv
+      ? _gsSatz('Objektiv wird gewechselt … gleich noch einmal tippen.')
+      : _gsSatz('Die Kamera wird gerade geöffnet … gleich noch einmal tippen.')) + '</span></div>', objektiv ? 0 : 3000);
+  } catch(_){}
+  return false;
+}
 // 'user' · 'environment' · null (das Geraet sagt es nicht)
 function _gsKamSeite(s){
   try { var t = s && s.getVideoTracks && s.getVideoTracks()[0]; var f = (t && t.getSettings) ? t.getSettings().facingMode : null; return (f === 'user' || f === 'environment') ? f : null; }
@@ -35821,6 +35837,10 @@ async function gsScanDatei(file){
 function _gsGrabFrame(){
   const video = document.getElementById('video');
   if (!video || !video.srcObject) return null;
+  // Waehrend eine Kamera OEFFNET (Start, Objektiv- oder Seitenwechsel), steht im <video> hoechstens noch das
+  // letzte Bild der vorigen — das ist keine Aufnahme (K2). Die letzte Sperre, falls ein Wechsel beginnt,
+  // waehrend der Ausloeser schon auf die ersten Bilder wartet.
+  if (_gsKamBelegt()) return null;
   // Hard-Guard: Video muss echten Frame haben (readyState >= 2) und echte Dimensionen
   if ((video.readyState||0) < 2 || !video.videoWidth || !video.videoHeight){
     try { if (typeof showProfileToast === 'function') showProfileToast('📷 Kamera noch nicht bereit – bitte kurz warten…'); } catch(_){}
@@ -36206,6 +36226,9 @@ async function shutterAndScan(){
   if(btn){ btn.style.transform = 'scale(0.88)'; setTimeout(function(){ btn.style.transform='scale(1)'; }, 150); }
   try { if (typeof gsHaptic === 'function') gsHaptic('tap'); } catch(_){}
 
+  // K2: Oeffnet gerade eine Kamera, wird nicht ausgeloest — kein Scan, kein Kontingent, ein Satz.
+  if (!_gsKamAusloeserFrei()) return;
+
   // Wenn gar kein Stream: Kamera nachstarten statt Upload-Fallback
   if(!video || !video.srcObject){
     try { if (typeof showProfileToast === 'function') showProfileToast('📷 Kamera startet — gleich noch einmal tippen …'); } catch(_){}
@@ -36259,6 +36282,7 @@ async function shutterAndScan(){
 
 // Multi-Shot: nimmt ein zusätzliches Foto auf und speichert es in der Queue
 async function gsCaptureMultiShot(){
+  if (!_gsKamAusloeserFrei()) return;      // K2: keine Aufnahme, waehrend eine Kamera oeffnet
   const video = document.getElementById('video');
   if(!video || !video.srcObject){ showProfileToast('Kamera nicht bereit'); return; }
   if (window._gsMultiShots && window._gsMultiShots.length >= GS_SCAN_FOTOS_MAX) {

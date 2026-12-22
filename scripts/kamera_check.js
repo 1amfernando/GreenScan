@@ -564,6 +564,19 @@ function KC_FAELLE() {
   const zoomNurHaupt = (d) => d === 'haupt' ? { zoom: { min: 1, max: 8, step: 0.1 } } : {};
   const ZOOM_ALLES = () => ({ zoom: { min: 0.5, max: 8, step: 0.1 } });
   const seite = (d) => /front/.test(d) ? 'user' : 'environment';
+  // K2 · Der Auslöser: das <video> der Welt liefert keine Bilder — „bereit" (readyState, Masse) ist gestellt,
+  // analyzeImage wird gezählt statt gerufen (kein KI-Weg im Prüfstand). Alles dazwischen ist die Ware:
+  // shutterAndScan, gsCaptureMultiShot, _gsGrabFrame.
+  const ausloeser = (w) => {
+    const v = w.video, echt = window.analyzeImage; let scans = 0;
+    window.analyzeImage = async () => { scans++; };
+    Object.defineProperty(v, 'readyState', { configurable: true, get: () => 4 });
+    Object.defineProperty(v, 'videoWidth', { configurable: true, get: () => 640 });
+    Object.defineProperty(v, 'videoHeight', { configurable: true, get: () => 480 });
+    window._gsMultiShots = [];
+    return { scans: () => scans, shots: () => (window._gsMultiShots || []).length,
+      ende() { window.analyzeImage = echt; delete v.readyState; delete v.videoWidth; delete v.videoHeight; window._gsMultiShots = []; try { gsRenderMultiShotBar(); } catch (_) {} } };
+  };
   window.__kcFaelle = {
     async 'F1 Zoom gemeldet, EINE Rückkamera gelistet: nur die Pille; am Anschlag ein Satz ohne „Objektive“, keine Kamera-Anfrage'() {
       const w = welt({ geraete: eine, capsVon: ZOOM_ALLES }); await w.start();
@@ -837,6 +850,58 @@ function KC_FAELLE() {
       await w.bis(p);
       return [sofort === 1 && w.live().length === 1, { sofort, g: w.gums() }];
     },
+    async 'F26 Auslöser WÄHREND eines Objektivwechsels (das letzte Bild der alten Kamera steht noch im <video>): kein Scan, kein Foto in der Sammlung, ein Satz in der Statuszeile; NACH dem Wechsel löst er aus (K2)'() {
+      const w = welt({ geraete: android, capsVon: () => ({}) }); await w.start();
+      const a = ausloeser(w);
+      try {
+        const p = gsKam.linse(1); await w.takt();                // die alte Kamera ist zu, die Anfrage für die neue ist offen
+        const offen = w.wartend.length, standbild = !!w.video.srcObject, n0 = w.log.length;
+        await shutterAndScan(); await gsCaptureMultiShot(); await w.takt();
+        const mitten = { scans: a.scans(), shots: a.shots(), status: w.log.slice(n0).filter(x => /^STATUS/.test(x)), live: w.live().length };
+        const r = await w.bis(p); await gsKam.bereit(0);
+        await shutterAndScan();
+        const ok = offen === 1 && standbild && mitten.scans === 0 && mitten.shots === 0 && mitten.live === 0
+          && mitten.status.length === 2 && mitten.status.every(x => x === 'STATUS Objektiv wird gewechselt … gleich noch einmal tippen.')
+          && r === true && /^weit#/.test(w.stream()) && a.scans() === 1;
+        return [ok, { offen, standbild, mitten, r, s: w.stream(), danach: a.scans() }];
+      } finally { a.ende(); }
+    },
+    async 'F26b … ebenso während „Wechseln“ (Front/Rück) und während eines Starts: kein Scan, ein Satz; danach löst er aus (K2)'() {
+      const w = welt({ geraete: android, capsVon: () => ({}), seiteVon: seite }); await w.start();
+      const a = ausloeser(w);
+      try {
+        const p = gsToggleCamera(); await w.takt();
+        const n0 = w.log.length;
+        await shutterAndScan(); await w.takt();
+        const seiteMitten = { scans: a.scans(), status: w.log.slice(n0).filter(x => /^STATUS/.test(x)), anfragen: w.wartend.length };
+        const t = await w.bis(p); await gsKam.bereit(0);
+        await shutterAndScan(); const nachSeite = a.scans();
+        stopCamera(); const q = tryStartCamera(); await w.takt();   // ein Start, dessen Anfrage offen ist
+        const n1 = w.log.length, g1 = w.gums().length;
+        await shutterAndScan(); await w.takt();
+        const startMitten = { scans: a.scans(), status: w.log.slice(n1).filter(x => /^STATUS/.test(x)), neueAnfragen: w.gums().length - g1 };
+        await w.bis(q);
+        await shutterAndScan();
+        const satz = 'STATUS Die Kamera wird gerade geöffnet … gleich noch einmal tippen.';
+        const ok = seiteMitten.scans === 0 && seiteMitten.anfragen === 1 && seiteMitten.status.join() === satz && t === true && nachSeite === 1
+          && startMitten.scans === 1 && startMitten.neueAnfragen === 0 && startMitten.status.join() === satz && a.scans() === 2 && w.live().length === 1;
+        return [ok, { seiteMitten, t, nachSeite, startMitten, danach: a.scans(), live: w.live() }];
+      } finally { a.ende(); }
+    },
+    async 'F26c Der Wechsel beginnt, WÄHREND der Auslöser schon auf das erste Bild wartet: auch dann kein Scan (die Sperre an der Aufnahme selbst) (K2)'() {
+      const w = welt({ geraete: android, capsVon: () => ({}) }); await w.start();
+      const a = ausloeser(w);
+      try {
+        Object.defineProperty(w.video, 'readyState', { configurable: true, get: () => 0 });   // noch kein Bild: der Auslöser wartet
+        const s = shutterAndScan(); await w.takt(30);
+        const p = gsKam.linse(1); await w.takt();                // jetzt beginnt der Wechsel
+        Object.defineProperty(w.video, 'readyState', { configurable: true, get: () => 4 });   // „Bild da“ — aber es ist das der alten Kamera
+        await s;
+        const mitten = { scans: a.scans(), offen: w.wartend.length };
+        await w.bis(p);
+        return [mitten.scans === 0 && mitten.offen === 1 && a.scans() === 0, { mitten, danach: a.scans() }];
+      } finally { a.ende(); }
+    },
     async 'F11 Kamera endet von aussen (Erlaubnis entzogen, andere App): kein Standbild — Bedienelemente weg, Fehlerbild „unterbrochen“, KEINE Kamera-Anfrage von selbst'() {
       const w = welt({ geraete: android, capsVon: zoomNurHaupt }); await w.start();
       const n0 = w.gums().length;
@@ -1066,6 +1131,7 @@ async function objektive(melde, fehler) {
     'Näher zoomt dieses Objektiv nicht. Dein Gerät meldet weitere Objektive – wähle eines aus.',
     'Weiter geht der Bildwinkel mit diesem Objektiv nicht auf. Dein Gerät meldet weitere Objektive – wähle eines aus.',
     'Näher zoomt diese Kamera nicht.', 'Weiter geht der Bildwinkel nicht auf.', 'Objektiv wird gewechselt …',
+    'Objektiv wird gewechselt … gleich noch einmal tippen.', 'Die Kamera wird gerade geöffnet … gleich noch einmal tippen.',
     '{1} liess sich nicht öffnen. {2} läuft wieder.', '{1} liess sich nicht öffnen. Die Kamera läuft wieder.',
     '{1} ist die Frontkamera und steht nicht mehr bei den Objektiven. {2} läuft wieder.',
     '{1} ist die Frontkamera und steht nicht mehr bei den Objektiven. Die Kamera läuft wieder.',
