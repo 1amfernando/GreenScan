@@ -265,6 +265,21 @@ function lauf(proto, zeig) {
   f = fall('C16', MITTAG, () => [P(), [G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 3 * TAG)]]);
   const f16b = fall('C16b', MITTAG, () => [P(), [S({ last_seen_at: vor(60) })], [R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 60)]]);
   p('C16 Lichtwert drei Tage alt bzw. Lichtsensor vier Meldeabstaende still: kein Urteil zum Licht', f.licht.kern === 'alt' && hat(f.licht, 'Das weiss ich nicht: von heute habe ich keinen Lichtwert.') && f16b.licht.kern === 'alt' && hat(f16b.licht, 'Das weiss ich nicht: ich habe keinen aktuellen Lichtwert.'));
+  {
+    // S4 · langer Meldeabstand (6 h): EIN dunkler Wert um 06:00 ist „lueckenlos“ (keine Pause > 3 Abstaende) — und trotzdem kein Tag.
+    const um = (hhmm, w) => ({ geraet_id: 'g1', metric: 'light', wert: w == null ? 5 : w, ts: new Date('2026-12-' + hhmm + ':00+01:00').toISOString(), quality: 2 });
+    const sechs = () => S({ capabilities: { metrics: [], interval_s: 21600 }, last_seen_at: new Date('2026-12-22T06:00:00+01:00').toISOString() });
+    const lage = (werte) => () => [P(), [sechs()], [R({ metric: 'light', threshold: 500 })], werte];
+    f = fall('C17', MITTAG, lage([um('22T06:00')]));
+    p('C17 Meldeabstand 21600 s, EIN Wert 5 lux um 06:00: kein Tagesurteil („jeder Lichtwert“), kein „1 Messwerte“ — sondern „sagt er nicht“', f.licht.kern === 'einzeln' && !hat(f.licht, 'jeder Lichtwert') && !/\b1 Messwerte/.test(f.licht.t + f.wie.t) && !hat(f.wie, 'Höchster Wert') && hat(f.wie, 'Ein einzelner Lichtwert sagt nicht') && hat(f.licht, 'Licht: 5 lux – unter deiner Untergrenze von 500 lux (heute 06:00'));
+    f = fall('C17b', MITTAG, lage([um('21T18:00'), um('22T00:00', 9), um('22T06:00')]));
+    p('C17b dieselbe Lage mit DREI Werten in 24 h (18:00 · 00:00 · 06:00): das Tagesurteil steht da, mit Hoechstwert und „3 Messwerte“', f.licht.kern === 'tag_dunkel' && hat(f.licht, 'lag jeder Lichtwert unter deiner Untergrenze') && hat(f.licht, 'Höchster Wert: 9 lux (heute 00:00, 3 Messwerte), deine Untergrenze: 500 lux.') && hat(f.wie, '3 Messwerte), deine Untergrenze: 500 lux.'));
+    f = fall('C17c', MITTAG, lage([um('22T00:00', 9), um('22T06:00')]));
+    p('C17c mit ZWEI Werten (00:00 · 06:00): noch kein Tagesurteil', f.licht.kern === 'einzeln' && !hat(f.licht, 'jeder Lichtwert') && !hat(f.wie, 'Höchster Wert'));
+    // Die Einzahl: nur erreichbar, wenn die Mindestzahl auf 1 gestellt wird — dann steht „ein Messwert“ da, nie „1 Messwerte“.
+    f = fall('C17d', MITTAG, lage([um('22T06:00')]), proto.replace('var GS_STIMME_TAG_WERTE_MIN = 3;', 'var GS_STIMME_TAG_WERTE_MIN = 1;'));
+    p('C17d Einzahl und Mehrzahl sind zwei Saetze: mit Mindestzahl 1 heisst es „ein Messwert“, nie „1 Messwerte“', f.licht.kern === 'tag_dunkel' && hat(f.licht, 'Höchster Wert: 5 lux (heute 06:00, ein Messwert), deine Untergrenze: 500 lux.') && hat(f.wie, '(heute 06:00, ein Messwert), deine Untergrenze: 500 lux.') && !/\b1 Messwerte/.test(f.licht.t + f.wie.t));
+  }
   // ── (D) Ton, Quelle, Rundung, Plan ──
   f = fall('D1', MITTAG, () => [P({ tasks: { water: { active: true, intervalDays: 7, lastDone: vor(8 * TAG) } } }), [S()], [R({ metric: 'soil_moisture', threshold: 12, action: 'task:water' })], [M('soil_moisture', 11, 5)]]);
   p('D1 Regel „→ Giessen“ + Aufgabe heute faellig: Wert, Grenze, Zeit, Quelle und der Plan-Satz', f.wasser.kern === 'ja' && hat(f.wasser, '11 %') && hat(f.wasser, '12 %') && hat(f.wasser, 'heute 11:55') && hat(f.wasser, 'Gerät „Balkon Süd“') && hat(f.wasser, 'Giessen steht heute auf deinem Plan.') && hat(f.wie, 'Giessen steht heute auf deinem Plan.'));
@@ -484,7 +499,11 @@ const M_ = [
   ['„gut“ sagt wieder „Alle Messwerte von heute liegen im Rahmen“ ohne Einschraenkung', "_gsSatz('Alle Messwerte von heute, für die du eine Regel gesetzt hast, liegen im Rahmen.')", "_gsSatz('Alle Messwerte von heute liegen im Rahmen deiner Regeln.')", ['B1c']],
   ['Nacht-Licht zaehlt nicht mehr als eigener Kern („gut“ daneben)', "if (letzterDunkler.length) { if (!kernW) kernW = 'letzter_dunkler';", "if (letzterDunkler.length) {", ['C1', 'C1b']],
   ['Licht: Tagesgang ausgebaut', "if (!(b.rolle === 'licht' && b.op === 'below' && b.art === 'aussen')) return null;", "return null;", ['C1', 'C1b', 'C2', 'C3', 'C4', 'C9', 'C10']],
-  ['Licht: jede Reihe gilt als lueckenlos', "o.gedeckt = !!(iv && o.n24 > 0 && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000);", "o.gedeckt = true;", ['C3', 'C4', 'C9']],
+  ['Licht: jede Reihe gilt als lueckenlos', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000);", "o.gedeckt = true;", ['C3', 'C4', 'C9']],
+  ['Licht: ein Tagesurteil aus EINEM Wert (Stand vor S4: keine Mindestzahl)', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && ", "o.gedeckt = !!(iv && o.n24 > 0 && ", ['C17', 'C17c']],
+  ['Licht: die Mindestzahl ist 2 statt 3', "var GS_STIMME_TAG_WERTE_MIN = 3;", "var GS_STIMME_TAG_WERTE_MIN = 2;", ['C17c']],
+  ['Licht: mehr als die Mindestzahl verlangt (> statt >=)', "o.n24 >= GS_STIMME_TAG_WERTE_MIN", "o.n24 > GS_STIMME_TAG_WERTE_MIN", ['C17b']],
+  ['Licht: die Einzahl fehlt („1 Messwerte“)', "return b.n24 === 1 ? _gsSatz('Höchster Wert: {1} ({2}, ein Messwert), deine Untergrenze: {3}.', wert, wann, sw)", "return false ? _gsSatz('Höchster Wert: {1} ({2}, ein Messwert), deine Untergrenze: {3}.', wert, wann, sw)", ['C17d']],
   ['Licht: Luecken zwischen Werten werden nicht erkannt', "else if (!iv || t - o._vor > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true;", "", ['C9']],
   ['Licht: eine Luecke am Anfang der 24 Stunden wird nicht erkannt', "if (o._vor == null) { if (!iv || t - (jetzt - GS_STIMME_TAG_MS) > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true; }", "if (o._vor == null) { if (!iv) o.luecke = true; }", ['C4']],
   ['Licht: das Tageshoch zaehlt Werte, die aelter sind als 24 Stunden', "isFinite(t) && jetzt - t <= GS_STIMME_TAG_MS && t <= jetzt) {", "isFinite(t) && t <= jetzt) {", ['C11']],

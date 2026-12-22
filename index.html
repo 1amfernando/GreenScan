@@ -44051,7 +44051,8 @@ async function savePlant(){
 //      Untergrenze“, „wartet (unter)“ und „nicht ueber der Obergrenze“, nie „nicht unter der Untergrenze“ und nie
 //      „ueber der Obergrenze“. Das Giessen kommt aus p.diary (action 'water'), NIE aus tasks.water.lastDone.
 // Alles andere steht als datierte Messzeile da, mit dem Satz, dass sich daraus fuer jetzt nichts ablesen laesst.
-// Ein einzelner dunkler Lichtwert ist kein Lichtmangel (_gsStimmeLichtTag: Hoch der letzten 24 Stunden).
+// Ein einzelner dunkler Lichtwert ist kein Lichtmangel (_gsStimmeLichtTag: Hoch der letzten 24 Stunden; ein Urteil ueber
+// den Tag braucht eine lueckenlose Reihe mit mindestens GS_STIMME_TAG_WERTE_MIN Werten).
 //
 // DER DIALOG. Die Pflanze spricht nur, wenn das Fenster GEOEFFNET wird (kein Hintergrundlauf, keine Benachrichtigung),
 // und schreibt dann nur, wenn ihr Stand ein anderer TEXT ist als ihr letzter Stand (oder derselbe mit „heute“ an einem
@@ -44069,6 +44070,7 @@ var GS_STIMME_GROESSEN = { soil_moisture: { rolle: 'wasser' }, light: { rolle: '
 var GS_STIMME_STILL_INTERVALLE = 3;        // dieselbe Grenze wie die Stale-Regel in gsRegelnPruefen (`alt > 3 * iv * 1000`) und OEKOSYSTEM-V1
 var GS_STIMME_TAG_MS = 24 * 3600 * 1000;   // ein voller Tagesgang (Licht) — die Laenge eines Tages, kein Schwellwert
 var GS_STIMME_ZEILEN_MAX = 3;              // Zeilen „im Rahmen“ / „ohne Regel“ je Antwort; was ausserhalb liegt, faellt NIE darunter
+var GS_STIMME_TAG_WERTE_MIN = 3;           // so viele Lichtwerte braucht ein Urteil ueber den TAG mindestens (ein Wert um 06:00 bei 6 h Meldeabstand ist keiner)
 
 function _gsStimmeRolleVon(k) {
   if (k && typeof k.rolle === 'string') return k.rolle;
@@ -44130,7 +44132,9 @@ function _gsStimmeWerte(g) {
   Object.keys(out).forEach(function (k) {
     var o = out[k];
     // gedeckt = ein Geraet MIT Meldeintervall hat die letzten 24 h lueckenlos gemeldet (keine Pause > 3 Intervalle, bis jetzt)
-    o.gedeckt = !!(iv && o.n24 > 0 && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000);
+    // — und zwar mit mindestens GS_STIMME_TAG_WERTE_MIN Werten: bei einem Meldeabstand ab sechs Stunden waere sonst EIN Wert
+    // vor Sonnenaufgang „lueckenlos“ und truege ein Urteil ueber den ganzen Tag.
+    o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000);
     delete o._vor;
   });
   return out;
@@ -44261,12 +44265,20 @@ function _gsStimmeZeile(b) {
     ? _gsSatz('{1}: {2} – nicht unter deiner Untergrenze von {3} ({4}, {5}).', name, wert, sw, wann, wo)
     : _gsSatz('{1}: {2} – nicht über deiner Obergrenze von {3} ({4}, {5}).', name, wert, sw, wann, wo);
 }
-// Licht „unter X“: ein einzelner Wert ist kein Tagesurteil. tag_ok · tag_dunkel (nur bei lueckenloser Deckung) · einzeln
+// Licht „unter X“: ein einzelner Wert ist kein Tagesurteil. tag_ok · tag_dunkel (nur bei lueckenloser Deckung mit
+// mindestens GS_STIMME_TAG_WERTE_MIN Werten) · einzeln
 function _gsStimmeLichtTag(b) {
   if (!(b.rolle === 'licht' && b.op === 'below' && b.art === 'aussen')) return null;
   if (b.hoch && b.hoch.wert >= Number(b.schwelle)) return 'tag_ok';
   if (b.gedeckt) return 'tag_dunkel';
   return 'einzeln';
+}
+// Das Hoch der letzten 24 Stunden zu einem Tagesurteil. Einzahl und Mehrzahl sind ZWEI ganze Saetze (die Mehrzahl bildet der
+// Uebersetzer, kein Platzhalter). Die Einzahl sagt die Stimme nur, wenn GS_STIMME_TAG_WERTE_MIN je auf 1 gestellt wird.
+function _gsStimmeHochSatz(b) {
+  var wert = _gsStimmeZahl(b.hoch.wert, b.k, b.schwelle), wann = _gsStimmeWann(b.hoch.ts), sw = _gsStimmeGrenze(b.schwelle, b.k);
+  return b.n24 === 1 ? _gsSatz('Höchster Wert: {1} ({2}, ein Messwert), deine Untergrenze: {3}.', wert, wann, sw)
+                     : _gsSatz('Höchster Wert: {1} ({2}, {3} Messwerte), deine Untergrenze: {4}.', wert, wann, b.n24, sw);
 }
 function _gsStimmeAlt(b) { return b.zeit !== 'heute'; }
 // Warum ein Wert nichts ueber jetzt sagt. Bei einem gekoppelten Geraet, dessen Werte die App nicht frisch abgeholt hat,
@@ -44326,7 +44338,7 @@ function gsPflanzenStimmeAntwort(p, frage) {
       var dunkel = aUL.filter(function (x) { return x.t === 'tag_dunkel'; }), einzeln = aUL.filter(function (x) { return x.t === 'einzeln'; }), tagOk = aUL.filter(function (x) { return x.t === 'tag_ok'; });
       if (aO.length) { kern = 'zu_hell'; s.push(_gsSatz('Der Lichtwert von heute liegt über deiner Obergrenze.')); zeig(aO, 99); }
       else if (dunkel.length) { kern = 'tag_dunkel'; s.push(_gsSatz('In den letzten 24 Stunden lag jeder Lichtwert unter deiner Untergrenze.')); zeig(dunkel.map(function (x) { return x.b; }), 99);
-        dunkel.forEach(function (x) { s.push(_gsSatz('Höchster Wert: {1} ({2}, {3} Messwerte), deine Untergrenze: {4}.', _gsStimmeZahl(x.b.hoch.wert, x.b.k, x.b.schwelle), _gsStimmeWann(x.b.hoch.ts), x.b.n24, _gsStimmeGrenze(x.b.schwelle, x.b.k))); }); }
+        dunkel.forEach(function (x) { s.push(_gsStimmeHochSatz(x.b)); }); }
       else if (einzeln.length) { kern = 'einzeln'; s.push(_gsSatz('Der letzte Lichtwert liegt unter deiner Untergrenze. Ob mir über den Tag Licht fehlt, sagt er nicht.')); zeig(einzeln.map(function (x) { return x.b; }), 99); }
       else if (tagOk.length) { kern = 'letzter_dunkler'; s.push(_gsSatz('Der letzte Lichtwert liegt unter deiner Untergrenze. In den letzten 24 Stunden wurde aber mehr gemessen.')); zeig(tagOk.map(function (x) { return x.b; }), 99);
         tagOk.forEach(function (x) { s.push(_gsSatz('Höchster Wert: {1} ({2}).', _gsStimmeZahl(x.b.hoch.wert, x.b.k, x.b.schwelle), _gsStimmeWann(x.b.hoch.ts))); }); }
@@ -44366,7 +44378,7 @@ function gsPflanzenStimmeAntwort(p, frage) {
   var kernW = '';
   if (aussen.length) { kernW = 'aussen'; s.push(aussen.length === 1 ? _gsSatz('Von heute liegt ein Messwert ausserhalb deiner Regeln.') : _gsSatz('Von heute liegen {1} Messwerte ausserhalb deiner Regeln.', aussen.length)); zeilen(aussen, 99);
     if (aussen.some(function (b) { return _gsStimmeLichtTag(b) === 'einzeln'; })) s.push(_gsSatz('Ein einzelner Lichtwert sagt nicht, ob mir über den Tag Licht fehlt.'));
-    aussen.forEach(function (b) { if (_gsStimmeLichtTag(b) === 'tag_dunkel') s.push(_gsSatz('Höchster Wert: {1} ({2}, {3} Messwerte), deine Untergrenze: {4}.', _gsStimmeZahl(b.hoch.wert, b.k, b.schwelle), _gsStimmeWann(b.hoch.ts), b.n24, _gsStimmeGrenze(b.schwelle, b.k))); });
+    aussen.forEach(function (b) { if (_gsStimmeLichtTag(b) === 'tag_dunkel') s.push(_gsStimmeHochSatz(b)); });
     if (aussen.some(function (b) { return b.rolle === 'wasser' && b.op === 'below' && b.aktion === 'task:water'; }) && L.giessenFaellig) s.push(_gsSatz('Giessen steht heute auf deinem Plan.'));
     aussen.forEach(function (b) { if (b.nachGiessen) s.push(_gsSatz('Seit dem Giessen lag jeder Messwert darüber (gegossen: {1}).', _gsStimmeWann(b.nachGiessen))); }); }
   if (wartet.length) { if (!kernW) kernW = 'wartet'; s.push(wartet.length === 1 ? _gsSatz('Ein Messwert von heute liegt ausserhalb deiner Grenze, aber deine Regel wartet noch ab.') : _gsSatz('{1} Messwerte von heute liegen ausserhalb deiner Grenzen, aber deine Regeln warten noch ab.', wartet.length)); zeilen(wartet, 99); }
