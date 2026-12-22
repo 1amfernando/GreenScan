@@ -44152,7 +44152,7 @@ function gsPflanzenStimmeLage(p) {
   var alter = {
     gesamt: tageVon(function () { return true; }, Math.max),
     wasser: tageVon(function (z) { return z.metric === 'soil_moisture' && z.op === 'below'; }, Math.min),
-    licht: tageVon(function (z) { return z.metric === 'light'; }, Math.min)
+    licht: tageVon(function (z) { return z.metric === 'light' && z.op === 'below'; }, Math.min)
   };
   alter.genannt = (zustand === 'gut' || zustand === 'teilweise') ? alter.gesamt : 0;   // nur diese zwei Saetze nennen es
   return { zustand: zustand, geraete: ger.length, erfuellt: erfuellt, unklar: unklar, rollen: rollen, alter: alter };
@@ -44231,7 +44231,9 @@ function _gsStimmeAntwort(frage, zustand, geraete, rollen, alter) {
     var l = rollen.licht;
     if (l === 'verletzt_oben') return _gsSatz('Ja, mir ist gerade zu viel Licht.');
     if (l === 'verletzt_unten') return _gsSatz('Mir fehlt Licht, bitte stell mich heller.');
-    if (l === 'erfuellt_untergrenze' || l === 'erfuellt_obergrenze') return _gsSatz('Mein Licht passt.') + _gsStimmeAlterSatz(alter.licht);
+    // Nur eine erfuellte UNTERgrenze heisst „passt“ (B5): ist allein eine Obergrenze erfuellt („nicht zu hell“),
+    // gilt das auch bei 0 lux — dieselbe Ausnahme wie bei Wasser (erfuellt_obergrenze → kein „feucht genug“).
+    if (l === 'erfuellt_untergrenze') return _gsSatz('Mein Licht passt.') + _gsStimmeAlterSatz(alter.licht);
     if (l === 'stumm') return _gsSatz('Mein Lichtsensor hat sich länger nicht gemeldet.');
     return _gsSatz('Dazu habe ich keinen gültigen Wert mit Regel.');
   }
