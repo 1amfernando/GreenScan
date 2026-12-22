@@ -1907,6 +1907,17 @@ const FAELLE = [
     },
   },
   {
+    name: 'Saisonkalender · das Zierbild im Kopf ragt nicht ueber den Rand (v33.126: 10 px)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        switchTab('season'); await new Promise(x => setTimeout(x, 700));
+        const s = document.getElementById('screen-season'); const w = { breit: s.scrollWidth, platz: s.clientWidth };
+        switchTab('home'); return w;
+      });
+      return (r.platz > 0 && r.breit <= r.platz) ? { ok: true, info: r.breit + ' von ' + r.platz + ' px' } : { ok: false, warum: 'scrollWidth ' + r.breit + ' bei ' + r.platz + ' px' };
+    },
+  },
+  {
     // v33.59 (Austausch-Runde, bestand-b1). Die Reparatur von _seed.js (eine Sitzung,
     // die BLEIBT) kam bei drei Pruefstaenden mit EIGENEM Seed nie an: contrast_check,
     // touch_check und perf_check setzten einen Token ohne drei Teile, gsSecurityInit

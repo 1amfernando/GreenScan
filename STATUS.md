@@ -12,6 +12,24 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-22 v33.126 — Meldungen am falschen Ort, Feld-Namen, Saison-Kopf
+
+**Auftrag:** erstes Paket der Bugfix-Sitzung. Die Nummer ist geplant; Bump und Release-Zeile kommen beim Einreihen.
+
+- Die Meldung „Marktplatz konnte nicht geladen werden“ kommt nur noch, solange man noch auf dem Marktplatz ist; ebenso die Feed-Fehler
+  und der Karten-Hinweis (`robust_check` „Verlassener Bildschirm“).
+- Eingabefelder ohne Beschriftung: das sichtbare `<label>` davor wird zentral verknüpft, sonst gilt der Platzhalter; neun Felder haben ein
+  `aria-label`.
+- Saisonkalender: das Zierbild ragte 10 px über den Rand (`robust_check` „Saisonkalender“).
+- Ohne Änderung: die genannten IDs stehen zur Laufzeit nur einmal im Dokument; die fünf `href="#"`-Links verhindern das Springen schon;
+  im laufenden Dokument fand sich kein `<img>` ohne `alt`.
+
+**Offen:** im Saisonkalender ist der Kopf bei 375 px gequetscht (Untertitel in schmaler Spalte, Monatsknöpfe abgeschnitten), und im
+Dunkelmodus ist die Karte „Lokale Saison-Tipps“ kaum lesbar.
+
+**Nicht geprüft:** die Prüfstände (kein Node auf diesem Mac, erst in der CI); die neuen `aria-label` in fr/it/en; Formulare, die erst mit
+echten Server-Daten entstehen; ein echtes Telefon mit Screenreader.
+
 ### 2026-12-22 v33.125 — Navigation ohne Sprünge und Sackgassen, Adressen ohne Schleife, echte 404-Seite
 
 **Auftrag:** Fernando, 22.12.2026: „Das Navigieren auf jeder Seite soll sehr smooth sein und darf keine Bugs haben.“ Dazu A1, A2, A11 und Teile von
