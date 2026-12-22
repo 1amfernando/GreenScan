@@ -3,7 +3,7 @@
   "art": "befund",
   "datum": "2026-12-22",
   "zeit": "11:14:08",
-  "von": "sitzung/prep/383-fix2",
+  "von": "sitzung/ccr-5e705a36-jveaak",
   "stand": "v33.122",
   "titel": "Sechs Arten aus der Bruecke push_send_log → notifications haben in der Glocke kein Ziel (seasonal, quiz_streak, trial_end_72h/24h/1h, push)",
   "beleg": [
