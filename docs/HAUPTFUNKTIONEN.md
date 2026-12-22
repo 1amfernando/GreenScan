@@ -18,6 +18,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 | v33.64 (19.11.) | Scanner 11 — Pilz-Scanner: alle Register-Arten ans Modell (Server, braucht die Auslieferung), Schwelle wie am Server, rote Kopfzeile auch ohne Farbe, Kandidaten mit Namen und Warnung, Fehler als Satz, keine Antwort nach dem Abmelden |
 | v33.67 (19.11.) | Scanner 4 — „Abbrechen" auf der Wartefläche (die späte Antwort wird weder gezeigt noch gespeichert), ein neuer Scan ersetzt den laufenden (ein Zähler, eine Antwort), keine erfundenen Meldungen mehr über der Kamera |
 | v33.113 (21.12.) | Scanner 16 (Scheibe B) — Oberfläche um das Bild: nichts liegt übereinander (eine Spalte unten, quer eine Zeile), die Statuszeile ist für jeden Inhalt eine Pille, der Kamerabereich behält seine Höhe, das ✕ der Fotos 24 × 24, die Wartefläche passt auf kurze Bildschirme, die Ergebniskarte sperrt alles dahinter (inert) und führt den Fokus — `kamera_check` Teil 2 |
+| v33.115 (22.12.) | Gift-Fix (Brett 5609) — eine gewählte Alternative, eine Korrektur und der Weg zurück behalten die höhere Giftstufe von Liste und KI (wie der direkte Scan), „stimmt überein“ nur bei gleicher Stufe, kein „Essbar Ja“ neben einem „giftig“ der KI (auch im direkten Scan mit Stufe und „essbar“, mit und ohne Eintrag der Liste, Brett fcff957a und 53ff7620), der Verlauf speichert und zeigt die höhere Stufe |
 
 ## Offen — Scanner
 
@@ -124,6 +125,19 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     `display` aus einer Regel, die Wartefläche passt auf 320 × 568, und solange die Karte steht, ist alles dahinter `inert`,
     der Fokus auf dem Artnamen. Überschneidung mit dem Entwurf #380 (Zoom-Pille, Objektiv-Leiste, obere Knöpfe): B fasst
     davon nichts vor und dreht nichts zurück; wer #380 auf main bringt, setzt es um.
+17. ✅ Gift-Fix (v33.115; `scan_check` SL41 und SL42, Brett 2026-12-22-5609, fcff957a und 53ff7620) — **Eine gewählte Alternative verlor die Stufe der KI.**
+    Nachgestellt auf main f200327: Scan „Herbstzeitlose“, Alternative Bärlauch mit KI 4 gewählt → „✅ Ungiftig · Essbar Ja · stimmt
+    überein“; Edelweiss (KI 5) „Ungiftig“, Wald-Sauerklee (Liste 1, KI 3) „Leicht giftig“. `_gsScanNeueArt` setzte die Stufe der
+    Liste ein, und das Prüfwerk sah die der KI nie. Jetzt trägt die gewählte Art die Angabe der KI, und S2 hält sie wie beim
+    direkten Scan gegen die Liste. Dabei mitgefunden: der Verlauf zeigte für eine Art der Liste nur deren Stufe (auch nach einem
+    direkten Scan mit KI 4 „Essbar“), und der Weg zurück zur ersten Antwort sagte „stimmt überein“, wo die Liste höher lag.
+    12 Gegenproben, jede einzeln rot; gegen den alten Stand ist SL41 rot.
+    Mit im selben Stand (Brett fcff957a): der DIREKTE Scan zeigte „✅ Essbar Ja“ neben „Stark giftig“, wenn die KI zugleich eine
+    Stufe ab 1 und „essbar“ nannte und die Liste die Art essbar führt (Bärlauch, KI 1/3/4). Eine Regel in S2, dieselbe wie bei
+    der Wahl: die Essbarkeit bleibt offen (null). Nicht false — das las `_gsScanKiWarnung` als „nicht essbar“ der KI, und Scan-Chat
+    und Lina gaben es auf dem Wahl-Weg schon so weiter. Dieselbe Regel gilt ohne Eintrag der Liste (Brett 53ff7620, Entscheidung
+    des Koordinators): dort stand „❔ Essbar · nicht geprüft“ neben „Stark giftig“, auch nach einer Wahl. SL42 (16 Lagen),
+    6 Gegenproben einzeln rot; gegen 7e483e5 rot, und gegen 47cd7bc rot in den Lagen ohne Eintrag.
 
 ## Offen — Lina
 

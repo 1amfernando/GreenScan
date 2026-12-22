@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.114.20261222">
+<meta name="app-version" content="33.115.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -37995,11 +37995,28 @@ function _gsScanNeueArt(original, art, quelle) {
     if (db.uses) neu.uses = db.uses;
     neu.warning = db.warning || '';
     neu.lookalike_warning = db.lookalike || '';
-    // K-STUFE 2 (Brett 2026-12-09-80e6): die Stufe der Liste gilt; fehlt sie, die der KI — gelesen wie auf der Karte (_gsScanKiAngabe).
+    // Gift-Fix (v33.115, Brett 2026-12-22-5609): die gewählte Art trägt, was die KI über SIE sagte (_gsScanKiAngabe) — wie ein
+    // direkter Scan. Das Prüfwerk (S2, in showScanResult) hält es gegen die Liste: die höhere Stufe gilt, toxic ist eines von beiden,
+    // und „stimmt … überein“ steht nur bei gleicher Stufe. Bis hier setzte diese Stelle die Stufe der Liste ein, und das Prüfwerk sah
+    // die der KI nie: Bärlauch (Liste 0, KI 4) hiess nach der Wahl „✅ Ungiftig · Essbar Ja · stimmt überein“, Edelweiss (Liste 0,
+    // KI 5) „Ungiftig“, Wald-Sauerklee (Liste 1, KI 3) „Leicht giftig“ (K-STUFE 2 hatte die Liste ausdrücklich gelten lassen).
     var _angL = _gsScanKiAngabe(art);
-    neu.toxicity = (db.tox != null) ? db.tox : _angL.toxicity;
-    neu.edible = (db.edible != null) ? db.edible : undefined;
-    neu.toxic = (db.tox != null) ? (Number(db.tox) >= 3) : _angL.toxic;
+    var _dbTox = (db.tox != null && db.tox !== '' && isFinite(Number(db.tox))) ? Number(db.tox) : null;
+    neu.toxicity = _angL.toxicity;
+    neu.toxic = _angL.toxic;
+    // die Stufe der Liste für den Verlauf (_gsVerlaufEintragUmbenennen) — er speichert die höhere, auch ohne Prüfwerk
+    if (_dbTox != null) neu._tox_liste = _dbTox;
+    // Einen ungeprüften Eintrag nimmt das Prüfwerk nicht als Beleg (_gsScanArtFinden) und hält dann nichts gegen ihn — seine Stufe
+    // bleibt hier die Untergrenze, wie vor dem Fix.
+    if (db._unverified && _dbTox != null) {
+      if (!(neu.toxicity != null && neu.toxicity >= _dbTox)) neu.toxicity = _dbTox;
+      if (_dbTox >= 3) neu.toxic = true;
+    }
+    // Neben einem „giftig“ der KI steht nie die Essbarkeit der Liste: nennt die KI die Art giftig oder eine höhere Stufe als die
+    // Liste, bleibt die Essbarkeit offen (null). Nicht false: _gsScanKiWarnung liest ein false als „nicht essbar“ der KI, und das
+    // hat die KI nicht gesagt. Dieselbe Regel hält S2 für den direkten Scan, mit und ohne Eintrag (Brett fcff957a, 53ff7620).
+    var _kiWarnt = _angL.toxic === true || (_angL.toxicity != null && _angL.toxicity >= 1 && !(_dbTox != null && _dbTox >= _angL.toxicity));
+    neu.edible = _kiWarnt ? null : ((db.edible != null) ? db.edible : undefined);
   } else {
     // v30.72 SICHERHEIT (HL#24): ohne Eintrag in der Artenliste gibt es KEIN
     // Sicherheitsprofil — und schon gar nicht das der vorigen Art.
@@ -38014,10 +38031,14 @@ function _gsScanNeueArt(original, art, quelle) {
     neu.lookalike_warning = GS_SCAN_UNGEPRUEFT_TEXT;
   }
   // Die bisherige Bestimmung wird zur ersten Alternative — mit IHRER Zahl.
+  // Gift-Fix (v33.115): hat das Prüfwerk die Stufe der KI nach oben berichtigt (_tox_korrigiert: die Liste lag höher), trägt die
+  // bisherige Bestimmung die Stufe, die die KI SELBST nannte — sonst hiesse der Weg zurück „stimmt mit unserer Artenliste überein“.
+  var _angO = _gsScanKiAngabe(original);
+  var _korrO = original._tox_korrigiert;
   var bisher = {
     name: original.name, latin: original.latin, confidence: original.confidence || 0,
     // K-STUFE 2: die Angabe der KI (_gsScanKiAngabe) — nie eine vom Prüfwerk eingesetzte Stufe der Liste, und ihr „giftig“ geht mit
-    toxicity: _gsScanKiAngabe(original).toxicity, toxic: _gsScanKiAngabe(original).toxic, edible: original.edible,
+    toxicity: (_korrO && _korrO.von != null) ? _korrO.von : _angO.toxicity, toxic: _angO.toxic, edible: original.edible,
     distinguishing_feature: original._userPicked ? 'Zuvor von dir gewählt' : 'Erste Bestimmung der KI'
   };
   var nl = neu.name.toLowerCase();
@@ -38044,8 +38065,11 @@ function _gsVerlaufEintragUmbenennen(h, r) {
   // K-STUFE 2 (Brett 2026-12-09-80e6): die Stufe, wie die Karte sie liest — eine ganze Zahl oder null (nicht bekannt), nie true
   // oder 9; „giftig“ steht als eigenes Merkmal (`toxic`), auch ohne Stufe — nicht als 0 oder 1.
   var _ang = _gsScanKiAngabe(r);
-  h.tox = _ang.toxicity;
-  if (_ang.toxic === true) h.toxic = true; else delete h.toxic;
+  // Gift-Fix (v33.115): der Eintrag trägt die Sicherheit der GEWÄHLTEN Art, wie die Karte sie zeigt — die HÖHERE Stufe von Liste
+  // (_tox_liste, von _gsScanNeueArt) und Angabe der KI; auch dort, wo kein Prüfwerk läuft (die Korrektur im Verlauf).
+  var _li = (typeof r._tox_liste === 'number' && isFinite(r._tox_liste)) ? r._tox_liste : null;
+  h.tox = (_ang.toxicity != null && (_li == null || _ang.toxicity >= _li)) ? _ang.toxicity : _li;
+  if (_ang.toxic === true || (h.tox != null && h.tox >= 3)) h.toxic = true; else delete h.toxic;
   h.edible = r.edible === true;
   h.warning = r.warning || (r._ungeprueft ? GS_SCAN_UNGEPRUEFT_TEXT : '');
   if (r.category) h.category = r.category;
@@ -39147,6 +39171,7 @@ function _gsScanPruefwerk(res, qual) {
     // „✅ Ungiftig“ für 553 von 553 giftigen Arten der Liste, darunter der Gefleckte Schierling —, und diese Regel sagte
     // „Keine widersprüchliche Sicherheitsangabe“. Jetzt gilt dann die Stufe der Liste, und die Regel sagt, woher sie kommt.
     var _kiSt = _gsScanKiStufe(res.toxicity);
+    var _kiAngS = _gsScanKiAngabe(res);   // fcff957a: was die KI selbst sagt, gelesen VOR dem Abgleich (unten: die Essbarkeit)
     var kiTox = _kiSt.n;
     var dbTox = db && db.tox != null ? Number(db.tox) : null;
     var _toxVergleich = !!(db && dbTox != null && isFinite(dbTox) && kiTox != null);
@@ -39187,6 +39212,13 @@ function _gsScanPruefwerk(res, qual) {
       res.edible = false;
       res._essbar_korrigiert = true;
     }
+    // Brett 2026-12-22-fcff957a: nennt die Bestimmung die Art giftig oder eine Stufe ab 1, die keine Stufe der Liste deckt, steht
+    // ihr „essbar“ nicht als „✅ Essbar Ja“ da, auch wenn die Liste die Art essbar führt. Dieselbe Regel wie bei der Wahl einer
+    // Möglichkeit (_gsScanNeueArt): die Essbarkeit bleibt offen (null, nicht false — siehe dort). Vorher stand der Chip neben
+    // „Stark giftig“ (Bärlauch, Liste 0, KI 1/3/4 mit „essbar“). Der Satz der Regel unten nennt den Widerspruch schon.
+    // Brett 2026-12-22-53ff7620: dasselbe ohne Eintrag der Liste (dann gibt es kein dbTox) — dort stand „❔ Essbar · nicht geprüft“
+    // neben „Stark giftig“. Auch eine gewählte Möglichkeit ohne Eintrag kommt hier vorbei.
+    if (res.edible === true && (_kiAngS.toxic === true || (_kiAngS.toxicity != null && _kiAngS.toxicity >= 1 && !(dbTox != null && isFinite(dbTox) && dbTox >= _kiAngS.toxicity)))) res.edible = null;
     // K-STUFE: ohne lesbare Stufe der KI sagt die Regel, woher die Stufe kommt — nie „keine widersprüchliche Angabe“
     // K-STUFE 2: nennt die Bestimmung die Art „giftig“ (ohne Stufe ab 1) und die Liste sie ungiftig, zeigt die Karte „Giftig laut KI“
     // (_gsScanKarteTox liest r.toxic auch über einer 0) — die Regel sagt dasselbe. Vorher stand darunter „es gilt die unserer
@@ -41846,10 +41878,16 @@ function openScanHistoryDetail(idx) {
   // K-STUFE 2 (Brett 2026-12-09-80e6): ohne Treffer in der Liste die Angabe der KI, gelesen wie auf der Karte (_gsScanKiStufe).
   // Ein Eintrag mit tox:true (so schrieb ihn der Verlauf bis hier) hiess „Leicht giftig“, und ein „giftig“ ohne Stufe stand als 0
   // da und zeigte nichts. Eine 0 oder „nicht bekannt“ zeigt hier weiter nichts — eine Entwarnung der KI steht nicht im Verlauf.
-  var _kiSt = _a ? null : _gsScanKiStufe(e.tox);
-  var _tox = _a ? (Number(_a.tox) || 0) : ((_kiSt.n != null) ? _kiSt.n : 0);
-  var _kiGiftig = !_a && !(_tox >= 1) && (e.toxic === true || _kiSt.giftig);
-  var _essbar = sp ? ((typeof gsIstEssbar === 'function') ? gsIstEssbar(sp) : !!(_a && _a.edible)) : false;
+  // Gift-Fix (v33.115): auch für eine Art der Liste gilt die HÖHERE Stufe — die der Liste oder die gespeicherte der KI —, wie auf der
+  // Karte. Vorher galt hier für eine Art der Liste nur deren Stufe: Bärlauch, den die KI mit 4 bestimmt hatte, stand als „Essbar“ da,
+  // während die Karte „Stark giftig“ zeigte. Und ein „giftig“ der KI über einer 0 der Liste heisst „Giftig laut KI“ wie dort.
+  var _kiSt = _gsScanKiStufe(e.tox);
+  var _tox = Math.max(_a ? (Number(_a.tox) || 0) : 0, (_kiSt.n != null) ? _kiSt.n : 0);
+  var _kiGiftig = !(_tox >= 1) && (e.toxic === true || _kiSt.giftig);
+  // … und die Essbarkeit der Liste steht nie neben einem „giftig“ der KI (wie auf der Karte): nennt die gespeicherte Angabe die Art
+  // giftig oder eine höhere Stufe als die Liste, entfällt „Essbar“.
+  var _kiWarntV = e.toxic === true || _kiSt.giftig || (_kiSt.n != null && _kiSt.n >= 1 && !(_a && (Number(_a.tox) || 0) >= _kiSt.n));
+  var _essbar = (sp && !_kiWarntV) ? ((typeof gsIstEssbar === 'function') ? gsIstEssbar(sp) : !!(_a && _a.edible)) : false;
   var toxLabel = _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : (_kiGiftig ? '⚠️ ' + _t('tox_ki_giftig', 'Giftig laut KI') : '');
   var ctx = e.context || {};
   var _lat = Number(ctx.lat), _lon = Number(ctx.lon);
@@ -83422,6 +83460,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.115', date: '22.12.2026',
+      headline: 'Eine andere Möglichkeit gewählt: die vorsichtigere Giftstufe gilt — wie beim direkten Scan',
+      summary: 'Gift-Fix. Wer beim Scan eine andere Möglichkeit wählt, den Namen korrigiert oder zur ersten Antwort zurückgeht, bekommt jetzt die höhere Giftstufe von Artenliste und Bestimmung. Bisher setzte die App dabei die Stufe der Artenliste ein, und die Prüfung sah die der Bestimmung nicht mehr: Bärlauch, den die Bestimmung mit Stufe 4 einstufte, hiess nach der Wahl „Ungiftig · Essbar Ja · stimmt überein“. Jetzt hält die Prüfung beide Angaben gegeneinander wie beim direkten Scan, „stimmt überein“ steht nur bei gleicher Stufe, neben einem „giftig“ der Bestimmung steht nie „Essbar Ja“, und der Scan-Verlauf speichert und zeigt die höhere Stufe. Dasselbe gilt jetzt beim direkten Scan: nannte die Bestimmung eine Giftstufe und zugleich „essbar“, stand „Essbar Ja“ neben „Stark giftig“, bei einer Art ausserhalb unserer Liste „Essbar · nicht geprüft“.',
+      user_summary: 'Wählst du beim Scan eine andere Möglichkeit, gilt jetzt die vorsichtigere Giftstufe — so wie beim direkten Scan.',
+      user_items: [
+        {emoji:'☠️', bold:'Die vorsichtigere Stufe gilt:', text:' wählst du eine andere Möglichkeit oder korrigierst den Namen, zeigt die Karte die höhere Giftstufe von Artenliste und Bestimmung. Bisher stand dort manchmal „Ungiftig“, obwohl die Bestimmung die Art als giftig einstufte.'},
+        {emoji:'🚫', bold:'Kein „Essbar“ neben „giftig“:', text:' stuft die Bestimmung eine Art giftiger ein als unsere Artenliste, oder steht die Art nicht darin, steht neben ihrer Giftstufe nicht mehr „Essbar“, auch beim direkten Scan.'},
+        {emoji:'🔎', bold:'Ehrlicher Abgleich:', text:' „stimmt mit unserer Artenliste überein“ steht nur noch, wenn beide Stufen gleich sind; sonst sagt die Karte, wer die Art giftiger einstuft.'},
+        {emoji:'🕘', bold:'Auch im Verlauf:', text:' der Scan-Verlauf zeigt dieselbe vorsichtigere Stufe wie die Karte.'},
+      ]
+  },
+  {
     v: 'v33.114', date: '22.12.2026',
       headline: 'Giftige Pflanzen nennen keine Zubereitung mehr — Eibe, Schneeball und Trauben-Holunder',
       summary: 'Arten-Daten, Giftlinie. Drei giftige Arten standen mit einer Verwendung in der Liste, die nach einer Zubereitung klang: die Gemeine Eibe mit „Rotes Fruchtfleisch (ohne Samen)“ und „essbar“ in der Beschreibung, der Gemeine Schneeball mit „Beeren nach intensivem Kochen“ und der Trauben-Holunder mit „Rote Beeren gekocht essbar (Gelee)“. Jetzt steht bei allen dreien „GIFTIG – nicht essen“, und bei der Eibe fehlt das Wort „essbar“. Die Giftstufen sind unverändert. Ein Prüfstand achtet künftig darauf, dass keine Art ab Stufe 3 eine Zubereitung ohne Warnung nennt.',
@@ -83651,17 +83701,6 @@ window.GS_RELEASES = [
         {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
       ]
   },
-  {
-    v: 'v33.95', date: '02.12.2026',
-      headline: '69 neue Balkon-, Kübel- und Beetpflanzen — Geranien, Stauden, Gräser und mehr',
-      summary: 'Arten-Daten 4. 69 gekaufte Pflanzen sind neu in der Artenliste (jetzt 3\u2019308 Arten in 4\u2019509 Einträgen): Balkon- und Kübelblumen, Stauden, Ziergräser und Kletterer. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; wo die Giftwirkung nicht belegt ist, steht das dabei. Das Zimbelkraut ist keine neue Art, sondern ergänzt den bestehenden Eintrag Leinkraut. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
-      user_summary: '69 neue Pflanzen für Balkon und Beet in der Artenliste, mit Giftangabe und Pflegehinweisen.',
-      user_items: [
-        {emoji:'🌸', bold:'69 neue Pflanzen:', text:' Geranien, Stiefmütterchen, Dahlien, Pfingstrosen, Funkien, Ziergräser und viele mehr — du findest sie über Name und lateinischen Namen.'},
-        {emoji:'🐈', bold:'Giftig für Haustiere:', text:' bei jeder neuen Pflanze steht, ob sie für Katzen, Hunde oder Pferde giftig ist, und womit das zusammenhängt.'},
-        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83872,7 +83911,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.114';
+var GS_VERSION = 'v33.115';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
