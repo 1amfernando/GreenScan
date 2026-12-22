@@ -21110,6 +21110,8 @@ window.gsKam = (function(){
   var leisteStand = false;    // stand die Leiste vor dem Warten? — haelt sie beim Linsenwechsel stehen
   var offen = false;          // Leiste aufgeklappt
   var selbst = null;          // { s, id } — der Stream, den linse() selbst geoeffnet hat (falls er keine Kennung nennt)
+  var gezeichnet = null;      // K3: die Kennung je Objektiv-Knopf, wie er GEZEICHNET steht (null: Leiste zu oder weg).
+                              // Im Arbeitsspeicher, nicht im onclick — dort steht weiter nur der Zahlenindex.
 
   function _gen(){ return (typeof _gsKamGen === 'number') ? _gsKamGen : 0; }
   function _track(){
@@ -21236,12 +21238,22 @@ window.gsKam = (function(){
     if (typeof _gsKamBelegt === 'function' && _gsKamBelegt()) return Promise.resolve(false);   // Start oder Front/Rueck laeuft
     var gen = _gen();
     var mein = { gen: gen, art: 'objektiv', ziel: null, p: null };
+    // K3: welches Objektiv stand auf dem getippten Knopf? Festgehalten VOR dem ersten await.
+    var gez = (gezeichnet && neu >= 0 && neu < gezeichnet.length) ? gezeichnet[neu] : null;
     _gsKamWechsel = mein;
     mein.p = (async function(){
       await finden();
       abgleich();
       if (_gen() !== gen || window._gsCamFacing === 'user') return false;
       var ziel = linsen[neu];
+      // K3: Die Geraeteliste kann zwischen Zeichnen und Tipp neu gelesen worden sein (eben hier, nach einer
+      // Kennung, die es nicht mehr gab). Steht an dieser Stelle jetzt ein anderes Objektiv als auf dem Knopf,
+      // wird NICHT geoeffnet: neu zeichnen und es sagen — die Person waehlt aus dem, was jetzt dasteht.
+      if (gez !== null && (!ziel || ziel.deviceId !== gez)) {
+        anzeigen();
+        showProfileToast(_gsSatz('Die Objektive deines Geräts haben sich geändert. Bitte wähle noch einmal.'), 'info', 6000);
+        return false;
+      }
       if (!ziel || neu === idx) return false;
       // „Kamera immer neu abfragen": ERST fragen, DANN schliessen — ein Nein laesst die Kamera, wie sie ist.
       if (!(await _gsKamErlaubt()) || _gen() !== gen) return false;
@@ -21370,8 +21382,9 @@ window.gsKam = (function(){
       }
       var reihe = document.getElementById('gs-linsen');
       if (reihe) {
-        if (!t.linsen) { reihe.style.display = 'none'; reihe.innerHTML = ''; reihe._gsHtml = ''; }
+        if (!t.linsen) { reihe.style.display = 'none'; reihe.innerHTML = ''; reihe._gsHtml = ''; gezeichnet = null; }
         else if (!t.offen) {
+          gezeichnet = null;
           reihe.style.display = '';
           var zahl = _gsSatz('{1} Objektive', linsen.length);
           var kopf = (idx >= 0 && linsen[idx]) ? (nenne(linsen[idx], idx) + ' · ' + zahl) : zahl;
@@ -21388,6 +21401,7 @@ window.gsKam = (function(){
                    'aria-pressed="' + (an ? 'true' : 'false') + '"' + ((zielId && an) ? ' aria-busy="true"' : '') + ' ' +
                    'aria-label="' + escHtml(_gsSatz('Objektiv: {1}', n)) + '">' + escHtml(n) + '</button>';
           }).join(''));
+          gezeichnet = linsen.map(function(l){ return l.deviceId; });
         }
       }
     } catch(_){}
@@ -21397,9 +21411,9 @@ window.gsKam = (function(){
            spanne: spanne, wert: wert, kurz: kurz,
            _linsen: function(){ return linsen; }, _idx: function(){ return idx; },
            // Pruefstand: ein gestellter, FESTGESTELLTER Stand (nicht wartend, Leiste zugeklappt)
-           _setLinsen: function(l, i){ linsen = l; idx = (typeof i === 'number') ? i : 0; geladen = true; wartNr++; warten = false; leisteStand = false; offen = false; },
+           _setLinsen: function(l, i){ linsen = l; idx = (typeof i === 'number') ? i : 0; geladen = true; wartNr++; warten = false; leisteStand = false; offen = false; gezeichnet = null; },
            // Pruefstand: alles auf Anfang — die Geraeteliste wird beim naechsten bereit() neu gelesen
-           _zurueck: function(){ linsen = []; idx = -1; geladen = false; wartNr++; warten = false; leisteStand = false; offen = false; selbst = null; } };
+           _zurueck: function(){ linsen = []; idx = -1; geladen = false; wartNr++; warten = false; leisteStand = false; offen = false; selbst = null; gezeichnet = null; } };
 })();
 
 // Die oeffentlichen Namen bleiben — die Knoepfe im Dokument rufen sie.

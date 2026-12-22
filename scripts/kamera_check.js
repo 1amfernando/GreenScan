@@ -676,6 +676,44 @@ function KC_FAELLE() {
         && w.el('sr-retry-cam').style.display === 'block' && !b.pille && b.knoepfe === 0 && w.live().length === 0;
       return [ok, { r, g: w.gums(), k: w.karten(), b }];
     },
+    async 'F27 Die Geräteliste verschiebt sich zwischen Zeichnen und Tipp: der Knopf „Linse 3“ öffnet NICHT, was jetzt an dritter Stelle steht — keine Kamera-Anfrage, neu gezeichnet, ein Satz; danach öffnet ein Tipp, was dasteht (K3)'() {
+      let weg = false;
+      const w = welt({ geraete: android.slice(), capsVon: () => ({}), scheitert: (d) => (weg && d === 'weit') ? 'OverconstrainedError' : null }); await w.start();
+      const idsVor = gsKam._linsen().map(l => l.deviceId).join();      // haupt,weit,tele — so steht die Leiste da
+      // Das Gerät ändert seine Liste: „weit“ gibt es nicht mehr, „tele“ rückt auf, zwei neue kommen dazu.
+      w.geraete = [android[0], android[1], android[3], { kind: 'videoinput', deviceId: 'makro', label: 'camera2 4, facing back' }, { kind: 'videoinput', deviceId: 'tiefe', label: 'camera2 5, facing back' }];
+      weg = true;
+      const r1 = await w.bis(gsKam.linse(1));     // Tipp auf „Linse 2“ (weit): die Kennung gibt es nicht mehr → das vorige läuft wieder
+      // KEIN bereit(0): die App liest die Liste erst neu, wenn die Fähigkeiten feststehen. Bis dahin steht die ALTE Leiste.
+      const kn = [...document.querySelectorAll('#gs-linsen .scan-linse')];
+      const steht = kn.map(k => k.textContent).join('|'), n0 = w.gums().length, t0 = w.toasts().length;
+      let pr = null; const echt = gsKam.linse;
+      gsKam.linse = function (i) { pr = echt(i); return pr; };
+      try { kn[2].click(); } finally { gsKam.linse = echt; }           // der KNOPF „Linse 3“ — gezeichnet für tele
+      const r2 = await w.bis(pr); await w.takt();
+      const b = w.bild();
+      const mitten = { r2, anfragen: w.gums().length - n0, s: w.stream(), live: w.live().length, saetze: w.toasts().slice(t0), ids: gsKam._linsen().map(l => l.deviceId).join(), b };
+      const r3 = await w.tipp(2);                 // jetzt steht an dritter Stelle „makro“ — und DAS öffnet der Tipp
+      const ok = idsVor === 'haupt,weit,tele' && r1 === false && steht === 'Linse 1|Linse 2|Linse 3' && !!pr
+        && mitten.r2 === false && mitten.anfragen === 0 && /^haupt#/.test(mitten.s) && mitten.live === 1
+        && mitten.saetze.join() === 'Die Objektive deines Geräts haben sich geändert. Bitte wähle noch einmal.'
+        && mitten.ids === 'haupt,tele,makro,tiefe' && b.knoepfe === 4 && b.an === 'Linse 1'
+        && r3 === true && /^makro#/.test(w.stream()) && w.live().length === 1 && w.bild().an === 'Linse 3' && w.flugMax() === 1;
+      return [ok, { idsVor, r1, steht, mitten, r3, s: w.stream() }];
+    },
+    async 'F27b … verschwindet das getippte Objektiv ganz (die Liste ist kürzer): ebenfalls keine Anfrage, neu gezeichnet, der Satz (K3)'() {
+      let weg = false;
+      const w = welt({ geraete: android.slice(), capsVon: () => ({}), scheitert: (d) => (weg && d === 'weit') ? 'OverconstrainedError' : null }); await w.start();
+      w.geraete = [android[0], android[1], android[3]];                 // nur noch haupt und tele hinten
+      weg = true;
+      await w.bis(gsKam.linse(1));
+      const n0 = w.gums().length, t0 = w.toasts().length;
+      const r2 = await w.bis(gsKam.linse(2)); await w.takt();           // „Linse 3“ stand für tele — an dritter Stelle steht nichts mehr
+      const b = w.bild();
+      const ok = r2 === false && w.gums().length === n0 && /^haupt#/.test(w.stream()) && b.knoepfe === 2 && b.text === '|Linse 1|Linse 2|'
+        && w.toasts().slice(t0).join() === 'Die Objektive deines Geräts haben sich geändert. Bitte wähle noch einmal.';
+      return [ok, { r2, anfragen: w.gums().length - n0, s: w.stream(), b, t: w.toasts().slice(t0) }];
+    },
     async 'F7 initScanner (Wartebild), während ein Objektivwechsel läuft: EINE Anfrage, am Ende genau eine Kamera, das Wartebild ist weg; nach dem Verlassen keine'() {
       const w = welt({ geraete: android, capsVon: () => ({}) }); await w.start();
       const p = gsKam.linse(1); await w.takt();
@@ -1132,6 +1170,7 @@ async function objektive(melde, fehler) {
     'Weiter geht der Bildwinkel mit diesem Objektiv nicht auf. Dein Gerät meldet weitere Objektive – wähle eines aus.',
     'Näher zoomt diese Kamera nicht.', 'Weiter geht der Bildwinkel nicht auf.', 'Objektiv wird gewechselt …',
     'Objektiv wird gewechselt … gleich noch einmal tippen.', 'Die Kamera wird gerade geöffnet … gleich noch einmal tippen.',
+    'Die Objektive deines Geräts haben sich geändert. Bitte wähle noch einmal.',
     '{1} liess sich nicht öffnen. {2} läuft wieder.', '{1} liess sich nicht öffnen. Die Kamera läuft wieder.',
     '{1} ist die Frontkamera und steht nicht mehr bei den Objektiven. {2} läuft wieder.',
     '{1} ist die Frontkamera und steht nicht mehr bei den Objektiven. Die Kamera läuft wieder.',
