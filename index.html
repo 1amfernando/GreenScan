@@ -44034,8 +44034,12 @@ async function savePlant(){
 // ── PFLANZEN-STIMME, erste Scheibe ─────────────────────────────
 // Die Pflanze „spricht" nur aus den Regeln ihrer Geraete (gsRegelnPruefen).
 // Keine KI, keine Schaetzung: fehlt ein Sensor oder ein Wert, sagt sie das.
-// Sie schreibt in den Verlauf nur, wenn sich ihr Zustand AENDERT (nicht bei
-// jeder Messung). Der Verlauf liegt lokal je Pflanze und geht beim Abmelden.
+// Sie spricht nur, wenn das Fenster GEOEFFNET wird (kein Hintergrundlauf, keine Benachrichtigung),
+// und schreibt dann nur, wenn ihr Zustand ein anderer ist als bei ihrer letzten Nachricht; die Zeit
+// eines Eintrags ist die des Oeffnens, nicht die der Messung. Der Verlauf liegt nur auf dem Geraet
+// (GS_USER_KEYS, in keinem Blob und keinem Backup), geht beim Abmelden und mit der Pflanze (_gsStimmeRaeumen).
+// OFFEN (Lese-Pruefung L2/W2): das ALTER eines Werts zaehlt nur ueber eine Stale-Regel oder den Status
+// „lost“ — ein Geraet von Hand mit einem Wochen alten Wert ergibt weiter „gut“. Die Grenze ist nicht entschieden.
 var GS_STIMME_KEY = 'gs_pflanzen_stimme', GS_STIMME_MAX = 40;
 // Reine Rechnung. verletzt: [{metric, op}] · erfuellt/unklar: Anzahl der Regeln.
 // Reihenfolge der Warnungen: Wasser vor Licht vor Luft (was die Pflanze zuerst braucht).
@@ -44189,7 +44193,7 @@ function gsPflanzenStimmeOeffnen(pid) {
   if (!p) return;
   var alt = document.getElementById('plant-stimme-modal'); if (alt) alt.remove();
   _gsStimmeRaeumen();
-  // Die Pflanze spricht von sich aus nur, wenn sich ihr Zustand geaendert hat.
+  // Beim Oeffnen schreibt die Pflanze nur, wenn ihr Zustand ein anderer ist als bei ihrer letzten Nachricht.
   var lage = gsPflanzenStimmeLage(p), v = _gsStimmeVerlauf(pid);
   var letzte = null; v.forEach(function (e) { if (e && e.von === 'pflanze') letzte = e; });
   if (!letzte || letzte.z !== lage.zustand) {
