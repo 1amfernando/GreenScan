@@ -69,7 +69,7 @@ Installation — ein roter Prüfstand nimmt dem nächsten Lauf den Speicher nich
 **Gebaut (`data/plants.v1.js`, `?v=14`, Prüfsumme in `robust_check`):** T095, T118, BA339: `uses` = „GIFTIG – nicht essen“ (die Schreibweise, die 20 Einträge ab Stufe 3 schon führen). T118: in `desc` das Wort „essbar“ gestrichen („TÖDLICH! Rotes Fruchtfleisch, Samen TÖDLICH! Sehr giftig!“). Sonst nichts: keine Stufe, kein Name, keine Id.
 `robust_check` „Giftlinie · Daten“: kein Eintrag ab Stufe 3 nennt in `uses` eine Zubereitung ohne Warnung; Gegenprobe — die drei alten Texte lösen die Regel aus, eine Zubereitung mit Warnung bleibt still.
 
-**Offen:** brett:2026-12-22-9258c8f2
+**Offen:** nichts (der Brett-Eintrag 9258c8f2 vom 22.12. liegt noch nicht auf main; Schlafmohn W845 und die 25 „verwendbar“-Texte entscheidet der Koordinator bzw. Fernando)
 **Nicht geprüft:** keine Fachperson; ob weitere Felder (`desc`, `medicinalUse`, `warning`, Rezepte) bei Arten ab Stufe 3 eine Zubereitung nennen, ist nur für `uses` und das Wort „essbar“ in `desc` gemessen (ausser T118 nur F027 „Verwechslung mit essbarem Perlpilz“, richtig); render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
 
 ### 2026-12-18 v33.112 — A3: Lina kann den Scanner vorschlagen, ein Knopf unter ihrer Antwort öffnet ihn; `_gsScanNameLeer` schneidet Wörter in jeder Schrift
