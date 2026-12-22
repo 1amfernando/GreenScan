@@ -472,9 +472,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     gleich welche Frage: Bärlauch → „Toxizität: 0/5, Essbar: ja“ auch auf „Darf mein Hund das fressen?“. Jetzt entscheidet die FRAGE wie bei
     Linas ARTEN-Zeile (`_gsScanChatGift(r, frage)`, `_gsLinaTierFrage`): bei einer Tierfrage kein „0/5“, kein „Essbar“, kein „nicht giftig“, eine
     Warnung als „… für Menschen“ (eine Stufe nur der KI mit „Angabe der KI, nicht geprüft“), dahinter `GS_LINA_TIER_SATZ`. Das Wort der Stufe
-    kommt für Lina und den Scan-Chat aus EINEM Helfer, `_gsTierStufeWort`. Ohne Tierfrage alt = neu in 18'223 von 18'223 Prompts (4'552
-    Einträge × vier Fragen, zwei Scans, sieben Falschfreunde), mit Tierfrage 890 von 890 Warnungen für Menschen, „0/5“ und „nicht giftig“ 0;
-    Linas Zeile alt = neu in 3'354 von 3'354. Die Warnungen der KI bleiben („KI-Scan: Giftstufe 3/5 für Menschen, nicht essbar“, „giftig“), eine 0
+    kommt für Lina und den Scan-Chat aus EINEM Helfer, `_gsTierStufeWort`. Ohne Tierfrage alt = neu in 18'291 von 18'291 Prompts (4'569
+    Einträge × vier Fragen, zwei Scans, sieben Falschfreunde; gemessen auf v33.124), mit Tierfrage 893 von 893 Warnungen für Menschen, „0/5“
+    und „nicht giftig“ 0; Linas Zeile alt = neu in 3'371 von 3'371. Die Warnungen der KI bleiben („KI-Scan: Giftstufe 3/5 für Menschen, nicht essbar“, „giftig“), eine 0
     der KI ohne Liste bleibt „nicht geprüft“. 13 Gegenproben rot. Nebenfund: der Eintrag PI446 heisst „Perlpilz (Essbar)“ (brett f82001e0).
 
 ## Offen — Suche
