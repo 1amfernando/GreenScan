@@ -36,8 +36,6 @@ const QUELLE = fs.readFileSync(path.join(WURZEL, 'index.html'), 'utf8');
 const GS_JAHR_FEST = [
   { text: 'bis 2030 Rückgang der Artenvielfalt stoppen',
     grund: 'Zieljahr der nationalen Biodiversitätsstrategie — in jedem Jahr dieselbe Aussage.' },
-  { text: 'Die Schweiz hat 2023 eine neue Verfassungsinitiative für Biodiversität angenommen',
-    grund: 'Datiertes Ereignis. Es altert nicht, es wird nur älter.' },
   { text: "Umwelt Schweiz 2023",
     grund: 'Zitierter Bericht mit seinem Titel. Erscheint alle 4 Jahre; der Titel gehört dazu.' },
 ];

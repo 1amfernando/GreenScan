@@ -183,7 +183,7 @@ const FAELLE = [
         if (/javascript|pwned/.test(a.n2) || !/kein Ziel/.test(a.n2)) return { ok: false, warum: 'n2: ' + a.n2 };
         if (!/window\.open\('https:\/\/evil\.example\/x','_blank'\)/.test(a.n3)) return { ok: false, warum: 'n3: ' + a.n3 };
         if (!/switchTab\('garden'\)/.test(a.n4) || !/gsAnkerAnspringen\('#geraet-abc'\)/.test(a.n4)) return { ok: false, warum: 'n4: ' + a.n4 };
-        if (/window\.__pwned\s*=|\)\s*;/.test(a.n5.replace(/^.*?switchTab\('/, '').replace(/'\);\},250\);$/, '')) || !/switchTab\('favs[a-z_]*'\)/.test(a.n5)) return { ok: false, warum: 'n5: ' + a.n5 };
+        if (/window\.__pwned\s*=|\)\s*;/.test(a.n5.replace(/^.*?switchTab\('/, '').replace(/'\);\},\d+\);$/, '')) || !/switchTab\('favs[a-z_]*'\)/.test(a.n5)) return { ok: false, warum: 'n5: ' + a.n5 };
         if (/evil/.test(a.n6) || !/kein Ziel/.test(a.n6)) return { ok: false, warum: 'n6: ' + a.n6 };
         Object.keys(a).forEach(k => { try { new Function(a[k])(); } catch (_) {} });
         if (window.__pwned !== undefined) return { ok: false, warum: 'eine Aktion hat Code ausgefuehrt' };

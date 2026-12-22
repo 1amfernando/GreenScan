@@ -576,10 +576,12 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   „den Gruenen Knollenblaetterpilz“ zwei andere Knollenblaetterpilze. Eine Karte zaehlt nur den ganzen Namen oder das Binomen, und
   ein Name in einem laengeren gehoert dem laengeren („Petersilie“ in „Hunds-Petersilie“). Wer eine Rechnung fuer einen zweiten
   Zweck nimmt, fragt, welcher ihrer Rueckfaelle fuer DIESEN Zweck eine Behauptung waere (SL37).
-- **16.12.2026 (A2a)** `closeModal` setzt den z-index nicht zurueck. Ein Fenster, das schon einmal offen war, behaelt seine Zahl
-  (4001) und liegt beim naechsten Oeffnen UNTER einem Fenster, das seither darueber kam (Lina, 5000) — `.open` stimmt, zu sehen ist
-  es nicht. Wer ein Fenster ueber ein anderes oeffnet, misst mit `document.elementFromPoint` an seiner Stelle (`_gsUeberLina`,
-  SL37 (f)).
+- **16.12.2026 (A2a), geloest 22.12.2026 (v33.126)** Ein Fenster, das schon einmal offen war, behielt seine Ebene (4001) und lag beim
+  naechsten Oeffnen UNTER dem, das darueber stand — `.open` stimmt, zu sehen ist es nicht. Seit v33.126 holt EINE Regel jedes
+  Fenster beim Oeffnen nach vorn (`_gsNachVorn`: openModal, `gsRegisterOverlay`, Beobachter fuer die Vollbilder). Kein eigener
+  z-index mehr je Fenster. Gemessen wird mit `document.elementFromPoint` (android_check „Fenster-Ordnung“, SL37 (f)).
+- **22.12.2026 (v33.126)** `closeModal` blendet 200 ms aus (`gs-closing`). Wer dasselbe Fenster vorher wieder oeffnete („Aehnliche
+  Arten“: 100 ms), liess die Klasse stehen: offen, Deckkraft 0, und es fing jeden Tipp ab. `.open` und `display` sahen richtig aus.
 - **16.12.2026 (A2a)** Eine Gegenprobe kann ein FRUEHERER Teil desselben Falls gruen machen. „Abmelden raeumt den
   Zwischenspeicher nicht“ blieb gruen: eine eigene Art aus Teil (c) stand noch in der Liste, das Abmelden baute die Liste neu und
   leerte den Speicher ueber `_gsArtenListeNeu` mit. Erst als (c) hinter sich aufraeumte, war sie rot. Ebenso „Stufe des Eintrags

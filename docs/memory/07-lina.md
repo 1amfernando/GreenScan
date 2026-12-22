@@ -44,7 +44,7 @@ v33.110): Name, Binomen und Stufe aus der Artenliste, nie aus dem Text der KI; n
 eines Bindestrich-Worts (`_gsLinaBindestriche`; auch Halbgeviertstrich ohne Leerzeichen
 und weiches Trennzeichen, nie ein Geviertstrich), eine Karte je Name; giftige zuerst,
 hoechstens vier, der Rest nach Namen gezaehlt. Antippen oeffnet die Art UEBER Lina
-(`gsLinaArtKarteOeffnen`, `_gsUeberLina`) — das Gespraech und der Bezug zum Scan
+(`gsLinaArtKarteOeffnen`, `_gsNachVorn`) — das Gespraech und der Bezug zum Scan
 bleiben. Die Karten gehen nie an die KI. *(scan_check SL37)*
 
 ## Der Spiegel und wem eine Antwort gehört (v33.61)
