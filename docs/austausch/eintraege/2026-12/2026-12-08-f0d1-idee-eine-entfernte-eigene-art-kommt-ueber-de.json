@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-08-f0d1",
+  "art": "idee",
+  "datum": "2026-12-08",
+  "zeit": "17:33:04",
+  "von": "sitzung/lokal/nachlese-s3",
+  "stand": "v33.100",
+  "titel": "Eine entfernte eigene Art kommt über den Leer-Schutz eines zweiten Geräts zurück — eine Löschmarke wie bei den Pflanzenlisten",
+  "nutzen": "„Aus meiner Artenliste entfernen“ hält auf allen Geräten: entfernt jemand die LETZTE Art aus gs_confirmed_species, behält ein zweites Gerät seine volle Liste (ein leerer Cloud-Wert ersetzt nie eine volle lokale Liste) und schiebt sie zurück — so gelesen im Lesefund F6 zu S1 (08.12.2026, aus dem Code, nicht mit zwei Geräten gemessen). Bei nicht letzten Einträgen räumt der Pull richtig. Vorschlag: gs_confirmed_species bekommt eine Löschmarke (_gsLoeschmarke, GS_GELOESCHT_LISTEN) — dieselbe Regel wie in CLAUDE.md §3.3 „Ein Blob geht erst hoch, wenn er GELESEN wurde“ (SPEICHER-V2)",
+  "pruefbar": "sync_check „Zwei Geräte, EIN Konto“: Gerät A entfernt die letzte eigene Art, Gerät B hatte sie, nach Abgleich auf beiden weg — gegen den Stand vorher rot",
+  "stichworte": [
+    "eigene-arten",
+    "sync",
+    "loeschmarke"
+  ]
+}

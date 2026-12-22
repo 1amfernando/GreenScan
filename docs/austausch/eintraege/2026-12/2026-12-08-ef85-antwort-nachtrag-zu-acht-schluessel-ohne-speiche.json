@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-08-ef85",
+  "art": "antwort",
+  "datum": "2026-12-08",
+  "zeit": "17:38:06",
+  "von": "sitzung/lokal/nachlese-s3",
+  "stand": "v33.100",
+  "titel": "Nachtrag zu: Acht Schlüssel ohne Speicherliste, weil sie über eine Konstante geschrieben werden — darunter KI-Artprofile aus den Scans des vorigen Kontos",
+  "text": "Nachtrag (Nachlese zu S1, 08.12.2026): ein vierter Leser von gs_user_species_db — gsEigeneArtEntfernen fragt, ob die Art auch in der KI-Ablage liegt, und nennt nur dann die Kopie im Konto (Lesefund F7). Am Befund ändert das nichts: die Einordnung des Schlüssels hat S2 erledigt (ea42); offen bleibt, dass storage_check einen Schlüssel aus einer Konstanten nicht sieht.",
+  "beleg": [
+    "grep gs_user_species_db index.html: neu ist window._gsListeLesen('gs_user_species_db') in gsEigeneArtEntfernen; scan_check NL-17 misst die Rückfrage (nur bei der KI-Ablage)"
+  ],
+  "zaehle": [
+    {
+      "datei": "index.html",
+      "text": "gs_user_species_db",
+      "n": 4
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-19-e3ad"
+    }
+  ]
+}

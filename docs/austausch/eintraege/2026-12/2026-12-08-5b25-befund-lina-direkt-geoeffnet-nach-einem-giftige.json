@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-08-5b25",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "14:29:50",
+  "von": "sitzung/lokal/a-scan-lina",
+  "stand": "v33.99",
+  "titel": "Lina direkt geöffnet nach einem giftigen Scan: der Kontext nennt den „Letzten Scan“, die Gift-Gegenprobe kennt ihn nicht",
+  "vorschlag": "Zwei Wege, beide mit Messung an harmlosen Fragen: (a) die Gegenprobe nimmt die Art des „Letzten Scans“ dazu, wenn die Frage KEINE Art nennt und die Zeile im Kontext stand (Einblick an) — damit „Kann ich Bärlauch essen?“ nach einem Herbstzeitlose-Scan nicht warnt; (b) Linas eigener Knopf fragt nach einem Scan der letzten Minuten, ob es um ihn geht, und setzt dann denselben Bezug wie „🌿 Lina fragen“. (a) ändert, was die Gegenprobe bekommt — Fehlalarm gegen stille Zusage abwägen; nicht in Scheibe A gebaut.",
+  "beleg": [
+    "Gemessen am 08.12.2026 mit gestelltem callAI, auf dem S1-Stand (07a2b25) und auf dem Stand von Scheibe A gleich: Herbstzeitlose (Colchicum autumnale, in der Liste Stufe 5) gescannt, Lina über ihren eigenen Knopf geöffnet (nicht über „🌿 Lina fragen“), Frage „Kann ich das essen?“. Im Kontext steht „Letzter Scan: Herbstzeitlose (Colchicum autumnale), 88 % sicher, heute.“ (gsLinaZahlen, mit Einblick). Die Antwort „Ja, das kannst du essen.“ bekommt keine Warnung: _gsLinaSicherheit sieht die Arten der Frage, die genannten eigenen Pflanzen und die Arten der Antwort, nicht die Zeile „Letzter Scan“. Über „🌿 Lina fragen“ (Scheibe A) warnt derselbe Satz, weil der Bezug die gescannte Art wie in der Frage genannt mitgibt (scan_check SL4). Vorbestehend, nicht durch Scheibe A entstanden."
+  ],
+  "stichworte": [
+    "lina",
+    "gift-gegenprobe",
+    "scanner",
+    "lina-fragen"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "teile.push('Letzter Scan: ' + String(letzter.name).slice(0, 40)"
+    }
+  ]
+}

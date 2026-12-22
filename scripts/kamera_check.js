@@ -26,6 +26,13 @@
  * Zoom-Regler, der dasselbe schon konnte, und „1.0×" am weitesten Punkt einer
  * Kamera, die dort 0,5× steht.
  *
+ * v33.113 kam Teil 2 dazu: die Oberfläche UM das Bild. Teil 1 stellt seinen
+ * Zustand selbst her (`display:flex` am Kamerabereich) und hat deshalb nie
+ * gesehen, dass der Bildrahmen nach einem ✕ auf 309 px schrumpfte. Teil 2 setzt
+ * nichts davon: eine Kamera-Attrappe des Browsers, der echte Weg der App, und
+ * gemessen wird, was obenauf liegt — fünf Bildschirme, fünf Lagen, dazu die
+ * Statuszeile, die Wartefläche und die Ergebniskarte (inert, Fokus).
+ *
  * ECHTE HARDWARE lässt sich von hier aus nicht fahren. Die LEITER-LOGIK
  * dagegen vollständig: gestellte `getCapabilities`, gestellte Geräteliste,
  * gestelltes `applyConstraints`. Genau die Rechnung, die entscheidet, was der
@@ -41,14 +48,327 @@ const path = require('path');
 const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/playwright');
 const SEED = require('./_seed.js');
 
-let kaputt = 0;
-let gezaehlt = 0;
+let kaputt = 0, fragen = 0;
 const melde = (frage, ok, wie) => {
-  gezaehlt++;
+  fragen++;
   if (!ok) kaputt++;
   console.log('  ' + (ok ? 'ok  ' : '!!  ') + ' ' + frage + (ok ? '   [' + wie + ']' : ''));
   if (!ok) console.log('         → ' + wie);
 };
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Teil 2 · Die Oberfläche um das Bild (v33.113, Scheibe B)
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// Teil 1 stellt seinen Zustand selbst her (`camSec.style.display = 'flex'`)
+// und hat deshalb nie gesehen, dass der Kamerabereich nach einem ✕ auf `block`
+// fiel: der Bildrahmen schrumpfte von 859 auf 309 px, darunter blieb Schwarz.
+// Eine Vorlage statt der Ware (v33.00). Teil 2 setzt nichts davon. Der Browser
+// bekommt eine Kamera-Attrappe (`--use-fake-device-for-media-stream`), und die
+// App geht ihren echten Weg: getUserMedia samt Tor, tryStartCamera und die
+// echten Schliesser. Gemessen wird, was danach dasteht.
+//
+// Ein render_check-Vergleich wäre hier nicht das Mass (§7.1): die Teile wandern
+// in eine neue Spalte, und ein Vergleich über den DOM-Pfad paart dann falsch.
+// Gefragt wird stattdessen, ob an jedem Punkt eines Knopfes oder einer
+// Textzeile wirklich DIESES Element obenauf liegt. Das geschieht in fünf Lagen
+// auf fünf Bildschirmen, im Hoch- und im Querformat, mit offener Tastatur und
+// mit einem Rand für die Home-Leiste.
+
+const KAMERA_ATTRAPPE = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'];
+const SCHIRME = [[412, 915, 'hochkant'], [320, 640, 'klein'], [412, 560, 'Tastatur offen'], [915, 412, 'quer'], [780, 360, 'quer, niedrig']];
+const EIN_FOTO = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==';
+const KARTE = { name: 'Herbstzeitlose', latin: 'Colchicum autumnale', category: 'wildpflanze', confidence: 78, toxicity: 5, edible: false,
+  warning: 'Tödlich giftig.', alternatives: [{ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 12 }] };
+
+// Im Browser: liegt an jedem Punkt DIESES Element obenauf? Die Hinweise tragen
+// `pointer-events:none`. Für die Messung bekommen sie es zurück, sonst sähe
+// elementFromPoint durch sie hindurch, und ein verdeckter Hinweis wäre „frei“.
+// Den Tipp hält die Messung sichtbar, denn er blendet sich nach fünf Sekunden aus.
+// `nurKarte`: auf der Wartefläche zählen nur deren Teile, denn die Kamera
+// dahinter IST verdeckt, und zwar mit Absicht.
+function werLiegtOben(nurKarte) {
+  var st = document.createElement('style');
+  st.textContent = '#scan-tip,#scan-tip *,#scan-status,#scan-status *,#gs-linsen,#gs-linsen *,.scan-zoom,.scan-zoom *,'
+    + '#gs-multishot-bar,#gs-multishot-bar *{pointer-events:auto!important}'
+    + '#scan-tip{animation:none!important;opacity:1!important}#scan-status{opacity:1!important}';
+  document.head.appendChild(st);
+  var name = function (o) { return !o ? 'nichts' : o.id ? '#' + o.id : (typeof o.className === 'string' && o.className ? '.' + o.className.split(' ')[0] : o.tagName.toLowerCase()); };
+  var sicht = function (el) { if (!el) return false; var r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; };
+  var teile = [];
+  var pruefe = function (el, art, pts) {
+    var frei = 0, von = {};
+    pts.forEach(function (q) {
+      var aussen = q[0] < 0 || q[1] < 0 || q[0] >= innerWidth || q[1] >= innerHeight;
+      var o = aussen ? null : document.elementFromPoint(q[0], q[1]);
+      if (o && (o === el || el.contains(o))) frei++;
+      else { var k = aussen ? 'ausserhalb des Bildschirms' : name(o); von[k] = (von[k] || 0) + 1; }
+    });
+    teile.push({ art: art, was: (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 28), n: pts.length, frei: frei, von: von });
+  };
+  var flaeche = function (el) { var r = el.getBoundingClientRect(), pts = []; for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) pts.push([r.left + r.width * (0.2 + 0.3 * i), r.top + r.height * (0.2 + 0.3 * j)]); return pts; };
+  var zeilen = function (el) {
+    var rng = document.createRange(), pts = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), t;
+    while ((t = tw.nextNode())) {
+      if (!t.textContent.trim()) continue;
+      rng.selectNodeContents(t);
+      var rs = rng.getClientRects();
+      for (var k = 0; k < rs.length; k++) { var q = rs[k]; for (var i = 1; i <= 7; i++) pts.push([q.left + q.width * i / 8, q.top + q.height / 2]); }
+    }
+    return pts;
+  };
+  var knoepfe = nurKarte ? [['#scan-result .gs-scan-abbruch', 'Abbrechen']]
+    : [['.sr-topbar > button', 'oben'], ['.scan-zoom-btn', 'Zoom'], ['#gs-linsen button', 'Objektiv'],
+       ['#gs-multishot-bar button, #gs-multishot-bar [data-msi]', 'gesammelt'], ['.scan-ctrls > button', 'Leiste']];
+  var texte = nurKarte ? [['#schritt-ki .gs-s-erg', 'Sekunden']] : [['#scan-tip', 'Tipp'], ['#scan-status', 'Statuszeile']];
+  knoepfe.forEach(function (z) { [].forEach.call(document.querySelectorAll(z[0]), function (el) { if (sicht(el)) pruefe(el, z[1], flaeche(el)); }); });
+  texte.forEach(function (z) { var el = document.querySelector(z[0]); if (!sicht(el)) return; var pts = zeilen(el); if (pts.length) pruefe(el, z[1], pts); });
+  st.remove();
+  return teile;
+}
+
+// Die fünf Lagen. Jede stellt ihren Zustand selbst her, keine erbt ihn von der vorigen.
+const LAGEN = [
+  ['Grundzustand', (p) => p.evaluate(() => { gsScanStatusShow('<div class="scan-status-inner"><span>🌿</span><span>Art zentrieren — dann den <b style="color:#69f0ae;">grünen Kreis ↓</b> tippen</span></div>', 0); }),
+  ],
+  ['langer Statustext', (p) => p.evaluate(() => { gsScanStatusShow('<div class="scan-status-inner"><span>🌿</span><span>Centre l’espèce dans le cadre, puis touche le <b style="color:#69f0ae;">cercle vert ↓</b> pour lancer l’identification</span></div>', 0); }),
+  ],
+  ['drei Objektive (iPhone)', (p) => p.evaluate(() => { gsKam._setLinsen([{ deviceId: 'a', label: 'Ultraweitwinkel', kurz: 'Weit' }, { deviceId: 'b', label: 'Rück', kurz: 'Haupt' }, { deviceId: 'c', label: 'Tele', kurz: 'Tele' }], 1); gsKam.anzeigen(); }),
+  ],
+  ['zwei gesammelte Fotos', (p) => p.evaluate((px) => { gsKam._setLinsen([], 0); gsKam.anzeigen(); window._gsMultiShots = [{ b64: px, mt: 'image/jpeg', label: 'Blatt' }, { b64: px, mt: 'image/jpeg', label: 'Blüte' }]; gsRenderMultiShotBar(); }, EIN_FOTO),
+  ],
+  // Rand der Home-Leiste, mit Reserve: unten 62 px statt 28 (hochkant), 35 px quer
+  ['Fotos + Rand der Home-Leiste', (p) => p.evaluate(() => { const st = document.createElement('style'); st.id = '__kc_rand'; st.textContent = '.scan-ctrls{padding-bottom:' + (innerWidth > innerHeight ? 35 : 62) + 'px!important}'; document.head.appendChild(st); }),
+  ],
+];
+const lagenAufraeumen = (p) => p.evaluate(() => { const st = document.getElementById('__kc_rand'); if (st) st.remove(); gsKam._setLinsen([], 0); gsKam.anzeigen(); window._gsMultiShots = []; gsRenderMultiShotBar(); });
+
+// Kontrast der Statuszeile mit nacktem Text, wie ihn acht Stellen direkt
+// schreiben. Die Fläche ist halbdurchsichtig und liegt über dem Kamerabild,
+// darum wird sie auf Weiss UND auf Schwarz nachgerechnet. Leer und reiner
+// Leerraum müssen unsichtbar sein; ein Beobachter setzt die Klasse, darum
+// wird erst nach einem Takt gemessen.
+function statuszeileMessen() {
+  return (async () => {
+    var el = document.getElementById('scan-status');
+    var rgb = function (s) { var m = String(s).match(/[\d.]+/g) || [0, 0, 0, 1]; return { r: +m[0], g: +m[1], b: +m[2], a: m[3] === undefined ? 1 : +m[3] }; };
+    var lum = function (c) { var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    var misch = function (fg, bg) { return { r: fg.r * fg.a + bg.r * (1 - fg.a), g: fg.g * fg.a + bg.g * (1 - fg.a), b: fg.b * fg.a + bg.b * (1 - fg.a) }; };
+    var kontrast = function (a, b) { var la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+    var aus = {};
+    var proben = [['klartext', 'Keine Verbindung'], ['leer', ''], ['leerraum', '   ']];
+    for (var i = 0; i < proben.length; i++) {
+      el.classList.remove('fade-out'); el.style.opacity = '1';
+      el.textContent = proben[i][1];
+      await new Promise(function (r) { setTimeout(r, 60); });
+      var cs = getComputedStyle(el), box = el.getBoundingClientRect();
+      var schrift = rgb(cs.color), grund = rgb(cs.backgroundColor);
+      aus[proben[i][0]] = {
+        sichtbar: cs.visibility !== 'hidden' && cs.display !== 'none' && box.width > 0 && box.height > 0,
+        aufWeiss: +kontrast(schrift, misch(grund, { r: 255, g: 255, b: 255 })).toFixed(2),
+        aufSchwarz: +kontrast(schrift, misch(grund, { r: 0, g: 0, b: 0 })).toFixed(2),
+      };
+    }
+    el.style.opacity = '';
+    return aus;
+  })();
+}
+
+// Zustand der Karte und dessen, was hinter ihr liegt
+function karteZustand() {
+  var a = document.activeElement, sr = document.getElementById('scan-result');
+  var cam = document.getElementById('cam-section'), upl = document.getElementById('upload-section');
+  var fokus = !a || a === document.body || a === document.documentElement ? 'nichts'
+    : sr.contains(a) ? (a === sr ? 'Karte' : (a.getAttribute('role') === 'heading' ? 'Artname:' + a.textContent.trim() : 'Karte:' + a.tagName.toLowerCase()))
+    : cam.contains(a) ? 'Kamera:' + (a.id || a.className || a.tagName) : upl.contains(a) ? 'Upload:' + (a.id || a.tagName) : 'anderswo:' + (a.id || a.tagName);
+  return { offen: getComputedStyle(sr).display !== 'none', camInert: cam.hasAttribute('inert'), uplInert: upl.hasAttribute('inert'), fokus: fokus };
+}
+
+async function oberflaeche() {
+  const b = await chromium.launch({ args: KAMERA_ATTRAPPE });
+  const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, permissions: ['camera'] });
+  const p = await ctx.newPage();
+  const fehler = [];
+  p.on('pageerror', e => fehler.push(e.message.split('\n')[0]));
+  await p.route('**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+  await p.addInitScript(SEED);
+  await p.goto('file://' + path.join(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await p.waitForFunction(() => typeof DB !== 'undefined' && Array.isArray(DB) && DB.length > 4000, null, { timeout: 90000 }).catch(() => {});
+  await p.waitForTimeout(2500);
+  // Toasts verdecken die oberen Knöpfe, solange sie stehen. Sie kommen nach der
+  // Uhr und gehören nicht zu dem, was hier gemessen wird (wie in contrast_check).
+  await p.evaluate(() => {
+    document.documentElement.classList.remove('gs-preauth');
+    const st = document.createElement('style'); st.textContent = '.gs-toast,#gs-toast-host{display:none!important}'; document.head.appendChild(st);
+  });
+  const R = { lagen: [], fehler };
+  const bereich = () => p.evaluate(() => {
+    const c = document.getElementById('cam-section'), w = document.querySelector('.scan-wrap');
+    return { display: getComputedStyle(c).display, inline: c.style.display, hoehe: Math.round(w.getBoundingClientRect().height),
+      strom: !!(typeof stream !== 'undefined' && stream && stream.getTracks && stream.getTracks().some(t => t.readyState === 'live')),
+      camInert: c.hasAttribute('inert'), uplInert: document.getElementById('upload-section').hasAttribute('inert') };
+  });
+  const oeffne = async (erg) => { await p.evaluate((e) => { const sr = document.getElementById('scan-result'); sr.style.display = 'block'; showScanResult(e); }, erg || KARTE); await p.waitForTimeout(500); };
+  const klick = (fn) => p.evaluate(fn);
+
+  // ── A · Der Kamerabereich in jedem Zustand (Start · Strom · ✕ · Nächste) ──
+  R.start = await bereich();
+  await p.evaluate(() => switchTab('scanner'));
+  await p.waitForFunction(() => typeof stream !== 'undefined' && stream && stream.getTracks().some(t => t.readyState === 'live'), null, { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(1200);   // Eintritts-Animation (.42 s) und das erste Bild
+  R.strom = await bereich();
+
+  // ── B · Wer liegt über wem — fünf Bildschirme, fünf Lagen ──
+  for (const [w, h, wie] of SCHIRME) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.waitForTimeout(450);
+    const display = await p.evaluate(() => getComputedStyle(document.getElementById('cam-section')).display);
+    for (const [lage, her] of LAGEN) {
+      await her(p);
+      await p.waitForTimeout(160);
+      R.lagen.push({ schirm: w + '×' + h + ' (' + wie + ')', quer: w > h && h <= 560, lage, display, teile: await p.evaluate(werLiegtOben, false) });
+    }
+    // ── D · Das ✕ eines gesammelten Fotos: wie gross ist es SICHTBAR? ──
+    if (w === 412 && h === 915) {
+      R.kreuz = await p.evaluate(() => {
+        const btn = document.querySelector('#gs-multishot-bar [data-msi] button');
+        if (!btn) return null;
+        const vb = btn.closest('[data-msi]'), r = btn.getBoundingClientRect(), v = vb.getBoundingClientRect(), rand = parseFloat(getComputedStyle(vb).borderTopWidth) || 0;
+        // sichtbar ist nur, was im Vorschaubild liegt (overflow:hidden schneidet am Innenrand)
+        const bx = Math.min(r.right, v.right - rand) - Math.max(r.left, v.left + rand);
+        const by = Math.min(r.bottom, v.bottom - rand) - Math.max(r.top, v.top + rand);
+        return { breite: Math.round(Math.max(0, bx) * 10) / 10, hoehe: Math.round(Math.max(0, by) * 10) / 10 };
+      });
+    }
+    await lagenAufraeumen(p);
+  }
+  await p.setViewportSize({ width: 412, height: 915 });
+  await p.waitForTimeout(450);
+
+  // ── C · Die Statuszeile, hell und dunkel ──
+  R.status = { hell: await p.evaluate(statuszeileMessen) };
+  await p.evaluate(() => document.body.classList.add('dark'));
+  R.status.dunkel = await p.evaluate(statuszeileMessen);
+  await p.evaluate(() => document.body.classList.remove('dark'));
+
+  // ── A (weiter) · der Zweig bei laufendem Strom, der früher 'block' setzte ──
+  await p.evaluate(() => initScanner());
+  await p.waitForTimeout(700);
+  R.zweiterAufruf = await bereich();
+
+  // ── F · Die Karte geht auf: wohin der Fokus, was dahinter erreichbar ──
+  await p.evaluate(() => document.getElementById('shutter-btn').focus());
+  await oeffne();
+  R.offen = await p.evaluate(karteZustand);
+  R.bereichOffen = await bereich();
+  const gang = {};
+  for (let i = 0; i < 40; i++) {
+    await p.keyboard.press('Tab');
+    const f = (await p.evaluate(karteZustand)).fokus.split(':')[0];
+    gang[f] = (gang[f] || 0) + 1;
+  }
+  R.tabGang = gang;
+
+  // ── G · Jeder Weg zu: die Kamera ist wieder bedienbar ──
+  // Vor jedem Schliessen steht der Fokus in der Karte, auf dem Artnamen oder der
+  // Karte selbst (Warten, ohne KI). Geht sie zu, soll er nicht im Nichts stehen.
+  R.zu = {};
+  const zu = async (name, schliessen, aufmachen) => {
+    if (aufmachen) await aufmachen(); else await oeffne();
+    await p.evaluate(() => { const h = document.querySelector('#scan-result [role="heading"]') || document.getElementById('scan-result'); try { h.focus(); } catch (_) {} });
+    const vorher = await p.evaluate(karteZustand);
+    await schliessen();
+    await p.waitForTimeout(450);
+    R.zu[name] = { vorher, nachher: await p.evaluate(karteZustand) };
+  };
+  await zu('✕', () => klick(() => document.querySelector('#scan-result .sr2-zurueck-x').click()));
+  R.nachX = await bereich();
+  await zu('Nächste Aufnahme', () => klick(() => [...document.querySelectorAll('#scan-result button')].find(x => /Nächste Aufnahme/.test(x.textContent)).click()));
+  R.naechste = await bereich();
+  await zu('Hauptmenü', async () => { await klick(() => document.querySelector('#scan-result .sr2-zurueck-btn').click()); await p.waitForTimeout(200); await klick(() => { try { closeMainMenu(); } catch (_) {} }); });
+  await zu('Zweites Foto', () => klick(() => { window._gsLastScanB64 = window._gsLastScanB64 || '/9j/'; gsAddPhotoForRescan(); window._gsRescanMode = false; }));
+  await zu('Schlüssel nachgeladen', () => klick(async () => {
+    const a = window._gsRetryLastScan, g = window.gsPullGlobalApiKey;
+    window._gsRetryLastScan = undefined; window.gsPullGlobalApiKey = async () => {};
+    try { await _gsRetryAfterKeyPull(); } finally { window._gsRetryLastScan = a; window.gsPullGlobalApiKey = g; }
+  }));
+  // die Karte „KI gerade nicht erreichbar“ mit ihrem eigenen Schliessen-Knopf
+  await zu('ohne KI · Schliessen', () => klick(() => {
+    const k = [...document.querySelectorAll('#scan-result button')].find(x => /style\.display='none'/.test(x.getAttribute('onclick') || ''));
+    if (!k) throw new Error('kein Schliessen-Knopf auf der Karte ohne KI');
+    k.click();
+  }), async () => {
+    await klick(async () => {
+      const ki = window.gsKiVerfuegbar, pull = window.gsPullGlobalApiKey;
+      window.gsKiVerfuegbar = () => false; window.gsPullGlobalApiKey = async () => {};
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64; c.getContext('2d').fillRect(0, 0, 64, 64);
+      try { await analyzeImage(c.toDataURL('image/jpeg', 0.9).split(',')[1], 'image/jpeg', '', null, { trotzdem: true }); }
+      finally { window.gsKiVerfuegbar = ki; window.gsPullGlobalApiKey = pull; }
+    });
+    await p.waitForTimeout(300);
+  });
+
+  // ── E · Die Wartefläche bei 320×640 und 320×568: Abbrechen und Sekunden frei und bedienbar ──
+  // Der Abbrechen-Knopf klebt unten (sticky). Ist die Wartefläche höher als die Karte, deckt er
+  // die letzten Schritte ab — auf v33.112 bei 320×640 den Sekundenzähler der KI.
+  // Gestellt wie in scan_check AB1: die KI antwortet nie.
+  await p.setViewportSize({ width: 320, height: 640 });
+  await p.waitForTimeout(400);
+  await zu('Abbrechen (Wartefläche)', () => klick(() => gsScanAbbrechen()), async () => {
+    await klick(() => {
+      window.getApiConfig = () => ({ key: 'k' }); window.stopCamera = () => {}; window.initScanner = () => {};
+      window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = () => Promise.resolve(true); window.gsQueueOffline = async () => {};
+      window.callVisionAI = () => new Promise(() => {});
+      const c = document.createElement('canvas'); c.width = 160; c.height = 160; const g = c.getContext('2d'); g.fillStyle = '#4a3b2a'; g.fillRect(0, 0, 160, 160);
+      window.__kcLauf = analyzeImage(c.toDataURL('image/jpeg', 0.9).split(',')[1], 'image/jpeg', '', null, { trotzdem: true });
+    });
+    await p.waitForFunction(() => { const s = document.getElementById('schritt-ki'); return s && s.className === 'laeuft'; }, null, { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(1200);   // der Zähler steht auf mindestens 1 s
+    R.warte = {
+      teile: await p.evaluate(werLiegtOben, true),
+      knopf: await p.evaluate(() => {
+        const k = document.querySelector('#scan-result .gs-scan-abbruch'), z = document.querySelector('#schritt-ki .gs-s-erg');
+        if (!k) return null;
+        k.focus();
+        return { traege: !!k.closest('[inert]'), fokus: document.activeElement === k, zaehler: z ? z.textContent.trim() : null,
+          camInert: document.getElementById('cam-section').hasAttribute('inert') };
+      }),
+    };
+    await p.setViewportSize({ width: 320, height: 568 });
+    await p.waitForTimeout(400);
+    R.warte.teile568 = await p.evaluate(werLiegtOben, true);
+  });
+  await p.setViewportSize({ width: 412, height: 915 });
+  await p.waitForTimeout(400);
+
+  // Tabwechsel hin und zurück: die Karte bleibt offen (wie bisher), also bleibt
+  // die Kamera dahinter inert, bis die Karte zugeht.
+  await oeffne();
+  await p.evaluate(() => switchTab('home'));
+  await p.waitForTimeout(500);
+  await p.evaluate(() => switchTab('scanner'));
+  await p.waitForTimeout(800);
+  R.tabwechsel = await p.evaluate(karteZustand);
+  await klick(() => document.querySelector('#scan-result .sr2-zurueck-x').click());
+  await p.waitForTimeout(450);
+  R.tabwechselZu = await p.evaluate(karteZustand);
+  // schnelles Auf und Zu in EINEM Takt
+  R.schnell = await p.evaluate(async () => {
+    const sr = document.getElementById('scan-result'), cam = document.getElementById('cam-section'), aus = {};
+    const takt = () => new Promise(r => setTimeout(r, 30));
+    sr.style.display = 'block'; sr.style.display = 'none'; await takt(); aus.aufZu = cam.hasAttribute('inert');
+    sr.style.display = 'block'; sr.style.display = 'none'; sr.style.display = 'block'; await takt(); aus.aufZuAuf = cam.hasAttribute('inert');
+    sr.style.display = 'none'; await takt(); aus.zu = cam.hasAttribute('inert');
+    return aus;
+  });
+  // Abmelden zuletzt — es räumt vieles ab
+  await oeffne();
+  await p.evaluate(() => { try { gsOnLogout(); } catch (_) {} });
+  await p.waitForTimeout(500);
+  R.abmelden = await p.evaluate(karteZustand);
+  await b.close();
+  return R;
+}
 
 (async () => {
   console.log('=== kamera_check — stimmt, was der Scanner über seine Kamera behauptet?');
@@ -468,6 +788,99 @@ const melde = (frage, ok, wie) => {
   melde('Die Objektiv-Namen kommen aus der Beschriftung, sonst eine Nummer', namenOk,
     namenOk ? 'Weit · Tele · ohne Beschriftung „Linse 2" · einzelne „Kamera"' : JSON.stringify(n));
 
+
+  // ═══ Teil 2 · die Oberfläche um das Bild (v33.113) ═══
+  console.log('  --- Teil 2 · die Oberfläche um das Bild (Kamera-Attrappe des Browsers, nichts selbst gesetzt)');
+  let R2 = null;
+  try { R2 = await oberflaeche(); }
+  catch (e) { melde('Teil 2 läuft durch', false, 'Ausnahme: ' + e.message.split('\n')[0]); }
+  if (R2) {
+    R2.fehler.forEach(f => fehler.push('Teil 2: ' + f));
+
+    // A · Kamerabereich: flex in jedem Zustand, der Bildrahmen behält seine Höhe
+    const gleichHoch = (x) => x && Math.abs(x.hoehe - R2.strom.hoehe) <= 2;
+    const zustaende = { Start: R2.start, Strom: R2.strom, 'zweiter Aufruf': R2.zweiterAufruf, 'Karte offen': R2.bereichOffen, 'nach ✕': R2.nachX, 'nach „Nächste Aufnahme“': R2.naechste };
+    const nichtFlex = Object.keys(zustaende).filter(k => !zustaende[k] || zustaende[k].display !== 'flex')
+      .concat(R2.lagen.filter(l => l.display !== 'flex').map(l => l.schirm));
+    const bereichOk = R2.strom.strom && R2.strom.hoehe > 600 && !nichtFlex.length && R2.zweiterAufruf.inline === ''
+      && gleichHoch(R2.zweiterAufruf) && gleichHoch(R2.nachX) && gleichHoch(R2.naechste);
+    melde('Der Kamerabereich bleibt ein Flex-Kasten und behält seine Höhe (Start, Strom, zweiter Aufruf, Karte, ✕, Nächste Aufnahme)', bereichOk,
+      bereichOk ? 'flex in allen sechs Zuständen und auf allen Bildschirmen · Bildrahmen ' + R2.strom.hoehe + ' px, nach dem zweiten Aufruf '
+          + R2.zweiterAufruf.hoehe + ', nach ✕ ' + R2.nachX.hoehe + ', nach „Nächste Aufnahme“ ' + R2.naechste.hoehe
+        : !R2.strom.strom ? 'die Kamera-Attrappe lief nicht an — dann misst Teil 2 nicht, was er behauptet'
+        : 'nicht flex: ' + (nichtFlex.join(', ') || '–') + ' · Bildrahmen Strom ' + R2.strom.hoehe + ' px, zweiter Aufruf ' + R2.zweiterAufruf.hoehe
+          + ' (inline „' + R2.zweiterAufruf.inline + '“), nach ✕ ' + R2.nachX.hoehe + ' (' + R2.nachX.display + '), Nächste ' + R2.naechste.hoehe);
+
+    // B · wer liegt über wem
+    const verdeckt = [], fehlt = [];
+    let teile = 0;
+    R2.lagen.forEach(l => {
+      const arten = {};
+      l.teile.forEach(t => {
+        teile++;
+        arten[t.art] = (arten[t.art] || 0) + 1;
+        if (t.frei < t.n) verdeckt.push(l.schirm + ' · ' + l.lage + ': ' + t.art + ' „' + t.was + '“ ' + t.frei + '/' + t.n + ' frei, darüber ' + Object.keys(t.von).join(', '));
+      });
+      // Ein Teil, das gar nicht gemessen wurde, wäre sonst still „frei“. Ausnahme mit Absicht:
+      // quer und niedrig macht der Tipp gesammelten Fotos Platz (eine Zeile mehr in der Spalte).
+      (l.quer && /Fotos/.test(l.lage) ? ['oben', 'Leiste', 'Statuszeile'] : ['oben', 'Leiste', 'Tipp', 'Statuszeile']).forEach(a => { if (!arten[a]) fehlt.push(l.schirm + ' · ' + l.lage + ': ' + a); });
+      if (/Objektive/.test(l.lage) && (arten.Objektiv || 0) < 3) fehlt.push(l.schirm + ' · ' + l.lage + ': nur ' + (arten.Objektiv || 0) + ' Objektive');
+      if (/Fotos/.test(l.lage) && (arten.gesammelt || 0) < 2) fehlt.push(l.schirm + ' · ' + l.lage + ': gesammelte Fotos fehlen');
+    });
+    melde('Kein Knopf und kein Hinweis liegt unter einem anderen (' + SCHIRME.length + ' Bildschirme × ' + LAGEN.length + ' Lagen)', !verdeckt.length && !fehlt.length,
+      !verdeckt.length && !fehlt.length ? R2.lagen.length + ' Lagen, ' + teile + ' Teile, an jedem Punkt obenauf'
+        : (verdeckt.length ? verdeckt.length + ' verdeckt: ' + verdeckt.slice(0, 4).join(' | ') : '') + (fehlt.length ? ' · nicht gemessen: ' + fehlt.slice(0, 3).join(' | ') : ''));
+
+    // C · die Statuszeile
+    const sz = R2.status;
+    const szOk = ['hell', 'dunkel'].every(m => sz[m].klartext.sichtbar && sz[m].klartext.aufWeiss >= 4.5 && sz[m].klartext.aufSchwarz >= 4.5
+      && !sz[m].leer.sichtbar && !sz[m].leerraum.sichtbar);
+    melde('Die Statuszeile ist für jeden Inhalt eine lesbare Pille, leer und reiner Leerraum unsichtbar', szOk,
+      'nackter Text hell ' + sz.hell.klartext.aufSchwarz + ':1 über Schwarz / ' + sz.hell.klartext.aufWeiss + ':1 über Weiss, dunkel '
+        + sz.dunkel.klartext.aufSchwarz + ' / ' + sz.dunkel.klartext.aufWeiss + ' · leer ' + (sz.hell.leer.sichtbar || sz.dunkel.leer.sichtbar ? 'SICHTBAR' : 'unsichtbar')
+        + ' · nur Leerraum ' + (sz.hell.leerraum.sichtbar || sz.dunkel.leerraum.sichtbar ? 'SICHTBAR' : 'unsichtbar'));
+
+    // D · das ✕ eines gesammelten Fotos
+    const kz = R2.kreuz;
+    const kzOk = !!kz && kz.breite >= 23.5 && kz.hoehe >= 23.5;
+    melde('Das ✕ eines gesammelten Fotos ist sichtbar mindestens 24 × 24 px', kzOk, kz ? 'sichtbar ' + kz.breite + ' × ' + kz.hoehe + ' px' : 'kein ✕ gefunden');
+
+    // E · die Wartefläche bei 320 × 640
+    const wt = R2.warte, wk = wt && wt.knopf;
+    const wVerdeckt = wt ? wt.teile.map(t => Object.assign({ wo: '320×640' }, t)).concat((wt.teile568 || []).map(t => Object.assign({ wo: '320×568' }, t))).filter(t => t.frei < t.n) : [];
+    const beide = (art) => wt.teile.some(t => t.art === art) && (wt.teile568 || []).some(t => t.art === art);
+    const wOk = !!wk && beide('Abbrechen') && beide('Sekunden') && !wVerdeckt.length
+      && !wk.traege && wk.fokus && /^\d+\s*s$/.test(wk.zaehler || '');
+    melde('Die Wartefläche bei 320 × 640 und 320 × 568: Abbrechen und Sekundenzähler frei und bedienbar', wOk,
+      wOk ? 'Abbrechen obenauf und fokussierbar, Zähler „' + wk.zaehler + '“ obenauf, auf beiden Bildschirmen'
+        : JSON.stringify({ verdeckt: wVerdeckt.map(t => t.wo + ' ' + t.art + ' ' + t.frei + '/' + t.n + ' unter ' + Object.keys(t.von).join(',')), knopf: wk || null, gemessen: wt ? wt.teile.map(t => t.art) : null }));
+
+    // F · die Ergebniskarte geht auf
+    const o = R2.offen, gang = R2.tabGang;
+    const hinten = (gang.Kamera || 0) + (gang.Upload || 0);
+    const fOk = R2.strom.camInert === false && R2.strom.uplInert === false && o.offen && o.fokus === 'Artname:' + KARTE.name
+      && o.camInert && o.uplInert && hinten === 0 && (gang.Karte || 0) > 0 && !!(wk && wk.camInert);
+    melde('Die Ergebniskarte: der Fokus steht auf dem Artnamen, dahinter ist nichts erreichbar', fOk,
+      'vor der Karte inert: ' + R2.strom.camInert + ' · Fokus nach dem Öffnen: ' + o.fokus + ' · Kamera/Upload inert: ' + o.camInert + '/' + o.uplInert
+        + ' · 40× Tab: ' + Object.keys(gang).map(k => k + ' ' + gang[k]).join(', ') + ' · Wartefläche: Kamera inert ' + (wk ? wk.camInert : '?'));
+
+    // G · jeder Weg zu
+    const zuFehler = [];
+    const fokusZurueck = ['✕', 'Nächste Aufnahme', 'ohne KI · Schliessen', 'Abbrechen (Wartefläche)'];
+    Object.keys(R2.zu).forEach(k => {
+      const z = R2.zu[k];
+      if (!z.vorher.offen || !z.vorher.camInert) zuFehler.push(k + ': vorher nicht offen und inert (' + JSON.stringify(z.vorher) + ')');
+      else if (z.nachher.offen || z.nachher.camInert || z.nachher.uplInert) zuFehler.push(k + ': danach ' + JSON.stringify(z.nachher));
+      else if (fokusZurueck.includes(k) && z.nachher.fokus !== 'Kamera:shutter-btn') zuFehler.push(k + ': Fokus danach ' + z.nachher.fokus);
+    });
+    if (!(R2.tabwechsel.offen && R2.tabwechsel.camInert && !R2.tabwechselZu.offen && !R2.tabwechselZu.camInert)) zuFehler.push('Tabwechsel: ' + JSON.stringify([R2.tabwechsel, R2.tabwechselZu]));
+    if (!(R2.schnell.aufZu === false && R2.schnell.aufZuAuf === true && R2.schnell.zu === false)) zuFehler.push('schnell auf und zu: ' + JSON.stringify(R2.schnell));
+    if (R2.abmelden.offen || R2.abmelden.camInert || R2.abmelden.uplInert) zuFehler.push('Abmelden: ' + JSON.stringify(R2.abmelden));
+    melde('Jeder Weg zu gibt die Kamera wieder frei, der Fokus geht zurück zum Auslöser', !zuFehler.length,
+      !zuFehler.length ? Object.keys(R2.zu).length + ' Schliesser, Tabwechsel hin und zurück, schnelles Auf und Zu, Abmelden — danach nichts inert'
+        : zuFehler.slice(0, 3).join(' | '));
+  }
+
   // ── WIRKUNG: echtes getUserMedia in Chromium (v33.125) ───────────────────
   // Alles oben stellt die Kamera. Hier läuft die ECHTE Kette — Chromium mit
   // drei gefälschten Kameras (`--use-fake-device-for-media-stream`), echte
@@ -476,8 +889,9 @@ const melde = (frage, ok, wie) => {
   // angefragt wird.
   await wirkung();
 
+
   console.log('  ---');
-  console.log('  Fragen geprueft: ' + gezaehlt + ' · davon rot: ' + kaputt);
+  console.log('  Fragen geprueft: ' + fragen + ' · davon rot: ' + kaputt);
   console.log('  JS-Fehler: ' + (fehler.length ? fehler.slice(0, 3).join(' | ') : 'keine'));
   console.log('  Nicht prüfbar von hier: wie breit der Bildwinkel einer ECHTEN');
   console.log('  Kamera ausfällt. Geprüft ist, dass die App ihn nirgends WEGNIMMT');
