@@ -3642,9 +3642,11 @@ window._gsArtenFehlstart = function () {
          Ausblenden ihren Platz (opacity/visibility) — nichts springt. -->
     <div class="scan-unten">
       <div class="scan-unten-oben">
-      <!-- Zoom (schwebende Pille rechts). v33.125: verborgen, bis die Kamera
-           einen steuerbaren Zoom MELDET (gsKam.art() === 'zoom'). Ohne Zoom
-           sind die Objektive die Stufen (Leiste darunter) — nie beides. -->
+      <!-- Zoom (Pille). v33.125: verborgen, bis die Kamera einen steuerbaren
+           Zoom MELDET (gsKam.teile().zoom). Listet das Gerät dazu mehrere
+           Rückkameras, steht die Objektivwahl daneben zuerst als EIN Knopf
+           („Linse 1 · 3 Objektive ›“) — ob der Zoom sie abdeckt, weiss die App
+           nicht. Ohne Zoom steht die Leiste offen. -->
       <div class="scan-zoom" style="display:none;">
         <button onclick="gsZoomIn()" class="scan-zoom-btn" data-zoom="+" aria-label="Reinzoomen">+</button>
         <div id="gs-zoom-label" class="scan-zoom-label" aria-live="polite">1.0×</div>
@@ -21090,27 +21092,33 @@ function gsUpdateGardenBadge() {
 // Auf iOS gibt es die Zoom-Faehigkeit nicht. Dort sind die Linsen selbst die
 // Zoomstufen — dieselben Knoepfe tun dann genau das, und zwar ohne dass
 // irgendwo eine Zahl behauptet wird, die niemand gemessen hat.
+//
+// v33.125 · ZWEI Fragen, jede aus dem, was das Geraet MELDET:
+//   zoom   = die laufende Spur meldet eine Zoom-Spanne        → die Pille (− Wert +)
+//   linsen = das Geraet listet mindestens zwei Rueckkameras   → die Objektiv-Leiste
+// Ob ein gemeldeter Zoom die anderen Objektive abdeckt, sagt keine Schnittstelle — die App nimmt es nicht an.
+// Darum: beides gemeldet → beides erreichbar, die Leiste neben dem Zoom zuerst als EIN zugeklappter Knopf
+// („Linse 1 · 3 Objektive ›“), der sich auf Tipp oder am Zoom-Ende oeffnet. Am Anschlag springt die App NIE
+// auf ein anderes Objektiv (sie weiss nicht, welches weiter oder naeher ist) — die Person waehlt.
+// `stream` schreibt hier niemand: das tut nur _gsKamUebernehmen.
 window.gsKam = (function(){
-  var linsen = [];        // [{deviceId, label, kurz}] — nur Rueckkameras
-  var idx = 0;            // welche Linse gerade laeuft
+  var linsen = [];        // [{deviceId, label, kurz, nr}] — nur Rueckkameras; nr = feste Nummer aus der Geraeteliste
+  var idx = -1;           // welche Linse LAEUFT (aus dem Stream gelesen); -1 = die laufende Kamera steht nicht in der Liste
   var geladen = false;
-  // v33.125: Solange die Faehigkeiten eines frischen Streams noch nicht da sind,
-  // ist „kein Zoom" nicht bekannt — dann wird KEIN Bedienelement gezeigt statt
-  // des falschen. Chrome fuellt `getCapabilities().zoom` erst nach einer
-  // Rueckfrage an die Kamera; auf langsamen Telefonen kam die Anzeige vorher
-  // (500 ms nach dem Start, einmal) und entschied „Linsen-Leiste" — fuer immer.
-  var warten = false;
+  var warten = false;     // die Faehigkeiten des laufenden Streams sind noch nicht festgestellt
   var wartNr = 0;
-  var zuletzt = null;         // die zuletzt FESTGESTELLTE Art — haelt die Leiste beim Linsenwechsel stehen
-  var wechselLaeuft = null;   // laufender Linsenwechsel (Promise) — ein Tipp, EIN Wechsel
+  var leisteStand = false;    // stand die Leiste vor dem Warten? — haelt sie beim Linsenwechsel stehen
+  var offen = false;          // Leiste aufgeklappt
+  var selbst = null;          // { s, id } — der Stream, den linse() selbst geoeffnet hat (falls er keine Kennung nennt)
 
+  function _gen(){ return (typeof _gsKamGen === 'number') ? _gsKamGen : 0; }
   function _track(){
-    try { return (typeof stream !== 'undefined' && stream && stream.getVideoTracks) ? stream.getVideoTracks()[0] : null; }
+    try { return (typeof stream !== 'undefined' && stream && stream.getVideoTracks) ? (stream.getVideoTracks()[0] || null) : null; }
     catch(_){ return null; }
   }
-  // Die Spanne dieser Linse — oder null, wenn das Geraet keinen Zoom meldet.
-  // null ist NICHT dasselbe wie „kein Zoom moeglich": es heisst „nicht
-  // steuerbar", und dann uebernehmen die Linsen die Aufgabe.
+  function _lebt(){ var t = _track(); return !!(t && t.readyState !== 'ended'); }
+  function _slot(){ try { return (typeof _gsKamWechsel !== 'undefined') ? _gsKamWechsel : null; } catch(_){ return null; } }
+  function wechselt(){ var w = _slot(); return !!(w && w.art === 'objektiv' && w.gen === _gen()); }
   function spanne(){
     var t = _track();
     var c = null;
@@ -21125,8 +21133,7 @@ window.gsKam = (function(){
     var sp = spanne();
     return sp ? sp.min : 1;
   }
-  // Kurzname aus der Geraete-Beschriftung. Was sich nicht erkennen laesst,
-  // bekommt eine NUMMER — kein erfundenes „0.5x".
+  // Kurzname aus der Geraete-Beschriftung. Was sich nicht erkennen laesst: eine NUMMER.
   function kurz(label, i, n){
     var l = String(label || '').toLowerCase();
     if (/ultra|ultrawide|ultra-wide|weitwinkel|wide angle|0\.5/.test(l)) return 'Weit';
@@ -21134,52 +21141,79 @@ window.gsKam = (function(){
     if (/haupt|main|back camera$|rueck|rück/.test(l)) return 'Haupt';
     return (n > 1) ? ('Linse ' + (i + 1)) : 'Kamera';
   }
+  // Der Name auf dem Knopf, in der Sprache der App. Die Nummer ist die aus der Geraeteliste und bleibt,
+  // auch wenn ein Eintrag aus der Leiste faellt.
+  function nenne(l, i){
+    var k = l && l.kurz;
+    if (k === 'Weit')  return _gsSatz('Weit');
+    if (k === 'Tele')  return _gsSatz('Tele');
+    if (k === 'Haupt') return _gsSatz('Haupt');
+    return _gsSatz('Linse {1}', (l && l.nr) || (i + 1));
+  }
+  // Front- oder Rueckkamera? Erst die ANGABE des Geraets, dann die Beschriftung; sagt beides nichts, bleibt sie drin.
+  function _vorn(d){
+    try {
+      var c = (d && typeof d.getCapabilities === 'function') ? d.getCapabilities() : null;
+      var f = c && c.facingMode;
+      if (f && f.length) return f.indexOf('user') >= 0 && f.indexOf('environment') < 0;
+    } catch(_){}
+    return /front|user|face|vorder|selfie|avant|frontale|anteriore|frontal|delantera/i.test((d && d.label) || '');
+  }
   async function finden(){
     if (geladen) return linsen;
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return linsen;
       var alle = await navigator.mediaDevices.enumerateDevices();
       var vid = alle.filter(function(d){ return d.kind === 'videoinput'; });
-      // v33.125: Vor der Freigabe sind Beschriftung UND Kennung leer. Wer die
-      // Liste dann schon merkt, behaelt Linsen ohne deviceId — ein Wechsel mit
-      // `exact: ''` scheitert still. Gemerkt wird erst eine Liste mit Kennungen.
       if (!vid.length || vid.some(function(d){ return !d.deviceId; })) return linsen;
-      // Vorderkameras heraus. Wo die Beschriftung nichts sagt, bleibt alles
-      // drin — lieber eine Linse zu viel anbieten als die richtige verschweigen.
-      var hinten = vid.filter(function(d){ return !/front|user|face|vorder|selfie/i.test(d.label || ''); });
+      var hinten = vid.filter(function(d){ return !_vorn(d); });
       linsen = (hinten.length ? hinten : vid).map(function(d, i, arr){
-        return { deviceId: d.deviceId, label: d.label || '', kurz: kurz(d.label, i, arr.length) };
+        return { deviceId: d.deviceId, label: d.label || '', kurz: kurz(d.label, i, arr.length), nr: i + 1 };
       });
       geladen = true;
-      // Aktuelle Linse bestimmen
-      var t = _track();
-      var sid = null; try { sid = t && t.getSettings ? t.getSettings().deviceId : null; } catch(_){}
-      var pos = linsen.findIndex(function(l){ return l.deviceId && l.deviceId === sid; });
-      if (pos >= 0) idx = pos;
     } catch(e){ console.warn('[gsKam] enumerateDevices', e); }
     return linsen;
   }
-  // v33.125: Nach JEDEM neuen Stream (Start, Linse, Front/Rueck) einmal hier
-  // durch. Fragt die Faehigkeiten in Versuchen nach (nicht nach der Uhr — eine
-  // gestellte Uhr steht still, v32.61), bis die Kamera einen Zoom meldet oder
-  // die Versuche aufgebraucht sind. Erst DANN steht fest, welches EINE
-  // Bedienelement gilt.
+  // WELCHE Linse laeuft, sagt der Stream — nie das Gedaechtnis. (Ein einmal gemerkter idx markierte nach
+  // Verlassen und Wiederkommen die falsche Linse, und die liess sich dann nicht waehlen.)
+  function abgleich(){
+    var t = _track(), sid = null;
+    try { sid = (t && t.getSettings) ? t.getSettings().deviceId : null; } catch(_){}
+    if (sid) idx = linsen.findIndex(function(l){ return l.deviceId === sid; });
+    else if (t && selbst && typeof stream !== 'undefined' && selbst.s === stream) idx = linsen.findIndex(function(l){ return l.deviceId === selbst.id; });
+    else idx = -1;
+    return idx;
+  }
+  // Nach JEDEM neuen Stream einmal hier durch. In Versuchen, nicht nach der Uhr (v32.61).
+  // Phase 1: nichts zeigen, bis die Kamera einen Zoom meldet oder die Versuche aufgebraucht sind.
+  // Phase 2: meldet sie ihn erst DANACH, kommt die Pille dazu (die Leiste bleibt, wie sie steht).
   function bereit(versuche, frisch){
     var meine = ++wartNr;
+    if (frisch) { leisteStand = false; offen = false; }
     warten = true;
-    if (frisch) zuletzt = null;
     anzeigen();
-    var rest = (typeof versuche === 'number') ? versuche : 12;   // 12 × 120 ms ≈ 1,5 s
+    var rest = (typeof versuche === 'number') ? versuche : 12;   // 12 × 120 ms
+    var nach = (typeof versuche === 'number') ? 0 : 20;          // 20 × 250 ms
     return new Promise(function(fertig){
       (function nochmal(){
         if (meine !== wartNr) { fertig(false); return; }
         if (spanne() || rest <= 0) {
           finden().then(function(){
             if (meine !== wartNr) { fertig(false); return; }
+            abgleich();
             warten = false;
+            var t = teile();
+            if (t.linsen && !t.zoom) offen = true;   // steht die Leiste allein, bleibt sie offen — auch bei spaetem Zoom
+            leisteStand = t.linsen;
             anzeigen();
-            zuletzt = art();
             fertig(true);
+            if (!t.zoom && nach > 0) (function spaeter(){
+              setTimeout(function(){
+                if (meine !== wartNr || !_lebt()) return;
+                if (spanne()) { anzeigen(); return; }
+                if (--nach > 0) spaeter();
+              }, 250);
+            })();
           });
           return;
         }
@@ -21188,69 +21222,80 @@ window.gsKam = (function(){
       })();
     });
   }
-  // Auf eine andere Linse umschalten. Liefert true nur, wenn wirklich ein
-  // neuer Stream laeuft.
-  //
-  // v33.125 · die Reihenfolge ist die Reparatur. Bis v33.99 oeffnete diese
-  // Funktion die NEUE Kamera, waehrend die alte noch lief, und stoppte die alte
-  // erst danach. Viele Android-Telefone oeffnen nur EINE Rueckkamera zur
-  // selben Zeit: der zweite Aufruf scheitert dort mit „NotReadableError",
-  // der Fehler landete in `console.warn`, und auf dem Bildschirm passierte
-  // NICHTS — die Leiste markierte nicht einmal um. Genau das sieht aus wie
-  // „Linse 4 ist keine andere Brennweite". Jetzt: alte zuerst stoppen, dann
-  // oeffnen; scheitert das Oeffnen, die vorige Linse wieder oeffnen und es
-  // SAGEN.
-  async function linse(neu){
-    if (wechselLaeuft) return wechselLaeuft;   // zweiter Tipp waehrend des Wechsels: kein zweiter Stream
-    wechselLaeuft = (async function(){
+  // Keine laufende Kamera (Scanner zu, Hintergrund, Kamera weg, Fehlerbild): beide Bedienelemente weg.
+  function ruhe(){
+    wartNr++; warten = true; leisteStand = false; offen = false; selbst = null;
+    anzeigen();
+  }
+  function aufklappen(){ offen = true; anzeigen(); }
+  function _status(html, ms){ try { if (typeof gsScanStatusShow === 'function') gsScanStatusShow('<div class="scan-status-inner">' + html + '</div>', ms); } catch(_){} }
+  // Auf ein anderes Objektiv umschalten. true nur, wenn DIESES Objektiv danach laeuft.
+  // Reihenfolge: (fragen) → alte Kamera ZU → neue auf → sonst vorige → sonst Rueckkamera → sonst Fehlerbild.
+  function linse(neu){
+    if (wechselt()) return _slot().p;                                   // zweiter Tipp: derselbe Wechsel
+    if (typeof _gsKamBelegt === 'function' && _gsKamBelegt()) return Promise.resolve(false);   // Start oder Front/Rueck laeuft
+    var gen = _gen();
+    var mein = { gen: gen, art: 'objektiv', ziel: null, p: null };
+    _gsKamWechsel = mein;
+    mein.p = (async function(){
       await finden();
-      if (neu < 0 || neu >= linsen.length || neu === idx) return false;
-      var gen = (typeof _gsKamGen === 'number') ? _gsKamGen : 0;
-      var vorher = idx;
-      _gsKamStreamStoppen();
-      var ns = null;
-      try {
-        ns = await navigator.mediaDevices.getUserMedia({
-          video: Object.assign({ deviceId: { exact: linsen[neu].deviceId } }, _gsKamMasse()),
-          audio: false,
-        });
-      } catch(e){
-        console.warn('[gsKam] Linsenwechsel', e && e.name);
-        ns = null;
+      abgleich();
+      if (_gen() !== gen || window._gsCamFacing === 'user') return false;
+      var ziel = linsen[neu];
+      if (!ziel || neu === idx) return false;
+      // „Kamera immer neu abfragen": ERST fragen, DANN schliessen — ein Nein laesst die Kamera, wie sie ist.
+      if (!(await _gsKamErlaubt()) || _gen() !== gen) return false;
+      var vorher = (idx >= 0 && linsen[idx]) ? linsen[idx] : null;
+      var zielName = nenne(ziel, neu), vorherName = vorher ? nenne(vorher, idx) : '';
+      mein.ziel = ziel.deviceId;
+      offen = true; warten = true; wartNr++;                           // die Leiste bleibt stehen (leisteStand), der Zoom gehoert zur alten Kamera
+      _gsKamStreamStoppen();                                           // erst zu …
+      anzeigen();
+      _status('<span>' + escHtml(_gsSatz('Objektiv wird gewechselt …')) + '</span>', 0);
+      var ns = await _gsKamOeffnen({ deviceId: { exact: ziel.deviceId } }, gen);   // … dann auf
+      var ok = !!ns, vorn = false, offenId = ok ? ziel.deviceId : null;
+      var grund = (!ns && _gsKamFehler && _gsKamFehler.name) || '';
+      // Das Geraet sagt, was laeuft: eine Frontkamera gehoert nicht in diese Leiste (Beschriftung in fremder Sprache).
+      if (ns && _gsKamSeite(ns) === 'user') {
+        try { ns.getTracks().forEach(function(t){ try { t.stop(); } catch(_){} }); } catch(_){}
+        ns = null; ok = false; vorn = true; offenId = null;
+        linsen = linsen.filter(function(l){ return l !== ziel; });
       }
-      var ok = !!ns;
-      if (!ns) {
-        // Die vorige Linse wieder oeffnen — sonst bliebe ein schwarzes Bild.
-        try {
-          ns = await navigator.mediaDevices.getUserMedia({
-            video: Object.assign({ deviceId: { exact: linsen[vorher].deviceId } }, _gsKamMasse()),
-            audio: false,
-          });
-        } catch(_){ ns = null; }
+      if (/Overconstrained|NotFound/.test(grund)) geladen = false;     // die Kennung gibt es nicht (mehr): Liste beim naechsten bereit() neu lesen
+      // Nie ein schwarzes Bild: erst das vorige Objektiv, dann die Rueckkamera des Geraets.
+      if (!ns && _gen() === gen && !_gsKamVerweigert(grund)) {
+        if (vorher) { ns = await _gsKamOeffnen({ deviceId: { exact: vorher.deviceId } }, gen); if (ns) offenId = vorher.deviceId; }
+        if (!ns && _gen() === gen && !_gsKamVerweigert()) ns = await _gsKamOeffnen({ facingMode: { ideal: 'environment' } }, gen);
       }
-      // Wer den Scanner inzwischen verlassen hat, bekommt keine laufende Kamera.
-      if ((typeof _gsKamGen === 'number' ? _gsKamGen : 0) !== gen) {
-        try { if (ns) ns.getTracks().forEach(function(t){ try { t.stop(); } catch(_){} }); } catch(_){}
-        return false;
-      }
-      if (ns) {
-        stream = ns;
-        try { window._gsSharedCameraStream = ns; } catch(_){}
-        idx = ok ? neu : vorher;
-        var v = document.getElementById('video');
-        if (v) { v.srcObject = ns; try { await v.play(); } catch(_){} }
-        try { if (typeof window._gsCheckTorchAvailable === 'function') window._gsCheckTorchAvailable(); } catch(_){}
-      }
-      if (!ok && typeof showProfileToast === 'function') {
-        showProfileToast('Dieses Objektiv lässt sich auf diesem Gerät nicht öffnen.', 'warning');
-      }
+      mein.ziel = null;
+      if (!_gsKamUebernehmen(ns, gen)) return false;                   // ueberholt: eigener Stream zu, nichts angefasst
+      if (!ns) { _gsKamFehlerZeigen(_gsKamFehler, gen); return false; }
+      selbst = { s: ns, id: offenId };
+      abgleich();                                                      // markiert ist SOFORT, was laeuft
+      var v = document.getElementById('video');
+      if (v) { v.srcObject = ns; try { await v.play(); } catch(_){} }
+      if (_gen() !== gen) return false;                                // waehrend play() angehalten
+      try { _gsSrLoadingHide(); } catch(_){}
+      try { if (typeof window._gsCheckTorchAvailable === 'function') window._gsCheckTorchAvailable(); } catch(_){}
       bereit();
+      if (ok) {
+        _status('<span>✓</span> <span>' + escHtml(zielName) + '</span>', 2500);
+      } else {
+        try { if (typeof gsScanStatusHide === 'function') gsScanStatusHide(); } catch(_){}
+        var laeuft = (idx >= 0 && linsen[idx]) ? nenne(linsen[idx], idx) : '';
+        showProfileToast(
+          vorn ? (laeuft ? _gsSatz('{1} ist die Frontkamera und steht nicht mehr bei den Objektiven. {2} läuft wieder.', zielName, laeuft)
+                         : _gsSatz('{1} ist die Frontkamera und steht nicht mehr bei den Objektiven. Die Kamera läuft wieder.', zielName))
+               : (laeuft ? _gsSatz('{1} liess sich nicht öffnen. {2} läuft wieder.', zielName, laeuft)
+                         : _gsSatz('{1} liess sich nicht öffnen. Die Kamera läuft wieder.', zielName)),
+          vorn ? 'info' : 'warning', 6000);
+      }
       return ok;
     })();
-    try { return await wechselLaeuft; }
-    finally { wechselLaeuft = null; }
+    var ende = function(){ if (_slot() === mein) _gsKamWechsel = null; };
+    mein.p.then(ende, ende);
+    return mein.p;
   }
-  // Zoom setzen. Gibt zurueck, was WIRKLICH passiert ist.
   async function setzen(z){
     var sp = spanne();
     var t  = _track();
@@ -21264,65 +21309,60 @@ window.gsKam = (function(){
       return { ok:false, grund:'abgelehnt' };
     }
   }
-  // Ein Schritt in eine Richtung (+1 / -1).
-  //
-  // v33.125: Am Ende der Spanne wird NICHT mehr auf ein anderes Objektiv
-  // gesprungen. Meldet die Kamera einen Zoom (Android), deckt dieser bereits
-  // die Objektive ab, die das Telefon dafuer zusammenschaltet; die weiteren
-  // Kennungen, die Android daneben auflistet, sind oft Hilfskameras ohne Zoom.
-  // Der Sprung dorthin war der Weg in Fernandos Bildschirm: die Pille zeigte
-  // „Linse 4", und daneben erschien eine zweite Bedienung. EINE Aufgabe, EIN
-  // Bedienelement — auch am Anschlag.
+  // Ein Zoom-Schritt der LAUFENDEN Kamera. Am Anschlag springt die App nicht auf ein anderes Objektiv (sie weiss
+  // nicht, welches weiter oder naeher ist). Meldet das Geraet weitere Rueckkameras, klappt sie die Leiste auf
+  // und sagt es — die Person waehlt.
   async function schritt(richtung){
-    await finden();
     var sp = spanne();
-    if (!sp) {
-      // Kein steuerbarer Zoom (iOS): die Linsen SIND die Stufen.
-      var z = await linse(idx + richtung);
-      if (!z && typeof showProfileToast === 'function' && !(idx + richtung >= 0 && idx + richtung < linsen.length)) {
-        showProfileToast(richtung > 0 ? 'Keine stärkere Linse vorhanden.' : 'Keine weitere Linse vorhanden.', 'info');
-      }
-      return z;
-    }
+    if (!sp) return false;                                              // ohne Zoom gibt es die Pille nicht
     var jetzt = wert();
-    var w = Math.max(sp.step, (sp.max - sp.min) / 8);   // spürbarer Schritt
+    var w = Math.max(sp.step, (sp.max - sp.min) / 8);
     var randOben  = jetzt >= sp.max - sp.step / 2;
     var randUnten = jetzt <= sp.min + sp.step / 2;
     if ((richtung > 0 && randOben) || (richtung < 0 && randUnten)) {
-      if (typeof showProfileToast === 'function') {
-        showProfileToast(richtung > 0 ? 'Weiter zoomt diese Kamera nicht.' : 'Weiter geht der Bildwinkel nicht auf.', 'info');
-      }
+      var mehr = teile().linsen;
+      if (mehr) { offen = true; anzeigen(); }
+      showProfileToast(richtung > 0
+        ? (mehr ? _gsSatz('Näher zoomt dieses Objektiv nicht. Dein Gerät meldet weitere Objektive – wähle eines aus.') : _gsSatz('Näher zoomt diese Kamera nicht.'))
+        : (mehr ? _gsSatz('Weiter geht der Bildwinkel mit diesem Objektiv nicht auf. Dein Gerät meldet weitere Objektive – wähle eines aus.') : _gsSatz('Weiter geht der Bildwinkel nicht auf.')), 'info');
       return false;
     }
     var r = await setzen(jetzt + richtung * w);
     return r.ok;
   }
-  // Welches EINE Bedienelement gilt? 'zoom' · 'linsen' · 'keins' · 'warten'
-  function art(){
-    if (spanne()) return 'zoom';
-    // Beim Linsenwechsel bleibt die Leiste stehen, waehrend der neue Stream
-    // seine Faehigkeiten meldet — sonst verschwaende sie unter dem Finger.
-    if (warten) return (zuletzt === 'linsen' && window._gsCamFacing !== 'user') ? 'linsen' : 'warten';
-    // Die Linsen-Liste kennt nur Rueckkameras — vor der Frontkamera waere sie falsch.
-    if (window._gsCamFacing === 'user') return 'keins';
-    return linsen.length >= 2 ? 'linsen' : 'keins';
+  function teile(){
+    var lebt = _lebt();
+    var z = lebt && !!spanne();
+    var hinten = window._gsCamFacing !== 'user';
+    var l = warten ? (hinten && leisteStand && linsen.length >= 2 && (lebt || wechselt()))
+                   : (hinten && linsen.length >= 2 && lebt);
+    return { warten: warten, zoom: z, linsen: l, offen: offen || !z };
   }
-  // Anzeige. Nennt, was tatsaechlich eingestellt IST — nicht, was angefragt war.
+  function art(){
+    var t = teile();
+    if (t.zoom && t.linsen) return 'beides';
+    if (t.zoom) return 'zoom';
+    if (t.linsen) return 'linsen';
+    return t.warten ? 'warten' : 'keins';
+  }
+  // Die Leiste wird nur neu geschrieben, wenn sich ihr Inhalt aendert — und wer mit Tastatur oder Vorleser
+  // darin stand, steht danach wieder darin.
+  function _leisteSetzen(reihe, html){
+    if (reihe._gsHtml === html && reihe.innerHTML) return;
+    var a = null, drin = false;
+    try { a = document.activeElement; drin = !!(a && reihe.contains && reihe.contains(a)); } catch(_){}
+    reihe.innerHTML = html; reihe._gsHtml = html;
+    if (drin) { try { var z = reihe.querySelector('.scan-linse.an') || reihe.querySelector('.scan-linse'); if (z && z.focus) z.focus(); } catch(_){} }
+  }
   function anzeigen(){
     try {
-      var a = art();
+      var t = teile();
       var pille = document.querySelector('#cam-section .scan-zoom');
-      // v33.125: Die Pille ist nur noch der Zoom. Ohne steuerbaren Zoom stand
-      // darin „Linse 4" neben einer Leiste „Linse 1 · 2 · 3 · 4" — zwei
-      // Bedienungen fuer dieselbe Aufgabe.
-      if (pille) pille.style.display = (a === 'zoom') ? '' : 'none';
-      var el = document.getElementById('gs-zoom-label');
-      if (el && a === 'zoom') {
-        // v32.32: der ECHTE Wert des Geraets, nicht auf das Minimum normiert.
-        el.textContent = wert().toFixed(1) + '×';
-      }
-      if (a === 'zoom') {
+      if (pille) pille.style.display = t.zoom ? '' : 'none';
+      if (t.zoom) {
+        var el = document.getElementById('gs-zoom-label');
         var sp = spanne(), jw = wert();
+        if (el) el.textContent = jw.toFixed(1) + '×';                   // der Wert des Geraets (v32.32)
         var plus = pille && pille.querySelector('[data-zoom="+"]');
         var minus = pille && pille.querySelector('[data-zoom="-"]');
         if (plus)  plus.setAttribute('aria-disabled',  String(jw >= sp.max - sp.step / 2));
@@ -21330,26 +21370,36 @@ window.gsKam = (function(){
       }
       var reihe = document.getElementById('gs-linsen');
       if (reihe) {
-        // v32.32: Die Leiste erscheint nur dort, wo sie das TATSAECHLICHE
-        // Bedienelement ist — also wenn das Geraet keinen steuerbaren Zoom
-        // meldet (iOS). Die Regel dahinter: EINE Aufgabe, EIN Bedienelement.
-        if (a !== 'linsen') { reihe.style.display = 'none'; reihe.innerHTML = ''; }
-        else {
+        if (!t.linsen) { reihe.style.display = 'none'; reihe.innerHTML = ''; reihe._gsHtml = ''; }
+        else if (!t.offen) {
           reihe.style.display = '';
-          reihe.innerHTML = linsen.map(function(l, i){
-            return '<button class="scan-linse' + (i === idx ? ' an' : '') + '" onclick="gsKam.linse(' + i + ')" ' +
-                   'aria-pressed="' + (i === idx ? 'true' : 'false') + '" ' +
-                   'aria-label="Objektiv ' + (i + 1) + ': ' + escHtml(l.kurz || '') + '">' + escHtml(l.kurz || ('Linse ' + (i + 1))) + '</button>';
-          }).join('');
+          var zahl = _gsSatz('{1} Objektive', linsen.length);
+          var kopf = (idx >= 0 && linsen[idx]) ? (nenne(linsen[idx], idx) + ' · ' + zahl) : zahl;
+          _leisteSetzen(reihe, '<button class="scan-linse scan-linse-kopf" onclick="gsKam.aufklappen()" aria-expanded="false" ' +
+                            'aria-label="' + escHtml(_gsSatz('Objektiv wählen')) + ': ' + escHtml(kopf) + '">' + escHtml(kopf) + ' ›</button>');
+        } else {
+          var w = wechselt() ? _slot() : null;
+          var zielId = (w && w.ziel) || null;
+          reihe.style.display = '';
+          _leisteSetzen(reihe, linsen.map(function(l, i){
+            var n = nenne(l, i);
+            var an = zielId ? (l.deviceId === zielId) : (i === idx);
+            return '<button class="scan-linse' + (an ? ' an' : '') + '" onclick="gsKam.linse(' + i + ')" ' +
+                   'aria-pressed="' + (an ? 'true' : 'false') + '"' + ((zielId && an) ? ' aria-busy="true"' : '') + ' ' +
+                   'aria-label="' + escHtml(_gsSatz('Objektiv: {1}', n)) + '">' + escHtml(n) + '</button>';
+          }).join(''));
         }
       }
     } catch(_){}
   }
   return { finden: finden, linse: linse, setzen: setzen, schritt: schritt, anzeigen: anzeigen,
-           bereit: bereit, art: art,
+           bereit: bereit, art: art, teile: teile, ruhe: ruhe, aufklappen: aufklappen, abgleich: abgleich, wechselt: wechselt,
            spanne: spanne, wert: wert, kurz: kurz,
            _linsen: function(){ return linsen; }, _idx: function(){ return idx; },
-           _setLinsen: function(l, i){ linsen = l; idx = i || 0; geladen = true; } };
+           // Pruefstand: ein gestellter, FESTGESTELLTER Stand (nicht wartend, Leiste zugeklappt)
+           _setLinsen: function(l, i){ linsen = l; idx = (typeof i === 'number') ? i : 0; geladen = true; wartNr++; warten = false; leisteStand = false; offen = false; },
+           // Pruefstand: alles auf Anfang — die Geraeteliste wird beim naechsten bereit() neu gelesen
+           _zurueck: function(){ linsen = []; idx = -1; geladen = false; wartNr++; warten = false; leisteStand = false; offen = false; selbst = null; } };
 })();
 
 // Die oeffentlichen Namen bleiben — die Knoepfe im Dokument rufen sie.
@@ -36211,39 +36261,44 @@ async function gsCaptureMultiShot(){
 
 // v23.74: Kamera-Wechsel zwischen Front/Rück-Kamera
 window._gsCamFacing = window._gsCamFacing || 'environment';
-async function gsToggleCamera(){
-  try {
-    if (window._gsKamWechselt) return;   // v33.125: ein Tipp, ein Wechsel
-    window._gsKamWechselt = true;
-    var newFacing = (window._gsCamFacing === 'environment') ? 'user' : 'environment';
-    var gen = _gsKamGen;
-    // Alte Tracks stoppen (v33.125: samt Licht-Zustand)
-    _gsKamStreamStoppen();
-    var newStream;
+function gsToggleCamera(){
+  // v33.125: kein eigener Schreiber von `stream` mehr — EIN Oeffner, EIN Uebernehmer, fragen VOR dem Schliessen.
+  if (_gsKamBelegt()) return Promise.resolve(false);   // ein Tipp, ein Wechsel — und keiner neben Start oder Objektivwechsel
+  var gen = _gsKamGen;
+  var mein = { gen: gen, art: 'seite', ziel: null, p: null };
+  _gsKamWechsel = mein;
+  mein.p = (async function(){
     try {
-      newStream = await navigator.mediaDevices.getUserMedia({
-        video: Object.assign({ facingMode: { ideal: newFacing } }, _gsKamMasse())
-      });
-    } catch(e1){
-      newStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: newFacing } });
-    }
-    if (gen !== _gsKamGen) { try { newStream.getTracks().forEach(function(t){ t.stop(); }); } catch(_){} return; }
-    stream = newStream;
-    // v32.29: sonst haelt gsRequestCamera den GESTOPPTEN Stream fest und gibt
-    // ihn beim naechsten Oeffnen zurueck — schwarzes Bild ohne Fehlermeldung.
-    try { window._gsSharedCameraStream = newStream; } catch(_){}
-    window._gsCamFacing = newFacing;
-    var v = document.getElementById('video');
-    if (v) { v.srcObject = stream; try { await v.play(); } catch(_){} }
-    try { if (typeof window._gsCheckTorchAvailable === 'function') window._gsCheckTorchAvailable(); } catch(_){}
-    try { if (window.gsKam) gsKam.bereit(undefined, true); } catch(_){}
-    showProfileToast(newFacing === 'user' ? '🤳 Front-Kamera aktiv' : '📷 Rück-Kamera aktiv', 'info');
-  } catch(e){
-    console.warn('[gsToggleCamera]', e);
-    showProfileToast('⚠️ Kamera-Wechsel fehlgeschlagen', 'error');
-  } finally {
-    window._gsKamWechselt = false;
-  }
+      var alt = (window._gsCamFacing === 'user') ? 'user' : 'environment';
+      var neu = (alt === 'environment') ? 'user' : 'environment';
+      if (!(await _gsKamErlaubt()) || gen !== _gsKamGen) return false;   // erst fragen, dann schliessen
+      _gsKamStreamStoppen();
+      try { if (window.gsKam) gsKam.ruhe(); } catch(_){}
+      var s = await _gsKamOeffnen({ facingMode: { ideal: neu } }, gen);
+      var ok = !!s;
+      // Die andere Seite geht nicht auf: die bisherige wieder oeffnen — nie ein schwarzes Bild.
+      if (!s && gen === _gsKamGen && !_gsKamVerweigert()) s = await _gsKamOeffnen({ facingMode: { ideal: alt } }, gen);
+      if (!_gsKamUebernehmen(s, gen)) return false;
+      if (!s) { _gsKamFehlerZeigen(_gsKamFehler, gen); return false; }
+      // WELCHE Seite laeuft, sagt das Geraet — wo es nichts sagt, gilt die angefragte.
+      var seite = _gsKamSeite(s) || (ok ? neu : alt);
+      window._gsCamFacing = seite;
+      var v = document.getElementById('video');
+      if (v) { v.srcObject = s; try { await v.play(); } catch(_){} }
+      if (gen !== _gsKamGen) return false;
+      try { _gsSrLoadingHide(); } catch(_){}
+      try { if (typeof window._gsCheckTorchAvailable === 'function') window._gsCheckTorchAvailable(); } catch(_){}
+      try { if (window.gsKam) gsKam.bereit(undefined, true); } catch(_){}
+      var gewechselt = ok && seite === neu;
+      showProfileToast(!ok ? _gsSatz('Die andere Kamera liess sich nicht öffnen. Die bisherige läuft wieder.')
+        : !gewechselt ? _gsSatz('Dein Gerät hat keine andere Kamera geöffnet. Die bisherige läuft weiter.')
+        : (seite === 'user' ? _gsSatz('🤳 Front-Kamera aktiv') : _gsSatz('📷 Rück-Kamera aktiv')), gewechselt ? 'info' : 'warning');
+      return gewechselt;
+    } catch(e){ console.warn('[gsToggleCamera]', e); return false; }
+  })();
+  var ende = function(){ if (_gsKamWechsel === mein) _gsKamWechsel = null; };
+  mein.p.then(ende, ende);
+  return mein.p;
 }
 
 // Multi-Shot Queue: User kann bis zu 3 Fotos sammeln (whole plant / leaf / flower)
