@@ -2640,7 +2640,7 @@ window._gsArtenFehlstart = function () {
     var s = document.createElement('script');
     // Cache umgehen: eine ANDERE Adresse, sonst liefert derselbe kaputte
     // Cache-Eintrag noch einmal dasselbe.
-    s.src = 'data/plants.v1.js?v=14&r=' + Date.now();
+    s.src = 'data/plants.v1.js?v=15&r=' + Date.now();
     s.onerror = window._gsArtenFehlstart;
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
@@ -2657,7 +2657,7 @@ window._gsArtenFehlstart = function () {
   }
 };
 </script>
-  <script src="data/plants.v1.js?v=14" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
+  <script src="data/plants.v1.js?v=15" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════
 // v31.89 — EIN WIDERSPRUCH AUF DERSELBEN KARTE
@@ -83769,6 +83769,16 @@ window.GS_RELEASES = [
       ]
   },
   {
+    v: 'v33.121', date: '22.12.2026',
+      headline: 'Eibe: kein Text nennt mehr einen Teil ungiftig — und 43 falsche Verwechslungs-Hinweise der Reihe P008–P050 sind weg',
+      summary: 'Giftlinie (A-06, A-06b): Vier Eiben-Einträge (T017, T088, T118, BA040) sagten, der rote Samenmantel sei ungiftig oder essbar; jetzt steht dort bei allen „nicht probieren, alle Teile tödlich giftig“, die Stufe bleibt 5. In P008–P050 trug fast jeder Eintrag das Verwechslungs-Feld einer anderen Art (Herbstzeitlose „Anderer Giersch“, Maiglöckchen „Anderes Vergissmeinnicht“). Die falschen Texte sind entfernt, die App zeigt dann ihren allgemeinen Hinweis; Maiglöckchen und Herbstzeitlose nennen den Bärlauch, der Gelbe Enzian den Weissen Germer. Keine Giftstufe geändert, `_gsArtAnzeige` für alle 4552 Einträge gleich ausser den vier Eibe-Sätzen. Nicht von einer Fachperson geprüft.',
+      user_summary: 'Bei der Eibe steht jetzt überall: nicht probieren, alle Teile sind tödlich giftig, auch die roten Früchte. Und bei vielen Pflanzen (z. B. Herbstzeitlose, Maiglöckchen, Gelber Enzian) steht unter „Verwechslungsgefahr“ nicht mehr die falsche Art.',
+      user_items: [
+        {emoji:'☠️', bold:'Eibe:', text:' kein Eintrag nennt mehr den roten Samenmantel ungiftig. Alle Teile sind tödlich giftig, auch die roten Früchte — nicht probieren.'},
+        {emoji:'⚠️', bold:'Verwechslungsgefahr:', text:' bei den Pflanzen P008 bis P050 stand die Verwechslungsart eines anderen Eintrags. Die falschen Hinweise sind weg; bei Herbstzeitlose und Maiglöckchen steht der Bärlauch, beim Gelben Enzian der Weisse Germer.'},
+      ],
+    },
+  {
     v: 'v33.120', date: '22.12.2026',
       headline: 'Kalender und Gartenrezepte erkennen ein giftiges Latein auch im Sortenfeld — keine Ernte-Schätzung, keine Rezepte',
       summary: 'Giftlinie (Brett 865e4e4c): Die Übernahme eines KI-Plans legt das Latein der KI in variety ab. _gsPflanzeArt liest dort ein Binomen der Artenliste, aber nur als Einschränkung: zu gift oder widerspruch, nie eine Art, wo vorher keine war, und nie weg von gift (gezählt über die Liste: 4552 Einträge mit eigenem Latein, 41 Kulturen × 3353 Binomen — keine Antwort in die andere Richtung). Der Kalender (R3) schätzt keine Ernte für eine Pflanzung, deren Art die App als giftig kennt (_gsPflanzeGiftig), und ohne Artenliste keine — das sagt er dann mit Grund. „Mir fällt auf“ liest nur noch den Kalender. _gsPflanzeGiftig liest jedes Latein-Feld und auch beim Pilz den Namen. _gsNamensArten liest über einen Namens-Index statt je Pflanze über die ganze Liste (gleiche Antwort für 7066 Namen; Jahr im Kalender 15 ms wie vorher statt 55). Ein Datum am Satzende trägt einen Punkt (Befund ae52f7ce, 7 Vorlagen).',
@@ -83989,17 +83999,6 @@ window.GS_RELEASES = [
         {emoji:'📖', bold:'Wikipedia genau:', text:' Der Kurztext steht nur, wenn der Artikel genau diesen lateinischen Namen trägt, mit Quelle und Link zur Lizenz. Er gilt der Art, die die KI nannte, nicht sicher deinem Fund, und so steht es auch da.'},
         {emoji:'🔢', bold:'Gattung richtig gezählt:', text:' Einträge wie „Narcissus sp.“ zählen im Satz zur Gattung nicht mehr als Art; ist ein solcher Eintrag als giftig geführt, steht das dabei.'},
         {emoji:'🔍', bold:'Suche ohne Abbruch:', text:' Mit eigenen Arten brach „Weitere laden“ in der Suche alle zwei Minuten ab. Das ist behoben.'},
-      ]
-  },
-  {
-    v: 'v33.102', date: '08.12.2026',
-      headline: 'Aufgeräumte Namen in der Artenliste — 43 Pflanzen heissen jetzt ohne Klammerzusatz',
-      summary: 'Arten-Daten Bereinigung. 43 der seit dem 02.12.2026 neu aufgenommenen Pflanzen standen mit dem lateinischen Namen oder dem Zusatz „Gartenhybriden“ in Klammern hinter dem deutschen Namen („Zimmeraralie (Fatsia)“); jetzt heissen sie nur noch „Zimmeraralie“, der lateinische Name steht weiter in seinem eigenen Feld und ist suchbar. Bei 172 neuen Pflanzen ist ausserdem die Giess-Zahl entfernt, weil sie nirgends belegt war. Keine Giftangabe, keine Pflanze und keine Nummer hat sich geändert.',
-      user_summary: '43 Pflanzennamen ohne Klammerzusatz; ungeprüfte Giess-Zahlen entfernt.',
-      user_items: [
-        {emoji:'🏷️', bold:'Klarere Namen:', text:' „Zimmeraralie (Fatsia)“ heisst jetzt „Zimmeraralie“; den lateinischen Namen findest du weiter in der Artenansicht und in der Suche.'},
-        {emoji:'💧', bold:'Keine erfundenen Giess-Zahlen:', text:' bei 172 neuen Pflanzen stand ein Giessabstand ohne Beleg; er ist entfernt, die Pflegehinweise bleiben.'},
-        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, Giftangaben sind unverändert, deine Favoriten und Sammlungen bleiben.'},
       ]
   },
 ];

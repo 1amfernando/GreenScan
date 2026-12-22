@@ -19,7 +19,7 @@ Sicherheitslinie; kurz berichten; andere Sitzungen nur anschreiben, wenn sie etw
 
 ```
 git fetch origin main && git status         # bist du auf dem aktuellen Stand?
-sed -n '1,40p' STATUS.md                     # was ist gerade in Arbeit?
+ls docs/status/2* | tail -5                  # die neuesten Routine-Eintraege, je eine Datei (aeltere: STATUS.md §0)
 node scripts/austausch.mjs holen             # was haben ANDERE Sitzungen gefunden, gefragt, vorgeschlagen — und wer arbeitet parallel?
 node scripts/austausch.mjs wer gsFoo         # wer aendert diese Funktion (Datei, Ordner) gerade — mit der Adresse seiner Sitzung
 ```
@@ -30,7 +30,7 @@ vergibt, eine andere Sitzung fragen oder ihr antworten tust du von selbst; Ferna
 was in `docs/AGENTEN-NETZ.md` §4 steht. Was du findest und nicht selbst behebst,
 was du nicht messen konntest und was dir einfaellt, gehoert aufs Brett
 (`node scripts/austausch.mjs hilfe`, Regeln: `docs/austausch/README.md`) —
-und der STATUS-Eintrag am Ende traegt zwei feste Zeilen: `**Offen:**` (mit
+und dein Eintrag am Ende (`docs/status/`) traegt zwei feste Zeilen: `**Offen:**` (mit
 `brett:<id>` oder „nichts") und `**Nicht geprüft:**`. `holen` zeigt zuerst DICH
 BETREFFEND (fremder Halt auf deinen Dateien, Veto gegen deinen Eintrag, Antworten und
 Lieferungen auf deine Fragen, GLEICHE STELLE — ein anderer Branch aendert dieselbe Funktion, mit der
@@ -146,8 +146,10 @@ Inline hoechstens 20 Eintraege — der aelteste wandert an den ANFANG von
 
 ## 8 · Doku
 
-- `STATUS.md`: Routine-Eintrag oben (`### <Datum> (<kuerzel>) - vXX.YY: <Satz>`)
-  UND die Stand-Zeile in §1 (`**Version**: \`vXX.YY\``). Beides.
+- Dein Routine-Eintrag ist eine eigene Datei: `docs/status/<Datum>-<kuerzel>.md`
+  (`### <Datum> (<kuerzel>) - vXX.YY: <Satz>`; Form und Grund: `docs/status/README.md`), nicht mehr oben
+  in `STATUS.md` — dort kollidierte jede Sitzung mit jeder. UND die Stand-Zeile in `STATUS.md` §1
+  (`**Version**: \`vXX.YY\``). Beides.
 - `CLAUDE.md` §7.1: die Regel, die du gelernt hast — als Kasten, mit Version.
 - Diese `docs/memory/`-Dateien, wenn sich eine Regel oder ein Eigner aendert.
 - Ein Befund ist ein Protokoll: alte Messungen werden nicht auf den heutigen

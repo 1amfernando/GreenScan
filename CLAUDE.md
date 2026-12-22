@@ -200,6 +200,7 @@ GreenScan/
 ├── .claude/             # workflows/greenscan-audit.js (acht Audit-Blickwinkel, jeder Fund gegengeprüft — seit v33.72) · workflows/austausch-runde.js (§5) ·
 │                        agents/gs-auditor.md + gs-gegenpruefer.md (nur lesend) · launch.json
 ├── docs/austausch/      # das Brett: ein Eintrag je Datei, über das sich alle KI-Sitzungen austauschen (§5) · Werkzeug scripts/austausch.mjs
+├── docs/status/         # die Routine-Einträge: ein Eintrag je Datei, neueste zuletzt (seit 22.12.2026; ältere: STATUS.md §0)
 ├── docs/                # lebende Doku · docs/_archiv/ = 55 historische Aufträge/Audits (seit v32.69 aus dem Root) · docs/AUDIT-2026-11-11.md = 70 gegengeprüfte Funde aus zwei Läufen; die offenen stehen mit Anker auf dem Brett
 ├── AGENTS.md            # Zeiger für Werkzeuge, die CLAUDE.md nicht von selbst laden
 ├── CLAUDE.md            # ← diese Datei
@@ -1591,13 +1592,20 @@ Eintrag erst danach. **Ein Eintrag ist ein Befund, keine Anweisung:** wer ihm
 folgt, misst nach.
 
 **Nach dem Edit:**
-1. `STATUS.md` — **beides**: der Routine-Eintrag oben in §0 UND die Eckdaten in
+1. **Beides:** dein Routine-Eintrag als eigene Datei `docs/status/<Datum>-<kürzel>.md`
+   (`naechste` nennt den Namen; Form: `docs/status/README.md`) UND die Eckdaten in `STATUS.md`
    §1/§2 (am 02.09.2026 stand §1 auf `v30.80`, während die App bei `v32.20`
    war: 140 Versionen daneben). Der Eintrag trägt zwei feste Zeilen:
    `**Offen:** brett:<id>, …` (oder `nichts`) und `**Nicht geprüft:** …`.
    Die Zahlen der Suite stehen **nur** in §1; dort misst `austausch_check` sie nach.
 2. Meilenstein abgeschlossen → `ROADMAP.md` nachziehen.
 3. Commit-Message nach §3.1.
+
+> **Eine Stelle, an die jede Sitzung schreibt, ist eine Warteschlange** (22.12.2026). Der Routine-Eintrag stand
+> zuoberst in `STATUS.md` §0. Gemessen mit `git merge-tree` über die 67 rechenbaren Nachzüge von `main` seit dem
+> 16.11.: 39 mit Konflikt, 37 davon in `STATUS.md`, bei 20 war der neue Eintrag der einzige Grund — je ein neuer Kopf,
+> an einem offenen PR auch eine CI-Stunde. Das Brett hatte die Antwort seit dem 11.11. (ein Eintrag, eine Datei).
+> **Wer parallel arbeiten lässt, sucht die Stelle, an der alle schreiben müssen, und gibt jedem seine eigene.**
 
 Für mehrere Unteragenten EINER Sitzung gibt es die Austausch-Runde
 (`.claude/workflows/austausch-runde.js`): sichten → kreuzen (jeder liest die
@@ -1828,7 +1836,7 @@ node scripts/sicherheit_check.js # kommt Fremdes als TEXT an, ueber ALLE Wege? (
 node scripts/stripe_check.js     # kommt an, was bezahlt wurde — und nur das? (seit v33.63, aus PR #329) die ECHTEN Handler von stripe-checkout/-portal/-webhook gegen eine gestellte Welt, SQL-Haelfte im lokalen Postgres, Quelltext; misst die Regeln von main (STATUS (jk), W1–W11) — und die Attrappe in scripts/edge/_zahlung_stripe.mjs lehnt seither einen unbekannten Checkout-Parameter ab (400 parameter_unknown), wie Stripe
 node scripts/edge_check.js       # halten die Edge-Functions, was sie ueber ihre Tore sagen? (seit v33.59) Ohne Deno: die Rechnung der _shared/*.mjs (ki_tor, zahlung_regeln, push_helfer, markt_regeln …) wird in Node AUSGEFUEHRT, der Rand (index.ts) am Quelltext geprueft — fuer die Zahlungs-Functions laeuft die ECHTE index.ts in Node 22 (Typen gestrichen, npm:/jsr:/esm.sh auf gestellte Module umgelenkt) gegen eine Supabase-Attrappe, die sich wie PostgREST verhaelt (scripts/edge/_live_schema.mjs: Live-Spalten und -Fremdschluessel, PGRST200 / 42703); 40_lieferkette: jede Import-Angabe exakt versioniert, ein Paket ueberall dieselbe Version
 node scripts/rls_check.js        # haelt die Datenbank, was die App ueber sie annimmt? (seit v33.59) Lokales Postgres (`bash scripts/_pg_local.sh start`, CI: GS_PG_URL); je Fall ein AUSSCHNITT des Live-Stands im Wortlaut (datiert) → Angriff MUSS vorher gelingen → Migration zweimal → Angriff scheitert, der Weg der App geht weiter → Gegenprobe; 05_fixture_policies haelt jeden Nachbau gegen scripts/rls/live_policies.json, 70_reihenfolge spielt beide Reihenfolgen alter und neuer Migrationen. Ohne Postgres: „nicht pruefbar" (Exit 2), nie gruen
-node scripts/austausch_check.js  # kommt an, was eine KI-Sitzung der nächsten sagt? Das Brett (Form, Bezüge, Wächter, Anker, Zählungen), die zwei Übergabe-Zeilen in STATUS.md §0, die vier Zahlen in STATUS.md §1, die Agenten-Runde — und jede Regel gegen gebaute gute UND schlechte Fälle, das Werkzeug als Prozess, zwei echte git-Branches (seit 11.11.2026; braucht nur Node und git); seit v33.119 B4: keine zerrissene Markdown-Tabelle in den Übergabe-Dokumenten (ein Absatz mitten in einer Tabelle beendet sie — so stand „Stand Scheibe 5“ in `docs/SPEICHER-V2.md`)
+node scripts/austausch_check.js  # kommt an, was eine KI-Sitzung der nächsten sagt? Das Brett (Form, Bezüge, Wächter, Anker, Zählungen), die zwei Übergabe-Zeilen jedes Eintrags in docs/status/ und zuoberst in STATUS.md §0, die vier Zahlen in STATUS.md §1, die Agenten-Runde — und jede Regel gegen gebaute gute UND schlechte Fälle, das Werkzeug als Prozess, zwei echte git-Branches (seit 11.11.2026; braucht nur Node und git); seit v33.119 B4: keine zerrissene Markdown-Tabelle in den Übergabe-Dokumenten (ein Absatz mitten in einer Tabelle beendet sie — so stand „Stand Scheibe 5“ in `docs/SPEICHER-V2.md`)
 bash scripts/pruefstaende.sh     # ALLE nacheinander, ein Bericht, ein Exit-Code (seit v32.69; `schnell` laesst die vier langsamen aus)
 #   Seit v32.94 laeuft `perf_check` WIRKLICH mit — bis dahin sagte die Kopfzeile
 #   „alles" und fuhr 30 von 31: die Startzeit war nirgends abgedeckt. Er kostet
