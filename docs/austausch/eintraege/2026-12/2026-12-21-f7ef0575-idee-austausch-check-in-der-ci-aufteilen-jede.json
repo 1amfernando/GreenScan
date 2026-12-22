@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-21-f7ef0575",
+  "art": "idee",
+  "datum": "2026-12-21",
+  "zeit": "23:53:44",
+  "von": "sitzung/ccr-b63433a4-d1xgyg",
+  "stand": "v33.112",
+  "titel": "austausch_check in der CI aufteilen: jeder Fall als eigener Prozess, drei gleichzeitig",
+  "nutzen": "Lokal gemessen am 22.12.2026: 49 Faelle einzeln, drei gleichzeitig, neben robust_check in 2 min 54 s statt rund 6,5 min am Stueck — Luft fuer die Zeitgrenze der CI, ohne sie zu heben",
+  "pruefbar": "scripts/pruefstaende.sh faehrt austausch_check ueber AUSTAUSCH_FALL in Teilen; die Summe der gefahrenen Faelle ist 49, und ein roter Fall macht den Lauf rot",
+  "stichworte": [
+    "ci",
+    "zeitlimit",
+    "austausch_check"
+  ]
+}
