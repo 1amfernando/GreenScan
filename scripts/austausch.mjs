@@ -686,6 +686,13 @@ function markenBlock(m, ausfuehrlich) {
   // Ein Kuerzel, das sich nicht bestimmen laesst, heisst so — mit Grund, nie „(null)" (Gegenpruefung 5, Skeptiker).
   aus('\nVERGEBEN auf frischen Branches, noch nicht auf main (' + m.basis.version + (m.basis.kuerzel ? ', (' + m.basis.kuerzel + ')' : ', kein STATUS-Kuerzel') + '): ' + (vs || 'keine Version') + '   ·   Kuerzel: ' + (ks || 'keines'));
   aus('  → naechste freie Version: ' + m.naechsteVersion + '   ·   naechstes freies STATUS-Kuerzel: ' + kuerzelText(m) + '   (wer zuerst auf main kommt, behaelt seine; die anderen nummerieren um)');
+  if (m.reihe) {
+    const n = m.reihe.nummern, wer = m.reihe.sitzung ? knapp(m.reihe.sitzung, 80) : 'seine Sitzung nennt er nicht — am Brett: neu frage --an koordinator';
+    aus('  → Nummern vergibt der KOORDINATOR: ' + wer + '   (' + A.REIHE_DATEI + ' auf ' + nameSicher(m.reihe.ref, 120) + ') — vor dem Bump fragen: Platz und Nummer');
+    if (n.length) aus('     schon versprochen, oben uebersprungen: ' + n.map(x => x.wert + (x.text ? ' „' + knapp(x.text, 60) + '"' : '')).join(' · '));
+    const mein = m.hier.version && !m.hier.versionGeerbt && n.find(x => x.wert === m.hier.version);
+    if (mein) aus('  !! Dein Arbeitsbaum traegt ' + mein.wert + ' — in seiner Reihe steht sie fuer „' + knapp(mein.text || '?', 80) + '". Bist das nicht du, frag ihn vor dem naechsten Push.');
+  }
   if (ausfuehrlich) aus('  → dein Eintrag dazu ist eine eigene Datei: ' + A.STATUS_ORDNER + '/' + new Date().toISOString().slice(0, 10) + '-' + (m.naechstesKuerzel || '<kuerzel>') + '.md   (nicht mehr oben in STATUS.md §0 — ' + A.STATUS_ORDNER + '/README.md)');
   for (const x of m.versionen) if (x.linien.length > 1) aus('  !! ' + x.wert + ' ist auf ' + x.linien.length + ' Linien zugleich vergeben: ' + x.linien.map(l => l.refs.map(kurzRef).join(', ')).join('  |  '));
   for (const x of m.kuerzel) if (x.linien.length > 1) aus('  !! (' + x.wert + ') ist auf ' + x.linien.length + ' Linien zugleich vergeben: ' + x.linien.map(l => l.refs.map(kurzRef).join(', ')).join('  |  '));
@@ -1023,6 +1030,11 @@ function bezuege(b) {
     return { art: x.slice(0, i).trim(), id: finde(b, x.slice(i + 1)).id };
   }));
 }
+// Der eine Befehl, der einen Eintrag fuer andere sichtbar macht — mit der Marke, die Cloudflare den Bau erspart (A.OHNE_BAU).
+function sichtbarErst(nachricht) {
+  return '\nNoch NICHT sichtbar fuer andere. Erst nach:  git add ' + A.ORDNER + ' && git commit -m "' + A.OHNE_BAU + ' ' + nachricht + '" && git push -u origin HEAD'
+    + '\n(' + A.OHNE_BAU + ' vorn: ein Eintrag aendert nichts an der App, Cloudflare muss dafuer nicht bauen. Weg damit, sobald derselbe Push die App aendert.)';
+}
 function schreiben(e, vonVorab) {
   if (!e.stand) { const v = laufendeVersion(); if (v) e.stand = v; }
   const absicht = e.art === 'lage' || e.art === 'halt', von = absicht ? (vonVorab || vonFuerAbsicht(e.art)) : ich();
@@ -1048,7 +1060,7 @@ function schreiben(e, vonVorab) {
   }
   // Kritisch oder an Fernando: er liest STATUS §2 — sonst wird der Pruefstand (A5/A7) rot, und das erst in der CI.
   if (e.dringlichkeit === 'kritisch' || e.an === 'fernando') aus('\nKRITISCH bzw. an Fernando: diese Zeile gehoert in STATUS.md §2 (oder docs/FUER-FERNANDO.md), sonst wird austausch_check ' + (e.an === 'fernando' ? 'A5' : 'A7') + ' rot:\n  brett:' + g.id + ' — ' + knapp(g.titel, 120));
-  aus('\nNoch NICHT sichtbar fuer andere. Erst nach:  git add ' + A.ORDNER + ' && git commit -m "Austausch: ' + g.art + ' ' + g.id + '" && git push -u origin HEAD');
+  aus(sichtbarErst('Austausch: ' + g.art + ' ' + g.id));
 }
 function neu() {
   const art = o._[0];
@@ -1118,7 +1130,7 @@ function einspielen() {
   r.auswaerts.forEach(m => aus('Bezug ueber die Branch-Grenze: ' + m.id + ' liegt nur auf ' + nameSicher(m.quelle) + ' (der Bezug nennt den Branch)'));
   const krit = r.geschrieben.filter(g => { const x = Array.isArray(roh) ? roh[r.geschrieben.indexOf(g)] : null; return x && (x.dringlichkeit === 'kritisch' || x.an === 'fernando'); });
   if (krit.length) { aus('\nKRITISCH bzw. an Fernando — diese Zeilen gehoeren in STATUS.md §2 (sonst wird austausch_check A5/A7 rot):'); krit.forEach(g => aus('  brett:' + g.id + ' — ' + knapp(g.titel, 120))); }
-  aus('\nNoch NICHT sichtbar fuer andere. Erst nach:  git add ' + A.ORDNER + ' && git commit && git push -u origin HEAD');
+  aus(sichtbarErst('Austausch: ' + r.geschrieben.length + ' Eintraege'));
 }
 function erntenBefehl() {
   const r = A.ernten(WURZEL);

@@ -686,7 +686,8 @@ const FAELLE = [
       const stamm = (w) => String(w || '').toLowerCase().replace(/[^a-zäöüß]/g, '').slice(0, 5);
       const pReihe = DB.filter(x => /^P0(0[89]|[1-4]\d|50)$/.test(x.id));
       if (pReihe.length < 40) f.push('P-Reihe: nur ' + pReihe.length + ' Eintraege gefunden — der Fall misst nichts');
-      pReihe.forEach(x => { const la = String(x.lookalike || ''); if (!la) return; const ctx = [x.name, x.lat, x.fam, x.desc, x.warning].join(' ').toLowerCase(); const woerter = la.split(/[^A-Za-zÄÖÜäöüß-]+/).filter(w => w.length > 4 && !/^ander/i.test(w)); if (!woerter.some(w => ctx.includes(stamm(w)))) f.push(x.id + ' ' + x.name + ' nennt als Verwechslung „' + la + '“, das im Eintrag nirgends vorkommt'); });
+      const SPERRE_BLEIBT = { P016: 'Huflattich (Pyrrolizidinalkaloide): der alte Text enthält „GIFTIG“ und hält die Sperre in _gsVerwechslungsArt', P037: 'Breitwegerich: der alte Text hält die Sperre in _gsVerwechslungsArt', P039: 'Frühlings-Enzian: der alte Text enthält „GIFTIG“ und hält die Sperre in _gsVerwechslungsArt' };   // falsche Art, aber bewusst stehengelassen, bis A-02 eine belegte Art nennt
+      pReihe.forEach(x => { const la = String(x.lookalike || ''); if (!la || SPERRE_BLEIBT[x.id]) return; const ctx = [x.name, x.lat, x.fam, x.desc, x.warning].join(' ').toLowerCase(); const woerter = la.split(/[^A-Za-zÄÖÜäöüß-]+/).filter(w => w.length > 4 && !/^ander/i.test(w)); const binom = (v) => String(v || '').toLowerCase().split(/\s+/).slice(0, 2).join(' '); const belegt = DB.some(y => y.id !== x.id && binom(y.lat) === binom(x.lat) && y.lookalike === x.lookalike); if (!belegt && !woerter.some(w => ctx.includes(stamm(w)))) f.push(x.id + ' ' + x.name + ' nennt als Verwechslung „' + la + '“ — weder im Eintrag noch bei einem anderen Eintrag derselben Art'); });
       const bei = (id, wort) => { const x = DB.find(y => y.id === id); return x && new RegExp(wort, 'i').test(x.lookalike || ''); };
       [['P001', 'Maigl'], ['P001', 'Herbstzeitlose'], ['P030', 'Bärlauch'], ['P031', 'Bärlauch']].forEach(([id, w]) => { if (!bei(id, w)) f.push(id + ': lookalike nennt „' + w + '“ nicht'); });
       if (f.length) return { ok: false, warum: f.join(' · ') };
@@ -710,7 +711,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', 'f2f0178124bcbf7f', 'data/plants.v1.js?v=15'],
+        ['data/plants.v1.js', '22acf856cfc894a3', 'data/plants.v1.js?v=15'],
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
         ['assets/three.min.js', '9274bbcec8d96168', '/assets/three.min.js'],

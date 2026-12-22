@@ -125,8 +125,9 @@ ersetzen, und die Pruefstaende beider Seiten an die vereinte Form anpassen,
 nicht ruhigstellen (CLAUDE.md §5, §7.1).
 
 Welche Nummer frei ist: `node scripts/austausch.mjs naechste` (nach `holen`) — sie
-rechnet die Branches mit, die noch nicht auf main sind. „Die naechste nach main"
-trugen am 16.11.2026 vier Branches zugleich.
+rechnet die Branches mit, die noch nicht auf main sind, und was der Koordinator in
+`docs/WARTESCHLANGE.md` schon versprochen hat. Vergeben wird die Nummer von ihm: `naechste`
+nennt seine Adresse. „Die naechste nach main" trugen am 16.11.2026 vier Branches zugleich.
 
 Vier Marker, immer zusammen (`robust_check` „Changelog“ haelt sie zusammen) — gesetzt mit
 `node scripts/_bump.js --von vA.B --nach vC.D [--kennung alt:neu] [--basis <ref>]` (seit v33.72; der Kopf der
@@ -181,7 +182,12 @@ v33.55 waren danach Worker, Manifest, `_redirects`, der Seiten-Block und elf
 Pruefstands-Faelle weg; nur der gepushte Zwischenstand-Commit stand noch, und
 mit ihm verschwanden auch die nachinstallierten Android-Werkzeuge (`apk_check`
 sagt dann „nicht pruefbar", nie gruen). Ein Commit + Push je fertigem Teil
-kostet nichts; der Merge buendelt sie ohnehin.
+genuegt aber: gratis ist er nicht. An einem offenen PR kostet er eine CI-Stunde,
+und Cloudflare baut jeden Push jedes Branches, hoechstens 500 im Monat — danach
+kommt voraussichtlich auch `main` nicht mehr live. **Aendert der Push nichts an der App (Brett,
+Doku), beginnt die Nachricht mit `[CF-Pages-Skip]`** — nie `[skip ci]`, nie an einem
+Commit, der die App aendert. Nach einem Merge den Lauf „Cloudflare Pages" auf dem
+Merge-Commit ansehen: rot oder keiner heisst nicht live (CLAUDE.md §6).
 
 Nie direkt auf `main`. Nie DDL auf der Produktivdatenbank — Migrationen
 liegen in `supabase/migrations/` und heissen „nicht angewandt", bis Fernando

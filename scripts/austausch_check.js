@@ -7184,6 +7184,100 @@ const FAELLE = [
       return { ok: true, info: 'elf schiefe Dateien: A4 rot, zehn davon mit elf Kuerzeln trotzdem gezaehlt · ueberholt: a, seine Kopie und der zweite Eintrag in §0, nicht b, nicht der squash-gemergte und nicht der alte Kopf · umnummeriert und gemergt: b still · beide Seiten berichtigt: still, ohne eines der drei Objekte der Abzweigstelle ungeklaert · flacher Klon nennt vierzehn Stellen · (ad) unter (bz) weiter gemeldet' };
     },
   },
+  {
+    name: 'C43 · Die Reihe des Koordinators (22.12.2026) · eine Nummer, die er in docs/WARTESCHLANGE.md versprochen hat, nennt `naechste` nicht als frei, auch wenn kein Branch sie traegt; seine Adresse steht daneben, und wer eine versprochene Nummer schon im Arbeitsbaum hat, liest, wofuer sie vergeben ist',
+    lauf: () => {
+      const f = []; let r0 = null;
+      try {
+        r0 = eintragsRepo('reihe');
+        const { d, schreib, zweig, marken, hierAuf } = r0, W = 'docs/WARTESCHLANGE.md', nrn = (m) => ((m.reihe || {}).nummern || []).map(x => x.wert).join(' ');
+        const amTag = (tag, args) => cp.execFileSync('git', ['-C', d, '-c', 'user.email=p@example.com', '-c', 'user.name=p', '-c', 'commit.gpgsign=false'].concat(args), { env: Object.assign({}, process.env, { GIT_COMMITTER_DATE: new Date(Date.now() - tag * 864e5).toISOString() }), stdio: 'ignore' });
+        const text = (oben) => '# Reihe\n\n**Stand:** alt. **Reihenfolge gestapelt:** v1.09 zuerst.\n\n' + oben + '**Gestern.** **Reihe jetzt:** Alt v1.11\n';
+        const legt = (n, tag, oben, von) => { g(d, ['checkout', '-q', '-b', 'claude/' + n, von || 'main']); schreib(W, text(oben)); g(d, ['add', '-A']); amTag(tag, ['commit', '-q', '-m', n + '\n\nClaude-Session: https://claude.ai/code/session_' + n.toUpperCase() + '0001']); g(d, ['push', '-q', 'origin', 'claude/' + n]); g(d, ['checkout', '-q', 'main']); };
+        g(d, ['push', '-q', 'origin', 'main']); zweig('fertig', () => schreib('sw.js', "const VERSION = 'gs-v1.01';\n")); g(d, ['fetch', '-q', 'origin']);
+        // Wo hoert die Reihe auf? Zuerst sein Satz vom 22.12.2026, 14:19 UTC — die erste Zeile, die er fuer dieses Werkzeug schrieb; gelesen
+        // wurde sie als „v33.125 ist (kia) versprochen". Darunter, was dabei NICHT verloren gehen darf: im Zweifel eine Nummer mehr, nie eine weniger.
+        for (const [was, zeile, soll] of [
+          ['Satz hinter der Reihe', 'Eibe v1.02 (#4, Fix bei Arten) → #5 → (kia) #6/#7. Nummern ab v1.03 vergebe ich erst beim „Einreihen"; was Sitzungen selbst tragen (#8 v1.04), gilt nicht. (1) **#9** (Knopf → Arten, v1.05). Fertig.', 'v1.02'],
+          ['Punkt im Fettdruck', 'Eibe v1.02 → **Lina v1.03.** Danach ab v1.04', 'v1.02 v1.03'],
+          ['Satzende vor dem letzten Pfeil', 'Eibe v1.02. Danach: Lina v1.03 → 5b v1.04. Mehr ab v1.05', 'v1.02 v1.03 v1.04'],
+          ['Satzende in einer Klammer', 'Eibe v1.02 → Lina (#4. Kopf steht) v1.03', 'v1.02 v1.03'],
+          ['Klammer, die nie zugeht', 'Eibe v1.02 → Lina (#4. Kopf steht v1.03', 'v1.02 v1.03'],
+          ['ohne Pfeil', 'Eibe ist gemergt. Lina bekommt v1.02', 'v1.02'],
+          ['Punkt ohne neuen Satz', 'Eibe v1.02 → #5 bzw. spaeter .03/.04', 'v1.02 v1.03 v1.04'],
+        ].concat(['Nummern', 'Über', '**Rest**', '#8', '„Frei"', '(1)'].map(x => ['neuer Satz mit ' + x, 'Eibe v1.02 → #5. ' + x + ' ab v1.03', 'v1.02']))) { const ist = A.reiheLesen('**Reihe jetzt:** ' + zeile + '\n', 'v1.00').map(x => x.wert).join(' '); if (ist !== soll) f.push(was + ': gelesen „' + ist + '" — erwartet „' + soll + '"'); }
+        let m = marken(), r = werkzeug(d, ['naechste', '--nur-lokal']);
+        if (m.reihe !== null || m.naechsteVersion !== 'v1.02' || /KOORDINATOR/.test(r.aus)) f.push('ohne Warteschlange: ' + JSON.stringify(m.reihe) + ', naechste ' + m.naechsteVersion + ' — erwartet null und v1.02');
+        // Ein alter Koordinator (20 Tage) ist keiner; eine Kopie auf einem juengeren Branch schlaegt den nicht, der die Datei zuletzt fuehrte.
+        legt('frueher', 20, '**Reihe:** Lang her v1.19\n\n'); g(d, ['fetch', '-q', 'origin']); m = marken();
+        if (m.reihe !== null || m.naechsteVersion !== 'v1.02') f.push('ein Branch von vor 20 Tagen fuehrt die Reihe: ' + JSON.stringify(m.reihe));
+        legt('kopie', 3, '**Reihe:** Ueberholt v1.18\n\n');
+        legt('koord', 1, '**Heute.** Gemergt ist v1.00. **Reihe:** Eibe\u001b[31m v1.02 (Arten) → **Lina v1.03** → 5b .04/.05 → #383, siehe data.17 → Traum v1.90 → Vergangenes v0.99 → noch einmal v1.02. **Parallel offen:** #1 v1.07\n\n');
+        g(d, ['checkout', '-q', 'claude/kopie']); schreib('notiz.txt', 'juenger'); r0.commit('Notiz'); g(d, ['push', '-q', 'origin', 'claude/kopie']); g(d, ['checkout', '-q', 'main']); g(d, ['fetch', '-q', 'origin']);
+        m = marken();
+        if ((m.reihe || {}).ref !== 'origin/claude/koord' || m.reihe.sitzung !== 'session_KOORD0001') f.push('Koordinator: ' + JSON.stringify(m.reihe && { ref: m.reihe.ref, sitzung: m.reihe.sitzung }) + ' — erwartet koord (juengster Commit an der Datei), nicht kopie (juengster Branch)');
+        if (nrn(m) !== 'v1.02 v1.03 v1.04 v1.05') f.push('versprochen: „' + nrn(m) + '" — erwartet v1.02 bis v1.05 (nicht data.17, v1.90 ueber dem Deckel, v0.99 unter main, v1.07 hinter der naechsten Ueberschrift, v1.09 „Reihenfolge", v1.11 aeltere Reihe)');
+        if (m.naechsteVersion !== 'v1.06' || m.versionen.map(x => x.wert).join() !== 'v1.01') f.push('naechste ' + m.naechsteVersion + ', auf Branches ' + m.versionen.map(x => x.wert).join() + ' — erwartet v1.06 und nur v1.01');
+        r = werkzeug(d, ['naechste', '--nur-lokal']);
+        if (r.code !== 0 || !/Nummern vergibt der KOORDINATOR: session_KOORD0001 +\(docs\/WARTESCHLANGE\.md auf origin\/claude\/koord\)/.test(r.aus) || !/schon versprochen, oben uebersprungen: v1\.02 „Eibe[^"]*\(Arten\)" · v1\.03 „Lina" · v1\.04 „5b" · v1\.05 „5b"/.test(r.aus) || /\u001b/.test(r.aus)) f.push('Text von `naechste`: Exit ' + r.code + ', ' + kurz(r.aus, 500));
+        if (/in seiner Reihe steht sie/.test(r.aus)) f.push('ein Arbeitsbaum ohne neue Version bekommt den Hinweis');
+        if (!/KOORDINATOR: session_KOORD0001/.test(werkzeug(d, ['holen', '--nur-lokal']).aus)) f.push('`holen` nennt den Koordinator nicht');
+        if (((JSON.parse(werkzeug(d, ['naechste', '--nur-lokal', '--json']).aus).reihe || {}).nummern || []).length !== 4) f.push('`naechste --json` traegt die Reihe nicht');
+        // Der Arbeitsbaum: eine versprochene Nummer wird benannt, eine freie nicht — und beide zaehlen fuer die naechste.
+        for (const [v, soll, frei] of [['v1.03', true, 'v1.06'], ['v1.06', false, 'v1.07']]) {
+          hierAuf('main'); schreib('sw.js', "const VERSION = 'gs-" + v + "';\n"); r = werkzeug(d, ['naechste', '--nur-lokal']);
+          if (/traegt v1\.03 — in seiner Reihe steht sie fuer „Lina"\. Bist das nicht du, frag ihn/.test(r.aus) !== soll || r.aus.indexOf('naechste freie Version: ' + frei) < 0) f.push('Arbeitsbaum ' + v + ': ' + kurz(r.aus, 420));
+        }
+        // Im Stapel kommt die Nummer vom Vorgaenger: kein Hinweis (22.12.2026, erster Stapel auf einem fremden Kopf). Selbst gebumpt oder auf dem
+        // EIGENEN gepushten Branch: der Hinweis bleibt.
+        hierAuf('main'); g(d, ['checkout', '-q', '--', '.']); zweig('vorn', () => schreib('sw.js', "const VERSION = 'gs-v1.03';\n")); g(d, ['fetch', '-q', 'origin']);
+        const stapel = (was, tu, soll) => { tu(); r = werkzeug(d, ['naechste', '--nur-lokal']); const m2 = /traegt (v1\.\d+) — in seiner Reihe steht sie/.exec(r.aus); if (((m2 || [])[1] || null) !== soll) f.push(was + ': Hinweis ' + ((m2 || [])[1] || 'keiner') + ' statt ' + (soll || 'keiner')); };
+        stapel('Stapel auf „vorn" ohne eigenen Bump', () => { g(d, ['checkout', '-q', '--no-track', '-b', 'claude/hinten', 'origin/claude/vorn']); schreib('neu.txt', 'x'); g(d, ['add', '-A']); g(d, ['commit', '-q', '-m', 'hinten']); }, null);
+        stapel('derselbe mit eigener Nummer', () => schreib('sw.js', "const VERSION = 'gs-v1.04';\n"), 'v1.04');
+        stapel('daneben, von main aus, mit derselben Nummer', () => { hierAuf('main'); g(d, ['checkout', '-q', '-b', 'claude/quer']); schreib('sw.js', "const VERSION = 'gs-v1.03';\n"); }, 'v1.03');
+        stapel('der eigene gepushte Branch, einen Commit weiter', () => { hierAuf('claude/vorn'); schreib('neu.txt', 'y'); g(d, ['add', '-A']); g(d, ['commit', '-q', '-m', 'weiter']); }, 'v1.03');
+        // Liegt dieselbe Fassung auf main, fuehrt niemand sie: dann ist die Reihe eine Datei wie jede andere.
+        hierAuf('main'); g(d, ['push', '-q', 'origin', '--delete', 'claude/kopie']); g(d, ['merge', '-q', '--no-edit', 'claude/koord']); g(d, ['push', '-q', 'origin', 'main']); g(d, ['fetch', '-q', '--prune', 'origin']);
+        if (marken().reihe !== null) f.push('die Datei liegt gleich auf main, und koord gilt weiter als Koordinator: ' + JSON.stringify(marken().reihe));
+      } finally { if (r0) r0.weg(); }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: 'ohne Warteschlange unveraendert · vier versprochene Nummern uebersprungen (auch „.04/.05" und fett), sechs andere Zahlen im selben Text nicht · der Koordinator ist, wer die Datei zuletzt fuehrte, hoechstens 14 Tage alt · die eigene Nummer in seiner Reihe wird benannt, eine freie nicht, eine vom Vorgaenger im Stapel geerbte auch nicht · Steuerzeichen kommen nicht an' };
+    },
+  },
+  {
+    name: 'C44 · Ein Brett-Commit loest bei Cloudflare keinen Bau aus (22.12.2026: 500 im Monat, 186 von 341 Pushes aenderten nichts an der App) · der Befehl, den `neu` und `einspielen` nennen, wird AUSGEFUEHRT: seine Nachricht beginnt mit der Marke, haelt aber GitHub Actions nicht an, und er traegt nur das Brett',
+    lauf: () => {
+      const f = []; let r0 = null, zahl = 0;
+      // Was GitHub Actions anhielte (die Liste aus der GitHub-Doku) — die Marke darf nie eines davon werden.
+      const haeltCi = /\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks: *true/im;
+      try {
+        r0 = eintragsRepo('ohnebau');
+        const { d, schreib } = r0;
+        g(d, ['push', '-q', 'origin', 'main']); g(d, ['checkout', '-q', '-b', 'claude/ich']);
+        const wer = { GIT_AUTHOR_NAME: 'p', GIT_AUTHOR_EMAIL: 'p@example.com', GIT_COMMITTER_NAME: 'p', GIT_COMMITTER_EMAIL: 'p@example.com', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'commit.gpgsign', GIT_CONFIG_VALUE_0: 'false' };
+        const fuehreAus = (was, r) => {
+          const m = /Erst nach: {2}(git add [^\n]+)/.exec(r.aus);
+          if (r.code !== 0 || !m) { f.push(was + ': nennt keinen Befehl (Exit ' + r.code + '): ' + kurz(r.aus, 200)); return; }
+          // Etwas, das NICHT aufs Brett gehoert, liegt daneben: der Befehl laesst es liegen.
+          schreib('index.html', QUELLE + '// Arbeit ' + was + '\n');
+          try { cp.execFileSync('bash', ['-c', m[1]], { cwd: d, env: Object.assign({}, process.env, wer), stdio: ['ignore', 'ignore', 'pipe'] }); }
+          catch (e) { f.push(was + ': der genannte Befehl laeuft nicht: ' + kurz(String(e.stderr || e.message), 200)); return; }
+          const text = String(g(d, ['log', '-1', '--format=%B', 'refs/remotes/origin/claude/ich'])), dateien = String(g(d, ['show', '--name-only', '--format=', 'refs/remotes/origin/claude/ich'])).trim().split('\n');
+          if (text.toLowerCase().indexOf('[cf-pages-skip] ') !== 0) f.push(was + ': die Nachricht auf origin beginnt nicht mit der Marke, Cloudflare baut also: „' + kurz(text, 90) + '"');
+          if (haeltCi.test(text)) f.push(was + ': die Nachricht haelt GitHub Actions an: „' + kurz(text, 90) + '"');
+          if (!dateien.length || dateien.some(x => x.indexOf(A.ORDNER + '/') !== 0)) f.push(was + ': der Commit traegt mehr als das Brett: ' + dateien.join(', '));
+          zahl++;
+        };
+        fuehreAus('neu', werkzeug(d, ['neu', 'idee', '--titel', 'gsEins einmal rechnen', '--stichwort', 'gsEins', '--nutzen', 'eine Rechnung', '--pruefbar', 'ein Fall']));
+        schreib('stapel.json', JSON.stringify([{ art: 'idee', titel: 'gsZwei einmal rechnen', stichworte: ['gsZwei'], nutzen: 'eine Rechnung', pruefbar: 'ein Fall' }]));
+        fuehreAus('einspielen', werkzeug(d, ['einspielen', path.join(d, 'stapel.json')]));
+        // Die Regel steht dort, wo eine Sitzung liest, wie man committet — mit derselben Marke wie im Werkzeug.
+        for (const x of ['CLAUDE.md', 'docs/memory/08-arbeitsweise.md', 'docs/austausch/README.md']) if (fs.readFileSync(path.join(WURZEL, x), 'utf8').indexOf(A.OHNE_BAU) < 0) f.push(x + ' nennt die Marke ' + A.OHNE_BAU + ' nicht');
+      } finally { if (r0) r0.weg(); }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: zahl + ' genannte Befehle ausgefuehrt und auf origin nachgelesen · die Arbeit daneben blieb liegen · Regel in CLAUDE.md, docs/memory/08 und der README' };
+    },
+  },
 ];
 
 (async function haupt() {
