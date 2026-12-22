@@ -137,5 +137,28 @@ pruefe('L4 · Feuchtewert da, keine Feuchte-Regel: Wasser sagt nie „keinen Feu
 f = fall([], [], []);
 pruefe('ohne jedes Geraet: alle drei Antworten sagen, dass nichts gemessen wird', [f.z, sagt(f.wie, 'keinen Sensor'), sagt(f.wasser, 'keinen Feuchte-Sensor'), sagt(f.licht, 'messe mein Licht nicht')], ['nicht_geprueft', true, true, true]);
 
+// ── Teil 3 · fuenf Sprachen (s8/K4): jeder Satz, den die Stimme SAGT, steht im Uebersetzer-Sammler ──────────
+// Der Sammler (gsI18nMeldungenAusQuelltext, die echte Funktion) liest den Quelltext; ein Satz, der ueber eine
+// Variable in _gsSatz geht, fehlt dort und bleibt in fr/it/en/es deutsch. Gemessen wird die Ware: _gsSatz
+// zeichnet auf, was die echten Funktionen wirklich hineingeben.
+const gesagt = [];
+try {
+  const sam = {};
+  new Function('sam', ausziehen('gsI18nMeldungenAusQuelltext') + '\nsam.f = gsI18nMeldungenAusQuelltext;')(sam);
+  const gesammelt = Object.values(sam.f(html));
+  const auf = {};
+  new Function('_gsSatz', 'auf', stimmeNamen.map(ausziehen).join('\n') + '\nauf.satz = _gsStimmeSatz; auf.antwort = _gsStimmeAntwort; auf.frage = (typeof _gsStimmeFrage === "function") ? _gsStimmeFrage : null; auf.fragen = (typeof _GS_STIMME_FRAGEN !== "undefined") ? _GS_STIMME_FRAGEN : null;')((t) => { gesagt.push(t); return t; }, auf);
+  alle.forEach((z) => { auf.satz(z, 1); auf.satz(z, 0); });
+  const teil = ['keine_regel', 'verletzt_unten', 'verletzt_oben', 'erfuellt_untergrenze', 'erfuellt_obergrenze', 'stumm', 'nicht_pruefbar'];
+  ['wasser', 'licht'].forEach((fr) => [0, 1].forEach((g) => teil.forEach((t) => auf.antwort(fr, 'gut', g, { wasser: t, licht: t }))));
+  const fragen = ['wie', 'wasser', 'licht'].map((k) => (auf.frage ? auf.frage(k) : ''));
+  pruefe('s8 · die drei Schnellfragen sind drei Saetze', fragen.filter((t) => /\?$/.test(t)).length, 3);
+  const ohne = Array.from(new Set(gesagt)).filter((t) => gesammelt.indexOf(t) < 0);
+  pruefe('s8 · jeder Satz der Stimme steht im Uebersetzer-Sammler (' + new Set(gesagt).size + ' Saetze)', ohne, []);
+  // Was im Dialog und am Knopf steht, ohne durch die drei Funktionen zu gehen
+  const fest = ['Stimme', 'Was sagt die Pflanze?', 'Schliessen', 'Noch nichts gesagt.'];
+  pruefe('s8 · Knopf, Titel und Leerzustand stehen im Uebersetzer-Sammler', fest.filter((t) => gesammelt.indexOf(t) < 0), []);
+} catch (e) { pruefe('s8 · Uebersetzer-Sammler laeuft', 'WIRFT: ' + e.message, 'laeuft'); }
+
 console.log('stimme_check: ' + gruen + ' gruen, ' + rot + ' rot');
 process.exit(rot ? 1 : 0);
