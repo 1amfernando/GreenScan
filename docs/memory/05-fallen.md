@@ -636,3 +636,17 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   „KI-Scan: Giftstufe 4/5, nicht essbar“ weiter, wo die KI „essbar“ gesagt hatte. Jetzt bleibt die Essbarkeit offen (null), auf
   der Wahl wie im direkten Scan (Brett fcff957a, SL42: KI 1/3/4 mit „essbar“, vorher „✅ Essbar Ja“ neben „Stark giftig“), und
   auch ohne Eintrag der Liste (Brett 53ff7620: dort stand „❔ Essbar · nicht geprüft“ daneben).
+- **21.12.2026 (Nachlese zu Scheibe 5, v33.119)** Eine allgemeine Regel mit `!important` schlaegt ein Inline-Weiss:
+  `input{color:var(--text)!important}` machte getippten Text auf dem dunkelgruenen Anmeldebildschirm im hellen Modus fast
+  schwarz (1,5–1,9:1). Gesehen hat es kein Pruefstand, weil alle ANGEMELDET messen — `contrast_check` Durchgang 4 misst jetzt
+  ohne Sitzung (`OHNE_SITZUNG` in `_seed.js`, eigener Kontext, damit der Rest des Laufs angemeldet bleibt) und liest die
+  Farbe getippter Zeichen und Platzhalter aus dem FELD: ein Eingabewert ist kein Textknoten.
+- **21.12.2026 (v33.119)** Eine Option in einem Waehler, die der Normalisierer nicht kennt, wird still zu seiner Vorgabe:
+  „Tasse“ stand in `#harvest-unit`, `gsErnteUnitDb` machte kg daraus. Jede Option bildet auf sich selbst ab (`robust_check`
+  „Ernte-Einheit“); der Bestand wird nicht umgeschrieben, sondern mit seinem Wert gezeigt (`gsErnteUnitBekannt`). Grenze, gefunden von der
+  Lese-Pruefung: ein abgeglichener Eintrag steht laengst als kg da (der Hinweg schickte kg) — eine Notiz verspricht nur, was auch
+  fuer den Bestand stimmt.
+- **21.12.2026 (v33.119)** Der Name einer Ernte hat EINEN Leser: `_gsErnteName(e)`. Die Fruchtfolge las `name/crop/plant`,
+  die Formulare schreiben `pflanze` — der Planer kannte keine von Hand eingetragene Ernte (`planer_check` R5).
+- **21.12.2026 (v33.119)** Eine Release-Notiz ist eine Zusage: v33.104 sagte „kommt wie bisher an“, fuer Ernten und Scans
+  vom anderen Geraet stimmte das nicht mehr. Berichtigt wird die alte Notiz UND in der neuen gesagt (`sync_check` bindet den Text).

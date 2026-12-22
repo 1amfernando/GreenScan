@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-22-5609b3f4",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Wählt man im Scan-Ergebnis eine Alternative mit Giftmarke, verliert die Karte die Warnung der KI: „Ungiftig · Essbar Ja · stimmt mit unserer Artenliste überein“",
+  "dringlichkeit": "dringend",
+  "text": "Beispiel Bärlauch (Stufe 0 in der Liste), die KI nennt Stufe 4: In der Leiste trägt er die Marke „stark giftig“, nach dem Antippen steht „Ungiftig“, „Essbar Ja“ und „Giftigkeit stimmt überein“ da, der Verlauf speichert 0. Direkt gescannt heisst dieselbe Angabe „Stark giftig“. Ursache: _gsScanNeueArt nimmt die Stufe der Liste vor der Angabe der KI, und das Prüfwerk S2 sieht diese danach nicht mehr. Ein Scan, bei dem Liste und KI sich widersprechen, ist genau der Fall, für den es das Prüfwerk gibt.",
+  "beleg": [
+    "Playwright auf f200327, showScanResult → gsPickAlternative, Plakette aus #scan-result gelesen: Bärlauch, Wald-Sauerklee und Edelweiss mit je vier KI-Angaben. 12 von 12 nach der Wahl milder als die Marke, 11 von 12 milder als der direkte Scan. index.html:37835-37869. PR #391 ändert keine Zeile davon."
+  ],
+  "vorschlag": "Die Angabe der KI (_gsScanKiAngabe) an das Prüfwerk geben wie beim direkten Scan, und keine Essbarkeit der Liste neben ein „giftig“ der KI stellen. Der Satz in CLAUDE.md §3.3 „Eine gewählte Alternative nimmt die Stufe ihres Eintrags in der Liste“ schreibt das heutige Verhalten fest und muss mit, sonst dreht ihn jemand zurück. Fall in scan_check mit Listen-Arten der Stufe 0 und 1 (Marke, Wahl, direkter Scan, Verlauf); die zwei anderen Aufrufer mitprüfen.",
+  "stichworte": [
+    "scanner",
+    "giftstufe",
+    "k-stufe",
+    "alternative",
+    "_gsScanNeueArt",
+    "_gsScanPruefwerk",
+    "scripts/scan_check.js"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "neu.toxicity = (db.tox != null) ? db.tox : _angL.toxicity;"
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-12-9482"
+    }
+  ]
+}

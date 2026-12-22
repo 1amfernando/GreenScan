@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-22-c2ad588b",
+  "art": "idee",
+  "datum": "2026-12-22",
+  "zeit": "04:43:29",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.115",
+  "titel": "Die CI in drei gleichzeitige Jobs teilen: 57 bis 70 min werden rund 20 bis 24 min, und jede Sitzung wartet nur noch ein Drittel",
+  "nutzen": "Jeder PR wartet heute rund eine Stunde, und der nächste oft auf ihn. Gemessen an acht Läufen vom 22.12.2026: 57,1 bis 69,6 min (Grenze 75). Aus den Logs zweier Läufe (57 und 69 min, 48 Prüfstände, einer nach dem anderen): fünf brauchen knapp drei Viertel der Zeit — sicherheit 17 min, sensor 9 bis 14, austausch 5 bis 7,5, contrast und scan je 5 bis 6. Auf drei Jobs verteilt (längster zuerst) dauert der längste 20 bzw. 24 min samt Vorlauf; ein vierter bringt fast nichts, weil sicherheit allein 17 min braucht. Eigene Jobs statt mehrerer Prozesse auf einer Maschine: kein Prüfstand misst unter fremder Last.",
+  "pruefbar": "Ein Fall hält fest, dass jede run-Zeile aus scripts/pruefstaende.sh in genau einem Teil läuft und die Summe der Teile die ganze Liste ist. Der Sammel-Job heisst weiter „Alle Prüfstände“ und ist rot, sobald ein Teil rot, abgebrochen oder ausgelassen ist. Danach drei Läufe gegen 57 min halten.",
+  "text": "Baut auf der Idee auf, austausch_check in Fällen aufzuteilen: die hilft einem Prüfstand (5 von 57 min), diese der ganzen Suite. Ändert .github/workflows/pruefstaende.yml, also das Tor vor main; ob sie kommt, entscheidet Fernando.",
+  "stichworte": [
+    "ci",
+    "zeitlimit",
+    "warteschlange",
+    "pruefstaende"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-21-f7ef0575"
+    }
+  ]
+}

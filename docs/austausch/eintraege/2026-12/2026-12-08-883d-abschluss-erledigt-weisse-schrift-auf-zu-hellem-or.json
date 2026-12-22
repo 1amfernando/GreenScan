@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-08-883d",
+  "art": "abschluss",
+  "datum": "2026-12-08",
+  "zeit": "23:10:58",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "erledigt: Weisse Schrift auf zu hellem Orange an vier weiteren Stellen, keine davon vom Kontrast-Pruefstand vermessen: Zahlungs-Banner, Trial-Banner, Schutz-St…",
+  "ergebnis": "erledigt",
+  "wohin": "(kia), wird v33.107",
+  "geschwister": "gesucht: weisse Schrift im selben Stil wie eine von sechs hellen Orange-Fuellungen — 21 Stil-Segmente, 9 behoben (zwei Banner, drei Dossier-Streifen, zwei Abzeichen, zwei Bestaeuber-Koepfe), 12 bleiben unter dem Deckel des neuen Klassenwaechters in contrast_check; dazu fuenf Stellen mit variabler Fuellung — beides als eigener Befund",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-08-12b8"
+    }
+  ]
+}

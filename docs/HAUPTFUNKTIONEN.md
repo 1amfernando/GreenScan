@@ -21,6 +21,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 | v33.115 (22.12.) | Gift-Fix (Brett 5609) — eine gewählte Alternative, eine Korrektur und der Weg zurück behalten die höhere Giftstufe von Liste und KI (wie der direkte Scan), „stimmt überein“ nur bei gleicher Stufe, kein „Essbar Ja“ neben einem „giftig“ der KI (auch im direkten Scan mit Stufe und „essbar“, mit und ohne Eintrag der Liste, Brett fcff957a und 53ff7620), der Verlauf speichert und zeigt die höhere Stufe |
 | v33.116 (21.12.) | Lina L1 — Vorlieben: drei feste Angaben (Anbau, Zeit pro Woche, Erfahrung) unter „👤 Profil“, nur mit Einblick als eine Zeile im Kontext, Lina schlägt sie auf einer Karte vor, gespeichert wird erst beim Tipp; Warnungen, Giftstufen und Essbarkeit ändern sich nie |
 | v33.117 (21.12.) | Lina L2 — Muster: aus den abgehakten Aufgaben gerechnet, welche Pflege oft später kam als geplant; „nicht prüfbar“ ohne Intervall, mit zu wenigen Erledigungen und beim Giessen draussen; nur mit Einblick als eine Zeile, nie „vergessen“ |
+| v33.118 (21.12.) | Lina L3 — „Mir fällt auf“: beim Öffnen sagt Lina von selbst, was ansteht — Frost mit Quelle und Stand, ein notierter Schädling mit Tag, die voraussichtliche Ernte (nie für eine Pflanzung, deren Art die App als giftig kennt), ein Muster; gerechnet, ohne KI, nur mit Einblick, ohne Anlass keine Zeile; „Lina fragen“ füllt nur das Feld |
 
 ## Offen — Scanner
 
@@ -432,6 +433,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     beim Giessen draussen heisst es „nicht prüfbar“, nie ein Muster. Lina bekommt eine Zeile, nur mit Einblick, und genau eine Prompt-Zeile:
     freundlich, nur wenn es passt, nie „vergessen“ — ein Verschieben sieht die App nicht. Kein neuer Speicher. 18 Gegenproben, jede rot an
     ihrer Stelle. Es folgt L3 (Lina meldet beim Öffnen).
+20l. ✅ v33.118 — L3 „Proaktiv melden“ aus Fernandos Lina-Liste (`sensor_check` „Lina 24“, `datum_check` T10) — **Lina wartete, bis
+    man fragte.** Jetzt steht im leeren Gespräch „Mir fällt auf“: bis zu drei Punkte aus Rechnungen, die es schon gibt. Frost nur, wenn er
+    noch kommt, aus einer Vorhersage mit bekanntem Stand bis 24 h; ein Schädling nur aus der Kategorie, mit dem Tag der Notiz; die
+    Ernte-Schätzung nur mit Kulturdaten und nie für eine Pflanzung, deren Art die App als giftig kennt (`_gsPflanzeGiftig`, „Lina 24b“;
+    Halt des Koordinators, Brett 865e4e4c); das Muster aus L2. Ohne Anlass keine Zeile, nie „alles in Ordnung“. Der Block ist keine Nachricht;
+    „Lina fragen“ füllt nur das Feld. Kein Push (Server und Datenschutzerklärung: Fernandos Entscheidung). 21 + 6 Gegenproben, jede rot an
+    ihrer Stelle.
 
 ## Offen — Suche
 

@@ -7722,6 +7722,298 @@ const FAELLE = [
       }
     },
   },
+  {
+    name: 'Lina 24 · „Mir fällt auf" (L3): Frost nur, was kommt, und nur aus einer Vorhersage mit bekanntem Stand bis GS_FROST_MELDEN_ALTER_H; Schädling nur aus der Kategorie, mit Tag, nichts über heute; Ernte nur geschätzt mit Kulturdaten; Muster aus L2 — höchstens drei, nur mit Einblick, ohne Punkt keine Zeile; der Block ist keine Nachricht, „Lina fragen" füllt nur das Feld',
+    lauf: async () => {
+      const warte = (ms) => new Promise(r => setTimeout(r, ms));
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const sichern = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, mp: myPlants, pl: plantings, ga: gardens };
+      const klagen = [];
+      let ki = 0, hist = [], sys = [], pfade = [];
+      try {
+        window.sbIsLoggedIn = () => true;
+        window.gsToast = () => {};
+        window.sbFetch = async (pfad, o) => {
+          pfade.push(String(pfad));
+          const get = !o || !o.method || o.method === 'GET';
+          if (/coach_conversations/.test(pfad)) return get ? { data: [], error: null } : { data: [{ id: 'conv-L24' }], error: null };
+          return { data: [{}], error: null };
+        };
+        window.callAI = async (h, s) => { ki++; hist.push(h); sys.push(String(s)); return 'Gerne.'; };
+        if (typeof _gsLinaAuffaellig !== 'function' || typeof gsLinaAuffaelligFragen !== 'function') return { ok: false, warum: 'es fehlt _gsLinaAuffaellig oder gsLinaAuffaelligFragen — L3 ist nicht gebaut' };
+        ['gs_lina_einblick', 'gs_lina_verlauf', 'gs_lina_profil', 'gs_weather_cache', 'gs_garden_diary_cache', 'gs_ernte_log'].forEach(k => localStorage.removeItem(k));
+        window._gsErnteLog = null;
+        localStorage.setItem('gs_gartentagebuch', '[]');
+        try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        const jetzt = Date.now(), heute = gsHeuteTag(), plus = (n) => _gsKalTagPlus(heute, n), T = (n) => _gsLinaAufTag(plus(n));
+        const vor = (tage) => new Date(jetzt - tage * 864e5).toISOString();
+        // Wetter: tage = [[tag, Tiefstwert]], stunden = {Stunde: °C} fuer HEUTE (Rest 10 °C), alterH null = ohne Zeitstempel
+        const wetter = (alterH, tage, stunden) => {
+          const data = { daily: { time: tage.map(x => x[0]), temperature_2m_min: tage.map(x => x[1]), temperature_2m_max: tage.map(() => 16) } };
+          if (stunden) { const t = [], v = []; for (let h = 0; h < 24; h++) { t.push(heute + 'T' + String(h).padStart(2, '0') + ':00'); v.push(stunden[h] != null ? stunden[h] : 10); } data.hourly = { time: t, temperature_2m: v }; }
+          const c = { lat: 47.37, lon: 8.55, data: data }; if (alterH != null) c.ts = jetzt - alterH * 3600e3;
+          localStorage.setItem('gs_weather_cache', JSON.stringify(c));
+        };
+        const arten = () => _gsLinaAuffaellig().map(x => x.art);
+        const punkt = (art) => _gsLinaAuffaellig().find(x => x.art === art) || null;
+        const TOM = { id: 'L24t', name: 'Tomate', species: 'Solanum lycopersicum', location: 'Balkon', tasks: {}, diary: [] };
+        const ROSE = (diary) => ({ id: 'L24r', name: 'Rose', location: 'Garten', tasks: {}, diary: diary });
+        const mittag = new Date(); mittag.setHours(12, 0, 0, 0);
+        const tagZ = (n) => { const d = new Date(mittag); d.setDate(d.getDate() - n); return d.toISOString(); };
+        const KAKTUS = { id: 'L24k', name: 'Kaktus', location: 'Wohnzimmer', tasks: { fertilize: { active: true, intervalDays: 7 } },
+          diary: [0, 12, 24, 36, 48, 60].map(n => ({ ts: tagZ(n), action: 'fertilize', title: 'fertilize', source: 'quick_done' })) };
+        const RAD = (id, tageHer) => ({ id: id, name: 'Radieschen', date: plus(-tageHer), gardenId: 'L24g' });   // Kulturdaten 25–35 Tage, Mitte 30
+        gardens = [{ id: 'L24g', name: 'Beet', kind: 'freiland' }];
+        const zustand = (mp, pl) => { myPlants = mp; plantings = pl || []; };
+
+        // ── Frost (Auflage 1 und 6): die Uhr steht auf HEUTE_MS (Mittag) ──
+        zustand([TOM]);
+        // (a) heute Nacht: Stundenwerte ab jetzt erreichen die Frostgrenze
+        wetter(2, [[heute, -1], [plus(1), 8], [plus(2), 9]], { 22: -1, 23: -2 });
+        let f = punkt('frost');
+        if (!f) klagen.push('(a) Frost heute Nacht erscheint nicht: ' + JSON.stringify(arten()));
+        else if (f.satz !== 'Frost am ' + T(0) + ': bis -2 °C. Tomate ist laut Kulturdaten frostempfindlich und steht draussen. Vorhersage vom Wetterdienst, Stand vor 2 h.') klagen.push('(a) Satz: „' + f.satz + '"');
+        // (b) morgen
+        wetter(3, [[heute, 9], [plus(1), 1], [plus(2), 9]]);
+        f = punkt('frost');
+        if (!f) klagen.push('(b) Frost morgen erscheint nicht: ' + JSON.stringify(arten()));
+        else if (f.satz.indexOf('Frost möglich am ' + T(1) + ': bis 1 °C. ') !== 0 || f.satz.indexOf('Vorhersage vom Wetterdienst, Stand vor 3 h.') < 0) klagen.push('(b) Satz: „' + f.satz + '"');
+        else if (f.frage !== 'Wie schütze ich „Tomate" vor dem Frost?') klagen.push('(b) Frage: „' + f.frage + '"');
+        // (c) der Speicher ist von vor drei Tagen — die Vorhersage nennt Frost morgen, die Rechnung sagt „verletzt"
+        wetter(72, [[plus(-3), 9], [plus(-2), 9], [plus(-1), 9], [heute, 9], [plus(1), 0], [plus(2), 9], [plus(3), 9]]);
+        let fg = gsFrostGefaehrdet();
+        if (fg.zustand !== 'verletzt' || !(fg.kommt || []).length || fg.alter_h !== 72) klagen.push('(c) misst nichts: ' + JSON.stringify({ z: fg.zustand, k: fg.kommt, a: fg.alter_h }));
+        else if (punkt('frost')) klagen.push('(c) Frost aus einem 72 h alten Speicher erscheint: „' + punkt('frost').satz + '"');
+        // (d) der Frost von heute früh ist vorbei (Tiefstwert heute −1, ab jetzt 10 °C)
+        wetter(1, [[heute, -1], [plus(1), 9]], { 5: -1 });
+        fg = gsFrostGefaehrdet();
+        if ((fg.tage || []).length !== 1 || (fg.kommt || []).length) klagen.push('(d) misst nichts: ' + JSON.stringify({ t: fg.tage, k: fg.kommt }));
+        else if (punkt('frost')) klagen.push('(d) der Frost von heute früh erscheint');
+        // (e) Frost-Tag vor drei Tagen, die Vorhersage ist frisch
+        wetter(1, [[plus(-3), -2], [plus(-2), 9], [plus(-1), 9], [heute, 9], [plus(1), 9]]);
+        if (punkt('frost')) klagen.push('(e) ein vergangener Frost-Tag erscheint');
+        // (f) ohne Zeitstempel: der Stand ist nicht bekannt
+        wetter(null, [[heute, 9], [plus(1), 0]]);
+        fg = gsFrostGefaehrdet();
+        if (!(fg.kommt || []).length || fg.alter_h != null) klagen.push('(f) misst nichts: ' + JSON.stringify({ k: fg.kommt, a: fg.alter_h }));
+        else if (punkt('frost')) klagen.push('(f) Frost ohne bekannten Stand erscheint');
+        // (g) frisch geladen · (h) mehrere Tage: Wert nach dem kältesten, der erste mitgenannt
+        wetter(0, [[heute, 9], [plus(1), 0]]);
+        f = punkt('frost');
+        if (!f || f.satz.indexOf('Frost am ' + T(1) + ': bis 0 °C. ') !== 0 || f.satz.indexOf('Stand vor weniger als einer Stunde.') < 0) klagen.push('(g) „' + (f && f.satz) + '"');
+        wetter(1, [[heute, 9], [plus(1), 2], [plus(2), -3]]);
+        f = punkt('frost');
+        if (!f || f.satz.indexOf('Frost ab ' + T(1) + ', am kältesten -3 °C am ' + T(2) + '.') !== 0) klagen.push('(h) „' + (f && f.satz) + '"');
+        localStorage.removeItem('gs_weather_cache');
+
+        // ── Schädling und Krankheit (Auflage 2): die Kategorie, nie ein Wort ──
+        const ts2 = vor(2), ts3 = vor(3), ts5 = vor(5);
+        zustand([ROSE([{ ts: vor(1), action: 'note', title: 'Schädling? Blattläuse gesehen, Krankheit vermutet' }])]);
+        if (arten().length) klagen.push('(i) eine Notiz mit den Wörtern zählt als Schädling: ' + JSON.stringify(arten()));
+        zustand([ROSE([{ ts: ts2, action: 'pest', title: 'Blattläuse an den Trieben' }])]);
+        let s = punkt('schaedling');
+        if (!s || s.satz !== 'Rose: Schädling notiert am ' + _gsKalDatumKurz(ts2) + ' — „Blattläuse an den Trieben".') klagen.push('(i) „' + (s && s.satz) + '"');
+        else if (s.frage !== 'Ich habe am ' + _gsKalDatumKurz(ts2) + ' bei meiner Pflanze „Rose" notiert: „Blattläuse an den Trieben". Was kann ich tun?') klagen.push('(i) Frage: „' + s.frage + '"');
+        zustand([ROSE([{ ts: vor(20), action: 'pest', title: 'Alte Läuse' }])]);
+        if (gsSchaedlingeNotiert(3650).liste.length !== 1) klagen.push('(j) misst nichts');
+        else if (arten().length) klagen.push('(j) ein Eintrag von vor 20 Tagen erscheint');
+        zustand([ROSE([{ ts: ts3, action: 'disease', title: 'Mehltau' }])]);
+        s = punkt('krankheit');
+        if (!s || s.emoji !== '🦠' || s.satz !== 'Rose: Krankheit notiert am ' + _gsKalDatumKurz(ts3) + ' — „Mehltau".') klagen.push('(k) „' + (s && s.satz) + '"');
+        zustand([ROSE([{ ts: ts5, action: 'disease', title: 'Mehltau' }, { ts: ts2, action: 'pest', title: 'Blattläuse' }])]);
+        s = _gsLinaAuffaellig()[0];
+        if (!s || s.art !== 'schaedling' || !/ Dazu ein weiterer Eintrag der letzten 14 Tage\.$/.test(s.satz)) klagen.push('(l) der neueste zuerst, der andere gezählt: „' + (s && s.satz) + '"');
+        zustand([ROSE([{ ts: ts2, action: 'pest', title: '' }])]);
+        s = punkt('schaedling');
+        if (!s || s.satz !== 'Rose: Schädling notiert am ' + _gsKalDatumKurz(ts2) + '.') klagen.push('(m) ohne Titel: „' + (s && s.satz) + '"');
+        zustand([]);
+        localStorage.setItem('gs_garden_diary_cache', JSON.stringify([{ id: 'cd-L24', created_at: vor(1), entry_type: 'pest_observation', title: 'Kartoffelkäfer', text: '', species_lat: null }]));
+        s = punkt('schaedling');
+        if (!s || s.satz !== 'Schädling notiert am ' + _gsKalDatumKurz(vor(1)) + ' — „Kartoffelkäfer".') klagen.push('(n) aus dem Cloud-Tagebuch, ohne Pflanze: „' + (s && s.satz) + '"');
+        localStorage.removeItem('gs_garden_diary_cache');
+
+        // ── Ernte (Auflage 3): nur die Schätzung mit Kulturdaten, „voraussichtlich" ──
+        zustand([], [RAD('L24p1', 27)]);
+        let e = punkt('ernte');
+        if (!e || e.satz !== 'Radieschen: voraussichtlich erntereif um den ' + T(3) + ' — geschätzt aus der typischen Kulturdauer, kein Versprechen.') klagen.push('(o) „' + (e && e.satz) + '"');
+        zustand([], [{ id: 'L24m', name: 'Monstera', date: plus(-27), gardenId: 'L24g' }]);
+        if (arten().length) klagen.push('(p) ohne Kulturdaten erscheint eine Ernte: ' + JSON.stringify(arten()));
+        zustand([], [RAD('L24p2', 20)]);
+        if (!gsKalenderEreignisse(heute, plus(14)).some(x => x.id === 'ernte:L24p2' && x.datum === plus(10))) klagen.push('(q) misst nichts');
+        else if (arten().length) klagen.push('(q) eine Schätzung in 10 Tagen erscheint');
+        zustand([], [RAD('L24p3', 27), RAD('L24p4', 26)]);
+        e = punkt('ernte');
+        if (!e || !/ Dazu eine weitere Pflanzung in den nächsten 7 Tagen\.$/.test(e.satz) || e.satz.indexOf('um den ' + T(3)) < 0) klagen.push('(r) „' + (e && e.satz) + '"');
+        // (z) für heute geschätzt, die Ernte steht schon im Log (R4 „erfuellt")
+        zustand([], [RAD('L24p5', 30)]);
+        if (!punkt('ernte')) klagen.push('(z) misst nichts: die Schätzung für heute fehlt');
+        localStorage.setItem('gs_ernte_log', JSON.stringify([{ id: 'L24e', pflanze: 'Radieschen', menge: 1, unit: 'Bund', ts: new Date(jetzt - 3600e3).toISOString() }])); window._gsErnteLog = null;
+        if (punkt('ernte')) klagen.push('(z) die Ernte ist eingetragen, und „erntereif" erscheint trotzdem');
+        localStorage.removeItem('gs_ernte_log'); window._gsErnteLog = null;
+
+        // ── Muster (L2) · Reihenfolge und Deckel ──
+        zustand([KAKTUS]);
+        const mu = punkt('muster');
+        if (!mu || mu.satz !== 'Kaktus: Düngen kam zuletzt 5 von 5 Mal später als geplant. Gerechnet aus den abgehakten Aufgaben — ein Verschieben ist darin nicht erfasst.') klagen.push('(s) „' + (mu && mu.satz) + '"');
+        else if (/vergess/i.test(mu.satz + mu.frage)) klagen.push('(s) „vergessen"');
+        const alle = () => { zustand([TOM, ROSE([{ ts: ts2, action: 'pest', title: 'Blattläuse' }]), KAKTUS], [RAD('L24p1', 27)]); wetter(3, [[heute, 9], [plus(1), 1], [plus(2), 9]]); };
+        alle();
+        if (JSON.stringify(arten()) !== '["frost","schaedling","ernte"]') klagen.push('(t) alle vier: ' + JSON.stringify(arten()) + ' statt Frost, Schädling, Ernte');
+        localStorage.removeItem('gs_weather_cache'); zustand([KAKTUS], [RAD('L24p1', 27)]);
+        if (JSON.stringify(arten()) !== '["ernte","muster"]') klagen.push('(u) Ernte und Muster: ' + JSON.stringify(arten()));
+
+        // ── Lina öffnen: nur mit Einblick (v) · ohne Punkt keine Zeile (w) · keine Nachricht (x) ──
+        const oeffnen = async () => { window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null; localStorage.removeItem('gs_lina_verlauf'); await gsOpenLina(); await warte(150); return document.getElementById('gs-lina-scroll'); };
+        alle();
+        localStorage.setItem('gs_lina_einblick', '0'); try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        let sc = await oeffnen();
+        if (!sc || !sc.querySelector('[data-lina-einblick="0"]')) klagen.push('(v) misst nichts: das leere Gespräch ohne Einblick steht nicht da');
+        else if (_gsLinaAuffaellig().length || sc.querySelector('[data-lina-auffaellig]')) klagen.push('(v) ohne Einblick steht der Block da');
+        localStorage.removeItem('gs_lina_einblick'); try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        zustand([], []); localStorage.removeItem('gs_weather_cache');
+        sc = await oeffnen();
+        if (!sc || !sc.querySelector('[data-lina-einblick="1"]')) klagen.push('(w) misst nichts: das leere Gespräch steht nicht da');
+        else if (sc.querySelector('[data-lina-auffaellig]') || /mir fällt|alles (ist )?in ordnung|nichts los|nichts zu melden|keine (gefahr|probleme)/i.test(sc.innerText)) klagen.push('(w) ohne Punkt steht etwas da: „' + sc.innerText.slice(0, 160) + '"');
+        alle();
+        const soll = _gsLinaAuffaellig();
+        ki = 0; hist = []; sys = []; pfade = [];
+        sc = await oeffnen();
+        const blk = sc && sc.querySelector('[data-lina-auffaellig]');
+        if (!blk) klagen.push('(x) der Block steht nicht da');
+        else {
+          const pk = [...blk.querySelectorAll('[data-lina-auffaellig-punkt]')];
+          if (pk.length !== 3 || pk.some((x, i) => x.innerText.indexOf(soll[i].satz) < 0)) klagen.push('(x) ' + pk.length + ' Punkte, Text: „' + blk.innerText.slice(0, 120) + '"');
+          const kn = [...blk.querySelectorAll('button')];
+          if (kn.length !== 3 || kn.some(b => b.getAttribute('onclick') !== 'gsLinaAuffaelligFragen(this)')) klagen.push('(x) im onclick steht mehr als der Aufruf: ' + JSON.stringify(kn.map(b => b.getAttribute('onclick'))));
+          if (ki) klagen.push('(x) beim Öffnen ' + ki + ' KI-Aufruf(e)');
+          const ab = pfade.length;
+          if (kn[1]) kn[1].click();
+          await warte(80);
+          const feld = document.getElementById('gs-lina-input');
+          if (!feld || feld.value !== soll[1].frage) klagen.push('(x) das Feld trägt „' + (feld && feld.value) + '" statt der Frage');
+          if (ki || (window._gsLinaMsgs || []).length || pfade.slice(ab).some(x => /coach_messages/.test(x)) || localStorage.getItem('gs_lina_verlauf') !== null) klagen.push('(x) „Lina fragen" hat mehr getan: ' + JSON.stringify({ ki: ki, msgs: (window._gsLinaMsgs || []).length, pfade: pfade.slice(ab), spiegel: localStorage.getItem('gs_lina_verlauf') !== null }));
+          // gesendet wird erst mit „Senden" — und dann geht nur die Frage, kein Satz des Blocks, an die KI
+          await gsLinaSend(); await warte(150);
+          const h0 = hist[0] || [];
+          if (ki < 1 || h0.length !== 1 || h0[0].role !== 'user' || h0[0].content !== soll[1].frage) klagen.push('(x) gesendet: ' + JSON.stringify({ ki: ki, h: h0.map(m => m.role + ':' + String(m.content).slice(0, 40)) }));
+          else if (/Mir fällt auf/.test(sys[0]) || soll.some(x => sys[0].indexOf(x.satz) >= 0)) klagen.push('(x) ein Satz des Blocks steht in dem, was an die KI geht');
+        }
+
+        // (y) ein Name mit Auszeichnung — als Text, im Feld unverändert
+        const BOESE = '<img src=x onerror="window.__pwned=1">Tomate';
+        zustand([Object.assign({}, TOM, { name: BOESE }), ROSE([{ ts: ts2, action: 'pest', title: '<img src=x onerror="window.__pwned=1">Läuse' }])]);
+        wetter(3, [[heute, 9], [plus(1), 1], [plus(2), 9]]);
+        window.__pwned = undefined; ki = 0;
+        sc = await oeffnen(); await warte(350);
+        const by = sc && sc.querySelector('[data-lina-auffaellig]');
+        if (!by) klagen.push('(y) der Block steht nicht da');
+        else {
+          if (window.__pwned !== undefined || by.querySelector('img')) klagen.push('(y) die Auszeichnung wird ausgeführt');
+          if (by.innerText.indexOf('<img src=x onerror=') < 0) klagen.push('(y) der Name steht nicht als Text da');
+          const k0 = by.querySelector('button');
+          if (!k0 || String(k0.getAttribute('data-frage')).indexOf('<img src=x onerror=') < 0) klagen.push('(y) die Frage trägt den Namen nicht unverändert');
+          else { k0.click(); const fe = document.getElementById('gs-lina-input'); if (!fe || fe.value.indexOf('<img src=x onerror=') < 0) klagen.push('(y) im Feld steht „' + (fe && fe.value) + '"'); }
+          if (ki) klagen.push('(y) ' + ki + ' KI-Aufruf(e)');
+        }
+
+        if (klagen.length) return { ok: false, warum: klagen.slice(0, 8).join(' · ') + (klagen.length > 8 ? ' · (+' + (klagen.length - 8) + ')' : '') };
+        return { ok: true, info: 'Frost heute Nacht, morgen, 0 h und über mehrere Tage erscheint, aus 72 h, ohne Stand, von heute früh und vor drei Tagen nicht · Schädling nur aus der Kategorie, 14 Tage, neuester zuerst, ohne Titel nicht zitiert, auch aus der Cloud · Ernte nur mit Kulturdaten, 7 Tage, nicht nach eingetragener Ernte · Muster ohne „vergessen" · Reihenfolge, Deckel 3 · ohne Einblick und ohne Punkt keine Zeile · beim Öffnen und beim Tipp 0 KI-Aufrufe, das Feld trägt die Frage, gesendet wird nur sie · Auszeichnung als Text' };
+      } finally {
+        window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.gsToast = sichern.gt;
+        try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        try {
+          const jetztKeys = []; for (let i = 0; i < localStorage.length; i++) jetztKeys.push(localStorage.key(i));
+          jetztKeys.forEach(k => { if (!Object.prototype.hasOwnProperty.call(speicherAlt, k)) localStorage.removeItem(k); });
+          Object.keys(speicherAlt).forEach(k => { if (localStorage.getItem(k) !== speicherAlt[k]) localStorage.setItem(k, speicherAlt[k]); });
+        } catch (_) {}
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga; window._gsErnteLog = null;
+        window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        try { localStorage.removeItem('gs_lina_verlauf'); } catch (_) {}
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+    },
+  },
+  {
+    name: 'Lina 24b · „Mir fällt auf" (L3, Halt des Koordinators, Brett 865e4e4c): keine Ernte für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann — _gsPflanzeGiftig liest _gsPflanzeArt UND ein Binomen der Artenliste in variety (dorthin legt die Übernahme eines KI-Plans das Latein); ein Sortenname zählt nicht',
+    lauf: async () => {
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const sichern = { mp: myPlants, pl: plantings, ga: gardens, st: window.gsArtenStand };
+      const klagen = [];
+      try {
+        if (typeof _gsPflanzeGiftig !== 'function') return { ok: false, warum: 'es fehlt _gsPflanzeGiftig' };
+        ['gs_lina_einblick', 'gs_weather_cache', 'gs_garden_diary_cache', 'gs_ernte_log'].forEach(k => localStorage.removeItem(k));
+        window._gsErnteLog = null;
+        localStorage.setItem('gs_gartentagebuch', '[]');
+        try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        const heute = gsHeuteTag(), plus = (n) => _gsKalTagPlus(heute, n), T = (n) => _gsLinaAufTag(plus(n));
+        gardens = [{ id: 'L24bg', name: 'Beet', kind: 'freiland' }];
+        // eine Pflanzung, deren Ernte-Schätzung in drei Tagen liegt (Mitte der Kulturdauer, wie R3 rechnet)
+        const PFL = (id, name, extra) => {
+          const k = _gsKulturZuPflanze({ name: name });
+          const mitte = Math.round((k.k.minDays + k.k.maxDays) / 2);
+          return Object.assign({ id: id, name: name, date: plus(3 - mitte), gardenId: 'L24bg' }, extra || {});
+        };
+        const zustand = (pl) => { myPlants = []; plantings = pl; };
+        const ernte = () => _gsLinaAuffaellig().filter(x => x.art === 'ernte');
+        const kal = (id) => gsKalenderEreignisse(heute, plus(7)).some(x => x.id === 'ernte:' + id && x.datum === plus(3));
+        const satz = (name) => name + ': voraussichtlich erntereif um den ' + T(3) + ' — geschätzt aus der typischen Kulturdauer, kein Versprechen.';
+        const weg = (tag, pfl) => {
+          zustand([pfl]);
+          if (!kal(pfl.id)) { klagen.push(tag + ' misst nichts: der Kalender schätzt für ' + pfl.name + ' keine Ernte'); return; }
+          const g = _gsPflanzeGiftig(pfl);
+          if (g !== true) klagen.push(tag + ' _gsPflanzeGiftig = ' + JSON.stringify(g) + ', erwartet true');
+          const e = ernte(); if (e.length) klagen.push(tag + ' „' + e[0].satz + '"');
+        };
+        const da = (tag, pfl) => {
+          zustand([pfl]);
+          if (!kal(pfl.id)) { klagen.push(tag + ' misst nichts: der Kalender schätzt für ' + pfl.name + ' keine Ernte'); return; }
+          const g = _gsPflanzeGiftig(pfl);
+          if (g !== false) klagen.push(tag + ' _gsPflanzeGiftig = ' + JSON.stringify(g) + ', erwartet false');
+          const e = ernte();
+          if (!e.length || e[0].satz !== satz(pfl.name)) klagen.push(tag + ' „' + (e.length ? e[0].satz : '(kein Punkt)') + '", erwartet „' + satz(pfl.name) + '"');
+        };
+        // (a) Petersilie mit dem Latein des Schierlings in variety — so legt die Übernahme eines KI-Plans es ab
+        weg('(a)', PFL('L24b1', 'Petersilie', { variety: 'Conium maculatum' }));
+        // (b) dasselbe Latein in latin: _gsPflanzeArt sagt dort 'gift'
+        weg('(b)', PFL('L24b2', 'Petersilie', { latin: 'Conium maculatum' }));
+        // (c) Schnittlauch mit dem Latein der Herbstzeitlose, in variety und in latin
+        weg('(c)', PFL('L24b3', 'Schnittlauch', { variety: 'Colchicum autumnale' }));
+        weg('(c)', PFL('L24b4', 'Schnittlauch', { latin: 'Colchicum autumnale' }));
+        // (d) Gegenrichtung: gewöhnliche Petersilie, ein Sortenname, ein harmloses Binomen der Liste in variety
+        da('(d)', PFL('L24b5', 'Petersilie'));
+        da('(d)', PFL('L24b6', 'Tomaten', { variety: 'Cherry Bomb' }));
+        da('(d)', PFL('L24b7', 'Petersilie', { variety: 'Petroselinum crispum' }));
+        // (e) eine giftige und eine harmlose Pflanzung am selben Tag: genannt und gezählt wird nur die harmlose
+        zustand([PFL('L24b8', 'Petersilie', { variety: 'Conium maculatum' }), PFL('L24b9', 'Radieschen')]);
+        const e2 = ernte();
+        if (!e2.length || e2[0].satz !== satz('Radieschen')) klagen.push('(e) „' + (e2.length ? e2[0].satz : '(kein Punkt)') + '", erwartet „' + satz('Radieschen') + '"');
+        // (f) nicht prüfbar (die Artenliste ist noch nicht bereit): keine Ernte, auch nicht für die harmlose
+        zustand([PFL('L24b10', 'Radieschen')]);
+        if (!ernte().length) klagen.push('(f) misst nichts: die Ernte fehlt schon mit bereiter Artenliste');
+        else {
+          window.gsArtenStand = () => ({ zustand: 'laedt', grund: 'Prüfstand' });
+          try {
+            const g = _gsPflanzeGiftig(plantings[0]);
+            if (g !== null) klagen.push('(f) _gsPflanzeGiftig = ' + JSON.stringify(g) + ', erwartet null');
+            if (ernte().length) klagen.push('(f) ohne bereite Artenliste steht trotzdem „erntereif" da');
+          } finally { window.gsArtenStand = sichern.st; }
+        }
+        // (g) ohne Objekt → null
+        if (_gsPflanzeGiftig(null) !== null || _gsPflanzeGiftig('Petersilie') !== null) klagen.push('(g) ohne Objekt nicht null');
+        if (klagen.length) return { ok: false, warum: klagen.slice(0, 8).join(' · ') + (klagen.length > 8 ? ' · (+' + (klagen.length - 8) + ')' : '') };
+        return { ok: true, info: 'Petersilie mit Conium in variety und in latin, Schnittlauch mit Colchicum in beiden: der Kalender schätzt die Ernte, _gsPflanzeGiftig = true, „Mir fällt auf" nennt sie nicht · gewöhnliche Petersilie, Tomaten „Cherry Bomb", Petersilie mit Petroselinum crispum in variety: false, der Punkt bleibt · neben einer giftigen wird nur die harmlose genannt und gezählt · ohne bereite Artenliste null und keine Ernte · ohne Objekt null' };
+      } finally {
+        window.gsArtenStand = sichern.st;
+        try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        try {
+          const jetztKeys = []; for (let i = 0; i < localStorage.length; i++) jetztKeys.push(localStorage.key(i));
+          jetztKeys.forEach(k => { if (!Object.prototype.hasOwnProperty.call(speicherAlt, k)) localStorage.removeItem(k); });
+          Object.keys(speicherAlt).forEach(k => { if (localStorage.getItem(k) !== speicherAlt[k]) localStorage.setItem(k, speicherAlt[k]); });
+        } catch (_) {}
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga; window._gsErnteLog = null;
+      }
+    },
+  },
 ];
 
 (async () => {
