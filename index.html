@@ -44311,9 +44311,10 @@ function _gsStimmeAltSatz(b) {
 }
 // Traegt die Antwort eine RELATIVE Zeitangabe („heute 08:00“, „gestern 23:50“, „von heute“)? Dann gilt ihr Text nur an
 // dem Tag, an dem er gesagt wurde. Gerechnet an den Befunden (Messwert, Rohwert, Giessen), nicht am Wortlaut — der ist uebersetzt.
+// („Seit dem Giessen …“ braucht keinen eigenen Eintrag: der Satz steht nur neben einem Wert von heute.)
 function _gsStimmeRelativ(befunde) {
   return befunde.some(function (b) {
-    return [b.w && b.w.ts, b.roh && b.roh.ts, b.gegossen, b.nachGiessen].some(function (t) { if (t == null) return false; var st = _gsStimmeZeitstufe(t); return st === 'heute' || st === 'gestern'; });
+    return [b.w && b.w.ts, b.roh && b.roh.ts, b.gegossen].some(function (t) { if (t == null) return false; var st = _gsStimmeZeitstufe(t); return st === 'heute' || st === 'gestern'; });
   });
 }
 // Die Antwort: eine Liste ganzer Saetze. frage: wie · wasser · licht · opts.abrufFehlAm: siehe _gsStimmeAbgeholt (gibt nur der Dialog mit)
