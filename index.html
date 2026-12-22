@@ -44169,12 +44169,22 @@ function _gsStimmeWerte(g) {
     var m = e.m, t = e.t;
     if (!m || m.metric == null) return;
     var mk = String(m.metric);
-    var o = out[mk] || (out[mk] = { plausibel: null, letzter: null, hoch: null, n24: 0, luecke: false, heute: [], nHeute: 0, _vor: null, _erst: null });
+    var o = out[mk] || (out[mk] = { plausibel: null, letzter: null, hoch: null, n24: 0, luecke: false, heute: [], nHeute: 0, ohneZahlHeute: 0, ohneZahlTag: 0, _vor: null, _erst: null });
     o.letzter = m;
     // Wie viele Werte hat die Reihe HEUTE (Kalendertag, bis jetzt)? Jeder zaehlt, auch ein unbrauchbarer — daran haengt „von heute habe ich KEINEN …“.
     if (_gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.nHeute++;
     if (m.quality !== 2) return;
     o.plausibel = m;
+    // Q5 · Ein BRAUCHBARER Wert (quality 2), dessen Wert keine endliche Zahl ist (Zeichenkette, NaN, null, Infinity — nur ueber
+    // Backup oder Fremddaten; der eine Schreibweg legt Zahlen ab): was dort gemessen wurde, weiss die Stimme nicht. Er nimmt
+    // seiner Reihe die All-Saetze, wie eine unlesbare Zeit: von HEUTE → kein „Alle Messwerte von heute“; aus den letzten
+    // 24 STUNDEN → kein „jeder Lichtwert“ (_gsStimmeTagGegen), und die Reihe gilt dort nicht als lueckenlos (kein Tagesgang).
+    // (Ohne lesbare Zeit zaehlt er hier nicht — _gsKalTag gibt null —, mit einer Zeit nach jetzt schon; in beiden Faellen steht er
+    // am Ende der Reihe, und die ist dann ohnehin „uhr“: kein Urteil, und sie spricht gegen „jeder Lichtwert“.)
+    if (!(typeof m.wert === 'number' && isFinite(m.wert))) {
+      if (_gsKalTag(new Date(t)) === heute) o.ohneZahlHeute++;
+      if (jetzt - t <= GS_STIMME_TAG_MS) { o.ohneZahlTag++; o.luecke = true; }
+    }
     // Jeder brauchbare Wert der Reihe von HEUTE (Kalendertag, bis jetzt) — daran haengt „Alle Messwerte von heute …“.
     if (typeof m.wert === 'number' && isFinite(m.wert) && _gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.heute.push(m.wert);
     if (typeof m.wert === 'number' && isFinite(m.wert) && jetzt - t <= GS_STIMME_TAG_MS && _gsStimmeBisJetzt(t, jetzt)) {
@@ -44230,7 +44240,7 @@ function gsPflanzenStimmeBefunde(p, opts) {
       for (var i = 0; i < alleRegeln.length; i++) if (alleRegeln[i] && alleRegeln[i].id === z.regel_id) { r = alleRegeln[i]; break; }
       var b = { g: g, k: k, rolle: _gsStimmeRolleVon(k), op: z.op === 'above' ? 'above' : 'below', schwelle: z.threshold, aktion: z.action || 'notify',
                 warte: (r && r.for_minutes > 0) ? r.for_minutes : 0, w: lp, roh: w.letzter || null, hoch: w.hoch || null, gedeckt: !!w.gedeckt, n24: w.n24 || 0,
-                gegossen: null, nachGiessen: null, abrufAlt: false, heuteAussen: 0, nHeute: w.nHeute || 0 };
+                gegossen: null, nachGiessen: null, abrufAlt: false, heuteAussen: 0, nHeute: w.nHeute || 0, ohneZahlHeute: w.ohneZahlHeute || 0, ohneZahlTag: w.ohneZahlTag || 0 };
       if (!lp) { b.art = w.letzter ? 'unplausibel' : 'kein_wert'; b.zeit = 'ohne'; befunde.push(b); return; }
       b.zeit = _gsStimmeZeit(g, lp.ts);
       b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g, fehlAm);
@@ -44252,7 +44262,7 @@ function gsPflanzenStimmeBefunde(p, opts) {
         // VOR dem Giessen liegt (eine unlesbare Zeit koennte danach sein). Misst ein zweites Geraet seither nicht darueber, steht der Satz nicht da.
         var seither = [];
         ger.forEach(function (g2) { gsMesswerte(g2.id, z.metric).forEach(function (m) { if (m && m.quality === 2 && !(_gsStimmeMs(m.ts) < gegossen)) seither.push(m); }); });
-        if (seither.length && seither.every(function (m) { return typeof m.wert === 'number' && m.wert > sw; })) b.nachGiessen = gegossen;
+        if (seither.length && seither.every(function (m) { return typeof m.wert === 'number' && isFinite(m.wert) && m.wert > sw; })) b.nachGiessen = gegossen;
       }
       befunde.push(b);
     });
@@ -44260,7 +44270,7 @@ function gsPflanzenStimmeBefunde(p, opts) {
       if (mitRegel[mk]) return;
       var k = _gsMetric(mk) || { key: mk, unit: '', label_de: mk }, w = werte[mk];
       var b = { g: g, k: k, rolle: _gsStimmeRolleVon(k), op: null, schwelle: null, aktion: null, warte: 0, w: w.plausibel, roh: w.letzter, hoch: w.hoch, gedeckt: !!w.gedeckt, n24: w.n24 || 0,
-                gegossen: null, nachGiessen: null, abrufAlt: false, nHeute: w.nHeute || 0, art: w.plausibel ? 'ohne_regel' : 'unplausibel' };
+                gegossen: null, nachGiessen: null, abrufAlt: false, nHeute: w.nHeute || 0, ohneZahlHeute: w.ohneZahlHeute || 0, ohneZahlTag: w.ohneZahlTag || 0, art: w.plausibel ? 'ohne_regel' : 'unplausibel' };
       b.zeit = w.plausibel ? _gsStimmeZeit(g, w.plausibel.ts) : 'ohne';
       if (w.plausibel && !(typeof w.plausibel.wert === 'number' && isFinite(w.plausibel.wert))) b.art = 'unlesbar';
       b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g, fehlAm);
@@ -44351,10 +44361,12 @@ function _gsStimmeLichtTag(b) {
 //   · ihr letzter Wert eine Zeit traegt, die nicht stimmen kann (wann er gemessen wurde, weiss die Stimme nicht), oder
 //   · sie in den letzten 24 Stunden etwas Brauchbares gemessen hat und es NICHT unter jeder ihrer lesbaren Untergrenzen
 //     lag — oder sie gar keine hat (ohne Regel, nur eine Obergrenze, Grenze nicht lesbar).
+//   · sie in den letzten 24 Stunden einen brauchbaren Wert hat, der keine Zahl ist (Q5: was er gemessen hat, ist offen).
 // „Jeder“ meint ueberall die BRAUCHBAREN Werte (quality 2): aus einem unbrauchbaren liest die Stimme nichts ab.
 function _gsStimmeTagGegen(R) {
   return R.some(function (b) {
     if (b.w && b.zeit === 'uhr') return true;
+    if (b.ohneZahlTag > 0) return true;
     if (!b.hoch) return false;
     var unten = R.filter(function (c) { return c.g === b.g && c.k.key === b.k.key && c.op === 'below' && _gsStimmeLesbar(b.hoch.wert, c.schwelle); });
     return !unten.length || unten.some(function (c) { return b.hoch.wert >= Number(c.schwelle); });
@@ -44475,8 +44487,8 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
       var rest = frisch.filter(function (b) { return gezeigt.indexOf(b) < 0 && (b.art === 'aussen' || b.art === 'wartet' || b.art === 'innen'); });
       if (rest.length) zeilen(aussenZuerst(rest), 99);
       // R1 · tag_gemischt: was dem Urteil ueber den Tag ENTGEGENSTEHT und noch nicht dasteht (ein Geraet ohne Regel, ein Wert
-      // mit falscher Zeit, ein heller Wert von gestern nachmittag), steht darunter — sonst saehe niemand, warum das Urteil fehlt.
-      if (kern === 'tag_gemischt') { var gegenL = R.filter(function (b) { return gezeigt.indexOf(b) < 0 && rest.indexOf(b) < 0 && (b.hoch || (b.w && b.zeit === 'uhr')); }); altSaetze(gegenL); zeilen(aussenZuerst(gegenL), 99); }
+      // mit falscher Zeit, ein heller Wert von gestern nachmittag, ein Wert, der keine Zahl ist), steht darunter — sonst saehe niemand, warum das Urteil fehlt.
+      if (kern === 'tag_gemischt') { var gegenL = R.filter(function (b) { return gezeigt.indexOf(b) < 0 && rest.indexOf(b) < 0 && (b.hoch || (b.w && b.zeit === 'uhr') || b.ohneZahlTag > 0); }); altSaetze(gegenL); zeilen(aussenZuerst(gegenL), 99); }
     } else {
       // Nichts von heute mit Regel: sagen, WARUM nicht — in der Reihenfolge, die am meisten erklaert.
       var geg = R.filter(function (b) { return b.gegossen; }), alt = R.filter(function (b) { return !b.gegossen && b.w && b.op && b.art !== 'unlesbar' && _gsStimmeAlt(b); }), ohneR = R.filter(function (b) { return b.art === 'ohne_regel'; }), leer = R.filter(function (b) { return b.art === 'kein_wert' || b.art === 'unplausibel'; }), unkl = R.filter(function (b) { return b.art === 'unlesbar' || (b.art === 'unklar' && !_gsStimmeAlt(b)); });
@@ -44554,9 +44566,10 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
     letzterDunkler.forEach(function (b) { s.push(_gsSatz('Höchster Wert: {1} ({2}).', _gsStimmeZahl(b.hoch.wert, b.k, b.schwelle), _gsStimmeWann(b.hoch.ts))); }); }
   if (innen.length) {
     // „Alle Messwerte von heute“ nur, wenn heute an KEINER dieser Reihen ein brauchbarer Wert ausserhalb lag — sonst
-    // spricht der Satz nur vom letzten (morgens trocken gemessen, mittags nach dem Regen im Rahmen).
+    // spricht der Satz nur vom letzten (morgens trocken gemessen, mittags nach dem Regen im Rahmen). Und nur, wenn jeder
+    // brauchbare Wert von heute eine Zahl ist (Q5): wo einer von ihnen lag, weiss die Stimme sonst nicht.
     if (!kernW) { kernW = 'gut';
-      s.push(!innen.some(function (b) { return b.heuteAussen > 0; }) ? _gsSatz('Alle Messwerte von heute, für die du eine Regel gesetzt hast, liegen im Rahmen.')
+      s.push(!innen.some(function (b) { return b.heuteAussen > 0 || b.ohneZahlHeute > 0; }) ? _gsSatz('Alle Messwerte von heute, für die du eine Regel gesetzt hast, liegen im Rahmen.')
         : _gsStimmeWerteZahl(innen) === 1 ? _gsSatz('Der letzte brauchbare Messwert von heute, für den du eine Regel gesetzt hast, liegt im Rahmen.')
         : _gsSatz('Die letzten brauchbaren Messwerte von heute, für die du eine Regel gesetzt hast, liegen im Rahmen.')); }
     else s.push(innen.length === 1 ? _gsSatz('Im Rahmen deiner Regeln liegt heute ein Messwert.') : _gsSatz('Im Rahmen deiner Regeln liegen heute {1} Messwerte.', innen.length));
