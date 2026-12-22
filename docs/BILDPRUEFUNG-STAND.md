@@ -7,7 +7,8 @@ Die volle Suite fährt die CI an jedem PR; beim Schreiben lief sie noch.
 
 | Scheibe | Stand | PR | Branch |
 |---|---|---|---|
-| A Quiz-Rangliste (1a) | gebaut, **SQL nicht eingespielt** | #402 | `claude/quiz-ein-urteil` |
+| A Quiz-Rangliste (1a), App | gebaut | #402 | `claude/quiz-ein-urteil` |
+| A Quiz-Rangliste (1a), SQL und Anleitung | bereit, **nicht eingespielt**, wartet auf Fernando | #411 | `claude/quiz-einspielen-sql` |
 | B Falsche Ratschläge (3) | gebaut | #404 | `claude/aufgaben-saison-mond` |
 | B Aufgaben am falschen Ort, „Meine Pflanzen“ (2) | **nicht hier**, macht #383 | #383 | fremd |
 | C Layout und Zahlen (4, 5) | gebaut | #405 | `claude/mehr-layout-koepfe` |
@@ -18,9 +19,12 @@ Die volle Suite fährt die CI an jedem PR; beim Schreiben lief sie noch.
 | H Community (9) | nicht begonnen, zuerst Entwurf als Bild | – | – |
 | I Gartenwissen (10) | nicht begonnen | – | – |
 
+Reihenfolge des Koordinators: #405 → #404 → #402. Versionsnummern vergibt er beim Einreihen; bis dahin nichts pushen.
+#404 hat `main` v33.120 eingezogen.
+
 ## Fernando
 
-1. **Vor dem 31.12.2026, 23:00 UTC:** die Quiz-Migrationen einspielen. Anleitung mit Kontrollabfragen: `docs/QUIZ-EINSPIELEN.md` in #402. Der Merge allein ändert die Jahreswertung nicht.
+1. **Vor dem 31.12.2026, 23:00 UTC:** die Quiz-Migrationen einspielen. Anleitung mit Kontrollabfragen: `docs/QUIZ-EINSPIELEN.md` in #411. Der Merge allein ändert die Jahreswertung nicht.
 2. Bilddienst mit Kosten oder eigene Illustrationen (F).
 3. Testbeiträge und Testinserate löschen: ja oder nein. Gelöscht wurde nichts.
 4. Mondkalender: Der Tagestyp folgt dem Tierkreiszeichen. Kalender nach Sternbildern kommen oft auf andere Tage.
@@ -29,7 +33,7 @@ Die volle Suite fährt die CI an jedem PR; beim Schreiben lief sie noch.
 
 - **#383 und #404 berühren dieselben Zeilen-Arten:** jede Fälligkeit braucht `_gsTaskDays(t, p, key)` mit Pflanze und Schlüssel. Wer als Zweiter einreiht, prüft das.
 - Der Server kennt die Winterpause nicht (Brett-Befund auf diesem Branch): Dünge-Pushes im Winter bleiben möglich.
-- Brett `2026-12-22-aa722c92`: Vorschläge 1 bis 3 stecken in #404; Vorschlag 4 (Prompt in `garden-scan-analyze`) ist offen und braucht eine Auslieferung.
+- Brett `2026-12-22-aa722c92`: Vorschläge 1 bis 3 stecken in #404; der Eintrag wird mit #404 geschlossen. Vorschlag 4 (Prompt in `garden-scan-analyze`) ist ein eigener Befund, und braucht eine Auslieferung.
 - „Nach der Ernte ist die Aufgabe weg“ ist nicht rechenbar: nichts markiert eine Pflanzung als abgeerntet. Es gilt nur das Saisonende.
 - Der Pilz-Scanner schickt weiter die gespeicherte Handwahl der Region mit.
 - Die Zahl an der Glocke zählt weiter Aufgaben plus Mitteilungen.
