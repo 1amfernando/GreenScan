@@ -1435,6 +1435,140 @@ const FAELLE = [
     },
   },
   {
+    name: 'Prüfwerk R3 · Gift (v33.120, Brett 865e4e4c): keine Ernte-Schätzung für eine Art, die die App als giftig kennt — Petersilie + Schierling und Schnittlauch + Herbstzeitlose (je in variety und latin), Petersilie + Knollenblätterpilz in latin; die 41 Kulturen nach Namen und mit ihrem Latein in latin und variety, „Cherry Bomb" und ein Synonym behalten sie; der Grund trägt EINEN Punkt (Befund ae52f7ce)',
+    lauf: () => {
+      const heute = gsHeuteTag();
+      const sich = plantings;
+      const klagen = [];
+      try {
+        // eine Pflanzung, deren Schätzung in drei Tagen liegt (Mitte der Kulturdauer, wie R3 rechnet)
+        const PFL = (id, name, extra) => {
+          const k = _gsKulturZuPflanze(Object.assign({ name: name }, extra || {}));
+          const mitte = Math.round((k.k.minDays + k.k.maxDays) / 2);
+          return Object.assign({ id: id, gardenId: 'g1', name: name, date: _gsKalTagPlus(heute, 3 - mitte), added: new Date(Date.now()).toISOString() }, extra || {});
+        };
+        const hat = (ev, art, id) => ev.some(e => e.id === art + ':' + id);
+        const gift = [PFL('k3g1', 'Petersilie', { variety: 'Conium maculatum' }), PFL('k3g2', 'Petersilie', { latin: 'Conium maculatum' }),
+          PFL('k3g3', 'Schnittlauch', { variety: 'Colchicum autumnale' }), PFL('k3g4', 'Schnittlauch', { latin: 'Colchicum autumnale' }),
+          PFL('k3g5', 'Petersilie', { latin: 'Amanita phalloides' })];
+        const harmlos = [];
+        Object.keys(PLANT_DB).forEach((k, i) => {
+          harmlos.push(PFL('k3n' + i, k));
+          const lat = PLANT_DB[k].latName;
+          if (lat) { harmlos.push(PFL('k3l' + i, k, { latin: lat })); harmlos.push(PFL('k3v' + i, k, { variety: lat })); }
+        });
+        harmlos.push(PFL('k3s1', 'Tomaten', { variety: 'Cherry Bomb' }), PFL('k3s2', 'Tomaten', { variety: 'Lycopersicon esculentum' }));
+        plantings = sich.concat(gift, harmlos);
+        const meta = {};
+        const ev = gsKalenderEreignisse(_gsKalTagPlus(heute, -200), _gsKalTagPlus(heute, 30), { meta: meta });
+        gift.forEach(pl => {
+          const wo = pl.variety ? 'variety ' + pl.variety : 'latin ' + pl.latin;
+          if (hat(ev, 'ernte', pl.id)) klagen.push(pl.name + ' (' + wo + ') bekommt eine Ernte-Schätzung');
+          if (!hat(ev, 'gepflanzt', pl.id)) klagen.push(pl.name + ' (' + wo + ') steht nicht mehr als „gepflanzt" im Kalender');
+          if (_gsPflanzeGiftig(pl) !== true) klagen.push(pl.name + ' (' + wo + '): _gsPflanzeGiftig = ' + JSON.stringify(_gsPflanzeGiftig(pl)));
+        });
+        const fehlt = harmlos.filter(pl => !hat(ev, 'ernte', pl.id));
+        if (fehlt.length) klagen.push(fehlt.length + ' von ' + harmlos.length + ' harmlosen ohne Schätzung: ' + fehlt.slice(0, 4).map(pl => pl.name + (pl.latin ? ' / latin ' + pl.latin : pl.variety ? ' / variety ' + pl.variety : '')).join(', '));
+        if (meta.ernte_ungeprueft) klagen.push('mit bereiter Artenliste meldet der Kalender „nicht geprüft": ' + JSON.stringify(meta.ernte_ungeprueft));
+        const e0 = ev.find(e => e.id === 'ernte:k3n0');
+        if (!e0 || e0.grund.indexOf('gepflanzt am ' + _gsKalDatumKurz(harmlos[0].date) + ' Eine Schätzung, kein Versprechen') < 0 || /\.\.(?!\.)/.test(e0.grund)) klagen.push('Grund mit einem Punkt nach dem Datum erwartet: „' + (e0 && e0.grund) + '"');
+        if (klagen.length) return { ok: false, warum: klagen.slice(0, 6).join(' · ') + (klagen.length > 6 ? ' · (+' + (klagen.length - 6) + ')' : '') };
+        return { ok: true, info: gift.length + ' giftige Lagen: keine Schätzung, weiter „gepflanzt" · ' + harmlos.length + ' harmlose: Schätzung · Grund „…gepflanzt am ' + _gsKalDatumKurz(harmlos[0].date) + ' Eine Schätzung…"' };
+      } finally { plantings = sich; }
+    },
+  },
+  {
+    name: 'Prüfwerk R3 · Bestand und ohne Artenliste (v33.120): eine Pflanzung aus einem KI-Plan, gespeichert wie vor dem Fix, bekommt beim Start keine Ernte-Schätzung, keine Gartenrezepte und keinen Ernte-Punkt bei Lina; fehlt die Artenliste oder lädt sie noch, gibt es keine Schätzung — und der Kalender sagt es mit Grund; mit Liste steht der Satz nicht da',
+    aussen: async (p) => {
+      const br = p.context().browser();
+      const klagen = [];
+      const start = async (o) => {
+        const c = await br.newContext({ viewport: { width: 412, height: 915 } });
+        const q = await c.newPage();
+        let n = 0, gehalten = null;
+        await q.route('**', r => {
+          const u = r.request().url();
+          if (!u.startsWith('file:')) return r.abort();
+          if (/plants\.v1\.js/.test(u) && o.liste !== 'ok') { n++; if (o.liste === 'laedt' && n === 2) { gehalten = r; return; } return r.abort(); }
+          return r.continue();
+        });
+        await q.clock.setFixedTime(HEUTE_MS);
+        await q.addInitScript(SEED);
+        if (o.vorher) await q.addInitScript(o.vorher);
+        await q.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
+        await q.waitForTimeout(4000);
+        await q.evaluate(() => { document.documentElement.classList.remove('gs-preauth'); window.gsRequire = () => true; window.gsToast = () => {}; window.showProfileToast = () => {}; window.gsHaptic = () => {}; });
+        return { c: c, q: q, n: () => n, frei: async () => { if (gehalten) { const g = gehalten; gehalten = null; try { await g.abort(); } catch (_) {} } } };
+      };
+      // (1) Bestand: so legt die Übernahme eines KI-Plans eine Pflanzung ab (variety: p.latin) — vor dem Start im Speicher
+      const vorher = () => {
+        try {
+          const l = JSON.parse(localStorage.getItem('gs_plantings') || '[]');
+          const tag = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+          l.push({ id: 'plant_v119_alt', gardenId: 'g1', name: 'Petersilie', variety: 'Conium maculatum', date: tag(70), count: 1, notes: 'Aus KI-Plan · Abstand 20 cm', added: new Date().toISOString(), fromPlan: 'plan_v119' },
+                 { id: 'plant_v119_rad', gardenId: 'g1', name: 'Radieschen', variety: '', date: tag(30), count: 1, notes: 'Aus KI-Plan', added: new Date().toISOString(), fromPlan: 'plan_v119' });
+          localStorage.setItem('gs_plantings', JSON.stringify(l));
+        } catch (_) {}
+      };
+      let s = await start({ liste: 'ok', vorher: vorher });
+      try {
+        const r = await s.q.evaluate(() => {
+          const h = gsHeuteTag(), meta = {};
+          const pl = plantings.find(x => x && x.id === 'plant_v119_alt');
+          const ev = gsKalenderEreignisse(_gsKalTagPlus(h, -200), _gsKalTagPlus(h, 200), { meta: meta });
+          const g = gsGartenRezepte(), oa = (g.pflanzen.ohneArt || []).find(x => x.name === 'Petersilie');
+          return { variety: pl ? pl.variety : null, alt: ev.some(e => e.id === 'ernte:plant_v119_alt'), gepflanzt: ev.some(e => e.id === 'gepflanzt:plant_v119_alt'),
+            rad: ev.some(e => e.id === 'ernte:plant_v119_rad'), rez: g.rezepte.filter(x => (x.pflanzen || []).indexOf('Petersilie') >= 0).length, grund: oa ? oa.grund : null,
+            lina: _gsLinaAuffaellig().filter(x => x.art === 'ernte').map(x => x.satz), meta: meta };
+        });
+        if (r.variety !== 'Conium maculatum') klagen.push('(1) misst nichts: die gespeicherte Pflanzung kam ohne variety an (' + JSON.stringify(r.variety) + ')');
+        else {
+          if (r.alt) klagen.push('(1) Bestand: Petersilie mit Conium in variety bekommt eine Ernte-Schätzung');
+          if (!r.gepflanzt) klagen.push('(1) Bestand: die Pflanzung steht nicht mehr im Kalender');
+          if (!r.rad) klagen.push('(1) die harmlose Pflanzung daneben hat keine Schätzung');
+          if (r.rez || r.grund !== 'gift') klagen.push('(1) Bestand: ' + r.rez + ' Gartenrezepte für Petersilie, Grund ' + r.grund);
+          if (r.lina.some(x => /Petersilie/.test(x))) klagen.push('(1) Lina nennt die Petersilie erntereif: „' + r.lina[0] + '"');
+          if (r.meta.ernte_ungeprueft) klagen.push('(1) mit Liste „nicht geprüft": ' + JSON.stringify(r.meta.ernte_ungeprueft));
+        }
+      } finally { await s.c.close(); }
+      // (2) fehlt · (3) lädt: keine Schätzung — und der Kalender sagt es, mit dem Grund aus gsArtenStand
+      for (const zustand of ['fehlt', 'laedt']) {
+        s = await start({ liste: zustand });
+        try {
+          const r = await s.q.evaluate(() => {
+            const h = gsHeuteTag(), meta = {}, st = gsArtenStand();
+            const pl = plantings.find(x => x && x.id === 'plant_seed_1');
+            const kul = pl ? _gsKulturZuPflanze(pl) : null;
+            const tag = (pl && kul) ? _gsKalTag(new Date(new Date(String(pl.date).slice(0, 10) + 'T12:00:00').getTime() + Math.round((kul.k.minDays + kul.k.maxDays) / 2) * 864e5)) : null;
+            const ev = gsKalenderEreignisse(_gsKalTagPlus(h, -200), _gsKalTagPlus(h, 200), { meta: meta });
+            let zeile = '';
+            if (tag) { gsKalenderOeffnenAm(tag); const z = document.querySelector('#modal-content .gs-kal-ungeprueft'); zeile = z ? z.textContent : ''; try { closeModal('detail-modal'); } catch (_) {} }
+            return { db: (window.DB && DB.length) || 0, stand: st.zustand, grund: st.grund, tag: tag, ernte: ev.some(e => e.id === 'ernte:plant_seed_1'), meta: meta, zeile: zeile };
+          });
+          const t = '(' + (zustand === 'fehlt' ? 2 : 3) + ' ' + zustand + ')';
+          if (r.stand !== zustand || r.db) klagen.push(t + ' misst nichts: Stand ' + r.stand + ', ' + r.db + ' Arten (' + s.n() + ' Anfragen)');
+          else if (!r.tag) klagen.push(t + ' misst nichts: die Beispiel-Pflanzung hat keine Kulturdaten');
+          else {
+            if (r.ernte) klagen.push(t + ' ohne Artenliste schätzt der Kalender trotzdem');
+            if (!r.meta.ernte_ungeprueft || r.meta.ernte_ungeprueft.anzahl < 1 || r.meta.ernte_ungeprueft.grund !== r.grund) klagen.push(t + ' meta: ' + JSON.stringify(r.meta) + ', Grund des Stands „' + r.grund + '"');
+            if (r.zeile.indexOf('fehlt die Ernte-Schätzung') < 0 || r.zeile.indexOf(r.grund) < 0) klagen.push(t + ' der Kalender sagt es nicht: „' + r.zeile + '"');
+          }
+        } finally { await s.frei(); await s.c.close(); }
+      }
+      // (4) Gegenrichtung: mit Liste kein Satz — im laufenden Kalender des Prüfstands
+      const g4 = await p.evaluate(() => {
+        const pl = plantings.find(x => x && x.id === 'plant_seed_1'); const kul = pl ? _gsKulturZuPflanze(pl) : null; if (!pl || !kul) return { ok: false, z: 'keine Beispiel-Pflanzung' };
+        const tag = _gsKalTag(new Date(new Date(String(pl.date).slice(0, 10) + 'T12:00:00').getTime() + Math.round((kul.k.minDays + kul.k.maxDays) / 2) * 864e5));
+        gsKalenderOeffnenAm(tag); const z = document.querySelector('#modal-content .gs-kal-ungeprueft'); const zahl = document.querySelectorAll('#modal-content .gs-kal-zeile').length;
+        try { closeModal('detail-modal'); } catch (_) {}
+        return { ok: !z, z: z ? z.textContent : '', zahl: zahl };
+      });
+      if (!g4.ok) klagen.push('(4) mit Artenliste steht der Satz trotzdem da: „' + g4.z + '"');
+      if (klagen.length) return { ok: false, warum: klagen.slice(0, 6).join(' · ') + (klagen.length > 6 ? ' · (+' + (klagen.length - 6) + ')' : '') };
+      return { ok: true, info: 'Bestand (beim Start aus dem Speicher): keine Schätzung, 0 Rezepte (gift), kein Ernte-Punkt; die harmlose daneben behält ihre · fehlt und lädt: keine Schätzung, der Kalender nennt den Grund · mit Liste kein Satz' };
+    },
+  },
+  {
     name: 'Prüfwerk R4 · erntereif geschätzt, nichts eingetragen: 12 Tage nach der Schätzung → verletzt mit Tagen; Log-Zeile → erfüllt mit Menge im Grund; Log ohne Pflanzenangabe → „nicht prüfbar", nie „nichts eingetragen"',
     lauf: () => {
       const heute = gsHeuteTag();

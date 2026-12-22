@@ -45,7 +45,7 @@ let A = null;   // das Modul (ESM) — in `haupt` geladen
 
 // ── Das Werkzeug als PROZESS: was eine Sitzung wirklich tippt.
 function werkzeug(wurzel, args, env) {
-  const r = cp.spawnSync(process.execPath, [WERKZEUG].concat(args), { encoding: 'utf8', env: Object.assign({}, process.env, { AUSTAUSCH_WURZEL: wurzel, AUSTAUSCH_VON: '' }, env || {}) });
+  const r = cp.spawnSync(process.execPath, [WERKZEUG].concat(args), { encoding: 'utf8', env: Object.assign({}, process.env, { AUSTAUSCH_WURZEL: wurzel, AUSTAUSCH_VON: '', CLAUDE_CODE_REMOTE_SESSION_ID: '' }, env || {}) });
   return { code: r.status, aus: (r.stdout || '') + (r.stderr || '') };
 }
 function g(dir, args) {
@@ -116,6 +116,33 @@ function zahlenPruefen(w, liste) {
     if (Number(m[1]) !== ist) f.push('STATUS.md §1 nennt ' + m[1] + ' ' + z.was + ', gemessen ' + ist + '  (' + z.befehl + ')');
   }
   return { fehler: f, stellen };
+}
+
+// ── Eine Markdown-Tabelle endet an der ersten Leerzeile. Ein RISS ist ein Block aus |-Zeilen OHNE
+// Trennzeile (|---|) an zweiter Stelle, dessen erste Zeile eine ganze Tabellenzeile ist (beginnt und
+// endet mit |, mindestens zwei Zellen): der Rest einer Tabelle, in die jemand einen Absatz gesetzt hat.
+// Gemessen 08.12.2026 (kia, Z2): docs/SPEICHER-V2.md §3 — die Scheiben 6–9 standen als Fliesstext da.
+// Ein Zaun schliesst nur mit demselben Zeichen in mindestens derselben Laenge (vier Backticks um drei).
+// NICHT gesehen (gebaut gemessen, kommt heute in keinem der Dokumente vor): Restzeilen ohne Schluss-Strich,
+// Tabellen in Zitatbloecken, Tabellen ohne fuehrenden Strich, einspaltige Tabellen. Und eine einzelne
+// Prosa-Zeile der Form „| x | y |“ oder eingerueckter Code mit |-Zeilen wuerde gemeldet, ohne ein Riss zu sein.
+function tabellenRisse(text) {
+  const z = String(text).split('\n'), risse = [];
+  const tz = (s) => /^\s*\|/.test(s);
+  const trenn = (s) => /^\s*\|\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(s);
+  const zellen = (s) => { let t = s.trim().replace(/\\\|/g, '\u0000'); if (t[0] === '|') t = t.slice(1); if (t.slice(-1) === '|') t = t.slice(0, -1); return t.split('|').length; };
+  const ganz = (s) => { const t = s.trim(); return t.length > 2 && t[0] === '|' && t.slice(-1) === '|' && zellen(t) >= 2; };
+  let zaun = '', tabellen = 0;
+  for (let i = 0; i < z.length; i++) {
+    const zm = z[i].match(/^\s*(`{3,}|~{3,})(.*)$/);
+    if (zm) { if (!zaun) zaun = zm[1]; else if (zm[1][0] === zaun[0] && zm[1].length >= zaun.length && !zm[2].trim()) zaun = ''; continue; }
+    if (zaun || !tz(z[i])) continue;
+    let j = i; while (j + 1 < z.length && tz(z[j + 1])) j++;
+    if (j > i && trenn(z[i + 1])) tabellen++;
+    else if (ganz(z[i])) risse.push({ von: i + 1, bis: j + 1, anfang: z[i].trim().slice(0, 60) });
+    i = j;
+  }
+  return { risse, tabellen };
 }
 
 const FAELLE = [
@@ -454,6 +481,36 @@ const FAELLE = [
     },
   },
   {
+    name: 'B4 · Tabellen · in keinem Dokument, das eine Sitzung der naechsten hinterlaesst, ist eine Markdown-Tabelle zerrissen (ein Absatz oder eine Leerzeile zwischen zwei Zeilen derselben Tabelle) — und die Regel sieht gebaute Risse',
+    lauf: () => {
+      const K = '| # | Scheibe |\n|---|---|\n', blind = [];
+      const soll = (name, text, n) => { const r = tabellenRisse(text).risse.length; if (r !== n) blind.push(name + ': ' + r + ' statt ' + n); };
+      soll('ganze Tabelle', 'Text\n\n' + K + '| 1 | a |\n| 2 | b |\n\nText', 0);
+      soll('Absatz NACH der Tabelle', K + '| 1 | a |\n| 2 | b |\n\n**Stand:** Text\n\n### Weiter', 0);
+      soll('Absatz mitten in der Tabelle', K + '| 1 | a |\n\n**Stand:** Text\n| 2 | b |\n| 3 | c |\n', 1);
+      soll('Leerzeile mitten in der Tabelle', K + '| 1 | a |\n\n| 2 | b |\n', 1);
+      soll('Zitat mitten in der Tabelle', K + '| 1 | a |\n> Hinweis\n| 2 | b |\n', 1);
+      soll('zwei Tabellen, jede mit Kopf', K + '| 1 | a |\n\n' + K + '| 2 | b |\n', 0);
+      soll('eingerueckte Tabelle in einer Liste', '- Punkt\n  | a | b |\n  |---|---|\n  | 1 | 2 |\n', 0);
+      soll('|-Zeilen im Code-Block', '```\n| 1 | a |\n| 2 | b |\n```\n', 0);
+      soll('SQL-Fortsetzung „|| count(*)“ am Zeilenanfang', 'Text `select a\n|| count(*) … group by 1` ist kein SQL\n', 0);
+      soll('kurze Trennzeile |-|-|', '| a | b |\n|-|-|\n| 1 | 2 |\n', 0);
+      soll('vier Backticks um drei, Riss dahinter', '````\n```\n| 1 | a |\n```\n````\n\n' + K + '| 1 | a |\n\nAbsatz\n| 2 | b |\n', 1);
+      soll('~~~ mit ``` innen, Riss dahinter', '~~~\n```\n| 1 | a |\n~~~\n\n' + K + '| 1 | a |\n\n| 2 | b |\n', 1);
+      if (blind.length) return { ok: false, warum: 'die Regel selbst stimmt nicht: ' + blind.join(' · ') };
+      const dateien = ['STATUS.md', 'ROADMAP.md', 'CLAUDE.md', 'AGENTS.md', 'README.md'].concat(
+        ['docs', 'docs/memory', 'docs/austausch'].reduce((l, d) => l.concat(gibt(d) ? fs.readdirSync(path.join(WURZEL, d)).filter(n => /\.md$/.test(n)).map(n => d + '/' + n) : []), [])).filter(d => gibt(d));
+      const f = []; let tabellen = 0;
+      for (const d of dateien) {
+        const r = tabellenRisse(lies(d)); tabellen += r.tabellen;
+        for (const x of r.risse) f.push(d + ':' + x.von + (x.bis > x.von ? '–' + x.bis : '') + ' — ' + (x.bis - x.von + 1) + ' Tabellenzeile(n) ohne Kopf („' + x.anfang + '…“): davor steht eine Leerzeile oder ein Absatz MITTEN in der Tabelle — der Absatz gehoert hinter ihre letzte Zeile');
+      }
+      if (tabellen < 50) return { ok: false, warum: 'nur ' + tabellen + ' Tabellen in ' + dateien.length + ' Dokumenten gefunden — die Suche sieht offenbar nichts' };
+      if (f.length) return { ok: false, warum: f.slice(0, 5).join(' · ') + (f.length > 5 ? ' · +' + (f.length - 5) + ' weitere' : '') };
+      return { ok: true, info: tabellen + ' Tabellen in ' + dateien.length + ' Dokumenten, keine zerrissen · Regel gegen 12 gebaute Texte (5 Risse, 7 gute Formen)' };
+    },
+  },
+  {
     name: 'C1 · Die Pruefung sieht Fehler · gebaute kaputte Eintraege werden je mit dem RICHTIGEN Grund abgelehnt, gute kommen durch — und jede bekannte Form eines Geheimnisses wird erkannt, auch am Anfang einer Zeile',
     lauf: () => {
       const bf = mk('befund'), fr = mk('frage');
@@ -589,6 +646,10 @@ const FAELLE = [
       const eigen = mk('antwort', { bezug: [bz('baut_auf', b3)], anker: [{ datei: 'a.js', text: 'function gsEins(){' }] });
       const m3 = A.marken(b3, A.ableiten([b3, eigen]), datei['a.js']), m1 = A.marken(b1, A.ableiten(alle), datei['a.js']), mx = A.marken(mk('befund', { stichworte: ['gsWeg'] }), A.ableiten(alle), datei['a.js']);
       if (m3.indexOf('noch niemand dazu') < 0 || m1.indexOf('noch niemand dazu') >= 0 || !mx.some(x => /nennt Code, den es nicht mehr gibt: gsWeg/.test(x))) return { ok: false, warum: 'Marken: eigener Nachtrag → ' + JSON.stringify(m3) + ' · fremde Antwort → ' + JSON.stringify(m1) + ' · fehlender Name → ' + JSON.stringify(mx) };
+      // Eine Frage mit Vorarbeit eines ANDEREN nennt sie; ein eigener Nachtrag ist keine, und ohne Vorarbeit bleibt der alte Satz.
+      const vorarb = mk('antwort', { von: 'sitzung/c', bezug: [bz('baut_auf', f2)] }), nachtr = mk('antwort', { von: 'sitzung/b', bezug: [bz('baut_auf', f2)] });
+      const v1 = A.marken(f2, A.ableiten([f2, vorarb]), '')[0], v2 = A.marken(f2, A.ableiten([f2, nachtr]), '')[0], v3 = A.marken(f2, A.ableiten([f2]), '')[0];
+      if (!/^ohne Antwort, Vorarbeit in /.test(v1) || v1.indexOf(vorarb.id) < 0 || !/^ohne Antwort( · an Fernando)?$/.test(v2) || v3 !== v2) return { ok: false, warum: 'Vorarbeit an einer Frage: eines anderen → „' + v1 + '" · eigener Nachtrag → „' + v2 + '" · keine → „' + v3 + '"' };
       // Nachbarn: der offene Eintrag eines ANDEREN — und ein verworfener als Irrweg mit seinem Grund.
       const irr = mk('idee', { von: 'sitzung/c', stichworte: ['kachel'] }), zu = mk('abschluss', { von: 'sitzung/c', text: 'kostet 40 ms je Start', bezug: [bz('schliesst', irr)] });
       const neu = mk('befund', { von: 'sitzung/neu', stichworte: ['kachel'] }), nb = A.nachbarn(neu, [b1, f2, irr, zu, neu]);
@@ -6741,6 +6802,235 @@ const FAELLE = [
         if (rundeFehlt) return { offen: true, warum: 'Teil 6 (die Agenten-Runde) nicht pruefbar: ' + rundePfad + ' fehlt — die Teile 1 bis 5 sind ok' };
         return { ok: true, info: 'einzeilig: ' + einzN + ' Faelle beim Schreiben abgelehnt, beim Lesen unlesbar mit Grund · mehrzeilig, ZWJ-Emoji, weicher Trennstrich lesbar · Gruende ohne rohen Wert · ZWJ mitten im Text bleibt, Kette und Rand sichtbar · keine Runner-Zeile (Wand), JSON bleibt JSON · holen/zeige/ernten/klasse/FEHLERKLASSE? ohne gefaelschten Block · A8 in einer Zeile · offener Halt mit Grund, offene Lage NICHT GERECHNET · naechste: Kuerzel nicht bestimmbar · R5c: sechs Doppelgaenger-Namen unterscheidbar (FRISCHE, abweichend, {quelle}, UNLESBAR, zeige), Wand nur neben Nicht-ASCII nachsichtig, strenge Namen · Runde faltet einzeilige Felder, einspielen nimmt den Stapel an, Grund in einer Zeile · R5d: zehn Namensstellen mit Doppelgaenger (HALT, STRITTIG, DEIN EINTRAG, FASSUNG, naechste, antworte, zeige-Bezug, sichern neu/Nicht gesichert/Neu angelegt), Runde mit Sicherheitsbefund/leeren Stichworten/klasse, vier Raender der Wand' };
       } catch (e) { return { ok: false, warum: f.concat('Ausnahme: ' + String(e.message).split('\n')[0]).join(' · ') }; } finally { weg(eltern); }
+    },
+  },
+  {
+    name: 'C37 · Das Adressbuch (22.12.2026) · welche SITZUNG arbeitet auf einem Branch: der neueste EIGENE Commit nennt sie (nie einer, den ein Merge von main mitbrachte), ein neuer Branch ohne eigenen Commit nicht die des letzten Mergers, ein gemergter noch seine; dazu die Ausgabe — offene Arbeit zuerst, die Regel zum Anschreiben, `zeige` nennt, wer den Eintrag schrieb, auch wenn sein Branch geloescht ist',
+    lauf: () => {
+      const eltern = tmp('adr'), bare = path.join(eltern, 'origin.git'), d = path.join(eltern, 'klon');
+      const S = (x) => 'session_' + (x + '0123456789abcdefghijkl').slice(0, 22), zeile = (x) => '\n\nCo-Authored-By: x <x@example.com>\nClaude-Session: https://claude.ai/code/' + S(x);
+      try {
+        const f = [];
+        // Der Leser allein: gute und schlechte Formen.
+        for (const [text, soll, was] of [
+          ['t' + zeile('AAA'), S('AAA'), 'die Zeile am Ende'], ['t' + zeile('AAA') + zeile('BBB'), S('BBB'), 'zwei Zeilen (Squash): die letzte'], ['t\r\n\r\nClaude-Session: https://claude.ai/code/' + S('AAA') + '\r\n', S('AAA'), 'CRLF'],
+          ['t\n\nSiehe Claude-Session: https://claude.ai/code/' + S('AAA'), null, 'mitten in einem Satz'], ['t\n\nClaude-Session: https://example.com/code/' + S('AAA'), null, 'ein anderer Wirt'],
+          ['t\n\nClaude-Session: https://claude.ai/code/' + S('AAA') + '\u001b[8m', null, 'ein Steuerzeichen dahinter'], ['t\n\nClaude-Session: https://claude.ai/code/session_x', null, 'zu kurz'], ['', null, 'leer'],
+        ]) { const ist = A.sitzungAusText(text); if (ist !== soll) f.push('sitzungAusText, ' + was + ': ' + ist + ' statt ' + soll); }
+        cp.execFileSync('git', ['init', '-q', '--bare', '-b', 'main', bare]);
+        fs.mkdirSync(d); g(d, ['init', '-q', '-b', 'main', '.']); g(d, ['remote', 'add', 'origin', 'file://' + bare]);
+        const c = (datei, text, msg) => { fs.writeFileSync(path.join(d, datei), text); g(d, ['add', '-A']); g(d, ['commit', '-q', '-m', msg]); };
+        fs.writeFileSync(path.join(d, 'index.html'), QUELLE); c('sw.js', "const VERSION = 'gs-v1.00';\n", 'start'); g(d, ['push', '-q', 'origin', 'main']);
+        // claude/gemergt: gemergt mit einem Merge-Commit, den der Merger (MMM) schrieb. Sein Eintrag geht mit, der Branch wird geloescht.
+        g(d, ['checkout', '-q', '-b', 'claude/weg']);
+        const e = mk('frage', { von: 'sitzung/claude/weg', titel: 'Wer misst das nach?' }); ablegen(d, e); c('w.txt', 'w\n', 'w' + zeile('WWW')); g(d, ['push', '-q', 'origin', 'claude/weg']);
+        g(d, ['checkout', '-q', '-b', 'claude/gemergt', 'main']); c('g.txt', '1\n', 'g1' + zeile('GGG'));
+        // Seine Spitze ist fuenf Minuten juenger als alles andere (eine vorgehende Uhr): er stuende sonst vorn in der kurzen Liste.
+        fs.writeFileSync(path.join(d, 'g.txt'), '2\n'); cp.execFileSync('git', ['-C', d, '-c', 'user.email=p@example.com', '-c', 'user.name=p', '-c', 'commit.gpgsign=false', 'commit', '-q', '-am', 'g2 ohne Zeile'], { env: Object.assign({}, process.env, { GIT_COMMITTER_DATE: new Date(Date.now() + 3e5).toISOString() }) }); g(d, ['push', '-q', 'origin', 'claude/gemergt']);
+        g(d, ['checkout', '-q', 'main']);
+        g(d, ['merge', '-q', '--no-ff', '-m', 'Merge weg' + zeile('MMM'), 'claude/weg']); g(d, ['merge', '-q', '--no-ff', '-m', 'Merge gemergt' + zeile('MMM'), 'claude/gemergt']); g(d, ['push', '-q', 'origin', 'main']);
+        g(d, ['push', '-q', 'origin', '--delete', 'claude/weg']);
+        // claude/a: ein eigener Commit (AAA), dann main hereingeholt — der Merge-Commit traegt KEINE Zeile, die mitgebrachten tragen MMM/GGG/WWW.
+        g(d, ['checkout', '-q', '-b', 'claude/a', 'main~2']); c('a.txt', 'a\n', 'a' + zeile('AAA')); g(d, ['merge', '-q', '--no-ff', '-m', 'main hereingeholt', 'main']); g(d, ['push', '-q', 'origin', 'claude/a']);
+        // claude/mix: ein eigener Commit (NNN), danach ein fremder, noch NICHT gemergter Branch hereingeholt (der Merge-Commit ohne Zeile, der fremde juenger).
+        g(d, ['checkout', '-q', '-b', 'fremd-lokal', 'main']); c('f.txt', 'f\n', 'f' + zeile('ZZZ')); g(d, ['checkout', '-q', '-b', 'claude/mix', 'main']); c('m.txt', 'm\n', 'm' + zeile('NNN')); g(d, ['merge', '-q', '--no-ff', '-m', 'fremden Branch hereingeholt', 'fremd-lokal']); g(d, ['push', '-q', 'origin', 'claude/mix']);
+        // claude/wechsel: erst XXX, dann YYY. claude/ohne: niemand genannt. claude/neu: noch nichts Eigenes (Spitze = der Merge von MMM).
+        g(d, ['checkout', '-q', '-b', 'claude/wechsel', 'main']); c('x.txt', '1\n', 'x' + zeile('XXX')); c('x.txt', '2\n', 'y' + zeile('YYY')); g(d, ['push', '-q', 'origin', 'claude/wechsel']);
+        g(d, ['checkout', '-q', '-b', 'claude/ohne', 'main']); c('o.txt', 'o\n', 'niemand'); g(d, ['push', '-q', 'origin', 'claude/ohne']);
+        g(d, ['push', '-q', 'origin', 'main:refs/heads/claude/neu']);
+        g(d, ['checkout', '-q', '-b', 'claude/ich', 'main']); g(d, ['fetch', '-q', '--prune', 'origin']);
+        const adr = A.sitzungenDerZweige(d, ['a', 'mix', 'wechsel', 'ohne', 'neu', 'gemergt'].map(x => 'origin/claude/' + x)), kurzA = (x) => { const a = adr.get('origin/claude/' + x); return [a.sitzung, a.weitere.join('+'), a.eigene, a.aufMain, a.leer].join('|'); };
+        for (const [x, soll] of [['a', [S('AAA'), '', 2, false, false]], ['mix', [S('NNN'), '', 2, false, false]], ['wechsel', [S('YYY'), S('XXX'), 2, false, false]], ['ohne', ['', '', 1, false, false]], ['neu', ['', '', 0, true, true]], ['gemergt', [S('GGG'), '', 0, true, false]]]) if (kurzA(x) !== soll.join('|')) f.push('claude/' + x + ': ' + kurzA(x) + ' — erwartet ' + soll.join('|'));
+        // Die Ausgabe: was jemand liest, der parallel arbeitet.
+        const r = werkzeug(d, ['--nur-lokal']), fb = (r.aus.split(/\nFRISCHE BRANCHES/)[1] || '').split('\n').slice(1), zl = (x) => fb.findIndex(l => l.trim().split('   ')[0] === 'origin/claude/' + x);
+        for (const [x, re] of [['a', new RegExp('→ ' + S('AAA') + '$')], ['wechsel', new RegExp('→ ' + S('YYY') + ' \\(davor ' + S('XXX') + '\\)$')], ['ohne', /→ Sitzung unbekannt \(kein eigener Commit nennt sie\)$/], ['neu', /· noch kein eigener Commit$/], ['gemergt', new RegExp('· schon ganz auf main → ' + S('GGG') + '$')]]) if (zl(x) < 0 || !re.test(fb[zl(x)])) f.push('Zeile claude/' + x + ': „' + (fb[zl(x)] || 'fehlt') + '" — erwartet ' + re);
+        if (Math.max(zl('a'), zl('wechsel'), zl('ohne')) > Math.min(zl('neu'), zl('gemergt'))) f.push('ein Branch ohne offene Arbeit steht vor einem mit: ' + fb.slice(0, 6).map(l => l.trim().split('   ')[0]).join(', '));
+        if (!/nur, wenn sie etwas TUN muss/.test(r.aus) || !/nie eine Freigabe/.test(r.aus)) f.push('die Regel zum Anschreiben steht nicht bei den Adressen');
+        // `zeige`: der Schreiber eines Eintrags, dessen Branch geloescht ist; ein Eintrag ohne Commit nennt niemanden.
+        let z = werkzeug(d, ['zeige', e.id, '--nur-lokal']); if (!new RegExp('Wen fragen: ' + S('WWW') + ' \\(laut dem Commit [0-9a-f]{12}').test(z.aus)) f.push('`zeige` nennt den Schreiber des Eintrags nicht: ' + kurz((z.aus.match(/Wen fragen.*/) || ['keine Zeile'])[0], 160));
+        const neuE = mk('idee', { von: 'sitzung/claude/ich' }); ablegen(d, neuE); z = werkzeug(d, ['zeige', neuE.id, '--nur-lokal']); if (/Wen fragen/.test(z.aus)) f.push('ein Eintrag, den noch kein Commit traegt, nennt jemanden: ' + kurz((z.aus.match(/Wen fragen.*/) || [''])[0], 160));
+        // Geerntet: ein anderer legt dieselbe Datei auf seinem Branch noch einmal an. Gefragt wird der Schreiber, solange sein Branch steht;
+        // danach sagt die Zeile, wer den Eintrag hierher BRACHTE — nicht, wer ihn schrieb.
+        g(d, ['checkout', '-q', '-f', '-b', 'claude/schreibt', 'main']); const e2 = mk('frage', { von: 'sitzung/claude/schreibt', titel: 'Und wer dies?' }); ablegen(d, e2); c('s.txt', 's\n', 's' + zeile('SSS')); g(d, ['push', '-q', 'origin', 'claude/schreibt']);
+        g(d, ['checkout', '-q', '-b', 'claude/erntet', 'main']); ablegen(d, e2); c('r.txt', 'r\n', 'r' + zeile('RRR')); g(d, ['fetch', '-q', 'origin']);
+        const wenF = () => (werkzeug(d, ['zeige', e2.id, '--nur-lokal']).aus.match(/Wen fragen.*/) || ['keine Zeile'])[0];
+        z = wenF(); if (z.indexOf(S('SSS')) < 0 || !/ auf origin\/claude\/schreibt\)/.test(z)) f.push('geerntet, der Branch des Schreibers steht noch: ' + kurz(z, 180));
+        g(d, ['push', '-q', 'origin', '--delete', 'claude/schreibt']); z = wenF(); if (z.indexOf(S('RRR')) < 0 || !/der ihn hierher brachte\)/.test(z)) f.push('geerntet, der Branch des Schreibers ist weg: ' + kurz(z, 180));
+        // Flacher Klon: wo main aufhoert, ist nicht bekannt — „unbekannt" mit Grund, nie die Sitzung des letzten Mergers.
+        const fl = path.join(eltern, 'flach'); cp.execFileSync('git', ['clone', '-q', '--depth', '1', '--no-single-branch', 'file://' + bare, fl], { stdio: 'ignore' }); g(fl, ['commit', '-q', '--allow-empty', '-m', 'main weiter' + zeile('MMM')]); g(fl, ['push', '-q', 'origin', 'HEAD:main']); g(fl, ['fetch', '-q', '--depth', '1', 'origin']);
+        const nf = A.sitzungAm(fl, 'refs/remotes/origin/claude/neu'); if (nf.sitzung || !/gemeinsamer Vorfahr.*flacher Klon/.test(nf.grund || '')) f.push('flacher Klon, ein Branch ohne eigenen Commit: ' + JSON.stringify(nf));
+        // Ohne origin/main: gesagt, nie geraten.
+        g(d, ['update-ref', '-d', 'refs/remotes/origin/main']); const oa = A.sitzungAm(d, 'refs/remotes/origin/claude/a'); if (oa.sitzung || !/origin\/main/.test(oa.grund || '')) f.push('ohne origin/main: ' + JSON.stringify(oa));
+        if (f.length) return { ok: false, warum: f.join(' · ') };
+        return { ok: true, info: 'sechs Branches: hereingeholtes main und ein hereingeholter fremder Branch aendern die Adresse nicht, ein neuer Branch traegt nicht die des Mergers, ein gemergter seine, ein Wechsel nennt beide; offene Arbeit zuerst; `zeige` nennt den Schreiber (auch geerntet) und nach dem Loeschen, wer ihn brachte; flacher Klon: unbekannt; acht Formen der Zeile' };
+      } catch (er) { return { ok: false, warum: 'Ausnahme: ' + String(er.message).split('\n')[0] }; } finally { weg(eltern); }
+    },
+  },
+  {
+    name: 'C38 · `wer` · wer aendert diese Stelle, und wo treffen sich zwei? Als PROZESS gegen ein gebautes origin: eine gemeinsame Funktion und ein gemeinsamer Pruefstand sind ein Treffer — nicht: zwei Branches EINER Sitzung, aufeinander gestapelte, dieselbe unfertige Grundlage, gleichnamige innere Helfer, Doku und die Dateien jedes Bumps, was main schon traegt; „niemand" nur fuer eine Stelle, die es gibt, und nur nach dem Holen',
+    lauf: () => {
+      const eltern = tmp('wer'), bare = path.join(eltern, 'origin.git'), d = path.join(eltern, 'klon'), d2 = path.join(eltern, 'andere');
+      const S = (x) => 'session_' + (x + '0123456789abcdefghijkl').slice(0, 22), zeile = (x) => '\n\nClaude-Session: https://claude.ai/code/' + S(x);
+      const Q = '<script>\nvar GS_VERSION = \'v1.00\';\nfunction gsEins(){\n  return 1;\n}\nfunction gsZwei(){\n  return 2;\n}\nfunction gsDrei(){\n  return 3;\n}\nfunction gsVier(){\n  function los(){\n    return 4;\n  }\n  return los();\n}\nfunction gsFuenf(){\n  function los(){\n    return 5;\n  }\n  return los();\n}\n</script>\n';
+      try {
+        const f = [];
+        cp.execFileSync('git', ['init', '-q', '--bare', '-b', 'main', bare]);
+        fs.mkdirSync(d); g(d, ['init', '-q', '-b', 'main', '.']); g(d, ['remote', 'add', 'origin', 'file://' + bare]);
+        fs.mkdirSync(path.join(d, 'scripts')); for (const [n, t] of [['index.html', Q], ['sw.js', "const VERSION = 'gs-v1.00';\n"], ['STATUS.md', 'x\n'], ['CLAUDE.md', 'x\n'], ['scripts/x_check.js', '// x\n'], ['scripts/y_check.js', '// y\n']]) fs.writeFileSync(path.join(d, n), t);
+        g(d, ['add', '-A']); g(d, ['commit', '-q', '-m', 'start']); g(d, ['push', '-q', 'origin', 'main']);
+        // Ein Branch: [Name, Ausgangspunkt, Sitzung, {Datei: Text oder Ersetzung}]
+        const zweig = (n, von, s, aend) => { g(d, ['checkout', '-q', '-b', 'claude/' + n, von]); for (const k of Object.keys(aend)) { const p = path.join(d, k); fs.writeFileSync(p, typeof aend[k] === 'string' ? aend[k] : aend[k](fs.readFileSync(p, 'utf8'))); } g(d, ['add', '-A']); g(d, ['commit', '-q', '-m', n + zeile(s)]); g(d, ['push', '-q', 'origin', 'claude/' + n]); };
+        const ers = (a, b) => (t) => { if (t.indexOf(a) < 0) throw new Error('Ersetzung trifft nicht: ' + a); return t.replace(a, b); };
+        const bump = (v) => ({ 'sw.js': "const VERSION = 'gs-" + v + "';\n", 'STATUS.md': v + '\n', 'CLAUDE.md': v + '\n' });
+        zweig('a', 'main', 'AAA', Object.assign({ 'index.html': ers('return 1;', 'return 11;'), 'scripts/x_check.js': '// a\n' }, bump('v1.01')));
+        zweig('b', 'main', 'BBB', Object.assign({ 'index.html': ers('return 1;', 'return 12;') }, bump('v1.02')));
+        zweig('a2', 'main', 'AAA', { 'index.html': ers('return 1;', 'return 13;') });           // dieselbe Sitzung wie a
+        zweig('stapel', 'claude/a', 'CCC', { 'index.html': ers('return 3;', 'return 33;') });      // auf a gebaut
+        zweig('grund', 'main', 'DDD', { 'index.html': ers('return 2;', 'return 22;') });            // eine unfertige Grundlage …
+        zweig('p1', 'claude/grund', 'EEE', { 'scripts/y_check.js': '// p1\n' });                    // … auf der zwei weiterbauen
+        zweig('p2', 'claude/grund', 'FFF', { 'index.html': ers('return 4;', 'return 44;') });
+        zweig('los', 'main', 'HHH', { 'index.html': ers('return 5;', 'return 55;') });              // der andere innere Helfer `los`
+        zweig('x', 'main', 'KKK', { 'scripts/x_check.js': '// k\n' });
+        g(d, ['checkout', '-q', 'main']); g(d, ['fetch', '-q', 'origin']);
+        const js = (args) => { const r = werkzeug(d, ['wer'].concat(args, ['--json'])); try { return JSON.parse(r.aus); } catch (_) { return { fehler: r.aus.slice(0, 200) }; } };
+        const name = (r) => r.replace('origin/claude/', ''), paar = (p) => [name(p.a), name(p.b)].sort().join('×') + ':' + p.funktionen.concat(p.dateien).join('+');
+        let j = js([]);
+        const ist = (j.gleicheStelle || []).map(paar).sort().join('  '), soll = ['a×b:gsEins', 'a2×b:gsEins', 'a2×stapel:gsEins', 'a×x:scripts/x_check.js', 'b×stapel:gsEins', 'stapel×x:scripts/x_check.js'].sort().join('  ');
+        if (ist !== soll) f.push('GLEICHE STELLE: „' + ist + '" — erwartet „' + soll + '" (nicht: a×a2 = eine Sitzung, a×stapel = eine Linie, p1/p2/grund = dieselbe Grundlage, p2×los = zwei verschiedene `los`, kein Paar aus STATUS.md/CLAUDE.md/sw.js)' + (j.fehler ? ' ' + j.fehler : ''));
+        const az = (j.zweige || []).find(z => z.ref === 'origin/claude/a') || {}; if (az.sitzung !== S('AAA') || az.version !== 'v1.01' || (az.funktionen || []).join() !== 'gsEins') f.push('Zeile a: ' + JSON.stringify(az).slice(0, 200));
+        // Eine Stelle.
+        const wer = (s) => (js([s]).zweige || []).map(z => name(z.ref)).sort().join();
+        for (const [s, w] of [['gsEins', 'a,a2,b,stapel'], ['gsZwei', 'grund,p1,p2'], ['scripts/x_check.js', 'a,stapel,x'], ['./scripts/y_check.js', 'p1'], ['scripts/', 'a,p1,stapel,x'], ['claude/b', 'b'], ['sitzung/claude/b', 'b'], [S('AAA'), 'a,a2,stapel'], [S('CCC'), 'stapel']]) if (wer(s) !== w) f.push('wer ' + s + ': „' + wer(s) + '" — erwartet „' + w + '"');
+        let r = werkzeug(d, ['wer', 'gsFuenf']); if (r.code !== 0 || !/aendert gerade ein frischer Branch/.test(r.aus) || r.aus.indexOf('→ ' + S('HHH')) < 0 || !/nie eine Freigabe/.test(r.aus)) f.push('wer gsFuenf (Text): Exit ' + r.code + ' ' + kurz(r.aus.replace(/\n/g, ' '), 200));
+        r = werkzeug(d, ['wer', 'gsVirr']); if (r.code !== 2 || !/kenne ich nicht/.test(r.aus) || /Niemand/.test(r.aus)) f.push('ein Tippfehler heisst nicht „niemand": Exit ' + r.code + ' ' + kurz(r.aus.trim(), 160));
+        r = werkzeug(d, ['wer', 'vier']); if (r.code !== 2 || !/Aehnlich: gsVier/.test(r.aus)) f.push('wer vier: ' + kurz(r.aus.trim(), 160));
+        // Nach dem Holen: der andere pusht, waehrend dieser Klon nichts weiss.
+        r = werkzeug(d, ['wer', 'sw.js', '--nur-lokal']); if (r.code !== 0) f.push('wer sw.js: Exit ' + r.code);
+        cp.execFileSync('git', ['clone', '-q', 'file://' + bare, d2]); g(d2, ['checkout', '-q', '-b', 'claude/spaet', 'origin/main']); fs.writeFileSync(path.join(d2, 'scripts/z_check.js'), '// z\n'); fs.writeFileSync(path.join(d2, 'index.html'), Q.replace('return 3;', 'return 34;')); g(d2, ['add', '-A']); g(d2, ['commit', '-q', '-m', 'spaet' + zeile('LLL')]); g(d2, ['push', '-q', 'origin', 'claude/spaet']);
+        r = werkzeug(d, ['wer', 'gsDrei', '--nur-lokal']); if (/spaet/.test(r.aus) || !/nicht geholt/.test(r.aus)) f.push('--nur-lokal: ' + kurz(r.aus.replace(/\n/g, ' '), 200));
+        if (wer('gsDrei') !== 'spaet,stapel') f.push('`wer` holt vorher: „' + wer('gsDrei') + '" — erwartet „spaet,stapel"');
+        // main uebernimmt dieselbe Aenderung (Squash, anderer Commit): keine offene Arbeit mehr an gsZwei; die uebrige bleibt.
+        g(d, ['checkout', '-q', 'main']); fs.writeFileSync(path.join(d, 'index.html'), Q.replace('return 2;', 'return 22;')); g(d, ['commit', '-q', '-am', 'Squash von grund']); g(d, ['push', '-q', 'origin', 'main']); g(d, ['fetch', '-q', 'origin']);
+        r = werkzeug(d, ['wer', 'gsZwei']); if (r.code !== 0 || !/Niemand aendert „gsZwei"/.test(r.aus) || /mehrere Funktionen/.test(r.aus)) f.push('gsZwei steht so auf main: Exit ' + r.code + ' ' + kurz(r.aus.replace(/\n/g, ' '), 220));
+        if (wer('los') !== 'los,p2') f.push('wer los: „' + wer('los') + '"'); r = werkzeug(d, ['wer', 'los']); if (!/mehrere Funktionen/.test(r.aus)) f.push('ein mehrfacher Name sagt nicht, dass es mehrere gibt');
+        // Teilabruf ohne Blobs: nicht rechenbar ist nicht „niemand" (Exit 2), und es sagt, welcher Branch.
+        g(bare, ['config', 'uploadpack.allowFilter', 'true']); const d3 = path.join(eltern, 'teil'); cp.execFileSync('git', ['clone', '-q', '--filter=blob:none', 'file://' + bare, d3], { stdio: 'ignore' });
+        r = werkzeug(d3, ['wer', 'gsVier', '--nur-lokal'], { GIT_NO_LAZY_FETCH: '1' }); if (r.code !== 2 || !/SOWEIT RECHENBAR/.test(r.aus) || !/Nicht rechenbar: .*Teilabruf/.test(r.aus)) f.push('Teilabruf: Exit ' + r.code + ' ' + kurz(r.aus.replace(/\n/g, ' '), 260));
+        r = werkzeug(d3, ['wer', 'gsVier', '--nur-lokal', '--json'], { GIT_NO_LAZY_FETCH: '1' }); if (r.code !== 2 || !/"nichtRechenbar": \[\s*"/.test(r.aus)) f.push('Teilabruf mit --json: Exit ' + r.code + ' ' + kurz(r.aus.replace(/\n/g, ' '), 160));
+        if (f.length) return { ok: false, warum: f.join(' · ') };
+        return { ok: true, info: 'zehn Branches: sechs echte Paare, keines aus einer Sitzung, einer Linie, einer gemeinsamen Grundlage, zwei gleichnamigen Helfern oder der Doku; Funktion · Datei · Ordner · Branch · Sitzung; Tippfehler Exit 2; holt vorher; von main uebernommen = frei; Teilabruf = nicht rechenbar' };
+      } catch (er) { return { ok: false, warum: 'Ausnahme: ' + String(er.message).split('\n')[0] }; } finally { weg(eltern); }
+    },
+  },
+  {
+    name: 'C39 · GLEICHE STELLE in DICH BETREFFEND · wer etwas aendert, erfaehrt beim Lesen, dass eine andere Sitzung dieselbe Funktion aendert — mit ihrer Adresse, auch fuer Ungespeichertes; nicht bei der eigenen Sitzung, nicht ohne eigene Aenderung; dazu: was nur hier liegt, sieht niemand; im Teilabruf „nicht rechenbar" statt Stille',
+    lauf: () => {
+      const eltern = tmp('gl'), bare = path.join(eltern, 'origin.git'), d = path.join(eltern, 'klon');
+      const S = (x) => 'session_' + (x + '0123456789abcdefghijkl').slice(0, 22), zeile = (x) => '\n\nClaude-Session: https://claude.ai/code/' + S(x);
+      try {
+        const f = [];
+        cp.execFileSync('git', ['init', '-q', '--bare', '-b', 'main', bare]);
+        fs.mkdirSync(d); g(d, ['init', '-q', '-b', 'main', '.']); g(d, ['remote', 'add', 'origin', 'file://' + bare]);
+        fs.mkdirSync(path.join(d, 'scripts')); fs.writeFileSync(path.join(d, 'scripts/x_check.js'), '// x\n'); fs.writeFileSync(path.join(d, 'index.html'), QUELLE); fs.writeFileSync(path.join(d, 'STATUS.md'), 'x\n');
+        ablegen(d, mk('idee')); g(d, ['add', '-A']); g(d, ['commit', '-q', '-m', 'start']); g(d, ['push', '-q', 'origin', 'main']);
+        const eins = QUELLE.replace('return 1;', 'return 7;');
+        g(d, ['checkout', '-q', '-b', 'claude/fremd']); fs.writeFileSync(path.join(d, 'index.html'), eins); fs.writeFileSync(path.join(d, 'scripts/x_check.js'), '// f\n'); fs.writeFileSync(path.join(d, 'STATUS.md'), 'f\n'); g(d, ['commit', '-q', '-am', 'f' + zeile('FFF')]); g(d, ['push', '-q', 'origin', 'claude/fremd']);
+        g(d, ['checkout', '-q', '-b', 'claude/zweiter', 'main']); fs.writeFileSync(path.join(d, 'index.html'), eins.replace('7', '8')); g(d, ['commit', '-q', '-am', 'z' + zeile('III')]); g(d, ['push', '-q', 'origin', 'claude/zweiter']);   // meine eigene Sitzung, ein anderer Branch
+        g(d, ['checkout', '-q', '-b', 'claude/ich', 'main']); g(d, ['fetch', '-q', 'origin']);
+        const dich = (dir, env) => { const r = werkzeug(dir || d, ['--nur-lokal'], env); return ((r.aus.split(/\nDICH BETREFFEND\n/)[1] || '').split(/\n\n|\n(?=[A-Z])/)[0]); };
+        let t = dich(); if (/GLEICHE STELLE|nur hier/.test(t)) f.push('ohne eigene Aenderung: ' + kurz(t, 200));
+        // Nur Doku geaendert: kein Treffer (STATUS.md aendert jeder Bump).
+        fs.writeFileSync(path.join(d, 'STATUS.md'), 'ich\n'); t = dich(); if (/GLEICHE STELLE/.test(t)) f.push('nur STATUS.md: ' + kurz(t, 200));
+        // Ungespeichert (nicht committet) dieselbe Funktion: der Treffer steht da, mit Adresse. Noch traegt kein Commit meine Sitzung — auch claude/zweiter zaehlt.
+        fs.writeFileSync(path.join(d, 'index.html'), eins.replace('7', '9')); t = dich();
+        if (!new RegExp('GLEICHE STELLE wie origin/claude/fremd → ' + S('FFF') + ': gsEins — ').test(t)) f.push('ungespeichert dieselbe Funktion: „' + kurz(t, 260) + '"');
+        // Committet mit meiner Sitzung: der andere bleibt, der eigene zweite Branch faellt weg; und die Arbeit liegt nur hier.
+        g(d, ['commit', '-q', '-am', 'i' + zeile('III')]); t = dich();
+        if (!/GLEICHE STELLE wie origin\/claude\/fremd/.test(t) || /claude\/zweiter/.test(t)) f.push('nach dem Commit: „' + kurz(t, 300) + '" — erwartet claude/fremd, nicht den eigenen claude/zweiter');
+        if (!/1 Commit liegt nur hier/.test(t)) f.push('ein nicht gepushter Commit wird nicht genannt: „' + kurz(t, 200) + '"');
+        g(d, ['push', '-q', 'origin', 'claude/ich']); t = dich(); if (/nur hier/.test(t)) f.push('nach dem Push heisst es weiter „nur hier": „' + kurz(t, 200) + '"'); if (/claude\/zweiter/.test(t)) f.push('nach dem Push gilt mein zweiter Branch als fremd: „' + kurz(t, 300) + '"');
+        // Eine andere Sitzung baut auf meinem gepushten Stand weiter und aendert gsZwei: mein gsEins hat sie nur geerbt (still) — aendere ich hier
+        // gsZwei, ungespeichert, sind es zwei Koepfe an derselben Stelle.
+        g(d, ['checkout', '-q', '-b', 'claude/auf-mir']); fs.writeFileSync(path.join(d, 'index.html'), eins.replace('7', '9').replace('gsEins() + gsEins()', '4')); g(d, ['commit', '-q', '-am', 'm' + zeile('MMM')]); g(d, ['push', '-q', 'origin', 'claude/auf-mir']); g(d, ['checkout', '-q', 'claude/ich']);
+        t = dich(); if (/auf-mir/.test(t)) f.push('jemand baut auf mir auf, ich aendere nichts mehr: „' + kurz(t, 300) + '"');
+        fs.writeFileSync(path.join(d, 'index.html'), eins.replace('7', '9').replace('gsEins() + gsEins()', '5')); t = dich(); if (!new RegExp('GLEICHE STELLE wie origin/claude/auf-mir → ' + S('MMM') + '[^\\n]*: gsZwei — ').test(t)) f.push('jemand baut auf mir auf, und ich aendere dieselbe Funktion: „' + kurz(t, 300) + '"');
+        g(d, ['checkout', '-q', '--', 'index.html']);
+        // Eine gemeinsame Datei ohne gemeinsame Funktion.
+        g(d, ['checkout', '-q', '-b', 'claude/datei', 'main']); fs.writeFileSync(path.join(d, 'scripts/x_check.js'), '// d\n'); t = dich(); if (!/GLEICHE STELLE wie origin\/claude\/fremd → session_\w+: scripts\/x_check\.js — /.test(t)) f.push('gemeinsamer Pruefstand: „' + kurz(t, 200) + '"');
+        g(d, ['checkout', '-q', '--', 'scripts/x_check.js']);
+        // Auf dem fremden Branch aufgebaut: dieselbe Linie, kein Treffer — bis hier dieselbe Funktion noch einmal geaendert wird, und der andere auch weitergeht.
+        g(d, ['checkout', '-q', '-b', 'claude/drauf', 'origin/claude/fremd']); fs.writeFileSync(path.join(d, 'index.html'), eins.replace('gsEins() + gsEins()', '3')); g(d, ['commit', '-q', '-am', 'd' + zeile('DDD')]); t = dich(); if (/wie origin\/claude\/fremd/.test(t)) f.push('auf dem anderen aufgebaut: „' + kurz(t, 200) + '"');
+        // Teilabruf ohne Blobs: die Datei-Liste geht, die Funktionen nicht — gesagt.
+        g(bare, ['config', 'uploadpack.allowFilter', 'true']); const d3 = path.join(eltern, 'teil'); cp.execFileSync('git', ['clone', '-q', '--filter=blob:none', 'file://' + bare, d3], { stdio: 'ignore' }); g(d3, ['checkout', '-q', '-b', 'claude/teil']); fs.writeFileSync(path.join(d3, 'index.html'), eins.replace('7', '5'));
+        t = dich(d3, { GIT_NO_LAZY_FETCH: '1' }); if (!/ist nicht rechenbar: origin\/claude\//.test(t)) f.push('Teilabruf: „' + kurz(t, 300) + '"');
+        if (f.length) return { ok: false, warum: f.join(' · ') };
+        return { ok: true, info: 'nichts geaendert: still · nur Doku: still · ungespeichert dieselbe Funktion: Treffer mit Adresse · eigener zweiter Branch: still · nur hier: gesagt, bis gepusht · gemeinsamer Pruefstand: Treffer · darauf gebaut: still · jemand baut auf mir auf: erst ab der zweiten Aenderung · Teilabruf: nicht rechenbar' };
+      } catch (er) { return { ok: false, warum: 'Ausnahme: ' + String(er.message).split('\n')[0] }; } finally { weg(eltern); }
+    },
+  },
+  {
+    name: 'C40 · Das Adressbuch an seinen Raendern (Lese-Pruefung zu #392) · ein Name, den es aussen zweimal gibt, zaehlt nach der Deklaration (sbFetch, openModal …); gestapelt, und beide haben main hereingeholt: kein Paar; ungespeichert auf dem Branch eines anderen bin ich nicht er; der Branch, der heisst wie meiner, und einer mit vorgehender Uhr stehen in `wer`; ein Branch ohne index.html oder eine gescheiterte Rechnung beendet das Brett nicht; das Beispiel fuer KIs ohne Schreibzugriff laesst sich einspielen',
+    lauf: () => {
+      const eltern = tmp('rand'), bare = path.join(eltern, 'origin.git'), d = path.join(eltern, 'klon');
+      const S = (x) => 'session_' + (x + '0123456789abcdefghijkl').slice(0, 22), zeile = (x) => '\n\nClaude-Session: https://claude.ai/code/' + S(x), ICH = { CLAUDE_CODE_REMOTE_SESSION_ID: S('III').replace('session_', 'cse_') };
+      const Q = '<script>\nvar GS_VERSION = \'v1.00\';\nfunction gsEins(){\n  return 1;\n}\nfunction gsZwei(){\n  return 2;\n}\nfunction gsDrei(){\n  return 3;\n}\nfunction gsVier(){\n  return 4;\n}\nfunction gsNetz(){\n  return \'n1\';\n}\n(function(){\n  function gsNetz(){\n    return \'n2\';\n  }\n  window.gsNetz = gsNetz;\n})();\nfunction gsFuenf(){\n  function gsNetz(){\n    return \'n3\';\n  }\n  return gsNetz();\n}\n</script>\n';
+      try {
+        const f = [];
+        cp.execFileSync('git', ['init', '-q', '--bare', '-b', 'main', bare]);
+        fs.mkdirSync(path.join(d, 'docs/austausch'), { recursive: true }); g(d, ['init', '-q', '-b', 'main', '.']); g(d, ['remote', 'add', 'origin', 'file://' + bare]);
+        const schreib = (n, x) => { const p = path.join(d, n); fs.writeFileSync(p, typeof x === 'function' ? x(fs.readFileSync(p, 'utf8')) : x); }, ers = (a, b) => (t) => { if (t.indexOf(a) < 0) throw new Error('Ersetzung trifft nicht: ' + a); return t.replace(a, b); };
+        const commit = (msg, s) => { g(d, ['add', '-A']); g(d, ['commit', '-q', '-m', msg + (s ? zeile(s) : '')]); }, push = (n) => g(d, ['push', '-q', 'origin', n]);
+        const zweig = (n, von, s, aend) => { g(d, ['checkout', '-q', '-b', 'claude/' + n, von]); for (const k of Object.keys(aend)) schreib(k, aend[k]); commit(n, s); push('claude/' + n); };
+        schreib('index.html', Q); schreib('sw.js', "const VERSION = 'gs-v1.00';\n"); schreib('docs/austausch/README.md', 'x\n'); ablegen(d, mk('idee')); commit('start'); push('main');
+        // Ein Halt auf gsEins, geschrieben von einem anderen und auf main: was daneben auch scheitert — er muss dastehen.
+        g(d, ['checkout', '-q', '-b', 'claude/x']); const hE = werkzeug(d, ['halt', '--geltung', 'gsEins', '--bis', '6h', '--text', 'Bitte warten']); if (hE.code !== 0) throw new Error('der Halt laesst sich nicht schreiben: ' + kurz(hE.aus, 160)); commit('halt', 'XXX'); g(d, ['checkout', '-q', 'main']); g(d, ['merge', '-q', '--ff-only', 'claude/x']); push('main');
+        const haltDa = (t) => /HALT \S+[^\n]*beruehrt gsEins\(\)/.test(t);
+        // Aussen gibt es gsNetz zweimal (und einmal als inneren Helfer in gsFuenf): n1 und n2 aendern die zweite Deklaration, n3 die erste, n4 den inneren Helfer.
+        zweig('n1', 'main', 'N1N', { 'index.html': ers("'n2'", "'n2a'") }); zweig('n2', 'main', 'N2N', { 'index.html': ers("'n2'", "'n2b'") }); zweig('n3', 'main', 'N3N', { 'index.html': ers("'n1'", "'n1c'") }); zweig('n4', 'main', 'N4N', { 'index.html': ers("'n3'", "'n3d'"), 'docs/austausch/README.md': 'n4\n' });
+        zweig('n5', 'main', 'N5N', { 'index.html': ers('</script>', '(function(){\n  function gsNetz(){\n    return \'n5\';\n  }\n})();\n</script>') });   // eine dritte Deklaration aussen: welche es ist, laesst sich nicht mehr zaehlen
+        zweig('m', 'main', 'MMO', { 'index.html': (t) => { const v = 'function gsVier(){\n  return 4;\n}\n'; return ers('function gsEins(){', v + 'function gsEins(){')(ers(v, '')(t)); } });   // gsVier nur verschoben: der Text entscheidet, also kein Treffer
+        { const vonM = A.aenderungVonRef(d, 'origin/claude/m'); if (vonM.funktionen.join() !== 'gsVier' || A.gemeinsameStellen(vonM, { funktionen: ['gsVier'], dateien: [] }).funktionen.length) f.push('eine nur verschobene Funktion: ' + JSON.stringify(vonM.funktionen) + ' gilt als dieselbe Stelle'); }
+        // b baut auf a; main aendert gsZwei; beide holen main herein; danach aendert a gsZwei. b hat nur gsDrei angefasst.
+        zweig('a', 'main', 'AAA', { 'index.html': ers('return 1;', 'return 11;') }); const a1 = g(d, ['rev-parse', 'HEAD']).trim();
+        zweig('b', 'claude/a', 'BBB', { 'index.html': ers('return 3;', 'return 33;') });
+        g(d, ['checkout', '-q', 'main']); schreib('index.html', ers('return 2;', 'return 22;')); commit('main weiter', 'MMM'); push('main');
+        for (const [n, s] of [['a', 'AAA'], ['b', 'BBB']]) { g(d, ['checkout', '-q', 'claude/' + n]); g(d, ['merge', '-q', '--no-ff', '-m', 'main herein' + zeile(s), 'main']); push('claude/' + n); }
+        g(d, ['checkout', '-q', 'claude/a']); schreib('index.html', ers('return 22;', 'return 222;')); commit('a2', 'AAA'); push('claude/a'); g(d, ['fetch', '-q', 'origin']);
+        const dich = (env) => { const r = werkzeug(d, ['--nur-lokal'], env); return { code: r.code, aus: r.aus, t: ((r.aus.split(/\nDICH BETREFFEND\n/)[1] || '').split(/\n\n|\n(?=[A-Z])/)[0]) }; }, gl = (env) => (dich(env).t.match(/GLEICHE STELLE.*/g) || []).map(x => x.replace(/ — wer zuerst.*/, '')).join(' | ');
+        const js = (args) => { const r = werkzeug(d, ['wer', '--nur-lokal', '--json'].concat(args)); try { return JSON.parse(r.aus); } catch (_) { return { fehler: 'Exit ' + r.code + ' ' + r.aus.slice(0, 200) }; } };
+        const name = (r) => r.replace('origin/claude/', ''), paare = () => { const j = js([]); return j.fehler || j.gleicheStelle.map(p => [name(p.a), name(p.b)].sort().join('×') + ':' + p.funktionen.concat(p.dateien).join('+')).sort().join('  '); }, wer = (s) => { const j = js([s]); return j.fehler || j.zweige.map(z => name(z.ref) + (z.hinweis ? '(' + z.hinweis + ')' : '')).sort().join(); };
+        g(d, ['checkout', '-q', 'main']);
+        let t = paare(); if (t !== 'n1×n2:gsNetz  n1×n5:gsNetz  n2×n5:gsNetz  n3×n5:gsNetz') f.push('GLEICHE STELLE: „' + t + '" — erwartet n1×n2 und n5 gegen n1, n2, n3 (n3 = die andere Deklaration, n4 = nur ein innerer Helfer, a×b = eine Linie, auch nachdem beide main hereinholten)');
+        // Laesst sich ab der Gabelung nicht rechnen, bleibt das Paar stehen, als unsicher (vorher fiel es still weg).
+        const wirft = () => Object.defineProperty({}, 'main', { get() { throw new Error('kaputt'); } }), ab = new Map(['a', 'b'].map(x => ['origin/claude/' + x, A.aenderungVonRef(d, 'origin/claude/' + x)])), zs = A.zusammenstoesse(d, ab, A.sitzungenDerZweige(d, [...ab.keys()]), wirft());
+        if (zs.length !== 1 || zs[0].funktionen.join() !== 'gsEins' || zs[0].unsicher !== true) f.push('ab der Gabelung nicht rechenbar: ' + JSON.stringify(zs).slice(0, 200) + ' — erwartet a×b, unsicher');
+        g(d, ['checkout', '-q', 'claude/b']); t = gl(); if (t) f.push('als b: „' + kurz(t, 200) + '" — gsEins ist geerbt, gsZwei brachte main');
+        g(d, ['checkout', '-q', 'claude/n1']); t = gl(); if (t.split(' | ').sort().join(' | ') !== ['2', '5'].map(x => 'GLEICHE STELLE wie origin/claude/n' + x + ' → ' + S('N' + x + 'N') + ': gsNetz').join(' | ')) f.push('als n1: „' + kurz(t, 300) + '" — erwartet n2 und n5, gsNetz');
+        // Auf dem Branch eines anderen aufgebaut, noch kein eigener Commit, gsZwei ungespeichert geaendert: er aendert es weiter. „Ich" ist nicht er.
+        g(d, ['checkout', '-q', '-b', 'claude/ich', a1]); schreib('index.html', ers('return 2;', 'return 29;')); const A_ = 'GLEICHE STELLE wie origin/claude/a → ' + S('AAA') + ': gsZwei';
+        for (const [env, was] of [[ICH, 'mit der Kennung der Sitzung'], [undefined, 'ohne sie']]) if ((t = gl(env)) !== A_) f.push('auf a aufgebaut, ' + was + ': „' + kurz(t, 260) + '"');
+        if (t = gl({ CLAUDE_CODE_REMOTE_SESSION_ID: S('AAA').replace('session_', 'cse_') })) f.push('ich BIN die Sitzung von a: „' + kurz(t, 200) + '" — erwartet still');
+        // Uebernommen unter demselben Namen: `wer` nennt den Branch auf origin (vorher „Niemand"), und wer dort weiterschreibt, trifft mich.
+        g(d, ['checkout', '-q', '-f', '-B', 'claude/a', a1]); t = wer('gsZwei'); if (t !== 'a(heisst wie dein Branch)') f.push('auf einem Branch desselben Namens, wer gsZwei: „' + t + '"');
+        schreib('index.html', ers('return 2;', 'return 28;')); if ((t = gl(ICH)) !== A_) f.push('unter demselben Namen uebernommen: „' + kurz(t, 260) + '"'); g(d, ['checkout', '-q', '-f', 'main']);
+        // Ordner „.", die Doku des Bretts, eine vorgehende Uhr.
+        if ((t = wer('docs/austausch/README.md')) !== 'n4') f.push('wer docs/austausch/README.md: „' + t + '"'); if ((t = wer('.')) !== 'a,b,m,n1,n2,n3,n4,n5') f.push('wer .: „' + t + '"');
+        g(d, ['checkout', '-q', '-b', 'claude/vor', 'main']); schreib('index.html', ers('return 4;', 'return 44;')); g(d, ['add', '-A']); cp.execFileSync('git', ['-C', d, '-c', 'user.email=p@example.com', '-c', 'user.name=p', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'vor' + zeile('VVV')], { env: Object.assign({}, process.env, { GIT_COMMITTER_DATE: new Date(Date.now() + 36e5).toISOString() }) }); push('claude/vor');
+        g(d, ['checkout', '-q', '-b', 'claude/neu', 'main']); if ((t = wer('gsVier')) !== 'vor(Uhr geht vor)') f.push('vorgehende Uhr, wer gsVier: „' + t + '"');
+        schreib('index.html', ers('return 4;', 'return 45;')); if ((t = gl(ICH)) !== 'GLEICHE STELLE wie origin/claude/vor → ' + S('VVV') + ': gsVier') f.push('vorgehende Uhr, DICH BETREFFEND: „' + kurz(t, 200) + '"');
+        // Ein Branch benennt index.html um, main hat es seither geaendert: vorher endeten `wer`, `lesen` und `holen` fuer ALLE mit einem TypeError.
+        g(d, ['checkout', '-q', '-f', '-b', 'claude/umzug', 'main~1']); g(d, ['mv', 'index.html', 'app.html']); commit('umzug', 'UUU'); push('claude/umzug'); g(d, ['checkout', '-q', '-f', 'claude/neu']); schreib('index.html', ers('return 1;', 'return 17;'));
+        if (!/(^|,)umzug(,|$)/.test(t = wer('gsEins'))) f.push('Branch ohne index.html, wer gsEins: „' + t + '"'); let r = dich(ICH); if (r.code !== 0 || !haltDa(r.t) || !/wie origin\/claude\/umzug/.test(r.t)) f.push('Branch ohne index.html, lesen: Exit ' + r.code + ' „' + kurz(r.t || r.aus, 240) + '"');
+        // Was immer in dieser Rechnung noch wirft: ein Grund, kein Absturz — am Branch und an der Zeile. Der Halt steht trotzdem da.
+        const w = A.aenderungVonRef(d, 'origin/claude/n1', { merk: wirft() }); if (!/gescheitert: kaputt/.test(w.grund || '')) f.push('eine werfende Rechnung nennt keinen Grund: ' + JSON.stringify(w).slice(0, 160));
+        const kopie = path.join(eltern, 'kopie'); fs.mkdirSync(kopie); for (const n of ['austausch.mjs', '_austausch.mjs']) { const q = fs.readFileSync(path.join(__dirname, n), 'utf8'); fs.writeFileSync(path.join(kopie, n), n[0] === '_' ? q.replace('export function gleicheStelle(', "export function gleicheStelle() { throw new Error('kaputt'); }\nexport function gleicheStelleEcht(") : q); }
+        const k = cp.spawnSync(process.execPath, [path.join(kopie, 'austausch.mjs'), '--nur-lokal'], { encoding: 'utf8', env: Object.assign({}, process.env, { AUSTAUSCH_WURZEL: d, AUSTAUSCH_VON: '' }, ICH) }); if (k.status !== 0 || !/GLEICHE STELLE ist nicht rechenbar: kaputt/.test(k.stdout) || !haltDa(k.stdout)) f.push('die Zugabe scheitert: Exit ' + k.status + ' ' + kurz((k.stdout.match(/GLEICHE STELLE.*/) || [k.stderr])[0], 160));
+        // Das Beispiel in der Anleitung fuer eine KI ohne Schreibzugriff: genau so nimmt es `einspielen`.
+        const bsp = fs.existsSync(path.join(WURZEL, 'docs/AGENTEN-NETZ.md')) ? (fs.readFileSync(path.join(WURZEL, 'docs/AGENTEN-NETZ.md'), 'utf8').match(/ohne Schreibzugriff\*\*[\s\S]*?```json\n([\s\S]*?)```/) || [])[1] : null;
+        if (!bsp) f.push('docs/AGENTEN-NETZ.md §3 zeigt kein JSON-Beispiel fuer eine KI ohne Schreibzugriff'); else { fs.writeFileSync(path.join(eltern, 'stapel.json'), bsp); r = werkzeug(d, ['einspielen', path.join(eltern, 'stapel.json')]); if (r.code !== 0 || !/Geschrieben: 1/.test(r.aus)) f.push('das Beispiel aus docs/AGENTEN-NETZ.md laesst sich nicht einspielen: ' + kurz(r.aus.replace(/\n/g, ' '), 240)); }
+        if (f.length) return { ok: false, warum: f.join(' · ') };
+        return { ok: true, info: 'zweimal aussen: nur dieselbe Deklaration · gestapelt mit hereingeholtem main: still · auf dem Branch eines anderen: Treffer, mit und ohne Kennung · derselbe Name und die vorgehende Uhr: genannt · umbenannte index.html und eine werfende Rechnung: der Halt steht trotzdem da · das Beispiel laesst sich einspielen' };
+      } catch (er) { return { ok: false, warum: 'Ausnahme: ' + String(er.message).split('\n')[0] }; } finally { weg(eltern); }
     },
   },
 ];

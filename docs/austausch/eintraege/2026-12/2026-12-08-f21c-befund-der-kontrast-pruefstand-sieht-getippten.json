@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-08-f21c",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "23:11:56",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "Der Kontrast-Pruefstand sieht getippten Text und Platzhalter von Eingabefeldern nur im Anmeldebildschirm; der Start-Bildschirm (Splash) und select#tr-kat sind nie vermessen",
+  "vorschlag": "FELDER aus Durchgang 4 in die Tab- und Fenster-Durchgaenge uebernehmen; den Splash gestellt anhalten und vermessen.",
+  "beleg": [
+    "Nachlese (kia), 08.12.2026: STELLEN in contrast_check liest Textknoten — der Wert und der Platzhalter eines input sind keine. Durchgang 4 misst sie fuer #gs-onboarding (dort stand getippter Text im Hellmodus mit 1,5–1,9:1). Fuer die uebrige App gibt es keine solche Messung. Der Splash (#gs-splash, Text auf dunklem Verlauf) kommt in contrast_check nicht vor (0 Treffer); jeder Pruefstand wartet, bis er weg ist. select#tr-kat traegt helle Inline-Schrift und unterliegt derselben globalen Regel input,textarea,select{color:var(--text)!important} — gelesen, nicht gemessen."
+  ],
+  "stichworte": [
+    "kontrast",
+    "eingabefelder",
+    "nie-vermessen"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "<select id=\"tr-kat\""
+    }
+  ]
+}

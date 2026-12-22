@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-d39ed799",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Nein: In Chrome auf Android wirft „new Notification“ immer einen Fehler, und in der Android-Hülle gibt es die Schnittstelle gar nicht",
+  "text": "Gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten nachgefahren. Frost-Meldung, Aufgaben-Erinnerung und Sensor-Alarm erscheinen dort also nicht; gsNotif.show fängt den Fehler ab und zeigt nichts. Am Computer geht der Weg. Die Idee brett:2026-11-25-bd8a (über den Service Worker zeigen) behebt Chrome auf Android, nicht die Hülle; die bräuchte eine eigene Android-Meldung. Bis dahin sollte der Schalter dort sagen, dass nichts erscheint (brett:2026-11-25-72ca). Für Firefox auf Android gilt der Beleg nicht.",
+  "beleg": [
+    "MDN, Kompatibilitätsdaten zu Notification (https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/Notification.json): chrome_android „This constructor always throws a TypeError exception“, nur aus einem Service Worker; webview_android: nicht unterstützt. index.html:17900 und 18016; kein .showNotification( im Seitencode, nur sw.js:579. Auf einem echten Telefon nicht gemessen."
+  ],
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-11-25-55a6"
+    }
+  ]
+}

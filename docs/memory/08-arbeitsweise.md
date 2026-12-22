@@ -21,15 +21,20 @@ Sicherheitslinie; kurz berichten; andere Sitzungen nur anschreiben, wenn sie etw
 git fetch origin main && git status         # bist du auf dem aktuellen Stand?
 sed -n '1,40p' STATUS.md                     # was ist gerade in Arbeit?
 node scripts/austausch.mjs holen             # was haben ANDERE Sitzungen gefunden, gefragt, vorgeschlagen — und wer arbeitet parallel?
+node scripts/austausch.mjs wer gsFoo         # wer aendert diese Funktion (Datei, Ordner) gerade — mit der Adresse seiner Sitzung
 ```
 
-Du bist nicht die einzige Sitzung. Was du findest und nicht selbst behebst,
+Du bist nicht die einzige Sitzung. **Miteinander reden braucht keine Erlaubnis** (Fernando,
+21.12.2026: „Lass sie kommunizieren"): dem Koordinator berichten, die Nummer nehmen, die er
+vergibt, eine andere Sitzung fragen oder ihr antworten tust du von selbst; Fernandos Ja braucht,
+was in `docs/AGENTEN-NETZ.md` §4 steht. Was du findest und nicht selbst behebst,
 was du nicht messen konntest und was dir einfaellt, gehoert aufs Brett
 (`node scripts/austausch.mjs hilfe`, Regeln: `docs/austausch/README.md`) —
 und der STATUS-Eintrag am Ende traegt zwei feste Zeilen: `**Offen:**` (mit
 `brett:<id>` oder „nichts") und `**Nicht geprüft:**`. `holen` zeigt zuerst DICH
 BETREFFEND (fremder Halt auf deinen Dateien, Veto gegen deinen Eintrag, Antworten und
-Lieferungen auf deine Fragen, nicht Gepushtes — „dein" heisst: von dir geschrieben, nicht: liegt
+Lieferungen auf deine Fragen, GLEICHE STELLE — ein anderer Branch aendert dieselbe Funktion, mit der
+Adresse seiner Sitzung: absprechen, wer zuerst merged —, nicht Gepushtes — „dein" heisst: von dir geschrieben, nicht: liegt
 in deinem Arbeitsbaum); eine Aufgabe nimmst du mit `nehme <id>` (auf Stufe 1 nur, was dir
 aufgetragen oder zugestellt ist — `docs/AGENTEN-NETZ.md` §4) und gibst sie mit
 `lage --phase fertig` frei, einen Halt setzt `halt` (Funktionsnamen oder Pfade — nie
