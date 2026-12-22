@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.124.20261222">
+<meta name="app-version" content="33.125.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -40726,7 +40726,7 @@ function _gsScanKiWarnung(r, liste) {
   return aus;
 }
 window._gsScanKiWarnung = _gsScanKiWarnung;
-function _gsScanChatGift(r) {
+function _gsScanChatGift(r, frage) {
   var n = _gsScanKiStufe(r ? r.toxicity : null).n;   // R1 (A0c): dieselbe Lese-Regel wie Linas SCAN-Zeile und die Karte
   var ze = null;
   try { ze = (r && typeof _gsListeZumEssen === 'function') ? _gsListeZumEssen(r) : null; } catch (_) { ze = null; }
@@ -40736,6 +40736,21 @@ function _gsScanChatGift(r) {
   var kw = _gsScanKiWarnung(r, geprueft ? { tox: lt, essbar: ze.zustand === 'essbar' || ze.zustand === 'bedingt' } : null);
   // die vorsichtigere Stufe gewinnt (dieselbe Regel wie das Pruefwerk) — eine Stufe der Liste senkt nie die der KI
   if (lt != null) n = (n == null) ? lt : Math.max(n, lt);
+  // v33.125 (brett f6fbeb84): gilt die FRAGE einem Tier, dieselbe Regel wie Linas ARTEN-Zeile (_gsLinaArtenTierTeil, Fund 2):
+  // kein „0/5“, kein „Essbar“, kein „nicht giftig“ — die Liste führt Stufen für Menschen. Eine Warnung bleibt, als Angabe für
+  // Menschen (_gsTierStufeWort), auch eine der KI. Ohne Tierfrage bleibt alles darunter, wie es war. Den Satz TIERE setzt
+  // sendScanChat dazu (GS_LINA_TIER_SATZ).
+  if (frage != null && typeof _gsLinaTierFrage === 'function' && _gsLinaTierFrage(frage)) {
+    var tw;
+    if (geprueft && n != null) tw = _gsTierStufeWort(n);
+    else if (n != null && n >= 1) tw = _gsTierStufeWort(n) + ' (Angabe der KI, nicht geprüft)';
+    else tw = _gsTierStufeWort(null);
+    var tki = [];
+    if (geprueft && kw.stufe != null) tki.push('Giftstufe ' + kw.stufe + '/5 für Menschen');
+    if (kw.giftig) tki.push('giftig');
+    if (kw.nichtEssbar) tki.push('nicht essbar');
+    return [tw, tki.length ? 'KI-Scan: ' + tki.join(', ') : ''].filter(Boolean).join('; ');
+  }
   var txt;
   if (geprueft && n != null) txt = 'Toxizität: ' + n + '/5';
   else if (n != null && n >= 1) txt = 'Toxizität: ' + n + '/5 (Angabe der KI, nicht geprüft)';
@@ -41598,8 +41613,14 @@ async function sendScanChat() {
   document.getElementById('scan-chat-log').appendChild(loadDiv);
   
   var r = _lastScanResult;
+  // v33.125 (brett f6fbeb84): die Zeile der Liste kennt die FRAGE — gilt sie einem Tier, steht keine Stufe für Menschen als
+  // Zusage für das Tier da, und der Satz TIERE folgt (dieselbe Entscheidung wie Linas ARTEN-Zeile). Ohne Tierfrage Zeichen für
+  // Zeichen wie vorher: _gsScanChatGift gibt dann nie '' zurück.
+  var _scTier = (typeof _gsLinaTierFrage === 'function') && _gsLinaTierFrage(msg);
+  var _scGift = r ? _gsScanChatGift(r, msg) : '';
   var systemPrompt = 'Du bist ein Schweizer Botanik- und Mykologie-Experte. ' +
-    (r ? 'Gerade identifiziert: ' + _gsScanKiText(r.name) + ' (' + _gsScanKiText(r.latin) + '), ' + _gsScanChatGift(r) + '. ' : '') +   // INJ-4 (A0c)
+    (r ? 'Gerade identifiziert: ' + _gsScanKiText(r.name) + ' (' + _gsScanKiText(r.latin) + ')' + (_scGift ? ', ' + _scGift : '') + '. ' : '') +   // INJ-4 (A0c)
+    (_scTier ? GS_LINA_TIER_SATZ + ' ' : '') +
     // v33.61 (Scanner 8): in der Sprache der App — dieselbe Regel wie Lina (_gsKiSprache).
     'Beantworte Fragen präzise auf ' + _gsKiSprache() + '. Wenn Pilze: immer auf VAPKO-Regel hinweisen (im Zweifel NICHT essen). ' +
     'Bei Giftig: Tox Info Suisse 145 nennen. Sei konkret und hilfreich.';
@@ -83807,6 +83828,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.125', date: '22.12.2026',
+      headline: 'Der Scan-Chat gibt bei einer Frage zu einem Tier keine Entwarnung für Menschen mehr mit',
+      summary: 'Brett f6fbeb84: Im Scan-Chat bekam die KI die Giftstufe und die Essbarkeit der Liste, gleich welche Frage. Auf „Darf mein Hund das fressen?“ ging zum Bärlauch „Toxizität: 0/5, Essbar: ja“ hinaus, und Lauch ist für Hunde giftig. Jetzt entscheidet die Frage, wie bei Linas ARTEN-Zeile seit v33.122: gilt sie einem Tier, steht im Systemprompt kein „0/5“, kein „Essbar“ und kein „nicht giftig“. Eine Warnung bleibt als Angabe für Menschen („TÖDLICH giftig für Menschen“), und ein Satz sagt der KI, dass die Liste für Tiere keine Stufen führt. Das Wort einer Stufe kommt für Lina und den Scan-Chat aus einem Helfer. Ohne Tierfrage ist der Systemprompt Zeichen für Zeichen derselbe, gemessen über alle 4569 Einträge der Liste mit vier Fragen.',
+      user_summary: 'Fragst du im Scan-Chat, ob dein Hund oder deine Katze eine Pflanze fressen darf, gibt die App der KI kein „ungiftig“ und kein „essbar“ aus unserer Artenliste mehr mit. Diese Angaben gelten für Menschen. Eine Warnung bleibt stehen, als Warnung für Menschen.',
+      user_items: [
+        {emoji:'🐕', bold:'Fragen zu Tieren:', text:' bei einer Frage zu einem Tier bekommt die KI im Scan-Chat keine Entwarnung aus unserer Liste mehr, denn die Liste führt Giftstufen für Menschen.'},
+        {emoji:'⚠️', bold:'Warnungen bleiben:', text:' ist eine Pflanze für Menschen giftig, steht das weiter da, als Angabe für Menschen.'},
+        {emoji:'🐈', bold:'Katzenminze bleibt eine Pflanze:', text:' eine Frage nach der Katzenminze oder der Hundsrose gilt nicht als Frage zu einem Tier.'}
+      ]
+  },
+  {
     v: 'v33.124', date: '22.12.2026',
       headline: 'Siebzehn Nutzpflanzen sind neu in der Artenliste — Süsskartoffel, Kaki, Avocado, Physalis und mehr, mit Warnung, wo roh oder unreif ein Problem ist',
       summary: 'Nutzpflanzen (Auftrag Fernando, 02.12. und „Ja, essbare“ vom 22.12.): 7 Gemüse (Süsskartoffel, Artischocke, Okra, Wassermelone, Physalis, Tomatillo, Feuerbohne) und 10 Obstarten (Kaki, Aronia, Avocado, Papaya, Feijoa, Jostabeere, Cranberry, Pomelo, Asiatische Birne, Mini-Kiwi); G036–G041 tragen jetzt eine Unterkategorie. Jetzt 3\u2019368 Arten in 4\u2019569 Einträgen. Wo roh oder unreif ein Problem ist (Feuerbohne, Physalis, Tomatillo, Papaya, Süsskartoffel, Avocado), steht es in der Warnung; keine Art ab Giftstufe 3. Die Angaben stammen aus eigenem Wissen, nicht von einer Fachperson geprüft. Gemessen: keine bisherige Marke und keine Sperre ändert sich.',
@@ -84035,20 +84067,6 @@ window.GS_RELEASES = [
         {emoji:'⏱️', bold:'Nur kurz und nur für dich:', text:' das gilt 30 Minuten nach dem Scan, nur für dein Konto und nur für einen Scan, den du in dieser Sitzung gesehen hast.'},
       ]
   },
-  {
-    v: 'v33.105', date: '08.12.2026',
-      headline: 'Vom Scan-Ergebnis mit einem Tipp zu Lina — und sie weiss, was der Scanner gesehen hat',
-      summary: 'Scheibe A. Unter jedem Scan-Ergebnis steht „🌿 Lina fragen“. Der Knopf öffnet Lina mit einer vorbelegten Frage zur gescannten Art; gesendet wird erst, wenn du auf Senden tippst. Mit Einblick bekommt Lina das Ergebnis als Angabe der KI, die anderen Möglichkeiten mit der Giftstufe unserer Artenliste, eine Warnung der KI (nie ihre Entwarnung) und die Hinweise der Prüfung, aber kein Foto. Fragst du in diesem Gespräch „Kann ich das essen?“, prüft die Gift-Gegenprobe die gescannte Art mit, auch ohne Einblick, und eine Zeile über der Warnung sagt, dass sie sich auf deinen Scan bezieht. Hat der Scanner nichts bestimmt, fragt das Feld, wie du herausfindest, was es ist. Dazu: der Scan-Chat bekommt über Giftigkeit und Essbarkeit dieselben Angaben, die die Ergebniskarte zeigt (warnt die KI bei einer Art, die unsere Liste als essbar führt, sagt er nicht „essbar“), eine eigene Art mit einer Warnung der KI wird nicht mehr von einem Community-Eintrag derselben Art verdrängt, und eine eigene Art mit „giftig“ ohne Stufe zeigt oben „Giftig (Stufe unbekannt)“.',
-      user_summary: 'Vom Scan-Ergebnis geht es jetzt mit einem Tipp zu Lina, und sie kennt das Ergebnis. Dazu bekommen Scan-Chat und Ergebniskarte dieselben Angaben zur Giftigkeit.',
-      user_items: [
-        {emoji:'🌿', bold:'Lina fragen:', text:' unter jedem Scan-Ergebnis öffnet ein Knopf Lina mit einer Frage zur gescannten Art. Gesendet wird erst, wenn du auf Senden tippst. Hat der Scanner nichts bestimmt, fragt das Feld, wie du herausfindest, was es ist.'},
-        {emoji:'🔎', bold:'Lina kennt dein Ergebnis:', text:' mit eingeschaltetem Einblick sieht sie, was der Scanner erkannt hat, die anderen Möglichkeiten mit der Giftstufe aus unserer Artenliste und die Hinweise der Prüfung. Dein Foto bekommt sie nicht.'},
-        {emoji:'⚠️', bold:'Warnung beim Essen:', text:' öffnest du Lina über diesen Knopf und fragst bei einer giftigen Art „Kann ich das essen?“, steht über einer zustimmenden Antwort eine Warnung, auch ohne Einblick. Eine Zeile darüber sagt, dass sie sich auf deinen Scan bezieht.'},
-        {emoji:'💬', bold:'Scan-Chat und Karte einig:', text:' der Scan-Chat bekommt über Giftigkeit und Essbarkeit dieselben Angaben, die die Ergebniskarte zeigt. Was unsere Liste nicht geprüft hat, steht dort als „nicht geprüft“. Warnt die KI bei einer Art, die unsere Liste als essbar führt, sagt der Scan-Chat nicht „essbar“.'},
-        {emoji:'📒', bold:'Warnung bleibt:', text:' eine eigene Art, zu der die KI eine Warnung geschrieben hat, wird nicht mehr von einem Community-Eintrag derselben Art verdrängt.'},
-        {emoji:'☠️', bold:'Giftig ohne Stufe:', text:' eine eigene Art, die als giftig gilt, aber keine Stufe hat, zeigt oben „Giftig (Stufe unbekannt)“ statt „Noch nicht geprüft“.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -84259,7 +84277,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.124';
+var GS_VERSION = 'v33.125';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -96473,6 +96491,11 @@ function _gsLinaGiftWort(n) {
   return ['nicht giftig', 'gering giftig', 'mässig giftig', 'giftig', 'stark giftig', 'TÖDLICH giftig'][n] || ('Giftstufe ' + n);
 }
 window._gsLinaGiftWort = _gsLinaGiftWort;
+/** Das Wort zu einer Stufe der Liste, wenn die Frage einem TIER gilt — EIN Wortschatz für Linas ARTEN-Zeile und den Scan-Chat
+ *  (v33.125, brett f6fbeb84): ab 1 das Wort der Liste „… für Menschen“, bei 0 nichts (kein „nicht giftig“: die Stufe gilt für
+ *  Menschen), ohne Stufe „nicht geprüft“. */
+function _gsTierStufeWort(n) { return n == null ? _gsLinaGiftWort(n) : (n >= 1 ? _gsLinaGiftWort(n) + ' für Menschen' : ''); }
+window._gsTierStufeWort = _gsTierStufeWort;
 
 // ─── Fund 2 (v33.122): eine Frage zu einem TIER ───────────────────────────────────────────────────────────────────
 // Die Giftstufen der Liste gelten für MENSCHEN. Neben „nicht raten, nicht ergänzen“ bekam die KI auf „Ist die Lilie giftig
@@ -96559,7 +96582,7 @@ window._gsLinaTierFrage = _gsLinaTierFrage;
 
 /** Der Teil der ARTEN-Zeile bei einer Frage zu einem Tier: die Arten, eine Warnung der Liste als Angabe für Menschen — nie „nicht giftig“, nie „essbar“. */
 function _gsLinaArtenTierTeil(t) {
-  var warn = function (n) { return n == null ? _gsLinaGiftWort(n) : (n >= 1 ? _gsLinaGiftWort(n) + ' für Menschen' : ''); };
+  var warn = function (n) { return _gsTierStufeWort(n); };   // v33.125: derselbe Helfer wie der Scan-Chat
   if (t.zahl === 1) {
     var a = t.arten[0], w = warn(a.tox);
     return a.name + (a.lat ? ' (' + a.lat + ')' : '') + (w ? ' — ' + w : '') + '.'

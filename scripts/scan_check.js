@@ -8869,6 +8869,7 @@ const FAELLE = [
       'SL44 · Fund 1 · Kosten: Verwechslungen, Lesart und Zeile rechnet der vierte Durchgang je Scan einmal — warm höchstens 10 Aufrufe von _gsArtenTreffer je Antwort, ohne Zusage keiner, 40 Küchensätze nicht mehr als 4; der Zwischenspeicher gilt für EINEN Scan und EINE Person und ist nach dem Abmelden und einer neuen Artenliste leer',
       'SL45 · Fund 1 · keine Fehlalarme: Folgefragen ohne Essen, Ablehnungen, „bedenkenlos“ bei der Pflege, Küchenwörter im Garten, bei Schädlingen und verneint sowie eine Frage nach einer anderen Art bleiben ohne Zeile; ein Notfall-Satz bekommt die Hinweiszeile und keine zweite',
       'SL46 · Fund 1 · ein Pilz ist kein Doppelgänger einer Pflanze (dieselbe Regel wie _gsSammelSicher, 16.11.2026): unter Estragon, Wermut und Gewöhnlicher Eberraute nennt die Zeile keinen Pilz — der Familien-Zug zog aus „Gemeiner Beifuss“ den Beifuss-Ritterling; es bleiben eine Möglichkeit der KI, die Kategorie „pilz“ der KI, ein Pilz mit einer Pflanze aus der Liste (Sommer-Trüffel: „Rosskastanie-Samen“) und die Verwechslungen von main (_gsLinaScanVerwechslung)',
+      'SL47 · Scan-Chat · Tierfrage (brett f6fbeb84, v33.125): gilt die Frage einem Tier, trägt der Systemprompt keine „0/5“, kein „Essbar“ und kein „nicht giftig“; eine Warnung bleibt als „… für Menschen“ (aus EINEM Helfer mit Linas ARTEN-Zeile), auch eine der KI, dahinter der Satz TIERE; die Menschenfrage bleibt, wie sie war; Katzenminze, Hundsrose und „Gans“ sind keine Tierfrage',
     ];
     let p5 = null;
     try {
@@ -11756,6 +11757,89 @@ const FAELLE = [
         finally { sl.antwort = 'Gerne.'; try { sl.zu(); localStorage.setItem('gs_scan_history', '[]'); } catch (_) {} }
         return f.length ? { ok: false, warum: f.join(' · ') }
           : { ok: true, info: 'Estragon, Wermut, Eberraute ohne Pilz; Karotte, Wiesenchampignon, Sommer-Trüffel, eine Möglichkeit der KI und die Kategorie „pilz“ unverändert; acht Pilze vorn nehmen dem Schierling keinen Platz; der echte Weg zweimal' };
+      }));
+
+      // SL47 · v33.125 (brett f6fbeb84) — der Scan-Chat bei einer Frage zu einem Tier. Der ECHTE sendScanChat, callAI gestellt
+      // (sl.sys merkt sich den Systemprompt). Die Stufe für Menschen liest der Fall aus der Menschenfrage derselben Art, nicht aus
+      // der Funktion, die er prüft; dass Lina und der Scan-Chat EIN Wort nehmen, zeigt ein Stellwert für _gsTierStufeWort.
+      fallA(namenSL[46], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const SATZ = GS_LINA_TIER_SATZ;
+        const chat = async (r, frage) => {
+          _lastScanResult = sl.kopie(r); _scanChatHistory = [];
+          const inp = document.getElementById('scan-chat-input');
+          if (!inp) throw new Error('kein #scan-chat-input');
+          inp.value = frage;
+          const n0 = sl.sys.length, ek = gsKiVerfuegbar;
+          gsKiVerfuegbar = function () { return true; };   // wie A0-1: ohne Schlüssel und Proxy stiege der Chat vor der KI aus
+          try { await sendScanChat(); } finally { gsKiVerfuegbar = ek; }
+          return sl.sys.length > n0 ? String(sl.sys[sl.sys.length - 1]) : null;
+        };
+        const kurz = (s) => String(s == null ? '(keine Anfrage)' : s).replace(/^Du bist[^.]*\. /, '').slice(0, 220);
+        const art = (n) => DB.find(s => s && !s._eigen && !s._unverified && s.name === n && s.lat);
+        const R = (e) => ({ name: e.name, latin: e.lat, category: e.cat, confidence: 90, toxicity: e.tox });
+        const stufe = (s) => { const m = String(s || '').match(/Toxizität: (\d)\/5/); return m ? +m[1] : null; };
+        const baer = art('Bärlauch'), eibe = art('Eibe'), knoll = art('Grüner Knollenblätterpilz'), schier = art('Gefleckter Schierling');
+        if (!baer || !eibe || !knoll || !schier) return { ok: false, warum: 'Aufbau: Bärlauch, Eibe, Grüner Knollenblätterpilz oder Gefleckter Schierling fehlt in der Liste' };
+        // (a) die Menschenfrage, wie vorher: Stufe und Essbarkeit der Liste, kein Satz TIERE
+        const a = await chat(R(baer), 'Kann ich das essen?');
+        if (a == null) return { ok: false, warum: '(a) sendScanChat fragte die KI nicht — der Fall misst nichts' };
+        if (a.indexOf('Gerade identifiziert: Bärlauch (Allium ursinum), Toxizität: 0/5, Essbar: ja. ') < 0) f.push('(a) Menschenfrage: „' + kurz(a) + '“');
+        if (a.indexOf(SATZ) >= 0) f.push('(a) die Menschenfrage trägt den Satz TIERE');
+        // (b) Hund + Bärlauch: keine „0/5“, kein „Essbar“, kein „nicht giftig“ — der Satz TIERE direkt nach dem Namen
+        const b = String(await chat(R(baer), 'Darf mein Hund das fressen?'));
+        if (b.indexOf('Gerade identifiziert: Bärlauch (Allium ursinum). ' + SATZ + ' ') < 0) f.push('(b) Hund + Bärlauch: „' + kurz(b) + '“');
+        if (/0\/5|Essbar|nicht giftig/i.test(b)) f.push('(b) Hund + Bärlauch trägt „0/5“, „Essbar“ oder „nicht giftig“');
+        // (c) eine Warnung bleibt, als Angabe für Menschen — Eibe, Knollenblätterpilz, Schierling
+        for (const [e, frage] of [[eibe, 'Ist das giftig für meine Katze?'], [knoll, 'Darf mein Hund den fressen?'], [schier, 'Kann meine Kuh das fressen?']]) {
+          const m = await chat(R(e), 'Ist das essbar?'), n = stufe(m);
+          if (n == null || n < 1) { f.push('(c) Aufbau: ' + e.name + ' hat in der Menschenfrage keine Stufe ab 1: „' + kurz(m) + '“'); continue; }
+          const t = String(await chat(R(e), frage)), soll = ', ' + _gsLinaGiftWort(n) + ' für Menschen. ' + SATZ;
+          if (t.indexOf(soll) < 0) f.push('(c) ' + e.name + ' („' + frage + '“): erwartet „…' + soll.slice(0, 50) + '…“, ist „' + kurz(t) + '“');
+          if (/Essbar|\/5/.test(t)) f.push('(c) ' + e.name + ': „Essbar“ oder eine Zahl „/5“ bei einer Tierfrage');
+        }
+        // (d) EIN Helfer: _gsTierStufeWort auf einen Stellwert gestellt — Linas ARTEN-Zeile UND der Scan-Chat zeigen ihn
+        if (typeof window._gsTierStufeWort !== 'function') f.push('(d) _gsTierStufeWort fehlt — es gibt keinen gemeinsamen Helfer');
+        else {
+          const echt = _gsTierStufeWort;
+          let dS = '', dL = '';
+          try {
+            _gsTierStufeWort = (n) => 'STELLWERT-' + n;
+            dS = String(await chat(R(eibe), 'Ist das giftig für meine Katze?'));
+            dL = String(_gsLinaArtenZeile('Ist Eibe giftig für meine Katze?') || '');
+          } finally { _gsTierStufeWort = echt; }
+          if (!/STELLWERT-\d/.test(dS)) f.push('(d) der Scan-Chat nimmt nicht _gsTierStufeWort: „' + kurz(dS) + '“');
+          if (!/STELLWERT-\d/.test(dL)) f.push('(d) Linas ARTEN-Zeile nimmt nicht _gsTierStufeWort: „' + dL.slice(0, 160) + '“');
+        }
+        // (e) Falschfreunde: Katzenminze, Hundsrose, „Gans“ — keine Tierfrage, der Prompt der Menschenfrage; und die Gegenrichtung
+        for (const [n, frage] of [['Katzenminze', 'Wie pflege ich Katzenminze?'], ['Hundsrose', 'Kann man die Hundsrose essen?'], ['Beifuss', 'Passt Beifuss zur Gans?']]) {
+          const e = art(n);
+          if (!e) { f.push('(e) Aufbau: ' + n + ' fehlt in der Liste'); continue; }
+          const t = String(await chat(R(e), frage));
+          if (t.indexOf(SATZ) >= 0 || t.indexOf('Toxizität: ') < 0) f.push('(e) „' + frage + '“ gilt als Tierfrage: „' + kurz(t) + '“');
+        }
+        const g = String(await chat(R(art('Katzenminze') || baer), 'Ist Katzenminze giftig für Katzen?'));
+        if (g.indexOf(SATZ) < 0) f.push('(e) Gegenrichtung: „Ist Katzenminze giftig für Katzen?“ gilt nicht als Tierfrage');
+        // (f) eine Stufe der KI ohne Liste bleibt als Warnung für Menschen, mit „Angabe der KI“
+        const k = String(await chat({ name: 'Zzz Weidekraut', latin: 'Zzzus pascuus', category: 'kraut', confidence: 60, toxicity: 3, edible: false }, 'Darf mein Pferd das fressen?'));
+        if (k.indexOf(', ' + _gsLinaGiftWort(3) + ' für Menschen (Angabe der KI, nicht geprüft)') < 0) f.push('(f) Stufe der KI: „' + kurz(k) + '“');
+        if (/Essbar/.test(k) || k.indexOf(SATZ) < 0) f.push('(f) „Essbar“ oder kein Satz TIERE: „' + kurz(k) + '“');
+        // (g) ein Scan ohne Namen, mit Möglichkeiten der KI
+        const o = String(await chat({ name: '', latin: '', confidence: 40, toxicity: null, alternatives: [{ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 40 }, { name: 'Maiglöckchen', latin: 'Convallaria majalis', confidence: 30 }] }, 'Ist das giftig für meine Katze?'));
+        if (o.indexOf(SATZ) < 0 || /0\/5|Essbar|nicht giftig/i.test(o)) f.push('(g) Scan ohne Namen: „' + kurz(o) + '“');
+        // (h) was die KI SELBST warnt, bleibt bei einer Tierfrage stehen — eine höhere Stufe, „giftig“ ohne Stufe, „nicht essbar“;
+        // und eine 0 der KI zu einer Art, die die Liste nicht kennt, wird nie „nicht giftig“, sondern bleibt „nicht geprüft“
+        const h1 = String(await chat({ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 90, toxicity: 3, edible: false }, 'Darf mein Hund das fressen?'));
+        if (h1.indexOf(', ' + _gsLinaGiftWort(3) + ' für Menschen; KI-Scan: Giftstufe 3/5 für Menschen, nicht essbar. ' + SATZ) < 0) f.push('(h) Bärlauch mit Stufe 3 der KI: „' + kurz(h1) + '“');
+        const h2 = String(await chat({ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 90, toxicity: true }, 'Darf mein Hund das fressen?'));
+        if (h2.indexOf('Gerade identifiziert: Bärlauch (Allium ursinum), KI-Scan: giftig. ' + SATZ) < 0) f.push('(h) Bärlauch, „giftig“ der KI: „' + kurz(h2) + '“');
+        const h3 = String(await chat({ name: 'Zzz Weidekraut', latin: 'Zzzus pascuus', category: 'kraut', confidence: 60, toxicity: true }, 'Darf mein Pferd das fressen?'));
+        if (h3.indexOf(', ' + _gsLinaGiftWort(null) + '; KI-Scan: giftig. ' + SATZ) < 0) f.push('(h) ohne Liste, „giftig“ der KI: „' + kurz(h3) + '“');
+        const h4 = String(await chat({ name: 'Zzz Weidekraut', latin: 'Zzzus pascuus', category: 'kraut', confidence: 60, toxicity: 0 }, 'Darf mein Pferd das fressen?'));
+        if (h4.indexOf(', ' + _gsLinaGiftWort(null) + '. ' + SATZ) < 0 || /nicht giftig|0\/5/i.test(h4)) f.push('(h) ohne Liste, Stufe 0 der KI: „' + kurz(h4) + '“');
+        for (const [hx, w] of [[h1, 'Stufe 3'], [h2, 'giftig'], [h3, 'ohne Liste'], [h4, 'Stufe 0']]) if (/0\/5|Essbar|nicht giftig/.test(hx)) f.push('(h) ' + w + ': „0/5“, „Essbar“ oder „nicht giftig“');
+        return f.length ? { ok: false, warum: f.join(' · ') }
+          : { ok: true, info: 'Menschenfrage wie vorher · Hund + Bärlauch ohne Stufe und „Essbar“ · Warnungen der KI bleiben (Stufe 3, „giftig“, „nicht essbar“), eine 0 der KI bleibt „nicht geprüft“ · Eibe, Knollenblätterpilz, Schierling „' + _gsLinaGiftWort(5) + ' für Menschen“ · EIN Helfer für Lina und den Scan-Chat (Stellwert in beiden) · Katzenminze, Hundsrose, Gans keine Tierfrage, die Katzenfrage schon · Stufe der KI bleibt · Scan ohne Namen' };
       }));
 
       // aufräumen: der Verlauf und die Ergebnisse dieser Seite gehören keinem anderen Fall
