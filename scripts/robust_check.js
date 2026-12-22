@@ -676,6 +676,20 @@ const FAELLE = [
       if (verstoesse([{ id: 'X1', tox: 4, uses: 'GIFTIG roh – eingelegt nicht empfohlen' }]).length !== 0) f.push('Gegenprobe: eine Zubereitung mit Warnung wird faelschlich gemeldet');
       const t118 = DB.find(x => x.id === 'T118');
       if (!t118 || /essbar/i.test(t118.desc || '')) f.push('T118 (Gemeine Eibe) nennt „essbar“ in der Beschreibung');
+      // A-06 (22.12.2026): bei der Eibe darf kein Text sagen, ein Teil sei ungiftig oder essbar — auch nicht der rote Samenmantel.
+      const EIBE_FALSCH = /ungiftig|nicht giftig|nicht\s+gift|ausser[^.!]{0,40}(?:frucht|arillus|samenmantel)|\(ausser[^)]*(?:frucht|arillus)|essbar|nur der rote/i;
+      const eiben = DB.filter(x => /^taxus\b/i.test(x.lat || ''));
+      if (eiben.length < 4) f.push('Eiben: nur ' + eiben.length + ' Eintraege gefunden — der Fall misst nichts');
+      eiben.forEach(x => { ['desc', 'uses', 'warning', 'season'].forEach(k => { if (EIBE_FALSCH.test(String(x[k] || ''))) f.push(x.id + ' ' + x.name + '.' + k + ' nennt einen Teil der Eibe ungiftig/essbar: „' + x[k] + '“'); }); });
+      if (!EIBE_FALSCH.test('Das rote Arillus ist nicht giftig') || !EIBE_FALSCH.test('Alle Teile ausser Fruchtfleisch tödlich') || EIBE_FALSCH.test('Alle Teile tödlich giftig. Nicht probieren.')) f.push('Gegenprobe Eibe: die Regel erkennt den alten Text nicht oder meldet den neuen');
+      // A-06b (22.12.2026): P008–P050 trugen das lookalike einer ANDEREN Art (Herbstzeitlose „Anderer Giersch“, Maiglöckchen „Anderes Vergissmeinnicht“). Ein Text, der keine Art des Eintrags nennt, steht dort nicht; Bärlauch, Maiglöckchen und Herbstzeitlose nennen sich gegenseitig.
+      const stamm = (w) => String(w || '').toLowerCase().replace(/[^a-zäöüß]/g, '').slice(0, 5);
+      const pReihe = DB.filter(x => /^P0(0[89]|[1-4]\d|50)$/.test(x.id));
+      if (pReihe.length < 40) f.push('P-Reihe: nur ' + pReihe.length + ' Eintraege gefunden — der Fall misst nichts');
+      const SPERRE_BLEIBT = { P016: 'Huflattich (Pyrrolizidinalkaloide): der alte Text enthält „GIFTIG“ und hält die Sperre in _gsVerwechslungsArt', P037: 'Breitwegerich: der alte Text hält die Sperre in _gsVerwechslungsArt', P039: 'Frühlings-Enzian: der alte Text enthält „GIFTIG“ und hält die Sperre in _gsVerwechslungsArt' };   // falsche Art, aber bewusst stehengelassen, bis A-02 eine belegte Art nennt
+      pReihe.forEach(x => { const la = String(x.lookalike || ''); if (!la || SPERRE_BLEIBT[x.id]) return; const ctx = [x.name, x.lat, x.fam, x.desc, x.warning].join(' ').toLowerCase(); const woerter = la.split(/[^A-Za-zÄÖÜäöüß-]+/).filter(w => w.length > 4 && !/^ander/i.test(w)); const binom = (v) => String(v || '').toLowerCase().split(/\s+/).slice(0, 2).join(' '); const belegt = DB.some(y => y.id !== x.id && binom(y.lat) === binom(x.lat) && y.lookalike === x.lookalike); if (!belegt && !woerter.some(w => ctx.includes(stamm(w)))) f.push(x.id + ' ' + x.name + ' nennt als Verwechslung „' + la + '“ — weder im Eintrag noch bei einem anderen Eintrag derselben Art'); });
+      const bei = (id, wort) => { const x = DB.find(y => y.id === id); return x && new RegExp(wort, 'i').test(x.lookalike || ''); };
+      [['P001', 'Maigl'], ['P001', 'Herbstzeitlose'], ['P030', 'Bärlauch'], ['P031', 'Bärlauch']].forEach(([id, w]) => { if (!bei(id, w)) f.push(id + ': lookalike nennt „' + w + '“ nicht'); });
       if (f.length) return { ok: false, warum: f.join(' · ') };
       return { ok: true, info: DB.filter(x => x.tox >= 3).length + ' Eintraege ab Stufe 3 gelesen, 0 mit Zubereitung ohne Warnung · 1 Ausnahme mit Grund (W845) · Gegenprobe: die drei alten Texte loesen die Regel aus' };
     },
@@ -697,7 +711,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', '051c8165ebd35a62', 'data/plants.v1.js?v=14'],
+        ['data/plants.v1.js', '08db9abb34344502', 'data/plants.v1.js?v=16'],
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
         ['assets/three.min.js', '9274bbcec8d96168', '/assets/three.min.js'],
@@ -1339,6 +1353,29 @@ const FAELLE = [
       if (r.kopfKg !== 0.5) klagen.push('die Jahressumme zeigt ' + r.kopfKg + ' kg (erwartet 0,5: nur die 500 g — die 2 Tassen sind keine 2 kg)');
       if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
       return { ok: true, info: waehler.length + ' Wähler im Quelltext (' + waehler.map(w => w.wo).join(', ') + '), ' + r.quell.length + ' Optionen + ' + r.gerendert.length + ' gerenderte → alle auf sich selbst · ' + r.durch.length + ' durch gsHarvestSubmit (Gerät = gereicht; der Engpass ruft gsErnteUnitDb, am Quelltext) · Bestand „2 tasse“ steht als „' + r.tasseZeile + '“, Jahressumme ' + r.kopfKg + ' kg' };
+    },
+  },
+  {
+    // 22.12.2026 (Brett c2ad588b): die CI faehrt drei Teile gleichzeitig. Ein Pruefstand, der in keinem Teil liegt,
+    // fehlt still — das Tor waere gruen, ohne dass er lief. Gefahren wird das ECHTE Skript mit GS_NUR_LISTE.
+    name: 'CI-Teile · jeder Pruefstand laeuft in genau einem Teil, die Action faehrt alle Teile, und „Alle Prüfstände“ ist nur gruen, wenn jeder Teil gruen ist',
+    lauf: async () => {
+      const cp = require('child_process'), wurzel = path.join(__dirname, '..');
+      const liste = (teil) => { const r = cp.spawnSync('bash', ['scripts/pruefstaende.sh'], { cwd: wurzel, encoding: 'utf8', env: Object.assign({}, process.env, { GS_NUR_LISTE: '1', GS_TEIL: teil }) }); return { rc: r.status, namen: r.stdout.split('\n').filter(Boolean) }; };
+      const yml = fs.readFileSync(path.join(wurzel, '.github/workflows/pruefstaende.yml'), 'utf8').replace(/^\s*#.*$/gm, '');
+      const teile = ((/\n {8}teil: \[([^\]]*)\]/.exec(yml) || [])[1] || '').split(',').map(t => t.trim().replace(/'/g, '')).filter(Boolean);
+      const f = [], alle = liste(''), je = teile.map(t => liste(t));
+      if (alle.namen.length < 30) f.push('ohne Teil nur ' + alle.namen.length + ' Pruefstaende gelistet');
+      if (teile.length < 2) f.push('die Action nennt keine Teile');
+      const oft = {}; je.forEach((l, i) => { if (l.rc !== 0 || !l.namen.length) f.push('Teil ' + teile[i] + ' ist leer oder Exit ' + l.rc); l.namen.forEach(n => { oft[n] = (oft[n] || 0) + 1; }); });
+      alle.namen.filter(n => oft[n] !== 1).forEach(n => f.push(n + ' laeuft in ' + (oft[n] || 0) + ' Teilen'));
+      if (liste('4/3').rc === 0) f.push('ein Teil, den es nicht gibt, endet mit Exit 0');
+      if (!/\n {10}GS_TEIL: \$\{\{ matrix\.teil \}\}\n/.test(yml)) f.push('die Action reicht GS_TEIL nicht an das Skript');
+      if (/continue-on-error/.test(yml)) f.push('continue-on-error macht einen roten Teil gruen');
+      const tor = yml.split(/\n(?= {2}\w+:\n)/).find(b => /\n {4}name: Alle Prüfstände\n/.test(b)) || '';
+      if (!/\n {4}needs: teile\n/.test(tor) || !/\n {4}if: always\(\)\n/.test(tor) || !/ERGEBNIS: \$\{\{ needs\.teile\.result \}\}/.test(tor) || !/\[ "\$ERGEBNIS" = success \]/.test(tor)) f.push('das Tor „Alle Prüfstände“ haengt nicht am Ergebnis der Teile (needs · always() · = success)');
+      if (f.length) return { ok: false, warum: f.slice(0, 8).join(' · ') };
+      return { ok: true, info: alle.namen.length + ' Pruefstaende = ' + je.map(l => l.namen.length).join(' + ') };
     },
   },
   {

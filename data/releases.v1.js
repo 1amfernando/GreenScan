@@ -30,6 +30,69 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.106', date: '08.12.2026',
+      headline: 'Lina kennt deinen Scan von eben — auch wenn du sie direkt öffnest',
+      summary: 'A1b. Öffnest du Lina nach einem Scan über ihren eigenen Knopf und fragst „Kann ich das essen?“ oder „Ist die giftig?“, ohne die Art zu nennen, prüft die App Linas Antwort auch gegen den Scan von eben: höchstens 30 Minuten nach dem Scan, nur für die Person, die gescannt hat, und nur für einen Scan, den die App in dieser Sitzung gezeigt hat. Sagt Lina dann ja zu einer giftigen Art, steht eine Warnung über der Antwort, mit der Zeile „Bezogen auf deinen Scan von eben (…):“. Nennt die Frage eine Art, mit der der Scan verwechselt werden kann (laut Artenliste oder den anderen Möglichkeiten des Scans), sagt die Zeile das: „Dein Scan von eben (…) kann mit … verwechselt werden:“. Eine Warnung, die es schon gab, bleibt, wie sie war.',
+      user_summary: 'Lina bezieht „Kann ich das essen?“ jetzt auch dann auf deinen letzten Scan, wenn du sie direkt öffnest.',
+      user_items: [
+        {emoji:'🌿', bold:'Der Scan von eben zählt:', text:' öffnest du Lina nach einem Scan direkt und fragst „Kann ich das essen?“, prüft die App ihre Antwort auch gegen den Scan. Sagt Lina ja zu einer giftigen Art, steht eine Warnung darüber, und eine Zeile sagt, dass sie sich auf deinen Scan bezieht.'},
+        {emoji:'🔀', bold:'Verwechslungen beim Namen:', text:' fragst du bei einer Art nach, mit der deine gescannte Pflanze verwechselt werden kann — etwa „Ist das Bärlauch? Kann ich ihn essen?“ nach einer Herbstzeitlose —, nennt die Warnung genau diese Verwechslung.'},
+        {emoji:'⏱️', bold:'Nur kurz und nur für dich:', text:' das gilt 30 Minuten nach dem Scan, nur für dein Konto und nur für einen Scan, den du in dieser Sitzung gesehen hast.'},
+      ]
+  },
+  {
+    v: 'v33.105', date: '08.12.2026',
+      headline: 'Vom Scan-Ergebnis mit einem Tipp zu Lina — und sie weiss, was der Scanner gesehen hat',
+      summary: 'Scheibe A. Unter jedem Scan-Ergebnis steht „🌿 Lina fragen“. Der Knopf öffnet Lina mit einer vorbelegten Frage zur gescannten Art; gesendet wird erst, wenn du auf Senden tippst. Mit Einblick bekommt Lina das Ergebnis als Angabe der KI, die anderen Möglichkeiten mit der Giftstufe unserer Artenliste, eine Warnung der KI (nie ihre Entwarnung) und die Hinweise der Prüfung, aber kein Foto. Fragst du in diesem Gespräch „Kann ich das essen?“, prüft die Gift-Gegenprobe die gescannte Art mit, auch ohne Einblick, und eine Zeile über der Warnung sagt, dass sie sich auf deinen Scan bezieht. Hat der Scanner nichts bestimmt, fragt das Feld, wie du herausfindest, was es ist. Dazu: der Scan-Chat bekommt über Giftigkeit und Essbarkeit dieselben Angaben, die die Ergebniskarte zeigt (warnt die KI bei einer Art, die unsere Liste als essbar führt, sagt er nicht „essbar“), eine eigene Art mit einer Warnung der KI wird nicht mehr von einem Community-Eintrag derselben Art verdrängt, und eine eigene Art mit „giftig“ ohne Stufe zeigt oben „Giftig (Stufe unbekannt)“.',
+      user_summary: 'Vom Scan-Ergebnis geht es jetzt mit einem Tipp zu Lina, und sie kennt das Ergebnis. Dazu bekommen Scan-Chat und Ergebniskarte dieselben Angaben zur Giftigkeit.',
+      user_items: [
+        {emoji:'🌿', bold:'Lina fragen:', text:' unter jedem Scan-Ergebnis öffnet ein Knopf Lina mit einer Frage zur gescannten Art. Gesendet wird erst, wenn du auf Senden tippst. Hat der Scanner nichts bestimmt, fragt das Feld, wie du herausfindest, was es ist.'},
+        {emoji:'🔎', bold:'Lina kennt dein Ergebnis:', text:' mit eingeschaltetem Einblick sieht sie, was der Scanner erkannt hat, die anderen Möglichkeiten mit der Giftstufe aus unserer Artenliste und die Hinweise der Prüfung. Dein Foto bekommt sie nicht.'},
+        {emoji:'⚠️', bold:'Warnung beim Essen:', text:' öffnest du Lina über diesen Knopf und fragst bei einer giftigen Art „Kann ich das essen?“, steht über einer zustimmenden Antwort eine Warnung, auch ohne Einblick. Eine Zeile darüber sagt, dass sie sich auf deinen Scan bezieht.'},
+        {emoji:'💬', bold:'Scan-Chat und Karte einig:', text:' der Scan-Chat bekommt über Giftigkeit und Essbarkeit dieselben Angaben, die die Ergebniskarte zeigt. Was unsere Liste nicht geprüft hat, steht dort als „nicht geprüft“. Warnt die KI bei einer Art, die unsere Liste als essbar führt, sagt der Scan-Chat nicht „essbar“.'},
+        {emoji:'📒', bold:'Warnung bleibt:', text:' eine eigene Art, zu der die KI eine Warnung geschrieben hat, wird nicht mehr von einem Community-Eintrag derselben Art verdrängt.'},
+        {emoji:'☠️', bold:'Giftig ohne Stufe:', text:' eine eigene Art, die als giftig gilt, aber keine Stufe hat, zeigt oben „Giftig (Stufe unbekannt)“ statt „Noch nicht geprüft“.'},
+      ]
+  },
+  {
+    v: 'v33.104', date: '08.12.2026',
+      headline: 'Der Abgleich zwischen deinen Geräten fragt erst, ob sich etwas geändert hat — und lädt nur dann alles',
+      summary: 'SPEICHER-V2 Scheibe 5. Alle zwei Minuten holte die App bisher deine ganzen Pflanzen, Gärten und Einstellungen aus der Cloud, auch wenn sich nichts geändert hatte. Jetzt fragt sie zuerst drei kleine Zeitstempel und lädt nur, was sich geändert hat; spätestens alle 15 Minuten (plus höchstens zwei) liest sie trotzdem alles, solange die App offen ist und Empfang hat. Eine Ernte, ein Scan oder ein Tagebuch-Eintrag zu Schädling oder Düngung von einem anderen Gerät ändert keinen dieser drei Zeitstempel: sie kommen mit, wenn du die App wieder nach vorn holst (frühestens eine Minute nach dem letzten vollen Lesen) oder sobald ein anderes Gerät auch Pflanzen, Gärten oder Favoriten ändert, sonst mit dem vollen Lesen nach 15 Minuten (plus höchstens zwei) statt wie bisher alle zwei Minuten. Dazu: eine gespeicherte Sprache wird nicht bei jedem Abgleich neu eingestellt (das löste jedes Mal einen eigenen Upload aus), und ein kurzer Serverfehler nimmt Admins die Admin-Ansicht nicht mehr weg. Ausserdem: ein zweiter Ernte-Weg (gsGardenSync) schickte jede von Hand eingetragene Ernte mit dem Namen „?“ in die Cloud und bei jedem Abgleich den obersten Eintrag des Ernte-Logs noch einmal zurück. Er ist entfernt: eine Ernte geht nur noch über den Hauptweg hinaus, und der überschreibt eine Zeile, die schon da ist, statt daran hängen zu bleiben. Ein Name, den dieses Gerät kennt, wird nicht mehr durch ein „?“ aus der Cloud ersetzt. Und eine zweite Ernte (oder ein Löschen), die gespeichert wird, während die vorige noch hochlädt, ging bisher verloren — die Warteschlange wird jetzt nach dem Upload neu gelesen. Die Warn-Meldung trug weisse Schrift mit 4,07:1 (jetzt 5,72:1); der Kontrast-Prüfstand hatte den Toast der App beim Start abgehängt und sah ihn deshalb nie.',
+      user_summary: 'Weniger Datenverkehr im Hintergrund: der Abgleich zwischen deinen Geräten lädt nur noch, was sich geändert hat; Ernten und Scans vom anderen Gerät kommen dafür später an. Dazu behält eine Ernte ihren Namen.',
+      user_items: [
+        {emoji:'📶', bold:'Weniger Daten:', text:' alle zwei Minuten fragt die App nur noch kurz nach, ob sich etwas geändert hat — statt jedes Mal alles zu laden.'},
+        {emoji:'🔄', bold:'Trotzdem aktuell:', text:' Pflanzen, Gärten, Favoriten und Einstellungen von deinem anderen Gerät kommen wie bisher nach rund zwei Minuten an. Eine Ernte, ein Scan oder ein Schädlings- oder Düngungs-Eintrag von dort braucht jetzt länger: meist erscheinen sie, sobald du die App wieder nach vorn holst; bleibt die App offen, spätestens nach gut einer Viertelstunde.'},
+        {emoji:'🌍', bold:'Ohne Sprach-Meldung:', text:' beim Öffnen der App und bei jedem Abgleich erscheint nicht mehr „Sprache: Deutsch“ — nur noch, wenn sich deine Sprache wirklich ändert.'},
+        {emoji:'🧺', bold:'Ernte behält ihren Namen:', text:' eine Ernte, die du einträgst, kam auf deinem zweiten Gerät als „?“ an. Das ist behoben. Ernten, die schon als „?“ gespeichert sind, bleiben so — du kannst sie löschen und neu eintragen.'},
+        {emoji:'📡', bold:'Zwei Ernten kurz nacheinander:', text:' bei schwachem Empfang kam die zweite manchmal nicht auf deinem anderen Gerät an. Jetzt gehen beide hinaus.'},
+        {emoji:'⚠️', bold:'Warnungen besser lesbar:', text:' die orange Warn-Meldung oben am Bildschirm ist dunkler, die weisse Schrift darauf klarer.'},
+      ]
+  },
+  {
+    v: 'v33.103', date: '08.12.2026',
+      headline: 'Warnungen der KI bleiben stehen, Favoriten finden ihre Art — Nachlese zu den eigenen Arten',
+      summary: 'Nachlese zu S2 und S1. Hat die KI eine gescannte Art als giftig gemeldet, bleibt die Warnung stehen: auch wenn später eine Art aus der Community unter demselben lateinischen Namen dazukommt, auch ein „giftig“ ohne Stufe, und auch beim Sammeln, in den Rezepten und beim Üben. Führt unsere Artenliste eine Art inzwischen selbst, finden Favoriten und Sammlungen sie dort. Der Kurztext von Wikipedia steht nur, wenn der Artikel genau diesen lateinischen Namen trägt, mit Quelle und Link zur Lizenz, und ein Satz sagt, dass er der Art gilt, die die KI nannte. Im Satz zur Gattung zählen Einträge wie „Narcissus sp.“ nicht als Art. Wer eigene Arten hat, verlor bisher alle zwei Minuten „Weitere laden“ in der Suche; die Artenliste wird jetzt nur neu aufgebaut, wenn sich bei den eigenen Arten etwas geändert hat.',
+      user_summary: 'Warnungen der KI zu gescannten Arten bleiben stehen; Favoriten finden ihre Art; Wikipedia nur zur genau passenden Art.',
+      user_items: [
+        {emoji:'⚠️', bold:'Warnungen bleiben:', text:' Hat die KI eine gescannte Art als giftig gemeldet, bleibt die Warnung stehen, auch wenn später eine Art aus der Community mit demselben Namen dazukommt, und sie gilt auch beim Sammeln, in den Rezepten und beim Üben.'},
+        {emoji:'⭐', bold:'Favoriten finden ihre Art:', text:' Führt unsere Artenliste eine Art inzwischen selbst, führen deine Favoriten und Sammlungen dorthin statt zu „Art nicht gefunden“.'},
+        {emoji:'📖', bold:'Wikipedia genau:', text:' Der Kurztext steht nur, wenn der Artikel genau diesen lateinischen Namen trägt, mit Quelle und Link zur Lizenz. Er gilt der Art, die die KI nannte, nicht sicher deinem Fund, und so steht es auch da.'},
+        {emoji:'🔢', bold:'Gattung richtig gezählt:', text:' Einträge wie „Narcissus sp.“ zählen im Satz zur Gattung nicht mehr als Art; ist ein solcher Eintrag als giftig geführt, steht das dabei.'},
+        {emoji:'🔍', bold:'Suche ohne Abbruch:', text:' Mit eigenen Arten brach „Weitere laden“ in der Suche alle zwei Minuten ab. Das ist behoben.'},
+      ]
+  },
+  {
+    v: 'v33.102', date: '08.12.2026',
+      headline: 'Aufgeräumte Namen in der Artenliste — 43 Pflanzen heissen jetzt ohne Klammerzusatz',
+      summary: 'Arten-Daten Bereinigung. 43 der seit dem 02.12.2026 neu aufgenommenen Pflanzen standen mit dem lateinischen Namen oder dem Zusatz „Gartenhybriden“ in Klammern hinter dem deutschen Namen („Zimmeraralie (Fatsia)“); jetzt heissen sie nur noch „Zimmeraralie“, der lateinische Name steht weiter in seinem eigenen Feld und ist suchbar. Bei 172 neuen Pflanzen ist ausserdem die Giess-Zahl entfernt, weil sie nirgends belegt war. Keine Giftangabe, keine Pflanze und keine Nummer hat sich geändert.',
+      user_summary: '43 Pflanzennamen ohne Klammerzusatz; ungeprüfte Giess-Zahlen entfernt.',
+      user_items: [
+        {emoji:'🏷️', bold:'Klarere Namen:', text:' „Zimmeraralie (Fatsia)“ heisst jetzt „Zimmeraralie“; den lateinischen Namen findest du weiter in der Artenansicht und in der Suche.'},
+        {emoji:'💧', bold:'Keine erfundenen Giess-Zahlen:', text:' bei 172 neuen Pflanzen stand ein Giessabstand ohne Beleg; er ist entfernt, die Pflegehinweise bleiben.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, Giftangaben sind unverändert, deine Favoriten und Sammlungen bleiben.'},
+      ]
+  },
+  {
     v: 'v33.101', date: '08.12.2026',
       headline: '20 neue Zierpflanzen, Zwiebeln und Sukkulenten — Lace Aloe und Bananenkette warnen jetzt',
       summary: 'Arten-Daten 6. 20 gekaufte Zierpflanzen sind neu in der Artenliste (jetzt 3\u2019351 Arten in 4\u2019552 Einträgen): Zierrhabarber, Wasserhyazinthe, Kamelie, Blaustern, Zierlauch, Gladiole, Freesie und weitere. Keine ist essbar. Bei jeder steht, ob und wie sie giftig ist; wo die Wirkung nicht belegt ist, steht das auch da. Zwei Pflanzen, die schon in der Liste standen, tragen jetzt eine Warnung: die Lace Aloe (leicht giftig für Haustiere) und die Bananenkette hat ihren heutigen und ihren früheren Namen im Text.',

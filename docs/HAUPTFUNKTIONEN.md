@@ -23,6 +23,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 | v33.117 (21.12.) | Lina L2 — Muster: aus den abgehakten Aufgaben gerechnet, welche Pflege oft später kam als geplant; „nicht prüfbar“ ohne Intervall, mit zu wenigen Erledigungen und beim Giessen draussen; nur mit Einblick als eine Zeile, nie „vergessen“ |
 | v33.118 (21.12.) | Lina L3 — „Mir fällt auf“: beim Öffnen sagt Lina von selbst, was ansteht — Frost mit Quelle und Stand, ein notierter Schädling mit Tag, die voraussichtliche Ernte (nie für eine Pflanzung, deren Art die App als giftig kennt), ein Muster; gerechnet, ohne KI, nur mit Einblick, ohne Anlass keine Zeile; „Lina fragen“ füllt nur das Feld |
 | v33.120 (22.12.) | Giftlinie (Brett 865e4e4c) — eine Pflanzung mit dem Latein einer giftigen Art, auch im Sortenfeld, wo ein KI-Plan es ablegt: keine Ernte-Schätzung im Kalender, keine Gartenrezepte, kein Ernte-Punkt bei Lina; das Sortenfeld schränkt nur ein; ohne Artenliste sagt der Kalender, warum er nicht schätzt; ein Datum am Satzende trägt einen Punkt |
+| v33.122 (22.12.) | Lina-Sicherheit, Fund 1 von (kia) — nach einem Scan trägt eine Zusage zum Essen die giftigen Verwechslungen des Scans und das Urteil der Karte (Pilzkontrolle, nicht essbar, nicht gegengeprüft, nach einer widersprechenden Gegenprobe „Nicht verzehren.“), im Wortlaut der Karte; Geschmack und Küche zählen als Zusage, Pflege, Standort und Schnecken nicht; je Scan und Person einmal gerechnet; die Karte erkennt den Lärchen-Röhrling (in der Liste unter „baum“) als Pilz · Fund 2: bei einer Frage zu einem Tier kein „nicht giftig“ und kein „essbar“ aus der Liste in Linas Kontext, eine Warnung bleibt „für Menschen“; kein Pflanzenname mit Tierwort macht eine Tierfrage |
 
 ## Offen — Scanner
 
@@ -448,6 +449,33 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Gartenrezepte lesen das Latein im Sortenfeld, nur einschränkend (gezählt über die Liste: keine Antwort in die andere Richtung). Ohne
     Artenliste keine Schätzung, mit Satz und Grund. Ein Namens-Index hält die Zeit, wie sie war. Sieben Sätze mit doppeltem Punkt
     (Befund ae52f7ce). 11 Gegenproben, jede rot an ihrer Stelle.
+20n. ✅ v33.122 — Lina-Sicherheit, Fund 1 von (kia) (`scan_check` SL43–SL46; SL4, SL11, SL39 angepasst) — **nach „🌿 Lina fragen“
+    blieb „Kann ich das essen?“ → „Ja, das geht.“ still, sobald die gescannte Art laut Liste essbar ist** (0 von 18 Zusagen), auch
+    neben dem Knollenblätterpilz als Möglichkeit der KI. Ein vierter Durchgang (`_gsLinaScanZusatzWarnung`) prüft die Zusage und
+    stellt die giftigen Verwechslungen und das Urteil der Karte darüber, nur hinzufügend. Je Scan einmal gerechnet: warm 4–8 Aufrufe
+    von `_gsArtenTreffer`, 12–44 ms; ohne Zusage keiner. 12 Gegenproben, jede rot an ihrer Stelle. Nachtrag: ein Pilz ist kein
+    Doppelgänger einer Pflanze (`_gsLinaScanVerwPilzWeg`, wie `_gsSammelSicher`) — unter Estragon, Wermut, Eberraute und vier Veilchen
+    nannte die Zeile einen Pilz aus dem Familien-Zug; 10 von 4'545 Namen der Liste ändern sich, sonst keine Zeile.
+    **Fund 2 (zweiter Commit, `sensor_check` „Lina 26“): auf „Ist die Lilie giftig für Katzen?“ bekam die KI „alle nicht giftig“** —
+    die Giftstufen der Liste gelten für Menschen. Bei einer Tierfrage (`_gsLinaTierFrage`, ganze Wörter in fünf Sprachen) nennt die
+    ARTEN-Zeile die Arten ohne „nicht giftig“ und „essbar“, eine Warnung bleibt, und eine Zeile sagt der KI, dass die Liste für Tiere
+    nichts führt. 167 Namen mit Tierwort und 108 Varianten in fünf App-Sprachen: 0 Tierfragen. 11 Gegenproben rot.
+20o. ✅ v33.123 — Rezept-/Heilmittel-Warnung (`nutzersicht_check` E22, `rezept_link_check`, `contrast_check`, `sensor_check` „Lina 17“) — **259 von 524 Einträgen zeigten keine
+    eigene Warnung** (Bärlauch-Butter, Holunder-Pancakes, Vogelbeer-Apfelgelee). Jetzt steht im Detail der Block „Aus unserer Artenliste“:
+    je Pflanze Giftstufe, Warn- und Verwechslungstext im Wortlaut der Liste, die giftigen Verwechslungen ab Stufe 3 (die Rechnung von
+    Linas viertem Durchgang), bei Pilzen der Satz der Pilzkontrolle, ohne Pflanze „nicht geprüft“ (3 Einträge), und wo die Liste nichts führt,
+    „keine Warnung — das ist keine Entwarnung“ (126 Einträge). Die Pflanzen: plantIds,
+    die gesperrten Zutaten, die Hauptpflanze über ihr Binomen. Bei 186 der 259 steht jetzt eine Warnung der Liste, bei 60 eine giftige
+    Verwechslung. Die Gartenrezepte und Linas Zeile lesen denselben Leser. 15 Gegenproben rot, dazu eine für `rezept_link_check`. Das erste
+    Messen des Rezept-Details fand einen alten Fund: eine verlinkte Zutat hatte im Dunkelmodus 2,37:1 (feste Farbe), jetzt `var(--g-main)`.
+20p. ✅ v33.125 — Scan-Chat-Tierlücke (brett f6fbeb84; `scan_check` SL47) — der Scan-Chat gab der KI die Stufe der Liste ohne „für Menschen“,
+    gleich welche Frage: Bärlauch → „Toxizität: 0/5, Essbar: ja“ auch auf „Darf mein Hund das fressen?“. Jetzt entscheidet die FRAGE wie bei
+    Linas ARTEN-Zeile (`_gsScanChatGift(r, frage)`, `_gsLinaTierFrage`): bei einer Tierfrage kein „0/5“, kein „Essbar“, kein „nicht giftig“, eine
+    Warnung als „… für Menschen“ (eine Stufe nur der KI mit „Angabe der KI, nicht geprüft“), dahinter `GS_LINA_TIER_SATZ`. Das Wort der Stufe
+    kommt für Lina und den Scan-Chat aus EINEM Helfer, `_gsTierStufeWort`. Ohne Tierfrage alt = neu in 18'291 von 18'291 Prompts (4'569
+    Einträge × vier Fragen, zwei Scans, sieben Falschfreunde; gemessen auf v33.124), mit Tierfrage 893 von 893 Warnungen für Menschen, „0/5“
+    und „nicht giftig“ 0; Linas Zeile alt = neu in 3'371 von 3'371. Die Warnungen der KI bleiben („KI-Scan: Giftstufe 3/5 für Menschen, nicht essbar“, „giftig“), eine 0
+    der KI ohne Liste bleibt „nicht geprüft“. 13 Gegenproben rot. Nebenfund: der Eintrag PI446 heisst „Perlpilz (Essbar)“ (brett f82001e0).
 
 ## Offen — Suche
 

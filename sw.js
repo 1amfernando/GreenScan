@@ -41,7 +41,7 @@ const SHELL_URLS = [
   '/icons/shortcut-knowledge.png',
   // v25.10 Thema 3: PLANT_DB extern (4341 Arten, immutable-cached). Vor-Cachen
   // damit App offline mit voller Pflanzen-DB funktioniert (sonst nur leere DB).
-  '/data/plants.v1.js?v=14',
+  '/data/plants.v1.js?v=16',
   // v31.36: Das Release-Archiv (536 aeltere Changelog-Eintraege, gut 1 MB —
   // Stand v33.01, bei der Auslagerung waren es 371 und 778 KB) wird hier
   // BEWUSST NICHT vor-gecacht. Vor-cachen hiesse: jeder Nutzer laedt das alles

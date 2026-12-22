@@ -178,7 +178,7 @@ geworden. Jeder beantwortet **eine** Frage:
 | `i18n_check` | kommt in vier Sprachen an, was auf Deutsch dasteht? |
 | `backend_check` | ruft das Frontend etwas auf, das es in Supabase nicht gibt? |
 
-Detaillierte Sprint-Historie: `STATUS.md` Sektion 0 (Routine-Einträge).
+Detaillierte Sprint-Historie: `docs/status/` (Routine-Einträge, je eine Datei), ältere in `STATUS.md` Sektion 0.
 
 ---
 

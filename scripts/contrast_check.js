@@ -601,6 +601,27 @@ async function medianFarben(leser, pngBuffer, punkte) {
         if (dm) { dm.style.display = 'flex'; dm.classList.add('open'); }
         return mc;
       }],
+      // v33.123: das Rezept-Detail mit dem Block „Aus unserer Artenliste“ (Rezept-/Heilmittel-Warnung). Es braucht eine Rezept-Id,
+      // der automatische Durchgang ruft nur Oeffner ohne Parameter — und der Block fuellt sich beim ersten Oeffnen erst nach dem
+      // Zeichnen, darum wartet der Fall auf ihn. Zwei Faelle: die Bärlauch-Butter (Warntext, Verwechslung, die Zeile der
+      // Gift-Gegenprobe) und die Polenta mit Pilzen (der Satz „keine Warnung — keine Entwarnung“ und der Satz der Pilzkontrolle).
+      // (Jedes Fenster wird als Text in die Seite gegeben — keine Variable von aussen, darum zwei ausgeschriebene Fenster.)
+      ['rezept-artenliste', async () => {
+        if (typeof openRecipeDetail !== 'function') return 0;
+        openRecipeDetail('r_baerlauch_butter_2');
+        for (let i = 0; i < 150 && !document.querySelector('#recipe-detail-body [data-rezept="artenliste"]'); i++) await new Promise((r) => setTimeout(r, 40));
+        const b = document.querySelector('#recipe-detail-body [data-rezept="artenliste"]');
+        if (!b || !/Maiglöckchen/.test(b.textContent || '')) throw new Error('rezept-artenliste: der Block „Aus unserer Artenliste“ steht nicht da — der Fall stellt seinen Zustand nicht her');
+        return document.querySelector('#modal-recipe-detail .modal') || document.getElementById('recipe-detail-body');
+      }],
+      ['rezept-keine-warnung', async () => {
+        if (typeof openRecipeDetail !== 'function') return 0;
+        openRecipeDetail('r_mais_polenta');
+        for (let i = 0; i < 150 && !document.querySelector('#recipe-detail-body [data-rezept="artenliste"]'); i++) await new Promise((r) => setTimeout(r, 40));
+        const b = document.querySelector('#recipe-detail-body [data-rezept="artenliste"]');
+        if (!b || !/keine Entwarnung/.test(b.textContent || '')) throw new Error('rezept-keine-warnung: der Satz „keine Warnung — keine Entwarnung“ steht nicht da — der Fall stellt seinen Zustand nicht her');
+        return document.querySelector('#modal-recipe-detail .modal') || document.getElementById('recipe-detail-body');
+      }],
       // v33.55: die Vorschau eines geteilten Fotos. Sie ist ein dynamischer
       // Dialog (kein Oeffner mit openModal), der automatische Durchgang sieht
       // sie also nie. Zwei Fotos, damit auch die Hinweiszeile dasteht.
