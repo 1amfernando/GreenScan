@@ -6,7 +6,7 @@
 > **Grösse** aufhört zu stimmen — und niemandem auffällt, weil es heute noch
 > geht.
 >
-> **Stand: 16.09.2026 (v33.44); §1 und §3 am 10.11.2026 um das KI-Modell ergänzt (v33.58); §1, §2, §3 und §7 am 11.11.2026 um die Rest-Risiken der Sicherheitsreparatur ergänzt (v33.59).** Jede Zahl hier ist gemessen; wo sie aus einer
+> **Stand: 16.09.2026 (v33.44); §1 und §3 am 10.11.2026 um das KI-Modell ergänzt (v33.58); §1, §2, §3 und §7 am 11.11.2026 um die Rest-Risiken der Sicherheitsreparatur ergänzt (v33.59); §3 am 22.12.2026 um Cloudflare Pages.** Jede Zahl hier ist gemessen; wo sie aus einer
 > früheren Messung stammt, steht das Datum daneben. Prüfstand:
 > `node scripts/risiko_check.js`.
 
@@ -85,6 +85,7 @@ dorthin. **Das steht hier ausdrücklich ohne Prüfstand.**
 | **swisstopo / OpenStreetMap** | Karte | Kacheln aus dem Cache, sonst leere Karte. |
 | ~~cdnjs (pdf.js)~~ | Buch-Einlesen (Admin) | **Seit v33.59 kein CDN mehr:** pdf.js 4.0.379 liegt unter `assets/pdfjs/`, die Schriften unter `assets/fonts/` (vorher Google Fonts bei jedem Start). Die CSP kennt weder cdnjs noch Google. |
 | **npm / jsr / esm.sh** | Jede Edge-Function beim Ausliefern | Seit v33.59 nennt jede Import-Angabe eine exakte Version — die Abhängigkeiten der Pakete aber nicht (kein `deno.lock`). Siehe §7. |
+| **Cloudflare Pages** | Jede neue Version auf green-scan.ch | Im Gratis-Tarif 500 Bauten je Monat, und **jeder Push jedes Branches zählt**: 341 vom 1. bis 22.12.2026, davon 34 Merges auf `main`. Danach kommt voraussichtlich bis zum nächsten Monat nichts Neues live — die letzte Version bleibt stehen, und nichts in der App meldet es. Lösung: Vorschau-Zweige abschalten (STATUS §2); bis dahin die Marke `[CF-Pages-Skip]` (CLAUDE.md §6). Im Punkte-Modell von Netlify kostet jeder Merge auf `main` ebenfalls (Vorschauen nicht); wie viel übrig ist, zeigt nur das Konto. |
 | **GitHub Actions** | Die Prüfstände auf jedem PR | Seit v33.59 auf Commit-SHAs festgelegt, nicht auf Tags; `npm ci` gegen `scripts/package-lock.json`. Wer eine Action hebt, liest den SHA selbst (`git ls-remote`). |
 | **Ein Supabase-Projekt** | Alles ausser den Karten | Seit v33.59 nennt die CSP genau EIN Projekt in `connect-src`, und die Bild-Prüfung der Datenbank kennt sein Speicher-Präfix als Literal (`fn_gs_bild_url_ok`). Wer das Projekt oder die Speicher-Domain wechselt, ändert `_headers`, `_gsFremdBild` und diese Funktion mit. |
 | **Stripe** | Pro / Lifetime | Siehe §4. |
