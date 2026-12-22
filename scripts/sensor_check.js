@@ -4880,10 +4880,15 @@ const FAELLE = [
         const zR = (ctxR.match(/^Rezepte aus deinem Garten:[^\n]*/m) || [''])[0];
         const N = (typeof GS_GARTEN_REZEPTE_NENNEN === 'number') ? GS_GARTEN_REZEPTE_NENNEN : 3;
         const unZ = g.pflanzen.ungeprueft || [];   // die Pflanzen ohne eindeutige Art („Tomat") stehen als „nicht geprüft" dabei
-        // #360 (RZ-8): ein Rezept mit Warnung traegt seinen Vermerk — gerechnet aus der Warnung des Rezepts selbst
+        // #360 (RZ-8): ein Rezept mit Warnung traegt seinen Vermerk. v33.123 (Rezept-/Heilmittel-Warnung): er kommt aus der Warnung des
+        // Rezepts UND aus der Artenliste (_gsRezeptWarnung, derselbe Leser wie das Rezept-Detail, gemessen in nutzersicht_check E22).
+        // Eine eigene Verwechslungswarnung geht vor, mit ihrem Text — das rechnet der Fall weiter selbst aus der Warnung des Rezepts.
         const vermerk = (x) => { const r = recipesData.find(y => y && String(y.id) === x.id), w = !!(r && r.warning && !gsWarnungLeer(r.warning));
-          return w ? (/verwechs|doppelg|einwandfrei bestimm|sicher bestimm|geruchsprobe|geruch\s+pr(ü|ue)fen|pr(ü|ue)fen\s*\(geruch|identifizier|sicher erkannt/i.test(String(r.warning))
-            ? ' (Verwechslungswarnung: „' + _gsLinaKurz(String(r.warning), 60) + '“)' : ' (Rezept mit Warnhinweis)') : ''; };   // (kw) F3: mit dem Text
+          if (w && /verwechs|doppelg|einwandfrei bestimm|sicher bestimm|geruchsprobe|geruch\s+pr(ü|ue)fen|pr(ü|ue)fen\s*\(geruch|identifizier|sicher erkannt/i.test(String(r.warning)))
+            return ' (Verwechslungswarnung: „' + _gsLinaKurz(String(r.warning), 60) + '“)';   // (kw) F3: mit dem Text
+          const wl = _gsRezeptWarnung(r), gift = wl.pflanzen.find(p => p.giftig.length > 0);
+          if (gift) return ' (Verwechslungswarnung: „' + _gsLinaKurz(gift.verwechslung || gift.giftig.join(', '), 60) + '“)';
+          return (w || wl.warnt) ? ' (Rezept mit Warnhinweis)' : ''; };
         const sollZ = 'Rezepte aus deinem Garten: ' + g.rezepte.slice(0, N).map(x => _gsLinaKurz(x.titel, 40) + vermerk(x)).join('; ') + (g.rezepte.length > N ? '; +' + (g.rezepte.length - N) + ' weitere' : '') + '.'
           + (unZ.length ? ' Ohne eindeutige Art, nicht geprüft: ' + unZ.slice(0, 3).join(', ') + (unZ.length > 3 ? ', +' + (unZ.length - 3) + ' weitere' : '') + '.' : '');
         if (JSON.stringify(unZ) !== '["Tomat","Gurken"]') klagen.push('(d) ungeprüft im Garten: ' + JSON.stringify(unZ) + ' statt ["Tomat","Gurken"]');
@@ -5212,9 +5217,13 @@ const FAELLE = [
         if (/[^.]\s(Ohne eindeutige|Unterart oder|Der Name kann|Name und Latein|Pilze bestimmt)/.test(satzL) || !/\.$/.test(satzL)) klagen.push('RZ-6 Linas Satz trennt nicht mit Punkt: „' + satzL + '"');
         // ── RZ-8 · der Warnvermerk ────────────────────────────────────────────────────────────────────
         const N8 = (typeof GS_GARTEN_REZEPTE_NENNEN === 'number') ? GS_GARTEN_REZEPTE_NENNEN : 3;
+        // v33.123: der Vermerk aus der Warnung des Rezepts UND aus der Artenliste — wie im Fall (d) oben
         const vermerk = (x) => { const r = recipesData.find(y => y && String(y.id) === x.id), w = !!(r && r.warning && !gsWarnungLeer(r.warning));
-          return w ? (/verwechs|doppelg|einwandfrei bestimm|sicher bestimm|geruchsprobe|geruch\s+pr(ü|ue)fen|pr(ü|ue)fen\s*\(geruch|identifizier|sicher erkannt/i.test(String(r.warning))
-            ? ' (Verwechslungswarnung: „' + _gsLinaKurz(String(r.warning), 60) + '“)' : ' (Rezept mit Warnhinweis)') : ''; };   // (kw) F3: mit dem Text
+          if (w && /verwechs|doppelg|einwandfrei bestimm|sicher bestimm|geruchsprobe|geruch\s+pr(ü|ue)fen|pr(ü|ue)fen\s*\(geruch|identifizier|sicher erkannt/i.test(String(r.warning)))
+            return ' (Verwechslungswarnung: „' + _gsLinaKurz(String(r.warning), 60) + '“)';   // (kw) F3: mit dem Text
+          const wl = _gsRezeptWarnung(r), gift = wl.pflanzen.find(p => p.giftig.length > 0);
+          if (gift) return ' (Verwechslungswarnung: „' + _gsLinaKurz(gift.verwechslung || gift.giftig.join(', '), 60) + '“)';
+          return (w || wl.warnt) ? ' (Rezept mit Warnhinweis)' : ''; };
         let hinweisGesehen = false;
         [['Bärlauch'], ['Salbei'], ['Schnittlauch']].forEach(([n]) => {
           const gg = rez([{ id: 'z8', name: n }]);
@@ -5464,14 +5473,17 @@ const FAELLE = [
                            { id: 'KW-P2', type: 'recipes', title: 'Prüf-Salbeibutter', ingredients: 'Salbei, Butter', season: 'Sep–Okt', plantId: sbId, plantIds: [sbId], plantIdsBlocked: [] });
           const g3 = rez([{ id: 'k4', name: 'Bärlauch' }]);
           const a = g3.rezepte.find(x => x.id === 'KW-G1'), b = g3.rezepte.find(x => x.id === 'KW-G2');
-          if (!a || !a.verwechslung) klagen.push('F3 „Geruch prüfen vor Verarbeitung" ist keine Verwechslungswarnung');
-          if (!b || b.verwechslung) klagen.push('F3 Gegenrichtung: „Bei schlechtem Geruch entsorgen" gilt als Verwechslungswarnung');
+          if (!a || !a.verwechslung || a.warnText !== 'Geruch prüfen vor Verarbeitung') klagen.push('F3 „Geruch prüfen vor Verarbeitung" ist keine Verwechslungswarnung (oder ihr Text steht nicht im Vermerk)');
+          // v33.123: der Bärlauch bringt aus der Artenliste selbst giftige Verwechslungen mit (Maiglöckchen, Herbstzeitlose), der Vermerk
+          // ist darum auch bei „Bei schlechtem Geruch entsorgen" eine Verwechslungswarnung — mit dem Text der LISTE. Die Gegenrichtung
+          // prüft, dass der eigene Satz nie als Verwechslungswarnung gelesen wird: er steht nie als ihr Text da.
+          if (!b || (b.verwechslung && b.warnText === 'Bei schlechtem Geruch entsorgen')) klagen.push('F3 Gegenrichtung: „Bei schlechtem Geruch entsorgen" gilt als Verwechslungswarnung');
           localStorage.setItem('gs_geraete', '[]');
           const zl = (gsLinaContext('').match(/^Rezepte aus deinem Garten:[^\n]*/m) || [''])[0];
           const ersteV = g3.rezepte.slice(0, GS_GARTEN_REZEPTE_NENNEN).find(x => x.verwechslung);
           if (!ersteV) klagen.push('F3 keines der ersten Bärlauch-Rezepte trägt eine Verwechslungswarnung');
           else { const r0 = recipesData.find(y => y && String(y.id) === ersteV.id);
-            if (zl.indexOf(_gsLinaKurz(ersteV.titel, 40) + ' (Verwechslungswarnung: „' + _gsLinaKurz(String(r0.warning), 60) + '“)') < 0) klagen.push('F3 Linas Zeile nennt die Warnung nicht wörtlich: „' + zl.slice(0, 260) + '"'); }
+            if (zl.indexOf(_gsLinaKurz(ersteV.titel, 40) + ' (Verwechslungswarnung: „' + _gsLinaKurz(String(ersteV.warnText || (r0 && r0.warning) || ''), 60) + '“)') < 0) klagen.push('F3 Linas Zeile nennt die Warnung nicht wörtlich: „' + zl.slice(0, 260) + '"'); }   // v33.123: der Text des Vermerks (eigene Warnung oder die der Liste)
           if (!/„Verwechslungswarnung"[^.]*wörtlich[^.]*sicher zu bestimmen/.test(LINA_SYSTEM)) klagen.push('F3 der Systemprompt sagt nicht, dass Lina die Warnung wörtlich nennt');
           const g4 = rez([{ id: 'k5', name: 'Salbei' }]);
           if (g4.rezepte.some(x => x.id === 'KW-P1')) klagen.push('F4 ein Rezept mit „' + pilzName + '" (ein Pilz der Liste) steht unter den Gartenrezepten des Salbeis');

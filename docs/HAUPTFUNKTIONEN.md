@@ -460,6 +460,14 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     die Giftstufen der Liste gelten für Menschen. Bei einer Tierfrage (`_gsLinaTierFrage`, ganze Wörter in fünf Sprachen) nennt die
     ARTEN-Zeile die Arten ohne „nicht giftig“ und „essbar“, eine Warnung bleibt, und eine Zeile sagt der KI, dass die Liste für Tiere
     nichts führt. 167 Namen mit Tierwort und 108 Varianten in fünf App-Sprachen: 0 Tierfragen. 11 Gegenproben rot.
+20o. ✅ v33.123 — Rezept-/Heilmittel-Warnung (`nutzersicht_check` E22, `rezept_link_check`, `contrast_check`, `sensor_check` „Lina 17“) — **259 von 524 Einträgen zeigten keine
+    eigene Warnung** (Bärlauch-Butter, Holunder-Pancakes, Vogelbeer-Apfelgelee). Jetzt steht im Detail der Block „Aus unserer Artenliste“:
+    je Pflanze Giftstufe, Warn- und Verwechslungstext im Wortlaut der Liste, die giftigen Verwechslungen ab Stufe 3 (die Rechnung von
+    Linas viertem Durchgang), bei Pilzen der Satz der Pilzkontrolle, ohne Pflanze „nicht geprüft“ (3 Einträge), und wo die Liste nichts führt,
+    „keine Warnung — das ist keine Entwarnung“ (126 Einträge). Die Pflanzen: plantIds,
+    die gesperrten Zutaten, die Hauptpflanze über ihr Binomen. Bei 186 der 259 steht jetzt eine Warnung der Liste, bei 60 eine giftige
+    Verwechslung. Die Gartenrezepte und Linas Zeile lesen denselben Leser. 15 Gegenproben rot, dazu eine für `rezept_link_check`. Das erste
+    Messen des Rezept-Details fand einen alten Fund: eine verlinkte Zutat hatte im Dunkelmodus 2,37:1 (feste Farbe), jetzt `var(--g-main)`.
 
 ## Offen — Suche
 
