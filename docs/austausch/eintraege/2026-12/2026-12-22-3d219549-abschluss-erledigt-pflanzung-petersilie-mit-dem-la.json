@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-22-3d219549",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "14:38:01",
+  "von": "sitzung/lokal/v122",
+  "stand": "v33.122",
+  "titel": "erledigt: Pflanzung „Petersilie“ mit dem Latein des Schierlings: Ernte-Schätzung und 6 Gartenrezepte — das Latein eines KI-Plans steht in variety, und weder R3…",
+  "ergebnis": "erledigt",
+  "wohin": "#407, v33.120",
+  "geschwister": "gesucht: jeder Leser, der für eine Pflanzung Ernte oder Rezepte aus ihrer Art ableitet — R3 im Kalender, „Mir fällt auf“ (L3) und gsGartenRezepte über _gsPflanzeArt; alle drei fragen seit v33.120 _gsPflanzeGiftig, das jedes Latein-Feld liest, auch variety (sensor_check „Lina 24b“, „Lina 17“)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-865e4e4c"
+    }
+  ]
+}
