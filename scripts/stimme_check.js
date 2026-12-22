@@ -194,6 +194,22 @@ process.env.TZ = 'UTC';
 f = fall([G()], feuchte(), [M('soil_moisture', 55, 12 * 60 + 30)]);
 pruefe('B2 · der Kalendertag ist der lokale (23:30 UTC: in Zuerich heute, in UTC gestern)', [zuerich, sagt(f.wie, 'von gestern')], [GUT, true]);
 
+// B3 · Rangfolge: an einem STUMMEN Geraet ist ein alter verletzter Wert kein Befehl. Die Pflanze sagt, dass der Sensor
+// sich nicht meldet — nicht „Bitte giess mich“ aus einem Wert, nach dem er verstummt ist.
+f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) })], feuchte(), [M('soil_moisture', 10, 30 * TAG)]);
+pruefe('B3 (Fall P) · Geraet „lost“, letzter Wert 10 % vor 30 Tagen: stumm, kein „giess“', [f.regeln, f.z, sagt(f.wie, 'nicht gemeldet'), /[Gg]iess/.test(f.wie + f.wasser), sagt(f.wasser, 'nicht gemeldet')], [[['verletzt']], 'stumm', true, false, true]);
+f = fall([sensor({ last_seen_at: vor(60) })], feuchte(), [M('soil_moisture', 10, 60)]);
+pruefe('B3 · Sensor 4 × Intervall still (B1), letzter Wert unter der Schwelle: stumm, kein „giess“', [f.z, /[Gg]iess/.test(f.wie + f.wasser)], ['stumm', false]);
+f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) })], [R({ metric: 'light', op: 'above', threshold: 5000 })], [M('light', 9000, 30 * TAG)]);
+pruefe('B3 · stummer Lichtsensor mit altem Wert ueber der Schwelle: kein „zu viel Licht“', [f.z, sagt(f.licht, 'zu viel Licht'), sagt(f.licht, 'nicht gemeldet')], ['stumm', false, true]);
+f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) }), G({ id: 'g2' })], feuchte().concat([R({ geraet_id: 'g2', metric: 'air_temp', threshold: 3 })]), [M('soil_moisture', 10, 30 * TAG), M('air_temp', 15, 5, 'g2')]);
+pruefe('B3 · stummes Geraet mit altem verletztem Wert neben einem gesunden: teilweise, kein „giess“', [f.z, /[Gg]iess/.test(f.wie + f.wasser), sagt(f.wasser, 'nicht gemeldet')], ['teilweise', false, true]);
+// Gegenrichtung: ein Geraet, das sich MELDET, behaelt seinen Befehl — auch neben einem stummen.
+f = fall([sensor({ last_seen_at: vor(5) })], feuchte(), [M('soil_moisture', 10, 5)]);
+pruefe('B3 · Sensor meldet sich (vor 5 Min), Wert unter der Schwelle: weiter „zu wenig Wasser“', [f.z, sagt(f.wasser, 'Giessen')], ['zu_wenig_wasser', true]);
+f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) }), G({ id: 'g2' })], feuchte().concat([R({ geraet_id: 'g2', metric: 'soil_moisture', threshold: 20 })]), [M('soil_moisture', 55, 30 * TAG), M('soil_moisture', 10, 5, 'g2')]);
+pruefe('B3 · ein stummes und ein frisches Feuchte-Geraet (frisch: 10 %): der frische Wert zaehlt', [f.z, sagt(f.wasser, 'Giessen')], ['zu_wenig_wasser', true]);
+
 // L3/L4 (Rest) · „ich messe mein Licht nicht“ / „keinen Feuchte-Sensor“ nur OHNE jedes Geraet
 f = fall([G()], [R({ metric: 'light', threshold: 2000, for_minutes: 600 }), R({ metric: 'soil_moisture', threshold: 20 })], [M('light', 9000, 30), M('light', 100, 5), M('soil_moisture', 50, 5)]);
 pruefe('L3 · Licht wird gemessen, die Regel wartet noch: Licht sagt nie „ich messe mein Licht nicht“', [f.regeln, sagt(f.licht, 'messe mein Licht nicht'), sagt(f.licht, 'passt')], [[['nicht_pruefbar', 'erfuellt']], false, false]);

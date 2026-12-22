@@ -44060,11 +44060,12 @@ function gsStimmeUrteil(verletzt, anzahlGeraete, erfuellt, unklar) {
   return unklar ? 'teilweise' : 'gut';
 }
 // Teilzustand je Rolle (Wasser = soil_moisture, Licht = light): aus den Regeln DIESER Rolle,
-// nie aus dem Gesamturteil. Eine Regel an einem STUMMEN Geraet (z.stumm) zaehlt nie als erfuellt:
-// ihr letzter Wert ist alt. Reihenfolge wie im Gesamturteil: verletzt · erfuellt (frisch) · stumm.
+// nie aus dem Gesamturteil. Eine Regel an einem STUMMEN Geraet (z.stumm) zaehlt nie als erfuellt
+// und nie als verletzt (B3): ihr letzter Wert ist alt. Reihenfolge wie im Gesamturteil:
+// verletzt (frisch) · erfuellt (frisch) · stumm.
 function _gsStimmeRolle(rollenRegeln) {
   if (!rollenRegeln.length) return 'keine_regel';
-  var v = rollenRegeln.filter(function (z) { return z.zustand === 'verletzt'; });
+  var v = rollenRegeln.filter(function (z) { return z.zustand === 'verletzt' && !z.stumm; });
   if (v.some(function (z) { return z.op === 'below'; })) return 'verletzt_unten';
   if (v.length) return 'verletzt_oben';
   var frisch = rollenRegeln.filter(function (z) { return !z.stumm; });
@@ -44121,8 +44122,12 @@ function gsPflanzenStimmeLage(p) {
     regeln.forEach(function (z) {
       if (z.op === 'stale') return;
       alle.push({ metric: z.metric, op: z.op, zustand: z.zustand, stumm: gStumm, tage: (z.zustand === 'erfuellt' && !gStumm) ? _gsStimmeWertTage(g.id, z.metric) : null });
-      if (z.zustand === 'verletzt') verletzt.push({ metric: z.metric, op: z.op });
-      else if (z.zustand === 'erfuellt' && !gStumm) erfuellt++;   // ein alter Wert eines stummen Geraets ist kein „erfuellt“
+      // Ein alter Wert eines stummen Geraets ist kein „erfuellt“ — und kein „verletzt“ (B3): „Bitte giess mich“ aus
+      // einem Wert, nach dem der Sensor verstummt ist, waere ein Befehl ohne Messung. Was sich nicht rechnen laesst,
+      // sagt es: die Regel zaehlt als unklar, der Satz ist der vom stummen Sensor.
+      if (gStumm) unklar++;
+      else if (z.zustand === 'verletzt') verletzt.push({ metric: z.metric, op: z.op });
+      else if (z.zustand === 'erfuellt') erfuellt++;
       else unklar++;
     });
   });
@@ -44130,7 +44135,8 @@ function gsPflanzenStimmeLage(p) {
     wasser: _gsStimmeRolle(alle.filter(function (z) { return z.metric === 'soil_moisture'; })),
     licht: _gsStimmeRolle(alle.filter(function (z) { return z.metric === 'light'; }))
   };
-  // Ein stummer Sensor ist kein „gut“: wenn ALLE Geraete stumm sind, sagt die Pflanze das.
+  // Ein stummer Sensor ist kein „gut“: wenn ALLE Geraete stumm sind, sagt die Pflanze das (verletzt ist dann leer,
+  // B3 — eine verletzte Regel zaehlt nur an einem Geraet, das sich meldet).
   var zustand = (ger.length && stumm === ger.length && !verletzt.length) ? 'stumm' : gsStimmeUrteil(verletzt, ger.length, erfuellt, unklar);
   // Das Alter der Werte hinter einem „erfuellt“ (B2). gesamt: „gut“ stuetzt sich auf ALLE erfuellten Regeln, es
   // zaehlt der aelteste ihrer Werte. wasser / licht: dort genuegt EINE erfuellte Untergrenze, es zaehlt der juengste.
