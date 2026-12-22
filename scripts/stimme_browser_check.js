@@ -6,9 +6,11 @@
 // oeffnet das Pflanzentagebuch, drueckt den Knopf „Stimme" und liest, was die Pflanze sagt.
 // Gezaehlt werden BLASEN im Dialog und Eintraege im Speicher, nie Woerter im Fliesstext: die erste
 // Fassung zaehlte „Giess“ in einem Satz mit „giess“ und verglich 0 mit 0 (Lesefund T2).
-// Die Faelle D5–D15 fahren den Dialog: Zeit je Blase, feindlicher Geraetename, und ein GEKOPPELTES Geraet
+// Die Faelle D5–D18 fahren den Dialog: Zeit je Blase, feindlicher Geraetename, und ein GEKOPPELTES Geraet
 // mit gestelltem Server (sbFetch: devices, device_readings, device_rules) — der echte gsGeraeteCloudAbgleich
-// laeuft. Das Netz ist gekappt (alles ausser file:), wie in den anderen Prüfständen.
+// laeuft. D16–D18 halten „noch nicht abgeholt“ ehrlich: das Lesen der Messwerte scheitert (D16), der eigene Abruf
+// kommt gebremst zurueck, waehrend ein anderer Abgleich laeuft (D17), der Dialog wird vor der Antwort geschlossen und
+// fuer dieselbe Pflanze neu geoeffnet (D18). Das Netz ist gekappt (alles ausser file:), wie in den anderen Prüfständen.
 // Gegenprobe gegen einen anderen Stand (Datei im Repo-Wurzelverzeichnis): GS_STIMME_HTML=<datei>
 const path = require('path');
 const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/playwright');
@@ -289,12 +291,12 @@ const pruefe = (bedingung, name, warum) => (bedingung ? ok(name) : nein(name, wa
   // warten ihn ab und stellen die Uhr je Fall sechs Minuten weiter.
   await p.waitForTimeout(Math.max(0, 9500 - (Date.now() - geladen)));
   await p.evaluate(() => {
-    const S = window.__st, Srv = S.server = { rufe: [], wartend: [], geraet: null, werte: [], fehler: false, echt: window.sbFetch };
+    const S = window.__st, Srv = S.server = { rufe: [], wartend: [], geraet: null, werte: [], fehler: false, werteFehler: false, echt: window.sbFetch };
     window.sbFetch = function (pfad, opts) {
       const m = (opts && opts.method) || 'GET', was = String(pfad).split('?')[0];
       Srv.rufe.push(m + ' ' + was);
       if (m === 'GET' && was === '/rest/v1/devices') return new Promise((res) => { Srv.wartend.push(() => res(Srv.fehler ? { data: null, error: { message: 'gestellt: keine Antwort', status: 0 } } : { data: Srv.geraet ? [Srv.geraet] : [], error: null })); });
-      if (m === 'GET' && was === '/rest/v1/device_readings') return Promise.resolve({ data: Srv.werte.filter((w) => String(pfad).indexOf(encodeURIComponent(w.device_id)) >= 0), error: null });
+      if (m === 'GET' && was === '/rest/v1/device_readings') return Promise.resolve(Srv.werteFehler ? { data: null, error: { message: 'gestellt: Messwerte nicht lesbar', status: 500 } } : { data: Srv.werte.filter((w) => String(pfad).indexOf(encodeURIComponent(w.device_id)) >= 0), error: null });
       return Promise.resolve({ data: [], error: null });
     };
     Srv.antworte = async () => { const w = Srv.wartend.splice(0); w.forEach((f) => f()); await new Promise((r) => setTimeout(r, 120)); return w.length; };
@@ -307,12 +309,14 @@ const pruefe = (bedingung, name, warum) => (bedingung ? ok(name) : nein(name, wa
       gsMesswertEintragen(g.id, 'soil_moisture', 55, S.vor(120));
       const alle = gsGeraete(); alle.forEach((x) => { if (x && x.id === g.id) { x.cloud_id = cid; x.cloud = { abgeglichen_am: S.vor(120) }; x.last_seen_at = S.vor(120); x.status = 'active'; } });
       _gsGeraeteSchreiben(alle);
-      Srv.rufe.length = 0; Srv.wartend.length = 0; Srv.fehler = false;
+      Srv.rufe.length = 0; Srv.wartend.length = 0; Srv.fehler = false; Srv.werteFehler = false;
       Srv.geraet = { id: cid, kind: 'gs_sensor', name: 'Funk ' + nr, status: 'active', last_seen_at: S.vor(3), paired_at: S.vor(3 * 1440), capabilities: { metrics: ['soil_moisture'], interval_s: 900 }, firmware: '1.0' };
       Srv.werte = [{ device_id: cid, metric: 'soil_moisture', ts: S.vor(3), value: 12, quality: 2 }];
       return { pid: pf.id, gid: g.id };
     };
     S.abrufe = () => Srv.rufe.filter((x) => x === 'GET /rest/v1/devices').length;
+    // Die Wartezeit der Ware; gegen einen Stand OHNE sie (Gegenprobe) wartet der Fall gleich lang und wird rot, statt abzubrechen.
+    S.nachsehenMs = () => (typeof GS_STIMME_NACHSEHEN_MS === 'number' ? GS_STIMME_NACHSEHEN_MS : 4000);
   });
   let schritt = 0;
   const weiter = async () => { schritt++; await p.clock.setFixedTime(new Date(HEUTE_MS + schritt * 6 * 60000)); };
@@ -386,6 +390,92 @@ const pruefe = (bedingung, name, warum) => (bedingung ? ok(name) : nein(name, wa
     return { n1, beantwortet, b, gespeichert: sp.length, arten: sp.map((e) => e.art).join(',') };
   });
   pruefe(d13.n1 === 3 && d13.beantwortet === 1 && d13.b.length === 4 && d13.gespeichert === 4 && d13.arten === 'stand,frage,antwort,stand' && /noch nicht abgeholt/.test(d13.b[0]) && /Brauchst du Wasser/.test(d13.b[1]) && /Bodenfeuchte: 12 %/.test(d13.b[3]), 'D13 · Frage gestellt, dann kommt der Abgleich: vier Blasen (Stand, Frage, Antwort, neuer Stand) — der erste Stand bleibt stehen', 'Blasen ' + d13.b.length + ', gespeichert ' + d13.gespeichert + ' (' + d13.arten + ')');
+
+  // D16 (S6a): die Geraete-Zeile kommt, das LESEN DER MESSWERTE scheitert. Der Abgleich hat das Geraet da schon gestempelt
+  // (abgeglichen_am) — ohne das gemerkte Ergebnis des eigenen Abrufs hiesse es ab jetzt „länger her als drei Meldeabstände“:
+  // der Sensor truege die Schuld, obwohl die App nicht gelesen hat. Es bleibt bei „noch nicht abgeholt“ — im Stand, in einer
+  // Antwort im selben Dialog und beim naechsten Oeffnen.
+  await weiter();
+  const d16 = await p.evaluate(async () => {
+    const S = window.__st, c = S.gekoppelt(6); S.server.werteFehler = true;
+    gsPflanzenStimmeOeffnen(c.pid);
+    const t1 = S.blasen();
+    const beantwortet = await S.server.antworte();
+    const g = gsGeraete().find((x) => x && x.id === c.gid);
+    const gestempelt = !!(g && g.cloud && g.cloud.abgeglichen_am && Math.abs(Date.now() - new Date(g.cloud.abgeglichen_am).getTime()) < 60000);
+    const t2 = S.blasen();
+    S.frag(/Wasser/);
+    const antwort = S.blasen().pop() || '';
+    S.zu(); gsPflanzenStimmeOeffnen(c.pid);   // neu geoeffnet, innerhalb der Bremse des Abgleichs
+    const t3 = S.blasen(), sp = S.speicher(c.pid);
+    S.zu();
+    // Das Gemerkte gehoert der Person, die gefragt hat: fuer ein anderes Konto gilt es nicht
+    const lies = () => (typeof _gsStimmeAbrufFehlAm === 'function' ? _gsStimmeAbrufFehlAm() : -1);
+    const uid = localStorage.getItem('gs_sb_uid'), eigen = lies();
+    localStorage.setItem('gs_sb_uid', JSON.stringify('00000000-0000-4000-8000-000000000002'));
+    const fremd = lies();
+    if (uid === null) localStorage.removeItem('gs_sb_uid'); else localStorage.setItem('gs_sb_uid', uid);
+    const person = { eigen: eigen > 0, fremd: fremd, wieder: lies() > 0 };
+    return { t1, t2, antwort, t3, beantwortet, gestempelt, person, werte: gsMesswerte(c.gid, 'soil_moisture').length, lesen: S.server.rufe.filter((x) => x === 'GET /rest/v1/device_readings').length, arten: sp.map((e) => e.art).join(',') };
+  });
+  pruefe(d16.beantwortet === 1 && d16.lesen >= 1 && d16.gestempelt && d16.werte === 1 && d16.t1.length === 1 && /noch nicht abgeholt/.test(d16.t1[0]), 'D16 · der Fall stellt die Lage her (Geräte-Zeile gelesen und gestempelt, das Lesen der Messwerte gescheitert, kein neuer Wert)', JSON.stringify({ beantwortet: d16.beantwortet, lesen: d16.lesen, gestempelt: d16.gestempelt, werte: d16.werte }));
+  pruefe(d16.t2.length === 1 && /noch nicht abgeholt/.test(d16.t2[0]) && !/Meldeabst/.test(d16.t2[0]) && /noch nicht abgeholt/.test(d16.antwort) && !/Meldeabst/.test(d16.antwort), 'D16 · eigener Abruf gescheitert: Stand und Antwort im selben Dialog sagen weiter „noch nicht abgeholt“, nie „Meldeabstände“', 'Stand: ' + String(d16.t2[0]).slice(0, 120) + ' · Antwort: ' + d16.antwort.slice(0, 160));
+  pruefe(d16.t3.length === 3 && d16.arten === 'stand,frage,antwort' && /noch nicht abgeholt/.test(d16.t3[0]), 'D16 · neu geöffnet (der Abgleich bremst sich): kein neuer Stand, der dem Sensor die Schuld gibt', 'Blasen ' + d16.t3.length + ' (' + d16.arten + ') · letzte: ' + String(d16.t3[d16.t3.length - 1]).slice(0, 140));
+  pruefe(d16.person.eigen && d16.person.fremd === 0 && d16.person.wieder, 'D16 · der gescheiterte Abruf ist mit der Person gemerkt: für ein anderes Konto gilt er nicht', JSON.stringify(d16.person));
+  // … und sobald der eigene Abruf wieder durchlaeuft, ist das Gemerkte weg: der neue Wert steht da
+  await weiter();
+  const d16b = await p.evaluate(async () => {
+    const S = window.__st; S.server.werteFehler = false; S.server.rufe.length = 0;
+    gsPflanzenStimmeOeffnen('mp_stimme_c6');
+    const vorher = S.blasen();
+    const beantwortet = await S.server.antworte();
+    const nach = S.blasen(); S.zu();
+    return { vorher, nach, beantwortet };
+  });
+  pruefe(d16b.beantwortet === 1 && d16b.vorher.length === 3 && d16b.nach.length === 4 && /Bodenfeuchte: 12 % – unter deiner Untergrenze von 20 %/.test(d16b.nach[3]) && !/abgeholt|Meldeabst/.test(d16b.nach[3]), 'D16 · der nächste eigene Abruf läuft durch: bis dahin kein neuer Stand, danach EINE neue Blase mit dem neuen Wert', 'vorher ' + d16b.vorher.length + ', nachher ' + d16b.nach.length + ' · ' + String(d16b.nach[d16b.nach.length - 1]).slice(0, 160));
+
+  // D17 (S6b): ein ANDERER Abgleich laeuft schon (Start der App, Messwerte-Fenster). Der eigene Abruf der Stimme kommt
+  // gebremst zurueck („gerade erst abgeglichen“ — der Wortlaut wird hier gegen den echten Abgleich gehalten), der Stand sagt
+  // „noch nicht abgeholt“. Die Pflanze sieht EINMAL nach GS_STIMME_NACHSEHEN_MS nach: die Werte sind inzwischen da.
+  await weiter();
+  const d17 = await p.evaluate(async () => {
+    const S = window.__st, c = S.gekoppelt(7);
+    const fremd = gsGeraeteCloudAbgleich();
+    gsPflanzenStimmeOeffnen(c.pid);
+    const eigener = await gsGeraeteCloudAbgleich();
+    const t1 = S.blasen(), abrufe = S.abrufe();
+    const beantwortet = await S.server.antworte(); await fremd;
+    const t2 = S.blasen(), werte = gsMesswerte(c.gid, 'soil_moisture').length;
+    await new Promise((r) => setTimeout(r, S.nachsehenMs() + 500));
+    const t3 = S.blasen(), sp = S.speicher(c.pid);
+    await new Promise((r) => setTimeout(r, S.nachsehenMs() + 500));
+    const t4 = S.blasen().length;
+    S.zu();
+    return { bremse: eigener && eigener.grund, ok: !!(eigener && eigener.ok), konst: (typeof GS_STIMME_ABGLEICH_BREMSE === 'string') ? GS_STIMME_ABGLEICH_BREMSE : null, t1, t2, t3, t4, abrufe, beantwortet, werte, gespeichert: sp.length };
+  });
+  pruefe(d17.abrufe === 1 && d17.beantwortet === 1 && d17.werte === 2 && d17.ok === false && typeof d17.konst === 'string' && d17.bremse === d17.konst, 'D17 · der Fall stellt die Lage her (ein fremder Abgleich läuft, der eigene Abruf kommt gebremst zurück — mit genau dem Grund, den die Stimme als Bremse liest)', JSON.stringify({ abrufe: d17.abrufe, beantwortet: d17.beantwortet, werte: d17.werte, ok: d17.ok, bremse: d17.bremse, konst: d17.konst }));
+  pruefe(d17.t1.length === 1 && /noch nicht abgeholt/.test(d17.t1[0]) && d17.t2.length === 1 && /noch nicht abgeholt/.test(d17.t2[0]), 'D17 · gebremst: der Stand sagt „noch nicht abgeholt“ (auch direkt nach dem fremden Abgleich — niemand hat neu gerechnet)', String(d17.t2[0]).slice(0, 160));
+  pruefe(d17.t3.length === 1 && d17.gespeichert === 1 && /Bodenfeuchte: 12 % – unter deiner Untergrenze von 20 %/.test(d17.t3[0]) && !/abgeholt/.test(d17.t3[0]) && d17.t4 === 1, 'D17 · einmal nachgesehen: die Werte des anderen Abgleichs stehen da — EINE Blase (der Stand von eben ersetzt), danach nichts mehr', 'Blasen ' + d17.t3.length + '/' + d17.t4 + ', gespeichert ' + d17.gespeichert + ' · ' + String(d17.t3[d17.t3.length - 1]).slice(0, 160));
+
+  // D18 (S6c): der Dialog geht zu, bevor der Abgleich antwortet, und wird fuer DIESELBE Pflanze neu geoeffnet. Die Antwort
+  // des ersten Abrufs trifft den zweiten Dialog: der Stand von eben steht in dessen Liste (aus dem Speicher gelesen, ein
+  // anderes Objekt) — er wird dort gefunden und ersetzt, es entsteht keine zweite Blase.
+  await weiter();
+  const d18 = await p.evaluate(async () => {
+    const S = window.__st, c = S.gekoppelt(8);
+    gsPflanzenStimmeOeffnen(c.pid);
+    const n1 = S.blasen().length;
+    gsPflanzenStimmeSchliessen(); gsPflanzenStimmeOeffnen(c.pid);
+    const n2 = S.blasen().length, abrufe = S.abrufe();
+    const beantwortet = await S.server.antworte();
+    const b = S.blasen(), sp = S.speicher(c.pid);
+    await new Promise((r) => setTimeout(r, S.nachsehenMs() + 500));   // auch das Nachsehen des zweiten Dialogs verdoppelt nichts
+    const b2 = S.blasen().length, sp2 = S.speicher(c.pid).length;
+    S.zu();
+    return { n1, n2, abrufe, beantwortet, b, gespeichert: sp.length, arten: sp.map((e) => e.art).join(','), b2, sp2 };
+  });
+  pruefe(d18.n1 === 1 && d18.n2 === 1 && d18.abrufe === 1 && d18.beantwortet === 1, 'D18 · der Fall stellt die Lage her (Dialog zu und neu geöffnet, EIN Abruf unterwegs, er antwortet danach)', JSON.stringify({ n1: d18.n1, n2: d18.n2, abrufe: d18.abrufe, beantwortet: d18.beantwortet }));
+  pruefe(d18.b.length === 1 && d18.gespeichert === 1 && d18.arten === 'stand' && /Bodenfeuchte: 12 % – unter deiner Untergrenze von 20 %/.test(d18.b[0]) && d18.b2 === 1 && d18.sp2 === 1, 'D18 · die Antwort des ersten Abrufs ersetzt den Stand im NEUEN Dialog — keine zweite Blase, ein Eintrag im Speicher', 'Blasen ' + d18.b.length + '/' + d18.b2 + ', gespeichert ' + d18.gespeichert + '/' + d18.sp2 + ' (' + d18.arten + ') · ' + String(d18.b[d18.b.length - 1]).slice(0, 140));
 
   await p.evaluate(() => { window.sbFetch = window.__st.server.echt; });
   await p.clock.setFixedTime(new Date(HEUTE_MS));

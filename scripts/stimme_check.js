@@ -54,7 +54,7 @@ html.replace(/\nfunction ((?:gsStimme|_gsStimme|gsPflanzenStimme)\w*)\(/g, (_, n
 const stimmeKonst = (html.match(/\nvar GS_STIMME_[^\n]*/g) || []).join('');
 const PROTO = stimmeKonst + '\n' + stimmeNamen.map(ausziehen).join('\n');
 // Die Rechnung ohne den Dialog (fuer „jede Vorlage wird gesagt“): der Dialog laeuft im Browser (stimme_browser_check).
-const DIALOG = ['_gsStimmeAlle', '_gsStimmeVerlauf', '_gsStimmeSchreiben', '_gsStimmeRaeumen', '_gsStimmeFrage', '_gsStimmeListe', '_gsStimmeStand', 'gsPflanzenStimmeOeffnen', '_gsStimmeNachholen', 'gsPflanzenStimmeSchliessen', '_gsStimmeBlaseZeit', '_gsStimmeRender', 'gsPflanzenStimmeFragen'];
+const DIALOG = ['_gsStimmeAlle', '_gsStimmeVerlauf', '_gsStimmeSchreiben', '_gsStimmeRaeumen', '_gsStimmeFrage', '_gsStimmeListe', '_gsStimmeStand', 'gsPflanzenStimmeOeffnen', '_gsStimmeAbrufFehlAm', '_gsStimmeNeuSagen', '_gsStimmeNachsehen', '_gsStimmeNachholen', 'gsPflanzenStimmeSchliessen', '_gsStimmeBlaseZeit', '_gsStimmeRender', 'gsPflanzenStimmeFragen'];
 const RECHNUNG = stimmeNamen.filter((n) => DIALOG.indexOf(n) < 0).map(ausziehen).join('\n');
 
 const MITTAG = new Date('2026-12-22T12:00:00+01:00').getTime(), NACHT = new Date('2026-12-22T22:10:00+01:00').getTime();
@@ -179,6 +179,28 @@ function lauf(proto, zeig) {
   p('A13d/e gekoppelt OHNE Meldeintervall, Wert von gestern: Abgleich von gestern → „nicht abgeholt“, Abgleich von heute → nicht', hat(f.wie, 'noch nicht abgeholt') && !hat(fheute.wie, 'abgeholt') && fheute.wie.kern === 'alt');
   f = fall('A13f', MITTAG, () => [P(), [C({ last_seen_at: vor(120), cloud: { abgeglichen_am: vor(120) } })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, 5)]]);
   p('A13f gekoppelt, Abgleich alt, aber der WERT ist frisch (5 Min): Urteil, kein „nicht abgeholt“', f.wasser.kern === 'ja' && !hat(f.wie, 'abgeholt'));
+  {
+    // S6 · der EIGENE Abruf der Stimme ist gescheitert (der Dialog gibt mit, wann): der Abgleich stempelt das Geraet, BEVOR er
+    // die Messwerte liest — ein Stempel bis zu diesem Scheitern belegt nicht, dass sie abgeholt sind.
+    Z.JETZT = MITTAG; let o = {};
+    try {
+      const pl = P(), bau = () => [[C({ last_seen_at: vor(120) })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 120)]];   // abgeglichen vor 2 Min, Wert 2 h alt
+      const sag = (opts, frage) => { const [ger, reg, wer] = bau(); return welt(proto, pl, ger, reg, wer).antwort(pl, frage || 'wie', opts).saetze.join(' | '); };
+      o = { ohne: sag(undefined), fehl: sag({ abrufFehlAm: MITTAG - 60000 }), fehlWasser: sag({ abrufFehlAm: MITTAG - 60000 }, 'wasser'), gleich: sag({ abrufFehlAm: MITTAG - 120000 }), spaeter: sag({ abrufFehlAm: MITTAG - 10 * 60000 }), null0: sag({ abrufFehlAm: 0 }) };
+    } catch (e) { o = { wirft: e.message }; }
+    const abg = (t) => /noch nicht abgeholt/.test(t || '') && !/Meldeabst/.test(t || ''), sensor = (t) => /Meldeabst/.test(t || '') && !/abgeholt/.test(t || '');
+    p('A13g gekoppelt, vor 2 Min gestempelt, Wert 2 h alt — der eigene Abruf ist DANACH gescheitert (auch im selben Augenblick): „noch nicht abgeholt“, nicht der Sensor (Stand und Wasser-Antwort)', sensor(o.ohne) && sensor(o.null0) && abg(o.fehl) && abg(o.fehlWasser) && abg(o.gleich));
+    p('A13h dieselbe Lage, aber der Stempel ist JUENGER als das Scheitern (ein spaeterer Abgleich lief): wieder das Geraet („Meldeabstände“)', sensor(o.spaeter));
+    // dasselbe fuer einen Wert OHNE Regel und fuer ein Geraet ganz ohne Wert (seit 30 Tagen still)
+    let q = {};
+    try {
+      const pl = P(), f1 = { abrufFehlAm: MITTAG - 60000 };
+      const ohneRegel = (opts) => welt(proto, pl, [C({ last_seen_at: vor(120) })], [], [M('soil_moisture', 55, 120)]).antwort(pl, 'wie', opts).saetze.join(' | ');
+      const leer = (opts) => welt(proto, pl, [C({ last_seen_at: vor(30 * TAG) })], [], []).antwort(pl, 'wie', opts).saetze.join(' | ');
+      q = { r0: ohneRegel(), r1: ohneRegel(f1), l0: leer(), l1: leer(f1) };
+    } catch (e) { q = { wirft: e.message }; }
+    p('A13i der gescheiterte eigene Abruf gilt auch fuer einen Wert ohne Regel und fuer ein Geraet ohne jeden Wert', sensor(q.r0) && abg(q.r1) && sensor(q.l0) && abg(q.l1));
+  }
   Z.OFFLINE = true; f = fall('A14', MITTAG, () => [P(), [C({ last_seen_at: vor(300), cloud: { abgeglichen_am: vor(300) } })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 300)]]);
   const fhand = fall('A14h', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 2 * TAG)]]); Z.OFFLINE = false;
   p('A14 gekoppelt UND ohne Empfang: der Satz sagt, dass hier nichts ankommen kann — bei einem Geraet von Hand nicht', hat(f.wie, 'Ohne Empfang kommen hier keine neuen Messwerte an.') && !hat(fhand.wie, 'Ohne Empfang'));
@@ -477,7 +499,7 @@ const M_ = [
   ['stilles Geraet ohne Wert und Regel wird verschwiegen', "if (isFinite(a) && a > GS_STIMME_STILL_INTERVALLE * iv * 1000) zl = 'still';", "", ['A12']],
   ['verlorenes Geraet ohne Wert und Regel wird verschwiegen', "if (g.status === 'lost') zl = 'verloren'; else if (g.status === 'paused') zl = 'pausiert';", "if (g.status === 'paused') zl = 'pausiert';", ['A12b/c']],
   ['pausiertes Geraet ohne Wert und Regel wird verschwiegen', "if (g.status === 'lost') zl = 'verloren'; else if (g.status === 'paused') zl = 'pausiert';", "if (g.status === 'lost') zl = 'verloren';", ['A12b/c']],
-  ['stilles gekoppeltes Geraet ohne Wert: der Sensor ist schuld, auch wenn nie abgeholt wurde', "abrufAlt: zl === 'still' && !_gsStimmeAbgeholt(g) });", "abrufAlt: false });", ['A12d']],
+  ['stilles gekoppeltes Geraet ohne Wert: der Sensor ist schuld, auch wenn nie abgeholt wurde', "abrufAlt: zl === 'still' && !_gsStimmeAbgeholt(g, fehlAm) });", "abrufAlt: false });", ['A12d']],
   ['lost zaehlt nicht mehr', "if (g && g.status === 'lost') return 'verloren';", "", ['A6', 'A6b']],
   ['paused zaehlt nicht mehr', "if (g && g.status === 'paused') return 'pausiert';", "", ['A7']],
   ['Zukunft/unlesbare Zeit traegt ein Urteil', "if (stufe === 'ohne' || stufe === 'zukunft') return 'uhr';", "", ['A8']],
@@ -493,9 +515,16 @@ const M_ = [
   ['Plan-Satz bei altem Wert ausgebaut (Wasser)', "if (frage === 'wasser' && L.giessenFaellig) s.push(_gsSatz('Nach deinem Giessplan ist Giessen fällig.'));", "", ['A11']],
   ['Plan-Satz bei altem Wert ohne Blick auf den Plan', "if (L.giessenFaellig && rest2.some(function (b) { return b.rolle === 'wasser'; }))", "if (rest2.some(function (b) { return b.rolle === 'wasser'; }))", ['A11b']],
   ['nicht abgeholt wird nicht erkannt (der Sensor ist schuld)', "if (b.abrufAlt) return _gsSatz('Neuere Werte von Gerät „{1}“ hat die App noch nicht abgeholt.', wo);", "", ['A13', 'A13c', 'A13d/e']],
-  ['nicht abgeholt gilt immer bei gekoppelten Geraeten', "  if (!isFinite(t)) return false;\n  var iv = _gsStimmeIntervall(g);", "  return false;\n  var iv = _gsStimmeIntervall(g);", ['A13b']],
-  ['nicht abgeholt ueberdeckt „verloren“ und „pausiert“', "b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g);\n      // Kaputte Daten", "b.abrufAlt = !_gsStimmeAbgeholt(g);\n      // Kaputte Daten", ['A6c']],
-  ['nicht abgeholt wird bei Werten ohne Regel nicht erkannt', "b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g);\n      befunde.push(b);\n    });\n    if (", "b.abrufAlt = false;\n      befunde.push(b);\n    });\n    if (", ['B1e']],
+  ['nicht abgeholt gilt immer bei gekoppelten Geraeten', "  if (!isFinite(t)) return false;\n  if (fehlAm && t <= fehlAm) return false;", "  return false;", ['A13b']],
+  ['ein gescheiterter eigener Abruf zaehlt nicht (Stand vor S6: der Stempel allein gilt als abgeholt)', "  if (fehlAm && t <= fehlAm) return false;\n", "", ['A13g']],
+  ['ein gescheiterter eigener Abruf gilt auch gegen einen JUENGEREN Stempel', "if (fehlAm && t <= fehlAm) return false;", "if (fehlAm) return false;", ['A13h']],
+  ['ein Scheitern im selben Augenblick wie der Stempel zaehlt nicht (< statt <=)', "if (fehlAm && t <= fehlAm) return false;", "if (fehlAm && t < fehlAm) return false;", ['A13g']],
+  ['das Scheitern des eigenen Abrufs kommt in den Befunden mit Regel nicht an', "b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g, fehlAm);\n      // Kaputte Daten", "b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g);\n      // Kaputte Daten", ['A13g']],
+  ['das Scheitern des eigenen Abrufs kommt bei Werten ohne Regel nicht an', "b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g, fehlAm);\n      befunde.push(b);\n    });\n    if (", "b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g);\n      befunde.push(b);\n    });\n    if (", ['A13i']],
+  ['das Scheitern des eigenen Abrufs kommt bei einem Geraet ohne Wert nicht an', "abrufAlt: zl === 'still' && !_gsStimmeAbgeholt(g, fehlAm) });", "abrufAlt: zl === 'still' && !_gsStimmeAbgeholt(g) });", ['A13i']],
+  ['das Scheitern des eigenen Abrufs reist nicht von der Antwort in die Befunde', "var L = gsPflanzenStimmeBefunde(p, opts), s = [], B = L.befunde;", "var L = gsPflanzenStimmeBefunde(p), s = [], B = L.befunde;", ['A13g']],
+  ['nicht abgeholt ueberdeckt „verloren“ und „pausiert“', "b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g, fehlAm);\n      // Kaputte Daten", "b.abrufAlt = !_gsStimmeAbgeholt(g, fehlAm);\n      // Kaputte Daten", ['A6c']],
+  ['nicht abgeholt wird bei Werten ohne Regel nicht erkannt', "b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g, fehlAm);\n      befunde.push(b);\n    });\n    if (", "b.abrufAlt = false;\n      befunde.push(b);\n    });\n    if (", ['B1e']],
   ['Empfangs-Satz ohne Blick auf den Empfang', "if (fern && typeof navigator !== 'undefined' && navigator.onLine === false)", "if (fern)", ['A15']],
   ['Empfangs-Satz auch fuer Geraete von Hand', "if (b.g && b.g.cloud_id && _gsStimmeAlt(b)) fern = true;", "if (b.g && _gsStimmeAlt(b)) fern = true;", ['A14']],
   ['alte Werte: was ausserhalb lag, steht nicht mehr zuerst', "altSaetze(rest2); zeilen(aussenZuerst(rest2), 99);", "altSaetze(rest2); zeilen(rest2.slice().reverse(), 99);", ['A17']],

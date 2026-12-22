@@ -44058,7 +44058,11 @@ async function savePlant(){
 // und schreibt dann nur, wenn ihr Stand ein anderer TEXT ist als ihr letzter Stand (oder derselbe mit „heute“ an einem
 // anderen Tag). Haengt ein GEKOPPELTES Geraet an
 // ihr, holt die App beim Oeffnen neue Werte (_gsStimmeNachholen → gsGeraeteCloudAbgleich) und sagt bis dahin „noch
-// nicht abgeholt“ statt „der Sensor schweigt“; kommt etwas, wird der eben geschriebene Stand ersetzt. Unter jeder
+// nicht abgeholt“ statt „der Sensor schweigt“; kommt etwas, wird der eben geschriebene Stand ersetzt (gesucht in der
+// Liste des OFFENEN Dialogs, an seiner Zeit). SCHEITERT der eigene Abruf, bleibt es bei „noch nicht abgeholt“
+// (_gsStimmeAbruf, nur im Arbeitsspeicher, mit der Person) — der Abgleich stempelt das Geraet, bevor er die Messwerte
+// liest. Bremst er sich (ein anderer Abgleich lief eben oder laeuft noch), sieht die Pflanze EINMAL nach
+// GS_STIMME_NACHSEHEN_MS nach, ob die Werte inzwischen da sind — sonst kein Hintergrundlauf. Unter jeder
 // Blase steht, wann sie gesagt wurde. Der Verlauf liegt nur auf dem Geraet (GS_USER_KEYS, in keinem Blob und keinem
 // Backup), geht beim Abmelden und mit der Pflanze (_gsStimmeRaeumen).
 // Eine neue Vorlage ist ein GANZER Satz unter 120 Zeichen als Literal in _gsSatz (nur so findet sie der Uebersetzer);
@@ -44070,6 +44074,8 @@ var GS_STIMME_GROESSEN = { soil_moisture: { rolle: 'wasser' }, light: { rolle: '
 var GS_STIMME_STILL_INTERVALLE = 3;        // dieselbe Grenze wie die Stale-Regel in gsRegelnPruefen (`alt > 3 * iv * 1000`) und OEKOSYSTEM-V1
 var GS_STIMME_TAG_MS = 24 * 3600 * 1000;   // ein voller Tagesgang (Licht) — die Laenge eines Tages, kein Schwellwert
 var GS_STIMME_ZEILEN_MAX = 3;              // Zeilen „im Rahmen“ / „ohne Regel“ je Antwort; was ausserhalb liegt, faellt NIE darunter
+var GS_STIMME_ABGLEICH_BREMSE = 'gerade erst abgeglichen';   // so meldet gsGeraeteCloudAbgleich seine Fuenf-Minuten-Bremse (fremde Zone, nur gelesen; stimme_browser_check D17 haelt den Wortlaut gegen den echten Abgleich)
+var GS_STIMME_NACHSEHEN_MS = 4000;         // nach einem gebremsten Abruf EINMAL nachsehen, ob ein anderer Abgleich die Werte inzwischen gebracht hat
 var GS_STIMME_TAG_WERTE_MIN = 3;           // so viele Lichtwerte braucht ein Urteil ueber den TAG mindestens (ein Wert um 06:00 bei 6 h Meldeabstand ist keiner)
 
 function _gsStimmeRolleVon(k) {
@@ -44089,10 +44095,13 @@ function _gsStimmeZeitstufe(ts) {
 function _gsStimmeIntervall(g) { var iv = g && g.capabilities && g.capabilities.interval_s; return (typeof iv === 'number' && isFinite(iv) && iv > 0) ? iv : 0; }
 // Hat die App die Werte eines GEKOPPELTEN Geraets frisch genug abgeholt, um ueber sein Schweigen zu urteilen?
 // Mit Meldeintervall: der letzte Abgleich ist hoechstens drei Intervalle her. Ohne: er ist von heute. Nicht gekoppelt: immer ja.
-function _gsStimmeAbgeholt(g) {
+// fehlAm (ms, sonst 0): wann der EIGENE Abruf der Stimme zuletzt gescheitert ist. Der Abgleich stempelt das Geraet
+// (abgeglichen_am), BEVOR er die Messwerte liest — ein Stempel bis zu diesem Scheitern belegt also nicht, dass sie abgeholt sind.
+function _gsStimmeAbgeholt(g, fehlAm) {
   if (!g || !g.cloud_id) return true;
   var am = g.cloud && g.cloud.abgeglichen_am, t = am ? new Date(am).getTime() : NaN;
   if (!isFinite(t)) return false;
+  if (fehlAm && t <= fehlAm) return false;
   var iv = _gsStimmeIntervall(g);
   return iv ? (Date.now() - t <= GS_STIMME_STILL_INTERVALLE * iv * 1000) : (_gsKalTag(new Date(t)) === gsHeuteTag());
 }
@@ -44156,8 +44165,8 @@ function _gsStimmeLesbar(wert, schwelle) {
   return typeof schwelle === 'string' && schwelle.trim() !== '' && isFinite(Number(schwelle));
 }
 // Die Befunde: je Regel einer, je Messgroesse ohne Regel einer, je Geraet ohne alles einer.
-function gsPflanzenStimmeBefunde(p) {
-  var ger = _gsPflanzeGeraete(p), befunde = [], gegossen = _gsStimmeGegossen(p), alleRegeln = gsRegeln();
+function gsPflanzenStimmeBefunde(p, opts) {
+  var ger = _gsPflanzeGeraete(p), befunde = [], gegossen = _gsStimmeGegossen(p), alleRegeln = gsRegeln(), fehlAm = (opts && opts.abrufFehlAm) || 0;
   ger.forEach(function (g) {
     var werte = _gsStimmeWerte(g), mitRegel = Object.create(null), n0 = befunde.length;
     gsRegelnPruefen(g.id).forEach(function (z) {
@@ -44173,7 +44182,7 @@ function gsPflanzenStimmeBefunde(p) {
                 gegossen: null, nachGiessen: null, abrufAlt: false };
       if (!lp) { b.art = w.letzter ? 'unplausibel' : 'kein_wert'; b.zeit = 'ohne'; befunde.push(b); return; }
       b.zeit = _gsStimmeZeit(g, lp.ts);
-      b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g);
+      b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g, fehlAm);
       // Kaputte Daten (Wert keine Zahl, Grenze leer): gsRegelnPruefen rechnet daraus „erfuellt“ (NaN < 20 ist false) — die Stimme nicht.
       if (!_gsStimmeLesbar(lp.wert, z.threshold)) { b.art = 'unlesbar'; befunde.push(b); return; }
       var sw = Number(z.threshold), aussen = b.op === 'below' ? lp.wert < sw : lp.wert > sw;
@@ -44198,7 +44207,7 @@ function gsPflanzenStimmeBefunde(p) {
                 gegossen: null, nachGiessen: null, abrufAlt: false, art: w.plausibel ? 'ohne_regel' : 'unplausibel' };
       b.zeit = w.plausibel ? _gsStimmeZeit(g, w.plausibel.ts) : 'ohne';
       if (w.plausibel && !(typeof w.plausibel.wert === 'number' && isFinite(w.plausibel.wert))) b.art = 'unlesbar';
-      b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g);
+      b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g, fehlAm);
       befunde.push(b);
     });
     if (befunde.length === n0) {
@@ -44206,7 +44215,7 @@ function gsPflanzenStimmeBefunde(p) {
       var zl = 'ohne', iv = _gsStimmeIntervall(g);
       if (g.status === 'lost') zl = 'verloren'; else if (g.status === 'paused') zl = 'pausiert';
       else if (iv && g.last_seen_at) { var a = Date.now() - new Date(g.last_seen_at).getTime(); if (isFinite(a) && a > GS_STIMME_STILL_INTERVALLE * iv * 1000) zl = 'still'; }
-      befunde.push({ g: g, k: null, rolle: null, op: null, art: 'geraet_leer', zeit: zl, w: null, roh: null, gegossen: null, nachGiessen: null, abrufAlt: zl === 'still' && !_gsStimmeAbgeholt(g) });
+      befunde.push({ g: g, k: null, rolle: null, op: null, art: 'geraet_leer', zeit: zl, w: null, roh: null, gegossen: null, nachGiessen: null, abrufAlt: zl === 'still' && !_gsStimmeAbgeholt(g, fehlAm) });
     }
   });
   // Derselbe Stand wie „Heute zu tun“: die EINE Faelligkeits-Rechnung, dieselbe Pflanze (das Objekt, nicht nur die Id).
@@ -44307,9 +44316,9 @@ function _gsStimmeRelativ(befunde) {
     return [b.w && b.w.ts, b.roh && b.roh.ts, b.gegossen, b.nachGiessen].some(function (t) { if (t == null) return false; var st = _gsStimmeZeitstufe(t); return st === 'heute' || st === 'gestern'; });
   });
 }
-// Die Antwort: eine Liste ganzer Saetze. frage: wie · wasser · licht
-function gsPflanzenStimmeAntwort(p, frage) {
-  var L = gsPflanzenStimmeBefunde(p), s = [], B = L.befunde;
+// Die Antwort: eine Liste ganzer Saetze. frage: wie · wasser · licht · opts.abrufFehlAm: siehe _gsStimmeAbgeholt (gibt nur der Dialog mit)
+function gsPflanzenStimmeAntwort(p, frage, opts) {
+  var L = gsPflanzenStimmeBefunde(p, opts), s = [], B = L.befunde;
   var zeilen = function (liste, max) { liste.slice(0, max).forEach(function (b) { s.push(_gsStimmeZeile(b)); }); if (liste.length > max) s.push(liste.length - max === 1 ? _gsSatz('Dazu kommt ein weiterer Messwert.') : _gsSatz('Dazu kommen {1} weitere Messwerte.', liste.length - max)); };
   var altSaetze = function (liste) { var da = Object.create(null), fern = false; liste.forEach(function (b) { var t = _gsStimmeAltSatz(b); if (t && !da[t]) { da[t] = 1; s.push(t); } if (b.g && b.g.cloud_id && _gsStimmeAlt(b)) fern = true; });
     // Ohne Empfang kann das Schweigen am Telefon liegen, nicht am Sensor — das sagt die Pflanze dazu.
@@ -44483,7 +44492,7 @@ function _gsStimmeListe(pid) {
 // Rechnet den Stand (Antwort auf „Wie geht es dir?“), haengt ihn an, wenn er ein anderer ist, und sichert. Rueckgabe: der
 // geschriebene Eintrag oder null. Die Zeit eines Eintrags ist die des Sagens, nicht die der Messung — die steht im Satz.
 function _gsStimmeStand(pid, p, liste, ersetze) {
-  var e = _gsStimmeStandAnhaengen(liste, gsPflanzenStimmeAntwort(p, 'wie'), new Date().toISOString(), ersetze || null);
+  var e = _gsStimmeStandAnhaengen(liste, gsPflanzenStimmeAntwort(p, 'wie', { abrufFehlAm: _gsStimmeAbrufFehlAm() }), new Date().toISOString(), ersetze || null);
   if (!e) return null;
   if (liste.length > GS_STIMME_MAX) liste.splice(0, liste.length - GS_STIMME_MAX);
   if (!_gsStimmeSchreiben(pid, liste) && typeof gsToast === 'function') gsToast(_gsSatz('Speicher voll — die Nachricht der Pflanze wurde nicht gesichert.'), 'warn', 5000);
@@ -44498,7 +44507,7 @@ function gsPflanzenStimmeOeffnen(pid) {
   var v = _gsStimmeVerlauf(pid), neu = _gsStimmeStand(pid, p, v, null);
   var m = document.createElement('div');
   m.id = 'plant-stimme-modal';
-  m._gsStimmePid = String(pid); m._gsStimmeListe = v;
+  m._gsStimmePid = String(pid); m._gsStimmeListe = v; m._gsStimmeStandTs = neu ? neu.ts : null;
   m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;';
   m.innerHTML = '<div style="background:var(--card);border-radius:var(--r-xl) var(--r-xl) 0 0;width:100%;max-width:520px;max-height:85vh;display:flex;flex-direction:column;">' +
     '<div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">' +
@@ -44520,28 +44529,64 @@ function gsPflanzenStimmeOeffnen(pid) {
   _gsStimmeRender(pid, v);
   _gsStimmeNachholen(pid, neu);
 }
+// Was der EIGENE Abruf der Stimme zuletzt ergab — nur im Arbeitsspeicher, mit der Person, die gefragt hat. fehlAm: wann er
+// zuletzt GESCHEITERT ist (ms), 0 nach einem Abruf, der durchlief. Die Bremse des Abgleichs ist weder das eine noch das andere.
+var _gsStimmeAbruf = { wer: null, fehlAm: 0 };
+function _gsStimmeAbrufFehlAm() {
+  return (_gsStimmeAbruf.fehlAm && _gsPersonJetzt() === _gsStimmeAbruf.wer) ? _gsStimmeAbruf.fehlAm : 0;
+}
+// Rechnet den Stand neu und zeichnet, wenn er ein anderer ist. Der zu ersetzende Stand wird in der Liste des OFFENEN Dialogs
+// gesucht — an seiner ZEIT, nicht an einer gemerkten Referenz: wurde der Dialog geschlossen und fuer dieselbe Pflanze neu
+// geoeffnet, ist die Liste eine andere (aus dem Speicher gelesen), der Stand von eben steht aber darin. Ersetzt wird der
+// Stand, den der Aufrufer geschrieben hat (standTs) oder den dieser Dialog beim Oeffnen schrieb — und nur als letzter Eintrag.
+function _gsStimmeNeuSagen(pid, standTs) {
+  var m = document.getElementById('plant-stimme-modal');
+  if (!m || m._gsStimmePid !== String(pid) || !Array.isArray(m._gsStimmeListe)) return;
+  var f = _gsPflanzeFinden(pid), p = f && f.p; if (!p) return;
+  var l = m._gsStimmeListe, lz = l.length ? l[l.length - 1] : null;
+  var ers = (lz && lz.von === 'pflanze' && lz.art === 'stand' && lz.ts && (lz.ts === standTs || lz.ts === m._gsStimmeStandTs)) ? lz : null;
+  var e = _gsStimmeStand(pid, p, l, ers);
+  if (!e) return;
+  if (ers) m._gsStimmeStandTs = e.ts;
+  _gsStimmeRender(pid, l);
+}
+// Der eigene Abruf kam GEBREMST zurueck (ein anderer Abgleich lief in den letzten fuenf Minuten oder laeuft noch) und der
+// Stand sagt „noch nicht abgeholt“: EINMAL nach GS_STIMME_NACHSEHEN_MS neu rechnen — die Werte koennen inzwischen da sein.
+// Sofort neu zu rechnen aenderte nichts: der Stand ist eben erst gerechnet. (Einmal je Dialog: jedes Oeffnen ruft
+// _gsStimmeNachholen genau einmal, und nur dessen Rueckruf kommt hierher.)
+function _gsStimmeNachsehen(pid, standTs, wer) {
+  var m = document.getElementById('plant-stimme-modal');
+  if (!m || m._gsStimmePid !== String(pid)) return;
+  var f = _gsPflanzeFinden(pid), p = f && f.p; if (!p) return;
+  if (!gsPflanzenStimmeBefunde(p, { abrufFehlAm: _gsStimmeAbrufFehlAm() }).befunde.some(function (b) { return b.abrufAlt; })) return;
+  m._gsStimmeNachsehenTimer = setTimeout(function () {
+    try { if (_gsPersonAnders(wer) || document.getElementById('plant-stimme-modal') !== m) return; _gsStimmeNeuSagen(pid, standTs); } catch (_) {}
+  }, GS_STIMME_NACHSEHEN_MS);
+}
 // Haengt ein GEKOPPELTES Geraet an der Pflanze, holt die App seine neuen Werte (derselbe Abruf wie im Messwerte-Fenster:
-// gsGeraeteCloudAbgleich — lehnt nie ab, bremst sich selbst auf fuenf Minuten) und laesst die Pflanze neu sprechen, wenn
-// etwas kam. Nach dem Warten gilt: dieselbe Person, derselbe offene Dialog, dieselbe Pflanze — sonst geschieht nichts.
+// gsGeraeteCloudAbgleich — lehnt nie ab, bremst sich selbst auf fuenf Minuten) und laesst die Pflanze neu sprechen.
+// Nach dem Warten gilt: dieselbe Person, derselbe offene Dialog, dieselbe Pflanze — sonst geschieht nichts.
+// Drei Ausgaenge des Abrufs (so gibt ihn gsGeraeteCloudAbgleich zurueck): ok true = durchgelaufen · ok false mit dem
+// Grund der Bremse = nichts versucht · ok false sonst = gescheitert (nicht angemeldet, keine Antwort, Messwerte nicht lesbar).
 function _gsStimmeNachholen(pid, standNeu) {
   try {
     var f = _gsPflanzeFinden(pid), p = f && f.p;
     if (!p || typeof gsGeraeteCloudAbgleich !== 'function') return;
     if (!_gsPflanzeGeraete(p).some(function (g) { return g && g.cloud_id; })) return;
-    var wer = _gsPersonJetzt();
+    var wer = _gsPersonJetzt(), standTs = standNeu ? standNeu.ts : null;
     gsGeraeteCloudAbgleich().then(function (r) {
       try {
-        if (_gsPersonAnders(wer) || !r || !r.ok || !(r.neu || r.geraete)) return;
-        var m = document.getElementById('plant-stimme-modal');
-        if (!m || m._gsStimmePid !== String(pid) || !Array.isArray(m._gsStimmeListe)) return;
-        var f2 = _gsPflanzeFinden(pid), p2 = f2 && f2.p; if (!p2) return;
-        if (_gsStimmeStand(pid, p2, m._gsStimmeListe, standNeu)) _gsStimmeRender(pid, m._gsStimmeListe);
+        if (_gsPersonAnders(wer) || !r) return;
+        if (!r.ok && r.grund === GS_STIMME_ABGLEICH_BREMSE) { _gsStimmeNachsehen(pid, standTs, wer); return; }
+        _gsStimmeAbruf = { wer: wer, fehlAm: r.ok ? 0 : Date.now() };
+        _gsStimmeNeuSagen(pid, standTs);
       } catch (_) {}
     });
   } catch (_) {}
 }
 function gsPflanzenStimmeSchliessen() {
   var m = document.getElementById('plant-stimme-modal'); if (!m) return;
+  try { if (m._gsStimmeNachsehenTimer) clearTimeout(m._gsStimmeNachsehenTimer); } catch (_) {}
   try { if (typeof gsReleaseFocusTrap === 'function') gsReleaseFocusTrap(m); } catch (_) {}   // der Fokus geht zurueck an den Knopf „Stimme“
   m.remove();
 }
@@ -44574,7 +44619,7 @@ function _gsStimmeRender(pid, liste) {
 function gsPflanzenStimmeFragen(pid, frage) {
   var f = _gsPflanzeFinden(pid), p = f && f.p;
   if (!p || _GS_STIMME_FRAGEN.indexOf(frage) < 0) return;
-  var a = gsPflanzenStimmeAntwort(p, frage), v = _gsStimmeListe(pid), iso = new Date().toISOString();
+  var a = gsPflanzenStimmeAntwort(p, frage, { abrufFehlAm: _gsStimmeAbrufFehlAm() }), v = _gsStimmeListe(pid), iso = new Date().toISOString();
   v.push({ ts: iso, von: 'nutzer', art: 'frage', text: _gsStimmeFrage(frage) });
   v.push({ ts: iso, von: 'pflanze', art: 'antwort', z: a.kern, text: a.saetze.join('\n') });
   if (v.length > GS_STIMME_MAX) v.splice(0, v.length - GS_STIMME_MAX);
