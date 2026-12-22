@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-22-ae52f7ce",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "00:23:37",
+  "von": "sitzung/lokal/l3",
+  "stand": "v33.116",
+  "titel": "Kalender: der Grund der Ernte-Schätzung trägt einen doppelten Punkt — „gepflanzt am 05.08.. Eine Schätzung“",
+  "beleg": [
+    "Gemessen am 22.12.2026 auf lokal/l3 (Uhr 1.9.2025): gsKalenderEreignisse für eine Pflanzung „Radieschen“, vor 27 Tagen gepflanzt, gibt als grund „Radieschen braucht meist 25 bis 35 Tage — gepflanzt am 05.08.. Eine Schätzung, kein Versprechen“. _gsKalDatumKurz liefert „TT.MM.“ schon mit Punkt, die Vorlage setzt nach {4} einen zweiten. Der Satz steht, wo der Kalender den Grund einer Ernte-Schätzung zeigt. Wer ihn ändert: die Vorlage ist ein übersetzter Satz (_gsSatz), eine neue Fassung braucht ihre Übersetzung neu."
+  ],
+  "stichworte": [
+    "kalender",
+    "ernte-schaetzung",
+    "satzzeichen"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "gepflanzt am {4}. Eine Schätzung, kein Versprechen"
+    }
+  ]
+}
