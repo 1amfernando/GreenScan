@@ -137,6 +137,56 @@ am Brett, brett:2026-12-22-c2ad588b.
 **Offen:** brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen), brett:2026-12-22-c2ad588b (CI in drei Jobs)
 **Nicht geprüft:** wie oft der Wächter wirklich läuft (erster Lauf auf `main` am 22.12. um 06:50 UTC, grün; geplant war 00:23 UTC und danach jede Stunde); ein Speicher-Treffer in einem ANDEREN PR — die Suite läuft nur an Pull-Requests, und ein Speicher gilt dort je PR
 
+### 2026-12-22 v33.119 — (kia) Nachlese zu Scheibe 5: der Anmeldebildschirm ist lesbar, die Notiz zu v33.104 ist berichtigt, „Tasse“ wird nicht mehr still zu kg, die Fruchtfolge liest Ernten von Hand
+
+**Auftrag:** die offenen Punkte aus der Lese-Prüfung zu #370 (Scheibe 5, v33.104): Z1 (Release-Text), Z2 (zerrissene Tabelle in
+`docs/SPEICHER-V2.md`), Z3 (Admin-Spiegel), dazu vier Brett-Befunde (3b9c, 6818, 12b8, 7411). Gebaut am 08.12. auf main ec6821c (Kopf
+36c2f9e, ohne Bump); danach wurde der Container ersetzt, die Nachrichten des Koordinators kamen erst am 21.12. an. Heute: main f200327
+(v33.112 + #341) eingezogen (ohne Konflikt). Nummer vorläufig v33.119 (v33.113 gehört #391, v33.114–116 sind reserviert; endgültig beim
+Einreihen). Geprüft nach Fernandos Regel vom 13.12.: nur der neue Code — EIN unabhängiger Leser über den Diff, sechs Funde, alle eingearbeitet
+(unten „Aus der Lese-Prüfung“).
+
+**Gemessen** (vorher = ec6821c; neu = dieser Stand):
+
+| Stelle | vorher | neu |
+|---|---|---|
+| Anmeldebildschirm, getippter Text, heller Modus | 1,5–1,9:1 (fast schwarz auf Dunkelgrün; `input{color:var(--text)!important}` schlug das Inline-Weiss) | weiss, 0 Stellen unter AA |
+| Platzhalter · „Sehr schwach“ · „← Zurück“ | 3,4–4,3 · 3,0–3,6 · 4,0–4,3 | alle ≥ 4,5 |
+| weisse Schrift auf hellem Orange (Zahlungs- und Testphase-Banner, drei Dossier-Streifen und -Köpfe, zwei Abzeichen) | 17 Stellen je Modus unter AA | 0; Banner 5,11–5,95 |
+| Ernte mit Einheit „Tasse“ | Option in der Auswahl; `gsErnteUnitDb` machte kg daraus | Option entfernt. Der Bestand wird nicht umgeschrieben: ein Eintrag, der abgeglichen wurde, steht schon als kg da (Hinweg schickte kg, der Rückweg legte es über den lokalen); nur ein nie gesendeter zeigt „Tasse“ und zählt nicht als kg |
+| Fruchtfolge des Planers, Ernte von Hand (`pflanze`) | nicht gesehen (las `name/crop/plant`) | gesehen über `_gsErnteName`; Vorgänger ist, was vor der frühesten Aussaat des Plans geerntet wurde; der Satz sagt „geerntet (Ernte-Buch)“, nicht „in deinem Beet“ |
+| Notiz v33.104 „kommt wie bisher an“ | galt auch für Ernten und Scans — falsch | berichtigt, `sync_check` bindet den Text |
+| `doAdminLogin`, 200 ohne Boolean | galt als Antwort | keine Antwort |
+
+**Gebaut:**
+- `index.html`: `#gs-onboarding` setzt Feld- und Platzhalterfarbe selbst; `gsPwStrength` mit helleren Tönen; `var(--fill-warn)` bzw. dunkler
+  Verlauf an dreizehn orangen Flächen (zuletzt das Ernteformular), Bestäuber-Kopf und sein Schliessen-Knopf mit dunkler Schrift; `gsErnteUnitBekannt`, `_gsErnteName`; drei Texte im Eintrag v33.104.
+- Z3 wie mit dem Koordinator abgestimmt NICHT als „Profil-nein → 0“ gebaut: `is_admin_user()` sagt auch über `admin_emails` Ja, ein
+  Profil-„nein“ ist deshalb keine Antwort (Kommentar an der Stelle, Lage (12d) in `sync_check` H15c).
+- Prüfstände: `contrast_check` Durchgang 4 (Anmeldebildschirm ohne Sitzung, elf Zustände, zwei Breiten, beide Modi), Banner-Durchgang, fünf
+  gestellte Fenster, Klassenwächter `ORANGE_WEISS_MAX`; `robust_check` „Ernte-Einheit“ und A6; `planer_check` R5; `austausch_check` B4
+  (zerrissene Tabelle); `_seed.js` `OHNE_SITZUNG`.
+- `docs/SPEICHER-V2.md`: der Absatz „Stand Scheibe 5“ steht hinter der Tabelle (kein Zeichen geändert).
+
+**Aus der Lese-Prüfung** (ein Leser, nur der Diff; alle sechs Funde nachgesehen und eingearbeitet):
+1. Die Jahresgrenze der Fruchtfolge hing am Jahr, das die KI schreibt: eine Tomaten-Ernte vom August fiel weg, wenn der Plan im Oktober
+   desselben Jahres beginnt. Jetzt zählt die früheste Aussaat des Plans; ohne Datum der 1. Januar (`planer_check` R5, Lagen 10–12).
+2. „Tasse“ im Bestand: die Zusage „steht mit ihrer Einheit da“ galt nur für nie gesendete Einträge. Die Release-Notiz sagt jetzt, was stimmt.
+3. Eine Ernte aus dem Ernte-Buch hiess „in deinem Beet“; das Ernte-Buch nennt kein Beet. Neuer Wortlaut; ein Hinweis aus einer Ernte an einer
+   Pflanze gilt nur innerhalb der Pause; `gsGardenSync.pullAll` bildet `plant_local_id` ab wie der Anmelde-Abgleich (Lage 13).
+4. Der Schliessen-Knopf im gelben Bestäuber-Kopf war weiss (gerechnet 2,1–2,5:1), jetzt dunkel.
+5. Das Ernteformular trug weisse Schrift auf `#f57c00` (2,70:1) an drei Stellen — umgestellt; `#ff6f00` ist neu in der Liste des Wächters,
+   der Deckel fällt von 12 auf 10.
+6. Durchgang 4 setzte bei einem Anmeldebildschirm, der nicht erscheint, Exit 2 — das ginge vor echten Funden aus Durchgang 1–3. Jetzt rot.
+
+**Release-Eintrag v33.119** (neu oben; der Deckel schiebt v33.93 ins Archiv): Anmeldebildschirm lesbar, orange Hinweise, „Tasse“, Fruchtfolge,
+Berichtigung zu v33.104.
+
+**Geprüft** (am Kopf nach dem Bump, nur die berührten Prüfstände): `contrast_check` Exit 0 (hell und dunkel 0 unter AA; Anmeldebildschirm 4 × 114 Textstellen und 26 Felder in 11 von 11 Zuständen, 0 unter AA; Wächter 10 von 10; Passwort-Stärke 5 × 3 gerechnet) — am Stand vom 08.12. dreimal hintereinander Exit 0, heute einmal · `planer_check` 27/0 (R5 mit 13 Lagen; Gegenprobe heute: der Jahresvergleich statt der frühesten Aussaat macht R5 rot) · `robust_check` 39/0 („Ernte-Einheit“, A6, Changelog, Memory) · `sync_check` 37/0 ((12d), Textbindung v33.104) · `austausch_check` 50/0 (B4) · `statik_check` 10/0 · `nutzersicht_check` 17/0 (E4b rendert den neuen Eintrag). Gegenproben vom 08.12. (alle rot): Farben des Anmeldebildschirms zurück, Caps-Lock-Ereignis weg, orange Flächen zurück (17 je Modus), Option „Tasse“ zurück, Label und Jahressumme, R5 GP1–GP4, B4 gegen die alte Tabelle. Die volle Suite fährt die CI. **Nachgezogen am 22.12.2026:** umnummeriert auf v33.119 (v33.117 trägt auf `main` L2) und auf den L3-Kopf gestapelt (`main` `c07a35a` + L3 v33.118; zuerst `7c6a24c`, nach dessen Nachtrag `3e93bb6` nachgezogen); Konflikte nur in den vier Markern, der Release-Liste, dem Archiv, `docs/memory/05-fallen.md` und hier. Auf dem gestapelten Stand erneut gefahren: `statik_check` 10/0, `robust_check` 40/0, `planer_check` 27/0, `nutzersicht_check` 17/0, `sync_check` 38 Fragen/0 rot, `contrast_check` Exit 0 (hell 0, dunkel 0, Anmeldebildschirm 4 × 114 Textstellen und 26 Felder, 0 unter AA; Wächter 10 von 10), `austausch_check` grün.
+
+**Offen:** brett:2026-12-08-b77b (zwölf weitere orange Stellen und fünf mit variabler Füllung), brett:2026-12-08-f21c (getippter Text ausserhalb des Anmeldebildschirms ist nicht vermessen), brett:2026-12-08-0a3c (Fruchtfolge: frei getippter Name, falsche Familie), brett:2026-12-08-7f19 (`sbFetch`: 200 mit unlesbarem Rumpf), brett:2026-12-08-017f („Bund“ zählt als Stück), brett:2026-12-08-563c (CLAUDE.md §3.3, nacktes `||`), brett:2026-12-08-ed9a (19 Öffner, die Durchgang 2 nicht findet), brett:2026-12-08-93be (zwei „?“-Ernten live, wartet auf Fernando), brett:2026-12-08-faf0 (Ernte aus dem Backup ohne Löschmarke), brett:2026-12-08-a072 (`gsGardenSync` zweiter Schreiber)
+**Nicht geprüft:** ein echtes zweites Gerät und ein echter Server; Safari, Firefox und die Android-WebView (Autofill-Hintergrund der Anmeldefelder); die volle Suite lokal (macht die CI); ob auf einem echten Gerät noch eine Ernte mit „Tasse“ liegt (live nicht nachgesehen); der Trial-Banner entfernt sich nach 12 s selbst — der Fall misst nach 0,3 s, eine Stellung des Zeitgebers gibt es nicht; ein Planer-Auftrag mit echter KI (Jahreszahlen der Daten)
+
 ### 2026-12-21 v33.118 — L3: „Mir fällt auf" — Lina sagt von selbst, was ansteht, ohne KI
 
 **Auftrag:** L3 aus Fernandos Lina-Liste („Proaktiv melden – von selbst schreiben bei Frost, Schädlingen, Erntezeit“). Den Plan in fünf
@@ -21618,9 +21668,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.118` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.117) · SW-Cache `gs-v33.118` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.119` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.117, gestapelt auf L3 v33.118) · SW-Cache `gs-v33.119` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **110'060 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.118, 22.12.2026, 7'284'882 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **110'105 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.119, 22.12.2026, 7'291'739 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
