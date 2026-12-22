@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.96', date: '02.12.2026',
+      headline: 'Vorsichtigere Giftangaben bei Yucca, Aloe, Geranien, Begonien und mehr — und „Wandelröschen“ meint jetzt die Lantana',
+      summary: 'Arten-Daten, Bestandsangleichung. 14 bestehende Einträge stehen jetzt auf einer höheren Giftstufe, weil dieselbe oder eine verwandte Pflanze an anderer Stelle schon höher stand oder weil die Art für Katzen und Hunde als giftig gilt: Yucca, Aloe vera, Tradescantia, Geranien (Pelargonium), Tagetes, Knollenbegonien und Chrysantheme. Nichts wurde gesenkt. Der Name „Wandelröschen“ führte bisher zur Bougainvillea (tox 1) statt zur Lantana (tox 3, stark giftig): die Bougainvillea heisst jetzt „Drillingsblume“, die Lantana „Wandelröschen Lantana“. Bei den vier Zweizahn-Einträgen stand die falsche Pflanzenfamilie. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
+      user_summary: 'Vorsichtigere Giftangaben für 14 Einträge; „Wandelröschen“ führt jetzt zur giftigen Lantana.',
+      user_items: [
+        {emoji:'🐈', bold:'Vorsichtiger bei Haustieren:', text:' Yucca, Aloe vera, Geranien, Tagetes, Begonien, Chrysantheme und Tradescantia stehen jetzt auf einer höheren Giftstufe.'},
+        {emoji:'⚠️', bold:'Wandelröschen:', text:' wer danach sucht, findet jetzt die stark giftige Lantana; die Bougainvillea heisst „Drillingsblume“.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
     v: 'v33.95', date: '02.12.2026',
       headline: '69 neue Balkon-, Kübel- und Beetpflanzen — Geranien, Stauden, Gräser und mehr',
       summary: 'Arten-Daten 4. 69 gekaufte Pflanzen sind neu in der Artenliste (jetzt 3\u2019308 Arten in 4\u2019509 Einträgen): Balkon- und Kübelblumen, Stauden, Ziergräser und Kletterer. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; wo die Giftwirkung nicht belegt ist, steht das dabei. Das Zimbelkraut ist keine neue Art, sondern ergänzt den bestehenden Eintrag Leinkraut. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',

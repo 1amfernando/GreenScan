@@ -342,6 +342,7 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
 | User-Plan/Tier | Supabase `v_user_entitlements` | NICHT auf `localStorage` für Server-Decisions vertrauen |
 | KI-Modell | `localStorage.gs_claude_model` | wird auto-bestimmt durch Fallback-Chain |
 | Lina-Gedächtnis | Supabase `coach_conversations` / `coach_messages` | (gsBrain/`gs_brain_memory` ENTFERNT — siehe §4) |
+| Linas Vorlieben (seit v33.116, L1) | `gs_lina_profil` im state-Blob — drei Felder aus `GS_LINA_PROFIL_WERTE` (Anbau · Zeit pro Woche · Erfahrung), mit der uid; gelesen nur über `_gsLinaProfil()`, geschrieben nur über `_gsLinaProfilSchreiben()` (Rückgabe von `setItem`, dann `markDirty('state')`), im Kontext nur mit Einblick als `_gsLinaProfilZeile()`, zurück aus der Cloud über `_gsLinaProfilEingang` | Freitext; ein Wert ausserhalb des Vokabulars (auch auf einer Karte von Lina); ein leeres Objekt als Löschen (reist nicht — der Schutz v32.23 hält es für einen Unfall); das Profil in `_gsLinaSicherheit` oder in einer Warnung |
 | Garten-Zwilling | `localStorage.gs_garden_twin` (über `gsTwinGet`/`gsTwinSave`) | nie direkt parsen — `gsTwinNormalize` klemmt und verwirft |
 | Mischkultur | Supabase `plant_companion_matrix` / `v_companion_lookup` | **keine** Nachbarschaftstabelle im Code anlegen |
 | Geräte | `localStorage.gs_geraete` (`gsGeraete` / `_gsGeraeteSchreiben`); für **gekoppelte** Geräte (`cloud_id`) ist Supabase `devices` die Instanz für Status, `paired_at`, Firmware (`gsGeraeteCloudAbgleich`, seit v32.62) und der Server meldet die Alarme | nie den Status eines gekoppelten Geräts lokal raten; `cloud_id` nur nach `_gsSchreibOk` setzen; das Token nie speichern |
@@ -2796,6 +2797,14 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > etwas zusagt, gilt auf jedem Weg, auf dem er steht:** „nenne mir den Garten, dann zeige ich dir die Auswahl“ kam aus derselben
 > Funktion auch bei den drei Werkzeugen ohne Karte — und auch dort, wo alle Treffer im selben Garten stehen und der Gartenname nichts
 > eingrenzt.
+
+> **Ein Löschen, das reisen soll, ist kein leeres Objekt — und wer Gerendertes byte-genau vergleicht, wartet die Nachrüstung ab**
+> (v33.116, L1). Der Abgleich hält ein leeres Objekt aus der Cloud für einen Unfall (v32.23: „leer überschreibt gefüllt nicht“). Ein
+> Profil, das man als `{}` löschte, käme deshalb vom zweiten Gerät zurück; gelöscht wird mit allen Feldern auf `null`, und der Rückweg
+> (`_gsLinaProfilEingang`) gibt für ein leeres Objekt `null` zurück (`sync_check` „L1“, fünf Lagen). Und der erste Vergleich in
+> `sensor_check` „Lina 22“ (e) — dieselbe Gift-Antwort mit und ohne Profil — war ungleich, nur weil die Tastatur-Nachrüstung
+> (`gsTastaturNachruesten`) `data-tast` in Leerlaufzeit anheftet: einmal war sie schon durch, einmal nicht. **Wer zwei gerenderte
+> Fassungen vergleicht, wartet die Leerlauf-Arbeit der App ab und nennt, was er aus dem Vergleich streicht.**
 
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen
