@@ -83536,12 +83536,12 @@ window.GS_RELEASES = [
   {
     v: 'v33.118', date: '22.12.2026',
       headline: 'Lina sagt von selbst, was ansteht: Frost, notierte Schädlinge, Ernte und Muster — gerechnet, ohne KI',
-      summary: 'L3 (proaktiv melden). Im leeren Gespräch steht über den Vorschlägen der Block „Mir fällt auf“, höchstens drei Punkte, jeder aus einer Rechnung, die es schon gibt: Frost aus gsFrostGefaehrdet (nur, was noch kommt, und nur aus einer Vorhersage mit bekanntem Stand bis GS_FROST_MELDEN_ALTER_H, der Grenze der lokalen Frost-Meldung; der Satz nennt Wetterdienst und Stand), ein Schädling oder eine Krankheit aus gsSchaedlingeNotiert (nur die Kategorie des Eintrags, die letzten 14 Tage, zitiert mit dem Tag, nichts über heute), die Ernte-Schätzung des Kalenders (nur mit Kulturdaten, „voraussichtlich“, die nächsten 7 Tage, nicht nach eingetragener Ernte) und das Muster aus L2. Nur mit Einblick; ohne Punkt keine Zeile, auch kein Leerzustand. Der Block ist keine Nachricht: nichts davon geht in den Verlauf, in die Cloud oder an die KI. „Lina fragen“ legt eine feste Frage ins Feld, gesendet wird erst mit Senden. Kein Push: der bräuchte den Server und einen Satz in der Datenschutzerklärung.',
+      summary: 'L3 (proaktiv melden). Im leeren Gespräch steht über den Vorschlägen der Block „Mir fällt auf“, höchstens drei Punkte, jeder aus einer Rechnung, die es schon gibt: Frost aus gsFrostGefaehrdet (nur, was noch kommt, und nur aus einer Vorhersage mit bekanntem Stand bis GS_FROST_MELDEN_ALTER_H, der Grenze der lokalen Frost-Meldung; der Satz nennt Wetterdienst und Stand), ein Schädling oder eine Krankheit aus gsSchaedlingeNotiert (nur die Kategorie des Eintrags, die letzten 14 Tage, zitiert mit dem Tag, nichts über heute), die Ernte-Schätzung des Kalenders (nur mit Kulturdaten, „voraussichtlich“, die nächsten 7 Tage, nicht nach eingetragener Ernte, nie für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann — _gsPflanzeGiftig liest dafür _gsPflanzeArt und ein Binomen der Liste in variety) und das Muster aus L2. Nur mit Einblick; ohne Punkt keine Zeile, auch kein Leerzustand. Der Block ist keine Nachricht: nichts davon geht in den Verlauf, in die Cloud oder an die KI. „Lina fragen“ legt eine feste Frage ins Feld, gesendet wird erst mit Senden. Kein Push: der bräuchte den Server und einen Satz in der Datenschutzerklärung.',
       user_summary: 'Wenn du Lina öffnest, sagt sie von selbst, was gerade ansteht: Frost für Pflanzen draussen, einen notierten Schädling, eine voraussichtliche Ernte oder eine Pflege, die oft später kam. Alles gerechnet aus deinen Daten, und nur, wenn es wirklich etwas gibt.',
       user_items: [
         {emoji:'❄️', bold:'Frost, mit Quelle und Stand:', text:' kommt Frost für eine Pflanze, die draussen steht, sagt Lina wann und wie kalt, und von wann die Vorhersage ist. Eine alte Vorhersage meldet nichts.'},
         {emoji:'🐛', bold:'Was du notiert hast:', text:' einen Schädling oder eine Krankheit der letzten zwei Wochen zeigt sie mit dem Tag, an dem du ihn notiert hast.'},
-        {emoji:'🧺', bold:'Ernte voraussichtlich:', text:' für deine Pflanzungen schätzt sie aus der typischen Kulturdauer, was in den nächsten Tagen erntereif wird. Eine Schätzung, kein Versprechen.'},
+        {emoji:'🧺', bold:'Ernte voraussichtlich:', text:' für deine Pflanzungen schätzt sie aus der typischen Kulturdauer, was in den nächsten Tagen erntereif wird. Eine Schätzung, kein Versprechen — und nie für eine Pflanzung, deren Art die App als giftig kennt.'},
         {emoji:'🌿', bold:'Lina fragen:', text:' der Knopf schreibt dir eine passende Frage ins Feld. Abgeschickt wird sie erst, wenn du sendest.'},
         {emoji:'🛡️', bold:'Nur mit Einblick, nie leer gefüllt:', text:' ohne Einblick und ohne Anlass steht nichts da, auch kein „alles in Ordnung“.'},
       ]
@@ -84562,6 +84562,27 @@ function _gsPflanzeArt(p) {
     if (na.kultur) return { lat: na.kulturLat, binom: na.kultur, quelle: 'kultur' };
     return { lat: null, grund: 'mehrdeutig' };
   } catch (_) { return { lat: null, grund: 'unbekannt' }; }
+}
+// L3 (v33.118, Halt des Koordinators · Brett 865e4e4c): kennt die App die Art einer Pflanzung als GIFTIG? Zwei Wege, EINE
+// Antwort: _gsPflanzeArt (Name, species, latin, lat → grund 'gift') und ein Binomen der Artenliste in `variety` — dorthin
+// legt die Übernahme eines KI-Plans das Latein der KI (`variety: p.latin`), und _gsPflanzeArt liest es nicht. Ein
+// Sortenname („Cherry Bomb") ist kein Binomen der Liste und zählt nicht. Drei Zustände: true · false (nicht als giftig
+// bekannt — keine Entwarnung) · null (nicht prüfbar: keine Artenliste, kein Objekt, ein Fehler). Wer damit etwas ZUSAGT
+// (eine Ernte, ein Rezept), zeigt es nur bei false. Gemessen über die 41 Kulturen (Name allein und mit eigenem Latein): nie true.
+function _gsPflanzeGiftig(p) {
+  try {
+    if (!p || typeof p !== 'object') return null;
+    var st = (typeof gsArtenStand === 'function') ? gsArtenStand() : null;
+    if (!st || st.zustand !== 'ok') return null;
+    var a = _gsPflanzeArt(p);
+    if (a && a.grund === 'gift') return true;
+    var v = String(p.variety || '').trim();
+    if (v && /\p{L}/u.test(v)) {
+      var b = _gsBinom(v);
+      if (b.indexOf(' ') > 0 && _gsArtGiftigBinom(b)) return true;
+    }
+    return false;
+  } catch (_) { return null; }
 }
 // Ist der Rezept-Eintrag `sp` DIESELBE ART wie die eigene Pflanze? Das Binomen wie die Rezept-Sperre (_gsBinom);
 // traegt der Eintrag eine Unterart oder Sorte („Weisskohl", Brassica oleracea var. capitata), muss die Pflanze
@@ -98496,6 +98517,10 @@ function _gsLinaAuffaellig() {
       var ern = (gsKalenderEreignisse(heute, bis) || []).filter(function (e) {
         if (!e || e.art !== 'ernte' || e.quelle !== 'regel' || !/^ernte:/.test(String(e.id || '')) || !e.pflanze || !e.pflanze.name) return false;
         if (!(e.datum >= heute && e.datum <= bis)) return false;
+        // Halt des Koordinators (Brett 865e4e4c): nie „erntereif" für eine Pflanzung, deren Art die App als giftig kennt — und
+        // nie, wenn sie es nicht prüfen kann (_gsPflanzeGiftig: nur false zeigt). Der Kalender selbst prüft es noch nicht (R3).
+        var fp = (typeof _gsPflanzeFinden === 'function') ? _gsPflanzeFinden(e.pflanze.id) : null;
+        if (!fp || !fp.p || fp.liste !== 'plantings' || _gsPflanzeGiftig(fp.p) !== false) return false;
         return !(e.hinweise || []).some(function (h) { return h && h.regel === 'ernte_offen' && h.zustand === 'erfuellt'; });
       }).sort(function (a, b) { return (a.datum < b.datum) ? -1 : (a.datum > b.datum) ? 1 : 0; });
       if (ern.length) {
