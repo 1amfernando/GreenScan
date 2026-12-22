@@ -6,6 +6,7 @@
 // Antippflaechen bei 412 und 320 px (24 px) · Escape schliesst · Zurueck (gsZurueck) schliesst ·
 // ein feindlicher Pflanzenname wird als TEXT gezeigt und fuehrt keinen Code aus (window.__pwned bleibt leer).
 // Die Pflanze und ihr Geraet entstehen ueber die echten Funktionen (gsGeraetAnlegen, gsRegelAnlegen, gsMesswertEintragen).
+// Das Netz ist gekappt (alles ausser file:). Gegenprobe gegen einen anderen Stand: GS_STIMME_HTML=<datei im Repo-Wurzelverzeichnis>
 const path = require('path');
 const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/playwright');
 const SEED = require('./_seed.js');
@@ -33,9 +34,10 @@ const KONTRAST_JS = `(() => {
 (async () => {
   const br = await chromium.launch();
   const p = await br.newPage({ viewport: { width: 412, height: 800 } });
+  await p.route('**', (r) => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
   await p.clock.setFixedTime(new Date(HEUTE_MS));
   await p.addInitScript(SEED);
-  await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await p.goto('file://' + path.resolve(__dirname, '..', path.basename(process.env.GS_STIMME_HTML || 'index.html')), { waitUntil: 'domcontentloaded', timeout: 120000 });
   await p.waitForTimeout(800);
 
   // Vorbereitung: Pflanze mit Sensor und Unterschreitung, Name feindlich
@@ -100,4 +102,4 @@ const KONTRAST_JS = `(() => {
   await br.close();
   console.log('stimme_dialog_check: ' + gruen + ' gruen, ' + rot + ' rot');
   process.exit(rot ? 1 : 0);
-})().catch((e) => { console.error('!! Lauf abgebrochen: ' + e.message); process.exit(2); });
+})().catch((e) => { console.error('!! Lauf abgebrochen: ' + e.message); process.exit(1); });
