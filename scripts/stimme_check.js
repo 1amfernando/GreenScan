@@ -53,7 +53,9 @@ pruefe('ohne Sensor sagt sie es', satz('nicht_geprueft', 0).indexOf('keinen Sens
 const JETZT = Date.parse('2026-12-22T12:00:00Z');
 const stimmeNamen = [];
 html.replace(/\nfunction ((?:gsStimme|_gsStimme)\w*)\(/g, (_, n) => { if (stimmeNamen.indexOf(n) < 0) stimmeNamen.push(n); return _; });
-const lageSrc = ['gsRegelnPruefen', '_gsPflanzeGeraete', 'gsPflanzenStimmeLage'].concat(stimmeNamen).map(ausziehen).join('\n');
+// Die Konstanten der Stimme (var GS_STIMME_…) reisen mit: die Stille-Grenze steht in einer (Fund B1).
+const stimmeKonst = (html.match(/\nvar GS_STIMME_[^\n]*/g) || []).join('');
+const lageSrc = stimmeKonst + '\n' + ['gsRegelnPruefen', '_gsPflanzeGeraete', 'gsPflanzenStimmeLage'].concat(stimmeNamen).map(ausziehen).join('\n');
 function welt(geraete, regeln, werte) {
   const W = {};
   const env = {
@@ -126,6 +128,35 @@ f = fall([sensor({ last_seen_at: vor(5 * TAG) }), G({ id: 'g2' })],
 pruefe('L2 · eines von zwei Geraeten stumm: nicht „gut“, sondern teilweise; Wasser nennt den stummen Sensor', [f.z, sagt(f.wasser, 'feucht genug'), sagt(f.wasser, 'nicht gemeldet')], ['teilweise', false, true]);
 f = fall([sensor({ last_seen_at: vor(5 * TAG) })], [R({ op: 'stale', metric: null }), R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 5 * TAG)]);
 pruefe('L2 · stummer Lichtsensor: Licht sagt nie „passt“', [sagt(f.licht, 'passt'), sagt(f.licht, 'nicht gemeldet')], [false, true]);
+
+// B1 · ein Sensor MIT Meldeintervall, der laenger als drei Intervalle schweigt, ist stumm — auch OHNE Stale-Regel
+// (das Regel-Formular kennt nur „unter“ und „über“: die Faelle L2 oben stellen eine Regel, die im Betrieb niemand hat)
+// und ohne dass der Server ihn als „lost“ fuehrt. Intervall 900 s: die Grenze liegt bei 45 Minuten.
+const feuchte = () => [R({ metric: 'soil_moisture', threshold: 20 })];
+f = fall([sensor({ last_seen_at: vor(5) })], feuchte(), [M('soil_moisture', 55, 5)]);
+pruefe('B1 · Sensor ohne Stale-Regel, vor 5 Min gemeldet: nicht stumm, „feucht genug“', [f.z, sagt(f.wasser, 'feucht genug')], ['gut', true]);
+f = fall([sensor({ last_seen_at: vor(60) })], feuchte(), [M('soil_moisture', 55, 60)]);
+pruefe('B1 · Sensor ohne Stale-Regel, 4 × Intervall still: stumm, nie „feucht genug“', [f.z, sagt(f.wie, 'nicht gemeldet'), sagt(f.wasser, 'feucht genug'), sagt(f.wasser, 'nicht gemeldet')], ['stumm', true, false, true]);
+f = fall([sensor({ status: 'active', last_seen_at: vor(30 * TAG) })], feuchte(), [M('soil_moisture', 55, 30 * TAG)]);
+pruefe('B1 · Sensor „active“, 30 Tage still, keine Stale-Regel: stumm statt gut', [f.z, sagt(f.wasser, 'feucht genug')], ['stumm', false]);
+f = fall([sensor({ status: 'paused', last_seen_at: vor(60 * TAG) })], feuchte(), [M('soil_moisture', 55, 60 * TAG)]);
+pruefe('B1 · Sensor „paused“, 60 Tage still: stumm statt gut', [f.z, sagt(f.wasser, 'feucht genug')], ['stumm', false]);
+f = fall([sensor({ last_seen_at: vor(60) })], [R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 60)]);
+pruefe('B1 · stiller Lichtsensor ohne Stale-Regel: Licht sagt nie „passt“', [sagt(f.licht, 'passt'), sagt(f.licht, 'nicht gemeldet')], [false, true]);
+// DIESELBE Grenze wie die Stale-Regel in gsRegelnPruefen: mit Stale-Regel (deren Urteil) und ohne (die Rechnung der
+// Stimme) kippt der Zustand am selben Alter — 44 und 45 Min nicht, 46 Min schon.
+pruefe('B1 · die Grenze ist die der Stale-Regel (44 · 45 · 46 Min bei 900 s)', [44, 45, 46].map((min) => {
+  const mit = fall([sensor({ last_seen_at: vor(min) })], [R({ op: 'stale', metric: null })].concat(feuchte()), [M('soil_moisture', 55, min)]);
+  const ohne = fall([sensor({ last_seen_at: vor(min) })], feuchte(), [M('soil_moisture', 55, min)]);
+  return [mit.regeln[0][0], mit.z, ohne.z];
+}), [['erfuellt', 'gut', 'gut'], ['erfuellt', 'gut', 'gut'], ['verletzt', 'stumm', 'stumm']]);
+// Nicht entscheidbar ist kein „stumm“: ohne Meldeintervall (Geraet von Hand) oder ohne last_seen_at gibt es keine Grenze.
+f = fall([G({ last_seen_at: vor(30 * TAG) })], feuchte(), [M('soil_moisture', 55, 30 * TAG)]);
+pruefe('B1 · Geraet von Hand (kein Meldeintervall), 30 Tage alt: nicht „stumm“ (keine erfundene Grenze)', [f.z, sagt(f.wie, 'nicht gemeldet')], ['gut', false]);
+f = fall([sensor({})], feuchte(), [M('soil_moisture', 55, 5)]);
+pruefe('B1 · Sensor mit Intervall, aber ohne last_seen_at: nicht „stumm“', [f.z, sagt(f.wie, 'nicht gemeldet')], ['gut', false]);
+f = fall([sensor({ last_seen_at: 'kein Datum' })], feuchte(), [M('soil_moisture', 55, 5)]);
+pruefe('B1 · unlesbares last_seen_at: nicht „stumm“', f.z, 'gut');
 
 // L3/L4 (Rest) · „ich messe mein Licht nicht“ / „keinen Feuchte-Sensor“ nur OHNE jedes Geraet
 f = fall([G()], [R({ metric: 'light', threshold: 2000, for_minutes: 600 }), R({ metric: 'soil_moisture', threshold: 20 })], [M('light', 9000, 30), M('light', 100, 5), M('soil_moisture', 50, 5)]);

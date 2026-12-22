@@ -44038,8 +44038,9 @@ async function savePlant(){
 // und schreibt dann nur, wenn ihr Zustand ein anderer ist als bei ihrer letzten Nachricht; die Zeit
 // eines Eintrags ist die des Oeffnens, nicht die der Messung. Der Verlauf liegt nur auf dem Geraet
 // (GS_USER_KEYS, in keinem Blob und keinem Backup), geht beim Abmelden und mit der Pflanze (_gsStimmeRaeumen).
-// OFFEN (Lese-Pruefung L2/W2): das ALTER eines Werts zaehlt nur ueber eine Stale-Regel oder den Status
-// „lost“ — ein Geraet von Hand mit einem Wochen alten Wert ergibt weiter „gut“. Die Grenze ist nicht entschieden.
+// Ein Geraet MIT Meldeintervall, das laenger als drei Intervalle schweigt, ist stumm (_gsStimmeGeraetStill).
+// OFFEN (Lese-Pruefung L2/W2): fuer ein Geraet OHNE Meldeintervall (von Hand) gibt es keine Altersgrenze —
+// sie ist nicht entschieden.
 var GS_STIMME_KEY = 'gs_pflanzen_stimme', GS_STIMME_MAX = 40;
 // Reine Rechnung. verletzt: [{metric, op}] · erfuellt/unklar: Anzahl der Regeln.
 // Reihenfolge der Warnungen: Wasser vor Licht vor Luft (was die Pflanze zuerst braucht).
@@ -44071,11 +44072,28 @@ function _gsStimmeRolle(rollenRegeln) {
   if (rollenRegeln.some(function (z) { return z.stumm; })) return 'stumm';
   return 'nicht_pruefbar';
 }
-// Stumm ist ein Geraet, wenn seine Stale-Regel VERLETZT ist (gsRegelnPruefen: laenger als drei
-// Meldeintervalle still) oder der Server es als verloren fuehrt (status 'lost') — nicht schon,
-// weil es eine Stale-Regel HAT: eine erfuellte heisst gerade, dass es sich meldet (Fund N1).
+// Wie viele Meldeintervalle ein Geraet schweigen darf, bevor es fuer die Stimme stumm ist. DIESELBE Grenze wie
+// die Stale-Regel in gsRegelnPruefen (`alt > 3 * iv * 1000`, dort als Literal) und docs/OEKOSYSTEM-V1.md
+// („seit 3 × interval_s nichts gehoert“) — wer die eine Zahl aendert, aendert die andere.
+var GS_STIMME_STILL_INTERVALLE = 3;
+// Schweigt das Geraet laenger als diese Grenze? Dieselbe Rechnung aus denselben Feldern wie die Stale-Regel
+// (g.capabilities.interval_s, g.last_seen_at) — aber OHNE dass es die Regel geben muss: das Regel-Formular
+// kennt nur „unter“ und „über“, eine Stale-Regel legt im Betrieb niemand an (Fund B1).
+// true = still · false = meldet sich · null = nicht entscheidbar (kein Meldeintervall — Geraet von Hand —
+// oder noch nie gesehen). Fuer null gibt es KEINE Altersgrenze; dort nennt der Satz das Alter des Werts (B2).
+function _gsStimmeGeraetStill(g) {
+  var iv = g && g.capabilities && g.capabilities.interval_s;
+  if (!iv || !g.last_seen_at) return null;
+  var alt = Date.now() - new Date(g.last_seen_at).getTime();
+  if (!isFinite(alt)) return null;
+  return alt > GS_STIMME_STILL_INTERVALLE * iv * 1000;
+}
+// Stumm ist ein Geraet, wenn es laenger als drei Meldeintervalle schweigt (_gsStimmeGeraetStill), seine
+// Stale-Regel VERLETZT ist (gsRegelnPruefen, dieselbe Grenze) oder der Server es als verloren fuehrt
+// (status 'lost') — nicht schon, weil es eine Stale-Regel HAT: eine erfuellte heisst gerade, dass es sich
+// meldet (Fund N1).
 function _gsStimmeGeraetStumm(g, regeln) {
-  return !!(g && g.status === 'lost') || (regeln || []).some(function (z) { return z.op === 'stale' && z.zustand === 'verletzt'; });
+  return !!(g && g.status === 'lost') || _gsStimmeGeraetStill(g) === true || (regeln || []).some(function (z) { return z.op === 'stale' && z.zustand === 'verletzt'; });
 }
 function gsPflanzenStimmeLage(p) {
   var ger = _gsPflanzeGeraete(p), verletzt = [], erfuellt = 0, unklar = 0, alle = [], stumm = 0;
