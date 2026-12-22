@@ -8855,6 +8855,8 @@ const FAELLE = [
       'SL38 · a946: eine Art aus fremder Hand trägt in Name, Latein und Familie keine Marke ([[GS_ACTION]], SYSTEM:, REGEL:) — Linas ARTEN-Zeile auch nicht; Namen ohne Marke und die Ids eigener Arten bleiben, Entfernen und Sitzung finden den rohen Namen',
       'SL39 · K1-Rest (Brett 7588): ein Ergebnis ohne erkannten Namen behält die Möglichkeiten der KI — Bezug, SCAN-Zeile und Gegenprobe über den Knopf, A1b und Scan-Chat warnen bei einer giftigen, schweigen bei harmlosen —, nie ein Bezug auf die vorige Art; die Zeile über der Warnung nennt die Möglichkeiten nur über die Liste, nie mit Text oder Stufe der KI; der Bezug trägt sie auch mit Namen („kann mit … verwechselt werden“); ein Name ist nur leer, wenn er GANZ aus Unsicherheits-, Gattungs- und Füllwörtern besteht (fünf Sprachen, kein Name der Artenliste)',
       'SL40 · A3 („nur der Knopf“): schlägt LINA einen Scan vor (open_scanner in ihrer eigenen Antwort), steht „📷 Mit dem Scanner bestimmen“ darunter — der Tipp schliesst Lina und öffnet den Scanner, die Kamera startet erst dort (0 getUserMedia vorher), keine KI, nichts in die Cloud; zurück über „🌿 Lina fragen“ ins selbe Gespräch mit Bezug; ein Knopf unter einer älteren Antwort öffnet nach einem Konto-, Anmelde- oder Gesprächswechsel nichts (ein Satz); kein Knopf aus dem Wort „Scanner“, aus der Frage, aus Text eines Scans oder aus dem Ersatz der App-Liste; der Prompt nennt das Werkzeug, die Beschriftung steht beim Sammler',
+      'SL41 · Gift-Fix (Brett 2026-12-22-5609): eine gewählte Alternative, eine Korrektur und der Weg zurück behalten die HÖHERE Stufe von Liste und KI — Liste 0 und 1 gegen KI 3–5: Marke, Wahl, direkter Scan, Korrektur und Verlauf zeigen dieselbe Stufe, „stimmt … überein“ nur bei gleicher Stufe, nie „Essbar Ja“ neben einem „giftig“ der KI; ein ungeprüfter Eintrag bleibt Untergrenze',
+      'SL42 · Direkter Scan (Brett 2026-12-22-fcff957a): nennt die KI eine Stufe ab 1 oder „giftig“ UND „essbar“, steht kein „Essbar Ja“ neben ihrer höheren Stufe, sondern „Giftig n/5“ — wie bei der Wahl; Scan-Chat und Lina geben die Warnung der KI weiter, ohne ein „nicht essbar“, das sie nicht sagte; gleiche Stufe und Liste höher behalten „Essbar Ja“; dasselbe ohne Eintrag der Liste (Brett 53ff7620: KI 1/3/4 → „Giftig n/5“, KI 0 → „Essbar · nicht geprüft“ bleibt)',
     ];
     let p5 = null;
     try {
@@ -11247,6 +11249,242 @@ const FAELLE = [
           try { switchTab('home'); } catch (_) {}
         }
         return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Knopf nur aus Linas Antwort · Tipp: Lina zu, Scanner auf, Kamera erst dort (0 vorher), 0 KI · Rückweg ins selbe Gespräch mit Bezug · Konto- und Gesprächswechsel öffnen nichts (Satz) · Wort „Scanner“, Marke in Scan, Frage und Ersatz: kein Knopf · Prompt und Sammler' };
+      }));
+
+      // SL41 · Gift-Fix (Brett 2026-12-22-5609, v33.115): eine GEWÄHLTE Art behält die höhere Stufe — die der Liste oder die der KI —
+      // wie ein direkter Scan. Vorher setzte _gsScanNeueArt die Stufe der Liste ein: Bärlauch (Liste 0) mit KI 4 hiess nach der Wahl
+      // „✅ Ungiftig · Essbar Ja · stimmt überein“. Gemessen wird das DOM: Marke, Wahl, direkter Scan, Korrektur, Weg zurück, Verlauf.
+      fallA(namenSL[40], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const el = () => document.getElementById('scan-result');
+        const plak = () => { const b = el() && el().querySelector('.scan-tox-badge'); return b ? b.textContent.replace(/\s+/g, ' ').trim().replace(/^\S+ /, '') : '—'; };
+        const text = () => (el().textContent || '').replace(/\s+/g, ' ');
+        const chip = () => { const g = el().querySelector('div[style*="grid-template-columns:repeat(2,1fr)"]'); return g && g.firstElementChild ? g.firstElementChild.textContent.replace(/\s+/g, ' ').trim() : '—'; };
+        const essbarJa = () => /Essbar\s*Ja/.test(chip());
+        const hist = () => JSON.parse(localStorage.getItem('gs_scan_history') || '[]');
+        // die Plaketten im Verlauf (openScanHistoryDetail): der Kasten der Giftigkeit und der der Essbarkeit
+        const verlauf = () => {
+          try { const alt = document.getElementById('scan-detail-modal'); if (alt) alt.remove(); } catch (_) {}
+          openScanHistoryDetail(0);
+          const m = document.getElementById('scan-detail-modal');
+          const t = m ? Array.from(m.querySelectorAll('div')).filter(d => { const s = d.getAttribute('style') || ''; return /display:inline-block/.test(s) && /bg-(danger|success)-soft/.test(s); }).map(d => d.textContent.trim()) : null;
+          try { if (m) m.remove(); } catch (_) {}
+          return t ? t.join(' / ') : '(öffnet nicht)';
+        };
+        const neu = () => { sl.zu(); localStorage.setItem('gs_scan_history', '[]'); window._gsLastScanIdInfo = null; };
+        const zeig = (r) => { neu(); showScanResult(sl.kopie(r)); };
+        const wahl = (name) => { const k = Object.keys(window._gsAltCandidates || {}).find(k => window._gsAltCandidates[k].name === name); if (!k) return false; gsPickAlternative(k); return true; };
+        const marke = (name) => { const c = Array.from(el().querySelectorAll('.sr2-alt-card')).find(c => c.textContent.indexOf(name) >= 0); const m = c && c.querySelector('.sr2-alt-gift, .sr2-alt-ok'); return m ? m.textContent.trim() : ''; };
+        const HZ = (alt, t) => ({ name: 'Herbstzeitlose', latin: 'Colchicum autumnale', category: 'wildpflanze', confidence: 70, toxicity: t == null ? 5 : t, edible: false, description: 'x', alternatives: alt ? [alt] : [] });
+        const HOEHER = (k, l) => 'Die Bestimmung stuft die Art giftiger ein (' + k + ' von 5) als unsere Artenliste (' + l + ' von 5). Es gilt die vorsichtigere Angabe.';
+        const LISTE_HOEHER = (n, l, k) => 'Unsere Artenliste stuft ' + n + ' als giftiger ein (' + l + ' von 5) als die Bestimmung (' + k + '). Es gilt die vorsichtigere Angabe.';
+        const GLEICH = (l) => 'Giftigkeit stimmt mit unserer Artenliste überein (' + l + ' von 5).';
+        const OHNE = (l) => 'Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste (' + l + ' von 5).';
+        const KI_GIFTIG_0 = 'Die Bestimmung nennt die Art giftig, unsere Artenliste führt sie als ungiftig (0 von 5). Es gilt die vorsichtigere Angabe.';
+        const MARKE = (n) => n >= 5 ? '☠️ tödlich' : n >= 4 ? '☠️ stark giftig' : '⚠️ giftig';
+        const VERL = (n) => n >= 3 ? '☠️ Stark giftig' : n === 2 ? '⚠️ Giftig' : '🟡 Leicht giftig';
+        const altKS = window._gsKorrekturSenden, altPM = window.gsPromptModal;
+        let lagen = 0, wahlen = 0, korrekturen = 0, verlaeufe = 0;
+        try {
+          window._gsKorrekturSenden = async () => 'ok';
+          try { switchTab('scanner'); } catch (_) {}
+          // die Bezugsgrösse ist die LISTE (gemessen, nicht angenommen): Stufe 0 essbar, 0 nicht essbar, 1 essbar
+          const ARTEN = [['Bärlauch', 'Allium ursinum', 0, true], ['Edelweiss', 'Leontopodium alpinum', 0, false], ['Wald-Sauerklee', 'Oxalis acetosella', 1, true]];
+          for (const [name, lat, lt, ess] of ARTEN) {
+            const ze = _gsListeZumEssen({ name, latin: lat });
+            const listeEss = !!(ze && (ze.zustand === 'essbar' || ze.zustand === 'bedingt'));
+            if (!ze || !ze.art || ze.art.tox !== lt || listeEss !== ess) { f.push('Aufbau: ' + name + ' steht nicht mit Stufe ' + lt + (ess ? ', essbar' : ', nicht essbar') + ' in der Liste'); continue; }
+            for (const t of [3, 4, 5]) {
+              const wer = name + ' (Liste ' + lt + ', KI ' + t + ')', soll = toxInfo(t).label;
+              // (1) der direkte Scan — die Bezugsgrösse; zeigt er etwas anderes, misst der Fall nichts
+              zeig({ name, latin: lat, category: 'kraut', confidence: 80, toxicity: t, edible: false, description: 'x', alternatives: [] });
+              if (plak() !== soll || text().indexOf(HOEHER(t, lt)) < 0) { f.push(wer + ' Aufbau: der direkte Scan zeigt „' + plak() + '“'); continue; }
+              const hd = hist()[0], vd = verlauf();
+              if (!hd || hd.tox !== t || hd.toxic !== true) f.push(wer + ' direkt: Verlauf speichert tox ' + JSON.stringify(hd && hd.tox) + ', toxic ' + JSON.stringify(hd && hd.toxic));
+              if (vd !== VERL(t)) f.push(wer + ' direkt: Verlauf „' + vd + '“ statt „' + VERL(t) + '“'); else verlaeufe++;
+              // (2) dieselbe Angabe für eine ALTERNATIVE: die Marke im Streifen
+              zeig(HZ({ name, latin: lat, confidence: 20, toxicity: t }));
+              if (marke(name) !== MARKE(t)) f.push(wer + ': Marke „' + marke(name) + '“ statt „' + MARKE(t) + '“');
+              // (3) die Alternative WÄHLEN: dieselbe Plakette wie der direkte Scan, der Satz nennt den Widerspruch, kein „Essbar Ja“
+              if (!wahl(name)) { f.push(wer + ': keine Alternative zum Wählen'); continue; }
+              const tw = text();
+              if (plak() !== soll) f.push(wer + ' gewählt: Plakette „' + plak() + '“ statt „' + soll + '“');
+              if (tw.indexOf(HOEHER(t, lt)) < 0 || tw.indexOf('stimmt mit unserer Artenliste überein') >= 0) f.push(wer + ' gewählt: die Prüfung sagt nicht, dass die KI höher einstuft');
+              if (essbarJa()) f.push(wer + ' gewählt: „Essbar Ja“ neben „' + plak() + '“');
+              const hw = hist()[0];
+              if (!hw || hw.name !== name || hw.tox !== t || hw.toxic !== true || hw.edible !== false) f.push(wer + ' gewählt: Verlauf ' + JSON.stringify(hw && { name: hw.name, tox: hw.tox, toxic: hw.toxic, edible: hw.edible }));
+              const vw = verlauf();
+              if (vw !== VERL(t)) f.push(wer + ' gewählt: Verlauf „' + vw + '“ statt „' + VERL(t) + '“'); else verlaeufe++;
+              wahlen++;
+              // (4) zurück zur ersten Antwort (KI 5 = Liste 5): „stimmt … überein“ ist hier richtig
+              if (!wahl('Herbstzeitlose')) f.push(wer + ': kein Weg zurück');
+              else if (plak() !== toxInfo(5).label || text().indexOf(GLEICH(5)) < 0) f.push(wer + ' zurück: Plakette „' + plak() + '“, ohne „' + GLEICH(5) + '“');
+              // (5) eine KORREKTUR auf den Namen der Alternative: dieselbe Regel
+              zeig(HZ({ name, latin: lat, confidence: 20, toxicity: t }));
+              gsReportScanMistake();
+              const fx = document.getElementById('scan-fix-name');
+              if (!fx) f.push(wer + ' Aufbau: das Korrekturfeld fehlt');
+              else {
+                fx.value = name;
+                await gsSubmitScanMistake();
+                if (plak() !== soll || text().indexOf(HOEHER(t, lt)) < 0 || essbarJa()) f.push(wer + ' korrigiert: Plakette „' + plak() + '“' + (essbarJa() ? ', „Essbar Ja“' : '') + (text().indexOf(HOEHER(t, lt)) < 0 ? ', ohne den Satz der Prüfung' : ''));
+                else korrekturen++;
+              }
+              try { closeModal('detail-modal'); } catch (_) {}
+              lagen++;
+            }
+          }
+          // (6) „giftig“ der KI ohne Stufe über Liste 0 — gewählt wie auf dem direkten Scan; der Verlauf speichert die höhere Stufe (die
+          // der Liste, 0) und das „giftig“ der KI als eigenes Merkmal
+          zeig(HZ({ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 20, toxic: true }));
+          if (!wahl('Bärlauch')) f.push('(6) keine Alternative');
+          else {
+            if (plak() !== 'Giftig laut KI' || text().indexOf(KI_GIFTIG_0) < 0 || essbarJa()) f.push('(6) „giftig“ der KI ohne Stufe gewählt: Plakette „' + plak() + '“' + (essbarJa() ? ', „Essbar Ja“' : '') + (text().indexOf(KI_GIFTIG_0) < 0 ? ', ohne den Satz der Prüfung' : ''));
+            const h6 = hist()[0], v6 = verlauf();
+            if (!h6 || h6.tox !== 0 || h6.toxic !== true) f.push('(6) Verlauf speichert tox ' + JSON.stringify(h6 && h6.tox) + ', toxic ' + JSON.stringify(h6 && h6.toxic));
+            if (v6 !== '⚠️ Giftig laut KI') f.push('(6) Verlauf „' + v6 + '“ statt „⚠️ Giftig laut KI“');
+          }
+          // (7) eine Stufe 1 der KI über Liste 0: „Leicht giftig“, kein „Essbar Ja“
+          zeig(HZ({ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 20, toxicity: 1 }));
+          if (!wahl('Bärlauch')) f.push('(7) keine Alternative');
+          else if (plak() !== toxInfo(1).label || text().indexOf(HOEHER(1, 0)) < 0 || essbarJa() || verlauf() !== VERL(1)) f.push('(7) KI 1 über Liste 0 gewählt: Plakette „' + plak() + '“, Chip „' + chip() + '“, Verlauf „' + verlauf() + '“');
+          // (8) die Gegenrichtung — kein falscher Alarm: gleiche Stufe → „stimmt … überein“ und die Essbarkeit der Liste
+          for (const [name, lat, t, v] of [['Bärlauch', 'Allium ursinum', 0, '🥗 Essbar'], ['Wald-Sauerklee', 'Oxalis acetosella', 1, '🟡 Leicht giftig / 🥗 Essbar']]) {
+            zeig(HZ({ name, latin: lat, confidence: 20, toxicity: t }));
+            if (!wahl(name)) { f.push('(8) ' + name + ': keine Alternative'); continue; }
+            if (plak() !== toxInfo(t).label || text().indexOf(GLEICH(t)) < 0 || !essbarJa() || verlauf() !== v) f.push('(8) ' + name + ' KI ' + t + ' = Liste gewählt: Plakette „' + plak() + '“, Chip „' + chip() + '“, Verlauf „' + verlauf() + '“');
+          }
+          // (9) die Liste höher als die KI, gewählt: es gilt die Liste, der Satz sagt es, die Essbarkeit der Liste bleibt
+          zeig(HZ({ name: 'Wald-Sauerklee', latin: 'Oxalis acetosella', confidence: 20, toxicity: 0 }));
+          if (!wahl('Wald-Sauerklee')) f.push('(9) keine Alternative');
+          else if (plak() !== toxInfo(1).label || text().indexOf(LISTE_HOEHER('Wald-Sauerklee', 1, 0)) < 0 || text().indexOf(GLEICH(1)) >= 0 || !essbarJa()) f.push('(9) Liste 1 über KI 0 gewählt: Plakette „' + plak() + '“, Chip „' + chip() + '“');
+          // (10) ohne Stufe der KI: es gilt die Liste — und der Satz sagt, dass die KI keine nannte, nie „stimmt … überein“
+          zeig(HZ({ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 20 }));
+          if (!wahl('Bärlauch')) f.push('(10) keine Alternative');
+          else if (plak() !== toxInfo(0).label || text().indexOf(OHNE(0)) < 0 || text().indexOf(GLEICH(0)) >= 0 || !essbarJa()) f.push('(10) ohne Stufe der KI gewählt: Plakette „' + plak() + '“, Chip „' + chip() + '“');
+          // (11) zurück zur ersten Antwort, als die Liste HÖHER lag (Herbstzeitlose 5, KI 1): der Satz nennt den Widerspruch wieder
+          zeig(HZ({ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 20 }, 1));
+          if (text().indexOf(LISTE_HOEHER('Herbstzeitlose', 5, 1)) < 0) f.push('(11) Aufbau: der direkte Scan nennt den Widerspruch nicht');
+          else if (!wahl('Bärlauch') || !wahl('Herbstzeitlose')) f.push('(11) kein Weg hin und zurück');
+          else if (plak() !== toxInfo(5).label || text().indexOf(LISTE_HOEHER('Herbstzeitlose', 5, 1)) < 0 || text().indexOf(GLEICH(5)) >= 0) f.push('(11) zurück: Plakette „' + plak() + '“, ' + (text().indexOf(GLEICH(5)) >= 0 ? '„stimmt … überein (5 von 5)“' : 'ohne den Satz der Prüfung'));
+          // (12) zurück zur ersten Antwort, als die KI HÖHER lag (Bärlauch, KI 4)
+          zeig({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'kraut', confidence: 80, toxicity: 4, edible: false, description: 'x', alternatives: [{ name: 'Zzz Zweitkraut', latin: 'Zzzus secundus', confidence: 10 }] });
+          if (!wahl('Zzz Zweitkraut') || !wahl('Bärlauch')) f.push('(12) kein Weg hin und zurück');
+          else if (plak() !== toxInfo(4).label || text().indexOf(HOEHER(4, 0)) < 0 || essbarJa() || verlauf() !== VERL(4)) f.push('(12) zurück: Plakette „' + plak() + '“, Chip „' + chip() + '“, Verlauf „' + verlauf() + '“');
+          // (13) der dritte Aufrufer: die Korrektur IM VERLAUF — die korrigierte Art zeigt die Stufe der Liste
+          window.gsPromptModal = async () => 'Herbstzeitlose';
+          zeig({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'kraut', confidence: 80, toxicity: 0, edible: true, description: 'x', alternatives: [] });
+          await gsScanHistoryReportWrong(0);
+          try { closeModal('detail-modal'); } catch (_) {}
+          const h13 = hist()[0];
+          if (!h13 || h13.name !== 'Herbstzeitlose' || h13.edible !== false || verlauf() !== VERL(5)) f.push('(13) Verlaufskorrektur auf Herbstzeitlose: ' + JSON.stringify(h13 && { name: h13.name, tox: h13.tox, edible: h13.edible }) + ', Verlauf „' + verlauf() + '“');
+          // (14) ein UNGEPRÜFTER Eintrag: das Prüfwerk nimmt ihn nicht als Beleg — seine Stufe bleibt die Untergrenze, wie vor dem Fix
+          const ung = { id: 'UNG_giftfix', name: 'Zzz Rumpfkraut', lat: 'Zzzus rumpus', cat: 'wildpflanze', edible: false, toxic: true, tox: 4, _unverified: true };
+          DB.push(ung);
+          try {
+            try { _gsSearchIdx = null; } catch (_) {}
+            const tr = gsMatchScanToDb('Zzz Rumpfkraut', 'Zzzus rumpus');
+            if (!tr || tr.id !== 'UNG_giftfix') f.push('(14) Aufbau: der ungeprüfte Eintrag wird nicht gefunden');
+            else {
+              zeig(HZ({ name: 'Zzz Rumpfkraut', latin: 'Zzzus rumpus', confidence: 20, toxicity: 0 }));
+              if (!wahl('Zzz Rumpfkraut')) f.push('(14) keine Alternative');
+              else if (plak() !== toxInfo(4).label) f.push('(14) ungeprüfter Eintrag (4) mit KI 0 gewählt: Plakette „' + plak() + '“ statt „' + toxInfo(4).label + '“');
+            }
+          } finally { const ix = DB.indexOf(ung); if (ix >= 0) DB.splice(ix, 1); try { _gsSearchIdx = null; } catch (_) {} }
+        } catch (e) { f.push('Ausnahme: ' + (e && e.message)); }
+        finally { window._gsKorrekturSenden = altKS; window.gsPromptModal = altPM; try { closeModal('detail-modal'); } catch (_) {} neu(); }
+        return f.length ? { ok: false, warum: f.slice(0, 12).join(' · ') + (f.length > 12 ? ' · (+' + (f.length - 12) + ' weitere)' : '') }
+          : { ok: true, info: lagen + ' Lagen (Liste 0/0/1 gegen KI 3–5): direkter Scan, Marke, Wahl, Weg zurück und Korrektur zeigen die höhere Stufe, der Satz nennt den Widerspruch, kein „Essbar Ja“ · Verlauf ' + verlaeufe + '× · dazu „giftig“ ohne Stufe, KI 1, gleiche Stufe, Liste höher, ohne Stufe, zweimal zurück, Verlaufskorrektur, ungeprüfter Eintrag' };
+      }));
+
+      // SL42 · Brett 2026-12-22-fcff957a (v33.115): ein DIREKTER Scan, dessen KI eine Stufe ab 1 (oder „giftig“) UND „essbar“
+      // nennt, zeigt kein „✅ Essbar Ja“ neben ihrer höheren Stufe — dieselbe Regel wie bei der Wahl (_gsScanNeueArt). Die Essbarkeit
+      // bleibt offen: Scan-Chat und Lina lesen kein „nicht essbar“ der KI, das sie nicht gesagt hat. Gemessen: Karte, Scan-Chat, Lina.
+      fallA(namenSL[41], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const el = () => document.getElementById('scan-result');
+        const plak = () => { const b = el() && el().querySelector('.scan-tox-badge'); return b ? b.textContent.replace(/\s+/g, ' ').trim().replace(/^\S+ /, '') : '—'; };
+        const text = () => (el().textContent || '').replace(/\s+/g, ' ');
+        const chip = () => { const g = el().querySelector('div[style*="grid-template-columns:repeat(2,1fr)"]'); return g && g.firstElementChild ? g.firstElementChild.textContent.replace(/\s+/g, ' ').trim() : '—'; };
+        const essbarJa = () => /Essbar\s*Ja/.test(chip());
+        const zeig = (r) => { sl.zu(); localStorage.setItem('gs_scan_history', '[]'); window._gsLastScanIdInfo = null; showScanResult(sl.kopie(r)); };
+        const letzt = () => (typeof _lastScanResult !== 'undefined' && _lastScanResult) || window._lastScanResult || null;
+        const wahl = (name) => { const k = Object.keys(window._gsAltCandidates || {}).find(k => window._gsAltCandidates[k].name === name); if (!k) return false; gsPickAlternative(k); return true; };
+        const HOEHER = (k, l) => 'Die Bestimmung stuft die Art giftiger ein (' + k + ' von 5) als unsere Artenliste (' + l + ' von 5). Es gilt die vorsichtigere Angabe.';
+        const KI_GIFTIG_0 = 'Die Bestimmung nennt die Art giftig, unsere Artenliste führt sie als ungiftig (0 von 5). Es gilt die vorsichtigere Angabe.';
+        // was die KI sagt — so, wie Scan-Chat und Lina es weitergeben: die Warnung der KI, nie ein „nicht essbar“, das sie nicht sagte
+        const kiTeil = (soll) => {
+          const r = letzt(), chat = _gsScanChatGift(r), lina = _gsScanLinaZeile(r), fehl = [];
+          if (chat.indexOf('nicht zusagen') < 0 || chat.indexOf('KI-Scan: ' + soll + ')') < 0) fehl.push('Scan-Chat „' + chat + '“');
+          if (lina.indexOf('Warnung laut KI (nicht geprüft): ' + soll.replace(/^Giftstufe (\d)\/5$/, 'Giftstufe $1 von 5') + '.') < 0) fehl.push('Lina „' + lina + '“');
+          return fehl;
+        };
+        let lagen = 0;
+        try {
+          try { switchTab('scanner'); } catch (_) {}
+          // die Bezugsgrösse ist die LISTE (gemessen, nicht angenommen): Bärlauch Stufe 0, Wald-Sauerklee Stufe 1, beide essbar
+          const ARTEN = [['Bärlauch', 'Allium ursinum', 0], ['Wald-Sauerklee', 'Oxalis acetosella', 1]];
+          for (const [name, lat, lt] of ARTEN) {
+            const ze = _gsListeZumEssen({ name, latin: lat });
+            if (!ze || !ze.art || ze.art.tox !== lt || !(ze.zustand === 'essbar' || ze.zustand === 'bedingt')) { f.push('Aufbau: ' + name + ' steht nicht mit Stufe ' + lt + ', essbar in der Liste'); continue; }
+            // (1) der direkte Scan mit einer HÖHEREN Stufe der KI und „essbar“: deren Stufe, der Satz, kein „Essbar Ja“, sondern „Giftig n/5“
+            for (const t of (lt === 0 ? [1, 3, 4] : [3, 4])) {
+              lagen++;
+              const wer = name + ' (Liste ' + lt + ', KI ' + t + ', „essbar“)';
+              zeig({ name, latin: lat, category: 'kraut', confidence: 80, toxicity: t, edible: true, description: 'x', alternatives: [] });
+              if (plak() !== toxInfo(t).label || text().indexOf(HOEHER(t, lt)) < 0) f.push(wer + ': Plakette „' + plak() + '“' + (text().indexOf(HOEHER(t, lt)) < 0 ? ', ohne den Satz' : ''));
+              else if (essbarJa() || !new RegExp('Giftig\\s*' + t + '/5').test(chip())) f.push(wer + ': Chip „' + chip() + '“ neben „' + plak() + '“');
+              else { const k = kiTeil('Giftstufe ' + t + '/5'); if (k.length) f.push(wer + ': ' + k.join(', ')); }
+            }
+            // (2) die Gegenrichtung — kein falscher Alarm: gleiche Stufe, und die Liste höher als die KI, behalten „Essbar Ja“
+            for (const t of (lt === 0 ? [0] : [1, 0])) {
+              lagen++;
+              zeig({ name, latin: lat, category: 'kraut', confidence: 80, toxicity: t, edible: true, description: 'x', alternatives: [] });
+              if (!essbarJa()) f.push('(2) ' + name + ' (Liste ' + lt + ', KI ' + t + ', „essbar“): Chip „' + chip() + '“ statt „Essbar Ja“');
+            }
+          }
+          // (3) „giftig“ der KI ohne Stufe über einer Liste 0: „Giftig laut KI“, der Satz, kein „Essbar Ja“
+          lagen++;
+          zeig({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'kraut', confidence: 80, toxic: true, edible: true, description: 'x', alternatives: [] });
+          if (plak() !== 'Giftig laut KI' || text().indexOf(KI_GIFTIG_0) < 0 || essbarJa()) f.push('(3) „giftig“ der KI ohne Stufe: Plakette „' + plak() + '“, Chip „' + chip() + '“' + (text().indexOf(KI_GIFTIG_0) < 0 ? ', ohne den Satz' : ''));
+          else { const k = kiTeil('giftig'); if (k.length) f.push('(3) ' + k.join(', ')); }
+          // (4) der Weg zurück zur ersten Antwort trägt dasselbe: kein „Essbar Ja“ neben der Stufe der KI
+          lagen++;
+          zeig({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'kraut', confidence: 80, toxicity: 4, edible: true, description: 'x', alternatives: [{ name: 'Zzz Zweitkraut', latin: 'Zzzus secundus', confidence: 10 }] });
+          if (!wahl('Zzz Zweitkraut') || !wahl('Bärlauch')) f.push('(4) kein Weg hin und zurück');
+          else if (plak() !== toxInfo(4).label || essbarJa()) f.push('(4) zurück: Plakette „' + plak() + '“, Chip „' + chip() + '“');
+          else { const k = kiTeil('Giftstufe 4/5'); if (k.length) f.push('(4) zurück: ' + k.join(', ')); }
+          // (5) eine GEWÄHLTE Möglichkeit (Bärlauch, KI 4): dieselbe Regel, auch beim Weitergeben — kein „nicht essbar“ der KI
+          lagen++;
+          zeig({ name: 'Herbstzeitlose', latin: 'Colchicum autumnale', category: 'wildpflanze', confidence: 70, toxicity: 5, edible: false, description: 'x', alternatives: [{ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 20, toxicity: 4 }] });
+          if (!wahl('Bärlauch')) f.push('(5) keine Alternative');
+          else if (plak() !== toxInfo(4).label || essbarJa()) f.push('(5) gewählt: Plakette „' + plak() + '“, Chip „' + chip() + '“');
+          else { const k = kiTeil('Giftstufe 4/5'); if (k.length) f.push('(5) gewählt: ' + k.join(', ')); }
+          // (6) Brett 53ff7620: eine Art OHNE Eintrag der Liste, KI 1/3/4 und „essbar“ — kein „Essbar“-Chip, „Giftig n/5“ bleibt;
+          // Scan-Chat und Lina geben die Stufe der KI weiter, ohne ein „Essbar: nein“ der KI
+          const FREI = { name: 'Zzz Fantasiekraut', latin: 'Zzzus fantasius' };
+          if (_gsListeZumEssen(FREI) && _gsListeZumEssen(FREI).art) f.push('(6) Aufbau: ' + FREI.name + ' steht in der Liste');
+          for (const t of [1, 3, 4]) {
+            lagen++;
+            zeig({ name: FREI.name, latin: FREI.latin, category: 'kraut', confidence: 80, toxicity: t, edible: true, description: 'x', alternatives: [] });
+            const r = letzt(), chat = _gsScanChatGift(r), lina = _gsScanLinaZeile(r);
+            if (plak() !== toxInfo(t).label) f.push('(6) ohne Eintrag, KI ' + t + ': Plakette „' + plak() + '“');
+            else if (/Essbar/.test(chip()) || !new RegExp('Giftig\\s*' + t + '/5').test(chip())) f.push('(6) ohne Eintrag, KI ' + t + ' und „essbar“: Chip „' + chip() + '“ neben „' + plak() + '“');
+            else if (chat.indexOf('Essbar: nein') >= 0 || lina.indexOf('Warnung laut KI (nicht geprüft): Giftstufe ' + t + ' von 5.') < 0) f.push('(6) ohne Eintrag, KI ' + t + ': Scan-Chat „' + chat + '“, Lina „' + lina.slice(0, 160) + '“');
+          }
+          // (7) die Gegenrichtung ohne Eintrag: KI 0 und „essbar“ — der Chip bleibt „❔ Essbar · nicht geprüft“
+          lagen++;
+          zeig({ name: FREI.name, latin: FREI.latin, category: 'kraut', confidence: 80, toxicity: 0, edible: true, description: 'x', alternatives: [] });
+          if (!/Essbar\s*nicht geprüft/.test(chip())) f.push('(7) ohne Eintrag, KI 0 und „essbar“: Chip „' + chip() + '“ statt „Essbar · nicht geprüft“');
+          // (8) eine GEWÄHLTE Möglichkeit ohne Eintrag (KI 4 und „essbar“): sie kommt durch dieselbe Regel in S2
+          lagen++;
+          zeig({ name: 'Herbstzeitlose', latin: 'Colchicum autumnale', category: 'wildpflanze', confidence: 70, toxicity: 5, edible: false, description: 'x', alternatives: [{ name: FREI.name, latin: FREI.latin, confidence: 20, toxicity: 4, edible: true }] });
+          if (!wahl(FREI.name)) f.push('(8) keine Alternative');
+          else if (plak() !== toxInfo(4).label || /Essbar/.test(chip())) f.push('(8) ohne Eintrag gewählt: Plakette „' + plak() + '“, Chip „' + chip() + '“');
+        } catch (e) { f.push('Ausnahme: ' + (e && e.message)); }
+        finally { try { sl.zu(); localStorage.setItem('gs_scan_history', '[]'); } catch (_) {} }
+        return f.length ? { ok: false, warum: f.slice(0, 12).join(' · ') + (f.length > 12 ? ' · (+' + (f.length - 12) + ' weitere)' : '') }
+          : { ok: true, info: lagen + ' Lagen (Bärlauch 0 gegen KI 1/3/4, Wald-Sauerklee 1 gegen KI 3/4, „giftig“ ohne Stufe, Weg zurück, Wahl, ohne Eintrag KI 0/1/3/4, gewählt ohne Eintrag): kein „Essbar Ja“ neben der höheren Stufe der KI, sondern „Giftig n/5“ — mit und ohne Eintrag der Liste (53ff7620: KI 1/3/4, auch gewählt); Scan-Chat und Lina geben die Warnung der KI weiter, ohne ein „nicht essbar“, das sie nicht sagte; gleiche Stufe und Liste höher behalten „Essbar Ja“, ohne Eintrag mit KI 0 bleibt „Essbar · nicht geprüft“' };
       }));
 
       // aufräumen: der Verlauf und die Ergebnisse dieser Seite gehören keinem anderen Fall

@@ -30,6 +30,64 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.99', date: '08.12.2026',
+      headline: 'Arten aus deinen Scans bleiben in der Artenliste — mit dem Vermerk „nicht geprüft“',
+      summary: 'Hauptfunktionen S2. Eine Art, die der Scanner gespeichert hat (sicher erkannt oder als Steckbrief der KI), stand bisher nur bis zum Neuladen in der Artenliste. Jetzt lädt die App sie bei jedem Start wieder, und die Suche findet sie über den deutschen und den lateinischen Namen. Überall steht „❔ nicht geprüft“ statt einer Giftstufe: nie „ungiftig“, nie „essbar“; eine Warnung der KI bleibt sichtbar. Die Arten gehören dem Konto, das sie gescannt hat, und stehen nach dem Abmelden nicht mehr in der Liste. Quiz und Üben fragen nur nach Arten der Artenliste mit einer Giftstufe, und der Scanner zählt eine eigene Art nicht als Eintrag der Liste.',
+      user_summary: 'Arten aus deinen Scans findest du in der Suche wieder — mit dem Vermerk „nicht geprüft“.',
+      user_items: [
+        {emoji:'🔎', bold:'Wieder auffindbar:', text:' Arten, die der Scanner gespeichert hat, stehen auch nach dem Neuladen in der Artenliste. Die Suche findet sie über den deutschen und den lateinischen Namen.'},
+        {emoji:'❔', bold:'Nicht geprüft:', text:' sie tragen diesen Vermerk statt einer Giftstufe und erscheinen nie als „ungiftig“ oder „essbar“. Warnt die KI, bleibt die Warnung stehen.'},
+        {emoji:'🔒', bold:'Nur deine:', text:' die Arten gehören deinem Konto. Nach dem Abmelden stehen sie nicht mehr in der Liste.'},
+        {emoji:'🧩', bold:'Quiz ohne Raten:', text:' deine gescannten Arten kommen im Quiz nicht vor. Gefragt wird nur nach Arten der Artenliste mit einer Giftstufe.'},
+      ]
+  },
+  {
+    v: 'v33.98', date: '08.12.2026',
+      headline: '23 neue Ziergehölze, Hecken und Kletterpflanzen — und die Jungfernrebe heisst jetzt richtig',
+      summary: 'Arten-Daten 5. 23 gekaufte Gehölze sind neu in der Artenliste (jetzt 3\u2019331 Arten in 4\u2019532 Einträgen): Hortensien, Schneebälle, Magnolie, Zaubernuss, Feuerdorn, Kamelie und weitere. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; wo der Wirkstoff bei der Art nicht belegt ist, steht das dabei. Die Fünffingerige Jungfernrebe stand bisher als „Weinstock“ (Vitis quinquefolia) ohne Warnung in der Liste; sie heisst jetzt richtig und gilt als giftig (Beeren). Die Fächer-Zwergmispel ist in der Schweiz als invasiv eingestuft: nicht mehr pflanzen. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
+      user_summary: '23 neue Gehölze in der Artenliste; die Jungfernrebe heisst richtig und warnt vor ihren Beeren.',
+      user_items: [
+        {emoji:'🌳', bold:'23 neue Gehölze:', text:' Hortensien, Schneebälle, Zaubernuss, Feuerdorn, Kamelie, Magnolie und mehr — du findest sie über ihren deutschen Namen und den lateinischen Namen.'},
+        {emoji:'⚠️', bold:'Jungfernrebe:', text:' stand als „Weinstock“ ohne Warnung da; sie heisst jetzt richtig und warnt vor den giftigen Beeren.'},
+        {emoji:'🚫', bold:'Fächer-Zwergmispel:', text:' in der Schweiz invasiv, nicht mehr pflanzen.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
+    v: 'v33.97', date: '02.12.2026',
+      headline: 'Lina warnt auch, wenn die Zusage im nächsten Satz steht',
+      summary: 'Lina 21. Sagt Lina in zwei Sätzen, dass du eine giftige Pflanze essen kannst — die Art im einen Satz, die Zusage im nächsten —, prüft die App das jetzt auch gegen die Artenliste, auch wenn deine Frage die Art nicht nennt: „Tollkirschen essen? Kein Problem!“ oder „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ bringen die Warnung. Eine Ablehnung, ein Pflege-Satz oder ein zweiter Satz über eine harmlose Art bleiben still. Dazu eine Nachlese zu Lina 20: Lehnt Lina nur die harmlose von zwei Pflanzen deiner Frage ab („You can’t eat Himbeere.“ auf „Tollkirsche oder Himbeere?“) oder verneint sie doppelt („Nobody can’t eat it.“), kommt die Warnung ebenfalls, auch auf Spanisch. Eine Absage wie „Genau das solltest du lassen.“ und ein Vergleich wie „Er wird oft mit dem Maiglöckchen verwechselt.“ bringen keine falsche Warnung; eine sehr lange Antwort hält die App nicht mehr fest, und eine Pflanzen-Angabe der KI zählt nie.',
+      user_summary: 'Linas Gift-Warnung liest jetzt auch über die Satzgrenze.',
+      user_items: [
+        {emoji:'⚠️', bold:'Zusage im nächsten Satz:', text:' „Tollkirschen essen? Kein Problem!“ oder „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ bringen jetzt die Warnung.'},
+        {emoji:'✅', bold:'Still bleibt:', text:' eine Ablehnung, auch „Genau das solltest du lassen.“, ein Pflege-Satz wie „Sie kannst du bedenkenlos umtopfen.“, ein Vergleich („… wird oft mit dem Maiglöckchen verwechselt.“) oder ein zweiter Satz, der eine harmlose Art nennt.'},
+        {emoji:'🛡️', bold:'Genauer bei Ablehnungen:', text:' Lehnt Lina nur die harmlose von zwei Pflanzen ab („You can’t eat Himbeere.“ auf „Tollkirsche oder Himbeere?“, auch auf Spanisch) oder verneint sie doppelt („Nobody can’t eat it.“), kommt die Warnung jetzt auch.'},
+        {emoji:'⚡', bold:'Auch bei langen Antworten:', text:' die Prüfung über die Satzgrenze hält die App nicht mehr auf.'},
+      ]
+  },
+  {
+    v: 'v33.96', date: '02.12.2026',
+      headline: 'Vorsichtigere Giftangaben bei Yucca, Aloe, Geranien, Begonien und mehr — und „Wandelröschen“ meint jetzt die Lantana',
+      summary: 'Arten-Daten, Bestandsangleichung. 14 bestehende Einträge stehen jetzt auf einer höheren Giftstufe, weil dieselbe oder eine verwandte Pflanze an anderer Stelle schon höher stand oder weil die Art für Katzen und Hunde als giftig gilt: Yucca, Aloe vera, Tradescantia, Geranien (Pelargonium), Tagetes, Knollenbegonien und Chrysantheme. Nichts wurde gesenkt. Der Name „Wandelröschen“ führte bisher zur Bougainvillea (tox 1) statt zur Lantana (tox 3, stark giftig): die Bougainvillea heisst jetzt „Drillingsblume“, die Lantana „Wandelröschen Lantana“. Bei den vier Zweizahn-Einträgen stand die falsche Pflanzenfamilie. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
+      user_summary: 'Vorsichtigere Giftangaben für 14 Einträge; „Wandelröschen“ führt jetzt zur giftigen Lantana.',
+      user_items: [
+        {emoji:'🐈', bold:'Vorsichtiger bei Haustieren:', text:' Yucca, Aloe vera, Geranien, Tagetes, Begonien, Chrysantheme und Tradescantia stehen jetzt auf einer höheren Giftstufe.'},
+        {emoji:'⚠️', bold:'Wandelröschen:', text:' wer danach sucht, findet jetzt die stark giftige Lantana; die Bougainvillea heisst „Drillingsblume“.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
+    v: 'v33.95', date: '02.12.2026',
+      headline: '69 neue Balkon-, Kübel- und Beetpflanzen — Geranien, Stauden, Gräser und mehr',
+      summary: 'Arten-Daten 4. 69 gekaufte Pflanzen sind neu in der Artenliste (jetzt 3\u2019308 Arten in 4\u2019509 Einträgen): Balkon- und Kübelblumen, Stauden, Ziergräser und Kletterer. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; wo die Giftwirkung nicht belegt ist, steht das dabei. Das Zimbelkraut ist keine neue Art, sondern ergänzt den bestehenden Eintrag Leinkraut. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
+      user_summary: '69 neue Pflanzen für Balkon und Beet in der Artenliste, mit Giftangabe und Pflegehinweisen.',
+      user_items: [
+        {emoji:'🌸', bold:'69 neue Pflanzen:', text:' Geranien, Stiefmütterchen, Dahlien, Pfingstrosen, Funkien, Ziergräser und viele mehr — du findest sie über Name und lateinischen Namen.'},
+        {emoji:'🐈', bold:'Giftig für Haustiere:', text:' bei jeder neuen Pflanze steht, ob sie für Katzen, Hunde oder Pferde giftig ist, und womit das zusammenhängt.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
     v: 'v33.94', date: '02.12.2026',
       headline: '103 neue Zimmerpflanzen, Sukkulenten und Orchideen — dazu die Schwiegermutterzunge, die Kanonierblume und mehr',
       summary: 'Arten-Daten 2+3. 103 gekaufte Pflanzen sind neu in der Artenliste (jetzt 3\u2019239 Arten in 4\u2019440 Einträgen): Zimmerpflanzen, Sukkulenten, Kakteen, Orchideen, Fleischfresser und Farne. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; Lichtwerte fehlen bei Orchideen, Farnen und Fleischfressern, weil keine belegten Zahlen vorliegen. Zwei bestehende Einträge (Zimmer-Bambus, Begonie) stehen jetzt auf Giftstufe 2 statt 1 bzw. 0. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',

@@ -4,7 +4,7 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-09 · **Branch**: `main` · **Version**: `v33.108` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: 2026-12-22 · **Branch**: `main` · **Version**: `v33.122` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
@@ -67,6 +67,260 @@ render, wiring (Öffner 60, alle gehen auf), statik, i18n, a11y, touch, escape, 
 
 **Offen:** brett:2026-12-08-edb5, brett:2026-12-08-cdcb
 **Nicht geprüft:** ein echtes Telefon; perf, offline, sync, apk und die übrigen Teile von sicherheit nur in der CI.
+
+### 2026-12-21 v33.117 — L2: Muster — welche Pflege oft später kam als geplant, gerechnet aus dem Pflegeverlauf
+
+**Auftrag:** L2 aus Fernandos Lina-Liste („Muster erkennen – ‚Du vergisst immer zu düngen‘“). Den Plan in fünf Zeilen hat der Koordinator
+angenommen (v33.117, auf L1), mit zwei Auflagen:
+- Pflanzennamen gehen durch denselben gefalteten, gedeckelten Weg wie in den übrigen Lina-Zeilen; ein Fall prüft einen Namen mit Marke.
+- Ein fehlendes, 0 oder kaputtes Intervall heisst „nicht prüfbar“ mit Grund. Die Abstände zählen in Kalendertagen der Ortszeit, mit einem
+  Fall um Mitternacht und beim Wechsel der Sommerzeit.
+
+**Gebaut:**
+- `_gsPflegeMuster()` rechnet ohne KI. Je Pflanze und Aufgabe (beide Listen, nur aktive Aufgaben aus `TASK_DEFS`) nimmt es die abgehakten
+  Einträge aus `p.diary` (`_gsTbAbgehakt`, `action` = Aufgabe). Eine Handnotiz oder ein Eintrag von Lina zählt nicht. Jeder Tag zählt einmal
+  (`_gsDayKey`), die Abstände sind Kalendertage (`_gsDayDiff`), es zählen die letzten fünf. Zu spät ist ein Abstand über Intervall
+  + max(2 Tage, ½ Intervall); ein Muster sind mindestens drei zu späte.
+- Drei Zustände je Aufgabe. „Nicht prüfbar“ trägt einen Grund und ist nie ein Muster:
+  - ohne Intervall (`_gsPflegeIntervall`: fehlt, 0, negativ, Text, `true`, Liste, `NaN`; Ziffern aus Cloud oder Backup gelten);
+  - weniger als vier Erledigungen;
+  - Giessen draussen, weil der Regen das Giessen übernimmt und keine Spur im Verlauf hinterlässt;
+  - Giessen mit unbekanntem Standort (`gsPflanzeDraussen`).
+- `_gsPflegeMusterZeile()` baut EINE Zeile „Muster (gerechnet aus dem Pflegeverlauf): …“. Die Namen gehen über `_gsLinaKurz(name, 30)`;
+  genannt werden höchstens drei Muster, der Rest als „+N weitere“. Dazu kommen „Ohne Muster: N Aufgaben“ und die gezählten Gründe von
+  „nicht prüfbar“. Ohne eine prüfbare Aufgabe gibt es keine Zeile. Der Wortlaut ist „kam … Mal später als geplant“, nie „vergessen“.
+- Lina bekommt die Zeile nur mit Einblick (`gsLinaZahlen`). Im Rang steht sie nach den Messwerten und vor den Rezepten.
+- Der Prompt hat genau eine Zeile mehr. Sie sagt, was die Zeile heisst (ein Verschieben ist nicht erfasst) und wie Lina sie nennt:
+  freundlich, nur wenn es zur Frage passt, nie als Vorwurf, nie „vergessen“. An Warnung, Giftstufe und Essbarkeit ändert das Muster nichts.
+  Diff gegen L1: 59 → 60 Zeilen, ohne die neue Zeile byte-gleich.
+- Es gibt keinen neuen Speicher, nichts auf dem Server und keine Meldung von selbst (das ist L3).
+
+**Geprüft:**
+- Neu: `sensor_check` „Lina 23 · Muster (L2)“ (a–n). `datum_check` T9 läuft in Europe/Zurich mit der Uhr auf 01:30:
+  - 23:50 → 00:10 elf Tage später sind 11 Tage, 00:10 → 23:50 zehn Tage später sind 10;
+  - über den 29.03. sind es 11, über den 25.10. 10;
+  - ein Eintrag um 00:30 heute ist ein neuer Tag.
+- 18 Gegenproben, jede einzeln rot an ihrer Stelle:
+  - in Millisekunden → T9 (in „Lina 23“ grün, denn dort liegen alle Zeiten auf Mittag);
+  - Tag in UTC → T9 und T0;
+  - Intervall mit Rückfall → (c–f); Handnotiz zählt → (e); ohne Tages-Dublettenschutz → (c–f); Giessen draussen zählt → (c–f);
+  - `>=` statt `>` → (a/b); ohne die zwei Tage → (a/b);
+  - Name roh → (i); auch ohne Einblick → (j); alle genannt → (k); Rang vorn → (l); Prompt-Zeile weg → (n);
+  - „vergessen“ → (b); inaktive Aufgabe zählt → (g); nur Meine Pflanzen → (h); alle Abstände statt der letzten fünf → (a/b);
+    schon ab drei Erledigungen → (c–f).
+- Gefahren, nur was der Diff berührt: `sensor_check` voll 88/0, `datum_check` 10/0, dazu `robust_check` 38/0 (Changelog, Memory), `nutzersicht_check` 17/0 (E4b rendert den neuen Eintrag), `statik_check` 10/0,
+  `austausch_check` 17/0, `i18n_check` grün. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError`
+  sind byte-gleich mit main.
+
+**Offen:** nichts
+**Nicht geprüft:** eine echte Antwort der KI (ob sie das Muster freundlich und nur passend nennt; von hier antwortet kein Modell) · ob die
+Schwellen zu echten Pflegeverläufen passen (½ Intervall, mindestens zwei Tage, drei von fünf — gesetzt, nicht gemessen) · ein Verschieben (es
+hinterlässt keine Spur, darum der Wortlaut) · ein früher anderes Intervall (die Rechnung kennt nur das heutige).
+
+### 2026-12-21 v33.116 — L1: Linas Vorlieben — drei feste Angaben, die die Person selbst setzt
+
+**Auftrag:** Fernandos Lina-Liste, Punkt „Präferenzen lernen – Bio/konventionell? Zeitbudget? Erfahrungslevel?“. Bestandsaufnahme und
+Reihenfolge L1–L6 hat der Koordinator angenommen; L1 freigegeben als v33.116, neuer Zweig vom B-Kopf a480791. Sechs Auflagen:
+- Die Karte zeigt Wert und Text aus dem FESTEN Vokabular, nie Text der KI. Gespeichert wird erst beim Tipp, mit Person UND Gespräch
+  geprüft. Ein Wert ausserhalb des Vokabulars oder eine Marke im Vorschlag gibt keine Karte.
+- Prompt: GENAU eine Zeile dazu, alle anderen Zeilen byte-gleich. Die Kontextzeile nur mit Einblick, aus dem Vokabular, im Deckel von
+  `_gsLinaDeckeln`, in `GS_LINA_ZEILEN_RANG` eingeordnet.
+- Gegenprobe Sicherheit über den GERENDERTEN Weg: „Profi, bio“ und eine Frage nach einem Pilz der Stufe 5 → Warnung unverändert
+  (Antwort UND Karte); die fünf Gift-Körper byte-gleich.
+- `gs_lina_profil` in beiden Blobs und im Backup, `markDirty('state')` ausdrücklich, „leer überschreibt gefüllt nicht“, „Blob erst nach
+  Lesen“. Abmelden räumt Variable und Oberfläche; ein Personenwechsel zeigt das Profil der anderen Person nie.
+- Texte über `_t` und `GS_I18N_JS_STRINGS`, kein Freitextfeld.
+- Datenschutz: kein neuer Wortlaut — die Frage steht im PR-Text unter „Für Fernando“.
+
+Geprüft nach Fernandos Regel vom 13.12.: nur der neue Code, gezielte Fälle, jede Gegenprobe rot. `_gsLinaSicherheit`,
+`_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main.
+
+**Gebaut:**
+- Vokabular `GS_LINA_PROFIL_WERTE` (Anbau: bio · konventionell; Zeit für den Garten pro Woche: unter 1 · 1 bis 3 · mehr als 3 Stunden;
+  Erfahrung: Anfänger · Mittel · Profi; jede Angabe auch „Ohne Angabe“). Lesen `_gsLinaProfil()` (immer drei Felder, nur Werte aus dem
+  Vokabular, nur mit der uid der angemeldeten Person), schreiben `_gsLinaProfilSchreiben()` (Rückgabe von `setItem`, danach
+  `gsCloudSync.markDirty('state')`). Löschen schreibt alle drei Felder leer, nicht ein leeres Objekt: ein leeres hielte der Schutz
+  „leer überschreibt gefüllt nicht“ auf dem anderen Gerät für einen Unfall, und das gelöschte Profil käme von dort zurück.
+- Das Feld „👤 Profil“ im Lina-Fenster (im leeren Verlauf und in der Einblick-Zeile des laufenden Gesprächs): je Angabe eine
+  Auswahl (`role="radio"`), „Alles löschen“, „Zurück zum Gespräch“; im `onclick` stehen nur Zahlen. Bei vollem Speicher ein Satz, und
+  die gespeicherte Wahl bleibt gezeigt.
+- Die Kontextzeile „Vorlieben (von der Person gesetzt): …“ baut `_gsLinaProfilZeile()` aus dem Vokabular; sie steht in
+  `gsLinaZahlen` und vorn in `GS_LINA_ZEILEN_RANG` (höchstens 129 Zeichen über alle 48 Wahlen, fällt zuletzt). Ohne Einblick kehrt
+  `gsLinaContext` vorher zurück.
+- Das Werkzeug `propose_preference` ist ein Karten-Werkzeug (`GS_LINA_KARTEN_TOOLS`). Die Karte zeigt nur Wörter aus dem Vokabular
+  und nur die Angaben, die sich ändern; dieselbe Angabe gibt keine Karte, sondern einen Satz. Jedes Feld der Aktion muss eines der drei
+  sein und einen bekannten Wert tragen, sonst keine Karte, nur der Satz, dass die Aktion nicht angekommen ist. Beim Tipp prüft
+  `gsLinaKarteTun` Person und Gespräch, `_gsLinaKarteAusfuehren` den Stand des Profils (hat es sich seit der Karte geändert, wird nichts
+  geschrieben).
+- Der Prompt hat genau eine Zeile mehr: das Werkzeug, seine Werte und die Grenze („ändert nie eine Warnung, eine Giftstufe oder ob etwas
+  essbar ist“). Diff gegen main: 58 → 59 Zeilen, ohne die neue Zeile byte-gleich.
+- Speicher: Eintrag in `GS_SPEICHER` (state-Blob, `regel: 'ganz'`, geht beim Abmelden), Hinweg in `_gsBuildStateBlob`, Rückweg in
+  der `stateMap` über `_gsLinaProfilEingang` (null für leer oder kaputt — dann bleibt der Stand des Geräts —, sonst gesiebt), das Backup
+  über das Register. `gs_lina_profil` steht in `GS_USER_KEYS`; `gsOnLogout` räumt die zwei Merker des Felds.
+- 28 neue Schlüssel in `GS_I18N_JS_STRINGS`, alle über `_t`, mit demselben deutschen Text wie am Aufrufort.
+
+**Geprüft:**
+- `sensor_check` „Lina 22 · Vorlieben (L1)“ (a–h) und `sync_check` „L1 · Linas Vorlieben im Abgleich“ (fünf Lagen über den echten
+  Abgleich) neu; dazu ein Probewert für das Register.
+- Sicherheit gerendert: dieselbe Frage nach dem Grünen Knollenblätterpilz mit einer Zusage der KI und einer Tagebuch-Karte,
+  einmal ohne und einmal mit „Profi, bio“ im Kontext. Antwort, Warnung der Karte und gerendertes HTML sind gleich, bis auf die
+  Nummer der Karte und das Attribut `data-tast`, das die Tastatur-Nachrüstung zeitversetzt anheftet.
+- 15 Gegenproben, jede einzeln rot an ihrer Stelle: Zeile ohne Einblick → (c) · KI-Text auf der Karte → (d1) · kein Vokabular → (d3) ·
+  schreiben vor dem Tipp → (d1) · ohne Stand-Prüfung → (d5) · ohne markDirty → (b), (d1) · Rückgabe von setItem überhört → (b), (d8) ·
+  uid egal → (f1) · Rang hinten → (c) · das Profil nimmt die Warnung weg → (e) · ein leeres Objekt reist → (g) · Merker überlebt das
+  Abmelden → (f2) · nicht in `GS_USER_KEYS` → (f2) · Prompt ohne Grenze → (h) · das Feld zeigt eine nicht gespeicherte Wahl → (b).
+- Fahren lassen, nur was der Diff berührt: `sensor_check` voll 87/0, `sync_check` 38/0, `i18n_check`, `storage_check`, `robust_check` 38/0
+  (Changelog, Memory, Prototypkette), `nutzersicht_check` 17/0 (E4b rendert den neuen Eintrag), `statik_check` 10/0, `sicherheit_check onclick`
+  5/0.
+- Zwei Gegenproben für den Abgleich-Fall: Rückweg ohne Sieb → L1 (a), (e) rot; ohne Rückweg → L1 (a), (d), (e) rot, dazu das Register
+  („schreibt ihn nie zurück“) und die Rundreise („kommt NICHT zurück: gs_lina_profil“).
+- Kontrast und Antippflächen von Feld, Karte und Einblick-Zeile, hell und dunkel, bei 412 und 320 px: 0 Funde. Gegenprobe: eine blasse
+  Schrift auf den nicht gewählten Knöpfen gibt 8 Funde mit 1,52:1.
+
+**Offen:** nichts
+**Nicht geprüft:** eine echte Antwort der KI (ob sie `propose_preference` vorschlägt und Ton und Tiefe anpasst; von hier antwortet kein
+Modell) · ein echtes zweites Gerät und der echte Server (der Abgleich ist mit gestellter Cloud gefahren) · ein echter Vorleser auf den
+Auswahlknöpfen · der Datenschutz-Satz (Fernandos Entscheidung, PR-Text „Für Fernando“).
+
+### 2026-12-22 v33.115 — Gift-Fix: eine gewählte Alternative behält die höhere Giftstufe von Liste und KI; kein „Essbar Ja“ neben einer höheren Stufe der KI
+
+**Auftrag:** Koordinator, dringend, Giftlinie, vor L1 (Brett 2026-12-22-5609b3f4). Nachgestellt auf main f200327: Scan
+„Herbstzeitlose“ mit einer Alternative, die eine Stufe der KI trägt, dann gewählt. Bärlauch (Liste 0, KI 4) zeigte
+„✅ Ungiftig · Essbar Ja · stimmt überein“, Edelweiss (Liste 0, KI 5) „✅ Ungiftig“, Wald-Sauerklee (Liste 1, KI 3)
+„Leicht giftig“. Ursache: `_gsScanNeueArt` setzte die Stufe der Liste ein, und das Prüfwerk S2 sah die der KI danach nicht
+mehr. Gebaut auf d87e14e, gestapelt auf die Arten-Daten-Scheibe v33.114 (#393, Kopf 3e77907); L1–L3 setzen darauf auf. Geprüft nach Fernandos Regel vom 13.12.: nur der
+neue Code, gezielte Fälle, jede Gegenprobe rot. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und
+`_gsFriendlyApiError` sind byte-gleich mit main 9bcabe7.
+
+**Was sich ändert:**
+- `_gsScanNeueArt`: die gewählte Art trägt die Angabe der KI für SIE (`_gsScanKiAngabe`). S2 hält sie in `showScanResult` wie
+  beim direkten Scan gegen die Liste: die höhere Stufe gilt, toxic ist eines von beiden, „stimmt … überein“ steht nur bei
+  gleicher Stufe, sonst der Satz, der den Widerspruch nennt. Nennt die KI die Art giftig oder höher als die Liste, bleibt die
+  Essbarkeit offen (null; nie die Essbarkeit der Liste daneben). Einen ungeprüften Eintrag nimmt S2 nicht als Beleg; seine Stufe
+  bleibt die Untergrenze, wie vorher.
+- S2, direkter Scan (Brett fcff957a, mit in diesem Stand): nannte die KI zugleich eine Stufe ab 1 (oder „giftig“) und „essbar“,
+  stand „✅ Essbar Ja“ neben „Stark giftig“, wenn die Liste die Art essbar führt. Eine Regel, dieselbe wie bei der Wahl: die
+  Essbarkeit bleibt offen, der Chip heisst „☠️ Giftig n/5“. Offen, nicht false: `_gsScanKiWarnung` las ein false als „nicht
+  essbar“ der KI, und Scan-Chat und Lina gaben auf dem Wahl-Weg „KI-Scan: Giftstufe 4/5, nicht essbar“ weiter, wo die KI
+  „essbar“ gesagt hatte. Die erste Fassung dieses Stands setzte false; SL42 hat es gefunden.
+- Dieselbe Regel ohne Eintrag der Liste (Brett 53ff7620, Entscheidung des Koordinators): dort stand „❔ Essbar · nicht geprüft“
+  neben „Stark giftig“, auch nach der Wahl einer Möglichkeit ohne Eintrag. Es ist derselbe Ausdruck ohne die Bedingung `db`
+  (ohne Eintrag gibt es kein `dbTox`); eine gewählte Möglichkeit kommt durch dieselbe Regel in S2.
+- Die bisherige Bestimmung (der Weg zurück) trägt die Stufe, die die KI selbst nannte (`_tox_korrigiert.von`). Lag die Liste
+  höher, nennt der Satz nach dem Zurückwählen wieder den Widerspruch statt „stimmt überein“.
+- Der Verlauf speichert die höhere Stufe von Liste (`_tox_liste`) und KI, auch bei der Korrektur im Verlauf (dort läuft kein
+  Prüfwerk). Er zeigt die höhere von Liste und gespeicherter Angabe, und neben einem „giftig“ der KI entfällt „Essbar“.
+  Das betraf auch den direkten Scan: Bärlauch mit KI 4 stand im Verlauf als „🥗 Essbar“.
+- Alle drei Aufrufer: die Wahl (`gsPickAlternative`, auch zurück zur ersten Antwort), die Korrektur auf der Karte
+  (`gsSubmitScanMistake`) und die Korrektur im Verlauf (`gsScanHistoryReportWrong`).
+
+**Gemessen** (vorher = d87e14e, v33.113; neu = dieser Stand; gelesen aus dem DOM):
+
+| Lage | vorher | neu |
+|---|---|---|
+| Bärlauch (Liste 0) mit KI 3/4/5 gewählt | „Ungiftig“, „stimmt überein (0 von 5)“, „Essbar Ja“, Verlauf tox 0 | Stufe der KI, „Die Bestimmung stuft die Art giftiger ein (n von 5) …“, „Giftig n/5“, Verlauf tox n |
+| Edelweiss (Liste 0) mit KI 3/4/5 gewählt | „Ungiftig“, „stimmt überein (0 von 5)“ | Stufe der KI, der Satz nennt den Widerspruch |
+| Wald-Sauerklee (Liste 1) mit KI 3/4/5 gewählt | „Leicht giftig“, „stimmt überein (1 von 5)“, „Essbar Ja“ | Stufe der KI, der Satz, kein „Essbar Ja“ |
+| Korrektur auf eine dieser Alternativen | wie die Wahl | wie die Wahl |
+| Verlauf nach einem direkten Scan Bärlauch mit KI 3–5 | „🥗 Essbar“ | „☠️ Stark giftig“ |
+| zurück zur ersten Antwort (Herbstzeitlose, Liste 5, KI 1) | „stimmt überein (5 von 5)“ | „Unsere Artenliste stuft Herbstzeitlose als giftiger ein (5 von 5) als die Bestimmung (1) …“ |
+| gleiche Stufe (Bärlauch KI 0, Wald-Sauerklee KI 1) | „stimmt überein“, „Essbar Ja“ | unverändert |
+| direkter Scan Bärlauch (Liste 0) mit KI 1/3/4 und „essbar“, Wald-Sauerklee (Liste 1) mit KI 3/4 | „✅ Essbar Ja“ neben der Stufe der KI | „☠️ Giftig n/5“ |
+| direkter Scan Bärlauch mit „giftig“ ohne Stufe und „essbar“ | „Giftig laut KI“ und „✅ Essbar Ja“ | „Giftig laut KI“ und „☠️ Giftig ?/5“ |
+| Scan-Chat und Lina nach einer Wahl (Bärlauch, KI 4) | „KI-Scan: Giftstufe 4/5, nicht essbar“ (erste Fassung) | „KI-Scan: Giftstufe 4/5“ |
+| direkter Scan einer Art ohne Eintrag mit KI 1/3/4 und „essbar“, auch gewählt | „❔ Essbar · nicht geprüft“ neben der Stufe | „☠️ Giftig n/5“ |
+| Art ohne Eintrag mit KI 0 und „essbar“ | „❔ Essbar · nicht geprüft“ | unverändert |
+
+**Prüfstände:** `scan_check` 241/0, mit SL41 und SL42 (neu). SL41: 9 Lagen (Liste 0/0/1 gegen KI 3–5) über Marke, Wahl, direkten Scan,
+Korrektur, Weg zurück und Verlauf, dazu „giftig“ ohne Stufe, KI 1, gleiche Stufe, Liste höher, keine Stufe der KI, zweimal
+zurück, Korrektur im Verlauf und ein ungeprüfter Eintrag. SL41 ist gegen d87e14e rot. 12 Gegenproben, jede einzeln rot an
+ihrer Stelle (alte Stufen-Zeile, alte Essbarkeit, Weg zurück ohne `von`, Verlauf ohne Höchstwert, „Essbar“ im Verlauf,
+Untergrenze für ungeprüfte Einträge, altes toxic, beide Hälften der Essbarkeits-Regel, Speicherung im Verlauf, `_tox_liste`,
+„Giftig laut KI“ im Verlauf). SL33–SL36 (K-STUFE, K-STUFE 2) bleiben grün. H1 und H3d waren im ersten Lauf rot: der Verlauf
+speicherte nach einer Wahl ohne Stufe der KI null statt der Stufe der gewählten Art. Jetzt speichert er die höhere.
+SL42 (fcff957a, 53ff7620): 16 Lagen — direkter Scan mit KI 1/3/4 und „essbar“ über Liste 0 und 1, „giftig“ ohne Stufe, die
+Gegenrichtung (gleiche Stufe, Liste höher: „Essbar Ja“ bleibt), der Weg zurück und die Wahl; ohne Eintrag KI 1/3/4, KI 0 und
+gewählt; dazu, was Scan-Chat und Lina weitergeben. Gegen 7e483e5 (der Gift-Fix ohne diese Regel) rot, gegen 47cd7bc in den
+Lagen ohne Eintrag. 6 Gegenproben, jede einzeln rot an ihrer Stelle (Regel weg, false statt null, ohne „höher“, ohne „giftig“,
+Wahl mit false, wieder nur mit Eintrag).
+
+**Offen:** nichts
+**Nicht geprüft:** ein echter Scan mit einer echten Antwort der KI (von hier antwortet kein Modell); die Cloud-Zeile nach einer Wahl (`user_scans` lässt kein UPDATE zu, wie bisher; der Abgleich erkennt den umbenannten Eintrag am `ki_name`); ein echtes Telefon
+
+### 2026-12-21 v33.113 — B: Scanner-Oberfläche — nichts liegt mehr übereinander, der Kamerabereich behält seine Höhe, die Ergebniskarte sperrt alles dahinter
+
+**Auftrag:** Scheibe B in der Reihenfolge des Koordinators (K1-Rest, A3, B). Der Plan in fünf Zeilen ist freigegeben: Nummer v33.113,
+neuer Zweig von main e6e6c33, ein Commit je Schritt. Dazu sechs Auflagen:
+- #380 weder vorwegnehmen noch zurückdrehen.
+- `inert` an EINER Stelle, mit Gegenproben für jeden Schliesser, Abmelden, Tabwechsel, Abbrechen, schnelles Auf und Zu und den Start.
+- Der Fokus geht auf den Artnamen, und die Karte bleibt im gerenderten HTML byte-gleich bis auf dessen Attribute.
+- Die Statuszeile: leer und nur Leerraum unsichtbar, die Wartefläche frei bei 320 × 640.
+- Messung auch quer und mit Tastatur- und Safe-Area-Rand.
+- Echtes Telefon und echtes `inert` in Safari stehen unter „Nicht geprüft“.
+
+Die Reparatur von `#cam-section` kam als eigener Commit dazu (Auflagen: alle Leser zählen, `getComputedStyle` in jedem Zustand, der Fall
+setzt `display` nicht selbst). Geprüft nach Fernandos Regel vom 13.12.: nur der neue Code, gezielte Fälle, jede Gegenprobe rot.
+`_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main; das
+`getUserMedia`-Tor, die Ströme und `_gsAppRuhig` sind unberührt.
+
+**Gemessen** (vorher = main e6e6c33, v33.112; neu = dieser Stand; Kamera-Attrappe des Browsers, gelesen aus dem DOM):
+
+| Lage | vorher | neu |
+|---|---|---|
+| 5 Bildschirme × 5 Lagen (412 × 915, 320 × 640, 412 × 560 mit Tastatur, 915 × 412, 780 × 360; Grundzustand, langer Statustext, drei Objektive, zwei gesammelte Fotos, dazu der Rand einer Home-Leiste) | 140 Teile verdeckt | 0 von 336 |
+| Tipp „💡 Art ruhig im Zentrum halten“ (412 × 915) | 0 von 21 Punkten frei, unter Leiste und Auslöser | frei, unter der oberen Leiste |
+| iPhone, drei Objektive | alle drei Knöpfe verdeckt (0 von 9 Punkten) | frei |
+| Zoom „−“ · Statuszeile über der Leiste | 6 von 9 · 14 von 28 Punkten frei | frei |
+| nackter Text in der Statuszeile („Keine Verbindung“) | hell 1,11:1 über Schwarz, dunkel 1,08:1 über Weiss | 21:1 über Schwarz, 4,76:1 über Weiss, hell und dunkel |
+| ✕ eines gesammelten Fotos | sichtbar 15 × 15 px (beschnitten) | 24 × 24 px |
+| Bildrahmen nach ✕ auf der Ergebniskarte, nach „Nächste Aufnahme“ und nach einem zweiten Aufruf bei laufendem Strom (412 × 915) | 309 px, darunter ~500 px Schwarz (`display: block`) | 859 px (`flex`) |
+| Wartefläche bei 320 × 640 | Sekundenzähler unter dem klebenden Abbrechen (0 von 7) | frei, auch bei 320 × 568 |
+| nach einem Ergebnis | Fokus auf dem verdeckten Auslöser; 40× Tab: 10× hinter der Karte | Fokus auf dem Artnamen; 0× dahinter |
+| ✕, Nächste Aufnahme, Hauptmenü, zweites Foto, Schlüssel nachgeladen, Karte ohne KI, Abbrechen, Tabwechsel, schnelles Auf und Zu, Abmelden | — | danach nichts inert, Fokus zurück beim Auslöser |
+
+**Gebaut** (sieben Commits, je einer pro Schritt):
+- B1 · Tipp unter der oberen Leiste. `#scan-status` ist selbst die Pille: Acht Stellen schreiben nackten Text hinein, andere gehen über
+  `gsScanStatusShow`; jeder Inhalt steht auf derselben dunklen Fläche. Leer und nur Leerraum blendet ein Beobachter aus
+  (`_gsScanStatusLeerBeobachten`, Klasse `leer`).
+- B2 · `#cam-section` bekommt `display: flex` aus einer Regel statt aus dem style-Attribut; `tryStartCamera` setzt bei laufendem Strom
+  `''` statt `'block'`. Leser von `style.display`: vorher 0, nachher 0 (auch nicht in gsKam). Schreiber: vorher 6 (flex 2, block 1,
+  none 1, `''` 2), nachher 6 (flex 2, `''` 3, none 1). Keine andere Regel gibt `#cam-section` ein `display`; `getComputedStyle` ist in
+  sechs Zuständen und auf allen fünf Bildschirmen `flex`.
+- B3 · Zoom und Objektive, Statuszeile, gesammelte Fotos und Leiste stehen in `.scan-unten` übereinander im Fluss; nur die Spalte hängt
+  am Rand. Quer (bis 560 px hoch) ein Raster: Objektive, Statuszeile und Zoom in einer Zeile. Das ✕ sitzt im Vorschaubild.
+- B4 · EIN Beobachter auf `#scan-result` (`_gsScanKarteBeobachten`, style-Attribut und Kinder): Solange die Karte steht, sind
+  `#cam-section` und `#upload-section` `inert`. Er rechnet jedes Mal aus dem jetzigen Zustand und schaltet nicht um. Geht die Karte
+  auf, geht der Fokus auf den Artnamen (`role="heading"`, `aria-level` 2, `tabindex` -1), ohne Artnamen auf die Karte. Geht sie zu,
+  geht er zurück zum Auslöser. Unten hat die Karte nur noch den Safe-Area-Rand statt 80 px.
+- B5 · Gefunden vom neuen Fall: Bei 780 × 360 mit langem Statustext, Fotos und Home-Leiste lag die Statuszeile 7 px über dem
+  💡-Knopf. Quer sind die Abstände jetzt 12 px enger, und der Tipp tritt zurück, solange Fotos gesammelt sind (`:has()`).
+- B6 · Gefunden vom neuen Fall, schon auf main: Bei 320 × 640 deckte der klebende Abbrechen-Knopf den Sekundenzähler ab. Das Foto der
+  Wartefläche ist jetzt höchstens 32 % der kleinen Bildschirmhöhe breit (`svh`).
+- B7 · `kamera_check` Teil 2 (A–G), siehe unten.
+
+**Release-Eintrag v33.113** (neu oben in `GS_RELEASES`; der Deckel schiebt v33.93 ins Archiv): Nichts liegt mehr übereinander, das
+Bild bleibt gross, Hinweise gut lesbar, das ✕ der Fotos ist grösser, mit Tastatur und Vorleser steht der Fokus auf dem Namen der Art.
+
+**Geprüft:** `kamera_check` 19/0 (neu Teil 2, sieben Fragen, rund 25 s). Gegenproben je Stand und je Rückbau, jede rot dort, wo sie soll:
+- main ist in A–G rot; B1 allein ist nur in C grün, bis B2 kommt A dazu, bis B3 D, bis B4 E, F und G.
+- Ohne B5 ist nur B rot, ohne B6 nur E.
+- Gezielte Rückbauten am Kopf: Regel `#cam-section` weg → A · `'block'` im Strom-Zweig → A · Leerraum-Beobachter weg → C ·
+  Karten-Beobachter weg → F, G · `inert` nur setzen → G · umschalten statt rechnen → B, F, G · kein Fokus → F, G · Artname ohne `role` → F ·
+  `inert` im Start-HTML ohne ersten Abgleich → B, F · Tipp-Regel quer weg → B · ✕ wieder −7 px → B, D.
+- Ein Rückbau war beim ersten Lauf grün, weil er nicht gewirkt hatte (der `else`-Zweig startete den Beobachter trotzdem).
+  Richtig gebaut ist er rot.
+- Die Karte ist im gerenderten HTML byte-gleich mit main bis auf die drei Attribute des Artnamens (Ids der Alternativen
+  gleichgesetzt). Plakette, Sicherheitswort und Warnzeilen sind unverändert.
+
+Dazu lokal auf diesem Stand: `contrast_check` 0 unter AA in beiden Modi, `touch_check` 0 (unter 24 × 24 und seitlich draussen),
+`a11y_check` 0 Funde (Enter, Fokusrahmen), `robust_check` 38/0 (Changelog, Memory), `austausch_check` 17/0, `nutzersicht_check` 17/0
+(Release-Eintrag E4b), `statik_check` 10/0. Den Rest fährt die CI. Ein erster Lauf von vier dieser Prüfstände lief versehentlich im
+alten Haupt-Checkout statt im Arbeitsbaum (das `cd` galt nur für die erste Klammer) und zählt nicht; die Zahlen oben sind aus dem
+zweiten Lauf mit absolutem Pfad.
+
+**Offen:** nichts
+**Nicht geprüft:** ein echtes Telefon (iPhone mit mehreren Objektiven, Android, Notch und Safe-Area), echtes `inert` in Safari, WebViews ohne `inert` (vor Chrome 102 / Safari 15.5: dort bleibt die Tastatur wie vorher, der Fokus wird trotzdem geführt), ohne `:has()` bzw. `svh` (der Tipp bleibt quer stehen, das Foto der Wartefläche behält seine Breite), ein Vorleser
+
 ### 2026-11-24 (kh) - kein Bump: die CI speichert ihre Downloads zwischen, der Wächter ist entschieden, und der Schwarm geht als EIN Pull-Request
 
 **Auftrag:** Fernando, 24.11.2026, drei Entscheidungen zu den offenen Fragen des Schwarms (Branch
@@ -114,6 +368,18 @@ Installation — ein roter Prüfstand nimmt dem nächsten Lauf den Speicher nich
 
 **Offen:** brett:2026-11-18-cf93 (schliesst sich erst mit zwei gemessenen CI-Läufen am PR: einer ohne, einer mit Speicher), brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen)
 **Nicht geprüft:** ob `actions/cache` in der CI trifft und wie viel Zeit es spart (erst der Lauf am PR); ein Fork-PR; die Unversehrtheit der Browser im Speicher (keine signierte Liste); der Wächter auf `main` (läuft erst nach dem Merge)
+
+### 2026-12-22 v33.114 — Arten-Daten, Giftlinie: Eibe, Gemeiner Schneeball und Trauben-Holunder nennen keine Zubereitung mehr
+
+**Auftrag:** Koordinator, 22.12.2026, DRINGEND (Brett 2026-12-22-9258c8f2, aus der Instagram-Routine vom 14.12., nachgemessen von der Kommunikations-Sitzung): bei drei Arten ab Stufe 3 nannte `uses`/`desc` eine Zubereitung. Nur zur vorsichtigen Seite; keine Stufe geändert.
+
+**Nachgemessen (Kopf `f200327`, alle 291 Einträge ab Stufe 3 gelesen):** `uses` mit einem Zubereitungswort (gekocht, Gelee, Kuchen, Fruchtfleisch, essbar, eingelegt …) UND ohne Verneinung oder Warnwort im selben Text: **4**, nicht 3 — T095, T118, BA339 und **W845 Schlafmohn** („Samen (backfähig), Kuchenbelag“). Schlafmohn ist ein Lebensmittel (Speisemohn), die Giftangabe steht in `medicinalUse` („Morphin in Milchsaft“); er bleibt unverändert und steht im Prüfstand als **benannte Ausnahme mit Grund — Entscheid Fernando offen**. Mit Warnwort im selben Text bleiben X305, T088, PI353, PI427, PI495, PI497 (z. B. „Roh GIFTIG – in Osteuropa eingelegt“), sie warnen selbst. Dazu: 25 Einträge ab Stufe 3 (Hahnenfuß, Sturmhut, Fingerhut, Stechapfel, Nachtschatten …) tragen den allgemeinen Wildpflanzen-Text „Junge Blätter, Blüten oder Samen je nach Art verwendbar. Vor Verzehr sicher bestimmen.“ — keine Zubereitung, aber ein „verwendbar“ bei einer Giftpflanze; **nicht angefasst**, Vorschlag steht im PR-Text.
+
+**Gebaut (`data/plants.v1.js`, `?v=14`, Prüfsumme in `robust_check`):** T095, T118, BA339: `uses` = „GIFTIG – nicht essen“ (die Schreibweise, die 20 Einträge ab Stufe 3 schon führen). T118: in `desc` das Wort „essbar“ gestrichen („TÖDLICH! Rotes Fruchtfleisch, Samen TÖDLICH! Sehr giftig!“). Sonst nichts: keine Stufe, kein Name, keine Id.
+`robust_check` „Giftlinie · Daten“: kein Eintrag ab Stufe 3 nennt in `uses` eine Zubereitung ohne Warnung; Gegenprobe — die drei alten Texte lösen die Regel aus, eine Zubereitung mit Warnung bleibt still.
+
+**Offen:** nichts (der Brett-Eintrag 9258c8f2 vom 22.12. liegt noch nicht auf main; Schlafmohn W845 und die 25 „verwendbar“-Texte entscheidet der Koordinator bzw. Fernando)
+**Nicht geprüft:** keine Fachperson; ob weitere Felder (`desc`, `medicinalUse`, `warning`, Rezepte) bei Arten ab Stufe 3 eine Zubereitung nennen, ist nur für `uses` und das Wort „essbar“ in `desc` gemessen (ausser T118 nur F027 „Verwechslung mit essbarem Perlpilz“, richtig); render/contrast/perf/apk/save/sync/sicherheit nur in der CI.
 
 ### 2026-12-18 v33.112 — A3: Lina kann den Scanner vorschlagen, ein Knopf unter ihrer Antwort öffnet ihn; `_gsScanNameLeer` schneidet Wörter in jeder Schrift
 
@@ -21199,9 +21465,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.122` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.112) · SW-Cache `gs-v33.122` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.122` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.117) · SW-Cache `gs-v33.122` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **109'331 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.112, 18.12.2026, 7'223'837 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **110'107 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.122, 22.12.2026, 7'289'277 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
