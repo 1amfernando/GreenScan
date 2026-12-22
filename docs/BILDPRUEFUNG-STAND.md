@@ -2,7 +2,8 @@
 
 Zum Auftrag `docs/AUFTRAG-2026-12-22-BILDPRUEFUNG.md`. Wer weitermacht, beginnt hier und führt diese Datei nach.
 Alle PRs sind Entwürfe auf `main` v33.117, **ohne Bump und ohne STATUS-Eintrag**; beides kommt, wenn der Koordinator einreiht.
-A, B und C liessen sich probeweise ohne Konflikt zusammenführen; die Prüfstände auf dem vereinten Stand stehen noch aus.
+A, B und C liessen sich probeweise ohne Konflikt zusammenführen; auf dem vereinten Stand sind statik, nutzersicht, kalender, touch, quiz und wiring grün.
+Die volle Suite fährt die CI an jedem PR; beim Schreiben lief sie noch.
 
 | Scheibe | Stand | PR | Branch |
 |---|---|---|---|
@@ -38,3 +39,7 @@ A, B und C liessen sich probeweise ohne Konflikt zusammenführen; die Prüfstän
 
 - Der Doktor ist ein eigenes Fenster (`gsOpenPlantDoctor`, Edge-Function `plant-doctor-diagnose`, Verlauf in `plant_doctor_history`, Nachfrage nach sieben Tagen); `gsDoctorToLina` führt vom Ergebnis zu Lina.
 - Auf `claude/lina-fotos-011L7` liegt ein Foto-Anhang für Lina vom 24.11.2026 (v33.70, nicht gemergt). Zuerst dort lesen, nicht neu bauen.
+
+## Beim Prüfen
+
+`sensor_check` ist lokal in der Zeitzone Europe/Zurich an zwei Fällen rot („Wetter als Gerät“, „Lina · jede Zahl im Kontext“), auf `main` genauso. Mit `TZ=UTC` sind beide grün.
