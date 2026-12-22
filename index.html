@@ -7250,10 +7250,10 @@ html, body{ scroll-behavior: smooth; }
         </div>
         <div style="font-size:var(--fs-xl);color:var(--muted);">›</div>
       </div>
-      <div class="settings-row admin-only-row" id="settings-export-row" style="display:none;cursor:pointer;" onclick="exportUserData()">
+      <div class="settings-row" id="settings-export-row" style="cursor:pointer;" onclick="exportUserData()">
         <div class="settings-icon" style="background:var(--bg-success-soft);">📤</div>
         <div class="settings-label">
-          <div class="settings-label-title" data-i18n="settings_export" data-i18n-fallback="Daten exportieren">Daten exportieren</div>
+          <div class="settings-label-title" data-i18n="settings_export" data-i18n-fallback="Vollständiges Backup">Vollständiges Backup</div>
           <div class="settings-label-sub" data-i18n="settings_export_hint" data-i18n-fallback="Alle deine Gärten, Pflanzen & Einstellungen">Alle deine Gärten, Pflanzen &amp; Einstellungen</div>
         </div>
         <div style="font-size:var(--fs-xl);color:var(--muted);">›</div>
@@ -17018,7 +17018,7 @@ window.GS_I18N_JS_STRINGS = {
   'lina_new':                  '＋ Neu',
   'lina_input_ph':             'Frag Lina etwas…',
   'lina_error':                'Entschuldige, da ist gerade etwas schiefgelaufen — magst du es nochmal versuchen? 🌿',
-  'lina_quota':                '🌿 Wir haben heute schon richtig viel geplaudert — wie schön! Mein Tageskontingent für den geteilten KI-Schlüssel ist gerade erschöpft. Morgen bin ich wieder voll für dich da. (Wer mag, kann mit einem eigenen Anthropic-Key unbegrenzt mit mir chatten — aber das musst du absolut nicht.)',
+  'lina_quota':                '🌿 Wir haben heute schon richtig viel geplaudert — wie schön! Mein Tageskontingent für den geteilten KI-Schlüssel ist gerade erschöpft. Morgen bin ich wieder voll für dich da. (Wer mag, kann mit einem eigenen Anthropic-Key ohne Tageslimit mit mir chatten — aber das musst du absolut nicht.)',
   'lina_error_retry':          'Hmm, das hat gerade nicht geklappt 🌿 — bitte versuch es gleich nochmal.',
   'lina_ki_aus_vor':           '⚠️ Die KI antwortet gerade nicht — hier ist, was ich aus der App-Liste weiss:',
   'lina_nochmal':              '↻ Erneut senden',
@@ -18752,7 +18752,7 @@ async function gsOpenMyPlan() {
     feats.forEach(function(f, i){
       var q = peeks[i] || {};
       if (q.unlimited) {
-        h += '<div style="display:flex;justify-content:space-between;font-size:var(--fs-md);color:var(--text);margin-bottom:12px;"><span>' + f.e + ' ' + escHtml(f.l) + '</span><span style="color:var(--muted);">kein Einzellimit</span></div>';
+        h += '<div style="display:flex;justify-content:space-between;font-size:var(--fs-md);color:var(--text);margin-bottom:12px;"><span>' + f.e + ' ' + escHtml(f.l) + '</span><span style="color:var(--muted);">im Tageslimit enthalten</span></div>';
       } else {
         var lim = (q.limit != null) ? q.limit : 0;
         var used = q.used || 0;
@@ -18764,7 +18764,7 @@ async function gsOpenMyPlan() {
           + '</div>';
       }
     });
-    h += '<div style="margin-top:8px;background:var(--bg-lime-soft);border-radius:var(--r-md);padding:14px;font-size:var(--fs-md);color:var(--text);line-height:1.6;">🌿 Diese Limits sind nur eine faire Kosten-Bremse für den geteilten KI-Schlüssel — kein Verkaufstrick. Wer mehr möchte: einen <b>eigenen Anthropic-Key</b> hinterlegen (dann komplett unbegrenzt &amp; gratis) oder GreenScan freiwillig mit Pro/Lifetime unterstützen.</div>';
+    h += '<div style="margin-top:8px;background:var(--bg-lime-soft);border-radius:var(--r-md);padding:14px;font-size:var(--fs-md);color:var(--text);line-height:1.6;">🌿 Diese Limits sind nur eine faire Kosten-Bremse für den geteilten KI-Schlüssel — kein Verkaufstrick. Wer mehr möchte: einen <b>eigenen Anthropic-Key</b> hinterlegen (dann ohne Tageslimit, Anthropic verrechnet dir die Nutzung direkt) oder GreenScan freiwillig mit Pro/Lifetime unterstützen.</div>';
     h += '<button onclick="if(typeof gsShowAboScreen===\'function\')gsShowAboScreen()" style="margin-top:14px;width:100%;padding:13px;background:linear-gradient(135deg,#1a237e,#3949ab);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">Pläne ansehen</button>';
   }
   h += '<div style="font-size:var(--fs-sm);color:var(--muted);text-align:center;margin-top:14px;line-height:1.5;">Abo jederzeit mit 2 Klicks kündbar. Lina &amp; die Natur-Features bleiben für alle gratis.</div>';
@@ -34911,7 +34911,7 @@ async function callAI(messages, systemPrompt, maxTokens, opts){
       }
     } else if (typeof gsAboCanUse === 'function' && !gsAboCanUse('ai_call')) {
       var q = (typeof gsAboGetAIQuota === 'function') ? gsAboGetAIQuota() : null;
-      var qErr = new Error('🚫 Tageslimit erreicht — heute ' + (q ? q.used + '/' + q.limit : '0/15') + ' KI-Aufrufe verbraucht. Mit eigenem Anthropic-Key (Einstellungen → KI & Scanner) entfällt das Limit — oder Pro für unbegrenzte Nutzung.');
+      var qErr = new Error('🚫 Tageslimit erreicht — heute ' + (q ? q.used + '/' + q.limit : '0/15') + ' KI-Aufrufe verbraucht. Mit eigenem Anthropic-Key (Einstellungen → KI & Scanner) entfällt das Limit — oder mit Pro bis 2000 pro Tag.');
       qErr.code = 'free_quota_reached';
       qErr.quota = q;
       throw qErr;
@@ -35002,7 +35002,7 @@ async function callVisionAI(b64, mediaType, prompt, extraImages, opts){
       }
     } else if (typeof gsAboCanUse === 'function' && !gsAboCanUse('ai_call')) {
       var q = (typeof gsAboGetAIQuota === 'function') ? gsAboGetAIQuota() : null;
-      var qErr = new Error('🚫 Tageslimit erreicht — heute ' + (q ? q.used + '/' + q.limit : '0/15') + ' KI-Aufrufe verbraucht. Mit eigenem Anthropic-Key (Einstellungen → KI & Scanner) entfällt das Limit — oder Pro für unbegrenzte Scans + Chat.');
+      var qErr = new Error('🚫 Tageslimit erreicht — heute ' + (q ? q.used + '/' + q.limit : '0/15') + ' KI-Aufrufe verbraucht. Mit eigenem Anthropic-Key (Einstellungen → KI & Scanner) entfällt das Limit — oder mit Pro bis 2000 Scans + Chats pro Tag.');
       qErr.code = 'free_quota_reached';
       qErr.quota = q;
       throw qErr;
@@ -67776,7 +67776,7 @@ var GS_FAQ = [
   ['Marktplatz','🛒 Wie erstelle ich ein Inserat?','Marktplatz → „Neues Inserat" → Titel, Kategorie, Preis-Typ, Kanton, Kontakt + bis zu 5 Fotos → veröffentlichen. Du bekommst „✅ Live im Marketplace".'],
   ['Marktplatz','👤 Wie sehe ich, wer etwas anbietet?','Tippe im Inserat oder in der Rangliste auf den Namen — du siehst das öffentliche Profil (private Profile bleiben geschützt).'],
   ['Abo','🌿 Was kostet GreenScan?','Die App ist gratis. Optional: Pro (CHF 7.90/Mo) oder Lifetime (CHF 45.60 einmalig) für bis zu 2000 KI-Aufrufe pro Tag. Marktplatz, Community, Wissen, Klassen & Lina-Coach sind für ALLE gratis.'],
-  ['Abo','🔑 Eigener API-Key statt Abo?','Ja — hinterlege in „Einstellungen → KI & Scanner" deinen eigenen Anthropic-Key, dann sind alle KI-Funktionen unbegrenzt & kostenlos.'],
+  ['Abo','🔑 Eigener API-Key statt Abo?','Ja — hinterlege in „Einstellungen → KI & Scanner" deinen eigenen Anthropic-Key, dann gilt kein Tageslimit. Anthropic verrechnet dir die Nutzung direkt.'],
   ['Abo','✋ Wie kündige ich Pro?','Einstellungen → „💎 Mein Plan" → Abo verwalten. 2 Klicks, keine versteckten Hürden.'],
   ['Privacy','🔒 Wer sieht mein Profil?','Du bestimmst es: Einstellungen → „👤 Profil & Privatsphäre" (öffentlich / nur Follower / privat). Standardmässig sind sensible Daten geschützt.'],
   ['Privacy','🌍 Wer sieht meine Funde?','Nur du — ausser du teilst sie bewusst. Standort-Funde sind privat.'],
@@ -99077,7 +99077,7 @@ async function gsLinaSend(){
     }
     if (err && err.code === 'free_quota_reached') {
       // Mission: Lina bleibt gratis — KEIN Verkaufspitch, nur warme Info.
-      window._gsLinaMsgs.push({ role:'assistant', content:_t('lina_quota','🌿 Wir haben heute schon richtig viel geplaudert — wie schön! Mein Tageskontingent für den geteilten KI-Schlüssel ist gerade erschöpft. Morgen bin ich wieder voll für dich da. (Wer mag, kann mit einem eigenen Anthropic-Key unbegrenzt mit mir chatten — aber das musst du absolut nicht.)') });
+      window._gsLinaMsgs.push({ role:'assistant', content:_t('lina_quota','🌿 Wir haben heute schon richtig viel geplaudert — wie schön! Mein Tageskontingent für den geteilten KI-Schlüssel ist gerade erschöpft. Morgen bin ich wieder voll für dich da. (Wer mag, kann mit einem eigenen Anthropic-Key ohne Tageslimit mit mir chatten — aber das musst du absolut nicht.)') });
     } else {
       // Die KI faellt aus, das Geraet ist online: bis hierher gab es nur „versuch
       // es nochmal" — waehrend die Antwort aus der App-Liste (dieselbe wie ohne

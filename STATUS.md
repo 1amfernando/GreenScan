@@ -23,10 +23,12 @@
 - Mond: überall „nach der Mondtradition“. Vitamin-C-Vergleich (3 Stellen) gestrichen, auch in gespeicherten Rezepten (`robust_check` „Rezepte“).
 - `ß` → `ss` in 44 sichtbaren Wörtern; ältere Übersetzungen mit `ß` werden weiter gefunden. Regel: `docs/REDAKTION.md`.
 
+- Nachtrag: sechs weitere „unbegrenzt“-Stellen berichtigt; „Vollständiges Backup“ sehen jetzt alle (Datei ohne API-Key und Token, mit Testwerten geprüft).
+
 **Gemessen:** die zwei neuen Fälle alt rot (18 und 3 Befunde), neu grün, ohne Node über `osascript` gefahren; Sicht bei 375×812.
 
 **Offen:** neue deutsche Sätze haben noch keine Übersetzung (Datenbank `i18n_translations`, bis dahin Deutsch) · Fotos liegen unter
-öffentlichen Adressen · Voll-Export nur für Admins · Preis-Aussagen an Fernando.
+öffentlichen Adressen · Preis-Aussagen an Fernando.
 **Nicht geprüft:** die Prüfstände mit Playwright (kein Node) · die Server-Grenze live · Dunkelmodus · ein echtes Telefon.
 
 ### 2026-12-22 v33.126 — Meldungen am falschen Ort, Feld-Namen, Saison-Kopf

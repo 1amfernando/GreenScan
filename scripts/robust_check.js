@@ -1327,7 +1327,8 @@ const FAELLE = [
       const idx = (bis > von ? roh.slice(0, von) + roh.slice(bis) : roh).split('\n').filter(z => !/^\s*(\/\/|\/?\*)/.test(z)).join('\n');
       const seiten = { 'index.html': idx, 'install.html': lies('install.html'), 'offline.html': lies('offline.html'), 'manifest.json': lies('manifest.json') };
       const VERBOTEN = [/#1 Natur/, /98 ?% ?Präzision/, /100% offline/, /500 Rezepte/, /Plus \(CHF 3\.90|Plus 3\.90/, /6 Jahre Pro/, /In 30 Sekunden/, /Unbegrenzte KI-Nutzung/, /unbegrenzte KI/,
-        /wissenschaftlichen Quellen/, /auch offline!/, /viele Funktionen sind weiterhin/, /alle wichtigen Inhalte gecached/];
+        /wissenschaftlichen Quellen/, /auch offline!/, /viele Funktionen sind weiterhin/, /alle wichtigen Inhalte gecached/,
+        /unbegrenzt (&|&amp;) (gratis|kostenlos)/, /Pro für unbegrenzte/, /Anthropic-Key unbegrenzt/, /kein Einzellimit/];
       const f = [];
       Object.keys(seiten).forEach(n => VERBOTEN.forEach(r => { const m = seiten[n].match(r); if (m) f.push(n + ': „' + m[0] + '“'); }));
       const fenster = {};
