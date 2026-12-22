@@ -857,6 +857,94 @@ const FAELLE = [
       return { ok: !f.length, warum: f.join(' · '), info: 'abgelehnt: ' + rj.join(', ') };
     },
   },
+  // ── Garten in 3D, Garten-Gedaechtnis, Sensoren (docs/GARTEN-3D.md) ──
+  {
+    name: 'G1 · das 3D-Modell enthält genau die Pflanzungen dieses Gartens: Platz aus dem Feld oder der Notiz, sonst „geschätzt"; nach jedem Speichern neu; Giftiges und Abgelaufenes heisst nie erntereif',
+    lauf: async () => {
+      const f = [], alt = { g: gardens, p: plantings }, tag = n => _gsDayKey(new Date(Date.now() + n * 864e5));
+      try {
+        gardens = [{ id: 'a', name: 'A', width: 6, length: 4 }, { id: 'b', name: 'B', width: 2, length: 1 }];
+        const P = (id, g, name, x) => Object.assign({ id, gardenId: g, name, variety: '', count: 4, date: tag(-60), tasks: {} }, x || {});
+        plantings = [P('1', 'a', 'Tomate', { x_m: 1, y_m: 2, w_m: 1, h_m: 0.8 }), P('2', 'a', 'Salat', { notes: 'Aus KI-Plan · Position 3.2/2.6 m · Abstand 30 cm' }), P('3', 'a', 'Karotte'), P('4', 'a', 'Petersilie', { variety: 'Conium maculatum' }), P('5', 'a', 'Radieschen', { date: tag(-200), harvest_from: tag(-160), harvest_to: tag(-140) }), P('6', 'b', 'Basilikum')];
+        const m = gsGartenModell(gardens[0]), v = id => m.plants.find(p => p.id === id);
+        if (m.plants.map(p => p.id).sort().join('') !== '12345') f.push('falsche Pflanzen: ' + m.plants.map(p => p.id)); if (v('1').x_m !== 1 || v('1').y_m !== 2 || v('1').geschaetzt) f.push('gespeicherter Platz: ' + JSON.stringify([v('1').x_m, v('1').y_m])); if (v('2').x_m !== 3.2 || v('2').y_m !== 2.6 || v('2').geschaetzt) f.push('Platz aus der Notiz'); if (!v('3').geschaetzt || m.geschaetzt !== 3) f.push('geschätzt: ' + m.geschaetzt);
+        if (!v('4').keineErnte || v('1').keineErnte) f.push('Giftiges mit Ernte'); { const e = window._gsPflanzeGiftig; window._gsPflanzeGiftig = () => null; const n = gsGartenModell(gardens[0]).plants.find(p => p.id === '1').keineErnte; window._gsPflanzeGiftig = e; if (!n) f.push('nicht prüfbar, trotzdem Ernte'); } if (!v('5').vorbei) f.push('Abgelaufenes nicht vorbei'); m.plants.forEach(p => { if (!(p.x_m >= 0 && p.y_m >= 0 && p.x_m + p.w_m <= 6.01 && p.y_m + p.h_m <= 4.01 && p.w_m > 0.04)) f.push(p.name + ' liegt draussen'); });
+        const B = _gsSimBesetzung(m); if (B.liste.length !== 5 || _gsTage(B.start, m.heute) < 10) f.push('Besetzung: ' + B.liste.length); const s1 = _gsG3Signatur(m); plantings.push(P('7', 'a', 'Zucchini')); if (_gsG3Signatur(gsGartenModell(gardens[0])) === s1) f.push('Bild gilt nach neuer Pflanze weiter'); if (gsGartenModell(gardens[0]).plants.length !== 6) f.push('neue Pflanze fehlt');
+        if (gsGartenModell({ id: 'leer', name: 'L' }).masse !== false) f.push('ohne Masse als bekannt'); return { ok: !f.length, warum: f.join(' · '), info: '5 von 6 im Garten A, 3 geschätzt' };
+      } finally { gardens = alt.g; plantings = alt.p; }
+    },
+  },
+  {
+    name: 'G2 · Einrichten: hingestellt wird gespeichert, bei vollem Speicher kommt der alte Stand zurück; Fremdes in Haus und Umriss wird gesiebt, eine feindliche Garten-Id läuft nicht',
+    lauf: async () => {
+      const f = [], alt = { g: gardens, p: plantings, si: localStorage.setItem };
+      try {
+        gardens = [{ id: "x');window.__pwned=1;('", name: '<img src=x onerror="window.__pwned=1">', width: 4, length: 3, dinge: [{ id: 'q"', art: 'haus', x_m: -5, y_m: 'NaN', w_m: 999, h_m: 2 }, { art: 'constructor', x_m: 1 }, null, { art: '__proto__' }], umriss: [[0, 0], ['x', 1], [2, 2]], nord: 'constructor' }]; plantings = [{ id: 'p1', gardenId: gardens[0].id, name: 'Salat', count: 3, date: _gsDayKey(), tasks: {} }];
+        const d = gsGartenDinge(gardens[0]); if (d.length !== 1 || d[0].w !== 30 || d[0].y !== 0) f.push('Dinge: ' + JSON.stringify(d)); if (_gsUmrissSicher(gardens[0].umriss) !== null) f.push('Umriss mit Text angenommen'); if (gsGartenModell(gardens[0]).bed.nord !== 'oben') f.push('Norden aus der Prototypkette');
+        const h = document.createElement('div'); h.innerHTML = _gsG3Karte(gardens[0]); document.body.appendChild(h); const echt = window.gsGarten3D; let id = null; window.gsGarten3D = x => { id = x; }; h.querySelector('.gs-g3').click(); window.gsGarten3D = echt; await new Promise(r => setTimeout(r, 250)); h.remove(); if (window.__pwned) f.push('Fremdtext lief'); if (id !== gardens[0].id) f.push('Karte öffnet den falschen Garten');
+        gardens[0].id = 'g'; plantings[0].gardenId = 'g'; if (!_gsPflanzungSetzen('p1', { x_m: 1.5, y_m: 0.5, w_m: 1, h_m: 0.3 }) || JSON.parse(localStorage.getItem('gs_plantings'))[0].x_m !== 1.5) f.push('Platz nicht gespeichert'); if (!_gsGartenSetzen('g', g => { g.nord = 'links'; }) || JSON.parse(localStorage.getItem('gs_gardens'))[0].nord !== 'links') f.push('Norden nicht gespeichert');
+        localStorage.setItem = function () { return false; }; const a = _gsPflanzungSetzen('p1', { x_m: 9 }), b = _gsGartenSetzen('g', g => { g.nord = 'rechts'; g.neu = 1; }); localStorage.setItem = alt.si; if (a !== false || b !== false || plantings[0].x_m !== 1.5 || gardens[0].nord !== 'links' || 'neu' in gardens[0]) f.push('voller Speicher: ' + JSON.stringify([a, b, plantings[0].x_m, gardens[0].nord]));
+        return { ok: !f.length, warum: f.join(' · '), info: 'Dinge gesiebt, Platz und Norden gespeichert' };
+      } finally { localStorage.setItem = alt.si; gardens = alt.g; plantings = alt.p; saveGardenData(); }
+    },
+  },
+  {
+    name: 'G3 · die Ansicht: steht auf heute, Haus und Baum werfen Schatten in die Sonnenstunden, Verschieben und Hinstellen landen am Garten, eine Aufgabe lässt sich im Modell erledigen',
+    lauf: async () => {
+      const f = [], alt = { g: gardens, p: plantings }, warte = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        gardens = [{ id: 'g', name: 'Test', width: 4, length: 3, nord: 'oben', dinge: [{ id: 'h', art: 'haus', x_m: 0, y_m: 3.2, w_m: 5, h_m: 3, hoch_m: 6 }] }]; plantings = [{ id: 'g3p', gardenId: 'g', name: 'Tomate', count: 4, date: _gsDayKey(new Date(Date.now() - 50 * 864e5)), x_m: 0.2, y_m: 0.2, w_m: 1.2, h_m: 1, tasks: { water: { active: true, intervalDays: 2, lastDone: new Date(Date.now() - 6 * 864e5).toISOString() } } }];
+        const m = gsGartenModell(gardens[0]), soll = gsGetDueTasks().filter(t => t.days <= 0 && t.plant.gardenId === 'g').length; if (!soll || (m.faellig.g3p || []).length !== soll) f.push('fällig: ' + soll + ' / ' + (m.faellig.g3p || []).length);
+        gsGarten3D('g'); for (let i = 0; i < 60 && !window._gsSim; i++) await warte(100); const s = window._gsSim; if (!s) return { ok: false, warum: 'Ansicht ging nicht auf' }; const t = document.getElementById('gs-sim-tag').textContent; if (!/^Heute · /.test(t) || Math.round(s.zustand.d) !== m.tag && Math.round(s.zustand.d) !== s.modell.tag) f.push('nicht heute: ' + t);
+        if (!s.zustand.hoch.some(b => b.hoch === 6)) f.push('Haus fehlt in den Sonnenstunden'); s.bauTun('neu:baum'); if ((JSON.parse(localStorage.getItem('gs_gardens'))[0].dinge || []).length !== 2) f.push('Baum nicht gespeichert'); s.bauTun('weg'); if (JSON.parse(localStorage.getItem('gs_gardens'))[0].dinge.length !== 1) f.push('Baum nicht entfernt');
+        s.waehleBau({ e: s.besetzung.liste[0] }); s.bauTun('dreh'); const p = JSON.parse(localStorage.getItem('gs_plantings'))[0]; if (p.w_m !== 1 || p.h_m !== 1.2) f.push('Drehen: ' + p.w_m + '×' + p.h_m);
+        s.bauTun('fertig'); const n0 = (plantings[0].diary || []).length; gsGarten3DTun('g3p', 'water'); if ((plantings[0].diary || []).length !== n0 + 1) f.push('Giessen steht nicht im Verlauf'); if ((s.modell.faellig.g3p || []).some(x => x.key === 'water')) f.push('Aufgabe bleibt im Modell'); gsSimZu(); if (window._gsSim) f.push('nicht aufgeräumt');
+        return { ok: !f.length, warum: f.join(' · '), info: t };
+      } finally { gsSimZu(); gardens = alt.g; plantings = alt.p; saveGardenData(); }
+    },
+  },
+  {
+    name: 'G4 · Schatten vom Haus: im Süden wird es dahinter schattig, im Norden nicht, ohne bekannte Himmelsrichtung keine Aussage — und der Planer setzt Sonnenhungriges nicht hinein',
+    lauf: async () => {
+      const f = [], g = (y, nord) => ({ id: 'g', width: 6, length: 4, nord, dinge: [{ art: 'haus', x_m: -1, y_m: y, w_m: 8, h_m: 3, hoch_m: 16 }] }), n = z => z.filter(q => q.kind === 'Schatten').length;
+      const sued = gsGartenSchatten(g(4.1, 'oben')), nord = gsGartenSchatten(g(-3.1, 'oben')); if (!n(sued) || n(nord) >= n(sued)) f.push('Süd ' + n(sued) + ' / Nord ' + n(nord)); if (gsGartenSchatten(g(4.1, '')).length) f.push('ohne Norden behauptet'); const u = sued.filter(q => q.kind === 'Schatten').reduce((a, q) => a + q.y_m, 0) / Math.max(1, n(sued)); if (!(u > 2)) f.push('Schatten auf der falschen Seite: y ' + u);
+      const D = { width: 6, length: 4, light: 'full_sun', soil: { type: 'loam' }, wishes: '6 Tomaten, viel Salat', extra: '', season: 'summer', level: 'medium', nord: 'oben', _heute: new Date(2026, 4, 10) }, pl = gsP4Plan(Object.assign({ zonen: sued }, D)), im = pl.plants.filter(p => p.name === 'Tomate' && _gsP4Zone(sued, { x: p.x_m, y: p.y_m, w: p.w_m, h: p.h_m }) === 'Schatten'); if (!pl.plants.some(p => p.name === 'Tomate')) f.push('keine Tomate'); if (im.length) f.push('Tomate im Hausschatten');
+      return { ok: !f.length, warum: f.join(' · '), info: 'Schattenfelder Süd ' + n(sued) + ', Nord ' + n(nord) };
+    },
+  },
+  {
+    name: 'G5 · Sensoren beantworten Feuchte, Licht und pH — nur mit genug plausiblen Werten, mit Quelle und Alter, nie über eine Angabe von Hand und nie aus einem anderen Garten',
+    lauf: async () => {
+      const f = [], alt = { d: localStorage.getItem('gs_geraete'), m: localStorage.getItem('gs_messwerte'), g: gardens, p: plantings, tw: localStorage.getItem('gs_garden_twin'), w: window.gsPPfetchWeather };
+      try {
+        localStorage.removeItem('gs_garden_twin'); window.gsPPfetchWeather = async () => {}; const jetzt = Date.now(), w = (gid, metric, h, wert, q) => ({ geraet_id: gid, metric, wert, ts: new Date(jetzt - h * 36e5).toISOString(), quality: q || 0 }); gardens = [{ id: 'g', name: 'G', width: 4, length: 3, light: 'shade', soil: 'loam' }, { id: 'h', name: 'H', width: 4, length: 3 }]; plantings = [];
+        const setz = l => { localStorage.setItem('gs_geraete', JSON.stringify([{ id: 's1', kind: 'gs_soil', name: 'Stab', garden_id: 'g', status: 'active' }, { id: 's2', kind: 'gs_soil', name: 'Fremd', garden_id: 'h', status: 'active' }, { id: 'w', kind: 'weather', name: 'W', garden_id: 'g', status: 'active' }])); localStorage.setItem('gs_messwerte', JSON.stringify(l.sort((a, b) => a.ts < b.ts ? -1 : 1))); };
+        setz([1, 2, 3, 4].map(h => w('s1', 'soil_moisture', h, 10))); if (Object.keys(gsGartenSensorAngaben(gardens[0])).length) f.push('vier Werte reichen als Aussage'); setz([1, 30, 60, 90].map(h => w('s1', 'soil_moisture', h, 10))); if (Object.keys(gsGartenSensorAngaben(gardens[0])).length) f.push('vier Tage mit je einem Wert reichen'); setz(Array.from({ length: 20 }, (_, i) => w('s1', 'soil_moisture', i / 20, 10))); if (Object.keys(gsGartenSensorAngaben(gardens[0])).length) f.push('eine Stunde reicht als Aussage');
+        const l = []; for (let h = 1; h < 120; h++) { l.push(w('s1', 'soil_moisture', h, 12), w('s2', 'soil_moisture', h, 90), w('w', 'soil_moisture', h, 90)); l.push(w('s1', 'soil_moisture', h + 0.3, 99, 1), w('s1', 'soil_moisture', h + 0.6, 99, 1)); const st = new Date(jetzt - h * 36e5).getHours(); l.push(w('s1', 'light', h, st >= 9 && st < 17 ? 60000 : 500)); } l.push(w('s1', 'ph', 30, 5.4)); setz(l);
+        const a = gsGartenSensorAngaben(gardens[0]); if ((a['pp-soil-moisture'] || {}).wert !== 'dry' || (a['pp-light'] || {}).wert !== 'full_sun' || (a['pp-soil-ph'] || {}).wert !== 'acid') f.push('Aussagen: ' + JSON.stringify(a)); if (!/^Sensor · Stab · /.test((a['pp-soil-moisture'] || {}).quelle || '')) f.push('Quelle fehlt');
+        openGardenAI(); const v = i => document.getElementById(i).value; if (v('pp-light') !== 'full_sun' || v('pp-soil-moisture') !== 'dry' || v('pp-soil-ph') !== 'acid') f.push('nicht eingesetzt: ' + [v('pp-light'), v('pp-soil-moisture'), v('pp-soil-ph')]); if (!/Sensor · Stab/.test(document.getElementById('pp-weiss').textContent)) f.push('Quelle steht nicht da');
+        const e = document.getElementById('pp-light'); e.value = 'part_sun'; e.dispatchEvent(new Event('change', { bubbles: true })); _gsPPliveRechnen(); gsPPgoStep(3); const L = _gsPPweissListe().find(x => x.name === 'Licht'); if (v('pp-light') !== 'part_sun' || L.quelle !== 'von dir' || /Sonne/.test(L.wert) && /h/.test(L.wert)) f.push('Hand gilt nicht: ' + JSON.stringify(L)); gsPPvorlageNehmen(1, { leise: true, fuerGarten: true }); if (v('pp-soil-moisture') !== 'wet' || v('pp-soil-ph') !== 'unknown') f.push('Garten H: ' + v('pp-soil-moisture') + ', ' + v('pp-soil-ph'));
+        return { ok: !f.length, warum: f.join(' · '), info: a['pp-soil-moisture'].text + ', ' + a['pp-light'].text + ', ' + a['pp-soil-ph'].text };
+      } finally { closeModal('modal-planner-pro'); window.gsPPfetchWeather = alt.w; gardens = alt.g; plantings = alt.p; [['gs_geraete', alt.d], ['gs_messwerte', alt.m], ['gs_garden_twin', alt.tw]].forEach(x => x[1] == null ? localStorage.removeItem(x[0]) : localStorage.setItem(x[0], x[1])); }
+    },
+  },
+  {
+    name: 'G6 · Garten-Gedächtnis: einmal eingegeben, beim nächsten Öffnen da — am richtigen Garten, nichts Angenommenes; der Entwurf rechnet beim Tippen mit; der Plan kommt mit Platz und Terminen in den Garten',
+    lauf: async () => {
+      const f = [], alt = { g: gardens, p: plantings, tw: localStorage.getItem('gs_garden_twin'), w: window.gsPPfetchWeather, a: window.gsPPloadAgronomy, c: window.gsConfirmModal, si: localStorage.setItem, o: window.gsGarten3D }, warte = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        localStorage.removeItem('gs_garden_twin'); window.gsPPfetchWeather = async () => {}; window.gsPPloadAgronomy = async () => {}; window.gsConfirmModal = async () => true; let offen = 0; window.gsGarten3D = () => { offen++; }; gardens = [{ id: 'g', name: 'G', width: 5, length: 3, light: 'full_sun', soil: 'loam' }, { id: 'h', name: 'H', width: 2, length: 2, light: 'shade', soil: 'clay' }]; plantings = [];
+        const v = i => document.getElementById(i).value, s = (i, w) => { const e = document.getElementById(i); e.value = w; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
+        openGardenAI(); s('pp-nord', 'links'); s('pp-soil-ph', 'neutral'); s('pp-personen', '4'); s('pp-extra', 'ohne Kürbis'); s('pp-wishes', 'Salat'); await warte(700); const e1 = document.getElementById('pp-vorschau').textContent; s('pp-wishes', '12 Fenchel, Salat'); await warte(700); const e2 = document.getElementById('pp-vorschau').textContent; if (!/Sorten · \d+ Pflanzen/.test(e1) || !/Fenchel/.test(e2) || e1 === e2) f.push('Entwurf folgt nicht: ' + e2.slice(-80));
+        await gsPPrun({ ohneKi: true }); const g = JSON.parse(localStorage.getItem('gs_gardens'))[0]; if (g.nord !== 'links' || g.ph !== 'neutral' || !g.planer || g.planer.personen !== 4 || g.planer.wunsch !== '12 Fenchel, Salat') f.push('nicht gemerkt: ' + JSON.stringify(g)); if ('feucht' in g) f.push('Angenommenes gemerkt');
+        ['pp-nord', 'pp-soil-ph', 'pp-personen', 'pp-extra', 'pp-wishes'].forEach(i => { document.getElementById(i).value = i === 'pp-personen' ? '0' : i === 'pp-nord' ? 'oben' : i === 'pp-soil-ph' ? 'unknown' : ''; }); openGardenAI(); if ([v('pp-nord'), v('pp-soil-ph'), v('pp-personen'), v('pp-extra'), v('pp-wishes')].join('|') !== 'links|neutral|4|ohne Kürbis|12 Fenchel, Salat') f.push('nicht wieder da: ' + [v('pp-nord'), v('pp-soil-ph'), v('pp-personen'), v('pp-wishes')].join('|'));
+        gsPPvorlageNehmen(1, { leise: true, fuerGarten: true }); if (v('pp-nord') !== 'oben' || v('pp-soil-ph') !== 'unknown') f.push('Angaben von G bei H'); gsPPvorlageNehmen(0, { leise: true, fuerGarten: true }); await gsPPrun({ ohneKi: true }); const pl = _gsPP.plan.plants.length;
+        localStorage.setItem = function () { return false; }; await gsPPalles(); localStorage.setItem = alt.si; if (plantings.length || offen) f.push('voller Speicher legt an: ' + plantings.length); await gsPPalles(); if (plantings.length !== pl || offen !== 1) f.push('angelegt ' + plantings.length + ' von ' + pl); const q = plantings[0], w = _gsPP.plan.plants[0]; if (q.x_m !== w.x_m || q.y_m !== w.y_m || q.plant_date !== w.plant_date || q.gardenId !== 'g') f.push('Platz: ' + JSON.stringify(q)); if (!_gsPflanzungLage(q) || _gsPflanzungLage(Object.assign({}, q, { gardenId: 'h' }))) f.push('Platz nach Umzug'); await gsPPalles(); if (plantings.length !== pl) f.push('zweimal angelegt');
+        plantings = plantings.filter((x, i) => i % 3 === 0); openGardenAI(); await gsPPrun({ ohneKi: true }); const da = _gsPP.plan.plants.filter(p => p.existing), neu = _gsPP.plan.plants.filter(p => !p.existing); if (!da.length || !neu.length) f.push('Bestand ' + da.length + ', neu ' + neu.length); neu.forEach(n => da.forEach(d => { if (n.x_m < d.x_m + d.w_m - 0.02 && n.x_m + n.w_m > d.x_m + 0.02 && n.y_m < d.y_m + d.h_m - 0.02 && n.y_m + n.h_m > d.y_m + 0.02) f.push(n.name + ' liegt auf ' + d.name); })); gsPPgoStep(4); gsPPbestand(false); await gsPPrun({ ohneKi: true }); if (_gsPP.plan.plants.some(p => p.existing)) f.push('Haken aus wirkt nicht');
+        return { ok: !f.length, warum: Array.from(new Set(f)).slice(0, 6).join(' · '), info: pl + ' Einträge gepflanzt, danach ' + neu.length + ' neue um ' + da.length + ' herum' };
+      } finally { localStorage.setItem = alt.si; window.gsConfirmModal = alt.c; window.gsGarten3D = alt.o; window.gsPPfetchWeather = alt.w; window.gsPPloadAgronomy = alt.a; closeModal('modal-planner-pro'); gardens = alt.g; plantings = alt.p; saveGardenData(); if (alt.tw) localStorage.setItem('gs_garden_twin', alt.tw); }
+    },
+  },
   {
     name: 'V4 · der ganze Weg (gsPPrun): ohne KI steht ein Plan mit Band da, mit KI ohne Band; Wünsche, Beetplan, Simulation und Anpassen sind da; „ohne Tomaten" und − / ✕ rechnen ohne Anfrage neu',
     lauf: async () => {

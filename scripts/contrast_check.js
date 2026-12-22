@@ -356,6 +356,12 @@ async function medianFarben(leser, pngBuffer, punkte) {
         openGardenAI(); const s = (i, v) => { const e = document.getElementById(i); if (e) e.value = v; }; s('pp-width', '4'); s('pp-length', '3'); s('pp-season', 'summer');
         gsPPgoStep(4); s('pp-wishes', 'Tomaten, Salat, Mangold, viel Trampolin, bienenfreundlich'); s('pp-extra', 'ohne Fenchel'); gsPPverstehen(); return document.getElementById('pp-view-4');
       }],
+      // Garten in 3D: Karte einer Pflanze mit Aufgabe und Sensor, Einrichten-Leiste, Schilder (gemessen wird die Bedienung)
+      ['garten-3d', () => {
+        gsGarten3D(gardens[0].id); const el = document.getElementById('gs-sim'), i = document.getElementById('gs-sim-info'), b = document.getElementById('gs-sim-bauen-leiste');
+        i.hidden = b.hidden = false; i.innerHTML = '<div class="gs-sim-name">6× Tomate</div><button type="button" class="gs-sim-t voll">💧 Giessen — erledigt</button><div class="gs-sim-st">📍 Platz geschätzt</div>'; b.innerHTML = '<div class="gs-sim-hin">Zieh eine Pflanze dorthin, wo sie steht.</div><div class="gs-sim-tasten"><button type="button" class="gs-sim-t">🌳 Baum</button></div>';
+        document.getElementById('gs-sim-schilder').innerHTML = '<div class="gs-sim-schild sensor" style="transform:translate(120px,420px)">24 % · Stab</div><div class="gs-sim-schild tun" style="transform:translate(20px,460px)">💧 fällig</div>'; return el;
+      }],
       ['simulation', () => {
         // Ohne 3D-Bibliothek (file://): gemessen wird die Bedienung, die ueber dem Bild liegt
         const p = gsP4Plan({ width: 3, length: 2, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: 'Tomaten', extra: '' }); delete p._C; delete p._W;

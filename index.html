@@ -5643,12 +5643,12 @@ window._gsArtenFehlstart = function () {
          geschaetzt: der Titel bekam 96 von 412 px.
          Jetzt zwei Zeilen: oben der Titel ueber die volle Breite, darunter
          die Werkzeuge als eigene, umbrechende Reihe. -->
-    <div class="mhdr pp-hdr" style="background:linear-gradient(135deg,rgba(27,94,32,.10),rgba(46,125,50,.04));border-radius:var(--r-lg);padding:10px 14px;margin:0 16px 8px;">
+    <div class="mhdr pp-hdr">
       <div class="pp-hdr-top">
-      <span class="memoji">🧠</span>
+      <span class="memoji" aria-hidden="true">🌿</span>
       <div style="flex:1;min-width:0;">
-        <h2 style="display:flex;align-items:center;gap:8px;">KI-Gartenplaner PRO <span style="font-size:var(--fs-xs);font-weight:800;background:#2e7d32;color:#fff;padding:2px 7px;border-radius:var(--r-sm);letter-spacing:.3px;">v4</span></h2>
-        <p style="font-size:var(--fs-sm);color:var(--muted);">Foto-Flächenmessung · Boden-Scan · Wetter · 3D-Modell · Gewächshaus</p>
+        <h2>Garten-Planer</h2>
+        <p>Rechnet mit deinem Garten, dem Sonnenlauf und der Saison.</p>
       </div>
       </div>
       <div class="pp-hdr-tools">
@@ -5663,14 +5663,15 @@ window._gsArtenFehlstart = function () {
 
     <!-- Step Progress Bar -->
     <div id="pp-stepbar" style="display:flex;gap:4px;padding:6px 16px 10px;">
-      <div class="pp-step active" data-step="1" onclick="gsPPgoStep(1)"><span>1</span>📐<span class="pp-step-lbl"> Fläche</span></div>
-      <div class="pp-step" data-step="2" onclick="gsPPgoStep(2)"><span>2</span>🌱<span class="pp-step-lbl"> Boden</span></div>
-      <div class="pp-step" data-step="3" onclick="gsPPgoStep(3)"><span>3</span>☀️<span class="pp-step-lbl"> Licht + Wetter</span></div>
-      <div class="pp-step" data-step="4" onclick="gsPPgoStep(4)"><span>4</span>🎯<span class="pp-step-lbl"> Wünsche</span></div>
-      <div class="pp-step" data-step="5" onclick="gsPPgoStep(5)"><span>5</span>🧠<span class="pp-step-lbl"> Plan</span></div>
+      <div class="pp-step active" data-step="1" onclick="gsPPgoStep(1)"><span>1</span><span class="pp-step-lbl"> Fläche</span></div>
+      <div class="pp-step" data-step="2" onclick="gsPPgoStep(2)"><span>2</span><span class="pp-step-lbl"> Boden</span></div>
+      <div class="pp-step" data-step="3" onclick="gsPPgoStep(3)"><span>3</span><span class="pp-step-lbl"> Licht</span></div>
+      <div class="pp-step" data-step="4" onclick="gsPPgoStep(4)"><span>4</span><span class="pp-step-lbl"> Wünsche</span></div>
+      <div class="pp-step" data-step="5" onclick="gsPPgoStep(5)"><span>5</span><span class="pp-step-lbl"> Plan</span></div>
     </div>
 
     <div style="padding:4px 16px 20px;">
+      <div id="pp-wissen" class="gs-pw"><div id="pp-vorschau" class="gs-p4-vorschau"></div><div id="pp-weiss"></div></div>
 
       <!-- ══ STEP 1: FLÄCHE ══ -->
       <div class="pp-stepview active" id="pp-view-1">
@@ -5689,8 +5690,8 @@ window._gsArtenFehlstart = function () {
           <div style="font-weight:800;margin-bottom:4px;">📏 Du hast LiDAR!</div>
           Dein iPhone misst dank LiDAR-Sensor cm-genau. Tipp: <b>Apple-Massband-App</b> öffnen, Garten ausmessen, dann hier unter „Masse" eintragen — viel präziser als jede Foto-Schätzung.
         </div>
-        <div style="background:var(--card);border-radius:var(--r-md);padding:14px;margin-bottom:10px;">
-          <div style="font-size:var(--fs-md);font-weight:800;color:var(--g-dark);margin-bottom:6px;">📸 Visuelle Flächenerfassung</div>
+        <details class="gs-pw-mehr">
+          <summary>📸 Mit Foto ausmessen oder zeichnen</summary>
           <div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.55;margin-bottom:10px;">
             Wähle eine Methode — KI misst dann Länge, Breite, Form und Fläche.
           </div>
@@ -5727,16 +5728,16 @@ window._gsArtenFehlstart = function () {
             </div>
             <div style="font-size:var(--fs-xs);color:var(--muted);text-align:center;margin-top:6px;">Tippe Punkte, um den Umriss deines Gartens zu zeichnen — schließe mit „Fertig"</div>
           </div>
-        </div>
+        </details>
 
         <div style="background:var(--card);border-radius:var(--r-md);padding:14px;margin-bottom:10px;">
           <div style="font-size:var(--fs-sm);font-weight:800;color:var(--text);margin-bottom:6px;">📏 Maße</div>
+          <!-- v31.58: Vorbelegung aus dem Garten-Scan sichtbar machen. Startet
+               verborgen; openGardenAI blendet es ein, wenn ein Zwilling da ist. -->
+          <div id="pp-twin-hint" style="display:none;background:var(--bg-success-soft);border-left:3px solid var(--g-main);border-radius:0 var(--r-md) var(--r-md) 0;padding:9px 12px;margin-bottom:10px;font-size:var(--fs-sm);color:var(--g-dark);line-height:1.5;"></div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
             <div class="mp-field" style="margin-bottom:4px;">
               <label style="font-size:var(--fs-xs);">Breite (m)</label>
-              <!-- v31.58: Vorbelegung aus dem Garten-Scan sichtbar machen. Startet
-                   verborgen; openGardenAI blendet es ein, wenn ein Zwilling da ist. -->
-              <div id="pp-twin-hint" style="display:none;background:var(--bg-success-soft);border-left:3px solid var(--g-main);border-radius:0 var(--r-md) var(--r-md) 0;padding:9px 12px;margin-bottom:10px;font-size:var(--fs-sm);color:var(--g-dark);line-height:1.5;"></div>
               <input class="mp-input" type="number" id="pp-width" placeholder="5" min="0.5" step="0.1" oninput="gsPPcalcArea()">
             </div>
             <div class="mp-field" style="margin-bottom:4px;">
@@ -5757,7 +5758,6 @@ window._gsArtenFehlstart = function () {
             <label style="font-size:var(--fs-xs);" for="pp-nord">Wo ist Norden? (Hohes kommt nach Norden, damit es keinen Schatten wirft)</label>
             <select class="mp-select" id="pp-nord" onchange="gsPPvorschau()"><option value="oben">Oben im Plan</option><option value="rechts">Rechts</option><option value="unten">Unten</option><option value="links">Links</option></select>
           </div>
-          <div id="pp-vorschau" class="gs-p4-vorschau"></div>
         </div>
 
         <div style="display:flex;justify-content:flex-end;gap:8px;">
@@ -5859,7 +5859,7 @@ window._gsArtenFehlstart = function () {
         </div>
 
         <div id="pp-sensor-hint" style="background:linear-gradient(135deg,rgba(2,119,189,.08),rgba(2,119,189,.02));border-radius:var(--r-md);padding:10px 12px;margin-bottom:10px;font-size:var(--fs-sm);color:var(--text2);line-height:1.5;border-left:3px solid #0277bd;">
-          📶 <b>Geräte-Integration:</b> Verbinde GreenScan-kompatible Bluetooth-Sensoren — Boden-Feuchte, Temperatur und Licht fließen live ein.
+          📟 <b>Sensoren:</b> Hängt ein Gerät an diesem Garten, nehme ich Bodenfeuchte, Licht und pH von dort — du tippst nichts mehr ein.
           <button onclick="gsPPtryBluetooth()" style="margin-top:6px;font-size:var(--fs-sm);padding:5px 10px;background:#0277bd;color:#fff;border:none;border-radius:var(--r-sm);cursor:pointer;">Sensor verbinden</button>
         </div>
 
@@ -5985,8 +5985,8 @@ window._gsArtenFehlstart = function () {
 .gs-grp > summary::after{content:'\203a';font-size:var(--fs-xl);color:var(--muted);transition:transform var(--dur-fast) ease;}
 .gs-grp[open] > summary::after{transform:rotate(90deg);}
 .gs-grp[open] > summary{border-bottom:1px solid var(--border);}
-.pp-step{flex:1;background:var(--card);border:1.5px solid var(--border);border-radius:var(--r-md);padding:6px 4px;font-size:var(--fs-xs);font-weight:700;color:var(--text2);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.25;transition:var(--dur);}
-.pp-step span{display:block;font-size:var(--fs-sm);font-weight:800;color:var(--g-main);margin-bottom:2px;}
+.pp-step{flex:1 1 auto;white-space:nowrap;min-height:36px;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--card);border:1.5px solid var(--border);border-radius:var(--r-md);padding:6px 4px;font-size:var(--fs-xs);font-weight:700;color:var(--text2);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.25;transition:var(--dur);}
+.pp-step span{display:inline;font-size:var(--fs-sm);font-weight:800;color:var(--g-main);margin-bottom:2px;}
 .pp-step.active{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;border-color:#1b5e20;}
 .pp-step.active span{color:#e8f5e9;}
 .pp-step.done{background:rgba(46,125,50,.08);border-color:#2e7d32;color:var(--c-success-d);}
@@ -6415,6 +6415,49 @@ li.laeuft .gs-s-erg{color:var(--muted);}
 .gs-sim-info,.gs-sim-leg{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom, 0px) + 128px);background:#12301af2;border-radius:16px;padding:12px 14px;width:min(270px, calc(100vw - 84px));font-size:13px;line-height:1.45;}
 .gs-sim-leg{bottom:auto;top:calc(env(safe-area-inset-top, 0px) + 84px);font-size:12px;}
 .gs-sim-info[hidden],.gs-sim-leg[hidden]{display:none;}
+.gs-sim-t{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid #ffffff55;background:#2b7530;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;}
+.gs-sim-t.voll{display:block;width:100%;margin-top:8px;white-space:normal;border-radius:12px;text-align:left;}
+.gs-sim-bau{position:absolute;left:0;right:0;bottom:0;background:#12301af2;padding:12px 14px calc(env(safe-area-inset-bottom, 0px) + 14px);min-height:96px;box-sizing:border-box;}
+.gs-sim-bau[hidden]{display:none;}
+.gs-sim-unten.bau{display:none;}
+.gs-sim-hin{font-size:13px;font-weight:700;margin-bottom:8px;}
+.gs-sim-tasten{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;}
+.gs-sim-schild.sensor{background:#e3f2fd;color:#0d3c75;}
+.gs-sim-schild.tun{background:#ffe082;color:#3b2a00;margin-top:-22px;}
+.pp-hdr{background:linear-gradient(135deg,#14421a,#2b7530);border-radius:var(--r-lg);padding:14px 16px;margin:0 16px 8px;}
+#modal-planner-pro .pp-hdr h2{color:#fff;margin:0;}
+#modal-planner-pro .pp-hdr p{font-style:normal;color:#e3f0dc;font-size:var(--fs-sm);margin:2px 0 0;}
+#modal-planner-pro .pp-hdr-tools button{background:#ffffff22 !important;border:1px solid #ffffff55 !important;color:#fff !important;margin:0 !important;min-height:36px;}
+.gs-pw{background:var(--card);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:12px;}
+.gs-pw[hidden]{display:none;}
+.gs-pw .gs-p4-svg{max-height:210px;}
+.gs-pw-satz{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0 10px;border-bottom:1px solid var(--border);margin-bottom:10px;color:var(--text);font-size:var(--fs-sm);}
+.gs-pw-satz small,.gs-pw-stueck small{display:block;font-size:var(--fs-xs);color:var(--text2);font-weight:600;}
+.gs-pw-satz .gs-p4-knopf{margin:0;flex:0 0 auto;}
+.gs-pw-kopf{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-sm);color:var(--text);margin-bottom:8px;}
+.gs-pw-kopf span{color:var(--text2);white-space:nowrap;}
+.gs-pw-auf{border:none;background:none;color:var(--g-dark);font:inherit;font-weight:800;min-height:28px;padding:0 4px;cursor:pointer;}
+#pp-wissen[data-schritt="2"] .gs-p4-svg,#pp-wissen[data-schritt="3"] .gs-p4-svg,#pp-wissen[data-schritt="4"] .gs-p4-svg{max-height:140px;}
+.gs-pw-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px;}
+.gs-pw-stueck{display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:var(--fs-sm);text-align:left;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent;}
+.gs-pw-stueck.fehlt{border-style:dashed;background:transparent;}
+.gs-pw-t{min-width:0;overflow:hidden;}
+.gs-pw-t b,.gs-pw-t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;}
+.gs-pw-da{display:flex;gap:10px;align-items:center;min-height:36px;margin-top:8px;font-size:var(--fs-sm);color:var(--text);cursor:pointer;}
+.gs-pw-da input{width:20px;height:20px;accent-color:#2e7d32;flex:0 0 auto;}
+.gs-pw-mehr{background:var(--card);border-radius:var(--r-md);padding:4px 14px;margin-bottom:10px;}
+.gs-pw-mehr summary{min-height:44px;display:flex;align-items:center;font-size:var(--fs-md);font-weight:800;color:var(--g-dark);cursor:pointer;}
+.gs-g3{position:relative;cursor:pointer;background:#dfe9d3;overflow:hidden;border-radius:var(--r-lg) var(--r-lg) 0 0;}
+.gs-g3-bild{height:190px;display:flex;align-items:center;justify-content:center;color:#24401f;}
+.gs-g3-bild img{width:100%;height:100%;object-fit:cover;display:block;}
+.gs-g3-bild .gs-p4-svg{max-height:176px;color:#24401f;}
+.gs-g3-chips{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;}
+.gs-g3-chip{background:#12301ae6;color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;}
+.gs-g3-chip.warn{background:#ffe082;color:#3b2a00;}
+.gs-g3-chip.gut{background:#2b7530;}
+.gs-g3-neben{position:fixed;left:-2000px;top:0;width:480px;height:240px;overflow:hidden;pointer-events:none;}
+.gs-g3-neben>*{display:none;}
+.gs-g3-neben>#gs-sim-bild{display:block;}
 .gs-sim-name{font-size:16px;font-weight:800;padding-right:34px;}
 .gs-sim-st{color:#e3f0dc;}
 .gs-sim-daten{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin:7px 0;}
@@ -68690,8 +68733,8 @@ function closeGardenScanner() {
 
 var _gsPP = { step: 1, photoB64: null, soilB64: null, canvasPoints: [], plan: null, weather: null };
 
-function openGardenAI() {
-  _gsPP = { step: 1, photoB64: null, soilB64: null, canvasPoints: [], plan: null, weather: null };
+function openGardenAI(ohneGarten) {
+  _gsPP = { hand: {}, quelle: {}, step: 1, photoB64: null, soilB64: null, canvasPoints: [], plan: null, weather: null };
 
   // Pre-fill Größe aus gardens[0]
   try {
@@ -68762,10 +68805,11 @@ function openGardenAI() {
     }
   } catch(e) {}
 
+  if (ohneGarten !== true) { try { _gsPPgartenVor(); } catch (e) { console.warn('[Planer] Garten:', e); } }
   gsPPgoStep(1);
   // v23.89: LiDAR-Detection — nur iOS, wenn vermutlich Pro-Modell
   try { gsPPdetectLidar(); } catch(_){}
-  openModal('modal-planner-pro');
+  openModal('modal-planner-pro'); _gsPPlive();
 }
 
 // v23.89: LiDAR-Detection für iOS Pro-iPhones
@@ -69068,7 +69112,7 @@ window.gsPlanOhneGarten = function () {
     // sonst in den naechsten. Der Ort wird danach aus deinem eigenen Standort vorbelegt (openGardenAI), nie aus einem Garten.
     var gh = document.getElementById('pp-greenhouse'); if (gh) gh.checked = !!gh.defaultChecked;
     var ort = document.getElementById('pp-location'); if (ort) ort.value = '';
-    if (typeof openGardenAI === 'function') openGardenAI();
+    if (typeof openGardenAI === 'function') openGardenAI(true);
     if (window._gsPP) _gsPP.ohneGarten = true;
     var tw = (typeof gsTwinGet === 'function') ? gsTwinGet() : null;
     if (!(tw && tw.bed)) {
@@ -69185,6 +69229,9 @@ function gsPPvorlageNehmen(idx, opts) {
       if (st) { sel.value = st.value; uebernommen.push('Boden'); bodenDa = true; }
     }
     if (streng && sel && !bodenDa) { sel.value = 'unknown'; aus.fehlt.push('Boden'); }
+    _gsPP.hand = {};   // wer einen Garten uebernimmt, will dessen Angaben — was danach von Hand geaendert wird, gilt
+    _gsPP.gartenId = g.id; _gsPP.leer = false; _gsPP.da = 0; _gsPPwissenSetzen(g, streng).forEach(function (n) { uebernommen.push(n); });
+    if (_gsPP.sensor && _gsPP.sensor['pp-light']) aus.fehlt = aus.fehlt.filter(function (x) { return x !== 'Licht'; });
     try { if (typeof gsPPcalcArea === 'function') gsPPcalcArea(); } catch (_) {}
     if (typeof gsHaptic === 'function') gsHaptic('tap');
     if (!opts.leise && typeof gsToast === 'function') {
@@ -69208,6 +69255,8 @@ function gsPPgoStep(n) {
   // kann sich zwischen zwei Planer-Besuchen geaendert haben.
   if (n === 1) { try { gsPPgartenVorlage(); gsPPvorschau(); } catch (_) {} }
   if (n === 4) { try { gsPPverstehen(); } catch (_) {} }
+  var _wi = document.getElementById('pp-wissen'); if (_wi) { _wi.hidden = n === 5; _wi.setAttribute('data-schritt', n); }
+  if (n !== 5) { try { _gsPPlive(); } catch (_) {} }
   if (n !== 5 && _gsPP.sofort) { _gsPP.lauf = (_gsPP.lauf || 0) + 1; _gsPP.sofort = null; }   // wer zurueckgeht, bricht die laufende Verfeinerung ab
   document.querySelectorAll('#pp-stepbar .pp-step').forEach(function(s) {
     var sn = parseInt(s.getAttribute('data-step'), 10);
@@ -70714,7 +70763,7 @@ var GS_P4_ZIELE = [
 var GS_P4_BELIEBT = 'Tomate,Salat,Zucchini,Karotte,Radieschen,Buschbohne,Kohlrabi,Mangold,Randen,Erdbeere,Petersilie,Schnittlauch,Basilikum,Gurke,Zwiebel,Nüsslisalat,Lauch,Spinat,Kefe,Kartoffel,Paprika,Ringelblume'.split(',');
 var GS_P4_EMOJI = { tomate:'🍅', gurke:'🥒', zucchini:'🥒', kuerbis:'🎃', moehre:'🥕', kohl:'🥬', kohlrabi:'🥬', rosette:'🥗', radies:'🔴', ruebe:'🟣', halm:'🧅', kletter:'🫛', busch:'🌿', feder:'🌿', blume:'🌼', kapu:'🌼', lavendel:'💜', nadel:'🌿', strauch:'🫐', erdbeere:'🍓', baum:'🌳', mais:'🌽', sonne:'🌻', mangold:'🥬', rhabarber:'🌱' };
 var GS_P4_EMOJI_K = { Paprika:'🫑', Chili:'🌶️', Aubergine:'🍆', Kartoffel:'🥔', Knoblauch:'🧄', Brokkoli:'🥦', Wassermelone:'🍉', Zuckermelone:'🍈', Apfel:'🍎', Birne:'🍐', Kirsche:'🍒', Aprikose:'🍑', Tafeltraube:'🍇', Suesskartoffel:'🍠', Himbeere:'🍓', Buschbohne:'🫘', Stangenbohne:'🫘', Feuerbohne:'🫘', 'Dicke Bohne':'🫘', Heidelbeere:'🫐' };
-var GS_P4_FARBE = { tomate:'c62828', gurke:'43a047', zucchini:'558b2f', kuerbis:'ef6c00', moehre:'fb8c00', kohl:'5b8f7b', kohlrabi:'7cb342', rosette:'8bc34a', radies:'d81b60', ruebe:'8e24aa', halm:'9ccc65', kletter:'66bb6a', busch:'388e3c', feder:'7cb342', blume:'fbc02d', kapu:'ff7043', lavendel:'7e57c2', nadel:'607d6b', strauch:'ad1457', erdbeere:'e91e63', baum:'2e7d32', mais:'fdd835', sonne:'ffca28', mangold:'c2185b', rhabarber:'c62828' };
+var GS_P4_FARBE = { tomate:'c62828', gurke:'43a047', zucchini:'558b2f', kuerbis:'ef6c00', moehre:'fb8c00', kohl:'5b8f7b', kohlrabi:'7cb342', rosette:'8bc34a', radies:'d81b60', ruebe:'8e24aa', halm:'9ccc65', kletter:'66bb6a', busch:'388e3c', feder:'7cb342', blume:'fbc02d', kapu:'ff7043', lavendel:'7e57c2', nadel:'607d6b', strauch:'ad1457', erdbeere:'c2185b', baum:'2e7d32', mais:'fdd835', sonne:'ffca28', mangold:'c2185b', rhabarber:'c62828' };
 
 function _gsP4N(s) {
   return String(s == null ? '' : s).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
@@ -71380,11 +71429,11 @@ function gsP4Sonne(datum, stunde, lat) {
   var az = Math.atan2(Math.sin(hw), Math.cos(hw) * Math.sin(la) - Math.tan(de) * Math.cos(la));   // 0 = Sued, + = West
   return { hoehe: hoehe, azimut: az };
 }
-function gsP4Sonnenstunden(bloecke, x, y, datum, lat, N, hEigen) {
+function gsP4Sonnenstunden(bloecke, x, y, datum, lat, N, hEigen, abHoehe) {
   var s = 0, nx = N[0], ny = N[1];   // N zeigt nach Norden, Osten = N um 90° im Uhrzeigersinn (Blick von oben, y nach unten)
   var ox = -ny, oy = nx;
   for (var st = 4.25; st < 20; st += 0.5) {
-    var p = gsP4Sonne(datum, st, lat); if (p.hoehe < 0.05) continue;
+    var p = gsP4Sonne(datum, st, lat); if (p.hoehe < (abHoehe || 0.05)) continue;
     var sued = Math.cos(p.azimut), west = Math.sin(p.azimut), dx = -sued * nx - west * ox, dy = -sued * ny - west * oy, tan = Math.tan(p.hoehe), frei = true;
     for (var i = 0; i < bloecke.length && frei; i++) {
       var b = bloecke[i], dh = b.hoch - (hEigen || 0); if (dh <= 0.05) continue;
@@ -71425,10 +71474,10 @@ function gsP4Plan(data, opts) {
   Object.keys(ae.muss || {}).forEach(function (k) { delete W.nicht[k]; W.muss[k] = { n: ae.muss[k] || 0, w: 1 }; });
   var bw = Math.max(0.2, +data.width || 3), bl = Math.max(0.2, +data.length || 3), zr = _gsP4Zeitraum(data.season, data._heute), kl = _gsP4Klima(data);
   var twin = data._twinPasst && typeof gsTwinGet === 'function' ? gsTwinGet() : null, twB = twin && Array.isArray(twin.beds) && twin.beds.length ? twin.beds : null;
-  var fl = gsP4Flaeche(bw, bl, data.shape, data.umriss || null, twB), bestand = twin && Array.isArray(twin.plants) ? twin.plants.filter(function (p) { return p && isFinite(+p.x_m) && isFinite(+p.y_m); }) : [], frei = _gsP4Freie(fl.beete, bestand);
+  var fl = gsP4Flaeche(bw, bl, data.shape, data.umriss || null, twB), bestand = twin && Array.isArray(twin.plants) ? twin.plants.filter(function (p) { return p && isFinite(+p.x_m) && isFinite(+p.y_m); }) : (Array.isArray(data.bestand) ? data.bestand : []).filter(function (p) { return p && isFinite(+p.x_m) && isFinite(+p.y_m); }), frei = _gsP4Freie(fl.beete, bestand);
   if (!frei.length) frei = [{ x: 0, y: 0, w: 0.01, h: 0.01, label: '' }];
   var netto = bestand.length ? frei.reduce(function (s, b) { return s + b.w * b.h; }, 0) : fl.netto;
-  var C = { zr: zr, kl: kl, licht: data.light || 'part_sun', boden: (data.soil || {}).type, feucht: (data.soil || {}).moisture, ph: (data.soil || {}).ph, level: data.level || 'medium', netto: Math.max(0.2, netto), beete: frei, zonen: twin && Array.isArray(twin.zones) ? twin.zones : [], nord: data.nord || 'oben', verlauf: _gsP4Verlauf(data), saatgut: _gsP4Saatgut(), kiPlus: opts.kiPlus || {}, log: [], nein: {}, schon: {}, topf: /balkon|topf/i.test(data.gartenArt || '') };
+  var C = { zr: zr, kl: kl, licht: data.light || 'part_sun', boden: (data.soil || {}).type, feucht: (data.soil || {}).moisture, ph: (data.soil || {}).ph, level: data.level || 'medium', netto: Math.max(0.2, netto), beete: frei, zonen: twin && Array.isArray(twin.zones) && twin.zones.length ? twin.zones : Array.isArray(data.zonen) ? data.zonen : [], nord: data.nord || 'oben', verlauf: _gsP4Verlauf(data), saatgut: _gsP4Saatgut(), kiPlus: opts.kiPlus || {}, log: [], nein: {}, schon: {}, topf: /balkon|topf/i.test(data.gartenArt || '') };
   bestand.forEach(function (p) { var k = _gsP4Finde(p.name, p.latin); if (k) C.verlauf[k.fam] = new Date().getFullYear(); });
   // Waehlen → setzen → stehen Gegenspieler doch nebeneinander, weicht der ungewuenschte und es wird neu gesetzt (hoechstens viermal)
   var lage = [], wahl = [], N = _gsP4Nord(C.nord); C.sperren = {};
@@ -71452,6 +71501,7 @@ function gsP4Plan(data, opts) {
     break;
   }
   lage = bestes.lage; C.nein = bestes.nein; C.aus = bestes.aus;
+  if (!twin && C.zonen.length) { var zs = C.zonen.filter(function (z) { return z.kind === 'Schatten'; }).length; C.log.push('Haus und Bäume aus deinem 3D-Garten werfen Schatten aufs Beet (gerechnet aus dem Sonnenlauf)' + (zs ? ' — in den schattigsten Teil kommt nur, was das verträgt, solange anderswo Platz ist.' : ' — überall bleiben mindestens 3 Stunden Sonne.')); }
   lage.forEach(function (l) { delete gruende[l.t.k.name]; }); Object.keys(gruende).forEach(function (n) { C.log.push(gruende[n]); });
   // beide gewuenscht, aber zu wenig Platz fuer den Abstand: gesagt, nicht verschwiegen
   var nah = {}; lage.forEach(function (l, i) { lage.slice(i + 1).forEach(function (o) { var kk = [l.t.k.name, o.t.k.name].sort().join(' und '); if (!nah[kk] && gsP4Paar(l.t.k, o.t.k) < 0 && _gsP4Rect(l, o) < GS_NAH_M - 0.005) { nah[kk] = 1; C.log.push(kk + ' vertragen sich schlecht und stehen hier näher als 50 cm — du wolltest beide, und für mehr Abstand fehlt der Platz.'); } }); });
@@ -71473,11 +71523,14 @@ function gsP4Plan(data, opts) {
     return p;
   });
   var plan = _gsP4Texte({ rechenkern: 4, stand: GS_P4_STAND, bed: { width_m: bw, length_m: bl, shape_used: data.shape || 'Rechteckig', form: fl.form, nord: C.nord, umriss: fl.poly || undefined }, beds: fl.beete, paths: fl.wege, net_m2: Math.round(C.netto * 10) / 10, plants: plants, zeitraum: { von: _gsDayKey(zr.von), bis: _gsDayKey(zr.bis), jahr: zr.jahr }, klima: { hoehe_m: kl.hoehe, verschiebung_tage: kl.shift, glas: kl.glas, lat: Math.round(kl.lat * 10) / 10, lon: data.weather && isFinite(+data.weather.lon) && data.weather.lon !== null ? Math.round(+data.weather.lon * 10) / 10 : null, szenario: kl.szenario } }, W, C, data);
-  if (twin) { bestand.forEach(function (p) { plan.plants.push({ name: p.name, latin: p.latin || '', count: 1, x_m: p.x_m, y_m: p.y_m, w_m: p.w_m, h_m: p.h_m, icon: '🌿', existing: true, light: p.light || '' }); }); }
+  if (Array.isArray(data.dinge) && data.dinge.length) plan.dinge = data.dinge;
+  if (bestand.length) { bestand.forEach(function (p) { plan.plants.push({ name: p.name, latin: p.latin || '', count: Math.max(1, +p.count || 1), plant_date: p.plant_date || undefined, harvest_from: p.harvest_from || undefined, harvest_to: p.harvest_to || undefined, spacing_cm: p.spacing_cm || undefined, x_m: p.x_m, y_m: p.y_m, w_m: p.w_m, h_m: p.h_m, icon: '🌿', existing: true, light: p.light || '' }); }); }
   plan._C = C; plan._W = W;
   return plan;
 }
 window.gsP4Plan = gsP4Plan;
+document.addEventListener('input', _gsPPhand); document.addEventListener('change', _gsPPhand);
+function _gsPPhand(e) { var t = e.target; if (!t || !/^pp-/.test(t.id || '') || !t.closest || !t.closest('#modal-planner-pro')) return; _gsPP.hand = _gsPP.hand || {}; _gsPP.hand[t.id] = 1; _gsPPlive(); }
 function _gsP4Und(l) { return l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1]; }
 
 // Alles, was sich aus dem Plan RECHNEN laesst, wird gerechnet: Wunschpruefung, Termine, Pflege, Wasser, Duenger, Fruchtfolge.
@@ -71653,7 +71706,7 @@ function _gsP4Zeigen(plan, data, opts) {
 function gsPPohneKi() { var f = window._gsPP && _gsPP.sofort; if (f) f(); }
 
 // ── Formular: Form, Vorschau, „so verstehe ich dich" ──────────────────────
-function gsPPform(name) { var el = document.getElementById('pp-shape'); if (!el) return; el.value = name; _gsPP.umriss = null; gsPPvorschau(); }
+function gsPPform(name) { var el = document.getElementById('pp-shape'); if (!el) return; el.value = name; _gsPP.umriss = null; (_gsPP.hand = _gsPP.hand || {})['pp-shape'] = 1; gsPPvorschau(); }
 function _gsP4Formular() {
   var v = function (id) { var e = document.getElementById(id); return e ? e.value : ''; }, c = document.getElementById('pp-greenhouse');
   return { width: parseFloat(v('pp-width')) || 0, length: parseFloat(v('pp-length')) || 0, shape: v('pp-shape').trim() || 'Rechteckig', umriss: _gsPP.umriss || null, light: v('pp-light') || 'part_sun', season: v('pp-season'), level: v('pp-level'), nord: v('pp-nord') || 'oben', personen: parseInt(v('pp-personen'), 10) || 0,
@@ -71682,6 +71735,7 @@ function _gsP4Svg(W, L, beete, wege, opts) {
 }
 function _gsP4Zahl2(v) { return String(Math.round((+v || 0) * 100) / 100).replace('.', ','); }
 function gsPPvorschau() {
+  _gsPP.liveSig = null; _gsPPlive();
   var el = document.getElementById('pp-vorschau'); if (!el) return; var f = _gsP4Formular();
   if (!(f.width > 0) || !(f.length > 0)) { el.innerHTML = ''; return; }
   var g = gsP4Flaeche(Math.max(0.2, f.width), Math.max(0.2, f.length), f.shape, f.umriss, null), n = g.beete.length;
@@ -71717,7 +71771,7 @@ function _gsP4Bloecke(plan) {
   if (!(plan.rechenkern >= 3)) return '<div class="pp-planbox gs-p4-held" data-pp-tab="_top"><button type="button" class="gs-p4-gross" onclick="gsSimOeffnen()">🎬 Simulation ansehen</button><div class="gs-p4-klein">Dein Beet in 3D durchs Jahr — mit Sonnenlauf und Nah-Zoom.</div></div>';
   var P = plan.plants || [], b = plan.bed || {}, band = _gsPP.band, h = '';
   if (band) h += '<div class="gs-p4-band" data-pp-tab="_top">' + (band.art === 'ohne' ? '⚡ ' : '📡 ') + escHtml(band.t) + (band.upgrade ? '<button type="button" class="gs-p4-knopf" onclick="closeModal(\'modal-planner-pro\');setTimeout(gsShowAboScreen,200)">⭐ Upgrade auf Pro</button>' : '') + (band.art === 'ausfall' ? '<button type="button" class="gs-p4-knopf" onclick="gsPPrun()">🧠 KI nochmals fragen</button>' : '') + (band.test ? '<button type="button" class="gs-p4-knopf" onclick="gsPPTestConnection(this)">📡 Verbindung testen</button>' : '') + '</div>';
-  h += '<div class="pp-planbox gs-p4-held" data-pp-tab="_top"><button type="button" class="gs-p4-gross" onclick="gsSimOeffnen()">🎬 Simulation ansehen</button><div class="gs-p4-klein">Sieh dein Beet durchs Jahr wachsen — mit echtem Sonnenlauf. Zoome bis zur einzelnen Frucht.</div></div>';
+  h += '<div class="pp-planbox gs-p4-held" data-pp-tab="_top"><button type="button" class="gs-p4-gross" onclick="gsSimOeffnen()">🎬 Simulation ansehen</button><div class="gs-p4-klein">Sieh dein Beet durchs Jahr wachsen — mit echtem Sonnenlauf. Zoome bis zur einzelnen Frucht.</div>' + (_gsPPgarten() ? '<button type="button" class="gs-p4-knopf breit" style="margin:10px 0 0;" onclick="gsPPalles()">🪴 ' + escHtml('In „' + (_gsPPgarten().name || 'Garten') + '“ pflanzen') + '</button>' : '<button type="button" class="gs-p4-knopf breit" style="margin:10px 0 0;" onclick="gsPlanAlsGarten()">🪴 Als neuen Garten anlegen und bepflanzen</button>') + ((_gsPP.gemerkt || []).length ? '<div class="gs-p4-klein">Gemerkt für nächstes Mal: ' + escHtml(_gsPP.gemerkt.join(', ')) + '.</div>' : '') + '</div>';
   var pr = Array.isArray(plan.wish_check) ? plan.wish_check : [];
   if (pr.length) {
     var ja = pr.filter(function (x) { return x && x.z === 'ja'; }).length, z = { ja: ['✓', 'var(--c-success-d)'], teil: ['◐', 'var(--c-warn-d)'], nein: ['✕', 'var(--c-danger-d)'] };
@@ -71975,22 +72029,23 @@ function _gsSimStand(e, d) {
   else if (e.dauer) { o.bluete = 0; } else if (/busch|feder|halm|nadel/.test(e.k.form) && !e.fruchtet) o.bluete = d > e.ernte ? hf(e.ernte + 25, e.ernte + 50, d) : 0; else o.bluete = hf(0.5, 0.66, t) * (1 - 0.75 * hf(0.95, 1.2, t));
   o.frucht = e.dauer ? (d >= e.ernte - 45 ? hf(e.ernte - 45, e.ernte - 4, d) : 0) : hf(0.62, 0.99, t); o.reif = e.dauer ? hf(e.ernte - 14, e.ernte + 3, d) : hf(0.84, 1.03, t);
   if (d > e.bis - 12 && !e.dauer) o.welk = Math.max(o.welk, 0.75 * hf(e.bis - 12, e.bis + 2, d)); if (d > e.bis && !e.dauer) o.s *= Math.max(0, 1 - (d - e.bis) / 5);
+  if (e.welkAb != null && d >= e.welkAb) { o.welk = 0.7; o.bluete = 0; o.frucht *= 0.3; }
   o.keim = !e.setzling && !e.dauer && o.s < 0.085; return o;
 }
 // Aus dem Plan eine Besetzungsliste mit Tagen ab Start
 function _gsSimBesetzung(plan) {
   var L = [], frueh = null, spaet = null, P = (plan.plants || []).filter(function (p) { return p && !p._kein_platz && isFinite(+p.x_m) && +p.w_m > 0 && +p.h_m > 0; });
   var rein = function (p, nr, q, von, ernte, bis) {
-    var k = _gsP4Finde(p.name, p.latin) || { name: String(p.name || 'Pflanze'), form: 'busch', h: Math.min(2, (+p.height_cm || 50) / 100), b: Math.max(0.1, (+p.spacing_cm || 35) / 100), a: Math.max(0.05, (+p.spacing_cm || 35) / 100), r: Math.max(0.05, (+p.row_cm || +p.spacing_cm || 35) / 100), f: '', kg: 0, wasser: 2 };
+    var k = (plan.garten && p.k) || _gsP4Finde(p.name, p.latin) || { name: String(p.name || 'Pflanze'), form: 'busch', h: Math.min(2, (+p.height_cm || 50) / 100), b: Math.max(0.1, (+p.spacing_cm || 35) / 100), a: Math.max(0.05, (+p.spacing_cm || 35) / 100), r: Math.max(0.05, (+p.row_cm || +p.spacing_cm || 35) / 100), f: '', kg: 0, wasser: 2 };
     if (!von) von = new Date(new Date().getFullYear(), 4, 10); if (!ernte || ernte <= von) ernte = _gsP4Plus(von, k.tage || 70); if (!bis || bis < ernte) bis = _gsP4Plus(ernte, k.dauer || 30);
     var dauer = _gsP4Hat(k, 'm') && !_gsP4Hat(k, 'j') || !!p.existing;
     L.push({ k: k, nr: nr, name: String(p.name || k.name), n: Math.max(1, Math.min(1200, Math.round(+p.count || 1))), x: +q.x_m, y: +q.y_m, w: +q.w_m, h: +q.h_m, vonD: von, ernteD: ernte, bisD: bis, dauer: dauer, setzling: !!(p.setzling || k.vk), fruchtet: /^(tomate|gurke|zucchini|kuerbis|kletter|strauch|baum|erdbeere|mais|kohl|kohlrabi)$/.test(k.form) || /Paprika|Chili|Aubergine|bohne|erbse|Okra|Linse|Anden|Artischocke/i.test(k.name), kg: +p.yield_kg || 0, rolle: p.rolle || '', p: p });
     if (!frueh || von < frueh) frueh = von; if (!dauer && (!spaet || bis > spaet)) spaet = bis;
   };
   P.forEach(function (p, i) { rein(p, (plan.plants || []).indexOf(p), p, _gsPD(p.plant_date || p.sow_date), _gsPD(p.harvest_from), _gsPD(p.harvest_to)); (Array.isArray(p.folge) ? p.folge : []).slice(0, 3).forEach(function (f) { if (f && typeof f === 'object') rein(f, (plan.plants || []).indexOf(p), p, _gsPD(f.plant_date), _gsPD(f.harvest_from), _gsPD(f.harvest_to)); }); });
-  if (!frueh) return null; var start = _gsP4Plus(frueh, -6); if (!spaet || spaet < _gsP4Plus(frueh, 120)) spaet = _gsP4Plus(frueh, 220);
+  if (!frueh) return null; var start = _gsP4Plus(frueh, -6); if (plan.garten) { start = new Date(Math.min(+_gsP4Plus(plan.heute, -14), Math.max(+start, +_gsP4Plus(plan.heute, -160)))); spaet = _gsP4Plus(plan.heute, 235); } if (!spaet || spaet < _gsP4Plus(frueh, 120)) spaet = _gsP4Plus(frueh, 220);
   var max = Math.min(400, _gsTage(start, spaet) + 6);
-  L.forEach(function (e) { e.von = _gsTage(start, e.vonD); e.ernte = _gsTage(start, e.ernteD); e.bis = e.dauer ? 9999 : _gsTage(start, e.bisD); e.start0 = start; });
+  L.forEach(function (e) { e.von = _gsTage(start, e.vonD); e.ernte = _gsTage(start, e.ernteD); e.bis = e.dauer ? 9999 : _gsTage(start, e.bisD); e.start0 = start; if (e.p.vorbei) e.welkAb = _gsTage(start, plan.heute) - 1; });
   return { liste: L, start: start, tage: max };
 }
 function _gsSimPlaetze(e) {
@@ -72002,21 +72057,25 @@ function _gsSimPlaetze(e) {
   return out;
 }
 window._gsSim = null;
+function _gsSimGeruest(B, sk, garten) {
+  var kn = function (id, ic, t, an) { return '<button type="button" id="gs-sim-' + id + '" class="gs-sim-k" title="' + t + '" aria-label="' + t + '"' + (an == null ? '' : ' aria-pressed="' + an + '"') + '>' + ic + '</button>'; };
+  return '<div id="gs-sim-bild"><div class="gs-sim-lade">Dein Garten wird gebaut …</div></div><div id="gs-sim-schilder" aria-hidden="true"></div>' +
+    '<div class="gs-sim-oben"><button type="button" id="gs-sim-zu" class="gs-sim-k" aria-label="Simulation schliessen">✕</button><div class="gs-sim-datum"><b id="gs-sim-tag"></b><span id="gs-sim-satz"></span></div></div>' +
+    '<div class="gs-sim-seite">' + kn('plus', '＋', 'Näher') + kn('minus', '－', 'Weiter weg') + kn('naechste', '🔎', 'Nächste Pflanze aus der Nähe') + kn('oben', '⬇️', 'Von oben', false) + kn('namen', '🏷️', 'Namen', true) + kn('mass', '📏', 'Masse', false) + kn('sonne', '☀️', 'Sonnenstunden', false) + kn('wurzel', '🥕', 'Blick in den Boden', false) + (garten ? kn('bauen', '✏️', 'Einrichten: Pflanzen verschieben, Haus und Bäume hinstellen', false) : '') + '</div>' +
+    '<div id="gs-sim-info" class="gs-sim-info" hidden></div><div id="gs-sim-legende" class="gs-sim-leg" hidden></div>' +
+    '<div class="gs-sim-unten"><div class="gs-sim-zeile"><button type="button" id="gs-sim-play" class="gs-sim-k gross" aria-label="Jahr abspielen">▶</button><div class="gs-sim-band"><div class="gs-sim-monate" aria-hidden="true">' + sk + '</div><input type="range" id="gs-sim-d" min="0" max="' + B.tage + '" step="1" aria-label="Tag im Jahr"></div></div><div class="gs-sim-zeile"><span class="gs-sim-uhr" id="gs-sim-zeit"></span><input type="range" id="gs-sim-h" min="5" max="22" step="0.25" value="13.5" aria-label="Uhrzeit">' + (garten ? '<button type="button" id="gs-sim-jetzt" class="gs-sim-t">Jetzt</button>' : '') + '</div></div>' + (garten ? '<div id="gs-sim-bauen-leiste" class="gs-sim-bau" hidden></div>' : '');
+}
 function gsSimOeffnen(plan, nr) {
   plan = plan || (window._gsPP && _gsPP.plan); if (!plan) { gsToast('Kein Plan vorhanden', 'warning'); return; }
   gsSimZu();
-  var B = _gsSimBesetzung(plan); if (!B) { gsToast('In diesem Plan steht noch keine Pflanze.', 'warning'); return; }
+  var B = _gsSimBesetzung(plan) || (plan.garten ? _gsGartenLeer(plan) : null); if (!B) { gsToast('In diesem Plan steht noch keine Pflanze.', 'warning'); return; }
   var el = document.createElement('div'); el.id = 'gs-sim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Simulation deines Gartens');
-  var kn = function (id, ic, t, an) { return '<button type="button" id="gs-sim-' + id + '" class="gs-sim-k" title="' + t + '" aria-label="' + t + '"' + (an == null ? '' : ' aria-pressed="' + an + '"') + '>' + ic + '</button>'; }, mon = gsMonate(true), sk = '';
+  var mon = gsMonate(true), sk = '';
   for (var d = 0; d <= B.tage; d++) { var da = _gsP4Plus(B.start, d); if (da.getDate() === 1 && d < B.tage * 0.95) sk += '<span style="left:' + (d / B.tage * 100).toFixed(2) + '%">' + escHtml(mon[da.getMonth()]) + '</span>'; }
-  el.innerHTML = '<div id="gs-sim-bild"><div class="gs-sim-lade">Dein Garten wird gebaut …</div></div><div id="gs-sim-schilder" aria-hidden="true"></div>' +
-    '<div class="gs-sim-oben"><button type="button" id="gs-sim-zu" class="gs-sim-k" aria-label="Simulation schliessen">✕</button><div class="gs-sim-datum"><b id="gs-sim-tag"></b><span id="gs-sim-satz"></span></div></div>' +
-    '<div class="gs-sim-seite">' + kn('plus', '＋', 'Näher') + kn('minus', '－', 'Weiter weg') + kn('naechste', '🔎', 'Nächste Pflanze aus der Nähe') + kn('oben', '⬇️', 'Von oben', false) + kn('namen', '🏷️', 'Namen', true) + kn('mass', '📏', 'Masse', false) + kn('sonne', '☀️', 'Sonnenstunden', false) + kn('wurzel', '🥕', 'Blick in den Boden', false) + '</div>' +
-    '<div id="gs-sim-info" class="gs-sim-info" hidden></div><div id="gs-sim-legende" class="gs-sim-leg" hidden></div>' +
-    '<div class="gs-sim-unten"><div class="gs-sim-zeile"><button type="button" id="gs-sim-play" class="gs-sim-k gross" aria-label="Jahr abspielen">▶</button><div class="gs-sim-band"><div class="gs-sim-monate" aria-hidden="true">' + sk + '</div><input type="range" id="gs-sim-d" min="0" max="' + B.tage + '" step="1" aria-label="Tag im Jahr"></div></div><div class="gs-sim-zeile"><span class="gs-sim-uhr" id="gs-sim-zeit"></span><input type="range" id="gs-sim-h" min="5" max="22" step="0.25" value="13.5" aria-label="Uhrzeit"></div></div>';
+  el.innerHTML = _gsSimGeruest(B, sk, plan.garten);
   document.body.appendChild(el); gsRegisterOverlay(el, _gsSimAufraeumen);
   el.querySelector('#gs-sim-zu').onclick = gsSimZu; try { el.querySelector('#gs-sim-zu').focus(); } catch (_) {}
-  _gsLoadThree().then(function () { if (el.isConnected) _gsSimBauen(el, plan, B, nr); }).catch(function (e) { console.warn('[Simulation]', e); var b = document.getElementById('gs-sim-bild'); if (b) b.innerHTML = '<div class="gs-sim-lade">Die Simulation braucht 3D-Grafik — dieses Gerät oder dieser Browser stellt sie gerade nicht bereit. Der Beetplan im Massstab zeigt dieselben Plätze.</div>'; });
+  _gsLoadThree().then(function () { if (el.isConnected) _gsSimBauen(el, plan, B, nr, { neu: function () { gsGarten3D(plan.garten.id); } }); }).catch(function (e) { console.warn('[Simulation]', e); var b = document.getElementById('gs-sim-bild'); if (b) b.innerHTML = '<div class="gs-sim-lade">Die Simulation braucht 3D-Grafik — dieses Gerät oder dieser Browser stellt sie gerade nicht bereit. Der Beetplan im Massstab zeigt dieselben Plätze.</div>'; });
 }
 function gsSimZu() { var e = document.getElementById('gs-sim'); if (e) gsDismissOverlay(e); else _gsSimAufraeumen(); }
 function _gsSimAufraeumen() { var s = window._gsSim; window._gsSim = null; if (s && s.dispose) try { s.dispose(); } catch (_) {} }
@@ -72026,14 +72085,15 @@ function _gsSimTextur(T, art) {
   else { var F = { erde: ['#5b412e', ['#3f2b1c', '#6f5239', '#83654a', '#4d3626', '#2f2015']], gras: ['#4f7a34', ['#4a7630', '#6f9c49', '#7fab55', '#567f38', '#89a85a']], weg: ['#a99b84', ['#8f826d', '#c0b39c', '#7f735f', '#d0c4ae', '#988a73']] }[art]; g.fillStyle = F[0]; g.fillRect(0, 0, n, n); for (i = 0; i < (art === 'gras' ? 5200 : 4200); i++) { g.fillStyle = F[1][Math.floor(R() * 5)]; g.globalAlpha = 0.28 + R() * 0.4; var x = R() * n, yy = R() * n, s2 = R() * (art === 'weg' ? 5 : 3.4) + 0.6; if (art === 'gras') g.fillRect(x, yy, 1.1, s2 * 2.4); else { g.beginPath(); g.ellipse(x, yy, s2, s2 * (0.5 + R() * 0.5), R() * 3, 0, 7); g.fill(); } } g.globalAlpha = 1; }
   var t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
 }
-function _gsSimBauen(el, plan, B, nr) {
+function _gsSimBauen(el, plan, B, nr, opt) {
+  opt = opt || {}; var G = plan.garten ? plan : null, DI = G ? G.dinge : gsGartenDinge({ width: (plan.bed || {}).width_m, length: (plan.bed || {}).length_m, dinge: plan.dinge }), DH = function () { return DI.filter(function (d) { return d.hoch >= 1; }).map(function (d) { return { x: d.x, y: d.y, w: d.w, h: d.h, hoch: d.hoch }; }); }; if (G) G.tag = _gsTage(B.start, G.heute);
   var T = window.THREE, box = el.querySelector('#gs-sim-bild'), schilder = el.querySelector('#gs-sim-schilder'), W = Math.max(0.2, +plan.bed.width_m || 3), Lg = Math.max(0.2, +plan.bed.length_m || 3), cx = W / 2, cz = Lg / 2, N = _gsP4Nord(plan.bed.nord), lat = plan.klima && isFinite(+plan.klima.lat) ? +plan.klima.lat : 47, lon = plan.klima && isFinite(+plan.klima.lon) && plan.klima.lon !== null ? +plan.klima.lon : 8.2;
   // Uhrzeit an der Wand → Sonnenzeit am Ort (Zeitzone samt Sommerzeit, Laengengrad)
   var stand = function (dt, h) { return gsP4Sonne(dt, h + dt.getTimezoneOffset() / 60 + lon / 15, lat); };
-  var ren = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }), klein = Math.min(window.innerWidth, window.innerHeight) < 700; ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); ren.outputEncoding = T.sRGBEncoding; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 0.95;
+  var ren = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }), klein = opt.bild || Math.min(window.innerWidth, window.innerHeight) < 700; ren.setPixelRatio(opt.bild ? 1.5 : Math.min(window.devicePixelRatio || 1, 2)); ren.outputEncoding = T.sRGBEncoding; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 0.95;
   box.innerHTML = ''; box.appendChild(ren.domElement); ren.domElement.setAttribute('tabindex', '0'); ren.domElement.setAttribute('role', 'img'); ren.domElement.setAttribute('aria-label', 'Dein Garten in 3D. Pfeiltasten drehen, Plus und Minus zoomen.');
   var sz = new T.Scene(), kam = new T.PerspectiveCamera(42, 1, 0.012, 160), sonne = new T.DirectionalLight(0xfff2dc, 2), himmel = new T.HemisphereLight(0xcfe6ff, 0x6b5a3c, 0.75), weg = [], merk = function (x) { weg.push(x); return x; }; sz.add(sonne, sonne.target, himmel); sz.fog = new T.Fog(0xcfe2ee, 22, 90);
-  sonne.castShadow = true; var sm = klein ? 2048 : 4096, span = Math.max(W, Lg) * 0.75 + 1.2; sonne.shadow.mapSize.set(sm, sm); var sc = sonne.shadow.camera; sc.left = sc.bottom = -span; sc.right = sc.top = span; sc.near = 0.5; sc.far = 60; sonne.shadow.bias = -0.0004; sonne.shadow.normalBias = 0.008;
+  sonne.castShadow = true; var sm = opt.bild ? 1024 : klein ? 2048 : 4096, span = Math.max(W, Lg) * 0.75 + 1.2; DI.forEach(function (d) { span = Math.max(span, Math.min(14, Math.hypot(Math.max(Math.abs(d.x - cx), Math.abs(d.x + d.w - cx)), Math.max(Math.abs(d.y - cz), Math.abs(d.y + d.h - cz))) + 0.5)); }); sonne.shadow.mapSize.set(sm, sm); var sc = sonne.shadow.camera; sc.left = sc.bottom = -span; sc.right = sc.top = span; sc.near = 0.5; sc.far = 60; sonne.shadow.bias = -0.0004; sonne.shadow.normalBias = 0.008;
   var tE = merk(_gsSimTextur(T, 'erde')), tG = merk(_gsSimTextur(T, 'gras')), tW = merk(_gsSimTextur(T, 'weg')), tB = merk(_gsSimTextur(T, 'blatt'));
   // Boden: Rasen mit Loechern fuer die Beete, darin die Erde mit sichtbarem Profil
   var beete = Array.isArray(plan.beds) && plan.beds.length ? plan.beds.map(function (b) { return { x: +b.x || 0, y: +b.y || 0, w: +b.w || W, h: +b.h || Lg }; }).filter(function (b) { return b.w > 0.05 && b.h > 0.05; }) : [{ x: 0, y: 0, w: W, h: Lg }], OB = 0.045, tief = 0.62;
@@ -72043,7 +72103,7 @@ function _gsSimBauen(el, plan, B, nr) {
   var loecher = beete.map(function (b) { var h = new T.Path(); [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]].forEach(function (p, i) { h[i ? 'lineTo' : 'moveTo'](p[0] - cx, -(p[1] - cz)); }); h.closePath(); return h; });
   form.holes = [new T.Path(inn.getPoints())]; inn.holes = loecher;
   var flach = function (sh, mat, y, sk) { var g = merk(new T.ShapeGeometry(sh)); var u = g.attributes.uv, p = g.attributes.position; for (var i = 0; i < u.count; i++) u.setXY(i, p.getX(i) * sk, p.getY(i) * sk); var m = new T.Mesh(g, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; sz.add(m); return m; };
-  flach(form, mk({ map: tG }), 0, 0.8); flach(inn, mk({ map: beete.length > 1 || plan.rechenkern === 4 ? tW : tG }), 0.002, 1.4);
+  flach(form, mk(G && /balkon|indoor|wintergarten/.test(G.art) ? { color: 0xb8ab98 } : G && G.wetter && G.wetter.schnee ? { color: 0xeef3f6 } : { map: tG }), 0, 0.8); flach(inn, mk({ map: G && G.art === 'freiland' && beete.length < 2 ? tG : beete.length > 1 || plan.rechenkern === 4 ? tW : tG }), 0.002, 1.4);
   var deckel = []; beete.forEach(function (b) {
     var nx = Math.min(90, Math.max(4, Math.round(b.w / 0.05))), ny = Math.min(90, Math.max(4, Math.round(b.h / 0.05))), g = merk(new T.PlaneGeometry(b.w, b.h, nx, ny)), p = g.attributes.position, u = g.attributes.uv, r = _gsSimRnd(Math.round(b.x * 97 + b.y * 31) + 3);
     for (var i = 0; i < p.count; i++) { var ra = Math.min(b.w / 2 - Math.abs(p.getX(i)), b.h / 2 - Math.abs(p.getY(i))); p.setZ(i, ra < 0.001 ? 0 : OB * Math.min(1, ra / 0.09) + (r() - 0.5) * 0.011); u.setXY(i, (p.getX(i) + b.x) * 1.7, (p.getY(i) + b.y) * 1.7); } g.computeVertexNormals();
@@ -72051,7 +72111,7 @@ function _gsSimBauen(el, plan, B, nr) {
     var gk = merk(new T.BoxGeometry(b.w, tief, b.h)), k = new T.Mesh(gk, grube); k.position.set(b.x + b.w / 2 - cx, -tief / 2, b.y + b.h / 2 - cz); sz.add(k); k.visible = false; deckel.push(k);
   });
   // Grashalme und Steinchen: Massstab fuers Auge
-  (function () { var g = merk(new T.ConeGeometry(0.0035, 0.07, 3)), anz = klein ? 1500 : 3200, m = new T.InstancedMesh(g, mk({ color: 0xffffff }), anz), M4 = new T.Matrix4(), r = _gsSimRnd(99), q = new T.Quaternion(), i = 0; for (var v = 0; i < anz && v < anz * 4; v++) { var x = (r() - 0.5) * (W + 3.4), z = (r() - 0.5) * (Lg + 3.4); if (Math.abs(x) < cx + 0.32 && Math.abs(z) < cz + 0.32) continue; q.setFromEuler(new T.Euler((r() - 0.5) * 0.7, r() * 6, (r() - 0.5) * 0.7)); var s = 0.6 + r() * 0.8; M4.compose(new T.Vector3(x, 0.03 * s, z), q, new T.Vector3(1, s, 1)); m.setMatrixAt(i, M4); m.setColorAt(i, new T.Color().setHSL(0.24 + r() * 0.05, 0.45, 0.3 + r() * 0.16)); i++; } m.count = i; m.receiveShadow = true; sz.add(m); weg.push(m);
+  (function () { var g = merk(new T.ConeGeometry(0.0035, 0.07, 3)), anz = G && G.art !== 'freiland' && G.art !== 'hochbeet' ? 1 : opt.bild ? 700 : klein ? 1500 : 3200, m = new T.InstancedMesh(g, mk({ color: 0xffffff }), anz), M4 = new T.Matrix4(), r = _gsSimRnd(99), q = new T.Quaternion(), i = 0; for (var v = 0; i < anz && v < anz * 4; v++) { var x = (r() - 0.5) * (W + 3.4), z = (r() - 0.5) * (Lg + 3.4); if (Math.abs(x) < cx + 0.32 && Math.abs(z) < cz + 0.32) continue; q.setFromEuler(new T.Euler((r() - 0.5) * 0.7, r() * 6, (r() - 0.5) * 0.7)); var s = 0.6 + r() * 0.8; M4.compose(new T.Vector3(x, 0.03 * s, z), q, new T.Vector3(1, s, 1)); m.setMatrixAt(i, M4); m.setColorAt(i, new T.Color().setHSL(0.24 + r() * 0.05, 0.45, 0.3 + r() * 0.16)); i++; } m.count = i; m.receiveShadow = true; sz.add(m); weg.push(m);
     var gs = merk(new T.DodecahedronGeometry(1, 0)), ns = Math.min(500, Math.round(beete.reduce(function (s, b) { return s + b.w * b.h; }, 0) * 45)), st = new T.InstancedMesh(gs, mk({ color: 0xffffff }), Math.max(1, ns)); for (i = 0; i < ns; i++) { var b = beete[Math.floor(r() * beete.length)], gr = 0.003 + r() * r() * 0.011; M4.compose(new T.Vector3(b.x + 0.05 + r() * (b.w - 0.1) - cx, OB + 0.004, b.y + 0.05 + r() * (b.h - 0.1) - cz), q.setFromEuler(new T.Euler(r() * 6, r() * 6, 0)), new T.Vector3(gr, gr * 0.7, gr)); st.setMatrixAt(i, M4); st.setColorAt(i, new T.Color().setHSL(0.08, 0.2 + r() * 0.1, 0.25 + r() * 0.2)); } st.receiveShadow = st.castShadow = true; sz.add(st); weg.push(st); deckel.push(st); })();
   // Material mit wachsenden Fruechten: jede Frucht waechst um ihren Aufhaengepunkt und faerbt sich von gruen nach reif
   var mat = function (o, wachs) { var u = { uG: { value: 1 }, uR: { value: 1 } }, m = mk(Object.assign({ vertexColors: true, side: T.DoubleSide, roughness: 0.62 }, o)); m.userData.u = u; if (wachs) { m.onBeforeCompile = function (s) { s.uniforms.uG = u.uG; s.uniforms.uR = u.uR; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aMitte; uniform float uG;').replace('#include <begin_vertex>', 'vec3 transformed = aMitte + (position - aMitte) * uG;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uR;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(vec3(0.30,0.46,0.13) * (0.5 + diffuseColor.g * 0.6), diffuseColor.rgb, uR);'); }; m.customProgramCacheKey = function () { return 'gs-frucht'; }; } return m; };
@@ -72061,7 +72121,7 @@ function _gsSimBauen(el, plan, B, nr) {
   B.liste.forEach(function (e) {
     e.plaetze = _gsSimPlaetze(e); e.teile = {}; e.mitte = new T.Vector3(e.x + e.w / 2 - cx, 0, e.y + e.h / 2 - cz);
     var hol = function (fein) { var key = e.k.name + (fein ? '+' : ''); if (!bau[key]) { bau[key] = _gsSimPflanze(T, e.k, 11, fein); Object.keys(bau[key]).forEach(function (t) { if (bau[key][t]) weg.push(bau[key][t]); }); } return bau[key]; };
-    e.zwei = e.n > 12 || e.k.form === 'baum'; e.nahIx = []; var g = hol(!e.zwei), setzen = function (g, ziel, anz) {
+    e.zwei = e.n > 12 || e.k.form === 'baum' || !!opt.bild; e.nahIx = []; var g = hol(!e.zwei), setzen = function (g, ziel, anz) {
     ['laub', 'stiel', 'bluete', 'frucht', 'wurzel'].forEach(function (t) { if (!g[t]) return; var m = new T.InstancedMesh(g[t], mat(t === 'laub' ? { map: tB, roughness: 0.7 } : t === 'frucht' ? { roughness: 0.34 } : {}, t === 'frucht' || t === 'bluete'), anz); m.castShadow = t !== 'wurzel' && t !== 'bluete'; m.receiveShadow = true; m.frustumCulled = false; sz.add(m); weg.push(m); ziel[t] = m; }); };
     setzen(g, e.teile, e.plaetze.length); e.fein = null; e.holFein = function () { if (!e.fein) { e.fein = {}; setzen(hol(true), e.fein, NAH); } return e.fein; };
     var km = new T.InstancedMesh(keimG, keimM, e.plaetze.length); km.frustumCulled = false; km.receiveShadow = true; sz.add(km); weg.push(km); e.teile.keim = km;
@@ -72079,11 +72139,11 @@ function _gsSimBauen(el, plan, B, nr) {
       if (T1.laub) T1.laub.material.color.setRGB(1 + z.welk * 0.25, 1 - z.welk * 0.12, 1 - z.welk * 0.5); if (T1.stiel) T1.stiel.material.color.setRGB(1, 1 - z.welk * 0.15, 1 - z.welk * 0.35);
       if (T1.bluete) T1.bluete.material.userData.u.uG.value = z.bluete; if (T1.frucht) { T1.frucht.material.userData.u.uG.value = Math.max(0.05, z.frucht); T1.frucht.material.userData.u.uR.value = z.reif; } });
     });
-    Z.hoch = hoch; texte(); if (Z.sonne) karteMalen(); licht(); dirty = true;
+    Z.hoch = hoch.concat(DH()); texte(); if (Z.sonne) karteMalen(); licht(); dirty = true;
   };
   var licht = function () {
     var dt = _gsP4Plus(B.start, Z.d), s = stand(dt, Z.h), hh = s.hoehe, sued = Math.cos(s.azimut) * Math.cos(hh), west = Math.sin(s.azimut) * Math.cos(hh), ox = -N[1], oy = N[0], x = -N[0] * sued - ox * west, z = -N[1] * sued - oy * west, tag = Math.max(0, Math.min(1, hh / 0.35)), warm = 1 - Math.max(0, Math.min(1, hh / 0.6));
-    sonne.position.set(x * 24, Math.max(0.6, Math.sin(hh) * 24), z * 24); sonne.intensity = hh > 0.01 ? 0.45 + 1.65 * tag : 0; sonne.color.setRGB(1, 0.955 - warm * 0.24, 0.87 - warm * 0.42); himmel.intensity = 0.26 + 0.44 * tag; himmel.color.setRGB(0.42 + 0.2 * tag, 0.52 + 0.27 * tag, 0.95 + 0.05 * tag); var hc = new T.Color(0x0b1428).lerp(new T.Color(0xf0b98a), Math.max(0, Math.min(1, (hh + 0.12) / 0.2))).lerp(new T.Color(0xbfdcef), tag); sz.background = hc; sz.fog.color.copy(hc); ren.shadowMap.needsUpdate = true; dirty = true;
+    sonne.position.set(x * 24, Math.max(0.6, Math.sin(hh) * 24), z * 24); sonne.intensity = (hh > 0.01 ? 0.45 + 1.65 * tag : 0) * (G && G.wetter && G.wetter.grau && Math.abs(Z.d - G.tag) < 1 ? 0.45 : 1); sonne.color.setRGB(1, 0.955 - warm * 0.24, 0.87 - warm * 0.42); himmel.intensity = 0.26 + 0.44 * tag; himmel.color.setRGB(0.42 + 0.2 * tag, 0.52 + 0.27 * tag, 0.95 + 0.05 * tag); var hc = new T.Color(0x0b1428).lerp(new T.Color(0xf0b98a), Math.max(0, Math.min(1, (hh + 0.12) / 0.2))).lerp(new T.Color(0xbfdcef), tag); sz.background = hc; sz.fog.color.copy(hc); ren.shadowMap.needsUpdate = true; dirty = true;
   };
   var karte = null, kC = null; // Sonnenstunden: gerechnet fuer jede Handbreit Beet am gewaehlten Tag
   var karteMalen = function () {
@@ -72095,20 +72155,69 @@ function _gsSimBauen(el, plan, B, nr) {
   var massG = new T.Group(); massG.visible = false; sz.add(massG); (function () { var li = function (pk, f) { var g = merk(new T.BufferGeometry().setFromPoints(pk.map(function (p) { return new T.Vector3(p[0] - cx, 0.07, p[1] - cz); }))); massG.add(new T.LineSegments(g, merk(new T.LineBasicMaterial({ color: f })))); }, a = [], i; for (i = 0; i <= W + 0.001; i += 0.5) a.push([i, 0], [i, Lg]); for (i = 0; i <= Lg + 0.001; i += 0.5) a.push([0, i], [W, i]); li(a, 0xffffff); li([[0, 0], [W, 0], [W, 0], [W, Lg], [W, Lg], [0, Lg], [0, Lg], [0, 0]], 0xffd54f); })();
   // Schilder als HTML — scharf in jeder Groesse
   var sch = []; var schild = function (txt, x, y, z, art, e) { var s = document.createElement('div'); s.className = 'gs-sim-schild ' + art; s.textContent = txt; schilder.appendChild(s); sch.push({ s: s, v: new T.Vector3(x, y, z), art: art, e: e }); };
-  B.liste.forEach(function (e) { schild(e.name, e.mitte.x, 0, e.mitte.z, 'name', e); }); schild(_gsP4Zahl2(W) + ' m', 0, 0.05, -cz - 0.22, 'mass'); schild(_gsP4Zahl2(Lg) + ' m', -cx - 0.22, 0.05, 0, 'mass'); beete.forEach(function (b) { if (beete.length > 1) schild(_gsP4Zahl2(b.w) + ' × ' + _gsP4Zahl2(b.h) + ' m', b.x + b.w / 2 - cx, 0.05, b.y + b.h - cz + 0.07, 'mass'); }); schild('N', N[0] * (cx + 0.5), 0.05, N[1] * (cz + 0.5), 'nord');
-  var vv = new T.Vector3(), beschriften = function () { var w = box.clientWidth, h = box.clientHeight, belegt = []; sch.map(function (o) { var y = o.e ? Math.max(0.05, o.e.k.h * (o.e.z ? o.e.z.s : 0)) + 0.05 : o.v.y; vv.set(o.v.x, y, o.v.z); o.dist = vv.distanceTo(kam.position); vv.project(kam); o.px = (vv.x + 1) / 2 * w; o.py = (1 - vv.y) / 2 * h; o.ok = vv.z < 1 && (o.art === 'nord' || (o.art === 'mass' ? Z.mass : Z.namen && o.e.z && o.e.z.da && C.r > 0.8)) && o.px > 20 && o.px < w - 20 && o.py > 60 && o.py < h - 130; return o; }).sort(function (a, b) { return a.dist - b.dist; }).forEach(function (o) { var b = o.s.textContent.length * 4 + 9; if (o.ok && o.art !== 'nord' && belegt.some(function (q) { return Math.abs(q[0] - o.px) < q[2] + b && Math.abs(q[1] - o.py) < 20; })) o.ok = false; if (o.ok) belegt.push([o.px, o.py, b]); o.s.style.display = o.ok ? '' : 'none'; if (o.ok) o.s.style.transform = 'translate(-50%,-50%) translate(' + o.px.toFixed(1) + 'px,' + o.py.toFixed(1) + 'px)'; }); };
+  if (G) B.liste.forEach(function (e) { var f = G.faellig[e.p.id]; if (f) schild(f.map(function (t) { return t.icon; }).slice(0, 3).join(' ') + ' fällig', e.mitte.x, 0, e.mitte.z, 'tun', e); });
+  B.liste.forEach(function (e) { schild(e.name, e.mitte.x, 0, e.mitte.z, 'name', e); }); schild(_gsP4Zahl2(W) + ' m', 0, 0.05, -cz - 0.22, 'mass'); schild(_gsP4Zahl2(Lg) + ' m', -cx - 0.22, 0.05, 0, 'mass'); beete.forEach(function (b) { if (beete.length > 1) schild(_gsP4Zahl2(b.w) + ' × ' + _gsP4Zahl2(b.h) + ' m', b.x + b.w / 2 - cx, 0.05, b.y + b.h - cz + 0.07, 'mass'); }); schild(G && !G.nordBekannt ? 'N?' : 'N', N[0] * (cx + 0.5), 0.05, N[1] * (cz + 0.5), 'nord');
+  // ══ Garten-Modus: Haus, Baum, Beetart, Sensoren, Wetter, Aufgaben, Einrichten ══
+  var dg = new T.Group(); sz.add(dg);
+  var kist = function (gr, w, h, t, x, y, z2, f, o) { var m = new T.Mesh(merk(new T.BoxGeometry(w, h, t)), mk(Object.assign({ color: f }, o || {}))); m.position.set(x, y, z2); m.castShadow = m.receiveShadow = true; gr.add(m); return m; }, walz = function (gr, r1, r2, h, x, y, z2, f, n) { var m = new T.Mesh(merk(new T.CylinderGeometry(r1, r2, h, n || 18)), mk({ color: f })); m.position.set(x, y, z2); m.castShadow = m.receiveShadow = true; gr.add(m); return m; };
+  var dingBauen = function (d) {
+    var gr = new T.Group(), w = d.w, t = d.h, H = d.hoch, r = _gsSimRnd(Math.round(w * 31 + t * 17) + 7), i;
+    if (d.art === 'haus' || d.art === 'huette') {
+      var wa = H * 0.68, holz = d.art === 'huette', f = holz ? 0x8a5f3c : 0xeee6d8; kist(gr, w, wa, t, 0, wa / 2, 0, f);
+      if (holz) for (i = -w / 2 + 0.12; i < w / 2; i += 0.16) kist(gr, 0.012, wa, 0.012, i, wa / 2, t / 2 + 0.004, 0x5f3f26);
+      var la = Math.max(w, t), ku = Math.min(w, t), dh = H - wa, sh = new T.Shape(); sh.moveTo(-ku / 2 - 0.18, 0); sh.lineTo(ku / 2 + 0.18, 0); sh.lineTo(0, dh); sh.closePath(); var dm = new T.Mesh(merk(new T.ExtrudeGeometry(sh, { depth: la + 0.3, bevelEnabled: false })), mk({ color: holz ? 0x4d5a48 : 0x8d4a35 })); dm.castShadow = true; dm.position.set(0, wa, 0); if (w >= t) { dm.rotation.y = Math.PI / 2; dm.position.x = -(la + 0.3) / 2; } else dm.position.z = -(la + 0.3) / 2; gr.add(dm);
+      kist(gr, Math.min(0.9, w * 0.3), Math.min(2, wa * 0.75), 0.04, holz ? 0 : -w * 0.2, Math.min(2, wa * 0.75) / 2, t / 2 + 0.02, holz ? 0x5a3a22 : 0x6b4a30); if (!holz) [0.1, 0.32].forEach(function (q) { kist(gr, Math.min(0.9, w * 0.16), Math.min(1.1, wa * 0.3), 0.04, w * q, wa * 0.55, t / 2 + 0.02, 0x9fc4d6, { roughness: 0.15 }); });
+    } else if (d.art === 'baum') {
+      walz(gr, w * 0.035, w * 0.055, H * 0.5, 0, H * 0.25, 0, 0x6b4d33, 10); var kg = merk(new T.IcosahedronGeometry(1, 2)), pk = kg.attributes.position; for (i = 0; i < pk.count; i++) { var q = 0.86 + 0.28 * Math.abs(Math.sin(pk.getX(i) * 7 + pk.getY(i) * 5) * Math.cos(pk.getZ(i) * 6)); pk.setXYZ(i, pk.getX(i) * q, pk.getY(i) * q, pk.getZ(i) * q); } kg.computeVertexNormals();
+      var mo = G ? _gsP4Plus(B.start, G.tag).getMonth() : 6, kahl = mo >= 10 || mo <= 2, km2 = mk({ color: mo === 9 ? 0xc07a2c : mo >= 3 && mo <= 4 ? 0x7dab4a : 0x4f7d35, transparent: kahl, opacity: kahl ? 0.22 : 1, flatShading: true }); [[0, 0.68, 0, 0.42], [0.2, 0.6, 0.12, 0.3], [-0.2, 0.62, -0.1, 0.32], [0.02, 0.84, 0.05, 0.27]].forEach(function (a) { var m = new T.Mesh(kg, km2); m.scale.set(w * a[3], H * a[3] * 0.62, t * a[3]); m.position.set(a[0] * w, a[1] * H, a[2] * t); m.castShadow = !kahl; m.receiveShadow = true; gr.add(m); });
+    } else if (d.art === 'hecke') { var hk = mk({ color: 0x4a7a3a, flatShading: true }), kg3 = merk(new T.IcosahedronGeometry(1, 1)), nh = Math.min(420, Math.ceil(w * H * 26 + t * H * 26 + w * t * 26)), him = new T.InstancedMesh(kg3, hk, nh), M5 = new T.Matrix4(), q5 = new T.Quaternion(), f5 = new T.Color(); kist(gr, Math.max(0.05, w - 0.1), H - 0.05, Math.max(0.05, t - 0.1), 0, (H - 0.05) / 2, 0, 0x2f5227); for (i = 0; i < nh; i++) { var se = r(), a = r() - 0.5, b2 = r(), pz2 = se < 0.4 ? [a * w, b2 * H, (r() < 0.5 ? -1 : 1) * (t / 2 - 0.05)] : se < 0.72 ? [(r() < 0.5 ? -1 : 1) * (w / 2 - 0.05), b2 * H, a * t] : [a * w, H - 0.04, (r() - 0.5) * t], gg = 0.07 + r() * 0.06; q5.setFromEuler(new T.Euler(r() * 6, r() * 6, r() * 6)); M5.compose(new T.Vector3(pz2[0], pz2[1], pz2[2]), q5, new T.Vector3(gg, gg * 0.8, gg)); him.setMatrixAt(i, M5); him.setColorAt(i, f5.setRGB(0.75 + r() * 0.45, 0.8 + r() * 0.35, 0.7 + r() * 0.3)); } him.castShadow = him.receiveShadow = true; gr.add(him); }
+    else if (d.art === 'zaun') { var lg = Math.max(w, t), qx = w >= t; for (i = -lg / 2 + 0.05; i <= lg / 2; i += 0.14) kist(gr, qx ? 0.08 : 0.022, H, qx ? 0.022 : 0.08, qx ? i : 0, H / 2, qx ? 0 : i, 0xb08a5e); [0.25, 0.78].forEach(function (q) { kist(gr, qx ? lg : 0.03, 0.07, qx ? 0.03 : lg, qx ? 0 : -0.025, H * q, qx ? -0.025 : 0, 0x9a744b); }); }
+    else if (d.art === 'weg') { for (var a1 = -w / 2; a1 < w / 2 - 0.05; a1 += 0.4) for (var b1 = -t / 2; b1 < t / 2 - 0.05; b1 += 0.4) { var pw = Math.min(0.38, w / 2 - a1), pt = Math.min(0.38, t / 2 - b1); kist(gr, pw, 0.03, pt, a1 + pw / 2, 0.012, b1 + pt / 2, [0xb9ad98, 0xa89b85, 0xc4b9a5][Math.floor(r() * 3)]); } }
+    else if (d.art === 'sitzplatz') { kist(gr, w, 0.03, t, 0, 0.01, 0, 0xa98a66); var tr = Math.min(w, t) * 0.2; walz(gr, tr, tr, 0.03, 0, 0.74, 0, 0x7a5434, 24); walz(gr, 0.03, 0.03, 0.72, 0, 0.37, 0, 0x5a3c24, 8); [0, 1, 2, 3].forEach(function (j) { var wi = j * Math.PI / 2 + 0.4, sx = Math.cos(wi) * tr * 2, sy = Math.sin(wi) * tr * 2; kist(gr, 0.38, 0.04, 0.38, sx, 0.45, sy, 0x8d6540); [[-0.16, -0.16], [0.16, 0.16], [-0.16, 0.16], [0.16, -0.16]].forEach(function (v) { kist(gr, 0.03, 0.44, 0.03, sx + v[0], 0.22, sy + v[1], 0x6d4a2c); }); }); }
+    else if (d.art === 'teich') { var s1 = new T.Shape(); for (i = 0; i <= 40; i++) { var wi2 = i / 40 * Math.PI * 2, rr = 0.88 + 0.12 * Math.sin(wi2 * 3 + 1); s1[i ? 'lineTo' : 'moveTo'](Math.cos(wi2) * w / 2 * rr, Math.sin(wi2) * t / 2 * rr); } var tm = new T.Mesh(merk(new T.ShapeGeometry(s1)), mk({ color: 0x3f7f96, roughness: 0.08, metalness: 0.25 })); tm.rotation.x = -Math.PI / 2; tm.position.y = 0.02; tm.receiveShadow = true; gr.add(tm); for (i = 0; i < 26; i++) { var w3 = i / 26 * Math.PI * 2, st = walz(gr, 0.08 + r() * 0.05, 0.11, 0.09, Math.cos(w3) * w / 2, 0.03, Math.sin(w3) * t / 2, 0x9a958a, 7); st.rotation.y = r() * 3; } }
+    else if (d.art === 'kompost') { [0, 1, 2, 3].forEach(function (j) { for (var y = 0.08; y < H; y += 0.2) { var qu = j < 2; kist(gr, qu ? w : 0.03, 0.12, qu ? 0.03 : t, qu ? 0 : (j === 2 ? -w / 2 : w / 2), y, qu ? (j ? -t / 2 : t / 2) : 0, 0x8a6a45); } }); kist(gr, w * 0.92, H * 0.6, t * 0.92, 0, H * 0.3, 0, 0x3f2d1e); }
+    else if (d.art === 'regentonne') { var rt = Math.min(w, t) / 2; walz(gr, rt * 0.92, rt * 0.86, H, 0, H / 2, 0, 0x3d5b46, 22); walz(gr, rt * 0.84, rt * 0.84, 0.012, 0, H - 0.03, 0, 0x5f8fa3, 22); }
+    gr.position.set(d.x + w / 2 - cx, 0, d.y + t / 2 - cz); return gr;
+  };
+  var ab = 0; // Beetart: Hochbeet, Balkon, Glas — als Huelle um dieselben Beete
+  DI.forEach(function (d) { d.gr = dingBauen(d); dg.add(d.gr); });
+  if (G) (function () {
+    if (G.art === 'hochbeet' || G.art === 'balkon') beete.forEach(function (b) { var hh = G.art === 'balkon' ? 0.07 : 0.1, f = G.art === 'balkon' ? 0xa65f3c : 0x8b6238; [[b.w + 0.08, 0.04, 0, -b.h / 2 - 0.02], [b.w + 0.08, 0.04, 0, b.h / 2 + 0.02], [0.04, b.h, -b.w / 2 - 0.02, 0], [0.04, b.h, b.w / 2 + 0.02, 0]].forEach(function (a) { kist(dg, a[0], hh + 0.03, a[1], b.x + b.w / 2 - cx + a[2], hh / 2, b.y + b.h / 2 - cz + a[3], f); }); });
+    if (G.art === 'balkon') { for (var x = -cx - 0.6; x <= cx + 0.6; x += 0.12) kist(dg, 0.018, 0.95, 0.018, x, 0.475, -cz - 0.6, 0x4a5258); kist(dg, W + 1.3, 0.05, 0.05, 0, 0.96, -cz - 0.6, 0x4a5258); }
+    if (/gewaechshaus|treibhaus|wintergarten/.test(G.art)) { var gl = mk({ color: 0xdff2f5, transparent: true, opacity: 0.16, roughness: 0.05, side: T.DoubleSide, depthWrite: false }), hw = 1.9, fh = 2.6, X = cx + 0.25, Zz = cz + 0.25, pl = function (a, b, c, d2) { var g2 = merk(new T.BufferGeometry()); g2.setAttribute('position', new T.Float32BufferAttribute([].concat(a, b, c, a, c, d2), 3)); g2.computeVertexNormals(); var m = new T.Mesh(g2, gl); m.renderOrder = 3; dg.add(m); }, st = function (a, b) { var v1 = new T.Vector3().fromArray(a), v2 = new T.Vector3().fromArray(b), m = new T.Mesh(merk(new T.CylinderGeometry(0.016, 0.016, v1.distanceTo(v2), 6)), mk({ color: 0xf4f6f4 })); m.position.copy(v1).add(v2).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v2.clone().sub(v1).normalize()); dg.add(m); };
+      [-1, 1].forEach(function (s) { pl([s * X, 0, -Zz], [s * X, 0, Zz], [s * X, hw, Zz], [s * X, hw, -Zz]); pl([s * X, hw, -Zz], [s * X, hw, Zz], [0, fh, Zz], [0, fh, -Zz]); st([s * X, hw, -Zz], [s * X, hw, Zz]); }); st([0, fh, -Zz], [0, fh, Zz]); var nn = Math.max(1, Math.round(Lg / 1.2)); for (var i = 0; i <= nn; i++) { var zz = -Zz + 2 * Zz * i / nn; [-1, 1].forEach(function (s) { st([s * X, 0, zz], [s * X, hw, zz]); st([s * X, hw, zz], [0, fh, zz]); }); } }
+    // Sensoren: ein Stab mit Leuchte dort, wo das Geraet haengt; der Boden wird mit der gemessenen Feuchte dunkler
+    G.sensoren.forEach(function (s, i) { var e = B.liste.find(function (q) { return q.p.id === s.pflanze; }), sx = e ? e.mitte.x + e.w / 2 - 0.06 : -cx + 0.18 + i * 0.3, sy = e ? e.mitte.z + e.h / 2 - 0.05 : cz - 0.1, f = s.werte.find(function (w) { return w.key === 'soil_moisture'; }); walz(dg, 0.009, 0.006, 0.34, sx, 0.17, sy, 0xf2f4f2, 8); kist(dg, 0.055, 0.09, 0.022, sx, 0.36, sy, 0xffffff); var led = new T.Mesh(merk(new T.SphereGeometry(0.009, 10, 8)), merk(new T.MeshBasicMaterial({ color: f && f.wert < 20 ? 0xff7043 : 0x4caf50 }))); led.position.set(sx, 0.385, sy + 0.013); dg.add(led); var h = f || s.werte[0]; schild((h.icon ? h.icon + ' ' : '') + h.wert.toLocaleString(gsLocale(), { maximumFractionDigits: h.stellen }) + ' ' + h.einheit + ' · ' + s.name.slice(0, 22), sx, 0.44, sy, 'sensor'); if (f) { var c = 1 - 0.45 * Math.max(0, Math.min(1, f.wert / 60)); erde.color.setRGB(c, c, c); } });
+    // Regen oder Schnee, wenn es gerade wirklich so ist (Wetterdienst, hoechstens vier Stunden alt)
+    if (G.wetter && (G.wetter.regen || G.wetter.schnee) && !/gewaechshaus|treibhaus|wintergarten|indoor/.test(G.art) && !opt.bild) { var nR = klein ? 500 : 900, po = new Float32Array(nR * (G.wetter.regen ? 6 : 3)), R0 = _gsSimRnd(5); for (var j = 0; j < nR; j++) { var a = (R0() - 0.5) * (W + 5), b = R0() * 4, c2 = (R0() - 0.5) * (Lg + 5); if (G.wetter.regen) po.set([a, b, c2, a, b + 0.13, c2], j * 6); else po.set([a, b, c2], j * 3); } var gR = merk(new T.BufferGeometry()); gR.setAttribute('position', new T.BufferAttribute(po, 3)); G.fall = G.wetter.regen ? new T.LineSegments(gR, merk(new T.LineBasicMaterial({ color: 0xdbe9f2, transparent: true, opacity: 0.55 }))) : new T.Points(gR, merk(new T.PointsMaterial({ color: 0xffffff, size: 0.035 }))); G.fall.frustumCulled = false; sz.add(G.fall); }
+  })();
+  var vv = new T.Vector3(), beschriften = function () { var w = box.clientWidth, h = box.clientHeight, belegt = []; sch.map(function (o) { var y = o.e ? Math.max(0.05, o.e.k.h * (o.e.z ? o.e.z.s : 0)) + 0.05 : o.v.y; vv.set(o.v.x, y, o.v.z); o.dist = vv.distanceTo(kam.position); vv.project(kam); o.px = (vv.x + 1) / 2 * w; o.py = (1 - vv.y) / 2 * h; o.ok = vv.z < 1 && (o.art === 'nord' || (o.art === 'sensor' && Z.namen) || (o.art === 'tun' ? !Z.bau && Z.namen && o.e && !!(G.faellig[o.e.p.id]) && Math.abs(Z.d - G.tag) < 1 : false) || (o.art === 'mass' ? Z.mass : Z.namen && o.e.z && o.e.z.da && C.r > 0.8)) && o.px > 20 && o.px < w - 20 && o.py > 60 && o.py < h - 130; return o; }).sort(function (a, b) { return a.dist - b.dist; }).forEach(function (o) { var b = o.s.textContent.length * 4 + 9; if (o.ok && o.art !== 'nord' && belegt.some(function (q) { return Math.abs(q[0] - o.px) < q[2] + b && Math.abs(q[1] - o.py) < 20; })) o.ok = false; if (o.ok) belegt.push([o.px, o.py, b]); o.s.style.display = o.ok ? '' : 'none'; if (o.ok) o.s.style.transform = 'translate(-50%,-50%) translate(' + o.px.toFixed(1) + 'px,' + o.py.toFixed(1) + 'px)'; }); };
   var $ = function (i) { return el.querySelector('#gs-sim-' + i); }, texte = function () {
-    var dt = _gsP4Plus(B.start, Z.d), akt = B.liste.filter(function (e) { return e.z && e.z.da; }), ern = akt.filter(function (e) { return Z.d >= e.ernte && Z.d <= e.bis; }), nam = function (l) { return l.map(function (e) { return e.name; }).filter(function (x, i, a) { return a.indexOf(x) === i; }); }, kg = B.liste.reduce(function (s, e) { return s + (e.dauer && e.ernte > B.tage ? 0 : e.kg * Math.max(0, Math.min(1, (Z.d - e.ernte) / Math.max(1, (e.dauer ? e.ernte + (e.k.dauer || 40) : e.bis) - e.ernte)))); }, 0), neu = B.liste.filter(function (e) { return e.von <= Z.d && e.von > Z.d - 7; });
-    $('tag').textContent = dt.toLocaleDateString(gsLocale(), { day: 'numeric', month: 'long', year: 'numeric' }); $('satz').textContent = (neu.length ? 'Neu im Beet: ' + _gsP4Und(nam(neu).slice(0, 3)) : ern.length ? 'Erntereif: ' + _gsP4Und(nam(ern).slice(0, 3)) + (nam(ern).length > 3 ? ' …' : '') : akt.length ? nam(akt).length + (nam(akt).length === 1 ? ' Kultur wächst' : ' Kulturen wachsen') : 'Das Beet ruht') + (kg >= 0.1 ? ' · bisher rund ' + _gsP4Zahl(kg) + ' kg geerntet' : '');
+    var dt = _gsP4Plus(B.start, Z.d), akt = B.liste.filter(function (e) { return e.z && e.z.da; }), ern = akt.filter(function (e) { return !e.p.keineErnte && !e.p.vorbei && Z.d >= e.ernte && Z.d <= e.bis; }), nam = function (l) { return l.map(function (e) { return e.name; }).filter(function (x, i, a) { return a.indexOf(x) === i; }); }, kg = B.liste.reduce(function (s, e) { return s + (e.dauer && e.ernte > B.tage ? 0 : e.kg * Math.max(0, Math.min(1, (Z.d - e.ernte) / Math.max(1, (e.dauer ? e.ernte + (e.k.dauer || 40) : e.bis) - e.ernte)))); }, 0), neu = B.liste.filter(function (e) { return e.von <= Z.d && e.von > Z.d - 7; });
+    $('tag').textContent = dt.toLocaleDateString(gsLocale(), { day: 'numeric', month: 'long', year: 'numeric' }); $('satz').textContent = (neu.length ? 'Neu im Beet: ' + _gsP4Und(nam(neu).slice(0, 3)) : ern.length ? 'Erntereif: ' + _gsP4Und(nam(ern).slice(0, 3)) + (nam(ern).length > 3 ? ' …' : '') : akt.length ? nam(akt).length + (nam(akt).length === 1 ? ' Kultur wächst' : ' Kulturen wachsen') : 'Das Beet ruht') + (kg >= 0.1 ? ' · bisher rund ' + _gsP4Zahl(kg) + ' kg geerntet' : ''); if (G) gartenSatz(akt, ern, nam);
     var st = Math.floor(Z.h), mi = Math.round((Z.h - st) * 60), son = stand(dt, Z.h).hoehe; $('zeit').textContent = (son < 0 ? '🌙 ' : '☀️ ') + st + ':' + (mi < 10 ? '0' : '') + mi; if (+$('d').value !== Math.round(Z.d)) $('d').value = Math.round(Z.d); info();
   };
+  var gartenKarte = function (e) {
+    var p = e.p, h = '', f = G.faellig[p.id] || [];
+    f.slice(0, 4).forEach(function (t) { h += '<button type="button" class="gs-sim-t voll" onclick="gsGarten3DTun(\'' + _gsOcStr(p.id) + '\',\'' + _gsOcStr(t.key) + '\')">' + escHtml(t.icon + ' ' + t.name + ' — erledigt') + '</button>' + (t.regen ? '<div class="gs-sim-st">Der Regen übernimmt das Giessen wahrscheinlich.</div>' : ''); });
+    if (p.giftig) h += '<div class="gs-sim-st">☠️ Laut Artenliste giftig.</div>'; if (p.geschaetzt) h += '<div class="gs-sim-st">📍 Platz geschätzt — mit ✏️ hinstellen.</div>'; if (!p.genau) h += '<div class="gs-sim-st">Gestalt angenähert: diese Art kennt das Modell nicht genau.</div>';
+    G.sensoren.forEach(function (s) { if (s.pflanze === p.id) h += '<div class="gs-sim-st">📟 ' + escHtml(s.name + ': ' + s.werte.map(function (w) { return w.label + ' ' + w.wert.toLocaleString(gsLocale(), { maximumFractionDigits: w.stellen }) + ' ' + w.einheit; }).join(', ')) + '</div>'; });
+    return h + '<button type="button" class="gs-sim-t voll" onclick="gsGarten3DDetail(\'' + _gsOcStr(p.id) + '\')">' + (p.vorbei ? 'Abgeräumt? Zur Pflanzung' : 'Zur Pflanzung') + '</button>';
+  };
+  var gartenSatz = function (akt, ern, nam) {
+    var dd = Math.round(Z.d) - G.tag, fa = Object.keys(G.faellig).length, t = [];
+    if (!dd) { if (G.wetter && G.wetter.grad != null) t.push((G.wetter.regen ? 'Es regnet, ' : G.wetter.schnee ? 'Es schneit, ' : '') + G.wetter.grad + ' °C'); t.push(fa ? fa + (fa === 1 ? ' Pflanze braucht dich' : ' Pflanzen brauchen dich') : akt.length ? 'alles versorgt' : 'noch nichts gepflanzt'); } else t.push(dd < 0 ? 'So war es vor ' + -dd + (dd === -1 ? ' Tag' : ' Tagen') : 'So könnte es in ' + dd + (dd === 1 ? ' Tag' : ' Tagen') + ' aussehen');
+    if (!G.masse && !dd) t.push('Grösse angenommen, trag Breite und Länge beim Garten ein');
+    if (ern.length) t.push('voraussichtlich reif: ' + _gsP4Und(nam(ern).slice(0, 3)));
+    $('tag').textContent = (dd ? '' : 'Heute · ') + $('tag').textContent; $('satz').textContent = t.join(' · ') + '.';
+  };
   var info = function () {
-    var b = $('info'), e = Z.gewaehlt >= 0 ? B.liste[Z.gewaehlt] : null; if (!e) { b.hidden = true; return; } var z = e.z || _gsSimStand(e, Z.d), p = e.p, dt = _gsP4Plus(B.start, Z.d), stand = !z.da ? (Z.d < e.von ? 'kommt am ' + _gsDatKurz(e.vonD) + ' ins Beet' : 'schon abgeerntet') : z.keim ? 'Keimling' : z.reif > 0.95 && Z.d >= e.ernte ? 'erntereif' : z.frucht > 0.1 && e.fruchtet ? 'setzt Früchte an' : z.bluete > 0.15 ? 'blüht' : 'wächst', bis = e.ernte - Math.round(Z.d), so = z.da ? gsP4Sonnenstunden((Z.hoch || []).filter(function (q) { return !(q.x === e.x && q.y === e.y); }), e.x + e.w / 2, e.y + e.h / 2, dt, lat, N, e.k.h * z.s * 0.6) : null, zei = function (a, c) { return '<div><span>' + a + '</span><b>' + escHtml(c) + '</b></div>'; };
-    b.hidden = false; b.innerHTML = '<button type="button" class="gs-sim-k mini" aria-label="Karte schliessen" onclick="_gsSim&&_gsSim.waehle(-1)">✕</button><div class="gs-sim-name">' + escHtml(e.n + '× ' + e.name) + '</div><div class="gs-sim-st">' + escHtml(stand + (e.rolle ? ' · ' + (e.rolle === 'vor' ? 'Vorkultur' : 'Nachkultur') : '')) + '</div><div class="gs-sim-daten">' + zei('Höhe jetzt', z.da ? Math.max(1, Math.round((z.keim ? 0.02 : e.k.h * z.s * (0.75 + 0.25 * z.s)) * 100)) + ' cm' : '–') + zei('Wird', Math.round(e.k.h * 100) + ' cm') + zei('Bis zur Ernte', bis > 0 ? bis + ' Tage' : z.da ? 'jetzt' : '–') + zei('Abstand', Math.round(e.k.a * 100) + ' × ' + Math.round(e.k.r * 100) + ' cm') + zei('Sonne heute', so == null ? '–' : _gsP4Zahl(so) + ' h') + zei('Wasser', _gsNachschlag({ 1: 'wenig', 2: 'mittel', 3: 'viel' }, e.k.wasser, '–')) + '</div>' + (p.good_neighbours && p.good_neighbours.length ? '<div class="gs-sim-st">🤝 ' + escHtml('Gute Nachbarn: ' + _gsP4Und(p.good_neighbours.slice(0, 3).map(String))) + '</div>' : '');
+    var b = $('info'), e = Z.gewaehlt >= 0 ? B.liste[Z.gewaehlt] : null; if (!e) { b.hidden = true; return; } var z = e.z || _gsSimStand(e, Z.d), p = e.p, dt = _gsP4Plus(B.start, Z.d), stand = e.p.vorbei && z.da && Z.d >= e.welkAb ? 'Erntezeit laut Rechnung vorbei' : !z.da ? (Z.d < e.von ? 'kommt am ' + _gsDatKurz(e.vonD) + ' ins Beet' : 'schon abgeerntet') : z.keim ? 'Keimling' : z.reif > 0.95 && Z.d >= e.ernte && !e.p.keineErnte ? (G ? 'voraussichtlich erntereif' : 'erntereif') : z.frucht > 0.1 && e.fruchtet ? 'setzt Früchte an' : z.bluete > 0.15 ? 'blüht' : 'wächst', bis = e.ernte - Math.round(Z.d), so = z.da ? gsP4Sonnenstunden((Z.hoch || []).filter(function (q) { return !(q.x === e.x && q.y === e.y); }), e.x + e.w / 2, e.y + e.h / 2, dt, lat, N, e.k.h * z.s * 0.6) : null, zei = function (a, c) { return '<div><span>' + a + '</span><b>' + escHtml(c) + '</b></div>'; };
+    b.hidden = false; b.innerHTML = '<button type="button" class="gs-sim-k mini" aria-label="Karte schliessen" onclick="_gsSim&&_gsSim.waehle(-1)">✕</button><div class="gs-sim-name">' + escHtml(e.n + '× ' + e.name) + '</div><div class="gs-sim-st">' + escHtml(stand + (e.rolle ? ' · ' + (e.rolle === 'vor' ? 'Vorkultur' : 'Nachkultur') : '')) + '</div><div class="gs-sim-daten">' + zei('Höhe jetzt', z.da ? Math.max(1, Math.round((z.keim ? 0.02 : e.k.h * z.s * (0.75 + 0.25 * z.s)) * 100)) + ' cm' : '–') + zei('Wird', Math.round(e.k.h * 100) + ' cm') + zei('Bis zur Ernte', e.p.keineErnte || e.p.vorbei ? '–' : bis > 0 ? (G ? 'rund ' : '') + bis + ' Tage' : z.da ? 'jetzt' : '–') + zei('Abstand', Math.round(e.k.a * 100) + ' × ' + Math.round(e.k.r * 100) + ' cm') + zei('Sonne heute', so == null ? '–' : _gsP4Zahl(so) + ' h') + zei('Wasser', _gsNachschlag({ 1: 'wenig', 2: 'mittel', 3: 'viel' }, e.k.wasser, '–')) + '</div>' + (G ? gartenKarte(e) : '') + (p.good_neighbours && p.good_neighbours.length ? '<div class="gs-sim-st">🤝 ' + escHtml('Gute Nachbarn: ' + _gsP4Und(p.good_neighbours.slice(0, 3).map(String))) + '</div>' : '');
   };
   var ziel = function (o, sofort) { if (sofort || ruhig) { Object.assign(C, o); flug = null; } else { var a = Object.assign({}, C), dth = o.th == null ? 0 : ((o.th - C.th + Math.PI * 3) % (Math.PI * 2)) - Math.PI; flug = { a: a, o: o, dth: dth, t: 0 }; } dirty = true; };
-  var gesamt = function () { var w = box.clientWidth || 1, h = box.clientHeight || 1, asp = w / h, r = Math.sqrt(W * W + Lg * Lg) / 2; return Math.max(1, r / Math.tan(21 * Math.PI / 180) / Math.min(1, asp * 1.05) * 1.06); };
-  var zuPflanze = function (i, sofort) { var e = B.liste[i]; if (!e) return; if (!(Z.d >= e.von + (e.ernte - e.von) * 0.8 && Z.d <= e.bis)) { halt(); setzeTag(Math.min(B.tage, Math.max(0, e.dauer ? Math.min(B.tage, e.von + 110) : Math.min(e.bis - 3, e.ernte + 6)))); } var mi = e.mitte, pl = e.plaetze.slice().sort(function (a, b) { return Math.hypot(a.x - cx - mi.x, a.y - cz - mi.z) - Math.hypot(b.x - cx - mi.x, b.y - cz - mi.z); })[0], gr = Math.max(e.k.h * e.z.s, e.k.b * 0.8, 0.09); Z.gewaehlt = i; ziel({ x: pl.x - cx, y: OB + e.k.h * e.z.s * 0.45, z: pl.y - cz, r: Math.max(0.26, gr * 1.9), ph: e.k.h * e.z.s > 0.8 ? 1.2 : 0.82 }, sofort); info(); };
+  var gesamt = function () { var w = box.clientWidth || 1, h = box.clientHeight || 1, asp = w / h, r = Math.sqrt(W * W + Lg * Lg) / 2; DI.forEach(function (d) { r = Math.max(r, Math.min(12, Math.hypot(Math.max(Math.abs(d.x - cx), Math.abs(d.x + d.w - cx)), Math.max(Math.abs(d.y - cz), Math.abs(d.y + d.h - cz))) * 0.8)); }); return Math.max(1, r / Math.tan(21 * Math.PI / 180) / Math.min(1, asp * 1.05) * 1.06); };
+  var zuPflanze = function (i, sofort) { var e = B.liste[i]; if (!e) return; if (!G && !(Z.d >= e.von + (e.ernte - e.von) * 0.8 && Z.d <= e.bis)) { halt(); setzeTag(Math.min(B.tage, Math.max(0, e.dauer ? Math.min(B.tage, e.von + 110) : Math.min(e.bis - 3, e.ernte + 6)))); } var mi = e.mitte, pl = e.plaetze.slice().sort(function (a, b) { return Math.hypot(a.x - cx - mi.x, a.y - cz - mi.z) - Math.hypot(b.x - cx - mi.x, b.y - cz - mi.z); })[0], gr = Math.max(e.k.h * e.z.s, e.k.b * 0.8, 0.09); Z.gewaehlt = i; ziel({ x: pl.x - cx, y: OB + e.k.h * e.z.s * 0.45, z: pl.y - cz, r: Math.max(0.26, gr * 1.9), ph: e.k.h * e.z.s > 0.8 ? 1.2 : 0.82 }, sofort); info(); };
   var kamera = function () { if (flug) { var jz = performance.now(); flug.t = Math.min(1, flug.t + Math.min(120, jz - (flug.uhr || jz - 16)) / 750); flug.uhr = jz; var t = flug.t < 0.5 ? 2 * flug.t * flug.t : 1 - Math.pow(-2 * flug.t + 2, 2) / 2; ['x', 'y', 'z', 'r', 'ph'].forEach(function (k) { if (flug.o[k] != null) C[k] = k === 'r' ? Math.exp(Math.log(flug.a.r) + (Math.log(flug.o.r) - Math.log(flug.a.r)) * t) : flug.a[k] + (flug.o[k] - flug.a[k]) * t; }); if (flug.o.th != null) C.th = flug.a.th + flug.dth * t; if (flug.t >= 1) flug = null; dirty = true; }
     C.r = Math.max(0.11, Math.min(gesamt() * 2.4, C.r)); C.ph = Math.max(0.02, Math.min(1.53, C.ph)); C.x = Math.max(-cx - 1, Math.min(cx + 1, C.x)); C.z = Math.max(-cz - 1, Math.min(cz + 1, C.z)); C.y = Math.max(Z.wurzel ? -0.5 : 0.01, Math.min(4, C.y));
     kam.position.set(C.x + Math.sin(C.th) * Math.sin(C.ph) * C.r, Math.max(Z.wurzel ? -0.3 : 0.055, C.y + Math.cos(C.ph) * C.r), C.z + Math.cos(C.th) * Math.sin(C.ph) * C.r); kam.near = Math.max(0.006, C.r * 0.04); var bw2 = box.clientWidth, bh2 = box.clientHeight; if (Z.gewaehlt >= 0 && bh2 > 500) kam.setViewOffset(bw2, bh2, 0, bh2 * 0.13, bw2, bh2); else kam.clearViewOffset(); kam.updateProjectionMatrix(); kam.lookAt(C.x, C.y, C.z); };
@@ -72120,30 +72229,332 @@ function _gsSimBauen(el, plan, B, nr) {
   var amBoden = function (px, py) { var r = lv.getBoundingClientRect(); strahl.setFromCamera(new T.Vector2((px - r.left) / r.width * 2 - 1, -(py - r.top) / r.height * 2 + 1), kam); return strahl.ray.intersectPlane(ebene, new T.Vector3()); };
   var treffer = function (px, py) { amBoden(px, py); var best = -1, bd = 1e9, a = new T.Vector3(), b = new T.Vector3(), r1 = new T.Vector3(); B.liste.forEach(function (e, i) { if (!e.z || !e.z.da) return; var hh = Math.max(0.05, e.k.h * e.z.s), br = Math.max(0.035, e.k.b * e.z.s * 0.5); e.plaetze.forEach(function (p) { a.set(p.x - cx, OB, p.y - cz); b.set(p.x - cx, OB + hh, p.y - cz); var d2 = strahl.ray.distanceSqToSegment(a, b, r1), di = r1.distanceTo(strahl.ray.origin); if (Math.sqrt(d2) < br && di < bd) { bd = di; best = i; } }); }); if (best < 0) { var q = strahl.ray.intersectPlane(ebene, r1); if (q) B.liste.forEach(function (e, i) { if (e.z && e.z.da && q.x + cx >= e.x && q.x + cx <= e.x + e.w && q.z + cz >= e.y && q.z + cz <= e.y + e.h) best = i; }); } return best; };
   var schieb = function (dx, dy) { var s = C.r * 2 * Math.tan(21 * Math.PI / 180) / lv.clientHeight, c = Math.cos(C.th), si = Math.sin(C.th); C.x -= (dx * c + dy * si) * s; C.z -= (-dx * si + dy * c) * s; if (C.ph > 1.1) C.y += dy * s * 0.6; };
-  lv.addEventListener('pointerdown', function (e) { lv.setPointerCapture(e.pointerId); z.set(e.pointerId, { x: e.clientX, y: e.clientY }); alt = null; if (z.size === 1) bew = 0; flug = null; });
-  lv.addEventListener('pointermove', function (e) { var p = z.get(e.pointerId); if (!p) return; var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; bew += Math.abs(dx) + Math.abs(dy); if (z.size === 1) { if (e.shiftKey || e.buttons === 2) schieb(dx, dy); else { C.th -= dx * 0.0065; C.ph -= dy * 0.0055; } } else { var a = Array.from(z.values()), d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2; if (alt) { C.r *= alt.d / Math.max(20, d); schieb(mx - alt.x, my - alt.y); } alt = { d: d, x: mx, y: my }; } dirty = true; });
-  var hoch2 = function (e) { var ein = z.size === 1; z.delete(e.pointerId); alt = null; if (e.type === 'pointerup' && ein && bew < 9) { var i = treffer(e.clientX, e.clientY), jetzt = performance.now(); if (jetzt - tipp < 330) { tipp = 0; if (i >= 0) zuPflanze(i); else ziel({ r: C.r * 0.5 }); } else { tipp = jetzt; Z.gewaehlt = i; info(); } } }; lv.addEventListener('pointerup', hoch2); lv.addEventListener('pointercancel', hoch2); lv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  lv.addEventListener('pointerdown', function (e) { lv.setPointerCapture(e.pointerId); z.set(e.pointerId, { x: e.clientX, y: e.clientY }); alt = null; if (z.size === 1) bew = 0; flug = null; zieh = null; if (Z.bau && z.size === 1) { var ti = treffer(e.clientX, e.clientY), d = dingTreffer(), q = strahl.ray.intersectPlane(ebene, new T.Vector3()), o = ti >= 0 ? { e: B.liste[ti] } : d ? { d: d } : null; if (o && q) { var oo = o.d || o.e; zieh = { o: o, dx: q.x + cx - oo.x, dy: q.z + cz - oo.y, x: oo.x, y: oo.y }; } } });
+  lv.addEventListener('pointermove', function (e) { var p = z.get(e.pointerId); if (!p) return; var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; bew += Math.abs(dx) + Math.abs(dy); if (zieh && z.size === 1) { if (bew > 6) { var bo = amBoden(e.clientX, e.clientY); if (bo) { wahl = zieh.o; setzeLage(zieh.o, bo.x + cx - zieh.dx, bo.z + cz - zieh.dy); } } return; } if (z.size === 1) { if (e.shiftKey || e.buttons === 2) schieb(dx, dy); else { C.th -= dx * 0.0065; C.ph -= dy * 0.0055; } } else { var a = Array.from(z.values()), d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2; if (alt) { C.r *= alt.d / Math.max(20, d); schieb(mx - alt.x, my - alt.y); } alt = { d: d, x: mx, y: my }; } dirty = true; });
+  var hoch2 = function (e) { var ein = z.size === 1; z.delete(e.pointerId); alt = null; if (Z.bau && ein) { if (zieh && bew > 6) { if (e.type !== 'pointerup' || !sichern(zieh.o)) setzeLage(zieh.o, zieh.x, zieh.y); licht(); } else if (bew < 9) wahl = zieh ? zieh.o : null; zieh = null; bauLeiste(); return; } if (e.type === 'pointerup' && ein && bew < 9) { var i = treffer(e.clientX, e.clientY), jetzt = performance.now(); if (jetzt - tipp < 330) { tipp = 0; if (i >= 0) zuPflanze(i); else ziel({ r: C.r * 0.5 }); } else { tipp = jetzt; Z.gewaehlt = i; info(); } } }; lv.addEventListener('pointerup', hoch2); lv.addEventListener('pointercancel', hoch2); lv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   lv.addEventListener('wheel', function (e) { e.preventDefault(); var f = Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0032), p = amBoden(e.clientX, e.clientY); if (p && f < 1) { C.x += (p.x - C.x) * (1 - f) * 0.8; C.z += (p.z - C.z) * (1 - f) * 0.8; } C.r *= f; flug = null; dirty = true; }, { passive: false });
   lv.addEventListener('keydown', function (e) { var t = _gsNachschlag({ ArrowLeft: ['th', 0.12], ArrowRight: ['th', -0.12], ArrowUp: ['ph', -0.09], ArrowDown: ['ph', 0.09] }, e.key, null); if (t) { C[t[0]] += t[1]; dirty = true; e.preventDefault(); } else if (e.key === '+' || e.key === '=') ziel({ r: C.r * 0.7 }); else if (e.key === '-') ziel({ r: C.r * 1.4 }); });
   var letzte = 0, halt = function () { Z.play = false; $('play').textContent = '▶'; $('play').setAttribute('aria-label', 'Jahr abspielen'); }, druck = function (id, an) { $(id).setAttribute('aria-pressed', String(an)); };
   $('play').onclick = function () { if (Z.play) return halt(); if (Z.d >= B.tage - 1) setzeTag(0); Z.play = true; letzte = 0; $('play').textContent = '❚❚'; $('play').setAttribute('aria-label', 'Anhalten'); };
   $('d').oninput = function () { halt(); setzeTag(+this.value); }; $('h').oninput = function () { Z.h = +this.value; licht(); texte(); };
   $('plus').onclick = function () { ziel({ r: C.r * 0.62 }); }; $('minus').onclick = function () { ziel({ r: C.r * 1.6 }); };
-  $('naechste').onclick = function () { var l = B.liste.length, i = Z.gewaehlt; for (var k = 1; k <= l; k++) { var j = (i + k + l) % l; if (!B.liste[j].rolle) return zuPflanze(j); } };
+  $('naechste').onclick = function () { if (G && Object.keys(G.faellig).length) { var fl = B.liste.map(function (e, i) { return i; }).filter(function (i) { return G.faellig[B.liste[i].p.id]; }); return zuPflanze(fl[(fl.indexOf(Z.gewaehlt) + 1) % fl.length]); } var l = B.liste.length, i = Z.gewaehlt; for (var k = 1; k <= l; k++) { var j = (i + k + l) % l; if (!B.liste[j].rolle) return zuPflanze(j); } };
   $('oben').onclick = function () { var an = C.ph > 0.25; druck('oben', an); ziel(an ? { x: 0, y: 0, z: 0, r: gesamt() * 1.02, ph: 0.02, th: 0 } : Object.assign({}, c0, { r: gesamt() })); }; $('namen').onclick = function () { Z.namen = !Z.namen; druck('namen', Z.namen); dirty = true; }; $('mass').onclick = function () { Z.mass = massG.visible = !Z.mass; druck('mass', Z.mass); dirty = true; };
   var legende = function () { var l = $('legende'), t = []; if (Z.sonne) t.push('<div class="gs-sim-skala"></div><div class="gs-sim-skt"><span>0 h</span><span>6 h</span><span>12 h und mehr</span></div>Direkte Sonne an diesem Tag, gerechnet aus Sonnenstand und Pflanzenhöhe. Häuser, Bäume und Wolken kennt die App nicht.'); if (Z.wurzel) t.push('Wurzeln schematisch — Knollen und Rüben in echter Grösse.'); l.hidden = !t.length; l.innerHTML = t.join('<br>'); };
   $('sonne').onclick = function () { Z.sonne = !Z.sonne; druck('sonne', Z.sonne); if (Z.sonne) karteMalen(); else if (karte) karte.visible = false; legende(); dirty = true; };
   $('wurzel').onclick = function () { Z.wurzel = !Z.wurzel; druck('wurzel', Z.wurzel); erde.transparent = Z.wurzel; erde.opacity = Z.wurzel ? 0.16 : 1; erde.depthWrite = !Z.wurzel; erde.needsUpdate = true; deckel.forEach(function (m) { if (m.material === grube) m.visible = Z.wurzel; }); if (Z.wurzel) { himmel.groundColor.set(0xd0b890); ziel({ y: -0.05, ph: Math.min(C.ph, 1.05), r: Math.min(C.r, Math.max(1, gesamt() * 0.6)) }); } else { himmel.groundColor.set(0x6b5a3c); ziel({ y: 0.15 }); } legende(); dirty = true; };
+  // Einrichten: Pflanzen und Dinge mit dem Finger dorthin schieben, wo sie wirklich stehen
+  var wahl = null, zieh = null, rund = function (v) { return Math.round(v * 20) / 20; };
+  var dingTreffer = function () { var best = null, bd = 1e9; G.dinge.forEach(function (d) { strahl.intersectObject(d.gr, true).slice(0, 1).forEach(function (h) { if (h.distance < bd) { bd = h.distance; best = d; } }); }); return best; };
+  var setzeLage = function (o, x, y) { if (o.d) { o.d.x = rund(Math.max(-10, Math.min(W + 10 - o.d.w, x))); o.d.y = rund(Math.max(-10, Math.min(Lg + 10 - o.d.h, y))); o.d.gr.position.set(o.d.x + o.d.w / 2 - cx, 0, o.d.y + o.d.h / 2 - cz); } else { var e = o.e; e.x = rund(Math.max(0, Math.min(W - e.w, x))); e.y = rund(Math.max(0, Math.min(Lg - e.h, y))); e.mitte.set(e.x + e.w / 2 - cx, 0, e.y + e.h / 2 - cz); e.plaetze = _gsSimPlaetze(e); setzeTag(Z.d); } ren.shadowMap.needsUpdate = true; dirty = true; };
+  var sichern = function (o) { if (o.d) return _gsGartenSetzen(G.garten.id, function (g) { g.dinge = G.dinge.map(function (d) { return { id: d.id, art: d.art, x_m: d.x, y_m: d.y, w_m: d.w, h_m: d.h, hoch_m: d.hoch || undefined }; }); }); var e = o.e, ok = _gsPflanzungSetzen(e.p.id, { x_m: e.x, y_m: e.y, w_m: +e.w.toFixed(2), h_m: +e.h.toFixed(2) }); if (ok && e.p.geschaetzt) { e.p.geschaetzt = false; G.geschaetzt = Math.max(0, G.geschaetzt - 1); } return ok; };
+  var bauLeiste = function () {
+    var l = $('bauen-leiste'); if (!l) return; l.hidden = !Z.bau; el.querySelector('.gs-sim-unten').classList.toggle('bau', Z.bau); if (!Z.bau) return;
+    var kn = function (t, a, tx) { return '<button type="button" class="gs-sim-t" data-bau="' + a + '">' + t + (tx ? ' <span>' + escHtml(tx) + '</span>' : '') + '</button>'; };
+    l.innerHTML = '<div class="gs-sim-hin">' + (wahl ? escHtml((wahl.d ? wahl.d.name : wahl.e.name) + ' · ' + _gsP4Zahl2(wahl.d ? wahl.d.w : wahl.e.w) + ' × ' + _gsP4Zahl2(wahl.d ? wahl.d.h : wahl.e.h) + ' m') : 'Zieh eine Pflanze oder ein Ding dorthin, wo es wirklich steht.' + (G.geschaetzt ? ' ' + G.geschaetzt + (G.geschaetzt === 1 ? ' Platz ist' : ' Plätze sind') + ' geschätzt.' : '')) + '</div><div class="gs-sim-tasten">' +
+      (wahl ? kn('↻', 'dreh', 'Drehen') + (wahl.d ? kn('＋', 'gross', 'Grösser') + kn('－', 'klein', 'Kleiner') + (wahl.d.hoch ? kn('⬆️', 'hoeher', 'Höher') + kn('⬇️', 'tiefer', 'Tiefer') : '') + kn('🗑️', 'weg', 'Entfernen') : '') + kn('✓', 'fertig', 'Fertig') : Object.keys(GS_GARTEN_DINGE).map(function (k) { return kn(GS_GARTEN_DINGE[k].icon, 'neu:' + k, GS_GARTEN_DINGE[k].name); }).join('') + kn('🧭', 'nord', 'Norden: ' + _gsNachschlag({ oben: 'hinten', rechts: 'rechts', unten: 'vorne', links: 'links' }, G.bed.nord, 'hinten'))) + '</div>';
+  };
+  var bauTun = function (a) {
+    if (a === 'fertig') wahl = null;
+    else if (a === 'nord') { var f = ['oben', 'rechts', 'unten', 'links'], n = f[(f.indexOf(G.bed.nord) + 1) % 4]; if (_gsGartenSetzen(G.garten.id, function (g) { g.nord = n; })) { opt.neu(); } return; }
+    else if (a.indexOf('neu:') === 0) { var art = a.slice(4), v = _gsNachschlag(GS_GARTEN_DINGE, art, null); if (!v) return; if (G.dinge.length >= GS_GARTEN_DINGE_MAX) { gsToast('Mehr als 24 Dinge zeigt das Modell nicht.', 'info'); return; } var d = { id: 'd' + Date.now().toString(36), art: art, name: v.name, x: 0, y: 0, w: v.w, h: v.h, hoch: v.hoch }; d.gr = dingBauen(d); dg.add(d.gr); G.dinge.push(d); wahl = { d: d }; setzeLage(wahl, v.hoch > 1 ? -v.w - 0.4 : W + 0.4, Math.max(0, Lg / 2 - v.h / 2)); if (!sichern(wahl)) { dg.remove(d.gr); G.dinge.pop(); wahl = null; } else ziel({ r: Math.max(C.r, gesamt()) }); }
+    else if (wahl && a === 'weg' && wahl.d) { var i = G.dinge.indexOf(wahl.d), al = wahl.d; G.dinge.splice(i, 1); if (sichern(wahl)) { dg.remove(al.gr); wahl = null; } else G.dinge.splice(i, 0, al); }
+    else if (wahl) {
+      var o = wahl.d || wahl.e, vor = { w: o.w, h: o.h, hoch: o.hoch, x: o.x, y: o.y }, q = a === 'gross' ? 1.15 : a === 'klein' ? 1 / 1.15 : 1;
+      if (a === 'dreh') { o.w = vor.h; o.h = vor.w; } else if (q !== 1) { o.w = rund(Math.max(0.1, Math.min(30, vor.w * q))); o.h = o.art === 'zaun' ? vor.h : rund(Math.max(0.1, Math.min(30, vor.h * q))); } else if (a === 'hoeher') o.hoch = Math.min(30, rund(vor.hoch * 1.2)); else if (a === 'tiefer') o.hoch = Math.max(0.2, rund(vor.hoch / 1.2));
+      if (!wahl.d) { o.w = Math.min(o.w, W); o.h = Math.min(o.h, Lg); }
+      var bau2 = function () { if (wahl.d) { dg.remove(o.gr); o.gr = dingBauen(o); dg.add(o.gr); } setzeLage(wahl, o.x, o.y); }; bau2(); if (!sichern(wahl)) { Object.assign(o, vor); bau2(); }
+    }
+    bauLeiste(); licht(); dirty = true;
+  };
+  if (G && $('bauen')) {
+    $('bauen').onclick = function () { Z.bau = !Z.bau; wahl = null; Z.gewaehlt = -1; info(); halt(); druck('bauen', Z.bau); if (Z.bau) { if (C.ph > 0.7) ziel({ ph: 0.55, r: gesamt() }); } bauLeiste(); dirty = true; };
+    $('bauen-leiste').onclick = function (e) { var b = e.target.closest('[data-bau]'); if (b) bauTun(b.getAttribute('data-bau')); };
+    $('jetzt').onclick = function () { halt(); var n = new Date(); Z.h = n.getHours() + n.getMinutes() / 60; $('h').value = Z.h; setzeTag(G.tag); };
+  }
   var ro = window.ResizeObserver ? new ResizeObserver(groesse) : null; if (ro) ro.observe(box); window.addEventListener('resize', groesse);
-  var bild = function (t) { if (!laeuft) return; requestAnimationFrame(bild); if (document.hidden) return; if (Z.play) { if (letzte) setzeTag(Z.d + Math.min(0.12, (t - letzte) / 1000) * B.tage / 26); letzte = t; if (Z.d >= B.tage) halt(); } if (!dirty && !flug) return; dirty = false; kamera(); if (!flug) naehe(); dirty = false; ren.render(sz, kam); beschriften(); };
-  groesse(); c0.r = C.r = gesamt(); 
-  window._gsSim = { dispose: function () { laeuft = false; if (ro) ro.disconnect(); window.removeEventListener('resize', groesse); weg.forEach(function (x) { if (x && x.dispose) x.dispose(); }); B.liste.forEach(function (e) { [e.teile, e.fein].forEach(function (q) { if (q) Object.keys(q).forEach(function (t) { q[t].material.dispose(); }); }); }); ren.dispose(); if (ren.forceContextLoss) ren.forceContextLoss(); }, waehle: function (i) { Z.gewaehlt = i; info(); }, zu: zuPflanze, tag: setzeTag, stunde: function (h) { Z.h = h; $('h').value = h; licht(); texte(); }, kamera: C, zustand: Z, besetzung: B, dreiecke: function () { return ren.info.render.triangles; }, zeichne: function () { flug = null; kamera(); naehe(); ren.render(sz, kam); beschriften(); } };
+  var bild = function (t) { if (!laeuft) return; requestAnimationFrame(bild); if (document.hidden) return; if (Z.play) { if (letzte) setzeTag(Z.d + Math.min(0.12, (t - letzte) / 1000) * B.tage / 26); letzte = t; if (Z.d >= B.tage) halt(); } if (G && G.fall) { var hier = Math.abs(Z.d - G.tag) < 1; G.fall.visible = hier; if (hier && !ruhig) { var fp = G.fall.geometry.attributes.position, sch2 = G.wetter.regen ? 0.11 : 0.012, st2 = G.wetter.regen ? 2 : 1; for (var fi = 0; fi < fp.count; fi += st2) { var fy = fp.getY(fi) - sch2; if (fy < 0) fy += 4; fp.setY(fi, fy); if (st2 === 2) fp.setY(fi + 1, fy + 0.13); } fp.needsUpdate = true; dirty = true; } } if (!dirty && !flug) return; dirty = false; kamera(); if (!flug) naehe(); dirty = false; ren.render(sz, kam); beschriften(); };
+  groesse(); c0.r = C.r = gesamt();
+  window._gsSim = { modell: G, neu: function () { sch.forEach(function (o) { if (o.art === 'tun' && !G.faellig[o.e.p.id]) o.s.style.display = 'none'; }); texte(); dirty = true; }, bauTun: G ? bauTun : null, waehleBau: function (o) { wahl = o; bauLeiste(); }, foto: function () { kamera(); ren.render(sz, kam); return ren.domElement.toDataURL('image/jpeg', 0.86); }, dispose: function () { laeuft = false; if (ro) ro.disconnect(); window.removeEventListener('resize', groesse); weg.forEach(function (x) { if (x && x.dispose) x.dispose(); }); B.liste.forEach(function (e) { [e.teile, e.fein].forEach(function (q) { if (q) Object.keys(q).forEach(function (t) { q[t].material.dispose(); }); }); }); ren.dispose(); if (ren.forceContextLoss) ren.forceContextLoss(); }, waehle: function (i) { Z.gewaehlt = i; info(); }, zu: zuPflanze, tag: setzeTag, stunde: function (h) { Z.h = h; $('h').value = h; licht(); texte(); }, kamera: C, zustand: Z, besetzung: B, dreiecke: function () { return ren.info.render.triangles; }, zeichne: function () { flug = null; kamera(); naehe(); ren.render(sz, kam); beschriften(); } };
   // Einstieg: Hochsommer im Plan — da steht am meisten. Mit Nummer direkt zur Pflanze.
   var beste = 0, bw = -1; for (var d = 0; d <= B.tage; d += 5) { var sum = B.liste.reduce(function (s, e) { var q = _gsSimStand(e, d); return s + (q.da ? q.s * e.w * e.h * (1 + q.frucht) : 0); }, 0); if (sum > bw) { bw = sum; beste = d; } }
-  setzeTag(beste); if (nr != null && nr >= 0) { var ix = B.liste.findIndex(function (e) { return e.nr === nr && !e.rolle; }); if (ix >= 0) zuPflanze(ix, true); }
+  if (G) { beste = G.tag; var jn = new Date(); Z.h = opt.bild ? Math.max(10, Math.min(16, jn.getHours() + jn.getMinutes() / 60)) : jn.getHours() + jn.getMinutes() / 60; $('h').value = Z.h; if (opt.bild) { C.ph = 1.02; C.r = gesamt() * 0.86; } }
+  setzeTag(beste); if (opt.bild) return; if (nr != null && nr >= 0) { var ix = B.liste.findIndex(function (e) { return e.nr === nr && !e.rolle; }); if (ix >= 0) zuPflanze(ix, true); }
   requestAnimationFrame(bild);
 }
 
+
+// ══ Dein Garten in 3D ═══════════════════════════════════════════════════════════════════════════════════════════════
+// Das Modell wird IMMER aus den echten Daten gerechnet (gardens, plantings, Geraete, Wetter, faellige Aufgaben) und nie
+// als Kopie gespeichert — darum kann es nicht veralten. Was die App nicht weiss, sagt es: ein geschaetzter Platz heisst
+// geschaetzt, eine unbekannte Pflanze bekommt eine angenaeherte Gestalt. docs/GARTEN-3D.md
+var GS_GARTEN_DINGE = {
+  haus:       { icon: '🏠', name: 'Haus',        w: 5,   h: 3,   hoch: 5 },
+  huette:     { icon: '🛖', name: 'Gartenhaus',  w: 2.5, h: 2,   hoch: 2.3 },
+  baum:       { icon: '🌳', name: 'Baum',        w: 3,   h: 3,   hoch: 5 },
+  hecke:      { icon: '🌿', name: 'Hecke',       w: 3,   h: 0.7, hoch: 1.6 },
+  zaun:       { icon: '🚧', name: 'Zaun',        w: 3,   h: 0.1, hoch: 1.1 },
+  weg:        { icon: '🧱', name: 'Weg',         w: 2,   h: 0.6, hoch: 0 },
+  sitzplatz:  { icon: '🪑', name: 'Sitzplatz',   w: 2.4, h: 2.4, hoch: 0 },
+  teich:      { icon: '💧', name: 'Teich',       w: 2,   h: 1.5, hoch: 0 },
+  kompost:    { icon: '♻️', name: 'Kompost',     w: 1,   h: 1,   hoch: 0.9 },
+  regentonne: { icon: '🛢️', name: 'Regentonne',  w: 0.6, h: 0.6, hoch: 0.95 }
+};
+var GS_GARTEN_DINGE_MAX = 24;
+function _gsZahlIn(v, a, b, sonst) { var n = parseFloat(v); return isFinite(n) ? Math.max(a, Math.min(b, n)) : sonst; }
+// Haus, Baum, Weg … eines Gartens — gelesen wie Fremdes: nur bekannte Arten, nur Zahlen in ihren Grenzen
+function gsGartenDinge(g) {
+  var W = _gsZahlIn(g && g.width, 0.2, 200, 5), L = _gsZahlIn(g && g.length, 0.2, 200, 4);
+  return (g && Array.isArray(g.dinge) ? g.dinge : []).slice(0, GS_GARTEN_DINGE_MAX).map(function (d, i) {
+    var a = d && typeof d === 'object' ? _gsNachschlag(GS_GARTEN_DINGE, d.art, null) : null; if (!a) return null;
+    var w = _gsZahlIn(d.w_m, 0.1, 30, a.w), h = _gsZahlIn(d.h_m, 0.1, 30, a.h);
+    return { id: _gsIdSicher(d.id) || 'd' + i, art: d.art, name: a.name, x: _gsZahlIn(d.x_m, -15, W + 15, 0), y: _gsZahlIn(d.y_m, -15, L + 15, 0), w: w, h: h, hoch: a.hoch ? _gsZahlIn(d.hoch_m, 0.2, 30, a.hoch) : 0 };
+  }).filter(Boolean);
+}
+var GS_GARTEN_GROESSE = { tiny: [2, 1], small: [3, 2], medium: [5, 4], large: [8, 6] };
+function _gsGartenMasse(g) {
+  var w = parseFloat(g && g.width), l = parseFloat(g && g.length);
+  if (w > 0 && l > 0) return { w: Math.min(60, Math.max(0.2, w)), l: Math.min(60, Math.max(0.2, l)), bekannt: true };
+  var s = _gsNachschlag(GS_GARTEN_GROESSE, g && g.size, [5, 4]); return { w: s[0], l: s[1], bekannt: false };
+}
+// Wo steht eine Pflanzung? Aus ihren Feldern, sonst aus der Notiz, die „In den Garten übernehmen“ schreibt — sonst null
+function _gsPflanzungLage(p) {
+  if (p && p.platz_in && p.platz_in !== p.gardenId) return null;   // umgezogen: der alte Platz gilt im neuen Garten nicht
+  var x = parseFloat(p && p.x_m), y = parseFloat(p && p.y_m);
+  if (isFinite(x) && isFinite(y)) return { x: x, y: y, w: parseFloat(p.w_m) > 0 ? +p.w_m : 0, h: parseFloat(p.h_m) > 0 ? +p.h_m : 0 };
+  var m = /Position (-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?) m/.exec(String((p && p.notes) || ''));
+  return m ? { x: +m[1], y: +m[2], w: 0, h: 0 } : null;
+}
+// Gestalt fuer eine Pflanze, die der Planer nicht kennt: aus der Kategorie der Artenliste, als „angenähert“ gekennzeichnet
+function _gsGartenGestalt(p) {
+  var k = _gsP4Finde(p.name, p.variety); if (k) return { k: k, genau: true };
+  var n = String(p.name || '').toLowerCase().trim(), l = _gsNormLat(p.variety || p.latin || ''), t = DB.filter(function (s) { return String(s.name || '').toLowerCase() === n || (l.indexOf(' ') > 0 && _gsNormLat(s.lat) === l); })[0], c = String((t && t.cat) || '') + ' ' + String((t && t.desc) || '').slice(0, 160) + ' ' + n;
+  var f = /baum|tanne|fichte|ahorn|birke|linde|buche/i.test(c) ? ['baum', 3.2, 2] : /strauch|rose|hortensie|flieder|hecke|buchs/i.test(c) ? ['strauch', 1.2, 0.9] : /gras|bambus|schilf/i.test(c) ? ['halm', 0.7, 0.4] : /blume|tulpe|narziss|aster|dahlie|staude|blüh|wildblum/i.test(c) ? ['blume', 0.45, 0.3] : ['busch', 0.45, 0.35];
+  return { genau: false, k: { name: String(p.name || 'Pflanze').slice(0, 60), latin: '', fam: '', form: f[0], h: f[1], b: f[2], a: f[2], r: f[2], f: /baum|strauch|blume/.test(f[0]) ? 'm' : '', kg: 0, wasser: 2, licht: 'h', tage: 90, dauer: 60, vk: 0, gut: [], schlecht: [] } };
+}
+// Das Modell eines Gartens — reine Rechnung. In derselben Form wie ein Plan, damit EINE Ansicht beides zeigt.
+function gsGartenModell(g) {
+  if (!g) return null;
+  var M = _gsGartenMasse(g), dinge = gsGartenDinge(g), heute = _gsPD(_gsDayKey()), fl = gsP4Flaeche(M.w, M.l, g.form || 'Rechteck', _gsUmrissSicher(g.umriss, M.w, M.l), null), beete = fl.beete.length ? fl.beete : [{ x: 0, y: 0, w: M.w, h: M.l, label: 'Beet 1' }];
+  var drauf = dinge.map(function (d) { return { x_m: d.x, y_m: d.y, w_m: d.w, h_m: d.h }; }), liste = (typeof plantings !== 'undefined' && Array.isArray(plantings) ? plantings : []).filter(function (p) { return p && p.gardenId === g.id && p.name; }).slice(0, 120), out = [], offen = [];
+  liste.forEach(function (p) {
+    var ge = _gsGartenGestalt(p), k = ge.k, n = Math.max(1, Math.min(1200, Math.round(+p.count || 1))), von = _gsPD(p.plant_date) || _gsPD(p.date) || heute, gift = _gsPflanzeGiftig(p);
+    var ernte = _gsPD(p.harvest_from) || (k.kg ? _gsP4Plus(von, k.tage || 80) : null), bis = _gsPD(p.harvest_to) || (ernte ? _gsP4Plus(ernte, k.dauer || 30) : null), dauer = _gsP4Hat(k, 'm') && !_gsP4Hat(k, 'j'), vorbei = !dauer && bis && bis < heute;
+    var r = { id: String(p.id), name: String(p.name), latin: k.latin || '', variety: String(p.variety || ''), count: n, k: k, genau: ge.genau, spacing_cm: Math.round(k.a * 100), plant_date: _gsDayKey(von), harvest_from: ernte ? _gsDayKey(ernte) : null, harvest_to: vorbei ? _gsDayKey(_gsP4Plus(heute, 400)) : bis ? _gsDayKey(bis) : null, keineErnte: !k.kg || !ernte || gift !== false, giftig: gift === true, vorbei: vorbei, setzling: true, kommt: von > heute, geschaetzt: false }, la = _gsPflanzungLage(p);
+    if (la && la.x < M.w + 0.05 && la.y < M.l + 0.05) { var B = la.w ? null : _gsFeldMass(k, n, Math.max(0.2, Math.min(1.3, M.w - la.x))); r.x_m = Math.max(0, la.x); r.y_m = Math.max(0, la.y); r.w_m = Math.max(0.05, Math.min(la.w || B.w, M.w - r.x_m)); r.h_m = Math.max(0.05, Math.min(la.h || B.h, M.l - r.y_m)); drauf.push(r); out.push(r); }
+    else { r.geschaetzt = true; offen.push(r); out.push(r); }
+  });
+  // Ohne bekannten Platz: ins groesste freie Stueck, hinten Hohes — und jede sagt, dass ihr Platz geschaetzt ist
+  offen.sort(function (a, b) { return b.k.h - a.k.h || b.count - a.count; }).forEach(function (r, i) {
+    var frei = _gsP4Freie(beete, drauf).sort(function (a, b) { return a.y - b.y || a.x - b.x; }), best = null;
+    frei.forEach(function (b) { if (best) return; var kurz = Math.min(b.w, b.h), m = _gsFeldMass(r.k, r.count, kurz), q = b.w >= b.h, lang = Math.max(b.w, b.h); if (kurz >= Math.min(r.k.a, r.k.r) * 0.75 && m.h <= lang + 0.01) best = q ? { x: b.x, y: b.y, w: m.h, h: Math.min(kurz, m.w) } : { x: b.x, y: b.y, w: Math.min(kurz, m.w), h: m.h }; });
+    if (!best) { var gr = frei.sort(function (a, b) { return b.w * b.h - a.w * a.h; })[0]; best = gr && gr.w * gr.h > 0.04 ? { x: gr.x, y: gr.y, w: gr.w, h: gr.h } : { x: Math.max(0, (0.1 + i * 0.35) % Math.max(0.3, M.w - 0.3)), y: Math.max(0, M.l - 0.35), w: Math.min(0.3, M.w), h: Math.min(0.3, M.l) }; r.eng = true; }
+    r.x_m = best.x; r.y_m = best.y; r.w_m = best.w; r.h_m = best.h; drauf.push(r);
+  });
+  var ort = _gsObjektLesen('gs_user_location') || {}, lat = parseFloat(ort.lat), lon = parseFloat(ort.lng != null ? ort.lng : ort.lon), faellig = {};
+  try { gsGetDueTasks().forEach(function (t) { if (t.days <= 0 && t.plant && t.plant.gardenId === g.id) (faellig[t.plant.id] = faellig[t.plant.id] || []).push({ key: t.key, name: String(t.def.name || t.key), icon: String(t.def.icon || '•'), tage: -t.days, regen: !!t.regen }); }); } catch (_) {}
+  return { garten: g, rechenkern: 4, bed: { width_m: M.w, length_m: M.l, nord: _gsNachschlag({ oben: 'oben', unten: 'unten', links: 'links', rechts: 'rechts' }, g.nord, 'oben') }, beds: beete, plants: out, dinge: dinge, masse: M.bekannt, nordBekannt: !!g.nord, art: _gsNachschlag(GS_GARTEN_ARTEN, g.kind, null) ? g.kind : 'freiland', klima: { lat: isFinite(lat) ? lat : 47, lon: isFinite(lon) ? lon : null }, faellig: faellig, sensoren: gsGartenSensoren(g), wetter: _gsWetterGerade(), geschaetzt: offen.length, heute: heute };
+}
+function _gsUmrissSicher(u, w, l) { if (!Array.isArray(u) || u.length < 3 || u.length > 60) return null; var o = u.map(function (p) { return Array.isArray(p) ? [parseFloat(p[0]), parseFloat(p[1])] : [NaN, NaN]; }); if (!o.every(function (p) { return isFinite(p[0]) && isFinite(p[1]); })) return null; var gx = Math.max.apply(null, o.map(function (p) { return p[0]; })), gy = Math.max.apply(null, o.map(function (p) { return p[1]; })); return !(w > 0 && l > 0) || (Math.abs(gx - w) < 0.4 && Math.abs(gy - l) < 0.4) ? o : null; }   // andere Masse als gezeichnet: der Umriss gilt nicht mehr
+// Wie gross ist ein Feld mit n Pflanzen, wenn quer hoechstens B Meter Platz sind?
+function _gsFeldMass(k, n, B) { var r = _gsP4Raster(k, Math.max(0.05, B)) || { nv: 1, schritt: Math.max(k.a, k.r), quer: Math.max(0.05, B) }, nv = Math.min(r.nv, n); return { w: Math.max(0.05, Math.min(B, nv * r.quer)), h: Math.max(0.05, Math.ceil(n / nv) * r.schritt) }; }
+// Wetter von jetzt aus dem Zwischenspeicher — hoechstens vier Stunden alt, sonst keine Aussage
+function _gsWetterGerade() {
+  var c = _gsObjektLesen('gs_weather_cache'), w = c && c.data && c.data.current_weather; if (!w || !(Date.now() - c.ts < 4 * 3600000)) return null;
+  var code = +w.weathercode, t = +w.temperature; return { grad: isFinite(t) ? Math.round(t) : null, regen: (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95, schnee: (code >= 71 && code <= 77) || code === 85 || code === 86, grau: code >= 3 };
+}
+// ── Sensoren eines Gartens: der letzte plausible Wert je Geraet und Groesse ──
+function gsGartenGeraete(g) {
+  var pf = {}; (typeof plantings !== 'undefined' && Array.isArray(plantings) ? plantings : []).forEach(function (p) { if (p && p.gardenId === g.id) pf[p.id] = 1; });
+  return gsGeraete().filter(function (d) { return d && d.kind !== 'weather' && d.status !== 'retired' && (d.garden_id === g.id || (d.plant_id && pf[d.plant_id])); });
+}
+function gsGartenSensoren(g) {
+  var alle = null;
+  return gsGartenGeraete(g).slice(0, 12).map(function (d) {
+    alle = alle || _gsMesswerteAlle(); var w = {};
+    alle.forEach(function (m) { if (m && m.geraet_id === d.id && m.quality !== 1 && isFinite(+m.wert) && (!w[m.metric] || String(m.ts) > String(w[m.metric].ts))) w[m.metric] = m; });
+    return { id: d.id, name: String(d.name || 'Sensor'), pflanze: d.plant_id || null, werte: Object.keys(w).filter(function (k) { return k !== 'battery'; }).map(function (k) { var c = _gsMetric(k); return c ? { key: k, label: _gsMetricLabel(c), icon: c.icon || '', wert: +w[k].wert, einheit: c.unit, ts: w[k].ts, stellen: +c.decimals || 0 } : null; }).filter(Boolean) };
+  }).filter(function (s) { return s.werte.length; });
+}
+// ── Schatten von Haus, Baum und Hecke auf die Beete — fuer den Planer als Lichtzonen: Mai, Juni und August gemittelt ──
+// Gezaehlt wird Sonne ab 14° ueber dem Horizont — darunter bringt sie den Pflanzen wenig, und Nachbarn decken sie ohnehin ab
+function gsGartenSchatten(g) {
+  var hoch = gsGartenDinge(g).filter(function (d) { return d.hoch >= 1; }); if (!hoch.length || !g.nord) return [];
+  var M = _gsGartenMasse(g), N = _gsP4Nord(g.nord), J = new Date().getFullYear(), tage = [new Date(J, 4, 1), new Date(J, 5, 21), new Date(J, 7, 20)], lat = parseFloat((_gsObjektLesen('gs_user_location') || {}).lat) || 47, ra = Math.max(0.5, Math.max(M.w, M.l) / 14), z = [];
+  for (var y = 0; y < M.l - 0.01; y += ra) for (var x = 0; x < M.w - 0.01; x += ra) {
+    var s = tage.reduce(function (a, t) { return a + gsP4Sonnenstunden(hoch, Math.min(M.w, x + ra / 2), Math.min(M.l, y + ra / 2), t, lat, N, 0.2, 0.25); }, 0) / tage.length;
+    if (s < 6) z.push({ kind: s < 3 ? 'Schatten' : 'Halbschatten', x_m: x, y_m: y, w_m: ra, h_m: ra, stunden: s });
+  }
+  return z;
+}
+// ── Aendern: ein Weg, am Rueckgabewert geprueft; bei Nein kommt der alte Stand zurueck ──
+function _gsGartenSetzen(id, fn) {
+  var g = gardens.find(function (x) { return x && x.id === id; }); if (!g) return false;
+  var alt = JSON.stringify(g); fn(g); if (saveGardenData() !== false) return true;
+  var a = JSON.parse(alt); Object.keys(g).forEach(function (k) { delete g[k]; }); Object.assign(g, a);
+  gsToast('Nicht gespeichert — der Speicher ist voll. Bitte alte Fotos oder Scans löschen.', 'error', 6000); return false;
+}
+function _gsPflanzungSetzen(id, felder) {
+  var p = plantings.find(function (x) { return x && x.id === id; }); if (!p) return false; var alt = {}; Object.keys(felder).concat('geaendert', 'platz_in').forEach(function (k) { alt[k] = Object.prototype.hasOwnProperty.call(p, k) ? p[k] : undefined; });
+  Object.assign(p, felder, 'x_m' in felder ? { platz_in: p.gardenId } : {}); if (_gsPflanzungenSpeichern() !== false) return true;
+  Object.keys(alt).forEach(function (k) { if (alt[k] === undefined) delete p[k]; else p[k] = alt[k]; });
+  gsToast('Nicht gespeichert — der Speicher ist voll. Bitte alte Fotos oder Scans löschen.', 'error', 6000); return false;
+}
+// ── Oeffnen ──
+function gsGarten3D(id) {
+  var g = (typeof gardens !== 'undefined' && Array.isArray(gardens) ? gardens : []).find(function (x) { return x && x.id === id; }); if (!g) { gsToast('Garten nicht gefunden', 'warning'); return; }
+  gsSimOeffnen(gsGartenModell(g));
+}
+// Aufgabe direkt im Modell erledigen — derselbe Weg wie auf der Pflanzenkarte
+function gsGarten3DTun(id, key) { var s = window._gsSim; if (!s || !s.modell) return; if (gsQuickDone(id, key) === true) { var f = s.modell.faellig[id]; if (f) { s.modell.faellig[id] = f.filter(function (t) { return t.key !== key; }); if (!s.modell.faellig[id].length) delete s.modell.faellig[id]; } s.neu(); } }
+function gsGarten3DDetail(id) { gsSimZu(); openPlantingDetail(id); }
+// ── Bilder fuer „Mein Garten“: einmal gerechnet, im Arbeitsspeicher, neu, sobald sich etwas aendert ──
+var _gsG3Bilder = {}, _gsG3Schlange = [], _gsG3Laeuft = false, _gsG3Sicht = null;
+function _gsG3Signatur(m) { return JSON.stringify([m.bed, m.beds.length, m.art, m.dinge, m.plants.map(function (p) { return [p.id, p.name, p.variety, p.count, p.x_m, p.y_m, p.w_m, p.h_m, p.plant_date, p.harvest_from]; }), _gsDayKey(), Math.floor(new Date().getHours() / 3), m.wetter && [m.wetter.regen, m.wetter.schnee, m.wetter.grau], m.sensoren.map(function (s) { return s.id; })]); }
+function _gsG3Karte(g) {
+  var m = gsGartenModell(g), fa = Object.keys(m.faellig).length, da = m.plants.filter(function (p) { return !p.kommt; }).length, feucht = null; m.sensoren.some(function (s) { return s.werte.some(function (w) { if (w.key === 'soil_moisture') feucht = w; return !!feucht; }); });
+  var ch = function (t, a) { return '<span class="gs-g3-chip' + (a ? ' ' + a : '') + '">' + escHtml(t) + '</span>'; };
+  return '<div class="gs-g3" data-g3="' + escHtml(g.id) + '" role="button" tabindex="0" aria-label="' + escHtml('3D-Modell von ' + (g.name || 'deinem Garten') + ' öffnen') + '" onclick="gsGarten3D(\'' + _gsOcStr(g.id) + '\')"><div class="gs-g3-bild">' + _gsP4Svg(m.bed.width_m, m.bed.length_m, m.beds, [], { nord: m.bed.nord, alt: 'Plan von ' + (g.name || 'deinem Garten'), pflanzen: m.plants.filter(function (p) { return !p.kommt; }).map(function (p) { return { name: p.name, count: p.count, x_m: p.x_m, y_m: p.y_m, w_m: p.w_m, h_m: p.h_m, color: '3f7a3a' }; }) }) + '</div><div class="gs-g3-chips">' + ch('🧊 3D · heute') + (fa ? ch('💧 ' + fa + (fa === 1 ? ' Pflanze braucht dich' : ' Pflanzen brauchen dich'), 'warn') : da ? ch('✓ alles versorgt', 'gut') : ch('noch leer')) + (feucht ? ch('📟 Boden ' + _gsP4Zahl(feucht.wert) + ' %') : '') + '</div></div>';
+}
+function _gsG3Karten() {
+  if (!_gsG3Sicht && window.IntersectionObserver) _gsG3Sicht = new IntersectionObserver(function (l) { l.forEach(function (e) { if (e.isIntersecting) { _gsG3Sicht.unobserve(e.target); _gsG3Anstellen(e.target.getAttribute('data-g3')); } }); }, { rootMargin: '120px' });
+  document.querySelectorAll('.gs-g3[data-g3]').forEach(function (el) { var id = el.getAttribute('data-g3'), b = _gsG3Bilder[id], g = gardens.find(function (x) { return x && x.id === id; }); if (b && g && b.sig === _gsG3Signatur(gsGartenModell(g))) _gsG3Zeigen(id, b.url); else if (_gsG3Sicht) _gsG3Sicht.observe(el); });
+}
+function _gsG3Zeigen(id, url) { document.querySelectorAll('.gs-g3[data-g3]').forEach(function (el) { if (el.getAttribute('data-g3') !== id) return; var b = el.querySelector('.gs-g3-bild'), i = document.createElement('img'); i.alt = ''; i.src = url; b.innerHTML = ''; b.appendChild(i); }); }
+function _gsG3Anstellen(id) { if (_gsG3Schlange.indexOf(id) < 0) _gsG3Schlange.push(id); if (_gsG3Laeuft) return; _gsG3Laeuft = true; var los = window.requestIdleCallback || function (f) { return setTimeout(f, 400); }; _gsLoadThree().then(function () { var weiter = function () { var n = _gsG3Schlange.shift(); if (n == null) { _gsG3Laeuft = false; return; } try { _gsG3Malen(n); } catch (e) { console.warn('[Garten 3D]', e); } los(weiter); }; los(weiter); }).catch(function (e) { _gsG3Laeuft = false; _gsG3Schlange = []; console.warn('[Garten 3D]', e); }); }
+function _gsG3Malen(id) {
+  var g = gardens.find(function (x) { return x && x.id === id; }); if (!g || window._gsSim) return; var m = gsGartenModell(g), sig = _gsG3Signatur(m); if (_gsG3Bilder[id] && _gsG3Bilder[id].sig === sig) return _gsG3Zeigen(id, _gsG3Bilder[id].url);
+  var el = document.createElement('div'); el.className = 'gs-g3-neben'; el.innerHTML = _gsSimGeruest({ tage: 1 }, ''); document.body.appendChild(el);
+  try { _gsSimBauen(el, m, _gsSimBesetzung(m) || _gsGartenLeer(m), null, { bild: true }); var url = window._gsSim.foto(); if (url && url.length > 2000) { _gsG3Bilder[id] = { sig: sig, url: url }; _gsG3Zeigen(id, url); } } finally { _gsSimAufraeumen(); el.remove(); }
+}
+function _gsGartenLeer(m) { return { liste: [], start: _gsP4Plus(m.heute, -30), tage: 240 }; }
+
+// ══ Garten-Gedaechtnis, Sensoren und Live-Entwurf des Planers ════════════════════════════════════════════════════════
+// Was am Garten steht oder ein Sensor misst, fragt der Planer nicht noch einmal. Beim Uebernehmen geht der Sensor vor dem
+// gespeicherten Wert; was du danach von Hand aenderst, gilt. Jede Angabe nennt ihre Quelle; gespeichert wird am Garten selbst (reist mit gs_gardens).
+var GS_PLAN_WERTE = {
+  'pp-light': { full_sun: 'Vollsonne', part_sun: 'Halbschatten', shade: 'Schatten' },
+  'pp-soil-type': { sand: 'sandig', loam: 'lehmig', clay: 'tonig', humus: 'humusreich', stony: 'steinig', peat: 'torfig' },
+  'pp-soil-moisture': { dry: 'trocken', normal: 'normal', moist: 'feucht', wet: 'nass' },
+  'pp-soil-ph': { acid: 'sauer', neutral: 'neutral', alk: 'kalkhaltig' },
+  'pp-nord': { oben: 'oben', rechts: 'rechts', unten: 'unten', links: 'links' },
+  'pp-level': { beginner: 'Anfänger', medium: 'Mittel', expert: 'Erfahren' }
+};
+// Welche Messgroesse welches Feld beantwortet. tage = so weit zurueck, min = so viele Werte an so vielen Tagen (mintage) braucht es.
+var GS_PLAN_SENSOR = {
+  soil_moisture: { feld: 'pp-soil-moisture', tage: 14, min: 12, mintage: 3, stufe: function (v) { return v < 20 ? 'dry' : v < 40 ? 'normal' : v < 60 ? 'moist' : 'wet'; } },
+  ph:            { feld: 'pp-soil-ph', tage: 400, min: 1, mintage: 1, stufe: function (v) { return v < 6 ? 'acid' : v <= 7.5 ? 'neutral' : 'alk'; } },
+  light:         { feld: 'pp-light', tage: 21, min: 24, mintage: 3, stunden: true, stufe: function (v) { return v >= 6 ? 'full_sun' : v >= 3 ? 'part_sun' : 'shade'; } }
+};
+var GS_SONNE_LUX = 25000;   // ab hier scheint die Sonne direkt auf den Sensor (Richtwert)
+function _gsMedian(l) { var s = l.slice().sort(function (a, b) { return a - b; }), n = s.length; return !n ? null : n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
+function gsGartenSensorAngaben(g) {
+  var ids = {}, out = {}, alle; gsGartenGeraete(g).forEach(function (d) { ids[d.id] = d; }); if (!Object.keys(ids).length) return out; alle = _gsMesswerteAlle();
+  Object.keys(GS_PLAN_SENSOR).forEach(function (m) {
+    var r = GS_PLAN_SENSOR[m], ab = Date.now() - r.tage * 864e5, l = alle.filter(function (w) { return w && w.metric === m && ids[w.geraet_id] && w.quality !== 1 && isFinite(+w.wert) && Date.parse(w.ts) >= ab && Date.parse(w.ts) <= Date.now() + 6e5; }); if (l.length < r.min) return;
+    var tage = {}; l.forEach(function (w) { var d = new Date(w.ts), t = _gsDayKey(d); (tage[t] = tage[t] || {}); (tage[t][d.getHours()] = tage[t][d.getHours()] || []).push(+w.wert); });
+    var ts = Object.keys(tage), wert;
+    if (r.stunden) { ts = ts.filter(function (t) { return Object.keys(tage[t]).length >= 10; }); wert = _gsMedian(ts.map(function (t) { return Object.keys(tage[t]).filter(function (h) { return _gsMedian(tage[t][h]) >= GS_SONNE_LUX; }).length; })); } else wert = _gsMedian(l.map(function (w) { return +w.wert; }));
+    if (ts.length < r.mintage || wert == null) return;
+    var neu = l.reduce(function (a, w) { return String(w.ts) > String(a.ts) ? w : a; }), d = ids[neu.geraet_id], c = _gsMetric(m), hand = d.kind === 'manual';
+    out[r.feld] = { wert: r.stufe(wert), roh: wert, text: r.stunden ? _gsP4Zahl(wert) + ' h Sonne' : _gsP4Zahl(wert) + (c && c.unit ? ' ' + c.unit : ''), quelle: (hand ? 'Messung' : 'Sensor') + ' · ' + String(d.name || '').slice(0, 24) + ' · ' + _gsVorWann(neu.ts), n: l.length, tage: ts.length };
+  });
+  return out;
+}
+function _gsVorWann(ts) { var h = (Date.now() - Date.parse(ts)) / 36e5; return h < 1 ? 'gerade eben' : h < 24 ? 'vor ' + Math.round(h) + ' h' : h < 48 ? 'gestern' : 'vor ' + Math.round(h / 24) + ' Tagen'; }
+function _gsPPgarten() { return _gsPP && _gsPP.gartenId && typeof gardens !== 'undefined' && Array.isArray(gardens) ? gardens.find(function (g) { return g && g.id === _gsPP.gartenId; }) || null : null; }
+// Alles einsetzen, was der Garten und seine Sensoren schon wissen. Von Hand Gesetztes bleibt.
+function _gsPPwissenSetzen(g, streng) {
+  var pl = g.planer && typeof g.planer === 'object' ? g.planer : {}, q = _gsPP.quelle = {}, dazu = [];
+  var setz = function (id, wert, quelle, nur) { var el = document.getElementById(id); if (!el) return false; if (wert == null || wert === '' || (nur && !_gsNachschlag(nur, String(wert), null))) return false; el.value = String(wert); q[id] = quelle; return true; };
+  if (parseFloat(g.width) > 0 && parseFloat(g.length) > 0) q['pp-width'] = 'dein Garten'; if (_gsNachschlag(GS_PLAN_WERTE['pp-light'], g.light, null)) q['pp-light'] = 'dein Garten'; if (_gsNachschlag(GS_PLAN_WERTE['pp-soil-type'], g.soil, null)) q['pp-soil-type'] = 'dein Garten'; if (g.location) q['pp-location'] = 'dein Garten';
+  if (setz('pp-nord', g.nord, 'dein Garten', GS_PLAN_WERTE['pp-nord'])) dazu.push('Norden'); else if (streng) document.getElementById('pp-nord').value = 'oben';
+  if (g.form && setz('pp-shape', String(g.form).slice(0, 60), 'dein Garten')) dazu.push('Form'); else if (streng) document.getElementById('pp-shape').value = '';
+  var u = _gsUmrissSicher(g.umriss, +g.width, +g.length); _gsPP.umriss = u; if (u) _gsPP.umrissMass = [+g.width, +g.length];
+  if (setz('pp-soil-moisture', g.feucht, 'dein Garten', GS_PLAN_WERTE['pp-soil-moisture'])) dazu.push('Feuchte'); else if (streng) document.getElementById('pp-soil-moisture').value = 'normal';
+  if (setz('pp-soil-ph', g.ph, 'dein Garten', GS_PLAN_WERTE['pp-soil-ph'])) dazu.push('pH'); else if (streng) document.getElementById('pp-soil-ph').value = 'unknown';
+  if (pl.personen > 0 && pl.personen <= 8 && setz('pp-personen', Math.round(pl.personen), 'letzter Plan')) dazu.push('Personen'); setz('pp-level', pl.level, 'letzter Plan', GS_PLAN_WERTE['pp-level']);
+  if (pl.extra && setz('pp-extra', String(pl.extra).slice(0, 400), 'letzter Plan')) dazu.push('Einschränkungen'); if (pl.wunsch && setz('pp-wishes', String(pl.wunsch).slice(0, 600), 'letzter Plan')) dazu.push('Wünsche');
+  var s = gsGartenSensorAngaben(g); _gsPP.sensor = s; Object.keys(s).forEach(function (id) { if (setz(id, s[id].wert, s[id].quelle, GS_PLAN_WERTE[id])) dazu.push(_gsNachschlag({ 'pp-soil-moisture': 'Bodenfeuchte vom Sensor', 'pp-soil-ph': 'pH vom Sensor', 'pp-light': 'Licht vom Sensor' }, id, '')); });
+  return dazu.filter(Boolean);
+}
+// Nach dem Rechnen: was am Garten fehlte oder von Hand geaendert wurde, bleibt am Garten. Gemessenes nicht — das misst der Sensor neu.
+function _gsPlanMerken(data) {
+  var g = _gsPPgarten(); if (!g || (data._usedDefaults || []).length && !(data.width > 0)) return [];
+  var v = function (id) { return (document.getElementById(id) || {}).value || ''; }, hand = _gsPP.hand || {}, neu = {}, was = [];
+  var nimm = function (feld, wert, name, id, leer) { if (wert === '' || wert == null || wert === 'unknown' || (!hand[id] && !leer) || g[feld] === wert) return; neu[feld] = wert; was.push(name); };
+  if (!(parseFloat(g.width) > 0 && parseFloat(g.length) > 0) && parseFloat(v('pp-width')) > 0 && parseFloat(v('pp-length')) > 0) { neu.width = Math.round(parseFloat(v('pp-width')) * 100) / 100; neu.length = Math.round(parseFloat(v('pp-length')) * 100) / 100; was.push('Masse'); }
+  var passt = Math.abs((neu.width || +g.width) - data.width) < 0.26 && Math.abs((neu.length || +g.length) - data.length) < 0.26;
+  nimm('nord', v('pp-nord'), 'Norden', 'pp-nord'); nimm('light', v('pp-light'), 'Licht', 'pp-light'); nimm('soil', v('pp-soil-type'), 'Boden', 'pp-soil-type'); nimm('feucht', v('pp-soil-moisture'), 'Feuchte', 'pp-soil-moisture'); nimm('ph', v('pp-soil-ph'), 'pH', 'pp-soil-ph');
+  if (passt) { nimm('form', v('pp-shape').trim().slice(0, 60), 'Form', 'pp-shape'); if (_gsPP.umriss && JSON.stringify(g.umriss) !== JSON.stringify(_gsPP.umriss)) { neu.umriss = _gsPP.umriss; neu.form = v('pp-shape').trim().slice(0, 60); was.push('Umriss'); } else if (!_gsPP.umriss && g.umriss && hand['pp-shape']) neu.umriss = null; }
+  var p = { personen: data.personen || 0, level: data.level, extra: String(data.extra || '').slice(0, 400), wunsch: String(data.wishes || '').slice(0, 600) }, a = g.planer || {}; if (['personen', 'level', 'extra', 'wunsch'].some(function (k) { return (a[k] || '') !== (p[k] || ''); })) { if (p.wunsch || p.personen) was.push('Wünsche'); } p.ts = Date.now(); neu.planer = p;
+  return _gsGartenSetzen(g.id, function (x) { Object.assign(x, neu); }) ? was : [];
+}
+// Was der Garten dem Rechenkern mitgibt: Schatten von Haus und Baum, und was schon im Beet steht
+function _gsPlanAusGarten(data) {
+  var g = _gsPPgarten(); if (!g || !(Math.abs(+g.width - data.width) < 0.26 && Math.abs(+g.length - data.length) < 0.26)) return data;
+  if (g.nord || (_gsPP.hand || {})['pp-nord']) data.zonen = gsGartenSchatten(Object.assign({}, g, { nord: data.nord })); if (gsGartenDinge(g).length) data.dinge = g.dinge;
+  var von = _gsP4Zeitraum(data.season, data._heute).von, da = gsGartenModell(g).plants.filter(function (p) { return !p.vorbei && (_gsP4Hat(p.k, 'm') || !p.harvest_to || _gsPD(p.harvest_to) >= von); }); _gsPP.da = da.length; _gsPP.daOhne = da.filter(function (p) { return p.geschaetzt; }).length;
+  if (!_gsPP.leer) data.bestand = da.filter(function (p) { return !p.geschaetzt; }).map(function (p) { return { id: p.id, name: p.name, latin: p.variety || p.latin, count: p.count, x_m: p.x_m, y_m: p.y_m, w_m: p.w_m, h_m: p.h_m, plant_date: p.plant_date, harvest_from: p.harvest_from, harvest_to: p.harvest_to, spacing_cm: p.spacing_cm }; });
+  return data;
+}
+// ── Die Karte „Das weiss ich schon“ ──
+function _gsPPweissListe() {
+  var v = function (id) { return (document.getElementById(id) || {}).value || ''; }, q = _gsPP.quelle || {}, hand = _gsPP.hand || {}, W = GS_PLAN_WERTE, l = [], g = _gsPPgarten(), wx = _gsPP.weather, s = _gsPP.sensor || {};
+  var von = function (id) { return hand[id] ? 'von dir' : _gsNachschlag(q, id, ''); }, rein = function (icon, name, wert, quelle, schritt, id) { l.push({ icon: icon, name: name, wert: wert, quelle: quelle, schritt: schritt, id: id, da: !!(wert && quelle) }); };
+  var w = parseFloat(v('pp-width')), h = parseFloat(v('pp-length')); rein('📐', 'Fläche', w > 0 && h > 0 ? _gsP4Zahl2(w) + ' × ' + _gsP4Zahl2(h) + ' m' : '', von('pp-width') || von('pp-length') || (w > 0 && h > 0 ? 'eingetragen' : ''), 1, 'pp-width');
+  rein('🧭', 'Norden', _gsNachschlag(W['pp-nord'], v('pp-nord'), ''), von('pp-nord'), 1, 'pp-nord'); rein('☀️', 'Licht', _gsNachschlag(W['pp-light'], v('pp-light'), '') + (s['pp-light'] && !hand['pp-light'] ? ' · ' + s['pp-light'].text : ''), von('pp-light'), 3, 'pp-light'); rein('🌱', 'Boden', _gsNachschlag(W['pp-soil-type'], v('pp-soil-type'), ''), von('pp-soil-type'), 2, 'pp-soil-type');
+  rein('💧', 'Feuchte', _gsNachschlag(W['pp-soil-moisture'], v('pp-soil-moisture'), '') + (s['pp-soil-moisture'] && !hand['pp-soil-moisture'] ? ' · ' + s['pp-soil-moisture'].text : ''), von('pp-soil-moisture'), 2, 'pp-soil-moisture'); rein('🧪', 'pH', _gsNachschlag(W['pp-soil-ph'], v('pp-soil-ph'), '') + (s['pp-soil-ph'] && !hand['pp-soil-ph'] ? ' · ' + s['pp-soil-ph'].text : ''), von('pp-soil-ph'), 2, 'pp-soil-ph');
+  rein('📍', 'Ort', v('pp-location').slice(0, 28) + (v('pp-location') && wx && isFinite(+wx.hoehe) ? ' · ' + Math.round(+wx.hoehe) + ' m' : ''), v('pp-location') ? (von('pp-location') || 'dein Standort') : '', 3, 'pp-location'); rein('👥', 'Personen', parseInt(v('pp-personen'), 10) > 0 ? v('pp-personen') : '', von('pp-personen'), 4, 'pp-personen');
+  if (g) { var hohe = gsGartenDinge(g).filter(function (d) { return d.hoch >= 1; }); rein('🏠', 'Schatten', hohe.length ? hohe.slice(0, 2).map(function (d) { return d.name; }).join(', ') + (hohe.length > 2 ? ' +' + (hohe.length - 2) : '') + (g.nord || hand['pp-nord'] ? '' : ' · Norden fehlt') : '', hohe.length ? '3D-Garten' : '', 0, ''); }
+  return l;
+}
+function gsPPweissTippen(i) {
+  var x = _gsPPweissListe()[i]; if (!x) return; if (!x.schritt) { var g = _gsPPgarten(); if (g) gsGarten3D(g.id); return; }
+  gsPPgoStep(x.schritt); var el = document.getElementById(x.id); if (el) setTimeout(function () { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); } catch (_) {} }, 60);
+}
+function _gsPPweiss() {
+  var el = document.getElementById('pp-weiss'); if (!el) return; var l = _gsPPweissListe(), n = l.filter(function (x) { return x.da; }).length, g = _gsPPgarten(), knapp = _gsPP.step > 1 && !_gsPP.weissOffen;
+  el.innerHTML = '<div class="gs-pw-kopf"><b>' + escHtml(g ? 'Das weiss ich über „' + (g.name || 'Garten') + '“' : 'Das weiss ich schon') + '</b>' + (_gsPP.step > 1 ? '<button type="button" class="gs-pw-auf" aria-expanded="' + !knapp + '" onclick="_gsPP.weissOffen=!_gsPP.weissOffen;_gsPPweiss()">' + n + ' von ' + l.length + (knapp ? ' ▾' : ' ▴') + '</button>' : '<span>' + n + ' von ' + l.length + '</span>') + '</div><div class="gs-pw-liste">' + l.map(function (x, i) { if (knapp && x.da) return ''; return '<button type="button" class="gs-pw-stueck' + (x.da ? '' : ' fehlt') + '" onclick="gsPPweissTippen(' + i + ')"><span aria-hidden="true">' + x.icon + '</span><span class="gs-pw-t"><b>' + escHtml(x.da ? x.wert : x.name + '?') + '</b><small>' + escHtml(x.da ? x.name + ' · ' + x.quelle : x.wert ? 'angenommen: ' + x.wert : 'noch offen') + '</small></span></button>'; }).join('') + '</div>' +
+    (_gsPP.da ? '<label class="gs-pw-da"><input type="checkbox"' + (_gsPP.leer ? '' : ' checked') + ' onchange="gsPPbestand(this.checked)"><span>' + escHtml(_gsPP.da + (_gsPP.da === 1 ? ' Pflanze steht' : ' Pflanzen stehen') + ' schon im Beet — drumherum planen' + (_gsPP.daOhne ? ' (' + _gsPP.daOhne + ' ohne bekannten Platz bleiben aussen vor)' : '')) + '</span></label>' : '');
+}
+function gsPPbestand(an) { _gsPP.leer = !an; _gsPPlive(); }
+// ── Live-Entwurf: rechnet beim Tippen mit, ohne KI ──
+var _gsPPliveUhr = null;
+function _gsPPlive() { _gsPPweiss(); clearTimeout(_gsPPliveUhr); _gsPPliveUhr = setTimeout(_gsPPliveRechnen, 420); }
+function _gsPPliveRechnen() {
+  var el = document.getElementById('pp-vorschau'), m = document.getElementById('modal-planner-pro'); if (!el || !m || !m.classList.contains('open') || _gsPP.step === 5) return; var f = _gsP4Formular(); if (!(f.width > 0) || !(f.length > 0)) return;
+  if (!f.season) { var mo = new Date().getMonth(); f.season = mo <= 1 || mo === 11 ? 'winter' : mo <= 4 ? 'spring' : mo <= 7 ? 'summer' : 'autumn'; }
+  var tw = gsTwinGet(); f._twinPasst = !!(tw && _gsPlanTwinPasst(tw, f.width, f.length)); f._usedDefaults = []; _gsPlanAusGarten(f); _gsPPweiss();
+  var sig = JSON.stringify([f, _gsPP.leer]); if (_gsPP.liveSig === sig && el.querySelector('.gs-pw-satz')) return;
+  var p; try { p = gsP4Plan(f); } catch (e) { console.warn('[Live-Entwurf]', e); return; } _gsPP.liveSig = sig; _gsPP.live = p;
+  var neu = p.plants.filter(function (x) { return !x.existing; }), so = {}, n = 0, kg = 0; neu.forEach(function (x) { so[x.name] = 1; n += x.count; kg += x.yield_kg || 0; });
+  el.innerHTML = _gsP4Svg(f.width, f.length, p.beds, p.paths || [], { poly: p.bed.umriss, nord: f.nord, alt: 'Live-Entwurf mit ' + neu.length + ' Feldern', pflanzen: p.plants }) + '<div class="gs-pw-satz"><span><b>' + (neu.length ? escHtml(Object.keys(so).length + ' Sorten · ' + n + ' Pflanzen' + (kg >= 1 ? ' · rund ' + Math.round(kg) + ' kg' : '')) : 'Hier passt gerade nichts hin') + '</b><small>Entwurf, rechnet beim Tippen mit</small></span>' + (neu.length ? '<button type="button" class="gs-p4-knopf" onclick="gsSimOeffnen(_gsPP.live)">🎬 Ansehen</button>' : '') + '</div>';
+}
+// ── Der Planer kennt deinen Garten, sobald er aufgeht ──
+function _gsPPgartenVor() {
+  if (typeof gardens === 'undefined' || !Array.isArray(gardens) || !gardens.length) return; var tw = gsTwinGet(); if (tw && tw.bed) return;
+  var i = 0, ts = 0; gardens.forEach(function (g, j) { var t = g && g.planer && +g.planer.ts || 0; if (t > ts) { ts = t; i = j; } }); if (!gardens[i] || !(parseFloat(gardens[i].width) > 0 && parseFloat(gardens[i].length) > 0)) return;
+  gsPPvorlageNehmen(i, { leise: true, fuerGarten: true });
+}
+// Noch kein Garten? Aus dem Plan wird einer — mit allem, was du eingegeben hast.
+function gsPlanAlsGarten() {
+  var p = _gsPP.plan, b = p && p.bed; if (!b || !gsRequire('save_garden', 'Bitte anmelden um einen Garten zu erstellen.')) return; var v = function (id) { return (document.getElementById(id) || {}).value || ''; };
+  var g = { id: 'gard_' + Date.now(), name: 'Mein Beet', location: v('pp-location').slice(0, 80), kind: (document.getElementById('pp-greenhouse') || {}).checked ? 'gewaechshaus' : 'freiland', size: 'medium', light: v('pp-light') || 'part_sun', soil: _gsNachschlag({ sand: 1, loam: 1, clay: 1, humus: 1 }, v('pp-soil-type'), 0) ? v('pp-soil-type') : 'loam', width: +b.width_m, length: +b.length_m, created: new Date().toISOString() };
+  gardens.push(g); if (saveGardenData() === false) { gardens.pop(); gsToast('Nicht gespeichert — der Speicher ist voll. Bitte alte Fotos oder Scans löschen.', 'error', 6000); return; }
+  _gsPP.gartenId = g.id; _gsPP.hand = Object.assign({ 'pp-nord': 1, 'pp-soil-moisture': 1, 'pp-soil-ph': 1, 'pp-shape': 1 }, _gsPP.hand); _gsPlanMerken({ width: g.width, length: g.length, personen: parseInt(v('pp-personen'), 10) || 0, level: v('pp-level'), extra: v('pp-extra'), wishes: v('pp-wishes') });
+  gsPPalles();
+}
+// Den ganzen Plan in den Garten setzen — das 3D-Modell in „Mein Garten“ zeigt ihn danach an seinem Platz
+async function gsPPalles() {
+  var plan = _gsPP.plan, g = _gsPPgarten() || gardens[0], host = document.getElementById('gs-umsetzen'); if (!plan || !g) { gsToast('Bitte zuerst einen Garten anlegen.', 'warning'); return; } var wer = _gsPersonJetzt(), pid = host ? host.getAttribute('data-plan') : null, fertig = pid ? _gsPPumgesetzt(pid) : {}, l = plan.plants.map(function (p, i) { return i; }).filter(function (i) { return !plan.plants[i].existing && !fertig[i]; });
+  if (!l.length) { gsToast('Alle Pflanzen aus diesem Plan stehen schon im Garten.', 'info'); return; }
+  if (!(await gsConfirmModal({ title: 'Plan in den Garten', message: _gsSatz('{1} Einträge aus dem Plan in „{2}“ anlegen?', l.length, g.name || 'Garten'), ok: 'Anlegen' }))) return; if (_gsPersonAnders(wer)) return;
+  var vor = plantings.length, t = Date.now(); l.forEach(function (i) { plantings.push(_gsPlanPflanzung(plan.plants[i], g, pid, 'plant_' + t + '_' + i)); });
+  if (saveGardenData() === false) { plantings.length = vor; gsToast('Nicht gespeichert — der Speicher ist voll. Bitte alte Fotos oder Scans löschen.', 'error', 6000); return; }
+  if (pid) l.forEach(function (i) { _gsPPumgesetztSetz(pid, i, 'plant_' + t + '_' + i); });
+  _gsPflanzungenAnzeigen(); closeModal('modal-planner-pro'); gsToast(_gsSatz('✓ {1} Einträge in „{2}“ angelegt — so sieht dein Garten jetzt aus.', l.length, g.name || 'Garten'), 'success', 5000); gsGarten3D(g.id);
+}
 
 async function gsPPrun(opts) {
   // opts.ohneKi = true → nur rechnen, keine Anfrage
@@ -72270,6 +72681,9 @@ async function gsPPrun(opts) {
   // (kw) FR-6: EINMAL gerechnet, ob der Garten-Zwilling zu DIESER Flaeche gehoert (nach den eingegebenen Massen, #360 N7) —
   // dieselbe Antwort fuer den Auftrag an die KI und den Platzierer (_gsSanitizePlannerPlan liest data._twinPasst)
   try { data._twinPasst = !!(userCtx && userCtx.twin && _gsPlanTwinPasst(userCtx.twin, parseFloat(wRaw), parseFloat(lRaw))); } catch (_) { data._twinPasst = false; }
+
+  try { _gsPlanAusGarten(data); } catch (e) { console.warn('[gsPPrun] Garten:', e); }   // Schatten von Haus und Baum, was schon steht
+  _gsPP.gemerkt = _gsPlanMerken(data);
 
   // v33.122 (docs/PLANER-V4.md): zuerst rechnet der Code einen vollstaendigen Plan. Er steht, bevor die KI gefragt wird — faellt
   // sie aus, gibt es ihn trotzdem. Wer nicht warten will, nimmt ihn sofort (gsPPohneKi).
@@ -72495,11 +72909,12 @@ async function gsPPRefine(presetMsg){
   }
   var txt=(typeof resp==='string')?resp:(resp&&(resp.text||resp.content||''));
   if(nt){
-    if(_gsPP.plan!==plan){ return; }   // inzwischen anders geaendert
+    if(_gsPP.plan!==plan){ if(st) st.innerHTML=''; return; }   // inzwischen anders geaendert
     var ki=_gsP4Lesen(txt); if(!ki){ if(st) st.innerHTML='<span style="color:var(--c-danger-d);">Konnte die Anpassung nicht lesen — bitte anders formulieren.</span>'; return; }
     var neu=_gsP4KiEinarbeiten(ent,ki,data,{zusatz:msg}), we=(neu.ki&&neu.ki.added)||[];
     // was die KI uebersetzt hat, gilt auch beim naechsten Rechnen
     var ae=data._aendern=data._aendern||{muss:{},nicht:{}}; we.forEach(function(x){ var o=/^ohne (.+)$/.exec(x); if(o) ae.nicht[o[1]]=1; else ae.muss[x]=0; });
+    if(st) st.innerHTML='';
     _gsP4Zeigen(neu,data,{tab:'overview',refined:(Number(plan._refinedFrom)||0)+1});
     try{ gsToast('✅ Plan angepasst'); }catch(_){}
     return;
@@ -72507,6 +72922,7 @@ async function gsPPRefine(presetMsg){
   var np=null;
   try{ var i=txt.indexOf('{'), j=txt.lastIndexOf('}'); if(i>=0&&j>i) np=JSON.parse(txt.slice(i,j+1)); }catch(_){}
   if(!np||!np.plants){ if(st) st.innerHTML='<span style="color:var(--c-danger-d);">Konnte die Anpassung nicht lesen — bitte anders formulieren.</span>'; return; }
+  if(st) st.innerHTML='';
   // v33.59: die Antwort geht durch denselben Weg wie ein frischer Plan (Sieb, Platzierer, Prüfwerk).
   _gsPlanAufbereiten(np, data);
   np._refinedFrom=(Number(plan._refinedFrom)||0)+1;
@@ -72609,6 +73025,15 @@ window.gsPPumsetzenBlock = function (plan) {
   '</div>';
 };
 
+// Aus einer Plan-Pflanze wird eine Pflanzung — mit Platz, Terminen und Notiz. Den Platz liest das 3D-Modell des Gartens.
+function _gsPlanPflanzung(p, g, planId, id) {
+  var n = [], z = function (v) { return isFinite(parseFloat(v)) ? Math.round(parseFloat(v) * 100) / 100 : null; }, d = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : null; };
+  if (p.x_m != null && p.y_m != null) n.push('Position ' + (Math.round(p.x_m * 10) / 10) + '/' + (Math.round(p.y_m * 10) / 10) + ' m');
+  if (p.spacing_cm) n.push('Abstand ' + p.spacing_cm + ' cm'); if (p.depth_cm) n.push('Tiefe ' + p.depth_cm + ' cm'); if (p.water_l_per_week) n.push(p.water_l_per_week + ' l Wasser/Woche'); if (p.harvest_from) n.push('Ernte ab ' + p.harvest_from); if (p.note) n.push(p.note);
+  return { id: id, gardenId: g.id, name: p.name || 'Pflanze', variety: p.latin || '', date: d(p.sow_date) || _gsDayKey(), count: Math.max(1, parseInt(p.count, 10) || 1), notes: 'Aus KI-Plan' + (n.length ? ' · ' + n.join(' · ') : ''), added: new Date().toISOString(), fromPlan: planId,
+    platz_in: g.id, x_m: z(p.x_m), y_m: z(p.y_m), w_m: z(p.w_m), h_m: z(p.h_m), plant_date: d(p.plant_date), harvest_from: d(p.harvest_from), harvest_to: d(p.harvest_to) };
+}
+
 // Eine Pflanze uebernehmen — oder die Uebernahme zuruecknehmen.
 window.gsPPumsetzen = function (idx) {
   try {
@@ -72641,29 +73066,10 @@ window.gsPPumsetzen = function (idx) {
         if (typeof gsToast === 'function') gsToast('Bitte zuerst einen Garten anlegen.', 'warn');
         return;
       }
-      // Die Angaben aus dem Plan mitnehmen — genau das ist der Punkt der
-      // Sache. Ohne sie waere es nur ein Name in einer Liste.
-      var notiz = [];
-      if (p.x_m != null && p.y_m != null) notiz.push('Position ' + (Math.round(p.x_m * 10) / 10) + '/' + (Math.round(p.y_m * 10) / 10) + ' m');
-      if (p.spacing_cm) notiz.push('Abstand ' + p.spacing_cm + ' cm');
-      if (p.depth_cm) notiz.push('Tiefe ' + p.depth_cm + ' cm');
-      if (p.water_l_per_week) notiz.push(p.water_l_per_week + ' l Wasser/Woche');
-      if (p.harvest_from) notiz.push('Ernte ab ' + p.harvest_from);
-      if (p.note) notiz.push(p.note);
       var neuId = 'plant_' + Date.now() + '_' + idx;
       try {
         if (typeof plantings === 'undefined' || !Array.isArray(plantings)) return;
-        plantings.push({
-          id: neuId,
-          gardenId: g.id,
-          name: p.name || 'Pflanze',
-          variety: p.latin || '',
-          date: (p.sow_date && /^\d{4}-\d{2}-\d{2}$/.test(p.sow_date)) ? p.sow_date : _gsDayKey(),   // v33.72: lokaler Tag
-          count: Math.max(1, parseInt(p.count, 10) || 1),
-          notes: 'Aus KI-Plan' + (notiz.length ? ' \u00b7 ' + notiz.join(' \u00b7 ') : ''),
-          added: new Date().toISOString(),
-          fromPlan: planId,
-        });
+        plantings.push(_gsPlanPflanzung(p, g, planId, neuId));
         if (typeof saveGardenData === 'function') saveGardenData();
       } catch (_) { return; }
       _gsPPumgesetztSetz(planId, idx, neuId);
@@ -73164,8 +73570,8 @@ function gsPPrenderPlan(plan, data) {
   // v24.00: Plan-Result aufgeräumt — nur 2 Aktionen: Speichern + PDF-Export
   // 3D-CAD-Hero, 2D-Plan, Anleitung entfernt (User-Wunsch)
   html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">' +
-    '<button onclick="gsPPsavePlan()" style="padding:14px;background:linear-gradient(135deg,#bf360c,#8f2a08);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;box-shadow:var(--elev-2);-webkit-tap-highlight-color:transparent;">💾 Plan speichern</button>' +
-    '<button onclick="gsPPexportPDF()" style="padding:14px;background:linear-gradient(135deg,#c62828,#b71c1c);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;box-shadow:var(--elev-2);-webkit-tap-highlight-color:transparent;">📄 PDF Export</button>' +
+    '<button onclick="gsPPsavePlan()" style="padding:14px;background:linear-gradient(135deg,#1b5e20,#2b7530);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;box-shadow:var(--elev-2);-webkit-tap-highlight-color:transparent;">💾 Plan speichern</button>' +
+    '<button onclick="gsPPexportPDF()" style="padding:14px;background:var(--card);color:var(--g-dark);border:1.5px solid var(--g-main);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;box-shadow:var(--elev-2);-webkit-tap-highlight-color:transparent;">📄 PDF Export</button>' +
   '</div>';
   html += gsPPRenderRefineBar();
 
@@ -82577,6 +82983,7 @@ async function renderGarden() {
     const sizeLabels = {tiny:'🪴 Balkon', small:'🌱 Klein', medium:'🌿 Mittel', large:'🌳 Gross'};
 
     html += '<div class="garden-card">';
+    try { html += _gsG3Karte(garden); } catch (_) {}   // das lebende Modell: aus den echten Daten, nie eine Kopie
     html += '<div class="garden-card-hdr" onclick="toggleGardenCard(\'' + _gsOcStr(garden.id) + '\')">';
     // v31.82: Das Symbol sagt jetzt, was fuer ein Garten das ist. Vorher
     // stand auf jeder Karte dieselbe Sonnenblume — huebsch, aber ohne
@@ -82656,6 +83063,7 @@ async function renderGarden() {
    } catch(_){ html = html.slice(0, _htmlLen); continue; }
   }
   list.innerHTML = html;
+  try { _gsG3Karten(); } catch (_) {}
 }
 
 function toggleGardenCard(id) {
@@ -84494,7 +84902,7 @@ window.GS_RELEASES = [
   {
     v: 'v33.122', date: '22.12.2026',
       headline: 'Der KI-Planer ist neu gebaut — er rechnet, hört zu und zeigt dein Beet in 3D durchs Jahr',
-      summary: 'Planer V4. Der Plan wird zuerst in der App gerechnet: Auswahl nach Jahreszeit, Höhe, Licht, Boden, Fruchtfolge und Wünschen, Abstände und Masse genau, Gegenspieler getrennt, Hohes nach Norden, Vor- und Nachkultur. Die KI verfeinert nur noch und kann nichts hineinbringen, was nicht wächst oder verboten ist. Fällt sie aus, steht der Plan trotzdem. Dazu eine 3D-Simulation übers Jahr mit Sonnenlauf und Nah-Zoom.',
+      summary: 'Planer V4. Der Plan wird zuerst in der App gerechnet: Auswahl nach Jahreszeit, Höhe, Licht, Boden, Fruchtfolge und Wünschen, Abstände und Masse genau, Gegenspieler getrennt, Hohes nach Norden, Vor- und Nachkultur. Die KI verfeinert nur noch und kann nichts hineinbringen, was nicht wächst oder verboten ist. Fällt sie aus, steht der Plan trotzdem. Dazu eine 3D-Simulation übers Jahr mit Sonnenlauf und Nah-Zoom, ein immer aktuelles 3D-Modell in „Mein Garten“, ein Gedächtnis je Garten und Angaben direkt vom Sensor.',
       user_summary: 'Der KI-Planer ist von Grund auf neu: Er versteht deine Wünsche, nimmt deine Masse genau und zeigt dir den Garten als Simulation.',
       user_items: [
         {emoji:'🎬', bold:'Simulation:', text:' dein Beet wächst in 3D durchs Jahr, vom Keimling bis zur Ernte. Die Sonne steht dort, wo sie an diesem Tag steht. Zoome bis zur einzelnen Tomate, sieh die Schatten, die Sonnenstunden und die Wurzeln im Boden.'},
@@ -84502,6 +84910,8 @@ window.GS_RELEASES = [
         {emoji:'📅', bold:'Nur was wirklich wächst:', text:' der Planer schlägt nur vor, was ab heute noch ins Beet kann. Deine Höhenlage und ein Gewächshaus verschieben die Termine. Was sich nicht verträgt, steht auseinander.'},
         {emoji:'📐', bold:'Masse genau:', text:' die Beete liegen in deiner Form, auch L, rund oder selbst gezeichnet, mit Weg dazwischen. Passen 20 Zucchini nicht, sagt der Plan, wie viele passen.'},
         {emoji:'🔧', bold:'Anpassen mit einem Tipp:', text:' mehr, weniger, austauschen oder entfernen. Der Rest rückt nach, ohne Warten.'},
+        {emoji:'🧊', bold:'Dein Garten in 3D:', text:' in „Mein Garten“ steht jetzt immer ein aktuelles Modell mit genau deinen Pflanzen, so gross, wie sie heute etwa sind. Stell Haus, Bäume und Wege dazu, sieh ihren Schatten, und hake Fälliges direkt darin ab.'},
+        {emoji:'🧠', bold:'Einmal sagen reicht:', text:' der Planer merkt sich deine Angaben am Garten und zeigt, woher er sie hat. Hängt ein Sensor am Garten, kommen Bodenfeuchte, Licht und pH von dort. Der Entwurf rechnet beim Tippen mit.'},
         {emoji:'⚡', bold:'Auch ohne KI und ohne Empfang:', text:' der Plan steht sofort. Die KI schaut nur noch drüber und gibt Tipps.'},
       ]
   },
@@ -92844,6 +93254,8 @@ function gsOnLogout() {
   // Lina 17 (Paket 4): eine auf das Ende der Stille-Zeit verschobene Frost-Meldung und der Garten-Filter der
   // Rezepte gehören der Person, die geht — derselbe Stand wie nach einem Neuladen.
   try { if (_gsFrostTimer) { clearTimeout(_gsFrostTimer); _gsFrostTimer = null; } _gsRecipeGartenFilter = false; } catch(_){}
+  // Das 3D-Modell, seine Bilder und der Planer (Entwurf, Angaben, Garten) gehören der Person, die geht.
+  try { gsSimZu(); _gsG3Bilder = {}; _gsG3Schlange = []; clearTimeout(_gsPPliveUhr); _gsPP = { step: 1, hand: {}, quelle: {} }; ['pp-vorschau', 'pp-weiss', 'pp-plan-result'].forEach(function (i) { var e = document.getElementById(i); if (e) e.innerHTML = ''; }); } catch(_){}
   try { if (typeof closeModal === 'function') closeModal('gs-nl-modal'); } catch(_){}
   // Dasselbe für den Scanner (sbLogout lädt die Seite nicht neu): das letzte Ergebnis, sein Foto, die
   // Ergebniskarte und das Gespräch dazu. Nicht gsResetScanner — der startet die Kamera neu.
