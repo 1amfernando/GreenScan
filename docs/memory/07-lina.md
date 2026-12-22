@@ -298,6 +298,16 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   `GS_LINA_ZEILEN_RANG`, hoechstens 129 Zeichen). Es aendert nie eine Warnung, eine Giftstufe oder die Essbarkeit:
   `_gsLinaSicherheit` liest es nicht (`sensor_check` „Lina 22“ (e) vergleicht das Gerenderte mit und ohne Profil).
 
+### Seit L3 (v33.118): „Mir faellt auf“ — Lina sagt beim Oeffnen, was ansteht
+
+- Ohne KI gerechnet, hoechstens drei Punkte, in dieser Reihenfolge: Frost (`gsFrostGefaehrdet`: nur, was noch kommt, nur mit bekanntem
+  Stand bis `GS_FROST_MELDEN_ALTER_H`, der Satz nennt Wetterdienst und Stand) · ein notierter Schaedling oder eine Krankheit
+  (`gsSchaedlingeNotiert`: nur die Kategorie, 14 Tage, „notiert am“, nichts ueber heute) · die Ernte-Schaetzung (`gsKalenderEreignisse`,
+  nur mit Kulturdaten, 7 Tage, „voraussichtlich“) · das Muster (`_gsPflegeMuster`).
+- Nur im leeren Gespraech und nur mit Einblick; ohne Punkt keine Zeile, nie „alles in Ordnung“.
+- Der Block ist keine Nachricht: nicht in `_gsLinaMsgs`, nicht in `coach_messages`, nicht im Kontext. „Lina fragen“
+  (`gsLinaAuffaelligFragen`) fuellt nur das Feld; gesendet wird erst mit Senden. *(„Lina 24“; `datum_check` T10)*
+
 ### Seit L2 (v33.117): Muster — welche Pflege oft spaeter kam als geplant
 
 - Gerechnet, nie geraten: `_gsPflegeMuster()` nimmt je Pflanze und Aufgabe die ABGEHAKTEN Eintraege des Pflegeverlaufs

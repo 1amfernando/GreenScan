@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.117.20261222">
+<meta name="app-version" content="33.118.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -17085,6 +17085,10 @@ window.GS_I18N_JS_STRINGS = {
   'lina_pf_merken':            'Merken',
   'lina_pf_anders':            'Dein Profil für Lina hat sich inzwischen geändert — nichts geändert. Unter „👤 Profil" siehst du, was gilt.',
   'lina_pf_gemerkt':           '✓ Gemerkt. Ändern oder löschen kannst du es unter „👤 Profil".',
+  // ── L3 (v33.118): „Mir fällt auf" im leeren Gespräch ──
+  'lina_auf_titel':            '💡 Mir fällt auf',
+  'lina_auf_aria':             'Mir fällt auf',
+  'lina_auf_fragen':           '🌿 Lina fragen',
   // ── Scheibe A (08.12.2026): vom Scan-Ergebnis zu Lina ──
   'scan_lina_fragen':          '🌿 Lina fragen',
   // v33.61 (Lina 7): Linas feste Vorschlaege (GS_LINA_VORSCHLAEGE) — bis hier ohne Eintrag
@@ -83490,6 +83494,19 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.118', date: '22.12.2026',
+      headline: 'Lina sagt von selbst, was ansteht: Frost, notierte Schädlinge, Ernte und Muster — gerechnet, ohne KI',
+      summary: 'L3 (proaktiv melden). Im leeren Gespräch steht über den Vorschlägen der Block „Mir fällt auf“, höchstens drei Punkte, jeder aus einer Rechnung, die es schon gibt: Frost aus gsFrostGefaehrdet (nur, was noch kommt, und nur aus einer Vorhersage mit bekanntem Stand bis GS_FROST_MELDEN_ALTER_H, der Grenze der lokalen Frost-Meldung; der Satz nennt Wetterdienst und Stand), ein Schädling oder eine Krankheit aus gsSchaedlingeNotiert (nur die Kategorie des Eintrags, die letzten 14 Tage, zitiert mit dem Tag, nichts über heute), die Ernte-Schätzung des Kalenders (nur mit Kulturdaten, „voraussichtlich“, die nächsten 7 Tage, nicht nach eingetragener Ernte) und das Muster aus L2. Nur mit Einblick; ohne Punkt keine Zeile, auch kein Leerzustand. Der Block ist keine Nachricht: nichts davon geht in den Verlauf, in die Cloud oder an die KI. „Lina fragen“ legt eine feste Frage ins Feld, gesendet wird erst mit Senden. Kein Push: der bräuchte den Server und einen Satz in der Datenschutzerklärung.',
+      user_summary: 'Wenn du Lina öffnest, sagt sie von selbst, was gerade ansteht: Frost für Pflanzen draussen, einen notierten Schädling, eine voraussichtliche Ernte oder eine Pflege, die oft später kam. Alles gerechnet aus deinen Daten, und nur, wenn es wirklich etwas gibt.',
+      user_items: [
+        {emoji:'❄️', bold:'Frost, mit Quelle und Stand:', text:' kommt Frost für eine Pflanze, die draussen steht, sagt Lina wann und wie kalt, und von wann die Vorhersage ist. Eine alte Vorhersage meldet nichts.'},
+        {emoji:'🐛', bold:'Was du notiert hast:', text:' einen Schädling oder eine Krankheit der letzten zwei Wochen zeigt sie mit dem Tag, an dem du ihn notiert hast.'},
+        {emoji:'🧺', bold:'Ernte voraussichtlich:', text:' für deine Pflanzungen schätzt sie aus der typischen Kulturdauer, was in den nächsten Tagen erntereif wird. Eine Schätzung, kein Versprechen.'},
+        {emoji:'🌿', bold:'Lina fragen:', text:' der Knopf schreibt dir eine passende Frage ins Feld. Abgeschickt wird sie erst, wenn du sendest.'},
+        {emoji:'🛡️', bold:'Nur mit Einblick, nie leer gefüllt:', text:' ohne Einblick und ohne Anlass steht nichts da, auch kein „alles in Ordnung“.'},
+      ]
+  },
+  {
     v: 'v33.117', date: '22.12.2026',
       headline: 'Lina sieht, welche Pflege oft später kam als geplant — gerechnet aus deinem Pflegeverlauf, nie geraten',
       summary: 'L2 (Muster erkennen). Die App rechnet aus den abgehakten Aufgaben jeder Pflanze (beide Listen, nur abgehakt — eine Notiz zählt nicht), wie viele Tage zwischen zwei Erledigungen lagen, und hält das gegen das Intervall. Zu spät ist ein Abstand über Intervall plus der Hälfte, mindestens zwei Tage; ein Muster sind drei zu späte unter den letzten fünf. Gezählt werden Kalendertage der Person, auch um Mitternacht und beim Wechsel der Sommerzeit. Ohne Intervall, mit weniger als vier Erledigungen oder beim Giessen draussen (der Regen übernimmt, ohne Spur im Verlauf) heisst es „nicht prüfbar“, nie ein Muster. Lina bekommt eine Zeile „Muster (gerechnet aus dem Pflegeverlauf)“, nur mit Einblick, und genau eine Zeile im Prompt: freundlich, nur wenn es zur Frage passt, nie als Vorwurf, nie „vergessen“ (ein Verschieben sieht die App nicht). Ein Muster ändert keine Warnung.',
@@ -83722,18 +83739,6 @@ window.GS_RELEASES = [
         {emoji:'🧩', bold:'Quiz ohne Raten:', text:' deine gescannten Arten kommen im Quiz nicht vor. Gefragt wird nur nach Arten der Artenliste mit einer Giftstufe.'},
       ]
   },
-  {
-    v: 'v33.98', date: '08.12.2026',
-      headline: '23 neue Ziergehölze, Hecken und Kletterpflanzen — und die Jungfernrebe heisst jetzt richtig',
-      summary: 'Arten-Daten 5. 23 gekaufte Gehölze sind neu in der Artenliste (jetzt 3\u2019331 Arten in 4\u2019532 Einträgen): Hortensien, Schneebälle, Magnolie, Zaubernuss, Feuerdorn, Kamelie und weitere. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; wo der Wirkstoff bei der Art nicht belegt ist, steht das dabei. Die Fünffingerige Jungfernrebe stand bisher als „Weinstock“ (Vitis quinquefolia) ohne Warnung in der Liste; sie heisst jetzt richtig und gilt als giftig (Beeren). Die Fächer-Zwergmispel ist in der Schweiz als invasiv eingestuft: nicht mehr pflanzen. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
-      user_summary: '23 neue Gehölze in der Artenliste; die Jungfernrebe heisst richtig und warnt vor ihren Beeren.',
-      user_items: [
-        {emoji:'🌳', bold:'23 neue Gehölze:', text:' Hortensien, Schneebälle, Zaubernuss, Feuerdorn, Kamelie, Magnolie und mehr — du findest sie über ihren deutschen Namen und den lateinischen Namen.'},
-        {emoji:'⚠️', bold:'Jungfernrebe:', text:' stand als „Weinstock“ ohne Warnung da; sie heisst jetzt richtig und warnt vor den giftigen Beeren.'},
-        {emoji:'🚫', bold:'Fächer-Zwergmispel:', text:' in der Schweiz invasiv, nicht mehr pflanzen.'},
-        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83944,7 +83949,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.117';
+var GS_VERSION = 'v33.118';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -98362,6 +98367,151 @@ async function gsLinaNochmal(){
 }
 window.gsLinaNochmal = gsLinaNochmal;
 
+// ══ L3 (v33.118): „MIR FÄLLT AUF" — Lina sagt von selbst, was ansteht, ohne KI ═══════════════════════════════
+// Fernando (Lina-Liste): „Proaktiv melden – von selbst schreiben bei Frost, Schädlingen, Erntezeit". Ein Push bräuchte
+// den Server und einen Satz in der Datenschutzerklärung (seine Entscheidung) — darum steht es dort, wo Lina offen ist:
+// im leeren Gespräch, über den Vorschlägen. Höchstens GS_LINA_AUFFAELLIG_MAX Punkte, jeder aus einer Rechnung, die es
+// schon gibt — keine neue Regel, und für den Frost keine neue Zahl:
+//  1 · Frost — gsFrostGefaehrdet(): nur, was noch KOMMT (`kommt`: heute nur mit einem Stundenwert ab jetzt), und nur
+//      aus einer Vorhersage, deren Alter bekannt ist und GS_FROST_MELDEN_ALTER_H nicht übersteigt — dieselbe Grenze wie
+//      die lokale Frost-Meldung (gsFrostMelden). Ohne bekanntes Alter liesse sich der Stand nicht nennen: kein Punkt.
+//  2 · Schädling oder Krankheit — gsSchaedlingeNotiert(): die KATEGORIE des Eintrags (pest, pest_observation,
+//      disease), nie eine Wortsuche; derselbe Leser wie „Braucht Hilfe" (GS_HILFE_SCHAEDLING_TAGE). Der Satz zitiert,
+//      was notiert wurde, mit dem Tag — und sagt nichts über heute.
+//  3 · Ernte — die Schätzung des Kalenders (gsKalenderEreignisse, `ernte:<id>`, quelle 'regel'; es gibt sie nur mit
+//      Kulturdaten, KALENDER-V2 R3) in den nächsten GS_LINA_AUFFAELLIG_ERNTE_TAGE Tagen, „voraussichtlich". Steht für
+//      heute schon eine Ernte im Log (R4 „erfuellt"), entfällt sie.
+//  4 · Muster — _gsPflegeMuster() (L2): „später als geplant", nie „vergessen".
+// „Nicht prüfbar" ist nie eine Entwarnung: fehlt eine Quelle, sagt der Block über sie nichts, und ohne einen Punkt gibt
+// es keine Zeile — auch keinen Leerzustand. Der Block ist KEINE Nachricht: nicht in _gsLinaMsgs, nicht in
+// coach_messages, nicht im Kontext an die KI. „Lina fragen" legt eine feste Frage ins Eingabefeld; gesendet wird erst,
+// wenn die Person sendet. Nur mit Einblick (gsLinaEinblickAn) — sonst zeigte Lina, was sie nicht sehen soll.
+var GS_LINA_AUFFAELLIG_MAX = 3;
+var GS_LINA_AUFFAELLIG_ERNTE_TAGE = 7;
+// ein Kalendertag (YYYY-MM-DD) als „TT.MM." — über den MITTAG gelesen, nie über `new Date(tag)` (Mitternacht UTC)
+function _gsLinaAufTag(tag) { return _gsKalDatumKurz(String(tag).slice(0, 10) + 'T12:00:00'); }
+function _gsLinaAuffaellig() {
+  var punkte = [];
+  try {
+    if (typeof gsLinaEinblickAn === 'function' && !gsLinaEinblickAn()) return punkte;
+    // 1 · Frost
+    try {
+      var fg = gsFrostGefaehrdet();
+      if (fg && fg.zustand === 'verletzt' && fg.kommt && fg.kommt.length && fg.namen && fg.namen.length
+          && fg.alter_h != null && fg.alter_h <= GS_FROST_MELDEN_ALTER_H) {
+        // Wort und Wert nach dem KAELTESTEN Tag, der kommt; liegt der erste davor, nennt der Satz ihn mit (wie gsFrostMelden)
+        var k0 = fg.kommt[0], kt = fg.kommt.reduce(function (a, b) { return (b.wert < a.wert) ? b : a; }, k0);
+        var nf = fg.namen.length, sicht = fg.namen.slice(0, 3).map(function (x) { return _gsLinaKurz(x, 30); });
+        var wer = sicht.join(', ') + (nf > 3 ? ' ' + _gsSatz('+{1} weitere', nf - 3) : '');
+        var s1 = (kt.tag === k0.tag)
+          ? ((kt.wert > 0) ? _gsSatz('Frost möglich am {1}: bis {2} °C.', _gsLinaAufTag(kt.tag), kt.wert)
+                           : _gsSatz('Frost am {1}: bis {2} °C.', _gsLinaAufTag(kt.tag), kt.wert))
+          : ((kt.wert > 0) ? _gsSatz('Frost möglich ab {1}, am kältesten {2} °C am {3}.', _gsLinaAufTag(k0.tag), kt.wert, _gsLinaAufTag(kt.tag))
+                           : _gsSatz('Frost ab {1}, am kältesten {2} °C am {3}.', _gsLinaAufTag(k0.tag), kt.wert, _gsLinaAufTag(kt.tag)));
+        var s2 = (nf === 1) ? _gsSatz('{1} ist laut Kulturdaten frostempfindlich und steht draussen.', wer)
+                            : _gsSatz('{1} sind laut Kulturdaten frostempfindlich und stehen draussen.', wer);
+        var s3 = (fg.alter_h >= 1) ? _gsSatz('Vorhersage vom Wetterdienst, Stand vor {1} h.', fg.alter_h)
+                                   : _gsSatz('Vorhersage vom Wetterdienst, Stand vor weniger als einer Stunde.');
+        punkte.push({ art: 'frost', emoji: '❄️', satz: s1 + ' ' + s2 + ' ' + s3 + (fg.ungeprueft ? ' ' + fg.ungeprueft + '.' : ''),
+          frage: (nf === 1) ? _gsSatz('Wie schütze ich „{1}" vor dem Frost?', sicht[0])
+                            : _gsSatz('Wie schütze ich meine frostempfindlichen Pflanzen draussen vor dem Frost?') });
+      }
+    } catch (_) {}
+    // 2 · Schädling oder Krankheit — der neueste Eintrag; die übrigen werden gezählt
+    try {
+      var sch = gsSchaedlingeNotiert();
+      var li = (sch && Array.isArray(sch.liste)) ? sch.liste.slice() : [];
+      li.sort(function (a, b) { return (new Date(b.ts).getTime() || 0) - (new Date(a.ts).getTime() || 0); });
+      if (li.length) {
+        var e0 = li[0], krank = (e0.art === 'krankheit');
+        var fp = (e0.pflanze_id != null && typeof _gsPflanzeFinden === 'function') ? _gsPflanzeFinden(e0.pflanze_id) : null;
+        var pn = (fp && fp.p && fp.p.name) ? _gsLinaKurz(String(fp.p.name), 30) : '';
+        var was = _gsLinaKurz(String(e0.was || ''), 60);
+        // Ohne Text setzt gsSchaedlingeNotiert „Schädling" bzw. „Krankheit" ein, gsTagebuchAlle für einen Eintrag ohne Titel
+        // „<Emoji> Eintrag" — beides hat die Person nicht notiert, also wird es nicht zitiert
+        var ohneText = !was || was === 'Schädling' || was === 'Krankheit' || /^[^\p{L}\p{N}\s]+ Eintrag$/u.test(was);
+        var am = _gsKalDatumKurz(e0.ts);
+        var satzS;
+        if (pn && !ohneText) satzS = krank ? _gsSatz('{1}: Krankheit notiert am {2} — „{3}".', pn, am, was) : _gsSatz('{1}: Schädling notiert am {2} — „{3}".', pn, am, was);
+        else if (pn) satzS = krank ? _gsSatz('{1}: Krankheit notiert am {2}.', pn, am) : _gsSatz('{1}: Schädling notiert am {2}.', pn, am);
+        else if (!ohneText) satzS = krank ? _gsSatz('Krankheit notiert am {1} — „{2}".', am, was) : _gsSatz('Schädling notiert am {1} — „{2}".', am, was);
+        else satzS = krank ? _gsSatz('Krankheit notiert am {1}.', am) : _gsSatz('Schädling notiert am {1}.', am);
+        if (li.length === 2) satzS += ' ' + _gsSatz('Dazu ein weiterer Eintrag der letzten {1} Tage.', GS_HILFE_SCHAEDLING_TAGE);
+        else if (li.length > 2) satzS += ' ' + _gsSatz('Dazu {1} weitere Einträge der letzten {2} Tage.', li.length - 1, GS_HILFE_SCHAEDLING_TAGE);
+        var frageS;
+        if (!ohneText) frageS = pn ? _gsSatz('Ich habe am {1} bei meiner Pflanze „{2}" notiert: „{3}". Was kann ich tun?', am, pn, was)
+                                   : _gsSatz('Ich habe am {1} notiert: „{2}". Was kann ich tun?', am, was);
+        else if (pn) frageS = krank ? _gsSatz('Ich habe am {1} bei meiner Pflanze „{2}" eine Krankheit notiert. Was kann ich tun?', am, pn)
+                                    : _gsSatz('Ich habe am {1} bei meiner Pflanze „{2}" einen Schädling notiert. Was kann ich tun?', am, pn);
+        else frageS = krank ? _gsSatz('Ich habe am {1} eine Krankheit notiert. Was kann ich tun?', am)
+                            : _gsSatz('Ich habe am {1} einen Schädling notiert. Was kann ich tun?', am);
+        punkte.push({ art: krank ? 'krankheit' : 'schaedling', emoji: krank ? '🦠' : '🐛', satz: satzS, frage: frageS });
+      }
+    } catch (_) {}
+    // 3 · Ernte — die Schätzung des Kalenders, die früheste zuerst
+    try {
+      var heute = gsHeuteTag(), bis = _gsKalTagPlus(heute, GS_LINA_AUFFAELLIG_ERNTE_TAGE);
+      var ern = (gsKalenderEreignisse(heute, bis) || []).filter(function (e) {
+        if (!e || e.art !== 'ernte' || e.quelle !== 'regel' || !/^ernte:/.test(String(e.id || '')) || !e.pflanze || !e.pflanze.name) return false;
+        if (!(e.datum >= heute && e.datum <= bis)) return false;
+        return !(e.hinweise || []).some(function (h) { return h && h.regel === 'ernte_offen' && h.zustand === 'erfuellt'; });
+      }).sort(function (a, b) { return (a.datum < b.datum) ? -1 : (a.datum > b.datum) ? 1 : 0; });
+      if (ern.length) {
+        var nm = _gsLinaKurz(String(ern[0].pflanze.name), 30);
+        var satzE = _gsSatz('{1}: voraussichtlich erntereif um den {2} — geschätzt aus der typischen Kulturdauer, kein Versprechen.', nm, _gsLinaAufTag(ern[0].datum));
+        if (ern.length === 2) satzE += ' ' + _gsSatz('Dazu eine weitere Pflanzung in den nächsten {1} Tagen.', GS_LINA_AUFFAELLIG_ERNTE_TAGE);
+        else if (ern.length > 2) satzE += ' ' + _gsSatz('Dazu {1} weitere Pflanzungen in den nächsten {2} Tagen.', ern.length - 1, GS_LINA_AUFFAELLIG_ERNTE_TAGE);
+        punkte.push({ art: 'ernte', emoji: '🧺', satz: satzE, frage: _gsSatz('Woran erkenne ich, wann ich „{1}" ernten kann?', nm) });
+      }
+    } catch (_) {}
+    // 4 · Muster (L2)
+    try {
+      var mu = _gsPflegeMuster();
+      if (mu && mu.zustand === 'muster' && mu.muster && mu.muster.length) {
+        var m0 = mu.muster[0], mn = _gsLinaKurz(String(m0.name || ''), 30);
+        var satzM = _gsSatz('{1}: {2} kam zuletzt {3} von {4} Mal später als geplant.', mn, m0.aufgabe, m0.spaet, m0.von)
+          + ' ' + _gsSatz('Gerechnet aus den abgehakten Aufgaben — ein Verschieben ist darin nicht erfasst.');
+        if (mu.muster.length === 2) satzM += ' ' + _gsSatz('Dazu ein weiteres Muster.');
+        else if (mu.muster.length > 2) satzM += ' ' + _gsSatz('Dazu {1} weitere Muster.', mu.muster.length - 1);
+        punkte.push({ art: 'muster', emoji: '📈', satz: satzM, frage: _gsSatz('Bei „{1}" kommt {2} oft später als geplant. Wie plane ich das besser ein?', mn, m0.aufgabe) });
+      }
+    } catch (_) {}
+  } catch (_) {}
+  return punkte.slice(0, GS_LINA_AUFFAELLIG_MAX);
+}
+// Der Block im leeren Gespräch — '' ohne Punkt. Namen nur über escHtml; im onclick steht kein Wert, die Frage trägt das
+// Attribut data-frage (escHtml), gelesen mit getAttribute.
+function _gsLinaAuffaelligHtml() {
+  var punkte = [];
+  try { punkte = _gsLinaAuffaellig(); } catch (_) { punkte = []; }
+  if (!punkte.length) return '';
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  var h = '<div data-lina-auffaellig="1" role="group" aria-label="' + escHtml(_t('lina_auf_aria', 'Mir fällt auf')) + '" style="text-align:left;margin:0 6px 12px;padding:10px 12px 4px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);">'
+    + '<div style="font-weight:800;color:var(--text);font-size:var(--fs-md);">' + escHtml(_t('lina_auf_titel', '💡 Mir fällt auf')) + '</div>';
+  punkte.forEach(function (p, i) {
+    h += '<div data-lina-auffaellig-punkt="' + escHtml(p.art) + '" style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;' + (i ? 'border-top:1px solid var(--border);' : '') + '">'
+      + '<span aria-hidden="true" style="font-size:18px;line-height:1.4;">' + _gsEmoji(p.emoji, '•') + '</span>'
+      + '<div style="flex:1;min-width:0;"><div style="font-size:var(--fs-sm);line-height:1.5;color:var(--text);">' + escHtml(p.satz) + '</div>'
+      + '<button type="button" data-lina-auffaellig-fragen="' + i + '" data-frage="' + escHtml(p.frage) + '" onclick="gsLinaAuffaelligFragen(this)" style="margin-top:6px;min-height:32px;padding:6px 12px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">'
+      + escHtml(_t('lina_auf_fragen', '🌿 Lina fragen')) + '</button></div></div>';
+  });
+  return h + '</div>';
+}
+// „Lina fragen": nur das Feld füllen — kein Senden, kein Eintrag im Verlauf, keine Anfrage
+function gsLinaAuffaelligFragen(el) {
+  try {
+    var inp = document.getElementById('gs-lina-input');
+    var f = (el && typeof el.getAttribute === 'function') ? String(el.getAttribute('data-frage') || '') : '';
+    if (!inp || !f) return false;
+    inp.value = f;
+    try { inp.focus(); inp.setSelectionRange(f.length, f.length); } catch (_) {}
+    return true;
+  } catch (_) { return false; }
+}
+window._gsLinaAuffaellig = _gsLinaAuffaellig;
+window._gsLinaAuffaelligHtml = _gsLinaAuffaelligHtml;
+window.gsLinaAuffaelligFragen = gsLinaAuffaelligFragen;
+
 function gsLinaRender(typing){
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
   var msgs = window._gsLinaMsgs || [];
@@ -98402,6 +98552,7 @@ function gsLinaRender(typing){
   }
   // Die Vorschlaege nur im LEEREN Verlauf: wer schon schreibt, braucht sie nicht.
   if (!msgs.length) {
+    body += _gsLinaAuffaelligHtml();   // L3: „Mir fällt auf" — ohne Punkt keine Zeile, nur mit Einblick
     body += '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 6px 10px;">';
     gsLinaVorschlaege().forEach(function(txt){
       body += '<button onclick="gsLinaVorschlag(this)" style="padding:8px 12px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-xl);font-size:var(--fs-sm);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">'
