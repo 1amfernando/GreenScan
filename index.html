@@ -44511,7 +44511,10 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
       if (rest.length) zeilen(aussenZuerst(rest), 99);
       // R1 · tag_gemischt: was dem Urteil ueber den Tag ENTGEGENSTEHT und noch nicht dasteht (ein Geraet ohne Regel, ein Wert
       // mit falscher Zeit, ein heller Wert von gestern nachmittag, ein Wert, der keine Zahl ist), steht darunter — sonst saehe niemand, warum das Urteil fehlt.
-      if (kern === 'tag_gemischt') { var gegenL = R.filter(function (b) { return gezeigt.indexOf(b) < 0 && rest.indexOf(b) < 0 && (b.hoch || (b.w && b.zeit === 'uhr') || b.ohneZahlTag > 0); }); altSaetze(gegenL); zeilen(aussenZuerst(gegenL), 99); }
+      // P2 (vierte Gegenpruefung) · Dasselbe unter „einzeln“: der Kopfsatz sagt selbst, dass er ueber den Tag nichts weiss, also steht
+      // darunter, was die anderen Lichtreihen der letzten 24 Stunden dazu beitragen — seit Q5 kippt eine Reihe mit einem Wert ohne Zahl
+      // von tag_gemischt auf einzeln, und die Zeilen des zweiten Geraets fielen dabei weg. Zeilen und Alt-Saetze, kein neuer All-Satz.
+      if (kern === 'tag_gemischt' || kern === 'einzeln') { var gegenL = R.filter(function (b) { return gezeigt.indexOf(b) < 0 && rest.indexOf(b) < 0 && (b.hoch || (b.w && b.zeit === 'uhr') || b.ohneZahlTag > 0); }); altSaetze(gegenL); zeilen(aussenZuerst(gegenL), 99); }
     } else {
       // Nichts von heute mit Regel: sagen, WARUM nicht — in der Reihenfolge, die am meisten erklaert.
       var geg = R.filter(function (b) { return b.gegossen; }), alt = R.filter(function (b) { return !b.gegossen && b.w && b.op && b.art !== 'unlesbar' && _gsStimmeAlt(b); }), ohneR = R.filter(function (b) { return b.art === 'ohne_regel'; }), leer = R.filter(function (b) { return b.art === 'kein_wert' || b.art === 'unplausibel'; }), unkl = R.filter(function (b) { return b.art === 'unlesbar' || (b.art === 'unklar' && !_gsStimmeAlt(b)); });
