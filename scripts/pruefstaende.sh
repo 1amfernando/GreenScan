@@ -60,6 +60,7 @@ run planer       node scripts/planer_check.js
 run scan         node scripts/scan_check.js
 # v33.58: zeigt ein Rezept auf die gemeinte Art und nie auf eine giftige? (reines Node, keine Seite)
 run rezept       node scripts/rezept_link_check.js
+run artfotos     node scripts/artfotos_check.js      # ist jedes Artenfoto belegt, und zeigt die App genau das Belegte? (docs/ARTENFOTOS-V1.md)
 TAILN=14 run modell3d  node scripts/modell3d_check.js   # Playwright mit WebGL in Software, ueber HTTP (seit v33.123)
 # v33.58: antwortet die KI noch, wenn Anthropic ein Modell abschaltet? Rechnung + der ECHTE Handler
 # von ai-proxy in Node + Quelltext (kein Modellname in einer Edge-Function). Reines Node.
