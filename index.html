@@ -90546,7 +90546,10 @@ function gsHandleShortcutUrl() {
       // blendete bis v33.56 alle aus und liess eine leere App stehen. Ausser
       // der Manifest-Liste gilt nur, was als `.screen` im Dokument steht.
       var _el = /^[a-z0-9_-]{1,40}$/i.test(screen) ? document.getElementById('screen-' + screen) : null;
-      var tab = SCREEN_MAP[screen] || ((_el && _el.classList.contains('screen')) ? screen : null);
+      // K3 (Gegenpruefung zu #383): der Schluessel kommt aus der ADRESSE. SCREEN_MAP['constructor'] ist eine Funktion,
+      // SCREEN_MAP['__proto__'] ein Objekt — beides wahr, switchTab bekam es und blendete jeden Bildschirm aus.
+      // Nur eigene Eintraege (§3.6, wie _gsNotifZiel); alles andere geht den Weg eines unbekannten Bildschirms.
+      var tab = _gsNachschlag(SCREEN_MAP, screen, null) || ((_el && _el.classList.contains('screen')) ? screen : null);
       if (!tab) {
         try {
           var _c = new URLSearchParams(location.search); _c.delete('screen'); _c.delete('source');

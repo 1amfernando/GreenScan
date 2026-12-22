@@ -1102,6 +1102,24 @@ const IGNORIEREN = new Set([
         return b;
       } finally { await s.__zu(); }
     });
+    // L12 · K3: ?screen=<Name aus der Prototypkette>. Gemessen vor der Reparatur: SCREEN_MAP['constructor'] ist eine
+    // Funktion, switchTab bekam sie, und KEIN Bildschirm war mehr aktiv — die App stand leer.
+    await fall('L12 · ?screen=constructor / __proto__ / toString lassen den Bildschirm stehen', async () => {
+      // Die Gegenrichtung steht in L1/L2: ?screen=favs oeffnet weiter „Meine Pflanzen" (sonst waere „nie umschalten" gruen).
+      for (const name of ['constructor', '__proto__', 'toString']) {
+        const s = await neueSeite('?screen=' + name);
+        try {
+          // der Parameter verschwindet fuer einen unbekannten Bildschirm sofort (im Handler, nicht erst im Zeitgeber)
+          try { await s.waitForFunction(() => location.search === '', null, { timeout: 8000 }); } catch (e) { return name + ': der Parameter steht nach 8 s noch in der Adresse (' + (await lage(s)).search + ')'; }
+          await s.waitForTimeout(1300);   // laenger als der Zeitgeber des Handlers (800 ms), der frueher switchTab rief
+          const l = await lage(s);
+          if (l.aktiv.length !== 1 || l.aktiv[0] !== 'screen-home') return '?screen=' + name + ': erwartet genau screen-home aktiv, gemessen ' + JSON.stringify(l.aktiv) + ' — die App steht leer';
+          if (l.search !== '') return '?screen=' + name + ': der Parameter ist wieder in der Adresse: ' + l.search;
+          if (l.offen) return '?screen=' + name + ': ein Fenster ging auf';
+        } finally { await s.__zu(); }
+      }
+      return null;
+    });
     console.log('  ---');
     console.log('  Erinnerung → Heute: ' + erinnerungN + ' Fälle · davon rot: ' + erinnerungRot);
   }
