@@ -54,9 +54,20 @@ const KONTRAST_JS = `(() => {
   const geoeffnet = await p.evaluate((id) => {
     openPlantDiary(id);
     const b = [...document.querySelectorAll('#plant-diary-modal button')].find(x => /Stimme/.test(x.textContent));
-    if (!b) return false; b.click(); return !!document.getElementById('plant-stimme-modal');
+    if (!b) return false; b.focus(); b.click(); return !!document.getElementById('plant-stimme-modal');
   }, pid);
   geoeffnet ? ok('Knopf Stimme öffnet den Dialog') : nein('Dialog öffnet nicht', 'kein plant-stimme-modal nach dem Klick');
+
+  // Ein Dialog, der auch einer ist (Lesefund s3, Rest): Rolle, Name, und der Fokus liegt im Dialog
+  await p.waitForTimeout(120);
+  const a11y = await p.evaluate(() => {
+    const m = document.getElementById('plant-stimme-modal');
+    return { rolle: m.getAttribute('role'), modal: m.getAttribute('aria-modal'), name: m.getAttribute('aria-label') || '', fokusDrin: m.contains(document.activeElement),
+      ohneNamen: [...m.querySelectorAll('button')].filter(b => !(b.textContent.trim().replace(/[✕×]/g, '') || b.getAttribute('aria-label'))).length };
+  });
+  a11y.rolle === 'dialog' && a11y.modal === 'true' && a11y.name.length > 3 ? ok('Dialog trägt role="dialog", aria-modal und einen Namen', a11y.name) : nein('Dialog ohne Rolle oder Namen', JSON.stringify(a11y));
+  a11y.fokusDrin ? ok('der Fokus liegt nach dem Öffnen im Dialog') : nein('Fokus bleibt hinter dem Dialog', 'activeElement ausserhalb');
+  a11y.ohneNamen === 0 ? ok('jeder Knopf im Dialog hat einen Namen') : nein('Knopf ohne Namen', a11y.ohneNamen + ' Knöpfe');
 
   // Feindlicher Name: Text, kein Code
   const sicher = await p.evaluate(() => ({
@@ -66,13 +77,15 @@ const KONTRAST_JS = `(() => {
   sicher.pwned ? ok('feindlicher Pflanzenname führt keinen Code aus') : nein('Code ausgeführt', 'window.__pwned gesetzt');
   sicher.zeigt ? ok('feindlicher Name wird als Text gezeigt') : nein('Name fehlt oder ist verfälscht', 'kein escapeter Text im Dialog');
 
-  // Kontrast: hell und dunkel
+  // Kontrast: hell und dunkel — mit einer gestellten Frage, damit auch die Blase der PERSON (weiss auf der
+  // Markenfläche) vermessen wird; ohne sie stand nur die eine Blase der Pflanze da.
+  await p.evaluate(() => { const b = [...document.querySelectorAll('#plant-stimme-modal button')].find(x => /Wasser/.test(x.textContent)); if (b) b.click(); });
   for (const modus of ['hell', 'dunkel']) {
     await p.evaluate((m) => { document.body.classList.toggle('dark', m === 'dunkel'); }, modus);
     await p.waitForTimeout(200);
     const k = await p.evaluate(KONTRAST_JS);
     const schlecht = k.filter(x => x.k < 4.5);
-    k.length && !schlecht.length ? ok('Kontrast ' + modus + ' ≥ 4,5:1 (' + k.length + ' Blasen)', 'kleinster ' + Math.min(...k.map(x => x.k))) : nein('Kontrast ' + modus, schlecht.length ? schlecht.map(x => x.k + ' bei „' + x.text + '"').join(' · ') : 'keine Blasen gemessen');
+    k.length >= 3 && !schlecht.length ? ok('Kontrast ' + modus + ' ≥ 4,5:1 (' + k.length + ' Blasen)', 'kleinster ' + Math.min(...k.map(x => x.k))) : nein('Kontrast ' + modus, schlecht.length ? schlecht.map(x => x.k + ' bei „' + x.text + '"').join(' · ') : 'nur ' + k.length + ' Blasen gemessen (erwartet: Pflanze, Frage, Antwort)');
   }
   await p.evaluate(() => document.body.classList.remove('dark'));
 
@@ -90,6 +103,8 @@ const KONTRAST_JS = `(() => {
   await p.waitForTimeout(200);
   const nachEsc = await p.evaluate(() => { const d = document.getElementById('plant-stimme-modal'); return !d || getComputedStyle(d).display === 'none'; });
   nachEsc ? ok('Escape schliesst den Dialog') : nein('Escape schliesst nicht', 'Dialog noch offen');
+  const fokusZurueck = await p.evaluate(() => { const t = document.getElementById('plant-diary-modal'), a = document.activeElement; return { tagebuch: !!t, beiStimme: !!(a && t && t.contains(a) && /Stimme/.test(a.textContent)) }; });
+  fokusZurueck.tagebuch && fokusZurueck.beiStimme ? ok('nach Escape bleibt das Tagebuch offen, der Fokus ist zurück am Knopf Stimme') : nein('Fokus nach dem Schliessen', JSON.stringify(fokusZurueck));
 
   // Zurueck-Knopf (gsZurueck) schliesst, wenn er offen ist
   await p.evaluate((id) => { openPlantDiary(id); const b = [...document.querySelectorAll('#plant-diary-modal button')].find(x => /Stimme/.test(x.textContent)); b.click(); }, pid);

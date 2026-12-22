@@ -44202,7 +44202,7 @@ function gsPflanzenStimmeOeffnen(pid) {
   m.innerHTML = '<div style="background:var(--card);border-radius:var(--r-xl) var(--r-xl) 0 0;width:100%;max-width:520px;max-height:85vh;display:flex;flex-direction:column;">' +
     '<div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">' +
       '<div style="font-size:var(--fs-lg);font-weight:800;color:var(--text);">🗣️ ' + escHtml(p.name || '') + '</div>' +
-      '<button onclick="document.getElementById(\'plant-stimme-modal\').remove()" aria-label="' + escHtml(_gsSatz('Schliessen')) + '" style="background:none;border:none;font-size:var(--fs-2xl);cursor:pointer;color:var(--muted);">✕</button>' +
+      '<button data-gs-close onclick="gsPflanzenStimmeSchliessen()" aria-label="' + escHtml(_gsSatz('Schliessen')) + '" style="background:none;border:none;font-size:var(--fs-2xl);cursor:pointer;color:var(--muted);">✕</button>' +
     '</div>' +
     '<div id="stimme-verlauf" style="padding:14px 18px;overflow-y:auto;flex:1;"></div>' +
     '<div style="padding:10px 18px 16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;">' +
@@ -44211,7 +44211,17 @@ function gsPflanzenStimmeOeffnen(pid) {
       }).join('') +
     '</div></div>';
   document.body.appendChild(m);
+  // Ein Dialog, der auch einer IST (Lesefund s3, Rest): role="dialog", aria-modal und der Fokus im Dialog kommen
+  // aus gsTrapFocus; der Name steht dabei. Geschlossen wird ueber EINE Funktion — der Knopf traegt data-gs-close,
+  // damit Escape, Zurueck und der Tab-Wechsel (_gsCloseOverlayGracefully) denselben Weg nehmen.
+  m.setAttribute('aria-label', _gsSatz('Was sagt die Pflanze?'));
+  try { if (typeof gsTrapFocus === 'function') gsTrapFocus(m); } catch (_) {}
   _gsStimmeRender(pid, v);
+}
+function gsPflanzenStimmeSchliessen() {
+  var m = document.getElementById('plant-stimme-modal'); if (!m) return;
+  try { if (typeof gsReleaseFocusTrap === 'function') gsReleaseFocusTrap(m); } catch (_) {}   // der Fokus geht zurueck an den Knopf „Stimme“
+  m.remove();
 }
 // Gezeichnet wird die Liste, die der Aufrufer in der Hand hat — nicht, was im Speicher ankam: bei vollem
 // Speicher stand sonst weder die Nachricht noch die Antwort da, nur „nicht gesichert“ (Lesefunde s7/L9/K2).
@@ -44237,7 +44247,7 @@ function gsPflanzenStimmeFragen(pid, frage) {
   if (!_gsStimmeSchreiben(pid, v) && typeof gsToast === 'function') gsToast(_gsSatz('Speicher voll — die Antwort wurde nicht gesichert.'), 'warn', 5000);
   _gsStimmeRender(pid, v);
 }
-window.gsPflanzenStimmeOeffnen = gsPflanzenStimmeOeffnen; window.gsPflanzenStimmeFragen = gsPflanzenStimmeFragen;
+window.gsPflanzenStimmeOeffnen = gsPflanzenStimmeOeffnen; window.gsPflanzenStimmeFragen = gsPflanzenStimmeFragen; window.gsPflanzenStimmeSchliessen = gsPflanzenStimmeSchliessen;
 
 // v23.91: Tagebuch-Modal für eine Pflanze öffnen
 function openPlantDiary(plantId) {
