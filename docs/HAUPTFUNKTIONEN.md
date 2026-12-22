@@ -468,6 +468,14 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     die gesperrten Zutaten, die Hauptpflanze über ihr Binomen. Bei 186 der 259 steht jetzt eine Warnung der Liste, bei 60 eine giftige
     Verwechslung. Die Gartenrezepte und Linas Zeile lesen denselben Leser. 15 Gegenproben rot, dazu eine für `rezept_link_check`. Das erste
     Messen des Rezept-Details fand einen alten Fund: eine verlinkte Zutat hatte im Dunkelmodus 2,37:1 (feste Farbe), jetzt `var(--g-main)`.
+20p. ✅ v33.125 — Scan-Chat-Tierlücke (brett f6fbeb84; `scan_check` SL47) — der Scan-Chat gab der KI die Stufe der Liste ohne „für Menschen“,
+    gleich welche Frage: Bärlauch → „Toxizität: 0/5, Essbar: ja“ auch auf „Darf mein Hund das fressen?“. Jetzt entscheidet die FRAGE wie bei
+    Linas ARTEN-Zeile (`_gsScanChatGift(r, frage)`, `_gsLinaTierFrage`): bei einer Tierfrage kein „0/5“, kein „Essbar“, kein „nicht giftig“, eine
+    Warnung als „… für Menschen“ (eine Stufe nur der KI mit „Angabe der KI, nicht geprüft“), dahinter `GS_LINA_TIER_SATZ`. Das Wort der Stufe
+    kommt für Lina und den Scan-Chat aus EINEM Helfer, `_gsTierStufeWort`. Ohne Tierfrage alt = neu in 18'291 von 18'291 Prompts (4'569
+    Einträge × vier Fragen, zwei Scans, sieben Falschfreunde; gemessen auf v33.124), mit Tierfrage 893 von 893 Warnungen für Menschen, „0/5“
+    und „nicht giftig“ 0; Linas Zeile alt = neu in 3'371 von 3'371. Die Warnungen der KI bleiben („KI-Scan: Giftstufe 3/5 für Menschen, nicht essbar“, „giftig“), eine 0
+    der KI ohne Liste bleibt „nicht geprüft“. 13 Gegenproben rot. Nebenfund: der Eintrag PI446 heisst „Perlpilz (Essbar)“ (brett f82001e0).
 
 ## Offen — Suche
 

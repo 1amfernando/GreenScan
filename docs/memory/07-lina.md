@@ -326,8 +326,9 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
 - Ein Tierwort steckt auch in Pflanzennamen: ein Wortanfang zählt nie („Katzenminze“), ein Bindestrich gehört zum Wort („Hühner-Porling“),
   und ein Name der Liste mit einem Tierwort als eigenem Wort („Kirsche (Wild/Vogel)“) kommt vor der Suche aus der Frage.
 - Kein Erste-Hilfe-Satz, keine Nummer, kein „ungefährlich“ — die Liste weiss für Tiere nichts. Eine Tabelle für Tiere (GS_TIER, noch nicht gebaut) und
-  die Mehrzahl der Pflanzennamen kommen später; der Scan-Chat hat dieselbe Lücke (Brett f6fbeb84).
-- Prüfstand: `sensor_check` „Lina 26“.
+  die Mehrzahl der Pflanzennamen kommen später. Der Scan-Chat folgt seit v33.125 derselben Regel: `_gsScanChatGift(r, msg)` entscheidet an
+  der Frage, das Wort der Stufe kommt aus `_gsTierStufeWort` (EIN Helfer für beide), dahinter `GS_LINA_TIER_SATZ` (Brett f6fbeb84).
+- Prüfstand: `sensor_check` „Lina 26“, `scan_check` SL47 (Scan-Chat).
 
 ### Seit L1 (v33.116): Vorlieben — was die Person selbst ueber sich setzt
 
