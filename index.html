@@ -10104,8 +10104,11 @@ function _gsProfilHtml(p, _pidA, _pidSafe) {
 
   // 📸 Fotos — Profilfoto und die Fotos aus dem Pflegeverlauf; ein Tipp vergrössert
   var fotos = _gsProfilFotos(p), fotoName = escHtml(_gsSatz('Foto vergrössern'));
-  var wartenHtml = fotos.wartend ? '<div class="gs-prof-leer" data-wartend="' + fotos.wartend + '">⏳ ' +
-    escHtml(fotos.wartend === 1 ? _gsSatz('1 Foto wartet noch auf den Upload.') : _gsSatz('{1} Fotos warten noch auf den Upload.', fotos.wartend)) + '</div>' : '';
+  // N1 (Gegenprüfung F9): der Satz sagt, was IST, nicht, was kommt. Gezählt wird der Platzhalter allein — und ein
+  // Profilfoto, das der Server achtmal abgelehnt hat, verlässt den Ausgangskorb ins Archiv, der Platzhalter bleibt
+  // (gsFlushPhotoQueue). „wartet noch auf den Upload" wäre dann dauerhaft falsch; „noch nicht hochgeladen" stimmt in beiden Lagen.
+  var wartenHtml = fotos.wartend ? '<div class="gs-prof-leer" data-wartend="' + fotos.wartend + '">📷 ' +
+    escHtml(fotos.wartend === 1 ? _gsSatz('1 Foto ist noch nicht hochgeladen.') : _gsSatz('{1} Fotos sind noch nicht hochgeladen.', fotos.wartend)) + '</div>' : '';
   var fotosHtml = (fotos.length ? '<div class="gs-prof-fotos">' + fotos.slice(0, 9).map(function (f) {
       // Ein echter <button> um das Bild (F5): ein <img role="button" tabindex="0" onclick> bekam den Fokus, aber
       // Enter und Leertaste taten nichts — die Tastatur-Nachruestung laesst aus, was schon role UND tabindex traegt.

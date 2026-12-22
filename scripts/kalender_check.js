@@ -1156,7 +1156,10 @@ const FAELLE = [
     // Abschnitt „Fotos" aus. War es das einzige, stand dort „Noch kein Foto." — obwohl eines aufgenommen wurde.
     // Jetzt ein ehrlicher Satz; der Platzhalter wird weiter NICHT als Bild geladen. Drei Lagen: nur wartend ·
     // eines da, zwei wartend · gar keines (die Gegenrichtung: „Noch kein Foto." bleibt, wo es stimmt).
-    name: 'Pflanzenprofil · ein Foto im Ausgangskorb (gsphoto://) heisst nicht „Noch kein Foto": der Abschnitt sagt, dass es auf den Upload wartet, und lädt den Platzhalter nicht als Bild',
+    // N1 (Gegenprüfung F9): der Satz sagt nichts ZU. Gezählt wird der Platzhalter allein; ein Profilfoto, das der
+    // Server achtmal abgelehnt hat, liegt nicht mehr im Korb, der Platzhalter bleibt — „wartet noch auf den Upload"
+    // stünde dann für immer da. Der Fall verlangt den Satz ohne Zusage und weist jede Form von „wartet/warten" ab.
+    name: 'Pflanzenprofil · ein Foto im Ausgangskorb (gsphoto://) heisst nicht „Noch kein Foto": der Abschnitt sagt, dass es noch nicht hochgeladen ist (ohne einen Upload zuzusagen), und lädt den Platzhalter nicht als Bild',
     lauf: async () => {
       const sichern = { mp: myPlants };
       const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
@@ -1174,11 +1177,12 @@ const FAELLE = [
         const lage = id => { const t = tafel(id); return { text: t.textContent, img: t.querySelectorAll('img').length, roh: /gsphoto:/.test(t.innerHTML) }; };
         const a = lage('f9-wartet'), b = lage('f9-beides'), c = lage('f9-leer');
         if (/Noch kein Foto/.test(a.text)) return { ok: false, warum: 'ein Foto wartet im Ausgangskorb, und der Abschnitt sagt „Noch kein Foto."' };
-        if (!/1 Foto wartet noch auf den Upload/.test(a.text) || a.img !== 0) return { ok: false, warum: 'nur ein wartendes Foto: „' + a.text.slice(0, 90) + '" · ' + a.img + ' Bilder' };
-        if (!/2 Fotos warten noch auf den Upload/.test(b.text) || b.img !== 1 || /Noch kein Foto/.test(b.text)) return { ok: false, warum: 'ein Foto da, zwei wartend: „' + b.text.slice(0, 90) + '" · ' + b.img + ' Bilder (erwartet 1)' };
+        if (/wartet|warten|Upload/.test(a.text + b.text)) return { ok: false, warum: 'der Satz sagt einen Upload zu, den es nicht geben muss (ein achtmal abgelehntes Profilfoto verlässt den Korb, der Platzhalter bleibt): „' + (a.text + ' | ' + b.text).replace(/\s+/g, ' ').slice(0, 140) + '" — erwartet „… ist/sind noch nicht hochgeladen."' };
+        if (!/1 Foto ist noch nicht hochgeladen\./.test(a.text) || a.img !== 0) return { ok: false, warum: 'nur ein wartendes Foto: „' + a.text.slice(0, 90) + '" · ' + a.img + ' Bilder' };
+        if (!/2 Fotos sind noch nicht hochgeladen\./.test(b.text) || b.img !== 1 || /Noch kein Foto/.test(b.text)) return { ok: false, warum: 'ein Foto da, zwei wartend: „' + b.text.slice(0, 90) + '" · ' + b.img + ' Bilder (erwartet 1)' };
         if (a.roh || b.roh) return { ok: false, warum: 'der Platzhalter gsphoto:// steht im HTML des Abschnitts — er würde als Adresse geladen' };
-        if (!/Noch kein Foto/.test(c.text) || /wartet|warten/.test(c.text) || c.img !== 0) return { ok: false, warum: 'ohne jedes Foto: „' + c.text.slice(0, 90) + '"' };
-        return { ok: true, info: 'nur wartend: „1 Foto wartet noch auf den Upload." · eines da + zwei wartend: 1 Bild und „2 Fotos warten …" · keines: „Noch kein Foto." · kein gsphoto:// im HTML' };
+        if (!/Noch kein Foto/.test(c.text) || /hochgeladen|wartet|warten/.test(c.text) || c.img !== 0) return { ok: false, warum: 'ohne jedes Foto: „' + c.text.slice(0, 90) + '"' };
+        return { ok: true, info: 'nur wartend: „1 Foto ist noch nicht hochgeladen." · eines da + zwei wartend: 1 Bild und „2 Fotos sind noch nicht hochgeladen." · keines: „Noch kein Foto." · kein gsphoto:// im HTML · keine Zusage „wartet auf den Upload"' };
       } finally {
         myPlants = sichern.mp;
         try { renderMyPlants(); } catch (_) {}
