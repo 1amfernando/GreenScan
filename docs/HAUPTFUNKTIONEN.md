@@ -22,6 +22,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 | v33.116 (21.12.) | Lina L1 — Vorlieben: drei feste Angaben (Anbau, Zeit pro Woche, Erfahrung) unter „👤 Profil“, nur mit Einblick als eine Zeile im Kontext, Lina schlägt sie auf einer Karte vor, gespeichert wird erst beim Tipp; Warnungen, Giftstufen und Essbarkeit ändern sich nie |
 | v33.117 (21.12.) | Lina L2 — Muster: aus den abgehakten Aufgaben gerechnet, welche Pflege oft später kam als geplant; „nicht prüfbar“ ohne Intervall, mit zu wenigen Erledigungen und beim Giessen draussen; nur mit Einblick als eine Zeile, nie „vergessen“ |
 | v33.118 (21.12.) | Lina L3 — „Mir fällt auf“: beim Öffnen sagt Lina von selbst, was ansteht — Frost mit Quelle und Stand, ein notierter Schädling mit Tag, die voraussichtliche Ernte (nie für eine Pflanzung, deren Art die App als giftig kennt), ein Muster; gerechnet, ohne KI, nur mit Einblick, ohne Anlass keine Zeile; „Lina fragen“ füllt nur das Feld |
+| v33.120 (22.12.) | Giftlinie (Brett 865e4e4c) — eine Pflanzung mit dem Latein einer giftigen Art, auch im Sortenfeld, wo ein KI-Plan es ablegt: keine Ernte-Schätzung im Kalender, keine Gartenrezepte, kein Ernte-Punkt bei Lina; das Sortenfeld schränkt nur ein; ohne Artenliste sagt der Kalender, warum er nicht schätzt; ein Datum am Satzende trägt einen Punkt |
 
 ## Offen — Scanner
 
@@ -440,6 +441,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Halt des Koordinators, Brett 865e4e4c); das Muster aus L2. Ohne Anlass keine Zeile, nie „alles in Ordnung“. Der Block ist keine Nachricht;
     „Lina fragen“ füllt nur das Feld. Kein Push (Server und Datenschutzerklärung: Fernandos Entscheidung). 21 + 6 Gegenproben, jede rot an
     ihrer Stelle.
+
+20m. ✅ v33.120 — Giftlinie nach L3 (Brett 865e4e4c; `kalender_check` „Prüfwerk R3 · Gift“ und „· Bestand und ohne Artenliste“,
+    `sensor_check` „Lina 17 · Sorte“, „Lina 24b“) — **der Kalender schätzte die Ernte einer „Petersilie“ mit dem Latein des
+    Schierlings.** Jetzt schätzt R3 nur, wenn `_gsPflanzeGiftig` `false` sagt; „Mir fällt auf“ liest nur noch den Kalender. Die
+    Gartenrezepte lesen das Latein im Sortenfeld, nur einschränkend (gezählt über die Liste: keine Antwort in die andere Richtung). Ohne
+    Artenliste keine Schätzung, mit Satz und Grund. Ein Namens-Index hält die Zeit, wie sie war. Sieben Sätze mit doppeltem Punkt
+    (Befund ae52f7ce). 11 Gegenproben, jede rot an ihrer Stelle.
 
 ## Offen — Suche
 

@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.121.20261222">
+<meta name="app-version" content="33.123.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -31407,6 +31407,10 @@ function _gsNurDatum(ts) {
 }
 function _gsKalZeit(ts) { try { var x = new Date(ts); if (isNaN(x.getTime())) return null; if (x.getHours() === 0 && x.getMinutes() === 0) return null; return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); } catch (_) { return null; } }
 function _gsKalDatumKurz(ts) { try { var x = new Date(ts); return String(x.getDate()).padStart(2, '0') + '.' + String(x.getMonth() + 1).padStart(2, '0') + '.'; } catch (_) { return ''; } }
+// v33.120 (Befund ae52f7ce): ein Datum, das einen Satz BEENDET. _gsKalDatumKurz liefert „TT.MM.“ mit Punkt; steht es vor dem
+// Satzpunkt einer Vorlage („… am {1}.“), ist dieser Punkt zugleich seiner — sonst stand „am 05.08..“ da (7 Vorlagen, gesucht).
+// Die Vorlagen bleiben, wie sie sind: ihre Übersetzungen hängen am Wortlaut.
+function _gsDatumSatzende(d) { return String(d == null ? '' : d).replace(/\.$/, ''); }
 var _GS_KAL_MON = gsMonate();
 var _GS_KAL_WT  = ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
 function _gsKalDatumLang(tag) { try { var p = tag.split('-'); var x = new Date(+p[0], +p[1] - 1, +p[2]); return _GS_KAL_WT[(x.getDay() + 6) % 7] + ', ' + x.getDate() + '. ' + _GS_KAL_MON[x.getMonth()]; } catch (_) { return tag; } }
@@ -31803,7 +31807,7 @@ function gsAussaatEreignisse(von, bis) {
 }
 window.gsAussaatEreignisse = gsAussaatEreignisse;
 
-function gsKalenderEreignisse(von, bis) {
+function gsKalenderEreignisse(von, bis, opts) {
   var out = [];
   var heute = gsHeuteTag();
   von = von || heute; bis = bis || von;
@@ -31889,6 +31893,12 @@ function gsKalenderEreignisse(von, bis) {
     // 16.10.", Rosen „15.12.", mit dem Grund „typische Kulturdauer", die es fuer
     // sie nicht gibt. Das Tor ist _gsKulturZuPflanze (exakt, 41 Kulturen);
     // ohne Treffer KEIN Ereignis — und der Grund nennt die Zahlen.
+    // v33.120 (Brett 865e4e4c): und nur für eine Art, die die App NICHT als giftig kennt. Die Kultur kommt aus dem NAMEN
+    // (_gsKulturZuPflanze); das Latein kann etwas anderes sagen — die Übernahme eines KI-Plans legt es in `variety` ab:
+    // {Petersilie, variety Conium maculatum} bekam „Petersilie — Ernte voraussichtlich“. _gsPflanzeGiftig sagt true (keine
+    // Schätzung), false (Schätzung) oder null (nicht prüfbar, die Artenliste fehlt): dann auch keine — und das steht da
+    // (opts.meta.ernte_ungeprueft, der Kalender zeigt es mit Grund), statt still zu fehlen. Je Aufruf einmal je Angabe gerechnet.
+    var giftMerk = Object.create(null), ungeprueft = 0;
     if (typeof plantings !== 'undefined' && Array.isArray(plantings)) plantings.forEach(function (p) {
       if (!p || !p.date) return;
       var kul = (typeof _gsKulturZuPflanze === 'function') ? _gsKulturZuPflanze(p) : null;
@@ -31902,11 +31912,19 @@ function gsKalenderEreignisse(von, bis) {
       if (isNaN(basis.getTime())) return;
       var tag = _gsKalTag(new Date(basis.getTime() + mitte * 864e5));
       if (!tag || !im(tag)) return;
+      var gk = [p.name, p.species, p.latin, p.lat, p.variety].map(function (x) { return String(x == null ? '' : x); }).join('\u0001');
+      if (!(gk in giftMerk)) giftMerk[gk] = (typeof _gsPflanzeGiftig === 'function') ? _gsPflanzeGiftig(p) : null;
+      if (giftMerk[gk] === true) return;
+      if (giftMerk[gk] !== false) { ungeprueft++; return; }
       out.push({ id: 'ernte:' + p.id, art: 'ernte', datum: tag, zeit: null, ts: null, titel: (p.name || '') + ' — Ernte voraussichtlich', emoji: '🧺',
         pflanze: { id: p.id, name: p.name, liste: 'plantings' }, garten_id: p.gardenId || null, quelle: 'regel', status: 'info', faellig_seit: null,
         verweis: { fn: 'openPlantingDetail', args: [p.id] },
-        grund: _gsSatz('{1} braucht meist {2} bis {3} Tage — gepflanzt am {4}. Eine Schätzung, kein Versprechen', kul.name, kul.k.minDays, kul.k.maxDays, _gsKalDatumKurz(p.date)) });
+        grund: _gsSatz('{1} braucht meist {2} bis {3} Tage — gepflanzt am {4}. Eine Schätzung, kein Versprechen', kul.name, kul.k.minDays, kul.k.maxDays, _gsDatumSatzende(_gsKalDatumKurz(p.date))) });
     });
+    if (ungeprueft && opts && opts.meta && typeof opts.meta === 'object') {
+      var stG = (typeof gsArtenStand === 'function') ? gsArtenStand() : null;
+      opts.meta.ernte_ungeprueft = { anzahl: ungeprueft, grund: (stG && stG.zustand !== 'ok' && stG.grund) ? stG.grund : _gsSatz('Die Prüfung ist gescheitert.') };
+    }
   } catch (_) {}
   // 5 · Regen heute (Open-Meteo-Zwischenspeicher, nur mit gemessenem Wert)
   try {
@@ -32465,7 +32483,8 @@ function _gsKalRender() {
   // Rechnung → Pruefwerk (steckt in gsKalenderEreignisse) → SIEB → Anzeige.
   // `ev` ist und bleibt die UNGEFILTERTE Wahrheit: die Chip-Zahlen und
   // „(N ausgeblendet)“ kommen von dort, sonst zaehlt die Anzeige sich selbst.
-  var ev = gsKalenderEreignisse(von, bis);
+  var kalMeta = {};
+  var ev = gsKalenderEreignisse(von, bis, { meta: kalMeta });
   var filt = _gsKalFilter();
   var evS = _gsKalFiltern(ev, filt);
   var proTagRoh = {}; ev.forEach(function (e) { (proTagRoh[e.datum] = proTagRoh[e.datum] || []).push(e); });
@@ -32559,6 +32578,10 @@ function _gsKalRender() {
     '<div class="gs-kal-tagkopf">' + esc(_gsKalDatumLang(gewaehlt)) + (gewaehlt === heute ? ' · ' + _t('kal_heute', 'Heute') : '') + (tl.length ? ' <span>' + tl.length + '</span>' : '') +
       (nVersteckt > 0 ? ' <i>' + esc(_gsSatz('({1} ausgeblendet)', nVersteckt)) + '</i>' : '') + '</div>' +
     '<div class="gs-kal-liste">' + zeilen + '</div>' +
+    // v33.120 (Brett 865e4e4c): eine Ernte-Schätzung, die fehlt, weil die Art nicht prüfbar ist, fehlt nicht still
+    (kalMeta.ernte_ungeprueft ? '<div class="gs-kal-fuss gs-kal-ungeprueft">🧺 ' + esc(kalMeta.ernte_ungeprueft.anzahl === 1
+        ? _gsSatz('Für 1 Pflanzung fehlt die Ernte-Schätzung: ob ihre Art giftig ist, lässt sich gerade nicht prüfen. {1}', kalMeta.ernte_ungeprueft.grund)
+        : _gsSatz('Für {1} Pflanzungen fehlt die Ernte-Schätzung: ob ihre Art giftig ist, lässt sich gerade nicht prüfen. {2}', kalMeta.ernte_ungeprueft.anzahl, kalMeta.ernte_ungeprueft.grund)) + '</div>' : '') +
     (nOffen ? '<div class="gs-kal-fuss">' + nOffen + ' ' + (nOffen === 1 ? _t('kal_offen_1', 'offene Aufgabe bis heute') : _t('kal_offen_n', 'offene Aufgaben bis heute')) + '</div>' : '') +
     // v33.40 (R10): dieselbe Zeile wie auf der Startseite und bei Lina
     (function(){ var wz = (typeof _gsKalWocheZeile === 'function') ? _gsKalWocheZeile() : ''; return wz ? '<div class="gs-kal-fuss">' + esc(wz) + '</div>' : ''; })() +
@@ -84217,7 +84240,7 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
-    v: 'v33.121', date: '22.12.2026',
+    v: 'v33.123', date: '22.12.2026',
       headline: 'Arten als 3D-Modell: drehen, einen Teil antippen, die Karte dazu lesen',
       summary: 'Im Artendetail gibt es für 3\'393 Einträge der Artenliste ein drehbares 3D-Modell. Es zeigt den Bauplan der Gattung (54 Baupläne, vom Doldenblütler bis zum Röhrling), kein Abbild der einzelnen Art, und das steht dabei. Tippt man auf einen Teil, fährt die Kamera heran und eine Karte erklärt ihn: getrennt nach dem, was die Artenliste zu dieser Art sagt, und allgemeiner Botanik. Bei giftigen Arten steht die Giftstufe auf jeder Karte, ebenso die Verwechslungen aus der Liste. Zur Essbarkeit eines Teils sagt das Modell nichts. Wo die Gattung nicht sicher einem Bauplan zugeordnet ist, gibt es keinen Knopf. Dazu ein Abgleich aller Artnamen mit der Datenbank GBIF: 554 lateinische Namen kennt sie nicht, 536 davon aus der Buch-Einlese. Diese Einträge tragen jetzt einen Hinweis.',
       user_summary: 'Viele Arten lassen sich jetzt als 3D-Modell drehen und Teil für Teil erkunden.',
@@ -84227,6 +84250,17 @@ window.GS_RELEASES = [
         {emoji:'☠️', bold:'Warnungen bleiben sichtbar:', text:' bei giftigen Arten steht die Giftstufe auf jeder Karte, und die Verwechslungen aus der Artenliste stehen dabei.'},
         {emoji:'ℹ️', bold:'Ehrlich gesagt:', text:' das Modell zeigt, wie die Gattung gebaut ist, nicht genau diese Art. Zum Bestimmen reicht es nicht. Rund 1\'150 Einträge haben noch keines.'},
         {emoji:'🔎', bold:'Unbestätigte Namen:', text:' 554 Einträge tragen einen lateinischen Namen, den die Datenbank GBIF nicht kennt. Dort steht jetzt ein Hinweis, dass du dich auf ihre Angaben nicht verlassen sollst.'},
+  },
+  {
+    v: 'v33.120', date: '22.12.2026',
+      headline: 'Kalender und Gartenrezepte erkennen ein giftiges Latein auch im Sortenfeld — keine Ernte-Schätzung, keine Rezepte',
+      summary: 'Giftlinie (Brett 865e4e4c): Die Übernahme eines KI-Plans legt das Latein der KI in variety ab. _gsPflanzeArt liest dort ein Binomen der Artenliste, aber nur als Einschränkung: zu gift oder widerspruch, nie eine Art, wo vorher keine war, und nie weg von gift (gezählt über die Liste: 4552 Einträge mit eigenem Latein, 41 Kulturen × 3353 Binomen — keine Antwort in die andere Richtung). Der Kalender (R3) schätzt keine Ernte für eine Pflanzung, deren Art die App als giftig kennt (_gsPflanzeGiftig), und ohne Artenliste keine — das sagt er dann mit Grund. „Mir fällt auf“ liest nur noch den Kalender. _gsPflanzeGiftig liest jedes Latein-Feld und auch beim Pilz den Namen. _gsNamensArten liest über einen Namens-Index statt je Pflanze über die ganze Liste (gleiche Antwort für 7066 Namen; Jahr im Kalender 15 ms wie vorher statt 55). Ein Datum am Satzende trägt einen Punkt (Befund ae52f7ce, 7 Vorlagen).',
+      user_summary: 'Trägt eine Pflanzung im Garten den lateinischen Namen einer giftigen Art, etwa weil ein KI-Plan ihn so vorgeschlagen hat, schätzt der Kalender keine Ernte mehr, und die Gartenrezepte schlagen nichts vor.',
+      user_items: [
+        {emoji:'🧺', bold:'Keine Ernte-Schätzung bei giftigem Latein:', text:' heisst eine Pflanzung „Petersilie“, trägt aber das Latein des Schierlings, sagt der Kalender nicht mehr „Ernte voraussichtlich“, und auch Lina nennt sie nicht.'},
+        {emoji:'🍲', bold:'Gartenrezepte:', text:' sie lesen jetzt auch das Latein, das ein KI-Plan im Sortenfeld hinterlegt hat. Ein giftiges Latein sperrt die Rezepte, ein Sortenname wie „Cherry Bomb“ ändert nichts.'},
+        {emoji:'ℹ️', bold:'Ohne Artenliste:', text:' kann die App die Art nicht prüfen, schätzt der Kalender keine Ernte und sagt, warum.'},
+        {emoji:'✏️', bold:'Kleinigkeit:', text:' Sätze, die mit einem Datum enden, tragen keinen doppelten Punkt mehr.'},
       ]
   },
   {
@@ -84673,7 +84707,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.121';
+var GS_VERSION = 'v33.123';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -85058,9 +85092,14 @@ function _gsBinomeDerListe() {
     // einwortigen giftigen und Pilz-Namen ab GS_REZ_TEILWORT_MIN Zeichen. (kw) F2: die Gattungen der giftigen Arten zaehlen
     // nicht mehr (Solanum, Prunus, Vaccinium tragen EINE giftige Art) — nur die der Pilze.
     var alle = new Set(), gift = new Set(), giftNamen = new Set(), pilzNamen = new Set(), pilzGattung = new Set(), woerter = 1, woerterAlle = 1;
-    var namenEintraege = new Map(), namenBinome = new Map(), teilNamen = [];
+    var namenEintraege = new Map(), namenBinome = new Map(), teilNamen = [], namenNorm = new Map();
     for (var i = 0; i < db.length; i++) {
       var e = db[i]; if (!e) continue;
+      // v33.120: `namenNorm` — der genaue Name (_gsRezNameNorm) → [Stelle, Eintrag], auch ein leerer; _gsNamensArten las dafür
+      // je Aufruf die ganze Liste (1 ms je Pflanze, im Kalender je Ernte-Schätzung — gemessen: Jahr 15 → 55 ms)
+      var nn0 = _gsRezNameNorm(e.name);
+      if (!namenNorm.has(nn0)) namenNorm.set(nn0, []);
+      namenNorm.get(nn0).push([i, e]);
       var istGift = gsIstGiftig(e), istPilz = _gsIstPilz(e);
       var b = e.lat ? _gsBinom(e.lat) : '';
       if (e.lat) {
@@ -85086,7 +85125,8 @@ function _gsBinomeDerListe() {
       }
     }
     _gsBinomeListe = { alle: alle, gift: gift, giftNamen: giftNamen, pilzNamen: pilzNamen, pilzGattung: pilzGattung, woerter: woerter,
-                       woerterAlle: woerterAlle, namenEintraege: namenEintraege, namenBinome: namenBinome, teilNamen: teilNamen };
+                       woerterAlle: woerterAlle, namenEintraege: namenEintraege, namenBinome: namenBinome, teilNamen: teilNamen,
+                       namenNorm: namenNorm };
     _gsBinomeListeN = db.length;
   }
   return _gsBinomeListe;
@@ -85127,7 +85167,13 @@ function _gsNamensArten(p) {
   // „Pastinak" (Pastinaca opaca) — gemessen: beide waeren mehrdeutig geworden und haetten ihre Rezepte verloren.
   _gsRezFamilieF(_gsRezFalten(nm)).forEach(function (f) { (bl.namenEintraege.get(f) || []).forEach(function (e) { if (gsIstGiftig(e)) aus.gift = true; if (_gsIstPilz(e)) aus.pilz = true; }); });
   var fam = _gsNamensFamilie(nm);
-  _gsDbList().forEach(function (e) {
+  // v33.120: über den Namens-Index (namenNorm) statt über die ganze Liste — dieselben Einträge in derselben Reihenfolge (nach
+  // ihrer Stelle in der Liste); gemessen gegen die alte Fassung über alle Namen der Liste und der Kulturdaten: gleich.
+  var treffer = [];
+  fam.forEach(function (f) { (bl.namenNorm.get(f) || []).forEach(function (t) { treffer.push(t); }); });
+  treffer.sort(function (a, b) { return a[0] - b[0]; });
+  treffer.forEach(function (t) {
+    var e = t[1];
     if (!e || fam.indexOf(_gsRezNameNorm(e.name)) < 0) return;
     if (gsIstGiftig(e)) aus.gift = true;
     if (_gsIstPilz(e)) aus.pilz = true;
@@ -85214,7 +85260,7 @@ function _gsPflanzeIstPilz(p, na) {
     return !!(na && na.pilz);
   } catch (_) { return true; }   // im Zweifel ein Pilz — dann gibt es kein Rezept
 }
-function _gsPflanzeArt(p) {
+function _gsPflanzeArtOhneSorte(p) {
   try {
     if (!p || typeof p !== 'object') return { lat: null, grund: 'unbekannt' };
     var na = _gsNamensArten(p);
@@ -85259,9 +85305,34 @@ function _gsPflanzeArt(p) {
     return { lat: null, grund: 'mehrdeutig' };
   } catch (_) { return { lat: null, grund: 'unbekannt' }; }
 }
-// L3 (v33.118, Halt des Koordinators · Brett 865e4e4c): kennt die App die Art einer Pflanzung als GIFTIG? Zwei Wege, EINE
-// Antwort: _gsPflanzeArt (Name, species, latin, lat → grund 'gift') und ein Binomen der Artenliste in `variety` — dorthin
-// legt die Übernahme eines KI-Plans das Latein der KI (`variety: p.latin`), und _gsPflanzeArt liest es nicht. Ein
+// v33.120 (Brett 865e4e4c): ein Feld, in das ein Schreiber ein Latein legt (species, latin, lat, variety), als Binomen der
+// Artenliste — sonst '' (kein Buchstabe, nur eine Gattung, „sp.“, kein Binomen der Liste). Ein Sortenname („Cherry Bomb“,
+// „Ochsenherz“) ist keins.
+function _gsLatFeldBinom(s) {
+  if (typeof s !== 'string') return '';
+  var v = s.trim(); if (!v || !/\p{L}/u.test(v)) return '';
+  var b = _gsBinom(v);
+  if (b.indexOf(' ') < 0 || /^\S+ spp?\.?$/.test(b)) return '';
+  return _gsBinomeDerListe().alle.has(b) ? b : '';
+}
+// v33.120 (Brett 865e4e4c): `variety` zählt mit — aber nur als EINSCHRÄNKUNG. Die Übernahme eines KI-Plans legt das Latein
+// der KI dort ab (`variety: p.latin`), und so stehen die Pflanzungen auch im Bestand — ohne Umschreiben, weil der Leser das
+// Feld kennt. Ein Binomen der Liste in `variety` kann die Antwort nur zu 'gift' oder 'widerspruch' wenden: es ergibt nie eine
+// Art, wo vorher keine war, und wendet nie ein 'gift' oder 'pilz' — ein Sortenfeld ist eine Angabe aus fremder Hand (KI oder
+// Freitext), kein Beleg für eine Art. Gemessen: {Petersilie, variety Conium maculatum} bekam vorher 6 Gartenrezepte.
+function _gsPflanzeArt(p) {
+  var r = _gsPflanzeArtOhneSorte(p);
+  try {
+    var v = _gsLatFeldBinom(p && p.variety);
+    if (!v || r.grund === 'gift' || r.grund === 'pilz') return r;
+    if (_gsArtGiftigBinom(v)) return { lat: null, grund: 'gift' };
+    if (!r.binom || r.binom === v) return r;
+    return { lat: null, grund: 'widerspruch' };
+  } catch (_) { return { lat: null, grund: 'unbekannt' }; }
+}
+// L3 (v33.118, Halt des Koordinators · Brett 865e4e4c): kennt die App die Art einer Pflanzung als GIFTIG? EINE Antwort aus
+// _gsPflanzeArt (Name, species, latin, lat, seit v33.120 auch `variety` → grund 'gift') und jedem Latein-Feld einzeln — in
+// `variety` legt die Übernahme eines KI-Plans das Latein der KI (`variety: p.latin`). Seit v33.120 fragt auch der Kalender (R3). Ein
 // Sortenname („Cherry Bomb") ist kein Binomen der Liste und zählt nicht. Drei Zustände: true · false (nicht als giftig
 // bekannt — keine Entwarnung) · null (nicht prüfbar: keine Artenliste, kein Objekt, ein Fehler). Wer damit etwas ZUSAGT
 // (eine Ernte, ein Rezept), zeigt es nur bei false. Gemessen über die 41 Kulturen (Name allein und mit eigenem Latein): nie true.
@@ -85272,11 +85343,12 @@ function _gsPflanzeGiftig(p) {
     if (!st || st.zustand !== 'ok') return null;
     var a = _gsPflanzeArt(p);
     if (a && a.grund === 'gift') return true;
-    var v = String(p.variety || '').trim();
-    if (v && /\p{L}/u.test(v)) {
-      var b = _gsBinom(v);
-      if (b.indexOf(' ') > 0 && _gsArtGiftigBinom(b)) return true;
-    }
+    // v33.120: JEDES Latein-Feld. _gsPflanzeArt nimmt nur das erste von species, latin, lat, und ein Pilz-Latein heisst dort
+    // 'pilz', nie 'gift' — {Petersilie, latin Amanita phalloides} war für die Ernte-Schätzung „nicht als giftig bekannt“.
+    var felder = [p.species, p.latin, p.lat, p.variety];
+    for (var i = 0; i < felder.length; i++) { var b = _gsLatFeldBinom(felder[i]); if (b && _gsArtGiftigBinom(b)) return true; }
+    // und ein giftiger NAME, wo _gsPflanzeArt schon beim Pilz antwortet („Fliegenpilz“)
+    if (a && a.grund === 'pilz' && _gsNamensArten(p).gift) return true;
     return false;
   } catch (_) { return null; }
 }
@@ -99165,8 +99237,8 @@ function _gsLinaAuffaellig() {
         var s1 = (kt.tag === k0.tag)
           ? ((kt.wert > 0) ? _gsSatz('Frost möglich am {1}: bis {2} °C.', _gsLinaAufTag(kt.tag), kt.wert)
                            : _gsSatz('Frost am {1}: bis {2} °C.', _gsLinaAufTag(kt.tag), kt.wert))
-          : ((kt.wert > 0) ? _gsSatz('Frost möglich ab {1}, am kältesten {2} °C am {3}.', _gsLinaAufTag(k0.tag), kt.wert, _gsLinaAufTag(kt.tag))
-                           : _gsSatz('Frost ab {1}, am kältesten {2} °C am {3}.', _gsLinaAufTag(k0.tag), kt.wert, _gsLinaAufTag(kt.tag)));
+          : ((kt.wert > 0) ? _gsSatz('Frost möglich ab {1}, am kältesten {2} °C am {3}.', _gsLinaAufTag(k0.tag), kt.wert, _gsDatumSatzende(_gsLinaAufTag(kt.tag)))
+                           : _gsSatz('Frost ab {1}, am kältesten {2} °C am {3}.', _gsLinaAufTag(k0.tag), kt.wert, _gsDatumSatzende(_gsLinaAufTag(kt.tag))));
         var s2 = (nf === 1) ? _gsSatz('{1} ist laut Kulturdaten frostempfindlich und steht draussen.', wer)
                             : _gsSatz('{1} sind laut Kulturdaten frostempfindlich und stehen draussen.', wer);
         var s3 = (fg.alter_h >= 1) ? _gsSatz('Vorhersage vom Wetterdienst, Stand vor {1} h.', fg.alter_h)
@@ -99192,9 +99264,9 @@ function _gsLinaAuffaellig() {
         var am = _gsKalDatumKurz(e0.ts);
         var satzS;
         if (pn && !ohneText) satzS = krank ? _gsSatz('{1}: Krankheit notiert am {2} — „{3}".', pn, am, was) : _gsSatz('{1}: Schädling notiert am {2} — „{3}".', pn, am, was);
-        else if (pn) satzS = krank ? _gsSatz('{1}: Krankheit notiert am {2}.', pn, am) : _gsSatz('{1}: Schädling notiert am {2}.', pn, am);
+        else if (pn) satzS = krank ? _gsSatz('{1}: Krankheit notiert am {2}.', pn, _gsDatumSatzende(am)) : _gsSatz('{1}: Schädling notiert am {2}.', pn, _gsDatumSatzende(am));
         else if (!ohneText) satzS = krank ? _gsSatz('Krankheit notiert am {1} — „{2}".', am, was) : _gsSatz('Schädling notiert am {1} — „{2}".', am, was);
-        else satzS = krank ? _gsSatz('Krankheit notiert am {1}.', am) : _gsSatz('Schädling notiert am {1}.', am);
+        else satzS = krank ? _gsSatz('Krankheit notiert am {1}.', _gsDatumSatzende(am)) : _gsSatz('Schädling notiert am {1}.', _gsDatumSatzende(am));
         if (li.length === 2) satzS += ' ' + _gsSatz('Dazu ein weiterer Eintrag der letzten {1} Tage.', GS_HILFE_SCHAEDLING_TAGE);
         else if (li.length > 2) satzS += ' ' + _gsSatz('Dazu {1} weitere Einträge der letzten {2} Tage.', li.length - 1, GS_HILFE_SCHAEDLING_TAGE);
         var frageS;
@@ -99213,10 +99285,8 @@ function _gsLinaAuffaellig() {
       var ern = (gsKalenderEreignisse(heute, bis) || []).filter(function (e) {
         if (!e || e.art !== 'ernte' || e.quelle !== 'regel' || !/^ernte:/.test(String(e.id || '')) || !e.pflanze || !e.pflanze.name) return false;
         if (!(e.datum >= heute && e.datum <= bis)) return false;
-        // Halt des Koordinators (Brett 865e4e4c): nie „erntereif" für eine Pflanzung, deren Art die App als giftig kennt — und
-        // nie, wenn sie es nicht prüfen kann (_gsPflanzeGiftig: nur false zeigt). Der Kalender selbst prüft es noch nicht (R3).
-        var fp = (typeof _gsPflanzeFinden === 'function') ? _gsPflanzeFinden(e.pflanze.id) : null;
-        if (!fp || !fp.p || fp.liste !== 'plantings' || _gsPflanzeGiftig(fp.p) !== false) return false;
+        // Eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann, hat schon im Kalender keine Schätzung (R3,
+        // seit v33.120, _gsPflanzeGiftig) — hier steht keine zweite Regel (Brett 865e4e4c).
         return !(e.hinweise || []).some(function (h) { return h && h.regel === 'ernte_offen' && h.zustand === 'erfuellt'; });
       }).sort(function (a, b) { return (a.datum < b.datum) ? -1 : (a.datum > b.datum) ? 1 : 0; });
       if (ern.length) {

@@ -5606,6 +5606,58 @@ const FAELLE = [
     },
   },
   {
+    name: 'Lina 17 · Sorte (v33.120, Brett 865e4e4c) — ein Binomen der Liste in `variety` (dorthin legt die Übernahme eines KI-Plans das Latein) sperrt die Gartenrezepte, wenn es giftig ist oder dem Namen widerspricht; es ergibt nie eine Art und wendet nie ein „giftig“; der Bestand gilt ohne Umschreiben',
+    lauf: async () => {
+      const klagen = [];
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const sichern = { mp: myPlants, pl: plantings, ga: gardens };
+      try {
+        const rez = (pfl) => { myPlants = []; plantings = pfl; return gsGartenRezepte(); };
+        const grund = (g, n) => { const x = (g.pflanzen.ohneArt || []).find(y => y.name === n); return x ? x.grund : null; };
+        const zahl = (g, n) => g.rezepte.filter(r => (r.pflanzen || []).indexOf(n) >= 0).length;
+        const P = (name, extra) => [Object.assign({ id: 'pl_v119', gardenId: 'g1', name: name, date: '2025-05-01' }, extra || {})];
+        // (a)–(c) giftig: das Latein des Schierlings, der Herbstzeitlose — und ein giftiger NAME bleibt giftig
+        [['(a)', 'Petersilie', 'Conium maculatum'], ['(b)', 'Schnittlauch', 'Colchicum autumnale']].forEach(([t, n, v]) => {
+          const ohne = zahl(rez(P(n)), n);
+          if (!ohne) { klagen.push(t + ' misst nichts: ' + n + ' allein hat 0 Rezepte'); return; }
+          const g = rez(P(n, { variety: v }));
+          if (zahl(g, n) || grund(g, n) !== 'gift') klagen.push(t + ' {' + n + ', variety ' + v + '}: ' + zahl(g, n) + ' Rezepte (allein ' + ohne + '), Grund ' + grund(g, n));
+        });
+        let g = rez(P('Maiglöckchen', { variety: 'Allium ursinum' }));
+        if (g.rezepte.length || grund(g, 'Maiglöckchen') !== 'gift') klagen.push('(c) {Maiglöckchen, variety Allium ursinum}: ' + g.rezepte.length + ' Rezepte, Grund ' + grund(g, 'Maiglöckchen'));
+        // (d) Gegenrichtung: dasselbe Binomen wie der Name, ein Sortenname, ein Synonym der Kulturdaten — unverändert
+        [['Petersilie', 'Petroselinum crispum'], ['Tomaten', 'Cherry Bomb'], ['Tomaten', 'Lycopersicon lycopersicum'], ['Schnittlauch', 'Allium schoenoprasum']].forEach(([n, v]) => {
+          const ohne = zahl(rez(P(n)), n), mit = zahl(rez(P(n, { variety: v })), n);
+          if (!ohne || mit !== ohne) klagen.push('(d) {' + n + ', variety ' + v + '}: ' + mit + ' Rezepte, allein ' + ohne);
+        });
+        // (e) ein Binomen in variety ergibt nie eine Art: „Basilikum-Topf" ist ohne eindeutige Art und bleibt es
+        const gb0 = rez(P('Basilikum-Topf')), gb = rez(P('Basilikum-Topf', { variety: 'Ocimum basilicum' }));
+        if (grund(gb0, 'Basilikum-Topf') !== 'unbekannt') klagen.push('(e) misst nichts: „Basilikum-Topf" allein hat Grund ' + grund(gb0, 'Basilikum-Topf'));
+        else if (gb.rezepte.length || grund(gb, 'Basilikum-Topf') !== 'unbekannt') klagen.push('(e) {Basilikum-Topf, variety Ocimum basilicum}: ' + gb.rezepte.length + ' Rezepte, Grund ' + grund(gb, 'Basilikum-Topf'));
+        // (f) ein anderes harmloses Binomen: Name und Latein widersprechen sich — nicht geprüft, mit Satz
+        g = rez(P('Petersilie', { variety: 'Daucus carota' }));
+        if (zahl(g, 'Petersilie') || grund(g, 'Petersilie') !== 'widerspruch') klagen.push('(f) {Petersilie, variety Daucus carota}: ' + zahl(g, 'Petersilie') + ' Rezepte, Grund ' + grund(g, 'Petersilie'));
+        else if (!/Name und Latein passen nicht zusammen, nicht geprüft: Petersilie/.test(_gsGartenRezepteOffenSaetze(g, 3).join(' · '))) klagen.push('(f) der Satz fehlt: „' + _gsGartenRezepteOffenSaetze(g, 3).join(' · ') + '"');
+        // (g) vor dem Fix gespeichert: so legt die Übernahme eines KI-Plans eine Pflanzung ab — und so liest die App sie beim Start
+        localStorage.setItem('gs_plantings', JSON.stringify([{ id: 'plant_v119_alt', gardenId: 'g1', name: 'Petersilie', variety: 'Conium maculatum', date: '2025-05-01', count: 1,
+          notes: 'Aus KI-Plan · Abstand 20 cm', added: '2025-05-01T08:00:00.000Z', fromPlan: 'plan_v119' }]));
+        myPlants = []; plantings = safeGetItem('gs_plantings', []);
+        g = gsGartenRezepte();
+        if (!plantings.length || plantings[0].variety !== 'Conium maculatum') klagen.push('(g) misst nichts: die gespeicherte Pflanzung kam nicht mit variety an');
+        else if (zahl(g, 'Petersilie') || grund(g, 'Petersilie') !== 'gift') klagen.push('(g) Bestand {Petersilie, variety Conium maculatum}: ' + zahl(g, 'Petersilie') + ' Rezepte, Grund ' + grund(g, 'Petersilie'));
+        if (klagen.length) return { ok: false, warum: klagen.slice(0, 8).join(' · ') + (klagen.length > 8 ? ' · (+' + (klagen.length - 8) + ')' : '') };
+        return { ok: true, info: 'Petersilie + Conium und Schnittlauch + Colchicum in variety: 0 Rezepte (gift), allein haben sie welche · Maiglöckchen + Bärlauch-Latein bleibt gift · dasselbe Binomen, „Cherry Bomb", ein Synonym der Kulturdaten: unverändert · „Basilikum-Topf" + Ocimum bleibt ohne Art · Petersilie + Daucus: widerspruch mit Satz · eine Pflanzung aus einem KI-Plan, gespeichert wie vor dem Fix und beim Start gelesen: gift' };
+      } finally {
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga;
+        try {
+          const jetztKeys = []; for (let i = 0; i < localStorage.length; i++) jetztKeys.push(localStorage.key(i));
+          jetztKeys.forEach(k => { if (!Object.prototype.hasOwnProperty.call(speicherAlt, k)) localStorage.removeItem(k); });
+          Object.keys(speicherAlt).forEach(k => { if (localStorage.getItem(k) !== speicherAlt[k]) localStorage.setItem(k, speicherAlt[k]); });
+        } catch (_) {}
+      }
+    },
+  },
+  {
     // (kx) Lina 18 (Paket 3, der Teil ohne Entscheidung, 25.11.2026). Fernando: „Was wächst gerade in Sargans?" mit echten
     // Fundpunkten — hier nur aus den EIGENEN Funden der Karte × der Saison der Artenliste (öffentliche Funde, Fotos und Routen
     // entscheidet Fernando). Gestellte Uhr (September), gestellte KI; die Erwartungen sind an der Artenliste GEMESSEN
@@ -7803,7 +7855,11 @@ const FAELLE = [
         if (!f || f.satz.indexOf('Frost am ' + T(1) + ': bis 0 °C. ') !== 0 || f.satz.indexOf('Stand vor weniger als einer Stunde.') < 0) klagen.push('(g) „' + (f && f.satz) + '"');
         wetter(1, [[heute, 9], [plus(1), 2], [plus(2), -3]]);
         f = punkt('frost');
-        if (!f || f.satz.indexOf('Frost ab ' + T(1) + ', am kältesten -3 °C am ' + T(2) + '.') !== 0) klagen.push('(h) „' + (f && f.satz) + '"');
+        // v33.120 (Befund ae52f7ce): das Datum beendet den Satz — EIN Punkt (T(2) trägt ihn schon), nie „03.09..“
+        if (!f || f.satz.indexOf('Frost ab ' + T(1) + ', am kältesten -3 °C am ' + T(2) + ' ') !== 0 || /\.\.(?!\.)/.test(f.satz)) klagen.push('(h) „' + (f && f.satz) + '"');
+        wetter(1, [[heute, 9], [plus(1), 2], [plus(2), 1]]);
+        f = punkt('frost');
+        if (!f || f.satz.indexOf('Frost möglich ab ' + T(1) + ', am kältesten 1 °C am ' + T(2) + ' ') !== 0 || /\.\.(?!\.)/.test(f.satz)) klagen.push('(h2) „' + (f && f.satz) + '"');
         localStorage.removeItem('gs_weather_cache');
 
         // ── Schädling und Krankheit (Auflage 2): die Kategorie, nie ein Wort ──
@@ -7825,11 +7881,17 @@ const FAELLE = [
         if (!s || s.art !== 'schaedling' || !/ Dazu ein weiterer Eintrag der letzten 14 Tage\.$/.test(s.satz)) klagen.push('(l) der neueste zuerst, der andere gezählt: „' + (s && s.satz) + '"');
         zustand([ROSE([{ ts: ts2, action: 'pest', title: '' }])]);
         s = punkt('schaedling');
-        if (!s || s.satz !== 'Rose: Schädling notiert am ' + _gsKalDatumKurz(ts2) + '.') klagen.push('(m) ohne Titel: „' + (s && s.satz) + '"');
+        if (!s || s.satz !== 'Rose: Schädling notiert am ' + _gsKalDatumKurz(ts2)) klagen.push('(m) ohne Titel: „' + (s && s.satz) + '"');
+        zustand([ROSE([{ ts: ts3, action: 'disease', title: '' }])]);
+        s = punkt('krankheit');
+        if (!s || s.satz !== 'Rose: Krankheit notiert am ' + _gsKalDatumKurz(ts3)) klagen.push('(m) Krankheit ohne Titel: „' + (s && s.satz) + '"');
         zustand([]);
         localStorage.setItem('gs_garden_diary_cache', JSON.stringify([{ id: 'cd-L24', created_at: vor(1), entry_type: 'pest_observation', title: 'Kartoffelkäfer', text: '', species_lat: null }]));
         s = punkt('schaedling');
         if (!s || s.satz !== 'Schädling notiert am ' + _gsKalDatumKurz(vor(1)) + ' — „Kartoffelkäfer".') klagen.push('(n) aus dem Cloud-Tagebuch, ohne Pflanze: „' + (s && s.satz) + '"');
+        localStorage.setItem('gs_garden_diary_cache', JSON.stringify([{ id: 'cd-L24m2', created_at: vor(1), entry_type: 'pest_observation', title: '', text: '', species_lat: null }]));
+        s = punkt('schaedling');
+        if (!s || /\.\.(?!\.)/.test(s.satz) || s.satz.indexOf('Schädling notiert am ' + _gsKalDatumKurz(vor(1))) !== 0) klagen.push('(m2) ohne Pflanze und ohne Titel: „' + (s && s.satz) + '"');
         localStorage.removeItem('gs_garden_diary_cache');
 
         // ── Ernte (Auflage 3): nur die Schätzung mit Kulturdaten, „voraussichtlich" ──
@@ -7934,7 +7996,7 @@ const FAELLE = [
     },
   },
   {
-    name: 'Lina 24b · „Mir fällt auf" (L3, Halt des Koordinators, Brett 865e4e4c): keine Ernte für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann — _gsPflanzeGiftig liest _gsPflanzeArt UND ein Binomen der Artenliste in variety (dorthin legt die Übernahme eines KI-Plans das Latein); ein Sortenname zählt nicht',
+    name: 'Lina 24b · „Mir fällt auf" (L3, Halt des Koordinators, Brett 865e4e4c): keine Ernte für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann — seit v33.120 schätzt schon der Kalender keine (R3); _gsPflanzeGiftig liest _gsPflanzeArt UND jedes Latein-Feld (in variety legt die Übernahme eines KI-Plans das Latein); ein Sortenname zählt nicht',
     lauf: async () => {
       const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
       const sichern = { mp: myPlants, pl: plantings, ga: gardens, st: window.gsArtenStand };
@@ -7957,9 +8019,14 @@ const FAELLE = [
         const ernte = () => _gsLinaAuffaellig().filter(x => x.art === 'ernte');
         const kal = (id) => gsKalenderEreignisse(heute, plus(7)).some(x => x.id === 'ernte:' + id && x.datum === plus(3));
         const satz = (name) => name + ': voraussichtlich erntereif um den ' + T(3) + ' — geschätzt aus der typischen Kulturdauer, kein Versprechen.';
+        // v33.120: seit R3 die Art prüft, schätzt schon der KALENDER keine Ernte — gemessen wird gegen dieselbe Pflanzung
+        // ohne das Latein (dort schätzt er sie), sonst misst der Fall nichts
         const weg = (tag, pfl) => {
+          const ohne = Object.assign({}, pfl); delete ohne.variety; delete ohne.latin; delete ohne.lat; delete ohne.species;
+          zustand([ohne]);
+          if (!kal(pfl.id) || !ernte().length) { klagen.push(tag + ' misst nichts: ohne Latein schätzt der Kalender für ' + pfl.name + ' keine Ernte'); return; }
           zustand([pfl]);
-          if (!kal(pfl.id)) { klagen.push(tag + ' misst nichts: der Kalender schätzt für ' + pfl.name + ' keine Ernte'); return; }
+          if (kal(pfl.id)) klagen.push(tag + ' der Kalender schätzt die Ernte trotzdem (R3)');
           const g = _gsPflanzeGiftig(pfl);
           if (g !== true) klagen.push(tag + ' _gsPflanzeGiftig = ' + JSON.stringify(g) + ', erwartet true');
           const e = ernte(); if (e.length) klagen.push(tag + ' „' + e[0].satz + '"');
@@ -7983,6 +8050,11 @@ const FAELLE = [
         da('(d)', PFL('L24b5', 'Petersilie'));
         da('(d)', PFL('L24b6', 'Tomaten', { variety: 'Cherry Bomb' }));
         da('(d)', PFL('L24b7', 'Petersilie', { variety: 'Petroselinum crispum' }));
+        // (h) v33.120: ein Pilz-Latein heisst bei _gsPflanzeArt 'pilz', nie 'gift' — der Helfer liest jedes Latein-Feld selbst
+        weg('(h)', PFL('L24b11', 'Petersilie', { latin: 'Amanita phalloides' }));
+        // (i) und einen giftigen NAMEN auch dort, wo _gsPflanzeArt schon beim Pilz antwortet
+        if (_gsPflanzeGiftig({ name: 'Fliegenpilz' }) !== true) klagen.push('(i) „Fliegenpilz": _gsPflanzeGiftig = ' + JSON.stringify(_gsPflanzeGiftig({ name: 'Fliegenpilz' })) + ', erwartet true');
+        if (_gsPflanzeGiftig({ name: 'Champignon' }) === true) klagen.push('(i) „Champignon" gilt als giftig');
         // (e) eine giftige und eine harmlose Pflanzung am selben Tag: genannt und gezählt wird nur die harmlose
         zustand([PFL('L24b8', 'Petersilie', { variety: 'Conium maculatum' }), PFL('L24b9', 'Radieschen')]);
         const e2 = ernte();
@@ -7996,12 +8068,13 @@ const FAELLE = [
             const g = _gsPflanzeGiftig(plantings[0]);
             if (g !== null) klagen.push('(f) _gsPflanzeGiftig = ' + JSON.stringify(g) + ', erwartet null');
             if (ernte().length) klagen.push('(f) ohne bereite Artenliste steht trotzdem „erntereif" da');
+            if (kal('L24b10')) klagen.push('(f) ohne bereite Artenliste schätzt der Kalender trotzdem');
           } finally { window.gsArtenStand = sichern.st; }
         }
         // (g) ohne Objekt → null
         if (_gsPflanzeGiftig(null) !== null || _gsPflanzeGiftig('Petersilie') !== null) klagen.push('(g) ohne Objekt nicht null');
         if (klagen.length) return { ok: false, warum: klagen.slice(0, 8).join(' · ') + (klagen.length > 8 ? ' · (+' + (klagen.length - 8) + ')' : '') };
-        return { ok: true, info: 'Petersilie mit Conium in variety und in latin, Schnittlauch mit Colchicum in beiden: der Kalender schätzt die Ernte, _gsPflanzeGiftig = true, „Mir fällt auf" nennt sie nicht · gewöhnliche Petersilie, Tomaten „Cherry Bomb", Petersilie mit Petroselinum crispum in variety: false, der Punkt bleibt · neben einer giftigen wird nur die harmlose genannt und gezählt · ohne bereite Artenliste null und keine Ernte · ohne Objekt null' };
+        return { ok: true, info: 'Petersilie mit Conium in variety und in latin, Schnittlauch mit Colchicum in beiden, Petersilie mit Amanita phalloides in latin: ohne das Latein schätzt der Kalender die Ernte, mit ihm nicht (R3), _gsPflanzeGiftig = true, „Mir fällt auf" nennt sie nicht · „Fliegenpilz" true, „Champignon" nicht · gewöhnliche Petersilie, Tomaten „Cherry Bomb", Petersilie mit Petroselinum crispum in variety: false, der Punkt bleibt · neben einer giftigen wird nur die harmlose genannt und gezählt · ohne bereite Artenliste null, keine Schätzung und keine Ernte · ohne Objekt null' };
       } finally {
         window.gsArtenStand = sichern.st;
         try { _gsLinaEinblickSitzung = null; } catch (_) {}
