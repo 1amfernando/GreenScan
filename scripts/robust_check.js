@@ -1361,6 +1361,39 @@ const FAELLE = [
     },
   },
   {
+    name: 'Mein Plan · ohne Antwort vom Server steht dort nicht „0 von 0 übrig“, und jeder Plan nennt SEIN Tageslimit',
+    lauf: async () => {
+      // v33.127. Gemessen: sbFetch wirft ohne Netz nicht, es gibt { error } zurück; ein Gast bekommt { allowed:false, reason:'auth' }.
+      // Beides ohne `limit` — das Fenster rechnete „0 von 0 übrig“. Und ein altes Plus-Abo las „bis 2000“, der Server gibt ihm 200.
+      const r = await __seite.evaluate(async () => {
+        const echt = window.sbFetch, alt = localStorage.getItem('gs_abo_plan'), aus = {};
+        const lies = async (plan, antwort) => {
+          localStorage.setItem('gs_abo_plan', plan); window.sbFetch = async () => antwort;
+          await gsOpenMyPlan();
+          return document.getElementById('gs-nl-modal').innerText;
+        };
+        try {
+          aus.fehler = await lies('free', { error: { message: 'Failed to fetch', status: 0 } });
+          aus.gast = await lies('free', { data: { allowed: false, reason: 'auth' }, error: null });
+          aus.zahl = await lies('free', { data: { allowed: true, used: 3, limit: 15, remaining: 12, unlimited: false }, error: null });
+          aus.plus = await lies('plus', {});
+          aus.pro = await lies('pro', {});
+        } finally {
+          window.sbFetch = echt; closeModal('gs-nl-modal');
+          if (alt === null) localStorage.removeItem('gs_abo_plan'); else localStorage.setItem('gs_abo_plan', alt);
+        }
+        return aus;
+      });
+      const f = [];
+      ['fehler', 'gast'].forEach(k => { if (/0 von 0/.test(r[k])) f.push(k + ': „0 von 0 übrig“'); });
+      if (!/nicht abrufbar/.test(r.fehler)) f.push('fehler: kein Hinweis');
+      if (!/12 von 15/.test(r.zahl)) f.push('ein echtes Kontingent fehlt');
+      if (!/Bis 200 KI/.test(r.plus)) f.push('Plus nennt nicht 200');
+      if (!/Bis 2000 KI/.test(r.pro)) f.push('Pro nennt nicht 2000');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Fehler, Gast, Zahl, Plus 200, Pro 2000' };
+    },
+  },
+  {
     name: 'Navigation · jeder Zurueck-Druck wirkt, die Kamera bleibt aus, kein Uebergang bleibt haengen, kein Bildschirm ragt hinaus, der Scrollstand bleibt, ein Tipp daneben schliesst den Aufgaben-Zettel',
     lauf: async () => {
       // v33.125. Fuenf Funde an der sichtbaren App: Karte → Garten → Zurueck → Karte → Zurueck → KARTE; die Kamera

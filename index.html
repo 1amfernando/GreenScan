@@ -18646,6 +18646,11 @@ function gsIsPaid() {
   var p = localStorage.getItem('gs_abo_plan') || 'free';
   return p === 'plus' || p === 'pro' || p === 'lifetime' || p === 'premium';
 }
+// v33.127: der Server deckelt Pro und Lifetime bei 2000 Aufrufen je Tag, alte Plus-/Premium-Abos bei 200 (ki_tor.mjs, STUFEN).
+function _gsPlanTageslimit() {
+  var p = String(localStorage.getItem('gs_abo_plan') || '').toLowerCase();
+  return (p === 'pro' || p === 'lifetime') ? 2000 : 200;
+}
 
 function gsAboCanUse(feature) {
   if (gsIsPaid()) {
@@ -18744,15 +18749,17 @@ async function gsOpenMyPlan() {
   h += '<div style="font-size:var(--fs-2xl);font-weight:900;color:var(--text);margin-bottom:4px;">💎 Mein Plan</div>';
   h += '<div style="font-size:var(--fs-lg);color:var(--g-dark);font-weight:800;margin-bottom:16px;">Aktueller Tarif: ' + escHtml(planLabel) + '</div>';
   if (isPaid) {
-    h += '<div style="background:var(--bg-success-soft);border-radius:var(--r-md);padding:16px;font-size:var(--fs-md);color:var(--text);line-height:1.6;">🌿 <b>Bis 2000 KI-Aufrufe pro Tag</b> — danke, dass du GreenScan unterstützt! Deine Beiträge decken die Server- &amp; KI-Kosten, damit die App für alle da sein kann.</div>';
+    h += '<div style="background:var(--bg-success-soft);border-radius:var(--r-md);padding:16px;font-size:var(--fs-md);color:var(--text);line-height:1.6;">🌿 <b>Bis ' + _gsPlanTageslimit() + ' KI-Aufrufe pro Tag</b> — danke, dass du GreenScan unterstützt! Deine Beiträge decken die Server- &amp; KI-Kosten, damit die App für alle da sein kann.</div>';
   } else {
     var feats = [{k:'scan',e:'🔍',l:'Pflanzen-Scan'},{k:'doctor',e:'🩺',l:'Pflanzen-Doktor'},{k:'foto_diff',e:'📈',l:'Wachstums-Analyse'}];
     var peeks = await Promise.all(feats.map(function(f){ return gsQuotaPeek(f.k); }));
     h += '<div style="font-size:var(--fs-md);color:var(--muted);margin-bottom:12px;">Deine kostenlosen KI-Kontingente heute (Reset um Mitternacht):</div>';
     feats.forEach(function(f, i){
       var q = peeks[i] || {};
-      if (q.unlimited) {
-        h += '<div style="display:flex;justify-content:space-between;font-size:var(--fs-md);color:var(--text);margin-bottom:12px;"><span>' + f.e + ' ' + escHtml(f.l) + '</span><span style="color:var(--muted);">im Tageslimit enthalten</span></div>';
+      // v33.127: ein Fehler ({ error }) und ein Gast (reason 'auth') bringen kein `limit` mit — hier stand dann „0 von 0 übrig“.
+      var ohneZahl = q.reason === 'auth' ? 'mit Anmeldung' : (q._failopen || (!q.unlimited && q.limit == null)) ? 'nicht abrufbar' : q.unlimited ? 'im Tageslimit' : '';
+      if (ohneZahl) {
+        h += '<div style="display:flex;justify-content:space-between;font-size:var(--fs-md);color:var(--text);margin-bottom:12px;"><span>' + f.e + ' ' + escHtml(f.l) + '</span><span style="color:var(--muted);white-space:nowrap;">' + ohneZahl + '</span></div>';
       } else {
         var lim = (q.limit != null) ? q.limit : 0;
         var used = q.used || 0;
@@ -61700,7 +61707,7 @@ function initSettingsScreen() {
       var q = gsAboGetAIQuota();
       aqRow.style.display = '';
       if (q.unlimited) {
-        aqSub.textContent = (gsIsPaid() ? 'Pro aktiv · bis 2000/Tag' : '∞ Eigener Key');
+        aqSub.textContent = (gsIsPaid() ? 'Abo aktiv · bis ' + _gsPlanTageslimit() + '/Tag' : '∞ Eigener Key');
         aqSub.style.color = '#2e7d32';
       } else {
         var pct = q.limit > 0 ? Math.round((q.used / q.limit) * 100) : 0;

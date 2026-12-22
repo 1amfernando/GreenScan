@@ -24,6 +24,8 @@
 - `ß` → `ss` in 44 sichtbaren Wörtern; ältere Übersetzungen mit `ß` werden weiter gefunden. Regel: `docs/REDAKTION.md`.
 
 - Nachtrag: sechs weitere „unbegrenzt“-Stellen berichtigt; „Vollständiges Backup“ sehen jetzt alle (Datei ohne API-Key und Token, mit Testwerten geprüft).
+- „Mein Plan“: ohne Verbindung und für Gäste stand „0 von 0 übrig“, jetzt „nicht abrufbar“ bzw. „mit Anmeldung“; alte Plus-Abos lesen
+  ihr echtes Tageslimit 200 statt 2000 (`robust_check` „Mein Plan“, alt rot mit 3 Befunden).
 
 **Gemessen:** die zwei neuen Fälle alt rot (18 und 3 Befunde), neu grün, ohne Node über `osascript` gefahren; Sicht bei 375×812.
 
