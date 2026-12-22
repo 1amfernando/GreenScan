@@ -14,11 +14,17 @@ module.exports = [
       const r = await seite.evaluate(async (PNG) => {
         const echtFetch = window.fetch, echtKi = window.callVisionAI;
         const geholt = [], ki = [];
+        // 22.12.2026 (CI zu #413): die App wiederholt ihre im abgebrochenen Netz gescheiterten Wetter- und Orts-Anfragen
+        // auf Zeitgebern; eine davon fiel ins Fenster und machte aus 1 fetch zwei. Diese zwei Dienste zaehlen nicht, alles
+        // andere weiter. Der Stoerer kommt bei JEDER KI-Frage absichtlich (unten) — der Fall haengt nicht mehr am Zufall.
+        let stoerer = 0;
+        const APP_EIGEN = /^https:\/\/(api\.open-meteo\.com|nominatim\.openstreetmap\.org)\//;
         window.fetch = async function (u) {
+          if (APP_EIGEN.test(String(u))) { stoerer++; return { ok: false, status: 503, json: async () => ({}), text: async () => '' }; }
           geholt.push(String(u));
           return { ok: true, blob: async () => new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' }) };
         };
-        window.callVisionAI = async function (b64, mt) { ki.push({ n: String(b64 || '').length, mt: mt }); return 'JA'; };
+        window.callVisionAI = async function (b64, mt) { await window.fetch('https://api.open-meteo.com/v1/forecast?stoerer=1'); ki.push({ n: String(b64 || '').length, mt: mt }); return 'JA'; };
         const out = {};
         try {
           out.data = await _gsVerifySpeciesImage(PNG, 'Bärlauch', 'Allium ursinum');
@@ -37,8 +43,10 @@ module.exports = [
           out.fremd = await _gsVerifySpeciesImage('https://boese.example/x.png', 'Bärlauch', '');
           out.fremdFetch = geholt.length; out.fremdKi = ki.length;
         } finally { window.fetch = echtFetch; window.callVisionAI = echtKi; }
+        out.stoerer = stoerer;
         return out;
       }, PNG);
+      if (r.stoerer < 6) return { ok: false, warum: 'der Stoerer kam nur ' + r.stoerer + '× — der Fall stellt die fremde Anfrage nicht her' };
       if (r.data !== true) return { ok: false, warum: 'data:-Bild: Gegencheck liefert ' + JSON.stringify(r.data) + ' statt true' };
       if (r.dataFetch !== 0) return { ok: false, warum: 'data:-Bild wurde mit fetch geholt (' + r.dataFetch + '×) — unter der CSP scheitert das immer' };
       if (!r.dataKi.length || r.dataKi[0].mt !== 'image/png' || r.dataKi[0].n < 40) return { ok: false, warum: 'die KI bekam nicht das Bild aus der Adresse: ' + JSON.stringify(r.dataKi) };
