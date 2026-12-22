@@ -62,7 +62,25 @@ der Zusammenführung mit `main` (22.12.2026, `main` bei v33.117).
   `sicherheit_check scan senken onclick` 31/0, `schluss_e` 18/0 · `i18n_check` Exit 0 · `austausch_check` 49/0 (A3 war nach F12 rot:
   der offene Befund brett:2026-11-11-21ed ankert an `client.navigate(url);` — gelesen, gilt weiter, Anker auf `client.navigate(ziel);`
   nachgetragen).
-- **Nicht behoben, bewusst (vollständig, Stand nach N3):**
+- **K1–K3 (22.12.2026, zweite Gegenprüfung nach F12: drei kleine Lagen, je ein Commit mit Fall und Gegenprobe):** K1: ein Token im
+  Speicher, das keine Sitzung ist (keine drei Teile, oder `gs_sb_uid` fehlt) — „Heute“ ging nach rund 1,5 s auf und lag ab rund 3,7 s
+  unsichtbar unter dem Anmeldebildschirm (hier im Browser nachgestellt); der Eingang und sein Zeitgeber warten jetzt auch, solange
+  keine Sitzung steht (`_gsErinnerungWarten`: `_gsAnmeldungSteht()` oder nicht `_gsSitzungSteht()` — mit der Form-Regel aus
+  `gsSecurityInit`, weil `sbIsLoggedIn()` in den ersten 500 ms mit so einem Token noch „ja“ sagt). K2: in der schon offenen App liest
+  ein `hashchange`-Zuhörer genau `#heute` (derselbe Eingang wie beim Laden, die Adresse verliert den Anker; jeder andere Anker bleibt
+  unberührt), und der Zurück-Zuhörer nimmt diese Navigation nicht mehr als Zurück-Druck (Chromium meldet sie auch als `popstate`:
+  „Meine Pflanzen“ sprang auf die Startseite). K3: `/?screen=constructor`, `__proto__`, `toString` liessen die App leer —
+  `gsHandleShortcutUrl` schlägt über `_gsNachschlag` nach, der Parameter verschwindet wie bei jedem unbekannten Bildschirm.
+  `wiring_check` Richtung 7: L4b, L11, L12 neu (16 Fälle, 0 rot; sieben Gegenproben einzeln rot); L4 meldet jetzt wirklich an (Sitzung
+  im Speicher und Bild weg) und prüft davor „Bild weg, niemand angemeldet → nichts geht auf“; `robust_check` „Pruefstands-Sitzung“
+  kennt die zwei bewusst formlosen Token von L4b namentlich. **Gemessen nach K1–K3 (22.12.2026, lokal, nacheinander, Kopf `78ab41f`):**
+  `statik_check` 10/0 · `wiring_check` Exit 0 · `kalender_check` 67/0 · `sensor_check` 88/0 (beim Bau von F12 nicht gefahren, obwohl
+  `gsNotif.show` und `gsAnkerAnspringen` geändert waren — jetzt nachgeholt) · `offline_check` 49/0 · `robust_check` 39/0 ·
+  `sicherheit_check scan senken onclick schluss_e` 49/0 · `i18n_check` Exit 0 · `nutzersicht_check` 17/0 · `android_check` 10/0
+  (wegen der Zeile im Zurück-Zuhörer). Was die Gegenprüfung selbst als nicht gemessen nennt: sie hat keinen Playwright-Prüfstand
+  gefahren (die Zahlen zu F12 und N1–N3 oben sind die Angabe des Baus, von ihr gelesen und in Node nachgerechnet), die Lagen K1 und
+  K2 hatte sie aus dem Code hergeleitet; `naht_check` endete beim Bau mit Exit 2 (kein Postgres).
+- **Nicht behoben, bewusst (vollständig, Stand nach K3):**
   - der Spitzname steht als Ort — im Abschnitt „Standort“ und im Kartenkopf (dort so schon auf `main`; `kalender_check` verlangt
     „Fensterbank“ im Standort): eine Entscheidung über beide Stellen;
   - im Abschnitt „Standort“ zwei gleiche Knöpfe „✏️ Bearbeiten“ (im Abschnitt und im Fuss); „Eintrag“, „Tagebuch öffnen“ und
@@ -79,7 +97,10 @@ der Zusammenführung mit `main` (22.12.2026, `main` bei v33.117).
     Prüfstand fehlt); der Kartenkopf ist kein Tastaturziel (auch auf `main`); `_gsProfilOffen` und `_gsProfilAbschnitt` werden beim
     Abmelden nicht geleert;
   - aus F12, auf dem Brett: geplante lokale Meldungen überleben das Abmelden (brett:2026-12-22-927eeb38); sechs Arten aus der
-    Brücke `push_send_log → notifications` haben in der Glocke kein Ziel (brett:2026-12-22-7af3d84d).
+    Brücke `push_send_log → notifications` haben in der Glocke kein Ziel (brett:2026-12-22-7af3d84d);
+  - aus K2, gemessen: die Navigation auf `#heute` legt in der offenen App einen Verlaufs-Eintrag an — nach dem Schliessen von
+    „Heute“ bleibt ein Zurück-Druck ohne Wirkung (nicht beim Kaltstart). Aus K1, nur gelesen: scheitert kurz nach dem Start die
+    Token-Erneuerung, schliesst das Abmelden ein schon offenes „Heute“, und nach der Anmeldung öffnet nichts.
 
 **Gebaut:** `_gsProfilHtml(p, …)` in `gsNewPlantCard` (Abschnitte als `role="tablist"`/`tabpanel`, `gsProfilAbschnitt(btn, k)`).
 Pflege: Werte und ALLE aktiven Aufgaben mit `_gsTaskDays` → `getDueLabel`, ✓ über `gsQuickDone`, ⏰ über `gsSnoozeTask`, KI-Pflege,
@@ -100,7 +121,12 @@ gemessen (0 unter 4,5:1).
 **Nicht geprüft:** ein echtes Telefon; perf, sync, apk nur in der CI; `contrast_check`/`touch_check` öffnen keine
 Pflanzenkarte von selbst (die offene Karte ist nur von Hand gemessen). Zu F12: ein echter Klick auf eine Systemmeldung
 (`notificationclick` im Browser), Safari, iOS und Firefox; ob live der Tag gesendet wird (Beleg nur der Repo-Stand von
-`daily-push-checker` und `docs/_archiv/SW-CHANGELOG.md`, Eintrag v26.93); ob für den neuen Satz Übersetzungen vorliegen.
+`daily-push-checker` und `docs/_archiv/SW-CHANGELOG.md`, Eintrag v26.93); ob für den neuen Satz und die zwei Foto-Sätze
+Übersetzungen vorliegen. Zu K1–K3: `client.navigate` des Workers selbst (L11 setzt `location.hash` — dieselbe Art Navigation,
+aber nicht der Worker; ob er einen Verlaufs-Eintrag anlegt oder ersetzt); eine echte Anmeldung nach dem Warten (L4 und L4b
+schreiben die Sitzung in den Speicher und blenden das Bild weg); eine Neuregistrierung während des Wartens (Erststart-Tour und
+„Heute“ können übereinander liegen, `_gsErinnerungBesetzt` kennt die Tour nicht — nur gelesen); die Laufzeit von `wiring_check`
+in der CI (Richtung 7 lädt die Seite rund 20-mal; lokal rund 70 s für den ganzen Prüfstand); `naht_check` (kein Postgres hier).
 
 ### 2026-12-22 Heute - v33.121: die Aufgabenliste verlässt den Reiter Wohnung und steht unter „Heute“
 
