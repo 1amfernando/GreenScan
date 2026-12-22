@@ -555,9 +555,14 @@
  },
  "hinweis": "Wer eine Tabelle mit einer Nutzer-Spalte anlegt oder einen Bucket, zieht diese Momentaufnahme nach (dieselben zwei Abfragen, nur lesend) und traegt das Datum ein — loeschung_check nennt das Datum in jedem Bericht.",
  "buckets_alle": {
-  "stand": "2026-11-10",
-  "wie": "storage.buckets (id, public) und pg_policies auf storage.objects, NUR LESEND; uid_ordner = eine Policy verlangt (storage.foldername(name))[1] = auth.uid(). Die Objekt-Zaehlung je Bucket (buckets, oben) ist vom 10.09.2026.",
+  "stand": "2026-12-22",
+  "wie": "Am 22.12.2026 kam nur art-fotos dazu (ohne Policy), die uebrigen Zeilen sind vom 10.11.2026. storage.buckets (id, public) und pg_policies auf storage.objects, NUR LESEND; uid_ordner = eine Policy verlangt (storage.foldername(name))[1] = auth.uid(). Die Objekt-Zaehlung je Bucket (buckets, oben) ist vom 10.09.2026.",
   "liste": [
+   {
+    "bucket": "art-fotos",
+    "public": true,
+    "uid_ordner": false
+   },
    {
     "bucket": "avatars",
     "public": true,

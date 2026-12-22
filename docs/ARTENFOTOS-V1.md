@@ -56,4 +56,6 @@ verlangt CC BY. Nebenwirkung, gewollt: wo es ein Artenfoto gibt, geht für das B
 - **1'737 Artnamen mit Foto** = rund 2'700 der 4'552 Einträge; 151 der Arten tragen Giftstufe 3 bis 5. 170 MB, im Mittel 100 KB.
 - Kein Foto: 554 Namen, die GBIF nicht kennt; 85 Namen, die heute eine andere Art meinen können (`NAME_NEIN`, Regel „lesarten“); Arten ohne freies Foto
   oder ohne eines, das die Stufen besteht. Schwach vertreten sind Kulturpflanzen: iNaturalist sammelt Wildes.
-- **Der Bucket ist NICHT angelegt, nichts ist hochgeladen** (`supabase/migrations/20261222_artfotos_bucket.sql`). Bis dahin zeigt die App Wikipedia.
+- **Der Bucket ist seit dem 22.12.2026 angelegt, alle 1'737 Fotos liegen darin** (172'932'592 Bytes; Fernandos Ja vom selben Tag). `bestand`: 1'737 von 1'737
+  byte-genau. Geladen wurde über eine Schreibfreigabe für genau diese Dateinamen (ein fremder Name: 403); sie, ihre Funktionen und ihre Tabelle sind wieder
+  entfernt, nachgemessen: 38 Policies wie vorher, 178 übrige Dateien wie vorher. Schreiben kann nur noch der Betreiber (Dashboard oder Service-Schlüssel).
