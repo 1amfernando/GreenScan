@@ -44046,7 +44046,8 @@ async function savePlant(){
 //   T1 er vom heutigen Kalendertag in Ortszeit ist (der Satz sagt selbst „von heute“ und nennt die Uhrzeit),
 //   T2 er bei einem Geraet MIT Meldeintervall hoechstens GS_STIMME_STILL_INTERVALLE Intervalle alt ist (die Grenze
 //      der Stale-Regel) — gemessen an der Zeit des WERTS, nicht an last_seen_at,
-//   T3 das Geraet weder verloren (lost) noch pausiert ist und die Zeit des Werts lesbar und nicht nach heute ist,
+//   T3 das Geraet weder verloren (lost) noch pausiert ist und die Zeit des Werts lesbar ist und nicht nach JETZT liegt
+//      (_gsStimmeBisJetzt: hoechstens GS_STIMME_ZUKUNFT_MS voraus — auch „spaeter am selben Tag“ ist eine falsche Uhr),
 //   T4 (nur Rolle Wasser) nach der Messung kein Giessen im Pflegeverlauf steht — das ueberholt „unter der
 //      Untergrenze“, „wartet (unter)“ und „nicht ueber der Obergrenze“, nie „nicht unter der Untergrenze“ und nie
 //      „ueber der Obergrenze“. Das Giessen kommt aus p.diary (action 'water'), NIE aus tasks.water.lastDone.
@@ -44077,16 +44078,31 @@ var GS_STIMME_ZEILEN_MAX = 3;              // Zeilen „im Rahmen“ / „ohne R
 var GS_STIMME_ABGLEICH_BREMSE = 'gerade erst abgeglichen';   // so meldet gsGeraeteCloudAbgleich seine Fuenf-Minuten-Bremse (fremde Zone, nur gelesen; stimme_browser_check D17 haelt den Wortlaut gegen den echten Abgleich)
 var GS_STIMME_NACHSEHEN_MS = 4000;         // nach einem gebremsten Abruf EINMAL nachsehen, ob ein anderer Abgleich die Werte inzwischen gebracht hat
 var GS_STIMME_TAG_WERTE_MIN = 3;           // so viele Lichtwerte braucht ein Urteil ueber den TAG mindestens (ein Wert um 06:00 bei 6 h Meldeabstand ist keiner)
+var GS_STIMME_ZUKUNFT_MS = 5 * 60 * 1000;  // so weit darf eine Zeit VOR der Uhr des Telefons liegen und gilt noch als „bis jetzt“ — dieselbe Toleranz, mit der device-ingest die Zukunft deckelt (UHR_ZUKUNFT_MS); weiter voraus = falsche Uhr
 
 function _gsStimmeRolleVon(k) {
   if (k && typeof k.rolle === 'string') return k.rolle;
   var e = _gsNachschlag(GS_STIMME_GROESSEN, k && k.key, null);
   return (e && typeof e.rolle === 'string') ? e.rolle : null;
 }
-// Zeitstufe eines Zeitstempels: heute · gestern · frueher · zukunft (falsche Uhr) · ohne (nicht lesbar)
+// Der EINE Leser fuer die Zeit eines Messwerts: Millisekunden, oder NaN (nicht lesbar). Die Stimme vergleicht und ordnet
+// Zeiten NUR ueber ihn, nie als Zeichenketten: „…T10:00:00.000Z“ steht als Text VOR „…T11:30:00+02:00“ und ist doch
+// die spaetere Zeit. Kein Text, ein leerer Text, null oder true sind keine Zeit (new Date(null) waere der 1.1.1970).
+function _gsStimmeMs(ts) {
+  if (typeof ts === 'number') return isFinite(ts) ? ts : NaN;
+  if (typeof ts !== 'string' || ts.trim() === '') return NaN;
+  var t = new Date(ts).getTime();
+  return isFinite(t) ? t : NaN;
+}
+// „Bis jetzt“ — die EINE Grenze fuer alles, was die Stimme als schon geschehen nimmt (Urteil, Tageshoch, Deckung, Giessen):
+// die Zeit ist lesbar und liegt hoechstens GS_STIMME_ZUKUNFT_MS nach der Uhr des Telefons.
+function _gsStimmeBisJetzt(t, jetzt) { return isFinite(t) && t <= (jetzt == null ? Date.now() : jetzt) + GS_STIMME_ZUKUNFT_MS; }
+// Zeitstufe eines Zeitstempels: heute · gestern · frueher · zukunft (falsche Uhr: ein spaeterer Tag ODER spaeter am selben
+// Tag als „bis jetzt“) · ohne (nicht lesbar)
 function _gsStimmeZeitstufe(ts) {
-  var t = new Date(ts); if (isNaN(t.getTime())) return 'ohne';
-  var tag = _gsKalTag(t), heute = gsHeuteTag();
+  var ms = _gsStimmeMs(ts); if (!isFinite(ms)) return 'ohne';
+  if (!_gsStimmeBisJetzt(ms)) return 'zukunft';
+  var tag = _gsKalTag(new Date(ms)), heute = gsHeuteTag();
   if (tag === heute) return 'heute';
   if (tag > heute) return 'zukunft';
   var h = new Date(); var g = _gsKalTag(new Date(h.getFullYear(), h.getMonth(), h.getDate() - 1));
@@ -44111,7 +44127,7 @@ function _gsStimmeZeit(g, ts) {
   if (stufe === 'ohne' || stufe === 'zukunft') return 'uhr';
   if (g && g.status === 'lost') return 'verloren';
   if (g && g.status === 'paused') return 'pausiert';
-  var iv = _gsStimmeIntervall(g), alt = Date.now() - new Date(ts).getTime();
+  var iv = _gsStimmeIntervall(g), alt = Date.now() - _gsStimmeMs(ts);
   if (iv && alt > GS_STIMME_STILL_INTERVALLE * iv * 1000) {
     // Der WERT entscheidet, nicht last_seen_at: ein frischer Wert ist frisch, auch wenn der Geraete-Stempel alt ist.
     var gs = g.last_seen_at ? Date.now() - new Date(g.last_seen_at).getTime() : NaN;
@@ -44119,19 +44135,26 @@ function _gsStimmeZeit(g, ts) {
   }
   return stufe === 'heute' ? 'heute' : 'datiert';
 }
-// EIN Lesen je Geraet: je Messgroesse der letzte plausible Wert (dieselbe Auswahl wie gsRegelnPruefen: quality 2, der letzte
-// nach ts), der letzte ueberhaupt, und das Hoch der letzten 24 Stunden samt Deckung. Ohne Prototyp: der Schluessel ist fremd.
+// EIN Lesen je Geraet: je Messgroesse der letzte plausible Wert (quality 2, der letzte nach der ZEIT), der letzte ueberhaupt,
+// und das Hoch der letzten 24 Stunden samt Deckung. Ohne Prototyp: der Schluessel ist fremd.
+// Die Reihenfolge ist die der Zeit in Millisekunden (_gsStimmeMs), nicht die des Textes: gsMesswerte und gsRegelnPruefen
+// ordnen Zeichenketten, und bei gemischter Schreibweise („…Z“ neben „…+02:00“, nur ueber Backup oder Fremddaten) ist der
+// nach Text letzte Wert nicht der spaeteste. Liest die Regelpruefung deshalb einen anderen Wert als die Stimme, gilt die
+// Regel fuer Widersprueche (art „unklar“). Ein Wert, dessen Zeit NICHT lesbar ist, steht hinten: er koennte der neueste
+// sein, also traegt die Reihe kein Urteil, solange er da ist (die sichere Richtung).
 function _gsStimmeWerte(g) {
   var out = Object.create(null), jetzt = Date.now(), iv = _gsStimmeIntervall(g);
-  gsMesswerte(g.id).forEach(function (m) {
+  var reihe = gsMesswerte(g.id).map(function (m, i) { return { m: m, t: m ? _gsStimmeMs(m.ts) : NaN, i: i }; });
+  reihe.sort(function (a, b) { var x = isFinite(a.t) ? a.t : Infinity, y = isFinite(b.t) ? b.t : Infinity; return x < y ? -1 : x > y ? 1 : a.i - b.i; });
+  reihe.forEach(function (e) {
+    var m = e.m, t = e.t;
     if (!m || m.metric == null) return;
     var mk = String(m.metric);
     var o = out[mk] || (out[mk] = { plausibel: null, letzter: null, hoch: null, n24: 0, luecke: false, _vor: null });
     o.letzter = m;
     if (m.quality !== 2) return;
     o.plausibel = m;
-    var t = new Date(m.ts).getTime();
-    if (typeof m.wert === 'number' && isFinite(m.wert) && isFinite(t) && jetzt - t <= GS_STIMME_TAG_MS && t <= jetzt) {
+    if (typeof m.wert === 'number' && isFinite(m.wert) && jetzt - t <= GS_STIMME_TAG_MS && _gsStimmeBisJetzt(t, jetzt)) {
       if (o._vor == null) { if (!iv || t - (jetzt - GS_STIMME_TAG_MS) > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true; }
       else if (!iv || t - o._vor > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true;
       o._vor = t; o.n24++;
@@ -44153,7 +44176,8 @@ function _gsStimmeWerte(g) {
 function _gsStimmeGegossen(p) {
   var t = 0, jetzt = Date.now();
   // Ein Eintrag mit Zeit in der ZUKUNFT (falsche Uhr, zweites Geraet) zaehlt nicht — und er verdeckt kein echtes Giessen davor.
-  (Array.isArray(p && p.diary) ? p.diary : []).forEach(function (e) { if (e && e.action === 'water') { var x = window._gsEintragZeit(e); if (x <= jetzt && x > t) t = x; } });
+  // „Zukunft“ ist dieselbe Grenze wie bei einem Messwert (_gsStimmeBisJetzt).
+  (Array.isArray(p && p.diary) ? p.diary : []).forEach(function (e) { if (e && e.action === 'water') { var x = window._gsEintragZeit(e); if (_gsStimmeBisJetzt(x, jetzt) && x > t) t = x; } });
   return t || null;
 }
 // Lesbar: der Wert IST eine endliche Zahl, und die Grenze ist eine endliche Zahl oder ein nicht-leerer Zahl-Text („20“).
@@ -44190,12 +44214,12 @@ function gsPflanzenStimmeBefunde(p, opts) {
       else if (z.zustand === 'erfuellt' && !aussen) b.art = 'innen';
       else if (z.zustand === 'nicht_pruefbar' && aussen && b.warte) b.art = 'wartet';
       else b.art = 'unklar';                           // Regelpruefung und gelesener Wert passen nicht zusammen: nichts behaupten
-      var tw = new Date(lp.ts).getTime();
+      var tw = _gsStimmeMs(lp.ts);
       // T4 · Giessen NACH der Messung ueberholt, was ein Giessen aendert.
       if (b.rolle === 'wasser' && gegossen && gegossen > tw && ((b.op === 'below' && (b.art === 'aussen' || b.art === 'wartet')) || (b.op === 'above' && b.art === 'innen'))) b.gegossen = gegossen;
       // Obergrenze nach dem Giessen: gegossen VOR dem letzten Wert, und seither lag jeder plausible Wert darueber.
       if (b.rolle === 'wasser' && b.op === 'above' && b.art === 'aussen' && gegossen && gegossen <= tw) {
-        var seither = gsMesswerte(g.id, z.metric).filter(function (m) { return m && m.quality === 2 && new Date(m.ts).getTime() >= gegossen; });
+        var seither = gsMesswerte(g.id, z.metric).filter(function (m) { return m && m.quality === 2 && _gsStimmeMs(m.ts) >= gegossen; });
         if (seither.length && seither.every(function (m) { return typeof m.wert === 'number' && m.wert > sw; })) b.nachGiessen = gegossen;
       }
       befunde.push(b);

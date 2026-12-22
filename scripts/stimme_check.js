@@ -71,6 +71,7 @@ const R = (o) => Object.assign({ id: 'r' + (++rNr), geraet_id: 'g1', op: 'below'
 const M = (metric, wert, minVor, gid, q) => ({ geraet_id: gid || 'g1', metric, wert, ts: vor(minVor), quality: q == null ? 2 : q });
 const P = (o) => Object.assign({ id: 'p1', name: 'Monstera', diary: [], tasks: { water: { active: true, intervalDays: 7, lastDone: vor(3 * 1440) } } }, o || {});
 const TAG = 1440, reihe = (n, ab, f, metric) => Array.from({ length: n }, (_, i) => M(metric, f(i), i * ab));
+const WELT_BAU = new Map();
 function welt(proto, p, geraete, regeln, werte) {
   const W = { plants: [p] }, katalog = Z.KATALOG;
   // Der Uebersetzer zeichnet auf, was die echte _gsSatz hineinbekommt (Teil 2 und 3); er uebersetzt nichts.
@@ -86,7 +87,10 @@ function welt(proto, p, geraete, regeln, werte) {
   };
   const J = Z.JETZT;
   class Uhr extends Date { constructor(...a) { if (a.length) super(...a); else super(J); } static now() { return J; } }
-  new Function(...Object.keys(env), 'Date', 'W', echt + '\n' + proto + '\nW.antwort = gsPflanzenStimmeAntwort; W.befunde = gsPflanzenStimmeBefunde; W.pruefen = gsRegelnPruefen; W.tage = _gsTaskDays;')(...Object.values(env), Uhr, W);
+  // Uebersetzt wird je Fassung EINMAL (die Zufallswelten rufen das tausendfach); die Funktionen entstehen je Welt neu.
+  let bau = WELT_BAU.get(proto);
+  if (!bau) { bau = new Function(...Object.keys(env), 'Date', 'W', echt + '\n' + proto + '\nW.antwort = gsPflanzenStimmeAntwort; W.befunde = gsPflanzenStimmeBefunde; W.pruefen = gsRegelnPruefen; W.tage = _gsTaskDays;'); WELT_BAU.set(proto, bau); }
+  bau(...Object.values(env), Uhr, W);
   return W;
 }
 function weltFall(proto, zeit, bau) {
@@ -97,8 +101,73 @@ function weltFall(proto, zeit, bau) {
   return o;
 }
 
+// ── Zufallswelten mit FESTEM Startwert (kein Math.random): dieselbe Folge in jedem Lauf und fuer jede Mutation ──
+// Eine Welt: ein bis drei Geraete (Hand, Sensor, gekoppelt; aktiv, verloren, pausiert; Meldeabstand 15 Min bis 24 h oder
+// keiner), je Geraet ein bis zwei Messgroessen mit null bis zwei Regeln (auch kaputte Grenzen) und null bis sieben Werten —
+// Zeiten von fuenf Tagen zurueck bis zwei Tage voraus, auch „spaeter am selben Tag“, auch unlesbar, auch in
+// Offset-Schreibweise („…+02:00“ neben „…Z“) —, dazu ab und zu eine lueckenlose Tagesreihe, Pflege-Eintraege und sieben
+// Uhrzeiten (kurz nach Mitternacht, Mittag, kurz vor Mitternacht, beide Zeitumstellungen).
+function zufall(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const Z_JETZTE = ['2026-12-22T00:03:00+01:00', '2026-12-22T12:00:00+01:00', '2026-12-22T23:58:00+01:00', '2026-03-29T03:30:00+02:00', '2026-10-25T02:30:00+01:00', '2026-06-21T01:10:00+02:00', '2026-12-22T06:30:00+01:00'].map((s) => new Date(s).getTime());
+const Z_MIN = [0, 1, 4, 20, 44, 46, 90, 200, 359, 361, 600, 1000, 1439, 1441, 2000, 5000, -1, -4, -6, -30, -360, -600, -3000];
+const Z_GRENZE = [20, 500, 60, 13.2, '20', ' ', '', [20], true, null, undefined, NaN, Infinity, '1e3', ' 20 ', {}, '0', 0];
+const Z_WERT = [0, 5, 10, 19.96, 20, 20.04, 55, 90, 400, 500, 600, 13.2, 13.4, NaN, '10', null, 9000];
+const mitOffset = (ms, offMin) => { const a = Math.abs(offMin); return new Date(ms + offMin * 60000).toISOString().slice(0, 19) + (offMin < 0 ? '-' : '+') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0'); };
+function zufallsWelt(rnd, J) {
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const zeit = (ms) => { const r = rnd(); return r < 0.03 ? pick(['kaputt', null, '']) : r < 0.15 ? mitOffset(ms, pick([120, 60, -300, 330])) : new Date(ms).toISOString(); };
+  const ng = rnd() < 0.1 ? 3 : 1 + Math.floor(rnd() * 2), ger = [], reg = [], wer = [];
+  for (let j = 0; j < ng; j++) {
+    const sensor = rnd() < 0.65, g = { id: 'g' + j, kind: sensor ? 'gs_sensor' : 'manual', name: 'G' + j, plant_id: 'p1', status: pick(['active', 'active', 'active', 'active', 'lost', 'paused']), capabilities: { metrics: [], interval_s: sensor ? pick([900, 900, null, 3600, 21600, 28800, 86400]) : null } };
+    if (rnd() < 0.8) g.last_seen_at = new Date(J - pick(Z_MIN) * 60000).toISOString();
+    if (sensor && rnd() < 0.5) { g.cloud_id = 'c' + j; if (rnd() < 0.9) g.cloud = { abgeglichen_am: new Date(J - pick(Z_MIN) * 60000).toISOString() }; }
+    ger.push(g);
+    pick([['soil_moisture'], ['light'], ['soil_moisture', 'light'], ['air_temp', 'soil_moisture'], ['light', 'battery'], ['light'], ['soil_moisture']]).forEach((m) => {
+      if (rnd() < 0.85) reg.push({ id: 'r' + reg.length, geraet_id: g.id, metric: m, op: pick(['below', 'below', 'above']), threshold: rnd() < 0.8 ? pick([20, 500, 60, 13.2]) : pick(Z_GRENZE), for_minutes: pick([0, 0, 0, 60]), enabled: true, action: pick(['notify', 'task:water']) });
+      if (rnd() < 0.3) reg.push({ id: 'r' + reg.length, geraet_id: g.id, metric: m, op: 'above', threshold: pick([80, 5000]), for_minutes: 0, enabled: true, action: 'notify' });
+      const iv = g.capabilities.interval_s;
+      if (iv && iv <= 3600 && rnd() < 0.2) {   // eine lueckenlose Tagesreihe: dunkel, oder mit einem hellen Stueck
+        const hell = rnd() < 0.4, n = Math.floor(24 * 3600 / iv);
+        for (let x = 0; x <= n; x++) wer.push({ geraet_id: g.id, metric: m, wert: (hell && x > n / 3 && x < n / 2) ? 9000 : 5, ts: new Date(J - x * iv * 1000).toISOString(), quality: 2 });
+      }
+      const nw = Math.floor(rnd() * 7);
+      for (let x = 0; x < nw; x++) wer.push({ geraet_id: g.id, metric: m, wert: rnd() < 0.9 ? pick([0, 5, 10, 19.96, 20, 20.04, 55, 90, 400, 600]) : pick(Z_WERT), ts: zeit(J - pick(Z_MIN) * 60000 - Math.floor(rnd() * 3) * 60000), quality: pick([2, 2, 2, 2, 2, 1]) });
+    });
+  }
+  const diary = [], nd = Math.floor(rnd() * 3);
+  for (let x = 0; x < nd; x++) { const ms = J - pick(Z_MIN) * 60000; diary.push({ action: pick(['water', 'water', 'fertilize']), ts: pick([ms, new Date(ms).toISOString()]) }); }
+  const p = { id: 'p1', name: 'X', diary, tasks: { water: { active: true, intervalDays: 7, lastDone: new Date(J - pick([1, 6, 7, 8]) * 86400000).toISOString() }, fertilize: { active: rnd() < 0.5, intervalDays: 14, lastDone: new Date(J - pick([1, 13, 14, 20]) * 86400000).toISOString() } } };
+  return [p, ger, reg, wer];
+}
+// UNABHAENGIG von der Stimme gerechnet (eigene Zeilen, keine Funktion der App): welche Messreihen (Geraet, Messgroesse)
+// haben einen Wert, der ein Urteil tragen DARF? Der zeitlich letzte plausible Wert ist von heute, seine Zeit liegt nicht
+// nach jetzt (Toleranz 5 Minuten), er ist eine Zahl, das Geraet ist weder verloren noch pausiert noch laenger als drei
+// Meldeabstaende still, und an der Reihe haengt eine Regel mit lesbarer Grenze. Eine unlesbare Zeit koennte die neueste sein.
+const Z_TOLERANZ = 5 * 60 * 1000;
+const zMs = (ts) => (typeof ts === 'number' ? (isFinite(ts) ? ts : NaN) : (typeof ts === 'string' && ts.trim() !== '') ? new Date(ts).getTime() : NaN);
+const zTag = (ms) => { const d = new Date(ms); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
+const zGrenzeOk = (s) => (typeof s === 'number' ? isFinite(s) : (typeof s === 'string' && s.trim() !== '' && isFinite(Number(s))));
+function zFaehig(J, ger, reg, wer) {
+  const out = [];
+  ger.forEach((g) => {
+    const je = {}; wer.forEach((x) => { if (x && x.geraet_id === g.id && x.quality === 2 && x.metric != null) (je[x.metric] = je[x.metric] || []).push(x); });
+    Object.keys(je).forEach((m) => {
+      const l = je[m]; if (l.some((x) => !isFinite(zMs(x.ts)))) return;
+      const t = Math.max(...l.map((x) => zMs(x.ts))), iv = g.capabilities && g.capabilities.interval_s;
+      if (zTag(t) !== zTag(J) || t > J + Z_TOLERANZ) return;
+      if (!l.some((x) => zMs(x.ts) === t && typeof x.wert === 'number' && isFinite(x.wert))) return;
+      if (g.status === 'lost' || g.status === 'paused' || (iv > 0 && J - t > 3 * iv * 1000)) return;
+      if (reg.some((r) => r.geraet_id === g.id && r.metric === m && r.enabled !== false && (r.op === 'below' || r.op === 'above') && zGrenzeOk(r.threshold))) out.push({ g: g.id, m: m, t: t });
+    });
+  });
+  return out;
+}
+// Was ein URTEIL ist (Schutzziel 1): jeder Satz, der sagt, wo ein Wert VON HEUTE zur Regel steht.
+const Z_URTEIL = /Nach deiner Regel|lieg(t|en) im Rahmen|Im Rahmen deiner Regeln lieg|Von heute lieg|von heute lieg|In den letzten 24 Stunden lag jeder|Giessen steht heute|Der letzte Lichtwert liegt unter|Über deiner Obergrenze liegt der/;
+const Z_ROLLE = { wasser: 'soil_moisture', licht: 'light' };
+
 // ── Teil 1 · alle Faelle gegen EINE Fassung der Stimme (die echte, oder eine Mutation davon) ─────────────────
-function lauf(proto, zeig) {
+function lauf(proto, zeig, nz) {
   const rotL = [], alle = []; let n = 0;
   function fall(name, zeit, bau, protoFall) {
     let o;
@@ -148,6 +217,32 @@ function lauf(proto, zeig) {
   p('A8 Zeit in der Zukunft: nie ein Urteil', f.wie.kern === 'alt' && hat(f.wie, 'nicht stimmen kann'));
   f = fall('A8b', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 10, ts: 'kaputt', quality: 2 }]]);
   p('A8b Zeit unlesbar: nie ein Urteil, „Zeitpunkt unbekannt“', f.wie.kern === 'alt' && f.wasser.kern === 'alt' && hat(f.wie, 'Zeitpunkt unbekannt'));
+  // R2 · „spaeter am selben Tag“ ist dieselbe falsche Uhr wie ein spaeterer Kalendertag: EINE Grenze (_gsStimmeBisJetzt)
+  f = fall('A8c', MITTAG, () => [P(), [S({ last_seen_at: vor(600) })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, -360)]]);
+  p('A8c Zeit SPAETER AM SELBEN TAG (der Wert traegt heute 18:00, gefragt um 12:00 — Backup, zurueckgestellte Uhr): kein Urteil; die Zeile ist datiert, und der Satz sagt, dass die Zeit nicht stimmen kann', f.wie.kern === 'alt' && f.wasser.kern === 'alt' && !Z_URTEIL.test(f.wie.t + f.wasser.t) && hat(f.wie, 'nicht stimmen kann (am 22.12.2026 um 18:00)') && !hat(f.wie, 'heute 18:00') && hat(f.wasser, 'ich habe keinen aktuellen Feuchtewert') && hat(f.wasser, 'Bodenfeuchte: 10 %'));
+  f = fall('A8d', new Date('2026-12-22T00:03:00+01:00').getTime(), () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 55, ts: new Date('2026-12-22T23:59:00+01:00').toISOString(), quality: 2 }]]);
+  p('A8d gefragt um 00:03, der Wert traegt 23:59 DESSELBEN Kalendertags: kein „liegen im Rahmen“, kein „Nach deiner Regel“', f.wie.kern === 'alt' && f.wasser.kern === 'alt' && !Z_URTEIL.test(f.wie.t + f.wasser.t) && hat(f.wie, 'nicht stimmen kann'));
+  {
+    const voraus = (ms) => () => [P(), [S()], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 55, ts: new Date(MITTAG + ms).toISOString(), quality: 2 }]];
+    const f3 = fall('A8e/3', MITTAG, voraus(3 * 60000)), f5 = fall('A8e/5', MITTAG, voraus(5 * 60000)), f5b = fall('A8e/5+', MITTAG, voraus(5 * 60000 + 1)), f6h = fall('A8e/6h', MITTAG, voraus(6 * 3600000));
+    p('A8e die Uhr des Sensors geht 3 Min vor (die Toleranz von device-ingest): der Wert traegt sein Urteil — genau 5 Min voraus ebenso, 5 Min und 1 ms nicht mehr, sechs Stunden nicht', f3.wie.kern === 'gut' && f5.wie.kern === 'gut' && f5b.wie.kern === 'alt' && f6h.wie.kern === 'alt');
+  }
+  f = fall('A8f', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 10, ts: null, quality: 2 }]]);
+  p('A8f Zeit null (kaputte Daten): „Zeitpunkt unbekannt“ und kein Urteil — nie „1.1.1970“', f.wie.kern === 'alt' && f.wasser.kern === 'alt' && hat(f.wie, 'Zeitpunkt unbekannt') && !/1970/.test(f.wie.t + f.wasser.t));
+  f = fall('A8g', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 30), { geraet_id: 'g1', metric: 'soil_moisture', wert: 10, ts: '', quality: 2 }]]);
+  p('A8g ein Wert OHNE lesbare Zeit (leerer Text) neben einem Wert von heute: er koennte der neueste sein — kein Urteil aus dem anderen („Zeitpunkt unbekannt“)', f.wie.kern === 'alt' && f.wasser.kern === 'alt' && !Z_URTEIL.test(f.wie.t + f.wasser.t) && hat(f.wie, 'Zeitpunkt unbekannt'));
+  alle.pop();   // die Regelpruefung (fremde Zone) ordnet nach Text und liest hier den ANDEREN Wert — das gehoert nicht in den Querschnitt E4
+  {
+    // R4 · gemischte Zeit-Schreibweise (nur ueber Backup oder Fremddaten): „…+02:00“ steht als TEXT nach „…Z“ und ist doch die FRUEHERE Zeit.
+    const z = (ts, wert) => ({ geraet_id: 'g1', metric: 'soil_moisture', wert, ts, quality: 2 });
+    f = fall('A19', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [z('2026-12-22T10:00:00.000Z', 55), z('2026-12-22T11:30:00+02:00', 10)]]);
+    p('A19 zwei Schreibweisen der Zeit („…10:00:00.000Z“ = 11:00 hier, „…11:30:00+02:00“ = 10:30 hier): die Stimme liest den ZEITLICH letzten Wert (55 %, heute 11:00), nicht den nach Text letzten (10 %) — kein „Nach deiner Regel ja“ aus dem aelteren Wert; weil die Regelpruefung den anderen las, heisst es „lässt sich daran nicht prüfen“', f.wasser.kern === 'unklar' && !Z_URTEIL.test(f.wasser.t + f.wie.t) && hat(f.wasser, 'Bodenfeuchte: 55 %') && hat(f.wasser, 'heute 11:00') && !hat(f.wasser, '10 %'));
+    alle.pop();   // wie A8g: die Regelpruefung las den nach Text letzten Wert
+    f = fall('A19b', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [z('2026-12-22T10:00:00.000Z', 15), z('2026-12-22T11:30:00+02:00', 10)]]);
+    p('A19b dieselbe Lage, beide Werte unter der Grenze: das Urteil steht am ZEITLICH letzten Wert (15 %, heute 11:00)', f.wasser.kern === 'ja' && hat(f.wasser, 'Bodenfeuchte: 15 %') && hat(f.wasser, 'heute 11:00') && !hat(f.wasser, '10 %'));
+    f = fall('C6c', MITTAG, () => [P({ diary: [{ action: 'water', ts: '2026-12-22T09:45:00.000Z' }] }), [G()], [R({ metric: 'soil_moisture', op: 'above', threshold: 80 })], [z('2026-12-22T10:00:00.000Z', 90), z('2026-12-22T11:30:00+02:00', 95)]]);
+    p('C6c dieselben zwei Schreibweisen an der Obergrenze, gegossen um 10:45 (hier) ZWISCHEN den beiden Werten: der Wert NACH dem Giessen (90 %, heute 11:00) ist der letzte, und „Seit dem Giessen lag jeder Messwert darüber“ steht da', f.wasser.kern === 'nein_nass' && hat(f.wasser, 'Bodenfeuchte: 90 %') && hat(f.wasser, 'Seit dem Giessen lag jeder Messwert darüber (gegossen: heute 10:45)'));
+  }
   f = fall('A9', MITTAG, () => [P({ diary: [{ ts: vor(180), action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', threshold: 12 })], [M('soil_moisture', 11, 225)]]);
   p('A9 trocken gemessen, DANACH gegossen: kein „ja“, sondern „von vor dem Giessen“', f.wasser.kern === 'gegossen' && !hat(f.wasser, 'Nach deiner Regel ja') && hat(f.wasser, 'gegossen: heute 09:00') && f.wie.kern !== 'aussen' && hat(f.wie, 'Ein Feuchtewert ist von vor dem Giessen (gegossen: heute 09:00)'));
   f = fall('A9b', MITTAG, () => [P({ diary: [], tasks: { water: { active: true, intervalDays: 7, lastDone: vor(180) } } }), [G()], [R({ metric: 'soil_moisture', threshold: 12 })], [M('soil_moisture', 11, 225)]]);
@@ -164,6 +259,8 @@ function lauf(proto, zeig) {
   p('A9g die Regel WARTET noch (unter der Grenze, 120 Min verlangt), danach gegossen: nicht „Deine Regel wartet noch ab“, sondern „von vor dem Giessen“', f.wasser.kern === 'gegossen' && !hat(f.wasser, 'wartet noch ab') && hat(f.wasser, 'gegossen: heute 11:30') && f.wie.kern !== 'wartet' && !hat(f.wie, 'wartet noch ab') && hat(f.wie, 'Ein Feuchtewert ist von vor dem Giessen'));
   f = fall('A9h', MITTAG, () => [P({ diary: [{ ts: vor(30), action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', op: 'above', threshold: 80 })], [M('soil_moisture', 50, 60)]]);
   p('A9h nur Obergrenze, VOR dem Giessen nicht darueber gemessen: kein „liegen im Rahmen“ und kein „nicht über deiner Obergrenze“ als Urteil — der Wert ist von vor dem Giessen', f.wie.kern !== 'gut' && !hat(f.wie, 'liegen im Rahmen') && !hat(f.wie, 'Im Rahmen deiner Regeln') && hat(f.wie, 'Ein Feuchtewert ist von vor dem Giessen (gegossen: heute 11:30)') && f.wasser.kern === 'gegossen' && !hat(f.wasser, 'Über deiner Obergrenze liegt der Feuchtewert von heute nicht'));
+  f = fall('A9i', MITTAG, () => [P({ diary: [{ ts: vor(-3), action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', threshold: 12 })], [M('soil_moisture', 11, 30)]]);
+  p('A9i Giess-Eintrag 3 Min voraus (dieselbe Toleranz wie bei einem Messwert, EINE Grenze): er zaehlt — „von vor dem Giessen“, kein „Nach deiner Regel ja“', f.wasser.kern === 'gegossen' && !hat(f.wasser, 'Nach deiner Regel ja'));
   f = fall('A10', MITTAG, () => [P({ diary: [{ ts: vor(10), action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 60)]]);
   p('A10 feucht genug gemessen, danach gegossen: bleibt „nicht“ (Giessen macht nicht trockener)', f.wasser.kern === 'nein');
   f = fall('A11', MITTAG, () => [P({ tasks: { water: { active: true, intervalDays: 2, lastDone: vor(4 * TAG) } } }), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, TAG + 60)]]);
@@ -302,6 +399,10 @@ function lauf(proto, zeig) {
   p('C11 der helle Wert ist 30 Stunden alt: er zaehlt nicht fuer die letzten 24 Stunden', f.licht.kern === 'einzeln' && !hat(f.licht, 'mehr gemessen'));
   f = fall('C12', NACHT, () => [P(), [G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 250000, 600, 'g1', 1), M('light', 0, 10)]]);
   p('C12 der helle Wert ist UNPLAUSIBEL (quality 1): er zaehlt nicht als Tageshoch', f.licht.kern === 'einzeln' && !hat(f.licht, '250000'));
+  f = fall('C19', MITTAG, () => [P(), [G()], [R({ metric: 'light', threshold: 500 })], [M('light', 5, 10), M('light', 9000, -60), M('light', 5, -120)]]);
+  p('C19 zwei Lichtwerte mit Zeit SPAETER AM SELBEN TAG (13:00: 9000 lux · 14:00: 5 lux, gefragt 12:00): kein Urteil zum Licht und kein „Höchster Wert: 9000 lux“ aus einer Zeit, die noch nicht war', f.licht.kern === 'alt' && !hat(f.licht, 'Höchster Wert') && !Z_URTEIL.test(f.licht.t + f.wie.t) && hat(f.wie, 'nicht stimmen kann'));
+  f = fall('C20', MITTAG, () => [P(), [S({ capabilities: { metrics: [], interval_s: 3600 } })], [R({ metric: 'light', threshold: 500 })], Array.from({ length: 8 }, (_, i) => M('light', 5, 23 * 60 - i * 150)).concat([M('light', 5, -30)])]);
+  p('C20 Sensor (1 h): acht dunkle Werte bis vor 5,5 Stunden, der letzte traegt eine Zeit 30 Min in der ZUKUNFT: kein Tagesurteil („jeder Lichtwert“) und kein Urteil aus dem Zukunftswert', f.licht.kern === 'alt' && !hat(f.licht, 'jeder Lichtwert') && !Z_URTEIL.test(f.licht.t));
   f = fall('C5', MITTAG, () => [P(), [G()], [R({ metric: 'light', op: 'above', threshold: 50000 })], [M('light', 0, 5)]]);
   p('C5 nur Licht-Obergrenze erfuellt bei 0 lux: nie „nicht unter deiner Untergrenze“', f.licht.kern === 'nur_oben' && !hat(f.licht, 'nicht unter deiner Untergrenze'));
   f = fall('C5b', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', op: 'above', threshold: 80 })], [M('soil_moisture', 5, 5)]]);
@@ -468,6 +569,34 @@ function lauf(proto, zeig) {
     p('S2g dasselbe fuer „gestern 08:00“ (der Wert des Vortags kam nachtraeglich an): ein neuer Stand', okGestern);
     p('S2d der Tag ist der Kalendertag in ORTSZEIT (23:50 → 00:10 in Europe/Zurich ist ein anderer Tag, in UTC derselbe)', okNacht);
   }
+  // ── (Z) Zufallswelten mit festem Startwert: die Schutzziele als Invarianten (im Kleinen) ──
+  // Z1 = Schutzziel 1: kein Urteil ohne einen Wert, der eines tragen darf (zFaehig, unabhaengig gerechnet).
+  // Z3 = Schutzziel 3: kein Befehl, kein „gerade“, kein „im Moment“ — und nichts Kaputtes im Satz.
+  // Z4: keine Antwort nennt „heute HH:MM“ fuer eine Zeit, die mehr als die Toleranz nach jetzt liegt.
+  {
+    const gemerkt = Z.GESAGT; Z.GESAGT = null;   // was nur eine Zufallswelt sagt, zaehlt in Teil 2 NICHT als „in einem Fall gesagt“
+    const rnd = zufall(4711), bruch = { z0: [], z1: [], z3: [], z4: [] }, merk = (k, i, fr, o, w) => { if (bruch[k].length < 3) bruch[k].push('Welt ' + i + ' · ' + fr + (o ? ' [' + o.kern + '] ' + o.t.slice(0, 300) + ' :: ' + JSON.stringify({ ger: w[1], reg: w[2], wer: w[3].slice(0, 12), diary: w[0].diary }).slice(0, 900) : '')); else bruch[k].push(''); };
+    for (let i = 0; i < (nz || 300); i++) {
+      const J = Z_JETZTE[Math.floor(rnd() * Z_JETZTE.length)], w = zufallsWelt(rnd, J);
+      let o; try { o = weltFall(proto, J, () => w); } catch (e) { merk('z0', i, 'WIRFT ' + e.message, null, w); continue; }
+      const fa = zFaehig(J, w[1], w[2], w[3]), d = new Date(J + Z_TOLERANZ), spaetest = d.getHours() * 60 + d.getMinutes();
+      const umstellung = new Date(J - 4 * 3600000).getTimezoneOffset() !== new Date(J).getTimezoneOffset();
+      ['wie', 'wasser', 'licht'].forEach((fr) => {
+        const t = o[fr].t;
+        if (Z_URTEIL.test(t) && !fa.some((x) => !Z_ROLLE[fr] || x.m === Z_ROLLE[fr])) merk('z1', i, fr, o[fr], w);
+        if (/\bBitte\b|giess mich|[Ss]tell mich|\b[Gg]erade\b|[Ii]m Moment|undefined|NaN|\[object|\bnull\b/.test(t)) merk('z3', i, fr, o[fr], w);
+        const re = /\(heute (\d\d):(\d\d)/g; let m;
+        // (nicht in der Nacht einer Zeitumstellung: dort kommt dieselbe Uhrzeit zweimal vor bzw. gar nicht, und eine Uhrzeit sagt nicht, was frueher war)
+        while ((m = re.exec(t))) if (!umstellung && zTag(J + Z_TOLERANZ) === zTag(J) && Number(m[1]) * 60 + Number(m[2]) > spaetest) { merk('z4', i, fr, o[fr], w); break; }
+      });
+    }
+    Z.GESAGT = gemerkt;
+    if (zeig || process.argv[2] === 'zufall') Object.keys(bruch).forEach((k) => bruch[k].filter(Boolean).forEach((x) => console.log('   ' + k + ' · ' + x)));
+    p('Z0 Zufallswelten (fester Startwert): keine Antwort wirft', !bruch.z0.length);
+    p('Z1 Zufallswelten: KEIN Urteil („Nach deiner Regel …“, „… im Rahmen“, „von heute liegt …“, „jeder Lichtwert …“) ohne einen Wert von heute, dessen Zeit nicht nach jetzt liegt, an einem Geraet, das meldet (Schutzziel 1)', !bruch.z1.length);
+    p('Z3 Zufallswelten: kein Befehl, kein „gerade“, kein „im Moment“, kein „NaN“ / „undefined“ / „null“ (Schutzziel 3)', !bruch.z3.length);
+    p('Z4 Zufallswelten: keine Messzeile sagt „heute HH:MM“ fuer eine Zeit, die noch nicht war', !bruch.z4.length);
+  }
   // ── (E) Querschnitt ueber ALLE Faelle ──
   const alleSaetze = [].concat(...alle.map((o) => [].concat(o.wie.s, o.wasser.s, o.licht.s)));
   p('E1 kein Befehl in irgendeinem Satz', !alleSaetze.some((s) => /\bBitte\b|giess mich|[Ss]tell mich|Lass die|abtrocknen/.test(s)));
@@ -486,7 +615,8 @@ function lauf(proto, zeig) {
 }
 
 Z.GESAGT = new Set();
-const basis = lauf(PROTO, ZEIG);
+const Z_WELTEN = 4000;   // die Basis faehrt alle; jede Mutation die ersten 300 derselben Folge
+const basis = lauf(PROTO, ZEIG, Z_WELTEN);
 const gesagt = Z.GESAGT; Z.GESAGT = null;
 gruen += basis.n - basis.rot.length; rot += basis.rot.length;
 basis.rot.forEach((r) => console.log('!! ' + r));
@@ -543,7 +673,7 @@ try {
 const M_ = [
   ['T1 ausgebaut (jeder Wert gilt als von heute)', "return stufe === 'heute' ? 'heute' : 'datiert';", "return 'heute';", ['A1', 'A3', 'A11', 'A13d/e', 'A17']],
   ['T2 ausgebaut (3 Intervalle am Wert)', "if (iv && alt > GS_STIMME_STILL_INTERVALLE * iv * 1000) {", "if (false) {", ['A4', 'A5c/d']],
-  ['T2 misst am Geraete-Stempel statt am Wert', "var iv = _gsStimmeIntervall(g), alt = Date.now() - new Date(ts).getTime();", "var iv = _gsStimmeIntervall(g), alt = Date.now() - new Date((g && g.last_seen_at) || ts).getTime();", ['A4', 'A5b', 'A5c/d']],
+  ['T2 misst am Geraete-Stempel statt am Wert', "var iv = _gsStimmeIntervall(g), alt = Date.now() - _gsStimmeMs(ts);", "var iv = _gsStimmeIntervall(g), alt = Date.now() - _gsStimmeMs((g && g.last_seen_at) || ts);", ['A4', 'A5b', 'A5c/d']],
   ['T2 mit anderer Grenze als die Stale-Regel (2 statt 3)', "var GS_STIMME_STILL_INTERVALLE = 3;", "var GS_STIMME_STILL_INTERVALLE = 2;", ['A5c/d', 'A5e']],
   ['stilles Geraet ohne Wert und Regel wird verschwiegen', "if (isFinite(a) && a > GS_STIMME_STILL_INTERVALLE * iv * 1000) zl = 'still';", "", ['A12']],
   ['verlorenes Geraet ohne Wert und Regel wird verschwiegen', "if (g.status === 'lost') zl = 'verloren'; else if (g.status === 'paused') zl = 'pausiert';", "if (g.status === 'paused') zl = 'pausiert';", ['A12b/c']],
@@ -560,8 +690,16 @@ const M_ = [
   ['T4 ueberholt „nicht ueber der Obergrenze“ nicht mehr', "|| (b.op === 'above' && b.art === 'innen'))) b.gegossen = gegossen;", "|| false)) b.gegossen = gegossen;", ['A9h']],
   ['T4 gilt fuer jede Messgroesse (nicht nur Rolle Wasser)', "if (b.rolle === 'wasser' && gegossen && gegossen > tw &&", "if (gegossen && gegossen > tw &&", ['A9e']],
   ['T4 liest lastDone statt den Pflegeverlauf', "  return t || null;\n}", "  var ld = p && p.tasks && p.tasks.water && p.tasks.water.lastDone ? new Date(p.tasks.water.lastDone).getTime() : 0; if (ld <= jetzt && ld > t) t = ld;\n  return t || null;\n}", ['A6', 'A9b', 'C7']],
-  ['T4: ein Giess-Eintrag in der Zukunft zaehlt', "if (x <= jetzt && x > t) t = x;", "if (x > t) t = x;", ['A9c']],
-  ['T4: ein Giess-Eintrag in der Zukunft verdeckt das echte Giessen (Stand vor S2: erst das Maximum, dann verwerfen)', "if (x <= jetzt && x > t) t = x; } });\n  return t || null;", "if (x > t) t = x; } });\n  return (t && t <= jetzt) ? t : null;", ['A9f']],
+  ['T4: ein Giess-Eintrag in der Zukunft zaehlt', "if (_gsStimmeBisJetzt(x, jetzt) && x > t) t = x;", "if (x > t) t = x;", ['A9c']],
+  ['T4: ein Giess-Eintrag in der Zukunft verdeckt das echte Giessen (Stand vor S2: erst das Maximum, dann verwerfen)', "if (_gsStimmeBisJetzt(x, jetzt) && x > t) t = x; } });\n  return t || null;", "if (x > t) t = x; } });\n  return (t && t <= jetzt) ? t : null;", ['A9f']],
+  ['T4: das Giessen hat eine EIGENE Grenze fuer „bis jetzt“ (ohne die Toleranz der einen Funktion)', "if (_gsStimmeBisJetzt(x, jetzt) && x > t) t = x;", "if (x <= jetzt && x > t) t = x;", ['A9i']],
+  ['R2: „spaeter am selben Tag“ gilt wieder als heute (Stand vor R2: nur ein spaeterer KALENDERTAG war Zukunft)', "  if (!_gsStimmeBisJetzt(ms)) return 'zukunft';\n", "", ['A8c', 'A8d', 'A8e', 'C19', 'C20', 'Z1', 'Z4']],
+  ['R2: keine Toleranz (0 statt 5 Minuten)', "var GS_STIMME_ZUKUNFT_MS = 5 * 60 * 1000;", "var GS_STIMME_ZUKUNFT_MS = 0;", ['A8e', 'A9i']],
+  ['R2: eine andere Toleranz als device-ingest (6 statt 5 Minuten)', "var GS_STIMME_ZUKUNFT_MS = 5 * 60 * 1000;", "var GS_STIMME_ZUKUNFT_MS = 6 * 60 * 1000;", ['A8e']],
+  ['R2: genau auf der Toleranz gilt nicht mehr als „bis jetzt“ (< statt <=)', "return isFinite(t) && t <= (jetzt == null ? Date.now() : jetzt) + GS_STIMME_ZUKUNFT_MS;", "return isFinite(t) && t < (jetzt == null ? Date.now() : jetzt) + GS_STIMME_ZUKUNFT_MS;", ['A8e']],
+  ['Zeit: null gilt als der 1.1.1970 (new Date(null))', "  if (typeof ts !== 'string' || ts.trim() === '') return NaN;\n", "  if (ts === undefined || ts === '') return NaN;\n", ['A8f']],
+  ['Zeit: die Stimme ordnet nach dem TEXT (wie gsMesswerte) statt nach der Zeit', "  reihe.sort(function (a, b) { var x = isFinite(a.t) ? a.t : Infinity, y = isFinite(b.t) ? b.t : Infinity; return x < y ? -1 : x > y ? 1 : a.i - b.i; });\n", "", ['A19', 'A19b', 'C6c']],
+  ['Zeit: ein Wert ohne lesbare Zeit steht VORN (ein anderer Wert traegt das Urteil)', "var x = isFinite(a.t) ? a.t : Infinity, y = isFinite(b.t) ? b.t : Infinity;", "var x = isFinite(a.t) ? a.t : -Infinity, y = isFinite(b.t) ? b.t : -Infinity;", ['A8g']],
   ['T4: jeder Pflege-Eintrag gilt als Giessen', "if (e && e.action === 'water') {", "if (e) {", ['A9d']],
   ['Plan-Satz bei altem Wert ausgebaut (Wasser)', "if (frage === 'wasser' && L.giessenFaellig) s.push(_gsSatz('Nach deinem Giessplan ist Giessen fällig.'));", "", ['A11']],
   ['Plan-Satz bei altem Wert ohne Blick auf den Plan', "if (L.giessenFaellig && rest2.some(function (b) { return b.rolle === 'wasser'; }))", "if (rest2.some(function (b) { return b.rolle === 'wasser'; }))", ['A11b']],
@@ -613,12 +751,12 @@ const M_ = [
   ['Licht: die Einzahl fehlt („1 Messwerte“)', "return b.n24 === 1 ? _gsSatz('Höchster Wert: {1} ({2}, ein Messwert), deine Untergrenze: {3}.', wert, wann, sw)", "return false ? _gsSatz('Höchster Wert: {1} ({2}, ein Messwert), deine Untergrenze: {3}.', wert, wann, sw)", ['C17d']],
   ['Licht: Luecken zwischen Werten werden nicht erkannt', "else if (!iv || t - o._vor > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true;", "", ['C9']],
   ['Licht: eine Luecke am Anfang der 24 Stunden wird nicht erkannt', "if (o._vor == null) { if (!iv || t - (jetzt - GS_STIMME_TAG_MS) > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true; }", "if (o._vor == null) { if (!iv) o.luecke = true; }", ['C4']],
-  ['Licht: das Tageshoch zaehlt Werte, die aelter sind als 24 Stunden', "isFinite(t) && jetzt - t <= GS_STIMME_TAG_MS && t <= jetzt) {", "isFinite(t) && t <= jetzt) {", ['C11']],
+  ['Licht: das Tageshoch zaehlt Werte, die aelter sind als 24 Stunden', "isFinite(m.wert) && jetzt - t <= GS_STIMME_TAG_MS && _gsStimmeBisJetzt(t, jetzt)) {", "isFinite(m.wert) && _gsStimmeBisJetzt(t, jetzt)) {", ['C11']],
   ['Licht: ein Tageshoch GENAU auf der Grenze gilt als darunter (> statt >=)', "if (b.hoch && b.hoch.wert >= Number(b.schwelle)) return 'tag_ok';", "if (b.hoch && b.hoch.wert > Number(b.schwelle)) return 'tag_ok';", ['C10b']],
   ['Licht: Obergrenze erfuellt heisst „nicht unter deiner Untergrenze“', "else if (iU.length) { kern = 'passt';", "else if (iU.length || iO.length) { kern = 'passt'; iU = iU.concat(iO);", ['C5']],
   ['Wasser: Obergrenze erfuellt heisst „Nach deiner Regel nicht“', "else if (iU.length) { kern = 'nein';", "else if (iU.length || iO.length) { kern = 'nein'; iU = iU.concat(iO);", ['C5b']],
   ['Obergrenze: „seit dem Giessen“ ohne Pruefung der Werte', "if (seither.length && seither.every(function (m) { return typeof m.wert === 'number' && m.wert > sw; })) b.nachGiessen = gegossen;", "b.nachGiessen = gegossen;", ['C8']],
-  ['Obergrenze: „seit dem Giessen“ zaehlt auch unplausible Werte', "return m && m.quality === 2 && new Date(m.ts).getTime() >= gegossen;", "return m && new Date(m.ts).getTime() >= gegossen;", ['C6b']],
+  ['Obergrenze: „seit dem Giessen“ zaehlt auch unplausible Werte', "return m && m.quality === 2 && _gsStimmeMs(m.ts) >= gegossen;", "return m && _gsStimmeMs(m.ts) >= gegossen;", ['C6b']],
   ['Obergrenze: Giessen wird nie genannt', "b.nachGiessen = gegossen;", "b.nachGiessen = null;", ['C6']],
   ['Plan-Satz ohne Blick auf die Aktion der Regel', "if (aU.some(function (b) { return b.aktion === 'task:water'; }) && L.giessenFaellig)", "if (L.giessenFaellig)", ['D2']],
   ['Plan-Satz ohne Blick auf den Plan', "if (aU.some(function (b) { return b.aktion === 'task:water'; }) && L.giessenFaellig)", "if (aU.some(function (b) { return b.aktion === 'task:water'; }))", ['D3']],
@@ -662,7 +800,7 @@ const M_ = [
 // [Name mit Grund, Fundstelle (genau einmal), Ersatz] — vier Bedingungen, die ein anderer Teil der Rechnung schon erzwingt.
 // Gemessen am 22.12.2026 mit je 4000 Zufallswelten (echte gegen mutierte Rechnung, jede Antwort verglichen): kein Unterschied.
 const GLEICHWERTIG = [
-  ['Tageshoch zaehlt auch Werte mit Zeit in der Zukunft — gleichwertig, weil gsMesswerte nach Zeit sortiert: gibt es einen Zukunftswert, IST er der letzte plausible, seine Zeit-Klasse ist „uhr“, und der Tagesgang wird fuer ihn nie gefragt', "jetzt - t <= GS_STIMME_TAG_MS && t <= jetzt) {", "jetzt - t <= GS_STIMME_TAG_MS) {"],
+  ['Tageshoch zaehlt auch Werte mit Zeit in der Zukunft — gleichwertig, weil die Stimme nach der Zeit ordnet: gibt es einen Zukunftswert, IST er der letzte plausible, seine Zeit-Klasse ist „uhr“, und der Tagesgang wird fuer ihn nie gefragt', "jetzt - t <= GS_STIMME_TAG_MS && _gsStimmeBisJetzt(t, jetzt)) {", "jetzt - t <= GS_STIMME_TAG_MS) {"],
   ['Deckung ohne „bis jetzt gemeldet“ — gleichwertig, weil der Tagesgang nur fuer einen Wert von heute gefragt wird, und der ist bei einem Geraet mit Meldeabstand hoechstens drei Abstaende alt (T2): das ist dieselbe Bedingung', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000);", "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke);"],
   ['Deckung ohne „hat ein Meldeintervall“ — gleichwertig, weil ohne Meldeintervall schon der erste Wert als Luecke zaehlt', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && ", "o.gedeckt = !!(o.n24 >= GS_STIMME_TAG_WERTE_MIN && "],
   ['„Seit dem Giessen“ ohne „gegossen vor dem letzten Wert“ — gleichwertig, weil nach einem Giessen NACH dem letzten Wert kein plausibler Wert seither da ist und der Satz an „mindestens einer“ haengt', "b.art === 'aussen' && gegossen && gegossen <= tw) {", "b.art === 'aussen' && gegossen) {"],
