@@ -39,6 +39,7 @@ Zeilen hat der Koordinator angenommen (v33.118, auf L2), mit sechs Auflagen:
     `GS_LINA_AUFFAELLIG_ERNTE_TAGE` (7) Tagen, „voraussichtlich … kein Versprechen“. Steht für heute schon eine Ernte im Log (R4
     „erfuellt“), entfällt sie.
   - Muster aus `_gsPflegeMuster()` (L2), „später als geplant“.
+  - Die Ernte nie für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann (`_gsPflanzeGiftig`, Nachtrag unten).
 - `_gsLinaAuffaelligHtml()` zeichnet den Block im leeren Gespräch über den Vorschlägen, nur mit Einblick; ohne Punkt gibt es ''. Die Sätze
   stehen ganz in `_gsSatz`, dazu drei `_t`-Schlüssel (`lina_auf_titel`, `lina_auf_aria`, `lina_auf_fragen`). Namen gehen über `escHtml`. Im
   `onclick` steht nur `gsLinaAuffaelligFragen(this)`, die Frage steht im Attribut `data-frage`.
@@ -46,6 +47,17 @@ Zeilen hat der Koordinator angenommen (v33.118, auf L2), mit sechs Auflagen:
 - Kein neuer Speicher, keine Prompt-Zeile (der Prompt ist byte-gleich mit L2), kein Push (bräuchte den Server und einen Satz in der
   Datenschutzerklärung — Fernandos Entscheidung).
 - Grenze: Der Block steht nur im LEEREN Gespräch. Wer Lina mit einem geladenen Verlauf öffnet, sieht ihn erst nach „＋ Neu“.
+
+**Nachtrag — Halt des Koordinators an der Giftlinie** (22.12.2026, Brett 865e4e4c):
+- Gemessen: Eine „Petersilie“ mit dem Latein des Schierlings bekam in „Mir fällt auf“ „voraussichtlich erntereif“. Der Kalender ordnet eine
+  Pflanzung nach ihrem Namen einer Kultur zu (R3), und das Latein eines KI-Plans steht in `variety` (`variety: p.latin`), das
+  `_gsPflanzeArt` nicht liest. Der Koordinator: eine neue Oberfläche, die zur Ernte einer Pflanze rät, die die App selbst giftig nennt, ist
+  ein Rückschritt, auch wenn der Kalender es auf main schon tut.
+- `_gsPflanzeGiftig(p)` ist EIN Helfer für beide Wege: `_gsPflanzeArt(p).grund === 'gift'` oder ein Binomen der Artenliste mit
+  Gift-Einstufung in `variety` (`_gsBinom`, `_gsArtGiftigBinom`; ein Sortenname wie „Cherry Bomb“ ist keins). Drei Zustände: `true` ·
+  `false` (nicht als giftig bekannt, keine Entwarnung) · `null` (nicht prüfbar: Artenliste nicht bereit, kein Objekt, ein Fehler). Der
+  Ernte-Punkt erscheint nur bei `false`; eine giftige Pflanzung wird weder genannt noch mitgezählt.
+- Kalender (R3), Plan-Übernahme und Gartenrezepte sind die nächste Scheibe; sie nehmen denselben Helfer.
 
 **Geprüft:**
 - Neu: `sensor_check` „Lina 24“ (a–z), die Uhr auf dem 1.9. um Mittag:
@@ -56,6 +68,15 @@ Zeilen hat der Koordinator angenommen (v33.118, auf L2), mit sechs Auflagen:
   - Ernte nur mit Kulturdaten, nur in 7 Tagen, nicht nach eingetragener Ernte. Reihenfolge und Deckel.
   - Ohne Einblick und ohne Punkt keine Zeile. Beim Öffnen und beim Tipp 0 KI-Aufrufe; das Feld trägt die Frage, gesendet wird nur sie,
     kein Satz des Blocks geht an die KI. Ein Name mit `<img onerror>` steht als Text da.
+- Neu: `sensor_check` „Lina 24b“ (a–g):
+  - Petersilie mit *Conium maculatum* in `variety` und in `latin`, Schnittlauch mit *Colchicum autumnale* in beiden: Der Kalender schätzt
+    die Ernte, der Helfer sagt `true`, und „Mir fällt auf“ nennt sie nicht.
+  - Gewöhnliche Petersilie, Tomaten „Cherry Bomb“ und Petersilie mit *Petroselinum crispum* in `variety`: `false`, der Punkt bleibt.
+  - Neben einer giftigen Pflanzung wird nur die harmlose genannt und gezählt.
+  - Ohne bereite Artenliste `null` und kein Punkt; ohne Objekt `null`.
+- 6 Gegenproben zu „Lina 24b“, jede einzeln rot an ihrer Stelle: ohne den Weg über `_gsPflanzeArt` → (b), (c) · ohne `variety` → (a), (c),
+  (e) · der Filter weg → (a), (b), (c), (e) · jede Sorte giftig → (d) · nur `true` sperrt → (f) · ohne den Stand der Artenliste → (f).
+  „Lina 24“ blieb in allen sechs grün.
 - `datum_check` T10 in Europe/Zurich: eine Notiz um 00:45 Ortszeit am 16.07. heisst „am 16.07.“.
 - 21 Gegenproben, jede einzeln rot an ihrer Stelle:
   - Frost: ohne Altersgrenze → (c); Alter unbekannt zählt → (f); `tage` statt `kommt` → (d); ohne Stand → (a);
@@ -65,11 +86,14 @@ Zeilen hat der Koordinator angenommen (v33.118, auf L2), mit sechs Auflagen:
   - „Lina fragen“ sendet → (x); als Nachricht im Verlauf → (x); im Kontext an die KI → (x); ein Wert im `onclick` → (x); Satz roh → (y).
 - Kontrast und Antippflächen des Blocks (gezielt, hell und dunkel, 412 und 320 px): 0 Funde. Gegenprobe mit blasser Schrift und 20 px hohen
   Knöpfen: 18 Funde.
-- Gefahren, nur was der Diff berührt: `sensor_check` voll 89/0, `datum_check` 11/0, dazu `robust_check` 38/0 (Changelog, Memory), `nutzersicht_check` 17/0 (E4b rendert
-  den neuen Eintrag), `statik_check` 10/0, `austausch_check` 17/0, `i18n_check` grün, `sicherheit_check` onclick 5/0. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und
-  `_gsFriendlyApiError` sind byte-gleich mit main; der Prompt ist byte-gleich mit L2.
+- Gefahren, nur was der Diff berührt, zuletzt auf dem Stand mit dem Halt: `sensor_check` voll 90/0 (mit „Lina 24b“), `datum_check`
+  11/0, `robust_check` 39/0 (Changelog, Memory), `nutzersicht_check` 17/0 (E4b rendert den neuen Eintrag), `statik_check` 10/0,
+  `austausch_check` 49/0, `i18n_check` grün; beim Bau `sicherheit_check` onclick 5/0. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`,
+  `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main; der Prompt ist byte-gleich mit L2.
+- Der Helfer, direkt gemessen über alle 41 Kulturen: Name allein 41× `false`, mit dem eigenen Latein in `latin` und in `variety` je
+  39× `false` (zwei Kulturen haben kein Latein) — nie `true`.
 
-**Offen:** nichts
+**Offen:** brett:2026-12-22-865e4e4c (Kalender R3, Plan-Übernahme und Gartenrezepte — die nächste Scheibe)
 **Nicht geprüft:** wie der Block auf einem echten Telefon wirkt · ob Lina auf die feste Frage gut antwortet (von hier antwortet kein Modell) · ob 7 Tage für die Ernte das richtige Fenster sind (gesetzt, nicht gemessen) · Frost ausserhalb von April bis Oktober (die Rechnung prüft dann nicht, also steht nichts da).
 
 ### 2026-12-21 v33.117 — L2: Muster — welche Pflege oft später kam als geplant, gerechnet aus dem Pflegeverlauf
@@ -21471,7 +21495,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 - **Version:** `v33.118` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.117) · SW-Cache `gs-v33.118` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **110'035 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.118, 22.12.2026, 7'282'911 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **110'060 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.118, 22.12.2026, 7'284'882 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

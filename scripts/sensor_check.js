@@ -7933,6 +7933,87 @@ const FAELLE = [
       }
     },
   },
+  {
+    name: 'Lina 24b · „Mir fällt auf" (L3, Halt des Koordinators, Brett 865e4e4c): keine Ernte für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann — _gsPflanzeGiftig liest _gsPflanzeArt UND ein Binomen der Artenliste in variety (dorthin legt die Übernahme eines KI-Plans das Latein); ein Sortenname zählt nicht',
+    lauf: async () => {
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const sichern = { mp: myPlants, pl: plantings, ga: gardens, st: window.gsArtenStand };
+      const klagen = [];
+      try {
+        if (typeof _gsPflanzeGiftig !== 'function') return { ok: false, warum: 'es fehlt _gsPflanzeGiftig' };
+        ['gs_lina_einblick', 'gs_weather_cache', 'gs_garden_diary_cache', 'gs_ernte_log'].forEach(k => localStorage.removeItem(k));
+        window._gsErnteLog = null;
+        localStorage.setItem('gs_gartentagebuch', '[]');
+        try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        const heute = gsHeuteTag(), plus = (n) => _gsKalTagPlus(heute, n), T = (n) => _gsLinaAufTag(plus(n));
+        gardens = [{ id: 'L24bg', name: 'Beet', kind: 'freiland' }];
+        // eine Pflanzung, deren Ernte-Schätzung in drei Tagen liegt (Mitte der Kulturdauer, wie R3 rechnet)
+        const PFL = (id, name, extra) => {
+          const k = _gsKulturZuPflanze({ name: name });
+          const mitte = Math.round((k.k.minDays + k.k.maxDays) / 2);
+          return Object.assign({ id: id, name: name, date: plus(3 - mitte), gardenId: 'L24bg' }, extra || {});
+        };
+        const zustand = (pl) => { myPlants = []; plantings = pl; };
+        const ernte = () => _gsLinaAuffaellig().filter(x => x.art === 'ernte');
+        const kal = (id) => gsKalenderEreignisse(heute, plus(7)).some(x => x.id === 'ernte:' + id && x.datum === plus(3));
+        const satz = (name) => name + ': voraussichtlich erntereif um den ' + T(3) + ' — geschätzt aus der typischen Kulturdauer, kein Versprechen.';
+        const weg = (tag, pfl) => {
+          zustand([pfl]);
+          if (!kal(pfl.id)) { klagen.push(tag + ' misst nichts: der Kalender schätzt für ' + pfl.name + ' keine Ernte'); return; }
+          const g = _gsPflanzeGiftig(pfl);
+          if (g !== true) klagen.push(tag + ' _gsPflanzeGiftig = ' + JSON.stringify(g) + ', erwartet true');
+          const e = ernte(); if (e.length) klagen.push(tag + ' „' + e[0].satz + '"');
+        };
+        const da = (tag, pfl) => {
+          zustand([pfl]);
+          if (!kal(pfl.id)) { klagen.push(tag + ' misst nichts: der Kalender schätzt für ' + pfl.name + ' keine Ernte'); return; }
+          const g = _gsPflanzeGiftig(pfl);
+          if (g !== false) klagen.push(tag + ' _gsPflanzeGiftig = ' + JSON.stringify(g) + ', erwartet false');
+          const e = ernte();
+          if (!e.length || e[0].satz !== satz(pfl.name)) klagen.push(tag + ' „' + (e.length ? e[0].satz : '(kein Punkt)') + '", erwartet „' + satz(pfl.name) + '"');
+        };
+        // (a) Petersilie mit dem Latein des Schierlings in variety — so legt die Übernahme eines KI-Plans es ab
+        weg('(a)', PFL('L24b1', 'Petersilie', { variety: 'Conium maculatum' }));
+        // (b) dasselbe Latein in latin: _gsPflanzeArt sagt dort 'gift'
+        weg('(b)', PFL('L24b2', 'Petersilie', { latin: 'Conium maculatum' }));
+        // (c) Schnittlauch mit dem Latein der Herbstzeitlose, in variety und in latin
+        weg('(c)', PFL('L24b3', 'Schnittlauch', { variety: 'Colchicum autumnale' }));
+        weg('(c)', PFL('L24b4', 'Schnittlauch', { latin: 'Colchicum autumnale' }));
+        // (d) Gegenrichtung: gewöhnliche Petersilie, ein Sortenname, ein harmloses Binomen der Liste in variety
+        da('(d)', PFL('L24b5', 'Petersilie'));
+        da('(d)', PFL('L24b6', 'Tomaten', { variety: 'Cherry Bomb' }));
+        da('(d)', PFL('L24b7', 'Petersilie', { variety: 'Petroselinum crispum' }));
+        // (e) eine giftige und eine harmlose Pflanzung am selben Tag: genannt und gezählt wird nur die harmlose
+        zustand([PFL('L24b8', 'Petersilie', { variety: 'Conium maculatum' }), PFL('L24b9', 'Radieschen')]);
+        const e2 = ernte();
+        if (!e2.length || e2[0].satz !== satz('Radieschen')) klagen.push('(e) „' + (e2.length ? e2[0].satz : '(kein Punkt)') + '", erwartet „' + satz('Radieschen') + '"');
+        // (f) nicht prüfbar (die Artenliste ist noch nicht bereit): keine Ernte, auch nicht für die harmlose
+        zustand([PFL('L24b10', 'Radieschen')]);
+        if (!ernte().length) klagen.push('(f) misst nichts: die Ernte fehlt schon mit bereiter Artenliste');
+        else {
+          window.gsArtenStand = () => ({ zustand: 'laedt', grund: 'Prüfstand' });
+          try {
+            const g = _gsPflanzeGiftig(plantings[0]);
+            if (g !== null) klagen.push('(f) _gsPflanzeGiftig = ' + JSON.stringify(g) + ', erwartet null');
+            if (ernte().length) klagen.push('(f) ohne bereite Artenliste steht trotzdem „erntereif" da');
+          } finally { window.gsArtenStand = sichern.st; }
+        }
+        // (g) ohne Objekt → null
+        if (_gsPflanzeGiftig(null) !== null || _gsPflanzeGiftig('Petersilie') !== null) klagen.push('(g) ohne Objekt nicht null');
+        if (klagen.length) return { ok: false, warum: klagen.slice(0, 8).join(' · ') + (klagen.length > 8 ? ' · (+' + (klagen.length - 8) + ')' : '') };
+        return { ok: true, info: 'Petersilie mit Conium in variety und in latin, Schnittlauch mit Colchicum in beiden: der Kalender schätzt die Ernte, _gsPflanzeGiftig = true, „Mir fällt auf" nennt sie nicht · gewöhnliche Petersilie, Tomaten „Cherry Bomb", Petersilie mit Petroselinum crispum in variety: false, der Punkt bleibt · neben einer giftigen wird nur die harmlose genannt und gezählt · ohne bereite Artenliste null und keine Ernte · ohne Objekt null' };
+      } finally {
+        window.gsArtenStand = sichern.st;
+        try { _gsLinaEinblickSitzung = null; } catch (_) {}
+        try {
+          const jetztKeys = []; for (let i = 0; i < localStorage.length; i++) jetztKeys.push(localStorage.key(i));
+          jetztKeys.forEach(k => { if (!Object.prototype.hasOwnProperty.call(speicherAlt, k)) localStorage.removeItem(k); });
+          Object.keys(speicherAlt).forEach(k => { if (localStorage.getItem(k) !== speicherAlt[k]) localStorage.setItem(k, speicherAlt[k]); });
+        } catch (_) {}
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga; window._gsErnteLog = null;
+      }
+    },
+  },
 ];
 
 (async () => {

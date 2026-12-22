@@ -304,6 +304,9 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   Stand bis `GS_FROST_MELDEN_ALTER_H`, der Satz nennt Wetterdienst und Stand) · ein notierter Schaedling oder eine Krankheit
   (`gsSchaedlingeNotiert`: nur die Kategorie, 14 Tage, „notiert am“, nichts ueber heute) · die Ernte-Schaetzung (`gsKalenderEreignisse`,
   nur mit Kulturdaten, 7 Tage, „voraussichtlich“) · das Muster (`_gsPflegeMuster`).
+- Die Ernte nie fuer eine Pflanzung, deren Art die App als giftig kennt oder nicht pruefen kann: `_gsPflanzeGiftig(p)` (true · false ·
+  null) fragt `_gsPflanzeArt` ('gift') UND ein Binomen der Artenliste in `variety` — dorthin legt die Uebernahme eines KI-Plans das
+  Latein. Der Punkt erscheint nur bei false; der Kalender selbst prueft es noch nicht (Brett 865e4e4c). *(„Lina 24b“)*
 - Nur im leeren Gespraech und nur mit Einblick; ohne Punkt keine Zeile, nie „alles in Ordnung“.
 - Der Block ist keine Nachricht: nicht in `_gsLinaMsgs`, nicht in `coach_messages`, nicht im Kontext. „Lina fragen“
   (`gsLinaAuffaelligFragen`) fuellt nur das Feld; gesendet wird erst mit Senden. *(„Lina 24“; `datum_check` T10)*
