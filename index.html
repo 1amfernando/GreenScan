@@ -44031,148 +44031,373 @@ async function savePlant(){
   try { if (typeof gsCollectionsAutoVacuumDebounced === 'function') gsCollectionsAutoVacuumDebounced(); } catch(_){} // v30.13 Block C
 }
 
-// ── PFLANZEN-STIMME, erste Scheibe ─────────────────────────────
-// Die Pflanze „spricht" nur aus den Regeln ihrer Geraete (gsRegelnPruefen).
-// Keine KI, keine Schaetzung: fehlt ein Sensor oder ein Wert, sagt sie das.
-// Sie spricht nur, wenn das Fenster GEOEFFNET wird (kein Hintergrundlauf, keine Benachrichtigung),
-// und schreibt dann nur, wenn ihr Zustand ein anderer ist als bei ihrer letzten Nachricht; die Zeit
-// eines Eintrags ist die des Oeffnens, nicht die der Messung. Der Verlauf liegt nur auf dem Geraet
-// (GS_USER_KEYS, in keinem Blob und keinem Backup), geht beim Abmelden und mit der Pflanze (_gsStimmeRaeumen).
-// Ein Geraet MIT Meldeintervall, das laenger als drei Intervalle schweigt, ist stumm (_gsStimmeGeraetStill).
-// OFFEN (Lese-Pruefung L2/W2): fuer ein Geraet OHNE Meldeintervall (von Hand) gibt es keine Altersgrenze —
-// sie ist nicht entschieden. Bis dahin urteilt die Pflanze dort wie bisher, aber ihr Satz NENNT das Alter des
-// Werts, sobald er nicht von heute ist (_gsStimmeAlterSatz), und sie schreibt neu, wenn dieses Alter ein anderes ist.
+// ── PFLANZEN-STIMME ─────────────────────────────────────────────
+// Die Pflanze sagt, WAS GEMESSEN WURDE und wie das zu DEINER Regel steht: je Regel eine Messzeile mit Wert, Grenze,
+// Zeit und Quelle („Bodenfeuchte: 11 % – unter deiner Untergrenze von 12 % (heute 08:15, Gerät „Balkon Süd“)“).
+// Nie, wie es ihr „geht“, nie ein Befehl („giess mich“), nie etwas zur Essbarkeit, kein „gerade“ und kein „im Moment“:
+// keine Aussage ist staerker als die Regel, die sie traegt. Keine KI, keine Schaetzung — was sich nicht rechnen
+// laesst, sagt sie (kein Wert, nicht lesbar, Regel wartet, ohne Regel).
+// Liest nur (fremde Zone, nichts davon aendern): gsRegelnPruefen, gsRegeln, gsMesswerte, _gsPflanzeGeraete, _gsMetric,
+// _gsMetricLabel, _gsMwFmt, gsGetDueTasks, _gsKalTag, gsHeuteTag, _gsKalZeit, gsLocale, _gsNachschlag, _gsSatz,
+// window._gsEintragZeit — und ruft gsGeraeteCloudAbgleich (nur aufrufen).
+//
+// DIE ALTERS-REGEL (eine Rechnung: gsPflanzenStimmeBefunde). Ein Wert traegt ein Urteil („von heute … liegt …“,
+// „Nach deiner Regel ja / nicht“, „liegen im Rahmen“) nur, wenn
+//   T1 er vom heutigen Kalendertag in Ortszeit ist (der Satz sagt selbst „von heute“ und nennt die Uhrzeit),
+//   T2 er bei einem Geraet MIT Meldeintervall hoechstens GS_STIMME_STILL_INTERVALLE Intervalle alt ist (die Grenze
+//      der Stale-Regel) — gemessen an der Zeit des WERTS, nicht an last_seen_at,
+//   T3 das Geraet weder verloren (lost) noch pausiert ist und die Zeit des Werts lesbar und nicht nach heute ist,
+//   T4 (nur Rolle Wasser) nach der Messung kein Giessen im Pflegeverlauf steht — das ueberholt „unter der
+//      Untergrenze“, „wartet (unter)“ und „nicht ueber der Obergrenze“, nie „nicht unter der Untergrenze“ und nie
+//      „ueber der Obergrenze“. Das Giessen kommt aus p.diary (action 'water'), NIE aus tasks.water.lastDone.
+// Alles andere steht als datierte Messzeile da, mit dem Satz, dass sich daraus fuer jetzt nichts ablesen laesst.
+// Ein einzelner dunkler Lichtwert ist kein Lichtmangel (_gsStimmeLichtTag: Hoch der letzten 24 Stunden).
+//
+// DER DIALOG. Die Pflanze spricht nur, wenn das Fenster GEOEFFNET wird (kein Hintergrundlauf, keine Benachrichtigung),
+// und schreibt dann nur, wenn ihr Stand ein anderer TEXT ist als ihr letzter Stand. Haengt ein GEKOPPELTES Geraet an
+// ihr, holt die App beim Oeffnen neue Werte (_gsStimmeNachholen → gsGeraeteCloudAbgleich) und sagt bis dahin „noch
+// nicht abgeholt“ statt „der Sensor schweigt“; kommt etwas, wird der eben geschriebene Stand ersetzt. Unter jeder
+// Blase steht, wann sie gesagt wurde. Der Verlauf liegt nur auf dem Geraet (GS_USER_KEYS, in keinem Blob und keinem
+// Backup), geht beim Abmelden und mit der Pflanze (_gsStimmeRaeumen).
+// Eine neue Vorlage ist ein GANZER Satz unter 120 Zeichen als Literal in _gsSatz (nur so findet sie der Uebersetzer);
+// stimme_check zieht die Funktionen hier nach dem Muster „function name(“ am Zeilenanfang … „}“ am Zeilenende heraus.
 var GS_STIMME_KEY = 'gs_pflanzen_stimme', GS_STIMME_MAX = 40;
-// Reine Rechnung. verletzt: [{metric, op}] · erfuellt/unklar: Anzahl der Regeln.
-// Reihenfolge der Warnungen: Wasser vor Licht vor Luft (was die Pflanze zuerst braucht).
-function gsStimmeUrteil(verletzt, anzahlGeraete, erfuellt, unklar) {
-  if (!anzahlGeraete) return 'nicht_geprueft';
-  var treffer = [];
-  (verletzt || []).forEach(function (v) {
-    if (v.metric === 'soil_moisture') treffer.push(v.op === 'below' ? 'zu_wenig_wasser' : 'zu_viel_wasser');
-    else if (v.metric === 'light') treffer.push(v.op === 'above' ? 'zu_viel_licht' : 'zu_wenig_licht');
-    else if (v.metric === 'air_humidity' || v.metric === 'air_temp') treffer.push('schlechte_luft');
-  });
-  var prio = ['zu_wenig_wasser', 'zu_viel_wasser', 'zu_viel_licht', 'zu_wenig_licht', 'schlechte_luft'];
-  for (var i = 0; i < prio.length; i++) if (treffer.indexOf(prio[i]) >= 0) return prio[i];
-  if (verletzt && verletzt.length) return 'unbekannt';   // verletzte Regel mit einer Messgroesse, die die Stimme nicht kennt
-  if (!erfuellt) return 'nicht_geprueft';                // Sensor da, aber kein plausibler Wert
-  return unklar ? 'teilweise' : 'gut';
+// Was die Stimme ueber eine Messgroesse weiss, das NICHT im Katalog steht (die EINE Tabelle mit Schluesseln; gelesen ueber
+// _gsNachschlag). Kein `metric === …` im Code: unbekannt → allgemeine Messzeile. Traegt der Katalog eine Spalte `rolle`, gewinnt sie.
+var GS_STIMME_GROESSEN = { soil_moisture: { rolle: 'wasser' }, light: { rolle: 'licht' } };
+var GS_STIMME_STILL_INTERVALLE = 3;        // dieselbe Grenze wie die Stale-Regel in gsRegelnPruefen (`alt > 3 * iv * 1000`) und OEKOSYSTEM-V1
+var GS_STIMME_TAG_MS = 24 * 3600 * 1000;   // ein voller Tagesgang (Licht) — die Laenge eines Tages, kein Schwellwert
+var GS_STIMME_ZEILEN_MAX = 3;              // Zeilen „im Rahmen“ / „ohne Regel“ je Antwort; was ausserhalb liegt, faellt NIE darunter
+
+function _gsStimmeRolleVon(k) {
+  if (k && typeof k.rolle === 'string') return k.rolle;
+  var e = _gsNachschlag(GS_STIMME_GROESSEN, k && k.key, null);
+  return (e && typeof e.rolle === 'string') ? e.rolle : null;
 }
-// Teilzustand je Rolle (Wasser = soil_moisture, Licht = light): aus den Regeln DIESER Rolle,
-// nie aus dem Gesamturteil. Eine Regel an einem STUMMEN Geraet (z.stumm) zaehlt nie als erfuellt
-// und nie als verletzt (B3): ihr letzter Wert ist alt. Reihenfolge wie im Gesamturteil:
-// verletzt (frisch) · erfuellt (frisch) · stumm.
-function _gsStimmeRolle(rollenRegeln) {
-  if (!rollenRegeln.length) return 'keine_regel';
-  var v = rollenRegeln.filter(function (z) { return z.zustand === 'verletzt' && !z.stumm; });
-  if (v.some(function (z) { return z.op === 'below'; })) return 'verletzt_unten';
-  if (v.length) return 'verletzt_oben';
-  var frisch = rollenRegeln.filter(function (z) { return !z.stumm; });
-  if (frisch.some(function (z) { return z.zustand === 'erfuellt' && z.op === 'below'; })) return 'erfuellt_untergrenze';
-  if (frisch.some(function (z) { return z.zustand === 'erfuellt'; })) return 'erfuellt_obergrenze';
-  if (rollenRegeln.some(function (z) { return z.stumm; })) return 'stumm';
-  return 'nicht_pruefbar';
+// Zeitstufe eines Zeitstempels: heute · gestern · frueher · zukunft (falsche Uhr) · ohne (nicht lesbar)
+function _gsStimmeZeitstufe(ts) {
+  var t = new Date(ts); if (isNaN(t.getTime())) return 'ohne';
+  var tag = _gsKalTag(t), heute = gsHeuteTag();
+  if (tag === heute) return 'heute';
+  if (tag > heute) return 'zukunft';
+  var h = new Date(); var g = _gsKalTag(new Date(h.getFullYear(), h.getMonth(), h.getDate() - 1));
+  return tag === g ? 'gestern' : 'frueher';
 }
-// Wie viele Meldeintervalle ein Geraet schweigen darf, bevor es fuer die Stimme stumm ist. DIESELBE Grenze wie
-// die Stale-Regel in gsRegelnPruefen (`alt > 3 * iv * 1000`, dort als Literal) und docs/OEKOSYSTEM-V1.md
-// („seit 3 × interval_s nichts gehoert“) — wer die eine Zahl aendert, aendert die andere.
-var GS_STIMME_STILL_INTERVALLE = 3;
-// Schweigt das Geraet laenger als diese Grenze? Dieselbe Rechnung aus denselben Feldern wie die Stale-Regel
-// (g.capabilities.interval_s, g.last_seen_at) — aber OHNE dass es die Regel geben muss: das Regel-Formular
-// kennt nur „unter“ und „über“, eine Stale-Regel legt im Betrieb niemand an (Fund B1).
-// true = still · false = meldet sich · null = nicht entscheidbar (kein Meldeintervall — Geraet von Hand —
-// oder noch nie gesehen). Fuer null gibt es KEINE Altersgrenze; dort nennt der Satz das Alter des Werts (B2).
-function _gsStimmeGeraetStill(g) {
-  var iv = g && g.capabilities && g.capabilities.interval_s;
-  if (!iv || !g.last_seen_at) return null;
-  var alt = Date.now() - new Date(g.last_seen_at).getTime();
-  if (!isFinite(alt)) return null;
-  return alt > GS_STIMME_STILL_INTERVALLE * iv * 1000;
+function _gsStimmeIntervall(g) { var iv = g && g.capabilities && g.capabilities.interval_s; return (typeof iv === 'number' && isFinite(iv) && iv > 0) ? iv : 0; }
+// Hat die App die Werte eines GEKOPPELTEN Geraets frisch genug abgeholt, um ueber sein Schweigen zu urteilen?
+// Mit Meldeintervall: der letzte Abgleich ist hoechstens drei Intervalle her. Ohne: er ist von heute. Nicht gekoppelt: immer ja.
+function _gsStimmeAbgeholt(g) {
+  if (!g || !g.cloud_id) return true;
+  var am = g.cloud && g.cloud.abgeglichen_am, t = am ? new Date(am).getTime() : NaN;
+  if (!isFinite(t)) return false;
+  var iv = _gsStimmeIntervall(g);
+  return iv ? (Date.now() - t <= GS_STIMME_STILL_INTERVALLE * iv * 1000) : (_gsKalTag(new Date(t)) === gsHeuteTag());
 }
-// Stumm ist ein Geraet, wenn es laenger als drei Meldeintervalle schweigt (_gsStimmeGeraetStill), seine
-// Stale-Regel VERLETZT ist (gsRegelnPruefen, dieselbe Grenze) oder der Server es als verloren fuehrt
-// (status 'lost') — nicht schon, weil es eine Stale-Regel HAT: eine erfuellte heisst gerade, dass es sich
-// meldet (Fund N1).
-function _gsStimmeGeraetStumm(g, regeln) {
-  return !!(g && g.status === 'lost') || _gsStimmeGeraetStill(g) === true || (regeln || []).some(function (z) { return z.op === 'stale' && z.zustand === 'verletzt'; });
-}
-// Wie viele KALENDERTAGE (Ortszeit) der juengste plausible Wert einer Messgroesse zurueckliegt: 0 = heute,
-// 1 = gestern … · null = kein lesbarer Wert. Gelesen wird der Wert, an dem gsRegelnPruefen die Regel misst
-// (gsMesswerte, quality 2, der letzte) — nicht dessen Text „grund“ (Fund B2).
-function _gsStimmeWertTage(geraetId, metric) {
-  var w = gsMesswerte(geraetId, metric).filter(function (m) { return m && m.quality === 2; });
-  var t = w.length ? new Date(w[w.length - 1].ts) : null;
-  if (!t || isNaN(t.getTime())) return null;
-  var h = new Date();
-  return Math.max(0, Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5));
-}
-// Der Zusatz zum Satz, wenn ein Wert, auf den sich „gut“ / „feucht genug“ / „Licht passt“ stuetzt, nicht von heute
-// ist. KEINE Altersgrenze (die entscheidet Fernando): der Satz urteilt nicht, er nennt nur das Alter. Einzahl und
-// Mehrzahl sind zwei ganze Saetze.
-function _gsStimmeAlterSatz(tage) {
-  if (!(tage >= 1)) return '';
-  return ' ' + (tage === 1 ? _gsSatz('Ein Messwert, auf den ich mich stütze, ist von gestern.') : _gsSatz('Ein Messwert, auf den ich mich stütze, ist {1} Tage alt.', tage));
-}
-function gsPflanzenStimmeLage(p) {
-  var ger = _gsPflanzeGeraete(p), verletzt = [], erfuellt = 0, unklar = 0, alle = [], stumm = 0;
-  ger.forEach(function (g) {
-    var regeln = gsRegelnPruefen(g.id), gStumm = _gsStimmeGeraetStumm(g, regeln);
-    if (gStumm) {
-      stumm++;
-      // Ein stummes Geraet OHNE eigene Regel kaeme sonst in keinem Satz vor (B4): neben einem gesunden Geraet
-      // bliebe es bei „gut“. Es zaehlt als EIN Unklares — „nicht alles kann ich messen“.
-      if (!regeln.some(function (z) { return z.op !== 'stale'; })) unklar++;
-    }
-    regeln.forEach(function (z) {
-      if (z.op === 'stale') return;
-      alle.push({ metric: z.metric, op: z.op, zustand: z.zustand, stumm: gStumm, tage: (z.zustand === 'erfuellt' && !gStumm) ? _gsStimmeWertTage(g.id, z.metric) : null });
-      // Ein alter Wert eines stummen Geraets ist kein „erfuellt“ — und kein „verletzt“ (B3): „Bitte giess mich“ aus
-      // einem Wert, nach dem der Sensor verstummt ist, waere ein Befehl ohne Messung. Was sich nicht rechnen laesst,
-      // sagt es: die Regel zaehlt als unklar, der Satz ist der vom stummen Sensor.
-      if (gStumm) unklar++;
-      else if (z.zustand === 'verletzt') verletzt.push({ metric: z.metric, op: z.op });
-      else if (z.zustand === 'erfuellt') erfuellt++;
-      else unklar++;
-    });
-  });
-  var rollen = {
-    wasser: _gsStimmeRolle(alle.filter(function (z) { return z.metric === 'soil_moisture'; })),
-    licht: _gsStimmeRolle(alle.filter(function (z) { return z.metric === 'light'; }))
-  };
-  // Ein stummer Sensor ist kein „gut“: wenn ALLE Geraete stumm sind, sagt die Pflanze das (verletzt ist dann leer,
-  // B3 — eine verletzte Regel zaehlt nur an einem Geraet, das sich meldet).
-  var zustand = (ger.length && stumm === ger.length && !verletzt.length) ? 'stumm' : gsStimmeUrteil(verletzt, ger.length, erfuellt, unklar);
-  // Das Alter der Werte hinter einem „erfuellt“ (B2). gesamt: „gut“ stuetzt sich auf ALLE erfuellten Regeln, es
-  // zaehlt der aelteste ihrer Werte. wasser / licht: dort genuegt EINE erfuellte Untergrenze, es zaehlt der juengste.
-  var tageVon = function (filter, wahl) {
-    var t = alle.filter(function (z) { return z.tage != null && filter(z); }).map(function (z) { return z.tage; });
-    return t.length ? wahl.apply(null, t) : 0;
-  };
-  var alter = {
-    gesamt: tageVon(function () { return true; }, Math.max),
-    wasser: tageVon(function (z) { return z.metric === 'soil_moisture' && z.op === 'below'; }, Math.min),
-    licht: tageVon(function (z) { return z.metric === 'light' && z.op === 'below'; }, Math.min)
-  };
-  alter.genannt = (zustand === 'gut' || zustand === 'teilweise') ? alter.gesamt : 0;   // nur diese zwei Saetze nennen es
-  return { zustand: zustand, geraete: ger.length, erfuellt: erfuellt, unklar: unklar, rollen: rollen, alter: alter };
-}
-// Der Satz der Pflanze je Zustand (Ich-Form, kurz). Nie eine Zahl, die nicht gemessen wurde.
-// alterTage (B2): „gut“ und „alles in Ordnung“ nennen das Alter des aeltesten Werts, auf den sie sich stuetzen,
-// sobald er nicht von heute ist.
-function _gsStimmeSatz(zustand, geraete, alterTage) {
-  switch (zustand) {
-    case 'gut': return _gsSatz('Soweit ich messe, geht es mir gut.') + _gsStimmeAlterSatz(alterTage);
-    case 'stumm': return _gsSatz('Mein Sensor hat sich länger nicht gemeldet. Ich weiss gerade nicht, wie es mir geht.');
-    case 'teilweise': return _gsSatz('Bisher ist alles in Ordnung, aber nicht alles kann ich messen.') + _gsStimmeAlterSatz(alterTage);
-    case 'zu_wenig_wasser': return _gsSatz('Ich habe zu wenig Wasser. Bitte giess mich.');
-    case 'zu_viel_wasser': return _gsSatz('Ich habe zu viel Wasser. Lass die Erde erst abtrocknen.');
-    case 'zu_viel_licht': return _gsSatz('Mir ist zu viel Licht. Stell mich etwas schattiger.');
-    case 'zu_wenig_licht': return _gsSatz('Mir fehlt Licht. Stell mich heller.');
-    case 'schlechte_luft': return _gsSatz('Die Luft um mich passt mir gerade nicht.');
-    case 'unbekannt': return _gsSatz('Mit einem Messwert stimmt etwas nicht, aber ich kann es nicht genauer einordnen.');
-    default: return geraete ? _gsSatz('Mein Sensor meldet noch nichts Brauchbares.') : _gsSatz('Ich habe keinen Sensor, deshalb weiss ich nicht, wie es mir geht.');
+// Die Zeit-Klasse EINES Werts an SEINEM Geraet (T1–T3). heute = traegt ein Urteil · alles andere nicht.
+function _gsStimmeZeit(g, ts) {
+  var stufe = _gsStimmeZeitstufe(ts);
+  if (stufe === 'ohne' || stufe === 'zukunft') return 'uhr';
+  if (g && g.status === 'lost') return 'verloren';
+  if (g && g.status === 'paused') return 'pausiert';
+  var iv = _gsStimmeIntervall(g), alt = Date.now() - new Date(ts).getTime();
+  if (iv && alt > GS_STIMME_STILL_INTERVALLE * iv * 1000) {
+    // Der WERT entscheidet, nicht last_seen_at: ein frischer Wert ist frisch, auch wenn der Geraete-Stempel alt ist.
+    var gs = g.last_seen_at ? Date.now() - new Date(g.last_seen_at).getTime() : NaN;
+    return (isFinite(gs) && gs <= GS_STIMME_STILL_INTERVALLE * iv * 1000) ? 'wert_still' : 'still';
   }
+  return stufe === 'heute' ? 'heute' : 'datiert';
+}
+// EIN Lesen je Geraet: je Messgroesse der letzte plausible Wert (dieselbe Auswahl wie gsRegelnPruefen: quality 2, der letzte
+// nach ts), der letzte ueberhaupt, und das Hoch der letzten 24 Stunden samt Deckung. Ohne Prototyp: der Schluessel ist fremd.
+function _gsStimmeWerte(g) {
+  var out = Object.create(null), jetzt = Date.now(), iv = _gsStimmeIntervall(g);
+  gsMesswerte(g.id).forEach(function (m) {
+    if (!m || m.metric == null) return;
+    var mk = String(m.metric);
+    var o = out[mk] || (out[mk] = { plausibel: null, letzter: null, hoch: null, n24: 0, luecke: false, _vor: null });
+    o.letzter = m;
+    if (m.quality !== 2) return;
+    o.plausibel = m;
+    var t = new Date(m.ts).getTime();
+    if (typeof m.wert === 'number' && isFinite(m.wert) && isFinite(t) && jetzt - t <= GS_STIMME_TAG_MS && t <= jetzt) {
+      if (o._vor == null) { if (!iv || t - (jetzt - GS_STIMME_TAG_MS) > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true; }
+      else if (!iv || t - o._vor > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true;
+      o._vor = t; o.n24++;
+      if (!o.hoch || m.wert > o.hoch.wert) o.hoch = m;
+    }
+  });
+  Object.keys(out).forEach(function (k) {
+    var o = out[k];
+    // gedeckt = ein Geraet MIT Meldeintervall hat die letzten 24 h lueckenlos gemeldet (keine Pause > 3 Intervalle, bis jetzt)
+    o.gedeckt = !!(iv && o.n24 > 0 && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000);
+    delete o._vor;
+  });
+  return out;
+}
+// Wann wurde zuletzt gegossen? Aus dem Pflegeverlauf DIESER Pflanze (p.diary, action 'water') — nie aus tasks.water.lastDone:
+// das steht beim Anlegen einer Pflanze auf „jetzt“ und wird von jedem Pflege-Eintrag auf „jetzt“ gesetzt, auch von einem rueckdatierten.
+function _gsStimmeGegossen(p) {
+  var t = 0;
+  (Array.isArray(p && p.diary) ? p.diary : []).forEach(function (e) { if (e && e.action === 'water') { var x = window._gsEintragZeit(e); if (x > t) t = x; } });
+  return (t && t <= Date.now()) ? t : null;
+}
+function _gsStimmeLesbar(wert, schwelle) {
+  return typeof wert === 'number' && isFinite(wert) && schwelle !== null && schwelle !== '' && typeof schwelle !== 'boolean' && isFinite(Number(schwelle));
+}
+// Die Befunde: je Regel einer, je Messgroesse ohne Regel einer, je Geraet ohne alles einer.
+function gsPflanzenStimmeBefunde(p) {
+  var ger = _gsPflanzeGeraete(p), befunde = [], gegossen = _gsStimmeGegossen(p), alleRegeln = gsRegeln();
+  ger.forEach(function (g) {
+    var werte = _gsStimmeWerte(g), mitRegel = Object.create(null), n0 = befunde.length;
+    gsRegelnPruefen(g.id).forEach(function (z) {
+      if (!z || z.op === 'stale') return;              // das Schweigen rechnet _gsStimmeZeit am Wert — auch ohne Stale-Regel
+      if (z.metric == null) return;                    // eine Regel OHNE Messgroesse (kaputte Daten) hat keinen Namen und keinen Wert: nichts behaupten
+      // Eine Groesse, die der Katalog (noch) nicht kennt, wird nicht verschwiegen: ihr Schluessel steht als Name da.
+      var k = _gsMetric(z.metric) || { key: String(z.metric), unit: '', label_de: String(z.metric) };
+      mitRegel[String(z.metric)] = true;
+      var w = werte[String(z.metric)] || {}, lp = w.plausibel || null, r = null;
+      for (var i = 0; i < alleRegeln.length; i++) if (alleRegeln[i] && alleRegeln[i].id === z.regel_id) { r = alleRegeln[i]; break; }
+      var b = { g: g, k: k, rolle: _gsStimmeRolleVon(k), op: z.op === 'above' ? 'above' : 'below', schwelle: z.threshold, aktion: z.action || 'notify',
+                warte: (r && r.for_minutes > 0) ? r.for_minutes : 0, w: lp, roh: w.letzter || null, hoch: w.hoch || null, gedeckt: !!w.gedeckt, n24: w.n24 || 0,
+                gegossen: null, nachGiessen: null, abrufAlt: false };
+      if (!lp) { b.art = w.letzter ? 'unplausibel' : 'kein_wert'; b.zeit = 'ohne'; befunde.push(b); return; }
+      b.zeit = _gsStimmeZeit(g, lp.ts);
+      b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g);
+      // Kaputte Daten (Wert keine Zahl, Grenze leer): gsRegelnPruefen rechnet daraus „erfuellt“ (NaN < 20 ist false) — die Stimme nicht.
+      if (!_gsStimmeLesbar(lp.wert, z.threshold)) { b.art = 'unlesbar'; befunde.push(b); return; }
+      var sw = Number(z.threshold), aussen = b.op === 'below' ? lp.wert < sw : lp.wert > sw;
+      if (z.zustand === 'verletzt' && aussen) b.art = 'aussen';
+      else if (z.zustand === 'erfuellt' && !aussen) b.art = 'innen';
+      else if (z.zustand === 'nicht_pruefbar' && aussen && b.warte) b.art = 'wartet';
+      else b.art = 'unklar';                           // Regelpruefung und gelesener Wert passen nicht zusammen: nichts behaupten
+      var tw = new Date(lp.ts).getTime();
+      // T4 · Giessen NACH der Messung ueberholt, was ein Giessen aendert.
+      if (b.rolle === 'wasser' && gegossen && gegossen > tw && ((b.op === 'below' && (b.art === 'aussen' || b.art === 'wartet')) || (b.op === 'above' && b.art === 'innen'))) b.gegossen = gegossen;
+      // Obergrenze nach dem Giessen: gegossen VOR dem letzten Wert, und seither lag jeder plausible Wert darueber.
+      if (b.rolle === 'wasser' && b.op === 'above' && b.art === 'aussen' && gegossen && gegossen <= tw) {
+        var seither = gsMesswerte(g.id, z.metric).filter(function (m) { return m && m.quality === 2 && new Date(m.ts).getTime() >= gegossen; });
+        if (seither.length && seither.every(function (m) { return typeof m.wert === 'number' && m.wert > sw; })) b.nachGiessen = gegossen;
+      }
+      befunde.push(b);
+    });
+    Object.keys(werte).forEach(function (mk) {
+      if (mitRegel[mk]) return;
+      var k = _gsMetric(mk) || { key: mk, unit: '', label_de: mk }, w = werte[mk];
+      var b = { g: g, k: k, rolle: _gsStimmeRolleVon(k), op: null, schwelle: null, aktion: null, warte: 0, w: w.plausibel, roh: w.letzter, hoch: w.hoch, gedeckt: !!w.gedeckt, n24: w.n24 || 0,
+                gegossen: null, nachGiessen: null, abrufAlt: false, art: w.plausibel ? 'ohne_regel' : 'unplausibel' };
+      b.zeit = w.plausibel ? _gsStimmeZeit(g, w.plausibel.ts) : 'ohne';
+      if (w.plausibel && !(typeof w.plausibel.wert === 'number' && isFinite(w.plausibel.wert))) b.art = 'unlesbar';
+      b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g);
+      befunde.push(b);
+    });
+    if (befunde.length === n0) {
+      // Ein Geraet ohne Wert und ohne Regel kommt trotzdem vor — auch wenn es schweigt, verloren oder pausiert ist.
+      var zl = 'ohne', iv = _gsStimmeIntervall(g);
+      if (g.status === 'lost') zl = 'verloren'; else if (g.status === 'paused') zl = 'pausiert';
+      else if (iv && g.last_seen_at) { var a = Date.now() - new Date(g.last_seen_at).getTime(); if (isFinite(a) && a > GS_STIMME_STILL_INTERVALLE * iv * 1000) zl = 'still'; }
+      befunde.push({ g: g, k: null, rolle: null, op: null, art: 'geraet_leer', zeit: zl, w: null, roh: null, gegossen: null, nachGiessen: null, abrufAlt: zl === 'still' && !_gsStimmeAbgeholt(g) });
+    }
+  });
+  // Derselbe Stand wie „Heute zu tun“: die EINE Faelligkeits-Rechnung, dieselbe Pflanze (das Objekt, nicht nur die Id).
+  var faellig = false;
+  try { faellig = gsGetDueTasks().some(function (x) { return x && x.plant === p && x.key === 'water' && x.days <= 0; }); } catch (_) {}
+  return { geraete: ger.length, befunde: befunde, gegossen: gegossen, giessenFaellig: faellig };
+}
+
+// ── Bausteine der Saetze. Jede Vorlage ist ein GANZER Satz (oder eine ganze Klammer-Angabe) als Literal in _gsSatz. ──
+// Eine Zahl so, dass die Anzeige nie das Gegenteil der Messung sagt. Gezeigt wird wie im Messwerte-Fenster (Katalog-Rundung,
+// _gsMwFmt) — aber nur, solange der GERUNDETE Wert zur Grenze so steht wie der gemessene (darunter · gleich · darueber):
+// 19,6 % bei Grenze 20 % darf nicht „20 %“ heissen, 13,4 % ueber 13,2 % nicht „13 %“. Sonst bekommt der Wert so viele
+// Stellen, bis es stimmt (hoechstens vier mehr), und zuletzt steht der Rohwert da. Die Grenze der Person steht ungerundet da.
+// Eine Groesse ohne Einheit (nicht im Katalog) endete sonst auf ein Leerzeichen.
+function _gsStimmeFmt(v, k) { return String(_gsMwFmt(v, k)).trim(); }
+function _gsStimmeGrenze(sw, k) { return (String(Number(sw)).replace('.', ',') + (k && k.unit ? ' ' + k.unit : '')).trim(); }
+function _gsStimmeZahl(v, k, gegen) {
+  var x = Number(v), g = Number(gegen);
+  if (gegen == null || gegen === '' || !isFinite(g) || !isFinite(x)) return _gsStimmeFmt(v, k);
+  var d0 = (k && typeof k.decimals === 'number') ? k.decimals : 1, seite = function (a) { return a < g ? -1 : a > g ? 1 : 0; };
+  for (var d = d0; d <= d0 + 4; d++) {
+    var p10 = Math.pow(10, d);
+    if (seite(Math.round(x * p10) / p10) === seite(x)) return _gsStimmeFmt(x, { decimals: d, unit: k ? k.unit : '' });
+  }
+  return (String(x).replace('.', ',') + (k && k.unit ? ' ' + k.unit : '')).trim();
+}
+function _gsStimmeWann(ts) {
+  var st = _gsStimmeZeitstufe(ts);
+  if (st === 'ohne') return _gsSatz('Zeitpunkt unbekannt');
+  var z = _gsKalZeit(ts) || '00:00';    // _gsKalZeit gibt fuer genau Mitternacht null — die Uhrzeit IST dann 00:00
+  if (st === 'heute') return _gsSatz('heute {1}', z);
+  if (st === 'gestern') return _gsSatz('gestern {1}', z);
+  return _gsSatz('am {1} um {2}', new Date(ts).toLocaleDateString(gsLocale()), z);
+}
+function _gsStimmeWoher(g) {
+  return (g && g.kind === 'manual') ? _gsSatz('von Hand, „{1}“', (g && g.name) || '?') : _gsSatz('Gerät „{1}“', (g && g.name) || '?');
+}
+// Die Messzeile: OHNE Verb der Gegenwart, also in jedem Alter wahr — das Alter steht in der Klammer.
+// „nicht unter“ / „nicht über“ statt „über“ / „unter“: ein Wert GENAU auf der Grenze verletzt die Regel nicht.
+function _gsStimmeZeile(b) {
+  var k = b.k, name = k ? _gsMetricLabel(k) : '', wo = _gsStimmeWoher(b.g);
+  if (b.art === 'geraet_leer') {
+    var t0 = _gsStimmeAltSatz(b); if (t0) return t0;
+    return b.g.kind === 'manual' ? _gsSatz('„{1}“: noch nichts gemessen.', b.g.name || '?') : _gsSatz('Gerät „{1}“: noch kein Messwert.', b.g.name || '?');
+  }
+  if (b.art === 'kein_wert') return _gsSatz('{1}: noch kein Messwert ({2}).', name, wo);
+  // Ein unplausibler Wert, der nicht einmal eine Zahl ist (kaputte Daten), stuende sonst als „NaN“ da.
+  var rohZahl = !!b.roh && typeof b.roh.wert === 'number' && isFinite(b.roh.wert);
+  if (b.art === 'unplausibel' && rohZahl) return _gsSatz('{1}: {2} – ausserhalb des Messbereichs, daraus lese ich nichts ab ({3}, {4}).', name, _gsStimmeFmt(b.roh.wert, k), _gsStimmeWann(b.roh.ts), wo);
+  if (b.art === 'unlesbar' || b.art === 'unplausibel') return _gsSatz('{1}: Der letzte Wert oder deine Grenze ist nicht lesbar ({2}, {3}).', name, _gsStimmeWann((b.w || b.roh).ts), wo);
+  var wert = _gsStimmeZahl(b.w.wert, k, b.schwelle), wann = _gsStimmeWann(b.w.ts), sw = _gsStimmeGrenze(b.schwelle, k);
+  if (b.art === 'ohne_regel') return _gsSatz('{1}: {2} – dazu hast du keine Regel gesetzt ({3}, {4}).', name, wert, wann, wo);
+  if (b.art === 'unklar') return _gsSatz('{1}: {2} – deine Regel lässt sich daran nicht prüfen ({3}, {4}).', name, wert, wann, wo);
+  if (b.art === 'wartet') return b.op === 'below'
+    ? _gsSatz('{1}: {2} – unter deiner Untergrenze von {3}; die Regel gilt erst, wenn das {4} Min anhält ({5}, {6}).', name, wert, sw, b.warte, wann, wo)
+    : _gsSatz('{1}: {2} – über deiner Obergrenze von {3}; die Regel gilt erst, wenn das {4} Min anhält ({5}, {6}).', name, wert, sw, b.warte, wann, wo);
+  if (b.art === 'aussen') return b.op === 'below'
+    ? _gsSatz('{1}: {2} – unter deiner Untergrenze von {3} ({4}, {5}).', name, wert, sw, wann, wo)
+    : _gsSatz('{1}: {2} – über deiner Obergrenze von {3} ({4}, {5}).', name, wert, sw, wann, wo);
+  return b.op === 'below'
+    ? _gsSatz('{1}: {2} – nicht unter deiner Untergrenze von {3} ({4}, {5}).', name, wert, sw, wann, wo)
+    : _gsSatz('{1}: {2} – nicht über deiner Obergrenze von {3} ({4}, {5}).', name, wert, sw, wann, wo);
+}
+// Licht „unter X“: ein einzelner Wert ist kein Tagesurteil. tag_ok · tag_dunkel (nur bei lueckenloser Deckung) · einzeln
+function _gsStimmeLichtTag(b) {
+  if (!(b.rolle === 'licht' && b.op === 'below' && b.art === 'aussen')) return null;
+  if (b.hoch && b.hoch.wert >= Number(b.schwelle)) return 'tag_ok';
+  if (b.gedeckt) return 'tag_dunkel';
+  return 'einzeln';
+}
+function _gsStimmeAlt(b) { return b.zeit !== 'heute'; }
+// Warum ein Wert nichts ueber jetzt sagt. Bei einem gekoppelten Geraet, dessen Werte die App nicht frisch abgeholt hat,
+// steht DAS da — nicht, dass der Sensor schweige (das weiss die App dann nicht).
+function _gsStimmeAltSatz(b) {
+  var wo = (b.g && b.g.name) || '?', wann = b.w ? _gsStimmeWann(b.w.ts) : '';
+  if (b.abrufAlt) return _gsSatz('Neuere Werte von Gerät „{1}“ hat die App noch nicht abgeholt.', wo);
+  switch (b.zeit) {
+    case 'verloren': return _gsSatz('Gerät „{1}“ gilt als nicht erreichbar. Was es zuletzt gemessen hat, sagt nichts über jetzt.', wo);
+    case 'still': return _gsSatz('Gerät „{1}“: Die letzte Meldung, die hier ankam, ist länger her als drei seiner Meldeabstände.', wo);
+    case 'wert_still': return _gsSatz('{1}: Dieser Wert von Gerät „{2}“ ist älter als drei seiner Meldeabstände.', b.k ? _gsMetricLabel(b.k) : '', wo);
+    case 'pausiert': return _gsSatz('Gerät „{1}“ ist pausiert. Was es zuletzt gemessen hat, sagt nichts über jetzt.', wo);
+    case 'uhr': return _gsSatz('Ein Messwert trägt eine Zeit, die nicht stimmen kann ({1}). Für jetzt lese ich daraus nichts ab.', wann);
+    default: return '';
+  }
+}
+// Die Antwort: eine Liste ganzer Saetze. frage: wie · wasser · licht
+function gsPflanzenStimmeAntwort(p, frage) {
+  var L = gsPflanzenStimmeBefunde(p), s = [], B = L.befunde;
+  var zeilen = function (liste, max) { liste.slice(0, max).forEach(function (b) { s.push(_gsStimmeZeile(b)); }); if (liste.length > max) s.push(liste.length - max === 1 ? _gsSatz('Dazu kommt ein weiterer Messwert.') : _gsSatz('Dazu kommen {1} weitere Messwerte.', liste.length - max)); };
+  var altSaetze = function (liste) { var da = Object.create(null), fern = false; liste.forEach(function (b) { var t = _gsStimmeAltSatz(b); if (t && !da[t]) { da[t] = 1; s.push(t); } if (b.g && b.g.cloud_id && _gsStimmeAlt(b)) fern = true; });
+    // Ohne Empfang kann das Schweigen am Telefon liegen, nicht am Sensor — das sagt die Pflanze dazu.
+    if (fern && typeof navigator !== 'undefined' && navigator.onLine === false) s.push(_gsSatz('Ohne Empfang kommen hier keine neuen Messwerte an.')); };
+  // Was ausserhalb lag, steht in einer Liste alter Werte zuerst.
+  var aussenZuerst = function (liste) { return liste.filter(function (b) { return b.art === 'aussen' || b.art === 'wartet'; }).concat(liste.filter(function (b) { return b.art !== 'aussen' && b.art !== 'wartet'; })); };
+  var fertig = function (kern) { if (!s.length) s.push(_gsSatz('Dazu kann ich nichts sagen.')); return { saetze: s, lage: L, kern: kern }; };
+  if (!L.geraete) {
+    s.push(frage === 'wasser' ? _gsSatz('Das kann ich nicht sagen: meine Erde wird nicht gemessen.') : frage === 'licht' ? _gsSatz('Das kann ich nicht sagen: mein Licht wird nicht gemessen.') : _gsSatz('Ich habe keinen Sensor und keine Messung von Hand. Wie es mir geht, kann ich nicht sagen.'));
+    return fertig('kein_geraet');
+  }
+  if (frage === 'wasser' || frage === 'licht') {
+    var R = B.filter(function (b) { return b.rolle === frage; }), kern = '', gezeigt = [];
+    var zeig = function (liste, max) { zeilen(liste, max); gezeigt = gezeigt.concat(liste); };
+    var frisch = R.filter(function (b) { return !_gsStimmeAlt(b) && !b.gegossen; });
+    var unten = frisch.filter(function (b) { return b.op === 'below'; });
+    var aU = unten.filter(function (b) { return b.art === 'aussen'; }), wU = unten.filter(function (b) { return b.art === 'wartet'; }), iU = unten.filter(function (b) { return b.art === 'innen'; });
+    var aO = frisch.filter(function (b) { return b.op === 'above' && b.art === 'aussen'; }), wO = frisch.filter(function (b) { return b.op === 'above' && b.art === 'wartet'; }), iO = frisch.filter(function (b) { return b.op === 'above' && b.art === 'innen'; });
+    if (!R.length) { s.push(frage === 'wasser' ? _gsSatz('Das kann ich nicht sagen: meine Erde wird nicht gemessen.') : _gsSatz('Das kann ich nicht sagen: mein Licht wird nicht gemessen.')); return fertig('nicht_gemessen'); }
+    if (frage === 'wasser') {
+      if (aU.length) { kern = 'ja'; s.push(_gsSatz('Nach deiner Regel ja: der Feuchtewert von heute liegt unter deiner Untergrenze.')); zeig(aU, 99);
+        if (aU.some(function (b) { return b.aktion === 'task:water'; }) && L.giessenFaellig) s.push(_gsSatz('Giessen steht heute auf deinem Plan.')); }
+      else if (aO.length) { kern = 'nein_nass'; s.push(_gsSatz('Nach deiner Regel nicht: der Feuchtewert von heute liegt über deiner Obergrenze.')); zeig(aO, 99);
+        aO.forEach(function (b) { if (b.nachGiessen) s.push(_gsSatz('Seit dem Giessen lag jeder Messwert darüber (gegossen: {1}).', _gsStimmeWann(b.nachGiessen))); }); }
+      else if (wU.length) { kern = 'wartet'; s.push(_gsSatz('Der Feuchtewert von heute liegt unter deiner Untergrenze. Deine Regel wartet noch ab.')); zeig(wU, 99); }
+      else if (wO.length) { kern = 'wartet'; s.push(_gsSatz('Der Feuchtewert von heute liegt über deiner Obergrenze. Deine Regel wartet noch ab.')); zeig(wO, 99); }
+      else if (iU.length) { kern = 'nein'; s.push(_gsSatz('Nach deiner Regel nicht: der Feuchtewert von heute liegt nicht unter deiner Untergrenze.')); zeig(iU, GS_STIMME_ZEILEN_MAX); }
+      else if (iO.length) { kern = 'nur_oben'; s.push(_gsSatz('Über deiner Obergrenze liegt der Feuchtewert von heute nicht. Ob er hoch genug ist, weiss ich ohne Untergrenze nicht.')); zeig(iO, GS_STIMME_ZEILEN_MAX); }
+    } else {
+      var aUL = aU.map(function (b) { return { b: b, t: _gsStimmeLichtTag(b) }; });
+      var dunkel = aUL.filter(function (x) { return x.t === 'tag_dunkel'; }), einzeln = aUL.filter(function (x) { return x.t === 'einzeln'; }), tagOk = aUL.filter(function (x) { return x.t === 'tag_ok'; });
+      if (aO.length) { kern = 'zu_hell'; s.push(_gsSatz('Der Lichtwert von heute liegt über deiner Obergrenze.')); zeig(aO, 99); }
+      else if (dunkel.length) { kern = 'tag_dunkel'; s.push(_gsSatz('In den letzten 24 Stunden lag jeder Lichtwert unter deiner Untergrenze.')); zeig(dunkel.map(function (x) { return x.b; }), 99);
+        dunkel.forEach(function (x) { s.push(_gsSatz('Höchster Wert: {1} ({2}, {3} Messwerte), deine Untergrenze: {4}.', _gsStimmeZahl(x.b.hoch.wert, x.b.k, x.b.schwelle), _gsStimmeWann(x.b.hoch.ts), x.b.n24, _gsStimmeGrenze(x.b.schwelle, x.b.k))); }); }
+      else if (einzeln.length) { kern = 'einzeln'; s.push(_gsSatz('Der letzte Lichtwert liegt unter deiner Untergrenze. Ob mir über den Tag Licht fehlt, sagt er nicht.')); zeig(einzeln.map(function (x) { return x.b; }), 99); }
+      else if (tagOk.length) { kern = 'letzter_dunkler'; s.push(_gsSatz('Der letzte Lichtwert liegt unter deiner Untergrenze. In den letzten 24 Stunden wurde aber mehr gemessen.')); zeig(tagOk.map(function (x) { return x.b; }), 99);
+        tagOk.forEach(function (x) { s.push(_gsSatz('Höchster Wert: {1} ({2}).', _gsStimmeZahl(x.b.hoch.wert, x.b.k, x.b.schwelle), _gsStimmeWann(x.b.hoch.ts))); }); }
+      else if (wU.length || wO.length) { kern = 'wartet'; s.push(_gsSatz('Der Lichtwert von heute liegt ausserhalb deiner Grenze. Deine Regel wartet noch ab.')); zeig(wU.concat(wO), 99); }
+      else if (iU.length) { kern = 'passt'; s.push(_gsSatz('Der Lichtwert von heute liegt nicht unter deiner Untergrenze.')); zeig(iU, GS_STIMME_ZEILEN_MAX); }
+      else if (iO.length) { kern = 'nur_oben'; s.push(_gsSatz('Über deiner Obergrenze liegt der Lichtwert von heute nicht. Ob es hell genug ist, weiss ich ohne Untergrenze nicht.')); zeig(iO, GS_STIMME_ZEILEN_MAX); }
+    }
+    if (kern) {
+      // Was die Rolle heute SONST noch gemessen hat (ein zweites Geraet, die andere Grenze), steht darunter — nichts faellt weg.
+      var rest = frisch.filter(function (b) { return gezeigt.indexOf(b) < 0 && (b.art === 'aussen' || b.art === 'wartet' || b.art === 'innen'); });
+      if (rest.length) zeilen(aussenZuerst(rest), 99);
+    } else {
+      // Nichts von heute mit Regel: sagen, WARUM nicht — in der Reihenfolge, die am meisten erklaert.
+      var geg = R.filter(function (b) { return b.gegossen; }), alt = R.filter(function (b) { return !b.gegossen && b.w && b.op && b.art !== 'unlesbar' && _gsStimmeAlt(b); }), ohneR = R.filter(function (b) { return b.art === 'ohne_regel'; }), leer = R.filter(function (b) { return b.art === 'kein_wert' || b.art === 'unplausibel'; }), unkl = R.filter(function (b) { return b.art === 'unlesbar' || (b.art === 'unklar' && !_gsStimmeAlt(b)); });
+      if (geg.length) { kern = 'gegossen'; s.push(_gsSatz('Das weiss ich nicht: mein letzter Feuchtewert ist von vor dem Giessen (gegossen: {1}).', _gsStimmeWann(geg[0].gegossen))); zeilen(geg, 99); }
+      else if (alt.length) { kern = 'alt'; var nurDat = alt.every(function (b) { return b.zeit === 'datiert'; });
+        s.push(frage === 'wasser' ? (nurDat ? _gsSatz('Das weiss ich nicht: von heute habe ich keinen Feuchtewert.') : _gsSatz('Das weiss ich nicht: ich habe keinen aktuellen Feuchtewert.'))
+                                  : (nurDat ? _gsSatz('Das weiss ich nicht: von heute habe ich keinen Lichtwert.') : _gsSatz('Das weiss ich nicht: ich habe keinen aktuellen Lichtwert.'))); altSaetze(alt); zeilen(aussenZuerst(alt), 99);
+        if (frage === 'wasser' && L.giessenFaellig) s.push(_gsSatz('Nach deinem Giessplan ist Giessen fällig.')); }
+      else if (unkl.length) { kern = 'unklar'; s.push(_gsSatz('Das weiss ich nicht: deine Regel dazu lässt sich nicht prüfen.')); zeilen(unkl, 99); }
+      else if (ohneR.length) { kern = 'ohne_regel'; s.push(frage === 'wasser' ? _gsSatz('Meine Erde wird gemessen, aber du hast keine Regel dazu gesetzt. Ob es genug ist, weiss ich nicht.') : _gsSatz('Mein Licht wird gemessen, aber du hast keine Regel dazu gesetzt. Ob es passt, weiss ich nicht.')); altSaetze(ohneR); zeilen(ohneR, 99); }
+      else { kern = 'kein_wert'; s.push(frage === 'wasser' ? _gsSatz('Für meine Erde gibt es noch keinen brauchbaren Messwert.') : _gsSatz('Für mein Licht gibt es noch keinen brauchbaren Messwert.')); zeilen(leer, 99); }
+    }
+    return fertig(kern);
+  }
+  // ── „Wie geht es dir?“ ── Reihenfolge: ausserhalb · wartet · alt/stumm · nicht pruefbar · letzter Lichtwert dunkler · im Rahmen · ohne Regel · leer
+  var mitW = B.filter(function (b) { return b.w && b.op && b.art !== 'unlesbar'; });
+  var heute = mitW.filter(function (b) { return !_gsStimmeAlt(b) && !b.gegossen; });
+  var aussen = heute.filter(function (b) { return b.art === 'aussen' && _gsStimmeLichtTag(b) !== 'tag_ok'; });
+  var letzterDunkler = heute.filter(function (b) { return b.art === 'aussen' && _gsStimmeLichtTag(b) === 'tag_ok'; });
+  var wartet = heute.filter(function (b) { return b.art === 'wartet'; });
+  var innen = heute.filter(function (b) { return b.art === 'innen'; });
+  var altL = mitW.filter(function (b) { return _gsStimmeAlt(b) || b.gegossen; });
+  var offen = B.filter(function (b) { return (b.op && (b.art === 'kein_wert' || b.art === 'unplausibel')) || b.art === 'unlesbar' || (b.art === 'unklar' && !_gsStimmeAlt(b)); });
+  var leerG = B.filter(function (b) { return b.art === 'geraet_leer' || (!b.op && b.art === 'unplausibel'); });
+  var ohne = B.filter(function (b) { return b.art === 'ohne_regel'; });
+  var kernW = '';
+  if (aussen.length) { kernW = 'aussen'; s.push(aussen.length === 1 ? _gsSatz('Von heute liegt ein Messwert ausserhalb deiner Regeln.') : _gsSatz('Von heute liegen {1} Messwerte ausserhalb deiner Regeln.', aussen.length)); zeilen(aussen, 99);
+    if (aussen.some(function (b) { return _gsStimmeLichtTag(b) === 'einzeln'; })) s.push(_gsSatz('Ein einzelner Lichtwert sagt nicht, ob mir über den Tag Licht fehlt.'));
+    aussen.forEach(function (b) { if (_gsStimmeLichtTag(b) === 'tag_dunkel') s.push(_gsSatz('Höchster Wert: {1} ({2}, {3} Messwerte), deine Untergrenze: {4}.', _gsStimmeZahl(b.hoch.wert, b.k, b.schwelle), _gsStimmeWann(b.hoch.ts), b.n24, _gsStimmeGrenze(b.schwelle, b.k))); });
+    if (aussen.some(function (b) { return b.rolle === 'wasser' && b.op === 'below' && b.aktion === 'task:water'; }) && L.giessenFaellig) s.push(_gsSatz('Giessen steht heute auf deinem Plan.'));
+    aussen.forEach(function (b) { if (b.nachGiessen) s.push(_gsSatz('Seit dem Giessen lag jeder Messwert darüber (gegossen: {1}).', _gsStimmeWann(b.nachGiessen))); }); }
+  if (wartet.length) { if (!kernW) kernW = 'wartet'; s.push(wartet.length === 1 ? _gsSatz('Ein Messwert von heute liegt ausserhalb deiner Grenze, aber deine Regel wartet noch ab.') : _gsSatz('{1} Messwerte von heute liegen ausserhalb deiner Grenzen, aber deine Regeln warten noch ab.', wartet.length)); zeilen(wartet, 99); }
+  if (altL.length) { if (!kernW) kernW = (innen.length || letzterDunkler.length) ? 'teilweise' : 'alt';
+    var gg = altL.filter(function (b) { return b.gegossen; }), rest2 = altL.filter(function (b) { return !b.gegossen; });
+    if (rest2.length) {
+      if (!heute.length) s.push(rest2.every(function (b) { return b.zeit === 'datiert'; })
+        ? _gsSatz('Von heute habe ich keinen Messwert mit Regel. Wie es mir jetzt geht, weiss ich nicht.')
+        : _gsSatz('Ich habe keinen aktuellen Messwert mit Regel. Wie es mir jetzt geht, weiss ich nicht.'));
+      else s.push(rest2.length === 1 ? _gsSatz('Ein Messwert ist nicht von heute oder nicht mehr aktuell. Für jetzt lese ich daraus nichts ab.') : _gsSatz('{1} Messwerte sind nicht von heute oder nicht mehr aktuell. Für jetzt lese ich daraus nichts ab.', rest2.length));
+      altSaetze(rest2); zeilen(aussenZuerst(rest2), 99);
+      if (L.giessenFaellig && rest2.some(function (b) { return b.rolle === 'wasser'; })) s.push(_gsSatz('Nach deinem Giessplan ist Giessen fällig.')); }
+    if (gg.length) { s.push(_gsSatz('Ein Feuchtewert ist von vor dem Giessen (gegossen: {1}). Einen neueren habe ich nicht.', _gsStimmeWann(gg[0].gegossen))); zeilen(gg, 99); } }
+  if (offen.length) { if (!kernW) kernW = (innen.length || letzterDunkler.length) ? 'teilweise' : 'offen'; s.push(offen.length === 1 ? _gsSatz('Eine Regel kann ich nicht prüfen.') : _gsSatz('{1} Regeln kann ich nicht prüfen.', offen.length)); zeilen(offen, 99); }
+  if (letzterDunkler.length) { if (!kernW) kernW = 'letzter_dunkler';
+    s.push(_gsSatz('Der letzte Lichtwert liegt unter deiner Untergrenze. In den letzten 24 Stunden wurde aber mehr gemessen.')); zeilen(letzterDunkler, 99);
+    letzterDunkler.forEach(function (b) { s.push(_gsSatz('Höchster Wert: {1} ({2}).', _gsStimmeZahl(b.hoch.wert, b.k, b.schwelle), _gsStimmeWann(b.hoch.ts))); }); }
+  if (innen.length) {
+    if (!kernW) { kernW = 'gut'; s.push(_gsSatz('Alle Messwerte von heute, für die du eine Regel gesetzt hast, liegen im Rahmen.')); }
+    else s.push(innen.length === 1 ? _gsSatz('Im Rahmen deiner Regeln liegt heute ein Messwert.') : _gsSatz('Im Rahmen deiner Regeln liegen heute {1} Messwerte.', innen.length));
+    zeilen(innen, GS_STIMME_ZEILEN_MAX);
+  }
+  if (ohne.length) { if (!kernW) { kernW = 'ohne_regel'; s.push(_gsSatz('Ich habe Messwerte, aber du hast noch keine Regel gesetzt, an der ich sie messen kann.')); }
+    else s.push(_gsSatz('Ohne Regel von dir bleiben:')); altSaetze(ohne); zeilen(ohne, GS_STIMME_ZEILEN_MAX); }
+  if (leerG.length) { if (!kernW) { kernW = 'leer'; s.push(_gsSatz('Für mich ist noch nichts Brauchbares gemessen.')); } zeilen(leerG, GS_STIMME_ZEILEN_MAX); }
+  return fertig(kernW || 'offen');
+}
+// Der Stand beim Oeffnen: der Text der Antwort auf „Wie geht es dir?“ — eine Zeile je Satz. Angehaengt wird nur, wenn er ein
+// anderer ist als der des letzten Stands (neuer Wert, anderer Tag, andere Lage, andere Sprache). `ersetze` ist der Stand, den
+// DIESES Oeffnen eben geschrieben hat: kommt gleich darauf der Abgleich mit neuen Werten, wird er ueberschrieben statt verdoppelt —
+// aber nur, solange er der letzte Eintrag ist (keine Frage dazwischen). Rein: schreibt nicht in den Speicher.
+// Rueckgabe: der neue bzw. ueberschriebene Eintrag, oder null (nichts geaendert).
+function _gsStimmeStandAnhaengen(liste, antwort, jetztIso, ersetze) {
+  var text = antwort.saetze.join('\n'), letzter = null;
+  liste.forEach(function (e) { if (e && e.von === 'pflanze' && e.art === 'stand') letzter = e; });
+  if (letzter && letzter.text === text) return null;
+  if (ersetze && liste.length && liste[liste.length - 1] === ersetze && ersetze.art === 'stand') { ersetze.ts = jetztIso; ersetze.z = antwort.kern; ersetze.text = text; return ersetze; }
+  var e = { ts: jetztIso, von: 'pflanze', art: 'stand', z: antwort.kern, text: text };
+  liste.push(e);
+  return e;
 }
 // Die Ablage hat KEINEN Prototyp: der Schluessel ist eine Pflanzen-Id aus fremder Hand (Backup, Abgleich), und
 // „__proto__“ besteht _gsIdSicher. Auf einem gewoehnlichen Objekt setzte `o[pid] = liste` damit den Prototyp
@@ -44209,36 +44434,6 @@ function _gsStimmeRaeumen() {
     return localStorage.setItem(GS_STIMME_KEY, JSON.stringify(o)) !== false ? weg.length : 0;
   } catch (_) { return 0; }
 }
-// Antworten auf die drei Schnellfragen — nur aus dem Zustand, nie geraten.
-// „Ich habe keinen Feuchte-Sensor“ / „ich messe mein Licht nicht“ sagt die Pflanze nur OHNE jedes Geraet:
-// ob ein Geraet eine Groesse misst, steht nicht in der Regelliste (ein Wert ohne Regel, eine Regel, die
-// noch wartet). Mit Geraet, aber ohne brauchbare Regel dieser Groesse heisst es fuer beide Fragen gleich
-// „keinen gültigen Wert mit Regel“ (Lesefunde L3/L4, Rest).
-function _gsStimmeAntwort(frage, zustand, geraete, rollen, alter) {
-  rollen = rollen || {}; alter = alter || {};
-  if (frage === 'wie') return _gsStimmeSatz(zustand, geraete, alter.gesamt);
-  if (frage === 'wasser') {
-    if (!geraete) return _gsSatz('Das kann ich nicht sagen, ich habe keinen Feuchte-Sensor.');
-    var w = rollen.wasser;
-    if (w === 'verletzt_unten') return _gsSatz('Ja, jetzt wäre Giessen gut.');
-    if (w === 'verletzt_oben') return _gsSatz('Nein, eher zu viel als zu wenig.');
-    if (w === 'erfuellt_untergrenze') return _gsSatz('Im Moment nicht, meine Erde ist feucht genug.') + _gsStimmeAlterSatz(alter.wasser);
-    if (w === 'stumm') return _gsSatz('Mein Feuchte-Sensor hat sich länger nicht gemeldet, deshalb kann ich es nicht sagen.');
-    return _gsSatz('Dazu habe ich keinen gültigen Wert mit Regel.');
-  }
-  if (frage === 'licht') {
-    if (!geraete) return _gsSatz('Das kann ich nicht sagen, ich messe mein Licht nicht.');
-    var l = rollen.licht;
-    if (l === 'verletzt_oben') return _gsSatz('Ja, mir ist gerade zu viel Licht.');
-    if (l === 'verletzt_unten') return _gsSatz('Mir fehlt Licht, bitte stell mich heller.');
-    // Nur eine erfuellte UNTERgrenze heisst „passt“ (B5): ist allein eine Obergrenze erfuellt („nicht zu hell“),
-    // gilt das auch bei 0 lux — dieselbe Ausnahme wie bei Wasser (erfuellt_obergrenze → kein „feucht genug“).
-    if (l === 'erfuellt_untergrenze') return _gsSatz('Mein Licht passt.') + _gsStimmeAlterSatz(alter.licht);
-    if (l === 'stumm') return _gsSatz('Mein Lichtsensor hat sich länger nicht gemeldet.');
-    return _gsSatz('Dazu habe ich keinen gültigen Wert mit Regel.');
-  }
-  return '';
-}
 // Die drei Schnellfragen. Jeder Satz steht als LITERAL in _gsSatz(…): nur ein Literal als erstes Argument
 // findet der Uebersetzer-Sammler (gsI18nMeldungenAusQuelltext). Ueber eine Variable — _gsSatz(TABELLE[k]) —
 // blieben die Fragen in fr/it/en/es deutsch (Lesefund s8/K4).
@@ -44251,21 +44446,31 @@ function _gsStimmeFrage(k) {
   }
   return '';
 }
+// Die Liste, die der OFFENE Dialog in der Hand hat. Sie haengt am Dialog-Element (nicht an einer Variablen): geht der Dialog
+// zu — Schliessen, Escape, Zurueck, Abmelden —, geht sie mit. Bei vollem Speicher steht damit auch der Schritt davor noch da.
+function _gsStimmeListe(pid) {
+  var m = document.getElementById('plant-stimme-modal');
+  return (m && m._gsStimmePid === String(pid) && Array.isArray(m._gsStimmeListe)) ? m._gsStimmeListe : _gsStimmeVerlauf(pid);
+}
+// Rechnet den Stand (Antwort auf „Wie geht es dir?“), haengt ihn an, wenn er ein anderer ist, und sichert. Rueckgabe: der
+// geschriebene Eintrag oder null. Die Zeit eines Eintrags ist die des Sagens, nicht die der Messung — die steht im Satz.
+function _gsStimmeStand(pid, p, liste, ersetze) {
+  var e = _gsStimmeStandAnhaengen(liste, gsPflanzenStimmeAntwort(p, 'wie'), new Date().toISOString(), ersetze || null);
+  if (!e) return null;
+  if (liste.length > GS_STIMME_MAX) liste.splice(0, liste.length - GS_STIMME_MAX);
+  if (!_gsStimmeSchreiben(pid, liste) && typeof gsToast === 'function') gsToast(_gsSatz('Speicher voll — die Nachricht der Pflanze wurde nicht gesichert.'), 'warn', 5000);
+  return e;
+}
 function gsPflanzenStimmeOeffnen(pid) {
   var f = _gsPflanzeFinden(pid), p = f && f.p;
   if (!p) return;
   var alt = document.getElementById('plant-stimme-modal'); if (alt) alt.remove();
   _gsStimmeRaeumen();
-  // Beim Oeffnen schreibt die Pflanze nur, wenn ihr Zustand ein anderer ist als bei ihrer letzten Nachricht.
-  var lage = gsPflanzenStimmeLage(p), v = _gsStimmeVerlauf(pid);
-  // … oder das Alter, das ihr Satz nennt, ein anderes (B2): „ist 3 Tage alt“ bliebe sonst stehen, wenn es zehn sind.
-  var letzte = null; v.forEach(function (e) { if (e && e.von === 'pflanze') letzte = e; });
-  if (!letzte || letzte.z !== lage.zustand || (letzte.a || 0) !== lage.alter.genannt) {
-    v.push({ ts: new Date().toISOString(), von: 'pflanze', z: lage.zustand, a: lage.alter.genannt, text: _gsStimmeSatz(lage.zustand, lage.geraete, lage.alter.gesamt) });
-    if (!_gsStimmeSchreiben(pid, v) && typeof gsToast === 'function') gsToast(_gsSatz('Speicher voll — die Nachricht der Pflanze wurde nicht gesichert.'), 'warn', 5000);
-  }
+  // Beim Oeffnen schreibt die Pflanze nur, wenn ihr Stand ein anderer TEXT ist als ihr letzter Stand.
+  var v = _gsStimmeVerlauf(pid), neu = _gsStimmeStand(pid, p, v, null);
   var m = document.createElement('div');
   m.id = 'plant-stimme-modal';
+  m._gsStimmePid = String(pid); m._gsStimmeListe = v;
   m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;';
   m.innerHTML = '<div style="background:var(--card);border-radius:var(--r-xl) var(--r-xl) 0 0;width:100%;max-width:520px;max-height:85vh;display:flex;flex-direction:column;">' +
     '<div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">' +
@@ -44285,33 +44490,66 @@ function gsPflanzenStimmeOeffnen(pid) {
   m.setAttribute('aria-label', _gsSatz('Was sagt die Pflanze?'));
   try { if (typeof gsTrapFocus === 'function') gsTrapFocus(m); } catch (_) {}
   _gsStimmeRender(pid, v);
+  _gsStimmeNachholen(pid, neu);
+}
+// Haengt ein GEKOPPELTES Geraet an der Pflanze, holt die App seine neuen Werte (derselbe Abruf wie im Messwerte-Fenster:
+// gsGeraeteCloudAbgleich — lehnt nie ab, bremst sich selbst auf fuenf Minuten) und laesst die Pflanze neu sprechen, wenn
+// etwas kam. Nach dem Warten gilt: dieselbe Person, derselbe offene Dialog, dieselbe Pflanze — sonst geschieht nichts.
+function _gsStimmeNachholen(pid, standNeu) {
+  try {
+    var f = _gsPflanzeFinden(pid), p = f && f.p;
+    if (!p || typeof gsGeraeteCloudAbgleich !== 'function') return;
+    if (!_gsPflanzeGeraete(p).some(function (g) { return g && g.cloud_id; })) return;
+    var wer = _gsPersonJetzt();
+    gsGeraeteCloudAbgleich().then(function (r) {
+      try {
+        if (_gsPersonAnders(wer) || !r || !r.ok || !(r.neu || r.geraete)) return;
+        var m = document.getElementById('plant-stimme-modal');
+        if (!m || m._gsStimmePid !== String(pid) || !Array.isArray(m._gsStimmeListe)) return;
+        var f2 = _gsPflanzeFinden(pid), p2 = f2 && f2.p; if (!p2) return;
+        if (_gsStimmeStand(pid, p2, m._gsStimmeListe, standNeu)) _gsStimmeRender(pid, m._gsStimmeListe);
+      } catch (_) {}
+    });
+  } catch (_) {}
 }
 function gsPflanzenStimmeSchliessen() {
   var m = document.getElementById('plant-stimme-modal'); if (!m) return;
   try { if (typeof gsReleaseFocusTrap === 'function') gsReleaseFocusTrap(m); } catch (_) {}   // der Fokus geht zurueck an den Knopf „Stimme“
   m.remove();
 }
-// Gezeichnet wird die Liste, die der Aufrufer in der Hand hat — nicht, was im Speicher ankam: bei vollem
-// Speicher stand sonst weder die Nachricht noch die Antwort da, nur „nicht gesichert“ (Lesefunde s7/L9/K2).
+// Wann eine Blase gesagt wurde — unter JEDER Blase. „heute 08:15“ in einer Blase von vorgestern bleibt so eindeutig.
+function _gsStimmeBlaseZeit(ts) {
+  var d = new Date(ts); if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString(gsLocale()) + ', ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+// Gezeichnet wird die Liste, die der Aufrufer in der Hand hat — nicht, was im Speicher ankam. Eine Zeile je Satz;
+// jede Zeile geht einzeln durch escHtml (Geraete- und Pflanzennamen sind fremder Text).
 function _gsStimmeRender(pid, liste) {
   var box = document.getElementById('stimme-verlauf'); if (!box) return;
   var v = Array.isArray(liste) ? liste.slice(-GS_STIMME_MAX) : _gsStimmeVerlauf(pid);
   if (!v.length) { box.innerHTML = '<div style="color:var(--muted);">' + escHtml(_gsSatz('Noch nichts gesagt.')) + '</div>'; return; }
   box.innerHTML = v.map(function (e) {
-    var pf = e.von === 'pflanze';
+    var pf = e.von === 'pflanze', zeit = _gsStimmeBlaseZeit(e.ts);
+    var zeilen = String(e.text || '').split('\n').map(function (z, i) { return '<div' + (i ? ' style="margin-top:6px;"' : '') + '>' + escHtml(z) + '</div>'; }).join('');
     return '<div style="margin:6px 0;display:flex;justify-content:' + (pf ? 'flex-start' : 'flex-end') + ';">' +
-      '<div style="max-width:80%;padding:8px 12px;border-radius:var(--r-md);background:' + (pf ? 'var(--surface2)' : 'var(--fill-brand)') + ';color:' + (pf ? 'var(--text)' : '#fff') + ';font-size:var(--fs-md);">' +
-      escHtml(String(e.text || '')) + '</div></div>';
+      '<div class="gs-stimme-blase" style="max-width:88%;padding:8px 12px;border-radius:var(--r-md);background:' + (pf ? 'var(--surface2)' : 'var(--fill-brand)') + ';color:' + (pf ? 'var(--text)' : '#fff') + ';font-size:var(--fs-md);overflow-wrap:anywhere;">' +
+      zeilen + (zeit ? '<div class="gs-stimme-zeit" style="margin-top:6px;font-size:var(--fs-xs);">' + escHtml(zeit) + '</div>' : '') + '</div></div>';
   }).join('');
-  box.scrollTop = box.scrollHeight;
+  // Was neu ist, BEGINNT im Bild: passt es nicht ganz in den Kasten (eine lange Antwort auf einem kleinen Telefon),
+  // steht sein Anfang oben — dort steht, was ausserhalb liegt —, nicht sein Ende. Nach einer Frage ist das die Frage.
+  var kinder = box.children, anker = kinder[kinder.length - 1];
+  if (v.length > 1 && v[v.length - 1].art === 'antwort' && v[v.length - 2].von === 'nutzer') anker = kinder[kinder.length - 2];
+  var oben = anker ? Math.max(0, anker.offsetTop - box.offsetTop - 6) : 0;
+  box.scrollTop = (anker && box.scrollHeight - oben > box.clientHeight) ? oben : box.scrollHeight;
 }
-// Eine Schnellfrage: die Person fragt, die Pflanze antwortet aus dem Zustand von JETZT.
+// Eine Schnellfrage: die Person fragt, die Pflanze antwortet aus den Befunden von JETZT (gsPflanzenStimmeAntwort).
 function gsPflanzenStimmeFragen(pid, frage) {
   var f = _gsPflanzeFinden(pid), p = f && f.p;
   if (!p || _GS_STIMME_FRAGEN.indexOf(frage) < 0) return;
-  var lage = gsPflanzenStimmeLage(p), v = _gsStimmeVerlauf(pid);
-  v.push({ ts: new Date().toISOString(), von: 'nutzer', text: _gsStimmeFrage(frage) });
-  v.push({ ts: new Date().toISOString(), von: 'pflanze', z: lage.zustand, a: lage.alter.genannt, text: _gsStimmeAntwort(frage, lage.zustand, lage.geraete, lage.rollen, lage.alter) });
+  var a = gsPflanzenStimmeAntwort(p, frage), v = _gsStimmeListe(pid), iso = new Date().toISOString();
+  v.push({ ts: iso, von: 'nutzer', art: 'frage', text: _gsStimmeFrage(frage) });
+  v.push({ ts: iso, von: 'pflanze', art: 'antwort', z: a.kern, text: a.saetze.join('\n') });
+  if (v.length > GS_STIMME_MAX) v.splice(0, v.length - GS_STIMME_MAX);
   if (!_gsStimmeSchreiben(pid, v) && typeof gsToast === 'function') gsToast(_gsSatz('Speicher voll — die Antwort wurde nicht gesichert.'), 'warn', 5000);
   _gsStimmeRender(pid, v);
 }

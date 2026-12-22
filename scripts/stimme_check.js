@@ -1,266 +1,392 @@
-// scripts/stimme_check.js — spricht die Pflanze, was ihre Messwerte hergeben? (erste Scheibe)
-// Liest die ECHTEN Funktionen aus index.html (kein Nachbau) und fuehrt sie aus. Zwei Teile:
-//   1 · die reine Rechnung: gsStimmeUrteil (Zustand aus verletzten Regeln), _gsStimmeSatz (Satz je Zustand)
-//   2 · die LAGE mit gestellten Geraeten, Regeln und Messwerten: die echte gsRegelnPruefen, _gsPflanzeGeraete,
-//       gsPflanzenStimmeLage und _gsStimmeAntwort laufen durch — gestellt sind nur die Speicher-Leser
-//       (gsGeraete, gsRegeln, gsMesswerte), der Katalog und die Uhr. Jeder Fall traegt das Kuerzel seines
-//       Lesefunds (L1, L2, L3, N1 …): Teil 1 allein mass die Vorlage, nicht die Ware (Fund T1).
-// Gegenprobe gegen einen anderen Stand: GS_STIMME_HTML=<datei> node scripts/stimme_check.js
-// Die Zeitzone ist gestellt: Teil 2 rechnet Kalendertage (B2), und ein Fall dort stellt bewusst Europe/Zurich.
-process.env.TZ = 'UTC';
+// scripts/stimme_check.js — sagt die Pflanze, was gemessen wurde, und nicht mehr? (Pflanzen-Stimme, reines Node)
+// Liest die ECHTEN Funktionen aus index.html (kein Nachbau) und fuehrt sie aus. Fuenf Teile:
+//   1 · die Befunde und Antworten mit gestellten Geraeten, Regeln, Messwerten und gestellter Uhr. Echt laufen
+//       gsRegelnPruefen, _gsPflanzeGeraete, _gsSatz, _gsMwFmt, _gsKalTag, gsHeuteTag, _gsKalZeit, _gsKalDatumKurz,
+//       getDaysUntilDue, _gsTaskDays, _gsNachschlag, gsLocale, _gsMetricLabel, window._gsEintragZeit, der Katalog
+//       (GS_METRIC_KATALOG_START) — und JEDE Funktion der Stimme (gsStimme*, _gsStimme*, gsPflanzenStimme*; sie werden
+//       aus dem Quelltext GEFUNDEN, nicht aufgezaehlt). Gestellt sind nur gsGeraete, gsRegeln, gsMesswerte,
+//       gsGetDueTasks, navigator.onLine und die Uhr. Kuerzel: A = Alter (T1–T4, Abruf) · B = was fehlt (ohne Regel,
+//       wartet, unplausibel, unlesbar) · C = Licht und Obergrenze · D = Ton, Quelle, Rundung, Plan · S = Stand ·
+//       U = Regelpruefung und Wert widersprechen sich · E = Querschnitt ueber ALLE Faelle (kein Befehl, kein „gerade“,
+//       jede Messzeile mit Zeit und Quelle, nichts wirft, kein „NaN“).
+//   2 · jede Vorlage der Rechnung wird in mindestens einem Fall GESAGT (ein Satz ohne Fall ist ungeprueft).
+//   3 · fuenf Sprachen: jeder gesagte Satz und jede Vorlage steht im Uebersetzer-Sammler (die echte
+//       gsI18nMeldungenAusQuelltext ueber index.html); _gsSatz bekommt nur Literale.
+//   4 · die Ablage (Id „__proto__“, null im Verlauf, Deckel).
+//   5 · GEGENPROBEN: je Teil der Rechnung eine Mutation des echten Quelltexts — jede muss mindestens einen Fall rot
+//       machen (die mit Kuerzel genau diese). Eine Mutation, die nicht mehr genau einmal trifft, ist rot: wer die
+//       Rechnung aendert, zieht ihre Gegenprobe nach.
+// Die Zeitzone ist gestellt (Europe/Zurich): die Stimme rechnet Kalendertage in Ortszeit.
+//   node scripts/stimme_check.js           → urteilt (Exit 1 bei Rot)
+//   node scripts/stimme_check.js liste     → dazu jede Antwort im Wortlaut
+//   GS_STIMME_HTML=<datei> node …          → gegen einen anderen Stand
+process.env.TZ = 'Europe/Zurich';
 const fs = require('fs');
 const path = require('path');
 const html = fs.readFileSync(process.env.GS_STIMME_HTML || path.join(__dirname, '..', 'index.html'), 'utf8');
+const ZEIG = process.argv[2] === 'liste';
 
+// Eine Funktion von „function name(“ am Zeilenanfang bis „}“ am Zeilenende — auch eine einzeilige.
 function ausziehen(name) {
   const i = html.indexOf('\nfunction ' + name + '(');
   if (i < 0) throw new Error('Funktion fehlt: ' + name);
-  const e = html.indexOf('\n}\n', i);
-  return html.slice(i + 1, e + 2);
+  const zeile = html.indexOf('\n', i + 1), erste = html.slice(i + 1, zeile);
+  if (/\}\s*$/.test(erste) && (erste.match(/\{/g) || []).length === (erste.match(/\}/g) || []).length) return erste;
+  return html.slice(i + 1, html.indexOf('\n}\n', i) + 2);
 }
-// _gsStimmeAlterSatz (B2) gehoert zum Satz; gegen einen Stand ohne sie laeuft Teil 1 trotzdem (Gegenprobe).
-const src = ['gsStimmeUrteil', '_gsStimmeSatz'].concat(html.indexOf('\nfunction _gsStimmeAlterSatz(') >= 0 ? ['_gsStimmeAlterSatz'] : []).map(ausziehen).join('\n');
-// _gsSatz ist in der App ein Durchreicher der Uebersetzung; hier gibt er die deutsche Vorlage zurueck.
-const sb = {};
-new Function('_gsSatz', 'sb', src + '\nsb.urteil = gsStimmeUrteil; sb.satz = _gsStimmeSatz;')((s) => s, sb);
-const urteil = sb.urteil, satz = sb.satz;
-
 let rot = 0, gruen = 0;
 function pruefe(name, ist, soll) {
   if (JSON.stringify(ist) === JSON.stringify(soll)) gruen++;
   else { rot++; console.log('!! ' + name + ': ist ' + JSON.stringify(ist) + ', soll ' + JSON.stringify(soll)); }
 }
 
-// ── Teil 1 · Urteil ──────────────────────────────────────────────────────────
-pruefe('ohne Sensor ist nie gut', urteil([], 0, 0, 0), 'nicht_geprueft');
-pruefe('Sensor ohne plausiblen Wert ist nicht gut', urteil([], 1, 0, 2), 'nicht_geprueft');
-pruefe('alles erfuellt ist gut', urteil([], 1, 2, 0), 'gut');
-pruefe('erfuellt + unklar ist teilweise', urteil([], 1, 1, 1), 'teilweise');
-pruefe('zu wenig Feuchte', urteil([{ metric: 'soil_moisture', op: 'below' }], 1, 0, 0), 'zu_wenig_wasser');
-pruefe('zu viel Feuchte', urteil([{ metric: 'soil_moisture', op: 'above' }], 1, 0, 0), 'zu_viel_wasser');
-pruefe('zu viel Licht', urteil([{ metric: 'light', op: 'above' }], 1, 0, 0), 'zu_viel_licht');
-pruefe('zu wenig Licht', urteil([{ metric: 'light', op: 'below' }], 1, 0, 0), 'zu_wenig_licht');
-pruefe('Luft', urteil([{ metric: 'air_humidity', op: 'below' }], 1, 0, 0), 'schlechte_luft');
-pruefe('Wasser geht vor Licht', urteil([{ metric: 'light', op: 'above' }, { metric: 'soil_moisture', op: 'below' }], 2, 0, 0), 'zu_wenig_wasser');
-pruefe('unbekannte Messgroesse ist nicht gut', urteil([{ metric: 'ph', op: 'above' }], 1, 1, 0), 'unbekannt');
-
-// Saetze: jeder Zustand hat einen eigenen Satz
-const alle = ['gut', 'stumm', 'teilweise', 'zu_wenig_wasser', 'zu_viel_wasser', 'zu_viel_licht', 'zu_wenig_licht', 'schlechte_luft', 'unbekannt', 'nicht_geprueft'];
-const saetze = alle.map((z) => satz(z, 1));
-pruefe('je Zustand ein eigener Satz', new Set(saetze).size, alle.length);
-pruefe('ohne Sensor sagt sie es', satz('nicht_geprueft', 0).indexOf('keinen Sensor') >= 0, true);
-
-// ── Teil 2 · die Lage mit gestellten Geraeten, Regeln und Werten (T1) ───────────────
-// Alle Funktionen der Stimme (gsStimme*, _gsStimme*) werden aus dem Quelltext GEFUNDEN, nicht aufgezaehlt:
-// ein neuer Helfer laeuft mit, ein entfernter macht den Fall rot (die Lage wirft).
-const JETZT = Date.parse('2026-12-22T12:00:00Z');
+// ── Die Welt: echte Funktionen der App, gestellte Speicher-Leser und Uhr ─────────────────────────────────────
+const ECHT_NAMEN = ['gsRegelnPruefen', '_gsPflanzeGeraete', '_gsSatz', '_gsMwFmt', '_gsKalTag', 'gsHeuteTag', '_gsKalZeit', '_gsKalDatumKurz', 'getDaysUntilDue', '_gsTaskDays', '_gsNachschlag', 'gsLocale', '_gsMetricLabel'];
+const echt = ECHT_NAMEN.map(ausziehen).join('\n');
+const kStart = html.indexOf('var GS_METRIC_KATALOG_START = [');
+const KATALOG = new Function(html.slice(kStart, html.indexOf('];', kStart) + 2) + '\nreturn GS_METRIC_KATALOG_START;')();
+const eStart = html.indexOf('window._gsEintragZeit = function(e){');
+const eintragZeit = new Function('window', html.slice(eStart, html.indexOf('};', eStart) + 2) + '\nreturn window._gsEintragZeit;')({});
+const sammler = new Function(ausziehen('gsI18nMeldungenAusQuelltext') + '\nreturn gsI18nMeldungenAusQuelltext;')();
+// Alle Funktionen und Konstanten der Stimme, GEFUNDEN: ein neuer Helfer laeuft mit, ein entfernter macht die Faelle rot.
 const stimmeNamen = [];
-html.replace(/\nfunction ((?:gsStimme|_gsStimme)\w*)\(/g, (_, n) => { if (stimmeNamen.indexOf(n) < 0) stimmeNamen.push(n); return _; });
-// Die Konstanten der Stimme (var GS_STIMME_…) reisen mit: die Stille-Grenze steht in einer (Fund B1).
+html.replace(/\nfunction ((?:gsStimme|_gsStimme|gsPflanzenStimme)\w*)\(/g, (_, n) => { if (stimmeNamen.indexOf(n) < 0) stimmeNamen.push(n); return _; });
 const stimmeKonst = (html.match(/\nvar GS_STIMME_[^\n]*/g) || []).join('');
-const lageSrc = stimmeKonst + '\n' + ['gsRegelnPruefen', '_gsPflanzeGeraete', 'gsPflanzenStimmeLage'].concat(stimmeNamen).map(ausziehen).join('\n');
-const echtSatz = new Function(ausziehen('_gsSatz') + '\nreturn _gsSatz;')();
-function welt(geraete, regeln, werte) {
-  const W = {};
+const PROTO = stimmeKonst + '\n' + stimmeNamen.map(ausziehen).join('\n');
+// Die Rechnung ohne den Dialog (fuer „jede Vorlage wird gesagt“): der Dialog laeuft im Browser (stimme_browser_check).
+const DIALOG = ['_gsStimmeAlle', '_gsStimmeVerlauf', '_gsStimmeSchreiben', '_gsStimmeRaeumen', '_gsStimmeFrage', '_gsStimmeListe', '_gsStimmeStand', 'gsPflanzenStimmeOeffnen', '_gsStimmeNachholen', 'gsPflanzenStimmeSchliessen', '_gsStimmeBlaseZeit', '_gsStimmeRender', 'gsPflanzenStimmeFragen'];
+const RECHNUNG = stimmeNamen.filter((n) => DIALOG.indexOf(n) < 0).map(ausziehen).join('\n');
+
+const MITTAG = new Date('2026-12-22T12:00:00+01:00').getTime(), NACHT = new Date('2026-12-22T22:10:00+01:00').getTime();
+const Z = { JETZT: MITTAG, OFFLINE: false, KATALOG: KATALOG, GESAGT: null };
+const vor = (min) => new Date(Z.JETZT - min * 60000).toISOString();
+const G = (o) => Object.assign({ id: 'g1', kind: 'manual', name: 'Topf', plant_id: 'p1', status: 'active', capabilities: { metrics: [], interval_s: null } }, o || {});
+const S = (o) => G(Object.assign({ kind: 'gs_sensor', name: 'Balkon Süd', capabilities: { metrics: [], interval_s: 900 }, last_seen_at: vor(5) }, o || {}));
+const C = (o) => S(Object.assign({ cloud_id: 'c1', cloud: { abgeglichen_am: vor(2) } }, o || {}));   // gekoppelt, eben abgeglichen
+let rNr = 0;
+const R = (o) => Object.assign({ id: 'r' + (++rNr), geraet_id: 'g1', op: 'below', for_minutes: 0, enabled: true, action: 'notify' }, o);
+const M = (metric, wert, minVor, gid, q) => ({ geraet_id: gid || 'g1', metric, wert, ts: vor(minVor), quality: q == null ? 2 : q });
+const P = (o) => Object.assign({ id: 'p1', name: 'Monstera', diary: [], tasks: { water: { active: true, intervalDays: 7, lastDone: vor(3 * 1440) } } }, o || {});
+const TAG = 1440, reihe = (n, ab, f, metric) => Array.from({ length: n }, (_, i) => M(metric, f(i), i * ab));
+function welt(proto, p, geraete, regeln, werte) {
+  const W = { plants: [p] }, katalog = Z.KATALOG;
+  // Der Uebersetzer zeichnet auf, was die echte _gsSatz hineinbekommt (Teil 2 und 3); er uebersetzt nichts.
+  const gsI18n = Z.GESAGT ? { tText: (v) => { Z.GESAGT.add(v); return v; } } : null;
   const env = {
-    gsGeraete: () => geraete,
-    gsRegeln: () => regeln,
-    gsMesswerte: (gid, m) => werte.filter((w) => w.geraet_id === gid && w.metric === m).sort((a, b) => String(a.ts).localeCompare(String(b.ts))),
-    _gsMetric: (m) => ({ key: m, unit: '' }), _gsMetricLabel: (k) => k.key,
-    _gsKalZeit: (t) => String(t).slice(11, 16), _gsKalDatumKurz: (t) => String(t).slice(0, 10),
-    _gsSatz: echtSatz,   // die echte _gsSatz: sie setzt {1} ein (B2) — ohne Uebersetzer bleibt die deutsche Vorlage
+    gsGeraete: () => geraete, gsRegeln: () => regeln,
+    gsMesswerte: (gid, m) => werte.filter((w) => (!gid || w.geraet_id === gid) && (!m || w.metric === m)).sort((a, b) => String(a.ts).localeCompare(String(b.ts))),
+    gsMetricKatalog: () => katalog, _gsMetric: (key) => katalog.find((k) => k.key === key) || null,
+    gsGetDueTasks: () => W.plants.filter((x) => x.tasks && x.tasks.water && x.tasks.water.active).map((x) => ({ plant: x, key: 'water', days: W.tage(x.tasks.water) })),
+    window: { _gsEintragZeit: eintragZeit, gsI18n: gsI18n }, gsI18n: gsI18n, localStorage: { getItem: () => null }, navigator: { onLine: Z.OFFLINE ? false : true },
   };
-  class Uhr extends Date { constructor(...a) { if (a.length) super(...a); else super(JETZT); } static now() { return JETZT; } }
-  new Function(...Object.keys(env), 'Date', 'W', lageSrc + '\nW.lage = gsPflanzenStimmeLage; W.antwort = _gsStimmeAntwort; W.pruefen = gsRegelnPruefen;')(...Object.values(env), Uhr, W);
+  const J = Z.JETZT;
+  class Uhr extends Date { constructor(...a) { if (a.length) super(...a); else super(J); } static now() { return J; } }
+  new Function(...Object.keys(env), 'Date', 'W', echt + '\n' + proto + '\nW.antwort = gsPflanzenStimmeAntwort; W.befunde = gsPflanzenStimmeBefunde; W.pruefen = gsRegelnPruefen; W.tage = _gsTaskDays;')(...Object.values(env), Uhr, W);
   return W;
 }
-const vor = (min) => new Date(JETZT - min * 60000).toISOString();
-const G = (o) => Object.assign({ id: 'g1', kind: 'manual', plant_id: 'p1' }, o || {});
-let rNr = 0;
-const R = (o) => Object.assign({ id: 'r' + (++rNr), geraet_id: 'g1', op: 'below', for_minutes: 0, enabled: true }, o);
-const M = (metric, wert, minVor, gid) => ({ geraet_id: gid || 'g1', metric, wert, ts: vor(minVor), quality: 2 });
-// Faehrt einen Fall: die Lage und die drei Antworten. Wirft die Rechnung, ist der Fall rot (nicht der Lauf).
-function fall(geraete, regeln, werte) {
-  try {
-    const W = welt(geraete, regeln, werte), l = W.lage({ id: 'p1' });
-    const a = (f) => W.antwort(f, l.zustand, l.geraete, l.rollen, l.alter);
-    return { z: l.zustand, alter: l.alter || null, wie: a('wie'), wasser: a('wasser'), licht: a('licht'), regeln: geraete.map((g) => W.pruefen(g.id).map((z) => z.zustand)) };
-  } catch (e) { return { z: 'WIRFT: ' + e.message, wie: '', wasser: '', licht: '', regeln: [] }; }
+function weltFall(proto, zeit, bau) {
+  Z.JETZT = zeit; const [p, ger, reg, wer] = bau();
+  const W = welt(proto, p, ger, reg, wer), o = {};
+  ['wie', 'wasser', 'licht'].forEach((f) => { const a = W.antwort(p, f); o[f] = { kern: a.kern, t: a.saetze.join(' | '), s: a.saetze }; });
+  o.befunde = W.befunde(p).befunde; o.regeln = [].concat(...ger.map((g) => W.pruefen(g.id).filter((z) => z.op !== 'stale' && z.metric != null)));
+  return o;
 }
-const sagt = (text, stueck) => String(text).indexOf(stueck) >= 0;
-const TAG = 1440;
-let f;
 
-// Selbstprobe: der Fall misst die ECHTE Regelpruefung (ein gestellter Wert unter der Schwelle ist „verletzt“)
-f = fall([G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 12, 5)]);
-pruefe('Selbstprobe · die echte gsRegelnPruefen rechnet (12 unter 20 ist verletzt)', f.regeln, [['verletzt']]);
-pruefe('Feuchte unter der Schwelle → zu wenig Wasser, Antwort „Giessen“', [f.z, sagt(f.wasser, 'Giessen')], ['zu_wenig_wasser', true]);
+// ── Teil 1 · alle Faelle gegen EINE Fassung der Stimme (die echte, oder eine Mutation davon) ─────────────────
+function lauf(proto, zeig) {
+  const rotL = [], alle = []; let n = 0;
+  function fall(name, zeit, bau, protoFall) {
+    let o;
+    try { o = weltFall(protoFall || proto, zeit, bau); } catch (e) { o = { wirft: e.message, wie: { kern: 'WIRFT', t: e.message, s: [] }, wasser: { kern: 'WIRFT', t: '', s: [] }, licht: { kern: 'WIRFT', t: '', s: [] }, befunde: [], regeln: [] }; }
+    alle.push(o);
+    if (zeig) { console.log('## ' + name); ['wie', 'wasser', 'licht'].forEach((f) => console.log('   ' + f + ' [' + o[f].kern + ']: ' + o[f].t)); }
+    return o;
+  }
+  const p = (name, ok) => { n++; if (!ok) rotL.push(name); };
+  const hat = (o, st) => o.t.indexOf(st) >= 0;
+  let f;
+  // ── (A) Alter: T1 von heute · T2 drei Meldeabstaende · T3 lost, pausiert, falsche Uhr · T4 Giessen · Abruf ──
+  f = fall('A1', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 30 * TAG)]]);
+  p('A1 Hand, 30 Tage alt: nie „im Rahmen“, Wasser nie „Nach deiner Regel“, das Datum steht da', f.wie.kern === 'alt' && !hat(f.wie, 'im Rahmen') && f.wasser.kern === 'alt' && !hat(f.wasser, 'Nach deiner Regel') && hat(f.wasser, '22.11.2026'));
+  f = fall('A2', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 120)]]);
+  p('A2 Hand, heute: „im Rahmen“ mit Uhrzeit und Quelle, Wasser „nicht“', f.wie.kern === 'gut' && hat(f.wie, 'heute 10:00') && hat(f.wie, 'von Hand, „Topf“') && f.wasser.kern === 'nein');
+  f = fall('A3', new Date('2026-12-22T00:30:00+01:00').getTime(), () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 55, ts: new Date('2026-12-21T23:50:00+01:00').toISOString(), quality: 2 }]]);
+  p('A3 Mitternacht (Europe/Zurich): 23:50 ist um 00:30 „gestern“, kein Urteil', f.wie.kern === 'alt' && hat(f.wie, 'gestern 23:50'));
+  f = fall('A3b', new Date('2026-12-22T00:05:00+01:00').getTime(), () => [P(), [S({ last_seen_at: new Date('2026-12-21T23:55:00+01:00').toISOString() })], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 55, ts: new Date('2026-12-21T23:55:00+01:00').toISOString(), quality: 2 }]]);
+  p('A3b Sensor (15 Min), Wert 23:55, gefragt 00:05: „Von heute habe ich keinen Messwert“ (wahr), nie ein Urteil „von heute“ aus dem Wert von gestern', f.wie.kern === 'alt' && hat(f.wie, 'Von heute habe ich keinen Messwert mit Regel') && hat(f.wie, 'gestern 23:55') && !hat(f.wie, 'Meldeabst'));
+  f = fall('A3c', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 55, ts: new Date('2026-12-22T00:00:00+01:00').toISOString(), quality: 2 }]]);
+  p('A3c Wert genau um Mitternacht: „heute 00:00“ (die Uhrzeit fehlt nicht)', f.wie.kern === 'gut' && hat(f.wie, '(heute 00:00, von Hand'));
+  f = fall('A4', MITTAG, () => [P(), [S({ last_seen_at: vor(2) })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 50), M('battery', 90, 2)]]);
+  p('A4 Sensor (15 Min): Feuchtewert 50 Min alt, Geraet meldet Batterie → DIESER Wert traegt kein Urteil', f.wie.kern === 'alt' && f.wasser.kern === 'alt' && hat(f.wasser, 'Bodenfeuchte: Dieser Wert von Gerät „Balkon Süd“ ist älter als drei seiner Meldeabstände.'));
+  f = fall('A5', MITTAG, () => [P(), [S({ last_seen_at: vor(30 * TAG) })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 30 * TAG)]]);
+  p('A5 Sensor 30 Tage still, OHNE Stale-Regel: nie „im Rahmen“', f.wie.kern === 'alt' && !hat(f.wie, 'im Rahmen') && hat(f.wie, 'Die letzte Meldung, die hier ankam, ist länger her als drei seiner Meldeabstände.'));
+  f = fall('A5b', MITTAG, () => [P(), [S({ last_seen_at: vor(30 * TAG) })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 50, 2)]]);
+  p('A5b Wert 2 Min alt, Geraete-Stempel 30 Tage alt: der WERT entscheidet → Urteil', f.wie.kern === 'gut' && !hat(f.wie, 'Meldeabst'));
+  f = fall('A5c', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 50, 44)]]);
+  const f45 = fall('A5d', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 50, 46)]]);
+  p('A5c/d dieselbe Grenze wie die Stale-Regel: 44 Min traegt, 46 Min nicht (3 × 15 Min)', f.wie.kern === 'gut' && f45.wie.kern === 'alt');
+  {
+    // Die Grenze der Stimme IST die der Stale-Regel: mit einer Stale-Regel am Geraet kippen beide am selben Alter.
+    const kipp = [44, 45, 46].map((min) => { const o = fall('A5e/' + min, MITTAG, () => [P(), [S({ last_seen_at: vor(min) })], [R({ op: 'stale', metric: null }), R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 50, min)]]); let st = '?'; try { Z.JETZT = MITTAG; st = welt(proto, P(), [S({ last_seen_at: vor(min) })], [R({ op: 'stale', metric: null })], []).pruefen('g1')[0].zustand; } catch (_) {} return st + '/' + o.wie.kern; });
+    p('A5e gegen das Urteil der echten Stale-Regel gehalten (44 · 45 · 46 Min bei 900 s): beide kippen am selben Alter', kipp.join(' ') === 'erfuellt/gut erfuellt/gut verletzt/alt');
+  }
+  f = fall('A6', MITTAG, () => [P(), [S({ status: 'lost', last_seen_at: vor(30 * TAG) })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, 30 * TAG)]]);
+  p('A6 lost + alter verletzter Wert: kein „ja“, kein Plan-Satz', f.wasser.kern === 'alt' && !hat(f.wasser, 'Nach deiner Regel ja') && hat(f.wie, 'nicht erreichbar'));
+  f = fall('A6b', MITTAG, () => [P(), [S({ status: 'lost' })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, 5)]]);
+  p('A6b lost, Wert von HEUTE (5 Min alt): trotzdem kein Urteil', f.wie.kern === 'alt' && f.wasser.kern === 'alt' && hat(f.wie, 'nicht erreichbar'));
+  f = fall('A6c', MITTAG, () => [P(), [C({ status: 'lost', last_seen_at: vor(120), cloud: { abgeglichen_am: vor(120) } })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, 120)]]);
+  p('A6c gekoppelt und verloren, Abgleich 2 h her: der Satz nennt den Stand, den der Server zuletzt gab („nicht erreichbar“), nicht „noch nicht abgeholt“', f.wie.kern === 'alt' && hat(f.wie, 'nicht erreichbar') && !hat(f.wie, 'abgeholt'));
+  f = fall('A7', MITTAG, () => [P(), [S({ status: 'paused' })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 30)]]);
+  p('A7 pausiert, Wert von heute: kein Urteil, der Satz sagt „pausiert“', f.wie.kern === 'alt' && hat(f.wie, 'pausiert') && !hat(f.wie, 'nicht erreichbar'));
+  f = fall('A8', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, -3 * TAG)]]);
+  p('A8 Zeit in der Zukunft: nie ein Urteil', f.wie.kern === 'alt' && hat(f.wie, 'nicht stimmen kann'));
+  f = fall('A8b', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 10, ts: 'kaputt', quality: 2 }]]);
+  p('A8b Zeit unlesbar: nie ein Urteil, „Zeitpunkt unbekannt“', f.wie.kern === 'alt' && f.wasser.kern === 'alt' && hat(f.wie, 'Zeitpunkt unbekannt'));
+  f = fall('A9', MITTAG, () => [P({ diary: [{ ts: vor(180), action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', threshold: 12 })], [M('soil_moisture', 11, 225)]]);
+  p('A9 trocken gemessen, DANACH gegossen: kein „ja“, sondern „von vor dem Giessen“', f.wasser.kern === 'gegossen' && !hat(f.wasser, 'Nach deiner Regel ja') && hat(f.wasser, 'gegossen: heute 09:00') && f.wie.kern !== 'aussen' && hat(f.wie, 'Ein Feuchtewert ist von vor dem Giessen (gegossen: heute 09:00)'));
+  f = fall('A9b', MITTAG, () => [P({ diary: [], tasks: { water: { active: true, intervalDays: 7, lastDone: vor(180) } } }), [G()], [R({ metric: 'soil_moisture', threshold: 12 })], [M('soil_moisture', 11, 225)]]);
+  p('A9b lastDone NACH der Messung, aber kein Giessen im Pflegeverlauf (Pflanze eben angelegt): bleibt „ja“', f.wasser.kern === 'ja' && !hat(f.wasser, 'Giessen'));
+  f = fall('A9c', MITTAG, () => [P({ diary: [{ ts: vor(-600), action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', threshold: 12 })], [M('soil_moisture', 11, 225)]]);
+  p('A9c Giess-Eintrag mit Zeit in der ZUKUNFT zaehlt nicht', f.wasser.kern === 'ja');
+  f = fall('A9d', MITTAG, () => [P({ diary: [{ ts: vor(180), action: 'fertilize' }, null, { ts: vor(100) }] }), [G()], [R({ metric: 'soil_moisture', threshold: 12 })], [M('soil_moisture', 11, 225)]]);
+  p('A9d ein ANDERER Pflege-Eintrag nach der Messung (Duengen, eine Notiz) ist kein Giessen: bleibt „ja“', f.wasser.kern === 'ja' && f.wie.kern === 'aussen');
+  f = fall('A9e', MITTAG, () => [P({ diary: [{ ts: vor(180), action: 'water' }] }), [G()], [R({ metric: 'air_temp', threshold: 3 })], [M('air_temp', 1, 225)]]);
+  p('A9e T4 gilt nur fuer die Rolle Wasser: ein Giessen ueberholt keine Lufttemperatur', f.wie.kern === 'aussen' && !hat(f.wie, 'Giessen'));
+  f = fall('A10', MITTAG, () => [P({ diary: [{ ts: vor(10), action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 60)]]);
+  p('A10 feucht genug gemessen, danach gegossen: bleibt „nicht“ (Giessen macht nicht trockener)', f.wasser.kern === 'nein');
+  f = fall('A11', MITTAG, () => [P({ tasks: { water: { active: true, intervalDays: 2, lastDone: vor(4 * TAG) } } }), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, TAG + 60)]]);
+  p('A11 Wert von gestern + Giessen laut Plan faellig: der Plan-Satz steht da (Wasser UND Stand)', f.wasser.kern === 'alt' && hat(f.wasser, 'Nach deinem Giessplan ist Giessen fällig.') && hat(f.wie, 'Nach deinem Giessplan ist Giessen fällig.'));
+  f = fall('A11b', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, TAG + 60)]]);
+  p('A11b dieselbe Lage, Giessen NICHT faellig: kein Plan-Satz', !hat(f.wasser, 'Giessplan') && !hat(f.wie, 'Giessplan'));
+  f = fall('A12', MITTAG, () => [P(), [S(), S({ id: 'g2', name: 'Fenster', last_seen_at: vor(30 * TAG) })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 50, 5)]]);
+  p('A12 zweites Geraet ohne Werte und ohne Regel, seit 30 Tagen still: es kommt im Satz vor', hat(f.wie, 'Gerät „Fenster“: Die letzte Meldung, die hier ankam'));
+  f = fall('A12b', MITTAG, () => [P(), [S(), S({ id: 'g2', name: 'Fenster', status: 'lost' })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 50, 5)]]);
+  const f12c = fall('A12c', MITTAG, () => [P(), [S(), S({ id: 'g2', name: 'Fenster', status: 'paused' })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 50, 5)]]);
+  p('A12b/c zweites Geraet ohne Werte, verloren bzw. pausiert: der Satz nennt es', hat(f.wie, 'Gerät „Fenster“ gilt als nicht erreichbar') && hat(f12c.wie, 'Gerät „Fenster“ ist pausiert'));
+  f = fall('A12d', MITTAG, () => [P(), [S(), C({ id: 'g2', name: 'Fenster', last_seen_at: vor(30 * TAG), cloud: { abgeglichen_am: vor(30 * TAG) } })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 50, 5)]]);
+  p('A12d zweites Geraet gekoppelt, ohne Werte, seit 30 Tagen nicht abgeglichen: „noch nicht abgeholt“, nicht „Meldeabstände“', hat(f.wie, 'Neuere Werte von Gerät „Fenster“ hat die App noch nicht abgeholt.') && !hat(f.wie, 'Meldeabst'));
+  // gekoppelte Geraete: nicht abgeholt ist nicht „der Sensor schweigt“
+  f = fall('A13', MITTAG, () => [P(), [C({ last_seen_at: vor(120), cloud: { abgeglichen_am: vor(120) } })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 120)]]);
+  p('A13 gekoppelt, letzter Abgleich 2 h her: „noch nicht abgeholt“, nie „Meldeabstände“', f.wie.kern === 'alt' && hat(f.wie, 'Neuere Werte von Gerät „Balkon Süd“ hat die App noch nicht abgeholt.') && !hat(f.wie, 'Meldeabst') && hat(f.wasser, 'noch nicht abgeholt'));
+  f = fall('A13b', MITTAG, () => [P(), [C({ last_seen_at: vor(120) })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 120)]]);
+  p('A13b gekoppelt, vor 2 Min abgeglichen, Wert 2 h alt: jetzt ist es das Geraet („Meldeabstände“)', f.wie.kern === 'alt' && hat(f.wie, 'Meldeabst') && !hat(f.wie, 'abgeholt'));
+  f = fall('A13c', MITTAG, () => [P(), [C({ cloud: undefined, last_seen_at: vor(120) })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 120)]]);
+  p('A13c gekoppelt, NIE abgeglichen: „noch nicht abgeholt“', hat(f.wie, 'noch nicht abgeholt'));
+  f = fall('A13d', MITTAG, () => [P(), [C({ capabilities: { metrics: [], interval_s: null }, cloud: { abgeglichen_am: vor(TAG + 30) } })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, TAG + 60)]]);
+  const fheute = fall('A13e', MITTAG, () => [P(), [C({ capabilities: { metrics: [], interval_s: null }, cloud: { abgeglichen_am: vor(30) } })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, TAG + 60)]]);
+  p('A13d/e gekoppelt OHNE Meldeintervall, Wert von gestern: Abgleich von gestern → „nicht abgeholt“, Abgleich von heute → nicht', hat(f.wie, 'noch nicht abgeholt') && !hat(fheute.wie, 'abgeholt') && fheute.wie.kern === 'alt');
+  f = fall('A13f', MITTAG, () => [P(), [C({ last_seen_at: vor(120), cloud: { abgeglichen_am: vor(120) } })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, 5)]]);
+  p('A13f gekoppelt, Abgleich alt, aber der WERT ist frisch (5 Min): Urteil, kein „nicht abgeholt“', f.wasser.kern === 'ja' && !hat(f.wie, 'abgeholt'));
+  Z.OFFLINE = true; f = fall('A14', MITTAG, () => [P(), [C({ last_seen_at: vor(300), cloud: { abgeglichen_am: vor(300) } })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 300)]]);
+  const fhand = fall('A14h', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 2 * TAG)]]); Z.OFFLINE = false;
+  p('A14 gekoppelt UND ohne Empfang: der Satz sagt, dass hier nichts ankommen kann — bei einem Geraet von Hand nicht', hat(f.wie, 'Ohne Empfang kommen hier keine neuen Messwerte an.') && !hat(fhand.wie, 'Ohne Empfang'));
+  f = fall('A15', MITTAG, () => [P(), [C({ last_seen_at: vor(300), cloud: { abgeglichen_am: vor(300) } })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 300)]]);
+  p('A15 dieselbe Lage MIT Empfang: kein Empfangs-Satz', !hat(f.wie, 'Ohne Empfang'));
+  f = fall('A16', new Date('2026-12-22T23:50:00+01:00').getTime(), () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [{ geraet_id: 'g1', metric: 'soil_moisture', wert: 10, ts: new Date('2026-12-22T00:05:00+01:00').toISOString(), quality: 2 }]]);
+  p('A16 Hand, 00:05 gemessen, 23:50 gefragt: „von heute“ mit der Uhrzeit — kein „gerade“', f.wasser.kern === 'ja' && hat(f.wasser, 'heute 00:05') && hat(f.wie, 'Von heute liegt ein Messwert'));
+  f = fall('A17', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 }), R({ metric: 'air_temp', threshold: 3 })], [M('soil_moisture', 10, TAG + 60), M('air_temp', 15, TAG + 30)]]);
+  p('A17 zwei alte Werte, einer lag ausserhalb: der steht ZUERST', f.wie.kern === 'alt' && f.wie.s.findIndex((x) => x.indexOf('Bodenfeuchte: 10 %') === 0) < f.wie.s.findIndex((x) => x.indexOf('Lufttemperatur') === 0) && f.wie.s.findIndex((x) => x.indexOf('Bodenfeuchte: 10 %') === 0) > 0);
+  f = fall('A18', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 }), R({ metric: 'air_temp', threshold: 3 })], [M('soil_moisture', 10, TAG + 60), M('air_temp', 15, 30)]]);
+  p('A18 ein Wert von heute im Rahmen, einer von gestern (lag ausserhalb): „teilweise“ — der alte traegt kein Urteil, der von heute steht darunter', f.wie.kern === 'teilweise' && hat(f.wie, 'Ein Messwert ist nicht von heute oder nicht mehr aktuell. Für jetzt lese ich daraus nichts ab.') && hat(f.wie, 'Im Rahmen deiner Regeln liegt heute ein Messwert.') && !hat(f.wie, 'ausserhalb deiner Regeln') && !hat(f.wie, 'Alle Messwerte'));
+  f = fall('A18b', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 }), R({ metric: 'air_temp', threshold: 3 }), R({ metric: 'air_humidity', threshold: 30 }), R({ metric: 'soil_temp', threshold: 5 })], [M('soil_moisture', 10, TAG + 60), M('air_humidity', 50, 2 * TAG), M('air_temp', 15, 30), M('soil_temp', 12, 20)]]);
+  p('A18b zwei alte und zwei von heute: beide Zahlen stehen da', f.wie.kern === 'teilweise' && hat(f.wie, '2 Messwerte sind nicht von heute oder nicht mehr aktuell.') && hat(f.wie, 'Im Rahmen deiner Regeln liegen heute 2 Messwerte.'));
+  // ── (B) was fehlt: ohne Regel, wartet, unplausibel, kein Wert, unlesbar ──
+  f = fall('B1', MITTAG, () => [P(), [S()], [], [M('soil_moisture', 50, 5), M('light', 5200, 5)]]);
+  p('B1 Werte ohne Regel: eigener Satz mit Wert, nie „meldet nichts“', f.wie.kern === 'ohne_regel' && hat(f.wie, '50 %') && hat(f.wasser, 'keine Regel') && hat(f.licht, '5200 lux') && !/nichts Brauchbares|keinen Sensor|nicht gemessen/.test(f.wie.t + f.wasser.t + f.licht.t));
+  f = fall('B1b', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', threshold: 20, enabled: false })], [M('soil_moisture', 10, 5)]]);
+  p('B1b nur eine ABGESCHALTETE Regel: wie ohne Regel', f.wie.kern === 'ohne_regel' && f.wasser.kern === 'ohne_regel');
+  f = fall('B1c', MITTAG, () => [P(), [S()], [R({ metric: 'air_temp', threshold: 3 })], [M('air_temp', 15, 5), M('soil_moisture', 50, 5)]]);
+  p('B1c eine Regel im Rahmen UND ein Wert ohne Regel: „gut“ sagt „für die du eine Regel gesetzt hast“, der andere steht unter „Ohne Regel“', f.wie.kern === 'gut' && hat(f.wie, 'für die du eine Regel gesetzt hast') && hat(f.wie, 'Ohne Regel von dir bleiben:') && hat(f.wie, 'Bodenfeuchte: 50 % – dazu hast du keine Regel gesetzt'));
+  f = fall('B1d', MITTAG, () => [P(), [S()], [], ['soil_moisture', 'air_temp', 'air_humidity', 'battery', 'soil_temp'].map((m) => M(m, 40, 5))]);
+  p('B1d fuenf Werte ohne Regel: drei Zeilen, der Rest gezaehlt', f.wie.kern === 'ohne_regel' && f.wie.s.filter((x) => x.indexOf('dazu hast du keine Regel gesetzt') >= 0).length === 3 && hat(f.wie, 'Dazu kommen 2 weitere Messwerte.'));
+  f = fall('B1e', MITTAG, () => [P(), [C({ last_seen_at: vor(120), cloud: { abgeglichen_am: vor(120) } })], [], [M('soil_moisture', 50, 120)]]);
+  p('B1e gekoppelt, Wert ohne Regel 2 h alt, Abgleich 2 h her: auch dort „noch nicht abgeholt“', f.wie.kern === 'ohne_regel' && hat(f.wie, 'noch nicht abgeholt') && !hat(f.wie, 'Meldeabst'));
+  f = fall('B2', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', threshold: 20, for_minutes: 60 }), R({ metric: 'air_temp', threshold: 3 })], [M('soil_moisture', 50, 30), M('soil_moisture', 5, 10), M('soil_moisture', 5, 0), M('air_temp', 15, 5)]]);
+  p('B2 Regel wartet: der Wert steht ZUERST, nie „Alle Messwerte“', f.wie.kern === 'wartet' && f.wie.s[0].indexOf('wartet noch ab') >= 0 && hat(f.wie, '5 %') && hat(f.wie, 'wenn das 60 Min anhält') && !hat(f.wie, 'Alle Messwerte') && f.wasser.kern === 'wartet');
+  f = fall('B2b', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', op: 'above', threshold: 60, for_minutes: 60 }), R({ metric: 'air_temp', op: 'above', threshold: 30, for_minutes: 60 })], [M('soil_moisture', 50, 30), M('soil_moisture', 80, 10), M('soil_moisture', 80, 0), M('air_temp', 20, 30), M('air_temp', 35, 5)]]);
+  p('B2b zwei OBERgrenzen warten: beide Zeilen sagen „über deiner Obergrenze“ und die Wartezeit', f.wie.kern === 'wartet' && hat(f.wie, '2 Messwerte von heute liegen ausserhalb deiner Grenzen, aber deine Regeln warten noch ab.') && hat(f.wie, 'Bodenfeuchte: 80 % – über deiner Obergrenze von 60 %; die Regel gilt erst, wenn das 60 Min anhält') && f.wasser.kern === 'wartet' && hat(f.wasser, 'Der Feuchtewert von heute liegt über deiner Obergrenze. Deine Regel wartet noch ab.'));
+  f = fall('B3', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 140, 5, 'g1', 1)]]);
+  p('B3 nur ein unplausibler Wert: er wird genannt, nicht verschwiegen und nicht gewertet', f.wie.kern === 'offen' && hat(f.wie, '140 %') && hat(f.wie, 'ausserhalb des Messbereichs'));
+  f = fall('B3b', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 'kaputt', 5, 'g1', 1)]]);
+  const f3c = fall('B3c', MITTAG, () => [P(), [S()], [], [M('soil_moisture', 140, 5, 'g1', 1)]]);
+  p('B3b/c unplausibel und keine Zahl: „nicht lesbar“, nie „NaN“ · unplausibel OHNE Regel: der Wert wird genannt', hat(f.wie, 'nicht lesbar') && !/NaN/.test(f.wie.t + f.wasser.t) && f3c.wie.kern === 'leer' && hat(f3c.wie, '140 % – ausserhalb des Messbereichs'));
+  f = fall('B4', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', threshold: 20 })], []]);
+  p('B4 Regel ohne jeden Wert: „noch kein Messwert“, Wasser „keinen brauchbaren Messwert“', f.wie.kern === 'offen' && hat(f.wie, 'Bodenfeuchte: noch kein Messwert') && f.wasser.kern === 'kein_wert');
+  f = fall('B4b', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', threshold: 20 }), R({ metric: 'light', threshold: 2000 })], []]);
+  p('B4b zwei Regeln ohne Wert: „2 Regeln kann ich nicht prüfen“, Licht „keinen brauchbaren Messwert“', hat(f.wie, '2 Regeln kann ich nicht prüfen.') && f.licht.kern === 'kein_wert' && hat(f.licht, 'Für mein Licht gibt es noch keinen brauchbaren Messwert.'));
+  f = fall('B4c', MITTAG, () => [P(), [S()], [R({ metric: null, threshold: 20 }), R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 50, 5)]]);
+  p('B4c eine Regel OHNE Messgroesse (kaputte Daten): kein Satz mit „null“, die andere Regel zaehlt', f.wie.kern === 'gut' && !/\bnull\b/.test(f.wie.t + f.wasser.t + f.licht.t));
+  f = fall('B5', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 'abc', 60)]]);
+  const fnull = fall('B5b', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: null })], [M('soil_moisture', 50, 60)]]);
+  p('B5 kaputte Daten (Wert keine Zahl / Grenze leer): nie „im Rahmen“, nie „NaN“, sondern „nicht lesbar“', f.wie.kern === 'offen' && fnull.wie.kern === 'offen' && hat(f.wie, 'nicht lesbar') && hat(fnull.wasser, 'nicht lesbar') && !/NaN|im Rahmen|Untergrenze von  /.test(f.wie.t + fnull.wie.t + f.wasser.t + fnull.wasser.t));
+  f = fall('B5c', MITTAG, () => [P(), [G()], [], [M('soil_moisture', 'abc', 60)]]);
+  p('B5c ein Wert OHNE Regel, der keine Zahl ist: „nicht lesbar“, nie „NaN“', hat(f.wie, 'nicht lesbar') && !/NaN/.test(f.wie.t + f.wasser.t + f.licht.t));
+  f = fall('B6', MITTAG, () => [P(), [G()], [], []]);
+  p('B6 Geraet von Hand ohne Wert und ohne Regel: „noch nichts gemessen“', f.wie.kern === 'leer' && hat(f.wie, '„Topf“: noch nichts gemessen.'));
+  f = fall('B6b', MITTAG, () => [P(), [S()], [], []]);
+  p('B6b Sensor, der sich meldet, ohne Wert und ohne Regel: „noch kein Messwert“', f.wie.kern === 'leer' && hat(f.wie, 'Gerät „Balkon Süd“: noch kein Messwert.') && !hat(f.wie, 'Meldeabst'));
+  // ── (C) Licht bei Nacht, Obergrenze nach dem Giessen ──
+  f = fall('C1', NACHT, () => [P(), [S()], [R({ metric: 'light', threshold: 2000 })], reihe(96, 15, (i) => (i >= 40 && i <= 60) ? 5200 : 0, 'light')]);
+  p('C1 Nacht, tagsueber hell genug: nie „ausserhalb deiner Regeln“, das Tageshoch steht da', f.wie.kern === 'letzter_dunkler' && f.licht.kern === 'letzter_dunkler' && hat(f.licht, 'Höchster Wert: 5200 lux') && hat(f.wie, 'Höchster Wert: 5200 lux') && !hat(f.wie, 'ausserhalb deiner Regeln'));
+  f = fall('C1b', NACHT, () => [P(), [S()], [R({ metric: 'light', threshold: 2000 }), R({ metric: 'soil_moisture', threshold: 20 })], reihe(96, 15, (i) => (i >= 40 && i <= 60) ? 5200 : 0, 'light').concat([M('soil_moisture', 50, 5)])]);
+  p('C1b Nacht-Licht + Feuchte im Rahmen: nie „Alle Messwerte“ neben einem Wert unter der Grenze', f.wie.kern === 'letzter_dunkler' && !hat(f.wie, 'Alle Messwerte') && hat(f.wie, 'Im Rahmen deiner Regeln liegt heute ein Messwert.'));
+  f = fall('C2', NACHT, () => [P(), [S()], [R({ metric: 'light', threshold: 2000 })], reihe(96, 15, (i) => (i >= 40 && i <= 60) ? 800 : 0, 'light')]);
+  p('C2 lueckenlos 24 h, kein Wert erreicht die Grenze: „jeder Lichtwert unter“ mit Hoechstwert und Zahl der Messwerte', f.licht.kern === 'tag_dunkel' && hat(f.licht, 'lag jeder Lichtwert unter deiner Untergrenze') && hat(f.licht, '800 lux') && hat(f.licht, '96 Messwerte') && f.wie.kern === 'aussen' && hat(f.wie, '96 Messwerte), deine Untergrenze: 2000 lux.'));
+  f = fall('C3', NACHT, () => [P(), [G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 0, 0)]]);
+  p('C3 Hand, EIN Wert 0 lux um 22:10: kein Tagesurteil, sondern „sagt er nicht“', f.licht.kern === 'einzeln' && !hat(f.licht, 'jeder Lichtwert') && hat(f.wie, 'Ein einzelner Lichtwert sagt nicht'));
+  f = fall('C4', NACHT, () => [P(), [S()], [R({ metric: 'light', threshold: 2000 })], reihe(5, 15, () => 0, 'light')]);
+  p('C4 Sensor mit Luecke (nur der Abend): kein Tagesurteil', f.licht.kern === 'einzeln');
+  f = fall('C9', NACHT, () => [P(), [S()], [R({ metric: 'light', threshold: 2000 })], reihe(96, 15, () => 0, 'light').filter((_, i) => i < 36 || i > 48)]);
+  p('C9 Sensor mit Loch ueber Mittag (3 h ohne Wert): kein Tagesurteil — das Loch kann der helle Teil sein', f.licht.kern === 'einzeln');
+  f = fall('C10', NACHT, () => [P(), [G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 5000, 610), M('light', 0, 10)]]);
+  p('C10 Hand, mittags 5000 lux, abends 0 lux: „wurde aber mehr gemessen“ — auch ohne Meldeintervall', f.licht.kern === 'letzter_dunkler' && hat(f.licht, 'Höchster Wert: 5000 lux (heute 12:00)'));
+  f = fall('C11', NACHT, () => [P(), [G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 5000, 30 * 60), M('light', 0, 10)]]);
+  p('C11 der helle Wert ist 30 Stunden alt: er zaehlt nicht fuer die letzten 24 Stunden', f.licht.kern === 'einzeln' && !hat(f.licht, 'mehr gemessen'));
+  f = fall('C12', NACHT, () => [P(), [G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 250000, 600, 'g1', 1), M('light', 0, 10)]]);
+  p('C12 der helle Wert ist UNPLAUSIBEL (quality 1): er zaehlt nicht als Tageshoch', f.licht.kern === 'einzeln' && !hat(f.licht, '250000'));
+  f = fall('C5', MITTAG, () => [P(), [G()], [R({ metric: 'light', op: 'above', threshold: 50000 })], [M('light', 0, 5)]]);
+  p('C5 nur Licht-Obergrenze erfuellt bei 0 lux: nie „nicht unter deiner Untergrenze“', f.licht.kern === 'nur_oben' && !hat(f.licht, 'nicht unter deiner Untergrenze'));
+  f = fall('C5b', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', op: 'above', threshold: 80 })], [M('soil_moisture', 5, 5)]]);
+  p('C5b nur Feuchte-Obergrenze erfuellt bei 5 %: nie „Nach deiner Regel nicht“', f.wasser.kern === 'nur_oben' && !hat(f.wasser, 'Nach deiner Regel'));
+  f = fall('C6', MITTAG, () => [P({ diary: [{ ts: vor(60), action: 'water' }] }), [S()], [R({ metric: 'soil_moisture', op: 'above', threshold: 60 })], [M('soil_moisture', 40, 90), M('soil_moisture', 70, 30), M('soil_moisture', 70, 5)]]);
+  p('C6 Obergrenze nach dem Giessen: „Seit dem Giessen …“ mit Giesszeit', f.wasser.kern === 'nein_nass' && hat(f.wasser, 'Seit dem Giessen lag jeder Messwert darüber (gegossen: heute 11:00)') && hat(f.wie, 'Seit dem Giessen'));
+  f = fall('C7', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', op: 'above', threshold: 60 })], [M('soil_moisture', 70, 5)]]);
+  p('C7 Obergrenze OHNE eingetragenes Giessen: kein Giess-Satz', f.wasser.kern === 'nein_nass' && !hat(f.wasser, 'Giessen'));
+  f = fall('C8', MITTAG, () => [P({ diary: [{ ts: vor(300), action: 'water' }] }), [S()], [R({ metric: 'soil_moisture', op: 'above', threshold: 60 })], [M('soil_moisture', 50, 200), M('soil_moisture', 70, 5)]]);
+  p('C8 gegossen, danach zwischendurch NICHT ueber der Grenze: kein „Seit dem Giessen“', !hat(f.wasser, 'Seit dem Giessen'));
+  f = fall('C13', MITTAG, () => [P(), [G()], [R({ metric: 'light', op: 'above', threshold: 50000 })], [M('light', 60000, 5)]]);
+  p('C13 Licht ueber der Obergrenze: „liegt über deiner Obergrenze“ mit der Messzeile', f.licht.kern === 'zu_hell' && hat(f.licht, 'Der Lichtwert von heute liegt über deiner Obergrenze.') && hat(f.licht, 'Licht: 60000 lux – über deiner Obergrenze von 50000 lux'));
+  f = fall('C14', MITTAG, () => [P(), [G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 5)]]);
+  p('C14 Licht nicht unter der Untergrenze: der Satz sagt genau das, kein „passt“', f.licht.kern === 'passt' && hat(f.licht, 'Der Lichtwert von heute liegt nicht unter deiner Untergrenze.') && !/passt/.test(f.licht.t));
+  f = fall('C15', MITTAG, () => [P(), [G()], [R({ metric: 'light', threshold: 2000, for_minutes: 600 })], [M('light', 9000, 30), M('light', 100, 5)]]);
+  p('C15 Licht-Regel wartet noch: „wartet noch ab“, kein Urteil ueber den Tag', f.licht.kern === 'wartet' && hat(f.licht, 'Der Lichtwert von heute liegt ausserhalb deiner Grenze. Deine Regel wartet noch ab.'));
+  f = fall('C16', MITTAG, () => [P(), [G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 3 * TAG)]]);
+  const f16b = fall('C16b', MITTAG, () => [P(), [S({ last_seen_at: vor(60) })], [R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 60)]]);
+  p('C16 Lichtwert drei Tage alt bzw. Lichtsensor vier Meldeabstaende still: kein Urteil zum Licht', f.licht.kern === 'alt' && hat(f.licht, 'Das weiss ich nicht: von heute habe ich keinen Lichtwert.') && f16b.licht.kern === 'alt' && hat(f16b.licht, 'Das weiss ich nicht: ich habe keinen aktuellen Lichtwert.'));
+  // ── (D) Ton, Quelle, Rundung, Plan ──
+  f = fall('D1', MITTAG, () => [P({ tasks: { water: { active: true, intervalDays: 7, lastDone: vor(8 * TAG) } } }), [S()], [R({ metric: 'soil_moisture', threshold: 12, action: 'task:water' })], [M('soil_moisture', 11, 5)]]);
+  p('D1 Regel „→ Giessen“ + Aufgabe heute faellig: Wert, Grenze, Zeit, Quelle und der Plan-Satz', f.wasser.kern === 'ja' && hat(f.wasser, '11 %') && hat(f.wasser, '12 %') && hat(f.wasser, 'heute 11:55') && hat(f.wasser, 'Gerät „Balkon Süd“') && hat(f.wasser, 'Giessen steht heute auf deinem Plan.') && hat(f.wie, 'Giessen steht heute auf deinem Plan.'));
+  f = fall('D2', MITTAG, () => [P({ tasks: { water: { active: true, intervalDays: 7, lastDone: vor(8 * TAG) } } }), [S()], [R({ metric: 'soil_moisture', threshold: 12, action: 'notify' })], [M('soil_moisture', 11, 5)]]);
+  p('D2 dieselbe Lage, Regel nur „melden“: KEIN Plan-Satz', f.wasser.kern === 'ja' && !hat(f.wasser, 'auf deinem Plan') && !hat(f.wie, 'auf deinem Plan'));
+  f = fall('D3', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', threshold: 12, action: 'task:water' })], [M('soil_moisture', 11, 5)]]);
+  p('D3 Regel „→ Giessen“, Aufgabe NICHT faellig (eben abgehakt, verschoben): kein Plan-Satz', !hat(f.wasser, 'auf deinem Plan') && !hat(f.wie, 'auf deinem Plan'));
+  f = fall('D4', MITTAG, () => [P(), [S()], [R({ metric: 'battery', threshold: 20 })], [M('battery', 10, 5)]]);
+  p('D4 Batterie: Messzeile „Batterie: 10 %“, kein Wort von Erde, Wasser, „mir“', hat(f.wie, 'Batterie: 10 % – unter deiner Untergrenze von 20 %') && !/Erde|Wasser|[Mm]ir |geht es/.test(f.wie.t) && f.wasser.kern === 'nicht_gemessen');
+  f = fall('D5', MITTAG, () => [P(), [S()], [R({ metric: 'air_temp', threshold: 3 })], [M('air_temp', 1, 5)]]);
+  p('D5 Frost-Regel: „Lufttemperatur: 1 °C – unter deiner Untergrenze von 3 °C“, kein „passt mir“, kein „Frost“', hat(f.wie, 'Lufttemperatur: 1 °C – unter deiner Untergrenze von 3 °C') && !/passt mir|Frost/.test(f.wie.t));
+  f = fall('D6', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 19.6, 10)]]);
+  p('D6 Rundung: 19,6 % unter 20 % steht nie als „20 % – unter … 20 %“', hat(f.wie, '19,6 %') && !hat(f.wie, ': 20 % –'));
+  f = fall('D6b', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 20, 60)]]);
+  p('D6b Wert GENAU auf der Grenze: „nicht unter“, nie „über deiner Untergrenze“ / „feuchter“', f.wie.kern === 'gut' && hat(f.wie, 'Bodenfeuchte: 20 % – nicht unter deiner Untergrenze von 20 %') && !/ – über deiner Untergrenze|feuchter/.test(f.wie.t + f.wasser.t));
+  f = fall('D6c', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', op: 'above', threshold: 13.2 })], [M('soil_moisture', 13.4, 5)]]);
+  const f6d = fall('D6d', MITTAG, () => [P(), [S()], [R({ metric: 'soil_moisture', threshold: 12.5 })], [M('soil_moisture', 12.7, 5)]]);
+  p('D6c/d Grenze mit Nachkommastelle: sie steht UNGERUNDET da, und der Wert steht so, dass der Satz stimmt (13,4 % über 13,2 % · 12,7 % nicht unter 12,5 %)', hat(f.wie, 'Bodenfeuchte: 13,4 % – über deiner Obergrenze von 13,2 %') && hat(f6d.wie, 'nicht unter deiner Untergrenze von 12,5 %') && !/: 13 % – (über|nicht unter)/.test(f.wie.t) && !hat(f6d.wie, 'von 13 %'));
+  f = fall('D6e', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 19.999999, 10)]]);
+  p('D6e 19,999999 % unter 20 %: reicht keine Rundung, steht der Rohwert da — nie „20 % – unter … 20 %“', f.wasser.kern === 'ja' && hat(f.wie, 'Bodenfeuchte: 19,999999 % – unter deiner Untergrenze von 20 %'));
+  f = fall('D6f', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', op: 'above', threshold: 60 })], [M('soil_moisture', 60, 30)]]);
+  p('D6f Wert GENAU auf der Obergrenze: „nicht über“', hat(f.wie, 'Bodenfeuchte: 60 % – nicht über deiner Obergrenze von 60 %'));
+  f = fall('D7', MITTAG, () => [P(), [G()], [R({ metric: 'ph', op: 'above', threshold: 7 })], [M('ph', 7.4, 30)]]);
+  p('D7 Groesse ohne Rolle (pH): allgemeine Zeile', hat(f.wie, 'pH-Wert: 7,4 pH – über deiner Obergrenze von 7 pH'));
+  f = fall('D8', MITTAG, () => [P(), [S(), S({ id: 'g2', name: 'Fenster' })], [R({ metric: 'soil_moisture', threshold: 20 }), R({ metric: 'soil_moisture', threshold: 20, geraet_id: 'g2' })], [M('soil_moisture', 10, 5), M('soil_moisture', 50, 5, 'g2')]]);
+  p('D8 zwei Geraete: das trockene entscheidet, steht zuerst — und das andere steht AUCH da (nicht gemittelt)', f.wasser.kern === 'ja' && f.wasser.s[1].indexOf('Balkon Süd') >= 0 && hat(f.wasser, 'Gerät „Fenster“') && f.wie.s[0].indexOf('ausserhalb') >= 0);
+  f = fall('D9', MITTAG, () => [P(), [S()], ['soil_moisture', 'air_temp', 'air_humidity', 'battery', 'soil_temp'].map((m) => R({ metric: m, threshold: 60 })), ['soil_moisture', 'air_temp', 'air_humidity', 'battery', 'soil_temp'].map((m) => M(m, 40, 5))]);
+  p('D9 fuenf verletzte Regeln: ALLE fuenf stehen da (Ausserhalb faellt nie unter den Deckel)', f.wie.s.filter((x) => x.indexOf('unter deiner Untergrenze') >= 0).length === 5 && hat(f.wie, 'Von heute liegen 5 Messwerte'));
+  f = fall('D9b', MITTAG, () => [P(), [S()], ['soil_moisture', 'air_temp', 'air_humidity', 'battery', 'soil_temp'].map((m) => R({ metric: m, threshold: 20 })), ['soil_moisture', 'air_temp', 'air_humidity', 'battery', 'soil_temp'].map((m) => M(m, 40, 5))]);
+  p('D9b fuenf Regeln im Rahmen: drei Zeilen, der Rest gezaehlt', f.wie.kern === 'gut' && f.wie.s.filter((x) => x.indexOf('nicht unter deiner Untergrenze') >= 0).length === 3 && hat(f.wie, 'Dazu kommen 2 weitere Messwerte.'));
+  f = fall('D9c', MITTAG, () => [P(), [S()], ['soil_moisture', 'air_temp', 'air_humidity', 'battery'].map((m) => R({ metric: m, threshold: 20 })), ['soil_moisture', 'air_temp', 'air_humidity', 'battery'].map((m) => M(m, 40, 5))]);
+  p('D9c vier Regeln im Rahmen: drei Zeilen und „ein weiterer Messwert“ (Einzahl)', hat(f.wie, 'Dazu kommt ein weiterer Messwert.') && !hat(f.wie, 'weitere Messwerte'));
+  f = fall('D11', MITTAG, () => [P(), [G()], [R({ metric: 'co2', threshold: 400 })], [M('co2', 300, 5)]]);
+  p('D11 Groesse, die der Katalog nicht kennt: die verletzte Regel wird trotzdem genannt', f.wie.kern === 'aussen' && hat(f.wie, 'co2: 300 – unter deiner Untergrenze von 400 (heute'));
+  f = fall('D10', MITTAG, () => [P(), [], [], []]);
+  p('D10 kein Geraet: sagt es, drei verschiedene Antworten', f.wie.kern === 'kein_geraet' && hat(f.wie, 'keinen Sensor und keine Messung von Hand') && hat(f.wasser, 'meine Erde wird nicht gemessen') && hat(f.licht, 'mein Licht wird nicht gemessen'));
+  f = fall('D10b', MITTAG, () => [P(), [G()], [R({ metric: 'air_temp', threshold: 3 })], [M('air_temp', 15, 5)]]);
+  p('D10b nur ein Thermometer: Wasser und Licht sagen „wird nicht gemessen“, nie ein Urteil aus der fremden Groesse', f.wie.kern === 'gut' && f.wasser.kern === 'nicht_gemessen' && f.licht.kern === 'nicht_gemessen' && hat(f.wasser, 'meine Erde wird nicht gemessen') && hat(f.licht, 'mein Licht wird nicht gemessen'));
+  {
+    // Die Rolle kommt aus der Tabelle der Stimme — oder aus einer Katalog-Spalte `rolle`, die gewinnt.
+    const kat = Z.KATALOG; Z.KATALOG = kat.concat([{ key: 'substrat', label_de: 'Substratfeuchte', unit: '%', decimals: 0, rolle: 'wasser' }]);
+    f = fall('D13', MITTAG, () => [P(), [G()], [R({ metric: 'substrat', threshold: 20 })], [M('substrat', 10, 5)]]);
+    Z.KATALOG = kat;
+    p('D13 eine Groesse, der der KATALOG die Rolle Wasser gibt: die Wasser-Frage antwortet aus ihr', f.wasser.kern === 'ja' && hat(f.wasser, 'Substratfeuchte: 10 % – unter deiner Untergrenze von 20 %'));
+  }
+  // Plan-Satz: dieselbe PFLANZE (Objekt), nicht nur dieselbe Id
+  {
+    let o; Z.JETZT = MITTAG;
+    const pl = P({ tasks: { water: { active: true, intervalDays: 7, lastDone: vor(3 * TAG) } } }), zwilling = P({ tasks: { water: { active: true, intervalDays: 7, lastDone: vor(8 * TAG) } } });
+    try { const W = welt(proto, pl, [S()], [R({ metric: 'soil_moisture', threshold: 12, action: 'task:water' })], [M('soil_moisture', 11, 5)]); W.plants.push(zwilling); o = W.antwort(pl, 'wasser').saetze.join(' | '); } catch (e) { o = 'WIRFT auf deinem Plan'; }
+    p('D12 eine ANDERE Pflanze mit derselben Id (zweite Liste) ist faellig: kein Plan-Satz', o.indexOf('auf deinem Plan') < 0);
+  }
+  // ── (U) Regelpruefung und gelesener Wert widersprechen sich: nichts behaupten ──
+  // Im Betrieb lesen beide denselben Wert; der Fall STELLT den Widerspruch (die echte Pruefung, ihr Urteil gekippt).
+  f = fall('U1', MITTAG, () => [P(), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 30)]],
+    proto + '\nvar _echtPruefen = gsRegelnPruefen; gsRegelnPruefen = function (id) { return _echtPruefen(id).map(function (z) { z.zustand = "verletzt"; return z; }); };');
+  p('U1 die Regelpruefung sagt „verletzt“, der gelesene Wert liegt im Rahmen: weder „ausserhalb“ noch „im Rahmen“, sondern „lässt sich daran nicht prüfen“', f.wie.kern === 'offen' && hat(f.wie, 'Eine Regel kann ich nicht prüfen.') && hat(f.wie, 'Bodenfeuchte: 55 % – deine Regel lässt sich daran nicht prüfen') && f.wasser.kern === 'unklar' && hat(f.wasser, 'Das weiss ich nicht: deine Regel dazu lässt sich nicht prüfen.') && !/ausserhalb deiner Regeln|im Rahmen|Nach deiner Regel/.test(f.wie.t + f.wasser.t));
+  alle.pop();   // der gestellte Widerspruch gehoert nicht in den Querschnitt E4 (dort gilt die ECHTE Regelpruefung)
+  // ── (S) der Stand beim Oeffnen (rein) ──
+  {
+    Z.JETZT = MITTAG; let ok = false;
+    try {
+      const pl = P(), W = welt(proto + '\nW.stand = _gsStimmeStandAnhaengen;', pl, [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 120)]);
+      const v = [], a = W.antwort(pl, 'wie');
+      const e1 = W.stand(v, a, 'x1'), e2 = W.stand(v, a, 'x2');
+      // der Abgleich kommt gleich nach dem Oeffnen mit einem anderen Text: der eben geschriebene Stand wird UEBERSCHRIEBEN
+      const a1 = { saetze: a.saetze.concat(['neu']), kern: a.kern }, e2b = W.stand(v, a1, 'x2b', e1), n2b = v.length;
+      v.push({ von: 'nutzer', art: 'frage', text: 'Brauchst du Wasser?' }); v.push({ von: 'pflanze', art: 'antwort', text: W.antwort(pl, 'wasser').saetze.join('\n') });
+      const e3 = W.stand(v, a1, 'x3');
+      // nach einer Frage wird NICHT mehr ueberschrieben, sondern angehaengt
+      const a2 = { saetze: a.saetze.concat(['x']), kern: a.kern }, e4 = W.stand(v, a2, 'x4', e1);
+      ok = !!e1 && e2 === null && e2b === e1 && n2b === 1 && v[0].ts === 'x2b' && /neu$/.test(v[0].text) && e3 === null && !!e4 && e4 !== e1 && v.length === 4 && v[0].art === 'stand' && a.saetze.length >= 2 && v[3].text.split('\n').length === a.saetze.length + 1;
+    } catch (e) { ok = false; }
+    p('S1 Stand: gleiche Lage → EINE Blase, auch nach einer Schnellfrage; anderer Text → eine neue; der Abgleich gleich nach dem Oeffnen ueberschreibt statt zu verdoppeln', ok);
+  }
+  // ── (E) Querschnitt ueber ALLE Faelle ──
+  const alleSaetze = [].concat(...alle.map((o) => [].concat(o.wie.s, o.wasser.s, o.licht.s)));
+  p('E1 kein Befehl in irgendeinem Satz', !alleSaetze.some((s) => /\bBitte\b|giess mich|[Ss]tell mich|Lass die|abtrocknen/.test(s)));
+  p('E1b kein „gerade“ / „im Moment“ / „geht es mir gut“ in irgendeinem Satz', !alleSaetze.some((s) => /\b[Gg]erade\b|[Ii]m Moment|geht es mir gut|feucht genug|Licht passt/.test(s)));
+  p('E2 jeder Satz mit einem Messwert einer Regel nennt die Messzeit in der Klammer', alleSaetze.filter((s) => /deiner (Unter|Ober)grenze von /.test(s)).every((s) => /\((heute|gestern|am) [^)]*\)|Zeitpunkt unbekannt/.test(s)));
+  p('E2b jede Messzeile nennt ihre Quelle', alleSaetze.filter((s) => /deiner (Unter|Ober)grenze von |keine Regel gesetzt \(/.test(s)).every((s) => /von Hand, „|Gerät „/.test(s)));
+  p('E3 nichts wirft, keine Antwort ist leer', !alle.some((o) => o.wirft || !o.wie.s.length || !o.wasser.s.length || !o.licht.s.length));
+  p('E4 Stimme und gsRegelnPruefen meinen dieselbe Regel gleich (aussen = verletzt · innen = erfuellt · sonst nicht_pruefbar; „unlesbar“ ist die benannte Ausnahme)', alle.every((o) => { const br = o.befunde.filter((b) => b.op); return br.length === o.regeln.length && br.every((b, i) => b.art === 'unlesbar' || ({ aussen: 'verletzt', innen: 'erfuellt' })[b.art] === (o.regeln[i].zustand === 'nicht_pruefbar' ? undefined : o.regeln[i].zustand)); }));
+  const lit = []; proto.replace(/_gsSatz\(\s*'((?:[^'\\]|\\.)*)'/g, (_, t) => { lit.push(t); return _; });
+  const ges = Object.values(sammler(proto));
+  p('E5 jede Vorlage steht im Uebersetzer-Sammler (also < 120 Zeichen, Literal, kein „+“), und _gsSatz bekommt NUR Literale', lit.length > 40 && lit.every((t) => ges.indexOf(t) >= 0) && (proto.match(/_gsSatz\(/g) || []).length === lit.length);
+  p('E6 kein Wort zur Essbarkeit in einer Vorlage', !lit.some((t) => /\bess(en|bar)|giftig|verzehr|geniess|geniessbar/i.test(t)));
+  p('E7 kein fester Vergleich einer Messgroesse (metric === …) im Stimme-Code', !/\bmetric\s*[!=]==?\s*'/.test(proto) && !/\bk\.key\s*[!=]==?\s*'/.test(proto));
+  p('E8 kein „undefined“, „null“, „NaN“, „[object“ in irgendeinem Satz', !alleSaetze.some((s) => /undefined|\bnull\b|NaN|\[object/.test(s)));
+  return { n, rot: rotL, lit };
+}
 
-// L1/s1/W1 · eine Schnellfrage antwortet nur aus den Regeln IHRER Messgroesse
-f = fall([G()], [R({ metric: 'air_temp', threshold: 3 })], [M('air_temp', 15, 5)]);
-pruefe('L1 · nur ein Thermometer: Wasser sagt nie „feucht genug“, Licht nie „passt“', [f.z, sagt(f.wasser, 'feucht genug'), sagt(f.licht, 'passt')], ['gut', false, false]);
-f = fall([G()], [R({ metric: 'battery', threshold: 20 })], [M('battery', 90, 5)]);
-pruefe('W1 · nur eine Batterie-Regel: Wasser sagt nie „feucht genug“', sagt(f.wasser, 'feucht genug'), false);
-f = fall([G()], [R({ metric: 'soil_moisture', threshold: 20 }), R({ metric: 'air_temp', threshold: 3 })], [M('air_temp', 15, 5)]);
-pruefe('L1 (Fall K) · Feuchte-Regel ohne Wert + Thermometer: teilweise, Wasser sagt nie „feucht genug“', [f.z, sagt(f.wasser, 'feucht genug')], ['teilweise', false]);
-f = fall([G()], [R({ metric: 'soil_moisture', threshold: 20, for_minutes: 60 }), R({ metric: 'air_temp', threshold: 3 })], [M('soil_moisture', 50, 30), M('soil_moisture', 5, 10), M('soil_moisture', 5, 0), M('air_temp', 15, 5)]);
-pruefe('s1 (c) · Feuchte unter der Schwelle, Regel wartet noch: Wasser sagt nie „feucht genug“', sagt(f.wasser, 'feucht genug'), false);
-f = fall([G()], [R({ metric: 'soil_moisture', op: 'above', threshold: 80 })], [M('soil_moisture', 5, 5)]);
-pruefe('L1 · nur eine Obergrenze erfuellt (Erde bei 5): Wasser sagt nie „feucht genug“', sagt(f.wasser, 'feucht genug'), false);
+Z.GESAGT = new Set();
+const basis = lauf(PROTO, ZEIG);
+const gesagt = Z.GESAGT; Z.GESAGT = null;
+gruen += basis.n - basis.rot.length; rot += basis.rot.length;
+basis.rot.forEach((r) => console.log('!! ' + r));
+console.log('Teil 1 · Faelle: ' + basis.n + ' · rot: ' + basis.rot.length + ' · Vorlagen: ' + basis.lit.length + ' (verschieden: ' + new Set(basis.lit).size + ', laengste: ' + (basis.lit.length ? Math.max(...basis.lit.map((t) => t.length)) : 0) + ' Zeichen)');
+if (process.argv[2] === 'vorlagen') [...new Set(basis.lit)].forEach((t) => console.log(JSON.stringify(t)));
 
-// L3 · ein Zustand verdeckt die andere Messgroesse nicht
-f = fall([G()], [R({ metric: 'light', threshold: 2000 }), R({ metric: 'soil_moisture', threshold: 20 })], [M('light', 0, 5), M('soil_moisture', 50, 5)]);
-pruefe('L3 · Licht verletzt, Feuchte erfuellt: Wasser leugnet den Sensor nicht', [f.z, sagt(f.wasser, 'feucht genug'), sagt(f.wasser, 'keinen Feuchte-Sensor')], ['zu_wenig_licht', true, false]);
-f = fall([G()], [R({ metric: 'light', threshold: 2000 }), R({ metric: 'soil_moisture', threshold: 20 })], [M('light', 9000, 5), M('soil_moisture', 10, 5)]);
-pruefe('L3 · Feuchte verletzt, Licht erfuellt: Licht leugnet die Messung nicht', [f.z, sagt(f.licht, 'passt'), sagt(f.licht, 'messe mein Licht nicht')], ['zu_wenig_wasser', true, false]);
+// ── Teil 2 · jede Vorlage der RECHNUNG wird in mindestens einem Fall gesagt ──────────────────────────────────
+// Ein Satz, den kein Fall ausloest, ist ungeprueft: wer eine Vorlage hinzufuegt, braucht einen Fall, der sie sagt.
+{
+  const rl = []; RECHNUNG.replace(/_gsSatz\(\s*'((?:[^'\\]|\\.)*)'/g, (_, t) => { if (rl.indexOf(t) < 0) rl.push(t); return _; });
+  // Die EINE benannte Ausnahme: der Rueckfall fuer eine Antwort ohne jeden Satz. Mit den heutigen Arten der Befunde
+  // greift immer ein Zweig davor (jedes Geraet ergibt mindestens einen Befund, jeder Befund faellt in eine Gruppe).
+  const NIE = ['Dazu kann ich nichts sagen.'];
+  pruefe('jede Vorlage der Rechnung wird in einem Fall gesagt (' + rl.length + ' Vorlagen, ' + NIE.length + ' benannter Rueckfall)', rl.filter((t) => !gesagt.has(t) && NIE.indexOf(t) < 0), []);
+  pruefe('der benannte Rueckfall wird wirklich nie gesagt (sonst gehoert er nicht auf die Liste)', NIE.filter((t) => gesagt.has(t)), []);
+}
 
-// N1 · eine Stale-Regel zu HABEN heisst nicht stumm: erfuellt = das Geraet meldet sich
-const sensor = (o) => G(Object.assign({ kind: 'sensor', capabilities: { interval_s: 900 } }, o));
-f = fall([sensor({ last_seen_at: vor(5) })], [R({ op: 'stale', metric: null }), R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 5)]);
-pruefe('N1 · Stale-Regel ERFUELLT (meldet sich vor 5 Min): die Pflanze sagt nicht „laenger nicht gemeldet“', [f.regeln, f.z, sagt(f.wie, 'nicht gemeldet')], [[['erfuellt', 'erfuellt']], 'gut', false]);
-f = fall([G()], [R({ op: 'stale', metric: null }), R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 5)]);
-pruefe('N1 · Stale-Regel nicht pruefbar (Geraet von Hand, Wert vor 5 Min): nicht „stumm“', [f.z, sagt(f.wie, 'nicht gemeldet')], ['gut', false]);
-
-// L2/s2/W2 · ein stummer Sensor ergibt nie „gut“ und nie „feucht genug“ aus seinem alten Wert
-f = fall([sensor({ last_seen_at: vor(5 * TAG) })], [R({ op: 'stale', metric: null }), R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 5 * TAG)]);
-pruefe('L2 · Stale-Regel VERLETZT (5 Tage still): Zustand stumm, Wasser sagt nie „feucht genug“', [f.z, sagt(f.wasser, 'feucht genug'), sagt(f.wasser, 'nicht gemeldet')], ['stumm', false, true]);
-f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) })], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 55, 30 * TAG)]);
-pruefe('L2 (Fall B) · Geraet „lost“, Wert 30 Tage alt, keine Stale-Regel: stumm statt gut', [f.z, sagt(f.wasser, 'feucht genug')], ['stumm', false]);
-f = fall([sensor({ last_seen_at: vor(5 * TAG) }), G({ id: 'g2' })],
-  [R({ op: 'stale', metric: null }), R({ metric: 'soil_moisture', threshold: 20 }), R({ geraet_id: 'g2', metric: 'air_temp', threshold: 3 })],
-  [M('soil_moisture', 55, 5 * TAG), M('air_temp', 15, 5, 'g2')]);
-pruefe('L2 · eines von zwei Geraeten stumm: nicht „gut“, sondern teilweise; Wasser nennt den stummen Sensor', [f.z, sagt(f.wasser, 'feucht genug'), sagt(f.wasser, 'nicht gemeldet')], ['teilweise', false, true]);
-f = fall([sensor({ last_seen_at: vor(5 * TAG) })], [R({ op: 'stale', metric: null }), R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 5 * TAG)]);
-pruefe('L2 · stummer Lichtsensor: Licht sagt nie „passt“', [sagt(f.licht, 'passt'), sagt(f.licht, 'nicht gemeldet')], [false, true]);
-
-// B1 · ein Sensor MIT Meldeintervall, der laenger als drei Intervalle schweigt, ist stumm — auch OHNE Stale-Regel
-// (das Regel-Formular kennt nur „unter“ und „über“: die Faelle L2 oben stellen eine Regel, die im Betrieb niemand hat)
-// und ohne dass der Server ihn als „lost“ fuehrt. Intervall 900 s: die Grenze liegt bei 45 Minuten.
-const feuchte = () => [R({ metric: 'soil_moisture', threshold: 20 })];
-f = fall([sensor({ last_seen_at: vor(5) })], feuchte(), [M('soil_moisture', 55, 5)]);
-pruefe('B1 · Sensor ohne Stale-Regel, vor 5 Min gemeldet: nicht stumm, „feucht genug“', [f.z, sagt(f.wasser, 'feucht genug')], ['gut', true]);
-f = fall([sensor({ last_seen_at: vor(60) })], feuchte(), [M('soil_moisture', 55, 60)]);
-pruefe('B1 · Sensor ohne Stale-Regel, 4 × Intervall still: stumm, nie „feucht genug“', [f.z, sagt(f.wie, 'nicht gemeldet'), sagt(f.wasser, 'feucht genug'), sagt(f.wasser, 'nicht gemeldet')], ['stumm', true, false, true]);
-f = fall([sensor({ status: 'active', last_seen_at: vor(30 * TAG) })], feuchte(), [M('soil_moisture', 55, 30 * TAG)]);
-pruefe('B1 · Sensor „active“, 30 Tage still, keine Stale-Regel: stumm statt gut', [f.z, sagt(f.wasser, 'feucht genug')], ['stumm', false]);
-f = fall([sensor({ status: 'paused', last_seen_at: vor(60 * TAG) })], feuchte(), [M('soil_moisture', 55, 60 * TAG)]);
-pruefe('B1 · Sensor „paused“, 60 Tage still: stumm statt gut', [f.z, sagt(f.wasser, 'feucht genug')], ['stumm', false]);
-f = fall([sensor({ last_seen_at: vor(60) })], [R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 60)]);
-pruefe('B1 · stiller Lichtsensor ohne Stale-Regel: Licht sagt nie „passt“', [sagt(f.licht, 'passt'), sagt(f.licht, 'nicht gemeldet')], [false, true]);
-// DIESELBE Grenze wie die Stale-Regel in gsRegelnPruefen: mit Stale-Regel (deren Urteil) und ohne (die Rechnung der
-// Stimme) kippt der Zustand am selben Alter — 44 und 45 Min nicht, 46 Min schon.
-pruefe('B1 · die Grenze ist die der Stale-Regel (44 · 45 · 46 Min bei 900 s)', [44, 45, 46].map((min) => {
-  const mit = fall([sensor({ last_seen_at: vor(min) })], [R({ op: 'stale', metric: null })].concat(feuchte()), [M('soil_moisture', 55, min)]);
-  const ohne = fall([sensor({ last_seen_at: vor(min) })], feuchte(), [M('soil_moisture', 55, min)]);
-  return [mit.regeln[0][0], mit.z, ohne.z];
-}), [['erfuellt', 'gut', 'gut'], ['erfuellt', 'gut', 'gut'], ['verletzt', 'stumm', 'stumm']]);
-// Nicht entscheidbar ist kein „stumm“: ohne Meldeintervall (Geraet von Hand) oder ohne last_seen_at gibt es keine Grenze.
-f = fall([G({ last_seen_at: vor(30 * TAG) })], feuchte(), [M('soil_moisture', 55, 30 * TAG)]);
-pruefe('B1 · Geraet von Hand (kein Meldeintervall), 30 Tage alt: nicht „stumm“ (keine erfundene Grenze)', [f.z, sagt(f.wie, 'nicht gemeldet')], ['gut', false]);
-f = fall([sensor({})], feuchte(), [M('soil_moisture', 55, 5)]);
-pruefe('B1 · Sensor mit Intervall, aber ohne last_seen_at: nicht „stumm“', [f.z, sagt(f.wie, 'nicht gemeldet')], ['gut', false]);
-f = fall([sensor({ last_seen_at: 'kein Datum' })], feuchte(), [M('soil_moisture', 55, 5)]);
-pruefe('B1 · unlesbares last_seen_at: nicht „stumm“', f.z, 'gut');
-
-// B2 · der Satz sagt nicht mehr, als gemessen ist: stuetzt sich „gut“ / „feucht genug“ / „Licht passt“ auf einen Wert,
-// der nicht von heute ist, nennt er dessen Alter in Kalendertagen. KEINE Altersgrenze — das Urteil bleibt, wie es war.
-// JETZT ist 12:00 UTC; die Zeit des Werts kommt aus den gestellten Messwerten (gsMesswerte), nicht aus dem Text „grund“.
-const GUT = 'Soweit ich messe, geht es mir gut.', FEUCHT = 'Im Moment nicht, meine Erde ist feucht genug.';
-f = fall([G({ last_seen_at: vor(30 * TAG) })], feuchte(), [M('soil_moisture', 55, 30 * TAG)]);
-pruefe('B2 · Geraet von Hand, Wert 30 Tage alt: „gut“ und „feucht genug“ nennen das Alter', [f.z, sagt(f.wie, GUT), sagt(f.wie, '30 Tage alt'), sagt(f.wasser, FEUCHT), sagt(f.wasser, '30 Tage alt')], ['gut', true, true, true, true]);
-f = fall([G()], feuchte(), [M('soil_moisture', 55, 11 * 60)]);
-pruefe('B2 · Wert von heute (vor 11 Stunden): der Satz bleibt, wie er war', [f.wie, f.wasser], [GUT, FEUCHT]);
-f = fall([G()], feuchte(), [M('soil_moisture', 55, 13 * 60)]);
-pruefe('B2 · Wert von gestern (23:00, 13 Stunden alt): „von gestern“ — ein ganzer Satz, keine „1 Tage“', [sagt(f.wie, 'von gestern'), sagt(f.wasser, 'von gestern'), /\b1 Tage/.test(f.wie + f.wasser)], [true, true, false]);
-f = fall([G()], feuchte(), [M('soil_moisture', 55, 30 * TAG), M('soil_moisture', 60, 5)]);
-pruefe('B2 · es zaehlt der JUENGSTE Wert der Messgroesse (alt 30 Tage, neu 5 Min): kein Zusatz', [f.wie, f.wasser], [GUT, FEUCHT]);
-f = fall([G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 3 * TAG)]);
-pruefe('B2 · „Mein Licht passt.“ nennt das Alter (3 Tage)', [sagt(f.licht, 'Mein Licht passt.'), sagt(f.licht, '3 Tage alt')], [true, true]);
-f = fall([G()], feuchte().concat([R({ metric: 'light', threshold: 2000 })]), [M('soil_moisture', 55, 5), M('light', 9000, 10 * TAG)]);
-pruefe('B2 · „gut“ stuetzt sich auf ALLE Regeln: es nennt den aeltesten Wert (Licht, 10 Tage), „feucht genug“ (heute) nicht', [sagt(f.wie, '10 Tage alt'), f.wasser, sagt(f.licht, '10 Tage alt')], [true, FEUCHT, true]);
-f = fall([G(), G({ id: 'g2' })], feuchte().concat([R({ geraet_id: 'g2', metric: 'soil_moisture', threshold: 20 })]), [M('soil_moisture', 55, 10 * TAG), M('soil_moisture', 55, 5, 'g2')]);
-pruefe('B2 · zwei Feuchte-Geraete, eines heute: „feucht genug“ stuetzt sich auf den juengsten Wert, „gut“ nennt den aeltesten', [f.wasser, sagt(f.wie, '10 Tage alt')], [FEUCHT, true]);
-f = fall([G()], feuchte().concat([R({ metric: 'air_temp', threshold: 3 })]), [M('soil_moisture', 55, 4 * TAG)]);
-pruefe('B2 · „teilweise“ (eine Regel ohne Wert) nennt das Alter des Werts, auf den „alles in Ordnung“ sich stuetzt', [f.z, sagt(f.wie, '4 Tage alt')], ['teilweise', true]);
-f = fall([G()], feuchte(), [M('soil_moisture', 10, 30 * TAG)]);
-pruefe('B2 · ein VERLETZTER alter Wert bekommt keinen Alters-Zusatz (kein „gut“, nichts zu stuetzen)', [f.z, /Tage alt|gestern/.test(f.wie + f.wasser), f.alter && f.alter.genannt], ['zu_wenig_wasser', false, 0]);
-f = fall([G()], feuchte(), [Object.assign(M('soil_moisture', 55, 5), { ts: 'kein Datum' })]);
-pruefe('B2 · unlesbare Zeit am Wert: kein erfundenes Alter', [f.z, f.wie], ['gut', GUT]);
-// Kalendertage in ORTSZEIT: 23:30 UTC gestern ist in Zuerich 00:30 heute — dort kein Zusatz, in UTC „von gestern“.
-process.env.TZ = 'Europe/Zurich';
-f = fall([G()], feuchte(), [M('soil_moisture', 55, 12 * 60 + 30)]);
-const zuerich = f.wie;
-process.env.TZ = 'UTC';
-f = fall([G()], feuchte(), [M('soil_moisture', 55, 12 * 60 + 30)]);
-pruefe('B2 · der Kalendertag ist der lokale (23:30 UTC: in Zuerich heute, in UTC gestern)', [zuerich, sagt(f.wie, 'von gestern')], [GUT, true]);
-
-// B3 · Rangfolge: an einem STUMMEN Geraet ist ein alter verletzter Wert kein Befehl. Die Pflanze sagt, dass der Sensor
-// sich nicht meldet — nicht „Bitte giess mich“ aus einem Wert, nach dem er verstummt ist.
-f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) })], feuchte(), [M('soil_moisture', 10, 30 * TAG)]);
-pruefe('B3 (Fall P) · Geraet „lost“, letzter Wert 10 % vor 30 Tagen: stumm, kein „giess“', [f.regeln, f.z, sagt(f.wie, 'nicht gemeldet'), /[Gg]iess/.test(f.wie + f.wasser), sagt(f.wasser, 'nicht gemeldet')], [[['verletzt']], 'stumm', true, false, true]);
-f = fall([sensor({ last_seen_at: vor(60) })], feuchte(), [M('soil_moisture', 10, 60)]);
-pruefe('B3 · Sensor 4 × Intervall still (B1), letzter Wert unter der Schwelle: stumm, kein „giess“', [f.z, /[Gg]iess/.test(f.wie + f.wasser)], ['stumm', false]);
-f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) })], [R({ metric: 'light', op: 'above', threshold: 5000 })], [M('light', 9000, 30 * TAG)]);
-pruefe('B3 · stummer Lichtsensor mit altem Wert ueber der Schwelle: kein „zu viel Licht“', [f.z, sagt(f.licht, 'zu viel Licht'), sagt(f.licht, 'nicht gemeldet')], ['stumm', false, true]);
-f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) }), G({ id: 'g2' })], feuchte().concat([R({ geraet_id: 'g2', metric: 'air_temp', threshold: 3 })]), [M('soil_moisture', 10, 30 * TAG), M('air_temp', 15, 5, 'g2')]);
-pruefe('B3 · stummes Geraet mit altem verletztem Wert neben einem gesunden: teilweise, kein „giess“', [f.z, /[Gg]iess/.test(f.wie + f.wasser), sagt(f.wasser, 'nicht gemeldet')], ['teilweise', false, true]);
-// Gegenrichtung: ein Geraet, das sich MELDET, behaelt seinen Befehl — auch neben einem stummen.
-f = fall([sensor({ last_seen_at: vor(5) })], feuchte(), [M('soil_moisture', 10, 5)]);
-pruefe('B3 · Sensor meldet sich (vor 5 Min), Wert unter der Schwelle: weiter „zu wenig Wasser“', [f.z, sagt(f.wasser, 'Giessen')], ['zu_wenig_wasser', true]);
-f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) }), G({ id: 'g2' })], feuchte().concat([R({ geraet_id: 'g2', metric: 'soil_moisture', threshold: 20 })]), [M('soil_moisture', 55, 30 * TAG), M('soil_moisture', 10, 5, 'g2')]);
-pruefe('B3 · ein stummes und ein frisches Feuchte-Geraet (frisch: 10 %): der frische Wert zaehlt', [f.z, sagt(f.wasser, 'Giessen')], ['zu_wenig_wasser', true]);
-
-// B4 · ein stummes Geraet OHNE eigene Regel neben einem gesunden kommt im Satz vor: nicht „gut“, sondern
-// „nicht alles kann ich messen“.
-f = fall([G(), sensor({ id: 'g2', status: 'lost', last_seen_at: vor(30 * TAG) })], feuchte(), [M('soil_moisture', 55, 5)]);
-pruefe('B4 · zwei Geraete, eines „lost“ ohne eigene Regel: teilweise statt gut', [f.z, sagt(f.wie, 'nicht alles kann ich messen'), f.wasser], ['teilweise', true, FEUCHT]);
-f = fall([G(), sensor({ id: 'g2', last_seen_at: vor(60) })], feuchte(), []);
-pruefe('B4 · ein Geraet ohne Wert, eines still (B1) ohne Regel: nicht „gut“', f.z === 'gut', false);
-f = fall([G(), sensor({ id: 'g2', last_seen_at: vor(5) })], feuchte(), [M('soil_moisture', 55, 5)]);
-pruefe('B4 · Gegenrichtung: ein zweites Geraet ohne Regel, das sich MELDET, aendert nichts (gut)', f.z, 'gut');
-f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) })], [], []);
-pruefe('B4 · das einzige Geraet „lost“ ohne Regel: stumm', [f.z, sagt(f.wie, 'nicht gemeldet')], ['stumm', true]);
-
-// B5 · Licht: nur eine erfuellte UNTERgrenze heisst „passt“ — eine erfuellte Obergrenze gilt auch im Dunkeln.
-f = fall([G()], [R({ metric: 'light', op: 'above', threshold: 20000 })], [M('light', 0, 5)]);
-pruefe('B5 · nur eine Licht-Obergrenze erfuellt, 0 lux: Licht sagt nie „passt“', [f.regeln, sagt(f.licht, 'passt'), sagt(f.licht, 'messe mein Licht nicht')], [[['erfuellt']], false, false]);
-f = fall([G()], [R({ metric: 'light', op: 'above', threshold: 20000 }), R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 5)]);
-pruefe('B5 · Gegenrichtung: Unter- UND Obergrenze erfuellt: „Mein Licht passt.“', f.licht, 'Mein Licht passt.');
-f = fall([G()], [R({ metric: 'light', op: 'above', threshold: 20000 })], [M('light', 30000, 5)]);
-pruefe('B5 · Gegenrichtung: Obergrenze VERLETZT: weiter „zu viel Licht“', [f.z, sagt(f.licht, 'zu viel Licht')], ['zu_viel_licht', true]);
-
-// L3/L4 (Rest) · „ich messe mein Licht nicht“ / „keinen Feuchte-Sensor“ nur OHNE jedes Geraet
-f = fall([G()], [R({ metric: 'light', threshold: 2000, for_minutes: 600 }), R({ metric: 'soil_moisture', threshold: 20 })], [M('light', 9000, 30), M('light', 100, 5), M('soil_moisture', 50, 5)]);
-pruefe('L3 · Licht wird gemessen, die Regel wartet noch: Licht sagt nie „ich messe mein Licht nicht“', [f.regeln, sagt(f.licht, 'messe mein Licht nicht'), sagt(f.licht, 'passt')], [[['nicht_pruefbar', 'erfuellt']], false, false]);
-f = fall([G()], [R({ metric: 'air_temp', threshold: 3 })], [M('air_temp', 15, 5), M('light', 9000, 5)]);
-pruefe('L4 · Lichtwert da, keine Licht-Regel: Licht sagt nie „ich messe mein Licht nicht“', sagt(f.licht, 'messe mein Licht nicht'), false);
-f = fall([G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 5), M('soil_moisture', 50, 5)]);
-pruefe('L4 · Feuchtewert da, keine Feuchte-Regel: Wasser sagt nie „keinen Feuchte-Sensor“ und nie „feucht genug“', [sagt(f.wasser, 'keinen Feuchte-Sensor'), sagt(f.wasser, 'feucht genug')], [false, false]);
-f = fall([], [], []);
-pruefe('ohne jedes Geraet: alle drei Antworten sagen, dass nichts gemessen wird', [f.z, sagt(f.wie, 'keinen Sensor'), sagt(f.wasser, 'keinen Feuchte-Sensor'), sagt(f.licht, 'messe mein Licht nicht')], ['nicht_geprueft', true, true, true]);
-
-// ── Teil 3 · fuenf Sprachen (s8/K4): jeder Satz, den die Stimme SAGT, steht im Uebersetzer-Sammler ──────────
-// Der Sammler (gsI18nMeldungenAusQuelltext, die echte Funktion) liest den Quelltext; ein Satz, der ueber eine
-// Variable in _gsSatz geht, fehlt dort und bleibt in fr/it/en/es deutsch. Gemessen wird die Ware: _gsSatz
-// zeichnet auf, was die echten Funktionen wirklich hineingeben.
-const gesagt = [];
+// ── Teil 3 · fuenf Sprachen (s8/K4): was die Stimme SAGT, steht im Uebersetzer-Sammler ───────────────────────
+// Der Sammler (die echte gsI18nMeldungenAusQuelltext) liest den Quelltext der App; ein Satz, der ueber eine Variable
+// in _gsSatz geht, fehlt dort und bleibt in fr/it/en/es deutsch. Gemessen wird die Ware: was in den Faellen oben
+// wirklich durch die echte _gsSatz ging, dazu die drei Schnellfragen ueber die echte _gsStimmeFrage.
 try {
-  const sam = {};
-  new Function('sam', ausziehen('gsI18nMeldungenAusQuelltext') + '\nsam.f = gsI18nMeldungenAusQuelltext;')(sam);
-  const gesammelt = Object.values(sam.f(html));
-  const auf = {};
-  new Function('_gsSatz', 'auf', stimmeNamen.map(ausziehen).join('\n') + '\nauf.satz = _gsStimmeSatz; auf.antwort = _gsStimmeAntwort; auf.frage = (typeof _gsStimmeFrage === "function") ? _gsStimmeFrage : null; auf.fragen = (typeof _GS_STIMME_FRAGEN !== "undefined") ? _GS_STIMME_FRAGEN : null;')((t) => { gesagt.push(t); return t; }, auf);
-  alle.forEach((z) => { auf.satz(z, 1); auf.satz(z, 0); auf.satz(z, 1, 1); auf.satz(z, 1, 5); });   // mit Alter: gestern · 5 Tage (B2)
-  const teil = ['keine_regel', 'verletzt_unten', 'verletzt_oben', 'erfuellt_untergrenze', 'erfuellt_obergrenze', 'stumm', 'nicht_pruefbar'];
-  ['wasser', 'licht'].forEach((fr) => [0, 1].forEach((g) => teil.forEach((t) => [0, 1, 5].forEach((tage) => auf.antwort(fr, 'gut', g, { wasser: t, licht: t }, { gesamt: tage, wasser: tage, licht: tage })))));
-  const fragen = ['wie', 'wasser', 'licht'].map((k) => (auf.frage ? auf.frage(k) : ''));
-  pruefe('B2 · die zwei Alters-Saetze (gestern · {1} Tage) werden gesagt und sind ganze Saetze mit Platzhalter', [gesagt.some((t) => /von gestern\.$/.test(t)), gesagt.some((t) => /\{1\} Tage alt\.$/.test(t))], [true, true]);
+  const gesammelt = Object.values(sammler(html));
+  const fragen = [];
+  new Function('_gsSatz', 'fragen', ausziehen('_gsStimmeFrage') + "\n['wie', 'wasser', 'licht'].forEach(function (k) { fragen.push(_gsStimmeFrage(k)); });")((t) => { gesagt.add(t); return t; }, fragen);
   pruefe('s8 · die drei Schnellfragen sind drei Saetze', fragen.filter((t) => /\?$/.test(t)).length, 3);
-  const ohne = Array.from(new Set(gesagt)).filter((t) => gesammelt.indexOf(t) < 0);
-  pruefe('s8 · jeder Satz der Stimme steht im Uebersetzer-Sammler (' + new Set(gesagt).size + ' Saetze)', ohne, []);
-  // Was im Dialog und am Knopf steht, ohne durch die drei Funktionen zu gehen
-  const fest = ['Stimme', 'Was sagt die Pflanze?', 'Schliessen', 'Noch nichts gesagt.'];
-  pruefe('s8 · Knopf, Titel und Leerzustand stehen im Uebersetzer-Sammler', fest.filter((t) => gesammelt.indexOf(t) < 0), []);
+  pruefe('s8 · jeder Satz, den die Stimme in den Faellen sagt, steht im Uebersetzer-Sammler (' + gesagt.size + ' Saetze)', Array.from(gesagt).filter((t) => gesammelt.indexOf(t) < 0), []);
+  // Was im Dialog und am Knopf steht, ohne durch die Rechnung zu gehen
+  const fest = ['Stimme', 'Was sagt die Pflanze?', 'Schliessen', 'Noch nichts gesagt.', 'Speicher voll — die Nachricht der Pflanze wurde nicht gesichert.', 'Speicher voll — die Antwort wurde nicht gesichert.'];
+  pruefe('s8 · Knopf, Titel, Leerzustand und die zwei Saetze bei vollem Speicher stehen im Uebersetzer-Sammler', fest.filter((t) => gesammelt.indexOf(t) < 0), []);
 } catch (e) { pruefe('s8 · Uebersetzer-Sammler laeuft', 'WIRFT: ' + e.message, 'laeuft'); }
 
 // ── Teil 4 · die Ablage (L7, s11): echte _gsStimmeAlle / _gsStimmeVerlauf / _gsStimmeSchreiben, gestellter Speicher ──
@@ -281,6 +407,103 @@ try {
   A.schreiben('p1', viele);
   pruefe('Ablage · der Deckel haelt die juengsten Eintraege', [A.verlauf('p1').length, A.verlauf('p1').pop().text], [A.max, 'n' + (A.max + 4)]);
 } catch (e) { pruefe('Ablage · laeuft', 'WIRFT: ' + e.message, 'laeuft'); }
+
+// ── Teil 5 · Gegenproben: je Teil der Rechnung eine Mutation, und jede macht mindestens einen Fall rot ───────
+// [Name, Fundstelle im echten Quelltext (genau einmal), Ersatz, Faelle, die rot werden MUESSEN (Kuerzel; leer = irgendeiner)]
+const M_ = [
+  ['T1 ausgebaut (jeder Wert gilt als von heute)', "return stufe === 'heute' ? 'heute' : 'datiert';", "return 'heute';", ['A1', 'A3', 'A11', 'A13d/e', 'A17']],
+  ['T2 ausgebaut (3 Intervalle am Wert)', "if (iv && alt > GS_STIMME_STILL_INTERVALLE * iv * 1000) {", "if (false) {", ['A4', 'A5c/d']],
+  ['T2 misst am Geraete-Stempel statt am Wert', "var iv = _gsStimmeIntervall(g), alt = Date.now() - new Date(ts).getTime();", "var iv = _gsStimmeIntervall(g), alt = Date.now() - new Date((g && g.last_seen_at) || ts).getTime();", ['A4', 'A5b', 'A5c/d']],
+  ['T2 mit anderer Grenze als die Stale-Regel (2 statt 3)', "var GS_STIMME_STILL_INTERVALLE = 3;", "var GS_STIMME_STILL_INTERVALLE = 2;", ['A5c/d', 'A5e']],
+  ['stilles Geraet ohne Wert und Regel wird verschwiegen', "if (isFinite(a) && a > GS_STIMME_STILL_INTERVALLE * iv * 1000) zl = 'still';", "", ['A12']],
+  ['verlorenes Geraet ohne Wert und Regel wird verschwiegen', "if (g.status === 'lost') zl = 'verloren'; else if (g.status === 'paused') zl = 'pausiert';", "if (g.status === 'paused') zl = 'pausiert';", ['A12b/c']],
+  ['pausiertes Geraet ohne Wert und Regel wird verschwiegen', "if (g.status === 'lost') zl = 'verloren'; else if (g.status === 'paused') zl = 'pausiert';", "if (g.status === 'lost') zl = 'verloren';", ['A12b/c']],
+  ['stilles gekoppeltes Geraet ohne Wert: der Sensor ist schuld, auch wenn nie abgeholt wurde', "abrufAlt: zl === 'still' && !_gsStimmeAbgeholt(g) });", "abrufAlt: false });", ['A12d']],
+  ['lost zaehlt nicht mehr', "if (g && g.status === 'lost') return 'verloren';", "", ['A6', 'A6b']],
+  ['paused zaehlt nicht mehr', "if (g && g.status === 'paused') return 'pausiert';", "", ['A7']],
+  ['Zukunft/unlesbare Zeit traegt ein Urteil', "if (stufe === 'ohne' || stufe === 'zukunft') return 'uhr';", "", ['A8']],
+  ['„gestern“ wird nicht mehr erkannt', "return tag === g ? 'gestern' : 'frueher';", "return 'frueher';", ['A3']],
+  ['Mitternacht hat keine Uhrzeit', "var z = _gsKalZeit(ts) || '00:00';", "var z = _gsKalZeit(ts);", ['A3c']],
+  ['T4: Giessen nach der Messung zaehlt nicht', "if (b.rolle === 'wasser' && gegossen && gegossen > tw &&", "if (false && gegossen > tw &&", ['A9']],
+  ['T4: Giessen ueberholt AUCH „nicht unter der Untergrenze“', "((b.op === 'below' && (b.art === 'aussen' || b.art === 'wartet')) || (b.op === 'above' && b.art === 'innen'))) b.gegossen", "true) b.gegossen", ['A10']],
+  ['T4 gilt fuer jede Messgroesse (nicht nur Rolle Wasser)', "if (b.rolle === 'wasser' && gegossen && gegossen > tw &&", "if (gegossen && gegossen > tw &&", ['A9e']],
+  ['T4 liest lastDone statt den Pflegeverlauf', "  return (t && t <= Date.now()) ? t : null;\n}", "  var ld = p && p.tasks && p.tasks.water && p.tasks.water.lastDone ? new Date(p.tasks.water.lastDone).getTime() : 0; if (ld > t) t = ld;\n  return (t && t <= Date.now()) ? t : null;\n}", ['A6', 'A9b', 'C7']],
+  ['T4: ein Giess-Eintrag in der Zukunft zaehlt', "return (t && t <= Date.now()) ? t : null;", "return t || null;", ['A9c']],
+  ['T4: jeder Pflege-Eintrag gilt als Giessen', "if (e && e.action === 'water') {", "if (e) {", ['A9d']],
+  ['Plan-Satz bei altem Wert ausgebaut (Wasser)', "if (frage === 'wasser' && L.giessenFaellig) s.push(_gsSatz('Nach deinem Giessplan ist Giessen fällig.'));", "", ['A11']],
+  ['Plan-Satz bei altem Wert ohne Blick auf den Plan', "if (L.giessenFaellig && rest2.some(function (b) { return b.rolle === 'wasser'; }))", "if (rest2.some(function (b) { return b.rolle === 'wasser'; }))", ['A11b']],
+  ['nicht abgeholt wird nicht erkannt (der Sensor ist schuld)', "if (b.abrufAlt) return _gsSatz('Neuere Werte von Gerät „{1}“ hat die App noch nicht abgeholt.', wo);", "", ['A13', 'A13c', 'A13d/e']],
+  ['nicht abgeholt gilt immer bei gekoppelten Geraeten', "  if (!isFinite(t)) return false;\n  var iv = _gsStimmeIntervall(g);", "  return false;\n  var iv = _gsStimmeIntervall(g);", ['A13b']],
+  ['nicht abgeholt ueberdeckt „verloren“ und „pausiert“', "b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g);\n      // Kaputte Daten", "b.abrufAlt = !_gsStimmeAbgeholt(g);\n      // Kaputte Daten", ['A6c']],
+  ['nicht abgeholt wird bei Werten ohne Regel nicht erkannt', "b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g);\n      befunde.push(b);\n    });\n    if (", "b.abrufAlt = false;\n      befunde.push(b);\n    });\n    if (", ['B1e']],
+  ['Empfangs-Satz ohne Blick auf den Empfang', "if (fern && typeof navigator !== 'undefined' && navigator.onLine === false)", "if (fern)", ['A15']],
+  ['Empfangs-Satz auch fuer Geraete von Hand', "if (b.g && b.g.cloud_id && _gsStimmeAlt(b)) fern = true;", "if (b.g && _gsStimmeAlt(b)) fern = true;", ['A14']],
+  ['alte Werte: was ausserhalb lag, steht nicht mehr zuerst', "altSaetze(rest2); zeilen(aussenZuerst(rest2), 99);", "altSaetze(rest2); zeilen(rest2.slice().reverse(), 99);", ['A17']],
+  ['Werte ohne Regel werden nicht gelesen', "      if (mitRegel[mk]) return;", "      return;", ['B1']],
+  ['ein Wert ohne Regel, der keine Zahl ist, wird gezeigt', "if (w.plausibel && !(typeof w.plausibel.wert === 'number' && isFinite(w.plausibel.wert))) b.art = 'unlesbar';", "", ['B5c']],
+  ['eine Regel ohne Messgroesse bekommt den Namen „null“', "      if (z.metric == null) return; ", "      ", ['B4c']],
+  ['wartende Regel gilt als unklar', "else if (z.zustand === 'nicht_pruefbar' && aussen && b.warte) b.art = 'wartet';", "", ['B2']],
+  ['Widerspruch zwischen Regelpruefung und Wert: die Stimme glaubt der Regelpruefung', "else b.art = 'unklar'; ", "else b.art = z.zustand === 'verletzt' ? 'aussen' : 'innen'; ", ['U1']],
+  ['unplausibler Wert wird verschwiegen', "b.art = w.letzter ? 'unplausibel' : 'kein_wert';", "b.art = 'kein_wert';", ['B3']],
+  ['ein unplausibler Wert gilt als plausibel', "    if (m.quality !== 2) return;\n", "", ['B3']],
+  ['unplausibel und keine Zahl: „NaN“ im Satz', "if (b.art === 'unplausibel' && rohZahl) return", "if (b.art === 'unplausibel') return", ['B3b/c']],
+  ['kaputte Daten werden gewertet (keine Lesbarkeits-Pruefung)', "if (!_gsStimmeLesbar(lp.wert, z.threshold)) { b.art = 'unlesbar'; befunde.push(b); return; }", "", ['B5', 'E8']],
+  ['„gut“ sagt wieder „Alle Messwerte von heute liegen im Rahmen“ ohne Einschraenkung', "_gsSatz('Alle Messwerte von heute, für die du eine Regel gesetzt hast, liegen im Rahmen.')", "_gsSatz('Alle Messwerte von heute liegen im Rahmen deiner Regeln.')", ['B1c']],
+  ['Nacht-Licht zaehlt nicht mehr als eigener Kern („gut“ daneben)', "if (letzterDunkler.length) { if (!kernW) kernW = 'letzter_dunkler';", "if (letzterDunkler.length) {", ['C1', 'C1b']],
+  ['Licht: Tagesgang ausgebaut', "if (!(b.rolle === 'licht' && b.op === 'below' && b.art === 'aussen')) return null;", "return null;", ['C1', 'C1b', 'C2', 'C3', 'C4', 'C9', 'C10']],
+  ['Licht: jede Reihe gilt als lueckenlos', "o.gedeckt = !!(iv && o.n24 > 0 && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000);", "o.gedeckt = true;", ['C3', 'C4', 'C9']],
+  ['Licht: Luecken zwischen Werten werden nicht erkannt', "else if (!iv || t - o._vor > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true;", "", ['C9']],
+  ['Licht: eine Luecke am Anfang der 24 Stunden wird nicht erkannt', "if (o._vor == null) { if (!iv || t - (jetzt - GS_STIMME_TAG_MS) > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true; }", "if (o._vor == null) { if (!iv) o.luecke = true; }", ['C4']],
+  ['Licht: das Tageshoch zaehlt Werte, die aelter sind als 24 Stunden', "isFinite(t) && jetzt - t <= GS_STIMME_TAG_MS && t <= jetzt) {", "isFinite(t) && t <= jetzt) {", ['C11']],
+  ['Licht: Obergrenze erfuellt heisst „nicht unter deiner Untergrenze“', "else if (iU.length) { kern = 'passt';", "else if (iU.length || iO.length) { kern = 'passt'; iU = iU.concat(iO);", ['C5']],
+  ['Wasser: Obergrenze erfuellt heisst „Nach deiner Regel nicht“', "else if (iU.length) { kern = 'nein';", "else if (iU.length || iO.length) { kern = 'nein'; iU = iU.concat(iO);", ['C5b']],
+  ['Obergrenze: „seit dem Giessen“ ohne Pruefung der Werte', "if (seither.length && seither.every(function (m) { return typeof m.wert === 'number' && m.wert > sw; })) b.nachGiessen = gegossen;", "b.nachGiessen = gegossen;", ['C8']],
+  ['Obergrenze: Giessen wird nie genannt', "b.nachGiessen = gegossen;", "b.nachGiessen = null;", ['C6']],
+  ['Plan-Satz ohne Blick auf die Aktion der Regel', "if (aU.some(function (b) { return b.aktion === 'task:water'; }) && L.giessenFaellig)", "if (L.giessenFaellig)", ['D2']],
+  ['Plan-Satz ohne Blick auf den Plan', "if (aU.some(function (b) { return b.aktion === 'task:water'; }) && L.giessenFaellig)", "if (aU.some(function (b) { return b.aktion === 'task:water'; }))", ['D3']],
+  ['Plan-Satz im Stand ohne Blick auf den Plan', "return b.rolle === 'wasser' && b.op === 'below' && b.aktion === 'task:water'; }) && L.giessenFaellig)", "return b.rolle === 'wasser' && b.op === 'below' && b.aktion === 'task:water'; }))", ['D3']],
+  ['Plan-Satz vergleicht die Id statt die Pflanze', "return x && x.plant === p && x.key === 'water' && x.days <= 0;", "return x && x.plant && p && x.plant.id === p.id && x.key === 'water' && x.days <= 0;", ['D12']],
+  ['Rundung: Anzeige mit der Katalog-Rundung allein', "if (seite(Math.round(x * p10) / p10) === seite(x)) return", "if (true) return", ['D6', 'D6c/d']],
+  ['Rundung: reicht keine Stelle, steht wieder die Katalog-Rundung da', "  return (String(x).replace('.', ',') + (k && k.unit ? ' ' + k.unit : '')).trim();\n}", "  return _gsStimmeFmt(v, k);\n}", ['D6e']],
+  ['Rundung: die Grenze der Person wird gerundet', "function _gsStimmeGrenze(sw, k) { return (String(Number(sw)).replace('.', ',') + (k && k.unit ? ' ' + k.unit : '')).trim(); }", "function _gsStimmeGrenze(sw, k) { return _gsStimmeFmt(sw, k); }", ['D6c/d']],
+  ['eine Groesse ohne Einheit endet auf ein Leerzeichen', "function _gsStimmeFmt(v, k) { return String(_gsMwFmt(v, k)).trim(); }", "function _gsStimmeFmt(v, k) { return String(_gsMwFmt(v, k)); }", ['D11']],
+  ['Grenzfall: „über deiner Untergrenze“ statt „nicht unter“', "_gsSatz('{1}: {2} – nicht unter deiner Untergrenze von {3} ({4}, {5}).'", "_gsSatz('{1}: {2} – über deiner Untergrenze von {3} ({4}, {5}).'", ['D6b', 'D9b']],
+  ['Grenzfall: „unter deiner Obergrenze“ statt „nicht über“', "_gsSatz('{1}: {2} – nicht über deiner Obergrenze von {3} ({4}, {5}).'", "_gsSatz('{1}: {2} – unter deiner Obergrenze von {3} ({4}, {5}).'", ['D6f']],
+  ['Deckel auch fuer „ausserhalb“', "zeilen(aussen, 99);", "zeilen(aussen, GS_STIMME_ZEILEN_MAX);", ['D9']],
+  ['kein Deckel fuer „im Rahmen“', "    zeilen(innen, GS_STIMME_ZEILEN_MAX);", "    zeilen(innen, 99);", ['D9b']],
+  ['kein Deckel fuer „ohne Regel“', "altSaetze(ohne); zeilen(ohne, GS_STIMME_ZEILEN_MAX); }", "altSaetze(ohne); zeilen(ohne, 99); }", ['B1d']],
+  ['Wasser: das zweite Geraet faellt weg', "if (rest.length) zeilen(aussenZuerst(rest), 99);", "", ['D8']],
+  ['Stimme liest den ERSTEN plausiblen Wert statt des letzten', "    o.plausibel = m;", "    if (!o.plausibel) o.plausibel = m;", ['B2']],
+  ['Quelle fehlt in der Zeile (Geraet von Hand ohne Namen)', "_gsSatz('von Hand, „{1}“', (g && g.name) || '?')", "_gsSatz('von Hand gemessen')", ['A2', 'E2b']],
+  ['die Rolle Wasser steht nicht mehr in der Tabelle', "var GS_STIMME_GROESSEN = { soil_moisture: { rolle: 'wasser' }, light: { rolle: 'licht' } };", "var GS_STIMME_GROESSEN = { light: { rolle: 'licht' } };", ['A2', 'D1']],
+  ['eine Rolle aus dem Katalog zaehlt nicht', "  if (k && typeof k.rolle === 'string') return k.rolle;\n", "", ['D13']],
+  ['Stand: jede Oeffnung schreibt', "if (letzter && letzter.text === text) return null;", "", ['S1']],
+  ['Stand: der Abgleich verdoppelt statt zu ueberschreiben', "if (ersetze && liste.length && liste[liste.length - 1] === ersetze && ersetze.art === 'stand') {", "if (false) {", ['S1']],
+  ['Stand: ueberschrieben wird auch nach einer Frage dazwischen', "if (ersetze && liste.length && liste[liste.length - 1] === ersetze && ersetze.art === 'stand') {", "if (ersetze) {", ['S1']],
+  ['Stand: verglichen wird mit der letzten Nachricht der Pflanze, nicht mit dem letzten Stand', "if (e && e.von === 'pflanze' && e.art === 'stand') letzter = e;", "if (e && e.von === 'pflanze') letzter = e;", ['S1']],
+  ['ein Befehl kehrt zurueck', "_gsSatz('Nach deiner Regel ja: der Feuchtewert von heute liegt unter deiner Untergrenze.')", "_gsSatz('Nach deiner Regel ja: der Feuchtewert von heute liegt unter deiner Untergrenze. Bitte giess mich.')", ['E1']],
+  ['„gerade“ kehrt zurueck', "_gsSatz('Von heute liegt ein Messwert ausserhalb deiner Regeln.')", "_gsSatz('Gerade liegt ein Messwert ausserhalb deiner Regeln.')", ['A16', 'E1b']],
+  ['eine Vorlage ueber 120 Zeichen', "_gsSatz('Für mich ist noch nichts Brauchbares gemessen.')", "_gsSatz('Für mich ist noch nichts Brauchbares gemessen, und deshalb kann ich dir zu Wasser, Licht und allem anderen leider gar nichts sagen.')", ['E5']],
+  ['eine Vorlage geht ueber eine Variable in _gsSatz', "_gsSatz('Dazu kann ich nichts sagen.')", "_gsSatz(GS_STIMME_KEY)", ['E5']],
+  ['ein Satz zur Essbarkeit', "_gsSatz('Dazu kann ich nichts sagen.')", "_gsSatz('Ob ich essbar bin, kann ich nicht sagen.')", ['E6']],
+  ['fester Messgroessen-Vergleich', "function _gsStimmeAlt(b) {", "function _gsStimmeAlt(b) { if (b.k && b.k.key === 'battery') return false;", ['E7']],
+];
+if (basis.rot.length) console.log('Teil 5 · Gegenproben: uebersprungen — die Faelle sind schon ohne Mutation rot');
+else {
+  let stumm = 0;
+  for (const [name, a, b, muss] of M_) {
+    const treffer = PROTO.split(a).length - 1;
+    if (treffer !== 1) { stumm++; rot++; console.log('!! Gegenprobe trifft den Quelltext nicht genau einmal (' + treffer + '): ' + name); continue; }
+    let r; try { r = lauf(PROTO.replace(a, b), false); } catch (e) { r = { rot: ['(Syntax) ' + e.message] }; }
+    const kuerzel = r.rot.map((x) => x.split(' ')[0]);
+    const fehlt = (muss || []).filter((k) => kuerzel.indexOf(k) < 0);
+    if (!r.rot.length) { stumm++; rot++; console.log('!! Gegenprobe bleibt GRUEN (dieser Teil hat keinen Fall): ' + name); }
+    else if (fehlt.length) { stumm++; rot++; console.log('!! Gegenprobe macht ' + fehlt.join(', ') + ' nicht rot (rot: ' + kuerzel.join(',') + '): ' + name); }
+    else gruen++;
+    if (ZEIG || process.argv[2] === 'gegen') console.log('  rot ' + String(r.rot.length).padStart(2) + ' · ' + name + ' → ' + kuerzel.join(','));
+  }
+  console.log('Teil 5 · Gegenproben: ' + M_.length + ' · ohne den erwarteten roten Fall: ' + stumm);
+}
 
 console.log('stimme_check: ' + gruen + ' gruen, ' + rot + ' rot');
 process.exit(rot ? 1 : 0);
