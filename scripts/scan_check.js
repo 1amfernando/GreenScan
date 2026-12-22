@@ -3348,8 +3348,8 @@ const FAELLE = [
         }
         // 2 · die Reihenfolge der Artensuche (ohne Filter) — aber nur NAMEN: die Vorschläge sind der Anfang der
         //     Suchliste, und ein Name, der nur im TEXT eines anderen Eintrags steht, wird nicht vorgeschlagen. Dort nennen
-        //     sich Verwechsler gegenseitig: die Suche zeigt bei „giersch" die Herbstzeitlose, bei „maigl" den Bärlauch.
-        for (const [w, fremd] of [['giersch', 'Herbstzeitlose'], ['tomate', 'Basilikum'], ['maigl', 'Bärlauch'], ['bärlauch', 'Maiglöckchen'], ['rose', null]]) {
+        //     sich Verwechsler gegenseitig: die Suche zeigt bei „giersch" der Wiesenkerbel (seit A-06b nicht mehr die Herbstzeitlose: ihr verrutschtes lookalike „Anderer Giersch" ist weg), bei „maigl" den Bärlauch.
+        for (const [w, fremd] of [['giersch', 'Wiesenkerbel'], ['tomate', 'Basilikum'], ['maigl', 'Bärlauch'], ['bärlauch', 'Maiglöckchen'], ['rose', null]]) {
           await tippe(w);
           currentFilter = ''; searchText = w; if (typeof currentProp !== 'undefined') currentProp = '';
           const suche = getFiltered();
@@ -3436,7 +3436,7 @@ const FAELLE = [
         try { closeModal('modal-addplant'); } catch (_) {}
       }
       if (f.length) return { ok: false, warum: f.slice(0, 6).join(' · ') + (f.length > 6 ? ' · (+' + (f.length - 6) + ')' : '') };
-      return { ok: true, info: 'barlauch/brennessel/lowenzahn ohne Netz oben richtig · der Anfang der Suchliste, nur Namen (giersch ohne Herbstzeitlose, maigl ohne Bärlauch, bärlauch ohne Maiglöckchen, tomate ohne Basilikum) · ' + geprueft + ' Zeilen gegen die Filter-Regel (' + neuGewarnt + ' ohne eigenes „toxic", ' + leicht + '× „Leicht giftig", ' + stilleStufe + ' mit Stufe ≥ 1 still) · langer Name: ' + lang + ' · online: ' + wolke };
+      return { ok: true, info: 'barlauch/brennessel/lowenzahn ohne Netz oben richtig · der Anfang der Suchliste, nur Namen (giersch ohne Wiesenkerbel, maigl ohne Bärlauch, bärlauch ohne Maiglöckchen, tomate ohne Basilikum) · ' + geprueft + ' Zeilen gegen die Filter-Regel (' + neuGewarnt + ' ohne eigenes „toxic", ' + leicht + '× „Leicht giftig", ' + stilleStufe + ' mit Stufe ≥ 1 still) · langer Name: ' + lang + ' · online: ' + wolke };
     },
   },
   {
