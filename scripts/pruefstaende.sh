@@ -89,6 +89,8 @@ run kamera       node scripts/kamera_check.js
 run tour         node scripts/tour_check.js
 run escape       node scripts/escape_check.js
 run robust       node scripts/robust_check.js
+# Schlanke Auslieferung: baut dist/ (scripts/bau.py) und prueft, dass nur die App darin liegt.
+run auslieferung node scripts/auslieferung_check.js
 run quiz         node scripts/quiz_check.js
 run schluessel   node scripts/schluessel_check.js
 run nutzung      node scripts/nutzung_check.js

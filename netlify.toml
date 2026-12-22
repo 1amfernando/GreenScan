@@ -1,0 +1,4 @@
+# Netlify liefert nur dist/ aus (schlanke Auslieferung). Die Positivliste steht in scripts/bau.py.
+[build]
+  command = "python3 scripts/bau.py"
+  publish = "dist"

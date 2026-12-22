@@ -58,3 +58,8 @@ store/ios/package-lock.json
 # Android-Huelle: Bauverzeichnis und der Wegwerf-Schluessel fuer die Entwicklung
 android/build/
 android/.keystore-dev/
+
+# Auslieferung: scripts/bau.py baut sie neu (dist.neu/dist.alt nur waehrend des Tauschs)
+/dist/
+/dist.neu/
+/dist.alt/
