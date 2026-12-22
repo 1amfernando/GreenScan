@@ -33,6 +33,9 @@ neue Code, gezielte Fälle, jede Gegenprobe rot. `_gsLinaSicherheit`, `_gsLinaGi
   Essbarkeit bleibt offen, der Chip heisst „☠️ Giftig n/5“. Offen, nicht false: `_gsScanKiWarnung` las ein false als „nicht
   essbar“ der KI, und Scan-Chat und Lina gaben auf dem Wahl-Weg „KI-Scan: Giftstufe 4/5, nicht essbar“ weiter, wo die KI
   „essbar“ gesagt hatte. Die erste Fassung dieses Stands setzte false; SL42 hat es gefunden.
+- Dieselbe Regel ohne Eintrag der Liste (Brett 53ff7620, Entscheidung des Koordinators): dort stand „❔ Essbar · nicht geprüft“
+  neben „Stark giftig“, auch nach der Wahl einer Möglichkeit ohne Eintrag. Es ist derselbe Ausdruck ohne die Bedingung `db`
+  (ohne Eintrag gibt es kein `dbTox`); eine gewählte Möglichkeit kommt durch dieselbe Regel in S2.
 - Die bisherige Bestimmung (der Weg zurück) trägt die Stufe, die die KI selbst nannte (`_tox_korrigiert.von`). Lag die Liste
   höher, nennt der Satz nach dem Zurückwählen wieder den Widerspruch statt „stimmt überein“.
 - Der Verlauf speichert die höhere Stufe von Liste (`_tox_liste`) und KI, auch bei der Korrektur im Verlauf (dort läuft kein
@@ -55,6 +58,8 @@ neue Code, gezielte Fälle, jede Gegenprobe rot. `_gsLinaSicherheit`, `_gsLinaGi
 | direkter Scan Bärlauch (Liste 0) mit KI 1/3/4 und „essbar“, Wald-Sauerklee (Liste 1) mit KI 3/4 | „✅ Essbar Ja“ neben der Stufe der KI | „☠️ Giftig n/5“ |
 | direkter Scan Bärlauch mit „giftig“ ohne Stufe und „essbar“ | „Giftig laut KI“ und „✅ Essbar Ja“ | „Giftig laut KI“ und „☠️ Giftig ?/5“ |
 | Scan-Chat und Lina nach einer Wahl (Bärlauch, KI 4) | „KI-Scan: Giftstufe 4/5, nicht essbar“ (erste Fassung) | „KI-Scan: Giftstufe 4/5“ |
+| direkter Scan einer Art ohne Eintrag mit KI 1/3/4 und „essbar“, auch gewählt | „❔ Essbar · nicht geprüft“ neben der Stufe | „☠️ Giftig n/5“ |
+| Art ohne Eintrag mit KI 0 und „essbar“ | „❔ Essbar · nicht geprüft“ | unverändert |
 
 **Prüfstände:** `scan_check` 241/0, mit SL41 und SL42 (neu). SL41: 9 Lagen (Liste 0/0/1 gegen KI 3–5) über Marke, Wahl, direkten Scan,
 Korrektur, Weg zurück und Verlauf, dazu „giftig“ ohne Stufe, KI 1, gleiche Stufe, Liste höher, keine Stufe der KI, zweimal
@@ -63,12 +68,13 @@ ihrer Stelle (alte Stufen-Zeile, alte Essbarkeit, Weg zurück ohne `von`, Verlau
 Untergrenze für ungeprüfte Einträge, altes toxic, beide Hälften der Essbarkeits-Regel, Speicherung im Verlauf, `_tox_liste`,
 „Giftig laut KI“ im Verlauf). SL33–SL36 (K-STUFE, K-STUFE 2) bleiben grün. H1 und H3d waren im ersten Lauf rot: der Verlauf
 speicherte nach einer Wahl ohne Stufe der KI null statt der Stufe der gewählten Art. Jetzt speichert er die höhere.
-SL42 (fcff957a): 11 Lagen — direkter Scan mit KI 1/3/4 und „essbar“ über Liste 0 und 1, „giftig“ ohne Stufe, die Gegenrichtung
-(gleiche Stufe, Liste höher: „Essbar Ja“ bleibt), der Weg zurück und die Wahl; dazu, was Scan-Chat und Lina weitergeben. Gegen
-7e483e5 (der Gift-Fix ohne diese Regel) rot. 5 Gegenproben, jede einzeln rot an ihrer Stelle (Regel weg, false statt null,
-ohne „höher“, ohne „giftig“, Wahl mit false).
+SL42 (fcff957a, 53ff7620): 16 Lagen — direkter Scan mit KI 1/3/4 und „essbar“ über Liste 0 und 1, „giftig“ ohne Stufe, die
+Gegenrichtung (gleiche Stufe, Liste höher: „Essbar Ja“ bleibt), der Weg zurück und die Wahl; ohne Eintrag KI 1/3/4, KI 0 und
+gewählt; dazu, was Scan-Chat und Lina weitergeben. Gegen 7e483e5 (der Gift-Fix ohne diese Regel) rot, gegen 47cd7bc in den
+Lagen ohne Eintrag. 6 Gegenproben, jede einzeln rot an ihrer Stelle (Regel weg, false statt null, ohne „höher“, ohne „giftig“,
+Wahl mit false, wieder nur mit Eintrag).
 
-**Offen:** brett:2026-12-22-53ff7620 (dasselbe bei einer Art ausserhalb der Liste: „❔ Essbar · nicht geprüft“ neben „Stark giftig“; nicht Teil dieses Auftrags)
+**Offen:** nichts
 **Nicht geprüft:** ein echter Scan mit einer echten Antwort der KI (von hier antwortet kein Modell); die Cloud-Zeile nach einer Wahl (`user_scans` lässt kein UPDATE zu, wie bisher; der Abgleich erkennt den umbenannten Eintrag am `ki_name`); ein echtes Telefon
 
 ### 2026-12-21 v33.113 — B: Scanner-Oberfläche — nichts liegt mehr übereinander, der Kamerabereich behält seine Höhe, die Ergebniskarte sperrt alles dahinter
@@ -21291,7 +21297,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 - **Version:** `v33.115` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.113) · SW-Cache `gs-v33.115` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **109'547 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.115, 22.12.2026, 7'240'667 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **109'549 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.115, 22.12.2026, 7'241'052 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

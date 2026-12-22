@@ -8856,7 +8856,7 @@ const FAELLE = [
       'SL39 · K1-Rest (Brett 7588): ein Ergebnis ohne erkannten Namen behält die Möglichkeiten der KI — Bezug, SCAN-Zeile und Gegenprobe über den Knopf, A1b und Scan-Chat warnen bei einer giftigen, schweigen bei harmlosen —, nie ein Bezug auf die vorige Art; die Zeile über der Warnung nennt die Möglichkeiten nur über die Liste, nie mit Text oder Stufe der KI; der Bezug trägt sie auch mit Namen („kann mit … verwechselt werden“); ein Name ist nur leer, wenn er GANZ aus Unsicherheits-, Gattungs- und Füllwörtern besteht (fünf Sprachen, kein Name der Artenliste)',
       'SL40 · A3 („nur der Knopf“): schlägt LINA einen Scan vor (open_scanner in ihrer eigenen Antwort), steht „📷 Mit dem Scanner bestimmen“ darunter — der Tipp schliesst Lina und öffnet den Scanner, die Kamera startet erst dort (0 getUserMedia vorher), keine KI, nichts in die Cloud; zurück über „🌿 Lina fragen“ ins selbe Gespräch mit Bezug; ein Knopf unter einer älteren Antwort öffnet nach einem Konto-, Anmelde- oder Gesprächswechsel nichts (ein Satz); kein Knopf aus dem Wort „Scanner“, aus der Frage, aus Text eines Scans oder aus dem Ersatz der App-Liste; der Prompt nennt das Werkzeug, die Beschriftung steht beim Sammler',
       'SL41 · Gift-Fix (Brett 2026-12-22-5609): eine gewählte Alternative, eine Korrektur und der Weg zurück behalten die HÖHERE Stufe von Liste und KI — Liste 0 und 1 gegen KI 3–5: Marke, Wahl, direkter Scan, Korrektur und Verlauf zeigen dieselbe Stufe, „stimmt … überein“ nur bei gleicher Stufe, nie „Essbar Ja“ neben einem „giftig“ der KI; ein ungeprüfter Eintrag bleibt Untergrenze',
-      'SL42 · Direkter Scan (Brett 2026-12-22-fcff957a): nennt die KI eine Stufe ab 1 oder „giftig“ UND „essbar“, steht kein „Essbar Ja“ neben ihrer höheren Stufe, sondern „Giftig n/5“ — wie bei der Wahl; Scan-Chat und Lina geben die Warnung der KI weiter, ohne ein „nicht essbar“, das sie nicht sagte; gleiche Stufe und Liste höher behalten „Essbar Ja“',
+      'SL42 · Direkter Scan (Brett 2026-12-22-fcff957a): nennt die KI eine Stufe ab 1 oder „giftig“ UND „essbar“, steht kein „Essbar Ja“ neben ihrer höheren Stufe, sondern „Giftig n/5“ — wie bei der Wahl; Scan-Chat und Lina geben die Warnung der KI weiter, ohne ein „nicht essbar“, das sie nicht sagte; gleiche Stufe und Liste höher behalten „Essbar Ja“; dasselbe ohne Eintrag der Liste (Brett 53ff7620: KI 1/3/4 → „Giftig n/5“, KI 0 → „Essbar · nicht geprüft“ bleibt)',
     ];
     let p5 = null;
     try {
@@ -11460,10 +11460,31 @@ const FAELLE = [
           if (!wahl('Bärlauch')) f.push('(5) keine Alternative');
           else if (plak() !== toxInfo(4).label || essbarJa()) f.push('(5) gewählt: Plakette „' + plak() + '“, Chip „' + chip() + '“');
           else { const k = kiTeil('Giftstufe 4/5'); if (k.length) f.push('(5) gewählt: ' + k.join(', ')); }
+          // (6) Brett 53ff7620: eine Art OHNE Eintrag der Liste, KI 1/3/4 und „essbar“ — kein „Essbar“-Chip, „Giftig n/5“ bleibt;
+          // Scan-Chat und Lina geben die Stufe der KI weiter, ohne ein „Essbar: nein“ der KI
+          const FREI = { name: 'Zzz Fantasiekraut', latin: 'Zzzus fantasius' };
+          if (_gsListeZumEssen(FREI) && _gsListeZumEssen(FREI).art) f.push('(6) Aufbau: ' + FREI.name + ' steht in der Liste');
+          for (const t of [1, 3, 4]) {
+            lagen++;
+            zeig({ name: FREI.name, latin: FREI.latin, category: 'kraut', confidence: 80, toxicity: t, edible: true, description: 'x', alternatives: [] });
+            const r = letzt(), chat = _gsScanChatGift(r), lina = _gsScanLinaZeile(r);
+            if (plak() !== toxInfo(t).label) f.push('(6) ohne Eintrag, KI ' + t + ': Plakette „' + plak() + '“');
+            else if (/Essbar/.test(chip()) || !new RegExp('Giftig\\s*' + t + '/5').test(chip())) f.push('(6) ohne Eintrag, KI ' + t + ' und „essbar“: Chip „' + chip() + '“ neben „' + plak() + '“');
+            else if (chat.indexOf('Essbar: nein') >= 0 || lina.indexOf('Warnung laut KI (nicht geprüft): Giftstufe ' + t + ' von 5.') < 0) f.push('(6) ohne Eintrag, KI ' + t + ': Scan-Chat „' + chat + '“, Lina „' + lina.slice(0, 160) + '“');
+          }
+          // (7) die Gegenrichtung ohne Eintrag: KI 0 und „essbar“ — der Chip bleibt „❔ Essbar · nicht geprüft“
+          lagen++;
+          zeig({ name: FREI.name, latin: FREI.latin, category: 'kraut', confidence: 80, toxicity: 0, edible: true, description: 'x', alternatives: [] });
+          if (!/Essbar\s*nicht geprüft/.test(chip())) f.push('(7) ohne Eintrag, KI 0 und „essbar“: Chip „' + chip() + '“ statt „Essbar · nicht geprüft“');
+          // (8) eine GEWÄHLTE Möglichkeit ohne Eintrag (KI 4 und „essbar“): sie kommt durch dieselbe Regel in S2
+          lagen++;
+          zeig({ name: 'Herbstzeitlose', latin: 'Colchicum autumnale', category: 'wildpflanze', confidence: 70, toxicity: 5, edible: false, description: 'x', alternatives: [{ name: FREI.name, latin: FREI.latin, confidence: 20, toxicity: 4, edible: true }] });
+          if (!wahl(FREI.name)) f.push('(8) keine Alternative');
+          else if (plak() !== toxInfo(4).label || /Essbar/.test(chip())) f.push('(8) ohne Eintrag gewählt: Plakette „' + plak() + '“, Chip „' + chip() + '“');
         } catch (e) { f.push('Ausnahme: ' + (e && e.message)); }
         finally { try { sl.zu(); localStorage.setItem('gs_scan_history', '[]'); } catch (_) {} }
         return f.length ? { ok: false, warum: f.slice(0, 12).join(' · ') + (f.length > 12 ? ' · (+' + (f.length - 12) + ' weitere)' : '') }
-          : { ok: true, info: lagen + ' Lagen (Bärlauch 0 gegen KI 1/3/4, Wald-Sauerklee 1 gegen KI 3/4, „giftig“ ohne Stufe, Weg zurück, Wahl): kein „Essbar Ja“ neben der höheren Stufe der KI, sondern „Giftig n/5“; Scan-Chat und Lina geben die Warnung der KI weiter, ohne ein „nicht essbar“, das sie nicht sagte; gleiche Stufe und Liste höher behalten „Essbar Ja“' };
+          : { ok: true, info: lagen + ' Lagen (Bärlauch 0 gegen KI 1/3/4, Wald-Sauerklee 1 gegen KI 3/4, „giftig“ ohne Stufe, Weg zurück, Wahl, ohne Eintrag KI 0/1/3/4, gewählt ohne Eintrag): kein „Essbar Ja“ neben der höheren Stufe der KI, sondern „Giftig n/5“ — mit und ohne Eintrag der Liste (53ff7620: KI 1/3/4, auch gewählt); Scan-Chat und Lina geben die Warnung der KI weiter, ohne ein „nicht essbar“, das sie nicht sagte; gleiche Stufe und Liste höher behalten „Essbar Ja“, ohne Eintrag mit KI 0 bleibt „Essbar · nicht geprüft“' };
       }));
 
       // aufräumen: der Verlauf und die Ergebnisse dieser Seite gehören keinem anderen Fall

@@ -634,4 +634,5 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Und ein Wert, den die App EINSETZT, braucht eine Form, die kein Leser als Angabe der KI nimmt: die erste Fassung setzte neben
   einem „giftig“ der KI `edible = false` — `_gsScanKiWarnung` las das als „nicht essbar“ der KI, und Scan-Chat und Lina gaben
   „KI-Scan: Giftstufe 4/5, nicht essbar“ weiter, wo die KI „essbar“ gesagt hatte. Jetzt bleibt die Essbarkeit offen (null), auf
-  der Wahl wie im direkten Scan (Brett fcff957a, SL42: KI 1/3/4 mit „essbar“, vorher „✅ Essbar Ja“ neben „Stark giftig“).
+  der Wahl wie im direkten Scan (Brett fcff957a, SL42: KI 1/3/4 mit „essbar“, vorher „✅ Essbar Ja“ neben „Stark giftig“), und
+  auch ohne Eintrag der Liste (Brett 53ff7620: dort stand „❔ Essbar · nicht geprüft“ daneben).
