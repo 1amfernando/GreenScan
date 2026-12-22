@@ -35,6 +35,9 @@
   (`robust_check`); der BlattFänger-Bildschirm war im Hellen dunkelgrün auf dunkelgrün; Monats-Schild und „Letzte …“-Zeilen im
   Saisonkalender hatten 2,5–2,6:1.
 
+- Nacharbeit: beim Scrollen wird nur noch die eine Chip-Reihe geprüft, einmal je Bild (40 Ereignisse: 40 Dokument-Suchen → 0); die Karte
+  reicht bis zur Leiste (80 px Leerstreifen weg, Fusszeile über dem Home-Knopf); Marktplatz-Filterreihen ohne Rollbalken.
+
 **Offen:** den BlattFänger-Bildschirm erreicht man in keinem Menü (nur über Linas „Dorthin wechseln“), und dann zeichnet ihn niemand —
 behalten oder entfernen entscheidet Fernando. Die Chip-Reihen der Karte laufen nicht weich aus (eigener dunkler Balken). „Mein Garten“ und Planer nicht angesehen.
 

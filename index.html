@@ -398,6 +398,8 @@ body.dark .search-input,.dark .mp-input,.dark .mp-select,.dark .fb-textarea,.dar
 }
 body.dark .search-input:focus,.dark .mp-input:focus{border-color:var(--g-main);}
 /* v33.126: Chip-Reihen, die rechts weitergehen, laufen weich aus (gsChipRand setzt die Klasse). */
+#market-cats-row,#market-bio-row{scrollbar-width:none;}
+#market-cats-row::-webkit-scrollbar,#market-bio-row::-webkit-scrollbar{display:none;}
 .gs-mehr-rechts{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);}
 body.dark .chip{background:#1a2e1a;border-color:#2a3f2a;color:var(--text);}
 body.dark .chip.active{background:var(--fill-brand);color:#fff;}
@@ -592,6 +594,8 @@ body{height:100%;background:var(--g-bg);color:var(--text);font-family:"DM Sans",
 body.dark .gs-map-lb{border-color:rgba(255,255,255,.2);}
 
 #screen-map.active{display:flex !important;flex-direction:column;overflow:hidden;}
+/* v33.126: die Karte fuellt den Bildschirm selbst — ohne die 80 px Luft, die jeder .screen unten bekommt. */
+#screen-map.screen::after{display:none !important;}
 #screen-scanner.active{display:flex !important;flex-direction:column;}
 /* v23.69: Scanner = Fullscreen-Immersive — Tab-Bar weg für Platz + native Camera-Feel */
 body.gs-scanner-active .tabs { display: none !important; }
@@ -4660,7 +4664,7 @@ window._gsArtenFehlstart = function () {
 </div>
 
 <!-- v26.36: Bio / Pestizid-frei Filter-Pills -->
-<div style="background:var(--g-bg);padding:0 16px 8px;flex-shrink:0;display:flex;gap:6px;overflow-x:auto;">
+<div id="market-bio-row" style="background:var(--g-bg);padding:0 16px 8px;flex-shrink:0;display:flex;gap:6px;overflow-x:auto;">
   <button id="market-filter-organic" onclick="gsMarketFilterOrganic()" style="padding:5px 11px;background:var(--card);border:1.5px solid #a5d6a7;border-radius:var(--r-lg);font-size:var(--fs-sm);font-weight:800;cursor:pointer;color:var(--c-success-d);font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;">🌱 Bio-zertifiziert</button>
   <button id="market-filter-pestfree" onclick="gsMarketFilterPestfree()" style="padding:5px 11px;background:var(--card);border:1.5px solid #ffcc80;border-radius:var(--r-lg);font-size:var(--fs-sm);font-weight:800;cursor:pointer;color:#bf360c;font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;">🚫 Pestizid-frei</button>
   <!-- v26.92: Preis-Range-Filter -->
@@ -7592,7 +7596,7 @@ html, body{ scroll-behavior: smooth; }
     <div id="gs-map-season-hint" onclick="gsShowMushroomSeason()" style="display:none;position:absolute;bottom:14px;left:14px;z-index:401;background:rgba(26,61,26,.92);color:#fff;padding:8px 12px;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:700;cursor:pointer;box-shadow:var(--elev-1);max-width:220px;">🍄 Saison-Tipp · tippen</div>
   </div>
   <!-- Info-Leiste -->
-  <div style="background:#1a3d1a;padding:4px 12px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+  <div style="background:#1a3d1a;padding:4px 12px 24px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
     <span id="gs-map-count" style="font-size:var(--fs-sm);color:rgba(255,255,255,.75);">0 Funde gespeichert</span>
     <span style="font-size:var(--fs-xs);color:rgba(255,255,255,.75);">© swisstopo</span>
   </div>
@@ -88045,19 +88049,25 @@ function gsRegisterServiceWorker() {
   }
   window.gsNamenNachruesten = gsNamenNachruesten;
 
-  var CHIP_REIHEN = '#month-tabs, .social-tabs, #market-cats-row, .recipe-cats, #screen-season .chip, #wissen-nav';
+  var CHIP_REIHEN = '#month-tabs, .social-tabs, #market-cats-row, #market-bio-row, .recipe-cats, #screen-season .chip, #wissen-nav';
+  function _randSetzen(r) {
+    r.classList.toggle('gs-mehr-rechts', r.clientWidth > 0 && r.scrollLeft + r.clientWidth < r.scrollWidth - 4);
+  }
   function gsChipRand() {
     try {
       [].forEach.call(document.querySelectorAll(CHIP_REIHEN), function (e) {
-        var r = e.classList.contains('chip') ? e.parentElement : e;
-        r.classList.toggle('gs-mehr-rechts', r.clientWidth > 0 && r.scrollLeft + r.clientWidth < r.scrollWidth - 4);
+        _randSetzen(e.classList.contains('chip') ? e.parentElement : e);
       });
     } catch (_) {}
   }
   window.gsChipRand = gsChipRand;
   document.addEventListener('scroll', function (ev) {
+    // Beim Scrollen nur die eine Reihe, hoechstens einmal je Bild; alles andere steigt aus, bevor etwas gemessen wird.
     var t = ev.target;
-    if (t && t.classList && t.scrollWidth > t.clientWidth) gsChipRand();
+    if (!t || !t.matches || t._gsRandWartet) return;
+    if (!t.matches(CHIP_REIHEN) && !(t.firstElementChild && t.firstElementChild.matches(CHIP_REIHEN))) return;
+    t._gsRandWartet = true;
+    requestAnimationFrame(function () { t._gsRandWartet = false; _randSetzen(t); });
   }, { capture: true, passive: true });
   window.addEventListener('resize', gsChipRand);
 
