@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.112.20261218">
+<meta name="app-version" content="33.117.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -797,6 +797,8 @@ input[type=range].gs-regler::-moz-range-thumb {
   pointer-events: none;
 }
 .sr-topbar > * { pointer-events: auto; }
+/* v33.113: der Tipp ist kein Bedienelement — Berührungen gehen durch ihn hindurch aufs Bild */
+.sr-topbar > .scan-tip { pointer-events: none; }
 .sr-topbtn {
   background: rgba(0,0,0,.48);
   backdrop-filter: blur(var(--blur-lg));
@@ -825,13 +827,10 @@ input[type=range].gs-regler::-moz-range-thumb {
 .sc.br { bottom:0; right:0; border-bottom-width:3px; border-right-width:3px; border-bottom-right-radius:8px; }
 /* v23.55: alte .sl-line & @keyframes scanLine entfernt — ersetzt durch scanLinePremium weiter unten */
 
-/* Zoom-Pille */
+/* Zoom-Pille — v33.113: in der Spalte unten (.scan-unten), rechts */
 .scan-zoom {
-  position: absolute;
-  top: auto;
-  bottom: 130px;
-  right: 14px;
-  z-index: 35;
+  position: relative;
+  align-self: flex-end;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -863,11 +862,8 @@ input[type=range].gs-regler::-moz-range-thumb {
 /* v32.29: Objektiv-Wahl. Waagerecht unter der Zoom-Pille, damit sie mit dem
    Daumen erreichbar ist und die Pille nicht in die Länge zieht. */
 .scan-linsen {
-  position: absolute;
-  bottom: 92px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 35;
+  position: relative;
+  align-self: center;
   display: flex;
   gap: 6px;
   background: rgba(0, 0, 0, 0.5);
@@ -876,7 +872,8 @@ input[type=range].gs-regler::-moz-range-thumb {
   border-radius: var(--r-pill);
   padding: 5px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  max-width: calc(100% - 28px);
+  max-width: 100%;
+  box-sizing: border-box;
   overflow-x: auto;
 }
 .scan-linse {
@@ -911,12 +908,18 @@ input[type=range].gs-regler::-moz-range-thumb {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tipp-Hinweis */
+/* Tipp-Hinweis — v33.113: unter der oberen Leiste, nicht mehr unter der
+   Bedienleiste (dort war er seit v23.69 verdeckt). `top:100%` misst die
+   Leiste, wie hoch sie auch ist; `max-content` hält ihn in einer Zeile, solange
+   sie reicht. */
 .scan-tip {
   position: absolute;
-  bottom: 14px;
+  top: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(var(--blur-lg));
   -webkit-backdrop-filter: blur(var(--blur-lg));
@@ -940,43 +943,56 @@ input[type=range].gs-regler::-moz-range-thumb {
 }
 
 /* Status-Bar */
-/* v23.69: Status-Bar schwebt knapp über den Controls — part des Floating-Overlays */
+/* v23.69: Status-Bar schwebt knapp über den Controls — part des Floating-Overlays
+   v33.113 (Scheibe B): Die PILLE sitzt jetzt am Kasten selbst. Bis hierher trug
+   sie nur `.scan-status-inner` — und acht Stellen schreiben direkt in
+   `textContent` (`'Keine Verbindung'`, „Neuer Versuch in 3 s“,
+   „Bild geladen – analysiere…“ …). Die standen ohne Fläche auf dem Kamerabild,
+   im Hellmodus in #111 auf Schwarz: gemessen ≈1,1:1, also unlesbar — genau die
+   Fehler- und Wartesätze. Jetzt sieht jeder Inhalt gleich aus. */
 .scan-status {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(94px + env(safe-area-inset-bottom, 0px));
-  z-index: 49;
-  padding: 0;
+  position: relative;
+  align-self: center;
+  margin: 0 14px 8px;
   pointer-events: none;
-}
-.scan-status-inner {
-  margin: 0 auto;
-  max-width: 340px;
+  width: max-content;
+  max-width: min(340px, calc(100% - 28px));
+  box-sizing: border-box;
   padding: 9px 16px;
   font-size: var(--fs-sm);
   color: #fff;
   text-align: center;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
   font-weight: 600;
+  letter-spacing: .1px;
   background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(var(--blur-lg));
   -webkit-backdrop-filter: blur(var(--blur-lg));
   border-radius: var(--r-xl);
-  letter-spacing: .1px;
 }
-/* Wrapper um .scan-status-inner damit Inline-flex sauber zentriert wird */
+/* Der innere Block bleibt (gsScanStatusShow schreibt ihn), trägt aber keine
+   eigene Fläche mehr — sonst stünde eine Pille in der Pille. */
+.scan-status-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
 .scan-status {
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 7px;
   opacity: 1;
   transition: opacity var(--dur-slow) ease;
 }
 .scan-status.fade-out { opacity: 0; pointer-events: none; }
 .scan-status.hidden { display: none !important; }
+/* Leer heisst unsichtbar — auch nur aus Leerraum (`leer` setzt ein Beobachter,
+   gleich wer schreibt). `visibility` statt `display`: der Platz bleibt, nichts springt. */
+.scan-status:empty, .scan-status.leer { visibility: hidden; }
+/* v33.113: #scan-result hält den Fokus nur als Rückfall (Warten, Offline) — ein
+   Ring um den ganzen Bildschirm sagte nichts. Der Artname behält seinen Ring. */
+#scan-result:focus { outline: none; }
 
 /* Control-Bar */
 /* v23.69: Controls als Floating-Overlay über Video (iOS-Camera-Style)
@@ -985,19 +1001,90 @@ input[type=range].gs-regler::-moz-range-thumb {
    (Android, Desktop, ältere iPhones) — Shutter rutscht nicht mehr nach unten.
    Mindestens 28px Abstand zum unteren Rand, mehr falls Home-Indicator vorhanden. */
 .scan-ctrls {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 14px 14px max(28px, calc(env(safe-area-inset-bottom, 0px) + 14px));
   background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.45) 70%, transparent 100%);
-  z-index: 50;
   pointer-events: auto;
 }
+/* v33.113 (Scheibe B): die EINE Spalte unten. Ihre Teile stehen im Fluss
+   übereinander; nur die Spalte selbst hängt am Rand. Wo sie nichts zeigt,
+   gehen Berührungen hindurch aufs Bild (Fokus per Antippen). */
+.scan-unten {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.scan-unten > * { pointer-events: auto; }
+.scan-unten > .scan-status, .scan-unten > .scan-unten-oben { pointer-events: none; }
+.scan-unten-oben > * { pointer-events: auto; }
+.scan-unten-oben {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px 8px;
+}
+#gs-multishot-bar { padding: 10px 14px; min-height: 84px; }
+/* Querformat auf dem Telefon: die Höhe reicht nicht für alles übereinander.
+   Objektive, Statuszeile und Zoom teilen sich EINE Zeile (ein Raster mit drei
+   Spalten; die äusseren sind mindestens so breit wie ihr Inhalt — `max-content`,
+   nicht `auto`: die Objektivleiste scrollt, und ein Rollkasten zählt mit `auto`
+   als 0 px breit —, die Statuszeile höchstens 480 px, sie gibt nach und bricht um),
+   der Zoom liegt dann quer („− 1.0× +“). Darunter die
+   gesammelten Fotos (mittig, höchstens 640 px), dann die Leiste. Abstände 6 statt
+   8 px, Innenabstände knapper — der Auslöser und der Rand unten (Gesten,
+   Safe-Area) bleiben, wie sie sind. Gemessen: 915×412, 844×390 und 780×360 in
+   allen Zuständen, nichts liegt über etwas anderem. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .scan-unten {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, 480px) minmax(max-content, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 4px;
+    padding: 0 14px;
+  }
+  .scan-unten-oben { display: contents; }
+  .scan-unten-oben > #gs-linsen { grid-area: 1 / 1; justify-self: end; }
+  .scan-unten > .scan-status { grid-area: 1 / 2; justify-self: center; margin: 0; max-width: 100%; }
+  .scan-unten-oben > .scan-zoom { grid-area: 1 / 3; justify-self: start; align-self: center; flex-direction: row-reverse; }
+  #gs-multishot-bar { grid-area: 2 / 1 / 3 / 4; justify-self: center; width: min(640px, 100%); box-sizing: border-box; padding: 4px 14px; min-height: 0; }
+  .scan-ctrls { grid-area: 3 / 1 / 4 / 4; margin: 0 -14px; padding-top: 4px; }
+  /* Der Tipp rückt nach links unter den ersten Knopf — mittig läge er, sobald
+     die Spalte hoch ist, unter der Zeile mit Statuszeile und Zoom. */
+  .sr-topbar > .scan-tip { left: 0; transform: none; animation-name: tipFadeLinks; }
+  /* Mit gesammelten Fotos hat die Spalte drei Zeilen. Bei 360 px Höhe passt sie
+     nur unter die obere Leiste, wenn die Abstände enger sind (oben: 4 statt 6 und
+     8 px) und der Tipp Platz macht. Er ist ein Starthinweis und blendet sich nach
+     fünf Sekunden ohnehin aus. Gemessen bei 780 × 360 mit langem Statustext:
+     vorher lag die Statuszeile 7 px über dem 💡-Knopf und über dem Tipp. Ohne
+     `:has()` (vor Chrome 105 / Safari 15.4) bleibt der Tipp stehen. */
+  #cam-section:has(#gs-multishot-bar [data-msi]) .sr-topbar > .scan-tip { visibility: hidden; }
+}
+@keyframes tipFadeLinks {
+  0% { opacity: 0; transform: translateY(6px); }
+  15% { opacity: 1; transform: none; }
+  80% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+/* v33.113: Die Höhe des Kamerabereichs kommt aus dieser Regel, nicht aus
+   einem Inline-Wert. Bis hierher stand `display:flex` nur im style-Attribut —
+   `gsResetScanner` und `showScanResult` setzen `style.display = ''`, und
+   `tryStartCamera` (über initScanner) setzte bei laufendem Strom `'block'`. Danach war der Abschnitt
+   ein Block, der Bildrahmen nahm die Höhe des Videoformats an (859 → 309 px
+   bei 412×915), darunter blieb ~500 px Schwarz, Zoom und Tipp sprangen nach
+   oben — die tote Fläche aus v32.32, auf einem anderen Weg. `''` heisst jetzt
+   flex; `'none'` blendet weiter aus. */
+#cam-section { display: flex; }
 .scan-sidebtn {
   width: 60px;
   min-height: 52px;
@@ -2553,7 +2640,7 @@ window._gsArtenFehlstart = function () {
     var s = document.createElement('script');
     // Cache umgehen: eine ANDERE Adresse, sonst liefert derselbe kaputte
     // Cache-Eintrag noch einmal dasselbe.
-    s.src = 'data/plants.v1.js?v=13&r=' + Date.now();
+    s.src = 'data/plants.v1.js?v=14&r=' + Date.now();
     s.onerror = window._gsArtenFehlstart;
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
@@ -2570,7 +2657,7 @@ window._gsArtenFehlstart = function () {
   }
 };
 </script>
-  <script src="data/plants.v1.js?v=13" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
+  <script src="data/plants.v1.js?v=14" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════
 // v31.89 — EIN WIDERSPRUCH AUF DERSELBEN KARTE
@@ -3469,7 +3556,7 @@ window._gsArtenFehlstart = function () {
 <div class="screen" id="screen-scanner" style="overflow:hidden;background:#0a0a0a;">
 
   <!-- KAMERA-SECTION (fullscreen) -->
-  <div id="cam-section" style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative;">
+  <div id="cam-section" style="flex:1;flex-direction:column;min-height:0;position:relative;">
 
     <!-- Video-Wrap -->
     <div class="scan-wrap">
@@ -3504,6 +3591,17 @@ window._gsArtenFehlstart = function () {
         <button id="sr-apikey-chip" class="sr-topbtn" onclick="openApiKey()" aria-label="API-Key setzen" style="display:none;padding:8px 12px;background:linear-gradient(135deg,#d32f2f,#b71c1c);color:#fff;box-shadow:var(--elev-1);border-color:rgba(255,255,255,.25);">
           <span class="sr-ico">🔑</span><span style="font-weight:800;">Key setzen</span>
         </button>
+        <!-- Tipp-Hinweis (fade-in/out) · v23.67: kein "Scan"-Jargon.
+             v33.113 (Scheibe B): Er stand seit v23.69 mit `bottom:14px` an der
+             Unterkante — genau dort, wo seither die Bedienleiste über dem Bild
+             liegt. Gemessen: 0 von 21 Textpunkten sichtbar, bei 412 und 320 px.
+             Jetzt hängt er an der oberen Leiste (`top:100%` + Abstand): wie hoch
+             sie ist, sagt das Layout, keine Zahl. Er ist kein Knopf — er fängt
+             keine Berührung ab. -->
+        <div id="scan-tip" class="scan-tip">
+          <span>💡</span>
+          <span data-i18n="sr_tip_center" data-i18n-fallback="Art ruhig im Zentrum halten">Art ruhig im Zentrum halten</span>
+        </div>
       </div>
 
       <!-- Overlay: Ecken + Scan-Linie + v23.70 Drittel-Raster -->
@@ -3529,6 +3627,20 @@ window._gsArtenFehlstart = function () {
         <span id="scan-torch-ico">🔦</span>
       </button>
 
+    </div>
+
+    <!-- v33.113 (Scheibe B): EINE Spalte unten, im Fluss — Zoom und Objektive,
+         Statuszeile, gesammelte Fotos, Bedienleiste. Bis hierher hatte jede
+         Ebene ihren eigenen festen Abstand vom Rand (Zoom 130, Objektive 92,
+         Status 94, Mehrfach-Leiste 106 px) über einer Leiste, die ~120 px hoch
+         ist — sie lagen übereinander: auf dem iPhone die Objektive ganz unter
+         Statuszeile und Leiste (0 von 9 Punkten frei), mit zwei gesammelten
+         Fotos der Zoom ganz, der Auslöser 12 px in der Statuszeile. In einer
+         Spalte kann nichts über dem Nachbarn liegen, und wie hoch die Leiste
+         ist (Safe-Area, Schrift), sagt das Layout. Die Statuszeile behält beim
+         Ausblenden ihren Platz (opacity/visibility) — nichts springt. -->
+    <div class="scan-unten">
+      <div class="scan-unten-oben">
       <!-- Zoom-Controls (schwebende Pille rechts) -->
       <div class="scan-zoom">
         <button onclick="gsZoomIn()" class="scan-zoom-btn" aria-label="Reinzoomen">+</button>
@@ -3540,13 +3652,7 @@ window._gsArtenFehlstart = function () {
            die Namen kommen aus der Geräte-Beschriftung, nicht aus einer
            Annahme. Was sich nicht erkennen lässt, heisst „Linse 2". -->
       <div id="gs-linsen" class="scan-linsen" style="display:none;" role="group" aria-label="Objektiv wählen"></div>
-
-      <!-- Tipp-Hinweis (fade-in/out) · v23.67: kein "Scan"-Jargon -->
-      <div id="scan-tip" class="scan-tip">
-        <span>💡</span>
-        <span data-i18n="sr_tip_center" data-i18n-fallback="Art ruhig im Zentrum halten">Art ruhig im Zentrum halten</span>
       </div>
-    </div>
 
     <!-- Status-Bar · v23.68: klarer Call-to-Action, verhindert Verwechslung mit Auto-Scan -->
     <div class="scan-status" id="scan-status">
@@ -3556,8 +3662,8 @@ window._gsArtenFehlstart = function () {
       </div>
     </div>
 
-    <!-- Multi-Shot-Leiste · v23.84: position fixed über Control-Bar, klar sichtbar -->
-    <div id="gs-multishot-bar" style="display:none;position:absolute;left:0;right:0;bottom:106px;align-items:center;gap:10px;padding:10px 14px;background:rgba(0,0,0,.78);backdrop-filter:blur(var(--blur-lg));-webkit-backdrop-filter:blur(var(--blur-lg));min-height:84px;z-index:38;flex-wrap:wrap;justify-content:flex-start;border-top:1px solid rgba(255,255,255,.1);"></div>
+    <!-- Multi-Shot-Leiste · v23.84 · v33.113: in der Spalte direkt über der Bedienleiste (vorher 14 px darunter) -->
+    <div id="gs-multishot-bar" style="display:none;align-items:center;gap:10px;background:rgba(0,0,0,.78);backdrop-filter:blur(var(--blur-lg));-webkit-backdrop-filter:blur(var(--blur-lg));flex-wrap:wrap;justify-content:flex-start;border-top:1px solid rgba(255,255,255,.1);"></div>
 
     <!-- Control-Bar
          v23.74 hatte den Galerie-Knopf hier entfernt: „Doppel-Button — Top-Bar
@@ -3594,6 +3700,7 @@ window._gsArtenFehlstart = function () {
       </button>
 
     </div>
+    </div><!-- /.scan-unten -->
   </div>
 
   <!-- UPLOAD-FALLBACK (Kamera nicht verfügbar) — v23.67: warmer Ton -->
@@ -3618,8 +3725,11 @@ window._gsArtenFehlstart = function () {
   <!-- File-Input (unsichtbar) — v25.1: capture="environment" entfernt, sonst forciert iOS/Android nur Kamera statt Datei-Picker -->
   <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleUpload(event)">
   
-  <!-- Ergebnis-Overlay -->
-  <div id="scan-result" style="display:none;position:absolute;inset:0;z-index:100;background:var(--card);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:80px;"></div>
+  <!-- Ergebnis-Overlay · v33.113: unten nur noch der Safe-Area-Rand statt 80 px — die
+       80 px waren für die Tab-Leiste, und die ist auf dem Scanner ausgeblendet
+       (gemessen: 104 px leer unter „Nächste Aufnahme“). `tabindex="-1"`: wohin
+       der Fokus geht, wenn die Karte keinen Artnamen trägt (Warten, Offline, Kontingent). -->
+  <div id="scan-result" tabindex="-1" style="display:none;position:absolute;inset:0;z-index:100;background:var(--card);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:max(16px, env(safe-area-inset-bottom, 0px));"></div>
   
 </div>
 
@@ -5886,7 +5996,12 @@ window._gsArtenFehlstart = function () {
    Der Streifen ist Zierde. Er behauptet nichts: er sagt „es laeuft", und
    das stimmt. Die Texte daneben bleiben die gemessenen (v31.79). */
 .gs-scanview{display:flex;flex-direction:column;align-items:center;}
-.gs-scanfoto{position:relative;width:min(72vw,260px);aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;margin-bottom:14px;background:var(--surface2);box-shadow:var(--elev-2);}
+/* v33.113: auf kurzen Bildschirmen wird das Foto kleiner (höchstens 32 % der kleinen
+   Bildschirmhöhe). Sonst ist die Wartefläche höher als die Karte, der Abbrechen-Knopf
+   klebt unten (sticky) und deckt die letzten Schritte ab: auf v33.112 bei 320 × 640 auch
+   den Sekundenzähler der KI (gemessen). Ohne `svh` (vor Chrome 108 / Safari 15.4) gilt
+   die erste Zeile. */
+.gs-scanfoto{position:relative;width:min(72vw,260px);width:min(72vw,260px,32svh);aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;margin-bottom:14px;background:var(--surface2);box-shadow:var(--elev-2);}
 .gs-scanfoto img{width:100%;height:100%;object-fit:cover;display:block;}
 /* v32.08: der CSS-Streifen ist raus. Er lag ueber der Pflanze, ohne sie zu
    kennen. Jetzt zeichnet eine Leinwand die aus dem Foto GERECHNETEN Kanten —
@@ -16941,6 +17056,35 @@ window.GS_I18N_JS_STRINGS = {
   'lina_funde_knopf':          '📋 Deine Funde öffnen',
   // ── A3 (17.12.2026): Lina schlägt einen Scan vor — der Knopf zum Scanner ──
   'lina_scan_knopf':           '📷 Mit dem Scanner bestimmen',
+  // ── L1 (21.12.2026): Linas Vorlieben — das Feld „👤 Profil" und die Karte ──
+  'lina_pf_knopf':             '👤 Profil',
+  'lina_pf_titel':             '👤 Dein Profil für Lina',
+  'lina_pf_erkl':              'Lina passt ihre Tipps daran an, zum Beispiel wie ausführlich sie erklärt und was sie vorschlägt. Warnungen, Giftstufen und ob etwas essbar ist, ändern sich dadurch nie.',
+  'lina_pf_mit':               'Lina sieht dein Profil nur, solange der Einblick an ist.',
+  'lina_pf_ohne_einblick':     'Der Einblick ist aus — Lina sieht dein Profil gerade nicht.',
+  'lina_pf_anbau':             'Anbau',
+  'lina_pf_zeit':              'Zeit für den Garten pro Woche',
+  'lina_pf_erfahrung':         'Erfahrung',
+  'lina_pf_bio':               'Bio',
+  'lina_pf_konv':              'Konventionell',
+  'lina_pf_unter1':            'Unter 1 Stunde',
+  'lina_pf_1bis3':             '1 bis 3 Stunden',
+  'lina_pf_mehr':              'Mehr als 3 Stunden',
+  'lina_pf_anfaenger':         'Anfänger',
+  'lina_pf_mittel':            'Mittel',
+  'lina_pf_profi':             'Profi',
+  'lina_pf_ohne':              'Ohne Angabe',
+  'lina_pf_zurueck':           'Zurück zum Gespräch',
+  'lina_pf_loeschen':          'Alles löschen',
+  'lina_pf_gespeichert':       '✓ Gespeichert.',
+  'lina_pf_geloescht':         '✓ Gelöscht — Lina kennt keine Vorlieben mehr.',
+  'lina_pf_voll':              'Nicht gespeichert — der Speicher ist voll. Dein Profil bleibt, wie es war; bitte alte Fotos oder Scans löschen.',
+  'lina_pf_schon':             'Das steht schon so in deinem Profil für Lina.',
+  'lina_pf_karte_titel':       '👤 Soll ich mir das für dich merken?',
+  'lina_pf_karte_unter':       'Lina passt ihre Tipps daran an. Warnungen und Giftstufen ändern sich dadurch nie. Ändern oder löschen kannst du es unter „👤 Profil".',
+  'lina_pf_merken':            'Merken',
+  'lina_pf_anders':            'Dein Profil für Lina hat sich inzwischen geändert — nichts geändert. Unter „👤 Profil" siehst du, was gilt.',
+  'lina_pf_gemerkt':           '✓ Gemerkt. Ändern oder löschen kannst du es unter „👤 Profil".',
   // ── Scheibe A (08.12.2026): vom Scan-Ergebnis zu Lina ──
   'scan_lina_fragen':          '🌿 Lina fragen',
   // v33.61 (Lina 7): Linas feste Vorschlaege (GS_LINA_VORSCHLAEGE) — bis hier ohne Eintrag
@@ -21308,6 +21452,22 @@ function gsScanStatusShow(html, autoHideMs) {
     }, autoHideMs);
   }
 }
+// v33.113 (Scheibe B): Die Statuszeile ist jetzt selbst die Pille. Leer wäre
+// sie ein dunkler Fleck über dem Kamerabild. `:empty` (CSS) fängt das Leeren,
+// aber keinen Text aus Leerraum — dafür dieser eine Beobachter, gleich welcher
+// der acht Schreiber zuletzt geschrieben hat. Er setzt nur die Klasse `leer`.
+(function _gsScanStatusLeerBeobachten() {
+  function los() {
+    var el = document.getElementById('scan-status');
+    if (!el || el._gsLeerBeob || typeof MutationObserver === 'undefined') return;
+    el._gsLeerBeob = true;
+    var pruefen = function () { el.classList.toggle('leer', !String(el.textContent || '').trim()); };
+    new MutationObserver(pruefen).observe(el, { childList: true, characterData: true, subtree: true });
+    pruefen();
+  }
+  if (document.getElementById('scan-status')) los();
+  else document.addEventListener('DOMContentLoaded', los);
+})();
 function gsScanStatusHide() {
   if (window._gsScanStatusFadeTimer) { clearTimeout(window._gsScanStatusFadeTimer); window._gsScanStatusFadeTimer = null; }
   var el = document.getElementById('scan-status');
@@ -35078,7 +35238,7 @@ async function tryStartCamera(){
     if (typeof stream !== 'undefined' && stream && stream.getTracks && stream.getTracks().some(function(tr){return tr.readyState==='live';})) {
       var _vExist = document.getElementById('video');
       if (_vExist && _vExist.srcObject === stream) {
-        document.getElementById('cam-section').style.display = 'block';
+        document.getElementById('cam-section').style.display = '';   // v33.113: die Regel #cam-section sagt flex — 'block' liess den Bildrahmen schrumpfen
         document.getElementById('upload-section').style.display = 'none';
         _gsSrLoadingHide();
         var stEx = document.getElementById('scan-status');
@@ -35862,12 +36022,14 @@ function gsRenderMultiShotBar() {
   bar.style.display = 'flex';
   // v23.82: Bilder sichtbar mit echtem Tap-Preview und stabilem X-Verwerfen
   bar.innerHTML =
+    // v33.113: das ✕ sitzt IM Vorschaubild (top/right 2px, 24 × 24). Vorher hing es mit −7 px über den Rand,
+    // und `overflow:hidden` am Bild schnitt es auf 15 × 15 px zu — unter der Mindestgrösse für Antippen.
     shots.map(function(s,i){
       var lbl = s.label ? '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.85);color:#fff;font-size:var(--fs-xs);text-align:center;padding:2px 0;font-weight:700;letter-spacing:.2px;">' + s.label.slice(0,12) + '</div>' : '';
       return '<div style="position:relative;width:64px;height:64px;border-radius:var(--r-sm);overflow:hidden;border:2px solid #fff;box-shadow:var(--elev-1);background:#000;cursor:pointer;flex-shrink:0;" data-msi="'+i+'" onclick="gsPreviewMultiShot('+i+')">' +
         '<img src="data:'+(s.mt||'image/jpeg')+';base64,'+s.b64+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">' +
         lbl +
-        '<button type="button" onclick="event.stopPropagation();gsDiscardMultiShot('+i+');" aria-label="Verwerfen" style="position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:#c62828;color:#fff;font-size:var(--fs-md);font-weight:800;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;z-index:5;">✕</button>' +
+        '<button type="button" onclick="event.stopPropagation();gsDiscardMultiShot('+i+');" aria-label="Verwerfen" style="position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#c62828;color:#fff;font-size:var(--fs-md);font-weight:800;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;z-index:5;">✕</button>' +
         '</div>';
     }).join('') +
     '<button onclick="gsAnalyzeMultiShot()" style="flex:1;padding:10px 14px;background:linear-gradient(135deg,#1a5c1a,#1f6b2f);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">✨ Auswerten ('+shots.length+')</button>';
@@ -37862,11 +38024,28 @@ function _gsScanNeueArt(original, art, quelle) {
     if (db.uses) neu.uses = db.uses;
     neu.warning = db.warning || '';
     neu.lookalike_warning = db.lookalike || '';
-    // K-STUFE 2 (Brett 2026-12-09-80e6): die Stufe der Liste gilt; fehlt sie, die der KI — gelesen wie auf der Karte (_gsScanKiAngabe).
+    // Gift-Fix (v33.115, Brett 2026-12-22-5609): die gewählte Art trägt, was die KI über SIE sagte (_gsScanKiAngabe) — wie ein
+    // direkter Scan. Das Prüfwerk (S2, in showScanResult) hält es gegen die Liste: die höhere Stufe gilt, toxic ist eines von beiden,
+    // und „stimmt … überein“ steht nur bei gleicher Stufe. Bis hier setzte diese Stelle die Stufe der Liste ein, und das Prüfwerk sah
+    // die der KI nie: Bärlauch (Liste 0, KI 4) hiess nach der Wahl „✅ Ungiftig · Essbar Ja · stimmt überein“, Edelweiss (Liste 0,
+    // KI 5) „Ungiftig“, Wald-Sauerklee (Liste 1, KI 3) „Leicht giftig“ (K-STUFE 2 hatte die Liste ausdrücklich gelten lassen).
     var _angL = _gsScanKiAngabe(art);
-    neu.toxicity = (db.tox != null) ? db.tox : _angL.toxicity;
-    neu.edible = (db.edible != null) ? db.edible : undefined;
-    neu.toxic = (db.tox != null) ? (Number(db.tox) >= 3) : _angL.toxic;
+    var _dbTox = (db.tox != null && db.tox !== '' && isFinite(Number(db.tox))) ? Number(db.tox) : null;
+    neu.toxicity = _angL.toxicity;
+    neu.toxic = _angL.toxic;
+    // die Stufe der Liste für den Verlauf (_gsVerlaufEintragUmbenennen) — er speichert die höhere, auch ohne Prüfwerk
+    if (_dbTox != null) neu._tox_liste = _dbTox;
+    // Einen ungeprüften Eintrag nimmt das Prüfwerk nicht als Beleg (_gsScanArtFinden) und hält dann nichts gegen ihn — seine Stufe
+    // bleibt hier die Untergrenze, wie vor dem Fix.
+    if (db._unverified && _dbTox != null) {
+      if (!(neu.toxicity != null && neu.toxicity >= _dbTox)) neu.toxicity = _dbTox;
+      if (_dbTox >= 3) neu.toxic = true;
+    }
+    // Neben einem „giftig“ der KI steht nie die Essbarkeit der Liste: nennt die KI die Art giftig oder eine höhere Stufe als die
+    // Liste, bleibt die Essbarkeit offen (null). Nicht false: _gsScanKiWarnung liest ein false als „nicht essbar“ der KI, und das
+    // hat die KI nicht gesagt. Dieselbe Regel hält S2 für den direkten Scan, mit und ohne Eintrag (Brett fcff957a, 53ff7620).
+    var _kiWarnt = _angL.toxic === true || (_angL.toxicity != null && _angL.toxicity >= 1 && !(_dbTox != null && _dbTox >= _angL.toxicity));
+    neu.edible = _kiWarnt ? null : ((db.edible != null) ? db.edible : undefined);
   } else {
     // v30.72 SICHERHEIT (HL#24): ohne Eintrag in der Artenliste gibt es KEIN
     // Sicherheitsprofil — und schon gar nicht das der vorigen Art.
@@ -37881,10 +38060,14 @@ function _gsScanNeueArt(original, art, quelle) {
     neu.lookalike_warning = GS_SCAN_UNGEPRUEFT_TEXT;
   }
   // Die bisherige Bestimmung wird zur ersten Alternative — mit IHRER Zahl.
+  // Gift-Fix (v33.115): hat das Prüfwerk die Stufe der KI nach oben berichtigt (_tox_korrigiert: die Liste lag höher), trägt die
+  // bisherige Bestimmung die Stufe, die die KI SELBST nannte — sonst hiesse der Weg zurück „stimmt mit unserer Artenliste überein“.
+  var _angO = _gsScanKiAngabe(original);
+  var _korrO = original._tox_korrigiert;
   var bisher = {
     name: original.name, latin: original.latin, confidence: original.confidence || 0,
     // K-STUFE 2: die Angabe der KI (_gsScanKiAngabe) — nie eine vom Prüfwerk eingesetzte Stufe der Liste, und ihr „giftig“ geht mit
-    toxicity: _gsScanKiAngabe(original).toxicity, toxic: _gsScanKiAngabe(original).toxic, edible: original.edible,
+    toxicity: (_korrO && _korrO.von != null) ? _korrO.von : _angO.toxicity, toxic: _angO.toxic, edible: original.edible,
     distinguishing_feature: original._userPicked ? 'Zuvor von dir gewählt' : 'Erste Bestimmung der KI'
   };
   var nl = neu.name.toLowerCase();
@@ -37911,8 +38094,11 @@ function _gsVerlaufEintragUmbenennen(h, r) {
   // K-STUFE 2 (Brett 2026-12-09-80e6): die Stufe, wie die Karte sie liest — eine ganze Zahl oder null (nicht bekannt), nie true
   // oder 9; „giftig“ steht als eigenes Merkmal (`toxic`), auch ohne Stufe — nicht als 0 oder 1.
   var _ang = _gsScanKiAngabe(r);
-  h.tox = _ang.toxicity;
-  if (_ang.toxic === true) h.toxic = true; else delete h.toxic;
+  // Gift-Fix (v33.115): der Eintrag trägt die Sicherheit der GEWÄHLTEN Art, wie die Karte sie zeigt — die HÖHERE Stufe von Liste
+  // (_tox_liste, von _gsScanNeueArt) und Angabe der KI; auch dort, wo kein Prüfwerk läuft (die Korrektur im Verlauf).
+  var _li = (typeof r._tox_liste === 'number' && isFinite(r._tox_liste)) ? r._tox_liste : null;
+  h.tox = (_ang.toxicity != null && (_li == null || _ang.toxicity >= _li)) ? _ang.toxicity : _li;
+  if (_ang.toxic === true || (h.tox != null && h.tox >= 3)) h.toxic = true; else delete h.toxic;
   h.edible = r.edible === true;
   h.warning = r.warning || (r._ungeprueft ? GS_SCAN_UNGEPRUEFT_TEXT : '');
   if (r.category) h.category = r.category;
@@ -38266,6 +38452,51 @@ function gsScanZumMenue() {
   try { if (typeof openMainMenu === 'function') openMainMenu(); } catch (_) {}
 }
 window.gsScanZumMenue = gsScanZumMenue;
+
+// v33.113 (Scheibe B, Schritt 3): Solange die Ergebniskarte steht, ist alles
+// dahinter `inert` — Kamera und Upload. Gemessen auf v33.112: nach dem Ergebnis
+// stand der Fokus auf dem verdeckten Auslöser, und 19 von 70 Tab-Schritten
+// landeten auf neun Knöpfen HINTER der Karte. Vier Stellen zeigen die Karte,
+// fünf blenden sie aus (dazu Abbrechen, „Nächste Aufnahme“, Hauptmenü und
+// Abmelden über diese fünf) — sie alle ändern ihr style-Attribut, und genau
+// dort hört EIN Beobachter zu. Er rechnet jedes Mal aus dem JETZIGEN Zustand,
+// er schaltet nicht um: ein schnelles Auf und Zu lässt keinen falschen Rest.
+// Der Fokus: geht die Karte auf (oder bekommt sie einen Artnamen) und steht
+// der Fokus auf nichts oder dahinter, geht er auf den Artnamen bzw. die Karte;
+// geht sie zu und hatte sie den Fokus, zurück zum Auslöser. Wer anderswo
+// tippt (Lina, ein Fenster), dem wird nichts weggenommen. Ältere WebViews ohne
+// `inert` (vor Chrome 102 / Safari 15.5) ignorieren das Attribut — dort bleibt
+// die Tastatur, wie sie war; der Fokus wird trotzdem geführt.
+(function _gsScanKarteBeobachten() {
+  function los() {
+    var karte = document.getElementById('scan-result');
+    if (!karte || karte._gsBeob || typeof MutationObserver === 'undefined') return;
+    karte._gsBeob = true;
+    var warOffen = false;
+    function stand() {
+      var offen = getComputedStyle(karte).display !== 'none';
+      var cam = document.getElementById('cam-section'), upl = document.getElementById('upload-section');
+      [cam, upl].forEach(function (el) { if (el) el.toggleAttribute('inert', offen); });
+      var a = document.activeElement;
+      var nichts = !a || a === document.body || a === document.documentElement;
+      var hinten = !!a && ((cam && cam.contains(a)) || (upl && upl.contains(a)));
+      try {
+        if (offen) {
+          var ziel = karte.querySelector('[role="heading"]') || karte;
+          if ((nichts || hinten || a === karte) && ziel !== a) ziel.focus({ preventScroll: true });
+        } else if (warOffen && (nichts || a === karte || karte.contains(a))) {
+          var aus = document.getElementById('shutter-btn');
+          if (aus && aus.getClientRects().length) aus.focus({ preventScroll: true });
+        }
+      } catch (_) {}
+      warOffen = offen;
+    }
+    new MutationObserver(stand).observe(karte, { attributes: true, attributeFilter: ['style'], childList: true });
+    stand();
+  }
+  if (document.getElementById('scan-result')) los();
+  else document.addEventListener('DOMContentLoaded', los);
+})();
 
 function gsResetScanner() {
   try { _gsScanWarteStopp(); } catch(_){}
@@ -38969,6 +39200,7 @@ function _gsScanPruefwerk(res, qual) {
     // „✅ Ungiftig“ für 553 von 553 giftigen Arten der Liste, darunter der Gefleckte Schierling —, und diese Regel sagte
     // „Keine widersprüchliche Sicherheitsangabe“. Jetzt gilt dann die Stufe der Liste, und die Regel sagt, woher sie kommt.
     var _kiSt = _gsScanKiStufe(res.toxicity);
+    var _kiAngS = _gsScanKiAngabe(res);   // fcff957a: was die KI selbst sagt, gelesen VOR dem Abgleich (unten: die Essbarkeit)
     var kiTox = _kiSt.n;
     var dbTox = db && db.tox != null ? Number(db.tox) : null;
     var _toxVergleich = !!(db && dbTox != null && isFinite(dbTox) && kiTox != null);
@@ -39009,6 +39241,13 @@ function _gsScanPruefwerk(res, qual) {
       res.edible = false;
       res._essbar_korrigiert = true;
     }
+    // Brett 2026-12-22-fcff957a: nennt die Bestimmung die Art giftig oder eine Stufe ab 1, die keine Stufe der Liste deckt, steht
+    // ihr „essbar“ nicht als „✅ Essbar Ja“ da, auch wenn die Liste die Art essbar führt. Dieselbe Regel wie bei der Wahl einer
+    // Möglichkeit (_gsScanNeueArt): die Essbarkeit bleibt offen (null, nicht false — siehe dort). Vorher stand der Chip neben
+    // „Stark giftig“ (Bärlauch, Liste 0, KI 1/3/4 mit „essbar“). Der Satz der Regel unten nennt den Widerspruch schon.
+    // Brett 2026-12-22-53ff7620: dasselbe ohne Eintrag der Liste (dann gibt es kein dbTox) — dort stand „❔ Essbar · nicht geprüft“
+    // neben „Stark giftig“. Auch eine gewählte Möglichkeit ohne Eintrag kommt hier vorbei.
+    if (res.edible === true && (_kiAngS.toxic === true || (_kiAngS.toxicity != null && _kiAngS.toxicity >= 1 && !(dbTox != null && isFinite(dbTox) && dbTox >= _kiAngS.toxicity)))) res.edible = null;
     // K-STUFE: ohne lesbare Stufe der KI sagt die Regel, woher die Stufe kommt — nie „keine widersprüchliche Angabe“
     // K-STUFE 2: nennt die Bestimmung die Art „giftig“ (ohne Stufe ab 1) und die Liste sie ungiftig, zeigt die Karte „Giftig laut KI“
     // (_gsScanKarteTox liest r.toxic auch über einer 0) — die Regel sagt dasselbe. Vorher stand darunter „es gilt die unserer
@@ -39741,7 +39980,7 @@ function showScanResult(r, opts){
   var hero = zurueckLeiste + '<div class="' + heroCls + '">' +
     heroPhoto +
     '<div class="sr2-hero-cat">' + catEmoji + ' ' + esc(catLabel) + premiumChip + '</div>' +
-    '<div class="sr2-hero-name">' + esc(r.name || 'Unbekannt') + '</div>' +
+    '<div class="sr2-hero-name" role="heading" aria-level="2" tabindex="-1">' + esc(r.name || 'Unbekannt') + '</div>' +
     (r.latin ? '<div class="sr2-hero-lat">' + esc(r.latin) + (r.family ? ' · ' + esc(r.family) : '') + '</div>' : '') +
     '<div class="sr2-conf-card">' +
       ringSvg +
@@ -41668,10 +41907,16 @@ function openScanHistoryDetail(idx) {
   // K-STUFE 2 (Brett 2026-12-09-80e6): ohne Treffer in der Liste die Angabe der KI, gelesen wie auf der Karte (_gsScanKiStufe).
   // Ein Eintrag mit tox:true (so schrieb ihn der Verlauf bis hier) hiess „Leicht giftig“, und ein „giftig“ ohne Stufe stand als 0
   // da und zeigte nichts. Eine 0 oder „nicht bekannt“ zeigt hier weiter nichts — eine Entwarnung der KI steht nicht im Verlauf.
-  var _kiSt = _a ? null : _gsScanKiStufe(e.tox);
-  var _tox = _a ? (Number(_a.tox) || 0) : ((_kiSt.n != null) ? _kiSt.n : 0);
-  var _kiGiftig = !_a && !(_tox >= 1) && (e.toxic === true || _kiSt.giftig);
-  var _essbar = sp ? ((typeof gsIstEssbar === 'function') ? gsIstEssbar(sp) : !!(_a && _a.edible)) : false;
+  // Gift-Fix (v33.115): auch für eine Art der Liste gilt die HÖHERE Stufe — die der Liste oder die gespeicherte der KI —, wie auf der
+  // Karte. Vorher galt hier für eine Art der Liste nur deren Stufe: Bärlauch, den die KI mit 4 bestimmt hatte, stand als „Essbar“ da,
+  // während die Karte „Stark giftig“ zeigte. Und ein „giftig“ der KI über einer 0 der Liste heisst „Giftig laut KI“ wie dort.
+  var _kiSt = _gsScanKiStufe(e.tox);
+  var _tox = Math.max(_a ? (Number(_a.tox) || 0) : 0, (_kiSt.n != null) ? _kiSt.n : 0);
+  var _kiGiftig = !(_tox >= 1) && (e.toxic === true || _kiSt.giftig);
+  // … und die Essbarkeit der Liste steht nie neben einem „giftig“ der KI (wie auf der Karte): nennt die gespeicherte Angabe die Art
+  // giftig oder eine höhere Stufe als die Liste, entfällt „Essbar“.
+  var _kiWarntV = e.toxic === true || _kiSt.giftig || (_kiSt.n != null && _kiSt.n >= 1 && !(_a && (Number(_a.tox) || 0) >= _kiSt.n));
+  var _essbar = (sp && !_kiWarntV) ? ((typeof gsIstEssbar === 'function') ? gsIstEssbar(sp) : !!(_a && _a.edible)) : false;
   var toxLabel = _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : (_kiGiftig ? '⚠️ ' + _t('tox_ki_giftig', 'Giftig laut KI') : '');
   var ctx = e.context || {};
   var _lat = Number(ctx.lat), _lon = Number(ctx.lon);
@@ -61620,6 +61865,7 @@ var GS_SPEICHER = {
   'gs_dq_stats':            { blob: 'state', feld: 'dq_stats',            regel: 'ganz', abmelden: 'geht' },
   'gs_dq_training':         { blob: 'state', feld: 'dq_training',         regel: 'ganz', abmelden: 'geht' },
   'gs_kal_filter':          { blob: 'state', feld: 'kal_filter',          regel: 'ganz', abmelden: 'geht' },
+  'gs_lina_profil':         { blob: 'state', feld: 'lina_profil',         regel: 'ganz', abmelden: 'geht' },   // L1 (v33.116): Linas Vorlieben
   'gs_quiz_streak':         { blob: 'state', feld: 'quiz_streak',         regel: 'ganz', abmelden: 'geht' },
   'gs_recipe_favs':         { blob: 'state', feld: 'recipe_favs',         regel: 'ganz', abmelden: 'geht' },
   'gs_recent_searches':     { blob: 'state', feld: 'recent_searches',     regel: 'ganz', abmelden: 'geht' },
@@ -83244,6 +83490,68 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.117', date: '22.12.2026',
+      headline: 'Lina sieht, welche Pflege oft später kam als geplant — gerechnet aus deinem Pflegeverlauf, nie geraten',
+      summary: 'L2 (Muster erkennen). Die App rechnet aus den abgehakten Aufgaben jeder Pflanze (beide Listen, nur abgehakt — eine Notiz zählt nicht), wie viele Tage zwischen zwei Erledigungen lagen, und hält das gegen das Intervall. Zu spät ist ein Abstand über Intervall plus der Hälfte, mindestens zwei Tage; ein Muster sind drei zu späte unter den letzten fünf. Gezählt werden Kalendertage der Person, auch um Mitternacht und beim Wechsel der Sommerzeit. Ohne Intervall, mit weniger als vier Erledigungen oder beim Giessen draussen (der Regen übernimmt, ohne Spur im Verlauf) heisst es „nicht prüfbar“, nie ein Muster. Lina bekommt eine Zeile „Muster (gerechnet aus dem Pflegeverlauf)“, nur mit Einblick, und genau eine Zeile im Prompt: freundlich, nur wenn es zur Frage passt, nie als Vorwurf, nie „vergessen“ (ein Verschieben sieht die App nicht). Ein Muster ändert keine Warnung.',
+      user_summary: 'Lina sieht jetzt, welche Pflege bei welcher Pflanze oft später kam als geplant — gerechnet aus dem, was du abgehakt hast. Sie spricht es nur an, wenn es zu deiner Frage passt, und nie als Vorwurf.',
+      user_items: [
+        {emoji:'📈', bold:'Muster aus deinem Pflegeverlauf:', text:' aus deinen abgehakten Aufgaben rechnet die App, was in den letzten Malen oft später kam als geplant, zum Beispiel „Düngen kam 4 von 5 Mal später“.'},
+        {emoji:'🗓️', bold:'In deinen Tagen gezählt:', text:' auch um Mitternacht und beim Wechsel der Sommerzeit stimmt der Abstand.'},
+        {emoji:'🤔', bold:'Ehrlich, wo sie nichts weiss:', text:' ohne Intervall, mit zu wenigen Erledigungen oder beim Giessen draussen, wo der Regen mithilft, sagt die App „nicht prüfbar“ statt ein Muster zu erfinden.'},
+        {emoji:'💬', bold:'Später, nicht vergessen:', text:' ein Verschieben sieht die App nicht, darum sagt Lina „später als geplant“ und nie „vergessen“.'},
+        {emoji:'🛡️', bold:'Nur mit Einblick:', text:' Lina bekommt das Muster nur, wenn ihr Einblick an ist, und an Warnungen ändert es nichts.'},
+      ]
+  },
+  {
+    v: 'v33.116', date: '22.12.2026',
+      headline: 'Lina merkt sich, wie du gärtnerst — drei feste Angaben, die du selbst setzt',
+      summary: 'L1 (Präferenzen lernen). Im Lina-Fenster steht „👤 Profil" mit drei festen Angaben: Anbau (bio oder konventionell), Zeit für den Garten pro Woche (unter 1, 1 bis 3, mehr als 3 Stunden) und Erfahrung (Anfänger, Mittel, Profi); jede lässt sich auf „Ohne Angabe" stellen, „Alles löschen" leert sie. Es gibt kein Freitextfeld. Lina sieht die Angaben nur mit Einblick, als eine Zeile im Kontext, gebaut aus diesem Vokabular, und passt Ton, Tiefe und Vorschläge daran an. Warnungen, Giftstufen und die Essbarkeit ändern sich dadurch nie: die Gift-Gegenprobe liest das Profil nicht, und der Prompt sagt es in einer Zeile. Erzählt man Lina davon, schlägt sie es auf einer Karte vor (propose_preference); die Karte zeigt nur Wörter aus dem Vokabular, gespeichert wird erst beim Tipp, und ein Wert ausserhalb des Vokabulars gibt keine Karte. Das Profil reist im bestehenden App-Zustand mit dem Konto und geht beim Abmelden vom Gerät.',
+      user_summary: 'Lina kann sich merken, wie du gärtnerst: bio oder konventionell, wie viel Zeit du hast und wie viel Erfahrung. Du stellst es selbst ein, und Warnungen bleiben immer dieselben.',
+      user_items: [
+        {emoji:'👤', bold:'Dein Profil für Lina:', text:' unter „👤 Profil" im Lina-Fenster wählst du Anbau, Zeit pro Woche und Erfahrung. Jede Angabe lässt sich ändern, auf „Ohne Angabe" stellen oder ganz löschen.'},
+        {emoji:'🌿', bold:'Lina passt sich an:', text:' sie erklärt so ausführlich, wie es zu deiner Erfahrung passt, und schlägt vor, was zu deiner Zeit und deiner Art zu gärtnern passt. Das gilt nur, solange der Einblick an ist.'},
+        {emoji:'🛡️', bold:'Sicherheit bleibt gleich:', text:' Warnungen, Giftstufen und ob etwas essbar ist, ändern sich durch dein Profil nie.'},
+        {emoji:'💬', bold:'Merken mit einem Tipp:', text:' erzählst du Lina davon, schlägt sie es auf einer Karte vor. Gespeichert wird erst, wenn du auf „Merken" tippst.'},
+        {emoji:'🔄', bold:'Auf deinen Geräten:', text:' das Profil reist mit deinem Konto und verschwindet beim Abmelden vom Gerät.'},
+      ]
+  },
+  {
+    v: 'v33.115', date: '22.12.2026',
+      headline: 'Eine andere Möglichkeit gewählt: die vorsichtigere Giftstufe gilt — wie beim direkten Scan',
+      summary: 'Gift-Fix. Wer beim Scan eine andere Möglichkeit wählt, den Namen korrigiert oder zur ersten Antwort zurückgeht, bekommt jetzt die höhere Giftstufe von Artenliste und Bestimmung. Bisher setzte die App dabei die Stufe der Artenliste ein, und die Prüfung sah die der Bestimmung nicht mehr: Bärlauch, den die Bestimmung mit Stufe 4 einstufte, hiess nach der Wahl „Ungiftig · Essbar Ja · stimmt überein“. Jetzt hält die Prüfung beide Angaben gegeneinander wie beim direkten Scan, „stimmt überein“ steht nur bei gleicher Stufe, neben einem „giftig“ der Bestimmung steht nie „Essbar Ja“, und der Scan-Verlauf speichert und zeigt die höhere Stufe. Dasselbe gilt jetzt beim direkten Scan: nannte die Bestimmung eine Giftstufe und zugleich „essbar“, stand „Essbar Ja“ neben „Stark giftig“, bei einer Art ausserhalb unserer Liste „Essbar · nicht geprüft“.',
+      user_summary: 'Wählst du beim Scan eine andere Möglichkeit, gilt jetzt die vorsichtigere Giftstufe — so wie beim direkten Scan.',
+      user_items: [
+        {emoji:'☠️', bold:'Die vorsichtigere Stufe gilt:', text:' wählst du eine andere Möglichkeit oder korrigierst den Namen, zeigt die Karte die höhere Giftstufe von Artenliste und Bestimmung. Bisher stand dort manchmal „Ungiftig“, obwohl die Bestimmung die Art als giftig einstufte.'},
+        {emoji:'🚫', bold:'Kein „Essbar“ neben „giftig“:', text:' stuft die Bestimmung eine Art giftiger ein als unsere Artenliste, oder steht die Art nicht darin, steht neben ihrer Giftstufe nicht mehr „Essbar“, auch beim direkten Scan.'},
+        {emoji:'🔎', bold:'Ehrlicher Abgleich:', text:' „stimmt mit unserer Artenliste überein“ steht nur noch, wenn beide Stufen gleich sind; sonst sagt die Karte, wer die Art giftiger einstuft.'},
+        {emoji:'🕘', bold:'Auch im Verlauf:', text:' der Scan-Verlauf zeigt dieselbe vorsichtigere Stufe wie die Karte.'},
+      ]
+  },
+  {
+    v: 'v33.114', date: '22.12.2026',
+      headline: 'Giftige Pflanzen nennen keine Zubereitung mehr — Eibe, Schneeball und Trauben-Holunder',
+      summary: 'Arten-Daten, Giftlinie. Drei giftige Arten standen mit einer Verwendung in der Liste, die nach einer Zubereitung klang: die Gemeine Eibe mit „Rotes Fruchtfleisch (ohne Samen)“ und „essbar“ in der Beschreibung, der Gemeine Schneeball mit „Beeren nach intensivem Kochen“ und der Trauben-Holunder mit „Rote Beeren gekocht essbar (Gelee)“. Jetzt steht bei allen dreien „GIFTIG – nicht essen“, und bei der Eibe fehlt das Wort „essbar“. Die Giftstufen sind unverändert. Ein Prüfstand achtet künftig darauf, dass keine Art ab Stufe 3 eine Zubereitung ohne Warnung nennt.',
+      user_summary: 'Eibe, Gemeiner Schneeball und Trauben-Holunder nennen keine Zubereitung mehr, sondern: giftig, nicht essen.',
+      user_items: [
+        {emoji:'⚠️', bold:'Eibe:', text:' die Beschreibung nennt das rote Fruchtfleisch nicht mehr essbar; bei der Gemeinen Eibe ist alles giftig, auch ohne die Samen.'},
+        {emoji:'🍒', bold:'Schneeball und Trauben-Holunder:', text:' stehen nicht mehr mit gekochten Beeren da, sondern mit „GIFTIG – nicht essen“.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, die Giftstufen sind unverändert, deine Favoriten und Sammlungen bleiben.'},
+      ]
+  },
+  {
+    v: 'v33.113', date: '21.12.2026',
+      headline: 'Scanner aufgeräumt — nichts liegt mehr übereinander, das Bild bleibt gross, die Ergebniskarte hält den Fokus',
+      summary: 'Scheibe B. Der Tipp steht unter der oberen Leiste, die Statuszeile ist für jeden Text eine dunkle Pille (leer oder nur aus Leerraum ist sie unsichtbar). Zoom, Objektive, Statuszeile, gesammelte Fotos und die Bedienleiste stehen unten in einer Spalte übereinander; quer teilen sich Objektive, Statuszeile und Zoom eine Zeile. Vorher lagen auf dem iPhone alle drei Objektiv-Knöpfe unter Statuszeile und Leiste. Nach einem Ergebnis mit ✕ schrumpfte das Kamerabild von 859 auf 309 px, jetzt bleibt es gleich hoch. Das ✕ an einem gesammelten Foto ist 24 × 24 statt 15 × 15 px. Auf kurzen Bildschirmen wird das Foto der Wartefläche kleiner, damit Abbrechen den Sekundenzähler nicht verdeckt. Solange die Ergebniskarte steht, ist alles dahinter für Tastatur und Vorleser gesperrt, und der Fokus steht auf dem Artnamen; geht sie zu, kehrt er zum Auslöser zurück.',
+      user_summary: 'Der Scanner ist aufgeräumt: Knöpfe und Hinweise liegen nicht mehr übereinander, und das Kamerabild bleibt nach einem Ergebnis so gross wie vorher.',
+      user_items: [
+        {emoji:'📷', bold:'Nichts liegt mehr übereinander:', text:' Zoom, Objektive, Hinweise, gesammelte Fotos und die Knöpfe unten stehen sauber untereinander, auch quer und auf kleinen Bildschirmen.'},
+        {emoji:'🖼️', bold:'Das Bild bleibt gross:', text:' nach einem Ergebnis schrumpfte das Kamerabild bisher auf ein Drittel, darunter blieb es schwarz. Jetzt bleibt es so gross wie vorher.'},
+        {emoji:'💬', bold:'Hinweise gut lesbar:', text:' jeder Hinweis über dem Kamerabild steht auf einer dunklen Fläche, im hellen wie im dunklen Modus.'},
+        {emoji:'🗑️', bold:'Gesammelte Fotos verwerfen:', text:' das ✕ an einem Foto ist grösser und leichter zu treffen.'},
+        {emoji:'⌨️', bold:'Mit Tastatur und Vorleser:', text:' nach einem Scan steht der Fokus auf dem Namen der Art, und die Tastatur springt nicht mehr auf verdeckte Knöpfe hinter der Ergebniskarte.'},
+      ]
+  },
+  {
     v: 'v33.112', date: '18.12.2026',
       headline: 'Lina kann den Scanner vorschlagen — ein Knopf unter ihrer Antwort öffnet ihn',
       summary: 'A3. Lina sieht keine Fotos. Fragt jemand, was eine Pflanze oder ein Pilz ist, kann sie jetzt den Scanner vorschlagen: unter ihrer Antwort steht „📷 Mit dem Scanner bestimmen“. Erst der Tipp schliesst Lina und öffnet den Scanner, und erst dort startet die Kamera. Nichts geht dabei an die KI, und Lina bekommt kein Foto. Den Knopf gibt es nur, wenn Lina ihn vorschlägt — nie, weil eine Frage oder eine Antwort das Wort „Scanner“ enthält, und nie aus dem Text eines Scans. Zurück geht es wie bisher über „🌿 Lina fragen“ unter dem Ergebnis: Lina öffnet das letzte Gespräch mit dem Scan als Bezug und sendet nichts von selbst. Ein Knopf unter einer älteren Antwort öffnet nichts mehr, wenn inzwischen ein anderes Konto angemeldet ist oder niemand. Dazu: ein Name in einer anderen Schrift, etwa „Зверобой“ oder „蒲公英“, gilt wieder als Name und nicht als „nicht bestimmt“.',
@@ -83423,63 +83731,6 @@ window.GS_RELEASES = [
         {emoji:'🌳', bold:'23 neue Gehölze:', text:' Hortensien, Schneebälle, Zaubernuss, Feuerdorn, Kamelie, Magnolie und mehr — du findest sie über ihren deutschen Namen und den lateinischen Namen.'},
         {emoji:'⚠️', bold:'Jungfernrebe:', text:' stand als „Weinstock“ ohne Warnung da; sie heisst jetzt richtig und warnt vor den giftigen Beeren.'},
         {emoji:'🚫', bold:'Fächer-Zwergmispel:', text:' in der Schweiz invasiv, nicht mehr pflanzen.'},
-        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
-      ]
-  },
-  {
-    v: 'v33.97', date: '02.12.2026',
-      headline: 'Lina warnt auch, wenn die Zusage im nächsten Satz steht',
-      summary: 'Lina 21. Sagt Lina in zwei Sätzen, dass du eine giftige Pflanze essen kannst — die Art im einen Satz, die Zusage im nächsten —, prüft die App das jetzt auch gegen die Artenliste, auch wenn deine Frage die Art nicht nennt: „Tollkirschen essen? Kein Problem!“ oder „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ bringen die Warnung. Eine Ablehnung, ein Pflege-Satz oder ein zweiter Satz über eine harmlose Art bleiben still. Dazu eine Nachlese zu Lina 20: Lehnt Lina nur die harmlose von zwei Pflanzen deiner Frage ab („You can’t eat Himbeere.“ auf „Tollkirsche oder Himbeere?“) oder verneint sie doppelt („Nobody can’t eat it.“), kommt die Warnung ebenfalls, auch auf Spanisch. Eine Absage wie „Genau das solltest du lassen.“ und ein Vergleich wie „Er wird oft mit dem Maiglöckchen verwechselt.“ bringen keine falsche Warnung; eine sehr lange Antwort hält die App nicht mehr fest, und eine Pflanzen-Angabe der KI zählt nie.',
-      user_summary: 'Linas Gift-Warnung liest jetzt auch über die Satzgrenze.',
-      user_items: [
-        {emoji:'⚠️', bold:'Zusage im nächsten Satz:', text:' „Tollkirschen essen? Kein Problem!“ oder „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ bringen jetzt die Warnung.'},
-        {emoji:'✅', bold:'Still bleibt:', text:' eine Ablehnung, auch „Genau das solltest du lassen.“, ein Pflege-Satz wie „Sie kannst du bedenkenlos umtopfen.“, ein Vergleich („… wird oft mit dem Maiglöckchen verwechselt.“) oder ein zweiter Satz, der eine harmlose Art nennt.'},
-        {emoji:'🛡️', bold:'Genauer bei Ablehnungen:', text:' Lehnt Lina nur die harmlose von zwei Pflanzen ab („You can’t eat Himbeere.“ auf „Tollkirsche oder Himbeere?“, auch auf Spanisch) oder verneint sie doppelt („Nobody can’t eat it.“), kommt die Warnung jetzt auch.'},
-        {emoji:'⚡', bold:'Auch bei langen Antworten:', text:' die Prüfung über die Satzgrenze hält die App nicht mehr auf.'},
-      ]
-  },
-  {
-    v: 'v33.96', date: '02.12.2026',
-      headline: 'Vorsichtigere Giftangaben bei Yucca, Aloe, Geranien, Begonien und mehr — und „Wandelröschen“ meint jetzt die Lantana',
-      summary: 'Arten-Daten, Bestandsangleichung. 14 bestehende Einträge stehen jetzt auf einer höheren Giftstufe, weil dieselbe oder eine verwandte Pflanze an anderer Stelle schon höher stand oder weil die Art für Katzen und Hunde als giftig gilt: Yucca, Aloe vera, Tradescantia, Geranien (Pelargonium), Tagetes, Knollenbegonien und Chrysantheme. Nichts wurde gesenkt. Der Name „Wandelröschen“ führte bisher zur Bougainvillea (tox 1) statt zur Lantana (tox 3, stark giftig): die Bougainvillea heisst jetzt „Drillingsblume“, die Lantana „Wandelröschen Lantana“. Bei den vier Zweizahn-Einträgen stand die falsche Pflanzenfamilie. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
-      user_summary: 'Vorsichtigere Giftangaben für 14 Einträge; „Wandelröschen“ führt jetzt zur giftigen Lantana.',
-      user_items: [
-        {emoji:'🐈', bold:'Vorsichtiger bei Haustieren:', text:' Yucca, Aloe vera, Geranien, Tagetes, Begonien, Chrysantheme und Tradescantia stehen jetzt auf einer höheren Giftstufe.'},
-        {emoji:'⚠️', bold:'Wandelröschen:', text:' wer danach sucht, findet jetzt die stark giftige Lantana; die Bougainvillea heisst „Drillingsblume“.'},
-        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
-      ]
-  },
-  {
-    v: 'v33.95', date: '02.12.2026',
-      headline: '69 neue Balkon-, Kübel- und Beetpflanzen — Geranien, Stauden, Gräser und mehr',
-      summary: 'Arten-Daten 4. 69 gekaufte Pflanzen sind neu in der Artenliste (jetzt 3\u2019308 Arten in 4\u2019509 Einträgen): Balkon- und Kübelblumen, Stauden, Ziergräser und Kletterer. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; wo die Giftwirkung nicht belegt ist, steht das dabei. Das Zimbelkraut ist keine neue Art, sondern ergänzt den bestehenden Eintrag Leinkraut. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
-      user_summary: '69 neue Pflanzen für Balkon und Beet in der Artenliste, mit Giftangabe und Pflegehinweisen.',
-      user_items: [
-        {emoji:'🌸', bold:'69 neue Pflanzen:', text:' Geranien, Stiefmütterchen, Dahlien, Pfingstrosen, Funkien, Ziergräser und viele mehr — du findest sie über Name und lateinischen Namen.'},
-        {emoji:'🐈', bold:'Giftig für Haustiere:', text:' bei jeder neuen Pflanze steht, ob sie für Katzen, Hunde oder Pferde giftig ist, und womit das zusammenhängt.'},
-        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
-      ]
-  },
-  {
-    v: 'v33.94', date: '02.12.2026',
-      headline: '103 neue Zimmerpflanzen, Sukkulenten und Orchideen — dazu die Schwiegermutterzunge, die Kanonierblume und mehr',
-      summary: 'Arten-Daten 2+3. 103 gekaufte Pflanzen sind neu in der Artenliste (jetzt 3\u2019239 Arten in 4\u2019440 Einträgen): Zimmerpflanzen, Sukkulenten, Kakteen, Orchideen, Fleischfresser und Farne. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; Lichtwerte fehlen bei Orchideen, Farnen und Fleischfressern, weil keine belegten Zahlen vorliegen. Zwei bestehende Einträge (Zimmer-Bambus, Begonie) stehen jetzt auf Giftstufe 2 statt 1 bzw. 0. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
-      user_summary: '103 neue Pflanzen zum Kaufen in der Artenliste, mit Giftangabe und Pflegehinweisen.',
-      user_items: [
-        {emoji:'🪴', bold:'103 neue Pflanzen:', text:' Monstera, Philodendron, Hoya, Orchideen, Kakteen, Agaven, Farne und viele mehr — du findest sie über Name und lateinischen Namen.'},
-        {emoji:'🐈', bold:'Giftig für Haustiere:', text:' bei jeder neuen Pflanze steht, ob sie für Katzen, Hunde oder Kinder giftig ist. Zimmer-Bambus und Begonie wurden vorsichtiger eingestuft.'},
-        {emoji:'🔎', bold:'Besser gefunden:', text:' „Glücksbambus“ und „Kanonierblume“ führen jetzt zur richtigen Pflanze.'},
-        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
-      ]
-  },
-  {
-    v: 'v33.93', date: '02.12.2026',
-      headline: 'Schwiegermutterzunge: die Suche findet jetzt alle vier Einträge — mit der vorsichtigen Giftstufe',
-      summary: 'Arten-Daten 1. Wer „Schwiegermutterzunge“ sucht, bekam bisher drei der vier Einträge dieser Pflanze, weil einer unter dem neuen lateinischen Namen Dracaena trifasciata steht. Jetzt kennt ein Synonym mehrere lateinische Namen. Zwei der vier Einträge standen auf Giftstufe 1, die anderen auf 2; die Art ist für Katzen und Hunde giftig, alle vier zeigen jetzt Stufe 2. Keine Pflanze ist entfernt, jede gemerkte Pflanze bleibt, wo sie ist.',
-      user_summary: 'Die Suche „Schwiegermutterzunge“ findet alle vier Einträge, und alle warnen gleich vor Haustieren.',
-      user_items: [
-        {emoji:'🔎', bold:'Schwiegermutterzunge:', text:' die Suche findet jetzt alle vier Einträge der Pflanze, auch den unter dem neuen lateinischen Namen Dracaena trifasciata.'},
-        {emoji:'🐈', bold:'Giftig für Katzen und Hunde:', text:' die Sansevieria (Bogenhanf) steht in allen vier Einträgen auf Stufe 2 — vorher zeigten zwei sie als leicht giftig.'},
         {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
       ]
   },
@@ -83693,7 +83944,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.112';
+var GS_VERSION = 'v33.117';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -91520,6 +91771,7 @@ function gsOnLogout() {
   // Vorgeschichte mit der nächsten Frage an die KI.
   try { if (typeof _gsLinaGespraechWechsel === 'function') _gsLinaGespraechWechsel(); window._gsLinaMsgs = []; window._gsLinaConvId = null; window._gsLinaInhaltZeit = null; } catch(_){}
   try { window._gsLinaScan = null; window._gsLinaAnfang = null; } catch(_){}   // Scheibe A: der Scan-Bezug in Lina gehört der Person, die geht (A0c: auch der vorbelegte Satz)
+  try { window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = ''; } catch(_){}   // L1: das Feld „👤 Profil" (der Schlüssel geht über GS_USER_KEYS)
   try { _gsLinaArtKartenMemo = Object.create(null); _gsLinaArtKartenMemoN = -1; _gsLinaArtKartenMemoZahl = 0; } catch(_){}   // A2a: der Zwischenspeicher trägt Linas Antworten als Schlüssel
   try { window._gsDiaryPhotoB64 = null; } catch(_){}   // Scheibe 2: ein im Tagebuch gewaehltes, nicht gespeichertes Foto
   // Gegenpruefung Scheibe 1 (vorbestehend): der XP-Puffer lebt nur im Arbeitsspeicher und ueberlebte das
@@ -91724,6 +91976,7 @@ var GS_USER_KEYS = [
   'gs_notif_log','gs_notif_kat',   // v32.54: lokale Meldungen — Wochenzaehler und „eine je Kategorie und Tag"
   'gs_garden_diary_cache',                           // v32.49: Spiegel des Cloud-Tagebuchs
   'gs_lina_verlauf',                                 // v33.61: Spiegel des laufenden Lina-Gesprächs (offline, „nur lokal")
+  'gs_lina_profil',                                  // L1 (v33.116): Linas Vorlieben (Anbau, Zeit, Erfahrung) — gehören der Person
   'gs_planhinweis_aus',                              // v33.61: „Gartenplan ist von {Jahr}" auf der Startseite für dieses Jahr ausgeblendet
   'gs_doctor_history','gs_seed_inventory','gs_ki_analyses',
   'gs_scan_history','gs_scan_count','gs_scan_corrections','ps_feedback','ps_votes',
@@ -92478,6 +92731,7 @@ async function gsSyncUserDataOnLogin(anlass){
             'gs_doctor_history': sd.doctor_history,
             'gs_ki_analyses': sd.ki_analyses,
             'gs_dq_archive': sd.dq_archive, 'gs_dq_stats': sd.dq_stats, 'gs_dq_training': sd.dq_training, 'gs_kal_filter': sd.kal_filter, 'gs_quiz_streak': sd.quiz_streak,
+            'gs_lina_profil': _gsLinaProfilEingang(sd.lina_profil),   // L1 (v33.116): nur Werte aus dem Vokabular; ein leeres Objekt ändert nichts
             'gs_recipe_favs': sd.recipe_favs, 'gs_recent_searches': sd.recent_searches,
             'gs_geraete': Array.isArray(sd.geraete) ? _gsSiebListe(sd.geraete) : sd.geraete,   // v32.48 · v33.59: Sieb
             'gs_geraete_regeln': Array.isArray(sd.geraete_regeln) ? _gsSiebListe(sd.geraete_regeln) : sd.geraete_regeln,
@@ -93061,6 +93315,7 @@ window.gsCloudSync = (function(){
     // im Snapshot und geht bei einem gewoehnlichen Geraetewechsel verloren.
     try { data.dq_training = JSON.parse(localStorage.getItem('gs_dq_training')||'null'); } catch(_){}
     try { data.kal_filter = JSON.parse(localStorage.getItem('gs_kal_filter')||'null'); } catch(_){}   // v33.35: beide Blobs, sonst reist die Wahl nur im Backup
+    try { data.lina_profil = JSON.parse(localStorage.getItem('gs_lina_profil')||'null'); } catch(_){}   // L1 (v33.116): Linas Vorlieben — beide Blobs, wie kal_filter
     try { data.quiz_streak = JSON.parse(gsStore.get('gs_quiz_streak', null)||'null'); } catch(_){}
     // Rezepte/Suchen
     try { data.recipe_favs = JSON.parse(localStorage.getItem('gs_recipe_favs')||'[]'); } catch(_){}
@@ -95076,6 +95331,8 @@ var LINA_SYSTEM =
   // Der Einblick (gsLinaEinblick): was die Zeilen bedeuten und was Lina daraus NICHT machen darf.
   'DEIN EINBLICK IN DEN GARTEN: Im KONTEXT können diese Zeilen stehen — „Braucht Hilfe" (von der App gerechnet: überfällige Aufgaben, notierte Schädlinge oder Krankheiten und Frost laut Vorhersage für frostempfindliche Pflanzen, die draussen stehen), „Im Detail" (eine Pflanze der Person, nach der sie gerade fragt: Ort, Aufgaben, Tagebuch, Fotos), „Wetter" (Vorhersage für ihren Ort), „Pflanzen" (ihre Pflanzen beim Namen), „Gärten" (Beete mit Pflanzungen), „Frühere Scans", „Funde auf deiner Karte", „Saison bei dir" (welche Arten aus den EIGENEN Funden der Person gerade Saison haben — laut Artenliste oder weil sie sie in diesem Monat schon gefunden hat; je Art eine Marke der App: „sammelbar", „giftig", „geschützt — nicht pflücken", „Pilz — nur nach Pilzkontrolle", „Pilz — nicht essbar" oder „nicht zum Sammeln", dazu die Saison laut Artenliste: „Saison jetzt: …", „Saison … — jetzt nicht" oder „ohne Saisonangabe") und „Rezepte aus deinem Garten" (Rezepte der App zu Arten, die die Person hat — dieselbe Art, nie eine giftige). Nutze sie wie eine Freundin, die den Garten kennt: sprich die Pflanzen beim Namen an und verbinde Wetter, Beet und Pflanze zu EINEM konkreten Rat. Fragt die Person allgemein, wie es ihren Pflanzen geht oder was zu tun ist, nenne zuerst, was unter „Braucht Hilfe" steht. Steht dort Frost, sag es klar (z. B. „Deine Tomaten brauchen Schutz — Frost kommt!") mit Tag und Tiefstwert aus der Zeile, und rate, abzudecken oder hereinzuholen. Als Rezepte aus ihrem Garten nennst du nur, was unter „Rezepte aus deinem Garten" steht; Pflanzen, die dort als „nicht geprüft" stehen, konnte die App keiner Rezept-Art sicher zuordnen (der Grund steht dabei) — sag das, statt „kein Rezept". Steht hinter einem Rezept eine „Verwechslungswarnung", nenne sie wörtlich und rate, die Pflanze vor dem Essen sicher zu bestimmen; bei „Rezept mit Warnhinweis" sag, dass beim Rezept ein Hinweis steht, den die Person vor dem Kochen lesen soll. Was gerade bei der Person wächst, nennst du aus „Saison bei dir": Sammeln oder Essen schlägst du nur für Arten mit „sammelbar" UND „Saison jetzt" vor — „sammelbar" unter „Später" oder mit „— jetzt nicht" ist keine Sammelzusage; bei Früchten, Beeren und Nüssen zählt die „Erntezeit" (die Saison der Artenliste ist dort oft die Blüte) — bei „Erntezeit nicht bekannt" schlägst du kein Sammeln vor; bei einem Doldenblütler nennst du die Verwechslung mit Schierling; eine Art mit „giftig" nennst du als giftig, nie zum Sammeln oder Essen; „geschützt — nicht pflücken" heisst geschützt: nie pflücken oder sammeln; bei „Pilz — nur nach Pilzkontrolle" verweist du auf eine Pilzkontrolle (VAPKO), „Pilz — nicht essbar" nennst du nie zum Essen. Wo die Person etwas gefunden hat, weisst du nicht und fragst nicht danach; Funde anderer Leute kennst du nicht. Steht eine Zeile nicht da, liegt dazu nichts vor — sag das und frag nach, statt zu raten.\n' +
   'GRENZEN DES EINBLICKS: Du siehst KEINE Fotos — nur, dass und von wann es welche gibt. Wie eine Pflanze aussieht oder ob sie krank ist, beurteilst du nie aus dem Kontext; bitte um eine Beschreibung oder schlage einen Scan vor — um eine Art zu bestimmen, biete open_scanner an. Die App misst kein Wachstum und keinen Gesundheitswert — nenne keinen. Wetterangaben nur aus den Zeilen „Wetter" und „Braucht Hilfe".\n' +
+  // L2 (v33.117): die eine Zeile zum Muster — was es heisst und was Lina daraus NICHT macht (_gsPflegeMuster)
+  'MUSTER: Die Zeile „Muster (gerechnet aus dem Pflegeverlauf)" sagt, welche Pflege bei welcher Pflanze in den letzten Malen oft später kam als geplant — die App rechnet es aus den abgehakten Aufgaben, ein Verschieben ist darin nicht erfasst. Erwähne es freundlich und nur, wenn es zur Frage passt, nie als Vorwurf und nie als „vergessen"; „nicht prüfbar" heisst, dass die App dazu nichts weiss. Ein Muster ändert nie eine Warnung, eine Giftstufe oder ob etwas essbar ist.\n' +
   'WANDERN UND SAMMELN: Bei Ausflügen hilfst du mit Region, Jahreszeit, Wetter und den eigenen Funden der Person: was um diese Zeit zu finden ist, worauf sie achten soll, welche Verwechslungen gefährlich sind. Erfinde NIE einen genauen Fundplatz, Weg oder eine Entfernung — eigene Fundorte zeigt die Karte. Für Arten kannst du search_species anbieten.\n\n' +
   // v30.69: Lina kann handeln (sicher per Whitelist + Nutzer-Bestätigung). Sie schlägt vor — der Nutzer bestätigt.
   'DU KANNST HANDELN: Wenn die Person dich bittet, etwas IN der App zu tun (irgendwohin navigieren, eine Pflanze hinzufügen, eine Pflege-Erinnerung einrichten, eine erledigte Aufgabe eintragen, etwas in den Pflegeverlauf einer Pflanze schreiben, einen Schädling oder eine Krankheit notieren, eine Pflanzung aus einem Garten entfernen oder umziehen, eine Art suchen, ein Formular vorbereiten, die Rezepte aus ihrem Garten zeigen, ein Beet planen), dann hänge ANS ENDE deiner Antwort GENAU EINE Zeile an, exakt in diesem Format:\n' +
@@ -95101,6 +95358,8 @@ var LINA_SYSTEM =
   '• propose_pest_note {"plantName":"...","gardenName":"...","what":"...","kind":"pest"} — notiert im Pflegeverlauf einer Pflanze einen Schädling (kind "pest") oder eine Krankheit (kind "disease"); what ist der Name, z. B. "Blattläuse" oder "Echter Mehltau".\n' +
   '• propose_remove_planting {"plantName":"...","gardenName":"..."} — entfernt eine Pflanzung aus einem Garten (lässt sich nicht rückgängig machen).\n' +
   '• propose_move_planting {"plantName":"...","gardenName":"...","toGarden":"..."} — zieht eine Pflanzung in einen anderen, schon vorhandenen Garten um.\n' +
+  // L1 (v33.116): die eine Zeile zu den Vorlieben — das Werkzeug und die Grenze (_gsLinaProfil, GS_LINA_PROFIL_WERTE)
+  '• propose_preference {"anbau":"...","zeit":"...","erfahrung":"..."} — schlägt vor, dir etwas zu merken, das die Person selbst über sich sagt; die App zeigt eine Karte, erst der Tipp speichert. Nur die Felder, die sie genannt hat, und nur diese Werte: anbau bio oder konventionell; zeit (Stunden pro Woche im Garten) unter_1h, 1_3h oder mehr; erfahrung anfaenger, mittel oder profi. Die Zeile „Vorlieben" im KONTEXT passt Ton, Tiefe und Vorschläge an — sie ändert nie eine Warnung, eine Giftstufe oder ob etwas essbar ist.\n' +
   'REGELN: Erfinde keine anderen Tools, keine anderen screens/tasks. Schreib-Aktionen zeigt die App der Person zur Bestätigung — du fügst nie heimlich etwas hinzu. Erinnerungen gehen nur auf Pflanzen, die die Person schon hat (in „Meine Pflanzen" oder als Pflanzung in einem Garten; sonst schlage zuerst propose_add_plant vor). Wenn keine Aktion nötig ist, hänge KEINE Zeile an.\n' +
   'ABHAKEN, TAGEBUCH, BEET: propose_task_done, propose_diary_entry, propose_pest_note, propose_remove_planting und propose_move_planting zeigt die App als Karte unter deiner Antwort; erst der Tipp der Person schreibt. Nutze sie nur, wenn die Person es ausdrücklich will oder erzählt, dass sie es getan hat. plantName ist der Name oder Spitzname der Pflanze, wie die Person sie nennt oder wie sie unter „Pflanzen" im KONTEXT steht; gardenName ist der Garten, in dem die Pflanzung steht — oder "Meine Pflanzen" — und nur nötig, wenn derselbe Name mehrmals vorkommt. Bist du unsicher, welche Pflanze gemeint ist, frag nach — rate nie. Schreib nie, etwas SEI eingetragen, entfernt oder umgezogen: das sagt die App, nachdem die Person getippt hat. Die App trägt mit dem HEUTIGEN Datum ein: propose_task_done, propose_diary_entry und propose_pest_note nur, wenn die Person von heute spricht („heute", „gerade", „eben") oder keinen Zeitpunkt nennt. Nennt sie einen anderen Tag („gestern", „vorgestern", „letzte Woche", ein Datum), hänge KEINE Aktionszeile an und sag ihr, dass du nur für heute eintragen kannst.\n' +
   'Löschen kannst du nur eines vorschlagen: eine Pflanzung aus einem Garten entfernen (mit Bestätigung). Sonst löschst du nichts, und du änderst nie Einstellungen, Rollen oder Zahlungen und tust keine Admin-Dinge.';
@@ -95127,8 +95386,12 @@ var GS_LINA_ZAHLEN_MAX = 1000;  // v33.39: der Kalender-Block kommt dazu (heute 
 // Lina 17 (Paket 4): „Rezepte aus deinem Garten:" steht ZULETZT und faellt zuerst — ein Vorschlag ist weniger
 // dringend als jede Angabe davor, auch als die gemessenen Werte der Person. Eingeordnet VOR den Messwerten,
 // verdraengte die Zeile sie im ersten Lauf aus dem Deckel (sensor_check „Lina · jede Zahl", gemessen).
-var GS_LINA_ZEILEN_RANG = ['Fällig:', 'Hinweise:', 'Diese Woche:', 'Alarme:', 'Kalender heute:',
-                           'Nächste Aussaat', 'Plan (', 'Letzter Scan:', 'Geräte:', 'Messwerte:', 'Rezepte aus deinem Garten:'];
+// L1 (v33.116): „Vorlieben (von der Person gesetzt):" steht VORN — eine kurze Zeile (höchstens 129 Zeichen, über alle 48 Wahlen gerechnet), die jede
+// Antwort betrifft (Ton, Tiefe, Vorschläge); sie fällt zuletzt. Ohne Profil gibt es sie nicht, und alles andere bleibt, wie es war.
+// L2 (v33.117): „Muster (gerechnet aus dem Pflegeverlauf):" steht nach den Messwerten und vor den Rezepten — eine Angabe über
+// Gewohnheiten, kein Alarm; gemessene Werte gehen vor, ein Vorschlag fällt vorher.
+var GS_LINA_ZEILEN_RANG = ['Vorlieben (', 'Fällig:', 'Hinweise:', 'Diese Woche:', 'Alarme:', 'Kalender heute:',
+                           'Nächste Aussaat', 'Plan (', 'Letzter Scan:', 'Geräte:', 'Messwerte:', 'Muster (', 'Rezepte aus deinem Garten:'];
 function _gsLinaRang(zeile) {
   for (var i = 0; i < GS_LINA_ZEILEN_RANG.length; i++) if (String(zeile).indexOf(GS_LINA_ZEILEN_RANG[i]) === 0) return i;
   return GS_LINA_ZEILEN_RANG.length;
@@ -95155,9 +95418,196 @@ function _gsLinaDeckeln(teile, max) {
 }
 window._gsLinaDeckeln = _gsLinaDeckeln;   // v33.14: zwei Kalenderzeilen dazu (vorher 700; die Messwerte-Zeile allein braucht ~600); sensor_check deckelt den ganzen Kontext bei 1'350 und jede Kalenderzeile bei 160
 var GS_LINA_KAL_TAGE = 60;
+// ══ L1 (21.12.2026) · Vorlieben für Lina — „Präferenzen lernen" aus Fernandos Lina-Liste ══════════════════════
+// Drei feste Felder (Anbau · Zeit pro Woche · Erfahrung), jedes mit einem festen Vokabular; ohne Wert heisst „ohne
+// Angabe" (null). Es gibt KEIN Freitextfeld: was hier steht, hat die Person selbst gesetzt — im Lina-Fenster unter
+// „👤 Profil" oder mit dem Tipp auf eine Karte, die Lina vorschlägt (propose_preference). Die Karte zeigt nur Wörter aus
+// dem Vokabular, nie Text der KI, und erst der Tipp speichert (gsLinaKarteTun prüft Person und Gespräch).
+// Gespeichert in gs_lina_profil (state-Blob user_app_state, GS_SPEICHER; geht beim Abmelden, GS_USER_KEYS), mit der uid
+// der Person: ein Profil, das eine andere uid trägt, gilt nicht (_gsLinaProfil). Löschen schreibt alle drei Felder leer,
+// nicht ein leeres Objekt — ein leeres hielte der Schutz „leer überschreibt gefüllt nicht" (v32.23) auf einem anderen
+// Gerät für einen Unfall, und das gelöschte Profil käme von dort zurück.
+// Lina sieht das Profil nur mit Einblick, als EINE Zeile im Kontext (gsLinaZahlen, vorn in GS_LINA_ZEILEN_RANG), gebaut
+// aus dem Vokabular. Es ändert nie eine Warnung, eine Giftstufe oder die Essbarkeit: die Gegenprobe (_gsLinaSicherheit)
+// liest es nicht, und der Prompt sagt es in einer Zeile.
+var GS_LINA_PROFIL_KEY = 'gs_lina_profil';
+var GS_LINA_PROFIL_FELDER = ['anbau', 'zeit', 'erfahrung'];
+var GS_LINA_PROFIL_WERTE = { anbau: ['bio', 'konventionell'], zeit: ['unter_1h', '1_3h', 'mehr'], erfahrung: ['anfaenger', 'mittel', 'profi'] };
+// Was die KI liest (Deutsch, wie jede Zeile des Kontexts) — aus dem Vokabular, nie aus dem Speicher
+var GS_LINA_PROFIL_KI = {
+  anbau:     { titel: 'Anbau', bio: 'bio', konventionell: 'konventionell' },
+  zeit:      { titel: 'Zeit für den Garten pro Woche', unter_1h: 'unter 1 Stunde', '1_3h': '1 bis 3 Stunden', mehr: 'mehr als 3 Stunden' },
+  erfahrung: { titel: 'Erfahrung', anfaenger: 'Anfänger', mittel: 'mittel', profi: 'Profi' }
+};
+function _gsLinaProfilLeer() { return { anbau: null, zeit: null, erfahrung: null }; }
+// Je Feld ein Wert aus dem Vokabular oder null — was nicht passt (ein fremder Wert, ein Objekt, ein anderes Feld), fällt weg.
+function _gsLinaProfilSieb(o) {
+  var aus = _gsLinaProfilLeer();
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return aus;
+  GS_LINA_PROFIL_FELDER.forEach(function (f) {
+    var v = Object.prototype.hasOwnProperty.call(o, f) ? o[f] : null;
+    if (typeof v === 'string' && _gsNachschlag(GS_LINA_PROFIL_WERTE, f, []).indexOf(v) >= 0) aus[f] = v;
+  });
+  return aus;
+}
+// Was der Abgleich aus der Cloud zurückschreibt (stateMap): null, wenn nichts Brauchbares kam — dann bleibt der Stand des
+// Geräts, wie bei jedem anderen Schlüssel ohne Wert. Sonst immer alle vier Felder, gesiebt.
+function _gsLinaProfilEingang(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  var hat = ['uid'].concat(GS_LINA_PROFIL_FELDER).some(function (f) { return Object.prototype.hasOwnProperty.call(o, f); });
+  if (!hat) return null;
+  var p = _gsLinaProfilSieb(o), uid = (typeof o.uid === 'string' && _gsIdSicher(o.uid) === o.uid) ? o.uid : null;
+  return { uid: uid, anbau: p.anbau, zeit: p.zeit, erfahrung: p.erfahrung };
+}
+// Das Profil der angemeldeten Person — immer alle drei Felder. Ohne Anmeldung, mit einer anderen uid oder bei kaputtem
+// Speicher: alles „ohne Angabe".
+function _gsLinaProfil() {
+  try {
+    var wer = (typeof _gsPerson === 'function') ? _gsPerson() : null;
+    if (!wer) return _gsLinaProfilLeer();
+    var o = JSON.parse(localStorage.getItem(GS_LINA_PROFIL_KEY) || 'null');
+    if (!o || typeof o !== 'object' || Array.isArray(o) || o.uid !== wer) return _gsLinaProfilLeer();
+    return _gsLinaProfilSieb(o);
+  } catch (_) { return _gsLinaProfilLeer(); }
+}
+window._gsLinaProfil = _gsLinaProfil;
+// Schreibt das Profil. true · false (der Speicher hat abgelehnt — nichts geändert) · null (niemand angemeldet).
+// setItem wirft nie (CLAUDE.md §3.5): der Rückgabewert entscheidet. Der Auto-Track ist verdeckt (v32.36) — markDirty von Hand.
+function _gsLinaProfilSchreiben(neu) {
+  var wer = (typeof _gsPerson === 'function') ? _gsPerson() : null;
+  if (!wer) return null;
+  var p = _gsLinaProfilSieb(neu);
+  var ok = localStorage.setItem(GS_LINA_PROFIL_KEY, JSON.stringify({ uid: wer, anbau: p.anbau, zeit: p.zeit, erfahrung: p.erfahrung }));
+  if (ok === false) return false;
+  try { if (window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('state'); } catch (_) {}
+  return true;
+}
+// Die Wörter für die Person (in der Sprache der App) — je Feld und je Wert ein fester Schlüssel.
+function _gsLinaProfilFeldLabel(f) {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, fb) { return fb; };
+  if (f === 'anbau') return _t('lina_pf_anbau', 'Anbau');
+  if (f === 'zeit') return _t('lina_pf_zeit', 'Zeit für den Garten pro Woche');
+  if (f === 'erfahrung') return _t('lina_pf_erfahrung', 'Erfahrung');
+  return '';
+}
+function _gsLinaProfilWertLabel(f, v) {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, fb) { return fb; };
+  switch (f + ':' + v) {
+    case 'anbau:bio': return _t('lina_pf_bio', 'Bio');
+    case 'anbau:konventionell': return _t('lina_pf_konv', 'Konventionell');
+    case 'zeit:unter_1h': return _t('lina_pf_unter1', 'Unter 1 Stunde');
+    case 'zeit:1_3h': return _t('lina_pf_1bis3', '1 bis 3 Stunden');
+    case 'zeit:mehr': return _t('lina_pf_mehr', 'Mehr als 3 Stunden');
+    case 'erfahrung:anfaenger': return _t('lina_pf_anfaenger', 'Anfänger');
+    case 'erfahrung:mittel': return _t('lina_pf_mittel', 'Mittel');
+    case 'erfahrung:profi': return _t('lina_pf_profi', 'Profi');
+  }
+  return _t('lina_pf_ohne', 'Ohne Angabe');
+}
+// Die Zeile für die KI — nur Felder mit einem Wert, sonst keine Zeile.
+function _gsLinaProfilZeile() {
+  var p = _gsLinaProfil(), teile = [];
+  GS_LINA_PROFIL_FELDER.forEach(function (f) {
+    var tab = _gsNachschlag(GS_LINA_PROFIL_KI, f, null), w = (tab && p[f]) ? _gsNachschlag(tab, p[f], '') : '';
+    if (w) teile.push(tab.titel + ': ' + w);
+  });
+  return teile.length ? 'Vorlieben (von der Person gesetzt): ' + teile.join('; ') + '.' : '';
+}
+window._gsLinaProfilZeile = _gsLinaProfilZeile;
+// L2 (v33.117): „Muster erkennen" aus Fernandos Lina-Liste („Du vergisst immer zu düngen"). GERECHNET, nie geraten (§4b):
+// je Pflanze und Aufgabe die ABGEHAKTEN Einträge des Pflegeverlaufs (p.diary über _gsTbAbgehakt — eine Handnotiz ist keine
+// Erledigung), beide Listen (Meine Pflanzen und die Pflanzungen der Gärten), als KALENDERTAGE der Person (_gsDayKey, _gsDayDiff:
+// um Mitternacht und beim Wechsel der Sommerzeit stimmt der Tag, eine Rechnung in Millisekunden nicht), gegen das Intervall der
+// Aufgabe. Zu spät heisst: der Abstand liegt über Intervall + max(2 Tage, ½ Intervall). Ein Muster sind mindestens
+// GS_PFLEGEMUSTER_SPAET zu späte unter den letzten GS_PFLEGEMUSTER_FENSTER Abständen.
+// Drei Zustände je Aufgabe: muster · ohne Muster · nicht prüfbar, mit Grund und NIE ein Muster — kein Intervall (fehlt, 0,
+// kaputt), zu wenige Erledigungen, Giessen draussen (der Regen übernimmt das Giessen und hinterlässt keine Spur im Verlauf),
+// Giessen ohne bekannten Standort.
+// Der Wortlaut ist „kam später als geplant", nie „vergessen": ein Verschieben (snoozedUntil) hinterlässt keine Spur im Verlauf,
+// und ein geändertes Intervall kennt die Rechnung nur in seiner heutigen Form. Keine Meldung von selbst — das ist L3.
+var GS_PFLEGEMUSTER_MIN = 4;       // so viele Erledigungen (an verschiedenen Tagen) braucht eine Aussage
+var GS_PFLEGEMUSTER_FENSTER = 5;   // die letzten so vielen Abstände zählen
+var GS_PFLEGEMUSTER_SPAET = 3;     // davon so viele zu spät → ein Muster
+var GS_PFLEGEMUSTER_NENNEN = 3;    // so viele Muster nennt die Zeile, der Rest steht als „+N weitere" da
+var GS_PFLEGEMUSTER_GRUENDE = { intervall: 'ohne Intervall', wenige: 'zu wenige Erledigungen', regen: 'Giessen draussen (Regen ohne Verlauf)', standort: 'Giessen, Standort unbekannt' };
+// Ein Intervall ist eine Zahl über 0 (auch als Ziffern aus Cloud oder Backup) — fehlt, 0, Text, true oder eine Liste: null.
+function _gsPflegeIntervall(v) {
+  var n = (typeof v === 'number') ? v : ((typeof v === 'string' && /^\s*\d+(?:[.,]\d+)?\s*$/.test(v)) ? Number(v.replace(',', '.')) : NaN);
+  return (isFinite(n) && n > 0 && n <= 3650) ? n : null;
+}
+function _gsPflegeSpaet(abstand, intervall) { return abstand > intervall + Math.max(2, intervall / 2); }
+function _gsPflegeMuster() {
+  var out = { zustand: 'leer', muster: [], ohne: [], nicht: [] };
+  try {
+    var alle = [];
+    if (typeof myPlants !== 'undefined' && Array.isArray(myPlants)) myPlants.forEach(function (p) { alle.push({ p: p, liste: 'myPlants' }); });
+    if (typeof plantings !== 'undefined' && Array.isArray(plantings)) plantings.forEach(function (p) { alle.push({ p: p, liste: 'plantings' }); });
+    alle.forEach(function (x) {
+      var p = x.p;
+      if (!p || !p.tasks || typeof p.tasks !== 'object') return;
+      Object.keys(p.tasks).forEach(function (k) {
+        var t = p.tasks[k];
+        if (!t || !t.active || !TASK_DEFS[k]) return;
+        var e = { id: p.id, liste: x.liste, name: String(p.name || p.nick || ''), key: k, aufgabe: TASK_DEFS[k].name };
+        var iv = _gsPflegeIntervall(t.intervalDays);
+        if (iv == null) { e.grund = 'intervall'; out.nicht.push(e); return; }
+        e.intervall = iv;
+        if (k === 'water') {
+          var dr = gsPflanzeDraussen(p);
+          if (dr !== false) { e.grund = (dr === true) ? 'regen' : 'standort'; out.nicht.push(e); return; }
+        }
+        var tage = [];
+        (Array.isArray(p.diary) ? p.diary : []).forEach(function (d) {
+          if (!_gsTbAbgehakt(d) || d.action !== k) return;
+          var ms = window._gsEintragZeit(d);
+          if (!(ms > 0)) return;
+          var tag = _gsDayKey(new Date(ms));
+          if (tage.indexOf(tag) < 0) tage.push(tag);
+        });
+        tage.sort();
+        if (tage.length < GS_PFLEGEMUSTER_MIN) { e.grund = 'wenige'; e.erledigt = tage.length; out.nicht.push(e); return; }
+        var letzte = tage.slice(-(GS_PFLEGEMUSTER_FENSTER + 1)), ab = [];
+        for (var i = 1; i < letzte.length; i++) ab.push(_gsDayDiff(letzte[i], letzte[i - 1]));
+        e.abstaende = ab;
+        e.von = ab.length;
+        e.spaet = ab.filter(function (a) { return _gsPflegeSpaet(a, iv); }).length;
+        (e.spaet >= GS_PFLEGEMUSTER_SPAET ? out.muster : out.ohne).push(e);
+      });
+    });
+    out.muster.sort(function (a, b) { return (b.spaet - a.spaet) || (b.von - a.von) || a.name.localeCompare(b.name); });
+    out.zustand = out.muster.length ? 'muster' : (out.ohne.length ? 'kein_muster' : (out.nicht.length ? 'nicht_pruefbar' : 'leer'));
+  } catch (_) { out = { zustand: 'nicht_pruefbar', muster: [], ohne: [], nicht: [], fehler: true }; }
+  return out;
+}
+// Die Kontextzeile: nur, wenn mindestens eine Aufgabe geprüft werden konnte — fehlt sie, weiss Lina dazu nichts (der Prompt sagt
+// das). Namen durch denselben Weg wie in den übrigen Zeilen (_gsLinaKurz: gefaltet wie ein Name der KI, an der Wortgrenze gekürzt).
+function _gsPflegeMusterZeile(m) {
+  try {
+    m = m || _gsPflegeMuster();
+    if (!m || (m.zustand !== 'muster' && m.zustand !== 'kein_muster')) return '';
+    var auf = function (n) { return n + ' Aufgabe' + (n === 1 ? '' : 'n'); };
+    var geplant = function (iv) { return iv === 1 ? 'täglich' : 'alle ' + iv + ' Tage'; };
+    var teil;
+    if (m.zustand === 'muster') {
+      teil = m.muster.slice(0, GS_PFLEGEMUSTER_NENNEN).map(function (e) {
+        return (_gsLinaKurz(e.name, 30) || '?') + ' — ' + e.aufgabe + ' kam ' + e.spaet + ' von ' + e.von + ' Mal später als geplant (geplant ' + geplant(e.intervall) + ')';
+      }).join('; ') + (m.muster.length > GS_PFLEGEMUSTER_NENNEN ? '; +' + (m.muster.length - GS_PFLEGEMUSTER_NENNEN) + ' weitere' : '') + '.';
+      if (m.ohne.length) teil += ' Ohne Muster: ' + auf(m.ohne.length) + '.';
+    } else teil = 'keines — ' + auf(m.ohne.length) + ' geprüft.';
+    if (m.nicht.length) {
+      var z = {};
+      m.nicht.forEach(function (e) { z[e.grund] = (z[e.grund] || 0) + 1; });
+      teil += ' Nicht prüfbar: ' + Object.keys(GS_PFLEGEMUSTER_GRUENDE).filter(function (g) { return z[g]; }).map(function (g) { return z[g] + '× ' + GS_PFLEGEMUSTER_GRUENDE[g]; }).join(', ') + '.';
+    }
+    return 'Muster (gerechnet aus dem Pflegeverlauf): ' + teil;
+  } catch (_) { return ''; }
+}
+window._gsPflegeMuster = _gsPflegeMuster;
+window._gsPflegeMusterZeile = _gsPflegeMusterZeile;
 function gsLinaZahlen(){
   try {
     var teile = [];
+    try { var _vz = _gsLinaProfilZeile(); if (_vz) teile.push(_vz); } catch (_) {}   // L1: die Vorlieben der Person (nur mit Einblick: gsLinaContext ruft gsLinaZahlen erst danach)
     var faellig = (typeof gsGetDueTasks === 'function') ? gsGetDueTasks().filter(function(x){ return x && x.plant && x.days <= 0; }) : [];
     if (faellig.length) {
       teile.push('Fällig: ' + faellig.slice(0, 5).map(function(x){
@@ -95165,6 +95615,7 @@ function gsLinaZahlen(){
         return (_gsScanKiText(x.plant.name) || '?') + ' ' + verb + (x.days < 0 ? ' (seit ' + (-x.days) + ' Tag' + (x.days === -1 ? '' : 'en') + ')' : ' (heute)') + (x.sensor ? ' [Sensor]' : '');
       }).join('; ') + (faellig.length > 5 ? '; +' + (faellig.length - 5) + ' weitere' : '') + '.');
     } else teile.push('Fällig: keine Aufgaben heute.');
+    try { var _mu = _gsPflegeMusterZeile(); if (_mu) teile.push(_mu); } catch (_) {}   // L2: das gerechnete Muster (nur mit Einblick — gsLinaContext ruft gsLinaZahlen erst danach)
     var ger = (typeof gsGeraete === 'function') ? gsGeraete() : [];
     if (!ger.length) teile.push('Geräte: keine — es liegen keine Messwerte vor.');
     else {
@@ -97589,6 +98040,7 @@ async function gsOpenLina(){
     return;
   }
   _gsNlOpen('<div style="padding:30px;text-align:center;color:var(--muted);">🌿 Lina kommt…</div>');
+  window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = '';   // L1: jedes Öffnen zeigt das Gespräch
   _gsLinaGespraechWechsel();   // LINA-9: das gezeigte Gespräch wird neu geladen
   window._gsLinaMsgs = []; window._gsLinaConvId = null;
   var _wer = _gsPerson();
@@ -97961,10 +98413,12 @@ function gsLinaRender(typing){
     body += '<div style="text-align:center;padding:2px 10px 8px;font-size:var(--fs-sm);color:var(--muted);line-height:1.5;">'
       + escHtml(_ean ? _gsSatz('Lina sieht deine Pflanzen, Gärten, Tagebuch-Einträge, das Wetter an deinem Ort, deine Scans und Funde — keine Fotos, keine Koordinaten.') : _gsSatz('Einblick aus — Lina bekommt nichts aus deinen Pflanzen, Gärten, Scans, Geräten oder deinem Ort; das bisherige Gespräch geht mit.'))
       + ' <button data-lina-einblick="' + (_ean ? '1' : '0') + '" onclick="gsLinaEinblickSchalten()" style="background:none;border:none;padding:6px 4px;color:var(--g-dark);font-weight:700;font-size:var(--fs-sm);font-family:inherit;text-decoration:underline;cursor:pointer;">'
-      + escHtml(_ean ? _gsSatz('Ausschalten') : _gsSatz('Einschalten')) + '</button></div>';
+      + escHtml(_ean ? _gsSatz('Ausschalten') : _gsSatz('Einschalten')) + '</button>'
+      + _gsLinaProfilKnopf('var(--fs-sm)') + '</div>';   // L1
   }
   // LINA-2: dahinter die Wartezeit (gsLinaSend zählt sie hoch) — dieselbe Zeile nach 2 und nach 90 s sagte nichts
   if (typing) body += '<div style="display:flex;justify-content:flex-start;margin:8px 0;"><div style="padding:10px 13px;border-radius:var(--r-lg);background:var(--surface2);color:var(--muted);font-size:var(--fs-md);">' + _t('lina_thinking','🌿 Lina denkt nach…') + ' <span id="gs-lina-denkt-zeit" style="font-variant-numeric:tabular-nums;"></span></div></div>';
+  if (window._gsLinaProfilOffen === true) body = _gsLinaProfilHtml();   // L1: „👤 Profil" — „Zurück zum Gespräch" zeigt den Verlauf wieder
   var html = '<div style="display:flex;flex-direction:column;height:72vh;max-width:520px;margin:0 auto;">'
     + '<div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);">'
       + '<div style="font-size:var(--fs-2xl);">🌿</div><div><div style="font-weight:900;color:var(--text);font-size:var(--fs-lg);">' + _t('lina_name','Lina') + '</div><div style="font-size:var(--fs-sm);color:var(--muted);">' + _t('lina_subtitle','Dein Garten-Coach · immer gratis') + '</div></div>'
@@ -97979,7 +98433,8 @@ function gsLinaRender(typing){
         return '<div data-lina-einblick-zeile="1" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 6px;padding:4px 12px;border-bottom:1px solid var(--border);font-size:var(--fs-xs);color:var(--muted);line-height:1.4;text-align:center;">'
           + escHtml(_an ? _gsSatz('Lina sieht deine Gartendaten — keine Fotos, keine Koordinaten.') : _gsSatz('Einblick aus — nichts aus deinen Gartendaten; das bisherige Gespräch geht mit.'))
           + '<button data-lina-einblick="' + (_an ? '1' : '0') + '" onclick="gsLinaEinblickSchalten()" style="background:none;border:none;padding:4px 6px;min-height:24px;color:var(--g-dark);font-weight:700;font-size:var(--fs-xs);font-family:inherit;text-decoration:underline;cursor:pointer;">'
-          + escHtml(_an ? _gsSatz('Ausschalten') : _gsSatz('Einschalten')) + '</button></div>';
+          + escHtml(_an ? _gsSatz('Ausschalten') : _gsSatz('Einschalten')) + '</button>'
+          + _gsLinaProfilKnopf('var(--fs-xs)') + '</div>';   // L1
       })() : '')
     + '<div id="gs-lina-scroll" style="flex:1;overflow-y:auto;padding:12px 16px;">' + body + '</div>'
     + '<div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);">'
@@ -97988,7 +98443,7 @@ function gsLinaRender(typing){
     + '</div></div>';
   _gsNlOpen(html);
   _gsLinaSpiegeln();   // LINA-4 (Rest): was hier steht, übersteht das Schliessen auch ohne Cloud
-  try { var sc=document.getElementById('gs-lina-scroll'); if(sc) sc.scrollTop = sc.scrollHeight; } catch(_){}
+  try { var sc=document.getElementById('gs-lina-scroll'); if(sc) sc.scrollTop = (window._gsLinaProfilOffen === true) ? 0 : sc.scrollHeight; } catch(_){}
   try {
     var _neu = document.getElementById('gs-lina-input');
     if (_neu && _entwurf) _neu.value = _entwurf;
@@ -97996,6 +98451,70 @@ function gsLinaRender(typing){
   } catch(_){}
 }
 window.gsLinaRender = gsLinaRender;
+
+// ══ L1 · das Feld „👤 Profil" im Lina-Fenster ══════════════════════════════════════════════════════════════════
+// Ansehen, ändern, löschen — an einer Stelle. Jeder Tipp schreibt sofort (_gsLinaProfilSchreiben); im onclick stehen nur
+// Zahlen (Feld und Wert als Index ins Vokabular, −1 = ohne Angabe). Ohne Einblick steht da, dass Lina das Profil gerade
+// nicht sieht. Was beim Abmelden geht: der Schlüssel (GS_USER_KEYS), das Fenster (_gsAbmeldenFenster) und die zwei
+// Merker hier (gsOnLogout) — es gibt keine Kopie im Arbeitsspeicher, jedes Zeichnen liest den Speicher.
+window._gsLinaProfilOffen = false;
+window._gsLinaProfilMeldung = '';
+function _gsLinaProfilKnopf(gr) {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  return ' <button type="button" data-lina-profil-knopf="1" onclick="gsLinaProfilOeffnen()" style="background:none;border:none;padding:4px 6px;min-height:24px;color:var(--g-dark);font-weight:700;font-size:' + gr + ';font-family:inherit;text-decoration:underline;cursor:pointer;">'
+    + escHtml(_t('lina_pf_knopf', '👤 Profil')) + '</button>';
+}
+function _gsLinaProfilHtml() {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  var p = _gsLinaProfil(), an = (typeof gsLinaEinblickAn === 'function') ? gsLinaEinblickAn() : true;
+  var chip = 'padding:7px 11px;border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;';
+  var h = '<div data-lina-profil="1" style="padding:4px 2px 10px;font-size:var(--fs-sm);line-height:1.5;color:var(--text);">'
+    + '<div style="font-weight:900;font-size:var(--fs-lg);">' + escHtml(_t('lina_pf_titel', '👤 Dein Profil für Lina')) + '</div>'
+    + '<div style="color:var(--muted);margin:4px 0 2px;">' + escHtml(_t('lina_pf_erkl', 'Lina passt ihre Tipps daran an, zum Beispiel wie ausführlich sie erklärt und was sie vorschlägt. Warnungen, Giftstufen und ob etwas essbar ist, ändern sich dadurch nie.')) + '</div>'
+    + '<div data-lina-profil-einblick="' + (an ? '1' : '0') + '" style="color:var(--muted);margin-bottom:6px;">' + escHtml(an ? _t('lina_pf_mit', 'Lina sieht dein Profil nur, solange der Einblick an ist.') : _t('lina_pf_ohne_einblick', 'Der Einblick ist aus — Lina sieht dein Profil gerade nicht.')) + '</div>';
+  GS_LINA_PROFIL_FELDER.forEach(function (f, fi) {
+    h += '<div style="margin-top:10px;"><div id="gs-lina-pf-' + fi + '" style="font-weight:800;margin-bottom:5px;">' + escHtml(_gsLinaProfilFeldLabel(f)) + '</div>'
+      + '<div role="radiogroup" aria-labelledby="gs-lina-pf-' + fi + '" style="display:flex;flex-wrap:wrap;gap:6px;">';
+    _gsNachschlag(GS_LINA_PROFIL_WERTE, f, []).concat([null]).forEach(function (v, vi) {
+      var ist = (p[f] === v), wi = (v === null) ? -1 : vi;
+      h += '<button type="button" role="radio" aria-checked="' + (ist ? 'true' : 'false') + '" data-lina-pf="' + fi + ':' + wi + '" onclick="gsLinaProfilSetzen(' + fi + ',' + wi + ')" style="' + chip
+        + (ist ? 'background:var(--fill-brand);color:#fff;border:1px solid var(--fill-brand);' : 'background:var(--surface2);color:var(--text);border:1px solid var(--border);') + '">'
+        + escHtml(v === null ? _t('lina_pf_ohne', 'Ohne Angabe') : _gsLinaProfilWertLabel(f, v)) + '</button>';
+    });
+    h += '</div></div>';
+  });
+  if (window._gsLinaProfilMeldung) h += '<div data-lina-profil-meldung="1" role="status" style="margin-top:10px;font-weight:700;">' + escHtml(window._gsLinaProfilMeldung) + '</div>';
+  var leer = !GS_LINA_PROFIL_FELDER.some(function (f) { return p[f]; });
+  h += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">'
+    + '<button type="button" data-lina-profil-zurueck="1" onclick="gsLinaProfilSchliessen()" style="' + chip + 'background:var(--fill-brand);color:#fff;border:none;">' + escHtml(_t('lina_pf_zurueck', 'Zurück zum Gespräch')) + '</button>'
+    + (leer ? '' : '<button type="button" data-lina-profil-loeschen="1" onclick="gsLinaProfilLoeschen()" style="' + chip + 'background:var(--surface2);color:var(--text);border:1px solid var(--border);">' + escHtml(_t('lina_pf_loeschen', 'Alles löschen')) + '</button>')
+    + '</div></div>';
+  return h;
+}
+function gsLinaProfilOeffnen() { window._gsLinaProfilOffen = true; window._gsLinaProfilMeldung = ''; gsLinaRender(!!window._gsLinaSending); }
+function gsLinaProfilSchliessen() { window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = ''; gsLinaRender(!!window._gsLinaSending); }
+function _gsLinaProfilSagen(r, ok) {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  window._gsLinaProfilMeldung = (r === true) ? ok
+    : (r === false ? _t('lina_pf_voll', 'Nicht gespeichert — der Speicher ist voll. Dein Profil bleibt, wie es war; bitte alte Fotos oder Scans löschen.')
+                   : _t('lina_k_abgemeldet', 'Nichts geändert — du bist nicht mehr angemeldet.'));
+  gsLinaRender(!!window._gsLinaSending);
+}
+function gsLinaProfilSetzen(fi, wi) {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  var f = GS_LINA_PROFIL_FELDER[Math.floor(Number(fi))];
+  if (!f) return;
+  var n = Math.floor(Number(wi)), werte = _gsNachschlag(GS_LINA_PROFIL_WERTE, f, []), w = (n >= 0) ? werte[n] : null;
+  if (n >= 0 && typeof w !== 'string') return;
+  var p = _gsLinaProfil(); p[f] = w;
+  _gsLinaProfilSagen(_gsLinaProfilSchreiben(p), _t('lina_pf_gespeichert', '✓ Gespeichert.'));
+}
+function gsLinaProfilLoeschen() {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  _gsLinaProfilSagen(_gsLinaProfilSchreiben(_gsLinaProfilLeer()), _t('lina_pf_geloescht', '✓ Gelöscht — Lina kennt keine Vorlieben mehr.'));
+}
+window.gsLinaProfilOeffnen = gsLinaProfilOeffnen; window.gsLinaProfilSchliessen = gsLinaProfilSchliessen;
+window.gsLinaProfilSetzen = gsLinaProfilSetzen; window.gsLinaProfilLoeschen = gsLinaProfilLoeschen;
 
 // LINA-9 (24.11.2026): eine Antwort gehört dem GESPRÄCH, in dem gefragt wurde — dieselbe Regel wie
 // Scanner 4 und der Pilz-Scanner (CLAUDE.md §3.6). Gemessen: wer während „Lina denkt nach…" auf
@@ -98585,7 +99104,7 @@ function gsLinaAddPlant(nm, a){
 //  · Fremdtext (Namen, Notiz, Schaedling) geht nur durch escHtml; in einem onclick stehen nur Zahlen.
 // Die Karte lebt nur im Arbeitsspeicher (der Spiegel und die Cloud tragen Rolle und Text) — wer Lina schliesst und
 // wieder oeffnet, sieht die Antwort ohne Karte. Knoepfe gehoeren zu dem Moment (wie „Erneut senden").
-var GS_LINA_KARTEN_TOOLS = ['propose_task_done', 'propose_diary_entry', 'propose_pest_note', 'propose_remove_planting', 'propose_move_planting'];
+var GS_LINA_KARTEN_TOOLS = ['propose_task_done', 'propose_diary_entry', 'propose_pest_note', 'propose_remove_planting', 'propose_move_planting', 'propose_preference'];
 // (ky) Brett 370c: die drei ÄLTEREN Schreib-Werkzeuge (Rückfrage über gsConfirmModal statt Karte). Die mit einer Pflanze klären
 // VOR der Rückfrage, welche gemeint ist — dieselbe Wahl wie die Karten (_gsLinaPflanzenWahl). propose_add_plant legt eine neue an.
 var GS_LINA_PFLANZEN_TOOLS = ['propose_reminder', 'propose_task', 'add_calendar_note'];
@@ -98972,6 +99491,28 @@ function _gsLinaKarteBauen(act, frage) {
         k.gleich = w.gleich || 0;
         return { karte: k };
       }
+      case 'propose_preference': {
+        // L1: nur Wörter aus dem Vokabular. Jedes Feld der Aktion muss eines der drei sein und einen bekannten Wert tragen —
+        // ein anderes Feld, ein fremder Wert oder eine Marke im Wert („bio [[GS_ACTION]]…") gibt keine Karte, nur den Satz,
+        // dass die Aktion nicht angekommen ist (sonst stünde Linas „ich merke mir das" ohne Folge da).
+        var pf = Object.keys(a), pv = {};
+        if (!pf.length) return kaputt;
+        for (var pi = 0; pi < pf.length; pi++) {
+          var pk = pf[pi], pw = (typeof a[pk] === 'string') ? a[pk].trim().toLowerCase() : '';
+          if (GS_LINA_PROFIL_FELDER.indexOf(pk) < 0 || _gsNachschlag(GS_LINA_PROFIL_WERTE, pk, []).indexOf(pw) < 0) return kaputt;
+          pv[pk] = pw;
+        }
+        var pJetzt = _gsLinaProfil(), pNeu = {};
+        GS_LINA_PROFIL_FELDER.forEach(function (f) { if (pv[f] && pv[f] !== pJetzt[f]) pNeu[f] = pv[f]; });
+        if (!Object.keys(pNeu).length) return { satz: _t('lina_pf_schon', 'Das steht schon so in deinem Profil für Lina.') };
+        k.titel = _t('lina_pf_karte_titel', '👤 Soll ich mir das für dich merken?');
+        k.text = GS_LINA_PROFIL_FELDER.filter(function (f) { return pNeu[f]; })
+          .map(function (f) { return _gsLinaProfilFeldLabel(f) + ': ' + _gsLinaProfilWertLabel(f, pNeu[f]); }).join(' · ');
+        k.unter = _t('lina_pf_karte_unter', 'Lina passt ihre Tipps daran an. Warnungen und Giftstufen ändern sich dadurch nie. Ändern oder löschen kannst du es unter „👤 Profil".');
+        k.profil = { neu: pNeu, vorher: JSON.stringify(pJetzt) };   // M2: was die Karte zeigt, muss beim Tipp noch gelten
+        k.optionen = [{ id: '', name: '', knopf: _t('lina_pf_merken', 'Merken'), zustand: 'offen' }];
+        return { karte: k };
+      }
       case 'propose_move_planting': {
         var zn = _gsLinaKartenText(a.toGarden, 60);
         if (!zn) return { satz: _t('lina_k_wohin', 'In welchen Garten soll die Pflanzung? Sag mir seinen Namen.') };
@@ -99014,6 +99555,7 @@ function _gsLinaKarteHtml(k, mi) {
       + ' style="max-width:82%;padding:10px 12px;background:var(--card);color:var(--text);border:' + (gefahr ? '1.5px solid var(--c-danger)' : '1px solid var(--border)') + ';border-radius:var(--r-md);font-size:var(--fs-sm);line-height:1.5;">'
       + '<div style="font-weight:800;font-size:var(--fs-md);' + (gefahr ? 'color:var(--c-danger-d);' : '') + '">' + escHtml(k.titel) + '</div>';
     if (k.text) h += '<div style="margin-top:4px;">' + escHtml(k.text) + '</div>';
+    if (k.unter) h += '<div data-lina-karte-unter="1" style="margin-top:4px;color:var(--muted);">' + escHtml(k.unter) + '</div>';   // L1
     if (k.zitat) h += '<div data-lina-karte-zitat="1" style="margin-top:6px;padding:6px 9px;border-left:3px solid var(--border);background:var(--surface2);white-space:pre-wrap;word-break:break-word;">' + escHtml(k.zitat) + '</div>';
     // (c) die Gegenprobe hat am Text der KI gewarnt — die Warnung steht ueber den Knoepfen (wie ueber Linas Antwort)
     if (k.warnung) h += '<div data-lina-karte-warnung="1" style="margin-top:6px;padding:6px 9px;border-left:3px solid var(--c-danger);font-weight:700;color:var(--c-danger-d);">' + escHtml(k.warnung) + '</div>';
@@ -99083,6 +99625,17 @@ function _gsLinaKarteAusfuehren(k, o) {
       if (r4 === true) return { ok: true, satz: _gsSatz('✓ „{1}" steht jetzt im Garten „{2}".', o.name, o.ziel.name) };
       if (r4 === false) return { ok: false, satz: _gsSatz('Nicht umgezogen — der Speicher ist voll. „{1}" bleibt im Garten „{2}".', o.name, o.garten) };
       return { ok: null, satz: _t('lina_k_zug_weg', 'Die Pflanzung oder der Garten ist nicht mehr da — nichts geändert.') };
+    }
+    case 'propose_preference': {
+      // L1 (wie M2): hat sich das Profil seit der Karte geändert (im Feld „👤 Profil", auf einem anderen Gerät), wird nichts
+      // geschrieben. Bis zum Schreiben steht kein `await` — Person und Gespräch hat gsLinaKarteTun eben geprüft.
+      if (!k.profil || JSON.stringify(_gsLinaProfil()) !== k.profil.vorher) return { ok: null, satz: _t('lina_pf_anders', 'Dein Profil für Lina hat sich inzwischen geändert — nichts geändert. Unter „👤 Profil" siehst du, was gilt.') };
+      var pz = _gsLinaProfil();
+      Object.keys(k.profil.neu).forEach(function (f) { pz[f] = k.profil.neu[f]; });
+      var r5 = _gsLinaProfilSchreiben(pz);
+      if (r5 === true) return { ok: true, satz: _t('lina_pf_gemerkt', '✓ Gemerkt. Ändern oder löschen kannst du es unter „👤 Profil".') };
+      if (r5 === false) return { ok: false, satz: _t('lina_pf_voll', 'Nicht gespeichert — der Speicher ist voll. Dein Profil bleibt, wie es war; bitte alte Fotos oder Scans löschen.') };
+      return { ok: null, satz: _t('lina_k_abgemeldet', 'Nichts geändert — du bist nicht mehr angemeldet.') };
     }
   }
   return { ok: null, satz: '' };
