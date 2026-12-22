@@ -7195,6 +7195,17 @@ const FAELLE = [
         const text = (oben) => '# Reihe\n\n**Stand:** alt. **Reihenfolge gestapelt:** v1.09 zuerst.\n\n' + oben + '**Gestern.** **Reihe jetzt:** Alt v1.11\n';
         const legt = (n, tag, oben, von) => { g(d, ['checkout', '-q', '-b', 'claude/' + n, von || 'main']); schreib(W, text(oben)); g(d, ['add', '-A']); amTag(tag, ['commit', '-q', '-m', n + '\n\nClaude-Session: https://claude.ai/code/session_' + n.toUpperCase() + '0001']); g(d, ['push', '-q', 'origin', 'claude/' + n]); g(d, ['checkout', '-q', 'main']); };
         g(d, ['push', '-q', 'origin', 'main']); zweig('fertig', () => schreib('sw.js', "const VERSION = 'gs-v1.01';\n")); g(d, ['fetch', '-q', 'origin']);
+        // Wo hoert die Reihe auf? Zuerst sein Satz vom 22.12.2026, 14:19 UTC — die erste Zeile, die er fuer dieses Werkzeug schrieb; gelesen
+        // wurde sie als „v33.125 ist (kia) versprochen". Darunter, was dabei NICHT verloren gehen darf: im Zweifel eine Nummer mehr, nie eine weniger.
+        for (const [was, zeile, soll] of [
+          ['Satz hinter der Reihe', 'Eibe v1.02 (#4, Fix bei Arten) → #5 → (kia) #6/#7. Nummern ab v1.03 vergebe ich erst beim „Einreihen"; was Sitzungen selbst tragen (#8 v1.04), gilt nicht. (1) **#9** (Knopf → Arten, v1.05). Fertig.', 'v1.02'],
+          ['Punkt im Fettdruck', 'Eibe v1.02 → **Lina v1.03.** Danach ab v1.04', 'v1.02 v1.03'],
+          ['Satzende vor dem letzten Pfeil', 'Eibe v1.02. Danach: Lina v1.03 → 5b v1.04. Mehr ab v1.05', 'v1.02 v1.03 v1.04'],
+          ['Satzende in einer Klammer', 'Eibe v1.02 → Lina (#4. Kopf steht) v1.03', 'v1.02 v1.03'],
+          ['Klammer, die nie zugeht', 'Eibe v1.02 → Lina (#4. Kopf steht v1.03', 'v1.02 v1.03'],
+          ['ohne Pfeil', 'Eibe ist gemergt. Lina bekommt v1.02', 'v1.02'],
+          ['Punkt ohne neuen Satz', 'Eibe v1.02 → #5 bzw. spaeter .03/.04', 'v1.02 v1.03 v1.04'],
+        ].concat(['Nummern', 'Über', '**Rest**', '#8', '„Frei"', '(1)'].map(x => ['neuer Satz mit ' + x, 'Eibe v1.02 → #5. ' + x + ' ab v1.03', 'v1.02']))) { const ist = A.reiheLesen('**Reihe jetzt:** ' + zeile + '\n', 'v1.00').map(x => x.wert).join(' '); if (ist !== soll) f.push(was + ': gelesen „' + ist + '" — erwartet „' + soll + '"'); }
         let m = marken(), r = werkzeug(d, ['naechste', '--nur-lokal']);
         if (m.reihe !== null || m.naechsteVersion !== 'v1.02' || /KOORDINATOR/.test(r.aus)) f.push('ohne Warteschlange: ' + JSON.stringify(m.reihe) + ', naechste ' + m.naechsteVersion + ' — erwartet null und v1.02');
         // Ein alter Koordinator (20 Tage) ist keiner; eine Kopie auf einem juengeren Branch schlaegt den nicht, der die Datei zuletzt fuehrte.

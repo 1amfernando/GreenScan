@@ -72,7 +72,8 @@ Version vom Koordinator:** führt ein frischer Branch `docs/WARTESCHLANGE.md`, n
 Adresse und überspringt, was dort in der obersten „**Reihe:**" schon versprochen ist, auch wenn noch
 kein Branch die Nummer trägt (C43; gemessen 22.12.2026: v33.121 bis v33.124 waren versprochen, zwei neue
 Sitzungen nahmen v33.121 und v33.122). Die Reihe ist Freitext: sie lässt eine Nummer höchstens aus, sie
-nennt nie eine frei, und mehr als 20 über `main` zählt nicht. `naechste` holt vorher selbst (wie `nehme`). Exit-Codes, auch mit `--json`: 1 bei einem fremden Bump-Halt (geht vor), 2
+nennt nie eine frei, und mehr als 20 über `main` zählt nicht. Sie endet am ersten Satzende hinter ihrem
+letzten Pfeil; was danach kommt („Nummern ab … erst beim Einreihen"), ist kein Versprechen. `naechste` holt vorher selbst (wie `nehme`). Exit-Codes, auch mit `--json`: 1 bei einem fremden Bump-Halt (geht vor), 2
 bei „Nicht rechenbar", sonst 0.
 
 `wer` sagt, **welche Sitzung gerade woran arbeitet**, und holt vorher selbst: je frischem Branch ihre Adresse, die Version, die

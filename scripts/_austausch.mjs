@@ -2043,13 +2043,22 @@ export function releaseTitel(texte, version) {
 // UEBERSPRINGEN (eine Luecke kostet nichts, eine doppelte Nummer eine CI-Stunde) und nennt nie eine frei. Es zaehlt nur, was ueber main
 // liegt, hoechstens SPRUNG_MAX darueber.
 export const REIHE_DATEI = 'docs/WARTESCHLANGE.md';
+// Die Reihe endet am ersten Satzende hinter ihrem letzten Pfeil, beides ausserhalb einer Klammer: „… → (kia). Nummern ab v33.125 vergebe ich
+// erst beim Einreihen" verspricht v33.125 niemandem (22.12.2026, 14:19 UTC). Ohne Pfeil oder in einer Klammer, die nie zugeht, gilt die ganze
+// Zeile: eine Nummer zu viel kostet eine Luecke, eine zu wenig vergibt sie doppelt.
+function reiheEnde(zeile) {
+  let tief = 0;
+  const flach = zeile.replace(/[^]/g, c => { const drin = tief > 0; if (c === '(') tief++; else if (c === ')' && drin) tief--; return drin || c === '(' ? '_' : c; });
+  const ab = flach.lastIndexOf('→') + 1, satz = ab ? flach.slice(ab).search(/\.[*]*\s+(?=[*#„_A-ZÄÖÜ])/) : -1;
+  return satz < 0 ? zeile : zeile.slice(0, ab + satz);
+}
 export function reiheLesen(text, basis) {
   const haupt = (/^v(\d+)\./.exec(String(basis || '')) || [])[1];
   if (!haupt) return [];
   for (const m of String(text || '').matchAll(/\*\*[^*\n]{0,60}\bReihe\b[^*\n]{0,60}:\*\*([^\n]*)/g)) {
     const da = [];
     // Bis zur naechsten fetten Ueberschrift („**Parallel offen:**"): dahinter steht etwas anderes. Fett INNERHALB der Reihe gehoert dazu.
-    for (const teil of m[1].split(/\*\*[^*\n]{1,80}:\*\*/)[0].split('→')) {
+    for (const teil of reiheEnde(m[1].split(/\*\*[^*\n]{1,80}:\*\*/)[0]).split('→')) {
       const zahl = /\bv(\d+\.\d+)\b|(?<![\w.])\.(\d{2,3})\b/g, name = teil.replace(zahl, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').replace(/^[\s/·,;:-]+|[\s/·,;:-]+$/g, '');
       for (const z of teil.matchAll(zahl)) da.push({ wert: 'v' + (z[1] || haupt + '.' + z[2]), text: name });
     }
