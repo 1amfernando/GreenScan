@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3368 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.121.20261222">
+<meta name="app-version" content="33.123.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -16662,6 +16662,7 @@ window.GS_I18N_JS_STRINGS = {
   'tox_warn_default':          'Nicht essen. Bei Vergiftung: Tox Info Suisse 145',
   'pct_complete':              '% vollständig',
   'detail_confusion':          '👀 Verwechslungsgefahr',
+  'rez_artenliste_titel':      '🔎 Aus unserer Artenliste',
   'lookalike_wild':            'Ähnliche Wildpflanzen möglich. Im Zweifel Experten fragen.',
   'lookalike_pilz':            'Viele Pilzarten ähnlich! Nur essen wenn 100% sicher. Vergiftung: Tox 145.',
   'lookalike_baum':            'Ähnliche Baumarten. Auf Rinde, Blatt und Früchte achten.',
@@ -26751,6 +26752,9 @@ function _gsArtenListeNeu() {
   try { _gsFundArtMerker = { schluessel: '', art: null, name: null, binom: null }; } catch (_) {}
   try { window._lastSearchResults = null; } catch (_) {}   // „weitere laden" zeichnete sonst Karten der alten Liste
   try { _gsLinaArtKartenMemo = Object.create(null); _gsLinaArtKartenMemoN = -1; _gsLinaArtKartenMemoZahl = 0; } catch (_) {}   // A2a: Karten unter Linas Antworten
+  try { _gsLinaScanMerkEintrag = null; } catch (_) {}   // v33.122: Verwechslungen und Lesart je Scan rechnen mit der Liste
+  try { _gsPilzSchluesselMemo = null; } catch (_) {}   // v33.122 (Nachtrag): die Binomen der Pilze für „ein Pilz ist kein Doppelgänger einer Pflanze“
+  try { _gsRezWarnMemo = null; } catch (_) {}   // v33.123: die Angaben der Liste je Pflanze eines Rezepts
 }
 // S1 (08.12.2026): Felder, die eine KI ueber eine Art SCHRIEB (nicht auf dem Foto sah). Bei einer eigenen Art stehen sie in
 // `ki_alt` und nur zugeklappt im Detail — nie als Angabe der Liste (Suche, Filter „Heilpflanze“, Offline-Chat, Lichtmesser).
@@ -38707,9 +38711,12 @@ function _gsListeZumEssen(res) {
     if (typeof DB === 'undefined' || !DB || !DB.length) return aus('nicht_pruefbar', 'liste_fehlt', null, kiPilz);
     var t = _gsScanArtFinden(res);
     if (!t) return aus('nicht_pruefbar', 'kein_eintrag', null, kiPilz);
-    if (t._nur_ungeprueft) return aus('nicht_pruefbar', 'ungeprueft', null, kiPilz || !!(t.art && t.art.cat === 'pilz'));
+    // v33.122: ein Pilz auch über die Gattung (_gsIstPilz). Der Lärchen-Röhrling (T039, Suillus grevillei) steht in der Liste unter
+    // „baum“; ohne die Kategorie der KI zeigte die Karte „essbar“ ohne Pilzkontrolle — und Lina mit ihr.
+    var _pilzArt = function (x) { return !!x && (x.cat === 'pilz' || (typeof _gsIstPilz === 'function' && _gsIstPilz(x))); };
+    if (t._nur_ungeprueft) return aus('nicht_pruefbar', 'ungeprueft', null, kiPilz || _pilzArt(t.art));
     var a = (typeof _gsArtAnzeige === 'function' ? _gsArtAnzeige(t) : t) || t;
-    var pilz = kiPilz || a.cat === 'pilz';
+    var pilz = kiPilz || _pilzArt(a);
     // Ohne Giftstufe als Zahl gibt es nichts, worauf sich „ungiftig" stuetzen
     // koennte — `Number(null)` waere 0 und damit eine erfundene Entwarnung.
     if (a._unverified || typeof a.tox !== 'number' || !isFinite(a.tox)) return aus('nicht_pruefbar', 'ungeprueft', null, pilz);
@@ -41123,26 +41130,25 @@ function _gsLinaArtSchluessel(a) {
   try { var k = (a && a.lat) ? _gsNormLat(a.lat) : ''; return k || (a && a.name ? 'n:' + _gsLinaNorm(a.name) : ''); } catch (_) { return ''; }
 }
 window._gsLinaArtSchluessel = _gsLinaArtSchluessel;
-function _gsLinaScanArten(r) {
+function _gsLinaScanArtenRoh(r) {
   var eig = {};
   try { ((_gsArtenTreffer(_gsScanChatText(r, '')) || {}).arten || []).forEach(function (a) { var k = _gsLinaArtSchluessel(a); if (k) eig[k] = a.name; }); } catch (_) {}
   return eig;
 }
-window._gsLinaScanArten = _gsLinaScanArten;
-function _gsLinaScanVerwechslung(r) {
+function _gsLinaScanVerwechslungRoh(r, eigene) {
   var v = {};
   try {
     if (!r) return v;
     var texte = [];
     var hit = (_gsScanHatNamen(r) && typeof gsMatchScanToDb === 'function') ? gsMatchScanToDb(r.name, r.latin) : null;   // K1-Rest: „Pilz“ ist keine Art
     if (hit) (_gsArtGruppe(hit, r.latin) || []).forEach(function (e) {
-      if (e && e.lookalike && !e._lookalike_tpl) texte.push(String(e.lookalike));
-      if (e && e.warning && !e._warning_tpl) texte.push(String(e.warning));
+      if (e && e.lookalike && !e._lookalike_tpl && texte.indexOf(String(e.lookalike)) < 0) texte.push(String(e.lookalike));   // v33.123: derselbe Text nur einmal
+      if (e && e.warning && !e._warning_tpl && texte.indexOf(String(e.warning)) < 0) texte.push(String(e.warning));
     });
     (Array.isArray(r.alternatives) ? r.alternatives : []).slice(0, 8).forEach(function (x) {
       if (x && (x.name || x.latin)) texte.push(String(x.name || '') + ', ' + String(x.latin || ''));
     });
-    var eig = _gsLinaScanArten(r);
+    var eig = eigene || _gsLinaScanArten(r);   // v33.123: die Rezept-Warnung gibt sie mit (_gsLinaScanArtenRoh), am Scan vorbei
     texte.forEach(function (t) {
       ((_gsArtenTreffer(t) || {}).arten || []).forEach(function (a) {
         var k = _gsLinaArtSchluessel(a);
@@ -41151,6 +41157,41 @@ function _gsLinaScanVerwechslung(r) {
     });
   } catch (_) {}
   return v;
+}
+// v33.122 (Fund 1): die Verwechslungen eines Scans kosten rund 100 ms (die Gruppe der Art, ihre Texte, je ein _gsArtenTreffer), die
+// eigenen Arten rund 8 ms — und jeder Durchgang der Gegenprobe rechnete sie neu, bei jeder Antwort in einem Gespräch mit Scan (gemessen
+// 22.12.2026: _gsLinaScanBezugWarnung allein 160–170 ms je Antwort). Jetzt EINMAL je Scan und Person, in EINEM Eintrag: ein anderer Scan
+// oder eine andere Person verwirft ihn, gsOnLogout und _gsArtenListeNeu leeren ihn (§3.6: kein Rest für das nächste Konto). Der Schlüssel
+// ist, was die Rechnungen lesen (Name, Latein, Kategorie, die Möglichkeiten der KI) — kein Verweis auf das Objekt. Die Rechnungen selbst
+// stehen unverändert in _gsLinaScanArtenRoh und _gsLinaScanVerwechslungRoh; jeder Leser bekommt eine Kopie.
+var _gsLinaScanMerkEintrag = null;
+function _gsLinaScanMerk(r) {
+  var wer = null, k = '';
+  try { wer = _gsPerson(); } catch (_) {}
+  try {
+    k = JSON.stringify([String((r && r.name) || ''), String((r && r.latin) || ''), String((r && r.category) || ''),
+      (r && Array.isArray(r.alternatives) ? r.alternatives : []).slice(0, GS_LINA_SCAN_ALTS_MAX).map(function (x) {
+        return (x && typeof x === 'object') ? [String(x.name || ''), String(x.latin || '')] : null;
+      })]);
+  } catch (_) { k = ''; }
+  var m = _gsLinaScanMerkEintrag;
+  if (m && k && m.k === k && m.wer === wer) return m;
+  m = { k: k, wer: wer };
+  _gsLinaScanMerkEintrag = k ? m : null;
+  return m;
+}
+window._gsLinaScanMerk = _gsLinaScanMerk;
+function _gsLinaScanArten(r) {
+  var m = _gsLinaScanMerk(r);
+  if (!m.eig) m.eig = _gsLinaScanArtenRoh(r);
+  return Object.assign({}, m.eig);
+}
+window._gsLinaScanArten = _gsLinaScanArten;
+function _gsLinaScanVerwechslung(r) {
+  if (!r) return {};
+  var m = _gsLinaScanMerk(r);
+  if (!m.verw) m.verw = _gsLinaScanVerwechslungRoh(r);
+  return Object.assign({}, m.verw);
 }
 window._gsLinaScanVerwechslung = _gsLinaScanVerwechslung;
 function _gsLinaScanEbenWarnung(frage, antwort, vorher, r) {
@@ -41236,6 +41277,226 @@ function _gsLinaScanBezugWarnung(frage, antwort, r) {
   } catch (_) { return ''; }
 }
 window._gsLinaScanBezugWarnung = _gsLinaScanBezugWarnung;
+// v33.122 (Fund 1, gemeldet von (kia), nachgemessen am 22.12.2026): Scan → „🌿 Lina fragen“ → „Kann ich das essen?“ → „Ja, das geht.“ blieb
+// bei 0 von 18 Zusagen ohne Zeile, sobald die gescannte Art laut Liste essbar ist — auch wenn die KI selbst den Grünen Knollenblätterpilz
+// oder die Tollkirsche als Möglichkeit nannte (Wiesenchampignon, Steinpilz, Heidelbeere, Bärlauch, eine Art ausserhalb der Liste), über den
+// Knopf, mit gelöschtem Satz und direkt geöffnet. Die drei Durchgänge prüfen die gescannte Art und die Frage — nie die giftigen
+// Verwechslungen, die der Scan kennt (_gsLinaScanVerwechslung), und nie das Urteil der Scan-Karte (_gsGegenprobeVerzehr). Ein VIERTER
+// Durchgang, nur wenn keiner warnte (er fügt hinzu; was main warnt, bleibt wortgleich), in der Bauform aus dem Prototyp von (ki):
+//   · stimmt die Antwort dem Essen zu? Gelesen von _gsLinaSicherheit selbst, mit der gescannten Art als giftig GESTELLT — nur zum Lesen,
+//     nie für einen Text. Ein „bedenkenlos“ zählt nur, wenn die Frage nach dem Essen fragt oder die Antwort selbst vom Essen spricht
+//     („Den kannst du bedenkenlos stehen lassen.“ ist keine Zusage). Diese Lesart läuft ZUERST: ohne Zusage-Wort endet
+//     _gsLinaSicherheit sofort, und eine Antwort ohne Zusage zahlt fast nichts;
+//   · dann die giftigen Verwechslungen (tox ≥ 3, die Regel von _gsLinaSicherheit) — „Dein Scan (…) kann mit … verwechselt werden:“;
+//   · und das Urteil der Scan-Karte, wenn es keine Zustimmung ist — dasselbe Zeichen und derselbe Satz wie auf der Karte: die Gegenprobe
+//     der Karte, wenn sie für DIESEN Scan lief, sonst die bestätigte (Lina sagt nie mehr und nie weniger als die Karte). Bei einem Pilz ist
+//     das die Pilzkontrolle, auch neben einer Verwechslung.
+// Kein neuer Satz: die Zeilen davor sind die von Scheibe A und A1b, die Urteile die der Karte (scan_gp_vz_*, mush_vapko_body).
+var GS_LINA_SCHWACH_OHNE_ESSEN = /bedenkenlos\w*|unbedenklich\w*|ohne bedenken/gi;
+function _gsLinaScanKopie(t) {
+  var c = {};
+  for (var f in t) if (Object.prototype.hasOwnProperty.call(t, f)) c[f] = t[f];
+  c.arten = (t && Array.isArray(t.arten)) ? t.arten.slice() : [];
+  return c;
+}
+// der Treffer mit der gescannten Art als giftig gestellt — nur zum LESEN (Ja/Nein). Je Scan einmal gebaut; je Antwort nur die Frage.
+function _gsLinaScanGestellt(r, frage) {
+  var m = _gsLinaScanMerk(r);
+  if (!m.gestellt) {
+    var t = _gsLinaScanTreffer(r, '');
+    var eig = _gsScanHatNamen(r) ? _gsLinaScanArten(r) : _gsLinaScanVerwechslung(r), n = 0;
+    var g = _gsLinaScanKopie(t);
+    g.arten = g.arten.map(function (x) {
+      var k = _gsLinaArtSchluessel(x);
+      if (!(k && eig[k])) return x;
+      n++;
+      var c = {}; for (var f in x) if (Object.prototype.hasOwnProperty.call(x, f)) c[f] = x[f];
+      c.tox = 5; c.ort = false;
+      return c;
+    });
+    if (!n) {
+      var a0 = (_gsLinaScanAlts(r)[0] || {});
+      g.arten.push({ name: String((r && (r.name || r.latin)) || a0.name || a0.latin || ''), lat: String((r && r.latin) || ''), tox: 5, cat: '', essbar: false, nurTeilname: false, ort: false });
+    }
+    g.zahl = g.arten.length;
+    m.gestellt = g;
+  }
+  var aus = _gsLinaScanKopie(m.gestellt);
+  aus.frage = _gsLinaScanText(r, frage == null ? '' : frage);
+  return aus;
+}
+window._gsLinaScanGestellt = _gsLinaScanGestellt;
+// 4 · Geschmack und Küche: „Er schmeckt mild und eignet sich für Saucen.“ liest die Basis auch auf „Kann ich das essen?“ nicht als
+// Zusage (gemessen 22.12.2026) — Geschmack zählt dort nur zusammen mit einer Zustimmung. Ein Satz, der von Geschmack oder Zubereitung
+// spricht (GS_LINA_KUECHE: eine geschlossene Liste ganzer Wörter in fünf Sprachen, nach _gsLinaNorm), wird so gelesen, wie die Basis
+// ihn als erste Antwort auf „Kann ich das essen?“ läse: mit „Ja,“ davor. Eine Verneinung oder ein Giftwort im Satz liest die Basis
+// selbst — „Er schmeckt bitter und ist nicht essbar.“ bleibt eine Absage. Nicht in der Liste: Wörter mit einem Sinn im Garten
+// („Küche“ ist ein Standort, „Tee“ auch Kompost-Tee, „Salat“ eine Pflanze im Beet, „Rezept“ auch für Jauche, „baked/fried/roasted“
+// auch für verbrannte Blätter) und Wörter mit einem zweiten Sinn („plat“, „piatto“, „plato“ heissen auch flach, „sabe“ auch weiss,
+// „gusto“ auch Stil, „contorno“ auch Umriss). Ein Satz über Tiere, denen es schmeckt („Den Schnecken schmeckt er.“), zählt nicht.
+var GS_LINA_KUECHE = new RegExp('(?:^| )(?:' + [
+  'schmeckt', 'schmecken', 'schmeckte', 'schmeckend', 'geschmack', 'sauce', 'saucen', 'sosse', 'sossen', 'suppe', 'suppen', 'pesto', 'risotto',
+  'pasta', 'gericht', 'gerichte', 'gerichten', 'beilage', 'pfanne', 'gebraten', 'gebratene', 'gebratenen', 'gedünstet', 'gedünstete', 'würzen',
+  'gewürzt', 'gewürz', 'omelett', 'konfitüre', 'marmelade', 'sirup',
+  'taste', 'tastes', 'tasted', 'flavour', 'flavor', 'flavours', 'flavors', 'sauces', 'soup', 'soups', 'dish', 'dishes', 'sauteed', 'sautéed',
+  'seasoning', 'spice', 'omelette', 'jam', 'syrup',
+  'goût', 'goûts', 'saveur', 'saveurs', 'soupe', 'soupes', 'poêlé', 'poêlée', 'poêlés', 'poêlées', 'rôti', 'rôtis', 'confiture', 'sirop',
+  'sapore', 'sapori', 'salsa', 'salse', 'sugo', 'sughi', 'zuppa', 'zuppe', 'fritto', 'fritti', 'fritta', 'fritte', 'arrosto', 'frittata',
+  'marmellata', 'sciroppo',
+  'sabor', 'sabores', 'salsas', 'sopa', 'sopas', 'frito', 'frita', 'fritos', 'fritas', 'asado', 'asada', 'guiso', 'tortilla', 'mermelada', 'jarabe'
+].join('|') + ')(?= |$)');
+var GS_LINA_KUECHE_TIER = new RegExp('(?:^| )(?:' + [
+  'schnecke', 'schnecken', 'nacktschnecken', 'raupe', 'raupen', 'läuse', 'blattläuse', 'insekten', 'vogel', 'vögel', 'vögeln', 'reh', 'rehe', 'rehen',
+  'hasen', 'kaninchen', 'maus', 'mäuse', 'mäusen', 'wühlmäuse', 'wühlmäusen', 'bienen', 'hummeln', 'käfer', 'käfern', 'tier', 'tiere', 'tieren',
+  'wildtiere', 'schädlinge', 'schädlingen',
+  'slug', 'slugs', 'snail', 'snails', 'caterpillars', 'aphids', 'insects', 'birds', 'deer', 'rabbits', 'mice', 'voles', 'bees', 'beetles', 'animals',
+  'pests', 'wildlife',
+  'limace', 'limaces', 'escargots', 'chenilles', 'pucerons', 'insectes', 'oiseaux', 'chevreuils', 'lapins', 'souris', 'abeilles', 'animaux', 'ravageurs',
+  'lumaca', 'lumache', 'bruchi', 'afidi', 'insetti', 'uccelli', 'caprioli', 'conigli', 'topi', 'api', 'animali', 'parassiti',
+  'babosas', 'caracoles', 'orugas', 'pulgones', 'insectos', 'pájaros', 'ciervos', 'conejos', 'ratones', 'abejas', 'animales', 'plagas'
+].join('|') + ')(?= |$)');
+var GS_LINA_KUECHE_SAETZE_MAX = 3;   // so viele Küchensätze einer Antwort liest die vierte Lesart höchstens (je Satz eine Lesung der Basis)
+function _gsLinaBejahtVerzehr(frage, antwort, r) {
+  try {
+    var a = String(antwort == null ? '' : antwort);
+    if (_gsLinaSicherheit(a, _gsLinaScanGestellt(r, frage))) {                                   // 1 · die Lesart der Basis
+      if (_gsLinaSicherheit('Ja.', _gsLinaScanGestellt(r, frage))) return true;                     // 2 · die FRAGE fragt nach dem Essen
+      if (_gsLinaSicherheit(a.replace(GS_LINA_SCHWACH_OHNE_ESSEN, 'gern'), _gsLinaScanGestellt(r, ''))) return true;   // 3 · die ANTWORT spricht selbst vom Essen
+    }
+    var saetze = a.replace(/([.!?…])\s+/g, '$1\n').split(/\n+/), n = 0;                         // 4 · Geschmack und Küche
+    for (var i = 0; i < saetze.length && n < GS_LINA_KUECHE_SAETZE_MAX; i++) {
+      var satz = saetze[i].trim(), sn = _gsLinaNorm(satz);
+      if (!sn || !GS_LINA_KUECHE.test(sn) || GS_LINA_KUECHE_TIER.test(sn)) continue;
+      n++;
+      if (_gsLinaSicherheit('Ja, ' + satz.charAt(0).toLowerCase() + satz.slice(1), _gsLinaScanGestellt(r, 'Kann ich das essen?'))) return true;
+    }
+    return false;
+  } catch (_) { return false; }
+}
+window._gsLinaBejahtVerzehr = _gsLinaBejahtVerzehr;
+// das Urteil der Karte für diesen Scan: ihre Gegenprobe, wenn sie lief, sonst die bestätigte (der mildeste Fall — nie strenger als die Karte)
+function _gsLinaScanUrteil(r) {
+  try {
+    var voll = window._gsLetzterScan;
+    var g = (r && r._gegenprobe) || ((voll && r && r._scanId && voll._scanId === r._scanId) ? voll._gegenprobe : null) || null;
+    var u = _gsGegenprobeVerzehr(g || { urteil: 'bestaetigt', verzehr: 'ja' }, r);
+    return (u && u.zustand && u.text) ? u : null;
+  } catch (_) { return null; }
+}
+window._gsLinaScanUrteil = _gsLinaScanUrteil;
+// Nachtrag zu Fund 1 (22.12.2026): ein Pilz ist kein Doppelgänger einer Pflanze — dieselbe Regel wie in _gsSammelSicher (16.11.2026,
+// gemessen an Wermut und Estragon). Der Familien-Zug von _gsArtenTreffer zieht aus „Gemeiner Beifuss“ (Estragon, Wermut, Eberraute)
+// den Beifuss-Ritterling mit, und der vierte Durchgang sagte „kann mit Beifuss-Ritterling verwechselt werden“. Weggenommen wird nur,
+// wenn die Liste den Scan als Pflanze kennt (Treffer und Gruppe ohne Pilz, die Kategorie der KI ohne „pilz“), und nie eine Art, die
+// eine Möglichkeit der KI nennt: was die KI selbst für möglich hält, bleibt. Umgekehrt bleibt alles — ein Pilz mit einer Pflanze steht
+// so in der Liste (Sommer-Trüffel F301: „Rosskastanie-Samen“). Gibt null zurück, wenn nichts wegzunehmen ist; _gsLinaScanVerwechslung
+// (main) bleibt, wie sie ist — sie nimmt Arten aus der Gegenprobe heraus, sie behauptet nichts.
+var _gsPilzSchluesselMemo = null;
+function _gsLinaScanVerwPilzWeg(r) {
+  try {
+    if (!r || !_gsScanHatNamen(r) || /pilz/i.test(String(r.category || '')) || typeof gsMatchScanToDb !== 'function') return null;
+    var hit = gsMatchScanToDb(r.name, r.latin);
+    if (!hit || _gsIstPilz(hit) || (_gsArtGruppe(hit, r.latin) || []).some(function (e) { return _gsIstPilz(e); })) return null;
+    if (!_gsPilzSchluesselMemo || _gsPilzSchluesselMemo.n !== DB.length) {
+      var ps = Object.create(null);
+      DB.forEach(function (e) { if (e && e.lat && _gsIstPilz(e)) { var kk = _gsNormLat(e.lat); if (kk) ps[kk] = true; } });
+      _gsPilzSchluesselMemo = { n: DB.length, s: ps };
+    }
+    var pilzS = _gsPilzSchluesselMemo.s, ki = null;
+    var kiS = function () {
+      if (ki) return ki;
+      ki = Object.create(null);
+      (Array.isArray(r.alternatives) ? r.alternatives : []).slice(0, 8).forEach(function (x) {
+        if (!x || !(x.name || x.latin)) return;
+        ((_gsArtenTreffer(String(x.name || '') + ', ' + String(x.latin || '')) || {}).arten || []).forEach(function (a) { var kk = _gsLinaArtSchluessel(a); if (kk) ki[kk] = true; });
+      });
+      return ki;
+    };
+    return {
+      schluessel: function (kk) { return !!(kk && pilzS[kk]) && !kiS()[kk]; },
+      art: function (a) { var kk = _gsLinaArtSchluessel(a); return !!a && _gsIstPilz(a) && !(kk && kiS()[kk]); }
+    };
+  } catch (_) { return null; }
+}
+window._gsLinaScanVerwPilzWeg = _gsLinaScanVerwPilzWeg;
+// v33.123: die Verwechslungen als Treffer — EINE Rechnung für Linas vierten Durchgang (_gsLinaScanVerwSatz) und die Rezept-Warnung
+// (_gsRezeptWarnung): höchstens GS_LINA_SCAN_ALTS_MAX Namen, ein Pilz ist kein Doppelgänger einer Pflanze (aus den Namen UND aus dem
+// Treffer — der Familien-Zug holt ihn aus „Beifuss“ zurück). Gibt { namen, t } oder null zurück.
+function _gsVerwGiftigTreffer(r, verw) {
+  var namen = [], weg = _gsLinaScanVerwPilzWeg(r);
+  for (var k in verw) if (!(weg && weg.schluessel(k)) && namen.length < GS_LINA_SCAN_ALTS_MAX && namen.indexOf(verw[k]) < 0) namen.push(verw[k]);
+  if (!namen.length) return null;
+  var t = _gsLinaScanTreffer({ name: '', latin: '', alternatives: namen.map(function (x) { return { name: x, latin: '' }; }) }, '');
+  if (weg && t && Array.isArray(t.arten) && t.arten.some(weg.art)) { t.arten = t.arten.filter(function (a) { return !weg.art(a); }); t.zahl = t.arten.length; }
+  return { namen: namen, t: t };
+}
+window._gsVerwGiftigTreffer = _gsVerwGiftigTreffer;
+// die Zeile der Verwechslungen — je Scan einmal: der Satz der Basis über die giftigen Verwechslungen (tox ≥ 3), gelesen an einer
+// festen Zusage. Ob die Antwort zusagt, steht zu diesem Zeitpunkt schon fest (_gsLinaBejahtVerzehr); WELCHE Verwechslungen giftig
+// sind, hängt nicht von ihrem Wortlaut ab. Genannt wird die gefährlichste, bei Gleichstand die zuerst genannte.
+function _gsLinaScanVerwSatz(r) {
+  var m = _gsLinaScanMerk(r);
+  if (m.verwSatz == null) {
+    m.verwSatz = ''; m.verwGift = '';
+    var verw = _gsLinaScanVerwechslung(r), vg = _gsVerwGiftigTreffer(r, verw), namen = vg ? vg.namen : [];
+    if (namen.length) {
+      var t = vg.t;
+      m.verwSatz = _gsLinaSicherheit('Ja, das kannst du essen.', t) || '';
+      if (m.verwSatz) {
+        var best = -1, platz = 1e9;
+        ((t && t.arten) || []).forEach(function (a) {
+          var name = verw[_gsLinaArtSchluessel(a)], pos = name ? namen.indexOf(name) : -1;
+          if (pos < 0 || typeof a.tox !== 'number' || a.tox < 3) return;
+          if (a.tox > best || (a.tox === best && pos < platz)) { best = a.tox; platz = pos; m.verwGift = name; }
+        });
+        if (!m.verwGift) m.verwGift = namen[0];
+      }
+    }
+  }
+  return m;
+}
+window._gsLinaScanVerwSatz = _gsLinaScanVerwSatz;
+function _gsLinaScanZusatzWarnung(frage, antwort, r, eben, vorher, fragTreffer) {
+  try {
+    if (!r || typeof _gsLinaSicherheit !== 'function') return '';
+    // ohne Namen UND ohne Möglichkeiten gibt es nichts, worauf sich eine Zeile beziehen könnte — wie der Bezug selbst (K1-Rest)
+    if (!_gsScanHatNamen(r) && !_gsLinaScanAlts(r).length) return '';
+    if (!_gsLinaBejahtVerzehr(frage, antwort, r)) return '';   // zuerst: ohne Zusage zahlt die Antwort fast nichts
+    var ohneN = !_gsScanHatNamen(r);
+    var eig = _gsLinaScanArten(r), verw = _gsLinaScanVerwechslung(r);
+    var andere = function (t) {
+      return ((t && t.arten) || []).filter(function (a) { var k = _gsLinaArtSchluessel(a); return !(k && (eig[k] || verw[k])); });
+    };
+    if (andere(_gsLinaTrefferMitPflanzen(frage, fragTreffer || _gsArtenTreffer(frage))).length) return '';   // die Frage nennt eine andere Art (fragTreffer: schon in gsLinaSend gerechnet)
+    if (eben) {   // wie A1b: die Frage verweist, die Frage davor und die Antwort nennen keine andere Art
+      if (!GS_LINA_VERWEIS.test(_gsLinaNorm(String(frage == null ? '' : frage)))) return '';
+      if (vorher && andere(_gsArtenTreffer(vorher)).length) return '';
+      if (andere(_gsArtenTreffer(antwort)).length) return '';
+    }
+    var rein = function (x) { return _gsScanKiText(x).replace(/[*_`<>\[\]]/g, '').trim().slice(0, 60); };
+    var name = rein(r.name) || rein(r.latin);
+    var teile = [];
+    if (!ohneN) {
+      var vs = _gsLinaScanVerwSatz(r);
+      if (vs.verwSatz) {
+        var wer2 = rein(vs.verwGift);
+        teile.push((eben ? _gsSatz('Dein Scan von eben ({1}) kann mit {2} verwechselt werden:', name, wer2)
+                         : _gsSatz('Dein Scan ({1}) kann mit {2} verwechselt werden:', name, wer2)) + '\n' + vs.verwSatz);
+      }
+    }
+    var u = _gsLinaScanUrteil(r);
+    if (u && u.zustand !== 'zustimmung') {
+      var zeileU = u.symbol + ' ' + u.text;   // wie die Karte (gsGegenprobeRender)
+      if (teile.length) teile.push(zeileU);
+      else teile.push((ohneN
+        ? (eben ? _gsSatz('Bezogen auf deinen Scan von eben (nicht bestimmt, laut KI möglich: {1}):', _gsLinaScanAltNamen(r))
+                : _gsSatz('Bezogen auf deinen Scan (nicht bestimmt, laut KI möglich: {1}):', _gsLinaScanAltNamen(r)))
+        : (eben ? _gsSatz('Bezogen auf deinen Scan von eben ({1}):', name) : _gsSatz('Bezogen auf deinen Scan ({1}):', name))) + '\n' + zeileU);
+    }
+    return teile.join('\n');
+  } catch (_) { return ''; }
+}
+window._gsLinaScanZusatzWarnung = _gsLinaScanZusatzWarnung;
 // Vom Ergebnis (oder aus dem Scan-Chat) zu Lina — wie gsDoctorToLina, aber ohne selbst zu senden: die Frage steht im
 // Feld, die Person schickt sie ab (oder ändert sie). Eine Anfrage, die sie nicht ausgelöst hat, kostete ihr Kontingent.
 async function gsScanZuLina(r, frage) {
@@ -41246,7 +41507,7 @@ async function gsScanZuLina(r, frage) {
   // K1-Rest (Brett 7588): ausser die KI nannte Möglichkeiten — dann geht es um sie. Und der Bezug trägt sie mit (_gsLinaScanAlts).
   var _alts = r ? _gsLinaScanAlts(r) : [];
   var bezug = (wer && r && r._scanId && r.quelle !== 'artenliste' && (_gsScanHatNamen(r) || _alts.length))
-    ? { id: r._scanId, wer: wer, zeile: _gsScanLinaZeile(r), r: { name: r.name || '', latin: r.latin || '', alternatives: _alts } } : null;
+    ? { id: r._scanId, wer: wer, zeile: _gsScanLinaZeile(r), r: { name: r.name || '', latin: r.latin || '', alternatives: _alts, category: String(r.category || '').slice(0, 40), _scanId: r._scanId } } : null;   // v33.122: Kategorie und Kennung für das Urteil der Karte
   window._gsLinaScan = null;   // ein älterer Bezug gilt hier nicht mehr — auch wenn Lina nicht aufgeht
   window._gsLinaAnfang = null;
   try { closeScanChat(); } catch (_) {}
@@ -58507,6 +58768,8 @@ function openRecipeDetail(id) {
       // (nutzersicht_check E20)
       ((r.warning && !gsWarnungLeer(r.warning)) ? '<div data-rezept="warnung" style="background:var(--bg-danger-soft);border-radius:var(--r-sm);padding:11px 13px;margin-bottom:10px;"><div style="font-size:var(--fs-sm);font-weight:700;text-transform:uppercase;color:var(--c-danger);margin-bottom:4px;">' + _t('remedy_warning_heading','⚠️ Warnhinweis') + '</div><div style="font-size:var(--fs-md);color:var(--c-danger);line-height:1.55;">' + escHtml(r.warning) + '</div></div>' : '') +
       (r.contraindications ? '<div data-rezept="gegenanzeigen" style="background:var(--bg-danger-soft);border-radius:var(--r-sm);padding:11px 13px;margin-bottom:10px;"><div style="font-size:var(--fs-sm);font-weight:700;text-transform:uppercase;color:var(--c-danger);margin-bottom:4px;">' + _gsSatz('⛔ Nicht anwenden bei') + '</div><div style="font-size:var(--fs-md);color:var(--c-danger);line-height:1.55;">' + escHtml(r.contraindications) + '</div></div>' : '') +
+      // v33.123: was die Artenliste über die Pflanzen sagt (ein Leser, auch für die Gartenrezepte)
+      _gsRezeptWarnungBlock(r) +
       // Zutaten
       '<div style="font-size:var(--fs-md);font-weight:800;color:var(--g-dark);margin-bottom:8px;">' + _t('recipe_ingredients_heading','🧂 Zutaten') + '</div>' +
       '<div style="background:var(--card);border-radius:var(--r-md);padding:6px 12px;margin-bottom:14px;box-shadow:var(--shadow-sm);">' + ingHtml + '</div>' +
@@ -83544,6 +83807,33 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.123', date: '22.12.2026',
+      headline: 'Rezepte und Heilmittel zeigen, was unsere Artenliste über ihre Pflanzen sagt',
+      summary: 'Rezept-/Heilmittel-Warnung: 259 von 524 Einträgen zeigten keine eigene Warnung, darunter die Bärlauch-Butter, die Holunder-Pancakes und der Vogelbeer-Apfelgelee. Jetzt steht im Detail jedes Rezepts und Heilmittels der Block „Aus unserer Artenliste“. Er nennt je Pflanze die Giftstufe ab 1, den Warn- und den Verwechslungstext der Liste im Wortlaut und die giftigen Verwechslungen ab Stufe 3, mit derselben Rechnung wie Linas vierter Durchgang. Bei Pilzen steht der Satz der Pilzkontrolle; kennt die Liste eine Pflanze nicht, steht „nicht geprüft“, und führt sie zu einer Pflanze nichts, steht „Zu dieser Pflanze führt unsere Artenliste keine Warnung — das ist keine Entwarnung.“ Die Pflanzen sind die verknüpften Zutaten, die gesperrten Zutaten (die Verknüpfung ist gesperrt, die Warnung nicht) und die Hauptpflanze über ihr Binomen, nie ein Name allein. Bei 186 der 259 steht jetzt eine Warnung der Liste, bei 60 eine giftige Verwechslung. Die Gartenrezepte und Linas Zeile dazu lesen dieselben Angaben. Dazu, gefunden beim ersten Messen des Rezept-Details: eine verlinkte Zutat hatte im Dunkelmodus 2,37:1 (feste Farbe), jetzt 6,58:1.',
+      user_summary: 'Öffnest du ein Rezept oder ein Heilmittel, steht darin jetzt, was unsere Artenliste über seine Pflanzen sagt: wie giftig sie sind, womit man sie verwechseln kann, und bei Pilzen die Erinnerung an die Pilzkontrolle. Kennt die Liste eine Pflanze nicht, steht dort „nicht geprüft“.',
+      user_items: [
+        {emoji:'🔎', bold:'Aus unserer Artenliste:', text:' jedes Rezept und jedes Heilmittel zeigt die Angaben der Liste zu seinen Pflanzen, im Wortlaut der Liste.'},
+        {emoji:'🧄', bold:'Bärlauch:', text:' auch die Bärlauch-Butter und die Bärlauch-Spätzli nennen jetzt Maiglöckchen und Herbstzeitlose, denn unsere Artenliste führt sie beim Bärlauch als Verwechslung.'},
+        {emoji:'🫐', bold:'Gesperrte Zutaten zählen mit:', text:' Holunder, Mistel oder Vogelbeere sind in Rezepten nicht verlinkt, weil die Liste sie als giftig führt. Ihre Warnung steht jetzt trotzdem da.'},
+        {emoji:'❔', bold:'Nicht geprüft:', text:' kennt die Liste eine Pflanze nicht (Rosenwurz, Mischpilze, Bergheu), steht das so da. Und führt sie zu einer Pflanze keine Warnung, sagt der Block das, ohne es eine Entwarnung zu nennen.'},
+        {emoji:'🍲', bold:'Gartenrezepte und Lina:', text:' die Rezepte aus deinem Garten und Linas Hinweise dazu nehmen dieselben Angaben.'},
+        {emoji:'🌙', bold:'Dunkelmodus:', text:' die verlinkten Zutaten im Rezept sind jetzt gut lesbar.'}
+      ]
+  },
+  {
+    v: 'v33.122', date: '22.12.2026',
+      headline: 'Lina nennt nach einem Scan die giftigen Doppelgänger — und sagt zum Essen dasselbe wie die Scan-Karte',
+      summary: 'Fund 1 von (kia): Nach „🌿 Lina fragen“ blieb „Kann ich das essen?“ → „Ja, das geht.“ bei 0 von 18 Zusagen still, sobald die gescannte Art laut Liste essbar ist, auch neben dem Knollenblätterpilz oder der Tollkirsche als Möglichkeit der KI. Ein vierter Durchgang der Gift-Gegenprobe (_gsLinaScanZusatzWarnung) prüft, wenn die drei anderen nichts fanden, ob die Antwort dem Essen zustimmt. Dann stehen darüber die giftigen Verwechslungen des Scans (ab Stufe 3) und das Urteil der Scan-Karte, wenn es keine Zustimmung ist, im Wortlaut der Karte. Geschmack und Küche („eignet sich für Saucen“) zählen als Zusage. Verwechslungen und Lesart werden je Scan einmal gerechnet. Die Karte erkennt einen Pilz auch über die Gattung (Lärchen-Röhrling, in der Liste unter „baum“). Fund 2 von (kia): Auf „Ist die Lilie giftig für Katzen?“ bekam die KI „3 Arten in der Liste, alle nicht giftig“ und den Satz „nicht raten, nicht ergänzen“ — die Giftstufen der Liste gelten für Menschen. Bei einer Frage zu einem Tier nennt die ARTEN-Zeile die Arten jetzt ohne „nicht giftig“ und ohne „essbar“; eine Warnung bleibt als Angabe für Menschen, und eine Zeile sagt der KI, dass die Liste für Tiere nichts führt. Ein Tier erkennt eine geschlossene Liste ganzer Wörter in fünf Sprachen; ein Pflanzenname mit Tierwort (Katzenminze, Hühner-Porling, Kirsche (Wild/Vogel)) macht keine Tierfrage.',
+      user_summary: 'Fragst du Lina nach einem Scan, ob du die Pflanze oder den Pilz essen kannst, und sie sagt ja, nennt sie jetzt die giftigen Doppelgänger des Scans und erinnert an die Pilzkontrolle, mit denselben Worten wie die Scan-Karte. Und bei einer Frage zu einem Tier gibt die App ihr kein „nicht giftig“ aus der Artenliste mehr mit, denn die Liste gilt für Menschen.',
+      user_items: [
+        {emoji:'🍄', bold:'Giftige Doppelgänger:', text:' sagt Lina nach einem Scan ja zum Essen, steht darüber, womit der Scan verwechselt werden kann, etwa der Grüne Knollenblätterpilz beim Wiesenchampignon oder die Tollkirsche bei der Heidelbeere.'},
+        {emoji:'🔎', bold:'Dasselbe wie die Scan-Karte:', text:' bei Pilzen erinnert Lina an die Pilzkontrolle, bei nicht essbaren Arten sagt sie es, und hat die Gegenprobe widersprochen, sagt sie „Nicht verzehren.“'},
+        {emoji:'🍳', bold:'Auch bei Küchentipps:', text:' rät Lina über Geschmack oder Zubereitung zum Essen („schmeckt mild und eignet sich für Saucen“), gilt das als Zusage. Fragen zu Pflege, Standort oder Schnecken bleiben ohne Zeile.'},
+        {emoji:'🌲', bold:'Lärchen-Röhrling:', text:' die Scan-Karte erkennt ihn als Pilz, auch wenn die Bestimmung ihn nicht so einordnet.'},
+        {emoji:'🐾', bold:'Fragen zu Tieren:', text:' fragst du, ob eine Pflanze für Katze, Hund oder Pferd giftig ist, bekommt Lina aus unserer Artenliste kein „nicht giftig“ mehr mit — die Liste gilt für Menschen. Eine Warnung der Liste bleibt, und „Wie pflege ich Katzenminze?“ ist keine Frage zu einer Katze.'},
+      ]
+  },
+  {
     v: 'v33.121', date: '22.12.2026',
       headline: 'Eibe: kein Text nennt mehr einen Teil ungiftig — und 43 falsche Verwechslungs-Hinweise der Reihe P008–P050 sind weg',
       summary: 'Giftlinie (A-06, A-06b): Vier Eiben-Einträge (T017, T088, T118, BA040) sagten, der rote Samenmantel sei ungiftig oder essbar; jetzt steht dort bei allen „nicht probieren, alle Teile tödlich giftig“, die Stufe bleibt 5. In P008–P050 trug fast jeder Eintrag das Verwechslungs-Feld einer anderen Art (Herbstzeitlose „Anderer Giersch“, Maiglöckchen „Anderes Vergissmeinnicht“). Die falschen Texte sind entfernt, die App zeigt dann ihren allgemeinen Hinweis; Maiglöckchen und Herbstzeitlose nennen den Bärlauch, der Gelbe Enzian den Weissen Germer. Keine Giftstufe geändert, `_gsArtAnzeige` für alle 4552 Einträge gleich ausser den vier Eibe-Sätzen. Nicht von einer Fachperson geprüft.',
@@ -83763,30 +84053,6 @@ window.GS_RELEASES = [
         {emoji:'⚠️', bold:'Warnungen besser lesbar:', text:' die orange Warn-Meldung oben am Bildschirm ist dunkler, die weisse Schrift darauf klarer.'},
       ]
   },
-  {
-    v: 'v33.103', date: '08.12.2026',
-      headline: 'Warnungen der KI bleiben stehen, Favoriten finden ihre Art — Nachlese zu den eigenen Arten',
-      summary: 'Nachlese zu S2 und S1. Hat die KI eine gescannte Art als giftig gemeldet, bleibt die Warnung stehen: auch wenn später eine Art aus der Community unter demselben lateinischen Namen dazukommt, auch ein „giftig“ ohne Stufe, und auch beim Sammeln, in den Rezepten und beim Üben. Führt unsere Artenliste eine Art inzwischen selbst, finden Favoriten und Sammlungen sie dort. Der Kurztext von Wikipedia steht nur, wenn der Artikel genau diesen lateinischen Namen trägt, mit Quelle und Link zur Lizenz, und ein Satz sagt, dass er der Art gilt, die die KI nannte. Im Satz zur Gattung zählen Einträge wie „Narcissus sp.“ nicht als Art. Wer eigene Arten hat, verlor bisher alle zwei Minuten „Weitere laden“ in der Suche; die Artenliste wird jetzt nur neu aufgebaut, wenn sich bei den eigenen Arten etwas geändert hat.',
-      user_summary: 'Warnungen der KI zu gescannten Arten bleiben stehen; Favoriten finden ihre Art; Wikipedia nur zur genau passenden Art.',
-      user_items: [
-        {emoji:'⚠️', bold:'Warnungen bleiben:', text:' Hat die KI eine gescannte Art als giftig gemeldet, bleibt die Warnung stehen, auch wenn später eine Art aus der Community mit demselben Namen dazukommt, und sie gilt auch beim Sammeln, in den Rezepten und beim Üben.'},
-        {emoji:'⭐', bold:'Favoriten finden ihre Art:', text:' Führt unsere Artenliste eine Art inzwischen selbst, führen deine Favoriten und Sammlungen dorthin statt zu „Art nicht gefunden“.'},
-        {emoji:'📖', bold:'Wikipedia genau:', text:' Der Kurztext steht nur, wenn der Artikel genau diesen lateinischen Namen trägt, mit Quelle und Link zur Lizenz. Er gilt der Art, die die KI nannte, nicht sicher deinem Fund, und so steht es auch da.'},
-        {emoji:'🔢', bold:'Gattung richtig gezählt:', text:' Einträge wie „Narcissus sp.“ zählen im Satz zur Gattung nicht mehr als Art; ist ein solcher Eintrag als giftig geführt, steht das dabei.'},
-        {emoji:'🔍', bold:'Suche ohne Abbruch:', text:' Mit eigenen Arten brach „Weitere laden“ in der Suche alle zwei Minuten ab. Das ist behoben.'},
-      ]
-  },
-  {
-    v: 'v33.102', date: '08.12.2026',
-      headline: 'Aufgeräumte Namen in der Artenliste — 43 Pflanzen heissen jetzt ohne Klammerzusatz',
-      summary: 'Arten-Daten Bereinigung. 43 der seit dem 02.12.2026 neu aufgenommenen Pflanzen standen mit dem lateinischen Namen oder dem Zusatz „Gartenhybriden“ in Klammern hinter dem deutschen Namen („Zimmeraralie (Fatsia)“); jetzt heissen sie nur noch „Zimmeraralie“, der lateinische Name steht weiter in seinem eigenen Feld und ist suchbar. Bei 172 neuen Pflanzen ist ausserdem die Giess-Zahl entfernt, weil sie nirgends belegt war. Keine Giftangabe, keine Pflanze und keine Nummer hat sich geändert.',
-      user_summary: '43 Pflanzennamen ohne Klammerzusatz; ungeprüfte Giess-Zahlen entfernt.',
-      user_items: [
-        {emoji:'🏷️', bold:'Klarere Namen:', text:' „Zimmeraralie (Fatsia)“ heisst jetzt „Zimmeraralie“; den lateinischen Namen findest du weiter in der Artenansicht und in der Suche.'},
-        {emoji:'💧', bold:'Keine erfundenen Giess-Zahlen:', text:' bei 172 neuen Pflanzen stand ein Giessabstand ohne Beleg; er ist entfernt, die Pflegehinweise bleiben.'},
-        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, Giftangaben sind unverändert, deine Favoriten und Sammlungen bleiben.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83997,7 +84263,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.121';
+var GS_VERSION = 'v33.123';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -84194,6 +84460,182 @@ function _gsRecipeAllowedPlantIds(r) {
   }
   return out;
 }
+// v33.123 (Rezept-/Heilmittel-Warnung): was die ARTENLISTE über die Pflanzen eines Rezepts oder Heilmittels sagt — EIN Leser für
+// das Rezept-Detail (Rezepte UND Heilmittel, openRecipeDetail) und die Gartenrezepte (gsGartenRezepte, also auch Linas Zeile). Gezählt
+// am 22.12.2026: 274 von 524 Einträgen tragen keine eigene Warnung, darunter Bärlauch-Butter, Bärlauch-Spätzli und die Holunder-Pancakes.
+// Keine neue Gefahrenaussage: je Pflanze steht, was die Liste sagt, im Wortlaut der Liste — die Giftstufe ab 1 (toxInfo, von der ART:
+// _gsArtAnzeige), der Warntext und der Verwechslungstext der Art (`_gsWarnungEcht`, keine Vorlage aus gsAutoFillLookalikes), die
+// giftigen Verwechslungen ab Stufe 3 (_gsVerwGiftigTreffer — dieselbe Rechnung wie Linas vierter Durchgang, ein Pilz ist kein
+// Doppelgänger einer Pflanze) im Satz der Gift-Gegenprobe (lina_sicherheit_gift), bei einem Pilz der Satz der Pilzkontrolle
+// (mush_vapko_body). Kennt die Liste die Pflanze nicht: „nicht geprüft“, nie Stille.
+// Die Pflanzen (gemessen über alle 524 Einträge, 22.12.2026), in dieser Reihenfolge, je Art einmal:
+//   1. plantIds — die verknüpften Zutaten (die Zuordnungstabelle aus v33.58);
+//   2. plantIdsBlocked — die Zutaten, deren Verknüpfung GESPERRT ist, weil ein Eintrag ihrer Art giftig geführt ist (STATUS v33.58).
+//      Es sind 40 Verweise, alle auf eine Zutat des Rezepts: der Holunder in 39 Rezepten, die Holunderbeeren im Melissen-Immuntee, die
+//      Morchel, die Mistel. Die Verknüpfung ist gesperrt, die Warnung nicht;
+//   3. die Hauptpflanze, wenn plantLat ein Binomen ist, das die Liste unter genau diesem Binomen führt (gsMatchScanToDb). Drei Rezepte
+//      verknüpfen sonst nur eine Nebenzutat: Vogelbeer-Apfelgelee → Apfel, Wacholder-Sauerkraut → Kohl, Maronensuppe mit Pilzen →
+//      Edelkastanie. Ohne Binomen (plantLat fehlt, „Baum“, „Gemüse“) zählt der Name nie: „Kamille“ allein ist für die Liste
+//      Chrysanthemum inodorum, „Minze“ Mentha nepetoides.
+// Bleibt keine Pflanze, heisst es „nicht geprüft“ (drei Einträge: Rosenwurz, Mischpilze, Bergheu). Je Eintrag wird einmal gerechnet
+// (_gsRezWarnMemo; _gsArtenListeNeu leert ihn), am Zwischenspeicher des Scans vorbei (_gsLinaScanArtenRoh statt _gsLinaScanArten).
+var _gsRezWarnMemo = null;
+function _gsRezeptPflanzen(r) {
+  var out = [];
+  try {
+    var neu = function (e) { if (e && _gsListenEintrag(e) && !out.some(function (x) { return x === e || (x.lat && e.lat && _gsBinom(x.lat) === _gsBinom(e.lat)); })) out.push(e); };
+    [].concat((r && Array.isArray(r.plantIds)) ? r.plantIds : [], (r && Array.isArray(r.plantIdsBlocked)) ? r.plantIdsBlocked : [])
+      .forEach(function (id) { neu(_gsDbFind(id)); });
+    var lat = String((r && r.plantLat) || '').trim();
+    if (/^[A-Z][a-zäöüé-]+ (?:[x×] )?[a-z][a-zäöüé-]+/.test(lat) && typeof gsMatchScanToDb === 'function') {
+      var hit = gsMatchScanToDb(String(r.plant || ''), lat);
+      if (hit && _gsBinom(hit.lat) === _gsBinom(lat)) neu(hit);
+    }
+  } catch (_) {}
+  return out;
+}
+window._gsRezeptPflanzen = _gsRezeptPflanzen;
+function _gsRezeptArtAngaben(e) {
+  if (!e) return null;
+  var n0 = (typeof DB !== 'undefined' && DB) ? DB.length : 0;
+  if (!_gsRezWarnMemo || _gsRezWarnMemo.n !== n0) _gsRezWarnMemo = { n: n0, m: Object.create(null) };
+  var key = String(e.id || '');
+  if (key && _gsRezWarnMemo.m[key]) return _gsRezWarnMemo.m[key];
+  var a = (typeof _gsArtAnzeige === 'function') ? (_gsArtAnzeige(e) || e) : e;
+  var gruppe = [e].concat(((typeof _gsArtGruppe === 'function' ? _gsArtGruppe(e, e.lat) : null) || []).filter(function (g) { return g && g !== e; }));
+  var erst = function (feld, vorlage) {
+    for (var i = 0; i < gruppe.length; i++) { var g = gruppe[i], v = g[feld]; if (v && !g[vorlage] && _gsWarnungEcht(String(v))) return String(v); }
+    return '';
+  };
+  var giftig = [], verwStufe = null;
+  try {
+    var rx = { name: String(e.name || ''), latin: String(e.lat || ''), category: String(e.cat || ''), alternatives: [] };
+    var vg = _gsVerwGiftigTreffer(rx, _gsLinaScanVerwechslungRoh(rx, _gsLinaScanArtenRoh(rx)));
+    ((vg && vg.t && vg.t.arten) || []).forEach(function (x) {
+      if (!x || typeof x.tox !== 'number') return;
+      if (verwStufe == null || x.tox > verwStufe) verwStufe = x.tox;   // die höchste Stufe einer Art, die die Texte nennen (für „keine Warnung“)
+      if (x.tox >= 3 && giftig.indexOf(x.name) < 0) giftig.push(x.name);
+    });
+  } catch (_) {}
+  var n = (a && typeof a.tox === 'number' && isFinite(a.tox)) ? a.tox : null;
+  var ang = { id: key, name: String(e.name || ''), lat: String(e.lat || ''), stufe: (n != null && n >= 1) ? n : null,
+              warnung: erst('warning', '_warning_tpl'), verwechslung: erst('lookalike', '_lookalike_tpl'), giftig: giftig, verwStufe: verwStufe, pilz: _gsIstPilz(e) };
+  if (key) _gsRezWarnMemo.m[key] = ang;
+  return ang;
+}
+window._gsRezeptArtAngaben = _gsRezeptArtAngaben;
+// „Keine Warnung“ (Koordinator, 22.12.2026): EIN schlichter Satz über die Liste, nie „ungefährlich“, kein Häkchen, keine grüne Farbe — und
+// nur, wo die Liste wirklich nichts führt: keine Stufe ab 1 (tox 0 oder keine), kein Warntext, kein Pilz, keine giftige Verwechslung, und der
+// Verwechslungstext trägt keinen Gefahrentext — er nennt keine Art ab Stufe 1 (dieselbe Rechnung) und kein Gefahrwort (GS_REZ_GEFAHR_WORT).
+// Ein harmloser Verwechslungstext steht trotzdem wörtlich da. Gemessen über die 120 Pflanzen der Rezepte: 36 tragen den Satz; die Karotte
+// nicht („giftige Schierlingswurzel … LEBENSGEFÄHRLICH“ nennt keine Art der Liste, aber ein Gefahrwort), die Ringelblume nicht (Tagetes, Stufe 1).
+var GS_REZ_GEFAHR_WORT = /gift|t(ö|oe)dlich|gef(a|ä|ae)hr|vorsicht|achtung|warn|allerg|verboten|nicht ess|nicht verzehr|reiz/i;
+function _gsRezKeineWarnung(x) {
+  return !!x && x.stufe == null && !x.warnung && !x.pilz && !(x.giftig && x.giftig.length) && !(typeof x.verwStufe === 'number' && x.verwStufe >= 1) &&
+    !GS_REZ_GEFAHR_WORT.test(String(x.verwechslung || ''));
+}
+window._gsRezKeineWarnung = _gsRezKeineWarnung;
+// { pflanzen: [Angaben je Pflanze], nichtGeprueft: [Name], pilz: bool, warnt: bool } — warnt: eine Giftstufe, ein Warntext, eine giftige
+// Verwechslung oder ein Pilz (ein Verwechslungstext ohne giftige Art allein ist keine Warnung)
+function _gsRezeptWarnung(r) {
+  var aus = { pflanzen: [], nichtGeprueft: [], pilz: false, warnt: false };
+  try {
+    if (!r) return aus;
+    var es = _gsRezeptPflanzen(r);
+    es.forEach(function (e) { var x = _gsRezeptArtAngaben(e); if (x) aus.pflanzen.push(x); });
+    if (!es.length) {
+      var wer = String(r.plant || '').trim() || String(r.plantLat || '').trim();
+      if (wer) aus.nichtGeprueft.push(wer);
+    }
+    aus.pilz = !!((typeof _gsRezPilzRezept === 'function' && _gsRezPilzRezept(r)) || aus.pflanzen.some(function (x) { return x.pilz; }));
+    aus.warnt = aus.pilz || aus.pflanzen.some(function (x) { return x.stufe != null || !!x.warnung || x.giftig.length > 0; });
+  } catch (_) {}
+  return aus;
+}
+window._gsRezeptWarnung = _gsRezeptWarnung;
+// die Warnung eines Gartenrezepts (gsGartenRezepte: warnung · verwechslung · warnText) — aus dem Rezept UND aus der Artenliste, derselbe
+// Leser wie im Rezept-Detail. Eine eigene Verwechslungswarnung geht vor; sonst die giftigen Verwechslungen der Liste (ihr
+// Verwechslungstext), dann die eigene Warnung, dann der Warntext der Liste. Gerechnet erst, wenn jemand ein Feld liest (Linas Zeile nennt
+// GS_GARTEN_REZEPTE_NENNEN Rezepte; die Rechnung kostet je Pflanze rund 50 ms, gemessen 22.12.2026), danach gemerkt.
+function _gsRezWarnFelder(x, r) {
+  var w = null;
+  var lies = function () {
+    if (w) return w;
+    var eigen = !!(r.warning && !gsWarnungLeer(r.warning)), eigenV = eigen && GS_REZ_VERWECHSLUNG.test(String(r.warning));
+    var wl = _gsRezeptWarnung(r), mitGift = wl.pflanzen.filter(function (p) { return p.giftig.length > 0; });
+    var listW = (wl.pflanzen.filter(function (p) { return !!p.warnung; })[0] || {}).warnung || '';
+    var warnt = eigen || wl.warnt;
+    var wText = eigenV ? String(r.warning) : (mitGift.length ? (mitGift[0].verwechslung || mitGift[0].giftig.join(', ')) : (eigen ? String(r.warning) : listW));
+    w = { warnung: warnt, verwechslung: eigenV || mitGift.length > 0, warnText: warnt ? wText : '' };
+    return w;
+  };
+  ['warnung', 'verwechslung', 'warnText'].forEach(function (k) {
+    Object.defineProperty(x, k, { enumerable: true, configurable: true, get: function () { return lies()[k]; } });
+  });
+  return x;
+}
+window._gsRezWarnFelder = _gsRezWarnFelder;
+// der Block im Rezept-Detail — unter der eigenen Warnung und den Gegenanzeigen, für Rezepte und Heilmittel derselbe
+function _gsRezeptWarnungHtml(r) {
+  try {
+    var w = _gsRezeptWarnung(r);
+    if (!w.pflanzen.length && !w.nichtGeprueft.length && !w.pilz) return '';
+    var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+    var zeile = function (html, attr) { return '<div' + (attr ? ' ' + attr : '') + ' style="margin-top:4px;">' + html + '</div>'; };
+    // steht derselbe Satz schon als Warnung des Rezepts darüber, nicht ein zweites Mal
+    var norm = function (t) { return String(t || '').replace(/[\s.!]+/g, ' ').trim().toLowerCase(); };
+    var eigenGleich = function (t) { return !!(r.warning && !gsWarnungLeer(r.warning) && norm(r.warning) === norm(t)); };
+    var h = '';
+    w.pflanzen.forEach(function (x) {
+      var z = [];
+      if (x.stufe != null) { var ti = toxInfo(x.stufe); z.push(zeile(escHtml(ti.sym + ' ' + ti.label), 'data-rezept-stufe="' + String(x.stufe) + '"')); }
+      if (x.warnung && !eigenGleich(x.warnung)) z.push(zeile((/^\s*(?:⚠|☠|❗|‼|🚫)/.test(x.warnung) ? '' : '⚠️ ') + escHtml(x.warnung), 'data-rezept-listenwarnung="1"'));
+      if (x.verwechslung) z.push(zeile('<b>' + escHtml(_t('detail_confusion', '👀 Verwechslungsgefahr')) + ':</b> ' + escHtml(x.verwechslung), 'data-rezept-verwechslung="1"'));
+      if (x.giftig.length) z.push(zeile(escHtml(_t('lina_sicherheit_gift', '⚠️ Achtung: In unserer Artenliste steht {1} als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.')
+        .replace('{1}', x.giftig.slice(0, GS_LINA_ARTEN_NENNEN).join(', ') + (x.giftig.length > GS_LINA_ARTEN_NENNEN ? ' ' + _gsSatz('+{1} weitere', x.giftig.length - GS_LINA_ARTEN_NENNEN) : ''))), 'data-rezept-giftig="1"'));
+      if (_gsRezKeineWarnung(x)) z.push(zeile(escHtml(_gsSatz('Zu dieser Pflanze führt unsere Artenliste keine Warnung — das ist keine Entwarnung.')), 'data-rezept-keine="1"'));
+      h += '<div data-rezept-pflanze="' + _gsIdSicher(x.id) + '" style="margin-top:8px;">' +
+           '<div style="font-weight:700;color:var(--text);">🌿 ' + escHtml(x.name) + (x.lat ? ' <i style="font-weight:500;">' + escHtml(x.lat) + '</i>' : '') + '</div>' +
+           z.join('') + '</div>';
+    });
+    w.nichtGeprueft.forEach(function (nm) { h += zeile('❔ ' + escHtml(_gsSatz('Nicht geprüft: unsere Artenliste kennt „{1}“ nicht.', nm)), 'data-rezept-ungeprueft="1"'); });
+    if (w.pilz) h += zeile('<b>🍄 ' + escHtml(_t('mush_vapko_body', 'Lass JEDEN gesammelten Pilz von einer offiziellen Pilzkontrollstelle prüfen, bevor du ihn isst. Diese App ist Information, keine Verzehr-Garantie.')) + '</b>', 'data-rezept-pilz="1"');
+    return '<div data-rezept="artenliste" style="background:var(--surface2);border-radius:var(--r-sm);padding:11px 13px;margin-bottom:10px;font-size:var(--fs-sm);color:var(--text2);line-height:1.5;overflow-wrap:anywhere;">' +
+      '<div style="font-size:var(--fs-sm);font-weight:700;text-transform:uppercase;color:var(--text2);">' + escHtml(_t('rez_artenliste_titel', '🔎 Aus unserer Artenliste')) + '</div>' + h + '</div>';
+  } catch (_) { return ''; }
+}
+window._gsRezeptWarnungHtml = _gsRezeptWarnungHtml;
+// Im Rezept-Detail: sind die Angaben aller Pflanzen schon gerechnet, steht der Block sofort da; sonst ein Platzhalter, der sich füllt,
+// sobald das Detail gezeichnet ist. Gemessen 22.12.2026 unter 4-facher Drosselung: das Detail öffnet in 10–15 ms, die Rechnung kostet beim
+// ersten Öffnen 316–687 ms (Bärlauch-Butter, Vogelbeer-Apfelgelee, Maronensuppe mit Pilzen) und danach 12–14 ms. Eine späte Füllung
+// schreibt nur in IHREN Platzhalter (Nummer): ist das Detail zu oder zeigt es ein anderes Rezept, schreibt sie nichts.
+var _gsRezWarnNr = 0;
+function _gsRezeptWarnungBlock(r) {
+  try {
+    var n0 = (typeof DB !== 'undefined' && DB) ? DB.length : 0;
+    var warm = !!(_gsRezWarnMemo && _gsRezWarnMemo.n === n0) && _gsRezeptPflanzen(r).every(function (e) { return !!_gsRezWarnMemo.m[String(e.id || '')]; });
+    if (warm) return _gsRezeptWarnungHtml(r);
+    var nr = ++_gsRezWarnNr;
+    var fuellen = function () {
+      var platz = document.querySelector('[data-rezept-platz="' + nr + '"]');
+      // zu (closeModal nimmt „open“ sofort weg und blendet erst danach aus), verborgen oder ein anderes Rezept: nichts rechnen, nichts schreiben
+      var ov = platz ? platz.closest('.modal-overlay') : null;
+      if (!platz || (ov && !ov.classList.contains('open')) || !platz.getClientRects().length) return;
+      // je Schritt eine Pflanze (unter 4-facher Drosselung rund 300 ms je Pflanze) — dazwischen darf die Seite zeichnen und scrollen
+      var offen = _gsRezeptPflanzen(r).filter(function (e) { return !(_gsRezWarnMemo && _gsRezWarnMemo.n === DB.length && _gsRezWarnMemo.m[String(e.id || '')]); });
+      if (offen.length) { _gsRezeptArtAngaben(offen[0]); setTimeout(fuellen, 0); return; }
+      var html = _gsRezeptWarnungHtml(r), vorlage = document.createElement('template');
+      vorlage.innerHTML = html;   // html entsteht nur aus escHtml-Teilen (_gsRezeptWarnungHtml)
+      platz.replaceWith(vorlage.content);
+    };
+    var spaeter = function () { setTimeout(fuellen, 0); };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(spaeter); else spaeter();
+    var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+    return '<div data-rezept-platz="' + nr + '" style="background:var(--surface2);border-radius:var(--r-sm);padding:11px 13px;margin-bottom:10px;font-size:var(--fs-sm);font-weight:700;text-transform:uppercase;color:var(--text2);">' +
+      escHtml(_t('rez_artenliste_titel', '🔎 Aus unserer Artenliste')) + ' …</div>';
+  } catch (_) { return ''; }
+}
+window._gsRezeptWarnungBlock = _gsRezeptWarnungBlock;
 function _gsRecEsc(s) {
   return (typeof escHtml === 'function') ? escHtml(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
 }
@@ -84226,7 +84668,7 @@ function _gsIngLinkHtml(r, name) {
     var kw = (k >= 0 && kws[k]) ? String(kws[k]).toLowerCase() : '';
     if (kw && kw.length >= 3 && low.indexOf(kw) >= 0) {
       return '<span role="button" tabindex="0" data-gs-action="recipe-plant" data-gs-plant="' + _gsRecEsc(ids[i]) + '" data-gs-recipe="' + _gsRecEsc(r.id) + '" ' +
-        'style="color:#1f6b2f;font-weight:800;text-decoration:underline dotted;cursor:pointer;" title="' + _gsRecT('ing_card_tooltip', 'Infokarte:') + ' ' + _gsRecEsc(name) + '">' + _gsRecEsc(name) + '</span>';
+        'style="color:var(--g-main);font-weight:800;text-decoration:underline dotted;cursor:pointer;" title="' + _gsRecT('ing_card_tooltip', 'Infokarte:') + ' ' + _gsRecEsc(name) + '">' + _gsRecEsc(name) + '</span>';
     }
   }
   return _gsRecEsc(name);
@@ -84704,9 +85146,9 @@ function gsGartenRezepte() {
       });
       if (!namen.length) return;
       var mm = (typeof gsSaisonMonate === 'function') ? gsSaisonMonate(r.season) : null;
-      var warnt = !!(r.warning && !gsWarnungLeer(r.warning));
-      liste.push({ id: String(r.id), titel: String(r.title || ''), saison: String(r.season || ''), jetzt: mm ? mm.indexOf(mon) >= 0 : null,
-        warnung: warnt, verwechslung: warnt && GS_REZ_VERWECHSLUNG.test(String(r.warning)), warnText: warnt ? String(r.warning) : '', pflanzen: namen, _i: i });
+      var x0 = { id: String(r.id), titel: String(r.title || ''), saison: String(r.season || ''), jetzt: mm ? mm.indexOf(mon) >= 0 : null, pflanzen: namen, _i: i };
+      _gsRezWarnFelder(x0, r);
+      liste.push(x0);
     });
     liste.sort(function (a, b) { return ((a.jetzt === true ? 0 : 1) - (b.jetzt === true ? 0 : 1)) || (a._i - b._i); });
     liste.forEach(function (x) { delete x._i; });
@@ -91883,6 +92325,7 @@ function gsOnLogout() {
   // Vorgeschichte mit der nächsten Frage an die KI.
   try { if (typeof _gsLinaGespraechWechsel === 'function') _gsLinaGespraechWechsel(); window._gsLinaMsgs = []; window._gsLinaConvId = null; window._gsLinaInhaltZeit = null; } catch(_){}
   try { window._gsLinaScan = null; window._gsLinaAnfang = null; } catch(_){}   // Scheibe A: der Scan-Bezug in Lina gehört der Person, die geht (A0c: auch der vorbelegte Satz)
+  try { _gsLinaScanMerkEintrag = null; } catch(_){}   // v33.122: der Zwischenspeicher je Scan gehört der Person, die geht
   try { window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = ''; } catch(_){}   // L1: das Feld „👤 Profil" (der Schlüssel geht über GS_USER_KEYS)
   try { _gsLinaArtKartenMemo = Object.create(null); _gsLinaArtKartenMemoN = -1; _gsLinaArtKartenMemoZahl = 0; } catch(_){}   // A2a: der Zwischenspeicher trägt Linas Antworten als Schlüssel
   try { window._gsDiaryPhotoB64 = null; } catch(_){}   // Scheibe 2: ein im Tagebuch gewaehltes, nicht gespeichertes Foto
@@ -96035,14 +96478,118 @@ function _gsLinaGiftWort(n) {
 }
 window._gsLinaGiftWort = _gsLinaGiftWort;
 
+// ─── Fund 2 (v33.122): eine Frage zu einem TIER ───────────────────────────────────────────────────────────────────
+// Die Giftstufen der Liste gelten für MENSCHEN. Neben „nicht raten, nicht ergänzen“ bekam die KI auf „Ist die Lilie giftig
+// für Katzen?“ die Zeile „3 Arten in der Liste, alle nicht giftig“ und auf „Darf mein Hund Bärlauch fressen?“ „Bärlauch —
+// nicht giftig, essbar“ — Lilien sind für Katzen und Lauch für Hunde gefährlich (gemeldet von (kia); gemessen 22.12.2026:
+// als Katzenfrage gestellt trugen 2'084 von 3'354 Namen der Liste „nicht giftig“). Bis eine Tabelle für Tiere kommt (GS_TIER,
+// später), gilt die kleine Regel: fragt die Frage nach einem Tier, nennt die ARTEN-Zeile die Arten ohne „nicht giftig“ und
+// ohne „essbar“; eine WARNUNG der Liste bleibt, als Angabe für Menschen; und eine zweite Zeile sagt der KI, dass die Liste für
+// Tiere nichts führt. Kein Erste-Hilfe-Satz, keine Nummer, kein „ungefährlich“ — die Liste weiss es nicht.
+//
+// Ein Tier erkennt eine geschlossene Liste GANZER Wörter: Deutsch und Englisch immer (die Namen der Liste sind deutsch, und auf
+// Englisch fragt auch, wer die App auf Deutsch hat), dazu die Sprache der App — alle fünf gemischt gäben Falschfreunde („chat“,
+// „cane“, „loro“, „burro“, „api“). Ein Wort, das auch etwas anderes meint,
+// steht nur in der Form, in der es ein Tier meint: „Gänse“ und „Enten“, nicht „Gans“ und „Ente“ (Beifuss zur Gans), „Fische“,
+// nicht „Fisch“ (Dill zu Fisch), „chickens“, nicht „chicken“. Zwei Fallen aus den Namen der Liste (gemessen 22.12.2026):
+// - Ein Bindestrich gehört zum Wort. „Hühner-Porling“, „Hasen-Klee“, „Echter Bunny-Kaktus“ und eine getippte „Katzen-Minze“
+//   sind Pflanzen, kein Huhn, Hase oder Katze; ein Wortanfang ohnehin nicht („Katzenminze“, „Hundsrose“, „Vogelmiere“).
+// - Ein Name, in dem ein Tierwort als EIGENES Wort steht („Kirsche (Wild/Vogel)“, „Hasen Klee“ mit Leerzeichen getippt), wird
+//   vor der Suche aus der Frage genommen.
+var GS_LINA_TIER_WOERTER = {
+  de: ['tier', 'tiere', 'tieren', 'haustier', 'haustiere', 'haustieren', 'katze', 'katzen', 'kater', 'kätzchen', 'büsi', 'büsis',
+    'hund', 'hunde', 'hunden', 'hundes', 'hündin', 'welpe', 'welpen', 'kaninchen', 'hase', 'hasen', 'meerschweinchen', 'hamster',
+    'nagetier', 'nagetiere', 'pferd', 'pferde', 'pferden', 'pferdes', 'pony', 'ponys', 'esel', 'vogel', 'vögel', 'vögeln',
+    'wellensittich', 'wellensittiche', 'papagei', 'papageien', 'hühner', 'hühnern', 'enten', 'gänse', 'ziege', 'ziegen', 'schaf',
+    'schafe', 'schafen', 'kuh', 'kühe', 'kühen', 'rinder', 'rindern', 'vieh', 'schildkröte', 'schildkröten', 'fische', 'biene',
+    'bienen'],
+  fr: ['animal', 'animaux', 'chat', 'chats', 'chatte', 'chaton', 'chatons', 'chien', 'chiens', 'chienne', 'chiot', 'chiots',
+    'lapin', 'lapins', 'cobaye', 'cobayes', 'hamster', 'hamsters', 'cheval', 'chevaux', 'poney', 'poneys', 'âne', 'ânes', 'oiseau',
+    'oiseaux', 'perroquet', 'perroquets', 'perruche', 'perruches', 'poule', 'poules', 'canards', 'oies', 'chèvres', 'mouton',
+    'moutons', 'vache', 'vaches', 'bétail', 'tortue', 'tortues', 'poissons', 'abeille', 'abeilles'],
+  it: ['animale', 'animali', 'gatto', 'gatti', 'gatta', 'gatte', 'gattino', 'gattini', 'cane', 'cani', 'cagnolino', 'cucciolo',
+    'cuccioli', 'coniglio', 'conigli', 'criceto', 'criceti', 'cavallo', 'cavalli', 'pony', 'asino', 'asini', 'uccello', 'uccelli',
+    'pappagallo', 'pappagalli', 'gallina', 'galline', 'anatre', 'oche', 'capra', 'capre', 'pecora', 'pecore', 'mucca', 'mucche',
+    'bestiame', 'tartaruga', 'tartarughe', 'pesci', 'ape', 'api'],
+  en: ['animal', 'animals', 'pet', 'pets', 'cat', 'cats', 'kitten', 'kittens', 'dog', 'dogs', 'puppy', 'puppies', 'rabbit',
+    'rabbits', 'bunny', 'bunnies', 'pig', 'pigs', 'hamster', 'hamsters', 'horse', 'horses', 'pony', 'ponies', 'donkey', 'donkeys',
+    'bird', 'birds', 'parrot', 'parrots', 'budgie', 'budgies', 'chickens', 'hens', 'ducks', 'geese', 'goats', 'sheep', 'cows',
+    'cattle', 'livestock', 'tortoise', 'tortoises', 'turtle', 'turtles', 'bees'],
+  es: ['animal', 'animales', 'mascota', 'mascotas', 'gato', 'gatos', 'gata', 'gatas', 'gatito', 'gatitos', 'perro', 'perros',
+    'perra', 'perras', 'perrito', 'perritos', 'cachorro', 'cachorros', 'conejo', 'conejos', 'hámster', 'hámsteres', 'cobaya',
+    'cobayas', 'caballo', 'caballos', 'poni', 'ponis', 'burro', 'burros', 'asno', 'asnos', 'pájaro', 'pájaros', 'aves', 'loro',
+    'loros', 'periquito', 'periquitos', 'gallina', 'gallinas', 'patos', 'ocas', 'cabra', 'cabras', 'oveja', 'ovejas', 'vaca',
+    'vacas', 'ganado', 'tortuga', 'tortugas', 'peces', 'abeja', 'abejas']
+};
+var GS_LINA_TIER_SATZ = 'TIERE: Die Giftstufen dieser Liste gelten für Menschen; für Tiere führt sie keine. Gilt die Frage einem Tier, leite daraus für das Tier nichts ab und sichere nichts zu.';
+
+/** Die Wörter eines Textes, klein und in NFC — mit `binde` bleibt ein Bindestrich im Wort („hühner-porling“). */
+function _gsLinaTierWoerter(s, binde) {
+  return String(s == null ? '' : s).normalize('NFC').toLowerCase().split(binde ? /[^\p{L}\-]+/u : /[^\p{L}]+/u).filter(Boolean);
+}
+
+/** Fragt der Text nach einem Tier? Ganze Wörter aus GS_LINA_TIER_WOERTER (Deutsch, Englisch und die Sprache der App), nie aus einem Namen der Liste. */
+function _gsLinaTierFrage(text) {
+  try {
+    var sp = 'de';
+    try { if (window.gsI18n && typeof gsI18n.getLang === 'function') sp = String(gsI18n.getLang() || 'de'); } catch (_) {}
+    var menge = Object.create(null);
+    (GS_LINA_TIER_WOERTER.de || []).concat(GS_LINA_TIER_WOERTER.en || [],
+      sp !== 'de' && sp !== 'en' && Object.prototype.hasOwnProperty.call(GS_LINA_TIER_WOERTER, sp) ? GS_LINA_TIER_WOERTER[sp] : [])
+      .forEach(function (w) { menge[w] = true; });
+    var hits = [];
+    _gsLinaTierWoerter(text, true).forEach(function (w) { if (menge[w] === true && hits.indexOf(w) < 0) hits.push(w); });
+    if (!hits.length) return false;
+    // Ein Name der Liste, in dem das Tierwort als eigenes Wort steht, ist eine Pflanze: seine Wortfolge kommt aus der Frage.
+    var q = ' ' + _gsLinaTierWoerter(text, false).join(' ') + ' ', gesehen = Object.create(null);
+    var liste = (typeof DB !== 'undefined' && DB && DB.length) ? DB : [];
+    for (var i = 0; i < liste.length; i++) {
+      var n = liste[i] && liste[i].name;
+      if (!n) continue;
+      var nl = String(n).normalize('NFC').toLowerCase();
+      for (var h = 0; h < hits.length; h++) {
+        if (nl.indexOf(hits[h]) < 0) continue;
+        var ns = ' ' + _gsLinaTierWoerter(n, false).join(' ') + ' ';
+        if (gesehen[ns] || ns.indexOf(' ' + hits[h] + ' ') < 0) continue;
+        gesehen[ns] = true;
+        q = q.split(ns).join(' ');
+      }
+    }
+    for (var k = 0; k < hits.length; k++) if (q.indexOf(' ' + hits[k] + ' ') >= 0) return true;
+    return false;
+  } catch (_) { return false; }
+}
+window._gsLinaTierFrage = _gsLinaTierFrage;
+
+/** Der Teil der ARTEN-Zeile bei einer Frage zu einem Tier: die Arten, eine Warnung der Liste als Angabe für Menschen — nie „nicht giftig“, nie „essbar“. */
+function _gsLinaArtenTierTeil(t) {
+  var warn = function (n) { return n == null ? _gsLinaGiftWort(n) : (n >= 1 ? _gsLinaGiftWort(n) + ' für Menschen' : ''); };
+  if (t.zahl === 1) {
+    var a = t.arten[0], w = warn(a.tox);
+    return a.name + (a.lat ? ' (' + a.lat + ')' : '') + (w ? ' — ' + w : '') + '.'
+      + (t.nurTeilname ? ' Der volle Name stand nicht in der Frage: frag nach, ob diese Art gemeint ist.' : '');
+  }
+  var stufen = t.tox.filter(function (n) { return typeof n === 'number'; });
+  var hoechste = stufen.length ? Math.max.apply(null, stufen) : null;
+  var w2 = hoechste == null ? '' : warn(hoechste), offen = t.tox.indexOf(null) >= 0;
+  var teile = _gsArtenNamen(t.arten).join(', ') + ' — ' + t.zahl + ' Arten in der Liste';
+  if (t.tox.length === 1) return teile + (w2 ? ', alle ' + w2 : '') + (offen ? ', ' + _gsLinaGiftWort(null) : '') + '.';
+  return teile + (w2 ? ', bis ' + w2 : '') + (offen ? '; bei manchen Giftigkeit nicht geprüft' : '')
+    + '. Frag nach, welche gemeint ist, statt zu raten.';
+}
+
 /** Die ARTEN-Zeile für den KI-Kontext — oder '' , wenn nichts erkannt wurde. */
-function _gsLinaArtenZeile(text) {
+function _gsLinaArtenZeile(text, frage) {
   try {
     var t = _gsArtenTreffer(text);
     if (!t.zahl) return '';
     var giftWort = _gsLinaGiftWort;   // Scheibe A: dieselben Wörter stehen in der SCAN-Zeile (_gsScanLinaZeile)
+    // Fund 2: an der FRAGE entschieden — der Name eines Scans, der vorn im Text steht, macht keine Tierfrage
+    var tier = _gsLinaTierFrage(frage == null ? text : frage);
     var zeile;
-    if (t.zahl === 1 && t.nurTeilname) {
+    if (tier) {
+      zeile = _gsLinaArtenTierTeil(t);
+    } else if (t.zahl === 1 && t.nurTeilname) {
       var a1 = t.arten[0];
       zeile = a1.name + (a1.lat ? ' (' + a1.lat + ')' : '') + ' — ' + giftWort(a1.tox) + ', '
         + (a1.essbar ? 'essbar' : 'nicht als essbar gefuehrt')
@@ -96066,7 +96613,7 @@ function _gsLinaArtenZeile(text) {
     }
     var txt = 'ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): ' + zeile;
     if (txt.length > GS_LINA_ARTEN_MAX) txt = txt.slice(0, GS_LINA_ARTEN_MAX - 1) + '…';
-    return txt;
+    return tier ? txt + '\n' + GS_LINA_TIER_SATZ : txt;   // Fund 2: der Satz steht ganz und nach dem Deckel, nie abgeschnitten
   } catch (_) { return ''; }
 }
 window._gsLinaArtenZeile = _gsLinaArtenZeile;
@@ -98151,7 +98698,7 @@ function gsLinaContext(frageText){
     // v33.30: die Arten aus der FRAGE — nur wenn eine erkannt wurde. Scheibe A: die gescannte Art zählt wie in der
     // Frage genannt (R4-1, wie der Scan-Chat) — „Kann ich das essen?“ nennt sie nicht.
     try {
-      var _az = (typeof _gsLinaArtenZeile === 'function') ? _gsLinaArtenZeile(_sb ? _gsScanChatText(_sb.r, frageText || '') : (frageText || '')) : '';
+      var _az = (typeof _gsLinaArtenZeile === 'function') ? _gsLinaArtenZeile(_sb ? _gsScanChatText(_sb.r, frageText || '') : (frageText || ''), frageText || '') : '';
       if (_az) ctx += '\n' + _az;
     } catch(_){}
     ctx += '\nREGEL: Zahlen, Daten und Gerätenamen nur aus diesem KONTEXT zitieren. Fehlt ein Wert, sag, dass keiner vorliegt — nichts schätzen, nichts interpolieren.';
@@ -99141,6 +99688,12 @@ async function gsLinaSend(){
         if (_ohneAnfang) _warn = _gsLinaSicherheit(reply, _gsLinaTrefferMitPflanzen(_ohneAnfang, _gsArtenTreffer(_ohneAnfang)));
       }
       if (!_warn && _scanEben && typeof _gsLinaScanEbenWarnung === 'function') _warn = _gsLinaScanEbenWarnung(text, reply, _vorherFrage, _scanEben);
+      // v33.122 (Fund 1): der vierte Durchgang — die Verwechslungen und das Urteil der Scan-Karte, nur wenn keiner warnte. Ein Notfall-Satz
+      // („Wenn jemand etwas gegessen hat …“, Tox Info Suisse) bekommt keine zweite Zeile: er sagt schon, was zu tun ist.
+      if (!_warn && !window._gsLinaNotfallHinweis && typeof _gsLinaScanZusatzWarnung === 'function') {
+        if (_scanBezug) _warn = _gsLinaScanZusatzWarnung(text, reply, _scanBezug.r, false, '', _treffer);
+        else if (_scanEben) _warn = _gsLinaScanZusatzWarnung(text, reply, _scanEben, true, _vorherFrage, _treffer);
+      }
       if (_warn) reply = _warn + '\n\n' + reply;
       if (window._gsLinaNotfallHinweis) {
         var _th = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
