@@ -12,6 +12,19 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-21 (ki5b) - kein Bump: SPEICHER-V2 Scheibe 5b — die Plan-Karte überlebt den Abgleich, abgelehnte Neben-Listen gelten nicht als eingespielt
+Der Rest von Scheibe 5, der in v33.104 (#370) ausdrücklich NICHT enthalten war. Keine Nummer vergeben: die nächste setzt, wer einreiht.
+- **Plan-Karte:** `applyAllPrefs` rief bei gleicher Sprache `gsI18n.applyToDOM()`. Das setzt jedes `data-i18n`-Element auf seinen Rückfall,
+  ohne die von Hand gefüllten Anzeigen neu zu zeichnen: ein Pro-Konto sah in den Einstellungen nach jedem Abgleich „Gratis-Plan“. Jetzt
+  tut der Zweig nichts.
+- **Voller Gerätespeicher:** lehnt der Speicher Ernte oder Tagebuch ab (`_gsListeEinspielen` → `ok:false`), zählt das wie ein Lesefehler: der
+  Durchgang gilt nicht als vollständig, der nächste Takt liest wieder. Vorher fehlte die Ernte bis zu 15 min plus einen Takt.
+- **Gemessen:** `sync_check` 38/0 mit dem neuen Fall H15k (Plan-Karte · andere Sprache wechselt genau einmal · Admin-Marke bei Profil-Ja und
+  zwei Takten Dauerfehler · abgelehnte Ernte und abgelehntes Tagebuch). Fünf Rückbauten einzeln, jeder rot an seinem Teil von H15k.
+
+**Offen:** brett:2026-12-02-7859, brett:2026-12-02-0cfc, brett:2026-12-02-e86c, brett:2026-12-02-a33f
+**Nicht geprüft:** echter Server, echtes zweites Gerät, ein Gerät mit wirklich vollem Speicher (der Fall lehnt EINEN Schlüssel ab), Safari/Firefox, Android-Hülle; die volle Suite (fährt die CI).
+
 ### 2026-11-24 (kh) - kein Bump: die CI speichert ihre Downloads zwischen, der Wächter ist entschieden, und der Schwarm geht als EIN Pull-Request
 
 **Auftrag:** Fernando, 24.11.2026, drei Entscheidungen zu den offenen Fragen des Schwarms (Branch
