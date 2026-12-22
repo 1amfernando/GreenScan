@@ -672,6 +672,7 @@ const IGNORIEREN = new Set([
       if (opts && opts.abgemeldet) {
         await s.addInitScript(() => { try { ['gs_sb_token', 'gs_sb_uid', 'gs_sb_email', 'gs_sb_expires', 'gs_sb_refresh'].forEach(x => localStorage.removeItem(x)); } catch (e) {} });
       }
+      if (opts && opts.init) await s.addInitScript(opts.init);   // laeuft NACH dem Seed: stellt eine Lage, die der Seed nicht kennt
       await s.goto('file://' + path.resolve(datei) + (adresse || ''), { waitUntil: 'domcontentloaded', timeout: 90000 });
       s.__zu = () => k.close();
       return s;
@@ -683,6 +684,19 @@ const IGNORIEREN = new Set([
       offen: !!document.querySelector('#gs-nl-modal.open'), heute: !!document.querySelector('#gs-nl-modal.open #gs-heute'),
       search: location.search, hash: location.hash,
     }));
+    // „Anmelden" im Pruefstand heisst seit K1 BEIDES: die Sitzung steht im Speicher (dieselben Werte wie im Seed —
+    // drei Teile, eine uid), und der Anmeldebildschirm ist weg. Nur das Bild wegzublenden ist keine Anmeldung:
+    // genau diese Lage (Bild weg, niemand angemeldet) muss der Eingang als „warten" lesen.
+    const anmelden = async (s) => {
+      await s.evaluate(() => {
+        localStorage.setItem('gs_sb_token', 'pruef.stand.token');
+        localStorage.setItem('gs_sb_uid', '00000000-0000-4000-8000-000000000001');
+        localStorage.setItem('gs_sb_email', 'pruefstand@example.invalid');
+        localStorage.setItem('gs_sb_expires', String(Date.now() + 30 * 86400000));
+      });
+      await SEED.anmeldebildWeg(s, 20000);
+    };
+    const heuteObenauf = s => s.evaluate(() => { const h = document.getElementById('gs-heute'), r = h.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height, innerHeight - r.top) / 2); return !!(e && e.closest('#gs-nl-modal')); });
 
     // N1 · die Rechnung des Workers, aus sw.js geschnitten und ausgefuehrt
     const swText = efs.readFileSync(path.join(wurz, 'sw.js'), 'utf8');
@@ -787,14 +801,77 @@ const IGNORIEREN = new Set([
         if (a.overflow === 'hidden') return 'body.style.overflow ist hidden, obwohl kein Fenster zu sehen ist';
         if (!a.wartet) return 'window._gsErinnerung ist nicht gesetzt — der Tipp ist vergessen statt vorgemerkt';
         if (a.search !== '' || a.hash !== '') return 'die Adresse ist nicht aufgeraeumt: ' + JSON.stringify(a.search + a.hash);
+        // K1: das Bild ist weg, aber NIEMAND ist angemeldet (keine Sitzung im Speicher) — auch mit gelesenem Abgleich
+        // darf nichts aufgehen. Drei Takte des Waechters (500 ms) abwarten.
         await SEED.anmeldebildWeg(s, 20000);
+        const syncVor = await s.evaluate(() => { const v = window._gsInitialSyncDone; window._gsInitialSyncDone = true; return v === true; });
+        await s.waitForTimeout(1700);
+        const b = await s.evaluate(() => ({ offen: !!document.querySelector('#gs-nl-modal.open'), wartet: !!window._gsErinnerung, li: typeof sbIsLoggedIn === 'function' && !!sbIsLoggedIn() }));
+        if (b.li) return 'Fall nicht hergestellt: nach dem Wegblenden gilt die Seite als angemeldet';
+        if (b.offen) return 'der Anmeldebildschirm ist weg, aber niemand ist angemeldet — und der Rahmen ging auf';
+        if (!b.wartet) return 'ohne Sitzung hat der Waechter aufgegeben, statt auf die Anmeldung zu warten';
+        await s.evaluate((v) => { window._gsInitialSyncDone = v; }, syncVor);
+        await anmelden(s);
         await s.waitForTimeout(1200);
         if (await s.evaluate(() => !!document.querySelector('#gs-nl-modal.open'))) return 'offen, bevor der erste Abgleich gelesen hat — „Noch keine Pflanze" stuende vor den eigenen Pflanzen';
         await s.evaluate(() => { window._gsInitialSyncDone = true; });
         try { await s.waitForSelector('#gs-nl-modal.open #gs-heute', { timeout: 3000 }); } catch (e) { return 'nach Anmeldung und Abgleich ging „Heute" in 3 s nicht auf'; }
-        const oben = await s.evaluate(() => { const h = document.getElementById('gs-heute'), r = h.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height, innerHeight - r.top) / 2); return !!(e && e.closest('#gs-nl-modal')); });
-        if (!oben) return '„Heute" ist offen, aber an seiner Stelle liegt etwas anderes obenauf';
+        if (!(await heuteObenauf(s))) return '„Heute" ist offen, aber an seiner Stelle liegt etwas anderes obenauf';
         return null;
+      } finally { await s.__zu(); }
+    });
+    // L4b · K1: ein Token liegt im Speicher, aber es ist keine Sitzung. Der Flash-Guard setzt dann KEIN gs-preauth,
+    // und der Anmeldebildschirm kommt erst rund 3 s nach dem Laden — der Eingang laeuft nach rund 0,9 s. Gemessen am
+    // 22.12.2026 vor der Reparatur: „Heute" offen bei 1,5 s, das Anmeldebild bei 3,7 s darueber.
+    await fall('L4b · ein Token ohne Sitzung: der Eingang wartet bis zur Anmeldung', async () => {
+      const s = await neueSeite('?screen=favs#heute', { init: () => { try { localStorage.setItem('gs_sb_token', 'pruefstandtokenohnepunkte'); } catch (e) {} } });
+      try {
+        // Entweder der Waechter steht (richtig) oder der Rahmen ging auf (der Fehler) — beides ist ein Zustand, keine Uhr.
+        try { await s.waitForFunction(() => !!window._gsErinnerung || !!document.querySelector('#gs-nl-modal.open'), null, { timeout: 10000 }); }
+        catch (e) { return 'weder Waechter noch Rahmen in 10 s — der Start-Handler hat den Anker nicht gelesen'; }
+        const a0 = await s.evaluate(() => ({ offen: !!document.querySelector('#gs-nl-modal.open'), wartet: !!window._gsErinnerung, preauth: document.documentElement.classList.contains('gs-preauth') }));
+        if (a0.preauth) return 'Fall nicht hergestellt: html traegt gs-preauth — das ist die Lage von L4, nicht „Token ohne Sitzung"';
+        if (a0.offen) return 'mit einem Token ohne drei Teile ging „Heute" auf, BEVOR der Anmeldebildschirm steht — es liegt danach unsichtbar darunter';
+        try { await s.waitForFunction(() => { const o = document.getElementById('gs-onboarding'); return !!(o && o.style.display === 'flex'); }, null, { timeout: 20000 }); }
+        catch (e) { return 'Fall nicht hergestellt: der Anmeldebildschirm erschien in 20 s nicht'; }
+        const a = await s.evaluate(() => ({
+          offen: !!document.querySelector('#gs-nl-modal.open'), overflow: document.body.style.overflow, wartet: !!window._gsErinnerung,
+          tok: localStorage.getItem('gs_sb_token'), search: location.search, hash: location.hash,
+        }));
+        if (a.tok) return 'Fall nicht hergestellt: gsSecurityInit hat das Token ohne drei Teile nicht geraeumt (' + a.tok + ')';
+        if (a.offen) return 'der Rahmen ist UNTER dem Anmeldebildschirm offen (unsichtbar, haelt den Fokus)';
+        if (a.overflow === 'hidden') return 'body.style.overflow ist hidden, obwohl kein Fenster zu sehen ist';
+        if (!a.wartet) return 'window._gsErinnerung ist nicht gesetzt — der Tipp ist vergessen statt vorgemerkt';
+        if (a.search !== '' || a.hash !== '') return 'die Adresse ist nicht aufgeraeumt: ' + JSON.stringify(a.search + a.hash);
+        await anmelden(s);
+        await s.evaluate(() => { window._gsInitialSyncDone = true; });
+        try { await s.waitForSelector('#gs-nl-modal.open #gs-heute', { timeout: 3000 }); } catch (e) { return 'nach der Anmeldung ging „Heute" in 3 s nicht auf'; }
+        if (!(await heuteObenauf(s))) return '„Heute" ist offen, aber an seiner Stelle liegt etwas anderes obenauf';
+        // Die zwei Lagen einzeln am Eingang, ohne Uhr: (1) gs_sb_uid fehlt; (2) Token ohne drei Teile, WAEHREND
+        // sbIsLoggedIn() noch „ja" sagt — das sind die ersten 500 ms nach dem Laden, bevor gsSecurityInit raeumt.
+        return await s.evaluate(async () => {
+          const offen = () => !!document.querySelector('#gs-nl-modal.open');
+          const warteAuf = async (fn) => { for (let i = 0; i < 40; i++) { if (fn()) return true; await new Promise(r => setTimeout(r, 100)); } return false; };
+          const uid = localStorage.getItem('gs_sb_uid');
+          try {
+            closeModal('gs-nl-modal');
+            if (gsErinnerungZuHeute() !== 'offen') return 'Gegenrichtung: mit gueltiger Sitzung oeffnet der Eingang nicht sofort';
+            closeModal('gs-nl-modal');
+            localStorage.removeItem('gs_sb_uid');
+            const r1 = gsErinnerungZuHeute();
+            if (r1 !== 'wartet' || offen()) return 'gs_sb_uid fehlt: erwartet „wartet" und kein Rahmen, gemessen ' + r1 + ' / offen ' + offen();
+            localStorage.setItem('gs_sb_uid', uid);
+            if (!(await warteAuf(() => !!document.querySelector('#gs-nl-modal.open #gs-heute')))) return 'gs_sb_uid wieder da: der Waechter hat in 4 s nicht geoeffnet';
+            closeModal('gs-nl-modal');
+            localStorage.setItem('gs_sb_token', 'ohnepunkte');
+            if (!sbIsLoggedIn()) return 'Fall nicht hergestellt: sbIsLoggedIn() sagt mit Token ohne Punkte und uid schon „nein"';
+            const r2 = gsErinnerungZuHeute();
+            if (r2 !== 'wartet' || offen()) return 'Token ohne drei Teile, sbIsLoggedIn() sagt noch „ja" (die ersten 500 ms): erwartet „wartet", gemessen ' + r2 + ' / offen ' + offen();
+            localStorage.setItem('gs_sb_token', 'pruef.stand.token');
+            if (!(await warteAuf(() => !!document.querySelector('#gs-nl-modal.open #gs-heute')))) return 'Token wieder gueltig: der Waechter hat in 4 s nicht geoeffnet';
+            return null;
+          } finally { localStorage.setItem('gs_sb_uid', uid); localStorage.setItem('gs_sb_token', 'pruef.stand.token'); try { closeModal('gs-nl-modal'); } catch (e) {} }
+        });
       } finally { await s.__zu(); }
     });
     // L5 · gezaehlt, nicht an der Uhr: setInterval wird gemerkt und von Hand getaktet

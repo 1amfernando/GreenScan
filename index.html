@@ -11013,7 +11013,7 @@ function gsHeuteOeffnen() {
 window.gsHeuteOeffnen = gsHeuteOeffnen;
 // Eine Aufgaben-Erinnerung fuehrt zu „Heute" — EIN Eingang fuer den Server-Push (sw.js haengt beim Klick #heute an,
 // PUSH_TAG_ANKER), die lokale Meldung (gsNotif.show, opts.ziel) und die Glocke (GS_NOTIF_ZIELE plant_tasks,
-// weekly_summary). Steht der Anmeldebildschirm, wird gezaehlt gewartet (Versuche, nicht die Uhr — v32.61):
+// weekly_summary). Steht der Anmeldebildschirm oder steht keine Sitzung (K1), wird gezaehlt gewartet (Versuche, nicht die Uhr — v32.61):
 // #gs-nl-modal liegt in #app und waere darunter unsichtbar offen. Nach der Anmeldung erst der erste Abgleich,
 // sonst stuende „Noch keine Pflanze" vor den eigenen Pflanzen. Ist der Rahmen besetzt, sagt ein Satz, wo die Liste ist.
 // Regel fuer Aufrufer: eine Erinnerung wird nie an der ADRESSE erkannt („/?screen=favs" tragen auch der Test-Push
@@ -11030,13 +11030,27 @@ function _gsErinnerungBesetzt() {
   } catch (_) { return false; }
 }
 function _gsErinnerungEnde() { var s = window._gsErinnerung; window._gsErinnerung = null; try { if (s && s.timer) clearInterval(s.timer); } catch (_) {} }
+// K1 (Gegenpruefung zu #383): „der Anmeldebildschirm steht" reicht als Frage nicht. Liegt ein Token im Speicher, das
+// keine Sitzung ist (keine drei Teile, oder gs_sb_uid fehlt), setzt der Flash-Guard kein gs-preauth, und #gs-onboarding
+// erscheint erst rund 3 s nach dem Laden (gsCheckOnboarding) — der Eingang laeuft nach rund 0,9 s. Gemessen am
+// 22.12.2026: „Heute" stand in beiden Lagen offen UNTER dem Anmeldebildschirm. Gewartet wird deshalb auch, solange
+// keine Sitzung steht. sbIsLoggedIn() allein genuegt dafuer nicht: in den ersten 500 ms sagt es mit einem Token ohne
+// drei Teile noch „ja" (gsSecurityInit raeumt erst dann) — darum dieselbe Form-Regel wie dort.
+function _gsSitzungSteht() {
+  try {
+    if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return false;
+    var t = gsStore.get('gs_sb_token', null);
+    return typeof t === 'string' && t.split('.').length === 3;
+  } catch (_) { return false; }
+}
+function _gsErinnerungWarten() { return _gsAnmeldungSteht() || !_gsSitzungSteht(); }
 function gsErinnerungZuHeute() {
-  if (_gsAnmeldungSteht()) {
+  if (_gsErinnerungWarten()) {
     if (window._gsErinnerung) return 'wartet';
     var s = window._gsErinnerung = { anmelden: GS_ERINNERUNG_ANMELDEN_VERSUCHE, abgleich: GS_ERINNERUNG_ABGLEICH_VERSUCHE, timer: 0 };
     s.timer = setInterval(function () {
       if (window._gsErinnerung !== s) { clearInterval(s.timer); return; }
-      if (_gsAnmeldungSteht()) { if (--s.anmelden <= 0) _gsErinnerungEnde(); return; }
+      if (_gsErinnerungWarten()) { if (--s.anmelden <= 0) _gsErinnerungEnde(); return; }
       if (window._gsInitialSyncDone !== true && --s.abgleich > 0) return;
       _gsErinnerungEnde();
       try { gsErinnerungZuHeute(); } catch (_) {}
