@@ -232,6 +232,9 @@ die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruef
    aus lat/latin/variety mit Synonym (`_gsLatKanon`), ein Namens-Teil nur fuer den Frost (`_gsKulturNachTeil`); erst die
    Pflanzen, dann die Vorhersage; „nicht geprüft" in jedem Zustand; eine Luecke ab heute ist keine Entwarnung, auch nicht im
    Warnfenster oder in Linas Wetterzeile. Der Zwilling gehoert zur Flaeche des Formulars (`_gsPlanTwinZurFlaeche`). *(sensor_check „Lina 17 · (kw)")*
+5. **Seit v33.120 zaehlt `variety` mit, nur einschraenkend:** ein Binomen der Liste dort (`_gsLatFeldBinom`) wendet `_gsPflanzeArt`
+   zu 'gift' oder 'widerspruch', nie zu einer Art und nie weg von 'gift' — der Bestand aus KI-Plaenen gilt ohne Umschreiben.
+   *(„Lina 17 · Sorte“)*
 
 ### Seit Lina 19 (ky, v33.91): die aelteren Schreib-Werkzeuge wie die Karten
 
@@ -305,8 +308,9 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
   (`gsSchaedlingeNotiert`: nur die Kategorie, 14 Tage, „notiert am“, nichts ueber heute) · die Ernte-Schaetzung (`gsKalenderEreignisse`,
   nur mit Kulturdaten, 7 Tage, „voraussichtlich“) · das Muster (`_gsPflegeMuster`).
 - Die Ernte nie fuer eine Pflanzung, deren Art die App als giftig kennt oder nicht pruefen kann: `_gsPflanzeGiftig(p)` (true · false ·
-  null) fragt `_gsPflanzeArt` ('gift') UND ein Binomen der Artenliste in `variety` — dorthin legt die Uebernahme eines KI-Plans das
-  Latein. Der Punkt erscheint nur bei false; der Kalender selbst prueft es noch nicht (Brett 865e4e4c). *(„Lina 24b“)*
+  null) fragt `_gsPflanzeArt` ('gift') UND jedes Latein-Feld (species, latin, lat, `variety` — dorthin legt die Uebernahme eines
+  KI-Plans das Latein). Seit v33.120 schaetzt schon der Kalender (R3) nur bei false, und L3 liest nur R3 — keine zweite Regel
+  (Brett 865e4e4c). *(„Lina 24b“, `kalender_check` „Prüfwerk R3 · Gift“)*
 - Nur im leeren Gespraech und nur mit Einblick; ohne Punkt keine Zeile, nie „alles in Ordnung“.
 - Der Block ist keine Nachricht: nicht in `_gsLinaMsgs`, nicht in `coach_messages`, nicht im Kontext. „Lina fragen“
   (`gsLinaAuffaelligFragen`) fuellt nur das Feld; gesendet wird erst mit Senden. *(„Lina 24“; `datum_check` T10)*

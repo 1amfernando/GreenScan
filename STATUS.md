@@ -12,6 +12,92 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-22 v33.120 — Giftlinie nach L3: keine Ernte-Schätzung und keine Gartenrezepte für eine Pflanzung mit dem Latein einer giftigen Art, auch im Sortenfeld
+
+**Auftrag:** Brett 865e4e4c, vom Koordinator als nächste Scheibe nach L3 gesetzt, mit Vorrang vor allem anderen in der Reihe. Der Plan
+(`_gsPflanzeArt` liest `variety` nur als Binomen der Liste, die Plan-Übernahme schreibt kein `latin`, R3 mit `_gsPflanzeGiftig`, L3 liest
+nur R3) ist angenommen, mit fünf Auflagen:
+- Zeit vorher und nachher, mit 60 Pflanzungen über das volle Fenster.
+- Ohne Artenliste keine Schätzung, und der Kalender sagt es mit Grund.
+- Vier Giftlagen und die Gegenrichtung, dazu eine Zählung über die Artenliste: wohin wandert die Antwort durch `variety`?
+- Wenn klein, der doppelte Punkt im Ernte-Grund (Befund ae52f7ce).
+- 865e4e4c „erledigt“ erst nach dem Merge, mit der Nummer.
+
+**Gebaut:**
+- **`_gsPflanzeArt` liest `variety`, nur einschränkend.** Der alte Rumpf heisst `_gsPflanzeArtOhneSorte`. Ein Binomen der Artenliste in
+  `variety` (`_gsLatFeldBinom`: Buchstaben, zwei Wörter, keine Gattung allein, in der Liste) wendet die Antwort zu `gift` (giftiges
+  Binomen) oder `widerspruch` (eine andere Art als der Name). Es ergibt nie eine Art, wo vorher keine war, und wendet nie ein `gift` oder
+  `pilz`. Ein Sortenname („Cherry Bomb“, „Ochsenherz“) ist kein Binomen der Liste und ändert nichts.
+- **`_gsPflanzeGiftig` liest jedes Latein-Feld** (species, latin, lat, variety) und beim Pilz auch den Namen. Vorher galt {Petersilie,
+  latin Amanita phalloides} als „nicht als giftig bekannt“: `_gsPflanzeArt` sagt dort `pilz`, nie `gift`.
+- **R3 im Kalender:** eine Ernte-Schätzung nur, wenn `_gsPflanzeGiftig(p)` `false` sagt, je Aufruf einmal je Angabe gerechnet. Bei `null`
+  (die Artenliste fehlt oder lädt) gibt es auch keine. `gsKalenderEreignisse(von, bis, {meta})` meldet dann `ernte_ungeprueft` (Anzahl und
+  Grund aus `gsArtenStand()`), und der Kalender schreibt unter die Tagesliste: „🧺 Für N Pflanzungen fehlt die Ernte-Schätzung: ob ihre Art
+  giftig ist, lässt sich gerade nicht prüfen. <Grund>“. Mit Liste steht der Satz nicht da.
+- **„Mir fällt auf“ (L3) liest nur noch R3.** Der eigene Filter aus dem Halt ist weg; „Lina 24b“ bewacht es (Gegenprobe G1b).
+- **Die Plan-Übernahme bleibt, wie sie ist** (`variety: p.latin`). Der Bestand gilt ohne Umschreiben, weil der Leser das Feld kennt. Ein
+  `latin` hätte Tomaten mit dem Synonym der Kulturdaten (*Lycopersicon lycopersicum*) „unbekannt“ gemacht.
+- **Namens-Index:** `_gsNamensArten` las je Aufruf die ganze Liste. Jetzt liest es `_gsBinomeDerListe().namenNorm`, gebaut im selben Lauf
+  wie die anderen Karten der Liste und mit ihnen in `_gsArtenListeNeu` geleert.
+- **Ein Datum am Satzende** trägt einen Punkt: `_gsDatumSatzende(d)` an den sieben Vorlagen, in denen `_gsKalDatumKurz` den Satz beendet
+  (eine im Kalender, sechs in L3). Die Vorlagen selbst bleiben, ihre Übersetzungen hängen am Wortlaut.
+
+**Geprüft:**
+- `kalender_check` „Prüfwerk R3 · Gift“: Petersilie + *Conium maculatum* und Schnittlauch + *Colchicum autumnale*, je in `variety` und
+  `latin`, und Petersilie + *Amanita phalloides* in `latin` haben keine Schätzung, stehen aber weiter als „gepflanzt“ im Kalender. Die 41
+  Kulturen nach Namen und mit ihrem Latein in `latin` und `variety`, „Cherry Bomb“ und *Lycopersicon esculentum* behalten ihre Schätzung.
+  Der Grund lautet „gepflanzt am TT.MM. Eine Schätzung“.
+- `kalender_check` „Prüfwerk R3 · Bestand und ohne Artenliste“, je in einer frisch geladenen App:
+  - Eine Pflanzung in der Form der Plan-Übernahme liegt vor dem Start im Speicher: keine Schätzung, 0 Gartenrezepte (gift), kein
+    Ernte-Punkt bei Lina. Die harmlose daneben behält ihre Schätzung.
+  - Die Artenliste fehlt (beide Ladeversuche abgebrochen) oder lädt (der zweite angehalten): keine Schätzung, `meta` und der
+    gezeichnete Satz nennen den Grund.
+  - Mit Liste kein Satz.
+- `sensor_check` „Lina 17 · Sorte“: die Gartenrezepte für dieselben Lagen; Maiglöckchen + Bärlauch-Latein bleibt gift; „Basilikum-Topf“
+  + *Ocimum basilicum* bleibt ohne Art; Petersilie + *Daucus carota* ist `widerspruch` mit Satz; Bestand beim Start gelesen.
+- `sensor_check` „Lina 24b“ misst jetzt gegen dieselbe Pflanzung ohne Latein (dort schätzt der Kalender). Neu: (h) *Amanita* in `latin`,
+  (i) „Fliegenpilz“. „Lina 24“ (h), (h2), (m), (m2): kein „..“.
+- Alter Stand (3e93bb6) gegen die neuen Fälle: alle vier rot, mit den erwarteten Gründen.
+- 11 Gegenproben, jede einzeln rot an ihrer Stelle:
+  - R3 ohne Prüfung (G1b) → R3 · Gift, Bestand, Lina 24b.
+  - `null` wie `false` (G2) → fehlt, lädt, Lina 24b (f).
+  - ohne Satz (G3) → fehlt, lädt.
+  - `_gsPflanzeArt` ohne `variety` (G4) → Lina 17 · Sorte (a)(b)(f)(g), Bestand.
+  - `variety` ergibt eine Art (G5) → Lina 17 · Sorte (e), 7 Rezepte.
+  - `variety` hebt `gift` auf (G6) → Lina 17 · Sorte (c), 26 Rezepte.
+  - Helfer ohne species/latin/lat (G7) → R3 · Gift, Lina 24b (h).
+  - Helfer ohne Pilz-Namen (G8) → Lina 24b (i).
+  - doppelter Punkt (G9) → R3 · Gift, Lina 24 (h)(h2).
+  - kaputter Index (G10) → Gleichheit 3'428 von 7'066.
+- Zählung über die Artenliste (Auflage 3), alt 3e93bb6 gegen neu:
+  - Ohne `variety` ist jede Antwort gleich.
+  - Jeder der 4'552 Einträge mit seinem eigenen Latein: 4'540 unverändert, 11 Art → widerspruch (Einträge mit geteiltem Namen:
+    Erdbeere, Kohl, Salbei, Petersilie mit *P. sativum*), 1 Art → gift (Vogelbeere (Sorbus): das Binomen trägt die Liste auch als giftig).
+  - Die 41 Kulturen × 3'353 Binomen: 101'268 Art → widerspruch, 18'612 Art → gift, 2'585 ohne Art → gift, 15'008 unverändert.
+  - Keine Antwort hin zu einer Art, keine weg von gift.
+- Gleichheit des Namens-Index über 7'066 Namen (alle Namen der Liste mit ±n, die Kulturen, Sonderfälle): gleich.
+- Alt (Kopf von #392, efc9609) gegen neu, je Name der Artenliste und der Kulturen ohne Sortenfeld (3'370 Namen): `_gsPflanzeArt`,
+  `_gsNamensArten` und `gsGartenRezepte` (Zustand, Grund, Rezepte, Pflanzen-Block) 3'370 von 3'370 gleich.
+- Zeit (60 Pflanzungen mit Kulturdaten, 60 Pflanzen mit Verlauf):
+  - vorher, ohne Drosselung: Monat 10 ms, Jahr 16 ms.
+  - mit Giftprüfung, ohne Index: Monat 15 ms, Jahr 55 ms.
+  - mit Index: Monat 10 ms, Jahr 17 ms.
+  - gedrosselt 4×: vorher Monat 63 / Jahr 116 ms, ohne Index 126 / 384 ms, mit Index 49 / 75 ms.
+  - Einmal je Sitzung baut der erste Aufruf die Karten der Artenliste (27 ms, gedrosselt rund 130 ms); vorher baute sie der Kalender nicht.
+- Gefahren, nur was der Diff berührt:
+  - `sensor_check` voll 91/0, `kalender_check` voll 60/0.
+  - `kalender_check` war unter Last einmal rot (zehn Läufe gleichzeitig), an „Heute zu tun“: 8 statt 1 Aufgabe. Allein ist er grün; der Fall
+    berührt den Diff nicht.
+  - `robust_check` 39/0, `statik_check` 10/0, `austausch_check` 49/0, `nutzersicht_check` 17/0, `datum_check` 11/0, `i18n_check` grün.
+  - `scan_check` 89/0: der erste Block auf HS5 gefiltert, die übrigen Blöcke vollständig.
+  - `rezept_link_check` ohne Fehler (524 Einträge).
+  - `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main.
+- Nebenbei, der Name allein: 2 von 3'370 Namen ergeben eine Art, deren Binomen die Liste auch als giftig führt („Vogelbeere (Sorbus)“,
+  „Oscillatoria“). Keiner bekommt ein Rezept, darum kein Befund.
+
+**Offen:** brett:2026-12-22-865e4e4c (behoben in diesem Stand; „erledigt“ nach dem Merge, mit der Nummer) · brett:2026-12-22-ae52f7ce (ebenso)
+**Nicht geprüft:** ein echtes Telefon · ob die KI in einem Plan je ein Latein schreibt, das einem Sortennamen gleicht (gezählt ist nur die Artenliste) · was die App ohne Artenliste sonst noch zeigt (gemessen ist der Kalender)
+
 ### 2026-12-22 (lm) - kein Bump: das Adressbuch — jede Sitzung sieht, welche andere gerade woran arbeitet und wie sie sie erreicht; dazu 22 Fragen ohne Antwort beantwortet oder entscheidungsreif
 
 **Auftrag:** Fernando, 21.12.2026: „Verbinde alle agenten. Lass sie kommunizieren“.
@@ -21678,9 +21764,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.119` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.117, gestapelt auf L3 v33.118) · SW-Cache `gs-v33.119` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.120` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.119) · SW-Cache `gs-v33.120` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **110'105 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.119, 22.12.2026, 7'291'739 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **110'163 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.120, 22.12.2026, 7'296'617 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
