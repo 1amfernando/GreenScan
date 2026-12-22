@@ -8669,7 +8669,7 @@ window.gsRefreshAdminFlag = function() {
     var srow = document.getElementById('settings-admin-row');
     if (srow) srow.style.display = isWhitelisted ? '' : 'none';
     var stat = document.getElementById('admin-mode-status');
-    if (stat) stat.textContent = IS_ADMIN ? '✅ Admin-Modus aktiv' : 'Inaktiv';
+    if (stat) stat.textContent = IS_ADMIN ? '✅ Admin-Modus aktiv' : ((window.gsI18n && gsI18n.t) ? gsI18n.t('settings_admin_inactive', 'Inaktiv') : 'Inaktiv');
   } catch(_){}
 };
 // ═══ v31.17: GARTENÜBERBLICK („Mein Garten") ══════════════════════════
@@ -61656,7 +61656,7 @@ function initSettingsScreen() {
 
   // Admin status
   const adminEl = document.getElementById('admin-mode-status');
-  if (adminEl) adminEl.textContent = IS_ADMIN ? '✅ Admin-Modus aktiv' : 'Inaktiv';
+  if (adminEl) adminEl.textContent = IS_ADMIN ? '✅ Admin-Modus aktiv' : ((window.gsI18n && gsI18n.t) ? gsI18n.t('settings_admin_inactive', 'Inaktiv') : 'Inaktiv');
 }
 
 // v23.94: Wrapper auf zentralen gsNotif-Helper (alert() durch Toast ersetzt)
@@ -87984,7 +87984,11 @@ function gsRegisterServiceWorker() {
           }
         }
         if (!name) continue;
-        el.setAttribute('aria-label', name.slice(0, 120));
+        // Scheibe 5b: wie bei den Symbol-Knoepfen (labelize) — uebersetzen und das Original merken, statt auf ein
+        // spaeteres gsI18n.applyToDOM() zu hoffen.
+        name = name.slice(0, 120);
+        el.setAttribute('data-i18n-orig-aria-label', name);
+        el.setAttribute('aria-label', (window.gsI18n && typeof gsI18n.tText === 'function') ? gsI18n.tText(name) : name);
         n++;
       }
     } catch (_) {}
@@ -89627,7 +89631,14 @@ window.gsRenderGardenStats = function(){
           var title = btn.getAttribute('title');
           if (title) lbl = title;
         }
-        if (lbl) { btn.setAttribute('aria-label', lbl); fixed++; }
+        // Scheibe 5b: das Label SELBST uebersetzen und das deutsche Original merken. Diese Nachruestung laeuft 500 ms
+        // nach dem Start, also nach der Start-Uebersetzung; uebersetzt wurde sie bis dahin nur nebenbei von einem
+        // spaeteren gsI18n.applyToDOM() (19 „Schliessen“-Knoepfe blieben ohne dieses deutsch, i18n_check).
+        if (lbl) {
+          var uebersetzt = (window.gsI18n && typeof gsI18n.tText === 'function') ? gsI18n.tText(lbl) : lbl;
+          btn.setAttribute('data-i18n-orig-aria-label', lbl);
+          btn.setAttribute('aria-label', uebersetzt); fixed++;
+        }
       });
       return fixed;
     } catch(_) { return 0; }
