@@ -35,6 +35,7 @@ supabase/functions/   Edge-Functions; _shared/*.mjs = Regeln, die Deno UND Node 
 supabase/migrations/  SQL, alle idempotent; „nicht angewandt" steht dabei, bis es angewandt ist
 docs/                 lebende Doku (KALENDER-V1, PLANER-V3, SCANNER-V3, OEKOSYSTEM-V1, FUER-FERNANDO)
 docs/_archiv/         55 historische Auftraege — nicht die Gegenwart
+docs/status/          die Routine-Eintraege, je eine Datei (neueste zuletzt)
 CLAUDE.md             das ausfuehrliche Tagebuch · STATUS.md  was laeuft · ROADMAP.md  was kommt
 ```
 

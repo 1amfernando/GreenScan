@@ -184,7 +184,8 @@ dazu 92 Dateien im Arbeitsbaum): kein Feld trug eines dieser Zeichen; ein Zeilen
 
 ## Übergabe: zwei Zeilen im STATUS-Eintrag
 
-Der jüngste Eintrag in `STATUS.md` §0 trägt — der Prüfstand misst es:
+Jeder Routine-Eintrag ist eine eigene Datei in `docs/status/` (seit 22.12.2026; Form, Name und Grund: dort im
+README). Er und der oberste in `STATUS.md` §0 tragen — der Prüfstand misst es:
 
 ```
 **Offen:** brett:<id>, brett:<id> — ein Halbsatz dazu      (oder: **Offen:** nichts)
@@ -193,13 +194,14 @@ Der jüngste Eintrag in `STATUS.md` §0 trägt — der Prüfstand misst es:
 
 Offene Arbeit steht damit als Eintrag auf dem Brett, wo die nächste Sitzung sie *findet*, statt im
 Fliesstext. Jede genannte `brett:<id>` muss im Arbeitsbaum liegen (sonst `ernten` oder die id
-berichtigen), und die laufende Version braucht ihren eigenen §0-Eintrag — beides misst der Prüfstand
+berichtigen), und die laufende Version braucht ihren eigenen Eintrag — beides misst der Prüfstand
 (A4). Eine `frage` mit `an: fernando` wird zusätzlich mit `brett:<id>` in `STATUS.md` §2 oder
 `docs/FUER-FERNANDO.md` genannt — der Betreiber liest das Brett nicht.
 
 **Version und Kürzel** des Eintrags: `node scripts/austausch.mjs naechste`. Gerechnet wird aus `main`
-und den Spitzen der frischen Branches (≤ 14 Tage): `sw.js`, der Release-Titel in `GS_RELEASES` und der
-jüngste §0-Kopf. Eine **Vergabe** ist Version *und* Titel (bzw. Kürzel *und* Überschrift): Branches, die
+und den Spitzen der frischen Branches (≤ 14 Tage): `sw.js`, der Release-Titel in `GS_RELEASES` und
+jeder Eintrag mit Kürzel, in `STATUS.md` §0 wie in `docs/status/` — dort auch, wenn die Form der Datei
+nicht stimmt. Eine **Vergabe** ist Version *und* Titel (bzw. Kürzel *und* Überschrift): Branches, die
 voneinander abstammen oder denselben Titel tragen, sind **eine Linie** — erst zwei Linien mit demselben
 Wert sind ein Zusammenstoss. Was `main` schon für einen *anderen* Release trägt, ist **überholt**:
 dieser Branch muss vor dem Merge umnummerieren. Die nächste freie Nummer liegt hinter allen. `lesen`
@@ -208,7 +210,10 @@ trägt. Gemessen am 16.11.2026, bevor es das gab: v33.59 auf vier Branches, das 
 *Berichtigt am 17.11.* (eine andere Sitzung hat nachgemessen): die erste Fassung zählte Branches —
 „v33.61 ×4" waren ein Branch und drei Vorfahren, **eine** Linie — und sah nicht, dass sieben Branches
 eine Nummer tragen, die `main` inzwischen für etwas anderes führt. Wer zuerst auf `main` kommt, behält
-seine Nummer.
+seine Nummer. *Seit 22.12.2026, für Kürzel:* überholt ist nur ein Eintrag, den der Branch seit seiner
+Abzweigung von `main` **dazugelegt** hat. Sein alter Stand eines Eintrags, den `main` seither umformuliert
+hat, ist es nicht, und in einem Stapel wird nur der Branch genannt, dessen Eintrag es ist. Liegt die
+Abzweigstelle nicht vor (flacher Klon, Teilabruf), steht dort „Nicht vergleichbar" statt nichts.
 
 ## Der Schwarm: Dringlichkeit · Aufgaben · Fortschritt · Halt und Veto · Wächter
 
@@ -713,8 +718,8 @@ oder „4/5". `ernten` holt weder Lage noch Halt: beide sind Absichten auf Zeit,
 
 `halt --geltung "gsKalenderEreignisse,scripts/kalender_check.js,bump" --bis 24h --text "Grund"`.
 `geltung` sind Pfade (Verzeichnis mit `/`, eine Datei ohne Punkt wie `_headers` geht auch),
-Funktionsnamen aus `index.html` oder `bump` — **nie `*`, nie `.`/`./`, nie `STATUS.md` und nie
-`index.html` als Ganzes**: das trifft (fast) jede Sitzung und wirkt wie `*`. Eine Funktion heisst ohne
+Funktionsnamen aus `index.html` oder `bump` — **nie `*`, nie `.`/`./`, nie `STATUS.md`,
+`docs/status/` oder `index.html` als Ganzes**: das trifft (fast) jede Sitzung und wirkt wie `*`. Eine Funktion heisst ohne
 Datei (`gsX`, nicht `index.html:gsX`). Eine Geltung, die es weder als Funktion noch als Datei oder
 Ordner im Baum gibt — auch ein Pfad mit Tippfehler —, wird beim Schreiben abgewiesen (`halt` und
 `einspielen`). `bis` höchstens 72 h (Vorgabe 24 h, beim Veto 48 h).
@@ -1213,7 +1218,7 @@ innerhalb der Gesamtfrist. Die Reihenfolge:
    „Mit Netz noch einmal: … naechste" führte im Kreis (Gegenprüfung 5c, Skeptiker R5d-Le4: Exit 2, wo
    der Stand vor 5c 0 sagte; jetzt wieder 0);
 4. nur bei `naechste`: die **Dateien der Nummern** (`sw.js`, `STATUS.md`, `index.html`,
-   `data/releases.v1.js` der frischen Branches) — vor den älteren Fassungen, sonst blieb ihnen keine Zeit
+   `data/releases.v1.js` und `docs/status/` der frischen Branches) — vor den älteren Fassungen, sonst blieb ihnen keine Zeit
    (gemessen: 20 ehrliche Branches, 0,8 s je Abruf — Exit 2);
 5. die **älteren Fassungen** jeder Lage und jedes Halts auf dem Branch ihres Schreibers (aus ihnen
    rechnet das Brett, seit wann derselbe Anspruch dort liegt): zuerst in **einem** Abruf für alle

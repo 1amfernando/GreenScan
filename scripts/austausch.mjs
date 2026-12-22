@@ -682,10 +682,11 @@ function markenBlock(m, ausfuehrlich) {
   if (m.grund) { if (ausfuehrlich) aus('\nNicht rechenbar: ' + m.grund); return; }
   const vs = m.versionen.map(x => x.wert + linienText(x)).join(' · '), ks = m.kuerzel.map(x => '(' + x.wert + ')' + linienText(x)).join(' · ');
   const hierWarnt = m.hier.auchAuf.version.length || m.hier.auchAuf.kuerzel.length || m.hier.ueberholt.version || m.hier.ueberholt.kuerzel || m.hier.unplausibel || (m.zukunft && m.zukunft.length);
-  if (!ausfuehrlich && !vs && !ks && !m.ueberholt.length && !hierWarnt) return;
+  if (!ausfuehrlich && !vs && !ks && !m.ueberholt.length && !m.ungeklaert.length && !hierWarnt) return;
   // Ein Kuerzel, das sich nicht bestimmen laesst, heisst so — mit Grund, nie „(null)" (Gegenpruefung 5, Skeptiker).
   aus('\nVERGEBEN auf frischen Branches, noch nicht auf main (' + m.basis.version + (m.basis.kuerzel ? ', (' + m.basis.kuerzel + ')' : ', kein STATUS-Kuerzel') + '): ' + (vs || 'keine Version') + '   ·   Kuerzel: ' + (ks || 'keines'));
   aus('  → naechste freie Version: ' + m.naechsteVersion + '   ·   naechstes freies STATUS-Kuerzel: ' + kuerzelText(m) + '   (wer zuerst auf main kommt, behaelt seine; die anderen nummerieren um)');
+  if (ausfuehrlich) aus('  → dein Eintrag dazu ist eine eigene Datei: ' + A.STATUS_ORDNER + '/' + new Date().toISOString().slice(0, 10) + '-' + (m.naechstesKuerzel || '<kuerzel>') + '.md   (nicht mehr oben in STATUS.md §0 — ' + A.STATUS_ORDNER + '/README.md)');
   for (const x of m.versionen) if (x.linien.length > 1) aus('  !! ' + x.wert + ' ist auf ' + x.linien.length + ' Linien zugleich vergeben: ' + x.linien.map(l => l.refs.map(kurzRef).join(', ')).join('  |  '));
   for (const x of m.kuerzel) if (x.linien.length > 1) aus('  !! (' + x.wert + ') ist auf ' + x.linien.length + ' Linien zugleich vergeben: ' + x.linien.map(l => l.refs.map(kurzRef).join(', ')).join('  |  '));
   if (m.ueberholt.length) {
@@ -695,15 +696,16 @@ function markenBlock(m, ausfuehrlich) {
     for (const [ref, l] of [...proRef].slice(0, ausfuehrlich ? 1e9 : 6)) aus('     ' + kurzRef(ref) + '   ' + l.map(u => (u.art === 'kuerzel' ? '(' + u.wert + ')' : u.wert)).join(' + '));
     if (!ausfuehrlich && proRef.size > 6) aus('     … +' + (proRef.size - 6) + ' weitere — `naechste`');
   }
+  if (m.ungeklaert.length) aus('  !! Nicht vergleichbar — main traegt diese Kuerzel unter einer anderen Ueberschrift, und die Abzweigstelle liegt hier nicht (flacher Klon oder Teilabruf); im vollen Klon klaert es sich: ' + m.ungeklaert.slice(0, ausfuehrlich ? 1e9 : 6).map(x => '(' + x.wert + ') ' + (x.ref ? kurzRef(x.ref) : 'dein Arbeitsbaum')).join(', ') + (!ausfuehrlich && m.ungeklaert.length > 6 ? ' … +' + (m.ungeklaert.length - 6) : ''));
   if (m.hier.auchAuf.version.length) aus('  !! Dein Arbeitsbaum traegt ' + m.hier.version + ' — auch vergeben auf ' + m.hier.auchAuf.version.map(kurzRef).join(', ') + ' (andere Linie). Frei waere ' + m.naechsteVersion + '.');
-  if (m.hier.auchAuf.kuerzel.length) aus('  !! Dein STATUS-Eintrag heisst (' + m.hier.kuerzel + ') — auch vergeben auf ' + m.hier.auchAuf.kuerzel.map(kurzRef).join(', ') + ' (andere Linie). Frei waere ' + kuerzelText(m) + '.');
+  for (const x of m.hier.doppelt) aus('  !! Dein STATUS-Eintrag heisst (' + x.kuerzel + ') — auch vergeben auf ' + x.refs.map(kurzRef).join(', ') + ' (andere Linie). Frei waere ' + kuerzelText(m) + '.');
   if (m.hier.ueberholt.version) aus('  !! Dein Arbeitsbaum traegt eine Version, die main schon fuer „' + knapp(m.hier.ueberholt.version, 70) + '" fuehrt. Frei waere ' + m.naechsteVersion + '.');
   if (m.hier.version) aus('  (Dein Arbeitsbaum traegt schon ' + m.hier.version + ' — sie ist in „naechste freie" eingerechnet.)');
   if (m.hier.kuerzel) aus('  (Dein juengster STATUS-Eintrag heisst schon (' + m.hier.kuerzel + ') — fuer einen WEITEREN Eintrag ' + kuerzelText(m) + '.)');
   if (m.unplausibel && m.unplausibel.length) aus('  !! Nicht gezaehlt — mehr als ' + A.SPRUNG_MAX + ' Versionen ueber main (Tippfehler?): ' + m.unplausibel.map(u => kurzRef(u.ref) + ' ' + u.wert).join(', '));
   if (m.hier.unplausibel) aus('  !! Dein Arbeitsbaum traegt ' + m.hier.unplausibel + ' — mehr als ' + A.SPRUNG_MAX + ' Versionen ueber main (Tippfehler?), nicht gezaehlt. Frei waere ' + m.naechsteVersion + '.');
   if (m.zukunft && m.zukunft.length) aus('  !! ' + m.zukunft.length + ' Branch(es) mit Commit-Zeit in der Zukunft — ihre Nummern sind MITGEZAEHLT: ' + m.zukunft.slice(0, 4).map(x => kurzRef(x.ref) + ' (' + x.zeit.slice(0, 10) + ')').join(', '));
-  if (m.hier.ueberholt.kuerzel) aus('  !! Dein juengster STATUS-Eintrag nutzt ein Kuerzel, das auf main schon „' + knapp(m.hier.ueberholt.kuerzel, 70) + '" heisst. Frei waere ' + kuerzelText(m) + '.');
+  if (m.hier.ueberholt.kuerzel) aus('  !! Dein Arbeitsbaum traegt ein STATUS-Kuerzel, das auf main schon „' + knapp(m.hier.ueberholt.kuerzel, 70) + '" heisst. Frei waere ' + kuerzelText(m) + '.');
   if (ausfuehrlich) {
     for (const x of m.versionen.concat(m.kuerzel)) for (const l of x.linien) if (l.titel) aus('    ' + (x.wert[0] === 'v' ? x.wert : '(' + x.wert + ')') + '  ' + l.refs.map(kurzRef).join(', ') + '   „' + knapp(l.titel, 90) + '"');
     for (const u of m.ueberholt) aus('    ' + kurzRef(u.ref) + '  ' + (u.art === 'kuerzel' ? '(' + u.wert + ')' : u.wert) + ' = „' + knapp(u.titel, 60) + '"  — auf main: „' + knapp(u.mainTitel, 60) + '"');
@@ -1041,7 +1043,7 @@ function schreiben(e, vonVorab) {
       const kv = A.klassenVorschlag(neuE, b2.eintraege), abl2 = A.ableiten(b2.eintraege);
       if (kv.length) { aus('\nFEHLERKLASSE? Diese koennten passen — nachschlagen, das Suchmuster fahren, dann `antworte ' + g.id.slice(-4) + ' --klasse <id>`:'); kv.forEach(x => { const sm = A.klasseWirksam(x.klasse, abl2.rueck).suchmuster; aus('  ' + x.klasse.id + '  ' + knapp(x.klasse.titel, 90) + '\n      Suche: ' + (sm ? zeilenweise(sm, 13) : '(kein Suchmuster)')); }); }
     }
-    const vw = A.vorwissen(neuE, { 'STATUS.md': liesRel('STATUS.md'), 'CLAUDE.md': liesRel('CLAUDE.md') });
+    const vw = A.vorwissen(neuE, { [A.STATUS_ORDNER]: A.statusDateien(WURZEL).map(x => '\n' + x.text).join('\n'), 'STATUS.md': liesRel('STATUS.md'), 'CLAUDE.md': liesRel('CLAUDE.md') });
     if (vw.length) { aus('\nVORWISSEN — im Tagebuch steht dazu schon etwas (juengste Stelle; lies sie, bevor du neu misst):'); vw.slice(0, 5).forEach(x => aus('  ' + x.name + '  → ' + x.datei + ', ' + x.stellen + ' Stelle' + (x.stellen === 1 ? '' : 'n') + (x.abschnitt ? ' · „' + knapp(x.abschnitt, 90) + '"' : ''))); }
   }
   // Kritisch oder an Fernando: er liest STATUS §2 — sonst wird der Pruefstand (A5/A7) rot, und das erst in der CI.
