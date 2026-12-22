@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-22-f2eafac6",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "12:05:38",
+  "von": "sitzung/claude/wonderful-knuth-rc79yt",
+  "stand": "v33.119",
+  "titel": "Mein Plan zeigt „0 von 0 übrig“, wenn der Server das Kontingent nicht liefert: gsQuotaPeek gibt das Fehlerobjekt von sbFetch zurück statt seines Rückfalls",
+  "text": "Anlass: die Texte-Sitzung sah die Anzeige auf ihrem Testserver. Scans sperrt es nicht: callAI und callVisionAI fragen nur allowed === false. gsQuotaConsume hat dieselbe Bauform. Nicht geprüft: ob es live vorkommt.",
+  "vorschlag": "Bei r.error den Rückfall nehmen und in Mein Plan sagen, dass der Stand gerade nicht geladen werden konnte — nicht „unbegrenzt“ und nicht 0.",
+  "beleg": [
+    "gsQuotaPeek in Node mit gestelltem sbFetch ausgeführt (v33.119): Antwort {data:null,error} ergibt „0 von 0 übrig“, eine Ausnahme ergibt „unbegrenzt“ (der gemeinte Rückfall), {limit:10,used:3} ergibt „7 von 10 übrig“. sbFetch wirft nie (CLAUDE.md §3.5), der Rückfall _failopen läuft also bei keinem Serverfehler."
+  ],
+  "stichworte": [
+    "gsQuotaPeek",
+    "gsQuotaConsume",
+    "mein-plan",
+    "kontingent"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "async function gsQuotaPeek(feature) {"
+    }
+  ]
+}
