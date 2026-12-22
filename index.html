@@ -10890,10 +10890,14 @@ function gsHeuteGruppen() {
 }
 window.gsHeuteGruppen = gsHeuteGruppen;
 function _gsHeuteWann(d) {
+  // „heute“ und „morgen“ ueber die Tabellen-Schluessel der alten Liste (F3): ein einzelnes klein
+  // geschriebenes Wort verwirft der Uebersetzungs-Sammler als Schluesselnamen — die zwei Woerter
+  // blieben in fr/it/en/es deutsch. Derselbe Wortlaut wie im Pflanzenprofil (getDueLabel: „Morgen faellig“).
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
   if (d < -1) return '<span class="urgent">' + escHtml(_gsSatz('seit {1} Tagen überfällig', -d)) + '</span>';
   if (d === -1) return '<span class="urgent">' + escHtml(_gsSatz('seit 1 Tag überfällig')) + '</span>';
-  if (d === 0) return '<span class="urgent">' + escHtml(_gsSatz('heute')) + '</span>';
-  if (d === 1) return escHtml(_gsSatz('morgen'));
+  if (d === 0) return '<span class="urgent">' + escHtml(_t('due_today', 'Heute fällig')) + '</span>';
+  if (d === 1) return escHtml(_t('due_tomorrow', 'Morgen fällig'));
   return escHtml(_gsSatz('in {1} Tagen', d));
 }
 function _gsHeuteKarte(e) {

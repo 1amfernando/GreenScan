@@ -878,6 +878,44 @@ const FAELLE = [
     },
   },
   {
+    // F3 (Lese-Prüfung #383): „heute" und „morgen" auf den Karten standen als _gsSatz('heute') / _gsSatz('morgen') da.
+    // Ein einzelnes klein geschriebenes Wort verwirft der Sammler als Schlüsselnamen — beide blieben in fr/it/en/es
+    // deutsch. Jetzt gehen sie über die Tabellen-Schlüssel due_today / due_tomorrow. Gemessen am gerenderten Fenster,
+    // mit einer gestellten Übersetzung: was die Sprachschicht für den Schlüssel liefert, muss auf der Karte stehen.
+    name: '„Heute" · „heute" und „morgen" auf den Karten kommen aus der Übersetzungstabelle (due_today, due_tomorrow), nicht aus einem Wort, das der Sammler verwirft',
+    lauf: async () => {
+      const sichern = { mp: myPlants, pl: (typeof plantings !== 'undefined') ? plantings : null, t: window.gsI18n && gsI18n.t };
+      const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
+      const gerufen = {};
+      try {
+        myPlants = [
+          { id: 'w-heute',  name: 'Heutig',  emoji: '🌿', tasks: { water: { active: true, intervalDays: 3, lastDone: iso(n - 3 * D) } } },
+          { id: 'w-morgen', name: 'Morgig',  emoji: '🌿', tasks: { water: { active: true, intervalDays: 3, lastDone: iso(n - 2 * D) } } },
+        ];
+        plantings = [];
+        // deutsch: der Wortlaut der Tabelle
+        gsHeuteOeffnen();
+        const karte = id => { const k = document.querySelector('#gs-heute [data-duetask^="' + id + '|"] .due-card-task'); return k ? k.textContent : '(fehlt)'; };
+        const de = [karte('w-heute'), karte('w-morgen')];
+        if (!/Heute fällig/.test(de[0]) || !/Morgen fällig/.test(de[1])) return { ok: false, warum: 'deutsch: „' + de[0] + '" / „' + de[1] + '"' };
+        const tab = (typeof GS_I18N_JS_STRINGS !== 'undefined') ? GS_I18N_JS_STRINGS : (window.GS_I18N_JS_STRINGS || {});
+        if (tab.due_today !== 'Heute fällig' || tab.due_tomorrow !== 'Morgen fällig') return { ok: false, warum: 'die Tabelle trägt einen anderen deutschen Text als der Aufrufort: ' + tab.due_today + ' / ' + tab.due_tomorrow };
+        // gestellte Übersetzung: der Schlüssel muss gefragt werden, und seine Antwort muss dastehen
+        const echt = gsI18n.t;
+        gsI18n.t = function (k, f) { gerufen[k] = 1; return k === 'due_today' ? 'AUJOURDHUI' : k === 'due_tomorrow' ? 'DEMAIN' : echt.apply(this, arguments); };
+        gsHeuteRender();
+        const fr = [karte('w-heute'), karte('w-morgen')];
+        if (!/AUJOURDHUI/.test(fr[0]) || !/DEMAIN/.test(fr[1])) return { ok: false, warum: 'mit einer Übersetzung für due_today/due_tomorrow steht auf den Karten „' + fr[0] + '" / „' + fr[1] + '" — „heute"/„morgen" gehen an der Tabelle vorbei und bleiben deutsch' };
+        return { ok: true, info: 'deutsch „Heute fällig" / „Morgen fällig" (Tabelle = Aufrufort) · gestellte Übersetzung steht auf beiden Karten' };
+      } finally {
+        if (sichern.t) gsI18n.t = sichern.t;
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+        myPlants = sichern.mp; if (sichern.pl) plantings = sichern.pl;
+        try { renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
     // v33.122 (Scheibe A): das Pflanzenprofil — die aufgeklappte Karte in fünf Abschnitten.
     // Nur Anzeige und Bedienung: kein neuer Speicher-Schlüssel, die Aufgaben-Tage aus
     // _gsTaskDays (derselben Rechnung wie „Heute"), Abhaken über gsQuickDone, und die Karte
