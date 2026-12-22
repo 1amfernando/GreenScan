@@ -2268,3 +2268,19 @@ nicht mit (gemessen am 22.12.2026; der Stand „Wie geht es dir?“ nennt beide)
 **Der Vorschlag** (`brett:2026-12-22-4c1273ca`, nicht gebaut): eine Benachrichtigung der Pflanzen-Stimme — der Satz der
 Pflanze als Titel, darunter Name und Messwert, bei mehreren Pflanzen EINE gebündelte Meldung; nie ohne Wert von heute,
 nie ein Befehl. Er stammt von der zweiten Koordinations-Sitzung und wartet auf dein Ja oder Nein.
+
+## 35 · Artenfotos und unbestätigte Artnamen — zwei Entscheidungen (22.12.2026)
+
+**a) Ein echtes Foto je Art.** Gemessen: für 2'304 von 2'499 bestätigten Arten gibt es bei GBIF/iNaturalist ein Foto unter CC0 oder CC BY,
+also frei nutzbar mit Namensnennung. Heute lädt die App beim Öffnen einer Art ein Bild von Wikipedia. Zu entscheiden ist der Ort:
+
+| Weg | Dafür | Dagegen |
+|---|---|---|
+| **Eigener Speicher (Empfehlung)** | kein neuer Empfänger in der Datenschutzerklärung, Bilder bleiben, auch ohne Wikipedia | rund 60 MB Speicher (geschätzt, 25 KB je Bild), einmaliger Upload in einen öffentlichen Bucket |
+| Direkt von iNaturalist laden | nichts zu speichern | neuer Empfänger: CSP und beide Datenschutztexte ändern, Bilder können verschwinden |
+
+Auch diese Fotos sind von einer Gemeinschaft bestimmt, nicht amtlich. Giftige Arten und ihre Doppelgänger sollte vor der Freigabe ein Mensch ansehen.
+
+**b) 554 Einträge mit einem lateinischen Namen, den GBIF nicht kennt.** Liste: `docs/arten-namen-gbif.csv`. Seit v33.123 tragen sie einen Hinweis.
+**Empfehlung:** aus der Artenliste nehmen, denn auch ihr Text ist abgeschnittener Einlese-Text. Dagegen spricht nur, dass Favoriten auf so einen Eintrag
+verloren gehen. Nichts ist gelöscht, bis du Ja sagst.

@@ -295,6 +295,40 @@ render, wiring (Öffner 60, alle gehen auf), statik, i18n, a11y, touch, escape, 
 **Offen:** brett:2026-12-08-edb5, brett:2026-12-08-cdcb
 **Nicht geprüft:** ein echtes Telefon; perf, offline, sync, apk und die übrigen Teile von sicherheit nur in der CI.
 
+### 2026-12-22 v33.123 — Arten als 3D-Modell — drehen, einen Teil antippen, die Karte dazu lesen
+
+**Auftrag:** Fernando, 22.12.2026: alle Arten zu 100 % richtig erkennen, jeder neuen Art sofort einen Steckbrief ohne Erfundenes geben,
+je Art ein eigenes Bild, dazu 3D-Modelle, bei denen man jeden Teil antippen kann.
+
+**Geliefert ist der Teil, der ohne fremde Quelle belegbar ist: das 3D-Modell.** Im Artendetail steht ein Knopf für 3'393 von 4'552
+Einträgen. Das Modell entsteht im Code (Three.js liegt im Repo, geladen erst beim Öffnen) aus 54 Bauplänen, einem je Gattungsgruppe.
+Ein Tipp auf einen Teil fährt heran und öffnet eine Karte mit zwei getrennten Quellen: „Aus der Artenliste“ (wörtlich) und „Allgemeine
+Botanik“. Die Giftstufe der Art und ihre Verwechslungen stehen auf jeder Karte, zur Essbarkeit eines Teils steht nie etwas da.
+
+**Was daran bewusst so ist:**
+- Zugeordnet wird über die Gattung, nie über Familie oder Kategorie: `cat: wildpflanze` enthält Bäume, Farne, Einlese-Reste
+  („Vestiti“, „Radulae“) und eine Hornisse. Ohne sicheren Bauplan gibt es keinen Knopf (1'159 Einträge: 554 mit unbestätigtem Namen, dazu Mikro-Algen, Orobanche, Ficus …).
+- Das Modell zeigt den Bauplan der Gattung, kein Abbild der Art, und sagt das beim Öffnen.
+
+**Dabei gefunden: 554 lateinische Namen der Artenliste gibt es bei GBIF nicht** (536 aus der Buch-Einlese Schmeil/Fitschen). Dort blieb die falsche
+Gattung stehen: „Crocus pseudacorus“ ist eine Schwertlilie, „Alisma umbellatus“ die Schwanenblume. Die Einträge sind nicht geändert, tragen aber
+im Artendetail einen Hinweis und kein Modell (`GS_NAMEN_UNBELEGT`, Tabelle `docs/arten-namen-gbif.csv`, Messung `scripts/arten_gbif_abgleich.py`).
+
+> **Ein Merkmal, über das man zuordnet, muss selbst belegt sein.** Die Gattung schien der sichere Schlüssel, sicherer als Familie und Kategorie —
+> und war bei jedem achten Eintrag das Ergebnis eines Lesefehlers. Der eigene Prüfstand war dabei grün. Gefunden hat es erst eine Quelle von aussen.
+
+**Nicht geliefert, mit Grund:**
+- **100 % richtige Erkennung** kann keine Bilderkennung zusagen, auch diese nicht. Das bleibt so stehen, gerade bei Pilzen.
+- **Ein Bild je Art:** ein von einer KI erzeugtes Bild wäre für eine Bestimmungs-App erfunden. Der Weg sind freie Fotos mit Nachweis
+  (brett:2026-12-22-9dc84921). Gemessen am 22.12.2026: für 2'304 von 2'499 bestätigten Arten
+  gibt es ein frei lizenziertes Foto (GBIF/iNaturalist, CC0 oder CC BY). Wo sie liegen sollen, entscheidet Fernando (FUER-FERNANDO §34).
+- **Neue Arten:** der Steckbrief aus Belegen besteht seit v33.99/v33.100 und ist hier unverändert.
+
+**Geprüft:** neuer Prüfstand `modell3d_check` (M1–M9), jedes Modell als Bild angesehen. Dabei gefunden und behoben: überbelichtete Farben, eine flache
+Baumkrone, der Lauch mit einer Einzelblüte, und die Blatt-Karte des Bärlauchs ohne Herbstzeitlose.
+
+**Offen:** brett:2026-12-22-9dc84921 (freie Fotos und Namensabgleich), brett:2026-12-22-9c55fa63 (Hornisse in der Artenliste), brett:2026-12-22-5890d2c0 (554 unbestätigte Namen: Scanner, Quiz und Suche behandeln sie noch als geprüft)
+**Nicht geprüft:** ein echtes Telefon (WebGL rechnete hier in Software, Tempo und Akku sind damit unbekannt); die Baupläne durch eine Fachperson; Übersetzungen der neuen Sätze (sie stehen in fr/it/en/es deutsch da, bis der Übersetzungslauf im Admin-Panel lief)
 ### 2026-12-22 v33.120 — Giftlinie nach L3: keine Ernte-Schätzung und keine Gartenrezepte für eine Pflanzung mit dem Latein einer giftigen Art, auch im Sortenfeld
 
 **Auftrag:** Brett 865e4e4c, vom Koordinator als nächste Scheibe nach L3 gesetzt, mit Vorrang vor allem anderen in der Reihe. Der Plan
