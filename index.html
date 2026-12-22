@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3331 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.102.20261208">
+<meta name="app-version" content="33.125.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -3482,7 +3482,7 @@ window._gsArtenFehlstart = function () {
         <div class="sr-loading-sub" id="sr-loading-sub" data-i18n="sr_loading_sub" data-i18n-fallback="Einen Moment — gleich kannst du eine Art bestimmen.">Einen Moment — gleich kannst du eine Art bestimmen.</div>
       </div>
 
-      <!-- Top-Bar · v33.102: nur noch was der Bildschirm braucht.
+      <!-- Top-Bar · v33.125: nur noch was der Bildschirm braucht.
            Bis v33.99 standen hier vier runde Symbole ohne Wort (🏠 💡 🕘 🔦).
            · 🏠 hiess „Startseite" und ist der EINZIGE Weg aus dem Scanner
              (die Tab-Leiste ist hier ausgeblendet) — er bleibt, als ✕ „Schliessen".
@@ -3527,7 +3527,7 @@ window._gsArtenFehlstart = function () {
         </div>
       </div>
 
-      <!-- Zoom (schwebende Pille rechts). v33.102: verborgen, bis die Kamera
+      <!-- Zoom (schwebende Pille rechts). v33.125: verborgen, bis die Kamera
            einen steuerbaren Zoom MELDET (gsKam.art() === 'zoom'). Ohne Zoom
            sind die Objektive die Stufen (Leiste darunter) — nie beides. -->
       <div class="scan-zoom" style="display:none;">
@@ -3577,7 +3577,7 @@ window._gsArtenFehlstart = function () {
       </button>
 
       <!-- Multi-Shot manuell sammeln -->
-      <!-- v33.102: „Sammeln" sagte nicht, was gesammelt wird. Es ist ein
+      <!-- v33.125: „Sammeln" sagte nicht, was gesammelt wird. Es ist ein
            zweites (und drittes) Foto DERSELBEN Pflanze, das mit dem Auslöser
            zusammen ausgewertet wird. -->
       <button onclick="gsCaptureMultiShot()" class="scan-sidebtn" aria-label="Weiteres Foto derselben Pflanze aufnehmen (bis 3)" title="Weiteres Foto derselben Pflanze (Blatt, Blüte, Stamm) — der Auslöser wertet alle zusammen aus">
@@ -20933,7 +20933,7 @@ window.gsKam = (function(){
   var linsen = [];        // [{deviceId, label, kurz}] — nur Rueckkameras
   var idx = 0;            // welche Linse gerade laeuft
   var geladen = false;
-  // v33.102: Solange die Faehigkeiten eines frischen Streams noch nicht da sind,
+  // v33.125: Solange die Faehigkeiten eines frischen Streams noch nicht da sind,
   // ist „kein Zoom" nicht bekannt — dann wird KEIN Bedienelement gezeigt statt
   // des falschen. Chrome fuellt `getCapabilities().zoom` erst nach einer
   // Rueckfrage an die Kamera; auf langsamen Telefonen kam die Anzeige vorher
@@ -20979,7 +20979,7 @@ window.gsKam = (function(){
       if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return linsen;
       var alle = await navigator.mediaDevices.enumerateDevices();
       var vid = alle.filter(function(d){ return d.kind === 'videoinput'; });
-      // v33.102: Vor der Freigabe sind Beschriftung UND Kennung leer. Wer die
+      // v33.125: Vor der Freigabe sind Beschriftung UND Kennung leer. Wer die
       // Liste dann schon merkt, behaelt Linsen ohne deviceId — ein Wechsel mit
       // `exact: ''` scheitert still. Gemerkt wird erst eine Liste mit Kennungen.
       if (!vid.length || vid.some(function(d){ return !d.deviceId; })) return linsen;
@@ -20998,7 +20998,7 @@ window.gsKam = (function(){
     } catch(e){ console.warn('[gsKam] enumerateDevices', e); }
     return linsen;
   }
-  // v33.102: Nach JEDEM neuen Stream (Start, Linse, Front/Rueck) einmal hier
+  // v33.125: Nach JEDEM neuen Stream (Start, Linse, Front/Rueck) einmal hier
   // durch. Fragt die Faehigkeiten in Versuchen nach (nicht nach der Uhr — eine
   // gestellte Uhr steht still, v32.61), bis die Kamera einen Zoom meldet oder
   // die Versuche aufgebraucht sind. Erst DANN steht fest, welches EINE
@@ -21030,7 +21030,7 @@ window.gsKam = (function(){
   // Auf eine andere Linse umschalten. Liefert true nur, wenn wirklich ein
   // neuer Stream laeuft.
   //
-  // v33.102 · die Reihenfolge ist die Reparatur. Bis v33.99 oeffnete diese
+  // v33.125 · die Reihenfolge ist die Reparatur. Bis v33.99 oeffnete diese
   // Funktion die NEUE Kamera, waehrend die alte noch lief, und stoppte die alte
   // erst danach. Viele Android-Telefone oeffnen nur EINE Rueckkamera zur
   // selben Zeit: der zweite Aufruf scheitert dort mit „NotReadableError",
@@ -21105,7 +21105,7 @@ window.gsKam = (function(){
   }
   // Ein Schritt in eine Richtung (+1 / -1).
   //
-  // v33.102: Am Ende der Spanne wird NICHT mehr auf ein anderes Objektiv
+  // v33.125: Am Ende der Spanne wird NICHT mehr auf ein anderes Objektiv
   // gesprungen. Meldet die Kamera einen Zoom (Android), deckt dieser bereits
   // die Objektive ab, die das Telefon dafuer zusammenschaltet; die weiteren
   // Kennungen, die Android daneben auflistet, sind oft Hilfskameras ohne Zoom.
@@ -21151,7 +21151,7 @@ window.gsKam = (function(){
     try {
       var a = art();
       var pille = document.querySelector('#cam-section .scan-zoom');
-      // v33.102: Die Pille ist nur noch der Zoom. Ohne steuerbaren Zoom stand
+      // v33.125: Die Pille ist nur noch der Zoom. Ohne steuerbaren Zoom stand
       // darin „Linse 4" neben einer Leiste „Linse 1 · 2 · 3 · 4" — zwei
       // Bedienungen fuer dieselbe Aufgabe.
       if (pille) pille.style.display = (a === 'zoom') ? '' : 'none';
@@ -21215,7 +21215,7 @@ function gsToggleTorch(){
   window._gsTorchOn = !window._gsTorchOn;
   track.applyConstraints({ advanced: [{ torch: window._gsTorchOn }] })
     .then(function(){
-      // v33.102: Der Zustand steht am Knopf, den man SIEHT. Bis v33.99 schrieb
+      // v33.125: Der Zustand steht am Knopf, den man SIEHT. Bis v33.99 schrieb
       // diese Stelle in einen schwebenden Knopf, der seit v23.83 immer
       // ausgeblendet war — der sichtbare zeigte nie, ob das Licht an ist.
       _gsTorchKnopf();
@@ -21233,7 +21233,7 @@ function _gsTorchKnopf(){
     if (btn) { btn.classList.toggle('on', !!window._gsTorchOn); btn.setAttribute('aria-pressed', window._gsTorchOn ? 'true' : 'false'); }
   } catch(_){}
 }
-// v23.83: Torch-Capability prüfen. v33.102: Der Knopf ist von Anfang an
+// v23.83: Torch-Capability prüfen. v33.125: Der Knopf ist von Anfang an
 // verborgen (im HTML) und erscheint erst, wenn der laufende Stream ein Licht
 // MELDET — vorher stand er bis zu dieser Pruefung da, auch auf Geraeten ohne.
 window._gsCheckTorchAvailable = function(){
@@ -21290,7 +21290,7 @@ window._gsCheckTorchAvailable = function(){
     video.addEventListener('touchstart', function(e){
       if (e.touches && e.touches.length === 2){
         startDist = getDist(e);
-        // v33.102: der Wert der KAMERA. `_gsZoomLevel` setzte seit v32.29
+        // v33.125: der Wert der KAMERA. `_gsZoomLevel` setzte seit v32.29
         // niemand mehr — jede Geste begann bei 1,0, egal was eingestellt war.
         startZoom = gsKam.wert();
         lastZoom = startZoom;
@@ -28459,7 +28459,7 @@ function switchTab(t, btn) {
     // (gsTeilenAbholen setzt die Marke, sie gilt fuer genau EINEN Wechsel).
     var _ohneKamera = !!window._gsScanOhneKamera;
     window._gsScanOhneKamera = false;
-    // v33.102: Die Kamera startet im SELBEN Takt wie der Tipp (vorher 200 ms
+    // v33.125: Die Kamera startet im SELBEN Takt wie der Tipp (vorher 200 ms
     // spaeter). Der Rest (Schluessel-Chip) darf warten.
     if (!_ohneKamera && typeof initScanner === 'function') { try { initScanner(); } catch(e){ console.warn('[scanner] init', e); } }
     setTimeout(() => {
@@ -28479,7 +28479,7 @@ function switchTab(t, btn) {
   }
   // Stop all cameras when leaving their screens
   if (t !== 'scanner') {
-    // Stop main scanner camera — v33.102: ueber stopCamera, das auch einen
+    // Stop main scanner camera — v33.125: ueber stopCamera, das auch einen
     // Start anhaelt, der noch auf die Kamera wartet (sonst ging sie danach an).
     var _hatteKamera = (typeof stream !== 'undefined' && stream);
     if (typeof stopCamera === 'function') stopCamera();
@@ -34647,7 +34647,7 @@ function _gsKamMasse(){
 }
 
 function tryStartCamera(){
-  // v33.102: Laeuft schon ein Start, gibt es keinen zweiten. Zwei gleichzeitige
+  // v33.125: Laeuft schon ein Start, gibt es keinen zweiten. Zwei gleichzeitige
   // `getUserMedia` (Tab-Wechsel + Rueckkehr aus dem Hintergrund + „Erneut
   // versuchen") ergaben zwei Streams, und der erste lief unsichtbar weiter.
   if (_gsKamStartLaeuft) return _gsKamStartLaeuft;
@@ -34689,7 +34689,7 @@ async function _gsKamStarten(gen){
         stream = await navigator.mediaDevices.getUserMedia({video: Object.assign({facingMode:{ideal:'environment'}}, _gsKamMasse())});
       } catch(e1){ stream = await navigator.mediaDevices.getUserMedia({video:true}); }
     }
-    // v33.102: Inzwischen angehalten (Scanner verlassen, App im Hintergrund)?
+    // v33.125: Inzwischen angehalten (Scanner verlassen, App im Hintergrund)?
     // Dann gehoert dieser Stream niemandem — sofort zu.
     if (gen !== _gsKamGen || (typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab !== 'scanner')) {
       try { if (stream && stream.getTracks) stream.getTracks().forEach(function(t){ try { t.stop(); } catch(_){} }); } catch(_){}
@@ -34710,7 +34710,7 @@ async function _gsKamStarten(gen){
     try { setTimeout(function(){ if (gen === _gsKamGen && typeof window._gsCheckTorchAvailable === 'function') window._gsCheckTorchAvailable(); }, 600); } catch(_){}
     // v32.29: Objektive erst NACH der Freigabe suchen — vorher liefert
     // enumerateDevices leere Beschriftungen und man koennte sie nicht benennen.
-    // v33.102: und nicht EINMAL nach 500 ms entscheiden, sondern warten, bis
+    // v33.125: und nicht EINMAL nach 500 ms entscheiden, sondern warten, bis
     // die Kamera ihre Faehigkeiten gemeldet hat (gsKam.bereit, in Versuchen).
     try { if (window.gsKam) gsKam.bereit(undefined, true); } catch(_){}
     var camSec = document.getElementById('cam-section');
@@ -34794,7 +34794,7 @@ async function _gsKamStarten(gen){
       if (document.hidden) {
         // App im Hintergrund — alle Kameras sofort stoppen (Energie + Privatsphäre)
         try {
-          // v33.102: auch einen Start, der gerade erst auf die Kamera wartet.
+          // v33.125: auch einen Start, der gerade erst auf die Kamera wartet.
           _gsKamGen++; _gsKamStartLaeuft = null;
           if (typeof stream !== 'undefined' && stream) {
             _gsKamStreamStoppen();
@@ -34862,7 +34862,7 @@ function gsShowScanTips(){
   } catch(e){}
 }
 
-// v33.102 · EIN Weg zum Anhalten, und eine NUMMER je Kamera-Sitzung.
+// v33.125 · EIN Weg zum Anhalten, und eine NUMMER je Kamera-Sitzung.
 // `_gsKamGen` zaehlt jedes Anhalten. Ein Start (oder Linsenwechsel), der
 // waehrend seines `getUserMedia` ueberholt wurde, sieht danach eine andere
 // Nummer und stoppt seinen frischen Stream, statt ihn in `stream` zu legen.
@@ -35398,11 +35398,11 @@ async function gsCaptureMultiShot(){
 window._gsCamFacing = window._gsCamFacing || 'environment';
 async function gsToggleCamera(){
   try {
-    if (window._gsKamWechselt) return;   // v33.102: ein Tipp, ein Wechsel
+    if (window._gsKamWechselt) return;   // v33.125: ein Tipp, ein Wechsel
     window._gsKamWechselt = true;
     var newFacing = (window._gsCamFacing === 'environment') ? 'user' : 'environment';
     var gen = _gsKamGen;
-    // Alte Tracks stoppen (v33.102: samt Licht-Zustand)
+    // Alte Tracks stoppen (v33.125: samt Licht-Zustand)
     _gsKamStreamStoppen();
     var newStream;
     try {
@@ -82188,7 +82188,7 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
-    v: 'v33.102', date: '08.12.2026',
+    v: 'v33.125', date: '08.12.2026',
       headline: 'Ein ruhigerer Scanner: ein Weg zum Zoomen, Objektivwechsel, die wirklich wechseln, weniger Knöpfe',
       summary: 'Scanner. Unten standen eine Objektiv-Leiste „Linse 1 · 2 · 3 · 4“ und daneben eine Zoom-Pille mit „Linse 4“: zwei Bedienungen für dieselbe Aufgabe. Jetzt gibt es genau eine. Meldet die Kamera einen Zoom, steht die Pille da; sonst die Leiste; nie beides. Die App entscheidet das erst, wenn die Kamera ihre Fähigkeiten gemeldet hat, statt einmal kurz nach dem Start. Am Ende des Zooms springt sie nicht mehr auf ein anderes Objektiv, sondern sagt, dass es nicht weiter geht. Beim Objektivwechsel schliesst sie zuerst die laufende Kamera und öffnet dann die neue; viele Android-Telefone öffnen nur eine Rückkamera zugleich, und dort konnte der Wechsel ohne Wirkung bleiben. Lässt sich ein Objektiv nicht öffnen, läuft das vorige weiter, und ein Satz sagt es. Oben bleiben Schliessen, „Tipps“ und das Licht (nur, wenn die Kamera eines hat); der Scan-Verlauf ist auf der Startseite und im Menü. „Sammeln“ heisst jetzt „Foto dazu“. Die Kamera startet sofort beim Antippen, und wer den Scanner verlässt, während sie noch öffnet, lässt keine laufende Kamera zurück.',
       user_summary: 'Der Scanner hat nur noch einen Weg zum Zoomen, wechselt Objektive zuverlässiger und zeigt weniger Knöpfe.',
@@ -82635,7 +82635,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.102';
+var GS_VERSION = 'v33.125';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

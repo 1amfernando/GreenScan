@@ -220,7 +220,7 @@ const melde = (frage, ok, wie) => {
     await gsResetZoom();
     aus.nachReset = t1.getSettings().zoom;
 
-    // ── 4/5 · Am Anschlag bleibt die Kamera (v33.102) ─────────────────────
+    // ── 4/5 · Am Anschlag bleibt die Kamera (v33.125) ─────────────────────
     //
     // Bis v33.99 sprang die App am Ende der Zoom-Spanne auf das nächste
     // Objektiv. Auf Android sind die weiteren Kennungen oft Hilfskameras ohne
@@ -292,7 +292,7 @@ const melde = (frage, ok, wie) => {
     window.showProfileToast = echt;
     aus.amEnde = gesagt;
 
-    // ── K1 · EIN Bedienelement (v33.102) ─────────────────────────────────
+    // ── K1 · EIN Bedienelement (v33.125) ─────────────────────────────────
     // Fernandos Bildschirm: Leiste „Linse 1 · 2 · 3 · 4" UND Pille „Linse 4".
     // Gemessen wird, was SICHTBAR ist, in vier Lagen.
     const sichtbar = (el) => !!el && getComputedStyle(el).display !== 'none';
@@ -324,7 +324,7 @@ const melde = (frage, ok, wie) => {
     aus.eins.spaet = lage();
     aus.eins.spaetArt = (typeof gsKam.art === 'function') ? gsKam.art() : '(keine Regel)';
 
-    // ── K2 · Linsenwechsel: erst die alte zu, dann die neue auf (v33.102) ──
+    // ── K2 · Linsenwechsel: erst die alte zu, dann die neue auf (v33.125) ──
     // Viele Android-Telefone öffnen nur EINE Rückkamera zur selben Zeit. Der
     // alte Ablauf öffnete die neue, während die alte lief.
     const altT = machTrack({ _id: 'haupt' }, 1);
@@ -421,7 +421,7 @@ const melde = (frage, ok, wie) => {
   melde('Am oberen Anschlag bleibt die Kamera und sagt es (kein Sprung auf ein Hilfsobjektiv)', oben,
     oben ? 'Zoom bleibt 8×, kein neuer Stream, „' + r.nachOben.gesagt[0] + '"'
       : 'nach dem Schritt: ' + JSON.stringify(r.nachOben) + ' — ein Sprung auf ein anderes Objektiv '
-        + 'war auf Android der Weg zu „Linse 4" ohne Zoom (v33.102)');
+        + 'war auf Android der Weg zu „Linse 4" ohne Zoom (v33.125)');
 
   const unten = r.nachUnten.idx === 1 && r.nachUnten.wechsel === 0 && r.nachUnten.gesagt.some(x => /nicht/.test(x));
   melde('Am unteren Anschlag bleibt die Kamera und sagt es', unten,
@@ -468,7 +468,7 @@ const melde = (frage, ok, wie) => {
   melde('Die Objektiv-Namen kommen aus der Beschriftung, sonst eine Nummer', namenOk,
     namenOk ? 'Weit · Tele · ohne Beschriftung „Linse 2" · einzelne „Kamera"' : JSON.stringify(n));
 
-  // ── WIRKUNG: echtes getUserMedia in Chromium (v33.102) ───────────────────
+  // ── WIRKUNG: echtes getUserMedia in Chromium (v33.125) ───────────────────
   // Alles oben stellt die Kamera. Hier läuft die ECHTE Kette — Chromium mit
   // drei gefälschten Kameras (`--use-fake-device-for-media-stream`), echte
   // Tracks, echtes <video>. Gemessen wird, was ankommt: welche Kamera läuft,
@@ -486,7 +486,7 @@ const melde = (frage, ok, wie) => {
 })();
 
 // ════════════════════════════════════════════════════════════════════════════
-// WIRKUNG (v33.102) — die echte Kette, nicht die Rechnung
+// WIRKUNG (v33.125) — die echte Kette, nicht die Rechnung
 //
 // Anlass: Fernandos Bildschirm vom 08.12.2026 — „Linse 4" wirkte nicht wie
 // eine andere Brennweite, und die Oberfläche fühlte sich zäh an. Die Fälle

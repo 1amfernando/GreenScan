@@ -4889,12 +4889,12 @@ traegt `animation: rrFadeSlideUp .42s … both` mit
 
 Neun Fragen, alle mit gestellten Faehigkeiten: Seitenverhaeltnis folgt dem
 Behaelter · Spanne kommt vom Geraet · weitester Punkt erreichbar · am oberen
-und am unteren Anschlag ~~uebernimmt die Nachbarlinse~~ bleibt die Kamera (seit v33.102) · ohne Zoom-Faehigkeit
+und am unteren Anschlag ~~uebernimmt die Nachbarlinse~~ bleibt die Kamera (seit v33.125) · ohne Zoom-Faehigkeit
 sind die Linsen die Stufen (iOS) · bei Ablehnung aendert sich die Anzeige
 nicht · ist keine Linse mehr da, sagt die App das · die Objektivnamen kommen
 aus der Beschriftung, sonst eine Nummer.
 
-> **Dieselbe Regel stand im Code — und der Weg daneben hat sie gebrochen** (v33.102,
+> **Dieselbe Regel stand im Code — und der Weg daneben hat sie gebrochen** (v33.125,
 > Fernandos Bildschirm vom 08.12.2026: Leiste „Linse 1 · 2 · 3 · 4" UND Pille „Linse 4").
 > Drei Wege fuehrten an „EIN Bedienelement" vorbei: (1) die Faehigkeiten wurden EINMAL,
 > 500 ms nach dem Start, gelesen — Chrome fuellt `getCapabilities().zoom` aber erst nach
@@ -4906,7 +4906,7 @@ aus der Beschriftung, sonst eine Nummer.
 > die neue oeffnet: viele Android-Telefone oeffnen nur eine Rueckkamera zugleich; der alte
 > Ablauf scheiterte dort mit `NotReadableError` in `console.warn`, und auf dem Bildschirm
 > geschah nichts. **Eine Kette, die man nur mit gestellten Faehigkeiten prueft, prueft die
-> Rechnung:** `kamera_check` faehrt deshalb seit v33.102 einen zweiten Teil (WIRKUNG) mit
+> Rechnung:** `kamera_check` faehrt deshalb seit v33.125 einen zweiten Teil (WIRKUNG) mit
 > ECHTEM `getUserMedia` in Chromium (`--use-fake-device-for-media-stream=device-count=3`,
 > unter `http://localhost`, weil `file:` kein sicherer Kontext ist): welcher Track laeuft,
 > wie viele zugleich, ob Bilder kommen, wann nach dem Tipp angefragt wird, und ob nach dem
