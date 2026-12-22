@@ -26818,6 +26818,7 @@ function _gsArtenListeNeu() {
   try { _gsLinaBinomNamenCache = null; _gsLinaBinomNamenN = -1; } catch (_) {}
   try { _gsLinaNamenArtenCache = null; _gsLinaNamenArtenN = -1; } catch (_) {}
   try { _gsLinaGiftCache = null; _gsLinaGiftCacheN = -1; } catch (_) {}
+  try { _gsP4GiftCache = null; _gsP4GiftCacheN = -1; } catch (_) {}
   try { _gsUnsafeBinomCache = null; _gsUnsafeBinomLen = -1; } catch (_) {}   // Nachlese N7/L3: hingen an der Laenge
   try { _gsWissenLinkCache = {}; } catch (_) {}
   try { _gsFundArtMerker = { schluessel: '', art: null, name: null, binom: null }; } catch (_) {}
@@ -70729,7 +70730,7 @@ function _gsP4Schnappschuss() {
 // EINE Liste der Kulturen: Anbau-Referenz (Server vor Momentaufnahme) + Bauwerte. Zeilen ohne Bauwerte bleiben draussen.
 function _gsP4Kulturen() {
   var rows = (typeof _gsAgroRows === 'function') ? _gsAgroRows() : [], sig = rows.length;
-  if (_gsP4Cache && _gsP4Cache.sig === sig && _gsP4Cache.rows === rows) return _gsP4Cache.liste;
+  if (_gsP4Cache && _gsP4Cache.sig === sig && _gsP4Cache.erste === rows[0]) return _gsP4Cache.liste;
   var anbau = new Map();
   _gsP4Schnappschuss().forEach(function (r) { anbau.set(r.crop, r); });
   rows.forEach(function (r) { if (r && anbau.has(r.crop) && Array.isArray(r.companion_good) && r.latin) anbau.set(r.crop, r); });
@@ -70742,7 +70743,7 @@ function _gsP4Kulturen() {
       form: f[1], h: +f[2] / 100, b: +f[3] / 100, von: +f[5], bis: +f[6], vk: +f[7], tage: +f[8], dauer: +f[9], kg: +f[10],
       tracht: +f[11], wasser: +f[12], licht: f[13], stufe: +f[14], f: f[15], maxPP: +f[16] });
   });
-  _gsP4Cache = { sig: sig, rows: rows, liste: liste, map: new Map(liste.map(function (k) { return [k.name, k]; })) };
+  _gsP4Cache = { sig: sig, erste: rows[0], liste: liste, map: new Map(liste.map(function (k) { return [k.name, k]; })) };
   return liste;
 }
 function _gsP4K(name) { _gsP4Kulturen(); return _gsP4Cache.map.get(name) || null; }
@@ -70775,16 +70776,42 @@ function _gsP4NamenIndex() {
   return (_gsP4Index = { m: m, lang: lang });
 }
 // Findet die Kultur zu einem Namen — ganz, in der Einzahl, oder am Wortende („Balkontomaten"). Sonst null, nie geraten.
+// Namen giftiger Arten der Liste, die eine Kultur nur im Namen tragen: „Tollkirsche“ ist keine Kirsche, „Stechapfel“ kein Apfel
+var _gsP4GiftCache = null, _gsP4GiftCacheN = -1;
+function _gsP4GiftNamen() {
+  if (_gsP4GiftCache && _gsP4GiftCacheN === DB.length) return _gsP4GiftCache;
+  var ix = _gsP4NamenIndex(), kl = {}, m = new Set(), lat = new Set();
+  _gsP4Kulturen().forEach(function (k) { kl[_gsNormLat(k.latin)] = 1; });
+  DB.forEach(function (sp) {
+    if (!(sp.tox >= 3 || sp.toxic === true) || kl[_gsNormLat(sp.lat)]) return;
+    var la = _gsNormLat(sp.lat); if (la && la.indexOf(' ') > 0) lat.add(la);
+    var n = _gsP4N(String(sp.name || '').replace(/\(.*?\)/g, ' ')), l = n.split(' ').pop();
+    if (n && !ix.m.has(n)) m.add(n);
+    if (l.length >= 8 && !ix.m.has(l) && !/tomaten?$/.test(l) && _gsP4WortRoh(l, ix)) m.add(l);
+  });
+  m.lat = lat; _gsP4GiftCache = m; _gsP4GiftCacheN = DB.length; return m;
+}
+function _gsP4Giftig(w) {
+  var g = _gsP4GiftNamen(); if (g.has(w)) return true;
+  return [w.replace(/n$/, ''), w.replace(/en$/, ''), w.replace(/s$/, ''), w.replace(/e$/, ''), w.replace(/aepfeln?$/, 'apfel')].some(function (x) { return x !== w && x.length >= 5 && g.has(x) && !_gsP4NamenIndex().m.has(w); });
+}
+// Steckt der Name einer giftigen Art in einem Text der KI?
+function _gsP4GiftIn(text) {
+  var w = _gsP4N(text).split(' ');
+  for (var i = 0; i < w.length; i++) for (var len = Math.min(3, w.length - i); len >= 1; len--) if (_gsP4Giftig(w.slice(i, i + len).join(' '))) return true;
+  return false;
+}
 function _gsP4Finde(name, latin) {
   var ix = _gsP4NamenIndex(), n = _gsP4N(String(name || '').replace(/\(.*?\)/g, ' '));
-  if (!n) return null;
+  if (!n || _gsP4GiftIn(n) || (latin && _gsP4GiftNamen().lat.has(_gsNormLat(latin)))) return null;   // „Kirsche“ mit dem Latein der Tollkirsche ist keine
   var w = n.split(' ');
   for (var len = Math.min(3, w.length); len >= 1; len--) for (var i = 0; i + len <= w.length; i++) { var t = _gsP4Wort(w.slice(i, i + len).join(' '), ix); if (t) return _gsP4K(t); }
   var l = _gsP4N(latin);
   if (l) { var tr = _gsP4Kulturen().filter(function (k) { return _gsP4N(k.latin) === l; }); if (tr.length === 1) return tr[0]; }
   return null;
 }
-function _gsP4Wort(w, ix) {
+function _gsP4Wort(w, ix) { return _gsP4Giftig(w) ? null : _gsP4WortRoh(w, ix); }
+function _gsP4WortRoh(w, ix) {
   if (ix.m.has(w)) return ix.m.get(w);
   var v = [w.replace(/n$/, ''), w.replace(/en$/, ''), w.replace(/s$/, ''), w.replace(/e$/, '')];
   for (var i = 0; i < v.length; i++) if (v[i] !== w && v[i].length >= 3 && ix.m.has(v[i])) return ix.m.get(v[i]);
@@ -70799,13 +70826,14 @@ function _gsP4Wort(w, ix) {
 var GS_P4_NEIN = /\b(ohne|kein|keine|keinen|keiner|keinerlei|nicht|nie|niemals|ausser|allergi\w*|unvertraeglich\w*|vertrage?n?|hasse?n?|sans|pas|aucun\w*|senza|niente|non|without|no|not|don t|sin|ningun\w*)\b/;
 var GS_P4_ZAHL = { ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4, fuenf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, zwoelf: 12, deux: 2, trois: 3, due: 2, tre: 3, two: 2, three: 3, dos: 2, tres: 3 };
 function gsP4Wunsch(wunsch, extra) {
-  var W = { muss: {}, nicht: {}, gruppen: [], ziele: {}, personen: 0, nur: false, offen: [], verstanden: [] };
+  var W = { muss: {}, nicht: {}, gruppen: [], ziele: {}, personen: 0, nur: false, offen: [], giftig: [], verstanden: [] };
   _gsP4WunschLesen(W, wunsch, false);
   _gsP4WunschLesen(W, extra, true);
   Object.keys(W.nicht).forEach(function (k) { delete W.muss[k]; });
   W.gruppen = W.gruppen.filter(function (g, i) { return W.gruppen.indexOf(g) === i; });
   var v = W.verstanden, esc = function (x) { return x; };
   Object.keys(W.muss).forEach(function (k) { var m = W.muss[k]; v.push({ art: 'muss', text: (m.n ? m.n + '× ' : m.w > 1 ? 'viel ' : m.w < 1 ? 'wenig ' : '') + esc(k) }); });
+  W.giftig.forEach(function (g) { v.push({ art: 'nein', text: g + ' — giftig, kommt nicht ins Beet' }); });
   W.gruppen.forEach(function (g) { v.push({ art: 'muss', text: GS_P4_GRUPPEN[g].name }); });
   Object.keys(W.nicht).forEach(function (k) { v.push({ art: 'nicht', text: 'ohne ' + k }); });
   GS_P4_ZIELE.forEach(function (z) { if (W.ziele[z.k]) v.push({ art: 'ziel', text: z.t }); });
@@ -70820,13 +70848,14 @@ function _gsP4WunschLesen(W, roh, einschr) {
     if (!satz || !satz.trim()) return;
     var teile = satz.split(','), neinWeiter = false;
     var lese = teile.map(function (t) {
-      var n = _gsP4N(t), w = n ? n.split(' ') : [], tr = [];
+      var n = _gsP4N(t), w = n ? n.split(' ') : [], tr = [], gift = [];
       for (var i = 0; i < w.length; i++) for (var len = Math.min(3, w.length - i); len >= 1; len--) {
-        var k = _gsP4Wort(w.slice(i, i + len).join(' '), ix);
+        var g = w.slice(i, i + len).join(' '), k = _gsP4Wort(g, ix);
+        if (!k && _gsP4Giftig(g)) { gift.push({ i: i, len: len }); i += len - 1; break; }
         if (k) { tr.push({ k: k, i: i, len: len }); i += len - 1; break; }
       }
       var nurListe = w.length > 0 && tr.length > 0 && w.every(function (x, j) { return /^(und|oder|sowie|noch|auch|et|ou|e|o|and|or|y|ni)$/.test(x) || tr.some(function (q) { return j >= q.i && j < q.i + q.len; }); });
-      return { roh: t, n: n, w: w, tr: tr, liste: nurListe, und: nurListe && /\b(und|oder|sowie|et|ou|e|o|and|or|y)\b/.test(n) };
+      return { roh: t, n: n, w: w, tr: tr, gift: gift, liste: nurListe, und: nurListe && /\b(und|oder|sowie|et|ou|e|o|and|or|y)\b/.test(n) };
     });
     lese.forEach(function (s, si) {
       if (!s.n) return;
@@ -70838,6 +70867,11 @@ function _gsP4WunschLesen(W, roh, einschr) {
       neinWeiter = (neinAb >= 0 && s.tr.some(function (t) { return t.i > neinAb; }) || erbt) && lese.slice(si + 1).some(function (x, j, a) { return x.und && a.slice(0, j).every(function (y) { return y.liste; }); });
       if (!erbt && !(neinAb >= 0) && /\b(nur|ausschliesslich|seulement|solo|only)\b/.test(s.n) && s.tr.length) W.nur = true;
       var nachNein = s.tr.some(function (t) { return t.i > neinAb; }), belegt = {};
+      s.gift.forEach(function (t) {
+        for (var q = t.i; q < t.i + t.len; q++) belegt[q] = 1;
+        var x = (s.roh.match(/[\p{L}\d]+/gu) || []).slice(t.i, t.i + t.len).join(' ') || s.w.slice(t.i, t.i + t.len).join(' ');
+        if (!erbt && neinAb < 0 && !einschr && W.giftig.length < 5 && W.giftig.indexOf(x) < 0) W.giftig.push(x);
+      });
       s.tr.forEach(function (t) {
         for (var q = t.i; q < t.i + t.len; q++) belegt[q] = 1;
         var nein = erbt || allergie || (neinAb >= 0 && (t.i > neinAb || !nachNein)) || (einschr && neinAb < 0 && !/\b(nur|gern\w*|unbedingt|viel\w*|mehr|moecht\w*|will|wollen)\b/.test(s.n) && !vergess);
@@ -71191,12 +71225,13 @@ function _gsP4Auslegen(folgen, C) {
 function _gsP4Rect(a, b) { var dx = Math.max(0, a.x - b.x - b.w, b.x - a.x - a.w), dy = Math.max(0, a.y - b.y - b.h, b.y - a.y - a.h); return Math.sqrt(dx * dx + dy * dy); }
 // In welcher gemessenen Lichtzone liegt die Mitte? (Garten-Scan) — '' = keine Aussage
 function _gsP4Zone(zonen, l) { for (var i = 0; i < zonen.length; i++) { var z = zonen[i], x = l.x + l.w / 2, y = l.y + l.h / 2; if (z && x >= +z.x_m && x <= +z.x_m + +z.w_m && y >= +z.y_m && y <= +z.y_m + +z.h_m) return String(z.kind || ''); } return ''; }
-function _gsP4Wert(lage, N, zonen) {
+function _gsP4Wert(lage, N, zonen, paar) {
+  paar = paar || gsP4Paar;
   var s = 0;
   if (zonen && zonen.length) lage.forEach(function (l) { var z = _gsP4Zone(zonen, l), li = l.t.k.licht; var gr = 0.6 + l.w * l.h; if (z === 'Schatten') s -= (li === 's' ? 22 : li === 'h' ? 4 : 0) * gr; else if (z === 'Halbschatten') s -= li === 's' ? 5 * gr : 0; });
   for (var i = 0; i < lage.length; i++) for (var j = i + 1; j < lage.length; j++) {
     var a = lage[i], b = lage[j]; if (a.t.k === b.t.k) { continue; }
-    var d = _gsP4Rect(a, b), q = gsP4Paar(a.t.k, b.t.k);
+    var d = _gsP4Rect(a, b), q = paar(a.t.k, b.t.k);
     if (q > 0 && d < 0.45) s += 3; else if (q < 0 && d < GS_NAH_M - 0.005) s -= 14 - d * 10;
     var hoch = a.t.k.h >= b.t.k.h ? a : b, tief = hoch === a ? b : a, dh = hoch.t.k.h - tief.t.k.h;
     if (dh > 0.5) {
@@ -71252,9 +71287,10 @@ function _gsP4Setzen(wahl, W, C) {
     C.nein[x.k.name] = 'kein Platz mehr frei';
   });
   // Suchlauf — nach dem Auffuellen noch einmal, weil sich die Bloecke dabei verschieben
-  var nah = function (F) { var l = _gsP4Auslegen(F, C), n = 0; for (var i = 0; i < l.length; i++) for (var j = i + 1; j < l.length; j++) if (l[i].t.k !== l[j].t.k && gsP4Paar(l[i].t.k, l[j].t.k) < 0 && _gsP4Rect(l[i], l[j]) < GS_NAH_M - 0.005) n++; return n; };
+  var pm = new Map(), paar = function (a, b) { var z = pm.get(a); if (!z) pm.set(a, z = new Map()); var v = z.get(b); if (v === undefined) z.set(b, v = gsP4Paar(a, b)); return v; };
+  var nah = function (F) { var l = _gsP4Auslegen(F, C), n = 0; for (var i = 0; i < l.length; i++) for (var j = i + 1; j < l.length; j++) if (l[i].t.k !== l[j].t.k && paar(l[i].t.k, l[j].t.k) < 0 && _gsP4Rect(l[i], l[j]) < GS_NAH_M - 0.005) n++; return n; };
   var suche = function (hitze) {
-  var wert = function () { return _gsP4Wert(_gsP4Auslegen(folgen, C), N, C.zonen); }, akt = wert(), best = akt, bestF = folgen.map(function (f) { return f.slice(); });
+  var wert = function () { return _gsP4Wert(_gsP4Auslegen(folgen, C), N, C.zonen, paar); }, akt = wert(), best = akt, bestF = folgen.map(function (f) { return f.slice(); });
   var nB = folgen.reduce(function (s, f) { return s + f.length; }, 0), laeufe = nB > 1 ? 2600 : 0;
   for (var it = 0; it < laeufe; it++) {
     var p1 = Math.floor(rnd() * folgen.length), p2 = Math.floor(rnd() * folgen.length); if (!folgen[p1].length) continue;
@@ -71476,6 +71512,7 @@ function _gsP4Texte(plan, W, C, data) {
   if (z.leicht) { var sc = zaehl(function (k) { return k.stufe === 1; }); pr.push({ t: 'Wenig Arbeit', z: sc.length >= namen.length * 0.6 ? 'ja' : 'teil', g: sc.length + ' von ' + namen.length + ' Kulturen sind anspruchslos' }); }
   if (z.schnell) { var fr = P.filter(function (p) { return !p.perennial; }).sort(function (a, b) { return a.harvest_from < b.harvest_from ? -1 : 1; })[0]; if (fr) pr.push({ t: 'Schnell ernten', z: 'ja', g: 'zuerst ' + fr.name + ' ab ' + _gsDatKurz(_gsPD(fr.harvest_from)) }); }
   if (plan.bed.form !== 'recht') pr.push({ t: 'Form: ' + _gsNachschlag({ L: 'L-Form', U: 'U-Form', rund: 'rund', dreieck: 'Dreieck' }, plan.bed.form, 'gezeichnet'), z: 'ja', g: plan.beds.length + ' Teilbeet' + (plan.beds.length === 1 ? '' : 'e') + ', alle ganz innerhalb der Form' });
+  W.giftig.forEach(function (g) { pr.push({ t: g, z: 'nein', g: 'giftig — das plant der Planer nicht' }); });
   plan.wish_check = pr; plan.wish_open = W.offen.slice();
   plan.adjusted = C.log.slice(0, 12);
   // Text
@@ -71565,9 +71602,9 @@ function _gsP4KiEinarbeiten(entwurf, ki, data, opts) {
   var liste = function (x) { return Array.isArray(x) ? x : []; }, plus = {}, note = {}, ab = [], mg = {}; C.moeglich.forEach(function (x) { mg[x.k.name] = 1; });
   liste(ki.plants).slice(0, 24).forEach(function (p) {
     if (!p || typeof p !== 'object') return; var n = txt(p.name, 60), k = _gsP4Finde(n, txt(p.latin, 60)); if (!n) return;
-    if (!k) { ab.push({ name: n, grund: 'keine geprüften Anbaudaten' }); return; }
+    if (!k) { ab.push({ name: n, grund: _gsP4GiftIn(n) || _gsP4GiftNamen().lat.has(_gsNormLat(txt(p.latin, 60))) ? 'giftig' : 'keine geprüften Anbaudaten' }); return; }
     if (!mg[k.name]) { ab.push({ name: k.name, grund: C.aus[k.name] || 'passt hier nicht' }); return; }
-    plus[k.name] = 1; note[k.name] = { sorte: txt(p.sorte || p.variety, 40), note: txt(p.note, 170) };
+    plus[k.name] = 1; var so = txt(p.sorte || p.variety, 40), no = txt(p.note, 170); note[k.name] = { sorte: _gsP4GiftIn(so) ? '' : so, note: _gsP4GiftIn(no) ? '' : no };   // ein giftiger Name in einem KI-Text faellt weg
   });
   // Uebersetzte Wuensche zaehlen nur, wo der eigene Leser etwas nicht verstanden hat — und nie gegen ein ausgesprochenes Nein
   var we = ki.wunsch_extra && typeof ki.wunsch_extra === 'object' ? ki.wunsch_extra : {}, dazu = [];

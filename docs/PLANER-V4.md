@@ -31,6 +31,12 @@ durch dieselbe Sperre (`_gsP4Sperre`) wie der eigene Vorschlag; Abgelehntes steh
 | Vor- und Nachkultur | `_gsP4Folge` | andere Familie, Fenster passt, wird vor dem Räumen geerntet |
 | Nachprüfung | `_gsP4Sauber` | nur wenn alles im Beet und nichts übereinander liegt, gilt die Lage — sonst setzt der alte Platzierer |
 
+**Giftlinie:** keine der 112 Kulturen steht in der Artenliste ab Stufe 3. Ein giftiger Name wird nie zu einer Kultur, die er nur im
+Wort trägt („Tollkirsche“ ist keine Kirsche, „Hundspetersilie“ keine Petersilie): `_gsP4GiftIn` und das Latein der giftigen Arten gelten im
+Wunsch, in der Antwort der KI und in Sorte und Notiz. Gemessen am 22.12.2026: vorher wurden 22 von 329 giftigen Einträgen zu einer Kultur, jetzt 0.
+
+**Tempo:** ein Plan für 20 × 12 m rechnet auf vierfach gedrosseltem Prozessor in rund 0,6 s, für 5 × 4 m in 0,3 s.
+
 Der Plan trägt `rechenkern: 4`. Alte Pläne ohne diese Zahl gehen unverändert den alten Weg.
 
 ## 3 · Woher die Zahlen kommen
@@ -51,7 +57,7 @@ Pflanztag und Ernte, keine Vorhersage. Fern schlichte, nah feine Gestalt (`naehe
 
 ## 5 · Prüfstand und offene Punkte
 
-`planer_check` „V4 · …" (zwölf Fälle, darunter 240 Pläne über Grösse, Form, Licht, Jahreszeit und Wunsch) und `contrast_check`
+`planer_check` „V4 · …" (dreizehn Fälle, darunter 240 Pläne über Grösse, Form, Licht, Jahreszeit und Wunsch) und `contrast_check`
 (`planer-v4`, `planer-wuensche`, `simulation`).
 
 Nicht geprüft: ein echtes Telefon (Bildrate, Fingergesten) und eine echte KI-Antwort. Offen: die Sorte wird nicht gegen eine Liste

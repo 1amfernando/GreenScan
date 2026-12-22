@@ -926,6 +926,22 @@ const FAELLE = [
     },
   },
   {
+    name: 'V4 · Giftlinie: keine der Kulturen steht in der Liste ab Stufe 3; „Tollkirsche“, „Stechäpfel“, „Roter Holunder“ werden nie zu Kirsche, Apfel, Holunder — als Wunsch gesagt, aus der KI mit Grund abgelehnt; keine giftige Art der Liste kommt über Name oder Latein in den Plan; die Kultur selbst bleibt erreichbar',
+    lauf: () => {
+      const f = [], K = _gsP4Kulturen(), G = DB.filter(s => _gsListenEintrag(s) && _gsArtAnzeige(s).tox >= 3);
+      if (G.length < 250) f.push('nur ' + G.length + ' giftige Arten — misst nichts');
+      K.forEach(k => { if (G.some(s => _gsNormLat(s.lat) === _gsNormLat(k.latin))) f.push(k.name + ' ist in der Liste giftig'); if (_gsP4Finde(k.name) !== k || _gsP4Finde(k.name, k.latin) !== k) f.push(k.name + ' nicht mehr erreichbar'); });
+      G.forEach(s => { const k = _gsP4Finde(s.name, s.lat); if (k) f.push(s.name + ' → ' + k.name); });
+      const W = gsP4Wunsch('Tollkirschen, 3 Stechäpfel, Roter Holunder, 2 Tomaten', ''); if (Object.keys(W.muss).join() !== 'Tomate' || W.giftig.length !== 3 || W.offen.length) f.push('Wunsch: ' + JSON.stringify([W.muss, W.giftig, W.offen]));
+      const H = gsP4Wunsch('keine Tollkirsche, Kirschen, Holunder', ''); if (H.giftig.length || !H.muss.Kirsche || !H.muss.Holunder) f.push('harmlos: ' + JSON.stringify([H.muss, H.giftig]));
+      const d = { width: 5, length: 4, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'spring', wishes: 'Tollkirschen, Salat', extra: '', _heute: new Date(2027, 3, 1) }, e = gsP4Plan(d);
+      const p = _gsP4KiEinarbeiten(e, { plants: [{ name: 'Tollkirsche', latin: 'Atropa belladonna' }, { name: 'Petersilie', latin: 'Conium maculatum' }, { name: 'Maiglöckchen', latin: 'Convallaria majalis' }, { name: 'Salat', sorte: 'Tollkirsche', note: 'Passt gut neben Stechapfel.' }] }, d);
+      ['Tollkirsche', 'Petersilie', 'Maiglöckchen'].forEach(n => { if (!p.ki.rejected.some(a => a.name === n && a.grund === 'giftig')) f.push(n + ' nicht als giftig abgelehnt: ' + JSON.stringify(p.ki.rejected)); });
+      if (/Atropa|Conium|Convallaria|Stechapfel/.test(JSON.stringify(p.plants)) || p.plants.some(x => /Tollkirsche/.test(x.name + x.variety))) f.push('giftiger Name im Plan'); if (!p.wish_check.some(w => w.z === 'nein' && /Tollkirschen/.test(w.t))) f.push('Wunsch-Prüfung sagt nichts zur Tollkirsche');
+      return { ok: !f.length, warum: f.slice(0, 6).join(' · '), info: G.length + ' giftige Einträge, keiner wird eine Kultur · ' + K.length + ' Kulturen erreichbar' };
+    },
+  },
+  {
     name: 'V4 · Sonnenstand gegen bekannte Werte (47° N: 66,4° am 21. Juni, 19,6° am 21. Dezember) und Schatten: hinter der Tomate weniger Stunden als davor',
     lauf: () => {
       const f = [], g = 180 / Math.PI, j = gsP4Sonne(new Date(2027, 5, 21), 12, 47).hoehe * g, d = gsP4Sonne(new Date(2027, 11, 21), 12, 47).hoehe * g; if (Math.abs(j - 66.4) > 0.6) f.push('Juni ' + j.toFixed(1)); if (Math.abs(d - 19.6) > 0.6) f.push('Dezember ' + d.toFixed(1));
