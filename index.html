@@ -23893,7 +23893,8 @@ function gsSameTabAction(t) {
     if (typeof gsUpdateChipCounts === 'function') gsUpdateChipCounts();
     if (typeof gsRenderRecentSearches === 'function') setTimeout(gsRenderRecentSearches, 50);
   } else if (t === 'favs') {
-    if (typeof renderMyPlants === 'function') setTimeout(renderMyPlants, 50);
+    // N2 (#383): hier stand zusaetzlich `setTimeout(renderMyPlants, 50)` — ein ZWEITES Zeichnen derselben Liste 50 ms
+    // nach dem ersten (renderFavs zeichnet sie sofort). Es haengte eine gerade geoeffnete Karte samt Fokus aus dem Dokument.
     if (typeof renderFavs === 'function') renderFavs();
   } else if (t === 'social') {
     if (typeof initSocialFeed === 'function') setTimeout(initSocialFeed, 100);

@@ -1026,6 +1026,47 @@ const FAELLE = [
     },
   },
   {
+    // N2 (Gegenprüfung #383): die zwei Tastatur-Fälle darunter warteten fest 1,5 s auf „ein zweites Zeichnen nach dem
+    // Tab-Wechsel". Die Ursache: switchTab auf den SCHON AKTIVEN Reiter geht nach gsSameTabAction, und das zeichnete
+    // die Liste sofort (renderFavs) UND 50 ms später noch einmal (setTimeout(renderMyPlants, 50)). Eine Karte, die in
+    // diesen 50 ms geöffnet wurde, hing danach ausserhalb des Dokuments — samt Fokus. Gezählt werden die
+    // Zuweisungen an #mp-list.innerHTML (der Setter am Element, mit dem echten dahinter), nicht die Zeit.
+    name: 'Meine Pflanzen · ein Tipp auf den schon aktiven Reiter zeichnet die Liste EINMAL — kein zweites Zeichnen 50 ms später, das eine eben geöffnete Karte aus dem Dokument hängt',
+    lauf: async () => {
+      const sichern = { mp: myPlants };
+      const iso = t => new Date(t).toISOString(), n = Date.now(), D = 86400000;
+      const L = document.getElementById('mp-list');
+      const d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+      try {
+        myPlants = [{ id: 'n2-karte', name: 'Ruhepflanze', emoji: '🌿', added: iso(n - 40 * D), tasks: {} }];
+        switchTab('favs'); renderMyPlants();
+        // Ruhe herstellen: was ein früherer Fall oder der Wechsel eben noch geplant hat, läuft vor diesem Blick
+        await new Promise(r => setTimeout(r, 120));
+        if (!document.querySelector('#screen-favs.active')) return { ok: false, warum: 'Fall nicht hergestellt: „Meine Pflanzen" ist nicht der aktive Reiter' };
+        let z = 0;
+        Object.defineProperty(L, 'innerHTML', { configurable: true, get() { return d.get.call(this); }, set(v) { z++; d.set.call(this, v); } });
+        switchTab('favs');                       // derselbe Reiter noch einmal: gsSameTabAction
+        const sofort = z;
+        const karte = document.querySelector('[data-action="toggle"][data-id="n2-karte"]');
+        if (!karte) return { ok: false, warum: 'Fall nicht hergestellt: nach dem Tipp auf den aktiven Reiter steht die Karte nicht in der Liste (' + sofort + ' Zeichnungen)' };
+        karte.click();
+        // zwei Blicke ohne neue Zeichnung = Ruhe (ein geplantes Neuzeichnen ist früher fällig als der Blick)
+        let still = 0, letzt = -1;
+        for (let i = 0; i < 60 && still < 2; i++) { await new Promise(r => setTimeout(r, 80)); if (z === letzt) still++; else { still = 0; letzt = z; } }
+        if (still < 2) return { ok: false, warum: 'die Liste kommt nicht zur Ruhe (' + z + ' Zeichnungen in 60 Blicken)' };
+        if (sofort < 1) return { ok: false, warum: 'ein Tipp auf den aktiven Reiter zeichnet die Liste gar nicht mehr (erwartet: einmal, sofort)' };
+        if (z !== 1) return { ok: false, warum: 'ein Tipp auf den aktiven Reiter zeichnet die Liste ' + z + '× (sofort ' + sofort + '×, danach ' + (z - sofort) + '×) — erwartet 1×' };
+        if (!karte.isConnected) return { ok: false, warum: 'die eben geöffnete Karte hängt nicht mehr im Dokument' };
+        return { ok: true, info: 'switchTab auf den aktiven Reiter: 1 Zeichnung, sofort · danach Ruhe · die geöffnete Karte steht noch im Dokument' };
+      } finally {
+        try { delete L.innerHTML; } catch (_) {}
+        try { if (typeof _gsProfilOffen !== 'undefined') delete _gsProfilOffen['n2-karte']; } catch (_) {}
+        myPlants = sichern.mp;
+        try { renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
     // F5 (Gegenprüfung #383): das Vorschaubild im Abschnitt „Fotos" war ein <img role="button" tabindex="0" onclick>.
     // Es bekam den Fokus, aber Enter und Leertaste lösten nichts aus: gsTastaturNachruesten markiert, was role UND
     // tabindex schon trägt, als „schon" und der eine Tasten-Zuhörer klickt nur bei „auf". Jetzt ein <button>.
@@ -1038,9 +1079,18 @@ const FAELLE = [
         myPlants = [{ id: 'f5-foto', name: 'Fotopflanze', emoji: '🌿', added: iso(n - 40 * D), tasks: {},
           diary: [{ ts: iso(n - 2 * D), action: 'photo', title: '📸 Foto', photo: 'data:image/png;base64,iVBORw0KGgo=' }] }];
         switchTab('favs'); renderMyPlants();
-        // Die Liste wird nach einem Tab-Wechsel verzögert noch einmal gezeichnet (gemessen: innert 500 ms) — ein
-        // Fokus, der davor gesetzt wird, hängt danach an einem Element ausserhalb des Dokuments. Erst ruhen lassen.
-        await new Promise(r => setTimeout(r, 1500));
+        // N2: KEINE feste Pause. Gewartet wird, bis die Liste STILLSTEHT — gezaehlt an ihren Zeichnungen
+        // (MutationObserver auf #mp-list): zwei Blicke hintereinander ohne neue Zeichnung, hoechstens 60 Blicke.
+        // Ein Blick ist ein eigener Zeitgeber; ein schon geplantes Neuzeichnen ist frueher faellig und laeuft
+        // deshalb immer VOR ihm — auch auf einem langsamen Runner. (Die Ursache des zweiten Zeichnens war
+        // gsSameTabAction: ein switchTab auf den schon aktiven Reiter zeichnete 50 ms spaeter noch einmal.)
+        const ruhig = await (async () => {
+          const L = document.getElementById('mp-list'); let z = 0;
+          const mo = new MutationObserver(() => { z++; }); mo.observe(L, { childList: true });
+          try { let still = 0, letzt = -1; for (let i = 0; i < 60 && still < 2; i++) { await new Promise(r => setTimeout(r, 80)); if (z === letzt) still++; else { still = 0; letzt = z; } } return still >= 2; }
+          finally { mo.disconnect(); }
+        })();
+        if (!ruhig) return { fehler: 'Fall nicht hergestellt: die Pflanzenliste kommt nicht zur Ruhe (sie wird laufend neu gezeichnet)' };
         window.gsFotoAnsicht = function (u) { window.__f5.rufe.push(String(u).slice(0, 22)); return true; };
         document.querySelector('[data-action="toggle"][data-id="f5-foto"]').click();
         document.querySelector('#expand-f5-foto [role="tab"][data-abschnitt="fotos"]').click();
@@ -1087,11 +1137,23 @@ const FAELLE = [
         myPlants = [{ id: 'f6-tab', name: 'Reiterpflanze', emoji: '🌿', added: iso(n - 40 * D), notes: 'Notiz',
           tasks: { water: { active: true, intervalDays: 14, lastDone: iso(n - 1 * D) } } }];
         switchTab('favs'); renderMyPlants();
-        await new Promise(r => setTimeout(r, 1500));   // die Liste wird nach dem Tab-Wechsel verzögert noch einmal gezeichnet
+        // N2: KEINE feste Pause. Gewartet wird, bis die Liste STILLSTEHT — gezaehlt an ihren Zeichnungen
+        // (MutationObserver auf #mp-list): zwei Blicke hintereinander ohne neue Zeichnung, hoechstens 60 Blicke.
+        // Ein Blick ist ein eigener Zeitgeber; ein schon geplantes Neuzeichnen ist frueher faellig und laeuft
+        // deshalb immer VOR ihm — auch auf einem langsamen Runner. (Die Ursache des zweiten Zeichnens war
+        // gsSameTabAction: ein switchTab auf den schon aktiven Reiter zeichnete 50 ms spaeter noch einmal.)
+        const ruhig = await (async () => {
+          const L = document.getElementById('mp-list'); let z = 0;
+          const mo = new MutationObserver(() => { z++; }); mo.observe(L, { childList: true });
+          try { let still = 0, letzt = -1; for (let i = 0; i < 60 && still < 2; i++) { await new Promise(r => setTimeout(r, 80)); if (z === letzt) still++; else { still = 0; letzt = z; } } return still >= 2; }
+          finally { mo.disconnect(); }
+        })();
+        if (!ruhig) return -1;
         document.querySelector('[data-action="toggle"][data-id="f6-tab"]').click();
         return document.querySelectorAll('#expand-f6-tab [role="tab"]').length;
       });
       try {
+        if (da === -1) return { ok: false, warum: 'Fall nicht hergestellt: die Pflanzenliste kommt nicht zur Ruhe (sie wird laufend neu gezeichnet)' };
         if (da !== 5) return { ok: false, warum: 'Fall nicht hergestellt: ' + da + ' Reiter statt 5' };
         const wo = () => p.evaluate(() => { const a = document.activeElement; return a && a.getAttribute('role') === 'tab' && a.closest('#expand-f6-tab') ? a.getAttribute('data-abschnitt') : '(' + (a ? a.tagName + (a.className ? '.' + String(a.className).split(' ')[0] : '') : 'nichts') + ')'; });
         const sichtbar = () => p.evaluate(() => Array.from(document.querySelectorAll('#expand-f6-tab [role="tabpanel"]')).filter(t => !t.hidden).map(t => t.getAttribute('data-abschnitt')).join(','));
