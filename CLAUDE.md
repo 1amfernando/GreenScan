@@ -5042,7 +5042,10 @@ ZUSAETZLICH zum Zoom-Regler, der auf Android bereits alle Objektive abdeckt.
 > Wahlfreiheit, sondern eine Zumutung.
 
 Die Leiste erscheint jetzt nur, wenn das Geraet **keinen** steuerbaren Zoom
-meldet (iOS, wo die Objektive die Stufen sind).
+meldet (iOS, wo die Objektive die Stufen sind). *(Berichtigt 22.12.2026: das gilt seit dem
+Umbau der Objektivwahl, v33.125, nicht mehr — meldet ein Geraet einen Zoom UND mehrere
+Rueckkameras, steht beides da. Die neue Regel steht weiter unten im Kasten „Zwei Fragen,
+nicht eine Wahl“.)*
 
 **3 · „1.0x" am weitesten Punkt.** Die Anzeige normierte auf `zoom.min` — bei
 einer 0,5–8-Kamera stand am weitesten Punkt „1.0x" (sieht aus wie „kein
@@ -5072,10 +5075,71 @@ traegt `animation: rrFadeSlideUp .42s … both` mit
 
 Neun Fragen, alle mit gestellten Faehigkeiten: Seitenverhaeltnis folgt dem
 Behaelter · Spanne kommt vom Geraet · weitester Punkt erreichbar · am oberen
-und am unteren Anschlag uebernimmt die Nachbarlinse · ohne Zoom-Faehigkeit
-sind die Linsen die Stufen (iOS) · bei Ablehnung aendert sich die Anzeige
+und am unteren Anschlag ~~uebernimmt die Nachbarlinse~~ bleibt die Kamera, und die Objektivwahl klappt auf
+(seit v33.125) · ohne Zoom-Faehigkeit ~~sind die Linsen die Stufen~~ steht die Leiste offen, ein Zoom-Schritt
+oeffnet keine Kamera (iOS) · bei Ablehnung aendert sich die Anzeige
 nicht · ist keine Linse mehr da, sagt die App das · die Objektivnamen kommen
 aus der Beschriftung, sonst eine Nummer.
+
+> **Zwei Fragen, nicht eine Wahl — und jede aus dem, was das Geraet MELDET** (v33.125,
+> Fernandos Bildschirm vom 08.12.2026: Leiste „Linse 1 · 2 · 3 · 4" UND Pille „Linse 4").
+> Drei Wege fuehrten an „EIN Bedienelement" vorbei: (1) die Faehigkeiten wurden EINMAL,
+> 500 ms nach dem Start, gelesen — Chrome fuellt `getCapabilities().zoom` aber erst nach
+> einer Rueckfrage an die Kamera; (2) am Zoom-Ende sprang die App auf das naechste Objektiv,
+> auf Android oft eine Hilfskamera OHNE Zoom; (3) die Pille zeigte ohne Zoom den
+> Objektivnamen und tat dasselbe wie die Leiste. Die erste Fassung dieser Reparatur machte
+> daraus „Pille mit Zoom, Leiste ohne, nie beides" — und nahm damit jedem Telefon, das einen
+> Zoom meldet UND mehrere Rueckkameras listet, den Weg zu den anderen Objektiven (die Regel
+> „Die Leiste erscheint nur ohne steuerbaren Zoom" weiter oben, v32.32, gilt deshalb nicht
+> mehr). Jetzt sind es ZWEI Fragen (`gsKam.teile()`): `zoom` — die laufende Spur meldet eine
+> Spanne → die Pille; `linsen` — das Geraet listet mindestens zwei Rueckkameras → die
+> Objektivwahl. Meldet es beides, steht die Objektivwahl neben der Pille zuerst als EIN
+> Knopf („Linse 1 · 3 Objektive ›"); er klappt auf, wenn man ihn antippt oder am Zoom-Ende
+> weiterdrueckt. `gsKam.art()` sagt `beides` · `zoom` · `linsen` · `keins` · `warten`. Die
+> App springt nie von selbst auf ein anderes Objektiv, und sie nennt keine Brennweite, die
+> das Geraet nicht meldet. `gsKam.bereit()` fragt nach jedem neuen Stream in Versuchen nach
+> (und fuer einen spaet gemeldeten Zoom noch einmal leise). `gsKam.linse` fragt ZUERST
+> (`_gsKamErlaubt`: „Kamera immer neu abfragen" — ein Nein laesst die laufende Kamera
+> stehen), schliesst dann die laufende Kamera und oeffnet erst danach die neue: viele
+> Android-Telefone oeffnen nur eine Rueckkamera zugleich; der alte Ablauf scheiterte dort
+> mit `NotReadableError` in `console.warn`, und auf dem Bildschirm geschah nichts. Geht das
+> Ziel in zwei Versuchen nicht auf, laeuft das vorige wieder; geht auch das nicht, steht das
+> Fehlerbild mit „Kamera erneut oeffnen" da — nie ein schwarzes Bild mit Bedienelementen.
+>
+> **Die Kamera-Sitzung hat EINEN Uebernehmer, EINEN Oeffner und EINEN Weg zum Anhalten**
+> (v33.125). `stream` schreibt nur `_gsKamUebernehmen(s, gen)` (und `_gsKamStreamStoppen`
+> beim Schliessen) — nie ein `stream = await …`: ein ueberholter Start, der NACH dem neueren
+> antwortet, legte sonst seinen Stream ueber den laufenden und nahm ihm den geteilten Zeiger
+> (`_gsSharedCameraStream`), und `stopCamera` fand die Kamera nicht mehr. `_gsKamOeffnen`
+> ist der eine Oeffner der Wechsel (Objektiv, Front/Rueck; zwei Versuche, Sitzungsnummer
+> nach jedem `await`), `_gsKamAnhalten` der eine Weg zu (Tab-Wechsel, Hintergrund,
+> `pagehide`, `stopCamera`). Start, Objektivwechsel und „Wechseln" schliessen einander aus
+> (`_gsKamBelegt`) — ohne Warteschlange; nur ein Start wartet hoechstens
+> `GS_KAM_NACHLAUF_MS` auf den Wechsel einer FRUEHEREN Sitzung, der noch offen ist. **Der
+> gewoehnliche Start ruft `getUserMedia` weiter im selben Takt wie der Tipp** (v32.34;
+> `kamera_check` F10d und `einstellungen_check`). Endet die Kamera von aussen (Erlaubnis
+> entzogen, eine andere App), steht das Fehlerbild da — die App fragt nicht von selbst neu.
+>
+> **Eine Kette, die man nur mit gestellten Faehigkeiten prueft, prueft die Rechnung —
+> und eine Attrappe, die etwas nicht MELDET, laesst die Anzeige dazu ungemessen.**
+> `kamera_check` hat seit v33.125 vier Teile: Teil 1 (die Rechnung an einer gestellten
+> Spur), Teil 1b (eine gestellte Kamera-Welt UNTER dem Tor der App: der echte Weg der App
+> durch Start, Wechsel, Verlassen, Scheitern, in rund fuenfzig Lagen), Teil 2 (die
+> Oberflaeche mit der Kamera-Attrappe des Browsers, unter `file://`) und WIRKUNG (ECHTES
+> `getUserMedia` in Chromium, `--use-fake-device-for-media-stream=device-count=3`, hier
+> unter `http://localhost` — noetig ist das nicht, Teil 2 faehrt dieselbe Attrappe unter
+> `file://`): welcher Track laeuft, wie viele zugleich, wie viele Anfragen zugleich offen
+> sind, ob Bilder kommen, wann nach dem Tipp angefragt wird, und ob nach dem Verlassen —
+> auch WAEHREND die Kamera noch oeffnet — nichts mehr laeuft (`_gsKamGen`). Die Attrappe
+> meldet KEINEN Zoom: seit die Pille an der Meldung haengt, stand sie in Teil 2 nie da, und
+> „nichts liegt ueber nichts" war gruen. Darum wird die Zoom-MELDUNG an der echten Spur
+> gestellt (`KC_ZOOM_STELLEN`, Schalter `window.__kcZoom`), und jede Lage traegt ihr SOLL
+> (so viele Zoom-Knoepfe, so viele Objektiv-Knoepfe, exakt). Grenzen: der gestellte Zoom
+> aendert kein Bild, und die Attrappe laesst zwei Kameras zugleich offen — „alt zu, dann
+> neu" wird am `readyState` beim Aufruf gemessen, nicht an einem Telefon, das ablehnt
+> (Brett `2026-12-08-1f4c`). Gegenproben fahren eine veraenderte Kopie der App im
+> Repo-Verzeichnis (`GS_KC_INDEX=_kc_mut.html`, `GS_KC_NUR=<teil>`); ein Teil-Lauf sagt am
+> Ende, dass er einer ist.
 
 **Zwei Fallen beim Bau, beide schon bekannt und trotzdem wieder eingetreten:**
 

@@ -12,6 +12,99 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-22 Scanner - v33.125: Zoom und Objektivwahl je aus der Meldung des Geräts, eine Kamera-Sitzung mit EINEM Übernehmer, weniger Knöpfe
+
+**Auftrag:** Screenshot Android, 08.12.2026, 17:50: oben vier runde Symbole ohne Wort (🏠 💡 🕘 🔦), unten eine Leiste
+„Linse 1 · 2 · 3 · 4“ UND daneben eine Zoom-Pille „+ / Linse 4 / −“; bei Linse 4 wirkte die Vorschau nicht wie eine andere
+Brennweite. Der Scanner solle „smoother“ laufen. Begonnen am 08.12.2026 als v33.102 (PR #380, `claude/scanner-ec8bbd66`);
+am 22.12.2026 auf `prep/380` umnummeriert (`node scripts/_bump.js --von v33.102 --nach v33.125 --basis d003c4b`), `main`
+(`5c79efd`, v33.113–v33.117) eingezogen und nach dem Bauauftrag der Prüfung von #380 umgebaut. **v33.125 ist vorläufig** —
+die endgültige Nummer setzt, wer die Reihe zusammenführt.
+
+**Gemessen vorher** (main `d003c4b`, v33.99; `kamera_check` gegen den alten Stand: 10 von 22 Fällen rot):
+- **Zwei Bedienungen.** `gsKam.anzeigen()` lief EINMAL, 500 ms nach dem Start. Chrome füllt `getCapabilities().zoom` erst nach
+  einer Rückfrage an die Kamera; war sie langsamer, galt „kein Zoom“, und die Leiste blieb für immer. Die Pille zeigte dann den
+  Objektivnamen („Linse 4“) und schaltete mit +/− dieselben Objektive wie die Leiste.
+- **Sprung am Anschlag.** Mit Zoom sprang `schritt()` am Ende der Spanne auf das nächste Objektiv — auf Android oft eine
+  Hilfskamera ohne Zoom; danach stand genau der Bildschirm vom Screenshot da.
+- **Linsenwechsel öffnete die neue Kamera, während die alte lief** (WIRKUNG, echtes getUserMedia: `liveBeimAufruf: 1`). Viele
+  Android-Telefone öffnen nur eine Rückkamera zugleich; der Fehler landete in `console.warn`, auf dem Bildschirm geschah nichts.
+- **Kamera lief nach dem Verlassen weiter**, wenn man den Scanner verliess, während sie noch öffnete (WIRKUNG: 1 Track lief).
+  Zwei gleichzeitige Starts ergaben zwei Streams. Der Start kam 200 ms nach dem Tipp.
+- **Front/Rück:** vor der Frontkamera stand die Leiste der Rückkameras. **Licht:** der sichtbare Knopf zeigte nie „an“ (der
+  Zustand ging an einen seit v23.83 verborgenen Knopf), und er stand bis zur Prüfung auch auf Geräten ohne Licht da.
+- **Pinch/Doppeltipp** lasen `_gsZoomLevel`, das seit v32.29 niemand mehr setzte: jede Geste begann bei 1,0, die Spanne war fest
+  1–8, und ohne Zoom zeigte die Anzeige „🔍 2.0×“ für nichts.
+
+**Was die Prüfung von #380 an der ersten Fassung fand** (jeder Punkt jetzt ein Fall in `kamera_check`):
+- „Pille mit Zoom, Leiste ohne, nie beides“ nahm jedem Telefon, das einen Zoom meldet UND mehrere Rückkameras listet, den
+  Weg zu den anderen Objektiven: die Leiste verschwand, und am Zoom-Ende stand nur „Weiter zoomt diese Kamera nicht.“
+- `stream = await gsRequestCamera(…)`: ein überholter Start, der NACH dem neueren antwortete, legte seinen Stream über den
+  laufenden und nahm ihm `_gsSharedCameraStream`; die Kamera lief weiter, `stopCamera` fand sie nicht (Rest-Lücke 1).
+- „Kamera immer neu abfragen“: der Objektivwechsel schloss die laufende Kamera, BEVOR das Tor fragte — ein Nein liess ein
+  schwarzes Bild stehen. Scheiterten Ziel und Rückweg, blieb ebenfalls ein schwarzes Bild mit Bedienelementen.
+- Teil 2 von `kamera_check` mass die Oberfläche ohne Pille: die Kamera-Attrappe meldet keinen Zoom (Rest-Lücke 2).
+
+**Gebaut:**
+- **Zwei Fragen, je aus der Meldung des Geräts** (`gsKam.teile()`): `zoom` — die laufende Spur meldet eine Spanne → die
+  Pille; `linsen` — das Gerät listet mindestens zwei Rückkameras → die Objektivwahl. Meldet es beides, steht die
+  Objektivwahl neben der Pille zuerst als EIN Knopf („Linse 1 · 3 Objektive ›“); er klappt auf, wenn man ihn antippt oder am
+  Zoom-Ende weiterdrückt. `gsKam.art()` → `beides` · `zoom` · `linsen` · `keins` · `warten`. Kein Sprung auf ein anderes
+  Objektiv, keine Brennweite, die das Gerät nicht meldet; vier ehrliche Sätze am Anschlag (mit und ohne weitere Objektive).
+- `gsKam.bereit()` fragt nach JEDEM neuen Stream die Fähigkeiten in Versuchen nach (nicht nach der Uhr) und für einen spät
+  gemeldeten Zoom noch einmal leise; steht die Leiste allein, bleibt sie dabei offen.
+- **EIN Übernehmer, EIN Öffner, EIN Weg zum Anhalten:** `stream` schreibt nur `_gsKamUebernehmen(s, gen)`;
+  `_gsKamOeffnen(wunsch, gen)` öffnet für Objektivwechsel und „Wechseln“ (zwei Versuche, Sitzungsnummer nach jedem
+  `await`); `_gsKamAnhalten()` für Tab-Wechsel, Hintergrund, `pagehide`, `stopCamera`. Start, Objektivwechsel und „Wechseln“
+  schliessen einander aus (`_gsKamBelegt`), ohne Warteschlange; nur ein Start wartet höchstens 2 s auf den noch offenen
+  Wechsel einer FRÜHEREN Sitzung. Der gewöhnliche Start ruft `getUserMedia` weiter im selben Takt wie der Tipp.
+- `gsKam.linse`: erst fragen (`_gsKamErlaubt`), dann die laufende Kamera zu, dann die neue auf; scheitert das Ziel zweimal,
+  das vorige wieder auf und ein Satz, der beide nennt; geht auch das nicht, das **Fehlerbild** (`_gsKamFehlerZeigen`) mit
+  „Kamera erneut öffnen“ — nie ein schwarzes Bild mit Bedienelementen. Markiert ist sofort, was LÄUFT. Eine Frontkamera,
+  die sich als Rückkamera listet, fliegt aus der Leiste, und ein Satz sagt es.
+- Endet die Kamera von aussen (Erlaubnis entzogen, andere App): Fehlerbild „Die Kamera wurde unterbrochen“, keine Anfrage
+  von selbst. „Wechseln“ nennt die Seite, die das Gerät meldet (ein Gerät ohne Frontkamera bekommt kein „Front-Kamera aktiv“).
+- Aus der ersten Fassung unverändert: oben ✕ „Schliessen“, „💡 Tipps“ mit Wort, 🔦 nur mit gemeldetem Licht; 🕘 Scan-Verlauf
+  und der verborgene `#scan-torch-btn` entfernt; „Sammeln“ → „Foto dazu“; Pinch/Doppeltipp über `gsKam.wert()` /
+  `gsKam.spanne()`. Das Gerüst unten (`.scan-unten`) ist das von #391; am CSS ist nichts geändert.
+- `kamera_check` 29 → 83 Fragen in vier Teilen: Teil 1 (Rechnung, sechs Fälle auf das neue Verhalten umgestellt), Teil 1b
+  (50 Fälle: gestellte Kamera-Welt UNTER dem Tor der App), Teil 2 (die Zoom-MELDUNG an der echten Spur gestellt, sieben
+  Lagen mit Soll, neu „Zoom + vier Objektive“ zugeklappt und aufgeklappt), WIRKUNG (elf Fälle mit echtem getUserMedia).
+
+**Abweichungen vom Bauauftrag:** ein Prüfstands-Haken `gsKam._zurueck()` (setzt den gemerkten Stand der Objektive zurück —
+ohne ihn erbt jeder Fall die Liste des vorigen); der verspätete Start-Hinweis (`_fadeIn`) prüft zusätzlich die
+Sitzungsnummer (F9h); die Fälle F2a4, F9h, F10d, F21 und F25 sind dazugekommen.
+
+**Prüfstände** (lokal, `TZ=UTC`, nacheinander, 22.12.2026): statik_check 10/0 · kamera_check 83/0 · einstellungen_check 39/0
+· scan_check 241/0 · touch_check 0 zu klein, 0 aus dem Bild (412 und 320 px) · contrast_check 0 unter AA (hell und dunkel)
+· a11y_check 0 Funde · i18n_check grün · wiring_check grün · tour_check 7/0 · robust_check 39/0 · sicherheit_check scan 12/0
+· nutzersicht_check 17/0 · austausch_check 49/0. Grundlinie vor dem Umbau (nach dem Einziehen von `main`): kamera_check 29/0.
+**Gegenproben** (je eine veränderte Kopie der App, `GS_KC_INDEX`): 43 Läufe mit 36 verschiedenen Rückbauten, jeder rot mit
+dem Fall, der ihn bewacht — unter anderem „Leiste nur ohne Zoom“ (F2a–F2c, WIRKUNG), Sprung am Anschlag (F2b), erst
+schliessen, dann fragen (F14, F14b), `stream = await …` (F9b, F23, der Quelltext-Fall, WIRKUNG „überholter Start“), ohne
+Riegel (F8, F8b, WIRKUNG), ohne Rückweg (F5, F6b), ohne Fehlerbild (F6, F6c), erst öffnen, dann schliessen (F2c), ohne
+Zuhörer für das Kamera-Ende (F11, WIRKUNG), ein Warten vor dem gewöhnlichen Start (F10d), ein Satz mit `+` gebaut (der
+Sprachen-Fall). Ohne gestellten Zoom ist Teil 2 rot (alle 35 Lagen verfehlen ihr Soll); derselbe `kamera_check` gegen den
+Stand vor dem Umbau (`c99d564`): 49 rot.
+
+**Nachbesserung nach der Gegenprüfung des Umbaus (22.12.2026, vier kleine Lagen, je ein Commit mit Fall und Gegenprobe):**
+ein alter Objektivwechsel, der nie antwortet, wird EINMAL abgewartet statt bei jedem Start 2 s (K1, `abgewartet` am Platz,
+F10e/F10f); der Auslöser und „Foto dazu“ nehmen nichts auf, während eine Kamera öffnet, und sagen es in der Statuszeile (K2,
+`_gsKamAusloeserFrei`, F26–F26c); ein Objektiv-Knopf öffnet nur, was auf ihm steht — hat sich die Geräteliste seit dem
+Zeichnen verschoben, wird neu gezeichnet und ein Satz gesagt (K3, F27/F27b); und jede Kamera-Anfrage eines Objektiv- oder
+Seitenwechsels hat eine Frist (`GS_KAM_WECHSEL_FRIST_MS`, 8 s, gesetzt und nicht an einem Gerät gemessen), danach steht das
+Fehlerbild „Die Kamera antwortet nicht“ mit „Kamera erneut öffnen“, und eine späte Antwort wird weiter vom einen Übernehmer
+geschlossen (K4, F28–F28e) — `kamera_check` damit 83 → 95 Fragen, Teil 1b 50 → 62.
+
+**Offen:** brett:2026-12-08-1f4c, brett:2026-12-08-95f2
+**Nicht geprüft:** ein echtes Android-Telefon und iOS/Safari (was dort unten steht, ob jedes Objektiv das Bild ändert, ob
+Chrome Android `zoom` ohne `zoom: true` in der Anfrage meldet, ob ein Telefon mit vier gelisteten Rückkameras die
+aufgeklappte Leiste auf seinem Bildschirm frei zeigt — gemessen sind fünf Bildschirmgrössen in Chromium); ein Telefon, das
+eine zweite Rückkamera wirklich ABLEHNT (die Attrappe lässt zwei zugleich offen); ob ein gestellter Zoom das Bild ändert
+(gestellt ist nur die Meldung); die Android-Hülle (APK); die Live-Seite (aus dieser Umgebung `CONNECT … 403`); die Sätze in
+fr/it/en/es als Übersetzung (geprüft ist, dass der Sammler jeden findet). `origin/main` ist seit dem Einziehen weitergelaufen
+(v33.118, v33.119) — dieser Stand enthält `5c79efd`.
+
 ### 2026-12-22 Pflanzenprofil A - v33.122: die aufgeklappte Pflanzenkarte in fünf Abschnitten
 
 **Auftrag** (Fernando, über die aufrufende Sitzung): „Pflanzenprofile erweitern“, Scheibe A — Abschnitte (Pflege, Verlauf,
@@ -21913,9 +22006,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.122` (Client; VORLÄUFIGE Nummer der gestapelten Kette auf `ccr-5e705a36-jveaak` — „Heute“ v33.121 und Pflanzenprofil v33.122 auf main v33.120; umnummeriert wird beim Einreihen) · SW-Cache `gs-v33.122` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.125` (Client; VORLÄUFIGE Nummer der gestapelten Kette auf `ccr-5e705a36-jveaak` — „Heute“ v33.121, Pflanzenprofil v33.122 und Scanner v33.125 auf main v33.120; umnummeriert wird beim Einreihen) · SW-Cache `gs-v33.125` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **110'513 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf dem gestapelten Stand v33.122 über main v33.120, 22.12.2026, 7'327'353 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **649 Einträge** — mit dem Parser gezählt (22.12.2026, gestapelter Stand v33.122); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.102 und v33.101).
+- **Frontend:** `index.html` **110'916 Zeilen / rund 7,4 MB** (gezählt mit `wc -l` auf dem gestapelten Stand v33.125 über main v33.120, 22.12.2026, 7'356'049 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **650 Einträge** — mit dem Parser gezählt (22.12.2026, gestapelter Stand v33.125); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.103).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
@@ -21926,6 +22019,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 | Punkt | Warum es wartet | Belegt in |
 |---|---|---|
+| **Scanner auf Android nachsehen** (v33.125) | Was steht unten im Scanner: nur die Zoom-Pille, nur die Objektiv-Leiste, oder die Pille mit dem Knopf „Linse 1 · N Objektive“ daneben? Ändert jedes Objektiv das Bild, und geht eines nicht auf (dann steht ein Satz da)? Von hier aus nur in Chromium mit gestellten Kameras messbar. Dazu die Entscheidung, ob „Wechseln“ (Frontkamera) im Pflanzen-Scanner bleibt. | brett:2026-12-08-1f4c, brett:2026-12-08-95f2 |
 | **Pflanzen-Meldungen (Scheibe B) und Push je Pflanze (Scheibe C): wer baut, welcher Wortlaut, welche Zustellung?** (ccr-ec8bbd66-mc9h8r) | B ist mit #376 (Pflanzen-Stimme) schon gebaut und wurde hier deshalb nicht ein zweites Mal gerechnet. Für C fehlen Wortlaut je Ereignis, lokal (`gsNotif.showKategorie`) oder Server-Push, und die Kategorie je Pflanze und Ereignis (höchstens 1×/Tag, nur bei Bedarf). | brett:2026-12-08-cdcb |
 | **Gartenrezepte bei giftigem Doppelgänger erst nach „sicher bestimmt“?** (#360, RZ-8) | Seit #360 steht hinter einem Bärlauch-Rezept in Linas Zeile ein Vermerk, seit (kw) mit dem Text der Warnung („(Verwechslungswarnung: „⚠️ Verwechslung mit Herbstzeitlose …“)“), und Lina rät, die Pflanze vor dem Essen sicher zu bestimmen. Strenger wäre eine Bestätigung wie bei „Jetzt sammeln“ (`_gsSammelSicher`): kein Gartenrezept zu einer Art mit giftigem Doppelgänger, bevor die Person „sicher bestimmt“ bestätigt. Das kostet einen Schritt — eine Entscheidung, keine Code-Frage. | brett:2026-11-25-12f1 · (ks) |
 | **Kommt ein offline aufgenommenes Pflanzen- oder Fund-Foto je im Speicher an?** (v33.75) | Der Foto-Ausgangskorb lädt mit Überschreiben hoch; laut den Migrationen im Repo fehlt den Buckets `user-plant-photos` und `map-find-photos` dafür das Leserecht. Live nicht gemessen. Zwei Wege: eine lesende Abfrage auf die Storage-Policies, oder ein Foto im Flugmodus aufnehmen und nach dem Einschalten nachsehen. Für Tagebuch-Fotos umgeht die App das seit v33.75. | brett:2026-11-24-e247 · (kb) |

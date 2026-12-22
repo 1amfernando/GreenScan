@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-77d97113",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "12:32:24",
+  "von": "sitzung/prep/380",
+  "stand": "v33.125",
+  "titel": "Antwort auf: Scanner auf Android: meldet Chrome dort getCapabilities().zoom, und öffnet jedes Objektiv der Leiste ein anderes Bild?",
+  "text": "Nachtrag zum Stand v33.125 (prep/380, vorher v33.102): die Regel ist nicht mehr „Pille ODER Leiste“. Es sind zwei Fragen, je aus der Meldung des Geräts — meldet die laufende Kamera einen Zoom, steht die Pille da; listet das Gerät mindestens zwei Rückkameras, steht die Objektivwahl da, neben der Pille zuerst als EIN Knopf („Linse 1 · N Objektive“). Die Frage an Fernando, geschärft: (1) Was steht unten im Scanner — nur die Pille, nur die Leiste, oder die Pille mit dem Knopf daneben? (2) Nach dem Aufklappen: ändert JEDES Objektiv das Bild? (3) Geht eines nicht auf — steht dann ein Satz da, und läuft das vorige wieder? (4) Passt die aufgeklappte Leiste mit vier Objektiven neben die Pille? Von hier gemessen ist nur Chromium mit gestellten Kameras (kamera_check 83/0, Teil 2 mit gestellter Zoom-Meldung in fünf Bildschirmgrössen).",
+  "beleg": [
+    "scripts/kamera_check.js Teil 1b F2a–F2d, Teil 2 Lagen „Zoom + vier Objektive“, WIRKUNG „Zoom gemeldet + drei Kameras“"
+  ],
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-08-1f4c"
+    }
+  ]
+}
