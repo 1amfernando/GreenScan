@@ -106681,7 +106681,9 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
 .gs-heute-sicht button[aria-pressed="true"] { border-color: var(--g-main); background: var(--g-bg); color: var(--g-dark); }
 .gs-heute-knopf { min-width: 40px; min-height: 36px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: var(--fs-md); cursor: pointer; font-family: inherit; }
 .gs-heute-gruppe { margin-bottom: 12px; }
-.gs-heute-gruppe-kopf { font-family: inherit; font-size: var(--fs-sm); font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: .4px; margin: 0 0 6px; }
+/* Zwei Klassen: das Fenster liegt in .obox, und `.obox h3` (0,1,1) schlug eine einzelne Klasse (0,1,0) —
+   die Gruppen-Koepfe standen in Playfair Display, --fs-xl und --g-dark statt in dem Stil hier. */
+.gs-heute-fenster .gs-heute-gruppe-kopf { font-family: inherit; font-size: var(--fs-sm); font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: .4px; margin: 0 0 6px; }
 .gs-heute-n { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: var(--r-sm); background: var(--surface2); color: var(--text); text-align: center; }
 .gs-heute-liste { display: flex; flex-direction: column; gap: 6px; }
 .gs-heute-hinweis { font-size: var(--fs-xs); color: var(--text2); margin-top: 2px; }

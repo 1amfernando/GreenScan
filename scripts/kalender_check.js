@@ -828,6 +828,12 @@ const FAELLE = [
         const grp = x => Array.from(box.querySelectorAll('[data-gruppe="' + x + '"] .due-card')).map(c => c.getAttribute('data-duetask').split('|')[0]).sort().join(',');
         if (grp('ueberfaellig') !== 'h-alt,h-beet' || grp('heute') !== 'h-heute' || grp('woche') !== 'h-woche') return { ok: false, warum: 'HTML-Gruppen: ' + grp('ueberfaellig') + ' / ' + grp('heute') + ' / ' + grp('woche') };
         if (!/Hochbeet Süd/.test(box.querySelector('[data-duetask^="h-beet|"]').textContent)) return { ok: false, warum: 'die Garten-Pflanzung nennt ihren Ort nicht' };
+        // F2: die Gruppen-Koepfe tragen IHREN Stil — das Fenster liegt in .obox, und `.obox h3` (Playfair Display,
+        // --fs-xl, --g-dark, margin-bottom 10px) schlug die eine Klasse des Kopfs. Gemessen gegen den Titel des Fensters
+        // (der ist --fs-xl): ein Gruppen-Kopf ist kleiner, in der Schrift der App und in der Textfarbe.
+        const gk = getComputedStyle(box.querySelector('.gs-heute-gruppe-kopf')), tk = getComputedStyle(box.querySelector('.gs-heute-titel'));
+        if (/Playfair/i.test(gk.fontFamily) || gk.marginBottom !== '6px' || parseFloat(gk.fontSize) >= parseFloat(tk.fontSize) || gk.color !== tk.color)
+          return { ok: false, warum: 'Gruppen-Kopf in „Heute": Schrift ' + gk.fontFamily.slice(0, 30) + ', ' + gk.fontSize + ' (Titel ' + tk.fontSize + '), margin-bottom ' + gk.marginBottom + ', Farbe ' + gk.color + ' (Titel ' + tk.color + ') — die aeltere Regel .obox h3 gewinnt' };
         if (/undefined|NaN|\[object Object\]/.test(box.textContent)) return { ok: false, warum: 'Platzhalter im Text: ' + box.textContent.slice(0, 120) };
         // nach Ort
         gsHeuteSicht('ort');
