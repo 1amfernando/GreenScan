@@ -148,6 +148,8 @@ function lauf(proto, zeig) {
   p('A9b lastDone NACH der Messung, aber kein Giessen im Pflegeverlauf (Pflanze eben angelegt): bleibt „ja“', f.wasser.kern === 'ja' && !hat(f.wasser, 'Giessen'));
   f = fall('A9c', MITTAG, () => [P({ diary: [{ ts: vor(-600), action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', threshold: 12 })], [M('soil_moisture', 11, 225)]]);
   p('A9c Giess-Eintrag mit Zeit in der ZUKUNFT zaehlt nicht', f.wasser.kern === 'ja');
+  f = fall('A9f', MITTAG, () => [P({ diary: [{ ts: vor(30), action: 'water' }, { ts: vor(-20 * 60), action: 'water' }] }), [G()], [R({ metric: 'soil_moisture', threshold: 20 })], [M('soil_moisture', 10, 60)]]);
+  p('A9f echtes Giessen 11:30 NACH der Messung + ein Eintrag von morgen (falsche Uhr): der von morgen verdeckt das echte nicht — kein „Nach deiner Regel ja“', f.wasser.kern === 'gegossen' && !hat(f.wasser, 'Nach deiner Regel ja') && hat(f.wasser, 'gegossen: heute 11:30') && f.wie.kern !== 'aussen');
   f = fall('A9d', MITTAG, () => [P({ diary: [{ ts: vor(180), action: 'fertilize' }, null, { ts: vor(100) }] }), [G()], [R({ metric: 'soil_moisture', threshold: 12 })], [M('soil_moisture', 11, 225)]]);
   p('A9d ein ANDERER Pflege-Eintrag nach der Messung (Duengen, eine Notiz) ist kein Giessen: bleibt „ja“', f.wasser.kern === 'ja' && f.wie.kern === 'aussen');
   f = fall('A9e', MITTAG, () => [P({ diary: [{ ts: vor(180), action: 'water' }] }), [G()], [R({ metric: 'air_temp', threshold: 3 })], [M('air_temp', 1, 225)]]);
@@ -427,8 +429,9 @@ const M_ = [
   ['T4: Giessen nach der Messung zaehlt nicht', "if (b.rolle === 'wasser' && gegossen && gegossen > tw &&", "if (false && gegossen > tw &&", ['A9']],
   ['T4: Giessen ueberholt AUCH „nicht unter der Untergrenze“', "((b.op === 'below' && (b.art === 'aussen' || b.art === 'wartet')) || (b.op === 'above' && b.art === 'innen'))) b.gegossen", "true) b.gegossen", ['A10']],
   ['T4 gilt fuer jede Messgroesse (nicht nur Rolle Wasser)', "if (b.rolle === 'wasser' && gegossen && gegossen > tw &&", "if (gegossen && gegossen > tw &&", ['A9e']],
-  ['T4 liest lastDone statt den Pflegeverlauf', "  return (t && t <= Date.now()) ? t : null;\n}", "  var ld = p && p.tasks && p.tasks.water && p.tasks.water.lastDone ? new Date(p.tasks.water.lastDone).getTime() : 0; if (ld > t) t = ld;\n  return (t && t <= Date.now()) ? t : null;\n}", ['A6', 'A9b', 'C7']],
-  ['T4: ein Giess-Eintrag in der Zukunft zaehlt', "return (t && t <= Date.now()) ? t : null;", "return t || null;", ['A9c']],
+  ['T4 liest lastDone statt den Pflegeverlauf', "  return t || null;\n}", "  var ld = p && p.tasks && p.tasks.water && p.tasks.water.lastDone ? new Date(p.tasks.water.lastDone).getTime() : 0; if (ld <= jetzt && ld > t) t = ld;\n  return t || null;\n}", ['A6', 'A9b', 'C7']],
+  ['T4: ein Giess-Eintrag in der Zukunft zaehlt', "if (x <= jetzt && x > t) t = x;", "if (x > t) t = x;", ['A9c']],
+  ['T4: ein Giess-Eintrag in der Zukunft verdeckt das echte Giessen (Stand vor S2: erst das Maximum, dann verwerfen)', "if (x <= jetzt && x > t) t = x; } });\n  return t || null;", "if (x > t) t = x; } });\n  return (t && t <= jetzt) ? t : null;", ['A9f']],
   ['T4: jeder Pflege-Eintrag gilt als Giessen', "if (e && e.action === 'water') {", "if (e) {", ['A9d']],
   ['Plan-Satz bei altem Wert ausgebaut (Wasser)', "if (frage === 'wasser' && L.giessenFaellig) s.push(_gsSatz('Nach deinem Giessplan ist Giessen fällig.'));", "", ['A11']],
   ['Plan-Satz bei altem Wert ohne Blick auf den Plan', "if (L.giessenFaellig && rest2.some(function (b) { return b.rolle === 'wasser'; }))", "if (rest2.some(function (b) { return b.rolle === 'wasser'; }))", ['A11b']],

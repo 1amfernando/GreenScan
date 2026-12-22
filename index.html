@@ -44137,9 +44137,10 @@ function _gsStimmeWerte(g) {
 // Wann wurde zuletzt gegossen? Aus dem Pflegeverlauf DIESER Pflanze (p.diary, action 'water') — nie aus tasks.water.lastDone:
 // das steht beim Anlegen einer Pflanze auf „jetzt“ und wird von jedem Pflege-Eintrag auf „jetzt“ gesetzt, auch von einem rueckdatierten.
 function _gsStimmeGegossen(p) {
-  var t = 0;
-  (Array.isArray(p && p.diary) ? p.diary : []).forEach(function (e) { if (e && e.action === 'water') { var x = window._gsEintragZeit(e); if (x > t) t = x; } });
-  return (t && t <= Date.now()) ? t : null;
+  var t = 0, jetzt = Date.now();
+  // Ein Eintrag mit Zeit in der ZUKUNFT (falsche Uhr, zweites Geraet) zaehlt nicht — und er verdeckt kein echtes Giessen davor.
+  (Array.isArray(p && p.diary) ? p.diary : []).forEach(function (e) { if (e && e.action === 'water') { var x = window._gsEintragZeit(e); if (x <= jetzt && x > t) t = x; } });
+  return t || null;
 }
 function _gsStimmeLesbar(wert, schwelle) {
   return typeof wert === 'number' && isFinite(wert) && schwelle !== null && schwelle !== '' && typeof schwelle !== 'boolean' && isFinite(Number(schwelle));
