@@ -3,7 +3,8 @@
 // stimme_dialog_check.js — der Dialog der Pflanzen-Stimme im echten Browser (erste Scheibe, Dialog-Fall)
 // Lauf: node scripts/stimme_dialog_check.js
 // Misst: Oeffnen ueber den Knopf im Tagebuch · Lesbarkeit hell und dunkel (WCAG-Kontrast der Verlaufsblasen) ·
-// Antippflaechen bei 412 und 320 px (24 px) · Escape schliesst · Zurueck (gsZurueck) schliesst ·
+// Antippflaechen bei 412 und 320 px (24 px) · Escape schliesst · Zurueck schliesst (gsZurueck UND der echte
+// Weg history.back() → popstate, mit Verlaufs-Eintrag und genau einer Schicht) ·
 // ein feindlicher Pflanzenname wird als TEXT gezeigt und fuehrt keinen Code aus (window.__pwned bleibt leer).
 // Die Pflanze und ihr Geraet entstehen ueber die echten Funktionen (gsGeraetAnlegen, gsRegelAnlegen, gsMesswertEintragen).
 // Das Netz ist gekappt (alles ausser file:). Gegenprobe gegen einen anderen Stand: GS_STIMME_HTML=<datei im Repo-Wurzelverzeichnis>
@@ -113,6 +114,26 @@ const KONTRAST_JS = `(() => {
   await p.waitForTimeout(200);
   const nachZurueck = await p.evaluate(() => { const d = document.getElementById('plant-stimme-modal'); return !d || getComputedStyle(d).display === 'none'; });
   nachZurueck ? ok('Zurück schliesst den Dialog') : nein('Zurück schliesst nicht', 'Dialog noch offen');
+
+  // Der ECHTE Weg (B6): der Zurück-Knopf des Telefons ruft nicht gsZurueck(), er geht im Verlauf zurück —
+  // history.back() → popstate → die App. Der Fall oben misst die Rechnung, dieser den Draht (CLAUDE.md §7.1,
+  // android_check): solange der Dialog offen ist, steht ein Verlaufs-Eintrag da; ein Zurück nimmt GENAU eine
+  // Schicht ab (die Stimme, nicht das Tagebuch darunter) und lädt die Seite nicht neu.
+  await p.evaluate(() => { document.querySelectorAll('#plant-stimme-modal, #plant-diary-modal').forEach((e) => e.remove()); });
+  await p.waitForTimeout(400);   // der Verlauf kommt zur Ruhe (kein offenes Fenster, kein Eintrag)
+  let geladen = 0; p.on('domcontentloaded', () => { geladen++; });
+  const vorher = await p.evaluate((id) => {
+    const grund = JSON.stringify(history.state);
+    openPlantDiary(id); const b = [...document.querySelectorAll('#plant-diary-modal button')].find(x => /Stimme/.test(x.textContent)); b.click();
+    return { grund, offen: !!document.getElementById('plant-stimme-modal') };
+  }, pid);
+  await p.waitForTimeout(400);   // _gsHistSyncBald (120 ms) setzt den Eintrag
+  const eintrag = await p.evaluate(() => JSON.stringify(history.state));
+  vorher.offen && eintrag !== vorher.grund && /gsBack/.test(eintrag) ? ok('solange der Dialog offen ist, steht ein Verlaufs-Eintrag da', eintrag) : nein('kein Verlaufs-Eintrag für den offenen Dialog', 'Grund ' + vorher.grund + ', offen ' + eintrag + ' — ein Zurück schlösse die App');
+  await p.evaluate(() => { history.back(); });
+  await p.waitForTimeout(500);
+  const echt = await p.evaluate(() => { const d = document.getElementById('plant-stimme-modal'); return { stimmeZu: !d || getComputedStyle(d).display === 'none', tagebuchOffen: !!document.getElementById('plant-diary-modal') }; });
+  echt.stimmeZu && echt.tagebuchOffen && geladen === 0 ? ok('history.back() (der echte Zurück-Weg) schliesst genau die Stimme, das Tagebuch bleibt, kein Neuladen') : nein('history.back() schliesst die Stimme nicht richtig', JSON.stringify(echt) + ', Seite neu geladen: ' + geladen);
 
   await br.close();
   console.log('stimme_dialog_check: ' + gruen + ' gruen, ' + rot + ' rot');
