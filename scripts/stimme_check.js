@@ -96,7 +96,7 @@ function welt(proto, p, geraete, regeln, werte) {
 function weltFall(proto, zeit, bau) {
   Z.JETZT = zeit; const [p, ger, reg, wer] = bau();
   const W = welt(proto, p, ger, reg, wer), o = {};
-  ['wie', 'wasser', 'licht'].forEach((f) => { const a = W.antwort(p, f); o[f] = { kern: a.kern, t: a.saetze.join(' | '), s: a.saetze }; });
+  ['wie', 'wasser', 'licht'].forEach((f) => { const a = W.antwort(p, f); o[f] = { kern: a.kern, t: a.saetze.join(' | '), s: a.saetze, rel: a.relativ }; });
   o.befunde = W.befunde(p).befunde; o.regeln = [].concat(...ger.map((g) => W.pruefen(g.id).filter((z) => z.op !== 'stale' && z.metric != null)));
   return o;
 }
@@ -630,7 +630,7 @@ function lauf(proto, zeig, nz) {
     const T1 = new Date('2026-12-21T12:00:00+01:00').getTime(), T1b = new Date('2026-12-21T23:50:00+01:00').getTime(), T2a = new Date('2026-12-22T00:10:00+01:00').getTime(), T2 = MITTAG, T3 = new Date('2026-12-23T12:00:00+01:00').getTime();
     const mess = (tag) => ({ geraet_id: 'g1', metric: 'soil_moisture', wert: 10, ts: new Date('2026-12-' + tag + 'T08:00:00+01:00').toISOString(), quality: 2 });
     const stand = (liste, zeit, p0, ger, reg, wer) => { Z.JETZT = zeit; const W = welt(proto + '\nW.stand = _gsStimmeStandAnhaengen;', p0, ger, reg, wer); const a = W.antwort(p0, 'wie'); return { e: W.stand(liste, a, new Date(zeit).toISOString()), a: a }; };
-    let ok = false, okKein = false, okDatiert = false, okNacht = false, okRoh = false, okGiessen = false, okGestern = false;
+    let ok = false, okKein = false, okDatiert = false, okNacht = false, okRoh = false, okGiessen = false, okGestern = false, okNichtGezeigt = false;
     try {
       const pl = P(), reg = [R({ metric: 'soil_moisture', threshold: 20 })], v = [];
       const s1 = stand(v, T1, pl, [G()], reg, [mess('21')]), s1b = stand(v, T1 + 3600000, pl, [G()], reg, [mess('21')]);
@@ -659,7 +659,13 @@ function lauf(proto, zeig, nz) {
       // „gestern 08:00“ an zwei Tagen (der Wert von Tag 1 kam erst nachtraeglich an: spaeter Abgleich, rueckdatierte Handmessung)
       const vy = [], y1 = stand(vy, T1, pl, [G()], reg, [mess('20')]), y2 = stand(vy, T2, pl, [G()], reg, [mess('20'), mess('21')]);
       okGestern = !!y1.e && !!y2.e && vy.length === 2 && vy[0].text === vy[1].text && /gestern 08:00/.test(vy[1].text);
+      // R6 (s3.js K1): ein DATIERTER brauchbarer Wert (15.12., steht im Text) und jeden Tag ein unbrauchbarer, dessen Zeile NICHT
+      // dasteht: der Text nennt keine relative Zeit, also bleibt es ueber drei Tage bei EINER Blase.
+      const vh = [], alt15 = mess('15'), roh7 = (tag) => ({ geraet_id: 'g1', metric: 'soil_moisture', wert: 140, ts: new Date('2026-12-' + tag + 'T07:00:00+01:00').toISOString(), quality: 1 });
+      const h1 = stand(vh, T1, pl, [G()], reg, [alt15, roh7('21')]), h2 = stand(vh, T2, pl, [G()], reg, [alt15, roh7('21'), roh7('22')]), h3 = stand(vh, T3, pl, [G()], reg, [alt15, roh7('21'), roh7('22'), roh7('23')]);
+      okNichtGezeigt = !!h1.e && h2.e === null && h3.e === null && vh.length === 1 && h1.a.relativ === false && h2.a.relativ === false && /am 15\.12\.2026 um 08:00/.test(vh[0].text) && !/heute|gestern/.test(vh[0].text);
     } catch (e) { ok = false; }
+    p('S2h ein datierter Wert im Text, dazu taeglich ein unbrauchbarer Wert, dessen Zeile NICHT dasteht: an drei Tagen EINE Blase (relativ ist, was die Antwort ausgibt — nicht, was in den Befunden liegt)', okNichtGezeigt);
     p('S2 zweiter Tag, gleiches Messbild (Handmessung 08:00, 10 %, an zwei Tagen): der Text ist derselbe, aber an Tag 2 steht EIN NEUER Stand von heute da — am selben Tag keiner', ok);
     p('S2b ein Stand ohne Zeitangabe („kein Sensor“) wiederholt sich am naechsten Tag nicht', okKein);
     p('S2c ein Stand mit DATIERTEM Wert (drei Tage alt, „am 19.12.2026“) wiederholt sich am naechsten Tag nicht', okDatiert);
@@ -709,6 +715,13 @@ function lauf(proto, zeig, nz) {
   p('E5 jede Vorlage steht im Uebersetzer-Sammler (also < 120 Zeichen, Literal, kein „+“), und _gsSatz bekommt NUR Literale', lit.length > 40 && lit.every((t) => ges.indexOf(t) >= 0) && (proto.match(/_gsSatz\(/g) || []).length === lit.length);
   p('E6 kein Wort zur Essbarkeit in einer Vorlage', !lit.some((t) => /\bess(en|bar)|giftig|verzehr|geniess|geniessbar/i.test(t)));
   p('E7 kein fester Vergleich einer Messgroesse (metric === …) im Stimme-Code', !/\bmetric\s*[!=]==?\s*'/.test(proto) && !/\bk\.key\s*[!=]==?\s*'/.test(proto));
+  {
+    const antw = [].concat(...alle.filter((o) => !o.wirft).map((o) => [o.wie, o.wasser, o.licht]));
+    p('E9 „relativ“ sagt jede Antwort genau dann, wenn ihr Text eine Zeit mit „heute“ oder „gestern“ nennt (' + antw.filter((a) => a.rel).length + ' von ' + antw.length + ' Antworten) — in JEDEM Fall, auch wenn die Frage davor eine nannte', antw.length > 300 && antw.every((a) => a.rel === /(heute|gestern) \d\d:\d\d/.test(a.t)));
+    // Zwei benannte Ausnahmen: der Pflegeplan („Giessen steht heute …“ — er hat keinen Messzeitpunkt) und die VERNEINUNG
+    // („von heute habe ich keinen …“ — sie bleibt wahr, bis ein neuer Wert kommt, und der aendert den Text: S2c).
+    p('E9b ein Urteil ueber „heute“ („Von heute liegt …“, „Der Feuchtewert von heute …“) steht in keiner Antwort, die nicht auch eine Zeit von heute oder gestern nennt', antw.every((a) => a.rel || !/heute|gestern/i.test(a.t.replace(/Giessen steht heute [^|]*/g, '').replace(/[Vv]on heute habe ich keinen [^|]*/g, ''))));
+  }
   p('E8 kein „undefined“, „null“, „NaN“, „[object“ in irgendeinem Satz', !alleSaetze.some((s) => /undefined|\bnull\b|NaN|\[object/.test(s)));
   return { n, rot: rotL, lit };
 }
@@ -925,10 +938,13 @@ const M_ = [
   ['Stand: jede Oeffnung schreibt', "if (letzter && letzter.text === text && !(antwort.relativ && _gsDayKey(new Date(letzter.ts)) !== _gsDayKey(new Date(jetztIso)))) return null;", "", ['S1', 'S2']],
   ['Stand: derselbe Text mit „heute“ gilt auch am naechsten Tag (Stand vor S3)', " && !(antwort.relativ && _gsDayKey(new Date(letzter.ts)) !== _gsDayKey(new Date(jetztIso)))) return null;", ") return null;", ['S2']],
   ['Stand: JEDER gleiche Text wiederholt sich am naechsten Tag (auch „kein Sensor“ und ein datierter Wert)', "!(antwort.relativ && _gsDayKey(", "!(_gsDayKey(", ['S2b', 'S2c']],
-  ['Stand: die Zeit eines nur unplausiblen Werts zaehlt nicht als relative Angabe', "return [b.w && b.w.ts, b.roh && b.roh.ts, b.gegossen].some(", "return [b.w && b.w.ts, b.gegossen].some(", ['S2e']],
-  ['Stand: die Giesszeit zaehlt nicht als relative Angabe', "return [b.w && b.w.ts, b.roh && b.roh.ts, b.gegossen].some(", "return [b.w && b.w.ts, b.roh && b.roh.ts].some(", ['S2f']],
-  ['Stand: nur „heute“ zaehlt als relative Angabe, „gestern“ nicht', "return st === 'heute' || st === 'gestern'; });\n  });", "return st === 'heute'; });\n  });", ['S2g']],
-  ['Stand: relativ wird nie erkannt', "return st === 'heute' || st === 'gestern'; });\n  });", "return false; });\n  });", ['S2']],
+  ['R6 Stand: relativ wieder ueber die BEFUNDE statt ueber die ausgegebenen Zeiten (Stand vor R6)', "relativ: _gsStimmeRelativ(_gsStimmeWann.merk) }; };", "relativ: B.some(function (b) { return [b.w && b.w.ts, b.roh && b.roh.ts, b.gegossen].some(function (t) { if (t == null) return false; var st = _gsStimmeZeitstufe(t); return st === 'heute' || st === 'gestern'; }); }) }; };", ['S2h', 'E9']],
+  ['R6 Stand: die ausgegebenen Zeiten werden nicht gemerkt', "  if (_gsStimmeWann.merk) _gsStimmeWann.merk.push(st);\n", "", ['S2', 'S2e', 'S2f', 'S2g', 'E9']],
+  ['R6 Stand: die gemerkten Zeiten der Antwort DAVOR zaehlen mit (kein Neubeginn je Antwort)', "  _gsStimmeWann.merk = [];   //", "  _gsStimmeWann.merk = _gsStimmeWann.merk || [];   //", ['E9']],
+  ['R6 Stand: nur eine Zeit von heute wird gemerkt („gegossen: heute“ und „gestern“ nicht)', "  if (_gsStimmeWann.merk) _gsStimmeWann.merk.push(st);\n", "  if (_gsStimmeWann.merk && st === 'heute' && !_gsStimmeWann.merk.length) _gsStimmeWann.merk.push(st);\n", ['S2g']],
+  ['Stand: nur „heute“ zaehlt als relative Angabe, „gestern“ nicht', "return (stufen || []).some(function (st) { return st === 'heute' || st === 'gestern'; });", "return (stufen || []).some(function (st) { return st === 'heute'; });", ['S2g', 'E9']],
+  ['Stand: relativ wird nie erkannt', "return (stufen || []).some(function (st) { return st === 'heute' || st === 'gestern'; });", "return false;", ['S2', 'E9']],
+  ['Stand: relativ gilt immer (auch ein datierter Stand wiederholt sich taeglich)', "return (stufen || []).some(function (st) { return st === 'heute' || st === 'gestern'; });", "return true;", ['S2b', 'S2c', 'S2h', 'E9']],
   ['Stand: der Tag wird in UTC verglichen (toISOString) statt in Ortszeit', "_gsDayKey(new Date(letzter.ts)) !== _gsDayKey(new Date(jetztIso))", "new Date(letzter.ts).toISOString().slice(0, 10) !== new Date(jetztIso).toISOString().slice(0, 10)", ['S2d']],
   ['Stand: der Abgleich verdoppelt statt zu ueberschreiben', "if (ersetze && liste.length && liste[liste.length - 1] === ersetze && ersetze.art === 'stand') {", "if (false) {", ['S1']],
   ['Stand: ueberschrieben wird auch nach einer Frage dazwischen', "if (ersetze && liste.length && liste[liste.length - 1] === ersetze && ersetze.art === 'stand') {", "if (ersetze) {", ['S1']],

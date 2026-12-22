@@ -44282,6 +44282,8 @@ function _gsStimmeZahl(v, k, gegen) {
 }
 function _gsStimmeWann(ts) {
   var st = _gsStimmeZeitstufe(ts);
+  // R6 · Jede Zeit, die eine Antwort AUSGIBT, laeuft hier durch: die Antwort merkt sich die Stufe (siehe _gsStimmeRelativ).
+  if (_gsStimmeWann.merk) _gsStimmeWann.merk.push(st);
   if (st === 'ohne') return _gsSatz('Zeitpunkt unbekannt');
   var z = _gsKalZeit(ts) || '00:00';    // _gsKalZeit gibt fuer genau Mitternacht null — die Uhrzeit IST dann 00:00
   if (st === 'heute') return _gsSatz('heute {1}', z);
@@ -44364,35 +44366,36 @@ function _gsStimmeAlt(b) { return b.zeit !== 'heute'; }
 // Warum ein Wert nichts ueber jetzt sagt. Bei einem gekoppelten Geraet, dessen Werte die App nicht frisch abgeholt hat,
 // steht DAS da — nicht, dass der Sensor schweige (das weiss die App dann nicht).
 function _gsStimmeAltSatz(b) {
-  var wo = (b.g && b.g.name) || '?', wann = b.w ? _gsStimmeWann(b.w.ts) : '';
+  var wo = (b.g && b.g.name) || '?';
   if (b.abrufAlt) return _gsSatz('Neuere Werte von Gerät „{1}“ hat die App noch nicht abgeholt.', wo);
   switch (b.zeit) {
     case 'verloren': return _gsSatz('Gerät „{1}“ gilt als nicht erreichbar. Was es zuletzt gemessen hat, sagt nichts über jetzt.', wo);
     case 'still': return _gsSatz('Gerät „{1}“: Die letzte Meldung, die hier ankam, ist länger her als drei seiner Meldeabstände.', wo);
     case 'wert_still': return _gsSatz('{1}: Dieser Wert von Gerät „{2}“ ist älter als drei seiner Meldeabstände.', b.k ? _gsMetricLabel(b.k) : '', wo);
     case 'pausiert': return _gsSatz('Gerät „{1}“ ist pausiert. Was es zuletzt gemessen hat, sagt nichts über jetzt.', wo);
-    case 'uhr': return _gsSatz('Ein Messwert trägt eine Zeit, die nicht stimmen kann ({1}). Für jetzt lese ich daraus nichts ab.', wann);
+    case 'uhr': return _gsSatz('Ein Messwert trägt eine Zeit, die nicht stimmen kann ({1}). Für jetzt lese ich daraus nichts ab.', b.w ? _gsStimmeWann(b.w.ts) : '');
     default: return '';
   }
 }
 // Traegt die Antwort eine RELATIVE Zeitangabe („heute 08:00“, „gestern 23:50“, „von heute“)? Dann gilt ihr Text nur an
-// dem Tag, an dem er gesagt wurde. Gerechnet an den Befunden (Messwert, Rohwert, Giessen), nicht am Wortlaut — der ist uebersetzt.
-// („Seit dem Giessen …“ braucht keinen eigenen Eintrag: der Satz steht nur neben einem Wert von heute.)
-function _gsStimmeRelativ(befunde) {
-  return befunde.some(function (b) {
-    return [b.w && b.w.ts, b.roh && b.roh.ts, b.gegossen].some(function (t) { if (t == null) return false; var st = _gsStimmeZeitstufe(t); return st === 'heute' || st === 'gestern'; });
-  });
+// dem Tag, an dem er gesagt wurde. Gerechnet an den Zeiten, die die Antwort WIRKLICH ausgibt (R6): jede laeuft durch
+// _gsStimmeWann, und die merkt sich ihre Stufe — nicht am Wortlaut (der ist uebersetzt) und nicht an den Befunden (ein Wert,
+// dessen Zeile gar nicht dasteht, machte sonst aus einem datierten Stand jeden Tag eine neue Blase mit demselben Text).
+// „von heute“ in einem Kopfsatz braucht keinen eigenen Eintrag: der Satz steht nur ueber einer Zeile mit „heute HH:MM“ (Fall E9).
+function _gsStimmeRelativ(stufen) {
+  return (stufen || []).some(function (st) { return st === 'heute' || st === 'gestern'; });
 }
 // Die Antwort: eine Liste ganzer Saetze. frage: wie · wasser · licht · opts.abrufFehlAm: siehe _gsStimmeAbgeholt (gibt nur der Dialog mit)
 function gsPflanzenStimmeAntwort(p, frage, opts) {
   var L = gsPflanzenStimmeBefunde(p, opts), s = [], B = L.befunde;
+  _gsStimmeWann.merk = [];   // R6: ab hier zaehlt jede ausgegebene Zeit fuer DIESE Antwort
   var zeilen = function (liste, max) { liste.slice(0, max).forEach(function (b) { s.push(_gsStimmeZeile(b)); }); if (liste.length > max) s.push(liste.length - max === 1 ? _gsSatz('Dazu kommt ein weiterer Messwert.') : _gsSatz('Dazu kommen {1} weitere Messwerte.', liste.length - max)); };
   var altSaetze = function (liste) { var da = Object.create(null), fern = false; liste.forEach(function (b) { var t = _gsStimmeAltSatz(b); if (t && !da[t]) { da[t] = 1; s.push(t); } if (b.g && b.g.cloud_id && _gsStimmeAlt(b)) fern = true; });
     // Ohne Empfang kann das Schweigen am Telefon liegen, nicht am Sensor — das sagt die Pflanze dazu.
     if (fern && typeof navigator !== 'undefined' && navigator.onLine === false) s.push(_gsSatz('Ohne Empfang kommen hier keine neuen Messwerte an.')); };
   // Was ausserhalb lag, steht in einer Liste alter Werte zuerst.
   var aussenZuerst = function (liste) { return liste.filter(function (b) { return b.art === 'aussen' || b.art === 'wartet'; }).concat(liste.filter(function (b) { return b.art !== 'aussen' && b.art !== 'wartet'; })); };
-  var fertig = function (kern) { if (!s.length) s.push(_gsSatz('Dazu kann ich nichts sagen.')); return { saetze: s, lage: L, kern: kern, relativ: _gsStimmeRelativ(B) }; };
+  var fertig = function (kern) { if (!s.length) s.push(_gsSatz('Dazu kann ich nichts sagen.')); return { saetze: s, lage: L, kern: kern, relativ: _gsStimmeRelativ(_gsStimmeWann.merk) }; };
   if (!L.geraete) {
     s.push(frage === 'wasser' ? _gsSatz('Das kann ich nicht sagen: meine Erde wird nicht gemessen.') : frage === 'licht' ? _gsSatz('Das kann ich nicht sagen: mein Licht wird nicht gemessen.') : _gsSatz('Ich habe keinen Sensor und keine Messung von Hand. Wie es mir geht, kann ich nicht sagen.'));
     return fertig('kein_geraet');
