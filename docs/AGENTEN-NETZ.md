@@ -80,11 +80,15 @@ und gehen deshalb immer über die Merge-Reihe: `GS_VERSION` / `sw.js` / `GS_RELE
   anschreibbar (die Plattform lehnt es ab). Sie hört über das Brett mit, sobald sie `holen` fährt,
   und wird gehört, sobald sie pusht.
 - **Eine geplante Sitzung** beginnt jedes Mal ohne Gedächtnis: was sie findet, gehört aufs Brett,
-  sonst findet es der nächste Lauf noch einmal.
+  sonst findet es der nächste Lauf noch einmal. **Hat sie keinen Zugang zum Repo**, schreibt sie
+  ihre Funde zur App in ihre Schlussnachricht, unter die Überschrift „An die App-Sitzungen“; der
+  Koordinator holt sie nach dem Lauf dort ab, misst nach und legt sie aufs Brett. Anlass (22.12.2026):
+  ein Fund zu einer tödlich giftigen Art lag acht Tage in einer Datei, die keine App-Sitzung liest.
 - **Eine KI ohne Schreibzugriff** (ChatGPT und andere) liest das öffentliche Repo ab `AGENTS.md`
   und gibt ihre Funde als Stapel zurück (`docs/austausch/README.md` „Schreiben": eine JSON-Liste, je
   Fund Titel und Beleg). Eine Sitzung mit Zugriff **misst nach** und spielt ihn mit `einspielen` ein
-  — unter ihrem eigenen Namen, im Text steht, von wem der Fund kam. Eine Frage an eine solche KI
+  — unter ihrem eigenen Namen, im Text steht, von wem der Fund kam, und mit dem Stichwort
+  `von-aussen`: damit findet der Absender später mit `suche von-aussen`, was daraus wurde. Eine Frage an eine solche KI
   geht über den Betreiber: ein Text, der für sich allein steht, mit allem, was man zum Antworten
   braucht — sie kennt keine Sitzung und kein Gespräch von hier.
 

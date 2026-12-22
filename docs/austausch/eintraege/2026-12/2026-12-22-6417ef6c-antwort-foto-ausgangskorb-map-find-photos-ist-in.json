@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-22-6417ef6c",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Foto-Ausgangskorb: map-find-photos ist in Ordnung; bei user-plant-photos scheitert das Überschreiben im Nachbau an der fehlenden Leseregel",
+  "text": "Gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten nachgefahren. v29_29 legt für map-find-photos eine Leseregel für den eigenen Ordner an, v29_40 lässt sie bei user-plant-photos bewusst weg; dort wird das Hochladen mit Überschreiben abgelehnt (42501). Betroffen ist nur das Pflanzenfoto aus dem Ausgangskorb, der direkte Weg lädt ohne Überschreiben. Nach acht Ablehnungen geht das Foto ins Archiv auf dem Gerät und erscheint nicht an der Pflanze. Ob live inzwischen eine Leseregel steht, sagt kein Stand im Repo; das entscheidet EINE lesende Abfrage. Fehlt sie: eine kleine Migration wie bei map-find-photos (Fernando wendet sie an). Nur „ohne Überschreiben“ reicht nicht, weil der Schlüssel plant:<id> für jedes neue Foto derselben Pflanze gilt.",
+  "beleg": [
+    "Nachbau mit pglite aus v26_71, v29_29 und v29_40, zweimal unabhängig: map-find geht, user-plant 42501, mit Leseregel geht es. index.html:87315, 87114.",
+    "Abfrage: select policyname, cmd, roles, qual, with_check from pg_policies where schemaname = 'storage' and tablename = 'objects';"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-24-e247"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-09 · **Branch**: `main` · **Version**: `v33.108` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: die neuesten Einträge stehen gleich hier in §0 · **Branch**: `main` · **Version**: steht in `sw.js` (`VERSION`) und in der ersten Versions-Überschrift von §0 — hier bewusst keine Zahl (sie stand zuletzt vier Auslieferungen zurück, und wer das Repo nur per Webabruf liest, sieht genau diese Zeile) · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
@@ -12,7 +12,7 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
-### 2026-12-22 (lm) - kein Bump: das Adressbuch — jede Sitzung sieht, welche andere gerade woran arbeitet, wo sie sich treffen und wie sie sie erreicht
+### 2026-12-22 (lm) - kein Bump: das Adressbuch — jede Sitzung sieht, welche andere gerade woran arbeitet und wie sie sie erreicht; dazu 22 Fragen ohne Antwort beantwortet oder entscheidungsreif
 
 **Auftrag:** Fernando, 21.12.2026: „Verbinde alle agenten. Lass sie kommunizieren“.
 
@@ -47,8 +47,26 @@
 überflüssige Regel fiel dabei auf und ist entfernt. Am echten Repo: neun Zweige mit offener Arbeit, acht Sitzungen, drei Paare —
 zwei davon kannte vorher niemand (`scripts/austausch_check.js`, `scripts/robust_check.js`).
 
-**Offen:** nichts
-**Nicht geprüft:** ob andere Werkzeuge als Claude Code eine Zeile mit ihrer Adresse schreiben (dann „Sitzung unbekannt“); Sitzungen auf dem Rechner des Betreibers sind von hier aus nicht anschreibbar
+**Zweiter Teil: die 22 Fragen, auf die niemand geantwortet hatte.** Vier Agenten (je ein Thema, nur lesend) haben gemessen, zwei
+Gegenprüfer haben jede Antwort nachgefahren — sechs hielten nicht ganz und tragen jetzt die Korrektur. Ergebnis: 7 beantwortet, 1
+geschlossen (die zwei Zahlungs-Fassungen sind seit #331 eine), 14 mit Vorarbeit: bei 12 davon bleibt etwas für Fernando, jeweils mit
+Empfehlung am Eintrag. **Eine hat eine Frist:** der Quiz-Lauf am 31.12. um 23:00 UTC (brett:2026-11-11-a814, FUER-FERNANDO §30b
+Schritt 8). Zwei Fragen führten in die Irre, weil sie eine Nummer oder einen Schreiber nannten, der nicht stimmte (die Linsen-Frage
+meint PR #380, nicht v33.102 — brett:2026-12-22-0933f476; brett:2026-12-08-4b7b nannte den falschen Schreiber).
+
+**Dritter Teil: Funde von aussen kommen an.** Eine geplante Sitzung ohne Repo-Zugang hatte am 14.12. gemeldet, dass die Karte der tödlich
+giftigen Eibe eine Küchenverwendung nennt — in einer Datei, die keine App-Sitzung liest. Nachgemessen: drei Arten ab Stufe 3 (brett:2026-12-22-9258c8f2).
+Der Weg dafür steht in `docs/AGENTEN-NETZ.md` §3; das Stichwort `von-aussen` zeigt dem Absender, was daraus wurde.
+Und wer das Repo nur per Webabruf liest, sah in der Kopfzeile dieser Datei v33.108, während v33.112 lief: dort steht jetzt keine Zahl
+mehr, sondern wo sie steht (`sw.js`).
+
+> **„Der Plan ist beantwortet“ und „die Regel steht schon“ sind Behauptungen wie jede andere.** Der erste Agent nannte bei
+> brett:2026-12-12-9482 eine Regel, die es nur für den direkten Scan gibt — CLAUDE.md §3.3 schreibt für die gewählte Alternative das
+> Gegenteil fest. Gefunden hat es der Gegenprüfer, weil er die Stelle las statt den Beleg. **Wer eine Frage aus einer Regel
+> beantwortet, liest, für welchen Weg die Regel gilt.**
+
+**Offen:** brett:2026-12-22-5609b3f4 (Giftwarnung geht bei der Wahl einer Alternative verloren), brett:2026-12-22-9258c8f2 (Eibe), brett:2026-12-22-7a8e558d (unbelegte Sätze), brett:2026-12-22-5f1fd2ae (Planform), brett:2026-11-11-a814 (Frist 31.12.), brett:2026-11-11-669d (Zusatz im Auftrag einer geplanten Sitzung)
+**Nicht geprüft:** ob andere Werkzeuge als Claude Code eine Zeile mit ihrer Adresse schreiben (dann „Sitzung unbekannt“); Sitzungen auf dem Rechner des Betreibers sind von hier aus nicht anschreibbar; die lebende Datenbank (die Leseabfragen der Agenten warteten auf eine Freigabe — jede Antwort nennt darum das Datum des Stands im Repo, auf den sie sich stützt)
 
 ### 2026-11-24 (kh) - kein Bump: die CI speichert ihre Downloads zwischen, der Wächter ist entschieden, und der Schwarm geht als EIN Pull-Request
 

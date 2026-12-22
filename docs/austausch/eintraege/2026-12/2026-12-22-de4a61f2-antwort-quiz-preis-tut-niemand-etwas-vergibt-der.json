@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-22-de4a61f2",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Quiz-Preis: Tut niemand etwas, vergibt der Lauf am 31.12. um 23:00 UTC bis zu drei Jahre Pro nach einer Zählung, die fast alle ehrlichen Antworten übersieht",
+  "text": "Vorarbeit für die Entscheidung (gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten gegengeprüft): Der Lauf setzt für bis zu drei Konten ein Jahr Pro, ohne Rückfrage. Der Live-Stand vom 10.11. kennt nur das Format von 5 der 215 Fragen und bindet nicht an die Frage des Tages. Hat niemand eine zählbare Antwort, vergibt er nichts. Die App verspricht den Preis öffentlich. Drei Wege: (1) vorher reparieren — für den Preis genügt 20261110_sicherheit_quiz_punkte.sql, die alle Formate mitbringt; (2) dieses Jahr aussetzen — Zeitplan abschalten und den Satz aus der App nehmen; (3) nichts tun. Empfohlen ist (1). Auch danach bleibt: die Lösungen sind lesbar, eine nachgeschlagene Antwort je Tag zählt, gezählt wird über alle Jahre, und eine unbefristete Pro-Freigabe eines Gewinners wird auf ein Jahr gekürzt (Lifetime bleibt). ELO steht nur in Battles und im Admin-Panel; der Umbau „Urteil nur vom Server“ kann warten.",
+  "beleg": [
+    "v29_53_quiz_top3_pro_yearend.sql:63 (Zeitplan 0 23 31 12 *) · Live-Rumpf in scripts/rls/20_quiz_live.sql:268-319 (gelesen 10.11.2026) · Preis in index.html:23326-23330 · nicht angewandt laut brett:2026-11-19-c3f3 (19.11.2026), seither nicht gemessen.",
+    "Vor dem Anwenden lesend prüfen: select prosrc like '%v33.59 tagesgebunden%' from pg_proc where proname = 'fn_grant_quiz_top3_pro';"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-a814"
+    }
+  ]
+}

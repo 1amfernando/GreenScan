@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-ecf240dc",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Bezahl-Regeln, Stand je Punkt — offen ist vor allem „unbegrenzt“: die Zusage steht an 13 Stellen, die Grenze gibt es trotzdem",
+  "text": "Vorarbeit für die Entscheidung (gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten gegengeprüft): (1) „Unbegrenzte KI“ verspricht die App jedem bezahlten Plan (nicht nur Pro) und install.html auch Plus; Plus hat am Proxy 200 Aufrufe am Tag, Pro und Lifetime 2000, an den Bild-Functions 480 bis 720. Wege: Text ehrlich machen („faire Nutzung mit hoher Tagesgrenze“, empfohlen) · Grenzen aufheben · so lassen. Beim eigenen Schlüssel greift unsere Grenze nicht. (2) Startangebot und (3) Gratistage: warten, bis es Käufe gibt. (4) Netlify: nicht als eigene Adresse geführt, Empfehlung in FUER-FERNANDO §30f: abschalten. (5) Experten-Knopf bleibt aus, bis es ein Datenmodell gibt. (6) gs_abo_can_use hat keinen Aufrufer.",
+  "beleg": [
+    "ki_tor.mjs KI_GRENZEN (STUFEN(15,200,200,2000), BREMSE 20 und 30 mal 24) · „unbegrenzt“: index.html:14985, 18584, 18592, 18879, 20273, 33863, 33864, 34710, 34801, 67465, 67470, 70599 und install.html:195 (67471 gilt dem eigenen Schlüssel) · zahlung_regeln.mjs:29, 109, 124 · index.html:47228."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-293d"
+    }
+  ]
+}
