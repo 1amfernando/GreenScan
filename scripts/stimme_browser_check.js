@@ -120,6 +120,34 @@ const pruefe = (bedingung, name, warum) => (bedingung ? ok(name) : nein(name, wa
     pruefe(thermo.wasser && !/feucht genug/.test(thermo.wasser) && thermo.licht && !/passt/.test(thermo.licht), 'L1 · nur ein Thermometer: Wasser sagt nicht „feucht genug“, Licht nicht „passt“', 'Wasser: ' + thermo.wasser.slice(0, 70) + ' · Licht: ' + thermo.licht.slice(0, 70));
   }
 
+  // Fall 4b (s7/L9/K2): voller Speicher. Der Schreibversuch wird abgelehnt (setItem liefert false, wie die App
+  // es bei vollem Gerät tut) — die Nachricht und die Antwort stehen trotzdem im Dialog, gespeichert ist nichts.
+  // Grenze: im Fenster steht dann nur, was der letzte Schritt gerechnet hat (die Frage und ihre Antwort) —
+  // Ungespeichertes aus dem Schritt davor ist nicht mehr da.
+  const voll = await p.evaluate(() => {
+    const pf = myPlants[myPlants.length - 1];
+    const echt = localStorage.setItem; let versuche = 0;
+    const vorher = localStorage.getItem('gs_pflanzen_stimme');
+    if ((JSON.parse(vorher || '{}')[pf.id] || []).length) return { fehler: 'die letzte Beispiel-Pflanze hat schon einen Verlauf' };
+    localStorage.setItem = function (k, v) { if (k === 'gs_pflanzen_stimme') { versuche++; return false; } return echt.call(localStorage, k, v); };
+    let nachOeffnen = '', nachFrage = '', blasen = 0;
+    try {
+      gsPflanzenStimmeOeffnen(pf.id);
+      nachOeffnen = document.getElementById('stimme-verlauf').innerText;
+      const b = [...document.querySelectorAll('#plant-stimme-modal button')].find(x => /Wasser/.test(x.textContent)); if (b) b.click();
+      nachFrage = document.getElementById('stimme-verlauf').innerText;
+      blasen = document.querySelectorAll('#stimme-verlauf > div').length;
+    } finally { localStorage.setItem = echt; }
+    const d = document.getElementById('plant-stimme-modal'); if (d) d.remove();
+    return { versuche, nachOeffnen, nachFrage, blasen, unveraendert: localStorage.getItem('gs_pflanzen_stimme') === vorher };
+  });
+  if (voll.fehler) nein('Beispiel für den vollen Speicher', voll.fehler);
+  else {
+    pruefe(voll.versuche >= 2 && voll.unveraendert, 'voller Speicher · der Fall stellt ihn her (Schreibversuche abgelehnt, Speicher unverändert)', 'Versuche ' + voll.versuche + ', unverändert ' + voll.unveraendert);
+    pruefe(voll.nachOeffnen.length > 10 && !/Noch nichts gesagt/.test(voll.nachOeffnen), 's7 · voller Speicher: die Nachricht der Pflanze steht trotzdem da', voll.nachOeffnen.slice(0, 80));
+    pruefe(voll.blasen >= 2 && /Brauchst du Wasser\?\s+\S/.test(voll.nachFrage), 's7 · voller Speicher: Frage und Antwort stehen trotzdem da', 'Blasen ' + voll.blasen + ' · ' + voll.nachFrage.slice(0, 80));
+  }
+
   // Fall 5 (s6/L10): der Verlauf geht mit der Pflanze. Die echte deletePlant (Rückfrage bejaht) nimmt ihn sofort
   // mit; ein Verlauf ohne Pflanze (über einen anderen Weg verschwunden) geht beim nächsten Öffnen der Stimme;
   // eine Pflanze im Friedhof behält ihn (sie kommt mit derselben Id zurück).

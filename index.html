@@ -44211,11 +44211,13 @@ function gsPflanzenStimmeOeffnen(pid) {
       }).join('') +
     '</div></div>';
   document.body.appendChild(m);
-  _gsStimmeRender(pid);
+  _gsStimmeRender(pid, v);
 }
-function _gsStimmeRender(pid) {
+// Gezeichnet wird die Liste, die der Aufrufer in der Hand hat — nicht, was im Speicher ankam: bei vollem
+// Speicher stand sonst weder die Nachricht noch die Antwort da, nur „nicht gesichert“ (Lesefunde s7/L9/K2).
+function _gsStimmeRender(pid, liste) {
   var box = document.getElementById('stimme-verlauf'); if (!box) return;
-  var v = _gsStimmeVerlauf(pid);
+  var v = Array.isArray(liste) ? liste.slice(-GS_STIMME_MAX) : _gsStimmeVerlauf(pid);
   if (!v.length) { box.innerHTML = '<div style="color:var(--muted);">' + escHtml(_gsSatz('Noch nichts gesagt.')) + '</div>'; return; }
   box.innerHTML = v.map(function (e) {
     var pf = e.von === 'pflanze';
@@ -44233,7 +44235,7 @@ function gsPflanzenStimmeFragen(pid, frage) {
   v.push({ ts: new Date().toISOString(), von: 'nutzer', text: _gsStimmeFrage(frage) });
   v.push({ ts: new Date().toISOString(), von: 'pflanze', z: lage.zustand, text: _gsStimmeAntwort(frage, lage.zustand, lage.geraete, lage.rollen) });
   if (!_gsStimmeSchreiben(pid, v) && typeof gsToast === 'function') gsToast(_gsSatz('Speicher voll — die Antwort wurde nicht gesichert.'), 'warn', 5000);
-  _gsStimmeRender(pid);
+  _gsStimmeRender(pid, v);
 }
 window.gsPflanzenStimmeOeffnen = gsPflanzenStimmeOeffnen; window.gsPflanzenStimmeFragen = gsPflanzenStimmeFragen;
 
