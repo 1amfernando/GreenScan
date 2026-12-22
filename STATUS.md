@@ -57,7 +57,8 @@ heisst in der Liste jetzt „ohne Antwort, Vorarbeit in <id>“: vorher hätte d
 
 **Dritter Teil: Funde von aussen kommen an.** Eine geplante Sitzung ohne Repo-Zugang hatte am 14.12. gemeldet, dass die Karte der tödlich
 giftigen Eibe eine Küchenverwendung nennt — in einer Datei, die keine App-Sitzung liest. Nachgemessen: drei Arten ab Stufe 3 (brett:2026-12-22-9258c8f2).
-Der Weg dafür steht in `docs/AGENTEN-NETZ.md` §3; das Stichwort `von-aussen` zeigt dem Absender, was daraus wurde.
+Der Weg dafür steht in `docs/AGENTEN-NETZ.md` §3; das Stichwort `von-aussen` zeigt dem Absender, was daraus wurde. Wer solche Funde
+regelmässig abholt, bestimmt Fernando — das Dokument weist niemandem eine neue Pflicht zu.
 Und wer das Repo nur per Webabruf liest, sah in der Kopfzeile dieser Datei v33.108, während v33.112 lief: dort steht jetzt keine Zahl
 mehr, sondern wo sie steht (`sw.js`).
 
@@ -85,7 +86,7 @@ genau dieses Beispiel ein.
 > Gegenteil fest. Gefunden hat es der Gegenprüfer, weil er die Stelle las statt den Beleg. **Wer eine Frage aus einer Regel
 > beantwortet, liest, für welchen Weg die Regel gilt.**
 
-**Offen:** brett:2026-12-22-5609b3f4 (Giftwarnung geht bei der Wahl einer Alternative verloren), brett:2026-12-22-9258c8f2 (Eibe), brett:2026-12-22-7a8e558d (unbelegte Sätze), brett:2026-12-22-5f1fd2ae (Planform), brett:2026-11-11-a814 (Frist 31.12.), brett:2026-11-11-669d (Zusatz im Auftrag einer geplanten Sitzung)
+**Offen:** brett:2026-12-22-5609b3f4 (Giftwarnung geht bei der Wahl einer Alternative verloren), brett:2026-12-22-9258c8f2 (Eibe), brett:2026-12-22-7a8e558d (unbelegte Sätze), brett:2026-12-22-5f1fd2ae (Planform), brett:2026-11-11-a814 (Frist 31.12.), brett:2026-11-11-669d (Zusatz im Auftrag einer geplanten Sitzung, und wer ihre Funde abholt)
 **Nicht geprüft:** ob andere Werkzeuge als Claude Code eine Zeile mit ihrer Adresse schreiben (dann „Sitzung unbekannt“); Sitzungen auf dem Rechner des Betreibers sind von hier aus nicht anschreibbar; die lebende Datenbank (die Leseabfragen der Agenten warteten auf eine Freigabe — jede Antwort nennt darum das Datum des Stands im Repo, auf den sie sich stützt)
 
 ### 2026-11-24 (kh) - kein Bump: die CI speichert ihre Downloads zwischen, der Wächter ist entschieden, und der Schwarm geht als EIN Pull-Request

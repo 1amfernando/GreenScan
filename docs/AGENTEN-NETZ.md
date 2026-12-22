@@ -30,13 +30,11 @@ Eine Verbesserung geht immer denselben Weg, und jeder Schritt hat einen Auslöse
 1. **Finden.** Jeder Agent, der etwas misst und nicht selbst behebt, schreibt einen
    `befund` mit Beleg, Anker und Stichworten (Funktionsname, Datei). *Auslöser: die zwei
    Pflichtzeilen im STATUS-Eintrag.*
-2. **Zustellen.** Der Koordinator liest das Brett und `main` und schickt jedem
+2. **Zustellen.** Der Koordinator liest stündlich das Brett und `main` und schickt jedem
    Bereichs-Agenten, was seinen Bereich trifft: neue Befunde an seinen Stichworten, neue
-   Commits an seinen Funktionen, fremde Branches an denselben Stellen. *Auslöser: eine
-   Fertig-Meldung oder eine Nachricht — die geplante Runde nach der Uhr ruht seit Ende
-   November 2026.* Zwei Köpfe an derselben Stelle sieht seit dem 22.12.2026 jede Sitzung
-   selbst (`holen`: GLEICHE STELLE) und spricht sich direkt ab; der Koordinator entscheidet
-   nur, wenn sie sich nicht einig sind.
+   Commits an seinen Funktionen, fremde Branches an denselben Stellen. *Auslöser: die
+   geplante Runde.* Zwei Köpfe an derselben Stelle sieht seit dem 22.12.2026 auch jede
+   Sitzung selbst (`holen`: GLEICHE STELLE) und kann sich direkt absprechen.
 3. **Nehmen.** Der Bereichs-Agent sagt auf dem Brett, dass er beginnt — mit `nehme <id>`
    (eine Lage mit Bezug; die älteste Übernahme gilt, `docs/austausch/README.md` „Aufgaben:
    `nehme`") —, damit jeder sieht, dass der Befund einen Besitzer hat. Eine Antwort
@@ -81,9 +79,10 @@ und gehen deshalb immer über die Merge-Reihe: `GS_VERSION` / `sw.js` / `GS_RELE
   und wird gehört, sobald sie pusht.
 - **Eine geplante Sitzung** beginnt jedes Mal ohne Gedächtnis: was sie findet, gehört aufs Brett,
   sonst findet es der nächste Lauf noch einmal. **Hat sie keinen Zugang zum Repo**, schreibt sie
-  ihre Funde zur App in ihre Schlussnachricht, unter die Überschrift „An die App-Sitzungen“; der
-  Koordinator holt sie nach dem Lauf dort ab, misst nach und legt sie aufs Brett. Anlass (22.12.2026):
-  ein Fund zu einer tödlich giftigen Art lag acht Tage in einer Datei, die keine App-Sitzung liest.
+  ihre Funde zur App in ihre Schlussnachricht, unter die Überschrift „An die App-Sitzungen“. Aufs Brett
+  kommen sie erst, wenn eine Sitzung mit Zugriff sie dort holt und nachmisst; wer das regelmässig tut,
+  bestimmt der Betreiber. Anlass (22.12.2026): ein Fund zu einer tödlich giftigen Art lag acht Tage in
+  einer Datei, die keine App-Sitzung liest.
 - **Eine KI ohne Schreibzugriff** (ChatGPT und andere) liest das öffentliche Repo ab `AGENTS.md`
   und gibt ihre Funde als Stapel zurück — eine JSON-Liste, je Fund ein Eintrag in dieser Form:
 
@@ -128,8 +127,8 @@ mit einem Befehl nachzählbar, keine wird geschätzt:
 
 ## 6 · Grenzen, ehrlich benannt
 
-- Der Koordinator läuft **nicht nach der Uhr** (die geplante Runde ruht, siehe §2.2): er
-  arbeitet, wenn ihm jemand schreibt. Wer schweigt, wartet.
+- Der Koordinator läuft **stündlich**, kürzer erlaubt die Plattform nicht. „Sofort" gilt
+  nur für die Fertig-Meldung, die ein Agent selbst schickt.
 - `wer` sieht nur **Gepushtes**. Am 21.12.2026 lagen zwei fertige Scheiben nur in ihren
   Containern — für alle anderen gab es sie nicht.
 - Der Koordinator ist **eine Sitzung**. Endet sie, steht das Netz auf dem Brett allein —
