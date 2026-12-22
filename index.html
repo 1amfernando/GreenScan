@@ -91085,6 +91085,15 @@ function gsHandleShortcutUrl() {
       // schreibt `location.pathname` ohne Hash zurueck — bis v32.23 war er
       // danach weg, und zwar bevor ihn jemand gelesen hatte.
       var _anker = location.hash || '';
+      // Nachzug zu #383 (Lage G): der Anker „#heute" verlaesst die Adresse SOFORT, nicht erst im Zeitgeber unten.
+      // Legte in den 800 ms dazwischen etwas den Zurueck-Eintrag an (pushState ohne Adresse erbt den Anker), blieb
+      // im Verlauf ein Eintrag „/#heute" liegen: der naechste Zurueck-Druck landete dort, der popstate-Zuhoerer
+      // nahm ihn nicht an, der hashchange-Zuhoerer oeffnete „Heute" neu, und der Druck danach verliess die App bei
+      // offenem Fenster. Gesichert ist der Anker in _anker; `screen` und `source` raeumt weiter der Zeitgeber, und
+      // jeder andere Anker (#post-…, #geraet-…) bleibt bis dorthin stehen, wie bisher.
+      if (_gsAnkerHeute(_anker)) {
+        try { history.replaceState(history.state, document.title, location.pathname + location.search); } catch(_){}
+      }
       setTimeout(function(){
         try {
           if (screen && typeof switchTab === 'function') switchTab(tab);

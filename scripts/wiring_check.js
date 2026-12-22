@@ -1120,6 +1120,69 @@ const IGNORIEREN = new Set([
       }
       return null;
     });
+    // L13 · Nachzug zu #383 (Lage G): Kaltstart mit „/#heute", und in den 800 ms zwischen Handler und Zeitgeber legt
+    // etwas den Zurueck-Eintrag an (hier ein Tab-Wechsel; _gsHistSync ruft pushState OHNE Adresse — der Eintrag erbt,
+    // was gerade in der Adresse steht). Gemessen vor der Reparatur: der Anker stand bis zum Zeitgeber in der Adresse,
+    // im Verlauf blieb ein Eintrag „/#heute" liegen, der erste Zurueck-Druck landete dort (popstate nimmt ihn nicht
+    // an, hashchange oeffnet „Heute" neu), und der zweite verliess die App bei offenem Fenster.
+    // Der Verlauf selbst ist nicht lesbar; gemessen wird (a) die Adresse VOR dem fruehen Eintrag und IM pushState,
+    // (b) was zwei Zurueck-Drucke wirklich tun. „Frueh" ist belegt, nicht angenommen: beim pushState ist „Heute"
+    // noch nicht offen (der Zeitgeber oeffnet es) — sonst ist der Fall nicht hergestellt und rot.
+    await fall('L13 · /#heute und ein frueher Verlaufs-Eintrag: kein Eintrag erbt den Anker, Zurueck schliesst Schicht fuer Schicht', async () => {
+      const s = await neueSeite('#heute', { init: () => {
+        window.__push = [];
+        try {
+          const echt = history.pushState;
+          history.pushState = function () {
+            try { window.__push.push({ hash: location.hash, heute: !!document.getElementById('gs-heute') }); } catch (e) {}
+            return echt.apply(this, arguments);
+          };
+        } catch (e) {}
+        document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
+          window.__frueh = { hash: location.hash, heute: !!document.getElementById('gs-heute') };
+          try { switchTab('favs'); } catch (e) { window.__frueh.fehler = String(e && e.message || e); }
+        }, 300));
+      } });
+      try {
+        try { await s.waitForSelector(OFFEN, { timeout: 8000 }); } catch (e) { const l = await lage(s); return '„Heute" ging in 8 s nicht auf (aktiv ' + l.aktiv.join(',') + ', Adresse ' + JSON.stringify(l.search + l.hash) + ')'; }
+        await s.evaluate(() => { window.__selbesDokument = 1; });
+        const m = await s.evaluate(() => ({ frueh: window.__frueh || null, push: window.__push || [] }));
+        if (!m.frueh || m.frueh.fehler) return 'Fall nicht hergestellt: der fruehe Tab-Wechsel lief nicht (' + JSON.stringify(m.frueh) + ')';
+        if (!m.push.length) return 'Fall nicht hergestellt: kein pushState — der fruehe Tab-Wechsel hat keinen Verlaufs-Eintrag angelegt';
+        if (m.frueh.heute || m.push[0].heute) return 'Fall nicht hergestellt: beim fruehen Eintrag war „Heute" schon offen — er kam NACH dem Zeitgeber (' + JSON.stringify(m) + ')';
+        if (m.frueh.hash !== '') return 'der Anker steht nach dem Handler noch in der Adresse (' + JSON.stringify(m.frueh.hash) + ') — er wird erst im Zeitgeber entfernt';
+        if (m.push[0].hash !== '') return 'der fruehe Verlaufs-Eintrag hat den Anker geerbt (' + JSON.stringify(m.push[0].hash) + ') — im Verlauf liegt ein Eintrag „/#heute"';
+        if (m.push.length !== 1) return 'erwartet genau EIN Verlaufs-Eintrag bis „Heute" offen ist, gemessen ' + m.push.length;
+        let l = await lage(s);
+        if (l.aktiv.length !== 1 || l.aktiv[0] !== 'screen-favs') return 'erwartet screen-favs unter „Heute", gemessen ' + JSON.stringify(l.aktiv);
+        if (l.hash !== '') return 'der Anker steht noch in der Adresse: ' + l.hash;
+        // der Startbildschirm liegt in der ersten Sekunde noch ueber allem — erst danach ist „obenauf" eine Aussage
+        try { await s.waitForFunction(() => !document.getElementById('gs-splash'), null, { timeout: 20000 }); } catch (e) { return 'der Startbildschirm (#gs-splash) steht nach 20 s noch'; }
+        if (!(await heuteObenauf(s))) return '„Heute" ist offen, aber an seiner Stelle liegt etwas anderes obenauf';
+        // Zurueck 1: schliesst „Heute" — landet nicht auf „/#heute", oeffnet nichts neu, verlaesst die App nicht
+        const z1 = await s.evaluate(async () => {
+          history.back();
+          for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 100)); if (!document.querySelector('#gs-nl-modal.open') && history.state && history.state.gsBack) break; }
+          return { dok: window.__selbesDokument === 1, hash: location.hash, offen: !!document.querySelector('#gs-nl-modal.open'), aktiv: [...document.querySelectorAll('.screen.active')].map(x => x.id), arm: !!(history.state && history.state.gsBack) };
+        });
+        if (!z1.dok) return 'Zurueck 1 hat die App verlassen (die Seite ist eine andere)';
+        if (z1.hash !== '') return 'Zurueck 1 landete auf einem Eintrag mit Anker: ' + JSON.stringify(z1.hash);
+        if (z1.offen) return 'Zurueck 1 hat „Heute" nicht geschlossen (bzw. neu geoeffnet) — Adresse ' + JSON.stringify(z1.hash);
+        if (z1.aktiv.length !== 1 || z1.aktiv[0] !== 'screen-favs') return 'Zurueck 1 hat mehr als eine Schicht genommen: aktiv ' + JSON.stringify(z1.aktiv) + ', erwartet screen-favs';
+        if (!z1.arm) return 'nach Zurueck 1 steht kein Verlaufs-Eintrag fuer den Tab — der naechste Druck verliesse die App';
+        // Zurueck 2: der Tab geht auf die Startseite, die App bleibt
+        const z2 = await s.evaluate(async () => {
+          history.back();
+          for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 100)); const a = document.querySelectorAll('.screen.active'); if (a.length === 1 && a[0].id === 'screen-home') break; }
+          await new Promise(r => setTimeout(r, 300));
+          return { dok: window.__selbesDokument === 1, hash: location.hash, offen: !!document.querySelector('#gs-nl-modal.open'), aktiv: [...document.querySelectorAll('.screen.active')].map(x => x.id) };
+        });
+        if (!z2.dok) return 'Zurueck 2 hat die App verlassen — erwartet war die Startseite';
+        if (z2.aktiv.length !== 1 || z2.aktiv[0] !== 'screen-home') return 'Zurueck 2: erwartet screen-home, gemessen ' + JSON.stringify(z2.aktiv);
+        if (z2.offen || z2.hash !== '') return 'Zurueck 2: ein Fenster ist offen (' + z2.offen + ') oder der Anker ist zurueck (' + JSON.stringify(z2.hash) + ')';
+        return null;
+      } finally { await s.__zu(); }
+    });
     console.log('  ---');
     console.log('  Erinnerung → Heute: ' + erinnerungN + ' Fälle · davon rot: ' + erinnerungRot);
   }
