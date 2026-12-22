@@ -42,8 +42,19 @@ ist damit nicht nötig. Der Zwischenspeicher wirkt: bis zu den Prüfständen 83 
 **Geprüft:** `austausch_check` 49/0, jeder Fall einzeln in einem eigenen Prozess; `robust_check` grün. Gegenproben: alte Stufe → C10 rot
 mit genau v34.14; ohne die Regel für die nächste Major → rot; der alte C10 sah nichts davon.
 
-**Offen:** brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen)
-**Nicht geprüft:** der erste Lauf des Wächters auf `main` (geplant 22.12., 00:23 UTC); ein Speicher-Treffer in einem ANDEREN PR — die Suite läuft nur an Pull-Requests, und ein Speicher gilt dort je PR
+**Eingezogen von der Sitzung aus (lm), 22.12.2026, auf v33.115, auf Bitte des Koordinators.** Der Schreiber (Commit `a1c4253`, Branch
+`ccr-b63433a4-d1xgyg`) wartet auf eine Antwort, und `naechste` empfahl inzwischen v34.18, wo v33.118 frei ist. Sein Commit ist
+unverändert übernommen und nachgemessen: mit dem alten Werkzeug sind C10 (genau v34.14), C7 und C3 allein rot, mit der Reparatur grün;
+die Regel für die nächste Major, der Befehl hinter einem Schalter und die geschlossene Leitung einzeln zurückgebaut machen C10 bzw. C7 rot.
+`wer` aus (lm) versteht beide Reihenfolgen (`--nur-lokal wer gsFoo`). `austausch_check` vollständig: 53 von 53.
+
+**Eine Zahl oben hat sich dabei überholt:** acht Läufe der CI vom 22.12. dauern **57,1 bis 69,6 min**, mehrere davon gleichzeitig. Bis zur Grenze
+von 75 bleiben im schlechtesten Fall 5 min, nicht 14. Knapp drei Viertel der Zeit sind fünf Prüfstände (sicherheit 17 min, sensor 9 bis 14,
+austausch 5 bis 7,5, contrast und scan je 5 bis 6). In drei gleichzeitigen Jobs wäre dieselbe Suite nach 20 bis 24 min fertig — als Idee
+am Brett, brett:2026-12-22-c2ad588b.
+
+**Offen:** brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen), brett:2026-12-22-c2ad588b (CI in drei Jobs)
+**Nicht geprüft:** wie oft der Wächter wirklich läuft (erster Lauf auf `main` am 22.12. um 06:50 UTC, grün; geplant war 00:23 UTC und danach jede Stunde); ein Speicher-Treffer in einem ANDEREN PR — die Suite läuft nur an Pull-Requests, und ein Speicher gilt dort je PR
 
 ### 2026-12-22 (lm) - kein Bump: das Adressbuch — jede Sitzung sieht, welche andere gerade woran arbeitet und wie sie sie erreicht; dazu 22 Fragen ohne Antwort beantwortet oder entscheidungsreif
 
