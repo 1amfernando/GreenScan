@@ -36033,6 +36033,8 @@ var GS_KAM_NACHLAUF_MS = 2000;
 // einem Geraet gemessen: lang genug fuer ein langsames Telefon und einen Erlaubnis-Dialog des Browsers, kurz
 // genug, dass „Objektiv wird gewechselt …" nicht ohne Ende dasteht.
 var GS_KAM_WECHSEL_FRIST_MS = 8000;
+// So lange steht der Satz des Riegels am Ausloeser („… gleich noch einmal tippen."), wenn ihn niemand neu schreibt.
+var GS_KAM_AUSLOESER_SATZ_MS = 3000;
 // Laeuft in DIESER Kamera-Sitzung schon ein Vorgang, der eine Kamera oeffnet?
 function _gsKamBelegt(){
   return !!_gsKamStartLaeuft || !!(_gsKamWechsel && _gsKamWechsel.gen === _gsKamGen);
@@ -36049,13 +36051,18 @@ function _gsKamNach(p, ms){
 // false = nichts aufnehmen; der Satz steht dann in der Statuszeile.
 function _gsKamAusloeserFrei(){
   if (!_gsKamBelegt()) return true;
-  var objektiv = false;
+  var objektiv = false, zu = false;
   try { objektiv = !!(window.gsKam && gsKam.wechselt && gsKam.wechselt()); } catch(_){}
-  // Beim Objektivwechsel bleibt die Zeile stehen, bis er endet (er schreibt sie selbst neu); sonst 3 s.
+  // Die Zeile bleibt nur stehen (Dauer 0), wenn der Objektivwechsel die Kamera WIRKLICH schon geschlossen hat:
+  // `ziel` setzt gsKam.linse() direkt vor dem Schliessen, und ab dort schreibt der Wechsel die Zeile an seinem Ende
+  // selbst neu (✓, Fehlerbild). Davor kann linse() ohne Wechsel zurueckkehren (die laufende Linse getippt, die
+  // Geraeteliste hat sich geaendert, „Nicht jetzt" bei „Kamera immer neu abfragen") und schreibt die Zeile nie —
+  // der Satz stand dann ohne Ende ueber einer laufenden Kamera (Nachzug zu #380, Lagen A und B). Sonst: endlich.
+  try { var w = _gsKamWechsel; zu = !!(objektiv && w && w.ziel); } catch(_){}
   try {
     gsScanStatusShow('<div class="scan-status-inner"><span>' + escHtml(objektiv
       ? _gsSatz('Objektiv wird gewechselt … gleich noch einmal tippen.')
-      : _gsSatz('Die Kamera wird gerade geöffnet … gleich noch einmal tippen.')) + '</span></div>', objektiv ? 0 : 3000);
+      : _gsSatz('Die Kamera wird gerade geöffnet … gleich noch einmal tippen.')) + '</span></div>', zu ? 0 : GS_KAM_AUSLOESER_SATZ_MS);
   } catch(_){}
   return false;
 }

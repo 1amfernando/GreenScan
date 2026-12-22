@@ -474,6 +474,7 @@ function KC_WELT() {
     GS_KAM_PAUSE_MS = 20;            // die Pause zwischen zwei Öffnungsversuchen — kurz, damit die Fälle nicht warten
     GS_KAM_NACHLAUF_MS = 2000;
     GS_KAM_WECHSEL_FRIST_MS = 8000;  // die Frist einer Kamera-Anfrage im Wechsel (K4) — die Fälle dazu stellen sie kurz
+    GS_KAM_AUSLOESER_SATZ_MS = 3000; // wie lange der Satz des Riegels am Auslöser steht — F26d stellt sie kurz
     window._gsCamFacing = 'environment'; window._gsKamTorFrei = false; window._gsSharedCameraStream = null;
     _gsCurrentTab = 'scanner'; cameraPermGranted = true;
     window.gsPermState = window.gsPermState || {}; window.gsPermState.camera = 'granted';
@@ -940,6 +941,63 @@ function KC_FAELLE() {
         await w.bis(p);
         return [mitten.scans === 0 && mitten.offen === 1 && a.scans() === 0, { mitten, danach: a.scans() }];
       } finally { a.ende(); }
+    },
+    async 'F26d Auslöser, während linse() noch VOR dem Schliessen steht und dann OHNE Wechsel zurückkehrt (Geräteliste wird neu gelesen, getippt ist die laufende Linse · „Kamera immer neu abfragen“, Antwort „Nicht jetzt“): kein Scan, die Kamera läuft, der Satz VERSCHWINDET nach seiner Dauer; danach löst der Auslöser aus'() {
+      const fade = async (w) => { for (let i = 0; i < 20; i++) { if (w.el('scan-status').classList.contains('fade-out')) return true; await w.takt(100); } return false; };
+      const zeile = (w) => w.el('scan-status').textContent.trim();
+      const SATZ = 'Objektiv wird gewechselt … gleich noch einmal tippen.';
+      // Lage A: nach einem gescheiterten Wechsel (die Kennung gibt es nicht) liest die App die Geräteliste neu — und die Liste kommt spät
+      const w = welt({ geraete: android, capsVon: () => ({}), scheitert: (d) => d === 'tele' ? 'OverconstrainedError' : null }); await w.start();
+      gsKam.aufklappen();
+      GS_KAM_AUSLOESER_SATZ_MS = 200;
+      const a = ausloeser(w);
+      const frage = window.gsConfirmModal;
+      try {
+        const listen = [];
+        window.__kc.geraete = () => { w.gelesen++; return new Promise(r => listen.push(() => r(w.geraete))); };   // enumerateDevices antwortet erst, wenn der Fall es sagt
+        const r0 = await w.bis(gsKam.linse(2)); await w.takt();   // tele scheitert, haupt läuft wieder; bereit() liest die Liste neu (offen)
+        const p = gsKam.linse(0); await w.takt();                 // die LAUFENDE Linse — linse() wartet auf die Liste, die Kamera läuft
+        const A = { r0, offeneListen: listen.length, belegt: _gsKamBelegt(), live: w.live().length };
+        await shutterAndScan(); await w.takt();
+        A.scans = a.scans(); A.satz = zeile(w); A.zeitgeber = !!window._gsScanStatusFadeTimer;
+        listen.splice(0).forEach(f => f());
+        A.r = await p; await w.takt();
+        A.nach = { belegt: _gsKamBelegt(), live: w.live().length, satz: zeile(w), s: w.stream() };
+        A.weg = await fade(w);
+        await shutterAndScan(); A.danach = a.scans();
+        // Lage B: „Kamera immer neu abfragen“ — die Frage steht, der Auslöser wird getippt, die Antwort ist „Nicht jetzt“
+        const w2 = welt({ geraete: android, capsVon: () => ({}), immerFragen: true }); await w2.start();
+        gsKam.aufklappen();
+        GS_KAM_AUSLOESER_SATZ_MS = 200;
+        let antworte = null;
+        window.gsConfirmModal = () => new Promise(r => { antworte = r; });
+        const n0 = a.scans();
+        const p2 = gsKam.linse(1); for (let i = 0; i < 50 && !antworte; i++) await w2.takt();
+        const B = { frageSteht: !!antworte, belegt: _gsKamBelegt(), live: w2.live().length };
+        await shutterAndScan(); await w2.takt();
+        B.scans = a.scans() - n0; B.satz = zeile(w2); B.zeitgeber = !!window._gsScanStatusFadeTimer;
+        if (antworte) antworte(false);
+        B.r = await p2; await w2.takt();
+        B.nach = { belegt: _gsKamBelegt(), live: w2.live().length, s: w2.stream(), anfragen: w2.gums().length };
+        B.weg = await fade(w2);
+        window.gsConfirmModal = frage;
+        // Gegenrichtung: hat der Wechsel die Kamera WIRKLICH geschlossen, bleibt der Satz stehen, bis der Wechsel endet
+        const w3 = welt({ geraete: android, capsVon: () => ({}) }); await w3.start();
+        GS_KAM_AUSLOESER_SATZ_MS = 200;
+        const p3 = gsKam.linse(1); await w3.takt();
+        const C = { offen: w3.wartend.length, live: w3.live().length };
+        await shutterAndScan(); await w3.takt();
+        C.satz = zeile(w3); C.zeitgeber = !!window._gsScanStatusFadeTimer;
+        await w3.takt(600);                                       // dreimal die Dauer: er steht noch
+        C.steht = !w3.el('scan-status').classList.contains('fade-out') && zeile(w3) === SATZ;
+        C.r = await w3.bis(p3); C.danach = zeile(w3);
+        const ok = A.r0 === false && A.offeneListen >= 1 && A.belegt && A.live === 1 && A.scans === 0 && A.satz === SATZ && A.zeitgeber
+          && A.r === false && !A.nach.belegt && A.nach.live === 1 && /^haupt#/.test(A.nach.s) && A.nach.satz === SATZ && A.weg && A.danach === 1
+          && B.frageSteht && B.belegt && B.live === 1 && B.scans === 0 && B.satz === SATZ && B.zeitgeber
+          && B.r === false && !B.nach.belegt && B.nach.live === 1 && /^haupt#/.test(B.nach.s) && B.nach.anfragen === 1 && B.weg
+          && C.offen === 1 && C.live === 0 && C.satz === SATZ && !C.zeitgeber && C.steht && C.r === true && /Linse 2/.test(C.danach);
+        return [ok, { A, B, C }];
+      } finally { a.ende(); window.gsConfirmModal = frage; window.__kc.geraete = null; }
     },
     async 'F28 Ein Objektivwechsel DIESER Sitzung antwortet nie: nach der Frist das Fehlerbild „Die Kamera antwortet nicht“ mit „Kamera erneut öffnen“ — keine Bedienelemente, Statuszeile leer, der Riegel frei; „erneut öffnen“ fragt sofort an; antwortet der alte danach doch, bleibt es EINE Kamera (K4)'() {
       const w = welt({ geraete: android, capsVon: zoomNurHaupt }); await w.start();
