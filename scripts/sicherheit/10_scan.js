@@ -24,6 +24,11 @@ async function pflanzenFall(seite, h, emoji) {
     try { if (typeof gsHeuteOeffnen === 'function') gsHeuteOeffnen(); } catch (e) { out.fehler = String(e.message); }   // die Faellig-Liste steht in „Heute“
     out.listeDa = !!document.querySelector('#gs-heute .due-card-name');
     out.imgListe = zaehle();
+    // F7: „Heute“ nach der Messung wieder schliessen. Sonst liefen Dossier, Glocke und alle spaeteren Faelle dieser
+    // Datei mit offenem Fenster und gesperrtem Scrollen. Gezaehlt ist die Liste oben, solange sie offen war; ein
+    // onerror eines schon entstandenen Bildes feuert auch nach dem Schliessen (gemessen wird __pwned nach 400 ms).
+    try { closeModal('gs-nl-modal'); } catch (e) {}
+    out.heuteZu = !((document.getElementById('gs-nl-modal') || {}).classList || { contains: () => false }).contains('open');
     try { await window.gsOpenPlantDossier('mp_sich1'); } catch (e) {}
     out.dossierDa = document.body.textContent.indexOf('Dossier · alles zu dieser Pflanze') >= 0;
     out.imgDossier = zaehle();
@@ -47,6 +52,7 @@ module.exports = [
       if (r.kinder) return { ok: false, warum: 'im Emoji-Feld ist ein Element entstanden' };
       if (r.imgListe || r.imgDossier || r.imgGlocke) return { ok: false, warum: 'Element aus dem Emoji entstanden · Liste ' + r.imgListe + ' · Dossier ' + r.imgDossier + ' · Glocke ' + r.imgGlocke };
       if (!r.listeDa || !r.dossierDa || r.glocke == null) return { ok: false, warum: 'eine Senke wurde nicht gerendert — Fall misst sie nicht: ' + JSON.stringify(r) };
+      if (!r.heuteZu) return { ok: false, warum: 'der Fall laesst „Heute“ offen — die spaeteren Faelle dieser Datei liefen mit offenem Fenster' };
       const g = await pflanzenFall(seite, h, '🍅');
       await h.warte(100);
       if (g.karteEmoji !== '🍅') return { ok: false, warum: 'gutartiges Emoji fehlt in der Karte: ' + JSON.stringify(g) };
