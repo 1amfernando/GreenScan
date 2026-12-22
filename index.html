@@ -35484,6 +35484,7 @@ async function _gsKamStarten(gen){
     if (upSec)  upSec.style.display = 'none';
     // Smooth Fade-In — Video erst anzeigen wenn erste Frames da sind
     var _fadeIn = function(){
+      if (gen !== _gsKamGen) return;   // v33.125: inzwischen angehalten — der verspaetete Hinweis gehoert niemandem mehr
       _gsSrLoadingHide();
       // v23.87: Hint nur 4s — dann fadet er aus
       gsScanStatusShow('<div class="scan-status-inner"><span style="font-size:var(--fs-lg);">✓</span> <span>Bereit — Art zentrieren und <b style="color:#69f0ae;">grünen Kreis ↓</b> tippen</span></div>', 4500);
