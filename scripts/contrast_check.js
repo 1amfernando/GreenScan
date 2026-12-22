@@ -1254,8 +1254,10 @@ async function medianFarben(leser, pngBuffer, punkte) {
         await pa.waitForTimeout(100);
       }
       if (!(st && st.flex && !st.splash && st.pre && st.tok === null && st.drin === false && st.app === 'none' && st.dunkel === dark && st.fn)) {
-        console.log('  !! NICHT PRUEFBAR (' + kopf + '): der abgemeldete Zustand steht nicht — ' + JSON.stringify(st));
-        process.exitCode = 2; await ctxA.close(); continue;
+        // Lese-Pruefung zu (kia), Fund 6: ROT, nicht „nicht pruefbar“ — Exit 2 ginge vor den Funden aus Durchgang 1–3,
+        // und pruefstaende.sh druckt bei Exit 2 keine !!-Zeile: ein langsamer Runner machte echte Funde unsichtbar.
+        console.log('  !! (' + kopf + '): der abgemeldete Zustand steht nicht — ' + JSON.stringify(st));
+        anmeldeFehler++; await ctxA.close(); continue;
       }
       const fleckenZahl = await pa.evaluate(() => {
         const s = document.createElement('style');
@@ -1325,7 +1327,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
       // Die Gegenrichtung zu oben: HIER muss der Anmeldebildschirm am Ende noch stehen.
       const stehtNoch = await pa.evaluate(SEED_MOD.ANMELDEBILD_STEHT);
       await ctxA.close();
-      if (!stehtNoch) { console.log('  !! NICHT PRUEFBAR (' + kopf + '): der Anmeldebildschirm stand am Ende nicht mehr'); process.exitCode = 2; }
+      if (!stehtNoch) { console.log('  !! (' + kopf + '): der Anmeldebildschirm stand am Ende nicht mehr'); anmeldeFehler++; }
       console.log('  ' + kopf + ' (Textstellen+Felder je Zustand, je zwei Flecken-Lagen): ' + zeilen.join(' · '));
       const listeA = [...gefA.values()].sort((a, b) => a.r - b.r);
       console.log('\n=== ' + kopf.toUpperCase() + ' (ohne Sitzung) — ' + nText + ' Textstellen und ' + nFeld + ' Felder in ' + zeilen.length + ' von ' + ZUSTAENDE.length + ' Zustaenden vermessen (' + nUnsichtbar + ' unsichtbare Stellen ausgelassen), ' + listeA.length + ' unter AA');
@@ -1365,8 +1367,8 @@ async function medianFarben(leser, pngBuffer, punkte) {
   // Toenen traegt hoechstens 3,79:1 (#e65100) — fuer Text unter 18,66 px fett immer unter AA. Was der Pruefstand
   // nicht oeffnet (Admin-Panel, Lichtmesser, Server-Zustaende), sieht nur diese Zaehlung. Der Deckel darf FALLEN,
   // nie steigen; wer eine Stelle repariert, senkt ihn.
-  const ORANGE_HELL = ['#f57c00', '#ff9800', '#f57f17', '#e65100', '#fb8c00', '#ef6c00'];
-  const ORANGE_WEISS_MAX = 12;
+  const ORANGE_HELL = ['#f57c00', '#ff9800', '#f57f17', '#e65100', '#fb8c00', '#ef6c00', '#ff6f00'];   // #ff6f00 seit der Lese-Pruefung (2,79:1)
+  const ORANGE_WEISS_MAX = 10;   // 12 − 3 (Ernteformular) + 1 (#ff6f00 neu in der Liste)
   const orangeWeiss = [];
   // Gezaehlt wird OHNE Kommentarzeilen und OHNE den Changelog (GS_RELEASES beschreibt die Sache und enthaelt sie woertlich,
   // CLAUDE.md §4d) — die Zeilen bleiben als Leerzeilen stehen, damit die Zeilennummer aus demselben Text kommt wie der Treffer.

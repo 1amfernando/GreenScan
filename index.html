@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.113.20261221">
+<meta name="app-version" content="33.117.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -5178,7 +5178,7 @@ window._gsArtenFehlstart = function () {
   <div class="modal" style="position:relative;max-height:90vh;overflow-y:auto;">
     <div class="mhandle"></div>
     <button class="modal-close-btn" onclick="closeModal('modal-harvest-add')" aria-label="Schliessen">&#x2715;</button>
-    <div class="mhdr" style="background:linear-gradient(135deg,#f57c00,#e65100);color:#fff;">
+    <div class="mhdr" style="background:linear-gradient(135deg,#b34000,#8f3400);color:#fff;">
       <span class="memoji">🥕</span>
       <div>
         <h2 data-i18n="harvest_add_title" data-i18n-fallback="Ernte erfassen" style="color:#fff;">Ernte erfassen</h2>
@@ -5220,7 +5220,7 @@ window._gsArtenFehlstart = function () {
         <label data-i18n="harvest_lbl_note" data-i18n-fallback="📝 Notiz (optional)">📝 Notiz (optional)</label>
         <textarea class="mp-input fb-textarea" id="harvest-note" placeholder="z.B. Standort · Sorte · Geschmack…" rows="2" style="resize:vertical;min-height:50px;"></textarea>
       </div>
-      <button onclick="gsHarvestSubmit()" style="width:100%;padding:13px;background:linear-gradient(135deg,#f57c00,#e65100);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;" data-i18n="btn_harvest_save" data-i18n-fallback="✅ Ernte speichern">✅ Ernte speichern</button>
+      <button onclick="gsHarvestSubmit()" style="width:100%;padding:13px;background:linear-gradient(135deg,#b34000,#8f3400);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;" data-i18n="btn_harvest_save" data-i18n-fallback="✅ Ernte speichern">✅ Ernte speichern</button>
     </div>
   </div>
 </div>
@@ -5230,7 +5230,7 @@ window._gsArtenFehlstart = function () {
   <div class="modal" style="position:relative;max-height:90vh;overflow-y:auto;">
     <div class="mhandle"></div>
     <button class="modal-close-btn" onclick="closeModal('modal-harvest-stats')" aria-label="Schliessen">&#x2715;</button>
-    <div class="mhdr" style="background:linear-gradient(135deg,#f57c00,#e65100);color:#fff;">
+    <div class="mhdr" style="background:linear-gradient(135deg,#b34000,#8f3400);color:#fff;">
       <span class="memoji">📊</span>
       <div>
         <h2 data-i18n="harvest_stats_title" data-i18n-fallback="Erntekalender" style="color:#fff;">Erntekalender</h2>
@@ -71305,8 +71305,10 @@ function gsPPrenderPlan(plan, data) {
       if (plan._folge.konflikt.length) {
         zeile('\ud83d\udd01', 'Fruchtfolge', 'warn',
           plan._folge.konflikt.slice(0, 4).map(function (k) {
-            return esc(k.name) + ' (' + esc(k.family) + ') \u2014 dieselbe Familie ' +
-                   (k.pause === 0 ? 'stand dieses Jahr schon' : 'stand vor ' + _z(k.pause) + ' Jahr' + (k.pause === 1 ? '' : 'en')) +
+            var zeitK = k.pause === 0 ? 'dieses Jahr schon' : 'vor ' + _z(k.pause) + ' Jahr' + (k.pause === 1 ? '' : 'en');
+            // (kia) Fund 3: eine Ernte aus dem Ernte-Buch nennt kein Beet — der Satz sagt, was er weiss.
+            if (k.quelle === 'Ernte') return esc(k.name) + ' (' + esc(k.family) + ') \u2014 dieselbe Familie hast du ' + zeitK + ' geerntet (Ernte-Buch)';
+            return esc(k.name) + ' (' + esc(k.family) + ') \u2014 dieselbe Familie stand ' + zeitK +
                    ' in deinem Beet' + (k.quelle ? ' (' + esc(k.quelle) + ')' : '');
           }).join('; ') +
           (plan._folge.konflikt.length > 4 ? ' und ' + (plan._folge.konflikt.length - 4) + ' weitere' : '') +
@@ -72692,9 +72694,19 @@ var GS_FOLGE_PAUSE = 3;
 function _gsPlanFolge(plan) {
   try {
     if (!plan || !Array.isArray(plan.plants)) { if (plan) plan._folge = null; return; }
-    // (kia) Brett 6818: eine Ernte aus dem PLANJAHR selbst ist kein Vorgaenger — wer erntet, was er geplant hat, bekaeme
-    // sonst einen Vorwurf gegen die eigene Kultur. _gsPlanBelegung laeuft im Pruefwerk vor dieser Regel und setzt _jahr.
-    var planJahr = (plan._jahr && plan._jahr.jahr) || new Date().getFullYear();
+    // (kia) Brett 6818: was der Plan selbst hervorbringt, ist kein Vorgaenger — wer erntet, was er geplant hat, bekaeme
+    // sonst einen Vorwurf gegen die eigene Kultur. Vorgaenger ist, was VOR der fruehesten Aussaat des Plans geerntet
+    // wurde (Lese-Pruefung zu (kia), Fund 1: die erste Fassung verglich nur das JAHR — die Tomaten-Ernte vom August
+    // fiel weg, wenn der Plan mit Knoblauch im Oktober desselben Jahres beginnt). Ohne ein einziges Aussaatdatum gilt
+    // der 1. Januar des laufenden Jahres: eine Ernte dieses Jahres koennte aus diesem Plan stammen — nichts behaupten.
+    var planAb = null;
+    plan.plants.forEach(function (p) {
+      if (!p || p.existing === true) return;
+      var ds = _gsPD(p.sow_date);
+      if (ds && (!planAb || ds < planAb)) planAb = ds;
+    });
+    if (!planAb) planAb = new Date(new Date().getFullYear(), 0, 1);
+    var folgeHeuer = new Date().getFullYear();
     var letzte = {};   // Familie (klein) → juengstes Jahr aus einer BEET-Quelle
     var woher = {};    // Familie → wo gefunden
     var jetzt = {};    // Familie → steht gerade in „Meine Pflanzen"
@@ -72726,7 +72738,11 @@ function _gsPlanFolge(plan) {
         // Eine Ernte, die an einer Pflanze aus „Meine Pflanzen“ haengt (plant_local_id), sagt WAS, nicht WO: nur ein Hinweis.
         var n = _gsErnteName(x);
         var d = x && x.ts ? new Date(x.ts) : null;
-        if (n && d && !isNaN(d.getTime()) && d.getFullYear() < planJahr) { merke(n, d.getFullYear(), x.plant_local_id ? 'im Garten' : 'Ernte'); gefunden++; }
+        if (!n || !d || isNaN(d.getTime()) || d >= planAb) return;
+        // Fund 3: der Hinweis „hast du schon im Garten“ aus einer Ernte gilt nur, solange die Pause laeuft — eine
+        // Ernte von vor Jahren an einer laengst entfernten Pflanze sagt nichts ueber heute.
+        if (x.plant_local_id && folgeHeuer - d.getFullYear() >= GS_FOLGE_PAUSE) return;
+        merke(n, d.getFullYear(), x.plant_local_id ? 'im Garten' : 'Ernte'); gefunden++;
       });
     } catch (_) {}
     try {
@@ -72751,7 +72767,9 @@ function _gsPlanFolge(plan) {
       var pause = heuer - j;
       if (pause >= GS_FOLGE_PAUSE) { ok++; p._folge_ok = true; p._folge_txt = 'Familie zuletzt ' + j; return; }
       p._folge_ok = false;
-      p._folge_txt = 'Familie stand ' + (pause === 0 ? 'dieses Jahr' : 'vor ' + pause + ' Jahr' + (pause === 1 ? '' : 'en')) + ' im Beet';
+      var folgeZeit = pause === 0 ? 'dieses Jahr' : 'vor ' + pause + ' Jahr' + (pause === 1 ? '' : 'en');
+      // (kia) Fund 3: das Ernte-Buch ist Freitext ohne Beet (auch eine Wildsammlung steht dort) — also „geerntet“, nicht „im Beet“.
+      p._folge_txt = woher[k] === 'Ernte' ? 'Familie ' + folgeZeit + ' geerntet' : 'Familie stand ' + folgeZeit + ' im Beet';
       konflikt.push({ name: p.name, family: f, jahr: j, pause: pause, quelle: woher[k] || '' });
     });
     plan._folge = { ok: ok, konflikt: konflikt, hinweis: hinweis,
@@ -77760,7 +77778,7 @@ async function gsBeeFriendlyOpen() {
   // Skeleton während laden
   mc.innerHTML = '<div style="padding:0;">' +
     '<div style="background:linear-gradient(135deg,#f57c00,#fbc02d,#fdd835);padding:22px 18px;color:#1a1a1a;text-align:center;position:relative;">' +
-      '<button onclick="closeModal(\'detail-modal\')" aria-label="Schliessen" style="position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.18);color:#fff;font-size:var(--fs-xl);cursor:pointer;">×</button>' +
+      '<button onclick="closeModal(\'detail-modal\')" aria-label="Schliessen" style="position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.18);color:#1a1a1a;font-size:var(--fs-xl);cursor:pointer;">×</button>' +
       '<div style="font-size:42px;margin-bottom:6px;">🐝</div>' +
       '<div style="font-family:\'Playfair Display\',serif;font-size:var(--fs-xl);font-weight:900;margin-bottom:4px;">Bestäuber-Garten</div>' +
       '<div style="font-size:var(--fs-sm);opacity:.92;">Welche Insekten leben in deinem Garten — und wie förderst du sie?</div>' +
@@ -77845,7 +77863,7 @@ function gsBuildBeeFriendlyModal(rows) {
 
   return '<div style="padding:0;">' +
     '<div style="background:linear-gradient(135deg,#f57c00,#fbc02d,#fdd835);padding:22px 18px;color:#1a1a1a;text-align:center;position:relative;">' +
-      '<button onclick="closeModal(\'detail-modal\')" aria-label="Schliessen" style="position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.18);color:#fff;font-size:var(--fs-xl);cursor:pointer;">×</button>' +
+      '<button onclick="closeModal(\'detail-modal\')" aria-label="Schliessen" style="position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.18);color:#1a1a1a;font-size:var(--fs-xl);cursor:pointer;">×</button>' +
       '<div style="font-size:42px;margin-bottom:6px;">🐝</div>' +
       '<div style="font-family:\'Playfair Display\',serif;font-size:var(--fs-xl);font-weight:900;margin-bottom:4px;">Bestäuber-Garten</div>' +
       '<div style="font-size:var(--fs-sm);opacity:.95;">' + rows.length + ' Bestäuber dokumentiert · Cowork-DB wächst täglich</div>' +
@@ -83253,14 +83271,14 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
-    v: 'v33.113', date: '21.12.2026',
+    v: 'v33.117', date: '22.12.2026',
       headline: 'Der Anmeldebildschirm ist lesbar — und eine Notiz zu v33.104 wird berichtigt',
-      summary: 'Nachlese zu Scheibe 5 (kia). Auf dem Anmeldebildschirm stand getippter Text im hellen Modus fast schwarz auf Dunkelgrün (gemessen 1,5 bis 1,9 zu 1): eine allgemeine Regel für Eingabefelder schlug das Weiss der fünf Felder. Jetzt setzt der Anmeldebildschirm seine Schriftfarbe selbst; Platzhalter, die Passwort-Stärke und „← Zurück“ sind ebenfalls lesbar. Der Kontrast-Prüfstand misst den Anmeldebildschirm jetzt ohne Sitzung, in elf Zuständen, zwei Breiten und beiden Modi — bis dahin hat ihn kein Prüfstand gesehen. Weisse Schrift auf hellem Orange ist an zehn Stellen dunkler unterlegt (Hinweis zur Zahlung, Ende der Testphase, drei Arten-Dossiers, zwei Abzeichen), der Kopf der Bestäuber-Ansicht trägt dunkle Schrift. Ernte: die Einheit „Tasse“ ist aus der Auswahl entfernt, denn die App rechnete sie still als Kilogramm; eine Ernte, die schon so gespeichert ist, bleibt, wie sie ist, steht mit ihrer Einheit da und wird nicht mehr als Kilogramm gezählt. Der Planer liest für die Fruchtfolge jetzt auch Ernten, die du von Hand eingetragen hast (er las drei Felder, die diese Ernten nicht tragen); eine Ernte aus dem Planjahr selbst ist dabei kein Vorgänger. Berichtigung: die Notiz zu v33.104 sagte, alles vom anderen Gerät komme wie bisher an. Das stimmt für Pflanzen, Gärten, Favoriten und Einstellungen. Eine Ernte, ein Scan oder ein Schädlings- oder Düngungs-Eintrag von dort braucht seit v33.104 länger; die Notiz dort ist korrigiert. Die Admin-Anmeldung liest eine Antwort des Servers ohne klares Ja oder Nein nicht mehr als Antwort. Nicht gemessen: ein echtes zweites Gerät, Safari und Firefox.',
+      summary: 'Nachlese zu Scheibe 5 (kia). Auf dem Anmeldebildschirm stand getippter Text im hellen Modus fast schwarz auf Dunkelgrün (gemessen 1,5 bis 1,9 zu 1): eine allgemeine Regel für Eingabefelder schlug das Weiss der fünf Felder. Jetzt setzt der Anmeldebildschirm seine Schriftfarbe selbst; Platzhalter, die Passwort-Stärke und „← Zurück“ sind ebenfalls lesbar. Der Kontrast-Prüfstand misst den Anmeldebildschirm jetzt ohne Sitzung, in elf Zuständen, zwei Breiten und beiden Modi — bis dahin hat ihn kein Prüfstand gesehen. Weisse Schrift auf hellem Orange ist an dreizehn Stellen dunkler unterlegt (Hinweis zur Zahlung, Ende der Testphase, drei Arten-Dossiers, zwei Abzeichen, das Ernteformular), der Kopf der Bestäuber-Ansicht trägt dunkle Schrift. Ernte: die Einheit „Tasse“ ist aus der Auswahl entfernt, denn die App rechnete sie still als Kilogramm. Gespeicherte Ernten schreibt diese Version nicht um: ein Eintrag, der beim Speichern schon mit dem Konto abgeglichen wurde, steht deshalb weiter als Kilogramm da und sollte von Hand berichtigt werden; nur ein Eintrag, der das Gerät nie verlassen hat, zeigt noch „Tasse“ und zählt dann nicht mehr als Kilogramm. Der Planer liest für die Fruchtfolge jetzt auch Ernten, die du von Hand eingetragen hast (er las drei Felder, die diese Ernten nicht tragen). Als Vorgänger gilt, was vor der frühesten Aussaat des Plans geerntet wurde; der Satz dazu sagt „geerntet“ und nicht „in deinem Beet“, denn das Ernte-Buch nennt kein Beet. Berichtigung: die Notiz zu v33.104 sagte, alles vom anderen Gerät komme wie bisher an. Das stimmt für Pflanzen, Gärten, Favoriten und Einstellungen. Eine Ernte, ein Scan oder ein Schädlings- oder Düngungs-Eintrag von dort braucht seit v33.104 länger; die Notiz dort ist korrigiert. Die Admin-Anmeldung liest eine Antwort des Servers ohne klares Ja oder Nein nicht mehr als Antwort. Nicht gemessen: ein echtes zweites Gerät, Safari und Firefox.',
       user_summary: 'Der Anmeldebildschirm ist im hellen Modus wieder lesbar, und eine Notiz zu v33.104 wird berichtigt.',
       user_items: [
         {emoji:'🔑', bold:'Anmelden und Registrieren:', text:' was du eintippst, steht jetzt weiss auf dem dunklen Grund. Im hellen Modus war es fast schwarz und kaum zu lesen. Auch Platzhalter, die Passwort-Stärke und „← Zurück“ sind besser lesbar.'},
         {emoji:'🟠', bold:'Orange Hinweise:', text:' weisse Schrift auf hellem Orange war schwer zu lesen, etwa beim Hinweis zur Zahlung und zum Ende der Testphase. Die Flächen sind jetzt dunkler.'},
-        {emoji:'🧺', bold:'Ernte-Einheit:', text:' „Tasse“ gibt es in der Auswahl nicht mehr, weil die App sie still als Kilogramm gerechnet hat. Eine Ernte, die du so gespeichert hast, bleibt unverändert und steht mit ihrer Einheit da.'},
+        {emoji:'🧺', bold:'Ernte-Einheit:', text:' „Tasse“ gibt es in der Auswahl nicht mehr, weil die App sie still als Kilogramm gespeichert hat. Hast du früher eine Ernte in Tassen eingetragen, steht sie wahrscheinlich als Kilogramm da — bitte sieh nach und berichtige die Menge.'},
         {emoji:'🔁', bold:'Fruchtfolge im Planer:', text:' der Planer kennt jetzt auch Ernten, die du von Hand eingetragen hast.'},
         {emoji:'📝', bold:'Berichtigung zu v33.104:', text:' Ernten und Scans von deinem anderen Gerät kommen seither später an als Pflanzen und Gärten: meist, sobald du die App wieder nach vorn holst. Die Notiz von damals sagte „wie bisher“; das war zu viel versprochen.'},
       ]
@@ -83704,7 +83722,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.113';
+var GS_VERSION = 'v33.117';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -107192,7 +107210,7 @@ if (typeof window.gsGoBack !== 'function') {
           // Scheibe 5: `pflanze` ist das Feld, das das Ernte-Log liest und schreibt (der Abgleich der Anmeldung
           // bildet so ab); `plant` bleibt daneben fuer aeltere Leser. Die Notiz reist mit, sonst haette sie nur
           // der andere Abgleich.
-          return { id: r.id, ts: r.ts, pflanze: r.species_name || '', plant: r.species_name, menge: r.menge, unit: r.unit, garden_id: r.garden_id, emoji: r.emoji, planting_id: r.planting_id, notes: r.notes || null };
+          return { id: r.id, ts: r.ts, pflanze: r.species_name || '', plant: r.species_name, menge: r.menge, unit: r.unit, garden_id: r.garden_id, emoji: r.emoji, planting_id: r.planting_id, notes: r.notes || null, plant_local_id: r.plant_local_id || null };
         });
         var mergedLog = _gsMergeById(_gsReadArr('gs_ernte_log'), remoteLog, 1000);
         _gsListeEinspielen('gs_ernte_log', mergedLog);

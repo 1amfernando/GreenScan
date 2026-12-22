@@ -464,7 +464,10 @@ const FAELLE = [
         else {
           const d = document.createElement('div'); d.innerHTML = gsPPrenderPlan(plan, { width: 4, length: 3 });
           const txt = d.textContent || '';
-          if (!/Fruchtfolge/.test(txt) || !/stand vor 1 Jahr in deinem Beet \(Ernte\)/.test(txt)) k.push('schlecht: die Zeile „Fruchtfolge … stand vor 1 Jahr in deinem Beet (Ernte)" fehlt im gerenderten Plan');
+          // Lese-Pruefung Fund 3: das Ernte-Buch nennt kein Beet — der Satz sagt „geerntet“, nie „in deinem Beet“
+          if (!/Fruchtfolge/.test(txt) || !/dieselbe Familie hast du vor 1 Jahr geerntet \(Ernte-Buch\)/.test(txt)) k.push('schlecht: die Zeile „Fruchtfolge … hast du vor 1 Jahr geerntet (Ernte-Buch)" fehlt im gerenderten Plan');
+          if (/in deinem Beet/.test(txt)) k.push('schlecht: eine Ernte aus dem Ernte-Buch heisst „in deinem Beet" — das Ernte-Buch nennt kein Beet');
+          if (plan.plants[0]._folge_txt !== 'Familie vor 1 Jahr geerntet') k.push('schlecht: Chip „' + plan.plants[0]._folge_txt + '" statt „Familie vor 1 Jahr geerntet"');
           if (/undefined|NaN|\[object Object\]/.test(txt)) k.push('Platzhalter im Text');
         }
         // 2 · GUT: dieselbe Ernte, andere Familie → kein Vorwurf, aber GEPRUEFT gegen genau diese eine Ernte
@@ -495,7 +498,7 @@ const FAELLE = [
           const h = gsPPbuildUserContext().harvests;
           if (JSON.stringify(h) !== JSON.stringify(['Tomate', 'Kohlrabi'])) k.push('Auftrag an die KI: erwartet ["Tomate","Kohlrabi"], ist ' + JSON.stringify(h));
         }
-        // 8 · Eine Ernte aus dem PLANJAHR ist kein Vorgaenger: wer erntet, was er geplant hat, bekommt keinen Vorwurf
+        // 8 · Eine Ernte NACH der fruehesten Aussaat des Plans ist kein Vorgaenger: wer erntet, was er geplant hat, bekommt keinen Vorwurf
         _pfAufbau({ beete: [], zwillingPflanzen: [] });
         localStorage.setItem('gs_ernte_log', JSON.stringify([ernte('Tomate', jahr)]));
         plan = _pfPlan([{ name: 'Tomate', w_m: 0.6, h_m: 0.6, x_m: 0.1, y_m: 1.0, sow_date: jahr + '-04-05', harvest_date: jahr + '-08-01' }]); f = plan._folge;
@@ -503,11 +506,30 @@ const FAELLE = [
         // 9 · Eine Ernte an einer Pflanze aus „Meine Pflanzen“ (plant_local_id, Form von gsHarvestSubmit) sagt WAS, nicht WO: Hinweis
         plan = rechne([Object.assign(ernte('Tomate', jahr - 1), { plant_local_id: 'p3', species_lat: 'Solanum lycopersicum' })], 'Tomate'); f = plan._folge;
         if (!f || f.konflikt.length !== 0 || f.hinweis.length !== 1) k.push('Ernte aus „Meine Pflanzen“ (plant_local_id): erwartet Hinweis statt Konflikt, ist ' + kurz(f) + (f ? ' / Hinweise ' + f.hinweis.length : ''));
+        // 10 · Lese-Pruefung Fund 1: die Grenze ist die frueheste AUSSAAT des Plans, nicht sein Jahr. Tomate im August
+        //      geerntet, der Plan beginnt im Oktober DESSELBEN Jahres → Vorgaenger (die erste Fassung verglich nur das Jahr).
+        _pfAufbau({ beete: [], zwillingPflanzen: [] });
+        localStorage.setItem('gs_ernte_log', JSON.stringify([ernte('Tomate', jahr)]));
+        plan = _pfPlan([{ name: 'Tomate', w_m: 0.6, h_m: 0.6, x_m: 0.1, y_m: 1.0, sow_date: jahr + '-10-01' }]); f = plan._folge;
+        if (!f || f.konflikt.length !== 1 || f.konflikt[0].pause !== 0) k.push('Ernte im August, Plan ab Oktober desselben Jahres: erwartet 1 Konflikt (Pause 0), ist ' + kurz(f));
+        // 11 · … und ein Plan fuer das NAECHSTE Jahr sieht die Ernte von diesem
+        _pfAufbau({ beete: [], zwillingPflanzen: [] });
+        localStorage.setItem('gs_ernte_log', JSON.stringify([ernte('Tomate', jahr)]));
+        plan = _pfPlan([{ name: 'Tomate', w_m: 0.6, h_m: 0.6, x_m: 0.1, y_m: 1.0, sow_date: (jahr + 1) + '-03-15' }]); f = plan._folge;
+        if (!f || f.konflikt.length !== 1) k.push('Plan fuer das naechste Jahr: die Ernte von diesem Jahr ist kein Vorgaenger: ' + kurz(f));
+        // 12 · Zwei Pflanzen: die FRUEHESTE Aussaat zaehlt (Knoblauch im Oktober vor der Tomate im Mai danach)
+        _pfAufbau({ beete: [], zwillingPflanzen: [] });
+        localStorage.setItem('gs_ernte_log', JSON.stringify([ernte('Tomate', jahr)]));
+        plan = _pfPlan([{ name: 'Tomate', w_m: 0.6, h_m: 0.6, x_m: 0.1, y_m: 1.0, sow_date: (jahr + 1) + '-05-15' }, { name: 'Knoblauch', w_m: 0.3, h_m: 0.3, x_m: 1.5, y_m: 1.0, sow_date: jahr + '-10-01' }]); f = plan._folge;
+        if (!f || !f.konflikt.some(c => c.name === 'Tomate')) k.push('Knoblauch im Oktober, Tomate im Mai danach: die Tomaten-Ernte vom August fehlt als Vorgaenger: ' + kurz(f));
+        // 13 · Fund 3: eine Ernte an einer Pflanze aus „Meine Pflanzen“ von vor vier Jahren ist kein Hinweis mehr
+        plan = rechne([Object.assign(ernte('Tomate', jahr - 4), { plant_local_id: 'p3' })], 'Tomate'); f = plan._folge;
+        if (f && (f.hinweis.length || f.konflikt.length)) k.push('Ernte von vor vier Jahren an einer Pflanze (plant_local_id): erwartet weder Hinweis noch Konflikt, ist ' + kurz(f) + ' / Hinweise ' + f.hinweis.length);
       } finally {
         if (typeof echt === 'function') window._gsErnteName = echt;
         localStorage.removeItem('gs_ernte_log');
       }
-      return k.length ? { ok: false, warum: k.join(' · ') } : { ok: true, info: 'Ernte von Hand → Konflikt (HTML) · andere Familie ok · 4 Jahre ok · „?"/leer nicht prüfbar · Altform lesbar · über _gsErnteName · KI-Auftrag ohne „?" · Planjahr kein Vorgänger · plant_local_id nur Hinweis' };
+      return k.length ? { ok: false, warum: k.join(' · ') } : { ok: true, info: 'Ernte von Hand → Konflikt (HTML) · andere Familie ok · 4 Jahre ok · „?"/leer nicht prüfbar · Altform lesbar · über _gsErnteName · KI-Auftrag ohne „?" · eigene Ernte des Plans kein Vorgänger · Grenze = früheste Aussaat (Oktober, nächstes Jahr, zwei Pflanzen) · plant_local_id nur Hinweis, nach der Pause keiner' };
     },
   },
   {
