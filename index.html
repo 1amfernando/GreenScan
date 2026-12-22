@@ -1460,6 +1460,23 @@ body.dark #gs-task-note{background:linear-gradient(160deg,#4a4224,#3a331b);color
 .comment-text{font-size:var(--fs-sm);color:var(--text2);margin-top:1px;line-height:1.4;}
 .comment-expert-note{font-size:var(--fs-sm);color:var(--c-warn-d);font-weight:700;margin-top:3px;}
 .social-input-bar{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #f5f5f5;background:var(--card);}
+/* ═══ Seitenkopf — EIN Baustein (Bildprüfung 22.12.2026, Punkt 4) ═══
+   Zurück · Text (Titel und Untertitel in EINEM Block) · Aktionen. Bis v33.117 schloss auf vier Seiten der Textblock vor
+   dem Titel: Titel, Untertitel und Monatsleiste lagen als Spalten nebeneinander. Der Text braucht 190 px; reicht der
+   Platz daneben nicht, rücken die Aktionen in eine zweite Zeile, statt den Titel zu zerdrücken. */
+.gs-kopf{background:var(--hero-bg);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;position:relative;overflow:hidden;flex-shrink:0;}
+.gs-kopf-zurueck{width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:var(--fs-2xl);font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;}
+.gs-kopf-text{flex:1 1 190px;min-width:0;}
+.gs-kopf-titel{font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:900;line-height:1.2;overflow-wrap:anywhere;}
+.gs-kopf-unter{font-size:var(--fs-sm);line-height:1.35;color:rgba(255,255,255,.86);margin-top:2px;}
+.gs-kopf-aktionen{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.gs-kopf-zeile{flex:1 1 100%;min-width:0;}
+/* Leisten zum Wischen: am Rand, hinter dem noch etwas liegt, laufen sie aus (gsWischRand setzt data-mehr). */
+.gs-wisch{overflow-x:auto;scrollbar-width:none;}
+.gs-wisch::-webkit-scrollbar{display:none;}
+.gs-wisch[data-mehr="rechts"]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);}
+.gs-wisch[data-mehr="links"]{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);}
+.gs-wisch[data-mehr="beide"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);}
 .social-tabs{display:flex;gap:6px;padding:10px 16px 4px;overflow-x:auto;scrollbar-width:none;}
 .social-tab{flex:0 0 auto;padding:7px 14px;border:1.5px solid var(--g-light);border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;cursor:pointer;background:transparent;color:var(--g-dark);font-family:inherit;white-space:nowrap;transition:var(--dur);}
 .social-tab.active{background:var(--fill-brand);border-color:var(--g-main);color:#fff;}
@@ -3909,10 +3926,16 @@ window._gsArtenFehlstart = function () {
 <!-- FEEDBACK & SUPPORT -->
 <div class="screen" id="screen-more">
 
-<div style="background:var(--hero-bg);padding:14px 16px 12px;color:#fff;flex-shrink:0;">
-  <div data-i18n="more_title" data-i18n-fallback="⚙️ Mehr" style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:900;margin-bottom:2px;">⚙️ Mehr</div>
-  <div data-i18n="more_sub" data-i18n-fallback="Alle Funktionen &amp; Einstellungen" style="font-size:var(--fs-sm);opacity:.78;">Alle Funktionen &amp; Einstellungen</div>
-<div style="padding:0 16px 8px;">
+<div class="gs-kopf">
+  <div class="gs-kopf-text">
+    <div class="gs-kopf-titel" data-i18n="more_title" data-i18n-fallback="⚙️ Mehr">⚙️ Mehr</div>
+    <div class="gs-kopf-unter" data-i18n="more_sub" data-i18n-fallback="Alle Funktionen &amp; Einstellungen">Alle Funktionen &amp; Einstellungen</div>
+  </div>
+</div>
+<!-- Bildprüfung 22.12.2026: „Mehr" war zerschossen. Der grüne Kopf schloss erst nach „Empfehlen", und eine Flex-Zeile mit
+     einer zweiten Überschrift „Mehr" erst vor „Feedback": Statistik, Artendatenbank, XP und Navigation lagen als Spalten
+     darin (479 px breit bei 360 px Bildschirm). Jeder Block schliesst jetzt vor dem nächsten. Prüfstand: render_check „Seiten". -->
+<div style="padding:12px 16px 8px;">
   <button onclick="openScanHistoryFull()" style="width:100%;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px;text-align:left;-webkit-tap-highlight-color:transparent;">
     <span style="font-size:var(--fs-xl);">📷</span>
     <div><div data-i18n="more_scan_hist" data-i18n-fallback="Scan-History" style="font-size:var(--fs-md);font-weight:800;">Scan-History</div><div data-i18n="more_scan_hist_sub" data-i18n-fallback="Alle deine Scans anzeigen" style="font-size:var(--fs-sm);color:var(--muted);font-weight:500;margin-top:1px;">Alle deine Scans anzeigen</div></div>
@@ -3926,11 +3949,8 @@ window._gsArtenFehlstart = function () {
   </button>
 </div>
 
-</div>
 
-
-  <div style="padding:16px 16px 0;display:flex;align-items:center;justify-content:space-between;"><div style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;color:var(--g-dark);">Mehr</div>
-<div style="padding:12px 16px 8px;">
+<div style="padding:12px 16px 0;">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
     <div style="background:var(--card);border-radius:var(--r-lg);padding:14px;box-shadow:var(--shadow-sm);">
       <div id="more-scan-count" style="font-size:var(--fs-3xl);font-weight:900;color:var(--g-dark);line-height:1;">0</div>
@@ -3952,6 +3972,9 @@ window._gsArtenFehlstart = function () {
      Zahlen und Gesamtsumme — das Element gab es nie, also kehrte der Block
      jedes Mal folgenlos um. Die Gesamtzahl steht anderswo, die Aufteilung
      nirgends. Zugeklappt, damit der Bildschirm nicht laenger wird als noetig. -->
+    </div>
+  </div>
+</div>
 <details style="margin:0 16px 12px;background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);">
   <summary style="padding:12px 14px;font-size:var(--fs-md);font-weight:800;color:var(--text);cursor:pointer;">🌿 Was in der Artendatenbank steckt</summary>
   <div id="more-db-cats" style="padding:0 14px 12px;"></div>
@@ -3975,8 +3998,8 @@ window._gsArtenFehlstart = function () {
     <div data-i18n="more_stat_streak" data-i18n-fallback="Aktiv-Tage 🔥" style="font-size:var(--fs-xs);color:var(--muted);font-weight:700;margin-top:2px;text-transform:uppercase;letter-spacing:.3px;">Aktiv-Tage 🔥</div>
   </div>
   <div style="flex:1;background:var(--card);border-radius:var(--r-md);padding:10px 12px;border:1px solid var(--border);text-align:center;">
-    <div id="more-total-scans" style="font-size:var(--fs-2xl);font-weight:900;color:var(--g-dark);">0</div>
-    <div data-i18n="more_stat_total_scans" data-i18n-fallback="Scans" style="font-size:var(--fs-xs);color:var(--muted);font-weight:700;margin-top:2px;text-transform:uppercase;letter-spacing:.3px;">Scans</div>
+    <div id="more-quiz-streak" style="font-size:var(--fs-2xl);font-weight:900;color:var(--g-dark);">0</div>
+    <div data-i18n="more_stat_quiz_serie" data-i18n-fallback="Quiz-Tage in Folge 🎯" style="font-size:var(--fs-xs);color:var(--muted);font-weight:700;margin-top:2px;text-transform:uppercase;letter-spacing:.3px;">Quiz-Tage in Folge 🎯</div>
   </div>
 </div>
 
@@ -3988,13 +4011,6 @@ window._gsArtenFehlstart = function () {
   </button>
 </div>
 
-
-    </div>
-  </div>
-  <div style="background:var(--fill-brand);border-radius:var(--r-lg);padding:12px 15px;color:#fff;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-    <div id="more-level-name-alt" style="font-size:var(--fs-md);font-weight:800;">🌱 Naturentdecker</div>
-    <div style="font-size:var(--fs-sm);opacity:.75;" id="more-quiz-streak">0 Tage 🎯 Quiz</div>
-  </div>
 <div style="padding:0 16px 12px;">
   <div data-i18n="more_nav_header" data-i18n-fallback="🧭 Navigation" style="font-size:var(--fs-sm);font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:8px 0 6px;">🧭 Navigation</div>
   <div style="background:var(--card);border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--border);">
@@ -4006,8 +4022,7 @@ window._gsArtenFehlstart = function () {
   </div>
 </div>
 
-</div>
-<button onclick="toggleAdminMode()" id="admin-badge" style="display:none;padding:5px 12px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:var(--dur);"></button></div>
+<button onclick="toggleAdminMode()" id="admin-badge" style="display:none;margin:0 16px 12px;padding:5px 12px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:var(--dur);"></button>
   <!-- FEEDBACK -->
   <div class="fb-screen" id="feedback-section">
     <div class="sec" data-i18n="sec_feedback_ideen" data-i18n-fallback="💬 Feedback &amp; Ideen" style="padding-top:8px;">💬 Feedback &amp; Ideen</div>
@@ -4044,7 +4059,13 @@ window._gsArtenFehlstart = function () {
     <div id="feedback-list"></div>
     <!-- SUPPORT -->
     <div class="sec" data-i18n="sec_support_help" data-i18n-fallback="🆘 Support &amp; Hilfe">🆘 Support &amp; Hilfe</div>
-    <div class="sup-screen" id="support-content"></div>
+    <!-- Bildprüfung 22.12.2026: unter der Überschrift war nichts. Der Zeichner dieses Kastens wurde entfernt, der Kasten blieb.
+         Jetzt die drei Wege, die es gibt: Fragen (gsOpenFAQ), Vergiftung (gsNotfallOeffnen), Nachricht. -->
+    <div class="sup-screen" id="support-content" style="padding-top:4px;">
+      <button type="button" onclick="gsOpenFAQ()" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:12px 14px;margin-bottom:8px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);color:var(--text);font-size:var(--fs-md);font-weight:700;font-family:inherit;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box;"><span aria-hidden="true">❓</span><span style="flex:1;" data-i18n="support_btn_faq" data-i18n-fallback="Häufige Fragen">Häufige Fragen</span><span aria-hidden="true">›</span></button>
+      <button type="button" onclick="gsNotfallOeffnen()" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:12px 14px;margin-bottom:8px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);color:var(--text);font-size:var(--fs-md);font-weight:700;font-family:inherit;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box;"><span aria-hidden="true">🆘</span><span style="flex:1;" data-i18n="support_btn_notfall" data-i18n-fallback="Vergiftung? Hilfe holen">Vergiftung? Hilfe holen</span><span aria-hidden="true">›</span></button>
+      <a href="mailto:info@greenscan.ch" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:12px 14px;margin-bottom:8px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);color:var(--text);font-size:var(--fs-md);font-weight:700;font-family:inherit;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box;"><span aria-hidden="true">✉️</span><span style="flex:1;" data-i18n="support_btn_mail" data-i18n-fallback="Nachricht an GreenScan">Nachricht an GreenScan</span><span aria-hidden="true">›</span></a>
+    </div>
   </div>
 
 <div style="padding:0 16px 16px;">
@@ -4085,11 +4106,11 @@ window._gsArtenFehlstart = function () {
 <div id="garden-water-banner" style="display:none;"></div>
 
 <!-- ── HEADER: Back + Titel + Untertitel ── -->
-<div style="background:var(--hero-bg);padding:14px 16px 14px;color:#fff;flex-shrink:0;display:flex;align-items:center;gap:12px;">
-  <button onclick="gsGoBack()" aria-label="Zurück" style="width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:var(--fs-2xl);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;">&#8249;</button>
-  <div style="flex:1;min-width:0;">
-    <div data-i18n="garden_title" data-i18n-fallback="🌻 Mein Garten" style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:900;margin-bottom:2px;">🌻 Mein Garten</div>
-    <div data-i18n="garden_sub" data-i18n-fallback="Planen · Pflegen · Ernten" style="font-size:var(--fs-sm);opacity:.78;line-height:1.3;">Planen · Pflegen · Ernten</div>
+<div class="gs-kopf">
+  <button class="gs-kopf-zurueck" onclick="gsGoBack()" aria-label="Zurück">&#8249;</button>
+  <div class="gs-kopf-text">
+    <div data-i18n="garden_title" data-i18n-fallback="🌻 Mein Garten" class="gs-kopf-titel">🌻 Mein Garten</div>
+    <div data-i18n="garden_sub" data-i18n-fallback="Planen · Pflegen · Ernten" class="gs-kopf-unter">Planen · Pflegen · Ernten</div>
   </div>
 </div>
 
@@ -4373,18 +4394,18 @@ window._gsArtenFehlstart = function () {
 <div class="screen" id="screen-season">
 
 
-  <div style="background:var(--hero-bg);padding:10px 16px 12px;color:#fff;display:flex;align-items:center;gap:12px;"><button onclick="gsGoBack()" aria-label="Zurück" style="width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:var(--fs-2xl);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;">&#8249;</button><div style="flex:1;">
-    <div style="position:absolute;right:-10px;top:-10px;font-size:100px;opacity:.07;">📅</div></div>
-    <div style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;"><span data-i18n="season_title" data-i18n-fallback="📅 Saisonkalender">📅 Saisonkalender</span>
-<div id="season-calendar-content" style="overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;"></div>
-</div>
-    <div style="font-size:var(--fs-sm);opacity:.85;margin-top:2px;" data-i18n="season_subtitle" data-i18n-fallback="Schweiz · Was jetzt Saison hat">Schweiz · Was jetzt Saison hat</div>
+  <div class="gs-kopf">
+    <button class="gs-kopf-zurueck" onclick="gsGoBack()" aria-label="Zurück">&#8249;</button>
+    <div class="gs-kopf-text">
+      <div class="gs-kopf-titel" data-i18n="season_title" data-i18n-fallback="📅 Saisonkalender">📅 Saisonkalender</div>
+      <div class="gs-kopf-unter" data-i18n="season_subtitle" data-i18n-fallback="Schweiz · Was jetzt Saison hat">Schweiz · Was jetzt Saison hat</div>
+    </div>
     <!-- Monats-Schieberegler -->
-    <div style="display:flex;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none;" id="month-tabs">
+    <div class="gs-kopf-zeile gs-wisch" style="display:flex;gap:4px;margin-top:2px;" id="month-tabs">
     </div>
   </div>
   <!-- Filter Chips -->
-  <div style="display:flex;gap:6px;overflow-x:auto;padding:10px 16px 4px;scrollbar-width:none;">
+  <div class="gs-wisch" style="display:flex;gap:6px;padding:10px 16px 4px;">
     <button class="chip active" onclick="filterSeason('all',this)" id="sf-all" data-i18n="season_filter_all" data-i18n-fallback="Alle">Alle</button>
     <button class="chip" onclick="filterSeason('gemuese',this)" data-i18n="season_filter_vegetables" data-i18n-fallback="🥦 Gemüse">🥦 Gemüse</button>
     <button class="chip" onclick="filterSeason('frucht',this)" data-i18n="season_filter_fruit" data-i18n-fallback="🍓 Obst">🍓 Obst</button>
@@ -4412,10 +4433,12 @@ window._gsArtenFehlstart = function () {
 
 
   <!-- Header -->
-  <div style="background:var(--hero-bg);padding:14px 16px 10px;color:#fff;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;"><button onclick="gsGoBack()" aria-label="Zurück" style="width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:var(--fs-2xl);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;">&#8249;</button><div style="flex:1;">
-    <div style="position:absolute;right:-5px;top:-8px;font-size:90px;opacity:.07;">🌿</div></div>
-    <div style="display:flex;align-items:center;gap:8px;font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;"><img src="icons/icon.svg?v=2" alt="" width="24" height="24" style="border-radius:var(--r-sm);flex-shrink:0;"><span data-i18n="social_title" data-i18n-fallback="GreenScan Community">GreenScan Community</span></div>
-    <div data-i18n="social_sub" data-i18n-fallback="Teile · Lerne · Hilf anderen" style="font-size:var(--fs-sm);opacity:.8;margin-top:2px;">Teile · Lerne · Hilf anderen</div>
+  <div class="gs-kopf">
+    <button class="gs-kopf-zurueck" onclick="gsGoBack()" aria-label="Zurück">&#8249;</button>
+    <div class="gs-kopf-text">
+      <div class="gs-kopf-titel" style="display:flex;align-items:center;gap:8px;"><img src="icons/icon.svg?v=2" alt="" width="24" height="24" style="border-radius:var(--r-sm);flex-shrink:0;"><span data-i18n="social_title" data-i18n-fallback="GreenScan Community">GreenScan Community</span></div>
+      <div class="gs-kopf-unter" data-i18n="social_sub" data-i18n-fallback="Teile · Lerne · Hilf anderen">Teile · Lerne · Hilf anderen</div>
+    </div>
   </div>
   <!-- v28.02: Following-zentrische Community (kein Mitglieder-Massentab mehr) -->
   <div style="display:flex;gap:8px;margin:8px 16px 0;">
@@ -4423,7 +4446,7 @@ window._gsArtenFehlstart = function () {
     <button onclick="if(typeof gsOpenCommunity==='function')gsOpenCommunity('search')" style="flex:1;padding:10px;background:var(--card);color:var(--g-dark);border:1.5px solid var(--g-light);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">🔍 Person suchen</button>
   </div>
   <!-- Tabs -->
-  <div class="social-tabs" id="social-tabs">
+  <div class="social-tabs gs-wisch" id="social-tabs">
     <button class="social-tab active" onclick="filterSocial('all',this)" data-i18n="social_tab_all" data-i18n-fallback="🌿 Alle">🌿 Alle</button>
     <button class="social-tab" onclick="filterSocial('help',this)" data-i18n="social_tab_help" data-i18n-fallback="🆘 Hilfe gesucht">🆘 Hilfe gesucht</button>
     <button class="social-tab" onclick="filterSocial('showcase',this)" data-i18n="social_tab_showcase" data-i18n-fallback="⭐ Showcase">⭐ Showcase</button>
@@ -4595,14 +4618,16 @@ window._gsArtenFehlstart = function () {
 <div class="screen" id="screen-market">
 
 <!-- ── HEADER ─────────────────────────────────── -->
-<div style="background:var(--hero-bg);padding:14px 16px 12px;color:#fff;flex-shrink:0;display:flex;align-items:center;gap:12px;">
-  <button onclick="gsGoBack()" aria-label="Zurück" style="width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:var(--fs-2xl);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;">&#8249;</button>
-  <div style="flex:1;min-width:0;">
-    <div data-i18n="market_title" data-i18n-fallback="🛒 Marktplatz" style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:900;margin-bottom:2px;">🛒 Marktplatz</div>
-    <div style="font-size:var(--fs-sm);opacity:.78;line-height:1.3;"><span id="market-stat-count">0</span> Angebote · Schweizweit</div>
+<div class="gs-kopf">
+  <button class="gs-kopf-zurueck" onclick="gsGoBack()" aria-label="Zurück">&#8249;</button>
+  <div class="gs-kopf-text" style="flex-basis:130px;">
+    <div data-i18n="market_title" data-i18n-fallback="🛒 Marktplatz" class="gs-kopf-titel">🛒 Marktplatz</div>
+    <div class="gs-kopf-unter"><span id="market-stat-count">0</span> Angebote · Schweizweit</div>
   </div>
+  <div class="gs-kopf-aktionen">
   <button id="mkt-inbox-btn" onclick="gsOpenConversations()" aria-label="Nachrichten" title="Meine Marktplatz-Nachrichten" style="position:relative;width:38px;height:38px;flex-shrink:0;background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-lg);cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">📨<span id="mkt-inbox-badge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;background:#e53935;color:#fff;border-radius:var(--r-sm);font-size:var(--fs-xs);font-weight:800;align-items:center;justify-content:center;padding:0 4px;line-height:1;">0</span></button>
   <button onclick="openNewListing()" aria-label="Inserat erstellen" data-i18n="btn_market_new" data-i18n-fallback="+ Angebot" style="padding:8px 14px;background:var(--card);color:var(--g-dark);border:none;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">+ Angebot</button>
+  </div>
 </div>
 
 <!-- ── SUCHE ──────────────────────────────────── -->
@@ -4617,7 +4642,7 @@ window._gsArtenFehlstart = function () {
 
 <!-- ── HAUPTKATEGORIEN ────────────────────────── -->
 <div style="background:var(--g-bg);padding:8px 16px 4px;flex-shrink:0;">
-  <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;" id="market-cats-row">
+  <div class="gs-wisch" style="display:flex;gap:6px;padding-bottom:3px;" id="market-cats-row">
     <button class="mk-cat active" data-cat="all" onclick="gsMarketFilterCat('all')" data-i18n="mk_cat_all" data-i18n-fallback="🌿 Alle">🌿 Alle</button>
     <button class="mk-cat" data-cat="produkte" onclick="gsMarketFilterCat('produkte')" data-i18n="mk_cat_produkte" data-i18n-fallback="🍅 Naturprodukte">🍅 Naturprodukte</button>
     <button class="mk-cat" data-cat="samen" onclick="gsMarketFilterCat('samen')" data-i18n="mk_cat_samen" data-i18n-fallback="🌰 Samen & Setzlinge">🌰 Samen & Setzlinge</button>
@@ -5359,13 +5384,15 @@ window._gsArtenFehlstart = function () {
 <div class="screen" id="screen-recipes">
 
 
-  <div style="background:var(--hero-bg);padding:10px 16px 12px;color:#fff;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;"><button onclick="gsGoBack()" aria-label="Zurück" style="width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:var(--fs-2xl);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;">&#8249;</button><div style="flex:1;">
-    <div style="position:absolute;right:-5px;top:-8px;font-size:90px;opacity:.08;">🍲</div></div>
-    <div data-i18n="recipes_title" data-i18n-fallback="🍲 Rezepte & Fermentierungen" style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;">🍲 Rezepte & Fermentierungen</div>
-    <div data-i18n="recipes_sub" data-i18n-fallback="Kochen · Einlegen · Fermentieren · Konservieren" style="font-size:var(--fs-sm);opacity:.8;margin-top:2px;">Kochen · Einlegen · Fermentieren · Konservieren</div>
+  <div class="gs-kopf">
+    <button class="gs-kopf-zurueck" onclick="gsGoBack()" aria-label="Zurück">&#8249;</button>
+    <div class="gs-kopf-text">
+      <div class="gs-kopf-titel" data-i18n="recipes_title" data-i18n-fallback="🍲 Rezepte & Fermentierungen">🍲 Rezepte & Fermentierungen</div>
+      <div class="gs-kopf-unter" data-i18n="recipes_sub" data-i18n-fallback="Kochen · Einlegen · Fermentieren · Konservieren">Kochen · Einlegen · Fermentieren · Konservieren</div>
+    </div>
   </div>
   <!-- Filter -->
-  <div class="recipe-cats">
+  <div class="recipe-cats gs-wisch">
     <button class="recipe-cat active" onclick="filterRecipes('all',this)">🌿 Alle</button>
     <button class="recipe-cat" onclick="filterRecipes('kochen',this)">🍳 Kochen</button>
     <button class="recipe-cat" onclick="filterRecipes('tee',this)">🍵 Tee</button>
@@ -5404,13 +5431,15 @@ window._gsArtenFehlstart = function () {
 <div class="screen" id="screen-remedies">
 
 
-  <div style="background:var(--hero-bg);padding:10px 16px 12px;color:#fff;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;"><button onclick="gsGoBack()" aria-label="Zurück" style="width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:var(--fs-2xl);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;">&#8249;</button><div style="flex:1;">
-    <div style="position:absolute;right:-5px;top:-8px;font-size:90px;opacity:.08;">🌿</div></div>
-    <div data-i18n="remedies_title" data-i18n-fallback="🌿 Heilmittel & Kräuter" style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;">🌿 Heilmittel & Kräuter</div>
-    <div data-i18n="remedies_sub" data-i18n-fallback="Heilpflanzen · Tinkturen · Salben · Tees" style="font-size:var(--fs-sm);opacity:.8;margin-top:2px;">Heilpflanzen · Tinkturen · Salben · Tees</div>
+  <div class="gs-kopf">
+    <button class="gs-kopf-zurueck" onclick="gsGoBack()" aria-label="Zurück">&#8249;</button>
+    <div class="gs-kopf-text">
+      <div class="gs-kopf-titel" data-i18n="remedies_title" data-i18n-fallback="🌿 Heilmittel & Kräuter">🌿 Heilmittel & Kräuter</div>
+      <div class="gs-kopf-unter" data-i18n="remedies_sub" data-i18n-fallback="Heilpflanzen · Tinkturen · Salben · Tees">Heilpflanzen · Tinkturen · Salben · Tees</div>
+    </div>
   </div>
   <!-- Filter -->
-  <div class="recipe-cats">
+  <div class="recipe-cats gs-wisch">
     <button class="recipe-cat active" onclick="filterRemedies('all',this)">🌿 Alle</button>
     <button class="recipe-cat" onclick="filterRemedies('tee',this)">🍵 Kräutertees</button>
     <button class="recipe-cat" onclick="filterRemedies('tinktur',this)">💧 Tinkturen</button>
@@ -6626,7 +6655,7 @@ html, body{ scroll-behavior: smooth; }
   </div>
 
   <!-- Navigation mit Scroll-Hint -->
-  <div class="recipe-cats" id="wissen-nav" style="padding:6px 12px 10px;background:rgba(255,255,255,.55);backdrop-filter:blur(var(--blur-md));border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;">
+  <div class="recipe-cats gs-wisch" id="wissen-nav" style="padding:6px 12px 10px;background:rgba(255,255,255,.55);backdrop-filter:blur(var(--blur-md));border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;">
     <button class="recipe-cat active" onclick="showWissen('trachten',this)">🔄 Trachten</button>
     <button class="recipe-cat" onclick="showWissen('bodentypen',this)">🌍 Bodentypen</button>
     <button class="recipe-cat" onclick="showWissen('boden',this)">🪨 Boden</button>
@@ -7537,27 +7566,29 @@ html, body{ scroll-behavior: smooth; }
 
 <!-- ═══ KARTE (Swisstopo / geo.admin.ch Style) ══════════════ -->
 <div class="screen" id="screen-map">
-<div style="background:var(--hero-bg);padding:10px 16px 12px;color:#fff;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;">
-  <button onclick="gsGoBack()" aria-label="Zurück" style="width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:var(--fs-2xl);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;">&#8249;</button>
-  <div style="flex:1;min-width:0;">
-    <div style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;" data-i18n="map_title" data-i18n-fallback="🗺️ Schweizer Karte">🗺️ Schweizer Karte</div>
-    <div style="font-size:var(--fs-sm);opacity:.78;" data-i18n="map_subtitle" data-i18n-fallback="Swisstopo · Pflanzenfunde · Wanderwege">Swisstopo · Pflanzenfunde · Wanderwege</div>
+<div class="gs-kopf" style="position:sticky;top:0;z-index:50;">
+  <button class="gs-kopf-zurueck" onclick="gsGoBack()" aria-label="Zurück">&#8249;</button>
+  <div class="gs-kopf-text">
+    <div class="gs-kopf-titel" data-i18n="map_title" data-i18n-fallback="🗺️ Schweizer Karte">🗺️ Schweizer Karte</div>
+    <div class="gs-kopf-unter" data-i18n="map_subtitle" data-i18n-fallback="Swisstopo · Pflanzenfunde · Wanderwege">Swisstopo · Pflanzenfunde · Wanderwege</div>
   </div>
+  <div class="gs-kopf-aktionen">
   <button onclick="gsOpenMyFinds()" aria-label="Meine Funde" title="Meine gespeicherten Funde" style="padding:6px 10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:var(--r-sm);color:#fff;font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">📋</button>
   <button onclick="gsRefreshMarkers(this)" aria-label="Funde aktualisieren" title="Fundorte neu laden (Cloud-Sync)" style="padding:6px 10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:var(--r-sm);color:#fff;font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">🔄</button>
   <button onclick="gsMapGPS()" style="padding:6px 11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:var(--r-sm);color:#fff;font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">📍 GPS</button>
   <button onclick="gsMapClearAll()" aria-label="Löschen" style="padding:6px 10px;background:rgba(255,100,100,.25);border:1px solid rgba(255,100,100,.4);border-radius:var(--r-sm);color:#fff;font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">🗑️</button>
+  </div>
 </div>
   <!-- Layer-Auswahl -->
-  <div style="background:#243824;display:flex;gap:5px;padding:6px 10px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;">
+  <div style="background:#243824;flex-shrink:0;"><div class="gs-wisch" style="display:flex;gap:5px;padding:6px 10px;">
     <button class="gs-map-lb active" id="gsmb-sw" onclick="gsSetLayer('swisstopo',this)" data-i18n="map_layer_swisstopo" data-i18n-fallback="🇨🇭 Swisstopo">🇨🇭 Swisstopo</button>
     <button class="gs-map-lb" id="gsmb-ww" onclick="gsSetLayer('wanderwege',this)" data-i18n="map_layer_wanderwege" data-i18n-fallback="🥾 Wanderwege">🥾 Wanderwege</button>
     <button class="gs-map-lb" id="gsmb-topo" onclick="gsSetLayer('topo',this)" data-i18n="map_layer_topo" data-i18n-fallback="⛰️ Topo">⛰️ Topo</button>
     <button class="gs-map-lb" id="gsmb-osm" onclick="gsSetLayer('osm',this)" data-i18n="map_layer_standard" data-i18n-fallback="🗺️ Standard">🗺️ Standard</button>
     <button class="gs-map-lb" id="gsmb-sat" onclick="gsSetLayer('sat',this)" data-i18n="map_layer_satellite" data-i18n-fallback="🛰️ Satellit">🛰️ Satellit</button>
-  </div>
+  </div></div>
   <!-- v23.56: Outdoor-Toolbar (Tracking + Kategorie-Filter) -->
-  <div style="background:#1a3d1a;display:flex;gap:5px;padding:5px 10px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;align-items:center;">
+  <div style="background:#1a3d1a;flex-shrink:0;"><div class="gs-wisch" style="display:flex;gap:5px;padding:5px 10px;align-items:center;">
     <button id="gs-track-btn" onclick="gsTrackToggle()" style="padding:5px 10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:var(--r-sm);color:#fff;font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;">▶️ Track</button>
     <button onclick="gsTrackOpenList()" style="padding:5px 10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:var(--r-sm);color:#fff;font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;" title="Meine Tracks anschauen">📚</button>
     <button id="gs-map-heat-btn" onclick="gsTrackToggleHeatmap()" style="padding:5px 10px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:var(--r-sm);color:#fff;font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;" title="Heatmap aller Tracks">🔥</button>
@@ -7568,7 +7599,7 @@ html, body{ scroll-behavior: smooth; }
     <button onclick="gsFilterMarkers('beere',this)" class="gs-cat-chip" style="padding:6px 9px;background:rgba(211,47,47,.4);border:1px solid rgba(211,47,47,.6);border-radius:var(--r-sm);color:#fff;font-size:var(--fs-xs);font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;" data-i18n="map_filter_berries" data-i18n-fallback="🫐 Beeren">🫐 Beeren</button>
     <button onclick="gsFilterMarkers('heil',this)" class="gs-cat-chip" style="padding:6px 9px;background:rgba(142,36,170,.4);border:1px solid rgba(142,36,170,.6);border-radius:var(--r-sm);color:#fff;font-size:var(--fs-xs);font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;" data-i18n="map_filter_medicinal" data-i18n-fallback="🌿 Heil">🌿 Heil</button>
     <button onclick="gsFilterMarkers('poi',this)" class="gs-cat-chip" style="padding:6px 9px;background:rgba(25,118,210,.4);border:1px solid rgba(25,118,210,.6);border-radius:var(--r-sm);color:#fff;font-size:var(--fs-xs);font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;" data-i18n="map_filter_poi" data-i18n-fallback="📍 POI">📍 POI</button>
-  </div>
+  </div></div>
   <!-- Karte -->
   <div id="gs-map" style="flex:1;position:relative;overflow:hidden;">
     <div id="gs-map-div" style="width:100%;height:100%;"></div>
@@ -15405,7 +15436,7 @@ function gsRenderStreakEverywhere() {
     var stats = (typeof dqGetStats === 'function') ? dqGetStats() : {};
     var serie = (typeof dqSerie === 'function') ? dqSerie(stats) : (stats.streak || 0);
     var mqs = document.getElementById('more-quiz-streak');
-    if (mqs) mqs.textContent = serie + ' Tage 🎯 Quiz';
+    if (mqs) mqs.textContent = String(serie);
     var qs = document.getElementById('quiz-streak');
     if (qs) qs.textContent = serie > 0 ? ('🔥 ' + serie) : '';
   } catch(e) {}
@@ -21944,11 +21975,8 @@ function gsUpdateMoreStats() {
     var b = JSON.parse(localStorage.getItem('gs_confirmed_species')||'[]');
     if (Array.isArray(b)) confirmed = b.length;
   } catch(e){}
-  var favCount = 0;
-  try {
-    var f = JSON.parse(localStorage.getItem('ps_favs')||'[]');
-    if (Array.isArray(f)) favCount = f.length;
-  } catch(e){}
+  // Bildprüfung 22.12.2026 (5): „Favoriten 0" neben einem Rezept- und einem Heilmittel-Favoriten — gezählt wurden nur Arten.
+  var favCount = (_gsListeLesen('ps_favs', true) || []).length + (_gsListeLesen('gs_recipe_favs', true) || []).length;
   var xpRaw = typeof gsGetXP === 'function' ? gsGetXP() : 0;
   var xp = Number.isFinite(xpRaw) ? xpRaw : 0;
   var stats = typeof dqGetStats === 'function' ? dqGetStats() : {};
@@ -21959,7 +21987,6 @@ function gsUpdateMoreStats() {
   // v23.56: Streak NICHT mehr hier rendern — gsRenderStreakEverywhere() ist SSoT
   var els = {
     'more-scan-count': scansTotal,
-    'more-total-scans': scansTotal,
     'more-fav-count':  favCount,
     'more-xp-count':   xp,
     // v31.54: 'more-stat-total' entfernt — Element gibt es nicht. Die
@@ -27578,10 +27605,15 @@ function renderMarket() {
     return 0;
   });
 
+  // Bildprüfung 22.12.2026 (5): ein archiviertes Inserat stand zwischen den Angeboten und zählte als Angebot mit. Eigene
+  // archivierte bleiben erreichbar, eingeklappt am Ende (_marktArchiv).
+  var _marktArchiv = filtered.filter(function(l){ return l.status === 'archived'; });
+  filtered = filtered.filter(function(l){ return l.status !== 'archived'; });
+  var _angebote = listings.filter(function(l){ return ['deleted', 'archived', 'sold', 'reported'].indexOf(l.status) < 0; }).length;
   // Counts
-  if (countEl) countEl.textContent = listings.filter(function(l){return l.status!=='deleted';}).length;
+  if (countEl) countEl.textContent = _angebote;
   if (statusEl) {
-    if (filtered.length === listings.length && !search && cat === 'all' && region === 'all') {
+    if (filtered.length === _angebote && !search && cat === 'all' && region === 'all') {
       statusEl.textContent = '';
     } else {
       statusEl.textContent = filtered.length + ' ' + _t('market_hits','Treffer') + (cat !== 'all' ? ' · ' + _catLabel(cat) : '') + (search ? ' · "' + search + '"' : '');
@@ -27589,7 +27621,7 @@ function renderMarket() {
   }
 
   // Rendern
-  if (!filtered.length) {
+  if (!filtered.length && !_marktArchiv.length) {
     if (!listings.length) {
       listEl.innerHTML = '<div style="text-align:center;padding:40px 20px;color:var(--muted);">' +
         '<div style="font-size:48px;opacity:.25;margin-bottom:10px;">🛒</div>' +
@@ -27606,8 +27638,9 @@ function renderMarket() {
     return;
   }
 
-  var html = '';
-  filtered.forEach(function(l) {
+  var html = filtered.length ? '' : '<div style="text-align:center;padding:24px 20px;color:var(--muted);font-size:var(--fs-md);">' + _t('market_no_results','Keine Treffer mit diesen Filtern') + '</div>';
+  filtered.concat(_marktArchiv).forEach(function(l, _nr) {
+    if (_nr === filtered.length) html += '<details style="margin-top:10px;"><summary style="cursor:pointer;padding:12px 4px;font-size:var(--fs-sm);font-weight:700;color:var(--text2);">📦 ' + _esc(_gsSatz('Deine archivierten Inserate ({1})', _marktArchiv.length)) + '</summary>';
     var avg = avgRating(l.id);
     var ratingCount = (ratings[l.id] || []).length;
     var priceBadge = _priceLabel(l);
@@ -27649,6 +27682,7 @@ function renderMarket() {
       '</div>' +
     '</div>';
   });
+  if (_marktArchiv.length) html += '</details>';
   listEl.innerHTML = html;
 }
 
@@ -29153,6 +29187,7 @@ function switchTab(t, btn) {
     if (typeof gsInitPullToRefresh === 'function') gsInitPullToRefresh('screen-social', function(){ showProfileToast('🔄 Aktualisiert','info'); setTimeout(initSocialFeed,300); });
   }
   if (t === 'market') { initMarket(); }
+  setTimeout(gsWischRaender, 60);
   if (t === 'more') { if (typeof gsMoreFeedbackFirst === 'function') gsMoreFeedbackFirst(); }
   if (t === 'recipes') {
     // v24.32: Cloud-Pull vor Render — neue Buch-Inhalte sichtbar machen
@@ -46523,6 +46558,19 @@ const SEASON_DATA = [
   {name:'Champignon',   emoji:'🍄',cat:'pilz',    wild:[0,0,0,0,1,1,1,1,1,0,0,0], tip:'Auf Wiesen und Weiden. Lamellen: jung rosa, dann dunkelbraun.'},
 ];
 
+// Zeigt an, dass eine Leiste weitergeht (Bildprüfung 22.12.2026, Punkt 4): data-mehr = rechts · links · beide · '' (passt).
+function gsWischRand(el) {
+  if (!el) return;
+  var r = el.scrollWidth - el.clientWidth, x = el.scrollLeft;
+  el.setAttribute('data-mehr', r <= 4 ? '' : x <= 4 ? 'rechts' : x >= r - 4 ? 'links' : 'beide');
+}
+function gsWischRaender() { document.querySelectorAll('.screen.active .gs-wisch').forEach(gsWischRand); }
+try {
+  document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('gs-wisch')) gsWischRand(t); }, { capture: true, passive: true });
+  window.addEventListener('resize', gsWischRaender);
+  window.addEventListener('load', gsWischRaender);
+} catch (_) {}
+
 let currentSeasonMonth = new Date().getMonth(); // 0-11
 let currentSeasonFilter = 'all';
 
@@ -46535,6 +46583,8 @@ function initSeasonCalendar() {
     (i === currentSeasonMonth ? '#fff' : 'rgba(255,255,255,.2)') + ';color:' +
     (i === currentSeasonMonth ? '#1a3d1a' : '#fff') + ';" id="sm-' + i + '">' + m + '</button>'
   ).join('');
+  // Der laufende Monat steht im Bild (im Dezember stand die Leiste auf „Jan Feb …", und nichts sagte, wo man ist).
+  setTimeout(function () { var b = document.getElementById('sm-' + currentSeasonMonth); if (b && b.offsetParent) { tabsEl.scrollLeft = b.offsetLeft - tabsEl.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2; } gsWischRand(tabsEl); }, 80);
   renderSeasonList();
   gsRenderSeasonRegionPanel();
   // v29.59: Mischkultur-Daten laden, dann mit Companion-Hinweisen neu rendern
@@ -58264,7 +58314,8 @@ function gsOpenRandomRecipe(fromRemedies) {
 function gsRenderRecipesStatsBar(filtered, isRemedy) {
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
   var total = isRemedy ? remediesData.length : recipesData.length;
-  var favCount = _recipeFavs.length;
+  // Rezepte und Heilmittel teilen EINE Liste: jede Seite zählt nur, was sie auch zeigt (vorher stand derselbe Favorit auf beiden)
+  var favCount = (isRemedy ? remediesData : recipesData).filter(function(x){ return x && isRecipeFav(x.id); }).length;
   var favOnly = isRemedy ? _gsRemedyFavsOnly : _gsRecipeFavsOnly;
   var toggleFn = isRemedy ? 'gsToggleRemedyFavs()' : 'gsToggleRecipeFavs()';
   var randFn = isRemedy ? 'gsOpenRandomRecipe(true)' : 'gsOpenRandomRecipe(false)';
@@ -89362,9 +89413,11 @@ window.gsBuildSmartReminder = function(){
 
 // v24.39: ═══ GARTEN-STATISTIK-DASHBOARD ════════════════════════════════
 window.gsBuildGardenStats = function(){
-  var plants = (typeof myPlants !== 'undefined' && Array.isArray(myPlants)) ? myPlants : [];
+  // Bildprüfung 22.12.2026 (5): „5 Pflanzen" neben 28 unter „Meine Pflanzen" — gezählt wurde nur die Wohnung. Beide Listen.
+  var plants = (typeof myPlants !== 'undefined' && Array.isArray(myPlants)) ? myPlants.slice() : [];
+  if (typeof plantings !== 'undefined' && Array.isArray(plantings)) plants = plants.concat(plantings);
   if (!plants.length) return null;
-  var total = plants.length;
+  var total = gsPflanzenZahl();
   var byCat = {};
   var totalDiary = 0;
   var actionCounts = {};
@@ -89376,8 +89429,8 @@ window.gsBuildGardenStats = function(){
     byCat[cat] = (byCat[cat] || 0) + 1;
     // v24.41 BUGFIX: Echtes Feld ist p.added (ISO-string), nicht p.addedTs
     var addedTs = 0;
-    if (p.added) {
-      try { addedTs = new Date(p.added).getTime(); } catch(e){}
+    if (p.added || p.date) {
+      try { addedTs = new Date(p.added || p.date).getTime(); } catch(e){}
     }
     if (addedTs && addedTs < oldestTs) oldestTs = addedTs;
     if (addedTs && addedTs > newestTs) newestTs = addedTs;
