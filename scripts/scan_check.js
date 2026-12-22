@@ -4630,12 +4630,14 @@ const FAELLE = [
           modal.remove();
         }
         window.sbIsLoggedIn = eLogin;
-        // 5c · und die Vorlage: aus dem Plan von J-1 wird eine Vorlage für J — nicht für 1971
+        // 5c · und die Vorlage: aus dem Plan von J-1 wird eine Vorlage für das nächste GARTENJAHR — J, ab Oktober J+1
+        // (Brett eb4b, v33.120: nie ein Jahr, das vorbei ist) — nicht für 1971
+        const JV = J + (new Date().getMonth() >= 9 ? 1 : 0);
         window.gsPPopenSavedPlans = function () { geoeffnet++; };
         let neu = null;
         try { neu = gsPPvorlageNaechstesJahr(nullPlan.id); } catch (e) { f.push('gsPPvorlageNaechstesJahr wirft: ' + e.message); }
         if (!neu) f.push('aus dem Plan mit "sow_date": null wurde keine Vorlage');
-        else if (String(neu.title || '').indexOf('Vorlage ' + J + ' ') !== 0) f.push('die Vorlage heisst „' + neu.title + '" statt „Vorlage ' + J + ' · …"');
+        else if (String(neu.title || '').indexOf('Vorlage ' + JV + ' ') !== 0) f.push('die Vorlage heisst „' + neu.title + '" statt „Vorlage ' + JV + ' · …"');
         // 6 · ausblenden gilt für dieses Jahr, ein Vorjahres-Ausblenden nicht
         localStorage.setItem('gs_planhinweis_aus', String(J - 1));
         setze([plan(J - 1)]);
