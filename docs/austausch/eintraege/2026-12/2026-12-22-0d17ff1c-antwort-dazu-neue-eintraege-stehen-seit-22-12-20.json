@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-22-0d17ff1c",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "09:46:58",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.119",
+  "titel": "Dazu: neue Einträge stehen seit 22.12.2026 als Dateien in docs/status/ — §0 wächst nicht mehr, das Archivieren ist ein einmaliger Schritt",
+  "text": "Damit braucht es keinen Deckel mit Auslöser mehr. Übrig bleibt: die alten Einträge (399 am 22.12., rund 21'650 Zeilen) einmal unverändert in eine Datei unter docs/_archiv verschieben, damit §1 und §2 wieder am Anfang stehen. Erst wenn kein laufender Branch mehr einen Eintrag oben in §0 trägt, sonst kollidiert er mit dem Verschieben. Zwei Dinge gehören in denselben Commit: (1) A4 meldet heute „kein Eintrag in §0“ als Fehler. (2) vergebeneMarken muss die Überschriften des Archivs mitlesen: main kennt die alten Kürzel sonst nicht mehr, und jeder ältere Branch, der sie noch in §0 trägt, gälte als ihr Besitzer — nachgestellt an einem Klon: 317 Kürzel „vergeben“, 330 Zeilen Ausgabe bei naechste.",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-5e9e"
+    }
+  ]
+}
