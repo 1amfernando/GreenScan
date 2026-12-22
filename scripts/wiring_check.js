@@ -1056,6 +1056,52 @@ const IGNORIEREN = new Set([
         });
       } finally { await s.__zu(); }
     });
+    // L11 · K2: die App ist schon offen, der Worker navigiert im selben Dokument auf „/#heute" (kein Neuladen).
+    // Gemessen vor der Reparatur: nichts ging auf, der Anker blieb stehen, und der popstate-Zuhoerer nahm die
+    // Navigation als Zurueck-Druck (der Tab sprang von „Meine Pflanzen" auf die Startseite).
+    await fall('L11 · App offen, die Adresse bekommt #heute: „Heute" geht auf — und nur bei diesem Anker', async () => {
+      const s = await bereit();
+      try {
+        await s.evaluate(() => { window.__selbesDokument = 1; switchTab('favs'); });
+        try { await s.waitForFunction(() => { const a = document.querySelectorAll('.screen.active'); return a.length === 1 && a[0].id === 'screen-favs' && !!(history.state && history.state.gsBack); }, null, { timeout: 5000 }); }
+        catch (e) { return 'Fall nicht hergestellt: „Meine Pflanzen" ist nicht aktiv oder der Verlaufs-Eintrag steht nicht'; }
+        await s.evaluate(() => { location.hash = '#heute'; });
+        try { await s.waitForSelector(OFFEN, { timeout: 3000 }); } catch (e) { const l = await lage(s); return '„Heute" ging in 3 s nicht auf (aktiv ' + l.aktiv.join(',') + ', Rahmen offen ' + l.offen + ', Adresse ' + JSON.stringify(l.search + l.hash) + ')'; }
+        await s.waitForFunction(() => location.hash === '', null, { timeout: 2000 }).catch(() => {});
+        const l = await lage(s);
+        if (!(await s.evaluate(() => window.__selbesDokument === 1))) return 'Fall nicht hergestellt: die Seite hat neu geladen (gemeint ist die Navigation im selben Dokument)';
+        if (l.hash !== '' || l.search !== '') return 'die Adresse ist nicht aufgeraeumt: ' + JSON.stringify(l.search + l.hash) + ' — ein Neuladen oeffnete das Fenster erneut';
+        if (l.aktiv.length !== 1 || l.aktiv[0] !== 'screen-favs') return 'die Navigation auf #heute wurde als Zurueck-Druck genommen: aktiv ist ' + JSON.stringify(l.aktiv) + ', erwartet screen-favs';
+        if (!(await heuteObenauf(s))) return '„Heute" ist offen, aber an seiner Stelle liegt etwas anderes obenauf';
+        // Gegenrichtung: jeder andere Anker oeffnet „Heute" nicht und bleibt in der Adresse stehen
+        await s.evaluate(() => { closeModal('gs-nl-modal'); });
+        for (const anker of ['#geraet-pruef', '#post-pruef', '#heute2', '#Heute']) {
+          await s.evaluate((a) => { location.hash = a; }, anker);
+          await s.waitForTimeout(350);
+          const g = await lage(s);
+          if (g.heute) return anker + ' hat „Heute" geoeffnet — der Zuhoerer gilt nur fuer #heute';
+          if (g.hash !== anker) return anker + ' steht nicht mehr in der Adresse (' + JSON.stringify(g.hash) + ') — fremde Anker bleiben unberuehrt';
+        }
+        // Besetzt: ein fremdes Fenster im Rahmen bleibt stehen (wie L7), die Navigation schliesst es nicht
+        const b = await s.evaluate(async () => {
+          const echt = window.gsToast, toasts = [];
+          window.gsToast = function (t) { toasts.push(String(t)); };
+          try {
+            history.replaceState(history.state, '', location.pathname);
+            _gsNlOpen('<div id="pruef-fremd">x</div>');
+            await new Promise(r => setTimeout(r, 300));   // _gsHistSyncBald (120 ms) hat den Verlaufs-Eintrag gesetzt
+            location.hash = '#heute';
+            for (let i = 0; i < 30 && location.hash !== ''; i++) await new Promise(r => setTimeout(r, 100));
+            if (location.hash !== '') return 'besetzt: der Anker steht nach 3 s noch in der Adresse';
+            if (!document.querySelector('#gs-nl-modal.open #pruef-fremd')) return 'besetzt: das fremde Fenster im Rahmen ist weg (geschlossen oder durch „Heute" ersetzt: ' + !!document.getElementById('gs-heute') + ')';
+            const meine = toasts.filter(t => t.indexOf('Deine Aufgaben stehen unter') === 0);
+            if (meine.length !== 1) return 'besetzt: erwartet genau ein Satz „Deine Aufgaben stehen unter …", gemessen ' + meine.length;
+            return null;
+          } finally { window.gsToast = echt; try { closeModal('gs-nl-modal'); } catch (e) {} }
+        });
+        return b;
+      } finally { await s.__zu(); }
+    });
     console.log('  ---');
     console.log('  Erinnerung → Heute: ' + erinnerungN + ' Fälle · davon rot: ' + erinnerungRot);
   }

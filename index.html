@@ -29199,6 +29199,11 @@ function _gsHistSyncBald() {
 window._gsHistSyncBald = _gsHistSyncBald;
 
 window.addEventListener('popstate', function () {
+  // K2: eine Navigation AUF „#heute" (der Worker beim Klick auf eine Aufgaben-Erinnerung, client.navigate im selben
+  // Dokument) meldet der Browser auch als popstate — noch VOR hashchange (gemessen in Chromium, 22.12.2026). Das ist
+  // kein Zurueck-Druck: ohne diese Zeile ging der Tab einen Schritt zurueck bzw. ein offenes Fenster zu, bevor „Heute"
+  // kam. Die Adresse traegt den Anker nur bis zum Zuhoerer (_gsAnkerHeuteGeaendert raeumt ihn auf).
+  if (_gsAnkerHeute(location.hash)) return;
   if (_gsHistIntern) { _gsHistIntern = false; return; }   // unsere eigene Ruecknahme
   _gsHistArmed = false;
   try { gsZurueck(); } catch (_) {}
@@ -90500,6 +90505,20 @@ window.gsAnkerAnspringen = async function(hash){
   }
   return false;
 };
+
+// K2 (Gegenpruefung zu #383): ist die App schon offen, fuehrt der Worker den Klick auf eine Aufgaben-Erinnerung im
+// SELBEN Dokument auf „/#heute" (client.navigate, kein Neuladen) — gsHandleShortcutUrl liest den Anker aber nur beim
+// Laden, es passierte nichts. EIN Zuhoerer fuer genau diesen Anker: derselbe Eingang wie beim Laden
+// (gsAnkerAnspringen), und die Adresse verliert den Anker (ein Neuladen oeffnete das Fenster sonst erneut). Jeder
+// andere Anker (#geraet-…, #post-…, #comment-…) bleibt, wie er ist: dafuer gibt es hier weiter keinen Zuhoerer.
+function _gsAnkerHeuteGeaendert() {
+  try {
+    if (!_gsAnkerHeute(location.hash)) return;
+    try { history.replaceState(history.state, document.title, location.pathname + location.search); } catch (_) {}
+    if (typeof gsAnkerAnspringen === 'function') gsAnkerAnspringen('#heute');
+  } catch (_) {}
+}
+window.addEventListener('hashchange', _gsAnkerHeuteGeaendert);
 
 // v23.58: Shortcut-URLs verarbeiten (?screen=scanner etc.)
 // v24.42 BUGFIX: navTo/showScreen existieren nicht → switchTab + manifest-Mapping
