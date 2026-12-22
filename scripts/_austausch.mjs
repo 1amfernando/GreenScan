@@ -3534,7 +3534,7 @@ export function geloeschtSeit(wurzel, basis) {
   return { n, fehlt, anders };
 }
 
-// ── Die Sicherung: was der Waechter (eine Action, ohne Sitzung) stuendlich nach `zz-sicherung` schreibt.
+// ── Die Sicherung: was der Waechter (eine Action, ohne Sitzung; bei jedem Merge auf main und nach Zeitplan) nach `zz-sicherung` schreibt.
 //    Jeder Lauf baut den Stand AUS DEM NICHTS — ein leerer Index, nur gepruefte Dateien unter festen Namen,
 //    gelesen ueber git, nie ueber ein ausgechecktes Verzeichnis: vorher uebernahm er den Baum der Sicherung
 //    ungeprueft, und eine .gitignore, ein Symlink oder eine fremde Datei dort legte ihn lahm oder machte

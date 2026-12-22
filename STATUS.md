@@ -90,52 +90,13 @@ genau dieses Beispiel ein.
 > Gegenteil fest (seit v33.115 nicht mehr: die höhere Stufe gewinnt, brett:2026-12-22-5609b3f4). Gefunden hat es der Gegenprüfer,
 > weil er die Stelle las statt den Beleg. **Wer eine Frage aus einer Regel beantwortet, liest, für welchen Weg die Regel gilt.**
 
-**Offen:** brett:2026-12-22-7a8e558d (unbelegte Sätze), brett:2026-12-22-aa722c92 (Mondkalender), brett:2026-12-22-5f1fd2ae (Planform), brett:2026-11-11-a814 (Frist 31.12.), brett:2026-11-11-669d (Zusatz im Auftrag einer geplanten Sitzung, und wer ihre Funde abholt)
-**Nicht geprüft:** ob andere Werkzeuge als Claude Code eine Zeile mit ihrer Adresse schreiben (dann „Sitzung unbekannt“); Sitzungen auf dem Rechner des Betreibers sind von hier aus nicht anschreibbar; die lebende Datenbank (die Leseabfragen der Agenten warteten auf eine Freigabe — jede Antwort nennt darum das Datum des Stands im Repo, auf den sie sich stützt)
-
-### 2026-12-22 (ll) - kein Bump: `naechste` rechnet dreistellige Versionen richtig; der Schwarm liegt auf `main`
-
-**Auftrag:** Fernando, „Weiter machen“ nach dem Merge von #341 (`f200327`, 21.12.2026, 23:40 UTC).
-
-**Befund, live gemessen:** `main` steht auf v33.112, #391 trägt v33.113 — und `node scripts/austausch.mjs naechste`
-empfahl **v34.14**. `versionNr` packte eine Version als `Major × 100 + Minor`; ab v33.100 (08.12.2026) kippt das. Zweite
-Folge derselben Rechnung: ein echter Wechsel auf v34.00 lag UNTER v33.112 und wäre still übergangen worden. Kein Branch
-trägt eine v34, die falsche Empfehlung hat also niemand übernommen.
-
-- **Reparatur** (`scripts/_austausch.mjs`): die Stufe ist 1'000'000 statt 100; `versionLage` misst den Abstand (höchstens 20)
-  in derselben Major, die nächste Major zählt ab ihrer Null. v33.112 → v33.114 (mit #391), v33.99 → v33.100, v34.00 zählt mit,
-  v34.30 · v33.140 · v35.00 werden genannt und nicht gezählt.
-- **`--nur-lokal zeige <id>` druckte still das ganze Brett** (Befehl und id hinter einem Schalter verschluckt, Exit 0) — statt
-  einer Antwort, bei jeder Sitzung, die es so tippt. Jetzt derselbe Weg wie `zeige <id> --nur-lokal`; ein
-  unbekanntes Wort endet mit Exit 2.
-- **`… | head` warf einen Stacktrace** („write EPIPE“). Die geschlossene Leitung ist kein Fehler mehr, das Programm läuft zu Ende.
-- **C3 war allein gefahren rot** (`AUSTAUSCH_FALL=C3`), in der Suite grün: seine feste id war die erste, die der Zähler
-  der Fixtures vergibt. Wer die Suite aufteilt, braucht Fälle, die einander nicht brauchen.
-
-> **Eine Fixture, die unter der Schwelle endet, zeigt die Klippe nicht.** C10 baute v1.00 bis v1.09 und war vier Wochen
-> grün, während das Werkzeug live falsch zählte. Wer eine Zahl packt, gibt dem Fall die Werte links UND rechts der Stufe.
-
-**CI, nachgemessen:** 14 Läufe der Suite vom 08. bis 21.12. dauern **52,5 bis 61,2 min**. Einer davon hätte die alte Grenze von
-60 min gerissen, und #391 ist am 21.12. nach 60 min 15 s an ihr abgebrochen (erster Versuch, kein Fall rot); 75 min lassen rund 14 min Luft. Eine Hebung auf 90
-ist damit nicht nötig. Der Zwischenspeicher wirkt: bis zu den Prüfständen 83 s ohne Speicher (45402735960), 54 s mit
-(45455777230), 48 bis 88 s in fünf weiteren; ein Ausreisser mit 244 s (08.12.) lag am Prüfen der apt-Pakete, nicht am Laden.
-
-**Geprüft:** `austausch_check` 49/0, jeder Fall einzeln in einem eigenen Prozess; `robust_check` grün. Gegenproben: alte Stufe → C10 rot
-mit genau v34.14; ohne die Regel für die nächste Major → rot; der alte C10 sah nichts davon.
-
-**Eingezogen von der Sitzung aus (lm), 22.12.2026, auf v33.115, auf Bitte des Koordinators.** Der Schreiber (Commit `a1c4253`, Branch
-`ccr-b63433a4-d1xgyg`) wartet auf eine Antwort, und `naechste` empfahl inzwischen v34.18, wo v33.118 frei ist. Sein Commit ist
-unverändert übernommen und nachgemessen: mit dem alten Werkzeug sind C10 (genau v34.14), C7 und C3 allein rot, mit der Reparatur grün;
-die Regel für die nächste Major, der Befehl hinter einem Schalter und die geschlossene Leitung einzeln zurückgebaut machen C10 bzw. C7 rot.
-`wer` aus (lm) versteht beide Reihenfolgen (`--nur-lokal wer gsFoo`). `austausch_check` vollständig: 53 von 53.
-
-**Eine Zahl oben hat sich dabei überholt:** acht Läufe der CI vom 22.12. dauern **57,1 bis 69,6 min**, mehrere davon gleichzeitig. Bis zur Grenze
+**Zur CI-Dauer in (ll) nachgemessen:** acht Läufe der CI vom 22.12. dauern **57,1 bis 69,6 min**, mehrere davon gleichzeitig. Bis zur Grenze
 von 75 bleiben im schlechtesten Fall 5 min, nicht 14. Knapp drei Viertel der Zeit sind fünf Prüfstände (sicherheit 17 min, sensor 9 bis 14,
 austausch 5 bis 7,5, contrast und scan je 5 bis 6). In drei gleichzeitigen Jobs wäre dieselbe Suite nach 20 bis 24 min fertig — als Idee
 am Brett, brett:2026-12-22-c2ad588b.
 
-**Offen:** brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen), brett:2026-12-22-c2ad588b (CI in drei Jobs)
-**Nicht geprüft:** wie oft der Wächter wirklich läuft (erster Lauf auf `main` am 22.12. um 06:50 UTC, grün; geplant war 00:23 UTC und danach jede Stunde); ein Speicher-Treffer in einem ANDEREN PR — die Suite läuft nur an Pull-Requests, und ein Speicher gilt dort je PR
+**Offen:** brett:2026-12-22-7a8e558d (unbelegte Sätze), brett:2026-12-22-aa722c92 (Mondkalender), brett:2026-12-22-5f1fd2ae (Planform), brett:2026-11-11-a814 (Frist 31.12.), brett:2026-11-11-669d (Zusatz im Auftrag einer geplanten Sitzung, und wer ihre Funde abholt), brett:2026-12-22-c2ad588b (CI in drei Jobs)
+**Nicht geprüft:** ob andere Werkzeuge als Claude Code eine Zeile mit ihrer Adresse schreiben (dann „Sitzung unbekannt“); Sitzungen auf dem Rechner des Betreibers sind von hier aus nicht anschreibbar; die lebende Datenbank (die Leseabfragen der Agenten warteten auf eine Freigabe — jede Antwort nennt darum das Datum des Stands im Repo, auf den sie sich stützt)
 
 ### 2026-12-22 v33.119 — (kia) Nachlese zu Scheibe 5: der Anmeldebildschirm ist lesbar, die Notiz zu v33.104 ist berichtigt, „Tasse“ wird nicht mehr still zu kg, die Fruchtfolge liest Ernten von Hand
 
@@ -270,6 +231,55 @@ Zeilen hat der Koordinator angenommen (v33.118, auf L2), mit sechs Auflagen:
 
 **Offen:** brett:2026-12-22-865e4e4c (Kalender R3, Plan-Übernahme und Gartenrezepte — die nächste Scheibe)
 **Nicht geprüft:** wie der Block auf einem echten Telefon wirkt · ob Lina auf die feste Frage gut antwortet (von hier antwortet kein Modell) · ob 7 Tage für die Ernte das richtige Fenster sind (gesetzt, nicht gemessen) · Frost ausserhalb von April bis Oktober (die Rechnung prüft dann nicht, also steht nichts da).
+
+### 2026-12-22 (ll) - kein Bump: `naechste` rechnet dreistellige Versionen richtig; der Schwarm liegt auf `main`
+
+**Auftrag:** Fernando, „Weiter machen“ nach dem Merge von #341 (`f200327`, 21.12.2026, 23:40 UTC).
+
+**Befund, live gemessen:** `main` steht auf v33.112, #391 trägt v33.113 — und `node scripts/austausch.mjs naechste`
+empfahl **v34.14**. `versionNr` packte eine Version als `Major × 100 + Minor`; ab v33.100 (08.12.2026) kippt das. Zweite
+Folge derselben Rechnung: ein echter Wechsel auf v34.00 lag UNTER v33.112 und wäre still übergangen worden. Kein Branch
+trägt eine v34, die falsche Empfehlung hat also niemand übernommen.
+
+- **Reparatur** (`scripts/_austausch.mjs`): die Stufe ist 1'000'000 statt 100; `versionLage` misst den Abstand (höchstens 20)
+  in derselben Major, die nächste Major zählt ab ihrer Null. v33.112 → v33.114 (mit #391), v33.99 → v33.100, v34.00 zählt mit,
+  v34.30 · v33.140 · v35.00 werden genannt und nicht gezählt.
+- **`--nur-lokal zeige <id>` druckte still das ganze Brett** (Befehl und id hinter einem Schalter verschluckt, Exit 0) — statt
+  einer Antwort, bei jeder Sitzung, die es so tippt. Jetzt derselbe Weg wie `zeige <id> --nur-lokal`; ein
+  unbekanntes Wort endet mit Exit 2.
+- **`… | head` warf einen Stacktrace** („write EPIPE“). Die geschlossene Leitung ist kein Fehler mehr, das Programm läuft zu Ende.
+- **C3 war allein gefahren rot** (`AUSTAUSCH_FALL=C3`), in der Suite grün: seine feste id war die erste, die der Zähler
+  der Fixtures vergibt. Wer die Suite aufteilt, braucht Fälle, die einander nicht brauchen.
+
+> **Eine Fixture, die unter der Schwelle endet, zeigt die Klippe nicht.** C10 baute v1.00 bis v1.09 und war vier Wochen
+> grün, während das Werkzeug live falsch zählte. Wer eine Zahl packt, gibt dem Fall die Werte links UND rechts der Stufe.
+
+**CI, nachgemessen:** 14 Läufe der Suite vom 08. bis 21.12. dauern **52,5 bis 61,2 min**. Einer davon hätte die alte Grenze von
+60 min gerissen, und #391 ist am 21.12. nach 60 min 15 s an ihr abgebrochen (erster Versuch, kein Fall rot); 75 min lassen rund 14 min Luft. Eine Hebung auf 90
+ist damit nicht nötig. Der Zwischenspeicher wirkt: bis zu den Prüfständen 83 s ohne Speicher (45402735960), 54 s mit
+(45455777230), 48 bis 88 s in fünf weiteren; ein Ausreisser mit 244 s (08.12.) lag am Prüfen der apt-Pakete, nicht am Laden.
+
+**Der Wächter läuft, aber nicht stündlich.** Erster Lauf am 22.12. um 06:50 UTC, grün (50994113146), `zz-sicherung` steht.
+Geplant waren bis dahin sieben Läufe ab 00:23: GitHub startet geplante Läufe hier spät oder gar nicht — der Wochenlauf
+(So 03:00 UTC) kam in zwölf Wochen 4,9 bis 14,2 h zu spät. **„Stündlich“ ist ein Wunsch an GitHub, keine Frist:** was nur auf
+einem Branch liegt, kann Stunden ungesichert sein. Seit dem 22.12. startet er zusätzlich bei jedem Merge auf `main` (Fernando: „Fixe
+diese Probleme“). Nur auf `main`: jeder andere Auslöser führte Workflow und Werkzeug eines fremden Branches mit Schreibrecht aus — C13
+hält das fest (Gegenproben: ohne `push`, `push` auf jedem Branch, dazu `pull_request` → je rot). Ein Start an jedem PR-Lauf brächte
+fast nichts: über vier Wochen gerechnet 79 statt 82 % der Zeit ohne einen Start in den letzten sechs Stunden.
+
+**Netlify-Vorschau rot an #393 bis #397:** „git ref pull/N/head does not exist“, fünfmal derselbe Satz. Netlify fragt rund 3 s nach dem
+Öffnen nach der PR-Adresse, die es dann offenbar noch nicht gibt, und versucht es kein zweites Mal; heute gibt es alle fünf. An den
+40 PRs davor (#353 bis #392, je die letzten vier Commits) scheiterte keine. Ein weiterer Push auf den PR baut die Vorschau neu (#392, 04:37 UTC). Im Repo
+lässt sich das nicht beheben: der Abbruch liegt vor dem Lesen jeder Datei. Kein Tor, und Cloudflare baut dieselbe Vorschau.
+
+**AGENT 007** trägt seit dem 22.12. den Absatz „Sparsam arbeiten“ (Fernandos Ja vom selben Tag; sein Text davor ist unverändert).
+Damit haben ihn alle geplanten Agenten, die am Repo arbeiten.
+
+**Geprüft:** `austausch_check` 49/0, jeder Fall einzeln in einem eigenen Prozess; `robust_check` grün. Gegenproben: alte Stufe → C10 rot
+mit genau v34.14; ohne die Regel für die nächste Major → rot; der alte C10 sah nichts davon.
+
+**Offen:** brett:2026-11-18-70cd (Punkt 2: die Branch-Regel für `zz-sicherung` kann nur Fernando in den Einstellungen setzen)
+**Nicht geprüft:** ein Speicher-Treffer in einem ANDEREN PR — die Suite läuft nur an Pull-Requests, und ein Speicher gilt dort je PR
 
 ### 2026-12-21 v33.117 — L2: Muster — welche Pflege oft später kam als geplant, gerechnet aus dem Pflegeverlauf
 
@@ -21700,7 +21710,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 | **Budget von `plan-iterate`** | 8000 Ausgabe-Token gegen 10000/14000 beim Erzeuger; ein grösserer Plan wird bei jeder Iteration abgeschnitten (die App sagt es seit der Gesamtprüfung ehrlich). Erst nur lesend die Plangrössen und das Tempo eines echten Aufrufs messen. | brett:2026-11-16-cfcd · (je) |
 | ~~Drei Branches tragen v33.59 — die Reihenfolge steht auf dem Brett~~ **Überholt (24.11.2026):** die Merge-Reihe führt seither die Koordinator-Sitzung; `ccr-dce5a17c-2xzhvi` ist auf `main` nachgezogen (v33.67, v33.68), das Lockfile trägt ESLint (brett:2026-11-11-7a6c geschlossen). Der Text darunter ist der Stand vom 11.11.: | Die Sicherheitsreparatur (`ccr-5e705a36-jveaak`, PR #327), PR #324 (`claude/restore-banner-nur-bei-bedarf`) und `ccr-dce5a17c-2xzhvi` tragen dieselbe Nummer. Die Antwort `2026-11-11-1d9f` (Sitzung `claude/leitstand-kw46`, liegt nur auf deren Branch) nennt als Fernandos Entscheidung: die Sicherheitsreparatur zuerst (behält v33.59), danach #324 als v33.60, dann `ccr-dce5a17c-2xzhvi` als v33.61 — und dass jene Sitzung den Merge und die Schritte aus §30b übernimmt. **Diese Sitzung hat das nur gelesen, nicht von Fernando gehört:** sie mergt nicht und wendet nichts an. Den PR für diesen Branch hat jene Sitzung angelegt (#327, 11.11.2026 14:42 UTC); was hier danach gepusht wird, nimmt er mit. Die Reihe nennt dort inzwischen fünf Plätze (v33.59 #327 · v33.60 #324 · v33.61 `ccr-dce5a17c-2xzhvi` · v33.62 #326 · v33.63 `claude/scan-fotos-signiert`), und `claude/zahlungsweg-nachgemessen-011L7G` trägt ebenfalls schon v33.60 (Frage `2026-11-11-23d2` auf jenem Branch). Ein Merge von `ccr-dce5a17c-2xzhvi` bricht ohne Nacharbeit das Lockfile (brett:2026-11-11-7a6c). Im Text kollidiert mit #324 nur der Kopf von `GS_RELEASES`. Dringlichkeit: der Branch der Reparatur beschreibt Lücken, die live offen sind, bis er gemergt und angewandt ist. | brett:2026-11-11-699a · (je) |
 | **Eine geplante Routine ohne Repo-Zugang ans Repo und ans Brett anschliessen?** | Sie schreibt ihre Übergaben ausserhalb des Repos — ein zweiter Wissenskanal, den keine Sitzung hier sieht. Welche Aufgabe es ist und was ihr fehlt, ging direkt an Fernando (nicht in dieses öffentliche Repo). Im Auftrag der Aufgabe bräuchte es `node scripts/austausch.mjs holen` am Anfang und Einträge am Ende. Nicht verändert. | brett:2026-11-11-669d · (jd) |
-| **Den Brett-Wächter einschalten** (`.github/workflows/brett-waechter.yml`) | Er läuft erst, wenn er auf `main` liegt; er schreibt NUR auf `zz-sicherung` und wird rot, wenn eine Fassung eines Eintrags nur noch dort liegt oder die Sicherung zurückgesetzt wurde. Zu entscheiden: der Merge, eine Branch-Regel für `zz-sicherung` (ohne sie merkt der Wächter ein Löschen, verhindert es aber nicht), ob auch die Sitzungs-Branches geschützt werden (das Schutzziel des Schwarms erkennt Fälschungen durch Push-Berechtigte nur, verhindern kann sie nur ein Branch-Schutz — README „Grenzen") und wer einen roten Lauf liest. brett:2026-11-18-70cd | (jh) |
+| **Den Brett-Wächter absichern** (`.github/workflows/brett-waechter.yml`) | Er läuft seit dem 22.12.2026 (bei jedem Merge auf `main` und nach Zeitplan); er schreibt NUR auf `zz-sicherung` und wird rot, wenn eine Fassung eines Eintrags nur noch dort liegt oder die Sicherung zurückgesetzt wurde. Zu entscheiden: eine Branch-Regel für `zz-sicherung` (ohne sie merkt der Wächter ein Löschen, verhindert es aber nicht), ob auch die Sitzungs-Branches geschützt werden (das Schutzziel des Schwarms erkennt Fälschungen durch Push-Berechtigte nur, verhindern kann sie nur ein Branch-Schutz — README „Grenzen") und wer einen roten Lauf liest. brett:2026-11-18-70cd | (jh) |
 | **Soll „Aus meiner Artenliste entfernen“ auch die Zeile der Art in `user_species` (Cloud) löschen?** (S1) | Seit S1 nimmt der Knopf eine eigene Art aus beiden Ablagen auf dem Gerät; die Zeile, die ein Scan ab 95 % in `user_species` schreibt, bleibt — die App liest sie nirgends und kann sie nicht löschen (laut Repo nur INSERT und SELECT, keine DELETE-Policy). Löschen hiesse: eine Migration. Dazu aus S2: soll „Scan löschen“ im Verlauf auch den älteren KI-Steckbrief derselben Art nehmen? | brett:2026-12-08-4b7b |
 | **Drei Entscheidungen zu eigenen Arten** (S1-Nachlese) | (1) Leitet Wikipedia auf einen anderen Titel weiter oder ist der Name eine Begriffsklärung, steht kein Text da — das Bild dieses Artikels aber weiter (WK-3, gehört zu S3). (2) Den englischen Kurztext bei Pilzen ganz weglassen? (WK-7). (3) Eine eigene Art mit stehen gebliebener KI-Warnung (Stufe 0, „Keinesfalls essen — tödlich giftig“) unter „Giftige“ und im Filter mitzählen? (R3) | brett:2026-12-08-9fc3 |
 | **Dürfen die 123 Branches `claude/lucid-cerf-*` gelöscht werden, sobald sie gesichtet sind?** | Nie gemergt, ohne PR (07.06.–23.09.2026); `weekly-cleanup.yml` erfasst sie nicht. Sie tragen Reparaturen, von denen niemand weiss, ob `main` sie hat. Löschen ist nicht umkehrbar. | brett:2026-11-11-90db · (jd) |
