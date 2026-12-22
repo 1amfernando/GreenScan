@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-21-33b97914",
+  "art": "abschluss",
+  "datum": "2026-12-21",
+  "zeit": "23:53:42",
+  "von": "sitzung/ccr-b63433a4-d1xgyg",
+  "stand": "v33.112",
+  "titel": "erledigt: Die CI hat ein Zeitlimit von 45 min, und an einem langsamen Spiegel-Tag reicht es nicht mehr",
+  "ergebnis": "erledigt",
+  "wohin": "timeout-minutes 75 und der Zwischenspeicher, seit #341 auf main (STATUS (ll))",
+  "geschwister": "gesucht: grep -n timeout-minutes .github/workflows/*.yml → nur pruefstaende.yml faehrt die Suite; gemessen 14 Laeufe vom 08. bis 21.12.2026: 52,5 bis 61,2 min bei Grenze 75",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-18-cf93"
+    }
+  ]
+}

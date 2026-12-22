@@ -30,6 +30,55 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.101', date: '08.12.2026',
+      headline: '20 neue Zierpflanzen, Zwiebeln und Sukkulenten — Lace Aloe und Bananenkette warnen jetzt',
+      summary: 'Arten-Daten 6. 20 gekaufte Zierpflanzen sind neu in der Artenliste (jetzt 3\u2019351 Arten in 4\u2019552 Einträgen): Zierrhabarber, Wasserhyazinthe, Kamelie, Blaustern, Zierlauch, Gladiole, Freesie und weitere. Keine ist essbar. Bei jeder steht, ob und wie sie giftig ist; wo die Wirkung nicht belegt ist, steht das auch da. Zwei Pflanzen, die schon in der Liste standen, tragen jetzt eine Warnung: die Lace Aloe (leicht giftig für Haustiere) und die Bananenkette hat ihren heutigen und ihren früheren Namen im Text.',
+      user_summary: '20 neue Zierpflanzen; Lace Aloe warnt jetzt für Haustiere.',
+      user_items: [
+        {emoji:'🌷', bold:'20 neue Pflanzen:', text:' Zierrhabarber, Kamelie, Blaustern, Gladiole, Freesie, Zierlauch und mehr — du findest sie über ihren deutschen Namen und den lateinischen Namen.'},
+        {emoji:'⚠️', bold:'Lace Aloe:', text:' warnt jetzt, dass der Latex für Haustiere leicht giftig sein kann; für diese Art ist das nicht belegt, deshalb vorsorglich.'},
+        {emoji:'🌿', bold:'Bananenkette:', text:' der heutige Name Curio radicans steht jetzt im Text, gesucht und gescannt wird sie weiter als Senecio radicans.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
+    v: 'v33.100', date: '08.12.2026',
+      headline: 'Eine gescannte Art wird mit dem gespeichert, was der Scan belegt — kein KI-Steckbrief mehr',
+      summary: 'Hauptfunktionen S1. Eine Art, die der Scanner neu in deine Artenliste aufnahm, bekam bisher einen Steckbrief, den eine KI aus ihrem Wissen schrieb (Beschreibung, Standort, Verwendung, Heilpflanze …). Er stand danach wie eine Angabe der Liste da, auch in der Suche und in der Sammlung „Heilpflanzen“. Jetzt wird nur gespeichert, was der Scan belegt: Name, Binomen, Familie, Giftstufe und Warnung der Antwort, Sicherheit. Der Eintrag entsteht auch ohne erreichbare KI. Das Detail zeigt „📒 Belege“: den Scan, die Gattung in unserer Artenliste (gerechnet: wie viele Arten und, wenn die Liste dort giftige führt, wie viele und die höchste Stufe) und den Kurztext der englischen Wikipedia, wenn der Artikel genau dieses Binomen ist, mit Nachweis und Link. Die Giftigkeit bleibt „nicht geprüft“. Ältere KI-Angaben stehen zugeklappt darunter, gelöscht wird nichts. Eine Warnung der KI bleibt sichtbar und wird nie zur Entwarnung. Neu: „Aus meiner Artenliste entfernen“, mit Rückfrage.',
+      user_summary: 'Gescannte Arten werden nur mit dem gespeichert, was der Scan belegt. Dazu kommen die Gattung in unserer Artenliste und, wenn es ihn gibt, der Kurztext von Wikipedia.',
+      user_items: [
+        {emoji:'📒', bold:'Belege statt Steckbrief:', text:' Eine neu gescannte Art bekommt keinen Text mehr, den eine KI aus ihrem Wissen schreibt. Gespeichert wird, was der Scan zeigt: Name, lateinischer Name, Familie und wie sicher der Scan war.'},
+        {emoji:'🔢', bold:'Die Gattung, nachgezählt:', text:' Im Steckbrief steht, wie viele Arten derselben Gattung unsere Artenliste kennt und, wenn sie dort giftige führt, die höchste Giftstufe. Über deine Art selbst sagt das nichts Sicheres, und genau das steht daneben.'},
+        {emoji:'📖', bold:'Wikipedia mit Quelle:', text:' Gibt es auf der englischen Wikipedia einen Artikel genau zu diesem lateinischen Namen, steht sein Kurztext da, auf Englisch, mit Quelle, Lizenz und Link. Geladen wird er erst, wenn du die Art öffnest.'},
+        {emoji:'⚠️', bold:'Warnungen bleiben:', text:' Eine Warnung der KI steht weiter sichtbar da, mit dem Vermerk „nicht geprüft“. Ältere KI-Angaben sind zugeklappt, gelöscht wurde nichts.'},
+        {emoji:'🗑️', bold:'Entfernen:', text:' Eine eigene Art lässt sich jetzt aus deiner Artenliste entfernen, mit Rückfrage. Dein Scan-Verlauf bleibt.'},
+      ]
+  },
+  {
+    v: 'v33.99', date: '08.12.2026',
+      headline: 'Arten aus deinen Scans bleiben in der Artenliste — mit dem Vermerk „nicht geprüft“',
+      summary: 'Hauptfunktionen S2. Eine Art, die der Scanner gespeichert hat (sicher erkannt oder als Steckbrief der KI), stand bisher nur bis zum Neuladen in der Artenliste. Jetzt lädt die App sie bei jedem Start wieder, und die Suche findet sie über den deutschen und den lateinischen Namen. Überall steht „❔ nicht geprüft“ statt einer Giftstufe: nie „ungiftig“, nie „essbar“; eine Warnung der KI bleibt sichtbar. Die Arten gehören dem Konto, das sie gescannt hat, und stehen nach dem Abmelden nicht mehr in der Liste. Quiz und Üben fragen nur nach Arten der Artenliste mit einer Giftstufe, und der Scanner zählt eine eigene Art nicht als Eintrag der Liste.',
+      user_summary: 'Arten aus deinen Scans findest du in der Suche wieder — mit dem Vermerk „nicht geprüft“.',
+      user_items: [
+        {emoji:'🔎', bold:'Wieder auffindbar:', text:' Arten, die der Scanner gespeichert hat, stehen auch nach dem Neuladen in der Artenliste. Die Suche findet sie über den deutschen und den lateinischen Namen.'},
+        {emoji:'❔', bold:'Nicht geprüft:', text:' sie tragen diesen Vermerk statt einer Giftstufe und erscheinen nie als „ungiftig“ oder „essbar“. Warnt die KI, bleibt die Warnung stehen.'},
+        {emoji:'🔒', bold:'Nur deine:', text:' die Arten gehören deinem Konto. Nach dem Abmelden stehen sie nicht mehr in der Liste.'},
+        {emoji:'🧩', bold:'Quiz ohne Raten:', text:' deine gescannten Arten kommen im Quiz nicht vor. Gefragt wird nur nach Arten der Artenliste mit einer Giftstufe.'},
+      ]
+  },
+  {
+    v: 'v33.98', date: '08.12.2026',
+      headline: '23 neue Ziergehölze, Hecken und Kletterpflanzen — und die Jungfernrebe heisst jetzt richtig',
+      summary: 'Arten-Daten 5. 23 gekaufte Gehölze sind neu in der Artenliste (jetzt 3\u2019331 Arten in 4\u2019532 Einträgen): Hortensien, Schneebälle, Magnolie, Zaubernuss, Feuerdorn, Kamelie und weitere. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; wo der Wirkstoff bei der Art nicht belegt ist, steht das dabei. Die Fünffingerige Jungfernrebe stand bisher als „Weinstock“ (Vitis quinquefolia) ohne Warnung in der Liste; sie heisst jetzt richtig und gilt als giftig (Beeren). Die Fächer-Zwergmispel ist in der Schweiz als invasiv eingestuft: nicht mehr pflanzen. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
+      user_summary: '23 neue Gehölze in der Artenliste; die Jungfernrebe heisst richtig und warnt vor ihren Beeren.',
+      user_items: [
+        {emoji:'🌳', bold:'23 neue Gehölze:', text:' Hortensien, Schneebälle, Zaubernuss, Feuerdorn, Kamelie, Magnolie und mehr — du findest sie über ihren deutschen Namen und den lateinischen Namen.'},
+        {emoji:'⚠️', bold:'Jungfernrebe:', text:' stand als „Weinstock“ ohne Warnung da; sie heisst jetzt richtig und warnt vor den giftigen Beeren.'},
+        {emoji:'🚫', bold:'Fächer-Zwergmispel:', text:' in der Schweiz invasiv, nicht mehr pflanzen.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
     v: 'v33.97', date: '02.12.2026',
       headline: 'Lina warnt auch, wenn die Zusage im nächsten Satz steht',
       summary: 'Lina 21. Sagt Lina in zwei Sätzen, dass du eine giftige Pflanze essen kannst — die Art im einen Satz, die Zusage im nächsten —, prüft die App das jetzt auch gegen die Artenliste, auch wenn deine Frage die Art nicht nennt: „Tollkirschen essen? Kein Problem!“ oder „Die Tollkirsche wächst am Waldrand. Sie ist essbar.“ bringen die Warnung. Eine Ablehnung, ein Pflege-Satz oder ein zweiter Satz über eine harmlose Art bleiben still. Dazu eine Nachlese zu Lina 20: Lehnt Lina nur die harmlose von zwei Pflanzen deiner Frage ab („You can’t eat Himbeere.“ auf „Tollkirsche oder Himbeere?“) oder verneint sie doppelt („Nobody can’t eat it.“), kommt die Warnung ebenfalls, auch auf Spanisch. Eine Absage wie „Genau das solltest du lassen.“ und ein Vergleich wie „Er wird oft mit dem Maiglöckchen verwechselt.“ bringen keine falsche Warnung; eine sehr lange Antwort hält die App nicht mehr fest, und eine Pflanzen-Angabe der KI zählt nie.',

@@ -474,6 +474,12 @@ const FAELLE = [
           merk.nein = { rueck: await doAdminLogin(), flag: localStorage.getItem('gs_admin'), text: err(), reloads };
           setz({ data: null, error: { message: 'JWT expired', status: 401 } });
           merk.fehler = { rueck: await doAdminLogin(), flag: localStorage.getItem('gs_admin'), text: err() };
+          localStorage.setItem('gs_is_admin', '1');
+          // (kia) Z3b: 200 mit unlesbarem, leerem oder abgebrochenem Rumpf — sbFetch macht daraus data = {} ohne Fehler. Gestellt ist
+          // hier sbFetch als Ganzes: gemessen ist die Rechnung in doAdminLogin, nicht die Kette Rumpf → sbFetch → Login.
+          setz({ data: {}, error: null });
+          merk.unlesbar = { rueck: await doAdminLogin(), spiegel: localStorage.getItem('gs_is_admin'), text: err() };
+          localStorage.setItem('gs_is_admin', '0');   // sonst misst der Ja-Schritt den Spiegel nicht mehr
           setz({ data: true, error: null });
           merk.ja = { rueck: await doAdminLogin(), flag: localStorage.getItem('gs_admin'), spiegel: localStorage.getItem('gs_is_admin'), reloads, rpc: rufe.filter(u => /rpc\/is_admin_user/.test(u)).length };
           merk.jetztAdmin = gsIsActuallyAdmin();
@@ -489,10 +495,11 @@ const FAELLE = [
       if (r.profilJa !== true || r.profilNein !== false) f.push('Profil-Urteil: ' + JSON.stringify({ ja: r.profilJa, nein: r.profilNein }));
       if (!r.nein || r.nein.rueck !== false || r.nein.flag !== null || !/kein Admin/.test(r.nein.text) || r.nein.reloads !== 0) f.push('Server nein: ' + JSON.stringify(r.nein));
       if (!r.fehler || r.fehler.rueck !== false || r.fehler.flag !== null || !/Sitzung/.test(r.fehler.text) || /JWT/.test(r.fehler.text)) f.push('Server-Fehler: ' + JSON.stringify(r.fehler));
-      if (!r.ja || r.ja.rueck !== true || r.ja.flag !== 'true' || r.ja.spiegel !== '1' || r.ja.reloads !== 1 || r.ja.rpc !== 3) f.push('Server ja: ' + JSON.stringify(r.ja));
+      if (!r.ja || r.ja.rueck !== true || r.ja.flag !== 'true' || r.ja.spiegel !== '1' || r.ja.reloads !== 1 || r.ja.rpc !== 4) f.push('Server ja: ' + JSON.stringify(r.ja));
+      if (!r.unlesbar || r.unlesbar.rueck !== false || r.unlesbar.spiegel !== '1' || /kein Admin/.test(r.unlesbar.text) || !/Keine Antwort/.test(r.unlesbar.text)) f.push('Antwort ohne Boolean (200 mit unlesbarem Rumpf) gilt als Server-Nein: ' + JSON.stringify(r.unlesbar));
       if (r.jetztAdmin !== true) f.push('nach dem Server-Ja kein Admin');
       if (f.length) return { ok: false, warum: f.join(' · ') };
-      return { ok: true, info: 'kein Hash, keine Liste im HTML · Speicher-„ja" allein zaehlt nicht · fremde Adresse: nein · Server nein → „kein Admin", kein Neustart · 401 → „Sitzung" · Server ja → Flag + Spiegel + ein Neustart · 3 RPC-Aufrufe' };
+      return { ok: true, info: 'kein Hash, keine Liste im HTML · Speicher-„ja" allein zaehlt nicht · fremde Adresse: nein · Server nein → „kein Admin", kein Neustart · 401 → „Sitzung" · 200 ohne Boolean → „Keine Antwort“, Spiegel bleibt · Server ja → Flag + Spiegel + ein Neustart · 4 RPC-Aufrufe' };
     },
   },
   {
@@ -669,6 +676,19 @@ const FAELLE = [
       if (verstoesse([{ id: 'X1', tox: 4, uses: 'GIFTIG roh – eingelegt nicht empfohlen' }]).length !== 0) f.push('Gegenprobe: eine Zubereitung mit Warnung wird faelschlich gemeldet');
       const t118 = DB.find(x => x.id === 'T118');
       if (!t118 || /essbar/i.test(t118.desc || '')) f.push('T118 (Gemeine Eibe) nennt „essbar“ in der Beschreibung');
+      // A-06 (22.12.2026): bei der Eibe darf kein Text sagen, ein Teil sei ungiftig oder essbar — auch nicht der rote Samenmantel.
+      const EIBE_FALSCH = /ungiftig|nicht giftig|nicht\s+gift|ausser[^.!]{0,40}(?:frucht|arillus|samenmantel)|\(ausser[^)]*(?:frucht|arillus)|essbar|nur der rote/i;
+      const eiben = DB.filter(x => /^taxus\b/i.test(x.lat || ''));
+      if (eiben.length < 4) f.push('Eiben: nur ' + eiben.length + ' Eintraege gefunden — der Fall misst nichts');
+      eiben.forEach(x => { ['desc', 'uses', 'warning', 'season'].forEach(k => { if (EIBE_FALSCH.test(String(x[k] || ''))) f.push(x.id + ' ' + x.name + '.' + k + ' nennt einen Teil der Eibe ungiftig/essbar: „' + x[k] + '“'); }); });
+      if (!EIBE_FALSCH.test('Das rote Arillus ist nicht giftig') || !EIBE_FALSCH.test('Alle Teile ausser Fruchtfleisch tödlich') || EIBE_FALSCH.test('Alle Teile tödlich giftig. Nicht probieren.')) f.push('Gegenprobe Eibe: die Regel erkennt den alten Text nicht oder meldet den neuen');
+      // A-06b (22.12.2026): P008–P050 trugen das lookalike einer ANDEREN Art (Herbstzeitlose „Anderer Giersch“, Maiglöckchen „Anderes Vergissmeinnicht“). Ein Text, der keine Art des Eintrags nennt, steht dort nicht; Bärlauch, Maiglöckchen und Herbstzeitlose nennen sich gegenseitig.
+      const stamm = (w) => String(w || '').toLowerCase().replace(/[^a-zäöüß]/g, '').slice(0, 5);
+      const pReihe = DB.filter(x => /^P0(0[89]|[1-4]\d|50)$/.test(x.id));
+      if (pReihe.length < 40) f.push('P-Reihe: nur ' + pReihe.length + ' Eintraege gefunden — der Fall misst nichts');
+      pReihe.forEach(x => { const la = String(x.lookalike || ''); if (!la) return; const ctx = [x.name, x.lat, x.fam, x.desc, x.warning].join(' ').toLowerCase(); const woerter = la.split(/[^A-Za-zÄÖÜäöüß-]+/).filter(w => w.length > 4 && !/^ander/i.test(w)); if (!woerter.some(w => ctx.includes(stamm(w)))) f.push(x.id + ' ' + x.name + ' nennt als Verwechslung „' + la + '“, das im Eintrag nirgends vorkommt'); });
+      const bei = (id, wort) => { const x = DB.find(y => y.id === id); return x && new RegExp(wort, 'i').test(x.lookalike || ''); };
+      [['P001', 'Maigl'], ['P001', 'Herbstzeitlose'], ['P030', 'Bärlauch'], ['P031', 'Bärlauch']].forEach(([id, w]) => { if (!bei(id, w)) f.push(id + ': lookalike nennt „' + w + '“ nicht'); });
       if (f.length) return { ok: false, warum: f.join(' · ') };
       return { ok: true, info: DB.filter(x => x.tox >= 3).length + ' Eintraege ab Stufe 3 gelesen, 0 mit Zubereitung ohne Warnung · 1 Ausnahme mit Grund (W845) · Gegenprobe: die drei alten Texte loesen die Regel aus' };
     },
@@ -690,7 +710,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', 'f5993d717b2c7a56', 'data/plants.v1.js?v=15'],
+        ['data/plants.v1.js', '9d6ba38c828c1ef7', 'data/plants.v1.js?v=16'],
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
         ['assets/three.min.js', '9274bbcec8d96168', '/assets/three.min.js'],
@@ -1229,6 +1249,109 @@ const FAELLE = [
       if (!/'gs_weather_cache_planer'/.test((idx.match(/var GS_USER_KEYS = \[[\s\S]*?\n\];/) || [''])[0])) klagen.push('gs_weather_cache_planer steht nicht in GS_USER_KEYS');
       if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
       return { ok: true, info: 'gs_weather_cache: 1 Schreiber · Planer auf gs_weather_cache_planer (gelesen, geschrieben, in GS_USER_KEYS)' };
+    },
+  },
+  {
+    // (kia) Brett 2026-12-08-3b9c. Das Pflanzen-Ernteformular bot „Tasse" an; gsErnteUnitDb kennt g · kg · stk · bund ·
+    // ml · l und fiel fuer alles andere auf kg zurueck: 2 Tassen standen als 2 kg in der Liste, zaehlten 2 kg in der
+    // Jahresauswertung und gingen als unit „kg" in die Cloud. Die Regel: eine Einheit, die man WAEHLEN kann, ist eine,
+    // die die Abbildung auf sich selbst abbildet — und eine, die die Liste nicht kennt (Altbestand), steht nie als kg da.
+    // Die Waehler werden GEFUNDEN, nicht aufgezaehlt: jeder <select> mit einer Ernte-Einheit als value (auch einer, der
+    // erst in einer Zeichenkette entsteht) und die Liste UNITS des Ernte-Trackers; dazu, was die zwei Fenster wirklich
+    // rendern. Nicht gemessen: was der Server annimmt (der CHECK auf garden_harvests.unit steht in keiner Migration).
+    // Grenze der Suche: gefunden werden nur <select> mit woertlichem value="…" und eine Liste mit genau dem Namen
+    // `var UNITS = [`. Einen dritten Waehler aus Knoepfen oder aus '<option value="' + u + '">' in einem neuen Fenster
+    // sieht sie nicht; nur die zwei geoeffneten Fenster werden gerendert gegengehalten. Und der Bestand „tasse“ haelt nur,
+    // bis der Abgleich die Cloud-Zeile derselben id liest (dort steht seit jeher „kg“) — repariert wird der Altbestand nicht.
+    name: 'Ernte-Einheit · jede Option jedes Einheiten-Wählers bildet gsErnteUnitDb auf SICH SELBST ab (Quelltext, gerendert und durch gsHarvestSubmit) — und eine unbekannte Einheit im Bestand steht nie als kg in Liste und Jahressumme',
+    lauf: async () => {
+      const idx = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+      const KANON = ['g', 'kg', 'stk', 'bund', 'ml', 'l'];
+      const istWaehler = (werte) => werte.indexOf('kg') >= 0 || werte.filter(v => KANON.indexOf(v) >= 0).length >= 2;
+      // (1) Quelltext
+      const waehler = []; let m;
+      const reSel = /<select\b[^>]*>([\s\S]*?)<\/select>/g;
+      while ((m = reSel.exec(idx))) {
+        const werte = Array.from(m[1].matchAll(/<option\b[^>]*\bvalue="([^"]*)"/g)).map(x => x[1]);
+        if (istWaehler(werte)) waehler.push({ wo: '<select id="' + ((m[0].match(/\bid="([^"]+)"/) || [0, '?'])[1]) + '"> (Zeile ' + idx.slice(0, m.index).split('\n').length + ')', werte: werte });
+      }
+      const reListe = /var UNITS = \[([^\]]*)\];/g;
+      while ((m = reListe.exec(idx))) {
+        const werte = Array.from(m[1].matchAll(/\bv:\s*'([^']*)'/g)).map(x => x[1]);
+        if (istWaehler(werte)) waehler.push({ wo: 'UNITS (Zeile ' + idx.slice(0, m.index).split('\n').length + ')', werte: werte });
+      }
+      if (waehler.length < 2) return { ok: false, warum: 'nur ' + waehler.length + ' Einheiten-Wähler im Quelltext gefunden (erwartet mindestens 2: das Pflanzen-Ernteformular und der Ernte-Tracker) — die Suche misst nichts' };
+      if (!/case 'harvest_add':[\s\S]{0,600}?_hrow\.unit = gsErnteUnitDb\(_hrow\.unit\)/.test(idx)) return { ok: false, warum: 'der Engpass vor garden_harvests ruft gsErnteUnitDb nicht mehr auf die gereichte Einheit' };
+      // (2)–(4) in der Seite
+      const r = await __seite.evaluate(async (waehler) => {
+        const out = { quell: [], gerendert: [], durch: [], fehler: [] };
+        out.uid = (window.gsStore && typeof gsStore.get === 'function') ? gsStore.get('gs_sb_uid', null) : null;   // gsHarvestSubmit kehrt ohne Sitzung um
+        const warte = (ms) => new Promise(res => setTimeout(res, ms));
+        const zu = () => { try { document.querySelectorAll('.modal-overlay.open').forEach(x => closeModal(x.id)); } catch (_) {} };
+        const log0 = localStorage.getItem('gs_ernte_log'), v0 = localStorage.getItem('gs_ernte_view'), j0 = localStorage.getItem('gs_ernte_year'), u0 = localStorage.getItem('gs_ernte_unit');
+        const push0 = window.gsCloudSync && gsCloudSync.pushHarvestAdd;
+        try {
+          // (2) jede Option aus dem Quelltext
+          waehler.forEach(w => w.werte.forEach(v => out.quell.push({ wo: w.wo, v: v, db: gsErnteUnitDb(v), label: gsErnteUnitLabel(v) })));
+          // (3) was die zwei Fenster wirklich rendern
+          openHarvestAddModal((typeof myPlants !== 'undefined' && myPlants[0] || {}).id); await warte(250);
+          const sel = document.getElementById('harvest-unit');
+          out.formular = !!sel;
+          const optF = sel ? Array.from(sel.options).map(o => o.value) : [];
+          optF.forEach(v => out.gerendert.push({ wo: '#harvest-unit', v: v, db: gsErnteUnitDb(v) }));
+          // (4) jede Option durch die ECHTE Speicherfunktion: was im Geraet liegt und was an die Cloud gereicht wird
+          const reihen = [];
+          if (window.gsCloudSync) gsCloudSync.pushHarvestAdd = (row) => { reihen.push(row); };
+          for (const v of optF) {
+            localStorage.setItem('gs_ernte_log', '[]'); window._gsErnteLog = null; reihen.length = 0;
+            openHarvestAddModal((typeof myPlants !== 'undefined' && myPlants[0] || {}).id); await warte(60);
+            document.getElementById('harvest-amount').value = '2'; document.getElementById('harvest-unit').value = v;
+            await gsHarvestSubmit();
+            let lokal = null; try { lokal = (JSON.parse(localStorage.getItem('gs_ernte_log') || '[]')[0] || null); } catch (_) {}
+            // _runOp (der eine Engpass vor der Tabelle) ruft gsErnteUnitDb auf die gereichte Einheit — dieselbe Funktion, hier gerufen
+            out.durch.push({ v: v, lokal: lokal ? lokal.unit : '(kein Eintrag)', menge: lokal ? lokal.menge : null, gereicht: reihen.length ? reihen[0].unit : '(nicht gereicht)', cloud: reihen.length ? gsErnteUnitDb(reihen[0].unit) : '(nicht gereicht)' });
+          }
+          zu();
+          // (5) der Ernte-Tracker: seine Knoepfe — und ein Eintrag mit unbekannter Einheit aus dem Bestand
+          const jetzt = new Date().toISOString();
+          localStorage.setItem('gs_ernte_log', JSON.stringify([
+            { id: 'kia-tasse', ts: jetzt, pflanze: 'Minze Prüfstand', emoji: '🌿', menge: 2, unit: 'tasse' },
+            { id: 'kia-gramm', ts: jetzt, pflanze: 'Tomate Prüfstand', emoji: '🍅', menge: 500, unit: 'g' }]));
+          window._gsErnteLog = null;
+          localStorage.setItem('gs_ernte_view', 'all'); localStorage.removeItem('gs_ernte_year');
+          openErnteTracking(); await warte(300);
+          const mc = document.getElementById('modal-content');
+          Array.from(mc ? mc.querySelectorAll('[data-unit]') : []).forEach(b => { const v = b.getAttribute('data-unit'); out.gerendert.push({ wo: 'Ernte-Tracker', v: v, db: gsErnteUnitDb(v) }); });
+          const zeile = (id) => { const b = mc && mc.querySelector('button[onclick*="' + id + '"]'); return b && b.previousElementSibling ? b.previousElementSibling.textContent.replace(/\s+/g, ' ').trim() : null; };
+          out.tasseZeile = zeile('kia-tasse'); out.grammZeile = zeile('kia-gramm');
+          const kopf = mc ? (mc.textContent.match(/🧺 Ernte\s*([\d.]+) kg/) || [])[1] : null;
+          out.kopfKg = kopf != null ? Number(kopf) : null;
+        } catch (e) { out.fehler.push(String(e && e.message || e)); }
+        finally {
+          if (window.gsCloudSync && push0) gsCloudSync.pushHarvestAdd = push0;
+          const z = (k, w) => { if (w == null) localStorage.removeItem(k); else localStorage.setItem(k, w); };
+          z('gs_ernte_log', log0); z('gs_ernte_view', v0); z('gs_ernte_year', j0); z('gs_ernte_unit', u0);
+          window._gsErnteLog = null; zu();
+        }
+        return out;
+      }, waehler);
+      const klagen = [];
+      if (r.fehler.length) klagen.push('Ausnahme in der Seite: ' + r.fehler.join(' | '));
+      if (!r.uid) klagen.push('keine Sitzung (gs_sb_uid) — gsHarvestSubmit kehrt um, der Fall misst nichts');
+      if (!r.formular) klagen.push('#harvest-unit fehlt im Dokument — der Fall misst nichts');
+      if (r.gerendert.filter(x => x.wo === 'Ernte-Tracker').length < 2) klagen.push('der Ernte-Tracker zeigt keine Einheiten-Knöpfe ([data-unit]) — der Fall misst nichts');
+      r.quell.concat(r.gerendert).filter(x => x.db !== x.v).forEach(x => klagen.push(x.wo + ': die Option „' + x.v + '“ wird zu „' + x.db + '“' + (x.label ? ' (die Liste zeigt „' + x.label + '“)' : '')));
+      const imQuelltext = {}; r.quell.forEach(x => { imQuelltext[x.v] = true; });
+      r.gerendert.filter(x => !imQuelltext[x.v]).forEach(x => klagen.push(x.wo + ' rendert die Option „' + x.v + '“, die die Suche im Quelltext nicht fand — die Suche nachziehen'));
+      if (!r.durch.length) klagen.push('keine Option ging durch gsHarvestSubmit — der Fall misst nichts');
+      r.durch.filter(d => d.lokal !== d.v || d.cloud !== d.v || d.menge !== 2).forEach(d => klagen.push('gsHarvestSubmit mit „' + d.v + '“: im Gerät ' + d.menge + ' „' + d.lokal + '“, gereicht „' + d.gereicht + '“, in die Tabelle ginge „' + d.cloud + '“'));
+      // Altbestand: beide Richtungen — die bekannte Einheit steht da wie immer, die unbekannte nie als kg
+      if (r.grammZeile !== '500 g') klagen.push('die Gegenrichtung fehlt: der 500-g-Eintrag steht als „' + r.grammZeile + '“ (erwartet „500 g“) — der Fall misst nichts');
+      if (r.tasseZeile == null) klagen.push('der Eintrag mit unit „tasse“ steht nicht in der Liste „Alle“');
+      else if (/^2 kg$/.test(r.tasseZeile) || !/tasse/i.test(r.tasseZeile)) klagen.push('ein Eintrag mit unit „tasse“ steht in der Liste als „' + r.tasseZeile + '“');
+      if (r.kopfKg !== 0.5) klagen.push('die Jahressumme zeigt ' + r.kopfKg + ' kg (erwartet 0,5: nur die 500 g — die 2 Tassen sind keine 2 kg)');
+      if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+      return { ok: true, info: waehler.length + ' Wähler im Quelltext (' + waehler.map(w => w.wo).join(', ') + '), ' + r.quell.length + ' Optionen + ' + r.gerendert.length + ' gerenderte → alle auf sich selbst · ' + r.durch.length + ' durch gsHarvestSubmit (Gerät = gereicht; der Engpass ruft gsErnteUnitDb, am Quelltext) · Bestand „2 tasse“ steht als „' + r.tasseZeile + '“, Jahressumme ' + r.kopfKg + ' kg' };
     },
   },
   {

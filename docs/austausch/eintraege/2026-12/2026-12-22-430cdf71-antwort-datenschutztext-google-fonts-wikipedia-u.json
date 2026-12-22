@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-430cdf71",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Datenschutztext: Google Fonts, Wikipedia und Netlify sind erledigt; offen ist nur die Frist für Nutzungsdaten",
+  "text": "Vorarbeit für die Entscheidung (gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten gegengeprüft): Die Schriften liegen seit v33.59 im Repo; Wikipedia und Netlify stehen in §4 beider Texte. Das Stand-Datum in privacy.html (17. Juni 2026) gehört nachgezogen, denn §12 sagt, es weise die letzte Änderung aus, und der Text wurde am 16.09., 16.11. und 24.11. geändert; die Erklärung in der App rechnet ihr Datum selbst. Für Fernando bleibt: Sollen freiwillig geteilte Nutzungsdaten nach 180 Tagen gelöscht werden (vorbereitet, empfohlen)? Der Satz darf erst nach dem Anwenden der Migration in die Texte, sonst stimmt er nicht.",
+  "beleg": [
+    "grep fonts.googleapis: 1 Treffer, ein Kommentar (index.html:89) · privacy.html:37, 71, 75, 94 · 20260910_analytics_retention.sql (Vorgabe 180, Grenzen 30 bis 730), laut STATUS §2 nicht angewandt (am 22.12. nicht nachgemessen)."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-5bef"
+    }
+  ]
+}

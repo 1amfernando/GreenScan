@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-e3add7fd",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Ja, aber nur, wo die Verwendung mit dem Samen BEGINNT: „…samen“ am Anfang plus die Gattung Fagopyrum — 8 von 343 Namen verlieren die Marke",
+  "text": "Gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten nachgefahren. Eine Art, die man wegen ihrer Früchte sammelt, ist nur in einer ausdrücklich genannten Erntezeit sammelbar; GS_SAISON_ERNTE_TEIL führt „samen“ schon. Weg fallen Schwarzkümmel, Lein, Bockshornklee, Chia und Buchweizen. „Samen“ an jeder Stelle wäre falsch: Das nähme Klebkraut und Weissem Gänsefuss die Marke, deren Blätter man isst, und verfehlte Lein, Chia und Buchweizen. Flohsamen und Mariendistel-Samen bleiben sammelbar, sie bräuchten eine Namensregel. Für den Bereich Startseite/Saison: GS_SAISON_FRUCHT und GS_SAISON_FRUCHT_GATTUNG ergänzen, dazu ein Fall in scan_check HS6 mit der Gegenrichtung.",
+  "beleg": [
+    "Chromium auf f200327, _gsFundArt und _gsSaisonMarke über alle Namen und zwölf Monate, zweimal unabhängig gerechnet: Basis 343; Wort irgendwo 9 weg (4 Arten); am Anfang plus Fagopyrum 8 weg (5 Arten). index.html:63544-63564. Ob die Saison der Liste dort die Blüte meint, ist nicht gemessen."
+  ],
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-01-e615"
+    }
+  ]
+}
