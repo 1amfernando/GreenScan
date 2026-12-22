@@ -9923,7 +9923,7 @@ function gsGetMostUrgentTask(p) {
   Object.keys(p.tasks).forEach(function(k) {
     var t = p.tasks[k];
     if (!t || !t.active) return;
-    var days = getDaysUntilDue(t.lastDone, t.intervalDays, t.snoozedUntil, t.vorgezogenAuf);
+    var days = _gsTaskDays(t, p, k);
     if (days < bestDays) { bestDays = days; best = {key:k, days:days}; }
   });
   return best;
@@ -9951,8 +9951,8 @@ function gsNewPlantCard(p) {
   // v33.59: Schluessel aus p.tasks (Cloud, Backup) — _gsNachschlag, sonst traf 'constructor' die Prototypkette.
   var _udef = urgent ? _gsNachschlag(TASK_DEFS, urgent.key, null) : null;
   if (_udef) {
-    var lbl = getDueLabel(urgent.days);
-    urgentBadge = '<div class="plant-card-next-task ' + lbl.cls + '">' +
+    var lbl = _gsAufgabeLabel(p.tasks[urgent.key], p, urgent.key);
+    urgentBadge = '<div class="plant-card-next-task ' + lbl.cls + '"' + (lbl.pause ? ' title="' + escHtml(lbl.grund) + '"' : '') + '>' +
       _udef.icon + ' ' + _udef.name + ' · ' + lbl.text +
     '</div>';
   }
@@ -9964,7 +9964,7 @@ function gsNewPlantCard(p) {
     Object.keys(p.tasks).forEach(function(k) {
       var t = p.tasks[k];
       if (!t || !t.active || !TASK_DEFS[k]) return;
-      taskList.push({key:k, days:getDaysUntilDue(t.lastDone, t.intervalDays, t.snoozedUntil, t.vorgezogenAuf), def:TASK_DEFS[k]});
+      taskList.push({key:k, days:_gsTaskDays(t, p, k), def:TASK_DEFS[k]});
     });
     taskList.sort(function(a,b){ return a.days-b.days; });
     taskBtns = taskList.slice(0,4).map(function(t) {
@@ -17274,9 +17274,15 @@ window.GS_I18N_JS_STRINGS = {
   'moon_root':                 '🥕 Wurzeltag',
   'moon_flower':               '🌸 Blütentag',
   'moon_today':                '🌙 Heute:',
-  'ideal_day_for':             '✅ Mondtradition: heute guter Tag für',
-  'not_optimal_pre':           'Mondtradition: besser an',
-  'not_optimal_suffix':        'pflanzen',
+  'mond_neu':                  'Neumond',
+  'mond_viertel1':             'Erstes Viertel',
+  'mond_voll':                 'Vollmond',
+  'mond_viertel3':             'Letztes Viertel',
+  'mond_sichel_zu':            'Zunehmende Sichel',
+  'mond_zunehmend':            'Zunehmender Mond',
+  'mond_abnehmend':            'Abnehmender Mond',
+  'mond_sichel_ab':            'Abnehmende Sichel',
+  'mond_tradition':            'Mond im Zeichen {z}. Der Tagestyp folgt dem Tierkreiszeichen; Kalender nach Sternbildern können abweichen. Das ist Tradition: Jahreszeit, Boden und Wetter gehen vor.',
   'pd_planting_info':          '📐 Pflanzinformationen',
   'pd_planting_depth':         'Pflanztiefe',
   'pd_surface':                'Oberflächennah',
@@ -30320,7 +30326,7 @@ function gsGetDueTasks(){
       Object.keys(p.tasks).forEach(function(k){
         var t = p.tasks[k];
         if (!t || !t.active || !TASK_DEFS[k]) return;
-        var d = getDaysUntilDue(t.lastDone, t.intervalDays, t.snoozedUntil, t.vorgezogenAuf);
+        var d = _gsTaskDays(t, p, k);            // eine pausierte Aufgabe ist nicht fällig (_gsAufgabePause)
         if (d > 2) return;
         var eintrag = { plant:p, key:k, days:d, def:TASK_DEFS[k] };
         // v32.53: Hat ein Sensor die Aufgabe vorgezogen, steht der Grund am
@@ -31605,7 +31611,72 @@ var _GS_KAL_ART = { aufgabe: 'Aufgabe', tagebuch: 'Tagebuch', gepflanzt: 'Gepfla
 var _GS_TB_EMOJI = { note: '📝', water: '💧', fertilize: '🌱', harvest: '🌾', plant: '🌱', pest: '🐛', disease: '🦠', weather: '🌦️', photo: '📸', repot: '🪴', prune: '✂️', check: '👀', mist: '💨', dust: '🧹', rotate: '🔄', observation: '👀' };   // Lina 16: `disease` — Lina notiert Krankheiten im Pflegeverlauf (propose_pest_note)
 
 // Tage bis faellig — mit Verschiebung. Wer eine Faelligkeit braucht, ruft das.
-function _gsTaskDays(t) { return getDaysUntilDue(t && t.lastDone, t && t.intervalDays, t && t.snoozedUntil, t && t.vorgezogenAuf); }
+// Bildprüfung 22.12.2026 (3): mit Pflanze und Schlüssel kennt sie auch die PAUSE — eine Aufgabe, die in ihrer Winterpause
+// oder nach dem Saisonende läge, ist erst danach fällig (bzw. nie mehr: GS_PAUSE_OHNE_ENDE). Ohne die zwei rechnet sie nur
+// das Intervall; wer eine Fälligkeit ANZEIGT, gibt sie mit.
+function _gsTaskDays(t, p, key) {
+  var d = getDaysUntilDue(t && t.lastDone, t && t.intervalDays, t && t.snoozedUntil, t && t.vorgezogenAuf);
+  if (!p || !key) return d;
+  var heute = gsHeuteTag();
+  var pa = _gsAufgabePause(p, key, d > 0 ? _gsKalTagPlus(heute, d) : heute);
+  if (!pa) return d;
+  if (!pa.bis) return GS_PAUSE_OHNE_ENDE;
+  return Math.max(d, _gsDayDiff(pa.bis, heute));
+}
+// ═══ Aufgaben haben eine SAISON (Bildprüfung 22.12.2026, Punkt 3.1) ═══
+// Gemessen: am 22. Dezember standen Tomaten, Gurken und Schwarzwurzel im Freien „seit 3 Tagen" zum Düngen da. Ein Intervall
+// kennt keine Jahreszeit. Zwei Regeln, beide NUR für Pflanzen, die nachweislich draussen stehen (gsPflanzeDraussen === true,
+// oder ein Garten ohne Art — dessen Vorgabe ist Freiland, wie bei den Intervallen):
+//   1 · Düngen ruht von November bis Februar (GS_DUENGEPAUSE).
+//   2 · Eine Kultur, die keinen Frost verträgt (Kulturdaten frost −1), hat ausserhalb ihrer Saison (_gsFrostSaison, dieselbe
+//       Rechnung wie die Frost-Meldung) keine Aufgaben mehr.
+// Drinnen, unter Glas und bei unbekanntem Standort ändert sich nichts. Was ein Sensor vorgezogen hat, bleibt: er misst dort gerade.
+// Gibt null oder { bis: 'JJJJ-MM-TT'|null, kurz, grund }. Nicht gerechnet: „nach der Ernte" — das Ernte-Log sagt nicht, ob es die letzte war.
+var GS_PAUSE_OHNE_ENDE = 9999;
+var GS_DUENGEPAUSE = { von: 11, bis: 2 };   // Monate, einschliesslich
+var _gsPauseKultur = new WeakMap();
+function _gsPflanzeImFreien(p) {
+  var dr = gsPflanzeDraussen(p);
+  if (dr !== null || !p || !p.gardenId) return dr;
+  var g = (typeof gardens !== 'undefined' && Array.isArray(gardens)) ? gardens.find(function (x) { return x && x.id === p.gardenId; }) : null;
+  return (g && !g.kind) ? true : null;
+}
+function _gsAufgabePause(p, key, tag) {
+  try {
+    tag = tag || gsHeuteTag();
+    var t = p && p.tasks && p.tasks[key];
+    if (t && t.vorgezogenAuf && (!t.lastDone || String(t.lastDone) < String(t.vorgezogenAuf))) return null;
+    var mo = +tag.slice(5, 7), jahr = +tag.slice(0, 4);
+    var winter = mo >= GS_DUENGEPAUSE.von || mo <= GS_DUENGEPAUSE.bis;
+    if (!winter && mo >= GS_FROST_SAISON_MONATE[0] && _gsFrostSaison(p, tag) !== 'vorjahr') return null;   // der Normalfall, ohne Nachschlag
+    if (_gsPflanzeImFreien(p) !== true) return null;
+    var sig = [p.name, p.species, p.lat, p.latin, p.variety].join('|'), m = _gsPauseKultur.get(p);
+    if (!m || m.sig !== sig) { m = { sig: sig, k: _gsKulturZuPflanze(p, { teil: true }) }; _gsPauseKultur.set(p, m); }
+    if (m.k && m.k.k && m.k.k.frost === -1) {
+      var sg = _gsFrostSaison(p, tag), pt = _gsPflanzTag(p);
+      // Im selben Frühling angelegt: die Saison ist nicht vorbei, sie hat noch nicht begonnen.
+      if (sg === 'ausser_saison' && mo < GS_FROST_SAISON_MONATE[0] && pt && pt.slice(0, 4) === String(jahr))
+        return { bis: jahr + '-0' + GS_FROST_SAISON_MONATE[0] + '-01', kurz: _gsSatz('Pause bis April'), grund: _gsSatz('Verträgt keinen Frost: draussen beginnt die Saison im April.') };
+      if (sg === 'ausser_saison' || sg === 'vorjahr')
+        return { bis: null, kurz: _gsSatz('Saison vorbei'), grund: _gsSatz('Verträgt keinen Frost und steht im Freien: die Saison ist vorbei. Steht sie geschützt, stelle die Gartenart um.') };
+    }
+    if (key === 'fertilize' && winter)
+      return { bis: (mo >= GS_DUENGEPAUSE.von ? jahr + 1 : jahr) + '-0' + (GS_DUENGEPAUSE.bis + 1) + '-01', kurz: _gsSatz('Winterpause bis März'), grund: _gsSatz('Im Freien wird von November bis Februar nicht gedüngt: die Pflanzen nehmen kaum Nährstoffe auf.') };
+    return null;
+  } catch (_) { return null; }
+}
+// Was neben einer Aufgabe steht: die Pause mit ihrem Grund, sonst die Fälligkeit.
+function _gsAufgabeLabel(t, p, key) {
+  var d = _gsTaskDays(t, p, key);
+  if (d > 0) {
+    var pa = _gsAufgabePause(p, key, _gsKalTagPlus(gsHeuteTag(), Math.max(0, _gsTaskDays(t))));
+    if (pa) return { text: pa.kurz, cls: 'ok', grund: pa.grund, pause: true, days: d };
+  }
+  var l = getDueLabel(d); l.days = d; return l;
+}
+window._gsAufgabePause = _gsAufgabePause;
+// Steht die Kultur im Freien und ist ihre Saison um? Dann ist sie auch nicht mehr „erntebereit“.
+function _gsSaisonVorbei(p) { var pa = _gsAufgabePause(p, 'water'); return !!(pa && !pa.bis); }
 
 // v32.47: Eine Pflanze steht in EINER von zwei Listen — „Meine Pflanzen"
 // (ps_myplants) oder Garten-Pflanzungen (gs_plantings). Wer erledigt,
@@ -32008,7 +32079,7 @@ function gsKalenderEreignisse(von, bis, opts) {
       var p = x.p; if (!p || !p.tasks || typeof TASK_DEFS === 'undefined') return;
       Object.keys(p.tasks).forEach(function (k) {
         var t = p.tasks[k]; if (!t || !t.active || !TASK_DEFS[k]) return;
-        var d = _gsTaskDays(t);
+        var d = _gsTaskDays(t, p, k);
         var tag = d <= 0 ? heute : _gsKalTagPlus(heute, d);
         if (!im(tag)) return;
         var def = TASK_DEFS[k];
@@ -32915,10 +32986,10 @@ window.gsGiessZettel = function(von, bis){
       Object.keys(p.tasks).forEach(function(k){
         var t = p.tasks[k], def = TASK_DEFS[k]; if (!t || !t.active || !def) return;
         var iv = parseInt(t.intervalDays, 10); if (!isFinite(iv) || iv <= 0) iv = 7;
-        var d = _gsTaskDays(t); var tag = _gsKalTagPlus(von, Math.max(0, d));
+        var d = _gsTaskDays(t, p, k); if (d >= GS_PAUSE_OHNE_ENDE) return; var tag = _gsKalTagPlus(von, Math.max(0, d));
         var n = 0;
         while (tag <= bis && n < 60) {
-          if (tag >= von) out.push({ datum: tag, pflanze: p.name || '?', pflanze_id: p.id, liste: x.liste, ort: ort, key: k, aufgabe: (def.icon || '') + ' ' + (def.name || k), intervall: iv, ueberfaellig: n === 0 && d < 0 });
+          if (tag >= von && !_gsAufgabePause(p, k, tag)) out.push({ datum: tag, pflanze: p.name || '?', pflanze_id: p.id, liste: x.liste, ort: ort, key: k, aufgabe: (def.icon || '') + ' ' + (def.name || k), intervall: iv, ueberfaellig: n === 0 && d < 0 });
           tag = _gsKalTagPlus(tag, iv); n++;
         }
       });
@@ -43663,15 +43734,10 @@ function getDueLabel(daysUntil){
   return {text:inDays, cls:'ok'};
 }
 
+// Bildprüfung 22.12.2026 (5): das Abzeichen in der Leiste zählte nur „Meine Pflanzen" (1), daneben standen 37 heute fällige.
+// Eine Frage, eine Funktion: gsGetDueTasks kennt beide Listen und die Pausen.
 function countOverdueTasks(){
-  var n = 0;
-  myPlants.forEach(p => {
-    if(!p.tasks) return;
-    Object.entries(p.tasks).forEach(([k, t]) => {
-      if(t.active && getDaysUntilDue(t.lastDone, t.intervalDays, t.snoozedUntil, t.vorgezogenAuf) <= 0) n++;
-    });
-  });
-  return n;
+  return gsGetDueTasks().filter(function(x){ return x.days <= 0; }).length;
 }
 
 // ═══ EVENT DELEGATION — Meine Pflanzen (iOS Safari sicher) ═══
@@ -43747,7 +43813,7 @@ function renderMyPlants() {
       Object.keys(p.tasks).forEach(function(k){
         var t = p.tasks[k];
         if (!t || !t.active || !TASK_DEFS[k]) return;
-        var d = getDaysUntilDue(t.lastDone, t.intervalDays, t.snoozedUntil, t.vorgezogenAuf);
+        var d = _gsTaskDays(t, p, k);
         if (d <= 2) { allDue.push({ plant:p, key:k, days:d }); anyDue = true; }
       });
     }
@@ -44819,13 +44885,14 @@ function openTaskManager(plantId){
     const opts = def.intervals.map(o =>
       '<option value="' + o.v + '"' + (o.v===iv?' selected':'') + '>' + o.l + '</option>'
     ).join('');
-    const daysLeft = task.lastDone ? getDaysUntilDue(task.lastDone, iv, task.snoozedUntil, task.vorgezogenAuf) : 0;
-    const due = task.lastDone ? getDueLabel(daysLeft) : {text:_t('task_never_done','Noch nie erledigt'), cls:'overdue'};
+    const lab = _gsAufgabeLabel(task, p, key);
+    const due = (task.lastDone || lab.pause) ? lab : {text:_t('task_never_done','Noch nie erledigt'), cls:'overdue'};
     html += '<div class="dsec" style="margin-bottom:8px;opacity:' + (active?'1':'.55') + '">' +
       '<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px;">' +
         '<span style="font-size:var(--fs-2xl)">' + def.icon + '</span>' +
         '<div style="flex:1"><div style="font-size:var(--fs-md);font-weight:700;color:var(--text)">' + def.name + '</div>' +
-          '<div class="mp-task-due ' + due.cls + '" style="font-size:var(--fs-sm);">' + due.text + '</div></div>' +
+          '<div class="mp-task-due ' + due.cls + '" style="font-size:var(--fs-sm);">' + due.text + '</div>' +
+          (due.pause ? '<div style="font-size:var(--fs-sm);color:var(--muted);line-height:1.4;">⏸ ' + escHtml(due.grund) + '</div>' : '') + '</div>' +
         '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;">' +
           '<input type="checkbox" ' + (active?'checked':'') + ' onchange="toggleTask(\'' + _gsOcStr(plantId) + '\',\'' + _gsOcStr(key) + '\',this.checked)" style="width:17px;height:17px;accent-color:var(--g-main)">' +
           '<span style="font-size:var(--fs-sm);font-weight:700;color:var(--g-main)">' + _t('tm_active','Aktiv') + '</span>' +
@@ -47016,7 +47083,7 @@ const SEASON_DATA = [
   {name:'Zwiebeln',     emoji:'🧅',cat:'gemuese',  sow:[0,0,1,1,0,0,0,0,0,0,0,0], plant:[0,0,1,1,0,0,0,0,0,0,0,0], harvest:[0,0,0,0,0,0,1,1,1,0,0,0], tip:'Steckzwiebeln sind einfacher als Aussaat.'},
   {name:'Knoblauch',    emoji:'🧄',cat:'gemuese',  sow:[0,0,0,0,0,0,0,0,1,1,1,0], plant:[0,0,0,0,0,0,0,0,1,1,1,0], harvest:[0,0,0,0,0,1,1,0,0,0,0,0], tip:'Herbst-Pflanzung für beste Ernte. Über Winter im Boden.'},
   {name:'Brokkoli',     emoji:'🥦',cat:'gemuese',  sow:[0,0,1,1,0,0,1,0,0,0,0,0], plant:[0,0,0,1,1,0,1,1,0,0,0,0], harvest:[0,0,0,0,0,1,0,0,1,1,0,0], tip:'Haupt- und Seitenröschen ernten. Kühl und gleichmässig giessen.'},
-  {name:'Lauch',        emoji:'🧅',cat:'gemuese',  sow:[0,1,1,1,0,0,0,0,0,0,0,0], plant:[0,0,0,0,1,1,0,0,0,0,0,0], harvest:[0,0,0,0,0,0,0,1,1,1,1,1], tip:'Tiefe Pflanzlöcher für viel Weiss. Winterfest!'},
+  {name:'Lauch',        emoji:'🥬',cat:'gemuese',  sow:[0,1,1,1,0,0,0,0,0,0,0,0], plant:[0,0,0,0,1,1,0,0,0,0,0,0], harvest:[1,1,1,0,0,0,0,1,1,1,1,1], tip:'Tiefe Pflanzlöcher für viel Weiss. Winterlauch bleibt im Beet und wird bis ins Frühjahr geerntet.'},
   // ── OBST ──────────────────────────────────────────────────
   {name:'Erdbeeren',    emoji:'🍓',cat:'frucht',     sow:[0,0,0,0,0,0,0,0,0,0,0,0], plant:[0,0,1,1,0,0,0,1,1,0,0,0], harvest:[0,0,0,0,0,1,1,1,0,0,0,0], tip:'Frigo-Pflanzen im Frühjahr = Ernte noch im selben Jahr.'},
   {name:'Himbeeren',    emoji:'🫐',cat:'frucht',     sow:[0,0,0,0,0,0,0,0,0,0,0,0], plant:[0,0,1,1,0,0,0,0,1,1,0,0], harvest:[0,0,0,0,0,0,1,1,0,1,1,0], tip:'Somber- und Herbstsorten verfügbar. Stützpfähle nötig.'},
@@ -47110,6 +47177,8 @@ function filterSeason(cat, btn) {
   renderSeasonList();
 }
 
+// Bildprüfung 22.12.2026: auf dem Bildschirm stand der Schlüssel („Gemuese")
+var GS_SAISON_KAT = { gemuese: 'Gemüse', frucht: 'Früchte', kraut: 'Kräuter', wildpflanze: 'Wildpflanzen', pilz: 'Pilze' };
 function renderSeasonList() {
   const list = document.getElementById('season-list');
   if (!list) return;
@@ -47202,7 +47271,7 @@ function renderSeasonList() {
       var _arr = item[key];
       var _why = '', _whyCol = cat.color;
       if (_arr) {
-        var _prev = m > 0 ? _arr[m-1] : 0, _next = m < 11 ? _arr[m+1] : 0;
+        var _prev = _arr[(m + 11) % 12], _next = _arr[(m + 1) % 12];   // das Jahr ist ein Ring: im Dezember ist die Ernte nicht „bald vorbei", wenn sie im Januar weitergeht
         if (key === 'sow')          { if (!_next) { _why = '⏳ ' + _t('season_last_sow','Letzte Aussaat-Chance'); _whyCol = 'var(--c-warn-d)'; } else if (!_prev) _why = '🌱 ' + _t('season_sow_open','Aussaat-Fenster beginnt'); }
         else if (key === 'plant')   { if (!_next) { _why = '⏳ ' + _t('season_last_plant','Letzte Pflanz-Chance'); _whyCol = 'var(--c-warn-d)'; } else if (!_prev) _why = '🪴 ' + _t('season_plant_open','Pflanzzeit beginnt'); }
         else if (key === 'harvest') { if (!_prev) _why = '🌾 ' + _t('season_harvest_start','Erste Ernte'); else if (!_next) { _why = '🧺 ' + _t('season_harvest_last','Letzte Ernte — bald vorbei'); _whyCol = 'var(--c-warn-d)'; } else _why = '✅ ' + _t('season_harvest_peak','Volle Erntezeit'); }
@@ -47215,7 +47284,7 @@ function renderSeasonList() {
           '<span style="font-size:var(--fs-2xl);">' + item.emoji + '</span>' +
           '<div style="flex:1;">' +
             '<div style="font-size:var(--fs-md);font-weight:700;color:var(--text);">' + item.name + _star + '</div>' +
-            '<div style="font-size:var(--fs-xs);color:var(--muted);text-transform:capitalize;">' + item.cat + '</div>' +
+            '<div style="font-size:var(--fs-xs);color:var(--muted);">' + escHtml(_gsNachschlag(GS_SAISON_KAT, item.cat, item.cat)) + '</div>' +
           '</div>' +
           '<div style="font-size:var(--fs-xs);font-weight:700;background:' + cat.color + '22;color:var(--text);padding:3px 8px;border-radius:var(--r-sm);">' + MONTH_NAMES[m] + '</div>' +
         '</div>' +
@@ -47247,11 +47316,30 @@ async function gsRenderSeasonRegionPanel() {
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
   var ed = function(s){ return (typeof gsHTMLEscape === 'function') ? gsHTMLEscape(String(s==null?'':s)) : String(s==null?'':s).replace(/[<>&"]/g, function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]; }); };
 
-  var slug = null;
-  try { slug = localStorage.getItem('gs_region'); } catch(_){}
+  var st = { zustand: 'offen', region: null };
+  try { st = await gsRegionStand(); } catch(_){}
+  // Handwahl und Standort widersprechen sich: fragen, statt Ratschläge für den falschen Ort zu zeigen
+  if (st.zustand === 'widerspruch') {
+    var knopf = 'border-radius:var(--r-sm);padding:10px 14px;font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;min-height:44px;';
+    host.innerHTML = '<div id="season-region-frage" role="group" style="background:var(--card);border:1.5px solid var(--border);border-radius:var(--r-md);padding:13px 15px;margin-bottom:14px;">' +
+      '<div style="font-size:var(--fs-md);font-weight:800;color:var(--text);margin-bottom:4px;">📍 ' + ed(_gsSatz('Welche Region gilt für deinen Garten?')) + '</div>' +
+      '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;margin-bottom:10px;">' + ed(_gsSatz('Gewählt ist „{1}“. Dein Standort liegt bei {2} ({3}).', st.wahl.region_name, st.ort.ort, st.ort.kanton)) + '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+        (st.vorschlag ? '<button type="button" onclick="gsRegionUebernehmen(\'' + _gsOcStr(st.vorschlag.slug) + '\')" style="background:var(--fill-brand);color:#fff;border:none;' + knopf + '">' + ed(_gsSatz('„{1}“ verwenden', st.vorschlag.region_name)) + '</button>'
+          : '<button type="button" onclick="gsRegionUebernehmen(\'\')" style="background:var(--fill-brand);color:#fff;border:none;' + knopf + '">' + ed(_gsSatz('Region entfernen')) + '</button>') +
+        '<button type="button" onclick="gsRegionBestaetigen(\'' + _gsOcStr(st.ort.kanton) + '\')" style="background:transparent;color:var(--text);border:1.5px solid var(--border);' + knopf + '">' + ed(_gsSatz('„{1}“ behalten', st.wahl.region_name)) + '</button>' +
+      '</div></div>';
+    return;
+  }
+  if (st.zustand === 'ort_ohne_kalender') {
+    host.innerHTML = '<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 15px;margin-bottom:14px;font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">📍 ' +
+      ed(_gsSatz('Für {1} ({2}) gibt es noch keinen Regional-Kalender. Die Monate unten gelten für die ganze Schweiz.', st.ort.ort, st.ort.kanton)) +
+      ' <button type="button" onclick="openRegionalCalendarModal()" style="background:none;border:none;color:var(--c-success);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;padding:4px 0;min-height:24px;">' + ed(_t('season_region_cta_btn','Region wählen')) + ' ›</button></div>';
+    return;
+  }
 
   // Keine Region → sanfte Einladung (kein Druck)
-  if (!slug) {
+  if (st.zustand === 'offen') {
     host.innerHTML = '<div style="background:var(--bg-success-soft);border:1.5px dashed #81c784;border-radius:var(--r-md);padding:13px 15px;margin-bottom:14px;">' +
       '<div style="font-size:var(--fs-md);font-weight:800;color:var(--c-success-d);margin-bottom:3px;">📍 ' + ed(_t('season_region_cta_title','Lokale Saison-Tipps')) + '</div>' +
       '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;margin-bottom:9px;">' + ed(_t('season_region_cta_body','Wähle deine Schweizer Region — dann zeigt der Kalender Frostdaten, Wachstumssaison und was genau bei dir gerade dran ist.')) + '</div>' +
@@ -47261,8 +47349,7 @@ async function gsRenderSeasonRegionPanel() {
   }
 
   // Region gesetzt → autoritative Daten laden
-  var r = null;
-  try { r = (typeof gsGetRegionContext === 'function') ? await gsGetRegionContext() : null; } catch(_){}
+  var r = st.region;
   if (!r) { host.innerHTML = ''; return; } // DB nicht erreichbar → still, Rest des Kalenders bleibt nutzbar
 
   var months = ['january','february','march','april','may','june','july','august','september','october','november','december'];
@@ -47280,7 +47367,8 @@ async function gsRenderSeasonRegionPanel() {
 
   var h = '<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:13px 15px;margin-bottom:14px;box-shadow:var(--shadow-sm);">';
   h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
-       '<div style="font-size:var(--fs-md);font-weight:800;color:var(--g-dark);">📍 ' + ed(r.region_name) + '</div>' +
+       '<div style="font-size:var(--fs-md);font-weight:800;color:var(--g-dark);">📍 ' + ed(r.region_name) +
+         (st.zustand === 'ort' ? '<div style="font-size:var(--fs-xs);font-weight:600;color:var(--muted);margin-top:2px;">' + ed(_gsSatz('nach deinem Standort bei {1}', st.ort.ort)) + '</div>' : '') + '</div>' +
        '<button onclick="openRegionalCalendarModal()" style="background:none;border:none;color:var(--c-success);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;padding:2px 0;-webkit-tap-highlight-color:transparent;">' + ed(_t('season_region_change','wechseln')) + ' ›</button>' +
        '</div>';
   // Klima-Fakten als Chips
@@ -49974,20 +50062,87 @@ async function gsLoadRegionalCalendars(force) {
   try {
     var r = await sbFetch('/rest/v1/regional_garden_calendars?select=*&order=altitude_m_min.asc&limit=50', { method: 'GET' });
     var rows = (r && Array.isArray(r.data)) ? r.data : [];
-    window._gsRegionCache = { rows: rows, ts: Date.now() };
+    if (rows.length) window._gsRegionCache = { rows: rows, ts: Date.now() };   // ein gescheiterter Abruf galt sonst 30 Minuten als „keine Regionen“
     return rows;
   } catch(_) { return []; }
 }
 window.gsLoadRegionalCalendars = gsLoadRegionalCalendars;
 
-// Liefert das aktuelle Region-Objekt fuer KI-Planer-Constraints.
-// Kann von garden-scan-analyze / plan-iterate als Kontext genutzt werden.
+// ═══ Welche Region gilt? (Bildprüfung 22.12.2026, Punkt 3.2) ═══
+// Gemessen: der Saisonkalender zeigte das Wallis, der Garten liegt in einem anderen Kanton. `gs_region` ist eine einmal
+// gespeicherte Handwahl, die nie jemand gegen den Standort hielt. Jetzt folgt die Region dem Standort (Kanton und Höhe der
+// nächsten Gemeinde, aus unserer Tabelle ch_municipalities; der genaue Punkt verlässt das Gerät nicht: gefragt wird ein Rechteck).
+// Eine Handwahl gilt, solange sie passt oder ausdrücklich bestätigt ist (`gs_region_bestaetigt` = "slug|KT");
+// widerspricht sie dem Ort, wird GEFRAGT. Zustände: 'wahl' · 'ort' · 'widerspruch' · 'ort_ohne_kalender' · 'nicht_pruefbar' · 'offen'.
+var GS_REGION_HOEHE_TOLERANZ = 200;   // m ausserhalb des Höhenbands, die noch als „passt" gelten
+window._gsOrtGemeindeCache = null;    // { key, val }
+async function _gsOrtGemeinde() {
+  try {
+    var loc = _gsObjektLesen('gs_user_location');
+    if (!loc || (window.gsIstOrtsFallback && window.gsIstOrtsFallback(loc))) return null;
+    var lat = parseFloat(loc.lat != null ? loc.lat : loc.latitude);
+    var lon = parseFloat(loc.lon != null ? loc.lon : (loc.lng != null ? loc.lng : loc.longitude));
+    if (!isFinite(lat) || !isFinite(lon) || typeof sbFetch !== 'function') return null;
+    var key = lat.toFixed(2) + '|' + lon.toFixed(2);
+    if (window._gsOrtGemeindeCache && window._gsOrtGemeindeCache.key === key) return window._gsOrtGemeindeCache.val;
+    var g = _gsOrtGrob(lat, lon) || { lat: +lat.toFixed(2), lng: +lon.toFixed(2) };
+    var br = await sbFetch('/rest/v1/ch_municipalities?select=name,canton_code,elevation_m,lat,lon' +
+      '&lat=gte.' + (g.lat - 0.25).toFixed(2) + '&lat=lte.' + (g.lat + 0.25).toFixed(2) +
+      '&lon=gte.' + (g.lng - 0.4).toFixed(2) + '&lon=lte.' + (g.lng + 0.4).toFixed(2) + '&limit=500', { method: 'GET' });
+    var best = null, bestD = Infinity, c = Math.cos(lat * Math.PI / 180);
+    ((br && Array.isArray(br.data)) ? br.data : []).forEach(function (m) {
+      if (m.lat == null || m.lon == null || !m.canton_code) return;
+      var dy = m.lat - lat, dx = (m.lon - lon) * c, d = dy * dy + dx * dx;
+      if (d < bestD) { bestD = d; best = m; }
+    });
+    var val = best ? { ort: String(best.name || ''), kanton: String(best.canton_code), hoehe: (typeof best.elevation_m === 'number') ? best.elevation_m : null } : null;
+    if (br && !br.error) window._gsOrtGemeindeCache = { key: key, val: val };
+    return val;
+  } catch (_) { return null; }
+}
+// Meter ausserhalb des Höhenbands (0 = darin); ohne Höhe null.
+function _gsRegionAbstand(r, hoehe) {
+  if (hoehe == null || r.altitude_m_min == null || r.altitude_m_max == null) return null;
+  return hoehe < r.altitude_m_min ? r.altitude_m_min - hoehe : hoehe > r.altitude_m_max ? hoehe - r.altitude_m_max : 0;
+}
+function _gsRegionPasst(r, g) {
+  if (!r || !g || !Array.isArray(r.canton_codes) || r.canton_codes.indexOf(g.kanton) < 0) return false;
+  var a = _gsRegionAbstand(r, g.hoehe);
+  return a == null || a <= GS_REGION_HOEHE_TOLERANZ;
+}
+// Die passende Region zum Ort — oder null, wenn es keine gibt oder ohne Höhe mehrere in Frage kommen. Nie geraten.
+function _gsRegionFuerOrt(rows, g) {
+  var k = (rows || []).filter(function (r) { return _gsRegionPasst(r, g); });
+  if (g && g.hoehe == null) return k.length === 1 ? k[0] : null;
+  var mitte = function (r) { return Math.abs(g.hoehe - (r.altitude_m_min + r.altitude_m_max) / 2); };
+  k.sort(function (a, b) { return (_gsRegionAbstand(a, g.hoehe) - _gsRegionAbstand(b, g.hoehe)) || (mitte(a) - mitte(b)); });
+  return k[0] || null;
+}
+async function gsRegionStand() {
+  var slug = null, best = null;
+  try { slug = localStorage.getItem('gs_region'); best = localStorage.getItem('gs_region_bestaetigt'); } catch(_){}
+  var beide = await Promise.all([gsLoadRegionalCalendars(), _gsOrtGemeinde()]);
+  var rows = beide[0], g = beide[1];
+  if (!rows.length) return { zustand: (slug || g) ? 'nicht_pruefbar' : 'offen', region: null, ort: g, vorschlag: null };   // Kalender nicht geladen: keine Aussage
+  var wahl = slug ? (rows.find(function(r){ return r.slug === slug; }) || null) : null;
+  var ort = g ? _gsRegionFuerOrt(rows, g) : null;
+  if (wahl && (!g || _gsRegionPasst(wahl, g) || best === slug + '|' + g.kanton)) return { zustand: 'wahl', region: wahl, ort: g, vorschlag: ort };
+  if (wahl) return { zustand: 'widerspruch', region: ort, wahl: wahl, ort: g, vorschlag: ort };
+  if (ort) return { zustand: 'ort', region: ort, ort: g, vorschlag: ort };
+  return { zustand: g ? 'ort_ohne_kalender' : (slug ? 'nicht_pruefbar' : 'offen'), region: null, ort: g, vorschlag: null };
+}
+function gsRegionBestaetigen(kanton) {
+  try { localStorage.setItem('gs_region_bestaetigt', localStorage.getItem('gs_region') + '|' + kanton); } catch (_) {}
+  gsRenderSeasonRegionPanel();
+}
+function gsRegionUebernehmen(slug) {
+  gsRegionPickChange(slug || '');
+  if (!slug) gsRenderSeasonRegionPanel();
+}
+// Liefert das geltende Region-Objekt fuer KI-Planer, Pilz-Saison und Saisonkalender (gsRegionStand). Widerspricht die Handwahl
+// dem Ort, gilt bis zur Antwort der Ort — nie die Wahl, die nachweislich nicht passt.
 async function gsGetRegionContext() {
-  var slug = null;
-  try { slug = localStorage.getItem('gs_region'); } catch(_){}
-  if (!slug) return null;
-  var rows = await gsLoadRegionalCalendars();
-  return rows.find(function(r){ return r.slug === slug; }) || null;
+  return (await gsRegionStand()).region;
 }
 window.gsGetRegionContext = gsGetRegionContext;
 
@@ -50016,8 +50171,11 @@ async function openRegionalCalendarModal() {
     try { saved = localStorage.getItem('gs_region'); } catch(_){}
     if (saved) {
       picker.value = saved;
-      gsRegionPickChange(saved);
-    } else if (content) {
+      gsRenderRegionalContent(saved);   // nur zeigen: beim Öffnen wird nichts gewählt
+    } else {
+      var st = await gsRegionStand();
+      if (st.region) { picker.value = st.region.slug; gsRenderRegionalContent(st.region.slug); }   // Vorschlag nach dem Standort, nicht gespeichert
+      else if (content)
       content.innerHTML = '<div style="padding:18px 14px;text-align:center;color:var(--muted);font-size:var(--fs-md);line-height:1.6;">Wähle deine Schweizer Region oben.<br><span style="font-size:var(--fs-sm);">Tipp: ähnliche Höhenlage wie dein Garten = ähnliche Aussaat-/Erntezeiten.</span></div>';
     }
   }
@@ -50032,6 +50190,7 @@ function gsRegionPickChange(slug) {
   try { localStorage.setItem('gs_region', slug); } catch(_){}
   _md();
   gsRenderRegionalContent(slug);
+  try { gsRenderSeasonRegionPanel(); } catch(_){}
   if (typeof showProfileToast === 'function') showProfileToast('📍 Region gespeichert', 'success', 2000);
 }
 window.gsRegionPickChange = gsRegionPickChange;
@@ -67435,7 +67594,7 @@ const PLANT_DB = {
     fruchtfolge:4, fruchtfolge_nach:['Bohnen','Salat'], fruchtfolge_nicht:['Zucchini','Gurken'],
     yield_kg_m2:'5–10'},
   // ─── LILIENGEWÄCHSE ────────────────────────────────────
-  'Lauch': {emoji:'🧅', minDays:120, maxDays:150, sun:'full_sun', water:'medium', frost:1, category:'gemüse',
+  'Lauch': {emoji:'🥬', minDays:120, maxDays:150, sun:'full_sun', water:'medium', frost:1, category:'gemüse',
     tracht:'I', familie:'Liliengewächse', latName:'Allium porrum',
     pflanztiefe:15, pflanzabstand:10, reihenabstand:30, saattiefe:1,
     keimtyp:'dunkel', keimtemp:'10–18°C', bodentemp:7, keimDays:'12–15',
@@ -70766,21 +70925,11 @@ function gsPPbuildAgronomyRef(){
   } catch(_) { return ''; }
 }
 
-// Mondphase für das aktuelle Datum (vereinfachter Conway-Algorithmus)
+// Mondphase für den Planer — dieselbe Rechnung wie der Mondkalender (getMoonPhase); bis v33.117 eine zweite Formel mit eigenen Namen.
 function gsPPmoonPhase(date) {
-  date = date || new Date();
-  var y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
-  var r = y % 100; r %= 19;
-  if (r > 9) r -= 19;
-  r = ((r * 11) % 30) + m + d;
-  if (m < 3) r += 2;
-  r -= ((y < 2000) ? 4 : 8.3);
-  r = Math.floor(r + 0.5) % 30;
-  if (r < 0) r += 30;
-  var phases = ['🌑 Neumond','🌒 zunehmend (jung)','🌓 Halbmond zun.','🌔 zunehmend voll','🌕 Vollmond','🌖 abnehmend voll','🌗 Halbmond abn.','🌘 abnehmend (alt)'];
-  var idx = Math.min(7, Math.floor(r / 3.75));
-  var advice = idx <= 3 ? 'Zunehmend: Blatt/Frucht aussäen — gut für oberirdische Ernte' : 'Abnehmend: Wurzel/Knolle aussäen — gut für unterirdische Ernte';
-  return { phase: phases[idx], age: r, advice: advice };
+  var m = getMoonPhase(date || new Date());
+  return { phase: m.icon + ' ' + m.phase, age: m.age,
+           advice: (m.zunehmend ? 'Zunehmend: traditionell für oberirdisch Wachsendes' : 'Abnehmend: traditionell für Wurzeln und Knollen') + ' (nur Tradition, Jahreszeit und Frost gehen vor)' };
 }
 
 // Nutzer-Kontext für den Planer: bisherige Gärten + letzte Scans
@@ -77992,11 +78141,11 @@ function gsBuildPlanRotation(analysis){
 // Tab 5 — Mondphasen: Pflanzen nach lunar_phase_optimal gruppiert
 function gsBuildPlanLunar(analysis){
   var rp = (analysis && analysis.recommended_plants) || [];
-  var phases = [{ k:'wurzel', e:'🥕', l:'Wurzeltage', c:'#a0522d', tip:'Nach der Mondtradition: Wurzelgemüse bei abnehmendem Mond säen.' },{ k:'blatt', e:'🥬', l:'Blatttage', c:'#43a047', tip:'Nach der Mondtradition: Blattgemüse und Kräuter bei zunehmendem Mond säen.' },{ k:'blüte', e:'🌸', l:'Blütentage', c:'#d81b60', tip:'Nach der Mondtradition: Blühpflanzen, Brokkoli und Blumenkohl an Blütentagen.' },{ k:'frucht', e:'🍅', l:'Fruchttage', c:'#e64a19', tip:'Nach der Mondtradition: Fruchtgemüse (Tomate, Bohne, Kürbis) an Fruchttagen.' }];
+  var phases = [{ k:'wurzel', e:'🥕', l:'Wurzeltage', c:'#a0522d', tip:'Traditionell für Wurzelgemüse.' },{ k:'blatt', e:'🥬', l:'Blatttage', c:'#43a047', tip:'Traditionell für Blattgemüse und Kräuter.' },{ k:'blüte', e:'🌸', l:'Blütentage', c:'#d81b60', tip:'Traditionell für Blühpflanzen, Brokkoli und Blumenkohl.' },{ k:'frucht', e:'🍅', l:'Fruchttage', c:'#e64a19', tip:'Traditionell für Fruchtgemüse (Tomate, Bohne, Kürbis).' }];
   var byPhase = {};
   rp.forEach(function(pl){ var ph = String(pl.lunar_phase_optimal || '').toLowerCase(); if (!byPhase[ph]) byPhase[ph] = []; byPhase[ph].push(pl); });
   if (!phases.some(function(p){ return (byPhase[p.k]||[]).length; })) return '<div style="padding:18px;text-align:center;color:var(--muted);font-size:var(--fs-sm);">Keine Mondphasen-Daten in diesem Plan (älterer Plan?).</div>';
-  var out = '<div style="padding:4px 0;"><div style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:10px;line-height:1.5;">🌙 Aussaat nach der Mondtradition: deine Pflanzen, nach Mondtag geordnet.</div>';
+  var out = '<div style="padding:4px 0;"><div style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:10px;line-height:1.5;">🌙 Traditioneller Mondkalender. Eine Wirkung ist nicht belegt: Jahreszeit, Boden und Wetter gehen vor.</div>';
   out += phases.map(function(p){
     var list = byPhase[p.k] || [];
     return '<div style="background:var(--card);border:1.5px solid var(--border);border-radius:var(--r-md);padding:11px 13px;margin-bottom:9px;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:var(--fs-xl);">' + p.e + '</span><span style="font-size:var(--fs-md);font-weight:800;color:' + p.c + ';">' + p.l + '</span><span style="margin-left:auto;font-size:var(--fs-sm);font-weight:700;color:var(--muted);">' + list.length + ' Pflanzen</span></div>' +
@@ -82222,8 +82371,9 @@ async function renderGarden() {
       gPlantings.forEach(p => {
         const info = getPlantInfo(p.name);
         const harvestInfo = calcHarvestDate(p, null); // no weather yet
-        const statusCls = harvestInfo.daysLeft === 0 ? 'status-ready' : harvestInfo.daysGrown > harvestInfo.adjustedDays * 1.1 ? 'status-late' : 'status-growing';
-        const statusTxt = harvestInfo.daysLeft === 0 ? _t('garden_harvest_ready','🌟 Erntebereit!') : _t('garden_days_left_prefix','Noch') + ' ' + harvestInfo.daysLeft + ' ' + _t('unit_days','Tage');
+        const vorbei = _gsSaisonVorbei(p);
+        const statusCls = vorbei ? 'status-growing' : harvestInfo.daysLeft === 0 ? 'status-ready' : harvestInfo.daysGrown > harvestInfo.adjustedDays * 1.1 ? 'status-late' : 'status-growing';
+        const statusTxt = vorbei ? _gsSatz('Saison vorbei') : harvestInfo.daysLeft === 0 ? _t('garden_harvest_ready','🌟 Erntebereit!') : _t('garden_days_left_prefix','Noch') + ' ' + harvestInfo.daysLeft + ' ' + _t('unit_days','Tage');
 
         html += '<div class="planting-row" onclick="openPlantingDetail(\'' + _gsOcStr(p.id) + '\')">';
         html += '<div class="planting-emoji">' + info.emoji + '</div>';
@@ -82461,32 +82611,42 @@ function savePlanting() {
 
 // MONDKALENDER – Exakte astronomische Berechnung
 
-function getMoonAge(date) {
-  // Known new moon: 2024-01-11 at 11:57 UTC
-  const knownNewMoon = new Date('2024-01-11T11:57:00Z');
-  const lunarCycle = 29.53058867; // Tage
-  const diffDays = (date - knownNewMoon) / 86400000;
-  const cycles = diffDays / lunarCycle;
-  const age = (cycles - Math.floor(cycles)) * lunarCycle;
-  return age; // 0 = Neumond, ~14.75 = Vollmond
+// Bildprüfung 22.12.2026 (3.3), Brett 2026-12-22-aa722c92: EINE Mondrechnung. Vorher drei Fehler zugleich:
+//  · die Phase hiess vom ersten Viertel bis Vollmond „Zunehm. Halbmond", auch bei 96 % Beleuchtung;
+//  · der Tagestyp kam aus der PHASE; in jedem Aussaatkalender ist er die Stellung des Mondes im Tierkreis;
+//  · gsPPmoonPhase rechnete mit einer zweiten Formel und eigener Namensliste („zunehmend voll").
+// Gerechnet mit den grössten Gliedern der Mondbahn (Meeus, Astronomical Algorithms, Kap. 47/48; Fehler unter 1°).
+// Der Tagestyp folgt dem TierkreisZEICHEN (zwölf gleiche Abschnitte ab dem Frühlingspunkt). Kalender nach
+// STERNBILDERN (ungleich lang, um rund ein Zeichen versetzt) kommen zu anderen Tagen; die Anzeige sagt das.
+var GS_TIERKREIS = [['Widder','frucht'],['Stier','wurzel'],['Zwillinge','blüte'],['Krebs','blatt'],['Löwe','frucht'],['Jungfrau','wurzel'],
+                    ['Waage','blüte'],['Skorpion','blatt'],['Schütze','frucht'],['Steinbock','wurzel'],['Wassermann','blüte'],['Fische','blatt']];
+function _gsMondLage(date) {
+  var T = ((+date) / 86400000 + 2440587.5 - 2451545) / 36525, g = Math.PI / 180;
+  var n = function (x) { return ((x % 360) + 360) % 360; }, sin = function (x) { return Math.sin(x * g); };
+  var L = 218.3164477 + 481267.88123421 * T, D = 297.8501921 + 445267.1114034 * T;
+  var M = 357.5291092 + 35999.0502909 * T, A = 134.9633964 + 477198.8675055 * T, F = 93.272095 + 483202.0175233 * T;
+  var mond = L + 6.289 * sin(A) + 1.274 * sin(2 * D - A) + 0.658 * sin(2 * D) + 0.214 * sin(2 * A) - 0.186 * sin(M) - 0.114 * sin(2 * F);
+  var sonne = 280.46646 + 36000.76983 * T + 1.915 * sin(M) + 0.02 * sin(2 * M);
+  return { laenge: n(mond), abstand: n(mond - sonne) };   // abstand: 0 Neumond · 90 erstes Viertel · 180 Vollmond · 270 letztes Viertel
 }
-
 function getMoonPhase(date) {
-  const age = getMoonAge(date);
-  const illumination = Math.round((1 - Math.cos(age / 29.53058867 * 2 * Math.PI)) / 2 * 100);
-
-  let phase, icon, type, gardenTip;
-  if      (age < 1.85)  { phase='Neumond';         icon='🌑'; type='wurzel';  gardenTip='Nach der Mondtradition: Ruhephase – nicht pflanzen, ernten oder düngen'; }
-  else if (age < 7.38)  { phase='Zunehmend ☽';     icon='🌒'; type='frucht';  gardenTip='Nach der Mondtradition: Früchte pflanzen, Samen aussäen'; }
-  else if (age < 9.22)  { phase='Erstes Viertel';  icon='🌓'; type='blüte';   gardenTip='Nach der Mondtradition: Blumen und blühende Kräuter pflanzen'; }
-  else if (age < 14.76) { phase='Zunehm. Halbmond';icon='🌔'; type='blatt';   gardenTip='Nach der Mondtradition: Blattpflanzen, Salat, Spinat, Kräuter'; }
-  else if (age < 16.61) { phase='Vollmond';        icon='🌕'; type='blüte';   gardenTip='Nach der Mondtradition: Ernten, Obst pflücken, Kräuter trocknen'; }
-  else if (age < 22.14) { phase='Abnehmend ☾';     icon='🌖'; type='wurzel';  gardenTip='Nach der Mondtradition: Wurzelgemüse pflanzen, düngen, Boden bearbeiten'; }
-  else if (age < 23.99) { phase='Letztes Viertel'; icon='🌗'; type='frucht';  gardenTip='Nach der Mondtradition: Boden bearbeiten, Unkraut jäten, Schädlinge angehen'; }
-  else if (age < 29.53) { phase='Abnehmend ☽';     icon='🌘'; type='wurzel';  gardenTip='Nach der Mondtradition: Ruhephase, Kompost umsetzen, Boden vorbereiten'; }
-  else                   { phase='Neumond';         icon='🌑'; type='wurzel';  gardenTip='Nach der Mondtradition: Ruhephase – nicht pflanzen'; }
-
-  return { age: Math.round(age * 10) / 10, phase, icon, illumination, type, gardenTip };
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
+  var l = _gsMondLage(date), a = l.abstand, tag = 360 / 29.53058867;   // Grad je Tag
+  var illumination = Math.round((1 - Math.cos(a * Math.PI / 180)) / 2 * 100);
+  // Die vier Hauptphasen gelten je einen Tag um den Zeitpunkt (±12 h), dazwischen steht, was man sieht.
+  var nah = function (g) { return Math.abs(((a - g + 540) % 360) - 180) <= tag / 2; };
+  var phase, icon;
+  if (nah(0))        { phase = _t('mond_neu', 'Neumond'); icon = '🌑'; }
+  else if (nah(90))  { phase = _t('mond_viertel1', 'Erstes Viertel'); icon = '🌓'; }
+  else if (nah(180)) { phase = _t('mond_voll', 'Vollmond'); icon = '🌕'; }
+  else if (nah(270)) { phase = _t('mond_viertel3', 'Letztes Viertel'); icon = '🌗'; }
+  else if (a < 90)   { phase = _t('mond_sichel_zu', 'Zunehmende Sichel'); icon = '🌒'; }
+  else if (a < 180)  { phase = _t('mond_zunehmend', 'Zunehmender Mond'); icon = '🌔'; }
+  else if (a < 270)  { phase = _t('mond_abnehmend', 'Abnehmender Mond'); icon = '🌖'; }
+  else               { phase = _t('mond_sichel_ab', 'Abnehmende Sichel'); icon = '🌘'; }
+  var z = GS_TIERKREIS[Math.floor(l.laenge / 30) % 12];
+  return { age: Math.round(a / tag * 10) / 10, phase: phase, icon: icon, illumination: illumination, type: z[1], zeichen: z[0], zunehmend: a < 180,
+           gardenTip: _t('mond_tradition', 'Mond im Zeichen {z}. Der Tagestyp folgt dem Tierkreiszeichen; Kalender nach Sternbildern können abweichen. Das ist Tradition: Jahreszeit, Boden und Wetter gehen vor.').replace('{z}', z[0]) };
 }
 
 // Mondtyp → welcher Tag für welche Pflanzen
@@ -82497,10 +82657,10 @@ function getMoonPhase(date) {
 // ist, haengt vom Mond ab, deshalb sah contrast_check nur den einen.
 // Jetzt: frucht 7,0:1 hell / 5,3:1 dunkel · blatt 7,0:1 / 5,2:1.
 const MOON_TYPES = {
-  frucht: { label:'Fruchttag 🍎', desc:'Nach der Mondtradition: Tomaten, Gurken, Bohnen, Kürbis, Paprika, Zucchini, Erbsen', color:'#9a2b09', bg:'#fff3e0' },
-  blatt:  { label:'Blatttag 🥬', desc:'Nach der Mondtradition: Salat, Spinat, Kohl, Kräuter, Lauch, Schnittlauch', color:'#1b5e20', bg:'#e8f5e9' },
-  wurzel: { label:'Wurzeltag 🥕', desc:'Nach der Mondtradition: Karotten, Kartoffeln, Zwiebeln, Rüebli, Knoblauch, Randen', color:'#5d4037', bg:'#efebe9' },
-  blüte:  { label:'Blütentag 🌸', desc:'Nach der Mondtradition: Blumenkohl, Brokkoli, Artischocken, Blumen, Kräuter ernten', color:'#6a1b9a', bg:'#f3e5f5' },
+  frucht: { label:'Fruchttag 🍎', desc:'Traditionell für: Tomaten, Gurken, Bohnen, Kürbis, Paprika, Zucchini, Erbsen', color:'#9a2b09', bg:'#fff3e0' },
+  blatt:  { label:'Blatttag 🥬', desc:'Traditionell für: Salat, Spinat, Kohl, Kräuter, Lauch, Schnittlauch', color:'#1b5e20', bg:'#e8f5e9' },
+  wurzel: { label:'Wurzeltag 🥕', desc:'Traditionell für: Kartoffeln, Zwiebeln, Rüebli, Knoblauch, Randen', color:'#5d4037', bg:'#efebe9' },
+  blüte:  { label:'Blütentag 🌸', desc:'Traditionell für: Blumenkohl, Brokkoli, Artischocken, Blumen, Kräuter ernten', color:'#6a1b9a', bg:'#f3e5f5' },
 };
 
 function renderMoonWidget() {
@@ -82621,15 +82781,13 @@ function openPlantingDetail(plantingId) {
   const waterLabel = {high:_t('pd_water_high','💧💧💧 Viel'), medium:_t('pd_water_mid','💧💧 Mittel'), low:_t('pd_water_low','💧 Wenig')};
   const mondLabel = {frucht:_t('moon_fruit','🍎 Fruchttag'), blatt:_t('moon_leaf','🥬 Blatttag'), wurzel:_t('moon_root','🥕 Wurzeltag'), blüte:_t('moon_flower','🌸 Blütentag')};
 
-  // Mondempfehlung heute
-  const isMoonGoodToday = info.mondtyp === moon.type;
-  const moonTodayHtml = '<div style="background:' + (isMoonGoodToday?'#e8f5e9':'#f9fafb') + ';border-radius:var(--r-md);padding:10px 12px;margin-bottom:9px;display:flex;align-items:center;gap:8px;">' +
-    '<span style="font-size:var(--fs-2xl);">' + moon.icon + '</span>' +
+  // Mond heute. Bis v33.117 stand hier „✅ Heute idealer Tag für Tomate!" mitten im Dezember: verglichen wurde nur der Mondtyp,
+  // nie Monat oder Frost — und gepflanzt ist die Pflanzung längst. Jetzt nur noch, welcher Tag ist, ohne Urteil.
+  const moonTodayHtml = '<div style="background:var(--surface2);border-radius:var(--r-md);padding:10px 12px;margin-bottom:9px;display:flex;align-items:center;gap:8px;">' +
+    '<span aria-hidden="true" style="font-size:var(--fs-2xl);">' + moon.icon + '</span>' +
     '<div style="flex:1;">' +
-      '<div style="font-size:var(--fs-sm);font-weight:700;color:var(--muted);">' + _t('moon_today','🌙 Heute:') + ' ' + moon.phase + '</div>' +
-      '<div style="font-size:var(--fs-sm);font-weight:800;color:' + (isMoonGoodToday?'#2e7d32':'var(--text)') + ';">' +
-        (isMoonGoodToday ? _t('ideal_day_for','✅ Mondtradition: heute guter Tag für') + ' ' + escHtml(p.name) + '!' : _t('not_optimal_pre','Mondtradition: besser an') + ' ' + (mondLabel[info.mondtyp]||'') + ' ' + _t('not_optimal_suffix','pflanzen')) +
-      '</div>' +
+      '<div style="font-size:var(--fs-sm);font-weight:700;color:var(--muted);">' + _t('moon_today','🌙 Heute:') + ' ' + escHtml(moon.phase) + '</div>' +
+      '<div style="font-size:var(--fs-sm);font-weight:700;color:var(--text);">' + (mondLabel[moon.type]||'') + '</div>' +
     '</div>' +
   '</div>';
 
@@ -82680,11 +82838,10 @@ function openPlantingDetail(plantingId) {
     gsPflanzungAufgabenNachruesten(p, garden);
     if (p.tasks && typeof TASK_DEFS !== 'undefined') {
       var _rows = Object.keys(p.tasks).filter(function(k){ return p.tasks[k] && p.tasks[k].active && TASK_DEFS[k]; }).map(function(k){
-        var t = p.tasks[k], d = _gsTaskDays(t), def = TASK_DEFS[k];
-        var lbl = (typeof getDueLabel === 'function') ? getDueLabel(d) : { text: d + ' d', cls: '' };
+        var t = p.tasks[k], def = TASK_DEFS[k], lbl = _gsAufgabeLabel(t, p, k), d = lbl.days;
         return '<div class="gs-pfl-zeile' + (d <= 0 ? ' due' : d <= 2 ? ' soon' : '') + '">' +
           '<span class="gs-pfl-ico" aria-hidden="true">' + def.icon + '</span>' +
-          '<div class="gs-pfl-txt"><b>' + escHtml(def.name) + '</b><i>' + escHtml(lbl.text) + ' · alle ' + (parseInt(t.intervalDays,10)||7) + ' Tage</i></div>' +
+          '<div class="gs-pfl-txt"><b>' + escHtml(def.name) + '</b><i>' + escHtml(lbl.text) + ' · alle ' + (parseInt(t.intervalDays,10)||7) + ' Tage' + (lbl.pause ? '<br>⏸ ' + escHtml(lbl.grund) : '') + '</i></div>' +
           '<button type="button" class="gs-pfl-ok" aria-label="' + escHtml(def.name) + ' erledigt" onclick="gsQuickDone(\'' + _gsOcStr(p.id) + '\',\'' + _gsOcStr(k) + '\');setTimeout(function(){ openPlantingDetail(\'' + _gsOcStr(p.id) + '\'); }, 900);">✓</button>' +
         '</div>';
       }).join('');
@@ -82708,7 +82865,7 @@ function openPlantingDetail(plantingId) {
       '</div>' +
       '<div style="display:flex;justify-content:space-between;margin-top:5px;">' +
         '<span style="font-size:var(--fs-sm);color:var(--muted);">' + _t('planting_date_label','Gepflanzt:') + ' ' + new Date(p.date).toLocaleDateString(gsLocale()) + '</span>' +
-        '<span style="font-size:var(--fs-sm);font-weight:700;color:' + (harv.daysLeft===0?'#2e7d32':'var(--muted)') + ';">' + (harv.daysLeft===0?_t('pd_harvest_ready','🌟 Erntebereit!'):_t('pd_harvest','Ernte:') + ' ' + harvestDateStr) + '</span>' +
+        '<span style="font-size:var(--fs-sm);font-weight:700;color:' + (harv.daysLeft===0 && !_gsSaisonVorbei(p)?'var(--c-success-d)':'var(--muted)') + ';">' + (_gsSaisonVorbei(p) ? _gsSatz('Saison vorbei') : harv.daysLeft===0?_t('pd_harvest_ready','🌟 Erntebereit!'):_t('pd_harvest','Ernte:') + ' ' + harvestDateStr) + '</span>' +
       '</div>' +
     '</div>' +
     // Mond heute
@@ -90182,7 +90339,7 @@ window.gsBuildSmartReminder = function(){
     var w = p.tasks.water;
     if (!w || !w.active) return false;
     if (typeof getDaysUntilDue !== 'function') return false;
-    return getDaysUntilDue(w.lastDone, w.intervalDays, w.snoozedUntil, w.vorgezogenAuf) <= 0;
+    return _gsTaskDays(w, p, 'water') <= 0;
   }).length;
 
   // Reminder-Logik (Priority order)
@@ -92826,7 +92983,7 @@ var GS_KEEP_ON_LOGOUT = [
   // bleibt aus demselben Grund — AUSSER Hof- und Gartenwetter, die an den
   // geloeschten Hof/Garten des scheidenden Nutzers gebunden sind.
   'gs_user_location','userLocation','gs_user_location_ts',
-  'gs_region','gs_user_region',
+  'gs_region','gs_region_bestaetigt','gs_user_region',
   'gs_weather_cache','gs_weather_cache_home','gs_home_weather_loc',
   'gs_weather_loc_manual','gs_weather_loc_mode',
 
@@ -96496,7 +96653,11 @@ function _gsPflegeMuster() {
         tage.sort();
         if (tage.length < GS_PFLEGEMUSTER_MIN) { e.grund = 'wenige'; e.erledigt = tage.length; out.nicht.push(e); return; }
         var letzte = tage.slice(-(GS_PFLEGEMUSTER_FENSTER + 1)), ab = [];
-        for (var i = 1; i < letzte.length; i++) ab.push(_gsDayDiff(letzte[i], letzte[i - 1]));
+        for (var i = 1; i < letzte.length; i++) {
+          if (_gsAufgabePause(p, k, _gsKalTagPlus(letzte[i - 1], iv))) continue;   // geplant in der Pause: kein „später als geplant“
+          ab.push(_gsDayDiff(letzte[i], letzte[i - 1]));
+        }
+        if (!ab.length) { e.grund = 'wenige'; e.erledigt = tage.length; out.nicht.push(e); return; }
         e.abstaende = ab;
         e.von = ab.length;
         e.spaet = ab.filter(function (a) { return _gsPflegeSpaet(a, iv); }).length;
@@ -98763,8 +98924,8 @@ function _gsLinaPflanzeDetail(x) {
       if (!t || !t.active) return;
       if (auf.length >= 4) { mehrA++; return; }
       var verb = (typeof _GS_DP_VERB !== 'undefined' && _GS_DP_VERB[k]) || k;
-      var d = (typeof _gsTaskDays === 'function') ? _gsTaskDays(t) : null;
-      var stand = (typeof d !== 'number' || !isFinite(d)) ? '' : d < 0 ? ', seit ' + (-d) + ' T. fällig' : d === 0 ? ', heute fällig' : ', in ' + d + ' T.';
+      var lab = _gsAufgabeLabel(t, p, k), d = lab.days;
+      var stand = lab.pause ? ', ' + lab.text : (typeof d !== 'number' || !isFinite(d)) ? '' : d < 0 ? ', seit ' + (-d) + ' T. fällig' : d === 0 ? ', heute fällig' : ', in ' + d + ' T.';
       auf.push(verb + ' alle ' + t.intervalDays + ' T.' + stand);
     });
     if (auf.length) teile.push('Aufgaben: ' + auf.join(', ') + (mehrA ? ', +' + mehrA + ' weitere' : ''));
