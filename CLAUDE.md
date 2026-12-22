@@ -5107,7 +5107,7 @@ aus der Beschriftung, sonst eine Nummer.
 > Fehlerbild mit „Kamera erneut oeffnen" da — nie ein schwarzes Bild mit Bedienelementen.
 >
 > **Die Kamera-Sitzung hat EINEN Uebernehmer, EINEN Oeffner und EINEN Weg zum Anhalten**
-> (v33.125). `stream` schreibt nur `_gsKamUebernehmen(s, gen)` (und `_gsKamStreamStoppen`
+> (v33.125). `stream` schreibt nur `_gsKamUebernehmen(s, gen, platz)` (und `_gsKamStreamStoppen`
 > beim Schliessen) — nie ein `stream = await …`: ein ueberholter Start, der NACH dem neueren
 > antwortet, legte sonst seinen Stream ueber den laufenden und nahm ihm den geteilten Zeiger
 > (`_gsSharedCameraStream`), und `stopCamera` fand die Kamera nicht mehr. `_gsKamOeffnen`
@@ -5119,12 +5119,21 @@ aus der Beschriftung, sonst eine Nummer.
 > gewoehnliche Start ruft `getUserMedia` weiter im selben Takt wie der Tipp** (v32.34;
 > `kamera_check` F10d und `einstellungen_check`). Endet die Kamera von aussen (Erlaubnis
 > entzogen, eine andere App), steht das Fehlerbild da — die App fragt nicht von selbst neu.
+> Jede Kamera-Anfrage eines Objektiv- oder Seitenwechsels hat eine Frist
+> (`GS_KAM_WECHSEL_FRIST_MS`, 8 s — gesetzt, nicht an einem Geraet gemessen): danach endet
+> die Sitzung im Fehlerbild „Die Kamera antwortet nicht", und der Platz traegt den Vermerk
+> `abgewartet` (ein neuer Start wartet nicht noch einmal auf ihn). Ein Ja, das erst NACH
+> der Frist kommt, uebernimmt der eine Uebernehmer nur, wenn seither nichts geschah
+> (`_gsKamSpaet`, `_gsKamSpaetGilt`: das Fehlerbild steht, der Scanner ist der Bildschirm,
+> kein neuer Start, kein Anhalten) — sonst schliesst er es. Und solange eine Kamera
+> oeffnet, nimmt der Ausloeser nichts auf: `_gsKamAusloeserFrei` ist der Riegel an
+> Ausloeser und „Foto dazu"; sein Satz bleibt nur stehen, wenn die Kamera wirklich zu ist.
 >
 > **Eine Kette, die man nur mit gestellten Faehigkeiten prueft, prueft die Rechnung —
 > und eine Attrappe, die etwas nicht MELDET, laesst die Anzeige dazu ungemessen.**
 > `kamera_check` hat seit v33.125 vier Teile: Teil 1 (die Rechnung an einer gestellten
 > Spur), Teil 1b (eine gestellte Kamera-Welt UNTER dem Tor der App: der echte Weg der App
-> durch Start, Wechsel, Verlassen, Scheitern, in rund fuenfzig Lagen), Teil 2 (die
+> durch Start, Wechsel, Verlassen, Scheitern, in 64 Faellen — gezaehlt am 22.12.2026), Teil 2 (die
 > Oberflaeche mit der Kamera-Attrappe des Browsers, unter `file://`) und WIRKUNG (ECHTES
 > `getUserMedia` in Chromium, `--use-fake-device-for-media-stream=device-count=3`, hier
 > unter `http://localhost` — noetig ist das nicht, Teil 2 faehrt dieselbe Attrappe unter
