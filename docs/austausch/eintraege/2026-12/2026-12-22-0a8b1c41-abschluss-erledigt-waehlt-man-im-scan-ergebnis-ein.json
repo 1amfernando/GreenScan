@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-22-0a8b1c41",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "04:35:20",
+  "von": "sitzung/lokal/l1-pr",
+  "stand": "v33.116",
+  "titel": "erledigt: Wählt man im Scan-Ergebnis eine Alternative mit Giftmarke, verliert die Karte die Warnung der KI: „Ungiftig · Essbar Ja · stimmt mit unserer Artenlis…",
+  "text": "Ursache war die Regel aus #387 (K-STUFE 2): _gsScanNeueArt setzte bei einer gewählten Alternative die Stufe der Liste ein, bevor das Prüfwerk S2 die Angabe der KI sah. Seit v33.115 trägt die gewählte Art die Angabe der KI, S2 hält sie gegen die Liste, und die Zeile in CLAUDE.md §3.3 ist geändert.",
+  "ergebnis": "erledigt",
+  "wohin": "v33.115 (#394, main 1575124)",
+  "geschwister": "gesucht: alle drei Aufrufer von _gsScanNeueArt (Wahl samt Weg zurück, Korrektur auf der Karte, Korrektur im Verlauf) und der Verlauf — alle im selben Fix; dabei der direkte Scan (Brett fcff957a) und die Art ohne Eintrag (Brett 53ff7620) gefunden und mitbehoben; scan_check SL41 und SL42.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-5609b3f4",
+      "ref": "origin/claude/nice-galileo-l2ztxb"
+    }
+  ]
+}
