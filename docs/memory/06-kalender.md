@@ -41,7 +41,9 @@ Aufgaben beider Listen (`myPlants` + `plantings`, Vorgaben je Gartenart aus
 Gartentagebuch, `p.diary`, Cloud-Spiegel `gs_garden_diary_cache`; ein
 Eintrag in der Zukunft ist `erinnerung`) · gepflanzt/aufgenommen · Ernte-
 Schätzung (`calcHarvestDate` — V2 R3: nur mit Kulturdaten, nie aus dem
-Rückfall) · Regen heute (gemessen) · vier Wetter-Schwellen aus der Vorhersage
+Rückfall; seit v33.120 nie für eine Art, die die App als giftig kennt oder
+nicht prüfen kann — `_gsPflanzeGiftig`; ohne Artenliste sagt der Kalender es
+mit Grund, `meta.ernte_ungeprueft`) · Regen heute (gemessen) · vier Wetter-Schwellen aus der Vorhersage
 (`gs_weather_cache` über `_gsWetterTage()`, `GS_WETTER_GRENZEN` = Frost 2 °C,
 Hitze 30 °C, Starkregen 20 mm, Sturm 40 km/h — nur heute und später; `null`
 heisst „keine Vorhersage geladen“ und ist NICHT die leere Liste) ·
