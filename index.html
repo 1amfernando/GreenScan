@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.123.20261222">
+<meta name="app-version" content="33.125.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -40726,7 +40726,7 @@ function _gsScanKiWarnung(r, liste) {
   return aus;
 }
 window._gsScanKiWarnung = _gsScanKiWarnung;
-function _gsScanChatGift(r) {
+function _gsScanChatGift(r, frage) {
   var n = _gsScanKiStufe(r ? r.toxicity : null).n;   // R1 (A0c): dieselbe Lese-Regel wie Linas SCAN-Zeile und die Karte
   var ze = null;
   try { ze = (r && typeof _gsListeZumEssen === 'function') ? _gsListeZumEssen(r) : null; } catch (_) { ze = null; }
@@ -40736,6 +40736,21 @@ function _gsScanChatGift(r) {
   var kw = _gsScanKiWarnung(r, geprueft ? { tox: lt, essbar: ze.zustand === 'essbar' || ze.zustand === 'bedingt' } : null);
   // die vorsichtigere Stufe gewinnt (dieselbe Regel wie das Pruefwerk) — eine Stufe der Liste senkt nie die der KI
   if (lt != null) n = (n == null) ? lt : Math.max(n, lt);
+  // v33.125 (brett f6fbeb84): gilt die FRAGE einem Tier, dieselbe Regel wie Linas ARTEN-Zeile (_gsLinaArtenTierTeil, Fund 2):
+  // kein „0/5“, kein „Essbar“, kein „nicht giftig“ — die Liste führt Stufen für Menschen. Eine Warnung bleibt, als Angabe für
+  // Menschen (_gsTierStufeWort), auch eine der KI. Ohne Tierfrage bleibt alles darunter, wie es war. Den Satz TIERE setzt
+  // sendScanChat dazu (GS_LINA_TIER_SATZ).
+  if (frage != null && typeof _gsLinaTierFrage === 'function' && _gsLinaTierFrage(frage)) {
+    var tw;
+    if (geprueft && n != null) tw = _gsTierStufeWort(n);
+    else if (n != null && n >= 1) tw = _gsTierStufeWort(n) + ' (Angabe der KI, nicht geprüft)';
+    else tw = _gsTierStufeWort(null);
+    var tki = [];
+    if (geprueft && kw.stufe != null) tki.push('Giftstufe ' + kw.stufe + '/5 für Menschen');
+    if (kw.giftig) tki.push('giftig');
+    if (kw.nichtEssbar) tki.push('nicht essbar');
+    return [tw, tki.length ? 'KI-Scan: ' + tki.join(', ') : ''].filter(Boolean).join('; ');
+  }
   var txt;
   if (geprueft && n != null) txt = 'Toxizität: ' + n + '/5';
   else if (n != null && n >= 1) txt = 'Toxizität: ' + n + '/5 (Angabe der KI, nicht geprüft)';
@@ -41598,8 +41613,14 @@ async function sendScanChat() {
   document.getElementById('scan-chat-log').appendChild(loadDiv);
   
   var r = _lastScanResult;
+  // v33.125 (brett f6fbeb84): die Zeile der Liste kennt die FRAGE — gilt sie einem Tier, steht keine Stufe für Menschen als
+  // Zusage für das Tier da, und der Satz TIERE folgt (dieselbe Entscheidung wie Linas ARTEN-Zeile). Ohne Tierfrage Zeichen für
+  // Zeichen wie vorher: _gsScanChatGift gibt dann nie '' zurück.
+  var _scTier = (typeof _gsLinaTierFrage === 'function') && _gsLinaTierFrage(msg);
+  var _scGift = r ? _gsScanChatGift(r, msg) : '';
   var systemPrompt = 'Du bist ein Schweizer Botanik- und Mykologie-Experte. ' +
-    (r ? 'Gerade identifiziert: ' + _gsScanKiText(r.name) + ' (' + _gsScanKiText(r.latin) + '), ' + _gsScanChatGift(r) + '. ' : '') +   // INJ-4 (A0c)
+    (r ? 'Gerade identifiziert: ' + _gsScanKiText(r.name) + ' (' + _gsScanKiText(r.latin) + ')' + (_scGift ? ', ' + _scGift : '') + '. ' : '') +   // INJ-4 (A0c)
+    (_scTier ? GS_LINA_TIER_SATZ + ' ' : '') +
     // v33.61 (Scanner 8): in der Sprache der App — dieselbe Regel wie Lina (_gsKiSprache).
     'Beantworte Fragen präzise auf ' + _gsKiSprache() + '. Wenn Pilze: immer auf VAPKO-Regel hinweisen (im Zweifel NICHT essen). ' +
     'Bei Giftig: Tox Info Suisse 145 nennen. Sei konkret und hilfreich.';
@@ -83807,6 +83828,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.125', date: '22.12.2026',
+      headline: 'Der Scan-Chat gibt bei einer Frage zu einem Tier keine Entwarnung für Menschen mehr mit',
+      summary: 'Brett f6fbeb84: Im Scan-Chat bekam die KI die Giftstufe und die Essbarkeit der Liste, gleich welche Frage. Auf „Darf mein Hund das fressen?“ ging zum Bärlauch „Toxizität: 0/5, Essbar: ja“ hinaus, und Lauch ist für Hunde giftig. Jetzt entscheidet die Frage, wie bei Linas ARTEN-Zeile seit v33.122: gilt sie einem Tier, steht im Systemprompt kein „0/5“, kein „Essbar“ und kein „nicht giftig“. Eine Warnung bleibt als Angabe für Menschen („TÖDLICH giftig für Menschen“), und ein Satz sagt der KI, dass die Liste für Tiere keine Stufen führt. Das Wort einer Stufe kommt für Lina und den Scan-Chat aus einem Helfer. Ohne Tierfrage ist der Systemprompt Zeichen für Zeichen derselbe, gemessen über alle 4552 Einträge der Liste mit vier Fragen.',
+      user_summary: 'Fragst du im Scan-Chat, ob dein Hund oder deine Katze eine Pflanze fressen darf, gibt die App der KI kein „ungiftig“ und kein „essbar“ aus unserer Artenliste mehr mit. Diese Angaben gelten für Menschen. Eine Warnung bleibt stehen, als Warnung für Menschen.',
+      user_items: [
+        {emoji:'🐕', bold:'Fragen zu Tieren:', text:' bei einer Frage zu einem Tier bekommt die KI im Scan-Chat keine Entwarnung aus unserer Liste mehr, denn die Liste führt Giftstufen für Menschen.'},
+        {emoji:'⚠️', bold:'Warnungen bleiben:', text:' ist eine Pflanze für Menschen giftig, steht das weiter da, als Angabe für Menschen.'},
+        {emoji:'🐈', bold:'Katzenminze bleibt eine Pflanze:', text:' eine Frage nach der Katzenminze oder der Hundsrose gilt nicht als Frage zu einem Tier.'}
+      ]
+  },
+  {
     v: 'v33.123', date: '22.12.2026',
       headline: 'Rezepte und Heilmittel zeigen, was unsere Artenliste über ihre Pflanzen sagt',
       summary: 'Rezept-/Heilmittel-Warnung: 259 von 524 Einträgen zeigten keine eigene Warnung, darunter die Bärlauch-Butter, die Holunder-Pancakes und der Vogelbeer-Apfelgelee. Jetzt steht im Detail jedes Rezepts und Heilmittels der Block „Aus unserer Artenliste“. Er nennt je Pflanze die Giftstufe ab 1, den Warn- und den Verwechslungstext der Liste im Wortlaut und die giftigen Verwechslungen ab Stufe 3, mit derselben Rechnung wie Linas vierter Durchgang. Bei Pilzen steht der Satz der Pilzkontrolle; kennt die Liste eine Pflanze nicht, steht „nicht geprüft“, und führt sie zu einer Pflanze nichts, steht „Zu dieser Pflanze führt unsere Artenliste keine Warnung — das ist keine Entwarnung.“ Die Pflanzen sind die verknüpften Zutaten, die gesperrten Zutaten (die Verknüpfung ist gesperrt, die Warnung nicht) und die Hauptpflanze über ihr Binomen, nie ein Name allein. Bei 186 der 259 steht jetzt eine Warnung der Liste, bei 60 eine giftige Verwechslung. Die Gartenrezepte und Linas Zeile dazu lesen dieselben Angaben. Dazu, gefunden beim ersten Messen des Rezept-Details: eine verlinkte Zutat hatte im Dunkelmodus 2,37:1 (feste Farbe), jetzt 6,58:1.',
@@ -84039,20 +84071,6 @@ window.GS_RELEASES = [
         {emoji:'☠️', bold:'Giftig ohne Stufe:', text:' eine eigene Art, die als giftig gilt, aber keine Stufe hat, zeigt oben „Giftig (Stufe unbekannt)“ statt „Noch nicht geprüft“.'},
       ]
   },
-  {
-    v: 'v33.104', date: '08.12.2026',
-      headline: 'Der Abgleich zwischen deinen Geräten fragt erst, ob sich etwas geändert hat — und lädt nur dann alles',
-      summary: 'SPEICHER-V2 Scheibe 5. Alle zwei Minuten holte die App bisher deine ganzen Pflanzen, Gärten und Einstellungen aus der Cloud, auch wenn sich nichts geändert hatte. Jetzt fragt sie zuerst drei kleine Zeitstempel und lädt nur, was sich geändert hat; spätestens alle 15 Minuten (plus höchstens zwei) liest sie trotzdem alles, solange die App offen ist und Empfang hat. Eine Ernte, ein Scan oder ein Tagebuch-Eintrag zu Schädling oder Düngung von einem anderen Gerät ändert keinen dieser drei Zeitstempel: sie kommen mit, wenn du die App wieder nach vorn holst (frühestens eine Minute nach dem letzten vollen Lesen) oder sobald ein anderes Gerät auch Pflanzen, Gärten oder Favoriten ändert, sonst mit dem vollen Lesen nach 15 Minuten (plus höchstens zwei) statt wie bisher alle zwei Minuten. Dazu: eine gespeicherte Sprache wird nicht bei jedem Abgleich neu eingestellt (das löste jedes Mal einen eigenen Upload aus), und ein kurzer Serverfehler nimmt Admins die Admin-Ansicht nicht mehr weg. Ausserdem: ein zweiter Ernte-Weg (gsGardenSync) schickte jede von Hand eingetragene Ernte mit dem Namen „?“ in die Cloud und bei jedem Abgleich den obersten Eintrag des Ernte-Logs noch einmal zurück. Er ist entfernt: eine Ernte geht nur noch über den Hauptweg hinaus, und der überschreibt eine Zeile, die schon da ist, statt daran hängen zu bleiben. Ein Name, den dieses Gerät kennt, wird nicht mehr durch ein „?“ aus der Cloud ersetzt. Und eine zweite Ernte (oder ein Löschen), die gespeichert wird, während die vorige noch hochlädt, ging bisher verloren — die Warteschlange wird jetzt nach dem Upload neu gelesen. Die Warn-Meldung trug weisse Schrift mit 4,07:1 (jetzt 5,72:1); der Kontrast-Prüfstand hatte den Toast der App beim Start abgehängt und sah ihn deshalb nie.',
-      user_summary: 'Weniger Datenverkehr im Hintergrund: der Abgleich zwischen deinen Geräten lädt nur noch, was sich geändert hat; Ernten und Scans vom anderen Gerät kommen dafür später an. Dazu behält eine Ernte ihren Namen.',
-      user_items: [
-        {emoji:'📶', bold:'Weniger Daten:', text:' alle zwei Minuten fragt die App nur noch kurz nach, ob sich etwas geändert hat — statt jedes Mal alles zu laden.'},
-        {emoji:'🔄', bold:'Trotzdem aktuell:', text:' Pflanzen, Gärten, Favoriten und Einstellungen von deinem anderen Gerät kommen wie bisher nach rund zwei Minuten an. Eine Ernte, ein Scan oder ein Schädlings- oder Düngungs-Eintrag von dort braucht jetzt länger: meist erscheinen sie, sobald du die App wieder nach vorn holst; bleibt die App offen, spätestens nach gut einer Viertelstunde.'},
-        {emoji:'🌍', bold:'Ohne Sprach-Meldung:', text:' beim Öffnen der App und bei jedem Abgleich erscheint nicht mehr „Sprache: Deutsch“ — nur noch, wenn sich deine Sprache wirklich ändert.'},
-        {emoji:'🧺', bold:'Ernte behält ihren Namen:', text:' eine Ernte, die du einträgst, kam auf deinem zweiten Gerät als „?“ an. Das ist behoben. Ernten, die schon als „?“ gespeichert sind, bleiben so — du kannst sie löschen und neu eintragen.'},
-        {emoji:'📡', bold:'Zwei Ernten kurz nacheinander:', text:' bei schwachem Empfang kam die zweite manchmal nicht auf deinem anderen Gerät an. Jetzt gehen beide hinaus.'},
-        {emoji:'⚠️', bold:'Warnungen besser lesbar:', text:' die orange Warn-Meldung oben am Bildschirm ist dunkler, die weisse Schrift darauf klarer.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -84263,7 +84281,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.123';
+var GS_VERSION = 'v33.125';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -96477,6 +96495,11 @@ function _gsLinaGiftWort(n) {
   return ['nicht giftig', 'gering giftig', 'mässig giftig', 'giftig', 'stark giftig', 'TÖDLICH giftig'][n] || ('Giftstufe ' + n);
 }
 window._gsLinaGiftWort = _gsLinaGiftWort;
+/** Das Wort zu einer Stufe der Liste, wenn die Frage einem TIER gilt — EIN Wortschatz für Linas ARTEN-Zeile und den Scan-Chat
+ *  (v33.125, brett f6fbeb84): ab 1 das Wort der Liste „… für Menschen“, bei 0 nichts (kein „nicht giftig“: die Stufe gilt für
+ *  Menschen), ohne Stufe „nicht geprüft“. */
+function _gsTierStufeWort(n) { return n == null ? _gsLinaGiftWort(n) : (n >= 1 ? _gsLinaGiftWort(n) + ' für Menschen' : ''); }
+window._gsTierStufeWort = _gsTierStufeWort;
 
 // ─── Fund 2 (v33.122): eine Frage zu einem TIER ───────────────────────────────────────────────────────────────────
 // Die Giftstufen der Liste gelten für MENSCHEN. Neben „nicht raten, nicht ergänzen“ bekam die KI auf „Ist die Lilie giftig
@@ -96563,7 +96586,7 @@ window._gsLinaTierFrage = _gsLinaTierFrage;
 
 /** Der Teil der ARTEN-Zeile bei einer Frage zu einem Tier: die Arten, eine Warnung der Liste als Angabe für Menschen — nie „nicht giftig“, nie „essbar“. */
 function _gsLinaArtenTierTeil(t) {
-  var warn = function (n) { return n == null ? _gsLinaGiftWort(n) : (n >= 1 ? _gsLinaGiftWort(n) + ' für Menschen' : ''); };
+  var warn = function (n) { return _gsTierStufeWort(n); };   // v33.125: derselbe Helfer wie der Scan-Chat
   if (t.zahl === 1) {
     var a = t.arten[0], w = warn(a.tox);
     return a.name + (a.lat ? ' (' + a.lat + ')' : '') + (w ? ' — ' + w : '') + '.'
