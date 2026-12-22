@@ -1152,6 +1152,40 @@ const FAELLE = [
     },
   },
   {
+    // F9 (Lese-Prüfung #383): ein Foto, das noch im Ausgangskorb wartet (der Eintrag trägt gsphoto://<n>), liess der
+    // Abschnitt „Fotos" aus. War es das einzige, stand dort „Noch kein Foto." — obwohl eines aufgenommen wurde.
+    // Jetzt ein ehrlicher Satz; der Platzhalter wird weiter NICHT als Bild geladen. Drei Lagen: nur wartend ·
+    // eines da, zwei wartend · gar keines (die Gegenrichtung: „Noch kein Foto." bleibt, wo es stimmt).
+    name: 'Pflanzenprofil · ein Foto im Ausgangskorb (gsphoto://) heisst nicht „Noch kein Foto": der Abschnitt sagt, dass es auf den Upload wartet, und lädt den Platzhalter nicht als Bild',
+    lauf: async () => {
+      const sichern = { mp: myPlants };
+      const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
+      try {
+        myPlants = [
+          { id: 'f9-wartet', name: 'Wartend', emoji: '🌿', added: iso(n - 40 * D), tasks: {},
+            diary: [{ ts: iso(n - 1 * D), action: 'photo', title: '📸 Foto', photo: 'gsphoto://7' }] },
+          { id: 'f9-beides', name: 'Beides', emoji: '🌿', added: iso(n - 40 * D), tasks: {}, photo: 'gsphoto://8',
+            diary: [{ ts: iso(n - 1 * D), action: 'photo', title: '📸 Foto', photo: 'gsphoto://9' },
+                    { ts: iso(n - 2 * D), action: 'photo', title: '📸 Foto', photo: 'data:image/png;base64,iVBORw0KGgo=' }] },
+          { id: 'f9-leer', name: 'Leer', emoji: '🌿', added: iso(n - 40 * D), tasks: {}, diary: [{ ts: iso(n - 1 * D), action: 'note', title: 'ohne Foto' }] },
+        ];
+        switchTab('favs'); renderMyPlants();
+        const tafel = id => document.querySelector('#expand-' + id + ' [role="tabpanel"][data-abschnitt="fotos"]');
+        const lage = id => { const t = tafel(id); return { text: t.textContent, img: t.querySelectorAll('img').length, roh: /gsphoto:/.test(t.innerHTML) }; };
+        const a = lage('f9-wartet'), b = lage('f9-beides'), c = lage('f9-leer');
+        if (/Noch kein Foto/.test(a.text)) return { ok: false, warum: 'ein Foto wartet im Ausgangskorb, und der Abschnitt sagt „Noch kein Foto."' };
+        if (!/1 Foto wartet noch auf den Upload/.test(a.text) || a.img !== 0) return { ok: false, warum: 'nur ein wartendes Foto: „' + a.text.slice(0, 90) + '" · ' + a.img + ' Bilder' };
+        if (!/2 Fotos warten noch auf den Upload/.test(b.text) || b.img !== 1 || /Noch kein Foto/.test(b.text)) return { ok: false, warum: 'ein Foto da, zwei wartend: „' + b.text.slice(0, 90) + '" · ' + b.img + ' Bilder (erwartet 1)' };
+        if (a.roh || b.roh) return { ok: false, warum: 'der Platzhalter gsphoto:// steht im HTML des Abschnitts — er würde als Adresse geladen' };
+        if (!/Noch kein Foto/.test(c.text) || /wartet|warten/.test(c.text) || c.img !== 0) return { ok: false, warum: 'ohne jedes Foto: „' + c.text.slice(0, 90) + '"' };
+        return { ok: true, info: 'nur wartend: „1 Foto wartet noch auf den Upload." · eines da + zwei wartend: 1 Bild und „2 Fotos warten …" · keines: „Noch kein Foto." · kein gsphoto:// im HTML' };
+      } finally {
+        myPlants = sichern.mp;
+        try { renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
     name: 'Heute im Kalender · die Startseite nennt heutige Aussaatfenster und Plan-Termine unter „Heute zu tun" — dieselbe Antwort wie der Kalender; ohne Ereignis keine Zeile; der Kopf zählt weiter nur Aufgaben',
     lauf: async () => {
       // v33.19. Bis dahin las die Startseite nur gsGetDueTasks — wer heute

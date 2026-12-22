@@ -9996,7 +9996,14 @@ function _gsProfilTitel(k) {
 }
 function _gsProfilFotos(p) {
   var out = [], gesehen = {};
-  var add = function (u, ts) { var x = _gsFundFoto(u, false); if (!x || /^gsphoto:/.test(x) || gesehen[x]) return; gesehen[x] = true; out.push({ src: x, ts: ts || null }); };
+  // Ein Foto, das noch im Ausgangskorb wartet (gsphoto://<n>), wird nicht als Bild geladen — aber GEZAEHLT (F9):
+  // war es das einzige, stand hier „Noch kein Foto.“, obwohl eines aufgenommen wurde.
+  out.wartend = 0;
+  var add = function (u, ts) {
+    var x = _gsFundFoto(u, false); if (!x || gesehen[x]) return; gesehen[x] = true;
+    if (/^gsphoto:/.test(x)) { out.wartend++; return; }
+    out.push({ src: x, ts: ts || null });
+  };
   try { if (p.photo) add(p.photo, p.added); } catch (_) {}
   // Die Zeit eines Eintrags liest _gsEintragZeit (F8): `ts` kommt als Zahl, als Ziffernfolge oder als ISO-Text vor —
   // new Date('1756684800000') ist kein Datum, der Eintrag rutschte ans Ende.
@@ -10092,13 +10099,16 @@ function _gsProfilHtml(p, _pidA, _pidSafe) {
 
   // 📸 Fotos — Profilfoto und die Fotos aus dem Pflegeverlauf; ein Tipp vergrössert
   var fotos = _gsProfilFotos(p), fotoName = escHtml(_gsSatz('Foto vergrössern'));
+  var wartenHtml = fotos.wartend ? '<div class="gs-prof-leer" data-wartend="' + fotos.wartend + '">⏳ ' +
+    escHtml(fotos.wartend === 1 ? _gsSatz('1 Foto wartet noch auf den Upload.') : _gsSatz('{1} Fotos warten noch auf den Upload.', fotos.wartend)) + '</div>' : '';
   var fotosHtml = (fotos.length ? '<div class="gs-prof-fotos">' + fotos.slice(0, 9).map(function (f) {
       // Ein echter <button> um das Bild (F5): ein <img role="button" tabindex="0" onclick> bekam den Fokus, aber
       // Enter und Leertaste taten nichts — die Tastatur-Nachruestung laesst aus, was schon role UND tabindex traegt.
       return '<button type="button" class="gs-prof-foto" aria-label="' + fotoName + '" onclick="event.stopPropagation();gsFotoAnsicht(this.firstChild.src)">' +
         '<img src="' + f.src + '" loading="lazy" alt=""></button>';
     }).join('') + '</div>' + (fotos.length > 9 ? '<div class="gs-prof-leer">' + escHtml(_gsSatz('+{1} weitere im Foto-Verlauf', fotos.length - 9)) + '</div>' : '')
-    : '<div class="gs-prof-leer">' + escHtml(_gsSatz('Noch kein Foto.')) + '</div>') +
+    : (fotos.wartend ? '' : '<div class="gs-prof-leer">' + escHtml(_gsSatz('Noch kein Foto.')) + '</div>')) +
+    wartenHtml +
     '<div class="gs-prof-reihe">' +
       _gsProfilKnopf('📸 ' + escHtml(_gsSatz('Foto-Verlauf')), 'if(typeof gsOpenPhotoTimeline===\'function\')gsOpenPhotoTimeline(\'' + _gsOcStr(p.id) + '\')') +
       _gsProfilKnopf('➕ ' + escHtml(_gsSatz('Foto hinzufügen')), 'openPlantDiary(\'' + _gsOcStr(p.id) + '\')') +
