@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-22-4c1273ca",
+  "art": "idee",
+  "datum": "2026-12-22",
+  "zeit": "14:59:55",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.117",
+  "titel": "Benachrichtigung der Pflanzen-Stimme (Scheibe B zu #376): Satz der Pflanze als Titel, darunter Name und Messwert; bei mehreren Pflanzen EINE gebündelte sachliche Meldung",
+  "text": "Vorschlag der zweiten Koordinations-Sitzung. NICHT gebaut und von Fernando NICHT bestaetigt — ein Vorschlag, kein Auftrag. Form: der Satz der Pflanze als Titel der Meldung, darunter ihr Name und der Messwert (Wert, Grenze, Zeit, Quelle); sind mehrere Pflanzen betroffen, EINE gebuendelte, sachliche Meldung statt einer je Pflanze. Bedingung aus der Scheibe A (#376): keine Meldung ohne Wert von HEUTE (dieselben vier Bedingungen wie fuer ein Urteil in gsPflanzenStimmeAntwort: von heute, hoechstens drei Meldeabstaende alt, Geraet weder verloren noch pausiert, bei Wasser kein Giessen danach), und kein Befehl („giess mich“) — die Meldung sagt, was gemessen wurde. Offen fuer den Bau: Stille-Zeit und „eine je Kategorie und Tag“ ueber gsNotif.showKategorie; bei gekoppelten Geraeten meldet der Server (eine Instanz je Alarm, cloud_ok) — dort braeuchte der Satz der Pflanze eine Server-Seite oder bleibt lokal.",
+  "nutzen": "Die Meldung liest sich wie die Stimme im Dialog und traegt denselben Beleg; bei mehreren Pflanzen eine Meldung statt eines Stapels.",
+  "pruefbar": "stimme_check: der Meldungstext kommt aus gsPflanzenStimmeAntwort (kein zweiter Leser), ohne Wert von heute keine Meldung (Fall mit Wert von gestern), kein Befehlswort; einstellungen_check: Stille-Zeit und eine je Kategorie und Tag; zwei betroffene Pflanzen ergeben genau EINE Meldung.",
+  "stichworte": [
+    "pflanzen-stimme",
+    "benachrichtigung",
+    "gsNotif",
+    "gsPflanzenStimmeAntwort"
+  ]
+}
