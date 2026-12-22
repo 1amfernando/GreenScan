@@ -21,11 +21,15 @@ gsLinaSend()                                index.html, grep "async function gsL
  │    │                                    der gescannten Art — so bleibt der Ort der Frage der letzte Rueckfall (Lese-Pruefung #384)
  │    ├─ (dritter Durchgang, A0b)          fanden beide nichts: die Frage noch einmal OHNE den vorbelegten Satz (bezug.anfang) —
  │    │                                    er nennt eine Art und schaltete den Ort-Rueckfall ab (F1); nur hinzufuegen
- │    └─ _gsLinaScanEbenWarnung(…)        A1b: fand er nichts und gibt es keinen Bezug, ein ZWEITER Durchgang mit dem Scan von eben
- │                                         (_gsLinaScanEben: diese Sitzung, diese Person, 30 min) — nur hinzufügen, mit der Zeile davor;
- │                                         „die Frage davor“ nur mit `zeit` nach dem Scan (Spiegel und Cloud tragen
- │                                         sie mit, nur fuer dieselbe Gespraechs-Id — _gsLinaZeitAusSpiegel, A0b);
- │                                         eine Verwechslung des Scans (_gsLinaScanVerwechslung) ist keine „andere Art“
+ │    ├─ _gsLinaScanEbenWarnung(…)        A1b: fand er nichts und gibt es keinen Bezug, ein ZWEITER Durchgang mit dem Scan von eben
+ │    │                                    (_gsLinaScanEben: diese Sitzung, diese Person, 30 min) — nur hinzufügen, mit der Zeile davor;
+ │    │                                    „die Frage davor“ nur mit `zeit` nach dem Scan (Spiegel und Cloud tragen
+ │    │                                    sie mit, nur fuer dieselbe Gespraechs-Id — _gsLinaZeitAusSpiegel, A0b);
+ │    │                                    eine Verwechslung des Scans (_gsLinaScanVerwechslung) ist keine „andere Art“
+ │    └─ _gsLinaScanZusatzWarnung(…)      v33.122 (Fund 1): fanden alle nichts und steht kein Notfall-Satz da, ein VIERTER Durchgang
+ │                                         mit Bezug oder Scan von eben — stimmt die Antwort dem Essen zu (_gsLinaBejahtVerzehr), kommen
+ │                                         die giftigen Verwechslungen des Scans (_gsLinaScanVerwSatz) und das Urteil der Karte darueber
+ │                                         (_gsLinaScanUrteil → _gsGegenprobeVerzehr), wenn es keine Zustimmung ist; nur hinzufuegen
  ├─ _gsLinaKarteBauen(aktion, frage)         die fuenf Karten-Werkzeuge (Lina 16): eine KARTE unter der Antwort — oder eine Rueckfrage
  │    └─ gsLinaKarteTun(mi, wahl, nr)        erst der Tipp schreibt: Person, Gespraech, Karte, Stand geprueft → EIN Schreiber, EIN Satz
  └─ gsLinaDispatch(aktion)                   EINE Textzeile am Antwortende, Whitelist, die aelteren Schreib-Tools nach gsConfirmModal
@@ -286,6 +290,44 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    auch ueber die Gattung (`GS_SAISON_DOLDE_GATTUNG`), Weissdorn und die uebrigen Obstgattungen als Frucht. HS6 misst die Frucht
    UNABHAENGIG (ein Frucht-Wort in desc oder uses, Ausnahmen namentlich mit Grund) — ein Pruefstand mit derselben Wortliste wie der
    Code sieht dessen Luecken nicht. *(„Lina 18" (z), (aa)–(ae); scan_check HS6)*
+
+### Seit v33.122 (Fund 1): der vierte Durchgang nach einem Scan
+
+Gemeldet von (kia): nach „🌿 Lina fragen“ blieb „Kann ich das essen?“ → „Ja, das geht.“ bei 0 von 18 Zusagen still, sobald die
+gescannte Art laut Liste essbar ist, auch neben dem Knollenblaetterpilz als Moeglichkeit der KI. Keiner der drei Durchgaenge
+prueft die Verwechslungen des Scans oder das Urteil der Karte. `_gsLinaScanZusatzWarnung` tut beides, nur wenn die drei nichts
+fanden und kein Notfall-Satz dasteht (der sagt schon, was zu tun ist):
+- **Zusage?** `_gsLinaBejahtVerzehr`: `_gsLinaSicherheit` liest die Antwort mit der gescannten Art als giftig GESTELLT
+  (`_gsLinaScanGestellt`, nur zum Lesen). Ein „bedenkenlos“ zaehlt nur, wenn die Frage nach dem Essen fragt oder die Antwort
+  selbst davon spricht. Ein Satz ueber Geschmack oder Kueche (`GS_LINA_KUECHE`, ganze Woerter, fuenf Sprachen, ohne Gartenwoerter
+  wie „Kueche“, „Tee“, „Salat“, ohne Saetze ueber Tiere, denen es schmeckt) wird gelesen wie die erste Antwort auf „Kann ich das
+  essen?“ — mit „Ja,“ davor; die Verneinung und das Giftwort liest die Basis selbst. Hoechstens `GS_LINA_KUECHE_SAETZE_MAX` Saetze.
+- **Verwechslungen:** `_gsLinaScanVerwSatz` — der Satz der Basis ueber die giftigen Verwechslungen (ab Stufe 3), an einer festen
+  Zusage gelesen; genannt wird die gefaehrlichste. „Dein Scan (…) kann mit … verwechselt werden:“. Ein Pilz ist kein Doppelgaenger
+  einer Pflanze (`_gsLinaScanVerwPilzWeg`, dieselbe Regel wie `_gsSammelSicher`): kennt die Liste den Scan als Pflanze, faellt ein Pilz
+  aus ihren Texten weg (der Familien-Zug zog aus „Gemeiner Beifuss“ den Beifuss-Ritterling), eine Moeglichkeit der KI nie.
+- **Urteil der Karte:** `_gsLinaScanUrteil` → `_gsGegenprobeVerzehr`, mit der Gegenprobe der Karte, wenn sie fuer diesen Scan
+  lief, sonst mit der bestaetigenden (der mildesten — Lina sagt nie mehr als die Karte). Steht da, wenn es keine Zustimmung ist:
+  Pilzkontrolle, Fachperson, nicht essbar, nicht gegengeprueft. Ohne Namen UND ohne Moeglichkeiten keine Zeile (wie der Bezug).
+- **Je Scan einmal:** `_gsLinaScanMerk` haelt Verwechslungen, eigene Arten, den gestellten Treffer und den Satz fuer EINEN Scan
+  und EINE Person; Abmelden (`gsOnLogout`) und `_gsArtenListeNeu` leeren ihn. Warm 4–8 Aufrufe von `_gsArtenTreffer` je Antwort,
+  ohne Zusage keiner.
+- **Die Karte:** `_gsListeZumEssen` erkennt einen Pilz auch ueber die Gattung (`_gsIstPilz`) — der Lärchen-Röhrling steht in der
+  Liste unter „baum“.
+*(scan_check SL43–SL46; SL4, SL11 und SL39 erwarten seit v33.122 die Zeile unter einer Art mit giftigen Verwechslungen)*
+
+### Seit v33.122 (Fund 2): eine Frage zu einem Tier
+
+Die Giftstufen der Liste gelten für Menschen. Fragt die Frage nach einem Tier (`_gsLinaTierFrage`: ganze Wörter aus
+`GS_LINA_TIER_WOERTER`, Deutsch und Englisch immer, dazu die Sprache der App), nennt die ARTEN-Zeile die Arten ohne „nicht giftig“ und ohne
+„essbar“; eine Warnung bleibt „für Menschen“, und `GS_LINA_TIER_SATZ` steht als zweite Zeile. Entschieden wird an der FRAGE, nicht am Namen
+eines Scans (`_gsLinaArtenZeile(text, frage)`).
+
+- Ein Tierwort steckt auch in Pflanzennamen: ein Wortanfang zählt nie („Katzenminze“), ein Bindestrich gehört zum Wort („Hühner-Porling“),
+  und ein Name der Liste mit einem Tierwort als eigenem Wort („Kirsche (Wild/Vogel)“) kommt vor der Suche aus der Frage.
+- Kein Erste-Hilfe-Satz, keine Nummer, kein „ungefährlich“ — die Liste weiss für Tiere nichts. Eine Tabelle für Tiere (GS_TIER, noch nicht gebaut) und
+  die Mehrzahl der Pflanzennamen kommen später; der Scan-Chat hat dieselbe Lücke (Brett f6fbeb84).
+- Prüfstand: `sensor_check` „Lina 26“.
 
 ### Seit L1 (v33.116): Vorlieben — was die Person selbst ueber sich setzt
 

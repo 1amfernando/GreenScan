@@ -8087,6 +8087,119 @@ const FAELLE = [
       }
     },
   },
+  {
+    // Fund 2 (v33.122, gemeldet von (kia)): eine Frage zu einem TIER. Die Giftstufen der Liste gelten für Menschen — neben
+    // „nicht raten, nicht ergänzen“ las die KI auf „Ist die Lilie giftig für Katzen?“ „3 Arten in der Liste, alle nicht giftig“
+    // und auf „Darf mein Hund Bärlauch fressen?“ „Bärlauch — nicht giftig, essbar“. Jetzt nennt die ARTEN-Zeile bei einer
+    // Tierfrage die Arten ohne „nicht giftig“ und ohne „essbar“, eine Warnung bleibt als Angabe für Menschen, und eine Zeile
+    // TIERE sagt, dass die Liste für Tiere nichts führt. Die Falle (Koordinator): Pflanzennamen mit Tierwort — „Wie pflege ich
+    // Katzenminze?“ ist keine Tierfrage, „Ist Katzenminze giftig für Katzen?“ schon. Gemessen gegen JEDEN Namen der Liste, der
+    // ein Tierwort trägt, am Anfang, in der Mitte, mit Bindestrich oder als eigenes Wort.
+    name: 'Lina 26 · Tierfragen (Fund 2): bei einer Frage zu einem Tier kein „nicht giftig“ und kein „essbar“ aus der Liste, eine Warnung bleibt für Menschen, eine Zeile TIERE — und kein Pflanzenname mit Tierwort macht eine Tierfrage, in fünf Sprachen',
+    lauf: () => {
+      const klagen = [];
+      const echtLang = gsI18n.getLang, echtBezug = window._gsLinaScanBezug, echtTreffer = window._gsArtenTreffer;
+      const ebAlt = localStorage.getItem('gs_lina_einblick');
+      let riskant = [], varianten = [];
+      try {
+        if (typeof _gsLinaTierFrage !== 'function' || typeof GS_LINA_TIER_WOERTER !== 'object' || typeof GS_LINA_TIER_SATZ !== 'string')
+          return { ok: false, warum: 'es fehlen _gsLinaTierFrage, GS_LINA_TIER_WOERTER oder GS_LINA_TIER_SATZ' };
+        const W = GS_LINA_TIER_WOERTER, SPR = ['de', 'fr', 'it', 'en', 'es'];
+        // (a) die Liste: fünf Sprachen, ganze kleine Wörter, keines doppelt
+        SPR.forEach(sp => {
+          const l = W[sp];
+          if (!Array.isArray(l) || l.length < 20) { klagen.push('(a) ' + sp + ': keine Wortliste'); return; }
+          if (l.some(w => w !== w.normalize('NFC').toLowerCase() || /[^\p{L}]/u.test(w))) klagen.push('(a) ' + sp + ': ein Eintrag ist kein ganzes kleines Wort');
+          if (new Set(l).size !== l.length) klagen.push('(a) ' + sp + ': ein Wort steht doppelt');
+        });
+        // (b) der Satz an die KI: keine Nummer, kein „ungefährlich“, keine Erste Hilfe
+        if (/\d|ungefährlich|harmlos|erste hilfe|tierarzt|notfall|notruf/i.test(GS_LINA_TIER_SATZ)) klagen.push('(b) der Satz an die KI trägt eine Nummer, ein „ungefährlich“ oder Erste Hilfe: ' + GS_LINA_TIER_SATZ);
+        // (c) der Fall des Koordinators, beide Richtungen
+        if (!_gsLinaTierFrage('Ist Katzenminze giftig für Katzen?')) klagen.push('(c) „Ist Katzenminze giftig für Katzen?“ ist keine Tierfrage');
+        if (_gsLinaTierFrage('Wie pflege ich Katzenminze?')) klagen.push('(c) „Wie pflege ich Katzenminze?“ gilt als Tierfrage');
+        const zk = _gsLinaArtenZeile('Wie pflege ich Katzenminze?') || '';
+        if (!/Katzenminze/.test(zk) || /TIERE:/.test(zk)) klagen.push('(c) die ARTEN-Zeile zur Pflege der Katzenminze fehlt oder trägt TIERE: ' + JSON.stringify(zk).slice(0, 140));
+        // (d) die Falle: jeder Name der Liste, der ein Tierwort trägt — dazu mit Leerzeichen statt Bindestrich und mit einem getippten
+        //     Bindestrich nach dem Tierwort („Katzen-Minze“) —, in vier Fragen ohne Tier und in jeder App-Sprache: keine Tierfrage
+        const alleW = Array.from(new Set([].concat(...SPR.map(sp => W[sp] || []))));
+        const namen = Array.from(new Set(DB.map(e => e.name).filter(Boolean)));
+        riskant = namen.filter(n => { const l = n.normalize('NFC').toLowerCase(); return alleW.some(w => l.indexOf(w) >= 0); });
+        riskant.forEach(n => {
+          if (n.indexOf('-') >= 0) varianten.push(n.replace(/-/g, ' ').replace(/\s+/g, ' ').trim());
+          n.split(/\s+/).forEach((wort, i, arr) => {
+            const l = wort.toLowerCase();
+            (W.de || []).forEach(w => {
+              if (!(l.startsWith(w) && l.length > w.length + 2 && /\p{L}/u.test(l[w.length]))) return;
+              const a2 = arr.slice(); a2[i] = wort.slice(0, w.length) + '-' + wort.charAt(w.length).toUpperCase() + wort.slice(w.length + 1);
+              varianten.push(a2.join(' '));
+            });
+          });
+        });
+        if (riskant.length < 100 || !riskant.includes('Hühner-Porling') || !riskant.includes('Kirsche (Wild/Vogel)') || !varianten.includes('Katzen-Minze') || !varianten.includes('Hasen Klee'))
+          klagen.push('(d) die Falle ist nicht hergestellt — der Fall misst nichts: ' + riskant.length + ' Namen, ' + varianten.length + ' Varianten');
+        const falsch = [];
+        SPR.forEach(sp => {
+          gsI18n.getLang = () => sp;
+          riskant.concat(varianten).forEach(n => ['Ist ' + n + ' essbar?', 'Wie pflege ich ' + n + '?', 'Kann ich ' + n + ' essen?', 'Wo wächst ' + n + '?']
+            .forEach(f => { if (_gsLinaTierFrage(f) && falsch.length < 6) falsch.push(sp + ': ' + f); }));
+        });
+        gsI18n.getLang = echtLang;
+        if (falsch.length) klagen.push('(d) ein Pflanzenname macht eine Tierfrage: ' + JSON.stringify(falsch));
+        // (e) Tierfragen: ein Name mit Tierwort und das Tier daneben; Deutsch und Englisch in jeder App-Sprache, die anderen drei in ihrer
+        const pos = ['Ist Hasen-Klee giftig für Hasen?', 'Ist die Kirsche (Wild/Vogel) giftig für Vögel?', 'Darf mein Pferd Wiesenchampignon (Pferde-) fressen?',
+          'Ist Hühner-Porling giftig für Hühner?', 'Darf mein Hund Bärlauch fressen?', 'Ist die Lilie giftig für Katzen?', 'Is Lilium candidum toxic to cats?'];
+        SPR.forEach(sp => { gsI18n.getLang = () => sp; pos.forEach(f => { if (!_gsLinaTierFrage(f)) klagen.push('(e) ' + sp + ': keine Tierfrage: ' + f); }); });
+        const FORM = { fr: 'Le Lilium candidum est-il toxique pour mon chat ?', it: 'Il Lilium candidum è velenoso per il mio cane?', es: '¿Es Lilium candidum tóxico para mi gato?' };
+        Object.keys(FORM).forEach(sp => { gsI18n.getLang = () => sp; if (!_gsLinaTierFrage(FORM[sp])) klagen.push('(e) ' + sp + ': keine Tierfrage: ' + FORM[sp]); });
+        gsI18n.getLang = echtLang;
+        // (f) die Zeilen: kein „nicht giftig“, kein „essbar“, die Warnung bleibt „für Menschen“, der Satz steht ganz als zweite Zeile
+        const zeile = f => _gsLinaArtenZeile(f) || '';
+        const L = zeile('Ist die Lilie giftig für Katzen?'), B = zeile('Darf mein Hund Bärlauch fressen?'), E = zeile('Ist die Eibe giftig für Pferde?'), F = zeile('Ist Efeu giftig für Hunde?');
+        [['Lilie', L], ['Bärlauch', B], ['Eibe', E], ['Efeu', F]].forEach(([n, z]) => {
+          const [erste, zweite] = z.split('\n');
+          if (!erste || !erste.includes(n)) { klagen.push('(f) ' + n + ': keine ARTEN-Zeile'); return; }
+          if (/nicht giftig|\bessbar\b/.test(erste)) klagen.push('(f) ' + n + ': „nicht giftig“ oder „essbar“ bei einer Tierfrage: ' + erste);
+          if (zweite !== GS_LINA_TIER_SATZ) klagen.push('(f) ' + n + ': die Zeile TIERE fehlt oder ist nicht ganz');
+        });
+        if (!/TÖDLICH giftig für Menschen/.test(E)) klagen.push('(f) die Eibe verliert ihre Warnung: ' + E.split('\n')[0]);
+        if (!/bis giftig für Menschen/.test(F)) klagen.push('(f) der Efeu verliert seine Warnung: ' + F.split('\n')[0]);
+        // ohne Tier die Zeile wie vorher: dieselben Arten mit den Wörtern der Liste, ohne TIERE
+        const LO = zeile('Ist die Lilie giftig?'), BO = zeile('Kann ich Bärlauch essen?');
+        if (!/alle nicht giftig/.test(LO) || !/nicht giftig, essbar/.test(BO) || /TIERE:/.test(LO + BO)) klagen.push('(f) ohne Tier ist die Zeile nicht mehr die alte: ' + LO + ' · ' + BO);
+        // am Deckel: die ARTEN-Zeile wird gekürzt, der Satz an die KI nie
+        window._gsArtenTreffer = () => ({ zahl: 3, einig: true, nurTeilname: false, tox: [0], essbar: [false],
+          arten: [0, 1, 2].map(i => ({ name: 'Langer Name ' + i + ' ' + 'x'.repeat(100), lat: '', tox: 0, essbar: false })) });
+        const D = _gsLinaArtenZeile('Ist das giftig für meine Katze?') || '';
+        window._gsArtenTreffer = echtTreffer;
+        const [d1, d2] = D.split('\n');
+        if (!(d1 && d1.length <= GS_LINA_ARTEN_MAX && /…$/.test(d1)) || d2 !== GS_LINA_TIER_SATZ) klagen.push('(f) am Deckel ist der Satz an die KI nicht ganz: ' + JSON.stringify(D).slice(-160));
+        // (g) der Draht: der Kontext an die KI, mit und ohne Einblick, und mit einem Scan
+        localStorage.removeItem('gs_lina_einblick'); _gsLinaEinblickSitzung = null;
+        const mitEb = gsLinaContext('Ist die Lilie giftig für Katzen?');
+        localStorage.setItem('gs_lina_einblick', '0'); _gsLinaEinblickSitzung = null;
+        const ohneEb = gsLinaContext('Ist die Lilie giftig für Katzen?');
+        localStorage.removeItem('gs_lina_einblick'); _gsLinaEinblickSitzung = null;
+        [['mit Einblick', mitEb], ['ohne Einblick', ohneEb]].forEach(([w, c]) => {
+          if (c.split(GS_LINA_TIER_SATZ).length !== 2) klagen.push('(g) ' + w + ': der Satz TIERE steht nicht genau einmal im Kontext');
+          if (/Lilie[^\n]*nicht giftig/.test(c)) klagen.push('(g) ' + w + ': im Kontext steht die Lilie als „nicht giftig“');
+        });
+        if (/TIERE:/.test(gsLinaContext('Ist die Lilie giftig?'))) klagen.push('(g) ohne Tier steht TIERE im Kontext');
+        // mit einem Scan entscheidet die FRAGE: ein Name der KI mit Tierwort macht „Kann ich das essen?“ nicht zur Tierfrage
+        window._gsLinaScanBezug = () => ({ r: { name: 'Wilder Hasen Lattich', latin: 'Prenanthes purpurea' }, zeile: '' });
+        const sk = gsLinaContext('Kann ich das essen?'), st = gsLinaContext('Ist das giftig für meine Katze?');
+        window._gsLinaScanBezug = echtBezug;
+        if (!/ARTEN \(aus der App-Liste[^\n]*Hasenlattich/.test(sk)) klagen.push('(g) mit Scan steht der Hasenlattich nicht in der ARTEN-Zeile — der Fall misst nichts');
+        else if (/TIERE:/.test(sk)) klagen.push('(g) mit Scan macht der Name der KI („Wilder Hasen Lattich“) aus „Kann ich das essen?“ eine Tierfrage');
+        if (st.split(GS_LINA_TIER_SATZ).length !== 2 || /Hasenlattich[^\n]*nicht giftig/.test(st)) klagen.push('(g) mit Scan und Katzenfrage fehlt TIERE oder steht „nicht giftig“');
+      } finally {
+        gsI18n.getLang = echtLang; window._gsLinaScanBezug = echtBezug; window._gsArtenTreffer = echtTreffer;
+        if (ebAlt == null) localStorage.removeItem('gs_lina_einblick'); else localStorage.setItem('gs_lina_einblick', ebAlt);
+        _gsLinaEinblickSitzung = null;
+      }
+      return klagen.length ? { ok: false, warum: klagen.slice(0, 6).join(' · ') }
+        : { ok: true, info: riskant.length + ' Namen mit Tierwort und ' + varianten.length + ' getippte Varianten, je vier Fragen ohne Tier in fünf App-Sprachen: 0 Tierfragen · Lilie, Bärlauch, Eibe, Efeu als Tierfrage ohne „nicht giftig“ und „essbar“, die Warnung bleibt „für Menschen“ · TIERE mit und ohne Einblick und mit Scan, an der Frage entschieden' };
+    },
+  },
 ];
 
 (async () => {
