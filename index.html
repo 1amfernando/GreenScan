@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.119.20261222">
+<meta name="app-version" content="33.121.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -42606,6 +42606,682 @@ async function gsKorrekturSenden(spId) {
 }
 window.gsKorrekturSenden = gsKorrekturSenden;
 
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// 3D-MODELL EINER ART (22.12.2026) — drehen, Teil antippen, die Kamera fährt heran, eine Karte erklärt ihn.
+//
+// Die eine Regel: NICHTS WIRD ERFUNDEN. Das Modell zeigt den BAUPLAN der Gattung (Doldenblütler, Lamellenpilz,
+// Nadelbaum …), kein Abbild der Art — und sagt das. Zugeordnet wird über die GATTUNG (GS_M3D_BAUPLAN), nie über
+// `fam` oder `cat`: die Familienfelder der Liste sind lückenhaft, und unter „wildpflanze“ stehen auch Einlese-Reste
+// („Vestiti“, „Radulae“) und eine Hornisse (Vespa). Eine Gattung ohne Eintrag bekommt KEIN Modell (null), keinen Rückfall.
+// Eine Karte hat zwei Quellen, und beide stehen dran: „Allgemeine Botanik“ (_gsM3dTeil, gilt für den Bauplan) und
+// „Aus der Artenliste“ (_gsM3dListe: Sätze der Liste, die diesen Teil nennen, und die Farbe). Zur Essbarkeit eines
+// TEILS sagt das Modell nie etwas: Sätze mit einer Zusage werden nicht zitiert, die Giftstufe der ART steht auf jeder Karte.
+// Prüfstand: scripts/modell3d_check.js
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+var GS_M3D_BAUPLAN = {
+  laubbaum: 'Acer Quercus Populus Alnus Tilia Ulmus Malus Pyrus Pirus Sorbus Betula Fagus Fraxinus Morus Carpinus Juglans Castanea Platanus Aesculus Robinia Catalpa Paulownia Ailanthus Liriodendron Magnolia Celtis Liquidambar Davidia Parrotia Cercis Cercidiphyllum Gymnocladus Styphnolobium Phellodendron Negundo Olea Citrus Ceratonia Eriobotrya Mespilus Prunus',
+  strauch: 'Salix Corylus Cornus Euonymus Ribes Sambucus Rosa Rubus Ligustrum Viburnum Berberis Mahonia Rhamnus Frangula Syringa Hydrangea Amelanchier Crataegus Philadelphus Laburnum Chaenomeles Ilex Vaccinium Forsythia Spiraea Cotinus Deutzia Weigela Symphoricarpos Symphoricarpus Cydonia Elaeagnus Eleagnus Hippophae Rhododendron Ledum Daphne Punica Kolkwitzia Rhus Nerium Colutea Camellia Hamamelis Corylopsis Pyracantha Cotoneaster Photinia Skimmia Buxus Buddleja Caryopteris Andromeda Arctostaphylos Genista Cytisus Sarothamnus Calluna Erica Laurus',
+  nadelbaum: 'Pinus Picea Abies Larix Pseudotsuga Cedrus',
+  schuppenbaum: 'Thuja Chamaecyparis Cupressus Calocedrus',
+  eibe: 'Taxus', wacholder: 'Juniperus',
+  dolde: 'Aegopodium Aethusa Ammi Anethum Angelica Anthriscus Apium Berula Bunium Carum Chaerophyllum Cicuta Cnidium Conioselinum Conium Coriandrum Daucus Falcaria Foeniculum Helosciadium Heracleum Laserpitium Levisticum Ligusticum Meum Myrrhis Oenanthe Orlaya Pastinaca Petroselinum Peucedanum Pimpinella Selinum Silaum Siler Sium Trinia',
+  koerbchen: 'Bellis Leucanthemum Matricaria Tripleurospermum Anthemis Chamaemelum Achillea Aster Symphyotrichum Erigeron Inula Pulicaria Buphthalmum Doronicum Arnica Calendula Helianthus Rudbeckia Echinacea Tagetes Zinnia Cosmos Dahlia Gaillardia Coreopsis Osteospermum Gazania Sanvitalia Tussilago Solidago Helenium Chrysanthemum',
+  koerbchen_zunge: 'Taraxacum Crepis Hieracium Archieracium Lactuca Sonchus Cichorium Cicerbita Picris Tragopogon Lapsana Lampsana Hypochaeris Scorzoneroides Scorzonera Prenanthes',
+  koerbchen_roehre: 'Cirsium Carduus Arctium Lappa Centaurea Carlina Silybum Onopordum Serratula Saussurea Jurinea Echinops Eupatorium Adenostyles Petasites Tanacetum Artemisia Gnaphalium Helichrysum Cnicus Carthamus Cynara Filago Stevia',
+  kreuz: 'Alliaria Alyssum Arabis Arabidopsis Armoracia Aubrieta Aurinia Brassica Bunias Cakile Calepina Camelina Capsella Cardamine Cardaria Cochlearia Conringia Crambe Dentaria Diplotaxis Draba Eruca Erophila Erucastrum Erysimum Hesperis Hutchinsia Isatis Lepidium Lunaria Matthiola Nasturtium Raphanus Rapistrum Rorippa Sinapis Sisymbrium Teesdalia Thlaspi Turritis Aethionema',
+  lippe: 'Ajuga Ballota Calamintha Clinopodium Dracocephalum Galeopsis Glechoma Hyssopus Lamium Lavandula Leonurus Marrubium Melissa Mentha Nepeta Ocimum Origanum Phlomis Plectranthus Prunella Rosmarinus Salvia Satureja Sideritis Stachys Teucrium Thymus',
+  schmetterling: 'Anthyllis Astragalus Coronilla Hippocrepis Lathyrus Lotus Lupinus Medicago Melilotus Onobrychis Ononis Ornithopus Phaseolus Pisum Securigera Trifolium Trigonella Vicia Glycyrrhiza',
+  fuenf: 'Ranunculus Batrachium Caltha Geranium Erodium Potentilla Fragaria Geum Malva Alcea Althaea Hypericum Linum Saxifraga Silene Melandryum Lychnis Viscaria Dianthus Saponaria Agrostemma Stellaria Cerastium Arenaria Helianthemum Oxalis Helleborus Parnassia Agrimonia Alsine Spergularia Tunica Coronaria Vaccaria Malachium Myosoton',
+  fuenf_verwachsen: 'Primula Myosotis Pulmonaria Symphytum Campanula Solanum Atropa Datura Hyoscyamus Nicotiana Nicandra Vinca Borago Anchusa Cynoglossum Verbascum Phlox Petunia Anagallis Lysimachia Convolvulus Calystegia Vincetoxicum',
+  zwiebel: 'Allium Lilium Tulipa Narcissus Galanthus Leucojum Muscari Scilla Hyacinthus Gagea Fritillaria Puschkinia Hippeastrum',
+  knolle: 'Colchicum Crocus Gladiolus Crocosmia Freesia',
+  rhizom: 'Convallaria Veratrum Iris Hemerocallis',
+  orchidee: 'Orchis Ophrys Dactylorhiza Anacamptis Gymnadenia Platanthera Cephalanthera Epipactis Cypripedium Pseudorchis Herminium Phalaenopsis Cymbidium Dendrobium Cattleya Oncidium Vanda Paphiopedilum Bletilla Ludisia Miltoniopsis Zygopetalum Brassia Phragmipedium',
+  kolben: 'Arum Calla Anthurium Spathiphyllum Monstera Philodendron Dieffenbachia Aglaonema Alocasia Caladium Zamioculcas Syngonium',
+  gras: 'Aira Alopecurus Anthoxanthum Apera Arrhenatherum Avena Briza Bromus Calamagrostis Cynosurus Dactylis Danthonia Deschampsia Elymus Festuca Glyceria Holcus Hordelymus Hordeum Koeleria Lolium Milium Miscanthus Molinia Nardus Panicum Phalaris Phleum Phragmites Poa Secale Setaria Sieglingia Triticum',
+  riedgras: 'Carex Scirpus Schoenoplectus Bolboschoenus Bulboschoenus Eleocharis Eriophorum Cyperus Juncus Luzula',
+  rohrkolben: 'Typha', seerose: 'Nymphaea Nuphar',
+  farn: 'Dryopteris Athyrium Aspidium Asplenium Polypodium Cystopteris Matteuccia Osmunda Pteridium Blechnum Nephrolepis Adiantum Cyrtomium Davallia Dicksonia',
+  schachtelhalm: 'Equisetum',
+  kaktus: 'Cereus Mammillaria Echinopsis Echinocactus Astrophytum Parodia Gymnocalycium Rebutia Cleistocactus Ferocactus Coryphantha Cephalocereus',
+  rosette: 'Echeveria Sempervivum Aeonium Haworthia Haworthiopsis Aloe Agave Gasteria Graptoveria',
+  palme_fieder: 'Howea Phoenix Dypsis Chamaedorea', palme_faecher: 'Trachycarpus Chamaerops Washingtonia',
+  allgemein: 'Aconitum Aquilegia Delphinium Consolida Anemone Hepatica Pulsatilla Trollius Thalictrum Actaea Paeonia Alchemilla Sanguisorba Filipendula Digitalis Linaria Antirrhinum Scrophularia Veronica Euphrasia Pedicularis Melampyrum Plantago Viola Papaver Chelidonium Fumaria Corydalis Gentiana Centaurium Menyanthes Galium Asperula Sherardia Rubia Rumex Polygonum Persicaria Bistorta Reynoutria Fagopyrum Rheum Chenopodium Atriplex Beta Spinacia Amaranthus Amarantus Urtica Parietaria Cannabis Epilobium Oenothera Lythrum Impatiens Tropaeolum Valeriana Valerianella Centranthus Knautia Scabiosa Succisa Dipsacus Echium Lithospermum Cerinthe Verbena Eryngium Astrantia Sanicula Paris Maianthemum Polygonatum Soldanella Begonia Pelargonium Phyteuma Globularia Bryonia Ruta Dictamnus Cucumis Cucurbita Capsicum Mercurialis Trientalis Alisma Pirola Pyrola Moneses Sedum Hylotelephium Nigella Portulaca Senecio Jacobaea Bidens Sagina Scleranthus Aruncus Sibbaldia Phytolacca',
+  lamellen: 'Russula Lactarius Lactifluus Cortinarius Tricholoma Flammulina Marasmius Hypholoma Lepista Laccaria Mycena Pluteus Clitocybe Inocybe Galerina Calocybe Hebeloma Hygrophorus Hygrocybe Clitopilus Melanoleuca Gymnopus Entoloma Lyophyllum Paxillus Coprinellus Coprinopsis Psilocybe Gymnopilus Gomphidius Chroogomphus Cystoderma Cystodermella Omphalotus Hygrophoropsis Leucopaxillus Parasola Agrocybe Lentinula',
+  lamellen_ring: 'Agaricus Macrolepiota Chlorophyllum Lepiota Armillaria Pholiota Kuehneromyces Stropharia Coprinus Cyclocybe',
+  lamellen_volva: 'Amanita', lamellen_scheide: 'Volvariella',
+  roehren: 'Boletus Suillus Leccinum Leccinellum Xerocomellus Xerocomus Suillellus Imleria Tylopilus Caloboletus Rubroboletus Neoboletus Gyroporus Chalciporus Butyriboletus Hortiboletus Cyanoboletus Strobilomyces',
+  leisten: 'Cantharellus Craterellus Gomphus', stacheln: 'Hydnum Sarcodon Hydnellum',
+  morchel: 'Morchella', lorchel: 'Gyromitra', koralle: 'Ramaria Clavulina',
+  konsole: 'Trametes Ganoderma Fomes Fomitopsis Phellinus Laetiporus Inonotus Piptoporus Pycnoporus Fistulina Gloeophyllum Ischnoderma Tyromyces Hapalopilus',
+  seitling: 'Pleurotus Panus Crepidotus Phyllotopsis Schizophyllum',
+  staeubling: 'Lycoperdon Calvatia Bovista Scleroderma', trueffel: 'Tuber', becher: 'Aleuria Sarcoscypha', stachelbart: 'Hericium',
+  laubmoos: 'Polytrichum Plagiomnium Rhytidiadelphus Hypnum Tortula Brachythecium Eurhynchium Dicranum Ctenidium Thuidium Calliergonella Calliergon Rhodobryum Grimmia Pohlia Ceratodon Pleurozium Bryum Physcomitrium Mnium Hylocomium Aulacomnium Racomitrium Leucobryum Climacium Fissidens Rhytidium Leucodon Neckera',
+  torfmoos: 'Sphagnum', lebermoos: 'Marchantia Pellia Conocephalum Riccia Riccardia',
+  becherflechte: 'Cladonia', strauchflechte: 'Usnea Evernia Ramalina Cetraria Flavocetraria Letharia Bryoria Neuropogon Stereocaulon Sphaerophorus',
+  blattflechte: 'Parmelia Xanthoria Lobaria Peltigera Physcia Hypogymnia Melanelixia Flavoparmelia Xanthoparmelia Menegazzia Solorina',
+  krustenflechte: 'Rhizocarpon Lecanora Lecidea Aspicilia Pertusaria Caloplaca Graphis Diploschistes Buellia Verrucaria Opegrapha Candelariella Lepraria'
+};
+// Arten, bei denen der Bauplan ihrer Gattung NICHT stimmt: ein anderer Bauplan oder keiner ('').
+var GS_M3D_AUSNAHME = {
+  'sambucus ebulus': 'allgemein', 'cornus canadensis': '', 'cornus suecica': '', 'rubus chamaemorus': '', 'rubus saxatilis': '',
+  'potentilla erecta': 'allgemein', 'potentilla tormentilla': 'allgemein', 'ranunculus ficaria': 'allgemein', 'potentilla fruticosa': 'strauch',
+  'salix alba': 'laubbaum', 'salix fragilis': 'laubbaum', 'salix babylonica': 'laubbaum', 'salix caprea': 'laubbaum',
+  'cornus mas': 'strauch', 'acer negundo': 'laubbaum', 'prunus spinosa': 'strauch', 'prunus laurocerasus': 'strauch', 'morus nigra': 'laubbaum',
+  'convallaria majalis': 'rhizom', 'solanum tuberosum': 'fuenf_verwachsen', 'brassica oleracea': 'kreuz', 'suillus sp.': 'roehren'
+};
+// Einzelheiten, die für die ganze Gattung (oder die genannte Art) gelten — nur, was sicher ist.
+var GS_M3D_BLATT = {
+  gefiedert: 'Fraxinus Juglans Robinia Ailanthus Sambucus Rosa Styphnolobium Mahonia Negundo', gelappt: 'Acer Platanus Liquidambar', gebuchtet: 'Quercus',
+  handfoermig: 'Aesculus'
+};
+var GS_M3D_BLATT_NICHT = ['quercus ilex', 'quercus suber', 'quercus coccifera', 'acer negundo', 'fraxinus excelsior monophylla', 'acer tataricum'];
+var GS_M3D_BLATT_ART = { 'sorbus aucuparia': 'gefiedert', 'sorbus domestica': 'gefiedert', 'acer negundo': 'gefiedert' };
+var _gsM3dIdx = null;
+function _gsM3dBinom(lat) {
+  // Eine Hybride („Mentha × piperita“) hat dieselbe Gattung — das Zeichen fällt weg.
+  return String(lat == null ? '' : lat).toLowerCase().replace(/×/g, ' ').replace(/(^|\s)x\s/g, ' ').replace(/[^a-zà-ÿ.\s-]/g, ' ').trim().split(/\s+/).slice(0, 2).join(' ');
+}
+function _gsM3dBauplan(sp) {
+  if (!_gsM3dIdx) {
+    _gsM3dIdx = Object.create(null);
+    Object.keys(GS_M3D_BAUPLAN).forEach(function (b) { GS_M3D_BAUPLAN[b].split(' ').forEach(function (g) { _gsM3dIdx[g.toLowerCase()] = b; }); });
+  }
+  var bin = _gsM3dBinom(sp && sp.lat), g = bin.split(' ')[0];
+  if (!g) return null;
+  if (Object.prototype.hasOwnProperty.call(GS_M3D_AUSNAHME, bin)) return GS_M3D_AUSNAHME[bin] || null;
+  return _gsM3dIdx[g] || null;
+}
+window._gsM3dBauplan = _gsM3dBauplan;
+function _gsM3dBlattform(sp) {
+  var bin = _gsM3dBinom(sp && sp.lat), g = bin.split(' ')[0];
+  if (GS_M3D_BLATT_ART[bin]) return GS_M3D_BLATT_ART[bin];
+  if (GS_M3D_BLATT_NICHT.indexOf(bin) >= 0) return '';
+  return Object.keys(GS_M3D_BLATT).filter(function (k) { return GS_M3D_BLATT[k].toLowerCase().split(' ').indexOf(g) >= 0; })[0] || '';
+}
+function _gsM3dName(b) {
+  return {
+    laubbaum: _gsSatz('Laubbaum'), strauch: _gsSatz('Strauch'), nadelbaum: _gsSatz('Nadelbaum mit Zapfen'), schuppenbaum: _gsSatz('Nadelbaum mit Schuppenblättern'),
+    eibe: _gsSatz('Eibe'), wacholder: _gsSatz('Wacholder'), dolde: _gsSatz('Doldenblütler'), koerbchen: _gsSatz('Korbblütler mit Zungen- und Röhrenblüten'),
+    koerbchen_zunge: _gsSatz('Korbblütler nur mit Zungenblüten'), koerbchen_roehre: _gsSatz('Korbblütler, meist nur mit Röhrenblüten'), kreuz: _gsSatz('Kreuzblütler'),
+    lippe: _gsSatz('Lippenblütler'), schmetterling: _gsSatz('Schmetterlingsblütler'), fuenf: _gsSatz('Blüte mit fünf freien Blütenblättern'),
+    fuenf_verwachsen: _gsSatz('Blüte mit verwachsener, fünfzipfliger Krone'), zwiebel: _gsSatz('Zwiebelpflanze'), knolle: _gsSatz('Knollenpflanze mit sechs Blütenblättern'),
+    rhizom: _gsSatz('Rhizompflanze mit sechs Blütenblättern'), orchidee: _gsSatz('Orchidee'), kolben: _gsSatz('Aronstabgewächs'), gras: _gsSatz('Süssgras'),
+    riedgras: _gsSatz('Sauergras oder Binse'), rohrkolben: _gsSatz('Rohrkolben'), seerose: _gsSatz('Seerosengewächs'), farn: _gsSatz('Farn'), schachtelhalm: _gsSatz('Schachtelhalm'),
+    kaktus: _gsSatz('Kaktus'), rosette: _gsSatz('Sukkulente Rosettenpflanze'), palme_fieder: _gsSatz('Fiederpalme'), palme_faecher: _gsSatz('Fächerpalme'),
+    allgemein: _gsSatz('Krautige Blütenpflanze'), lamellen: _gsSatz('Lamellenpilz'), lamellen_ring: _gsSatz('Lamellenpilz mit Ring'), lamellen_volva: _gsSatz('Wulstling'),
+    lamellen_scheide: _gsSatz('Scheidling'), roehren: _gsSatz('Röhrling'), leisten: _gsSatz('Leistenpilz'), stacheln: _gsSatz('Stachelpilz'), morchel: _gsSatz('Morchel'),
+    lorchel: _gsSatz('Lorchel'), koralle: _gsSatz('Korallenpilz'), konsole: _gsSatz('Baumpilz (Konsole)'), seitling: _gsSatz('Seitlich wachsender Lamellenpilz'),
+    staeubling: _gsSatz('Bauchpilz'), trueffel: _gsSatz('Trüffel'), becher: _gsSatz('Becherling'), stachelbart: _gsSatz('Stachelbart'), laubmoos: _gsSatz('Laubmoos'),
+    torfmoos: _gsSatz('Torfmoos'), lebermoos: _gsSatz('Lebermoos mit Lager'), becherflechte: _gsSatz('Becher- oder Rentierflechte'), strauchflechte: _gsSatz('Strauchflechte'),
+    blattflechte: _gsSatz('Blattflechte'), krustenflechte: _gsSatz('Krustenflechte')
+  }[b] || '';
+}
+// Ein Teil: n = Name · s = Sätze (allgemeine Botanik) · p = worauf achten · w = Wörter, unter denen die Artenliste ihn nennt.
+// Jeder Satz ist ein EIGENES _gsSatz-Literal unter 120 Zeichen: nur solche sammelt die Übersetzung ein.
+function _gsM3dTeil(k, bp) {
+  var S = _gsSatz, W = {
+    wurzel: { n: S('Wurzel'), s: [S('Verankert die Pflanze und nimmt Wasser und Nährsalze auf.'), S('Feine Wurzelhaare vergrössern die Oberfläche.')], p: [S('Zum Bestimmen lässt du die Wurzel im Boden — ausser ein Schlüssel fragt danach.')], w: 'wurzel' },
+    stamm: { n: S('Stamm und Rinde'), s: [S('Der Stamm trägt die Krone und leitet Wasser nach oben und Zucker nach unten.'), S('Aussen schützt die Borke, darunter liegt das lebende Bastgewebe.')], p: [S('Rindenbild: glatt, rissig, schuppig oder abblätternd? Es ändert sich mit dem Alter.')], w: 'stamm|rinde|borke' },
+    ast: { n: S('Äste und Knospen'), s: [S('Die Äste bringen die Blätter ans Licht.'), S('In den Knospen liegen die Blätter und Blüten des nächsten Jahres.')], p: [S('Stehen die Knospen gegenständig (paarweise) oder wechselständig? Das hilft auch im Winter.')], w: 'ast|äste|zweig|knospe' },
+    blatt: { n: S('Blatt'), s: [S('Hier entsteht aus Licht, Wasser und Kohlendioxid Zucker: die Fotosynthese.'), S('Durch Spaltöffnungen nimmt das Blatt Kohlendioxid auf und gibt Wasserdampf ab.')], p: [S('Achte auf Umriss, Rand, Stellung am Stängel, Behaarung und Blattadern.')], w: 'blatt|blätter|laub' },
+    staengel: { n: S('Stängel'), s: [S('Trägt Blätter und Blüten und leitet Wasser und Zucker.')], p: [S('Rund oder kantig, hohl oder gefüllt, kahl oder behaart?')], w: 'stängel|stengel|stiel' },
+    bluete: { n: S('Blüte'), s: [S('Die Blüte dient der Fortpflanzung: aus ihr entstehen Früchte und Samen.')], p: [S('Zähle die Blütenblätter und prüfe, ob sie frei oder verwachsen sind.')], w: 'blüte|blüten' },
+    staub: { n: S('Staubblätter und Stempel'), s: [S('Die Staubblätter bilden den Pollen.'), S('Der Stempel enthält die Samenanlagen; auf seiner Narbe landet der Pollen.')], p: [S('Zahl und Stellung der Staubblätter sind ein sicheres Familienmerkmal.')], w: 'staub|narbe|griffel|stempel' },
+    nadel: { n: S('Nadeln'), s: [S('Nadeln sind schmale Blätter. Eine Wachsschicht bremst die Verdunstung.')], p: [S('Einzeln oder in Büscheln, spitz oder stumpf, flach oder vierkantig?')], w: 'nadel' },
+    schuppe: { n: S('Schuppenblätter'), s: [S('Die kleinen Blätter liegen wie Schuppen am Zweig an.')], p: [S('Zerreibe keinen Zweig einer unbekannten Art: einige sind giftig.')], w: 'schuppe|blatt|blätter' },
+    zapfen: { n: S('Zapfen'), s: [S('Auf den Schuppen des Zapfens liegen die Samen offen — daher der Name Nacktsamer.')], p: [S('Hängend oder aufrecht? Fällt er ganz ab oder zerfällt er am Baum?')], w: 'zapfen' },
+    arillus: { n: S('Same mit rotem Samenmantel'), s: [S('Die Eibe bildet keine Zapfen: ein roter Samenmantel umgibt einen einzelnen Samen.'), S('Er sitzt nur auf weiblichen Pflanzen.')], p: [S('Der Same ist stark giftig, ebenso Nadeln und Holz.')], w: 'beere|same|mantel' },
+    beerenzapfen: { n: S('Beerenzapfen'), s: [S('Die „Beere“ ist ein Zapfen, dessen Schuppen fleischig verwachsen sind.')], p: [S('Mehrere Wacholder-Arten sind giftig. Der Beerenzapfen allein unterscheidet sie nicht sicher.')], w: 'beere|zapfen' },
+    doldenbluete: { n: S('Dolde'), s: [S('Viele kleine Blüten stehen auf Strahlen, die an einem Punkt entspringen.'), S('Meist trägt jeder Strahl wieder eine kleine Dolde: das Döldchen.')], p: [S('Gibt es Hüllblätter unter der Dolde und unter den Döldchen?'), S('Zu dieser Familie gehören tödlich giftige Arten wie der Schierling.')], w: 'dolde|blüte|blüten' },
+    fiederblatt: { n: S('Gefiedertes Blatt'), s: [S('Die Blattfläche ist in viele Abschnitte geteilt.'), S('Am Grund umfasst eine Blattscheide den Stängel.')], p: [S('Wie oft ist das Blatt gefiedert, und wie sieht die Blattscheide aus?')], w: 'blatt|blätter|laub|fieder' },
+    zungenbluete: { n: S('Zungenblüten'), s: [S('Jede „Zunge“ ist eine eigene Blüte, kein einzelnes Blütenblatt.')], p: [S('Zunge an der Spitze ansehen: wie viele Zähnchen hat sie?')], w: 'zungenblüte|strahlenblüte|blüte|blüten' },
+    roehrenbluete: { n: S('Röhrenblüten'), s: [S('Die Mitte besteht aus vielen winzigen, röhrenförmigen Blüten.')], p: [S('Sie öffnen sich von aussen nach innen.')], w: 'röhrenblüte|blüte|blüten' },
+    huelle: { n: S('Hüllblätter'), s: [S('Grüne oder häutige Blättchen umschliessen den Blütenkorb von unten.')], p: [S('Ein- oder mehrreihig, anliegend, abstehend oder stachelig?')], w: 'hüllblatt|hüllblätter|hülle' },
+    kreuzbluete: { n: S('Kreuzblüte'), s: [S('Vier freie Blütenblätter stehen kreuzförmig.'), S('Dazu gehören meist sechs Staubblätter: vier lange und zwei kurze.')], p: [S('Vier Blütenblätter und sechs Staubblätter zusammen sprechen für die Familie.')], w: 'blüte|blüten' },
+    schote: { n: S('Schote oder Schötchen'), s: [S('Die Frucht öffnet sich mit zwei Klappen; dazwischen bleibt eine dünne Wand stehen.')], p: [S('Lang (Schote) oder so breit wie lang (Schötchen)?')], w: 'schote|schötchen|frucht|früchte' },
+    vierkant: { n: S('Vierkantiger Stängel'), s: [S('Die Blätter stehen paarweise; jedes Paar ist zum nächsten um 90 Grad gedreht.')], p: [S('Zwischen den Fingern rollen: vier Kanten sind gut zu spüren.'), S('Auch andere Familien haben vierkantige Stängel — das Merkmal allein genügt nicht.')], w: 'stängel|stengel|vierkant' },
+    lippenbluete: { n: S('Lippenblüte'), s: [S('Die Krone ist verwachsen und meist in Ober- und Unterlippe geteilt.'), S('Bei Günsel und Gamander fehlt die Oberlippe weitgehend.')], p: [S('Die Blüten stehen oft in Quirlen über den Blattpaaren.')], w: 'blüte|blüten|lippe' },
+    schmetterlingsbluete: { n: S('Schmetterlingsblüte'), s: [S('Oben die Fahne, seitlich zwei Flügel, unten das Schiffchen.'), S('Im Schiffchen liegen Staubblätter und Stempel.')], p: [S('Fahne, Flügel und Schiffchen nacheinander ansehen.')], w: 'blüte|blüten|fahne' },
+    huelse: { n: S('Hülse'), s: [S('Die typische Frucht der Familie: sie öffnet sich an zwei Nähten, ohne Wand in der Mitte.')], p: [S('Mehrere Arten dieser Familie haben giftige Samen.')], w: 'hülse|frucht|früchte|same' },
+    dreiblatt: { n: S('Zusammengesetztes Blatt'), s: [S('Meist besteht ein Blatt aus mehreren Teilblättern, oft drei oder viele Fiederpaare.')], p: [S('Endet das Blatt mit einem Teilblatt oder mit einer Ranke?')], w: 'blatt|blätter|laub' },
+    zwiebel: { n: S('Zwiebel'), s: [S('Ein gestauchter Spross: dicke Schuppen speichern Vorräte für den nächsten Austrieb.')], p: [S('Zwiebeln verschiedener Gattungen sehen sich ähnlich; einige sind stark giftig.')], w: 'zwiebel|knolle' },
+    knolle: { n: S('Knolle'), s: [S('Ein verdickter Spross als Speicher — innen dicht, ohne Zwiebelschalen.')], p: [S('Im Querschnitt unterscheidet sich die Knolle von der geschichteten Zwiebel.')], w: 'knolle|zwiebel' },
+    rhizom: { n: S('Rhizom (Wurzelstock)'), s: [S('Ein waagrechter Spross im Boden. Er speichert Vorräte und treibt neue Triebe.')], p: [S('Aus einem Rhizom wachsen oft viele Triebe: ein Bestand kann eine Pflanze sein.')], w: 'rhizom|wurzelstock|wurzel' },
+    langblatt: { n: S('Blatt mit Längsadern'), s: [S('Die Adern laufen meist von unten nach oben nebeneinander, statt sich zu verzweigen.')], p: [S('Kommt jedes Blatt einzeln aus dem Boden, oder sitzen mehrere an einem Stängel?')], w: 'blatt|blätter|laub' },
+    sechsbluete: { n: S('Blüte mit sechs Blütenblättern'), s: [S('Sechs Blütenblätter stehen in zwei Kreisen zu je drei.'), S('Je nach Gattung sind sie frei oder verwachsen.')], p: [S('Einzeln, in einer Traube oder in einer Dolde?')], w: 'blüte|blüten' },
+    orchideenbluete: { n: S('Orchideenblüte'), s: [S('Drei äussere und drei innere Blütenblätter; das mittlere innere ist zur Lippe umgebildet.')], p: [S('Form und Zeichnung der Lippe unterscheiden die Arten.')], w: 'blüte|blüten' },
+    lippe_orch: { n: S('Lippe'), s: [S('Die Lippe ist der Landeplatz für bestäubende Insekten.'), S('Bei vielen Arten trägt sie hinten einen Sporn.')], p: [S('Wildwachsende Orchideen nie pflücken oder ausgraben: sie sind geschützt.')], w: 'lippe|sporn' },
+    spatha: { n: S('Hochblatt (Spatha)'), s: [S('Das grosse, oft farbige Blatt umgibt den Blütenkolben. Es ist kein Blütenblatt.')], p: [S('Farbe und Form ansehen — und nicht anfassen: der Saft vieler Arten reizt.')], w: 'hochblatt|spatha|blüte|blüten' },
+    kolben: { n: S('Blütenkolben (Spadix)'), s: [S('Am Kolben sitzen die eigentlichen Blüten, dicht und winzig.')], p: [S('Nach der Blüte können hier Beeren stehen. Bei vielen Arten sind sie giftig.')], w: 'kolben|beere|frucht|früchte' },
+    halm: { n: S('Halm mit Knoten'), s: [S('Der Halm ist rund und zwischen den Knoten meist hohl.')], p: [S('Knoten im Stängel: Süssgräser haben sie, Seggen nicht.')], w: 'halm|stängel|stengel|knoten' },
+    grasblatt: { n: S('Blatt mit Blattscheide'), s: [S('Die Scheide umschliesst den Halm, die Spreite steht ab.'), S('Dazwischen sitzt meist das Blatthäutchen (Ligula).')], p: [S('Das Blatthäutchen ansehen: häutig, ein Haarkranz oder fehlend?')], w: 'blatt|blätter|scheide' },
+    aehre: { n: S('Blütenstand aus Ährchen'), s: [S('Die Blüten stehen in Ährchen — als Ähre, Traube oder Rispe.'), S('Gräser bestäubt der Wind: sie haben keine bunten Blütenblätter.')], p: [S('Haben die Spelzen Grannen (lange Borsten)?')], w: 'ähre|rispe|granne|blüte' },
+    riedhalm: { n: S('Stängel ohne Knoten'), s: [S('Der Stängel ist glatt und meist gefüllt.'), S('Bei Seggen ist er oft dreikantig, bei Binsen rund.')], p: [S('Zwischen den Fingern rollen: dreikantig oder rund?')], w: 'halm|stängel|stengel' },
+    riedbluete: { n: S('Blütenstand'), s: [S('Viele kleine, unscheinbare Blüten; der Wind trägt den Pollen.')], p: [S('Sitzt er an der Spitze, oder scheint er seitlich aus dem Stängel zu kommen?')], w: 'ähre|blüte|blüten|kolben' },
+    rohr_w: { n: S('Weiblicher Kolben'), s: [S('Der braune Kolben besteht aus Tausenden weiblicher Blüten.'), S('Reif zerfällt er in Samen mit Haaren, die der Wind verträgt.')], p: [S('Berührt er den männlichen Teil darüber, oder liegt eine Lücke dazwischen?')], w: 'kolben|blüte' },
+    rohr_m: { n: S('Männlicher Blütenstand'), s: [S('Er sitzt über dem braunen Kolben, stäubt im Sommer und fällt danach ab.')], p: [S('Später bleibt oben nur die kahle Achse stehen.')], w: 'pollen|männlich' },
+    schwimmblatt: { n: S('Schwimmblatt'), s: [S('Das Blatt liegt auf dem Wasser. Die Spaltöffnungen sitzen auf der Oberseite.')], p: [S('Vom Ufer aus ansehen — Seerosen in der Natur nicht pflücken.')], w: 'blatt|blätter' },
+    wedel: { n: S('Wedel'), s: [S('So heisst das Blatt eines Farns. Es ist meist gefiedert.')], p: [S('Ein-, zwei- oder dreifach gefiedert? Bei wenigen Farnen ist es ungeteilt.')], w: 'wedel|blatt|blätter|fieder' },
+    jungwedel: { n: S('Eingerollter junger Wedel'), s: [S('Junge Wedel sind schneckenförmig eingerollt und entrollen sich im Frühling.')], p: [S('Die Schuppen am Stiel sind ein Merkmal: Farbe und Dichte ansehen.')], w: 'eingerollt|jung' },
+    sori: { n: S('Sporenhäufchen (Sori)'), s: [S('Farne blühen nicht. Sie bilden Sporen, meist auf der Unterseite der Wedel.')], p: [S('Rund, nierenförmig oder strichförmig? Das unterscheidet viele Gattungen.')], w: 'spore|sori' },
+    sh_stamm: { n: S('Gegliederter Stängel'), s: [S('Der Stängel ist gerippt und in Abschnitte geteilt.'), S('In der Oberfläche ist Kieselsäure eingelagert.')], p: [S('Länge des ersten Astglieds mit der Scheide vergleichen: das trennt mehrere Arten.')], w: 'stängel|stengel|spross' },
+    sh_scheide: { n: S('Blattscheide'), s: [S('Die Blätter sind winzig und zu einem gezähnten Kragen verwachsen.')], p: [S('Zahl und Farbe der Zähne zählen.'), S('Sumpf-Schachtelhalm ist giftig und leicht zu verwechseln.')], w: 'scheide|zähne' },
+    sh_aeste: { n: S('Seitenäste'), s: [S('Sie stehen im Quirl um den Knoten. Nicht jede Art hat welche.')], p: [S('Hohl oder gefüllt, drei- oder vierkantig?')], w: 'ast|äste|quirl' },
+    sh_aehre: { n: S('Sporenähre'), s: [S('Hier reifen die Sporen.'), S('Je nach Art sitzt sie auf grünen oder auf eigenen, blassen Trieben.')], p: [S('Spitz oder stumpf? Das unterscheidet Arten.')], w: 'ähre|spore' },
+    kaktus: { n: S('Stamm'), s: [S('Der verdickte Stamm speichert Wasser und übernimmt die Fotosynthese der Blätter.'), S('Die Rippen lassen ihn an- und abschwellen.')], p: [S('Zahl und Form der Rippen ansehen.')], w: 'stamm|körper|rippe' },
+    dornen: { n: S('Dornen und Areolen'), s: [S('Kaktusdornen sind umgebildete Blätter. Sie sitzen auf filzigen Polstern, den Areolen.')], p: [S('Mittel- und Randdornen getrennt zählen.')], w: 'dorn|stachel' },
+    dickblatt: { n: S('Dickes Blatt'), s: [S('Das Blatt speichert Wasser.'), S('Viele dieser Pflanzen nehmen Kohlendioxid nachts auf und sparen so Wasser.')], p: [S('Rand glatt oder gezähnt? Oberfläche bereift oder gefleckt?')], w: 'blatt|blätter' },
+    palmwedel: { n: S('Palmblatt'), s: [S('Alle Blätter stehen als Schopf an der Spitze des Stamms.')], p: [S('Fiederpalmen haben Blätter wie eine Feder, Fächerpalmen wie eine Hand.')], w: 'blatt|blätter|wedel' },
+    knospe: { n: S('Blütenstand'), s: [S('Der genaue Bau der Blüte ist für diese Gattung im Modell nicht hinterlegt.'), S('Darum stehen hier nur geschlossene Knospen.')], p: [S('Vergleiche die Blüte mit den Fotos und der Beschreibung der Art.')], w: 'blüte|blüten' },
+    hut: { n: S('Hut'), s: [S('Der Hut schützt die Schicht, in der die Sporen reifen.'), S('Farbe und Form ändern sich mit Alter und Nässe.')], p: [S('Trocken, schmierig oder schuppig? Den Rand mit ansehen.')], w: 'hut|hüte' },
+    lamellen: { n: S('Lamellen'), s: [S('An diesen Blättern unter dem Hut reifen die Sporen.')], p: [S('Farbe jung und alt? Frei, angewachsen oder am Stiel herablaufend?'), S('Die Farbe des Sporenpulvers ist ein wichtiges Merkmal.')], w: 'lamelle|sporen' },
+    stiel: { n: S('Stiel'), s: [S('Der Stiel hebt den Hut an, damit der Wind die Sporen verträgt.')], p: [S('Brüchig oder faserig, hohl oder voll? Verfärbt er sich beim Anschneiden?')], w: 'stiel' },
+    ring: { n: S('Ring'), s: [S('Der Rest einer Haut, die beim jungen Pilz die Lamellen bedeckte.')], p: [S('Er kann abfallen oder fehlen: ein fehlender Ring beweist nichts.')], w: 'ring|manschette' },
+    volva: { n: S('Stielgrund mit Scheide oder Knolle'), s: [S('Der Rest der Hülle, die den jungen Pilz ganz umgab.')], p: [S('Den Stielgrund vorsichtig ganz aus der Erde lösen, nie abschneiden.'), S('Scheide oder Knolle ist DAS Warnzeichen der tödlichen Knollenblätterpilze.')], w: 'knolle|volva|scheide|stielbasis|stielgrund' },
+    myzel: { n: S('Myzel'), s: [S('Der eigentliche Pilz: ein Geflecht feiner Fäden im Boden oder im Holz.'), S('Was wir sammeln, ist nur sein Fruchtkörper.')], p: [S('Wächst er auf Erde, auf Holz oder bei einem bestimmten Baum?')], w: 'myzel' },
+    roehren: { n: S('Röhren und Poren'), s: [S('Statt Lamellen sitzen unter dem Hut feine Röhren; ihre Öffnungen sind die Poren.')], p: [S('Farbe der Poren? Verfärben sie sich auf Druck?')], w: 'röhre|pore' },
+    leisten: { n: S('Leisten'), s: [S('Flache, gegabelte Leisten laufen am Stiel herab. Sie sind Falten, keine Lamellen.')], p: [S('Lamellen lassen sich vom Hut lösen, Leisten nicht.')], w: 'leiste|lamelle' },
+    stacheln: { n: S('Stacheln'), s: [S('Unter dem Hut hängen kleine, weiche Stacheln, an denen die Sporen reifen.')], p: [S('Mit dem Finger darüberfahren: sie brechen leicht ab.')], w: 'stachel|stoppel' },
+    waben: { n: S('Wabenhut'), s: [S('Gruben und Rippen bilden Waben; darin reifen die Sporen.')], p: [S('Der Länge nach aufschneiden: Morcheln sind innen durchgehend hohl.'), S('Die giftige Frühjahrs-Lorchel ist hirnartig gewunden, nicht wabig.')], w: 'hut|wabe|kammer' },
+    hirnhut: { n: S('Hirnartig gewundener Hut'), s: [S('Der Hut ist gefaltet wie ein Gehirn, ohne die Waben der Morchel.')], p: [S('Aufschneiden: innen unregelmässig gekammert statt durchgehend hohl.')], w: 'hut|hirn|windung' },
+    aeste_p: { n: S('Verzweigte Äste'), s: [S('Der Fruchtkörper verzweigt sich wie eine Koralle; aussen reifen die Sporen.')], p: [S('Farbe der Spitzen und des Strunks vergleichen. Mehrere Arten sind giftig.')], w: 'ast|äste|spitze' },
+    konsole: { n: S('Fruchtkörper'), s: [S('Er wächst waagrecht aus dem Holz, bei manchen Arten viele Jahre lang.')], p: [S('Weich oder holzhart? Zonen und Ränder ansehen.')], w: 'hut|fruchtkörper|oberseite|rand' },
+    poren: { n: S('Porenschicht'), s: [S('Auf der Unterseite öffnen sich feine Röhren, aus denen die Sporen fallen.')], p: [S('Grösse und Form der Poren mit einer Lupe ansehen.')], w: 'pore|röhre|unterseite' },
+    holz: { n: S('Holz'), s: [S('Der Pilz baut das Holz ab oder befällt den lebenden Baum.')], p: [S('Baumart und Zustand notieren: viele Baumpilze sind wählerisch.')], w: 'holz|stamm|laubholz|nadelholz' },
+    balg: { n: S('Hülle'), s: [S('Die Sporen reifen im Inneren. Reif öffnet sich die Hülle und stäubt.')], p: [S('Immer längs durchschneiden: innen einheitlich, ohne Umriss eines Hutes?'), S('Junge Knollenblätterpilze sehen von aussen ähnlich aus.')], w: 'hülle|haut|oberfläche|warze|fruchtkörper' },
+    trueffel: { n: S('Fruchtkörper'), s: [S('Er wächst unter der Erde, in Gemeinschaft mit Baumwurzeln.'), S('Innen durchziehen helle Adern das Fruchtfleisch.')], p: [S('Zum Bestimmen braucht es den Schnitt und oft das Mikroskop.')], w: 'fruchtkörper|fleisch|ader|oberfläche' },
+    becher: { n: S('Becher'), s: [S('Die Innenseite des Bechers trägt die Sporen.')], p: [S('Innen- und Aussenseite vergleichen: Farbe und Behaarung.')], w: 'becher|innenseite|fruchtkörper' },
+    zotten: { n: S('Hängende Stacheln'), s: [S('Lange, weiche Stacheln hängen wie Eiszapfen; an ihnen reifen die Sporen.')], p: [S('In der Natur sind Stachelbärte selten: ansehen und stehen lassen.')], w: 'stachel|fruchtkörper' },
+    rhizoide: { n: S('Rhizoide'), s: [S('Feine Fäden halten das Moos fest. Es sind keine echten Wurzeln.')], p: [S('Wasser nimmt ein Moos vor allem über die Blättchen auf.')], w: 'rhizoid' },
+    moosstamm: { n: S('Stämmchen'), s: [S('Trägt die Blättchen. Leitgewebe wie bei Blütenpflanzen fehlt oder ist einfach.')], p: [S('Aufrecht in Polstern oder kriechend und verzweigt?')], w: 'stämmchen|stängel|stengel' },
+    moosblatt: { n: S('Blättchen'), s: [S('Meist nur eine Zelllage dick. Trocken rollen sie sich ein, nass gehen sie wieder auf.')], p: [S('Mit der Lupe: gibt es eine Mittelrippe, eine Haarspitze, einen gezähnten Rand?')], w: 'blatt|blätter|blättchen' },
+    kapsel: { n: S('Sporenkapsel mit Stiel'), s: [S('Moose blühen nicht. In der Kapsel reifen die Sporen; der Stiel heisst Seta.')], p: [S('Form der Kapsel, Deckel und Haube ansehen.')], w: 'kapsel|spore|seta' },
+    torfkopf: { n: S('Köpfchen'), s: [S('An der Spitze stehen junge Äste dicht beisammen.')], p: [S('Torfmoose sehr sicher zu bestimmen gelingt oft nur mit dem Mikroskop.')], w: 'köpfchen|kopf' },
+    torfaeste: { n: S('Äste mit Wasserzellen'), s: [S('Tote, leere Zellen in den Blättchen saugen Wasser wie ein Schwamm.')], p: [S('Moore sind geschützt: nur ansehen, nicht ausreissen.')], w: 'ast|äste|blättchen|wasser' },
+    torfstamm: { n: S('Stämmchen'), s: [S('Es wächst oben weiter und stirbt unten ab. So entsteht über lange Zeit Torf.'), S('Erwachsene Torfmoose haben keine Rhizoide.')], p: [S('Farbe des Stämmchens ansehen.')], w: 'stämmchen|stängel' },
+    thallus: { n: S('Lager (Thallus)'), s: [S('Der flache Körper ist nicht in Stängel und Blatt gegliedert.')], p: [S('Mit der Lupe: Felderung, Poren oder Brutbecher auf der Oberseite?')], w: 'thallus|lager|oberfläche|lappen' },
+    flechtenlager: { n: S('Lager (Thallus)'), s: [S('Eine Flechte ist eine Gemeinschaft: ein Pilz lebt mit Algen oder Cyanobakterien.'), S('Der Pilz gibt Halt, die Partner liefern Zucker aus Licht.')], p: [S('Farbe trocken und nass vergleichen, Ober- und Unterseite ansehen.')], w: 'thallus|lager|lappen|farbe' },
+    apothecien: { n: S('Fruchtkörper (Apothecien)'), s: [S('In kleinen Scheiben bildet der Pilzpartner seine Sporen. Nicht jede Flechte trägt welche.')], p: [S('Farbe der Scheibe und des Randes ansehen.')], w: 'apothecie|fruchtkörper|fruchtscheibe' },
+    haft: { n: S('Haftorgan'), s: [S('Hier sitzt die Flechte fest. Sie entzieht dem Baum nichts: er ist nur der Untergrund.')], p: [S('Rinde, Holz, Gestein oder Erde? Der Untergrund grenzt die Arten ein.')], w: 'haft|untergrund|rinde|rhizine' },
+    grundschuppen: { n: S('Grundschuppen'), s: [S('Kleine Schuppen am Boden: das erste Lager. Bei manchen Arten verschwindet es früh.')], p: [S('Vorhanden oder nicht?')], w: 'schuppe' },
+    podetien: { n: S('Podetien'), s: [S('Hohle, aufrechte Lagerstiele: stift-, becher- oder strauchförmig.')], p: [S('Form und Oberfläche ansehen: mehlig, körnig oder berindet?')], w: 'podetie|becher|stiel|ästchen' }
+  };
+  var t = Object.prototype.hasOwnProperty.call(W, k) ? W[k] : null;
+  if (t && k === 'langblatt' && bp === 'knolle') t.p = t.p.concat([S('Herbstzeitlose: Blüte im Herbst ohne Blätter, Blätter erst im Frühling. Tödlich giftig.')]);
+  return t;
+}
+// Was die ARTENLISTE zu diesem Teil sagt — wörtlich, nie ergänzt. Einlese-Reste (bookRef Schmeil/Fitschen: abgeschnittener
+// OCR-Text) werden nicht zitiert, und kein Satz, der eine Nutzung zusagt (die Karte ist keine Essbarkeits-Auskunft).
+var GS_M3D_ZUSAGE = /essbar|geniessbar|genießbar|schmeck|verzehr|\bess(en|bare)|\broh\b|gekocht|küche|salat|\btee\b|speisepilz|verwend|heil|ungiftig|gegen /i;
+function _gsM3dListe(sp, teil) {
+  var out = [];
+  if (!sp || sp._eigen || sp._unverified || !teil || !teil.w) return out;
+  if (/schmeil|fitschen/i.test(String(sp.bookRef || ''))) return out;
+  var re = new RegExp('(^|[^a-zäöüß])[a-zäöüß-]*(' + teil.w + ')', 'i');
+  ['desc', 'warning'].forEach(function (f) {
+    if (typeof sp[f] !== 'string') return;
+    if (f === 'warning' && gsWarnungLeer(sp.warning)) return;
+    sp[f].replace(/([.!?])\s+(?=[A-ZÄÖÜ])/g, '$1\n').split('\n').forEach(function (s) {
+      s = s.trim();
+      if (s.length > 8 && s.length < 260 && re.test(s) && !GS_M3D_ZUSAGE.test(s) && out.indexOf(s) < 0) out.push(s);
+    });
+  });
+  return out.slice(0, 3);
+}
+window._gsM3dListe = _gsM3dListe;
+var GS_M3D_FARBE = { Weiss: 0xf7f5ee, Gelb: 0xf2c81e, Rot: 0xc02a35, Rosa: 0xe98bb0, Violett: 0x8a56b8, Blau: 0x3f6fd0, Orange: 0xe8842a, Braun: 0x8a5a34, 'Grün': 0x6d9a3a, Schwarz: 0x2f2a2a, Grau: 0x9a9a96, 'Türkis': 0x3aa7a0 };
+function _gsM3dFarbe(sp) {   // die ERSTE Farbe der Liste oder null — ohne Angabe bleibt das Modell neutral und sagt es
+  var w = _gsFarbWorte(sp)[0];
+  return (w && Object.prototype.hasOwnProperty.call(GS_M3D_FARBE, w)) ? GS_M3D_FARBE[w] : null;
+}
+// Teile, die die Farbe der Liste tragen (Blütenfarbe bei Pflanzen, Hut/Fruchtkörper bei Pilzen, Lager bei Flechten)
+var GS_M3D_FARBTEIL = 'bluete doldenbluete zungenbluete kreuzbluete lippenbluete schmetterlingsbluete sechsbluete orchideenbluete knospe hut hirnhut waben aeste_p konsole balg trueffel becher zotten flechtenlager podetien'.split(' ');
+
+// ── Bauen ──────────────────────────────────────────────────────────────────────────────────────
+// B sammelt Meshes; jedes trägt userData.teil. `B.fokus[teil]` ist das Stück, auf das die Kamera fährt.
+function _gsM3dWerkzeug(T, farbe) {
+  var wurzelG = new T.Group(), B = { g: wurzelG, fokus: Object.create(null), mats: Object.create(null), teile: [] }, seed = 7;
+  B.z = function (a, b) { seed = (seed * 16807) % 2147483647; return a + (b - a) * (seed / 2147483647); };   // fester Zufall: jedes Öffnen gleich
+  B.mat = function (teil, hex, glatt) {
+    var k = teil + '|' + hex;
+    if (!B.mats[k]) { B.mats[k] = new T.MeshStandardMaterial({ color: hex, roughness: glatt ? 0.45 : 0.8, metalness: 0, side: T.DoubleSide }); B.mats[k].userData = { teil: teil }; B.mats[k].color.convertSRGBToLinear(); }
+    return B.mats[k];
+  };
+  B.add = function (teil, geo, hex, eltern, fokus, glatt) {
+    var m = new T.Mesh(geo, B.mat(teil, hex, glatt));
+    m.userData.teil = teil;
+    (eltern || wurzelG).add(m);
+    if (B.teile.indexOf(teil) < 0) B.teile.push(teil);
+    if (fokus) m.userData.fokus = fokus;
+    if (!B.fokus[teil]) B.fokus[teil] = fokus || m;
+    return m;
+  };
+  B.setz = function (m, x, y, z, az, kipp, roll) { m.position.set(x || 0, y || 0, z || 0); m.rotation.order = 'YXZ'; m.rotation.set(kipp || 0, az || 0, roll || 0); return m; };
+  B.gruppe = function (x, y, z, az, kipp, eltern) { var g = new T.Group(); B.setz(g, x, y, z, az, kipp); (eltern || wurzelG).add(g); return g; };
+  B.rohr = function (teil, pts, r0, r1, hex, eltern, seg) {   // verjüngtes Rohr entlang von Punkten
+    var kurve = new T.CatmullRomCurve3(pts.map(function (p) { return new T.Vector3(p[0], p[1], p[2]); })), n = pts.length > 2 ? 18 : 6, rs = seg || 8;
+    var geo = new T.TubeGeometry(kurve, n, 1, rs, false), pos = geo.attributes.position, c = new T.Vector3(), v = new T.Vector3();
+    for (var i = 0; i <= n; i++) { kurve.getPointAt(i / n, c); var r = r0 + (r1 - r0) * i / n; for (var j = 0; j <= rs; j++) { var ix = i * (rs + 1) + j; v.fromBufferAttribute(pos, ix).sub(c).multiplyScalar(r).add(c); pos.setXYZ(ix, v.x, v.y, v.z); } }
+    geo.computeVertexNormals();
+    return B.add(teil, geo, hex, eltern);
+  };
+  // Blattfläche: wächst von (0,0,0) nach +Y; form(t) = halbe Breite 0..1; bieg = Krümmung nach hinten; falz = V-Form an der Mittelrippe
+  B.blatt = function (l, b, form, bieg, falz) {
+    var geo = new T.PlaneGeometry(1, 1, 6, 16), p = geo.attributes.position;
+    for (var i = 0; i < p.count; i++) {
+      var u = p.getX(i) * 2, t = p.getY(i) + 0.5, w = Math.max(0.004, form(t)) * b / 2;
+      p.setXYZ(i, u * w, t * l * (1 - (bieg || 0) * t * 0.18), (bieg || 0) * l * t * t * 0.5 + Math.abs(u) * w * (falz == null ? 0.3 : falz));
+    }
+    geo.computeVertexNormals();
+    return geo;
+  };
+  B.dreh = function (profil, seg) { return new T.LatheGeometry(profil.map(function (q) { return new T.Vector2(Math.max(0.0001, q[0]), q[1]); }), seg || 40); };
+  B.farbe = function (neutral) { return farbe == null ? (neutral == null ? 0xe9e4d6 : neutral) : farbe; };
+  B.boden = function (r, hex) { var m = new T.Mesh(new T.CircleGeometry(r || 1.1, 48), new T.MeshStandardMaterial({ color: hex || 0x7a5a3e, transparent: true, opacity: 0.32, roughness: 1, side: T.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; wurzelG.add(m); };
+  B.wurzeln = function (teil, n, l, r, y) { for (var i = 0; i < n; i++) { var a = i / n * 6.283 + B.z(-0.2, 0.2), c = Math.cos(a), s = Math.sin(a), q = B.z(0.7, 1.1); B.rohr(teil, [[0, y || 0, 0], [c * l * 0.35 * q, (y || 0) - l * 0.3, s * l * 0.35 * q], [c * l * 0.7 * q, (y || 0) - l * B.z(0.55, 0.95), s * l * 0.7 * q]], r, r * 0.15, 0xb08a5e, null, 6); } };
+  return B;
+}
+var _gsM3dF = {
+  ei: function (t) { return Math.pow(Math.sin(Math.PI * Math.pow(t, 0.72)), 0.8); },
+  lanz: function (t) { return Math.pow(Math.sin(Math.PI * Math.pow(t, 0.6)), 1.1); },
+  band: function (t) { return t < 0.8 ? 0.75 + 0.25 * t : Math.max(0, 1 - (t - 0.8) / 0.2) * 0.95; },
+  petal: function (t) { return Math.pow(Math.sin(Math.PI * Math.min(0.97, Math.pow(t, 1.5) * 0.86 + 0.06)), 0.8); },
+  bucht: function (t) { return _gsM3dF.petal(t) * (0.72 + 0.28 * Math.cos(t * 28)); }
+};
+var _gsM3dBauer = {
+  krautBasis: function (T, B, o) {   // Wurzel, Stängel, Blätter; gibt die Spitze zurück
+    var h = o.h || 1.7, blt = o.blattTeil || 'blatt';
+    B.boden();
+    if (o.wurzel !== false) { B.rohr('wurzel', [[0, 0, 0], [0.02, -0.25, 0], [0, -0.55, 0.03]], 0.055, 0.008, 0xb08a5e); B.wurzeln('wurzel', 6, 0.42, 0.018, -0.08); }
+    if (o.kantig) { var st = B.add('vierkant', new T.CylinderGeometry(0.034, 0.045, h, 4), 0x6f9448); st.position.y = h / 2; st.geometry.computeVertexNormals(); }
+    else B.rohr('staengel', [[0, 0, 0], [0.03, h * 0.5, 0.02], [0, h, 0]], 0.035, 0.02, 0x6f9448);
+    for (var i = 0; i < (o.n || 7); i++) {
+      var y = 0.08 + i * (h * 0.68 / (o.n || 7)), q = 1 - i * 0.075, paar = o.gegen ? 2 : 1;
+      for (var j = 0; j < paar; j++) {
+        var az = o.gegen ? i * Math.PI / 2 + j * Math.PI : i * 2.4;
+        if (o.blattBau) o.blattBau(B.gruppe(0, y, 0, az, 1.05 - i * 0.03), q, blt);
+        else B.setz(B.add(blt, B.blatt(0.52 * q, 0.24 * q, _gsM3dF.ei, 0.5), 0x5d8f3c), 0, y, 0, az, 1.0 - i * 0.03);
+      }
+    }
+    return h;
+  },
+  fieder: function (B, n, form) { return function (g, q, teil) {
+    B.setz(B.rohr(teil, [[0, 0, 0], [0, 0.62 * q, 0.06 * q]], 0.011, 0.005, 0x6f9448, g), 0, 0, 0);
+    for (var i = 0; i < n; i++) for (var s = -1; s <= 1; s += 2) { var t = (i + 1) / (n + 0.5); B.setz(B.add(teil, B.blatt(0.24 * q * (1.1 - t * 0.6), 0.09 * q, form || _gsM3dF.lanz, 0.2), 0x5d8f3c, g, g), 0, t * 0.6 * q, 0.05 * t * q, 0, 0.1, -s * 1.05); }
+    B.setz(B.add(teil, B.blatt(0.16 * q, 0.08 * q, form || _gsM3dF.lanz, 0.2), 0x5d8f3c, g, g), 0, 0.6 * q, 0.05 * q);
+  }; },
+  staub: function (T, B, g, n, r, h) {
+    for (var i = 0; i < n; i++) { var a = i / n * 6.283; B.rohr('staub', [[0, 0, 0], [Math.cos(a) * r, h, Math.sin(a) * r]], 0.006, 0.005, 0xe6dfae, g, 5); var k = B.add('staub', new T.SphereGeometry(0.016, 8, 6), 0xd9a520, g, g); k.position.set(Math.cos(a) * r, h, Math.sin(a) * r); }
+    var s = B.add('staub', new T.CylinderGeometry(0.014, 0.026, h * 1.05, 8), 0x8fae55, g, g); s.position.y = h * 0.5;
+  },
+  kelch: function (B, g, n, l, teil) { for (var i = 0; i < n; i++) B.setz(B.add(teil, B.blatt(l, l * 0.4, _gsM3dF.lanz, 0.3), 0x6b9444, g, g), 0, -0.02, 0, (i + 0.5) / n * 6.283, 1.35); },
+  strahl: function (B, g, teil, n, l, b, kipp, hex, form, bieg) { for (var i = 0; i < n; i++) B.setz(B.add(teil, B.blatt(l, b, form || _gsM3dF.petal, bieg == null ? -0.25 : bieg), hex, g, g, true), 0, 0, 0, i / n * 6.283, kipp); }
+};
+function _gsM3dBauen(T, bp, sp, farbe) {
+  var B = _gsM3dWerkzeug(T, farbe), F = _gsM3dF, H = _gsM3dBauer, i, j, a, g, h, m, GR = 0x5d8f3c;
+  var bl = _gsM3dBlattform(sp);
+  var kugel = function (teil, r, hex, x, y, z, eltern, fokus) { var q = B.add(teil, new T.SphereGeometry(r, 16, 12), hex, eltern, fokus, true); q.position.set(x, y, z); return q; };
+  var kronenblatt = function (gr, q) {   // ein Laubblatt in der Blattform der Gattung
+    if (bl === 'gefiedert') return H.fieder(B, 4, F.ei)(gr, q * 0.62, 'blatt');
+    if (bl === 'handfoermig') { for (var k = -3; k <= 3; k++) B.setz(B.add('blatt', B.blatt(0.3 * q * (1 - Math.abs(k) * 0.12), 0.11 * q, F.petal, 0.3), GR, gr, gr), 0, 0, 0, 0, 0.15, k * 0.5); return; }
+    if (bl === 'gelappt') { for (var k2 = -2; k2 <= 2; k2++) B.setz(B.add('blatt', B.blatt(0.26 * q * (1 - Math.abs(k2) * 0.13), 0.17 * q, F.ei, 0.1, 0.1), GR, gr, gr), 0, 0, 0, 0, 0.1, k2 * 0.6); return; }
+    B.setz(B.add('blatt', B.blatt(0.27 * q, 0.16 * q, bl === 'gebuchtet' ? F.bucht : F.ei, 0.35), GR, gr, gr), 0, 0, 0, 0, 0.2);
+  };
+  switch (bp) {
+    case 'laubbaum': case 'strauch': {
+      B.boden(1.3); B.wurzeln('wurzel', 8, bp === 'laubbaum' ? 0.8 : 0.5, bp === 'laubbaum' ? 0.07 : 0.035);
+      var spitzen = [];
+      var zweig = function (p, az, kipp, l, r, tiefe) {
+        var dx = Math.sin(kipp) * Math.sin(az), dz = Math.sin(kipp) * Math.cos(az), dy = Math.cos(kipp), e = [p[0] + dx * l, p[1] + dy * l, p[2] + dz * l];
+        B.rohr(tiefe === 3 && bp === 'laubbaum' ? 'stamm' : 'ast', [p, [p[0] + dx * l * 0.5, p[1] + dy * l * 0.5 + 0.02, p[2] + dz * l * 0.5], e], r, r * 0.55, 0x7a5b40, null, 7);
+        if (tiefe <= 1) for (var q = 0; q < 5; q++) spitzen.push([p[0] + dx * l * (0.35 + q * 0.16), p[1] + dy * l * (0.35 + q * 0.16), p[2] + dz * l * (0.35 + q * 0.16), az + q * 2.4]);
+        if (tiefe > 0) { var n = tiefe === 3 ? 7 : 4; for (var w = 0; w < n; w++) zweig(e, az + w / n * 6.283 + B.z(-0.3, 0.3), Math.min(1.45, (w === 0 ? kipp * 0.4 : (tiefe === 3 ? 0.62 + (w % 2) * 0.42 : kipp * 0.7 + 0.42)) + B.z(-0.12, 0.18)), l * B.z(0.56, 0.7), r * 0.52, tiefe - 1); }
+      };
+      if (bp === 'laubbaum') zweig([0, 0, 0], 0, 0.02, 0.95, 0.095, 3);
+      else for (i = 0; i < 6; i++) zweig([0, 0, 0], i * 1.05, 0.28 + (i % 2) * 0.22, 0.62, 0.03, 2);
+      spitzen.forEach(function (s, x) { if (spitzen.length > 330 && x % Math.ceil(spitzen.length / 330)) return; kronenblatt(B.gruppe(s[0], s[1], s[2], s[3], 0.7 + (x % 5) * 0.25), 0.95); });
+      break;
+    }
+    case 'nadelbaum': case 'schuppenbaum': case 'eibe': case 'wacholder': {
+      B.boden(1.2); B.wurzeln('wurzel', 8, 0.6, 0.05); B.rohr('stamm', [[0, 0, 0], [0, 1.2, 0], [0, 2.3, 0]], 0.075, 0.012, 0x7a5b40);
+      var nt = (bp === 'schuppenbaum') ? 'schuppe' : 'nadel', ng = new T.ConeGeometry(nt === 'nadel' ? 0.007 : 0.012, nt === 'nadel' ? 0.13 : 0.06, 5), o = new T.Object3D(), mt = [];
+      ng.translate(0, nt === 'nadel' ? 0.065 : 0.03, 0);
+      for (i = 0; i < 11; i++) { var yq = 0.32 + i * 0.175, la = 0.82 * (1 - i / 11.6); for (j = 0; j < 7; j++) {
+        a = j / 7 * 6.283 + i * 0.4; var ex = Math.cos(a) * la, ez = Math.sin(a) * la;
+        B.rohr('ast', [[0, yq, 0], [ex * 0.5, yq - 0.015, ez * 0.5], [ex, yq + 0.03, ez]], 0.014, 0.004, 0x7a5b40, null, 5);
+        var nn = Math.max(8, Math.round(la * (nt === 'nadel' ? 60 : 80)));
+        for (var k = 0; k < nn; k++) { var f = 0.15 + 0.88 * k / nn; o.position.set(ex * f, yq + 0.02 * (f * f), ez * f); o.rotation.order = 'YXZ'; o.rotation.set(0.9 + (k % 3) * 0.12, Math.PI / 2 - a + (k % 2 ? 1 : -1) * (nt === 'nadel' ? 0.95 : 0.35), 0); o.updateMatrix(); mt.push(o.matrix.clone()); }
+      } }
+      var im = new T.InstancedMesh(ng, B.mat(nt, 0x3f6f45), mt.length); mt.forEach(function (x, n) { im.setMatrixAt(n, x); }); im.userData = { teil: nt, r: 0.32, punkt: [0.6, 0.5, 0.25] }; B.g.add(im); B.teile.push(nt); B.fokus[nt] = im;
+      for (i = 0; i < 7; i++) { a = i * 2.4; var yy = 0.7 + (i % 4) * 0.36, rr = 0.62 * (1 - yy / 2.5);
+        if (bp === 'nadelbaum' || bp === 'schuppenbaum') { g = B.gruppe(Math.cos(a) * rr, yy - 0.02, Math.sin(a) * rr, 0, Math.PI); var zg = bp === 'nadelbaum' ? 1 : 0.45; for (var zr = 0; zr < 7; zr++) for (var zs = 0; zs < 6; zs++) B.setz(B.add('zapfen', B.blatt(0.055 * zg, 0.05 * zg, F.ei, -0.4), 0x9a6b3f, g, g), 0, zr * 0.024 * zg, 0, zs / 6 * 6.283 + zr * 0.5, 0.95 - zr * 0.1); }
+        else if (bp === 'eibe') { g = B.gruppe(Math.cos(a) * rr, yy - 0.05, Math.sin(a) * rr, 0, 0); B.setz(B.add('arillus', B.dreh([[0.012, -0.04], [0.036, -0.02], [0.038, 0.012], [0.026, 0.03], [0.02, 0.02]], 20), 0xc62f35, g, g, true), 0, 0, 0, 0, Math.PI); kugel('arillus', 0.019, 0x4b3a2a, 0, -0.012, 0, g, g); }
+        else { g = B.gruppe(Math.cos(a) * rr, yy - 0.03, Math.sin(a) * rr, 0, 0); kugel('beerenzapfen', 0.032, 0x3d4668, 0, 0, 0, g, g); }
+      }
+      break;
+    }
+    case 'dolde': {
+      h = H.krautBasis(T, B, { n: 5, h: 1.6, blattTeil: 'fiederblatt', blattBau: H.fieder(B, 6) });
+      g = B.gruppe(0, h, 0);
+      for (i = 0; i < 14; i++) { a = i * 2.4; var rd = 0.1 + 0.42 * Math.sqrt(i / 14), px = Math.cos(a) * rd, pz = Math.sin(a) * rd, py = 0.42 - rd * rd * 0.35;
+        B.rohr('doldenbluete', [[0, 0, 0], [px * 0.6, py * 0.62, pz * 0.6], [px, py, pz]], 0.008, 0.005, 0x7da052, g, 5);
+        for (j = 0; j < 12; j++) { var b2 = j * 2.4, r2 = 0.085 * Math.sqrt(j / 12); var gb = B.gruppe(px + Math.cos(b2) * r2, py + 0.05 - r2 * 0.2, pz + Math.sin(b2) * r2, 0, 0, g); H.strahl(B, gb, 'doldenbluete', 5, 0.022, 0.018, 1.25, B.farbe(), F.petal, 0); } }
+      B.fokus.doldenbluete = g; B.g.traverse(function (x) { if (x.userData.teil === 'doldenbluete') x.userData.fokus = g; });
+      break;
+    }
+    case 'koerbchen': case 'koerbchen_zunge': case 'koerbchen_roehre': {
+      h = H.krautBasis(T, B, { n: 7, h: 1.55 });
+      g = B.gruppe(0, h, 0, 0, 0.35);
+      var korb = B.add('huelle', B.dreh([[0.02, -0.12], [0.12, -0.1], [0.16, 0], [0.15, 0.03]], 24), 0x6b9444, g, g); korb.position.y = 0;
+      for (i = 0; i < 26; i++) B.setz(B.add('huelle', B.blatt(0.11, 0.05, F.lanz, -0.3), 0x5f8a3e, g, g), Math.sin(i / 26 * 6.283) * 0.13, -0.08 + (i % 2) * 0.03, Math.cos(i / 26 * 6.283) * 0.13, i / 26 * 6.283, 0.25);
+      if (bp !== 'koerbchen_zunge') for (i = 0; i < 150; i++) { a = i * 2.39996; var ro = 0.148 * Math.sqrt(i / 150); m = B.add('roehrenbluete', new T.CylinderGeometry(0.009, 0.006, bp === 'koerbchen' ? 0.05 : 0.14, 5), bp === 'koerbchen' ? 0xe0a820 : B.farbe(), g, g); m.position.set(Math.cos(a) * ro * (bp === 'koerbchen' ? 1 : 1.25), (bp === 'koerbchen' ? 0.06 : 0.1) - ro * ro, Math.sin(a) * ro * (bp === 'koerbchen' ? 1 : 1.25)); if (bp !== 'koerbchen') { m.rotation.z = -Math.cos(a) * ro * 3; m.rotation.x = Math.sin(a) * ro * 3; } }
+      if (bp !== 'koerbchen_roehre') { var ringe = bp === 'koerbchen' ? 1 : 5; for (j = 0; j < ringe; j++) for (i = 0; i < 20 - j * 3; i++) { a = (i + j * 0.5) / (20 - j * 3) * 6.283; var rz = bp === 'koerbchen' ? 0.14 : 0.13 - j * 0.026; B.setz(B.add('zungenbluete', B.blatt(0.32 - j * 0.045, 0.07, F.band, -0.15, 0.15), B.farbe(), g, g, true), Math.sin(a) * rz, 0.035 + j * 0.01, Math.cos(a) * rz, a, 1.4 - j * 0.24); } }
+      break;
+    }
+    case 'kreuz': {
+      h = H.krautBasis(T, B, { n: 7 });
+      for (i = 0; i < 9; i++) { a = i * 2.4; g = B.gruppe(0, h - 0.06 + i * 0.035, 0, a, 0.95 - i * 0.09); B.rohr('staengel', [[0, 0, 0], [0, 0.14, 0]], 0.007, 0.006, 0x7da052, g, 5); var gk = B.gruppe(0, 0.14, 0, 0, 0, g); H.strahl(B, gk, 'kreuzbluete', 4, 0.12, 0.085, 1.25, B.farbe()); H.kelch(B, gk, 4, 0.05, 'kreuzbluete'); H.staub(T, B, gk, 6, 0.018, 0.055); }
+      for (i = 0; i < 7; i++) { g = B.gruppe(0, h - 0.5 + i * 0.05, 0, i * 2.4 + 1, 0.9); B.rohr('schote', [[0, 0, 0], [0, 0.07, 0]], 0.006, 0.006, 0x7da052, g, 5); B.rohr('schote', [[0, 0.07, 0], [0, 0.17, 0.02], [0, 0.29, 0.03]], 0.014, 0.008, 0x8ba85a, g, 8); }
+      break;
+    }
+    case 'lippe': {
+      h = H.krautBasis(T, B, { n: 6, kantig: true, gegen: true });
+      for (j = 0; j < 4; j++) for (i = 0; i < 6; i++) { g = B.gruppe(0, h * 0.62 + j * 0.2, 0, i / 6 * 6.283 + j * 0.5, 1.15); B.add('lippenbluete', B.dreh([[0.018, 0], [0.024, 0.05], [0.032, 0.11]], 12), 0x6b9444, g, g); B.setz(B.add('lippenbluete', B.dreh([[0.014, 0], [0.018, 0.08], [0.034, 0.14]], 14), B.farbe(), g, g, true), 0, 0.05, 0); B.setz(B.add('lippenbluete', B.blatt(0.1, 0.07, F.petal, 0.8), B.farbe(), g, g, true), 0, 0.18, 0.02, Math.PI, -0.15); B.setz(B.add('lippenbluete', B.blatt(0.13, 0.11, F.bucht, 0.4), B.farbe(), g, g, true), 0, 0.18, 0.02, 0, 1.0); }
+      break;
+    }
+    case 'schmetterling': {
+      h = H.krautBasis(T, B, { n: 6, h: 1.4, blattTeil: 'dreiblatt', blattBau: function (gr, q, teil) { B.rohr(teil, [[0, 0, 0], [0, 0.26 * q, 0]], 0.009, 0.007, 0x6f9448, gr, 5); [-1.2, 0, 1.2].forEach(function (r) { B.setz(B.add(teil, B.blatt(0.24 * q, 0.15 * q, F.ei, 0.2), GR, gr, gr), 0, 0.26 * q, 0, 0, 0.1, r); }); } });
+      for (i = 0; i < 9; i++) { g = B.gruppe(0, h - 0.32 + i * 0.045, 0, i * 2.4, 1.1 - i * 0.06); B.rohr('schmetterlingsbluete', [[0, 0, 0], [0, 0.07, 0]], 0.007, 0.014, 0x7da052, g, 6); B.setz(B.add('schmetterlingsbluete', B.blatt(0.17, 0.17, F.petal, 0.6), B.farbe(), g, g, true), 0, 0.07, 0, Math.PI, -0.1); [-1, 1].forEach(function (s) { B.setz(B.add('schmetterlingsbluete', B.blatt(0.13, 0.06, F.petal, 0.2), B.farbe(), g, g, true), s * 0.02, 0.07, 0.01, s * 1.1, 0.55); }); B.setz(B.add('schmetterlingsbluete', B.blatt(0.11, 0.05, F.lanz, -0.6, 1.2), B.farbe(), g, g, true), 0, 0.07, 0.01, 0, 0.8); }
+      for (i = 0; i < 3; i++) { g = B.gruppe(0, h * 0.55 + i * 0.09, 0, i * 2.1 + 0.6, 1.9); B.setz(B.add('huelse', B.blatt(0.36, 0.075, F.band, 0.5, 0.35), 0x86a552, g, g), 0, 0.02, 0); for (j = 0; j < 5; j++) kugel('huelse', 0.02, 0x9ab868, 0, 0.09 + j * 0.05, 0.02 + j * j * 0.004, g, g); }
+      break;
+    }
+    case 'fuenf': case 'fuenf_verwachsen': {
+      h = H.krautBasis(T, B, { n: 6, h: 1.45 });
+      for (i = 0; i < 4; i++) { var ko = i ? 0.24 : 0; a = i * 2.1; g = B.gruppe(Math.cos(a) * ko, h + (i ? 0.02 : 0.14), Math.sin(a) * ko, 0, 0); B.rohr('staengel', [[0, h - 0.25, 0], [g.position.x * 0.7, h - 0.08, g.position.z * 0.7], [g.position.x, g.position.y, g.position.z]], 0.014, 0.01, 0x6f9448, null, 6);
+        if (bp === 'fuenf') { H.strahl(B, g, 'bluete', 5, 0.23, 0.19, 1.15, B.farbe()); H.kelch(B, g, 5, 0.1, 'bluete'); H.staub(T, B, g, 10, 0.05, 0.08); }
+        else { B.add('bluete', B.dreh([[0.02, -0.02], [0.03, 0.04], [0.045, 0.11], [0.09, 0.16]], 30), B.farbe(), g, g, true); for (j = 0; j < 5; j++) { a = j / 5 * 6.283; B.setz(B.add('bluete', B.blatt(0.13, 0.12, F.petal, -0.3), B.farbe(), g, g, true), Math.sin(a) * 0.07, 0.15, Math.cos(a) * 0.07, a, 1.0); } H.kelch(B, g, 5, 0.09, 'bluete'); H.staub(T, B, g, 5, 0.03, 0.15); } }
+      break;
+    }
+    case 'zwiebel': case 'knolle': case 'rhizom': {
+      B.boden();
+      if (bp === 'rhizom') { B.rohr('rhizom', [[-0.5, -0.16, 0.05], [-0.15, -0.12, 0], [0.2, -0.13, 0.02], [0.55, -0.17, -0.06]], 0.045, 0.035, 0xc0a070); for (i = 0; i < 8; i++) B.rohr('wurzel', [[-0.42 + i * 0.12, -0.15, 0], [-0.4 + i * 0.12, -0.3, B.z(-0.1, 0.1)], [-0.42 + i * 0.13, -0.45, B.z(-0.15, 0.15)]], 0.01, 0.003, 0xb08a5e, null, 5); }
+      else { m = B.add(bp, B.dreh(bp === 'zwiebel' ? [[0.03, -0.42], [0.13, -0.38], [0.17, -0.27], [0.12, -0.13], [0.05, -0.02], [0.035, 0.03]] : [[0.05, -0.36], [0.17, -0.33], [0.19, -0.24], [0.13, -0.15], [0.05, -0.08], [0.035, 0.02]], 28), 0xc99f6a); B.wurzeln('wurzel', 12, 0.32, 0.009, -0.37); }
+      B.rohr('staengel', [[0, 0, 0], [0.01, 0.6, 0], [0, 1.25, 0]], 0.026, 0.018, 0x7da052);
+      for (i = 0; i < 5; i++) B.setz(B.add('langblatt', B.blatt(1.0 - (i % 2) * 0.16, 0.13, F.lanz, 0.75, 0.5), 0x5c9048), 0, 0, 0, i / 5 * 6.283, 0.2);
+      var gat = _gsM3dBinom(sp && sp.lat).split(' ')[0], sechs = function (gr, q) { for (var z = 0; z < 6; z++) B.setz(B.add('sechsbluete', B.blatt(0.32 * q, 0.15 * q, F.ei, -0.5), B.farbe(), gr, gr, true), 0, z % 2 ? 0.01 * q : 0, 0, z / 6 * 6.283, 0.75); H.staub(T, B, gr, 6, 0.06 * q, 0.17 * q); };
+      if (gat === 'allium') for (i = 0; i < 24; i++) { var hoch = 1 - i / 15, rad3 = Math.sqrt(Math.max(0, 1 - hoch * hoch)); a = i * 2.39996; var ad = [Math.cos(a) * rad3 * 0.26, 1.25 + hoch * 0.26, Math.sin(a) * rad3 * 0.26]; if (hoch < -0.5) continue; B.rohr('sechsbluete', [[0, 1.25, 0], ad], 0.005, 0.005, 0x7da052, null, 4); sechs(B.gruppe(ad[0], ad[1], ad[2], Math.PI / 2 - a, Math.acos(Math.max(-1, Math.min(1, hoch)))), 0.28); }
+      else if (['convallaria', 'muscari', 'hyacinthus', 'scilla', 'veratrum', 'gladiolus', 'puschkinia'].indexOf(gat) >= 0) for (i = 0; i < 10; i++) sechs(B.gruppe(0, 0.78 + i * 0.052, 0, i * 2.4, 1.5 - i * 0.04), 0.36);
+      else sechs(B.gruppe(0, 1.25, 0), 1);
+      break;
+    }
+    case 'orchidee': {
+      B.boden(); B.wurzeln('wurzel', 7, 0.4, 0.022); B.rohr('staengel', [[0, 0, 0], [0.02, 0.8, 0], [0, 1.6, 0]], 0.024, 0.012, 0x6f9448);
+      for (i = 0; i < 5; i++) B.setz(B.add('langblatt', B.blatt(0.6 - i * 0.05, 0.16, F.lanz, 0.6, 0.45), 0x5c9048), 0, 0.03 + i * 0.05, 0, i * 2.4, 0.65);
+      for (i = 0; i < 9; i++) { g = B.gruppe(0, 0.85 + i * 0.085, 0, i * 2.4, 1.35 - i * 0.05); B.rohr('orchideenbluete', [[0, 0, 0], [0, 0.09, 0]], 0.009, 0.007, 0x7da052, g, 5); var gm = B.gruppe(0, 0.09, 0, 0, 0, g); [[Math.PI, 1.2], [Math.PI + 1.9, 1.3], [Math.PI - 1.9, 1.3], [Math.PI + 0.9, 1.1], [Math.PI - 0.9, 1.1]].forEach(function (q) { B.setz(B.add('orchideenbluete', B.blatt(0.12, 0.055, F.ei, -0.3), B.farbe(), gm, gm, true), 0, 0, 0, q[0], q[1]); }); B.setz(B.add('lippe_orch', B.blatt(0.15, 0.13, F.bucht, 0.5), B.farbe(), gm, gm, true), 0, 0.005, 0, 0, 1.25); }
+      break;
+    }
+    case 'kolben': {
+      B.boden(); B.wurzeln('wurzel', 9, 0.42, 0.02);
+      for (i = 0; i < 6; i++) { a = i / 6 * 6.283; g = B.gruppe(0, 0, 0, a, 0.35); B.rohr('blatt', [[0, 0, 0], [0, 0.6, 0]], 0.017, 0.013, 0x6f9448, g, 6); B.setz(B.add('blatt', B.blatt(0.55, 0.34, function (t) { return t < 0.12 ? 0.6 + t * 3.3 : Math.pow(Math.cos((t - 0.12) / 0.88 * 1.57), 0.8); }, 0.5), GR, g, g), 0, 0.58, 0, 0, 0.6); }
+      B.rohr('staengel', [[0, 0, 0], [0, 0.5, 0], [0, 0.95, 0]], 0.022, 0.018, 0x7da052);
+      g = B.gruppe(0, 0.95, 0); B.setz(B.add('spatha', B.blatt(0.62, 0.42, F.ei, -0.25, -0.75), B.farbe(0xd8e2bf), g, g, true), 0, 0, -0.05, 0, -0.12); B.rohr('kolben', [[0, 0, 0], [0, 0.18, 0], [0, 0.38, 0.01]], 0.032, 0.022, 0xd9c26a, g, 12);
+      break;
+    }
+    case 'gras': case 'riedgras': case 'rohrkolben': {
+      B.boden(); B.wurzeln('wurzel', 14, 0.45, 0.01);
+      var ht = bp === 'gras' ? 'halm' : (bp === 'riedgras' ? 'riedhalm' : 'staengel'), bt = bp === 'gras' ? 'grasblatt' : 'langblatt';
+      for (j = 0; j < (bp === 'rohrkolben' ? 1 : 3); j++) { var ox = j * 0.12 - (bp === 'rohrkolben' ? 0 : 0.12), hh = 1.7 - j * 0.12;
+        if (bp === 'riedgras') { m = B.add(ht, new T.CylinderGeometry(0.012, 0.018, hh, 3), 0x7da052); m.position.set(ox, hh / 2, 0); } else B.rohr(ht, [[ox, 0, 0], [ox * 1.2, hh * 0.5, 0], [ox * 1.4, hh, 0]], 0.016, 0.009, 0x8aa855, null, 7);
+        if (bp === 'gras') for (i = 1; i < 4; i++) { var ko2 = B.add('halm', new T.SphereGeometry(0.024, 10, 8), 0x6b8640); ko2.position.set(ox * (1 + 0.4 * i / 4.4), hh * i / 4.4, 0); B.setz(B.add('grasblatt', B.blatt(0.75, 0.05, F.lanz, 1.3, 0.5), GR), ox * (1 + 0.4 * i / 4.4), hh * i / 4.4, 0, i * Math.PI + j, 0.35); }
+        else for (i = 0; i < 4; i++) B.setz(B.add(bt, B.blatt(bp === 'rohrkolben' ? 1.5 : 0.95, 0.045, F.lanz, 0.5, 0.5), GR), ox, 0, 0, i * 1.57 + j, 0.2);
+        g = B.gruppe(ox * 1.4, hh, 0);
+        if (bp === 'gras') for (i = 0; i < 26; i++) { m = B.add('aehre', new T.SphereGeometry(0.02, 8, 6), 0xb9b36a, g, g); m.scale.set(0.8, 2, 0.6); m.position.set(Math.cos(i * 2.4) * 0.035, -0.12 + i * 0.013, Math.sin(i * 2.4) * 0.035); m.rotation.z = -Math.cos(i * 2.4) * 0.4; }
+        else if (bp === 'riedgras') for (i = 0; i < 3; i++) { m = B.add('riedbluete', new T.SphereGeometry(0.035, 12, 10), 0x8a6a42, g, g); m.scale.set(0.8, 2.3, 0.8); m.position.set(i ? 0.03 : 0, -i * 0.15, 0); }
+        else { m = B.add('rohr_w', new T.CylinderGeometry(0.055, 0.055, 0.34, 20), 0x6b4426, g); m.position.y = -0.3; m = B.add('rohr_m', new T.CylinderGeometry(0.018, 0.026, 0.24, 12), 0xc9b070, g); m.position.y = 0.0; } }
+      break;
+    }
+    case 'seerose': {
+      B.boden(1.3, 0x4d86a8); B.rohr('rhizom', [[-0.4, -0.95, 0], [0, -0.92, 0.05], [0.4, -0.97, 0]], 0.07, 0.05, 0xb08a5e);
+      for (i = 0; i < 5; i++) { a = i / 5 * 6.283; var x5 = Math.cos(a) * 0.68, z5 = Math.sin(a) * 0.68; B.rohr('staengel', [[0, -0.92, 0], [x5 * 0.6, -0.5, z5 * 0.6], [x5, 0, z5]], 0.016, 0.012, 0x8a7a4a, null, 6); m = B.add('schwimmblatt', new T.CircleGeometry(0.33, 36, 0.18, 5.92), 0x4d8a48); m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, -a, 0); m.position.set(x5, 0.015 + i * 0.004, z5); }
+      B.rohr('staengel', [[0, -0.92, 0], [0.03, -0.4, 0], [0, 0.05, 0]], 0.018, 0.015, 0x8a7a4a); g = B.gruppe(0, 0.07, 0); [[9, 0.3, 1.3], [8, 0.27, 0.95], [6, 0.22, 0.6]].forEach(function (q) { H.strahl(B, g, 'bluete', q[0], q[1], 0.12, q[2], B.farbe(), F.ei, -0.4); }); H.staub(T, B, g, 14, 0.05, 0.08);
+      break;
+    }
+    case 'farn': {
+      B.boden(); B.rohr('rhizom', [[-0.22, -0.14, 0], [0, -0.07, 0], [0.16, -0.05, 0.03]], 0.05, 0.05, 0x6b4a30); B.wurzeln('wurzel', 8, 0.35, 0.01, -0.08);
+      for (i = 0; i < 7; i++) { g = B.gruppe(0, 0, 0, i / 7 * 6.283, 0.42); var ku = function (t) { return [0, t * 1.35 * (1 - t * 0.1), 0.42 * t * t]; }; B.rohr('wedel', [ku(0), ku(0.5), ku(1)], 0.014, 0.004, 0x7a7a3e, g, 6); for (j = 0; j < 15; j++) for (var s2 = -1; s2 <= 1; s2 += 2) { var t2 = 0.2 + j * 0.053, p2 = ku(t2); B.setz(B.add('wedel', B.blatt(0.34 * Math.pow(Math.sin(Math.PI * (0.18 + t2 * 0.8)), 0.8), 0.075, F.bucht, 0.15, 0.1), 0x558c40, g, g), 0, p2[1], p2[2], 0, 0.45 * t2, -s2 * 1.35); if (i === 0 || i === 3) for (var sq = 1; sq < 4; sq++) kugel('sori', 0.0095, 0x7a4a22, s2 * sq * 0.058, p2[1] + sq * 0.012, p2[2] - 0.008, g); } }
+      for (i = 0; i < 2; i++) { var sp2 = []; for (j = 0; j <= 26; j++) { a = j / 26 * 9.5; var rs = 0.085 * (1 - j / 30); sp2.push([0.05 + i * 0.09, 0.42 - i * 0.1 + Math.sin(a) * rs, 0.09 - Math.cos(a) * rs + 0.05]); } B.rohr('jungwedel', [[0.03 + i * 0.05, 0, 0.03]].concat(sp2), 0.018, 0.011, 0x8aa04e, null, 7); }
+      break;
+    }
+    case 'schachtelhalm': {
+      B.boden(); B.rohr('rhizom', [[-0.5, -0.3, 0], [0, -0.26, 0], [0.5, -0.32, 0.05]], 0.02, 0.02, 0x3b2c22);
+      B.rohr('rhizom', [[0, -0.26, 0], [0, 0, 0]], 0.02, 0.022, 0x3b2c22);
+      for (i = 0; i < 10; i++) { var ys = i * 0.165, rs2 = 0.032 - i * 0.0018; m = B.add('sh_stamm', new T.CylinderGeometry(rs2 * 0.97, rs2, 0.165, 10), 0x7aa65c); m.position.y = ys + 0.083; m = B.add('sh_scheide', new T.CylinderGeometry(rs2 * 1.35, rs2 * 1.03, 0.045, 10, 1, true), 0x4c5a35); m.position.y = ys + 0.18; if (i > 1 && i < 9) for (j = 0; j < 10; j++) { g = B.gruppe(0, ys + 0.165, 0, j / 10 * 6.283, 1.05); B.rohr('sh_aeste', [[0, 0.02, 0], [0, 0.45 - i * 0.035, -0.09]], 0.006, 0.003, 0x7aa65c, g, 4); } }
+      m = B.add('sh_aehre', new T.SphereGeometry(0.036, 16, 14), 0xb08a55); m.scale.y = 2.5; m.position.y = 1.76;
+      break;
+    }
+    case 'kaktus': {
+      B.boden(0.9, 0xb9955f); B.wurzeln('wurzel', 9, 0.5, 0.016); var kg = B.dreh([[0.16, 0], [0.34, 0.12], [0.4, 0.4], [0.37, 0.72], [0.24, 0.96], [0.02, 1.03]].reduce(function (r, q, n, all) { r.push(q); if (all[n + 1]) for (var z = 1; z < 4; z++) r.push([q[0] + (all[n + 1][0] - q[0]) * z / 4, q[1] + (all[n + 1][1] - q[1]) * z / 4]); return r; }, []), 96), kp = kg.attributes.position;
+      for (i = 0; i < kp.count; i++) { a = Math.atan2(kp.getZ(i), kp.getX(i)); var kf = 1 + 0.11 * Math.cos(a * 12); kp.setX(i, kp.getX(i) * kf); kp.setZ(i, kp.getZ(i) * kf); } kg.computeVertexNormals(); B.add('kaktus', kg, 0x5d8a55);
+      for (i = 0; i < 12; i++) for (j = 0; j < 7; j++) { a = i / 12 * 6.283; var yk = 0.12 + j * 0.125, rk = (yk < 0.4 ? 0.34 + (yk - 0.12) * 0.2 : 0.4 - Math.pow(yk - 0.4, 2) * 0.55) * 1.1; g = B.gruppe(Math.cos(a) * rk, yk, Math.sin(a) * rk, Math.PI / 2 - a, 1.45); kugel('dornen', 0.013, 0xe8dfc4, 0, 0, 0, g, g); for (var d = 0; d < 5; d++) { m = B.add('dornen', new T.ConeGeometry(0.0035, 0.1, 4), 0xc9a86a, g, g); B.setz(m, 0, 0.02, 0, d / 5 * 6.283, 0.75); m.translateY(0.05); } }
+      g = B.gruppe(0, 1.03, 0); [[14, 0.23, 1.0], [10, 0.19, 0.6]].forEach(function (q) { H.strahl(B, g, 'bluete', q[0], q[1], 0.06, q[2], B.farbe(), F.lanz, -0.3); }); H.staub(T, B, g, 12, 0.04, 0.08);
+      break;
+    }
+    case 'rosette': {
+      B.boden(0.9, 0xb9955f); B.wurzeln('wurzel', 10, 0.4, 0.013);
+      for (i = 0; i < 34; i++) { var qr = 1 - i / 40; m = B.add('dickblatt', new T.SphereGeometry(0.5, 14, 10), 0x6f9f78); m.scale.set(0.2 * qr, 0.62 * qr, 0.085 * qr); g = B.gruppe(0, 0.06 + i * 0.006, 0, i * 2.39996, 1.32 - i * 0.034); B.g.remove(m); g.add(m); m.position.y = 0.3 * qr; if (i === 0) B.fokus.dickblatt = m; }
+      break;
+    }
+    case 'palme_fieder': case 'palme_faecher': {
+      B.boden(1.1); B.wurzeln('wurzel', 14, 0.5, 0.018); B.rohr('stamm', [[0, 0, 0], [0.03, 0.8, 0], [0, 1.6, 0]], 0.085, 0.065, 0x8a6b4a); for (i = 1; i < 14; i++) { m = B.add('stamm', new T.TorusGeometry(0.083 - i * 0.0012, 0.008, 6, 20), 0x6f543a); m.rotation.x = Math.PI / 2; m.position.set(0.03 * Math.sin(i / 14 * Math.PI), i * 0.114, 0); }
+      for (i = 0; i < 11; i++) { g = B.gruppe(0, 1.58, 0, i * 2.4, 0.35 + i * 0.09); if (bp === 'palme_fieder') { var kq = function (t) { return [0, t * 1.0 * (1 - 0.15 * t), 0.55 * t * t]; }; B.rohr('palmwedel', [kq(0), kq(0.5), kq(1)], 0.014, 0.004, 0x7da052, g, 5); for (j = 0; j < 14; j++) for (var s3 = -1; s3 <= 1; s3 += 2) { var t3 = 0.18 + j * 0.058, p3 = kq(t3); B.setz(B.add('palmwedel', B.blatt(0.36 * (1.15 - t3 * 0.7), 0.035, F.lanz, 0.4), 0x4f8a42, g, g), 0, p3[1], p3[2], 0, 0.4, -s3 * 0.95); } } else { B.rohr('palmwedel', [[0, 0, 0], [0, 0.5, 0.05]], 0.012, 0.01, 0x7da052, g, 5); for (j = -8; j <= 8; j++) B.setz(B.add('palmwedel', B.blatt(0.46, 0.055, F.lanz, 0.3), 0x4f8a42, g, g), 0, 0.5, 0.05, 0, 0.15, j * 0.2); } }
+      break;
+    }
+    case 'allgemein': {
+      h = H.krautBasis(T, B, { n: 8 });
+      for (i = 0; i < 10; i++) { g = B.gruppe(0, h - 0.24 + i * 0.03, 0, i * 2.4, 0.9 - i * 0.07); B.rohr('knospe', [[0, 0, 0], [0, 0.12, 0]], 0.007, 0.006, 0x7da052, g, 5); m = kugel('knospe', 0.03, B.farbe(), 0, 0.155, 0, g, g); m.scale.y = 1.45; H.kelch(B, B.gruppe(0, 0.12, 0, 0, 0, g), 4, 0.05, 'knospe'); }
+      break;
+    }
+    case 'lamellen': case 'lamellen_ring': case 'lamellen_volva': case 'lamellen_scheide': case 'roehren': case 'leisten': case 'stacheln': case 'morchel': case 'lorchel': {
+      B.boden(); for (i = 0; i < 16; i++) { a = i * 2.4; B.rohr('myzel', [[0, -0.1, 0], [Math.cos(a) * 0.25, -0.18 - (i % 4) * 0.05, Math.sin(a) * 0.25], [Math.cos(a + 0.3) * 0.6, -0.2 - (i % 5) * 0.07, Math.sin(a + 0.3) * 0.6]], 0.008, 0.002, 0xf0ebdd, null, 4); }
+      var dick = bp === 'roehren' ? 1.75 : (bp === 'morchel' || bp === 'lorchel') ? 1.5 : 1, hs = bp === 'morchel' || bp === 'lorchel' ? 0.55 : 0.95, STI = bp === 'leisten' ? B.farbe(0xeee6d2) : 0xeee6d2;
+      if (bp === 'leisten') {
+        B.add('hut', B.dreh([[0.02, 0.86], [0.12, 0.9], [0.34, 1.02], [0.52, 1.03], [0.5, 0.985], [0.33, 0.93], [0.17, 0.75], [0.095, 0.5]], 56), B.farbe(0xe0b048)); B.rohr('stiel', [[0, -0.1, 0], [0.01, 0.25, 0], [0, 0.55, 0]], 0.075, 0.097, STI, null, 18);
+        for (i = 0; i < 36; i++) { a = i / 36 * 6.283; var lr = function (r, y) { return [Math.cos(a) * r, y, Math.sin(a) * r]; }; B.rohr('leisten', [lr(0.105, 0.55), lr(0.175, 0.745), lr(0.335, 0.922), lr(0.49, 0.975)], 0.009, 0.005, B.farbe(0xe0b048), null, 5); }
+        break;
+      }
+      m = B.add('stiel', B.dreh([[0.02, -0.12], [0.105 * dick, -0.1], [0.1 * dick, 0.1], [0.075 * dick, hs * 0.6], [0.075 * dick, hs + 0.04]], 32), STI);
+      if (bp === 'morchel' || bp === 'lorchel') {
+        var mg = new T.SphereGeometry(0.34, 96, 72), mp = mg.attributes.position, v3 = new T.Vector3();
+        for (i = 0; i < mp.count; i++) { v3.fromBufferAttribute(mp, i); var th = Math.atan2(v3.z, v3.x), hy = v3.y / 0.34, q3 = bp === 'morchel' ? 1 - 0.17 * Math.pow(Math.abs(Math.sin(th * 5 + Math.round(hy * 4) * 1.57) * Math.cos(hy * 11)), 0.6) : 1 + 0.1 * Math.sin(th * 4 + 5 * Math.sin(hy * 4)) + 0.07 * Math.sin(hy * 15 + 3 * Math.sin(th * 3)); mp.setXYZ(i, v3.x * q3 * (bp === 'morchel' ? 0.86 : 1.12), v3.y * q3 * (bp === 'morchel' ? 1.45 : 0.85), v3.z * q3 * (bp === 'morchel' ? 0.86 : 1.12)); }
+        mg.computeVertexNormals(); m = B.add(bp === 'morchel' ? 'waben' : 'hirnhut', mg, B.farbe(bp === 'morchel' ? 0xb58d58 : 0x7a4428)); m.position.y = hs + (bp === 'morchel' ? 0.36 : 0.18);
+        break;
+      }
+      var rh = bp === 'roehren' ? 0.56 : 0.54; m = B.add('hut', B.dreh([[0.0, 0.3], [0.15, 0.288], [0.32, 0.23], [0.46, 0.13], [rh, 0.02], [rh - 0.015, -0.005], [rh - 0.05, 0.02], [0.3, 0.1], [0.08, 0.12]], 56), B.farbe(0xb79a78)); m.position.y = hs;
+      if (bp === 'roehren') { m = B.add('roehren', B.dreh([[rh - 0.03, 0.01], [rh - 0.05, -0.05], [0.3, -0.07], [0.13, -0.03]], 56), 0xd8c878); m.position.y = hs; var pg = new T.CircleGeometry(0.0085, 6), pm = [], po = new T.Object3D(); for (i = 0; i < 700; i++) { a = i * 2.39996; var pr = 0.15 + 0.33 * Math.sqrt(i / 700); po.position.set(Math.cos(a) * pr, hs - 0.072 + Math.abs(pr - 0.3) * 0.06, Math.sin(a) * pr); po.rotation.x = Math.PI / 2; po.updateMatrix(); pm.push(po.matrix.clone()); } var pi2 = new T.InstancedMesh(pg, B.mat('roehren', 0x8f7f3a), pm.length); pm.forEach(function (x, n) { pi2.setMatrixAt(n, x); }); pi2.userData = { teil: 'roehren', fokus: m }; B.g.add(pi2); }
+      else if (bp === 'stacheln') { var sg = new T.ConeGeometry(0.0085, 0.085, 5), sm = [], so = new T.Object3D(); for (i = 0; i < 520; i++) { a = i * 2.39996; var sr = 0.12 + 0.38 * Math.sqrt(i / 520); so.position.set(Math.cos(a) * sr, hs + 0.09 - sr * 0.16, Math.sin(a) * sr); so.rotation.x = Math.PI; so.updateMatrix(); sm.push(so.matrix.clone()); } var si = new T.InstancedMesh(sg, B.mat('stacheln', 0xe8d3ae), sm.length); sm.forEach(function (x, n) { si.setMatrixAt(n, x); }); si.userData = { teil: 'stacheln', r: 0.3, punkt: [0.34, hs + 0.02, 0.1], unten: true }; B.g.add(si); B.teile.push('stacheln'); B.fokus.stacheln = si; }
+      else for (i = 0; i < 64; i++) { a = i / 64 * 6.283; var sh = new T.BufferGeometry(); sh.setAttribute('position', new T.Float32BufferAttribute([0.085, 0.115, 0, 0.3, 0.095, 0, rh - 0.045, 0.015, 0, 0.32, 0.0, 0, 0.12, 0.035, 0], 3)); sh.setIndex([0, 1, 4, 1, 3, 4, 1, 2, 3]); sh.computeVertexNormals(); m = B.add('lamellen', sh, 0xf0e8d6); m.position.y = hs; m.rotation.y = a; m.userData.r = 0.28; }
+      if (bp === 'lamellen_ring' || bp === 'lamellen_volva') { m = B.add('ring', B.dreh([[0.078, 0.05], [0.13, 0.02], [0.165, -0.05], [0.155, -0.055], [0.12, 0.005], [0.078, 0.03]], 36), 0xf2ecdc); m.position.y = hs * 0.72; }
+      if (bp === 'lamellen_volva' || bp === 'lamellen_scheide') B.add('volva', B.dreh([[0.02, -0.2], [0.15, -0.17], [0.2, -0.06], [0.17, 0.05], [0.185, 0.14], [0.165, 0.1], [0.12, 0.02]], 32), 0xf4efe2);
+      break;
+    }
+    case 'koralle': {
+      B.boden(); B.rohr('stiel', [[0, -0.08, 0], [0, 0.15, 0], [0, 0.32, 0]], 0.13, 0.17, 0xf0e6cf, null, 16);
+      var kor = function (p, az, kipp, l, r, t) { var e = [p[0] + Math.sin(kipp) * Math.sin(az) * l, p[1] + Math.cos(kipp) * l, p[2] + Math.sin(kipp) * Math.cos(az) * l]; B.rohr('aeste_p', [p, e], r, r * 0.65, B.farbe(0xe2b77a), null, 6); if (t) for (var n = 0; n < 2; n++) kor(e, az + n * 3.1 + B.z(-0.5, 0.5), Math.max(0.05, kipp * 0.6 + (n ? 0.22 : -0.05)), l * 0.75, r * 0.64, t - 1); };
+      for (i = 0; i < 13; i++) kor([Math.cos(i * 2.4) * 0.09, 0.28, Math.sin(i * 2.4) * 0.09], i * 2.4 + 1.57, 0.12 + 0.5 * (i / 13), 0.3, 0.046, 3);
+      break;
+    }
+    case 'konsole': case 'seitling': case 'stachelbart': {
+      m = B.add('holz', new T.CylinderGeometry(0.42, 0.46, 2, 26), 0x7a5b40); m.position.set(0, 1, -0.4);
+      var stufen = bp === 'stachelbart' ? [[1.05, 0.3]] : [[0.75, 0.55], [1.2, 0.45], [1.55, 0.34]];
+      stufen.forEach(function (q) {
+        if (bp === 'stachelbart') { m = B.add('zotten', new T.SphereGeometry(q[1], 24, 18), B.farbe(0xf3ead2)); m.position.set(0, q[0], 0.18); m.scale.set(1.1, 0.8, 0.8); for (i = 0; i < 170; i++) { a = i * 2.39996; var zr = q[1] * 1.02 * Math.sqrt(i / 170); m = B.add('zotten', new T.ConeGeometry(0.014, 0.34, 6), B.farbe(0xf3ead2), null, B.fokus.zotten); m.rotation.x = Math.PI; m.position.set(Math.cos(a) * zr * 1.08, q[0] - 0.2 - (1 - zr * 3) * 0.05, 0.18 + Math.sin(a) * zr * 0.8); } return; }
+        var kt = bp === 'konsole' ? 'konsole' : 'hut'; g = B.gruppe(0, q[0], 0.0); var kgeo = new T.SphereGeometry(q[1], 40, 14, 0, 6.283, 0, 1.57); kgeo.scale(1, 0.32, 0.95); m = B.add(kt, kgeo, B.farbe(0xb48a5c), g, g);
+        if (bp === 'konsole') { for (i = 1; i < 4; i++) { m = B.add('konsole', new T.TorusGeometry(q[1] * (0.42 + i * 0.17), 0.012, 6, 44), 0x8a6740, g, g); m.rotation.x = Math.PI / 2; m.scale.y = 0.95; m.position.y = q[1] * 0.32 * Math.sqrt(1 - Math.pow(0.42 + i * 0.17, 2)); } m = B.add('poren', new T.CircleGeometry(q[1] * 0.97, 40), 0xe6d8b4, g, g); m.rotation.x = Math.PI / 2; m.scale.y = 0.95; m.position.y = -0.004; }
+        else for (i = 0; i < 46; i++) { m = B.add('lamellen', new T.PlaneGeometry(q[1] * 0.9, 0.05), 0xf0e8d6, g, g); a = (i / 45 - 0.5) * 3.3 - Math.PI / 2; m.position.set(Math.cos(a) * q[1] * 0.49, -0.02, -Math.sin(a) * q[1] * 0.47); m.rotation.y = a; }
+        if (bp === 'seitling') { m = B.rohr('stiel', [[0, q[0] - 0.02, 0.02], [0, q[0] - 0.12, -0.03]], 0.09, 0.05, 0xeee6d2, null, 12); }
+      });
+      break;
+    }
+    case 'staeubling': case 'trueffel': case 'becher': {
+      if (bp !== 'trueffel') { B.boden(); for (i = 0; i < 12; i++) { a = i * 2.4; B.rohr('myzel', [[0, -0.02, 0], [Math.cos(a) * 0.3, -0.12, Math.sin(a) * 0.3], [Math.cos(a) * 0.55, -0.22 - (i % 3) * 0.06, Math.sin(a) * 0.55]], 0.008, 0.002, 0xf0ebdd, null, 4); } }
+      if (bp === 'becher') { [[0, 0, 1], [0.5, 0.2, 0.65], [-0.42, 0.3, 0.55]].forEach(function (q) { m = B.add('becher', B.dreh([[0.03, 0], [0.16, 0.03], [0.32, 0.17], [0.38, 0.33], [0.36, 0.33], [0.3, 0.19], [0.14, 0.06], [0.0, 0.045]], 40), B.farbe(0xd9803a)); m.position.set(q[0], 0, q[1]); m.scale.setScalar(q[2]); }); break; }
+      if (bp === 'staeubling') { B.add('balg', B.dreh([[0.02, -0.03], [0.17, 0], [0.19, 0.12], [0.34, 0.34], [0.36, 0.52], [0.24, 0.72], [0.02, 0.79]], 44), B.farbe(0xece2cc)); break; }
+      B.boden(1.2); var tg = new T.IcosahedronGeometry(0.36, 4), tp = tg.attributes.position; for (i = 0; i < tp.count; i++) { var tx = tp.getX(i), ty = tp.getY(i), tz = tp.getZ(i), tq = 1 + 0.07 * Math.sin(tx * 26) * Math.sin(ty * 24) * Math.sin(tz * 25) + 0.08 * Math.sin(tx * 5 + ty * 4); tp.setXYZ(i, tx * tq, ty * tq - 0.55, tz * tq); } tg.computeVertexNormals(); B.add('trueffel', tg, B.farbe(0x3b2f28)); B.wurzeln('wurzel', 7, 0.9, 0.03);
+      break;
+    }
+    case 'laubmoos': case 'torfmoos': {
+      B.boden(0.9);
+      for (j = 0; j < 5; j++) { var mx = j ? Math.cos(j * 1.57) * 0.26 : 0, mz = j ? Math.sin(j * 1.57) * 0.26 : 0, mh = j ? 0.75 : 0.95;
+        if (bp === 'laubmoos') { for (i = 0; i < 7; i++) B.rohr('rhizoide', [[mx, 0, mz], [mx + Math.cos(i) * 0.06, -0.1, mz + Math.sin(i) * 0.06], [mx + Math.cos(i) * 0.1, -0.22, mz + Math.sin(i) * 0.1]], 0.005, 0.002, 0x8a6a42, null, 4); B.rohr('moosstamm', [[mx, 0, mz], [mx, mh, mz]], 0.014, 0.009, 0x7a7a3a); for (i = 0; i < 38; i++) B.setz(B.add('moosblatt', B.blatt(0.17, 0.045, F.lanz, 0.3, 0.5), 0x5f9a3c), mx, 0.05 + i * mh / 40, mz, i * 2.4, 0.95 - i * 0.012); if (j < 3) { B.rohr('kapsel', [[mx, mh, mz], [mx + 0.02, mh + 0.35, mz], [mx + 0.05, mh + 0.56, mz]], 0.007, 0.006, 0x9a4a2c, null, 6); m = kugel('kapsel', 0.04, 0xa8763c, mx + 0.075, mh + 0.6, mz); m.scale.y = 1.8; m.rotation.z = -0.5; B.fokus.kapsel = m; } }
+        else { B.rohr('torfstamm', [[mx, -0.25, mz], [mx, mh, mz]], 0.018, 0.014, 0x9a8a58); for (i = 0; i < 28; i++) { g = B.gruppe(mx, -0.1 + i * mh / 28, mz, i * 2.4, 1.25 + (i % 3) * 0.25); B.rohr('torfaeste', [[0, 0, 0], [0, 0.12, 0.01], [0, 0.23, 0.05]], 0.018, 0.005, 0x9ab86a, g, 6); } g = B.gruppe(mx, mh, mz); for (i = 0; i < 26; i++) { var g6 = B.gruppe(0, 0, 0, i * 2.4, 0.25 + i * 0.045, g); m = B.rohr('torfkopf', [[0, 0, 0], [0, 0.13, 0]], 0.02, 0.012, 0xa8c26a, g6, 6); m.userData.fokus = g; } B.fokus.torfkopf = g; } }
+      break;
+    }
+    case 'lebermoos': case 'blattflechte': {
+      B.boden(1.1, bp === 'blattflechte' ? 0x6b5240 : 0); var lt = bp === 'lebermoos' ? 'thallus' : 'flechtenlager';
+      for (j = 0; j < (bp === 'lebermoos' ? 1 : 2); j++) for (i = 0; i < 9 - j * 2; i++) { a = i / (9 - j * 2) * 6.283 + j * 0.4; B.setz(B.add(lt, B.blatt(0.72 - j * 0.24, 0.42 - j * 0.1, F.bucht, -0.25, 0.12), bp === 'lebermoos' ? 0x4f9446 : B.farbe(0xa9b49a)), 0, 0.03 + j * 0.035 + (i % 2) * 0.012, 0, a, 1.48); }
+      for (i = 0; i < 18; i++) { a = i * 2.4; var rx = 0.12 + (i % 5) * 0.1; B.rohr(bp === 'lebermoos' ? 'rhizoide' : 'haft', [[Math.cos(a) * rx, 0.02, Math.sin(a) * rx], [Math.cos(a) * rx * 1.1, -0.12, Math.sin(a) * rx * 1.1]], 0.006, 0.002, 0x4a3a2c, null, 4); }
+      if (bp === 'blattflechte') for (i = 0; i < 11; i++) { a = i * 2.4; m = B.add('apothecien', B.dreh([[0.0, 0.0], [0.03, 0.004], [0.042, 0.022], [0.036, 0.024], [0.026, 0.014], [0, 0.012]], 20), 0x9a5a30); m.position.set(Math.cos(a) * (0.05 + i * 0.022), 0.115 - i * 0.002, Math.sin(a) * (0.05 + i * 0.022)); m.scale.setScalar(1.3); }
+      break;
+    }
+    case 'becherflechte': {
+      B.boden(0.9); for (i = 0; i < 26; i++) { a = i * 2.4; var gr2 = 0.48 * Math.sqrt(i / 26); B.setz(B.add('grundschuppen', B.blatt(0.11, 0.1, F.bucht, 0.4), 0x9aab88), Math.cos(a) * gr2, 0.005, Math.sin(a) * gr2, a, 1.0); }
+      [[0, 0, 1], [0.24, 0.1, 0.75], [-0.2, 0.17, 0.85], [-0.08, -0.25, 0.65], [0.2, -0.2, 0.55]].forEach(function (q) { m = B.add('podetien', B.dreh([[0.03, 0], [0.028, 0.45], [0.05, 0.62], [0.13, 0.78], [0.12, 0.78], [0.04, 0.64], [0.0, 0.62]], 28), B.farbe(0xaebca4)); m.position.set(q[0], 0, q[1]); m.scale.setScalar(q[2]); for (i = 0; i < 6; i++) { a = i / 6 * 6.283; kugel('apothecien', 0.019 * q[2], 0x8a4a30, q[0] + Math.cos(a) * 0.125 * q[2], 0.79 * q[2], q[1] + Math.sin(a) * 0.125 * q[2]); } });
+      break;
+    }
+    case 'strauchflechte': {
+      m = B.add('haft', new T.CylinderGeometry(0.11, 0.12, 1.7, 18), 0x6b5240); m.rotation.z = Math.PI / 2; m.position.y = 0;
+      var sf = function (p, az, kipp, l, r, t) { var e = [p[0] + Math.sin(kipp) * Math.sin(az) * l, p[1] + Math.cos(kipp) * l, p[2] + Math.sin(kipp) * Math.cos(az) * l]; B.rohr('flechtenlager', [p, e], r, r * 0.7, B.farbe(0xa9b88f), null, 5); if (t) for (var n = 0; n < 2; n++) sf(e, az + (n ? 1 : -1) * B.z(0.4, 1.1), kipp + (n ? 0.24 : -0.16), l * 0.8, r * 0.7, t - 1); else if (sf.n++ % 9 === 0) { m = B.add('apothecien', B.dreh([[0, 0], [0.03, 0.005], [0.045, 0.022], [0, 0.014]], 16), 0x9a6a3a); m.position.set(e[0], e[1], e[2]); } }; sf.n = 0;
+      for (i = 0; i < 9; i++) sf([(i % 5 - 2) * 0.03, 0.08, (i % 3 - 1) * 0.03], i * 2.4, 0.2 + (i % 4) * 0.28, 0.27, 0.021, 4);
+      break;
+    }
+    case 'krustenflechte': {
+      m = B.add('haft', new T.IcosahedronGeometry(0.75, 2), 0x8a8a86); m.scale.set(1.2, 0.55, 1); m.position.y = -0.1;
+      for (i = 0; i < 90; i++) { a = i * 2.39996; var rf = 0.52 * Math.sqrt(i / 90), yf = 0.31 - rf * rf * 0.42; m = B.add('flechtenlager', new T.CylinderGeometry(0.036, 0.042, 0.03, 6), B.farbe(0xb9bd8f)); m.position.set(Math.cos(a) * rf, yf, Math.sin(a) * rf); if (i % 6 === 2) { m = B.add('apothecien', new T.CylinderGeometry(0.02, 0.02, 0.04, 12), 0x2f2a28); m.position.set(Math.cos(a) * rf, yf + 0.004, Math.sin(a) * rf); } }
+      break;
+    }
+    default: return null;
+  }
+  return B;
+}
+
+// ── Zeigen ─────────────────────────────────────────────────────────────────────────────────────
+window._gsM3dState = null;
+function _gsM3dKarte(sp, bp, k) {   // die Infokarte eines Teils als HTML — alles Fremde escaped
+  var t = _gsM3dTeil(k, bp), li, h = '', zeile = function (s) { return '<li style="margin:0 0 4px;">' + escHtml(s) + '</li>'; };
+  if (!t) return '';
+  var kopf = function (s) { return '<div style="font-size:var(--fs-xs);font-weight:800;color:var(--muted);margin:10px 0 4px;">' + escHtml(s) + '</div>'; };
+  var ul = '<ul style="margin:0;padding-left:18px;font-size:var(--fs-sm);line-height:1.5;color:var(--text);">';
+  h += '<div style="font-size:var(--fs-lg);font-weight:800;color:var(--text);">' + escHtml(t.n) + '</div>';
+  var ti = _gsToxInfo(sp), gift = (Number(sp.tox) >= 1) || sp.toxic === true;
+  if (gift) h += '<div class="gs-m3d-gift" style="margin-top:6px;padding:7px 10px;border-radius:var(--r-sm);background:#ffebee;color:#8e1515;font-size:var(--fs-sm);font-weight:700;">☠️ ' + escHtml(_gsSatz('Diese Art steht als giftig in der Liste: {1}. Das gilt hier für jeden Teil.', ti && ti.label ? ti.label : '')) + '</div>';
+  // Der Doppelgänger gehört auf JEDE Karte: wer das Blatt des Bärlauchs ansieht, muss hier die Herbstzeitlose lesen.
+  // Nur, was in der Liste steht — die zur Laufzeit gefüllten Vorlagen (_lookalike_tpl) sagen nichts über diese Art.
+  if (typeof sp.lookalike === 'string' && sp.lookalike.trim().length > 2 && !sp._lookalike_tpl && !sp._eigen) h += '<div class="gs-m3d-doppel" style="margin-top:6px;padding:7px 10px;border-radius:var(--r-sm);background:#fff3e0;color:#7a3300;font-size:var(--fs-sm);font-weight:700;">👀 ' + escHtml(_gsSatz('Verwechslung laut Liste: {1}', sp.lookalike)) + '</div>';
+  li = _gsM3dListe(sp, t);
+  var farbe = GS_M3D_FARBTEIL.indexOf(k) >= 0;
+  if (li.length || (farbe && sp.color && sp.color !== '–' && !sp._eigen)) {
+    h += kopf('📋 ' + _gsSatz('Aus der Artenliste zu dieser Art')) + ul + (farbe && sp.color && sp.color !== '–' && !sp._eigen ? zeile(_gsSatz('Farbe laut Liste: {1}', sp.color)) : '') + li.map(zeile).join('') + '</ul>';
+  } else h += kopf('📋 ' + _gsSatz('Aus der Artenliste zu dieser Art')) + '<div style="font-size:var(--fs-sm);color:var(--text2);">' + escHtml(_gsSatz('Zu diesem Teil steht dort nichts.')) + '</div>';
+  h += kopf('📖 ' + _gsSatz('Allgemeine Botanik') + ' · ' + _gsM3dName(bp)) + ul + t.s.map(zeile).join('') + '</ul>';
+  if (k === 'blatt' && (bp === 'laubbaum' || bp === 'strauch') && !_gsM3dBlattform(sp)) h += '<div style="font-size:var(--fs-sm);color:var(--text2);margin-top:4px;">' + escHtml(_gsSatz('Die Blattform ist im Modell vereinfacht: für diese Art ist keine hinterlegt.')) + '</div>';
+  h += kopf('🔎 ' + _gsSatz('Darauf achten')) + ul + t.p.map(zeile).join('') + '</ul>';
+  return h;
+}
+function _gsM3dStart(T, st, sp, bp) {
+  var B = _gsM3dBauen(T, bp, sp, _gsM3dFarbe(sp)); if (!B) throw new Error('kein Bauplan');
+  var szene = new T.Scene(), kam = new T.PerspectiveCamera(38, 1, 0.02, 60), ren = new T.WebGLRenderer({ canvas: st.canvas, antialias: true, alpha: true });
+  ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); ren.outputEncoding = T.sRGBEncoding;
+  szene.add(new T.HemisphereLight(0xffffff, 0x8a8f80, 0.85)); var so = new T.DirectionalLight(0xfff4e0, 0.75); so.position.set(3, 5, 4); szene.add(so); var ge = new T.DirectionalLight(0xdfe9ff, 0.35); ge.position.set(-3, -2, -4); szene.add(ge);
+  szene.add(B.g); B.g.updateMatrixWorld(true);
+  var kasten = new T.Box3().setFromObject(B.g), mitte = kasten.getCenter(new T.Vector3()), groesse = kasten.getBoundingSphere(new T.Sphere()).radius;
+  var ruhig = false; try { ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+  var ganz = { x: mitte.x, y: mitte.y, z: mitte.z, d: groesse * 2.25, az: 0.6, po: 1.36 }, c = Object.assign({}, ganz), ziel = null, von = null, t0 = 0, drehen = !ruhig, raf = 0, dreck = true, tot = false;
+  st.kamera = c; st.ganz = ganz; st.B = B; st.ren = ren;
+  var mass = function () { var w = st.canvas.clientWidth || 320, h = st.canvas.clientHeight || 320; ren.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); dreck = true; };
+  var frame = function (jetzt) {
+    if (tot) return; raf = requestAnimationFrame(frame);
+    if (ziel) { var u = ruhig ? 1 : Math.min(1, (jetzt - t0) / 700), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; ['x', 'y', 'z', 'd', 'az', 'po'].forEach(function (q) { c[q] = von[q] + (ziel[q] - von[q]) * e; }); if (u >= 1) ziel = null; dreck = true; }
+    else if (drehen) { c.az += 0.0035; dreck = true; }
+    if (!dreck) return; dreck = false;
+    var d = c.d * (kam.aspect < 1 ? Math.min(1.5, 1 / kam.aspect) : 1);
+    kam.position.set(c.x + d * Math.sin(c.po) * Math.sin(c.az), c.y + d * Math.cos(c.po), c.z + d * Math.sin(c.po) * Math.cos(c.az)); kam.lookAt(c.x, c.y, c.z);
+    ren.render(szene, kam);
+  };
+  var fahre = function (z) { von = Object.assign({}, c); ziel = Object.assign({}, c, z); var da = (ziel.az - von.az) % 6.2832; if (da > 3.1416) da -= 6.2832; if (da < -3.1416) da += 6.2832; ziel.az = von.az + da; t0 = performance.now(); drehen = false; dreck = true; };
+  // Welche Teile von UNTEN betrachtet werden (Lamellen, Röhren …): sonst zeigt die Kamera nur den Hut
+  var UNTEN = { lamellen: 1.95, roehren: 2.0, leisten: 1.8, stacheln: 1.95, poren: 2.1, sori: 2.2 };
+  st.hin = function (teil, treffer) {
+    var o = (treffer && treffer.object) || B.fokus[teil]; if (!o) return;
+    var kug = new T.Sphere();
+    if (o.isInstancedMesh && !o.userData.fokus) { if (treffer) kug.center.copy(treffer.point); else kug.center.fromArray(o.userData.punkt || [0, 1, 0]); kug.radius = o.userData.r || 0.3; }
+    else { new T.Box3().setFromObject(o.userData.fokus || o).getBoundingSphere(kug); if (o.userData.r) kug.radius = o.userData.r; }
+    var richtung = Math.atan2(kug.center.x - mitte.x, kug.center.z - mitte.z), weit = Math.hypot(kug.center.x - mitte.x, kug.center.z - mitte.z) > 0.06;
+    fahre({ x: kug.center.x, y: kug.center.y, z: kug.center.z, d: Math.max(0.35, Math.min(ganz.d, kug.radius * 3.3)), az: (treffer || !weit) ? c.az : richtung, po: UNTEN[teil] || Math.min(1.5, Math.max(1.0, c.po)) });
+    Object.keys(B.mats).forEach(function (q) { var mm = B.mats[q]; mm.emissive.setHex(mm.userData.teil === teil ? 0x161204 : 0); });
+  };
+  st.zurueck = function () { fahre(Object.assign({}, ganz, { az: c.az })); Object.keys(B.mats).forEach(function (q) { B.mats[q].emissive.setHex(0); }); };
+  // Zeiger: ein Finger dreht, zwei Finger zoomen, ein Tipp (ohne Weg) wählt
+  var ptr = {}, weg = 0, abst = 0, cv = st.canvas, liste = function () { return Object.keys(ptr).map(function (q) { return ptr[q]; }); };
+  var ab = function (e) { ptr[e.pointerId] = { x: e.clientX, y: e.clientY }; if (liste().length === 1) weg = 0; drehen = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} };
+  var zieh = function (e) { var p = ptr[e.pointerId]; if (!p) return; var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; weg += Math.abs(dx) + Math.abs(dy); var l = liste(); ziel = null; dreck = true;
+    if (l.length > 1) { var n = Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y); if (abst) c.d = Math.max(0.25, Math.min(ganz.d * 1.6, c.d * abst / n)); abst = n; weg = 99; } else { c.az -= dx * 0.008; c.po = Math.max(0.15, Math.min(2.7, c.po - dy * 0.008)); } };
+  var auf = function (e) { var war = ptr[e.pointerId]; delete ptr[e.pointerId]; abst = 0; if (!war || e.type !== 'pointerup' || weg > 9) return;
+    var r = cv.getBoundingClientRect(), rc = new T.Raycaster(); rc.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, kam);
+    var tr = rc.intersectObjects(B.g.children, true).filter(function (q) { return q.object.userData && q.object.userData.teil; })[0]; if (tr) st.waehle(tr.object.userData.teil, tr); };
+  var rad = function (e) { e.preventDefault(); drehen = false; ziel = null; c.d = Math.max(0.25, Math.min(ganz.d * 1.6, c.d * (e.deltaY > 0 ? 1.1 : 0.9))); dreck = true; };
+  cv.addEventListener('pointerdown', ab); cv.addEventListener('pointermove', zieh); cv.addEventListener('pointerup', auf); cv.addEventListener('pointercancel', auf); cv.addEventListener('wheel', rad, { passive: false });
+  window.addEventListener('resize', mass);
+  var ro = null; try { ro = new ResizeObserver(mass); ro.observe(cv); } catch (_) {}
+  st.dispose = function () { if (tot) return; tot = true; cancelAnimationFrame(raf); window.removeEventListener('resize', mass); try { if (ro) ro.disconnect(); } catch (_) {} szene.traverse(function (o) { try { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); } catch (_) {} }); try { ren.dispose(); ren.forceContextLoss(); } catch (_) {} };
+  mass(); raf = requestAnimationFrame(frame);
+  return B.teile.slice();
+}
+// Öffnen. Ohne WebGL oder ohne Three.js bleiben die Karten bedienbar — dann sagt ein Satz, warum das Modell fehlt.
+async function gsArt3dOeffnen(id) {
+  var roh = DB.find(function (s) { return s && s.id === String(id); }); if (!roh) return false;
+  var sp = _gsArtAnzeige(roh), bp = _gsM3dBauplan(sp); if (!bp) { showProfileToast(_gsSatz('Für diese Gattung gibt es noch kein 3D-Modell.')); return false; }
+  try { var schon = document.getElementById('gs-art3d'); if (schon) gsDismissOverlay(schon); } catch (_) {}
+  var w = document.createElement('div'), st = { id: id, bp: bp }; w.id = 'gs-art3d';
+  w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', _gsSatz('3D-Modell: {1}', sp.name));
+  w.style.cssText = 'position:fixed;inset:0;z-index:var(--z-image-overlay,99999);background:var(--g-bg);display:flex;flex-direction:column;';
+  w.innerHTML = '<div style="flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:var(--card);border-bottom:1px solid var(--border);">' +
+      '<button type="button" data-gs-close="1" aria-label="' + escHtml(_gsSatz('Schliessen')) + '" style="flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:var(--fs-lg);line-height:1;cursor:pointer;font-family:inherit;">✕</button>' +
+      '<div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:var(--fs-lg);color:var(--text);overflow-wrap:anywhere;">' + escHtml(sp.name) + '</div><div style="font-size:var(--fs-sm);color:var(--text2);"><em>' + escHtml(sp.lat || '') + '</em> · ' + escHtml(_gsM3dName(bp)) + '</div></div>' +
+      '<button type="button" id="gs-m3d-ganz" style="flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface2);color:var(--text);font-weight:700;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;">' + escHtml(_gsSatz('Ganz zeigen')) + '</button></div>' +
+    '<div style="flex:1 1 55%;min-height:180px;position:relative;overflow:hidden;"><canvas id="gs-m3d-canvas" role="img" aria-label="' + escHtml(_gsSatz('Drehbares Modell. Die Teile stehen darunter auch als Knöpfe.')) + '" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;"></canvas>' +
+      '<div id="gs-m3d-status" role="status" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:var(--fs-md);color:var(--text2);pointer-events:none;">' + escHtml(_gsSatz('Modell wird aufgebaut …')) + '</div></div>' +
+    '<div id="gs-m3d-teile" role="group" aria-label="' + escHtml(_gsSatz('Teile')) + '" style="flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:8px 12px;background:var(--card);border-top:1px solid var(--border);-webkit-overflow-scrolling:touch;"></div>' +
+    '<div id="gs-m3d-karte" aria-live="polite" tabindex="0" style="flex:0 1 auto;height:36%;max-height:36%;overflow:auto;overscroll-behavior:contain;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 14px);background:var(--card);border-top:1px solid var(--border);"></div>';
+  document.body.appendChild(w);
+  var q = function (s) { return w.querySelector(s); }, karte = q('#gs-m3d-karte'), status = q('#gs-m3d-status'); st.canvas = q('#gs-m3d-canvas');
+  w.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b) return; if (b.getAttribute('data-gs-close')) gsDismissOverlay(w); else if (b.id === 'gs-m3d-ganz') st.start(); else if (b.getAttribute('data-teil')) st.waehle(b.getAttribute('data-teil')); });
+  gsRegisterOverlay(w, function () { try { if (st.dispose) st.dispose(); } catch (_) {} if (window._gsM3dState === st) window._gsM3dState = null; try { gsReleaseFocusTrap(w); } catch (_) {} });
+  window._gsM3dState = st;
+  try { gsTrapFocus(w); } catch (_) {}
+  var marke = function (teil) { Array.prototype.forEach.call(w.querySelectorAll('[data-teil]'), function (b) { var an = b.getAttribute('data-teil') === teil; b.setAttribute('aria-pressed', an ? 'true' : 'false'); b.style.background = an ? 'var(--fill-brand)' : 'var(--surface2)'; b.style.color = an ? '#fff' : 'var(--text)'; if (an) { try { b.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (_) {} } }); };
+  st.start = function () {
+    if (st.zurueck) st.zurueck(); marke('');
+    var ohneFarbe = _gsM3dFarbe(sp) == null;
+    karte.innerHTML = '<div style="font-size:var(--fs-md);font-weight:800;color:var(--text);margin-bottom:6px;">👆 ' + escHtml(_gsSatz('Tippe auf einen Teil')) + '</div><div style="font-size:var(--fs-sm);line-height:1.55;color:var(--text2);">' +
+      [_gsSatz('Drehen mit einem Finger, zoomen mit zweien.'), _gsSatz('Das Modell zeigt den Bauplan der Gattung, kein Abbild dieser Art.'), _gsSatz('Bestimme nie danach, und iss nichts deswegen.'), ohneFarbe ? _gsSatz('Die Farbe ist neutral: in der Artenliste steht keine.') : ''].filter(Boolean).map(escHtml).join(' ') + '</div>';
+    karte.scrollTop = 0;
+  };
+  st.waehle = function (teil, treffer) { karte.innerHTML = _gsM3dKarte(sp, bp, teil); karte.scrollTop = 0; marke(teil); st.teil = teil; if (st.hin) st.hin(teil, treffer); };
+  st.start();
+  var teile = null;
+  try { await _gsLoadThree(); if (window._gsM3dState !== st) return false; teile = _gsM3dStart(THREE, st, sp, bp); status.style.display = 'none'; }
+  catch (e) {
+    if (window._gsM3dState !== st) return false;
+    // Kein WebGL: die Teile stehen trotzdem fest — aus dem Bau ohne Bild.
+    try { teile = _gsM3dBauen(THREE, bp, sp, null).teile; } catch (_) {}
+    status.textContent = (typeof THREE === 'undefined') ? _gsSatz('Das 3D-Modell liess sich nicht laden. Bitte später nochmals öffnen.') : _gsSatz('Dieses Gerät kann das Modell nicht zeichnen. Die Teile stehen unten.');
+  }
+  q('#gs-m3d-teile').innerHTML = (teile || []).map(function (k) { var t = _gsM3dTeil(k, bp); return t ? '<button type="button" data-teil="' + escHtml(k) + '" aria-pressed="false" style="flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-weight:700;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;white-space:nowrap;">' + escHtml(t.n) + '</button>' : ''; }).join('');
+  return true;
+}
+window.gsArt3dOeffnen = gsArt3dOeffnen;
+
 function openDetail(id){
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
   // Strong input validation
@@ -42794,6 +43470,8 @@ function openDetail(id){
       // v29.26 Block A: Arten-Foto (Community-Beitrag bevorzugt, Wikipedia-Fallback).
       // v29.36: min-height reserviert Platz vor Async-Load → kein Layout-Sprung (Loader setzt display:none wenn kein Bild).
       '<div id="sp-img-'+escHtml(sp.id)+'" style="margin-bottom:10px;min-height:170px;border-radius:var(--r-md);background:var(--surface2);"></div>',
+      // 22.12.2026: das 3D-Modell — nur, wo die Gattung einen gesicherten Bauplan hat (GS_M3D_BAUPLAN), sonst kein Knopf
+      (_gsM3dBauplan(sp) ? '<button type="button" onclick="gsArt3dOeffnen(\''+_gsOcStr(id)+'\')" style="width:100%;min-height:48px;padding:11px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-weight:800;font-size:var(--fs-md);cursor:pointer;font-family:inherit;margin-bottom:10px;">🧊 '+escHtml(_gsSatz('3D-Modell ansehen — Teile antippen'))+'</button>' : ''),
       unvBox,
       korrBox,
       wH,
@@ -83521,6 +84199,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.121', date: '22.12.2026',
+      headline: 'Arten als 3D-Modell: drehen, einen Teil antippen, die Karte dazu lesen',
+      summary: 'Im Artendetail gibt es für 3\'795 Einträge der Artenliste ein drehbares 3D-Modell. Es zeigt den Bauplan der Gattung (54 Baupläne, vom Doldenblütler bis zum Röhrling), kein Abbild der einzelnen Art, und das steht dabei. Tippt man auf einen Teil, fährt die Kamera heran und eine Karte erklärt ihn: getrennt nach dem, was die Artenliste zu dieser Art sagt, und allgemeiner Botanik. Bei giftigen Arten steht die Giftstufe auf jeder Karte, ebenso die Verwechslungen aus der Liste. Zur Essbarkeit eines Teils sagt das Modell nichts. Wo die Gattung nicht sicher einem Bauplan zugeordnet ist, gibt es keinen Knopf.',
+      user_summary: 'Viele Arten lassen sich jetzt als 3D-Modell drehen und Teil für Teil erkunden.',
+      user_items: [
+        {emoji:'🧊', bold:'3D-Modell:', text:' öffne eine Art und tippe auf „3D-Modell ansehen“. Mit einem Finger drehst du, mit zweien zoomst du.'},
+        {emoji:'🍃', bold:'Teile antippen:', text:' Blatt, Blüte, Wurzel, Hut oder Lamellen — die Kamera fährt heran, und eine Karte erklärt, was es ist und worauf du achten kannst.'},
+        {emoji:'☠️', bold:'Warnungen bleiben sichtbar:', text:' bei giftigen Arten steht die Giftstufe auf jeder Karte, und die Verwechslungen aus der Artenliste stehen dabei.'},
+        {emoji:'ℹ️', bold:'Ehrlich gesagt:', text:' das Modell zeigt, wie die Gattung gebaut ist, nicht genau diese Art. Zum Bestimmen reicht es nicht. Rund 750 Einträge haben noch keines.'},
+      ]
+  },
+  {
     v: 'v33.119', date: '22.12.2026',
       headline: 'Der Anmeldebildschirm ist lesbar — und eine Notiz zu v33.104 wird berichtigt',
       summary: 'Nachlese zu Scheibe 5 (kia). Auf dem Anmeldebildschirm stand getippter Text im hellen Modus fast schwarz auf Dunkelgrün (gemessen 1,5 bis 1,9 zu 1): eine allgemeine Regel für Eingabefelder schlug das Weiss der fünf Felder. Jetzt setzt der Anmeldebildschirm seine Schriftfarbe selbst; Platzhalter, die Passwort-Stärke und „← Zurück“ sind ebenfalls lesbar. Der Kontrast-Prüfstand misst den Anmeldebildschirm jetzt ohne Sitzung, in elf Zuständen, zwei Breiten und beiden Modi — bis dahin hat ihn kein Prüfstand gesehen. Weisse Schrift auf hellem Orange ist an dreizehn Stellen dunkler unterlegt (Hinweis zur Zahlung, Ende der Testphase, drei Arten-Dossiers, zwei Abzeichen, das Ernteformular), der Kopf der Bestäuber-Ansicht trägt dunkle Schrift. Ernte: die Einheit „Tasse“ ist aus der Auswahl entfernt, denn die App rechnete sie still als Kilogramm. Gespeicherte Ernten schreibt diese Version nicht um: ein Eintrag, der beim Speichern schon mit dem Konto abgeglichen wurde, steht deshalb weiter als Kilogramm da und sollte von Hand berichtigt werden; nur ein Eintrag, der das Gerät nie verlassen hat, zeigt noch „Tasse“ und zählt dann nicht mehr als Kilogramm. Der Planer liest für die Fruchtfolge jetzt auch Ernten, die du von Hand eingetragen hast (er las drei Felder, die diese Ernten nicht tragen). Als Vorgänger gilt, was vor der frühesten Aussaat des Plans geerntet wurde; der Satz dazu sagt „geerntet“ und nicht „in deinem Beet“, denn das Ernte-Buch nennt kein Beet. Berichtigung: die Notiz zu v33.104 sagte, alles vom anderen Gerät komme wie bisher an. Das stimmt für Pflanzen, Gärten, Favoriten und Einstellungen. Eine Ernte, ein Scan oder ein Schädlings- oder Düngungs-Eintrag von dort braucht seit v33.104 länger; die Notiz dort ist korrigiert. Die Admin-Anmeldung liest eine Antwort des Servers ohne klares Ja oder Nein nicht mehr als Antwort. Nicht gemessen: ein echtes zweites Gerät, Safari und Firefox.',
@@ -83754,19 +84444,6 @@ window.GS_RELEASES = [
         {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
       ]
   },
-  {
-    v: 'v33.100', date: '08.12.2026',
-      headline: 'Eine gescannte Art wird mit dem gespeichert, was der Scan belegt — kein KI-Steckbrief mehr',
-      summary: 'Hauptfunktionen S1. Eine Art, die der Scanner neu in deine Artenliste aufnahm, bekam bisher einen Steckbrief, den eine KI aus ihrem Wissen schrieb (Beschreibung, Standort, Verwendung, Heilpflanze …). Er stand danach wie eine Angabe der Liste da, auch in der Suche und in der Sammlung „Heilpflanzen“. Jetzt wird nur gespeichert, was der Scan belegt: Name, Binomen, Familie, Giftstufe und Warnung der Antwort, Sicherheit. Der Eintrag entsteht auch ohne erreichbare KI. Das Detail zeigt „📒 Belege“: den Scan, die Gattung in unserer Artenliste (gerechnet: wie viele Arten und, wenn die Liste dort giftige führt, wie viele und die höchste Stufe) und den Kurztext der englischen Wikipedia, wenn der Artikel genau dieses Binomen ist, mit Nachweis und Link. Die Giftigkeit bleibt „nicht geprüft“. Ältere KI-Angaben stehen zugeklappt darunter, gelöscht wird nichts. Eine Warnung der KI bleibt sichtbar und wird nie zur Entwarnung. Neu: „Aus meiner Artenliste entfernen“, mit Rückfrage.',
-      user_summary: 'Gescannte Arten werden nur mit dem gespeichert, was der Scan belegt. Dazu kommen die Gattung in unserer Artenliste und, wenn es ihn gibt, der Kurztext von Wikipedia.',
-      user_items: [
-        {emoji:'📒', bold:'Belege statt Steckbrief:', text:' Eine neu gescannte Art bekommt keinen Text mehr, den eine KI aus ihrem Wissen schreibt. Gespeichert wird, was der Scan zeigt: Name, lateinischer Name, Familie und wie sicher der Scan war.'},
-        {emoji:'🔢', bold:'Die Gattung, nachgezählt:', text:' Im Steckbrief steht, wie viele Arten derselben Gattung unsere Artenliste kennt und, wenn sie dort giftige führt, die höchste Giftstufe. Über deine Art selbst sagt das nichts Sicheres, und genau das steht daneben.'},
-        {emoji:'📖', bold:'Wikipedia mit Quelle:', text:' Gibt es auf der englischen Wikipedia einen Artikel genau zu diesem lateinischen Namen, steht sein Kurztext da, auf Englisch, mit Quelle, Lizenz und Link. Geladen wird er erst, wenn du die Art öffnest.'},
-        {emoji:'⚠️', bold:'Warnungen bleiben:', text:' Eine Warnung der KI steht weiter sichtbar da, mit dem Vermerk „nicht geprüft“. Ältere KI-Angaben sind zugeklappt, gelöscht wurde nichts.'},
-        {emoji:'🗑️', bold:'Entfernen:', text:' Eine eigene Art lässt sich jetzt aus deiner Artenliste entfernen, mit Rückfrage. Dein Scan-Verlauf bleibt.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83977,7 +84654,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.119';
+var GS_VERSION = 'v33.121';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
