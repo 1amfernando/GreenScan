@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.112.20261218">
+<meta name="app-version" content="33.113.20261221">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -797,6 +797,8 @@ input[type=range].gs-regler::-moz-range-thumb {
   pointer-events: none;
 }
 .sr-topbar > * { pointer-events: auto; }
+/* v33.113: der Tipp ist kein Bedienelement — Berührungen gehen durch ihn hindurch aufs Bild */
+.sr-topbar > .scan-tip { pointer-events: none; }
 .sr-topbtn {
   background: rgba(0,0,0,.48);
   backdrop-filter: blur(var(--blur-lg));
@@ -825,13 +827,10 @@ input[type=range].gs-regler::-moz-range-thumb {
 .sc.br { bottom:0; right:0; border-bottom-width:3px; border-right-width:3px; border-bottom-right-radius:8px; }
 /* v23.55: alte .sl-line & @keyframes scanLine entfernt — ersetzt durch scanLinePremium weiter unten */
 
-/* Zoom-Pille */
+/* Zoom-Pille — v33.113: in der Spalte unten (.scan-unten), rechts */
 .scan-zoom {
-  position: absolute;
-  top: auto;
-  bottom: 130px;
-  right: 14px;
-  z-index: 35;
+  position: relative;
+  align-self: flex-end;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -863,11 +862,8 @@ input[type=range].gs-regler::-moz-range-thumb {
 /* v32.29: Objektiv-Wahl. Waagerecht unter der Zoom-Pille, damit sie mit dem
    Daumen erreichbar ist und die Pille nicht in die Länge zieht. */
 .scan-linsen {
-  position: absolute;
-  bottom: 92px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 35;
+  position: relative;
+  align-self: center;
   display: flex;
   gap: 6px;
   background: rgba(0, 0, 0, 0.5);
@@ -876,7 +872,8 @@ input[type=range].gs-regler::-moz-range-thumb {
   border-radius: var(--r-pill);
   padding: 5px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  max-width: calc(100% - 28px);
+  max-width: 100%;
+  box-sizing: border-box;
   overflow-x: auto;
 }
 .scan-linse {
@@ -911,12 +908,18 @@ input[type=range].gs-regler::-moz-range-thumb {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tipp-Hinweis */
+/* Tipp-Hinweis — v33.113: unter der oberen Leiste, nicht mehr unter der
+   Bedienleiste (dort war er seit v23.69 verdeckt). `top:100%` misst die
+   Leiste, wie hoch sie auch ist; `max-content` hält ihn in einer Zeile, solange
+   sie reicht. */
 .scan-tip {
   position: absolute;
-  bottom: 14px;
+  top: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(var(--blur-lg));
   -webkit-backdrop-filter: blur(var(--blur-lg));
@@ -940,43 +943,56 @@ input[type=range].gs-regler::-moz-range-thumb {
 }
 
 /* Status-Bar */
-/* v23.69: Status-Bar schwebt knapp über den Controls — part des Floating-Overlays */
+/* v23.69: Status-Bar schwebt knapp über den Controls — part des Floating-Overlays
+   v33.113 (Scheibe B): Die PILLE sitzt jetzt am Kasten selbst. Bis hierher trug
+   sie nur `.scan-status-inner` — und acht Stellen schreiben direkt in
+   `textContent` (`'Keine Verbindung'`, „Neuer Versuch in 3 s“,
+   „Bild geladen – analysiere…“ …). Die standen ohne Fläche auf dem Kamerabild,
+   im Hellmodus in #111 auf Schwarz: gemessen ≈1,1:1, also unlesbar — genau die
+   Fehler- und Wartesätze. Jetzt sieht jeder Inhalt gleich aus. */
 .scan-status {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(94px + env(safe-area-inset-bottom, 0px));
-  z-index: 49;
-  padding: 0;
+  position: relative;
+  align-self: center;
+  margin: 0 14px 8px;
   pointer-events: none;
-}
-.scan-status-inner {
-  margin: 0 auto;
-  max-width: 340px;
+  width: max-content;
+  max-width: min(340px, calc(100% - 28px));
+  box-sizing: border-box;
   padding: 9px 16px;
   font-size: var(--fs-sm);
   color: #fff;
   text-align: center;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
   font-weight: 600;
+  letter-spacing: .1px;
   background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(var(--blur-lg));
   -webkit-backdrop-filter: blur(var(--blur-lg));
   border-radius: var(--r-xl);
-  letter-spacing: .1px;
 }
-/* Wrapper um .scan-status-inner damit Inline-flex sauber zentriert wird */
+/* Der innere Block bleibt (gsScanStatusShow schreibt ihn), trägt aber keine
+   eigene Fläche mehr — sonst stünde eine Pille in der Pille. */
+.scan-status-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
 .scan-status {
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 7px;
   opacity: 1;
   transition: opacity var(--dur-slow) ease;
 }
 .scan-status.fade-out { opacity: 0; pointer-events: none; }
 .scan-status.hidden { display: none !important; }
+/* Leer heisst unsichtbar — auch nur aus Leerraum (`leer` setzt ein Beobachter,
+   gleich wer schreibt). `visibility` statt `display`: der Platz bleibt, nichts springt. */
+.scan-status:empty, .scan-status.leer { visibility: hidden; }
+/* v33.113: #scan-result hält den Fokus nur als Rückfall (Warten, Offline) — ein
+   Ring um den ganzen Bildschirm sagte nichts. Der Artname behält seinen Ring. */
+#scan-result:focus { outline: none; }
 
 /* Control-Bar */
 /* v23.69: Controls als Floating-Overlay über Video (iOS-Camera-Style)
@@ -985,19 +1001,90 @@ input[type=range].gs-regler::-moz-range-thumb {
    (Android, Desktop, ältere iPhones) — Shutter rutscht nicht mehr nach unten.
    Mindestens 28px Abstand zum unteren Rand, mehr falls Home-Indicator vorhanden. */
 .scan-ctrls {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 14px 14px max(28px, calc(env(safe-area-inset-bottom, 0px) + 14px));
   background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.45) 70%, transparent 100%);
-  z-index: 50;
   pointer-events: auto;
 }
+/* v33.113 (Scheibe B): die EINE Spalte unten. Ihre Teile stehen im Fluss
+   übereinander; nur die Spalte selbst hängt am Rand. Wo sie nichts zeigt,
+   gehen Berührungen hindurch aufs Bild (Fokus per Antippen). */
+.scan-unten {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.scan-unten > * { pointer-events: auto; }
+.scan-unten > .scan-status, .scan-unten > .scan-unten-oben { pointer-events: none; }
+.scan-unten-oben > * { pointer-events: auto; }
+.scan-unten-oben {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px 8px;
+}
+#gs-multishot-bar { padding: 10px 14px; min-height: 84px; }
+/* Querformat auf dem Telefon: die Höhe reicht nicht für alles übereinander.
+   Objektive, Statuszeile und Zoom teilen sich EINE Zeile (ein Raster mit drei
+   Spalten; die äusseren sind mindestens so breit wie ihr Inhalt — `max-content`,
+   nicht `auto`: die Objektivleiste scrollt, und ein Rollkasten zählt mit `auto`
+   als 0 px breit —, die Statuszeile höchstens 480 px, sie gibt nach und bricht um),
+   der Zoom liegt dann quer („− 1.0× +“). Darunter die
+   gesammelten Fotos (mittig, höchstens 640 px), dann die Leiste. Abstände 6 statt
+   8 px, Innenabstände knapper — der Auslöser und der Rand unten (Gesten,
+   Safe-Area) bleiben, wie sie sind. Gemessen: 915×412, 844×390 und 780×360 in
+   allen Zuständen, nichts liegt über etwas anderem. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .scan-unten {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, 480px) minmax(max-content, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 4px;
+    padding: 0 14px;
+  }
+  .scan-unten-oben { display: contents; }
+  .scan-unten-oben > #gs-linsen { grid-area: 1 / 1; justify-self: end; }
+  .scan-unten > .scan-status { grid-area: 1 / 2; justify-self: center; margin: 0; max-width: 100%; }
+  .scan-unten-oben > .scan-zoom { grid-area: 1 / 3; justify-self: start; align-self: center; flex-direction: row-reverse; }
+  #gs-multishot-bar { grid-area: 2 / 1 / 3 / 4; justify-self: center; width: min(640px, 100%); box-sizing: border-box; padding: 4px 14px; min-height: 0; }
+  .scan-ctrls { grid-area: 3 / 1 / 4 / 4; margin: 0 -14px; padding-top: 4px; }
+  /* Der Tipp rückt nach links unter den ersten Knopf — mittig läge er, sobald
+     die Spalte hoch ist, unter der Zeile mit Statuszeile und Zoom. */
+  .sr-topbar > .scan-tip { left: 0; transform: none; animation-name: tipFadeLinks; }
+  /* Mit gesammelten Fotos hat die Spalte drei Zeilen. Bei 360 px Höhe passt sie
+     nur unter die obere Leiste, wenn die Abstände enger sind (oben: 4 statt 6 und
+     8 px) und der Tipp Platz macht. Er ist ein Starthinweis und blendet sich nach
+     fünf Sekunden ohnehin aus. Gemessen bei 780 × 360 mit langem Statustext:
+     vorher lag die Statuszeile 7 px über dem 💡-Knopf und über dem Tipp. Ohne
+     `:has()` (vor Chrome 105 / Safari 15.4) bleibt der Tipp stehen. */
+  #cam-section:has(#gs-multishot-bar [data-msi]) .sr-topbar > .scan-tip { visibility: hidden; }
+}
+@keyframes tipFadeLinks {
+  0% { opacity: 0; transform: translateY(6px); }
+  15% { opacity: 1; transform: none; }
+  80% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+/* v33.113: Die Höhe des Kamerabereichs kommt aus dieser Regel, nicht aus
+   einem Inline-Wert. Bis hierher stand `display:flex` nur im style-Attribut —
+   `gsResetScanner` und `showScanResult` setzen `style.display = ''`, und
+   `tryStartCamera` (über initScanner) setzte bei laufendem Strom `'block'`. Danach war der Abschnitt
+   ein Block, der Bildrahmen nahm die Höhe des Videoformats an (859 → 309 px
+   bei 412×915), darunter blieb ~500 px Schwarz, Zoom und Tipp sprangen nach
+   oben — die tote Fläche aus v32.32, auf einem anderen Weg. `''` heisst jetzt
+   flex; `'none'` blendet weiter aus. */
+#cam-section { display: flex; }
 .scan-sidebtn {
   width: 60px;
   min-height: 52px;
@@ -3469,7 +3556,7 @@ window._gsArtenFehlstart = function () {
 <div class="screen" id="screen-scanner" style="overflow:hidden;background:#0a0a0a;">
 
   <!-- KAMERA-SECTION (fullscreen) -->
-  <div id="cam-section" style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative;">
+  <div id="cam-section" style="flex:1;flex-direction:column;min-height:0;position:relative;">
 
     <!-- Video-Wrap -->
     <div class="scan-wrap">
@@ -3504,6 +3591,17 @@ window._gsArtenFehlstart = function () {
         <button id="sr-apikey-chip" class="sr-topbtn" onclick="openApiKey()" aria-label="API-Key setzen" style="display:none;padding:8px 12px;background:linear-gradient(135deg,#d32f2f,#b71c1c);color:#fff;box-shadow:var(--elev-1);border-color:rgba(255,255,255,.25);">
           <span class="sr-ico">🔑</span><span style="font-weight:800;">Key setzen</span>
         </button>
+        <!-- Tipp-Hinweis (fade-in/out) · v23.67: kein "Scan"-Jargon.
+             v33.113 (Scheibe B): Er stand seit v23.69 mit `bottom:14px` an der
+             Unterkante — genau dort, wo seither die Bedienleiste über dem Bild
+             liegt. Gemessen: 0 von 21 Textpunkten sichtbar, bei 412 und 320 px.
+             Jetzt hängt er an der oberen Leiste (`top:100%` + Abstand): wie hoch
+             sie ist, sagt das Layout, keine Zahl. Er ist kein Knopf — er fängt
+             keine Berührung ab. -->
+        <div id="scan-tip" class="scan-tip">
+          <span>💡</span>
+          <span data-i18n="sr_tip_center" data-i18n-fallback="Art ruhig im Zentrum halten">Art ruhig im Zentrum halten</span>
+        </div>
       </div>
 
       <!-- Overlay: Ecken + Scan-Linie + v23.70 Drittel-Raster -->
@@ -3529,6 +3627,20 @@ window._gsArtenFehlstart = function () {
         <span id="scan-torch-ico">🔦</span>
       </button>
 
+    </div>
+
+    <!-- v33.113 (Scheibe B): EINE Spalte unten, im Fluss — Zoom und Objektive,
+         Statuszeile, gesammelte Fotos, Bedienleiste. Bis hierher hatte jede
+         Ebene ihren eigenen festen Abstand vom Rand (Zoom 130, Objektive 92,
+         Status 94, Mehrfach-Leiste 106 px) über einer Leiste, die ~120 px hoch
+         ist — sie lagen übereinander: auf dem iPhone die Objektive ganz unter
+         Statuszeile und Leiste (0 von 9 Punkten frei), mit zwei gesammelten
+         Fotos der Zoom ganz, der Auslöser 12 px in der Statuszeile. In einer
+         Spalte kann nichts über dem Nachbarn liegen, und wie hoch die Leiste
+         ist (Safe-Area, Schrift), sagt das Layout. Die Statuszeile behält beim
+         Ausblenden ihren Platz (opacity/visibility) — nichts springt. -->
+    <div class="scan-unten">
+      <div class="scan-unten-oben">
       <!-- Zoom-Controls (schwebende Pille rechts) -->
       <div class="scan-zoom">
         <button onclick="gsZoomIn()" class="scan-zoom-btn" aria-label="Reinzoomen">+</button>
@@ -3540,13 +3652,7 @@ window._gsArtenFehlstart = function () {
            die Namen kommen aus der Geräte-Beschriftung, nicht aus einer
            Annahme. Was sich nicht erkennen lässt, heisst „Linse 2". -->
       <div id="gs-linsen" class="scan-linsen" style="display:none;" role="group" aria-label="Objektiv wählen"></div>
-
-      <!-- Tipp-Hinweis (fade-in/out) · v23.67: kein "Scan"-Jargon -->
-      <div id="scan-tip" class="scan-tip">
-        <span>💡</span>
-        <span data-i18n="sr_tip_center" data-i18n-fallback="Art ruhig im Zentrum halten">Art ruhig im Zentrum halten</span>
       </div>
-    </div>
 
     <!-- Status-Bar · v23.68: klarer Call-to-Action, verhindert Verwechslung mit Auto-Scan -->
     <div class="scan-status" id="scan-status">
@@ -3556,8 +3662,8 @@ window._gsArtenFehlstart = function () {
       </div>
     </div>
 
-    <!-- Multi-Shot-Leiste · v23.84: position fixed über Control-Bar, klar sichtbar -->
-    <div id="gs-multishot-bar" style="display:none;position:absolute;left:0;right:0;bottom:106px;align-items:center;gap:10px;padding:10px 14px;background:rgba(0,0,0,.78);backdrop-filter:blur(var(--blur-lg));-webkit-backdrop-filter:blur(var(--blur-lg));min-height:84px;z-index:38;flex-wrap:wrap;justify-content:flex-start;border-top:1px solid rgba(255,255,255,.1);"></div>
+    <!-- Multi-Shot-Leiste · v23.84 · v33.113: in der Spalte direkt über der Bedienleiste (vorher 14 px darunter) -->
+    <div id="gs-multishot-bar" style="display:none;align-items:center;gap:10px;background:rgba(0,0,0,.78);backdrop-filter:blur(var(--blur-lg));-webkit-backdrop-filter:blur(var(--blur-lg));flex-wrap:wrap;justify-content:flex-start;border-top:1px solid rgba(255,255,255,.1);"></div>
 
     <!-- Control-Bar
          v23.74 hatte den Galerie-Knopf hier entfernt: „Doppel-Button — Top-Bar
@@ -3594,6 +3700,7 @@ window._gsArtenFehlstart = function () {
       </button>
 
     </div>
+    </div><!-- /.scan-unten -->
   </div>
 
   <!-- UPLOAD-FALLBACK (Kamera nicht verfügbar) — v23.67: warmer Ton -->
@@ -3618,8 +3725,11 @@ window._gsArtenFehlstart = function () {
   <!-- File-Input (unsichtbar) — v25.1: capture="environment" entfernt, sonst forciert iOS/Android nur Kamera statt Datei-Picker -->
   <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleUpload(event)">
   
-  <!-- Ergebnis-Overlay -->
-  <div id="scan-result" style="display:none;position:absolute;inset:0;z-index:100;background:var(--card);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:80px;"></div>
+  <!-- Ergebnis-Overlay · v33.113: unten nur noch der Safe-Area-Rand statt 80 px — die
+       80 px waren für die Tab-Leiste, und die ist auf dem Scanner ausgeblendet
+       (gemessen: 104 px leer unter „Nächste Aufnahme“). `tabindex="-1"`: wohin
+       der Fokus geht, wenn die Karte keinen Artnamen trägt (Warten, Offline, Kontingent). -->
+  <div id="scan-result" tabindex="-1" style="display:none;position:absolute;inset:0;z-index:100;background:var(--card);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:max(16px, env(safe-area-inset-bottom, 0px));"></div>
   
 </div>
 
@@ -5886,7 +5996,12 @@ window._gsArtenFehlstart = function () {
    Der Streifen ist Zierde. Er behauptet nichts: er sagt „es laeuft", und
    das stimmt. Die Texte daneben bleiben die gemessenen (v31.79). */
 .gs-scanview{display:flex;flex-direction:column;align-items:center;}
-.gs-scanfoto{position:relative;width:min(72vw,260px);aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;margin-bottom:14px;background:var(--surface2);box-shadow:var(--elev-2);}
+/* v33.113: auf kurzen Bildschirmen wird das Foto kleiner (höchstens 32 % der kleinen
+   Bildschirmhöhe). Sonst ist die Wartefläche höher als die Karte, der Abbrechen-Knopf
+   klebt unten (sticky) und deckt die letzten Schritte ab: auf v33.112 bei 320 × 640 auch
+   den Sekundenzähler der KI (gemessen). Ohne `svh` (vor Chrome 108 / Safari 15.4) gilt
+   die erste Zeile. */
+.gs-scanfoto{position:relative;width:min(72vw,260px);width:min(72vw,260px,32svh);aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;margin-bottom:14px;background:var(--surface2);box-shadow:var(--elev-2);}
 .gs-scanfoto img{width:100%;height:100%;object-fit:cover;display:block;}
 /* v32.08: der CSS-Streifen ist raus. Er lag ueber der Pflanze, ohne sie zu
    kennen. Jetzt zeichnet eine Leinwand die aus dem Foto GERECHNETEN Kanten —
@@ -21308,6 +21423,22 @@ function gsScanStatusShow(html, autoHideMs) {
     }, autoHideMs);
   }
 }
+// v33.113 (Scheibe B): Die Statuszeile ist jetzt selbst die Pille. Leer wäre
+// sie ein dunkler Fleck über dem Kamerabild. `:empty` (CSS) fängt das Leeren,
+// aber keinen Text aus Leerraum — dafür dieser eine Beobachter, gleich welcher
+// der acht Schreiber zuletzt geschrieben hat. Er setzt nur die Klasse `leer`.
+(function _gsScanStatusLeerBeobachten() {
+  function los() {
+    var el = document.getElementById('scan-status');
+    if (!el || el._gsLeerBeob || typeof MutationObserver === 'undefined') return;
+    el._gsLeerBeob = true;
+    var pruefen = function () { el.classList.toggle('leer', !String(el.textContent || '').trim()); };
+    new MutationObserver(pruefen).observe(el, { childList: true, characterData: true, subtree: true });
+    pruefen();
+  }
+  if (document.getElementById('scan-status')) los();
+  else document.addEventListener('DOMContentLoaded', los);
+})();
 function gsScanStatusHide() {
   if (window._gsScanStatusFadeTimer) { clearTimeout(window._gsScanStatusFadeTimer); window._gsScanStatusFadeTimer = null; }
   var el = document.getElementById('scan-status');
@@ -35078,7 +35209,7 @@ async function tryStartCamera(){
     if (typeof stream !== 'undefined' && stream && stream.getTracks && stream.getTracks().some(function(tr){return tr.readyState==='live';})) {
       var _vExist = document.getElementById('video');
       if (_vExist && _vExist.srcObject === stream) {
-        document.getElementById('cam-section').style.display = 'block';
+        document.getElementById('cam-section').style.display = '';   // v33.113: die Regel #cam-section sagt flex — 'block' liess den Bildrahmen schrumpfen
         document.getElementById('upload-section').style.display = 'none';
         _gsSrLoadingHide();
         var stEx = document.getElementById('scan-status');
@@ -35862,12 +35993,14 @@ function gsRenderMultiShotBar() {
   bar.style.display = 'flex';
   // v23.82: Bilder sichtbar mit echtem Tap-Preview und stabilem X-Verwerfen
   bar.innerHTML =
+    // v33.113: das ✕ sitzt IM Vorschaubild (top/right 2px, 24 × 24). Vorher hing es mit −7 px über den Rand,
+    // und `overflow:hidden` am Bild schnitt es auf 15 × 15 px zu — unter der Mindestgrösse für Antippen.
     shots.map(function(s,i){
       var lbl = s.label ? '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.85);color:#fff;font-size:var(--fs-xs);text-align:center;padding:2px 0;font-weight:700;letter-spacing:.2px;">' + s.label.slice(0,12) + '</div>' : '';
       return '<div style="position:relative;width:64px;height:64px;border-radius:var(--r-sm);overflow:hidden;border:2px solid #fff;box-shadow:var(--elev-1);background:#000;cursor:pointer;flex-shrink:0;" data-msi="'+i+'" onclick="gsPreviewMultiShot('+i+')">' +
         '<img src="data:'+(s.mt||'image/jpeg')+';base64,'+s.b64+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">' +
         lbl +
-        '<button type="button" onclick="event.stopPropagation();gsDiscardMultiShot('+i+');" aria-label="Verwerfen" style="position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:#c62828;color:#fff;font-size:var(--fs-md);font-weight:800;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;z-index:5;">✕</button>' +
+        '<button type="button" onclick="event.stopPropagation();gsDiscardMultiShot('+i+');" aria-label="Verwerfen" style="position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#c62828;color:#fff;font-size:var(--fs-md);font-weight:800;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;z-index:5;">✕</button>' +
         '</div>';
     }).join('') +
     '<button onclick="gsAnalyzeMultiShot()" style="flex:1;padding:10px 14px;background:linear-gradient(135deg,#1a5c1a,#1f6b2f);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">✨ Auswerten ('+shots.length+')</button>';
@@ -38267,6 +38400,51 @@ function gsScanZumMenue() {
 }
 window.gsScanZumMenue = gsScanZumMenue;
 
+// v33.113 (Scheibe B, Schritt 3): Solange die Ergebniskarte steht, ist alles
+// dahinter `inert` — Kamera und Upload. Gemessen auf v33.112: nach dem Ergebnis
+// stand der Fokus auf dem verdeckten Auslöser, und 19 von 70 Tab-Schritten
+// landeten auf neun Knöpfen HINTER der Karte. Vier Stellen zeigen die Karte,
+// fünf blenden sie aus (dazu Abbrechen, „Nächste Aufnahme“, Hauptmenü und
+// Abmelden über diese fünf) — sie alle ändern ihr style-Attribut, und genau
+// dort hört EIN Beobachter zu. Er rechnet jedes Mal aus dem JETZIGEN Zustand,
+// er schaltet nicht um: ein schnelles Auf und Zu lässt keinen falschen Rest.
+// Der Fokus: geht die Karte auf (oder bekommt sie einen Artnamen) und steht
+// der Fokus auf nichts oder dahinter, geht er auf den Artnamen bzw. die Karte;
+// geht sie zu und hatte sie den Fokus, zurück zum Auslöser. Wer anderswo
+// tippt (Lina, ein Fenster), dem wird nichts weggenommen. Ältere WebViews ohne
+// `inert` (vor Chrome 102 / Safari 15.5) ignorieren das Attribut — dort bleibt
+// die Tastatur, wie sie war; der Fokus wird trotzdem geführt.
+(function _gsScanKarteBeobachten() {
+  function los() {
+    var karte = document.getElementById('scan-result');
+    if (!karte || karte._gsBeob || typeof MutationObserver === 'undefined') return;
+    karte._gsBeob = true;
+    var warOffen = false;
+    function stand() {
+      var offen = getComputedStyle(karte).display !== 'none';
+      var cam = document.getElementById('cam-section'), upl = document.getElementById('upload-section');
+      [cam, upl].forEach(function (el) { if (el) el.toggleAttribute('inert', offen); });
+      var a = document.activeElement;
+      var nichts = !a || a === document.body || a === document.documentElement;
+      var hinten = !!a && ((cam && cam.contains(a)) || (upl && upl.contains(a)));
+      try {
+        if (offen) {
+          var ziel = karte.querySelector('[role="heading"]') || karte;
+          if ((nichts || hinten || a === karte) && ziel !== a) ziel.focus({ preventScroll: true });
+        } else if (warOffen && (nichts || a === karte || karte.contains(a))) {
+          var aus = document.getElementById('shutter-btn');
+          if (aus && aus.getClientRects().length) aus.focus({ preventScroll: true });
+        }
+      } catch (_) {}
+      warOffen = offen;
+    }
+    new MutationObserver(stand).observe(karte, { attributes: true, attributeFilter: ['style'], childList: true });
+    stand();
+  }
+  if (document.getElementById('scan-result')) los();
+  else document.addEventListener('DOMContentLoaded', los);
+})();
+
 function gsResetScanner() {
   try { _gsScanWarteStopp(); } catch(_){}
   // Scan-Ergebnis ausblenden
@@ -39741,7 +39919,7 @@ function showScanResult(r, opts){
   var hero = zurueckLeiste + '<div class="' + heroCls + '">' +
     heroPhoto +
     '<div class="sr2-hero-cat">' + catEmoji + ' ' + esc(catLabel) + premiumChip + '</div>' +
-    '<div class="sr2-hero-name">' + esc(r.name || 'Unbekannt') + '</div>' +
+    '<div class="sr2-hero-name" role="heading" aria-level="2" tabindex="-1">' + esc(r.name || 'Unbekannt') + '</div>' +
     (r.latin ? '<div class="sr2-hero-lat">' + esc(r.latin) + (r.family ? ' · ' + esc(r.family) : '') + '</div>' : '') +
     '<div class="sr2-conf-card">' +
       ringSvg +
@@ -83244,6 +83422,19 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.113', date: '21.12.2026',
+      headline: 'Scanner aufgeräumt — nichts liegt mehr übereinander, das Bild bleibt gross, die Ergebniskarte hält den Fokus',
+      summary: 'Scheibe B. Der Tipp steht unter der oberen Leiste, die Statuszeile ist für jeden Text eine dunkle Pille (leer oder nur aus Leerraum ist sie unsichtbar). Zoom, Objektive, Statuszeile, gesammelte Fotos und die Bedienleiste stehen unten in einer Spalte übereinander; quer teilen sich Objektive, Statuszeile und Zoom eine Zeile. Vorher lagen auf dem iPhone alle drei Objektiv-Knöpfe unter Statuszeile und Leiste. Nach einem Ergebnis mit ✕ schrumpfte das Kamerabild von 859 auf 309 px, jetzt bleibt es gleich hoch. Das ✕ an einem gesammelten Foto ist 24 × 24 statt 15 × 15 px. Auf kurzen Bildschirmen wird das Foto der Wartefläche kleiner, damit Abbrechen den Sekundenzähler nicht verdeckt. Solange die Ergebniskarte steht, ist alles dahinter für Tastatur und Vorleser gesperrt, und der Fokus steht auf dem Artnamen; geht sie zu, kehrt er zum Auslöser zurück.',
+      user_summary: 'Der Scanner ist aufgeräumt: Knöpfe und Hinweise liegen nicht mehr übereinander, und das Kamerabild bleibt nach einem Ergebnis so gross wie vorher.',
+      user_items: [
+        {emoji:'📷', bold:'Nichts liegt mehr übereinander:', text:' Zoom, Objektive, Hinweise, gesammelte Fotos und die Knöpfe unten stehen sauber untereinander, auch quer und auf kleinen Bildschirmen.'},
+        {emoji:'🖼️', bold:'Das Bild bleibt gross:', text:' nach einem Ergebnis schrumpfte das Kamerabild bisher auf ein Drittel, darunter blieb es schwarz. Jetzt bleibt es so gross wie vorher.'},
+        {emoji:'💬', bold:'Hinweise gut lesbar:', text:' jeder Hinweis über dem Kamerabild steht auf einer dunklen Fläche, im hellen wie im dunklen Modus.'},
+        {emoji:'🗑️', bold:'Gesammelte Fotos verwerfen:', text:' das ✕ an einem Foto ist grösser und leichter zu treffen.'},
+        {emoji:'⌨️', bold:'Mit Tastatur und Vorleser:', text:' nach einem Scan steht der Fokus auf dem Namen der Art, und die Tastatur springt nicht mehr auf verdeckte Knöpfe hinter der Ergebniskarte.'},
+      ]
+  },
+  {
     v: 'v33.112', date: '18.12.2026',
       headline: 'Lina kann den Scanner vorschlagen — ein Knopf unter ihrer Antwort öffnet ihn',
       summary: 'A3. Lina sieht keine Fotos. Fragt jemand, was eine Pflanze oder ein Pilz ist, kann sie jetzt den Scanner vorschlagen: unter ihrer Antwort steht „📷 Mit dem Scanner bestimmen“. Erst der Tipp schliesst Lina und öffnet den Scanner, und erst dort startet die Kamera. Nichts geht dabei an die KI, und Lina bekommt kein Foto. Den Knopf gibt es nur, wenn Lina ihn vorschlägt — nie, weil eine Frage oder eine Antwort das Wort „Scanner“ enthält, und nie aus dem Text eines Scans. Zurück geht es wie bisher über „🌿 Lina fragen“ unter dem Ergebnis: Lina öffnet das letzte Gespräch mit dem Scan als Bezug und sendet nichts von selbst. Ein Knopf unter einer älteren Antwort öffnet nichts mehr, wenn inzwischen ein anderes Konto angemeldet ist oder niemand. Dazu: ein Name in einer anderen Schrift, etwa „Зверобой“ oder „蒲公英“, gilt wieder als Name und nicht als „nicht bestimmt“.',
@@ -83472,17 +83663,6 @@ window.GS_RELEASES = [
         {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
       ]
   },
-  {
-    v: 'v33.93', date: '02.12.2026',
-      headline: 'Schwiegermutterzunge: die Suche findet jetzt alle vier Einträge — mit der vorsichtigen Giftstufe',
-      summary: 'Arten-Daten 1. Wer „Schwiegermutterzunge“ sucht, bekam bisher drei der vier Einträge dieser Pflanze, weil einer unter dem neuen lateinischen Namen Dracaena trifasciata steht. Jetzt kennt ein Synonym mehrere lateinische Namen. Zwei der vier Einträge standen auf Giftstufe 1, die anderen auf 2; die Art ist für Katzen und Hunde giftig, alle vier zeigen jetzt Stufe 2. Keine Pflanze ist entfernt, jede gemerkte Pflanze bleibt, wo sie ist.',
-      user_summary: 'Die Suche „Schwiegermutterzunge“ findet alle vier Einträge, und alle warnen gleich vor Haustieren.',
-      user_items: [
-        {emoji:'🔎', bold:'Schwiegermutterzunge:', text:' die Suche findet jetzt alle vier Einträge der Pflanze, auch den unter dem neuen lateinischen Namen Dracaena trifasciata.'},
-        {emoji:'🐈', bold:'Giftig für Katzen und Hunde:', text:' die Sansevieria (Bogenhanf) steht in allen vier Einträgen auf Stufe 2 — vorher zeigten zwei sie als leicht giftig.'},
-        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83693,7 +83873,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.112';
+var GS_VERSION = 'v33.113';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

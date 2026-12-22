@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.93', date: '02.12.2026',
+      headline: 'Schwiegermutterzunge: die Suche findet jetzt alle vier Einträge — mit der vorsichtigen Giftstufe',
+      summary: 'Arten-Daten 1. Wer „Schwiegermutterzunge“ sucht, bekam bisher drei der vier Einträge dieser Pflanze, weil einer unter dem neuen lateinischen Namen Dracaena trifasciata steht. Jetzt kennt ein Synonym mehrere lateinische Namen. Zwei der vier Einträge standen auf Giftstufe 1, die anderen auf 2; die Art ist für Katzen und Hunde giftig, alle vier zeigen jetzt Stufe 2. Keine Pflanze ist entfernt, jede gemerkte Pflanze bleibt, wo sie ist.',
+      user_summary: 'Die Suche „Schwiegermutterzunge“ findet alle vier Einträge, und alle warnen gleich vor Haustieren.',
+      user_items: [
+        {emoji:'🔎', bold:'Schwiegermutterzunge:', text:' die Suche findet jetzt alle vier Einträge der Pflanze, auch den unter dem neuen lateinischen Namen Dracaena trifasciata.'},
+        {emoji:'🐈', bold:'Giftig für Katzen und Hunde:', text:' die Sansevieria (Bogenhanf) steht in allen vier Einträgen auf Stufe 2 — vorher zeigten zwei sie als leicht giftig.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
     v: 'v33.92', date: '01.12.2026',
       headline: 'Lina warnt auch bei „Ja, das geht.“ — und wenn sie auf Italienisch, Spanisch, Englisch oder Französisch zusagt',
       summary: 'Lina 20. Fragst du, ob du eine giftige Pflanze essen kannst, und Lina antwortet nur „Ja, das geht.“, „Iss sie ruhig.“ oder „Die sind ein Genuss.“, prüft die App das jetzt auch gegen die Artenliste. Dasselbe gilt, wenn Lina auf Italienisch, Spanisch, Englisch oder Französisch zusagt. Steht dort eine giftige Art, kommt die Warnung über die Antwort. Umgekehrt löst eine Antwort, die auf Spanisch oder Englisch nur ablehnt („No es comestible, no la comas.“, „No, you can’t eat it.“), keine Warnung mehr aus. Steht eine Einschränkung dabei („pero sí cocida“, „but boiled they’re safe“), bleibt die Warnung. Dazu bei Terminen und Erinnerungen: nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender, und gibt es eine Pflanze mehrmals am selben Ort, sagt Lina, wie oft.',

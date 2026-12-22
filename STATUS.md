@@ -12,6 +12,80 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-21 v33.113 — B: Scanner-Oberfläche — nichts liegt mehr übereinander, der Kamerabereich behält seine Höhe, die Ergebniskarte sperrt alles dahinter
+
+**Auftrag:** Scheibe B in der Reihenfolge des Koordinators (K1-Rest, A3, B). Der Plan in fünf Zeilen ist freigegeben: Nummer v33.113,
+neuer Zweig von main e6e6c33, ein Commit je Schritt. Dazu sechs Auflagen:
+- #380 weder vorwegnehmen noch zurückdrehen.
+- `inert` an EINER Stelle, mit Gegenproben für jeden Schliesser, Abmelden, Tabwechsel, Abbrechen, schnelles Auf und Zu und den Start.
+- Der Fokus geht auf den Artnamen, und die Karte bleibt im gerenderten HTML byte-gleich bis auf dessen Attribute.
+- Die Statuszeile: leer und nur Leerraum unsichtbar, die Wartefläche frei bei 320 × 640.
+- Messung auch quer und mit Tastatur- und Safe-Area-Rand.
+- Echtes Telefon und echtes `inert` in Safari stehen unter „Nicht geprüft“.
+
+Die Reparatur von `#cam-section` kam als eigener Commit dazu (Auflagen: alle Leser zählen, `getComputedStyle` in jedem Zustand, der Fall
+setzt `display` nicht selbst). Geprüft nach Fernandos Regel vom 13.12.: nur der neue Code, gezielte Fälle, jede Gegenprobe rot.
+`_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main; das
+`getUserMedia`-Tor, die Ströme und `_gsAppRuhig` sind unberührt.
+
+**Gemessen** (vorher = main e6e6c33, v33.112; neu = dieser Stand; Kamera-Attrappe des Browsers, gelesen aus dem DOM):
+
+| Lage | vorher | neu |
+|---|---|---|
+| 5 Bildschirme × 5 Lagen (412 × 915, 320 × 640, 412 × 560 mit Tastatur, 915 × 412, 780 × 360; Grundzustand, langer Statustext, drei Objektive, zwei gesammelte Fotos, dazu der Rand einer Home-Leiste) | 140 Teile verdeckt | 0 von 336 |
+| Tipp „💡 Art ruhig im Zentrum halten“ (412 × 915) | 0 von 21 Punkten frei, unter Leiste und Auslöser | frei, unter der oberen Leiste |
+| iPhone, drei Objektive | alle drei Knöpfe verdeckt (0 von 9 Punkten) | frei |
+| Zoom „−“ · Statuszeile über der Leiste | 6 von 9 · 14 von 28 Punkten frei | frei |
+| nackter Text in der Statuszeile („Keine Verbindung“) | hell 1,11:1 über Schwarz, dunkel 1,08:1 über Weiss | 21:1 über Schwarz, 4,76:1 über Weiss, hell und dunkel |
+| ✕ eines gesammelten Fotos | sichtbar 15 × 15 px (beschnitten) | 24 × 24 px |
+| Bildrahmen nach ✕ auf der Ergebniskarte, nach „Nächste Aufnahme“ und nach einem zweiten Aufruf bei laufendem Strom (412 × 915) | 309 px, darunter ~500 px Schwarz (`display: block`) | 859 px (`flex`) |
+| Wartefläche bei 320 × 640 | Sekundenzähler unter dem klebenden Abbrechen (0 von 7) | frei, auch bei 320 × 568 |
+| nach einem Ergebnis | Fokus auf dem verdeckten Auslöser; 40× Tab: 10× hinter der Karte | Fokus auf dem Artnamen; 0× dahinter |
+| ✕, Nächste Aufnahme, Hauptmenü, zweites Foto, Schlüssel nachgeladen, Karte ohne KI, Abbrechen, Tabwechsel, schnelles Auf und Zu, Abmelden | — | danach nichts inert, Fokus zurück beim Auslöser |
+
+**Gebaut** (sieben Commits, je einer pro Schritt):
+- B1 · Tipp unter der oberen Leiste. `#scan-status` ist selbst die Pille: Acht Stellen schreiben nackten Text hinein, andere gehen über
+  `gsScanStatusShow`; jeder Inhalt steht auf derselben dunklen Fläche. Leer und nur Leerraum blendet ein Beobachter aus
+  (`_gsScanStatusLeerBeobachten`, Klasse `leer`).
+- B2 · `#cam-section` bekommt `display: flex` aus einer Regel statt aus dem style-Attribut; `tryStartCamera` setzt bei laufendem Strom
+  `''` statt `'block'`. Leser von `style.display`: vorher 0, nachher 0 (auch nicht in gsKam). Schreiber: vorher 6 (flex 2, block 1,
+  none 1, `''` 2), nachher 6 (flex 2, `''` 3, none 1). Keine andere Regel gibt `#cam-section` ein `display`; `getComputedStyle` ist in
+  sechs Zuständen und auf allen fünf Bildschirmen `flex`.
+- B3 · Zoom und Objektive, Statuszeile, gesammelte Fotos und Leiste stehen in `.scan-unten` übereinander im Fluss; nur die Spalte hängt
+  am Rand. Quer (bis 560 px hoch) ein Raster: Objektive, Statuszeile und Zoom in einer Zeile. Das ✕ sitzt im Vorschaubild.
+- B4 · EIN Beobachter auf `#scan-result` (`_gsScanKarteBeobachten`, style-Attribut und Kinder): Solange die Karte steht, sind
+  `#cam-section` und `#upload-section` `inert`. Er rechnet jedes Mal aus dem jetzigen Zustand und schaltet nicht um. Geht die Karte
+  auf, geht der Fokus auf den Artnamen (`role="heading"`, `aria-level` 2, `tabindex` -1), ohne Artnamen auf die Karte. Geht sie zu,
+  geht er zurück zum Auslöser. Unten hat die Karte nur noch den Safe-Area-Rand statt 80 px.
+- B5 · Gefunden vom neuen Fall: Bei 780 × 360 mit langem Statustext, Fotos und Home-Leiste lag die Statuszeile 7 px über dem
+  💡-Knopf. Quer sind die Abstände jetzt 12 px enger, und der Tipp tritt zurück, solange Fotos gesammelt sind (`:has()`).
+- B6 · Gefunden vom neuen Fall, schon auf main: Bei 320 × 640 deckte der klebende Abbrechen-Knopf den Sekundenzähler ab. Das Foto der
+  Wartefläche ist jetzt höchstens 32 % der kleinen Bildschirmhöhe breit (`svh`).
+- B7 · `kamera_check` Teil 2 (A–G), siehe unten.
+
+**Release-Eintrag v33.113** (neu oben in `GS_RELEASES`; der Deckel schiebt v33.93 ins Archiv): Nichts liegt mehr übereinander, das
+Bild bleibt gross, Hinweise gut lesbar, das ✕ der Fotos ist grösser, mit Tastatur und Vorleser steht der Fokus auf dem Namen der Art.
+
+**Geprüft:** `kamera_check` 19/0 (neu Teil 2, sieben Fragen, rund 25 s). Gegenproben je Stand und je Rückbau, jede rot dort, wo sie soll:
+- main ist in A–G rot; B1 allein ist nur in C grün, bis B2 kommt A dazu, bis B3 D, bis B4 E, F und G.
+- Ohne B5 ist nur B rot, ohne B6 nur E.
+- Gezielte Rückbauten am Kopf: Regel `#cam-section` weg → A · `'block'` im Strom-Zweig → A · Leerraum-Beobachter weg → C ·
+  Karten-Beobachter weg → F, G · `inert` nur setzen → G · umschalten statt rechnen → B, F, G · kein Fokus → F, G · Artname ohne `role` → F ·
+  `inert` im Start-HTML ohne ersten Abgleich → B, F · Tipp-Regel quer weg → B · ✕ wieder −7 px → B, D.
+- Ein Rückbau war beim ersten Lauf grün, weil er nicht gewirkt hatte (der `else`-Zweig startete den Beobachter trotzdem).
+  Richtig gebaut ist er rot.
+- Die Karte ist im gerenderten HTML byte-gleich mit main bis auf die drei Attribute des Artnamens (Ids der Alternativen
+  gleichgesetzt). Plakette, Sicherheitswort und Warnzeilen sind unverändert.
+
+Dazu lokal auf diesem Stand: `contrast_check` 0 unter AA in beiden Modi, `touch_check` 0 (unter 24 × 24 und seitlich draussen),
+`a11y_check` 0 Funde (Enter, Fokusrahmen), `robust_check` 38/0 (Changelog, Memory), `austausch_check` 17/0, `nutzersicht_check` 17/0
+(Release-Eintrag E4b), `statik_check` 10/0. Den Rest fährt die CI. Ein erster Lauf von vier dieser Prüfstände lief versehentlich im
+alten Haupt-Checkout statt im Arbeitsbaum (das `cd` galt nur für die erste Klammer) und zählt nicht; die Zahlen oben sind aus dem
+zweiten Lauf mit absolutem Pfad.
+
+**Offen:** nichts
+**Nicht geprüft:** ein echtes Telefon (iPhone mit mehreren Objektiven, Android, Notch und Safe-Area), echtes `inert` in Safari, WebViews ohne `inert` (vor Chrome 102 / Safari 15.5: dort bleibt die Tastatur wie vorher, der Fokus wird trotzdem geführt), ohne `:has()` bzw. `svh` (der Tipp bleibt quer stehen, das Foto der Wartefläche behält seine Breite), ein Vorleser
+
 ### 2026-11-24 (kh) - kein Bump: die CI speichert ihre Downloads zwischen, der Wächter ist entschieden, und der Schwarm geht als EIN Pull-Request
 
 **Auftrag:** Fernando, 24.11.2026, drei Entscheidungen zu den offenen Fragen des Schwarms (Branch
@@ -21144,9 +21218,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.112` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.111) · SW-Cache `gs-v33.112` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.113` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.112) · SW-Cache `gs-v33.113` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **109'331 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.112, 18.12.2026, 7'223'837 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **109'511 Zeilen / rund 7,2 MB** (gezählt mit `wc -l` auf v33.113, 21.12.2026, 7'235'994 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
