@@ -12,7 +12,7 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
-### 2026-12-22 v33.122 — Lina-Sicherheit (1/2): nach einem Scan trägt eine Zusage zum Essen die giftigen Verwechslungen und das Urteil der Karte
+### 2026-12-22 v33.122 — Lina-Sicherheit: nach einem Scan trägt eine Zusage zum Essen die giftigen Verwechslungen und das Urteil der Karte (Fund 1); bei einer Frage zu einem Tier kein „nicht giftig“ aus der Liste (Fund 2)
 
 **Auftrag:** Fund 1 von (kia), vom Koordinator gesetzt. Gebaut in der Bauform aus dem Prototyp von (ki): das Urteil der Karte, die
 Verwechslungen und die Lesart über den gestellten Treffer; die volle Fassung (alle giftigen Verwechslungen ab Stufe 3, „Tomate warnt in
@@ -77,10 +77,38 @@ Durchgänge prüfen die gescannte Art und die Frage, nie die Verwechslungen des 
 - Zeit je Antwort nach dem Zwischenspeicher, ungedrosselt: 12–13 ms (Tomate 44), ohne Zusage 0,1 ms, Scan von eben 12–34 ms; 4×
   gedrosselt 59–68 ms (Tomate 229). main selbst warm 89–155 ms, gedrosselt 425–782 ms.
 
-**Offen:** Fund 2 (zweiter Commit), brett:2026-12-22-e6f8d174.
-**Nicht geprüft:** echte Antworten der KI (von hier antwortet kein Modell); die vorbelegte Frage in fr/it/en/es (gemessen: Antworten in
-fünf Sprachen auf die deutsche Frage); Safari und Firefox; eine Gegenprobe, die erst lief, nachdem ein ANDERER Scan gezeigt wurde, kennt
-Lina nicht (sie nimmt dann die bestätigende).
+**Fund 2 (zweiter Commit) — Fragen zu Tieren:**
+- **Befund** (gemessen auf fe1c8b4, für diese Zeile gleich main): „Ist die Lilie giftig für Katzen?“ → „Lilie, Lilie (Lilium bulbiferum),
+  Türkenbund-Lilie — 3 Arten in der Liste, alle nicht giftig, keine als essbar geführt.“; „Darf mein Hund Bärlauch fressen?“ → „Bärlauch
+  (Allium ursinum) — nicht giftig, essbar.“ — davor steht „nicht raten, nicht ergänzen“, und die Giftstufen der Liste gelten für Menschen.
+  Als Katzenfrage gestellt trugen 2'084 von 3'354 Namen der Liste „nicht giftig“.
+- **Gebaut:** `_gsLinaTierFrage(text)` mit `GS_LINA_TIER_WOERTER` — eine geschlossene Liste ganzer Wörter in fünf Sprachen; Deutsch und
+  Englisch immer, dazu die Sprache der App (alle fünf gemischt gäben Falschfreunde: „chat“, „cane“, „loro“, „burro“, „api“). Ein Wort mit
+  zweitem Sinn steht nur in der Form, in der es ein Tier meint („Gänse“, nicht „Gans“ — Beifuss zur Gans; „Fische“, nicht „Fisch“). Ein
+  Bindestrich gehört zum Wort („Hühner-Porling“, eine getippte „Katzen-Minze“), und ein Name der Liste mit einem Tierwort als eigenem
+  Wort („Kirsche (Wild/Vogel)“, „Hasen Klee“ mit Leerzeichen) wird vor der Suche aus der Frage genommen. `_gsLinaArtenZeile(text, frage)`
+  entscheidet an der FRAGE (mit einem Scan steht der Name der KI vorn im Text): bei einer Tierfrage nennt `_gsLinaArtenTierTeil` die
+  Arten ohne „nicht giftig“ und ohne „essbar“, eine Warnung bleibt mit „für Menschen“, und `GS_LINA_TIER_SATZ` steht als zweite Zeile,
+  ganz und hinter dem Deckel. Kein Erste-Hilfe-Satz, keine Nummer, kein „ungefährlich“.
+- **Geprüft:** `sensor_check` „Lina 26“ (neu, a–g): die Liste (fünf Sprachen, ganze kleine Wörter), der Satz ohne Nummer und Erste Hilfe,
+  der Fall des Koordinators in beiden Richtungen („Ist Katzenminze giftig für Katzen?“ ja, „Wie pflege ich Katzenminze?“ nein), die Falle
+  über alle Namen mit Tierwort in fünf App-Sprachen, Tierfragen mit Pflanzennamen mit Tierwort, die Zeilen (Lilie, Bärlauch, Eibe, Efeu),
+  der Deckel, der Draht (`gsLinaContext` mit und ohne Einblick, mit einem Scan). 11 Gegenproben, jede rot an ihrer Stelle: Erkennung aus
+  (c, e) · ohne Bindestrich im Wort (d) · ohne Namensmaske (d) · Teilwort statt ganzer Wörter (d) · Warnung weg (f) · Englisch nicht
+  immer (e) · App-Sprache ignoriert (e) · Satz fehlt (f) · Aufruf ohne Frage (g, Scan) · Satz vor dem Deckel (f) · Zusage bleibt (f).
+- **Gemessen (scratch):** ohne Tier alt = neu in 13'416 von 13'416 Fragen (3'354 Namen × vier Formen). Die Falle: 167 Namen mit Tierwort
+  (am Anfang, in der Mitte, mit Bindestrich, als eigenes Wort) und 108 getippte Varianten, je vier Fragen ohne Tier, in fünf App-Sprachen:
+  0 von 5'500 als Tierfrage. Katzenfrage über alle Namen in fünf App-Sprachen 16'770 von 16'770; Latein in fr/it/en/es 400/400 in ihrer
+  Sprache, Englisch auch bei deutscher App 400/400 (fr/it/es bei deutscher App 0, bewusst). Zeilen bei Tierfragen: „nicht giftig“ 0,
+  „essbar“ 0, die Zeile TIERE 3'354 von 3'354, Warnungen 1'001 von 1'001 behalten. 0,94 ms mit Tierwort, 0,004 ms ohne.
+- **Nicht hier:** `GS_TIER` (eine Tabelle für Tiere) und die Mehrzahl der Pflanzennamen („Sind Lilien giftig für meine Katze?“ erkennt
+  `_gsArtenTreffer` nicht) — beides später (Koordinator). Der Scan-Chat nennt die Stufe der Liste ebenso ohne „für Menschen“
+  (`_gsScanChatGift`: Bärlauch „Toxizität: 0/5, Essbar: ja“) — brett:2026-12-22-f6fbeb84.
+
+**Offen:** brett:2026-12-22-e6f8d174, brett:2026-12-22-f6fbeb84.
+**Nicht geprüft:** echte Antworten der KI (von hier antwortet kein Modell), auch nicht auf eine Frage zu einem Tier; die vorbelegte Frage in
+fr/it/en/es (gemessen: Antworten in fünf Sprachen auf die deutsche Frage); Safari und Firefox; eine Gegenprobe, die erst lief, nachdem ein
+ANDERER Scan gezeigt wurde, kennt Lina nicht (sie nimmt dann die bestätigende); Schweizerdeutsch kennt die Tierliste nur mit „Büsi“.
 
 ### 2026-12-22 v33.120 — Giftlinie nach L3: keine Ernte-Schätzung und keine Gartenrezepte für eine Pflanzung mit dem Latein einer giftigen Art, auch im Sortenfeld
 
@@ -21836,7 +21864,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 - **Version:** `v33.122` (Client; die Nummer ist der Platz in der Merge-Reihe: davor v33.120 (#407) und die Eibe v33.121; auf main v33.119) · SW-Cache `gs-v33.122` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **110'382 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.122, 22.12.2026, 7'312'992 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **110'487 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.122, 22.12.2026, 7'322'903 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).

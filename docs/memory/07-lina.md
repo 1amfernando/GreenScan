@@ -314,6 +314,19 @@ fanden und kein Notfall-Satz dasteht (der sagt schon, was zu tun ist):
   Liste unter „baum“.
 *(scan_check SL43–SL45; SL4, SL11 und SL39 erwarten seit v33.122 die Zeile unter einer Art mit giftigen Verwechslungen)*
 
+### Seit v33.122 (Fund 2): eine Frage zu einem Tier
+
+Die Giftstufen der Liste gelten für Menschen. Fragt die Frage nach einem Tier (`_gsLinaTierFrage`: ganze Wörter aus
+`GS_LINA_TIER_WOERTER`, Deutsch und Englisch immer, dazu die Sprache der App), nennt die ARTEN-Zeile die Arten ohne „nicht giftig“ und ohne
+„essbar“; eine Warnung bleibt „für Menschen“, und `GS_LINA_TIER_SATZ` steht als zweite Zeile. Entschieden wird an der FRAGE, nicht am Namen
+eines Scans (`_gsLinaArtenZeile(text, frage)`).
+
+- Ein Tierwort steckt auch in Pflanzennamen: ein Wortanfang zählt nie („Katzenminze“), ein Bindestrich gehört zum Wort („Hühner-Porling“),
+  und ein Name der Liste mit einem Tierwort als eigenem Wort („Kirsche (Wild/Vogel)“) kommt vor der Suche aus der Frage.
+- Kein Erste-Hilfe-Satz, keine Nummer, kein „ungefährlich“ — die Liste weiss für Tiere nichts. Eine Tabelle für Tiere (GS_TIER, noch nicht gebaut) und
+  die Mehrzahl der Pflanzennamen kommen später; der Scan-Chat hat dieselbe Lücke (Brett f6fbeb84).
+- Prüfstand: `sensor_check` „Lina 26“.
+
 ### Seit L1 (v33.116): Vorlieben — was die Person selbst ueber sich setzt
 
 - Drei feste Felder (`GS_LINA_PROFIL_WERTE`: Anbau, Zeit fuer den Garten pro Woche, Erfahrung), je ein Wert oder

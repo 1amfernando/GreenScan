@@ -83758,13 +83758,14 @@ window.GS_RELEASES = [
   {
     v: 'v33.122', date: '22.12.2026',
       headline: 'Lina nennt nach einem Scan die giftigen Doppelgänger — und sagt zum Essen dasselbe wie die Scan-Karte',
-      summary: 'Fund 1 von (kia): Nach „🌿 Lina fragen“ blieb „Kann ich das essen?“ → „Ja, das geht.“ bei 0 von 18 Zusagen still, sobald die gescannte Art laut Liste essbar ist, auch neben dem Knollenblätterpilz oder der Tollkirsche als Möglichkeit der KI. Ein vierter Durchgang der Gift-Gegenprobe (_gsLinaScanZusatzWarnung) prüft, wenn die drei anderen nichts fanden, ob die Antwort dem Essen zustimmt. Dann stehen darüber die giftigen Verwechslungen des Scans (ab Stufe 3) und das Urteil der Scan-Karte, wenn es keine Zustimmung ist, im Wortlaut der Karte. Geschmack und Küche („eignet sich für Saucen“) zählen als Zusage. Verwechslungen und Lesart werden je Scan einmal gerechnet. Die Karte erkennt einen Pilz auch über die Gattung (Lärchen-Röhrling, in der Liste unter „baum“).',
-      user_summary: 'Fragst du Lina nach einem Scan, ob du die Pflanze oder den Pilz essen kannst, und sie sagt ja, nennt sie jetzt die giftigen Doppelgänger des Scans und erinnert an die Pilzkontrolle, mit denselben Worten wie die Scan-Karte.',
+      summary: 'Fund 1 von (kia): Nach „🌿 Lina fragen“ blieb „Kann ich das essen?“ → „Ja, das geht.“ bei 0 von 18 Zusagen still, sobald die gescannte Art laut Liste essbar ist, auch neben dem Knollenblätterpilz oder der Tollkirsche als Möglichkeit der KI. Ein vierter Durchgang der Gift-Gegenprobe (_gsLinaScanZusatzWarnung) prüft, wenn die drei anderen nichts fanden, ob die Antwort dem Essen zustimmt. Dann stehen darüber die giftigen Verwechslungen des Scans (ab Stufe 3) und das Urteil der Scan-Karte, wenn es keine Zustimmung ist, im Wortlaut der Karte. Geschmack und Küche („eignet sich für Saucen“) zählen als Zusage. Verwechslungen und Lesart werden je Scan einmal gerechnet. Die Karte erkennt einen Pilz auch über die Gattung (Lärchen-Röhrling, in der Liste unter „baum“). Fund 2 von (kia): Auf „Ist die Lilie giftig für Katzen?“ bekam die KI „3 Arten in der Liste, alle nicht giftig“ und den Satz „nicht raten, nicht ergänzen“ — die Giftstufen der Liste gelten für Menschen. Bei einer Frage zu einem Tier nennt die ARTEN-Zeile die Arten jetzt ohne „nicht giftig“ und ohne „essbar“; eine Warnung bleibt als Angabe für Menschen, und eine Zeile sagt der KI, dass die Liste für Tiere nichts führt. Ein Tier erkennt eine geschlossene Liste ganzer Wörter in fünf Sprachen; ein Pflanzenname mit Tierwort (Katzenminze, Hühner-Porling, Kirsche (Wild/Vogel)) macht keine Tierfrage.',
+      user_summary: 'Fragst du Lina nach einem Scan, ob du die Pflanze oder den Pilz essen kannst, und sie sagt ja, nennt sie jetzt die giftigen Doppelgänger des Scans und erinnert an die Pilzkontrolle, mit denselben Worten wie die Scan-Karte. Und bei einer Frage zu einem Tier gibt die App ihr kein „nicht giftig“ aus der Artenliste mehr mit, denn die Liste gilt für Menschen.',
       user_items: [
         {emoji:'🍄', bold:'Giftige Doppelgänger:', text:' sagt Lina nach einem Scan ja zum Essen, steht darüber, womit der Scan verwechselt werden kann, etwa der Grüne Knollenblätterpilz beim Wiesenchampignon oder die Tollkirsche bei der Heidelbeere.'},
         {emoji:'🔎', bold:'Dasselbe wie die Scan-Karte:', text:' bei Pilzen erinnert Lina an die Pilzkontrolle, bei nicht essbaren Arten sagt sie es, und hat die Gegenprobe widersprochen, sagt sie „Nicht verzehren.“'},
         {emoji:'🍳', bold:'Auch bei Küchentipps:', text:' rät Lina über Geschmack oder Zubereitung zum Essen („schmeckt mild und eignet sich für Saucen“), gilt das als Zusage. Fragen zu Pflege, Standort oder Schnecken bleiben ohne Zeile.'},
         {emoji:'🌲', bold:'Lärchen-Röhrling:', text:' die Scan-Karte erkennt ihn als Pilz, auch wenn die Bestimmung ihn nicht so einordnet.'},
+        {emoji:'🐾', bold:'Fragen zu Tieren:', text:' fragst du, ob eine Pflanze für Katze, Hund oder Pferd giftig ist, bekommt Lina aus unserer Artenliste kein „nicht giftig“ mehr mit — die Liste gilt für Menschen. Eine Warnung der Liste bleibt, und „Wie pflege ich Katzenminze?“ ist keine Frage zu einer Katze.'},
       ]
   },
   {
@@ -96250,14 +96251,118 @@ function _gsLinaGiftWort(n) {
 }
 window._gsLinaGiftWort = _gsLinaGiftWort;
 
+// ─── Fund 2 (v33.122): eine Frage zu einem TIER ───────────────────────────────────────────────────────────────────
+// Die Giftstufen der Liste gelten für MENSCHEN. Neben „nicht raten, nicht ergänzen“ bekam die KI auf „Ist die Lilie giftig
+// für Katzen?“ die Zeile „3 Arten in der Liste, alle nicht giftig“ und auf „Darf mein Hund Bärlauch fressen?“ „Bärlauch —
+// nicht giftig, essbar“ — Lilien sind für Katzen und Lauch für Hunde gefährlich (gemeldet von (kia); gemessen 22.12.2026:
+// als Katzenfrage gestellt trugen 2'084 von 3'354 Namen der Liste „nicht giftig“). Bis eine Tabelle für Tiere kommt (GS_TIER,
+// später), gilt die kleine Regel: fragt die Frage nach einem Tier, nennt die ARTEN-Zeile die Arten ohne „nicht giftig“ und
+// ohne „essbar“; eine WARNUNG der Liste bleibt, als Angabe für Menschen; und eine zweite Zeile sagt der KI, dass die Liste für
+// Tiere nichts führt. Kein Erste-Hilfe-Satz, keine Nummer, kein „ungefährlich“ — die Liste weiss es nicht.
+//
+// Ein Tier erkennt eine geschlossene Liste GANZER Wörter: Deutsch und Englisch immer (die Namen der Liste sind deutsch, und auf
+// Englisch fragt auch, wer die App auf Deutsch hat), dazu die Sprache der App — alle fünf gemischt gäben Falschfreunde („chat“,
+// „cane“, „loro“, „burro“, „api“). Ein Wort, das auch etwas anderes meint,
+// steht nur in der Form, in der es ein Tier meint: „Gänse“ und „Enten“, nicht „Gans“ und „Ente“ (Beifuss zur Gans), „Fische“,
+// nicht „Fisch“ (Dill zu Fisch), „chickens“, nicht „chicken“. Zwei Fallen aus den Namen der Liste (gemessen 22.12.2026):
+// - Ein Bindestrich gehört zum Wort. „Hühner-Porling“, „Hasen-Klee“, „Echter Bunny-Kaktus“ und eine getippte „Katzen-Minze“
+//   sind Pflanzen, kein Huhn, Hase oder Katze; ein Wortanfang ohnehin nicht („Katzenminze“, „Hundsrose“, „Vogelmiere“).
+// - Ein Name, in dem ein Tierwort als EIGENES Wort steht („Kirsche (Wild/Vogel)“, „Hasen Klee“ mit Leerzeichen getippt), wird
+//   vor der Suche aus der Frage genommen.
+var GS_LINA_TIER_WOERTER = {
+  de: ['tier', 'tiere', 'tieren', 'haustier', 'haustiere', 'haustieren', 'katze', 'katzen', 'kater', 'kätzchen', 'büsi', 'büsis',
+    'hund', 'hunde', 'hunden', 'hundes', 'hündin', 'welpe', 'welpen', 'kaninchen', 'hase', 'hasen', 'meerschweinchen', 'hamster',
+    'nagetier', 'nagetiere', 'pferd', 'pferde', 'pferden', 'pferdes', 'pony', 'ponys', 'esel', 'vogel', 'vögel', 'vögeln',
+    'wellensittich', 'wellensittiche', 'papagei', 'papageien', 'hühner', 'hühnern', 'enten', 'gänse', 'ziege', 'ziegen', 'schaf',
+    'schafe', 'schafen', 'kuh', 'kühe', 'kühen', 'rinder', 'rindern', 'vieh', 'schildkröte', 'schildkröten', 'fische', 'biene',
+    'bienen'],
+  fr: ['animal', 'animaux', 'chat', 'chats', 'chatte', 'chaton', 'chatons', 'chien', 'chiens', 'chienne', 'chiot', 'chiots',
+    'lapin', 'lapins', 'cobaye', 'cobayes', 'hamster', 'hamsters', 'cheval', 'chevaux', 'poney', 'poneys', 'âne', 'ânes', 'oiseau',
+    'oiseaux', 'perroquet', 'perroquets', 'perruche', 'perruches', 'poule', 'poules', 'canards', 'oies', 'chèvres', 'mouton',
+    'moutons', 'vache', 'vaches', 'bétail', 'tortue', 'tortues', 'poissons', 'abeille', 'abeilles'],
+  it: ['animale', 'animali', 'gatto', 'gatti', 'gatta', 'gatte', 'gattino', 'gattini', 'cane', 'cani', 'cagnolino', 'cucciolo',
+    'cuccioli', 'coniglio', 'conigli', 'criceto', 'criceti', 'cavallo', 'cavalli', 'pony', 'asino', 'asini', 'uccello', 'uccelli',
+    'pappagallo', 'pappagalli', 'gallina', 'galline', 'anatre', 'oche', 'capra', 'capre', 'pecora', 'pecore', 'mucca', 'mucche',
+    'bestiame', 'tartaruga', 'tartarughe', 'pesci', 'ape', 'api'],
+  en: ['animal', 'animals', 'pet', 'pets', 'cat', 'cats', 'kitten', 'kittens', 'dog', 'dogs', 'puppy', 'puppies', 'rabbit',
+    'rabbits', 'bunny', 'bunnies', 'pig', 'pigs', 'hamster', 'hamsters', 'horse', 'horses', 'pony', 'ponies', 'donkey', 'donkeys',
+    'bird', 'birds', 'parrot', 'parrots', 'budgie', 'budgies', 'chickens', 'hens', 'ducks', 'geese', 'goats', 'sheep', 'cows',
+    'cattle', 'livestock', 'tortoise', 'tortoises', 'turtle', 'turtles', 'bees'],
+  es: ['animal', 'animales', 'mascota', 'mascotas', 'gato', 'gatos', 'gata', 'gatas', 'gatito', 'gatitos', 'perro', 'perros',
+    'perra', 'perras', 'perrito', 'perritos', 'cachorro', 'cachorros', 'conejo', 'conejos', 'hámster', 'hámsteres', 'cobaya',
+    'cobayas', 'caballo', 'caballos', 'poni', 'ponis', 'burro', 'burros', 'asno', 'asnos', 'pájaro', 'pájaros', 'aves', 'loro',
+    'loros', 'periquito', 'periquitos', 'gallina', 'gallinas', 'patos', 'ocas', 'cabra', 'cabras', 'oveja', 'ovejas', 'vaca',
+    'vacas', 'ganado', 'tortuga', 'tortugas', 'peces', 'abeja', 'abejas']
+};
+var GS_LINA_TIER_SATZ = 'TIERE: Die Giftstufen dieser Liste gelten für Menschen; für Tiere führt sie keine. Gilt die Frage einem Tier, leite daraus für das Tier nichts ab und sichere nichts zu.';
+
+/** Die Wörter eines Textes, klein und in NFC — mit `binde` bleibt ein Bindestrich im Wort („hühner-porling“). */
+function _gsLinaTierWoerter(s, binde) {
+  return String(s == null ? '' : s).normalize('NFC').toLowerCase().split(binde ? /[^\p{L}\-]+/u : /[^\p{L}]+/u).filter(Boolean);
+}
+
+/** Fragt der Text nach einem Tier? Ganze Wörter aus GS_LINA_TIER_WOERTER (Deutsch, Englisch und die Sprache der App), nie aus einem Namen der Liste. */
+function _gsLinaTierFrage(text) {
+  try {
+    var sp = 'de';
+    try { if (window.gsI18n && typeof gsI18n.getLang === 'function') sp = String(gsI18n.getLang() || 'de'); } catch (_) {}
+    var menge = Object.create(null);
+    (GS_LINA_TIER_WOERTER.de || []).concat(GS_LINA_TIER_WOERTER.en || [],
+      sp !== 'de' && sp !== 'en' && Object.prototype.hasOwnProperty.call(GS_LINA_TIER_WOERTER, sp) ? GS_LINA_TIER_WOERTER[sp] : [])
+      .forEach(function (w) { menge[w] = true; });
+    var hits = [];
+    _gsLinaTierWoerter(text, true).forEach(function (w) { if (menge[w] === true && hits.indexOf(w) < 0) hits.push(w); });
+    if (!hits.length) return false;
+    // Ein Name der Liste, in dem das Tierwort als eigenes Wort steht, ist eine Pflanze: seine Wortfolge kommt aus der Frage.
+    var q = ' ' + _gsLinaTierWoerter(text, false).join(' ') + ' ', gesehen = Object.create(null);
+    var liste = (typeof DB !== 'undefined' && DB && DB.length) ? DB : [];
+    for (var i = 0; i < liste.length; i++) {
+      var n = liste[i] && liste[i].name;
+      if (!n) continue;
+      var nl = String(n).normalize('NFC').toLowerCase();
+      for (var h = 0; h < hits.length; h++) {
+        if (nl.indexOf(hits[h]) < 0) continue;
+        var ns = ' ' + _gsLinaTierWoerter(n, false).join(' ') + ' ';
+        if (gesehen[ns] || ns.indexOf(' ' + hits[h] + ' ') < 0) continue;
+        gesehen[ns] = true;
+        q = q.split(ns).join(' ');
+      }
+    }
+    for (var k = 0; k < hits.length; k++) if (q.indexOf(' ' + hits[k] + ' ') >= 0) return true;
+    return false;
+  } catch (_) { return false; }
+}
+window._gsLinaTierFrage = _gsLinaTierFrage;
+
+/** Der Teil der ARTEN-Zeile bei einer Frage zu einem Tier: die Arten, eine Warnung der Liste als Angabe für Menschen — nie „nicht giftig“, nie „essbar“. */
+function _gsLinaArtenTierTeil(t) {
+  var warn = function (n) { return n == null ? _gsLinaGiftWort(n) : (n >= 1 ? _gsLinaGiftWort(n) + ' für Menschen' : ''); };
+  if (t.zahl === 1) {
+    var a = t.arten[0], w = warn(a.tox);
+    return a.name + (a.lat ? ' (' + a.lat + ')' : '') + (w ? ' — ' + w : '') + '.'
+      + (t.nurTeilname ? ' Der volle Name stand nicht in der Frage: frag nach, ob diese Art gemeint ist.' : '');
+  }
+  var stufen = t.tox.filter(function (n) { return typeof n === 'number'; });
+  var hoechste = stufen.length ? Math.max.apply(null, stufen) : null;
+  var w2 = hoechste == null ? '' : warn(hoechste), offen = t.tox.indexOf(null) >= 0;
+  var teile = _gsArtenNamen(t.arten).join(', ') + ' — ' + t.zahl + ' Arten in der Liste';
+  if (t.tox.length === 1) return teile + (w2 ? ', alle ' + w2 : '') + (offen ? ', ' + _gsLinaGiftWort(null) : '') + '.';
+  return teile + (w2 ? ', bis ' + w2 : '') + (offen ? '; bei manchen Giftigkeit nicht geprüft' : '')
+    + '. Frag nach, welche gemeint ist, statt zu raten.';
+}
+
 /** Die ARTEN-Zeile für den KI-Kontext — oder '' , wenn nichts erkannt wurde. */
-function _gsLinaArtenZeile(text) {
+function _gsLinaArtenZeile(text, frage) {
   try {
     var t = _gsArtenTreffer(text);
     if (!t.zahl) return '';
     var giftWort = _gsLinaGiftWort;   // Scheibe A: dieselben Wörter stehen in der SCAN-Zeile (_gsScanLinaZeile)
+    // Fund 2: an der FRAGE entschieden — der Name eines Scans, der vorn im Text steht, macht keine Tierfrage
+    var tier = _gsLinaTierFrage(frage == null ? text : frage);
     var zeile;
-    if (t.zahl === 1 && t.nurTeilname) {
+    if (tier) {
+      zeile = _gsLinaArtenTierTeil(t);
+    } else if (t.zahl === 1 && t.nurTeilname) {
       var a1 = t.arten[0];
       zeile = a1.name + (a1.lat ? ' (' + a1.lat + ')' : '') + ' — ' + giftWort(a1.tox) + ', '
         + (a1.essbar ? 'essbar' : 'nicht als essbar gefuehrt')
@@ -96281,7 +96386,7 @@ function _gsLinaArtenZeile(text) {
     }
     var txt = 'ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): ' + zeile;
     if (txt.length > GS_LINA_ARTEN_MAX) txt = txt.slice(0, GS_LINA_ARTEN_MAX - 1) + '…';
-    return txt;
+    return tier ? txt + '\n' + GS_LINA_TIER_SATZ : txt;   // Fund 2: der Satz steht ganz und nach dem Deckel, nie abgeschnitten
   } catch (_) { return ''; }
 }
 window._gsLinaArtenZeile = _gsLinaArtenZeile;
@@ -98366,7 +98471,7 @@ function gsLinaContext(frageText){
     // v33.30: die Arten aus der FRAGE — nur wenn eine erkannt wurde. Scheibe A: die gescannte Art zählt wie in der
     // Frage genannt (R4-1, wie der Scan-Chat) — „Kann ich das essen?“ nennt sie nicht.
     try {
-      var _az = (typeof _gsLinaArtenZeile === 'function') ? _gsLinaArtenZeile(_sb ? _gsScanChatText(_sb.r, frageText || '') : (frageText || '')) : '';
+      var _az = (typeof _gsLinaArtenZeile === 'function') ? _gsLinaArtenZeile(_sb ? _gsScanChatText(_sb.r, frageText || '') : (frageText || ''), frageText || '') : '';
       if (_az) ctx += '\n' + _az;
     } catch(_){}
     ctx += '\nREGEL: Zahlen, Daten und Gerätenamen nur aus diesem KONTEXT zitieren. Fehlt ein Wert, sag, dass keiner vorliegt — nichts schätzen, nichts interpolieren.';
