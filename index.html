@@ -21596,7 +21596,8 @@ window.gsKam = (function(){
         if (!ns && _gen() === gen && !_gsKamVerweigert()) ns = await _gsKamOeffnen({ facingMode: { ideal: 'environment' } }, gen);
       }
       mein.ziel = null;
-      if (!_gsKamUebernehmen(ns, gen)) return false;                   // ueberholt: eigener Stream zu, nichts angefasst
+      if (!_gsKamUebernehmen(ns, gen, mein)) return false;             // ueberholt: eigener Stream zu, nichts angefasst
+      gen = mein.gen;                                                  // nach einem spaeten Ja: die laufende Sitzung (sonst unveraendert)
       if (!ns) { _gsKamFehlerZeigen(_gsKamFehler, gen); return false; }
       selbst = { s: ns, id: offenId };
       abgleich();                                                      // markiert ist SOFORT, was laeuft
@@ -35756,6 +35757,7 @@ function tryStartCamera(){
   // `getUserMedia` (Tab-Wechsel + Rueckkehr aus dem Hintergrund + „Erneut
   // versuchen") ergaben zwei Streams, und der erste lief unsichtbar weiter.
   if (_gsKamStartLaeuft) return _gsKamStartLaeuft;
+  _gsKamSpaet = null;                 // ein neuer Start („Kamera erneut öffnen", Tab, Rueckkehr): ein spaetes Ja eines alten Wechsels gilt nicht mehr
   var w = _gsKamWechsel;
   if (w && w.gen === _gsKamGen) {
     // Ein Objektiv- oder Seitenwechsel DIESER Kamera-Sitzung laeuft: ER liefert die Kamera oder das Fehlerbild.
@@ -36086,7 +36088,8 @@ async function _gsKamErlaubt(){
 // K4 · Die Frist fuer EINE Kamera-Anfrage eines Wechsels dieser Sitzung — EIN Zeitgeber, der nichts zaehlt und
 // die Uhr nicht fragt (v32.61). Antwortet die Anfrage nicht, endet die Kamera-Sitzung wie bei einer Kamera, die
 // von aussen endet: anhalten (die Nummer wechselt) und das Fehlerbild mit „Kamera erneut öffnen". Antwortet sie
-// danach doch noch, ist ihr Vorgang ueberholt — der Uebernehmer schliesst ihren Stream (kein zweiter Track).
+// danach doch noch, ist ihr Vorgang ueberholt — der Uebernehmer schliesst ihren Stream (kein zweiter Track),
+// ausser in der EINEN Lage, die _gsKamSpaet festhaelt (das spaete Ja, unten).
 function _gsKamFristAn(gen){
   return setTimeout(function(){
     if (gen !== _gsKamGen) return;                 // die Sitzung ist schon zu Ende (verlassen, Hintergrund)
@@ -36095,7 +36098,32 @@ function _gsKamFristAn(gen){
     _gsKamAnhalten();
     if (document.hidden || (typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab !== 'scanner')) return;
     _gsKamFehlerZeigen({ name: 'GsKameraHaengt' }, _gsKamGen);
+    // Das Fehlerbild steht, und NUR die Frist hat diese Sitzung beendet: das haelt die Marke fest.
+    if (w && w.gen === gen) _gsKamSpaet = { platz: w, scan: (typeof _gsScanNr === 'number') ? _gsScanNr : 0 };
   }, GS_KAM_WECHSEL_FRIST_MS);
+}
+// Das spaete Ja (Nachzug zu #380). Ein Browser, der bei JEDEM getUserMedia selbst nach der Erlaubnis fragt, laesst
+// die Anfrage eines Objektiv- oder Seitenwechsels so lange offen, wie die Person ueberlegt. Antwortet sie nach
+// der Frist mit Ja, wurde die Kamera bis hierher verworfen — die Person stand vor „Die Kamera antwortet nicht“
+// und kam, wenn sie jedes Mal so lange brauchte, nie auf das andere Objektiv.
+// EINE Marke am Platz der Frist: { platz, scan } — der Wechsel, dessen Frist ablief, und die Scan-Nummer in dem
+// Moment. Die Frist setzt sie NACH ihrem eigenen Anhalten; jedes weitere Anhalten (_gsKamAnhalten) und jeder neue
+// Start (tryStartCamera) loescht sie. _gsKamSpaetGilt sagt, ob das Ja dieses Wechsels noch als
+// Kamera uebernommen werden darf: nur wenn seither NICHTS geschah — die Marke steht und gehoert DIESEM Wechsel,
+// niemand oeffnet gerade eine Kamera und keine laeuft, der Scanner ist der sichtbare Bildschirm, kein Scan wurde
+// seither begonnen (ein hochgeladenes Foto), und das Fehlerbild steht noch. In jeder anderen Lage bleibt es beim
+// Schliessen — nie zwei laufende Kameras, nie eine Kamera ohne Scanner.
+var _gsKamSpaet = null;
+function _gsKamSpaetGilt(s, platz){
+  var m = _gsKamSpaet;
+  if (!s || !platz || !m || m.platz !== platz) return false;          // kein Ja · nicht der Wechsel, dessen Frist ablief · Marke geloescht
+  if (_gsKamBelegt() || stream) return false;                         // jemand oeffnet gerade eine Kamera, oder eine laeuft
+  if (document.hidden || (typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab !== 'scanner')) return false;
+  if (typeof _gsScanNr === 'number' && m.scan !== _gsScanNr) return false;
+  try {
+    var cam = document.getElementById('cam-section'), up = document.getElementById('upload-section');
+    return !!(cam && up && cam.style.display === 'none' && up.style.display === 'block');
+  } catch(_){ return false; }
 }
 // EIN Oeffner fuer Objektiv- und Seitenwechsel. Zwei Versuche (eine eben geschlossene Kamera ist nicht auf jedem
 // Geraet sofort frei); kein zweiter, wenn die Erlaubnis fehlt oder es die Kennung nicht gibt. null = ging nicht auf
@@ -36111,7 +36139,7 @@ async function _gsKamOeffnen(wunsch, gen){
       s = await navigator.mediaDevices.getUserMedia({ video: Object.assign({}, wunsch, _gsKamMasse()), audio: false });
     } catch(e){ fehler = e || { name: '' }; }
     clearTimeout(frist);
-    if (!fehler) return s;                         // (nach der Frist: der Aufrufer ist ueberholt und schliesst ihn)
+    if (!fehler) return s;                         // (nach der Frist: der Uebernehmer entscheidet — schliessen oder das spaete Ja)
     _gsKamFehler = fehler;
     var n = fehler.name || '';
     if (/NotAllowed|PermissionDenied|Security|Overconstrained|NotFound/.test(n)) return null;
@@ -36123,7 +36151,18 @@ async function _gsKamOeffnen(wunsch, gen){
 // gsRequestCamera, das den geteilten Zeiger beim Oeffnen setzt). Nur wer noch gilt, legt seinen Stream hinein.
 // Wer ueberholt wurde, schliesst seinen EIGENEN Stream und stellt den geteilten Zeiger zurueck, falls
 // gsRequestCamera ihn ueberschrieben hat.
-function _gsKamUebernehmen(s, gen){
+// `platz` geben nur Objektiv- und Seitenwechsel mit (ihr Eintrag in _gsKamWechsel): fuer das spaete Ja. Gilt es,
+// gehoert der Vorgang ab hier zur LAUFENDEN Sitzung (platz.gen — der Aufrufer liest seine Nummer danach dort),
+// und das Fehlerbild der Frist geht weg. Der Start gibt keinen Platz mit: fuer ihn bleibt alles, wie es war.
+function _gsKamUebernehmen(s, gen, platz){
+  if (gen !== _gsKamGen && _gsKamSpaetGilt(s, platz)) {
+    _gsKamSpaet = null;
+    gen = platz.gen = _gsKamGen;
+    try {
+      document.getElementById('cam-section').style.display = '';       // die Regel #cam-section sagt flex (v33.113)
+      document.getElementById('upload-section').style.display = 'none';
+    } catch(_){}
+  }
   if (gen !== _gsKamGen) {
     if (s && s !== stream) {
       try { s.getTracks().forEach(function(t){ try { t.stop(); } catch(_){} }); } catch(_){}
@@ -36163,6 +36202,7 @@ function _gsKamStreamStoppen(){
 function _gsKamAnhalten(){
   _gsKamGen++;
   _gsKamStartLaeuft = null;
+  _gsKamSpaet = null;                 // ein Anhalten von aussen: ein spaetes Ja gilt nicht mehr (die Frist setzt die Marke NACH ihrem eigenen Anhalten)
   _gsKamStreamStoppen();
   try { var v = document.getElementById('video'); if (v) v.srcObject = null; } catch(_){}
   try { if (window.gsKam && gsKam.ruhe) gsKam.ruhe(); } catch(_){}
@@ -36706,7 +36746,8 @@ function gsToggleCamera(){
       var ok = !!s;
       // Die andere Seite geht nicht auf: die bisherige wieder oeffnen — nie ein schwarzes Bild.
       if (!s && gen === _gsKamGen && !_gsKamVerweigert()) s = await _gsKamOeffnen({ facingMode: { ideal: alt } }, gen);
-      if (!_gsKamUebernehmen(s, gen)) return false;
+      if (!_gsKamUebernehmen(s, gen, mein)) return false;
+      gen = mein.gen;                 // nach einem spaeten Ja: die laufende Sitzung (sonst unveraendert)
       if (!s) { _gsKamFehlerZeigen(_gsKamFehler, gen); return false; }
       // WELCHE Seite laeuft, sagt das Geraet — wo es nichts sagt, gilt die angefragte.
       var seite = _gsKamSeite(s) || (ok ? neu : alt);

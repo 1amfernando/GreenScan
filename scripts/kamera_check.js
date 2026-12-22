@@ -1025,17 +1025,122 @@ function KC_FAELLE() {
         && ende.r === false && ende.s === neu.s && ende.live.length === 1 && ende.live[0] === neu.s && ende.sh === neu.s && ende.karten === 1 && ende.cam !== 'none';
       return [ok, { vor, nach, b, sofort, neu, ende }];
     },
-    async 'F28b … antwortet die Kamera NACH der Frist: ihr Stream wird geschlossen (kein laufender Track), das Fehlerbild bleibt, kein „✓“, kein Satz, keine weitere Anfrage (K4)'() {
+    async 'F28b … antwortet die Kamera NACH der Frist mit Ja, und seither ist NICHTS geschehen (das Fehlerbild steht, der Scanner ist der Bildschirm): sie wird übernommen — DIESES Objektiv läuft, das Fehlerbild ist weg, genau EIN laufender Track, keine weitere Anfrage, „✓“ in der Statuszeile; stopCamera findet sie (spätes Ja)'() {
+      const w = welt({ geraete: android, capsVon: () => ({}) }); await w.start();
+      gsKam.aufklappen();
+      GS_KAM_WECHSEL_FRIST_MS = 300;
+      const p = gsKam.linse(1); await w.takt(500);
+      const vor = { karte: w.karten().join(), cam: w.el('cam-section').style.display, upload: w.el('upload-section').style.display, live: w.live().length, belegt: _gsKamBelegt(), marke: !!_gsKamSpaet, offen: w.wartend.length };
+      const g0 = w.gums().length;
+      await w.loese(0); const r = await p; await gsKam.bereit(0); await w.takt(20);   // jetzt: Erlauben
+      const b = w.bild();
+      const nach = { r, s: w.stream(), sh: w.shared(), live: w.live(), cam: w.el('cam-section').style.display, upload: w.el('upload-section').style.display,
+        status: w.el('scan-status').textContent.trim(), belegt: _gsKamBelegt(), marke: !!_gsKamSpaet, anfragen: w.gums().length - g0, quelle: w.video.srcObject === stream,
+        karten: w.karten().length, idx: gsKam._idx(), streams: w.streams.length };
+      stopCamera();
+      const zu = w.live().length;
+      const ok = vor.karte === 'Die Kamera antwortet nicht' && vor.cam === 'none' && vor.upload === 'block' && vor.live === 0 && !vor.belegt && vor.marke && vor.offen === 1
+        && nach.r === true && /^weit#2$/.test(nach.s) && nach.sh === nach.s && nach.live.length === 1 && nach.live[0] === nach.s && nach.cam !== 'none' && nach.upload === 'none'
+        && nach.status === '✓ Linse 2' && !nach.belegt && !nach.marke && nach.anfragen === 0 && nach.quelle && nach.karten === 1 && nach.idx === 1 && nach.streams === 2
+        && b.knoepfe === 3 && b.an === 'Linse 2' && zu === 0;
+      return [ok, { vor, nach, b, zu }];
+    },
+    async 'F28f Spätes Ja, aber seither ist ETWAS geschehen — dann bleibt es beim Schliessen: Scanner verlassen (angehalten) · der Scanner ist nicht mehr der Bildschirm · die App ist im Hintergrund · ein Scan wurde begonnen · das Fehlerbild steht nicht mehr: je 0 laufende Tracks, kein „✓“, kein Satz, keine Anfrage (nie eine Kamera ohne Scanner)'() {
+      const lage = async (stoer) => {
+        const w = welt({ geraete: android, capsVon: () => ({}) }); await w.start();
+        GS_KAM_WECHSEL_FRIST_MS = 300;
+        const p = gsKam.linse(1); await w.takt(500);
+        const hergestellt = w.karten().join() === 'Die Kamera antwortet nicht' && !!_gsKamSpaet && w.wartend.length === 1 && w.live().length === 0;
+        const auf = stoer(w);
+        const n0 = w.log.length, g0 = w.gums().length;
+        await w.loese(0); const r = await p; await w.takt(20);
+        const e = { hergestellt, r, live: w.live().length, s: w.stream(), sh: w.shared(), streams: w.streams.length, anfragen: w.gums().length - g0,
+          laut: w.log.slice(n0).filter(x => /^(STATUS|TOAST|FEHLERKARTE|LADEN)/.test(x)) };
+        if (typeof auf === 'function') auf();
+        return e;
+      };
+      const L = {
+        verlassen: await lage(() => { stopCamera(); }),
+        andererTab: await lage(() => { _gsCurrentTab = 'home'; return () => { _gsCurrentTab = 'scanner'; }; }),
+        hintergrund: await lage(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); return () => { delete document.hidden; }; }),
+        scanBegonnen: await lage(() => { _gsScanNr++; }),                                  // gestellt: so zählt analyzeImage als Erstes (ein hochgeladenes Foto)
+        fehlerbildWeg: await lage((w) => { w.el('upload-section').style.display = 'none'; }),   // gestellt: etwas anderes hat das Fehlerbild weggenommen
+      };
+      const gut = (x) => x.hergestellt && x.r === false && x.live === 0 && x.s === null && x.sh === null && x.streams === 2 && x.anfragen === 0 && !x.laut.length;
+      return [Object.keys(L).every(k => gut(L[k])), L];
+    },
+    async 'F28g Spätes Ja, aber „Kamera erneut öffnen“ ist schon getippt: (1) der alte Wechsel antwortet, WÄHREND der neue Start noch anfragt → sein Stream wird geschlossen; danach läuft genau EIN Track, der des neuen Starts; (2) der neue Start SCHEITERT, dann antwortet der alte → geschlossen, das Fehlerbild des Starts bleibt'() {
       const w = welt({ geraete: android, capsVon: () => ({}) }); await w.start();
       GS_KAM_WECHSEL_FRIST_MS = 300;
       const p = gsKam.linse(1); await w.takt(500);
-      const karte = w.karten().join(), n0 = w.log.length, g0 = w.gums().length;
-      await w.loese(0); const r = await p; await w.takt(20);
-      const spaet = w.log.slice(n0);
-      const ok = karte === 'Die Kamera antwortet nicht' && r === false && w.streams.length === 2 && w.live().length === 0 && w.stream() === null && w.shared() === null
-        && w.gums().length === g0 && w.wartend.length === 0 && !spaet.some(x => /^(STATUS|TOAST|FEHLERKARTE|LADEN)/.test(x))
-        && w.el('upload-section').style.display === 'block' && w.bild().knoepfe === 0 && !_gsKamBelegt();
-      return [ok, { karte, r, streams: w.streams.length, live: w.live(), s: w.stream(), sh: w.shared(), spaet }];
+      const marke0 = !!_gsKamSpaet;
+      w.el('sr-retry-cam').click();                              // der echte Knopf → initScanner → tryStartCamera
+      await w.takt();
+      const offen = w.wartend.map(x => x.dev).join();
+      await w.loese(0); const r = await p; await w.takt(20);     // der ALTE Wechsel antwortet zuerst — der neue Start fragt noch an
+      const mitten = { r, live: w.live().length, s: w.stream(), offen: w.wartend.length };
+      await w.loese(0); await w.takt(50);                        // jetzt antwortet der neue Start
+      const e1 = { marke0, offen, mitten, s: w.stream(), live: w.live(), sh: w.shared(), cam: w.el('cam-section').style.display, streams: w.streams.length };
+      let kaputt = false;
+      const w2 = welt({ geraete: android, capsVon: () => ({}), scheitert: (d) => (kaputt && d === 'haupt') ? 'NotReadableError' : null }); await w2.start();
+      GS_KAM_WECHSEL_FRIST_MS = 300;
+      const p2 = gsKam.linse(1); await w2.takt(500);
+      kaputt = true;
+      w2.el('sr-retry-cam').click();
+      for (let i = 0; i < 60 && w2.karten().length < 2; i++) { await w2.takt(); const j = w2.wartend.findIndex(x => x.dev === 'haupt'); if (j >= 0) await w2.loese(j); }
+      const startKarte = w2.karten().slice(-1)[0], k0 = w2.karten().length;
+      await w2.loese(0); const r2 = await p2; await w2.takt(20);
+      const e2 = { startKarte, k0, r2, live: w2.live().length, s: w2.stream(), kt: w2.kartenText(), karten: w2.karten().length, cam: w2.el('cam-section').style.display };
+      const ok = e1.marke0 && e1.offen === 'weit,haupt' && mitten.r === false && mitten.live === 0 && mitten.s === null && mitten.offen === 1
+        && /^haupt#3$/.test(e1.s) && e1.live.length === 1 && e1.live[0] === e1.s && e1.sh === e1.s && e1.cam !== 'none' && e1.streams === 3
+        && e2.startKarte === 'Kamera wird bereits verwendet' && e2.k0 === 2 && e2.r2 === false && e2.live === 0 && e2.s === null && e2.kt === 'Kamera wird bereits verwendet' && e2.karten === 2 && e2.cam === 'none';
+      return [ok, { e1, e2 }];
+    },
+    async 'F28h Das späte Ja gehört EINEM Wechsel und weicht jedem neueren Vorgang: (1) ein Wechsel einer FRÜHEREN Sitzung antwortet, während das Fehlerbild eines späteren steht → geschlossen, der spätere wird danach übernommen; (2) inzwischen öffnet ein neuer Wechsel (direkt gerufen) → das alte Ja wird geschlossen; (3) inzwischen läuft eine Kamera → sie bleibt (nie zwei laufende Tracks)'() {
+      // (1) W0 hängt, Scanner verlassen und zurück, W1 hängt bis zur Frist — dann antwortet erst W0, dann W1
+      const w = welt({ geraete: android, capsVon: () => ({}) }); await w.start();
+      GS_KAM_NACHLAUF_MS = 50;
+      const p0 = gsKam.linse(1); await w.takt();                 // W0 (weit): Anfrage offen, Frist 8 s
+      stopCamera();
+      const q = tryStartCamera(); await w.takt(150);             // wiederkommen: der Start wartet höchstens 50 ms auf W0
+      const j = w.wartend.findIndex(x => x.dev === 'haupt'); if (j >= 0) await w.loese(j);
+      await q; await gsKam.bereit(0);
+      const lief = w.stream();
+      GS_KAM_WECHSEL_FRIST_MS = 300;
+      const p1 = gsKam.linse(2); await w.takt(500);              // W1 (tele): Frist um → Fehlerbild, Marke für W1
+      const stand = { karte: w.karten().join(), offen: w.wartend.map(x => x.dev).join(), marke: !!_gsKamSpaet };
+      await w.loese(0); const r0 = await p0; await w.takt(20);   // W0 antwortet (ein sehr spätes Ja einer früheren Sitzung)
+      const nachW0 = { r0, live: w.live().length, s: w.stream(), karten: w.karten().length, cam: w.el('cam-section').style.display };
+      await w.loese(0); const r1 = await p1; await gsKam.bereit(0); await w.takt(20);
+      const nachW1 = { r1, s: w.stream(), live: w.live(), an: w.bild().an };
+      // (2) nach der Frist öffnet schon ein neuer Wechsel dieser Sitzung (gsToggleCamera direkt gerufen — im Fehlerbild gibt es dafür keinen Knopf)
+      const w2 = welt({ geraete: android, capsVon: () => ({}), seiteVon: seite }); await w2.start();
+      GS_KAM_WECHSEL_FRIST_MS = 300;
+      const a = gsKam.linse(1); await w2.takt(500);
+      GS_KAM_WECHSEL_FRIST_MS = 8000;
+      const t = gsToggleCamera(); await w2.takt();
+      const offen2 = w2.wartend.map(x => x.dev).join();
+      await w2.loese(0); const ra = await a; await w2.takt(20);  // das alte Ja
+      const mitten2 = { ra, live: w2.live().length, s: w2.stream() };
+      await w2.loese(0); const rt = await t; await w2.takt(20);
+      const ende2 = { rt, s: w2.stream(), live: w2.live() };
+      // (3) … und der neue Wechsel ist schon FERTIG: seine Kamera läuft, wenn das alte Ja kommt
+      const w3 = welt({ geraete: android, capsVon: () => ({}), seiteVon: seite }); await w3.start();
+      GS_KAM_WECHSEL_FRIST_MS = 300;
+      const a3 = gsKam.linse(1); await w3.takt(500);
+      GS_KAM_WECHSEL_FRIST_MS = 8000;
+      const t3 = gsToggleCamera(); await w3.takt();
+      await w3.loese(1); const rt3 = await t3; await w3.takt(20);   // der neue antwortet zuerst
+      const laeuft3 = w3.stream();
+      await w3.loese(0); const ra3 = await a3; await w3.takt(20);   // dann das alte Ja
+      const ende3 = { rt3, laeuft3, ra3, s: w3.stream(), live: w3.live(), sh: w3.shared() };
+      stopCamera();
+      const ok = /^haupt#/.test(lief) && stand.karte === 'Die Kamera antwortet nicht' && stand.offen === 'weit,tele' && stand.marke
+        && nachW0.r0 === false && nachW0.live === 0 && nachW0.s === null && nachW0.karten === 1 && nachW0.cam === 'none'
+        && nachW1.r1 === true && /^tele#/.test(nachW1.s) && nachW1.live.length === 1 && nachW1.live[0] === nachW1.s && nachW1.an === 'Linse 3'
+        && offen2 === 'weit,front' && mitten2.ra === false && mitten2.live === 0 && mitten2.s === null && ende2.rt === true && /^front#/.test(ende2.s) && ende2.live.length === 1 && ende2.live[0] === ende2.s
+        && ende3.rt3 === true && /^front#/.test(ende3.laeuft3) && ende3.ra3 === false && ende3.s === ende3.laeuft3 && ende3.live.length === 1 && ende3.live[0] === ende3.laeuft3 && ende3.sh === ende3.laeuft3;
+      return [ok, { lief, stand, nachW0, nachW1, offen2, mitten2, ende2, ende3 }];
     },
     async 'F28c … SCHEITERT die Anfrage nach der Frist: kein zweiter Versuch, das vorige Objektiv wird nicht angefragt, das Fehlerbild bleibt, wie es ist (K4)'() {
       const w = welt({ geraete: android, capsVon: () => ({}), scheitert: (d) => d === 'weit' ? 'NotReadableError' : null }); await w.start();
@@ -1047,7 +1152,7 @@ function KC_FAELLE() {
         && w.live().length === 0 && !w.toasts().length;
       return [ok, { r, g: w.gums(), k: w.karten(), kt: w.kartenText(), t: w.toasts() }];
     },
-    async 'F28d „Wechseln“ (Front/Rück) antwortet nie: dieselbe Frist, dasselbe Fehlerbild; nach einem Anhalten zeigt die Frist NICHTS, und ausserhalb des Scanners hält sie nur an (K4)'() {
+    async 'F28d „Wechseln“ (Front/Rück) antwortet nicht: dieselbe Frist, dasselbe Fehlerbild — und ein spätes Ja danach öffnet die Frontkamera (das Fehlerbild weg, EIN Track); nach einem Anhalten zeigt die Frist NICHTS, und ausserhalb des Scanners hält sie nur an, ein spätes Ja wird dort geschlossen (K4, spätes Ja)'() {
       const w = welt({ geraete: android, capsVon: () => ({}), seiteVon: seite }); await w.start();
       GS_KAM_WECHSEL_FRIST_MS = 300;
       const p = gsToggleCamera(); await w.takt();
@@ -1055,7 +1160,7 @@ function KC_FAELLE() {
       await w.takt(500);
       const a = { belegt: _gsKamBelegt(), k: w.karten().join(), retry: w.el('sr-retry-cam').style.display, live: w.live().length };
       await w.loese(0); const r = await p; await w.takt(20);
-      const spaet = { r, live: w.live().length, f: window._gsCamFacing, t: w.toasts().length };
+      const spaet = { r, live: w.live().length, f: window._gsCamFacing, t: w.toasts().join(), s: w.stream(), cam: w.el('cam-section').style.display, upload: w.el('upload-section').style.display, belegt: _gsKamBelegt() };
       // zweite Lage: die Kamera-Sitzung wurde ANGEHALTEN, während die Anfrage hängt — die Frist gehört dann niemandem mehr
       const w2 = welt({ geraete: android, capsVon: () => ({}) }); await w2.start();
       GS_KAM_WECHSEL_FRIST_MS = 300;
@@ -1073,7 +1178,7 @@ function KC_FAELLE() {
       await w3.loese(0); await p3; await w3.takt(20);
       fort.live = w3.live().length; fort.s = w3.stream();
       const ok = vor && !a.belegt && a.k === 'Die Kamera antwortet nicht' && a.retry === 'block' && a.live === 0
-        && spaet.r === false && spaet.live === 0 && spaet.f === 'environment' && spaet.t === 0
+        && spaet.r === true && spaet.live === 1 && /^front#2$/.test(spaet.s) && spaet.f === 'user' && spaet.t === '🤳 Front-Kamera aktiv' && spaet.cam !== 'none' && spaet.upload === 'none' && !spaet.belegt
         && weg.k === 0 && weg.upload !== 'block' && weg.live === 0
         && fort.k === 0 && fort.upload !== 'block' && !fort.belegt && fort.live === 0 && fort.s === null;
       return [ok, { vor, a, spaet, weg, fort }];
@@ -1308,7 +1413,7 @@ async function objektive(melde, fehler) {
     const m = ruempfe[k].match(/(^|[^.\w$])stream\s*=[^=]|_gsSharedCameraStream\s*=[^=]/g);
     if (m) schreiber.push(k + ': ' + m.map(x => x.trim()).join(' · '));
   });
-  const uebern = schnitt('\nfunction _gsKamUebernehmen(s, gen){', '\nfunction _gsKamStreamStoppen(){');
+  const uebern = schnitt('\nfunction _gsKamUebernehmen(s, gen, platz){', '\nfunction _gsKamStreamStoppen(){');
   const einSchreiber = !fehlt.length && !schreiber.length && !!uebern && /(^|[^.\w$])stream\s*=\s*s;/.test(uebern);
   melde('Quelltext: `stream` schreibt nur der Übernehmer — nicht der Start, nicht Front/Rück, nicht der Objektivwechsel', einSchreiber,
     einSchreiber ? '0 Zuweisungen in _gsKamStarten, gsToggleCamera und gsKam; _gsKamUebernehmen setzt `stream = s`'
