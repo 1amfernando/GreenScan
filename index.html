@@ -44109,8 +44109,19 @@ function _gsStimmeSatz(zustand, geraete) {
     default: return geraete ? _gsSatz('Mein Sensor meldet noch nichts Brauchbares.') : _gsSatz('Ich habe keinen Sensor, deshalb weiss ich nicht, wie es mir geht.');
   }
 }
-function _gsStimmeAlle() { var o = safeGetItem(GS_STIMME_KEY, {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
-function _gsStimmeVerlauf(pid) { var a = _gsStimmeAlle()[pid]; return Array.isArray(a) ? a : []; }
+// Die Ablage hat KEINEN Prototyp: der Schluessel ist eine Pflanzen-Id aus fremder Hand (Backup, Abgleich), und
+// „__proto__“ besteht _gsIdSicher. Auf einem gewoehnlichen Objekt setzte `o[pid] = liste` damit den Prototyp
+// statt eines Eintrags — gespeichert wurde „{}“, und das Schreiben meldete Erfolg (Lesefund L7).
+function _gsStimmeAlle() {
+  var o = safeGetItem(GS_STIMME_KEY, {}), n = Object.create(null);
+  if (o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(function (k) { n[k] = o[k]; });
+  return n;
+}
+// Nur Eintraege, die welche sind: ein `null` im gespeicherten Verlauf liess das Zeichnen werfen (Lesefund s11).
+function _gsStimmeVerlauf(pid) {
+  var a = _gsStimmeAlle()[pid];
+  return Array.isArray(a) ? a.filter(function (e) { return e && typeof e === 'object'; }) : [];
+}
 function _gsStimmeSchreiben(pid, liste) {
   var o = _gsStimmeAlle(); o[pid] = liste.slice(-GS_STIMME_MAX);
   return localStorage.setItem(GS_STIMME_KEY, JSON.stringify(o)) !== false;

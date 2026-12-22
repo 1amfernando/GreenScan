@@ -160,5 +160,24 @@ try {
   pruefe('s8 · Knopf, Titel und Leerzustand stehen im Uebersetzer-Sammler', fest.filter((t) => gesammelt.indexOf(t) < 0), []);
 } catch (e) { pruefe('s8 · Uebersetzer-Sammler laeuft', 'WIRFT: ' + e.message, 'laeuft'); }
 
+// ── Teil 4 · die Ablage (L7, s11): echte _gsStimmeAlle / _gsStimmeVerlauf / _gsStimmeSchreiben, gestellter Speicher ──
+try {
+  const konst = (html.match(/\nvar GS_STIMME_KEY = [^\n]*\n/) || [''])[0];
+  const lager = {};
+  const A = {};
+  new Function('safeGetItem', 'localStorage', 'A', konst + ['_gsStimmeAlle', '_gsStimmeVerlauf', '_gsStimmeSchreiben'].map(ausziehen).join('\n') + '\nA.verlauf = _gsStimmeVerlauf; A.schreiben = _gsStimmeSchreiben; A.key = GS_STIMME_KEY; A.max = GS_STIMME_MAX;')(
+    (k, vorgabe) => { try { const v = JSON.parse(lager[k]); return v == null ? vorgabe : v; } catch (_) { return vorgabe; } },
+    { setItem: (k, v) => { lager[k] = String(v); return true; } }, A);
+  const eintrag = (t) => ({ ts: 't', von: 'pflanze', z: 'gut', text: t });
+  pruefe('Ablage · schreiben und lesen', [A.schreiben('p1', [eintrag('a')]), A.verlauf('p1').length], [true, 1]);
+  pruefe('L7 · eine Pflanzen-Id „__proto__“ verliert ihren Verlauf nicht (und der von p1 bleibt)', [A.schreiben('__proto__', [eintrag('b'), eintrag('c')]), A.verlauf('__proto__').length, A.verlauf('p1').length, /"__proto__"/.test(lager[A.key])], [true, 2, 1, true]);
+  pruefe('L7 · „constructor“ und „toString“ sind leere Verlaeufe, keine Funktionen', [A.verlauf('constructor'), A.verlauf('toString')], [[], []]);
+  lager[A.key] = JSON.stringify({ p1: [null, eintrag('a'), 7, 'x'] });
+  pruefe('s11 · ein null im gespeicherten Verlauf faellt beim Lesen heraus', A.verlauf('p1').map((e) => e.text), ['a']);
+  const viele = []; for (let i = 0; i < A.max + 5; i++) viele.push(eintrag('n' + i));
+  A.schreiben('p1', viele);
+  pruefe('Ablage · der Deckel haelt die juengsten Eintraege', [A.verlauf('p1').length, A.verlauf('p1').pop().text], [A.max, 'n' + (A.max + 4)]);
+} catch (e) { pruefe('Ablage · laeuft', 'WIRFT: ' + e.message, 'laeuft'); }
+
 console.log('stimme_check: ' + gruen + ' gruen, ' + rot + ' rot');
 process.exit(rot ? 1 : 0);
