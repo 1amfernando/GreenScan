@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-08-7f19",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "23:12:07",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.104",
+  "titel": "sbFetch macht aus jeder 200-Antwort mit leerem, unlesbarem oder abgebrochenem Rumpf einen Erfolg mit data = {}",
+  "vorschlag": "In sbFetch einen unlesbaren Rumpf als Fehler melden (eigener Code), mit einem Fall in robust_check; vorher die Aufrufer zaehlen, die bei 204/leerem Rumpf auf {} bauen (return=minimal).",
+  "beleg": [
+    "Gegenpruefung zu (kia) Z3, 08.12.2026, an der ausgeschnittenen sbFetch in Node: resp.json().catch(function(){ return {}; }) und danach {data: data, error: null}. doAdminLogin las das als Server-Nein (seit (kia) nicht mehr: eine Antwort ohne Boolean ist keine Antwort, robust_check A6). Wie viele der uebrigen Aufrufer ein leeres Objekt fuer eine Antwort halten, ist nicht gezaehlt."
+  ],
+  "stichworte": [
+    "sbfetch",
+    "fehler-als-antwort"
+  ]
+}

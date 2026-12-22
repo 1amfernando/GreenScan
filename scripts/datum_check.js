@@ -374,6 +374,30 @@ const SEITE = [
       return { ok: true, info: 'Mitternacht 11 und 10 · Sommerzeit März 11 · Oktober 10 · nach Mitternacht ein neuer Tag (vier Tage, in UTC drei)' };
     },
   },
+  {
+    name: 'T10 · „Mir fällt auf" (L3) zitiert eine Notiz mit dem Tag der Person: notiert um 00:45 Ortszeit am 16.07. heisst „am 16.07." — in UTC wäre es der 15.07.',
+    lauf: () => {
+      const schl = ['gs_gartentagebuch', 'gs_garden_diary_cache', 'gs_weather_cache', 'gs_lina_einblick'];
+      const alt = { mp: myPlants, pl: plantings, ga: gardens, ls: schl.map(k => localStorage.getItem(k)) };
+      try {
+        if (typeof _gsLinaAuffaellig !== 'function') return { fehlt: true };
+        localStorage.setItem('gs_gartentagebuch', '[]');
+        ['gs_garden_diary_cache', 'gs_weather_cache', 'gs_lina_einblick'].forEach(k => localStorage.removeItem(k));
+        myPlants = [{ id: 't10r', name: 'Rose', location: 'Garten', tasks: {}, diary: [{ ts: '2026-07-15T22:45:00Z', action: 'pest', title: 'Blattläuse' }] }];
+        plantings = []; gardens = [];
+        return { punkte: _gsLinaAuffaellig().map(x => x.art + ': ' + x.satz) };
+      } finally {
+        myPlants = alt.mp; plantings = alt.pl; gardens = alt.ga;
+        schl.forEach((k, i) => { if (alt.ls[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, alt.ls[i]); });
+      }
+    },
+    urteil: (r) => {
+      if (r.fehlt) return { ok: false, warum: '_gsLinaAuffaellig fehlt' };
+      const soll = 'schaedling: Rose: Schädling notiert am 16.07. — „Blattläuse".';
+      if (r.punkte.length !== 1 || r.punkte[0] !== soll) return { ok: false, warum: JSON.stringify(r.punkte) + ' statt [' + soll + ']' };
+      return { ok: true, info: 'notiert 00:45 Ortszeit → „am 16.07." (in UTC der 15.07.)' };
+    },
+  },
 ];
 
 (async () => {

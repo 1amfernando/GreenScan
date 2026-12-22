@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-4c51f8d1",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Entfernte eigene Art: Die App liest die Online-Kopie nirgends — Empfehlung: gar nicht erst hochladen; „Scan löschen“ nimmt den Steckbrief bewusst nicht mit",
+  "text": "Vorarbeit für die Entscheidung (gemessen auf v33.112 am 22.12.2026, von einem zweiten Agenten gegengeprüft): Zwei Angaben der Frage stimmen nicht: Die Zeile schreibt gsAutoEnrichNewSpecies ab 75 %, nicht gsSaveConfirmedScan, und user_species hat INSERT und SELECT, aber kein DELETE. Drei Wege: gar nicht mehr hochladen (nur App, alte Kopien bleiben bis zur Kontolöschung) · auch online löschen (DELETE-Regel in der Datenbank UND eine Änderung in der App) · so lassen (die Rückfrage sagt es heute ehrlich). Der zweite Teil ist beantwortet: „Scan löschen“ nennt nur diesen Scan, für die Art gibt es seit S1 den eigenen Knopf.",
+  "beleg": [
+    "index.html:37246 (einziger Zugriff auf user_species, POST), 37207 (Schwelle 75), 27031-27037 (Rückfrage), 21871-21893 (Scan löschen) · scripts/rls/live_policies.json:167 (Stand 10.11.2026) · loeschung_regeln.mjs:65 („Konto löschen“ räumt die Tabelle)."
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-4b7b"
+    }
+  ]
+}
