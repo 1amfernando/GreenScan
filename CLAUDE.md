@@ -1672,6 +1672,18 @@ Funde der anderen) → gegenprüfen → aufs Brett.
 ## 6 · Deployment
 
 - Push auf `main` → Cloudflare Pages baut automatisch (kein Build-Step).
+- **Cloudflare baut JEDEN Push JEDES Branches, im Gratis-Tarif höchstens 500-mal im Monat.** Gezählt am
+  22.12.2026 (GitHubs Aktivitäts-Liste): 341 Pushes seit dem 1.12., 106 davon an diesem einen Tag, 186
+  ohne jede Änderung an der App (Stichprobe: 45 von 45 mit einem Bau). Dass der Gratis-Tarif gilt, zeigen die Läufe: nie zwei zugleich. Ist die
+  Grenze erreicht, kommt voraussichtlich auch ein Merge auf `main` nicht mehr live (was genau geschieht,
+  sagt die Cloudflare-Doku nicht). Darum:
+  - Ändert ein Push **nichts an der App** (Brett, Warteschlange, Doku), beginnt die Nachricht seines letzten
+    Commits mit `[CF-Pages-Skip]`. Gemessen: kein Lauf; GitHub Actions läuft weiter. Nie `[skip ci]` — das
+    hielte auch die CI an. Und nie auf einem Commit, der die App ändert: wird sein Titel der Titel des
+    Merges auf `main`, geht die Version nie live, ohne dass etwas meldet.
+  - **Nach jedem Merge den Lauf „Cloudflare Pages“ auf dem Merge-Commit ansehen.** Rot oder gar keiner heisst:
+    gemergt, aber nicht live (`218a710` am 22.12.: 5:39 min, dann „Build failed“, ohne Fehler im Inhalt).
+  - Dauerhaft löst es ein Schalter bei Cloudflare, den nur Fernando setzen kann (STATUS §2, brett:2026-12-22-70eb9ccb).
 - `_headers` und `sw.js` greifen erst nach Re-Deploy + Hard-Refresh.
 - **Seit v33.25 kommen Service-Worker-Updates OHNE Klick** — die App wendet
   einen wartenden Worker beim Start oder beim Zurückkommen nach ≥ 5 min

@@ -1030,6 +1030,11 @@ function bezuege(b) {
     return { art: x.slice(0, i).trim(), id: finde(b, x.slice(i + 1)).id };
   }));
 }
+// Der eine Befehl, der einen Eintrag fuer andere sichtbar macht — mit der Marke, die Cloudflare den Bau erspart (A.OHNE_BAU).
+function sichtbarErst(nachricht) {
+  return '\nNoch NICHT sichtbar fuer andere. Erst nach:  git add ' + A.ORDNER + ' && git commit -m "' + A.OHNE_BAU + ' ' + nachricht + '" && git push -u origin HEAD'
+    + '\n(' + A.OHNE_BAU + ' vorn: ein Eintrag aendert nichts an der App, Cloudflare muss dafuer nicht bauen. Weg damit, sobald derselbe Push die App aendert.)';
+}
 function schreiben(e, vonVorab) {
   if (!e.stand) { const v = laufendeVersion(); if (v) e.stand = v; }
   const absicht = e.art === 'lage' || e.art === 'halt', von = absicht ? (vonVorab || vonFuerAbsicht(e.art)) : ich();
@@ -1055,7 +1060,7 @@ function schreiben(e, vonVorab) {
   }
   // Kritisch oder an Fernando: er liest STATUS §2 — sonst wird der Pruefstand (A5/A7) rot, und das erst in der CI.
   if (e.dringlichkeit === 'kritisch' || e.an === 'fernando') aus('\nKRITISCH bzw. an Fernando: diese Zeile gehoert in STATUS.md §2 (oder docs/FUER-FERNANDO.md), sonst wird austausch_check ' + (e.an === 'fernando' ? 'A5' : 'A7') + ' rot:\n  brett:' + g.id + ' — ' + knapp(g.titel, 120));
-  aus('\nNoch NICHT sichtbar fuer andere. Erst nach:  git add ' + A.ORDNER + ' && git commit -m "Austausch: ' + g.art + ' ' + g.id + '" && git push -u origin HEAD');
+  aus(sichtbarErst('Austausch: ' + g.art + ' ' + g.id));
 }
 function neu() {
   const art = o._[0];
@@ -1125,7 +1130,7 @@ function einspielen() {
   r.auswaerts.forEach(m => aus('Bezug ueber die Branch-Grenze: ' + m.id + ' liegt nur auf ' + nameSicher(m.quelle) + ' (der Bezug nennt den Branch)'));
   const krit = r.geschrieben.filter(g => { const x = Array.isArray(roh) ? roh[r.geschrieben.indexOf(g)] : null; return x && (x.dringlichkeit === 'kritisch' || x.an === 'fernando'); });
   if (krit.length) { aus('\nKRITISCH bzw. an Fernando — diese Zeilen gehoeren in STATUS.md §2 (sonst wird austausch_check A5/A7 rot):'); krit.forEach(g => aus('  brett:' + g.id + ' — ' + knapp(g.titel, 120))); }
-  aus('\nNoch NICHT sichtbar fuer andere. Erst nach:  git add ' + A.ORDNER + ' && git commit && git push -u origin HEAD');
+  aus(sichtbarErst('Austausch: ' + r.geschrieben.length + ' Eintraege'));
 }
 function erntenBefehl() {
   const r = A.ernten(WURZEL);

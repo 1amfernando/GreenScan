@@ -26,6 +26,10 @@ import os from 'node:os';
 
 export const ORDNER = 'docs/austausch/eintraege';
 export const STATUS_ORDNER = 'docs/status';   // die Routine-Eintraege, je eine Datei (seit 22.12.2026) — Leser: statusDatei
+// Cloudflare baut JEDEN Push jedes Branches, im Gratis-Tarif hoechstens 500-mal im Monat (CLAUDE.md §6). Steht diese Marke GANZ VORN
+// in der Nachricht, entfaellt der Bau; GitHub Actions kennt sie nicht und laeuft weiter (`[skip ci]` hielte auch die CI an). Ein
+// Brett-Commit aendert nichts an der App — darum steht sie in jedem Befehl, den das Werkzeug dafuer nennt.
+export const OHNE_BAU = '[CF-Pages-Skip]';
 
 // ── Das Vokabular. Die Liste ist die Pruefung.
 export const ARTEN = Object.assign(Object.create(null), {

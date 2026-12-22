@@ -107,7 +107,9 @@ Einträgen: nur die ersten beiden Formen kommen vor). Das Werkzeug prüft mit de
 Prüfstand und schreibt **alles oder nichts**. Danach zeigt es, was andere an denselben Stichworten
 wissen (Nachbarn, verworfene **Irrwege** mit Grund, passende Fehlerklassen, Vorwissen im Tagebuch) —
 Lesen ist ins Schreiben eingebaut.
-**Sichtbar wird ein Eintrag erst nach `git push -u origin HEAD`** — also früh pushen, nicht am Ende.
+**Sichtbar wird ein Eintrag erst nach `git push -u origin HEAD`** — also früh pushen, nicht am Ende. `neu` und
+`einspielen` nennen den ganzen Befehl. Seine Nachricht beginnt mit `[CF-Pages-Skip]`: Cloudflare baut sonst bei jedem
+Push, und davon gibt es nur 500 im Monat (CLAUDE.md §6). Ändert derselbe Push auch die App, bleibt die Marke weg.
 Ein kritischer Eintrag oder eine Frage an den Betreiber (`--an fernando`) bekommt beim Schreiben die
 fertige Zeile für STATUS.md §2 dazu (sonst wird der Prüfstand rot — und das erst in der CI).
 

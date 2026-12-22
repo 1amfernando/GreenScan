@@ -7233,6 +7233,40 @@ const FAELLE = [
       return { ok: true, info: 'ohne Warteschlange unveraendert · vier versprochene Nummern uebersprungen (auch „.04/.05" und fett), sechs andere Zahlen im selben Text nicht · der Koordinator ist, wer die Datei zuletzt fuehrte, hoechstens 14 Tage alt · die eigene Nummer in seiner Reihe wird benannt, eine freie nicht, eine vom Vorgaenger im Stapel geerbte auch nicht · Steuerzeichen kommen nicht an' };
     },
   },
+  {
+    name: 'C44 · Ein Brett-Commit loest bei Cloudflare keinen Bau aus (22.12.2026: 500 im Monat, 186 von 341 Pushes aenderten nichts an der App) · der Befehl, den `neu` und `einspielen` nennen, wird AUSGEFUEHRT: seine Nachricht beginnt mit der Marke, haelt aber GitHub Actions nicht an, und er traegt nur das Brett',
+    lauf: () => {
+      const f = []; let r0 = null, zahl = 0;
+      // Was GitHub Actions anhielte (die Liste aus der GitHub-Doku) — die Marke darf nie eines davon werden.
+      const haeltCi = /\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks: *true/im;
+      try {
+        r0 = eintragsRepo('ohnebau');
+        const { d, schreib } = r0;
+        g(d, ['push', '-q', 'origin', 'main']); g(d, ['checkout', '-q', '-b', 'claude/ich']);
+        const wer = { GIT_AUTHOR_NAME: 'p', GIT_AUTHOR_EMAIL: 'p@example.com', GIT_COMMITTER_NAME: 'p', GIT_COMMITTER_EMAIL: 'p@example.com', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'commit.gpgsign', GIT_CONFIG_VALUE_0: 'false' };
+        const fuehreAus = (was, r) => {
+          const m = /Erst nach: {2}(git add [^\n]+)/.exec(r.aus);
+          if (r.code !== 0 || !m) { f.push(was + ': nennt keinen Befehl (Exit ' + r.code + '): ' + kurz(r.aus, 200)); return; }
+          // Etwas, das NICHT aufs Brett gehoert, liegt daneben: der Befehl laesst es liegen.
+          schreib('index.html', QUELLE + '// Arbeit ' + was + '\n');
+          try { cp.execFileSync('bash', ['-c', m[1]], { cwd: d, env: Object.assign({}, process.env, wer), stdio: ['ignore', 'ignore', 'pipe'] }); }
+          catch (e) { f.push(was + ': der genannte Befehl laeuft nicht: ' + kurz(String(e.stderr || e.message), 200)); return; }
+          const text = String(g(d, ['log', '-1', '--format=%B', 'refs/remotes/origin/claude/ich'])), dateien = String(g(d, ['show', '--name-only', '--format=', 'refs/remotes/origin/claude/ich'])).trim().split('\n');
+          if (text.toLowerCase().indexOf('[cf-pages-skip] ') !== 0) f.push(was + ': die Nachricht auf origin beginnt nicht mit der Marke, Cloudflare baut also: „' + kurz(text, 90) + '"');
+          if (haeltCi.test(text)) f.push(was + ': die Nachricht haelt GitHub Actions an: „' + kurz(text, 90) + '"');
+          if (!dateien.length || dateien.some(x => x.indexOf(A.ORDNER + '/') !== 0)) f.push(was + ': der Commit traegt mehr als das Brett: ' + dateien.join(', '));
+          zahl++;
+        };
+        fuehreAus('neu', werkzeug(d, ['neu', 'idee', '--titel', 'gsEins einmal rechnen', '--stichwort', 'gsEins', '--nutzen', 'eine Rechnung', '--pruefbar', 'ein Fall']));
+        schreib('stapel.json', JSON.stringify([{ art: 'idee', titel: 'gsZwei einmal rechnen', stichworte: ['gsZwei'], nutzen: 'eine Rechnung', pruefbar: 'ein Fall' }]));
+        fuehreAus('einspielen', werkzeug(d, ['einspielen', path.join(d, 'stapel.json')]));
+        // Die Regel steht dort, wo eine Sitzung liest, wie man committet — mit derselben Marke wie im Werkzeug.
+        for (const x of ['CLAUDE.md', 'docs/memory/08-arbeitsweise.md', 'docs/austausch/README.md']) if (fs.readFileSync(path.join(WURZEL, x), 'utf8').indexOf(A.OHNE_BAU) < 0) f.push(x + ' nennt die Marke ' + A.OHNE_BAU + ' nicht');
+      } finally { if (r0) r0.weg(); }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: zahl + ' genannte Befehle ausgefuehrt und auf origin nachgelesen · die Arbeit daneben blieb liegen · Regel in CLAUDE.md, docs/memory/08 und der README' };
+    },
+  },
 ];
 
 (async function haupt() {

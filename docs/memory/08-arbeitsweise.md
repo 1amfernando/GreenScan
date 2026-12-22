@@ -182,7 +182,12 @@ v33.55 waren danach Worker, Manifest, `_redirects`, der Seiten-Block und elf
 Pruefstands-Faelle weg; nur der gepushte Zwischenstand-Commit stand noch, und
 mit ihm verschwanden auch die nachinstallierten Android-Werkzeuge (`apk_check`
 sagt dann „nicht pruefbar", nie gruen). Ein Commit + Push je fertigem Teil
-kostet nichts; der Merge buendelt sie ohnehin.
+genuegt aber: gratis ist er nicht. An einem offenen PR kostet er eine CI-Stunde,
+und Cloudflare baut jeden Push jedes Branches, hoechstens 500 im Monat — danach
+kommt voraussichtlich auch `main` nicht mehr live. **Aendert der Push nichts an der App (Brett,
+Doku), beginnt die Nachricht mit `[CF-Pages-Skip]`** — nie `[skip ci]`, nie an einem
+Commit, der die App aendert. Nach einem Merge den Lauf „Cloudflare Pages" auf dem
+Merge-Commit ansehen: rot oder keiner heisst nicht live (CLAUDE.md §6).
 
 Nie direkt auf `main`. Nie DDL auf der Produktivdatenbank — Migrationen
 liegen in `supabase/migrations/` und heissen „nicht angewandt", bis Fernando
