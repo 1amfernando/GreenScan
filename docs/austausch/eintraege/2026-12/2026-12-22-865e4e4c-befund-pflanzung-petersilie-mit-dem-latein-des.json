@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-22-865e4e4c",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "07:48:19",
+  "von": "sitzung/lokal/l3-main",
+  "stand": "v33.118",
+  "titel": "Pflanzung „Petersilie“ mit dem Latein des Schierlings: Ernte-Schätzung und 6 Gartenrezepte — das Latein eines KI-Plans steht in variety, und weder R3 noch _gsPflanzeArt prüft es",
+  "vorschlag": "(1) Die Übernahme eines KI-Plans schreibt das Latein der KI auch nach latin (variety bleibt für die Anzeige) — oder _gsPflanzeArt liest variety, wenn es ein Binomen der Artenliste ist (ein Sortenname wie „Cherry Bomb“ ist keins). (2) R3 in gsKalenderEreignisse fragt _gsPflanzeArt(p) und lässt die Schätzung bei 'gift' weg — dann gilt es auch für „Mir fällt auf“. Je ein Fall (kalender_check, sensor_check Lina 17/24) mit Gegenprobe.",
+  "beleg": [
+    "Gemessen am 22.12.2026 auf 0230f4e (L3 auf main c07a35a), gestellte Uhr 01.09.2025 Mittag, Pflanzung {name:'Petersilie', variety:'Conium maculatum'} — so schreibt die Übernahme eines KI-Plans (variety: p.latin): gsKalenderEreignisse → „Petersilie — Ernte voraussichtlich“ am 04.09.; „Mir fällt auf“ (L3) → „Petersilie: voraussichtlich erntereif um den 04.09.“; _gsPflanzeArt → Petroselinum crispum (quelle kultur), denn es liest species/latin/lat, nie variety; gsGartenRezepte → 6 Rezepte.",
+    "Dieselbe Pflanzung mit dem Latein in latin: _gsPflanzeArt → grund 'gift', gsGartenRezepte → 0 Rezepte — die Ernte-Schätzung bleibt trotzdem, weil R3 die Pflanzung nach dem NAMEN einer Kultur zuordnet (_gsKulturZuPflanze) und keine Giftprüfung fragt. Ebenso {name:'Schnittlauch', variety:'Colchicum autumnale'}: Ernte-Schätzung im Kalender und in L3.",
+    "Über alle 41 Kulturen sagt _gsPflanzeArt nie 'gift', weder nach Namen noch mit ihrem eigenen Latein (Name: 21 name · 15 kultur · 3 mehrdeutig · 2 unbekannt; Latein: 37 latein · 2 unbekannt) — eine Sperre auf 'gift' in R3 träfe keine Kultur."
+  ],
+  "stichworte": [
+    "gift-linie",
+    "kalender",
+    "gartenrezepte",
+    "ki-plan",
+    "mir-faellt-auf"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "variety: p.latin || '',"
+    },
+    {
+      "datei": "index.html",
+      "text": "titel: (p.name || '') + ' — Ernte voraussichtlich'"
+    },
+    {
+      "datei": "index.html",
+      "text": "var eigen = String(p.species || p.latin || p.lat || '').trim();"
+    }
+  ]
+}
