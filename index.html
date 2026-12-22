@@ -9981,8 +9981,10 @@ function gsNewPlantCard(p) {
 // Welche Karte offen ist und welcher Abschnitt gezeigt wird, merkt sich nur der
 // Arbeitsspeicher: nach dem Abhaken zeichnet renderMyPlants die Liste neu, und die
 // Karte blieb bis hierher nicht offen — man landete wieder in der zugeklappten Liste.
-var _gsProfilOffen = {};     // { plantId: true }
-var _gsProfilAbschnitt = {}; // { plantId: 'pflege' | 'verlauf' | 'standort' | 'notizen' | 'fotos' }
+// Ohne Prototyp (F4): der Schluessel ist eine Pflanzen-Id aus Speicher, Cloud oder Backup. An `{}` ist
+// `x['constructor']` eine Funktion und damit wahr — eine Pflanze mit dieser Id kam aufgeklappt zurueck.
+var _gsProfilOffen = Object.create(null);     // { plantId: true }
+var _gsProfilAbschnitt = Object.create(null); // { plantId: 'pflege' | 'verlauf' | 'standort' | 'notizen' | 'fotos' }
 var GS_PROFIL_ABSCHNITTE = [
   { k: 'pflege',   emoji: '🌱' }, { k: 'verlauf', emoji: '📓' }, { k: 'standort', emoji: '📍' },
   { k: 'notizen',  emoji: '📝' }, { k: 'fotos',   emoji: '📸' }
@@ -43448,7 +43450,7 @@ function renderMyPlants() {
   try { if (typeof myPlants !== 'undefined' && Array.isArray(myPlants)) _alleMitAufgaben = _alleMitAufgaben.concat(myPlants); } catch(_){}
   try { if (typeof plantings !== 'undefined' && Array.isArray(plantings)) _alleMitAufgaben = _alleMitAufgaben.concat(plantings); } catch(_){}
   var allDue = (typeof gsGetDueTasks === 'function') ? (gsGetDueTasks() || []) : [];   // {plant, key, days, def}
-  var _mitAufgabe = {};
+  var _mitAufgabe = Object.create(null);   // Schluessel = Pflanzen-Id: ohne Prototyp, sonst gilt die Id „constructor“ als „mit Aufgabe“ (F4)
   allDue.forEach(function(x){ if (x && x.plant) _mitAufgabe[x.plant.id] = true; });
   var okCount = _alleMitAufgaben.filter(function(p){ return p && !_mitAufgabe[p.id]; }).length;
   var overdueCount = allDue.filter(function(x){ return x.days <= 0; }).length;

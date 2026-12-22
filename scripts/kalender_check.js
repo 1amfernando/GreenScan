@@ -983,6 +983,49 @@ const FAELLE = [
     },
   },
   {
+    // F4 (Lese-Prüfung #383): drei Wörterbücher mit der Pflanzen-Id als Schlüssel waren `{}` — _gsProfilOffen,
+    // _gsProfilAbschnitt (Pflanzenprofil) und _mitAufgabe (Kachel „versorgt"). `{}['constructor']` ist eine Funktion
+    // und damit wahr: eine Pflanze mit so einer Id (aus einem Backup, aus der Cloud) kam aufgeklappt zurück und
+    // fehlte unter „versorgt". Die Ids gehen durch _gsIdSicher — „constructor" besteht dessen Alphabet.
+    name: 'Pflanzenprofil · eine Pflanze, deren Id „constructor" oder „toString" lautet, ist nicht von selbst aufgeklappt und zählt als versorgt',
+    lauf: async () => {
+      const sichern = { mp: myPlants, pl: (typeof plantings !== 'undefined') ? plantings : null, lsP: localStorage.getItem('ps_myplants') };
+      const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
+      try {
+        const frisch = { water: { active: true, intervalDays: 14, lastDone: iso(n - 1 * D) } };
+        myPlants = [
+          { id: 'constructor', name: 'Konstruktor', emoji: '🌿', tasks: JSON.parse(JSON.stringify(frisch)) },
+          { id: 'toString',    name: 'Zeichenkette', emoji: '🌿', tasks: JSON.parse(JSON.stringify(frisch)) },
+          { id: 'f4-normal',   name: 'Gewoehnlich', emoji: '🌿', tasks: JSON.parse(JSON.stringify(frisch)) },
+        ];
+        plantings = [];
+        switchTab('favs'); renderMyPlants();
+        const zu = id => { const e = document.getElementById('expand-' + id); return e ? getComputedStyle(e).display === 'none' : null; };
+        const stand = ['constructor', 'toString', 'f4-normal'].map(id => id + ':' + (zu(id) === null ? 'fehlt' : zu(id) ? 'zu' : 'OFFEN')).join(' ');
+        if (/fehlt/.test(stand)) return { ok: false, warum: 'Fall nicht hergestellt: ' + stand };
+        if (/OFFEN/.test(stand)) return { ok: false, warum: 'ohne einen Tipp aufgeklappt: ' + stand + ' — das Wörterbuch der offenen Karten hat einen Prototyp' };
+        const ok = +document.getElementById('plants-ok-count').textContent, fael = +document.getElementById('plants-due-count').textContent;
+        if (ok !== 3 || fael !== 0) return { ok: false, warum: 'drei frisch gegossene Pflanzen: „versorgt" ' + ok + ' (erwartet 3), „heute fällig" ' + fael + ' — eine Id wie „constructor" gilt als „mit Aufgabe"' };
+        // Bedienung bleibt: aufklappen, Abschnitt wählen, neu zeichnen → offen im gewählten Abschnitt; zuklappen → zu
+        document.querySelector('[data-action="toggle"][data-id="constructor"]').click();
+        document.querySelector('#expand-constructor [role="tab"][data-abschnitt="notizen"]').click();
+        renderMyPlants();
+        const ex = document.getElementById('expand-constructor');
+        const sicht = Array.from(ex.querySelectorAll('[role="tabpanel"]')).filter(t => !t.hidden).map(t => t.getAttribute('data-abschnitt')).join(',');
+        if (getComputedStyle(ex).display === 'none' || sicht !== 'notizen') return { ok: false, warum: 'nach Aufklappen, „Notizen" und Neuzeichnen: ' + (getComputedStyle(ex).display === 'none' ? 'zu' : 'offen') + ', sichtbar ' + sicht };
+        if (!zu('toString') || !zu('f4-normal')) return { ok: false, warum: 'eine andere Karte ging mit auf' };
+        document.querySelector('[data-action="toggle"][data-id="constructor"]').click();
+        renderMyPlants();
+        if (!zu('constructor')) return { ok: false, warum: 'nach dem Zuklappen und Neuzeichnen wieder offen' };
+        return { ok: true, info: 'constructor · toString · gewöhnlich: alle zu, 3 versorgt · aufklappen/Abschnitt/neu zeichnen/zuklappen wie bei jeder Id' };
+      } finally {
+        myPlants = sichern.mp; if (sichern.pl) plantings = sichern.pl;
+        if (sichern.lsP === null) localStorage.removeItem('ps_myplants'); else localStorage.setItem('ps_myplants', sichern.lsP);
+        try { renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
     name: 'Heute im Kalender · die Startseite nennt heutige Aussaatfenster und Plan-Termine unter „Heute zu tun" — dieselbe Antwort wie der Kalender; ohne Ereignis keine Zeile; der Kopf zählt weiter nur Aufgaben',
     lauf: async () => {
       // v33.19. Bis dahin las die Startseite nur gsGetDueTasks — wer heute
