@@ -12,6 +12,18 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-22 v33.121 — Eibe: kein Text nennt einen Teil ungiftig; 43 verrutschte Verwechslungs-Hinweise der Reihe P008–P050 entfernt
+
+**Auftrag:** A-06 und A-06b (Brücken-Sitzung, vom Koordinator als Paket „Eibe + P-Reihe“ angenommen, Daten-only). Beides geht nur zur vorsichtigen Seite.
+- **Eibe:** T017, T088, T118, BA040 sagten, der rote Samenmantel/das Fruchtfleisch sei ungiftig oder „ausser“-Ausnahme; jetzt „nicht probieren, alle Teile tödlich giftig“. `tox` bleibt 5, T088 `season` ohne „(Beeren)“. `robust_check` „Giftlinie · Daten“ sperrt bei Taxus „ungiftig/essbar/ausser … Frucht“ (rot auf den alten Daten).
+- **P008–P050:** das Feld `lookalike` trug die Art eines anderen Eintrags (P031 Herbstzeitlose „Anderer Giersch“, P030 Maiglöckchen „Anderes Vergissmeinnicht“). 43 Texte geleert (die App zeigt ihren allgemeinen Hinweis); gesetzt: P030 und P031 → „Bärlauch“, P040 → „Weisser Germer (GIFTIG!)“. Neuer Fall: ein lookalike der Reihe muss eine Art nennen, die im Eintrag vorkommt; P001/P030/P031 nennen sich gegenseitig.
+- **Gemessen:** Feld für Feld alt ↔ neu über alle 4'556 Rohzeilen: geändert nur lookalike (43), desc/warning (je 4), season/uses (je 1, T088). `_gsArtAnzeige` (tox, edible, toxic, _korrigiert) für alle 4'552 Einträge: 0 Unterschiede, im Warnsatz genau die vier Eiben. P013 und P031 gerendert: kein „undefined“, kein leeres Feld.
+- **Prüfstand angepasst:** `scan_check` SU9 nutzte das verrutschte „Anderer Giersch“ der Herbstzeitlose als Köder der Namensregel; Paar jetzt „giersch“ → Wiesenkerbel. Gegenprobe: mit ausgebauter Namens-Beschränkung wird SU9 rot, auch für das neue Paar.
+- `data/plants.v1.js?v=15`, Prüfsumme in `robust_check`.
+
+**Offen:** nichts (A-02 konkrete Verwechslungsarten, A-03, A-04 folgen als eigene Pakete nach den Nutzpflanzen).
+**Nicht geprüft:** keine Fachperson hat die Texte gelesen; ob die Verwechslungsarten aller übrigen Reihen (Platzhalter wie „Andere Nadelbäume“) stimmen, ist A-02; P051–P059 tragen weiter „Ähnliche Arten gleicher Familie“.
+
 ### 2026-12-22 v33.120 — Giftlinie nach L3: keine Ernte-Schätzung und keine Gartenrezepte für eine Pflanzung mit dem Latein einer giftigen Art, auch im Sortenfeld
 
 **Auftrag:** Brett 865e4e4c, vom Koordinator als nächste Scheibe nach L3 gesetzt, mit Vorrang vor allem anderen in der Reihe. Der Plan
@@ -21764,7 +21776,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.120` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.119) · SW-Cache `gs-v33.120` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.121` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.120) · SW-Cache `gs-v33.121` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
 - **Frontend:** `index.html` **110'163 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.120, 22.12.2026, 7'296'617 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
