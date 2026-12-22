@@ -44067,18 +44067,27 @@ async function savePlant(){
 // Dritte Gegenpruefung (22.12.2026): „ich habe keinen aktuellen …“ stand ungedeckt da, waehrend ein Geraet, das meldet, heute
 // gemessen hatte (verdeckt von einer unmoeglichen Zeit in derselben Reihe, oder unbrauchbar). Schnellfrage und Stand fragen
 // seither EINE Funktion (_gsStimmeHeuteGemessen); und ein brauchbarer Wert, der keine Zahl ist, nimmt seiner Reihe die All-Saetze.
+// Vierte Gegenpruefung (22.12.2026): „Nach deiner Regel nicht“ stand da, waehrend an einem anderen Geraet der zeitlich letzte Wert
+// von heute unter seiner Untergrenze lag — die Regelpruefung hatte dort einen anderen Wert gelesen (Befund „unklar“). Eine
+// ENTWARNUNG (Wasser: Kern „nein“, Licht: Kern „passt“) steht seither nicht da, solange an einem Befund der Rolle ein Wert von heute
+// an einer Untergrenze haengt, die sich nicht pruefen laesst („unklar“ oder „unlesbar“); „Nach deiner Regel ja“ bleibt.
 // BENANNTE GRENZEN (so gewollt oder offen, nicht uebersehen):
 //   · Eine Schnellfrage MIT Urteil nennt nur, was von heute ein Urteil traegt; den alten Wert eines zweiten Geraets nennt
-//     der Stand, nicht sie (Frage an Fernando, Brett 2026-12-22-887c9731). Ebenso unter dem gemischten Licht-Kopfsatz:
-//     dort steht nur, was dem Tagesurteil entgegensteht.
+//     der Stand, nicht sie (Frage an Fernando, Brett 2026-12-22-887c9731). Unter dem gemischten Licht-Kopfsatz und unter
+//     „einzeln“ („Der letzte Lichtwert … sagt er nicht“) steht darunter nur, was die letzten 24 Stunden betrifft (ein Wert
+//     daraus, eine Zeit, die nicht stimmen kann, ein Wert ohne Zahl) — ein drei Tage alter Wert eines zweiten Geraets nicht.
 //   · Sechs Stunden Spanne koennen sechs Nachtstunden sein: der Satz nennt Zahl und Uhrzeit, nicht „der Tag war dunkel“.
 //   · „jeder“ / „alle“ zaehlen BRAUCHBARE Werte (quality 2), „keinen“ zaehlt jeden Wert von heute. „Höchster Wert (… N
 //     Messwerte)“ zaehlt die brauchbaren Werte, die Zahlen sind.
 //   · gsMesswerte und gsRegelnPruefen ordnen Zeiten als Text, die Stimme als Zeit. Lesen beide verschiedene Werte
-//     (gemischte Schreibweisen, nur ueber Backup oder Fremddaten), heisst es „laesst sich nicht pruefen“.
+//     (gemischte Schreibweisen, nur ueber Backup oder Fremddaten), heisst es „laesst sich nicht pruefen“ — und an einer
+//     Untergrenze von heute nimmt das der ganzen Rolle die Entwarnung (P1), auch wenn eine andere, lesbare Untergrenze haelt.
+//     Nicht gesperrt wird ueber einen ALTEN Wert, ein verlorenes oder pausiertes Geraet oder eine Obergrenze; und „Nach deiner
+//     Regel nicht: … über deiner Obergrenze“ sowie „… weiss ich ohne Untergrenze nicht“ bleiben, wie sie waren.
 //   · „Von heute“ heisst: Kalendertag UND bis jetzt. Ein Wert mit einer Zeit SPAETER am selben Tag ist kein Wert von heute —
-//     an einer Reihe ohne Regel, an einer mit unlesbarer Grenze, oder als unbrauchbarer Wert: „von heute habe ich keinen
-//     Feuchtewert.“ bleibt dann stehen (Fall Y5), und der Wert steht im Stand, nicht in der Schnellfrage.
+//     an einer Reihe ohne Regel, an einer mit unlesbarer Grenze, als unbrauchbarer Wert, oder an einer Reihe, deren letzter
+//     brauchbarer Wert keine Zahl ist: „von heute habe ich keinen Feuchtewert.“ bleibt dann stehen (Fall Y5), und der Wert
+//     steht im Stand, nicht in der Schnellfrage.
 //   · Aus einer Reihe mit unmoeglicher Zeit wird nie ein Urteil. Der brauchbare Wert DAVOR (von vor zehn Minuten) wird dann
 //     nicht eigens genannt: der Kopfsatz sagt „…, den ich an einer Regel messen kann“, darunter steht die Zeile mit der Zeit.
 //   · „ich habe keinen aktuellen …“ bleibt fuer ein verlorenes oder pausiertes Geraet, auch wenn es heute gemessen hat, und
