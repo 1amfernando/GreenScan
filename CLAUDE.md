@@ -4996,7 +4996,10 @@ ZUSAETZLICH zum Zoom-Regler, der auf Android bereits alle Objektive abdeckt.
 > Wahlfreiheit, sondern eine Zumutung.
 
 Die Leiste erscheint jetzt nur, wenn das Geraet **keinen** steuerbaren Zoom
-meldet (iOS, wo die Objektive die Stufen sind).
+meldet (iOS, wo die Objektive die Stufen sind). *(Berichtigt 22.12.2026: das gilt seit dem
+Umbau der Objektivwahl, v33.125, nicht mehr — meldet ein Geraet einen Zoom UND mehrere
+Rueckkameras, steht beides da. Die neue Regel steht weiter unten im Kasten „Zwei Fragen,
+nicht eine Wahl“.)*
 
 **3 · „1.0x" am weitesten Punkt.** Die Anzeige normierte auf `zoom.min` — bei
 einer 0,5–8-Kamera stand am weitesten Punkt „1.0x" (sieht aus wie „kein
