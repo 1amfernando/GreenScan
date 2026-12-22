@@ -771,7 +771,7 @@ const FAELLE = [
       return { ok: true, info: 'Formular 3 × 2 · _twinPasst=false · Vorgabe-Masse · ohne Daten · anderes KI-Beet: keine Beete des Zwillings · Formular = Zwilling = KI-Beet: ' + eigen._beetgeo.beete.length + ' Beete des Zwillings gelten, Beet-Fruchtfolge gerechnet' };
     },
   },
-  // ══ v33.120 · PLANER V4 — der Code plant, die KI verfeinert (docs/PLANER-V4.md) ════════════════════
+  // ══ v33.122 · PLANER V4 — der Code plant, die KI verfeinert (docs/PLANER-V4.md) ════════════════════
   // Jeder Fall stellt den Tag selbst (_heute): was „jetzt waechst", haengt sonst am Kalender des Rechners.
   {
     name: 'V4 · Wunschleser: Mengen, Verbote mit Liste, Allergie, Ziele, Personen, Mundart und drei Sprachen — und was er nicht kennt, sagt er',

@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.120.20261222">
+<meta name="app-version" content="33.122.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -69937,7 +69937,7 @@ async function gsPPcanvasDone() {
   document.getElementById('pp-width').value = widthM;
   document.getElementById('pp-length').value = lengthM;
   document.getElementById('pp-shape').value = 'Gezeichnet, ~' + Math.round(area) + ' m²';
-  // v33.120: der Umriss selbst zaehlt — die Beete liegen darin, nicht im umschliessenden Rechteck
+  // v33.122: der Umriss selbst zaehlt — die Beete liegen darin, nicht im umschliessenden Rechteck
   _gsPP.umriss = pts.map(function (p) { return [Math.round((p.x - minX) * scale * 100) / 100, Math.round((p.y - minY) * scale * 100) / 100]; });
   _gsPP.umrissMass = [widthM, lengthM];
   gsPPcalcArea();
@@ -70258,7 +70258,7 @@ async function gsPPloadAgronomy(force){
   try {
     var r = await sbFetch('/rest/v1/garden_crop_agronomy?select=crop,family,companion_good,companion_bad,sow_months,harvest_months,frost_hardy,spacing_cm&active=eq.true&order=crop.asc', { method:'GET' });
     var rows = (r && Array.isArray(r.data)) ? r.data : [];
-    // v33.120: ohne Empfang gilt der Stand im Paket (GS_P4_STAND) — die Pruefungen laufen sonst ins Leere
+    // v33.122: ohne Empfang gilt der Stand im Paket (GS_P4_STAND) — die Pruefungen laufen sonst ins Leere
     if (!rows.length) { window._gsPPagroCache = { rows: _gsP4Schnappschuss(), ts: 0, schnappschuss: true }; return window._gsPPagroCache.rows; }
     window._gsPPagroCache = { rows: rows, ts: Date.now() };
     return rows;
@@ -70410,7 +70410,7 @@ function gsPPbuildUserContext() {
 // ── PLAN GENERIEREN ──
 // (gsPPtryBluetooth ist weiter unten definiert — nach voller Device-Integration)
 // ══════════════════════════════════════════════════════════════════════════
-// v33.120 — PLANER V4: DER CODE PLANT, DIE KI VERFEINERT (docs/PLANER-V4.md)
+// v33.122 — PLANER V4: DER CODE PLANT, DIE KI VERFEINERT (docs/PLANER-V4.md)
 // ══════════════════════════════════════════════════════════════════════════
 // ══════════════════════════════════════════════════════════════════════════
 // PLANER V4 — DER RECHENKERN (docs/PLANER-V4.md)
@@ -71722,7 +71722,7 @@ function _gsP4Sauber(plan) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════
-// v33.120 — SIMULATION: das Beet durchs Jahr, bis zur einzelnen Frucht
+// v33.122 — SIMULATION: das Beet durchs Jahr, bis zur einzelnen Frucht
 // ══════════════════════════════════════════════════════════════════════════
 // Gezeigt wird der PLAN, nicht eine Kulisse: jede Pflanze steht an ihrer gerechneten Stelle, in ihrer Groesse zum gewaehlten
 // Tag, unter dem Sonnenstand von Datum, Uhrzeit und Breitengrad. Die Pflanzen sind aus Dreiecken gebaut (keine Bilddateien),
@@ -72211,7 +72211,7 @@ async function gsPPrun(opts) {
   // dieselbe Antwort fuer den Auftrag an die KI und den Platzierer (_gsSanitizePlannerPlan liest data._twinPasst)
   try { data._twinPasst = !!(userCtx && userCtx.twin && _gsPlanTwinPasst(userCtx.twin, parseFloat(wRaw), parseFloat(lRaw))); } catch (_) { data._twinPasst = false; }
 
-  // v33.120 (docs/PLANER-V4.md): zuerst rechnet der Code einen vollstaendigen Plan. Er steht, bevor die KI gefragt wird — faellt
+  // v33.122 (docs/PLANER-V4.md): zuerst rechnet der Code einen vollstaendigen Plan. Er steht, bevor die KI gefragt wird — faellt
   // sie aus, gibt es ihn trotzdem. Wer nicht warten will, nimmt ihn sofort (gsPPohneKi).
   var lauf = _gsPP.lauf = (_gsPP.lauf || 0) + 1, uhr = null, knopf = document.getElementById('pp-ohne-ki');
   var gilt = function () { return lauf === _gsPP.lauf; };
@@ -72342,7 +72342,7 @@ window.gsPPTestConnection = async function(btnEl) {
 // v24.25: prüft ob die KI Form/Wünsche/Anmerkung wirklich angewendet hat
 window.gsPPvalidateConstraints = function(plan, data) {
   var issues = [];
-  if (!plan || !data || plan.rechenkern >= 3) return issues;   // v33.120: der Rechenkern prueft jeden Wunsch einzeln (wish_check)
+  if (!plan || !data || plan.rechenkern >= 3) return issues;   // v33.122: der Rechenkern prueft jeden Wunsch einzeln (wish_check)
   // 1) Constraint-Block muss existieren wenn User-Inputs da sind
   var hasUserInputs = (data.wishes && data.wishes.length) || (data.extra && data.extra.length) ||
     (data.shape && data.shape !== 'Rechteckig' && !/rechteck/i.test(data.shape));
@@ -72400,7 +72400,7 @@ function gsPPRenderRefineBar(){
     + '</div><div id="pp-refine-status" style="font-size:var(--fs-sm);margin-top:7px;"></div></div>';
 }
 function gsPPClimateScenario(k){
-  // v33.120: ein gerechneter Plan rechnet das Szenario selbst — Termine, Punkte und Auswahl. Nochmals tippen nimmt es zurueck.
+  // v33.122: ein gerechneter Plan rechnet das Szenario selbst — Termine, Punkte und Auswahl. Nochmals tippen nimmt es zurueck.
   if(_gsPP.plan&&_gsPP.plan.rechenkern>=3&&_gsPP.data){ var dz=_gsPP.data; dz._szenario=dz._szenario===k?'':k; _gsP4Neu(dz,{},'overview',dz._szenario?'Szenario gerechnet: '+({warm:'wärmer und trockener',wet:'nasser Sommer',cold:'kühler mit Spätfrost'})[k]:'Szenario zurückgenommen',false); return; }
   var M={ warm:'Passe den Plan an ein deutlich WÄRMERES, TROCKENERES Klima an (Szenario +2 °C, ~20 % weniger Niederschlag): welche Kulturen halten das aus, welche durch hitze-/trockenheitstolerante Sorten ersetzen, Bewässerung + Mulch anpassen. Begründe die Änderungen kurz im summary.',
     wet:'Passe den Plan an einen deutlich NASSEREN Sommer an (mehr Niederschlag, Staunässe- und Pilzdruck-Risiko): robuste/feuchtetolerante Sorten wählen, Drainage-/Hochbeet-Hinweise, verstärkte Pilz-/Schnecken-Vorbeugung. Begründe im summary.',
@@ -72416,7 +72416,7 @@ async function gsPPRefine(presetMsg){
   var plan=window._gsPP&&window._gsPP.plan, data=(window._gsPP&&window._gsPP.data)||{};
   if(!msg){ if(st) st.innerHTML='<span style="color:var(--muted);">Bitte Wunsch eingeben.</span>'; return; }
   if(!plan){ return; }
-  // v33.120: zuerst versteht der Code den Wunsch selbst — sofort und ohne Anfrage. Die KI uebersetzt nur, was uebrig bleibt.
+  // v33.122: zuerst versteht der Code den Wunsch selbst — sofort und ohne Anfrage. Die KI uebersetzt nur, was uebrig bleibt.
   var nt=_gsP4Nachtrag(msg);
   if(nt&&nt.was.length&&!nt.offen.length){ if(inp) inp.value=''; var halt={}; plan.plants.forEach(function(q){halt[q.name]=1;}); _gsP4Neu(data,halt,'overview','Plan angepasst: '+nt.was.slice(0,4).join(', '),true); return; }
   if(typeof callAI!=='function'){ if(st) st.innerHTML='<span style="color:var(--c-danger-d);">KI hier nicht verfügbar.</span>'; return; }
@@ -74006,7 +74006,7 @@ function _gsPlanFrost(plan, data) {
     if (data && data.greenhouse) { plan._frost = { gewaechshaus: true, ok: 0, riskant: [], hinweis: [], ungeprueft: 0 }; return; }
     var ok = 0, riskant = [], hinweis = [], ungeprueft = 0;
     plan.plants.forEach(function (p) {
-      var d = _gsPD(p.plant_date || p.sow_date);   // v33.120: zaehlt, wann die Pflanze ins BEET kommt
+      var d = _gsPD(p.plant_date || p.sow_date);   // v33.122: zaehlt, wann die Pflanze ins BEET kommt
       var r = _gsAgroFind(p.name);
       var hart = r ? String(r.frost_hardy || '').toLowerCase() : '';
       if (!d || !r || !hart) { ungeprueft++; return; }
@@ -74859,7 +74859,7 @@ function _gsPlanTwinZurFlaeche(data, tw) {
 function _gsSanitizePlannerPlan(plan, data) {
   try {
     if (!plan || !plan.bed || !Array.isArray(plan.plants) || !plan.plants.length) return plan;
-    // v33.120: der Rechenkern hat schon gesetzt — im Beet, ohne Ueberlappung, mit den Massen des Formulars. Nachgeprueft, nicht geglaubt.
+    // v33.122: der Rechenkern hat schon gesetzt — im Beet, ohne Ueberlappung, mit den Massen des Formulars. Nachgeprueft, nicht geglaubt.
     if (_gsP4Sauber(plan)) {
       _gsPlanNachbarn(plan);
       try {
@@ -84432,7 +84432,7 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
-    v: 'v33.120', date: '22.12.2026',
+    v: 'v33.122', date: '22.12.2026',
       headline: 'Der KI-Planer ist neu gebaut — er rechnet, hört zu und zeigt dein Beet in 3D durchs Jahr',
       summary: 'Planer V4. Der Plan wird zuerst in der App gerechnet: Auswahl nach Jahreszeit, Höhe, Licht, Boden, Fruchtfolge und Wünschen, Abstände und Masse genau, Gegenspieler getrennt, Hohes nach Norden, Vor- und Nachkultur. Die KI verfeinert nur noch und kann nichts hineinbringen, was nicht wächst oder verboten ist. Fällt sie aus, steht der Plan trotzdem. Dazu eine 3D-Simulation übers Jahr mit Sonnenlauf und Nah-Zoom.',
       user_summary: 'Der KI-Planer ist von Grund auf neu: Er versteht deine Wünsche, nimmt deine Masse genau und zeigt dir den Garten als Simulation.',
@@ -84889,7 +84889,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.120';
+var GS_VERSION = 'v33.122';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

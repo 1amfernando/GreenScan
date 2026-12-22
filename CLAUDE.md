@@ -1344,7 +1344,7 @@ Wer am Teilen-Ziel arbeitet, muss sieben Dinge wissen; die Pruefstaende sind
 
 ## 4b · KI-Planer — der Ablauf steht in `docs/PLANER-V4.md`, das Prüfwerk in `docs/PLANER-V3.md`
 
-**Seit v33.120 plant der Code, die KI verfeinert nur.** `gsP4Wunsch` versteht den Freitext, `gsP4Plan` rechnet einen ganzen Plan
+**Seit v33.122 plant der Code, die KI verfeinert nur.** `gsP4Wunsch` versteht den Freitext, `gsP4Plan` rechnet einen ganzen Plan
 (Auswahl, Mengen, Lage, Vor- und Nachkultur), `_gsP4KiEinarbeiten` nimmt aus der Antwort der KI nur Namen, Sorten und Texte — jeder
 Name durch dieselbe Sperre `_gsP4Sperre`. Fällt die KI aus, steht der Plan trotzdem da. Drei Regeln:
 
@@ -1356,7 +1356,7 @@ Name durch dieselbe Sperre `_gsP4Sperre`. Fällt die KI aus, steht der Plan trot
 Die Simulation (`gsSimOeffnen`) zeigt den Plan, keine Kulisse: Lage, Termine und Höhen kommen aus dem Plan, der Schatten aus dem
 Sonnenstand. Fälle: `planer_check` „V4 · …“.
 
-> **Eine Aufräum-Funktion, die zeitversetzt läuft, räumt das Falsche weg** (v33.120). `gsDispose3DScenes` läuft nach dem Schliessen
+> **Eine Aufräum-Funktion, die zeitversetzt läuft, räumt das Falsche weg** (v33.122). `gsDispose3DScenes` läuft nach dem Schliessen
 > des letzten Fensters mit Verzögerung; die Simulation, die inzwischen aufgegangen war, verlor damit ihren Zustand und blieb als totes Bild
 > stehen. Wer etwas mit eigener Lebensdauer baut, räumt es über sein EIGENES Schliessen (`gsRegisterOverlay(el, aufraeumen)`), nicht über
 > eine Sammelliste.
