@@ -818,6 +818,13 @@ const FAELLE = [
         if (!box || !document.getElementById('gs-nl-modal').classList.contains('open')) return { ok: false, warum: '„Heute" ging nicht auf' };
         const hz = box.querySelector('.gs-heute-zahl');
         if (+hz.getAttribute('data-faellig') !== kachel) return { ok: false, warum: '„Heute" nennt ' + hz.getAttribute('data-faellig') + ' fällig, die Kachel ' + kachel };
+        // F1: das Fenster traegt eine EIGENE Klasse. Mit class="gs-heute" griffen die !important-Regeln des
+        // Wetter-und-Mond-Blocks der Startseite (.gs-heute > div): der Kopf verlor den Platz fuer das Schliessen-Kreuz,
+        // die Leiste ihren Abstand, der Behaelter bekam Rahmen und overflow:hidden. Gemessen wird der Stil, nicht der Name.
+        const stil = (sel, eig) => { const el = box.querySelector(sel); return el ? getComputedStyle(el)[eig] : '(fehlt)'; };
+        if (stil('.gs-heute-kopf', 'paddingRight') !== '34px') return { ok: false, warum: 'der Kopf von „Heute" hat padding-right ' + stil('.gs-heute-kopf', 'paddingRight') + ' statt 34px — der Titel laeuft unter das Schliessen-Kreuz (fremde Regel .gs-heute > div?)' };
+        if (stil('.gs-heute-leiste', 'marginBottom') !== '10px') return { ok: false, warum: 'die Leiste von „Heute" hat margin-bottom ' + stil('.gs-heute-leiste', 'marginBottom') + ' statt 10px' };
+        if (getComputedStyle(box).overflow !== 'visible' || getComputedStyle(box).borderTopWidth !== '0px') return { ok: false, warum: 'der Behaelter von „Heute" traegt fremden Stil: overflow ' + getComputedStyle(box).overflow + ', Rahmen ' + getComputedStyle(box).borderTopWidth };
         const grp = x => Array.from(box.querySelectorAll('[data-gruppe="' + x + '"] .due-card')).map(c => c.getAttribute('data-duetask').split('|')[0]).sort().join(',');
         if (grp('ueberfaellig') !== 'h-alt,h-beet' || grp('heute') !== 'h-heute' || grp('woche') !== 'h-woche') return { ok: false, warum: 'HTML-Gruppen: ' + grp('ueberfaellig') + ' / ' + grp('heute') + ' / ' + grp('woche') };
         if (!/Hochbeet Süd/.test(box.querySelector('[data-duetask^="h-beet|"]').textContent)) return { ok: false, warum: 'die Garten-Pflanzung nennt ihren Ort nicht' };

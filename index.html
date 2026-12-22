@@ -10972,7 +10972,10 @@ function gsHeuteSicht(sicht) {
 }
 window.gsHeuteSicht = gsHeuteSicht;
 function gsHeuteOeffnen() {
-  _gsNlOpen('<div id="gs-heute" class="gs-heute"></div>');
+  // Die Klasse heisst gs-heute-fenster, NICHT gs-heute: .gs-heute gehoert seit v31.68 dem
+  // Wetter-und-Mond-Block der Startseite, und dessen !important-Regeln fuer direkte div-Kinder
+  // (Abstand, Rahmen, Radius) nahmen dem Kopf dieses Fensters den Platz fuer das Schliessen-Kreuz.
+  _gsNlOpen('<div id="gs-heute" class="gs-heute-fenster"></div>');
   gsHeuteRender();
 }
 window.gsHeuteOeffnen = gsHeuteOeffnen;
