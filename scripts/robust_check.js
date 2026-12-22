@@ -1423,7 +1423,11 @@ const FAELLE = [
       const tabelle = fs.readFileSync(path.join(dir, '04-pruefstaende.md'), 'utf8');
       const ohneZeile = laeufe.filter(s => tabelle.indexOf('| `' + s + '`') < 0);
       if (ohneZeile.length) return { ok: false, warum: 'ohne Zeile in docs/memory/04-pruefstaende.md: ' + ohneZeile.join(', ') };
-      const handbuch = fs.readFileSync(path.join(__dirname, '..', 'CLAUDE.md'), 'utf8');
+      // CLAUDE.md liest jede Sitzung bei jedem Schritt mit (22.12.2026: 463'773 Zeichen, 245'000 Token; seit dem 01.10. fast verdoppelt). Das
+      // Ausfuehrliche steht im Tagebuch — ohne Deckel waechst es wieder dorthin zurueck, wo es alle bezahlen.
+      const claudeMd = fs.readFileSync(path.join(__dirname, '..', 'CLAUDE.md'), 'utf8'), CLAUDE_MD_MAX = 100000;
+      if (claudeMd.length > CLAUDE_MD_MAX) return { ok: false, warum: 'CLAUDE.md hat ' + claudeMd.length + ' Zeichen (Deckel ' + CLAUDE_MD_MAX + ') — neue Lehren und Messungen gehoeren nach docs/CLAUDE-TAGEBUCH.md, in den Abschnitt derselben Nummer' };
+      const handbuch = claudeMd + '\n' + fs.readFileSync(path.join(__dirname, '..', 'docs', 'CLAUDE-TAGEBUCH.md'), 'utf8');
       const ohneHandbuch = laeufe.filter(s => handbuch.indexOf('scripts/' + s + '.') < 0);
       if (ohneHandbuch.length) return { ok: false, warum: 'ohne Zeile in CLAUDE.md §7.1: ' + ohneHandbuch.join(', ') };
       const zahlFalsch = [];
