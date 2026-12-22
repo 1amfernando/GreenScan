@@ -13,6 +13,7 @@
 //   M6  ohne WebGL: Satz und bedienbare Teile-Knöpfe; Schliessen räumt Szene und Zustand
 //   M8  der Doppelgänger aus der Liste steht auf jeder Teil-Karte (Bärlauch → Herbstzeitlose), eine Vorlage nie
 //   M9  ein Artname, den GBIF nicht kennt (docs/arten-namen-gbif.csv), bekommt einen Hinweis und kein Modell
+//   M10 Three.js wird beim Start nicht ausgeführt
 //   M7  jeder Satz ist unter 120 Zeichen — länger sammelt ihn die Übersetzung nicht ein
 // Grenze: ob ein Bauplan BOTANISCH stimmt, sagt kein Prüfstand — das entscheidet die Liste GS_M3D_BAUPLAN, und die
 // gehört einer Fachperson gezeigt.
@@ -53,6 +54,8 @@ const fall = (n, ok, d) => { if (!ok) rot++; console.log((ok ? '  ok  ' : '  !! 
     });
     fall('M1 Zuordnung nur über die Gattung', !m1.dopp.length && !m1.ohne.length && !m1.falsch.length, `${m1.mit} von ${m1.n} Einträgen mit Modell · doppelt ${JSON.stringify(m1.dopp)} · dürften keins haben ${JSON.stringify(m1.ohne)} · falsch ${JSON.stringify(m1.falsch)}`);
 
+    const m10 = await p.evaluate(() => ({ lib: typeof window.THREE, tag: document.querySelectorAll('script[src*="three"]').length, geladen: performance.getEntriesByType('resource').filter(e => /three\.min/.test(e.name) && e.initiatorType === 'script').length }));
+    fall('M10 Three.js wird beim Start nicht ausgeführt (das Vorausladen im Leerlauf gab es schon), erst beim Öffnen eines Modells', m10.lib === 'undefined' && !m10.tag && !m10.geladen, JSON.stringify(m10));
     await p.evaluate(() => _gsLoadThree());
     const m2 = await p.evaluate(() => {
       const aus = {}, lang = [];
@@ -114,8 +117,8 @@ const fall = (n, ok, d) => { if (!ok) rot++; console.log((ok ? '  ok  ' : '  !! 
     fall('M8 der Doppelgänger steht auf jeder Teil-Karte (Bärlauch), eine Vorlage nie', !m8.ohne.length && !m8.vorlage, JSON.stringify(m8));
 
     await p.keyboard.press('Escape'); await p.waitForTimeout(300);
-    const zu = await p.evaluate(() => ({ weg: !document.getElementById('gs-art3d'), st: window._gsM3dState, detail: !!document.querySelector('.modal-overlay.open') }));
-    fall('M6a Zurück schliesst nur das Modell und räumt auf', zu.weg && zu.st === null && zu.detail, JSON.stringify(zu));
+    const zu = await p.evaluate(() => ({ weg: !document.getElementById('gs-art3d'), st: window._gsM3dState === null, detail: !!document.querySelector('.modal-overlay.open') }));
+    fall('M6a Zurück schliesst nur das Modell und räumt auf', zu.weg && zu.st && zu.detail, JSON.stringify(zu));
     if (BILDER) {
       fs.mkdirSync(BILDER, { recursive: true });
       const plaene = await p.evaluate(() => Object.keys(GS_M3D_BAUPLAN).map(b => { const s = DB.find(x => _gsM3dBauplan(x) === b && x.color) || DB.find(x => _gsM3dBauplan(x) === b); return s && [b, s.id]; }).filter(Boolean));

@@ -59,4 +59,4 @@ def main():
         ks = sorted({k for _, ok, k, _ in E if ok and k})
         with ThreadPoolExecutor(8) as ex: z = list(ex.map(foto, ks))
         print('Arten geprüft', len(ks), '· mit freiem Foto (CC0/CC BY)', sum(1 for x in z if x), '· mit mindestens 5', sum(1 for x in z if x >= 5))
-main()
+if __name__ == '__main__': main()
