@@ -182,6 +182,42 @@ const pruefe = (bedingung, name, warum) => (bedingung ? ok(name) : nein(name, wa
     pruefe(weg.nachLoeschen.indexOf(weg.bleibt) >= 0, 's6 · der Verlauf einer verbleibenden Pflanze bleibt', 'nachher ' + weg.nachLoeschen.join(','));
   }
 
+  // Fall 6 (B2): ein Geraet von Hand mit einem drei Tage alten Wert. Die Pflanze sagt weiter „gut“ (es gibt keine
+  // Altersgrenze), aber der Satz nennt das Alter — gelesen aus den echten Messwerten. Am selben Tag wiederholt sie
+  // sich nicht; zwei Tage spaeter (die Uhr wird weitergestellt) sagt sie es neu, mit dem neuen Alter.
+  const alt1 = await p.evaluate(() => {
+    const pf = { id: 'mp_stimme_b2', name: 'Probe-Farn', emoji: '🌿', water: 2, sun: 2, notes: '', diary: [], added: new Date().toISOString(), tasks: {} };
+    myPlants.push(pf);
+    const g = gsGeraetAnlegen({ kind: 'manual', name: 'Test-Alter', plant_id: pf.id });
+    gsRegelAnlegen({ geraet_id: g.id, metric: 'soil_moisture', op: 'below', threshold: 20 });
+    const r = gsMesswertEintragen(g.id, 'soil_moisture', 55, new Date(Date.now() - 3 * 864e5).toISOString());
+    const blasen = () => [...document.querySelectorAll('#stimme-verlauf > div')].map((d) => d.innerText);
+    gsPflanzenStimmeOeffnen(pf.id);
+    const erst = blasen();
+    document.getElementById('plant-stimme-modal').remove();
+    gsPflanzenStimmeOeffnen(pf.id);
+    const zweit = blasen();
+    const b = [...document.querySelectorAll('#plant-stimme-modal button')].find(x => /Wasser/.test(x.textContent)); if (b) b.click();
+    const antwort = blasen().pop() || '';
+    document.getElementById('plant-stimme-modal').remove();
+    gsPflanzenStimmeOeffnen(pf.id);
+    const nachFrage = blasen().length;
+    document.getElementById('plant-stimme-modal').remove();
+    return { eingetragen: !!(r && r.ok), zustand: gsPflanzenStimmeLage(pf).zustand, erst, zweit: zweit.length, antwort, nachFrage };
+  });
+  pruefe(alt1.eingetragen && alt1.zustand === 'gut' && alt1.erst.length === 1 && /geht es mir gut/.test(alt1.erst[0]) && /3 Tage alt/.test(alt1.erst[0]), 'B2 · Wert von Hand, 3 Tage alt: „gut“ nennt das Alter', 'eingetragen ' + alt1.eingetragen + ', Zustand ' + alt1.zustand + ', Blasen: ' + JSON.stringify(alt1.erst).slice(0, 160));
+  pruefe(/feucht genug/.test(alt1.antwort) && /3 Tage alt/.test(alt1.antwort), 'B2 · „feucht genug“ nennt das Alter', alt1.antwort.slice(0, 120));
+  pruefe(alt1.zweit === 1 && alt1.nachFrage === 3, 'B2 · am selben Tag wiederholt sich die Pflanze nicht (auch nach einer Schnellfrage)', 'Blasen nach dem zweiten Öffnen ' + alt1.zweit + ', nach Frage und drittem Öffnen ' + alt1.nachFrage);
+  await p.clock.setFixedTime(new Date(HEUTE_MS + 2 * 864e5));
+  const alt2 = await p.evaluate(() => {
+    gsPflanzenStimmeOeffnen('mp_stimme_b2');
+    const b = [...document.querySelectorAll('#stimme-verlauf > div')].map((d) => d.innerText);
+    document.getElementById('plant-stimme-modal').remove();
+    return b;
+  });
+  pruefe(alt2.length === 4 && /geht es mir gut/.test(alt2[3]) && /5 Tage alt/.test(alt2[3]), 'B2 · zwei Tage später: eine neue Nachricht mit dem neuen Alter (5 Tage), nicht die alte Zahl als letzter Stand', 'Blasen ' + alt2.length + ', letzte: ' + String(alt2[alt2.length - 1]).slice(0, 120));
+  await p.clock.setFixedTime(new Date(HEUTE_MS));
+
   await br.close();
   console.log('stimme_browser_check: ' + gruen + ' gruen, ' + rot + ' rot');
   process.exit(rot ? 1 : 0);

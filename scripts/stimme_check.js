@@ -6,6 +6,8 @@
 //       (gsGeraete, gsRegeln, gsMesswerte), der Katalog und die Uhr. Jeder Fall traegt das Kuerzel seines
 //       Lesefunds (L1, L2, L3, N1 …): Teil 1 allein mass die Vorlage, nicht die Ware (Fund T1).
 // Gegenprobe gegen einen anderen Stand: GS_STIMME_HTML=<datei> node scripts/stimme_check.js
+// Die Zeitzone ist gestellt: Teil 2 rechnet Kalendertage (B2), und ein Fall dort stellt bewusst Europe/Zurich.
+process.env.TZ = 'UTC';
 const fs = require('fs');
 const path = require('path');
 const html = fs.readFileSync(process.env.GS_STIMME_HTML || path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -16,7 +18,8 @@ function ausziehen(name) {
   const e = html.indexOf('\n}\n', i);
   return html.slice(i + 1, e + 2);
 }
-const src = ['gsStimmeUrteil', '_gsStimmeSatz'].map(ausziehen).join('\n');
+// _gsStimmeAlterSatz (B2) gehoert zum Satz; gegen einen Stand ohne sie laeuft Teil 1 trotzdem (Gegenprobe).
+const src = ['gsStimmeUrteil', '_gsStimmeSatz'].concat(html.indexOf('\nfunction _gsStimmeAlterSatz(') >= 0 ? ['_gsStimmeAlterSatz'] : []).map(ausziehen).join('\n');
 // _gsSatz ist in der App ein Durchreicher der Uebersetzung; hier gibt er die deutsche Vorlage zurueck.
 const sb = {};
 new Function('_gsSatz', 'sb', src + '\nsb.urteil = gsStimmeUrteil; sb.satz = _gsStimmeSatz;')((s) => s, sb);
@@ -56,6 +59,7 @@ html.replace(/\nfunction ((?:gsStimme|_gsStimme)\w*)\(/g, (_, n) => { if (stimme
 // Die Konstanten der Stimme (var GS_STIMME_…) reisen mit: die Stille-Grenze steht in einer (Fund B1).
 const stimmeKonst = (html.match(/\nvar GS_STIMME_[^\n]*/g) || []).join('');
 const lageSrc = stimmeKonst + '\n' + ['gsRegelnPruefen', '_gsPflanzeGeraete', 'gsPflanzenStimmeLage'].concat(stimmeNamen).map(ausziehen).join('\n');
+const echtSatz = new Function(ausziehen('_gsSatz') + '\nreturn _gsSatz;')();
 function welt(geraete, regeln, werte) {
   const W = {};
   const env = {
@@ -64,7 +68,7 @@ function welt(geraete, regeln, werte) {
     gsMesswerte: (gid, m) => werte.filter((w) => w.geraet_id === gid && w.metric === m).sort((a, b) => String(a.ts).localeCompare(String(b.ts))),
     _gsMetric: (m) => ({ key: m, unit: '' }), _gsMetricLabel: (k) => k.key,
     _gsKalZeit: (t) => String(t).slice(11, 16), _gsKalDatumKurz: (t) => String(t).slice(0, 10),
-    _gsSatz: (s) => s,
+    _gsSatz: echtSatz,   // die echte _gsSatz: sie setzt {1} ein (B2) — ohne Uebersetzer bleibt die deutsche Vorlage
   };
   class Uhr extends Date { constructor(...a) { if (a.length) super(...a); else super(JETZT); } static now() { return JETZT; } }
   new Function(...Object.keys(env), 'Date', 'W', lageSrc + '\nW.lage = gsPflanzenStimmeLage; W.antwort = _gsStimmeAntwort; W.pruefen = gsRegelnPruefen;')(...Object.values(env), Uhr, W);
@@ -79,8 +83,8 @@ const M = (metric, wert, minVor, gid) => ({ geraet_id: gid || 'g1', metric, wert
 function fall(geraete, regeln, werte) {
   try {
     const W = welt(geraete, regeln, werte), l = W.lage({ id: 'p1' });
-    const a = (f) => W.antwort(f, l.zustand, l.geraete, l.rollen);
-    return { z: l.zustand, wie: a('wie'), wasser: a('wasser'), licht: a('licht'), regeln: geraete.map((g) => W.pruefen(g.id).map((z) => z.zustand)) };
+    const a = (f) => W.antwort(f, l.zustand, l.geraete, l.rollen, l.alter);
+    return { z: l.zustand, alter: l.alter || null, wie: a('wie'), wasser: a('wasser'), licht: a('licht'), regeln: geraete.map((g) => W.pruefen(g.id).map((z) => z.zustand)) };
   } catch (e) { return { z: 'WIRFT: ' + e.message, wie: '', wasser: '', licht: '', regeln: [] }; }
 }
 const sagt = (text, stueck) => String(text).indexOf(stueck) >= 0;
@@ -158,6 +162,38 @@ pruefe('B1 · Sensor mit Intervall, aber ohne last_seen_at: nicht „stumm“', 
 f = fall([sensor({ last_seen_at: 'kein Datum' })], feuchte(), [M('soil_moisture', 55, 5)]);
 pruefe('B1 · unlesbares last_seen_at: nicht „stumm“', f.z, 'gut');
 
+// B2 · der Satz sagt nicht mehr, als gemessen ist: stuetzt sich „gut“ / „feucht genug“ / „Licht passt“ auf einen Wert,
+// der nicht von heute ist, nennt er dessen Alter in Kalendertagen. KEINE Altersgrenze — das Urteil bleibt, wie es war.
+// JETZT ist 12:00 UTC; die Zeit des Werts kommt aus den gestellten Messwerten (gsMesswerte), nicht aus dem Text „grund“.
+const GUT = 'Soweit ich messe, geht es mir gut.', FEUCHT = 'Im Moment nicht, meine Erde ist feucht genug.';
+f = fall([G({ last_seen_at: vor(30 * TAG) })], feuchte(), [M('soil_moisture', 55, 30 * TAG)]);
+pruefe('B2 · Geraet von Hand, Wert 30 Tage alt: „gut“ und „feucht genug“ nennen das Alter', [f.z, sagt(f.wie, GUT), sagt(f.wie, '30 Tage alt'), sagt(f.wasser, FEUCHT), sagt(f.wasser, '30 Tage alt')], ['gut', true, true, true, true]);
+f = fall([G()], feuchte(), [M('soil_moisture', 55, 11 * 60)]);
+pruefe('B2 · Wert von heute (vor 11 Stunden): der Satz bleibt, wie er war', [f.wie, f.wasser], [GUT, FEUCHT]);
+f = fall([G()], feuchte(), [M('soil_moisture', 55, 13 * 60)]);
+pruefe('B2 · Wert von gestern (23:00, 13 Stunden alt): „von gestern“ — ein ganzer Satz, keine „1 Tage“', [sagt(f.wie, 'von gestern'), sagt(f.wasser, 'von gestern'), /\b1 Tage/.test(f.wie + f.wasser)], [true, true, false]);
+f = fall([G()], feuchte(), [M('soil_moisture', 55, 30 * TAG), M('soil_moisture', 60, 5)]);
+pruefe('B2 · es zaehlt der JUENGSTE Wert der Messgroesse (alt 30 Tage, neu 5 Min): kein Zusatz', [f.wie, f.wasser], [GUT, FEUCHT]);
+f = fall([G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 9000, 3 * TAG)]);
+pruefe('B2 · „Mein Licht passt.“ nennt das Alter (3 Tage)', [sagt(f.licht, 'Mein Licht passt.'), sagt(f.licht, '3 Tage alt')], [true, true]);
+f = fall([G()], feuchte().concat([R({ metric: 'light', threshold: 2000 })]), [M('soil_moisture', 55, 5), M('light', 9000, 10 * TAG)]);
+pruefe('B2 · „gut“ stuetzt sich auf ALLE Regeln: es nennt den aeltesten Wert (Licht, 10 Tage), „feucht genug“ (heute) nicht', [sagt(f.wie, '10 Tage alt'), f.wasser, sagt(f.licht, '10 Tage alt')], [true, FEUCHT, true]);
+f = fall([G(), G({ id: 'g2' })], feuchte().concat([R({ geraet_id: 'g2', metric: 'soil_moisture', threshold: 20 })]), [M('soil_moisture', 55, 10 * TAG), M('soil_moisture', 55, 5, 'g2')]);
+pruefe('B2 · zwei Feuchte-Geraete, eines heute: „feucht genug“ stuetzt sich auf den juengsten Wert, „gut“ nennt den aeltesten', [f.wasser, sagt(f.wie, '10 Tage alt')], [FEUCHT, true]);
+f = fall([G()], feuchte().concat([R({ metric: 'air_temp', threshold: 3 })]), [M('soil_moisture', 55, 4 * TAG)]);
+pruefe('B2 · „teilweise“ (eine Regel ohne Wert) nennt das Alter des Werts, auf den „alles in Ordnung“ sich stuetzt', [f.z, sagt(f.wie, '4 Tage alt')], ['teilweise', true]);
+f = fall([G()], feuchte(), [M('soil_moisture', 10, 30 * TAG)]);
+pruefe('B2 · ein VERLETZTER alter Wert bekommt keinen Alters-Zusatz (kein „gut“, nichts zu stuetzen)', [f.z, /Tage alt|gestern/.test(f.wie + f.wasser), f.alter && f.alter.genannt], ['zu_wenig_wasser', false, 0]);
+f = fall([G()], feuchte(), [Object.assign(M('soil_moisture', 55, 5), { ts: 'kein Datum' })]);
+pruefe('B2 · unlesbare Zeit am Wert: kein erfundenes Alter', [f.z, f.wie], ['gut', GUT]);
+// Kalendertage in ORTSZEIT: 23:30 UTC gestern ist in Zuerich 00:30 heute — dort kein Zusatz, in UTC „von gestern“.
+process.env.TZ = 'Europe/Zurich';
+f = fall([G()], feuchte(), [M('soil_moisture', 55, 12 * 60 + 30)]);
+const zuerich = f.wie;
+process.env.TZ = 'UTC';
+f = fall([G()], feuchte(), [M('soil_moisture', 55, 12 * 60 + 30)]);
+pruefe('B2 · der Kalendertag ist der lokale (23:30 UTC: in Zuerich heute, in UTC gestern)', [zuerich, sagt(f.wie, 'von gestern')], [GUT, true]);
+
 // L3/L4 (Rest) · „ich messe mein Licht nicht“ / „keinen Feuchte-Sensor“ nur OHNE jedes Geraet
 f = fall([G()], [R({ metric: 'light', threshold: 2000, for_minutes: 600 }), R({ metric: 'soil_moisture', threshold: 20 })], [M('light', 9000, 30), M('light', 100, 5), M('soil_moisture', 50, 5)]);
 pruefe('L3 · Licht wird gemessen, die Regel wartet noch: Licht sagt nie „ich messe mein Licht nicht“', [f.regeln, sagt(f.licht, 'messe mein Licht nicht'), sagt(f.licht, 'passt')], [[['nicht_pruefbar', 'erfuellt']], false, false]);
@@ -179,10 +215,11 @@ try {
   const gesammelt = Object.values(sam.f(html));
   const auf = {};
   new Function('_gsSatz', 'auf', stimmeNamen.map(ausziehen).join('\n') + '\nauf.satz = _gsStimmeSatz; auf.antwort = _gsStimmeAntwort; auf.frage = (typeof _gsStimmeFrage === "function") ? _gsStimmeFrage : null; auf.fragen = (typeof _GS_STIMME_FRAGEN !== "undefined") ? _GS_STIMME_FRAGEN : null;')((t) => { gesagt.push(t); return t; }, auf);
-  alle.forEach((z) => { auf.satz(z, 1); auf.satz(z, 0); });
+  alle.forEach((z) => { auf.satz(z, 1); auf.satz(z, 0); auf.satz(z, 1, 1); auf.satz(z, 1, 5); });   // mit Alter: gestern · 5 Tage (B2)
   const teil = ['keine_regel', 'verletzt_unten', 'verletzt_oben', 'erfuellt_untergrenze', 'erfuellt_obergrenze', 'stumm', 'nicht_pruefbar'];
-  ['wasser', 'licht'].forEach((fr) => [0, 1].forEach((g) => teil.forEach((t) => auf.antwort(fr, 'gut', g, { wasser: t, licht: t }))));
+  ['wasser', 'licht'].forEach((fr) => [0, 1].forEach((g) => teil.forEach((t) => [0, 1, 5].forEach((tage) => auf.antwort(fr, 'gut', g, { wasser: t, licht: t }, { gesamt: tage, wasser: tage, licht: tage })))));
   const fragen = ['wie', 'wasser', 'licht'].map((k) => (auf.frage ? auf.frage(k) : ''));
+  pruefe('B2 · die zwei Alters-Saetze (gestern · {1} Tage) werden gesagt und sind ganze Saetze mit Platzhalter', [gesagt.some((t) => /von gestern\.$/.test(t)), gesagt.some((t) => /\{1\} Tage alt\.$/.test(t))], [true, true]);
   pruefe('s8 · die drei Schnellfragen sind drei Saetze', fragen.filter((t) => /\?$/.test(t)).length, 3);
   const ohne = Array.from(new Set(gesagt)).filter((t) => gesammelt.indexOf(t) < 0);
   pruefe('s8 · jeder Satz der Stimme steht im Uebersetzer-Sammler (' + new Set(gesagt).size + ' Saetze)', ohne, []);
