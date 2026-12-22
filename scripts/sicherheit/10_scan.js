@@ -259,6 +259,16 @@ module.exports = [
       if (!r.da) return { ok: false, warum: 'Ergebniskarte nicht gerendert' };
       if (r.img) return { ok: false, warum: 'img mit onerror in der Karte' };
       const g = await seite.evaluate(() => { showScanResult({ name: 'Probe', latin: 'Probe probe', confidence: 80, toxic: true, toxicity: 4, alternatives: [] }); return document.getElementById('scan-result').textContent.indexOf('4/5') >= 0; });
+      // S1 (08.12.2026): ein Ergebnis ab 75 % legt 300 ms nach dem Zeichnen eine eigene Art an (der Beleg, ohne KI). Der Fall
+      // misst nur die Karte und raeumt die Art wieder weg — sonst erbt jede spaetere Datei „Probe“ in Speicher und Artenliste
+      // (gemessen: k3 und zwei w2-Faelle wurden rot, weil „Probe“ ihre neuen Eintraege am Ende der Liste verschob).
+      await h.warte(400);
+      await seite.evaluate(() => {
+        ['gs_user_species_db', 'gs_confirmed_species'].forEach(k => {
+          try { const l = JSON.parse(localStorage.getItem(k) || '[]'); if (Array.isArray(l)) localStorage.setItem(k, JSON.stringify(l.filter(s => !(s && s.name === 'Probe')))); } catch (_) {}
+        });
+        try { gsEigeneArtenLaden('pruefstand'); } catch (_) {}
+      });
       if (!g) return { ok: false, warum: 'gutartige Giftstufe 4/5 fehlt' };
       return { ok: true, info: 'boese bleibt Text · 4/5 steht da' };
     },

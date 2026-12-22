@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-02-76c7",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "00:56:13",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.91",
+  "titel": "Eine Ernte oder ein Scan merkt keinen Blob vor — ein zweites, dauerhaft offenes Gerät sieht sie im Takt erst nach bis zu 15 Minuten",
+  "vorschlag": "Zwei schmale Stempel-Fragen im Takt (garden_harvests und user_scans: je die jüngste Zeile, select=ts bzw. created_at, limit=1) und nur bei einer Änderung die Tabelle holen — 7 statt 5 kleine Anfragen je Takt. Oder SPEICHER-V2 Scheibe 4: Ernte bekommt eine Regel je Eintrag und merkt dabei ihren Blob wirklich vor.",
+  "beleg": [
+    "Gelesen und in Node ausgeführt (zweite Gegenprüfung zu SPEICHER-V2 Scheibe 5, 02.12.2026): gsErnteAdd/gsErnteDelete und gsScanPersistToCloud schreiben nur garden_harvests bzw. user_scans. Das Register führt gs_ernte_log unter GS_SPEICHER_NUR_VORMERKEN ('plants'), aber der Auto-Track, der das Vormerken auslösen sollte, ist tot: der setItem-Wrapper ist an das native setItem gebunden, der spätere Storage.prototype-Patch wird nie erreicht. Folge mit dem ruhigen Abgleich: kein Blob-Stempel ändert sich, also greift „ein anderes Gerät hat geschrieben“ nie. Abgefangen ist die RÜCKKEHR in den Vordergrund und „wieder online“ (holen die Neben-Tabellen, sync_check H15 (10)); offen bleibt ein Gerät, das die ganze Zeit sichtbar ist: dort kommen Ernte und Scan mit dem nächsten vollen Durchgang (GS_ABGLEICH_VOLL_MS, 15 min) statt wie vorher nach 2 Minuten."
+  ],
+  "stichworte": [
+    "speicher",
+    "abgleich",
+    "ernte",
+    "scan"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var GS_ABGLEICH_VOLL_MS = 15 * 60 * 1000;"
+    }
+  ]
+}

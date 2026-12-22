@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-09-8970",
+  "art": "abschluss",
+  "datum": "2026-12-09",
+  "zeit": "04:01:08",
+  "von": "sitzung/lokal/kstufe",
+  "stand": "v33.107",
+  "titel": "erledigt: Scan-Karte: „✅ Ungiftig“ für eine Art, die die Liste giftig führt, wenn die KI keine lesbare Giftstufe nennt",
+  "ergebnis": "erledigt",
+  "wohin": "K-STUFE (zweiter Commit des Kopfes v33.108, nach A0c): _gsScanKarteTox für die Plakette, das Prüfwerk S2 setzt die Stufe der Liste mit Satz ein, der Fakten-Chip und die zwei Kästen lesen wie die Plakette, der Reparaturweg einer abgeschnittenen Antwort setzt keine 0 mehr; scan_check SL32, SL33",
+  "geschwister": "gesucht: grep -n \"toxInfo(\" index.html → 19 Aufrufe, und grep -n \"toxicity\" index.html → 57 Zeilen, je gelesen. Über _gsScanKiStufe: Prüfwerk S2, Plakette und Vergleich, Fakten-Chip, Warn- und Hinweiskasten, Lina, Scan-Chat; der Reparaturweg einer abgeschnittenen Antwort setzt keine 0 mehr. Roh — K-STUFE 2 (Brett 2026-12-09-80e6): Steckbrief, Alternativen-Leiste, die Verlaufs-Schreiber und der Verlauf aus der Cloud, der Scan in der Cloud, eine eigene Art aus dem Scan, _gsScanNeueArt (toxic). Ohne Anzeige: der Vorschlag an den Server (tox: result.toxicity || 0). Die übrigen toxInfo-Aufrufe lesen eine Art der Liste (Quiz, Artenseite, Menü-Suche), nicht die KI.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-09-4c0a"
+    }
+  ]
+}

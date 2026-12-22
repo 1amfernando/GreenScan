@@ -46,6 +46,11 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Gemessen als Tipp-Simulation ueber alle 4'307 Mehrwort-Eingaben der Liste:
   kein Eintrag verliert sich selbst (CLAUDE.md, Kasten Suche 11/12).
 
+- **v33.113** Fünf Stellen verbergen die Ergebniskarte des Scanners; `inert` an jeder
+  einzeln wäre fünfmal dieselbe Pflicht. EIN Beobachter auf ihrem style-Attribut
+  (`_gsScanKarteBeobachten`) rechnet aus dem jetzigen Zustand — umschalten statt
+  rechnen liess die Kamera schon beim Start gesperrt.
+
 ## B · Eine Ansicht, die nie etwas zeigen konnte
 
 - **v31.78** Der Bluehkalender fragte `s.bloom` — ein Feld, das keine Art hat.
@@ -232,6 +237,13 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
 - **v33.72** Acht lose Agenten rissen zweimal am Nutzungslimit, bevor einer
   berichtet hatte. Regel: ein Workflow mit Zwischenspeicher je Agent, und jeder
   Auditor schreibt seine Funde ZUERST in eine Datei.
+- **v33.113** `kamera_check` stellte `display:flex` am Kamerabereich selbst her und
+  sah nie, dass er nach einem ✕ auf `block` fiel (Bildrahmen 859 → 309 px). Teil 2
+  setzt nichts davon: eine Kamera-Attrappe des Browsers, der echte Weg der App.
+- **v33.113** Eine Messung, die vor jeder Lage aufräumte, war in 30 Kombinationen
+  grün; der Fall, der den langen Statustext stehen liess, als Fotos dazukamen, fand
+  zwei Überdeckungen. Und `elementFromPoint` sieht durch `pointer-events:none`
+  hindurch und überspringt `inert`.
 
 ## F · Die richtige Ursache, die falsche Abhilfe
 
@@ -440,3 +452,187 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   wenn beim Lesen nichts zusammengeführt wird: der Verlust wandert nur hinter das
   Lesen (`sync_check` H11). Und ein Ersatzwert ist kein Messwert: xp 0 aus dem
   ungelesenen Profil galt als Cloud-Stand, die lokale XP wurde doppelt gebucht (H12).
+- **08.12.2026 (Artenliste)** Ein Zwischenspeicher, der nur die LAENGE der Liste fragt,
+  sieht einen Wechsel bei gleicher Laenge nicht: nimmt der Lader beim Kontowechsel vier
+  eigene Arten heraus und legt vier andere hinein, zeigen Suche, Zaehler und Linas Namen
+  die Arten des vorigen Kontos. `_gsArtenListeNeu` leert jeden davon; `scan_check` S2-11
+  sucht sie im Quelltext und fand einen, den das Lesen uebersehen hatte (`_gsSchutzIndex`).
+- **08.12.2026 (Artenliste)** Ein Lader, der bei jedem Lauf alles Eigene herausnimmt und
+  aus dem Speicher neu liest, verliert, was NICHT gespeichert werden konnte — der Satz
+  „steht bis zum Neuladen in der Liste" waere beim naechsten Scan falsch geworden. Was nur
+  im Arbeitsspeicher liegt, braucht eine eigene Liste, die der Lader mitliest
+  (`_gsEigeneArtMerken`, `scan_check` S2-8).
+- **08.12.2026 (Artenliste)** Was in der Liste STEHT, ist nicht unbedingt ein EINTRAG der
+  Liste. Bei 95 % legt `gsSaveConfirmedScan` die Art eine Zeile vor dem Speichern des Scans
+  hinein, und der Abgleich fand sie als Treffer: kein Art-Vorschlag, „in DB“ im Verlauf, ein
+  Foto-Beitrag zu einer Kennung, die der Server nicht kennt. Wer etwas in die Liste legt, das
+  keine Angabe der Liste ist, sucht jeden Leser, der „steht drin“ als „ist belegt“ liest
+  (`_gsListenEintrag`, `scan_check` S2-13).
+- **08.12.2026 (Pruefstand)** `currentFilter = 'all'` ist eine KATEGORIE — „alle“ ist `''`.
+  Ein Filter-Fall mit `'all'` mass nichts (`_gsPassCat` gab fuer jede Art false) und war gruen;
+  gefunden, weil die Gegenprobe gruen blieb. Wer „der Filter nimmt X nicht“ prueft, prueft im
+  selben Fall „der Filter nimmt Y“.
+- **08.12.2026 (Wikipedia, S1, v33.100)** Ein zweiter Speicher fuer dieselbe Antwort neben dem ersten
+  gibt nach dem Leeren des ersten eine ALTE Auskunft weiter. Die erste Fassung merkte den
+  Kurztext in `_wInfo`, das Bild weiter in `_wCache`; die Bild-Faelle leeren `_wCache` und
+  stellen danach eine andere Antwort. Die Auskunft liegt jetzt in `_wMeta[lat].info` und gilt
+  nur, solange `_wCache[lat]` steht (`scan_check` S1-5, Gegenprobe G10). Gefunden beim Lesen
+  der bestehenden Faelle — wer einen Zwischenspeicher teilt, sucht zuerst, wer ihn leert.
+- **08.12.2026 (Artenliste, S1, v33.100)** Ein KI-Steckbrief „aus dem Wissen des Modells“ ist keine
+  Angabe der Art, auch wenn er wie eine aussieht: er stand in Detail, Volltextsuche und
+  „Heilpflanzen“. Gespeichert wird, was der Scan BELEGT (`_gsBelegAusScan`); was eine KI
+  schrieb, steht in `ki_alt` und nur zugeklappt da (`scan_check` S1-1, S1-3).
+- **08.12.2026 (Lesefunde zu S1, v33.100)** Ein Praefix ist keine Entwarnung, und eine Zaehlung
+  ist keine Abwesenheit. `_gsEigeneArt` klappte jede Warnung zu, die mit „Kein…“ beginnt
+  („Keinesfalls essen — tödlich giftig“); jetzt nur die EXAKTE Liste `gsWarnungLeer`. Und
+  „keine davon als giftig geführt“ stimmte fuer 18 Gattungen nicht, weil `gsIstGiftig` erst ab
+  Stufe 2 zaehlt — der Satz nennt Stufe 1, sonst nur die Zahl. Der Fall dazu rechnet mit einem
+  EIGENEN Mass (Stufe ab 1 oder toxic) ueber jede Gattung; der alte prüfte nur Allium, also nur
+  den Ja-Zweig (`scan_check` S1-3, S1-4).
+- **08.12.2026 (Scanner ↔ Lina, Scheibe A)** Ein gespeicherter Bezug ist nicht der wirksame.
+  `window._gsLinaScan` bleibt nach dem Schliessen liegen; er gilt nur ueber `_gsLinaScanBezug()`
+  (dieselbe Person, dasselbe Gespraech). Der erste Fall las das Feld und war rot, ohne dass die
+  App etwas falsch machte — wer einen Zustand mit Gueltigkeit prueft, fragt den Leser, nicht
+  den Speicher (`scan_check` SL4).
+- **08.12.2026 (Scanner ↔ Lina, Scheibe A)** Wer ein Fenster oeffnet und danach auf ein Feld
+  darin WARTET, fragt danach noch einmal, wer angemeldet ist: oeffnet die naechste Person Lina
+  innerhalb der Wartezeit, ist das gefundene Feld IHRES (`gsScanZuLina`, `scan_check` SL5). Die
+  Zeile stand im Code, aber kein Fall mass sie — gefunden beim Lesen der eigenen Warteschleife.
+- **08.12.2026 (Lese-Pruefung #384)** Eine Art MEHR im Treffer kann eine Warnung WEGNEHMEN. Der
+  Ort-Rueckfall der Gift-Gegenprobe gilt nur, wenn die Frage keine Art nennt (`treffer.zahl`); mit der
+  gescannten Art im Treffer fiel er weg, und „Kann ich die Beeren im Hinterhof essen?“ (Eibe im
+  Hinterhof) blieb nach „🌿 Lina fragen“ still. Was nur hinzufuegen soll, laeuft als zweiter Durchgang
+  NACH der Basis, nie als erweiterter erster (`_gsLinaScanBezugWarnung`, `scan_check` SL15).
+- **08.12.2026 (Lese-Pruefung #384)** Ein Sieb fuer die Artenliste ist keines fuer Fremdtext.
+  `_gsWarnungEcht` verwirft die Praefix-Entwarnungen der LISTE („Keine bekannten Risiken“) und warf
+  damit auch „Kein Verzehr! Toedlich giftig.“ der KI weg. Fuer Text aus fremder Hand gilt nur
+  `gsWarnungLeer`, die exakte Entwarnung (`scan_check` SL16).
+- **08.12.2026 (Lese-Pruefung #384)** Ein Deckel, der den Kopf mitzaehlt, schrumpft, wenn der Kopf
+  waechst. Der Kopf der SCAN-Zeile wurde um 60 Zeichen laenger (F7), und der letzte Hinweis der
+  Pruefung fiel weg — gefunden hat es ein ALTER Fall (SL2), nicht der neue. Wer festen Text vor eine
+  gedeckelte Zeile setzt, hebt den Deckel um genau diese Laenge (`GS_LINA_SCAN_MAX` 900 → 960).
+- **08.12.2026 (Lese-Pruefung #384)** Eine Nachricht aus einem geladenen Gespraech hat keine Zeit.
+  „Die Frage davor“ war die vorletzte im Verlauf — nach dem Laden eine von gestern („Wie ernte ich
+  Brennnessel?“), und sie hielt die Warnung zum Scan von eben still. Jetzt traegt jede gesendete
+  Frage `zeit`, und es zaehlt nur eine nach dem Scan (`scan_check` SL17; dass eine Frage NACH dem
+  Scan weiter zaehlt, misst SL12 — SL17 allein blieb ohne den Stempel gruen).
+- **09.12.2026 (A0b, v33.107, Runde 2 zu #384)** Eine Reparatur an EINER Anzeige laesst die zweite Anzeige
+  derselben Angabe zurueck. B2 machte den Scan-Chat ehrlich; Linas SCAN-Zeile rechnete daneben
+  selbst und sagte bei 5 von 6 Warnformen der KI etwas anderes — bei Stufe 0 nichts, und aus
+  „giftig“ ohne Stufe wurde „Giftstufe 3 von 5“, eine Zahl, die die KI nie nannte. Gemessen wird, ob
+  BEIDE dasselbe sagen, und gerechnet wird an EINER Stelle (`_gsScanKiWarnung`, `scan_check` SL21).
+- **09.12.2026 (A0b)** Ein Satz, der „nie“ verspricht, braucht eine Liste, die es haelt. „Nie ihre
+  Entwarnung“ stand in Doku und Release-Text, geprueft war nur die exakte Entwarnung: „Harmlos.“,
+  „Keine Verwechslungsgefahr“, „Sans danger“ gingen als „Hinweis laut KI“ mit (0 von 27 erkannt).
+  Jetzt eine geschlossene Liste ganzer Texte in fuenf Sprachen (`_gsScanKiEntwarnung`) — und was sie
+  nicht kennt (eine Entwarnung in einem ganzen Satz), sagt die Doku, statt es zu verneinen (SL24).
+- **09.12.2026 (A0b)** Ein Wert, dem eine Regel Bedeutung gibt, muss jeden Weg durch den Speicher
+  ueberleben. `zeit` sagt „nach dem Scan gefragt“ — der Spiegel liess sie weg, die Cloud kennt sie
+  nicht, und nach dem Neuladen warnte A1b bei einer Frage, die schon eine Art genannt hatte. Der
+  Spiegel traegt sie jetzt, die Cloud uebernimmt sie vom Ende her, nur fuer dieselbe Gespraechs-Id
+  (`_gsLinaZeitAusSpiegel`, SL25) — und „unveraendert?“ vergleicht nur Rolle und Text.
+- **09.12.2026 (A0b)** Ein vorbelegter Satz ist fuer die Gegenprobe Teil der Frage. „Ich habe
+  gerade Baerlauch gescannt.“ nennt eine Art und schaltete damit den Ort-Rueckfall ab — dieselbe
+  Falle wie die Art im Treffer (B1), eine Ebene weiter vorn. Ein dritter Durchgang prueft die Frage
+  ohne den Satz und fuegt nur hinzu (`bezug.anfang`, SL26).
+- **09.12.2026 (A0c, v33.108, Lese-Pruefung #385)** Eine strengere Lese-Regel ist ein Rueckschritt, wenn sie
+  stiller macht als die Anzeige daneben. A0b nahm die Stufe der KI nur als EINE Ziffer 0–5; bei 9, „7“,
+  5.5 oder `true` schwiegen Lina und Scan-Chat, waehrend die Karte (`toxInfo`: `Number()`, gerundet,
+  geklemmt) „Toedlich giftig“ zeigte. Ein fremder Wert wird mit der Regel der Anzeige gelesen, die die
+  Person sieht, und was keine Zahl ist, aber „giftig“ sagt, bleibt „giftig“ — nie still (`_gsScanKiStufe`, SL27).
+- **09.12.2026 (A0c)** Ein Feld, das die App selbst liest, darf nie aus dem JSON der KI kommen. Das
+  geparste Ergebnis ging unveraendert weiter: `quelle:'artenliste'` schaltete SCAN-Zeile und A1b ab,
+  ein `_gegenprobe` mit „bestaetigt“ sparte den zweiten Blick, `_userPicked` schrieb „Von dir gewaehlt“
+  auf die Karte. Direkt nach dem Parsen faellt jedes solche Feld weg (`_gsScanKiSteuerfelderWeg`, SL30).
+- **09.12.2026 (A0c)** Eine Zaehlung, die mit der Liste gebaut wurde, misst die Liste. A0b schrieb
+  „27 von 27 erkannt“ — die 27 waren die Texte, aus denen die Liste entstand. Gegen unabhaengig
+  formulierte Entwarnungen erkennt sie 3 von 86 (Lese-Pruefung #385). Wer eine Erkennung misst,
+  nimmt Saetze, die NICHT beim Bau der Liste dabei waren — sonst bleibt nur „geschlossene Liste“ als Aussage.
+- **09.12.2026 (A0c)** Eine Faltung an der Engstelle macht die an der Aufrufstelle gleichwertig.
+  `_gsLinaKurz` faltet jetzt selbst; die Gegenprobe „Hinweis ohne `_gsScanKiText`“ blieb deshalb gruen,
+  erst ohne beide wird sie rot. Wer eine Schutzschicht verdoppelt, nimmt in der Gegenprobe beide
+  weg — und sagt, welche Gegenprobe gleichwertig ist (SL29).
+- **09.12.2026 (K-STUFE, v33.108)** Eine fehlende Zahl ist keine 0. `toxInfo(r.toxicity||0)` machte aus einer Stufe,
+  die die KI nicht nannte, „✅ Ungiftig“ — bei allen 553 giftigen Arten der Liste —, und die Pruefung daneben
+  korrigierte nur eine endliche Zahl. Wer einen fremden Wert liest, trennt drei Faelle: eine Zahl, „giftig“ ohne
+  Zahl, keine Angabe; nur die erste ist eine Stufe (`_gsScanKarteTox`, SL32). Und auf DERSELBEN Karte las der
+  Fakten-Chip denselben Wert roh („true/5“) — gefunden erst bei der Suche nach Geschwistern, kein Fall sah ihn.
+  Ebenso die zwei Kaesten („Toxizitaet 9/5“ neben „Toedlich giftig“) und der Reparaturweg einer abgeschnittenen
+  Antwort, der eine fehlende Stufe als 0 schrieb — erst die Suche nach JEDEM `toxicity` fand sie (SL33).
+- **13.12.2026 (v33.109, K-STUFE 2 und LR-1)** Wer einen fremden Wert WEITERGIBT, legt ihn in der Form ab, in der die Anzeige ihn
+  liest. Verlauf, Cloud, eigene Art und Vorschlag nahmen die Stufe der KI roh: `true` wurde 1 („Leicht giftig“), „giftig“ ohne Stufe
+  wurde 0 und verschwand, 9 blieb 9 — eine Anzeige, die selbst richtig liest, zeigt dann trotzdem das Falsche, weil es schon
+  gespeichert ist. EINE Form fuer alles Weitergeben (`_gsScanKiAngabe`); wo die Ablage keine Spalte dafuer hat (`user_scans`), bleibt
+  das Merkmal auf dem Geraet (SL35, SL36). Und ein Wert, den eine Pruefung ERSETZT, ist danach keine Angabe der Quelle mehr: das
+  Pruefwerk setzte die Stufe der Liste in r.toxicity ein, Lina las sie als Stufe der KI, und ein „giftig“ der KI ging bei Stufe 1–2
+  verloren (LR-1). Wer einen Wert ersetzt, merkt sich, was die Quelle sagte (`_tox_ki_giftig`), und gibt den Lesern EINE Lesart.
+  Ein Vergleich zweier Angaben braucht fuer JEDE Richtung einen Satz: „stimmt mit unserer Artenliste ueberein“ stand auch da, wenn
+  die KI hoeher einstufte, und „es gilt die unserer Artenliste (0 von 5)“ unter „Giftig laut KI“. Gefunden haben es der Fall ueber
+  ALLE Anzeigen und eine Lese-Pruefung; eine Community-Art (Stufe null) fand erst das Nachpruefen einer eigenen Behauptung („jeder
+  Eintrag traegt eine Stufe“ stimmt nur fuer die gepflegten).
+- **16.12.2026 (A2a, v33.110)** Was eine Warnung vorsichtig macht, macht eine Anzeige falsch. `_gsArtenTreffer` zieht zu
+  einem Namen die Familie und deklinierte Teilnamen mit — fuer die Gift-Gegenprobe richtig, fuer eine Karte „in dieser Antwort
+  genannt“ nicht: „Efeu“ ergab eine Karte „Efeu-Geranie“ (sogar unter „darunter giftig“), „Knoblauch“ eine „Knoblauch-Sauerklee“,
+  „den Gruenen Knollenblaetterpilz“ zwei andere Knollenblaetterpilze. Eine Karte zaehlt nur den ganzen Namen oder das Binomen, und
+  ein Name in einem laengeren gehoert dem laengeren („Petersilie“ in „Hunds-Petersilie“). Wer eine Rechnung fuer einen zweiten
+  Zweck nimmt, fragt, welcher ihrer Rueckfaelle fuer DIESEN Zweck eine Behauptung waere (SL37).
+- **16.12.2026 (A2a)** `closeModal` setzt den z-index nicht zurueck. Ein Fenster, das schon einmal offen war, behaelt seine Zahl
+  (4001) und liegt beim naechsten Oeffnen UNTER einem Fenster, das seither darueber kam (Lina, 5000) — `.open` stimmt, zu sehen ist
+  es nicht. Wer ein Fenster ueber ein anderes oeffnet, misst mit `document.elementFromPoint` an seiner Stelle (`_gsUeberLina`,
+  SL37 (f)).
+- **16.12.2026 (A2a)** Eine Gegenprobe kann ein FRUEHERER Teil desselben Falls gruen machen. „Abmelden raeumt den
+  Zwischenspeicher nicht“ blieb gruen: eine eigene Art aus Teil (c) stand noch in der Liste, das Abmelden baute die Liste neu und
+  leerte den Speicher ueber `_gsArtenListeNeu` mit. Erst als (c) hinter sich aufraeumte, war sie rot. Ebenso „Stufe des Eintrags
+  statt der Art“: bei den gewaehlten Arten waren beide gleich — erst die Christrose (Eintrag 3, Art 5) trennt sie.
+- **16.12.2026 (A2a, Pruefung von #388)** `_gsLinaNorm` macht aus einem Bindestrich ein Leerzeichen — danach ist ein TEIL eines
+  Bindestrich-Worts ein ganzer Name: „Rose“ in „Christ-Rose“, „Kerbel“ in „Wiesen-Kerbel“. Die Liste fuehrt beide Arten
+  zusammengeschrieben (Christrose 5), und die Karte sagte „Rose ✅ Ungiftig“ — 38 von 43 solchen Schreibweisen. Mein Fall kannte nur
+  Bindestrich-Namen, die die Liste MIT Bindestrich fuehrt (Hunds-Petersilie); gefunden hat es die Pruefung des Koordinators. Wer
+  normierten Text durchsucht, fragt, welche Grenze die Normierung verwischt, und rechnet sie mit (`_gsLinaBindestriche`). Und wer
+  zwei Regeln hintereinander baut (Rang, dann Gleichstand), braucht Testdaten, in denen sie verschieden waehlen — sonst bleibt die
+  Gegenprobe gruen (die Stufe der ART hoeher als die des Eintrags trennt sie).
+- **16.12.2026 (K1-Rest, v33.111)** Wer mehr „leere“ Namen erkennt, nimmt mehr Ergebnissen etwas weg — darum zuerst den Weg
+  bauen, auf dem ein Ergebnis ohne Namen seine Moeglichkeiten behaelt, dann die Erkennung erweitern (Brett 7588). Und „leer“ heisst
+  GANZ leer: die erste Fassung nahm einen Namen als leer, sobald IRGENDWO ein Unsicherheitswort stand — „Knollenblaetterpilz
+  (unbestimmt)“ waere aus der Pruefung gefallen. Jetzt besteht ein leerer Name nur aus Unsicherheits-, Gattungs- und Fuellwoertern,
+  gemessen in beiden Richtungen (42 leere Formen, 19 echte Namen, alle 6'759 Namen der Artenliste). Gefunden beim Schreiben der
+  Gegenrichtung, nicht im ersten Lauf (SL39).
+- **16.12.2026 (K1-Rest)** Eine Namenssuche mit Rueckfall sucht auch dort, wo es nichts zu finden gibt: `gsMatchScanToDb('Kraut')`
+  ergab den Waldmeister, `'Strauch'` die Heidelbeere — und damit deren Verwechslungen fuer einen Scan, der keine Art nennt. Wer
+  einen leeren Namen haben kann, fragt zuerst, ob er leer ist (SL39 (a)).
+- **17.12.2026 (K1-Rest, Rest der Pruefung von c206b70)** Der Fix fuer den Bindestrich kannte nur Bindestriche — „Wiesen–Kerbel“
+  (Halbgeviertstrich ohne Leerzeichen) und ein weiches Trennzeichen gaben weiter „Kerbel ✅ Ungiftig“. Wer eine Klasse repariert,
+  sucht ihre Geschwister: jedes Zeichen, das die Normierung zu einem Leerzeichen macht und das ein Leser nicht als Wortgrenze liest.
+  Und umgekehrt fragt er je Zeichen, was es meint — ein Geviertstrich ohne Leerzeichen trennt im Englischen zwei Satzteile
+  („Yew—every part is toxic“) und bleibt deshalb eine Grenze (SL37 (n)).
+- **17.12.2026 (K1-Rest, Vorgabe des Koordinators)** Die erste Fassung nannte in der Zeile ueber einer Warnung die
+  Moeglichkeiten mit dem Namen der KI — „Maiglöckchen (essbar, Stufe 0)“ stand dann in einer Zeile der App, die eine Warnung
+  einleitet. Ein Name aus der Antwort der KI ist Text der KI, auch ohne Marken; was die App selbst sagt, nimmt den Namen aus der
+  Liste (`_gsScanLinaListe`). Und der Fall dafuer braucht einen Namen der KI, der vom Namen der Liste ABWEICHT: mit
+  „Maiglöckchen“ gegen „Maiglöckchen“ war die alte Fassung gruen (SL39 (b) blieb es mit beiden, erst (j) trennt sie).
+- **18.12.2026 (Pruefung zu #389)** Ein Wortschnitt an einem Zeichenbereich (`[a-zà-ÿß0-9]`) laesst von einem Namen in
+  einer anderen Schrift kein Wort uebrig: „Зверобой“ und „蒲公英“ galten nach K1-Rest als leer, und ein Scan mit Name UND
+  Latein in dieser Schrift bekam keinen Bezug. Woerter ueber `\p{L}\p{N}`; leer heisst: kein einziger Buchstabe, oder jedes
+  Wort steht in der Menge (SL39 (a)). Wer eine Wortliste baut, misst sie auch an einem Wort, das sie nicht schreiben kann.
+- **18.12.2026 (A3, v33.112)** Ein lesendes Werkzeug, das nicht in `GS_LINA_LESE_TOOLS` steht, laeuft am Ende von `gsLinaSend`
+  VON SELBST (`gsLinaDispatch(_linaAct)`): `open_scanner` ausserhalb der Liste haette den Scanner ohne Tipp geoeffnet, mit
+  Kamera. Die Liste ist die Sperre — die Gegenprobe „nicht in der Liste“ zeigt genau das (SL40 (a), (b)).
+- **18.12.2026 (A3)** „Lina ist zu“ misst man am Fenster, nicht am Eingabefeld: `closeModal` laesst `#gs-lina-input` im DOM,
+  offen heisst `#gs-nl-modal.open`. Der erste Fall meldete nach dem Tipp „Lina noch offen“ — die Sache stimmte, der Fall
+  nicht. Und wer die Kamera zaehlt (`getUserMedia`), wartet zuerst die Zeitgeber eines frueheren Scans ab: `switchTab('scanner')`
+  startet sie nach 200 ms, `showCameraPermDialog` nach weiteren 900 ms — ein Scan kurz davor zaehlte in den naechsten Teil
+  hinein (SL40 (k3)).
+- **22.12.2026 (v33.115, Gift-Fix, Brett 5609)** Wer eine Angabe ERSETZT, bevor die Pruefung sie sieht, macht die Pruefung
+  blind. `_gsScanNeueArt` setzte bei einer gewaehlten Alternative die Stufe der Liste ein; das Pruefwerk verglich danach die Liste
+  mit sich selbst und sagte „stimmt ueberein“ — Baerlauch, den die KI mit 4 einstufte, hiess „Ungiftig · Essbar Ja“. K-STUFE 2
+  hatte die Liste dort ausdruecklich gelten lassen, und sein Fall mass nur Arten AUSSERHALB der Liste (SL35), wo die Frage nie
+  entsteht. Jetzt traegt die Wahl die Angabe der KI wie ein direkter Scan, und EINE Rechnung (S2) haelt sie gegen die Liste. Zwei
+  Nachbarn derselben Klasse kamen beim Messen dazu: der Verlauf zeigte fuer eine Art der Liste nur deren Stufe (auch nach einem
+  direkten Scan mit KI 4), und der Weg zurueck zur ersten Antwort nahm die vom Pruefwerk berichtigte Stufe als Angabe der KI
+  (`_tox_korrigiert.von`). Und zwei aeltere Faelle (H1, H3d) wurden rot, weil sie zu Recht die Stufe der GEWAEHLTEN Art im
+  Verlauf verlangen: wer aendert, woher ein Wert kommt, sucht die Leser, die das alte Ergebnis als Vertrag nahmen (SL41).
+  Und ein Wert, den die App EINSETZT, braucht eine Form, die kein Leser als Angabe der KI nimmt: die erste Fassung setzte neben
+  einem „giftig“ der KI `edible = false` — `_gsScanKiWarnung` las das als „nicht essbar“ der KI, und Scan-Chat und Lina gaben
+  „KI-Scan: Giftstufe 4/5, nicht essbar“ weiter, wo die KI „essbar“ gesagt hatte. Jetzt bleibt die Essbarkeit offen (null), auf
+  der Wahl wie im direkten Scan (Brett fcff957a, SL42: KI 1/3/4 mit „essbar“, vorher „✅ Essbar Ja“ neben „Stark giftig“), und
+  auch ohne Eintrag der Liste (Brett 53ff7620: dort stand „❔ Essbar · nicht geprüft“ daneben).

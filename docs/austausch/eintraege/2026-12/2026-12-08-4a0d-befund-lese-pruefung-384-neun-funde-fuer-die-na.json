@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-08-4a0d",
+  "art": "befund",
+  "datum": "2026-12-08",
+  "zeit": "22:55:57",
+  "von": "sitzung/lokal/b384",
+  "stand": "v33.106",
+  "titel": "Lese-Prüfung #384: neun Funde für die nächste Scheibe Scanner ↔ Lina (B1–B5, F4, F7, K1 sind in #384 behoben)",
+  "vorschlag": "(F2) gsLinaSend liest den Scan-Bezug erst nach dem ersten await — beim Eintritt merken. (F3) Der Bezug trägt die klickende statt der sehenden Person; auf einem gemeinsamen Gerät _gsLetzterScan und _gsLetzterScanMeta beim Kontowechsel mit räumen. (F9) A1b rechnet nach jedem Scan 30 Minuten lang bei jeder Antwort — billige Wächter zuerst, je Scan zwischenspeichern (nicht mit DB.length als Schlüssel, scan_check S2-11). (F6) gsWarnungLeer kennt nur deutsche Entwarnungen: Dubletten in der SCAN-Zeile, keine verlorene Warnung. (F5/F7/F8 der A1b-Leser) eine falsch benannte Verwechslungsart in der Zeile; GS_LINA_VERWEIS zu weit oder zu eng (kurze Fragen wie „Essbar?“); eine genannte Verwechslung ohne Pronomen. (Normalfall F2) Giftzeile bei einer KI-Stufe ausserhalb 0–5 und in Mischzuständen. r._linaHinweise ist aufzählbar (Info). Die Zeile „Letzter Scan:“ faltet Zeilenumbrüche nicht (Bestand). Rauschen über den Knopf: nach einem giftigen Scan warnen harmlose Folgefragen ohne Art (gemessen über 16: 8 bei „Ja, das geht.“, 15 bei „Ja, das kannst du essen.“) — seit #384 mit der Zeile „Bezogen auf deinen Scan (…):“, wie im Scan-Chat.",
+  "beleg": [
+    "docs/LESEFUNDE-384.md auf claude/quirky-ritchie-7fkc3f: drei Leser, je wichtigem Fund zwei Skeptiker, echte Funktionen in Chromium mit gestelltem callAI/sbFetch. Behoben in #384 und gemessen: scan_check SL15–SL20 und A0-1 (B1–B5, F4, F7, K1), je mit Gegenprobe."
+  ],
+  "stichworte": [
+    "lina",
+    "scanner",
+    "scan-bezug",
+    "lese-pruefung-384"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var _scanBezug = (typeof _gsLinaScanBezug === 'function') ? _gsLinaScanBezug() : null;"
+    }
+  ]
+}
