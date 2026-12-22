@@ -1,0 +1,21 @@
+{
+  "id": "2026-12-22-35bf6b7d",
+  "art": "idee",
+  "datum": "2026-12-22",
+  "zeit": "12:32:35",
+  "von": "sitzung/prep/380",
+  "stand": "v33.125",
+  "titel": "Scanner: das gewählte Objektiv über die Bestimmung hinweg merken",
+  "nutzen": "Wer für eine Pflanze das Tele-Objektiv wählt, steht nach dem Ergebnis und nach „Nächste Aufnahme“ wieder auf der Rückkamera, die das Gerät als Erste öffnet, und muss neu wählen. Gemerkt würde die Wahl nur für die Dauer der Scanner-Sitzung (kein neuer Speicher-Schlüssel) und nur, solange die Kennung in der Liste des Geräts steht.",
+  "pruefbar": "kamera_check Teil 1b: Objektiv 3 wählen, Scanner verlassen, wiederkommen — heute hält F18 fest, dass markiert ist, was LÄUFT (das Gerät entscheidet); der Fall würde auf „das gewählte läuft wieder, oder ein Satz sagt, warum nicht“ umgestellt. v33.125 lässt es bewusst weg (kein gemerktes Wunsch-Objektiv).",
+  "stichworte": [
+    "scanner",
+    "objektive"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-08-1f4c"
+    }
+  ]
+}
