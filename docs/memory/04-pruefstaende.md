@@ -9,6 +9,7 @@ Postgres (`bash scripts/_pg_local.sh start`, Port 54329) und melden ohne es
 ```
 GS_PG_URL=postgresql://postgres@127.0.0.1:54329/postgres bash scripts/pruefstaende.sh
 # Erwartung: "N Pruefstaende · rot: 0 · nicht pruefbar: 0" — dasselbe faehrt die CI an jedem PR
+# (seit 22.12.2026 in drei gleichzeitigen Teilen, `GS_TEIL=1/3`; welcher wo, sagt `teil_von` in pruefstaende.sh)
 ```
 
 Siebzehn der Playwright-Pruefstaende teilen die Beispieldaten in

@@ -1342,6 +1342,29 @@ const FAELLE = [
     },
   },
   {
+    // 22.12.2026 (Brett c2ad588b): die CI faehrt drei Teile gleichzeitig. Ein Pruefstand, der in keinem Teil liegt,
+    // fehlt still — das Tor waere gruen, ohne dass er lief. Gefahren wird das ECHTE Skript mit GS_NUR_LISTE.
+    name: 'CI-Teile · jeder Pruefstand laeuft in genau einem Teil, die Action faehrt alle Teile, und „Alle Prüfstände“ ist nur gruen, wenn jeder Teil gruen ist',
+    lauf: async () => {
+      const cp = require('child_process'), wurzel = path.join(__dirname, '..');
+      const liste = (teil) => { const r = cp.spawnSync('bash', ['scripts/pruefstaende.sh'], { cwd: wurzel, encoding: 'utf8', env: Object.assign({}, process.env, { GS_NUR_LISTE: '1', GS_TEIL: teil }) }); return { rc: r.status, namen: r.stdout.split('\n').filter(Boolean) }; };
+      const yml = fs.readFileSync(path.join(wurzel, '.github/workflows/pruefstaende.yml'), 'utf8').replace(/^\s*#.*$/gm, '');
+      const teile = ((/\n {8}teil: \[([^\]]*)\]/.exec(yml) || [])[1] || '').split(',').map(t => t.trim().replace(/'/g, '')).filter(Boolean);
+      const f = [], alle = liste(''), je = teile.map(t => liste(t));
+      if (alle.namen.length < 30) f.push('ohne Teil nur ' + alle.namen.length + ' Pruefstaende gelistet');
+      if (teile.length < 2) f.push('die Action nennt keine Teile');
+      const oft = {}; je.forEach((l, i) => { if (l.rc !== 0 || !l.namen.length) f.push('Teil ' + teile[i] + ' ist leer oder Exit ' + l.rc); l.namen.forEach(n => { oft[n] = (oft[n] || 0) + 1; }); });
+      alle.namen.filter(n => oft[n] !== 1).forEach(n => f.push(n + ' laeuft in ' + (oft[n] || 0) + ' Teilen'));
+      if (liste('4/3').rc === 0) f.push('ein Teil, den es nicht gibt, endet mit Exit 0');
+      if (!/\n {10}GS_TEIL: \$\{\{ matrix\.teil \}\}\n/.test(yml)) f.push('die Action reicht GS_TEIL nicht an das Skript');
+      if (/continue-on-error/.test(yml)) f.push('continue-on-error macht einen roten Teil gruen');
+      const tor = yml.split(/\n(?= {2}\w+:\n)/).find(b => /\n {4}name: Alle Prüfstände\n/.test(b)) || '';
+      if (!/\n {4}needs: teile\n/.test(tor) || !/\n {4}if: always\(\)\n/.test(tor) || !/ERGEBNIS: \$\{\{ needs\.teile\.result \}\}/.test(tor) || !/\[ "\$ERGEBNIS" = success \]/.test(tor)) f.push('das Tor „Alle Prüfstände“ haengt nicht am Ergebnis der Teile (needs · always() · = success)');
+      if (f.length) return { ok: false, warum: f.slice(0, 8).join(' · ') };
+      return { ok: true, info: alle.namen.length + ' Pruefstaende = ' + je.map(l => l.namen.length).join(' + ') };
+    },
+  },
+  {
     // v33.34: docs/memory/ ist das Gedaechtnis fuer JEDE KI (auch fremde). Eine
     // Gedaechtnisdatei, die einen Funktionsnamen nennt, den es nicht mehr gibt,
     // ist schlimmer als keine — sie klingt sicher. Der Fall liest jede Datei,

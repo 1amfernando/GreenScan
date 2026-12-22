@@ -13,8 +13,17 @@ permissions:
   contents: read
 
 jobs:
-  pruefstaende:
-    name: Alle Prüfstände
+  # 22.12.2026 (Brett c2ad588b): drei gleichzeitige Jobs statt einem. Gemessen an #404 und #410: 61 und 65 min
+  # hintereinander, fünf Prüfstände brauchen drei Viertel davon. Eigene Maschinen, nicht mehrere Prozesse auf einer:
+  # kein Prüfstand misst unter fremder Last. Welcher Prüfstand in welchem Teil läuft, sagt NUR `teil_von` in
+  # scripts/pruefstaende.sh; robust_check „CI-Teile“ hält fest, dass jeder in genau einem läuft.
+  # Das Tor heisst weiter „Alle Prüfstände“ — der Sammel-Job am Ende dieser Datei.
+  teile:
+    name: Prüfstände Teil ${{ matrix.teil }}
+    strategy:
+      fail-fast: false   # ein roter Teil bricht die anderen nicht ab: jeder Lauf nennt ALLE roten Prüfstände
+      matrix:
+        teil: ['1/3', '2/3', '3/3']
     # v33.57: ein FESTES Abbild, nicht `ubuntu-latest`. Am 10.11.2026 zeigte die bewegliche Marke
     # auf Ubuntu 26.04, und Playwright 1.56.1 (scripts/package.json) installiert dort keinen
     # Chromium („does not support chromium on ubuntu26.04-x64") — die CI war nach drei Minuten rot,
@@ -200,4 +209,20 @@ jobs:
           GS_PW: ${{ github.workspace }}/scripts/node_modules/playwright
           GS_PG_URL: postgresql://postgres@127.0.0.1:54329/postgres
           GIT_NO_LAZY_FETCH: '1'
+          GS_TEIL: ${{ matrix.teil }}
         run: bash scripts/pruefstaende.sh
+  # Das Tor: grün nur, wenn jeder Teil grün ist. `always()`, weil ein übersprungener Job sonst als bestanden gilt —
+  # rot, abgebrochen und ausgelassen sind hier alle drei rot.
+  pruefstaende:
+    name: Alle Prüfstände
+    needs: teile
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Ergebnis der drei Teile
+        env:
+          ERGEBNIS: ${{ needs.teile.result }}
+        run: |
+          echo "Teile: $ERGEBNIS"
+          [ "$ERGEBNIS" = success ]
