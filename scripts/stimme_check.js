@@ -442,6 +442,8 @@ function lauf(proto, zeig, nz) {
   p('C3 Hand, EIN Wert 0 lux um 22:10: kein Tagesurteil, sondern „sagt er nicht“', f.licht.kern === 'einzeln' && !hat(f.licht, 'jeder Lichtwert') && hat(f.wie, 'Ein einzelner Lichtwert sagt nicht'));
   f = fall('C4', NACHT, () => [P(), [S()], [R({ metric: 'light', threshold: 2000 })], reihe(5, 15, () => 0, 'light')]);
   p('C4 Sensor mit Luecke (nur der Abend): kein Tagesurteil', f.licht.kern === 'einzeln');
+  f = fall('C4b', NACHT, () => [P(), [S()], [R({ metric: 'light', threshold: 2000 })], reihe(33, 15, () => 0, 'light')]);
+  p('C4b Sensor meldet erst seit ACHT Stunden (33 Werte, lueckenlos, alle dunkel — die Spanne waere lang genug): kein Tagesurteil, die 16 Stunden davor koennen der helle Teil sein', f.licht.kern === 'einzeln' && !hat(f.licht, 'jeder Lichtwert'));
   f = fall('C9', NACHT, () => [P(), [S()], [R({ metric: 'light', threshold: 2000 })], reihe(96, 15, () => 0, 'light').filter((_, i) => i < 36 || i > 48)]);
   p('C9 Sensor mit Loch ueber Mittag (3 h ohne Wert): kein Tagesurteil — das Loch kann der helle Teil sein', f.licht.kern === 'einzeln');
   f = fall('C10', NACHT, () => [P(), [G()], [R({ metric: 'light', threshold: 2000 })], [M('light', 5000, 610), M('light', 0, 10)]]);
@@ -522,8 +524,18 @@ function lauf(proto, zeig, nz) {
     p('C17b dieselbe Lage mit DREI Werten in 24 h (18:00 · 00:00 · 06:00): das Tagesurteil steht da, mit Hoechstwert und „3 Messwerte“', f.licht.kern === 'tag_dunkel' && hat(f.licht, 'lag jeder Lichtwert unter deiner Untergrenze') && hat(f.licht, 'Höchster Wert: 9 lux (heute 00:00, 3 Messwerte), deine Untergrenze: 500 lux.') && hat(f.wie, '3 Messwerte), deine Untergrenze: 500 lux.'));
     f = fall('C17c', MITTAG, lage([um('22T00:00', 9), um('22T06:00')]));
     p('C17c mit ZWEI Werten (00:00 · 06:00): noch kein Tagesurteil', f.licht.kern === 'einzeln' && !hat(f.licht, 'jeder Lichtwert') && !hat(f.wie, 'Höchster Wert'));
-    // Die Einzahl: nur erreichbar, wenn die Mindestzahl auf 1 gestellt wird — dann steht „ein Messwert“ da, nie „1 Messwerte“.
-    f = fall('C17d', MITTAG, lage([um('22T06:00')]), proto.replace('var GS_STIMME_TAG_WERTE_MIN = 3;', 'var GS_STIMME_TAG_WERTE_MIN = 1;'));
+    // R5 · die Mindestzahl misst die ZAHL der Werte, die Spanne ihre VERTEILUNG
+    f = fall('C18', MITTAG, lage([um('22T06:00'), um('22T06:01'), um('22T06:02')]));
+    p('C18 drei Werte in zwei Minuten (06:00 · 06:01 · 06:02) bei 6 h Meldeabstand: kein Tagesurteil („jeder Lichtwert“, „3 Messwerte“) — sondern „sagt er nicht“', f.licht.kern === 'einzeln' && !hat(f.licht, 'jeder Lichtwert') && !hat(f.licht, 'Messwerte)') && hat(f.wie, 'Ein einzelner Lichtwert sagt nicht') && !hat(f.wie, 'Höchster Wert'));
+    f = fall('C18b', MITTAG, lage([um('22T00:00'), um('22T03:00', 9), um('22T06:00')]));
+    p('C18b drei Werte ueber GENAU sechs Stunden (00:00 · 03:00 · 06:00): das Tagesurteil steht da, mit Hoechstwert und „3 Messwerte“', f.licht.kern === 'tag_dunkel' && hat(f.licht, 'Höchster Wert: 9 lux (heute 03:00, 3 Messwerte), deine Untergrenze: 500 lux.'));
+    f = fall('C18c', MITTAG, lage([um('21T14:00'), um('21T22:00', 9), um('22T06:00')]));
+    p('C18c Gegenrichtung: drei Werte ueber den Tag verteilt (14:00 · 22:00 · 06:00) tragen das Urteil weiter', f.licht.kern === 'tag_dunkel' && hat(f.licht, 'In den letzten 24 Stunden lag jeder Lichtwert unter deiner Untergrenze.') && hat(f.licht, '3 Messwerte'));
+    f = fall('C18d', MITTAG, lage([um('22T00:01'), um('22T03:00', 9), um('22T06:00')]));
+    p('C18d eine Minute weniger als sechs Stunden (00:01 · 03:00 · 06:00): noch kein Tagesurteil', f.licht.kern === 'einzeln' && !hat(f.licht, 'jeder Lichtwert'));
+    // Die Einzahl: nur erreichbar, wenn die Mindestzahl auf 1 gestellt wird (und seit R5 die Spanne auf 0: ein einzelner Wert
+    // hat keine) — dann steht „ein Messwert“ da, nie „1 Messwerte“.
+    f = fall('C17d', MITTAG, lage([um('22T06:00')]), proto.replace('var GS_STIMME_TAG_WERTE_MIN = 3;', 'var GS_STIMME_TAG_WERTE_MIN = 1;').replace('var GS_STIMME_TAG_SPANNE_MS = 6 * 3600 * 1000;', 'var GS_STIMME_TAG_SPANNE_MS = 0;'));
     p('C17d Einzahl und Mehrzahl sind zwei Saetze: mit Mindestzahl 1 heisst es „ein Messwert“, nie „1 Messwerte“', f.licht.kern === 'tag_dunkel' && hat(f.licht, 'Höchster Wert: 5 lux (heute 06:00, ein Messwert), deine Untergrenze: 500 lux.') && hat(f.wie, '(heute 06:00, ein Messwert), deine Untergrenze: 500 lux.') && !/\b1 Messwerte/.test(f.licht.t + f.wie.t));
   }
   // ── (D) Ton, Quelle, Rundung, Plan ──
@@ -849,13 +861,18 @@ const M_ = [
   ['„gut“ sagt wieder „Alle Messwerte von heute liegen im Rahmen“ ohne Einschraenkung', "_gsSatz('Alle Messwerte von heute, für die du eine Regel gesetzt hast, liegen im Rahmen.')", "_gsSatz('Alle Messwerte von heute liegen im Rahmen deiner Regeln.')", ['B1c']],
   ['Nacht-Licht zaehlt nicht mehr als eigener Kern („gut“ daneben)', "if (letzterDunkler.length) { if (!kernW) kernW = 'letzter_dunkler';", "if (letzterDunkler.length) {", ['C1', 'C1b']],
   ['Licht: Tagesgang ausgebaut', "if (!(b.rolle === 'licht' && b.op === 'below' && b.art === 'aussen')) return null;", "return null;", ['C1', 'C1b', 'C2', 'C3', 'C4', 'C9', 'C10']],
-  ['Licht: jede Reihe gilt als lueckenlos', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000);", "o.gedeckt = true;", ['C3', 'C4', 'C9']],
-  ['Licht: ein Tagesurteil aus EINEM Wert (Stand vor S4: keine Mindestzahl)', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && ", "o.gedeckt = !!(iv && o.n24 > 0 && ", ['C17', 'C17c']],
+  ['R5: die Deckung misst die Spanne nicht (Stand vor R5: drei Werte in zwei Minuten tragen ein Tagesurteil)', " && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);", ");", ['C18', 'C18d']],
+  ['R5: die Spanne muss GROESSER sein als sechs Stunden (> statt >=)', "o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS", "o._vor - o._erst > GS_STIMME_TAG_SPANNE_MS", ['C18b']],
+  ['R5: eine kuerzere Spanne genuegt (5 statt 6 Stunden)', "var GS_STIMME_TAG_SPANNE_MS = 6 * 3600 * 1000;", "var GS_STIMME_TAG_SPANNE_MS = 5 * 3600 * 1000;", ['C18d']],
+  ['R5: die Spanne wird am letzten Wert statt am ersten gemessen (immer 0)', "      if (o._erst == null) o._erst = t;\n", "      o._erst = t;\n", ['C2', 'C17b', 'C18b', 'C18c']],
+  ['Licht: jede Reihe gilt als lueckenlos', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000 && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);", "o.gedeckt = true;", ['C3', 'C4', 'C9']],
+  ['Licht: ein Tagesurteil aus ZWEI Werten (Stand vor S4: keine Mindestzahl; EINEN Wert haelt seit R5 auch die Spanne auf — C17 bleibt als Fall)', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && ", "o.gedeckt = !!(iv && o.n24 > 0 && ", ['C17c']],
+  ['Licht: weder Mindestzahl noch Spanne (Stand vor S4): ein Tagesurteil aus EINEM Wert', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000 && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);", "o.gedeckt = !!(iv && o.n24 > 0 && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000);", ['C17', 'C17c', 'C18']],
   ['Licht: die Mindestzahl ist 2 statt 3', "var GS_STIMME_TAG_WERTE_MIN = 3;", "var GS_STIMME_TAG_WERTE_MIN = 2;", ['C17c']],
   ['Licht: mehr als die Mindestzahl verlangt (> statt >=)', "o.n24 >= GS_STIMME_TAG_WERTE_MIN", "o.n24 > GS_STIMME_TAG_WERTE_MIN", ['C17b']],
   ['Licht: die Einzahl fehlt („1 Messwerte“)', "return b.n24 === 1 ? _gsSatz('Höchster Wert: {1} ({2}, ein Messwert), deine Untergrenze: {3}.', wert, wann, sw)", "return false ? _gsSatz('Höchster Wert: {1} ({2}, ein Messwert), deine Untergrenze: {3}.', wert, wann, sw)", ['C17d']],
   ['Licht: Luecken zwischen Werten werden nicht erkannt', "else if (!iv || t - o._vor > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true;", "", ['C9']],
-  ['Licht: eine Luecke am Anfang der 24 Stunden wird nicht erkannt', "if (o._vor == null) { if (!iv || t - (jetzt - GS_STIMME_TAG_MS) > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true; }", "if (o._vor == null) { if (!iv) o.luecke = true; }", ['C4']],
+  ['Licht: eine Luecke am Anfang der 24 Stunden wird nicht erkannt', "if (o._vor == null) { if (!iv || t - (jetzt - GS_STIMME_TAG_MS) > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true; }", "if (o._vor == null) { if (!iv) o.luecke = true; }", ['C4b']],
   ['Licht: das Tageshoch zaehlt Werte, die aelter sind als 24 Stunden', "isFinite(m.wert) && jetzt - t <= GS_STIMME_TAG_MS && _gsStimmeBisJetzt(t, jetzt)) {", "isFinite(m.wert) && _gsStimmeBisJetzt(t, jetzt)) {", ['C11']],
   ['Licht: ein Tageshoch GENAU auf der Grenze gilt als darunter (> statt >=)', "if (b.hoch && b.hoch.wert >= Number(b.schwelle)) return 'tag_ok';", "if (b.hoch && b.hoch.wert > Number(b.schwelle)) return 'tag_ok';", ['C10b']],
   ['Licht: Obergrenze erfuellt heisst „nicht unter deiner Untergrenze“', "else if (iU.length) { kern = 'passt';", "else if (iU.length || iO.length) { kern = 'passt'; iU = iU.concat(iO);", ['C5']],
@@ -927,7 +944,7 @@ const M_ = [
 // Gemessen am 22.12.2026 mit je 4000 Zufallswelten (echte gegen mutierte Rechnung, jede Antwort verglichen): kein Unterschied.
 const GLEICHWERTIG = [
   ['Tageshoch zaehlt auch Werte mit Zeit in der Zukunft — gleichwertig, weil die Stimme nach der Zeit ordnet: gibt es einen Zukunftswert, IST er der letzte plausible, seine Zeit-Klasse ist „uhr“, und der Tagesgang wird fuer ihn nie gefragt', "jetzt - t <= GS_STIMME_TAG_MS && _gsStimmeBisJetzt(t, jetzt)) {", "jetzt - t <= GS_STIMME_TAG_MS) {"],
-  ['Deckung ohne „bis jetzt gemeldet“ — gleichwertig, weil der Tagesgang nur fuer einen Wert von heute gefragt wird, und der ist bei einem Geraet mit Meldeabstand hoechstens drei Abstaende alt (T2): das ist dieselbe Bedingung', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000);", "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke);"],
+  ['Deckung ohne „bis jetzt gemeldet“ — gleichwertig, weil der Tagesgang nur fuer einen Wert von heute gefragt wird, und der ist bei einem Geraet mit Meldeabstand hoechstens drei Abstaende alt (T2): das ist dieselbe Bedingung', " && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000 && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);", " && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);"],
   ['Deckung ohne „hat ein Meldeintervall“ — gleichwertig, weil ohne Meldeintervall schon der erste Wert als Luecke zaehlt', "o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && ", "o.gedeckt = !!(o.n24 >= GS_STIMME_TAG_WERTE_MIN && "],
 ];
 if (basis.rot.length) console.log('Teil 5 · Gegenproben: uebersprungen — die Faelle sind schon ohne Mutation rot');

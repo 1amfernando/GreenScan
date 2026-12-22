@@ -44053,7 +44053,7 @@ async function savePlant(){
 //      „ueber der Obergrenze“. Das Giessen kommt aus p.diary (action 'water'), NIE aus tasks.water.lastDone.
 // Alles andere steht als datierte Messzeile da, mit dem Satz, dass sich daraus fuer jetzt nichts ablesen laesst.
 // Ein einzelner dunkler Lichtwert ist kein Lichtmangel (_gsStimmeLichtTag: Hoch der letzten 24 Stunden; ein Urteil ueber
-// den Tag braucht eine lueckenlose Reihe mit mindestens GS_STIMME_TAG_WERTE_MIN Werten).
+// den Tag braucht eine lueckenlose Reihe mit mindestens GS_STIMME_TAG_WERTE_MIN Werten ueber mindestens GS_STIMME_TAG_SPANNE_MS).
 //
 // DER DIALOG. Die Pflanze spricht nur, wenn das Fenster GEOEFFNET wird (kein Hintergrundlauf, keine Benachrichtigung),
 // und schreibt dann nur, wenn ihr Stand ein anderer TEXT ist als ihr letzter Stand (oder derselbe mit „heute“ an einem
@@ -44078,6 +44078,7 @@ var GS_STIMME_ZEILEN_MAX = 3;              // Zeilen „im Rahmen“ / „ohne R
 var GS_STIMME_ABGLEICH_BREMSE = 'gerade erst abgeglichen';   // so meldet gsGeraeteCloudAbgleich seine Fuenf-Minuten-Bremse (fremde Zone, nur gelesen; stimme_browser_check D17 haelt den Wortlaut gegen den echten Abgleich)
 var GS_STIMME_NACHSEHEN_MS = 4000;         // nach einem gebremsten Abruf EINMAL nachsehen, ob ein anderer Abgleich die Werte inzwischen gebracht hat
 var GS_STIMME_TAG_WERTE_MIN = 3;           // so viele Lichtwerte braucht ein Urteil ueber den TAG mindestens (ein Wert um 06:00 bei 6 h Meldeabstand ist keiner)
+var GS_STIMME_TAG_SPANNE_MS = 6 * 3600 * 1000;   // … und zwischen dem ersten und dem letzten davon liegt mindestens ein Vierteltag (drei Werte in zwei Minuten sind kein Tag)
 var GS_STIMME_ZUKUNFT_MS = 5 * 60 * 1000;  // so weit darf eine Zeit VOR der Uhr des Telefons liegen und gilt noch als „bis jetzt“ — dieselbe Toleranz, mit der device-ingest die Zukunft deckelt (UHR_ZUKUNFT_MS); weiter voraus = falsche Uhr
 
 function _gsStimmeRolleVon(k) {
@@ -44150,7 +44151,7 @@ function _gsStimmeWerte(g) {
     var m = e.m, t = e.t;
     if (!m || m.metric == null) return;
     var mk = String(m.metric);
-    var o = out[mk] || (out[mk] = { plausibel: null, letzter: null, hoch: null, n24: 0, luecke: false, heute: [], nHeute: 0, _vor: null });
+    var o = out[mk] || (out[mk] = { plausibel: null, letzter: null, hoch: null, n24: 0, luecke: false, heute: [], nHeute: 0, _vor: null, _erst: null });
     o.letzter = m;
     // Wie viele Werte hat die Reihe HEUTE (Kalendertag, bis jetzt)? Jeder zaehlt, auch ein unbrauchbarer — daran haengt „von heute habe ich KEINEN …“.
     if (_gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.nHeute++;
@@ -44161,6 +44162,7 @@ function _gsStimmeWerte(g) {
     if (typeof m.wert === 'number' && isFinite(m.wert) && jetzt - t <= GS_STIMME_TAG_MS && _gsStimmeBisJetzt(t, jetzt)) {
       if (o._vor == null) { if (!iv || t - (jetzt - GS_STIMME_TAG_MS) > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true; }
       else if (!iv || t - o._vor > GS_STIMME_STILL_INTERVALLE * iv * 1000) o.luecke = true;
+      if (o._erst == null) o._erst = t;
       o._vor = t; o.n24++;
       if (!o.hoch || m.wert > o.hoch.wert) o.hoch = m;
     }
@@ -44169,9 +44171,12 @@ function _gsStimmeWerte(g) {
     var o = out[k];
     // gedeckt = ein Geraet MIT Meldeintervall hat die letzten 24 h lueckenlos gemeldet (keine Pause > 3 Intervalle, bis jetzt)
     // — und zwar mit mindestens GS_STIMME_TAG_WERTE_MIN Werten: bei einem Meldeabstand ab sechs Stunden waere sonst EIN Wert
-    // vor Sonnenaufgang „lueckenlos“ und truege ein Urteil ueber den ganzen Tag.
-    o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000);
-    delete o._vor;
+    // vor Sonnenaufgang „lueckenlos“ und truege ein Urteil ueber den ganzen Tag. Und die Werte muessen sich ueber den Tag
+    // VERTEILEN: zwischen dem ersten und dem letzten gezaehlten liegt mindestens GS_STIMME_TAG_SPANNE_MS (06:00 · 06:01 · 06:02
+    // sind drei Werte und doch nur ein Augenblick). Benannte Grenze: sechs Stunden koennen auch sechs Nachtstunden sein —
+    // der Satz nennt deshalb die Zahl der Messwerte und die Uhrzeit des Hoechstwerts.
+    o.gedeckt = !!(iv && o.n24 >= GS_STIMME_TAG_WERTE_MIN && !o.luecke && jetzt - o._vor <= GS_STIMME_STILL_INTERVALLE * iv * 1000 && o._vor - o._erst >= GS_STIMME_TAG_SPANNE_MS);
+    delete o._vor; delete o._erst;
   });
   return out;
 }
@@ -44348,7 +44353,8 @@ function _gsStimmeWerteZahl(liste) {
   return da.length;
 }
 // Das Hoch der letzten 24 Stunden zu einem Tagesurteil. Einzahl und Mehrzahl sind ZWEI ganze Saetze (die Mehrzahl bildet der
-// Uebersetzer, kein Platzhalter). Die Einzahl sagt die Stimme nur, wenn GS_STIMME_TAG_WERTE_MIN je auf 1 gestellt wird.
+// Uebersetzer, kein Platzhalter). Die Einzahl sagt die Stimme nur, wenn GS_STIMME_TAG_WERTE_MIN je auf 1 und
+// GS_STIMME_TAG_SPANNE_MS auf 0 gestellt wird (ein einzelner Wert hat keine Spanne).
 function _gsStimmeHochSatz(b) {
   var wert = _gsStimmeZahl(b.hoch.wert, b.k, b.schwelle), wann = _gsStimmeWann(b.hoch.ts), sw = _gsStimmeGrenze(b.schwelle, b.k);
   return b.n24 === 1 ? _gsSatz('Höchster Wert: {1} ({2}, ein Messwert), deine Untergrenze: {3}.', wert, wann, sw)
