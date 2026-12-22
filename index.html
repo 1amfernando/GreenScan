@@ -44150,8 +44150,10 @@ function _gsStimmeWerte(g) {
     var m = e.m, t = e.t;
     if (!m || m.metric == null) return;
     var mk = String(m.metric);
-    var o = out[mk] || (out[mk] = { plausibel: null, letzter: null, hoch: null, n24: 0, luecke: false, heute: [], _vor: null });
+    var o = out[mk] || (out[mk] = { plausibel: null, letzter: null, hoch: null, n24: 0, luecke: false, heute: [], nHeute: 0, _vor: null });
     o.letzter = m;
+    // Wie viele Werte hat die Reihe HEUTE (Kalendertag, bis jetzt)? Jeder zaehlt, auch ein unbrauchbarer — daran haengt „von heute habe ich KEINEN …“.
+    if (_gsStimmeBisJetzt(t, jetzt) && _gsKalTag(new Date(t)) === heute) o.nHeute++;
     if (m.quality !== 2) return;
     o.plausibel = m;
     // Jeder brauchbare Wert der Reihe von HEUTE (Kalendertag, bis jetzt) — daran haengt „Alle Messwerte von heute …“.
@@ -44205,7 +44207,7 @@ function gsPflanzenStimmeBefunde(p, opts) {
       for (var i = 0; i < alleRegeln.length; i++) if (alleRegeln[i] && alleRegeln[i].id === z.regel_id) { r = alleRegeln[i]; break; }
       var b = { g: g, k: k, rolle: _gsStimmeRolleVon(k), op: z.op === 'above' ? 'above' : 'below', schwelle: z.threshold, aktion: z.action || 'notify',
                 warte: (r && r.for_minutes > 0) ? r.for_minutes : 0, w: lp, roh: w.letzter || null, hoch: w.hoch || null, gedeckt: !!w.gedeckt, n24: w.n24 || 0,
-                gegossen: null, nachGiessen: null, abrufAlt: false, heuteAussen: 0 };
+                gegossen: null, nachGiessen: null, abrufAlt: false, heuteAussen: 0, nHeute: w.nHeute || 0 };
       if (!lp) { b.art = w.letzter ? 'unplausibel' : 'kein_wert'; b.zeit = 'ohne'; befunde.push(b); return; }
       b.zeit = _gsStimmeZeit(g, lp.ts);
       b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g, fehlAm);
@@ -44235,7 +44237,7 @@ function gsPflanzenStimmeBefunde(p, opts) {
       if (mitRegel[mk]) return;
       var k = _gsMetric(mk) || { key: mk, unit: '', label_de: mk }, w = werte[mk];
       var b = { g: g, k: k, rolle: _gsStimmeRolleVon(k), op: null, schwelle: null, aktion: null, warte: 0, w: w.plausibel, roh: w.letzter, hoch: w.hoch, gedeckt: !!w.gedeckt, n24: w.n24 || 0,
-                gegossen: null, nachGiessen: null, abrufAlt: false, art: w.plausibel ? 'ohne_regel' : 'unplausibel' };
+                gegossen: null, nachGiessen: null, abrufAlt: false, nHeute: w.nHeute || 0, art: w.plausibel ? 'ohne_regel' : 'unplausibel' };
       b.zeit = w.plausibel ? _gsStimmeZeit(g, w.plausibel.ts) : 'ohne';
       if (w.plausibel && !(typeof w.plausibel.wert === 'number' && isFinite(w.plausibel.wert))) b.art = 'unlesbar';
       b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g, fehlAm);
@@ -44246,7 +44248,7 @@ function gsPflanzenStimmeBefunde(p, opts) {
       var zl = 'ohne', iv = _gsStimmeIntervall(g);
       if (g.status === 'lost') zl = 'verloren'; else if (g.status === 'paused') zl = 'pausiert';
       else if (iv && g.last_seen_at) { var a = Date.now() - new Date(g.last_seen_at).getTime(); if (isFinite(a) && a > GS_STIMME_STILL_INTERVALLE * iv * 1000) zl = 'still'; }
-      befunde.push({ g: g, k: null, rolle: null, op: null, art: 'geraet_leer', zeit: zl, w: null, roh: null, gegossen: null, nachGiessen: null, abrufAlt: zl === 'still' && !_gsStimmeAbgeholt(g, fehlAm) });
+      befunde.push({ g: g, k: null, rolle: null, op: null, art: 'geraet_leer', zeit: zl, w: null, roh: null, gegossen: null, nachGiessen: null, nHeute: 0, abrufAlt: zl === 'still' && !_gsStimmeAbgeholt(g, fehlAm) });
     }
   });
   // Derselbe Stand wie „Heute zu tun“: die EINE Faelligkeits-Rechnung, dieselbe Pflanze (das Objekt, nicht nur die Id).
@@ -44332,6 +44334,12 @@ function _gsStimmeTagGegen(R) {
     var unten = R.filter(function (c) { return c.g === b.g && c.k.key === b.k.key && c.op === 'below' && _gsStimmeLesbar(b.hoch.wert, c.schwelle); });
     return !unten.length || unten.some(function (c) { return b.hoch.wert >= Number(c.schwelle); });
   });
+}
+// R3 · Gibt es an IRGENDEINEM Geraet der Pflanze einen Feuchtewert, der nicht nachweislich VOR dem Giessen liegt (auch einen
+// unbrauchbaren, auch einen ohne Regel, auch einen ohne lesbare Zeit)? Dann stimmen „Einen neueren habe ich nicht“ und
+// „mein letzter Feuchtewert ist von vor dem Giessen“ nicht.
+function _gsStimmeNachGiessenDa(liste, gegossen) {
+  return liste.some(function (b) { return b.rolle === 'wasser' && b.roh && !(_gsStimmeMs(b.roh.ts) < gegossen); });
 }
 // Wie viele MESSWERTE stehen hinter einer Liste von Befunden? Zwei Regeln an einer Reihe sind zwei Befunde, aber ein Wert.
 function _gsStimmeWerteZahl(liste) {
@@ -44432,13 +44440,31 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
     } else {
       // Nichts von heute mit Regel: sagen, WARUM nicht — in der Reihenfolge, die am meisten erklaert.
       var geg = R.filter(function (b) { return b.gegossen; }), alt = R.filter(function (b) { return !b.gegossen && b.w && b.op && b.art !== 'unlesbar' && _gsStimmeAlt(b); }), ohneR = R.filter(function (b) { return b.art === 'ohne_regel'; }), leer = R.filter(function (b) { return b.art === 'kein_wert' || b.art === 'unplausibel'; }), unkl = R.filter(function (b) { return b.art === 'unlesbar' || (b.art === 'unklar' && !_gsStimmeAlt(b)); });
-      if (geg.length) { kern = 'gegossen'; s.push(_gsSatz('Das weiss ich nicht: mein letzter Feuchtewert ist von vor dem Giessen (gegossen: {1}).', _gsStimmeWann(geg[0].gegossen))); zeilen(geg, 99); }
-      else if (alt.length) { kern = 'alt'; var nurDat = alt.every(function (b) { return b.zeit === 'datiert'; });
-        s.push(frage === 'wasser' ? (nurDat ? _gsSatz('Das weiss ich nicht: von heute habe ich keinen Feuchtewert.') : _gsSatz('Das weiss ich nicht: ich habe keinen aktuellen Feuchtewert.'))
-                                  : (nurDat ? _gsSatz('Das weiss ich nicht: von heute habe ich keinen Lichtwert.') : _gsSatz('Das weiss ich nicht: ich habe keinen aktuellen Lichtwert.'))); altSaetze(alt); zeilen(aussenZuerst(alt), 99);
+      // R3 · Ein Kopfsatz sagt nicht „keinen“ (und nicht „mein letzter“), wenn die Pflanze doch einen hat: gezaehlt wird ueber
+      // JEDEN Befund der Rolle, an jedem Geraet (nHeute = Werte von heute, auch ohne Regel, auch unbrauchbare). Und was die Rolle
+      // HEUTE sonst gemessen hat (ein zweites Geraet ohne Regel, eine Grenze, die nicht lesbar ist), steht darunter — nichts faellt weg.
+      var sonst = function (gez) { return R.filter(function (b) { return gez.indexOf(b) < 0 && b.nHeute > 0; }); }, so;
+      if (geg.length) { kern = 'gegossen'; so = sonst(geg); var wg = _gsStimmeWann(geg[0].gegossen);
+        s.push(_gsStimmeNachGiessenDa(R, geg[0].gegossen) ? _gsSatz('Das weiss ich nicht: der Feuchtewert, den ich an einer Regel messen kann, ist von vor dem Giessen (gegossen: {1}).', wg)
+                                                         : _gsSatz('Das weiss ich nicht: mein letzter Feuchtewert ist von vor dem Giessen (gegossen: {1}).', wg));
+        zeilen(geg, 99); altSaetze(so); zeilen(so, 99); }
+      else if (alt.length) { kern = 'alt'; so = sonst(alt); var nurDat = alt.every(function (b) { return b.zeit === 'datiert'; });
+        // „mehr“: heute wurde doch etwas gemessen — an einem anderen Befund der Rolle, oder (bei lauter datierten) an der Reihe selbst, nur nichts Brauchbares
+        var mehr = so.length > 0 || (nurDat && alt.some(function (b) { return b.nHeute > 0; }));
+        s.push(frage === 'wasser' ? (mehr ? (nurDat ? _gsSatz('Das weiss ich nicht: von heute habe ich keinen Feuchtewert, den ich an einer Regel messen kann.') : _gsSatz('Das weiss ich nicht: ich habe keinen aktuellen Feuchtewert, den ich an einer Regel messen kann.'))
+                                          : (nurDat ? _gsSatz('Das weiss ich nicht: von heute habe ich keinen Feuchtewert.') : _gsSatz('Das weiss ich nicht: ich habe keinen aktuellen Feuchtewert.')))
+                                  : (mehr ? (nurDat ? _gsSatz('Das weiss ich nicht: von heute habe ich keinen Lichtwert, den ich an einer Regel messen kann.') : _gsSatz('Das weiss ich nicht: ich habe keinen aktuellen Lichtwert, den ich an einer Regel messen kann.'))
+                                          : (nurDat ? _gsSatz('Das weiss ich nicht: von heute habe ich keinen Lichtwert.') : _gsSatz('Das weiss ich nicht: ich habe keinen aktuellen Lichtwert.'))));
+        altSaetze(alt.concat(so)); zeilen(aussenZuerst(alt), 99); zeilen(so, 99);
         if (frage === 'wasser' && L.giessenFaellig) s.push(_gsSatz('Nach deinem Giessplan ist Giessen fällig.')); }
-      else if (unkl.length) { kern = 'unklar'; s.push(_gsSatz('Das weiss ich nicht: deine Regel dazu lässt sich nicht prüfen.')); zeilen(unkl, 99); }
-      else if (ohneR.length) { kern = 'ohne_regel'; s.push(frage === 'wasser' ? _gsSatz('Meine Erde wird gemessen, aber du hast keine Regel dazu gesetzt. Ob es genug ist, weiss ich nicht.') : _gsSatz('Mein Licht wird gemessen, aber du hast keine Regel dazu gesetzt. Ob es passt, weiss ich nicht.')); altSaetze(ohneR); zeilen(ohneR, 99); }
+      else if (unkl.length) { kern = 'unklar'; so = sonst(unkl); s.push(_gsSatz('Das weiss ich nicht: deine Regel dazu lässt sich nicht prüfen.')); zeilen(unkl, 99); altSaetze(so); zeilen(so, 99); }
+      else if (ohneR.length) { kern = 'ohne_regel';
+        // „du hast keine Regel dazu gesetzt“ gilt nur, wenn an KEINEM Befund der Rolle eine Regel haengt — auch nicht an einem
+        // Geraet, das noch nichts Brauchbares gemessen hat. Sonst sagt der Satz, was stimmt, und die Regel ohne Wert steht darunter.
+        var regelDa = R.some(function (b) { return !!b.op; }); so = R.filter(function (b) { return ohneR.indexOf(b) < 0 && (b.op || b.nHeute > 0); });
+        s.push(regelDa ? (frage === 'wasser' ? _gsSatz('Das weiss ich nicht: ich habe keinen Feuchtewert, den ich an einer Regel messen kann.') : _gsSatz('Das weiss ich nicht: ich habe keinen Lichtwert, den ich an einer Regel messen kann.'))
+                       : (frage === 'wasser' ? _gsSatz('Meine Erde wird gemessen, aber du hast keine Regel dazu gesetzt. Ob es genug ist, weiss ich nicht.') : _gsSatz('Mein Licht wird gemessen, aber du hast keine Regel dazu gesetzt. Ob es passt, weiss ich nicht.')));
+        altSaetze(ohneR); zeilen(ohneR, 99); zeilen(so, 99); }
       else { kern = 'kein_wert'; s.push(frage === 'wasser' ? _gsSatz('Für meine Erde gibt es noch keinen brauchbaren Messwert.') : _gsSatz('Für mein Licht gibt es noch keinen brauchbaren Messwert.')); zeilen(leer, 99); }
     }
     return fertig(kern);
@@ -44464,13 +44490,21 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
   if (altL.length) { if (!kernW) kernW = (innen.length || letzterDunkler.length) ? 'teilweise' : 'alt';
     var gg = altL.filter(function (b) { return b.gegossen; }), rest2 = altL.filter(function (b) { return !b.gegossen; });
     if (rest2.length) {
-      if (!heute.length) s.push(rest2.every(function (b) { return b.zeit === 'datiert'; })
+      // R3 · „Von heute habe ich keinen Messwert mit Regel“ stimmt nicht, wenn an einer Regel heute doch gemessen wurde und der
+      // Wert nur kein Urteil traegt (vor dem Giessen gemessen, Grenze nicht lesbar, ausserhalb des Messbereichs): dann sagt der Satz das.
+      // (Ein Wert von heute an einem verlorenen oder stillen Geraet steht selbst in rest2 — dort stimmt „keinen aktuellen … mit Regel“.)
+      var mitHeute = B.some(function (b) { return b.op && b.nHeute > 0 && (rest2.indexOf(b) < 0 || b.zeit === 'datiert'); });
+      if (!heute.length) s.push(mitHeute ? _gsSatz('Ich habe keinen aktuellen Messwert, den ich an einer Regel messen kann. Wie es mir jetzt geht, weiss ich nicht.')
+        : rest2.every(function (b) { return b.zeit === 'datiert'; })
         ? _gsSatz('Von heute habe ich keinen Messwert mit Regel. Wie es mir jetzt geht, weiss ich nicht.')
         : _gsSatz('Ich habe keinen aktuellen Messwert mit Regel. Wie es mir jetzt geht, weiss ich nicht.'));
       else s.push(rest2.length === 1 ? _gsSatz('Ein Messwert ist nicht von heute oder nicht mehr aktuell. Für jetzt lese ich daraus nichts ab.') : _gsSatz('{1} Messwerte sind nicht von heute oder nicht mehr aktuell. Für jetzt lese ich daraus nichts ab.', rest2.length));
       altSaetze(rest2); zeilen(aussenZuerst(rest2), 99);
       if (L.giessenFaellig && rest2.some(function (b) { return b.rolle === 'wasser'; })) s.push(_gsSatz('Nach deinem Giessplan ist Giessen fällig.')); }
-    if (gg.length) { s.push(_gsSatz('Ein Feuchtewert ist von vor dem Giessen (gegossen: {1}). Einen neueren habe ich nicht.', _gsStimmeWann(gg[0].gegossen))); zeilen(gg, 99); } }
+    // R3 · „Einen neueren habe ich nicht“ nur, wenn an KEINEM Geraet der Pflanze ein Feuchtewert von nach dem Giessen steht.
+    if (gg.length) { var wgg = _gsStimmeWann(gg[0].gegossen);
+      s.push(_gsStimmeNachGiessenDa(B, gg[0].gegossen) ? _gsSatz('Ein Feuchtewert ist von vor dem Giessen (gegossen: {1}).', wgg)
+                                                      : _gsSatz('Ein Feuchtewert ist von vor dem Giessen (gegossen: {1}). Einen neueren habe ich nicht.', wgg)); zeilen(gg, 99); } }
   if (offen.length) { if (!kernW) kernW = (innen.length || letzterDunkler.length) ? 'teilweise' : 'offen'; s.push(offen.length === 1 ? _gsSatz('Eine Regel kann ich nicht prüfen.') : _gsSatz('{1} Regeln kann ich nicht prüfen.', offen.length)); zeilen(offen, 99); }
   if (letzterDunkler.length) { if (!kernW) kernW = 'letzter_dunkler';
     s.push(_gsSatz('Der letzte Lichtwert liegt unter deiner Untergrenze. In den letzten 24 Stunden wurde aber mehr gemessen.')); zeilen(letzterDunkler, 99);
