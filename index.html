@@ -44464,6 +44464,14 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
     var aU = unten.filter(function (b) { return b.art === 'aussen'; }), wU = unten.filter(function (b) { return b.art === 'wartet'; }), iU = unten.filter(function (b) { return b.art === 'innen'; });
     var aO = frisch.filter(function (b) { return b.op === 'above' && b.art === 'aussen'; }), wO = frisch.filter(function (b) { return b.op === 'above' && b.art === 'wartet'; }), iO = frisch.filter(function (b) { return b.op === 'above' && b.art === 'innen'; });
     if (!R.length) { s.push(frage === 'wasser' ? _gsSatz('Das kann ich nicht sagen: meine Erde wird nicht gemessen.') : _gsSatz('Das kann ich nicht sagen: mein Licht wird nicht gemessen.')); return fertig('nicht_gemessen'); }
+    // P1 (vierte Gegenpruefung, 22.12.2026) · Eine ENTWARNUNG („Nach deiner Regel nicht: … liegt nicht unter deiner Untergrenze.“, beim
+    // Licht „Der Lichtwert von heute liegt nicht unter deiner Untergrenze.“) steht nicht da, solange an irgendeinem Befund der Rolle
+    // — an einem anderen Geraet oder an derselben Reihe — ein Wert von HEUTE an einer UNTERGRENZE haengt, die sich nicht pruefen
+    // laesst: „unklar“ (die Regelpruefung las einen anderen letzten Wert als die Stimme — gemischte Zeit-Schreibweisen in einer Reihe)
+    // oder „unlesbar“ (Wert oder Grenze). Genau dieser Wert kann der trockene bzw. der dunkle sein. Dann gilt der Kopfsatz „deine
+    // Regel dazu lässt sich nicht prüfen“, und alles, was die Rolle heute gemessen hat, steht darunter. „Nach deiner Regel ja“
+    // bleibt (die vorsichtige Richtung), ebenso jeder Satz ueber eine Obergrenze.
+    var offenU = R.some(function (b) { return b.op === 'below' && !_gsStimmeAlt(b) && (b.art === 'unklar' || b.art === 'unlesbar'); }), sperre = false;
     if (frage === 'wasser') {
       if (aU.length) { kern = 'ja'; s.push(_gsSatz('Nach deiner Regel ja: der Feuchtewert von heute liegt unter deiner Untergrenze.')); zeig(aU, 99);
         if (aU.some(function (b) { return b.aktion === 'task:water'; }) && L.giessenFaellig) s.push(_gsSatz('Giessen steht heute auf deinem Plan.')); }
@@ -44471,6 +44479,7 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
         aO.forEach(function (b) { if (b.nachGiessen) s.push(_gsSatz('Seit dem Giessen lag jeder Messwert darüber (gegossen: {1}).', _gsStimmeWann(b.nachGiessen))); }); }
       else if (wU.length) { kern = 'wartet'; s.push(_gsSatz('Der Feuchtewert von heute liegt unter deiner Untergrenze. Deine Regel wartet noch ab.')); zeig(wU, 99); }
       else if (wO.length) { kern = 'wartet'; s.push(_gsSatz('Der Feuchtewert von heute liegt über deiner Obergrenze. Deine Regel wartet noch ab.')); zeig(wO, 99); }
+      else if (iU.length && offenU) sperre = true;
       else if (iU.length) { kern = 'nein'; s.push(_gsSatz('Nach deiner Regel nicht: der Feuchtewert von heute liegt nicht unter deiner Untergrenze.')); zeig(iU, GS_STIMME_ZEILEN_MAX); }
       else if (iO.length) { kern = 'nur_oben'; s.push(_gsSatz('Über deiner Obergrenze liegt der Feuchtewert von heute nicht. Ob er hoch genug ist, weiss ich ohne Untergrenze nicht.')); zeig(iO, GS_STIMME_ZEILEN_MAX); }
     } else {
@@ -44492,6 +44501,7 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
       else if (tagOk.length) { kern = 'letzter_dunkler'; s.push(_gsSatz('Der letzte Lichtwert liegt unter deiner Untergrenze. In den letzten 24 Stunden wurde aber mehr gemessen.')); zeig(tagOk.map(function (x) { return x.b; }), 99);
         tagOk.forEach(function (x) { s.push(_gsSatz('Höchster Wert: {1} ({2}).', _gsStimmeZahl(x.b.hoch.wert, x.b.k, x.b.schwelle), _gsStimmeWann(x.b.hoch.ts))); }); }
       else if (wU.length || wO.length) { kern = 'wartet'; s.push(_gsSatz('Der Lichtwert von heute liegt ausserhalb deiner Grenze. Deine Regel wartet noch ab.')); zeig(wU.concat(wO), 99); }
+      else if (iU.length && offenU) sperre = true;
       else if (iU.length) { kern = 'passt'; s.push(_gsSatz('Der Lichtwert von heute liegt nicht unter deiner Untergrenze.')); zeig(iU, GS_STIMME_ZEILEN_MAX); }
       else if (iO.length) { kern = 'nur_oben'; s.push(_gsSatz('Über deiner Obergrenze liegt der Lichtwert von heute nicht. Ob es hell genug ist, weiss ich ohne Untergrenze nicht.')); zeig(iO, GS_STIMME_ZEILEN_MAX); }
     }
@@ -44509,11 +44519,13 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
       // JEDEN Befund der Rolle, an jedem Geraet (nHeute = Werte von heute, auch ohne Regel, auch unbrauchbare). Und was die Rolle
       // HEUTE sonst gemessen hat (ein zweites Geraet ohne Regel, eine Grenze, die nicht lesbar ist), steht darunter — nichts faellt weg.
       var sonst = function (gez) { return R.filter(function (b) { return gez.indexOf(b) < 0 && b.nHeute > 0; }); }, so;
-      if (geg.length) { kern = 'gegossen'; so = sonst(geg); var wg = _gsStimmeWann(geg[0].gegossen);
+      // P1 · gesperrt: die Entwarnung faellt weg, und der Kopfsatz ist der zur Regel, die sich nicht pruefen laesst — nicht „vor dem
+      // Giessen“ und nicht „keinen …, den ich an einer Regel messen kann“ (den gibt es ja: er steht darunter).
+      if (geg.length && !sperre) { kern = 'gegossen'; so = sonst(geg); var wg = _gsStimmeWann(geg[0].gegossen);
         s.push(_gsStimmeNachGiessenDa(R, geg[0].gegossen) ? _gsSatz('Das weiss ich nicht: der Feuchtewert, den ich an einer Regel messen kann, ist von vor dem Giessen (gegossen: {1}).', wg)
                                                          : _gsSatz('Das weiss ich nicht: mein letzter Feuchtewert ist von vor dem Giessen (gegossen: {1}).', wg));
         zeilen(geg, 99); altSaetze(so); zeilen(so, 99); }
-      else if (alt.length) { kern = 'alt'; so = sonst(alt); var nurDat = alt.every(function (b) { return b.zeit === 'datiert'; });
+      else if (alt.length && !sperre) { kern = 'alt'; so = sonst(alt); var nurDat = alt.every(function (b) { return b.zeit === 'datiert'; });
         // „mehr“: heute wurde doch etwas gemessen — an einem anderen Befund der Rolle, oder an der Reihe selbst, nur nichts, was
         // ein Urteil traegt (_gsStimmeHeuteGemessen: unbrauchbar, oder von einer Zeit verdeckt, die nicht stimmen kann)
         var mehr = so.length > 0 || alt.some(_gsStimmeHeuteGemessen);
@@ -44523,7 +44535,10 @@ function gsPflanzenStimmeAntwort(p, frage, opts) {
                                           : (nurDat ? _gsSatz('Das weiss ich nicht: von heute habe ich keinen Lichtwert.') : _gsSatz('Das weiss ich nicht: ich habe keinen aktuellen Lichtwert.'))));
         altSaetze(alt.concat(so)); zeilen(aussenZuerst(alt), 99); zeilen(so, 99);
         if (frage === 'wasser' && L.giessenFaellig) s.push(_gsSatz('Nach deinem Giessplan ist Giessen fällig.')); }
-      else if (unkl.length) { kern = 'unklar'; so = sonst(unkl); s.push(_gsSatz('Das weiss ich nicht: deine Regel dazu lässt sich nicht prüfen.')); zeilen(unkl, 99); altSaetze(so); zeilen(so, 99); }
+      else if (unkl.length) { kern = 'unklar'; so = sonst(unkl); s.push(_gsSatz('Das weiss ich nicht: deine Regel dazu lässt sich nicht prüfen.')); zeilen(unkl, 99); altSaetze(so); zeilen(so, 99);
+        // P1 · Steht darunter ein Wert von heute, den ein Giessen ueberholt hat (nur moeglich, wenn gesperrt), sagt es ein Satz —
+        // sonst stuende „unter deiner Untergrenze (heute 10:00)“ da, ohne dass jemand saehe, dass danach gegossen wurde.
+        if (so.some(function (b) { return b.gegossen; })) s.push(_gsSatz('Ein Feuchtewert ist von vor dem Giessen (gegossen: {1}).', _gsStimmeWann(L.gegossen))); }
       else if (ohneR.length) { kern = 'ohne_regel';
         // „du hast keine Regel dazu gesetzt“ gilt nur, wenn an KEINEM Befund der Rolle eine Regel haengt — auch nicht an einem
         // Geraet, das noch nichts Brauchbares gemessen hat. Sonst sagt der Satz, was stimmt, und die Regel ohne Wert steht darunter.
