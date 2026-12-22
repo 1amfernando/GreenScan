@@ -14,7 +14,9 @@ module.exports = [
     lauf: async (seite, h) => {
       const r = await seite.evaluate(async ({ BOESE }) => {
         const echt = window.sbFetch;
-        const vorher = DB.length;
+        // S1 (08.12.2026): neu ist, was vorher nicht da war — nach Id, nicht nach Position. Eigene Arten stehen immer am Ende der
+        // Liste (gsEigeneArtenLaden haengt sie nach jedem Lauf wieder an), und mit einer davon zeigte DB.slice(vorher) „Probe“.
+        const vorIds = new Set(DB.map(s => s && s.id));
         const rows = [
           { slug: 'boese-name', name: 'Aaronsbartx ' + BOESE, lat: 'Hypericum aaronsbartx', cat: 'wildpflanze' },
           { slug: 'boese-lat', name: 'Latbosx', lat: 'Hypericum ' + BOESE, cat: 'wildpflanze' },
@@ -29,7 +31,7 @@ module.exports = [
         let added = 0;
         try { added = await gsMergeCommunitySpecies(); } finally { window.sbFetch = echt; }
         window._gsSearchIdx = null;
-        const neu = DB.slice(vorher);
+        const neu = DB.filter(s => s && !vorIds.has(s.id));
         const out = { added, namen: neu.map(s => s.name), felder: [], id: null, cat: null, emoji: null };
         const gut = neu.find(s => /Testkrautx/.test(s.name));
         if (gut) {
@@ -59,7 +61,8 @@ module.exports = [
         try { closeModal('detail-modal'); } catch (_) {}
         doSearch(''); await new Promise(res => setTimeout(res, 300));
         out.treffer = treffer;
-        DB.splice(vorher, DB.length - vorher); window._gsSearchIdx = null;
+        for (let i = DB.length - 1; i >= 0; i--) if (DB[i] && !vorIds.has(DB[i].id)) DB.splice(i, 1);
+        window._gsSearchIdx = null;
         return out;
       }, { BOESE: h.BOESE });
       await h.warte(350);
