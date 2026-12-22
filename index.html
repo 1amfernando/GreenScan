@@ -44118,7 +44118,12 @@ function gsPflanzenStimmeLage(p) {
   var ger = _gsPflanzeGeraete(p), verletzt = [], erfuellt = 0, unklar = 0, alle = [], stumm = 0;
   ger.forEach(function (g) {
     var regeln = gsRegelnPruefen(g.id), gStumm = _gsStimmeGeraetStumm(g, regeln);
-    if (gStumm) stumm++;
+    if (gStumm) {
+      stumm++;
+      // Ein stummes Geraet OHNE eigene Regel kaeme sonst in keinem Satz vor (B4): neben einem gesunden Geraet
+      // bliebe es bei „gut“. Es zaehlt als EIN Unklares — „nicht alles kann ich messen“.
+      if (!regeln.some(function (z) { return z.op !== 'stale'; })) unklar++;
+    }
     regeln.forEach(function (z) {
       if (z.op === 'stale') return;
       alle.push({ metric: z.metric, op: z.op, zustand: z.zustand, stumm: gStumm, tage: (z.zustand === 'erfuellt' && !gStumm) ? _gsStimmeWertTage(g.id, z.metric) : null });

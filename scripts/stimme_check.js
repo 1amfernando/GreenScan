@@ -210,6 +210,17 @@ pruefe('B3 · Sensor meldet sich (vor 5 Min), Wert unter der Schwelle: weiter �
 f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) }), G({ id: 'g2' })], feuchte().concat([R({ geraet_id: 'g2', metric: 'soil_moisture', threshold: 20 })]), [M('soil_moisture', 55, 30 * TAG), M('soil_moisture', 10, 5, 'g2')]);
 pruefe('B3 · ein stummes und ein frisches Feuchte-Geraet (frisch: 10 %): der frische Wert zaehlt', [f.z, sagt(f.wasser, 'Giessen')], ['zu_wenig_wasser', true]);
 
+// B4 · ein stummes Geraet OHNE eigene Regel neben einem gesunden kommt im Satz vor: nicht „gut“, sondern
+// „nicht alles kann ich messen“.
+f = fall([G(), sensor({ id: 'g2', status: 'lost', last_seen_at: vor(30 * TAG) })], feuchte(), [M('soil_moisture', 55, 5)]);
+pruefe('B4 · zwei Geraete, eines „lost“ ohne eigene Regel: teilweise statt gut', [f.z, sagt(f.wie, 'nicht alles kann ich messen'), f.wasser], ['teilweise', true, FEUCHT]);
+f = fall([G(), sensor({ id: 'g2', last_seen_at: vor(60) })], feuchte(), []);
+pruefe('B4 · ein Geraet ohne Wert, eines still (B1) ohne Regel: nicht „gut“', f.z === 'gut', false);
+f = fall([G(), sensor({ id: 'g2', last_seen_at: vor(5) })], feuchte(), [M('soil_moisture', 55, 5)]);
+pruefe('B4 · Gegenrichtung: ein zweites Geraet ohne Regel, das sich MELDET, aendert nichts (gut)', f.z, 'gut');
+f = fall([sensor({ status: 'lost', last_seen_at: vor(30 * TAG) })], [], []);
+pruefe('B4 · das einzige Geraet „lost“ ohne Regel: stumm', [f.z, sagt(f.wie, 'nicht gemeldet')], ['stumm', true]);
+
 // L3/L4 (Rest) · „ich messe mein Licht nicht“ / „keinen Feuchte-Sensor“ nur OHNE jedes Geraet
 f = fall([G()], [R({ metric: 'light', threshold: 2000, for_minutes: 600 }), R({ metric: 'soil_moisture', threshold: 20 })], [M('light', 9000, 30), M('light', 100, 5), M('soil_moisture', 50, 5)]);
 pruefe('L3 · Licht wird gemessen, die Regel wartet noch: Licht sagt nie „ich messe mein Licht nicht“', [f.regeln, sagt(f.licht, 'messe mein Licht nicht'), sagt(f.licht, 'passt')], [[['nicht_pruefbar', 'erfuellt']], false, false]);
