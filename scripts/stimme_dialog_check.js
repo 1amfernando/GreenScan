@@ -2,8 +2,10 @@
 'use strict';
 // stimme_dialog_check.js — der Dialog der Pflanzen-Stimme im echten Browser (erste Scheibe, Dialog-Fall)
 // Lauf: node scripts/stimme_dialog_check.js
-// Misst: Oeffnen ueber den Knopf im Tagebuch · Lesbarkeit hell und dunkel (WCAG-Kontrast der Verlaufsblasen) ·
-// Antippflaechen bei 412 und 320 px (24 px) · Escape schliesst · Zurueck schliesst (gsZurueck UND der echte
+// Misst: Oeffnen ueber den Knopf im Tagebuch · Lesbarkeit hell und dunkel (WCAG-Kontrast der Verlaufsblasen UND der
+// Zeit-Zeile unter jeder Blase, Deckkraft eingerechnet) · Antippflaechen bei 412 und 320 px (24 px) ·
+// eine LANGE Antwort auf einem kleinen Telefon (320 × 568: nichts laeuft seitlich hinaus, die Knoepfe bleiben im Bild,
+// der Anfang der Antwort steht im Bild, Kontrast) · Escape schliesst · Zurueck schliesst (gsZurueck UND der echte
 // Weg history.back() → popstate, mit Verlaufs-Eintrag und genau einer Schicht) ·
 // ein feindlicher Pflanzenname wird als TEXT gezeigt und fuehrt keinen Code aus (window.__pwned bleibt leer).
 // Die Pflanze und ihr Geraet entstehen ueber die echten Funktionen (gsGeraetAnlegen, gsRegelAnlegen, gsMesswertEintragen).
@@ -18,16 +20,23 @@ let rot = 0, gruen = 0;
 const ok = (n, info) => { gruen++; console.log('  ok   ' + n + (info ? '   [' + info + ']' : '')); };
 const nein = (n, warum) => { rot++; console.log('  !!   ' + n + '   [' + warum + ']'); };
 
-// Kontrast nach WCAG 2.x, Farben als rgb()-Zeichenketten aus getComputedStyle
+// Kontrast nach WCAG 2.x, Farben als rgb()-Zeichenketten aus getComputedStyle. Vermessen werden die Blasen, jede
+// Satz-Zeile darin und die Zeit-Zeile darunter (Klasse gs-stimme-zeit). Die DECKKRAFT zaehlt mit: `opacity` auf Text
+// senkt den Kontrast, ohne dass sich `color` aendert — gerechnet wird die Farbe, die wirklich auf der Flaeche steht.
 const KONTRAST_JS = `(() => {
-  const lum = (c) => { const m = c.match(/[\\d.]+/g).map(Number); const [r,g,b] = m; const f = v => { v/=255; return v<=0.03928? v/12.92 : Math.pow((v+0.055)/1.055,2.4); }; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b); };
+  const zahlen = (c) => c.match(/[\\d.]+/g).map(Number);
+  const lum = (m) => { const [r,g,b] = m; const f = v => { v/=255; return v<=0.03928? v/12.92 : Math.pow((v+0.055)/1.055,2.4); }; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b); };
   const hintergrund = (el) => { let e = el; while (e) { const bg = getComputedStyle(e).backgroundColor; const a = bg.match(/[\\d.]+/g); if (a && (a.length < 4 || Number(a[3]) > 0.5)) return bg; e = e.parentElement; } return 'rgb(255,255,255)'; };
+  const box = document.getElementById('stimme-verlauf');
+  const deckkraft = (el) => { let o = 1, e = el; while (e && e !== box) { o *= Number(getComputedStyle(e).opacity); e = e.parentElement; } return o; };
   const out = [];
-  document.querySelectorAll('#stimme-verlauf > div > div').forEach(el => {
-    const cs = getComputedStyle(el);
-    const l1 = lum(cs.color), l2 = lum(hintergrund(el));
+  document.querySelectorAll('#stimme-verlauf > div > div, #stimme-verlauf > div > div > div').forEach(el => {
+    const cs = getComputedStyle(el), o = deckkraft(el);
+    const f = zahlen(cs.color), h = zahlen(hintergrund(el));
+    const a = (f.length > 3 ? f[3] : 1) * o, wirklich = [0, 1, 2].map((i) => f[i] * a + h[i] * (1 - a));
+    const l1 = lum(wirklich), l2 = lum(h);
     const k = (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
-    out.push({ text: el.innerText.slice(0,30), k: Math.round(k*100)/100 });
+    out.push({ art: el.classList.contains('gs-stimme-zeit') ? 'zeit' : el.classList.contains('gs-stimme-blase') ? 'blase' : 'satz', text: el.innerText.slice(0,30), k: Math.round(k*100)/100, px: parseFloat(cs.fontSize) });
   });
   return out;
 })()`;
@@ -85,8 +94,11 @@ const KONTRAST_JS = `(() => {
     await p.evaluate((m) => { document.body.classList.toggle('dark', m === 'dunkel'); }, modus);
     await p.waitForTimeout(200);
     const k = await p.evaluate(KONTRAST_JS);
-    const schlecht = k.filter(x => x.k < 4.5);
-    k.length >= 3 && !schlecht.length ? ok('Kontrast ' + modus + ' ≥ 4,5:1 (' + k.length + ' Blasen)', 'kleinster ' + Math.min(...k.map(x => x.k))) : nein('Kontrast ' + modus, schlecht.length ? schlecht.map(x => x.k + ' bei „' + x.text + '"').join(' · ') : 'nur ' + k.length + ' Blasen gemessen (erwartet: Pflanze, Frage, Antwort)');
+    const blasen = k.filter(x => x.art === 'blase'), zeiten = k.filter(x => x.art === 'zeit'), schlecht = k.filter(x => x.k < 4.5);
+    blasen.length >= 3 && !blasen.some(x => x.k < 4.5) ? ok('Kontrast ' + modus + ' ≥ 4,5:1 (' + blasen.length + ' Blasen)', 'kleinster ' + Math.min(...blasen.map(x => x.k))) : nein('Kontrast ' + modus, blasen.some(x => x.k < 4.5) ? schlecht.map(x => x.k + ' bei „' + x.text + '"').join(' · ') : 'nur ' + blasen.length + ' Blasen gemessen (erwartet: Pflanze, Frage, Antwort)');
+    // Die Zeit-Zeile unter JEDER Blase: dieselbe Farbe wie die Blase, ohne Deckkraft — und sie muss da sein, sonst misst der Fall nichts
+    zeiten.length === blasen.length && zeiten.length >= 3 && !zeiten.some(x => x.k < 4.5) ? ok('Zeit-Zeile ' + modus + ' ≥ 4,5:1 (' + zeiten.length + ' Zeilen, ' + zeiten[0].px + ' px)', 'kleinster ' + Math.min(...zeiten.map(x => x.k))) : nein('Zeit-Zeile ' + modus, zeiten.some(x => x.k < 4.5) ? zeiten.filter(x => x.k < 4.5).map(x => x.k + ' bei „' + x.text + '"').join(' · ') : zeiten.length + ' Zeit-Zeilen bei ' + blasen.length + ' Blasen');
+    !schlecht.length ? ok('jede Zeile im Verlauf ' + modus + ' ≥ 4,5:1 (' + k.length + ' Textstellen)') : nein('Textstelle ' + modus + ' unter 4,5:1', schlecht.map(x => x.k + ' bei „' + x.text + '"').join(' · '));
   }
   await p.evaluate(() => document.body.classList.remove('dark'));
 
@@ -98,6 +110,62 @@ const KONTRAST_JS = `(() => {
     zu.length ? nein('Antippfläche bei ' + breite + ' px', JSON.stringify(zu)) : ok('Antippflächen bei ' + breite + ' px ≥ 24 px');
   }
   await p.setViewportSize({ width: 412, height: 800 });
+
+  // Eine LANGE Antwort auf einem kleinen Telefon (320 × 568): fuenf Regeln von heute ausserhalb (keine faellt unter
+  // einen Deckel), der Geraetename lang und ohne Trennstelle (kein Leerzeichen, kein Bindestrich). Vermessen wird, was eine kurze Antwort nie zeigt:
+  // laeuft etwas seitlich hinaus, bleiben die Knoepfe im Bild, steht der ANFANG der Antwort im Bild (dort steht, was
+  // ausserhalb liegt), und haelt jede Zeile den Kontrast — hell und dunkel.
+  await p.evaluate(() => { const m = document.getElementById('plant-stimme-modal'); if (m) m.remove(); const d = document.getElementById('plant-diary-modal'); if (d) d.remove(); });
+  await p.setViewportSize({ width: 320, height: 568 });
+  await p.waitForTimeout(200);
+  const lang = await p.evaluate(() => {
+    const pf = myPlants.find((x) => x && !_gsPflanzeGeraete(x).length);
+    if (!pf) return { fehler: 'keine Beispiel-Pflanze ohne Gerät' };
+    const g = gsGeraetAnlegen({ kind: 'manual', name: 'BalkonkastenSüdseiteLinksObenFunkfühlerNummer1234567890', plant_id: pf.id });
+    ['soil_moisture', 'air_temp', 'air_humidity', 'battery', 'soil_temp'].forEach((m) => { gsRegelAnlegen({ geraet_id: g.id, metric: m, op: 'below', threshold: 60 }); gsMesswertEintragen(g.id, m, 40, new Date().toISOString()); });
+    gsPflanzenStimmeOeffnen(pf.id);
+    const mess = () => {
+      const box = document.getElementById('stimme-verlauf'), br = box.getBoundingClientRect(), m = document.getElementById('plant-stimme-modal'), blatt = m.firstElementChild.getBoundingClientRect();
+      const blasen = [...box.querySelectorAll('.gs-stimme-blase')], letzte = [...box.children].pop().getBoundingClientRect();
+      return {
+        saetze: blasen.length ? blasen[blasen.length - 1].querySelectorAll(':scope > div:not(.gs-stimme-zeit)').length : 0,
+        seitlich: box.scrollWidth - box.clientWidth,
+        hinaus: blasen.filter((b) => { const r = b.getBoundingClientRect(); return r.left < br.left - 0.5 || r.right > br.right + 0.5 || b.scrollWidth > b.clientWidth + 1; }).length,
+        blatt: { rechts: Math.round(blatt.right), unten: Math.round(blatt.bottom), oben: Math.round(blatt.top) }, fenster: { w: innerWidth, h: innerHeight },
+        knoepfe: [...m.querySelectorAll('button')].map((b) => { const r = b.getBoundingClientRect(); return { t: b.textContent.trim().slice(0, 14), imBild: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5, w: Math.round(r.width), h: Math.round(r.height) }; }),
+        hoehe: { letzte: Math.round(letzte.height), kasten: Math.round(br.height) }, anfangImBild: letzte.top >= br.top - 1 && letzte.top < br.bottom,
+      };
+    };
+    const stand = mess();
+    const k = [...document.querySelectorAll('#plant-stimme-modal button')].find((x) => /Wie geht/.test(x.textContent)); if (k) k.click();
+    const nachFrage = mess();
+    // nach der Frage: die FRAGE (vorletzte Blase) steht im Bild, die lange Antwort beginnt darunter
+    const kinder = [...document.getElementById('stimme-verlauf').children], br = document.getElementById('stimme-verlauf').getBoundingClientRect();
+    const frage = kinder[kinder.length - 2].getBoundingClientRect();
+    return { stand, nachFrage, frageImBild: frage.top >= br.top - 1 && frage.bottom <= br.bottom + 1, antwort: gsPflanzenStimmeAntwort(pf, 'wie').saetze.length };
+  });
+  if (lang.fehler) nein('Beispiel für die lange Antwort', lang.fehler);
+  else {
+    lang.stand.saetze >= 6 && lang.stand.saetze === lang.antwort ? ok('lange Antwort hergestellt (320 × 568)', lang.stand.saetze + ' Sätze in einer Blase, ' + lang.stand.hoehe.letzte + ' px hoch im Kasten von ' + lang.stand.hoehe.kasten + ' px') : nein('lange Antwort nicht hergestellt', lang.stand.saetze + ' Zeilen, gerechnet ' + lang.antwort);
+    for (const [was, x] of [['Stand', lang.stand], ['nach einer Frage', lang.nachFrage]]) {
+      x.seitlich <= 1 && x.hinaus === 0 && x.blatt.rechts <= x.fenster.w && x.blatt.unten <= x.fenster.h && x.blatt.oben >= 0 ? ok('lange Antwort (' + was + '): nichts läuft seitlich hinaus, das Blatt bleibt im Bild') : nein('lange Antwort (' + was + '): Überlauf', JSON.stringify({ seitlich: x.seitlich, hinaus: x.hinaus, blatt: x.blatt, fenster: x.fenster }));
+      x.knoepfe.length === 4 && x.knoepfe.every((b) => b.imBild && b.w >= 24 && b.h >= 24) ? ok('lange Antwort (' + was + '): Schliessen und die drei Fragen bleiben im Bild und antippbar') : nein('lange Antwort (' + was + '): Knopf nicht im Bild', JSON.stringify(x.knoepfe));
+    }
+    lang.stand.anfangImBild ? ok('lange Antwort: ihr ANFANG steht im Bild (dort steht, was ausserhalb liegt)', 'Blase ' + lang.stand.hoehe.letzte + ' px, Kasten ' + lang.stand.hoehe.kasten + ' px') : nein('lange Antwort: der Anfang ist aus dem Bild gescrollt', 'Blase ' + lang.stand.hoehe.letzte + ' px im Kasten von ' + lang.stand.hoehe.kasten + ' px — zu sehen ist nur ihr Ende');
+    lang.frageImBild ? ok('lange Antwort nach einer Frage: die Frage steht im Bild, die Antwort beginnt darunter') : nein('nach einer Frage ist die Frage aus dem Bild gescrollt', 'Blase der Antwort ' + lang.nachFrage.hoehe.letzte + ' px, Kasten ' + lang.nachFrage.hoehe.kasten + ' px');
+    for (const modus of ['hell', 'dunkel']) {
+      await p.evaluate((m) => { document.body.classList.toggle('dark', m === 'dunkel'); }, modus);
+      await p.waitForTimeout(200);
+      const k = await p.evaluate(KONTRAST_JS), schlecht = k.filter(x => x.k < 4.5);
+      k.length >= 15 && !schlecht.length ? ok('lange Antwort: Kontrast ' + modus + ' ≥ 4,5:1 (' + k.length + ' Textstellen)', 'kleinster ' + Math.min(...k.map(x => x.k))) : nein('lange Antwort: Kontrast ' + modus, schlecht.length ? schlecht.map(x => x.k + ' bei „' + x.text + '"').join(' · ') : 'nur ' + k.length + ' Textstellen');
+    }
+    await p.evaluate(() => document.body.classList.remove('dark'));
+  }
+  // zurueck zum ersten Dialog (Pflanze mit dem feindlichen Namen), wie vor diesem Fall
+  await p.evaluate(() => { const m = document.getElementById('plant-stimme-modal'); if (m) m.remove(); });
+  await p.setViewportSize({ width: 412, height: 800 });
+  await p.evaluate((id) => { openPlantDiary(id); const b = [...document.querySelectorAll('#plant-diary-modal button')].find(x => /Stimme/.test(x.textContent)); b.focus(); b.click(); }, pid);
+  await p.waitForTimeout(200);
 
   // Escape schliesst
   await p.keyboard.press('Escape');
