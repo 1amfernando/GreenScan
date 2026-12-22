@@ -23249,7 +23249,7 @@ window._gsArtfoto = _gsArtfoto;
 function _gsArtfotoNachweis(f) {
   var link = function (u, t) { return '<a href="' + escHtml(_gsSafeLink(u)) + '" target="_blank" rel="noopener" style="color:var(--g-dark);">' + escHtml(t) + '</a>'; };
   return '<div class="gs-artfoto-nachweis" style="font-size:var(--fs-xs);color:var(--text2);margin-top:4px;line-height:1.45;">' +
-    '📷 ' + (f.attribution ? escHtml(f.attribution) + ' · ' : '') + link(GS_ARTFOTO_LIZENZ[f.license], f.license) + ' · ' + escHtml(_gsSatz('verkleinert')) +
+    '📷 ' + (f.attribution ? escHtml(f.attribution) + ' · ' : '') + link(_gsNachschlag(GS_ARTFOTO_LIZENZ, f.license, ''), f.license) + ' · ' + escHtml(_gsSatz('verkleinert')) +
     (f.beleg ? ' · ' + link(f.beleg, _gsSatz('Beobachtung')) : '') + '<br>' +
     escHtml(_gsSatz('Bestimmt von der iNaturalist-Gemeinschaft, nicht amtlich. Kein Beleg für deinen Fund.')) +
     (f.heute ? '<br>' + escHtml(_gsSatz('Dort heisst die Art {1}.', f.heute)) : '') +
@@ -37883,7 +37883,7 @@ async function _gsVglBildLaden(nr, idx, sp, latin, name) {
   var q = null;
   if (rows.length) {
     var p = rows.filter(function (x) { return x && x.is_primary; })[0] || rows[0];
-    q = p._artfoto ? { src: _gsFremdBild(p.url), nachweis: '📷 ' + (p.attribution ? p.attribution + ' · ' : '') + p.license + ' · ' + _gsSatz('verkleinert'), href: p.beleg }
+    q = p._artfoto ? { art: true, src: _gsFremdBild(p.url), nachweis: '📷 ' + (p.attribution ? p.attribution + ' · ' : '') + p.license + ' · ' + _gsSatz('verkleinert'), href: p.beleg }
       : { src: _gsFremdBild(p.url), nachweis: '📸 ' + (p.attribution ? String(p.attribution) : _gsSatz('Community-Foto')), href: null };
   } else if (latin) {
     var wb = null;
@@ -37902,7 +37902,29 @@ async function _gsVglBildLaden(nr, idx, sp, latin, name) {
   img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in;';
   // Laedt das Bild nicht, bleibt das <img> (ausgeblendet, mit seiner Adresse) und ein Satz steht daneben —
   // kein zerbrochenes Bildsymbol.
+  var nachweisSetzen = function (text, href) {
+    var nw = document.getElementById('gs-vgl-' + nr + '-' + idx + '-q');
+    if (!nw) return;
+    nw.textContent = '';
+    var ziel = href ? _gsSafeLink(href) : '';
+    if (!ziel) { nw.textContent = text; return; }
+    var ln = document.createElement('a');
+    ln.href = ziel; ln.target = '_blank'; ln.rel = 'noopener';
+    ln.style.cssText = 'color:var(--g-dark);';
+    ln.textContent = text;
+    nw.appendChild(ln);
+  };
   img.addEventListener('error', function () {
+    // v33.123: ein Artenfoto, das nicht lädt (noch nicht hochgeladen, gelöscht), macht Wikipedia Platz — einmal, wie im Artendetail
+    if (q.art && latin && navigator.onLine !== false) {
+      q.art = false;
+      _gsWikiBildHolen(latin).then(function (w) {
+        if (nr !== _gsVglOffen) return;
+        if (w && w.src) { nachweisSetzen('📷 ' + _gsSatz('Wikipedia — Urheber und Lizenz'), w.datei || w.seite); img.src = w.src; }
+        else img.dispatchEvent(new Event('error'));
+      });
+      return;
+    }
     try {
       img.style.display = 'none';
       var t = document.createElement('span');
@@ -37918,21 +37940,7 @@ async function _gsVglBildLaden(nr, idx, sp, latin, name) {
   el.removeAttribute('role');
   el.appendChild(img);
   img.src = q.src;
-  var nw = document.getElementById('gs-vgl-' + nr + '-' + idx + '-q');
-  if (nw) {
-    var ziel = q.href ? _gsSafeLink(q.href) : '';
-    if (ziel) {
-      var ln = document.createElement('a');
-      ln.href = ziel;
-      ln.target = '_blank';
-      ln.rel = 'noopener';
-      ln.style.cssText = 'color:var(--g-dark);';
-      ln.textContent = q.nachweis;
-      nw.appendChild(ln);
-    } else {
-      nw.textContent = q.nachweis;
-    }
-  }
+  nachweisSetzen(q.nachweis, q.href);
 }
 // „Das ist es" im Vergleich: dasselbe wie ein Tipp auf die Alternative im Streifen — und nur,
 // solange die Karte, zu der der Vergleich gehört, noch steht.

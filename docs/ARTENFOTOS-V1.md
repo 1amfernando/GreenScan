@@ -25,10 +25,10 @@ Kosten: der Supabase-Tarif ist „Pro“ (gemessen 22.12.2026); die Bilder liege
    solche mit Forschungsqualität: mindestens zwei Drittel der Bestimmenden sind sich einig), zuerst aus der Schweiz, dann Europa, dann weltweit.
 2. **Lizenz.** Am einzelnen BILD geprüft, nicht an der Beobachtung: nur CC0 und CC BY 4.0. Keine NC-, SA- oder ND-Fassung, weil die App verkauft wird.
 3. **Zweite Meinung.** BioCLIP (freies Modell für Artbestimmung) vergleicht jedes Bild mit allen Artnamen der Liste. Ein Foto wird nur genommen, wenn
-   es die Art unter allen an die erste Stelle setzt. *Grenze:* BioCLIP hat an iNaturalist-Bildern gelernt, es ist also kein völlig unabhängiger Zeuge.
+   es die Art unter allen an die erste Stelle setzt, mit mindestens 0,6. *Grenze:* BioCLIP hat an iNaturalist-Bildern gelernt, es ist also kein völlig unabhängiger Zeuge.
 4. **Bildinhalt.** Keine Gesichter (Personen haben nicht zugestimmt), keine Herbarbögen, Mikroskop- oder Textbilder, nicht unscharf oder zu dunkel.
 
-Danach sieht jemand die Bögen der giftigen Arten an. Was die App dazu sagt: „bestimmt von der iNaturalist-Gemeinschaft“ — nicht „sicher bestimmt“.
+Danach werden die Bögen angesehen (alle 1'760 am 22.12.2026, von der KI-Sitzung, nicht von einer Fachperson; 26 Artnamen verworfen). Was die App dazu sagt: „bestimmt von der iNaturalist-Gemeinschaft“ — nicht „sicher bestimmt“.
 
 ## Ablage und Auslieferung
 
@@ -50,3 +50,10 @@ verlangt CC BY. Nebenwirkung, gewollt: wo es ein Artenfoto gibt, geht für das B
 - **Ein Bild muss weg** (Urheber, Fehlbestimmung): Zeile aus dem Verzeichnis nehmen und Foto-Nummer in `SPERRE` eintragen — die App zeigt es ab dem
   nächsten Update nicht mehr; die Datei im Bucket löschen wirkt sofort.
 - `scripts/artfotos_check.js` hält Verzeichnis, Lizenz, Adresse und Anzeige gegeneinander (ohne Netz).
+
+## Stand 22.12.2026
+
+- **1'737 Artnamen mit Foto** = rund 2'700 der 4'552 Einträge; 151 der Arten tragen Giftstufe 3 bis 5. 170 MB, im Mittel 100 KB.
+- Kein Foto: 554 Namen, die GBIF nicht kennt; 85 Namen, die heute eine andere Art meinen können (`NAME_NEIN`, Regel „lesarten“); Arten ohne freies Foto
+  oder ohne eines, das die Stufen besteht. Schwach vertreten sind Kulturpflanzen: iNaturalist sammelt Wildes.
+- **Der Bucket ist NICHT angelegt, nichts ist hochgeladen** (`supabase/migrations/20261222_artfotos_bucket.sql`). Bis dahin zeigt die App Wikipedia.

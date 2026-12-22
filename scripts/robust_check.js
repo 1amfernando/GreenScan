@@ -698,6 +698,7 @@ const FAELLE = [
       };
       const TAFEL = [
         ['data/plants.v1.js', '051c8165ebd35a62', 'data/plants.v1.js?v=14'],
+        ['data/artfotos.v1.js', 'fe72d7502d054177', 'data/artfotos.v1.js?v=1'],   // docs/ARTENFOTOS-V1.md
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
         ['assets/three.min.js', '9274bbcec8d96168', '/assets/three.min.js'],

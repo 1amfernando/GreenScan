@@ -81,6 +81,16 @@ const lies = (f) => { const c = { window: {} }; vm.createContext(c); vm.runInCon
   bildDa = false; netz.length = 0;
   await zeige(arten.filter(x => V[x][0] !== V[by][0]).pop(), []); bildDa = true;   // ein anderes: das erste liegt im Zwischenspeicher
   sag(netz.some(u => /wikipedia/.test(u)), 'B9 lädt das Foto nicht, fragt das Detail Wikipedia wie bisher');
+  const vgl = async (da) => { bildDa = da; netz.length = 0; return p.evaluate(async ([lat, da]) => {
+    let gefragt = 0; const alt = _gsWikiBildHolen; _gsWikiBildHolen = async () => { gefragt++; return { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', datei: 'https://commons.wikimedia.org/wiki/File:X.jpg' }; };
+    window.sbFetch = async () => ({ data: [], error: null }); _spImgCache = {};
+    const nr = _gsVglOffen = 90 + (da ? 1 : 2), k = document.createElement('div'); k.innerHTML = '<div id="gs-vgl-' + nr + '-0"></div><div id="gs-vgl-' + nr + '-0-q"></div>'; document.body.appendChild(k);
+    await _gsVglBildLaden(nr, 0, null, lat, 'x'); await new Promise(r => setTimeout(r, 500));
+    const o = { gefragt, src: (k.querySelector('img') || {}).src || '', q: k.lastChild.innerText, a: (k.querySelector('a') || {}).href || '' };
+    _gsWikiBildHolen = alt; k.remove(); return o; }, [arten.filter(x => V[x][1] === 'CC BY 4.0').slice(da ? -3 : -5)[0], da]); };
+  const v1 = await vgl(true), v2 = await vgl(false); bildDa = true;
+  sag(/art-fotos/.test(v1.src) && !v1.gefragt && /CC BY 4\.0/.test(v1.q) && /inaturalist/.test(v1.a), 'B13 Vergleich im Scan-Ergebnis: das Artenfoto mit Nachweis, ohne Wikipedia', JSON.stringify(v1).slice(0, 160));
+  sag(v2.gefragt === 1 && /^data:/.test(v2.src) && /Wikipedia/.test(v2.q) && /commons/.test(v2.a), 'B14 Vergleich: lädt es nicht, kommt Wikipedia mit eigenem Nachweis', JSON.stringify(v2).slice(0, 120));
   const s = await p.evaluate(async (by) => {
     const alt = GS_ARTFOTOS[by], z = (e) => { GS_ARTFOTOS[by] = e; return _gsArtfoto(by); }, x = alt.slice();
     const o = { ohneUrheber: z([x[0], 'CC BY 4.0', '', x[3]]), nc: z([x[0], 'CC BY-NC 4.0', 'A', x[3]]), form: z(['../../x', 'CC0', '', x[3]]), proto: _gsArtfoto('Constructor prototype') };

@@ -1484,7 +1484,7 @@ const FAELLE = [
       };
       window.sbFetch = async function (pfad) { if (/fn_species_images/.test(pfad)) return { data: [], error: null }; return es.apply(this, arguments); };
       try {
-        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {};
+        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {}; window.GS_ARTFOTOS = {};   // hier zählt der Weg OHNE Artenfoto; mit: artfotos_check
         window._gsLastScanB64 = c.toDataURL('image/jpeg').split(',')[1]; window._gsLastScanMt = 'image/jpeg';
         showScanResult({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'wildpflanze', confidence: 72, toxicity: 0, description: 'x',
           diagnostic_features: ['breite Blätter', 'weisse Doldenblüte'], alternatives: [
@@ -1538,7 +1538,7 @@ const FAELLE = [
       };
       window.sbFetch = async function (pfad) { if (/fn_species_images/.test(pfad)) return { data: [], error: null }; return es.apply(this, arguments); };
       try {
-        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {};
+        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {}; window.GS_ARTFOTOS = {};   // hier zählt der Weg OHNE Artenfoto; mit: artfotos_check
         showScanResult({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'wildpflanze', confidence: 72, toxicity: 0, description: 'x', alternatives: [
           { name: 'Maiglöckchen', latin: 'Convallaria majalis', confidence: 18, toxicity: 4 } ] });
         gsScanVergleichOeffnen();
@@ -1582,7 +1582,7 @@ const FAELLE = [
         return es.apply(this, arguments);
       };
       try {
-        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {};
+        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {}; window.GS_ARTFOTOS = {};   // hier zählt der Weg OHNE Artenfoto; mit: artfotos_check
         showScanResult({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'wildpflanze', confidence: 72, toxicity: 0, description: 'x', alternatives: [
           { name: 'Maiglöckchen', latin: 'Convallaria majalis', confidence: 18, toxicity: 4 } ] });
         gsScanVergleichOeffnen();
@@ -1616,7 +1616,7 @@ const FAELLE = [
       };
       window.sbFetch = async function (pfad) { if (/fn_species_images/.test(pfad)) return netz ? { data: [], error: null } : { data: null, error: { message: 'Failed to fetch' } }; return es.apply(this, arguments); };
       try {
-        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {};
+        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {}; window.GS_ARTFOTOS = {};   // hier zählt der Weg OHNE Artenfoto; mit: artfotos_check
         showScanResult({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'wildpflanze', confidence: 72, toxicity: 0, description: 'x', alternatives: [
           { name: 'Maiglöckchen', latin: 'Convallaria majalis', confidence: 18, toxicity: 4, distinguishing_feature: 'kein Knoblauchgeruch' } ] });
         gsScanVergleichOeffnen();
@@ -1659,7 +1659,7 @@ const FAELLE = [
         return es.apply(this, arguments);
       };
       try {
-        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {};
+        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {}; window.GS_ARTFOTOS = {};   // hier zählt der Weg OHNE Artenfoto; mit: artfotos_check
         const klagen = [];
         // (a) alte Antwort, neues Ergebnis
         showScanResult({ name: 'Bärlauch', latin: 'Allium ursinum', category: 'wildpflanze', confidence: 72, toxicity: 0, description: 'x' });
@@ -1741,7 +1741,7 @@ const FAELLE = [
       window._gsFetch = () => Promise.resolve(new Response(JSON.stringify({ thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Z.jpg/320px-Z.jpg' }, content_urls: { desktop: { page: 'javascript:window.__pwned=1' } } }), { status: 200 }));
       window.sbFetch = async function (pfad) { if (/fn_species_images/.test(pfad)) return { data: [], error: null }; return es.apply(this, arguments); };
       try {
-        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {};
+        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {}; window.GS_ARTFOTOS = {};   // hier zählt der Weg OHNE Artenfoto; mit: artfotos_check
         showScanResult({ name: 'Kraut ' + BOESE, latin: 'Zzzus ' + BOESE, category: 'wildpflanze', confidence: 50, toxicity: 0, description: 'x',
           diagnostic_features: ['Merkmal ' + BOESE], alternatives: [ { name: 'Alt ' + BOESE, latin: 'Zzzus altera', confidence: 20, distinguishing_feature: 'Merkmal ' + BOESE } ] });
         gsScanVergleichOeffnen();
@@ -7287,7 +7287,7 @@ const FAELLE = [
           return s;
         };
         const ID = 'SCAN_1765000000000';
-        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {};
+        _wCache = Object.create(null); _wMeta = Object.create(null); _spImgCache = {}; window.GS_ARTFOTOS = {};   // hier zählt der Weg OHNE Artenfoto; mit: artfotos_check
         window.__wikiRufe = [];
         window.__wikiAntwort['Allium zzzense'] = { type: 'standard', title: 'Allium zzzense', extract: 'Allium zzzense is a perennial herb. <img src=x onerror="window.__pwned=1"> It grows in woods.',
           thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Allium_zzzense.jpg/320px-Allium_zzzense.jpg' },

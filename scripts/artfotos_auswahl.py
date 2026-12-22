@@ -29,6 +29,10 @@ SPERRE = {   # iNaturalist-Foto-Nummern als Text, mit Grund (von Hand angesehen,
     '610630037',   # Nerium oleander: nicht erkennbar
     '705947704',   # Allium sativum: zweifelhaft
     '520817589',   # Prunus cerasus: zweifelhaft
+    '621506675',   # Rhododendron tomentosum: im Schnee, nicht erkennbar
+    '283168197',   # Helleborus viridis: kaum sichtbar
+    '712613051',   # Euphorbia cyparissias: untypisch rot
+    '570418711',   # Rhamnus cathartica: zweifelhaft
 }
 # Ein alter Name kann heute eine ANDERE Art meinen („Agaricus silvaticus“ ergab einen roten Täubling, „Allium porrum“ einen sibirischen Lauch).
 # Regel: führt GBIF den Namen als Synonym und lassen sich seine Einträge auf mehrere Arten lesen, gibt es kein Foto — ausser die Zuordnung
@@ -42,13 +46,18 @@ NAME_NEIN = set('''Anagallis coerulea|Gentiana aspera|Gentiana lingulata|Gentian
 Cucurbita alba|Aira paludosa|Calamintha officinalis|Begonia elatior|Cerastium triviale|Cotoneaster tomentosa|Citrus bergamia|Citrus sinensis|Russula nigricans|Laetiporus cincinnatus
 Solanum rostratum|Tilia cordifolia|Inocybe lilacina|Lonicera nitida|Tagetes patula|Triticum spelta|Viola silvatica|Festuca pseudomyurus|Prunus pissardi|Curcuma longa'''.replace('\n', '|').split('|'))
 
+# Alle Fotos wurden am 22.12.2026 angesehen. Bei diesen Arten passte das beste nicht zuverlässig oder zeigte die Art kaum: kein Foto.
+VERWORFEN = set('''Brassica napus|Calocedrus decurrens|Cornus florida|Cercidiphyllum japonicum|Mimosa pudica|Metasequoia glyptostroboides|Festuca glauca|Luzula sylvatica|Luzula silvatica
+Luzula maxima|Populus alba|Populus balsamifera|Onopordum acanthium|Rhipsalis baccifera|Rhodobryum roseum|Salvia splendens|Thuja occidentalis|Rebutia minuscula|Vanda coerulea
+Symphoricarpos albus|Quercus cerris|Tropaeolum majus|Allium sativum|Prunus cerasus|Ledum palustre|Rhododendron tomentosum'''.replace('\n', '|').split('|'))
+
 def lesarten(b):   # auf wie viele heutige Arten lässt sich dieser Name im GBIF-Rückgrat lesen?
     r = [y for y in G.hol('species', name=b, datasetKey=G.RUECKGRAT, limit=50)['results'] if y.get('canonicalName') == b and y.get('kingdom') != 'Animalia']
     return sorted({y.get('species') or b for y in r if len(r) == 1 or y.get('taxonomicStatus') != 'DOUBTFUL'})
 
 def name_sicher(x):
     b, heute = x['b'], {z['taxon'] for z in x['k']}
-    if b in NAME_NEIN: return False
+    if b in NAME_NEIN or b in VERWORFEN: return False
     return heute == {b} or b in NAME_OK or len(x['lesarten']) < 2
 
 def vorhanden():
