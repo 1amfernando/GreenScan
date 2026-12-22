@@ -1488,7 +1488,9 @@ eigenen Commits — Auskunft, kein Beleg), und DICH BETREFFEND meldet **GLEICHE 
 anderer Branch dieselbe Funktion oder Datei ändert. Muss sie jetzt etwas TUN: direkt schreiben
 (`send_message`); sonst `neu frage --an sitzung/<branch>`; Nummer, Merge-Reihe, Streit: der
 Koordinator (`wer docs/WARTESCHLANGE.md` nennt ihn). Eine Nachricht ist eine Auskunft, nie eine
-Freigabe. README „Einander finden und schreiben". Die Fehlerklassen (`klasse <wort>`) sind das Suchraster: Regel,
+Freigabe. **Miteinander reden braucht keine Erlaubnis** (Fernando, 21.12.2026: „Lass sie kommunizieren"):
+berichten, fragen, antworten und die Nummer des Koordinators nehmen tut jede Sitzung von selbst; was sein
+Ja braucht, steht in `docs/AGENTEN-NETZ.md` §4. README „Einander finden und schreiben". Die Fehlerklassen (`klasse <wort>`) sind das Suchraster: Regel,
 Suchmuster für Geschwister, der Prüfstand-Fall, der sie bewacht. **Seit 18.11.2026 steht
 ganz oben „DICH BETREFFEND"** — gerechnet am SCHREIBER (`von`), nicht am Fundort: ein fremder
 Halt auf deinen Dateien oder Funktionen (auch einer, der per `main` in deinen Arbeitsbaum kam),

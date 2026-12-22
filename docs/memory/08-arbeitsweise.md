@@ -24,7 +24,10 @@ node scripts/austausch.mjs holen             # was haben ANDERE Sitzungen gefund
 node scripts/austausch.mjs wer gsFoo         # wer aendert diese Funktion (Datei, Ordner) gerade — mit der Adresse seiner Sitzung
 ```
 
-Du bist nicht die einzige Sitzung. Was du findest und nicht selbst behebst,
+Du bist nicht die einzige Sitzung. **Miteinander reden braucht keine Erlaubnis** (Fernando,
+21.12.2026: „Lass sie kommunizieren"): dem Koordinator berichten, die Nummer nehmen, die er
+vergibt, eine andere Sitzung fragen oder ihr antworten tust du von selbst; Fernandos Ja braucht,
+was in `docs/AGENTEN-NETZ.md` §4 steht. Was du findest und nicht selbst behebst,
 was du nicht messen konntest und was dir einfaellt, gehoert aufs Brett
 (`node scripts/austausch.mjs hilfe`, Regeln: `docs/austausch/README.md`) —
 und der STATUS-Eintrag am Ende traegt zwei feste Zeilen: `**Offen:**` (mit

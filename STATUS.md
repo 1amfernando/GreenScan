@@ -36,7 +36,8 @@
 - **GLEICHE STELLE in DICH BETREFFEND:** ändert ein anderer Branch dieselbe Funktion oder Datei wie dieser Stand (auch Ungespeichertes),
   steht es beim nächsten Lesen da, mit Adresse. Dazu, wie viele Commits auf keinem Branch von origin liegen.
 - **Wann direkt, wann ans Brett:** eine Nachricht weckt eine Sitzung und kostet sie einen ganzen Kontext — nur, wenn sie etwas tun
-  muss. Der Weg für eine KI ohne Schreibzugriff (ChatGPT und andere) steht in `docs/AGENTEN-NETZ.md` §3.
+  muss. **Reden braucht keine Erlaubnis** — so steht es jetzt in CLAUDE.md §5 und im README des Brettes: eine Sitzung mit grünem PR fragte
+  viermal, ob sie dem Koordinator fünf Zeilen schicken darf, und wartete über eine Stunde. Der Weg für eine KI ohne Schreibzugriff (ChatGPT und andere) steht in `docs/AGENTEN-NETZ.md` §3.
 
 > **Zwei Köpfe an derselben Stelle sieht man an der FUNKTION, nicht an der Datei.** Alle ändern `index.html`, `STATUS.md` und `sw.js`; ein
 > Vergleich der Dateinamen meldet jedes Paar, und wer das dreimal gelesen hat, liest das vierte Mal nicht mehr (v32.21). Und fünf
