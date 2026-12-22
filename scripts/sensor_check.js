@@ -4685,7 +4685,7 @@ const FAELLE = [
         else {
           openRecipeDetail('r_basilikum_oel'); await warte(150);
           const w = document.querySelector('#modal-recipe-detail [data-rezept="warnung"]');
-          if (!w || !/Vollständig trocknen/.test(w.textContent || '')) klagen.push('(c) die Warnung des Rezepts steht im Detail nicht da');
+          if (!w || !/Botulismus/.test(w.textContent || '')) klagen.push('(c) die Warnung des Rezepts steht im Detail nicht da');
           try { closeModal('modal-recipe-detail'); } catch (_) {}
         }
         // ohne Pflanzen: nicht prüfbar mit Grund — nie eine leere Liste ohne Grund
