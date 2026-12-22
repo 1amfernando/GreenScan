@@ -22,6 +22,8 @@ Die volle Suite fährt die CI an jedem PR; beim Schreiben lief sie noch.
 Reihenfolge des Koordinators: #405 → #404 → #402. Versionsnummern vergibt er beim Einreihen; bis dahin nichts pushen.
 #404 hat `main` v33.120 eingezogen.
 
+**#402 erst mergen, wenn die Migrationen aus #411 eingespielt sind.** Ohne sie wertet der Server Antworten im Format `{answers, correct}` und `{choices, correct}` als falsch; die App zeigt dann nach jeder richtigen Antwort auf so eine Frage „Nicht gezählt“ statt „Richtig!“. Das ist wahr, aber für die Person schlechter als heute.
+
 ## Fernando
 
 1. **Vor dem 31.12.2026, 23:00 UTC:** die Quiz-Migrationen einspielen. Anleitung mit Kontrollabfragen: `docs/QUIZ-EINSPIELEN.md` in #411. Der Merge allein ändert die Jahreswertung nicht.
