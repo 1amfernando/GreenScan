@@ -1075,6 +1075,47 @@ const FAELLE = [
     },
   },
   {
+    // F6 (Lese-Prüfung #383): die nicht gewählten Reiter des Profils trugen tabindex="-1", und Pfeiltasten gab es
+    // nicht — vier der fünf Abschnitte waren mit der Tastatur nicht zu erreichen. Jetzt steht jeder Reiter in der
+    // Tab-Folge, wie bei den anderen Reiterleisten der App. Gemessen mit ECHTEN Tasten: Tab wandert Reiter für
+    // Reiter, Enter zeigt den Abschnitt — auch nach einem Wechsel (gsProfilAbschnitt setzte das tabindex neu).
+    name: 'Pflanzenprofil · alle fünf Reiter sind mit der Tab-Taste erreichbar und mit Enter wählbar (echte Tasten), auch nach einem Wechsel',
+    aussen: async (p) => {
+      const da = await p.evaluate(async () => {
+        window.__f6 = { mp: myPlants };
+        const iso = t => new Date(t).toISOString(), n = Date.now(), D = 86400000;
+        myPlants = [{ id: 'f6-tab', name: 'Reiterpflanze', emoji: '🌿', added: iso(n - 40 * D), notes: 'Notiz',
+          tasks: { water: { active: true, intervalDays: 14, lastDone: iso(n - 1 * D) } } }];
+        switchTab('favs'); renderMyPlants();
+        await new Promise(r => setTimeout(r, 1500));   // die Liste wird nach dem Tab-Wechsel verzögert noch einmal gezeichnet
+        document.querySelector('[data-action="toggle"][data-id="f6-tab"]').click();
+        return document.querySelectorAll('#expand-f6-tab [role="tab"]').length;
+      });
+      try {
+        if (da !== 5) return { ok: false, warum: 'Fall nicht hergestellt: ' + da + ' Reiter statt 5' };
+        const wo = () => p.evaluate(() => { const a = document.activeElement; return a && a.getAttribute('role') === 'tab' && a.closest('#expand-f6-tab') ? a.getAttribute('data-abschnitt') : '(' + (a ? a.tagName + (a.className ? '.' + String(a.className).split(' ')[0] : '') : 'nichts') + ')'; });
+        const sichtbar = () => p.evaluate(() => Array.from(document.querySelectorAll('#expand-f6-tab [role="tabpanel"]')).filter(t => !t.hidden).map(t => t.getAttribute('data-abschnitt')).join(','));
+        await p.focus('#expand-f6-tab [role="tab"][data-abschnitt="pflege"]');
+        const weg = [await wo()];
+        for (let i = 0; i < 4; i++) { await p.keyboard.press('Tab'); weg.push(await wo()); }
+        if (weg.join(',') !== 'pflege,verlauf,standort,notizen,fotos') return { ok: false, warum: 'Tab ab „Pflege" führt über: ' + weg.join(' → ') + ' (erwartet pflege → verlauf → standort → notizen → fotos) — die nicht gewählten Reiter stehen nicht in der Tab-Folge' };
+        await p.keyboard.press('Enter');
+        if (await sichtbar() !== 'fotos') return { ok: false, warum: 'Enter auf „Fotos" zeigt: ' + await sichtbar() };
+        // nach dem Wechsel: zurück mit Umschalt+Tab — die anderen Reiter müssen erreichbar BLEIBEN
+        await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Shift+Tab');
+        const zurueck = await wo();
+        if (zurueck !== 'standort') return { ok: false, warum: 'nach dem Wechsel zu „Fotos" führt zweimal Umschalt+Tab nach ' + zurueck + ' statt „Standort" — der Wechsel nimmt die anderen Reiter wieder aus der Tab-Folge' };
+        await p.keyboard.press('Space');
+        if (await sichtbar() !== 'standort') return { ok: false, warum: 'Leertaste auf „Standort" zeigt: ' + await sichtbar() };
+        const gew = await p.evaluate(() => Array.from(document.querySelectorAll('#expand-f6-tab [role="tab"][aria-selected="true"]')).map(t => t.getAttribute('data-abschnitt')).join(','));
+        if (gew !== 'standort') return { ok: false, warum: 'als gewählt markiert: ' + gew };
+        return { ok: true, info: 'Tab: ' + weg.join(' → ') + ' · Enter zeigt „Fotos" · Umschalt+Tab ×2 → „Standort", Leertaste zeigt ihn · genau ein Reiter gewählt' };
+      } finally {
+        await p.evaluate(() => { try { myPlants = window.__f6.mp; delete window.__f6; renderMyPlants(); } catch (_) {} });
+      }
+    },
+  },
+  {
     name: 'Heute im Kalender · die Startseite nennt heutige Aussaatfenster und Plan-Termine unter „Heute zu tun" — dieselbe Antwort wie der Kalender; ohne Ereignis keine Zeile; der Kopf zählt weiter nur Aufgaben',
     lauf: async () => {
       // v33.19. Bis dahin las die Startseite nur gsGetDueTasks — wer heute

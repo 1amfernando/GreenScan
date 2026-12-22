@@ -10011,7 +10011,10 @@ function _gsProfilHtml(p, _pidA, _pidSafe) {
   var leiste = '<div class="gs-prof-tabs" role="tablist" aria-label="' + escHtml(_gsSatz('Pflanzenprofil')) + '">' +
     GS_PROFIL_ABSCHNITTE.map(function (a) {
       var an = a.k === akt;
-      return '<button type="button" role="tab" class="gs-prof-tab" data-abschnitt="' + a.k + '" aria-selected="' + an + '" tabindex="' + (an ? '0' : '-1') + '"' +
+      // Kein tabindex="-1" an den nicht gewaehlten Reitern (F6): das gehoert zu einer Reiterleiste MIT Pfeiltasten,
+      // und die gibt es hier nicht — vier der fuenf Abschnitte waren mit der Tastatur unerreichbar. Wie bei den
+      // anderen Reiterleisten der App (Wohnung/Garten) ist jeder Reiter ein gewoehnlicher Knopf in der Tab-Folge.
+      return '<button type="button" role="tab" class="gs-prof-tab" data-abschnitt="' + a.k + '" aria-selected="' + an + '"' +
         ' onclick="event.stopPropagation();gsProfilAbschnitt(this,\'' + _gsOcStr(a.k) + '\')">' +
         '<span aria-hidden="true">' + a.emoji + '</span> ' + escHtml(_gsProfilTitel(a.k)) + '</button>';
     }).join('') + '</div>';
@@ -10113,7 +10116,7 @@ function gsProfilAbschnitt(btn, k) {
     var gueltig = GS_PROFIL_ABSCHNITTE.some(function (a) { return a.k === k; }); if (!gueltig) return;
     var pid = (karte.querySelector('[data-action="toggle"]') || {}).getAttribute ? karte.querySelector('[data-action="toggle"]').getAttribute('data-id') : null;
     if (pid) _gsProfilAbschnitt[pid] = k;
-    karte.querySelectorAll('.gs-prof-tab').forEach(function (b) { var an = b.getAttribute('data-abschnitt') === k; b.setAttribute('aria-selected', String(an)); b.setAttribute('tabindex', an ? '0' : '-1'); });
+    karte.querySelectorAll('.gs-prof-tab').forEach(function (b) { var an = b.getAttribute('data-abschnitt') === k; b.setAttribute('aria-selected', String(an)); });
     karte.querySelectorAll('.gs-prof-tafel').forEach(function (t) { t.hidden = t.getAttribute('data-abschnitt') !== k; });
     try { if (typeof gsHaptic === 'function') gsHaptic('tap'); } catch (_) {}
   } catch (_) {}
