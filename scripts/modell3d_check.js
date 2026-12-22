@@ -12,6 +12,7 @@
 //   M5  Sätze der Liste sind wörtlich; Einlese-Text (Schmeil/Fitschen) wird nie zitiert; Fremdtext bleibt Text
 //   M6  ohne WebGL: Satz und bedienbare Teile-Knöpfe; Schliessen räumt Szene und Zustand
 //   M8  der Doppelgänger aus der Liste steht auf jeder Teil-Karte (Bärlauch → Herbstzeitlose), eine Vorlage nie
+//   M9  ein Artname, den GBIF nicht kennt (docs/arten-namen-gbif.csv), bekommt einen Hinweis und kein Modell
 //   M7  jeder Satz ist unter 120 Zeichen — länger sammelt ihn die Übersetzung nicht ein
 // Grenze: ob ein Bauplan BOTANISCH stimmt, sagt kein Prüfstand — das entscheidet die Liste GS_M3D_BAUPLAN, und die
 // gehört einer Fachperson gezeigt.
@@ -101,6 +102,12 @@ const fall = (n, ok, d) => { if (!ok) rot++; console.log((ok ? '  ok  ' : '  !! 
       return new Promise(f => setTimeout(() => { const t = d.textContent; d.remove(); f({ zitate, erf: erf.slice(0, 3), einlese: einlese.slice(0, 3), pwned: window.__pwned, text: t.indexOf('<img') >= 0 }); }, 350));
     });
     fall('M5 Zitate wörtlich, kein Einlese-Text, Fremdtext bleibt Text', m5.zitate > 200 && !m5.erf.length && !m5.einlese.length && !m5.pwned && m5.text, JSON.stringify(m5));
+
+    const soll9 = require('fs').readFileSync(path.join(W, 'docs', 'arten-namen-gbif.csv'), 'utf8').split('\n').slice(1).filter(Boolean).map(z => z.split(',')[0]);
+    const m9 = await p.evaluate(soll => { const da = new Set(DB.filter(s => _gsNameUnbelegt(s)).map(s => s.id)), fehlt = soll.filter(i => DB.some(s => s.id === i) && !da.has(i)), modell = DB.filter(s => _gsNameUnbelegt(s) && _gsM3dBauplan(s)).length;
+      const eins = DB.find(s => s.lat === 'Crocus pseudacorus'), gut = DB.find(s => s.id === 'P001'), hin = s => { openDetail(s.id); const d = document.getElementById('modal-content') || document.body; return { satz: !!d.querySelector('.gs-name-unbelegt'), knopf: !!d.querySelector('button[onclick*="gsArt3dOeffnen"]') }; };
+      return { n: da.size, fehlt: fehlt.slice(0, 5), modell, schlecht: eins && hin(eins), gut: hin(gut) }; }, soll9);
+    fall('M9 unbestätigter Artname: Hinweis statt Modell — ein bestätigter bleibt wie er ist', m9.n > 500 && !m9.fehlt.length && !m9.modell && m9.schlecht && m9.schlecht.satz && !m9.schlecht.knopf && !m9.gut.satz && m9.gut.knopf, JSON.stringify(m9));
 
     const m8 = await p.evaluate(() => { const s = _gsArtAnzeige(DB.find(x => x.id === 'P001')), h = t => { const d = document.createElement('div'); d.innerHTML = _gsM3dKarte(s, 'zwiebel', t); return d.textContent; };
       return { ohne: ['zwiebel', 'langblatt', 'sechsbluete', 'staengel'].filter(t => !/Herbstzeitlose/.test(h(t)) || !/Maiglöckchen/.test(h(t))), vorlage: _gsM3dKarte({ lat: 'Rosa x', tox: 0, lookalike: 'Vorlage XY', _lookalike_tpl: true }, 'strauch', 'blatt').indexOf('Vorlage XY') >= 0 }; });
