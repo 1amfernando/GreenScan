@@ -30,6 +30,40 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.95', date: '02.12.2026',
+      headline: '69 neue Balkon-, Kübel- und Beetpflanzen — Geranien, Stauden, Gräser und mehr',
+      summary: 'Arten-Daten 4. 69 gekaufte Pflanzen sind neu in der Artenliste (jetzt 3\u2019308 Arten in 4\u2019509 Einträgen): Balkon- und Kübelblumen, Stauden, Ziergräser und Kletterer. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; wo die Giftwirkung nicht belegt ist, steht das dabei. Das Zimbelkraut ist keine neue Art, sondern ergänzt den bestehenden Eintrag Leinkraut. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
+      user_summary: '69 neue Pflanzen für Balkon und Beet in der Artenliste, mit Giftangabe und Pflegehinweisen.',
+      user_items: [
+        {emoji:'🌸', bold:'69 neue Pflanzen:', text:' Geranien, Stiefmütterchen, Dahlien, Pfingstrosen, Funkien, Ziergräser und viele mehr — du findest sie über Name und lateinischen Namen.'},
+        {emoji:'🐈', bold:'Giftig für Haustiere:', text:' bei jeder neuen Pflanze steht, ob sie für Katzen, Hunde oder Pferde giftig ist, und womit das zusammenhängt.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
+    v: 'v33.94', date: '02.12.2026',
+      headline: '103 neue Zimmerpflanzen, Sukkulenten und Orchideen — dazu die Schwiegermutterzunge, die Kanonierblume und mehr',
+      summary: 'Arten-Daten 2+3. 103 gekaufte Pflanzen sind neu in der Artenliste (jetzt 3\u2019239 Arten in 4\u2019440 Einträgen): Zimmerpflanzen, Sukkulenten, Kakteen, Orchideen, Fleischfresser und Farne. Keine ist essbar. Giftangaben stehen bei jeder, im Zweifel vorsichtig; Lichtwerte fehlen bei Orchideen, Farnen und Fleischfressern, weil keine belegten Zahlen vorliegen. Zwei bestehende Einträge (Zimmer-Bambus, Begonie) stehen jetzt auf Giftstufe 2 statt 1 bzw. 0. Nicht von einer Fachperson geprüft. Keine Pflanze wurde entfernt oder umnummeriert.',
+      user_summary: '103 neue Pflanzen zum Kaufen in der Artenliste, mit Giftangabe und Pflegehinweisen.',
+      user_items: [
+        {emoji:'🪴', bold:'103 neue Pflanzen:', text:' Monstera, Philodendron, Hoya, Orchideen, Kakteen, Agaven, Farne und viele mehr — du findest sie über Name und lateinischen Namen.'},
+        {emoji:'🐈', bold:'Giftig für Haustiere:', text:' bei jeder neuen Pflanze steht, ob sie für Katzen, Hunde oder Kinder giftig ist. Zimmer-Bambus und Begonie wurden vorsichtiger eingestuft.'},
+        {emoji:'🔎', bold:'Besser gefunden:', text:' „Glücksbambus“ und „Kanonierblume“ führen jetzt zur richtigen Pflanze.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
+    v: 'v33.93', date: '02.12.2026',
+      headline: 'Schwiegermutterzunge: die Suche findet jetzt alle vier Einträge — mit der vorsichtigen Giftstufe',
+      summary: 'Arten-Daten 1. Wer „Schwiegermutterzunge“ sucht, bekam bisher drei der vier Einträge dieser Pflanze, weil einer unter dem neuen lateinischen Namen Dracaena trifasciata steht. Jetzt kennt ein Synonym mehrere lateinische Namen. Zwei der vier Einträge standen auf Giftstufe 1, die anderen auf 2; die Art ist für Katzen und Hunde giftig, alle vier zeigen jetzt Stufe 2. Keine Pflanze ist entfernt, jede gemerkte Pflanze bleibt, wo sie ist.',
+      user_summary: 'Die Suche „Schwiegermutterzunge“ findet alle vier Einträge, und alle warnen gleich vor Haustieren.',
+      user_items: [
+        {emoji:'🔎', bold:'Schwiegermutterzunge:', text:' die Suche findet jetzt alle vier Einträge der Pflanze, auch den unter dem neuen lateinischen Namen Dracaena trifasciata.'},
+        {emoji:'🐈', bold:'Giftig für Katzen und Hunde:', text:' die Sansevieria (Bogenhanf) steht in allen vier Einträgen auf Stufe 2 — vorher zeigten zwei sie als leicht giftig.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
+      ]
+  },
+  {
     v: 'v33.92', date: '01.12.2026',
       headline: 'Lina warnt auch bei „Ja, das geht.“ — und wenn sie auf Italienisch, Spanisch, Englisch oder Französisch zusagt',
       summary: 'Lina 20. Fragst du, ob du eine giftige Pflanze essen kannst, und Lina antwortet nur „Ja, das geht.“, „Iss sie ruhig.“ oder „Die sind ein Genuss.“, prüft die App das jetzt auch gegen die Artenliste. Dasselbe gilt, wenn Lina auf Italienisch, Spanisch, Englisch oder Französisch zusagt. Steht dort eine giftige Art, kommt die Warnung über die Antwort. Umgekehrt löst eine Antwort, die auf Spanisch oder Englisch nur ablehnt („No es comestible, no la comas.“, „No, you can’t eat it.“), keine Warnung mehr aus. Steht eine Einschränkung dabei („pero sí cocida“, „but boiled they’re safe“), bleibt die Warnung. Dazu bei Terminen und Erinnerungen: nennt Lina eine Pflanze, die es bei dir nicht gibt, kommt der Termin ohne Pflanze in den Kalender, und gibt es eine Pflanze mehrmals am selben Ort, sagt Lina, wie oft.',

@@ -46,6 +46,11 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Gemessen als Tipp-Simulation ueber alle 4'307 Mehrwort-Eingaben der Liste:
   kein Eintrag verliert sich selbst (CLAUDE.md, Kasten Suche 11/12).
 
+- **v33.113** Fünf Stellen verbergen die Ergebniskarte des Scanners; `inert` an jeder
+  einzeln wäre fünfmal dieselbe Pflicht. EIN Beobachter auf ihrem style-Attribut
+  (`_gsScanKarteBeobachten`) rechnet aus dem jetzigen Zustand — umschalten statt
+  rechnen liess die Kamera schon beim Start gesperrt.
+
 ## B · Eine Ansicht, die nie etwas zeigen konnte
 
 - **v31.78** Der Bluehkalender fragte `s.bloom` — ein Feld, das keine Art hat.
@@ -232,6 +237,13 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
 - **v33.72** Acht lose Agenten rissen zweimal am Nutzungslimit, bevor einer
   berichtet hatte. Regel: ein Workflow mit Zwischenspeicher je Agent, und jeder
   Auditor schreibt seine Funde ZUERST in eine Datei.
+- **v33.113** `kamera_check` stellte `display:flex` am Kamerabereich selbst her und
+  sah nie, dass er nach einem ✕ auf `block` fiel (Bildrahmen 859 → 309 px). Teil 2
+  setzt nichts davon: eine Kamera-Attrappe des Browsers, der echte Weg der App.
+- **v33.113** Eine Messung, die vor jeder Lage aufräumte, war in 30 Kombinationen
+  grün; der Fall, der den langen Statustext stehen liess, als Fotos dazukamen, fand
+  zwei Überdeckungen. Und `elementFromPoint` sieht durch `pointer-events:none`
+  hindurch und überspringt `inert`.
 
 ## F · Die richtige Ursache, die falsche Abhilfe
 
@@ -610,3 +622,17 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   nicht. Und wer die Kamera zaehlt (`getUserMedia`), wartet zuerst die Zeitgeber eines frueheren Scans ab: `switchTab('scanner')`
   startet sie nach 200 ms, `showCameraPermDialog` nach weiteren 900 ms — ein Scan kurz davor zaehlte in den naechsten Teil
   hinein (SL40 (k3)).
+- **22.12.2026 (v33.115, Gift-Fix, Brett 5609)** Wer eine Angabe ERSETZT, bevor die Pruefung sie sieht, macht die Pruefung
+  blind. `_gsScanNeueArt` setzte bei einer gewaehlten Alternative die Stufe der Liste ein; das Pruefwerk verglich danach die Liste
+  mit sich selbst und sagte „stimmt ueberein“ — Baerlauch, den die KI mit 4 einstufte, hiess „Ungiftig · Essbar Ja“. K-STUFE 2
+  hatte die Liste dort ausdruecklich gelten lassen, und sein Fall mass nur Arten AUSSERHALB der Liste (SL35), wo die Frage nie
+  entsteht. Jetzt traegt die Wahl die Angabe der KI wie ein direkter Scan, und EINE Rechnung (S2) haelt sie gegen die Liste. Zwei
+  Nachbarn derselben Klasse kamen beim Messen dazu: der Verlauf zeigte fuer eine Art der Liste nur deren Stufe (auch nach einem
+  direkten Scan mit KI 4), und der Weg zurueck zur ersten Antwort nahm die vom Pruefwerk berichtigte Stufe als Angabe der KI
+  (`_tox_korrigiert.von`). Und zwei aeltere Faelle (H1, H3d) wurden rot, weil sie zu Recht die Stufe der GEWAEHLTEN Art im
+  Verlauf verlangen: wer aendert, woher ein Wert kommt, sucht die Leser, die das alte Ergebnis als Vertrag nahmen (SL41).
+  Und ein Wert, den die App EINSETZT, braucht eine Form, die kein Leser als Angabe der KI nimmt: die erste Fassung setzte neben
+  einem „giftig“ der KI `edible = false` — `_gsScanKiWarnung` las das als „nicht essbar“ der KI, und Scan-Chat und Lina gaben
+  „KI-Scan: Giftstufe 4/5, nicht essbar“ weiter, wo die KI „essbar“ gesagt hatte. Jetzt bleibt die Essbarkeit offen (null), auf
+  der Wahl wie im direkten Scan (Brett fcff957a, SL42: KI 1/3/4 mit „essbar“, vorher „✅ Essbar Ja“ neben „Stark giftig“), und
+  auch ohne Eintrag der Liste (Brett 53ff7620: dort stand „❔ Essbar · nicht geprüft“ daneben).
