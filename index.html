@@ -44597,6 +44597,9 @@ function _gsStimmeBlaseZeit(ts) {
 }
 // Gezeichnet wird die Liste, die der Aufrufer in der Hand hat — nicht, was im Speicher ankam. Eine Zeile je Satz;
 // jede Zeile geht einzeln durch escHtml (Geraete- und Pflanzennamen sind fremder Text).
+// Ein langer Name ohne Trennstelle bricht in der Blase um: overflow-wrap:anywhere — und word-break:break-word als Rueckfall
+// fuer Browser, die „anywhere“ nicht kennen (Safari vor 15.4). Beide zusammen wirken wie jedes allein. Gemessen ist nur
+// Chromium (stimme_dialog_check); der Rueckfall selbst ist dort nicht messbar.
 function _gsStimmeRender(pid, liste) {
   var box = document.getElementById('stimme-verlauf'); if (!box) return;
   var v = Array.isArray(liste) ? liste.slice(-GS_STIMME_MAX) : _gsStimmeVerlauf(pid);
@@ -44605,7 +44608,7 @@ function _gsStimmeRender(pid, liste) {
     var pf = e.von === 'pflanze', zeit = _gsStimmeBlaseZeit(e.ts);
     var zeilen = String(e.text || '').split('\n').map(function (z, i) { return '<div' + (i ? ' style="margin-top:6px;"' : '') + '>' + escHtml(z) + '</div>'; }).join('');
     return '<div style="margin:6px 0;display:flex;justify-content:' + (pf ? 'flex-start' : 'flex-end') + ';">' +
-      '<div class="gs-stimme-blase" style="max-width:88%;padding:8px 12px;border-radius:var(--r-md);background:' + (pf ? 'var(--surface2)' : 'var(--fill-brand)') + ';color:' + (pf ? 'var(--text)' : '#fff') + ';font-size:var(--fs-md);overflow-wrap:anywhere;">' +
+      '<div class="gs-stimme-blase" style="max-width:88%;padding:8px 12px;border-radius:var(--r-md);background:' + (pf ? 'var(--surface2)' : 'var(--fill-brand)') + ';color:' + (pf ? 'var(--text)' : '#fff') + ';font-size:var(--fs-md);word-break:break-word;overflow-wrap:anywhere;">' +
       zeilen + (zeit ? '<div class="gs-stimme-zeit" style="margin-top:6px;font-size:var(--fs-xs);">' + escHtml(zeit) + '</div>' : '') + '</div></div>';
   }).join('');
   // Was neu ist, BEGINNT im Bild: passt es nicht ganz in den Kasten (eine lange Antwort auf einem kleinen Telefon),
