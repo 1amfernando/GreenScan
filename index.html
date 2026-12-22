@@ -4275,7 +4275,7 @@ window._gsArtenFehlstart = function () {
 
 </div>
 
-<div class="screen" id="screen-farm">
+<div class="screen" id="screen-farm" style="background:var(--g-bg);">
 <div style="background:#1b5e20;display:flex;align-items:center;padding:10px 14px;position:sticky;top:0;z-index:50;flex-shrink:0;"><button onclick="gsGoBack()" aria-label="Zurück" style="width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:var(--fs-2xl);font-weight:300;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;">&#8249;</button><span data-i18n="farm_brand" style="font-size:var(--fs-lg);font-weight:800;color:#fff;margin-left:10px;">🎮 BlattFänger</span></div>
 
   <!-- Farm Header -->
@@ -46704,10 +46704,10 @@ function renderSeasonList() {
       var _why = '', _whyCol = cat.color;
       if (_arr) {
         var _prev = m > 0 ? _arr[m-1] : 0, _next = m < 11 ? _arr[m+1] : 0;
-        if (key === 'sow')          { if (!_next) { _why = '⏳ ' + _t('season_last_sow','Letzte Aussaat-Chance'); _whyCol = '#e65100'; } else if (!_prev) _why = '🌱 ' + _t('season_sow_open','Aussaat-Fenster beginnt'); }
-        else if (key === 'plant')   { if (!_next) { _why = '⏳ ' + _t('season_last_plant','Letzte Pflanz-Chance'); _whyCol = '#e65100'; } else if (!_prev) _why = '🪴 ' + _t('season_plant_open','Pflanzzeit beginnt'); }
-        else if (key === 'harvest') { if (!_prev) _why = '🌾 ' + _t('season_harvest_start','Erste Ernte'); else if (!_next) { _why = '🧺 ' + _t('season_harvest_last','Letzte Ernte — bald vorbei'); _whyCol = '#e65100'; } else _why = '✅ ' + _t('season_harvest_peak','Volle Erntezeit'); }
-        else if (key === 'wild')    { if (!_prev) _why = '🌿 ' + _t('season_wild_open','Sammelzeit beginnt'); else if (!_next) { _why = '🍂 ' + _t('season_wild_last','Letzte Sammeltage'); _whyCol = '#e65100'; } }
+        if (key === 'sow')          { if (!_next) { _why = '⏳ ' + _t('season_last_sow','Letzte Aussaat-Chance'); _whyCol = 'var(--c-warn-d)'; } else if (!_prev) _why = '🌱 ' + _t('season_sow_open','Aussaat-Fenster beginnt'); }
+        else if (key === 'plant')   { if (!_next) { _why = '⏳ ' + _t('season_last_plant','Letzte Pflanz-Chance'); _whyCol = 'var(--c-warn-d)'; } else if (!_prev) _why = '🪴 ' + _t('season_plant_open','Pflanzzeit beginnt'); }
+        else if (key === 'harvest') { if (!_prev) _why = '🌾 ' + _t('season_harvest_start','Erste Ernte'); else if (!_next) { _why = '🧺 ' + _t('season_harvest_last','Letzte Ernte — bald vorbei'); _whyCol = 'var(--c-warn-d)'; } else _why = '✅ ' + _t('season_harvest_peak','Volle Erntezeit'); }
+        else if (key === 'wild')    { if (!_prev) _why = '🌿 ' + _t('season_wild_open','Sammelzeit beginnt'); else if (!_next) { _why = '🍂 ' + _t('season_wild_last','Letzte Sammeltage'); _whyCol = 'var(--c-warn-d)'; } }
       }
       var _star = _grows(item.name) ? ' <span style="font-size:var(--fs-xs);background:var(--bg-yellow-soft);color:var(--c-warn-d);padding:1px 6px;border-radius:var(--r-sm);font-weight:800;vertical-align:middle;white-space:nowrap;">⭐ ' + _t('season_you_grow','dein Anbau') + '</span>' : '';
 
@@ -46718,7 +46718,7 @@ function renderSeasonList() {
             '<div style="font-size:var(--fs-md);font-weight:700;color:var(--text);">' + item.name + _star + '</div>' +
             '<div style="font-size:var(--fs-xs);color:var(--muted);text-transform:capitalize;">' + item.cat + '</div>' +
           '</div>' +
-          '<div style="font-size:var(--fs-xs);font-weight:700;background:' + cat.color + '22;color:' + cat.color + ';padding:3px 8px;border-radius:var(--r-sm);">' + MONTH_NAMES[m] + '</div>' +
+          '<div style="font-size:var(--fs-xs);font-weight:700;background:' + cat.color + '22;color:var(--text);padding:3px 8px;border-radius:var(--r-sm);">' + MONTH_NAMES[m] + '</div>' +
         '</div>' +
         '<div style="display:flex;gap:2px;">' + monthBar + '</div>' +
         (_why ? '<div style="margin-top:6px;font-size:var(--fs-xs);font-weight:700;color:' + _whyCol + ';">' + _why + '</div>' : '') +
@@ -49669,10 +49669,11 @@ async function gsOpenSaisonPilze() {
   var ed = function(s){ return (typeof gsHTMLEscape==='function') ? gsHTMLEscape(String(s||'')) : String(s||''); };
   var MONN = gsMonate(true);
   scr.innerHTML = '<div style="background:linear-gradient(135deg,#4a148c,#6a1b9a);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;gap:12px;flex-shrink:0;">'
-    + '<button onclick="var s=document.getElementById(\'saison-pilze-screen\');if(s)s.style.display=\'none\';" aria-label="' + ed(_lt('modal_close','Schliessen')) + '" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:34px;height:34px;border-radius:var(--r-sm);font-size:var(--fs-xl);cursor:pointer;flex-shrink:0;">‹</button>'
+    + '<button onclick="gsDismissOverlay(document.getElementById(\'saison-pilze-screen\'))" aria-label="' + ed(_lt('modal_close','Schliessen')) + '" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:34px;height:34px;border-radius:var(--r-sm);font-size:var(--fs-xl);cursor:pointer;flex-shrink:0;">‹</button>'
     + '<div style="flex:1;min-width:0;"><div style="font-size:var(--fs-xl);font-weight:900;">🍄 ' + ed(_lt('sp_title','Saison-Pilze in deiner Region')) + '</div><div id="sp-subhdr" style="font-size:var(--fs-sm);opacity:.9;margin-top:2px;"></div></div></div>'
     + '<div id="sp-body" style="flex:1;overflow-y:auto;padding:14px 14px 40px;"><div style="text-align:center;padding:48px 16px;color:var(--muted);">⏳ ' + ed(_lt('sp_loading','Lade Region & Pilze…')) + '</div></div>';
   scr.style.display = 'flex';
+  gsRegisterOverlay(scr);   // v33.126: sonst wechselte „Zurück“ den Tab darunter, und das Fenster blieb offen
   try {
     var res = await gsResolveChRegions();
     var month = (res && res.month) ? res.month : (new Date().getMonth()+1);

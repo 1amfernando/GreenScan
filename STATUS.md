@@ -31,7 +31,12 @@
 - Die neuen Feldnamen laufen über die Satz-Übersetzung (gemessen: alle sind im Sammler); FR/IT/EN entstehen beim nächsten Bestellen
   der Übersetzungen im Admin.
 
-**Offen:** die Chip-Reihen der Karte laufen nicht weich aus (eigener dunkler Balken). „Mein Garten“ und Planer nicht angesehen.
+- Zweiter Durchgang (alle 63 Fenster ohne Parameter geöffnet, kein Absturz): „Saison-Pilze“ schloss nicht mit Zurück/Escape
+  (`robust_check`); der BlattFänger-Bildschirm war im Hellen dunkelgrün auf dunkelgrün; Monats-Schild und „Letzte …“-Zeilen im
+  Saisonkalender hatten 2,5–2,6:1.
+
+**Offen:** den BlattFänger-Bildschirm erreicht man in keinem Menü (nur über Linas „Dorthin wechseln“), und dann zeichnet ihn niemand —
+behalten oder entfernen entscheidet Fernando. Die Chip-Reihen der Karte laufen nicht weich aus (eigener dunkler Balken). „Mein Garten“ und Planer nicht angesehen.
 
 **Nicht geprüft:** die Prüfstände (kein Node auf diesem Mac, erst in der CI); die neuen `aria-label` in fr/it/en; Formulare, die erst mit
 echten Server-Daten entstehen; ein echtes Telefon mit Screenreader.

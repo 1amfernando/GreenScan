@@ -1934,6 +1934,28 @@ const FAELLE = [
     },
   },
   {
+    name: 'Saison-Pilze · „Zurück" schliesst das Vollbild, statt darunter den Tab zu wechseln (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(x => setTimeout(x, ms));
+        switchTab('home'); switchTab('season'); await W(300); gsOpenSaisonPilze(); await W(300);
+        const art = gsZurueck(); await W(100);
+        const w = { art, offen: !!document.getElementById('saison-pilze-screen'), tab: _gsCurrentTab }; switchTab('home'); return w;
+      });
+      return (r.art === 'overlay' && !r.offen && r.tab === 'season') ? { ok: true, info: 'geschlossen, Tab bleibt' } : { ok: false, warum: JSON.stringify(r) };
+    },
+  },
+  {
+    name: 'BlattFänger · die Überschriften sind lesbar (v33.126: dunkelgrün auf dunkelgrün)',
+    lauf: async () => {
+      const r = await __seite.evaluate(() => {
+        const s = document.getElementById('screen-farm');
+        return { grund: getComputedStyle(s).backgroundColor, text: getComputedStyle(s.querySelector('[data-i18n="farm_my_fields"]')).color };
+      });
+      return r.grund !== r.text ? { ok: true, info: r.text + ' auf ' + r.grund } : { ok: false, warum: 'Text und Grund gleich: ' + r.grund };
+    },
+  },
+  {
     // v33.59 (Austausch-Runde, bestand-b1). Die Reparatur von _seed.js (eine Sitzung,
     // die BLEIBT) kam bei drei Pruefstaenden mit EIGENEM Seed nie an: contrast_check,
     // touch_check und perf_check setzten einen Token ohne drei Teile, gsSecurityInit
