@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3351 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.120.20261222">
+<meta name="app-version" content="33.121.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -2640,7 +2640,7 @@ window._gsArtenFehlstart = function () {
     var s = document.createElement('script');
     // Cache umgehen: eine ANDERE Adresse, sonst liefert derselbe kaputte
     // Cache-Eintrag noch einmal dasselbe.
-    s.src = 'data/plants.v1.js?v=14&r=' + Date.now();
+    s.src = 'data/plants.v1.js?v=15&r=' + Date.now();
     s.onerror = window._gsArtenFehlstart;
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
@@ -2657,7 +2657,7 @@ window._gsArtenFehlstart = function () {
   }
 };
 </script>
-  <script src="data/plants.v1.js?v=14" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
+  <script src="data/plants.v1.js?v=15" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════
 // v31.89 — EIN WIDERSPRUCH AUF DERSELBEN KARTE
@@ -83544,6 +83544,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.121', date: '22.12.2026',
+      headline: 'Eibe: kein Text nennt mehr einen Teil ungiftig — und 43 falsche Verwechslungs-Hinweise der Reihe P008–P050 sind weg',
+      summary: 'Giftlinie (A-06, A-06b): Vier Eiben-Einträge (T017, T088, T118, BA040) sagten, der rote Samenmantel sei ungiftig oder essbar; jetzt steht dort bei allen „nicht probieren, alle Teile tödlich giftig“, die Stufe bleibt 5. In P008–P050 trug fast jeder Eintrag das Verwechslungs-Feld einer anderen Art (Herbstzeitlose „Anderer Giersch“, Maiglöckchen „Anderes Vergissmeinnicht“). Die falschen Texte sind entfernt, die App zeigt dann ihren allgemeinen Hinweis; Maiglöckchen und Herbstzeitlose nennen den Bärlauch, der Gelbe Enzian den Weissen Germer. Keine Giftstufe geändert, `_gsArtAnzeige` für alle 4552 Einträge gleich ausser den vier Eibe-Sätzen. Nicht von einer Fachperson geprüft.',
+      user_summary: 'Bei der Eibe steht jetzt überall: nicht probieren, alle Teile sind tödlich giftig, auch die roten Früchte. Und bei vielen Pflanzen (z. B. Herbstzeitlose, Maiglöckchen, Gelber Enzian) steht unter „Verwechslungsgefahr“ nicht mehr die falsche Art.',
+      user_items: [
+        {emoji:'☠️', bold:'Eibe:', text:' kein Eintrag nennt mehr den roten Samenmantel ungiftig. Alle Teile sind tödlich giftig, auch die roten Früchte — nicht probieren.'},
+        {emoji:'⚠️', bold:'Verwechslungsgefahr:', text:' bei den Pflanzen P008 bis P050 stand die Verwechslungsart eines anderen Eintrags. Die falschen Hinweise sind weg; bei Herbstzeitlose und Maiglöckchen steht der Bärlauch, beim Gelben Enzian der Weisse Germer.'},
+      ],
+    },
+  {
     v: 'v33.120', date: '22.12.2026',
       headline: 'Kalender und Gartenrezepte erkennen ein giftiges Latein auch im Sortenfeld — keine Ernte-Schätzung, keine Rezepte',
       summary: 'Giftlinie (Brett 865e4e4c): Die Übernahme eines KI-Plans legt das Latein der KI in variety ab. _gsPflanzeArt liest dort ein Binomen der Artenliste, aber nur als Einschränkung: zu gift oder widerspruch, nie eine Art, wo vorher keine war, und nie weg von gift (gezählt über die Liste: 4552 Einträge mit eigenem Latein, 41 Kulturen × 3353 Binomen — keine Antwort in die andere Richtung). Der Kalender (R3) schätzt keine Ernte für eine Pflanzung, deren Art die App als giftig kennt (_gsPflanzeGiftig), und ohne Artenliste keine — das sagt er dann mit Grund. „Mir fällt auf“ liest nur noch den Kalender. _gsPflanzeGiftig liest jedes Latein-Feld und auch beim Pilz den Namen. _gsNamensArten liest über einen Namens-Index statt je Pflanze über die ganze Liste (gleiche Antwort für 7066 Namen; Jahr im Kalender 15 ms wie vorher statt 55). Ein Datum am Satzende trägt einen Punkt (Befund ae52f7ce, 7 Vorlagen).',
@@ -83777,18 +83787,6 @@ window.GS_RELEASES = [
         {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, Giftangaben sind unverändert, deine Favoriten und Sammlungen bleiben.'},
       ]
   },
-  {
-    v: 'v33.101', date: '08.12.2026',
-      headline: '20 neue Zierpflanzen, Zwiebeln und Sukkulenten — Lace Aloe und Bananenkette warnen jetzt',
-      summary: 'Arten-Daten 6. 20 gekaufte Zierpflanzen sind neu in der Artenliste (jetzt 3\u2019351 Arten in 4\u2019552 Einträgen): Zierrhabarber, Wasserhyazinthe, Kamelie, Blaustern, Zierlauch, Gladiole, Freesie und weitere. Keine ist essbar. Bei jeder steht, ob und wie sie giftig ist; wo die Wirkung nicht belegt ist, steht das auch da. Zwei Pflanzen, die schon in der Liste standen, tragen jetzt eine Warnung: die Lace Aloe (leicht giftig für Haustiere) und die Bananenkette hat ihren heutigen und ihren früheren Namen im Text.',
-      user_summary: '20 neue Zierpflanzen; Lace Aloe warnt jetzt für Haustiere.',
-      user_items: [
-        {emoji:'🌷', bold:'20 neue Pflanzen:', text:' Zierrhabarber, Kamelie, Blaustern, Gladiole, Freesie, Zierlauch und mehr — du findest sie über ihren deutschen Namen und den lateinischen Namen.'},
-        {emoji:'⚠️', bold:'Lace Aloe:', text:' warnt jetzt, dass der Latex für Haustiere leicht giftig sein kann; für diese Art ist das nicht belegt, deshalb vorsorglich.'},
-        {emoji:'🌿', bold:'Bananenkette:', text:' der heutige Name Curio radicans steht jetzt im Text, gesucht und gescannt wird sie weiter als Senecio radicans.'},
-        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, deine Favoriten und Sammlungen sind unverändert.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -83999,7 +83997,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.120';
+var GS_VERSION = 'v33.121';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

@@ -676,6 +676,20 @@ const FAELLE = [
       if (verstoesse([{ id: 'X1', tox: 4, uses: 'GIFTIG roh – eingelegt nicht empfohlen' }]).length !== 0) f.push('Gegenprobe: eine Zubereitung mit Warnung wird faelschlich gemeldet');
       const t118 = DB.find(x => x.id === 'T118');
       if (!t118 || /essbar/i.test(t118.desc || '')) f.push('T118 (Gemeine Eibe) nennt „essbar“ in der Beschreibung');
+      // A-06 (22.12.2026): bei der Eibe darf kein Text sagen, ein Teil sei ungiftig oder essbar — auch nicht der rote Samenmantel.
+      const EIBE_FALSCH = /ungiftig|nicht giftig|nicht\s+gift|ausser[^.!]{0,40}(?:frucht|arillus|samenmantel)|\(ausser[^)]*(?:frucht|arillus)|essbar|nur der rote/i;
+      const eiben = DB.filter(x => /^taxus\b/i.test(x.lat || ''));
+      if (eiben.length < 4) f.push('Eiben: nur ' + eiben.length + ' Eintraege gefunden — der Fall misst nichts');
+      eiben.forEach(x => { ['desc', 'uses', 'warning', 'season'].forEach(k => { if (EIBE_FALSCH.test(String(x[k] || ''))) f.push(x.id + ' ' + x.name + '.' + k + ' nennt einen Teil der Eibe ungiftig/essbar: „' + x[k] + '“'); }); });
+      if (!EIBE_FALSCH.test('Das rote Arillus ist nicht giftig') || !EIBE_FALSCH.test('Alle Teile ausser Fruchtfleisch tödlich') || EIBE_FALSCH.test('Alle Teile tödlich giftig. Nicht probieren.')) f.push('Gegenprobe Eibe: die Regel erkennt den alten Text nicht oder meldet den neuen');
+      // A-06b (22.12.2026): P008–P050 trugen das lookalike einer ANDEREN Art (Herbstzeitlose „Anderer Giersch“, Maiglöckchen „Anderes Vergissmeinnicht“). Ein Text, der keine Art des Eintrags nennt, steht dort nicht; Bärlauch, Maiglöckchen und Herbstzeitlose nennen sich gegenseitig.
+      const stamm = (w) => String(w || '').toLowerCase().replace(/[^a-zäöüß]/g, '').slice(0, 5);
+      const pReihe = DB.filter(x => /^P0(0[89]|[1-4]\d|50)$/.test(x.id));
+      if (pReihe.length < 40) f.push('P-Reihe: nur ' + pReihe.length + ' Eintraege gefunden — der Fall misst nichts');
+      const SPERRE_BLEIBT = { P016: 'Huflattich (Pyrrolizidinalkaloide): der alte Text enthält „GIFTIG“ und hält die Sperre in _gsVerwechslungsArt', P037: 'Breitwegerich: der alte Text hält die Sperre in _gsVerwechslungsArt', P039: 'Frühlings-Enzian: der alte Text enthält „GIFTIG“ und hält die Sperre in _gsVerwechslungsArt' };   // falsche Art, aber bewusst stehengelassen, bis A-02 eine belegte Art nennt
+      pReihe.forEach(x => { const la = String(x.lookalike || ''); if (!la || SPERRE_BLEIBT[x.id]) return; const ctx = [x.name, x.lat, x.fam, x.desc, x.warning].join(' ').toLowerCase(); const woerter = la.split(/[^A-Za-zÄÖÜäöüß-]+/).filter(w => w.length > 4 && !/^ander/i.test(w)); const binom = (v) => String(v || '').toLowerCase().split(/\s+/).slice(0, 2).join(' '); const belegt = DB.some(y => y.id !== x.id && binom(y.lat) === binom(x.lat) && y.lookalike === x.lookalike); if (!belegt && !woerter.some(w => ctx.includes(stamm(w)))) f.push(x.id + ' ' + x.name + ' nennt als Verwechslung „' + la + '“ — weder im Eintrag noch bei einem anderen Eintrag derselben Art'); });
+      const bei = (id, wort) => { const x = DB.find(y => y.id === id); return x && new RegExp(wort, 'i').test(x.lookalike || ''); };
+      [['P001', 'Maigl'], ['P001', 'Herbstzeitlose'], ['P030', 'Bärlauch'], ['P031', 'Bärlauch']].forEach(([id, w]) => { if (!bei(id, w)) f.push(id + ': lookalike nennt „' + w + '“ nicht'); });
       if (f.length) return { ok: false, warum: f.join(' · ') };
       return { ok: true, info: DB.filter(x => x.tox >= 3).length + ' Eintraege ab Stufe 3 gelesen, 0 mit Zubereitung ohne Warnung · 1 Ausnahme mit Grund (W845) · Gegenprobe: die drei alten Texte loesen die Regel aus' };
     },
@@ -697,7 +711,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', '051c8165ebd35a62', 'data/plants.v1.js?v=14'],
+        ['data/plants.v1.js', '22acf856cfc894a3', 'data/plants.v1.js?v=15'],
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
         ['assets/three.min.js', '9274bbcec8d96168', '/assets/three.min.js'],
