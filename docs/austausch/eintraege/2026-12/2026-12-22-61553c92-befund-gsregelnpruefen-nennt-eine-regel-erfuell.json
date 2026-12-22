@@ -3,7 +3,7 @@
   "art": "befund",
   "datum": "2026-12-22",
   "zeit": "13:25:45",
-  "von": "sitzung/prep/376-fix2",
+  "von": "sitzung/ccr-5e705a36-jveaak",
   "stand": "v33.117",
   "titel": "gsRegelnPruefen nennt eine Regel „erfuellt“, wenn der letzte Wert keine Zahl oder die Grenze leer ist",
   "beleg": [
