@@ -214,7 +214,13 @@ self.addEventListener('install', (event) => {
         // den Install nicht blockieren (Robustheit > Vollständigkeit)
         return Promise.all(
           SHELL_URLS.map((url) =>
-            cache.add(url).catch((err) => {
+            // v33.125: Cloudflare leitet /index.html auf / und /offline.html auf /offline um. Eine
+            // umgeleitete Antwort darf keine Navigation beantworten (Netzwerkfehler) — im Vorrat
+            // liegt deshalb eine neu verpackte.
+            fetch(url).then(async (r) => {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              return cache.put(url, r.redirected ? new Response(await r.blob(), { status: 200, headers: r.headers }) : r);
+            }).catch((err) => {
               console.warn('[SW] Shell-Cache fehlgeschlagen für:', url, err.message);
             })
           )
@@ -317,6 +323,8 @@ function isHTMLNav(req) {
 const NAV_SEITEN = {
   '/install': '/install.html', '/install.html': '/install.html',
   '/offline': '/offline.html', '/offline.html': '/offline.html',
+  // v33.125: direkt geoeffnet kommt die Fehlerseite mit Status 200 — sonst laege sie danach unter `/` als App-Start
+  '/404': '/404.html', '/404.html': '/404.html',
   '/privacy': '/privacy.html', '/datenschutz': '/privacy.html', '/privacy.html': '/privacy.html',
 };
 const NAV_KEINE_SHELL = /^\/(assets|icons|data|docs|scripts|supabase|android|store|store-assets|\.well-known|\.github|\.claude)(\/|$)/;

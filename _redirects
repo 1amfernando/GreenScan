@@ -1,25 +1,17 @@
-# GreenScan v24.13 — Cloudflare Pages Redirects
-# Format identisch zu Netlify — Cloudflare Pages unterstützt _redirects vollständig.
-
-# Friendly-URLs
-/install    /install.html   200
-/offline    /offline.html   200
-/app        /index.html     301!
-
-# v29.41: Datenschutz-Seite (Store-Pflicht, ohne Login erreichbar)
-/privacy        /privacy.html   200
-/datenschutz    /privacy.html   200
-
-# v29.41: Digital Asset Links (Android TWA) — NIE vom SPA-Fallback überschreiben,
-# sonst liefert /.well-known/assetlinks.json HTML statt JSON → TWA-Verifikation scheitert.
-/.well-known/*  /.well-known/:splat   200
+# GreenScan — Weiterleitungen fuer Cloudflare Pages und Netlify (gleiches Format)
+#
+# v33.125: KEINE Regel „/x → /x.html 200" und kein „/* → /index.html 200" mehr.
+# Beide Hoster liefern /install, /offline und /privacy von selbst aus install.html usw.
+# Cloudflare leitet zusaetzlich /x.html auf /x um — zusammen mit der alten Regel ergab
+# das eine Endlosschleife: gemessen am 22.12.2026 fuer /privacy (verlangt der Play
+# Store), /install und /datenschutz. Der Rueckfall auf index.html beantwortete jede
+# falsche Adresse mit 200 und der App; jetzt antwortet 404.html mit Status 404.
+# Die App selbst liegt nur unter / (dazu ?screen=…), sie braucht keinen Rueckfall.
+/app            /          301
+/datenschutz    /privacy   301
 
 # v33.55: Teilen-Ziel (manifest.json share_target, POST /teilen). Mit aktivem
 # Service Worker kommt der POST nie hier an — sw.js nimmt ihn an. OHNE Worker
-# (erster Besuch, Worker abgemeldet, Website-Daten geloescht) landete er sonst im
-# SPA-Fallback, und der beantwortet einen POST nicht; so sagt die App, warum kein
-# Foto da ist. 303: der Browser holt per GET, kein zweiter POST.
+# (erster Besuch, Worker abgemeldet, Website-Daten geloescht) sagt so die App, warum
+# kein Foto da ist. 303: der Browser holt per GET, kein zweiter POST.
 /teilen     /?teilen=ohne-sw   303
-
-# SPA-Fallback: alle nicht-existierenden Pfade → App
-/*          /index.html     200

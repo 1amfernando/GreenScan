@@ -175,7 +175,8 @@ GreenScan/
 ├── supabase/migrations/ # SQL-Migrationen (alle idempotent; die 20261110_* sind NICHT angewandt — §3.6, FUER-FERNANDO §30) — Zahlen: STATUS.md §1
 ├── manifest.json        # PWA-Manifest (share_target fuer FOTOS seit v33.55 — vorher nur Text/Link per GET; kein file_handlers, das stand hier bis v33.54 falsch)
 ├── _headers             # Cloudflare Edge: CSP, HSTS, COOP, Permissions-Policy
-├── _redirects           # Friendly URLs + SPA-Fallback
+├── _redirects           # Weiterleitungen (/app, /datenschutz, /teilen). Seit v33.125 KEINE Regel „/x → /x.html" (Cloudflare leitet zurueck: Schleife) und kein SPA-Rueckfall
+├── 404.html             # Falsche Adresse → Status 404 (seit v33.125; ohne diese Datei liefert Cloudflare fuer alles die App)
 ├── install.html         # Marketing-Landingpage für PWA-Installation
 ├── offline.html         # SW-Fallback bei kompletter Offline-Situation
 ├── sitemap.xml, robots.txt

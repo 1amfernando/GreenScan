@@ -8,22 +8,17 @@
 // an — und alle relativen Adressen (data/plants.v1.js, assets/…) zeigten ins
 // Leere: die App startete OHNE Artenliste. Vor der ersten relativen Adresse
 // auf / zurueck; file:// (Pruefstaende) und die Huelle (/?source=app) bleiben.
+// v33.125: der Hoster antwortet dort jetzt mit 404; offline liefert der Worker weiter die App.
 (function(){ try { var l = location; if (/^https?:$/.test(l.protocol) && l.pathname !== '/' && l.pathname !== '/index.html') history.replaceState(history.state, '', '/' + l.search + l.hash); } catch(e){} })();
 </script>
-<!-- v25.27: hreflang fuer Schweizer Markt (DE/FR/IT) — wird von gsI18n.applyToDOM dynamisch ergaenzt durch <html lang=> -->
-<link rel="alternate" hreflang="de" href="https://green-scan.ch/">
-<link rel="alternate" hreflang="fr" href="https://green-scan.ch/?lang=fr">
-<link rel="alternate" hreflang="it" href="https://green-scan.ch/?lang=it">
-<link rel="alternate" hreflang="x-default" href="https://green-scan.ch/">
-<!-- v29.23: explizite Canonical-URL (vorher nur hreflang) — vereinheitlicht SEO-Signal auf green-scan.ch -->
+<!-- v33.125: eine Adresse, eine Seite. Die hreflang-Zeilen auf ?lang=fr/it widersprachen dieser canonical-Zeile
+     (die Sprache waehlt die App, der Server liefert immer dasselbe). ?lang= funktioniert weiter. -->
 <link rel="canonical" href="https://green-scan.ch/">
 <!-- v24.34: Echte Icon-Files (statt nur data-URI) für maximale PWA-Installability -->
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=2">
 <link rel="shortcut icon" href="icons/favicon-32.png?v=2">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=yes">
 <!-- iOS PWA Meta Tags (legacy + modern) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,7 +30,6 @@
 <!-- Theme Color: Dark/Light support -->
 <meta name="theme-color" content="#1a3d1a" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e2814" media="(prefers-color-scheme: dark)">
-<meta name="msapple-tile-color" content="#1a3d1a">
 <meta name="msapplication-TileColor" content="#1a3d1a">
 <meta name="msapplication-TileImage" content="icons/icon-192.png">
 <!-- Web Manifest -->
@@ -1346,7 +1340,9 @@ details > summary::marker { content: ''; }
 /* v30.85: Aufgaben-Notizzettel — klebt am rechten Rand von „Meine Pflanzen",
    klappt beim Tippen auf. Bewusst wie ein Merkzettel gestaltet (Papierfarbe,
    leichte Neigung, Klebestreifen oben) statt als weiterer runder Button. */
-#gs-task-note{position:fixed;right:1px;top:38%;z-index:var(--z-sticky,100);display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 9px 11px;border:none;border-right:none;border-radius:var(--r-md) 0 0 var(--r-md);background:linear-gradient(160deg,#fff8d6,#ffeeb0);color:#6d4c41;box-shadow:var(--elev-2);cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform var(--dur) ease,box-shadow var(--dur) ease;transform:rotate(-1.5deg);}
+/* v33.125: der Zettel steht jetzt wirklich fest (vorher hing er am transform der Liste, 38 % der LISTENhoehe — bei vielen
+   Pflanzen ausserhalb des Bildes). Unten rechts ueber der Leiste: dort liegen nur Karten, und die lassen rechts Platz. */
+#gs-task-note{position:fixed;right:1px;bottom:calc(var(--sb) + var(--tab-h) + 24px);z-index:var(--z-sticky,100);display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 9px 11px;border:none;border-right:none;border-radius:var(--r-md) 0 0 var(--r-md);background:linear-gradient(160deg,#fff8d6,#ffeeb0);color:#6d4c41;box-shadow:var(--elev-2);cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform var(--dur) ease,box-shadow var(--dur) ease;transform:rotate(-1.5deg);}
 #gs-task-note:active{transform:rotate(-1.5deg) scale(.94);}
 /* v32.49: Platz fuer den Zettel — nur solange er da ist (gsRenderTaskNote setzt die Klasse) */
 body.gs-zettel-da #screen-favs .plant-card-head{padding-right:56px;}
@@ -1356,7 +1352,7 @@ body.dark #gs-task-note{background:linear-gradient(160deg,#4a4224,#3a331b);color
 .gs-task-note-clip{width:22px;height:5px;border-radius:var(--r-xs);background:rgba(0,0,0,.14);margin-bottom:2px;}
 .gs-task-note-ico{font-size:var(--fs-xl);line-height:1;}
 .gs-task-note-cnt{font-size:var(--fs-sm);font-weight:900;line-height:1;}
-.gs-task-note-pop{position:fixed;right:8px;top:calc(38% - 6px);z-index:calc(var(--z-sticky,100) + 1);width:min(300px,84vw);max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--elev-4);padding:11px 12px;animation:gsNotePop .16s ease-out;}
+.gs-task-note-pop{position:fixed;right:8px;bottom:calc(var(--sb) + var(--tab-h) + 18px);z-index:calc(var(--z-sticky,100) + 1);width:min(300px,84vw);max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--elev-4);padding:11px 12px;animation:gsNotePop .16s ease-out;}
 @keyframes gsNotePop{from{opacity:0;transform:translateX(10px) scale(.97);}to{opacity:1;transform:none;}}
 .gs-task-note-pop h4{margin:0 0 8px;font-size:var(--fs-sm);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
 .gs-notif-openall{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:11px 14px;background:transparent;border:none;border-top:1px solid var(--border);color:var(--g-main);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;}
@@ -2227,8 +2223,11 @@ body.dark #screen-home .hero #home-hero-title{color:var(--text);}
    EINE Karte, getrennte Zeilen, rechts ein Kaestchen. Keine Prioritaets-
    Plaketten, keine zweite Hervorhebung darunter. „Hochwertig und sehr simpel"
    heisst hier: weglassen, bis nur noch das uebrig ist, was man antippt. */
-/* v33.59: flex-wrap — mit Beispieldaten (Zaehler „N Aufgaben · M in den nächsten Tagen“, nowrap) ragte der 📅-Knopf bei 320 px 19 px aus dem Bild (touch_check). */
-.gs-dp-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 10px;}
+/* v33.59: mit Beispieldaten (Zaehler „N Aufgaben · M in den nächsten Tagen“) ragte der 📅-Knopf bei 320 px 19 px aus dem Bild (touch_check).
+   v33.125: Raster statt Umbruch — bei 375 px stand der Knopf sonst allein in einer eigenen Zeile. Der Zaehler steht unter dem Titel. */
+.gs-dp-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:1px;margin:2px 0 10px;}
+.gs-dp-head .gs-dp-count{grid-column:1;grid-row:2;white-space:normal;}
+.gs-dp-head .gs-dp-kal{grid-column:2;grid-row:1 / span 2;}
 .gs-dp-head h3{font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;color:var(--text);margin:0;letter-spacing:-.015em;}
 .gs-dp-count{font-size:var(--fs-sm);font-weight:700;color:var(--muted);white-space:nowrap;}
 .gs-dp-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--elev-1);overflow:hidden;}
@@ -2364,8 +2363,6 @@ body.dark #screen-home .hero #home-hero-title{color:var(--text);}
 
 
 .screen::-webkit-scrollbar-thumb{background:var(--bg-success-mid);border-radius:var(--r-xs);}
-@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-.screen.active>*:first-child{animation:fadeUp .25s ease;}
 
 
 /* v30.20: professioneller Init-Screen — Edelweiss-Logo, weiche Bewegungen */
@@ -3929,7 +3926,10 @@ window._gsArtenFehlstart = function () {
 </div>
 
 
+  <!-- v33.125: hier fehlten vier schliessende div-Tags: Artendatenbank, XP-Leiste, Aktiv-Tage und Erinnerungen lagen in der
+       Quiz-Kachel, und alles stand halb ausserhalb des Bildes. -->
   <div style="padding:16px 16px 0;display:flex;align-items:center;justify-content:space-between;"><div style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;color:var(--g-dark);">Mehr</div>
+<button onclick="toggleAdminMode()" id="admin-badge" style="display:none;padding:5px 12px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:var(--dur);"></button></div>
 <div style="padding:12px 16px 8px;">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
     <div style="background:var(--card);border-radius:var(--r-lg);padding:14px;box-shadow:var(--shadow-sm);">
@@ -3947,6 +3947,13 @@ window._gsArtenFehlstart = function () {
     <div style="background:var(--card);border-radius:var(--r-lg);padding:14px;box-shadow:var(--shadow-sm);">
       <div id="more-quiz-correct" style="font-size:var(--fs-3xl);font-weight:900;color:var(--g-dark);line-height:1;">0/0</div>
       <div data-i18n="more_stat_quiz" data-i18n-fallback="Quiz" style="font-size:var(--fs-sm);color:var(--muted);font-weight:700;margin-top:3px;">Quiz</div>
+    </div>
+  </div>
+  <div style="background:var(--fill-brand);border-radius:var(--r-lg);padding:12px 15px;color:#fff;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+    <div id="more-level-name-alt" style="font-size:var(--fs-md);font-weight:800;">🌱 Naturentdecker</div>
+    <div style="font-size:var(--fs-sm);opacity:.75;" id="more-quiz-streak">0 Tage 🎯 Quiz</div>
+  </div>
+</div>
 <!-- v31.54: Zuhause fuer die Kategorien-Aufschluesselung. switchTab fuellt seit
      Langem #more-db-cats mit „🌿 Wildpflanzen · 🍄 Pilze · 🌱 Kraeuter …" samt
      Zahlen und Gesamtsumme — das Element gab es nie, also kehrte der Block
@@ -3989,12 +3996,6 @@ window._gsArtenFehlstart = function () {
 </div>
 
 
-    </div>
-  </div>
-  <div style="background:var(--fill-brand);border-radius:var(--r-lg);padding:12px 15px;color:#fff;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-    <div id="more-level-name-alt" style="font-size:var(--fs-md);font-weight:800;">🌱 Naturentdecker</div>
-    <div style="font-size:var(--fs-sm);opacity:.75;" id="more-quiz-streak">0 Tage 🎯 Quiz</div>
-  </div>
 <div style="padding:0 16px 12px;">
   <div data-i18n="more_nav_header" data-i18n-fallback="🧭 Navigation" style="font-size:var(--fs-sm);font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:8px 0 6px;">🧭 Navigation</div>
   <div style="background:var(--card);border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--border);">
@@ -4006,8 +4007,6 @@ window._gsArtenFehlstart = function () {
   </div>
 </div>
 
-</div>
-<button onclick="toggleAdminMode()" id="admin-badge" style="display:none;padding:5px 12px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:var(--dur);"></button></div>
   <!-- FEEDBACK -->
   <div class="fb-screen" id="feedback-section">
     <div class="sec" data-i18n="sec_feedback_ideen" data-i18n-fallback="💬 Feedback &amp; Ideen" style="padding-top:8px;">💬 Feedback &amp; Ideen</div>
@@ -6489,8 +6488,10 @@ button:not([disabled]):active{
   from { opacity: 0; transform: translateY(12px) scale(.995); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
-.screen.active > *, .sr2-hero, .sr2-body > *{
-  animation: rrFadeSlideUp .42s var(--rr-ease-out) both;
+/* v33.125: `.screen.active > *` ist hier weg (ein Uebergang je Wechsel, siehe screenFadeIn), und `backwards` statt
+   `both`: `both` liess am Ende einen transform stehen — position:fixed darin hing am Inhalt statt am Fenster. */
+.sr2-hero, .sr2-body > *{
+  animation: rrFadeSlideUp .42s var(--rr-ease-out) backwards;
 }
 .sr2-body > *:nth-child(1){ animation-delay: .04s; }
 .sr2-body > *:nth-child(2){ animation-delay: .08s; }
@@ -6586,7 +6587,7 @@ html, body{ scroll-behavior: smooth; }
 
 /* Reduced-Motion: luxury but calm */
 @media (prefers-reduced-motion: reduce){
-  .screen.active > *, .sr2-hero, .sr2-body > *,
+  .screen.active, .sr2-hero, .sr2-body > *,
   .sr2-conf-ring svg{
     animation: none !important;
   }
@@ -7663,7 +7664,7 @@ html, body{ scroll-behavior: smooth; }
         <div class="menu-item-icon" style="background:var(--bg-success-soft);">🌱</div>
         <span class="menu-item-label" data-i18n="menu_meine_pflanzen" data-i18n-fallback="Meine Pflanzen">Meine Pflanzen</span>
       </button>
-      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){if(typeof gsOpenNaturjahr==='function')gsOpenNaturjahr();},200)" id="mi-naturjahr">
+      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){if(typeof gsOpenNaturjahr==='function')gsOpenNaturjahr();},30)" id="mi-naturjahr">
         <div class="menu-item-icon" style="background:#e1f5fe;">🗓️</div>
         <span class="menu-item-label" data-i18n="menu_naturjahr" data-i18n-fallback="Mein Naturjahr">Mein Naturjahr</span>
       </button>
@@ -7676,7 +7677,7 @@ html, body{ scroll-behavior: smooth; }
         <div class="menu-item-icon" style="background:var(--bg-success-soft);">📅</div>
         <span class="menu-item-label" data-i18n="menu_saisonkalender" data-i18n-fallback="Saisonkalender">Saisonkalender</span>
       </button>
-      <button class="menu-item" onclick="closeMainMenu();setTimeout(openLightMeter,200)" id="mi-light">
+      <button class="menu-item" onclick="closeMainMenu();setTimeout(openLightMeter,30)" id="mi-light">
         <div class="menu-item-icon" style="background:#fffde7;">💡</div>
         <span class="menu-item-label" data-i18n="menu_licht" data-i18n-fallback="Licht">Licht</span>
       </button>
@@ -7721,27 +7722,27 @@ html, body{ scroll-behavior: smooth; }
     <!-- v23.57: Next-Level-Tools — neue Experten-Werkzeuge -->
     <div class="menu-section" data-i18n="msec_next_level_tools" data-i18n-fallback="✨ Next-Level-Tools">✨ Next-Level-Tools</div>
     <div class="menu-grid">
-      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){gsOpenPlantDoctor();},200)" id="mi-doctor">
+      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){gsOpenPlantDoctor();},30)" id="mi-doctor">
         <div class="menu-item-icon" style="background:var(--bg-danger-soft);">🩺</div>
         <span class="menu-item-label" data-i18n="menu_pflanzendoktor" data-i18n-fallback="Pflanzendoktor">Pflanzendoktor</span>
       </button>
-      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){gsOpenHarvestTracker();},200)" id="mi-harvest">
+      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){gsOpenHarvestTracker();},30)" id="mi-harvest">
         <div class="menu-item-icon" style="background:var(--bg-yellow-soft);">🧺</div>
         <span class="menu-item-label" data-i18n="menu_ernte_tracker" data-i18n-fallback="Ernte-Tracker">Ernte-Tracker</span>
       </button>
-      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){gsOpenSeedInventory();},200)" id="mi-seeds">
+      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){gsOpenSeedInventory();},30)" id="mi-seeds">
         <div class="menu-item-icon" style="background:var(--bg-warn-soft);">🌰</div>
         <span class="menu-item-label" data-i18n="menu_saatgut_inventar" data-i18n-fallback="Saatgut-Inventar">Saatgut-Inventar</span>
       </button>
-      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){gsOpenBiodiversity();},200)" id="mi-bio">
+      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){gsOpenBiodiversity();},30)" id="mi-bio">
         <div class="menu-item-icon" style="background:var(--bg-success-soft);">🐝</div>
         <span class="menu-item-label" data-i18n="menu_biodiversitaet" data-i18n-fallback="Biodiversität">Biodiversität</span>
       </button>
-      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){gsKalRueckblick();},200)" id="mi-timeline">
+      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){gsKalRueckblick();},30)" id="mi-timeline">
         <div class="menu-item-icon" style="background:var(--bg-violet-soft);">📆</div>
         <span class="menu-item-label" data-i18n="menu_garten_rueckblick" data-i18n-fallback="Rückblick">Rückblick</span>
       </button>
-      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){gsOpenWeatherWarn();},200)" id="mi-weatherwarn">
+      <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){gsOpenWeatherWarn();},30)" id="mi-weatherwarn">
         <div class="menu-item-icon" style="background:#e1f5fe;">⚠️</div>
         <span class="menu-item-label" data-i18n="menu_wetter_warnung" data-i18n-fallback="Wetter-Warnung">Wetter-Warnung</span>
       </button>
@@ -7765,7 +7766,7 @@ html, body{ scroll-behavior: smooth; }
         <div class="menu-item-icon" style="background:var(--bg-pink-soft);">💬</div>
         <span class="menu-item-label" data-i18n="menu_feedback_amp_hilfe" data-i18n-fallback="Feedback &amp; Hilfe">Feedback &amp; Hilfe</span>
       </button>
-      <button class="menu-item" onclick="closeMainMenu();setTimeout(openAbout,200)" id="mi-about">
+      <button class="menu-item" onclick="closeMainMenu();setTimeout(openAbout,30)" id="mi-about">
         <div class="menu-item-icon" style="background:var(--bg-success-soft);">ℹ️</div>
         <span class="menu-item-label" data-i18n="menu_ueber_greenscan" data-i18n-fallback="Über GreenScan">Über GreenScan</span>
       </button>
@@ -7773,7 +7774,7 @@ html, body{ scroll-behavior: smooth; }
         <div class="menu-item-icon" style="background:var(--bg-indigo-soft);">🔑</div>
         <span class="menu-item-label" data-i18n="menu_api_key" data-i18n-fallback="API-Key">API-Key</span>
       </button>
-      <button class="menu-item admin-only-row" id="mi-book-ingest" style="display:none;" onclick="closeMainMenu();setTimeout(openBookIngest,200)">
+      <button class="menu-item admin-only-row" id="mi-book-ingest" style="display:none;" onclick="closeMainMenu();setTimeout(openBookIngest,30)">
         <div class="menu-item-icon" style="background:var(--bg-warn-soft);">📚</div>
         <span class="menu-item-label" data-i18n="menu_buch_einlesen_experten" data-i18n-fallback="Buch einlesen (Experten)">Buch einlesen (Experten)</span>
       </button>
@@ -10628,8 +10629,9 @@ function gsQuickDone(plantId, taskKey) {
   // v31.16: der Tagesplan auf der Startseite haengt an denselben Daten —
   // erledigt heisst erledigt, auf jedem Bildschirm gleichzeitig.
   try { if (typeof gsRenderDayPlan === 'function') gsRenderDayPlan(); } catch(_){}
-  // Neu rendern nach kurzer Pause
-  setTimeout(function(){ renderMyPlants(); }, 800);
+  // Neu rendern nach kurzer Pause. v33.125: 280 statt 800 ms — die Karte ist nach .25 s draussen; bis dahin standen
+  // „Heute fällig" und die Liste noch auf dem alten Stand, waehrend die Marke am Reiter schon weiterzaehlte.
+  setTimeout(function(){ renderMyPlants(); }, 280);
   return true;
 }
 
@@ -21977,6 +21979,8 @@ function gsUpdateMoreStats() {
     var lvl = gsGetLevel(xp);
     var lvlEl = document.getElementById('more-level-name');
     if (lvlEl) lvlEl.textContent = (lvl.icon||'🌱') + ' ' + (lvl.name||'Naturbeobachter');
+    var lvlAlt = document.getElementById('more-level-name-alt');   // v33.125: stand immer auf „Naturentdecker“, egal welches Level
+    if (lvlAlt) lvlAlt.textContent = (lvl.icon||'🌱') + ' ' + (lvl.name||'Naturbeobachter');
   }
 }
 
@@ -23530,12 +23534,15 @@ function closeDqRanking() {
 }
 
 function gsGoBack() {
-  if (typeof _gsNavStack !== 'undefined' && _gsNavStack.length > 1) {
-    _gsNavStack.pop();
-    switchTab(_gsNavStack[_gsNavStack.length - 1]);
-  } else {
-    switchTab('home');
-  }
+  window._gsWegZurueck = true;   // v33.125: nur fuer die Richtung des Uebergangs
+  try {
+    if (typeof _gsNavStack !== 'undefined' && _gsNavStack.length > 1) {
+      _gsNavStack.pop();
+      switchTab(_gsNavStack[_gsNavStack.length - 1]);
+    } else {
+      switchTab('home');
+    }
+  } finally { window._gsWegZurueck = false; }
 }
 
 // ══ BACK-TO-TOP ══════════════════════════════════════════════
@@ -29024,7 +29031,9 @@ function switchTab(t, btn) {
   }
   if (typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab !== t) {
     if (!_gsNavStack) _gsNavStack = ['home'];
-    _gsNavStack.push(t);
+    // v33.125: gsGoBack hat den Stapel schon gekuerzt und kommt mit dem obersten Eintrag. Er wurde hier ein zweites
+    // Mal abgelegt: Karte → Garten → Zurueck → Karte → Zurueck → Karte, jeder zweite Druck verpuffte.
+    if (_gsNavStack[_gsNavStack.length - 1] !== t) _gsNavStack.push(t);
     if (_gsNavStack.length > 20) _gsNavStack.shift();
     _gsCurrentTab = t;
   }
@@ -29045,6 +29054,8 @@ function switchTab(t, btn) {
     var _ohneKamera = !!window._gsScanOhneKamera;
     window._gsScanOhneKamera = false;
     setTimeout(() => {
+      // v33.125: wer in den 200 ms weitergetippt hat, bekam die Kamera auf dem naechsten Bildschirm
+      if (_gsCurrentTab !== 'scanner') return;
       if (!_ohneKamera && typeof initScanner === 'function') initScanner();
       // v23.65: API-Key-Chip sichtbar machen wenn kein Key gesetzt
       try {
@@ -29086,6 +29097,8 @@ function switchTab(t, btn) {
   });
   const screen = document.getElementById('screen-' + t);
   if (screen) {
+    // v33.125: Richtung des Uebergangs (CSS: .screen[data-gs-weg])
+    screen.setAttribute('data-gs-weg', window._gsWegZurueck ? 'zurueck' : (document.getElementById('tab-' + t) ? 'reiter' : 'vor'));
     screen.classList.add('active');
     screen.style.display = (t === 'scanner') ? 'flex' : 'block';
   }
@@ -29156,14 +29169,15 @@ function switchTab(t, btn) {
   if (t === 'more') { if (typeof gsMoreFeedbackFirst === 'function') gsMoreFeedbackFirst(); }
   if (t === 'recipes') {
     // v24.32: Cloud-Pull vor Render — neue Buch-Inhalte sichtbar machen
-    if (typeof gsLoadCloudRecipes === 'function') gsLoadCloudRecipes().finally(function(){ renderRecipes(); });
-    else renderRecipes();
+    // v33.125: erst zeichnen, dann holen. Vorher wartete die Liste bei JEDEM Besuch auf die Antwort des Servers.
+    renderRecipes();
+    if (typeof gsLoadCloudRecipes === 'function') { var _nR = recipesData.length; gsLoadCloudRecipes().finally(function(){ if (recipesData.length !== _nR) renderRecipes(); }); }
     if (typeof gsInitPullToRefresh === 'function') gsInitPullToRefresh('screen-recipes', function(){ showProfileToast('🔄 Rezepte aktualisiert','info'); if (typeof gsLoadCloudRecipes === 'function') gsLoadCloudRecipes().finally(function(){ renderRecipes(); }); else setTimeout(renderRecipes,300); });
   }
   if (t === 'remedies') {
     // v24.32: Cloud-Pull
-    if (typeof gsLoadCloudRemedies === 'function') gsLoadCloudRemedies().finally(function(){ renderRemedies(); });
-    else renderRemedies();
+    renderRemedies();   // v33.125: wie bei den Rezepten
+    if (typeof gsLoadCloudRemedies === 'function') { var _nH = remediesData.length; gsLoadCloudRemedies().finally(function(){ if (remediesData.length !== _nH) renderRemedies(); }); }
   }
   if (t === 'settings') { initSettingsScreen(); }
   if (t === 'wissen') {
@@ -29181,7 +29195,7 @@ function switchTab(t, btn) {
       } else {
         initMap();
       }
-    }, 250);
+    }, 30);   // v33.125: 250 ms leere Karte; die Flaeche steht mit display schon
   }
     if (t === 'more') {
     // v23.66: XP-Bar über zentrale Render-Funktion (identische Daten wie Home)
@@ -29281,24 +29295,25 @@ function closeMainMenu() {
 // ── Menü-Navigation ──────────────────────────────────────────
 function menuNav(t) {
   closeMainMenu();
+  // v33.125: 30 statt 180 ms — das Menue gleitet noch weg, waehrend darunter schon gewechselt wird
   // Spezial-Targets die keine Screens sind
   if (t === 'light') {
     setTimeout(function(){
       if (typeof openLightMeter === 'function') openLightMeter();
-    }, 180);
+    }, 30);
     return;
   }
   if (t === 'abo' || t === 'premium') {
     setTimeout(function(){
       if (typeof gsShowAboScreen === 'function') gsShowAboScreen();
-    }, 180);
+    }, 30);
     return;
   }
   setTimeout(() => {
     switchTab(t, null);
     const tabEl = document.getElementById('tab-' + t);
     if (tabEl) tabEl.scrollIntoView({ behavior: gsScrollBehavior(), inline: 'center' });
-  }, 180);
+  }, 30);
 }
 
 // ── Menü Profil-Bar aktualisieren ─────────────────────────────
@@ -29483,9 +29498,9 @@ function _gsNotifZiel(kind) {
     // Der typeof-Schutz bleibt: eine Zielfunktion, die es nicht (mehr) gibt,
     // darf keinen Fehler werfen — sie soll auffallen, nicht abstuerzen.
     return "closeMainMenu();setTimeout(function(){if(typeof " + z.fn + "==='function')" + z.fn + "();" +
-           "else if(typeof gsToast==='function')gsToast('Ziel nicht verfügbar','warn',3000);},250);";
+           "else if(typeof gsToast==='function')gsToast('Ziel nicht verfügbar','warn',3000);},30);";
   }
-  return "closeMainMenu();setTimeout(function(){if(typeof switchTab==='function')switchTab('" + z.tab + "');},250);";
+  return "closeMainMenu();setTimeout(function(){if(typeof switchTab==='function')switchTab('" + z.tab + "');},30);";
 }
 window._gsNotifZiel = _gsNotifZiel;
 window.GS_NOTIF_ZIELE = GS_NOTIF_ZIELE;
@@ -29505,7 +29520,7 @@ function gsCollectNotifs(){
           title: (e.name || 'Art erkannt'),
           subtitle: 'Scan · ' + (_gsScanKonfidenz(e) != null ? _gsScanKonfidenz(e) : 0) + '% Sicherheit',
           icon: _gsEmoji(e.emoji, '🌿'),
-          action: "closeMainMenu();setTimeout(function(){openScanHistory();},250);"
+          action: "closeMainMenu();setTimeout(function(){openScanHistory();},30);"
         });
       }
     });
@@ -29523,7 +29538,7 @@ function gsCollectNotifs(){
           title:'Neues Community-Feedback',
           subtitle: String(f.body||f.title||'').slice(0,70),
           icon: _gsNachschlag(iconMap, f.type, null) || '💬',
-          action: "closeMainMenu();setTimeout(function(){document.getElementById('feedback-section') && document.getElementById('feedback-section').scrollIntoView({behavior:gsScrollBehavior()});},300);"
+          action: "closeMainMenu();setTimeout(function(){if(typeof switchTab==='function')switchTab('more');setTimeout(function(){var f=document.getElementById('feedback-section');if(f)f.scrollIntoView({behavior:gsScrollBehavior()});},60);},30);"
         });
       }
     });
@@ -29538,7 +29553,7 @@ function gsCollectNotifs(){
         title:'Level ' + lvl.lvl + ' erreicht!',
         subtitle: (lvl.icon||'🏆') + ' ' + (lvl.name||''),
         icon:'🏆',
-        action:"closeMainMenu();setTimeout(function(){if(typeof menuNav==='function')menuNav('more');},250);"
+        action:"closeMainMenu();setTimeout(function(){if(typeof menuNav==='function')menuNav('more');},30);"
       });
     }
   } catch(_){}
@@ -29557,7 +29572,7 @@ function gsCollectNotifs(){
         title:'API-Key Problem',
         subtitle: apiErr.msg || 'Bitte Key prüfen',
         icon:'🔑',
-        action:"closeMainMenu();setTimeout(function(){if(typeof openApiKey==='function')openApiKey();},250);"
+        action:"closeMainMenu();setTimeout(function(){if(typeof openApiKey==='function')openApiKey();},30);"
       });
     }
   } catch(_){}
@@ -29606,13 +29621,13 @@ function gsCollectNotifs(){
         } else if (link.startsWith('#')) {
           // Tab-Anker: #favs / #garden / #scanner / #search
           var tab = link.slice(1);
-          action = "closeMainMenu();setTimeout(function(){if(typeof switchTab==='function')switchTab('" + tab.replace(/[^a-z_-]/gi,'') + "');},250);";
+          action = "closeMainMenu();setTimeout(function(){if(typeof switchTab==='function')switchTab('" + tab.replace(/[^a-z_-]/gi,'') + "');},30);";
         } else if (link.startsWith('http')) {
           // v33.59: `action` ist reines JS (_gsSafeLink hat ' \ und Leerraum schon
           // entfernt); das HTML-Escaping macht die EINE Senke in gsNcRender. Bis
           // dahin ersetzte sie nur " — ein `&#39;` im Link wurde vom HTML-Parser
           // zu ' und beendete diesen String.
-          action = "closeMainMenu();setTimeout(function(){window.open('" + link.replace(/'/g,'') + "','_blank');},250);";
+          action = "closeMainMenu();setTimeout(function(){window.open('" + link.replace(/'/g,'') + "','_blank');},30);";
         } else if (link.indexOf('screen=') >= 0) {
           // v30.65: /?screen=…-Links (z.B. reminder → Garten) IN-APP navigieren statt harter PWA-Reload (location.href).
           var _sm = {garten:'garden',garden:'garden',scanner:'scanner',quiz:'home',wissen:'wissen',knowledge:'wissen',home:'home',map:'map',search:'search',favs:'favs',recipes:'recipes',remedies:'remedies',social:'social',market:'market',season:'season'};
@@ -29626,9 +29641,9 @@ function gsCollectNotifs(){
           _ank = _ank.replace(/[^A-Za-z0-9_#-]/g, '');
           action = "closeMainMenu();setTimeout(function(){if(typeof switchTab==='function')switchTab('" + _tab + "');"
                  + (_ank ? "if(typeof gsAnkerAnspringen==='function')gsAnkerAnspringen('" + _ank + "');" : '')
-                 + "},250);";
+                 + "},30);";
         } else if (link) {
-          action = "closeMainMenu();setTimeout(function(){location.href='" + link.replace(/'/g,'') + "';},250);";   // v33.59: s.o. (HTML-Escaping an der Senke)
+          action = "closeMainMenu();setTimeout(function(){location.href='" + link.replace(/'/g,'') + "';},30);";   // v33.59: s.o. (HTML-Escaping an der Senke)
         } else {
           // v31.81: Hier stand `closeMainMenu();` — ein Tipp, der nichts tat
           // ausser das Fenster zu schliessen. Fernando: „beim Anwählen einer
@@ -33202,6 +33217,14 @@ function gsToggleTaskNote(forceClose){
   }
 }
 window.gsToggleTaskNote = gsToggleTaskNote;
+// v33.125: Tipp daneben schliesst das Aufgaben-Fenster. Bisher ging es nur ueber den Zettel zu, und den verdeckt es.
+// capture: ein Haken im Fenster zeichnet es neu, danach haengt e.target nicht mehr im Dokument.
+document.addEventListener('click', function(e){
+  var pop = document.getElementById('gs-task-note-pop');
+  if (!pop || pop.style.display === 'none' || !pop.innerHTML) return;
+  if (e.target && e.target.closest && e.target.closest('#gs-task-note-pop, #gs-task-note')) return;
+  gsToggleTaskNote(true);
+}, true);
 
 function gsRenderBellBadge(){
   var el = document.getElementById('gs-bell-badge');
@@ -35247,6 +35270,7 @@ async function tryStartCamera(){
       }
     }
   } catch(_){}
+  var _vomScanner = (typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab === 'scanner');   // v33.125
   try{
     // v23.78: Permission-Cache nutzen + Shared-Stream wiederverwenden
     if (typeof gsRequestCamera === 'function') {
@@ -35264,6 +35288,13 @@ async function tryStartCamera(){
     }
     // Permission merken — kein erneutes Prompt bei nächstem Öffnen
     try { cameraPermGranted = true; localStorage.setItem('gs_cam_perm','granted'); } catch(e){}   // v31.46: schrieb '1'
+    // v33.125: der Strom kommt erst nach der Antwort des Browsers. Wer den Scanner inzwischen verlassen hat, soll
+    // keine laufende Kamera mitnehmen (switchTab hat beim Verlassen noch keinen Strom gesehen).
+    if (_vomScanner && _gsCurrentTab !== 'scanner') {
+      try { stream.getTracks().forEach(function(tr){ tr.stop(); }); } catch(_){}
+      stream = null; _gsSrLoadingHide();
+      return;
+    }
     var v = document.getElementById('video');
     if (v) {
       v.srcObject = stream;
@@ -58812,7 +58843,10 @@ function renderBodenTypen() {
 function initWissen() {
   // v23.55: Hero mit Tipp des Tages + Suche einmal rendern
   try { gsRenderWissenHero(); } catch(e){}
+  // v33.125: showWissen springt nach oben — richtig beim Kapitelwechsel, falsch beim Zurueckkommen
+  var _s = document.getElementById('screen-wissen'), _y = _s ? _s.scrollTop : 0;
   showWissen(currentWissenSection);
+  if (_s && _y) _s.scrollTop = _y;
 }
 
 // v23.55: 40+ Tipps — rotieren täglich per Datum-Seed
@@ -105171,8 +105205,19 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
   background:var(--fill-brand);
   border-radius: 50%;
 }
-.screen.active { animation: screenFadeIn .16s ease both; }
-@keyframes screenFadeIn { from { opacity: .75; } to { opacity: 1; } }
+/* v33.125: EIN Uebergang je Bildschirmwechsel, auf dem Behaelter. Vorher liefen drei uebereinander (fadeUp am
+   ersten Kind, rrFadeSlideUp an jedem Kind, screenFadeIn hier) — gemessen bis zu 17 zugleich, jeder ab Deckkraft 0:
+   jeder Tipp zeigte erst eine leere Flaeche. Ohne `both`: am Ende bleibt kein transform stehen.
+   data-gs-weg setzt switchTab: Reiter blenden, Unterseiten kommen von rechts, Zurueck von links. */
+.screen { --gs-dx: 0px; --gs-dy: 8px; }
+.screen[data-gs-weg="vor"] { --gs-dx: 18px; --gs-dy: 0px; }
+.screen[data-gs-weg="zurueck"] { --gs-dx: -18px; --gs-dy: 0px; }
+.screen.active { animation: screenFadeIn .2s cubic-bezier(.2,.8,.3,1); }
+@keyframes screenFadeIn { from { opacity: .3; transform: translate3d(var(--gs-dx),var(--gs-dy),0); } }
+/* Karte und Kamera nicht schieben; Pflanzen, Rezepte und Heilmittel haben ein position:fixed-Element, das im
+   verschobenen Behaelter springen wuerde — dort nur blenden. */
+#screen-map.active, #screen-scanner.active, #screen-favs.active, #screen-recipes.active, #screen-remedies.active { animation-name: gsNurBlende; }
+@keyframes gsNurBlende { from { opacity: .3; } }
 .screen::-webkit-scrollbar { display: none; }
 
 

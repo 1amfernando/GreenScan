@@ -12,6 +12,36 @@
 
 > Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
 
+### 2026-12-22 v33.125 — Navigation ohne Sprünge und Sackgassen, Adressen ohne Schleife, echte 404-Seite
+
+**Auftrag:** Fernando, 22.12.2026: „Das Navigieren auf jeder Seite soll sehr smooth sein und darf keine Bugs haben.“ Dazu A1, A2, A11 und Teile von
+A17 aus der Fehlerliste. Die Nummer ist geplant; Bump und Release-Zeile kommen beim Einreihen.
+
+**Navigation (`index.html`):**
+- Ein Bildschirmwechsel hat EINE Bewegung (.2 s: vor von rechts, zurück von links, Reiter von unten). Vorher liefen 3–18 zugleich, und `both`
+  liess auf bis zu 17 Elementen einen `transform` stehen. Bildschirme mit `position:fixed`-Teilen blenden nur.
+- Zurück: `switchTab` legte jeden Zurück-Schritt wieder auf den Stapel (Karte → Garten → Zurück → Karte → Zurück → Karte). Jetzt wirkt jeder Druck.
+- Kamera: wer den Scanner in den ersten 200 ms verliess, bekam sie auf der Startseite. Jetzt bleibt sie aus, auch wenn der Browser noch fragt.
+- „Mehr“ war 101 px zu breit (vier fehlende `</div>`); die Stufe stand fest auf „Naturentdecker“.
+- „Wissen“ behält den Scrollstand; Rezepte und Heilmittel zeichnen sofort statt nach dem Cloud-Abruf.
+- Menü und Mitteilungen öffnen nach 30 statt 180–250 ms. Die Mitteilung „Community-Feedback“ führte von anderen Bildschirmen aus nirgends hin.
+- Abhaken: „Heute fällig“ und Liste ziehen nach rund 0,5 statt 1 s nach. Der Aufgaben-Zettel sitzt unten rechts und schliesst bei einem Tipp daneben.
+- „Heute zu tun“: der Kalender-Knopf stand bei 375 px allein in einer eigenen Zeile.
+
+**Adressen (`_redirects`, `404.html`, `sitemap.xml`, `sw.js`):**
+- `/privacy` (verlangt der Play Store), `/install` und `/datenschutz` liefen live im Kreis: Cloudflare leitet `/x.html` auf `/x`, die Regel zurück.
+  Die Regeln sind weg; beide Hoster liefern saubere Adressen von selbst (Netlify gemessen an `/assets/icons/preview`, das keine Regel hat).
+- Kein Rückfall `/* → index.html` mehr: falsche Adressen bekommen `404.html` mit Status 404.
+- Sitemap: `/`, `/install`, `/privacy`. hreflang auf `?lang=` (widersprach canonical), Cache-Metas und die falsche Kachel-Zeile sind entfernt.
+- Worker: `/index.html` und `/offline.html` lagen als UMGELEITETE Antwort im Vorrat; offline scheiterte damit z. B. `/install`. Jetzt neu verpackt.
+
+**Gemessen** (Testdaten, 375×812 und 412×915, ein Server, der sich wie Cloudflare Pages verhält): neuer Fall „Navigation“ in `robust_check`
+alter Stand 34 Befunde, neuer Stand 0; „Adressen“ alt 16, neu 0. Offline `/install`: alter Worker Fehler, neuer Worker App.
+
+**Offen:** `www.green-scan.ch` hat keinen DNS-Eintrag (A3, nur Fernando).
+**Nicht geprüft:** die übrigen Prüfstände (auf diesem Rechner fehlt Node, die CI fährt sie) · ein echtes Telefon · Dunkelmodus · die Adressen live
+(erst nach dem Ausliefern: `curl -I` auf `/privacy`, `/install`, `/datenschutz`, `/impressum`).
+
 ### 2026-12-21 v33.117 — L2: Muster — welche Pflege oft später kam als geplant, gerechnet aus dem Pflegeverlauf
 
 **Auftrag:** L2 aus Fernandos Lina-Liste („Muster erkennen – ‚Du vergisst immer zu düngen‘“). Den Plan in fünf Zeilen hat der Koordinator

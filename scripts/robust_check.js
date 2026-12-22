@@ -1290,6 +1290,94 @@ const FAELLE = [
     },
   },
   {
+    name: 'Adressen · keine Weiterleitung fuehrt im Kreis, eine falsche Adresse ist 404, die Sitemap nennt nur eigene Seiten',
+    lauf: async () => {
+      // v33.125. Live gemessen am 22.12.2026: /privacy, /install und /datenschutz liefen im Kreis.
+      // Cloudflare leitet /x.html auf /x um; eine Regel „/x → /x.html" schickt es zurueck.
+      const wurzel = path.resolve(__dirname, '..');
+      const lies = d => fs.readFileSync(path.join(wurzel, d), 'utf8');
+      const regeln = lies('_redirects').split('\n').map(z => z.replace(/#.*/, '').trim()).filter(Boolean).map(z => z.split(/\s+/));
+      const f = [];
+      if (!regeln.some(r => r[0] === '/teilen')) f.push('die Regel /teilen fehlt — der Fall liest offenbar die falsche Datei');
+      regeln.forEach(([von, nach]) => {
+        if (/\.html$/.test(nach)) f.push(von + ' → ' + nach + ': Ziel mit .html — Cloudflare leitet es um, im schlimmsten Fall zurueck');
+        if (von === '/*') f.push('/* → ' + nach + ': jede falsche Adresse bekaeme wieder Status 200');
+        if (von !== '/' && fs.existsSync(path.join(wurzel, von.slice(1) + '.html'))) f.push(von + ': dazu gibt es ' + von.slice(1) + '.html, der Hoster liefert sie ohne Regel aus');
+        if (nach !== '/' && /^\/[a-z]+$/.test(nach) && !fs.existsSync(path.join(wurzel, nach.slice(1) + '.html'))) f.push(von + ' → ' + nach + ': dort liegt keine Seite');
+      });
+      if (!fs.existsSync(path.join(wurzel, '404.html'))) f.push('404.html fehlt — ohne sie liefert Cloudflare fuer jede falsche Adresse die App');
+      const orte = [...lies('sitemap.xml').matchAll(/<loc>https:\/\/green-scan\.ch(\/[^<]*)<\/loc>/g)].map(m => m[1]);
+      if (orte.length < 2) f.push('Sitemap: nur ' + orte.length + ' Adressen gelesen');
+      orte.forEach(o => { if (o !== '/' && !(/^\/[a-z]+$/.test(o) && fs.existsSync(path.join(wurzel, o.slice(1) + '.html')))) f.push('Sitemap nennt ' + o + ' — keine eigene Seite'); });
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: regeln.length + ' Regeln ohne Kreis · 404.html da · Sitemap: ' + orte.join(' ') };
+    },
+  },
+  {
+    name: 'Navigation · jeder Zurueck-Druck wirkt, die Kamera bleibt aus, kein Uebergang bleibt haengen, kein Bildschirm ragt hinaus, der Scrollstand bleibt, ein Tipp daneben schliesst den Aufgaben-Zettel',
+    lauf: async () => {
+      // v33.125. Fuenf Funde an der sichtbaren App: Karte → Garten → Zurueck → Karte → Zurueck → KARTE; die Kamera
+      // startete auf der Startseite, wenn man den Scanner in 200 ms wieder verliess; `both` liess auf bis zu 17 Elementen
+      // einen transform stehen; „Mehr" war 101 px zu breit; „Wissen" sprang beim Zurueckkommen nach oben.
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(z => setTimeout(z, ms));
+        const f = []; const kamera = window.initScanner; let starts = 0;
+        window.initScanner = function () { starts++; };
+        try {
+          switchTab('home'); await W(60); _gsNavStack.length = 0; _gsNavStack.push('home');
+          switchTab('map'); await W(40); switchTab('garden'); await W(40);
+          const weg = []; for (let i = 0; i < 2; i++) { gsGoBack(); await W(40); weg.push(_gsCurrentTab); }
+          if (weg.join() !== 'map,home') f.push('Karte → Garten → 2× Zurueck ergibt ' + weg.join(' → ') + ' (erwartet map → home)');
+          switchTab('scanner'); await W(40); switchTab('home'); await W(320);
+          if (starts) f.push('die Kamera startet, obwohl der Scanner schon verlassen ist');
+          switchTab('scanner'); await W(320);
+          if (starts !== 1) f.push('Gegenrichtung: wer beim Scanner bleibt, bekommt ' + starts + ' Kamera-Starts (erwartet 1)');
+          const ids = Array.from(document.querySelectorAll('.screen')).map(x => x.id.slice(7)); let gesehen = 0;
+          for (const t of ids) {
+            switchTab(t === 'home' ? 'favs' : 'home'); await W(20); switchTab(t);
+            const s = document.getElementById('screen-' + t); const n = [s].concat(Array.from(s.children)).filter(e => e.getAnimations().some(a => a.playState === 'running')).length;
+            if (n > 2) f.push(t + ': ' + n + ' Uebergaenge zugleich');
+            // nicht fest warten: auf einem langsamen Rechner laeuft der Uebergang nach 260 ms noch
+            let rest = 1; for (let i = 0; i < 40 && rest; i++) { await W(50); rest = [s].concat(Array.from(s.children)).filter(e => getComputedStyle(e).transform !== 'none').length; }
+            gesehen++;
+            if (rest) f.push(t + ': ' + rest + ' Element(e) behalten einen transform');
+            // Zierde (position:absolute) darf ueberstehen, Inhalt nicht. Waagrecht rollende Leisten sind gewollt.
+            const R = s.getBoundingClientRect();
+            const breit = Array.from(s.querySelectorAll('div,section,button,ul,table')).find(e => { const b = e.getBoundingClientRect(); if (!b.width || b.right <= R.right + 2) return false;
+              for (let p = e; p && p !== s; p = p.parentElement) { const c = getComputedStyle(p); if (c.position === 'absolute' || c.position === 'fixed' || (p !== e && c.overflowX !== 'visible')) return false; } return true; });
+            if (breit) f.push(t + ': ragt ' + Math.round(breit.getBoundingClientRect().right - R.right) + ' px hinaus (' + (breit.id || breit.textContent.trim().slice(0, 24)) + ')');
+          }
+          if (gesehen < 12) f.push('nur ' + gesehen + ' Bildschirme gesehen');
+          switchTab('wissen'); const w = document.getElementById('screen-wissen');
+          for (let i = 0; i < 60 && w.scrollHeight < w.clientHeight + 250; i++) await W(50);
+          w.scrollTop = 200; const vor = w.scrollTop;
+          switchTab('garden'); await W(60); gsGoBack(); await W(120);
+          if (vor < 100) f.push('„Wissen" liess sich nicht scrollen (' + vor + ') — Fall nicht hergestellt');
+          else if (Math.abs(w.scrollTop - vor) > 20) f.push('„Wissen" steht nach dem Zurueck bei ' + w.scrollTop + ' statt ' + vor);
+          // Zettel: die Faelligkeit stellt der Fall selbst her (fruehere Faelle haken ab).
+          const p = myPlants.find(x => x && x.tasks && x.tasks.water && x.tasks.water.active); const pop = document.getElementById('gs-task-note-pop');
+          if (!p) f.push('keine Pflanze mit Giess-Aufgabe — Zettel nicht pruefbar');
+          else {
+            const alt = p.tasks.water.lastDone, ver = p.tasks.water.snoozedUntil;
+            try {
+              p.tasks.water.lastDone = new Date(Date.now() - 60 * 864e5).toISOString(); delete p.tasks.water.snoozedUntil;
+              switchTab('favs'); await W(60); gsRenderTaskNote(); gsToggleTaskNote(true); gsToggleTaskNote();
+              const auf = () => pop.style.display !== 'none' && !!pop.innerHTML;
+              if (!auf()) f.push('der Aufgaben-Zettel geht nicht auf — Fall nicht hergestellt');
+              else {
+                pop.firstElementChild.click(); if (!auf()) f.push('ein Tipp IN den Aufgaben-Zettel schliesst ihn');
+                document.getElementById('screen-favs').click(); if (auf()) f.push('der Aufgaben-Zettel bleibt nach einem Tipp daneben offen');
+              }
+            } finally { p.tasks.water.lastDone = alt; if (ver !== undefined) p.tasks.water.snoozedUntil = ver; gsToggleTaskNote(true); }
+          }
+          return { f, gesehen };
+        } finally { window.initScanner = kamera; try { switchTab('home'); } catch (_) {} }
+      });
+      if (r.f.length) return { ok: false, warum: r.f.slice(0, 6).join(' · ') };
+      return { ok: true, info: r.gesehen + ' Bildschirme · Zurueck zaehlt jeden Druck · Kamera nur beim Scanner · nichts bleibt haengen, nichts ragt hinaus · Zettel schliesst' };
+    },
+  },
+  {
     name: 'Zweite Sitzung · die Artenliste sieht beim zweiten Start aus wie beim ersten — keine Aufbereitung im Arbeitsspeicher haengt an einem Schalter im Geraetespeicher',
     lauf: async () => {
       // v33.72. Gemessen: `gsNormalizeCatEmojis` und `gsAutoFillLookalikes` bereiten
@@ -1558,7 +1646,7 @@ const FAELLE = [
         'icons': 'PWA-Icons aus manifest.json',
         '.well-known': 'assetlinks.json — die Android-App weist sich damit aus',
       };
-      const DATEI_OEFFENTLICH = /^(index\.html|install\.html|offline\.html|privacy\.html|manifest\.json|sw\.js|robots\.txt|sitemap\.xml|_headers|_redirects|favicon\.ico|favicon-\d+\.png|apple-touch-icon\.png)$/;
+      const DATEI_OEFFENTLICH = /^(index\.html|install\.html|offline\.html|privacy\.html|404\.html|manifest\.json|sw\.js|robots\.txt|sitemap\.xml|_headers|_redirects|favicon\.ico|favicon-\d+\.png|apple-touch-icon\.png)$/;
       const OHNE_BELANG = { '.gitignore': 'eine Liste von Dateinamen, kein Inhalt' };
       let eintraege;
       try {
