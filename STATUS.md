@@ -4,13 +4,13 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: die neuesten Einträge stehen gleich hier in §0 · **Branch**: `main` · **Version**: steht in `sw.js` (`VERSION`) und in der ersten Versions-Überschrift von §0 — hier bewusst keine Zahl (sie stand zuletzt vier Auslieferungen zurück, und wer das Repo nur per Webabruf liest, sieht genau diese Zeile) · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: jeder neue Eintrag ist eine eigene Datei in `docs/status/` (die neuesten stehen im Ordner zuletzt), die älteren stehen in §0 · **Branch**: `main` · **Version**: steht in `sw.js` (`VERSION`) — hier bewusst keine Zahl (sie stand zuletzt vier Auslieferungen zurück, und wer das Repo nur per Webabruf liest, sieht genau diese Zeile) · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
 ## 0 · Daily-/Weekly-/Monthly-Routine-Eintraege (neueste zuerst)
 
-> Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
+> Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Seit 22.12.2026 ist jeder neue Eintrag eine eigene Datei: `docs/status/` (dort steht, wie und warum). Hier stehen die älteren.
 
 ### 2026-12-22 v33.121 — Eibe: kein Text nennt einen Teil ungiftig; 43 verrutschte Verwechslungs-Hinweise der Reihe P008–P050 entfernt
 
