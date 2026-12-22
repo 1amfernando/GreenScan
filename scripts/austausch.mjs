@@ -561,7 +561,7 @@ function sicherungsZeile(b) {
     else if (!gesichert && echt.length === 1 && echt[0] !== 'origin/main' && echt[0] !== 'Arbeitsbaum') einzeln++;
   }
   if (nurSicherung) aus('\n!! GERETTET: ' + nurSicherung + ' Eintrag/Eintraege liegen NUR noch in der Sicherung (' + A.SICHERUNG_ZWEIG + ') — ein Branch wurde geloescht oder zurueckgesetzt. `ernten` holt, was hier stimmt.');
-  if (einzeln) aus('\nGEFAEHRDET: ' + einzeln + ' Eintrag/Eintraege liegen auf nur EINEM Branch und noch nicht in ' + A.SICHERUNG_ZWEIG + ' (der Waechter sichert stuendlich, sobald .github/workflows/brett-waechter.yml auf main liegt).');
+  if (einzeln) aus('\nGEFAEHRDET: ' + einzeln + ' Eintrag/Eintraege liegen auf nur EINEM Branch und noch nicht in ' + A.SICHERUNG_ZWEIG + ' (der Waechter sichert beim naechsten Merge auf main oder nach Zeitplan).');
 }
 
 function lesen() {

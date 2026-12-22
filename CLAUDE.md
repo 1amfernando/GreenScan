@@ -123,6 +123,12 @@ Claude-Cloud-Umgebung blockiert ausgehende Verbindungen dorthin
 einmal aufrufen und hier eintragen — und dann entscheiden, ob die zweite
 Auslieferung bleiben soll.
 
+**Gemessen am 22.12.2026 (Netlify-Schnittstelle, nur lesend):** Netlify liefert `main` als
+Produktion aus (Deploy `c07a35a`, „ready“), und die Hauptadresse des Projekts ist dort `green-scan.ch`.
+Wer die Domain im DNS wirklich bedient, ist von hier nicht messbar. Und **eine rote Netlify-Vorschau
+mit „git ref pull/N/head does not exist“ ist kein Befund am Code**: Netlify fragt Sekunden nach dem
+Öffnen, bevor GitHub die PR-Adresse angelegt hat (5 von 5 PRs am 22.12.); der nächste Push baut sie neu.
+
 **Warum das nicht egal ist:** existiert sie öffentlich, ist sie eine zweite
 PWA-Installationsquelle mit **eigenem** localStorage (siehe oben) — und damit
 eine wiederkehrende Support-Frage.

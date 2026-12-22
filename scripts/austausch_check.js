@@ -1646,6 +1646,12 @@ const FAELLE = [
         if (!/^permissions: \{\}$/m.test(yml)) f.push('brett-waechter.yml: permissions: {} auf Workflow-Ebene fehlt');
         if (!/permissions:\n\s+contents: write\n/.test(yml) || /pull-requests|issues|actions: write/.test(yml)) f.push('brett-waechter.yml: der Job braucht genau contents: write');
         if (!/cron: '\d+ \* \* \* \*'/.test(yml)) f.push('brett-waechter.yml: kein stuendlicher Zeitplan');
+        // Der Zeitplan startet spaet oder gar nicht (22.12.2026: 1 von 7 Laeufen) — sicher ist nur der Start beim Merge. Und nur
+        // auf main: jeder andere Ausloeser fuehrte Workflow und Werkzeug eines fremden Branches mit contents: write aus.
+        const an = (yml.match(/^on:\n((?: {2,}[^\n]*\n|\n)+)/m) || [])[1] || '';
+        if (!/^ {2}push:\n {4}branches: \[main\]\n(?! {4})/m.test(an)) f.push('brett-waechter.yml: kein Start bei einem Push auf main (genau `branches: [main]`)');
+        const fremdAn = [...an.matchAll(/^ {2}([a-z_]+):/gm)].map(m => m[1]).filter(x => !['push', 'schedule', 'workflow_dispatch'].includes(x));
+        if (!an || fremdAn.length) f.push('brett-waechter.yml: ' + (an ? 'ein Ausloeser, den der Waechter nicht haben darf: ' + fremdAn.join(', ') : 'der Block `on:` ist nicht lesbar'));
         // Fuehrende Leerzeichen EINDEUTIG (eine Zeile beginnt mit einem Nicht-Leerzeichen): mit „ {8,}[^\n]*" teilten sich zwei
         // Teile dieselben Leerzeichen, und fehlte die Zeile, sprang der Ausdruck exponentiell zurueck (12 Zeilen: ueber 120 s).
         if (!/uses: actions\/checkout@[0-9a-f]{40}[^\n]*\n(?: {8,}[^ \n][^\n]*\n)*? {10}persist-credentials: false\n/.test(yml)) f.push('brett-waechter.yml: checkout ohne persist-credentials: false — der Token laege in .git/config, waehrend das Werkzeug fremde Branches liest');
