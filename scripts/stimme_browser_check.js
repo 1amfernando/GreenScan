@@ -120,6 +120,40 @@ const pruefe = (bedingung, name, warum) => (bedingung ? ok(name) : nein(name, wa
     pruefe(thermo.wasser && !/feucht genug/.test(thermo.wasser) && thermo.licht && !/passt/.test(thermo.licht), 'L1 · nur ein Thermometer: Wasser sagt nicht „feucht genug“, Licht nicht „passt“', 'Wasser: ' + thermo.wasser.slice(0, 70) + ' · Licht: ' + thermo.licht.slice(0, 70));
   }
 
+  // Fall 5 (s6/L10): der Verlauf geht mit der Pflanze. Die echte deletePlant (Rückfrage bejaht) nimmt ihn sofort
+  // mit; ein Verlauf ohne Pflanze (über einen anderen Weg verschwunden) geht beim nächsten Öffnen der Stimme;
+  // eine Pflanze im Friedhof behält ihn (sie kommt mit derselben Id zurück).
+  const weg = await p.evaluate(async (erste) => {
+    const lies = () => { try { return JSON.parse(localStorage.getItem('gs_pflanzen_stimme') || '{}'); } catch (_) { return null; } };
+    const andere = myPlants.filter(x => x && x.id !== erste);
+    if (andere.length < 2) return { fehler: 'zu wenige Beispiel-Pflanzen (' + andere.length + ')' };
+    const friedhof = andere[0].id, bleibt = andere[1].id;
+    [friedhof, bleibt].forEach((id) => { gsPflanzenStimmeOeffnen(id); const m = document.getElementById('plant-stimme-modal'); if (m) m.remove(); });   // jede hat einen Verlauf
+    if (!lies()[friedhof] || !lies()[bleibt]) return { fehler: 'Verlauf der Beispiel-Pflanzen fehlt' };
+    const vorher = Object.keys(lies());
+    // (a) Friedhof: die echte moveToCemetery (Frage nach der Ursache beantwortet)
+    const promptAlt = window.gsPromptModal; window.gsPromptModal = function () { return Promise.resolve('Prüfstand'); };
+    moveToCemetery(friedhof); await new Promise(r => setTimeout(r, 50)); window.gsPromptModal = promptAlt;
+    const imFriedhof = deadPlants.some(x => x && x.id === friedhof) && !myPlants.some(x => x && x.id === friedhof);
+    // (b) Karteileiche: ein Verlauf, zu dem es keine Pflanze gibt — das Öffnen der Stimme einer ANDEREN Pflanze räumt ihn
+    const o = lies(); o['gibt-es-nicht'] = [{ ts: 'x', von: 'pflanze', z: 'gut', text: 'alt' }]; localStorage.setItem('gs_pflanzen_stimme', JSON.stringify(o));
+    gsPflanzenStimmeOeffnen(bleibt); const d = document.getElementById('plant-stimme-modal'); if (d) d.remove();
+    const nachOeffnen = Object.keys(lies());
+    // (c) die echte deletePlant fuer die erste Pflanze (Rückfrage bejaht) nimmt deren Verlauf sofort mit
+    const confAlt = window.gsConfirmModal; window.gsConfirmModal = function () { return Promise.resolve(true); };
+    await deletePlant(erste); window.gsConfirmModal = confAlt;
+    const nachLoeschen = Object.keys(lies());
+    restoreFromCemetery(friedhof);
+    return { erste, friedhof, bleibt, vorher, imFriedhof, geloescht: !myPlants.some(x => x && x.id === erste), nachLoeschen, nachOeffnen, zurueck: myPlants.some(x => x && x.id === friedhof) && !!lies()[friedhof] };
+  }, ergebnis.id);
+  if (weg.fehler) nein('Beispiel für das Löschen', weg.fehler);
+  else {
+    pruefe(weg.nachOeffnen.indexOf('gibt-es-nicht') < 0 && weg.nachOeffnen.indexOf(weg.erste) >= 0, 's6 · ein Verlauf ohne Pflanze geht beim Öffnen der Stimme mit (die anderen bleiben)', 'nach dem Öffnen ' + weg.nachOeffnen.join(','));
+    pruefe(weg.geloescht && weg.vorher.indexOf(weg.erste) >= 0 && weg.nachLoeschen.indexOf(weg.erste) < 0, 's6 · Pflanze gelöscht (deletePlant) → ihr Verlauf ist sofort weg', 'vorher ' + weg.vorher.join(',') + ' · nachher ' + weg.nachLoeschen.join(','));
+    pruefe(weg.imFriedhof && weg.nachOeffnen.indexOf(weg.friedhof) >= 0 && weg.nachLoeschen.indexOf(weg.friedhof) >= 0 && weg.zurueck, 's6 · Pflanze im Friedhof behält ihren Verlauf und hat ihn nach dem Zurückholen', 'im Friedhof ' + weg.imFriedhof + ' · nach Löschen ' + weg.nachLoeschen.join(',') + ' · zurück ' + weg.zurueck);
+    pruefe(weg.nachLoeschen.indexOf(weg.bleibt) >= 0, 's6 · der Verlauf einer verbleibenden Pflanze bleibt', 'nachher ' + weg.nachLoeschen.join(','));
+  }
+
   await br.close();
   console.log('stimme_browser_check: ' + gruen + ' gruen, ' + rot + ' rot');
   process.exit(rot ? 1 : 0);

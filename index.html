@@ -44115,6 +44115,24 @@ function _gsStimmeSchreiben(pid, liste) {
   var o = _gsStimmeAlle(); o[pid] = liste.slice(-GS_STIMME_MAX);
   return localStorage.setItem(GS_STIMME_KEY, JSON.stringify(o)) !== false;
 }
+// Verlaeufe von Pflanzen, die es nicht mehr gibt, gehen mit (Lesefund s6/L10). Behalten wird, was in
+// „Meine Pflanzen“, in den Pflanzungen oder im Pflanzenfriedhof steht — vom Friedhof kommt dieselbe Id
+// zurueck (restoreFromCemetery). Ist „Meine Pflanzen“ nicht lesbar, wird nichts geraeumt; geschrieben wird
+// nur, wenn etwas wegfaellt. Aufrufer: deletePlant (sofort) und das Oeffnen der Stimme (faengt jeden anderen
+// Weg, auf dem eine Pflanze verschwindet: Abgleich, Rueckbau, Backup).
+function _gsStimmeRaeumen() {
+  try {
+    if (typeof myPlants === 'undefined' || !Array.isArray(myPlants)) return 0;
+    var bekannt = Object.create(null);
+    [myPlants, (typeof plantings !== 'undefined') ? plantings : null, (typeof deadPlants !== 'undefined') ? deadPlants : null].forEach(function (l) {
+      if (Array.isArray(l)) l.forEach(function (x) { if (x && x.id != null) bekannt[String(x.id)] = 1; });
+    });
+    var o = _gsStimmeAlle(), weg = Object.keys(o).filter(function (k) { return !bekannt[k]; });
+    if (!weg.length) return 0;
+    weg.forEach(function (k) { delete o[k]; });
+    return localStorage.setItem(GS_STIMME_KEY, JSON.stringify(o)) !== false ? weg.length : 0;
+  } catch (_) { return 0; }
+}
 // Antworten auf die drei Schnellfragen — nur aus dem Zustand, nie geraten.
 // „Ich habe keinen Feuchte-Sensor“ / „ich messe mein Licht nicht“ sagt die Pflanze nur OHNE jedes Geraet:
 // ob ein Geraet eine Groesse misst, steht nicht in der Regelliste (ein Wert ohne Regel, eine Regel, die
@@ -44159,6 +44177,7 @@ function gsPflanzenStimmeOeffnen(pid) {
   var f = _gsPflanzeFinden(pid), p = f && f.p;
   if (!p) return;
   var alt = document.getElementById('plant-stimme-modal'); if (alt) alt.remove();
+  _gsStimmeRaeumen();
   // Die Pflanze spricht von sich aus nur, wenn sich ihr Zustand geaendert hat.
   var lage = gsPflanzenStimmeLage(p), v = _gsStimmeVerlauf(pid);
   var letzte = null; v.forEach(function (e) { if (e && e.von === 'pflanze') letzte = e; });
@@ -44439,6 +44458,7 @@ async function deletePlant(id){
   if (!ok) return;
   myPlants = myPlants.filter(p => p.id !== id);
   savePlantsToStorage();
+  try { if (typeof _gsStimmeRaeumen === 'function') _gsStimmeRaeumen(); } catch (_) {}   // der Verlauf der Pflanzen-Stimme geht mit der Pflanze
   renderMyPlants();
 }
 
