@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-22-f82001e0",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "20:19:28",
+  "von": "sitzung/lokal/v125",
+  "stand": "v33.123",
+  "titel": "Ein Eintrag der Artenliste heisst „Perlpilz (Essbar)“ — der Name trägt eine Zusage, die Art ist roh giftig",
+  "beleg": [
+    "data/plants.v1.js PI446, gemessen 22.12.2026 auf lokal/v125: name 'Perlpilz (Essbar)', Amanita rubescens, tox 2, toxic true, warning 'Roh giftig! Hämolysin – immer kochen!', lookalike 'Pantherpilz (A. pantherina – GIFTIG!)'. Der Name steht so in Suche und Detail und geht im Scan-Chat als Name der Bestimmung an die KI, auch bei einer Frage zu einem Tier: er ist die eine Fundstelle von „Essbar“ in 4'554 Tier-Prompts (v33.125). Der zweite Eintrag derselben Art heisst schlicht „Perlpilz“ (F015, tox 1)."
+  ],
+  "stichworte": [
+    "artenliste",
+    "pilz",
+    "name"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "name:'Perlpilz (Essbar)'"
+    }
+  ]
+}
