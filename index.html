@@ -75,7 +75,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.125.20261222">
+<meta name="app-version" content="33.126.20261222">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -83828,6 +83828,15 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.126', date: '22.12.2026',
+      headline: 'Die Weissfichte ist neu in der Artenliste — die Art hinter der Zuckerhutfichte',
+      summary: 'Die Zuckerhutfichte ist die Sorte „Conica“ der Weissfichte (Picea glauca); die Liste führt Arten, keine Sorten, deshalb steht jetzt die Weissfichte drin und nennt die Zuckerhutfichte in der Beschreibung. Hoya compacta kommt nicht dazu: es ist eine Sorte der Wachsblume (Hoya carnosa), die schon dreimal in der Liste steht. Jetzt 3\u2019369 Arten in 4\u2019570 Einträgen. Nicht giftig, nicht essbar; Angaben aus eigenem Wissen, nicht von einer Fachperson geprüft. Gemessen: keine bisherige Marke und keine Sperre ändert sich.',
+      user_summary: 'Die Weissfichte, zu der die beliebte kleine Zuckerhutfichte gehört, ist neu in der Artenliste.',
+      user_items: [
+        {emoji:'🌲', bold:'Weissfichte:', text:' die Art hinter der Zuckerhutfichte (Sorte „Conica“) steht jetzt in der Artenliste, mit Pflegehinweis. Sie ist nicht essbar.'},
+      ],
+    },
+  {
     v: 'v33.125', date: '22.12.2026',
       headline: 'Der Scan-Chat gibt bei einer Frage zu einem Tier keine Entwarnung für Menschen mehr mit',
       summary: 'Brett f6fbeb84: Im Scan-Chat bekam die KI die Giftstufe und die Essbarkeit der Liste, gleich welche Frage. Auf „Darf mein Hund das fressen?“ ging zum Bärlauch „Toxizität: 0/5, Essbar: ja“ hinaus, und Lauch ist für Hunde giftig. Jetzt entscheidet die Frage, wie bei Linas ARTEN-Zeile seit v33.122: gilt sie einem Tier, steht im Systemprompt kein „0/5“, kein „Essbar“ und kein „nicht giftig“. Eine Warnung bleibt als Angabe für Menschen („TÖDLICH giftig für Menschen“), und ein Satz sagt der KI, dass die Liste für Tiere keine Stufen führt. Das Wort einer Stufe kommt für Lina und den Scan-Chat aus einem Helfer. Ohne Tierfrage ist der Systemprompt Zeichen für Zeichen derselbe, gemessen über alle 4569 Einträge der Liste mit vier Fragen.',
@@ -84056,17 +84065,6 @@ window.GS_RELEASES = [
         {emoji:'✏️', bold:'Berichtigung zu v33.106:', text:' die Prüfung nach einem giftigen Scan prüft Zusagen zum Essen. Fragst du „Ist die giftig?“, prüft sie Linas Antwort darauf nicht.'},
       ]
   },
-  {
-    v: 'v33.106', date: '08.12.2026',
-      headline: 'Lina kennt deinen Scan von eben — auch wenn du sie direkt öffnest',
-      summary: 'A1b. Öffnest du Lina nach einem Scan über ihren eigenen Knopf und fragst „Kann ich das essen?“ oder „Ist die giftig?“, ohne die Art zu nennen, prüft die App Linas Antwort auch gegen den Scan von eben: höchstens 30 Minuten nach dem Scan, nur für die Person, die gescannt hat, und nur für einen Scan, den die App in dieser Sitzung gezeigt hat. Sagt Lina dann ja zu einer giftigen Art, steht eine Warnung über der Antwort, mit der Zeile „Bezogen auf deinen Scan von eben (…):“. Nennt die Frage eine Art, mit der der Scan verwechselt werden kann (laut Artenliste oder den anderen Möglichkeiten des Scans), sagt die Zeile das: „Dein Scan von eben (…) kann mit … verwechselt werden:“. Eine Warnung, die es schon gab, bleibt, wie sie war.',
-      user_summary: 'Lina bezieht „Kann ich das essen?“ jetzt auch dann auf deinen letzten Scan, wenn du sie direkt öffnest.',
-      user_items: [
-        {emoji:'🌿', bold:'Der Scan von eben zählt:', text:' öffnest du Lina nach einem Scan direkt und fragst „Kann ich das essen?“, prüft die App ihre Antwort auch gegen den Scan. Sagt Lina ja zu einer giftigen Art, steht eine Warnung darüber, und eine Zeile sagt, dass sie sich auf deinen Scan bezieht.'},
-        {emoji:'🔀', bold:'Verwechslungen beim Namen:', text:' fragst du bei einer Art nach, mit der deine gescannte Pflanze verwechselt werden kann — etwa „Ist das Bärlauch? Kann ich ihn essen?“ nach einer Herbstzeitlose —, nennt die Warnung genau diese Verwechslung.'},
-        {emoji:'⏱️', bold:'Nur kurz und nur für dich:', text:' das gilt 30 Minuten nach dem Scan, nur für dein Konto und nur für einen Scan, den du in dieser Sitzung gesehen hast.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -84277,7 +84275,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.125';
+var GS_VERSION = 'v33.126';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
