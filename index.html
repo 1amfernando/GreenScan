@@ -105291,7 +105291,7 @@ function _gsLinaFotoFrageNehmen() {
 function _gsLinaFotoWegHtml(entwurf) {
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
   var wahl = function (ziel, titel, sub) {
-    return '<button type="button" data-lina-foto-wahl="' + ziel + '" onclick="gsLinaFotoWahl(\'' + ziel + '\')" style="display:block;width:100%;text-align:left;padding:13px 14px;margin:10px 0 0;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">'
+    return '<button type="button" data-lina-foto-wahl="' + ziel + '" onclick="gsLinaFotoWahl(\'' + _gsOcStr(ziel) + '\')" style="display:block;width:100%;text-align:left;padding:13px 14px;margin:10px 0 0;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">'
       + '<div style="font-weight:800;font-size:var(--fs-md);">' + escHtml(titel) + '</div><div style="font-size:var(--fs-sm);color:var(--muted);margin-top:2px;">' + escHtml(sub) + '</div></button>';
   };
   var satz = function (art, txt) { return '<div data-lina-foto-satz="' + art + '" style="color:var(--muted);margin-top:10px;">' + escHtml(txt) + '</div>'; };
