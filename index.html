@@ -31454,14 +31454,18 @@ function gsRegelnPruefen(geraetId) {
         var iv = g && g.capabilities && g.capabilities.interval_s;
         if (!iv) { e.grund = 'kein Meldeintervall bekannt (Gerät von Hand)'; }
         else if (!g.last_seen_at) { e.grund = 'noch nie ein Wert'; }
+        else if (!isFinite(Date.now() - new Date(g.last_seen_at).getTime()) || !isFinite(Number(iv))) { e.grund = 'letzte Meldung oder Intervall nicht lesbar'; }
         else { var alt = Date.now() - new Date(g.last_seen_at).getTime(); e.zustand = alt > 3 * iv * 1000 ? 'verletzt' : 'erfuellt'; e.grund = 'zuletzt vor ' + Math.round(alt / 60000) + ' Min, Intervall ' + iv + ' s'; }
         e.text = 'Meldet sich'; out.push(e); return;
       }
       var werte = gsMesswerte(geraetId, r.metric).filter(function (m) { return m.quality === 2; });
-      e.text = (k ? _gsMetricLabel(k) : r.metric) + ' ' + (r.op === 'below' ? 'unter' : 'über') + ' ' + r.threshold + (k ? ' ' + k.unit : '') + (r.action === 'task:water' ? ' → Giessen' : r.action === 'task:check' ? ' → Kontrolle' : '');
+      e.text = (k ? _gsMetricLabel(k) : r.metric) + ' ' + (r.op === 'below' ? 'unter' : 'über') + ' ' + (_gsStimmeLesbar(0, r.threshold) ? r.threshold : '?') + (k ? ' ' + k.unit : '') + (r.action === 'task:water' ? ' → Giessen' : r.action === 'task:check' ? ' → Kontrolle' : '');
       e.action = r.action || 'notify';
       if (!werte.length) { e.grund = 'keine plausiblen Werte für ' + (k ? _gsMetricLabel(k) : r.metric); out.push(e); return; }
       var letzter = werte[werte.length - 1];
+      // Brett 2026-12-22-61553c92: ein Vergleich mit etwas, das keine Zahl ist, ist falsch — und „nicht verletzt“ hiess „erfuellt“
+      // (Wert „abc“, leere Grenze), null < 20 sogar „verletzt“. Lesbar heisst hier dasselbe wie in der Pflanzen-Stimme.
+      if (!_gsStimmeLesbar(letzter.wert, r.threshold)) { e.grund = _gsStimmeLesbar(0, r.threshold) ? 'der letzte Wert ist keine Zahl' : 'die Schwelle fehlt oder ist keine Zahl'; out.push(e); return; }
       var verletzt = r.op === 'below' ? letzter.wert < r.threshold : letzter.wert > r.threshold;
       if (verletzt && r.for_minutes > 0) {
         var seit = werte.slice().reverse();
@@ -46292,7 +46296,7 @@ function gsPflanzenStimmeBefunde(p, opts) {
       if (!lp) { b.art = w.letzter ? 'unplausibel' : 'kein_wert'; b.zeit = 'ohne'; befunde.push(b); return; }
       b.zeit = _gsStimmeZeit(g, lp.ts);
       b.abrufAlt = (b.zeit === 'datiert' || b.zeit === 'wert_still' || b.zeit === 'still') && !_gsStimmeAbgeholt(g, fehlAm);
-      // Kaputte Daten (Wert keine Zahl, Grenze leer): gsRegelnPruefen rechnet daraus „erfuellt“ (NaN < 20 ist false) — die Stimme nicht.
+      // Kaputte Daten (Wert keine Zahl, Grenze leer): gsRegelnPruefen sagt dazu „nicht pruefbar“, die Stimme nennt den Grund („nicht lesbar“).
       if (!_gsStimmeLesbar(lp.wert, z.threshold)) { b.art = 'unlesbar'; befunde.push(b); return; }
       var sw = Number(z.threshold), aussen = b.op === 'below' ? lp.wert < sw : lp.wert > sw;
       // Wie viele brauchbare Werte von HEUTE lagen ausserhalb DIESER Grenze? (auch fruehere als der letzte)

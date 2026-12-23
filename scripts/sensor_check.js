@@ -107,6 +107,39 @@ const FAELLE = [
     },
   },
   {
+    // Brett 2026-12-22-61553c92: ein Vergleich mit etwas, das keine Zahl ist, ist immer falsch — und „nicht verletzt“ hiess
+    // „erfüllt“. Drei Leser (Fenster, Aufgaben-Abgleich, Alarm) glaubten das: eine fällige Giess-Aufgabe rückte weiter.
+    name: 'Regel · ein Wert, der keine Zahl ist, eine leere Grenze und eine unlesbare Zeit sind „nicht prüfbar“ — nie „erfüllt“, im Fenster wie in der Rechnung',
+    lauf: async () => {
+      const K = ['gs_geraete', 'gs_messwerte', 'gs_geraete_regeln'], alt = K.map(k => localStorage.getItem(k)), klagen = [];
+      try {
+        const jetzt = Date.now(), vor = (min) => new Date(jetzt - min * 60000).toISOString();
+        const stelle = (wert, schwelle, extra, geraet) => {
+          localStorage.setItem('gs_geraete', JSON.stringify([Object.assign({ id: 'gx', kind: 'manual', name: 'Prüfbeet', capabilities: { metrics: ['soil_moisture'] } }, geraet || {})]));
+          localStorage.setItem('gs_messwerte', JSON.stringify([{ id: 'mx', geraet_id: 'gx', metric: 'soil_moisture', wert: wert, ts: vor(30), quality: 2, quelle: 'hand' }]));
+          localStorage.setItem('gs_geraete_regeln', JSON.stringify([Object.assign({ id: 'rx', geraet_id: 'gx', metric: 'soil_moisture', op: 'below', threshold: schwelle, action: 'notify', enabled: true }, extra || {})]));
+          return gsRegelnPruefen('gx')[0] || {};
+        };
+        const soll = (was, z, zustand) => { if (z.zustand !== zustand) klagen.push(was + ' → ' + z.zustand + ' („' + z.grund + '“), erwartet ' + zustand); if (/NaN|null|undefined/.test(z.text + ' ' + z.grund)) klagen.push(was + ': der Satz zeigt „' + z.text + ' — ' + z.grund + '“'); if (zustand === 'nicht_pruefbar' && !z.grund) klagen.push(was + ': ohne Grund'); };
+        // Gegenrichtung: lesbare Daten behalten ihr Urteil — auch eine Grenze, die als Zahl-Text aus der Cloud kommt, und die 0
+        soll('31.5 unter 40', stelle(31.5, 40), 'verletzt'); soll('31.5 unter 20', stelle(31.5, 20), 'erfuellt');
+        soll('31.5 unter „40“ (Text)', stelle(31.5, '40'), 'verletzt'); soll('5 unter 0', stelle(5, 0), 'erfuellt'); soll('0 unter 20', stelle(0, 20), 'verletzt');
+        soll('Meldet sich, vor 5 Min', stelle(50, null, { op: 'stale' }, { last_seen_at: vor(5), capabilities: { interval_s: 900 } }), 'erfuellt');
+        soll('Meldet sich, vor 5 h', stelle(50, null, { op: 'stale' }, { last_seen_at: vor(300), capabilities: { interval_s: 900 } }), 'verletzt');
+        // kaputt
+        soll('Wert „abc“', stelle('abc', 20), 'nicht_pruefbar'); soll('Wert null', stelle(null, 20, { op: 'above' }), 'nicht_pruefbar'); soll('Wert null, Untergrenze 20', stelle(null, 20), 'nicht_pruefbar');
+        soll('leere Grenze', stelle(50, null), 'nicht_pruefbar'); soll('Grenze „“', stelle(50, ''), 'nicht_pruefbar'); soll('Grenze „abc“', stelle(50, 'abc'), 'nicht_pruefbar');
+        soll('Meldet sich, Zeit unlesbar', stelle(50, null, { op: 'stale' }, { last_seen_at: 'gestern', capabilities: { interval_s: 900 } }), 'nicht_pruefbar');
+        soll('Meldet sich, Intervall unlesbar', stelle(50, null, { op: 'stale' }, { last_seen_at: vor(5), capabilities: { interval_s: 'oft' } }), 'nicht_pruefbar');
+        // und auf dem Bildschirm
+        stelle(50, null); gsMesswerteOeffnen();
+        const zeile = ((document.querySelector('#modal-content .gs-mw-regel') || {}).textContent || '').replace(/\s+/g, ' ');
+        if (!/nicht prüfbar/.test(zeile) || /✓|erfüllt|null/.test(zeile)) klagen.push('das Fenster zeigt: „' + zeile + '“');
+      } finally { K.forEach((k, i) => { if (alt[i] == null) localStorage.removeItem(k); else localStorage.setItem(k, alt[i]); }); try { closeModal('modal-overlay'); } catch (_) {} }
+      return klagen.length ? { ok: false, warum: klagen.join(' · ') } : { ok: true, info: '7 lesbare Lagen behalten ihr Urteil · 8 unlesbare und das Fenster: nicht prüfbar mit Grund' };
+    },
+  },
+  {
     name: 'Dashboard · Kacheln, Verlauf und Regeln werden aus dem HTML gelesen',
     lauf: () => {
       if (typeof gsMesswerteOeffnen !== 'function') return { ok: false, warum: 'gsMesswerteOeffnen fehlt' };
