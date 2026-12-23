@@ -1041,6 +1041,48 @@ const FAELLE = [
     },
   },
   {
+    name: 'T7 · Jede Einstellung wirkt: Boden, Feuchte, pH, Klima, Höhe, Mulch, Giessweise, Beet- und Wegbreite ändern Plan oder Wasser — in der richtigen Richtung',
+    lauf: () => {
+      const f = [], P = o => { const p = gsP4Plan(Object.assign({ width: 5, length: 4, shape: 'Rechteck', light: 'full_sun', soil: { type: 'loam', moisture: 'normal', ph: 'unknown' }, level: 'medium', season: 'spring', wishes: 'Tomaten, Salat, Karotten', extra: '', nord: 'oben', personen: 2, weather: { lat: 47.4, lon: 8.5, hoehe: 450 }, _heute: new Date(2027, 2, 1) }, o || {})); _gsP4Wasser(p); return p; };
+      const bild = p => JSON.stringify([p.plants.map(q => [q.name, q.count, q.plant_date, q.x_m, q.y_m]), p.waterPlan, p.tips, p.adjusted, p.beds]), A = P(), l = p => p.waterPlan.ganz_l, B = (t, m, ph) => ({ soil: { type: t || 'loam', moisture: m || 'normal', ph: ph || 'unknown' } });
+      const V = { sauer: B(0, 0, 'acid'), kalk: B(0, 0, 'alk'), trocken: B(0, 'dry'), feucht: B(0, 'moist'), nass: B(0, 'wet'), sand: B('sand'), ton: B('clay'), humus: B('humus'), stein: B('stony'), torf: B('peat'), mulch: { mulch: true }, oben: { giessart: 'oben' }, regen: { giessart: 'regen' }, beet80: { beetBreite: 0.8 }, weg60: { wegBreite: 0.6 }, hoehe: { hoehe: 1200 }, warm: { _szenario: 'warm' }, nasser: { _szenario: 'wet' }, kalt: { _szenario: 'cold' }, halb: { light: 'part_sun' }, schatten: { light: 'shade' } }, E = {};
+      Object.keys(V).forEach(k => { E[k] = P(V[k]); if (bild(E[k]) === bild(A)) f.push(k + ' bewirkt nichts'); });
+      [['mulch', -1], ['nass', -1], ['nasser', -1], ['oben', 1], ['trocken', 1], ['sand', 1], ['warm', 1]].forEach(x => { if ((l(E[x[0]]) - l(A)) * x[1] <= 0) f.push(x[0] + ': ' + l(E[x[0]]) + ' l statt ' + l(A)); });
+      if (E.regen.waterPlan.total_l_per_week !== 0 || !/Durst|reicht/.test(E.regen.waterPlan.kc_note)) f.push('nur Regen: ' + E.regen.waterPlan.kc_note); const t = p => p.plants.filter(q => q.name === 'Tomate')[0]; if (t(A) && t(E.hoehe) && !(t(E.hoehe).plant_date > t(A).plant_date)) f.push('1200 m: Tomate nicht später');
+      if (Math.max.apply(null, E.beet80.beds.map(b => Math.min(b.w_m, b.h_m))) > 0.81) f.push('Beet breiter als 80 cm'); if (!P({ weather: null, location: 'Davos' }).adjusted.some(x => /Höhe von Davos/.test(x))) f.push('unbekannte Höhe still');
+      return { ok: !f.length, warum: f.join(' · '), info: Object.keys(V).length + ' Einstellungen, Wasser ' + l(A) + ' l' };
+    },
+  },
+  {
+    name: 'T8 · Felder: eine Lichtmessung beim Schrittwechsel überschreibt keine eigene Wahl; ein neuer Ort verwirft Wetter und Höhe des alten; Giessweise, Mulch, Höhe und Beetbreite bleiben am Garten',
+    lauf: async () => {
+      const f = [], alt = { g: gardens, p: plantings, w: window.fetchWeather, l: localStorage.getItem('gs_pp_garden_location') }, el = i => document.getElementById(i);
+      try {
+        gardens = [{ id: 'fe', name: 'F', width: 5, length: 4, kind: 'freiland', light: 'full_sun', soil: 'loam' }]; plantings = []; openGardenAI(true); if (_gsLuxLicht(3000) !== 'shade' || _gsLuxLicht(9000) !== 'part_sun' || _gsLuxLicht(40000) !== 'full_sun') f.push('Lux-Stufen');
+        const w = (h) => ({ hoehe: h, current: {}, daily: {}, hourly: {}, city: 'x' }); window.fetchWeather = async o => w(o === 'Davos' ? 1560 : 410);
+        const ort = async (n) => { el('pp-location').value = n; _gsPPortNeu(n); await gsPPfetchWeather(); }; await ort('Zürich'); const h1 = el('pp-hoehe').value; await ort('Davos'); const h2 = el('pp-hoehe').value; if (h1 !== '410' || h2 !== '1560') f.push('Höhe ' + h1 + ' → ' + h2);
+        el('pp-location').value = 'Bern'; _gsPPortNeu('Bern'); if (_gsPP.weather || el('pp-hoehe').value) f.push('Wetter von Davos gilt in Bern');
+        const setz = (i, x) => { el(i).value = x; el(i).dispatchEvent(new Event('change', { bubbles: true })); }; _gsPP.gartenId = 'fe'; setz('pp-hoehe', '900'); setz('pp-giessart', 'oben'); setz('pp-beet', '80'); el('pp-mulch').checked = true; el('pp-mulch').dispatchEvent(new Event('change', { bubbles: true }));
+        const F = _gsP4Formular(); if (F.hoehe !== 900 || F.giessart !== 'oben' || F.beetBreite !== 0.8 || F.mulch !== true) f.push('Formular ' + JSON.stringify([F.hoehe, F.giessart, F.beetBreite, F.mulch]));
+        await gsPPrun({ ohneKi: true }); const p = _gsPP.plan; if (p.giessart !== 'oben' || p.mulch !== true || p.klima.hoehe_m !== 900) f.push('Plan ' + JSON.stringify([p.giessart, p.mulch, p.klima]));
+        const g = gardens[0]; if (g.giessart !== 'oben' || g.mulch !== true || +g.hoehe !== 900 || g.beet_m !== 0.8) f.push('Garten ' + JSON.stringify([g.giessart, g.mulch, g.hoehe, g.beet_m])); const m = gsGartenModell(g); if (m.giessart !== 'oben' || !m.mulch) f.push('Gartenmodell ohne Giessweise');
+      } finally { gardens = alt.g; plantings = alt.p; window.fetchWeather = alt.w; if (alt.l == null) localStorage.removeItem('gs_pp_garden_location'); else localStorage.setItem('gs_pp_garden_location', alt.l); _gsPP.weather = null; _gsPP.weatherOrt = null; closeModal('modal-planner-pro'); }
+      return { ok: !f.length, warum: f.join(' · ') };
+    },
+  },
+  {
+    name: 'T9 · Im Plan verschieben: nur in ein freies Beet, Folgekultur zieht mit, der Plan rechnet weiter, Rückgängig stellt genau den alten her',
+    lauf: async () => {
+      const f = [], T = window.gsToast; window.gsToast = () => {};
+      try {
+        openGardenAI(true); const d = { width: 5, length: 4, shape: 'Rechteck', light: 'full_sun', soil: {}, wishes: 'Tomaten, Salat, Karotten', extra: '', level: 'medium', season: 'spring', _heute: new Date(2027, 2, 20) }; _gsPP.data = d; const a = _gsPP.plan = gsP4Plan(d), vor = _gsP4Bild(a), nr = a.plants.findIndex(q => (q.folge || []).some(x => +x.w_m > 0)); if (nr < 0) return { ok: false, warum: 'kein Plan mit Folgekultur' };
+        const p = a.plants[nr], fo = p.folge.find(x => +x.w_m > 0), los = {}; los[nr] = { x_m: +(p.x_m + 0.1).toFixed(2), y_m: p.y_m, w_m: p.w_m, h_m: p.h_m }; gsP4Versetzt(los); const q = _gsPP.plan.plants.find(x => x.name === p.name && Math.abs(x.x_m - los[nr].x_m) < 0.02 && Math.abs(x.y_m - p.y_m) < 0.02); if (!q) f.push(p.name + ' steht nicht am neuen Platz'); else { const g = (q.folge || []).find(x => x.name === fo.name); if (g && Math.abs(g.x_m - fo.x_m - 0.1) > 0.02) f.push('Folgekultur blieb stehen'); }
+        if (!document.getElementById('gs-p4-geaendert')) f.push('kein Rückgängig'); gsP4Zurueck(); if (_gsP4Bild(_gsPP.plan) !== vor) f.push('Rückgängig stellt nicht her');
+      } finally { window.gsToast = T; closeModal('modal-planner-pro'); }
+      return { ok: !f.length, warum: f.join(' · ') };
+    },
+  },
+  {
     name: 'V4 · selbst gezeichnet: der Umriss aus der Zeichenfläche ergibt Beete, die ganz darin liegen, und einen Plan mit Pflanzen',
     lauf: async () => {
       const f = [], alt = { tw: localStorage.getItem('gs_garden_twin'), w: window.gsPPfetchWeather, a: window.gsPPloadAgronomy, p: window.gsPromptModal, n: window.prompt };
@@ -1108,7 +1150,7 @@ const FAELLE = [
         const alt = J - 3; localStorage.setItem('gs_garden_plans', JSON.stringify([{ id: 'v4a', title: 'Alt', created: alt + '-03-01T10:00:00Z', plan: { plants: [{ name: 'Tomate', sow_date: alt + '-03-10', plant_date: alt + '-05-16', harvest_from: alt + '-07-20', harvest_to: alt + '-09-30', folge: [{ name: 'Spinat', plant_date: alt + '-10-01' }] }] } }]));
         const v = gsPPvorlageNaechstesJahr('v4a'), t = v && v.plan.plants[0], jn = t && +t.sow_date.slice(0, 4);
         if (!(jn >= J)) f.push('Vorlage im Jahr ' + jn); else if ([t.plant_date, t.harvest_to, t.folge[0].plant_date].some(x => +x.slice(0, 4) !== jn)) f.push('nicht alle Termine mitgenommen: ' + JSON.stringify(t).slice(0, 200));
-        if (_gsFamilieVon('Salat') !== 'Korbblütler') f.push('Salat → ' + _gsFamilieVon('Salat')); if (_gsFamilieVon('Bohne') !== 'Hülsenfrüchte') f.push('Bohne → ' + _gsFamilieVon('Bohne')); if (_gsFamilieVon('Xyzkraut') !== null) f.push('Unbekanntes bekommt eine Familie');
+        if (_gsFamilieVon('Salat') !== 'Korbblütler') f.push('Salat → ' + _gsFamilieVon('Salat')); if (_gsFamilieVon('Bohne') !== 'Hülsenfrüchte') f.push('Bohne → ' + _gsFamilieVon('Bohne')); if (_gsFamilieVon('Xyzkraut') !== null) f.push('Unbekanntes bekommt eine Familie'); { const ar = window._gsAgroRows; window._gsAgroRows = () => [{ crop: 'Bohnenkraut', family: 'Lippenblütler' }, { crop: 'Karotten', family: 'Doldenblütler' }, { crop: 'Tomate', family: 'Nachtschatten' }]; try { if (_gsAgroFind('Bohne') || (_gsAgroFind('Karotte') || {}).crop !== 'Karotten' || (_gsAgroFind('Tomate Cherry') || {}).crop !== 'Tomate') f.push('Kulturdaten: Bohne/Karotte/Tomate falsch zugeordnet'); } finally { window._gsAgroRows = ar; } }
         myPlants = []; localStorage.setItem('gs_ernte_log', '[]');
         const plan = () => ({ plants: [{ name: 'Tomate', family: 'Nachtschattengewächse', sow_date: J + '-03-10' }] }), pf = (o) => localStorage.setItem('gs_plantings', JSON.stringify([Object.assign({ id: 'x', name: 'Tomate', date: J + '-05-16' }, o)]));
         pf({ fromPlan: 'p' }); let p = plan(); _gsPlanFolge(p); if (p._folge && p._folge.konflikt.length) f.push('umgesetzter Plan klagt sich an');
