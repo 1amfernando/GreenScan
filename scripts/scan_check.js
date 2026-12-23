@@ -2951,7 +2951,7 @@ const FAELLE = [
   },
 
   {
-    // v33.NEU6 — die Buch-Einlese brachte 1'383 Einträge ohne Warnung und ohne Verwechslungshinweis, alle mit Stufe 0 (Tabak, Kaiserkrone, Gelbe
+    // v33.142 — die Buch-Einlese brachte 1'383 Einträge ohne Warnung und ohne Verwechslungshinweis, alle mit Stufe 0 (Tabak, Kaiserkrone, Gelbe
     // Narzisse). Die Artenseite sagte seit v31.90 „noch nicht geprüft"; die Trefferliste daneben „✅", Linas Kontext „alle nicht giftig" (mit
     // „nicht raten"), das Quiz „Nicht giftig ✅" als richtige Antwort. Der Offline-Chat hätte bei `edible: true` (68 Stück) „✅ Essbar" gesagt;
     // heute trifft dort immer ein geprüfter Namensvetter zuerst, darum mit einem eigenen Eintrag gemessen. Eine Frage für alle Flächen: _gsToxOffen. Gemessen wird in BEIDE Richtungen: kein ungeprüfter Eintrag heisst ungiftig, und keine geprüfte Angabe, vor allem
