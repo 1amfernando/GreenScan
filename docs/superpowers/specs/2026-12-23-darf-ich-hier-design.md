@@ -18,6 +18,7 @@ Neben dem Knopf steht: „Der genaue Punkt geht an swisstopo.“
 Ein `identify`-Aufruf an `api3.geo.admin.ch` mit allen Ebenen und der Kantonsfläche:
 Jagdbanngebiete, Wildruhezonen, Waldreservate, Pro-Natura-Gebiete, Pärke, Hochmoore,
 Flachmoore, Auen, Schiessanzeigen.
+Nach der Prüfung ergänzt (23.12.2026): Wasser- und Zugvogelreservate, Trockenwiesen und -weiden, Amphibienlaichgebiete, Moorlandschaften (alle gelb).
 Die Ebene „Nationalpark“ ist nicht abfragbar; er wird über die Pärke-Ebene (`kategorie` SNP) erkannt.
 
 ## Antworten

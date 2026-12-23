@@ -16520,7 +16520,7 @@ window.GS_I18N_JS_STRINGS = {
   'dih_heute': 'Heute wird geschossen:',
   'dih_blatt': 'Amtliches Blatt öffnen',
   'dih_kanton': 'Kanton',
-  'dih_schontage': 'Kantonale Schontage und Höchstmengen sind nicht geprüft.',
+  'dih_schontage': 'Kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen sind nicht geprüft.',
   'dih_quelle': 'Quelle:',
   'dih_art_jagdbann': 'Jagdbanngebiet',
   'dih_art_wildruhe': 'Wildruhezone',
@@ -16533,6 +16533,14 @@ window.GS_I18N_JS_STRINGS = {
   'dih_art_aue': 'Auengebiet',
   'dih_art_schiessen': 'Schiessanzeige',
   'dih_art_gebiet': 'Gebiet',
+  'dih_art_vogelreservat': 'Wasser- und Zugvogelreservat',
+  'dih_art_trockenwiese': 'Trockenwiese oder -weide',
+  'dih_art_amphibien': 'Amphibienlaichgebiet',
+  'dih_art_moorlandschaft': 'Moorlandschaft',
+  'dih_kein_heute': 'Für heute kein Schiessen gemeldet.',
+  'dih_ohne_zeiten': 'Keine Zeiten veröffentlicht.',
+  'dih_schutzzeit': 'Schutzzeit:',
+  'dih_stand': 'Stand:',
   // (kw) FR-8: der Frost-Schalter in den Einstellungen (data-i18n an #frost-melden-row)
   'lbl_settings_frost_melden': 'Frostgefahr melden',
   'lbl_settings_frost_melden_sub': 'Auf diesem Gerät, solange GreenScan offen ist und wo es lokale Meldungen erlaubt — dazu im Smart-Push, wenn er an ist.',
@@ -66436,7 +66444,11 @@ const GS_DIH_ARTEN = {
   'ch.bafu.bundesinventare-hochmoore': 'hochmoor',
   'ch.bafu.bundesinventare-flachmoore': 'flachmoor',
   'ch.bafu.bundesinventare-auen': 'aue',
-  'ch.vbs.schiessanzeigen': 'schiessen'
+  'ch.vbs.schiessanzeigen': 'schiessen',
+  'ch.bafu.bundesinventare-vogelreservate': 'vogelreservat',
+  'ch.bafu.bundesinventare-trockenwiesen_trockenweiden': 'trockenwiese',
+  'ch.bafu.bundesinventare-amphibien': 'amphibien',
+  'ch.bafu.bundesinventare-moorlandschaften': 'moorlandschaft'
 };
 
 function _gsDihAuswerten(results, heute) {
@@ -66444,6 +66456,7 @@ function _gsDihAuswerten(results, heute) {
   if (!Array.isArray(results) || !results.every(function(r) { return r && r.layerBodId; })) return unklar;
   let kanton = '';
   let rot = false;
+  let unlesbar = false;
   const gebiete = [];
   results.forEach(function(r) {
     const a = r.attributes || {};
@@ -66453,26 +66466,39 @@ function _gsDihAuswerten(results, heute) {
     }
     let art = _gsNachschlag(GS_DIH_ARTEN, r.layerBodId, 'gebiet');
     const zeiten = [];
+    let grund = '';
     if (art === 'park' && a.kategorie === 'SNP') { art = 'nationalpark'; rot = true; }
     if (art === 'schiessen') {
       // Parallele Listen; ein Tag kann mehrmals vorkommen. Ohne ausdrueckliches
       // "kein Schiessen" gilt ein heutiger Eintrag als Schiessen.
-      [].concat(a.belegungsdatum || []).forEach(function(tag, i) {
+      // Gelb sagt, warum. Ein Datum in anderer Schreibweise ist nicht „kein
+      // Schiessen heute“: die Ampel ist dann „unklar“ (Rot bleibt Rot).
+      const tage = [].concat(a.belegungsdatum == null ? [] : a.belegungsdatum);
+      const fremd = tage.some(function(tag) { return !/^\d{2}\.\d{2}\.\d{4}$/.test(tag); });
+      if (fremd) unlesbar = true;
+      let heuteSchuss = false;
+      tage.forEach(function(tag, i) {
         if (tag !== heute || (a.kein_schiessen || [])[i] === true) return;
-        rot = true;
+        rot = heuteSchuss = true;
         const von = (a.zeit_von || [])[i], bis = (a.zeit_bis || [])[i];
         if (von && bis) zeiten.push(von + '–' + bis);
       });
+      if (!heuteSchuss && !fremd) grund = tage.length ? 'kein_heute' : 'ohne_zeiten';
     }
-    gebiete.push({
+    const gebiet = {
       art: art,
       name: String(a.gebietsname || a.wrz_name || a.name || a.label || a.bezeichnung || ''),
-      link: String(a.refobjblatt || a.url_de || ''),
+      // Die Ebenen schreiben das Blatt verschieden; Wildruhezonen haben nur den Kantonslink.
+      link: String(a.refobjblatt || a.refobjblat || a.url_de || a.url_kanton || ''),
       zeiten: zeiten
-    });
+    };
+    if (grund) gebiet.grund = grund;
+    if (art === 'wildruhe' && a.best_de) gebiet.bestimmung = String(a.best_de);
+    if (art === 'wildruhe' && a.schutzzeit) gebiet.schutzzeit = String(a.schutzzeit);
+    gebiete.push(gebiet);
   });
   if (!kanton) return unklar;
-  return { zustand: rot ? 'rot' : (gebiete.length ? 'gelb' : 'grau'), kanton: kanton, gebiete: gebiete };
+  return { zustand: rot ? 'rot' : (unlesbar ? 'unklar' : (gebiete.length ? 'gelb' : 'grau')), kanton: kanton, gebiete: gebiete };
 }
 
 // Die Abfrage bei swisstopo. Der Punkt geht UNGERUNDET mit (kein _gsOrtGrob):
@@ -66502,8 +66528,12 @@ async function _gsDihFragen(lat, lng) {
     if (!r.ok) return _gsDihAuswerten(null);
     const j = await r.json();
     // „heute“ ist der Tag in der Schweiz, in der Schreibweise der Schiessanzeigen (TT.MM.JJJJ).
-    const heute = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
-    return _gsDihAuswerten(j.results, heute);
+    const jetzt = new Date();
+    const heute = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', day: '2-digit', month: '2-digit', year: 'numeric' }).format(jetzt);
+    const uhr = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(jetzt);
+    const aus = _gsDihAuswerten(j.results, heute);
+    aus.stand = heute + ', ' + uhr;
+    return aus;
   } catch (e) {
     return _gsDihAuswerten(null);
   }
@@ -66523,6 +66553,10 @@ function _gsDihHtml(e) {
     flachmoor: _t('dih_art_flachmoor', 'Flachmoor'),
     aue: _t('dih_art_aue', 'Auengebiet'),
     schiessen: _t('dih_art_schiessen', 'Schiessanzeige'),
+    vogelreservat: _t('dih_art_vogelreservat', 'Wasser- und Zugvogelreservat'),
+    trockenwiese: _t('dih_art_trockenwiese', 'Trockenwiese oder -weide'),
+    amphibien: _t('dih_art_amphibien', 'Amphibienlaichgebiet'),
+    moorlandschaft: _t('dih_art_moorlandschaft', 'Moorlandschaft'),
     gebiet: _t('dih_art_gebiet', 'Gebiet')
   };
   const sicht = _gsNachschlag({
@@ -66538,6 +66572,10 @@ function _gsDihHtml(e) {
       (g.name ? ' · ' + escHtml(g.name) : '') +
       (g.art === 'nationalpark' ? '<br>' + _t('dih_np_verbot', 'Sammeln ist hier verboten.') : '') +
       (zeiten ? '<br>' + _t('dih_heute', 'Heute wird geschossen:') + ' ' + escHtml(zeiten) : '') +
+      (g.grund === 'kein_heute' ? '<br>' + _t('dih_kein_heute', 'Für heute kein Schiessen gemeldet.') : '') +
+      (g.grund === 'ohne_zeiten' ? '<br>' + _t('dih_ohne_zeiten', 'Keine Zeiten veröffentlicht.') : '') +
+      (g.bestimmung ? '<br>' + escHtml(g.bestimmung) : '') +
+      (g.schutzzeit ? '<br>' + _t('dih_schutzzeit', 'Schutzzeit:') + ' ' + escHtml(g.schutzzeit) : '') +
       (/^https?:/i.test(link) ? '<br><a href="' + escHtml(link) + '" target="_blank" rel="noopener noreferrer">' + _t('dih_blatt', 'Amtliches Blatt öffnen') + '</a>' : '') +
       '</div>';
   }).join('');
@@ -66546,8 +66584,9 @@ function _gsDihHtml(e) {
     (e.zustand === 'unklar' ? '<div>' + _t('dih_unklar_warum', 'Keine lesbare Antwort, oder der Punkt liegt ausserhalb der Schweiz.') + '</div>' : '') +
     gebiete +
     '<div style="margin-top:6px;color:#444;">' + (e.kanton ? _t('dih_kanton', 'Kanton') + ' ' + escHtml(e.kanton) + '. ' : '') +
-    _t('dih_schontage', 'Kantonale Schontage und Höchstmengen sind nicht geprüft.') + '<br>' +
-    _t('dih_quelle', 'Quelle:') + ' swisstopo / geo.admin.ch</div></div>';
+    _t('dih_schontage', 'Kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen sind nicht geprüft.') + '<br>' +
+    _t('dih_quelle', 'Quelle:') + ' swisstopo / geo.admin.ch' +
+    (e.stand ? ' · ' + _t('dih_stand', 'Stand:') + ' ' + escHtml(e.stand) : '') + '</div></div>';
 }
 
 // Der Knopf im Popup. Gezeigt wird nur die Antwort zur juengsten Anfrage, zum selben

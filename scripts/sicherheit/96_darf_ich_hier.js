@@ -11,6 +11,16 @@ const schiess = (tage, kein, von, bis) => g('ch.vbs.schiessanzeigen',
 const JAGD = g('ch.bafu.bundesinventare-jagdbanngebiete',
   { gebietsname: 'Aletschwald', refobjblatt: 'https://example.org/nr32.pdf', label: 'anderes' });
 
+// Attribute in der Form, die der Dienst am 23.12.2026 lieferte: die Inventare
+// ausser Jagdbann schreiben „refobjblat“ (ein t), Wildruhezonen nur url_kanton.
+const BLATT = (ebene) => 'https://api3.geo.admin.ch/featureattachments/' + ebene + '/objectsheets/2025revision/nr4.pdf';
+const inventar = (kurz, mehr) => g('ch.bafu.bundesinventare-' + kurz,
+  { name: 'Fanel', objnummer: 4, refobjblat: BLATT('ch.bafu.bundesinventare-' + kurz), label: 'Fanel', ...mehr });
+const ruhe = (best_de, schutzzeit) => g('ch.bafu.wrz-wildruhezonen_portal',
+  { wrz_name: 'Engelberg (Nr. 21.Steinig-Stalden)', schutzs_de: 'rechtsverbindlich', best_de, schutzzeit, kanton: 'OW',
+    url_kanton: 'https://www.ow.ch/de/verwaltung/dienstleistungen/?dienst_id=2069', label: 'Engelberg' });
+const BEST = 'Zutrittsverbot abseits der eingezeichneten Wege, Leinenpflicht';
+
 const heute = () => new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
 
 // Das Karten-Popup echt oeffnen: Leaflet laden, Karte bauen, auf einen Punkt tippen.
@@ -87,7 +97,7 @@ module.exports = [
         { zustand: 'rot', kanton: 'VS', gebiete: [
           { art: 'schiessen', name: 'Platz', link: 'https://example.org/s', zeiten: ['0800–1130', '1330–1700'] }] },
         { zustand: 'gelb', kanton: 'VS', gebiete: [
-          { art: 'schiessen', name: 'Platz', link: 'https://example.org/s', zeiten: [] }] },
+          { art: 'schiessen', name: 'Platz', link: 'https://example.org/s', zeiten: [], grund: 'ohne_zeiten' }] },
       ];
       const falsch = soll.map((s, i) => JSON.stringify(erg[i]) === JSON.stringify(s) ? null : 'Antwort ' + (i + 1) + ': ' + JSON.stringify(erg[i])).filter(Boolean);
       return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: '3 Antworten vollständig verglichen' };
@@ -106,6 +116,10 @@ module.exports = [
         'ch.bafu.bundesinventare-flachmoore': 'flachmoor',
         'ch.bafu.bundesinventare-auen': 'aue',
         'ch.vbs.schiessanzeigen': 'schiessen',
+        'ch.bafu.bundesinventare-vogelreservate': 'vogelreservat',
+        'ch.bafu.bundesinventare-trockenwiesen_trockenweiden': 'trockenwiese',
+        'ch.bafu.bundesinventare-amphibien': 'amphibien',
+        'ch.bafu.bundesinventare-moorlandschaften': 'moorlandschaft',
         constructor: 'gebiet',
       };
       const ebenen = Object.keys(soll);
@@ -114,8 +128,98 @@ module.exports = [
       return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: ebenen.length + ' Ebenen' };
     },
   },
+  zustaende('Ampel · ein Schiessdatum, das nicht TT.MM.JJJJ ist, macht „unklar“ — nie milder, Rot bleibt Rot', [
+    ['ISO-Datum', [K, schiess(['2026-12-23'], [false])], 'unklar'],
+    ['ohne führende Null', [K, schiess(['3.1.2027'], [false])], 'unklar'],
+    ['leerer Text', [K, schiess([''], [false])], 'unklar'],
+    ['null in der Liste', [K, schiess([null], [false])], 'unklar'],
+    ['unlesbar neben einem anderen Tag', [K, schiess(['24.12.2026', 'morgen'], [false, false])], 'unklar'],
+    ['unlesbar neben einem anderen Gebiet', [K, JAGD, schiess(['morgen'], [false])], 'unklar'],
+    ['unlesbar, aber heute wird geschossen', [K, schiess(['morgen', HEUTE], [false, false])], 'rot'],
+    ['unlesbar, aber Nationalpark', [park('SNP'), schiess(['morgen'], [false]), K], 'rot'],
+  ]),
   {
-    name: 'Ampel · die Abfrage nennt alle zehn Ebenen und den ungerundeten Punkt',
+    name: 'Ampel · die vier Inventare sind gelb, mit Name und Blatt („refobjblat“) — auch Moore und Auen',
+    lauf: async (seite) => {
+      const kurz = ['vogelreservate', 'trockenwiesen_trockenweiden', 'amphibien', 'moorlandschaften', 'hochmoore', 'flachmoore', 'auen'];
+      const erg = await messen(seite, kurz.map(k => [K, inventar(k)]));
+      const falsch = kurz.map((k, i) => {
+        const x = erg[i].gebiete[0] || {};
+        return erg[i].zustand === 'gelb' && x.name === 'Fanel' && x.link === BLATT('ch.bafu.bundesinventare-' + k) ? null : k + ': ' + JSON.stringify(erg[i]);
+      }).filter(Boolean);
+      return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: kurz.length + ' Inventare' };
+    },
+  },
+  {
+    name: 'Ampel · Popup: neue Arten benannt, Wildruhezone mit Bestimmung, Schutzzeit und Kantonslink, Schiessplatz sagt warum gelb',
+    lauf: async (seite, h) => {
+      await karte(seite);
+      const r = await seite.evaluate(async (lagen) => {
+        const aus = {};
+        try {
+          for (const [was, results] of Object.entries(lagen)) {
+            gsMap.closePopup();
+            window._gsFetch = async () => window.__antwort(results);
+            const pop = await window.__tipp(46.85663, 8.39572);
+            pop.querySelector('#gs-dih-btn').click(); await window.__warte();
+            const ziel = pop.querySelector('#gs-dih');
+            aus[was] = { text: ziel.textContent, imgs: ziel.querySelectorAll('img').length, links: Array.from(ziel.querySelectorAll('a')).map(a => a.getAttribute('href')) };
+          }
+        } finally { window._gsFetch = window.__dihEcht; }
+        return aus;
+      }, {
+        neu: [K, inventar('vogelreservate'), inventar('trockenwiesen_trockenweiden'), inventar('amphibien'), inventar('moorlandschaften')],
+        ruhe: [K, ruhe(BEST, '01.12. - 30.04.')],
+        boese: [K, ruhe(h.BOESE, '<b>immer</b>')],
+        kein: [K, schiess([heute()], [true])],
+        anders: [K, schiess(['01.01.2000'], [false])],
+        ohne: [K, schiess(null, null)],
+      });
+      const falsch = [];
+      const hat = (was, ...t) => t.filter(x => !r[was].text.includes(x)).forEach(x => falsch.push(was + ': „' + x + '“ fehlt'));
+      hat('neu', 'Wasser- und Zugvogelreservat', 'Trockenwiese oder -weide', 'Amphibienlaichgebiet', 'Moorlandschaft', 'Fanel');
+      hat('ruhe', BEST, 'Schutzzeit: 01.12. - 30.04.');
+      hat('boese', h.BOESE, '<b>immer</b>');
+      hat('kein', 'Für heute kein Schiessen gemeldet.');
+      hat('anders', 'Für heute kein Schiessen gemeldet.');
+      hat('ohne', 'Keine Zeiten veröffentlicht.');
+      if (r.ohne.text.includes('Für heute kein') || r.kein.text.includes('Keine Zeiten')) falsch.push('Grund verwechselt');
+      if (JSON.stringify(r.ruhe.links) !== '["https://www.ow.ch/de/verwaltung/dienstleistungen/?dienst_id=2069"]') falsch.push('Kantonslink: ' + JSON.stringify(r.ruhe.links));
+      if (r.boese.imgs || (await h.pwned()) !== null) falsch.push('Servertext wird ausgeführt');
+      return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: '6 Antworten im echten Popup' };
+    },
+  },
+  {
+    name: 'Ampel · Popup: „Stand: TT.MM.JJJJ, HH:MM“ in Zürcher Zeit steht bei der Quelle, derselbe Augenblick wie „heute“',
+    lauf: async (seite) => {
+      await karte(seite);
+      // [Uhr in UTC, Tag in Zuerich, Stand]
+      const uhren = [
+        ['2026-12-23T23:05:00Z', '24.12.2026', 'Stand: 24.12.2026, 00:05'],
+        ['2026-06-30T12:07:00Z', '30.06.2026', 'Stand: 30.06.2026, 14:07'],
+      ];
+      const r = await seite.evaluate(async ([liste, kanton]) => {
+        const EchtDate = window.Date;
+        const aus = [];
+        try {
+          for (const [uhr, tag] of liste) {
+            gsMap.closePopup();
+            window._gsFetch = async () => window.__antwort([kanton, { layerBodId: 'ch.vbs.schiessanzeigen', attributes: { belegungsdatum: [tag], kein_schiessen: [false] } }]);
+            const pop = await window.__tipp(46.5, 7.5);
+            window.Date = class extends EchtDate { constructor(...a) { if (a.length) super(...a); else super(uhr); } static now() { return new EchtDate(uhr).getTime(); } };
+            pop.querySelector('#gs-dih-btn').click(); await window.__warte();
+            window.Date = EchtDate;
+            aus.push([pop.querySelector('#gs-dih > div > div:last-child').textContent, pop.querySelector('#gs-dih').textContent]);
+          }
+        } finally { window._gsFetch = window.__dihEcht; window.Date = EchtDate; }
+        return aus;
+      }, [uhren, K]);
+      const falsch = r.map((x, i) => x[0].includes(uhren[i][2]) && x[0].includes('swisstopo') && x[1].includes('Hier heute nicht') ? null : uhren[i][0] + ': ' + x[0]).filter(Boolean);
+      return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: uhren.length + ' Uhrzeiten' };
+    },
+  },
+  {
+    name: 'Ampel · die Abfrage nennt alle vierzehn Ebenen und den ungerundeten Punkt',
     lauf: async (seite) => {
       const adresse = await seite.evaluate(() => _gsDihUrl(46.123456789, 7.987654321));
       const u = new URL(adresse);
@@ -124,11 +228,13 @@ module.exports = [
         imageDisplay: '1000,1000,96', mapExtent: '5.9,45.8,10.6,47.9', returnGeometry: 'false', lang: 'de',
         layers: 'all:ch.bafu.bundesinventare-jagdbanngebiete,ch.bafu.wrz-wildruhezonen_portal,ch.bafu.waldreservate,'
           + 'ch.pronatura.naturschutzgebiete,ch.bafu.schutzgebiete-paerke_nationaler_bedeutung,ch.bafu.bundesinventare-hochmoore,'
-          + 'ch.bafu.bundesinventare-flachmoore,ch.bafu.bundesinventare-auen,ch.vbs.schiessanzeigen,ch.swisstopo.swissboundaries3d-kanton-flaeche.fill',
+          + 'ch.bafu.bundesinventare-flachmoore,ch.bafu.bundesinventare-auen,ch.vbs.schiessanzeigen,'
+          + 'ch.bafu.bundesinventare-vogelreservate,ch.bafu.bundesinventare-trockenwiesen_trockenweiden,'
+          + 'ch.bafu.bundesinventare-amphibien,ch.bafu.bundesinventare-moorlandschaften,ch.swisstopo.swissboundaries3d-kanton-flaeche.fill',
       };
       const falsch = Object.keys(soll).filter(k => u.searchParams.get(k) !== soll[k]).map(k => k + '=' + u.searchParams.get(k));
       if (u.origin + u.pathname !== 'https://api3.geo.admin.ch/rest/services/all/MapServer/identify') falsch.push(u.origin + u.pathname);
-      return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: '10 Ebenen, Punkt genau' };
+      return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: '14 Ebenen, Punkt genau' };
     },
   },
   {
@@ -222,7 +328,7 @@ module.exports = [
         grau: ['Nichts gefunden. Das ist keine Erlaubnis.'],
         unklar: ['Nicht prüfbar.'],
       };
-      const immer = ['Kantonale Schontage und Höchstmengen sind nicht geprüft', 'swisstopo / geo.admin.ch'];
+      const immer = ['Kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen sind nicht geprüft.', 'swisstopo / geo.admin.ch'];
       const falsch = [];
       for (const [was, z] of Object.entries(r.zustaende)) {
         if (z.vor.anfragen !== 0) falsch.push(was + ': Anfrage vor dem Knopf');
@@ -330,7 +436,8 @@ module.exports = [
             const oben = document.elementFromPoint(r.left + 3, r.top + Math.min(r.height / 2, 10));
             return r.height > 0 && r.top >= m.top && r.bottom <= m.bottom && r.left >= m.left && r.right <= m.right && !!oben && el.contains(oben);
           };
-          const lagen = { grau: [kanton], 'fünf Gebiete': [kanton, snp, jagd, jagd, jagd, jagd] };
+          const lang = { layerBodId: 'ch.bafu.wrz-wildruhezonen_portal', attributes: { wrz_name: 'Engelberg (Nr. 21.Steinig-Stalden)', best_de: 'Zutrittsverbot abseits der eingezeichneten Wege, Leinenpflicht', schutzzeit: '01.12. - 30.04.', url_kanton: 'https://www.ow.ch/' } };
+          const lagen = { grau: [kanton], 'fünf Gebiete': [kanton, snp, jagd, jagd, jagd, jagd], 'Wildruhezone mit Bestimmung': [kanton, lang] };
           try {
             gsMap.invalidateSize(false); await warte(300);
             for (const [was, results] of Object.entries(lagen)) {
@@ -363,7 +470,7 @@ module.exports = [
           if (getComputedStyle(document.getElementById('gs-map-compass')).visibility === 'hidden') falsch.push('Kompass bleibt nach dem Schliessen unsichtbar');
           return falsch;
         }, [K, JAGD, park('SNP')]);
-        return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: '2 Antworten, Rechtecke gegen #gs-map' };
+        return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: '3 Antworten, Rechtecke gegen #gs-map' };
       } finally {
         await seite.setViewportSize({ width: 412, height: 915 });
         await seite.evaluate(() => { gsMap.closePopup(); gsMap.invalidateSize(false); });
