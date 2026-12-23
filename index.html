@@ -2741,7 +2741,7 @@ window._gsArtenFehlstart = function () {
     var s = document.createElement('script');
     // Cache umgehen: eine ANDERE Adresse, sonst liefert derselbe kaputte
     // Cache-Eintrag noch einmal dasselbe.
-    s.src = 'data/plants.v1.js?v=18&r=' + Date.now();
+    s.src = 'data/plants.v1.js?v=19&r=' + Date.now();
     s.onerror = window._gsArtenFehlstart;
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
@@ -2758,7 +2758,7 @@ window._gsArtenFehlstart = function () {
   }
 };
 </script>
-  <script src="data/plants.v1.js?v=18" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
+  <script src="data/plants.v1.js?v=19" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════
 // v31.89 — EIN WIDERSPRUCH AUF DERSELBEN KARTE
@@ -86101,6 +86101,16 @@ window.GS_RELEASES = [
       ]
   },
   {
+    v: 'v33.128', date: '23.12.2026',
+      headline: 'Huflattich und Natternkopf sind nicht essbar — und ein Pilzname sagt nicht mehr „Essbar“',
+      summary: 'Giftlinie (Koordination 2, Brett 3ba5; Brett f82001e0): Huflattich (P016, H033) und Natternkopf (P118) enthalten Pyrrolizidinalkaloide und stehen jetzt in jedem Eintrag als nicht essbar, mit Warnung statt Verwendungsvorschlag; die beiden anderen Huflattich- und Natternkopf-Einträge taten das schon. Der Perlpilz-Eintrag PI446 hiess „Perlpilz (Essbar)“ — ein Name mit Zusage, obwohl der Pilz roh giftig ist — und heisst jetzt „Rötender Perlpilz“. Nur die vorsichtige Richtung: drei Einträge weniger essbar, keine Giftstufe gesenkt, keine Id entfällt. Eigenes Wissen, nicht von einer Fachperson geprüft.',
+      user_summary: 'Huflattich und Natternkopf sind nicht zum Essen gedacht, sie enthalten Stoffe, die die Leber schädigen können. Und der Perlpilz heisst nicht mehr „Perlpilz (Essbar)“.',
+      user_items: [
+        {emoji:'🌼', bold:'Huflattich und Natternkopf:', text:' nicht essen. Beide enthalten Pyrrolizidinalkaloide, die die Leber schädigen können; die Einträge sagen es jetzt überall.'},
+        {emoji:'🍄', bold:'Perlpilz:', text:' roh ist er giftig, nur gut gekocht essbar. Der Eintrag heisst nicht mehr „Perlpilz (Essbar)“, sondern „Rötender Perlpilz“.'},
+      ],
+    },
+  {
     v: 'v33.127', date: '23.12.2026',
       headline: 'Die Weissfichte ist neu in der Artenliste — die Art hinter der Zuckerhutfichte',
       summary: 'Die Zuckerhutfichte ist die Sorte „Conica“ der Weissfichte (Picea glauca); die Liste führt Arten, keine Sorten, deshalb steht jetzt die Weissfichte drin und nennt die Zuckerhutfichte in der Beschreibung. Hoya compacta kommt nicht dazu: es ist eine Sorte der Wachsblume (Hoya carnosa), die schon dreimal in der Liste steht. Jetzt 3\u2019369 Arten in 4\u2019570 Einträgen. Nicht giftig, nicht essbar; Angaben aus eigenem Wissen, nicht von einer Fachperson geprüft. Gemessen: keine bisherige Marke und keine Sperre ändert sich.',
@@ -86318,17 +86328,6 @@ window.GS_RELEASES = [
         {emoji:'☠️', bold:'Die Artenliste zählt, nicht die KI:', text:' schreibt Lina etwa „Maiglöckchen ist ungiftig“, zeigt die Karte trotzdem „Tödlich giftig“, so wie unsere Artenliste die Art führt.'},
         {emoji:'🔒', bold:'Nichts lädt von selbst:', text:' Bild und Text einer Art holt die App erst, wenn du ihre Karte antippst.'},
         {emoji:'🛡️', bold:'Neue Arten aus dem Scanner:', text:' Name, Latein und Familie, die die KI einer neuen Art gibt, werden gesäubert wie jeder Text der KI, bevor sie in der Artenliste und bei Lina stehen.'},
-      ]
-  },
-  {
-    v: 'v33.109', date: '13.12.2026',
-      headline: 'Die Giftstufe der KI gilt überall so, wie die Scan-Karte sie zeigt — Steckbrief, Alternativen, Verlauf und Lina',
-      summary: 'K-STUFE 2 und LR-1/LR-2 aus der Lese-Prüfung zu v33.108. Steckbrief, Leiste der anderen Möglichkeiten, Verlauf, Scan in der Cloud, eigene Art, Vorschlag, die gewählte und die bisherige Bestimmung lesen die Stufe der KI mit derselben Regel wie die Karte: eine ganze Zahl bis 5, „giftig“ ohne Zahl als eigene Angabe, nie eine erfundene 3 oder 4 und keine 0 für „nicht bekannt“. Die Prüfung auf der Karte sagt es, wenn die KI eine Art giftiger einstuft als unsere Artenliste oder eine Art mit Stufe 0 „giftig“ nennt — vorher stand dort „stimmt überein“ bzw. „es gilt die unserer Artenliste“. Lina und der Scan-Chat nennen ein „giftig“ der KI auch dort, wo die Karte die Stufe der Liste zeigt; seit v33.108 ging es bei Stufe 1 und 2 der Liste verloren. Eine Stufe als Zeichenkette wie „3.“ liest die App als Zahl.',
-      user_summary: 'Die Giftstufe der KI gilt jetzt überall so, wie die Scan-Karte sie zeigt: im Steckbrief, bei den anderen Möglichkeiten, im Verlauf und bei Lina.',
-      user_items: [
-        {emoji:'☠️', bold:'Überall dieselbe Giftstufe:', text:' Steckbrief, die Leiste der anderen Möglichkeiten und der Scan-Verlauf lesen die Giftstufe der KI jetzt wie die Scan-Karte. Sagt die KI nur „giftig“, ohne Zahl, steht „Giftig laut KI“, nie eine erfundene Stufe.'},
-        {emoji:'🌿', bold:'Lina und der Scan-Chat:', text:' nennt die KI eine Art „giftig“, ohne Zahl, sagen beide das wieder, auch wenn unsere Artenliste die Art leicht oder mässig giftig führt. Seit v33.108 ging es dort verloren.'},
-        {emoji:'🔎', bold:'Prüfung auf der Karte:', text:' stuft die KI eine Art giftiger ein als unsere Artenliste, sagt die Prüfung das, statt „stimmt überein“.'},
       ]
   },
 ];

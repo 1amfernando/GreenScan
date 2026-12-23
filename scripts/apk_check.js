@@ -170,7 +170,7 @@ public class Fahrer {
   static void z(String k, String v) { out.append(k).append('\\t').append(v == null ? "NULL" : v).append('\\n'); }
   public static void main(String[] a) throws Exception {
     String[] pfade = { "/", "", "/?source=app", "/index.html",
-      "/data/plants.v1.js?v=18", "/assets/leaflet.css", "/icons/icon-192.png?v=2",
+      "/data/plants.v1.js?v=19", "/assets/leaflet.css", "/icons/icon-192.png?v=2",
       "/gibtsnicht.js", "/x#anker",
       "/../_headers", "/..%2f_headers", "/%2e%2e/x", "/%252e%252e/x",
       "/a/../../b", "/a\\\\b", "//index.html" };
@@ -221,7 +221,7 @@ public class Fahrer {
 
   const erwartetN = {
     'N:/': 'index.html', 'N:': 'index.html', 'N:/?source=app': 'index.html',
-    'N:/index.html': 'index.html', 'N:/data/plants.v1.js?v=18': 'data/plants.v1.js',
+    'N:/index.html': 'index.html', 'N:/data/plants.v1.js?v=19': 'data/plants.v1.js',
     'N:/assets/leaflet.css': 'assets/leaflet.css', 'N:/icons/icon-192.png?v=2': 'icons/icon-192.png',
     'N:/gibtsnicht.js': 'gibtsnicht.js', 'N:/x#anker': 'x', 'N://index.html': 'index.html',
   };
@@ -1402,6 +1402,8 @@ const EXPORTE = [
       window._gsSim.film({ titel: 'Kurz', szenen: [{ von: 20, bis: 22, sek: 3 }] }); const b = document.getElementById('gs-sim-film-video'); return !!b && !b.hidden;
     },
     offen: 'WebGL oder MediaRecorder fehlt hier — das Video ist NICHT geprueft',
+    // Danach zu, wie eine Person es tut: beide 3D-Ansichten zeichneten sonst weiter und bremsten K3 (5 MB) ueber seine Frist.
+    nach: () => { gsSimZu(); const s = window._gsGardenScan3DScene; if (s) s.dispose(); },
     // Unter der gestellten Uhr (clock.setFixedTime) zaehlt ein Bild 16 ms, gleich wie lange es wirklich dauert: ohne Grafikkarte brauchte der
     // 3-s-Film damit rund 60 s (CI 23.12.2026). Darum wird er hier im Takt weitergeschaltet; die echte Dauer misst planer_check „VS · Video“.
     aufruf: () => { document.getElementById('gs-sim-film-video').click(); const w = setInterval(() => { const f = window._gsSim && window._gsSim.filmStand(); if (!f || f.zu) return clearInterval(w); window._gsSim.filmSchritt(0.25); }, 250); }, erfolg: /Video gespeichert/,
