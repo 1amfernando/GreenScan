@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-a9f316c1",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:30:07",
+  "von": "sitzung/hilfe/ablauf",
+  "stand": "v33.133",
+  "titel": "erledigt: Scanner: die Kamera kann im Hintergrund öffnen (Rückkehr plant initScanner nach 180 ms, fragt document.hidden nicht)",
+  "ergebnis": "erledigt",
+  "wohin": "Branch hilfe/ablauf, tryStartCamera",
+  "geschwister": "vier Fenster mit eigener Kamera (Diagnose, Garten-Scan, Lichtmesser, 10-Punkt-Messung) öffneten im Hintergrund ebenso: gemessen mit echtem getUserMedia, eigener Commit (_gsFensterKamera)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-103c1c07"
+    }
+  ]
+}

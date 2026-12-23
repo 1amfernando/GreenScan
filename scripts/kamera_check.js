@@ -1215,6 +1215,37 @@ function KC_FAELLE() {
       delete document.hidden;
       return [still && w.stream() === null && !w.karten().length && w.live().length === 0, { still, s: w.stream(), k: w.karten() }];
     },
+    async 'F11c Rückkehr aus dem Hintergrund: wird die App binnen 180 ms wieder verborgen (oder der Scanner verlassen), wird KEINE Kamera angefragt; bei der nächsten Rückkehr geht sie wieder auf'() {
+      const w = welt({ geraete: android, capsVon: () => ({}) }); await w.start();
+      const sicht = (weg) => { if (weg) Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); else delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); };
+      const pq = navigator.permissions.query; navigator.permissions.query = async () => ({ state: 'granted' });
+      try {
+        const n0 = w.gums().length;
+        sicht(true); const zu = w.live().length;
+        sicht(false); await w.takt(40); sicht(true); await w.takt(300);
+        const verborgen = w.gums().length - n0;
+        sicht(false); await w.takt(40); _gsCurrentTab = 'home'; stopCamera(); await w.takt(300);
+        const verlassen = w.gums().length - n0;
+        _gsCurrentTab = 'scanner';
+        sicht(true); sicht(false); await w.takt(300);
+        const zurueck = w.gums().length - n0; if (w.wartend.length) await w.loese(0);
+        await w.takt(20);
+        return [zu === 0 && verborgen === 0 && verlassen === 0 && zurueck === 1 && w.live().length === 1 && !!w.stream(), { zu, verborgen, verlassen, zurueck, live: w.live() }];
+      } finally { delete document.hidden; navigator.permissions.query = pq; _gsCurrentTab = 'scanner'; }
+    },
+    async 'F11d Erster Start mit Hinweis (Erlaubnis noch nie erteilt): verschwindet die App, bevor der Browser gefragt wird, fragt niemand im Hintergrund; sichtbar kommen Frage und Start'() {
+      const w = welt({ geraete: android, capsVon: () => ({}) });
+      const lauf = async (weg) => {
+        stopCamera(); cameraPermGranted = false; const n0 = w.gums().length;
+        initScanner(); await w.takt(50);
+        if (weg) Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+        for (let i = 0; i < 26; i++) { await w.takt(50); if (w.wartend.length) await w.loese(0); }
+        const n = w.gums().length - n0; delete document.hidden; return n;
+      };
+      try { const weg = await lauf(true), da = await lauf(false);
+        return [weg === 0 && da === 2 && w.live().length === 1, { weg, da, live: w.live() }]; }
+      finally { delete document.hidden; cameraPermGranted = true; }
+    },
     async 'F12 Front und zurück: vor der Frontkamera keine Leiste; zurück ist markiert, was LÄUFT, und ein Tipp auf Tele öffnet Tele'() {
       const w = welt({ geraete: android, capsVon: () => ({}), seiteVon: seite }); await w.start();
       await w.tipp(2);

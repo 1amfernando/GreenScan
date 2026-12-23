@@ -35974,7 +35974,7 @@ function initScanner(){
       icon: '📷',
       title: 'Kamera starten',
       text: 'GreenScan braucht Kamera-Zugriff um Arten direkt zu bestimmen.',
-      nochDa: function () { return _gsCurrentTab === 'scanner'; }
+      nochDa: function () { return _gsCurrentTab === 'scanner' && !document.hidden; }
     });
     return;
   }
@@ -36026,6 +36026,9 @@ function tryStartCamera(){
   // `getUserMedia` (Tab-Wechsel + Rueckkehr aus dem Hintergrund + „Erneut
   // versuchen") ergaben zwei Streams, und der erste lief unsichtbar weiter.
   if (_gsKamStartLaeuft) return _gsKamStartLaeuft;
+  // Brett 103c1c07: die Rueckkehr plant ihren Start 180 ms voraus, der erste Start 100 ms. Ist die App bis dahin wieder
+  // verborgen oder der Scanner verlassen, fragt niemand die Kamera an — das naechste Zurueckkommen startet sie.
+  if (document.hidden || (typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab !== 'scanner')) return Promise.resolve();
   _gsKamSpaet = null;                 // ein neuer Start („Kamera erneut öffnen", Tab, Rueckkehr): ein spaetes Ja eines alten Wechsels gilt nicht mehr
   var w = _gsKamWechsel;
   if (w && w.gen === _gsKamGen) {
