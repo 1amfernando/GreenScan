@@ -16059,7 +16059,7 @@ window.gsI18n = (function(){
         // v30.18: kurzen source_text→translated-Map für gsI18n.tText (Toasts) ableiten + persistieren (quota-tolerant)
         try {
           var _short = {};
-          Object.keys(srcMap).forEach(function(k){ if (k && k.length < 120) _short[k] = srcMap[k]; });
+          Object.keys(srcMap).forEach(function(k){ if (k && k.length < GS_I18N_SATZ_MAX) _short[k] = srcMap[k]; });
           srcMaps[lang] = _short;
           // v31.03: wie beim Bundle nur die aktuelle Sprache sichern — sonst waechst
           // auch diese Map mit jeder je besuchten Sprache weiter.
@@ -18136,16 +18136,19 @@ window.GS_I18N_JS_STRINGS = {
 // (die App holt ihre index.html) und aus dem Dokument; die Liste speist sich
 // aus dem Code, niemand pflegt sie von Hand. Reine Funktion, damit i18n_check
 // sie mit dem Dateiinhalt rechnen kann.
+// b7d9: EINE Grenze für Sammler und Lader. Bis hierher standen dort zwei feste 120 — 29 Sätze darüber (die Sperre
+// der Artenliste, „Behandle ihn wie einen giftigen Pilz“, Löschen und Kündigen) blieben in fr/it/en/es deutsch.
+var GS_I18N_SATZ_MAX = 300;
+window.GS_I18N_SATZ_MAX = GS_I18N_SATZ_MAX;
 function gsI18nMeldungenAusQuelltext(quelltext) {
   var out = {};
   var txt = String(quelltext || '');
-  var entkomm = function (lit) { return lit.replace(/\\'/g, "'").replace(/\\n/g, '\n').replace(/\\\\/g, '\\'); };
+  var entkomm = function (lit) { return lit.replace(/\\(?:u([0-9a-fA-F]{4})|(.))/g, function (_t, h, z) { return h ? String.fromCharCode(parseInt(h, 16)) : z === 'n' ? '\n' : z; }); };
   var hash = function (str) { var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   var nimm = function (lit) {
     var t = entkomm(lit).trim();
-    if (t.length < 2 || t.length >= 120) return;
+    if (t.length < 2 || t.length >= GS_I18N_SATZ_MAX) return;
     if (!/[A-Za-zÄÖÜäöüß]{2,}/.test(t)) return;          // nur Emoji oder Zahlen: nichts zu übersetzen
-    if (/^[a-z_][\w.-]*$/.test(t)) return;                // ein Schlüssel, kein Satz
     out['msg_' + hash(t)] = t;
   };
   // a) erstes Argument als Literal — aber nicht, wenn danach mit + weitergebaut wird
@@ -18155,11 +18158,12 @@ function gsI18nMeldungenAusQuelltext(quelltext) {
   var re1 = /(?:gsToast|showProfileToast|gsConfirmModal|_gsSatz)\(\s*'((?:[^'\\]|\\.)*)'\s*([,)+])/g, m;
   while ((m = re1.exec(txt))) { if (m[2] !== '+') nimm(m[1]); }
   // b) Objekt-Form: title/body/message/okText/cancelText/placeholder als Literal
-  var re2 = /(?:gsToast|showProfileToast|gsConfirmModal|gsPromptModal)\(\s*\{/g;
+  //    — auch als zweites Argument, auch als letztes Feld, auch unter den Zweitnamen text/ok/cancel (v28.29)
+  var re2 = /(?:gsToast|showProfileToast|gsConfirmModal|gsPromptModal)\(\s*(?:'(?:[^'\\]|\\.)*'\s*,\s*)?\{/g;
   while ((m = re2.exec(txt))) {
     var ende = txt.indexOf('})', m.index); if (ende < 0 || ende - m.index > 1200) continue;
     var blk = txt.slice(m.index, ende);
-    var re3 = /(?:title|body|message|okText|cancelText|placeholder)\s*:\s*'((?:[^'\\]|\\.)*)'\s*([,}+])/g, k;
+    var re3 = /\b(?:title|body|message|text|ok|cancel|okText|cancelText|placeholder)\s*:\s*'((?:[^'\\]|\\.)*)'\s*([,}+]|$)/g, k;
     while ((k = re3.exec(blk))) { if (k[2] !== '+') nimm(k[1]); }
   }
   return out;
@@ -18170,7 +18174,7 @@ window.gsI18nMeldungenAusQuelltext = gsI18nMeldungenAusQuelltext;
 function gsI18nDokumentPhrasen() {
   var out = {};
   var hash = function (str) { var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-  var nimm = function (t) { t = String(t || '').trim(); if (t.length >= 2 && t.length < 120 && /[A-Za-zÄÖÜäöüß]{2,}/.test(t)) out['msg_' + hash(t)] = t; };
+  var nimm = function (t) { t = String(t || '').trim(); if (t.length >= 2 && t.length < GS_I18N_SATZ_MAX && /[A-Za-zÄÖÜäöüß]{2,}/.test(t)) out['msg_' + hash(t)] = t; };
   try {
     document.querySelectorAll('[placeholder],[aria-label]').forEach(function (el) {
       ['placeholder', 'aria-label'].forEach(function (a) { if (el.hasAttribute(a)) nimm(el.getAttribute('data-i18n-orig-' + a) || el.getAttribute(a)); });
