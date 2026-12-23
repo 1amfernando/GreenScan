@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.141.20261223">
+<meta name="app-version" content="33.142.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -10559,7 +10559,7 @@ function _gsSmartSpeciesEmoji(sp){
   // 134 Eintraege bekamen ein anderes Symbol, darunter die Christrose mit 🌿
   // statt ☠️ (Eintrag tox 3, Art tox 5).
   var a = (typeof _gsArtAnzeige === 'function') ? _gsArtAnzeige(sp) : sp;
-  return (a.tox >= 4) ? '☠️' : (a.edible ? '🍽️' : (a.medicinal ? '💊' : (a.cat==='pilz' ? '🍄' : (a.cat==='baum' ? '🌳' : '🌿'))));
+  return (a.tox >= 4) ? '☠️' : (gsIstEssbar(sp) ? '🍽️' : (a.medicinal ? '💊' : (a.cat==='pilz' ? '🍄' : (a.cat==='baum' ? '🌳' : '🌿'))));   // v33.142: gsIstEssbar statt a.edible — ein ungepruefter Eintrag ist keine Zusage
 }
 function _gsSmartMatchDB(name){
   if (!name || typeof DB === 'undefined' || !Array.isArray(DB)) return null;
@@ -10641,7 +10641,7 @@ window._gsCollGatherSourceItems = async function(){
 // System-Sammlungen. Debounced, idempotent, läuft bei Boot + nach Mutationen.
 window.GS_SYSTEM_COLLECTIONS = [
   { key:'sys_giftig',     emoji:'☠️', name:'Giftige',        test:function(sp){ return !!sp && sp.tox >= 4; } },
-  { key:'sys_essbar',     emoji:'🍽️', name:'Essbare',        test:function(sp){ return !!sp && !!sp.edible; } },
+  { key:'sys_essbar',     emoji:'🍽️', name:'Essbare',        test:function(sp){ return gsIstEssbar(sp); } },   // v33.142: dieselbe Frage wie der Filter „✅ Essbar" (68 ungepruefte standen hier)
   { key:'sys_heil',       emoji:'💊', name:'Heilpflanzen',   test:function(sp){ return !!sp && !!sp.medicinal; } },
   { key:'sys_geschuetzt', emoji:'🛡️', name:'Geschützte',     test:function(sp){ return !!sp && !!sp.protected; } },
   { key:'sys_pilz',       emoji:'🍄', name:'Pilze',          test:function(sp){ return !!sp && sp.cat === 'pilz'; } },
@@ -12710,7 +12710,7 @@ function _gsBlMarken(s) {
   var esc = (typeof gsEscHtml === 'function') ? gsEscHtml : function (x) { return String(x == null ? '' : x); };
   var m = [];
   if (s.toxic || (s.tox && +s.tox > 0)) m.push('<span class="gs-bl-mark gs-bl-gift">☠️ giftig</span>');
-  else if (s.edible) m.push('<span class="gs-bl-mark gs-bl-essbar">🍽️ essbar</span>');
+  else if (gsIstEssbar(s)) m.push('<span class="gs-bl-mark gs-bl-essbar">🍽️ essbar</span>');   // v33.142: nie an einem ungeprueften Eintrag
   if (s.protected) m.push('<span class="gs-bl-mark gs-bl-schutz">🛡️ geschützt</span>');
   // v32.45: „–" ist ein Platzhalter (20 Arten, X301–X320), kein Wert — die
   // Karte (openDetail) schliesst ihn seit jeher aus, der Kalender zeigte
@@ -14411,7 +14411,7 @@ function dqHabitatBucket(h) {
 // S2 (08.12.2026): das Quiz WERTET — eine eigene Art (Scan, KI-Steckbrief) oder eine ohne Giftstufe gehoert in keinen
 // Fragen-Pool. „Wie giftig ist …?" haette sonst „Nicht giftig" als richtig gewertet, wo niemand etwas geprueft hat; und eine
 // eigene Art verschob den Pool, aus dem das Tagesquiz seine Art zieht (eine Art mehr → eine andere Tagesfrage).
-function _gsQuizArt(sp) { return !!sp && !sp._eigen && typeof sp.tox === 'number' && isFinite(sp.tox); }
+function _gsQuizArt(sp) { return !!sp && !sp._eigen && !sp._unverified && typeof sp.tox === 'number' && isFinite(sp.tox); }   // v33.142: ein ungepruefter Eintrag ist keine richtige Antwort („Tabak: Nicht giftig ✅")
 window._gsQuizArt = _gsQuizArt;
 function dqBuildQuestion(sp, typeIdx, others) {
   // v33.27: das Quiz WERTET — Giftstufe (Typ 2) und Essbarkeit (Typ 5) kommen
@@ -14896,9 +14896,13 @@ function _gsTrainingArtZuSchluessel(k) {
   var lat = String(k || '').split('|')[0];
   if (!lat || typeof DB === 'undefined' || !DB) return null;
   // S2: eine eigene Art (Scan, KI-Steckbrief) traegt keine gepruefte Angabe — eine Karte zu ihr gibt es nicht (_gsQuizArt)
-  if (lat.indexOf('id:') === 0) { var id = lat.slice(3); return DB.find(function (s) { return s && s.id === id && _gsQuizArt(s); }) || null; }
+  // v33.142: neue Fragen zieht das Quiz nur noch aus geprueften Eintraegen. Eine Karte, die es schon gibt, bleibt trotzdem (wer sie
+  // geuebt hat, verliert nichts) — ausser sie fragt nach der Giftstufe (2) oder der Essbarkeit (5): dort kannte niemand die Antwort.
+  var typ = parseInt(String(k).split('|')[1], 10) || 0;
+  var geuebt = function (s) { return typ !== 2 && typ !== 5 && !s._eigen && s._unverified === true && typeof s.tox === 'number'; };
+  if (lat.indexOf('id:') === 0) { var id = lat.slice(3); return DB.find(function (s) { return s && s.id === id && (_gsQuizArt(s) || geuebt(s)); }) || null; }
   var norm = (typeof _gsNormLat === 'function') ? _gsNormLat : function (x) { return x; };
-  return DB.find(function (s) { return s && _gsQuizArt(s) && s.lat && norm(s.lat) === lat; }) || null;
+  return DB.find(function (s) { return s && (_gsQuizArt(s) || geuebt(s)) && s.lat && norm(s.lat) === lat; }) || null;
 }
 function _gsTrainingLeer() {
   return { v: 1, karten: {}, tag: (typeof dqDayKey === 'function' ? dqDayKey() : ''), heute: 0, xpHeute: 0 };
@@ -28271,9 +28275,25 @@ function toxInfo(l){var n=Math.round(Number(l));if(!isFinite(n))n=0;return TOX[M
 // S2 (08.12.2026): eine Art OHNE Giftstufe (tox null — eine eigene Art oder eine Community-Art, die niemand geprueft hat)
 // ist nicht „ungiftig". toxInfo(sp.tox || 0) machte daraus ✅ in der Trefferliste und beim Eingrenzen. Jede Art der
 // Artenliste traegt eine Zahl (gemessen 08.12.2026: 4'514 von 4'514) — fuer sie aendert sich nichts.
+// v33.142: dasselbe gilt fuer einen UNGEPRUEFTEN Eintrag (`_unverified`) mit Stufe 0. Die 0 kam aus der Buch-Einlese, niemand hat
+// hingesehen: 1'383 von 4'570 Eintraegen, darunter Tabak, Kaiserkrone und die Gelbe Narzisse. Die Artenseite sagte „noch nicht geprueft",
+// die Trefferliste daneben „✅", Lina der KI „alle nicht giftig", das Quiz „Nicht giftig ✅" als richtige Antwort. Eine Warnung
+// (Stufe ab 1 oder `toxic`) gilt immer, auch ungeprueft: sie wird nie zurueckgehalten.
+/** Steht zu diesem Eintrag KEINE gepruefte Giftstufe fest? Die eine Frage fuer Liste, Eingrenzen, Artkarten, Lina, Offline-Chat und Quiz. */
+function _gsToxOffen(sp) {
+  if (!sp || sp.tox == null || sp.tox === '' || !isFinite(Number(sp.tox))) return true;
+  return !!sp._unverified && !(Number(sp.tox) >= 1) && sp.toxic !== true;
+}
+window._gsToxOffen = _gsToxOffen;
+/** Dieselbe Frage fuer die ART: ein gepruefter Eintrag mit demselben Binomen genuegt (5 der 1'383 haben einen). */
+function _gsArtOffen(sp) {
+  if (!_gsToxOffen(sp)) return false;
+  try { return !_gsArtGruppe(sp, sp.lat).some(function (x) { return x && !x._eigen && !_gsToxOffen(x); }); } catch (_) { return true; }
+}
+window._gsArtOffen = _gsArtOffen;
 function _gsToxInfo(sp) {
   var n = sp ? Number(sp.tox) : NaN;
-  if (!sp || sp.tox == null || sp.tox === '' || !isFinite(n)) {
+  if (_gsToxOffen(sp)) {
     var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
     return { sym: '❔', label: _t('tox_unverified', 'Noch nicht geprüft'), color: 'var(--muted)', bg: 'var(--surface2)', voll: 'var(--muted)' };
   }
@@ -66252,7 +66272,7 @@ function searchMenu(query) {
       // Angabe da, mit dem Symbol seines Eintrags (⚪).
       const a = (typeof _gsArtAnzeige === 'function') ? (_gsArtAnzeige(s) || s) : s;
       const gift = (Number(a.tox) || 0) >= 3;
-      const offen = a.tox == null || !!s._eigen;   // Nachlese N6: ohne Stufe oder eine eigene Art — wie die Karte der Trefferliste
+      const offen = _gsToxOffen(a) || !!s._eigen;   // Nachlese N6: ohne Stufe oder eine eigene Art — wie die Karte der Trefferliste; v33.142: ein ungeprüfter Eintrag
       const ti = (typeof toxInfo === 'function') ? toxInfo(a.tox || 0) : { sym: '☠️' };
       html += '<div class="menu-search-result" data-sid="' + escHtml(String(s.id)) + '" onclick="closeMainMenu();openDetail(this.dataset.sid)">' +
         '<span style="font-size:var(--fs-xl);" aria-hidden="true">' + _gsEmoji(typeof getEmoji === 'function' ? getEmoji(a) : s.emoji) + '</span>' +
@@ -70159,9 +70179,9 @@ function getSmartAnswer(question) {
     var resp = '🌿 **' + p.name + '**';
     if (p.lat) resp += ' (' + p.lat + ')';
     resp += '\n\n' + (p.desc || '');
-    if (pa.edible) resp += '\n\n✅ **Essbar**';
+    if (pa.edible && !pa._unverified) resp += '\n\n✅ **Essbar**';   // v33.142: auch ein ungepruefter Eintrag kann edible:true tragen (68 tun es)
     if (pa.tox > 0) resp += '\n\n⚠️ **Giftigkeitsstufe:** ' + ['harmlos','gering','mässig','giftig','stark giftig','TÖDLICH'][pa.tox];
-    if (pa.tox == null) resp += '\n\n❔ **Giftigkeit:** nicht geprüft';   // Nachlese N6: eine Art ohne Stufe ist nicht „harmlos“
+    if (_gsToxOffen(pa)) resp += '\n\n❔ **Giftigkeit:** nicht geprüft';   // Nachlese N6: eine Art ohne Stufe ist nicht „harmlos“; v33.142: ein ungepruefter Eintrag auch nicht
     if (p.uses && p.uses !== 'Keine' && p.uses !== 'Keine bekannte kulinarische Verwendung') resp += '\n🍽️ **Verwendung:** ' + p.uses;
     if (p.medicinalUse && p.medicinalUse !== 'Keine' && p.medicinalUse !== 'Keine bekannte Heilwirkung') resp += '\n💊 **Heilwirkung:** ' + p.medicinalUse;
     if (!gsWarnungLeer(pa.warning)) resp += '\n⚠️ **Achtung:** ' + pa.warning;
@@ -89770,6 +89790,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.142', date: '23.12.2026',
+      headline: 'Ungeprüfte Arten heissen nicht mehr „ungiftig“',
+      summary: 'Sicherheit: 1383 der 4570 Einträge der Artenliste stammen aus einem Buch-Import, und niemand hat ihre Giftigkeit geprüft. Trotzdem stand in der Trefferliste ein grüner Haken, zum Beispiel beim Tabak. Lina bekam „nicht giftig“ gesagt, und im Quiz galt „Nicht giftig“ als richtige Antwort. Die Seite der Art sagte schon „Noch nicht geprüft“. Jetzt sagen es alle Stellen. Warnungen bleiben, wie sie waren, geprüfte Arten auch.',
+      user_summary: 'Hat niemand die Giftigkeit einer Art geprüft, sagt die App das jetzt überall, statt einen grünen Haken zu zeigen.',
+      user_items: [
+        {emoji:'❔', bold:'Noch nicht geprüft:', text:' steht jetzt auch in der Trefferliste, beim Eingrenzen, in der Menü-Suche und auf den Artkarten bei Lina. Bisher stand dort „Ungiftig“, zum Beispiel beim Tabak.'},
+        {emoji:'🌿', bold:'Lina:', text:' erfährt, welche Arten nicht geprüft sind, und soll sie nie harmlos nennen.'},
+        {emoji:'🎓', bold:'Quiz und Üben:', text:' stellen neue Fragen nur noch zu geprüften Arten. Deine geübten Karten bleiben, ausser denen zu Giftigkeit und Essbarkeit ungeprüfter Arten.'},
+      ]
+  },
+  {
     v: 'v33.141', date: '23.12.2026',
       headline: 'Der Planer versteht deine Wünsche noch genauer',
       summary: 'KI-Planer: giftige Namensvettern (Eselsgurke, Zwergholunder, Paternostererbse) gelten nicht mehr als Kultur, der Planer sagt „nicht verstanden“. Gerichte und Getränke („für Ratatouille“, „für Tee“), Mengen hinter dem Namen („Kartoffeln einlagern, 20 kg“), Monate als Abwesenheit und „für den Winter“ gehen ohne KI. Zwei Überschriften im Prüfblatt versprachen mehr, als gerechnet wird; sie heissen jetzt „Hund und Katze“ und „Kinder“. Prüfstand planer_check T17, T18.',
@@ -89999,19 +90030,6 @@ window.GS_RELEASES = [
         {emoji:'✏️', bold:'Kleinigkeit:', text:' Sätze, die mit einem Datum enden, tragen keinen doppelten Punkt mehr.'},
       ]
   },
-  {
-    v: 'v33.119', date: '22.12.2026',
-      headline: 'Der Anmeldebildschirm ist lesbar — und eine Notiz zu v33.104 wird berichtigt',
-      summary: 'Nachlese zu Scheibe 5 (kia). Auf dem Anmeldebildschirm stand getippter Text im hellen Modus fast schwarz auf Dunkelgrün (gemessen 1,5 bis 1,9 zu 1): eine allgemeine Regel für Eingabefelder schlug das Weiss der fünf Felder. Jetzt setzt der Anmeldebildschirm seine Schriftfarbe selbst; Platzhalter, die Passwort-Stärke und „← Zurück“ sind ebenfalls lesbar. Der Kontrast-Prüfstand misst den Anmeldebildschirm jetzt ohne Sitzung, in elf Zuständen, zwei Breiten und beiden Modi — bis dahin hat ihn kein Prüfstand gesehen. Weisse Schrift auf hellem Orange ist an dreizehn Stellen dunkler unterlegt (Hinweis zur Zahlung, Ende der Testphase, drei Arten-Dossiers, zwei Abzeichen, das Ernteformular), der Kopf der Bestäuber-Ansicht trägt dunkle Schrift. Ernte: die Einheit „Tasse“ ist aus der Auswahl entfernt, denn die App rechnete sie still als Kilogramm. Gespeicherte Ernten schreibt diese Version nicht um: ein Eintrag, der beim Speichern schon mit dem Konto abgeglichen wurde, steht deshalb weiter als Kilogramm da und sollte von Hand berichtigt werden; nur ein Eintrag, der das Gerät nie verlassen hat, zeigt noch „Tasse“ und zählt dann nicht mehr als Kilogramm. Der Planer liest für die Fruchtfolge jetzt auch Ernten, die du von Hand eingetragen hast (er las drei Felder, die diese Ernten nicht tragen). Als Vorgänger gilt, was vor der frühesten Aussaat des Plans geerntet wurde; der Satz dazu sagt „geerntet“ und nicht „in deinem Beet“, denn das Ernte-Buch nennt kein Beet. Berichtigung: die Notiz zu v33.104 sagte, alles vom anderen Gerät komme wie bisher an. Das stimmt für Pflanzen, Gärten, Favoriten und Einstellungen. Eine Ernte, ein Scan oder ein Schädlings- oder Düngungs-Eintrag von dort braucht seit v33.104 länger; die Notiz dort ist korrigiert. Die Admin-Anmeldung liest eine Antwort des Servers ohne klares Ja oder Nein nicht mehr als Antwort. Nicht gemessen: ein echtes zweites Gerät, Safari und Firefox.',
-      user_summary: 'Der Anmeldebildschirm ist im hellen Modus wieder lesbar, und eine Notiz zu v33.104 wird berichtigt.',
-      user_items: [
-        {emoji:'🔑', bold:'Anmelden und Registrieren:', text:' was du eintippst, steht jetzt weiss auf dem dunklen Grund. Im hellen Modus war es fast schwarz und kaum zu lesen. Auch Platzhalter, die Passwort-Stärke und „← Zurück“ sind besser lesbar.'},
-        {emoji:'🟠', bold:'Orange Hinweise:', text:' weisse Schrift auf hellem Orange war schwer zu lesen, etwa beim Hinweis zur Zahlung und zum Ende der Testphase. Die Flächen sind jetzt dunkler.'},
-        {emoji:'🧺', bold:'Ernte-Einheit:', text:' „Tasse“ gibt es in der Auswahl nicht mehr, weil die App sie still als Kilogramm gespeichert hat. Hast du früher eine Ernte in Tassen eingetragen, steht sie wahrscheinlich als Kilogramm da — bitte sieh nach und berichtige die Menge.'},
-        {emoji:'🔁', bold:'Fruchtfolge im Planer:', text:' der Planer kennt jetzt auch Ernten, die du von Hand eingetragen hast.'},
-        {emoji:'📝', bold:'Berichtigung zu v33.104:', text:' Ernten und Scans von deinem anderen Gerät kommen seither später an als Pflanzen und Gärten: meist, sobald du die App wieder nach vorn holst. Die Notiz von damals sagte „wie bisher“; das war zu viel versprochen.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -90222,7 +90240,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.141';
+var GS_VERSION = 'v33.142';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -102695,7 +102713,9 @@ function _gsArtenTreffer(text) {
       var ang = (typeof _gsArtAnzeige === 'function') ? _gsArtAnzeige(g) : g;
       proArt[key] = true;
       // `cat` (16.11.2026): _gsSammelSicher fragt, ob ein Treffer ein Pilz ist — ein Pilz ist kein Doppelgänger einer Pflanze
-      reihe.push({ name: g.name, lat: g.lat, cat: g.cat || '', tox: (typeof ang.tox === 'number' ? ang.tox | 0 : null), essbar: !!ang.edible, nurTeilname: !!g._nurTeilname });   // S2: null = nicht geprueft
+      // S2: null = nicht geprueft; v33.142 auch fuer eine Art, die nur ungepruefte Buch-Eintraege kennt — sie ist dann auch nicht „essbar"
+      var offen = _gsToxOffen(ang) && _gsArtOffen(g);
+      reihe.push({ name: g.name, lat: g.lat, cat: g.cat || '', tox: offen ? null : (ang.tox | 0), essbar: !!ang.edible && !offen, eigen: !!g._eigen, nurTeilname: !!g._nurTeilname });
     }
     var toxe = [], essb = [];
     for (var k = 0; k < reihe.length; k++) {
@@ -102709,8 +102729,11 @@ function _gsArtenTreffer(text) {
     // Sammelbegriff waere eine Aussage, die die Frage gar nicht gestellt hat.
     // Dann wird wie bei mehreren Arten verfahren: benennen, nicht zusichern.
     var nurTeil = reihe.length === 1 && reihe[0].nurTeilname;
+    // v33.142: einig sind sich die GEPRUEFTEN Arten. Eine ungepruefte widerspricht nicht, sie weiss nur nichts — die Zeile nennt ihre Zahl
+    var gp = reihe.filter(function (x) { return x.tox != null; });
+    var einig = !nurTeil && gp.every(function (x) { return x.tox === gp[0].tox && x.essbar === gp[0].essbar; });
     return { arten: reihe, zahl: reihe.length, nurTeilname: nurTeil, text: leer.text,
-             einig: (!nurTeil && toxe.length === 1 && essb.length === 1), tox: toxe, essbar: essb };
+             einig: einig, geprueft: gp.length, tox: toxe, essbar: essb };
   } catch (_) { return leer; }
 }
 window._gsArtenTreffer = _gsArtenTreffer;
@@ -102732,8 +102755,8 @@ function _gsArtenNamen(arten) {
 }
 
 /** Das Wort zu einer Giftstufe der LISTE, wie Lina es liest — `null` heisst „nicht geprüft“ (S2), nie „nicht giftig“. */
-function _gsLinaGiftWort(n) {
-  if (n == null) return 'Giftigkeit nicht geprüft (eigener Scan, nicht in der geprüften Liste)';   // S2
+function _gsLinaGiftWort(n, eigen) {
+  if (n == null) return 'Giftigkeit nicht geprüft' + (eigen ? ' (eigener Scan, nicht in der geprüften Liste)' : '');   // S2; v33.142: auch ein Buch-Eintrag, den niemand geprüft hat
   return ['nicht giftig', 'gering giftig', 'mässig giftig', 'giftig', 'stark giftig', 'TÖDLICH giftig'][n] || ('Giftstufe ' + n);
 }
 window._gsLinaGiftWort = _gsLinaGiftWort;
@@ -103064,6 +103087,7 @@ function _gsLinaArtenTierTeil(t) {
   var w2 = hoechste == null ? '' : warn(hoechste), offen = t.tox.indexOf(null) >= 0;
   var teile = _gsArtenNamen(t.arten).join(', ') + ' — ' + t.zahl + ' Arten in der Liste';
   if (t.tox.length === 1) return teile + (w2 ? ', alle ' + w2 : '') + (offen ? ', ' + _gsLinaGiftWort(null) : '') + '.';
+  if (offen && stufen.length === 1) return teile + (w2 ? ', davon ' + t.geprueft + ' geprüft: ' + w2 : '') + '; bei ' + (t.zahl - t.geprueft) + ' Giftigkeit nicht geprüft.';   // v33.142
   return teile + (w2 ? ', bis ' + w2 : '') + (offen ? '; bei manchen Giftigkeit nicht geprüft' : '')
     + '. Frag nach, welche gemeint ist, statt zu raten.';
 }
@@ -103081,32 +103105,40 @@ function _gsLinaArtenZeile(text, frage) {
       zeile = _gsLinaArtenTierTeil(t);
     } else if (t.zahl === 1 && t.nurTeilname) {
       var a1 = t.arten[0];
-      zeile = a1.name + (a1.lat ? ' (' + a1.lat + ')' : '') + ' — ' + giftWort(a1.tox) + ', '
+      zeile = a1.name + (a1.lat ? ' (' + a1.lat + ')' : '') + ' — ' + giftWort(a1.tox, a1.eigen) + ', '
         + (a1.essbar ? 'essbar' : 'nicht als essbar gefuehrt')
         + '. Der volle Name stand nicht in der Frage: frag nach, ob diese Art gemeint ist.';
     } else if (t.zahl === 1) {
       var a = t.arten[0];
-      zeile = a.name + (a.lat ? ' (' + a.lat + ')' : '') + ' — ' + giftWort(a.tox) + ', ' + (a.essbar ? 'essbar' : 'nicht als essbar geführt') + '.';
+      zeile = a.name + (a.lat ? ' (' + a.lat + ')' : '') + ' — ' + giftWort(a.tox, a.eigen) + ', ' + (a.essbar ? 'essbar' : 'nicht als essbar geführt') + '.';
     } else if (t.einig) {
       zeile = _gsArtenNamen(t.arten).join(', ')
-        + ' — ' + t.zahl + ' Arten in der Liste, alle ' + giftWort(t.tox[0]) + ', '
-        + (t.essbar[0] ? 'alle essbar' : 'keine als essbar geführt') + '.';
+        + ' — ' + t.zahl + ' Arten in der Liste, ';
+      var g1 = t.arten.filter(function (x) { return x.tox != null; })[0], un = t.zahl - t.geprueft;
+      zeile += !g1 ? 'bei allen ' + giftWort(null) + ', keine als essbar geführt.'
+        : !un ? 'alle ' + giftWort(g1.tox) + ', ' + (g1.essbar ? 'alle essbar' : 'keine als essbar geführt') + '.'
+        : 'davon ' + t.geprueft + ' geprüft (' + giftWort(g1.tox) + ', ' + (g1.essbar ? 'essbar' : 'nicht als essbar geführt') + '); bei ' + un + ' ' + giftWort(null) + '.';
     } else {
       // Der Fall, in dem es am meisten darauf ankommt: die Arten widersprechen
       // sich. Eine herauszugreifen wäre eine Zusage, die die Daten nicht decken.
-      var hoechste = t.tox[t.tox.length - 1];
+      // v33.142: `null` (nicht geprüft) ist keine Stufe — die höchste geprüfte steht da, und dass manche ungeprüft sind, auch
+      var stufen = t.tox.filter(function (x) { return x != null; }), hoechste = stufen[stufen.length - 1], ungeprueft = stufen.length < t.tox.length;
       zeile = _gsArtenNamen(t.arten).join(', ')
         + ' — ' + t.zahl + ' Arten, und sie unterscheiden sich'
-        + (t.tox.length > 1 ? ' (bis ' + giftWort(hoechste) + ')' : '')
+        + ((stufen.length > 1 || (ungeprueft && hoechste >= 1)) ? ' (bis ' + giftWort(hoechste) + ')' : '')
+        + (ungeprueft ? '; bei manchen Giftigkeit nicht geprüft' : '')
         + (t.essbar.length > 1 ? '; essbar sind nur manche' : '')
         + '. Frag nach, welche gemeint ist, statt zu raten.';
     }
     var txt = 'ARTEN (aus der App-Liste — nicht raten, nicht ergänzen): ' + zeile;
     if (txt.length > GS_LINA_ARTEN_MAX) txt = txt.slice(0, GS_LINA_ARTEN_MAX - 1) + '…';
-    return tier ? txt + '\n' + GS_LINA_TIER_SATZ : txt;   // Fund 2: der Satz steht ganz und nach dem Deckel, nie abgeschnitten
+    if (tier) return txt + '\n' + GS_LINA_TIER_SATZ;   // Fund 2: der Satz steht ganz und nach dem Deckel, nie abgeschnitten
+    return t.tox.indexOf(null) >= 0 ? txt + '\n' + GS_LINA_OFFEN_SATZ : txt;
   } catch (_) { return ''; }
 }
 window._gsLinaArtenZeile = _gsLinaArtenZeile;
+// v33.142: „nicht raten, nicht ergänzen" hielte die KI auch davon ab, vor Tabak zu WARNEN, wenn die Liste ihn nicht geprüft hat.
+var GS_LINA_OFFEN_SATZ = 'UNGEPRÜFT: Zu einer nicht geprüften Art weiss die Liste nichts. Nenne sie nie ungiftig, harmlos oder essbar; kennst du eine Giftwirkung, nenne sie kurz.';
 
 // ══ A2a (13.12.2026): Arten aus Linas Antwort als Karten ══════════════════════════════════════════════════════════════
 // Fernando (08.12.): „Ich will dass der Scanner und Lina verknüpft werden.“ Unter einer Antwort Linas stehen die Arten, die sie
@@ -103206,7 +103238,7 @@ function _gsLinaArtKarten(text) {
         var ang = _gsArtAnzeige(sp) || sp, ti = _gsToxInfo(ang);
         kand.push({ id: sp.id, name: String(sp.name || ''), lat: String(sp.lat || ''), emoji: sp.emoji, sym: ti.sym, label: ti.label, bg: ti.bg, color: ti.color,
           giftig: !!(ang.toxic || ang.tox >= 2),   // = gsIstGiftig(sp), der Filter „☠️ Giftig“
-          stelle: frei[0].a, rang: (typeof ang.tox === 'number') ? ang.tox : (ang.toxic ? 3 : 0.5), sp: sp, gleichnamig: 0 });
+          stelle: frei[0].a, rang: !_gsToxOffen(ang) ? (ang.tox | 0) : (ang.toxic ? 3 : 0.5), sp: sp, gleichnamig: 0 });
       });
       // EINE Karte je Name (Prüfung von #388): die Liste führt „Rose“ 19-mal und „Brennnessel“ 4-mal, je mit eigenem Binomen — sie
       // füllten den Deckel mit demselben Namen, und der Rest zählte Binomen statt Namen („+400 weitere“ bei 40 Namen). Gezeigt wird die

@@ -2950,6 +2950,83 @@ const FAELLE = [
     },
   },
 
+  {
+    // v33.142 — die Buch-Einlese brachte 1'383 Einträge ohne Warnung und ohne Verwechslungshinweis, alle mit Stufe 0 (Tabak, Kaiserkrone, Gelbe
+    // Narzisse). Die Artenseite sagte seit v31.90 „noch nicht geprüft"; die Trefferliste daneben „✅", Linas Kontext „alle nicht giftig" (mit
+    // „nicht raten"), das Quiz „Nicht giftig ✅" als richtige Antwort. Der Offline-Chat hätte bei `edible: true` (68 Stück) „✅ Essbar" gesagt;
+    // heute trifft dort immer ein geprüfter Namensvetter zuerst, darum mit einem eigenen Eintrag gemessen. Eine Frage für alle Flächen: _gsToxOffen. Gemessen wird in BEIDE Richtungen: kein ungeprüfter Eintrag heisst ungiftig, und keine geprüfte Angabe, vor allem
+    // keine Warnung, geht dabei verloren.
+    name: 'NG1 · Nicht geprüft heisst nicht ungiftig: Trefferliste, Artkarten, Menü-Suche, Lina, Offline-Chat und Quiz sagen über ungeprüfte Buch-Einträge nichts Beruhigendes — geprüfte Angaben bleiben',
+    lauf: () => {
+      const f = [], txt = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+      const U = DB.filter((s) => s && s._unverified && !s._eigen && !s._community && !(s.tox >= 1)), G = DB.filter((s) => s && !s._unverified && !s._eigen);
+      if (U.length < 500 || G.length < 2000) return { ok: false, warum: 'nur ' + U.length + ' ungeprüfte und ' + G.length + ' geprüfte Einträge — der Fall misst nichts' };
+      const tabak = U.find((s) => s.lat === 'Nicotiana rustica') || U[0], ohne = (s) => _gsArtGruppe(s, s.lat).every((x) => x._unverified);
+      // 1 · Zeichen und Karte: alle Einträge
+      const haken = U.filter((s) => _gsToxInfo(_gsArtAnzeige(s)).sym !== '❔' && !(_gsArtAnzeige(s).tox >= 1)), karte = U.filter((s, i) => i % 5 === 0 && /✅/.test(txt(_gsArtKarteHtml(s))));
+      if (haken.length) f.push(haken.length + ' ungeprüfte Einträge tragen eine Stufe: ' + haken.slice(0, 3).map((s) => s.name + ' „' + _gsToxInfo(_gsArtAnzeige(s)).label + '"').join(', '));
+      if (karte.length) f.push(karte.length + ' Karten der Trefferliste mit ✅: ' + karte.slice(0, 3).map((s) => s.name).join(', '));
+      const weg = G.filter((s) => { const a = _gsArtAnzeige(s); return typeof a.tox === 'number' && _gsToxInfo(a).label !== toxInfo(a.tox).label; });
+      if (weg.length) f.push(weg.length + ' geprüfte Einträge verlieren ihre Stufe: ' + weg.slice(0, 3).map((s) => s.name).join(', '));
+      const warn = _gsToxInfo({ tox: 3, _unverified: true }).label, tx = typeof _gsToxOffen === 'function' && _gsToxOffen({ tox: 0, toxic: true, _unverified: true });
+      if (warn !== toxInfo(3).label || tx) f.push('eine WARNUNG an einem ungeprüften Eintrag wird zurückgehalten (Stufe 3: „' + warn + '", toxic: ' + (tx ? 'offen' : 'gilt') + ')');
+      // 2 · Lina: jeder zehnte Name, und eine geprüfte Art als Gegenprobe
+      const z = (s) => _gsLinaArtenZeile('Ist ' + s.name + ' giftig?'), allein = U.filter((s, i) => i % 10 === 0 && ohne(s));
+      const luegt = allein.filter((s) => { const t = _gsArtenTreffer('Ist ' + s.name + ' giftig?'), m = t.arten.find((a) => a.lat === s.lat); return m && (m.tox !== null || m.essbar); });
+      if (luegt.length) f.push(luegt.length + ' von ' + allein.length + ' ungeprüften Arten haben bei Lina eine Stufe oder sind „essbar": ' + luegt.slice(0, 3).map((s) => s.name).join(', '));
+      const zt = z(tabak), gut = G.find((s) => s.tox === 0 && s.edible && _gsArtenTreffer('Ist ' + s.name + ' giftig?').zahl === 1), zg = gut ? z(gut) : '';
+      if (/nicht giftig/.test(zt) || !/nicht geprüft/.test(zt) || !/\nUNGEPRÜFT: /.test(zt)) f.push('Linas Zeile zu ' + tabak.name + ': „' + zt.slice(0, 260) + '"');
+      if (/eigener Scan/.test(zt)) f.push('Linas Zeile nennt einen Buch-Eintrag „eigener Scan"');
+      // eine Art mit einem GEPRÜFTEN Geschwister-Eintrag behält dessen Stufe, auch wenn der ungeprüfte zuerst in der Liste steht
+      const mit = U.filter((s) => !ohne(s)), verl = mit.filter((s) => { const k = _gsNormLat(s.lat); return ['Ist ' + s.name + ' giftig?', s.name + ' (' + s.lat + ')'].some((q) => { const a = _gsArtenTreffer(q).arten.find((x) => _gsNormLat(x.lat) === k); return a && a.tox === null; }); });
+      if (!mit.length || verl.length) f.push(!mit.length ? 'keine Art mit geprüftem Geschwister — der Teil misst nichts' : verl.length + ' von ' + mit.length + ' Arten mit einem geprüften Eintrag heissen bei Lina „nicht geprüft": ' + verl.slice(0, 3).map((s) => s.name).join(', '));
+      if (!gut || !/ — nicht giftig, essbar\./.test(zg) || /UNGEPRÜFT/.test(zg)) f.push('die geprüfte Art ' + (gut && gut.name) + ' ist bei Lina nicht mehr „nicht giftig, essbar": „' + zg.slice(0, 200) + '"');
+      // 3 · gemischt: die höchste GEPRÜFTE Stufe steht da, und dass andere ungeprüft sind
+      // („davon 1 geprüft (giftig, …); bei 1 …"), auch bei einer Frage zu einem Tier; widersprechen sich die geprüften, bleibt es bei „unterscheiden sich"
+      const namen = [...new Set(U.map((s) => s.name))], misch = []; namen.forEach((n) => { const t = _gsArtenTreffer('Ist ' + n + ' giftig?'), g = t.arten.filter((a) => a.tox !== null); if (g.length && g.length < t.zahl) misch.push({ n: n, t: t, g: g, gleich: g.every((a) => a.tox === g[0].tox && a.essbar === g[0].essbar) }); });
+      const art = [['gut', (m) => m.gleich && m.g[0].tox === 0], ['giftig', (m) => m.gleich && m.g[0].tox >= 2], ['uneinig', (m) => !m.gleich]].map(([k, p]) => [k, misch.filter(p)]);
+      art.forEach(([k, l]) => { if (!l.length) { f.push('kein gemischter Name der Sorte „' + k + '" — der Teil misst nichts'); return; }
+        l.slice(0, 12).forEach((m) => { const zm = _gsLinaArtenZeile('Ist ' + m.n + ' giftig?'), zt2 = _gsLinaArtenZeile('Ist ' + m.n + ' giftig für meine Katze?'), un = m.t.zahl - m.g.length, w = _gsLinaGiftWort(Math.max.apply(null, m.g.map((a) => a.tox)));
+          const hoch = Math.max.apply(null, m.g.map((a) => a.tox)), soll = k === 'uneinig' ? (/unterscheiden sich/.test(zm) && /nicht geprüft/.test(zm) && (hoch < 1 || zm.indexOf('(bis ' + w + ')') > 0)) : zm.indexOf('davon ' + m.g.length + ' geprüft (' + w + ', ') > 0 && zm.indexOf('; bei ' + un + ' Giftigkeit nicht geprüft') > 0 && !/unterscheiden sich/.test(zm);
+          if (!soll || /, alle /.test(zm) || !/UNGEPRÜFT/.test(zm)) f.push('gemischt (' + k + ') ' + m.n + ': „' + zm.slice(0, 260) + '"');
+          if (/nicht giftig|essbar/.test(zt2.split('\nTIERE')[0]) || !/nicht geprüft/.test(zt2) || (k === 'giftig' && zt2.indexOf(w + ' für Menschen') < 0) || (k !== 'uneinig' && /Frag nach/.test(zt2))) f.push('Tierfrage ' + m.n + ': „' + zt2.slice(0, 260) + '"'); }); });
+      // sind sich die geprüften nur in „essbar" uneinig, bleibt ihre Stufe trotzdem stehen — in der Liste gibt es so einen Namen heute nicht, darum gebaut
+      const bau = [['a', 2, true, false], ['b', 2, false, false], ['c', 0, false, true]].map(([k, tox, ess, un]) => ({ id: 'zz_ng1' + k, name: 'Zzz Mischkraut', lat: 'Zzzus misch' + k, cat: 'wildpflanze', tox: tox, edible: ess, desc: '', uses: '', _unverified: un || undefined })); DB.push.apply(DB, bau);
+      let zb = ''; try { zb = _gsLinaArtenZeile('Ist Zzz Mischkraut giftig?'); } finally { bau.forEach((x) => DB.splice(DB.indexOf(x), 1)); }
+      if (!/3 Arten, und sie unterscheiden sich \(bis mässig giftig\); bei manchen Giftigkeit nicht geprüft; essbar sind nur manche/.test(zb)) f.push('gemischt und uneinig in „essbar": „' + zb.slice(0, 260) + '"');
+      // 4 · Artkarten unter einer Antwort von Lina, Menü-Suche, Offline-Chat
+      const ak = txt(_gsLinaArtKartenHtml(_gsLinaArtKarten('Das ist Tabak (' + tabak.lat + ').'), 0)); if (!ak || /✅|Ungiftig/.test(ak) || !/❔/.test(ak)) f.push('die Artkarte unter Linas Antwort: „' + ak.slice(0, 120) + '"');
+      const ms = document.getElementById('menu-search-results'), sucht = (s) => { searchMenu(s.lat); const el = ms && ms.querySelector('[data-sid="' + s.id + '"]'); return el ? !!el.querySelector('[data-nicht-geprueft]') : null; };
+      const mu = sucht(tabak), mg = gut ? sucht(gut) : null; try { clearMenuSearch(); } catch (_) {}
+      if (mu !== true) f.push('die Menü-Suche zeigt ' + tabak.name + (mu === null ? ' nicht' : ' ohne „nicht geprüft"'));
+      if (mg === true) f.push('die Menü-Suche nennt die geprüfte Art ' + gut.name + ' „nicht geprüft"');
+      const oc = String(getSmartAnswer('Ist ' + tabak.name + ' giftig?')); if (!/\*\*Giftigkeit:\*\* nicht geprüft/.test(oc)) f.push('der Offline-Chat sagt zu ' + tabak.name + ' nichts über die fehlende Prüfung');
+      // vorn in der Liste: der Chat nimmt den ersten Treffer, und frühere Fälle lassen eigene „Zzz …" stehen
+      const buch = { id: 'zz_ng1', name: 'Zzz Buchkraut', lat: 'Zzzus buchii', cat: 'wildpflanze', tox: 0, edible: true, _unverified: true, desc: 'Aus einem Buch.', uses: '' }; DB.unshift(buch);
+      let oe = ''; try { oe = String(getSmartAnswer('Zzz Buchkraut')); } finally { DB.splice(DB.indexOf(buch), 1); }
+      if (oe.indexOf('Zzzus buchii') < 0 || /✅ \*\*Essbar\*\*/.test(oe) || !/nicht geprüft/.test(oe)) f.push('der Offline-Chat zu einem ungeprüften Eintrag mit edible: „' + oe.replace(/\s+/g, ' ').slice(0, 140) + '"');
+      // 5 · Quiz: keine Ziehung, und die Karte im Üben gibt es nicht mehr
+      const q = U.filter(_gsQuizArt); if (q.length) f.push(q.length + ' ungeprüfte Einträge im Quiz: „Wie giftig ist ' + q[0].name + '?" hätte ' + dqBuildQuestion(q[0], 2, G.slice(0, 5)).a);
+      if (G.filter(_gsQuizArt).length < G.length * 0.98) f.push('das Quiz verliert geprüfte Einträge (' + G.filter(_gsQuizArt).length + ' von ' + G.length + ')');
+      const roh = localStorage.getItem(GS_TRAINING_KEY); let bleibt = '';
+      try {
+        const karten = {}; [0, 1, 2, 3, 5].forEach((y) => { karten[_gsTrainingSchluessel(tabak, y)] = { b: 3, faellig: '2020-01-01', r: 3, f: 0 }; }); karten[_gsTrainingSchluessel(gut || G[0], 2)] = { b: 2, faellig: '2020-01-01', r: 1, f: 0 };
+        localStorage.setItem(GS_TRAINING_KEY, JSON.stringify({ v: 1, karten: karten, tag: '2020-01-01', heute: 0, xpHeute: 0 }));
+        bleibt = Object.keys(gsTrainingLaden().karten).map((k) => k.split('|')[1]).sort().join('');
+      } finally { if (roh == null) localStorage.removeItem(GS_TRAINING_KEY); else localStorage.setItem(GS_TRAINING_KEY, roh); }
+      if (bleibt !== '0123') f.push('Üben: von den Karten einer ungeprüften Art sollen Name, Latein und Gruppe bleiben, Giftstufe und Essbarkeit gehen, die Giftstufe einer geprüften Art bleibt (0123) — da sind ' + bleibt);
+      // 6 · Sammlung „Essbare", ihr Symbol und die Marke im Blühkalender
+      const ue = U.filter((s) => s.edible), ge = G.filter((s) => { const a = _gsArtAnzeige(s); return !!a.edible && a.tox === 0; }), reg = GS_SYSTEM_COLLECTIONS.find((c) => c.key === 'sys_essbar');
+      [['Sammlung „Essbare"', (s) => !!reg.test(_gsArtAnzeige(s), {})], ['Symbol der Sammlung', (s) => _gsSmartSpeciesEmoji(s) === '🍽️'], ['Blühkalender', (s) => /gs-bl-essbar/.test(_gsBlMarken(s))]].forEach(([was, ja]) => {
+        const falsch = ue.filter(ja), fehlt = ge.filter((s, i) => i % 7 === 0 && !ja(s)).filter((s) => was !== 'Blühkalender' || !_gsArtAnzeige(s).toxic);
+        if (!ue.length || falsch.length) f.push(was + ': ' + falsch.length + ' von ' + ue.length + ' ungeprüften „essbaren" Einträgen' + (falsch[0] ? ', zuerst ' + falsch[0].name : ''));
+        if (fehlt.length) f.push(was + ': ' + fehlt.length + ' geprüfte essbare Arten fehlen, zuerst ' + fehlt[0].name);
+      });
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: U.length + ' ungeprüfte Einträge ohne ✅, ' + G.length + ' geprüfte unverändert · Lina: ' + allein.length + ' Arten „nicht geprüft", ' + gut.name + ' „nicht giftig, essbar" · gemischte Namen: ' + art.map(([k, l]) => l.length + ' ' + k).join(', ') + ' · Quiz mit ' + G.filter(_gsQuizArt).length + ' Einträgen · ' + ue.length + ' ungeprüfte „essbare" in keiner Sammlung' };
+    },
+  },
+
   // ── v33.61 · Paket „Sicherheit der vier Hauptfunktionen" ───────────────
   {
     name: 'D1j · Die Art-Korrektur macht keinen Eintrag ESSBARER, als er selbst sagt (brett fcaf)',
