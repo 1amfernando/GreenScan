@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-e6e338d3",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:36:10",
+  "von": "sitzung/hilfe/zeit",
+  "stand": "v33.133",
+  "titel": "erledigt: Wetter-Tagesprotokoll: Datum und Tages-Riegel sind der UTC-Tag, die Werte der Zürcher Tag",
+  "ergebnis": "erledigt",
+  "wohin": "datum_check T13, Deckel UTC_TAG_DECKEL 31 → 29",
+  "geschwister": "gesucht: grep toISOString().slice(0,10) in index.html; gs_frost_logged_ und gs_score_logged_ sind nur Riegel ohne gespeichertes Datum, eine Zeile je UTC-Tag bleibt — nicht geändert",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-035c"
+    }
+  ]
+}

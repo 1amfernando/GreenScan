@@ -49,14 +49,14 @@ const HEUTE_LOKAL = '2026-07-16', HEUTE_UTC = '2026-07-15';
 //     dqSerie … — der Server rotiert mit current_date), Dateinamen von
 //     Exporten (Backup, GPX, Plan, CSV), Tages-Riegel, die der Server gegen
 //     `sent_at::date` haelt, und der Rueckfall hinter `typeof _gsDayKey`.
-//   offen (7): das Wetter-Tagesprotokoll (Datum UTC, Werte Zuercher Tag),
-//     gsSnoozeTask, zwei unklare — sie stehen in STATUS Sektion 2.
+//   offen (damals 7): gsSnoozePlantReminder (ohne Aufrufer), zwei unklare; das
+//     Wetter-Tagesprotokoll rechnet seit 23.12.2026 den Tag seiner Werte (T13).
 // Die Zahl darf SINKEN. Steigt sie, ist eine neue Stelle dazugekommen.
 // Lina 17 (Gegenprüfung, 25.11.2026): 31 — der Tages-Riegel von `gsNotif.showKategorie` (eine lokale Meldung je
 // Kategorie und Tag) rechnet jetzt den Tag der Person (T8). Er hiess „wie der Server (alreadySentToday)", liegt aber
 // nur auf dem Geraet und wird nie gegen den Server gehalten (die lokale Meldung und der Push des Servers kennen
 // einander nicht, brett:2026-11-25-e9a4).
-const UTC_TAG_DECKEL = 31;
+const UTC_TAG_DECKEL = 29;   // 23.12.2026: minus zwei, das Wetter-Tagesprotokoll (T13)
 
 function ohneKommentareUndChangelog(q) {
   const a = q.indexOf('window.GS_RELEASES = [');
@@ -461,6 +461,33 @@ const SEITE = [
         pr('Uhr', r.tag, s[0]); pr('am ' + s[0] + ' um 1 Tag verschoben', r.v1, s[1] + ' in 1'); pr('am ' + s[0] + ' um 3 Tage verschoben', r.v3, s[2] + ' in 3');
       });
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'fünf Fälligkeiten, sechs Verschiebungen (23:30 / 00:30 an den Umstellungen, dazu ein Sommertag)' };
+    },
+  },
+  {
+    name: 'T13 · Das Wetter-Tagesprotokoll trägt den Tag, dessen Werte es speichert: um 00:30 den neuen Tag — und je Tag genau eine Zeile',
+    uhren: ['2026-07-15T22:30:00Z', '2026-07-16T10:00:00Z', '2026-12-31T23:30:00Z'],
+    lauf: async () => {
+      const alt = { f: window._gsFetch, sb: window.sbFetch, li: window.sbIsLoggedIn, get: gsStore.get, d: _gsWeatherData, l: _gsWeatherLoaded, c: localStorage.getItem('gs_weather_cache'), fm: window.gsFrostMelden, fw: window.gsCheckFrostWarning };
+      const raus = [];
+      const heute = gsHeuteTag(), tage = [0, 1, 2, 3, 4, 5, 6].map(i => _gsKalTagPlus(heute, i)), n = (v) => tage.map(() => v);   // so antwortet Open-Meteo: Tage in Europe/Zurich
+      try {
+        window.gsFrostMelden = () => {}; window.gsCheckFrostWarning = () => {};
+        window.sbIsLoggedIn = () => true; gsStore.get = (k, d) => k === 'gs_sb_uid' ? '00000000-0000-0000-0000-00000000000a' : alt.get.call(gsStore, k, d);
+        window.sbFetch = async (pfad, o) => { if (/weather_log_per_garden/.test(pfad)) raus.push(JSON.parse(o.body).date); return { data: [], error: null }; };
+        window._gsFetch = async () => ({ ok: true, status: 200, json: async () => ({ current_weather: { temperature: 12, weathercode: 1, windspeed: 5 }, hourly: { time: [], temperature_2m: [] },
+          daily: { time: tage, weathercode: n(1), temperature_2m_max: n(15), temperature_2m_min: n(5), precipitation_sum: n(0), precipitation_probability_max: n(10), windspeed_10m_max: n(10), sunrise: n(heute + 'T07:00'), sunset: n(heute + 'T17:00'), uv_index_max: n(2) } }) });
+        Object.keys(localStorage).filter(k => k.indexOf('gs_weather_logged_') === 0).forEach(k => localStorage.removeItem(k));
+        await loadGardenWeather(true); await loadGardenWeather(true);
+        return { heute, raus, riegel: Object.keys(localStorage).filter(k => k.indexOf('gs_weather_logged_') === 0) };
+      } finally {
+        window._gsFetch = alt.f; window.sbFetch = alt.sb; window.sbIsLoggedIn = alt.li; gsStore.get = alt.get; _gsWeatherData = alt.d; _gsWeatherLoaded = alt.l; window.gsFrostMelden = alt.fm; window.gsCheckFrostWarning = alt.fw;
+        if (alt.c == null) localStorage.removeItem('gs_weather_cache'); else localStorage.setItem('gs_weather_cache', alt.c);
+      }
+    },
+    urteil: (rs) => {
+      const soll = ['2026-07-16', '2026-07-16', '2027-01-01'], f = [];
+      rs.forEach((r, i) => { if (r.heute !== soll[i] || r.raus.join() !== soll[i] || r.riegel.join() !== 'gs_weather_logged_' + soll[i]) f.push('soll ' + soll[i] + ', ist Zeile ' + JSON.stringify(r.raus) + ', Riegel ' + JSON.stringify(r.riegel)); });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: soll.join(' · ') + ', je zwei Läufe → eine Zeile' };
     },
   },
 ];

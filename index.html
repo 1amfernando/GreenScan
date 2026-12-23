@@ -13105,17 +13105,18 @@ async function loadGardenWeather(forceReload) {
     try { gsFrostMelden(); } catch(_){}
     // v26.61: weather_log_per_garden UPSERT (1× pro Tag pro User, dedup'd via uniq user_id+date)
     try {
-      var todayKey = 'gs_weather_logged_' + new Date().toISOString().slice(0,10);
+      // Der Tag, dessen Werte unten stehen (daily[0], Europe/Zurich) — bis dahin der UTC-Tag, nachts also der Vortag (datum_check T13)
+      var wetterTag = (data.daily && data.daily.time && data.daily.time[0]) || _gsDayKey();
+      var todayKey = 'gs_weather_logged_' + wetterTag;
       if (!localStorage.getItem(todayKey) && typeof sbIsLoggedIn === 'function' && sbIsLoggedIn() && typeof sbFetch === 'function') {
         var uid2 = (typeof gsStore !== 'undefined') ? gsStore.get('gs_sb_uid', null) : null;
         if (uid2 && data.current_weather && data.daily) {
-          var todayDateIso = new Date().toISOString().slice(0,10);
           sbFetch('/rest/v1/weather_log_per_garden?on_conflict=user_id,date', {   // v33.59: UNIQUE(user_id, date), nicht die id
             method: 'POST',
             headers: { 'Content-Type':'application/json', 'Prefer':'resolution=merge-duplicates,return=minimal' },
             body: JSON.stringify({
               user_id: uid2,
-              date: todayDateIso,
+              date: wetterTag,
               min_temp_c: data.daily.temperature_2m_min?.[0] ?? null,
               max_temp_c: data.daily.temperature_2m_max?.[0] ?? null,
               avg_temp_c: data.current_weather.temperature ?? null,
