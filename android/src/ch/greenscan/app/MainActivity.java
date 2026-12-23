@@ -70,11 +70,14 @@ public class MainActivity extends Activity {
   private WebView web;
   private AssetServer server;
 
-  /** Offene Frage der Web-Schicht nach der Kamera, bis Android geantwortet hat. */
-  private PermissionRequest offeneMedienfrage;
-  /** Offene Frage der Web-Schicht nach dem Standort. */
-  private String offenerOrtUrsprung;
-  private GeolocationPermissions.Callback offenerOrtRueckruf;
+  /** Die offenen Fragen der Web-Schicht nach Kamera und Standort — eine nach der anderen ({@link Rechte}). */
+  private final Rechte rechte = new Rechte(new Rechte.Rand() {
+    @Override public boolean darf(int kennung) {
+      for (String r : rechteFuer(kennung)) if (hatRecht(r)) return true;
+      return false;
+    }
+    @Override public void fragen(int kennung) { requestPermissions(rechteFuer(kennung), kennung); }
+  });
   /** Offene Dateiauswahl. Wird sie nicht beantwortet, bleibt das Feld fuer immer haengen. */
   private ValueCallback<Uri[]> offeneDateiwahl;
 
@@ -232,40 +235,36 @@ public class MainActivity extends Activity {
         // Ursprung, der irgendwie in einen Rahmen geraten ist.
         if (!AssetServer.imUrsprung(anfrage.getOrigin())) { anfrage.deny(); return; }
 
-        if (hatRecht(Manifest.permission.CAMERA)) {
-          anfrage.grant(new String[]{ PermissionRequest.RESOURCE_VIDEO_CAPTURE });
-        } else {
-          offeneMedienfrage = anfrage;
-          frage(new String[]{ Manifest.permission.CAMERA }, ANFRAGE_KAMERA);
-        }
+        rechte.stelle(ANFRAGE_KAMERA, anfrage, new Rechte.Frage() {
+          @Override public void antwort(boolean ja) {
+            if (ja) anfrage.grant(new String[]{ PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+            else anfrage.deny();
+          }
+        });
       }
 
       @Override
       public void onPermissionRequestCanceled(PermissionRequest anfrage) {
-        if (offeneMedienfrage == anfrage) offeneMedienfrage = null;
+        rechte.zurueck(anfrage);
       }
 
       /** Standort. Ohne diese Methode liefert navigator.geolocation nie etwas. */
       @Override
-      public void onGeolocationPermissionsShowPrompt(String ursprung,
-          GeolocationPermissions.Callback rueckruf) {
+      public void onGeolocationPermissionsShowPrompt(final String ursprung,
+          final GeolocationPermissions.Callback rueckruf) {
         // v33.59: den Standort bekommt nur die App selbst (Schema, Wirt, Port).
         if (ursprung == null || !AssetServer.imUrsprung(Uri.parse(ursprung))) {
           rueckruf.invoke(ursprung, false, false);
           return;
         }
-        if (hatRecht(Manifest.permission.ACCESS_FINE_LOCATION)
-            || hatRecht(Manifest.permission.ACCESS_COARSE_LOCATION)) {
-          // `false` beim Merken: ueber den Standort entscheidet Android, nicht
-          // ein zweiter Speicher in der WebView. Wo zwei Stellen dieselbe Frage
-          // beantworten, gewinnt die, die sie beantworten DARF.
-          rueckruf.invoke(ursprung, true, false);
-          return;
-        }
-        offenerOrtUrsprung = ursprung;
-        offenerOrtRueckruf = rueckruf;
-        frage(new String[]{ Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION }, ANFRAGE_ORT);
+        rechte.stelle(ANFRAGE_ORT, rueckruf, new Rechte.Frage() {
+          @Override public void antwort(boolean ja) {
+            // `false` beim Merken: ueber den Standort entscheidet Android, nicht
+            // ein zweiter Speicher in der WebView. Wo zwei Stellen dieselbe Frage
+            // beantworten, gewinnt die, die sie beantworten DARF.
+            rueckruf.invoke(ursprung, ja, false);
+          }
+        });
       }
 
       /** Ein {@code <input type="file">}. Ohne diese Methode tut das Feld nichts. */
@@ -522,8 +521,11 @@ public class MainActivity extends Activity {
     return checkSelfPermission(recht) == PackageManager.PERMISSION_GRANTED;
   }
 
-  private void frage(String[] rechte, int kennung) {
-    requestPermissions(rechte, kennung);
+  /** Welche Rechte hinter einer Frage stehen — eines davon genuegt (grob oder fein beim Standort). */
+  private static String[] rechteFuer(int kennung) {
+    return kennung == ANFRAGE_KAMERA
+        ? new String[]{ Manifest.permission.CAMERA }
+        : new String[]{ Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION };
   }
 
   /**
@@ -675,27 +677,14 @@ public class MainActivity extends Activity {
     }
   }
 
+  /**
+   * Was erteilt ist, sagt {@code checkSelfPermission} ({@link Rechte.Rand#darf}),
+   * nicht das Feld: es ist leer, wenn Android die Frage gar nicht gestellt hat.
+   */
   @Override
-  public void onRequestPermissionsResult(int kennung, String[] rechte, int[] ergebnis) {
-    boolean ja = false;
-    for (int i = 0; i < ergebnis.length; i++) {
-      if (ergebnis[i] == PackageManager.PERMISSION_GRANTED) ja = true;
-    }
-    if (kennung == ANFRAGE_KAMERA) {
-      if (offeneMedienfrage != null) {
-        if (ja) offeneMedienfrage.grant(new String[]{ PermissionRequest.RESOURCE_VIDEO_CAPTURE });
-        else offeneMedienfrage.deny();
-        offeneMedienfrage = null;
-      }
-    } else if (kennung == ANFRAGE_ORT) {
-      if (offenerOrtRueckruf != null) {
-        offenerOrtRueckruf.invoke(offenerOrtUrsprung, ja, false);
-        offenerOrtRueckruf = null;
-        offenerOrtUrsprung = null;
-      }
-    } else {
-      super.onRequestPermissionsResult(kennung, rechte, ergebnis);
-    }
+  public void onRequestPermissionsResult(int kennung, String[] namen, int[] ergebnis) {
+    if (kennung == ANFRAGE_KAMERA || kennung == ANFRAGE_ORT) rechte.ergebnis(kennung);
+    else super.onRequestPermissionsResult(kennung, namen, ergebnis);
   }
 
   @Override

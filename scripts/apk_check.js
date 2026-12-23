@@ -74,7 +74,7 @@ const BUILDSH = fs.readFileSync(path.join(ANDROID, 'build.sh'), 'utf8');
 const EXPORT_JAVA = fs.readFileSync(path.join(ANDROID, 'src/ch/greenscan/app/Export.java'), 'utf8');
 const DRUCK_JAVA = fs.readFileSync(path.join(ANDROID, 'src/ch/greenscan/app/DruckAnsicht.java'), 'utf8');
 const GETEILT_JAVA = fs.readFileSync(path.join(ANDROID, 'src/ch/greenscan/app/Geteilt.java'), 'utf8');
-const FAHRER = path.join(__dirname, 'apk');   // ExportFahrer.java, KanalFahrer.java, GeteiltFahrer.java
+const FAHRER = path.join(__dirname, 'apk');   // ExportFahrer.java, KanalFahrer.java, GeteiltFahrer.java, RechteFahrer.java
 const UHR = new Date('2026-10-09T08:30:00Z'); // gestellt: Huelle und Browser rechnen mit derselben Uhr
 
 const GS_VERSION = (QUELLE.match(/var GS_VERSION = '(v[\d.]+)'/) || [])[1] || '';
@@ -352,7 +352,8 @@ function rechnungExport() {
   const kl = path.join(TMP, 'export-klassen');
   fs.mkdirSync(kl, { recursive: true });
   const quellen = [path.join(ANDROID, 'src/ch/greenscan/app/Pfade.java'), path.join(ANDROID, 'src/ch/greenscan/app/Export.java'),
-                   path.join(ANDROID, 'src/ch/greenscan/app/Geteilt.java')];
+                   path.join(ANDROID, 'src/ch/greenscan/app/Geteilt.java'),
+                   path.join(ANDROID, 'src/ch/greenscan/app/Rechte.java')];
   const jarDa = fs.existsSync(ANDROID_JAR);
   const args = ['-nowarn', '-encoding', 'UTF-8', '-d', kl].concat(jarDa ? ['-source', '8', '-target', '8', '-bootclasspath', ANDROID_JAR] : []).concat(quellen);
   const jc = spawnSync('javac', args, { encoding: 'utf8' });
@@ -361,10 +362,10 @@ function rechnungExport() {
     F.push({ name: NAMEN[0], r: { ok: false, warum: 'uebersetzt nicht' + (jarDa ? ' gegen android.jar 23' : '') + ': ' + (jcFehler[0] || '?') } });
     return;
   }
-  F.push({ name: NAMEN[0], r: jarDa ? { ok: true, info: 'Pfade.java + Export.java + Geteilt.java gegen ' + path.basename(path.dirname(ANDROID_JAR)) + '/android.jar, -source 8' }
+  F.push({ name: NAMEN[0], r: jarDa ? { ok: true, info: 'Pfade.java + Export.java + Geteilt.java + Rechte.java gegen ' + path.basename(path.dirname(ANDROID_JAR)) + '/android.jar, -source 8' }
                                     : { offen: true, warum: 'android.jar fehlt — mit dem Host-JDK uebersetzt, der API-23-Abgleich ist NICHT geprueft' } });
   const fj = spawnSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-cp', kl, '-d', kl,
-    path.join(FAHRER, 'ExportFahrer.java'), path.join(FAHRER, 'KanalFahrer.java'), path.join(FAHRER, 'GeteiltFahrer.java')], { encoding: 'utf8' });
+    path.join(FAHRER, 'ExportFahrer.java'), path.join(FAHRER, 'KanalFahrer.java'), path.join(FAHRER, 'GeteiltFahrer.java'), path.join(FAHRER, 'RechteFahrer.java')], { encoding: 'utf8' });
   if (fj.status !== 0) {
     F.push({ name: NAMEN[1], r: { ok: false, warum: 'Fahrer uebersetzen nicht: ' + String(fj.stderr).split('\n').filter(x => x && !/Picked up/.test(x))[0] } });
     return;
@@ -530,6 +531,36 @@ function rechnungGeteilt() {
   F.push({ name: NAMEN[11], r: pruef({
     'H:frist_b': 'a_zu=true b_zu=true laufend=1 fehler', 'H:danach': 'bereit', 'H:geloest': '0 0',
   }, 'A haengt in close(), B wird nach seiner Frist geschlossen · danach nimmt das Fach wieder an · kein Schliess-Faden bleibt') });
+}
+
+// ===========================================================================
+// RECHNUNG · Rechte.java (Brett e919) — die Reihenfolge der Berechtigungsfragen
+// ===========================================================================
+// Android nimmt EINE requestPermissions-Anfrage zur Zeit, eine zweite bekommt
+// sofort ein leeres Ergebnis. scripts/apk/RechteFahrer.java spielt genau das nach.
+function rechnungRechte() {
+  const name = 'Q1 · Berechtigungsfragen: jede bekommt ihre Antwort, nie zwei Dialoge zugleich, der Standort wartet auf die Kamera — und ein leeres Ergebnis entsteht gar nicht erst';
+  if (!KANAL_KLASSEN) {
+    F.push({ name, r: WERKZEUGE_DA ? { ok: false, warum: 'Rechte.java wurde nicht uebersetzt (siehe X0)' }
+                                   : { offen: true, warum: 'kein javac/java — die Rechnung wurde NICHT ausgefuehrt' } });
+    return;
+  }
+  const run = spawnSync('java', ['-cp', KANAL_KLASSEN, 'RechteFahrer'], { encoding: 'utf8', timeout: 60000 });
+  const m = {};
+  String(run.stdout).split('\n').forEach(l => { const i = l.indexOf('\t'); if (i > 0) m[l.slice(0, i)] = l.slice(i + 1); });
+  const erwartet = {
+    'Q:einzeln': 'k1+ k2+ | dialoge=[71] leer=0',
+    'Q:doppelt_ja': 'k1+ k2+ | dialoge=[71] leer=0',
+    'Q:doppelt_nein': 'k1- k2- | dialoge=[71] leer=0',
+    'Q:gemischt': 'k1+ o1+ | dialoge=[71, 72] leer=0',
+    'Q:inzwischen': 'k1- o1+ | dialoge=[71] leer=0',
+    'Q:zurueck': 'k2+ | dialoge=[71] leer=0',
+    'Q:wirft': 'k2+ o1+ | dialoge=[71, 72] leer=0',
+    'Q:fremd': '| dialoge=[72] leer=0',
+  };
+  const falsch = Object.keys(erwartet).filter(k => String(m[k]).trim() !== erwartet[k]);
+  F.push({ name, r: falsch.length ? { ok: false, warum: falsch.map(k => k + ' → ' + m[k] + ' (erwartet ' + erwartet[k] + ')').join(' · ') + (run.status ? ' · ' + String(run.stderr).split('\n').filter(x => /Exception|Error/.test(x))[0] : '') }
+                                  : { ok: true, info: Object.keys(erwartet).length + ' Lagen gegen eine Android-Attrappe mit EINER Anfrage zur Zeit' } });
 }
 
 // ===========================================================================
@@ -1061,10 +1092,10 @@ function rand() {
   const perm = (MAINACT_OHNE.match(/public void onPermissionRequest\(final PermissionRequest anfrage\) \{([\s\S]*?)\n      \}/) || ['', ''])[1];
   const iUrs = perm.indexOf('AssetServer.imUrsprung(anfrage.getOrigin())'), iGrant = perm.indexOf('anfrage.grant(');
   if (!(iUrs >= 0 && iGrant > iUrs)) r20.push('onPermissionRequest gibt die Kamera frei, ohne den anfragenden Ursprung zu pruefen');
-  const iOffen = perm.indexOf('offeneMedienfrage = anfrage');
+  const iOffen = perm.indexOf('rechte.stelle(');
   if (iOffen >= 0 && !(iUrs >= 0 && iOffen > iUrs)) r20.push('eine fremde Kamera-Anfrage wird fuer spaeter gemerkt');
-  const geo = (MAINACT_OHNE.match(/public void onGeolocationPermissionsShowPrompt\(String ursprung,[\s\S]*?\{([\s\S]*?)\n      \}/) || ['', ''])[1];
-  const iGUrs = geo.indexOf('AssetServer.imUrsprung(Uri.parse(ursprung))'), iGJa = geo.indexOf('rueckruf.invoke(ursprung, true');
+  const geo = (MAINACT_OHNE.match(/public void onGeolocationPermissionsShowPrompt\((?:final )?String ursprung,[\s\S]*?\{([\s\S]*?)\n      \}/) || ['', ''])[1];
+  const iGUrs = geo.indexOf('AssetServer.imUrsprung(Uri.parse(ursprung))'), iGJa = geo.search(/rueckruf\.invoke\(ursprung, (?:true|ja)\b/);
   if (!(iGUrs >= 0 && iGJa > iGUrs)) r20.push('der Standort wird freigegeben, ohne den Ursprung zu pruefen');
   if (!/static boolean imUrsprung\(Uri u\) \{[\s\S]*?Pfade\.imUrsprung\(u\.getScheme\(\), u\.getHost\(\), u\.getPort\(\)\)/.test(AS_OHNE)) r20.push('AssetServer.imUrsprung prueft den Port nicht (https://green-scan.ch:8443 bekaeme die App aus dem Paket)');
   const iWeiche = asRumpf.indexOf('Pfade.weiche(hauptRahmen, u.getScheme(), u.getHost(), u.getPort())');
@@ -1077,6 +1108,21 @@ function rand() {
   F.push({
     name: 'R20 · Der Ursprung: Kamera und Standort nur fuer https://green-scan.ch (mit Port), der Hauptrahmen bleibt im eigenen Ursprung — auch bei POST und Weiterleitung',
     r: r20.length ? { ok: false, warum: r20.join(' · ') } : { ok: true, info: 'getOrigin/Uri.parse → imUrsprung(Schema, Wirt, Port) vor grant/invoke · Pfade.weiche vor dem Tor · onPageStarted → hauptRahmenOk' },
+  });
+
+  // R23 — die zwei Rueckrufe fragen NUR ueber Rechte (Brett e919), und das Ergebnis
+  // geht dorthin zurueck: was erteilt ist, sagt checkSelfPermission, nicht das Feld
+  // (ein leeres Ergebnis zaehlte sonst als „Nein").
+  const r23 = [];
+  if ((MAINACT_OHNE.match(/requestPermissions\(/g) || []).length !== 1 || !/public void fragen\(int kennung\) \{ requestPermissions\(/.test(MAINACT_OHNE)) r23.push('requestPermissions wird an Rechte vorbei gerufen');
+  if (!/rechte\.stelle\(ANFRAGE_KAMERA, anfrage, /.test(perm)) r23.push('die Kamerafrage geht nicht durch Rechte');
+  if (!/rechte\.stelle\(ANFRAGE_ORT, /.test(geo)) r23.push('die Standortfrage geht nicht durch Rechte');
+  if (!/onPermissionRequestCanceled\(PermissionRequest anfrage\) \{\s*rechte\.zurueck\(anfrage\);/.test(MAINACT_OHNE)) r23.push('eine zurueckgezogene Frage bleibt liegen');
+  const erg = (MAINACT_OHNE.match(/public void onRequestPermissionsResult\([^)]*\) \{([\s\S]*?)\n  \}/) || ['', ''])[1];
+  if (!/rechte\.ergebnis\(kennung\)/.test(erg) || /ergebnis\[/.test(erg)) r23.push('das Ergebnis geht nicht (nur) an Rechte — ein leeres Feld zaehlte wieder als Nein');
+  F.push({
+    name: 'R23 · Kamera- und Standortfrage gehen durch EINE Reihe (Rechte), das Ergebnis liest das wirkliche Recht — nicht das Feld',
+    r: r23.length ? { ok: false, warum: r23.join(' · ') } : { ok: true, info: 'stelle/zurueck/ergebnis · requestPermissions an einer Stelle' },
   });
 
   // R21 — nach draussen (android-huelle#4): nur die Schemata aus Pfade.darfNachDraussen
@@ -2347,6 +2393,7 @@ async function app() {
   rechnung();
   rechnungExport();
   rechnungGeteilt();
+  rechnungRechte();
   paket();
   rand();
   let errs = [];
