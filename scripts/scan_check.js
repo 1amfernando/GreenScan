@@ -3027,6 +3027,57 @@ const FAELLE = [
     },
   },
 
+  {
+    // v33.144 — die Gegenprobe der Koordination zu v33.140: an natürlichen Sätzen kaum Fehlalarme (1 von 599), an gezielt gebauten viele
+    // („Ich könnte kotzen, so teuer ist der Dünger geworden"), dazu übersehene Notfälle. Ihre 77 harmlosen und 50 Notfall-Beispiele stehen in
+    // der zweiten Hälfte der Sammlung, mit eigenen dazu: dringend_2 bringt die 145, mindestens_ruhig mindestens die ruhige Zeile, hoechstens
+    // nie mehr als erlaubt. Und was kein Satz kaputtmachen darf: eine kaputte Regel, ein Nicht-Text, ein langer Text, ein halb getippter Satz
+    // in der Menü-Suche.
+    name: 'N1c · Notfall nachgeschärft: harmlose Sätze ohne Alarm, fremde Notfälle mit — keine kaputte Regel, kein langer Text und kein halber Satz stört',
+    lauf: async () => {
+      const d = window.__nfSaetze, f = [];
+      if (!d || !d.dringend_2 || d.dringend_2.length < 250 || !d.hoechstens || d.hoechstens.length < 550 || (d.mindestens_ruhig || []).length < 5) return { ok: false, warum: 'die zweite Hälfte der Satzsammlung fehlt oder ist geschrumpft' };
+      const rang = { keiner: 0, hinweis: 1, dringend: 2 }, st = (s, e) => rang[_gsNotfallStufe(String(s).toLowerCase(), e)];
+      const zeig = (l) => '„' + l.slice(0, 4).map((x) => String(x[x.length - 1]).slice(0, 70)).join('" · „') + '"';
+      const stumm = d.dringend_2.filter((x) => st(x[1]) !== 2), leer = d.mindestens_ruhig.filter((x) => !(st(x[1]) >= 1)), laut = d.hoechstens.filter((x) => st(x[2]) > x[1]);
+      if (stumm.length) f.push(stumm.length + ' von ' + d.dringend_2.length + ' Notfällen ohne „SOFORT 145": ' + zeig(stumm));
+      if (leer.length) f.push(leer.length + ' Sätze ohne die ruhige Zeile: ' + zeig(leer));
+      if (laut.length) f.push(laut.length + ' von ' + d.hoechstens.length + ' harmlosen Sätzen mit Alarm: ' + zeig(laut));
+      // Kein Wurf: Nicht-Text, und jede Regel der zweiten Stufe einmal kaputt — dann gilt die erste Stufe
+      [null, undefined, 0, 5, true, {}, [], ['x'], () => 1].forEach((x) => { try { if (!(_gsNotfallStufe(x) in rang)) f.push('auf ' + typeof x + ' kommt „' + _gsNotfallStufe(x) + '"'); } catch (e) { f.push('wirft auf ' + typeof x + ': ' + e.message); } });
+      const R = _gsNotfallRegeln(), namen = Object.keys(R), wirft = [];
+      for (const k of namen) {
+        const alt = R[k]; R[k] = { get test() { throw new Error('kaputt'); }, get source() { throw new Error('kaputt'); } };
+        try { if (st('ich habe beeren gegessen und mein mund brennt') < 1) wirft.push(k + ' (leiser)'); } catch (e) { wirft.push(k); }
+        R[k] = alt;
+      }
+      if (wirft.length) f.push('eine kaputte Regel hält das Senden auf: ' + wirft.slice(0, 5).join(' · '));
+      // Lange Texte: ein natürlicher, EIN „Wort" aus 70'000 Strichen (eine Regel rechnet darin quadratisch), zwei Wörter aus den Regeln, wiederholt
+      const t0 = performance.now();
+      ['heute giesse ich die tomaten auf dem balkon und schneide den lavendel. '.repeat(290), 'ich habe dünger gestreut und gegessen ' + '-'.repeat(70000), 'gegessen '.repeat(2300), 'mir ist '.repeat(2500)].forEach((x) => st(x));
+      const ms = performance.now() - t0; if (ms > 1500) f.push('vier lange Texte brauchen ' + Math.round(ms) + ' ms');
+      // Die Menü-Suche: die zweite Stufe erst, wenn eine Weile keine Taste kam — getippt über das echte Feld
+      const inp = document.getElementById('menu-search-inp'), box = document.getElementById('menu-search-results');
+      if (!inp || !box || typeof GS_MENU_PAUSE_MS === 'undefined') f.push('die Menü-Suche oder ihre Pause fehlt');
+      else {
+        const tipp = (w) => { inp.value = w; inp.dispatchEvent(new Event('input', { bubbles: true })); }, da = () => box.style.display !== 'none' && /Notfall/.test(((box.querySelector('.menu-search-result') || {}).textContent) || '');
+        const ruhe = (ms2) => new Promise((r) => setTimeout(r, ms2)), halb = 'ich sehe doppelt', ganz = 'ich sehe doppelt so viele blüten wie letztes jahr', echt = 'mein kind hat eine beere im mund';
+        if (st(halb) !== 2 || st(halb, true) !== 0 || st(echt) !== 2 || st(echt, true) !== 0) f.push('die Probesätze trennen die zwei Stufen nicht mehr — der Fall misst nichts');
+        const blitz = []; for (let i = 3; i <= ganz.length; i++) { tipp(ganz.slice(0, i)); if (da()) blitz.push(ganz.slice(0, i)); }
+        if (blitz.length) f.push('beim Tippen von „' + ganz + '" blitzt der Notfall ' + blitz.length + '-mal auf: „' + blitz[0] + '"');
+        await ruhe(GS_MENU_PAUSE_MS + 150); if (da()) f.push('nach der Pause steht der Notfall unter „' + ganz + '"');
+        tipp(echt.slice(0, -1)); await ruhe(120); tipp(echt); if (da()) f.push('„' + echt + '" zeigt den Notfall schon beim Tippen — die Pause misst nichts');
+        await ruhe(GS_MENU_PAUSE_MS + 150); if (!da()) f.push('nach der Pause fehlt der Notfall unter „' + echt + '"');
+        tipp('notfall'); if (!da()) f.push('„notfall" zeigt den Eintrag nicht sofort');
+        tipp(halb); tipp(''); await ruhe(GS_MENU_PAUSE_MS + 150); if (box.style.display !== 'none') f.push('nach dem Leeren des Feldes kommt die Trefferliste zurück');
+        if (typeof clearMenuSearch === 'function') clearMenuSearch();
+      }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      const neu = d.dringend_2.filter((x) => x[0] < 2).length, leiser = d.hoechstens.filter((x) => x[1] < x[0]).length;
+      return { ok: true, info: d.dringend_2.length + ' Notfälle dringend, ' + neu + ' davon neu · ' + leiser + ' harmlose Sätze leiser als auf v33.140 · ' + namen.length + ' Regeln einzeln kaputt, nie ein Wurf · lange Texte ' + Math.round(ms) + ' ms · Menü erst nach ' + GS_MENU_PAUSE_MS + ' ms' };
+    },
+  },
+
   // ── v33.61 · Paket „Sicherheit der vier Hauptfunktionen" ───────────────
   {
     name: 'D1j · Die Art-Korrektur macht keinen Eintrag ESSBARER, als er selbst sagt (brett fcaf)',

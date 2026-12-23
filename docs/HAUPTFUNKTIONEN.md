@@ -512,6 +512,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     beidem steht „davon 7 geprüft (nicht giftig, essbar); bei 19 Giftigkeit nicht geprüft“ (Rose; vorher „alle nicht giftig, alle essbar“). Im Quiz kommen ungeprüfte
     Arten nicht mehr vor; geübte Karten bleiben, ausser zu Giftstufe und Essbarkeit. In „Essbare“ stehen 68 Einträge weniger.
     Nicht angefasst: der Sammelsatz „… je nach Art verwendbar“ auf der Artenseite (gehört der Mac-Sitzung) und die Daten selbst.
+20v. ✅ v33.144 — Notfall-Erkennung nachgeschärft (`scan_check` N1c) — **die Gegenprobe der Koordination fand Fehlalarme und Lücken**: von ihren
+    77 harmlosen Beispielen bekamen 68 „SOFORT 145“, jetzt zwei halbe Sätze, die nur beim Tippen vorkommen; von ihren 50 übersehenen Notfällen
+    sind 44 dringend, sechs bekommen die ruhige Zeile. An 120 neuen Notfällen, gemessen vor dem Anpassen, 109 dringend (vorher 105), an 120
+    neuen harmlosen Sätzen kein Alarm. Kein Satz der Repo-Sammlung wird leiser oder lauter. Unterdrücker gelten je Wendung oder Teilsatz (0 von
+    217'680 gemischten Sätzen leiser als main). Kein Wurf bei Nicht-Text oder einer kaputten Regel. Die Menü-Suche fragt die zweite Stufe erst
+    nach 600 ms ohne Taste. 25 Gegenproben rot. Offen für Fernando: „Mein Mann hat Pilze gegessen“ (dringend wie auf main; „ass Pilze“ bekommt
+    die ruhige Zeile), „Tox Info“ im Satz, „Kübel“.
 
 ## Offen — Suche
 
