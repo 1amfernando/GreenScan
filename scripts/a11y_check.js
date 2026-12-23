@@ -245,6 +245,11 @@ const PRUEFUNG = () => {
       openRecipeDetail(recipesData[0].id);
       return !!document.querySelector('#recipe-detail-body img');
     }],
+    ['lina-foto', () => {
+      if (typeof gsLinaFotoWegOeffnen !== 'function') return false;
+      window._gsLinaMsgs = []; gsLinaFotoWegOeffnen();
+      return !!document.querySelector('#gs-nl-modal.open [data-lina-foto-weg]') && document.querySelectorAll('#gs-nl-modal [data-lina-foto]').length === 1;
+    }],
     ['foto-ansicht', () => {
       if (typeof gsFotoAnsicht !== 'function') return false;
       return gsFotoAnsicht('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAIAAABxZ0isAAAAEUlEQVR4nGPQqzXCihgGUgIAJFopcWysNWAAAAAASUVORK5CYII=') === true;
@@ -269,8 +274,8 @@ const PRUEFUNG = () => {
     // aufgegangen wäre — genau die Falle, die contrast_check seit v31.78
     // benennt und die ich hier prompt selbst gebaut habe.
     const stellen = await p.evaluate((n) => {
-      const w = ['#detail-modal', '#scan-result', '.modal-overlay.open', '#gs-foto-ansicht']
-        .map(sel => document.querySelector(sel))
+      const w = ['#detail-modal', '#scan-result', '.modal-overlay.open', '.overlay-modal.open', '#gs-foto-ansicht']
+        .flatMap(sel => [...document.querySelectorAll(sel)])
         .filter(el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 20);
       if (!w.length) return -1;
       let z = 0;
@@ -283,7 +288,7 @@ const PRUEFUNG = () => {
     if (stellen <= 0) { rot++; }
     f.forEach(x => { const k = x.art + '|' + x.wo + '|' + x.was; if (!alle.has(k)) alle.set(k, x); });
     try { await p.evaluate(() => {
-      if (typeof closeModal === 'function') { closeModal('detail-modal'); closeModal('modal-recipe-detail'); }
+      if (typeof closeModal === 'function') { closeModal('detail-modal'); closeModal('modal-recipe-detail'); closeModal('gs-nl-modal'); }
       const fa = document.getElementById('gs-foto-ansicht'); if (fa && typeof gsDismissOverlay === 'function') gsDismissOverlay(fa);
     }); } catch (_) {}
     await p.waitForTimeout(250);
@@ -336,10 +341,13 @@ const PRUEFUNG = () => {
       }, wahl);
       if (!da) { enterProben.push({ bez, ok: false, warum: 'kein fokussierbares Element gefunden' }); continue; }
       if (!da.fokus) { enterProben.push({ bez, ok: false, warum: 'lässt sich nicht fokussieren' }); continue; }
-      const vorher = await p.evaluate(() => document.body.innerHTML.length);
+      // Laenge UND offene Fenster: „ open“ sind fuenf Zeichen, und sie hoben sich gegen eine andere Aenderung auf (gemessen
+      // 23.12.2026: dasselbe Fenster ging auf, der Fall meldete „bewirkte nichts“).
+      const stand = () => p.evaluate(() => document.body.innerHTML.length + '|' + [...document.querySelectorAll('.modal-overlay.open')].map(m => m.id).join());
+      const vorher = await stand();
       await p.keyboard.press('Enter');
       await p.waitForTimeout(700);
-      const nachher = await p.evaluate(() => document.body.innerHTML.length);
+      const nachher = await stand();
       const passiert = nachher !== vorher;
       enterProben.push({ bez, ok: passiert, warum: passiert ? da.text + ' → Ansicht öffnet' : 'Enter bewirkte nichts' });
       await p.evaluate(() => { try { if (typeof closeModal === 'function') closeModal(); } catch (_) {} });

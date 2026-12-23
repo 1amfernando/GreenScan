@@ -16709,6 +16709,7 @@ window.GS_I18N_JS_STRINGS = {
   'upd_grund_scan':            'Das Scan-Ergebnis ist offen',
   'upd_grund_eingabe':         'Ein Feld enthält noch Text',
   'upd_grund_teilen':          'Ein geteiltes Foto wartet',
+  'upd_grund_lina_frage':      'Eine angefangene Frage an Lina wartet',
   'upd_grund_unklar':          'Der Zustand ist gerade unklar',
   // ── v29.13 Gutschein einlösen ──
   'voucher_redeem_title':      '🎟️ Gutschein einlösen',
@@ -17674,6 +17675,17 @@ window.GS_I18N_JS_STRINGS = {
   'lina_funde_knopf':          '📋 Deine Funde öffnen',
   // ── A3 (17.12.2026): Lina schlägt einen Scan vor — der Knopf zum Scanner ──
   'lina_scan_knopf':           '📷 Mit dem Scanner bestimmen',
+  // ── Foto-Brücke (23.12.2026): 📷 neben Linas Eingabefeld → Scanner oder Pflanzendoktor ──
+  'lina_foto_knopf':           'Foto zeigen',
+  'lina_doktor_knopf':         '🩺 Mit dem Pflanzendoktor prüfen',
+  'lina_foto_titel':           '📷 Foto zeigen',
+  'lina_foto_text':            'Lina selbst sieht kein Foto. Zwei Werkzeuge der App sehen es sich an und prüfen das Ergebnis — danach geht es über „🌿 Lina fragen“ hier im Gespräch weiter.',
+  'lina_foto_scan':            '🔍 Was ist das?',
+  'lina_foto_scan_sub':        'Pflanze, Pilz oder Beere bestimmen — mit dem Scanner',
+  'lina_foto_doktor':          '🩺 Was fehlt meiner Pflanze?',
+  'lina_foto_doktor_sub':      'Schaden, Krankheit oder Schädling — mit dem Pflanzendoktor',
+  'lina_foto_weg':             'Das Foto geht an das gewählte Werkzeug und von dort zur Auswertung an den KI-Dienst, wie immer dort — nicht an Lina.',
+  'lina_foto_offline':         '📡 Gerade ohne Internet: Beide Werkzeuge brauchen es für die Auswertung. Im Scanner kannst du ohne Netz eingrenzen.',
   // ── L1 (21.12.2026): Linas Vorlieben — das Feld „👤 Profil" und die Karte ──
   'lina_pf_knopf':             '👤 Profil',
   'lina_pf_titel':             '👤 Dein Profil für Lina',
@@ -42518,6 +42530,9 @@ function _gsScanLinaZeile(r, tier) {
     var conf = ohneNamen ? null : _gsScanKonfidenz(r);
     var haupt = ohneNamen ? null : _gsScanLinaListe(r);
     teile.push(ohneNamen ? 'Nicht bestimmt: die KI nannte keine Art, nur Möglichkeiten.' : nm(r) + (conf != null ? ', ' + Math.round(conf) + ' % sicher' : '') + mit(liste(haupt)) + '.');
+    // Ein Pilz, den die Liste nicht als giftig führt: „essbar“ stand hier ohne die Pilzkontrolle. Bei einem giftigen klänge der Satz wie
+    // eine Erlaubnis unter Vorbehalt, bei einer Tierfrage wie eine Zusage — dort steht er nicht.
+    if (!tier && !ohneNamen) { var _pz = _gsListeZumEssen(r); if (_pz.pilz && _pz.zustand !== 'giftig') teile.push('Pilz — nur nach Pilzkontrolle.'); }
     // Eine Warnung der KI bleibt eine Warnung (S1), auch bei Stufe 0 — dieselbe Rechnung wie der Scan-Chat (_gsScanKiWarnung,
     // B2-LINA): eine Stufe über der Liste, „giftig“ ohne erfundene Zahl, „nicht essbar“ gegen eine Liste, die die Art essbar führt.
     var kw = _gsScanKiWarnung(r, haupt), kwT = [];
@@ -42968,6 +42983,7 @@ window._gsLinaScanZusatzWarnung = _gsLinaScanZusatzWarnung;
 // Feld, die Person schickt sie ab (oder ändert sie). Eine Anfrage, die sie nicht ausgelöst hat, kostete ihr Kontingent.
 async function gsScanZuLina(r, frage) {
   var wer = _gsPerson();
+  if (!frage) frage = _gsLinaFotoFrageNehmen();   // Foto-Brücke: die Frage von vor dem Foto (mit eigener Frage räumt sie gsOpenLina)
   r = r || window._gsLetzterScan || null;
   // Ein Scan ist es nur, wenn die App ihn gezeigt hat (_scanId) — „KI fragen“ aus dem Artendetail ist keiner.
   // K1 (Lese-Prüfung #384): ein Ergebnis ohne Namen und ohne Binomen gibt keinen Bezug — es gibt nichts zu nennen.
@@ -51112,6 +51128,7 @@ window.gsRunDiagnose = gsRunDiagnose;
 
 // ── Doctor: Result-Render (Hypothesen + Treatment + Followup) ──────
 function gsRenderDoctorResult(j, plantLocalId) {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
   var box = document.getElementById('doctor-result');
   if (!box) return;
   var d = (j && j.diagnosis) || {};
@@ -51162,7 +51179,7 @@ function gsRenderDoctorResult(j, plantLocalId) {
   if (top && top.name) {
     html += '<button type="button" onclick="gsDoctorToLina(' + _gsOcJson(String(top.name)) + ',' + _gsOcJson(String(_plantNm)) + ')" ' +   // v33.59: zwei Parser — _gsOcJson
       'style="width:100%;margin-top:14px;padding:13px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">' +
-      '🌿 Zu Lina wechseln</button>';
+      escHtml(_t('scan_lina_fragen', '🌿 Lina fragen')) + '</button>';
   }
 
   // Treatment
@@ -92977,6 +92994,7 @@ var GS_UPDATE_GRUENDE = {
   'scan-ergebnis': ['upd_grund_scan', 'Das Scan-Ergebnis ist offen'],
   'eingabe': ['upd_grund_eingabe', 'Ein Feld enthält noch Text'],
   'teilen': ['upd_grund_teilen', 'Ein geteiltes Foto wartet'],
+  'lina_frage': ['upd_grund_lina_frage', 'Eine angefangene Frage an Lina wartet'],
   'unklar': ['upd_grund_unklar', 'Der Zustand ist gerade unklar']
 };
 function _gsUpdateGrundText(grund){
@@ -93031,6 +93049,7 @@ function _gsAppRuhig(){
     if (_gsSichtbar(document.getElementById('scan-result'))) g.push('scan-ergebnis');
     if (_gsEingabeOffen()) g.push('eingabe');
     if (window._gsTeilenOffen) g.push('teilen');   // v33.55: ein geteiltes Foto wartet
+    if (_gsLinaFotoFrageGilt()) g.push('lina_frage');   // Foto-Brücke: die gemerkte Frage liegt nur im Arbeitsspeicher
   } catch(_){ g.push('unklar'); }
   return { ruhig: g.length === 0, grund: g.join(', ') };
 }
@@ -98119,7 +98138,7 @@ function gsOnLogout() {
   try { if (typeof _gsLinaGespraechWechsel === 'function') _gsLinaGespraechWechsel(); window._gsLinaMsgs = []; window._gsLinaConvId = null; window._gsLinaInhaltZeit = null; } catch(_){}
   try { window._gsLinaScan = null; window._gsLinaAnfang = null; } catch(_){}   // Scheibe A: der Scan-Bezug in Lina gehört der Person, die geht (A0c: auch der vorbelegte Satz)
   try { _gsLinaScanMerkEintrag = null; } catch(_){}   // v33.122: der Zwischenspeicher je Scan gehört der Person, die geht
-  try { window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = ''; } catch(_){}   // L1: das Feld „👤 Profil" (der Schlüssel geht über GS_USER_KEYS)
+  try { _gsLinaAnsichtenZu(); _gsLinaFotoFrage = null; } catch(_){}   // L1: „👤 Profil" (der Schlüssel geht über GS_USER_KEYS) · Foto-Brücke: die gemerkte Frage
   try { _gsLinaArtKartenMemo = Object.create(null); _gsLinaArtKartenMemoN = -1; _gsLinaArtKartenMemoZahl = 0; } catch(_){}   // A2a: der Zwischenspeicher trägt Linas Antworten als Schlüssel
   try { window._gsDiaryPhotoB64 = null; } catch(_){}   // Scheibe 2: ein im Tagebuch gewaehltes, nicht gespeichertes Foto
   // Gegenpruefung Scheibe 1 (vorbestehend): der XP-Puffer lebt nur im Arbeitsspeicher und ueberlebte das
@@ -101714,7 +101733,7 @@ var LINA_SYSTEM =
   'Pro & Lifetime existieren, aber du bewirbst sie NIE und bringst sie nur zur Sprache, wenn jemand ausdrücklich danach fragt — dann nennst du nüchtern die Fakten und kommst freundlich zur Natur zurück.\n\n' +
   // Der Einblick (gsLinaEinblick): was die Zeilen bedeuten und was Lina daraus NICHT machen darf.
   'DEIN EINBLICK IN DEN GARTEN: Im KONTEXT können diese Zeilen stehen — „Braucht Hilfe" (von der App gerechnet: überfällige Aufgaben, notierte Schädlinge oder Krankheiten und Frost laut Vorhersage für frostempfindliche Pflanzen, die draussen stehen), „Im Detail" (eine Pflanze der Person, nach der sie gerade fragt: Ort, Aufgaben, Tagebuch, Fotos), „Wetter" (Vorhersage für ihren Ort), „Pflanzen" (ihre Pflanzen beim Namen), „Gärten" (Beete mit Pflanzungen), „Frühere Scans", „Funde auf deiner Karte", „Saison bei dir" (welche Arten aus den EIGENEN Funden der Person gerade Saison haben — laut Artenliste oder weil sie sie in diesem Monat schon gefunden hat; je Art eine Marke der App: „sammelbar", „giftig", „geschützt — nicht pflücken", „Pilz — nur nach Pilzkontrolle", „Pilz — nicht essbar" oder „nicht zum Sammeln", dazu die Saison laut Artenliste: „Saison jetzt: …", „Saison … — jetzt nicht" oder „ohne Saisonangabe") und „Rezepte aus deinem Garten" (Rezepte der App zu Arten, die die Person hat — dieselbe Art, nie eine giftige). Nutze sie wie eine Freundin, die den Garten kennt: sprich die Pflanzen beim Namen an und verbinde Wetter, Beet und Pflanze zu EINEM konkreten Rat. Fragt die Person allgemein, wie es ihren Pflanzen geht oder was zu tun ist, nenne zuerst, was unter „Braucht Hilfe" steht. Steht dort Frost, sag es klar (z. B. „Deine Tomaten brauchen Schutz — Frost kommt!") mit Tag und Tiefstwert aus der Zeile, und rate, abzudecken oder hereinzuholen. Als Rezepte aus ihrem Garten nennst du nur, was unter „Rezepte aus deinem Garten" steht; Pflanzen, die dort als „nicht geprüft" stehen, konnte die App keiner Rezept-Art sicher zuordnen (der Grund steht dabei) — sag das, statt „kein Rezept". Steht hinter einem Rezept eine „Verwechslungswarnung", nenne sie wörtlich und rate, die Pflanze vor dem Essen sicher zu bestimmen; bei „Rezept mit Warnhinweis" sag, dass beim Rezept ein Hinweis steht, den die Person vor dem Kochen lesen soll. Was gerade bei der Person wächst, nennst du aus „Saison bei dir": Sammeln oder Essen schlägst du nur für Arten mit „sammelbar" UND „Saison jetzt" vor — „sammelbar" unter „Später" oder mit „— jetzt nicht" ist keine Sammelzusage; bei Früchten, Beeren und Nüssen zählt die „Erntezeit" (die Saison der Artenliste ist dort oft die Blüte) — bei „Erntezeit nicht bekannt" schlägst du kein Sammeln vor; bei einem Doldenblütler nennst du die Verwechslung mit Schierling; eine Art mit „giftig" nennst du als giftig, nie zum Sammeln oder Essen; „geschützt — nicht pflücken" heisst geschützt: nie pflücken oder sammeln; bei „Pilz — nur nach Pilzkontrolle" verweist du auf eine Pilzkontrolle (VAPKO), „Pilz — nicht essbar" nennst du nie zum Essen. Wo die Person etwas gefunden hat, weisst du nicht und fragst nicht danach; Funde anderer Leute kennst du nicht. Steht eine Zeile nicht da, liegt dazu nichts vor — sag das und frag nach, statt zu raten.\n' +
-  'GRENZEN DES EINBLICKS: Du siehst KEINE Fotos — nur, dass und von wann es welche gibt. Wie eine Pflanze aussieht oder ob sie krank ist, beurteilst du nie aus dem Kontext; bitte um eine Beschreibung oder schlage einen Scan vor — um eine Art zu bestimmen, biete open_scanner an. Die App misst kein Wachstum und keinen Gesundheitswert — nenne keinen. Wetterangaben nur aus den Zeilen „Wetter" und „Braucht Hilfe".\n' +
+  'GRENZEN DES EINBLICKS: Du siehst KEINE Fotos — nur, dass und von wann es welche gibt. Wie eine Pflanze aussieht oder ob sie krank ist, beurteilst du nie aus dem Kontext; bitte um eine Beschreibung oder schlage einen Scan vor — um eine Art zu bestimmen, biete open_scanner an. Geht es um einen Schaden, eine Krankheit oder einen Schädling an einer Pflanze, biete open_doctor an. Die App misst kein Wachstum und keinen Gesundheitswert — nenne keinen. Wetterangaben nur aus den Zeilen „Wetter" und „Braucht Hilfe".\n' +
   // L2 (v33.117): die eine Zeile zum Muster — was es heisst und was Lina daraus NICHT macht (_gsPflegeMuster)
   'MUSTER: Die Zeile „Muster (gerechnet aus dem Pflegeverlauf)" sagt, welche Pflege bei welcher Pflanze in den letzten Malen oft später kam als geplant — die App rechnet es aus den abgehakten Aufgaben, ein Verschieben ist darin nicht erfasst. Erwähne es freundlich und nur, wenn es zur Frage passt, nie als Vorwurf und nie als „vergessen"; „nicht prüfbar" heisst, dass die App dazu nichts weiss. Ein Muster ändert nie eine Warnung, eine Giftstufe oder ob etwas essbar ist.\n' +
   'WANDERN UND SAMMELN: Bei Ausflügen hilfst du mit Region, Jahreszeit, Wetter und den eigenen Funden der Person: was um diese Zeit zu finden ist, worauf sie achten soll, welche Verwechslungen gefährlich sind. Erfinde NIE einen genauen Fundplatz, Weg oder eine Entfernung — eigene Fundorte zeigt die Karte. Für Arten kannst du search_species anbieten.\n\n' +
@@ -101731,6 +101750,7 @@ var LINA_SYSTEM =
   // Lina 17 (Paket 4): zwei lesende Werkzeuge — ein Knopf unter der Antwort, keine KI dahinter.
   '• open_garden_recipes {} — öffnet die Rezepte der App zu Arten, die die Person hat (dieselbe Liste wie „Rezepte aus deinem Garten" im KONTEXT). Nur anbieten, wenn diese Zeile Rezepte nennt.\n' +
   '• open_my_finds {} — öffnet „Meine Funde" (die eigenen Fundorte der Person; oben steht, was davon gerade Saison hat). Anbieten, wenn sie ihre Funde sehen will oder fragt, was bei ihr gerade wächst.\n' +
+  '• open_doctor {} — öffnet den Pflanzendoktor der App: die Person fotografiert die Stelle, beantwortet ein paar Fragen, und die App nennt mögliche Ursachen und Schritte. Anbieten, wenn eine Pflanze krank aussieht, Schädlinge hat oder die Person dir einen Schaden zeigen will — das Foto siehst du nicht; mit dem Ergebnis kann sie dich danach weiterfragen.\n' +
   '• open_scanner {} — öffnet den Scanner der App: die Person fotografiert die Pflanze oder den Pilz, und die App bestimmt die Art. Anbieten, wenn sie wissen will, was eine Pflanze oder ein Pilz ist, oder dir ein Foto zeigen will — das Foto siehst du nicht.\n' +
   '• open_planner {"garden":"..."} — öffnet den KI-Gartenplaner für die Beetplanung. garden ist der Name eines Gartens der Person, genau wie er unter „Gärten" im KONTEXT steht; dann übernimmt der Planer, was zu diesem Garten hinterlegt ist (Masse, Licht, Boden), und zeigt, was fehlt. Ohne garden öffnet er ohne einen Garten der Person: dort wählt sie einen aus oder trägt die Fläche selbst ein. Der Planer rechnet Licht, Nachbarn und Platz selbst — entwirf keinen eigenen Beetplan mit Massen oder Abständen im Chat, sondern biete den Planer an.\n' +
   '• prefill_form {"name":"...","emoji":"...","notes":"..."} — öffnet das Pflanze-Hinzufügen-Formular vorausgefüllt (der Nutzer tippt selbst auf Speichern).\n' +
@@ -104754,8 +104774,7 @@ async function gsOpenLina(){
     return;
   }
   _gsNlOpen('<div style="padding:30px;text-align:center;color:var(--muted);">🌿 Lina kommt…</div>');
-  window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = '';   // L1: jedes Öffnen zeigt das Gespräch
-  _gsLinaGespraechWechsel();   // LINA-9: das gezeigte Gespräch wird neu geladen
+  _gsLinaGespraechWechsel();   // LINA-9: das gezeigte Gespräch wird neu geladen (L1: und die Ansichten darüber gehen zu)
   window._gsLinaMsgs = []; window._gsLinaConvId = null;
   var _wer = _gsPerson();
   // LINA-4 (Rest): der Spiegel des zuletzt gezeigten Gesprächs. Bis hier leerte jedes Öffnen den
@@ -104796,6 +104815,8 @@ async function gsOpenLina(){
     window._gsLinaConvId = _spiegel.convId || null;
   }
   gsLinaRender(false);
+  // Foto-Brücke: wer ohne Ergebnis zurückkommt, findet seine Frage wieder — im Feld, nicht gesendet.
+  try { var _fi = document.getElementById('gs-lina-input'); if (_fi && !_fi.value) _fi.value = _gsLinaFotoFrageNehmen(); } catch(_){}
 }
 // Wer ist gerade angemeldet? (uid oder null) — für Lina UND den Scanner. Gegnerische Prüfung (16.11.2026): eine Antwort, die
 // nach dem Abmelden ankam, öffnete Lina wieder (gsLinaRender → _gsNlOpen) und schrieb ihr Gespräch in
@@ -104844,13 +104865,19 @@ function _gsLinaSpiegelLesen() {
 }
 window.gsOpenLina = gsOpenLina;
 
-// v31.18: Übergabe vom Pflanzendoktor an Lina.
-// Bewusst OHNE eigenen Sendeweg: der Text landet im normalen Eingabefeld und
-// gsLinaSend() übernimmt. Damit gelten dieselben Regeln wie für jede andere
-// Nachricht — Konversation anlegen, in coach_messages speichern, Quota zählen,
-// Verlauf mitschicken, Fehler behandeln. Ein zweiter Pfad wäre genau die Sorte
-// Doppel-Logik, die in dieser App schon zweimal auseinandergelaufen ist.
+// Vom Pflanzendoktor zu Lina (v31.18, Foto-Brücke 23.12.2026) — wie gsScanZuLina: der Satz und die Frage stehen im Feld, gesendet
+// wird erst, wenn die Person tippt. Bis v33.137 rief der Rumpf gsLinaSend(): eine Anfrage, die niemand abgeschickt hatte, kostete
+// das Kontingent, und die KI-Vermutung stand als Feststellung der Person im Gespräch.
+// Die Ursache ist Text der KI: '' heisst „keine, die sich nennen lässt“ (leer, „?“, Auszeichnung oder JSON darin).
+function _gsDoktorUrsache(x) {
+  if (typeof x !== 'string') return '';
+  var t = _gsLinaKurz(x, 60);
+  return (/[<>`\\{}\[\]]/.test(t) || !/\p{L}/u.test(t)) ? '' : t;
+}
+window._gsDoktorUrsache = _gsDoktorUrsache;
 window.gsDoctorToLina = async function(topName, plantName){
+  var wer = _gsPerson(), gemerkt = _gsLinaFotoFrageNehmen();
+  window._gsLinaAnfang = null;
   if (typeof gsOpenLina !== 'function') return;
   try { await gsOpenLina(); } catch(_){}
   // Nicht eingeloggt: gsOpenLina zeigt den Hinweis-Bildschirm ohne Eingabefeld.
@@ -104861,9 +104888,15 @@ window.gsDoctorToLina = async function(topName, plantName){
     if (!inp) await new Promise(function(r){ setTimeout(r, 100); });
   }
   if (!inp) return;
-  var wer = plantName ? ('Meine ' + plantName) : 'Meine Pflanze';
-  inp.value = wer + ' hat laut Diagnose vermutlich: ' + topName + '. Was kann ich jetzt konkret tun?';
-  try { if (typeof gsLinaSend === 'function') gsLinaSend(); } catch(_){}
+  if (!wer || _gsPerson() !== wer) return;   // §3.6: während Lina lud, wechselte die Person
+  var ursache = _gsDoktorUrsache(topName), pfl = _gsLinaKurz(plantName, 60);
+  var satz = ursache
+    ? (pfl ? _gsSatz('Der Pflanzendoktor (KI, nicht geprüft) vermutet bei „{1}“: {2}.', pfl, ursache) : _gsSatz('Der Pflanzendoktor (KI, nicht geprüft) vermutet: {1}.', ursache))
+    : (pfl ? _gsSatz('Der Pflanzendoktor (KI, nicht geprüft) hat bei „{1}“ keine klare Ursache genannt.', pfl) : _gsSatz('Der Pflanzendoktor (KI, nicht geprüft) hat keine klare Ursache genannt.'));
+  // Wie beim Scan (F1): die Gegenprobe prüft die Frage auch ohne diesen Satz — er nennt eine Pflanze, nach der niemand fragt.
+  window._gsLinaAnfang = { satz: satz, wer: wer, gespraech: _gsLinaGespraechNr };
+  inp.value = satz + ' ' + (gemerkt || (ursache ? _gsSatz('Was kann ich jetzt konkret tun?') : _gsSatz('Wie finde ich heraus, was meiner Pflanze fehlt?')));
+  try { inp.focus(); } catch(_){}
 };
 
 // v33.31: die fuenf Vorschlaege aus dem alten Chat-Bildschirm. Der war eine
@@ -104965,7 +104998,7 @@ window._gsLinaAuszeichnung = _gsLinaAuszeichnung;
 // kein Foto an Lina. Der Knopf kommt NUR aus der Aktion in Linas eigener Antwort (_gsLinaAktionLesen auf der rohen Antwort, vor jeder
 // Zeile der App) — nie aus einer Erkennung der Frage, nie aus dem Wort „Scanner“, nie aus Text eines Scans oder der Artenliste.
 // Zurück geht es wie bisher über „🌿 Lina fragen“ (gsScanZuLina) ins zuletzt gezeigte Gespräch.
-var GS_LINA_LESE_TOOLS = ['navigate', 'open_calendar', 'open_saekalender', 'search_species', 'prefill_form', 'open_garden_recipes', 'open_planner', 'open_my_finds', 'open_scanner'];
+var GS_LINA_LESE_TOOLS = ['navigate', 'open_calendar', 'open_saekalender', 'search_species', 'prefill_form', 'open_garden_recipes', 'open_planner', 'open_my_finds', 'open_scanner', 'open_doctor'];
 // Welchen Garten meint open_planner? Genau EINER mit diesem Namen (dieselbe Vergleichsregel wie die Karten,
 // _gsLinaGartenWahl) — sonst keiner, und ein Satz sagt es. Nie raten.
 function _gsLinaPlanerGarten(name) {
@@ -104994,6 +105027,7 @@ function _gsLinaAktionLabel(act){
       case 'open_my_finds': { var sfk = gsSaisonBeiDir(); return (typeof gsOpenMyFinds === 'function' && (sfk.gesamt > 0 || sfk.nichtGeladen)) ? _t('lina_funde_knopf', '📋 Deine Funde öffnen') : ''; }
       // A3: der Scanner — die Beschriftung sagt, wofür (bestimmen), nicht nur wohin
       case 'open_scanner': return (typeof switchTab === 'function') ? _t('lina_scan_knopf', '📷 Mit dem Scanner bestimmen') : '';
+      case 'open_doctor': return (typeof openDoctorModal === 'function') ? _t('lina_doktor_knopf', '🩺 Mit dem Pflanzendoktor prüfen') : '';
       case 'open_planner': {
         var pg = _gsLinaPlanerGarten(a.garden);
         return pg.garten ? _gsSatz('🧠 Beetplanung für „{1}“ öffnen', _gsLinaKartenText(pg.garten.name, 40)) : _t('lina_planer_knopf', '🧠 Beetplanung öffnen');
@@ -105223,6 +105257,57 @@ window._gsLinaAuffaellig = _gsLinaAuffaellig;
 window._gsLinaAuffaelligHtml = _gsLinaAuffaelligHtml;
 window.gsLinaAuffaelligFragen = gsLinaAuffaelligFragen;
 
+// ══ Foto-Brücke (docs/BAUAUFTRAG-LINA-FOTO.md): 📷 neben dem Eingabefeld ══════════════════════════════════════
+// Lina sieht kein Foto. Der Knopf führt zum Scanner oder zum Pflanzendoktor; die schon getippte Frage reist mit und steht auf dem
+// Rückweg wieder im Feld (gsScanZuLina, gsDoctorToLina, gsOpenLina) — keiner davon sendet. Nur im Arbeitsspeicher, für die Person,
+// die sie tippte, höchstens GS_LINA_SCAN_EBEN_MIN Minuten, einmal. Nicht an die Gesprächsnummer gebunden: jedes Öffnen erhöht sie.
+var _gsLinaFotoFrage = null;
+window._gsLinaFotoWegOffen = false;
+function _gsLinaFotoFrageMerken(text) {
+  var t = String(text == null ? '' : text).trim().slice(0, 1000), wer = _gsPerson();
+  _gsLinaFotoFrage = (t && wer) ? { text: t, wer: wer, uhr: performance.now() } : null;
+}
+function _gsLinaFotoFrageGilt() {
+  var m = _gsLinaFotoFrage;
+  if (!m) return false;
+  var alt = performance.now() - m.uhr;
+  if (m.wer === _gsPerson() && alt >= 0 && alt <= GS_LINA_SCAN_EBEN_MIN * 60000) return true;
+  _gsLinaFotoFrage = null;
+  return false;
+}
+function _gsLinaFotoFrageNehmen() {
+  if (!_gsLinaFotoFrageGilt()) return '';
+  var t = _gsLinaFotoFrage.text; _gsLinaFotoFrage = null;
+  return t;
+}
+function _gsLinaFotoWegHtml(entwurf) {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  var wahl = function (ziel, titel, sub) {
+    return '<button type="button" data-lina-foto-wahl="' + ziel + '" onclick="gsLinaFotoWahl(\'' + ziel + '\')" style="display:block;width:100%;text-align:left;padding:13px 14px;margin:10px 0 0;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">'
+      + '<div style="font-weight:800;font-size:var(--fs-md);">' + escHtml(titel) + '</div><div style="font-size:var(--fs-sm);color:var(--muted);margin-top:2px;">' + escHtml(sub) + '</div></button>';
+  };
+  var satz = function (art, txt) { return '<div data-lina-foto-satz="' + art + '" style="color:var(--muted);margin-top:10px;">' + escHtml(txt) + '</div>'; };
+  return '<div data-lina-foto-weg="1" style="padding:4px 2px 10px;font-size:var(--fs-sm);line-height:1.5;color:var(--text);">'
+    + '<div style="font-weight:900;font-size:var(--fs-lg);">' + escHtml(_t('lina_foto_titel', '📷 Foto zeigen')) + '</div>'
+    + '<div style="color:var(--muted);margin-top:4px;">' + escHtml(_t('lina_foto_text', 'Lina selbst sieht kein Foto. Zwei Werkzeuge der App sehen es sich an und prüfen das Ergebnis — danach geht es über „🌿 Lina fragen“ hier im Gespräch weiter.')) + '</div>'
+    + (navigator.onLine ? '' : satz('offline', _t('lina_foto_offline', '📡 Gerade ohne Internet: Beide Werkzeuge brauchen es für die Auswertung. Im Scanner kannst du ohne Netz eingrenzen.')))
+    + wahl('scan', _t('lina_foto_scan', '🔍 Was ist das?'), _t('lina_foto_scan_sub', 'Pflanze, Pilz oder Beere bestimmen — mit dem Scanner'))
+    + (typeof openDoctorModal === 'function' ? wahl('doktor', _t('lina_foto_doktor', '🩺 Was fehlt meiner Pflanze?'), _t('lina_foto_doktor_sub', 'Schaden, Krankheit oder Schädling — mit dem Pflanzendoktor')) : '')
+    + (String(entwurf || '').trim() ? satz('merken', _gsSatz('Was du schon getippt hast, merkt sich die App {1} Minuten lang und setzt es danach wieder ins Feld.', GS_LINA_SCAN_EBEN_MIN)) : '')
+    + satz('weg', _t('lina_foto_weg', 'Das Foto geht an das gewählte Werkzeug und von dort zur Auswertung an den KI-Dienst, wie immer dort — nicht an Lina.'))
+    + '<button type="button" data-lina-foto-zurueck="1" onclick="gsLinaFotoWegSchliessen()" style="margin-top:14px;padding:7px 11px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;font-family:inherit;cursor:pointer;">' + escHtml(_t('lina_pf_zurueck', 'Zurück zum Gespräch')) + '</button>'
+    + '</div>';
+}
+function gsLinaFotoWegOeffnen() { window._gsLinaProfilOffen = false; window._gsLinaFotoWegOffen = true; gsLinaRender(!!window._gsLinaSending); }
+function gsLinaFotoWegSchliessen() { window._gsLinaFotoWegOffen = false; gsLinaRender(!!window._gsLinaSending); }
+function gsLinaFotoWahl(ziel) {
+  if (ziel !== 'scan' && ziel !== 'doktor') return;
+  var inp = document.getElementById('gs-lina-input');
+  _gsLinaFotoFrageMerken(inp ? inp.value : '');
+  window._gsLinaFotoWegOffen = false;
+  gsLinaDispatch({ tool: ziel === 'scan' ? 'open_scanner' : 'open_doctor', args: {} });
+}
+
 function gsLinaRender(typing){
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
   var msgs = window._gsLinaMsgs || [];
@@ -105281,6 +105366,7 @@ function gsLinaRender(typing){
   // LINA-2: dahinter die Wartezeit (gsLinaSend zählt sie hoch) — dieselbe Zeile nach 2 und nach 90 s sagte nichts
   if (typing) body += '<div style="display:flex;justify-content:flex-start;margin:8px 0;"><div style="padding:10px 13px;border-radius:var(--r-lg);background:var(--surface2);color:var(--muted);font-size:var(--fs-md);">' + _t('lina_thinking','🌿 Lina denkt nach…') + ' <span id="gs-lina-denkt-zeit" style="font-variant-numeric:tabular-nums;"></span></div></div>';
   if (window._gsLinaProfilOffen === true) body = _gsLinaProfilHtml();   // L1: „👤 Profil" — „Zurück zum Gespräch" zeigt den Verlauf wieder
+  else if (window._gsLinaFotoWegOffen === true) body = _gsLinaFotoWegHtml(_entwurf);
   var html = '<div style="display:flex;flex-direction:column;height:72vh;max-width:520px;margin:0 auto;">'
     + '<div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);">'
       + '<div style="font-size:var(--fs-2xl);">🌿</div><div><div style="font-weight:900;color:var(--text);font-size:var(--fs-lg);">' + _t('lina_name','Lina') + '</div><div style="font-size:var(--fs-sm);color:var(--muted);">' + _t('lina_subtitle','Dein Garten-Coach · immer gratis') + '</div></div>'
@@ -105299,13 +105385,14 @@ function gsLinaRender(typing){
           + _gsLinaProfilKnopf('var(--fs-xs)') + '</div>';   // L1
       })() : '')
     + '<div id="gs-lina-scroll" style="flex:1;overflow-y:auto;padding:12px 16px;">' + body + '</div>'
-    + '<div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);">'
-      + '<input id="gs-lina-input" placeholder="' + _t('lina_input_ph','Frag Lina etwas…') + '" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();gsLinaSend();}" style="flex:1;padding:11px 14px;border:1px solid var(--border);border-radius:var(--r-xl);font-size:var(--fs-md);font-family:inherit;box-sizing:border-box;">'
+    + '<div style="display:flex;gap:8px;padding:12px 4px;border-top:1px solid var(--border);">'
+      + '<button type="button" data-lina-foto="1" onclick="gsLinaFotoWegOeffnen()" aria-label="' + escHtml(_t('lina_foto_knopf', 'Foto zeigen')) + '" title="' + escHtml(_t('lina_foto_knopf', 'Foto zeigen')) + '" style="flex:none;min-width:44px;min-height:44px;padding:0;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-xl);font-size:var(--fs-xl);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">📷</button>'
+      + '<input id="gs-lina-input" placeholder="' + _t('lina_input_ph','Frag Lina etwas…') + '" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();gsLinaSend();}" style="flex:1;min-width:0;padding:11px 14px;border:1px solid var(--border);border-radius:var(--r-xl);font-size:var(--fs-md);font-family:inherit;box-sizing:border-box;">'
       + '<button onclick="gsLinaSend()" style="padding:11px 17px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-xl);font-weight:800;cursor:pointer;font-family:inherit;">➤</button>'
     + '</div></div>';
   _gsNlOpen(html);
   _gsLinaSpiegeln();   // LINA-4 (Rest): was hier steht, übersteht das Schliessen auch ohne Cloud
-  try { var sc=document.getElementById('gs-lina-scroll'); if(sc) sc.scrollTop = (window._gsLinaProfilOffen === true) ? 0 : sc.scrollHeight; } catch(_){}
+  try { var sc=document.getElementById('gs-lina-scroll'); if(sc) sc.scrollTop = (window._gsLinaProfilOffen === true || window._gsLinaFotoWegOffen === true) ? 0 : sc.scrollHeight; } catch(_){}
   try {
     var _neu = document.getElementById('gs-lina-input');
     if (_neu && _entwurf) _neu.value = _entwurf;
@@ -105353,7 +105440,7 @@ function _gsLinaProfilHtml() {
     + '</div></div>';
   return h;
 }
-function gsLinaProfilOeffnen() { window._gsLinaProfilOffen = true; window._gsLinaProfilMeldung = ''; gsLinaRender(!!window._gsLinaSending); }
+function gsLinaProfilOeffnen() { window._gsLinaFotoWegOffen = false; window._gsLinaProfilOffen = true; window._gsLinaProfilMeldung = ''; gsLinaRender(!!window._gsLinaSending); }
 function gsLinaProfilSchliessen() { window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = ''; gsLinaRender(!!window._gsLinaSending); }
 function _gsLinaProfilSagen(r, ok) {
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
@@ -105386,7 +105473,10 @@ window.gsLinaProfilSetzen = gsLinaProfilSetzen; window.gsLinaProfilLoeschen = gs
 // Gespräch, in dem gefragt wurde, fehlte sie. Jeder Wechsel des gezeigten Gesprächs zählt hier hoch;
 // gsLinaSend hält beim Senden fest, wo gefragt wurde, und schreibt die Antwort dorthin.
 var _gsLinaGespraechNr = 0;
-function _gsLinaGespraechWechsel() { _gsLinaGespraechNr = (_gsLinaGespraechNr || 0) + 1; }
+function _gsLinaGespraechWechsel() { _gsLinaGespraechNr = (_gsLinaGespraechNr || 0) + 1; _gsLinaAnsichtenZu(); }
+// „👤 Profil" und „📷 Foto zeigen" liegen ÜBER dem Verlauf. Wer sendet oder das Gespräch wechselt, will den Verlauf sehen: bis
+// v33.137 blieb das Profil stehen und verdeckte die Antwort — auch die Notfallnummer 145 (gemessen).
+function _gsLinaAnsichtenZu() { window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = ''; window._gsLinaFotoWegOffen = false; }
 function gsLinaNew(){ _gsLinaGespraechWechsel(); window._gsLinaConvId = null; window._gsLinaMsgs = []; gsLinaRender(false); }
 window.gsLinaNew = gsLinaNew;
 
@@ -105555,6 +105645,7 @@ async function gsLinaSend(){
   try {
     var _inp0 = document.getElementById('gs-lina-input');
     var _txt0 = _inp0 ? String(_inp0.value || '').trim() : '';
+    if (_txt0) _gsLinaAnsichtenZu();
     if (_txt0 && typeof _gsNotfallStufe === 'function' && _gsNotfallStufe(_txt0.toLowerCase()) === 'dringend') {
       var _tn0 = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
       // Das Eingabefeld NICHT hier leeren: der gewoehnliche Weg liest es gleich
@@ -106634,6 +106725,11 @@ async function gsLinaDispatch(act){
     // A3: der Scanner, wie über die Leiste — switchTab startet die Kamera (initScanner). Nichts geht an die KI.
     case 'open_scanner': {
       _close(); setTimeout(function(){ try { if (typeof switchTab === 'function') switchTab('scanner', null); } catch(_){} }, 140);
+      return;
+    }
+    // Foto-Brücke: der Pflanzendoktor mit Fragebogen und Diagnose (openDoctorModal) — nicht das ältere Fenster (gsOpenPlantDoctor)
+    case 'open_doctor': {
+      _close(); setTimeout(function(){ try { if (typeof openDoctorModal === 'function') openDoctorModal(); } catch(_){} }, 140);
       return;
     }
     case 'open_planner': {

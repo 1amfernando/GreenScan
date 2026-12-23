@@ -511,6 +511,17 @@ async function medianFarben(leser, pngBuffer, punkte) {
         res.style.display = 'block';
         return res;
       }],
+      // Foto-Brücke: „📷 Foto zeigen“ in Linas Fenster — mit getippter Frage und ohne Netz, damit alle Sätze dastehen
+      ['lina-foto', () => {
+        if (typeof gsLinaFotoWegOeffnen !== 'function') return 0;
+        const netz = Object.getOwnPropertyDescriptor(navigator, 'onLine');
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+        try { window._gsLinaMsgs = []; gsLinaRender(false); document.getElementById('gs-lina-input').value = 'Was ist das?'; gsLinaFotoWegOeffnen(); }
+        finally { if (netz) Object.defineProperty(navigator, 'onLine', netz); else delete navigator.onLine; }
+        const el = document.querySelector('#gs-nl-body [data-lina-foto-weg]');
+        if (!el || el.querySelectorAll('[data-lina-foto-satz]').length !== 3) throw new Error('lina-foto: die drei Sätze stehen nicht da');
+        return document.getElementById('gs-nl-body');
+      }],
       ['blühkalender', () => {
         localStorage.setItem('gs_bl_month', '5');
         localStorage.setItem('gs_bl_tab', 'all');
