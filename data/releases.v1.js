@@ -30,6 +30,18 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.115', date: '22.12.2026',
+      headline: 'Eine andere Möglichkeit gewählt: die vorsichtigere Giftstufe gilt — wie beim direkten Scan',
+      summary: 'Gift-Fix. Wer beim Scan eine andere Möglichkeit wählt, den Namen korrigiert oder zur ersten Antwort zurückgeht, bekommt jetzt die höhere Giftstufe von Artenliste und Bestimmung. Bisher setzte die App dabei die Stufe der Artenliste ein, und die Prüfung sah die der Bestimmung nicht mehr: Bärlauch, den die Bestimmung mit Stufe 4 einstufte, hiess nach der Wahl „Ungiftig · Essbar Ja · stimmt überein“. Jetzt hält die Prüfung beide Angaben gegeneinander wie beim direkten Scan, „stimmt überein“ steht nur bei gleicher Stufe, neben einem „giftig“ der Bestimmung steht nie „Essbar Ja“, und der Scan-Verlauf speichert und zeigt die höhere Stufe. Dasselbe gilt jetzt beim direkten Scan: nannte die Bestimmung eine Giftstufe und zugleich „essbar“, stand „Essbar Ja“ neben „Stark giftig“, bei einer Art ausserhalb unserer Liste „Essbar · nicht geprüft“.',
+      user_summary: 'Wählst du beim Scan eine andere Möglichkeit, gilt jetzt die vorsichtigere Giftstufe — so wie beim direkten Scan.',
+      user_items: [
+        {emoji:'☠️', bold:'Die vorsichtigere Stufe gilt:', text:' wählst du eine andere Möglichkeit oder korrigierst den Namen, zeigt die Karte die höhere Giftstufe von Artenliste und Bestimmung. Bisher stand dort manchmal „Ungiftig“, obwohl die Bestimmung die Art als giftig einstufte.'},
+        {emoji:'🚫', bold:'Kein „Essbar“ neben „giftig“:', text:' stuft die Bestimmung eine Art giftiger ein als unsere Artenliste, oder steht die Art nicht darin, steht neben ihrer Giftstufe nicht mehr „Essbar“, auch beim direkten Scan.'},
+        {emoji:'🔎', bold:'Ehrlicher Abgleich:', text:' „stimmt mit unserer Artenliste überein“ steht nur noch, wenn beide Stufen gleich sind; sonst sagt die Karte, wer die Art giftiger einstuft.'},
+        {emoji:'🕘', bold:'Auch im Verlauf:', text:' der Scan-Verlauf zeigt dieselbe vorsichtigere Stufe wie die Karte.'},
+      ]
+  },
+  {
     v: 'v33.114', date: '22.12.2026',
       headline: 'Giftige Pflanzen nennen keine Zubereitung mehr — Eibe, Schneeball und Trauben-Holunder',
       summary: 'Arten-Daten, Giftlinie. Drei giftige Arten standen mit einer Verwendung in der Liste, die nach einer Zubereitung klang: die Gemeine Eibe mit „Rotes Fruchtfleisch (ohne Samen)“ und „essbar“ in der Beschreibung, der Gemeine Schneeball mit „Beeren nach intensivem Kochen“ und der Trauben-Holunder mit „Rote Beeren gekocht essbar (Gelee)“. Jetzt steht bei allen dreien „GIFTIG – nicht essen“, und bei der Eibe fehlt das Wort „essbar“. Die Giftstufen sind unverändert. Ein Prüfstand achtet künftig darauf, dass keine Art ab Stufe 3 eine Zubereitung ohne Warnung nennt.',
