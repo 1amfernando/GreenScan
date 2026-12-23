@@ -61,6 +61,16 @@ public class GeteiltFahrer {
     @Override public void close() { zu = true; los.countDown(); }
   }
 
+  /** Ein Strom, bei dem schon das SCHLIESSEN haengt — bis der Fahrer `los` freigibt (Brett 971d). */
+  static final class HaengtBeimSchliessen extends InputStream {
+    final java.util.concurrent.CountDownLatch los = new java.util.concurrent.CountDownLatch(1);
+    volatile boolean zu;
+    private void warten() throws IOException { try { los.await(); } catch (InterruptedException e) { throw new IOException("unterbrochen"); } }
+    @Override public int read() throws IOException { warten(); throw new IOException("geschlossen"); }
+    @Override public int read(byte[] b, int o, int l) throws IOException { return read(); }
+    @Override public void close() throws IOException { zu = true; warten(); }
+  }
+
   /** Liefert jeweils hoechstens `schritt` Bytes — wie ein Rohr. */
   static final class Tropfen extends InputStream {
     final byte[] b; int i; final int schritt;
@@ -345,6 +355,34 @@ public class GeteiltFahrer {
     for (Thread t : Thread.getAllStackTraces().keySet()) if (t.isAlive() && t.getName().startsWith("gs-geteilt-waechter")) lebend++;
     p("V:faeden", angenommen + " " + (lebend <= 1 ? "hoechstens1" : lebend + "_lebend"));
     p("V:offen", Geteilt.waechterOffen());
+
+    // ------------------------------------------- G12 Haengendes close() (Brett 971d)
+    // Anbieter A haengt beim Lesen UND beim Schliessen. Seine Frist laeuft zuerst ab;
+    // danach muss die Frist von B trotzdem ablaufen — sonst sind beide Plaetze bis
+    // zum Ende des Prozesses belegt, und jedes weitere Teilen heisst „beschaeftigt".
+    final Geteilt.Fach hf = new Geteilt.Fach();
+    final HaengtBeimSchliessen ha = new HaengtBeimSchliessen();
+    final Haengt hb = new Haengt();
+    final int na = hf.kommt(u.t), nb = hf.kommt(u.t);
+    Thread ta = new Thread() { @Override public void run() {
+      Geteilt.annehmen(hf, na, "content", "media", true, PAKET, 1, new Geteilt.Oeffner() { public InputStream oeffnen() { return ha; } }, u, 100); } };
+    ta.setDaemon(true); ta.start();
+    for (int i = 0; i < 100 && !ha.zu; i++) Thread.sleep(50);
+    Thread tb = new Thread() { @Override public void run() {
+      Geteilt.annehmen(hf, nb, "content", "media", true, PAKET, 1, new Geteilt.Oeffner() { public InputStream oeffnen() { return hb; } }, u, 200); } };
+    tb.setDaemon(true); tb.start();
+    tb.join(5000);
+    p("H:frist_b", "a_zu=" + ha.zu + " b_zu=" + hb.zu + " laufend=" + hf.laufend() + " " + hf.zustand(u.t));
+    int nc = hf.kommt(u.t);
+    p("H:danach", nc > 0 ? Geteilt.annehmen(hf, nc, "content", "media", true, PAKET, 1, new Geteilt.Oeffner() {
+      public InputStream oeffnen() { return new Strom(JPEG); } }, u) : "beschaeftigt");
+    // Loest sich A doch noch, wird auch sein Platz frei — und sein Schliess-Faden endet.
+    ha.los.countDown(); hb.los.countDown();
+    ta.join(5000);
+    Thread.sleep(200);
+    int schliesser = 0;
+    for (Thread t : Thread.getAllStackTraces().keySet()) if (t.isAlive() && t.getName().startsWith("gs-geteilt-schliesser")) schliesser++;
+    p("H:geloest", hf.laufend() + " " + schliesser);
 
     // ---------------------------------------- G11 Dateiauswahl (v33.59, android-huelle#1)
     // Dieselbe Quellen-Regel wie beim Teilen, fuer die Liste, die eine fremde App

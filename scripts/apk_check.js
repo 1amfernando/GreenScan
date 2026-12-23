@@ -455,6 +455,7 @@ function rechnungGeteilt() {
     'G9 · Der Anstoss an die Seite ist ein fester Text ohne Daten',
     'G10 · Je Teilen lebt KEIN Waechter-Faden weiter: 200 schnelle Teilen hinterlassen hoechstens einen Faden, und keine offene Frist',
     'G11 · Dateiauswahl: dieselbe Quellen-Regel wie beim Teilen — file://, die eigene Autoritaet und ein @ fallen aus der Liste',
+    'G12 · Haengt bei einem Anbieter schon close(), laeuft die Frist der anderen trotzdem ab: der zweite Platz wird frei, das naechste Teilen geht (Brett 971d)',
   ];
   if (!KANAL_KLASSEN) {
     NAMEN.forEach(n => F.push({ name: n, r: WERKZEUGE_DA ? { ok: false, warum: 'Geteilt.java wurde nicht uebersetzt (siehe X0)' }
@@ -526,6 +527,9 @@ function rechnungGeteilt() {
   F.push({ name: NAMEN[10], r: pruef({
     'D:auswahl': '[0, 4, 5]', 'D:nur_file': '[]', 'D:null': '[]', 'D:ungleich': '[]', 'D:leer': '[]',
   }, '9 Adressen → 3 bleiben (Medien, Fotos, media) · file://, eigene Autoritaet, Unter-Name, https, @ und null fallen weg · ungleiche Listen → nichts') });
+  F.push({ name: NAMEN[11], r: pruef({
+    'H:frist_b': 'a_zu=true b_zu=true laufend=1 fehler', 'H:danach': 'bereit', 'H:geloest': '0 0',
+  }, 'A haengt in close(), B wird nach seiner Frist geschlossen · danach nimmt das Fach wieder an · kein Schliess-Faden bleibt') });
 }
 
 // ===========================================================================

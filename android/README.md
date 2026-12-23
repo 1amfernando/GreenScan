@@ -213,7 +213,9 @@ ACTION_SEND (Foto)  ──►   sollAnnehmen? (nie wiederhergestellt, nie „let
   beiden Plaetze (`KOPIEN_MAX`) bis zum Ende des Prozesses, und jedes weitere
   Teilen hiesse „beschaeftigt". Android weckt beim Schliessen einen
   blockierten Lesevorgang (libcore signalisiert dem Faden) — auf einem Geraet
-  NICHT geprueft. Haengt schon das Oeffnen (`openInputStream`), hilft der
+  NICHT geprueft. Geschlossen wird auf einem eigenen Faden: haengt bei einem
+  Anbieter schon `close()`, laeuft die Frist der anderen weiter (`apk_check`
+  G12) — sein eigener Platz bleibt belegt. Haengt schon das Oeffnen (`openInputStream`), hilft der
   Waechter nicht; dann bleibt der Platz belegt.
 - **Grenzen, ehrlich:** das Fach lebt im Prozess — beendet Android die App,
   ist das Foto weg, und die App sagt beim naechsten Start nichts (es gibt

@@ -444,7 +444,15 @@ public final class Geteilt {
         waechter = WAECHTER.schedule(new Runnable() {
           @Override public void run() {
             synchronized (fertig) { if (fertig[0]) return; }
-            try { strom.close(); } catch (Throwable ignored) {}
+            // Brett 971d: close() laeuft im Code des Anbieters und kann selbst
+            // haengen. Auf dem gemeinsamen Zeitgeber hielte das jede andere
+            // Frist fest — darum ein eigener Faden, und nur, wenn eine Frist
+            // wirklich ablaeuft (hoechstens KOPIEN_MAX Kopien laufen zugleich).
+            Thread zu = new Thread(new Runnable() {
+              @Override public void run() { try { strom.close(); } catch (Throwable ignored) {} }
+            }, "gs-geteilt-schliesser");
+            zu.setDaemon(true);
+            zu.start();
           }
         }, wachMs, TimeUnit.MILLISECONDS);
       }
@@ -466,6 +474,7 @@ public final class Geteilt {
    * Der eine Zeitgeber fuer alle Waechter (v33.59): ein Daemon-Faden, und eine
    * abgesagte Frist verschwindet sofort aus der Warteschlange
    * ({@code setRemoveOnCancelPolicy}) statt bis zu ihrem Ablauf dazuliegen.
+   * Er schliesst nie selbst — ein haengendes {@code close()} hielte ihn fest.
    */
   private static final ScheduledThreadPoolExecutor WAECHTER = waechterBauen();
 
