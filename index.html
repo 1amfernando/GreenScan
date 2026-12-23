@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.138.20261223">
+<meta name="app-version" content="33.137.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -89414,17 +89414,6 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
-    v: 'v33.138', date: '23.12.2026',
-      headline: 'Tagesfrage: ein Urteil statt zwei, eine Quote überall — und die Rangliste zählt richtig',
-      summary: 'Bildprüfung vom 22.12.2026, Punkt 1a. Über „Richtig! +149 Punkte“ stand bisher, der Server werte die Antwort als falsch. Die Antwort geht jetzt sofort hinaus, und das Ergebnis wartet höchstens 2,5 Sekunden auf das Urteil des Servers. Widerspricht er, steht „Nicht gezählt“ mit einem Satz da. „Mehr“ zeigt angemeldet dieselbe Quote wie die Rangliste, und die Rangliste erneuert sich nach der Antwort. Die Datenbank wertet seit dem 23.12.2026 jede Antwort nach der richtigen Lösung, auch die früheren.',
-      user_summary: 'Deine richtigen Antworten zählen jetzt auch in der Rangliste, die früheren sind nachgetragen. Nach der Tagesfrage steht nur noch ein Ergebnis da.',
-      user_items: [
-        {emoji:'🏆', bold:'Rangliste stimmt:', text:' frühere richtige Antworten, die als falsch gezählt wurden, sind nachgetragen.'},
-        {emoji:'✅', bold:'Ein Ergebnis:', text:' nach der Tagesfrage steht ein Urteil da, und die Erklärung nur noch einmal.'},
-        {emoji:'📊', bold:'Eine Quote:', text:' unter „Mehr“ steht dieselbe Zahl wie in der Rangliste. Ohne Anmeldung ist es die Zahl dieses Geräts, und das steht dabei.'}
-      ]
-  },
-  {
     v: 'v33.137', date: '23.12.2026',
       headline: 'Pilz-Rezepte mit genug Garzeit, und jeder essbare Pilz nennt die Pilzkontrolle',
       summary: 'Sicherheit: Alle Pilz-Rezepte garen jetzt mindestens 15 Minuten (BfR 27/2026; BLV: keine rohen Pilze essen), Parasol 20 (Verordnung VLpH, Anhang 4), Morcheln 20 (Tox Info Suisse) und gemischte Pilze vorsichtshalber ebenfalls 20; das Trocknen nennt die Zeit für danach. Vorher garten 38 von 46 zu kurz oder nannten keine Zeit, fünf davon liessen die Pilze roh, und eins wollte giftige Pilze am Blauen beim Schnitt erkennen. Wer je ein Rezept gespeichert hatte, behielt auf seinem Gerät die alten Fassungen: Eingebaute Rezepte kommen jetzt immer aus der App, eigene Änderungen bleiben. Artenseite: Bei jedem Pilz, den die App als essbar zeigt, stehen jetzt Garzeit und Pilzkontrolle; bei 160 von 362 fehlte dort ein brauchbarer Hinweis. Auf 319 von 329 Seiten giftiger Arten stand keine Notrufnummer; jetzt steht auf jeder die 145 von Tox Info Suisse. Parasol, Safranschirmling, Perlpilz, Hexenröhrling und Rotstieliger Ledertäubling brauchen 20 Minuten, bei den ersten zwei gehört nur der Hut in die Pfanne. Artenliste: 240 Einträge berichtigt, davon 175 Pilze. 82 essbare Pilze nennen den giftigen Doppelgänger jetzt in der Warnung, zehn rieten zum Rohessen. Vor einem tödlichen Doppelgänger warnt dieselbe Wildart jetzt auf jeder Seite: Pfifferling, Champignon, Schafgarbe und Heidelbeere nannten ihn in einem Eintrag, im nächsten stand „keine bekannten Risiken“. Fichte und Tanne warnen neu vor der tödlichen Eibe, beim Bärlauch steht jetzt, dass der Geruch nichts beweist, und Doldenblütler unterscheiden giftig und tödlich. Dazu zwölf Pestos (Botulismus) und neun Quizfragen, vier davon hatten zwei richtige Antworten. Datenbank (ungeprüfte Entwürfe): Vierzehn gefährliche Rezepte und Heilmittel zeigt die App nicht mehr, darunter Alpenveilchen-Saft als Nasentropfen und eine Marmelade aus Maiglöckchen-Früchten, auch nicht in der Suche oder aus dem Speicher alter Geräte. 209 weitere tragen jetzt die Warnung der Artenliste zu ihren Pflanzen, bisher war es keins; Pilz-Rezepte nennen Garzeit und Pilzkontrolle, Pestos den Botulismus. Elf Pilz-Rezepte stehen nicht mehr in der Liste: zehn garen die Pilze nicht, eins enthält Rosskastanien. Kein Text im Pilz-Register rät noch zum Rohessen, in keiner Sprache. Tagesfakten und Tagesquiz: 21 Fakten und 47 Fragen mit gefährlichen Aussagen erscheinen nicht mehr, zum Beispiel der Geruch als „einzige zuverlässige Methode“ beim Bärlauch. Drei Prüffälle rechnen das nach („Gefahrentexte“, „Rezepte aus der Datenbank“, „Rezepte · ein eingebautes Rezept“).',
@@ -89663,6 +89652,18 @@ window.GS_RELEASES = [
         {emoji:'🔄', bold:'Auf deinen Geräten:', text:' das Profil reist mit deinem Konto und verschwindet beim Abmelden vom Gerät.'},
       ]
   },
+  {
+    v: 'v33.115', date: '22.12.2026',
+      headline: 'Eine andere Möglichkeit gewählt: die vorsichtigere Giftstufe gilt — wie beim direkten Scan',
+      summary: 'Gift-Fix. Wer beim Scan eine andere Möglichkeit wählt, den Namen korrigiert oder zur ersten Antwort zurückgeht, bekommt jetzt die höhere Giftstufe von Artenliste und Bestimmung. Bisher setzte die App dabei die Stufe der Artenliste ein, und die Prüfung sah die der Bestimmung nicht mehr: Bärlauch, den die Bestimmung mit Stufe 4 einstufte, hiess nach der Wahl „Ungiftig · Essbar Ja · stimmt überein“. Jetzt hält die Prüfung beide Angaben gegeneinander wie beim direkten Scan, „stimmt überein“ steht nur bei gleicher Stufe, neben einem „giftig“ der Bestimmung steht nie „Essbar Ja“, und der Scan-Verlauf speichert und zeigt die höhere Stufe. Dasselbe gilt jetzt beim direkten Scan: nannte die Bestimmung eine Giftstufe und zugleich „essbar“, stand „Essbar Ja“ neben „Stark giftig“, bei einer Art ausserhalb unserer Liste „Essbar · nicht geprüft“.',
+      user_summary: 'Wählst du beim Scan eine andere Möglichkeit, gilt jetzt die vorsichtigere Giftstufe — so wie beim direkten Scan.',
+      user_items: [
+        {emoji:'☠️', bold:'Die vorsichtigere Stufe gilt:', text:' wählst du eine andere Möglichkeit oder korrigierst den Namen, zeigt die Karte die höhere Giftstufe von Artenliste und Bestimmung. Bisher stand dort manchmal „Ungiftig“, obwohl die Bestimmung die Art als giftig einstufte.'},
+        {emoji:'🚫', bold:'Kein „Essbar“ neben „giftig“:', text:' stuft die Bestimmung eine Art giftiger ein als unsere Artenliste, oder steht die Art nicht darin, steht neben ihrer Giftstufe nicht mehr „Essbar“, auch beim direkten Scan.'},
+        {emoji:'🔎', bold:'Ehrlicher Abgleich:', text:' „stimmt mit unserer Artenliste überein“ steht nur noch, wenn beide Stufen gleich sind; sonst sagt die Karte, wer die Art giftiger einstuft.'},
+        {emoji:'🕘', bold:'Auch im Verlauf:', text:' der Scan-Verlauf zeigt dieselbe vorsichtigere Stufe wie die Karte.'},
+      ]
+  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -89873,7 +89874,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.138';
+var GS_VERSION = 'v33.137';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
