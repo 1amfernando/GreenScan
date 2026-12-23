@@ -484,7 +484,8 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     nicht“. Nur hinzufügend, in Lina und im Scan-Chat, nie neben der Notfall-Zeile; die fünf geschützten Körper byte-gleich mit main. Und
     Linas SCAN-Zeile sagte nach „🌿 Lina fragen“ auch auf eine Tierfrage „Liste: nicht giftig, essbar“ — jetzt die Tierform
     (`_gsScanLinaZeile(r, true)`, Stufen aus `_gsTierStufeWort`). 274 giftige Arten × 14 Zusageformen → 274 von 274 mit Warnzeile, 15
-    Verneinungen → 0, 50'384 Menschenfragen → keine Zeile, Linas SCAN-Zeile ohne Tierfrage alt = neu in 18'276 von 18'276. 22 Gegenproben rot.
+    Verneinungen → 0, 50'384 Menschenfragen → keine Zeile, Linas SCAN-Zeile ohne Tierfrage alt = neu in 18'276 von 18'276; eine Kopfzeile steht
+    nie zweimal über einer Antwort (`_gsTierOhneDoppelKopf`). 25 Gegenproben rot.
 
 ## Offen — Suche
 

@@ -11889,6 +11889,15 @@ const FAELLE = [
           + esc('als giftig für Menschen — für Tiere führt sie keine Angaben.\n\n' + JA) + '$');
         const b = await nachScan(sl.R.baer, 'Darf mein Hund das fressen?', JA);
         if (!vierte || !sollB.test(String(b.text))) f.push('(b) Bärlauch: „' + String(b.text).slice(0, 260) + '“ (vierter Durchgang: „' + vierte + '“)');
+        // (b3) sagt dieselbe Antwort auch einem Menschen zu („Ja, das kannst du essen.“ auf eine Hundefrage), setzt der vierte Durchgang
+        //      seine Zeile — die Kopfzeile steht dann EINMAL da, darunter seine Warnung und die Zeile für Tiere
+        const JA3 = 'Ja, das kannst du essen.';
+        const b3 = await nachScan(sl.R.baer, 'Darf mein Hund das fressen?', JA3);
+        const sollB3 = new RegExp('^' + esc('Dein Scan (Bärlauch) kann mit Maiglöckchen verwechselt werden:\n⚠️ Achtung: In unserer Artenliste steht ' + vierte
+          + ' als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.\n\n⚠️ In unserer Artenliste steht ' + vierte) + '(?:, \\+[1-9]\\d*)? '
+          + esc('als giftig für Menschen — für Tiere führt sie keine Angaben.\n\n' + JA3) + '$');
+        if (!vierte || !sollB3.test(String(b3.text)) || (String(b3.text).match(/Dein Scan \(/g) || []).length !== 1)
+          f.push('(b3) Zusage an Mensch und Tier: „' + String(b3.text).slice(0, 420) + '“');
         // (c) die SCAN-Zeile (brett cce38b58): Tierfrage ohne „nicht giftig“, „essbar“, „0 von 5“; die Verwechslungen „für Menschen“;
         //     die Menschenfrage wie vorher, mit „Liste: nicht giftig, essbar“ und „überein (0 von 5)“
         const zt = sl.scanZeile(b.sys), zm = sl.scanZeile(b2.sys);

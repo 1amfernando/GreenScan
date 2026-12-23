@@ -334,7 +334,8 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
 - **Eine Zusage an ein Tier in der ANTWORT** (seit v33.NEU, Brett 87bd14a8): die Gift-Gegenprobe liest „fressen“ nicht als Essen. `_gsTierZusage`
   erkennt die Zusage an einer geschlossenen Wortliste (`GS_TIER_ZUSAGE`), `_gsTierZusageZeile` setzt eine Zeile darüber — eine giftige Art der
   Liste (Frage, Scan mit seinen Verwechslungen, zusagender Satz): „giftig für Menschen — für Tiere führt sie keine Angaben“; sonst „die App prüft
-  das für Tiere nicht“. Nur hinzufügend, in Lina und im Scan-Chat, nie neben der Notfall-Zeile; `_gsLinaSicherheit` bleibt unberührt.
+  das für Tiere nicht“. Nur hinzufügend, in Lina und im Scan-Chat, nie neben der Notfall-Zeile; `_gsLinaSicherheit` bleibt unberührt. Hat der
+  vierte Durchgang die Kopfzeile „Dein Scan (…) kann mit … verwechselt werden:“ schon gesetzt, steht sie nicht zweimal da (`_gsTierOhneDoppelKopf`).
 - Prüfstand: `sensor_check` „Lina 26“, „Lina 27“, `scan_check` SL47 (Scan-Chat), SL48.
 
 ### Seit L1 (v33.116): Vorlieben — was die Person selbst ueber sich setzt

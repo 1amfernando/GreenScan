@@ -2947,10 +2947,10 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 >   das Tier meint („Gänse“, „Fische“, „chickens“). Gezählt: alt = neu in 13'416 von 13'416 Fragen ohne Tier (`sensor_check` „Lina 26“).
 
 > **Bei einer Zusage an ein Tier ist Stille eine Zusage** (v33.NEU, Brett 87bd14a8 und cce38b58). Die Gift-Gegenprobe kennt das Essen
-> von Menschen: „Ja, dein Hund darf Eibe fressen.“ stand in Lina 9 von 9 Mal ohne Zeile da (main b558277), im Scan-Chat bei 1 von 291
-> giftigen Arten; und Linas SCAN-Zeile sagte nach „Lina fragen“ auch auf „Darf mein Hund das fressen?“ „Liste: nicht giftig, essbar“ (2'295
+> von Menschen: „Ja, dein Hund darf Eibe fressen.“ stand in Lina 9 von 9 Mal ohne Zeile da (main b558277), im Scan-Chat warnte es bei 1 von 291
+> giftigen Arten, „Keine Sorge, X schadet deinem Hund nicht.“ bei keiner; und Linas SCAN-Zeile sagte nach „Lina fragen“ auch auf „Darf mein Hund das fressen?“ „Liste: nicht giftig, essbar“ (2'295
 > bzw. 1'093 von 3'186 Einträgen). Ein eigener Durchgang neben der Gegenprobe, der nur hinzufügt, setzt eine Zeile über eine Zusage an ein
-> Tier: mit einer giftigen Art „giftig für Menschen — für Tiere führt sie keine Angaben“, sonst „die App prüft das für Tiere nicht“. Vier
+> Tier: mit einer giftigen Art „giftig für Menschen — für Tiere führt sie keine Angaben“, sonst „die App prüft das für Tiere nicht“. Fünf
 > Lehren aus dem Bau:
 > - **Ein Giftwort im Namen ist keine Verneinung** (die Klasse aus (kj)). Die erste Fassung las „giftiger“ als Warnwort: „Ja, deine Katze darf
 >   Giftiger Häubling fressen.“ blieb still (2 von 274 Arten). Ein Giftwort als Aussage steht unflektiert.
@@ -2960,9 +2960,15 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 >   aus dem ganzen Satz; die erste Fassung nannte nur Efeu und Buchs.
 > - **Ein Fall sucht einen Satz in jeder Schreibweise, in der er stehen kann.** Der Prüfpunkt „neben der Notfall-Zeile still“ suchte „für Tiere“;
 >   der neutrale Satz beginnt mit „Für Tiere“ — die Gegenprobe (Notfall-Zeile übergangen) blieb grün, bis die Suche die Schreibweise ignorierte.
+> - **Zwei Durchgänge über einer Antwort setzen eine Kopfzeile EINMAL.** Sagt dieselbe Antwort einem Menschen und einem Tier zu („Ja, das
+>   kannst du essen.“ auf eine Hundefrage nach einem Bärlauch-Scan), setzt der vierte Durchgang seine Zeile und der Tier-Durchgang seine — „Dein
+>   Scan (Bärlauch) kann mit Maiglöckchen verwechselt werden:“ stand zweimal da. Kein Fall hat es gefunden: jeder sagte entweder einem Menschen
+>   oder einem Tier zu. Jetzt lässt der Tier-Durchgang eine Kopfzeile weg, die schon dasteht (`_gsTierOhneDoppelKopf`). **Wer einen Durchgang
+>   neben einen anderen stellt, misst die Antwort, die BEIDE auslöst.**
 > Gemessen: 274 giftige Arten × 14 Zusageformen → 274 von 274 mit Warnzeile; 15 Verneinungen × 274 → 0; 50'384 Menschenfragen → keine Zeile;
 > elf Fragen mit Tierwort im Pflanzennamen → keine; Französisch, Italienisch, Spanisch je 274 von 274 und 0; Linas SCAN-Zeile ohne Tierfrage
-> alt = neu in 18'276 von 18'276 Zeilen (`sensor_check` „Lina 27“, `scan_check` SL48, 22 Gegenproben).
+> alt = neu in 18'276 von 18'276 Zeilen; Menschenfragen Seite an Seite mit main (ganzer Prompt, Nachrichten, Text) in Lina 6'300 von 6'300, im
+> Scan-Chat 6'374 von 6'374 (`sensor_check` „Lina 27“, `scan_check` SL48, 25 Gegenproben).
 
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen

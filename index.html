@@ -97096,6 +97096,15 @@ function _gsTierZusageZeile(frage, antwort, treffer, scan) {
   } catch (_) { return ''; }
 }
 window._gsTierZusageZeile = _gsTierZusageZeile;
+/** Die Zeile des Tier-Durchgangs ohne ihre Kopfzeile, wenn genau diese Zeile schon in der Warnung darüber steht: setzt der vierte
+ *  Durchgang „Dein Scan (Bärlauch) kann mit Maiglöckchen verwechselt werden:“ über eine Zusage an einen Menschen, und sagt dieselbe
+ *  Antwort auch einem Tier etwas zu, stand die Kopfzeile zweimal da. Eine Zeile ohne Kopfzeile (kein Zeilenumbruch) bleibt, wie sie ist. */
+function _gsTierOhneDoppelKopf(tz, warn) {
+  var t = String(tz == null ? '' : tz), i = t.indexOf('\n');
+  if (i <= 0) return t;
+  return String(warn == null ? '' : warn).split('\n').indexOf(t.slice(0, i)) >= 0 ? t.slice(i + 1) : t;
+}
+window._gsTierOhneDoppelKopf = _gsTierOhneDoppelKopf;
 /** Gilt der Scan von eben für den Tier-Durchgang? Dieselben vier Bedingungen wie A1b (_gsLinaScanEbenWarnung). */
 function _gsTierScanEbenGilt(frage, antwort, vorher, r) {
   try {
@@ -100244,6 +100253,8 @@ async function gsLinaSend(){
         var _tzT = [_gsLinaTrefferMitPflanzen(text, _treffer)];
         if (_tzR) _tzT.push(_gsLinaScanTreffer(_tzR, text));
         var _tz = _gsTierZusageZeile(text, reply, _tzT, _tzR ? { r: _tzR, eben: !_scanBezug } : null);
+        // hat der vierte Durchgang dieselbe Kopfzeile („Dein Scan (…) kann mit … verwechselt werden:“) schon gesetzt, steht sie nicht zweimal da
+        if (_tz && _warn) _tz = _gsTierOhneDoppelKopf(_tz, _warn);
         if (_tz) _warn = _warn ? _warn + '\n\n' + _tz : _tz;
       }
       if (_warn) reply = _warn + '\n\n' + reply;
