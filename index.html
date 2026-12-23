@@ -31005,7 +31005,7 @@ function _gsMesswerteDeckel(arr, cap) {
   for (var i = 0; i < arr.length; i++) {
     if (ueber > 0 && arr[i] && arr[i].pending !== true) { weg.push(arr[i]); ueber--; } else rest.push(arr[i]);
   }
-  if (weg.length) _gsCapArchivieren('gs_messwerte', weg);
+  if (weg.length) { try { if (typeof window.gsArchiveDropped === 'function') window.gsArchiveDropped('gs_messwerte', weg); } catch (_) {} }
   return gsCapWithArchive('gs_messwerte', rest, cap, 'tail');
 }
 window._gsMesswerteDeckel = _gsMesswerteDeckel;
