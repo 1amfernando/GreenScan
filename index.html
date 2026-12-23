@@ -10848,7 +10848,8 @@ function gsSnoozeTask(plantId, taskKey, days) {
     // gegossen, nur die Aufgabe verschoben. `snoozedUntil` haelt das Datum,
     // getDaysUntilDue rechnet damit; das Tagebuch behaelt die Wahrheit.
     // (Ein frueher gefaelschtes lastDone laesst sich nicht zurueckrechnen.)
-    p.tasks[taskKey].snoozedUntil = new Date(Date.now() + d * 86400000).toISOString();
+    var bis = new Date(); bis.setDate(bis.getDate() + d);   // Kalendertage wie getDaysUntilDue (datum_check T12)
+    p.tasks[taskKey].snoozedUntil = bis.toISOString();
     if (_fs.liste === 'plantings') { try { saveGardenData(); } catch(_){} } else savePlantsToStorage();
     try { if (typeof scheduleAllNotifications === 'function') scheduleAllNotifications(); } catch(_){}
     if (typeof showProfileToast === 'function') showProfileToast(d > 1 ? _gsSatz('⏰ Um {1} Tage verschoben', d) : _gsSatz('⏰ Um einen Tag verschoben'), 'info');
@@ -45196,7 +45197,10 @@ function getDaysUntilDue(lastDone, intervalDays, snoozedUntil, vorgezogenAuf){
   if (!Number.isFinite(lastTs)) return 0;
   var n = parseInt(intervalDays, 10);
   if (!Number.isFinite(n) || n <= 0) n = 7;
-  var dueTs = lastTs + n * 86400000;
+  // Kalendertage, nicht n × 24 Stunden: am 29.03. hat der Tag 23, am 25.10. hat er 25 — um 23:30 bzw. 00:30 erledigt
+  // lag die Aufgabe sonst einen Tag daneben. (datum_check T12)
+  var due = new Date(lastTs); due.setDate(due.getDate() + n);
+  var dueTs = due.getTime();
   if (vorgezogenAuf) { try { var vz = new Date(vorgezogenAuf).getTime(); if (Number.isFinite(vz) && vz > lastTs && vz < dueTs) dueTs = vz; } catch(_){} }
   if (snoozedUntil) { try { var sn = new Date(snoozedUntil).getTime(); if (Number.isFinite(sn) && sn > dueTs) dueTs = sn; } catch(_){} }
   var dueDate = new Date(dueTs); dueDate.setHours(0,0,0,0);

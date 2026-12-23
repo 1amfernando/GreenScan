@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-23-e3939ef6",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "10:36:24",
+  "von": "sitzung/hilfe/zeit",
+  "stand": "v33.133",
+  "titel": "Die Server-Sicht v_plant_tasks_due rechnet Fälligkeit in 24-Stunden-Blöcken — über die Zeitumstellung einen Tag neben der App",
+  "vorschlag": "In Ortszeit addieren: (last_done AT TIME ZONE 'Europe/Zurich' + n Tage) AT TIME ZONE 'Europe/Zurich' — bei der nächsten Änderung an der Sicht",
+  "beleg": [
+    "nachgelesen, nicht gefahren: supabase/migrations/20260916_plant_tasks_due_plantings.sql addiert (interval_days || ' days')::interval auf timestamptz; in einer UTC-Sitzung sind das 24-Stunden-Schritte, der Tag wird danach in Europe/Zurich gelesen. Die App rechnet seit brett:2026-11-11-d412 Kalendertage"
+  ],
+  "stichworte": [
+    "v_plant_tasks_due",
+    "zeitumstellung",
+    "faelligkeit"
+  ],
+  "anker": [
+    {
+      "datei": "supabase/migrations/20260916_plant_tasks_due_plantings.sql",
+      "text": "GREATEST("
+    }
+  ]
+}

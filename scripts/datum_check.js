@@ -434,6 +434,35 @@ const SEITE = [
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'sechs Uhren × zwei Anzeigen + zwei Quiz-Wege' };
     },
   },
+  {
+    name: 'T12 · Fällig und „Verschieben" rechnen KALENDERTAGE, auch über die Zeitumstellung (29.03. hat 23 Stunden, 25.10. hat 25)',
+    uhren: ['2026-03-29T10:00:00Z', '2026-10-25T11:00:00Z', '2026-04-02T10:00:00Z', '2026-03-28T22:30:00Z', '2026-10-24T22:30:00Z', '2026-07-15T23:30:00Z'],
+    lauf: () => {
+      const l = (j, m, t, h, mi) => new Date(j, m - 1, t, h, mi).toISOString();
+      const alt = { mp: myPlants, sp: window.savePlantsToStorage, sn: window.scheduleAllNotifications };
+      try {
+        window.savePlantsToStorage = () => {}; window.scheduleAllNotifications = () => {};
+        const r = { tag: gsHeuteTag(),
+          a: getDaysUntilDue(l(2026, 3, 28, 23, 30), 1), a2: getDaysUntilDue(l(2026, 3, 28, 12, 0), 1), b: getDaysUntilDue(l(2026, 10, 25, 0, 30), 1), b2: getDaysUntilDue(l(2026, 10, 24, 23, 30), 1),
+          c: getDaysUntilDue(l(2026, 3, 26, 23, 30), 7) };
+        myPlants = [{ id: 'dst', name: 'Umstellung', tasks: { water: { active: true, intervalDays: 1, lastDone: l(2026, 1, 1, 12, 0) } } }];
+        const n = (d) => { gsSnoozeTask('dst', 'water', d); return [_gsKalTag(myPlants[0].tasks.water.snoozedUntil), _gsTaskDays(myPlants[0].tasks.water)].join(' in '); };
+        r.v1 = n(1); r.v3 = n(3);
+        return r;
+      } finally { myPlants = alt.mp; window.savePlantsToStorage = alt.sp; window.scheduleAllNotifications = alt.sn; }
+    },
+    urteil: (rs) => {
+      const f = [], pr = (w, ist, soll) => { if (ist !== soll) f.push(w + ': ' + ist + ' statt ' + soll); };
+      pr('29.03., erledigt 28.03. 23:30, jeden Tag', rs[0].a, 0); pr('29.03., erledigt 28.03. 12:00', rs[0].a2, 0);
+      pr('25.10., erledigt 25.10. 00:30, jeden Tag', rs[1].b, 1); pr('25.10., erledigt 24.10. 23:30', rs[1].b2, 0);
+      pr('02.04., erledigt 26.03. 23:30, alle 7 Tage', rs[2].c, 0);
+      [['2026-03-28', '2026-03-29', '2026-03-31'], ['2026-10-25', '2026-10-26', '2026-10-28'], ['2026-07-16', '2026-07-17', '2026-07-19']].forEach((s, i) => {
+        const r = rs[i + 3];
+        pr('Uhr', r.tag, s[0]); pr('am ' + s[0] + ' um 1 Tag verschoben', r.v1, s[1] + ' in 1'); pr('am ' + s[0] + ' um 3 Tage verschoben', r.v3, s[2] + ' in 3');
+      });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'fünf Fälligkeiten, sechs Verschiebungen (23:30 / 00:30 an den Umstellungen, dazu ein Sommertag)' };
+    },
+  },
 ];
 
 (async () => {
