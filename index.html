@@ -44166,7 +44166,7 @@ function _gsM3dTeil(k, bp) {
 }
 // Was die ARTENLISTE zu diesem Teil sagt — wörtlich, nie ergänzt. Einlese-Reste (bookRef Schmeil/Fitschen: abgeschnittener
 // OCR-Text) werden nicht zitiert, und kein Satz, der eine Nutzung zusagt (die Karte ist keine Essbarkeits-Auskunft).
-var GS_M3D_ZUSAGE = /essbar|geniessbar|genießbar|schmeck|verzehr|\bess(en|bare)|\broh\b|gekocht|küche|salat|\btee\b|speisepilz|verwend|heil|ungiftig|gegen /i;
+var GS_M3D_ZUSAGE = /essbar|geniessbar|genießbar|schmeck|verzehr|\bess(en|bare)|\broh\b|gekocht|küche|salat|\btee\b|speisepilz|verwend|heil|ungiftig|gegen |unbedenklich|harmlos|ungefährlich|verträglich|delikat|lecker|gemüse|gewürz|nahrhaft|nahrung|vitamin|\bernte|geerntet|koch|nutz|sammeln/i;
 function _gsM3dListe(sp, teil) {
   var out = [];
   if (!sp || sp._eigen || sp._unverified || !teil || !teil.w) return out;
@@ -44526,11 +44526,19 @@ function _gsM3dKarte(sp, bp, k) {   // die Infokarte eines Teils als HTML — al
   var kopf = function (s) { return '<div style="font-size:var(--fs-xs);font-weight:800;color:var(--muted);margin:10px 0 4px;">' + escHtml(s) + '</div>'; };
   var ul = '<ul style="margin:0;padding-left:18px;font-size:var(--fs-sm);line-height:1.5;color:var(--text);">';
   h += '<div style="font-size:var(--fs-lg);font-weight:800;color:var(--text);">' + escHtml(t.n) + '</div>';
-  var ti = _gsToxInfo(sp), gift = (Number(sp.tox) >= 1) || sp.toxic === true;
-  if (gift) h += '<div class="gs-m3d-gift" style="margin-top:6px;padding:7px 10px;border-radius:var(--r-sm);background:#ffebee;color:#8e1515;font-size:var(--fs-sm);font-weight:700;">☠️ ' + escHtml(_gsSatz('Diese Art steht als giftig in der Liste: {1}. Das gilt hier für jeden Teil.', ti && ti.label ? ti.label : '')) + '</div>';
+  var ti = _gsToxInfo(sp), gift = (Number(sp.tox) >= 1) || sp.toxic === true, offen = !!(sp._eigen || sp._unverified);
+  var rot = function (s) { return '<div class="gs-m3d-gift" style="margin-top:6px;padding:7px 10px;border-radius:var(--r-sm);background:#ffebee;color:#8e1515;font-size:var(--fs-sm);font-weight:700;">☠️ ' + escHtml(s) + '</div>'; };
+  if (offen) {
+    // Eigene und Community-Arten stehen nicht in der geprüften Liste: das steht auf jeder Karte, und eine Warnung — auch eine nur als
+    // Text — ebenso. Ohne diese Zeilen sah ein Teil einer „tödlich giftigen“ eigenen Art neutral aus (Prüfung zu #423, F2/F3).
+    h += '<div class="gs-m3d-offen" style="margin-top:6px;padding:7px 10px;border-radius:var(--r-sm);background:#fff3e0;color:#7a3300;font-size:var(--fs-sm);font-weight:700;">❔ ' + escHtml(_gsSatz('Diese Art ist nicht geprüft: ob sie giftig ist, steht nicht fest.')) + '</div>';
+    if (gift) h += rot(_gsSatz('Gemeldet als giftig. Das gilt hier für jeden Teil.'));
+    if (typeof sp.warning === 'string' && !gsWarnungLeer(sp.warning)) h += rot(_gsSatz('Warnung zu dieser Art: {1}', sp.warning));
+    if (typeof sp.lookalike === 'string' && !sp._lookalike_tpl && !gsWarnungLeer(sp.lookalike)) h += rot(_gsSatz('Verwechslung möglich: {1}', sp.lookalike));
+  } else if (gift) h += rot(_gsSatz('Diese Art steht als giftig in der Liste: {1}. Das gilt hier für jeden Teil.', ti && ti.label ? ti.label : ''));
   // Der Doppelgänger gehört auf JEDE Karte: wer das Blatt des Bärlauchs ansieht, muss hier die Herbstzeitlose lesen.
   // Nur, was in der Liste steht — die zur Laufzeit gefüllten Vorlagen (_lookalike_tpl) sagen nichts über diese Art.
-  if (typeof sp.lookalike === 'string' && sp.lookalike.trim().length > 2 && !sp._lookalike_tpl && !sp._eigen) h += '<div class="gs-m3d-doppel" style="margin-top:6px;padding:7px 10px;border-radius:var(--r-sm);background:#fff3e0;color:#7a3300;font-size:var(--fs-sm);font-weight:700;">👀 ' + escHtml(_gsSatz('Verwechslung laut Liste: {1}', sp.lookalike)) + '</div>';
+  if (typeof sp.lookalike === 'string' && sp.lookalike.trim().length > 2 && !sp._lookalike_tpl && !offen) h += '<div class="gs-m3d-doppel" style="margin-top:6px;padding:7px 10px;border-radius:var(--r-sm);background:#fff3e0;color:#7a3300;font-size:var(--fs-sm);font-weight:700;">👀 ' + escHtml(_gsSatz('Verwechslung laut Liste: {1}', sp.lookalike)) + '</div>';
   li = _gsM3dListe(sp, t);
   var farbe = GS_M3D_FARBTEIL.indexOf(k) >= 0;
   if (li.length || (farbe && sp.color && sp.color !== '–' && !sp._eigen)) {

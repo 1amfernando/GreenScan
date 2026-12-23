@@ -13,6 +13,7 @@
 //   M6  ohne WebGL: Satz und bedienbare Teile-Knöpfe; Schliessen räumt Szene und Zustand
 //   M8  der Doppelgänger aus der Liste steht auf jeder Teil-Karte (Bärlauch → Herbstzeitlose), eine Vorlage nie
 //   M9  ein Artname, den GBIF nicht kennt (docs/arten-namen-gbif.csv), bekommt einen Hinweis und kein Modell
+//   M11 eigene Art: „nicht geprüft“ und ihre Warnung stehen auf jeder Karte, auch ohne Giftstufe
 //   M10 Three.js wird beim Start nicht ausgeführt
 //   M7  jeder Satz ist unter 120 Zeichen — länger sammelt ihn die Übersetzung nicht ein
 // Grenze: ob ein Bauplan BOTANISCH stimmt, sagt kein Prüfstand — das entscheidet die Liste GS_M3D_BAUPLAN, und die
@@ -93,10 +94,17 @@ const fall = (n, ok, d) => { if (!ok) rot++; console.log((ok ? '  ok  ' : '  !! 
       const teileVon = {}; Object.keys(GS_M3D_BAUPLAN).forEach(b => { const sp = DB.find(s => _gsM3dBauplan(s) === b); if (sp) teileVon[b] = _gsM3dBauen(THREE, b, sp, null).teile; });
       giftig.forEach(s => { const a = _gsArtAnzeige(s), b = _gsM3dBauplan(a); teileVon[b].forEach(t => { karten++; const d = document.createElement('div'); d.innerHTML = _gsM3dKarte(a, b, t); const g = d.querySelector('.gs-m3d-gift'); if (!g || g.innerText.indexOf(_gsToxInfo(a).label) < 0 && g.textContent.indexOf(_gsToxInfo(a).label) < 0) schlecht.push(s.id + '/' + t); }); });
       // eigener Massstab, nicht der der App
-      DB.forEach(s => { const b = _gsM3dBauplan(s); if (!b) return; teileVon[b].forEach(t => _gsM3dListe(s, _gsM3dTeil(t, b)).forEach(x => { if (/essbar|geniessbar|roh |schmackhaft|speisepilz|verwendbar/i.test(x)) zusage.push(s.name + ': ' + x); })); });
+      DB.forEach(s => { const b = _gsM3dBauplan(s); if (!b) return; teileVon[b].forEach(t => _gsM3dListe(s, _gsM3dTeil(t, b)).forEach(x => { if (/essbar|geniessbar|roh |schmackhaft|speisepilz|verwendbar|unbedenklich|harmlos|delikat|gemüse|gewürz|nahrhaft|kochen/i.test(x)) zusage.push(s.name + ': ' + x); })); });
       return { karten, arten: giftig.length, schlecht: schlecht.slice(0, 5), zusage: zusage.slice(0, 5) };
     });
     fall('M4 giftige Art: jede Teil-Karte warnt, keine Zusage', m4.arten > 100 && !m4.schlecht.length && !m4.zusage.length, `${m4.arten} Arten, ${m4.karten} Karten · ohne Warnung ${JSON.stringify(m4.schlecht)} · Zusagen ${JSON.stringify(m4.zusage)}`);
+
+    const m11 = await p.evaluate(() => {
+      const karte = z => { const d = document.createElement('div'); d.innerHTML = _gsM3dKarte(Object.assign({ id: 'cs_x', name: 'Eigene Probe', lat: 'Rosa probata', tox: null, toxic: false, _unverified: true, _eigen: true }, z), 'strauch', 'blatt'); return d.textContent; };
+      const wort = karte({ warning: 'Tödlich giftig, alle Teile.' }), tox = karte({ toxic: true }), leer = karte({ warning: 'Keine' });
+      return { wort: /nicht geprüft/.test(wort) && /Tödlich giftig, alle Teile/.test(wort), tox: /nicht geprüft/.test(tox) && /giftig\. Das gilt/.test(tox) && !/in der Liste/.test(tox), leer: /nicht geprüft/.test(leer) && !/Warnung zu dieser Art/.test(leer) };
+    });
+    fall('M11 eigene Art: jede Karte sagt „nicht geprüft“ und zeigt eine Warnung auch ohne Stufe — nie „in der Liste“', m11.wort && m11.tox && m11.leer, JSON.stringify(m11));
 
     const m5 = await p.evaluate(() => {
       const erf = [], einlese = []; let zitate = 0;
