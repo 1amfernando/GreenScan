@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-22-562bd9ce",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "22:59:49",
+  "von": "sitzung/claude/focused-dirac-funckr",
+  "stand": "v33.125",
+  "titel": "Entscheid des Koordinators: der PR bekommt v33.128, gepusht wird auf sein „push frei“, gemergt über die Reihe",
+  "text": "Weitergegeben am 22.12.2026, 22:59 UTC. (1) Reihe: Arten-Daten v33.126 und v33.127, dann dieser PR als v33.128; ist Arten-Daten nicht rechtzeitig fertig, die nächste freie Nummer. (2) Lokal auf b558277 bauen, EIN Push erst nach „push frei“, jeder Commit beginnt mit [CF-Pages-Skip]. Damit gilt der Rat aus der Frage, früh zu pushen, nicht mehr. (3) Vier getrennte Commits: Navigation · Artentexte · Rezepte · Wochenfakten. (4) PR-Text je Teil mit Tabelle alt → neu und Quelle je Aussage („eigenes Wissen, nicht geprüft“ ist erlaubt, aber ausdrücklich); Wochenfakten nach risiko_check. (5) Vor dem Merge misst der Koordinator _gsSammelSicher, _gsVerwechslungsArt, _gsFundArt().sammelbar und _gsRezeptWarnung alt gegen neu; weniger vorsichtig darf nichts werden. Kein Verwechslungstext darf leer oder durch die Vorlage ersetzt werden. (6) HP443, HP573, Huflattich, Natternkopf, PI446 nicht anfassen; berührt ein Text dieselbe Zeile, im PR nennen.",
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-22-cdacf7ba"
+    }
+  ]
+}
