@@ -13,7 +13,7 @@
 // eigener Pruefung: key-health-check, engagement-push-checker.
 // ═══════════════════════════════════════════════════════════════════════════
 import { createClient } from 'jsr:@supabase/supabase-js@2.119.0';
-import { pruefeBatch, rateLimit, befehleAufbereiten, acksAuswerten, antwort, naechsterKontaktS, erwartetBis } from '../_shared/ingest_regeln.mjs';
+import { pruefeBatch, rateLimit, befehleAufbereiten, acksAuswerten, antwort, naechsterKontaktS, erwartetBis, ohneWiederholung, WIEDERHOLUNG_MS } from '../_shared/ingest_regeln.mjs';
 
 const json = (o: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...extra } });
@@ -55,10 +55,18 @@ Deno.serve(async (req: Request) => {
     if (!p.ok) return json({ error: p.error, ...(p.detail ? { detail: p.detail } : {}), server_time: new Date(now).toISOString() }, p.status);
 
     // ── 5 · Schreiben mit Idempotenz (PK device_id, metric, ts → Dubletten still) ──
-    let eingefuegt = 0;
-    if (p.rows.length) {
+    let eingefuegt = 0, zeilen = p.rows;
+    if (p.rows.some((r: { raw: { seq?: unknown } | null }) => r.raw && r.raw.seq != null)) {
+      // Wiederholung nach verlorener Antwort: dieselbe Laufnummer kurz daneben ist kein zweiter Wert
+      const zt = p.rows.map((r: { ts: string }) => Date.parse(r.ts));
+      const { data: vor } = await sb.from('device_readings').select('metric,ts,value,raw').eq('device_id', device.id)
+        .gte('ts', new Date(Math.min(...zt) - WIEDERHOLUNG_MS).toISOString()).lte('ts', new Date(Math.max(...zt) + WIEDERHOLUNG_MS).toISOString())
+        .order('ts', { ascending: false }).limit(1000);
+      zeilen = ohneWiederholung(p.rows, vor || []).rows;
+    }
+    if (zeilen.length) {
       const { data: ins, error } = await sb.from('device_readings')
-        .upsert(p.rows, { onConflict: 'device_id,metric,ts', ignoreDuplicates: true })
+        .upsert(zeilen, { onConflict: 'device_id,metric,ts', ignoreDuplicates: true })
         .select('ts');
       if (error) return json({ error: 'insert', message: error.message }, 500);
       eingefuegt = (ins || []).length;

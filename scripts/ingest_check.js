@@ -108,6 +108,15 @@ const FAELLE = [
     },
   },
   {
+    name: 'Nichts geht verloren, nichts zählt doppelt · fünf Werte mit falscher Uhr bleiben fünf; dieselbe Laufnummer nach verlorener Antwort ist eine Wiederholung; eine fremde Einheit wird umgerechnet oder markiert',
+    lauf: (R) => {
+      const p = R.pruefeBatch({ schema_version: 1, readings: [30, 31, 32, 33, 34].map(v => ({ metric: 'soil_moisture', ts: '1970-01-01T00:05:00Z', value: v })) }, ctx()); if (p.rows.length !== 5 || new Set(p.rows.map(r => r.ts)).size !== 5 || p.duplikate_im_batch) return { ok: false, warum: 'falsche Uhr: ' + JSON.stringify(p.rows.map(r => r.ts)) };
+      const z = (s, sek, v) => ({ metric: 'soil_moisture', ts: iso(NOW - sek * 1000), value: v, raw: { seq: s } }), w = R.ohneWiederholung([z(7, 900, 31), z(8, 0, 32), z(9, 0, 33), z(10, 0, 40)], [z(7, 906, 31), z(9, 86400, 33), z(10, 5, 41)]); if (w.wiederholt !== 1 || w.rows.map(r => r.raw.seq).join() !== '8,9,10') return { ok: false, warum: 'Wiederholung: ' + JSON.stringify(w) };
+      const u = R.pruefeBatch({ schema_version: 1, readings: [{ metric: 'soil_temp', value: 50, unit: '°F' }, { metric: 'soil_moisture', value: 0.31, unit: 'm³/m³' }, { metric: 'battery', value: 3.7, unit: 'V' }, { metric: 'soil_moisture', value: 20, age_s: 60, unit: '%' }] }, ctx()).rows; if (u[0].value !== 10 || u[0].raw.value !== 50 || u[1].value !== 31 || u[2].quality !== 1 || u[3].quality !== 2 || u[3].raw) return { ok: false, warum: 'Einheit: ' + JSON.stringify(u) };
+      return { ok: true, info: '5 von 5 · Laufnummer 7 einmal · 50 °F = 10 °C · 0,31 m³/m³ = 31 % · Volt am Akku markiert' };
+    },
+  },
+  {
     name: 'Die Uhr · mehr als 5 Minuten in der Zukunft ist eine falsche Uhr (untrusted, gezaehlt), 4 Minuten voraus gehen durch',
     lauf: (R) => {
       const p = R.pruefeBatch({ schema_version: 1, readings: [

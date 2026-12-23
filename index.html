@@ -3060,7 +3060,7 @@ window._gsArtenFehlstart = function () {
                     'gs_scan_corrections','gs_garden_plan_current','gs_streak','userLocation',
                     'gs_market','gs_recipes','gs_remedies','gs_gardens','gs_plantings','gs_garden_plans',
                     'gs_gartentagebuch','gs_ernte_log','gs_user_location','greenscan_markers','ps_favs',
-                    'gs_geraete','gs_geraete_regeln','gs_messwerte','gs_garden_twin','gs_dq_stats','gs_dq_training'];
+                    'gs_geraete','gs_geraete_regeln','gs_messwerte','gs_sensor_tage','gs_garden_twin','gs_dq_stats','gs_dq_training'];
     var fixed = 0, backedUp = 0;
     var _bakDieseRunde = [];   // Sicherungen dieses Laufs: ihr Original ist schon weg, also nie unter den Deckel
     for (var i=0; i<jsonKeys.length; i++) {
@@ -31202,7 +31202,7 @@ function gsGeraetLoeschen(id) {
     // wer es entfernt, will es nicht. Ein Schalter im Dashboard holt es zurueck.
     if (weg && weg.kind === 'weather') { try { localStorage.setItem('gs_wetter_geraet_aus', '1'); } catch (_) {} }
     var mw = _gsMesswerteAlle().filter(function (m) { return m.geraet_id !== id; });
-    localStorage.setItem('gs_messwerte', JSON.stringify(mw));
+    localStorage.setItem('gs_messwerte', JSON.stringify(mw)); var tg = _gsStSpeicher(); if (Object.prototype.hasOwnProperty.call(tg.g, id)) { delete tg.g[id]; localStorage.setItem('gs_sensor_tage', JSON.stringify(tg)); }
     var rg = gsRegeln().filter(function (r) { return r.geraet_id !== id; });
     localStorage.setItem('gs_geraete_regeln', JSON.stringify(rg));
     return true;
@@ -31210,6 +31210,39 @@ function gsGeraetLoeschen(id) {
 }
 window.gsGeraete = gsGeraete; window.gsGeraetAnlegen = gsGeraetAnlegen; window.gsGeraetLoeschen = gsGeraetLoeschen;
 
+// ── Dauerspeicher: je Geraet, Groesse und Tag EINE Zeile. Die Rohwerte (2'000) rollen weg, die Tage bleiben ──
+// gs_sensor_tage = { v: 1, g: { <geraet>: { <groesse>: { ab: 20270501, d: 'w,mi,ma,h,n,so;;…' } } } } — eine leere Stelle ist ein Tag ohne Messung.
+// w = Median (Regen: Summe) · mi/ma · h = abgedeckte Stunden (eine Luecke bis 3 h zaehlt als abgedeckt) · n = Werte · so = Stunden mit direkter Sonne (nur Licht)
+var GS_SENSOR_TAGE_MAX = 1830;   // fuenf Jahre je Groesse
+function _gsMwGut(m) { return !!m && (m.quality == null || m.quality === 2) && m.wert != null && m.wert !== '' && isFinite(+m.wert); }   // Geraetefehler (0) und ausserhalb des Bereichs (1) rechnen nie mit
+function _gsStTag(k) { return new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100); }
+function _gsStLesen(x) { var o = {}; if (!x || !isFinite(+x.ab) || typeof x.d !== 'string') return o; var a = _gsStTag(+x.ab); x.d.split(';').forEach(function (z, i) { if (!z) return; var l = z.split(',').map(function (s) { return s === '' ? null : +s; }); if (l[0] != null && isFinite(l[0])) o[_gsWeltKey(_gsP4Plus(a, i))] = l; }); return o; }
+function _gsStPacken(o) { var k = Object.keys(o).map(Number).sort(function (a, b) { return a - b; }).slice(-GS_SENSOR_TAGE_MAX); if (!k.length) return null; var a = _gsStTag(k[0]), l = []; k.forEach(function (x) { l[_gsTage(a, _gsStTag(x))] = o[x].map(function (z) { return z == null ? '' : Math.round(z * 100) / 100; }).join(','); }); for (var i = 0; i < l.length; i++) if (l[i] == null) l[i] = ''; return { ab: k[0], d: l.join(';') }; }
+// Rohwerte → Tage. EINE Rechnung fuer den Schreiber und fuer das, was noch nicht geschrieben ist
+function _gsSensorRohTage(arr) {
+  var roh = {}, out = {}; arr.forEach(function (m) { if (!_gsMwGut(m)) return; var t = new Date(m.ts); if (isNaN(t) || +t > Date.now() + 6e5) return; var k = _gsWeltKey(t), id = m.geraet_id + '\u0001' + m.metric + '\u0001' + k; (roh[id] = roh[id] || []).push([t.getHours() + t.getMinutes() / 60, +m.wert]); });
+  Object.keys(roh).forEach(function (id) {
+    var p = id.split('\u0001'), l = roh[id].sort(function (a, b) { return a[0] - b[0]; }), w = l.map(function (x) { return x[1]; }), k = _gsMetric(p[1]), h = 24, vor = 0, so = null; l.concat([[24]]).forEach(function (x) { var q = x[0] - vor; if (q > 3) h -= q; vor = x[0]; });
+    if (p[1] === 'light') { var st = {}; l.forEach(function (x) { var s = Math.floor(x[0]); (st[s] = st[s] || []).push(x[1]); }); so = Object.keys(st).filter(function (s) { return _gsMedian(st[s]) >= GS_SONNE_LUX; }).length; h = Object.keys(st).length; }
+    var z = out[p[0]] = out[p[0]] || {}; (z[p[1]] = z[p[1]] || {})[p[2]] = [k && k.aggregation === 'sum' ? w.reduce(function (a, b) { return a + b; }, 0) : _gsMedian(w), Math.min.apply(null, w), Math.max.apply(null, w), Math.round(Math.max(0, h) * 10) / 10, w.length].concat(so == null ? [] : [so]);
+  });
+  return out;
+}
+function _gsStSpeicher() { var o = _gsObjektLesen('gs_sensor_tage'); return o && o.v === 1 && o.g && typeof o.g === 'object' && !Array.isArray(o.g) ? o : { v: 1, g: {} }; }
+// Ein Tag wird nur ersetzt, wenn mindestens so viele Werte dahinterstehen: ein Rest nach dem Deckel ueberschreibt keinen vollen Tag
+function _gsStDazu(ziel, neu) { var an = false; Object.keys(neu).forEach(function (k) { var a = ziel[k], b = neu[k]; if (a && (+a[4] || 0) > (+b[4] || 0)) return; if (!a || a.join() !== b.join()) { ziel[k] = b; an = true; } }); return an; }
+// DER Schreiber. false = nicht gespeichert (Speicher voll)
+function _gsSensorVerdichten(arr, fertig) {
+  var o = _gsStSpeicher(), wetter = {}, an = false, R = fertig || _gsSensorRohTage(arr); gsGeraete().forEach(function (g) { if (g && g.kind === 'weather') wetter[g.id] = 1; });
+  Object.keys(R).forEach(function (g) { if (wetter[g] || !_gsIdSicher(g)) return; Object.keys(R[g]).forEach(function (m) { var z = _gsStLesen(Object.prototype.hasOwnProperty.call(o.g, g) ? o.g[g][m] : null); if (!_gsStDazu(z, R[g][m])) return; if (!Object.prototype.hasOwnProperty.call(o.g, g)) o.g[g] = {}; o.g[g][m] = _gsStPacken(z); an = true; }); });
+  return !an || localStorage.setItem('gs_sensor_tage', JSON.stringify(o)) !== false;
+}
+// DER Leser: gespeicherte Tage, darueber die Rohwerte von heute
+var _gsStC = null;
+function gsSensorTage(geraet, metric) {
+  var a = localStorage.getItem('gs_sensor_tage') || '', b = localStorage.getItem('gs_messwerte') || ''; if (!_gsStC || _gsStC.a !== a || _gsStC.b !== b) _gsStC = { a: a, b: b, o: _gsStSpeicher(), r: _gsSensorRohTage(_gsMesswerteAlle()), x: {} };
+  var s = geraet + '|' + metric; if (_gsStC.x[s]) return _gsStC.x[s]; var z = _gsStLesen(Object.prototype.hasOwnProperty.call(_gsStC.o.g, geraet) ? _gsStC.o.g[geraet][metric] : null); _gsStDazu(z, (_gsStC.r[geraet] || {})[metric] || {}); return _gsStC.x[s] = z;
+}
 function _gsMesswerteAlle() { try { var a = safeGetItem('gs_messwerte', []); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
 function gsMesswerte(geraetId, metric, von, bis) {
   var out = _gsMesswerteAlle().filter(function (m) {
@@ -31231,7 +31264,7 @@ function _gsMesswerteDeckel(arr, cap) {
   for (var i = 0; i < arr.length; i++) {
     if (ueber > 0 && arr[i] && arr[i].pending !== true) { weg.push(arr[i]); ueber--; } else rest.push(arr[i]);
   }
-  if (weg.length) { try { if (typeof window.gsArchiveDropped === 'function') window.gsArchiveDropped('gs_messwerte', weg); } catch (_) {} }
+  // Diese Werte liegen in der Cloud und als Tageswert im Dauerspeicher: das Archiv der Person bleibt fuer Dinge ohne Kopie
   return gsCapWithArchive('gs_messwerte', rest, cap, 'tail');
 }
 window._gsMesswerteDeckel = _gsMesswerteDeckel;
@@ -31293,6 +31326,8 @@ function _gsMesswerteAnhaengen(g, liste, opts) {
       return { ok: false, neu: 0, doppelt: 0, abgelehnt: out.abgelehnt, quality: null, grund: out.abgelehnt.length ? out.abgelehnt[0].grund : 'Nichts einzutragen.' };
     }
     arr.sort(function (a, b) { return String(a.ts).localeCompare(String(b.ts)); });
+    // Erst die Tage sichern, dann duerfen Rohwerte weg. Ohne Platz dafuer bleibt alles, wie es war
+    if (g.kind !== 'weather' && !_gsSensorVerdichten(arr) && arr.length > GS_MESSWERTE_MAX) return { ok: false, neu: 0, doppelt: out.doppelt, abgelehnt: out.abgelehnt, quality: letzte.q, grund: 'Speicher voll — die Tageswerte wurden nicht gesichert.' };
     arr = _gsMesswerteDeckel(arr, GS_MESSWERTE_MAX);   // v32.51: hochgeladene zuerst, dann der alte Deckel
     if (localStorage.setItem('gs_messwerte', JSON.stringify(arr)) === false) {
       if (typeof gsToast === 'function') gsToast('Speicher voll — der Messwert wurde nicht gesichert.', 'warn', 5000);
@@ -31498,18 +31533,19 @@ function gsGeraeteCloudAbgleich(opts) {
   try {
     var uid = _gsCloudBereit();
     if (!uid) return Promise.resolve(leer('nicht angemeldet'));
-    var cloud = gsGeraete().filter(function (g) { return g && g.cloud_id; });
-    if (!cloud.length) return Promise.resolve(leer('keine gekoppelten Geräte'));
+    // Auch ohne ein Geraet auf diesem Telefon wird gefragt: nach dem Anmelden oder auf einem neuen Handy kennt nur der Server die Sensoren
+    var cloud = gsGeraete().filter(function (g) { return g && g.cloud_id; }), wer = _gsPersonJetzt();
     var jetzt = Date.now();
     if (!opts.erzwingen && jetzt - _gsCloudAbgleichZuletzt < GS_CLOUD_ABGLEICH_MIN_MS) return Promise.resolve(leer('gerade erst abgeglichen'));
     _gsCloudAbgleichZuletzt = jetzt;
-    var ids = cloud.map(function (g) { return g.cloud_id; });
-    var inListe = 'in.(' + ids.map(encodeURIComponent).join(',') + ')';
+    var inListe = '';
     var erg = { ok: true, geraete: 0, neu: 0, doppelt: 0, grund: '' };
-    return sbFetch('/rest/v1/devices?select=id,kind,name,status,last_seen_at,paired_at,capabilities,firmware&id=' + inListe, { method: 'GET' }).then(function (r) {
+    return sbFetch('/rest/v1/devices?select=id,kind,name,status,last_seen_at,paired_at,capabilities,firmware,garden_id,plant_id', { method: 'GET' }).then(function (r) {
       if (!r || r.error || !Array.isArray(r.data)) { erg.ok = false; erg.grund = (r && r.error && r.error.message) || 'keine Antwort'; return null; }
       var vom = {}; r.data.forEach(function (d) { if (d && d.id) vom[d.id] = d; });
-      var alle = gsGeraete();
+      var alle = gsGeraete(), da = {}; alle.forEach(function (g) { if (g) { da[g.id] = 1; if (g.cloud_id) da[g.cloud_id] = 1; } });
+      Object.keys(vom).forEach(function (id) { var d = vom[id]; if (da[id] || !_gsIstUuid(id) || !d.name) return; alle.push({ id: id, cloud_id: id, kind: String(d.kind || 'third_party').slice(0, 40), name: String(d.name).slice(0, 60), garden_id: d.garden_id ? _gsIdSicher(d.garden_id) : null, plant_id: d.plant_id ? _gsIdSicher(d.plant_id) : null, capabilities: { metrics: [], interval_s: null, commands: [] }, status: 'wartet', last_seen_at: null, paired_at: null, created_at: new Date(jetzt).toISOString(), cloud: {} }); });
+      cloud = alle.filter(function (g) { return g && g.cloud_id && vom[g.cloud_id]; }); inListe = 'in.(' + cloud.map(function (g) { return encodeURIComponent(g.cloud_id); }).join(',') + ')';
       alle.forEach(function (g) {
         if (!g || !g.cloud_id) return;
         var d = vom[g.cloud_id];
@@ -31528,31 +31564,13 @@ function gsGeraeteCloudAbgleich(opts) {
         g.status = d.status === 'lost' ? 'lost' : d.status === 'paused' ? 'paused' : (d.paired_at ? 'active' : 'wartet');
       });
       _gsGeraeteSchreiben(alle);
-      // Je Geraet ab SEINEM letzten Zeitpunkt — ein gemeinsamer Zeiger liesse ein
-      // neu gekoppeltes Geraet seine aelteren Werte nie sehen.
-      return Promise.all(cloud.map(function (g) {
-        var seit = g.cloud_bis || new Date(jetzt - GS_CLOUD_ABGLEICH_TAGE * 864e5).toISOString();
-        return sbFetch('/rest/v1/device_readings?select=device_id,metric,ts,value,quality&device_id=eq.' + encodeURIComponent(g.cloud_id) + '&ts=gt.' + encodeURIComponent(seit) + '&order=ts.asc&limit=' + GS_CLOUD_LESEN_MAX, { method: 'GET' });
-      }));
-    }).then(function (antworten) {
-      if (!antworten) return erg;
-      var je = {};
-      antworten.forEach(function (r) {
-        if (!r || r.error || !Array.isArray(r.data)) { erg.ok = false; erg.grund = (r && r.error && r.error.message) || 'keine Antwort'; return; }
-        r.data.forEach(function (z) { if (!z || !z.device_id) return; (je[z.device_id] = je[z.device_id] || []).push({ metric: z.metric, wert: z.value, ts: z.ts, quality: z.quality }); });
-      });
-      var bisJe = {};
-      gsGeraete().forEach(function (g) {
-        if (!g || !g.cloud_id || !je[g.cloud_id]) return;
-        var liste = je[g.cloud_id];
-        var a = _gsMesswerteAnhaengen(g, liste, { quelle: 'cloud', pending: false, status_belassen: true });
-        erg.neu += a.neu || 0; erg.doppelt += a.doppelt || 0;
-        var max = null; liste.forEach(function (e) { if (e.ts && (!max || e.ts > max)) max = e.ts; });
-        if (max && (a.neu || a.doppelt)) bisJe[g.id] = max;   // Zeiger nur, wenn gespeichert (oder schon da) — sonst laege er vor Werten, die nie ankamen
-      });
+      if (!cloud.length) { erg.ok = false; erg.grund = 'keine gekoppelten Geräte'; return null; }
+      // Je Geraet ab SEINEM letzten Zeitpunkt — ein gemeinsamer Zeiger liesse ein neu gekoppeltes Geraet seine aelteren Werte nie sehen.
+      // Der Zeiger folgt der ANKUNFT beim Server (received_at): was nach einem Funkloch mit alter Messzeit kommt, ginge sonst fuer immer vorbei.
+      return cloud.reduce(function (kette, g) { return kette.then(function () { return _gsCloudWerteHolen(g, jetzt, erg, wer); }); }, Promise.resolve()).then(function () { return true; });
+    }).then(function (weiter) {
+      if (!weiter || _gsPersonAnders(wer)) return erg;
       var alle2 = gsGeraete();
-      alle2.forEach(function (g) { if (g && bisJe[g.id] && (!g.cloud_bis || bisJe[g.id] > g.cloud_bis)) g.cloud_bis = bisJe[g.id]; });
-      _gsGeraeteSchreiben(alle2);
       var bekannt = {}; alle2.forEach(function (g) { if (g && g.cloud_id && !(g.cloud && g.cloud.fehlt)) bekannt[g.id] = true; });
       // v32.64: die Rueckrichtung der Regeln — liegt sie dort, wann hat der Server sie
       // zuletzt gemeldet, ist sie eingeschaltet? Eine Regel, die dort WAR und weg ist,
@@ -31581,6 +31599,25 @@ function gsGeraeteCloudAbgleich(opts) {
   } catch (e) { return Promise.resolve(leer('Fehler: ' + (e && e.message))); }
 }
 window.gsGeraeteCloudAbgleich = gsGeraeteCloudAbgleich;
+// Seite um Seite, bis nichts mehr kommt. Der Zeiger rueckt erst vor, wenn die Seite gespeichert ist. Beim ersten Mal zuerst die Tageswerte des Servers (Jahre), dann die Rohwerte der letzten Tage
+async function _gsCloudWerteHolen(g, jetzt, erg, wer) {
+  var id = encodeURIComponent(g.cloud_id), schlecht = function (r) { erg.ok = false; erg.grund = (r && r.error && r.error.message) || 'keine Antwort'; }, seit = g.cloud_seit, r, s;
+  if (!g.cloud_tage) {
+    for (s = 0; s < 20; s++) {
+      r = await sbFetch('/rest/v1/device_daily?select=metric,tag,value,min_value,max_value,n&device_id=eq.' + id + '&quality_min=eq.2&order=tag.asc,metric.asc&limit=' + GS_CLOUD_LESEN_MAX + '&offset=' + s * GS_CLOUD_LESEN_MAX, { method: 'GET' }); if (_gsPersonAnders(wer)) return; if (!r || r.error || !Array.isArray(r.data)) break;
+      var T = {}; T[g.id] = {}; r.data.forEach(function (z) { var k = z && +String(z.tag).slice(0, 10).replace(/-/g, ''), w = z && Number(z.value); if (!k || k < 20200101 || !isFinite(w) || !_gsMetric(z.metric) || z.metric === 'light') return; var n = +z.n || 1; (T[g.id][z.metric] = T[g.id][z.metric] || {})[k] = [w, z.min_value == null ? w : +z.min_value, z.max_value == null ? w : +z.max_value, n >= 24 ? 24 : n, n]; });
+      if (!_gsSensorVerdichten(null, T)) { erg.ok = false; erg.grund = 'Speicher voll'; return; } if (r.data.length < GS_CLOUD_LESEN_MAX) { _gsGeraetMerken(g.id, { cloud_tage: true }); break; }
+    }
+  }
+  if (!seit) seit = new Date(jetzt - GS_CLOUD_ABGLEICH_TAGE * 864e5).toISOString();
+  for (s = 0; s < 60; s++) {
+    r = await sbFetch('/rest/v1/device_readings?select=device_id,metric,ts,value,quality,received_at&device_id=eq.' + id + '&received_at=gte.' + encodeURIComponent(seit) + '&order=received_at.asc,ts.asc,metric.asc&limit=' + GS_CLOUD_LESEN_MAX + '&offset=' + s * GS_CLOUD_LESEN_MAX, { method: 'GET' }); if (_gsPersonAnders(wer)) return; if (!r || r.error || !Array.isArray(r.data)) { schlecht(r); return; } if (!r.data.length) return;
+    var a = _gsMesswerteAnhaengen(g, r.data.map(function (z) { return { metric: z.metric, wert: z.value, ts: z.ts, quality: z.quality }; }), { quelle: 'cloud', pending: false, status_belassen: true }); erg.neu += a.neu || 0; erg.doppelt += a.doppelt || 0;
+    if (!a.ok && !a.doppelt && !(a.abgelehnt.length === r.data.length)) { erg.ok = false; erg.grund = a.grund; return; }
+    var bis = r.data.reduce(function (m, z) { return z.received_at && String(z.received_at) > m ? String(z.received_at) : m; }, ''); if (bis) _gsGeraetMerken(g.id, { cloud_seit: bis }); if (r.data.length < GS_CLOUD_LESEN_MAX) return;
+  }
+}
+function _gsGeraetMerken(id, f) { var l = gsGeraete(); l.forEach(function (g) { if (g && g.id === id) Object.assign(g, f); }); return _gsGeraeteSchreiben(l); }
 // Beim Start, wenn die Oberflaeche steht — kein Aufruf im kritischen Pfad.
 try { setTimeout(function () { try { gsGeraeteCloudAbgleich(); } catch (_) {} }, 8000); } catch (_) {}
 
@@ -64941,6 +64978,7 @@ function _gsBackupDaten() {
     geraete: lies('gs_geraete'),
     geraeteRegeln: lies('gs_geraete_regeln'),
     messwerte: lies('gs_messwerte'),
+    sensorTage: _gsStSpeicher().g,
   };
 }
 window._gsBackupDaten = _gsBackupDaten;
@@ -65383,6 +65421,8 @@ function _gsBackupEinspielen(data) {
     if (!Array.isArray(data[pa[0]])) return;
     if (localStorage.setItem(pa[1], JSON.stringify(_gsSiebListe(data[pa[0]]))) === false) nicht.push(pa[1]);
   });
+  // Sensor-Tage aus der Datei: nur Zahlen, nur bekannte Messgroessen; ein voller Tag auf dem Geraet gewinnt
+  if (data.sensorTage && typeof data.sensorTage === 'object' && !Array.isArray(data.sensorTage)) { var st = {}; Object.keys(data.sensorTage).slice(0, 60).forEach(function (g) { var x = data.sensorTage[g]; if (!x || typeof x !== 'object' || _gsIdSicher(g) !== g) return; Object.keys(x).forEach(function (m) { if (_gsMetric(m)) (st[g] = st[g] || {})[m] = _gsStLesen(x[m]); }); }); if (!_gsSensorVerdichten(null, st)) nicht.push('gs_sensor_tage'); }
   try { if (window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('state'); } catch (_) {}
   return { ok: !nicht.length, nicht_gesichert: nicht };
 }
@@ -73634,7 +73674,7 @@ var GS_P4_ANBAU = 'Andenbeere|Physalis peruviana|Nachtschattengewachse|Buschbohn
   'Aubergine|Solanum melongena|Nachtschattengewächse|Buschbohne,Salat,Kohl,Spinat,Basilikum,Tagetes|Tomate,Kartoffel,Paprika|2,3|7,8,9,10|frostempfindlich|70\n' +
   'Basilikum|Ocimum basilicum|Lippenblütler|Tomate,Paprika,Gurke||3,4|6,7,8,9|frostempfindlich|20\n' +
   'Birne|Pyrus communis|Rosengewächse|Kapuzinerkresse,Ringelblume,Tagetes||3,10,11|8,9,10|winterhart|300\n' +
-  'Blumenkohl|Brassica oleracea var. botrytis|Kreuzblütler|Sellerie,Buschbohne,Erbse,Salat,Spinat,Tomate|Zwiebel,Knoblauch,andere Kohlarten,Erdbeere|1,2,3,4,5,6|6,7,8,9,10,11,12|frostempfindlich|55\n' +
+  'Blumenkohl|Brassica oleracea var. botrytis|Kreuzblütler|Sellerie,Buschbohne,Erbse,Salat,Spinat,Tomate|Zwiebel,Knoblauch,andere Kohlarten,Erdbeere|1,2,3,4,5,6|6,7,8,9,10,11,12|bedingt|55\n' +
   'Bohnenkraut|Satureja hortensis|Lippenblütler|Buschbohne,Zwiebel,Randen||5,6|7,8,9,10|frostempfindlich|15\n' +
   'Borretsch|Borago officinalis|Raublattgewächse|Erdbeere,Gurke,Zucchini,Kürbis,Kohl||4,5,6,7|6,7,8,9|frostempfindlich|40\n' +
   'Brokkoli|Brassica oleracea|Kreuzblütler|Sellerie,Bohne,Salat,Spinat,Dill,Kapuzinerkresse|Zwiebel,Knoblauch,Erdbeere,Tomate|3,4,6|6,9,10|bedingt|45\n' +
@@ -73642,9 +73682,9 @@ var GS_P4_ANBAU = 'Andenbeere|Physalis peruviana|Nachtschattengewachse|Buschbohn
   'Buschbohne|Phaseolus vulgaris|Hülsenfrüchte|Bohnenkraut,Karotte,Gurke,Kohl,Salat,Sellerie|Zwiebel,Knoblauch,Lauch,Erbse,Fenchel|5,6|7,8,9|frostempfindlich|8\n' +
   'Chicorée|Cichorium intybus var. foliosum|Korbblütler|Stangenbohne,Fenchel,Kohl||5,6|11,12,1,2|bedingt|10\n' +
   'Chili|Capsicum annuum|Nachtschattengewachse|Basilikum,Salat,Buschbohne,Tagetes|Tomate,Kartoffel,Aubergine,Fenchel|2,3|7,8,9,10|frostempfindlich|40\n' +
-  'Chinakohl|Brassica rapa subsp. pekinensis|Kreuzblütler|Buschbohne,Erbse,Spinat,Salat,Endivie|Radieschen,Rettich,andere Kohlarten,Kartoffel,Knoblauch|6,7,8|9,10,11,12|frostempfindlich|40\n' +
+  'Chinakohl|Brassica rapa subsp. pekinensis|Kreuzblütler|Buschbohne,Erbse,Spinat,Salat,Endivie|Radieschen,Rettich,andere Kohlarten,Kartoffel,Knoblauch|6,7,8|9,10,11,12|bedingt|40\n' +
   'Dicke Bohne|Vicia faba|Hülsenfrüchte|Kartoffel,Sellerie,Kohl,Gurke,Spinat,Radieschen|Zwiebel,Knoblauch,Lauch,Erbse,Stangenbohne,Fenchel|2,3|6,7,8|bedingt|10\n' +
-  'Dill|Anethum graveolens|Doldenblütler|Gurke,Zwiebel,Salat,Randen|Fenchel,Koriander,Karotte|4,5,6,7|6,7,8,9|frostempfindlich|10\n' +
+  'Dill|Anethum graveolens|Doldenblütler|Gurke,Zwiebel,Salat,Randen|Fenchel,Koriander,Karotte|4,5,6,7|6,7,8,9|bedingt|10\n' +
   'Eichblattsalat|Lactuca sativa var. crispa|Korbblütler|Radieschen,Buschbohne,Fenchel,Dill,Kohlrabi|Petersilie,Sellerie|3,4,5,6,7,8|5,6,7,8,9,10|bedingt|30\n' +
   'Endivie|Cichorium endivia|Korbblütler|Stangenbohne,Fenchel,Kohl,Lauch||6,7|9,10,11|bedingt|30\n' +
   'Erbse|Pisum sativum|Hülsenfrüchte|Karotte,Gurke,Radieschen,Salat,Kohlrabi|Bohne,Zwiebel,Knoblauch,Lauch,Tomate|3,4|6,7|bedingt|5\n' +
@@ -73678,7 +73718,7 @@ var GS_P4_ANBAU = 'Andenbeere|Physalis peruviana|Nachtschattengewachse|Buschbohn
   'Liebstöckel|Levisticum officinale|Doldenblütler|||3,4,5,8|5,6,7,8,9,10|winterhart|60\n' +
   'Linse|Lens culinaris|Hülsenfrüchte|Gerste,Hafer,Leindotter|Zwiebel,Knoblauch,Lauch,Stangenbohne,Buschbohne|4|8|bedingt|5\n' +
   'Lollo|Lactuca sativa var. crispa|Korbblütler|Radieschen,Buschbohne,Fenchel,Dill,Kohlrabi|Petersilie,Sellerie|3,4,5,6,7,8|5,6,7,8,9,10|bedingt|30\n' +
-  'Mairübe|Brassica rapa subsp. rapa var. majalis|Kreuzblütler|Erbse,Buschbohne,Salat,Spinat,Mangold,Dill|Kohl,Rettich,Radieschen,Senf|3,4,7,8|5,6,9,10|frostempfindlich|10\n' +
+  'Mairübe|Brassica rapa subsp. rapa var. majalis|Kreuzblütler|Erbse,Buschbohne,Salat,Spinat,Mangold,Dill|Kohl,Rettich,Radieschen,Senf|3,4,7,8|5,6,9,10|bedingt|10\n' +
   'Mais|Zea mays|Süssgräser|Bohne,Kürbis,Gurke,Kartoffel|Randen,Sellerie|5|8,9,10|frostempfindlich|40\n' +
   'Majoran|Origanum majorana|Lippenblütler|Tomate,Kohl||3,4,5|6,7,8,9|frostempfindlich|15\n' +
   'Mangold|Beta vulgaris|Gänsefussgewächse|Karotte,Radieschen,Kohl,Buschbohne|Randen,Spinat|4,5,6|7,8,9,10,11|bedingt|25\n' +
@@ -73686,7 +73726,7 @@ var GS_P4_ANBAU = 'Andenbeere|Physalis peruviana|Nachtschattengewachse|Buschbohn
   'Nüsslisalat|Valerianella locusta|Baldriangewächse|Erdbeere,Lauch,Zwiebel,Radieschen||7,8,9|10,11,12,1,2,3|winterhart|4\n' +
   'Okra|Abelmoschus esculentus|Malvengewachse|||4|7,8,9,10|frostempfindlich|40\n' +
   'Oregano|Origanum vulgare|Lippenblütler|Thymian,Salbei,Rosmarin,Lavendel||2,3,4,5|6,7,8,9,10|winterhart|30\n' +
-  'Pak Choi|Brassica rapa subsp. chinensis|Kreuzblütler|Buschbohne,Erbse,Spinat,Endivie,Tomate|Rettich,Radieschen,andere Kohlarten,Kartoffel|7,8,9|9,10,11|frostempfindlich|30\n' +
+  'Pak Choi|Brassica rapa subsp. chinensis|Kreuzblütler|Buschbohne,Erbse,Spinat,Endivie,Tomate|Rettich,Radieschen,andere Kohlarten,Kartoffel|7,8,9|9,10,11|bedingt|30\n' +
   'Paprika|Capsicum annuum|Nachtschattengewächse|Basilikum,Tomate,Karotte,Zwiebel|Bohne,Fenchel,Kohlrabi|2,3|7,8,9,10|frostempfindlich|40\n' +
   'Pastinake|Pastinaca sativa|Doldenblütler|Zwiebel,Knoblauch,Lauch,Salat,Buschbohne,Erbse,Spinat|Karotte,Petersilie,Sellerie,Fenchel|3,4,5|10,11,12,1,2|winterhart|12\n' +
   'Patisson|Cucurbita pepo|Kurbisgewachse|Mais,Buschbohne,Salat,Zwiebel,Spinat|Gurke,Kartoffel|4,5|7,8,9,10|frostempfindlich|80\n' +
@@ -75398,24 +75438,26 @@ function _gsP4Sauber(plan) {
 // Herkunft je Tag, von sicher nach unsicher: 'sensor' (Geraet im Garten) · 'mess' (Wetterdienst, vergangen) · 'vor'
 // (Vorhersage, hoechstens 16 Tage) · 'klima' (langjaehriges Mittel). Die Anzeige nennt sie immer. docs/VORAUSSICHT.md
 //
-// Ort|Breite|Laenge|Hoehe|Monatsmittel °C|Niederschlag mm|Sonne h/Tag — gerundete Richtwerte in der Groessenordnung der
-// Normperiode 1991–2020, KEINE Abschrift einer Messreihe (von hier nicht nachschlagbar). Am Ort korrigiert sie der Wetterdienst.
-var GS_WELT_KLIMA = 'Zürich|47.4|8.6|556|1,1.5,5.5,9.5,13.5,17,19,18.5,14,10,4.5,1.5|60,55,70,80,120,125,130,115,90,85,75,85|1.9,3.1,4.4,5.5,5.9,6.7,7.2,6.7,5.1,3.3,2.1,1.5\n' +
-  'Basel|47.5|7.6|316|2,3,7,10.5,15,18.5,20,19.5,15,11,6,3|45,45,50,65,100,85,90,85,75,75,65,65|2.2,3.2,4.4,5.4,5.9,6.8,7.2,6.8,5.3,3.5,2.4,1.9\n' +
-  'Bern|46.9|7.5|553|0.5,1.5,5.5,9,13.5,17,19,18.5,14,9.5,4,1|60,50,65,80,115,110,105,115,90,85,75,75|2.1,3.4,4.6,5.6,6,6.9,7.5,6.9,5.4,3.4,2.2,1.6\n' +
-  'Genf|46.2|6.1|411|2,3,6.5,10,14.5,18.5,20.5,20,15.5,11,6,3|75,55,60,65,80,85,80,80,90,100,90,85|1.9,3.5,5.3,6.1,6.6,7.9,8.5,7.7,6,3.8,2.2,1.6\n' +
-  'Sion|46.2|7.3|482|0.5,2.5,8,12,16,19.5,21,20.5,16,11,5,1|50,45,35,30,45,55,60,60,45,50,50,65|2.9,4.4,5.8,6.6,6.8,7.7,8.2,7.7,6.5,5,3.2,2.4\n' +
-  'Lugano|46|9|273|4,5,9.5,12.5,16.5,20.5,23,22,18,13.5,8,4.5|65,65,85,155,190,170,155,170,185,155,145,75|4,5,5.9,5.9,6.3,7.6,8.4,7.6,6,4.5,3.7,3.4\n' +
-  'Davos|46.8|9.8|1594|-5,-4.5,-1,2.5,7.5,11,13,12.5,8.5,5,-0.5,-4|70,50,55,55,85,120,135,145,90,70,70,70|3.2,4.2,5.2,5.4,5.5,6.1,6.7,6.3,5.6,4.9,3.4,2.8\n' +
-  'Samedan|46.5|9.9|1709|-9,-7.5,-3,2,7,10.5,12.5,12,8,3.5,-3,-7.5|30,20,30,45,75,90,95,105,80,70,60,35|3.3,4.6,5.5,5.5,5.6,6.5,7.1,6.5,5.7,4.8,3.4,2.8\n' +
-  'St. Gallen|47.4|9.4|776|0,0.5,4,8,12,15.5,17.5,17,13,9,3.5,1|70,65,90,110,145,165,170,165,135,100,85,90|1.8,3,4.2,5.3,5.5,6.1,6.6,6.2,4.8,3.4,2.1,1.5\n' +
-  'Chur|46.9|9.5|556|1,2,6.5,10,14.5,17.5,19,19,15,11,5,1.5|50,45,50,45,70,90,110,110,80,70,65,60|3.1,4.1,4.9,5.5,5.8,6.3,6.8,6.5,5.6,4.5,3.3,2.7\n' +
-  'La Chaux-de-Fonds|47.1|6.8|1017|-1,-0.5,2.5,6,10.5,14,16,15.5,11.5,8,3,0|105,95,100,105,130,120,120,130,115,125,115,135|2.8,3.6,4.6,5.3,5.6,6.5,7.2,6.7,5.4,4.1,2.8,2.4\n' +
-  'Luzern|47|8.3|454|1,2,6.5,10,14.5,18,19.5,19,15,10.5,5,1.5|50,50,70,90,125,155,155,150,110,85,70,70|1.5,2.9,4.2,5.2,5.5,6.2,6.9,6.4,4.7,2.9,1.7,1.2';
+// Ort|Breite|Laenge|Hoehe|Monatsmittel °C|Niederschlag mm|Sonne h/Tag|Tag-Nacht-Spanne °C — Normperiode 1991–2020 der Station
+// (Zusammenstellungen WetterKontor und Wikipedia, abgerufen 23.12.2026 als Suchauszug; Jahressummen gegengerechnet, das Blatt von MeteoSchweiz
+// war von hier nicht erreichbar). Sonne ohne Beleg fuer Basel, Sion, Davos, Samedan, St. Gallen, Chur, La Chaux-de-Fonds: Richtwerte. Leere Spanne:
+// die Nachbarorte zaehlen. Am Ort korrigiert der Wetterdienst.
+var GS_WELT_KLIMA = 'Zürich|47.4|8.6|556|0.9,1.8,5.8,9.6,13.6,17.1,19,18.6,14.4,10,4.9,1.7|63,60.3,71.2,80.4,128.2,127.6,126,119.1,87.4,85.2,76.1,83.4|1.9,3.2,4.6,5.9,6.2,6.9,7.4,7,5.5,3.5,2,1.5|4.9,6.4,8.3,9.7,9.8,9.8,9.9,9.6,8.4,6.7,5.1,4.5\n' +
+  'Basel|47.5|7.6|316|2.2,3.2,7,10.7,14.6,18.2,20.2,19.7,15.4,11.1,6,2.9|47.8,45.2,49.5,63.5,97.6,86.6,88.9,88.3,70.2,74.4,64.9,65|2.2,3.2,4.4,5.4,5.9,6.8,7.2,6.8,5.3,3.5,2.4,1.9|5.6,7.2,9.2,10.7,10.5,10.6,10.9,10.5,9.7,7.8,6,5.3\n' +
+  'Bern|46.9|7.5|553|0.2,1.1,5.2,9,13.2,16.9,18.8,18.4,14.1,9.5,4.2,0.9|60.3,55.5,64.9,78,112.4,101.5,108,112.3,87,86.5,76.9,78.5|2.1,3.4,4.9,6,6.4,7.4,7.9,7.3,5.8,3.8,2.2,1.7|\n' +
+  'Genf|46.2|6.1|411|2.1,2.9,6.7,10.5,14.5,18.4,20.6,20,15.7,11.3,6,2.8|72.8,55.9,62.1,67.1,78.5,83.2,79.2,81.2,90.7,96.5,88.6,89.9|2,3.4,5.2,6.2,6.8,8.2,8.7,7.8,6.1,3.8,2.2,1.5|\n' +
+  'Sion|46.2|7.3|482|0.5,2.3,7.2,11.3,15.3,19,20.6,19.9,15.7,10.7,5,0.9|51.8,40.4,36.9,33.7,52,48.2,61.9,59.6,37.6,42.8,50.4,67.7|2.9,4.4,5.8,6.6,6.8,7.7,8.2,7.7,6.5,5,3.2,2.4|8,9.5,11.6,12.3,12.1,12.4,12.9,12.5,11.7,10.8,9,7.5\n' +
+  'Lugano|46|9|273|3.8,5,8.9,12.3,16.3,20.4,22.6,22.1,17.9,13.2,8.4,4.6|65.5,61.3,75.5,138,177.6,171.5,157.9,158.2,164.9,149.7,166.6,79.9|4,5.1,6.2,6.1,6.4,7.6,8.4,7.9,6.4,4.6,3.5,3.5|5.9,7.1,8.3,8.2,8.4,8.8,9.3,9,7.9,6.7,5.9,5.7\n' +
+  'Davos|46.8|9.8|1594|-4.7,-4.2,-0.7,3,7.4,11,12.8,12.6,8.7,5.1,0,-3.6|70.1,52,56.7,54.4,88.7,128.7,133.1,149.5,96.3,77.1,71.2,68.1|3.2,4.2,5.2,5.4,5.5,6.1,6.7,6.3,5.6,4.9,3.4,2.8|8.8,10.2,10.1,10.3,10.5,10.7,10.9,10.5,10.1,10,8.6,7.8\n' +
+  'Samedan|46.5|9.9|1709|-8.4,-7.1,-2.4,1.9,6.7,10.5,12.3,11.8,7.9,3.6,-2.1,-7|29.4,19,23.7,36.9,67,90.9,86.8,100.4,73.2,76.6,69.8,36.6|3.3,4.6,5.5,5.5,5.6,6.5,7.1,6.5,5.7,4.8,3.4,2.8|14.5,16.1,13.6,12.2,12.8,13.8,14.6,14.1,13.3,13.1,11.9,12.7\n' +
+  'St. Gallen|47.4|9.4|776|0.2,0.8,4.4,8.1,12.2,15.7,17.5,17.2,13.1,9.2,4.3,1.3|66.8,64.2,87.3,102.9,156.5,170.2,174.4,185.3,137.8,104.8,92.7,90.4|1.8,3,4.2,5.3,5.5,6.1,6.6,6.2,4.8,3.4,2.1,1.5|5.2,5.8,6.9,8,8.3,8.1,8.1,7.7,6.9,6.1,5.4,5.5\n' +
+  'Chur|46.9|9.5|556|1,2.1,6.3,10.2,14.4,17.7,19.3,18.9,14.9,10.8,5.6,1.9|54.3,40.2,52.9,49.5,70.2,93.3,101,119.3,77.4,66.7,68.6,58.4|3.1,4.1,4.9,5.5,5.8,6.3,6.8,6.5,5.6,4.5,3.3,2.7|7.3,8.4,10,11,11,11,11,10.5,9.7,9.3,7.8,6.7\n' +
+  'La Chaux-de-Fonds|47.1|6.8|1017|-1,-0.7,2.6,6.1,10.2,13.8,15.6,15.4,11.5,8,3.1,-0.1|106.6,93,98.9,96.1,130.9,119.3,131.1,131.2,114.2,117.2,117.7,132.5|2.8,3.6,4.6,5.3,5.6,6.5,7.2,6.7,5.4,4.1,2.8,2.4|8.4,9,9.2,9.9,10.1,10.4,10.6,10.8,9.9,9.4,8.3,7.9\n' +
+  'Luzern|47|8.3|454|1.1,1.9,6,9.9,14.1,17.6,19.5,18.9,14.8,10.3,5.1,1.9|55.8,61.3,75.4,96.5,148.7,164.5,165.5,170,109.2,88.2,77.9,78.4|1.6,2.9,4.3,5.4,5.6,6.2,6.7,6.4,4.9,3.2,1.8,1.3|5.6,7.5,9.4,10.5,10.3,10.1,10.3,9.9,8.8,7.4,6,5.3';
 // Boden: Vol.-% bei voll (Feldkapazitaet) und leer (Welkepunkt), Traegheit der Temperatur in Tagen, Stickstoff-Vorrat und Nachschub (g/m²)
 var GS_WELT_BODEN = { sand: [12, 4, 3.5, 4, 0.03], loam: [30, 13, 5, 7, 0.05], clay: [40, 24, 6.5, 8, 0.045], humus: [38, 15, 5.5, 11, 0.075], stony: [16, 6, 3.5, 4, 0.035], peat: [50, 20, 7, 7, 0.05] };
 // Ab welcher Bodentemperatur (°C, 10 cm tief) eine Kultur keimt bzw. anwaechst — Richtwerte; der Rest nach Frosthaerte
-var GS_WELT_KEIM = { Tomate: 14, Paprika: 15, Chili: 15, Aubergine: 15, Gurke: 15, Zucchini: 13, 'Kürbis': 14, Patisson: 13, Wassermelone: 16, Zuckermelone: 16, Mais: 11, Buschbohne: 12, Stangenbohne: 12, Feuerbohne: 11, Sojabohne: 12, Basilikum: 15, Kartoffel: 8, Karotte: 7, Pastinake: 7, Randen: 8, Mangold: 8, Spinat: 4, 'Nüsslisalat': 4, 'Dicke Bohne': 5, Erbse: 5, Kefe: 5, Markerbse: 8, Salat: 6, Radieschen: 6, Zwiebel: 5, Knoblauch: 4, Lauch: 7, Rettich: 7, Winterrettich: 9, 'Mairübe': 6, Ringelblume: 7, Kapuzinerkresse: 10, Tagetes: 13, Suesskartoffel: 16, Okra: 17 };
+var GS_WELT_KEIM = { Tomate: 14, Paprika: 15, Chili: 15, Aubergine: 15, Gurke: 15, Zucchini: 13, 'Kürbis': 14, Patisson: 13, Wassermelone: 16, Zuckermelone: 16, Mais: 11, Blumenkohl: 5, Chinakohl: 8, Buschbohne: 12, Stangenbohne: 12, Feuerbohne: 11, Sojabohne: 12, Basilikum: 15, Kartoffel: 8, Karotte: 7, Pastinake: 7, Randen: 8, Mangold: 8, Spinat: 4, 'Nüsslisalat': 4, 'Dicke Bohne': 5, Erbse: 5, Kefe: 5, Markerbse: 8, Salat: 6, Radieschen: 6, Zwiebel: 5, Knoblauch: 4, Lauch: 7, Rettich: 7, Winterrettich: 9, 'Mairübe': 6, Ringelblume: 7, Kapuzinerkresse: 10, Tagetes: 13, Suesskartoffel: 16, Okra: 17 };
 var GS_WELT_SZENARIEN = [
   { k: '', icon: '📊', t: 'Normales Jahr', s: 'Mittleres Klima, dazu Vorhersage und Messungen, wo es sie gibt.' },
   { k: 'warm', icon: '🔥', t: '2 Grad wärmer', s: 'Jeder Tag zwei Grad wärmer, ein Fünftel weniger Regen.' },
@@ -75430,12 +75472,12 @@ function _gsWeltKey(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 1
 function _gsWeltTagNr(d) { return _gsTage(new Date(d.getFullYear(), 0, 1), d); }
 // Mittleres Klima am Ort: die naechsten Orte der Tabelle, auf die Hoehe umgerechnet (0,55 °C je 100 m)
 function _gsWeltKlima(lat, lon, hoehe) {
-  _gsWeltOrte = _gsWeltOrte || GS_WELT_KLIMA.split('\n').map(function (z) { var f = z.split('|'), n = function (s) { return s.split(',').map(Number); }; return { name: f[0], lat: +f[1], lon: +f[2], h: +f[3], t: n(f[4]), r: n(f[5]), s: n(f[6]) }; });
+  _gsWeltOrte = _gsWeltOrte || GS_WELT_KLIMA.split('\n').map(function (z) { var f = z.split('|'), n = function (s) { return s.split(',').map(Number); }; return { name: f[0], lat: +f[1], lon: +f[2], h: +f[3], t: n(f[4]), r: n(f[5]), s: n(f[6]), p: f[7] ? n(f[7]) : null }; });
   var da = isFinite(lat) && isFinite(lon) && lon !== null, o = _gsWeltOrte.map(function (s) { var dx = da ? (s.lon - lon) * 76 : s.name === 'Zürich' ? 0 : 400, dy = da ? (s.lat - lat) * 111 : 0, dh = hoehe != null ? (s.h - hoehe) / 12 : 0; return { s: s, d: Math.sqrt(dx * dx + dy * dy + dh * dh) + 3 }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3), sum = o.reduce(function (a, x) { return a + 1 / (x.d * x.d); }, 0);
-  var m = function (f, i) { return o.reduce(function (a, x) { return a + (x.s[f][i] + (f === 't' && hoehe != null ? (x.s.h - hoehe) * 0.0055 : 0)) / (x.d * x.d); }, 0) / sum; }, T = [], R = [], S = [];
-  for (var i = 0; i < 12; i++) { T.push(m('t', i)); R.push(m('r', i)); S.push(m('s', i)); }
+  var m = function (f, i) { return o.reduce(function (a, x) { return a + (x.s[f][i] + (f === 't' && hoehe != null ? (x.s.h - hoehe) * 0.0055 : 0)) / (x.d * x.d); }, 0) / sum; }, T = [], R = [], S = [], P = [], op = _gsWeltOrte.filter(function (s) { return s.p; }).map(function (s) { var x = da ? Math.hypot((s.lon - lon) * 76, (s.lat - lat) * 111) : s.name === 'Zürich' ? 0 : 400, h = hoehe != null ? (s.h - hoehe) / 12 : 0; return { p: s.p, d: Math.hypot(x, h) + 3 }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3), ps = op.reduce(function (a, x) { return a + 1 / (x.d * x.d); }, 0);
+  for (var i = 0; i < 12; i++) { T.push(m('t', i)); R.push(m('r', i)); S.push(m('s', i)); P.push(op.reduce(function (a, x) { return a + x.p[i] / (x.d * x.d); }, 0) / ps); }
   var glatt = function (A, d) { var f = d.getMonth() + (d.getDate() - 15) / 30.4, a = Math.floor(f), q = f - a, w = (1 - Math.cos(q * Math.PI)) / 2; return A[(a + 12) % 12] * (1 - w) + A[(a + 13) % 12] * w; };
-  return { ort: da ? o[0].s.name : 'Schweizer Mittelland', fern: da ? o[0].d > 130 : false, bekannt: da, t: function (d) { return glatt(T, d); }, s: function (d) { return glatt(S, d); }, regen: R };
+  return { ort: da ? o[0].s.name : 'Schweizer Mittelland', fern: da ? o[0].d > 130 : false, bekannt: da, t: function (d) { return glatt(T, d); }, s: function (d) { return glatt(S, d); }, sp: function (d) { return glatt(P, d); }, regen: R };
 }
 // Ein typisches Regenmuster je Monat: die uebliche Menge auf die uebliche Zahl Regentage — fest, damit jede Ansicht dasselbe zeigt
 var _gsWeltRegenC = {};
@@ -75470,8 +75512,9 @@ var GS_WELT_SENSOR = { soil_moisture: 'bf', soil_temp: 'bt', air_temp: 'lt', rai
 function gsWeltSensorTage(g) {
   var out = { alle: {}, pflanze: {}, n: 0, von: null, bis: null, geraete: [] }, ids = {}, roh = {}; if (!g || !g.id) return out;
   gsGartenGeraete(g).forEach(function (d) { if (d.kind !== 'manual' || d.garden_id === g.id || d.plant_id) ids[d.id] = d; }); if (!Object.keys(ids).length) return out;
-  _gsMesswerteAlle().forEach(function (m) { var f = m && _gsNachschlag(GS_WELT_SENSOR, m.metric, null), d = m && ids[m.geraet_id]; if (!f || !d || m.quality === 1 || !isFinite(+m.wert)) return; var t = new Date(m.ts); if (isNaN(t) || t > Date.now() + 6e5) return; var k = _gsWeltKey(t), z = d.plant_id ? 'p' + d.plant_id : 'g'; ((roh[z] = roh[z] || {})[k] = roh[z][k] || {}); (roh[z][k][f] = roh[z][k][f] || []).push(+m.wert); if (!out.von || k < out.von) out.von = k; if (!out.bis || k > out.bis) out.bis = k; out.n++; if (out.geraete.indexOf(d.name) < 0) out.geraete.push(String(d.name || 'Sensor')); });
-  Object.keys(roh).forEach(function (z) { var ziel = z === 'g' ? out.alle : (out.pflanze[z.slice(1)] = {}); Object.keys(roh[z]).forEach(function (k) { var o = ziel[k] = {}; Object.keys(roh[z][k]).forEach(function (f) { var l = roh[z][k][f]; if (f === 'lt') { if (l.length < 6) return; o.tx = Math.max.apply(null, l); o.tn = Math.min.apply(null, l); } else o[f] = f === 'r' ? l.reduce(function (a, b) { return a + b; }, 0) : _gsMedian(l); }); }); });
+  // Je Geraet ein Tageswert, dann der Median der Geraete: zwei Regenmesser zaehlen nie doppelt. Luft und Regen gelten erst als ganzer Tag ab 20 abgedeckten Stunden
+  Object.keys(ids).forEach(function (id) { var d = ids[id], z = d.plant_id ? 'p' + d.plant_id : 'g', hat = false; Object.keys(GS_WELT_SENSOR).forEach(function (m) { var f = GS_WELT_SENSOR[m], T = gsSensorTage(id, m); Object.keys(T).forEach(function (k) { var t = T[k], voll = t[3] >= 20, o; if (f === 'lt' && !voll) return; o = (roh[z] = roh[z] || {})[k] = roh[z][k] || {}; var dazu = function (n, w) { (o[n] = o[n] || []).push(w); }; if (f === 'lt') { dazu('tx', t[2]); dazu('tn', t[1]); } else dazu(f === 'r' && !voll ? 'rMin' : f, t[0]); hat = true; k = +k; if (!out.von || k < out.von) out.von = k; if (!out.bis || k > out.bis) out.bis = k; out.n += +t[4] || 1; }); }); if (hat && out.geraete.indexOf(d.name) < 0) out.geraete.push(String(d.name || 'Sensor')); });
+  Object.keys(roh).forEach(function (z) { var ziel = z === 'g' ? out.alle : (out.pflanze[z.slice(1)] = {}); Object.keys(roh[z]).forEach(function (k) { var o = ziel[k] = {}; Object.keys(roh[z][k]).forEach(function (f) { o[f] = _gsMedian(roh[z][k][f]); }); }); });
   return out;
 }
 // ── Der Zustand der Welt je Tag ──
@@ -75486,12 +75529,12 @@ function _gsWeltRechnen(B, umw, opt) {
   L.forEach(function (l) { if (l.e.dauer || !(l.er > l.von)) return; for (var d = l.von; d < Math.min(l.er, l.von + 420); d++) { var dt = _gsP4Plus(start, d); l.soll += fT(K.t(dt) + umw.glasT, l.T) * fTag(_gsWeltStrahlung(dt, umw.lat).tag); } if (l.soll < 4) l.soll = 0; });
   var ts = K.t(_gsP4Plus(start, -vorlauf)) + 1, kt = 0, th = fk - (umw.feucht === 'dry' ? 0.6 : umw.feucht === 'wet' || umw.feucht === 'moist' ? 0.05 : 0.2) * (fk - wp), pz = 0, Kc = 0.35, unten = _gsNachschlag({ moist: 0.8, wet: 2 }, umw.feucht, 0), fang = umw.feucht === 'dry' ? 0.7 : 0.85, nassL = 0, S = umw.sensor || { alle: {}, pflanze: {} };
   for (i = -vorlauf; i < n; i++) {
-    var d = _gsP4Plus(start, i), key = _gsWeltKey(d), mo = d.getMonth(), di = umw.dienst && umw.dienst.tage[key] || null, se = S.alle[key] || {}, st = _gsWeltStrahlung(d, umw.lat), kunft = d >= heute, q = 3, t, sp = 5.5 + 4.5 * Math.max(0, Math.sin((_gsWeltTagNr(d) - 60) / 365 * Math.PI * 1.45)), so = K.s(d), re = (opt.saat ? _gsWeltRegen(mo, K.regen[mo], opt.saat) : _gsWeltRegen(mo, K.regen[mo], 0))[Math.min(31, d.getDate())] || 0;
+    var d = _gsP4Plus(start, i), key = _gsWeltKey(d), mo = d.getMonth(), di = umw.dienst && umw.dienst.tage[key] || null, se = S.alle[key] || {}, st = _gsWeltStrahlung(d, umw.lat), kunft = d >= heute, q = 3, t, sp = K.sp(d), so = K.s(d), re = (opt.saat ? _gsWeltRegen(mo, K.regen[mo], opt.saat) : _gsWeltRegen(mo, K.regen[mo], 0))[Math.min(31, d.getDate())] || 0;
     if (R) { ar = ar * 0.82 + gauss() * 1.75; if (rf[mo] == null) rf[mo] = Math.exp(gauss() * 0.38 - 0.07); }
     t = K.t(d) + (R ? ar + jahrDT : 0) + rest; if (R) re *= rf[mo]; rest *= 0.86;
     var tn = t - sp / 2, tx = t + sp / 2;
     if (di) { tn = di.tn; tx = di.tx; t = (tn + tx) / 2; if (di.r != null) re = di.r; if (di.so != null) so = di.so; q = di.q === 'vor' ? 2 : 1; rest = (t - K.t(d)) * 0.86; } else if (re > 1) so *= 0.45; else so = Math.min(st.tag * 0.9, so * 1.35);
-    if (se.tx != null) { tx = se.tx; tn = se.tn; t = (tn + tx) / 2; q = 0; if (umw.glasT) { tx -= umw.glasT; tn -= umw.glasT; t -= umw.glasT; } } if (se.r != null) { re = se.r; q = 0; }
+    if (se.tx != null) { tx = se.tx; tn = se.tn; t = (tn + tx) / 2; q = 0; if (umw.glasT) { tx -= umw.glasT; tn -= umw.glasT; t -= umw.glasT; } } if (se.r != null) { re = se.r; q = 0; } else if (se.rMin != null) re = Math.max(re, se.rMin);
     if (sz && kunft) {
       if (sz === 'warm') { t += 2; tn += 2; tx += 2; re *= 0.8; } if (sz === 'kalt') { t -= 2; tn -= 2; tx -= 2; }
       if (sz === 'trocken' && mo > 4 && mo < 8) { re *= 0.25; so = Math.min(st.tag * 0.9, so * 1.2); } if (sz === 'nass' && mo > 3 && mo < 8) { re *= 1.9; so *= 0.75; }
@@ -75502,7 +75545,7 @@ function _gsWeltRechnen(B, umw, opt) {
     // Boden folgt der Luft mit Verzoegerung; Sonne waermt offenen Boden, Laub und Mulch daempfen, Schnee und Naesse halten ihn ueber null
     var lai = 0; if (i >= 0) L.forEach(function (l) { if (i >= l.von && i <= l.bis) lai += Math.min(1, l.p * 1.4) * l.bedeckt * l.fl; }); lai = Math.min(1, lai / umw.flaeche); Kc = 0.3 + 0.75 * lai; if (opt.mulch) Kc *= 0.88;
     var ziel = t + (0.25 * so * (1 - 0.65 * lai) * (opt.mulch ? 0.5 : 1)) + (umw.hoch && mo < 6 ? 1.2 : 0); ts += (ziel - ts) / bo[2]; ts = Math.max(ts, -0.8);
-    var mbt = se.bt != null ? se.bt : null, wbt = mbt == null && di && di.bt != null && !umw.glasT ? di.bt : null; if (mbt != null) { kt = mbt - ts; if (i >= 0) W.q[i] |= 4; } else if (wbt != null) kt = kt * 0.5 + (wbt - ts) * 0.5; else kt *= 0.94; var bt = ts + kt;
+    var mbt = se.bt != null ? se.bt : null, wbt = mbt == null && di && di.bt != null && !umw.glasT ? di.bt : null; if (mbt != null) { kt = mbt - ts; if (i >= 0) W.q[i] |= 4; } else if (wbt != null) kt = kt * 0.5 + (wbt - ts) * 0.5; else { var vz = umw.gelernt ? umw.gelernt.monat[mo] || 0 : 0; kt = vz + (kt - vz) * 0.94; } var bt = ts + kt;
     // Wasser im offenen Boden (30 cm); jede Kultur hat dazu ihren eigenen Wurzelraum
     var we = function (theta, tief, etc, regen, giess) { var mm = (theta - wp) / 100 * tief * 1000, voll = (fk - wp) / 100 * tief * 1000, ks = Math.min(1, Math.max(0, mm / (voll * 0.55))), g = 0; mm = Math.min(voll * 1.08, mm + regen * fang + (mm < voll ? unten : 0) - etc * ks); if (giess && mm < voll * 0.45) { g = voll * 0.95 - mm; mm += g; } mm = Math.max(0, mm); return { th: wp + mm / (tief * 10), ks: ks, g: g }; };
     var b = we(th, 0.3, et * 0.45 * (opt.mulch ? 0.6 : 1), re, false); th = b.th; if (se.bf != null) { th = Math.max(wp * 0.6, Math.min(fk * 1.15, se.bf)); if (i >= 0) W.q[i] |= 8; }
@@ -75525,10 +75568,19 @@ function _gsWeltRechnen(B, umw, opt) {
   }
   W.kul = L; W.boden = bo; return W;
 }
+// Die Rechnung lernt aus dem eigenen Boden: um wie viel er je Monat waermer oder kaelter war als gerechnet. Nur Tage mit gemessener Luft (Sensor oder Wetterdienst), erst ab zehn Tagen im Monat,
+// und vorsichtig: Summe / (Tage + 10)
+function _gsWeltLernen(umw) {
+  if (!umw.sensor) return null; var al = umw.sensor.alle, T = Object.keys(al).filter(function (k) { return al[k].bt != null; }).map(Number).sort(function (a, b) { return a - b; }).slice(-1100); if (T.length < 10) return null;
+  var ohne = {}; Object.keys(al).forEach(function (k) { ohne[k] = Object.assign({}, al[k]); delete ohne[k].bt; }); var ab = _gsStTag(T[0]), di = umw.dienst && { tage: {}, stand: umw.dienst.stand, hoehe: umw.dienst.hoehe }; if (di) Object.keys(umw.dienst.tage).forEach(function (k) { di.tage[k] = Object.assign({}, umw.dienst.tage[k], { bt: null }); });
+  var W = _gsWeltRechnen({ liste: [] }, Object.assign({}, umw, { sensor: { alle: ohne, pflanze: {} }, dienst: di, gelernt: null }), { start: ab, tage: _gsTage(ab, _gsStTag(T[T.length - 1])) + 1, kurz: true }), s = {}, n = {}, aus = { monat: {}, tage: 0 };
+  T.forEach(function (k) { var i = _gsTage(ab, _gsStTag(k)), mo = Math.floor(k / 100) % 100 - 1; if ((W.q[i] & 3) > 1) return; s[mo] = (s[mo] || 0) + al[k].bt - W.bt[i]; n[mo] = (n[mo] || 0) + 1; }); Object.keys(n).forEach(function (m) { if (n[m] >= 10) { aus.monat[m] = s[m] / (n[m] + 10); aus.tage += n[m]; } }); return aus.tage ? aus : null;
+}
 function _gsWeltUmwelt(plan) {
   var G = plan.garten || null, kl = plan.klima || {}, dat = plan.boden || (!G && window._gsPP && _gsPP.plan === plan && _gsPP.data && _gsPP.data.soil) || {}, lat = parseFloat(kl.lat), lon = kl.lon == null ? null : parseFloat(kl.lon), art = plan.art || '', g = G || (plan.gartenId && typeof gardens !== 'undefined' && Array.isArray(gardens) ? gardens.find(function (x) { return x && x.id === plan.gartenId; }) : null) || (!plan.garten && window._gsPP && _gsPP.plan === plan ? _gsPPgarten() : null), glas = !!kl.glas || /gewaechshaus|treibhaus|wintergarten/.test(art) || art === 'indoor';
   var di = lon != null ? _gsWeltDienst(lat, lon) : null, hoehe = kl.hoehe_m != null && isFinite(+kl.hoehe_m) ? +kl.hoehe_m : di ? di.hoehe : null, se = g ? gsWeltSensorTage(g) : null, A = (plan.beds || []).reduce(function (s, b) { return s + (+b.w || 0) * (+b.h || 0); }, 0) || (+plan.bed.width_m || 3) * (+plan.bed.length_m || 3);
-  return { klima: _gsWeltKlima(lat, lon, hoehe), lat: isFinite(lat) ? lat : 47, lon: lon, hoehe: hoehe, dienst: di, sensor: se && se.n ? se : null, boden: _gsNachschlag(GS_WELT_BODEN, G ? G.soil : dat.type, null) ? (G ? G.soil : dat.type) : 'loam', bodenBekannt: !!_gsNachschlag(GS_WELT_BODEN, G ? G.soil : dat.type, null), feucht: G ? G.feucht : dat.moisture, glasT: glas ? 4 : 0, dach: art === 'balkon' ? 0.5 : 0, hoch: art === 'hochbeet', flaeche: Math.max(0.05, A), heute: _gsPD(_gsDayKey()) };
+  var U = { klima: _gsWeltKlima(lat, lon, hoehe), lat: isFinite(lat) ? lat : 47, lon: lon, hoehe: hoehe, dienst: di, sensor: se && se.n ? se : null, boden: _gsNachschlag(GS_WELT_BODEN, G ? G.soil : dat.type, null) ? (G ? G.soil : dat.type) : 'loam', bodenBekannt: !!_gsNachschlag(GS_WELT_BODEN, G ? G.soil : dat.type, null), feucht: G ? G.feucht : dat.moisture, glasT: glas ? 4 : 0, dach: art === 'balkon' ? 0.5 : 0, hoch: art === 'hochbeet', flaeche: Math.max(0.05, A), heute: _gsPD(_gsDayKey()) };
+  U.gelernt = _gsWeltLernen(U); return U;
 }
 function _gsWeltSzenario(plan) { return _gsNachschlag({ warm: 'warm', wet: 'nass', cold: 'kalt' }, plan.klima && plan.klima.szenario, ''); }
 // DIE Rechnung: Tagesverlauf, dazu die Bandbreite aus vierzig Zufallsjahren desselben Klimas
@@ -75567,7 +75619,7 @@ function gsNachbarGrund(a, b) {
     if ((x = ist(/^Mais$/)) && /Stangenbohne|Feuerbohne/.test(x[1].name)) zu(x[0], x[1], 'gibt der Bohne eine Stütze zum Klettern', 'b', '🪜');
     if (/Karotte|Pastinake/.test(a.name + b.name) && /Zwiebel|Lauch|Schalotte|Knoblauch/.test(a.name + b.name)) { zu(a, b, 'Gerüche verwirren Möhren- und Zwiebelfliege; Versuche fanden mal Wirkung, mal keine', 'u', '👃'); zu(b, a, 'Gerüche verwirren Möhren- und Zwiebelfliege; Versuche fanden mal Wirkung, mal keine', 'u', '👃'); }
     if ((x = ist(/^Tagetes$/))) zu(x[0], x[1], 'hält Wurzelälchen (Nematoden) im Boden klein, am besten dicht gesät', 'b', '🪱'); if ((x = ist(/^Kapuzinerkresse$/))) zu(x[0], x[1], 'zieht Blattläuse auf sich', 'u', '🐜');
-    [[a, b], [b, a]].forEach(function (p) { if (p[0].h >= 1 && p[1].h < 0.6 && /[hc]/.test(p[1].licht)) zu(p[0], p[1], 'wirft im Hochsommer Halbschatten: der Boden bleibt kühler und feuchter', 'b', '⛱️'); if (_gsP4Hat(p[0], 'b') && /tomate|gurke|zucchini|kuerbis|kletter|erdbeere|strauch|baum/.test(p[1].form) && !/^(erdbeere|strauch|baum)$/.test(p[0].form)) zu(p[0], p[1], 'lockt mit Blüten Bestäuber an', 'b', '🐝'); if (/kuerbis|kapu/.test(p[0].form) && p[1].h > 0.8) zu(p[0], p[1], 'deckt den Boden: weniger Unkraut, weniger Verdunstung', 'b', '🍃'); });
+    [[a, b], [b, a]].forEach(function (p) { if (p[0].h >= 1 && p[1].h < 0.6 && /[hc]/.test(p[1].licht)) zu(p[0], p[1], 'wirft im Hochsommer Halbschatten: der Boden bleibt kühler und feuchter', 'b', '⛱️'); if (_gsP4Hat(p[0], 'b') && !/^(erdbeere|strauch|baum)$/.test(p[0].form)) { if (p[1].form === 'tomate') zu(p[0], p[1], 'lockt Hummeln an. Die Tomate bestäubt sich selbst, Hummeln können den Ansatz verbessern', 'u', '🐝'); else if (/gurke|zucchini|kuerbis|erdbeere|strauch|baum/.test(p[1].form) || p[1].name === 'Feuerbohne') zu(p[0], p[1], 'lockt mit Blüten Bestäuber an', 'b', '🐝'); } if (/kuerbis|kapu/.test(p[0].form) && p[1].h > 0.8) zu(p[0], p[1], 'deckt den Boden: weniger Unkraut, weniger Verdunstung', 'b', '🍃'); });
     if ((x = ist(/^Radieschen$/)) && x[1].tage > 70) zu(x[0], x[1], 'ist geerntet, bevor der Nachbar den Platz braucht', 'b', '⏱️');
     if (!out.length) zu(a, b, 'gutes Paar laut Mischkultur-Tabelle, der Grund ist nicht belegt', 'u', '🤝');
   }
@@ -75592,7 +75644,8 @@ var GS_SIM_WERK = {
   pilz:   { icon: '🍄', name: 'Pilzdruck', titel: 'Wetter für Pilzkrankheiten', ein: '%', min: 0, max: 100, skala: [[0, [60, 140, 80]], [35, [225, 215, 100]], [65, [235, 140, 50]], [100, [170, 40, 90]]], marken: [60], kurve: function (W, i) { return W.pilz[i]; } }
 };
 var GS_WELT_BREMSE = ['Wärme', 'Tageslicht', 'Wasser', 'Nährstoffe', 'Sonne am Platz'];
-var GS_PILZ_ART = { Tomate: 'Krautfäule', Kartoffel: 'Krautfäule', Gurke: 'Falscher Mehltau', Zucchini: 'Mehltau', 'Kürbis': 'Mehltau', Salat: 'Falscher Mehltau und Fäulnis', Zwiebel: 'Falscher Mehltau', Erdbeere: 'Grauschimmel', Basilikum: 'Falscher Mehltau', Randen: 'Blattflecken', Mangold: 'Blattflecken', Tafeltraube: 'Falscher Mehltau', Sellerie: 'Blattflecken', Spinat: 'Falscher Mehltau' };
+// Echter Mehltau (Zucchini, Kuerbis) steht nicht hier: er mag es warm und trocken, dieser Druck rechnet Naesse
+var GS_PILZ_ART = { Tomate: 'Krautfäule', Kartoffel: 'Krautfäule', Gurke: 'Falscher Mehltau', Salat: 'Falscher Mehltau und Fäulnis', Zwiebel: 'Falscher Mehltau', Erdbeere: 'Grauschimmel', Basilikum: 'Falscher Mehltau', Randen: 'Blattflecken', Mangold: 'Blattflecken', Tafeltraube: 'Falscher Mehltau', Sellerie: 'Blattflecken', Spinat: 'Falscher Mehltau' };
 function _gsWeltDa(W, i) { return W.kul.filter(function (k) { return i >= k.von && i <= (k.e.dauer ? 1e9 : k.ernteM != null ? k.ernteM + (k.bis - k.er) : k.bis + 60); }); }
 function _gsWeltMittel(W, i, f) { var s = 0, g = 0; _gsWeltDa(W, i).forEach(function (k) { s += k[f][i] * k.fl; g += k.fl; }); return g ? s / g : 0; }
 function _gsWeltFeuchte(W, i) { var s = 0, g = 0; _gsWeltDa(W, i).forEach(function (k) { s += k.F[i] * k.fl; g += k.fl; }); var frei = Math.max(0, W.umwelt.flaeche - g); return Math.max(0, Math.min(1.1, (s + W.bw[i] * frei) / Math.max(0.01, g + frei))); }
@@ -76109,7 +76162,7 @@ function _gsSimBauen(el, plan, B, nr, opt) {
       var i = wix(), q = _gsWeltQuelle(WE, i, w === 'boden' ? 'bt' : w === 'wasser' ? 'bf' : ''), h = '<b>' + escHtml(K.titel) + '</b>'; if (K.skala) h += '<div class="gs-sim-skala" style="background:linear-gradient(90deg,' + K.skala.map(function (s) { return 'rgb(' + s[1].join(',') + ') ' + Math.round((s[0] - K.min) / (K.max - K.min) * 100) + '%'; }).join(',') + ')"></div><div class="gs-sim-skt"><span>' + K.min + ' ' + K.ein + '</span><span>' + K.max + ' ' + K.ein + '</span></div>';
       if (w === 'nachbarn') { var p = (paare || []).filter(function (x) { return x.an; }), g = p.filter(function (x) { return x.q > 0; }), s2 = p.length - g.length, sag = function (x) { return x.l.map(function (y) { return '<div class="gs-sim-st">' + escHtml(y.icon + ' ' + (y.von === x.a.k ? x.a.name + ' → ' + x.b.name : x.b.name + ' → ' + x.a.name) + ': ' + y.t) + ' <i>(' + _gsNachschlag(GS_NACHBAR_SICHER, y.s, '') + ')</i></div>'; }).join(''); }, se = {}, li = p.slice().sort(function (x, y) { return x.q - y.q || (x.l[0].s === 'b' ? 0 : 1) - (y.l[0].s === 'b' ? 0 : 1); }).filter(function (x) { var n = [x.a.name, x.b.name].sort().join('|'); if (se[n]) return false; return se[n] = 1; }).slice(0, Z.gewaehlt >= 0 ? 4 : 2);
         h += '<div class="gs-sim-st"><span style="color:#8cf09c">━</span> hilft (' + g.length + ') · <span style="color:#ff9a8d">━</span> stört (' + s2 + '). Tippe eine Pflanze an, um nur ihre Nachbarn zu sehen.</div>' + (li.length ? li.map(sag).join('') : '<div class="gs-sim-st">An diesem Tag steht nichts nah genug beieinander.</div>'); }
-      else h += '<div class="gs-sim-st">' + escHtml(gsWeltSatz(WE, w, i)) + '</div>'; if (w !== 'nachbarn') h += '<div class="gs-sim-qu">' + q.icon + ' ' + escHtml(q.t + (q.t === 'Klimamittel' ? ' · ' + WE.umwelt.klima.ort + (WE.umwelt.klima.bekannt ? '' : ' (Ort nicht bekannt)') : '') + (w === 'wasser' || w === 'naehr' || w === 'boden' ? ' · Boden ' + _gsNachschlag({ sand: 'sandig', loam: 'lehmig', clay: 'tonig', humus: 'humusreich', stony: 'steinig', peat: 'torfig' }, WE.umwelt.boden, 'lehmig') + (WE.umwelt.bodenBekannt ? '' : ' angenommen') : '')) + '</div>'; t.push(h);
+      else h += '<div class="gs-sim-st">' + escHtml(gsWeltSatz(WE, w, i)) + '</div>'; if (w !== 'nachbarn') h += '<div class="gs-sim-qu">' + q.icon + ' ' + escHtml(q.t + (q.t === 'Klimamittel' ? ' · ' + WE.umwelt.klima.ort + (WE.umwelt.klima.bekannt ? '' : ' (Ort nicht bekannt)') : '') + (w === 'boden' && q.t !== 'Sensor' && WE.umwelt.gelernt ? ' · angepasst nach ' + WE.umwelt.gelernt.tage + ' eigenen Messtagen' : '') + (w === 'wasser' || w === 'naehr' || w === 'boden' ? ' · Boden ' + _gsNachschlag({ sand: 'sandig', loam: 'lehmig', clay: 'tonig', humus: 'humusreich', stony: 'steinig', peat: 'torfig' }, WE.umwelt.boden, 'lehmig') + (WE.umwelt.bodenBekannt ? '' : ' angenommen') : '')) + '</div>'; t.push(h);
     }
     l.hidden = !t.length || !!Z.film || !!tafel; l.innerHTML = t.join('<br>');
   };
@@ -76442,7 +76495,7 @@ var GS_PLAN_WERTE = {
 };
 // Welche Messgroesse welches Feld beantwortet. tage = so weit zurueck, min = so viele Werte an so vielen Tagen (mintage) braucht es.
 var GS_PLAN_SENSOR = {
-  soil_moisture: { feld: 'pp-soil-moisture', tage: 14, min: 12, mintage: 3, stufe: function (v) { return v < 20 ? 'dry' : v < 40 ? 'normal' : v < 60 ? 'moist' : 'wet'; } },
+  soil_moisture: { feld: 'pp-soil-moisture', tage: 14, min: 12, mintage: 3, stufe: function (v, g) { var b = _gsNachschlag(GS_WELT_BODEN, g && g.soil, GS_WELT_BODEN.loam), q = (v - b[1]) / (b[0] - b[1]); return q < 0.3 ? 'dry' : q < 0.75 ? 'normal' : q < 1 ? 'moist' : 'wet'; } },   // dieselben Grenzen wie die Voraussicht: 25 Vol.-% sind in Sand nass und in Ton trocken
   ph:            { feld: 'pp-soil-ph', tage: 400, min: 1, mintage: 1, stufe: function (v) { return v < 6 ? 'acid' : v <= 7.5 ? 'neutral' : 'alk'; } },
   light:         { feld: 'pp-light', tage: 21, min: 24, mintage: 3, stunden: true, stufe: function (v) { return v >= 6 ? 'full_sun' : v >= 3 ? 'part_sun' : 'shade'; } }
 };
@@ -76451,15 +76504,13 @@ var GS_SONNE_LUX = 25000;   // ab hier scheint die Sonne direkt auf den Sensor (
 function _gsLuxLicht(lux) { return lux >= GS_SONNE_LUX ? 'full_sun' : lux >= 5000 ? 'part_sun' : 'shade'; }
 function _gsMedian(l) { var s = l.slice().sort(function (a, b) { return a - b; }), n = s.length; return !n ? null : n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
 function gsGartenSensorAngaben(g) {
-  var ids = {}, out = {}, alle; gsGartenGeraete(g).forEach(function (d) { ids[d.id] = d; }); if (!Object.keys(ids).length) return out; alle = _gsMesswerteAlle();
+  var ids = {}, out = {}; gsGartenGeraete(g).forEach(function (d) { ids[d.id] = d; }); if (!Object.keys(ids).length) return out; var roh = _gsMesswerteAlle();
   Object.keys(GS_PLAN_SENSOR).forEach(function (m) {
-    var r = GS_PLAN_SENSOR[m], ab = Date.now() - r.tage * 864e5, l = alle.filter(function (w) { return w && w.metric === m && ids[w.geraet_id] && w.quality !== 1 && isFinite(+w.wert) && Date.parse(w.ts) >= ab && Date.parse(w.ts) <= Date.now() + 6e5; }); if (l.length < r.min) return;
-    var tage = {}; l.forEach(function (w) { var d = new Date(w.ts), t = _gsDayKey(d); (tage[t] = tage[t] || {}); (tage[t][d.getHours()] = tage[t][d.getHours()] || []).push(+w.wert); });
-    var ts = Object.keys(tage), wert;
-    if (r.stunden) { ts = ts.filter(function (t) { return Object.keys(tage[t]).length >= 10; }); wert = _gsMedian(ts.map(function (t) { return Object.keys(tage[t]).filter(function (h) { return _gsMedian(tage[t][h]) >= GS_SONNE_LUX; }).length; })); } else wert = _gsMedian(l.map(function (w) { return +w.wert; }));
-    if (ts.length < r.mintage || wert == null) return;
-    var neu = l.reduce(function (a, w) { return String(w.ts) > String(a.ts) ? w : a; }), d = ids[neu.geraet_id], c = _gsMetric(m), hand = d.kind === 'manual';
-    out[r.feld] = { wert: r.stufe(wert), roh: wert, text: r.stunden ? _gsP4Zahl(wert) + ' h Sonne' : _gsP4Zahl(wert) + (c && c.unit ? ' ' + c.unit : ''), quelle: (hand ? 'Messung' : 'Sensor') + ' · ' + String(d.name || '').slice(0, 24) + ' · ' + _gsVorWann(neu.ts), n: l.length, tage: ts.length };
+    var r = GS_PLAN_SENSOR[m], ab = _gsWeltKey(new Date(Date.now() - r.tage * 864e5)), tage = {}, n = 0, je = [], neu = null;
+    Object.keys(ids).forEach(function (id) { var T = gsSensorTage(id, m), l = []; Object.keys(T).forEach(function (k) { if (+k < ab || (r.stunden && !(T[k][3] >= 10))) return; l.push(r.stunden ? T[k][5] || 0 : T[k][0]); tage[k] = 1; n += +T[k][4] || 1; if (!neu || +k > neu.k) neu = { k: +k, id: id }; }); if (l.length) je.push(_gsMedian(l)); });
+    var wert = _gsMedian(je); if (n < r.min || Object.keys(tage).length < r.mintage || wert == null) return;
+    var ts = roh.reduce(function (a, w) { return _gsMwGut(w) && w.geraet_id === neu.id && w.metric === m && String(w.ts) > a ? String(w.ts) : a; }, '') || _gsP4Plus(_gsStTag(neu.k), 0).toISOString(), d = ids[neu.id], c = _gsMetric(m);
+    out[r.feld] = { wert: r.stufe(wert, g), roh: wert, text: r.stunden ? _gsP4Zahl(wert) + ' h Sonne' : _gsP4Zahl(wert) + (c && c.unit ? ' ' + c.unit : ''), quelle: (d.kind === 'manual' ? 'Messung' : 'Sensor') + ' · ' + String(d.name || '').slice(0, 24) + ' · ' + _gsVorWann(ts), n: n, tage: Object.keys(tage).length };
   });
   return out;
 }
@@ -97910,6 +97961,7 @@ var GS_USER_KEYS = [
   'gs_plans_v2',        // v33.59: gespeicherte Plaene (gsPlans) — Standort und Wuensche der Person
   'gs_sb_url','gs_sb_key', // v33.59: Altbestand — nie mehr gelesen; ein untergeschobenes Ziel geht spaetestens hier
   'ps_myplants','gs_gartentagebuch','gs_ernte_log','gs_harvest_log',
+  'gs_sensor_tage',   // Tageswerte der Sensoren (dauerhaft)
   'gs_geraete','gs_geraete_regeln','gs_messwerte',   // v32.48: Geraete, Regeln, Messwerte — Personendaten
   'gs_wetter_geraet_aus',   // v32.52: „Wetterdienst nicht als Geraet fuehren" — eine Wahl der Person
   'gs_notif_log','gs_notif_kat',   // v32.54: lokale Meldungen — Wochenzaehler und „eine je Kategorie und Tag"

@@ -34,6 +34,21 @@ export const BEFEHL_VERSUCHE_MAX = 3;               // §3.3: nach 3 Kontakten o
 
 function zahl(x) { const n = typeof x === 'number' ? x : parseFloat(x); return Number.isFinite(n) ? n : null; }
 function iso(ms) { return new Date(ms).toISOString(); }
+function einheit(u) { return String(u).trim().toLowerCase().replace(/\s+/g, '').replace(/³/g, '3').replace(/^vol\.?-?%$/, '%').replace(/^(degc|c|celsius)$/, '°c').replace(/^(degf|f|fahrenheit)$/, '°f'); }
+const UMRECHNEN = { '°f>°c': (x) => (x - 32) / 1.8, 'k>°c': (x) => x - 273.15, 'm3/m3>%': (x) => x * 100, 'klx>lx': (x) => x * 1000, 'klx>lux': (x) => x * 1000 };
+export const WIEDERHOLUNG_MS = 10 * 60 * 1000;
+
+/**
+ * Ein Geraet ohne Uhr rechnet mit `age_s`. Ging die ANTWORT verloren, schickt es denselben Wert noch einmal, und `ts` faellt ein paar
+ * Sekunden anders aus: der Primaerschluessel merkt nichts, der Regen zaehlt doppelt. Mit `seq` ist es erkennbar: dieselbe Groesse, dieselbe
+ * Laufnummer, derselbe Wert, hoechstens zehn Minuten auseinander. (Nur so eng, weil `seq` nach einem Neustart von vorn beginnt.)
+ */
+export function ohneWiederholung(rows, vorhandene) {
+  const da = new Map();
+  (vorhandene || []).forEach((v) => { const s = v && v.raw && v.raw.seq; if (s == null) return; const k = v.metric + '|' + s; if (!da.has(k)) da.set(k, []); da.get(k).push([Date.parse(v.ts), Number(v.value)]); });
+  const neu = rows.filter((r) => { const s = r.raw && r.raw.seq; if (s == null) return true; return !(da.get(r.metric + '|' + s) || []).some((x) => Math.abs(x[0] - Date.parse(r.ts)) <= WIEDERHOLUNG_MS && x[1] === Number(r.value)); });
+  return { rows: neu, wiederholt: rows.length - neu.length };
+}
 
 /**
  * Prueft einen Batch. Kein Datenbankzugriff — Geraet und Katalog kommen als
@@ -66,7 +81,7 @@ export function pruefeBatch(body, ctx) {
     if (!r || typeof r !== 'object') { rejected.push({ index: i, grund: 'kein Objekt' }); return; }
     const k = ctx.katalog.get(String(r.metric || ''));
     if (!k) { rejected.push({ index: i, metric: r.metric ?? null, grund: 'unbekannte Messgroesse — eine neue Sensorart ist eine Zeile in metric_catalog' }); return; }
-    const v = zahl(r.value);
+    let v = zahl(r.value);
     if (v === null) { rejected.push({ index: i, metric: r.metric, grund: 'kein Zahlenwert' }); return; }
 
     // ── Die Uhr des Geraets ──────────────────────────────────────────────
@@ -82,9 +97,21 @@ export function pruefeBatch(body, ctx) {
     if (r.seq != null) raw.seq = r.seq;
     if (raw.clock === 'untrusted' && age === null) raw.ts_aus = 'received_at';
 
+    // Zwei Werte ohne brauchbare Uhr im selben Batch bekaemen dieselbe Zeit und nur einer ueberlebte: je eine Millisekunde auseinander, raw.ts_aus sagt es
+    if (raw.ts_aus === 'received_at') while (gesehen.has(r.metric + '|' + iso(ts))) ts -= 1;
+
+    // ── Einheit: nennt das Geraet eine andere als der Katalog, wird umgerechnet, was sich umrechnen laesst; sonst ist der Wert markiert ──
+    let fremd = false;
+    if (r.unit != null && k.unit && einheit(r.unit) !== einheit(k.unit)) {
+      const u = UMRECHNEN[einheit(r.unit) + '>' + einheit(k.unit)];
+      raw.unit = String(r.unit).slice(0, 20); raw.value = v;
+      if (u) v = Math.round(u(v) * 1000) / 1000; else fremd = true;
+    }
+
     // ── Qualitaet: ausserhalb des Bereichs ist eine Information, kein Loeschgrund ──
     let quality = 2;
     if ((typeof k.min_valid === 'number' && v < k.min_valid) || (typeof k.max_valid === 'number' && v > k.max_valid)) quality = 1;
+    if (fremd) quality = 1;
     if (r.error === true) quality = 0;
 
     // ── Dubletten im selben Batch (der Primaerschluessel faengt die zwischen Batches) ──

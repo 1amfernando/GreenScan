@@ -17,11 +17,35 @@ Spanne zeigt, liest sie von dort und rechnet nicht daneben.** Ein Lauf kostet ru
 
 Jede Anzeige nennt die Herkunft (`_gsWeltQuelle`). Nach dem letzten Messwert läuft die Rechnung weiter und nähert sich dem Klima.
 
-`opts.szenario` (`GS_WELT_SZENARIEN`), `opts.giessen` (`bedarf` oder `regen`) und `opts.mulch` sind „Was wäre wenn“.
+`opts.szenario` (`GS_WELT_SZENARIEN`), `opts.giessen` (`bedarf` oder `regen`) und `opts.mulch` sind „Was wäre wenn“. Ohne sie gilt, was im
+Plan steht (`plan.klima.szenario`, `plan.giessart`, `plan.mulch`). Annahmen: von oben giessen braucht ein Drittel mehr Wasser und macht die
+Blätter nass; feuchter Boden bekommt 0,8 und nasser 2 mm je Tag von unten nach. Das Wasser pro Woche im Plan kommt von hier (`_gsP4Wasser`).
 `W.band()` würfelt 24 Jahre mit festem Startwert: Erntespanne (15 bis 85 von 100 Jahren), Frosttermine, Wasser, Anteil reifer Jahre.
 
-**Was die Zahlen sind:** `GS_WELT_KLIMA` sind gerundete Richtwerte für zwölf Orte, **keine belegte Messreihe** — die Quellen waren von
-hier nicht erreichbar. Verdunstung nach FAO-56 (vereinfacht), Boden als gedämpfte, verzögerte Luft. Die Anzeige sagt „voraussichtlich“.
+**Was die Zahlen sind:** `GS_WELT_KLIMA` trägt für zwölf Stationen die Normwerte 1991–2020 (Temperatur, Regen, Tag-Nacht-Spanne) aus
+WetterKontor und Wikipedia, gelesen am 23.12.2026 als Suchauszug, die Jahressummen gegengerechnet. Das Normwertblatt von MeteoSchweiz
+war von hier nicht erreichbar; Sonnenstunden sind für sieben Stationen weiter Richtwerte (Kommentar an der Tabelle). Verdunstung nach FAO-56 (vereinfacht), Boden als gedämpfte, verzögerte Luft. Die Anzeige sagt „voraussichtlich“.
+
+### 1.1 · Sensordaten bleiben (`gs_sensor_tage`)
+
+Die Rohwerte (`gs_messwerte`, 2'000) rollen weg. Vorher schreibt `_gsSensorVerdichten` je Gerät, Grösse und Tag eine Zeile: Median (Regen:
+Summe), tiefster und höchster Wert, abgedeckte Stunden, Anzahl, beim Licht die Sonnenstunden. 400 Tage mit drei Grössen sind rund 30 KB,
+der Deckel liegt bei fünf Jahren. **Gelesen wird nur über `gsSensorTage(geraet, groesse)`.** Regeln, alle in `planer_check` T10:
+
+- Nur plausible Werte (`_gsMwGut`: `quality` 2). Ein Gerätefehler (0) oder ein Wert ausserhalb des Bereichs (1) rechnet nie mit.
+- Ein Tag wird nur ersetzt, wenn mindestens so viele Werte dahinterstehen.
+- Luft und Regen gelten erst als ganzer Tag ab 20 abgedeckten Stunden. Ein Teiltag Regen zählt als Mindestmenge.
+- Zwei Geräte: erst je Gerät ein Tageswert, dann der Median. Zwei Regenmesser zählen nie doppelt.
+- Ist der Speicher voll, bleibt der Zeiger stehen, und der nächste Abgleich holt dieselben Werte noch einmal.
+- Bodenfeuchte im Planer hat dieselben Grenzen wie hier: 25 Vol.-% sind in Sand nass, in Ton trocken.
+
+**Lernen** (`_gsWeltLernen`): Je Monat mit mindestens zehn Messtagen merkt sich die Rechnung, um wie viel der eigene Boden wärmer oder
+kälter war als gerechnet (Summe geteilt durch Tage + 10), und startet von dort. Nur Tage mit gemessener Luft zählen, sonst würde ein
+heisser Sommer als Eigenschaft des Bodens gelernt.
+
+**Abgleich** (`gsGeraeteCloudAbgleich`): alle Geräte der Person (auch nach dem Anmelden auf einem neuen Handy), seitenweise bis nichts mehr
+kommt, Zeiger nach Ankunft beim Server (`received_at`), beim ersten Mal zuerst die Tageswerte aus `device_daily`. **Die Tabellen gibt es
+live noch nicht**; die Migrationen wendet Fernando an (`20260903`, `20260905`, `20261223_device_daily_nur_plausibel.sql`).
 
 ## 2 · Wer wem hilft (`gsNachbarGrund(a, b)`)
 
