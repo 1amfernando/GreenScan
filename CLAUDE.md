@@ -55,7 +55,8 @@ einen globalen Key in Supabase (`fn_get_global_api_key` RPC).
 
 Keine Build-Pipeline, kein npm. Reine statische Files. Editieren = direkt
 deployen, sobald der Hoster den Branch zieht. Ausgeliefert wird, was
-`scripts/bau.py` nach `dist/` kopiert (§2.1).
+`scripts/bau.py` nach `dist/` legt: Kopien, nur `index.html` ohne Kommentare
+und Einrueckung (§2.1).
 
 ### 2.1 · Zwei Hoster — was das bedeutet (Stand v31.08)
 
@@ -69,7 +70,9 @@ für jede Änderung an Auslieferungs-Dateien wichtig ist.
   `netlify.toml`, Cloudflare Pages ueber Build command und Ausgabeordner in den
   Projekteinstellungen (**erst nach den Klicks des Betreibers**,
   `docs/status/2026-12-22-schlanke-auslieferung.md`;
-  bis dahin liefert Cloudflare das Repo-Wurzelverzeichnis). Neue Datei, die die
+  bis dahin liefert Cloudflare das Repo-Wurzelverzeichnis). `dist/index.html`
+  ist die schlanke Fassung (`scripts/schlank.py`): gleiches Programm, gleiche
+  Zeilennummern, keine Kommentare; bearbeitet wird nur die Quelle. Neue Datei, die die
   App laedt: in `scripts/bau.py` UND in den Fall „Web-Root“ eintragen.
   Rote Cloudflare-Vorschau mit „can't open file … scripts/bau.py“: der Branch hat
   die Datei noch nicht — `main` hineinholen, kein Befund am Code.
@@ -196,7 +199,7 @@ GreenScan/
 │                        auth_vergleich · ingest_regeln · loeschung_regeln · push_helfer · quiz_gen_regeln ·
 │                        sensor_push_regeln · modelle (v33.58) · ki_tor · zahlung_regeln · markt_regeln ·
 │                        plan_antwort (die vier v33.59) · pilz_wissen (v33.64) — AUSLIEFERUNG.json: was ausgeliefert wird
-├── supabase/migrations/ # SQL-Migrationen (alle idempotent; die 20261110_* sind NICHT angewandt — §3.6, FUER-FERNANDO §30) — Zahlen: STATUS.md §1
+├── supabase/migrations/ # SQL-Migrationen (alle idempotent; von den 20261110_* sind zwei live — §3.6, FUER-FERNANDO §30) — Zahlen: STATUS.md §1
 ├── manifest.json        # PWA-Manifest (share_target fuer FOTOS seit v33.55 — vorher nur Text/Link per GET; kein file_handlers, das stand hier bis v33.54 falsch)
 ├── _headers             # Cloudflare Edge: CSP, HSTS, COOP, Permissions-Policy
 ├── _redirects           # Weiterleitungen (/app, /datenschutz, /teilen). Seit v33.126 KEINE Regel „/x → /x.html" (Cloudflare leitet zurueck: Schleife) und kein SPA-Rueckfall
@@ -206,9 +209,10 @@ GreenScan/
 ├── sitemap.xml, robots.txt
 ├── netlify.toml         # Netlify baut dist/ (python3 scripts/bau.py) und liefert nur das aus
 ├── scripts/bau.py       # Positivliste → dist/ (nicht eingecheckt); Pruefstand: auslieferung_check
+├── scripts/schlank.py   # nimmt dist/index.html Kommentare und Einrueckung, Zeile bleibt Zeile (GS_BAU_ROH=1: ohne)
 ├── icons/               # PWA-Icons (192/512, maskable, svg)
 ├── android/             # Android-Huelle (seit v33.49): nackte WebView, liefert die App AUS DEM PAKET
-│                        unter https://green-scan.ch aus · `bash android/build.sh` → APK · README.md
+│                        unter https://green-scan.ch aus (die Quelle selbst, nicht die schlanke Fassung) · `bash android/build.sh` → APK · README.md
 ├── scripts/             # Prüfstände (§7.1) + pruefstaende.sh (fährt alle, seit v32.94 mit perf; wie viele: STATUS.md §1) + package.json
 │                        UND package-lock.json (Playwright + ESLint, NICHT im Root; das Lockfile ist seit v33.59 eingecheckt — CI fährt `npm ci`)
 │                        scripts/apk/ = drei Java-Fahrer fuer apk_check (ExportFahrer, KanalFahrer — seit v33.53; GeteiltFahrer seit v33.56)
@@ -714,9 +718,9 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
   19.11.2026, nur lesend:* eine der sechs Migrationen ist seit dem 16.11. angewandt
   (`20261110_sicherheit_ki_kontingent.sql`), und am selben Tag sind die 24 Functions
   ausgeliefert, die `AUSLIEFERUNG.json` damals als `ausliefern` bzw. `erst_nach` dieser
-  Migration führte — nach der Migration, wie §30 verlangt. Die fünf anderen
-  Migrationen sind NICHT angewandt (`fn_gs_bild_url_ok`, `fn_push_subs_deckel` gibt es
-  live nicht); was sie schliessen, ist live weiter offen (Brett `2026-11-19-c3f3`). Sechs Migrationen
+  Migration führte — nach der Migration, wie §30 verlangt. Seit dem 23.12.
+  ist auch `…_quiz_punkte` live (samt `20260907_quiz_antwort_formate.sql`). Die vier anderen
+  Migrationen sind NICHT angewandt (`fn_gs_bild_url_ok`, `fn_push_subs_deckel` gibt es live nicht); was sie schliessen, ist live weiter offen (Brett `2026-11-19-c3f3`). Sechs Migrationen
   `supabase/migrations/20261110_*.sql` und die überarbeiteten Edge-Functions
   liegen im Repo; bis Fernando sie anwendet bzw. ausliefert, sind die Lücken,
   die ihre Köpfe beschreiben, live offen — und das Repo ist öffentlich. Was
@@ -904,9 +908,9 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
   | **pdf.js 4.0.379** | `assets/pdfjs/4.0.379/` — 306 KB + Worker 1'029 KB, **nur bei Bedarf** seit v32.79 (`_gsPdfjsLaden`), selbst gehostet seit v33.59 (npm `pdfjs-dist`, Apache-2.0) | Book-Ingest (Admin), PDF einlesen |
   | **Schriften** | `assets/fonts/` — DM Sans und Playfair Display, 16 woff2-Dateien, zusammen 215 KB (`@fontsource` 5.3.0, SIL OFL 1.1), seit v33.59 | ganze App |
 
-  Three.js fehlte hier bis v31.57. Es wird
-  **erst bei Bedarf** geladen (`_gsLoadThree()`), nie beim Start — wer nie ein
-  3D-Modell öffnet, lädt die 603 KB nie.
+  Three.js fehlte hier bis v31.57. Der
+  Browser lädt es nach dem Start vor (Prefetch, Service Worker; 150 KB übertragen),
+  **ausgeführt** wird es erst bei Bedarf (`_gsLoadThree()`).
 
   **Die Version steht im PFAD** (`assets/pdfjs/<version>/`), und `/assets/*`
   wird ein Jahr lang `immutable` ausgeliefert. Eine Datei, die sich unter
@@ -1147,7 +1151,7 @@ Funde der anderen) → gegenprüfen → aufs Brett.
 
 ## 6 · Deployment
 
-- Push auf `main` → Cloudflare Pages baut automatisch (kein Build-Step ausser der Kopie nach `dist/`, §2.1).
+- Push auf `main` → Cloudflare Pages baut automatisch (kein Build-Step ausser `scripts/bau.py` → `dist/`, §2.1).
 - **Cloudflare baut JEDEN Push JEDES Branches, im Gratis-Tarif höchstens 500-mal im Monat.** Gezählt am
   22.12.2026 (GitHubs Aktivitäts-Liste): 341 Pushes seit dem 1.12., 106 davon an diesem einen Tag, 186
   ohne jede Änderung an der App (Stichprobe: 45 von 45 mit einem Bau). Dass der Gratis-Tarif gilt, zeigen die Läufe: nie zwei zugleich. Ist die

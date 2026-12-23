@@ -25,6 +25,7 @@ const LIVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'live_policies.json
 // Schluessel: '<gruppe>:<tabelle>:<policy>' oder '<gruppe>:<tabelle>:*' (die ganze Tabelle).
 // Jeder Eintrag braucht einen Grund, der sagt, warum die Luecke den Fall NICHT entwertet.
 const BEWUSST_NICHT_NACHGESPIELT = {
+  '20:achievement_progress:ap_own_select': 'legt erst 20261110_sicherheit_quiz_punkte.sql an, die der Fall einspielt; der Nachbau ist der Stand davor',
   '10:*': 'Gruppe q1 prueft SECURITY-DEFINER-Funktionen (Rumpf, ACL) — die laufen als Eigentuemer an RLS vorbei; die Tabellen sind Traeger, ihre Policies nicht Gegenstand',
   '20:quests:*': 'Quest-Katalog: gelesen und gezaehlt nur aus SECURITY-DEFINER-Funktionen (fn_quest_track_*); Pflege nur Admin',
   '20:user_scans:*': 'nur Ausloeser fuer den Quest-Trigger; die Live-Policies von user_scans spielt 40_konto im Wortlaut nach',
@@ -37,6 +38,19 @@ const BEWUSST_NICHT_NACHGESPIELT = {
 const NUR_IM_NACHBAU = {
   '00:notiz:notiz_own': 'Probe-Tabelle des Laeufers (gibt es live nicht) — prueft das Grundgeruest, nicht den Live-Stand',
 };
+for (const k of [
+  '20:achievement_progress:ap_own',
+  '20:quiz_battles:qb_challenger_create',
+  '20:quiz_leaderboard:ql_own_del',
+  '20:quiz_leaderboard:ql_own_ins',
+  '20:quiz_leaderboard:ql_own_upd',
+  '20:quiz_ranking:quiz_ranking_update_own',
+  '20:quiz_ranking:quiz_ranking_upsert_own',
+  '20:user_achievements:user_achievements_own_insert',
+  '20:user_quest_progress:quest_progress_insert_own',
+  '20:user_quest_progress:quest_progress_update_own',
+  '30:user_achievements:user_achievements_own_insert',
+]) NUR_IM_NACHBAU[k] = 'Stand VOR 20261110_sicherheit_quiz_punkte.sql (live seit 23.12.2026): genau diese Policy hat die Migration entfernt; Gruppe 20 spielt sie ein';
 
 const benutzt = new Set();
 function bewusst(gruppe, tab, name) {
