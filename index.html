@@ -18510,9 +18510,13 @@ window.gsNotif = (function(){
     // (CLAUDE.md §4f Regel 6): um 00:30 und 08:30 desselben Tages kamen zwei Frost-Meldungen.
     var heute = _gsDayKey(), m = {};
     try { m = JSON.parse(localStorage.getItem('gs_notif_kat') || '{}') || {}; } catch(_){}
+    // Die Sperre bleibt beim Abmelden liegen und gilt nur der Person, die sie gesetzt hat: dieselbe bekommt nach dem
+    // Wieder-Anmelden keine zweite Meldung, die naechste an diesem Geraet ihre erste schon. (datum_check T15)
+    var wer = _gsPersonJetzt();
+    if (m._person !== undefined && m._person !== wer) m = {};
     if (!opts.dringend && m[kat] === heute) { letzterGrund = 'kategorie'; return false; }
     var ok = show(Object.assign({}, opts, { kat: kat }));
-    if (ok) { m[kat] = heute; try { localStorage.setItem('gs_notif_kat', JSON.stringify(m)); } catch(_){} }
+    if (ok) { m[kat] = heute; m._person = wer; try { localStorage.setItem('gs_notif_kat', JSON.stringify(m)); } catch(_){} }
     return ok;
   }
 
@@ -95267,6 +95271,7 @@ var GS_KEEP_ON_LOGOUT = [
   'gs_lang',            // Sprache
   'gs_units',           // kg/lb-Anzeige
   'gs_prefs',           // Settings-Toggles (Re-Login ueberschreibt via gsPrefsPull)
+  'gs_notif_kat',       // „eine Meldung je Kategorie und Tag": nur Kategorie, Tag und Konto-Id — gilt nur demselben Konto (gsNotif.showKategorie)
   'gs_consent',         // revDSG-Consent — Re-Login soll ihn nicht zuruecksetzen
   'gs_auto_collections',// Sammlungen automatisch anlegen (Schalter)
   'gs_lina_einblick',   // Lina: Einblick in Pflanzen/Garten abgeschaltet ('0') — eine Datenschutz-Wahl, die ein Abmelden nicht zuruecksetzt
@@ -95347,7 +95352,7 @@ var GS_USER_KEYS = [
   'ps_myplants','gs_gartentagebuch','gs_ernte_log','gs_harvest_log',
   'gs_geraete','gs_geraete_regeln','gs_messwerte',   // v32.48: Geraete, Regeln, Messwerte — Personendaten
   'gs_wetter_geraet_aus',   // v32.52: „Wetterdienst nicht als Geraet fuehren" — eine Wahl der Person
-  'gs_notif_log','gs_notif_kat',   // v32.54: lokale Meldungen — Wochenzaehler und „eine je Kategorie und Tag"
+  'gs_notif_log',   // v32.54: lokale Meldungen — Wochenzaehler (gs_notif_kat: GS_KEEP_ON_LOGOUT)
   'gs_garden_diary_cache',                           // v32.49: Spiegel des Cloud-Tagebuchs
   'gs_lina_verlauf',                                 // v33.61: Spiegel des laufenden Lina-Gesprächs (offline, „nur lokal")
   'gs_lina_profil',                                  // L1 (v33.116): Linas Vorlieben (Anbau, Zeit, Erfahrung) — gehören der Person

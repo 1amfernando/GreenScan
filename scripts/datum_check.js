@@ -511,6 +511,38 @@ const SEITE = [
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: soll.length + ' Schreibweisen · Saison · Kalender' };
     },
   },
+  {
+    name: 'T15 · Abmelden und Anmelden am selben Tag: dieselbe Person bekommt die Frost-Meldung nicht zweimal — die nächste Person am selben Gerät bekommt ihre',
+    uhren: ['2026-06-10T10:00:00Z'],
+    lauf: async () => {
+      const alt = { sb: window.sbFetch, f: window.fetch, no: window.Notification }, r = {};
+      let n = 0;
+      const an = (z) => sbSaveSession({ access_token: 'a.b.c', refresh_token: 'r', expires_in: 3600, user: { id: '00000000-0000-0000-0000-00000000000' + z, email: z + '@example.ch' } });
+      const melde = () => {
+        const tage = [0, 1, 2].map(i => _gsKalTagPlus(gsHeuteTag(), i));
+        localStorage.setItem('gs_weather_cache', JSON.stringify({ ts: Date.now(), lat: 47, lon: 8, data: { daily: { time: tage, temperature_2m_min: [9, -2, 5], temperature_2m_max: [20, 12, 15] }, hourly: { time: [], temperature_2m: [] } } }));
+        myPlants = [{ id: 't15', name: 'Tomate', location: 'Balkon', tasks: {}, diary: [] }]; plantings = [];
+        const v = n, e = gsFrostMelden(); return (n - v) + ' ' + (e.grund || 'gemeldet');
+      };
+      try {
+        window.sbFetch = async () => ({ data: [], error: null });
+        window.fetch = async () => ({ ok: true, status: 200, json: async () => ({}), text: async () => '' });
+        window.Notification = function () { n++; }; window.Notification.permission = 'granted';
+        localStorage.removeItem('gs_notif_kat'); localStorage.setItem('gs_notif_enabled', '1');
+        an('a'); r.a1 = melde(); r.a2 = melde();
+        await sbLogout(); r.abgemeldet = !sbIsLoggedIn();
+        an('a'); r.a3 = melde();
+        await sbLogout(); an('b'); r.b1 = melde(); r.b2 = melde();
+        await sbLogout();
+      } finally { window.sbFetch = alt.sb; window.fetch = alt.f; window.Notification = alt.no; }
+      return r;
+    },
+    urteil: ([r]) => {
+      const ist = [r.a1, r.a2, r.a3, r.b1, r.b2].join(' · '), soll = '1 gemeldet · 0 kategorie · 0 kategorie · 1 gemeldet · 0 kategorie';
+      if (!r.abgemeldet) return { ok: false, warum: 'sbLogout hat nicht abgemeldet — der Fall misst nichts' };
+      return ist === soll ? { ok: true, info: ist } : { ok: false, warum: 'A, A, A nach Ab-/Anmelden, B, B: ' + ist + ' statt ' + soll };
+    },
+  },
 ];
 
 (async () => {
