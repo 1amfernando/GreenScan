@@ -117,6 +117,9 @@ const PRUEFUNG = () => {
     if (!sichtbar(el)) return;
     const t = el.tagName.toLowerCase();
     if (t === 'button' || t === 'a' || t === 'input' || t === 'select' || t === 'textarea' || t === 'label') return;
+    // v33.126: der Rand eines Fensters ist kein Bedienelement — ✕ und Escape schliessen dasselbe. Dieselbe Regel
+    // wie in gsTastaturNachruesten; der Titel dahinter darf sich deshalb nicht als Knopf melden (robust_check).
+    if (/event\.target\s*===?\s*this/.test(el.getAttribute('onclick'))) return;
     const rolle = (el.getAttribute('role') || '').toLowerCase();
     const ti = el.getAttribute('tabindex');
     const erreichbar = ti !== null && Number(ti) >= 0;

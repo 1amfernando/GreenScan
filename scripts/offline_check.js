@@ -153,7 +153,7 @@ let zuletzt = '';   // der zuletzt gemeldete Fall — fuer die Gesamtfrist
 // (wie fonts.gstatic, upload.wikimedia, cdnjs), C auch in connect-src (wie Nominatim).
 // `node scripts/offline_check.js haertung` faehrt nur diesen Block.
 const NUR_HAERTUNG = process.argv.includes('haertung');
-const HAERTUNG_FRAGEN = 7;
+const HAERTUNG_FRAGEN = 8;
 async function haertung(br, melde) {
   // H0 · die Weichen, gerechnet
   try {
@@ -183,6 +183,21 @@ async function haertung(br, melde) {
     melde('H0 · Die Weichen des Workers: nur Kacheln der drei Hosts (Punktgrenze), EINE Shell-Adresse je Seite',
       !kachel.length && !nav.length, (kachel.length || nav.length) ? 'falsch: ' + kachel.concat(nav).join(' · ') : '9 Kachel- und 10 Navigationsfaelle, je mit Gegenrichtung');
   } catch (e) { melde('H0 · Die Weichen des Workers', false, 'nicht rechenbar: ' + String(e.message).split('\n')[0]); }
+
+  // H0b · der stille Abruf alle zwölf Stunden (v33.126). Er holte `/index.html`; das leitet Cloudflare um, und eine
+  // umgeleitete Antwort darf keine Navigation beantworten: ohne Netz blieb die Seite leer.
+  try {
+    const vm = require('vm'), hoerer = {}, gelegt = [];
+    let umgeleitet = false;
+    const sbx = { self: { location: { origin: 'https://green-scan.ch' }, addEventListener(t, f) { hoerer[t] = f; }, clients: { matchAll: async () => [] } },
+      console: { log() {}, warn() {} }, URL, Response: function () {}, crypto: {}, caches: { open: async () => ({ put: async (k) => { gelegt.push(String((k && k.url) || k)); } }) },
+      fetch: async (u) => ({ ok: true, redirected: umgeleitet || /index\.html/.test(String((u && u.url) || u)) }) };
+    vm.createContext(sbx); vm.runInContext(fs.readFileSync(path.join(WURZEL, 'sw.js'), 'utf8'), sbx);
+    const abruf = async () => { let w; gelegt.length = 0; hoerer.periodicsync({ tag: 'gs-periodic-sync', waitUntil(p) { w = p; } }); await w; return gelegt.join(' '); };
+    const gut = await abruf(); umgeleitet = true; const schlecht = await abruf();
+    melde('H0b · Der stille Abruf erneuert die Shell unter `/` und legt nie eine umgeleitete Antwort ab', gut === '/' && schlecht === '',
+      'abgelegt: „' + gut + '“, bei einer umgeleiteten Antwort „' + schlecht + '“');
+  } catch (e) { melde('H0b · Der stille Abruf', false, 'nicht rechenbar: ' + String(e.message).split('\n')[0]); }
 
   const fremd = (code) => new Promise((ok) => {
     const t = http.createServer((q, r) => {
@@ -466,7 +481,7 @@ async function haertung(br, melde) {
     const raus = (await caches.keys()).filter(k => k.indexOf('-shell') < 0);
     await Promise.all(raus.map(k => caches.delete(k)));
     // Direkt den Service Worker fragen, so wie es die Seite täte.
-    const proben = ['/data/plants.v1.js?v=16', '/assets/leaflet.js', '/assets/three.min.js'];
+    const proben = ['/data/plants.v1.js?v=18', '/assets/leaflet.js', '/assets/three.min.js'];
     const raus2 = {};
     for (const u of proben) {
       try {

@@ -391,8 +391,8 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     die Stufe der Art (5). Giftige zuerst; was über vier hinausgeht, wird gezählt, giftige mit Namen. Der Familien-Zug und die
     Deklinations-Regel von `_gsArtenTreffer` geben keine Karte (gemessen: „Efeu“ → „Efeu-Geranie“, „Knoblauch“ → „Knoblauch-Sauerklee“),
     und ein Name in einem längeren gehört dem längeren („Petersilie“ in „Hunds-Petersilie“). Eine eigene Art bekommt keine Karte, eine
-    Community-Art steht als „Noch nicht geprüft“ da. Antippen öffnet die Art über Lina (`_gsUeberLina` — das Detail lag mit einem alten
-    z-index darunter); erst dann holt die Artenansicht Bild und Text, kein neuer Host. Die Karten gehen nicht an die KI. a946:
+    Community-Art steht als „Noch nicht geprüft“ da. Antippen öffnet die Art über Lina (`_gsNachVorn`, seit v33.126 für jedes Fenster — das Detail lag mit einem
+    alten z-index darunter); erst dann holt die Artenansicht Bild und Text, kein neuer Host. Die Karten gehen nicht an die KI. a946:
     `_gsArtEingang` faltet Name, Latein und Familie mit `_gsScanKiText`; Entfernen und das Vergessen der Sitzung vergleichen beide
     Seiten gefaltet. 15 Gegenproben, jede rot an ihrem Teil. Aus der Prüfung des Koordinators zu #388: ein Teil eines Bindestrich-Worts
     gibt keine Karte mehr („Rose“ in „Christ-Rose“ sagte „Ungiftig“, die Christrose hat Stufe 5 — vorher 38 von 43 solchen Schreibweisen,

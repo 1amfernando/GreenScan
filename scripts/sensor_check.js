@@ -4301,15 +4301,18 @@ const FAELLE = [
         // Eine Release-Notiz steht inline oder — sobald der Deckel (20) sie hinausschiebt — im Archiv. Gelesen wird die GANZE
         // Liste über den Lader der App; danach ist der Zustand wie vorher. Bis v33.106 las der Fall nur die Inline-Liste: (u)
         // wurde rot, als v33.85 ins Archiv ging, und N9 prüfte v33.86 dort still nicht mehr. Fehlt die Notiz, misst der Fall nichts.
+        let relGrund = '';
         const relHolen = async (v) => {
           const vorher = window.GS_RELEASES_ARCHIVE;
-          await new Promise(ok => { setTimeout(ok, 5000); try { gsLoadReleaseArchive(() => ok()); } catch (_) { ok(); } });
+          // 22.12.2026: 60 statt 5 s, und die Klage nennt den Grund. Auf einem langsamen Runner (CI zu #418) kam das Archiv (1,4 MB)
+          // nicht in 5 s an, und der Fall meldete eine fehlende Release-Notiz, die da war.
+          relGrund = await new Promise(ok => { setTimeout(() => ok('das Archiv kam in 60 s nicht an'), 60000); try { gsLoadReleaseArchive(da => ok(da ? 'das Archiv ist geladen' : 'das Archiv liess sich nicht laden')); } catch (e) { ok('der Lader brach ab: ' + e.message); } });
           const r = gsAllReleases().find(x => x && x.v === v) || null;
           if (vorher === undefined) { try { delete window.GS_RELEASES_ARCHIVE; } catch (_) { window.GS_RELEASES_ARCHIVE = undefined; } }
           return r;
         };
         const v3385 = await relHolen('v33.85');
-        if (!v3385) klagen.push('(u) die Release-Notiz v33.85 steht weder inline noch im Archiv — der Fall misst nichts');
+        if (!v3385) klagen.push('(u) die Release-Notiz v33.85 steht weder inline noch im Archiv (' + relGrund + ') — der Fall misst nichts');
         const rel = JSON.stringify(v3385 || {});
         if (/kommt die entfernte nicht zurück/.test(rel) || !/solange kein anderes Gerät sie danach ändert/.test(rel)) klagen.push('(u) der Changelog verspricht zu viel über die Löschmarke');
 
@@ -4685,7 +4688,7 @@ const FAELLE = [
         else {
           openRecipeDetail('r_basilikum_oel'); await warte(150);
           const w = document.querySelector('#modal-recipe-detail [data-rezept="warnung"]');
-          if (!w || !/Vollständig trocknen/.test(w.textContent || '')) klagen.push('(c) die Warnung des Rezepts steht im Detail nicht da');
+          if (!w || !/Botulismus/.test(w.textContent || '')) klagen.push('(c) die Warnung des Rezepts steht im Detail nicht da');
           try { closeModal('modal-recipe-detail'); } catch (_) {}
         }
         // ohne Pflanzen: nicht prüfbar mit Grund — nie eine leere Liste ohne Grund
@@ -5373,15 +5376,18 @@ const FAELLE = [
         // Eine Release-Notiz steht inline oder — sobald der Deckel (20) sie hinausschiebt — im Archiv. Gelesen wird die GANZE
         // Liste über den Lader der App; danach ist der Zustand wie vorher. Bis v33.106 las der Fall nur die Inline-Liste: (u)
         // wurde rot, als v33.85 ins Archiv ging, und N9 prüfte v33.86 dort still nicht mehr. Fehlt die Notiz, misst der Fall nichts.
+        let relGrund = '';
         const relHolen = async (v) => {
           const vorher = window.GS_RELEASES_ARCHIVE;
-          await new Promise(ok => { setTimeout(ok, 5000); try { gsLoadReleaseArchive(() => ok()); } catch (_) { ok(); } });
+          // 22.12.2026: 60 statt 5 s, und die Klage nennt den Grund. Auf einem langsamen Runner (CI zu #418) kam das Archiv (1,4 MB)
+          // nicht in 5 s an, und der Fall meldete eine fehlende Release-Notiz, die da war.
+          relGrund = await new Promise(ok => { setTimeout(() => ok('das Archiv kam in 60 s nicht an'), 60000); try { gsLoadReleaseArchive(da => ok(da ? 'das Archiv ist geladen' : 'das Archiv liess sich nicht laden')); } catch (e) { ok('der Lader brach ab: ' + e.message); } });
           const r = gsAllReleases().find(x => x && x.v === v) || null;
           if (vorher === undefined) { try { delete window.GS_RELEASES_ARCHIVE; } catch (_) { window.GS_RELEASES_ARCHIVE = undefined; } }
           return r;
         };
         const rel = await relHolen('v33.86');
-        if (!rel) klagen.push('N9 die Release-Notiz v33.86 steht weder inline noch im Archiv — der Fall misst nichts');
+        if (!rel) klagen.push('N9 die Release-Notiz v33.86 steht weder inline noch im Archiv (' + relGrund + ') — der Fall misst nichts');
         else [['die Zusammenfassung', String(rel.summary || '')], ['der Frost-Eintrag', JSON.stringify((rel.user_items || []).filter(x => x && /Frost/.test(String(x.bold || ''))))]].forEach(([wo, t]) => {
           if (!/beim Start/.test(t) || !/solange die App offen ist/.test(t)) klagen.push('N9 ' + wo + ' der Release-Notiz sagt nicht „beim Start" und „solange die App offen ist"'); });
         if (klagen.length) return { ok: false, warum: klagen.join(' · ') };

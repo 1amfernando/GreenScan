@@ -1,0 +1,28 @@
+{
+  "id": "2026-12-22-6f1a0b07",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "15:05:40",
+  "von": "sitzung/claude/navigation-und-texte",
+  "stand": "v33.126",
+  "titel": "118 essbare Einträge der Artenliste nennen den tödlichen Doppelgänger ihrer Gattung nicht — im Verwechslungs-Text oder in der Warnung",
+  "beleg": [
+    "Am 22.12.2026 haben Leser die Arten gelesen, deren Text schon einen giftigen oder tödlichen Doppelgänger nennt. 132 Einträge sind in v33.126 berichtigt; robust_check „Gefahrentexte“ hält fest: wer im Verwechslungs-Text einen tödlichen Doppelgänger nennt, sagt es auch in der Warnung.",
+    "Danach nach Gattung gezählt (essbar laut Liste, gegen die bekannten tödlichen Doppelgänger): 118 Einträge nennen ihn im Verwechslungs-Text oder in der Warnung nicht. Zum Beispiel F064 Waldchampignon (Knollenblätterpilz), F050 Samtfussrübling (Gifthäubling), PI031 und weitere Täublinge, PI181 Birnen-Stäubling (junge Knollenblätterpilze), K202 Echter Lauch (Herbstzeitlose), HP123 Bibernell (Schierling), X316 Heidelbeere (Tollkirsche).",
+    "Bei „Keine bekannten Risiken“ zeigt die Artenseite oben keinen Warnkasten, sondern nur „Essbar“ und „Ungiftig“."
+  ],
+  "vorschlag": "Keine 118 Einzeltexte, sondern EINE Regel nach Gattung im Code (Gattung → tödlicher Doppelgänger, woran man ihn erkennt): der Warnkasten der Artenseite zeigt sie, wenn die eigene Warnung der Art keine Gefahr nennt. Gilt dann auch für künftige und für Community-Arten. tox und edible nicht anfassen; die Sätze liest eine Fachperson gegen (VAPKO, Swissfungi).",
+  "stichworte": [
+    "data/plants.v1.js",
+    "lookalike",
+    "pilze",
+    "gifthaeubling",
+    "knollenblaetterpilz"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "Gifthäubling (TÖDLICH!) – auch mit Ring, Stiel darunter silbrig-faserig statt braun geschuppt"
+    }
+  ]
+}
