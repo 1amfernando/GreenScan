@@ -75258,7 +75258,7 @@ function gsFormPunktWeg(wo, i) { var P = _gsFormLesen(wo).umriss; if (!P) return
 function _gsFormZeigen(wo) {
   var el = document.getElementById(wo === 'pp' ? 'pp-formwahl' : 'gard-formwahl'); if (!el) return; var z = _gsFormLesen(wo), f = _gsP4Form(z.form), dr = !!z.umriss, w = z.w > 0 ? Math.min(60, z.w) : 5, l = z.l > 0 ? Math.min(60, z.l) : 4, akt = document.activeElement, fid = akt && el.contains(akt) ? akt.id : '';
   var kn = function (a, t, an, tun) { return '<button type="button" class="gs-form-k' + (an ? ' an' : '') + '" aria-pressed="' + !!an + '" onclick="' + tun + '">' + a + '<span>' + t + '</span></button>'; };
-  var h = '<div class="gs-form-reihe">' + GS_FORM_KARTEN.map(function (k) { var P = _gsKontur({ art: k[0], lage: k[0] === 'L' ? 'no' : 'oben' }, 30, 22, null), bild = k[0] === 'beete' ? '<rect x="1" y="1" width="8" height="20"/><rect x="11" y="1" width="8" height="20"/><rect x="21" y="1" width="8" height="20"/>' : '<polygon points="' + P.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/>'; return kn('<svg viewBox="-2 -2 34 26" aria-hidden="true">' + bild + '</svg>', k[1], !dr && f.ok && f.art === k[0], "gsFormArt('" + wo + "','" + k[0] + "')"); }).join('') + kn('<svg viewBox="-2 -2 34 26" aria-hidden="true"><polygon points="2,6 14,1 28,8 24,21 8,20"/></svg>', 'Eigene Form', dr, "gsFormZiehen('" + wo + "')") + '</div>';
+  var h = '<div class="gs-form-reihe">' + GS_FORM_KARTEN.map(function (k) { var P = _gsKontur({ art: k[0], lage: k[0] === 'L' ? 'no' : 'oben' }, 30, 22, null), bild = k[0] === 'beete' ? '<rect x="1" y="1" width="8" height="20"/><rect x="11" y="1" width="8" height="20"/><rect x="21" y="1" width="8" height="20"/>' : '<polygon points="' + P.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/>'; return kn('<svg viewBox="-2 -2 34 26" aria-hidden="true">' + bild + '</svg>', k[1], !dr && f.ok && f.art === k[0], "gsFormArt('" + _gsOcStr(wo) + "','" + _gsOcStr(k[0]) + "')"); }).join('') + kn('<svg viewBox="-2 -2 34 26" aria-hidden="true"><polygon points="2,6 14,1 28,8 24,21 8,20"/></svg>', 'Eigene Form', dr, "gsFormZiehen('" + _gsOcStr(wo) + "')") + '</div>';
   var wahl = function (l) { return '<div class="gs-form-werte">' + l + '</div>'; }, kb = function (v, t) { return '<button type="button" class="gs-p4-chip wahl' + (f.lage === v ? ' an' : '') + '" aria-pressed="' + (f.lage === v) + '" onclick="gsFormWert(\'' + wo + "','lage','" + v + '\')">' + t + '</button>'; }, zf = function (id, t, v) { return '<label class="gs-form-zahl">' + t + ' <input class="mp-input" inputmode="decimal" id="' + wo + '-form-' + id + '" value="' + (v ? _gsP4Zahl2(v) : '') + '" onchange="gsFormWert(\'' + wo + "','" + id + '\',this.value)"></label>'; };
   if (!dr) {
     var e = f.ecke || _gsFormEcke(f, w, l), se = kb('oben', '⬆ oben') + kb('rechts', '➡ rechts') + kb('unten', '⬇ unten') + kb('links', '⬅ links');
@@ -87229,7 +87229,7 @@ async function renderGarden() {
   try { if (typeof gsJetztDranRender === 'function') gsJetztDranRender(); } catch (_) {}
   // v26.90: Sub-Tab-Badge-Counts (🌳 Garten) mitziehen
   try { if (typeof gsFavsUpdateSubCounts === 'function') gsFavsUpdateSubCounts(); } catch(_){}
-  const list = document.getElementById('garden-list');
+  const list = document.getElementById('garden-list'), gartenOffen = !!(document.getElementById('screen-garden') || { classList: { contains: function () { return true; } } }).classList.contains('active');
   if (!list) return;
   // v29.37: i18n im Garten-Voll-Render (war als einziger Renderer fest deutsch). Fallback=Deutsch.
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k,f){ return f; };
@@ -87252,7 +87252,8 @@ async function renderGarden() {
     const sizeLabels = {tiny:'🪴 Balkon', small:'🌱 Klein', medium:'🌿 Mittel', large:'🌳 Gross'};
 
     html += '<div class="garden-card">';
-    try { html += _gsG3Karte(garden); } catch (_) {}   // das lebende Modell: aus den echten Daten, nie eine Kopie
+    // Nur wenn der Garten zu sehen ist: renderGarden laeuft auch im Hintergrund (Start, Abgleich), und das Modell kostete dort bis 400 ms auf dem Telefon. switchTab zeichnet neu
+    if (gartenOffen) try { html += _gsG3Karte(garden); } catch (_) {}   // das lebende Modell: aus den echten Daten, nie eine Kopie
     html += '<div class="garden-card-hdr" onclick="toggleGardenCard(\'' + _gsOcStr(garden.id) + '\')">';
     // v31.82: Das Symbol sagt jetzt, was fuer ein Garten das ist. Vorher
     // stand auf jeder Karte dieselbe Sonnenblume — huebsch, aber ohne
