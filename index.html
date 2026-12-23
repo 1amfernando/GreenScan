@@ -66371,25 +66371,33 @@ function gsLoadMarkers() {
 }
 
 // v26.71: Pull map_user_finds für eingeloggte User + render als zusätzliche Marker.
-// Prüfung zu #362 (B3): die Abfrage liest EIGENE und öffentliche Funde, die neuesten GS_KARTE_FUNDE_LIMIT. Kommen so viele zurück,
-// ist die Liste womöglich abgeschnitten — dann können eigene Funde fehlen, und „geladen" hiesse für Lina „kein eigener Fund".
+// Brett 2026-12-01-2936: ZWEI Abfragen, eigene (user_id) und öffentliche anderer, jede mit GS_KARTE_FUNDE_LIMIT. In EINER verdrängten
+// 500 neuere fremde Funde die eigenen von der Karte und aus dem Spiegel. Kommen so viele EIGENE zurück, ist die Liste womöglich
+// abgeschnitten (Prüfung zu #362, B3) — dann hiesse „geladen" für Lina fälschlich „kein eigener Fund".
 var GS_KARTE_FUNDE_LIMIT = 500;
 async function gsLoadMarkersFromCloud() {
   if (!gsMap || !window.L) return;
   if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn() || typeof sbFetch !== 'function') return;
   try {
-    var r = await sbFetch('/rest/v1/map_user_finds?select=*&order=found_at.desc&limit=' + GS_KARTE_FUNDE_LIMIT, {method:'GET'});
-    if (!r || !Array.isArray(r.data)) return;
+    var meUid = (typeof gsStore !== 'undefined' && gsStore.get) ? gsStore.get('gs_sb_uid', null) : null;
+    var _q = '&select=*&order=found_at.desc&limit=' + GS_KARTE_FUNDE_LIMIT;
+    var _zwei = await Promise.all([
+      meUid ? sbFetch('/rest/v1/map_user_finds?user_id=eq.' + encodeURIComponent(meUid) + _q, {method:'GET'}) : null,
+      sbFetch('/rest/v1/map_user_finds?is_private=eq.false' + (meUid ? '&user_id=neq.' + encodeURIComponent(meUid) : '') + _q, {method:'GET'})
+    ]);
+    if (meUid && _gsPersonAnders(meUid)) return;   // zwei Antworten: eine kann vor, eine nach dem Kontowechsel angekommen sein
+    var eigene = (_zwei[0] && Array.isArray(_zwei[0].data)) ? _zwei[0].data : null, andere = (_zwei[1] && Array.isArray(_zwei[1].data)) ? _zwei[1].data : null;
+    if (!eigene && !andere) return;
+    var r = { data: (eigene || []).concat(andere || []) };
     // (kx) Gegenprüfung F3: ab hier ist der Spiegel greenscan_markers der Stand der Cloud (die eigenen Funde stehen darin) —
     // gsSaisonBeiDir darf ein leeres Ergebnis dann „kein Fund" nennen, vorher nur „noch nicht geladen". B3: nur, wenn die Antwort
     // VOLLSTÄNDIG ist; „Meine Funde" fragt mit user_id und setzt es dort aus seiner Liste
-    if (r.data.length < GS_KARTE_FUNDE_LIMIT) { try { window._gsFundeGeladen = { uid: (typeof gsStore !== 'undefined' && gsStore.get) ? gsStore.get('gs_sb_uid', null) : null, zeilen: null }; } catch(_){} }
+    if (eigene && eigene.length < GS_KARTE_FUNDE_LIMIT) window._gsFundeGeladen = { uid: meUid, zeilen: null };
     // v33.59: Die Abfrage liefert auch die OEFFENTLICHEN Funde anderer (Policy is_private=false).
     // Bis v33.56 wanderten sie als eigene nach greenscan_markers — in „Meine Funde", Kalender,
     // Naturjahr, Backup und Cloud-Zustand, mit roher photo_url. Fremde Funde sind jetzt nur eine
     // Kartenschicht (_gsMarkerLayers mit fremd:true, Arbeitsspeicher); „fremd" gilt nur, wenn die
     // eigene uid bekannt ist und die Zeile eine ANDERE user_id traegt.
-    var meUid = (typeof gsStore !== 'undefined' && gsStore.get) ? gsStore.get('gs_sb_uid', null) : null;
     var fremdeIds = {};
     r.data.forEach(function(row){ if (row && row.id && meUid && row.user_id && row.user_id !== meUid) fremdeIds[row.id] = true; });
     var local = gsGetSavedMarkers();

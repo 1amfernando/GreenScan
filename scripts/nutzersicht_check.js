@@ -1166,6 +1166,23 @@ const FAELLE = [
       return klagen.length ? { ok: false, warum: klagen.join(' · ') } : { ok: true, info: '10 Kategorien hinaus und zurück gleich · Bestand: 7 Nachträge, danach auf beiden Geräten richtig · ohne Vermerk „Sonstiges“' };
     })); },
   },
+  {
+    // Brett 2026-12-01-2936: eine Abfrage fuer eigene UND oeffentliche Funde mit limit 500 — 500 neuere fremde, und die eigenen fehlten.
+    name: 'E25 · Karte: die eigenen Funde stehen da, auch wenn 500 fremde neuer sind; fällt die eigene Abfrage aus, bleiben die fremden sichtbar und nichts gilt als geladen',
+    lauf: async () => { await karteBereit(); return __seite.evaluate(() => __fundeWelt(async (w) => {
+      const klagen = [], me = gsStore.get('gs_sb_uid', null), t = Date.now(), iso = (min) => new Date(t - min * 60000).toISOString();
+      const z = (id, wer, min, priv) => ({ id, user_id: wer, species_id: null, species_name: 'Fund ' + id, category: 'pilz', lat: 47 + min / 1e5, lng: 8, found_at: iso(min), is_private: priv });
+      const rows = [z('mein-alt', me, 9000, true), z('mein-frei', me, 8000, false)]; for (let i = 0; i < 520; i++) rows.push(z('f' + i, 'jemand-anderes', i, false));
+      const lauf = async (opt) => { const c = __fundeCloud(rows.map(x => Object.assign({}, x)), opt); window.sbFetch = c.fetch; w.leer(); await gsLoadMarkersFromCloud();
+        return { spiegel: w.spiegel().map(m => m.cloud_id).sort().join(), eigene: _gsMarkerLayers.filter(o => !o.fremd).length, fremde: _gsMarkerLayers.filter(o => o.fremd).length, geladen: !!window._gsFundeGeladen }; };
+      const soll = (was, i, s) => { if (JSON.stringify(i) !== JSON.stringify(s)) klagen.push(was + ': ' + JSON.stringify(i) + ' statt ' + JSON.stringify(s)); };
+      soll('520 fremde neuer', await lauf(), { spiegel: 'mein-alt,mein-frei', eigene: 2, fremde: 500, geladen: true });
+      soll('eigene Abfrage kaputt', await lauf({ eigeneKaputt: true }), { spiegel: '', eigene: 0, fremde: 500, geladen: false });
+      for (let i = 0; i < 498; i++) rows.push(z('m' + i, me, 10000 + i, true));
+      const v = await lauf(); if (v.eigene !== 500 || v.geladen) klagen.push('500 eigene Zeilen (womöglich abgeschnitten): ' + v.eigene + ' gezeigt, geladen ' + v.geladen + ' statt false');
+      return klagen.length ? { ok: false, warum: klagen.join(' · ') } : { ok: true, info: '2 eigene + 500 von 520 fremden auf der Karte, nur die eigenen im Spiegel · Ausfall und volle Antwort gelten nicht als geladen' };
+    })); },
+  },
 ];
 
 (async () => {
