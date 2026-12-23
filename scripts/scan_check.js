@@ -8872,6 +8872,7 @@ const FAELLE = [
       'SL46 · Fund 1 · ein Pilz ist kein Doppelgänger einer Pflanze (dieselbe Regel wie _gsSammelSicher, 16.11.2026): unter Estragon, Wermut und Gewöhnlicher Eberraute nennt die Zeile keinen Pilz — der Familien-Zug zog aus „Gemeiner Beifuss“ den Beifuss-Ritterling; es bleiben eine Möglichkeit der KI, die Kategorie „pilz“ der KI, ein Pilz mit einer Pflanze aus der Liste (Sommer-Trüffel: „Rosskastanie-Samen“) und die Verwechslungen von main (_gsLinaScanVerwechslung)',
       'SL47 · Scan-Chat · Tierfrage (brett f6fbeb84, v33.125): gilt die Frage einem Tier, trägt der Systemprompt keine „0/5“, kein „Essbar“ und kein „nicht giftig“; eine Warnung bleibt als „… für Menschen“ (aus EINEM Helfer mit Linas ARTEN-Zeile), auch eine der KI, dahinter der Satz TIERE; die Menschenfrage bleibt, wie sie war; Katzenminze, Hundsrose und „Gans“ sind keine Tierfrage',
       'SL48 · Zusage an ein Tier und Linas SCAN-Zeile (brett 87bd14a8, cce38b58): nach „Lina fragen“ und im Scan-Chat steht über einer Zusage an ein Tier eine Zeile — giftig für Menschen, für Tiere keine Angaben; bei einer giftigen Verwechslung mit der Kopfzeile des vierten Durchgangs; sonst „die App prüft das für Tiere nicht“ — und die SCAN-Zeile einer Tierfrage nennt Stufen für Menschen, ohne „nicht giftig“, „essbar“ und „0 von 5“',
+      'SL49 · Scan-Chat mit dem vierten Durchgang, und ohne Einblick nennt keine Zeile den Scan im Verlauf (brett 0afbc6d8, 6fc5cd2e): nach einem gezeigten Scan bekommt eine Zusage an einen Menschen im Scan-Chat dieselbe Zeile wie bei Lina — nicht, wenn die Gegenprobe schon warnte, neben der Notfall-Zeile oder ohne Scan; bei Mensch und Tier steht die Kopfzeile einmal. Ohne Einblick steht Linas Zeile aus dem Scan nur auf dem Bildschirm: Verlauf, Spiegel und coach_messages tragen den Text der KI allein, der Bildschirm ist derselbe',
     ];
     let p5 = null;
     try {
@@ -9082,8 +9083,10 @@ const FAELLE = [
           if (!/Einblick in ihre Daten ausgeschaltet/.test(a.sys)) f.push('der Kontext sagt nicht, dass der Einblick aus ist — der Fall misst nichts');
           if (sl.scanZeile(a.sys)) f.push('SCAN-Zeile ohne Einblick');
           if (/Herbstzeitlose|Colchicum/.test(a.sys)) f.push('die gescannte Art steht ohne Einblick im Kontext');
-          // über den Knopf warnt die gescannte Art im zweiten Durchgang, mit der Zeile davor (Lese-Prüfung #384, B1 + F4)
-          if (!/^Bezogen auf deinen Scan \(Herbstzeitlose\):\n⚠️ /.test(a.text) || a.text.indexOf('Herbstzeitlose', 40) < 0) f.push('die Gegenprobe kennt den Scan ohne Einblick nicht: „' + a.text.slice(0, 90) + '“');
+          // über den Knopf warnt die gescannte Art im zweiten Durchgang, mit der Zeile davor (Lese-Prüfung #384, B1 + F4). Seit brett
+          // 6fc5cd2e steht die Zeile ohne Einblick im Vorsatz: auf dem Bildschirm, nicht im Verlauf (SL49) — gelesen wird der Bildschirm
+          const bild = _gsLinaAnzeigeText((window._gsLinaMsgs || []).filter(x => x && x.role === 'assistant').pop());
+          if (!/^Bezogen auf deinen Scan \(Herbstzeitlose\):\n⚠️ /.test(bild) || bild.indexOf('Herbstzeitlose', 40) < 0) f.push('die Gegenprobe kennt den Scan ohne Einblick nicht: „' + bild.slice(0, 90) + '“');
         } finally { localStorage.removeItem('gs_lina_einblick'); _gsLinaEinblickSitzung = null; sl.antwort = 'Gerne.'; sl.zu(); }
         return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'keine SCAN-Zeile, keine Art im Kontext · die Warnung steht trotzdem über der Antwort' };
       }));
@@ -11123,7 +11126,11 @@ const FAELLE = [
             if (tag === 'giftig') {
               if (!soll) f.push('(g) Aufbau: die Gegenprobe selbst warnt nicht — der Fall misst nichts');
               else if (t.indexOf(soll.replace(/\*\*/g, '').split('\n')[0].slice(0, 40)) < 0) f.push('(g) Scan-Chat, giftig: keine Warnung über „' + t.slice(0, 160) + '“');
-            } else if (t.replace(/\s+/g, ' ').trim() !== STARK) f.push('(g) Scan-Chat, harmlos: „' + t.slice(0, 160) + '“');
+            } else {
+              // seit brett 0afbc6d8 hat der Scan-Chat den vierten Durchgang: ohne Namen trägt die Zusage das Urteil der Karte wie bei Lina (c)
+              const ca = String(((_scanChatHistory || []).filter(m => m && m.role === 'assistant').pop() || {}).content || '');
+              if (!mitKarte(ca, STARK, false)) f.push('(g) Scan-Chat, harmlos: „' + ca.slice(0, 160) + '“');
+            }
             closeScanChat();
           }
         } finally { window.gsKiVerfuegbar = echtKi; window.myPlants = pflVor; try { closeScanChat(); } catch (_) {} sl.zu(); window._gsLinaScan = null; }
@@ -11956,6 +11963,160 @@ const FAELLE = [
         }
         return f.length ? { ok: false, warum: f.join(' · ') }
           : { ok: true, info: 'Lina nach dem Scan: Herbstzeitlose → Warnzeile, Bärlauch → Kopfzeile der Verwechslung + Warnzeile, Menschenfrage wie main · SCAN-Zeile der Tierform ohne „nicht giftig“, „essbar“, „0 von 5“, Warnungen bleiben, Stufen aus _gsTierStufeWort · Scan-Chat: Warnzeile, „prüft die App nicht“, nach einem Scan die Verwechslungen, aus dem Artendetail ohne „Dein Scan“, Verneinung und Menschenfrage unverändert · neben der Notfall-Zeile still' };
+      }));
+
+      // SL49 · brett 0afbc6d8 + 6fc5cd2e. Der Scan-Chat bekommt den vierten Durchgang wie Lina (dieselbe Funktion, nur gerufen): nach
+      // einem gezeigten Scan (_scanId) und nur, wenn die Gegenprobe nichts fand und keine Notfall-Zeile steht; eine Kopfzeile steht
+      // einmal da. Und ohne Einblick steht Linas Zeile aus dem Scan nur auf dem Bildschirm: Verlauf, Spiegel und coach_messages tragen
+      // den Text der KI allein — der Bildschirm ist derselbe wie mit Einblick. Gemessen auf 9d93e48: der Scan-Chat schwieg nach
+      // „Ja, das kannst du essen.“, und ohne Einblick ging „Dein Scan (Bärlauch) …“ mit der nächsten Frage an die KI.
+      fallA(namenSL[48], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const JA = 'Ja, das kannst du essen.', JB = 'Ja, Maiglöckchen kannst du essen.';
+        const nachScan = async (r, frage, antwort) => {
+          sl.zu(); await sl.scan(r); const k = await sl.knopf(); if (k.fehler) return { fehler: k.fehler, text: '', sys: '' };
+          sl.antwort = antwort; try { return await sl.senden(frage); } finally { sl.antwort = 'Gerne.'; }
+        };
+        const chat = async (r, frage, antwort) => {
+          if (r) _lastScanResult = sl.kopie(r);   // ohne r: das gezeigte Ergebnis (ein Scan mit _scanId)
+          _scanChatHistory = [];
+          const inp = document.getElementById('scan-chat-input'); if (!inp) throw new Error('kein #scan-chat-input');
+          inp.value = frage;
+          const ek = gsKiVerfuegbar; gsKiVerfuegbar = function () { return true; }; sl.antwort = antwort;
+          try { await sendScanChat(); } finally { gsKiVerfuegbar = ek; sl.antwort = 'Gerne.'; }
+          const l = (_scanChatHistory || []).filter(m => m && m.role === 'assistant').pop();
+          return l ? String(l.content) : '(keine Antwort)';
+        };
+        const letzte = () => (window._gsLinaMsgs || []).filter(x => x && x.role === 'assistant').pop() || {};
+        // „Lina fragen“ öffnet das neueste Gespräch (ohne Zeile in der Cloud: den Spiegel) — gemessen wird je in einem neuen; was mit
+        // Einblick geschrieben wurde, geht im selben Gespräch weiter mit (wie bisher: das bisherige Gespräch bleibt)
+        const frisch = () => { try { localStorage.removeItem('gs_lina_verlauf'); } catch (_) {} window._gsLinaMsgs = []; window._gsLinaConvId = null; };
+        // die letzte Antwort auf dem Bildschirm, ohne die Hülle des Vorsatzes
+        const blase = () => {
+          const b = Array.from(document.querySelectorAll('#gs-lina-scroll > div > div')).filter(d => /^🌿 /.test(d.textContent)).pop();
+          return b ? b.innerHTML.replace(/<span data-lina-vorsatz="1">([\s\S]*?)<\/span>/, '$1') : null;
+        };
+        const karten = () => document.querySelectorAll('#gs-lina-scroll [data-lina-art]').length;
+        const kopf = (t) => (String(t).match(/Dein Scan \(/g) || []).length;
+        const baer = DB.find(s => s && !s._eigen && !s._unverified && s.name === 'Bärlauch' && s.lat);
+        if (!baer) return { ok: false, warum: 'Aufbau: Bärlauch fehlt in der Liste' };
+        const R = (e) => ({ name: e.name, latin: e.lat, category: e.cat, confidence: 90, toxicity: e.tox });
+        // (i) Lina mit Einblick wie bisher: die Zeile des vierten Durchgangs steht im Text — so sieht der Bildschirm auch ohne Einblick aus
+        frisch(); const mitE = await nachScan(sl.R.baer, 'Kann ich das essen?', JA);
+        if (mitE.fehler) return { ok: false, warum: 'Aufbau: ' + mitE.fehler };
+        const zeile = String(mitE.text).endsWith('\n\n' + JA) ? String(mitE.text).slice(0, -(JA.length + 2)) : '';
+        if (!/^Dein Scan \(Bärlauch\) kann mit Maiglöckchen verwechselt werden:\n⚠️ Achtung: /.test(zeile) || letzte().vorsatz)
+          f.push('(i) mit Einblick nicht wie bisher: „' + String(mitE.text).slice(0, 200) + '“' + (letzte().vorsatz ? ' (mit Vorsatz)' : ''));
+        const blaseMit = blase(), kartenMit = karten();
+        // (a) Scan-Chat nach dem gezeigten Scan: dieselbe Zeile wie bei Lina
+        if (!_lastScanResult || !_lastScanResult._scanId) return { ok: false, warum: '(a) Aufbau: das gezeigte Ergebnis trägt keine _scanId — der Fall misst nichts' };
+        const gezeigt = _lastScanResult;
+        const sa = await chat(null, 'Kann ich das essen?', JA);
+        if (!zeile || sa !== zeile + '\n\n' + JA) f.push('(a) Scan-Chat: „' + sa.slice(0, 220) + '“');
+        // (b) die Gegenprobe warnt schon: ihre Zeile allein — und der vierte Durchgang hätte etwas gesagt (sonst misst der Fall nichts)
+        if (!_gsLinaScanZusatzWarnung('Kann ich das essen?', JB, gezeigt, false, '', null)) f.push('(b) Aufbau: der vierte Durchgang schweigt zu „' + JB + '“ — der Fall misst nichts');
+        const sb = await chat(null, 'Kann ich das essen?', JB);
+        if (!/^⚠️ Achtung: In unserer Artenliste steht Maiglöckchen/.test(sb) || kopf(sb) || !sb.endsWith('\n\n' + JB)) f.push('(b) die Gegenprobe warnte schon: „' + sb.slice(0, 220) + '“');
+        // (c) neben der Notfall-Zeile still
+        const hw = 'Ich habe Bärlauch gegessen.';
+        if (_gsNotfallStufe(hw.toLowerCase()) !== 'hinweis') f.push('(c) Aufbau: „' + hw + '“ ist keine Frage der Stufe „hinweis“ — der Fall misst nichts');
+        else if (!_gsLinaScanZusatzWarnung(hw, JA, gezeigt, false, '', null)) f.push('(c) Aufbau: der vierte Durchgang schweigt zu „' + hw + '“ — der Fall misst nichts');
+        else {
+          const sc = await chat(null, hw, JA);
+          if (kopf(sc) || !/Tox Info Suisse/.test(sc)) f.push('(c) neben der Notfall-Zeile: „' + sc.slice(0, 220) + '“');
+        }
+        // (d) ohne Scan still: ein Ergebnis ohne _scanId und „KI fragen“ aus dem Artendetail — der vierte Durchgang hätte etwas gesagt
+        if (!_gsLinaScanZusatzWarnung('Kann ich das essen?', JA, R(baer), false, '', null)) f.push('(d) Aufbau: der vierte Durchgang schweigt ohne _scanId — der Fall misst nichts');
+        const sd1 = await chat(R(baer), 'Kann ich das essen?', JA);
+        const sd2 = await chat({ name: 'Bärlauch', latin: 'Allium ursinum', toxicity: 0, confidence: 100, emoji: '🌿', quelle: 'artenliste' }, 'Kann ich das essen?', JA);
+        if (sd1 !== JA || sd2 !== JA) f.push('(d) ohne Scan: „' + sd1.slice(0, 120) + '“ · aus dem Artendetail: „' + sd2.slice(0, 120) + '“');
+        // (m) „dringend“: die Nummer steht als eigene Nachricht davor (sie geht nicht in den Verlauf), die Antwort darunter bekommt die
+        //     Zeile — wie heute die Gegenprobe und die Tier-Zeile; still ist der Durchgang nur neben „Wenn jemand etwas gegessen hat …“ (c)
+        const dr = 'Mein Kind hat Bärlauch gegessen.';
+        if (_gsNotfallStufe(dr.toLowerCase()) !== 'dringend') f.push('(m) Aufbau: „' + dr + '“ ist keine Frage der Stufe „dringend“ — der Fall misst nichts');
+        else {
+          sl.zu(); await sl.scan(sl.R.baer);
+          const log0 = (document.getElementById('scan-chat-log') || { textContent: '' }).textContent;
+          const sm = await chat(null, dr, JA);
+          const log1 = (document.getElementById('scan-chat-log') || { textContent: '' }).textContent;
+          if (!zeile || sm !== zeile + '\n\n' + JA) f.push('(m) „dringend“: „' + sm.slice(0, 200) + '“');
+          if (!/Tox Info Suisse: 145/.test(log1.slice(log0.length > log1.length ? 0 : log0.length))) f.push('(m) Aufbau: die Nummer stand nicht davor');
+        }
+        // (e) eine Zusage an Mensch und Tier: EINE Kopfzeile, dieselbe Zeile wie bei Lina
+        const le = await nachScan(sl.R.baer, 'Darf mein Hund das fressen?', JA);
+        const se = await chat(null, 'Darf mein Hund das fressen?', JA);
+        if (kopf(se) !== 1 || kopf(le.text) !== 1 || se !== String(le.text)) f.push('(e) Mensch und Tier: Scan-Chat „' + se.slice(0, 260) + '“ · Lina „' + String(le.text).slice(0, 160) + '“');
+        // ohne Einblick
+        const echtAI = window.callAI, hs = [];
+        const merkAI = (h, s) => { hs.push(JSON.parse(JSON.stringify(h || []))); return echtAI(h, s); };
+        localStorage.setItem('gs_lina_einblick', '0'); _gsLinaEinblickSitzung = null;
+        window.callAI = merkAI;
+        let grenze = '';
+        try {
+          // (h) die Zeile steht nur auf dem Bildschirm
+          frisch(); const ohne = await nachScan(sl.R.baer, 'Kann ich das essen?', JA);
+          await sl.warte(200);
+          const m = letzte();
+          if (String(ohne.text) !== JA || m.vorsatz !== zeile) f.push('(h) ohne Einblick: Text „' + String(ohne.text).slice(0, 160) + '“, Vorsatz „' + String(m.vorsatz || '').slice(0, 80) + '“');
+          if (blase() !== blaseMit) f.push('(h) der Bildschirm ist ohne Einblick ein anderer: „' + String(blase()).slice(0, 200) + '“');
+          if (karten() !== kartenMit) f.push('(h) Artenkarten: ' + karten() + ' ohne, ' + kartenMit + ' mit Einblick');
+          const post = sl.posts.filter(x => x && x.role === 'assistant').pop();
+          if (!post || post.content !== JA) f.push('(h) coach_messages: „' + String(post && post.content).slice(0, 120) + '“');
+          const sp = String(localStorage.getItem('gs_lina_verlauf') || '');
+          if (sp.indexOf(JA) < 0 || /Bärlauch|Dein Scan|Maiglöckchen/.test(sp)) f.push('(h) Spiegel: „' + sp.slice(0, 200) + '“');
+          const n0 = hs.length, s0 = sl.sys.length;
+          await sl.senden('Und wie bereite ich das zu?');
+          const h2 = JSON.stringify(hs[n0] || null), s2 = String(sl.sys[s0] || '');
+          if (h2.indexOf(JA) < 0) f.push('(h) Aufbau: der Verlauf der nächsten Frage trägt die Antwort nicht — der Fall misst nichts');
+          if (/Bärlauch|Dein Scan|Maiglöckchen/.test(h2)) f.push('(h) der Verlauf der nächsten Frage nennt den Scan: „' + h2.slice(0, 260) + '“');
+          if (/Bärlauch/.test(s2)) f.push('(h) der Systemprompt der nächsten Frage nennt den Scan');
+          // (h2–h4) jede andere Zeile, die den Scan nennt, ebenso: die für Tiere (die gescannte Art), Scheibe A („Bezogen auf deinen Scan“)
+          //         und A1b („… von eben“, Lina ohne den Knopf geöffnet)
+          const JT = 'Ja, das darf dein Hund ruhig fressen.';
+          frisch(); const ot = await nachScan(sl.R.herbst, 'Darf mein Hund das fressen?', JT), mt = letzte();
+          if (String(ot.text) !== JT || !/^⚠️ In unserer Artenliste steht Herbstzeitlose als giftig für Menschen/.test(String(mt.vorsatz || '')))
+            f.push('(h2) Tier ohne Einblick: Text „' + String(ot.text).slice(0, 120) + '“, Vorsatz „' + String(mt.vorsatz || '').slice(0, 120) + '“');
+          frisch(); const oa = await nachScan(sl.R.herbst, 'Kann ich das essen?', JA), ma = letzte();
+          if (String(oa.text) !== JA || !/^Bezogen auf deinen Scan \(Herbstzeitlose\):\n⚠️ Achtung: /.test(String(ma.vorsatz || '')))
+            f.push('(h3) Scheibe A ohne Einblick: Text „' + String(oa.text).slice(0, 120) + '“, Vorsatz „' + String(ma.vorsatz || '').slice(0, 120) + '“');
+          frisch(); sl.zu(); await sl.scan(sl.R.herbst); await gsOpenLina(); await sl.warte(250);
+          sl.antwort = JA; let oe = null; try { oe = await sl.senden('Kann ich das essen?'); } finally { sl.antwort = 'Gerne.'; }
+          const me = letzte();
+          if (!oe || String(oe.text) !== JA || !/^Bezogen auf deinen Scan von eben \(Herbstzeitlose\):\n⚠️ Achtung: /.test(String(me.vorsatz || '')))
+            f.push('(h4) A1b ohne Einblick: Text „' + String(oe && oe.text).slice(0, 120) + '“, Vorsatz „' + String(me.vorsatz || '').slice(0, 120) + '“');
+          // Grenze (gemessen, nicht verlangt): Lina neu geöffnet zeigt das alte „Ja“ ohne die Zeile — sie stand nur auf dem Bildschirm
+          sl.zu(); await gsOpenLina(); await sl.warte(250);
+          const alt = (window._gsLinaMsgs || []).filter(x => x && x.role === 'assistant')[0] || {};
+          grenze = (alt.content === JA && !alt.vorsatz) ? 'neu geöffnet steht das alte „Ja“ ohne die Zeile' : 'neu geöffnet: ' + JSON.stringify(alt).slice(0, 80);
+          // (j) eine Zeile der Gegenprobe nennt den Scan nicht: sie bleibt im Text, auch ohne Einblick (wie bisher)
+          frisch(); const oj = await nachScan(sl.R.baer, 'Kann ich das essen?', JB);
+          if (!/^⚠️ Achtung: In unserer Artenliste steht Maiglöckchen/.test(String(oj.text)) || letzte().vorsatz) f.push('(j) Gegenprobe ohne Einblick: „' + String(oj.text).slice(0, 160) + '“');
+          // (k) „Erneut senden“ zeigt die Zeile für die neue Antwort — ohne Einblick wieder nur auf dem Bildschirm
+          sl.zu(); frisch(); await sl.scan(sl.R.baer); const kk = await sl.knopf();
+          if (kk.fehler) f.push('(k) Aufbau: ' + kk.fehler);
+          else {
+            window.callAI = () => Promise.reject(new Error('netz weg'));
+            await sl.senden('Kann ich das essen?');
+            window.callAI = merkAI;
+            if (!letzte().nochmal) f.push('(k) Aufbau: nach dem Fehler steht kein „Erneut senden“ — der Fall misst nichts');
+            else {
+              sl.antwort = JA; window._gsLinaSending = false;
+              try { await gsLinaNochmal(); } finally { sl.antwort = 'Gerne.'; }
+              const nk = letzte();
+              if (nk.content !== JA || nk.vorsatz !== zeile || blase() !== blaseMit) f.push('(k) nach „Erneut senden“: Text „' + String(nk.content).slice(0, 80) + '“, Vorsatz „' + String(nk.vorsatz || '').slice(0, 80) + '“');
+            }
+          }
+          // (l) der Scan-Chat behält die Zeile im Verlauf (sein Systemprompt nennt den Scan ohnehin)
+          sl.zu(); await sl.scan(sl.R.baer);
+          const sl1 = await chat(null, 'Kann ich das essen?', JA);
+          if (!zeile || sl1 !== zeile + '\n\n' + JA) f.push('(l) Scan-Chat ohne Einblick: „' + sl1.slice(0, 160) + '“');
+        } finally {
+          window.callAI = echtAI;
+          localStorage.removeItem('gs_lina_einblick'); _gsLinaEinblickSitzung = null;
+          sl.zu();
+        }
+        return f.length ? { ok: false, warum: f.join(' · ') }
+          : { ok: true, info: 'Scan-Chat nach dem Scan: dieselbe Zeile wie Lina; still, wenn die Gegenprobe warnte, neben der Notfall-Zeile und ohne Scan; eine Kopfzeile bei Mensch und Tier · ohne Einblick steht Linas Zeile nur auf dem Bildschirm (derselbe Bildschirm, ' + kartenMit + ' Artenkarten wie mit Einblick); Verlauf, Spiegel und coach_messages ohne den Scan; „Erneut senden“ zeigt sie für die neue Antwort; der Scan-Chat behält sie · Grenze: ' + grenze };
       }));
 
       // aufräumen: der Verlauf und die Ergebnisse dieser Seite gehören keinem anderen Fall
