@@ -104017,8 +104017,11 @@ function _gsLinaGiftGenannt(text, opt) {
   var out = [], gesehen = {};
   var dazu = function (a) { var k = a.key || ('n:' + _gsLinaNorm(a.name)); if (gesehen[k]) return; gesehen[k] = 1; out.push(a); };
   try {
-    var t = _gsLinaNorm(text);
-    if (t.length >= 3) {
+    // (me) Umschrift (Brett 057d, 8a56): „Maigloeckchen" ist Maiglöckchen. Gelesen wird ZUSÄTZLICH die Fassung mit Umlaut; „neue",
+    // „blaue", „Quelle" bleiben. Der Text, wie er dasteht, wird unverändert zuerst gelesen — es kommen nur Treffer dazu.
+    var t0 = _gsLinaNorm(text), t1 = t0.replace(/(^|[^aeuq])(ae|oe|ue)/g, function (_, v, u) { return v + { ae: 'ä', oe: 'ö', ue: 'ü' }[u]; });
+    (t1 === t0 ? [t0] : [t0, t1]).forEach(function (t) {
+      if (t.length < 3) return;
       var alle = _gsLinaGiftArten(), huellen = null;
       var spannen = function (re) {
         var g = new RegExp(re.source, 'g'), m, z = [];
@@ -104033,7 +104036,7 @@ function _gsLinaGiftGenannt(text, opt) {
         var frei = sp.some(function (x) { return !huellen.some(function (h) { return h[0] <= x[0] && x[1] <= h[1] && (h[1] - h[0]) > (x[1] - x[0]); }); });
         if (frei) dazu(a);
       });
-    }
+    });
   } catch (_) {}
   try {
     // (kn) Der Ort ist ein RÜCKFALL der Frage (opt.ort): nur wenn der Text weder ein giftiges Muster noch eine Art der Liste

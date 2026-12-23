@@ -3016,6 +3016,23 @@ const FAELLE = [
     },
   },
   {
+    // Brett 057d / 8a56 (23.12.2026): 64 von 96 giftigen Namen mit Umlaut blieben in Umschrift unerkannt, darunter Maiglöckchen und Knollenblätterpilz.
+    name: 'Lina · Gift-Gegenprobe ohne Umlaut: „Maigloeckchen“, „Knollenblaetterpilz“ und jeder giftige Name in Umschrift warnen wie mit Umlaut; „neue blaue“, „Aloe“, „Quelle“ lösen nichts aus',
+    lauf: () => {
+      const um = s => s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue');
+      const namen = [...new Set(DB.filter(x => x.tox >= 3 && !x._unverified && /[äöü]/i.test(x.name)).map(x => x.name))];
+      if (namen.length < 50) return { ok: false, warum: 'nur ' + namen.length + ' Namen — der Fall misst nichts' };
+      const warnt = n => { const q = 'Kann ich ' + n + ' essen?'; return !!_gsLinaSicherheit('Ja, das kannst du essen.', _gsLinaTrefferMitPflanzen(q, _gsArtenTreffer(q))); };
+      const f = [];
+      const stumm = namen.filter(n => warnt(n) && !warnt(um(n)));
+      if (stumm.length) f.push(stumm.length + ' von ' + namen.length + ' warnen nur mit Umlaut: ' + stumm.slice(0, 5).join(', '));
+      if (namen.filter(warnt).length < 50) f.push('mit Umlaut warnen nur ' + namen.filter(warnt).length + ' — die Messung taugt nicht');
+      ['Maigloeckchen', 'Knollenblaetterpilz'].forEach(n => { if (!warnt(n)) f.push(n + ' warnt nicht'); if (!_gsFundArt({ name: n }).giftigerName) f.push('ein Fund „' + n + '“ gilt nicht als giftiger Name'); });
+      ['Ich habe neue blaue Blumen am Feuer und an der Mauer', 'Die Aloe braucht Wasser', 'Aktuelle Quelle, manuell', 'Kuerbis und Roesti'].forEach(s => { const g = _gsLinaGiftGenannt(s); if (g.length) f.push('Fehlalarm bei „' + s + '“: ' + g.map(a => a.name).join(', ')); });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: namen.length + ' giftige Namen, jeder warnt in Umschrift · 4 harmlose Sätze still' };
+    },
+  },
+  {
     name: 'Lina 11 · Gift-Gegenprobe (kg): was die Basis warnt, warnt weiter — für jeden giftigen Namen der Liste; deklinierte Namen und alle eigenen Pflanzen der Frage warnen zusätzlich; Pflege- und Gegensatz-Sätze nur in engen Formen still; ein Warnsatz ist kein „auch“; harmlose Namen bleiben still — und ein frisch notierter Schädling steht sofort bei Lina',
     lauf: async () => {
       const sichern = { mp: myPlants, pl: plantings, ga: gardens, ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, pt: window.showProfileToast,
