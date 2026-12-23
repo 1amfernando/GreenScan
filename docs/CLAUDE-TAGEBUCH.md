@@ -56,7 +56,7 @@
 | Quiz-Serie und -Statistik | `gs_dq_stats` über `dqStatsBuchen(correct)` (bucht Serie, Versuch, Jahreswechsel) und `dqSerie()` (die LEBENDE Serie) | nie `stats.streak++` und nie `stats.streak` in einer Anzeige — eine gerissene Serie steht sonst weiter da |
 | „Heute schon gespielt" | `localStorage.gs_dq_tag_<datum>` über `dqTodayKey()` / `dqGetToday()`; Deckel `GS_DQ_TAGE_MAX` | kein eigener Tagesschlüssel daneben — er müsste in `GS_USER_PREFIXES` und in den Deckel |
 | Abhaken („erledigt") | `p.tasks[key].lastDone` UND ein Eintrag in `p.diary` mit `source` — geschrieben von `gsQuickDone(id, key)` (dorthin gehen auch `doneTask`, die Fällig-Karte und der Kalender) und von `gsDoneAllDue()`; gelesen über `_gsTbAbgehakt(e)` (beide Merker) und `_gsTbTitel(e)` | nie `lastDone` setzen ohne Verlaufseintrag (der Knopf auf der Pflanzenkarte tat das bis v33.59), nie `e.source === 'quick_done'` an einer neuen Stelle, nie `e.title` roh anzeigen |
-| Notfall-Nummern | `GS_NOTFALL_NUMMERN` (145 · Ausland · 144 · 112, mit Prüfdatum; Quelle Tox Info Suisse) — gezeigt von `gsNotfallOeffnen()`, gefunden über `_gsMenuNotfallTrifft(q, tags)` | keine Nummer als Literal an einer neuen Stelle; kein Erste-Hilfe-Satz ohne Quelle; `_gsNotfallStufe` sagt Nein mit dem WORT `'keiner'` — den Zustand vergleichen, nicht die Wahrheit |
+| Notfall-Nummern | `GS_NOTFALL_NUMMERN` (145 · Ausland · 144 · 112, mit Prüfdatum; Quelle Tox Info Suisse) — gezeigt von `gsNotfallOeffnen()`, gefunden über `_gsMenuNotfallTrifft(q, tags)` | keine Nummer als Literal an einer neuen Stelle; kein Erste-Hilfe-Satz ohne Quelle; `_gsNotfallStufe` sagt Nein mit dem WORT `'keiner'` — den Zustand vergleichen, nicht die Wahrheit; seit v33.NEU5 zwei Stufen, die zweite (`_gsNotfallMehr`) fügt nur hinzu — ein neues Wort nie ohne harmlose Sätze dazu in allen fünf Sprachen (`scan_check` N1b) |
 | Messgrössen-Katalog | Supabase `metric_catalog` → `gs_metric_catalog` (nur bei Erfolg ersetzt, `gsMetricKatalogLaden`), Rückfall `GS_METRIC_KATALOG_START` | kein `if (metric === …)` im Code (OEKOSYSTEM-V1 §9) |
 | KI-Grenzen je Plan und Function (seit v33.59) | `KI_GRENZEN` in `supabase/functions/_shared/ki_tor.mjs` — Tageslimit je Plan, Gesamt- und Bilddeckel, Texte, `max_tokens`; gebucht über `kiTor` → `fn_ai_kontingent_reservieren` (Migration `20261110_sicherheit_ki_kontingent.sql`), zurück über `kiFreigeben`, wenn der Anbieter nicht gerechnet hat (`kiFreigabeNoetig`) | keine Zahl in einer `index.ts`; der Plan wird mit dem TOKEN der Person gelesen (mit Service-Role sieht `v_user_entitlements` keine Zeile — alles wäre still `free`); ein bezahlter Plan bekommt nie weniger als vorher (§3.4) |
 | Feste Fehlersätze des KI-Proxys (seit v33.59) | `KI_SAETZE` / `kiFehlerCode` in `ki_tor.mjs`; die App kennt die Typen in `GS_KI_PROXY_SAETZE` und zeigt den Satz des Servers (`_gsAiProxySatz`) | keinen Satz aus dem HTTP-Status raten („API Key ungültig" für ein gesperrtes Konto); ein neuer Typ steht in BEIDEN Listen — `sicherheit_check` 98_schluss_b hält sie gegeneinander |
@@ -3411,6 +3411,23 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 > „come“ heisst spanisch „isst“, italienisch „wie“ und englisch „komm“. **Wer ein
 > Vokabular um eine Sprache erweitert, misst die HARMLOSEN Sätze der anderen
 > Sprachen mit** (`scan_check` N1, drei Klassen: dringend · Hinweis · harmlos).
+>
+> **Eine Erkennung misst man mit Sätzen, die jemand anders schrieb — und ihre Fehlalarme mit Fallen, die man selbst
+> baut** (v33.NEU5). Die 46 Notfall-Sätze von N1 waren grün. Von 390 Notfall-Sätzen aus fremder Hand (der Schreiber kannte
+> die Regel nicht) brachten auf v33.139 nur 98 „SOFORT 145“ und 68 die ruhige Zeile; **224 blieben ganz ohne Nummer**:
+> „Mein Kind erbricht nach Beeren“, „hat eine Beere im Mund“, Saft im Auge, Dünger getrunken, Mundart. Die zweite Stufe
+> (`_gsNotfallMehr`) liest ein ZEICHEN und einen GRUND zusammen. Vier Regeln aus dem Bau:
+> 1. **Ungelesen messen, die Zahl aufschreiben, dann erst lesen.** Auf den letzten 100 Notfällen, bevor sie jemand las: 20 → 75.
+>    Danach an ihnen nachgebessert, sind sie keine Messung mehr, sondern ein Prüfstand.
+> 2. **Fremde harmlose Sätze sind zu brav.** In 450 davon fand sich ein einziger neuer Fehlalarm; in 210 selbst
+>    gebauten Fallen hundert: „Irgendwas hat meinen Basilikum gefressen“, „Der Oleander hat mich 40 Franken gekostet“,
+>    „Slugs ate my foxgloves“. Eine Falle schreibt man zu jedem WORT der Regel, in jeder Sprache, BEVOR man sie ändert.
+> 3. **Eine Pflanze ist in dieser App oft selbst die Patientin** („ihm geht es schlecht“, „bekommt keine Luft“, „kahl gefressen“),
+>    und ein Wort der Küche oder des Geldes klingt wie Verzehr („probiert“, „gekostet“, „verputzt“). Gegessen hat nur, wer
+>    essen kann; ein schwaches Zeichen (zittert, hustet, komisch) braucht einen Verdacht.
+> 4. **Nur hinzufügen ist eine Bauform, kein Vorsatz.** Die zweite Stufe kehrt bei „dringend“ sofort zurück und gibt sonst
+>    mindestens die Stufe der ersten; N1b hält jeden Satz der Sammlung gegen seine Stufe von vorher. Darum löst „Kübel“ weiter die 145 aus:
+>    eine Warnung wegzunehmen, auch eine falsche, entscheidet Fernando (Brett bab22739).
 >
 > **Und ein Fall wandert nicht zwischen Pruefstaenden.** `scan_check` fuehrt
 > seine Faelle IN der Seite aus (`p.evaluate` ueber den Funktionsrumpf),

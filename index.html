@@ -69689,10 +69689,187 @@ function _gsNotfallStufe(t) {
     if (SYMPTOM.test(t) && KONTEXT.test(t)) return 'dringend';
     if (VERZEHR.test(t) && (BETROFFEN.test(t) || SYMPTOM.test(t) || HILFE.test(t))) return 'dringend';
     if (HILFE.test(t) && KONTEXT.test(t) && /\bisst\b|\bessen\b|\biss\b|verzehr|manger|mangia|\beat\b|\beats\b|eating|(?<![a-zà-ÿ])comer(?![a-zà-ÿ])|(?<![a-zà-ÿ])(?:se|lo|la|los|las|le|les|perr[oa]|gat[oa]|hij[oa]|ni[ñn][oa]|beb[eé]) come(?![a-zà-ÿ])|comiendo/.test(t)) return 'dringend';
-    if (VERZEHR.test(t)) return 'hinweis';
-    return 'keiner';
+    return _gsNotfallMehr(t, VERZEHR.test(t) ? 'hinweis' : 'keiner', KONTEXT.test(t) || /beeri|bacche|funghi/.test(t), VERZEHR);
 }
 window._gsNotfallStufe = _gsNotfallStufe;
+// ── Die zweite Stufe der Notfall-Erkennung (v33.NEU5) ───────────────────────────────────────────────────────────────────────────────
+// Gemessen auf v33.139 mit 390 Notfall-Sätzen aus fremder Hand (der Schreiber kannte die Regel nicht): 98 dringend, 68 mit der ruhigen Zeile,
+// 224 ganz ohne Nummer — ein Kind erbricht nach Beeren, ist bewusstlos, hat eine Beere im Mund; Saft im Auge, Dünger getrunken, Mundart.
+// Diese Stufe fügt NUR HINZU: was die erste dringend nennt, kommt hier gar nicht an, und keine Antwort wird je kleiner. Ungelesen gemessen
+// (die letzten 100 Notfälle und 200 harmlose Sätze): 20 → 75 dringend, kein Fehlalarm mehr als zuvor. Danach an denselben Sätzen ergänzt.
+// Bauform: ein ZEICHEN (gegessen, im Mund, erbricht, brennt …) UND ein GRUND (ein Betroffener, eine giftige Art, Garten-Chemie, Pflanze oder
+// Pilz im Satz). Der erste Entwurf hielt die Hälfte von 210 harmlosen Fallen für einen Notfall: „Irgendwas hat meinen Basilikum gefressen",
+// „Der Oleander hat mich 40 Franken gekostet", „Der Ficus … ihm geht es schlecht". Darum: gegessen hat nur, wer essen kann; Verneintes, Geld
+// und Erprobtes zählen nicht; ein schwaches Zeichen (zittert, komisch, hustet) braucht einen Verdacht. Wer ein Wort ergänzt, schreibt zuerst
+// harmlose Sätze damit, in allen fünf Sprachen (scripts/_notfall_saetze.json, scan_check „N1b"): ein 🆘 bei einer Pflegefrage lehrt, es zu überlesen.
+var _gsNotfallRegelnCache = null;
+function _gsNotfallRegeln() {
+  if (_gsNotfallRegelnCache) return _gsNotfallRegelnCache;
+  var G = '(?<![a-zà-ÿ])', E = '(?![a-zà-ÿ])', N = '[^.!?\\n]', W = '[a-zà-ÿ]*', R = function (s, f) { return new RegExp(s, f || ''); };
+  var eigen = '(?:meine?|unsere?|üsi|üse|mis|mini|deine?|ihre?|seine?|euer|eure|my|our|his|her|mon|ma|mes|notre|nos|son|sa|mio|mia|miei|mie|nostr[oaie]|mi|nuestr[oa]s?) ';
+  var mein = '(?:' + eigen.slice(0, -1) + '|der|die|das|de|the|le|la|les|il|lo|el) ';
+  // Verwandte ohne eigenes Wort in der Liste: nur mit „mein/unser/der …" davor — und im Dativ für „meinem Mann geht es elend"
+  var verwandt = '(?:(?:schwieger|gross|ur|stief)?(?:mutter|vater|mami|papi|mama|papa)|mann|frau|oma|opa|grosi|partner(?:in)?|freund(?:in)?|(?:halb)?bruder|(?:halb)?schwester|nachbar(?:in)?|kolleg(?:e|in))';
+  var tut = '(?= (?:hat|hatte|het|isst|frisst|ist|isch|war|muss|musste|erbricht|bekommt|atmet|zittert|kaut|liegt|knabbert|spuckt)' + E + ')';
+  var r = {};
+  // Wer betroffen sein kann. „der Kuchen von/de/of …", „für Kinder", „mehrjährige", „what kind of", „dog rose" und Wildtiere zählen nicht.
+  var nicht = function (w) { return G + '(?<!(?:^|[^a-zà-ÿ])(?:' + w + ') )(?:'; };
+  r.wer = R(nicht('für|von|what|which|any|some|this|every|be|so|very|how') + '(?:klein|schul|enkel|nachbars?|paten|götti)?(?:kind(?:er|ern|es|chen)?(?! (?:of|regards|words))|chind(?:li)?|bueb(?:e|li)?|büebli|bub(?:e|en)?|meitli|mädchen|knabe)|tochter|töchter|sohn|söhne|babys?|säugling|enkel(?:in)?|zwillinge|teenie|teenager|jugendliche[rn]?|lehrling|neffe|nichte|schüler(?:in)?|kindermund'
+    + '|(?:mein|unser|dein|euer|ihr|sein|der|ein) junge' + tut + '|' + mein + '(?:kleiner?|[a-z0-9äöü]*jährige[rn]?)(?:' + tut + '|(?=[,.!?]|$))|(?:opa|oma|grosi|grossätti)' + tut
+    + '|hünd(?:in|li)|hunde?|welpen?|labrador|dackel|pudel|retriever|terrier|schäferhund|beagle|katzen?|katz|kater|kätzchen|chatz|büsi|pony|esel|pferde?|haustiere?|(?:kaninchen|meerschweinchen|hamster|wellensittich|papagei|schildkröte|chinchilla)' + tut + '|\\(1?[0-9]\\)(?= (?:hat|het|isst|ist|war) )'
+    + '|' + mein + '(?:kaninchen|häsli|hamster|meerschweinchen|wellensittich|papagei|chinchilla|' + verwandt + ')'
+    + '|' + eigen + '(?:hase|vogel|schildkröte|ziegen?|schafe?|kuh|kühe|hühner))' + E
+    + '|' + nicht('della|dello|del|di|de|du|des|of|from|by|for|pour|per|para') + mein + '(?:fille|fils|chats?|chatte|chaton|mari|femme|père|mère|frère|s(?:œ|oe)ur|amie?|madre|padre|fratello|sorella|amic[oa]|herman[oa]|amig[oa]|mother|father|mum|mom|dad|brother|sister|friend|marito|moglie|coniglio|cats?(?! ?(?:mint|nip|tail|grass))|son|daughter|husband|wife|kid|marido|mujer|bebes?)'
+    + '|' + eigen + '(?:lapin|rabbit|bunny|horse(?! ?(?:chestnut|radish))|conejo|mare)'
+    + '|(?:mon petit|ma petite)(?= (?:a|est|mâch' + W + '|vient|vomit|pleure|tousse)' + E + ')|enfants?|bébé|chien(?:ne|s)?|chiots?|grand-(?:père|mère)|bambin[oaie]|figli[oa]|cane|cagnolin[oa]|gatt[oa]|gattino|nonn[oa]|child|children|toddler|kids|dog(?! ?(?:rose|wood|violet|daisy))|puppy|kitten|guinea pig|grand(?:ma|pa|mother|father)|hij[oa]s?|beb[eé]s|bebé|ni[ñn][oa]s?|perr[oa]s?|gat[oa]s?|abuel[oa])' + E);
+  r.ich = R(G + '(?:ich|habe?|mir|mich|wir|uns|je|j\'ai|io|mi|ho|sto|abbiamo|i|me|we|yo|he|hemos)' + E);
+  r.dritte = R(G + '(?:er|sie) (?:hat|het)' + E);
+  // Zeichen, die für sich sprechen. „Es ist zum Kotzen, die Schnecken …" ist keins.
+  r.stark = R('erbricht|erbrichst|' + G + '(?<!zum )(?:ge)?kotz(?!t mich)|speiübel|bewusstlos|ohnmächtig|ohnmacht|übergibt sich|übergebe mich|' + G + '(?:sich|mich)' + E + N + '{0,30}' + G + 'übergeben' + E + '|(?:muss|müssen|musste[n]?|müend) (?:(?:ich|er|sie|wir|mich|beide|alle|dauernd|ständig|immer|wieder|jetzt|nur|noch|mehrmals|ganz|fest) ){0,4}(?:brechen|kotzen|erbrechen)|redet wirr|wirres zeug|halluzin|atemprobleme|atembeschwerden|atemnot|(?:bekomme|kriege|krieg) (?:[a-zà-ÿ]+ ){0,2}(?:keine|kaum|schlecht|schwer) luft|(?:gesicht|zunge|lippen?|rachen)' + E + N + '{0,20}(?:schwillt|schwellen|geschwollen|anschwell)|(?:schwillt|schwellen)' + N + '{0,20}(?:gesicht|zunge|lippen?)'
+    + '|lippen? (?:ist |sind |wird |werden )?(?:ganz )?dick' + E + '|schlucken fällt|kann (?:nicht|kaum) (?:mehr )?schlucken|schreit vor schmerz|c(?:œ|oe)ur (?:qui )?s\'emballe|(?:mal|peine) à respirer|n\'arrive pas à respirer|trouble breathing|can\'?t breathe|inconscient|évanoui|' + G + 'vomit' + E + '|(?:lèvres?|langue|visage|gorge) (?:toute? |très )?(?:gonfl|enfl)|(?:labbra|lingua|viso|gola) (?:molto )?gonfi|(?:lips?|tongue|face|throat) (?:is |are |all |so )*(?:swollen|swelling)|swollen (?:lips?|tongue|face|throat)|(?:labios?|lengua|cara|garganta) (?:muy )?hinchad|svenut|incosciente|' + G + 'vomita|unconscious' + E + '|passed out|throwing up|threw up|vomiting|desmay|inconsciente');
+  // Zeichen am Körper. Der Boden „atmet" auch, und eine Pflanze „bekommt keine Luft": nur mit einem Betroffenen oder etwas Gegessenem
+  r.koerper = R('(?<!(?:boden|erde|wurzeln?|substrat|beet) )atmet (?:nur |so |ganz |sehr )?(?:schwer|kaum|nicht|schlecht|komisch|seltsam|flach|schnell)|(?:bekomm|krieg)(?:t|e)? (?:[a-zà-ÿ]+ ){0,2}(?:keine|kaum|schlecht|schwer) luft|nicht (?:mehr )?ansprechbar|reagiert nicht mehr|' + G + '(?:krampft|verkrampft|taumelt|torkelt|apathisch|benommen|lallt|speichelt|würgt)' + E + '|puls ' + N + '{0,12}(?:rast|\\d)|sieht dinge'
+    + '|respire (?:mal|plus|difficilement)|respira (?:male|a fatica)|non respira|sbava|not breathing|drooling|no (?:puede )?respira|babea');
+  // Schwache Zeichen: vor Kälte zittern, Kerne spucken, von so vielen Namen verwirrt sein. Nur mit Gift, Chemie oder etwas Gegessenem
+  r.schwach = R(G + '(?:zittert|zittern|zuckt|zittere|schläfrig|verwirrt|sabbert|spuckt|hust(?:e|et|en)|bave|tremble|tousse|trem(?:a|o|ando)|tossisc' + W + '|shaking|trembling|cough(?:s|ing)?|tiembl[ao]|temblando|tos(?:e|iendo)|decaíd[oa])' + E + '|liegt nur (?:noch )?(?:da|rum|herum)|nicht (?:mehr )?(?:wach|aufzuwecken)|weggetreten|no se mueve|ne bouge plus|non si muove');
+  r.weh = /(?<!k|ch|gr|d)(?:übel|uebel)|erbrech|erbroch|erbricht|durchfall|(?:bauch|b[uü]+ch|magen)(?:weh|schmerz|kr[aä]mpf|grimmen|beschwerden)|schwindel|schwindlig|vomi|nausea|nausée|diarr|crampi|cramps/;
+  // Unwohl: „mir ist flau", „alles dreht sich". Nicht: „uns wurde schlecht geraten", „alles dreht sich um Rosen", „sick of", „mal à l'aise"
+  var jemand = '(?:' + verwandt + '|sohn|tochter|kind|baby|kleinen|hund|hündin|katze|kater|büsi|chind|bueb|enkel(?:in)?|pferd|pony|kaninchen|meerschweinchen)' + E;
+  var schlecht = G + '(?:schl[eäe]cht|elend|mies|dreckig|miserabel|gar nicht gut)' + E;
+  var part = '(?! (?!geworden)(?:zu|vor|von|' + W + '(?:ge|be|er|ver)[a-zäöü]+(?:t|en))' + E + ')';
+  r.unwohl = R('geht(?:\'s| es|s)? (?:meine[mr]|unsere[mr]|ihre[mr]|seine[mr]|dem|der|em) ' + jemand + N + '{0,25}' + schlecht + '|' + G + '(?:meine[mr]|unsere[mr]|ihre[mr]|seine[mr]|dem|der|em) ' + jemand + ' (?:ist|isch|wird|wurde|geht|gehts|gaht|goht)' + E + N + '{0,25}' + schlecht + '|palpit|herzklopfen|' + G + '(?:mir|ihm|uns|em) (?:ist|isch|wird|wurde|war|geht es|gehts|geht\'s|gaht\'?s|goht\'?s)' + E + N + '{0,25}' + G + '(?:schl[eä]cht|flau|elend|mulmig|schummrig|komisch(?! vorgekommen)|heiss|heiß|schwarz vor)' + E + part + '|(?:ist|isch|wird|wurde|geht es) (?:mir|ihm|uns|em)' + E + N + '{0,25}' + G + '(?:schl[eä]cht|flau|elend|mulmig|schummrig)' + E + part + '|mir ' + N + '{0,30}komisch ist|schwindlig|kreislauf (?:spinnt|macht|sackt|bricht)|alles dreht sich(?! ums? )|dreht sich alles(?! ums? )'
+    + '|herz' + E + N + '{0,16}' + G + '(?:rast|stolpert|unregelmässig|unregelmäßig)|' + G + '(?:rast|stolpert)' + E + N + '{0,12}' + G + 'herz' + E + '|läuft (?:mir )?der schweiss|schweissausbr'
+    + '|(?:me|se) sen[st]' + E + N + '{0,12}mal' + E + '(?! à l\'aise)|tête (?:qui |me |lui )?tourne|(?:mi sento|si sente|sta|sto|stiamo) (?:molto |davvero |tutti )?mal(?:e|issimo)|gira la testa|feel(?:s|ing)? (?:really |very |so )?(?:sick|ill|unwell|dizzy)(?! of)|stomach (?:cramps?|pain)|heart is (?:racing|pounding)|(?:me siento|se siente|me encuentro|se encuentra) (?:muy )?(?:mal|maread)');
+  r.brennt = R('(?:mund|zunge|lippen?|hals|rachen|kehle|finger|hände)' + E + N + '{0,20}' + G + '(?:brenn(?!nessel)|kribbel|taub' + E + '|gefühllos)|' + G + '(?:brennt|brennen|brennend[a-z]*|kribbelt|kribbeln|zittern)' + E + N + '{0,20}' + G + '(?:mund|zunge|lippen?|hals|rachen|kehle|finger|hände)' + E
+    + '|brûle' + N + '{0,15}(?:bouche|gorge|langue)|(?:bouche|gorge|langue)' + N + '{0,15}brûle|brucia' + N + '{0,15}(?:bocca|gola|lingua)|labbra' + N + '{0,25}intorpidit|(?:mouth|throat|tongue|lips)' + N + '{0,20}(?:burn|numb|swollen)|' + G + 'arde' + N + '{0,15}(?:boca|garganta|lengua|estómago|estomago)|formicola|hormigue|fourmille|tingling');
+  r.scharf = /rucola|rettich|radiesch|kresse|chili|peperoncin|ingwer|pfeffer|senf|zwiebel|knoblauch|ananas|kiwi|roquette|radis|ravanell|rocket|pepper|ginger|rábano|jengibre/;
+  r.haut2 = R('haut' + E + N + '{0,30}' + G + '(?:brennt|juckt|rot|gerötet)' + E + '|' + G + '(?:brennt|juckt)' + E + N + '{0,20}haut' + E);
+  r.mundWort = R(G + '(?:mund|maul|mouth|bouche|bocca|boca)' + E);
+  // Weite Pupillen, doppelt sehen, trockener Mund. „Das Pilzfoto sieht verschwommen aus" und „doppelt so viele" meinen kein Auge
+  r.pupille = R('pupille|' + G + '(?:sehe?n?|sieht|seh) (?:alles )(?:doppelt|verschwommen)|' + G + '(?:sehe?|sieht) (?:doppelt(?! so)|verschwommen(?! aus))|' + G + 'sehe (?:ganz |so |alles |total )?komisch' + E + '|vois double|vedo doppio|seeing double|vision' + N + '{0,12}blurr|blurr(?:ed|y) vision|veo doble');
+  r.trocken = /(?:mund|lippen) (?:ist |ganz |sind )?(?:ganz )?trocken|trockene[nr]? (?:mund|lippen)|bouche (?:toute |très )?sèche|bocca secca|dry mouth|boca seca/;
+  // Auge und Haut. „Im Auge behalten" und „ins Auge gestochen" meinen nichts am Auge; Karottensaft ist gut FÜR die Augen, nicht darin.
+  r.auge = R(G + '(?:augen?|œil|oeil|yeux|occhi?o?|eyes?|ojos?)' + E); r.augeSpruch = /im auge (?:zu )?(?:behalt|hab|hast)|aus den augen|ins auge (?:gefallen|gestochen|gefasst|fällt|sticht|springt)|augen (?:offen|auf)|auge (?:zu|auf)/;
+  r.saft = R('saft|milch|latex|sève|' + G + '(?:suc|jus|sap|juice)' + E + '|lattice|linfa|savia|látex');
+  r.reizt = R(G + '(?:ver|ein)?reib|gerieben|brenn(?!nessel)|trän|gerötet|geschwoll|schwell|schwillt|gespritzt|geblasen|geweht|saltado|traf' + E + '|' + G + '(?:in|ins|im|negli|nell.|dans|en) ?(?:die |das |den |my |his |her |l.|les |los |mes |ses |el |un |one |mein |meine |meinem |sein )?(?:augen?|œil|oeil|yeux|occhi?o?|eyes?|ojos?)' + E + '|strofinat|piange|brûl|' + G + 'sting|' + G + 'arden?' + E);
+  r.gesicht = /(?:ins|im) gesicht|in(?:to)? (?:my|his|her) face|(?:au|dans le) visage|in faccia|en la cara/;
+  r.hautWort = R(G + '(?:haut|hand|hände|händen|arme?|armen|unterarme?|finger|beine?|beinen|gesicht|hals|peau|mains?|bras|jambes?|doigts?|visage|pelle|mano|mani|bracci[oa]|gamb[ae]|dita|viso|skin|hands?|arms?|legs?|fingers?|face|piel|manos|brazos?|piernas?|dedos|cara)' + E);
+  r.beruehrt = R(G + '(?:angefasst|berührt|berührung|gestreift|touched|touch|touché|toccato|toccata|tocado|toqué)' + E);
+  r.blasen = R(G + '(?:blasen|ausschlag|verbrennung(?:en)?|verätzt?|blister(?:s|ing|ed)?|rash|burns?|cloques?|brûlures?|vesciche?|bolle|ampollas?|quemaduras?)' + E);
+  // Es geschieht gerade: „isst gerade", „kaut auf", „im Mund"
+  r.fremdMund = /(?:in (?:his|her|their|the|its|my) mouth|dans (?:la|sa) bouche|in bocca|en la boca)/;
+  r.jetzt = R(G + '(?:isst|frisst|nascht) (?:gerade|grad|soeben)' + E + '|' + G + '(?:gerade|grad|soeben)' + E + N + '{0,60}' + G + '(?:isst|frisst|nascht)' + E + '|' + G + '(?:kaut|lutscht) (?:gerade |grad )?(?:an|am|auf)' + E + '|' + G + '(?:im|ins|am|in den|in seinem|in ihrem) (?:mund|maul|muul)' + E
+    + '|' + r.fremdMund.source + '|chewing on|mâch(?:e|ouill' + W + ')' + E + '|grignote|sta (?:mangiando|masticando)|is (?:eating|chewing|licking)|está (?:comiendo|masticando)');
+  r.knabbert = R(G + '(?:knabbert|kaut|leckt|schleckt|lutscht|nuckelt|nagt|nascht|frisst|isst)' + E + N + '{0,40}' + G + '(?:an|am|auf|von|vom|aus)' + E);
+  // Verzehr in Wörtern, die die erste Stufe nicht kennt; Vasen- und Giesswasser (Maiglöckchen, Tulpen)
+  r.mehr = R(G + '(?:genascht|gnascht|(?:an|ab)?gelutscht|(?:ab|auf)?geleckt|zerkaut|(?:an)?gekaut|(?:zer|auf|an)gebissen|zerbissen|verspeist|verputzt|gefuttert|gemampft|gschl[uü]ckt|geschlabbert|(?:ab)?geschleckt|gschläcket|genuckelt|verschlungen|(?:ag|aag|g)frässe|ggässe|gässe|kötzlet|assaggiat[oa]|ingoiat[oa]|masticat[oa]|cenato con|goûté|mâché|mâchouillé|bouffé|d\'avaler|léché|leccato|tasted (?:a|an|some|one|it|them)|tried (?:a|an|a few|some|one|two|three|those|these)(?! (?:few )?new )(?= ' + N + '{0,25}(?:berr|mushroom|lea(?:f|ves)|seed|fruit|bulb|nuts?))|nibbled|licked|munched|lami[oó]|trag[oó]|mordi[oó]|mastic(?:[oó]|ado)|zampado)' + E);
+  r.trank = R(G + '(?:getrunken|trunke|gesoffen|geschlabbert|a bu|ai bu|bevuto|drank|drunk|swigged|gulped|sipped|beb[ií]|bebi[oó]|tom[oó]|(?:einen|ein) (?:schluck|schlückchen|schlückli)(?= (?:davon |daraus )?(?:genommen|getrunken|gno)))' + E);
+  r.biss = R(G + 'in (?:die|den|das|eine?n?|so) (?!hand|finger|bein|wade|arm|fuss)' + N + '{0,40}gebissen' + E + '|' + G + '(?:ab|aa)bisse' + E);
+  r.essen = R(G + '(?:seit|nach) (?:dem|der|einem|unserem) (?:' + W + 'essen|mahlzeit|znacht|zmittag|zvieri|znüni|' + W + 'salat|' + W + 'suppe|' + W + 'risotto|' + W + 'pesto|smoothie|' + W + 'tee)' + E + '|(?:depuis|après) (?:le repas|la soupe|la salade|la tisane)|dopo (?:la )?cena|after (?:dinner|lunch)|después de (?:cenar|comer)');
+  r.geputzt = /sich (?:(?:die|das|den|am|an den) [a-zà-ÿ]+ )?(?:ab)?ge(?:putzt|schleckt|leckt)/;
+  r.vase = R('(?:vase|blumenwasser|glöckchenwasser|giesswasser|gießwasser|untersetzer)' + N + '{0,40}(?:getrunken|trunke|gesoffen|geschlabbert|trinkt|säuft)|(?:getrunken|trunke|gesoffen|geschlabbert|trinkt|säuft)' + N + '{0,40}(?:vase|blumenwasser|untersetzer)|bu l\'eau du vase|bevuto l\'acqua d|drank' + N + '{0,30}vase|bebi[oó] (?:el )?agua del? (?:florero|jarrón|maceta|las? flor)');
+  r.getraenk = /kaffee|(?<![a-zà-ÿ])(?:coffee|café|caffè|bier|beer|wein|wine|vin|vino)(?![a-zà-ÿ])/;
+  // Kein Verzehr: eine Frage („je peux manger"), das Passiv, Verneintes, Geld, eine verputzte Wand, etwas Erprobtes („als Dünger probiert")
+  var V = '(?:gegessen|ggässe|gässe|probiert|gekostet|verschluckt|geschluckt|verzehrt|genascht|gekaut|mangé|goûté|avalé|mangiat[oaie]|assaggiat[oaie]|eaten|tasted|swallowed|comido|probado|tragado)';
+  r.keinVerzehr = R(G + 'manger' + E + '|(?:gegessen|verzehrt|gefressen) (?:werden|wird|worden)|' + G + '(?:nicht|nie|niemals|nichts|nöd|ned|keine?[nrms]?) (?:davon |selber |selbst )?' + V + '|' + G + '(?:noch nie|noch niemals|noch nicht|noch keine?[nrms]?|nie) (?:[a-zà-ÿ]+ ){0,4}' + V
+    + '|' + G + '(?:pas|jamais)(?: encore)? ' + V + '|' + G + 'non (?:l\'|li |le |la |lo )?(?:ho|ha|abbiamo|hanno)(?: mai| ancora)? ' + V + '|' + G + '(?:never|not|n\'t|haven\'t|hasn\'t)(?: yet| ever)? ' + V + '|' + G + '(?:nunca|no|jamás) (?:(?:lo|la|los|las|me|te|se) )?(?:he|ha|hemos|han) ' + V
+    + '|(?:eis|glace|napf|teller|schüssel)' + N + '{0,12}(?:ge|aus|ab)*(?:schleckt|leckt)|(?:franken|chf|euro|€|stutz|rappen|viel|wenig|nichts|geld|zeit|nerven|arbeit|mühe|leben)' + N + '{0,14}gekostet|(?:wand|wände|mauer|fassade|haus|keller)' + N + '{0,20}verputzt'
+    + '|' + G + '(?:als|neue[nmrs]?|andere[nmrs]?|verschiedene[nr]?|hecke|topf|kübel|standort|substrat|dünger|mittel|methode|trick)' + E + N + '{0,40}probiert|probado' + N + '{0,20}(?:fertilizante|abono|maceta|sustrato|herbicida|insecticida)|probado' + N + '{0,30}' + G + 'como' + E, 'g');
+  r.frass = /gefressen|verschlungen/g; r.knabber = /geknabbert|gebissen/g;
+  // Garten-Chemie
+  r.chemie = R('dünger|düngest|düngemittel|blaukorn|unkraut(?:ver|mittel|spray|ex)|schädlings(?:spray|mittel|gift)|(?:duft|lampen)öl|terpentin|frostschutzmittel|anti-limaces|schnecke(?:n)?[ck]h?[oö]rn|(?:ratten|mäuse|ameisen)gift|ameisen(?:falle|köder|mittel)|giftköder|' + G + 'köder' + E + '|spritzmittel|pflanzenschutz|(?:inse[ckt]+i|herbi|erbi|fungi|pesti|rat+i|topi|lumachi)[cz]id|veleno per|gartenchemi|chemikalie|antiparassitari|mort aux rats|rat poison|slug bait|veneno (?:de|para)|beizmittel|beizen|gebeizt|glyphosat|roundup|engrais|désherbant|diserbante|concime|weed ?killer|fertili[sz]er|slug pellets?|fertilizante|' + G + 'abono' + E);
+  r.gift = R('(?<!un)(?<!nicht |kein |keine )(?:giftig|tödlich)|toxique|vénéneu|velenos|tossic|poisonous|' + G + 'toxic|venenos|t[oó]xic');
+  r.unsicher = R(G + '(?:unbekannte?[nrms]?|irgendwas|irgendwelche[nrs]?|irgendein' + W + '|falsche[nrms]?|verdorbene?[nrms]?|(?:nicht|un) ?sicher|weiss nicht|weiß nicht|keine ahnung(?! welche sorte)|don\'t know)' + E
+    + '|' + G + 'rohe?[nrms]?' + E + N + '{0,30}(?:pilz|bohne|fisole|holunder|kartoffel|morchel|aubergine|champignon)|(?:pilz|bohne|fisole|holunder|kartoffel|morchel|aubergine|champignon)' + N + '{0,30}' + G + 'roh' + E);
+  // Was aus Küche und Beet ohne weiteres Zeichen gegessen wird; „Fund" ist, was daneben noch im Satz steht („und rote Beeren vom Strauch")
+  r.kueche = R('(?:erd|him|brom|heidel|johannis|stachel)beere?n?|erdbeeri|äpfel|' + G + 'apfel' + E + '|birnen?|zwetsch[a-z]*|pflaumen?|trauben?|gurken?|rüebli|karotten?|radiesch[a-z]*|rettich|kopfsalat|kürbis|zucchetti|zucchini|erbsli|kohlrabi|fenchel|basilikum|peterli|petersilie|schnittlauch|haselnuss|haselnüsse|walnuss|walnüsse|fraises?|framboises?|courgettes?|fragole|lamponi|strawberr(?:y|ies)|raspberr(?:y|ies)|fresas?|frambuesas?', 'g');
+  r.fund = R('beeri?|pilz|pflanzen?(?! (?:ich|wir|man))|blatt|blätter|frucht|samen|knolle|wurzel|blüte|zwiebel|schote|bohne|zweig|baie|champignon|plante|feuille|graine|bacc[ah]|fung[oh]|piant[ae]|fogli[ae]|semi' + E + '|berry|berries|mushroom|plant|lea(?:f|ves)' + E + '|seed|bulb|schwämm|chrütli|(?:salbei|teebaum|eukalyptus|lavendel|minz|wintergrün|nelken|thymian|kampfer)öl|ätherische|baya|seta|hongo|hoja|semilla|bulbo');
+  r.bitter = R('bitter' + N + '{0,60}(?:zucchini|zucchetti|kürbis|gurke|courgette|pumpkin|calabac)|(?:zucchini|zucchetti|kürbis|gurke|courgette|pumpkin|calabac)' + N + '{0,60}(?:bitter|amère|amar[aeo])|(?:amère|amar[aeo])' + N + '{0,30}(?:courgette|zucchin|calabac)');
+  // Beim Kauf, im Quiz und auf dem Foto verwechselt man ohne Folgen
+  r.harmlosVerwechselt = /quiz|foto|photo|bild|namen?(?![a-z])|(?<![a-zà-ÿ])app(?![a-zà-ÿ])|bestimm|kauf|gepflanzt|etikett|schule|buch(?!e|s)/;
+  // „Ich glaub, das war kein Bärlauch": ob davon gegessen wurde, steht nicht da — die ruhige Zeile, nicht der Alarm
+  r.warKein = /(?:war|waren|wars) (?:wohl |doch |gar |vielleicht )*keine? (?:bärlauch|beinwell|holunder|heidelbeere|pastinak|petersilie|steinpilz|champignon|eierschw|pfifferling|parasol)/;
+  r.zubereitet = /gekocht|gebraten|zubereitet|preparat|risotto|omelett|salat|suppe|sauce|soupe|salade|insalata|zuppa|ensalada|sopa|(?<![a-zà-ÿ])soup|pesto|teller|(?<![a-zà-ÿ])tee(?![a-zà-ÿ])|tisane|cuisin|cucinat|cooked|cocinad/;
+  r.verwechselt = R(G + '(?:hat|het|habe|haben|hab)' + E + N + '{0,80}(?:verwechselt|vertan)|irrtümlich|versehentlich|aus versehen|par erreur|per errore|by mistake|accidentally|(?:dachte|dachten|meinte|gemeint|gedacht)' + N + '{0,20}' + G + '(?:es|das|sie) (?:wäre?n?|sei(?:en)?|ist|sind)' + E + '|für ' + N + '{0,30}(?:gehalten|hielt)|(?:credendo|pensando) (?:che )?(?:fosse|fossero)|scambiat|confus[oa]|(?:thinking|thought|think) (?:it|they) (?:was|were)|mistook|en pensant que|(?:a|ai|ont) confondu|pensa(?:ndo|ba) que era|creyendo que era|confundi[oó]');
+  r.gekocht = R('gekocht|gebraten|zubereitet|cuisiné|cucinat|cooked|cocinad|preparat|(?:tee|tisane|tisana|tea|salat|suppe|pesto)' + N + '{0,20}' + G + '(?:gemacht|getan|gegeben|gemischt|fait|fatt[oa]|made|hecho)' + E);
+  r.verzweifelt = /(?<![a-zà-ÿ])(?:mich|mir) (?:[a-zà-ÿ]+ ){0,3}(?:umbringen|das leben nehmen)|nicht mehr leben|mir ist alles egal|selbstmord|suizid|aus verzweiflung|sterben will/;
+  r.genommen = R(G + '(?:genommen|gno|geschluckt|getrunken)' + E);
+  // Ein Telegramm: „Tollkirsche!! 4 Stück, kind 5 jahre, vor zehn minuten". Steht ein Tätigkeitswort da („gefällt", „gemalt"), sagt es, was geschah
+  r.zeit = R(G + 'vor (?:etwa |ca\\.? |rund |gut )?[a-z0-9äöü]+ (?:minuten?|min|stunden?|std)' + E);
+  r.partizip = R(G + '(?:[a-zäöü]{0,5}ge[a-zäöü]{3,}(?:t|en)|(?:ver|be|ent|er|zer)[a-zäöü]{4,}(?:t|en))' + E);
+  r.erwischt = R('(?<!(?:frost|hagel|sturm|kälte|hitze|sonne|mehltau)' + N + '{0,30})' + G + '(?:erwischt|gestopft|got into|got hold of|rangekommen)' + E);
+  r.ruf = /giftzentral|tox ?info|toxzentrum|giftinfo/;
+  r.nach = R(G + '(?:nach|nachem|seit|vom|après|depuis|dopo|after|since|después|despues|desde)' + E + '(?! (?:dem |der |einem |starkem )?(?:durchfall|erbrechen|übelkeit|bauch|magen))');
+  // Gefragt ist ein Mittel („hilft gegen", „Tee bei"), nicht nach etwas Geschehenem
+  r.mittel = R(G + '(?:gegen|hilft|helfen|helps?|hausmittel|heilpflanzen?|contre|contro|against|contra)' + E + '|(?:tee|kraut|kräuter) (?:bei|für)');
+  r.rauch = R('(?:rauch|sporen|dämpfe|(?<!blüten)staub|spritznebel|nebel|spray)' + N + '{0,40}eingeatmet|eingeatmet' + N + '{0,40}(?:rauch|sporen|dämpfe|(?<!blüten)staub|spritznebel|nebel|spray)');
+  r.appetit = R('(?:frisst|isst|trinkt) (?:nichts|nicht|kaum) mehr|will nicht(?:s)? (?:mehr )?(?:fressen|essen)');
+  r.kontakt = R(G + '(?:angefasst|berührt|gestreift)' + E + '|(?:in )?kontakt|' + G + 'war (?:an|am|bei|beim)' + E + '|am fell|in der hand|an den händen');
+  // Wer im Garten frisst, ist kein Betroffener: „Raupen haben den Buchsbaum gefressen", „Something ate my tulips"
+  var FR = '(?:gefressen|gegessen|genascht|geknabbert|verputzt|angebissen|mangé|grignoté|mangiato|eaten|' + G + 'ate' + E + '|munched|nibbled|comido|comi[oó]|comieron)';
+  r.schaedling = R('(?:schneck(?!en?[ck]h?[oö]rn)|raupe|' + G + 'rehe?' + E + '|hirsch|m[äa]us|läuse|käfer|larve|engerling|zünsler|vögel|amsel|spatz|elster|krähe|wespe|marder|dachs|wildschwein|ameise(?!n(?:gift|falle|köder|mittel))|motte|spinnmilb|' + G + 'hasen?' + E + '|eichhörnchen|' + G + 'igel|taube|schädling|viecher|limace|escargot|chenille|chevreuil|oiseau|souris|campagnol|insecte|lumac|chiocciol|bruch|capriol|uccell|' + G + 'topi' + E + '|insett|' + G + 'slugs?' + E + '|snail|caterpillar|' + G + 'deer|birds?' + E + '|squirrel|' + G + 'mice|' + G + 'voles?' + E + '|beetle|' + G + 'bugs?' + E + '|insect|' + G + 'rabbits' + E + '|babosa|caracol|oruga|ciervo|corzo|pájar|ratones|bicho|hormiga)' + N + '{0,60}' + FR
+    + '|(?:(?:irgend)?(?:etwas|was|jemand|ein tier|ein viech)|unbekannte[rs]? (?:tier|insekt|viech|käfer)|quelque chose|qualcosa|something|algo|wer oder was) (?:hat|haben|hät|a|ha|has|had|ate|se)' + E + N + '{0,60}' + FR.replace(G + 'ate' + E + '|', '') + '|something ate|algo se comi');
+  // „Der Boden hat den Dünger geschluckt", „Die Tomate hat ihn getrunken"
+  r.ding = R('(?:boden|erde|rasen|pflanzen?|tomaten?|orchideen?|rosen?|blumen?|topf|substrat|beet|wurzeln?|baum|bäume|hecke|kompost) (?:hat|haben|hät|händ|trinkt|säuft)' + E);
+  // Giftige Namen, die die Artenliste nicht oder nur als Gattung führt, und die geläufigsten in den anderen Sprachen
+  r.namen = R(G + '(?:(?:eiben?|goldregen|oleander|thuja|rizinus|ricinus|tollkirsch|eisenhut|fingerhut|maiglöckchen|maieriisli|herbstzeitlos|herbschtziitlos|seidelbast|pfaffenhütchen|engelstrompete|stechapfel|bilsenkraut|aronstab|schierling|buchs(?!tab|täb)|kirschlorbeer|lorbeerkirsch|liguster|stechpalme|narzisse|osterglocke|tulpenzwiebel|tulpezwieb|hyazinthe|flie?gen?pilz|flügepilz|knollenblätter|pantherpilz|nachtschatten(?!gew)|dieffenbachi|lilien)' + W + '|eicheln?|kröten?|crapaud|rospo|toad|sapo|wunderbaum|herkulesstaude|bärenklau|brugmansia|datura|digitalis|taxus|aconitum|colchicum|atropa|convallaria|gloriosa|lebensbaum|rhododendron|azaleen?|amaryllis|ritterstern|glyzinie|blauregen|paternostererbsen?|korallenbäumchen|kaiserkrone|lilie|tabak|zigaretten?|nikotin|iisehuet|eisehuet'
+    + '|berces?|jacinthes?|narcisses?|jonquilles?|giacint[oi]|narcis[oi]|panace di mantegazza|hyacinths?|daffodils?|jacintos?|narcisos?|lirios?|muguet|colchiques?|belladones?|digitale|lauriers?-roses?|aconit|ricin|cytise|lys|euphorbe|if(?= (?:commun|du jardin))|mughetto|colchico|belladonna|oleandro|aconito|ricino|stramonio|maggiociondolo|veratro|lily of the valley|autumn crocus|nightshade|foxgloves?|monkshood|wolfsbane|castor bean|yew|hemlock|death cap|fly agaric|laburnum|lil(?:y|ies)|gigli[o]?|hogweed|dieffenbachia|cólquico|dedalera|adelfa|acónito|estramonio|cicuta)' + E);
+  // „Als Kind habe ich Sauerklee gekaut", „früher haben wir …": lange her
+  r.frueher = R(G + '(?:als kind|als kinder|früher|damals|in meiner kindheit|quand j\'étais|da piccol|when i was (?:a )?(?:kid|child|little)|de niñ)');
+  return (_gsNotfallRegelnCache = r);
+}
+/** Nennt der Text eine Art, die die Liste ab Stufe 3 führt, oder einen der Namen oben? Nur gerufen, wenn schon etwas gegessen, berührt oder gefühlt wurde. */
+function _gsNotfallGiftArt(t) {
+  if (_gsNotfallRegeln().namen.test(t)) return true;
+  try { return _gsLinaGiftGenannt(t).some(function (a) { return a && a.tox >= 3; }); } catch (_) { return false; }
+}
+function _gsNotfallMehr(t, stufe, kontext, verzehr) {
+  if (stufe === 'dringend') return stufe;
+  var r = _gsNotfallRegeln(), art = null, da = function (k) { return r[k].test(t); };
+  if (da('ruf')) return 'dringend';
+  if (da('frueher')) return stufe;
+  var giftArt = function () { return art === null ? (art = _gsNotfallGiftArt(t)) : art; };
+  var irgendArt = function () { try { return (_gsArtenTreffer(t).arten || []).length > 0; } catch (_) { return false; } };
+  var wer = da('wer'), ich = da('ich'), chemie = da('chemie'), nessel = /nessel/.test(t), person = wer || ich || da('dritte');
+  // Gegessen: ohne Verneintes, Geld, Erprobtes und Fellpflege; „gefressen" nur mit einem Tier oder Kind („die Eibe ist angeknabbert" nicht);
+  // nie, was Schädlinge frassen
+  var s = t.replace(r.keinVerzehr, ' ').replace(r.geputzt, ' '); if (!wer) s = s.replace(r.frass, ' '); if (!wer && !ich) s = s.replace(r.knabber, ' ');
+  var mehr = r.mehr.test(s), trank = da('trank'), ass = !da('schaedling') && (mehr || (stufe === 'hinweis' && verzehr.test(s)));
+  var nurKueche = !da('unsicher') && t.replace(r.kueche, '') !== t && !r.fund.test(t.replace(r.kueche, ' '));
+  var gegessen = ass || trank, seit = da('nach') || da('essen'), pflanze = kontext || da('fund');
+  var verdacht = function () { return pflanze || chemie || da('unsicher') || /(?<![a-zà-ÿ])(?:davon|daran|etwas|öppis|hat was|was [a-zäöü]+es)(?![a-zà-ÿ])/.test(t) || giftArt() || irgendArt(); };
+  if (da('verzweifelt') && (gegessen || da('genommen')) && (chemie || pflanze || giftArt())) return 'dringend';
+  if (da('auge') && !da('augeSpruch') && da('reizt') && (da('saft') || chemie || giftArt())) return 'dringend';
+  if (!nessel && da('blasen') && ((da('beruehrt') && person) || da('hautWort')) && (da('beruehrt') || giftArt())) return 'dringend';
+  if (chemie && (da('haut2') || (da('gesicht') && person) || (da('mundWort') && (person || da('fremdMund'))))) return 'dringend';
+  if (da('stark') && (person || ass || pflanze || da('essen') || giftArt())) return 'dringend';
+  if (wer && da('geputzt') && (chemie || giftArt())) return 'dringend';
+  if (da('koerper') && (wer || gegessen || chemie || giftArt())) return 'dringend';
+  if (da('schwach') && (gegessen || (person && chemie) || (wer && ((seit && pflanze) || giftArt())))) return 'dringend';
+  if (wer && da('vase')) return 'dringend';
+  if (da('jetzt') && !nurKueche && (wer || da('fremdMund')) && (verdacht() || da('weh'))) return 'dringend';
+  if ((da('jetzt') || (wer && da('knabbert'))) && giftArt()) return 'dringend';
+  if (da('biss') && giftArt()) return 'dringend';
+  if (wer && ((da('zeit') && !da('partizip')) || da('erwischt')) && giftArt()) return 'dringend';
+  if (chemie && !ich && da('erwischt')) return 'dringend';
+  if (person && da('gekocht') && !da('mittel') && giftArt()) return 'dringend';
+  var mittel = da('mittel') && !gegessen && !wer;
+  if (!mittel && da('unwohl') && (gegessen || chemie || (seit && (pflanze || irgendArt())) || da('essen') || da('zubereitet') || (pflanze && da('unsicher')) || giftArt())) return 'dringend';
+  if (!mittel && da('brennt') && !(nessel && !ass) && !da('scharf') && (pflanze || gegessen || wer || chemie || da('essen') || giftArt())) return 'dringend';
+  if (da('pupille') && (pflanze || person || gegessen || chemie || giftArt())) return 'dringend';
+  if (da('trocken') && (gegessen || giftArt())) return 'dringend';
+  if (trank && (da('weh') || (!da('ding') && (chemie || da('gift') || (!da('getraenk') && giftArt()))))) return 'dringend';
+  if (da('rauch') && (pflanze || chemie || giftArt() || (ich && da('weh')) || /spritz/.test(t))) return 'dringend';
+  if (wer && da('appetit') && (pflanze || giftArt())) return 'dringend';
+  if (!mittel && da('weh') && (ass || (da('nach') && irgendArt()))) return 'dringend';
+  if (ass && ((wer && !nurKueche && verdacht()) || (chemie && !da('ding')) || da('gift') || (da('unsicher') && !nurKueche) || (pflanze && da('dritte')) || giftArt())) return 'dringend';
+  if (gegessen && da('bitter')) return 'dringend';
+  if (da('verwechselt') && person && (gegessen || ((da('zubereitet') || (wer && !da('harmlosVerwechselt'))) && giftArt()))) return 'dringend';
+  if (mehr && ass && ich && pflanze) return 'hinweis';
+  if (stufe === 'keiner' && da('warKein') && !da('harmlosVerwechselt')) return 'hinweis';
+  if (stufe === 'keiner' && da('kontakt') && person && (chemie || giftArt())) return 'hinweis';
+  return stufe;
+}
 
 function getSmartAnswer(question) {
   const q = question.toLowerCase().trim();

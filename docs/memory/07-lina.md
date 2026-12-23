@@ -7,7 +7,8 @@ nichts auf dem Server ausser dem Gespraechsverlauf. Stand v33.34, gemessen.
 
 ```
 gsLinaSend()                                index.html, grep "async function gsLinaSend"
- ├─ _gsNotfallStufe(text)                    Vergiftungs-Notfall in vier Sprachen → Nummer ZUERST, Antwort trotzdem
+ ├─ _gsNotfallStufe(text)                    Vergiftungs-Notfall in fuenf Sprachen → Nummer ZUERST, Antwort trotzdem
+ │    └─ _gsNotfallMehr(…)                    v33.NEU5: zweite Stufe, fuegt NUR hinzu (Zeichen UND Grund, Regel 3a)
  ├─ gsLinaContext(text)                      Sprache · Pflanzenzahl (gsPflanzenZahl) · Region · Jahreszeit
  │    │                                      Einblick aus (gsLinaEinblickAn): NUR Sprache, Jahreszeit, ARTEN — sonst nichts
  │    ├─ gsLinaZahlen()                       Faellig · Alarme · Messwerte · letzter Scan · Aussaatfenster · Plan-Termine
@@ -454,6 +455,11 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
    schliesst, was ueber dem Verlauf liegt (`_gsLinaAnsichtenZu`), und das Fenster beginnt mit der 145, bis eine andere
    Frage kommt (`_gsLinaNotfallZeigen`). Wer eine weitere Ansicht ueber den Verlauf legt, schliesst sie dort mit
    (`sensor_check` „Lina 30", gemessen an den drei Ziffern auf dem Bildschirm).
+   **3a · Erkannt wird er in zwei Stufen**, fuer Lina, Scan-Chat, Offline-Chat und Menue-Suche dieselbe Funktion. Die zweite
+   (`_gsNotfallMehr`, v33.NEU5) kehrt bei „dringend" sofort zurueck und gibt sonst mindestens die Stufe der ersten: Sie kann keine
+   Warnung wegnehmen. Sie braucht ein ZEICHEN (gegessen, im Mund, erbricht, brennt …) UND einen GRUND (Mensch oder Tier, giftige Art,
+   Garten-Chemie, Pflanze im Satz). Wer ein Wort ergaenzt, schreibt zuerst harmlose Saetze damit in allen fuenf Sprachen
+   (`scripts/_notfall_saetze.json`; `scan_check` „N1b": jeder Notfall dringend, kein harmloser lauter, keiner leiser als zuvor).
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in
    keinem Datensatz steht, ist eine Erfindung mit Dezimalstelle.

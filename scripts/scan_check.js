@@ -2920,6 +2920,35 @@ const FAELLE = [
       return { ok: true, info: DRINGEND.length + ' Notfall-Sätze bringen die 145 · ' + HINWEIS.length + ' Verzehr-Sätze die Hinweiszeile · ' + HARMLOS.length + ' harmlose Fragen bleiben ohne' };
     },
   },
+  {
+    // v33.NEU5 — die zweite Stufe (_gsNotfallMehr). Gemessen auf v33.139 mit 390 Notfall-Sätzen aus fremder Hand: 98 dringend, 68 ruhige Zeile,
+    // 224 ohne Nummer. Der Fall hält drei Dinge an EINER Sammlung (scripts/_notfall_saetze.json, dort steht zu jedem Satz die Stufe von vorher):
+    // jeder Notfall bringt die 145 · kein harmloser Satz wird lauter als zuvor (de/fr/it/en/es) · KEIN Satz wird leiser — die zweite Stufe fügt
+    // nur hinzu. Wer eine Warnung der ersten Stufe wegnehmen will, muss hier die Zahl vor dem Satz ändern; das ist eine Entscheidung, kein Nebeneffekt.
+    name: 'N1b · Notfall in fremden Worten: jeder Notfall-Satz der Sammlung bringt die 145, kein harmloser in fünf Sprachen wird lauter, keiner leiser',
+    lauf: () => {
+      const d = window.__nfSaetze;
+      if (!d || typeof _gsNotfallStufe !== 'function') return { ok: false, warum: 'Satzsammlung oder _gsNotfallStufe fehlt' };
+      if (d.notfall.length < 450 || d.harmlos.length < 1000) return { ok: false, warum: 'die Sammlung ist geschrumpft (' + d.notfall.length + ' Notfälle, ' + d.harmlos.length + ' harmlose)' };
+      const rang = { keiner: 0, hinweis: 1, dringend: 2 }, st = (s) => rang[_gsNotfallStufe(String(s).toLowerCase())], f = [];
+      const zeig = (l) => '„' + l.slice(0, 4).map((x) => x[1].slice(0, 70)).join('" · „') + '"';
+      const stumm = d.notfall.filter((x) => st(x[1]) !== 2), lauter = d.harmlos.filter((x) => st(x[1]) > x[0]);
+      const leiser = [].concat(d.notfall, d.offen, d.harmlos, d.bestand).filter((x) => !(st(x[1]) >= x[0]));
+      if (stumm.length) f.push(stumm.length + ' von ' + d.notfall.length + ' Notfall-Sätzen ohne „SOFORT 145": ' + zeig(stumm));
+      if (lauter.length) f.push(lauter.length + ' harmlose Sätze lauter als zuvor: ' + zeig(lauter));
+      if (leiser.length) f.push(leiser.length + ' Sätze leiser als zuvor: ' + zeig(leiser));
+      // Ein Satz, den nur die zweite Stufe kennt, auf zwei Wegen der App (Lina und Scan-Chat rufen dieselbe Funktion: sensor_check „Lina 30", SL)
+      const satz = 'Mein Kind hat eine Beere im Mund';
+      if (!/SOFORT Tox Info Suisse/.test(String(getSmartAnswer(satz)))) f.push('der Offline-Chat bringt auf „' + satz + '" die Nummer nicht');
+      if (!_gsMenuNotfallTrifft(satz, [])) f.push('die Menü-Suche bietet auf „' + satz + '" den Notfall nicht an');
+      // Ein sehr langes Wort oder ein langer Text darf das Senden nicht aufhalten
+      const t0 = performance.now(); ['a'.repeat(20000), 'mir ist das '.repeat(1700), 'haut hand mund '.repeat(1300)].forEach(st); const ms = performance.now() - t0;
+      if (ms > 1500) f.push('drei lange Texte brauchen ' + Math.round(ms) + ' ms');
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      const neu = d.notfall.filter((x) => x[0] < 2).length;
+      return { ok: true, info: d.notfall.length + ' Notfall-Sätze dringend, ' + neu + ' davon erst durch die zweite Stufe · ' + d.harmlos.length + ' harmlose nicht lauter · ' + d.offen.length + ' noch offen · lange Texte ' + Math.round(ms) + ' ms' };
+    },
+  },
 
   // ── v33.61 · Paket „Sicherheit der vier Hauptfunktionen" ───────────────
   {
@@ -6522,6 +6551,7 @@ const FAELLE = [
   const da = await p.evaluate(() => (typeof DB !== 'undefined' && DB && DB.length) ? DB.length : 0);
   console.log('  Artenliste geladen: ' + da + ' Arten' + (da ? '' : '  ← ohne sie prueft dieser Stand nichts'));
   let kaputt = 0;
+  await p.evaluate((d) => { window.__nfSaetze = d; }, JSON.parse(require('fs').readFileSync(path.resolve(__dirname, '_notfall_saetze.json'), 'utf8')));   // N1b
   for (const f of FAELLE) {
     let r;
     try { r = await p.evaluate(new Function('return (' + f.lauf.toString() + ')()')); }
