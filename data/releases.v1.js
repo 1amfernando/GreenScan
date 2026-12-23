@@ -30,6 +30,45 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.118', date: '22.12.2026',
+      headline: 'Lina sagt von selbst, was ansteht: Frost, notierte Schädlinge, Ernte und Muster — gerechnet, ohne KI',
+      summary: 'L3 (proaktiv melden). Im leeren Gespräch steht über den Vorschlägen der Block „Mir fällt auf“, höchstens drei Punkte, jeder aus einer Rechnung, die es schon gibt: Frost aus gsFrostGefaehrdet (nur, was noch kommt, und nur aus einer Vorhersage mit bekanntem Stand bis GS_FROST_MELDEN_ALTER_H, der Grenze der lokalen Frost-Meldung; der Satz nennt Wetterdienst und Stand), ein Schädling oder eine Krankheit aus gsSchaedlingeNotiert (nur die Kategorie des Eintrags, die letzten 14 Tage, zitiert mit dem Tag, nichts über heute), die Ernte-Schätzung des Kalenders (nur mit Kulturdaten, „voraussichtlich“, die nächsten 7 Tage, nicht nach eingetragener Ernte, nie für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann — _gsPflanzeGiftig liest dafür _gsPflanzeArt und ein Binomen der Liste in variety) und das Muster aus L2. Nur mit Einblick; ohne Punkt keine Zeile, auch kein Leerzustand. Der Block ist keine Nachricht: nichts davon geht in den Verlauf, in die Cloud oder an die KI. „Lina fragen“ legt eine feste Frage ins Feld, gesendet wird erst mit Senden. Kein Push: der bräuchte den Server und einen Satz in der Datenschutzerklärung.',
+      user_summary: 'Wenn du Lina öffnest, sagt sie von selbst, was gerade ansteht: Frost für Pflanzen draussen, einen notierten Schädling, eine voraussichtliche Ernte oder eine Pflege, die oft später kam. Alles gerechnet aus deinen Daten, und nur, wenn es wirklich etwas gibt.',
+      user_items: [
+        {emoji:'❄️', bold:'Frost, mit Quelle und Stand:', text:' kommt Frost für eine Pflanze, die draussen steht, sagt Lina wann und wie kalt, und von wann die Vorhersage ist. Eine alte Vorhersage meldet nichts.'},
+        {emoji:'🐛', bold:'Was du notiert hast:', text:' einen Schädling oder eine Krankheit der letzten zwei Wochen zeigt sie mit dem Tag, an dem du ihn notiert hast.'},
+        {emoji:'🧺', bold:'Ernte voraussichtlich:', text:' für deine Pflanzungen schätzt sie aus der typischen Kulturdauer, was in den nächsten Tagen erntereif wird. Eine Schätzung, kein Versprechen — und nie für eine Pflanzung, deren Art die App als giftig kennt.'},
+        {emoji:'🌿', bold:'Lina fragen:', text:' der Knopf schreibt dir eine passende Frage ins Feld. Abgeschickt wird sie erst, wenn du sendest.'},
+        {emoji:'🛡️', bold:'Nur mit Einblick, nie leer gefüllt:', text:' ohne Einblick und ohne Anlass steht nichts da, auch kein „alles in Ordnung“.'},
+      ]
+  },
+  {
+    v: 'v33.117', date: '22.12.2026',
+      headline: 'Lina sieht, welche Pflege oft später kam als geplant — gerechnet aus deinem Pflegeverlauf, nie geraten',
+      summary: 'L2 (Muster erkennen). Die App rechnet aus den abgehakten Aufgaben jeder Pflanze (beide Listen, nur abgehakt — eine Notiz zählt nicht), wie viele Tage zwischen zwei Erledigungen lagen, und hält das gegen das Intervall. Zu spät ist ein Abstand über Intervall plus der Hälfte, mindestens zwei Tage; ein Muster sind drei zu späte unter den letzten fünf. Gezählt werden Kalendertage der Person, auch um Mitternacht und beim Wechsel der Sommerzeit. Ohne Intervall, mit weniger als vier Erledigungen oder beim Giessen draussen (der Regen übernimmt, ohne Spur im Verlauf) heisst es „nicht prüfbar“, nie ein Muster. Lina bekommt eine Zeile „Muster (gerechnet aus dem Pflegeverlauf)“, nur mit Einblick, und genau eine Zeile im Prompt: freundlich, nur wenn es zur Frage passt, nie als Vorwurf, nie „vergessen“ (ein Verschieben sieht die App nicht). Ein Muster ändert keine Warnung.',
+      user_summary: 'Lina sieht jetzt, welche Pflege bei welcher Pflanze oft später kam als geplant — gerechnet aus dem, was du abgehakt hast. Sie spricht es nur an, wenn es zu deiner Frage passt, und nie als Vorwurf.',
+      user_items: [
+        {emoji:'📈', bold:'Muster aus deinem Pflegeverlauf:', text:' aus deinen abgehakten Aufgaben rechnet die App, was in den letzten Malen oft später kam als geplant, zum Beispiel „Düngen kam 4 von 5 Mal später“.'},
+        {emoji:'🗓️', bold:'In deinen Tagen gezählt:', text:' auch um Mitternacht und beim Wechsel der Sommerzeit stimmt der Abstand.'},
+        {emoji:'🤔', bold:'Ehrlich, wo sie nichts weiss:', text:' ohne Intervall, mit zu wenigen Erledigungen oder beim Giessen draussen, wo der Regen mithilft, sagt die App „nicht prüfbar“ statt ein Muster zu erfinden.'},
+        {emoji:'💬', bold:'Später, nicht vergessen:', text:' ein Verschieben sieht die App nicht, darum sagt Lina „später als geplant“ und nie „vergessen“.'},
+        {emoji:'🛡️', bold:'Nur mit Einblick:', text:' Lina bekommt das Muster nur, wenn ihr Einblick an ist, und an Warnungen ändert es nichts.'},
+      ]
+  },
+  {
+    v: 'v33.116', date: '22.12.2026',
+      headline: 'Lina merkt sich, wie du gärtnerst — drei feste Angaben, die du selbst setzt',
+      summary: 'L1 (Präferenzen lernen). Im Lina-Fenster steht „👤 Profil" mit drei festen Angaben: Anbau (bio oder konventionell), Zeit für den Garten pro Woche (unter 1, 1 bis 3, mehr als 3 Stunden) und Erfahrung (Anfänger, Mittel, Profi); jede lässt sich auf „Ohne Angabe" stellen, „Alles löschen" leert sie. Es gibt kein Freitextfeld. Lina sieht die Angaben nur mit Einblick, als eine Zeile im Kontext, gebaut aus diesem Vokabular, und passt Ton, Tiefe und Vorschläge daran an. Warnungen, Giftstufen und die Essbarkeit ändern sich dadurch nie: die Gift-Gegenprobe liest das Profil nicht, und der Prompt sagt es in einer Zeile. Erzählt man Lina davon, schlägt sie es auf einer Karte vor (propose_preference); die Karte zeigt nur Wörter aus dem Vokabular, gespeichert wird erst beim Tipp, und ein Wert ausserhalb des Vokabulars gibt keine Karte. Das Profil reist im bestehenden App-Zustand mit dem Konto und geht beim Abmelden vom Gerät.',
+      user_summary: 'Lina kann sich merken, wie du gärtnerst: bio oder konventionell, wie viel Zeit du hast und wie viel Erfahrung. Du stellst es selbst ein, und Warnungen bleiben immer dieselben.',
+      user_items: [
+        {emoji:'👤', bold:'Dein Profil für Lina:', text:' unter „👤 Profil" im Lina-Fenster wählst du Anbau, Zeit pro Woche und Erfahrung. Jede Angabe lässt sich ändern, auf „Ohne Angabe" stellen oder ganz löschen.'},
+        {emoji:'🌿', bold:'Lina passt sich an:', text:' sie erklärt so ausführlich, wie es zu deiner Erfahrung passt, und schlägt vor, was zu deiner Zeit und deiner Art zu gärtnern passt. Das gilt nur, solange der Einblick an ist.'},
+        {emoji:'🛡️', bold:'Sicherheit bleibt gleich:', text:' Warnungen, Giftstufen und ob etwas essbar ist, ändern sich durch dein Profil nie.'},
+        {emoji:'💬', bold:'Merken mit einem Tipp:', text:' erzählst du Lina davon, schlägt sie es auf einer Karte vor. Gespeichert wird erst, wenn du auf „Merken" tippst.'},
+        {emoji:'🔄', bold:'Auf deinen Geräten:', text:' das Profil reist mit deinem Konto und verschwindet beim Abmelden vom Gerät.'},
+      ]
+  },
+  {
     v: 'v33.115', date: '22.12.2026',
       headline: 'Eine andere Möglichkeit gewählt: die vorsichtigere Giftstufe gilt — wie beim direkten Scan',
       summary: 'Gift-Fix. Wer beim Scan eine andere Möglichkeit wählt, den Namen korrigiert oder zur ersten Antwort zurückgeht, bekommt jetzt die höhere Giftstufe von Artenliste und Bestimmung. Bisher setzte die App dabei die Stufe der Artenliste ein, und die Prüfung sah die der Bestimmung nicht mehr: Bärlauch, den die Bestimmung mit Stufe 4 einstufte, hiess nach der Wahl „Ungiftig · Essbar Ja · stimmt überein“. Jetzt hält die Prüfung beide Angaben gegeneinander wie beim direkten Scan, „stimmt überein“ steht nur bei gleicher Stufe, neben einem „giftig“ der Bestimmung steht nie „Essbar Ja“, und der Scan-Verlauf speichert und zeigt die höhere Stufe. Dasselbe gilt jetzt beim direkten Scan: nannte die Bestimmung eine Giftstufe und zugleich „essbar“, stand „Essbar Ja“ neben „Stark giftig“, bei einer Art ausserhalb unserer Liste „Essbar · nicht geprüft“.',

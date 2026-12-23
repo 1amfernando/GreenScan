@@ -493,6 +493,18 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Linas Antwort, die den Scan nennt, nur auf dem Bildschirm (`vorsatz`): Verlauf, Spiegel und coach_messages tragen den Text der KI allein.
     Grenze: Lina neu geöffnet zeigt das alte „Ja“ ohne die Zeile. Nach einem gezeigten Scan sagten Lina und Scan-Chat in 185 von 526 Paaren
     Verschiedenes, jetzt in keinem. 16 Gegenproben rot.
+20s. ✅ v33.139 — Notfallnummer zu sehen (`sensor_check` „Lina 30“) — **mit offenem „👤 Profil“ stand die 145 nie auf dem Bildschirm**: Linas
+    Fenster zeigt das Profil statt des Gesprächs, und Senden schloss es nicht (seit v33.116). Jetzt schliessen Senden und jeder Wechsel des
+    Gesprächs, was darüber liegt (`_gsLinaAnsichtenZu`, vor dem Notfall-Block — auch wenn Lina noch an einer früheren Frage rechnet). Beim
+    Messen kam ein zweiter Grund dazu: auf 320×568 und 360×640 rollte der Verlauf bis „Lina denkt nach…“, die 145 stand auch ohne Profil über
+    dem Rand; auf 375×667 nach Linas Antwort. Jetzt beginnt das Fenster mit der Nummer, bis eine andere Frage kommt (`_gsLinaNotfallZeigen`).
+    Fünf Telefongrössen, kurzer und langer Verlauf, mit und ohne Profil: 145 sofort, während Lina rechnet und nach der Antwort zu sehen.
+    Zwölf Gegenproben rot. Die fünf geschützten Körper sind byte-gleich mit main.
+20t. ✅ v33.140 — Notfall-Erkennung, zweite Stufe (`_gsNotfallMehr`, `scan_check` N1b) — **von 390 Notfall-Sätzen aus fremder Hand brachten 224
+    keine Nummer** („Mein Kind erbricht nach Beeren“, „hat eine Beere im Mund“, Dünger getrunken, Saft im Auge, Mundart). Die zweite Stufe fügt
+    nur hinzu; ungelesen gemessen 20 → 75 von 100, in 200 harmlosen Sätzen kein Fehlalarm mehr. Gilt für Lina, Scan-Chat, Offline-Chat und
+    Menü-Suche. 464 selbst gebaute Fallen (308 davon in fünf Sprachen) sind nicht lauter als zuvor. 18 Gegenproben rot. „Kübel“ löst weiter die 145 aus: das
+    wegzunehmen entscheidet Fernando (brett bab22739).
 
 ## Offen — Suche
 

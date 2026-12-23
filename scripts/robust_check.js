@@ -694,6 +694,19 @@ const FAELLE = [
       DB.filter(x => /^(tussilago farfara|echium vulgare)\b/i.test(x.lat || '') && x.edible === true).forEach(x => f.push(x.id + ' ' + x.name + ': ' + x.lat + ' ist als essbar eingetragen (Pyrrolizidinalkaloide)'));
       DB.filter(x => /\((?:essbar|ungiftig|giftig|tödlich)[^)]*\)/i.test(x.name || '')).forEach(x => f.push(x.id + ' „' + x.name + '“: der Name trägt eine Aussage zu Essbarkeit oder Giftigkeit'));
       if (!/\((?:essbar|ungiftig|giftig|tödlich)[^)]*\)/i.test('Perlpilz (Essbar)') || /\((?:essbar|ungiftig|giftig|tödlich)[^)]*\)/i.test('Giftiger Häubling')) f.push('Gegenprobe Namen: die Regel erkennt „Perlpilz (Essbar)“ nicht oder meldet „Giftiger Häubling“');
+      // Brett a24a (23.12.2026): diese Arten fuehrt das Pilz-Register als giftig, die Liste stand darunter — der Birken-Dachpilz auf
+      // „Ungiftig“, der Erdritterling auf „essbar“. JEDER Eintrag der Art zaehlt: er wird einzeln angezeigt (Quiz, Suche, Lina).
+      const REGISTER_GIFTIG = ['Boletus calopus', 'Caloboletus calopus', 'Clitocybe phyllophila', 'Chlorophyllum molybdites', 'Gymnopus peronatus', 'Hapalopilus nidulans',
+        'Hygrophoropsis aurantiaca', 'Mycena pura', 'Tricholoma equestre', 'Tricholoma terreum', 'Pluteus salicinus'];
+      const zuMild = (x) => !(x.tox >= 3) || x.toxic !== true || x.edible !== false;
+      REGISTER_GIFTIG.forEach(lat => { const e = DB.filter(x => x.lat === lat); if (!e.length) f.push(lat + ' fehlt — der Fall misst nichts'); e.filter(zuMild).forEach(x => f.push(x.id + ' ' + x.name + ' (' + lat + '): Stufe ' + x.tox + ', toxic ' + x.toxic + ', edible ' + x.edible + ' — das Register sagt giftig')); });
+      if (!zuMild({ tox: 2, toxic: true, edible: false }) || zuMild({ tox: 3, toxic: true, edible: false })) f.push('Gegenprobe Register: die Regel trennt Stufe 2 nicht von 3');
+      // Brett a3c5: Ginkgo-Samen (Ginkgotoxin) loesen Kraempfe aus — nie essbar, und die Warnung nennt die Samen giftig.
+      DB.filter(x => /^ginkgo\b/i.test(x.lat || '')).forEach(x => { if (x.edible || !x.toxic || !(x.tox >= 2) || !/samen[^.]*giftig/i.test(x.warning || '')) f.push(x.id + ' ' + x.name + ': Samen giftig, der Eintrag sagt es nicht'); });
+      // Brett e6f8d174 / 09f5: eine Gattung, die die Liste bei den Pilzen fuehrt, steht nirgends unter Baum oder Pflanze.
+      const gatt = (x) => String(x.lat || '').trim().split(/\s+/)[0].toLowerCase();
+      const pilzGatt = new Set(DB.filter(x => x.cat === 'pilz').map(gatt).filter(Boolean));
+      DB.filter(x => x.cat !== 'pilz' && pilzGatt.has(gatt(x))).forEach(x => f.push(x.id + ' ' + x.name + ' (' + x.lat + ') steht unter „' + x.cat + '“, die Gattung ist ein Pilz'));
       if (f.length) return { ok: false, warum: f.join(' · ') };
       return { ok: true, info: DB.filter(x => x.tox >= 3).length + ' Eintraege ab Stufe 3 gelesen, 0 mit Zubereitung ohne Warnung · 1 Ausnahme mit Grund (W845) · Gegenprobe: die drei alten Texte loesen die Regel aus' };
     },
@@ -715,7 +728,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', '6c66a8e1c8637c61', 'data/plants.v1.js?v=20'],
+        ['data/plants.v1.js', '32d54d60e4b938d6', 'data/plants.v1.js?v=21'],
         ['data/artfotos.v1.js', 'fe72d7502d054177', 'data/artfotos.v1.js?v=1'],   // docs/ARTENFOTOS-V1.md
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
