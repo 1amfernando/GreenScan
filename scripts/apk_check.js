@@ -556,6 +556,7 @@ function rechnungRechte() {
     'Q:inzwischen': 'k1- o1+ | dialoge=[71] leer=0',
     'Q:zurueck': 'k2+ | dialoge=[71] leer=0',
     'Q:wirft': 'k2+ o1+ | dialoge=[71, 72] leer=0',
+    'Q:ende': 'k1- o1- | dialoge=[71] leer=0',
     'Q:fremd': '| dialoge=[72] leer=0',
   };
   const falsch = Object.keys(erwartet).filter(k => String(m[k]).trim() !== erwartet[k]);
@@ -932,8 +933,8 @@ function rand() {
   const evals = (MAINACT_OHNE.match(/evaluateJavascript\(/g) || []).length;
   const GT_OHNE = ohneKommentare(GETEILT_JAVA);
   const evalsAndere = [AS_OHNE, DR, ohneKommentare(EXPORT_JAVA), GT_OHNE].map(t => (t.match(/evaluateJavascript\(/g) || []).length).reduce((x, y) => x + y, 0);
-  const rueckrufWeg = /final String js = Export\.rueckruf\(id, zustand\);\s*if \(js == null \|\| web == null\) return;/.test(MAINACT_OHNE)
-    && /web\.evaluateJavascript\(js, /.test(MAINACT_OHNE);
+  const rueckrufWeg = /final String js = Export\.rueckruf\(id, zustand\);\s*if \(js == null\) return;/.test(MAINACT_OHNE)
+    && /w\.evaluateJavascript\(js, /.test(MAINACT_OHNE);
   const anstossWeg = /web\.evaluateJavascript\(Geteilt\.rueckruf\(\), null\)/.test(MAINACT_OHNE)
     && /public static String rueckruf\(\) \{\s*return "[^"+]*";\s*\}/.test(GT_OHNE);
   F.push({
@@ -1123,6 +1124,35 @@ function rand() {
   F.push({
     name: 'R23 · Kamera- und Standortfrage gehen durch EINE Reihe (Rechte), das Ergebnis liest das wirkliche Recht — nicht das Feld',
     r: r23.length ? { ok: false, warum: r23.join(' · ') } : { ok: true, info: 'stelle/zurueck/ergebnis · requestPermissions an einer Stelle' },
+  });
+
+  // R24 — das Ende der Activity (Brett bd8a). Ohne Abmelden haelt der
+  // ConnectivityManager die Activity und ihre WebView bis zum Prozessende.
+  // Und das Abraeumen darf nichts mitnehmen, was gerade noch laeuft: onPause hat
+  // die Seite eben erst gebeten zu sichern (Cloud-Abgleich, XP) — sofort
+  // zerstoert, braechen genau diese Anfragen ab.
+  const r24 = [];
+  const ende = (MAINACT_OHNE.match(/protected void onDestroy\(\) \{([\s\S]*?)\n  \}/) || ['', ''])[1];
+  if (!ende) r24.push('kein onDestroy — WebView und NetworkCallback leben bis zum Prozessende');
+  else {
+    if (!/unregisterNetworkCallback\(netzRueckruf\)/.test(ende) || !/registerNetworkCallback\(anfrage, netzRueckruf\)/.test(MAINACT_OHNE)) r24.push('der NetworkCallback wird nicht (derselbe) abgemeldet');
+    if (!/offeneDateiwahl\.onReceiveValue\(null\)/.test(ende)) r24.push('eine offene Dateiwahl bleibt ohne Antwort');
+    if (!/rechte\.alleNein\(\)/.test(ende)) r24.push('eine offene Berechtigungsfrage bleibt ohne Antwort');
+    if (!/final WebView w = web;\s*web = null;/.test(ende)) r24.push('das Feld web zeigt nach dem Ende weiter auf die alte Ansicht');
+    if (!/removeView\(w\)/.test(ende)) r24.push('die WebView haengt beim Zerstoeren noch im Fenster');
+    if (!/haupt\.postDelayed\(new Runnable\(\) \{\s*@Override public void run\(\) \{ try \{ w\.destroy\(\); \} catch \(Throwable ignored\) \{\} \}\s*\}, SICHERN_MS\)/.test(ende)) r24.push('destroy() fehlt oder kommt sofort (dann bricht es das Sichern aus onPause ab)');
+    if (!/super\.onDestroy\(\);/.test(ende)) r24.push('super.onDestroy fehlt');
+    if (!/SICHERN_MS = (?:[3-9]|1\d)000;/.test(MAINACT_OHNE)) r24.push('SICHERN_MS ist nicht zwischen 3 und 19 s');
+    if (!/if \(ausstehend != null\) \{[^}]*abschluss\(d\.id, "fehler"\);/.test(ende)) r24.push('eine Datei, die niemand mehr anbietet, haelt den Export-Kanal besetzt');
+  }
+  // Wer von einem fremden Faden kommt, liest web EINMAL — zwischen Frage und Gebrauch kann onDestroy liegen.
+  const netz = (MAINACT_OHNE.match(/private void netzMelden\(final boolean da\) \{([\s\S]*?)\n  \}/) || ['', ''])[1];
+  if (!/final WebView w = web;/.test(netz) || /\bweb\./.test(netz)) r24.push('netzMelden liest web zweimal (NullPointerException auf dem Netz-Faden)');
+  const ab = (MAINACT_OHNE.match(/private void abschluss\(final String id, final String zustand\) \{([\s\S]*?)\n  \}/) || ['', ''])[1];
+  if (/\bweb\./.test(ab) || !/haupt\.post\(/.test(ab) || !/if \(w == null\) \{ ergebnisSagen\(zustand\); return; \}/.test(ab)) r24.push('abschluss schweigt, wenn die Seite nicht mehr da ist');
+  F.push({
+    name: 'R24 · Das Ende der Activity: Netz abgemeldet, offene Fragen beantwortet, die WebView zerstoert — aber erst, wenn das Sichern aus onPause Zeit hatte',
+    r: r24.length ? { ok: false, warum: r24.join(' · ') } : { ok: true, info: 'netzRueckruf ab · Dateiwahl null · alleNein · web = null · destroy nach SICHERN_MS · Export-Ergebnis wird auch ohne Seite gesagt' },
   });
 
   // R21 — nach draussen (android-huelle#4): nur die Schemata aus Pfade.darfNachDraussen

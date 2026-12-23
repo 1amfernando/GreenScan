@@ -16,6 +16,8 @@ import android.net.NetworkRequest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Parcelable;
 import android.os.SystemClock;
 import android.provider.DocumentsContract;
@@ -67,8 +69,20 @@ public class MainActivity extends Activity {
   /** Erkennungszeichen in der Kennung des Browsers — {@code gsLaeuftAlsApp()} liest es. */
   static final String UA_MARKE = "GreenScanApp";
 
-  private WebView web;
+  /**
+   * So lange lebt die WebView nach dem Ende der Activity noch weiter. onPause hat
+   * die Seite eben erst gebeten zu sichern (Cloud-Abgleich, XP); ein sofortiges
+   * destroy() braeche genau diese Anfragen ab.
+   */
+  private static final long SICHERN_MS = 5000;
+
+  /** Die Seite — {@code null}, sobald die Activity zu Ende ist ({@link #onDestroy}). */
+  private volatile WebView web;
   private AssetServer server;
+  /** Der UI-Faden. {@code web.post} taugt dafuer nicht: ohne Fenster laeuft dort nie etwas. */
+  private final Handler haupt = new Handler(Looper.getMainLooper());
+  /** Der Netz-Rueckruf. Er haelt die Activity, bis er abgemeldet ist. */
+  private ConnectivityManager.NetworkCallback netzRueckruf;
 
   /** Die offenen Fragen der Web-Schicht nach Kamera und Standort — eine nach der anderen ({@link Rechte}). */
   private final Rechte rechte = new Rechte(new Rechte.Rand() {
@@ -469,6 +483,36 @@ public class MainActivity extends Activity {
   }
 
   /**
+   * Das Ende der Activity (Brett bd8a). Der {@code ConnectivityManager} hielte sie
+   * sonst samt WebView bis zum Prozessende, und die alte Seite liefe unsichtbar
+   * weiter — {@code WebView.onPause} haelt JavaScript nicht an.
+   *
+   * <p>Die Druckansicht raeumt sich selbst ab ({@link DruckAnsicht}, onFinish):
+   * ihr Auftrag kann ueber dieses Ende hinaus noch offen sein.
+   */
+  @Override
+  protected void onDestroy() {
+    if (netzRueckruf != null) {
+      try {
+        ((ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netzRueckruf);
+      } catch (RuntimeException ignored) {}   // nie angemeldet (netzBeobachten ist gescheitert)
+      netzRueckruf = null;
+    }
+    if (offeneDateiwahl != null) { offeneDateiwahl.onReceiveValue(null); offeneDateiwahl = null; }
+    rechte.alleNein();
+    final WebView w = web;
+    web = null;
+    if (w != null) {
+      if (w.getParent() instanceof ViewGroup) ((ViewGroup) w.getParent()).removeView(w);
+      haupt.postDelayed(new Runnable() {
+        @Override public void run() { try { w.destroy(); } catch (Throwable ignored) {} }
+      }, SICHERN_MS);
+    }
+    if (ausstehend != null) { Export.Datei d = ausstehend; ausstehend = null; abschluss(d.id, "fehler"); }
+    super.onDestroy();
+  }
+
+  /**
    * Der Netzzustand.
    *
    * {@code navigator.onLine} und die Ereignisse {@code online}/{@code offline}
@@ -490,7 +534,7 @@ public class MainActivity extends Activity {
       netzMelden(cm.getActiveNetworkInfo() != null && cm.getActiveNetworkInfo().isConnected());
       NetworkRequest anfrage = new NetworkRequest.Builder()
           .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build();
-      cm.registerNetworkCallback(anfrage, new ConnectivityManager.NetworkCallback() {
+      netzRueckruf = new ConnectivityManager.NetworkCallback() {
         @Override public void onAvailable(Network n) { netzMelden(true); }
         @Override public void onLost(Network n) {
           // „Ein Netz ist weg" ist nicht „kein Netz" — beim Wechsel von WLAN
@@ -502,15 +546,17 @@ public class MainActivity extends Activity {
           } catch (Throwable ignored) {}
           netzMelden(da);
         }
-      });
+      };
+      cm.registerNetworkCallback(anfrage, netzRueckruf);
     } catch (Throwable ignored) {}
   }
 
   private void netzMelden(final boolean da) {
-    if (web == null) return;
-    web.post(new Runnable() {
+    final WebView w = web;                 // einmal lesen: der Rueckruf kommt auf dem Netz-Faden
+    if (w == null) return;
+    w.post(new Runnable() {
       @Override public void run() {
-        try { web.setNetworkAvailable(da); } catch (Throwable ignored) {}
+        try { w.setNetworkAvailable(da); } catch (Throwable ignored) {}
       }
     });
   }
@@ -563,6 +609,7 @@ public class MainActivity extends Activity {
    * Vorgang stuende fuer immer auf „wartet".
    */
   private void anbieten(Export.Datei d) {
+    if (web == null) { abschluss(d.id, "fehler"); return; }   // die Activity ist zu Ende, hier oeffnet nichts mehr
     if (!vorne) { ausstehend = d; return; }
     if ("drucken".equals(d.ziel)) { drucken(d); return; }
     Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
@@ -627,28 +674,35 @@ public class MainActivity extends Activity {
   /**
    * Das Ergebnis an die Seite melden — mit einer Kennung und einem Zustand,
    * die {@link Export#rueckruf} vorher geprueft hat. Antwortet die Seite mit
-   * {@code false} (sie wurde neu geladen, niemand wartet mehr), sagt es die
-   * Huelle selbst: sonst erfaehrt niemand, ob die Datei angekommen ist.
+   * {@code false} (sie wurde neu geladen, niemand wartet mehr) oder gibt es sie
+   * nicht mehr (die Activity ging zu Ende, waehrend geschrieben wurde), sagt es
+   * die Huelle selbst: sonst erfaehrt niemand, ob die Datei angekommen ist.
    */
   private void abschluss(final String id, final String zustand) {
     if (sammler != null) sammler.abschliessen(id);
     final String js = Export.rueckruf(id, zustand);
-    if (js == null || web == null) return;
-    web.post(new Runnable() {
+    if (js == null) return;
+    haupt.post(new Runnable() {
       @Override public void run() {
+        final WebView w = web;
+        if (w == null) { ergebnisSagen(zustand); return; }
         try {
-          web.evaluateJavascript(js, new ValueCallback<String>() {
+          w.evaluateJavascript(js, new ValueCallback<String>() {
             @Override public void onReceiveValue(String antwort) {
-              if ("true".equals(antwort)) return;
-              if ("druck_offen".equals(zustand)) return;     // der Druckdialog steht ohnehin vorne
-              int text = "gespeichert".equals(zustand) ? R.string.export_gespeichert
-                                                       : R.string.export_nicht_gespeichert;
-              Toast.makeText(MainActivity.this, getString(text), Toast.LENGTH_LONG).show();
+              if (!"true".equals(antwort)) ergebnisSagen(zustand);
             }
           });
         } catch (Throwable ignored) {}
       }
     });
+  }
+
+  /** Das Ergebnis eines Exports ohne Seite: die Huelle sagt es selbst. */
+  private void ergebnisSagen(String zustand) {
+    if ("druck_offen".equals(zustand)) return;     // der Druckdialog steht ohnehin vorne
+    int text = "gespeichert".equals(zustand) ? R.string.export_gespeichert
+                                             : R.string.export_nicht_gespeichert;
+    Toast.makeText(getApplicationContext(), getString(text), Toast.LENGTH_LONG).show();
   }
 
   /** Drucken geht durch die eigene Druckansicht — die Regeln stehen dort. */

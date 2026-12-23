@@ -71,6 +71,11 @@ public class RechteFahrer {
     a.rechte.stelle(KAMERA, "2", f("k2")); a.rechte.stelle(ORT, "3", f("o1")); a.tippt(true); a.tippt(true);
     p("Q:wirft", a);
 
+    // Die Activity geht zu Ende: alle bekommen ein Nein, das spaete Ergebnis tut nichts.
+    a = neu();
+    a.rechte.stelle(KAMERA, "1", f("k1")); a.rechte.stelle(ORT, "2", f("o1")); a.rechte.alleNein(); a.tippt(true);
+    p("Q:ende", a);
+
     // Ein Ergebnis, auf das niemand wartet (eine fruehere Activity hat gefragt).
     a = neu();
     a.rechte.stelle(ORT, "1", f("o1")); a.rechte.ergebnis(KAMERA);

@@ -58,6 +58,12 @@ public final class Rechte {
     weiter();
   }
 
+  /** Die Activity geht zu Ende: niemand antwortet mehr, also ist jede offene Frage ein Nein. */
+  public void alleNein() {
+    laeuft = 0;
+    while (!reihe.isEmpty()) beantworte(reihe.get(0).kennung, false);
+  }
+
   private void weiter() {
     while (laeuft == 0 && !reihe.isEmpty()) {
       int kennung = reihe.get(0).kennung;
