@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-ef11458e",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:48:05",
+  "von": "sitzung/hilfe/konto",
+  "stand": "v33.133",
+  "titel": "erledigt: Deckel mit Archiv: sagt der Speicher danach Nein, ist der aelteste Eintrag schon archiviert und steht trotzdem wieder in der Liste",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/konto (naechste Version), speicher_check Deckel mit Archiv",
+  "geschwister": "gesucht: gsCapWithArchive( und gsArchiveDropped( → Pflegeverlauf (3 Schreiber), Tracks behoben; _gsDoneAllDueAusfuehren las die Rueckgabe gar nicht, behoben; Messwerte: #406 nimmt das Archiv dort weg; Tagebuch und Plaene: eigener Befund",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-24-0ca8"
+    }
+  ]
+}

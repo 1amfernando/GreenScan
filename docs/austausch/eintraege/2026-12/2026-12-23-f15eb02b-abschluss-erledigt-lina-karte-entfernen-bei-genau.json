@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-f15eb02b",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:48:15",
+  "von": "sitzung/hilfe/konto",
+  "stand": "v33.133",
+  "titel": "erledigt: Lina-Karte „Entfernen“: bei genau vollem Speicher scheitert schon die Löschmarke — die Pflanzung bleibt (bewusst), und das ist ein neuer Abbruch im N…",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/konto (naechste Version), speicher_check Genau voller Speicher",
+  "geschwister": "gesucht: _gsStempeln( → 3 Schreiber (savePlantsToStorage, saveGardenData, _gsPflanzungenSpeichern), alle holen die Marke nach",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-25-37e4"
+    }
+  ]
+}
