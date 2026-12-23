@@ -1,7 +1,7 @@
 ### 2026-12-23 v33.129 — Sammelstand: alles Fertige aus sieben PRs auf einem Stand
 
 Auftrag Fernando, 22.12.2026: alle Sitzungen schliessen ihre offenen Aufträge ab, das Fertige wird gesammelt, geprüft und
-freigegeben. Basis: main `573a64d` (v33.125) + #420 (`d64261d`, v33.126).
+freigegeben. Basis: main `69481cb` (v33.126, mit #420).
 
 | PR | Kopf | Inhalt | Eigene Notiz steht unter |
 |---|---|---|---|
