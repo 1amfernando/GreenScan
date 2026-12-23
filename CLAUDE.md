@@ -55,7 +55,8 @@ einen globalen Key in Supabase (`fn_get_global_api_key` RPC).
 
 Keine Build-Pipeline, kein npm. Reine statische Files. Editieren = direkt
 deployen, sobald der Hoster den Branch zieht. Ausgeliefert wird, was
-`scripts/bau.py` nach `dist/` kopiert (§2.1).
+`scripts/bau.py` nach `dist/` legt: Kopien, nur `index.html` ohne Kommentare
+und Einrueckung (§2.1).
 
 ### 2.1 · Zwei Hoster — was das bedeutet (Stand v31.08)
 
@@ -69,7 +70,9 @@ für jede Änderung an Auslieferungs-Dateien wichtig ist.
   `netlify.toml`, Cloudflare Pages ueber Build command und Ausgabeordner in den
   Projekteinstellungen (**erst nach den Klicks des Betreibers**,
   `docs/status/2026-12-22-schlanke-auslieferung.md`;
-  bis dahin liefert Cloudflare das Repo-Wurzelverzeichnis). Neue Datei, die die
+  bis dahin liefert Cloudflare das Repo-Wurzelverzeichnis). `dist/index.html`
+  ist die schlanke Fassung (`scripts/schlank.py`): gleiches Programm, gleiche
+  Zeilennummern, keine Kommentare; bearbeitet wird nur die Quelle. Neue Datei, die die
   App laedt: in `scripts/bau.py` UND in den Fall „Web-Root“ eintragen.
   Rote Cloudflare-Vorschau mit „can't open file … scripts/bau.py“: der Branch hat
   die Datei noch nicht — `main` hineinholen, kein Befund am Code.
@@ -206,9 +209,10 @@ GreenScan/
 ├── sitemap.xml, robots.txt
 ├── netlify.toml         # Netlify baut dist/ (python3 scripts/bau.py) und liefert nur das aus
 ├── scripts/bau.py       # Positivliste → dist/ (nicht eingecheckt); Pruefstand: auslieferung_check
+├── scripts/schlank.py   # nimmt dist/index.html Kommentare und Einrueckung, Zeile bleibt Zeile (GS_BAU_ROH=1: ohne)
 ├── icons/               # PWA-Icons (192/512, maskable, svg)
 ├── android/             # Android-Huelle (seit v33.49): nackte WebView, liefert die App AUS DEM PAKET
-│                        unter https://green-scan.ch aus · `bash android/build.sh` → APK · README.md
+│                        unter https://green-scan.ch aus (die Quelle selbst, nicht die schlanke Fassung) · `bash android/build.sh` → APK · README.md
 ├── scripts/             # Prüfstände (§7.1) + pruefstaende.sh (fährt alle, seit v32.94 mit perf; wie viele: STATUS.md §1) + package.json
 │                        UND package-lock.json (Playwright + ESLint, NICHT im Root; das Lockfile ist seit v33.59 eingecheckt — CI fährt `npm ci`)
 │                        scripts/apk/ = drei Java-Fahrer fuer apk_check (ExportFahrer, KanalFahrer — seit v33.53; GeteiltFahrer seit v33.56)
@@ -1148,7 +1152,7 @@ Funde der anderen) → gegenprüfen → aufs Brett.
 
 ## 6 · Deployment
 
-- Push auf `main` → Cloudflare Pages baut automatisch (kein Build-Step ausser der Kopie nach `dist/`, §2.1).
+- Push auf `main` → Cloudflare Pages baut automatisch (kein Build-Step ausser `scripts/bau.py` → `dist/`, §2.1).
 - **Cloudflare baut JEDEN Push JEDES Branches, im Gratis-Tarif höchstens 500-mal im Monat.** Gezählt am
   22.12.2026 (GitHubs Aktivitäts-Liste): 341 Pushes seit dem 1.12., 106 davon an diesem einen Tag, 186
   ohne jede Änderung an der App (Stichprobe: 45 von 45 mit einem Bau). Dass der Gratis-Tarif gilt, zeigen die Läufe: nie zwei zugleich. Ist die
