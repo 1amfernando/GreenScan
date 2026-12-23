@@ -2293,7 +2293,7 @@ verloren gehen. Nichts ist gelöscht, bis du Ja sagst.
 Heute musst du nichts tun. Die App bewahrt die Tageswerte je Sensor schon jetzt auf dem Gerät. Damit sie auch in der Cloud liegen und auf
 einem neuen Telefon wieder da sind, braucht es in dieser Reihenfolge:
 
-1. `20260903_oekosystem_v1_geraete.sql` und `20260905_device_daily.sql` anwenden (die Geräte-Tabellen).
+1. Die Geräte-Migrationen aus §6 in der dort genannten Reihenfolge anwenden.
 2. `20261223_device_daily_nur_plausibel.sql` anwenden: ein Ausreisser verschiebt kein Tagesmittel mehr, und die App bekommt die Tageswerte.
 3. Die Function `device-ingest` ausliefern, danach ein Testgerät anmelden und in „Meine Geräte“ nachsehen, ob der Wert ankommt.
 
