@@ -67486,9 +67486,17 @@ function _gsSaisonMarke(e, spaeter, ohnePruefung) {
   if (zeitOk && e.kandidat !== false && e.sammelbar) return { k: 'sammelbar', text: _gsSatz('sammelbar'), kurz: _gsSatz('sammelbar'), lina: 'sammelbar', emoji: '✅', farbe: 'var(--c-success-d)' };
   return { k: 'ansehen', text: _gsSatz('nur ansehen'), kurz: _gsSatz('nur ansehen'), lina: 'nicht zum Sammeln', emoji: '👀', farbe: 'var(--text2)' };
 }
+// brett 97d98e4e: bei einer Frage zu einem Tier sagt Linas Saison-Zeile nur, was WARNT — „für Menschen“, denn für Tiere führt die
+// Liste keine Angaben — und ob es ein Pilz ist. Was sie für Menschen zum Sammeln sagt (sammelbar, nur nach Pilzkontrolle, nicht zum
+// Sammeln, ohne Sammelzusage), fällt weg: aus „sammelbar“ — und aus dem Gegensatz zu „nicht zum Sammeln“ — läse die KI eine Zusage an
+// das Tier. Ein Wort, das hier fehlt, heisst „keines“ ('').
+var GS_SAISON_TIER_WORT = { 'giftig': 'giftig für Menschen', 'Pilz — nicht essbar': 'Pilz — nicht essbar für Menschen',
+  'Pilz — nur nach Pilzkontrolle': 'Pilz', 'geschützt — nicht pflücken': 'geschützt — nicht pflücken' };
+function _gsSaisonTierWort(w) { return _gsNachschlag(GS_SAISON_TIER_WORT, w, ''); }
+window._gsSaisonTierWort = _gsSaisonTierWort;
 // S7: was der Deckel weglässt, wird nach Marke gezählt — „+3 weitere" allein liess einen Steinpilz aussehen wie den Sauerampfer.
-// `lina`: Linas Wörter statt der Anzeige.
-function _gsSaisonWeitere(rest, spaeter, lina) {
+// `lina`: Linas Wörter statt der Anzeige. `tier` (nur mit `lina`): die Tierform (_gsSaisonTierWort) — gezählt wird nur, was warnt
+function _gsSaisonWeitere(rest, spaeter, lina, tier) {
   var n = Object.create(null), reihe = [];
   // B1: ohne die teure Prüfung — gezählt wird, was ohne sie feststeht (giftig, geschützt, Pilz, ausser Saison, kein Kandidat).
   // Prüfung zu #363 (2): und was nur sie entscheiden könnte (null), heisst „ohne Sammelzusage" — JEDE Art hinter dem Deckel
@@ -67497,6 +67505,7 @@ function _gsSaisonWeitere(rest, spaeter, lina) {
   (rest || []).forEach(function (e) {
     var mk = _gsSaisonMarke(e, spaeter, true);
     var w = mk ? (lina ? mk.lina : mk.kurz) : (lina ? 'ohne Sammelzusage' : _gsSatz('ohne Sammelzusage'));
+    if (lina && tier) { w = _gsSaisonTierWort(w); if (!w) return; }
     if (!n[w]) { n[w] = 0; reihe.push(w); } n[w]++;
   });
   // (lb) Koordinator: ein Komma im kurzen Text („Pilz, nicht essbar") las sich in dieser Aufzählung falsch — und ein Pilz ist
@@ -105627,12 +105636,16 @@ function _gsLinaSaisonZeile(frage) {
   if (!s || !s.gesamt) return '';
   var giftListe = function (l) { return l.slice(0, GS_LINA_SAISON_GIFT_NENNEN).map(function (e) { return _gsLinaKurz(e.name, 30); }).join(', ') + (l.length > GS_LINA_SAISON_GIFT_NENNEN ? ' +' + (l.length - GS_LINA_SAISON_GIFT_NENNEN) + ' weitere giftige' : ''); };
   var M = gsMonate(false), monat = M[s.monat], teile = [];
+  // brett 97d98e4e: an der FRAGE entschieden, wie die ARTEN-Zeile — bei einer Tierfrage die Tierform (_gsSaisonTierWort)
+  var tier = (typeof _gsLinaTierFrage === 'function') && _gsLinaTierFrage(String(frage || ''));
+  var giftig = tier ? 'giftig für Menschen' : 'giftig';
   // die Marke aus EINER Stelle (_gsSaisonMarke): giftig · geschützt · Pilz (essbar oder nicht) · sammelbar (nur mit Saison jetzt) · nicht zum Sammeln
-  var marke = function (e, spaeter) { return _gsSaisonMarke(e, spaeter).lina; };
+  var marke = function (e, spaeter) { var w = _gsSaisonMarke(e, spaeter).lina; return tier ? _gsSaisonTierWort(w) : w; };
   if (s.zustand === 'ok') {
     var sicht = s.jetzt.slice(0, GS_SAISON_NENNEN);
     teile.push('Saison bei dir (aus deinen Funden, jetzt ' + monat + '): ' + sicht.map(function (e) {
-      var g = [marke(e)];
+      var g = [], mk0 = marke(e);
+      if (mk0) g.push(mk0);
       // B2: „Saison jetzt" steht nur, wenn die Artenliste die Art jetzt in Saison führt; sonst ihre Saison mit „jetzt nicht"
       // (kurz: die Zeile fällt bei einer anderen Frage als erste aus dem gedeckelten Einblick — „Saison" ist die der Artenliste)
       if (e.ganzjaehrig) g.push('Saison jetzt: ganzjährig');
@@ -105641,31 +105654,32 @@ function _gsLinaSaisonZeile(frage) {
       else g.push('ohne Saisonangabe');
       // (lb) S3/S5: bei Früchten die Erntezeit, bei Doldenblütlern die Verwechslung — die Erntezeit nie bei einer giftigen oder
       // geschützten Art (Nachlese zu (ky), N4: dieselbe Regel wie im Block und unter „Später")
-      if (e.fruchtArt && !e.giftig && !e.geschuetzt) g.push(!e.ernteBekannt ? 'Erntezeit nicht bekannt' : ('Erntezeit ' + _gsLinaKurz(e.ernteText, 30) + (e.ernteJetzt ? '' : ' — jetzt nicht')));
+      if (e.fruchtArt && !e.giftig && !e.geschuetzt && !tier) g.push(!e.ernteBekannt ? 'Erntezeit nicht bekannt' : ('Erntezeit ' + _gsLinaKurz(e.ernteText, 30) + (e.ernteJetzt ? '' : ' — jetzt nicht')));
       if (e.dolde && !e.giftig) g.push('Doldenblütler, Verwechslung mit Schierling');
       if (e.fundJetzt != null) g.push('von dir gefunden im ' + monat + ' ' + e.fundJetzt);
       return _gsLinaKurz(e.name, 30) + ' (' + g.join('; ') + ')';
-    }).join('; ') + (s.jetzt.length > sicht.length ? '; ' + _gsSaisonWeitere(s.jetzt.slice(sicht.length), false, true) : '') + '.');
+    }).join('; ') + (s.jetzt.length > sicht.length ? '; ' + _gsSaisonWeitere(s.jetzt.slice(sicht.length), false, true, tier) : '') + '.');
     // was der Deckel weglässt und giftig ist, steht trotzdem da — eine Warnung fällt nie unter „+N weitere"
     var giftWeg = s.jetzt.slice(GS_SAISON_NENNEN).filter(function (e) { return e.giftig; });
-    if (giftWeg.length) teile.push('Ausserdem giftig: ' + giftListe(giftWeg) + '.');
+    if (giftWeg.length) teile.push('Ausserdem ' + giftig + ': ' + giftListe(giftWeg) + '.');
   } else if (s.zustand === 'leer') teile.push('Saison bei dir (aus deinen Funden, jetzt ' + monat + '): keine Art hat gerade Saison.');
   else teile.push('Saison bei dir: nicht geprüft — ' + String(s.grund || '').replace(/[.。]\s*$/, '') + '.');
   // S7: auch unter „Später" trägt jede Art ihre Marke, und „+N weitere" sagt, was darunter ist
   if (s.spaeter.length) teile.push('Später: ' + s.spaeter.slice(0, 3).map(function (e) {
-    return _gsLinaKurz(e.name, 30) + (e.abErnte ? ' Ernte ab ' : ' ab ') + M[e.ab] + ' (' + marke(e, true) + ')';
-  }).join('; ') + (s.spaeter.length > 3 ? '; ' + _gsSaisonWeitere(s.spaeter.slice(3), true, true) : '') + '.');
+    var w = marke(e, true);
+    return _gsLinaKurz(e.name, 30) + (e.abErnte && !tier ? ' Ernte ab ' : ' ab ') + M[e.ab] + (w ? ' (' + w + ')' : '');
+  }).join('; ') + (s.spaeter.length > 3 ? '; ' + _gsSaisonWeitere(s.spaeter.slice(3), true, true, tier) : '') + '.');
   // F6: auch was unter „Später" der Deckel weglässt und giftig ist, steht da
   var spGift = s.spaeter.slice(3).filter(function (e) { return e.giftig; });
-  if (spGift.length) teile.push('Später auch giftig: ' + giftListe(spGift) + '.');
+  if (spGift.length) teile.push('Später auch ' + giftig + ': ' + giftListe(spGift) + '.');
   var nb = [];
   if (s.ohneArt.length) nb.push(s.ohneArt.length + (s.ohneArt.length === 1 ? ' Fund' : ' Funde') + ' ohne eindeutige Art'
-    + (s.ohneArt.some(function (x) { return x.giftigerName; }) ? ' (darunter ein Name, den die Artenliste auch für eine giftige Art führt)' : ''));
+    + (s.ohneArt.some(function (x) { return x.giftigerName; }) ? (tier ? ' (darunter ein Name, den die Artenliste auch für eine für Menschen giftige Art führt)' : ' (darunter ein Name, den die Artenliste auch für eine giftige Art führt)') : ''));
   if (s.ohneDatum) nb.push(s.ohneDatum + (s.ohneDatum === 1 ? ' Fund' : ' Funde') + ' ohne Datum');
   // F4: Arten ohne Saisonangabe — gezählt, die giftigen mit Namen
   if (s.ohneSaison) {
     var osg = s.ohneSaisonArten.filter(function (e) { return e.giftig; });
-    nb.push(s.ohneSaison + (s.ohneSaison === 1 ? ' Art' : ' Arten') + ' ohne Saisonangabe' + (osg.length ? ' (giftig: ' + giftListe(osg) + ')' : ''));
+    nb.push(s.ohneSaison + (s.ohneSaison === 1 ? ' Art' : ' Arten') + ' ohne Saisonangabe' + (osg.length ? ' (' + giftig + ': ' + giftListe(osg) + ')' : ''));
   }
   if (s.ohneHerkunft) nb.push(s.ohneHerkunft + (s.ohneHerkunft === 1 ? ' älterer Eintrag' : ' ältere Einträge') + ' ohne Herkunft');   // Nachlese zu (lb2) (b)
   if (nb.length) teile.push('Nicht bekannt: ' + nb.join(', ') + '.');
@@ -105750,6 +105764,15 @@ function gsLinaEinblick(frageText) {
 }
 window.gsLinaEinblick = gsLinaEinblick;
 
+/** brett 97d98e4e: bei einer Frage zu einem Tier steht der Satz TIERE genau einmal im Kontext — auch ohne ARTEN-Zeile (die Saison-Zeile,
+ *  die SCAN-Zeile und die Pflanzen nennen Arten der Liste; ihre Stufen gelten für Menschen). Ohne Tierfrage bleibt der Kontext, wie er ist. */
+function _gsLinaTierSatzEinmal(ctx, frage) {
+  try {
+    if (typeof _gsLinaTierFrage !== 'function' || !_gsLinaTierFrage(String(frage || '')) || String(ctx).indexOf(GS_LINA_TIER_SATZ) >= 0) return ctx;
+    return ctx + '\n' + GS_LINA_TIER_SATZ;
+  } catch (_) { return ctx; }
+}
+window._gsLinaTierSatzEinmal = _gsLinaTierSatzEinmal;
 function gsLinaContext(frageText){
   try {
     var ctx = '';
@@ -105767,6 +105790,7 @@ function gsLinaContext(frageText){
       ctx += '\n\nKONTEXT: Die Person hat den Einblick in ihre Daten ausgeschaltet — du kennst ihre Pflanzen, Gärten, Scans, Geräte und ihren Ort nicht. Beziehe dich nicht darauf; frag nach, wenn du etwas brauchst.'
         + ' Jahreszeit: ' + ((_m0>=3&&_m0<=5)?'Frühling':(_m0>=6&&_m0<=8)?'Sommer':(_m0>=9&&_m0<=11)?'Herbst':'Winter') + '.';
       try { var _az0 = (typeof _gsLinaArtenZeile === 'function') ? _gsLinaArtenZeile(frageText || '') : ''; if (_az0) ctx += '\n' + _az0; } catch(_){}
+      ctx = _gsLinaTierSatzEinmal(ctx, frageText);
       ctx += '\nREGEL: Zahlen, Daten und Gerätenamen nur aus diesem KONTEXT zitieren. Fehlt ein Wert, sag, dass keiner vorliegt — nichts schätzen, nichts interpolieren.';
       return ctx;
     }
@@ -105796,6 +105820,7 @@ function gsLinaContext(frageText){
       var _az = (typeof _gsLinaArtenZeile === 'function') ? _gsLinaArtenZeile(_sb ? _gsScanChatText(_sb.r, frageText || '') : (frageText || ''), frageText || '') : '';
       if (_az) ctx += '\n' + _az;
     } catch(_){}
+    ctx = _gsLinaTierSatzEinmal(ctx, frageText);
     ctx += '\nREGEL: Zahlen, Daten und Gerätenamen nur aus diesem KONTEXT zitieren. Fehlt ein Wert, sag, dass keiner vorliegt — nichts schätzen, nichts interpolieren.';
     return ctx;
   } catch(_){ return ''; }

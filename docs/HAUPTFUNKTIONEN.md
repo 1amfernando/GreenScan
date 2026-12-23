@@ -534,6 +534,12 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Verlauf durch die Sprachschicht; Linas Scan-Zeile bleibt deutsch. Auf Deutsch bleibt der Wortlaut; der Verlauf
     behält seine drei Stufenwörter (brett 852d bleibt offen). 15 Gegenproben rot. Die neuen Sätze
     erscheinen erst übersetzt, wenn Fernando im Admin-Panel „Übersetzungen“ bestellt; bis dahin stehen sie deutsch da wie bisher.
+20w. ✅ v33.NEU3 — „Saison bei dir“ zu einer Tierfrage nur mit dem, was warnt; der Satz TIERE einmal (brett 97d98e4e; `sensor_check`
+    „Lina 31“) — **„Was darf mein Hund gerade im Wald fressen?“ bekam „Löwenzahn (sammelbar; …)“ und „Steinpilz (Pilz — nur nach
+    Pilzkontrolle; …)“ mit**, Marken für Menschen, und ohne Artnamen in der Frage keinen Satz, dass die Liste für Menschen gilt. Jetzt nennt die
+    Zeile bei einer Tierfrage nur „giftig für Menschen“, „Pilz — nicht essbar für Menschen“, geschützt und „Pilz“, ohne Erntezeit, und TIERE
+    steht einmal im Kontext, mit und ohne Einblick. Menschenfragen Seite an Seite gleich (6'300 von 6'300, nach „Lina fragen“ 526 von 526).
+    15 Gegenproben rot.
 
 ## Offen — Suche
 

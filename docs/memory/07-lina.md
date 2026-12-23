@@ -294,6 +294,11 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    auch ueber die Gattung (`GS_SAISON_DOLDE_GATTUNG`), Weissdorn und die uebrigen Obstgattungen als Frucht. HS6 misst die Frucht
    UNABHAENGIG (ein Frucht-Wort in desc oder uses, Ausnahmen namentlich mit Grund) — ein Pruefstand mit derselben Wortliste wie der
    Code sieht dessen Luecken nicht. *(„Lina 18" (z), (aa)–(ae); scan_check HS6)*
+9. **Seit v33.NEU3 (Brett 97d98e4e):** bei einer Tierfrage (`_gsLinaTierFrage` an der Frage) nennt die Zeile nur, was warnt — „giftig
+   für Menschen", „Pilz — nicht essbar für Menschen", geschuetzt — und ob eine Art ein Pilz ist (`_gsSaisonTierWort`,
+   `GS_SAISON_TIER_WORT`). Kein „sammelbar", kein „nur nach Pilzkontrolle", kein „nicht zum Sammeln", keine Erntezeit, auch nicht in
+   „+N weitere" (`_gsSaisonWeitere(…, tier)`: eine Art ohne Marke zaehlt nur in N), „Ausserdem", „Spaeter" und bei den Arten ohne
+   Saisonangabe. *(„Lina 31")*
 
 ### Seit v33.122 (Fund 1): der vierte Durchgang nach einem Scan
 
@@ -342,7 +347,9 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
   Liste (Frage, Scan mit seinen Verwechslungen, zusagender Satz): „giftig für Menschen — für Tiere führt sie keine Angaben“; sonst „die App prüft
   das für Tiere nicht“. Nur hinzufügend, in Lina und im Scan-Chat, nie neben der Notfall-Zeile; `_gsLinaSicherheit` bleibt unberührt. Hat der
   vierte Durchgang die Kopfzeile „Dein Scan (…) kann mit … verwechselt werden:“ schon gesetzt, steht sie nicht zweimal da (`_gsTierOhneDoppelKopf`).
-- Prüfstand: `sensor_check` „Lina 26“, „Lina 27“, `scan_check` SL47 (Scan-Chat), SL48.
+- **„Saison bei dir“** (seit v33.NEU3, Brett 97d98e4e): dieselbe Entscheidung an der Frage (Lina 18, Punkt 9), und `GS_LINA_TIER_SATZ` steht
+  einmal im Kontext, auch ohne ARTEN-Zeile und ohne Einblick (`_gsLinaTierSatzEinmal`).
+- Prüfstand: `sensor_check` „Lina 26“, „Lina 27“, „Lina 28“, `scan_check` SL47 (Scan-Chat), SL48.
 
 ### Sammeln und Entwarnung (brett 36ab, 9601, 5c97)
 

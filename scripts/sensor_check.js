@@ -8512,6 +8512,87 @@ const FAELLE = [
     },
   },
   {
+    name: 'Lina 31 · Saison bei dir zu einer Tierfrage (brett 97d98e4e): die Saison-Zeile sagt nur, was warnt („giftig für Menschen“, „nicht essbar für Menschen“, geschützt), und ob es ein Pilz ist — kein „sammelbar“, kein „nur nach Pilzkontrolle“, kein „nicht zum Sammeln“, keine Erntezeit —, und der Satz TIERE steht genau einmal im Kontext, auch ohne ARTEN-Zeile und ohne Einblick; ohne Tierfrage wie bisher',
+    lauf: async () => {
+      const warte = (ms) => new Promise(r => setTimeout(r, ms));
+      const klagen = [];
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const sichern = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch };
+      let info = '';
+      try {
+        window.sbIsLoggedIn = () => true; window.sbFetch = async () => ({ data: [], error: null });
+        localStorage.removeItem('gs_lina_einblick'); _gsLinaEinblickSitzung = null;
+        if (new Date().getMonth() !== 8) klagen.push('die gestellte Uhr steht nicht im September — die Erwartungen gelten für September');
+        const T = (j, m, t) => new Date(j, m, t, 12).getTime(), K = [47.0923, 9.4371];
+        const F = (id, name, date) => ({ id, name, cat: 'pflanze', date, lat: K[0], lng: K[1] });
+        // (1) Lina 18s Funde: giftig, ein Pilz, eine Frucht, später, ohne Datum; (2) mehr giftige Arten jetzt, als der Deckel zeigt, giftige
+        //     unter „Später“ hinter den ersten drei, eine giftige Art ohne Saisonangabe und ein Fundname, den die Liste auch für eine giftige Art führt
+        const L18 = [F('a', 'Steinpilz', T(2024, 8, 15)), F('b', 'Fliegenpilz', T(2024, 9, 5)), F('c', 'Grosse Brennnessel', T(2025, 4, 10)),
+          F('d', 'Wilde Möhre', T(2025, 6, 2)), F('e', 'Brombeere', T(2024, 8, 3)), F('f', 'Bärlauch', T(2025, 3, 12)),
+          { id: 'g', name: 'Herbstzeitlose', cat: 'pflanze', lat: K[0], lng: K[1] }, F('h', 'Schwarzdorn (Schlehdorn)', T(2025, 3, 12)),   // „Ernte ab Oktober“
+          F('i', 'Zunderschwamm', T(2025, 8, 2))];   // ein nicht essbarer Pilz — er steht hinter dem Deckel, unter „+N weitere“
+        const VIEL = [F('a', 'Eibe', T(2025, 3, 10)), F('b', 'Fliegenpilz', T(2024, 9, 5)), F('c', 'Herbstzeitlose', T(2025, 3, 10)),
+          F('d', 'Blauer Eisenhut', T(2025, 3, 10)), F('e', 'Tollkirsche', T(2024, 8, 12)), F('f', 'Gefleckter Schierling', T(2024, 8, 13)),
+          F('g', 'Steinpilz', T(2024, 8, 15)), F('h', 'Brombeere', T(2024, 8, 3)), F('i', 'Huflattich', T(2025, 3, 10)),
+          F('j', 'Scharbockskraut', T(2025, 3, 10)), F('k', 'Buschwindröschen', T(2025, 3, 10)), F('l', 'Bärlauch', T(2025, 3, 12)),
+          F('m', 'Maiglöckchen', T(2025, 3, 12)), F('n', 'Wolfsmilch', T(2025, 3, 12)), F('o', 'Fingerhut', T(2025, 3, 12)), F('p', 'Schierling', T(2025, 3, 12))];
+        const MENSCH = 'Was kann ich gerade im Wald sammeln?', TIER = 'Was darf mein Hund gerade im Wald fressen?', MIT_ART = 'Darf mein Hund Bärlauch fressen?';
+        const WEG = /sammelbar|Pilzkontrolle|nicht zum Sammeln|Sammelzusage|Erntezeit|Ernte ab/;
+        const zeilen = (l) => { localStorage.setItem('greenscan_markers', JSON.stringify(l)); return { m: _gsLinaSaisonZeile(MENSCH), t: _gsLinaSaisonZeile(TIER) }; };
+        const a = zeilen(L18), b = zeilen(VIEL);
+        // Gegenrichtung: die Menschenfrage trägt jedes Wort, das bei einer Tierfrage wegfällt oder „für Menschen“ bekommt — sonst misst der Fall nichts
+        const beide = a.m + ' ' + b.m;
+        ['Pilz — nur nach Pilzkontrolle', 'Pilz — nicht essbar', 'nicht zum Sammeln', 'ohne Sammelzusage', 'Erntezeit', 'Ernte ab', 'Ausserdem giftig:', 'Später auch giftig:', '(giftig: ', 'für eine giftige Art']
+          .forEach(w => { if (beide.indexOf(w) < 0) klagen.push('Aufbau: die Menschenfrage trägt „' + w + '“ nicht — der Fall misst nichts'); });
+        [['Lina 18', a], ['viele', b]].forEach(([n, z]) => {
+          if (WEG.test(z.t)) klagen.push(n + ': „' + (z.t.match(WEG) || [''])[0] + '“ bei einer Tierfrage — „' + z.t.slice(0, 300) + '“');
+          if (/\(giftig;|\(giftig:| giftig:|giftig\)/.test(z.t)) klagen.push(n + ': „giftig“ ohne „für Menschen“ — „' + z.t.slice(0, 300) + '“');
+          if (/nicht essbar(?! für Menschen)/.test(z.t)) klagen.push(n + ': „nicht essbar“ ohne „für Menschen“ — „' + z.t.slice(0, 400) + '“');
+          if (z.t.indexOf('Fliegenpilz (giftig für Menschen;') < 0) klagen.push(n + ': die Warnung fehlt — „' + z.t.slice(0, 300) + '“');
+          const nM = (z.m.match(/\+(\d+) weitere/) || [])[1], nT = (z.t.match(/\+(\d+) weitere/) || [])[1];
+          if (!nM || nM !== nT) klagen.push(n + ': „+N weitere“ bei der Menschenfrage ' + nM + ', bei der Tierfrage ' + nT);
+          if (!/^Saison bei dir \(aus deinen Funden, jetzt September\): /.test(z.t)) klagen.push(n + ': die Zeile beginnt anders — „' + z.t.slice(0, 80) + '“');
+        });
+        if (a.t.indexOf('Steinpilz (Pilz;') < 0) klagen.push('Lina 18: der Steinpilz heisst nicht „Pilz“ — „' + a.t.slice(0, 300) + '“');
+        if (a.t.indexOf('1 Pilz — nicht essbar für Menschen') < 0) klagen.push('Lina 18: der Zunderschwamm steht nicht als „Pilz — nicht essbar für Menschen“ — „' + a.t.slice(0, 500) + '“');
+        ['Ausserdem giftig für Menschen: ', 'Später auch giftig für Menschen: ', '(giftig für Menschen: ', 'für eine für Menschen giftige Art', 'weitere (davon 2 giftig für Menschen, 1 Pilz)']
+          .forEach(w => { if (b.t.indexOf(w) < 0) klagen.push('viele: „' + w + '“ fehlt — „' + b.t.slice(0, 400) + '“'); });
+        // TIERE genau einmal — ohne und mit ARTEN-Zeile, mit und ohne Einblick; bei einer Menschenfrage nie. Die Frage „mit Art“ trägt den
+        // Satz schon in ihrer ARTEN-Zeile (sonst misst „einmal“ nichts: „Brombeeren“ in der Mehrzahl erkennt die Liste nicht)
+        if (String(_gsLinaArtenZeile(MIT_ART, MIT_ART)).indexOf(GS_LINA_TIER_SATZ) < 0) klagen.push('Aufbau: „' + MIT_ART + '“ hat keine ARTEN-Zeile mit TIERE — „einmal“ misst nichts');
+        const anz = (q) => String(gsLinaContext(q)).split(GS_LINA_TIER_SATZ).length - 1;
+        const zaehle = () => [anz(TIER), anz(MIT_ART), anz(MENSCH)].join('/');
+        if (zaehle() !== '1/1/0') klagen.push('TIERE mit Einblick (ohne Art / mit Art / Menschenfrage): ' + zaehle());
+        localStorage.setItem('gs_lina_einblick', '0'); _gsLinaEinblickSitzung = null;
+        if (zaehle() !== '1/1/0') klagen.push('TIERE ohne Einblick (ohne Art / mit Art / Menschenfrage): ' + zaehle());
+        localStorage.removeItem('gs_lina_einblick'); _gsLinaEinblickSitzung = null;
+        // der echte Weg: der Systemprompt, den gsLinaSend schickt, trägt die Tierform der Zeile und den Satz einmal
+        let sys = ''; window.callAI = async (h, s) => { sys = String(s || ''); return 'Gerne.'; };
+        await gsOpenLina(); await warte(150);
+        const feld = document.getElementById('gs-lina-input');
+        if (!feld) klagen.push('kein Eingabefeld — der echte Weg misst nichts');
+        else {
+          window._gsLinaMsgs = []; window._gsLinaConvId = null; feld.value = TIER; window._gsLinaSending = false; await gsLinaSend(); await warte(50);
+          if (sys.indexOf(b.t) < 0) klagen.push('der Systemprompt trägt die Tierform der Saison-Zeile nicht');
+          const n = sys.split(GS_LINA_TIER_SATZ).length - 1;
+          if (n !== 1) klagen.push('der Systemprompt trägt TIERE ' + n + '×');
+        }
+        info = 'Lina 18 und 16 Funde: bei der Tierfrage kein „sammelbar“, „Pilzkontrolle“, „nicht zum Sammeln“, „Sammelzusage“, keine Erntezeit; jedes „giftig“ und „nicht essbar“ mit „für Menschen“ (auch „Ausserdem“, „Später auch“, ohne Saisonangabe, Fundname); dieselbe Zahl „+N weitere“ · TIERE 1/1/0 mit und ohne Einblick, im Systemprompt einmal';
+      } finally {
+        window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf;
+        try {
+          const jetztKeys = []; for (let i = 0; i < localStorage.length; i++) jetztKeys.push(localStorage.key(i));
+          jetztKeys.forEach(k => { if (!Object.prototype.hasOwnProperty.call(speicherAlt, k)) localStorage.removeItem(k); });
+          Object.keys(speicherAlt).forEach(k => { if (localStorage.getItem(k) !== speicherAlt[k]) localStorage.setItem(k, speicherAlt[k]); });
+        } catch (_) {}
+        _gsLinaEinblickSitzung = null;
+        window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+      return klagen.length ? { ok: false, warum: klagen.join(' · ') } : { ok: true, info };
+    },
+  },
+  {
     // Beim Bau der Foto-Brücke gemessen (23.12.2026, seit v33.116 mit „👤 Profil"): gsLinaRender zeigt das Profil STATT des Gesprächs, und
     // gsLinaSend schloss es nicht. Wer mit offenem Profil etwas schickte, sah die Antwort nicht — und bei „Mein Kind hat Tollkirschen
     // gegessen!" auch die Notfallnummer nicht, die genau dafür vor allem anderen kommt (v33.30). Jetzt schliesst Senden das Profil
