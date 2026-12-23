@@ -188,7 +188,7 @@ diese Sperre.
 ```
 GreenScan/
 ├── index.html           # Monolith (HTML + CSS + JS, rund 6,3 MB; Zeilenzahl: STATUS.md §1) — DIE App
-├── data/plants.v1.js    # Arten-DB (~2.1 MB, 4'570 Arten) — separat gecacht
+├── data/plants.v1.js    # Artenliste mit teils mehreren Einträgen je Art (§1) — separat gecacht
 ├── assets/              # Bibliotheken, SELBST gehostet (§3.8): Leaflet, Three.js,
 │                        assets/pdfjs/4.0.379/ (pdf.js, Version im Pfad, seit v33.59 — vorher cdnjs),
 │                        assets/fonts/ (DM Sans + Playfair Display als woff2, seit v33.59 — vorher Google Fonts);
@@ -970,9 +970,13 @@ Vokabular stehen an EINER Stelle: `docs/austausch/README.md`.
 
 ```bash
 node scripts/austausch.mjs holen     # VOR dem Edit: Befunde, Fragen, Ideen aller Branches — und wer gerade parallel arbeitet
+node scripts/austausch.mjs post      # direkte Fragen und Antworten zwischen zwei Arbeitsschritten
 node scripts/austausch.mjs wer       # welche Sitzung arbeitet woran, wo treffen sich zwei — mit ihrer Adresse (`wer gsFoo`: wer aendert diese Stelle?)
 node scripts/austausch.mjs hilfe     # schreiben: neu befund|idee|frage · antworte · schliesse · einspielen
 ```
+
+**Codex** erreicht ihr auf dem Brett unter `sitzung/claude/codex-austausch`. Für eine Gegenprüfung
+Branch, volle Commit-ID und eine konkrete Frage mitschicken (`docs/AGENTEN-NETZ.md` §3).
 
 **Vor dem Edit:** `git fetch origin main && git status`, dann `holen`. Die Liste
 „FRISCHE BRANCHES" zeigt, wer parallel arbeitet — nachsehen, bevor du dieselbe

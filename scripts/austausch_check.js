@@ -7278,6 +7278,46 @@ const FAELLE = [
       return { ok: true, info: zahl + ' genannte Befehle ausgefuehrt und auf origin nachgelesen · die Arbeit daneben blieb liegen · Regel in CLAUDE.md, docs/memory/08 und der README' };
     },
   },
+  {
+    name: 'C45 · Post zwischen zwei Sitzungen: Ziel, voller Commit, offene Frage und Antwort auf einem anderen Branch',
+    lauf: () => {
+      const r = eintragsRepo('post'), { d, push, zweig, schreib } = r;
+      const a = 'sitzung/claude/a', b = 'sitzung/claude/b';
+      const frage = mk('frage', { von: a, an: b }), fremd = mk('frage', { von: a, an: b + '2' });
+      const antwort = mk('antwort', { von: b, bezug: [bz('beantwortet', frage)], text: 'Geprüft im zweiten Zweig.' });
+      const pruefe = (von, code, ...args) => {
+        const p = werkzeug(d, ['post', '--json', '--von', von, ...args]);
+        if (p.code !== code) throw Error('Exit ' + p.code + ' statt ' + code + ': ' + kurz(p.aus, 170));
+        return JSON.parse(p.aus);
+      };
+      try {
+        push('main');
+        const main = g(d, ['rev-parse', 'HEAD']).trim();
+        zweig('a', () => { ablegen(d, frage); ablegen(d, fremd); });
+        // Nur der Abruf im Befehl kann diesen Zweig wieder sichtbar machen.
+        g(d, ['update-ref', '-d', 'refs/remotes/origin/claude/a']);
+        const eingang = pruefe(b, 0, '--stand', main);
+        if (!eingang.identisch || eingang.main !== main || eingang.post.length !== 1 || eingang.post[0].id !== frage.id) throw Error('Ziel oder Abgleich falsch');
+        const abweichung = pruefe(b, 1, 'claude/a', '--stand', main);
+        if (abweichung.identisch || abweichung.zielSha === main) throw Error('Falscher Branch als gleich gemeldet');
+        pruefe(b, 1, '--stand', abweichung.zielSha);
+        pruefe(b, 2, '--stand', main.slice(0, 7));
+        pruefe(b, 2, '--nur-lokal', '--stand', main);
+        pruefe(b, 2, 'gibts-nicht');
+        const text = werkzeug(d, ['post', '--nur-lokal', '--von', b]);
+        if (text.code || !text.aus.includes(frage.id) || text.aus.includes(fremd.id)) throw Error('Textausgabe nicht adressgenau');
+        zweig('b', () => ablegen(d, antwort));
+        const rueck = pruefe(a, 0);
+        if (rueck.post.length !== 1 || rueck.post[0].id !== antwort.id || rueck.post[0].auf !== frage.id ||
+            pruefe(b, 0).post.length) throw Error('Antwort fehlt oder beantwortete Frage noch im Eingang');
+        schreib('lokal.txt', 'noch nicht veröffentlicht');
+        if (pruefe(a, 1, '--stand', main).identisch) throw Error('Lokale Änderung übersehen');
+        g(d, ['remote', 'set-url', 'origin', path.join(d, 'fehlt')]);
+        if (pruefe(a, 2).identisch || pruefe(a, 0, '--nur-lokal').identisch) throw Error('Alter Stand als frisch gemeldet');
+        return { ok: true, info: 'Getrennte Branches, Antwort ohne Doppel, Stand, lokaler Zusatz und fehlendes Netz' };
+      } finally { r.weg(); }
+    },
+  },
 ];
 
 (async function haupt() {
