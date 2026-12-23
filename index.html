@@ -25364,6 +25364,12 @@ const WEEKLY_SEASONAL_FACTS = [
 // und der Planer hob KW 45 hervor; es war KW 46. Die Wochen eines KI-Plans
 // (`week_nr`) und die 52 Wochen der Fakten sind Kalenderwochen. Gerechnet wird
 // am Kalendertag als UTC-Datum — ohne Sommerzeit-Stunde. (datum_check T7)
+// Der Tag des Jahres (1..366) — EIN Leser, aus den Kalenderfeldern. Bis dahin Kopien von Math.floor(ms / 86400000)
+// ab dem 1. Januar: in der Sommerzeit galt bis 01:00 noch der Vortag. (datum_check T11)
+function gsTagDesJahres(d) {
+  d = d || new Date();
+  return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86400000);
+}
 function gsIsoKW(d) {
   var x = (d instanceof Date && !isNaN(d.getTime())) ? d : new Date();
   var t = new Date(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()));
@@ -25443,9 +25449,7 @@ function gsUpdateQuizCard() {
 function gsShowNextDynFact() {
   var el = document.getElementById('fact-text');
   if (!el || !window._dynF || !window._dynF.length) return;
-  var d = new Date();
-  var dayIdx = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000); // 1..366
-  window._dynFi = dayIdx % window._dynF.length;
+  window._dynFi = gsTagDesJahres() % window._dynF.length;
   el.innerHTML = window._dynF[window._dynFi];
 }
 
@@ -26229,10 +26233,8 @@ async function gsLoadSupabaseDailyContent() {
       } else {
         // v23.72: Fallback aus lokalem Pool — Day-of-year-Rotation damit jeden Tag dieselbe Frage stabil ist
         if (typeof GS_QUIZ_FALLBACK_POOL !== 'undefined' && GS_QUIZ_FALLBACK_POOL.length){
-          var now = new Date();
-          var start = new Date(now.getFullYear(), 0, 0);
-          var dayOfYear = Math.floor((now - start) / 86400000);
-          window._gsTodayQuiz = GS_QUIZ_FALLBACK_POOL[dayOfYear % GS_QUIZ_FALLBACK_POOL.length];
+          // Der Quiz-Tag, nicht der Ortstag: sonst wechselt die Frage nach Mitternacht, waehrend „heute gespielt" noch gilt
+          window._gsTodayQuiz = GS_QUIZ_FALLBACK_POOL[gsTagDesJahres(new Date(dqDayKey() + 'T12:00:00')) % GS_QUIZ_FALLBACK_POOL.length];
         }
       }
       renderDailyQuizTeaser();
@@ -26241,10 +26243,7 @@ async function gsLoadSupabaseDailyContent() {
       // v23.72: Exception-Fallback auch aus lokalem Pool
       try {
         if (typeof GS_QUIZ_FALLBACK_POOL !== 'undefined' && GS_QUIZ_FALLBACK_POOL.length){
-          var now2 = new Date();
-          var start2 = new Date(now2.getFullYear(), 0, 0);
-          var dayOfYear2 = Math.floor((now2 - start2) / 86400000);
-          window._gsTodayQuiz = GS_QUIZ_FALLBACK_POOL[dayOfYear2 % GS_QUIZ_FALLBACK_POOL.length];
+          window._gsTodayQuiz = GS_QUIZ_FALLBACK_POOL[gsTagDesJahres(new Date(dqDayKey() + 'T12:00:00')) % GS_QUIZ_FALLBACK_POOL.length];
         }
       } catch(_){}
       renderDailyQuizTeaser();
@@ -26999,9 +26998,8 @@ function initHomeBoard() {
         var facts = (typeof WEEKLY_SEASONAL_FACTS !== 'undefined') ? WEEKLY_SEASONAL_FACTS : (window.WEEKLY_SEASONAL_FACTS || []);
         if (!facts || !facts.length) return _dailyFallback();
         var kw = gsGetKW();   // v33.72: der Rueckfall daneben war eine dritte Kopie der alten Rechnung — gsGetKW gibt es immer
-        var dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
         var weekFacts = _gsWochenFakten(kw);   // v33.72: derselbe Rueckfall wie die Fakten-Karte (KW 53 → KW 52, nicht die Januar-Texte)
-        var info = weekFacts[dayOfYear % weekFacts.length];
+        var info = weekFacts[gsTagDesJahres(now) % weekFacts.length];
         if (!info) return _dailyFallback();
         var titleEl = document.getElementById('daily-title');
         var textEl  = document.getElementById('daily-text');
@@ -47724,7 +47722,7 @@ function gsSunLuxEstimate(lat, lng, date) {
   if (typeof lat !== 'number' || typeof lng !== 'number') return null;
   date = date || new Date();
   // Sonnenhöhenwinkel (einfach): h = asin(sin(dec)*sin(lat) + cos(dec)*cos(lat)*cos(H))
-  var dayOfYear = Math.floor((date - new Date(date.getFullYear(),0,0)) / 86400000);
+  var dayOfYear = gsTagDesJahres(date);
   var dec = 23.45 * Math.sin((2*Math.PI / 365) * (dayOfYear - 81)) * Math.PI/180;
   // lokale Sonnenzeit (lat/lng) - Annäherung
   var utcH = date.getUTCHours() + date.getUTCMinutes()/60;

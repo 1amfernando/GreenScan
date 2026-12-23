@@ -28,8 +28,8 @@
 // Zahl der UTC-Tagesschnitte im Quelltext (T0). Ein Deckel ist kein Beweis —
 // er zwingt nur, bei jeder NEUEN Stelle zu entscheiden: bewusst UTC (dann die
 // Zahl erhoehen und begruenden) oder lokal (`_gsDayKey()` / `_gsKalTag(d)`).
-// Die Faelligkeitsrechnung ueber die Zeitumstellung (29.03. / 25.10.) ist
-// NICHT geprueft — sie steht als offener Punkt in STATUS Sektion 2.
+// Die Faelligkeit ueber die Zeitumstellung (29.03. / 25.10.) prueft T12 — in der
+// App; die Sicht v_plant_tasks_due auf dem Server rechnet noch 24-Stunden-Bloecke.
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -398,6 +398,42 @@ const SEITE = [
       return { ok: true, info: 'notiert 00:45 Ortszeit → „am 16.07." (in UTC der 15.07.)' };
     },
   },
+  {
+    name: 'T11 · Der Tag des Jahres ist ein KALENDERTAG: um 00:30 (Sommer wie Winter) zeigen Fakt und Tagesinfo dasselbe wie am Mittag — und die Ersatzfrage wechselt mit dem Quiz-Tag (UTC), nicht vorher',
+    // Bauernregel und Pilz des Tages (gsLoadTodaysWisdom, gsLoadTodaysMushroomSeason) rechnen noch selbst — brett:2026-11-11-000a.
+    // 16.07.2026 = Tag 197 · 15.01.2026 = Tag 15 · 31.12.2028 (Schaltjahr) = Tag 366
+    uhren: ['2026-07-15T22:30:00Z', '2026-07-15T23:30:00Z', '2026-07-16T10:00:00Z', '2026-01-14T23:30:00Z', '2026-01-15T11:00:00Z', '2028-12-31T11:00:00Z'],
+    lauf: async () => {
+      const alt = { dynF: window._dynF, dynFi: window._dynFi, sf: window.sbFetch, tq: window._gsTodayQuiz, wf: window._gsWochenFakten, rq: window.renderDailyQuizTeaser };
+      const r = {};
+      try {
+        const reihe = Array.from({ length: 400 }, (_, i) => ({ i: i, title: 'T' + i, text: 'X' + i, body: 'X' + i }));
+        window._dynF = reihe.map(x => 'F' + x.i); gsShowNextDynFact(); r.fakt = window._dynFi;
+        window.sbFetch = async (pfad) => /quiz/.test(pfad) ? { data: [], error: null } : { data: reihe, error: null };
+        window._gsWochenFakten = () => reihe;
+        initHomeBoard(); r.info = +String((document.getElementById('daily-title') || {}).textContent).replace(/\D/g, '');
+        window.renderDailyQuizTeaser = () => {};
+        const lies = async () => { window._gsTodayQuiz = null; await gsLoadSupabaseDailyContent(); return GS_QUIZ_FALLBACK_POOL.indexOf(window._gsTodayQuiz); };
+        r.quiz = await lies();
+        window.sbFetch = async (pfad) => { if (/quiz/.test(pfad)) throw new Error('kein Netz'); return { data: [], error: null }; };
+        r.quizFehler = await lies();
+        r.n = GS_QUIZ_FALLBACK_POOL.length; r.quizTag = dqDayKey();
+      } finally {
+        window._dynF = alt.dynF; window._dynFi = alt.dynFi; window.sbFetch = alt.sf; window._gsTodayQuiz = alt.tq; window._gsWochenFakten = alt.wf; window.renderDailyQuizTeaser = alt.rq;
+      }
+      return r;
+    },
+    urteil: (rs) => {
+      const tag = [197, 197, 197, 15, 15, 366], quizTag = [196, 196, 197, 14, 15, 366], f = [];
+      rs.forEach((r, i) => {
+        const ist = [r.fakt, r.info].join('/'), soll = tag[i] + '/' + tag[i];
+        if (ist !== soll) f.push('Uhr ' + (i + 1) + ': Fakt/Tagesinfo ' + ist + ' statt ' + soll);
+        const q = quizTag[i] % r.n;
+        if (r.quiz !== q || r.quizFehler !== q) f.push('Uhr ' + (i + 1) + ' (Quiz-Tag ' + r.quizTag + '): Ersatzfrage ' + r.quiz + '/' + r.quizFehler + ' statt ' + q);
+      });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'sechs Uhren × zwei Anzeigen + zwei Quiz-Wege' };
+    },
+  },
 ];
 
 (async () => {
@@ -430,8 +466,14 @@ const SEITE = [
   if (stand.zone !== 'Europe/Zurich') { kaputt++; console.log('  !!   die Zeitzone ist ' + stand.zone + ' — ohne Versatz zu UTC misst dieser Pruefstand nichts'); }
   for (const f of SEITE) {
     let r;
-    try { const roh = await p.evaluate(new Function('return (' + f.lauf.toString() + ')()')); r = f.urteil(roh); }
-    catch (e) { r = { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] }; }
+    const fahre = () => p.evaluate(new Function('return (' + f.lauf.toString() + ')()'));
+    try {
+      let roh;
+      if (f.uhren) { roh = []; for (const u of f.uhren) { await p.clock.setFixedTime(new Date(u)); roh.push(await fahre()); } }   // derselbe Lauf an jeder Uhr
+      else roh = await fahre();
+      r = f.urteil(roh);
+    } catch (e) { r = { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] }; }
+    if (f.uhren) await p.clock.setFixedTime(UHR);
     melde(f.name, r);
   }
   await br.close();
@@ -439,9 +481,8 @@ const SEITE = [
   console.log('  Faelle geprueft: ' + (SEITE.length + 1) + ' · davon kaputt: ' + kaputt);
   console.log('  JS-Fehler waehrend der Pruefung: ' + (errs.length ? errs.length + ' (' + errs.slice(0, 2).join(' | ') + ')' : 'keine'));
   // v33.72 (Gegenlesen): hier stand „zwoelf Tages-Riegel in UTC" als offen — der Kopf
-  // dieser Datei ordnet die Tages-Riegel als BEWUSST UTC ein, offen sind sieben andere.
-  console.log('  Grenze: geprueft sind diese Faelle und der Deckel. Offen (STATUS Sektion 2, „Faelligkeit ueber die');
-  console.log('  Zeitumstellung"): die Faelligkeit in den Naechten 28./29.03. und 24./25.10. und die lokal gemeinten');
-  console.log('  Tagesschnitte in UTC, die noch da sind (T0 zaehlt sie mit; die Einordnung steht im Kopf dieser Datei).');
+  // dieser Datei ordnet die Tages-Riegel als BEWUSST UTC ein, offen sind andere (Kopf dieser Datei).
+  console.log('  Grenze: geprueft sind diese Faelle und der Deckel. Offen: die lokal gemeinten Tagesschnitte in UTC, die');
+  console.log('  noch da sind (T0 zaehlt sie mit; die Einordnung steht im Kopf dieser Datei), und die Sicht auf dem Server.');
   process.exitCode = (kaputt || errs.length) ? 1 : 0;
 })();
