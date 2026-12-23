@@ -1,7 +1,7 @@
 ### 2026-12-23 v33.129 — Sammelstand: alles Fertige aus sieben PRs auf einem Stand
 
 Auftrag Fernando, 22.12.2026: alle Sitzungen schliessen ihre offenen Aufträge ab, das Fertige wird gesammelt, geprüft und
-freigegeben. Basis: main `573a64d` (v33.125) + #420 (`000d68e`, v33.126).
+freigegeben. Basis: main `573a64d` (v33.125) + #420 (`d64261d`, v33.126).
 
 | PR | Kopf | Inhalt | Eigene Notiz steht unter |
 |---|---|---|---|
@@ -21,7 +21,10 @@ Die vorläufigen Nummern dieser Einträge gehören auf main anderen Scheiben; au
 - Eine Kamera-Prüfung aus #420 schrieb `stream` am einzigen Übernehmer aus #380 vorbei. Sie ist weg, das Verlassen deckt `_gsKamGen`.
 - „Notruf 144“ war auf 320 px nur 16 px hoch (Rot in der CI von #420): beide Notruf-Links haben jetzt Rand zum Tippen.
 
+**Aus der Prüfung (Gift, Daten, Sicherheit), behoben:** die 3D-Karten zeigten an giftigen Arten fünf Sätze wie „in normalen Mengen
+unbedenklich“, und eine eigene, ungeprüfte Art zeigte weder ihre Warnung noch, dass sie ungeprüft ist (`modell3d_check` M4, M11).
+
 **Nicht dabei:** #402 (erst nach dem Einspielen der Quiz-Migration #411), #406 (Planer-Sitzung arbeitet noch), #401 (Inhalt steht auf main).
 
-**Offen:** nichts Neues — die offenen Punkte der Teile stehen in ihren Einträgen und auf dem Brett.
+**Offen:** brett:2026-12-23-d051ed6f (drei Nebenhinweise der Artenliste) — die offenen Punkte der Teile stehen in ihren Einträgen und auf dem Brett.
 **Nicht geprüft:** ein echtes Telefon (Kamera, Zurück-Taste, WebGL), ein echter Server, die Baupläne der 3D-Modelle durch eine Fachperson.
