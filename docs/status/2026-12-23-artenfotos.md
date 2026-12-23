@@ -14,6 +14,8 @@ Anlegen und Hochladen „Ja bitte“.
 > **Ein Name ist kein Schlüssel, wenn ihn jemand anders neu vergeben hat.** „Agaricus silvaticus“ ergab bei GBIF einen roten Täubling, „Allium porrum“
 > einen sibirischen Lauch: beide Namen führen heute zu einer anderen Art. Die Bestimmung am Foto stimmte, die Verknüpfung nicht. Gefunden hat es das Ansehen.
 
+- `android/build.sh`: `data/artfotos.v1.js` geht ins Android-Paket (Fernando, 23.12.2026: „Android auch“). Die Bilder selbst kommen auch dort aus dem Speicher.
+
 **Offen:** nichts
 **Nicht geprüft:** die Auswahl durch eine Fachperson (die KI-Sitzung hat alle Bögen angesehen); ein echtes Telefon mit langsamem Netz; die neuen Sätze stehen in
 fr/it/en/es deutsch da, bis der Übersetzungslauf im Admin-Panel sie holt.
