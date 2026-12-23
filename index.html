@@ -69,14 +69,14 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.140.20261223">
+<meta name="app-version" content="33.141.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
 <!-- v26.11 Performance: Preconnect zu kritischen 3rd-party Origins (DNS+TLS warm) -->
 <link rel="preconnect" href="https://vowbiueikwrauuceilhc.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://api.anthropic.com">
-<!-- v26.11 Three.js prefetch: laedt erst bei AR/3D-Use, aber CSS-warm fuer Geschwindigkeit -->
+<!-- Three.js wird vorgeladen (150 KB uebertragen, 1 Jahr im Cache; der Service Worker legt es ohnehin ab), aber erst bei 3D ausgefuehrt -->
 <link rel="prefetch" href="/assets/three.min.js" as="script">
 <!-- v33.59: Schriften SELBST gehostet (assets/fonts/, @fontsource 5.3.0, SIL OFL 1.1 — Lizenzen
      daneben). Vorher lud jeder Start ohne Worker (Erstbesuch, Android-Huelle) das Stylesheet von
@@ -74251,7 +74251,7 @@ var GS_P4_BAU = 'Andenbeere|busch|120|80|80|5.5|6.2|10|85|50|1.5|2|2|s|2|tgkx|2\
   'Zwetschge|baum|350|320|400|10|11.9|0|0|30|2|2|2|s|1|mb|1\n' +
   'Zwiebel|halm|45|9|22|3.2|4.5|0|120|25|2|2|1|s|1|lTu|45';
 // Wie Menschen die Kulturen nennen — Mundart, Mehrzahl, fr/it/en/es. Verglichen wird gefaltet (_gsP4N).
-var GS_P4_NAMEN = 'Tomate:tomaten,tomatli,tomaetli,cherry tomaten,cherry tomate,cherry tomatoes,cherry tomato,cherrytomaten,cocktailtomaten,fleischtomaten,tomates,pomodoro,pomodori,tomato,tomatoes,paradeiser;Paprika:peperoni,peperonis,paprikas,poivron,poivrons,peperone,sweet pepper,bell pepper,pimiento,pimientos;Chili:chilli,chilis,peperoncini,peperoncino,piment,piments;Zucchini:zucchetti,zucchinis,zuccetti,courgette,courgettes,zucchine,calabacin,calabacines;Gurke:gurken,salatgurke,schlangengurke,concombre,concombres,cetriolo,cetrioli,cucumber,cucumbers,pepino,pepinos;Kürbis:kurbisse,hokkaido,butternut,courge,courges,potiron,zucca,zucche,pumpkin,pumpkins,squash,calabaza;Karotte:karotten,ruebli,rueebli,moehre,moehren,carotte,carottes,carota,carote,carrot,carrots,zanahoria,zanahorias;Salat:kopfsalat,pfluecksalat,schnittsalat,laitue,laitues,lattuga,lettuce,lechuga;Nüsslisalat:nuesslisalat,nuessli,nuesslisalat,feldsalat,ackersalat,vogerlsalat,rapunzel,mache,doucette,formentino,valeriana,corn salad,canonigos;Radieschen:radiesli,radiesle,radis,ravanelli,ravanello,radish,radishes,rabanitos;Randen:rande,rote bete,rote beete,rote rueben,betterave,betteraves,barbabietola,barbabietole,beetroot,beets,remolacha;Mangold:krautstiel,krautstiele,stielmangold,schnittmangold,cote de bette,blettes,bette,bietola,coste,chard,acelga;Spinat:epinard,epinards,spinaci,spinach,espinaca,espinacas;Buschbohne:buschbohnen,haricots nains,fagiolini,bush beans;Stangenbohne:stangenbohnen,haricots a rames,pole beans;Dicke Bohne:dicke bohnen,puffbohne,puffbohnen,saubohne,saubohnen,ackerbohne,feve,feves,fave,broad beans,habas;Feuerbohne:feuerbohnen,prunkbohne;Erbse:erbsen,petits pois,pois,piselli,peas,guisantes;Kefe:kefen,zuckerschoten,zuckererbsen,mangetout,taccole,snow peas;Zwiebel:zwiebeln,boelle,oignon,oignons,cipolla,cipolle,onion,onions,cebolla,cebollas;Frühlingszwiebel:fruehlingszwiebeln,lauchzwiebeln,bundzwiebeln,ciboule,cipollotti,spring onions;Schalotte:schalotten,echalote,echalotes,scalogno,shallots;Knoblauch:knobli,ail,aglio,garlic,ajo;Lauch:porree,poireau,poireaux,porro,porri,leek,leeks,puerro,puerros;Kohlrabi:kohlraebli,cavolo rapa,chou rave,colinabo;Brokkoli:broccoli,brocoli;Blumenkohl:chou fleur,cavolfiore,cauliflower,coliflor;Weisskohl:weisskabis,kabis,chabis,chou blanc,cavolo cappuccio,cabbage,repollo;Rotkohl:rotkabis,blaukraut,rotkraut,chou rouge;Wirsing:wirz,chou frise,verza,savoy;Rosenkohl:choux de bruxelles,cavoletti,brussels sprouts,coles de bruselas;Grünkohl:federkohl,kale,palmkohl,schwarzkohl,cavolo nero;Kartoffel:kartoffeln,haerdoepfel,erdaepfel,pomme de terre,pommes de terre,patata,patate,patatas,potato,potatoes;Suesskartoffel:suesskartoffeln,suesskartoffel,patate douce,sweet potato,batata;Mais:zuckermais,maiskolben,mais doux,corn,sweetcorn,maiz;Aubergine:auberginen,melanzani,melanzane,melanzana,eggplant,berenjena,berenjenas;Sellerie:knollensellerie,celeri,sedano rapa,celeriac;Schnittsellerie:stangensellerie,staudensellerie,sedano,celery,apio;Fenchel:knollenfenchel,fenouil,finocchio,finocchi,fennel,hinojo;Rucola:rauke,ruccola,roquette,arugula;Erdbeere:erdbeeren,erdbeeri,fraise,fraises,fragola,fragole,strawberry,strawberries,fresa,fresas;Himbeere:himbeeren,himbeeri,framboise,framboises,lampone,lamponi,raspberry,raspberries,frambuesa,frambuesas;Brombeere:brombeeren,mure,mures,mora,more di rovo,blackberries;Heidelbeere:heidelbeeren,heubeeren,blaubeeren,myrtille,myrtilles,mirtillo,mirtilli,blueberry,blueberries,arandanos;Rote Johannisbeere:johannisbeeren,johannisbeere,meertruebeli,groseille,groseilles,ribes,redcurrants;Schwarze Johannisbeere:schwarze johannisbeeren,cassis;Stachelbeere:stachelbeeren,chruselbeeri,uva spina,gooseberries;Rhabarber:rhubarbe,rabarbaro,rhubarb,ruibarbo;Basilikum:basilic,basilico,basil,albahaca;Petersilie:peterli,persil,prezzemolo,parsley,perejil;Schnittlauch:ciboulette,erba cipollina,chives,cebollino;Dill:aneth,aneto,eneldo;Koriander:coriandre,coriandolo,coriander,cilantro;Pfefferminze:minze,muenze,menthe,menta,mint;Zitronenmelisse:melisse,melissa,lemon balm;Thymian:thym,timo,thyme,tomillo;Rosmarin:romarin,rosmarino,rosemary,romero;Salbei:sauge,salvia,sage;Oregano:origan,origano;Majoran:marjolaine,maggiorana;Liebstöckel:liebstoeckel,maggikraut,liveche,levistico;Bohnenkraut:sarriette,santoreggia;Kerbel:cerfeuil,cerfoglio;Estragon:dragoncello,tarragon;Lavendel:lavande,lavanda,lavender;Ringelblume:ringelblumen,souci,soucis,calendula,marigold;Tagetes:studentenblume,studentenblumen,sammetblume;Kapuzinerkresse:capucine,capucines,nasturzio,nasturtium,capuchina;Borretsch:bourrache,borragine,borage,borraja;Kamille:camomille,camomilla,chamomile,manzanilla;Pastinake:pastinaken,panais,pastinaca,parsnip;Pak Choi:pakchoi,pak choy;Chinakohl:chou chinois;Endivie:endivien,scarole,indivia;Zuckerhut:zuckerhutsalat;Asia-Salat:asiasalat,asia salat,mizuna;Eichblattsalat:eichblatt;Lollo:lollo rosso,lollo bionda;Artischocke:artischocken,artichaut,artichauts,carciofo,carciofi;Spargel:spargeln,asperge,asperges,asparago,asparagi,asparagus;Topinambur:topinambour;Wassermelone:wassermelonen,pasteque,anguria,watermelon,sandia;Zuckermelone:melone,melonen,melon,melons;Tafeltraube:trauben,traube,weinrebe,reben,raisin,uva,grapes;Apfel:aepfel,apfelbaum,pomme,pommes,mela,mele,apple,manzana;Birne:birnen,birnbaum,poire,poires,pera,pere,pear;Kirsche:kirschen,kirschbaum,cerise,cerises,ciliegie,cherry;Zwetschge:zwetschgen,pflaume,pflaumen,pruneau,prune,prugna,prugne,plum;Aprikose:aprikosen,marille,abricot,abricots,albicocca,albicocche,apricot;Quitte:quitten,coing,cotogna;Holunder:holler,sureau,sambuco;Winterportulak:postelein,winterpostelein;Andenbeere:physalis;Gartenkresse:kresse,cresson,crescione,cress;Petersilienwurzel:wurzelpetersilie;Schwarzwurzel:schwarzwurzeln,salsifis;Mairübe:mairueben,navet,navets;Winterrettich:schwarzer rettich;Rettich:rettiche,daikon,radi;Stängelkohl:cima di rapa,rapini';
+var GS_P4_NAMEN = 'Tomate:tomaten,tomatli,tomaetli,cherry tomaten,cherry tomate,cherry tomatoes,cherry tomato,cherrytomaten,cocktailtomaten,fleischtomaten,tomates,pomodoro,pomodori,tomato,tomatoes,paradeiser;Paprika:peperoni,peperonis,paprikas,poivron,poivrons,peperone,sweet pepper,bell pepper,pimiento,pimientos;Chili:chilli,chilis,peperoncini,peperoncino,piment,piments;Zucchini:zucchetti,zucchinis,zuccetti,courgette,courgettes,zucchine,calabacin,calabacines;Gurke:gurken,salatgurke,schlangengurke,concombre,concombres,cetriolo,cetrioli,cucumber,cucumbers,pepino,pepinos;Kürbis:kurbisse,hokkaido,butternut,courge,courges,potiron,zucca,zucche,pumpkin,pumpkins,squash,calabaza;Karotte:karotten,ruebli,rueebli,moehre,moehren,carotte,carottes,carota,carote,carrot,carrots,zanahoria,zanahorias;Salat:kopfsalat,pfluecksalat,schnittsalat,laitue,laitues,lattuga,lettuce,lechuga;Nüsslisalat:nuesslisalat,nuessli,nuesslisalat,feldsalat,ackersalat,vogerlsalat,rapunzel,mache,doucette,formentino,valeriana,corn salad,canonigos;Radieschen:radiesli,radiesle,radis,ravanelli,ravanello,radish,radishes,rabanitos;Randen:rande,rote bete,rote beete,rote rueben,betterave,betteraves,barbabietola,barbabietole,beetroot,beets,remolacha;Mangold:krautstiel,krautstiele,stielmangold,schnittmangold,cote de bette,blettes,bette,bietola,coste,chard,acelga;Spinat:epinard,epinards,spinaci,spinach,espinaca,espinacas;Buschbohne:buschbohnen,haricots nains,fagiolini,bush beans;Stangenbohne:stangenbohnen,haricots a rames,pole beans;Dicke Bohne:dicke bohnen,puffbohne,puffbohnen,saubohne,saubohnen,ackerbohne,feve,feves,fave,broad beans,habas;Feuerbohne:feuerbohnen,prunkbohne;Erbse:erbsen,petits pois,pois,piselli,peas,guisantes;Kefe:kefen,zuckerschoten,zuckererbsen,mangetout,taccole,snow peas;Zwiebel:zwiebeln,boelle,oignon,oignons,cipolla,cipolle,onion,onions,cebolla,cebollas;Frühlingszwiebel:fruehlingszwiebeln,lauchzwiebeln,bundzwiebeln,ciboule,cipollotti,spring onions;Schalotte:schalotten,echalote,echalotes,scalogno,shallots;Knoblauch:knobli,ail,aglio,garlic,ajo;Lauch:porree,poireau,poireaux,porro,porri,leek,leeks,puerro,puerros;Kohlrabi:kohlraebli,cavolo rapa,chou rave,colinabo;Brokkoli:broccoli,brocoli;Blumenkohl:chou fleur,cavolfiore,cauliflower,coliflor;Weisskohl:weisskabis,kabis,chabis,chou blanc,cavolo cappuccio,cabbage,repollo;Rotkohl:rotkabis,blaukraut,rotkraut,chou rouge;Wirsing:wirz,chou frise,verza,savoy;Rosenkohl:choux de bruxelles,cavoletti,brussels sprouts,coles de bruselas;Grünkohl:federkohl,kale,palmkohl,schwarzkohl,cavolo nero;Kartoffel:kartoffeln,haerdoepfel,erdaepfel,pomme de terre,pommes de terre,patata,patate,patatas,potato,potatoes;Suesskartoffel:suesskartoffeln,suesskartoffel,patate douce,sweet potato,batata;Mais:zuckermais,maiskolben,mais doux,corn,sweetcorn,maiz;Aubergine:auberginen,melanzani,melanzane,melanzana,eggplant,berenjena,berenjenas;Sellerie:knollensellerie,celeri,sedano rapa,celeriac;Schnittsellerie:stangensellerie,staudensellerie,sedano,celery,apio;Fenchel:knollenfenchel,fenouil,finocchio,finocchi,fennel,hinojo;Rucola:rauke,ruccola,roquette,arugula;Erdbeere:erdbeeren,erdbeeri,fraise,fraises,fragola,fragole,strawberry,strawberries,fresa,fresas;Himbeere:himbeeren,himbeeri,framboise,framboises,lampone,lamponi,raspberry,raspberries,frambuesa,frambuesas;Brombeere:brombeeren,mure,mures,mora,more di rovo,blackberries;Heidelbeere:heidelbeeren,heubeeren,blaubeeren,myrtille,myrtilles,mirtillo,mirtilli,blueberry,blueberries,arandanos;Rote Johannisbeere:johannisbeeren,johannisbeere,meertruebeli,groseille,groseilles,ribes,redcurrants;Schwarze Johannisbeere:schwarze johannisbeeren,cassis;Stachelbeere:stachelbeeren,chruselbeeri,uva spina,gooseberries;Rhabarber:rhubarbe,rabarbaro,rhubarb,ruibarbo;Basilikum:basilic,basilico,basil,albahaca;Petersilie:peterli,persil,prezzemolo,parsley,perejil;Schnittlauch:ciboulette,erba cipollina,chives,cebollino;Dill:aneth,aneto,eneldo;Koriander:coriandre,coriandolo,coriander,cilantro;Pfefferminze:minze,muenze,menthe,menta,mint;Zitronenmelisse:melisse,melissa,lemon balm;Thymian:thym,timo,thyme,tomillo;Rosmarin:romarin,rosmarino,rosemary,romero;Salbei:sauge,salvia,sage;Oregano:origan,origano;Majoran:marjolaine,maggiorana;Liebstöckel:liebstoeckel,maggikraut,liveche,levistico;Bohnenkraut:sarriette,santoreggia;Kerbel:cerfeuil,cerfoglio;Estragon:dragoncello,tarragon;Lavendel:lavande,lavanda,lavender;Ringelblume:ringelblumen,souci,soucis,calendula,marigold;Tagetes:studentenblume,studentenblumen,sammetblume;Kapuzinerkresse:capucine,capucines,nasturzio,nasturtium,capuchina;Borretsch:bourrache,borragine,borage,borraja;Kamille:camomille,camomilla,chamomile,manzanilla;Pastinake:pastinaken,panais,pastinaca,parsnip;Pak Choi:pakchoi,pak choy;Chinakohl:chou chinois;Endivie:endivien,scarole,indivia;Zuckerhut:zuckerhutsalat;Asia-Salat:asiasalat,asia salat,mizuna;Eichblattsalat:eichblatt;Lollo:lollo rosso,lollo bionda;Artischocke:artischocken,artichaut,artichauts,carciofo,carciofi;Spargel:spargeln,asperge,asperges,asparago,asparagi,asparagus;Topinambur:topinambour;Wassermelone:wassermelonen,pasteque,anguria,watermelon,sandia;Zuckermelone:melone,melonen,melon,melons;Tafeltraube:trauben,traube,weinrebe,reben,raisin,uva,grapes;Apfel:aepfel,apfelbaum,pomme,pommes,mela,mele,apple,manzana;Birne:birnen,birnbaum,poire,poires,pera,pere,pear;Kirsche:kirschen,kirschbaum,cerise,cerises,ciliegie,cherry;Zwetschge:zwetschgen,pflaume,pflaumen,pruneau,prune,prugna,prugne,plum;Aprikose:aprikosen,marille,abricot,abricots,albicocca,albicocche,apricot;Quitte:quitten,coing,cotogna;Holunder:holler,sureau,sambuco;Winterportulak:postelein,winterpostelein;Andenbeere:physalis,kapstachelbeere,ananaskirsche;Gartenkresse:kresse,cresson,crescione,cress;Petersilienwurzel:wurzelpetersilie;Schwarzwurzel:schwarzwurzeln,salsifis;Mairübe:mairueben,weisse ruebe,weisse rueben,navet,navets;Winterrettich:schwarzer rettich;Rettich:rettiche,daikon,radi;Stängelkohl:cima di rapa,rapini';
 var GS_P4_GRUPPEN = {
   kraeuter: { re: /\b(kraeuter\w*|kuechenkraeuter|chruetli|chruet|gewuerze?|herbes|erbe|erbette|herbs|hierbas|aromatic\w*)\b/, name: 'Kräuter', k: ['Basilikum','Petersilie','Schnittlauch','Thymian','Oregano','Dill','Majoran','Salbei','Koriander','Rosmarin','Bohnenkraut','Kerbel','Zitronenmelisse','Pfefferminze'], n: 3 },
   salate: { re: /\b(salate|blattsalate|salades?|insalat[ae]|salads?|ensaladas?|blattgemuese)\b/, name: 'Salate', k: ['Salat','Eichblattsalat','Lollo','Rucola','Nüsslisalat','Endivie','Zuckerhut','Asia-Salat','Radicchio'], n: 3 },
@@ -74264,14 +74264,24 @@ var GS_P4_GRUPPEN = {
   mediterran: { re: /\b(mediterran\w*|italienisch\w*|pizza|pasta|suedlich\w*|mediterranean|mediterraneo|mediterraneen\w*|provenc\w*)\b/, name: 'Mediterranes', k: ['Tomate','Basilikum','Oregano','Zucchini','Paprika','Rosmarin','Aubergine','Rucola'], n: 4 },
   suppe: { re: /\b(suppen?|suppengemuese|eintopf|minestrone|soupes?|zuppa|soup)\b/, name: 'Suppengemüse', k: ['Karotte','Lauch','Sellerie','Petersilie','Zwiebel','Liebstöckel','Weisskohl'], n: 4 },
   obst: { re: /\b(obst|obstbaeume?|fruechte|fruits?|frutta|frutas?)\b/, name: 'Obst', k: ['Erdbeere','Himbeere','Rote Johannisbeere','Rhabarber','Apfel','Zwetschge','Birne'], n: 2 },
-  zwiebeln: { re: /\b(zwiebelgewaechse|lauchgewaechse|lauchgemuese|alliums?)\b/, name: 'Zwiebelgewächse', k: ['Zwiebel','Schnittlauch','Frühlingszwiebel','Lauch','Knoblauch','Schalotte'], n: 2 }
+  zwiebeln: { re: /\b(zwiebelgewaechse|lauchgewaechse|lauchgemuese|alliums?)\b/, name: 'Zwiebelgewächse', k: ['Zwiebel','Schnittlauch','Frühlingszwiebel','Lauch','Knoblauch','Schalotte'], n: 2 },
+  tee: { re: /\b(tee|teekraeuter|tisane|tea)\b/, name: 'Teekräuter', k: ['Pfefferminze','Zitronenmelisse','Salbei','Thymian','Kamille'], n: 3 },
+  // Gerichte: gemeint sind ALLE Zutaten, was fehlt, steht im Pruefblatt. „Kein Ratatouille“ verbietet keine Tomaten.
+  ratatouille: { gericht: 1, re: /\bratatouille\b/, name: 'Ratatouille', k: ['Tomate','Zucchini','Aubergine','Paprika','Zwiebel'], n: 5 },
+  griechisch: { gericht: 1, re: /\bgriechensalat\b/, name: 'Griechischer Salat', k: ['Tomate','Gurke','Paprika','Zwiebel'], n: 4 },
+  salsa: { gericht: 1, re: /\bsalsa\b/, name: 'Salsa', k: ['Tomate','Chili','Zwiebel','Koriander'], n: 4 },
+  borschtsch: { gericht: 1, re: /\bborschts?ch\b|\bborsch\b/, name: 'Borschtsch', k: ['Randen','Weisskohl','Karotte','Kartoffel','Zwiebel'], n: 5 },
+  kimchi: { gericht: 1, re: /\bkimchi\b/, name: 'Kimchi', k: ['Chinakohl','Rettich','Chili','Frühlingszwiebel'], n: 4 },
+  raclette: { gericht: 1, re: /\braclette\b/, name: 'Raclette', k: ['Kartoffel','Zwiebel','Gurke'], n: 3 },
+  pesto: { gericht: 1, re: /\bpesto\b/, name: 'Pesto', k: ['Basilikum'], n: 1 },
+  sauerkraut: { gericht: 1, re: /\bsauerkraut\b/, name: 'Sauerkraut', k: ['Weisskohl'], n: 1 }
 };
 var GS_P4_ZIELE = [
   { k: 'ertrag', t: 'Viel Ertrag', re: /\b(viel (ertrag|ernte)|ertrag\w*|ertragreich\w*|selbstversorg\w*|satt|rendement|resa|yield|autosufic\w*)\b/ },
   { k: 'leicht', t: 'Wenig Arbeit', re: /(wenig (pflege|arbeit|aufwand|zeit)|pflegeleicht|unkompliziert|\beinfach\w*|\bfaul\w*|keine zeit|(eine?|1|2|zwei|halbe) stunden? (pro|in der|die) woche|peu d entretien|facile|poca manutenzione|low maintenance|easy|poco trabajo)/ },
   { k: 'bienen', t: 'Gut für Bienen', re: /(\bbiene\w*|\bhummel\w*|\binsekt\w*|bestaeub\w*|schmetterling\w*|\babeilles?|\bapi\b|farfalle|\bbees?\b|pollinat\w*|abejas)/ },
-  { k: 'kinder', t: 'Kindersicher', re: /(\bkind\w*|\benkel\w*|\bbaby\w*|\benfants?|\bbambin\w*|\bkids?\b|\bchild\w*|\bninos?\b)/ },
-  { k: 'tiere', t: 'Sicher für Hund und Katze', re: /(\bhund\w*|\bhuend\w*|\bwelpen?\b|\bkatze\w*|\bkaetz\w*|\bkater\w*|\bbues[ie]\w*|\bbusi\b|haustier\w*|\bchien(s|ne|nes)?\b|\bchiots?\b|\bchat(s|te|tes|on|ons)?\b|\bcan[ei]\b|\bcagn\w*|\bcucciol\w*|\bgatt[oiae]\b|\bgattin[oiae]\b|\bpupp(y|ies)\b|\bkittens?\b|\bdogs?\b|\bcats?\b|\bpets?\b|\bperros?\b|\bgatos?\b)/ },
+  { k: 'kinder', t: 'Kinder', re: /(\bkind\w*|\benkel\w*|\bbaby\w*|\benfants?|\bbambin\w*|\bkids?\b|\bchild\w*|\bninos?\b)/ },
+  { k: 'tiere', t: 'Hund und Katze', re: /(\bhund\w*|\bhuend\w*|\bwelpen?\b|\bkatze\w*|\bkaetz\w*|\bkater\w*|\bbues[ie]\w*|\bbusi\b|haustier\w*|\bchien(s|ne|nes)?\b|\bchiots?\b|\bchat(s|te|tes|on|ons)?\b|\bcan[ei]\b|\bcagn\w*|\bcucciol\w*|\bgatt[oiae]\b|\bgattin[oiae]\b|\bpupp(y|ies)\b|\bkittens?\b|\bdogs?\b|\bcats?\b|\bpets?\b|\bperros?\b|\bgatos?\b)/ },
   { k: 'trocken', t: 'Wenig giessen', re: /(wenig (wasser|giess\w*)|kein giess\w*|nicht (oft|viel)? ?giess\w*|giessfaul|trockenheit\w*|\btrocken\w*|\bduerre|\bferien\b|peu d eau|poca acqua|low water|drought|poca agua)/ },
   { k: 'schnell', t: 'Schnell ernten', re: /(\bschnell\w*|\brasch\w*|bald ernten|ungeduld\w*|\brapide\w*|\bveloce|\bquick\w*|\bfast\b|\brapido)/ },
   { k: 'winter', t: 'Ernte im Winter', re: /(winterernte|wintergemuese|im winter ernt\w*|ganzjaehrig\w*|ganze jahr|toute l annee|tutto l anno|year round|todo el ano)/ },
@@ -74369,7 +74379,7 @@ function _gsP4GiftNamen() {
   var ix = _gsP4NamenIndex(), kl = {}, m = new Set(), lat = new Set();
   _gsP4Kulturen().forEach(function (k) { kl[_gsNormLat(k.latin)] = 1; });
   DB.forEach(function (sp) {
-    if (!(sp.tox >= 3 || sp.toxic === true) || kl[_gsNormLat(sp.lat)]) return;
+    if (!(sp.tox >= 3 || sp.toxic === true && _gsNormLat(sp.lat) !== 'physalis philadelphica') || kl[_gsNormLat(sp.lat)]) return;
     var la = _gsNormLat(sp.lat); if (la && la.indexOf(' ') > 0) lat.add(la);
     var n = _gsP4N(String(sp.name || '').replace(/\(.*?\)/g, ' ')), l = n.split(' ').pop();
     if (n && !ix.m.has(n)) m.add(n);
@@ -74377,7 +74387,13 @@ function _gsP4GiftNamen() {
   });
   m.lat = lat; _gsP4GiftCache = m; _gsP4GiftCacheN = DB.length; return m;
 }
+// Namensvettern, die unsere Artenliste nicht unter diesem Namen kennt. „Giftig“ nur mit Quelle (nachgeschlagen 23.12.2026): Zwergholunder und Taumelkerbel
+// (Artenliste: Sambucus ebulus tox 4, Chaerophyllum temulum toxic), Esels-/Spritzgurke (Altmeyers, TU Dresden), Paternostererbse (BfR), Poleiminze (NIH LiverTox, EMA),
+// Zierkürbis (DocCheck: Cucurbitacine), Lampionblume/Judenkirsche (leicht giftig, unreif Solanin). Ohne Quelle: GS_P4_ANDERE_ART — keine Kultur, aber kein Gifturteil.
+var GS_P4_GIFT_VETTER = /^(zwergholunder|(esels|spritz)gurke|paternostererbse|polei ?minze|zierkuerbis|taumelkerbel|(juden|blasen|lampion)kirsche|lampionblume)(n|s|se)?$/;
+var GS_P4_ANDERE_ART = /^(zier\w+|meerrettiche?|(hecken|hunds)kerbel|(baum|litschi)tomate|knoblauchs?rauke|schnittknoblauch|weinberglauch|wassersalat|(malabar|baum|erdbeer)spinat|(bitter|balsam|haar|teufels|meer|stachel)gurke|balsambirne|holzbirne|vogelkirsche|granatapfel|flaschenkuerbis|(berg|sumpf)sellerie|aztekensalbei)(n|s|se)?$/;
 function _gsP4Giftig(w) {
+  if (GS_P4_GIFT_VETTER.test(w)) return true;
   var g = _gsP4GiftNamen(); if (g.has(w)) return true;
   return [w.replace(/n$/, ''), w.replace(/en$/, ''), w.replace(/s$/, ''), w.replace(/e$/, ''), w.replace(/aepfeln?$/, 'apfel')].some(function (x) { return x !== w && x.length >= 5 && g.has(x) && !_gsP4NamenIndex().m.has(w); });
 }
@@ -74400,7 +74416,7 @@ function _gsP4Wort(w, ix) { return _gsP4Giftig(w) || _gsP4Fremd(w, ix) ? null : 
 // Eine eigene Art der Liste, die nur so endet wie eine Kultur („Bärlauch“ ist kein Lauch)
 var _gsP4FremdC = null, _gsP4FremdN = -1;
 function _gsP4Fremd(w, ix) {
-  if (ix.m.has(w)) return false;
+  if (ix.m.has(w)) return false; if (GS_P4_ANDERE_ART.test(w)) return true;
   if (!_gsP4FremdC || _gsP4FremdN !== DB.length) { _gsP4FremdC = new Set(); _gsP4FremdN = DB.length; var kl = {}; _gsP4Kulturen().forEach(function (k) { kl[_gsNormLat(k.latin)] = 1; }); DB.forEach(function (sp) { if (kl[_gsNormLat(sp.lat)]) return; var n = _gsP4N(String(sp.name || '').replace(/\(.*?\)/g, ' ')); if (n && n.indexOf(' ') < 0) _gsP4FremdC.add(n); }); }
   return _gsP4FremdC.has(w);
 }
@@ -74434,6 +74450,7 @@ function _gsP4Vorlesen(W, text) {
   var DA = '(?:(?:anfang|mitte|ende)\\s+)?(?:\\d{1,2}\\.?\\s*)?' + GS_P4_MONAT.replace('(', '(?:') + '|\\d{1,2}\\.\\s?\\d{1,2}\\.', ix = _gsP4NamenIndex(), nimm = function (re, f) { text = text.replace(new RegExp(re, 'gi'), function () { return f.apply(null, arguments) === false ? arguments[0] : ' '; }); }, z = W.zeit;
   nimm('([^.;\\n!?]*?)\\b(?:vom |ab |zwischen |von )?(' + DA + ')\\s*(?:bis|und|-|–)\\s*(?:zum )?(' + DA + ')([^.;,\\n!?]*)', function (a, vor, x, y, nach) { if (!/ferien|urlaub|nicht da|verreist|abwesend|weg\b|unterwegs|vacances|vacanza|holiday/i.test(vor + ' ' + nach)) return false; var p = _gsP4Datum(x), q = _gsP4Datum(y, true); if (!p || !q) return false; z.weg = [p, q]; });
   nimm('\\b(?:ferien|urlaub|sommerferien|verreist|abwesend|nicht da)\\s+(?:sind wir |bin ich )?(?:im |in )?(' + DA + ')', function (a, x) { var p = _gsP4Datum(x), q = _gsP4Datum(x, true); if (!p || /\d/.test(x)) return false; z.weg = [p, q]; });
+  nimm('\\b((?:bin|sind|fahren?|gehen?|fliegen?|verreisen?)\\s+(?:ich |wir )?)?(?:den ganzen |im ganzen |im )(' + DA + ')\\s+((?:[a-zäöü0-9]+\\s+){0,5}?)(weg|ferien|urlaub|nicht da|abwesend|verreist|unterwegs)\\b', function (a, v, x, m) { if (!v && !/(^|\s)(bin|sind|fahren?|gehen?|fliegen?)\s/i.test(m) || /\d/.test(x)) return false; z.weg = [_gsP4Datum(x), _gsP4Datum(x, true)]; });
   nimm('\\b(?:bis|vor)\\s+(?:zum )?(' + DA + ')\\s+((?:[\\p{L}]+\\s+){0,4}?)(leer|frei|geräumt|abgeerntet|weg|fertig|besetzt|belegt|bepflanzt|voll)\\b'.replace(/\\p\{L\}/g, 'a-zäöüéèà'), function (a, x, m, w) { var p = _gsP4Datum(x, false); if (!p) return false; if (/besetzt|belegt|bepflanzt|voll/i.test(w)) z.ab = p; else z.leer = p; });
   nimm('\\b(?:erst |frühestens )ab\\s+(' + DA + ')', function (a, x) { var p = _gsP4Datum(x); if (!p) return false; z.ab = p; });
   nimm('\\bab\\s+(' + DA + ')\\s+((?:[a-zäöüéèà]+\\s+){0,4}?)(leer|geräumt|umgebaut|weg)\\b', function (a, x) { var p = _gsP4Datum(x); if (!p) return false; z.leer = p; });
@@ -74442,7 +74459,7 @@ function _gsP4Vorlesen(W, text) {
   // Vorjahr: bis zum Satzende oder bis „jetzt / dieses Jahr / heuer“
   nimm('\\b(?:letzt(?:es|en|e) (?:jahr|sommer|saison)|(?:im )?vorjahr|bisher|zuletzt|l.année dernière|l.anno scorso|last year)\\b([^.;\\n!?]*?)(?=\\b(?:jetzt|dieses jahr|diesmal|heuer|nun|aber|dafür|wieder)\\b|[.;\\n!?]|$)', function (a, r) { var w = _gsP4N(r).split(' '), n = 0; w.forEach(function (x) { var k = _gsP4Wort(x, ix) || _gsP4Vertippt(x, ix); if (k) { W.vorjahr[k] = 1; n++; } }); return n ? undefined : false; });
   nimm('\\b(?:fruchtfolge|folgefrucht|nachfolger)[a-zäöü]*\\s+(?:nach|zu|auf)\\s+(?:den |die )?([a-zäöüéè]+)', function (a, x) { var k = _gsP4Wort(_gsP4N(x), ix); if (!k) return false; W.vorjahr[k] = 1; });
-  if (/\b(jede woche|laufend|nach und nach|gestaffelt\w*|staffel\w*|immer wieder|nicht alles auf einmal|chaque semaine|ogni settimana|every week)\b/i.test(text)) W.ziele.staffel = true;
+  if (/\b(jede woche|laufend|nach und nach|gestaffelt\w*|staffel\w*|immer wieder|nicht alles auf einmal|chaque semaine|ogni settimana|every week)\b|\bganzen sommer\b(?!\s+(?:sonn|schatt|voll|weg|über weg|nicht|in den ferien|trocken|heiss))/i.test(text)) W.ziele.staffel = true;
   return text;
 }
 function _gsP4WortRoh(w, ix) {
@@ -74461,15 +74478,25 @@ function _gsP4WortRoh(w, ix) {
 var GS_P4_NEIN = /\b(ohne|ohni|kein|keine|keinen|keiner|keines|keinerlei|kei|keni|keini|keis|ke|kae|nicht|nichts|noed|nid|nuet|nuets|nein|nie|niemals|weder|verzicht\w*|weglass\w*|vermeid\w*|ausgenommen|ausgeschlossen|ausser|allerg[iy]\w*|unvertraeglich\w*|intoleran\w*|ni|evit\w*|avoid|hass(?:e|t|en)?|mag kein\w*|sans|pas|aucun\w*|senza|niente|non|without|no|not|don t|sin|ningun\w*)\b/;
 var GS_P4_ZAHL = { ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4, fuenf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, zwoelf: 12, deux: 2, trois: 3, due: 2, tre: 3, two: 2, three: 3, dos: 2, tres: 3 };
 // Verbformen, die auch Kulturen heissen: „ich mache“ (mâche), „ich sage“ (sage). Als Kultur gelten sie nur in einer Aufzaehlung oder nach einem Artikel
-function _gsP4Alltag(g, w, i) { return /^(machen|sagen|sages?t)$|schlauch\w*$/.test(g) || /^(mache|sage)$/.test(g) && w.length > 1 && !/^(de|la|du|et|und|and|or|the|some|with|our|der|fresh)$/.test(w[i - 1] || (/^(mal|es|das|gern\w*|jetzt|ich)$/.test(w[i + 1] || '') ? '' : 'et')); }
+function _gsP4Alltag(g, w, i) { return /^(machen|sagen|sages?t|griechensalat|sauerkraut)$|schlauch\w*$/.test(g) || /^(mache|sage)$/.test(g) && w.length > 1 && !/^(de|la|du|et|und|and|or|the|some|with|our|der|fresh)$/.test(w[i - 1] || (/^(mal|es|das|gern\w*|jetzt|ich)$/.test(w[i + 1] || '') ? '' : 'et')); }
 var GS_P4_BINDE = /^(und|oder|sowie|noch|auch|et|ou|e|o|and|or|y|ni)$/;
 function _gsP4Stamm(g) { var n = g.replace(/(en|n|s)$/, ''); return n.length > 3 ? n : g; }
 // Wer auf etwas allergisch ist, meint die Art und nicht die Sorte: alle Kulturen derselben Art, und jede, die so heisst („Bohne“ → Dicke Bohne)
 function _gsP4AllergieKreis(name, wort) { var k = _gsP4K(name), a = k && _gsNormLat(k.latin).split(' ').slice(0, 2).join(' '), s = _gsP4Stamm(wort || ''); return _gsP4Kulturen().filter(function (x) { return x.name === name || a && _gsNormLat(x.latin).split(' ').slice(0, 2).join(' ') === a || s.length > 3 && _gsP4N(x.name).slice(-s.length) === s; }).map(function (x) { return x.name; }); }
 function _gsP4FamilieWort(g) { if (!/(gewaechse?n?|bluetler?n?|graeser)$|(aceae|ceen)$|^(solanacees|solanacee|nightshades?|cruciferes|crucifere|ombelliferes|ombrellifere|legumineuses|leguminose|legumes?)$/.test(g)) return null; var f = _gsP4Familie(/^(solan|night)/.test(g) ? 'nachtschatten' : /^cruc/.test(g) ? 'kreuzbluetler' : /^omb/.test(g) ? 'doldenbluetler' : /^legum/.test(g) ? 'huelsenfruechte' : g), l = _gsP4Kulturen().filter(function (k) { return k.fam === f; }).map(function (k) { return k.name; }); return l.length ? l : null; }
+// „Gurkensalat“ ist Gurke und kein Blattsalat, „Kürbissuppe“ ist Kürbis. Eigene Namen („Nüsslisalat“) bleiben.
+var GS_P4_SPEISE = /(?<!\p{L})(\p{L}{4,}?)[- ]?(suppen?|saucen?|sossen?|sugo|salate?|mus|püree|stock|gratin|auflauf|eintopf|kuchen|wähe|konfi|konfitüre|marmelade|gelee|saft|sirup|butter|pesto|curry|chips|risotto|quiche|ketchup|tee|strauch|sträucher|büsche|pflanzen?|setzlinge?)(?!\p{L})/giu;
+function _gsP4Speisen(t) {
+  var ix = _gsP4NamenIndex();
+  return t.replace(/griechische[rn]?\s+salat/gi, 'Griechensalat').replace(/kräuter\s+(für|zum)\s+(den\s+)?tee(?!\p{L})|kräutertee/giu, 'Tee').replace(/(\p{L}*)krautsalat/giu, function (a, x) { return /^(weiss|weiß)?$/i.test(x) ? 'Weisskohl' : x + 'kraut'; }).replace(/gemüse(suppe|eintopf)/gi, 'Suppe').replace(GS_P4_SPEISE, function (a, x) {
+    var n = _gsP4N(x), g = _gsP4N(a); if (/\s/.test(a) || ix.m.has(g) || _gsP4Fremd(g, ix)) return a;
+    if (_gsP4Wort(n, ix) || Object.keys(GS_P4_GRUPPEN).some(function (q) { return GS_P4_GRUPPEN[q].re.test(n); })) return x;
+    return _gsP4Wort(n + 'e', ix) ? x + 'e' : a;
+  });
+}
 // Schreibweisen, die der Satzleser sonst zerschneidet
 function _gsP4Glatt(t) {
-  return t.replace(/:[ \t]*\n((?:[ \t]*[-•*–]?[ \t]*\p{L}[\p{L} ]{1,30}(?:\n|$))+)/gu, function (a, l) { return ': ' + l.trim().split(/\n/).map(function (x) { return x.replace(/^[ \t]*[-•*–]?[ \t]*/, ''); }).join(', ') + '. '; })
+  return _gsP4Speisen(t).replace(/:[ \t]*\n((?:[ \t]*[-•*–]?[ \t]*\p{L}[\p{L} ]{1,30}(?:\n|$))+)/gu, function (a, l) { return ': ' + l.trim().split(/\n/).map(function (x) { return x.replace(/^[ \t]*[-•*–]?[ \t]*/, ''); }).join(', ') + '. '; })
     .replace(/(\p{L}{4,}?)[- ]?(allergi(?:e|en|ker|kerin|sch)?|unverträglichkeit(?:en)?|intoleranz(?:en)?)(?!\p{L})/giu, function (a, x, y) { return /^(eine?|meine?|keine?|lebensmittel|nahrungsmittel|starke|kreuz|leider|haben|unsere?|gegen|sind|stark)$/i.test(x) ? a : 'Allergie gegen ' + x; })
     .replace(/(\d{2,4})\s*(?:g|gramm)(?![\p{L}])/giu, function (a, n) { return String(+n / 1000).replace('.', 'komma') + ' kg'; })
     .replace(/(\d)[.,](\d{1,2})(?=\s*(?:kg|kilo|m²|m\b|meter|liter))/gi, '$1komma$2').replace(/(\d)(kg|kilo|stk|stück)(?!\p{L})/giu, '$1 $2');
@@ -74499,7 +74526,7 @@ function _gsP4WunschLesen(W, roh, einschr) {
   var ix = _gsP4NamenIndex();
   text.split(/[.;\n·!?]+|\baber\b|\bdafür\b|\bsondern\b|\bmais\b(?= (?:sans|pas|peu|je|on|nous|il|avec|surtout|aussi|beaucoup|moins|plus|le|la|les|des)\b)|\bbut\b|\bpero\b/i).forEach(function (satz) {
     if (!satz || !satz.trim()) return;
-    var teile = satz.split(','), neinWeiter = '', vorherJa = false;
+    var teile = satz.split(','), neinWeiter = '', vorherJa = false, zuletzt = '';
     var lese = teile.map(function (t) {
       var n = _gsP4N(t).replace(/\bnicht nur\b/g, 'auch auch').replace(/\bnot only\b/g, 'also also').replace(/\bpas seulement\b/g, 'aussi aussi').replace(/\bnon solo\b/g, 'anche anche'), w = n ? n.split(' ') : [], tr = [], gift = [], fam = [], gr = [], al = /allerg[iy]|unvertraeg|intoleran/.test(n);
       for (var i = 0; i < w.length; i++) for (var len = Math.min(3, w.length - i); len >= 1; len--) {
@@ -74546,12 +74573,18 @@ function _gsP4WunschLesen(W, roh, einschr) {
         else if (wenig) W.muss[t.k] = { n: 0, max: zahl || 0, w: 0.5 };
         else W.muss[t.k] = { n: Math.min(200, zahl), w: gew };
       });
+      // Die Menge steht dahinter: „Tomaten 5“, „Kartoffeln einlagern, 20 kg“
+      var hin = s.tr.length === 1 ? s.tr[0] : null, mg = /(?:^|(.*) )(?:ca |etwa |rund |ungefaehr |x )?(\d{1,3}(?:komma\d+)?) ?(kg|kilo|stueck|stk|pflanzen|x)?$/.exec(s.n), mz = hin ? hin.k : !s.w.some(function (x) { return /[a-z]/.test(x) && !/^(ca|etwa|rund|ungefaehr|x|kg|kilo|stueck|stk|pflanzen|\d+komma\d+)$/.test(x); }) ? zuletzt : '', mm = mz && W.muss[mz];
+      if (mg && mm && !mm.n && !mm.kg && !mm.reihen && !mm.max && (mg[3] || hin && (mg[1] || '').split(' ').filter(Boolean).length === hin.i + hin.len)) { if (/^k/.test(mg[3] || '')) W.muss[mz] = { n: 0, kg: Math.min(500, +mg[2].replace('komma', '.')), w: 1 }; else if (mg[2].indexOf('komma') < 0) mm.n = Math.min(200, +mg[2]); }
+      zuletzt = hin && W.muss[hin.k] ? hin.k : '';
+      if (/\bfuer den winter\b/.test(s.n) && !(neinAb >= 0)) { if (!s.tr.length || s.tr.some(function (t) { return _gsP4Hat(_gsP4K(t.k), 'w'); })) W.ziele.winter = true; else W.ziele.lager = true; }
       // Gruppen („Kräuter") — auch verneint („keine Kräuter")
       Object.keys(GS_P4_GRUPPEN).forEach(function (g) {
         var gm = GS_P4_GRUPPEN[g].re.exec(s.n); if (!gm) return;
         var gi = s.n.slice(0, gm.index).split(' ').filter(Boolean).length;
         if (belegt[gi]) return; belegt[gi] = 1;
         if (g === 'blumen' && /keine blumen/.test(s.n)) { W.ziele.essbar = true; return; }
+        if ((GS_P4_GRUPPEN[g].gericht || g === 'tee') && !allergie && (neinAb >= 0 && (gi > neinAb || !nachNein) || erbt)) return;
         if (neinAb >= 0 && (gi > neinAb || !nachNein) || allergie || erbt) GS_P4_GRUPPEN[g].k.forEach(function (k) { W.nicht[k] = allergie ? 'Allergie' : 'nicht gewünscht'; });
         else { W.gruppen.push(g); if (/\b(nur|ausschliesslich|seulement|solo|only)\b/.test(s.n)) W.nur = true; }
       });
@@ -74577,7 +74610,7 @@ function _gsP4WunschLesen(W, roh, einschr) {
       (s.roh.match(/\p{Lu}[\p{L}-]{3,}/gu) || []).forEach(function (o) {
         var on = _gsP4N(o), p = s.w.indexOf(on.split(' ')[0]);
         if (p >= 0 && belegt[p]) return;
-        if (/^(garten|beet|gemuese|pflanze\w*|sorten?|ernte|platz|liter|quadratmeter|meter|personen?|leute|familie|moechte|bitte|unbedingt|gerne?|viele?|wenig\w*|mehr|nicht|keine?n?|ohne|eine?n?|auch|optik|sonne|schatten|balkon|hochbeet|erwachsene|biologisch|jahr|sommer|winter|fruehling|herbst|zeit|allergien?|haustiere?|wichtig\w*|bereich|sohn|tochter|kinder|frau|mann|unsere?[mnrs]?|meine?[mnrs]?|wuensche?n?|allerg\w*|unvertraeg\w*|reihen?|beete|rand|ecke|mitte|nachbar\w*|stunden?|wochen?|tage?n?|monate?n?|termin\w*)$/.test(on)) return;
+        if (/^(garten|beet|gemuese|pflanze\w*|sorten?|ernte|platz|liter|quadratmeter|meter|personen?|leute|familie|moechte|bitte|unbedingt|gerne?|viele?|wenig\w*|mehr|nicht|keine?n?|ohne|eine?n?|auch|optik|sonne|schatten|balkon|hochbeet|erwachsene|biologisch|jahr|sommer|winter|fruehling|herbst|zeit|allergien?|haustiere?|wichtig\w*|bereich|sohn|tochter|kinder|frau|mann|unsere?[mnrs]?|meine?[mnrs]?|wuensche?n?|allerg\w*|unvertraeg\w*|reihen?|beete|rand|ecke|mitte|nachbar\w*|stunden?|wochen?|tage?n?|monate?n?|termin\w*|zutaten?|stueck|pasta)$/.test(on)) return;
         if (W.offen.length < 8 && W.offen.indexOf(o) < 0 && W.offenAllergie.indexOf(o) < 0) W.offen.push(o);
       });
     });
@@ -75379,7 +75412,7 @@ function _gsP4Texte(plan, W, C, data) {
     else if (m.n && n < m.n) pr.push({ t: m.n + '× ' + k, z: 'teil', g: n + ' statt ' + m.n + ' — mehr passt mit dem richtigen Abstand nicht' });
     else pr.push({ t: (m.reihen ? m.reihen + (m.reihen === 1 ? ' Reihe ' : ' Reihen ') : m.n ? m.n + '× ' : '') + k, z: 'ja', g: n + '×, ins Beet ab ' + _gsDatKurz(_gsPD(erste.plant_date)) });
   });
-  W.gruppen.forEach(function (g) { var l = namen.filter(function (n) { return GS_P4_GRUPPEN[g].k.indexOf(n) >= 0; }); pr.push({ t: GS_P4_GRUPPEN[g].name, z: l.length ? 'ja' : 'nein', g: l.length ? _gsP4Und(l) : C.moeglich.some(function (x) { return GS_P4_GRUPPEN[g].k.indexOf(x.k.name) >= 0; }) ? 'dafür blieb neben den anderen Wünschen kein Platz' : (function () { var z = {}, b = ''; GS_P4_GRUPPEN[g].k.forEach(function (k) { var a = C.aus[k]; if (a) z[a] = (z[a] || 0) + 1; }); Object.keys(z).forEach(function (a) { if (!b || z[a] > z[b]) b = a; }); return b || 'im gewählten Zeitraum oder an diesem Platz wächst davon nichts'; })() }); });
+  W.gruppen.forEach(function (g) { var l = namen.filter(function (n) { return GS_P4_GRUPPEN[g].k.indexOf(n) >= 0; }); var fz = GS_P4_GRUPPEN[g].gericht ? GS_P4_GRUPPEN[g].k.filter(function (k) { return l.indexOf(k) < 0; }) : []; pr.push({ t: GS_P4_GRUPPEN[g].name, z: !l.length ? 'nein' : fz.length ? 'teil' : 'ja', g: l.length ? _gsP4Und(l) + (fz.length ? '. Nicht dabei: ' + fz.map(function (k) { return k + ' (' + (W.nicht[k] ? 'ausgeschlossen' : C.aus[k] || 'kein Platz mehr') + ')'; }).join(', ') : '') : C.moeglich.some(function (x) { return GS_P4_GRUPPEN[g].k.indexOf(x.k.name) >= 0; }) ? 'dafür blieb neben den anderen Wünschen kein Platz' : (function () { var z = {}, b = ''; GS_P4_GRUPPEN[g].k.forEach(function (k) { var a = C.aus[k]; if (a) z[a] = (z[a] || 0) + 1; }); Object.keys(z).forEach(function (a) { if (!b || z[a] > z[b]) b = a; }); return b || 'im gewählten Zeitraum oder an diesem Platz wächst davon nichts'; })() }); });
   Object.keys(W.nicht).slice(0, 14).forEach(function (k) { pr.push({ t: 'ohne ' + k, z: alleN.indexOf(k) >= 0 ? 'nein' : 'ja', g: W.nicht[k] === 'Allergie' ? 'wegen Allergie ausgeschlossen, auch als Nachkultur' : 'ausgeschlossen, auch als Nachkultur' }); });
   W.offenAllergie.forEach(function (g) { pr.unshift({ t: 'Allergie: ' + g, z: 'nein', g: 'dieses Wort kenne ich nicht und konnte es nicht ausschliessen. Geh den Plan selbst durch, bevor du etwas pflanzt' }); });
   if (W.tierX.length) pr.push({ t: _gsP4Und(W.tierX), z: 'teil', g: 'dafür habe ich keine Giftangaben. Meine Liste gilt nur für Hund und Katze' });
@@ -89520,6 +89553,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.141', date: '23.12.2026',
+      headline: 'Der Planer versteht deine Wünsche noch genauer',
+      summary: 'KI-Planer: giftige Namensvettern (Eselsgurke, Zwergholunder, Paternostererbse) gelten nicht mehr als Kultur, der Planer sagt „nicht verstanden“. Gerichte und Getränke („für Ratatouille“, „für Tee“), Mengen hinter dem Namen („Kartoffeln einlagern, 20 kg“), Monate als Abwesenheit und „für den Winter“ gehen ohne KI. Zwei Überschriften im Prüfblatt versprachen mehr, als gerechnet wird; sie heissen jetzt „Hund und Katze“ und „Kinder“. Prüfstand planer_check T17, T18.',
+      user_summary: 'Schreib dem Planer, was du kochen willst, wie viel du brauchst und wann du weg bist. Er rechnet damit.',
+      user_items: [
+        {emoji:'🍲', bold:'Gerichte:', text:' „für Ratatouille“ oder „für Tee“ genügt, der Planer weiss, was dafür ins Beet muss.'},
+        {emoji:'⚖️', bold:'Mengen und Ferien:', text:' „Kartoffeln einlagern, 20 kg“ und „im Juli drei Wochen weg“ zählen jetzt mit.'},
+        {emoji:'⚠️', bold:'Giftige Namensvettern:', text:' eine Eselsgurke ist keine Gurke. Solche Namen plant der Planer nicht mehr ein.'},
+        {emoji:'🐕', bold:'Kinder und Haustiere:', text:' das Prüfblatt sagt jetzt nur noch, was es wirklich geprüft hat.'},
+        ]
+  },
+  {
     v: 'v33.140', date: '23.12.2026',
       headline: 'Die App erkennt einen Notfall jetzt an viel mehr Sätzen',
       summary: 'Sicherheit: Wer von einer Vergiftung schrieb, bekam die Nummer 145 oft nicht. Von 390 Notfall-Sätzen, die jemand ohne Kenntnis der Regel schrieb, brachten 98 „SOFORT 145“ und 224 gar nichts, zum Beispiel „Mein Kind hat eine Beere im Mund“. Jetzt liest eine zweite Stufe mit: Sie sucht ein Zeichen (gegessen, im Mund, erbricht, brennt) und einen Grund (Mensch oder Tier, giftige Art, Garten-Chemie). Auf 100 neuen Sätzen, die beim Bau niemand kannte, stieg die Zahl von 20 auf 75. Sie fügt nur hinzu: Kein Satz bringt weniger als vorher. Das gilt für Lina, den Chat zum Scan, den Chat ohne Internet und die Suche im Menü.',
@@ -89750,19 +89795,6 @@ window.GS_RELEASES = [
         {emoji:'📝', bold:'Berichtigung zu v33.104:', text:' Ernten und Scans von deinem anderen Gerät kommen seither später an als Pflanzen und Gärten: meist, sobald du die App wieder nach vorn holst. Die Notiz von damals sagte „wie bisher“; das war zu viel versprochen.'},
       ]
   },
-  {
-    v: 'v33.118', date: '22.12.2026',
-      headline: 'Lina sagt von selbst, was ansteht: Frost, notierte Schädlinge, Ernte und Muster — gerechnet, ohne KI',
-      summary: 'L3 (proaktiv melden). Im leeren Gespräch steht über den Vorschlägen der Block „Mir fällt auf“, höchstens drei Punkte, jeder aus einer Rechnung, die es schon gibt: Frost aus gsFrostGefaehrdet (nur, was noch kommt, und nur aus einer Vorhersage mit bekanntem Stand bis GS_FROST_MELDEN_ALTER_H, der Grenze der lokalen Frost-Meldung; der Satz nennt Wetterdienst und Stand), ein Schädling oder eine Krankheit aus gsSchaedlingeNotiert (nur die Kategorie des Eintrags, die letzten 14 Tage, zitiert mit dem Tag, nichts über heute), die Ernte-Schätzung des Kalenders (nur mit Kulturdaten, „voraussichtlich“, die nächsten 7 Tage, nicht nach eingetragener Ernte, nie für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann — _gsPflanzeGiftig liest dafür _gsPflanzeArt und ein Binomen der Liste in variety) und das Muster aus L2. Nur mit Einblick; ohne Punkt keine Zeile, auch kein Leerzustand. Der Block ist keine Nachricht: nichts davon geht in den Verlauf, in die Cloud oder an die KI. „Lina fragen“ legt eine feste Frage ins Feld, gesendet wird erst mit Senden. Kein Push: der bräuchte den Server und einen Satz in der Datenschutzerklärung.',
-      user_summary: 'Wenn du Lina öffnest, sagt sie von selbst, was gerade ansteht: Frost für Pflanzen draussen, einen notierten Schädling, eine voraussichtliche Ernte oder eine Pflege, die oft später kam. Alles gerechnet aus deinen Daten, und nur, wenn es wirklich etwas gibt.',
-      user_items: [
-        {emoji:'❄️', bold:'Frost, mit Quelle und Stand:', text:' kommt Frost für eine Pflanze, die draussen steht, sagt Lina wann und wie kalt, und von wann die Vorhersage ist. Eine alte Vorhersage meldet nichts.'},
-        {emoji:'🐛', bold:'Was du notiert hast:', text:' einen Schädling oder eine Krankheit der letzten zwei Wochen zeigt sie mit dem Tag, an dem du ihn notiert hast.'},
-        {emoji:'🧺', bold:'Ernte voraussichtlich:', text:' für deine Pflanzungen schätzt sie aus der typischen Kulturdauer, was in den nächsten Tagen erntereif wird. Eine Schätzung, kein Versprechen — und nie für eine Pflanzung, deren Art die App als giftig kennt.'},
-        {emoji:'🌿', bold:'Lina fragen:', text:' der Knopf schreibt dir eine passende Frage ins Feld. Abgeschickt wird sie erst, wenn du sendest.'},
-        {emoji:'🛡️', bold:'Nur mit Einblick, nie leer gefüllt:', text:' ohne Einblick und ohne Anlass steht nichts da, auch kein „alles in Ordnung“.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -89973,7 +90005,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.140';
+var GS_VERSION = 'v33.141';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

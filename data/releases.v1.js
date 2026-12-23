@@ -30,6 +30,19 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.118', date: '22.12.2026',
+      headline: 'Lina sagt von selbst, was ansteht: Frost, notierte Schädlinge, Ernte und Muster — gerechnet, ohne KI',
+      summary: 'L3 (proaktiv melden). Im leeren Gespräch steht über den Vorschlägen der Block „Mir fällt auf“, höchstens drei Punkte, jeder aus einer Rechnung, die es schon gibt: Frost aus gsFrostGefaehrdet (nur, was noch kommt, und nur aus einer Vorhersage mit bekanntem Stand bis GS_FROST_MELDEN_ALTER_H, der Grenze der lokalen Frost-Meldung; der Satz nennt Wetterdienst und Stand), ein Schädling oder eine Krankheit aus gsSchaedlingeNotiert (nur die Kategorie des Eintrags, die letzten 14 Tage, zitiert mit dem Tag, nichts über heute), die Ernte-Schätzung des Kalenders (nur mit Kulturdaten, „voraussichtlich“, die nächsten 7 Tage, nicht nach eingetragener Ernte, nie für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann — _gsPflanzeGiftig liest dafür _gsPflanzeArt und ein Binomen der Liste in variety) und das Muster aus L2. Nur mit Einblick; ohne Punkt keine Zeile, auch kein Leerzustand. Der Block ist keine Nachricht: nichts davon geht in den Verlauf, in die Cloud oder an die KI. „Lina fragen“ legt eine feste Frage ins Feld, gesendet wird erst mit Senden. Kein Push: der bräuchte den Server und einen Satz in der Datenschutzerklärung.',
+      user_summary: 'Wenn du Lina öffnest, sagt sie von selbst, was gerade ansteht: Frost für Pflanzen draussen, einen notierten Schädling, eine voraussichtliche Ernte oder eine Pflege, die oft später kam. Alles gerechnet aus deinen Daten, und nur, wenn es wirklich etwas gibt.',
+      user_items: [
+        {emoji:'❄️', bold:'Frost, mit Quelle und Stand:', text:' kommt Frost für eine Pflanze, die draussen steht, sagt Lina wann und wie kalt, und von wann die Vorhersage ist. Eine alte Vorhersage meldet nichts.'},
+        {emoji:'🐛', bold:'Was du notiert hast:', text:' einen Schädling oder eine Krankheit der letzten zwei Wochen zeigt sie mit dem Tag, an dem du ihn notiert hast.'},
+        {emoji:'🧺', bold:'Ernte voraussichtlich:', text:' für deine Pflanzungen schätzt sie aus der typischen Kulturdauer, was in den nächsten Tagen erntereif wird. Eine Schätzung, kein Versprechen — und nie für eine Pflanzung, deren Art die App als giftig kennt.'},
+        {emoji:'🌿', bold:'Lina fragen:', text:' der Knopf schreibt dir eine passende Frage ins Feld. Abgeschickt wird sie erst, wenn du sendest.'},
+        {emoji:'🛡️', bold:'Nur mit Einblick, nie leer gefüllt:', text:' ohne Einblick und ohne Anlass steht nichts da, auch kein „alles in Ordnung“.'},
+      ]
+  },
+  {
     v: 'v33.117', date: '22.12.2026',
       headline: 'Lina sieht, welche Pflege oft später kam als geplant — gerechnet aus deinem Pflegeverlauf, nie geraten',
       summary: 'L2 (Muster erkennen). Die App rechnet aus den abgehakten Aufgaben jeder Pflanze (beide Listen, nur abgehakt — eine Notiz zählt nicht), wie viele Tage zwischen zwei Erledigungen lagen, und hält das gegen das Intervall. Zu spät ist ein Abstand über Intervall plus der Hälfte, mindestens zwei Tage; ein Muster sind drei zu späte unter den letzten fünf. Gezählt werden Kalendertage der Person, auch um Mitternacht und beim Wechsel der Sommerzeit. Ohne Intervall, mit weniger als vier Erledigungen oder beim Giessen draussen (der Regen übernimmt, ohne Spur im Verlauf) heisst es „nicht prüfbar“, nie ein Muster. Lina bekommt eine Zeile „Muster (gerechnet aus dem Pflegeverlauf)“, nur mit Einblick, und genau eine Zeile im Prompt: freundlich, nur wenn es zur Frage passt, nie als Vorwurf, nie „vergessen“ (ein Verschieben sieht die App nicht). Ein Muster ändert keine Warnung.',
