@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-69767975",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:00:13",
+  "von": "sitzung/hilfe/texte",
+  "stand": "v33.133",
+  "titel": "erledigt: Sechs Arten aus der Bruecke push_send_log → notifications haben in der Glocke kein Ziel (seasonal, quiz_streak, trial_end_72h/24h/1h, push)",
+  "text": "Ziele nur auf Seiten, die es gibt: Garten, Tagesquiz, Abo. Die Sammelarten push, broadcast und test öffnen die Mitteilungen; steht ein Link in der Zeile, gewinnt er. Live-Zeilen sind nicht gemessen.",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/texte",
+  "geschwister": "gesucht: alle Kategorien, die eine Edge-Function in push_send_log oder notifications schreibt → ausser den genannten fehlten auch heat, storm, doctor_followup, battle_reply, class_new, class_submissions; wiring_check liest die Liste jetzt aus den Functions",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-7af3d84d"
+    }
+  ]
+}

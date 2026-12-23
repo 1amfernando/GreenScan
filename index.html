@@ -30168,6 +30168,21 @@ var GS_NOTIF_ZIELE = {
   system:             { fn: 'gsOpenNotifCenter' },
   info:               { fn: 'gsOpenNotifCenter' },
   sensor_alert:       { fn: 'gsMesswerteOeffnen' },   // v32.48: OEKOSYSTEM-V1.md §3.4 — Stufe 1 schreibt diese Art
+  // Brett 7af3d84d: die übrigen Kategorien, die die Brücke push_send_log → notifications als Art übernimmt (Link immer leer)
+  seasonal:           { tab: 'garden' },
+  heat:               { tab: 'garden' },
+  storm:              { tab: 'garden' },
+  doctor_followup:    { tab: 'garden' },
+  quiz_streak:        { fn: 'openDailyQuiz' },
+  battle_reply:       { fn: 'gsOpenBattles' },
+  class_new:          { fn: 'gsOpenClasses' },
+  class_submissions:  { fn: 'gsOpenClasses' },
+  trial_end_72h:      { fn: 'gsShowAboScreen' },
+  trial_end_24h:      { fn: 'gsShowAboScreen' },
+  trial_end_1h:       { fn: 'gsShowAboScreen' },
+  push:               { fn: 'gsOpenNotifCenter', linkZuerst: true },   // Sammelarten: keine eigene Seite, ein Link in der Zeile gewinnt
+  broadcast:          { fn: 'gsOpenNotifCenter', linkZuerst: true },
+  test:               { fn: 'gsOpenNotifCenter', linkZuerst: true },
 };
 function _gsNotifZiel(kind) {
   var z = _gsNachschlag(GS_NOTIF_ZIELE, String(kind || '').toLowerCase(), null);   // die Art kommt vom Server: „constructor" ergab switchTab('undefined')
@@ -30294,7 +30309,7 @@ function gsCollectNotifs(){
         // v24.26: link → Deep-Link-Routing
         var link = _gsSafeLink(n.link || n.action_url || '');   // v32.66 (Audit A4): Allowlist — kein javascript:, kein fremdes Schema
         var action;
-        if (kindAction) {
+        if (kindAction && !(link && (_gsNachschlag(GS_NOTIF_ZIELE, _k, null) || {}).linkZuerst)) {
           action = kindAction;
         } else if (link.startsWith('#')) {
           // Tab-Anker: #favs / #garden / #scanner / #search
