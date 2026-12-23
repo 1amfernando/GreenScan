@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.140.20261223">
+<meta name="app-version" content="33.136.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -23954,7 +23954,68 @@ var _spImgCache = {};
 // an — gezeigt wird nur, was im eigenen Speicher liegt (sonst zaehlt ein fremder Host jeden Besuch
 // mit und kann das Bild nach der Freigabe austauschen). Eine abgelehnte oder gescheiterte Abfrage
 // wird nicht als „keine Fotos" gemerkt.
-async function _gsCommunityBilderHolen(spId){
+// ══ v33.123: ARTENFOTO — ein geprüftes, freies Foto je Art aus dem eigenen Speicher (docs/ARTENFOTOS-V1.md) ══
+// data/artfotos.v1.js ist das Verzeichnis: Binomen → [Prüfsumme, Lizenz, Urheber, Beobachtung]. Es wird erst geladen, wenn
+// jemand ein Artenbild braucht. Der Schlüssel ist die ART: alle Einträge desselben Binomens zeigen dasselbe Foto. Ein
+// Lesefehler wird nicht gemerkt. Welches Bild gewinnt, steht in `_gsCommunityBilderHolen`: Community-Foto → Artenfoto → Wikipedia.
+var GS_ARTFOTO_DATEI = 'data/artfotos.v1.js?v=1';
+var GS_ARTFOTO_ORT = '/storage/v1/object/public/art-fotos/v1/';
+var GS_ARTFOTO_LIZENZ = {
+  'CC0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+  'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/'
+};
+var _gsArtfotoLauf = null;
+function _gsArtfotoLaden() {
+  if (window.GS_ARTFOTOS) return Promise.resolve(true);
+  if (_gsArtfotoLauf) return _gsArtfotoLauf;
+  _gsArtfotoLauf = new Promise(function (fertig) {
+    var sc = document.createElement('script'), zu = false;
+    var ende = function () { if (zu) return; zu = true; _gsArtfotoLauf = null; fertig(!!window.GS_ARTFOTOS); };
+    sc.async = true;
+    sc.onload = ende;
+    sc.onerror = function () { try { sc.remove(); } catch (_) {} ende(); };
+    setTimeout(ende, 8000);
+    sc.src = GS_ARTFOTO_DATEI;
+    (document.head || document.documentElement).appendChild(sc);
+  });
+  return _gsArtfotoLauf;
+}
+// Der Eintrag im Verzeichnis als Bildzeile, wie fn_species_images sie liefert — oder null. Hybride und Namen ohne Artnamen
+// bekommen keins (dieselbe Regel wie beim Wikipedia-Text), eine Unterart oder Sorte das der Art, mit `unterart`.
+function _gsArtfoto(lat) {
+  var t = _gsWikiTextArt(lat), v = window.GS_ARTFOTOS;
+  if (!v || !t.binom) return null;
+  var bin = t.binom.charAt(0).toUpperCase() + t.binom.slice(1).toLowerCase();
+  var e = Object.prototype.hasOwnProperty.call(v, bin) ? v[bin] : null;
+  if (!Array.isArray(e) || !/^[0-9a-f]{12}$/.test(e[0]) || !Object.prototype.hasOwnProperty.call(GS_ARTFOTO_LIZENZ, e[1])) return null;
+  if (e[1] !== 'CC0' && !e[2]) return null;   // CC BY ohne Urheber darf nicht gezeigt werden
+  var url = String(SB_URL_DEFAULT).replace(/\/+$/, '') + GS_ARTFOTO_ORT + bin.toLowerCase().replace(' ', '-') + '-' + e[0] + '.webp';
+  return { url: url, attribution: e[2] || '', license: e[1], is_primary: true, _artfoto: true, unterart: t.art === 'unterart' ? bin : '',
+    heute: typeof e[4] === 'string' ? e[4] : '',
+    beleg: /^\d+$/.test(String(e[3])) ? 'https://www.inaturalist.org/observations/' + e[3] : '' };
+}
+window._gsArtfoto = _gsArtfoto;
+// Der Nachweis unter einem Artenfoto: Urheber, Lizenz mit Link, „verkleinert“ und die Beobachtung (CC BY 4.0, Abschnitt 3a).
+function _gsArtfotoNachweis(f) {
+  var link = function (u, t) { return '<a href="' + escHtml(_gsSafeLink(u)) + '" target="_blank" rel="noopener" style="color:var(--g-dark);">' + escHtml(t) + '</a>'; };
+  return '<div class="gs-artfoto-nachweis" style="font-size:var(--fs-xs);color:var(--text2);margin-top:4px;line-height:1.45;">' +
+    '📷 ' + (f.attribution ? escHtml(f.attribution) + ' · ' : '') + link(_gsNachschlag(GS_ARTFOTO_LIZENZ, f.license, ''), f.license) + ' · ' + escHtml(_gsSatz('verkleinert')) +
+    (f.beleg ? ' · ' + link(f.beleg, _gsSatz('Beobachtung')) : '') + '<br>' +
+    escHtml(_gsSatz('Bestimmt von der iNaturalist-Gemeinschaft, nicht amtlich. Kein Beleg für deinen Fund.')) +
+    (f.heute ? '<br>' + escHtml(_gsSatz('Dort heisst die Art {1}.', f.heute)) : '') +
+    (f.unterart ? '<br>' + escHtml(_gsSatz('Das Foto zeigt die Art {1}, nicht diese Sorte oder Unterart.', f.unterart)) : '') + '</div>';
+}
+// Alle Anzeigen fragen hier: freigegebene Community-Fotos, sonst das Artenfoto. Leer heisst: der Aufrufer fragt Wikipedia.
+async function _gsCommunityBilderHolen(spId, lat){
+  var rows = await _gsCommunityBilderRoh(spId);
+  if (rows.length) return rows;
+  if (!lat) { var sp = (typeof DB !== 'undefined' && spId) ? DB.find(function (s) { return s && s.id === spId; }) : null; lat = sp ? sp.lat : ''; }
+  if (!lat || !_gsWikiTextArt(lat).binom) return rows;
+  await _gsArtfotoLaden();
+  var f = _gsArtfoto(lat);
+  return f ? [f] : rows;
+}
+async function _gsCommunityBilderRoh(spId){
   if (!spId || typeof sbFetch !== 'function') return [];
   var rows = _spImgCache[spId];
   if (!rows) {
@@ -23979,11 +24040,24 @@ async function gsLoadSpeciesImage(spId, lat, cid){
   // 1) Community-Bild (approved) via fn_species_images — geholt in _gsCommunityBilderHolen
   try {
     if (typeof sbFetch === 'function') {
-      var rows = await _gsCommunityBilderHolen(spId);
+      var rows = await _gsCommunityBilderHolen(spId, lat);
       if (rows && rows.length) {
         var primary = rows.filter(function(r){ return r.is_primary; })[0] || rows[0];
         var c = document.getElementById(cid);
-        if (!c) return;
+        if (!c || c !== el) return;   // ein neu geöffnetes Detail fragt selbst (wie gsLoadWikiImage)
+        // v33.135: das Artenfoto — lädt es nicht (offline, gelöscht), fragt das Detail Wikipedia wie bisher
+        if (primary._artfoto) {
+          var ab = document.createElement('img');
+          ab.alt = _gsSatz('Foto: {1}', String(lat || ''));
+          ab.style.cssText = 'width:100%;height:220px;object-fit:cover;border-radius:var(--r-md);display:block;cursor:zoom-in;';
+          ab.onclick = function () { try { gsFotoAnsicht(ab.src, ab.alt); } catch (_) {} };
+          ab.onerror = function () { if (c.contains(ab)) { c.innerHTML = ''; gsLoadWikiImage(lat, cid); } };
+          c.style.cssText = 'margin-bottom:10px;';
+          c.innerHTML = _gsArtfotoNachweis(primary);
+          c.insertBefore(ab, c.firstChild);
+          ab.src = _gsFremdBild(primary.url);
+          return;
+        }
         // v29.29 (Audit-P3): kanonisches escHtml statt manuellem 1-Zeichen-replace (escapt & < > "
         // → zukunftssicher gegen Attribut-/Kontext-Wechsel; matcht Rest der App).
         var _esc = (typeof escHtml === 'function') ? escHtml : function(s){ return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); };
@@ -39165,12 +39239,13 @@ function _gsVglKarte(nr, idx, k) {
 }
 async function _gsVglBildLaden(nr, idx, sp, latin, name) {
   var rows = [];
-  try { rows = sp ? await _gsCommunityBilderHolen(sp.id) : []; } catch (_) { rows = []; }
+  try { rows = await _gsCommunityBilderHolen(sp ? sp.id : null, latin || (sp && sp.lat)); } catch (_) { rows = []; }
   if (nr !== _gsVglOffen) return;                 // Regel 3: dieser Vergleich ist zu oder abgelöst
   var q = null;
   if (rows.length) {
     var p = rows.filter(function (x) { return x && x.is_primary; })[0] || rows[0];
-    q = { src: _gsFremdBild(p.url), nachweis: '📸 ' + (p.attribution ? String(p.attribution) : _gsSatz('Community-Foto')), href: null };
+    q = p._artfoto ? { art: true, src: _gsFremdBild(p.url), nachweis: '📷 ' + (p.attribution ? p.attribution + ' · ' : '') + p.license + ' · ' + _gsSatz('verkleinert'), href: p.beleg }
+      : { src: _gsFremdBild(p.url), nachweis: '📸 ' + (p.attribution ? String(p.attribution) : _gsSatz('Community-Foto')), href: null };
   } else if (latin) {
     var wb = null;
     try { wb = await _gsWikiBildHolen(latin); } catch (_) { wb = null; }
@@ -39188,7 +39263,29 @@ async function _gsVglBildLaden(nr, idx, sp, latin, name) {
   img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in;';
   // Laedt das Bild nicht, bleibt das <img> (ausgeblendet, mit seiner Adresse) und ein Satz steht daneben —
   // kein zerbrochenes Bildsymbol.
+  var nachweisSetzen = function (text, href) {
+    var nw = document.getElementById('gs-vgl-' + nr + '-' + idx + '-q');
+    if (!nw) return;
+    nw.textContent = '';
+    var ziel = href ? _gsSafeLink(href) : '';
+    if (!ziel) { nw.textContent = text; return; }
+    var ln = document.createElement('a');
+    ln.href = ziel; ln.target = '_blank'; ln.rel = 'noopener';
+    ln.style.cssText = 'color:var(--g-dark);';
+    ln.textContent = text;
+    nw.appendChild(ln);
+  };
   img.addEventListener('error', function () {
+    // v33.135: ein Artenfoto, das nicht lädt (noch nicht hochgeladen, gelöscht), macht Wikipedia Platz — einmal, wie im Artendetail
+    if (q.art && latin && navigator.onLine !== false) {
+      q.art = false;
+      _gsWikiBildHolen(latin).then(function (w) {
+        if (nr !== _gsVglOffen) return;
+        if (w && w.src) { nachweisSetzen('📷 ' + _gsSatz('Wikipedia — Urheber und Lizenz'), w.datei || w.seite); img.src = w.src; }
+        else img.dispatchEvent(new Event('error'));
+      });
+      return;
+    }
     try {
       img.style.display = 'none';
       var t = document.createElement('span');
@@ -39204,21 +39301,7 @@ async function _gsVglBildLaden(nr, idx, sp, latin, name) {
   el.removeAttribute('role');
   el.appendChild(img);
   img.src = q.src;
-  var nw = document.getElementById('gs-vgl-' + nr + '-' + idx + '-q');
-  if (nw) {
-    var ziel = q.href ? _gsSafeLink(q.href) : '';
-    if (ziel) {
-      var ln = document.createElement('a');
-      ln.href = ziel;
-      ln.target = '_blank';
-      ln.rel = 'noopener';
-      ln.style.cssText = 'color:var(--g-dark);';
-      ln.textContent = q.nachweis;
-      nw.appendChild(ln);
-    } else {
-      nw.textContent = q.nachweis;
-    }
-  }
+  nachweisSetzen(q.nachweis, q.href);
 }
 // „Das ist es" im Vergleich: dasselbe wie ein Tipp auf die Alternative im Streifen — und nur,
 // solange die Karte, zu der der Vergleich gehört, noch steht.
@@ -73197,7 +73280,7 @@ async function gsPPcanvasDone() {
   document.getElementById('pp-width').value = widthM;
   document.getElementById('pp-length').value = lengthM;
   document.getElementById('pp-shape').value = 'Gezeichnet';
-  // v33.140: der Umriss selbst zaehlt — die Beete liegen darin, nicht im umschliessenden Rechteck
+  // v33.136: der Umriss selbst zaehlt — die Beete liegen darin, nicht im umschliessenden Rechteck
   _gsPP.umriss = pts.map(function (p) { return [Math.round((p.x - minX) * scale * 100) / 100, Math.round((p.y - minY) * scale * 100) / 100]; });
   _gsPP.umriss = _gsUmrissSicher(_gsPP.umriss, widthM, lengthM) || _gsPP.umriss; _gsPP.umrissBasis = _gsPP.umriss; _gsPP.umrissMass = [widthM, lengthM]; (_gsPP.hand = _gsPP.hand || {})['pp-shape'] = 1; document.getElementById('pp-canvas-wrap').style.display = 'none';
   gsPPcalcArea();
@@ -73524,7 +73607,7 @@ async function gsPPloadAgronomy(force){
   try {
     var r = await sbFetch('/rest/v1/garden_crop_agronomy?select=crop,family,companion_good,companion_bad,sow_months,harvest_months,frost_hardy,spacing_cm&active=eq.true&order=crop.asc', { method:'GET' });
     var rows = (r && Array.isArray(r.data)) ? r.data : [];
-    // v33.140: ohne Empfang gilt der Stand im Paket (GS_P4_STAND) — die Pruefungen laufen sonst ins Leere
+    // v33.136: ohne Empfang gilt der Stand im Paket (GS_P4_STAND) — die Pruefungen laufen sonst ins Leere
     if (!rows.length) { window._gsPPagroCache = { rows: _gsP4Schnappschuss(), ts: 0, schnappschuss: true }; return window._gsPPagroCache.rows; }
     window._gsPPagroCache = { rows: rows, ts: Date.now() };
     return rows;
@@ -73666,7 +73749,7 @@ function gsPPbuildUserContext() {
 // ── PLAN GENERIEREN ──
 // (gsPPtryBluetooth ist weiter unten definiert — nach voller Device-Integration)
 // ══════════════════════════════════════════════════════════════════════════
-// v33.140 — PLANER V4: DER CODE PLANT, DIE KI VERFEINERT (docs/PLANER-V4.md)
+// v33.136 — PLANER V4: DER CODE PLANT, DIE KI VERFEINERT (docs/PLANER-V4.md)
 // ══════════════════════════════════════════════════════════════════════════
 // ══════════════════════════════════════════════════════════════════════════
 // PLANER V4 — DER RECHENKERN (docs/PLANER-V4.md)
@@ -75494,7 +75577,7 @@ function _gsP4Sauber(plan) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════
-// v33.140 — VORAUSSICHT: ein Tagesmodell fuer Beet und Garten
+// v33.136 — VORAUSSICHT: ein Tagesmodell fuer Beet und Garten
 // ══════════════════════════════════════════════════════════════════════════
 // Rechnet je Tag Luft, Regen, Sonne, Bodentemperatur, Bodenwasser, Naehrstoffe, Pilzdruck und das Wachstum jeder Kultur.
 // Simulation, Animationen, Ueberblick, Umsetzung und Jahr lesen alle DIESE Rechnung (gsWelt) — es gibt keine zweite.
@@ -75796,7 +75879,7 @@ async function gsFilmKi(text, W) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════
-// v33.140 — SIMULATION: das Beet durchs Jahr, bis zur einzelnen Frucht
+// v33.136 — SIMULATION: das Beet durchs Jahr, bis zur einzelnen Frucht
 // ══════════════════════════════════════════════════════════════════════════
 // Gezeigt wird der PLAN, nicht eine Kulisse: jede Pflanze steht an ihrer gerechneten Stelle, in ihrer Groesse zum gewaehlten
 // Tag, unter dem Sonnenstand von Datum, Uhrzeit und Breitengrad. Die Pflanzen sind aus Dreiecken gebaut (keine Bilddateien),
@@ -76810,7 +76893,7 @@ async function gsPPrun(opts) {
   try { _gsPlanAusGarten(data); } catch (e) { console.warn('[gsPPrun] Garten:', e); }   // Schatten von Haus und Baum, was schon steht
   _gsPP.gemerkt = _gsPlanMerken(data);
 
-  // v33.140 (docs/PLANER-V4.md): zuerst rechnet der Code einen vollstaendigen Plan. Er steht, bevor die KI gefragt wird — faellt
+  // v33.136 (docs/PLANER-V4.md): zuerst rechnet der Code einen vollstaendigen Plan. Er steht, bevor die KI gefragt wird — faellt
   // sie aus, gibt es ihn trotzdem. Wer nicht warten will, nimmt ihn sofort (gsPPohneKi).
   var lauf = _gsPP.lauf = (_gsPP.lauf || 0) + 1, uhr = null, knopf = document.getElementById('pp-ohne-ki');
   var gilt = function () { return lauf === _gsPP.lauf; };
@@ -76941,7 +77024,7 @@ window.gsPPTestConnection = async function(btnEl) {
 // v24.25: prüft ob die KI Form/Wünsche/Anmerkung wirklich angewendet hat
 window.gsPPvalidateConstraints = function(plan, data) {
   var issues = [];
-  if (!plan || !data || plan.rechenkern >= 3) return issues;   // v33.140: der Rechenkern prueft jeden Wunsch einzeln (wish_check)
+  if (!plan || !data || plan.rechenkern >= 3) return issues;   // v33.136: der Rechenkern prueft jeden Wunsch einzeln (wish_check)
   // 1) Constraint-Block muss existieren wenn User-Inputs da sind
   var hasUserInputs = (data.wishes && data.wishes.length) || (data.extra && data.extra.length) ||
     (data.shape && data.shape !== 'Rechteckig' && !/rechteck/i.test(data.shape));
@@ -76999,7 +77082,7 @@ function gsPPRenderRefineBar(){
     + '</div><div id="pp-refine-status" style="font-size:var(--fs-sm);margin-top:7px;"></div></div>';
 }
 function gsPPClimateScenario(k){
-  // v33.140: ein gerechneter Plan rechnet das Szenario selbst — Termine, Punkte und Auswahl. Nochmals tippen nimmt es zurueck.
+  // v33.136: ein gerechneter Plan rechnet das Szenario selbst — Termine, Punkte und Auswahl. Nochmals tippen nimmt es zurueck.
   if(_gsPP.plan&&_gsPP.plan.rechenkern>=3&&_gsPP.data){ var dz=_gsPP.data; dz._szenario=dz._szenario===k?'':k; _gsP4Neu(dz,{},'overview',dz._szenario?'Szenario gerechnet: '+({warm:'wärmer und trockener',wet:'nasser Sommer',cold:'kühler mit Spätfrost'})[k]:'Szenario zurückgenommen',false); return; }
   var M={ warm:'Passe den Plan an ein deutlich WÄRMERES, TROCKENERES Klima an (Szenario +2 °C, ~20 % weniger Niederschlag): welche Kulturen halten das aus, welche durch hitze-/trockenheitstolerante Sorten ersetzen, Bewässerung + Mulch anpassen. Begründe die Änderungen kurz im summary.',
     wet:'Passe den Plan an einen deutlich NASSEREN Sommer an (mehr Niederschlag, Staunässe- und Pilzdruck-Risiko): robuste/feuchtetolerante Sorten wählen, Drainage-/Hochbeet-Hinweise, verstärkte Pilz-/Schnecken-Vorbeugung. Begründe im summary.',
@@ -77015,7 +77098,7 @@ async function gsPPRefine(presetMsg){
   var plan=window._gsPP&&window._gsPP.plan, data=(window._gsPP&&window._gsPP.data)||{};
   if(!msg){ if(st) st.innerHTML='<span style="color:var(--muted);">Bitte Wunsch eingeben.</span>'; return; }
   if(!plan){ return; }
-  // v33.140: zuerst versteht der Code den Wunsch selbst — sofort und ohne Anfrage. Die KI uebersetzt nur, was uebrig bleibt.
+  // v33.136: zuerst versteht der Code den Wunsch selbst — sofort und ohne Anfrage. Die KI uebersetzt nur, was uebrig bleibt.
   var nt=_gsP4Nachtrag(msg);
   if(nt&&(nt.was.length||nt.geht.length)&&!nt.offen.length){ if(inp) inp.value=''; _gsP4NachtragTun(nt,msg); return; }
   if(typeof callAI!=='function'){ if(st) st.innerHTML='<span style="color:var(--c-danger-d);">KI hier nicht verfügbar.</span>'; return; }
@@ -78606,7 +78689,7 @@ function _gsPlanFrost(plan, data) {
     if (data && data.greenhouse) { plan._frost = { gewaechshaus: true, ok: 0, riskant: [], hinweis: [], ungeprueft: 0 }; return; }
     var ok = 0, riskant = [], hinweis = [], ungeprueft = 0;
     plan.plants.forEach(function (p) {
-      var d = _gsPD(p.plant_date || p.sow_date);   // v33.140: zaehlt, wann die Pflanze ins BEET kommt
+      var d = _gsPD(p.plant_date || p.sow_date);   // v33.136: zaehlt, wann die Pflanze ins BEET kommt
       var r = _gsAgroFind(p.name);
       var hart = r ? String(r.frost_hardy || '').toLowerCase() : '';
       if (!d || !r || !hart) { ungeprueft++; return; }
@@ -79582,7 +79665,7 @@ function _gsPlanTwinZurFlaeche(data, tw) {
 function _gsSanitizePlannerPlan(plan, data) {
   try {
     if (!plan || !plan.bed || !Array.isArray(plan.plants) || !plan.plants.length) return plan;
-    // v33.140: der Rechenkern hat schon gesetzt — im Beet, ohne Ueberlappung, mit den Massen des Formulars. Nachgeprueft, nicht geglaubt.
+    // v33.136: der Rechenkern hat schon gesetzt — im Beet, ohne Ueberlappung, mit den Massen des Formulars. Nachgeprueft, nicht geglaubt.
     if (_gsP4Sauber(plan)) {
       _gsPlanNachbarn(plan);
       try {
@@ -89182,7 +89265,7 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
-    v: 'v33.140', date: '22.12.2026',
+    v: 'v33.136', date: '23.12.2026',
       headline: 'Der KI-Planer ist neu gebaut — er rechnet, hört zu und zeigt dein Beet in 3D durchs Jahr',
       summary: 'Planer V4. Der Plan wird zuerst in der App gerechnet: Auswahl nach Jahreszeit, Höhe, Licht, Boden, Fruchtfolge und Wünschen, Abstände und Masse genau, Gegenspieler getrennt, Hohes nach Norden, Vor- und Nachkultur. Die KI verfeinert nur noch und kann nichts hineinbringen, was nicht wächst oder verboten ist. Fällt sie aus, steht der Plan trotzdem. Dazu eine 3D-Simulation übers Jahr mit Sonnenlauf und Nah-Zoom, Werkzeugen für Bodentemperatur, Wasser, Klima, Wachstum, Nachbarn, Nährstoffe und Pilzdruck und Animationen aus Vorhersage und Sensordaten (docs/VORAUSSICHT.md), Überblick, Umsetzen und Jahr aus derselben Tagesrechnung, ein immer aktuelles 3D-Modell in „Mein Garten“, ein Gedächtnis je Garten, Angaben direkt vom Sensor und Tageswerte, die bleiben.',
       user_summary: 'Der KI-Planer ist von Grund auf neu: Er versteht deine Wünsche, nimmt deine Masse genau und zeigt dir den Garten als Simulation.',
@@ -89200,6 +89283,17 @@ window.GS_RELEASES = [
         {emoji:'🧠', bold:'Einmal sagen reicht:', text:' der Planer merkt sich deine Angaben am Garten und zeigt, woher er sie hat. Hängt ein Sensor am Garten, kommen Bodenfeuchte, Licht und pH von dort, und die Tageswerte bleiben über Jahre gespeichert. Der Entwurf rechnet beim Tippen mit.'},
         {emoji:'⚡', bold:'Auch ohne KI und ohne Empfang:', text:' der Plan steht sofort. Die KI schaut nur noch drüber und gibt Tipps.'},
       ]
+  },
+  {
+    v: 'v33.135', date: '23.12.2026',
+      headline: 'Echte Fotos für 1\'737 Arten, mit Fotografin oder Fotograf, Lizenz und Link zur Beobachtung',
+      summary: 'Artenfotos. Im Artendetail und im Vergleich nach einem Scan steht bei 1\'737 Artnamen ein echtes Foto aus einer Beobachtung bei iNaturalist, frei lizenziert (CC0 oder CC BY 4.0). Unter jedem Foto stehen Urheber, Lizenz und ein Link zur Beobachtung. Die Fotos liegen im eigenen Speicher der App. Freigegebene Fotos aus der Community gehen vor; wo es kein Artenfoto gibt oder es nicht lädt, kommt wie bisher das Bild von Wikipedia. Bestimmt hat die Fotos die Gemeinschaft von iNaturalist, nicht eine amtliche Stelle.',
+      user_summary: 'Viele Arten haben jetzt ein echtes Foto, mit Namen der Person, die es aufgenommen hat.',
+      user_items: [
+        {emoji:'📷', bold:'Echte Fotos:', text:' bei 1\'737 Artnamen steht im Artendetail ein Foto aus der Natur, kein erzeugtes Bild.'},
+        {emoji:'🔎', bold:'Beim Vergleichen:', text:' dieselben Fotos stehen auch im Vergleich nach einem Scan, neben deinem Bild.'},
+        {emoji:'⚠️', bold:'Kein Beleg:', text:' ein ähnliches Foto beweist nicht, dass dein Fund dieselbe Art ist. Iss nichts, was nur nach einem Foto passt.'},
+      ],
   },
   {
     v: 'v33.134', date: '23.12.2026',
@@ -89417,19 +89511,6 @@ window.GS_RELEASES = [
         {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, die Giftstufen sind unverändert, deine Favoriten und Sammlungen bleiben.'},
       ]
   },
-  {
-    v: 'v33.113', date: '21.12.2026',
-      headline: 'Scanner aufgeräumt — nichts liegt mehr übereinander, das Bild bleibt gross, die Ergebniskarte hält den Fokus',
-      summary: 'Scheibe B. Der Tipp steht unter der oberen Leiste, die Statuszeile ist für jeden Text eine dunkle Pille (leer oder nur aus Leerraum ist sie unsichtbar). Zoom, Objektive, Statuszeile, gesammelte Fotos und die Bedienleiste stehen unten in einer Spalte übereinander; quer teilen sich Objektive, Statuszeile und Zoom eine Zeile. Vorher lagen auf dem iPhone alle drei Objektiv-Knöpfe unter Statuszeile und Leiste. Nach einem Ergebnis mit ✕ schrumpfte das Kamerabild von 859 auf 309 px, jetzt bleibt es gleich hoch. Das ✕ an einem gesammelten Foto ist 24 × 24 statt 15 × 15 px. Auf kurzen Bildschirmen wird das Foto der Wartefläche kleiner, damit Abbrechen den Sekundenzähler nicht verdeckt. Solange die Ergebniskarte steht, ist alles dahinter für Tastatur und Vorleser gesperrt, und der Fokus steht auf dem Artnamen; geht sie zu, kehrt er zum Auslöser zurück.',
-      user_summary: 'Der Scanner ist aufgeräumt: Knöpfe und Hinweise liegen nicht mehr übereinander, und das Kamerabild bleibt nach einem Ergebnis so gross wie vorher.',
-      user_items: [
-        {emoji:'📷', bold:'Nichts liegt mehr übereinander:', text:' Zoom, Objektive, Hinweise, gesammelte Fotos und die Knöpfe unten stehen sauber untereinander, auch quer und auf kleinen Bildschirmen.'},
-        {emoji:'🖼️', bold:'Das Bild bleibt gross:', text:' nach einem Ergebnis schrumpfte das Kamerabild bisher auf ein Drittel, darunter blieb es schwarz. Jetzt bleibt es so gross wie vorher.'},
-        {emoji:'💬', bold:'Hinweise gut lesbar:', text:' jeder Hinweis über dem Kamerabild steht auf einer dunklen Fläche, im hellen wie im dunklen Modus.'},
-        {emoji:'🗑️', bold:'Gesammelte Fotos verwerfen:', text:' das ✕ an einem Foto ist grösser und leichter zu treffen.'},
-        {emoji:'⌨️', bold:'Mit Tastatur und Vorleser:', text:' nach einem Scan steht der Fokus auf dem Namen der Art, und die Tastatur springt nicht mehr auf verdeckte Knöpfe hinter der Ergebniskarte.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -89640,7 +89721,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.140';
+var GS_VERSION = 'v33.136';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -98021,7 +98102,7 @@ var GS_KEEP_PREFIXES = ['gs_perm_'];
 
 // v23.74: User-Data-Keys-Liste zentral (Login + Logout teilen sie)
 var GS_USER_KEYS = [
-  'gs_welt_wetter',   // v33.140: Tageswerte des Wetterdienstes am Ort (Voraussicht) — verraet den Ort
+  'gs_welt_wetter',   // v33.136: Tageswerte des Wetterdienstes am Ort (Voraussicht) — verraet den Ort
   'gs_pflanzen_stimme',   // Verlauf der Pflanzen-Stimme (je Pflanze, lokal)
   'gs__probe',   // v33.58: Probe-Schluessel des fruehen Speicher-Blocks (schreiben, sofort entfernen). Traegt nie Daten;
                  // steht hier, weil storage_check jeden Schluessel verlangt, der im Quelltext geschrieben wird.

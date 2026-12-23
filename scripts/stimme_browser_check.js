@@ -344,7 +344,7 @@ const pruefe = (bedingung, name, warum) => (bedingung ? ok(name) : nein(name, wa
     const vorher = document.getElementById('stimme-verlauf').innerHTML, lager = localStorage.getItem('gs_pflanzen_stimme'), wer = _gsPersonJetzt(), uid = localStorage.getItem('gs_sb_uid');
     localStorage.setItem('gs_sb_uid', JSON.stringify('00000000-0000-4000-8000-000000000002'));
     const anders = _gsPersonJetzt();
-    // Der Wert, der den Stand aendern wuerde, liegt schon da (seit v33.140 legt der Abgleich nach einem Kontowechsel selbst nichts mehr ab)
+    // Der Wert, der den Stand aendern wuerde, liegt schon da (seit v33.136 legt der Abgleich nach einem Kontowechsel selbst nichts mehr ab)
     _gsMesswerteAnhaengen(gsGeraete().find((g) => g.id === c.gid), [{ metric: 'soil_moisture', wert: 12, ts: S.vor(4) }], {});
     const beantwortet = await S.server.antworte();
     const r = { wer, anders, beantwortet, neu: gsMesswerte(c.gid, 'soil_moisture').length, dialogGleich: document.getElementById('stimme-verlauf').innerHTML === vorher, lagerGleich: localStorage.getItem('gs_pflanzen_stimme') === lager, blasen: S.blasen().length };
