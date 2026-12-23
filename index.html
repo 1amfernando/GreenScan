@@ -6504,6 +6504,31 @@ li.laeuft .gs-s-erg{color:var(--muted);}
 .pp-hdr-tools button{flex:1 1 auto;min-width:0;white-space:nowrap;}
 .pp-planbox{background:var(--card);border-radius:var(--r-md);padding:14px;margin-bottom:10px;box-shadow:var(--shadow-sm);}
 .gs-p4-svg{width:100%;max-height:340px;display:block;color:var(--text2);}
+.gs-bb-tag{position:relative;display:flex;flex-direction:column;gap:1px;margin:2px 0 8px;padding-right:40px;font-size:var(--fs-sm);line-height:1.45;color:var(--text2);min-height:66px;}
+.gs-bb-nord{position:absolute;right:2px;top:2px;width:28px;height:28px;}
+.gs-bb-nord svg{width:28px;height:28px;display:block;}
+.gs-bb-chips{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding-bottom:2px;scrollbar-width:none;}
+.gs-bb-chips::-webkit-scrollbar{display:none;}
+.gs-bb-chips .gs-p4-chip{flex:0 0 auto;white-space:nowrap;min-height:34px;cursor:pointer;}
+.gs-bb-tag b{font-size:var(--fs-lg);color:var(--text);}
+.gs-bb-feld{position:relative;width:100%;margin:0 auto;border-radius:var(--r-md);overflow:hidden;}
+.gs-bb-feld canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.gs-bb-l{position:absolute;margin:0;padding:0;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:visible;font-family:inherit;-webkit-tap-highlight-color:transparent;}
+.gs-bb-l[hidden]{display:none;}
+.gs-bb-l span{background:#12301ae0;color:#fff;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:999px;white-space:nowrap;}
+.gs-bb-l.hoch span{transform:rotate(-90deg);}
+.gs-bb-l.stumm span{display:none;}
+.gs-bb-l.an span{background:#ffe082;color:#12301a;}
+.gs-bb-l:focus-visible{outline:3px solid #ffe082;outline-offset:-3px;}
+.gs-bb-zeile{display:flex;align-items:center;gap:12px;margin-top:10px;}
+.gs-bb-play{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:none;background:#2b7530;color:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:0;}
+.gs-bb-band{flex:1;min-width:0;}
+.gs-bb-band input{width:100%;height:28px;margin:0;accent-color:#2e7d32;display:block;}
+.gs-bb-mon{position:relative;height:15px;font-size:11px;font-weight:700;color:var(--text2);overflow:hidden;}
+.gs-bb-mon span{position:absolute;}
+.gs-bb-karte{margin-top:8px;}
+.gs-bb-kopf{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:6px 0;font-size:var(--fs-md);color:var(--text);}
+.gs-bb-kopf span{font-size:var(--fs-sm);color:var(--text2);}
 .gs-p4-vorschau .gs-p4-svg{max-height:200px;}
 .gs-p4-klein{font-size:var(--fs-sm);color:var(--text2);line-height:1.5;margin-top:4px;}
 .gs-formwahl{margin:0 0 8px;}
@@ -75525,19 +75550,21 @@ var _gsP4Uhr = 0;
 function gsPPtippt() { clearTimeout(_gsP4Uhr); _gsP4Uhr = setTimeout(gsPPverstehen, 220); }
 
 // ── Ergebnis: Simulation, Beetplan, Wuensche, Anpassen ────────────────────
+function _gsP4WunschBlock(plan) {
+  var pr = Array.isArray(plan.wish_check) ? plan.wish_check : [];
+  if (!pr.length) return '';
+  var ja = pr.filter(function (x) { return x && x.z === 'ja'; }).length, z = { ja: ['✓', 'var(--c-success-d)'], teil: ['◐', 'var(--c-warn-d)'], nein: ['✕', 'var(--c-danger-d)'] };
+  return '<div class="pp-planbox" data-pp-tab="overview"><h4>🎯 Deine Wünsche — ' + ja + ' von ' + pr.length + ' erfüllt</h4>' + pr.map(function (x) { var q = _gsNachschlag(z, x && x.z, z.teil); return '<div class="gs-p4-zeile"><span style="color:' + q[1] + ';font-weight:800;" aria-hidden="true">' + q[0] + '</span><div><b>' + escHtml(String(x.t || '')) + '</b> · ' + escHtml(String(x.g || '')) + '</div></div>'; }).join('') + '</div>';
+}
 function _gsP4Bloecke(plan) {
   if (!(plan.rechenkern >= 3)) return '<div class="pp-planbox gs-p4-held" data-pp-tab="_top"><button type="button" class="gs-p4-gross" onclick="gsSimOeffnen()">🎬 Simulation ansehen</button><div class="gs-p4-klein">Dein Beet in 3D durchs Jahr — mit Sonnenlauf und Nah-Zoom.</div></div>';
   var P = plan.plants || [], b = plan.bed || {}, band = _gsPP.band, h = '';
   if (band) h += '<div class="gs-p4-band" data-pp-tab="_top">' + (band.art === 'ohne' ? '⚡ ' : '📡 ') + escHtml(band.t) + (band.upgrade ? '<button type="button" class="gs-p4-knopf" onclick="closeModal(\'modal-planner-pro\');setTimeout(gsShowAboScreen,200)">⭐ Upgrade auf Pro</button>' : '') + (band.art === 'ausfall' ? '<button type="button" class="gs-p4-knopf" onclick="gsPPrun()">🧠 KI nochmals fragen</button>' : '') + (band.test ? '<button type="button" class="gs-p4-knopf" onclick="gsPPTestConnection(this)">📡 Verbindung testen</button>' : '') + '</div>';
   h += '<div class="pp-planbox gs-p4-held" data-pp-tab="_top"><button type="button" class="gs-p4-gross" onclick="gsSimOeffnen()">🎬 Simulation ansehen</button><div class="gs-p4-klein">Sieh dein Beet durchs Jahr wachsen — mit echtem Sonnenlauf. Zoome bis zur einzelnen Frucht.</div>' + (_gsPPgarten() ? '<button type="button" class="gs-p4-knopf breit" style="margin:10px 0 0;" onclick="gsPPalles()">🪴 ' + escHtml('In „' + (_gsPPgarten().name || 'Garten') + '“ pflanzen') + '</button>' : '<button type="button" class="gs-p4-knopf breit" style="margin:10px 0 0;" onclick="gsPlanAlsGarten()">🪴 Als neuen Garten anlegen und bepflanzen</button>') + ((_gsPP.gemerkt || []).length ? '<div class="gs-p4-klein">Gemerkt für nächstes Mal: ' + escHtml(_gsPP.gemerkt.join(', ')) + '.</div>' : '') + '</div>';
-  var pr = Array.isArray(plan.wish_check) ? plan.wish_check : [];
-  if (pr.length) {
-    var ja = pr.filter(function (x) { return x && x.z === 'ja'; }).length, z = { ja: ['✓', 'var(--c-success-d)'], teil: ['◐', 'var(--c-warn-d)'], nein: ['✕', 'var(--c-danger-d)'] };
-    h += '<div class="pp-planbox" data-pp-tab="overview"><h4>🎯 Deine Wünsche — ' + ja + ' von ' + pr.length + ' erfüllt</h4>' + pr.map(function (x) { var q = _gsNachschlag(z, x && x.z, z.teil); return '<div class="gs-p4-zeile"><span style="color:' + q[1] + ';font-weight:800;" aria-hidden="true">' + q[0] + '</span><div><b>' + escHtml(String(x.t || '')) + '</b> · ' + escHtml(String(x.g || '')) + '</div></div>'; }).join('') + '</div>';
-  }
+  var bild = !!gsPlanWelt(plan); if (!bild) h += _gsP4WunschBlock(plan);
   var an = Array.isArray(plan.adjusted) ? plan.adjusted : [], ki = plan.ki && typeof plan.ki === 'object' ? plan.ki : null, rj = ki && Array.isArray(ki.rejected) ? ki.rejected : [];
   if (an.length || rj.length || (ki && ki.summary)) h += '<div class="pp-planbox" data-pp-tab="overview"><h4>🛠️ Das habe ich angepasst</h4>' + an.map(function (t) { return '<div class="gs-p4-zeile"><span aria-hidden="true">•</span><div>' + escHtml(String(t)) + '</div></div>'; }).join('') + rj.map(function (r) { return '<div class="gs-p4-zeile"><span aria-hidden="true">•</span><div>Vorschlag der KI abgelehnt: <b>' + escHtml(String((r && r.name) || '')) + '</b> — ' + escHtml(String((r && r.grund) || '')) + '</div></div>'; }).join('') + (ki && ki.summary ? '<div class="gs-p4-zeile"><span aria-hidden="true">💬</span><div>Die KI meint: ' + escHtml(String(ki.summary)) + '</div></div>' : '') + '</div>';
-  h += '<div class="pp-planbox" data-pp-tab="overview"><h4>📐 Beetplan im Massstab</h4>' + _gsP4Svg(b.width_m, b.length_m, Array.isArray(plan.beds) ? plan.beds : [], [], { poly: b.umriss, nord: b.nord, pflanzen: P, klick: true, alt: 'Beetplan mit ' + P.length + ' Feldern' }) + '<div class="gs-p4-klein">Tippe auf ein Feld — die Simulation fliegt direkt hin.</div></div>';
+  if (!bild) h += '<div class="pp-planbox" data-pp-tab="overview"><h4>📐 Beetplan im Massstab</h4>' + _gsP4Svg(b.width_m, b.length_m, Array.isArray(plan.beds) ? plan.beds : [], [], { poly: b.umriss, nord: b.nord, pflanzen: P, klick: true, alt: 'Beetplan mit ' + P.length + ' Feldern' }) + '<div class="gs-p4-klein">Tippe auf ein Feld — die Simulation fliegt direkt hin.</div></div>';
   var namen = {}; P.forEach(function (p) { if (!p.existing) namen[p.name] = (namen[p.name] || 0) + (+p.count || 0); });
   h += '<div class="pp-planbox" data-pp-tab="plants"><h4>🔧 Selber anpassen</h4><div class="gs-p4-klein">− und + ändern die Menge, ◀ und ▶ den Pflanztermin um eine Woche, ⇄ tauscht aus. Alles andere bleibt stehen.</div>' + Object.keys(namen).map(function (n) {
     var p = P.filter(function (q) { return q.name === n; })[0], kn = function (art, z, t) { return '<button type="button" class="gs-p4-mini" aria-label="' + escHtml(n + ' ' + t) + '" title="' + escHtml(t) + '" onclick="gsP4Aendern(\'' + _gsOcStr(n) + '\',\'' + _gsOcStr(art) + '\')">' + z + '</button>'; };
@@ -75792,7 +75819,7 @@ function _gsWeltRechnen(B, umw, opt) {
    
     for (var j = 0; j < L.length; j++) {
       var l = L[j]; if (i < l.von || i > l.bis + 60) { if (l.P && i > l.bis) l.P[i] = l.p; continue; } if (l.ernteM != null && !l.e.dauer && i > l.ernteM + (l.bis - l.er)) { if (l.P) l.P[i] = l.p; continue; }
-      if (l.w == null) { l.w = th; l.N += l.komp; B.liste.forEach(function (o, oi) { var v = L[oi]; if (v !== l && v.fix && o.nr === l.e.nr && v.bis < l.von) l.N += 3; }); }
+      if (l.w == null) { l.w = th; l.N += l.komp; B.liste.forEach(function (o, oi) { var v = L[oi]; if (v !== l && v.fix && o.nr === l.e.nr && v.bis < l.von && _gsGleicherPlatz(o, l.e)) l.N += 3; }); }
       var gr = l.e.dauer ? 0.8 : Math.min(1, 0.12 + l.p * 1.35), x = we(l.w, l.tief, et * ((opt.mulch ? 0.18 : 0.35) + 0.75 * gr), re, opt.giessen !== 'regen' && t > 5), ps = l.e.p.id && S.pflanze[l.e.p.id] && S.pflanze[l.e.p.id][key]; l.w = x.th; if (se.bf != null && !ps) l.w = th; if (ps && ps.bf != null) { l.w = Math.max(wp * 0.6, Math.min(fk * 1.15, ps.bf)); if (l.U) l.U[i] |= 16; }
       if (x.g > 0) { if (opt.oben) nassL = 0.5; if (kunft) { var gl = x.g * l.fl / (opt.oben ? 0.75 : 1); l.liter += gl; W.gi[i] += gl; if (l.L) l.L[i] += gl; } } if (x.ks < 0.6) l.durst++;
       var ft = fT(t, l.T), ftag = fTag(st.tag), nach = bo[4] * Math.max(0.05, Math.pow(2, (bt - 14) / 10)), dp = 0; l.N += nach;
@@ -76195,6 +76222,108 @@ function _gsSimPlaetze(e) {
   for (var i = 0; i < nA && out.length < e.n; i++) for (var j = 0; j < nB && out.length < e.n; j++) { var gx = laengs ? i : j, gy = laengs ? j : i, st = Math.min(a, r) * 0.08; out.push({ x: e.x + e.w * (gx + 0.5) / best.nx + (rn() - 0.5) * st, y: e.y + e.h * (gy + 0.5) / best.ny + (rn() - 0.5) * st, d: rn() * 6.28, g: 0.88 + rn() * 0.22 }); }
   return out;
 }
+// ── Das Beet von oben, durchs Jahr: jede Pflanze an ihrem Platz und so gross, wie die Tagesrechnung sagt ──
+// Platz und Groesse kommen aus _gsSimPlaetze und _gsSimStand, dieselben wie im 3D-Bild. Der Schatten ist der von 13:30 Uhr.
+var _gsBB = null, GS_BB_BLATT = {   // Blattfarbe dunkel, hell · Zahl der Blaetter · Breite · Art · Frucht
+  tomate: ['#2f6b2a', '#5d9c46', 9, 0.34, 'fieder', '#d32f2f'], gurke: ['#2e7a35', '#64ad55', 8, 0.62, 'rund', '#3d7a2c'], zucchini: ['#2f6d33', '#6da659', 8, 0.72, 'lappen', '#1f5a26'], kuerbis: ['#3a7434', '#77ad5c', 9, 0.74, 'lappen', '#ef6c00'],
+  moehre: ['#2f7d32', '#6ab04c', 9, 0.2, 'feder', ''], kohl: ['#3f7566', '#8fbfa9', 11, 0.8, 'rund', ''], kohlrabi: ['#4b8a52', '#9ccc8a', 8, 0.42, 'rund', '#b8d99a'], rosette: ['#5d9a35', '#b4dc7a', 13, 0.78, 'rund', ''], radies: ['#3d8b3a', '#82c065', 7, 0.42, 'rund', '#d81b60'],
+  ruebe: ['#2f7038', '#6da75b', 8, 0.42, 'rund', '#8e2464'], halm: ['#4d8f4a', '#9fd07e', 9, 0.1, 'halm', ''], kletter: ['#34803a', '#74b95f', 10, 0.6, 'rund', '#8bc34a'], busch: ['#2f7a36', '#74b661', 13, 0.5, 'rund', ''], feder: ['#4f9a4a', '#a4d17f', 12, 0.12, 'feder', ''],
+  blume: ['#4b8b3c', '#8cc06a', 9, 0.32, 'rund', ''], kapu: ['#4a9444', '#93cc78', 12, 0.95, 'rund', ''], lavendel: ['#7d9a86', '#b3c7b4', 14, 0.12, 'halm', ''], nadel: ['#4b7060', '#86a797', 16, 0.1, 'halm', ''], strauch: ['#2f6b35', '#6ba55a', 15, 0.5, 'rund', '#ad1457'], erdbeere: ['#2f7a35', '#6fb35d', 8, 0.72, 'drei', '#d50032'],
+  baum: ['#2b6630', '#66a052', 26, 0.55, 'rund', ''], mais: ['#3f8a3c', '#8cc566', 7, 0.14, 'halm', '#fdd835'], sonne: ['#3f7e38', '#7fb761', 9, 0.56, 'rund', ''], mangold: ['#2d6f35', '#66a857', 8, 0.52, 'rund', ''], rhabarber: ['#33743a', '#74b05f', 7, 0.8, 'lappen', '']
+}, GS_BB_BLUETE = { blume: '#ffb300', kapu: '#ff7043', lavendel: '#7e57c2', tomate: '#ffd54f', gurke: '#ffd54f', zucchini: '#ffb300', kuerbis: '#ffb300', erdbeere: '#ffffff', kletter: '#ffffff', sonne: '#ffca28', baum: '#ffe4ec', strauch: '#ffffff', busch: '#ffffff', nadel: '#9fa8da' }, GS_BB_EIGEN = { Borretsch: '#5c6bc0', Kamille: '#ffffff', Phacelia: '#9575cd', Tagetes: '#ef6c00', Feuerbohne: '#e53935', Aubergine: '#9c6bc0', Kartoffel: '#e9ddf5' };
+function _gsBBstempel(k, art) {   // Eine Pflanze von oben als kleines Bild, je Kultur und Zustand einmal gemalt
+  var F = _gsNachschlag(GS_BB_BLATT, k.form, GS_BB_BLATT.busch), n = 128, c = document.createElement('canvas'), g = c.getContext('2d'), R = _gsSimRnd(k.name.length * 131 + k.name.charCodeAt(0)), i, m = n / 2; c.width = c.height = n; g.translate(m, m);
+  if (art === 'laub' || art === 'welk') {
+    var a1 = art === 'welk' ? '#7c6a34' : F[0], a2 = art === 'welk' ? '#c3ad62' : F[1]; if (art === 'laub' && k.name === 'Rotkohl') { a1 = '#5b3a63'; a2 = '#a583ad'; } if (art === 'laub' && k.name === 'Radicchio') { a1 = '#7a1f38'; a2 = '#c26a7c'; } if (art === 'laub' && k.name === 'Lollo') { a1 = '#7b3b3b'; a2 = '#b7c274'; }
+    var blatt = function (L, B) { var gr = g.createLinearGradient(0, 0, L, 0); gr.addColorStop(0, a1); gr.addColorStop(1, a2); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); if (F[4] === 'lappen') { g.lineTo(L * 0.3, 0); g.bezierCurveTo(L * 0.25, -B * 0.5, L * 0.45, -B * 0.62, L * 0.55, -B * 0.42); g.bezierCurveTo(L * 0.7, -B * 0.55, L * 0.85, -B * 0.3, L, 0); g.bezierCurveTo(L * 0.85, B * 0.3, L * 0.7, B * 0.55, L * 0.55, B * 0.42); g.bezierCurveTo(L * 0.45, B * 0.62, L * 0.25, B * 0.5, L * 0.3, 0); } else { g.bezierCurveTo(L * 0.25, -B * 0.62, L * 0.85, -B * 0.62, L, 0); g.bezierCurveTo(L * 0.85, B * 0.62, L * 0.25, B * 0.62, 0, 0); } g.fill(); g.strokeStyle = 'rgba(20,45,12,.28)'; g.lineWidth = 0.9; g.stroke(); g.strokeStyle = 'rgba(255,255,230,.45)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(L * 0.08, 0); g.lineTo(L * 0.9, 0); g.stroke(); };
+    var ringe = F[2] > 10 ? 3 : 2; for (var r = 0; r < ringe; r++) { var N = Math.max(4, Math.round(F[2] * (1 - r * 0.22))), len = m * 0.96 * (1 - r * 0.27); for (i = 0; i < N; i++) { g.save(); g.rotate((i + r * 0.5) / N * Math.PI * 2 + (R() - 0.5) * 0.35); var L = len * (0.84 + R() * 0.16);
+      if (F[4] === 'feder' || F[4] === 'fieder') { g.strokeStyle = r ? a2 : a1; g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(L, 0); g.stroke(); for (var s = 0.25; s < 1; s += F[4] === 'feder' ? 0.13 : 0.25) [-1, 1].forEach(function (v) { g.save(); g.translate(L * s, 0); g.rotate(v * 0.95); if (F[4] === 'feder') { g.strokeStyle = s > 0.5 ? a2 : a1; g.lineWidth = 1.7; g.beginPath(); g.moveTo(0, 0); g.lineTo(L * 0.26 * (1.15 - s), 0); g.stroke(); } else blatt(L * 0.34 * (1.3 - s * 0.6), L * 0.2); g.restore(); }); if (F[4] === 'fieder') { g.translate(L * 0.72, 0); blatt(L * 0.3, L * 0.2); } }
+      else if (F[4] === 'drei') { g.strokeStyle = a1; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, 0); g.lineTo(L * 0.5, 0); g.stroke(); g.translate(L * 0.48, 0); [-0.95, 0, 0.95].forEach(function (w) { g.save(); g.rotate(w); blatt(L * 0.5, L * 0.36); g.restore(); }); }
+      else blatt(L, len * F[3] * (F[2] > 12 ? 0.62 : 0.8)); g.restore(); } }
+    if (/^(Blumenkohl|Brokkoli)$/.test(k.name) && art === 'laub') { for (i = 0; i < 26; i++) { var q = R() * 6.28, d = Math.sqrt(R()) * m * 0.3; g.fillStyle = k.name === 'Brokkoli' ? (i % 2 ? '#3c7a48' : '#5b9a5f') : (i % 2 ? '#fbf7e6' : '#ece5c8'); g.beginPath(); g.arc(Math.cos(q) * d, Math.sin(q) * d, m * 0.1, 0, 7); g.fill(); } }
+  } else {
+    var bl = art === 'bluete', f = bl ? _gsNachschlag(GS_BB_EIGEN, k.name, null) || _gsNachschlag(GS_BB_BLUETE, k.form, '') : k.name === 'Zucchini' ? '#245c2b' : k.name === 'Paprika' ? '#d84315' : k.name === 'Chili' ? '#c62828' : k.name === 'Aubergine' ? '#4a2352' : k.name === 'Andenbeere' ? '#f9a825' : k.name === 'Heidelbeere' ? '#3f4f8f' : k.name === 'Schwarze Johannisbeere' || k.name === 'Brombeere' ? '#31243c' : k.name === 'Stachelbeere' ? '#a5c25c' : k.form === 'baum' ? _gsNachschlag({ Apfel: '#c8433a', Aprikose: '#f39c3d', Birne: '#c3c353', Kirsche: '#a3132b', Quitte: '#e4c234', Zwetschge: '#4d3a75', Holunder: '#2b2036' }, k.name, '') : F[5]; if (!f) return null;
+    var lang = !bl && /^(gurke|zucchini|kletter)$/.test(k.form), mitte = !bl && /^(kohlrabi|radies|ruebe)$/.test(k.form), an = mitte ? 1 : bl ? (k.form === 'blume' || k.form === 'sonne' ? 7 : 6) : k.form === 'tomate' || k.form === 'strauch' || k.form === 'baum' ? 13 : 5;
+    for (i = 0; i < an; i++) { var w = i / an * 6.28 + R(), dd = mitte ? 0 : m * (0.24 + R() * 0.5), rr = m * (mitte ? 0.26 : bl ? 0.13 : k.form === 'kuerbis' ? 0.2 : 0.085); g.save(); g.translate(Math.cos(w) * dd, Math.sin(w) * dd); g.rotate(R() * 3); if (bl) { g.fillStyle = f; for (var pb = 0; pb < 6; pb++) { g.beginPath(); g.ellipse(Math.cos(pb * 1.047) * rr * 0.75, Math.sin(pb * 1.047) * rr * 0.75, rr * 0.62, rr * 0.42, pb * 1.047, 0, 7); g.fill(); } g.fillStyle = k.name === 'Borretsch' ? '#263238' : '#f9c22b'; g.beginPath(); g.arc(0, 0, rr * 0.42, 0, 7); g.fill(); } else { g.fillStyle = f; g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.beginPath(); g.ellipse(0, 0, lang ? rr * 2.6 : rr, rr * (lang ? 0.8 : 1), 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(-rr * 0.3, -rr * 0.3, rr * 0.3, rr * 0.2, 0.7, 0, 7); g.fill(); } g.restore(); }
+  }
+  return c;
+}
+// Stehen zwei Kulturen nacheinander auf demselben Stueck Erde? Vor- und Nachkulturen teilen sich einen Platz oft zu zweit oder zu dritt
+function _gsGleicherPlatz(a, b) { var w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); return w > 0 && h > 0 && w * h > 0.15 * Math.min(a.w * a.h, b.w * b.h); }
+// Die Tagesrechnung auf die Besetzung legen: Ernte, Ende und Fortschritt je Kultur — EINE Fassung fuer 3D und Beetplan
+function _gsWeltAufBeet(B, WE, B0) {
+  B.liste.forEach(function (e, j) {
+    var k = WE.kul[j], b = B0[j]; e.ernte = b.ernte; e.bis = b.bis; e.welkAb = b.welkAb; e.kul = !e.dauer && k.soll && !e.p.vorbei ? k : null; e.wv = WE.versatz; if (!e.kul) return;
+    if (k.kaputt != null && (k.ernteM == null || k.kaputt < k.ernteM)) { e.ernte = 9000; e.welkAb = k.kaputt - e.wv; } else if (k.ernteM != null) { e.ernte = k.ernteM - e.wv; e.bis = e.ernte + (b.bis - b.ernte); } else { e.ernte = Math.max(b.ernte, B.tage + 1); e.bis = Math.max(b.bis, B.tage + 1); }
+    B.liste.forEach(function (n) { if (n !== e && n.nr === e.nr && n.von > e.von && e.bis >= n.von && _gsGleicherPlatz(e, n)) e.bis = Math.max(e.von + 1, n.von - 1); });
+  });
+}
+function _gsTageWort(n) { return n + (n === 1 ? ' Tag' : ' Tagen'); }
+function _gsMonatsband(B) {   // Monatsnamen ueber dem Zeitregler: jeder, der Platz hat; das Jahr steht am Januar
+  var mon = gsMonate(true), o = '', bis = -99, lang = B.tage >= 200; for (var d = 0; d <= B.tage; d++) { var da = _gsP4Plus(B.start, d); if (da.getDate() !== 1) continue; var x = d / B.tage * 100, j = da.getMonth() === 0, t = mon[da.getMonth()] + (j ? ' ' + da.getFullYear() : ''), br = j ? 22 : 9; if (x + br > 101 || x < bis || (lang && !j && da.getMonth() % 2)) continue; o += '<span style="left:' + x.toFixed(2) + '%">' + escHtml(t) + '</span>'; bis = x + br; } return o;
+}
+function gsBeetbild(plan) {
+  var B = _gsSimBesetzung(plan), W = B && gsPlanWelt(plan); if (!B || !W) return '';
+  return '<div class="pp-planbox gs-bb" id="gs-beetbild"><h4>📐 Beetplan im Massstab</h4><div class="gs-bb-tag"><b id="gs-bb-tag"></b><span id="gs-bb-satz"></span><i class="gs-bb-nord" role="img" aria-label="Norden" title="Norden" style="transform:rotate(' + Math.round(Math.atan2(_gsP4Nord((plan.bed || {}).nord)[0], -_gsP4Nord((plan.bed || {}).nord)[1]) * 57.3) + 'deg)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l6 18-6-4-6 4z" fill="#b71c1c"/></svg></i></div><div class="gs-bb-feld" id="gs-bb-feld"><canvas aria-hidden="true"></canvas></div><div id="gs-bb-chips" class="gs-bb-chips" role="group" aria-label="Was jetzt im Beet steht"></div>' +
+    '<div class="gs-bb-zeile"><button type="button" id="gs-bb-play" class="gs-bb-play" aria-label="Das Jahr abspielen" onclick="gsBeetSpielen()">▶</button><div class="gs-bb-band"><div class="gs-bb-mon" aria-hidden="true">' + _gsMonatsband(B) + '</div><input type="range" id="gs-bb-d" min="0" max="' + B.tage + '" step="1" aria-label="Tag im Gartenjahr" oninput="gsBeetTag(+this.value,true)"></div></div>' +
+    '<div id="gs-bb-karte" class="gs-bb-karte" aria-live="polite"><div class="gs-p4-klein">Schieb den Regler durchs Jahr. Tippe eine Kultur an: dann steht hier, warum sie genau dort steht.</div></div></div>';
+}
+function gsBeetStart(plan) {   // nach dem Einsetzen ins Dokument; ein neu gezeichneter Ueberblick behaelt Tag und Auswahl
+  var feld = document.getElementById('gs-bb-feld'), alt = _gsBB && _gsBB.plan === plan ? _gsBB : null; if (_gsBB) _gsBB.aus = true; _gsBB = null; if (!feld) return; var B = _gsSimBesetzung(plan), W = B && gsPlanWelt(plan); if (!B || !W) return;
+  _gsWeltAufBeet(B, W, B.liste.map(function (e) { return { ernte: e.ernte, bis: e.bis, welkAb: e.welkAb }; }));
+  var b = plan.bed, S = { plan: plan, B: B, W: W, feld: feld, cv: feld.querySelector('canvas'), w: Math.max(0.2, +b.width_m || 3), l: Math.max(0.2, +b.length_m || 3), d: 0, ziel: 0, wahl: -1, st: {}, play: false, uhr: 0, grund: null }; _gsBB = S;
+  B.liste.forEach(function (e, i) { e.plaetze = _gsSimPlaetze(e); var f = document.createElement('button'); f.type = 'button'; f.className = 'gs-bb-l'; f.setAttribute('aria-pressed', 'false'); f.setAttribute('aria-label', e.n + '× ' + e.name + ' — warum hier?'); f.style.left = e.x / S.w * 100 + '%'; f.style.top = e.y / S.l * 100 + '%'; f.style.width = e.w / S.w * 100 + '%'; f.style.height = e.h / S.l * 100 + '%'; var s = document.createElement('span'); s.textContent = e.name; f.appendChild(s); f.onclick = function () { gsBeetWahl(S.wahl === i ? -1 : i); }; feld.appendChild(f); e.knopf = f; });
+  var h = _gsTage(B.start, new Date()), voll = 0, vt = 0; for (var d = 0; d <= B.tage; d += 5) { var n = B.liste.reduce(function (s, e) { return s + (_gsSimStand(e, d).s || 0) * e.w * e.h; }, 0); if (n > voll) { voll = n; vt = d; } } var t0 = h >= 0 && h <= B.tage ? h : vt;   // laeuft das Gartenjahr schon: heute, sonst der vollste Tag
+  S.d = S.ziel = t0; if (window.ResizeObserver) { S.ro = new ResizeObserver(function () { if (S.aus || !feld.isConnected) { S.ro.disconnect(); return; } if (feld.clientWidth && feld.clientWidth !== S.br) _gsBBmalen(S, true); }); S.ro.observe(feld); } gsBeetTag(alt ? Math.min(B.tage, alt.d) : t0); if (alt && alt.wahl >= 0) gsBeetWahl(alt.wahl);
+}
+function _gsBBmalen(S, neu) {
+  var feld = S.feld, br = feld.clientWidth; if (!br) return; var hoch = Math.round(br * S.l / S.w), dpr = Math.min(2, window.devicePixelRatio || 1), c = S.cv, g = c.getContext('2d'), m = br / S.w, plan = S.plan, b = plan.bed; if (hoch > 460) { feld.style.width = Math.round(460 * S.w / S.l) + 'px'; if (feld.clientWidth !== br) return _gsBBmalen(S, true); }
+  if (neu || S.br !== br || !S.grund) { S.br = br; feld.style.height = hoch + 'px'; c.width = br * dpr; c.height = hoch * dpr; var q = S.grund = document.createElement('canvas'), k = q.getContext('2d'), R = _gsSimRnd(77), i; q.width = c.width; q.height = c.height; k.scale(dpr, dpr);
+    k.fillStyle = '#9cba7c'; k.fillRect(0, 0, br, hoch); for (i = 0; i < br * hoch / 26; i++) { k.fillStyle = R() > 0.5 ? 'rgba(66,110,44,.26)' : 'rgba(205,224,160,.3)'; k.fillRect(R() * br, R() * hoch, 1, 2.6); }
+    if (b.umriss && b.umriss.length > 2) { k.strokeStyle = '#4c7a3a'; k.lineWidth = 2; k.beginPath(); b.umriss.forEach(function (p, i) { k[i ? 'lineTo' : 'moveTo'](p[0] * m, p[1] * m); }); k.closePath(); k.stroke(); }
+    (Array.isArray(plan.beds) && plan.beds.length ? plan.beds : [{ x: 0, y: 0, w: S.w, h: S.l }]).forEach(function (p) { var x = p.x * m, y = p.y * m, w = p.w * m, h = p.h * m; k.save(); k.shadowColor = 'rgba(30,20,8,.45)'; k.shadowBlur = 5; k.shadowOffsetY = 1; k.fillStyle = '#6b4a33'; k.fillRect(x, y, w, h); k.restore(); k.save(); k.beginPath(); k.rect(x, y, w, h); k.clip(); for (var i = 0; i < w * h / 11; i++) { k.fillStyle = ['rgba(40,24,12,.32)', 'rgba(150,112,80,.3)', 'rgba(95,66,44,.4)'][Math.floor(R() * 3)]; k.beginPath(); k.arc(x + R() * w, y + R() * h, 0.5 + R() * 1.5, 0, 7); k.fill(); } k.restore(); }); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(S.grund, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Schatten um 13:30, so lang wie die Sonne ihn wirft
+  var kl = plan.klima || {}, lat = isFinite(+kl.lat) && kl.lat != null ? +kl.lat : 47, lon = isFinite(+kl.lon) && kl.lon != null ? +kl.lon : 8.2, dt = _gsP4Plus(S.B.start, Math.round(S.d)), so = gsP4Sonne(dt, _gsP4Sonnenzeit(dt, 13.5, lon), lat), N = _gsP4Nord(b.nord), su = Math.cos(so.azimut), we = Math.sin(so.azimut), sx = N[0] * su - N[1] * we, sy = N[1] * su + N[0] * we, da = [];
+  S.B.liste.forEach(function (e) { e.z = _gsSimStand(e, S.d); if (e.z.da) da.push(e); var an = e.z.da; if (e.knopf.hidden === an) e.knopf.hidden = !an; });
+  if (so.hoehe > 0.05) { var q2 = S.sch || (S.sch = document.createElement('canvas')); if (q2.width !== c.width || q2.height !== c.height) { q2.width = c.width; q2.height = c.height; } var k2 = q2.getContext('2d'); k2.setTransform(1, 0, 0, 1, 0, 0); k2.clearRect(0, 0, q2.width, q2.height); k2.setTransform(dpr, 0, 0, dpr, 0, 0); k2.strokeStyle = '#14100a'; k2.lineCap = 'round'; da.forEach(function (e) { var hh = e.k.h * e.z.s; if (hh < 0.12) return; var L = Math.min(6, hh / Math.tan(so.hoehe)) * m * 0.85, w = Math.max(1.5, e.k.b * e.z.s * m * 0.5); k2.lineWidth = w; k2.beginPath(); e.plaetze.forEach(function (p) { k2.moveTo(p.x * m, p.y * m); k2.lineTo(p.x * m + sx * L, p.y * m + sy * L); }); k2.stroke(); }); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.2; g.drawImage(q2, 0, 0); g.restore(); }
+  var stp = function (e, art) { var key = e.k.name + '|' + art; if (!(key in S.st)) S.st[key] = _gsBBstempel(e.k, art); return S.st[key]; };
+  da.sort(function (x, y) { return x.k.h * x.z.s - y.k.h * y.z.s; }).forEach(function (e) { var z = e.z, bild = z.keim ? null : [[stp(e, 'laub'), 1 - z.welk * 0.8], z.welk > 0.05 ? [stp(e, 'welk'), z.welk] : null, z.bluete > 0.1 ? [stp(e, 'bluete'), Math.min(1, z.bluete)] : null, z.frucht > 0.25 ? [stp(e, 'frucht'), Math.min(1, z.reif * 0.8 + 0.2)] : null].filter(function (x) { return x && x[0]; });
+    e.plaetze.forEach(function (p) { var x = p.x * m, y = p.y * m; if (z.keim || !bild) { g.fillStyle = '#9ad069'; var r = Math.max(0.9, Math.min(3, m * 0.012)); g.beginPath(); g.ellipse(x - r * 0.8, y, r, r * 0.6, 0.4, 0, 7); g.ellipse(x + r * 0.8, y, r, r * 0.6, -0.4, 0, 7); g.fill(); return; } var gr = Math.max(3, Math.max(e.k.b, Math.min(e.k.a, e.k.r) * 0.9) * (z.laub ? z.s : z.s * 0.5) * p.g * m * 1.12); g.save(); g.translate(x, y); g.rotate(p.d); bild.forEach(function (q) { g.globalAlpha = q[1]; g.drawImage(q[0], -gr / 2, -gr / 2, gr, gr); }); g.restore(); }); });
+  if (S.wahl >= 0 && S.B.liste[S.wahl].z.da) { var e = S.B.liste[S.wahl]; g.strokeStyle = '#ffe082'; g.lineWidth = 3; g.strokeRect(e.x * m + 1.5, e.y * m + 1.5, e.w * m - 3, e.h * m - 3); }
+  // Namen nur, wo sie ganz hineinpassen: quer, sonst hochkant, sonst gar nicht (die Knoepfe tragen den Namen weiter)
+  S.B.liste.forEach(function (e) { var w = e.w * m, h = e.h * m, n = e.name.length * 6.4 + 12; e.knopf.className = 'gs-bb-l' + (w >= n && h >= 18 ? '' : h >= n && w >= 34 ? ' hoch' : ' stumm') + (S.wahl >= 0 && S.B.liste[S.wahl] === e ? ' an' : ''); });
+}
+function _gsBBtexte(S) {
+  var t = Math.round(S.d), i = S.W.ix(t), da = S.B.liste.filter(function (e) { return e.z && e.z.da; }), reif = da.filter(function (e) { return !e.p.keineErnte && !e.dauer && e.k.form !== 'blume' && e.ernte <= t; }).map(function (e) { return e.name; }), nm = da.map(function (e) { return e.name; }); if (t === S.tt) return; S.tt = t;
+  var wer = []; da.forEach(function (e) { if (!wer.some(function (o) { return o.name === e.name; })) wer.push(e); }); var key = wer.map(function (e) { return e.name; }).join('|') + '#' + S.wahl; if (key !== S.chips) { S.chips = key; var an = S.B.liste[S.wahl]; document.getElementById('gs-bb-chips').innerHTML = wer.map(function (e) { var a = !!an && an.name === e.name; return '<button type="button" class="gs-p4-chip wahl' + (a ? ' an' : '') + '" aria-pressed="' + a + '" onclick="gsBeetWahl(' + (a ? -1 : S.B.liste.indexOf(e)) + ')">' + _gsP4Icon(e.k) + ' ' + escHtml(e.name) + '</button>'; }).join(''); }
+  document.getElementById('gs-bb-tag').textContent = _gsDatLang(_gsP4Plus(S.B.start, t)); document.getElementById('gs-bb-satz').textContent = (da.length ? nm.filter(function (x, j) { return nm.indexOf(x) === j; }).length + (nm.filter(function (x, j) { return nm.indexOf(x) === j; }).length === 1 ? ' Kultur' : ' Kulturen') + ' im Beet' : 'Das Beet ist leer') + (reif.length ? ' · reif: ' + _gsNamenKurz(reif, 3) : '') + (i >= 0 && isFinite(S.W.bt[i]) ? ' · Boden ' + Math.round(S.W.bt[i]) + ' °C' : ''); var r = document.getElementById('gs-bb-d'); if (r && +r.value !== t && document.activeElement !== r || S.play) r.value = t; r.setAttribute('aria-valuetext', _gsDatLang(_gsP4Plus(S.B.start, t)));
+}
+function gsBeetTag(d, sanft) {
+  var S = _gsBB; if (!S) return; S.ziel = Math.max(0, Math.min(S.B.tage, d)); if (sanft) S.play = false; _gsBBknopf(S); if (!sanft || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { S.d = S.ziel; _gsBBmalen(S); _gsBBtexte(S); return; } _gsBBlauf(S);
+}
+function _gsBBknopf(S) { var p = document.getElementById('gs-bb-play'); if (p) { p.textContent = S.play ? '❚❚' : '▶'; p.setAttribute('aria-label', S.play ? 'Anhalten' : 'Das Jahr abspielen'); } }
+function _gsBBlauf(S) {
+  if (S.lauf) return; S.lauf = true; S.uhr = 0; var bild = function (t) { if (S.aus || !S.feld.isConnected || !S.feld.clientWidth) { S.lauf = S.play = false; return; } var dt = S.uhr ? Math.min(0.1, (t - S.uhr) / 1000) : 0.016; S.uhr = t; if (S.play) { S.d = S.ziel = Math.min(S.B.tage, S.d + dt * S.B.tage / 18); if (S.d >= S.B.tage) S.play = false; } else { S.d += (S.ziel - S.d) * Math.min(1, dt * 11); if (Math.abs(S.ziel - S.d) < 0.3) S.d = S.ziel; } _gsBBmalen(S); _gsBBtexte(S); if (S.play || S.d !== S.ziel) requestAnimationFrame(bild); else { S.lauf = false; _gsBBknopf(S); if (S.wahl >= 0) gsBeetWahl(S.wahl); } }; requestAnimationFrame(bild);
+}
+function gsBeetSpielen() { var S = _gsBB; if (!S) return; S.play = !S.play; if (S.play && S.d >= S.B.tage - 1) S.d = 0; if (!S.play) S.ziel = S.d; _gsBBknopf(S); if (S.play) _gsBBlauf(S); }
+// Warum hier? Jede Zeile ist eine Rechnung oder ein belegter Nachbar, nie ein Lobsatz
+function gsBeetWarum(S, i) {
+  var e = S.B.liste[i], k = e.k, B = S.B, W = S.W, z = _gsP4Zahl, L = [], kl = S.plan.klima || {}, lat = isFinite(+kl.lat) && kl.lat != null ? +kl.lat : 47, N = _gsP4Nord(S.plan.bed.nord), licht = _gsNachschlag({ s: [6, 'volle Sonne'], h: [3, 'Halbschatten'], c: [1, 'wenig Licht'] }, k.licht, null);
+  var mi = Math.round(e.z && e.z.da ? S.d : Math.min(B.tage, e.dauer ? Math.max(e.von, 90) : Math.min(e.ernte, e.von + 120))), hoch = B.liste.filter(function (o) { return o !== e; }).map(function (o) { var q = _gsSimStand(o, mi); return q.da ? { x: o.x, y: o.y, w: o.w, h: o.h, hoch: o.k.h * q.s, n: o.name } : null; }).filter(Boolean), dt = _gsP4Plus(B.start, mi), eig = k.h * _gsSimStand(e, mi).s * 0.6, mit = gsP4Sonnenstunden(hoch, e.x + e.w / 2, e.y + e.h / 2, dt, lat, N, eig), frei = gsP4Sonnenstunden([], e.x + e.w / 2, e.y + e.h / 2, dt, lat, N, eig);
+  if (S.plan.light_used === 'full_sun' || !S.plan.light_used) L.push(['☀️', 'Sonne am Platz', 'Am ' + _gsDatKurz(dt) + ' ' + (frei - mit < 0.3 ? 'nehmen die Nachbarn kein Licht weg' : 'nehmen die Nachbarn rund ' + z(frei - mit) + ' von ' + z(frei) + ' möglichen Sonnenstunden') + '.' + (licht ? ' Bevorzugt: ' + licht[1] + '.' : '')]);
+  var mit2 = B.liste.filter(function (o) { return o !== e && o.nr !== e.nr && Math.min(o.bis, e.bis) - Math.max(o.von, e.von) > 14; }), nord = function (o) { return (o.x + o.w / 2) * N[0] + (o.y + o.h / 2) * N[1]; }, tiefer = mit2.filter(function (o) { return o.k.h < k.h - 0.3; }); if (k.h >= 1 && tiefer.length && tiefer.every(function (o) { return nord(o) <= nord(e) + 0.15; })) L.push(['🧭', 'Im Norden', 'Was rund ' + z(k.h) + ' m hoch wird, wirft Schatten. Von hier aus fällt er nicht auf die niedrigeren Kulturen.']);
+  var gr = {}; gsNachbarPaare(B).filter(function (p) { return p.a === e || p.b === e; }).forEach(function (p) { var o = p.a === e ? p.b : p.a, l = p.l[0]; if (!l) return; var her = l.von !== k, t = (her ? 1 : 0) + '|' + l.t; (gr[t] = gr[t] || { q: p.q, l: l, her: her, n: [] }).n.push(o.name); });
+  Object.keys(gr).sort(function (x, y) { return gr[x].q - gr[y].q || (gr[x].l.s === 'b' ? 0 : 1) - (gr[y].l.s === 'b' ? 0 : 1); }).slice(0, 3).forEach(function (t) { var g = gr[t], n = _gsNamenKurz(g.n, 3); L.push([g.q > 0 ? '🤝' : '⚠️', (g.her ? n + ' → ' + e.name : e.name + ' → ' + n), g.l.t + ' (' + _gsNachschlag(GS_NACHBAR_SICHER, g.l.s, '') + ').']); });
+  var iv = W.ix(e.von); if (!e.dauer && iv >= 0 && e.von >= 0 && isFinite(W.bt[iv])) L.push(['🌡️', (e.setzling ? 'Gesetzt am ' : 'Gesät am ') + _gsDatKurz(e.vonD), 'Der Boden hat dann rund ' + Math.round(W.bt[iv]) + ' °C.' + (!e.setzling ? ' Keimt ab etwa ' + _gsWeltKeim(k) + ' °C.' : k.frost === 0 ? ' Verträgt keinen Frost und kommt darum erst jetzt hinaus.' : '')]);
+  var vor = B.liste.filter(function (o) { return o !== e && o.nr === e.nr && _gsGleicherPlatz(o, e) && (o.bis < e.von || o.von > e.bis); }).sort(function (a, b) { return a.von - b.von; }); vor.forEach(function (o) { L.push(['🔄', o.von < e.von ? 'Davor' : 'Danach', o.name + ' ab ' + _gsDatJ(o.vonD) + ', auf demselben Stück Erde' + (o.k.fam && k.fam && o.k.fam !== k.fam ? ' und aus einer anderen Familie' : '') + '.']); });
+  return L;
+}
+function gsBeetWahl(i) {
+  var S = _gsBB; if (!S) return; S.wahl = i; S.B.liste.forEach(function (e, j) { e.knopf.setAttribute('aria-pressed', String(j === i)); }); _gsBBmalen(S); S.tt = null; _gsBBtexte(S); var el = document.getElementById('gs-bb-karte'), e = S.B.liste[i]; if (!e) { el.innerHTML = '<div class="gs-p4-klein">Tippe eine Kultur an: dann steht hier, warum sie genau dort steht.</div>'; return; }
+  var L = []; try { L = gsBeetWarum(S, i); } catch (er) { console.warn('[Beetplan]', er); } var im = !e.z || !e.z.da ? '' : e.p.keineErnte || e.dauer ? '' : e.ernte > S.B.tage ? '' : S.d >= e.ernte ? (e.k.form === 'blume' ? 'blüht' : 'jetzt reif') : (e.k.form === 'blume' ? 'blüht' : 'reif') + ' in rund ' + _gsTageWort(Math.max(1, Math.round(e.ernte - S.d)));
+  el.innerHTML = '<div class="gs-bb-kopf"><b>' + _gsP4Icon(e.k) + ' ' + escHtml(e.n + '× ' + e.name) + '</b>' + (im ? '<span>' + escHtml(im) + '</span>' : '') + '</div>' + L.map(function (x) { return '<div class="gs-ab w0"><span class="gs-ab-i" aria-hidden="true">' + x[0] + '</span><div><b>' + escHtml(x[1]) + '</b><div>' + escHtml(x[2]) + '</div></div></div>'; }).join('') + '<button type="button" class="gs-p4-knopf breit" style="margin:10px 0 0;" onclick="gsPlanZeige(\'' + _gsOcStr(_gsDayKey(_gsP4Plus(S.B.start, Math.round(S.d)))) + '\',' + Number(e.nr) + ',\'\')">🔍 Aus der Nähe in 3D</button>';
+}
 window._gsSim = null;
 function _gsSimGeruest(B, sk, garten, fest) {
   var kn = function (id, ic, t, an) { return '<button type="button" id="gs-sim-' + id + '" class="gs-sim-k" title="' + t + '" aria-label="' + t + '"' + (an == null ? '' : ' aria-pressed="' + an + '"') + '>' + ic + '</button>'; };
@@ -76211,8 +76340,7 @@ function gsSimOeffnen(plan, nr, start) {
   gsSimZu();
   var B = _gsSimBesetzung(plan) || (plan.garten ? _gsGartenLeer(plan) : null); if (!B) { gsToast('In diesem Plan steht noch keine Pflanze.', 'warning'); return; }
   var el = document.createElement('div'); el.id = 'gs-sim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Simulation deines Gartens');
-  var mon = gsMonate(true), sk = '';
-  for (var d = 0; d <= B.tage; d++) { var da = _gsP4Plus(B.start, d); if (da.getDate() === 1 && d < B.tage * 0.95 && da.getMonth() !== (B.tage < 290 ? 1 : -1) && (B.tage < 290 || da.getMonth() % 2 === 0) && !(d > B.tage * 0.9 && B.tage >= 290)) sk += '<span style="left:' + (d / B.tage * 100).toFixed(2) + '%">' + escHtml(mon[da.getMonth()] + (da.getMonth() === 0 ? ' ' + da.getFullYear() : '')) + '</span>'; }
+  var sk = _gsMonatsband(B);
   var frei = !plan.garten && window._gsPP && _gsPP.plan === plan && _gsPP.data && plan.rechenkern >= 4, wer = _gsPersonJetzt(), los = {}; el.innerHTML = _gsSimGeruest(B, sk, plan.garten, !frei);
   document.body.appendChild(el); gsRegisterOverlay(el, function () { _gsSimAufraeumen(); if (frei && Object.keys(los).length && _gsPP.plan === plan && !_gsPersonAnders(wer)) try { gsP4Versetzt(los); } catch (e) { console.error('[Verschieben]', e); } });
   el.querySelector('#gs-sim-zu').onclick = gsSimZu; try { el.querySelector('#gs-sim-zu').focus(); } catch (_) {}
@@ -76450,11 +76578,7 @@ function _gsSimBauen(el, plan, B, nr, opt) {
   var WE = null, basis = { szenario: _gsWeltSzenario(plan), giessen: plan.giessart === 'regen' ? 'regen' : 'bedarf', mulch: !!plan.mulch }, welt = Object.assign({}, basis), zellen = null, sonR = {}, B0 = B.liste.map(function (e) { return { ernte: e.ernte, bis: e.bis, welkAb: e.welkAb }; });
   var weltSetzen = function (o) {
     Object.assign(welt, o || {}); WE = gsWelt(plan, { B: B, szenario: welt.szenario, giessen: welt.giessen, mulch: welt.mulch }); strohZeigen(welt.mulch); if (!WE) return;
-    B.liste.forEach(function (e, j) {
-      var k = WE.kul[j], b = B0[j]; e.ernte = b.ernte; e.bis = b.bis; e.welkAb = b.welkAb; e.kul = !e.dauer && k.soll && !e.p.vorbei ? k : null; e.wv = WE.versatz; if (!e.kul) return;
-      if (k.kaputt != null && (k.ernteM == null || k.kaputt < k.ernteM)) { e.ernte = 9000; e.welkAb = k.kaputt - e.wv; } else if (k.ernteM != null) { e.ernte = k.ernteM - e.wv; e.bis = e.ernte + (b.bis - b.ernte); } else { e.ernte = Math.max(b.ernte, B.tage + 1); e.bis = Math.max(b.bis, B.tage + 1); }
-      B.liste.forEach(function (n) { if (n !== e && n.nr === e.nr && n.von > e.von && e.bis >= n.von) e.bis = Math.max(e.von + 1, n.von - 1); });
-    });
+    _gsWeltAufBeet(B, WE, B0);
     kurveMalen();
   };
   var wix = function (d) { return WE.ix(d == null ? Z.d : d); }, unten = function () { var u = el.querySelector(Z.film ? '#gs-sim-film' : '.gs-sim-unten'); if (u) el.style.setProperty('--su', (u.offsetHeight || 128) + 'px'); };
@@ -77722,6 +77846,7 @@ function gsPPrenderPlan(plan, data) {
     // Die genauere Aussage. Sie steht direkt unter der garten-weiten, weil
     // sie diese oft entschaerft: „dieselbe Familie, aber im anderen Beet"
     // ist kein Fehler, sondern genau das, wofuer man mehrere Beete hat.
+    var _eigen = _gsPlanEigeneFolge(plan);
     if (plan._beetfolge) {
       var _bf = plan._beetfolge;
       var _quell = [];
@@ -77750,6 +77875,8 @@ function gsPPrenderPlan(plan, data) {
           _z(_bf.ungeprueft) + ' Kultur' + (_bf.ungeprueft === 1 ? '' : 'en') + ' ohne bekannte Pflanzenfamilie \u2014 ' +
           'ohne Familie l\u00e4sst sich keine Fruchtfolge rechnen, und eine geratene w\u00e4re schlimmer als keine.');
       }
+    } else if (_eigen) {
+      zeile('\ud83e\uddee', 'Beet-Wechsel', _eigen.gleich.length ? 'warn' : 'ok', (_eigen.gleich.length ? 'Auf demselben Platz folgt die gleiche Familie: ' + esc(_eigen.gleich.join('; ')) + '.' : _z(_eigen.txt.length) + ' Wechsel im Plan gepr\u00fcft: nirgends folgt dieselbe Familie auf demselben Platz.') + ' Was letztes Jahr in diesen Beeten stand, weiss der Planer nur, wenn du es bei den W\u00fcnschen schreibst.');
     } else if (plan._beetfolge_grund) {
       zeile('\ud83e\uddee', 'Beet-Wechsel', 'unbekannt', 'nicht gepr\u00fcft \u2014 ' + esc(plan._beetfolge_grund) + '.');
     }
@@ -77776,6 +77903,8 @@ function gsPPrenderPlan(plan, data) {
           _nk.offen.map(function (o) { return esc(o.label) + ' (' + esc(o.warum) + ')'; }).join('; ') +
           ' \u2014 wann ein Beet frei wird, h\u00e4ngt an der letzten Ernte darin. Ohne dieses Datum w\u00e4re jede Angabe geraten.');
       }
+    } else if (_eigen) {
+      zeile('\ud83c\udf31', 'Nachkultur', 'ok', 'Zum Beispiel: ' + _eigen.txt.slice(0, 4).map(esc).join('; ') + (_eigen.txt.length > 4 ? ' und ' + (_eigen.txt.length - 4) + ' weitere' : '') + '.');
     } else if (plan._nachkultur_grund) {
       zeile('\ud83c\udf31', 'Nachkultur', 'unbekannt', 'nicht gepr\u00fcft \u2014 ' + esc(plan._nachkultur_grund) + '.');
     }
@@ -77833,7 +77962,7 @@ function gsPPrenderPlan(plan, data) {
   // zwischen Zusammenfassung und Kennzahlen begraben, dabei ist es die
   // einzige Ansicht, die zeigt, ob der Plan die Flaeche wirklich nutzt.
   var _neu = {}; try { _neu = { s: gsPlanSchritteBlock(plan), u: gsPlanUeberblickBlock(plan), j: gsPlanJahrBlock(plan) }; } catch (e) { console.warn('[Plan-Sichten]', e); }
-  html = (_neu.u || '') + html + (_neu.s || '') + _um + (_neu.j || gsPPjahrBlock(plan)); if (_neu.u) setTimeout(function () { _gsPlanWetterNach(plan); }, 400);
+  html = (_neu.u || '') + html + (_neu.s || '') + _um + (_neu.j || gsPPjahrBlock(plan)); if (_neu.u) { setTimeout(function () { gsBeetStart(plan); }, 0); setTimeout(function () { _gsPlanWetterNach(plan); }, 400); }
 
   // v24.25: Constraint-Issues-Banner ganz oben falls Validator was gefunden hat
   var _ppHiIssues = (plan._constraintIssues||[]).filter(function(i){ return i.severity === 'high'; });
@@ -77938,7 +78067,7 @@ function gsPPrenderPlan(plan, data) {
       html += '<div class="pp-planbox"><h4>🤝 Mischkultur-Regeln</h4><ul style="margin:0;padding-left:18px;font-size:var(--fs-sm);color:var(--text2);line-height:1.7;">';
       mc.forEach(function(x) { html += '<li>' + esc(x) + '</li>'; });
       html += '</ul></div>';
-    } else if (typeof mc === 'object') {
+    } else if (typeof mc === 'object' && !(_neu.u && plan.rechenkern >= 3)) {   // sonst steht dasselbe schon unter „Wer wem hilft“
       var scoreColor = mc.score >= 80 ? 'var(--c-success-d)' : mc.score >= 60 ? 'var(--c-warn-d)' : 'var(--c-danger)';
       html += '<div class="pp-planbox"><h4>🤝 Mischkultur-Analyse</h4>';
       if (typeof mc.score === 'number') {
@@ -79244,6 +79373,14 @@ window._gsPlanBeetFolge = _gsPlanBeetFolge;
 // eine erfundene waere schlimmer als keine — sie saehe genauso aus wie eine
 // gemessene.
 var GS_NACH_TAGE = 42;
+// Ohne Garten-Scan prueft das Pruefwerk die Vor- und Nachkulturen, die der Planer selbst gesetzt hat
+function _gsPlanEigeneFolge(plan) {
+  if (!(plan && plan.rechenkern >= 3) || !Array.isArray(plan.plants)) return null; var o = { n: 0, gleich: [], txt: [] };
+  plan.plants.forEach(function (p) { if (!p || p.existing || !Array.isArray(p.folge) || !p.folge.length) return; o.n++;
+    var kette = p.folge.concat([p]).filter(function (x) { return x && x.plant_date && x.harvest_to; }).map(function (x) { return { n: String(x.name), v: x.plant_date, b: x.harvest_to, x: +x.x_m, y: +x.y_m, w: +x.w_m, h: +x.h_m, f: (_gsP4K(x.name) || {}).fam }; });
+    kette.forEach(function (x) { var v = kette.filter(function (y) { return y !== x && y.b < x.v && _gsGleicherPlatz(x, y); }).sort(function (a, b) { return a.b < b.b ? 1 : -1; })[0]; if (!v) return; if (x.f && x.f === v.f) o.gleich.push(v.n + ' und ' + x.n); o.txt.push('nach ' + v.n + ' kommt ab ' + _gsDatKurz(_gsPD(x.v)) + ' ' + x.n); }); });
+  return o.n ? o : null;
+}
 function _gsPlanNachkultur(plan) {
   try {
     if (plan) plan._nachkultur_grund = '';
@@ -79579,7 +79716,7 @@ function gsPlanEinkauf(plan) {
 function _gsSchrittStand(s, fertig, heute) { if (fertig[s.id]) return 'fertig'; var n = _gsTage(heute, s.d); return n < -10 ? 'spaet' : n <= 7 ? 'jetzt' : 'kommt'; }
 window.gsPlanHaken = function (id) {
   var plan = _gsPP.plan, box = document.getElementById('gs-planschritte'); if (!plan || !box) return; var key = _gsPPplanId(plan) + '#schritte', an = !_gsPPumgesetzt(key)[id]; if (_gsPPumgesetztSetz(key, id, an ? _gsDayKey() : null) === false) return; if (typeof gsHaptic === 'function') gsHaptic('tap');
-  var auf = Array.prototype.map.call(box.querySelectorAll('details[open]'), function (d) { return d.getAttribute('data-zeit'); }); box.outerHTML = gsPlanSchritteBlock(plan, auf); var u = document.getElementById('gs-ueberblick'); if (u) u.outerHTML = gsPlanUeberblickBlock(plan);
+  var auf = Array.prototype.map.call(box.querySelectorAll('details[open]'), function (d) { return d.getAttribute('data-zeit'); }); box.outerHTML = gsPlanSchritteBlock(plan, auf); var u = document.getElementById('gs-ueberblick'); if (u) { u.outerHTML = gsPlanUeberblickBlock(plan); gsBeetStart(plan); }
   var z = document.querySelector('#gs-planschritte [data-schritt="' + String(id).replace(/[^\w:\-]/g, '') + '"] .gs-sr-hak'); if (z) try { z.focus({ preventScroll: true }); } catch (_) {}
 };
 window.gsPlanZeige = function (tag, nr, werk) { var p = _gsPP.plan, d = _gsPD(tag); if (p) gsSimOeffnen(p, nr == null || nr < 0 ? null : nr, { tag: d, werk: werk || null }); };
@@ -79613,15 +79750,20 @@ function gsPlanAusblick(plan, W) {
   var sp = W.kul.filter(function (k, j) { return !k.e.dauer && k.soll && b.kul[j].reif < 0.8 && k.er < W.tage - 21; }).map(function (k) { return k.e.name; }); if (sp.length) L.push({ icon: '⏳', w: 2, t: 'Knapp mit der Zeit', s: _gsNamenKurz(sp, 3) + ' wird in einem kühlen Jahr nicht mehr reif. Nimm eine frühe Sorte.' });
   return L.sort(function (x, y) { return y.w - x.w; });
 }
+// Derselbe Grund steht einmal da, mit allen, fuer die er gilt. Schlechtes zuerst, dann gut Belegtes
+function _gsNachbarZeilen(bad, gut) {
+  var o = {}; bad.concat(gut).forEach(function (p) { var l = p.l[0]; if (!l) return; var v = l.von === p.a.k ? p.a.name : p.b.name, n = l.von === p.a.k ? p.b.name : p.a.name, key = p.q + '|' + v + '|' + l.t, x = o[key] = o[key] || { q: p.q, l: l, von: v, n: [] }; if (x.n.indexOf(n) < 0) x.n.push(n); });
+  return Object.keys(o).map(function (k) { return o[k]; }).sort(function (x, y) { return x.q - y.q || (x.l.s === 'b' ? 0 : 1) - (y.l.s === 'b' ? 0 : 1) || y.n.length - x.n.length; }).slice(0, 6);
+}
 window.gsPlanUeberblickBlock = function (plan) {
   var W = gsPlanWelt(plan); if (!W) return ''; var S = gsPlanSchritte(plan, W), f = _gsPPumgesetzt(_gsPPplanId(plan) + '#schritte'), heute = W.umwelt.heute, offen = S.filter(function (s) { return !f[s.id]; }), Z = _gsPlanZeiten(plan, W), A = gsPlanAusblick(plan, W), b = W.band(), z = _gsP4Zahl, pr = Array.isArray(plan.wish_check) ? plan.wish_check : [], ja = pr.filter(function (x) { return x && x.z === 'ja'; }).length, hin = A.filter(function (x) { return x.w > 0; }).length, P = gsNachbarPaare(W.B), se = {}, gut = P.filter(function (p) { var n = [p.a.name, p.b.name].sort().join('|'); if (p.q < 0 || se[n]) return false; return se[n] = 1; }), bad = P.filter(function (p) { return p.q < 0; }), V = gsFilmVorschlaege(W), er = S.filter(function (s) { return s.art === 'ernte'; });
   var erstes = S.filter(function (s) { return s.art !== 'bereit'; })[0] || S[0], kg = W.kul.reduce(function (s, k) { return s + (k.e.dauer || k.e.p.keineErnte || (k.ernteM == null && k.soll) ? 0 : k.e.kg || 0); }, 0) || null, jahre = Z.length ? Z[0].t + ' bis ' + Z[Z.length - 1].t : '', pille = function (ok, t) { return '<span class="gs-ub-p ' + (ok ? 'ok' : 'hin') + '">' + (ok ? '✓' : '!') + ' ' + escHtml(t) + '</span>'; }, q = W.umwelt.sensor ? '📟 mit deinen Sensoren gerechnet' : W.umwelt.dienst ? '🔭 mit Messungen und Vorhersage für deinen Ort gerechnet' : '📊 mit dem mittleren Klima gerechnet (' + W.umwelt.klima.ort + ')' + (W.umwelt.klima.bekannt ? '' : '. Mit deinem Ort wird es genauer');
   var kz = [[kg == null ? '–' : '~' + z(kg), 'kg', 'Ernte'], [b.liter[1] > 5 ? '~' + (Math.round(b.liter[1] / 10) * 10).toLocaleString(gsLocale()) : '0', 'l', 'giessen'], [plan.plants.map(function (p) { return p.name; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).length, '', 'Kulturen'], [z(plan.net_m2 || W.umwelt.flaeche), 'm²', 'Beet']];
-  return '<div id="gs-ueberblick" data-pp-tab="overview"><div class="gs-ub-kopf"><div class="gs-ub-jahr">Dein Gartenjahr ' + W.B.start.getFullYear() + '</div><div class="gs-ub-q">' + escHtml(jahre) + '</div><div class="gs-ub-t">' + (erstes ? (erstes.d <= heute ? 'Es geht jetzt los: ' : 'Los geht es am ' + escHtml(_gsDatLang(erstes.d)) + ': ') + escHtml(erstes.titel) + '.' : '') + (er.length ? ' Die erste Ernte kommt voraussichtlich um den ' + escHtml(_gsDatLang(er[0].d)) + ' (' + escHtml(er[0].wer) + ').' : '') + '</div><div class="gs-ub-pn">' + (pr.length ? pille(ja === pr.length, ja + ' von ' + pr.length + ' Wünschen erfüllt') : '') + pille(!bad.length, bad.length ? bad.length + (bad.length === 1 ? ' schlechtes Paar' : ' schlechte Paare') : 'keine schlechten Nachbarn') + pille(!hin, hin ? hin + (hin === 1 ? ' Punkt im Auge behalten' : ' Punkte im Auge behalten') : 'Klima passt') + '</div><div class="gs-kz">' + kz.map(function (k) { return '<div class="gs-kz-z"><div class="gs-kz-w">' + escHtml(String(k[0])) + (k[1] ? '<span class="gs-kz-e">' + k[1] + '</span>' : '') + '</div><div class="gs-kz-b">' + k[2] + '</div></div>'; }).join('') + '</div><div class="gs-ub-q">' + escHtml(q) + '.</div></div>' +
+  return '<div id="gs-ueberblick" data-pp-tab="overview"><div class="gs-ub-kopf"><div class="gs-ub-jahr">Dein Gartenjahr ' + W.B.start.getFullYear() + '</div><div class="gs-ub-q">' + escHtml(jahre) + '</div><div class="gs-ub-t">' + (erstes ? (erstes.d <= heute ? 'Es geht jetzt los: ' : 'Los geht es am ' + escHtml(_gsDatLang(erstes.d)) + ': ') + escHtml(erstes.titel) + '.' : '') + (er.length ? ' Die erste Ernte kommt voraussichtlich um den ' + escHtml(_gsDatLang(er[0].d)) + ' (' + escHtml(er[0].wer) + ').' : '') + '</div><div class="gs-ub-pn">' + (pr.length ? pille(ja === pr.length, ja + ' von ' + pr.length + ' Wünschen erfüllt') : '') + pille(!bad.length, bad.length ? bad.length + (bad.length === 1 ? ' schlechtes Paar' : ' schlechte Paare') : 'keine schlechten Nachbarn') + pille(!hin, hin ? hin + (hin === 1 ? ' Punkt im Auge behalten' : ' Punkte im Auge behalten') : 'Klima passt') + '</div><div class="gs-kz">' + kz.map(function (k) { return '<div class="gs-kz-z"><div class="gs-kz-w">' + escHtml(String(k[0])) + (k[1] ? '<span class="gs-kz-e">' + k[1] + '</span>' : '') + '</div><div class="gs-kz-b">' + k[2] + '</div></div>'; }).join('') + '</div><div class="gs-ub-q">' + escHtml(q) + '.</div></div>' + gsBeetbild(plan) + _gsP4WunschBlock(plan) +
     (offen.length ? '<div class="pp-planbox"><h4>👉 Als Nächstes</h4>' + offen.slice(0, 3).map(function (s) { return _gsSchrittZeile(s, _gsSchrittStand(s, f, heute), true); }).join('') + '<button type="button" class="gs-p4-knopf breit" onclick="gsPPShowTab(document.getElementById(\'pp-plan-result\'),\'umsetzen\')">Alle ' + S.length + ' Schritte</button></div>' : '') +
     '<div class="pp-planbox"><h4>🗓️ Deine Jahreszeiten</h4><div class="gs-zks">' + Z.map(function (x) { return _gsZeitKarte(x, W); }).join('') + '</div><div class="gs-p4-klein">Tippe eine Jahreszeit an und sieh dein Beet zu dieser Zeit.</div></div>' +
     (A.length ? '<div class="pp-planbox"><h4>🔭 Was kommen kann</h4>' + A.map(function (x) { var an = x.werk ? 'gsPlanZeige(\'' + _gsOcStr(x.tag) + '\',-1,\'' + _gsOcStr(x.werk) + '\')' : x.film && V.some(function (v) { return v.id === x.film; }) ? 'gsPlanFilm(\'' + _gsOcStr(x.film) + '\')' : ''; return '<div class="gs-ab w' + x.w + '"><span class="gs-ab-i" aria-hidden="true">' + x.icon + '</span><div><b>' + escHtml(x.t) + '</b><div>' + escHtml(x.s) + '</div></div>' + (an ? '<button type="button" class="gs-sr-v" aria-label="' + escHtml(x.t + ' ansehen') + '" onclick="' + an + '">▶</button>' : '') + '</div>'; }).join('') + '<div class="gs-p4-klein">Aus ' + b.jahre + ' gerechneten Jahren mit dem Klima ' + (W.umwelt.klima.bekannt ? 'deines Ortes' : 'des Schweizer Mittellands (dein Ort fehlt)') + '. Eine Aussicht, keine Zusage.</div></div>' : '') +
-    (gut.length || bad.length ? '<div class="pp-planbox"><h4>🤝 Wer wem hilft</h4>' + bad.concat(gut.sort(function (x, y) { return (x.l[0].s === 'b' ? 0 : 1) - (y.l[0].s === 'b' ? 0 : 1); })).slice(0, 5).map(function (p) { var l = p.l[0], v = l.von === p.a.k ? p.a.name : p.b.name, n = l.von === p.a.k ? p.b.name : p.a.name; return '<div class="gs-ab ' + (p.q < 0 ? 'w2' : 'w0') + '"><span class="gs-ab-i" aria-hidden="true">' + l.icon + '</span><div><b>' + escHtml(v + ' → ' + n) + '</b><div>' + escHtml(l.t) + ' <i>(' + escHtml(_gsNachschlag(GS_NACHBAR_SICHER, l.s, '')) + ')</i></div></div></div>'; }).join('') + (V.some(function (v) { return v.id === 'freunde'; }) ? '<button type="button" class="gs-p4-knopf breit" onclick="gsPlanFilm(\'freunde\')">▶ Im Beet ansehen</button>' : '') + '</div>' : '') +
+    (gut.length || bad.length ? '<div class="pp-planbox"><h4>🤝 Wer wem hilft</h4>' + _gsNachbarZeilen(bad, gut).map(function (x) { return '<div class="gs-ab ' + (x.q < 0 ? 'w2' : 'w0') + '"><span class="gs-ab-i" aria-hidden="true">' + x.l.icon + '</span><div><b>' + escHtml(x.von + ' → ' + _gsNamenKurz(x.n, 6)) + '</b><div>' + escHtml(x.l.t) + ' <i>(' + escHtml(_gsNachschlag(GS_NACHBAR_SICHER, x.l.s, '')) + ')</i></div></div></div>'; }).join('') + (V.some(function (v) { return v.id === 'freunde'; }) ? '<button type="button" class="gs-p4-knopf breit" onclick="gsPlanFilm(\'freunde\')">▶ Im Beet ansehen</button>' : '') + '</div>' : '') +
     '<div class="pp-planbox"><h4>🎬 Animationen</h4><div class="gs-fv">' + V.map(function (v) { return '<button type="button" class="gs-fv-k" onclick="gsPlanFilm(\'' + _gsOcStr(v.id) + '\')"><span aria-hidden="true">' + v.icon + '</span> ' + escHtml(v.titel) + '</button>'; }).join('') + '</div><label class="gs-p4-klein" for="gs-film-feld">Oder beschreib, was du sehen willst:</label><textarea id="gs-film-feld" class="mp-input" rows="2" maxlength="300" placeholder="Zum Beispiel: Zeig mir den Boden im April"></textarea><button type="button" class="gs-p4-knopf breit" onclick="gsPlanFilmWunsch()">▶ Animation zeigen</button><div class="gs-p4-klein" id="gs-film-meld" aria-live="polite"></div></div></div>';
 };
 // ── Das Jahr: eine Zeitachse ueber Jahreswechsel hinweg ──
@@ -79651,7 +79793,7 @@ window.gsPlanJahrBlock = function (plan) {
 };
 // Kommt das Wetter erst nach dem Anzeigen, rechnen die drei Sichten neu — offene Gruppen und Eingaben bleiben
 function _gsPlanWetterNach(plan) {
-  var k = plan && plan.klima; if (!k || k.lon == null || !gsPlanWelt(plan)) return; gsWeltWetterLaden(+k.lat, +k.lon).then(function (neu) { if (!neu || _gsPP.plan !== plan) return; var s = document.getElementById('gs-planschritte'), u = document.getElementById('gs-ueberblick'), j = document.getElementById('gs-jahr'), f = document.getElementById('gs-film-feld'), t = f ? f.value : ''; if (s) s.outerHTML = gsPlanSchritteBlock(plan, Array.prototype.map.call(s.querySelectorAll('details[open]'), function (d) { return d.getAttribute('data-zeit'); })); if (u) u.outerHTML = gsPlanUeberblickBlock(plan); if (j) j.outerHTML = gsPlanJahrBlock(plan); f = document.getElementById('gs-film-feld'); if (f) f.value = t; });
+  var k = plan && plan.klima; if (!k || k.lon == null || !gsPlanWelt(plan)) return; gsWeltWetterLaden(+k.lat, +k.lon).then(function (neu) { if (!neu || _gsPP.plan !== plan) return; var s = document.getElementById('gs-planschritte'), u = document.getElementById('gs-ueberblick'), j = document.getElementById('gs-jahr'), f = document.getElementById('gs-film-feld'), t = f ? f.value : ''; if (s) s.outerHTML = gsPlanSchritteBlock(plan, Array.prototype.map.call(s.querySelectorAll('details[open]'), function (d) { return d.getAttribute('data-zeit'); })); if (u) { u.outerHTML = gsPlanUeberblickBlock(plan); gsBeetStart(plan); } if (j) j.outerHTML = gsPlanJahrBlock(plan); f = document.getElementById('gs-film-feld'); if (f) f.value = t; });
 }
 
 // v33.59 (Sicherheitsprüfung): ein Plan ist KI-JSON — eine Zahl kann darin
