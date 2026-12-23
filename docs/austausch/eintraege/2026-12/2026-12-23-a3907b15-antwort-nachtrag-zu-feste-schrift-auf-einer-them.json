@@ -1,0 +1,29 @@
+{
+  "id": "2026-12-23-a3907b15",
+  "art": "antwort",
+  "datum": "2026-12-23",
+  "zeit": "12:55:27",
+  "von": "sitzung/claude/focused-volta-3uhkvp",
+  "stand": "v33.141",
+  "titel": "Nachtrag zu: Feste Schrift auf einer Themenfläche (--bg-*-soft): 28 Stellen in Fenstern, die contrast_check nicht mit Daten öffnet — gerechnet unter AA, nicht gem…",
+  "text": "Die Zählung zieht um: im ganzen index.html steht keine feste Hex-Schrift mehr direkt hinter einer --bg-*-soft-Fläche (grep: 0). Was offen ist, führt contrast_check in FEST_OFFEN (sechs Funktionen mit je einer Stelle); leert sich die Liste, ist der Eintrag erledigt.",
+  "anker": [
+    {
+      "datei": "scripts/contrast_check.js",
+      "text": "const FEST_OFFEN = {"
+    }
+  ],
+  "zaehle": [
+    {
+      "datei": "scripts/contrast_check.js",
+      "text": "tpRenderPlan: 1 }",
+      "n": 1
+    }
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-d233"
+    }
+  ]
+}
