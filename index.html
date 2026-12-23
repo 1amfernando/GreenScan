@@ -44200,7 +44200,7 @@ function _gsM3dTeil(k, bp) {
 }
 // Was die ARTENLISTE zu diesem Teil sagt — wörtlich, nie ergänzt. Einlese-Reste (bookRef Schmeil/Fitschen: abgeschnittener
 // OCR-Text) werden nicht zitiert, und kein Satz, der eine Nutzung zusagt (die Karte ist keine Essbarkeits-Auskunft).
-var GS_M3D_ZUSAGE = /essbar|geniessbar|genießbar|schmeck|verzehr|\bess(en|bare)|\broh\b|gekocht|küche|salat|\btee\b|speisepilz|verwend|heil|ungiftig|gegen |unbedenklich|harmlos|ungefährlich|\bverträglich|schmack|delikat|lecker|gemüse|gewürz|nahrhaft|nahrung|vitamin|\bernte|geerntet|koch|nutz|sammeln/i;
+var GS_M3D_ZUSAGE = /essbar|geniessbar|genießbar|schmeck|verzehr|\bess(en|bare)|\broh\b|gekocht|küche|salat|\btee\b|speisepilz|verwend|heil|ungiftig|gegen |unbedenklich|harmlos|ungefährlich|\bverträglich|schmack|delikat|lecker|gemüse|gewürz|nahrhaft|nahrung|vitamin|\bernte|geerntet|koch|nutz|sammeln|gegessen|schnaps|schnäps|marmelade|zutat|kaffee|für bier/i;
 function _gsM3dListe(sp, teil) {
   var out = [];
   if (!sp || sp._eigen || sp._unverified || !teil || !teil.w) return out;
