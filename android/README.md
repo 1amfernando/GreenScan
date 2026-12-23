@@ -44,7 +44,7 @@ Redirect-URL, keine Migration.
 > dass Browser und App sich einen Speicher teilen. (Dieselbe Support-Frage wie
 > bei der zweiten Auslieferung auf Netlify, `CLAUDE.md` §2.1.)
 
-### Sieben Dinge sind anders
+### Acht Dinge sind anders
 
 Sie stehen in der App in `GS_HUELLE_ANDERS` und auf dem Bildschirm unter
 *Einstellungen › Ueber GreenScan*. Jedes hat einen Grund, und jedes wird
@@ -66,7 +66,15 @@ gesagt statt verschluckt:
    Nur liegt das Foto in der App im Arbeitsspeicher (EIN Fach je Prozess)
    statt zehn Minuten im Zwischenspeicher des Browsers: beendet Android die
    App, bevor man bestimmt hat, ist es weg. Siehe unten.
-7. **Bezahlen im Browser.** Stripe oeffnet im Browser des Telefons.
+7. **„Kamera" oeffnet die Bildauswahl** — ausser im Scanner, der direkt
+   fotografiert. Die Felder mit `capture` (Pflanzendoktor, Pilz-Check,
+   Tagebuch …) gehen durch `FileChooserParams.createIntent()`, und das kann
+   keine Aufnahme. Eine eigene (`ACTION_IMAGE_CAPTURE`) braucht ein Ziel, in
+   das die Kamera-App schreiben darf: ein eigener Anbieter im Manifest, oder
+   die oeffentliche Galerie — ohne Speicher-Recht erst ab Android 10, und jedes
+   Foto bliebe dort liegen. Darum sagt die Huelle es beim Antippen
+   (`apk_check` R25).
+8. **Bezahlen im Browser.** Stripe oeffnet im Browser des Telefons.
 
 ---
 

@@ -289,6 +289,12 @@ public class MainActivity extends Activity {
         offeneDateiwahl = rueckruf;
         try {
           startActivityForResult(p.createIntent(), ANFRAGE_DATEI);
+          // GS_HUELLE_ANDERS 'kamerafeld': createIntent() kennt keine Aufnahme —
+          // wer „Kamera" angetippt hat, sieht eine Auswahl und erfaehrt hier warum.
+          // Ein Toast, weil er UEBER der Auswahl steht; die Seite ist dann verdeckt.
+          if (p.isCaptureEnabled()) {
+            Toast.makeText(MainActivity.this, getString(R.string.kamera_ist_auswahl), Toast.LENGTH_LONG).show();
+          }
           return true;
         } catch (RuntimeException e) {
           // Kein stilles Haengenbleiben: das Feld bekommt seine Absage.

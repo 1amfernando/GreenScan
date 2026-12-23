@@ -1201,14 +1201,34 @@ function rand() {
     r: r22.length ? { ok: false, warum: r22.join(' · ') } : { ok: true, info: 'onShowFileChooser: catch RuntimeException → true · restoreState gelesen · JAVAC-Status + MainActivity.class · Release: env:GS_APK_KS_PASS' },
   });
 
+  // R25 — „Kamera" oeffnet in der Huelle die Bildauswahl (Brett 2129). createIntent()
+  // kann keine Aufnahme; eine eigene braeuchte einen Anbieter oder ein Recht im
+  // Manifest. Also sagt die Huelle es — in der Liste UND in dem Moment, in dem
+  // jemand „Kamera" antippt: an dem einen Tor, durch das alle diese Felder gehen.
+  const r25 = [];
+  const kameraFelder = (QUELLE_CODE.match(/capture="environment"|\.capture ?= ?'environment'/g) || []).length;
+  const iKam = wahl.search(/if \(p\.isCaptureEnabled\(\)\) \{\s*Toast\.makeText\(MainActivity\.this, getString\(R\.string\.kamera_ist_auswahl\), Toast\.LENGTH_LONG\)\.show\(\);/);
+  if (kameraFelder) {
+    if (iKam < 0) r25.push(kameraFelder + ' Kamera-Felder in der App, und die Huelle sagt beim Oeffnen nicht, dass die Bildauswahl kommt');
+    else if (iKam < wahl.indexOf('startActivityForResult(')) r25.push('der Satz kommt, bevor die Auswahl wirklich offen ist');
+    if (!/schl: 'kamerafeld'/.test(QUELLE)) r25.push('der Unterschied steht nicht in GS_HUELLE_ANDERS');
+    if (!/<string name="kamera_ist_auswahl">[^<]{20,}<\/string>/.test(fs.readFileSync(path.join(ANDROID, 'res/values/strings.xml'), 'utf8'))) r25.push('der Satz fehlt in strings.xml');
+  }
+  F.push({
+    name: "R25 · GS_HUELLE_ANDERS 'kamerafeld': „Kamera“ oeffnet in der Huelle die Bildauswahl — und die Huelle sagt es beim Antippen",
+    r: r25.length ? { ok: false, warum: r25.join(' · ') } : { ok: true, info: kameraFelder + ' Felder mit capture · EIN Tor (onShowFileChooser → isCaptureEnabled)' },
+  });
+
   // R8 — die LISTE ist die Pruefung: ein Eintrag ohne Durchsetzung waere eine
   // Behauptung, eine Durchsetzung ohne Eintrag eine Aenderung, die niemand
   // erklaert bekommt. Gemessen wird der kommentarfreie Quelltext NICHT — die
   // Durchsetzungsstelle traegt ihre Kennung bewusst IM Kommentar, damit sie
   // beim Lesen auffindbar ist; gezaehlt wird darum im Originaltext.
   const andersSchl = [...QUELLE.matchAll(/schl:\s*'([a-z_]+)',\s*\n\s*titel:/g)].map(m => m[1]);
+  // Durchgesetzt wird in der Seite ODER in der Huelle (kamerafeld: onShowFileChooser).
+  const UEBERALL = ohneChangelog(QUELLE) + '\n' + MAINACT;
   const ohneStelle = andersSchl.filter(k => {
-    const n = (QUELLE.match(new RegExp("GS_HUELLE_ANDERS '" + k + "'", 'g')) || []).length;
+    const n = (UEBERALL.match(new RegExp("GS_HUELLE_ANDERS '" + k + "'", 'g')) || []).length;
     return n < 1;
   });
   // Und die Gegenrichtung (v33.56): eine Durchsetzungs-Kennung, deren Eintrag
@@ -1216,7 +1236,7 @@ function rand() {
   // erklaert bekommt — oder ein Rest, der eine erledigte Sperre behauptet.
   // Gesucht im rohen Text (die Kennung steht im Kommentar), aber OHNE den
   // Changelog: der erzaehlt von Eintraegen, die es einmal gab.
-  const kennungen = [...new Set([...ohneChangelog(QUELLE).matchAll(/GS_HUELLE_ANDERS '([a-z_]+)'/g)].map(m => m[1]))];
+  const kennungen = [...new Set([...UEBERALL.matchAll(/GS_HUELLE_ANDERS '([a-z_]+)'/g)].map(m => m[1]))];
   const verwaist = kennungen.filter(k => andersSchl.indexOf(k) < 0);
   F.push({
     name: 'R8 · Die Liste ist die Pruefung: jeder Eintrag in GS_HUELLE_ANDERS hat eine Durchsetzungsstelle — und jede Kennung einen Eintrag',

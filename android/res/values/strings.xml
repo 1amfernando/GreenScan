@@ -2,6 +2,8 @@
 <resources>
   <string name="app_name">GreenScan</string>
   <string name="kein_ziel">Für diesen Link gibt es auf dem Gerät keine App.</string>
+  <!-- Brett 2129: ein „Kamera"-Knopf der Seite oeffnet hier die Bildauswahl. -->
+  <string name="kamera_ist_auswahl">Bitte ein Foto auswählen. Für ein neues zuerst die Kamera-App benutzen.</string>
   <!-- Export (v33.53). Nur fuer den Fall, dass die Seite das Ergebnis nicht mehr
        entgegennehmen kann (sie wurde neu geladen, waehrend der Dialog offen war) -
        sonst sagt es die Seite selbst, in der Sprache der App. -->
