@@ -1,0 +1,85 @@
+# Baut zu jeder neuen Version auf main die Android-App und legt sie als GitHub-Release ab. Feste Adresse:
+#   https://github.com/1amfernando/GreenScan/releases/latest/download/greenscan.apk
+# Der Schluessel liegt in der GitHub-Umgebung „apk", freigegeben nur fuer main: so kommt kein Workflow
+# eines anderen Branches an ihn heran. Einrichten: docs/FUER-FERNANDO.md §22. Fehlt er, baut der Lauf
+# nichts und sagt es — ein Paket mit Wegwerf-Schluessel wird nie verteilt.
+name: APK ausliefern
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-ausliefern
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    name: APK bauen und ablegen
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: apk
+      deployment: false
+    permissions:
+      contents: write   # nur fuer das Release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Gibt es etwas zu tun?
+        id: frage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DA: ${{ secrets.GS_APK_KS_B64 != '' && secrets.GS_APK_KS_PASS != '' }}
+        run: |
+          v=$(grep -oE "var GS_VERSION *= *'[^']+'" index.html | head -1 | grep -oE "[0-9]+\.[0-9]+")
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          if [ "$DA" != true ]; then
+            echo "::notice::Kein Schluessel hinterlegt, keine APK gebaut (docs/FUER-FERNANDO.md §22)."
+          elif gh api "repos/$GITHUB_REPOSITORY/releases/tags/apk-v$v" --silent 2>/dev/null; then
+            echo "v$v liegt schon als Release da."
+          else
+            echo "bauen=ja" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Android-Werkzeuge
+        if: steps.frage.outputs.bauen == 'ja'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq android-sdk-build-tools android-sdk-platform-23 dalvik-exchange
+      - name: Bauen und signieren
+        if: steps.frage.outputs.bauen == 'ja'
+        env:
+          KS_B64: ${{ secrets.GS_APK_KS_B64 }}
+          GS_APK_KS_PASS: ${{ secrets.GS_APK_KS_PASS }}
+          GS_APK_ALIAS: greenscan
+        run: |
+          export GS_APK_KS="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$GS_APK_KS"' EXIT
+          (umask 077; printf '%s' "$KS_B64" | base64 -d > "$GS_APK_KS")
+          unset KS_B64
+          bash android/build.sh --release
+          cp "android/build/greenscan-v${{ steps.frage.outputs.v }}.apk" greenscan.apk
+      - name: Gleiche Signatur wie die letzte Fassung, dann ablegen
+        if: steps.frage.outputs.bauen == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.frage.outputs.v }}
+        run: |
+          fp() { apksigner verify --print-certs "$1" 2>/dev/null | grep -m1 'SHA-256 digest' | sed 's/.*: //'; }
+          neu=$(fp greenscan.apk); [ -n "$neu" ]
+          # Ein anderer Schluessel hiesse: niemand kann aktualisieren, ohne die App und ihre Daten zu loeschen.
+          letzte=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[].tag_name|select(startswith("apk-v"))][0] // ""')
+          if [ -n "$letzte" ]; then
+            gh release download "$letzte" -R "$GITHUB_REPOSITORY" -p greenscan.apk -O alt.apk
+            alt=$(fp alt.apk)
+            [ "$alt" = "$neu" ] || { echo "::error::Anderer Schluessel als bei $letzte ($alt / $neu) — nicht ausgeliefert."; exit 1; }
+          fi
+          gh release create "apk-v$V" greenscan.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "GreenScan für Android v$V" \
+            --notes "Android-App zum Herunterladen: greenscan.apk. SHA-256 der Signatur: $neu"
