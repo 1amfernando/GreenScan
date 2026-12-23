@@ -1436,7 +1436,7 @@ body.dark #gs-task-note{background:linear-gradient(160deg,#4a4224,#3a331b);color
 .rarity-common{background:var(--bg-success-soft);color:var(--c-success);}
 .rarity-uncommon{background:var(--bg-info-soft);color:var(--c-info);}
 .rarity-rare{background:var(--bg-purple-soft);color:var(--c-purple);}
-.rarity-legendary{background:linear-gradient(90deg,#ff6f00,#f57f17);color:#fff;}
+.rarity-legendary{background:linear-gradient(90deg,#b34000,#945c00);color:#fff;}
 
 
 .social-post{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);margin-bottom:12px;overflow:hidden;}
@@ -4315,7 +4315,7 @@ window._gsArtenFehlstart = function () {
         <div id="farm-level-label" data-i18n="farm_level_init" style="font-size:var(--fs-sm);opacity:.85;margin-top:2px;">Level 1 · Anfänger-Garten</div>
       </div>
       <div style="text-align:right;">
-        <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;"><div id="farm-combo" style="display:none;background:#ff6f00;color:#fff;padding:3px 8px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;"></div><div style="font-size:var(--fs-xl);font-weight:800;font-family:'Playfair Display',serif;" id="farm-coins">🌾 0</div></div>
+        <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;"><div id="farm-combo" style="display:none;background:var(--fill-warn);color:#fff;padding:3px 8px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;"></div><div style="font-size:var(--fs-xl);font-weight:800;font-family:'Playfair Display',serif;" id="farm-coins">🌾 0</div></div>
         <div data-i18n="farm_harvest_points" style="font-size:var(--fs-xs);opacity:.8;">Ernte-Punkte</div>
       </div>
     </div>
@@ -5860,7 +5860,7 @@ window._gsArtenFehlstart = function () {
             <span id="pp-lux-text">Tippe „Jetzt messen" oder wähle manuell.</span>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-            <button class="mp-save-btn" onclick="gsPPmeasureLux()" style="background:linear-gradient(135deg,#f57f17,#ff8f00);">☀️ Jetzt messen</button>
+            <button class="mp-save-btn" onclick="gsPPmeasureLux()" style="background:var(--fill-warn);">☀️ Jetzt messen</button>
             <button class="mp-save-btn" onclick="gsPPloadLastLux()" style="background:var(--card);color:var(--text);border:1.5px solid var(--border);">📏 Letzte Messung</button>
           </div>
           <div class="mp-field" style="margin-bottom:0;">
@@ -7907,7 +7907,7 @@ html, body{ scroll-behavior: smooth; }
         <label>Symptome beschreiben (optional)</label>
         <input class="mp-input" id="diag-symptoms" placeholder="z.B. gelbe Blätter, braune Flecken, welkt…">
       </div>
-      <button class="mp-save-btn" id="diag-run-btn" onclick="runDiagnosis()" style="background:#e65100;" disabled>
+      <button class="mp-save-btn" id="diag-run-btn" onclick="runDiagnosis()" style="background:var(--fill-warn);" disabled>
         🔬 KI-Diagnose starten
       </button>
       <div id="diag-result" style="display:none;margin-top:12px;"></div>
@@ -26010,7 +26010,7 @@ window.gsOpenMushroomLookalikesModal = function(jsonStr) {
       '<div style="padding:14px 16px;overflow-y:auto;flex:1;">';
     rows.forEach(function(l){
       var risk = l.confusion_risk === 'sehr_hoch_lebensgefahr' ? '☠️ Lebensgefahr' : (l.confusion_risk === 'hoch' ? '⚠️ Hoch' : 'ℹ Beachten');
-      var riskBg = l.confusion_risk === 'sehr_hoch_lebensgefahr' ? '#c62828' : '#e65100';
+      var riskBg = l.confusion_risk === 'sehr_hoch_lebensgefahr' ? '#c62828' : 'var(--fill-warn)';
       html += '<div style="background:var(--surface2);border-radius:var(--r-md);padding:12px 14px;margin-bottom:10px;border-left:4px solid ' + riskBg + ';">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
           '<div style="font-weight:800;font-size:var(--fs-md);color:var(--text);">' + esc(_gsPilzNameBekannt(l.edible_slug)) + ' ↔ ' + esc(_gsPilzNameBekannt(l.lookalike_slug)) + '</div>' +
@@ -34939,7 +34939,7 @@ async function gsMarketplaceOpenSellerScreen() {
         '<div style="font-size:48px;margin-bottom:8px;">⚠️</div>' +
         '<h2 style="margin:0 0 6px;font-family:\'Playfair Display\',serif;color:var(--c-warn-d);">'+_t('seller_restricted_title','Verkäufer-Konto eingeschränkt')+'</h2>' +
         '<p style="font-size:var(--fs-md);color:var(--muted);margin:0 0 18px;line-height:1.55;">'+_t('seller_restricted_body','Stripe benötigt weitere Angaben (Ausweis, Bankkonto oder Steuer-ID). Bis dahin können keine Auszahlungen erfolgen.')+'</p>' +
-        '<button onclick="gsMarketplaceStartConnect()" style="width:100%;padding:14px;background:linear-gradient(135deg,#e65100,#bf360c);color:#fff;border:none;border-radius:var(--r-lg);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">'+_t('seller_restricted_btn','→ Angaben vervollständigen')+'</button>' +
+        '<button onclick="gsMarketplaceStartConnect()" style="width:100%;padding:14px;background:linear-gradient(135deg,#b34000,#8f3400);color:#fff;border:none;border-radius:var(--r-lg);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">'+_t('seller_restricted_btn','→ Angaben vervollständigen')+'</button>' +
       '</div>';
   } else {
     body =
@@ -47804,7 +47804,7 @@ function gsLuxCalibrate() {
               'Bei klarem Himmel draussen erwartete Helligkeit: <b>' + sun.lux.toLocaleString(gsLocale()) + ' Lux</b>' +
               ' <span style="color:var(--muted);">(Sonnenhöhe ' + sun.altitude.toFixed(1) + '°)</span>' +
             '</div>' +
-            '<button onclick="gsLuxAddCalibPoint(' + rawLux + ',' + sun.lux + ',\'sun\')\" style="margin-top:6px;width:100%;padding:9px;background:linear-gradient(135deg,#fbc02d,#f57f17);color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;">Mit Sonnen-Referenz kalibrieren</button>';
+            '<button onclick="gsLuxAddCalibPoint(' + rawLux + ',' + sun.lux + ',\'sun\')\" style="margin-top:6px;width:100%;padding:9px;background:linear-gradient(135deg,#fbc02d,#f9a825);color:#3e2723;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;">Mit Sonnen-Referenz kalibrieren</button>';
         } else {
           sunBox.style.display = 'none';
         }
@@ -62828,7 +62828,7 @@ function _gsWave9RenderSeedSaving(r, ed) {
   var lat = String(r.plant_species_lat || '').toLowerCase();
   var isCucurbita = lat.indexOf('cucurbita') >= 0;
   var hasWarn = isCucurbita || (r.warnings && (String(r.warnings).toLowerCase().indexOf('kreuz') >= 0));
-  var gradient = hasWarn ? 'linear-gradient(135deg,#e65100,#bf360c)' : 'linear-gradient(135deg,#827717,#558b2f)';
+  var gradient = hasWarn ? 'linear-gradient(135deg,#b34000,#8f3400)' : 'linear-gradient(135deg,#6b6213,#33691e)';
 
   var html = _gsWave9HeaderHtml('🌰', r.plant_name_de, r.plant_species_lat, gradient, ed);
   html += '<div style="padding:16px 18px 20px;">';
@@ -62901,8 +62901,8 @@ function _gsWave9RenderMushroom(r, ed) {
   var isBedingt = r.edibility === 'bedingt_essbar' || r.edibility === 'speisepilz_jung';
   var isEdible = r.edibility === 'speisepilz' || isBedingt;
   var gradient = isToedlich ? 'linear-gradient(135deg,#b71c1c,#7f0000)'
-              : isGiftig ? 'linear-gradient(135deg,#e65100,#bf360c)'
-              : isBedingt ? 'linear-gradient(135deg,#f9a825,#ef6c00)'
+              : isGiftig ? 'linear-gradient(135deg,#bf360c,#9f2d0a)'
+              : isBedingt ? 'linear-gradient(135deg,#945c00,#8a5a00)'
               : isEdible ? 'linear-gradient(135deg,#2e7d32,#1b5e20)'
               : 'linear-gradient(135deg,#6a1b9a,#4a148c)';
   var lblMap = {
@@ -106336,7 +106336,7 @@ function _gsAdminBroadcastHtml() {
     '<div style="font-weight:800;font-size:var(--fs-sm);margin-bottom:6px;color:var(--c-warn-d);">📣 Push-Broadcast (an alle Abonnenten)</div>' +
     '<input id="gs-adm-bc-title" maxlength="120" placeholder="Titel (z.B. 🌿 Neues Update ist da!)" style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:6px;border:1px solid var(--border);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:inherit;">' +
     '<textarea id="gs-adm-bc-body" maxlength="200" rows="2" placeholder="Nachricht (max. 200 Zeichen)" style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:6px;border:1px solid var(--border);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:inherit;resize:vertical;"></textarea>' +
-    '<button onclick="gsAdminSendBroadcast()" style="padding:8px 16px;background:#e65100;color:#fff;border:none;border-radius:var(--r-sm);font-weight:800;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;">📣 An alle senden</button>' +
+    '<button onclick="gsAdminSendBroadcast()" style="padding:8px 16px;background:var(--fill-warn);color:#fff;border:none;border-radius:var(--r-sm);font-weight:800;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;">📣 An alle senden</button>' +
     '<span style="font-size:var(--fs-xs);color:#bf360c;margin-left:8px;">Mit Bedacht nutzen — Mission: kein Spam.</span></div>';
 }
 
@@ -106497,7 +106497,7 @@ function _gsAdminModerationHtml(feed) {
     } else {
       btns = (hidden
         ? '<button onclick="gsAdminModerate(\'' + _gsOcStr(it.kind) + '\',\'' + _gsOcStr(it.id) + '\',\'unhide\')" style="padding:4px 9px;background:#2e7d32;color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">👁️ Einblenden</button>'
-        : '<button onclick="gsAdminModerate(\'' + _gsOcStr(it.kind) + '\',\'' + _gsOcStr(it.id) + '\',\'hide\')" style="padding:4px 9px;background:#ef6c00;color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">🙈 Verstecken</button>')
+        : '<button onclick="gsAdminModerate(\'' + _gsOcStr(it.kind) + '\',\'' + _gsOcStr(it.id) + '\',\'hide\')" style="padding:4px 9px;background:var(--fill-warn);color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">🙈 Verstecken</button>')
         + '<button onclick="gsAdminModerate(\'' + _gsOcStr(it.kind) + '\',\'' + _gsOcStr(it.id) + '\',\'delete\')" style="padding:4px 9px;margin-left:5px;background:#c62828;color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">🗑️</button>';
     }
     return '<div style="padding:7px 0;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:flex-start;">' +
@@ -107012,7 +107012,7 @@ function _gsAdminSpeciesImageHtml(queue){
     var toxBadge = '';
     if (sp) {
       if ((sp.tox||0) >= 4) toxBadge = '<span style="background:#c62828;color:#fff;border-radius:var(--r-xs);padding:1px 5px;font-size:var(--fs-xs);font-weight:800;margin-left:5px;">☠️ GIFTIG</span>';
-      else if ((sp.tox||0) >= 3) toxBadge = '<span style="background:#ef6c00;color:#fff;border-radius:var(--r-xs);padding:1px 5px;font-size:var(--fs-xs);font-weight:800;margin-left:5px;">⚠️ Tox '+sp.tox+'</span>';
+      else if ((sp.tox||0) >= 3) toxBadge = '<span style="background:var(--fill-warn);color:#fff;border-radius:var(--r-xs);padding:1px 5px;font-size:var(--fs-xs);font-weight:800;margin-left:5px;">⚠️ Tox '+sp.tox+'</span>';
     }
     return '<div style="display:flex;gap:9px;align-items:center;padding:8px;background:var(--card);border-radius:var(--r-sm);margin-bottom:6px;">' +
       (url ? '<img src="'+url+'" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:var(--r-sm);flex-shrink:0;" onerror="this.style.display=\'none\'">'
@@ -107115,7 +107115,7 @@ function _gsAdminSpeciesProposalHtml(queue){
       : (d.photo_url ? '<div title="Bild liegt nicht in unserem Speicher" style="width:54px;height:54px;border-radius:var(--r-sm);background:var(--bg-danger-soft);display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);text-align:center;color:var(--c-danger-d);flex-shrink:0;">fremde Adresse</div>'
                      : '<div style="width:54px;height:54px;border-radius:var(--r-sm);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:var(--fs-2xl);flex-shrink:0;">🌿</div>');
     var warnBadge = (d.ai_warning && String(d.ai_warning).trim())
-      ? '<span style="background:#ef6c00;color:#fff;border-radius:var(--r-xs);padding:1px 5px;font-size:var(--fs-xs);font-weight:800;margin-left:5px;">⚠️ Warnhinweis</span>' : '';
+      ? '<span style="background:var(--fill-warn);color:#fff;border-radius:var(--r-xs);padding:1px 5px;font-size:var(--fs-xs);font-weight:800;margin-left:5px;">⚠️ Warnhinweis</span>' : '';
     var conf = (p.scan_confidence!=null && isFinite(Number(p.scan_confidence))) ? (Number(p.scan_confidence)+'%') : '—';
     return '<div style="display:flex;gap:9px;align-items:flex-start;padding:8px;background:var(--card);border-radius:var(--r-sm);margin-bottom:6px;">' +
       img +
