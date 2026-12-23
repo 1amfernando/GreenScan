@@ -64738,6 +64738,7 @@ function _gsSiebEintrag(o, idPraefix) {
   if (idPraefix && (o.id == null || o.id === '')) o.id = idPraefix + Date.now() + '_' + (++_gsSiebNeu);
   GS_SIEB_ZAHL.forEach(function (k) {
     if (!(k in o) || o[k] == null || typeof o[k] === 'boolean') return;
+    if (k === 'sun' && idPraefix === 'g_' && typeof o[k] === 'string') return;   // 10a1: in der Tabelle gardens ist sun ein TEXT („halbschattig“), bei der Pflanze eine Zahl
     if (typeof o[k] === 'number') { if (!isFinite(o[k])) delete o[k]; return; }
     if (typeof o[k] === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(o[k])) return;   // Zahl als Text: harmlos, bleibt wie sie ist
     var z = (typeof o[k] === 'string') ? parseFloat(o[k]) : NaN;                   // „3 Stück" → 3, „<img…>" → weg

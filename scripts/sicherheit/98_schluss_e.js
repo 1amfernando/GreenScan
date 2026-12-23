@@ -184,6 +184,27 @@ module.exports = [
     },
   },
   {
+    // Brett 2026-11-11-10a1: GS_SIEB_ZAHL nennt `sun` (bei der Pflanze 1–3); in der Tabelle gardens ist es ein Text. Das Sieb
+    // nahm ihn weg, und der naechste Push (sun: garden.sun || null) haette ihn auch in der Cloud geleert.
+    name: 'gsGardenSync.pullAll · der Text im Feld sun eines Gartens bleibt — bei einer Pflanze ist sun weiter eine Zahl, Text faellt weg',
+    lauf: async (seite, h) => {
+      await vorbereiten(seite);
+      const r = await seite.evaluate(async ([boese, ug, LISTEN]) => {
+        __s1Leeren(LISTEN); gardens = [];
+        __s1Stellen({ '/garden_diary': [], '/garden_harvests': [], '/garden_plantings': [], '/rest/v1/gardens?': [{ id: ug, name: 'Balkon', sun: 'halbschattig', width_m: boese }] });
+        try { await gsGardenSync.pullAll(); } catch (e) { return { fehler: String(e.message) }; } finally { __s1Zurueck(); }
+        const g = __s1Lies('gs_gardens').find(x => x.id === ug) || {};
+        const p = _gsSiebListe([{ id: 'p1', name: 'x', sun: boese }, { id: 'p2', name: 'y', sun: '3' }], 'mp_');
+        return { sun: g.sun, da: !!g.id, breite: 'width_m' in g, pflanze: 'sun' in p[0], zahl: p[1].sun };
+      }, [h.BOESE, UUID_G, LISTEN]);
+      if (r.fehler || !r.da) return { ok: false, warum: 'Fall nicht hergestellt: ' + JSON.stringify(r) };
+      if (r.sun !== 'halbschattig') return { ok: false, warum: 'der Text ist weg: sun = ' + JSON.stringify(r.sun) };
+      if (r.breite || r.pflanze) return { ok: false, warum: 'das Sieb laesst Text in einem Zahlenfeld stehen: ' + JSON.stringify(r) };
+      if (r.zahl !== '3') return { ok: false, warum: 'eine Zahl als Text wurde veraendert: ' + JSON.stringify(r.zahl) };
+      return { ok: true, info: 'Garten: „halbschattig" bleibt · Breite und sun einer Pflanze: Text weg, Zahl bleibt' };
+    },
+  },
+  {
     name: 'gsGardenSync.pullAll · Tagebuch, Ernte, Gaerten, Pflanzungen aus den Cloud-Tabellen gesiebt, gemischt nach Id (lokal gewinnt), Variable = Speicher',
     lauf: async (seite, h) => {
       await vorbereiten(seite);
