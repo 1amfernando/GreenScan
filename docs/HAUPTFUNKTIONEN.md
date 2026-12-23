@@ -476,7 +476,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Einträge × vier Fragen, zwei Scans, sieben Falschfreunde; gemessen auf v33.124), mit Tierfrage 893 von 893 Warnungen für Menschen, „0/5“
     und „nicht giftig“ 0; Linas Zeile alt = neu in 3'371 von 3'371. Die Warnungen der KI bleiben („KI-Scan: Giftstufe 3/5 für Menschen, nicht essbar“, „giftig“), eine 0
     der KI ohne Liste bleibt „nicht geprüft“. 13 Gegenproben rot. Nebenfund: der Eintrag PI446 heisst „Perlpilz (Essbar)“ (brett f82001e0).
-20q. ✅ v33.NEU — Zusage an ein Tier und Linas SCAN-Zeile (brett 87bd14a8, cce38b58; `sensor_check` „Lina 27“, `scan_check` SL48) —
+20q. ✅ v33.129 — Zusage an ein Tier und Linas SCAN-Zeile (brett 87bd14a8, cce38b58; `sensor_check` „Lina 27“, `scan_check` SL48) —
     **„Ja, dein Hund darf Eibe fressen.“ stand ohne jede Zeile da** (Lina 9 von 9, main b558277): die Gift-Gegenprobe kennt das Essen von
     Menschen. Jetzt erkennt `_gsTierZusage` eine Zusage an ein Tier an einer geschlossenen Wortliste (Deutsch, Englisch, die Sprache der App),
     und `_gsTierZusageZeile` setzt eine Zeile darüber: mit einer giftigen Art der Liste „giftig für Menschen — für Tiere führt sie keine
