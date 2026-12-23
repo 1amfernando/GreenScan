@@ -1402,7 +1402,9 @@ const EXPORTE = [
       window._gsSim.film({ titel: 'Kurz', szenen: [{ von: 20, bis: 22, sek: 3 }] }); const b = document.getElementById('gs-sim-film-video'); return !!b && !b.hidden;
     },
     offen: 'WebGL oder MediaRecorder fehlt hier — das Video ist NICHT geprueft',
-    aufruf: () => { document.getElementById('gs-sim-film-video').click(); }, erfolg: /Video gespeichert/,
+    // Unter der gestellten Uhr (clock.setFixedTime) zaehlt ein Bild 16 ms, gleich wie lange es wirklich dauert: ohne Grafikkarte brauchte der
+    // 3-s-Film damit rund 60 s (CI 23.12.2026). Darum wird er hier im Takt weitergeschaltet; die echte Dauer misst planer_check „VS · Video“.
+    aufruf: () => { document.getElementById('gs-sim-film-video').click(); const w = setInterval(() => { const f = window._gsSim && window._gsSim.filmStand(); if (!f || f.zu) return clearInterval(w); window._gsSim.filmSchritt(0.25); }, 250); }, erfolg: /Video gespeichert/,
     inhalt: (b) => (utf8(b.slice(4, 8)) === 'ftyp' || (b[0] === 0x1a && b[1] === 0x45)) ? null : 'kein Video' },
   // Das Netz fuer kuenftige Stellen — ein Anker, den niemand umgestellt hat.
   { k: 'N1', name: 'Netz: losgeloester Anker, Adresse sofort freigegeben', ziel: 'speichern', typ: 'text/plain', quelle: 'tor',
