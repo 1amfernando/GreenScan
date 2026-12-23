@@ -1424,7 +1424,11 @@ const FAELLE = [
       const tabelle = fs.readFileSync(path.join(dir, '04-pruefstaende.md'), 'utf8');
       const ohneZeile = laeufe.filter(s => tabelle.indexOf('| `' + s + '`') < 0);
       if (ohneZeile.length) return { ok: false, warum: 'ohne Zeile in docs/memory/04-pruefstaende.md: ' + ohneZeile.join(', ') };
-      const handbuch = fs.readFileSync(path.join(__dirname, '..', 'CLAUDE.md'), 'utf8');
+      // CLAUDE.md liest jede Sitzung bei jedem Schritt mit (22.12.2026: 463'773 Zeichen, 245'000 Token; seit dem 01.10. fast verdoppelt). Das
+      // Ausfuehrliche steht im Tagebuch — ohne Deckel waechst es wieder dorthin zurueck, wo es alle bezahlen.
+      const claudeMd = fs.readFileSync(path.join(__dirname, '..', 'CLAUDE.md'), 'utf8'), CLAUDE_MD_MAX = 100000;
+      if (claudeMd.length > CLAUDE_MD_MAX) return { ok: false, warum: 'CLAUDE.md hat ' + claudeMd.length + ' Zeichen (Deckel ' + CLAUDE_MD_MAX + ') — neue Lehren und Messungen gehoeren nach docs/CLAUDE-TAGEBUCH.md, in den Abschnitt derselben Nummer' };
+      const handbuch = claudeMd + '\n' + fs.readFileSync(path.join(__dirname, '..', 'docs', 'CLAUDE-TAGEBUCH.md'), 'utf8');
       const ohneHandbuch = laeufe.filter(s => handbuch.indexOf('scripts/' + s + '.') < 0);
       if (ohneHandbuch.length) return { ok: false, warum: 'ohne Zeile in CLAUDE.md §7.1: ' + ohneHandbuch.join(', ') };
       const zahlFalsch = [];
@@ -1594,17 +1598,21 @@ const FAELLE = [
       // einen transform stehen; „Mehr" war 101 px zu breit; „Wissen" sprang beim Zurueckkommen nach oben.
       const r = await __seite.evaluate(async () => {
         const W = ms => new Promise(z => setTimeout(z, ms));
-        const f = []; const kamera = window.initScanner; let starts = 0;
-        window.initScanner = function () { starts++; };
+        const f = []; const anfrage = window.gsRequestCamera, frei = cameraPermGranted; const stroeme = []; cameraPermGranted = true;
+        // Seit #380 startet die Kamera im Takt des Tipps und wird beim Verlassen angehalten. Gemessen wird darum nicht der Start,
+        // sondern was uebrig bleibt: ein echter Strom (Canvas), der erst nach dem Verlassen ankommt, muss zu sein.
+        window.gsRequestCamera = async function () { await new Promise(x => setTimeout(x, 150)); const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0, 0, 8, 8); const m = c.captureStream(); stroeme.push(m); return m; };
+        const lebend = () => stroeme.filter(m => m.getTracks().some(t => t.readyState === 'live')).length;
         try {
           switchTab('home'); await W(60); _gsNavStack.length = 0; _gsNavStack.push('home');
           switchTab('map'); await W(40); switchTab('garden'); await W(40);
           const weg = []; for (let i = 0; i < 2; i++) { gsGoBack(); await W(40); weg.push(_gsCurrentTab); }
           if (weg.join() !== 'map,home') f.push('Karte → Garten → 2× Zurueck ergibt ' + weg.join(' → ') + ' (erwartet map → home)');
-          switchTab('scanner'); await W(40); switchTab('home'); await W(320);
-          if (starts) f.push('die Kamera startet, obwohl der Scanner schon verlassen ist');
-          switchTab('scanner'); await W(320);
-          if (starts !== 1) f.push('Gegenrichtung: wer beim Scanner bleibt, bekommt ' + starts + ' Kamera-Starts (erwartet 1)');
+          switchTab('scanner'); await W(40); switchTab('home'); await W(500);
+          if (!stroeme.length) f.push('Fall nicht hergestellt: die Kamera wurde nie angefragt');
+          if (lebend()) f.push('die Kamera laeuft weiter, obwohl der Scanner schon verlassen ist');
+          switchTab('scanner'); await W(500);
+          if (lebend() !== 1) f.push('Gegenrichtung: wer beim Scanner bleibt, hat ' + lebend() + ' laufende Kameras (erwartet 1)');
           const ids = Array.from(document.querySelectorAll('.screen')).map(x => x.id.slice(7)); let gesehen = 0;
           for (const t of ids) {
             switchTab(t === 'home' ? 'favs' : 'home'); await W(20); switchTab(t);
@@ -1644,7 +1652,7 @@ const FAELLE = [
             } finally { p.tasks.water.lastDone = alt; if (ver !== undefined) p.tasks.water.snoozedUntil = ver; gsToggleTaskNote(true); }
           }
           return { f, gesehen };
-        } finally { window.initScanner = kamera; try { switchTab('home'); } catch (_) {} }
+        } finally { window.gsRequestCamera = anfrage; cameraPermGranted = frei; try { switchTab('home'); } catch (_) {} }
       });
       if (r.f.length) return { ok: false, warum: r.f.slice(0, 6).join(' · ') };
       return { ok: true, info: r.gesehen + ' Bildschirme · Zurueck zaehlt jeden Druck · Kamera nur beim Scanner · nichts bleibt haengen, nichts ragt hinaus · Zettel schliesst' };
@@ -2216,9 +2224,12 @@ const FAELLE = [
         const k = document.querySelector('#screen-favs .plant-card-head[data-action="toggle"]'); if (!k) { switchTab('home'); return null; }
         const zu = () => getComputedStyle(k.parentElement.querySelector('.plant-card-expand')).display === 'none', vor = zu();
         k.click(); const eins = zu(); k.click(); const zwei = zu();
-        const auf = document.getElementById('plants-due-section'), faellig = auf.style.display !== 'none';
-        gsFavsSwitchSub('outdoor'); document.getElementById('plants-stat-due').click(); const da = auf.getClientRects().length > 0;
-        gsFavsSwitchSub('indoor'); switchTab('home'); return { vor, eins, zwei, faellig, da };
+        const faellig = (gsGetDueTasks() || []).some(x => x.days <= 0);
+        // Seit „Heute“ (#383) öffnet die Kachel das eigene Fenster — auch vom Reiter „Garten“ aus, mit Aufgaben darin und obenauf.
+        gsFavsSwitchSub('outdoor'); document.getElementById('plants-stat-due').click(); await W(400);
+        const f = document.querySelector('.gs-heute-fenster'), kn = f && f.querySelector('button'), b = kn && kn.getBoundingClientRect();
+        const da = !!(b && b.width && f.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)));
+        gsZurueck(); gsFavsSwitchSub('indoor'); switchTab('home'); return { vor, eins, zwei, faellig, da };
       });
       if (!r) return { ok: false, warum: 'keine Pflanzenkarte da — der Fall misst nichts' };
       if (!r.faellig) return { ok: false, warum: 'keine fällige Aufgabe da — der Fall misst nichts' };
@@ -2531,6 +2542,16 @@ const FAELLE = [
       const regelHaelt = (t) => t.split('.').length === 3;
       // Bewusst abgemeldete Stellen: Datei → Grund. Heute keine.
       const AUSNAHMEN = {};
+      // Enger als eine ganze Datei: Datei → { Wert: Grund }. Ein Fall, der die Lage „Token im Speicher, aber keine
+      // Sitzung" HERSTELLT, braucht genau so einen Wert — erlaubt ist nur dieser Wert in dieser Datei, jeder andere
+      // Token ohne drei Teile dort bleibt rot.
+      const BEWUSST_OHNE_FORM = {
+        'scripts/wiring_check.js': {
+          'pruefstandtokenohnepunkte': 'L4b (K1): Kaltstart mit einem Token, das keine Sitzung ist — der Eingang zu „Heute" muss warten',
+          'ohnepunkte': 'L4b (K1): die ersten 500 ms, in denen sbIsLoggedIn() mit so einem Token noch „ja" sagt; wird im selben Fall zurueckgestellt',
+        },
+      };
+      const bewusst = (rel, t) => { const d = BEWUSST_OHNE_FORM[rel]; return !!(d && Object.prototype.hasOwnProperty.call(d, t)); };
       // Setzen ohne Literal: Datei → Grund (der Wert wird gelesen und zurueckgestellt).
       const OHNE_LITERAL = {
         'scripts/sicherheit/98_schluss_d.js': 'stellt den vorher GELESENEN Token zurueck (alt.tok) — keine eigene Sitzung',
@@ -2564,7 +2585,7 @@ const FAELLE = [
           const lits = (arg.match(/'[^'\n]*'|"[^"\n]*"/g) || []).map(s => s.slice(1, -1));
           stellen.push(rel + ':' + zeile);
           lits.filter(t => !regelHaelt(t)).forEach(t => {
-            if (!AUSNAHMEN[rel]) funde.push(rel + ':' + zeile + " '" + t + "'");
+            if (!AUSNAHMEN[rel] && !bewusst(rel, t)) funde.push(rel + ':' + zeile + " '" + t + "'");
           });
           // Gegenpruefung s3: ein Wert OHNE Literal (Variable, Konstante) entzieht sich der
           // Regel — eine Konstante als Wert (statt des Literals) waere sonst gruen.

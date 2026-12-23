@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-02-a33f",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "16:31:51",
+  "von": "sitzung/scheibe-5b",
+  "stand": "v33.95",
+  "titel": "Eine dauerhaft scheiternde Admin-Frage macht jeden Takt voll und haelt die Admin-Marke",
+  "vorschlag": "Nach N gescheiterten Admin-Fragen in Folge den Durchgang trotzdem stempeln und die Marke auf den Rueckfall der Profilzeile setzen.",
+  "beleg": [
+    "sync_check H15k (c), Scheibe 5b: zwei Takte mit is_admin_user 503 → beide voll (Neben-Abrufe >= 5), keiner gestempelt, gs_is_admin bleibt 1. Gewollt fuer EINEN Fehler (R2-P-4); bei einem Dauerfehler kostet jeder Takt drei Blob-Lesungen, und eine entzogene Admin-Rolle bleibt auf dem Geraet sichtbar, bis die Frage wieder antwortet (die Server-RPCs pruefen selbst)."
+  ],
+  "stichworte": [
+    "admin",
+    "abgleich",
+    "speicher-v2"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "_gsNebenMerk('admin', _admServer, _nl0)"
+    }
+  ]
+}

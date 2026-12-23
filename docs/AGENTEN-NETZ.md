@@ -30,11 +30,13 @@ Eine Verbesserung geht immer denselben Weg, und jeder Schritt hat einen Auslöse
 1. **Finden.** Jeder Agent, der etwas misst und nicht selbst behebt, schreibt einen
    `befund` mit Beleg, Anker und Stichworten (Funktionsname, Datei). *Auslöser: die zwei
    Pflichtzeilen im STATUS-Eintrag.*
-2. **Zustellen.** Der Koordinator liest stündlich das Brett und `main` und schickt jedem
-   Bereichs-Agenten, was seinen Bereich trifft: neue Befunde an seinen Stichworten, neue
-   Commits an seinen Funktionen, fremde Branches an denselben Stellen. *Auslöser: die
-   geplante Runde.* Zwei Köpfe an derselben Stelle sieht seit dem 22.12.2026 auch jede
-   Sitzung selbst (`holen`: GLEICHE STELLE) und kann sich direkt absprechen.
+2. **Zustellen.** Wer etwas findet, das eine andere Sitzung trifft, sagt es ihr **sofort und
+   direkt** (`wer <Stelle>` nennt die Adresse; CLAUDE.md, Kopf, Regel 7). Was liegen bleibt,
+   sammelt die **Austausch-Runde** ein: zweimal am Tag liest EINE Sitzung das Brett, die offenen
+   PRs, den Stand der anderen Sitzungen und die Ergebnisse der geplanten Agenten und schreibt
+   nur die an, die etwas tun oder wissen müssen. *Auslöser: das Ereignis, sonst die geplante
+   Runde.* (Bis zum 24.11.2026 fuhr der Koordinator eine Runde nach Zeitplan; danach stand sie
+   vier Wochen lang nur noch hier, und niemand merkte es.)
 3. **Nehmen.** Der Bereichs-Agent sagt auf dem Brett, dass er beginnt — mit `nehme <id>`
    (eine Lage mit Bezug; die älteste Übernahme gilt, `docs/austausch/README.md` „Aufgaben:
    `nehme`") —, damit jeder sieht, dass der Befund einen Besitzer hat. Eine Antwort
@@ -127,8 +129,10 @@ mit einem Befehl nachzählbar, keine wird geschätzt:
 
 ## 6 · Grenzen, ehrlich benannt
 
-- Der Koordinator läuft **stündlich**, kürzer erlaubt die Plattform nicht. „Sofort" gilt
-  nur für die Fertig-Meldung, die ein Agent selbst schickt.
+- „Sofort" gilt nur für das, was eine Sitzung selbst schickt; die Austausch-Runde kommt zweimal
+  am Tag. Öfter lohnt es sich nicht: eine schlafende Sitzung zu wecken kostet ihren ganzen
+  Kontext (gemessen am 22.12.2026: rund 400'000 Token), und in 72 Stunden trafen höchstens vier
+  von 42 neuen Einträgen die Stelle einer anderen Sitzung.
 - `wer` sieht nur **Gepushtes**. Am 21.12.2026 lagen zwei fertige Scheiben nur in ihren
   Containern — für alle anderen gab es sie nicht.
 - Der Koordinator ist **eine Sitzung**. Endet sie, steht das Netz auf dem Brett allein —

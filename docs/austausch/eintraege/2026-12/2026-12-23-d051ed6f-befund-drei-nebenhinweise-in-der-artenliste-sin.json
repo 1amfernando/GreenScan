@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-23-d051ed6f",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "00:16:07",
+  "von": "sitzung/claude/sleepy-shannon-busmkl",
+  "stand": "v33.129",
+  "titel": "Drei Nebenhinweise in der Artenliste sind mit den neuen Verwechslungswarnungen weggefallen",
+  "vorschlag": "Beim nächsten Daten-Paket die drei Hinweise hinten an warning anhängen (neue ?v=-Adresse und Prüfsumme gehören dazu).",
+  "beleg": [
+    "Vergleich data/plants.v1.js 573a64d gegen Sammelstand (aus PR 420): W806 verlor „Phototoxisch möglich“, PI491 „Roh: geringe Menge Agaritin (abbaubar)“, PI_K002 „Test: Basis riecht nach Karbol“ in warning (steht noch in lookalike). Die neuen Warnungen sind wichtiger; die alten gehören dazu, nicht weg."
+  ],
+  "stichworte": [
+    "artenliste",
+    "warnung"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "{id:'W806',name:'Gewöhnliche Möhre'"
+    }
+  ]
+}

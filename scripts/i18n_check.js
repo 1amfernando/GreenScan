@@ -259,8 +259,9 @@ function aufrufe() {
   await p3.addInitScript(() => {
     try {
       localStorage.setItem('gs_lang', 'fr');
-      localStorage.setItem('gs_i18n_bundles', JSON.stringify({ bundles: { fr: { settings_plan_word: 'PRUEFSTAND-FR' } }, ts: { fr: Date.now() } }));
+      localStorage.setItem('gs_i18n_bundles', JSON.stringify({ bundles: { fr: { settings_plan_word: 'PRUEFSTAND-FR', settings_admin_inactive: 'PRUEFSTAND-Inactif' } }, ts: { fr: Date.now() } }));
       localStorage.setItem('gs_i18n_srcmaps', JSON.stringify({ fr: {
+        'App-Farbe Grün': 'PRUEFSTAND-Vert',
         'Bild konnte nicht gelesen werden.': 'PRUEFSTAND: image illisible.',
         'Pflanze suchen…': 'PRUEFSTAND: chercher une plante…',
         'Schliessen': 'PRUEFSTAND-Fermer',
@@ -289,6 +290,8 @@ function aufrufe() {
     for (let i = 0; i < 40; i++) { await new Promise(res => setTimeout(res, 200)); const tb = document.querySelector('.gs-toast .gs-toast-body'); r.toast = tb ? tb.textContent : ''; if (/illisible|Bild konnte/.test(r.toast)) break; }
     const ps = document.getElementById('plants-search'); r.placeholder = ps ? ps.getAttribute('placeholder') : null; r.placeholderOrig = ps ? ps.getAttribute('data-i18n-orig-placeholder') : null;
     r.ariaFermer = document.querySelectorAll('[aria-label="PRUEFSTAND-Fermer"]').length; r.ariaSchliessen = document.querySelectorAll('[aria-label="Schliessen"]').length;
+    const sg = document.getElementById('swatch-green'); r.farbe = sg ? sg.getAttribute('aria-label') : null; r.farbeOrig = sg ? sg.getAttribute('data-i18n-orig-aria-label') : null;
+    const ad = document.getElementById('admin-mode-status'); r.admin = ad ? ad.textContent.trim() : null;
     try { searchMenu('mesures'); } catch (e) { r.menuFehler = e.message; }
     const mr = document.getElementById('menu-search-results'); r.menue = mr ? mr.textContent : '';
     try { clearMenuSearch(); } catch (_) {}
@@ -307,6 +310,7 @@ function aufrufe() {
     // zurück nach Deutsch: das Original steht wieder da
     try { gsI18n.setLang('de'); gsI18n.applyToDOM(); } catch (_) {}
     r.placeholderDe = ps ? ps.getAttribute('placeholder') : null;
+    r.farbeDe = sg ? sg.getAttribute('aria-label') : null;
     return r;
   }, quelle);
   await br3.close();
@@ -321,6 +325,11 @@ function aufrufe() {
         'placeholder wird per Phrase übersetzt — und findet nach Deutsch zurück',
         'fr „' + e1.placeholder + '" · Original „' + e1.placeholderOrig + '" · de „' + e1.placeholderDe + '"');
   melde(e1.ariaFermer > 0 && e1.ariaSchliessen === 0, 'aria-label wird per Phrase übersetzt (alle Schliessen-Knöpfe)', e1.ariaFermer + '× Fermer · ' + e1.ariaSchliessen + '× Schliessen übrig');
+  // Scheibe 5b (CI zu #398): beide Nachruestungen setzen ihre Namen NACH der Start-Uebersetzung. Uebersetzt wurden sie
+  // nur, weil applyAllPrefs danach zufaellig applyToDOM rief; seither uebersetzen sie selbst.
+  melde(e1.farbe === 'PRUEFSTAND-Vert' && e1.farbeOrig === 'App-Farbe Grün' && e1.farbeDe === 'App-Farbe Grün' && e1.admin === 'PRUEFSTAND-Inactif',
+        'Was erst nach dem Start einen Namen bekommt, bekommt ihn in der Sprache der Person — Farbfeld und Admin-Status',
+        'Farbfeld „' + e1.farbe + '" · Original „' + e1.farbeOrig + '" · de „' + e1.farbeDe + '" · Admin „' + e1.admin + '"');
   melde(/PRUEFSTAND-Mesures/.test(e1.menue), 'Die Menü-Suche findet und zeigt das übersetzte Label', e1.menuFehler ? 'Fehler: ' + e1.menuFehler : 'Suche „mesures" → ' + (/PRUEFSTAND-Mesures/.test(e1.menue) ? 'Mesures' : String(e1.menue).slice(0, 60)));
   melde(e1.locale === 'fr-CH' && /^05\.01\.2026$/.test(e1.datum), 'gsLocale() folgt der Sprache, das Datum auch', 'Sprache ' + e1.lang + ' → ' + e1.locale + ' · 5. Januar 2026 → „' + e1.datum + '"');
   // Der Admin-Knopf: i18n-translate lässt nur Admins zu, und beim Sprachwechsel läuft gsBuildI18n
