@@ -18313,6 +18313,26 @@ async function gsBuildI18n(targetLangs, opts){
   };
 })();
 
+function _gsSprachpaketFehlt(lang){
+  if (lang === 'de') return false;
+  var b = gsI18n.getBundles()[lang];
+  return !b || Object.keys(b).length < 5 || gsI18n.isStale(lang);
+}
+// Brett 0cfc: die Sprache aus dem Konto (gs_lang nach einem Abgleich) auf dieses Geraet anwenden — samt Paket.
+// Auf dem Geraet liegt immer nur das Paket der bisherigen Sprache (_persist), also fehlt hier das der neuen: ohne
+// Nachladen stand die Oberflaeche auf Deutsch, waehrend die Einstellung „Français“ nannte. Gleiche Sprache: nichts tun.
+async function _gsSpracheAngleichen(){
+  var lang = null; try { lang = localStorage.getItem('gs_lang'); } catch(_){}
+  if (!lang || gsI18n.getLang() === lang || !gsI18n.setLang(lang)) return;
+  if (_gsSprachpaketFehlt(lang)) {
+    var da = await gsI18n.loadFromDb(lang);
+    if (!da) { showProfileToast(_gsSatz('Die Übersetzung liess sich gerade nicht laden — beim nächsten Start versucht es die App noch einmal.'), 'info'); return; }
+    gsI18n.applyToDOM();
+  }
+  try { gsInitLangPicker(); } catch(_){}
+  gsI18nRerenderDynamic();
+}
+
 // Settings-Sprachauswahl-Handler
 // v26.20: Fast-Path via loadFromDb (1 GET aus i18n_translations) statt
 // gsBuildI18n (POSTet zu Edge-Fn, kann Anthropic-Calls triggern). Fallback
@@ -18327,9 +18347,7 @@ async function gsHandleLangChange(val){
 
   // Bundle vorhanden + frisch? Falls nein: zuerst laden.
   if (val !== 'de') {
-    var bundles = gsI18n.getBundles();
-    var needLoad = !bundles[val] || Object.keys(bundles[val]).length < 5 || gsI18n.isStale(val);
-    if (needLoad) {
+    if (_gsSprachpaketFehlt(val)) {
       if (typeof showProfileToast === 'function') showProfileToast('⏳ Übersetzung wird geladen…', 'info');
       // v26.20 Fast-Path: zuerst aus DB pullen (keine Anthropic-Costs)
       var dbOk = false;
@@ -64428,7 +64446,6 @@ function applyAllPrefs() {
   // gs_lang aus dem State-Blob) griff der Wechsel erst nach Reload. Jetzt: gespeicherte/gesyncte
   // Sprache anwenden (gsI18n.setLang re-translatet das DOM idempotent; guard falls noch nicht geladen).
   try {
-    var _lng = (window.gsStore && gsStore.get) ? gsStore.get('gs_lang', null) : (typeof localStorage !== 'undefined' ? localStorage.getItem('gs_lang') : null);
     // v33.104 (Scheibe 5 (ki), R2-P-1): NUR bei einer ANDEREN Sprache wechseln. setLang merkt den
     // state-Blob als ungesendet vor, ruft fn_user_prefs_save und zeigt einen Toast — bei jedem
     // Einstellungs-Abgleich (gsPrefsPull) mit derselben Sprache. Der eigene Push hob danach
@@ -64438,11 +64455,7 @@ function applyAllPrefs() {
     // gsI18n.applyToDOM() — das setzt jedes data-i18n-Element auf seinen Rueckfall zurueck, ohne
     // die Anzeigen neu zu zeichnen, die es danach von Hand fuellen; eine Pro-Karte stand nach jedem
     // Takt als „Gratis-Plan“ da. Das DOM ist in dieser Sprache schon uebersetzt.)
-    if (_lng && window.gsI18n && typeof gsI18n.setLang === 'function') {
-      if (!(typeof gsI18n.getLang === 'function' && gsI18n.getLang() === _lng)) {
-        gsI18n.setLang(_lng);
-      }
-    }
+    if (window.gsI18n) _gsSpracheAngleichen();
   } catch(_){}
   // Apply widget visibility prefs
   const hw = document.getElementById('home-weather-widget');
@@ -96422,6 +96435,9 @@ async function gsSyncUserDataOnLogin(anlass){
     // UI re-render — nur, wenn dieser Durchgang etwas GELESEN hat (Brett f159). Der ruhige Takt holte drei Stempel:
     // es gibt nichts Neues zu zeichnen, und alle zwei Minuten klappten sonst offene Gartenkarten zu.
     if (_vollWeg || _neben) {
+    // Brett e86c: die Sprache des Kontos steht im state-Blob; angewandt wurde sie nur, wenn das Konto auch eine
+    // Einstellungs-Zeile hat (gsPrefsPull) — ohne sie blieb nach einem Kontowechsel die Sprache des vorigen stehen.
+    try { if (_vollWeg) _gsSpracheAngleichen(); } catch(_){}
     try { if (typeof renderFavs === 'function') renderFavs(); } catch(_){}
     try { if (typeof gsUpdateGartenWidgets === 'function') gsUpdateGartenWidgets(); } catch(_){}
     try { if (typeof renderGarden === 'function') renderGarden(); } catch(_){}

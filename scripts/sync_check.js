@@ -3172,6 +3172,81 @@ const melde = (frage, ok, wie) => {
       ok, ok ? 'unveraendert, die Alt-Tabelle wird ' + lf3.gefragt + '-mal gefragt' : lf3.ausnahme || 'Durchgang „' + lf3.erg + '“ · vorher ' + lf3.vor + ' · nach leerer Antwort ' + lf3.leer + ' · nach gefuellter ' + lf3.voll);
   }
 
+  // ── LF5 (Brett 2026-12-02-0cfc und -e86c) · die Sprache des Kontos kommt an: samt Paket und ohne Einstellungs-Zeile ──
+  const lf5 = await page.evaluate(async () => {
+    const raus = {};
+    const warte = (ms) => new Promise(r2 => setTimeout(r2, ms));
+    const echt = { fetch: window.sbFetch, login: window.sbIsLoggedIn, toast: window.showProfileToast, uid: localStorage.getItem('gs_sb_uid'), snap: window._gsSnapshotAuto, lang: localStorage.getItem('gs_lang'), rer: window.gsI18nRerenderDynamic };
+    const el = Array.from(document.querySelectorAll('[data-i18n][data-i18n-fallback]')).find(e => e.getAttribute('data-i18n') === 'lbl_settings_frost_melden') || document.querySelector('[data-i18n][data-i18n-fallback]');
+    const de = el.getAttribute('data-i18n-fallback');
+    let sprachBlob = null, prefs = null, paket = true, geholt = 0, toasts = [], neu = 0, bremse = 0;
+    window.sbFetch = async function (pfad, opts) {
+      const p = String(pfad), m = ((opts || {}).method || 'GET').toUpperCase();
+      if (/i18n_translations/.test(p)) {
+        geholt++; if (bremse) await warte(bremse);
+        if (!paket) return { data: null, error: { message: 'HTTP 503', status: 503 }, status: 503 };
+        const rows = []; const zeile = { source_text: de, translated_text: 'PAKET-' + ((p.match(/eq\.(fr|it|es|en)/) || [])[1] || '?') };
+        Object.keys(GS_I18N_JS_STRINGS).slice(0, 20).forEach(k => rows.push({ source_text: GS_I18N_JS_STRINGS[k], translated_text: 'x' + k })); rows.push(zeile);
+        return { data: rows, error: null, status: 200 };
+      }
+      if (/user_app_state/.test(p) && m === 'GET') return { data: [{ data: { favs: [], ui: { lang: sprachBlob } }, updated_at: '2026-12-0' + (1 + geholt % 8) + 'T08:00:00+00:00' }], error: null, status: 200 };
+      if (/user_preferences/.test(p) && m === 'GET') return { data: prefs ? [prefs] : [], error: null, status: 200 };
+      return { data: [], error: null, status: 200 };
+    };
+    window.sbIsLoggedIn = () => true; window.showProfileToast = (t) => { toasts.push(typeof t === 'string' ? t : JSON.stringify(t)); }; window._gsSnapshotAuto = () => {};
+    window.gsI18nRerenderDynamic = () => { neu++; };
+    const lage = async (uid, blob, zeile) => {
+      sprachBlob = blob; prefs = zeile; geholt = 0; neu = 0; toasts = [];
+      localStorage.setItem('gs_sb_uid', uid); localStorage.setItem('gs_last_active_uid', uid);
+      ['gs_sync_dirty', 'gs_sync_dirty_at_state'].forEach(k => localStorage.removeItem(k));
+      window._gsAbgleichLauf = null; window._gsBlobGelesen = {}; window._gsInitialSyncDone = true;
+      await gsSyncUserDataOnLogin(); await warte(400);
+      const t = Array.from(toasts);
+      return { sprache: gsI18n.getLang(), speicher: localStorage.getItem('gs_lang'), text: el.textContent, geholt, neu, toasts: t };
+    };
+    try {
+      const sicher = JSON.parse(JSON.stringify(gsI18n.getBundles() || {})); raus.pakete = Object.keys(sicher).filter(k => Object.keys(sicher[k] || {}).length).join(',');
+      localStorage.setItem('gs_lang', 'de'); gsI18n.setLang('de'); await warte(700);
+      // (a) mit Einstellungs-Zeile, das Paket fehlt auf diesem Geraet
+      raus.mitZeile = await lage('nutzer-LF5a', 'fr', { user_id: 'nutzer-LF5a', prefs: {} });
+      // (b) Kontowechsel: B hat KEINE Einstellungs-Zeile, seine Sprache steht nur im state-Blob
+      raus.ohneZeile = await lage('nutzer-LF5b', 'it', null);
+      // (c) gleiche Sprache: kein Abruf, kein Neuzeichnen
+      raus.gleich = await lage('nutzer-LF5b', 'it', { user_id: 'nutzer-LF5b', prefs: {} });
+      // (d) das Paket laesst sich nicht laden: ein Satz sagt es
+      paket = false; raus.netz = await lage('nutzer-LF5b', 'es', null); paket = true;
+      // (e) waehrend das Paket laedt, waehlt die Person Deutsch: das spaete Paket stellt nichts zurueck
+      bremse = 600; const p = lage('nutzer-LF5b', 'en', null); await warte(300); gsI18n.setLang('de'); await p; await warte(700); bremse = 0;
+      raus.umgewaehlt = { sprache: gsI18n.getLang(), text: el.textContent };
+    } catch (e) { raus.ausnahme = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
+    finally {
+      try { gsI18n.setLang('de'); } catch (_) {}
+      await warte(700);
+      window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.showProfileToast = echt.toast; window._gsSnapshotAuto = echt.snap; window.gsI18nRerenderDynamic = echt.rer;
+      ['gs_i18n_bundles', 'gs_i18n_srcmaps'].forEach(k => localStorage.removeItem(k));
+      if (echt.lang == null) localStorage.removeItem('gs_lang'); else localStorage.setItem('gs_lang', echt.lang);
+      if (echt.uid == null) localStorage.removeItem('gs_sb_uid'); else localStorage.setItem('gs_sb_uid', echt.uid);
+    }
+    raus.de = de;
+    return raus;
+  });
+  {
+    const f = [], S = (o) => JSON.stringify(o);
+    if (lf5.ausnahme) f.push('Ausnahme: ' + lf5.ausnahme);
+    else {
+      if (/fr|it|es/.test(lf5.pakete)) f.push('Aufbau: ein Paket liegt schon da (' + lf5.pakete + ') — der Fall misst nichts');
+      [['mitZeile', 'fr'], ['ohneZeile', 'it']].forEach(([k, l]) => { const o = lf5[k];
+        if (o.speicher !== l) f.push(k + ' · Aufbau: gs_lang ist „' + o.speicher + '“');
+        if (o.sprache !== l || o.text !== 'PAKET-' + l) f.push(k + ': das Konto sagt „' + l + '“, die App spricht „' + o.sprache + '“ und zeigt „' + o.text + '“ (Paket ' + o.geholt + '× geholt)');
+        if (!(o.neu >= 1)) f.push(k + ': die von JS gezeichneten Teile wurden nicht neu gezeichnet'); });
+      if (lf5.gleich.geholt || lf5.gleich.neu || lf5.gleich.toasts.length) f.push('gleiche Sprache: ' + S(lf5.gleich));
+      if (!lf5.netz.toasts.some(t => /nicht laden/.test(t))) f.push('Paket nicht ladbar: kein Satz dazu — ' + S(lf5.netz));
+      if (lf5.umgewaehlt.sprache !== 'de' || lf5.umgewaehlt.text !== lf5.de) f.push('waehrend des Ladens auf Deutsch gestellt: ' + S(lf5.umgewaehlt));
+    }
+    melde('LF5 · Kommt mit dem Abgleich eine andere Sprache an, laedt die App ihr Paket nach und zeichnet neu — auch bei einem Konto ohne Einstellungs-Zeile (Kontowechsel); gleiche Sprache tut nichts, ein nicht ladbares Paket sagt es',
+      f.length === 0, f.length === 0 ? 'fr mit Zeile „' + lf5.mitZeile.text + '“ · it ohne Zeile „' + lf5.ohneZeile.text + '“ · gleich 0 Abrufe · 503 → „' + lf5.netz.toasts.slice(-1)[0] + '“' : f.join(' · '));
+  }
+
   // ── SPEICHER-V2 Scheibe 3 · die Fakten fuer den Fall „Register“ (gelesen, solange die Seite lebt) ──
   const regFakten = await page.evaluate((proben) => {
     const raus = { fehler: null };
