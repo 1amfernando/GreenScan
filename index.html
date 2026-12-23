@@ -66398,6 +66398,57 @@ async function initMap() {
   gsCreateMap();
 }
 
+// Darf-ich-hier-Ampel: aus der identify-Antwort und dem Tag (TT.MM.JJJJ) wird
+// ein Zustand. Es gibt kein Gruen: nichts gefunden ist keine Erlaubnis.
+// Namen und Links bleiben roh — escapen muss die Anzeige.
+const GS_DIH_ARTEN = {
+  'ch.bafu.bundesinventare-jagdbanngebiete': 'jagdbann',
+  'ch.bafu.wrz-wildruhezonen_portal': 'wildruhe',
+  'ch.bafu.waldreservate': 'waldreservat',
+  'ch.pronatura.naturschutzgebiete': 'pronatura',
+  'ch.bafu.schutzgebiete-paerke_nationaler_bedeutung': 'park',
+  'ch.bafu.bundesinventare-hochmoore': 'hochmoor',
+  'ch.bafu.bundesinventare-flachmoore': 'flachmoor',
+  'ch.bafu.bundesinventare-auen': 'aue',
+  'ch.vbs.schiessanzeigen': 'schiessen'
+};
+
+function _gsDihAuswerten(results, heute) {
+  const unklar = { zustand: 'unklar', kanton: '', gebiete: [] };
+  if (!Array.isArray(results) || !results.every(function(r) { return r && r.layerBodId; })) return unklar;
+  let kanton = '';
+  let rot = false;
+  const gebiete = [];
+  results.forEach(function(r) {
+    const a = r.attributes || {};
+    if (r.layerBodId === 'ch.swisstopo.swissboundaries3d-kanton-flaeche.fill') {
+      kanton = kanton || String(a.ak || '');
+      return;
+    }
+    let art = _gsNachschlag(GS_DIH_ARTEN, r.layerBodId, 'gebiet');
+    const zeiten = [];
+    if (art === 'park' && a.kategorie === 'SNP') { art = 'nationalpark'; rot = true; }
+    if (art === 'schiessen') {
+      // Parallele Listen; ein Tag kann mehrmals vorkommen. Ohne ausdrueckliches
+      // "kein Schiessen" gilt ein heutiger Eintrag als Schiessen.
+      [].concat(a.belegungsdatum || []).forEach(function(tag, i) {
+        if (tag !== heute || (a.kein_schiessen || [])[i] === true) return;
+        rot = true;
+        const von = (a.zeit_von || [])[i], bis = (a.zeit_bis || [])[i];
+        if (von && bis) zeiten.push(von + '–' + bis);
+      });
+    }
+    gebiete.push({
+      art: art,
+      name: String(a.gebietsname || a.wrz_name || a.name || a.label || a.bezeichnung || ''),
+      link: String(a.refobjblatt || a.url_de || ''),
+      zeiten: zeiten
+    });
+  });
+  if (!kanton) return unklar;
+  return { zustand: rot ? 'rot' : (gebiete.length ? 'gelb' : 'grau'), kanton: kanton, gebiete: gebiete };
+}
+
 function gsCreateMap() {
   const el = document.getElementById('gs-map-div');
   if (!el || !window.L) return;
