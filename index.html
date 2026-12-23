@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.144.20261223">
+<meta name="app-version" content="33.145.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -90103,6 +90103,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.145', date: '24.12.2026',
+      headline: 'Die Android-App sagt dir, wenn es eine neue Version gibt',
+      summary: 'Android-App: Sie trägt ihre Fassung im Paket und merkte bisher nichts von einer neueren. Jetzt fragt sie green-scan.ch kurz nach dem Start und beim Zurückkommen, höchstens alle sechs Stunden, welche Version dort liegt. Ist sie neuer, erscheint ein Hinweis mit „Herunterladen“, dazu eine Zeile in den Einstellungen. Übertragen wird dabei nichts über dich. Im Browser ändert sich nichts, dort kommen Updates wie bisher von selbst. Prüfstand: apk_check P9 und A10.',
+      user_summary: 'Für die Android-App: Sie meldet künftig selbst, wenn eine neue Version bereitliegt. Im Browser kommen Updates weiter von selbst.',
+      user_items: [
+        {emoji:'📲', bold:'Android-App:', text:' Ein Hinweis zeigt dir die neue Version, ein Tipp auf „Herunterladen“ holt sie.'},
+        {emoji:'🤫', bold:'Ohne zu stören:', text:' Tippst du den Hinweis weg, bleibt er einen Tag still. Über eine laufende Arbeit legt er sich nicht.'},
+      ]
+  },
+  {
     v: 'v33.144', date: '23.12.2026',
       headline: 'Die Notfall-Erkennung irrt sich seltener',
       summary: 'Sicherheit: Lina, der Scan-Chat, der Chat ohne Internet und die Menü-Suche erkennen mehr echte Notfälle und schlagen seltener falsch an. Neu erkannt werden unter anderem „Mein Kind erstickt“, „Er ist bewusstlos“, „Mein Kind hat Krämpfe“, „Meine Tochter ass drei rote Beeren“, Mundart und Stichworte wie „Kind Tollkirsche 2 Jahre“, dazu die üblichen Namen vieler Giftpflanzen auf Französisch, Italienisch, Englisch und Spanisch. Redensarten („Ich könnte kotzen, so teuer ist der Dünger“) lösen keinen Alarm mehr aus, und „Wir haben unter der Eibe zu Mittag gegessen“ bekommt nur noch den ruhigen Hinweis. Steht in einem Satz beides, zählt der Notfall. Die Menü-Suche wartet mit dem Notfall-Eintrag, bis der Satz fertig getippt ist.',
@@ -90331,19 +90341,6 @@ window.GS_RELEASES = [
         {emoji:'🌙', bold:'Dunkelmodus:', text:' die verlinkten Zutaten im Rezept sind jetzt gut lesbar.'}
       ]
   },
-  {
-    v: 'v33.122', date: '22.12.2026',
-      headline: 'Lina nennt nach einem Scan die giftigen Doppelgänger — und sagt zum Essen dasselbe wie die Scan-Karte',
-      summary: 'Fund 1 von (kia): Nach „🌿 Lina fragen“ blieb „Kann ich das essen?“ → „Ja, das geht.“ bei 0 von 18 Zusagen still, sobald die gescannte Art laut Liste essbar ist, auch neben dem Knollenblätterpilz oder der Tollkirsche als Möglichkeit der KI. Ein vierter Durchgang der Gift-Gegenprobe (_gsLinaScanZusatzWarnung) prüft, wenn die drei anderen nichts fanden, ob die Antwort dem Essen zustimmt. Dann stehen darüber die giftigen Verwechslungen des Scans (ab Stufe 3) und das Urteil der Scan-Karte, wenn es keine Zustimmung ist, im Wortlaut der Karte. Geschmack und Küche („eignet sich für Saucen“) zählen als Zusage. Verwechslungen und Lesart werden je Scan einmal gerechnet. Die Karte erkennt einen Pilz auch über die Gattung (Lärchen-Röhrling, in der Liste unter „baum“). Fund 2 von (kia): Auf „Ist die Lilie giftig für Katzen?“ bekam die KI „3 Arten in der Liste, alle nicht giftig“ und den Satz „nicht raten, nicht ergänzen“ — die Giftstufen der Liste gelten für Menschen. Bei einer Frage zu einem Tier nennt die ARTEN-Zeile die Arten jetzt ohne „nicht giftig“ und ohne „essbar“; eine Warnung bleibt als Angabe für Menschen, und eine Zeile sagt der KI, dass die Liste für Tiere nichts führt. Ein Tier erkennt eine geschlossene Liste ganzer Wörter in fünf Sprachen; ein Pflanzenname mit Tierwort (Katzenminze, Hühner-Porling, Kirsche (Wild/Vogel)) macht keine Tierfrage.',
-      user_summary: 'Fragst du Lina nach einem Scan, ob du die Pflanze oder den Pilz essen kannst, und sie sagt ja, nennt sie jetzt die giftigen Doppelgänger des Scans und erinnert an die Pilzkontrolle, mit denselben Worten wie die Scan-Karte. Und bei einer Frage zu einem Tier gibt die App ihr kein „nicht giftig“ aus der Artenliste mehr mit, denn die Liste gilt für Menschen.',
-      user_items: [
-        {emoji:'🍄', bold:'Giftige Doppelgänger:', text:' sagt Lina nach einem Scan ja zum Essen, steht darüber, womit der Scan verwechselt werden kann, etwa der Grüne Knollenblätterpilz beim Wiesenchampignon oder die Tollkirsche bei der Heidelbeere.'},
-        {emoji:'🔎', bold:'Dasselbe wie die Scan-Karte:', text:' bei Pilzen erinnert Lina an die Pilzkontrolle, bei nicht essbaren Arten sagt sie es, und hat die Gegenprobe widersprochen, sagt sie „Nicht verzehren.“'},
-        {emoji:'🍳', bold:'Auch bei Küchentipps:', text:' rät Lina über Geschmack oder Zubereitung zum Essen („schmeckt mild und eignet sich für Saucen“), gilt das als Zusage. Fragen zu Pflege, Standort oder Schnecken bleiben ohne Zeile.'},
-        {emoji:'🌲', bold:'Lärchen-Röhrling:', text:' die Scan-Karte erkennt ihn als Pilz, auch wenn die Bestimmung ihn nicht so einordnet.'},
-        {emoji:'🐾', bold:'Fragen zu Tieren:', text:' fragst du, ob eine Pflanze für Katze, Hund oder Pferd giftig ist, bekommt Lina aus unserer Artenliste kein „nicht giftig“ mehr mit — die Liste gilt für Menschen. Eine Warnung der Liste bleibt, und „Wie pflege ich Katzenminze?“ ist keine Frage zu einer Katze.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -90554,7 +90551,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.144';
+var GS_VERSION = 'v33.145';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
