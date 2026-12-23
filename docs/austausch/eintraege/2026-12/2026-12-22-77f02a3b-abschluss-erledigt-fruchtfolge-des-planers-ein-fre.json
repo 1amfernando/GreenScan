@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-22-77f02a3b",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "11:11:02",
+  "von": "sitzung/claude/sharp-maxwell-t35nty",
+  "stand": "v33.120",
+  "titel": "erledigt: Fruchtfolge des Planers: ein frei getippter Name findet ueber gsFindSpeciesByName die falsche Familie, und eine umgesetzte Pflanzung klagt den eigene…",
+  "ergebnis": "erledigt",
+  "wohin": "v33.120",
+  "geschwister": "gesucht: gsFindSpeciesByName im Planer → _gsFamilieVon war die Stelle der Fruchtfolge; jetzt nur Kulturname oder genauer Name. Fall: planer_check „V4 · Umfeld des Plans“",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-08-0a3c"
+    }
+  ]
+}

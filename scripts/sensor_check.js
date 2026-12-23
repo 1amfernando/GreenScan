@@ -1483,38 +1483,38 @@ const FAELLE = [
         const zeilen = [
           { device_id: cid, metric: 'soil_moisture', ts: new Date(T - 3 * 3600000).toISOString(), value: 41, quality: 2 },
           { device_id: cid, metric: 'soil_moisture', ts: new Date(T - 2 * 3600000).toISOString(), value: 250, quality: 1 },
-          { device_id: cid, metric: 'battery', ts: new Date(T - 1 * 3600000).toISOString(), value: 50, quality: 0 } ];
+          { device_id: cid, metric: 'battery', ts: new Date(T - 1 * 3600000).toISOString(), value: 50, quality: 0 } ]; zeilen.forEach(z => { z.received_at = z.ts; });
         let server = { id: cid, kind: 'gs_sensor', name: 'Bodenstab Cloud', status: 'active', last_seen_at: zeilen[2].ts, paired_at: zeilen[0].ts, capabilities: { metrics: ['soil_moisture', 'battery'], interval_s: 1800 }, firmware: 'gs-soil-1.0.3' };
         const pfade = [];
         window.sbFetch = async (path) => { pfade.push(path); if (/\/devices\?/.test(path)) return { data: [server], error: null }; if (/\/device_readings\?/.test(path)) return { data: zeilen.filter(z => path.indexOf('device_id=eq.' + z.device_id) >= 0), error: null }; return { data: [], error: null }; };
         const a1 = await gsGeraeteCloudAbgleich({ erzwingen: true });
         if (!a1.ok || a1.geraete !== 1 || a1.neu !== 3 || a1.doppelt !== 0) return { ok: false, warum: 'Abgleich 1: ' + JSON.stringify(a1) };
         const pr = pfade.find(p => /device_readings/.test(p));
-        if (!pr || pr.indexOf('device_id=eq.' + cid) < 0 || !/ts=gt\./.test(pr) || !/order=ts\.asc/.test(pr)) return { ok: false, warum: 'Lese-Pfad: ' + pr };
+        if (!pr || pr.indexOf('device_id=eq.' + cid) < 0 || !/received_at=gte\./.test(pr) || !/order=received_at\.asc/.test(pr)) return { ok: false, warum: 'Lese-Pfad: ' + pr };
         const mw = gsMesswerte(g.id);
         if (mw.length !== 3 || mw.some(m => m.pending !== false || m.quelle !== 'cloud')) return { ok: false, warum: 'Messwerte: ' + JSON.stringify(mw.map(m => [m.metric, m.pending, m.quelle])) };
         if (mw.map(m => m.quality).join(',') !== '2,1,0') return { ok: false, warum: 'Qualität vom Server nicht übernommen: ' + mw.map(m => m.quality).join(',') };
         const gl = gsGeraete().find(x => x.id === g.id);
-        if (gl.status !== 'active' || gl.paired_at !== zeilen[0].ts || gl.firmware !== 'gs-soil-1.0.3' || gl.cloud_bis !== zeilen[2].ts || gl.capabilities.interval_s !== 1800) return { ok: false, warum: 'Gerät: ' + JSON.stringify({ status: gl.status, paired_at: gl.paired_at, firmware: gl.firmware, cloud_bis: gl.cloud_bis, iv: gl.capabilities.interval_s }) };
+        if (gl.status !== 'active' || gl.paired_at !== zeilen[0].ts || gl.firmware !== 'gs-soil-1.0.3' || gl.cloud_seit !== zeilen[2].received_at || gl.capabilities.interval_s !== 1800) return { ok: false, warum: 'Gerät: ' + JSON.stringify({ status: gl.status, paired_at: gl.paired_at, firmware: gl.firmware, cloud_seit: gl.cloud_seit, iv: gl.capabilities.interval_s }) };
         const a2 = await gsGeraeteCloudAbgleich({ erzwingen: true });
         if (!a2.ok || a2.neu !== 0 || a2.doppelt !== 3 || gsMesswerte(g.id).length !== 3) return { ok: false, warum: 'Abgleich 2: ' + JSON.stringify(a2) };
         const p2 = pfade.filter(p => /device_readings/.test(p) && p.indexOf(cid) >= 0).pop();
-        if (p2.indexOf('ts=gt.' + encodeURIComponent(zeilen[2].ts)) < 0) return { ok: false, warum: 'der zweite Lauf liest nicht ab dem letzten Zeitpunkt: ' + p2 };
+        if (p2.indexOf('received_at=gte.' + encodeURIComponent(zeilen[2].received_at)) < 0) return { ok: false, warum: 'der zweite Lauf liest nicht ab dem letzten Zeitpunkt: ' + p2 };
         // Ein ZWEITES, neu gekoppeltes Geraet mit AELTEREN Werten: es liest ab seinem eigenen Zeiger (7 Tage), nicht ab dem des ersten
         const g3 = gsGeraetAnlegen({ kind: 'third_party', name: 'Fremd Cloud' });
         window.sbFetch = async (path, opts) => (opts && opts.method === 'POST') ? { data: [{ id: JSON.parse(opts.body).id }], error: null } : { data: [], error: null };
         const k3 = await gsGeraetKoppeln(g3.id); if (!k3.ok) return { ok: false, warum: 'Koppeln 2: ' + JSON.stringify(k3) };
         _gsMwTokenFertig(g3.id);
         zeilen.push({ device_id: k3.cloud_id, metric: 'air_temp', ts: new Date(T - 5 * 864e5).toISOString(), value: 17, quality: 2 },
-                    { device_id: k3.cloud_id, metric: 'air_temp', ts: new Date(T - 4 * 864e5).toISOString(), value: 19, quality: 2 });
+                    { device_id: k3.cloud_id, metric: 'air_temp', ts: new Date(T - 4 * 864e5).toISOString(), value: 19, quality: 2 }); zeilen.forEach(z => { z.received_at = z.ts; });
         const server3 = { id: k3.cloud_id, kind: 'third_party', name: 'Fremd Cloud', status: 'active', last_seen_at: zeilen[4].ts, paired_at: zeilen[3].ts, capabilities: { metrics: ['air_temp'] } };
         pfade.length = 0;
         window.sbFetch = async (path) => { pfade.push(path); if (/\/devices\?/.test(path)) return { data: [server, server3], error: null }; if (/\/device_readings\?/.test(path)) return { data: zeilen.filter(z => path.indexOf('device_id=eq.' + z.device_id) >= 0), error: null }; return { data: [], error: null }; };
         const a6 = await gsGeraeteCloudAbgleich({ erzwingen: true });
         if (!a6.ok || a6.geraete !== 2 || a6.neu !== 2 || a6.doppelt !== 3) return { ok: false, warum: 'zwei Geräte: ' + JSON.stringify(a6) };
         const p3 = pfade.find(p => /device_readings/.test(p) && p.indexOf(k3.cloud_id) >= 0);
-        if (!p3 || p3.indexOf('ts=gt.' + encodeURIComponent(zeilen[2].ts)) >= 0) return { ok: false, warum: 'das zweite Gerät liest ab dem Zeiger des ersten: ' + p3 };
-        if (gsMesswerte(g3.id).length !== 2 || gsGeraete().find(x => x.id === g3.id).cloud_bis !== zeilen[4].ts) return { ok: false, warum: 'zweites Gerät: ' + JSON.stringify({ n: gsMesswerte(g3.id).length, bis: gsGeraete().find(x => x.id === g3.id).cloud_bis }) };
+        if (!p3 || p3.indexOf('received_at=gte.' + encodeURIComponent(zeilen[2].received_at)) >= 0) return { ok: false, warum: 'das zweite Gerät liest ab dem Zeiger des ersten: ' + p3 };
+        if (gsMesswerte(g3.id).length !== 2 || gsGeraete().find(x => x.id === g3.id).cloud_seit !== zeilen[4].received_at) return { ok: false, warum: 'zweites Gerät: ' + JSON.stringify({ n: gsMesswerte(g3.id).length, bis: gsGeraete().find(x => x.id === g3.id).cloud_seit }) };
         gsGeraetLoeschen(g3.id);
         window.sbFetch = async (path) => { pfade.push(path); if (/\/devices\?/.test(path)) return { data: [server], error: null }; if (/\/device_readings\?/.test(path)) return { data: zeilen.filter(z => path.indexOf('device_id=eq.' + z.device_id) >= 0), error: null }; return { data: [], error: null }; };
         gsMesswerteOeffnen();

@@ -93,7 +93,7 @@ const TABELLEN = {
   device_readings: { spalten: tabellenSpalten(MIG_GERAETE, 'device_readings'), quelle: 'Migration 20260903 (nicht angewandt)' },
   device_rules: { spalten: tabellenSpalten(MIG_GERAETE, 'device_rules'), quelle: 'Migration 20260903 (nicht angewandt)' },
   device_commands: { spalten: tabellenSpalten(MIG_GERAETE, 'device_commands'), quelle: 'Migration 20260903 (nicht angewandt)', nachgeruestet: nachgeruesteteSpalten(ALLE_MIGRATIONEN, 'device_commands') },
-  device_daily: { spalten: tabellenSpalten(MIG_DAILY, 'device_daily'), quelle: 'Migration 20260905 (nicht angewandt)' },
+  device_daily: { spalten: tabellenSpalten(MIG_DAILY, 'device_daily').concat(nachgeruesteteSpalten(ALLE_MIGRATIONEN, 'device_daily')), quelle: 'Migrationen 20260905 und 20261223 (nicht angewandt)' },
   notifications: { spalten: SNAP.notifications, quelle: 'live ' + SNAP.stand },
   push_send_log: { spalten: SNAP.push_send_log, quelle: 'live ' + SNAP.stand },
   push_subscriptions: { spalten: SNAP.push_subscriptions, quelle: 'live ' + SNAP.stand, nachgeruestet: nachgeruesteteSpalten(ALLE_MIGRATIONEN, 'push_subscriptions') },
@@ -160,14 +160,22 @@ const FAELLE = [
   {
     name: 'App ← devices / device_readings · die select-Listen des Cloud-Abgleichs stehen in den Tabellen',
     lauf: () => {
-      const a = /\/rest\/v1\/devices\?select=([a-z_,]+)&id=/.exec(INDEX);
+      const a = /\/rest\/v1\/devices\?select=([a-z_,]+)'/.exec(INDEX);
       const b = /\/rest\/v1\/device_readings\?select=([a-z_,]+)&device_id=/.exec(INDEX);
       if (!a || !b) return { ok: false, warum: 'select-Listen nicht gefunden' };
       const r1 = pruefe(selectListe(a[1]), 'devices'), r2 = pruefe(selectListe(b[1]), 'device_readings');
       if (!r1.ok) return bericht(r1, 'devices');
       if (!r2.ok) return bericht(r2, 'device_readings');
+      // die Tageswerte des Servers kommen beim ersten Abgleich
+      const d = /\/rest\/v1\/device_daily\?select=([a-z_,]+)&device_id=/.exec(INDEX);
+      if (!d) return { ok: false, warum: 'device_daily-Select des Abgleichs nicht gefunden' };
+      const r5 = pruefe(selectListe(d[1]).concat(['device_id', 'quality_min']), 'device_daily'); if (!r5.ok) return bericht(r5, 'device_daily');
+      const holen = (/async function _gsCloudWerteHolen[\s\S]*?\n}\n/.exec(INDEX) || [''])[0], teil = holen.split('/rest/v1/device_readings?');
+      const liest = (t) => eindeutig((t.match(/\bz\.([a-z_]+)/g) || []).map((x) => x.slice(2)));
+      const nichtD = liest(teil[0]).filter((g) => selectListe(d[1]).indexOf(g) < 0);
+      if (teil.length !== 2 || !liest(teil[0]).length || nichtD.length) return { ok: false, warum: 'aus device_daily gelesen, aber nicht angefordert: ' + z(nichtD) };
       // und was die App aus einer Zeile LIEST (z.value, z.quality …) muss in der select-Liste stehen
-      const gelesen = eindeutig((INDEX.match(/\(je\[z\.device_id\][\s\S]{0,200}?\}\)/) || [''])[0].match(/z\.([a-z_]+)/g) || []).map((x) => x.slice(2));
+      const gelesen = liest(teil[1]);
       const nicht = gelesen.filter((g) => selectListe(b[1]).indexOf(g) < 0);
       if (!gelesen.length || nicht.length) return { ok: false, warum: 'gelesen, aber nicht angefordert: ' + z(nicht) + ' (gelesen: ' + z(gelesen) + ')' };
       // v32.64: die Rueckrichtung der Regeln und der PATCH beim Pausieren
@@ -179,7 +187,7 @@ const FAELLE = [
       if (!gelesenR.length || nichtR.length) return { ok: false, warum: 'aus device_rules gelesen, aber nicht angefordert: ' + z(nichtR) };
       const patch = objektSchluessel(INDEX, "body: JSON.stringify({ status: ziel", '})');
       const r4 = pruefe(['status'].concat(patch || []), 'devices'); if (!r4.ok) return bericht(r4, 'Pausieren-PATCH');
-      return { ok: true, info: 'devices ' + r1.n + ' · device_readings ' + r2.n + ' · gelesen ' + gelesen.join(',') + ' · device_rules ' + r3.n + ' (gelesen ' + gelesenR.join(',') + ') · PATCH status' };
+      return { ok: true, info: 'devices ' + r1.n + ' · device_daily ' + r5.n + ' · device_readings ' + r2.n + ' · gelesen ' + gelesen.join(',') + ' · device_rules ' + r3.n + ' (gelesen ' + gelesenR.join(',') + ') · PATCH status' };
     },
   },
   {

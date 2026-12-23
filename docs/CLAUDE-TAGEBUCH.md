@@ -34,10 +34,14 @@
 | Was Lina beim Öffnen von selbst sagt („Mir fällt auf“, seit v33.118, L3) | `_gsLinaAuffaellig()` — höchstens `GS_LINA_AUFFAELLIG_MAX` (3) Punkte aus Rechnungen, die es schon gibt: Frost aus `gsFrostGefaehrdet()` (nur `kommt`, nur mit bekanntem Alter bis `GS_FROST_MELDEN_ALTER_H`, der Satz nennt Wetterdienst und Stand), Schädling oder Krankheit aus `gsSchaedlingeNotiert()` (Kategorie, 14 Tage, „notiert am“), die Ernte-Schätzung aus `gsKalenderEreignisse` (`ernte:<id>`, nur mit Kulturdaten, 7 Tage, „voraussichtlich“; seit v33.120 gibt es sie nur, wenn `_gsPflanzeGiftig(p)` `false` sagt — R3 im Kalender prüft es, L3 liest nur R3; Brett 865e4e4c), das Muster aus `_gsPflegeMuster()`; gezeichnet von `_gsLinaAuffaelligHtml()` im leeren Gespräch, nur mit Einblick; „Lina fragen“ (`gsLinaAuffaelligFragen(this)`) füllt nur das Feld | eine eigene Frost-, Schädlings- oder Ernte-Rechnung daneben; eine Wortsuche im Tagebuch; ein Leerzustand („alles in Ordnung“); der Block als Nachricht (`_gsLinaMsgs`, `coach_messages`, Kontext an die KI); ein Wert im `onclick`; ein Platzhalter des Lesers („Schädling“, „🐛 Eintrag“) als Zitat; ein „erntereif“ für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann (`_gsPflanzeGiftig` `true` oder `null`); eine zweite Giftregel in L3 neben R3 |
 | Welche Pflege kam oft später als geplant? (seit v33.117, L2) | `_gsPflegeMuster()` — aus den ABGEHAKTEN Einträgen von `p.diary` (`_gsTbAbgehakt`, `action` = Aufgabe), beide Listen, nur aktive Aufgaben, je Tag einmal (`_gsDayKey`), Abstände in Kalendertagen (`_gsDayDiff`) gegen das Intervall (`_gsPflegeIntervall`); zu spät über Intervall + max(2 Tage, ½ Intervall), ein Muster bei 3 von den letzten 5; „nicht prüfbar“ mit Grund (kein Intervall, weniger als 4 Erledigungen, Giessen draussen oder ohne bekannten Standort); an Lina nur als `_gsPflegeMusterZeile()` und nur mit Einblick | Abstände in Millisekunden (um Mitternacht und beim Wechsel der Sommerzeit falsch — `datum_check` T9); eine Handnotiz oder ein Eintrag von Lina als Erledigung; ein Muster ohne Intervall, aus weniger als vier Erledigungen oder beim Giessen draussen; „vergessen“ (ein Verschieben hinterlässt keine Spur im Verlauf); ein Name ohne `_gsLinaKurz` in der Zeile |
 | Linas Vorlieben (seit v33.116, L1) | `gs_lina_profil` im state-Blob — drei Felder aus `GS_LINA_PROFIL_WERTE` (Anbau · Zeit pro Woche · Erfahrung), mit der uid; gelesen nur über `_gsLinaProfil()`, geschrieben nur über `_gsLinaProfilSchreiben()` (Rückgabe von `setItem`, dann `markDirty('state')`), im Kontext nur mit Einblick als `_gsLinaProfilZeile()`, zurück aus der Cloud über `_gsLinaProfilEingang` | Freitext; ein Wert ausserhalb des Vokabulars (auch auf einer Karte von Lina); ein leeres Objekt als Löschen (reist nicht — der Schutz v32.23 hält es für einen Unfall); das Profil in `_gsLinaSicherheit` oder in einer Warnung |
+| 3D-Modell eines Gartens (seit v33.136) | `gsGartenModell(g)` — bei jedem Öffnen aus `gardens`, `gs_plantings`, Aufgaben, Geräten und Wetter gerechnet; Platz einer Pflanzung über `_gsPflanzungLage` (`x_m…h_m` + `platz_in`), Haus und Bäume über `gsGartenDinge(g)`; geschrieben über `_gsPflanzungSetzen` / `_gsGartenSetzen` | das Modell oder sein Bild speichern; einen geschätzten Platz als bekannt zeigen; `garden.dinge` roh lesen |
+| Was der Planer schon weiss (seit v33.136) | der Garten selbst (`nord, form, umriss, feucht, ph, planer`) über `_gsPlanMerken` / `_gsPPwissenSetzen`; Messwerte über `gsGartenSensorAngaben(g)` mit Quelle und Alter | ein eigener Speicher-Schlüssel; einen angenommenen oder gemessenen Wert am Garten festschreiben |
+| Boden, Wasser, Klima und Ernte-Spanne eines Plans oder Gartens (seit v33.136) | `gsWelt(plan, opts)` — je Tag Sensor vor Wetterdienst (`gs_welt_wetter`) vor mittlerem Klima, Herkunft über `_gsWeltQuelle`; Animationen nur durch `_gsFilmPruefen` | eine zweite Boden- oder Wasserrechnung; `GS_WELT_KLIMA` als Messwert ausgeben (Richtwerte); eine Zahl in einer Animation speichern |
 | Garten-Zwilling | `localStorage.gs_garden_twin` (über `gsTwinGet`/`gsTwinSave`) | nie direkt parsen — `gsTwinNormalize` klemmt und verwirft |
 | Mischkultur | Supabase `plant_companion_matrix` / `v_companion_lookup` | **keine** Nachbarschaftstabelle im Code anlegen |
 | Geräte | `localStorage.gs_geraete` (`gsGeraete` / `_gsGeraeteSchreiben`); für **gekoppelte** Geräte (`cloud_id`) ist Supabase `devices` die Instanz für Status, `paired_at`, Firmware (`gsGeraeteCloudAbgleich`, seit v32.62) und der Server meldet die Alarme | nie den Status eines gekoppelten Geräts lokal raten; `cloud_id` nur nach `_gsSchreibOk` setzen; das Token nie speichern |
 | Messwerte | `localStorage.gs_messwerte`, **nur** über `_gsMesswerteAnhaengen` / `gsMesswertEintragen` (seit v32.52: ein Weg, Dublettensperre auf Gerät · Messgrösse · Zeit) | nie direkt `push`en — der Deckel und die Sortierung nach `ts` hängen daran |
+| Tageswerte der Sensoren (dauerhaft) | `localStorage.gs_sensor_tage`, **ein** Schreiber `_gsSensorVerdichten` (in `_gsMesswerteAnhaengen`, VOR dem Deckel) | gelesen nur über `gsSensorTage(geraet, groesse)`. Nur `quality` 2 (`_gsMwGut`); ein Tag wird nur durch mindestens so viele Werte ersetzt; Luft und Regen erst ab 20 abgedeckten Stunden als ganzer Tag. Voll = `false`, dann bleibt der Zeiger des Abgleichs stehen. `docs/VORAUSSICHT.md` §1.1 |
 | Quiz-Tag | `dqDayKey()` — **UTC**, weil der Server mit `current_date` rotiert; die Anzeige der Grenze rechnet `dqNaechsteFrage()` | nie `new Date().toISOString()` je Anzeige, nie die lokale Mitternacht |
 | Pflanzen- und Gartenlisten zwischen ZWEI Geräten (seit v33.66) | `_gsMergeEintraege(lokal, cloud, {schmutzig, tomb, ohneId})` — EINE Rechnung je Eintrag nach id: der spätere `geaendert`-Stempel gewinnt, ohne Stempel oder bei Gleichstand das lokale, wenn es ungesendet (dirty) ist; einseitige Einträge bleiben, ausser eine Löschmarke (`gs_geloescht` `{liste:{id:ms}}`, 90 Tage, höchstens 300 je Liste, im state-Blob und im Snapshot, auf dem Rückweg eine VEREINIGUNG) ist jünger. Gestempelt wird an den Engpässen `savePlantsToStorage` / `saveGardenData` (`_gsStempeln`). `gsSyncUserDataOnLogin` geht für `ps_myplants`, `gs_gardens`, `gs_plantings` immer hindurch und schreibt über `_gsListeEinspielen`; nach jedem `await` gilt `_gsPerson()` | nie eine ganze Liste aus der Cloud über die lokale legen (`myPlants = pd.plants`); keine zweite Merge-Rechnung neben `_gsMergeEintraege`; Tagebuch, Ernte-Log, Friedhof und Saatgut sind NICHT gestempelt (viele Schreiber, kein Engpass — offen, STATUS (jn)) |
 | Ein Blob geht erst hoch, wenn er GELESEN wurde (seit v33.68) | `gsCloudSync._flush` schiebt `user_plants` / `user_gardens` / `user_app_state` nur, wenn `_gsInitialSyncDone` gilt oder `_gsBlobGelesen[scope]` die uid dieser Sitzung trägt (gesetzt in `gsSyncUserDataOnLogin` nach einem Lesen OHNE Fehler; 0 Zeilen zählen). Wer den Garten-Blob von Hand liest und zurückschreibt, nimmt `_gsGartenBlobLesen(r)` (da · leer · fehler · gewechselt) — nur über „da“ oder „leer“ wird geschrieben. Bei ungesendetem Stand werden Pläne und Tracks je Eintrag zusammengeführt, mit Löschmarken (`_gsLoeschmarke`, `GS_GELOESCHT_LISTEN` = die drei Stempel-Listen + `gs_garden_plans` + `gs_gpx_tracks`); ein ungesendeter state auf einem Gerät ohne `gs_sync_synced_at_state` wird je Schlüssel gemischt (`_gsStateMischen`). Ein ungelesenes Profil trägt `_ungelesen`: nichts darüber zurückschreiben, nicht als Cloud-Stand rechnen (`gsXpBootSync`), nachlesen über `_gsProfilNachlesen` | einen Lesefehler als „leer“ nehmen und dann die ganze Zeile schreiben; eine Liste je Eintrag zusammenführen, ohne zu fragen, wie ein LÖSCHEN darin überlebt (ohne Marke kommt das Gelöschte zurück — `sync_check` H10); einen Ersatzwert (xp 0) als gemessenen Stand behandeln |
@@ -465,9 +469,39 @@ Wer am Teilen-Ziel arbeitet, muss sieben Dinge wissen; die Pruefstaende sind
 > Aufraeum-Funktion an eine Folge haengt (Loeschen, Senden, Bezahlen), fragt,
 > WER sie ausgeloest hat.
 
-## 4b · KI-Planer — der Entwurf steht in `docs/PLANER-V3.md`
+## 4b · KI-Planer — der Ablauf steht in `docs/PLANER-V4.md`, das Prüfwerk in `docs/PLANER-V3.md`
 
-Wer am Planer arbeitet, liest **zuerst** `docs/PLANER-V3.md`. Dort steht, was V3
+**Seit v33.136 plant der Code, die KI verfeinert nur.** `gsP4Wunsch` versteht den Freitext, `gsP4Plan` rechnet einen ganzen Plan
+(Auswahl, Mengen, Lage, Vor- und Nachkultur), `_gsP4KiEinarbeiten` nimmt aus der Antwort der KI nur Namen, Sorten und Texte — jeder
+Name durch dieselbe Sperre `_gsP4Sperre`. Fällt die KI aus, steht der Plan trotzdem da. Drei Regeln:
+
+- **Eine Zahl aus der KI-Antwort (Masse, Menge, Termin) liest niemand.** Wer dem Auftrag ein Feld hinzufügt, sagt, wer es prüft.
+- **`rechenkern: 4` ist eine Behauptung, bis `_gsP4Sauber` sie nachgerechnet hat** — ein gespeicherter Plan ist Fremdeingabe.
+- **Was der Planer nicht versteht oder nicht erfüllt, sagt er** (`W.offen`, `wish_check`, `adjusted`), mit Grund. Ein Wunsch, der still
+  verschwindet, ist der Fehler, wegen dem V4 gebaut wurde.
+
+Die Simulation (`gsSimOeffnen`) zeigt den Plan, keine Kulisse: Lage, Termine und Höhen kommen aus dem Plan, der Schatten aus dem
+Sonnenstand. Fälle: `planer_check` „V4 · …“. Das lebende Modell in „Mein Garten“, das Garten-Gedächtnis und die Sensoren:
+`docs/GARTEN-3D.md` (G1–G7). Boden, Wasser, Klima, Nachbarn, Animationen und die Sichten Überblick, Umsetzen, Jahr:
+`docs/VORAUSSICHT.md` — eine Rechnung (`gsWelt`), und eine Animation trägt nie eine Zahl. **Was die App nicht weiss, heisst dort „geschätzt“ oder „angenommen“ — nie anders.**
+
+> **Eine Aufräum-Funktion, die zeitversetzt läuft, räumt das Falsche weg** (v33.136). `gsDispose3DScenes` läuft nach dem Schliessen
+> des letzten Fensters mit Verzögerung; die Simulation, die inzwischen aufgegangen war, verlor damit ihren Zustand und blieb als totes Bild
+> stehen. Wer etwas mit eigener Lebensdauer baut, räumt es über sein EIGENES Schliessen (`gsRegisterOverlay(el, aufraeumen)`), nicht über
+> eine Sammelliste.
+
+> **Eine Verneinung, die nur das erste Wort trifft, macht aus einem Verbot einen Wunsch** (v33.136, zweite Prüfung). „Allergie gegen
+> Tomaten, Sellerie, Erdbeeren“ sperrte die Tomate und pflanzte die zwei anderen; „weder“, „kei“, „Tomatenallergie“ und „keine
+> Kreuzblütler“ kannte der Leser nicht. Der Prüfstand hatte nur Sätze mit EINEM Namen hinter dem Nein. Wer Freitext liest, prüft Listen,
+> Mundart, zusammengesetzte Wörter und Gruppennamen — und sagt, was er nicht verstanden hat, im ERGEBNIS, nicht nur beim Tippen.
+>
+> **Eine Zusage gilt für alles, was ins Beet kommt, nicht für das, was zuerst hineinkommt** (v33.136). „Sicher für Hund und Katze“ sah nur
+> die Hauptkulturen; Zwiebel und Knoblauch als Nachkultur standen darunter.
+>
+> **Zwei Funktionen mit demselben Namen: die spätere gewinnt, und nichts meldet es** (v33.136). Vor einer neuen Funktion im Monolithen
+> `grep -n "function <name>"`.
+
+Für das Prüfwerk und seine Regeln: `docs/PLANER-V3.md`. Dort steht, was V3
 sein soll, in fuenf Stufen — und die eine Regel, die ueber den Planer
 hinausgeht:
 

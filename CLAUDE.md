@@ -945,7 +945,7 @@ Die Kapitel stehen in `docs/CLAUDE-TAGEBUCH.md` unter derselben Nummer. **Lies d
 
 | Du fasst an … | Kapitel | dazu |
 |---|---|---|
-| Garten-Zwilling, KI-Planer | §4a, §4b | `docs/PLANER-V3.md` |
+| Garten-Zwilling, KI-Planer | §4a, §4b | `docs/PLANER-V4.md`, `docs/PLANER-V3.md`, `docs/GARTEN-3D.md`, `docs/VORAUSSICHT.md` |
 | Kalender, Aufgaben, Saison, Naturjahr, Wetter | §4c | `docs/memory/06-kalender.md`, `docs/KALENDER-V1.md`, `docs/KALENDER-V2.md` |
 | Android-Hülle, Export, Drucken | §4d | `android/README.md` |
 | ein Foto teilen (PWA und Hülle) | §4e | |
