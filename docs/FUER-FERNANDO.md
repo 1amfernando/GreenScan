@@ -2287,3 +2287,14 @@ Auch diese Fotos sind von einer Gemeinschaft bestimmt, nicht amtlich. Giftige Ar
 **b) 554 Einträge mit einem lateinischen Namen, den GBIF nicht kennt.** Liste: `docs/arten-namen-gbif.csv`. Seit v33.133 tragen sie einen Hinweis.
 **Empfehlung:** aus der Artenliste nehmen, denn auch ihr Text ist abgeschnittener Einlese-Text. Dagegen spricht nur, dass Favoriten auf so einen Eintrag
 verloren gehen. Nichts ist gelöscht, bis du Ja sagst.
+
+## 36 · Sensordaten dauerhaft speichern — erst wenn das erste Gerät da ist (23.12.2026)
+
+Heute musst du nichts tun. Die App bewahrt die Tageswerte je Sensor schon jetzt auf dem Gerät. Damit sie auch in der Cloud liegen und auf
+einem neuen Telefon wieder da sind, braucht es in dieser Reihenfolge:
+
+1. `20260903_oekosystem_v1_geraete.sql` und `20260905_device_daily.sql` anwenden (die Geräte-Tabellen).
+2. `20261223_device_daily_nur_plausibel.sql` anwenden: ein Ausreisser verschiebt kein Tagesmittel mehr, und die App bekommt die Tageswerte.
+3. Die Function `device-ingest` ausliefern, danach ein Testgerät anmelden und in „Meine Geräte“ nachsehen, ob der Wert ankommt.
+
+Lokal lief Schritt 2 zweimal mit richtigem Ergebnis. Mit einem echten Gerät hat es noch niemand geprüft.
