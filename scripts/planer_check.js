@@ -1484,6 +1484,31 @@ const FAELLE = [
       } finally { gsSimZu(); }
     },
   },
+  {
+    name: 'V5 · jeder Text im Plan ist in allen Tabs hell und dunkel lesbar (4,5:1), und kein Datum steht als 2027-03-20 da',
+    lauf: async () => {
+      const f = [], war = document.body.classList.contains('dark'), px = c => { const m = c.match(/[\d.]+/g).map(Number); return m.length > 3 ? m : [...m, 1]; }, L = c => { const g = c.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * g[0] + .7152 * g[1] + .0722 * g[2]; };
+      let zahl = 0; const M = document.getElementById('modal-planner-pro');
+      try {
+        for (const dunkel of [false, true]) {
+          document.body.classList.toggle('dark', dunkel); M.classList.add('open'); gsPPgoStep(5);
+          const d = { width: 4, length: 3, shape: 'Rechteck', light: 'full_sun', soil: { type: 'loam' }, level: 'medium', season: 'spring', wishes: 'Tomaten, Salat, Erdbeeren', extra: '', _heute: new Date(2027, 2, 20) }, p = gsP4Plan(d);
+          p.notifications = [['high', '2027-03-20'], ['medium', '2027-03-21'], ['low', 'KW 14']].map(x => ({ priority: x[0], when: x[1], title: 'Probe', body: 'Text' })); _gsP4Zeigen(p, d, { sichern: false });
+          for (const k of ['overview', 'umsetzen', 'jahr', 'plants', 'schedule', 'care']) {
+            gsPPShowTab(document.getElementById('pp-plan-result'), k); await new Promise(r => setTimeout(r, 250)); M.querySelectorAll('details').forEach(x => { x.open = true; });
+            const iso = (document.getElementById('pp-plan-result').innerText.match(/\b20\d\d-\d\d-\d\d\b/g) || []); if (iso.length) f.push(k + ': Datum roh ' + iso[0]);
+            M.querySelectorAll('*').forEach(e => {
+              if (!e.offsetWidth || e.disabled || e.closest('svg') || e.closest('#gs-beetbild') || ![...e.childNodes].some(x => x.nodeType === 3 && /[\p{L}\d]/u.test(x.data))) return;
+              let q = e, bild = false; while (q && !(px(getComputedStyle(q).backgroundColor)[3] > .95)) { const g = getComputedStyle(q).backgroundImage; if (g !== 'none' && (/url\(|rgb\(/.test(g) || !q.matches('.pp-planbox'))) bild = true; q = q.parentElement; } if (!q || bild || getComputedStyle(q).backgroundImage !== 'none') return;   // Verlauf: nicht rechenbar
+              const x = L(px(getComputedStyle(e).color)), y = L(px(getComputedStyle(q).backgroundColor)), v = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); zahl++; if (v < 4.5) f.push((dunkel ? 'dunkel ' : 'hell ') + k + ' ' + v.toFixed(2) + ' „' + e.textContent.trim().slice(0, 30) + '“');
+            });
+          }
+        }
+        if (zahl < 600) f.push('nur ' + zahl + ' Texte gemessen');
+        return { ok: !f.length, warum: [...new Set(f)].slice(0, 8).join(' · '), info: zahl + ' Texte' };
+      } finally { document.body.classList.toggle('dark', war); M.classList.remove('open'); }
+    },
+  },
 ];
 
 (async () => {
