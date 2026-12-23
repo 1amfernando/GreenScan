@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.137.20261223">
+<meta name="app-version" content="33.139.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -2758,7 +2758,7 @@ window._gsArtenFehlstart = function () {
     var s = document.createElement('script');
     // Cache umgehen: eine ANDERE Adresse, sonst liefert derselbe kaputte
     // Cache-Eintrag noch einmal dasselbe.
-    s.src = 'data/plants.v1.js?v=20&r=' + Date.now();
+    s.src = 'data/plants.v1.js?v=21&r=' + Date.now();
     s.onerror = window._gsArtenFehlstart;
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
@@ -2775,7 +2775,7 @@ window._gsArtenFehlstart = function () {
   }
 };
 </script>
-  <script src="data/plants.v1.js?v=20" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
+  <script src="data/plants.v1.js?v=21" onerror="window._gsArtenFehlstart && window._gsArtenFehlstart()"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════
 // v31.89 — EIN WIDERSPRUCH AUF DERSELBEN KARTE
@@ -89521,6 +89521,27 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.139', date: '23.12.2026',
+      headline: 'Im Notfall steht die 145 bei Lina immer sichtbar da',
+      summary: 'Sicherheit: Wer Lina einen Vergiftungsnotfall schrieb, bekam die Nummer 145 zwar ins Gespräch, sah sie aber nicht in jedem Fall. War im Lina-Fenster gerade „👤 Profil“ offen, blieb das Profil stehen und verdeckte das Gespräch. Und auf kleinen Telefonen rollte das Gespräch so weit nach unten, dass die Zeile mit der Nummer über dem Rand stand. Jetzt schliesst Senden das Profil, und das Fenster beginnt mit der Nummer, bis eine andere Frage kommt. An der Erkennung eines Notfalls und an dem, was an die KI geht, ändert sich nichts.',
+      user_summary: 'Schreibst du Lina von einer Vergiftung, siehst du die Nummer 145 jetzt sofort, auf jedem Telefon.',
+      user_items: [
+        {emoji:'🆘', bold:'Notruf 145:', text:' steht bei einem Notfall sofort sichtbar im Lina-Fenster und bleibt dort, auch wenn Lina danach antwortet. Auf kleinen Telefonen war die Zeile bisher aus dem Bild gerollt.'},
+        {emoji:'👤', bold:'Profil bei Lina:', text:' schliesst sich, sobald du etwas schickst oder ein neues Gespräch beginnst. Bisher blieb die Antwort dahinter verborgen.'},
+      ]
+  },
+  {
+    v: 'v33.138', date: '23.12.2026',
+      headline: 'Giftige Pilze strenger eingestuft, und Warnungen auch ohne Umlaut',
+      summary: 'Sicherheit: 21 Einträge der Artenliste sind vorsichtiger, keiner ist milder. Elf Pilzarten stehen wie im Pilz-Register als giftig da, darunter Grünling, Erdritterling und der Birken-Dachpilz, der vorher als ungiftig galt. Ginkgo gilt nicht mehr als essbar, weil die Samen giftig sind. Der Lärchen-Röhrling steht jetzt bei den Pilzen statt bei den Bäumen. Lina erkennt giftige Namen auch in der Schreibweise mit ae, oe und ue: 62 von 96 Namen blieben vorher ohne Warnung.',
+      user_summary: 'Mehrere giftige Pilze sind jetzt strenger eingestuft, und Lina warnt auch, wenn du ohne Umlaute tippst.',
+      user_items: [
+        {emoji:'🍄', bold:'Giftige Pilze:', text:' Grünling, Erdritterling, Birken-Dachpilz und acht weitere Arten stehen jetzt klar als giftig und nicht essbar da.'},
+        {emoji:'🌳', bold:'Ginkgo:', text:' gilt nicht mehr als essbar. Die Samen sind giftig und können Krämpfe auslösen.'},
+        {emoji:'⚠️', bold:'Tippen ohne Umlaut:', text:' Lina warnt jetzt auch bei „Maigloeckchen“ oder „Knollenblaetterpilz“.'},
+      ]
+  },
+  {
     v: 'v33.137', date: '23.12.2026',
       headline: 'Pilz-Rezepte mit genug Garzeit, und jeder essbare Pilz nennt die Pilzkontrolle',
       summary: 'Sicherheit: Alle Pilz-Rezepte garen jetzt mindestens 15 Minuten (BfR 27/2026; BLV: keine rohen Pilze essen), Parasol 20 (Verordnung VLpH, Anhang 4), Morcheln 20 (Tox Info Suisse) und gemischte Pilze vorsichtshalber ebenfalls 20; das Trocknen nennt die Zeit für danach. Vorher garten 38 von 46 zu kurz oder nannten keine Zeit, fünf davon liessen die Pilze roh, und eins wollte giftige Pilze am Blauen beim Schnitt erkennen. Wer je ein Rezept gespeichert hatte, behielt auf seinem Gerät die alten Fassungen: Eingebaute Rezepte kommen jetzt immer aus der App, eigene Änderungen bleiben. Artenseite: Bei jedem Pilz, den die App als essbar zeigt, stehen jetzt Garzeit und Pilzkontrolle; bei 160 von 362 fehlte dort ein brauchbarer Hinweis. Auf 319 von 329 Seiten giftiger Arten stand keine Notrufnummer; jetzt steht auf jeder die 145 von Tox Info Suisse. Parasol, Safranschirmling, Perlpilz, Hexenröhrling und Rotstieliger Ledertäubling brauchen 20 Minuten, bei den ersten zwei gehört nur der Hut in die Pfanne. Artenliste: 240 Einträge berichtigt, davon 175 Pilze. 82 essbare Pilze nennen den giftigen Doppelgänger jetzt in der Warnung, zehn rieten zum Rohessen. Vor einem tödlichen Doppelgänger warnt dieselbe Wildart jetzt auf jeder Seite: Pfifferling, Champignon, Schafgarbe und Heidelbeere nannten ihn in einem Eintrag, im nächsten stand „keine bekannten Risiken“. Fichte und Tanne warnen neu vor der tödlichen Eibe, beim Bärlauch steht jetzt, dass der Geruch nichts beweist, und Doldenblütler unterscheiden giftig und tödlich. Dazu zwölf Pestos (Botulismus) und neun Quizfragen, vier davon hatten zwei richtige Antworten. Datenbank (ungeprüfte Entwürfe): Vierzehn gefährliche Rezepte und Heilmittel zeigt die App nicht mehr, darunter Alpenveilchen-Saft als Nasentropfen und eine Marmelade aus Maiglöckchen-Früchten, auch nicht in der Suche oder aus dem Speicher alter Geräte. 209 weitere tragen jetzt die Warnung der Artenliste zu ihren Pflanzen, bisher war es keins; Pilz-Rezepte nennen Garzeit und Pilzkontrolle, Pestos den Botulismus. Elf Pilz-Rezepte stehen nicht mehr in der Liste: zehn garen die Pilze nicht, eins enthält Rosskastanien. Kein Text im Pilz-Register rät noch zum Rohessen, in keiner Sprache. Tagesfakten und Tagesquiz: 21 Fakten und 47 Fragen mit gefährlichen Aussagen erscheinen nicht mehr, zum Beispiel der Geruch als „einzige zuverlässige Methode“ beim Bärlauch. Drei Prüffälle rechnen das nach („Gefahrentexte“, „Rezepte aus der Datenbank“, „Rezepte · ein eingebautes Rezept“).',
@@ -89746,31 +89767,6 @@ window.GS_RELEASES = [
         {emoji:'🛡️', bold:'Nur mit Einblick:', text:' Lina bekommt das Muster nur, wenn ihr Einblick an ist, und an Warnungen ändert es nichts.'},
       ]
   },
-  {
-    v: 'v33.116', date: '22.12.2026',
-      headline: 'Lina merkt sich, wie du gärtnerst — drei feste Angaben, die du selbst setzt',
-      summary: 'L1 (Präferenzen lernen). Im Lina-Fenster steht „👤 Profil" mit drei festen Angaben: Anbau (bio oder konventionell), Zeit für den Garten pro Woche (unter 1, 1 bis 3, mehr als 3 Stunden) und Erfahrung (Anfänger, Mittel, Profi); jede lässt sich auf „Ohne Angabe" stellen, „Alles löschen" leert sie. Es gibt kein Freitextfeld. Lina sieht die Angaben nur mit Einblick, als eine Zeile im Kontext, gebaut aus diesem Vokabular, und passt Ton, Tiefe und Vorschläge daran an. Warnungen, Giftstufen und die Essbarkeit ändern sich dadurch nie: die Gift-Gegenprobe liest das Profil nicht, und der Prompt sagt es in einer Zeile. Erzählt man Lina davon, schlägt sie es auf einer Karte vor (propose_preference); die Karte zeigt nur Wörter aus dem Vokabular, gespeichert wird erst beim Tipp, und ein Wert ausserhalb des Vokabulars gibt keine Karte. Das Profil reist im bestehenden App-Zustand mit dem Konto und geht beim Abmelden vom Gerät.',
-      user_summary: 'Lina kann sich merken, wie du gärtnerst: bio oder konventionell, wie viel Zeit du hast und wie viel Erfahrung. Du stellst es selbst ein, und Warnungen bleiben immer dieselben.',
-      user_items: [
-        {emoji:'👤', bold:'Dein Profil für Lina:', text:' unter „👤 Profil" im Lina-Fenster wählst du Anbau, Zeit pro Woche und Erfahrung. Jede Angabe lässt sich ändern, auf „Ohne Angabe" stellen oder ganz löschen.'},
-        {emoji:'🌿', bold:'Lina passt sich an:', text:' sie erklärt so ausführlich, wie es zu deiner Erfahrung passt, und schlägt vor, was zu deiner Zeit und deiner Art zu gärtnern passt. Das gilt nur, solange der Einblick an ist.'},
-        {emoji:'🛡️', bold:'Sicherheit bleibt gleich:', text:' Warnungen, Giftstufen und ob etwas essbar ist, ändern sich durch dein Profil nie.'},
-        {emoji:'💬', bold:'Merken mit einem Tipp:', text:' erzählst du Lina davon, schlägt sie es auf einer Karte vor. Gespeichert wird erst, wenn du auf „Merken" tippst.'},
-        {emoji:'🔄', bold:'Auf deinen Geräten:', text:' das Profil reist mit deinem Konto und verschwindet beim Abmelden vom Gerät.'},
-      ]
-  },
-  {
-    v: 'v33.115', date: '22.12.2026',
-      headline: 'Eine andere Möglichkeit gewählt: die vorsichtigere Giftstufe gilt — wie beim direkten Scan',
-      summary: 'Gift-Fix. Wer beim Scan eine andere Möglichkeit wählt, den Namen korrigiert oder zur ersten Antwort zurückgeht, bekommt jetzt die höhere Giftstufe von Artenliste und Bestimmung. Bisher setzte die App dabei die Stufe der Artenliste ein, und die Prüfung sah die der Bestimmung nicht mehr: Bärlauch, den die Bestimmung mit Stufe 4 einstufte, hiess nach der Wahl „Ungiftig · Essbar Ja · stimmt überein“. Jetzt hält die Prüfung beide Angaben gegeneinander wie beim direkten Scan, „stimmt überein“ steht nur bei gleicher Stufe, neben einem „giftig“ der Bestimmung steht nie „Essbar Ja“, und der Scan-Verlauf speichert und zeigt die höhere Stufe. Dasselbe gilt jetzt beim direkten Scan: nannte die Bestimmung eine Giftstufe und zugleich „essbar“, stand „Essbar Ja“ neben „Stark giftig“, bei einer Art ausserhalb unserer Liste „Essbar · nicht geprüft“.',
-      user_summary: 'Wählst du beim Scan eine andere Möglichkeit, gilt jetzt die vorsichtigere Giftstufe — so wie beim direkten Scan.',
-      user_items: [
-        {emoji:'☠️', bold:'Die vorsichtigere Stufe gilt:', text:' wählst du eine andere Möglichkeit oder korrigierst den Namen, zeigt die Karte die höhere Giftstufe von Artenliste und Bestimmung. Bisher stand dort manchmal „Ungiftig“, obwohl die Bestimmung die Art als giftig einstufte.'},
-        {emoji:'🚫', bold:'Kein „Essbar“ neben „giftig“:', text:' stuft die Bestimmung eine Art giftiger ein als unsere Artenliste, oder steht die Art nicht darin, steht neben ihrer Giftstufe nicht mehr „Essbar“, auch beim direkten Scan.'},
-        {emoji:'🔎', bold:'Ehrlicher Abgleich:', text:' „stimmt mit unserer Artenliste überein“ steht nur noch, wenn beide Stufen gleich sind; sonst sagt die Karte, wer die Art giftiger einstuft.'},
-        {emoji:'🕘', bold:'Auch im Verlauf:', text:' der Scan-Verlauf zeigt dieselbe vorsichtigere Stufe wie die Karte.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -89981,7 +89977,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.137';
+var GS_VERSION = 'v33.139';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -104217,8 +104213,11 @@ function _gsLinaGiftGenannt(text, opt) {
   var out = [], gesehen = {};
   var dazu = function (a) { var k = a.key || ('n:' + _gsLinaNorm(a.name)); if (gesehen[k]) return; gesehen[k] = 1; out.push(a); };
   try {
-    var t = _gsLinaNorm(text);
-    if (t.length >= 3) {
+    // (me) Umschrift (Brett 057d, 8a56): „Maigloeckchen" ist Maiglöckchen. Gelesen wird ZUSÄTZLICH die Fassung mit Umlaut; „neue",
+    // „blaue", „Quelle" bleiben. Der Text, wie er dasteht, wird unverändert zuerst gelesen — es kommen nur Treffer dazu.
+    var t0 = _gsLinaNorm(text), t1 = t0.replace(/(^|[^aeuq])(ae|oe|ue)/g, function (_, v, u) { return v + { ae: 'ä', oe: 'ö', ue: 'ü' }[u]; });
+    (t1 === t0 ? [t0] : [t0, t1]).forEach(function (t) {
+      if (t.length < 3) return;
       var alle = _gsLinaGiftArten(), huellen = null;
       var spannen = function (re) {
         var g = new RegExp(re.source, 'g'), m, z = [];
@@ -104233,7 +104232,7 @@ function _gsLinaGiftGenannt(text, opt) {
         var frei = sp.some(function (x) { return !huellen.some(function (h) { return h[0] <= x[0] && x[1] <= h[1] && (h[1] - h[0]) > (x[1] - x[0]); }); });
         if (frei) dazu(a);
       });
-    }
+    });
   } catch (_) {}
   try {
     // (kn) Der Ort ist ein RÜCKFALL der Frage (opt.ort): nur wenn der Text weder ein giftiges Muster noch eine Art der Liste
@@ -105444,7 +105443,7 @@ function gsLinaRender(typing){
     for (var _ai = msgs.length - 1; _ai >= 0 && _akN < GS_LINA_ARTKARTEN_ANTWORTEN; _ai--) { if (msgs[_ai] && msgs[_ai].role !== 'user') { _akN++; _akAb = _ai; } }
     msgs.forEach(function(m, mi){
       var isU = m.role === 'user';
-      body += '<div style="display:flex;justify-content:'+(isU?'flex-end':'flex-start')+';margin:8px 0;">'
+      body += '<div ' + (m.notfall ? 'data-lina-notfall="1" ' : '') + 'style="display:flex;justify-content:'+(isU?'flex-end':'flex-start')+';margin:8px 0;">'
         + '<div style="max-width:82%;padding:10px 13px;border-radius:var(--r-lg);font-size:var(--fs-md);line-height:1.55;white-space:pre-wrap;word-break:break-word;'
         + (isU ? 'background:var(--fill-brand);color:#fff;border-bottom-right-radius:4px;' : 'background:var(--surface2);color:var(--text);border-bottom-left-radius:4px;')
         + '">' + (isU ? escHtml(m.content) : '🌿 ' + (m.vorsatz ? '<span data-lina-vorsatz="1">' + _gsLinaAuszeichnung(m.vorsatz) + '<br><br></span>' : '') + _gsLinaAuszeichnung(m.content)
@@ -105511,8 +105510,20 @@ function gsLinaRender(typing){
     if (_neu && _entwurf) _neu.value = _entwurf;
     if (_neu && _fokus) { _neu.focus(); if (_marke != null) { try { _neu.setSelectionRange(_marke, _marke); } catch(_){} } }
   } catch(_){}
+  try { _gsLinaNotfallZeigen(); } catch(_){}
 }
 window.gsLinaRender = gsLinaRender;
+// Der Verlauf rollt nach unten — im Notfall stand dort „Lina denkt nach…" und die Zeile mit der 145 darüber, aus dem Fenster gerollt
+// (gemessen 23.12.2026: bei 320×568 und 360×640 sofort, bei 375×667 nach Linas Antwort; „Lina 30"). Solange auf den Notfall keine
+// andere Frage folgt, beginnt das Fenster mit der Nummer. Ohne Netz steht dieselbe Frage ein zweites Mal da — sie zählt nicht als andere.
+function _gsLinaNotfallZeigen() {
+  var msgs = window._gsLinaMsgs || [], i = msgs.length - 1, k;
+  while (i >= 0 && !(msgs[i] && msgs[i].notfall)) i--;
+  if (i < 0) return;
+  for (k = i + 1; k < msgs.length; k++) if (msgs[k] && msgs[k].role === 'user' && msgs[k].content !== msgs[i].notfall) return;
+  var sc = document.getElementById('gs-lina-scroll'), alle = sc ? sc.querySelectorAll('[data-lina-notfall]') : [], b = alle[alle.length - 1];
+  if (b) sc.scrollTop += b.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8;
+}
 
 // ══ L1 · das Feld „👤 Profil" im Lina-Fenster ══════════════════════════════════════════════════════════════════
 // Ansehen, ändern, löschen — an einer Stelle. Jeder Tipp schreibt sofort (_gsLinaProfilSchreiben); im onclick stehen nur
@@ -105586,7 +105597,10 @@ window.gsLinaProfilSetzen = gsLinaProfilSetzen; window.gsLinaProfilLoeschen = gs
 // Gespräch, in dem gefragt wurde, fehlte sie. Jeder Wechsel des gezeigten Gesprächs zählt hier hoch;
 // gsLinaSend hält beim Senden fest, wo gefragt wurde, und schreibt die Antwort dorthin.
 var _gsLinaGespraechNr = 0;
-function _gsLinaGespraechWechsel() { _gsLinaGespraechNr = (_gsLinaGespraechNr || 0) + 1; }
+function _gsLinaGespraechWechsel() { _gsLinaGespraechNr = (_gsLinaGespraechNr || 0) + 1; _gsLinaAnsichtenZu(); }
+// „👤 Profil" liegt ÜBER dem Verlauf. Wer sendet oder das Gespräch wechselt, will den Verlauf sehen: von v33.116 bis v33.138 blieb das
+// Profil stehen und verdeckte die Antwort — auch die Notfallnummer 145 (gemessen; sensor_check „Lina 30").
+function _gsLinaAnsichtenZu() { window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = ''; }
 function gsLinaNew(){ _gsLinaGespraechWechsel(); window._gsLinaConvId = null; window._gsLinaMsgs = []; gsLinaRender(false); }
 window.gsLinaNew = gsLinaNew;
 
@@ -105755,6 +105769,7 @@ async function gsLinaSend(){
   try {
     var _inp0 = document.getElementById('gs-lina-input');
     var _txt0 = _inp0 ? String(_inp0.value || '').trim() : '';
+    if (_txt0) _gsLinaAnsichtenZu();
     if (_txt0 && typeof _gsNotfallStufe === 'function' && _gsNotfallStufe(_txt0.toLowerCase()) === 'dringend') {
       var _tn0 = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
       // Das Eingabefeld NICHT hier leeren: der gewoehnliche Weg liest es gleich
@@ -105763,7 +105778,7 @@ async function gsLinaSend(){
       // es unten, wie immer.
       window._gsLinaMsgs = window._gsLinaMsgs || [];
       window._gsLinaMsgs.push({ role:'user', content:_txt0, zeit: Date.now() });
-      window._gsLinaMsgs.push({ role:'assistant', content: _tn0('notfall_sofort', '🆘 **SOFORT Tox Info Suisse: 145 anrufen!**\n\nNotruf: **144** | EU: **112**\n\nBeschreibe welche Pflanze/Pilz, wann und wie viel.') });
+      window._gsLinaMsgs.push({ role:'assistant', notfall: _txt0, content: _tn0('notfall_sofort', '🆘 **SOFORT Tox Info Suisse: 145 anrufen!**\n\nNotruf: **144** | EU: **112**\n\nBeschreibe welche Pflanze/Pilz, wann und wie viel.') });
       gsLinaRender(false);
       // `gsLinaRender` baut das Panel neu auf — das Eingabefeld darunter ist ein
       // NEUES, leeres Element. Der gewoehnliche Weg liest es gleich und wuerde

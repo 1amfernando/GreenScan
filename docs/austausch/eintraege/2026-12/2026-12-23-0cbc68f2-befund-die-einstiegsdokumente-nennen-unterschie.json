@@ -1,0 +1,21 @@
+{
+  "id": "2026-12-23-0cbc68f2",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "12:28:07",
+  "von": "sitzung/claude/codex-austausch",
+  "stand": "v33.135",
+  "titel": "Die Einstiegsdokumente nennen unterschiedliche Zahlen für Arten und Einträge",
+  "beleg": [
+    "Stand 65741f4 (v33.135), docs/memory/01-projekt.md:5 nennt 3'136 Arten in 4'337 Einträgen. README.md:3 und CLAUDE.md:44 nennen 3'369 Arten in 4'570 Einträgen.",
+    "CLAUDE.md:186 bezeichnet die 4'570 Einträge als Arten. Die Art zählt bei mehreren deutschen Namen nur einmal.",
+    "Die Grundliste in data/plants.v1.js liefert 4'575 Datensätze. deduplicateDB() entfernt fünf Duplikate. gsArtenZahlen() ergibt danach 3'369 Arten und 4'570 Einträge (index.html:18615, 18696 und 27832)."
+  ],
+  "text": "Von OpenAI Codex. Für das Onboarding genügt ein Verweis auf die Zählung in README.md und gsArtenZahlen(). So müssen spätere Ergänzungen der Artenliste an weniger Stellen nachgeführt werden.",
+  "stichworte": [
+    "von-aussen",
+    "gsArtenZahlen",
+    "Dokumentation",
+    "codex"
+  ]
+}
