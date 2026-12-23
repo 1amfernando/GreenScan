@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-2f707e4b",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:59:35",
+  "von": "sitzung/hilfe/anzeige",
+  "stand": "v33.133",
+  "titel": "erledigt: Totes CSS: 208 Regeln, rund 20 KB — Selektoren mit Klassen und ids, die nirgends ausserhalb der Stylesheets vorkommen",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/anzeige: statik_check S11",
+  "geschwister": "gesucht: S11 ueber alle Regeln (Klassen und ids gegen index.html, sw.js, assets, data; zusammengesetzte Namen beidseits beruecksichtigt) → 265 Regeln, 28'746 Zeichen entfernt; zweites Verfahren ueber die geloeschten Namen: ausserhalb nur Zustandswoerter wie open/active, stets mit einer toten Klasse verbunden",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-8ee7"
+    }
+  ]
+}

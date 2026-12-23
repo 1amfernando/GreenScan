@@ -676,6 +676,7 @@ const FAELLE = [
   { name: 'S8 · calc(): jedes + und − hat Leerraum auf beiden Seiten — sonst ist der Ausdruck ungültig und die Eigenschaft fällt still weg', lauf: s8 },
   { name: 'S9 · Stapel: jedes statische Tag wird geschlossen — ein offenes <div> macht alles dahinter zu seinem Nachfahren', lauf: s9 },
   { name: 'S10 · Kein CSS-Selektor steht im selben Block zweimal mit widersprüchlichen Werten — eine der Fassungen wirkt nie', lauf: s10 },
+  { name: 'S11 · Kein totes CSS: jede Regel hat einen Selektor, dessen Klassen und ids ausserhalb der Stylesheets vorkommen', lauf: s11 },
 ];
 
 // v33.72 (Gegenlesen): der Audit-Workflow empfiehlt `inlineSkripte`/`zeilentreu` als
