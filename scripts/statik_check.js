@@ -63,6 +63,7 @@ const ESLINT = ladeEslint();
 const EXTERN = {
   L: 'Leaflet — assets/leaflet.js haengt `L` an window (UMD, im minifizierten Text nicht als Zuweisung lesbar)',
   THREE: 'Three.js — wird erst bei Bedarf geladen (_gsLoadThree), nie beim Start',
+  GSSamen: 'Samenflug — assets/game/samenflug.v1.js, erst beim Betreten geladen (_gsSamenLaden)',
 };
 // Browser-Schnittstellen, die es nicht ueberall gibt. Sie duerfen NUR hinter
 // einem `typeof`-Schutz stehen; dort sind sie richtig und kein toter Zweig.

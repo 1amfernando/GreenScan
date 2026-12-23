@@ -58,6 +58,7 @@ const SHELL_URLS = [
   '/assets/leaflet.js',
   '/assets/leaflet.css',
   '/assets/three.min.js',
+  '/assets/game/samenflug.v1.js',
   '/assets/leaflet-images/marker-icon.png',
   '/assets/leaflet-images/marker-icon-2x.png',
   '/assets/leaflet-images/marker-shadow.png',

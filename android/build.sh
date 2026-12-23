@@ -59,6 +59,7 @@ DATEIEN=(
   assets/leaflet.css
   assets/leaflet.js
   assets/three.min.js
+  assets/game/samenflug.v1.js
   favicon-16.png
   favicon-32.png
   favicon.ico

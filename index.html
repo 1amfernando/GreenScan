@@ -390,7 +390,7 @@ body.dark .settings-label-sub, body.dark .recipe-card-desc {
    damit selbst; die Pille hinter dem aktiven Reiter gibt es nicht mehr. */
 body.dark .screen{background:var(--g-bg);}
 body.dark .sp-card,.dark .mpcard,.dark .dsec,.dark .lcard,.dark .mp-stat,
-body.dark .farm-quest,.dark .garden-card,.dark .farm-animal,.dark .farm-building{
+body.dark .garden-card{
   background:var(--card);
 }
 body.dark .sp-name,.dark .mpcard-name,.dark .garden-card-name{color:var(--text);}
@@ -429,8 +429,6 @@ body.dark .stat-card{background:#1a2e1a;}
 body.dark .sn{color:var(--text);}
 body.dark .mp-stat{background:#1e3a1e;}
 body.dark .mp-task{background:#1e3a1e;}
-body.dark .farm-res{background:#1e3a1e;border-color:#2a4f2a;color:var(--text);}
-body.dark .farm-plot.empty{background:#1e3a1e;border-color:#2a4f2a;}
 body.dark .planting-row{border-top-color:#2a3f2a;}
 body.dark .planting-row:active{background:#1e3a1e;}
 body.dark .notif-banner{background:#1e3a1e;border-color:#2a4f2a;color:var(--g-main);}
@@ -1872,48 +1870,16 @@ body.dark .menu-search-wrap{background:var(--card);}
 .map-layer-btn:active{opacity:.8;}
 
 
-.farm-res{display:flex;align-items:center;gap:4px;padding:5px 10px;background:var(--surface2);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;color:var(--g-dark);white-space:nowrap;border:1px solid var(--g-light);}
 
 
-.farm-plot{border-radius:var(--r-md);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:var(--dur);position:relative;border:2px solid transparent;font-family:inherit;}
-.farm-plot:active{transform:scale(.94);}
-.farm-plot.empty{background:var(--bg-success-soft);border-color:#c8e6c9;border-style:dashed;}
-.farm-plot.planted{background:var(--bg-yellow-soft);border-color:#ffc107;}
-.farm-plot.growing{background:#e1f5fe;border-color:#81d4fa;}
-.farm-plot.ready{background:var(--bg-success-soft);border-color:#4caf50;animation:readyPulse 1.5s ease-in-out infinite;}
-.farm-plot.watering{background:var(--bg-info-soft);border-color:#2196f3;}
 @keyframes readyPulse{0%,100%{box-shadow:0 0 0 0 rgba(76,175,80,.4)}50%{box-shadow:0 0 0 8px rgba(76,175,80,0)}}
 @keyframes bounce{0%{transform:translateY(0)}100%{transform:translateY(-12px)}}
-.farm-plot-emoji{font-size:var(--fs-3xl);line-height:1;}
-.farm-plot-name{font-size:var(--fs-xs);font-weight:700;color:var(--g-dark);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px;}
-.farm-plot-prog{position:absolute;bottom:5px;left:8px;right:8px;height:4px;background:#ddd;border-radius:var(--r-xs);overflow:hidden;}
-.farm-plot-prog-bar{height:100%;background:linear-gradient(90deg,#4caf50,#8bc34a);border-radius:var(--r-xs);transition:width var(--dur-slow);}
-.farm-plot-timer{position:absolute;top:4px;right:5px;font-size:var(--fs-xs);font-weight:700;color:var(--g-dark);background:rgba(255,255,255,.8);border-radius:var(--r-xs);padding:1px 3px;}
 
 
-.farm-animal{background:var(--card);border-radius:var(--r-md);padding:10px 12px;text-align:center;box-shadow:var(--elev-1);cursor:pointer;transition:var(--dur);min-width:72px;border:2px solid transparent;}
-.farm-animal:active{transform:scale(.95);}
-.farm-animal.ready{border-color:#4caf50;background:var(--bg-success-soft);}
-.farm-animal-emoji{font-size:var(--fs-3xl);display:block;line-height:1;}
-.farm-animal-name{font-size:var(--fs-xs);font-weight:700;color:var(--g-dark);margin-top:3px;}
-.farm-animal-prod{font-size:var(--fs-xs);color:var(--muted);}
 
 
-.farm-building{background:var(--card);border-radius:var(--r-md);padding:10px 12px;text-align:center;box-shadow:var(--elev-1);min-width:72px;flex-shrink:0;}
-.farm-building-emoji{font-size:var(--fs-3xl);display:block;line-height:1;}
-.farm-building-name{font-size:var(--fs-xs);font-weight:700;color:var(--g-dark);margin-top:3px;}
-.farm-building-lvl{font-size:var(--fs-xs);color:var(--g-main);}
 
 
-.farm-quest{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:var(--r-md);padding:10px 12px;margin-bottom:7px;box-shadow:var(--elev-1);}
-.farm-quest-icon{font-size:var(--fs-2xl);flex-shrink:0;}
-.farm-quest-info{flex:1;}
-.farm-quest-name{font-size:var(--fs-md);font-weight:700;color:var(--text);}
-.farm-quest-desc{font-size:var(--fs-sm);color:var(--muted);margin-top:1px;}
-.farm-quest-reward{font-size:var(--fs-sm);font-weight:700;color:var(--g-main);}
-.farm-quest-prog{height:5px;background:var(--surface2);border-radius:var(--r-xs);margin-top:5px;overflow:hidden;}
-.farm-quest-prog-bar{height:100%;background:var(--fill-brand);border-radius:var(--r-xs);transition:width var(--dur-slow);}
-.farm-quest-done{font-size:var(--fs-xl);color:var(--g-main);}
 
 
 .garden-card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);margin-bottom:10px;overflow:hidden;}
@@ -4010,6 +3976,7 @@ window._gsArtenFehlstart = function () {
   <div style="background:var(--card);border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--border);">
     <div onclick="menuNav('wissen')" style="display:flex;align-items:center;gap:12px;padding:12px 15px;border-bottom:1px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent;"><span style="font-size:var(--fs-xl);width:32px;text-align:center;">📚</span><div style="flex:1;"><div data-i18n="nav_wissen_title" data-i18n-fallback="Wissens-Zentrum" style="font-size:var(--fs-md);font-weight:700;color:var(--text);">Wissens-Zentrum</div><div data-i18n="nav_wissen_sub" data-i18n-fallback="Tipps, Regeln, Sicherheit" style="font-size:var(--fs-sm);color:var(--muted);">Tipps, Regeln, Sicherheit</div></div><span style="color:var(--muted);">›</span></div>
     <div onclick="menuNav('season')" style="display:flex;align-items:center;gap:12px;padding:12px 15px;border-bottom:1px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent;"><span style="font-size:var(--fs-xl);width:32px;text-align:center;">📅</span><div style="flex:1;"><div data-i18n="nav_season_title" data-i18n-fallback="Saison-Kalender" style="font-size:var(--fs-md);font-weight:700;color:var(--text);">Saison-Kalender</div><div data-i18n="nav_season_sub" data-i18n-fallback="Was hat wann Saison?" style="font-size:var(--fs-sm);color:var(--muted);">Was hat wann Saison?</div></div><span style="color:var(--muted);">›</span></div>
+    <div onclick="menuNav('farm')" style="display:flex;align-items:center;gap:12px;padding:12px 15px;border-bottom:1px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent;"><span style="font-size:var(--fs-xl);width:32px;text-align:center;">🌱</span><div style="flex:1;"><div data-i18n="nav_blatt_title" data-i18n-fallback="Samenflug" style="font-size:var(--fs-md);font-weight:700;color:var(--text);">Samenflug</div><div data-i18n="nav_blatt_sub" data-i18n-fallback="Flieg und pflanze deinen Wald" style="font-size:var(--fs-sm);color:var(--muted);">Flieg und pflanze deinen Wald</div></div><span style="color:var(--muted);">›</span></div>
     <div onclick="menuNav('market')" style="display:flex;align-items:center;gap:12px;padding:12px 15px;border-bottom:1px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent;"><span style="font-size:var(--fs-xl);width:32px;text-align:center;">🛒</span><div style="flex:1;"><div data-i18n="nav_market_title" data-i18n-fallback="Marktplatz" style="font-size:var(--fs-md);font-weight:700;color:var(--text);">Marktplatz</div><div data-i18n="nav_market_sub" data-i18n-fallback="Tauschen & Verkaufen" style="font-size:var(--fs-sm);color:var(--muted);">Tauschen & Verkaufen</div></div><span style="color:var(--muted);">›</span></div>
     <div onclick="menuNav('remedies')" style="display:flex;align-items:center;gap:12px;padding:12px 15px;border-bottom:1px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent;"><span style="font-size:var(--fs-xl);width:32px;text-align:center;">💊</span><div style="flex:1;"><div data-i18n="nav_remedies_title" data-i18n-fallback="Heilmittel" style="font-size:var(--fs-md);font-weight:700;color:var(--text);">Heilmittel</div><div data-i18n="nav_remedies_sub" data-i18n-fallback="Natürliche Hausmittel" style="font-size:var(--fs-sm);color:var(--muted);">Natürliche Hausmittel</div></div><span style="color:var(--muted);">›</span></div>
     <div onclick="menuNav('map')" style="display:flex;align-items:center;gap:12px;padding:12px 15px;cursor:pointer;-webkit-tap-highlight-color:transparent;"><span style="font-size:var(--fs-xl);width:32px;text-align:center;">🗺️</span><div style="flex:1;"><div data-i18n="nav_map_title" data-i18n-fallback="Karte" style="font-size:var(--fs-md);font-weight:700;color:var(--text);">Karte</div><div data-i18n="nav_map_sub" data-i18n-fallback="Fundorte & Standorte" style="font-size:var(--fs-sm);color:var(--muted);">Fundorte & Standorte</div></div><span style="color:var(--muted);">›</span></div>
@@ -4282,100 +4249,10 @@ window._gsArtenFehlstart = function () {
 
 </div>
 
-<div class="screen" id="screen-farm" style="background:var(--g-bg);">
-<div style="background:#1b5e20;display:flex;align-items:center;padding:10px 14px;position:sticky;top:0;z-index:50;flex-shrink:0;"><button onclick="gsGoBack()" aria-label="Zurück" style="width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:var(--fs-2xl);font-weight:300;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;">&#8249;</button><span data-i18n="farm_brand" style="font-size:var(--fs-lg);font-weight:800;color:#fff;margin-left:10px;">🎮 BlattFänger</span></div>
-
-  <!-- Farm Header -->
-  <div id="farm-header" style="background:var(--hero-bg);padding:14px 16px 10px;color:#fff;position:relative;overflow:hidden;">
-    <div style="position:absolute;right:-20px;top:-20px;font-size:100px;opacity:.08;">🌾</div>
-    <div style="display:flex;align-items:center;justify-content:space-between;">
-      <div>
-        <div data-i18n="farm_title" style="font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;">🚜 Mein BlattFänger</div>
-        <div id="farm-level-label" data-i18n="farm_level_init" style="font-size:var(--fs-sm);opacity:.85;margin-top:2px;">Level 1 · Anfänger-Garten</div>
-      </div>
-      <div style="text-align:right;">
-        <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;"><div id="farm-combo" style="display:none;background:#ff6f00;color:#fff;padding:3px 8px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;"></div><div style="font-size:var(--fs-xl);font-weight:800;font-family:'Playfair Display',serif;" id="farm-coins">🌾 0</div></div>
-        <div data-i18n="farm_harvest_points" style="font-size:var(--fs-xs);opacity:.8;">Ernte-Punkte</div>
-      </div>
-    </div>
-    <!-- XP Bar -->
-    <div style="margin-top:10px;background:rgba(255,255,255,.2);border-radius:var(--r-sm);height:8px;overflow:hidden;">
-      <div id="farm-xp-bar" style="height:100%;background:linear-gradient(90deg,#ffeb3b,#ff9800);border-radius:var(--r-sm);transition:width var(--dur-slow);width:0%;"></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;margin-top:3px;font-size:var(--fs-xs);opacity:.75;">
-      <span id="farm-xp-label">0 XP</span>
-      <span id="farm-xp-next" data-i18n="farm_xp_next_init">100 XP zum nächsten Level</span>
-    </div>
-  </div>
-
-  <!-- Resource bar -->
-  <div style="display:flex;gap:6px;padding:8px 12px;background:var(--card);border-bottom:1px solid #f0f0f0;overflow-x:auto;scrollbar-width:none;">
-    <div class="farm-res" id="res-water">💧 <span id="farm-water">10</span></div>
-    <div class="farm-res" id="res-fert">🌱 <span id="farm-fert">5</span></div>
-    <div class="farm-res" id="res-seeds">🌰 <span id="farm-seeds">3</span></div>
-    <div class="farm-res" id="res-tools">🔧 <span id="farm-tools">2</span></div>
-    <div class="farm-res" onclick="openFarmShop()" style="background:var(--bg-yellow-soft);border-color:#ffc107;cursor:pointer;">🏪 Shop</div>
-  </div>
-
-  <!-- Farm Grid -->
-  <div style="padding:10px 12px 4px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <span data-i18n="farm_my_fields" style="font-size:var(--fs-md);font-weight:700;color:var(--g-dark);">🌱 Meine Felder</span>
-      <button onclick="addFarmPlot()" data-i18n="farm_add_field" style="padding:5px 12px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">+ Feld</button>
-    </div>
-    <div id="farm-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"></div>
-  </div>
-
-  <!-- Animals Section -->
-  <div style="padding:8px 12px 4px;margin-top:4px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <span data-i18n="farm_my_animals" style="font-size:var(--fs-md);font-weight:700;color:var(--g-dark);">🐔 Meine Tiere</span>
-      <button onclick="openAnimalShop()" data-i18n="farm_buy_animal_btn" style="padding:5px 12px;background:var(--bg-warn-soft);color:var(--c-warn-d);border:1.5px solid #ffcc80;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">+ Tier kaufen</button>
-    </div>
-    <div id="farm-animals" style="display:flex;gap:7px;flex-wrap:wrap;"></div>
-  </div>
-
-  <!-- Buildings -->
-  <div style="padding:8px 12px 4px;margin-top:4px;">
-    <div data-i18n="farm_buildings" style="font-size:var(--fs-md);font-weight:700;color:var(--g-dark);margin-bottom:6px;">🏠 Gebäude</div>
-    <div id="farm-buildings" style="display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;"></div>
-  </div>
-
-  <!-- Quests -->
-  <div style="padding:8px 12px 20px;margin-top:4px;">
-    <div data-i18n="farm_daily_quests" style="font-size:var(--fs-md);font-weight:700;color:var(--g-dark);margin-bottom:6px;">📋 Tägliche Aufgaben</div>
-    <div id="farm-quests"></div>
-  </div>
+<div class="screen" id="screen-farm" style="background:#0d2230;">
+<div style="background:#1b5e20;display:flex;align-items:center;padding:10px 14px;position:sticky;top:0;z-index:50;flex-shrink:0;"><button onclick="gsGoBack()" aria-label="Zurück" style="width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:var(--fs-2xl);font-weight:300;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;">&#8249;</button><span data-i18n="farm_brand" style="font-size:var(--fs-lg);font-weight:800;color:#fff;margin-left:10px;">🌱 Samenflug</span></div>
+  <div id="sf-lobby-ort"></div>
 </div>
-
-<!-- FARM SHOP MODAL -->
-<div class="modal-overlay" id="modal-farm-shop" onclick="if(event.target===this)closeModal('modal-farm-shop')">
-  <div class="modal" style="position:relative;">
-    <div class="mhandle"></div>
-    <button class="modal-close-btn" onclick="closeModal('modal-farm-shop')" aria-label="Schliessen">&#x2715;</button>
-    <div class="mhdr">
-      <span class="memoji">🏪</span>
-      <div><h2 data-i18n="farm_shop_title">Farm-Shop</h2><p data-i18n="farm_shop_sub">Kaufe Samen, Tiere &amp; mehr</p></div>
-    </div>
-    <div class="mbody" id="farm-shop-body" style="max-height:65vh;overflow-y:auto;"></div>
-  </div>
-</div>
-
-<!-- FARM HARVEST MODAL -->
-<div class="modal-overlay" id="modal-farm-harvest" onclick="if(event.target===this)closeModal('modal-farm-harvest')">
-  <div class="modal" style="position:relative;text-align:center;">
-    <div class="mhandle"></div>
-    <button class="modal-close-btn" onclick="closeModal('modal-farm-harvest')" aria-label="Schliessen">&#x2715;</button>
-    <div style="padding:30px 24px;">
-      <div id="harvest-emoji" style="font-size:72px;margin-bottom:12px;animation:bounce .6s ease infinite alternate;">🌽</div>
-      <h2 id="harvest-title" style="font-family:'Playfair Display',serif;color:var(--g-dark);font-size:var(--fs-2xl);margin-bottom:6px;"></h2>
-      <p id="harvest-msg" style="color:var(--muted);font-size:var(--fs-md);line-height:1.5;"></p>
-      <div id="harvest-reward" style="margin:16px 0;padding:12px;background:var(--bg-success-soft);border-radius:var(--r-md);font-size:var(--fs-lg);font-weight:700;color:var(--g-dark);"></div>
-      <button onclick="closeModal('modal-farm-harvest')" data-i18n="farm_harvest_super" style="width:100%;padding:13px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-lg);font-weight:700;cursor:pointer;font-family:inherit;">🎉 Super!</button>
-    </div>
-  </div>
-</div>
-
 
 <!-- ═══ SAISONKALENDER ════════════════════════════════════════ -->
 <div class="screen" id="screen-season">
@@ -7685,6 +7562,10 @@ html, body{ scroll-behavior: smooth; }
       <button class="menu-item" onclick="menuNav('season')" id="mi-season">
         <div class="menu-item-icon" style="background:var(--bg-success-soft);">📅</div>
         <span class="menu-item-label" data-i18n="menu_saisonkalender" data-i18n-fallback="Saisonkalender">Saisonkalender</span>
+      </button>
+      <button class="menu-item" onclick="menuNav('farm')" id="mi-farm">
+        <div class="menu-item-icon" style="background:var(--bg-success-soft);">🌱</div>
+        <span class="menu-item-label">Samenflug</span>
       </button>
       <button class="menu-item" onclick="closeMainMenu();setTimeout(openLightMeter,30)" id="mi-light">
         <div class="menu-item-icon" style="background:#fffde7;">💡</div>
@@ -17445,122 +17326,74 @@ window.GS_I18N_JS_STRINGS = {
   'harvest_saved':             '✅ Ernte gespeichert!',
   // ── v28.63 BlattFänger (Farm-Spiel) — Batch H_Farm, voll ──────────
   // Statisches screen-farm HTML
-  'farm_brand':                '🎮 BlattFänger',
-  'farm_title':                '🚜 Mein BlattFänger',
-  'farm_harvest_points':       'Ernte-Punkte',
-  'farm_my_fields':            '🌱 Meine Felder',
-  'farm_add_field':            '+ Feld',
-  'farm_my_animals':           '🐔 Meine Tiere',
-  'farm_buy_animal_btn':       '+ Tier kaufen',
-  'farm_buildings':            '🏠 Gebäude',
-  'farm_daily_quests':         '📋 Tägliche Aufgaben',
-  'farm_shop_title':           'Farm-Shop',
-  'farm_shop_sub':             'Kaufe Samen, Tiere & mehr',
-  'farm_harvest_super':        '🎉 Super!',
+  'nav_blatt_title':           'Samenflug',
+  'nav_blatt_sub':             'Flieg und pflanze deinen Wald',
+  'farm_brand':                '🌱 Samenflug',
+  'sf_los': 'Samen fliegen lassen',
+  'sf_neuerSamen': 'Nächster Samen',
+  'sf_weiterFliegen': 'Weiterfliegen ab {1} m',
+  'sf_startWahl': 'Start bei einem deiner Bäume:',
+  'sf_leererWald': 'Noch steht kein Baum. Wo dein erster Samen landet, wächst einer.',
+  'sf_bestzeile': 'Weitester Flug · Bäume: {1} · Flüge: {2}',
+  'sf_waldName': 'Dein Wald: {1} Bäume, weitester Flug {2} m',
+  'sf_auftraege': 'Deine Aufträge',
+  'sf_auftrag_strecke': 'Flieg {1} m in einem Flug',
+  'sf_auftrag_tropfen': 'Sammle {1} Tautropfen in einem Flug',
+  'sf_auftrag_kronen': 'Kronensprünge in einem Flug: {1}',
+  'sf_auftrag_thermik': 'Aufwinde nutzen in einem Flug: {1}',
+  'sf_auftrag_hoehe': 'Steig {1} m über den Boden',
+  'sf_samenTitel': 'Dein Samen',
+  'sf_samenAb': 'noch {1} Aufträge',
+  'sf_samen_0': 'Löwenzahn',
+  'sf_samen_1': 'Ahorn',
+  'sf_samen_2': 'Distel',
+  'sf_art_0': 'ausgewogen',
+  'sf_art_1': 'stürzt schnell, springt hoch',
+  'sf_art_2': 'schwebt lange',
+  'sf_anleitungTitel': 'So fliegst du',
+  'sf_regel1': 'Halten: der Schirm ist offen und schwebt. Loslassen: Sturzflug. Nach dem Sturz wieder halten schiesst dich hoch.',
+  'sf_regel2': 'In hellen Aufwinden halten, dann steigst du.',
+  'sf_regel3': 'Wo du landest, wächst ein Baum. Stürz in die Krone eines deiner Bäume, sie schleudert dich weiter.',
+  'sf_regel4': 'Tautropfen geben Schub und machen deinen Baum grösser. Im Wasser wächst nichts.',
+  'sf_verstanden': 'Verstanden',
+  'sf_halteZumStart': 'Halten, um loszufliegen',
+  'sf_tippLos': 'Jetzt loslassen: Sturzflug',
+  'sf_tippOeffnen': 'Wieder halten: hochschiessen',
+  'sf_tastatur': 'Flugfeld. Leertaste halten öffnet den Schirm, loslassen stürzt, P pausiert.',
+  'sf_ton': 'Ton an oder aus',
+  'sf_pause': 'Pause',
+  'sf_gespeichert': 'Dein Flug ist gespeichert.',
+  'sf_weiter': 'Weiter',
+  'sf_zumWald': 'Zu meinem Wald',
+  'sf_rekord': 'Neuer weitester Flug!',
+  'sf_versunken': 'Im Wasser versunken',
+  'sf_gewachsen': 'Gewachsen: {1}',
+  'sf_groesser': 'Dein Baum wächst: {1}',
+  'sf_bilanz': 'Tautropfen {1} · Kronensprünge {2}.',
+  'sf_bisRekord': 'Bis zur Bestweite fehlten {1} m.',
+  'sf_baum_0': 'Linde',
+  'sf_baum_1': 'Weide',
+  'sf_baum_2': 'Föhre',
+  'sf_baum_3': 'Arve',
+  'sf_baum_4': 'Birke',
+  'sf_schwung': 'Schwung!',
+  'sf_kronensprung': 'Kronensprung!',
+  'sf_aufwind': 'Aufwind',
+  'sf_vogel': 'Ein Vogel nimmt dich mit!',
+  'sf_ladefehler': 'Das Spiel konnte nicht geladen werden. Beim ersten Mal braucht es Empfang.',
+  'sf_erneut': 'Nochmal versuchen',
+  'sf_speicher_voll': 'Speicher voll: Dein Wald wird gerade nicht gesichert.',
+
   // HUD / Level
-  'farm_levelup_title':        'Level Up!',
-  'farm_levelup_now':          'Du bist jetzt',
-  'farm_levelup_reward':       '+1 Level · Neue Inhalte freigeschaltet!',
-  'farm_level_word':           'Level',
-  'farm_xp_label':             'XP',
-  'farm_xp_until':             'XP bis Level',
-  'farm_level_init':           'Level 1 · Anfänger-Garten',
-  'farm_xp_next_init':         '100 XP zum nächsten Level',
   // Felder
-  'farm_not_enough_cost':      'Nicht genug Münzen! Kosten:',
-  'farm_max_fields':           'Maximale Feldanzahl (12) erreicht!',
-  'farm_grid_empty':           'Klicke "+ Feld" um dein erstes Feld anzulegen.',
-  'farm_plot_empty':           'Leer',
-  'farm_wait_pre':             'Noch',
-  'farm_minutes_harvest':      'Minuten bis zur Ernte!',
-  'farm_seed_select_title':    '🌱 Welche Pflanze einsetzen?',
-  'farm_unit_min':             'Min',
-  'farm_no_seeds':             'Keine Samen mehr! Kaufe im Shop.',
   // Ernte
-  'farm_combo':                'COMBO',
-  'farm_harvested':            'geerntet!',
-  'farm_rare_plant':           '⭐ SELTENE PFLANZE!',
-  'farm_good_harvest':         'Gute Ernte!',
-  'farm_combo_x':              'Combo!',
-  'farm_quest_done_title':     'Quest abgeschlossen!',
   // Tiere
-  'farm_animals_empty':        'Noch keine Tiere. Kaufe dein erstes Tier im Shop!',
-  'farm_minutes_production':   'Minuten bis zur nächsten Produktion!',
-  'farm_animal_tended':        'versorgt!',
-  'farm_collected':            'wurde gesammelt!',
-  'farm_lv':                   'Lv.',
   // Shop
-  'farm_shop_resources':       '🛒 Ressourcen kaufen',
-  'farm_shop_animals':         '🐾 Tiere kaufen',
-  'farm_owned':                'Besitz',
-  'farm_res_seeds':            'Samen (×5)',
-  'farm_res_water':            'Wasser (×10)',
-  'farm_res_fert':             'Dünger (×3)',
-  'farm_res_tools':            'Werkzeug (×2)',
-  'farm_not_enough':           'Nicht genug Münzen!',
-  'farm_not_enough_need':      'Nicht genug Münzen! Benötigt:',
-  'farm_bought':               'gekauft!',
-  'farm_new_animal':           'Du hast ein neues Tier!',
-  'farm_collect_every_pre':    'Sammle',
-  'farm_every':                'alle',
-  'farm_minutes':              'Minuten',
   // Quests (Daten)
-  'farm_quest_harvest3_name':  'Erntezeit',
-  'farm_quest_harvest3_desc':  'Ernte 3 Felder',
-  'farm_quest_harvest3_reward':'+30 🌾 +15 XP',
-  'farm_quest_water5_name':    'Wassermangel',
-  'farm_quest_water5_desc':    'Giesse 5x (Ressource verwenden)',
-  'farm_quest_water5_reward':  '+20 🌾 +10 XP',
-  'farm_quest_collect2_name':  'Tierfreund',
-  'farm_quest_collect2_desc':  'Sammle 2x von Tieren',
-  'farm_quest_collect2_reward':'+25 🌾 +12 XP',
-  'farm_quest_plant5_name':    'Grüner Daumen',
-  'farm_quest_plant5_desc':    'Pflanze 5 Felder',
-  'farm_quest_plant5_reward':  '+35 🌾 +20 XP',
-  'farm_quest_earn50_name':    'Händler',
-  'farm_quest_earn50_desc':    'Verdiene 50 🌾 Münzen',
-  'farm_quest_earn50_reward':  '+15 XP +5 Samen',
   // Level-Namen (Daten)
-  'farm_level_1':              'Anfänger',
-  'farm_level_2':              'Lehrling',
-  'farm_level_3':              'Gärtner',
-  'farm_level_4':              'Experte',
-  'farm_level_5':              'Meister',
-  'farm_level_6':              'Profi',
-  'farm_level_7':              'Veteran',
-  'farm_level_8':              'Legende',
-  'farm_level_9':              'Champion',
-  'farm_level_10':             'Grandmaster',
   // Pflanzen (Daten)
-  'farm_crop_wheat':           'Weizen',
-  'farm_crop_corn':            'Mais',
-  'farm_crop_carrot':          'Karotte',
-  'farm_crop_strawberry':      'Erdbeere',
-  'farm_crop_tomato':          'Tomate',
-  'farm_crop_pumpkin':         'Kürbis',
-  'farm_crop_sunflower':       'Sonnenblume',
-  'farm_crop_potato':          'Kartoffel',
-  'farm_crop_pepper':          'Paprika',
-  'farm_crop_watermelon':      'Wassermelone',
-  'farm_crop_mushroom':        'Pilz',
-  'farm_crop_blueberry':       'Blaubeere',
   // Tiere (Daten) — Name + Produkt
-  'farm_animal_chicken':       'Huhn',
-  'farm_animalprod_chicken':   '🥚 Ei',
-  'farm_animal_cow':           'Kuh',
-  'farm_animalprod_cow':       '🥛 Milch',
-  'farm_animal_sheep':         'Schaf',
-  'farm_animalprod_sheep':     '🧶 Wolle',
-  'farm_animal_bee':           'Biene',
-  'farm_animalprod_bee':       '🍯 Honig',
-  'farm_animal_pig':           'Schwein',
-  'farm_animalprod_pig':       '🥓 Fleisch',
   // Gebäude (Daten) — nur Name (desc wird nie gerendert)
-  'farm_bldg_well':            'Brunnen',
-  'farm_bldg_silo':            'Silo',
-  'farm_bldg_bakery':          'Bäckerei',
-  'farm_bldg_market':          'Markt',
-  'farm_bldg_greenhouse':      'Gewächshaus',
   // ── v29.70 Pilz-/Garten-Lern-UI (Anfänger-Ampel, Steckbrief, Sammelkalender, Lern-Hub) ──
   'amp_anfaenger':             'Anfänger-geeignet',
   'amp_fortgeschritten':       'Für Fortgeschrittene',
@@ -29315,8 +29148,8 @@ function switchTab(t, btn) {
   // enthaelt ueberhaupt kein <canvas>. Auch window.gcGame wurde nirgends
   // gesetzt, die aeussere Bedingung konnte also nie zutreffen.
   if (t === 'season') { initSeasonCalendar(); }
-  // v33.126: der BlattFänger wird beim Betreten gezeichnet (vorher blieb er leer bis zum ersten 30-Sekunden-Takt).
-  if (t === 'farm') { try { updateFarmHUD(); renderFarmGrid(); renderFarmAnimals(); renderFarmBuildings(); renderFarmQuests(); } catch(e){ console.warn('[farm]', e); } }
+  // v33.126: der Samenflug (früher Hof, dann BlattFänger) zeichnet sich beim Betreten selbst.
+  if (t === 'farm') { gsSamenOeffnen(); }
   if (t === 'social') {
     initSocialFeed();
     if (typeof gsInitPullToRefresh === 'function') gsInitPullToRefresh('screen-social', function(){ showProfileToast('🔄 Aktualisiert','info'); setTimeout(initSocialFeed,300); });
@@ -63196,6 +63029,7 @@ const MENU_ITEMS = [
   {label:'👥 Freunde & Folgen', sub:'Folge anderen, finde Freunde', action:"gsFriendsOpenModal()", tags:['freunde','folgen','follow','friend','followers','fanbase','instagram']},
   {label:'🛒 Marktplatz', sub:'Kaufen & Verkaufen', action:"menuNav('market')", tags:['markt','kaufen','verkaufen','bieten','angebot','pflanze kaufen']},
   {label:'📅 Saisonkalender', sub:'Was wann ernten/pflanzen', action:"menuNav('season')", tags:['saison','kalender','monat','wann','erntezeit']},
+  {label:'🌱 Samenflug', sub:'Flieg und pflanze deinen Wald', action:"menuNav('farm')", tags:['spiel','spielen','samen','samenflug','wald','baum','game','highscore']},
   {label:'🍲 Rezepte', sub:'Wildkräuter-Rezepte', action:"menuNav('recipes')", tags:['rezept','kochen','küche','essen','zubereiten','wildkraut']},
   {label:'🌿 Heilmittel', sub:'Naturheilkunde', action:"menuNav('remedies')", tags:['heilmittel','tee','salbe','heilpflanze','medizin','alternativ']},
   {label:'📚 Gartenwissen', sub:'Aus dem Lehrmittel', action:"menuNav('wissen')", tags:['wissen','lernen','trachten','boden','düngung','mischkultur','fruchtfolge']},
@@ -66028,6 +65862,86 @@ function gsTrackComputeStats(track) {
 // Three.js lazy-Loader (nur wenn 3D-View geöffnet)
 window._gsThreeLoaded = false;
 window._gsThreeLoading = null;
+// ── v33.126 Samenflug: das Spiel liegt in assets/game/ und wird erst beim Betreten geladen ──
+function gsSamenTexte() {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  return { name: 'Samenflug',
+    los: _t('sf_los', 'Samen fliegen lassen'),
+    neuerSamen: _t('sf_neuerSamen', 'Nächster Samen'),
+    weiterFliegen: _t('sf_weiterFliegen', 'Weiterfliegen ab {1} m'),
+    startWahl: _t('sf_startWahl', 'Start bei einem deiner Bäume:'),
+    leererWald: _t('sf_leererWald', 'Noch steht kein Baum. Wo dein erster Samen landet, wächst einer.'),
+    bestzeile: _t('sf_bestzeile', 'Weitester Flug · Bäume: {1} · Flüge: {2}'),
+    waldName: _t('sf_waldName', 'Dein Wald: {1} Bäume, weitester Flug {2} m'),
+    auftraege: _t('sf_auftraege', 'Deine Aufträge'),
+    auftrag_strecke: _t('sf_auftrag_strecke', 'Flieg {1} m in einem Flug'),
+    auftrag_tropfen: _t('sf_auftrag_tropfen', 'Sammle {1} Tautropfen in einem Flug'),
+    auftrag_kronen: _t('sf_auftrag_kronen', 'Kronensprünge in einem Flug: {1}'),
+    auftrag_thermik: _t('sf_auftrag_thermik', 'Aufwinde nutzen in einem Flug: {1}'),
+    auftrag_hoehe: _t('sf_auftrag_hoehe', 'Steig {1} m über den Boden'),
+    samenTitel: _t('sf_samenTitel', 'Dein Samen'),
+    samenAb: _t('sf_samenAb', 'noch {1} Aufträge'),
+    anleitungTitel: _t('sf_anleitungTitel', 'So fliegst du'),
+    regel1: _t('sf_regel1', 'Halten: der Schirm ist offen und schwebt. Loslassen: Sturzflug. Nach dem Sturz wieder halten schiesst dich hoch.'),
+    regel2: _t('sf_regel2', 'In hellen Aufwinden halten, dann steigst du.'),
+    regel3: _t('sf_regel3', 'Wo du landest, wächst ein Baum. Stürz in die Krone eines deiner Bäume, sie schleudert dich weiter.'),
+    regel4: _t('sf_regel4', 'Tautropfen geben Schub und machen deinen Baum grösser. Im Wasser wächst nichts.'),
+    verstanden: _t('sf_verstanden', 'Verstanden'),
+    halteZumStart: _t('sf_halteZumStart', 'Halten, um loszufliegen'),
+    tippLos: _t('sf_tippLos', 'Jetzt loslassen: Sturzflug'),
+    tippOeffnen: _t('sf_tippOeffnen', 'Wieder halten: hochschiessen'),
+    tastatur: _t('sf_tastatur', 'Flugfeld. Leertaste halten öffnet den Schirm, loslassen stürzt, P pausiert.'),
+    ton: _t('sf_ton', 'Ton an oder aus'),
+    pause: _t('sf_pause', 'Pause'),
+    gespeichert: _t('sf_gespeichert', 'Dein Flug ist gespeichert.'),
+    weiter: _t('sf_weiter', 'Weiter'),
+    zumWald: _t('sf_zumWald', 'Zu meinem Wald'),
+    rekord: _t('sf_rekord', 'Neuer weitester Flug!'),
+    versunken: _t('sf_versunken', 'Im Wasser versunken'),
+    gewachsen: _t('sf_gewachsen', 'Gewachsen: {1}'),
+    groesser: _t('sf_groesser', 'Dein Baum wächst: {1}'),
+    bilanz: _t('sf_bilanz', 'Tautropfen {1} · Kronensprünge {2}.'),
+    bisRekord: _t('sf_bisRekord', 'Bis zur Bestweite fehlten {1} m.'),
+    schwung: _t('sf_schwung', 'Schwung!'),
+    kronensprung: _t('sf_kronensprung', 'Kronensprung!'),
+    aufwind: _t('sf_aufwind', 'Aufwind'),
+    vogel: _t('sf_vogel', 'Ein Vogel nimmt dich mit!'),
+    samen: [_t('sf_samen_0', 'Löwenzahn'), _t('sf_samen_1', 'Ahorn'), _t('sf_samen_2', 'Distel')],
+    samenArt: [_t('sf_art_0', 'ausgewogen'), _t('sf_art_1', 'stürzt schnell, springt hoch'), _t('sf_art_2', 'schwebt lange')],
+    baum: [_t('sf_baum_0', 'Linde'), _t('sf_baum_1', 'Weide'), _t('sf_baum_2', 'Föhre'), _t('sf_baum_3', 'Arve'), _t('sf_baum_4', 'Birke')] };
+}
+var _gsSamenLaedt = null;
+function _gsSamenLaden() {
+  if (window.GSSamen) return Promise.resolve();
+  if (_gsSamenLaedt) return _gsSamenLaedt;
+  _gsSamenLaedt = new Promise(function (ja, nein) {
+    var sk = document.createElement('script');
+    sk.src = '/assets/game/samenflug.v1.js'.slice(location.protocol === 'file:' ? 1 : 0);
+    sk.onload = function () { window.GSSamen ? ja() : nein(); };
+    sk.onerror = nein;
+    document.head.appendChild(sk);
+  }).catch(function (e) { _gsSamenLaedt = null; throw e; });
+  return _gsSamenLaedt;
+}
+function gsSamenOeffnen() {
+  var ort = document.getElementById('sf-lobby-ort'); if (!ort) return Promise.resolve();
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  return _gsSamenLaden().then(function () {
+    GSSamen.oeffne(ort, {
+      texte: gsSamenTexte,
+      konto: function () { try { return localStorage.getItem('gs_sb_uid') || 'gast'; } catch (_) { return 'gast'; } },
+      meldeVoll: function () { gsToast(_t('sf_speicher_voll', 'Speicher voll: Dein Wald wird gerade nicht gesichert.'), 'warning', 6000); }
+    });
+  }).catch(function () {
+    ort.textContent = '';
+    var p = document.createElement('p'); p.style.cssText = 'color:#eef6ee;text-align:center;padding:40px 20px;';
+    p.textContent = _t('sf_ladefehler', 'Das Spiel konnte nicht geladen werden. Beim ersten Mal braucht es Empfang.');
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = _t('sf_erneut', 'Nochmal versuchen');
+    b.style.cssText = 'display:block;margin:0 auto;min-height:44px;padding:0 22px;border:0;border-radius:12px;background:#ffe08a;color:#23170a;font-weight:800;';
+    b.onclick = gsSamenOeffnen; ort.appendChild(p); ort.appendChild(b);
+  });
+}
+
 function _gsLoadThree() {
   if (typeof THREE !== 'undefined') { window._gsThreeLoaded = true; return Promise.resolve(); }
   if (window._gsThreeLoading) return window._gsThreeLoading;
@@ -82796,60 +82710,6 @@ function _gsPflanzungUmziehen(id, zielId) {
 }
 window._gsPflanzungUmziehen = _gsPflanzungUmziehen;
 
-// VIRTUELLER GARTEN / FARM (Hay Day Style)
-
-const FARM_CROPS = {
-  wheat:    {name:'Weizen',    emoji:'🌾', growMinutes:0.5, xp:5,  coins:3,  cost:1,  rarity:'common'},
-  corn:     {name:'Mais',      emoji:'🌽', growMinutes:1,   xp:8,  coins:5,  cost:2,  rarity:'common'},
-  carrot:   {name:'Karotte',   emoji:'🥕', growMinutes:2,   xp:12, coins:8,  cost:3,  rarity:'common'},
-  strawberry:{name:'Erdbeere', emoji:'🍓', growMinutes:5,   xp:18, coins:12, cost:5,  rarity:'uncommon'},
-  tomato:   {name:'Tomate',    emoji:'🍅', growMinutes:10,  xp:25, coins:18, cost:8,  rarity:'uncommon'},
-  pumpkin:  {name:'Kürbis',    emoji:'🎃', growMinutes:20,  xp:40, coins:30, cost:12, rarity:'rare'},
-  sunflower:{name:'Sonnenblume',emoji:'🌻',growMinutes:15,  xp:30, coins:25, cost:10, rarity:'rare'},
-  potato:   {name:'Kartoffel', emoji:'🥔', growMinutes:3,   xp:15, coins:10, cost:4,  rarity:'common'},
-  pepper:   {name:'Paprika',   emoji:'🫑', growMinutes:8,   xp:20, coins:15, cost:6,  rarity:'uncommon'},
-  watermelon:{name:'Wassermelone',emoji:'🍉',growMinutes:30, xp:50, coins:40, cost:15, rarity:'rare'},
-  mushroom: {name:'Pilz',      emoji:'🍄', growMinutes:25,  xp:45, coins:35, cost:13, rarity:'rare'},
-  blueberry:{name:'Blaubeere', emoji:'🫐', growMinutes:12,  xp:22, coins:16, cost:7,  rarity:'uncommon'},
-};
-
-const FARM_ANIMALS = {
-  chicken:{name:'Huhn',     emoji:'🐔', produces:'🥚 Ei',     intervalMinutes:10, xp:8,  cost:20,  unlockLevel:1},
-  cow:    {name:'Kuh',      emoji:'🐄', produces:'🥛 Milch',   intervalMinutes:30, xp:20, cost:60,  unlockLevel:3},
-  sheep:  {name:'Schaf',    emoji:'🐑', produces:'🧶 Wolle',   intervalMinutes:45, xp:25, cost:80,  unlockLevel:4},
-  bee:    {name:'Biene',    emoji:'🐝', produces:'🍯 Honig',   intervalMinutes:60, xp:30, cost:100, unlockLevel:5},
-  pig:    {name:'Schwein',  emoji:'🐷', produces:'🥓 Fleisch',  intervalMinutes:120,xp:50, cost:150, unlockLevel:7},
-};
-
-const FARM_BUILDINGS = {
-  well:     {name:'Brunnen',    emoji:'🪣', desc:'Gratis Wasser', unlockLevel:1, cost:0},
-  silo:     {name:'Silo',       emoji:'🏚️', desc:'+10 Lagerplatz', unlockLevel:2, cost:50},
-  bakery:   {name:'Bäckerei',   emoji:'🏠', desc:'Verarbeite Ernte', unlockLevel:4, cost:120},
-  market:   {name:'Markt',      emoji:'🏪', desc:'Verkaufe Waren', unlockLevel:3, cost:80},
-  greenhouse:{name:'Gewächshaus',emoji:'🏡',desc:'Schnelleres Wachstum', unlockLevel:6, cost:200},
-};
-
-// XP table for levels
-const XP_FOR_LEVEL = [0,100,250,450,700,1000,1400,1850,2400,3100,4000];
-function getLevelFromXP(xp) {
-  for (let i = XP_FOR_LEVEL.length - 1; i >= 0; i--) {
-    if (xp >= XP_FOR_LEVEL[i]) return i + 1;
-  }
-  return 1;
-}
-function getXPForNextLevel(level) { return XP_FOR_LEVEL[Math.min(level, XP_FOR_LEVEL.length-1)]; }
-
-const LEVEL_NAMES = ['','Anfänger','Lehrling','Gärtner','Experte','Meister','Profi','Veteran','Legende','Champion','Grandmaster'];
-
-// v28.63: i18n-Helfer für Farm-Daten-Objekte (zentral → DRY, übersetzt Crops/Tiere/Gebäude/Level)
-function _farmT(k, f){ return (window.gsI18n && gsI18n.t) ? gsI18n.t(k, f) : f; }
-function _farmCropName(key){ var c = FARM_CROPS[key]; return c ? _farmT('farm_crop_'+key, c.name) : ''; }
-function _farmAnimalName(key){ var a = FARM_ANIMALS[key]; return a ? _farmT('farm_animal_'+key, a.name) : ''; }
-function _farmAnimalProd(key){ var a = FARM_ANIMALS[key]; return a ? _farmT('farm_animalprod_'+key, a.produces) : ''; }
-function _farmBldgName(key){ var b = FARM_BUILDINGS[key]; return b ? _farmT('farm_bldg_'+key, b.name) : ''; }
-function _farmLevelName(level){ return _farmT('farm_level_'+level, LEVEL_NAMES[level] || ('Level '+level)); }
-
-// Farm state
 
 // ═══ ADMIN MODE ══════════════════════════════════════════════
 // IS_ADMIN moved to top of script
@@ -82922,478 +82782,6 @@ async function doAdminLogin() {
 }
 
 
-
-// v29.45 P1-Resilienz: korruptes gs_farm darf NICHT JSON.parse auf Modul-Ebene werfen
-// (sonst stirbt das ganze Haupt-<script> → App tot). Safe-Parse mit Default-Fallback.
-function _gsFarmDefault(){ return {
-  coins: 0,
-  xp: 0,
-  resources: {water:10, fertilizer:5, seeds:3, tools:2},
-  plots: [],
-  animals: {},
-  buildings: {well:{level:1}},
-  quests: [],
-  lastSave: null,
-}; }
-var farmState;
-try {
-  var _gsFarmRaw = localStorage.getItem('gs_farm');
-  farmState = _gsFarmRaw ? JSON.parse(_gsFarmRaw) : _gsFarmDefault();
-  if (!farmState || typeof farmState !== 'object') farmState = _gsFarmDefault();
-} catch(_) { farmState = _gsFarmDefault(); }
-
-function saveFarmState() {
-  farmState.lastSave = new Date().toISOString();
-  try { localStorage.setItem('gs_farm', JSON.stringify(farmState)); } catch(_){}
-}
-
-function addCoins(n) {
-  farmState.coins += n;
-  document.getElementById('farm-coins').textContent = '🌾 ' + farmState.coins.toLocaleString();
-  const comboEl = document.getElementById('farm-combo');
-  if (comboEl && farmState.combo > 1) {
-    comboEl.textContent = '🔥 x' + farmState.combo;
-    comboEl.style.display = 'block';
-  } else if (comboEl) {
-    comboEl.style.display = 'none';
-  }
-  saveFarmState();
-}
-
-function addXP(n) {
-  const oldLevel = getLevelFromXP(farmState.xp);
-  farmState.xp += n;
-  const newLevel = getLevelFromXP(farmState.xp);
-  updateFarmHUD();
-  if (newLevel > oldLevel) {
-    showHarvest('🎉', _farmT('farm_levelup_title','Level Up!'), _farmT('farm_levelup_now','Du bist jetzt') + ' ' + _farmLevelName(newLevel) + '!', _farmT('farm_levelup_reward','+1 Level · Neue Inhalte freigeschaltet!'));
-  }
-  saveFarmState();
-}
-
-function updateFarmHUD() {
-  const level = getLevelFromXP(farmState.xp);
-  const nextXP = getXPForNextLevel(level);
-  const prevXP = XP_FOR_LEVEL[level-1] || 0;
-  const pct = Math.min(100, Math.round((farmState.xp - prevXP) / (nextXP - prevXP) * 100));
-
-  document.getElementById('farm-coins').textContent = '🌾 ' + farmState.coins.toLocaleString();
-  const comboEl = document.getElementById('farm-combo');
-  if (comboEl && farmState.combo > 1) {
-    comboEl.textContent = '🔥 x' + farmState.combo;
-    comboEl.style.display = 'block';
-  } else if (comboEl) {
-    comboEl.style.display = 'none';
-  }
-  document.getElementById('farm-level-label').textContent = _farmT('farm_level_word','Level') + ' ' + level + ' · ' + _farmLevelName(level);
-  document.getElementById('farm-xp-bar').style.width = pct + '%';
-  document.getElementById('farm-xp-label').textContent = farmState.xp + ' ' + _farmT('farm_xp_label','XP');
-  document.getElementById('farm-xp-next').textContent = (nextXP - farmState.xp) + ' ' + _farmT('farm_xp_until','XP bis Level') + ' ' + (level+1);
-  document.getElementById('farm-water').textContent = farmState.resources.water;
-  document.getElementById('farm-fert').textContent = farmState.resources.fertilizer;
-  document.getElementById('farm-seeds').textContent = farmState.resources.seeds;
-  document.getElementById('farm-tools').textContent = farmState.resources.tools;
-}
-
-// ── Farm Plots ─────────────────────────────────────────────
-function addFarmPlot() {
-  const level = getLevelFromXP(farmState.xp);
-  const cost = farmState.plots.length * 10;
-  if (farmState.coins < cost) {
-    gsToast(_farmT('farm_not_enough_cost','Nicht genug Münzen! Kosten:') + ' ' + cost + ' 🌾', 'warn');
-    return;
-  }
-  if (farmState.plots.length >= 12) {
-    gsToast(_farmT('farm_max_fields','Maximale Feldanzahl (12) erreicht!'), 'warn');
-    return;
-  }
-  if (cost > 0) farmState.coins -= cost;
-  farmState.plots.push({id:'plot_'+Date.now(), crop:null, plantedAt:null, status:'empty'});
-  saveFarmState();
-  renderFarmGrid();
-  updateFarmHUD();
-}
-
-function renderFarmGrid() {
-  const grid = document.getElementById('farm-grid');
-  if (!grid) return;
-
-  if (!farmState.plots.length) {
-    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--muted);font-size:var(--fs-md);">' + _farmT('farm_grid_empty','Klicke "+ Feld" um dein erstes Feld anzulegen.') + '</div>';
-    return;
-  }
-
-  grid.innerHTML = farmState.plots.map((plot, i) => {
-    let cropInfo = plot.crop ? FARM_CROPS[plot.crop] : null;
-    var statusClass = 'empty';
-    var emoji = '🟫';
-    var name = _farmT('farm_plot_empty','Leer');
-    let timerHtml = '';
-    let progHtml = '';
-
-    if (plot.crop && plot.plantedAt) {
-      const growMs = (FARM_CROPS[plot.crop]?.growMinutes || 5) * 60 * 1000;
-      const elapsed = Date.now() - new Date(plot.plantedAt).getTime();
-      const progress = Math.min(100, Math.round(elapsed / growMs * 100));
-
-      if (progress >= 100) {
-        statusClass = 'ready';
-        emoji = cropInfo?.emoji || '🌾';
-        name = _farmCropName(plot.crop);
-        timerHtml = '';
-      } else {
-        statusClass = 'growing';
-        emoji = cropInfo?.emoji || '🌱';
-        name = _farmCropName(plot.crop);
-        const remaining = Math.ceil((growMs - elapsed) / 60000);
-        timerHtml = '<div class="farm-plot-timer">' + (remaining < 60 ? remaining + 'm' : Math.ceil(remaining/60) + 'h') + '</div>';
-        progHtml = '<div class="farm-plot-prog"><div class="farm-plot-prog-bar" style="width:' + progress + '%;"></div></div>';
-      }
-    }
-
-    return '<div class="farm-plot ' + statusClass + '" onclick="clickPlot(' + i + ')">' +
-      timerHtml +
-      '<div class="farm-plot-emoji">' + emoji + '</div>' +
-      '<div class="farm-plot-name">' + name + '</div>' +
-      progHtml +
-      '</div>';
-  }).join('');
-}
-
-function clickPlot(idx) {
-  const plot = farmState.plots[idx];
-  if (!plot) return;
-
-  if (plot.status === 'empty' || !plot.crop) {
-    // Show seed selector
-    openSeedSelector(idx);
-    return;
-  }
-
-  if (plot.crop && plot.plantedAt) {
-    const growMs = (FARM_CROPS[plot.crop]?.growMinutes || 5) * 60 * 1000;
-    const elapsed = Date.now() - new Date(plot.plantedAt).getTime();
-    if (elapsed >= growMs) {
-      // Harvest!
-      harvestPlot(idx);
-    } else {
-      const remaining = Math.ceil((growMs - elapsed) / 60000);
-      gsToast(_farmT('farm_wait_pre','Noch') + ' ' + remaining + ' ' + _farmT('farm_minutes_harvest','Minuten bis zur Ernte!'), 'info');
-    }
-  }
-}
-
-function openSeedSelector(plotIdx) {
-  const level = getLevelFromXP(farmState.xp);
-  const crops = Object.entries(FARM_CROPS).filter(([k, v]) => farmState.resources.seeds > 0);
-
-  let html = '<div class="shop-section-title">' + _farmT('farm_seed_select_title','🌱 Welche Pflanze einsetzen?') + '</div>';
-  html += '<div class="shop-grid">';
-  Object.entries(FARM_CROPS).forEach(([key, crop]) => {
-    const canAfford = farmState.resources.seeds >= 1;
-    html += '<div class="shop-item' + (!canAfford?' disabled':'') + '" onclick="plantCrop(' + plotIdx + ',\'' + _gsOcStr(key) + '\')" style="' + (!canAfford?'opacity:.5;':'') + '">' +
-      '<span class="shop-item-emoji">' + crop.emoji + '</span>' +
-      '<div class="shop-item-name">' + _farmCropName(key) + '</div>' +
-      '<div class="shop-item-price">⏱️ ' + (crop.growMinutes < 60 ? crop.growMinutes + ' ' + _farmT('farm_unit_min','Min') : (crop.growMinutes/60).toFixed(1) + 'h') + ' · +' + crop.xp + ' XP · +' + crop.coins + ' 🌾</div>' +
-      '</div>';
-  });
-  html += '</div>';
-
-  document.getElementById('farm-shop-body').innerHTML = html;
-  document.getElementById('farm-shop-body').dataset.plotIdx = plotIdx;
-  openModal('modal-farm-shop');
-}
-
-function plantCrop(plotIdx, cropKey) {
-  if (farmState.resources.seeds < 1) {
-    gsToast(_farmT('farm_no_seeds','Keine Samen mehr! Kaufe im Shop.'), 'warn');
-    return;
-  }
-  farmState.plots[plotIdx].crop = cropKey;
-  farmState.plots[plotIdx].plantedAt = new Date().toISOString();
-  farmState.plots[plotIdx].status = 'growing';
-  farmState.resources.seeds = Math.max(0, farmState.resources.seeds - 1);
-  updateQuestProgress('plant5', 1);
-  saveFarmState();
-  closeModal('modal-farm-shop');
-  renderFarmGrid();
-  updateFarmHUD();
-}
-
-function harvestPlot(plotIdx) {
-  const plot = farmState.plots[plotIdx];
-  const crop = FARM_CROPS[plot.crop];
-  if (!crop) return;
-
-  // Combo system
-  const now = Date.now();
-  const timeSinceLastHarvest = now - (farmState.lastHarvestTime || 0);
-  if (timeSinceLastHarvest < 3000) { // within 3 seconds = combo!
-    farmState.combo = (farmState.combo || 0) + 1;
-  } else {
-    farmState.combo = 1;
-  }
-  farmState.lastHarvestTime = now;
-
-  const comboMultiplier = Math.min(5, farmState.combo);
-  const baseCoins = crop.coins + Math.floor(Math.random() * 3);
-  const coinsEarned = Math.round(baseCoins * (1 + (comboMultiplier - 1) * 0.3));
-  const xpEarned = crop.xp;
-
-  farmState.plots[plotIdx] = {id: plot.id, crop:null, plantedAt:null, status:'empty'};
-  addCoins(coinsEarned);
-  addXP(xpEarned);
-
-  // Quest progress
-  updateQuestProgress('harvest3', 1);
-  updateQuestProgress('earn50', coinsEarned);
-
-  saveFarmState();
-  renderFarmGrid();
-
-  const comboText = farmState.combo > 1 ? ' 🔥 ' + _farmT('farm_combo','COMBO') + ' x' + farmState.combo + '!' : '';
-  showHarvest(crop.emoji, _farmCropName(plot.crop) + ' ' + _farmT('farm_harvested','geerntet!') + comboText,
-    crop.rarity === 'rare' ? _farmT('farm_rare_plant','⭐ SELTENE PFLANZE!') : _farmT('farm_good_harvest','Gute Ernte!'),
-    '+' + coinsEarned + ' 🌾' + (comboMultiplier > 1 ? ' (' + comboMultiplier + 'x ' + _farmT('farm_combo_x','Combo!') + ')' : '') + ' · +' + xpEarned + ' XP');
-}
-
-function updateQuestProgress(questId, amount) {
-  if (!farmState.quests?.list) return;
-  const q = farmState.quests.list.find(x => x.id === questId);
-  if (!q || q.progress >= q.target) return;
-  q.progress = Math.min(q.target, (q.progress || 0) + amount);
-  if (q.progress >= q.target) {
-    // Quest complete!
-    const rewards = {harvest3:{coins:30,xp:15}, water5:{coins:20,xp:10}, collect2:{coins:25,xp:12}, plant5:{coins:35,xp:20}, earn50:{xp:15,seeds:5}};
-    const r = rewards[questId];
-    if (r) {
-      if (r.coins) addCoins(r.coins);
-      if (r.xp) addXP(r.xp);
-      if (r.seeds) { farmState.resources.seeds = (farmState.resources.seeds||0) + r.seeds; }
-      saveFarmState();
-      setTimeout(() => showHarvest('📋', _farmT('farm_quest_done_title','Quest abgeschlossen!'), _farmT('farm_quest_'+q.id+'_name', q.name), _farmT('farm_quest_'+q.id+'_reward', q.reward)), 1000);
-    }
-  }
-  saveFarmState();
-  renderFarmQuests();
-}
-
-function showHarvest(emoji, title, msg, reward) {
-  document.getElementById('harvest-emoji').textContent = emoji;
-  document.getElementById('harvest-title').textContent = title;
-  document.getElementById('harvest-msg').textContent = msg;
-  document.getElementById('harvest-reward').textContent = reward;
-  openModal('modal-farm-harvest');
-}
-
-// ── Farm Animals ───────────────────────────────────────────
-function renderFarmAnimals() {
-  const container = document.getElementById('farm-animals');
-  if (!container) return;
-
-  const owned = Object.entries(farmState.animals);
-  if (!owned.length) {
-    container.innerHTML = '<div style="font-size:var(--fs-md);color:var(--muted);padding:10px 0;">' + _farmT('farm_animals_empty','Noch keine Tiere. Kaufe dein erstes Tier im Shop!') + '</div>';
-    return;
-  }
-
-  container.innerHTML = owned.map(([key, animal]) => {
-    const def = FARM_ANIMALS[key];
-    if (!def) return '';
-    const lastCollect = animal.lastCollect ? new Date(animal.lastCollect).getTime() : 0;
-    const interval = def.intervalMinutes * 60 * 1000;
-    const isReady = (Date.now() - lastCollect) >= interval;
-
-    return '<div class="farm-animal' + (isReady?' ready':'') + '" onclick="collectAnimal(\'' + _gsOcStr(key) + '\')">' +
-      '<span class="farm-animal-emoji">' + def.emoji + '</span>' +
-      '<div class="farm-animal-name">' + _farmAnimalName(key) + '</div>' +
-      '<div class="farm-animal-prod">' + (isReady ? _farmAnimalProd(key) + ' ✓' : '⏳') + '</div>' +
-      '</div>';
-  }).join('');
-}
-
-function collectAnimal(key) {
-  const def = FARM_ANIMALS[key];
-  const animal = farmState.animals[key];
-  if (!def || !animal) return;
-
-  const lastCollect = animal.lastCollect ? new Date(animal.lastCollect).getTime() : 0;
-  const interval = def.intervalMinutes * 60 * 1000;
-  if ((Date.now() - lastCollect) < interval) {
-    const remaining = Math.ceil((interval - (Date.now() - lastCollect)) / 60000);
-    gsToast(_farmT('farm_wait_pre','Noch') + ' ' + remaining + ' ' + _farmT('farm_minutes_production','Minuten bis zur nächsten Produktion!'), 'info');
-    return;
-  }
-
-  farmState.animals[key].lastCollect = new Date().toISOString();
-  const coins = Math.floor(def.xp / 2) + Math.floor(Math.random() * 3);
-  addCoins(coins);
-  addXP(def.xp);
-  saveFarmState();
-  renderFarmAnimals();
-  showHarvest(def.emoji, _farmAnimalName(key) + ' ' + _farmT('farm_animal_tended','versorgt!'), _farmAnimalProd(key) + ' ' + _farmT('farm_collected','wurde gesammelt!'), '+' + coins + ' 🌾 · +' + def.xp + ' XP');
-}
-
-// ── Farm Buildings ─────────────────────────────────────────
-function renderFarmBuildings() {
-  const container = document.getElementById('farm-buildings');
-  if (!container) return;
-
-  const owned = Object.entries(farmState.buildings);
-  container.innerHTML = owned.map(([key, b]) => {
-    const def = FARM_BUILDINGS[key];
-    if (!def) return '';
-    return '<div class="farm-building">' +
-      '<span class="farm-building-emoji">' + def.emoji + '</span>' +
-      '<div class="farm-building-name">' + _farmBldgName(key) + '</div>' +
-      '<div class="farm-building-lvl">' + _farmT('farm_lv','Lv.') + (b.level||1) + '</div>' +
-      '</div>';
-  }).join('');
-}
-
-// ── Farm Shop ──────────────────────────────────────────────
-function openFarmShop() {
-  const level = getLevelFromXP(farmState.xp);
-  let html = '';
-
-  // Resources
-  html += '<div class="shop-section-title">' + _farmT('farm_shop_resources','🛒 Ressourcen kaufen') + '</div>';
-  html += '<div class="shop-grid">';
-  const resources = [
-    {key:'seeds',   emoji:'🌰', name:_farmT('farm_res_seeds','Samen (×5)'),    coins:5,  gives:{seeds:5}},
-    {key:'water',   emoji:'💧', name:_farmT('farm_res_water','Wasser (×10)'),  coins:8,  gives:{water:10}},
-    {key:'fert',    emoji:'🌱', name:_farmT('farm_res_fert','Dünger (×3)'),   coins:10, gives:{fertilizer:3}},
-    {key:'tools',   emoji:'🔧', name:_farmT('farm_res_tools','Werkzeug (×2)'), coins:15, gives:{tools:2}},
-  ];
-  resources.forEach(r => {
-    const canAfford = farmState.coins >= r.coins;
-    html += '<div class="shop-item" onclick="buyResource(\'' + _gsOcStr(JSON.stringify(r)) + '\')" style="' + (!canAfford?'filter:grayscale(1);opacity:.9;':'') + '">' +
-      '<span class="shop-item-emoji">' + r.emoji + '</span>' +
-      '<div class="shop-item-name">' + r.name + '</div>' +
-      '<div class="shop-item-price">' + r.coins + ' 🌾</div></div>';
-  });
-  html += '</div>';
-
-  // Animals
-  html += '<div class="shop-section-title">' + _farmT('farm_shop_animals','🐾 Tiere kaufen') + '</div>';
-  html += '<div class="shop-grid">';
-  Object.entries(FARM_ANIMALS).forEach(([key, animal]) => {
-    const locked = level < animal.unlockLevel;
-    const owned = !!farmState.animals[key];
-    const canAfford = !owned && !locked && farmState.coins >= animal.cost;
-    html += '<div class="shop-item" onclick="' + (!owned && !locked ? 'buyAnimal(\'' + _gsOcStr(key) + '\')' : '') + '" style="' + (locked||owned?'filter:grayscale(1);opacity:.9;':'') + '">' +
-      '<span class="shop-item-emoji">' + animal.emoji + '</span>' +
-      '<div class="shop-item-name">' + _farmAnimalName(key) + (owned?' ✓':'') + '</div>' +
-      '<div class="shop-item-price">' + (locked ? '🔒 ' + _farmT('farm_lv','Lv.') + animal.unlockLevel : owned ? _farmT('farm_owned','Besitz') : animal.cost + ' 🌾') + '</div></div>';
-  });
-  html += '</div>';
-
-  // Buildings
-  html += '<div class="shop-section-title">' + _farmT('farm_buildings','🏠 Gebäude') + '</div>';
-  html += '<div class="shop-grid">';
-  Object.entries(FARM_BUILDINGS).forEach(([key, building]) => {
-    const locked = level < building.unlockLevel;
-    const owned = !!farmState.buildings[key];
-    html += '<div class="shop-item" onclick="' + (!owned && !locked && building.cost > 0 ? 'buyBuilding(\'' + _gsOcStr(key) + '\')' : '') + '" style="' + (locked||owned?'filter:grayscale(1);opacity:.9;':'') + '">' +
-      '<span class="shop-item-emoji">' + building.emoji + '</span>' +
-      '<div class="shop-item-name">' + _farmBldgName(key) + (owned?' ✓':'') + '</div>' +
-      '<div class="shop-item-price">' + (locked ? '🔒 ' + _farmT('farm_lv','Lv.') + building.unlockLevel : owned ? _farmT('farm_owned','Besitz') : building.cost + ' 🌾') + '</div></div>';
-  });
-  html += '</div>';
-
-  document.getElementById('farm-shop-body').innerHTML = html;
-  openModal('modal-farm-shop');
-}
-
-function openAnimalShop() { openFarmShop(); }
-
-function buyResource(rJson) {
-  var r;
-  try { r = JSON.parse(rJson); } catch(e) { return; }
-  if (farmState.coins < r.coins) { gsToast(_farmT('farm_not_enough','Nicht genug Münzen!'), 'warn'); return; }
-  farmState.coins -= r.coins;
-  Object.entries(r.gives).forEach(([k, v]) => { farmState.resources[k] = (farmState.resources[k]||0) + v; });
-  saveFarmState();
-  updateFarmHUD();
-  openFarmShop(); // refresh
-}
-
-function buyAnimal(key) {
-  const def = FARM_ANIMALS[key];
-  if (!def) return;
-  if (farmState.coins < def.cost) { gsToast(_farmT('farm_not_enough_need','Nicht genug Münzen! Benötigt:') + ' ' + def.cost + ' 🌾', 'warn'); return; }
-  farmState.coins -= def.cost;
-  farmState.animals[key] = {lastCollect: null, level: 1};
-  saveFarmState();
-  updateFarmHUD();
-  renderFarmAnimals();
-  closeModal('modal-farm-shop');
-  showHarvest(def.emoji, _farmAnimalName(key) + ' ' + _farmT('farm_bought','gekauft!'), _farmT('farm_new_animal','Du hast ein neues Tier!'), _farmT('farm_collect_every_pre','Sammle') + ' ' + _farmAnimalProd(key) + ' ' + _farmT('farm_every','alle') + ' ' + def.intervalMinutes + ' ' + _farmT('farm_minutes','Minuten'));
-}
-
-function buyBuilding(key) {
-  const def = FARM_BUILDINGS[key];
-  if (!def) return;
-  if (farmState.coins < def.cost) { gsToast(_farmT('farm_not_enough_need','Nicht genug Münzen! Benötigt:') + ' ' + def.cost + ' 🌾', 'warn'); return; }
-  farmState.coins -= def.cost;
-  farmState.buildings[key] = {level: 1};
-  saveFarmState();
-  updateFarmHUD();
-  renderFarmBuildings();
-  closeModal('modal-farm-shop');
-}
-
-// ── Daily Quests ───────────────────────────────────────────
-function generateDailyQuests() {
-  const today = new Date().toDateString();
-  if (farmState.quests && farmState.quests.date === today) return farmState.quests.list;
-
-  const allQuests = [
-    {id:'harvest3',  icon:'🌾', name:'Erntezeit',        desc:'Ernte 3 Felder',               target:3,  progress:0, reward:'+30 🌾 +15 XP'},
-    {id:'water5',    icon:'💧', name:'Wassermangel',      desc:'Giesse 5x (Ressource verwenden)',target:5, progress:0, reward:'+20 🌾 +10 XP'},
-    {id:'collect2',  icon:'🐔', name:'Tierfreund',        desc:'Sammle 2x von Tieren',           target:2, progress:0, reward:'+25 🌾 +12 XP'},
-    {id:'plant5',    icon:'🌱', name:'Grüner Daumen',     desc:'Pflanze 5 Felder',               target:5, progress:0, reward:'+35 🌾 +20 XP'},
-    {id:'earn50',    icon:'💰', name:'Händler',           desc:'Verdiene 50 🌾 Münzen',           target:50, progress:0, reward:'+15 XP +5 Samen'},
-  ];
-
-  // Pick 3 random quests
-  const shuffled = allQuests.sort(() => Math.random() - .5).slice(0, 3);
-  farmState.quests = {date: today, list: shuffled};
-  saveFarmState();
-  return shuffled;
-}
-
-function renderFarmQuests() {
-  const container = document.getElementById('farm-quests');
-  if (!container) return;
-  const quests = generateDailyQuests();
-  container.innerHTML = quests.map(q => {
-    const prog = Math.min(100, Math.round((q.progress / q.target) * 100));
-    const done = q.progress >= q.target;
-    return '<div class="farm-quest">' +
-      '<div class="farm-quest-icon">' + q.icon + '</div>' +
-      '<div class="farm-quest-info">' +
-        '<div class="farm-quest-name">' + _farmT('farm_quest_'+q.id+'_name', q.name) + '</div>' +
-        '<div class="farm-quest-desc">' + _farmT('farm_quest_'+q.id+'_desc', q.desc) + ' (' + q.progress + '/' + q.target + ')</div>' +
-        '<div class="farm-quest-reward">' + _farmT('farm_quest_'+q.id+'_reward', q.reward) + '</div>' +
-        '<div class="farm-quest-prog"><div class="farm-quest-prog-bar" style="width:' + prog + '%;"></div></div>' +
-      '</div>' +
-      (done ? '<div class="farm-quest-done">✅</div>' : '') +
-      '</div>';
-  }).join('');
-}
-
-// ── Auto-refresh farm every 30 seconds ────────────────────
-function refreshFarmTick() {
-  if (_gsCurrentTab !== 'farm') return;   // v33.126: lief alle 30 s auch auf allen anderen Bildschirmen
-  renderFarmGrid();
-  renderFarmAnimals();
-}
-// v24.49: Handle für idempotenten Re-Init
-if (window._gsFarmTickInterval) clearInterval(window._gsFarmTickInterval);
-window._gsFarmTickInterval = setInterval(refreshFarmTick, 30000);
-
-// ── Init Farm ──────────────────────────────────────────────
 
 // v23.92: Live-Validation für Feedback-Form (nur Visual — Button bleibt IMMER klickbar)
 function gsFbValidate() {
@@ -87621,6 +87009,7 @@ function _gsAppRuhig(){
     if (document.querySelector('.modal-overlay.open, .overlay-modal.open')) g.push('fenster');
     if (_gsSichtbar(document.getElementById('scan-result'))) g.push('scan-ergebnis');
     if (_gsEingabeOffen()) g.push('eingabe');
+    if (document.getElementById('sf-spiel')) g.push('spiel');
     if (window._gsTeilenOffen) g.push('teilen');   // v33.55: ein geteiltes Foto wartet
   } catch(_){ g.push('unklar'); }
   return { ruhig: g.length === 0, grund: g.join(', ') };
@@ -92774,6 +92163,7 @@ function gsOnLogout() {
 
 // ── BLEIBT: Geraet, nicht Person ─────────────────────────────────────────
 var GS_KEEP_ON_LOGOUT = [
+  'gs_samenflug',       // v33.126: Samenflug, Wald und Bestweiten je Konto getrennt
   // Oberflaechen-Vorlieben dieses Geraets
   'gs_dark',            // Dark-Mode
   'gs_theme_color',     // Theme-Farbe
@@ -93205,7 +92595,7 @@ function gsClearUserDataKeys(){
     try { marketListings = []; } catch(_){}
     // SPEICHER-V2 Scheibe 1: die Rezept-Listen fuer niemanden neu lesen (gestempelte eigene von A sind dann verborgen)
     try { if (typeof _gsRezepteNeuLaden === 'function') _gsRezepteNeuLaden(); } catch(_){}
-    try { farmState = (typeof _gsFarmDefault === 'function') ? _gsFarmDefault() : farmState; } catch(_){}
+    try { if (_gsCurrentTab === 'farm' && window.GSSamen) GSSamen.oeffne(document.getElementById('sf-lobby-ort')); } catch(_){}
     try { if (typeof _gsDev !== 'undefined' && _gsDev) _gsDev.registry = {}; } catch(_){}
     // v33.55: ein geteiltes Foto, das noch nicht abgeholt wurde, gehoert der
     // Person, die es geteilt hat — nicht der naechsten am Geraet.

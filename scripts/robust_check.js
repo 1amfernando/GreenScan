@@ -719,6 +719,7 @@ const FAELLE = [
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
         ['assets/three.min.js', '9274bbcec8d96168', '/assets/three.min.js'],
+        ['assets/game/samenflug.v1.js', 'c1dc29b4a4c57f68', '/assets/game/samenflug.v1.js'],
         ['assets/fonts/', 'ed100ee5cbb55bdb', 'assets/fonts/'],
         ['assets/icons/', '9c766ffbe7e9d2a8', 'assets/icons/'],
         ['assets/leaflet-images/', '75565fe18566449e', 'assets/leaflet-images/'],
@@ -1121,7 +1122,6 @@ const FAELLE = [
         'BODENTYPEN[info.idealBoden]': 'info aus PFLANZ_BODEN_INFO im Code',
         'MOON_TYPES[moon.type]': 'moon aus der eigenen Mondrechnung',
         'MOON_TYPES[m.type]': 'm aus der eigenen Mondrechnung',
-        'FARM_CROPS[plot.crop]': 'eigener Hof (gs_farm), crop nur ueber FARM_CROPS gepflanzt; Rueckfall ?.growMinutes || 5',
         'GS_ADM_AKTIONEN[r.key]': 'r.key ist der Schluessel, mit dem _gsAdmTun gerufen wurde',
         '}[p.mondtyp]': 'p aus PLANT_DB im Code',
       };
@@ -2492,25 +2492,36 @@ const FAELLE = [
     },
   },
   {
-    name: 'BlattFänger · die Überschriften sind lesbar (v33.126: dunkelgrün auf dunkelgrün)',
+    name: 'Samenflug · die Rechnung: Testflüge landen, Bäume wachsen, Wasser lässt nichts wachsen (v33.126)',
     lauf: async () => {
-      const r = await __seite.evaluate(() => {
-        const s = document.getElementById('screen-farm');
-        return { grund: getComputedStyle(s).backgroundColor, text: getComputedStyle(s.querySelector('[data-i18n="farm_my_fields"]')).color };
+      const r = await __seite.evaluate(async () => {
+        await _gsSamenLaden();
+        const G = GSSamen.regeln, t = GSSamen.selbsttest(25), D = G.leer();
+        const s = G.neu(9, 0, 0, D.baeume); s.x = 1234; G.pflanze(D, s); const einer = D.baeume.length, g = D.baeume[0].g;
+        G.pflanze(D, s); const nochEiner = D.baeume.length, groesser = D.baeume[0].g > g;
+        s.nass = true; s.x = 5000; G.pflanze(D, s);
+        return { fehler: t.fehler, baeume: t.baeume, einer, nochEiner, groesser, nass: D.baeume.length };
       });
-      return r.grund !== r.text ? { ok: true, info: r.text + ' auf ' + r.grund } : { ok: false, warum: 'Text und Grund gleich: ' + r.grund };
+      return (!r.fehler.length && r.baeume > 5 && r.einer === 1 && r.nochEiner === 1 && r.groesser && r.nass === 1)
+        ? { ok: true, info: r.baeume + ' Bäume nach 25 Flügen' } : { ok: false, warum: JSON.stringify(r) };
     },
   },
   {
-    name: 'BlattFänger · beim Betreten ist der Bildschirm gezeichnet, der Takt ruht anderswo (v33.126)',
+    name: 'Samenflug · fliegen, Zurück schliesst, der Flug ist gespeichert und lässt sich fortsetzen (v33.126)',
     lauf: async () => {
       const r = await __seite.evaluate(async () => {
-        const n = () => document.getElementById('farm-quests').children.length;
-        document.getElementById('farm-quests').innerHTML = ''; switchTab('farm'); await new Promise(x => setTimeout(x, 300));
-        const da = n(); switchTab('home'); document.getElementById('farm-grid').innerHTML = ''; refreshFarmTick();
-        return { da, ruht: document.getElementById('farm-grid').children.length === 0 };
+        const W = ms => new Promise(x => setTimeout(x, ms));
+        localStorage.removeItem('gs_samenflug'); switchTab('farm'); await gsSamenOeffnen();
+        GSSamen.fliege({}); const l = GSSamen.offen(); l.weiter(); l.halte(true); for (let i = 0; i < 60; i++) l.takt(1 / 60);
+        const art = gsZurueck(); await W(50);
+        const sf = document.getElementById('screen-farm'), kopf = sf.querySelector('[data-i18n="farm_brand"]');
+        const lesbar = getComputedStyle(kopf).color !== getComputedStyle(kopf.parentNode).backgroundColor;
+        const D = GSSamen.lies(localStorage.getItem('gs_sb_uid') || 'gast');
+        const w = { art, lesbar, zu: !document.getElementById('sf-spiel'), tab: _gsCurrentTab, stand: !!D.lauf && D.lauf.x > 0,
+          knopf: !!document.querySelector('#sf-lobby-ort .sf-los'), bleibt: GS_KEEP_ON_LOGOUT.indexOf('gs_samenflug') >= 0 };
+        switchTab('home'); localStorage.removeItem('gs_samenflug'); return w;
       });
-      return (r.da > 0 && r.ruht) ? { ok: true, info: r.da + ' Aufgaben gezeichnet, Takt ruht' } : { ok: false, warum: JSON.stringify(r) };
+      return (r.art === 'overlay' && r.lesbar && r.zu && r.tab === 'farm' && r.stand && r.knopf && r.bleibt) ? { ok: true, info: 'gespeichert und fortsetzbar' } : { ok: false, warum: JSON.stringify(r) };
     },
   },
   {
