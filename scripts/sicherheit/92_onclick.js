@@ -109,14 +109,14 @@ module.exports = [
     },
   },
   {
-    name: 'Meine Pflanzen · Aufgaben-Karte: eine Pflanzen-Id mit \' oder &#39; (Backup, Cloud-Blob) kommt beim Abhaken unveraendert an',
+    name: '„Heute“ · Aufgaben-Karte: eine Pflanzen-Id mit \' oder &#39; (Backup, Cloud-Blob) kommt beim Abhaken unveraendert an',
     lauf: async (seite, h) => {
       const werte = [h.OC, h.OCQ, "Bär's Garten", "l'Orto"];
       const r = await antippen(seite, h,
         "var alt = new Date(Date.now() - 5 * 864e5).toISOString();" +
         "myPlants = werte.map(function (id) { return { id: id, name: 'P ' + id, emoji: '🌿', tasks: { water: { active: true, intervalDays: 1, lastDone: alt } } }; });" +
-        "try { plantings = []; } catch (e) {} renderMyPlants();",
-        '#plants-due-list .due-card-check, #plants-due-list .due-card-btn',
+        "try { plantings = []; } catch (e) {} renderMyPlants(); gsHeuteOeffnen();",
+        '#gs-heute .due-card-check, #gs-heute .due-card-btn',
         ['gsDueCardDone', 'gsSnoozeTask'], werte);
       return urteil(r, werte, 'der Aufgaben-Karte');
     },

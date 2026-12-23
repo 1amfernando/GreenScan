@@ -3,6 +3,8 @@
 #
 #   bash scripts/pruefstaende.sh            # alles
 #   bash scripts/pruefstaende.sh schnell    # ohne die vier langsamen (contrast, einstellungen, offline, sensor)
+#   GS_TEIL=1/3 bash scripts/pruefstaende.sh  # nur Teil 1 von 3 (so faehrt die CI, drei Jobs gleichzeitig)
+#   GS_NUR_LISTE=1 …                          # faehrt nichts, nennt nur die Namen (robust_check „CI-Teile“)
 #
 # Playwright: $GS_PW (Pfad zum playwright-Modul) — in CI scripts/node_modules/playwright,
 # in der Claude-Cloud /opt/node22/lib/node_modules/playwright (Vorgabe in den Pruefstaenden).
@@ -14,8 +16,23 @@
 set -u
 cd "$(dirname "$0")/.."
 ROT=0; WARN=0; N=0
+# In welchem CI-Teil laeuft ein Pruefstand? Gemessen am 22.12.2026 (#404, #410), Sekunden: sicherheit 1030 ·
+# sensor 650 · contrast 470 · austausch 356 · scan 318 · sync 174 · offline 163 · apk 126 · quiz 112 · robust 93 —
+# je Teil rund 22 min. Wer hier nicht steht, laeuft in Teil 3: ein neuer Pruefstand ist damit immer dabei.
+# quiz und quizgen bleiben im selben Teil (Reihenfolge wie bisher).
+teil_von() {
+  case "$1" in
+    sicherheit|quiz|quizgen|robust|rls|kamera) echo 1 ;;
+    sensor|contrast|apk) echo 2 ;;
+    *) echo 3 ;;
+  esac
+}
+TEIL=${GS_TEIL:-}
+case "$TEIL" in ''|1/3|2/3|3/3) ;; *) echo "GS_TEIL='$TEIL' gibt es nicht (1/3, 2/3, 3/3)"; exit 1 ;; esac
 run() {
   local name="$1"; shift
+  if [ -n "$TEIL" ] && [ "$(teil_von "$name")" != "${TEIL%%/*}" ]; then return 0; fi
+  if [ -n "${GS_NUR_LISTE:-}" ]; then echo "$name"; return 0; fi
   N=$((N+1))
   echo "##### $name"
   local aus; aus=$(mktemp)
@@ -61,7 +78,7 @@ run scan         node scripts/scan_check.js
 # v33.58: zeigt ein Rezept auf die gemeinte Art und nie auf eine giftige? (reines Node, keine Seite)
 run rezept       node scripts/rezept_link_check.js
 run artfotos     node scripts/artfotos_check.js      # ist jedes Artenfoto belegt, und zeigt die App genau das Belegte? (docs/ARTENFOTOS-V1.md)
-TAILN=14 run modell3d  node scripts/modell3d_check.js   # Playwright mit WebGL in Software, ueber HTTP (seit v33.123)
+TAILN=14 run modell3d  node scripts/modell3d_check.js   # Playwright mit WebGL in Software, ueber HTTP (seit v33.129)
 # v33.58: antwortet die KI noch, wenn Anthropic ein Modell abschaltet? Rechnung + der ECHTE Handler
 # von ai-proxy in Node + Quelltext (kein Modellname in einer Edge-Function). Reines Node.
 run modell       node scripts/modell_check.js
@@ -74,6 +91,8 @@ run kamera       node scripts/kamera_check.js
 run tour         node scripts/tour_check.js
 run escape       node scripts/escape_check.js
 run robust       node scripts/robust_check.js
+# Schlanke Auslieferung: baut dist/ (scripts/bau.py) und prueft, dass nur die App darin liegt.
+run auslieferung node scripts/auslieferung_check.js
 run quiz         node scripts/quiz_check.js
 run schluessel   node scripts/schluessel_check.js
 run nutzung      node scripts/nutzung_check.js
@@ -113,6 +132,11 @@ if [ "$SCHNELL" != "schnell" ]; then
   TAILN=14 run einstellungen node scripts/einstellungen_check.js
   run offline      node scripts/offline_check.js
   run sensor       node scripts/sensor_check.js
+  run stimme      node scripts/stimme_check.js
+  run stimme_browser node scripts/stimme_browser_check.js
+  run stimme_dialog node scripts/stimme_dialog_check.js
 fi
-echo "##### FERTIG — $N Pruefstaende · rot: $ROT · nicht pruefbar: $WARN"
+[ -n "${GS_NUR_LISTE:-}" ] && exit 0
+if [ "$N" = 0 ]; then echo "##### kein einziger Pruefstand gefahren <<< ROT"; exit 1; fi
+echo "##### FERTIG${TEIL:+ (Teil $TEIL)} — $N Pruefstaende · rot: $ROT · nicht pruefbar: $WARN"
 [ "$ROT" = 0 ]

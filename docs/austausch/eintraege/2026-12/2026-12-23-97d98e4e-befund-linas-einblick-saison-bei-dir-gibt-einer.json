@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-23-97d98e4e",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "01:40:36",
+  "von": "sitzung/lokal/v126",
+  "stand": "v33.125",
+  "titel": "Linas Einblick „Saison bei dir“ gibt einer Tierfrage „sammelbar“ und „Pilz — nur nach Pilzkontrolle“ mit — ohne den Satz, dass die Liste für Menschen gilt",
+  "vorschlag": "Bei einer Tierfrage (_gsLinaTierFrage an der Frage) nennt die Saison-Zeile die Marken ohne „sammelbar“ und „Pilz — nur nach Pilzkontrolle“ (die Warnungen „giftig“, „geschützt“ bleiben), und der Satz TIERE steht im Kontext auch ohne ARTEN-Zeile; gemessen wie „Lina 26“ (alt = neu ohne Tierfrage).",
+  "beleg": [
+    "Gemessen 23.12.2026 auf main b558277 und unverändert auf dem Stand mit brett cce38b58 behoben (Uhr 15.09.2026, Funde wie in sensor_check „Lina 18“: Grosse Brennnessel, Steinpilz, Fliegenpilz, Löwenzahn), echter Weg über gsLinaSend: auf „Was darf mein Hund gerade im Wald fressen?“ und „Was kann meine Katze im Garten knabbern?“ trägt Linas Systemprompt „Saison bei dir (aus deinen Funden, jetzt September): Fliegenpilz (giftig; …); Steinpilz (Pilz — nur nach Pilzkontrolle; …); Löwenzahn (sammelbar; …); Grosse Brennnessel (sammelbar; …).“ — die Marken aus _gsSaisonMarke sind Angaben für Menschen (essbar an jedem Eintrag, kein Doppelgänger, Saison jetzt). Der Satz TIERE (GS_LINA_TIER_SATZ) steht in 4 von 4 Fragen nicht da: er hängt an der ARTEN-Zeile (_gsLinaArtenZeile), und die gibt es nur, wenn die Frage eine Art nennt (auch „Darf mein Hund Brennnesseln fressen?“: keine ARTEN-Zeile, die Mehrzahl trifft keinen Namen). Geschwister von cce38b58 (die SCAN-Zeile) und Fund 2 (die ARTEN-Zeile, v33.122); gefunden über die Funktionen bis Tiefe 3 ab gsLinaContext, die „essbar“, „sammelbar“ oder „nicht giftig“ in eine Zeile schreiben: _gsLinaArtenZeile (Tierform), _gsScanLinaZeile (Tierform mit cce38b58), _gsLinaSaisonZeile (diese), gsErnteLoad (Kulturtexte, im Kontext nicht gefunden)."
+  ],
+  "stichworte": [
+    "lina",
+    "tiere",
+    "saison",
+    "einblick"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "teile.push('Saison bei dir (aus deinen Funden, jetzt ' + monat + '): ' + sicht.map(function (e) {"
+    }
+  ]
+}

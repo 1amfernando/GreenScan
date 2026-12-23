@@ -52,6 +52,23 @@ function g(dir, args) {
   return cp.execFileSync('git', ['-C', dir, '-c', 'user.email=pruefstand@example.com', '-c', 'user.name=pruefstand', '-c', 'commit.gpgsign=false'].concat(args), { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 const QUELLE = "var GS_VERSION = 'v1.00';\nfunction gsEins(){ return 1; }\n// gsNurImKommentar() steht nur hier\nfunction gsZwei(){ return gsEins() + gsEins(); }\nwindow.GS_RELEASES = [\n  { v: 'v1.00', summary: 'gsNurImChangelog() entfernt' }\n];\n";
+// Ein Klon mit origin fuer die Nummern-Faelle C41 und C42: Eintraege in §0 (`oben`) und als Datei (`datei`), Branches mit `zweig`.
+function eintragsRepo(name) {
+  const bare = tmp('origin-' + name), d = tmp('klon-' + name), zeilen = '\n\n**Offen:** nichts\n**Nicht geprüft:** x\n';
+  const schreib = (rel, text) => { fs.mkdirSync(path.dirname(path.join(d, rel)), { recursive: true }); fs.writeFileSync(path.join(d, rel), text); };
+  const commit = (m) => { g(d, ['add', '-A']); g(d, ['commit', '-q', '-m', m]); };
+  const push = (b) => { g(d, ['push', '-q', 'origin', b]); g(d, ['fetch', '-q', 'origin']); };
+  const oben = (...paare) => schreib('STATUS.md', '# S\n\n## 0 · Routine\n\n> Hinweis\n\n' + paare.map(([k, t]) => '### 2026-01-04 (' + k + ') - ' + t + zeilen + '\n').join('') + '### 2026-01-02 (aa) - v1.00: Start' + zeilen + '\n## 1 · Stand\n');
+  const datei = (k, t, tag) => schreib('docs/status/2026-01-' + (tag || '04') + '-' + k + '.md', '### 2026-01-' + (tag || '04') + ' (' + k + ') - ' + t + zeilen);
+  const zweig = (n, tu, von) => { g(d, ['checkout', '-q', '-b', 'claude/' + n, von || 'main']); tu(); commit(n); g(d, ['push', '-q', 'origin', 'claude/' + n]); g(d, ['checkout', '-q', 'main']); };
+  const hierAuf = (zw) => { g(d, ['clean', '-qfd']); g(d, ['checkout', '-q', '-f', zw]); return A.vergebeneMarken(d, Date.now(), 14); };
+  cp.execFileSync('git', ['init', '-q', '--bare', '-b', 'main', bare]);
+  g(d, ['init', '-q', '-b', 'main', '.']); g(d, ['remote', 'add', 'origin', bare]);
+  schreib('sw.js', "const VERSION = 'gs-v1.00';\n"); schreib('index.html', QUELLE); schreib('docs/status/README.md', '# Kein Eintrag\n\n### 2026-01-01 (by) - so sieht einer aus\n'); oben(); commit('main');
+  return { bare, d, zeilen, schreib, commit, push, oben, datei, zweig, hierAuf, marken: (w) => A.vergebeneMarken(w || d, Date.now(), 14), weg: () => { weg(bare); weg(d); } };
+}
+const ohneO = (r) => String(r).replace(/^origin\/claude\//, '');
+const vergText = (m) => (m.kuerzel || []).map(x => x.wert + ':' + x.refs.map(ohneO).join('+')).join(' '), uebText = (m) => (m.ueberholt || []).map(u => ohneO(u.ref) + ':' + u.wert).join(' ');
 function repo(name, zweig) {
   const d = tmp(name);
   g(d, ['init', '-q', '-b', zweig || 'claude/arbeit', '.']);
@@ -83,16 +100,32 @@ function ablegen(wurzel, e, name) {
 
 // Kritisch erreicht Fernando: EINE Rechnung (A.kritischOhneZitat) fuer die Ware (A7), den gebauten Fall (C11) und `ernten`.
 const fernandoWo = () => A.fernandoText(lies('STATUS.md'), gibt('docs/FUER-FERNANDO.md') ? lies('docs/FUER-FERNANDO.md') : '');
-// ── Die Uebergabe in STATUS.md: EINE Rechnung fuer die Ware (A4) und fuer die gebauten Faelle (C9).
-function statusPruefen(statusText, version, ids) {
-  const f = [], s = A.statusZeilen(statusText);
-  if (s.grund) return ['STATUS.md: ' + s.grund];
-  const wo = 'der juengste Eintrag in STATUS.md §0 („' + kurz(s.ueberschrift, 70) + '")';
+// ── Die Uebergabe: EINE Rechnung fuer die Ware (A4) und fuer die gebauten Faelle (C9). Zwei Formen, dieselben zwei Zeilen:
+//    jede Datei in docs/status/ (seit 22.12.2026) und der oberste Eintrag in STATUS.md §0.
+function statusPruefen(statusText, version, ids, dateien) {
+  const f = [], s0 = A.statusZeilen(statusText);
+  if (s0.grund) return ['STATUS.md: ' + s0.grund];
+  const koepfe = s0.alleKoepfe.slice(), alle = [[s0, 'der juengste Eintrag in STATUS.md §0 („' + kurz(s0.ueberschrift, 70) + '")']];
+  for (const d of dateien || []) { const z = A.statusDatei(d.name, d.text); if (z.grund) f.push(d.pfad + ' ' + z.grund); else { koepfe.push(z.ueberschrift); alle.push([z, d.pfad]); } }
+  for (const [s, wo] of alle) f.push(...uebergabePruefen(s, wo, ids));
+  // Ein Kuerzel meint EINEN Eintrag. In §0 fiel ein doppeltes beim Zusammenfuehren auf; zwei Dateien mit verschiedenem Datum gehen ohne
+  // Konflikt zusammen — darum hier (Gegenpruefung 22.12.2026).
+  for (const [z, wo] of alle.slice(1)) {
+    const k = A.kuerzelVon(z.ueberschrift), anders = k && koepfe.find(h => A.kuerzelVon(h) === k && h.trim() !== z.ueberschrift);
+    if (anders) f.push(wo + ': das Kuerzel (' + k + ') traegt auch „' + kurz(anders, 60) + '" — wer noch nicht auf main ist, nimmt das naechste freie (`naechste`)');
+  }
+  if (version && !koepfe.some(k => k.indexOf(version) >= 0)) f.push('die laufende Version ' + version + ' hat keinen Eintrag — weder als Datei in docs/status/ noch in STATUS.md §0');
+  return f;
+}
+const uebergabeIn = (w, version, ids) => statusPruefen(lies('STATUS.md', w), version, ids, A.statusDateien(w));
+// Die Dokumente, in denen eine Sitzung der naechsten etwas hinterlaesst — EINE Liste fuer A5 (Zitate) und B4 (Tabellen).
+const dokumente = (w) => ['STATUS.md', 'ROADMAP.md', 'CLAUDE.md', 'AGENTS.md', 'README.md'].concat(...['docs', 'docs/memory', 'docs/austausch', A.STATUS_ORDNER].map(d => gibt(d, w) ? fs.readdirSync(path.join(w, d)).filter(n => /\.md$/.test(n)).map(n => d + '/' + n) : [])).filter(d => gibt(d, w));
+function uebergabePruefen(s, wo, ids) {
+  const f = [];
   if (s.offen == null) f.push(wo + ' hat keine Zeile `**Offen:** …` — dort steht, was die naechste Sitzung uebernimmt: `**Offen:** brett:<id>, brett:<id>` (Eintraege des Bretts) oder `**Offen:** nichts`');
   else if (!s.ids.length && !s.nichts) f.push(wo + ': die Zeile `**Offen:**` nennt weder einen Eintrag (`brett:<id>`) noch `nichts` — offene Arbeit steht auf dem Brett, damit die naechste Sitzung sie FINDET: node scripts/austausch.mjs neu befund|frage|idee …');
   for (const id of s.ids) if (!ids.has(id)) f.push(wo + ' nennt brett:' + id + ' — den Eintrag gibt es im Arbeitsbaum nicht (mit `node scripts/austausch.mjs ernten` holen oder die id berichtigen)');
   if (s.nichtGeprueft == null || !s.nichtGeprueft) f.push(wo + ' hat keine Zeile `**Nicht geprüft:** …` — was von hier aus nicht messbar war (oder „nichts ausgelassen")');
-  if (version && !s.alleKoepfe.some(k => k.indexOf(version) >= 0)) f.push('die laufende Version ' + version + ' hat keinen Eintrag in STATUS.md §0');
   return f;
 }
 // ── Die Zahlen der Suite stehen an EINER Stelle (STATUS.md §1). Jede andere Datei nennt keine.
@@ -188,15 +221,15 @@ const FAELLE = [
     },
   },
   {
-    name: 'A4 · Uebergabe · der juengste Eintrag in STATUS.md §0 sagt in zwei festen Zeilen, was offen bleibt (`**Offen:**` mit brett:<id> oder „nichts") und was nicht geprueft wurde — und die laufende Version hat ihren Eintrag',
+    name: 'A4 · Uebergabe · jeder Eintrag als Datei (docs/status/) und der oberste in STATUS.md §0 sagt in zwei festen Zeilen, was offen bleibt (`**Offen:**` mit brett:<id> oder „nichts") und was nicht geprueft wurde — und die laufende Version hat ihren Eintrag',
     lauf: () => {
       const b = A.brettLesen(WURZEL, { alleRefs: false }), ids = new Set(b.eintraege.map(e => e.id));
       const m = lies('index.html').match(/\bGS_VERSION\s*=\s*'(v\d+\.\d+)'/);
       if (!m) return { ok: false, warum: 'GS_VERSION nicht in index.html gefunden' };
-      const f = statusPruefen(lies('STATUS.md'), m[1], ids);
-      if (f.length) return { ok: false, warum: f.join(' · ') };
-      const s = A.statusZeilen(lies('STATUS.md'));
-      return { ok: true, info: '„' + kurz(s.ueberschrift, 60) + '" · offen: ' + (s.nichts ? 'nichts' : s.ids.length + ' Eintraege des Bretts') + ' · ' + m[1] + ' hat ihren Eintrag' };
+      const dateien = A.statusDateien(WURZEL), f = uebergabeIn(WURZEL, m[1], ids);
+      if (f.length) return { ok: false, warum: f.slice(0, 5).join(' · ') + (f.length > 5 ? ' · +' + (f.length - 5) + ' weitere' : '') };
+      const s = dateien.length ? A.statusDatei(dateien[0].name, dateien[0].text) : A.statusZeilen(lies('STATUS.md'));
+      return { ok: true, info: dateien.length + ' Eintraege als Datei · juengster: „' + kurz(s.ueberschrift, 60) + '" · offen: ' + (s.nichts ? 'nichts' : s.ids.length + ' Eintraege des Bretts') + ' · ' + m[1] + ' hat ihren Eintrag' };
     },
   },
   {
@@ -206,11 +239,9 @@ const FAELLE = [
       const zit = A.zitierteIds(fernandoWo());
       const fragen = b.eintraege.filter(e => e.art === 'frage' && e.an === 'fernando' && abl.zustand.get(e.id).z === 'offen');
       for (const e of fragen) if (!zit.has(e.id)) f.push('die Frage an Fernando ' + e.id + ' („' + kurz(e.titel, 60) + '") steht weder in STATUS.md §2 noch in docs/FUER-FERNANDO.md — er liest das Brett nicht: dort eine Zeile mit brett:' + e.id);
-      const dateien = ['STATUS.md', 'ROADMAP.md', 'CLAUDE.md', 'AGENTS.md', 'README.md'].concat(
-        ['docs', 'docs/memory', 'docs/austausch'].reduce((l, d) => l.concat(gibt(d) ? fs.readdirSync(path.join(WURZEL, d)).filter(n => /\.md$/.test(n)).map(n => d + '/' + n) : []), []));
+      const dateien = dokumente(WURZEL);
       let zitate = 0;
       for (const d of dateien) {
-        if (!gibt(d)) continue;
         for (const m of lies(d).matchAll(A.BRETT_ZITAT)) { zitate++; if (!ids.has(m[1])) f.push(d + ' nennt brett:' + m[1] + ' — den Eintrag gibt es nicht'); }
       }
       if (f.length) return { ok: false, warum: f.slice(0, 5).join(' · ') + (f.length > 5 ? ' · +' + (f.length - 5) + ' weitere' : '') };
@@ -498,8 +529,7 @@ const FAELLE = [
       soll('vier Backticks um drei, Riss dahinter', '````\n```\n| 1 | a |\n```\n````\n\n' + K + '| 1 | a |\n\nAbsatz\n| 2 | b |\n', 1);
       soll('~~~ mit ``` innen, Riss dahinter', '~~~\n```\n| 1 | a |\n~~~\n\n' + K + '| 1 | a |\n\n| 2 | b |\n', 1);
       if (blind.length) return { ok: false, warum: 'die Regel selbst stimmt nicht: ' + blind.join(' · ') };
-      const dateien = ['STATUS.md', 'ROADMAP.md', 'CLAUDE.md', 'AGENTS.md', 'README.md'].concat(
-        ['docs', 'docs/memory', 'docs/austausch'].reduce((l, d) => l.concat(gibt(d) ? fs.readdirSync(path.join(WURZEL, d)).filter(n => /\.md$/.test(n)).map(n => d + '/' + n) : []), [])).filter(d => gibt(d));
+      const dateien = dokumente(WURZEL);
       const f = []; let tabellen = 0;
       for (const d of dateien) {
         const r = tabellenRisse(lies(d)); tabellen += r.tabellen;
@@ -1084,6 +1114,7 @@ const FAELLE = [
       nein(mk('befund', { phase: 'laeuft' }), /phase gehoert an: Lage/, 'phase an einem Befund');
       gut(mk('halt', { geltung: ['sw.js', 'scripts/', 'gsZwei', 'bump', '_headers', './_redirects'] }), 'Halt mit Datei, Verzeichnis, Funktion, bump, Datei ohne Punkt');
       nein(mk('halt', { geltung: ['STATUS.md'] }), /wirkt wie \*/, 'Halt auf STATUS.md (jede Sitzung schreibt dort)');
+      nein(mk('halt', { geltung: ['docs/status/'] }), /wirkt wie \*/, 'Halt auf docs/status/ (jede Sitzung legt dort ihren Eintrag an)');
       nein(mk('halt', { geltung: ['index.html'] }), /Funktionsnamen nennen/, 'Halt auf die ganze App');
       nein(mk('halt', { geltung: ['./'] }), /ganze Repo/, 'Halt auf „./"');
       nein(mk('lage', { zeit: '99:00:00', bis: '2099-01-01T00:00:00Z' }), /zeit ist keine Uhrzeit/, 'Lage mit Zeit 99:00:00');
@@ -7031,6 +7062,220 @@ const FAELLE = [
         if (f.length) return { ok: false, warum: f.join(' · ') };
         return { ok: true, info: 'zweimal aussen: nur dieselbe Deklaration · gestapelt mit hereingeholtem main: still · auf dem Branch eines anderen: Treffer, mit und ohne Kennung · derselbe Name und die vorgehende Uhr: genannt · umbenannte index.html und eine werfende Rechnung: der Halt steht trotzdem da · das Beispiel laesst sich einspielen' };
       } catch (er) { return { ok: false, warum: 'Ausnahme: ' + String(er.message).split('\n')[0] }; } finally { weg(eltern); }
+    },
+  },
+  {
+    name: 'C41 · Ein Eintrag, eine Datei (22.12.2026) · zwei Branches mit je einem Eintrag in docs/status/ gehen ohne Konflikt zusammen, dieselben zwei oben in STATUS.md §0 nicht; jede Datei traegt die zwei Zeilen der Uebergabe, heisst nach Datum und Kuerzel und traegt EINEN Eintrag; `naechste` zaehlt beide Formen und nennt die Datei; wer denselben Namen anlegt wie main, ist UEBERHOLT — eine aeltere Fassung ist es nicht',
+    lauf: () => {
+      const f = [], ids = new Set(['2026-03-04-00aa']);
+      // 1 · Dieselben zwei Zeilen wie in §0. Neben jeder schlechten Datei liegt eine gute, juengere: geprueft wird JEDE, nicht nur die neueste.
+      const S = '# Status\n\n## 0 · Routine\n\n### 2026-03-01 (zy) - v0.99: alt\n\n**Offen:** nichts\n**Nicht geprüft:** alt\n\n## 1 · Stand\n';
+      const dat = (name, text) => ({ name, pfad: 'docs/status/' + name, text }), gut = '**Offen:** brett:2026-03-04-00aa\n**Nicht geprüft:** das Telefon';
+      const ein = (zeilen, kopf) => (kopf || '### 2026-03-05 (zu) - v1.00: neu') + '\n\nText.\n\n' + zeilen + '\n';
+      const neu = dat('2026-03-09-zz.md', ein(gut, '### 2026-03-09 (zz) - v1.00: neu')), ohneK = dat('2026-03-05-v1-00.md', ein('**Offen:** nichts\n**Nicht geprüft von hier:** x', '# 2026-03-05 v1.00 — ohne Kuerzel'));
+      for (const d of [neu, ohneK]) { const r = statusPruefen(S, 'v1.00', ids, [d]); if (r.length) f.push('eine GUTE Datei wird beanstandet: ' + r[0]); }
+      if (!statusPruefen(S, 'v1.00', ids, []).some(x => /laufende Version v1\.00 hat keinen Eintrag/.test(x))) f.push('die laufende Version ohne Datei und ohne §0-Eintrag wird nicht gemeldet');
+      for (const [name, text, re] of [
+        ['2026-03-05-zu.md', ein('**Nicht geprüft:** x'), /2026-03-05-zu\.md hat keine Zeile `\*\*Offen:/], ['2026-03-05-zu.md', ein('**Offen:** nichts'), /2026-03-05-zu\.md hat keine Zeile `\*\*Nicht geprüft:/],
+        ['2026-03-05-zu.md', ein('**Offen:** einiges\n**Nicht geprüft:** x'), /nennt weder einen Eintrag/], ['2026-03-05-zu.md', ein('**Offen:** brett:2026-03-04-00cc\n**Nicht geprüft:** x'), /nennt brett:2026-03-04-00cc — den Eintrag gibt es/],
+        ['notiz.md', ein(gut), /notiz\.md heisst nicht/], ['2026-03-05-ZU.md', ein(gut), /ZU\.md heisst nicht/], ['2026-03', '', /2026-03 heisst nicht/], ['2026-03-05-zu.md', 'Nur Text.\n\n' + gut + '\n', /hat keine Ueberschrift/],
+        ['2026-03-06-zu.md', ein(gut), /beginnt nicht mit dem Datum des Dateinamens \(2026-03-06\)/], ['2026-03-05-zu.md', ein(gut) + '\n' + ein(gut, '### 2026-03-05 (zx) - zweiter'), /traegt zwei Eintraege/],
+        ['2026-03-05-zu.md', ein(gut, '### 2026-03-05 (zv) - x'), /heisst nach dem Kuerzel \(zu\), die Ueberschrift nennt \(zv\)/], ['2026-03-05-zu.md', ein(gut, '### 2026-03-05 **(zu)** - x'), /\(zu\), die Ueberschrift traegt keines/], ['2026-03-05-fix.md', ein(gut, '### 2026-03-05 - x'), /\(fix\), die Ueberschrift traegt keines/],
+        ['2026-03/2026-03-05-zu.md', ein(gut), /2026-03-05-zu\.md heisst nicht/], ['2026-03-05-zy.md', ein(gut, '### 2026-03-05 (zy) - noch einmal'), /das Kuerzel \(zy\) traegt auch „2026-03-01 \(zy\)/],
+      ]) { const r = statusPruefen(S, 'v0.99', ids, [neu, dat(name, text)]); if (r.length !== 1 || !re.test(r[0])) f.push('erwartet genau „' + re.source + '", gemeldet: ' + (r.map(x => kurz(x, 90)).join(' | ') || 'nichts')); }
+      // Ein Kuerzel, ein Eintrag: zweimal als Datei nennt beide; derselbe Eintrag in beiden Formen ist einer.
+      const zwei = statusPruefen(S, 'v0.99', ids, [neu, dat('2026-03-05-zz.md', ein(gut, '### 2026-03-05 (zz) - etwas anderes'))]);
+      if (zwei.length !== 2 || !zwei.every(x => /das Kuerzel \(zz\) traegt auch/.test(x))) f.push('(zz) in zwei Dateien: ' + JSON.stringify(zwei));
+      if (statusPruefen(S, 'v0.99', ids, [dat('2026-03-01-zy.md', ein(gut, '### 2026-03-01 (zy) - v0.99: alt'))]).length) f.push('derselbe Eintrag in §0 und als Datei gilt als doppelt');
+      // 2 · Die Nummern ueber Branches, in beiden Formen.
+      let r0 = null;
+      try {
+        r0 = eintragsRepo('dat');
+        const { d, zeilen, schreib, commit, oben, datei, zweig, hierAuf } = r0;
+        zweig('gleich', () => datei('ab', 'Beta'));                      // legt denselben Namen an wie main danach — fuer etwas anderes
+        datei('ab', 'Alpha'); commit('(ab)'); zweig('aelter', () => schreib('notiz.txt', 'x'));   // traegt die Fassung VOR der berichtigten Ueberschrift
+        datei('ab', 'Alpha, berichtigt'); commit('(ab) berichtigt'); g(d, ['push', '-q', 'origin', 'main']);
+        zweig('datei', () => datei('ac', 'Gamma')); zweig('datei2', () => { datei('ad', 'Delta'); datei('ae', 'Delta zwei'); });
+        zweig('oben', () => { oben(['af', 'Epsilon']); datei('af', 'Epsilon'); });
+        zweig('oben2', () => oben(['ag', 'Zeta'], ['ah', 'Zeta zwei'])); zweig('oben3', () => schreib('notiz.txt', 'z'), 'claude/oben2');   // zwei Eintraege in §0, das hoehere Kuerzel UNTEN
+        zweig('anders', () => datei('aa', 'v1.00: etwas anderes', '02'));   // (aa) traegt main in §0
+        g(d, ['fetch', '-q', 'origin']); g(d, ['checkout', '-q', '-b', 'claude/ich', 'main']); datei('ac', 'Meins', '05');
+        const m = r0.marken(), ks = vergText(m), ue = uebText(m);
+        if (ks !== 'ac:datei ad:datei2 ae:datei2 af:oben ag:oben2+oben3 ah:oben2+oben3') f.push('vergeben: „' + (m.grund || ks) + '" (oben traegt (af) in beiden Formen — einmal gezaehlt; oben2 traegt (ah) unter (ag))');
+        if ((m.nachRef || []).map(x => ohneO(x.ref) + ':' + x.kuerzel).sort().join(' ') !== 'datei2:ae datei:ac oben2:ag oben3:ag oben:af') f.push('je Branch ein Kuerzel: ' + JSON.stringify(m.nachRef));
+        if (ue !== 'anders:aa gleich:ab') f.push('ueberholt: „' + ue + '" — erwartet anders (main traegt (aa) in §0) und gleich (main traegt denselben Dateinamen fuer etwas anderes), nicht aelter');
+        if (m.naechstesKuerzel !== 'ai' || !m.basis || m.basis.kuerzel !== 'ab') f.push('naechstes (' + m.naechstesKuerzel + '), auf main (' + (m.basis || {}).kuerzel + ') — erwartet (ai) und (ab)');
+        if (!m.hier || m.hier.kuerzel !== 'ac' || m.hier.auchAuf.kuerzel.map(ohneO).join() !== 'datei') f.push('eigene Datei (ac): ' + JSON.stringify(m.hier) + ' — auch auf claude/datei');
+        let r = werkzeug(d, ['naechste', '--nur-lokal']);
+        if (r.code !== 0 || !/dein Eintrag dazu ist eine eigene Datei: docs\/status\/\d{4}-\d{2}-\d{2}-ai\.md/.test(r.aus) || !/Dein STATUS-Eintrag heisst \(ac\) — auch vergeben auf claude\/datei/.test(r.aus)) f.push('`naechste`: Exit ' + r.code + ', ' + kurz(r.aus, 300));
+        schreib('docs/status/2026-01-05-ac.md', '### 2026-01-05 (ac) - Meins, gsEins' + zeilen); r = werkzeug(d, ['neu', 'idee', '--titel', 'gsEins einmal rechnen', '--stichwort', 'gsEins', '--nutzen', 'eine Rechnung', '--pruefbar', 'ein Fall in x_check']);
+        if (r.code !== 0 || !/VORWISSEN[^\n]*\n\s+gsEins\s+→ docs\/status, 1 Stelle · „2026-01-05 \(ac\)/.test(r.aus)) f.push('`neu` nennt den Eintrag als Datei nicht als Vorwissen: ' + kurz(r.aus, 300));
+        // Der Arbeitsbaum: gleich wie main → nichts; (ab) neben main angelegt → ueberholt, die aeltere Fassung nicht; eigene Dateien sind eine Linie,
+        // auch wenn der gepushte Branch dem Arbeitsbaum voraus ist; und was nur main als Datei traegt, zaehlt fuer das naechste Kuerzel.
+        const uk = (x) => x.hier.kuerzel + '/' + (x.hier.ueberholt.kuerzel || '-') + '/' + x.hier.auchAuf.kuerzel.map(ohneO).join('+');
+        let h = uk(hierAuf('claude/ich')) + ' ' + uk(hierAuf('claude/gleich')) + ' ' + uk(hierAuf('claude/aelter'));
+        if (h !== 'null/-/ null/2026-01-04 (ab) - Alpha, berichtigt/ null/-/') f.push('Arbeitsbaum wie main · wie gleich · wie aelter: „' + h + '"');
+        hierAuf('claude/oben2'); oben(['ag', 'Zeta'], ['ah', 'Zeta zwei, umformuliert']); if ((h = uk(A.vergebeneMarken(d, Date.now(), 14))) !== 'ah/-/') f.push('zwei Eintraege in §0, der untere umformuliert, ein Nachfolger traegt beide: „' + h + '"');
+        hierAuf('claude/ich'); datei('ai', 'Mein Eintrag', '06'); commit('(ai)'); g(d, ['push', '-q', 'origin', 'claude/ich']);
+        g(d, ['checkout', '-q', '-b', 'claude/danach']); schreib('notiz.txt', 'y'); commit('danach'); g(d, ['push', '-q', 'origin', 'claude/danach']); g(d, ['checkout', '-q', 'claude/ich']); g(d, ['fetch', '-q', 'origin']); datei('ai', 'Mein Eintrag, umformuliert', '06');
+        if ((h = uk(A.vergebeneMarken(d, Date.now(), 14))) !== 'ai/-/') f.push('eigene Datei mit neuer Ueberschrift, ein Nachfolger traegt sie auch: „' + h + '"');
+        g(d, ['checkout', '-q', '-f', 'main']); g(d, ['merge', '-q', '--ff-only', 'claude/ich']); g(d, ['push', '-q', 'origin', 'main']); g(d, ['fetch', '-q', 'origin']); const n = A.vergebeneMarken(d, Date.now(), 14);
+        if (n.naechstesKuerzel !== 'aj' || n.basis.kuerzel !== 'ai') f.push('(ai) nur auf main, als Datei: naechstes (' + n.naechstesKuerzel + '), auf main (' + n.basis.kuerzel + ') — erwartet (aj) und (ai)');
+        fs.mkdirSync(path.join(d, 'docs/status/2026-02')); if ((h = A.statusDateien(d).map(x => x.name).join(' ')) !== '2026-02 2026-01-06-ai.md 2026-01-04-ab.md') f.push('Dateien des Arbeitsbaums: „' + h + '" — neueste zuerst, ohne README.md, ein Unterordner faellt auf'); weg(path.join(d, 'docs/status/2026-02'));
+        // Der Weg, den A4, A5 und B4 an der Ware gehen: eine schlechte Datei in der Wurzel faellt auf, und die Dokumentliste kennt den Ordner.
+        if (uebergabeIn(d, null, ids).length) f.push('die gebaute Wurzel ist nicht gut: ' + uebergabeIn(d, null, ids)[0]);
+        schreib('docs/status/2026-01-07-schlecht.md', '### 2026-01-07 - ohne die zwei Zeilen\n'); h = uebergabeIn(d, null, ids);
+        if (h.length !== 2 || !h.every(x => /2026-01-07-schlecht\.md hat keine Zeile/.test(x))) f.push('A4 sieht eine schlechte Datei in der Wurzel nicht: ' + JSON.stringify(h));
+        if (dokumente(d).join(' ') !== 'STATUS.md docs/status/2026-01-04-ab.md docs/status/2026-01-06-ai.md docs/status/2026-01-07-schlecht.md docs/status/README.md') f.push('Dokumente fuer A5 und B4: ' + dokumente(d).join(' '));
+        // 3 · Wofuer das alles: zwei Eintraege nebeneinander. (`merge` in einem losgeloesten Stand, danach abgebrochen.)
+        const konflikt = (a, b) => { g(d, ['checkout', '-q', '-f', '--detach', 'origin/claude/' + a]); cp.spawnSync('git', ['-C', d, '-c', 'user.email=p@example.com', '-c', 'user.name=p', 'merge', '-q', '--no-commit', '--no-ff', 'origin/claude/' + b]); const k = String(cp.spawnSync('git', ['-C', d, 'diff', '--name-only', '--diff-filter=U'], { encoding: 'utf8' }).stdout).trim(); cp.spawnSync('git', ['-C', d, 'merge', '--abort']); return k; };
+        const paare = [['datei', 'datei2', ''], ['datei', 'oben', ''], ['oben', 'oben2', 'STATUS.md']].map(([a, b, soll]) => [a, b, soll, konflikt(a, b)]).filter(x => x[2] !== x[3]);
+        if (paare.length) f.push('Zusammenfuehren: ' + paare.map(x => x[0] + ' + ' + x[1] + ' → „' + x[3] + '", erwartet „' + x[2] + '"').join(' · '));
+      } finally { if (r0) r0.weg(); }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: 'zwei gute Dateien still, fuenfzehn schlechte je genau einmal gemeldet, ein Kuerzel in zwei Dateien an beiden · der Weg von A4, A5 und B4 ueber die Wurzel · sechs Kuerzel auf fuenf Branches in beiden Formen, auch unter dem obersten Kopf, naechstes (ai) · ueberholt: gleicher Name und (aa) aus §0, nicht die aeltere Fassung · Datei + Datei und Datei + §0 ohne Konflikt, §0 + §0 mit' };
+    },
+  },
+  {
+    name: 'C42 · Kuerzel in jeder Lage (Gegenpruefung 22.12.2026) · vergeben ist ein Kuerzel auch, wenn die Form der Datei nicht stimmt; UEBERHOLT heisst nur, was ein Branch dazugelegt hat — nicht sein alter Stand von main oder von einem Vorgaenger, und im Stapel nur der, dessen Eintrag es ist; verglichen wird jedes eigene Kuerzel, nicht nur das hoechste; ohne Abzweigstelle heisst es „nicht vergleichbar" statt nichts',
+    lauf: () => {
+      const f = [], flach = tmp('flach-lage');
+      let r0 = null;
+      try {
+        r0 = eintragsRepo('lage');
+        const { d, bare, zeilen, schreib, commit, push, oben, datei, zweig, hierAuf, marken } = r0, E = (k) => '### 2026-01-04 (' + k + ') - Form' + zeilen, ohneK = '### 2026-01-04 - Form' + zeilen;
+        const soll = (was, ist, erwartet) => { if (ist !== erwartet) f.push(was + ': „' + ist + '" — erwartet „' + erwartet + '"'); };
+        push('main');
+        // 1 · Die Form stimmt nicht: A4 ist auf diesem Branch rot, und fuer alle anderen ist das Kuerzel trotzdem vergeben. (fix) steht nur im Namen und ist ein Wort.
+        const schief = [['2026-01-04-bom.md', '\uFEFF' + E('ba')], ['2026-01-04-BB.md', ohneK], ['2026-01-05-bc.md', E('bc')], ['2026-01-04-bd.md', E('bd') + '\n' + E('be')], ['titel.md', '# Titel\n\n' + E('bf')], ['2026-01/2026-01-04-bg.md', E('bg')],
+          ['2026-01-04-bh.md', ohneK], ['2026-01-04-fett.MD', ohneK.replace(' - ', ' **(bi)** - ')], ['2026-01-04-abstand-x.md', '#' + ohneK.replace(' - ', '  (bj) - ')], ['2026-01-04-bk.md', ''], ['2026-01-04-fix.md', ohneK]];
+        zweig('schief', () => schief.forEach(([n, x]) => schreib('docs/status/' + n, x)));
+        soll('still gute Form', schief.filter(([n, x]) => !A.statusDatei(n, x).grund).map(x => x[0]).join(' '), '');
+        // 2 · Ein Stapel: b steht auf a. c bringt (ab) zuerst auf main, dazu (ah) als Datei und eine berichtigte Ueberschrift von (aa).
+        zweig('a', () => datei('ab', 'Arbeit A')); zweig('b', () => datei('ac', 'Arbeit B', '06'), 'claude/a'); zweig('b2', () => datei('ah', 'Arbeit B2', '06'), 'claude/a'); zweig('mitdatei', () => datei('ad', 'Eigenes', '07')); zweig('zwei', () => oben(['ag', 'Zeta'], ['ah', 'Zeta zwei']));
+        g(d, ['push', '-q', 'origin', 'claude/a:refs/heads/claude/a-kopie']); zweig('gequetscht', () => datei('bq', 'Erst', '07'));   // squash-gemergt: der Titel steht auf main, der Commit nicht
+        datei('bq', 'Erst', '07'); datei('bq', 'Danach', '08'); datei('ab', 'Arbeit C', '05'); datei('ah', 'Etwas anderes', '08'); schreib('STATUS.md', fs.readFileSync(path.join(d, 'STATUS.md'), 'utf8').replace('v1.00: Start', 'v1.00: Start, berichtigt')); commit('c'); push('main');
+        let m = marken();
+        soll('vergeben', vergText(m), 'ac:b ad:mitdatei ag:zwei ba:schief bb:schief bc:schief bd:schief be:schief bf:schief bg:schief bh:schief bi:schief bj:schief bk:schief');
+        soll('ueberholt (a, seine Kopie auf demselben Commit und zwei; b2 mit seinem eigenen (ah); nicht b, nicht gequetscht, nicht wer nur den alten Kopf (aa) traegt)', uebText(m) + ' ' + m.naechstesKuerzel, 'a:ab a-kopie:ab b2:ah zwei:ah br');
+        soll('auf a, auf b', ['a', 'b'].map(z => String(hierAuf('claude/' + z).hier.ueberholt.kuerzel)).join(' | '), '2026-01-05 (ab) - Arbeit C | null');
+        // Im flachen Klon fehlt die Abzweigstelle: nichts behauptet, nichts verschwiegen — auch nicht fuer den Arbeitsbaum.
+        weg(flach); cp.execFileSync('git', ['-c', 'protocol.file.allow=always', 'clone', '-q', '--depth=1', '--no-single-branch', 'file://' + bare, flach], { stdio: 'pipe' }); g(flach, ['checkout', '-q', '-b', 'claude/a', 'origin/claude/a']);
+        m = marken(flach); soll('flacher Klon', uebText(m) + '|' + m.ungeklaert.map(x => (x.ref ? ohneO(x.ref) : 'hier') + ':' + x.wert).sort().join(' '), '|a-kopie:aa a-kopie:ab b2:aa b2:ab b2:ah b:aa b:ab gequetscht:aa hier:aa hier:ab mitdatei:aa schief:aa zwei:aa zwei:ah');
+        let r = werkzeug(flach, ['naechste', '--nur-lokal']); if (r.code !== 0 || !/!! Nicht vergleichbar[^\n]*\(ab\) claude\/b/.test(r.aus) || !/dein Arbeitsbaum/.test(r.aus)) f.push('`naechste` im flachen Klon: Exit ' + r.code + ', ' + kurz(r.aus, 300));
+        // a nummeriert um: solange es nicht gemergt ist, muss b nachziehen; danach traegt b nur noch den alten Stand von a.
+        hierAuf('claude/a'); fs.rmSync(path.join(d, 'docs/status/2026-01-04-ab.md')); datei('ae', 'Arbeit A'); commit('(ae)'); push('claude/a'); hierAuf('main'); g(d, ['push', '-q', 'origin', '--delete', 'claude/a-kopie']); soll('a umnummeriert', uebText(marken()), 'b:ab b2:ah b2:ab zwei:ah');
+        g(d, ['merge', '-q', '--no-ff', '-m', 'a', 'claude/a']); push('main'); soll('a gemergt', uebText(marken()) + ' ' + hierAuf('claude/b').hier.ueberholt.kuerzel, 'b2:ah zwei:ah null');
+        // Beide Seiten berichtigen dieselbe Ueberschrift: kein Eintrag kam dazu. Und fehlt ein Objekt der Abzweigstelle (Teilabruf), ist es ungeklaert, nie „ueberholt".
+        hierAuf('main'); const nochEineZeile = () => schreib('STATUS.md', '# S\n' + fs.readFileSync(path.join(d, 'STATUS.md'), 'utf8')); datei('az', 'Alt', '09'); nochEineZeile(); commit('Abzweigstelle'); const mb = g(d, ['rev-parse', 'HEAD']).trim();
+        zweig('spaet', () => { datei('az', 'Alt, von spaet', '09'); oben(['ai', 'Spaet']); }); datei('az', 'Alt, von main', '09'); nochEineZeile(); commit('az'); push('main');
+        const spaet = () => { const x = marken(); return x.grund || (uebText(x) + '|' + x.ungeklaert.map(y => ohneO(y.ref) + ':' + y.wert).join(' ')).replace('b2:ah zwei:ah', ''); };
+        soll('beide berichtigen', spaet(), '|');
+        for (const was of [mb + ':STATUS.md', mb + ':docs/status/2026-01-09-az.md', mb + '^{tree}']) {
+          const oid = g(d, ['rev-parse', was]).trim(), ort = path.join(d, '.git/objects', oid.slice(0, 2), oid.slice(2)); fs.renameSync(ort, ort + '.weg');
+          soll('ohne ' + was.slice(40), spaet(), '|spaet:aa spaet:az'); fs.renameSync(ort + '.weg', ort);
+        }
+        // 3 · Zwei eigene Kuerzel, das niedrigere traegt auch ein fremder Branch: vorher verschwand die Warnung mit dem zweiten Eintrag.
+        hierAuf('main'); g(d, ['checkout', '-q', '-b', 'claude/ich']); datei('ad', 'Meins', '08'); schreib('docs/status/2026-01/2026-01-08-bz.md', E('bz')); m = marken();   // (bz) im Unterordner: A4 ist rot, gezaehlt wird er
+        soll('zwei eigene', m.hier.kuerzel + ' ' + JSON.stringify(m.hier.doppelt) + ' ' + m.hier.auchAuf.kuerzel.join(), 'bz [{"kuerzel":"ad","refs":["origin/claude/mitdatei"]}] origin/claude/mitdatei');
+        r = werkzeug(d, ['naechste', '--nur-lokal']); if (r.code !== 0 || !/!! Dein STATUS-Eintrag heisst \(ad\) — auch vergeben auf claude\/mitdatei/.test(r.aus)) f.push('`naechste` mit zwei eigenen: ' + kurz(r.aus, 300));
+      } finally { if (r0) r0.weg(); weg(flach); }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: 'elf schiefe Dateien: A4 rot, zehn davon mit elf Kuerzeln trotzdem gezaehlt · ueberholt: a, seine Kopie und der zweite Eintrag in §0, nicht b, nicht der squash-gemergte und nicht der alte Kopf · umnummeriert und gemergt: b still · beide Seiten berichtigt: still, ohne eines der drei Objekte der Abzweigstelle ungeklaert · flacher Klon nennt vierzehn Stellen · (ad) unter (bz) weiter gemeldet' };
+    },
+  },
+  {
+    name: 'C43 · Die Reihe des Koordinators (22.12.2026) · eine Nummer, die er in docs/WARTESCHLANGE.md versprochen hat, nennt `naechste` nicht als frei, auch wenn kein Branch sie traegt; seine Adresse steht daneben, und wer eine versprochene Nummer schon im Arbeitsbaum hat, liest, wofuer sie vergeben ist',
+    lauf: () => {
+      const f = []; let r0 = null;
+      try {
+        r0 = eintragsRepo('reihe');
+        const { d, schreib, zweig, marken, hierAuf } = r0, W = 'docs/WARTESCHLANGE.md', nrn = (m) => ((m.reihe || {}).nummern || []).map(x => x.wert).join(' ');
+        const amTag = (tag, args) => cp.execFileSync('git', ['-C', d, '-c', 'user.email=p@example.com', '-c', 'user.name=p', '-c', 'commit.gpgsign=false'].concat(args), { env: Object.assign({}, process.env, { GIT_COMMITTER_DATE: new Date(Date.now() - tag * 864e5).toISOString() }), stdio: 'ignore' });
+        const text = (oben) => '# Reihe\n\n**Stand:** alt. **Reihenfolge gestapelt:** v1.09 zuerst.\n\n' + oben + '**Gestern.** **Reihe jetzt:** Alt v1.11\n';
+        const legt = (n, tag, oben, von) => { g(d, ['checkout', '-q', '-b', 'claude/' + n, von || 'main']); schreib(W, text(oben)); g(d, ['add', '-A']); amTag(tag, ['commit', '-q', '-m', n + '\n\nClaude-Session: https://claude.ai/code/session_' + n.toUpperCase() + '0001']); g(d, ['push', '-q', 'origin', 'claude/' + n]); g(d, ['checkout', '-q', 'main']); };
+        g(d, ['push', '-q', 'origin', 'main']); zweig('fertig', () => schreib('sw.js', "const VERSION = 'gs-v1.01';\n")); g(d, ['fetch', '-q', 'origin']);
+        // Wo hoert die Reihe auf? Zuerst sein Satz vom 22.12.2026, 14:19 UTC — die erste Zeile, die er fuer dieses Werkzeug schrieb; gelesen
+        // wurde sie als „v33.125 ist (kia) versprochen". Darunter, was dabei NICHT verloren gehen darf: im Zweifel eine Nummer mehr, nie eine weniger.
+        for (const [was, zeile, soll] of [
+          ['Satz hinter der Reihe', 'Eibe v1.02 (#4, Fix bei Arten) → #5 → (kia) #6/#7. Nummern ab v1.03 vergebe ich erst beim „Einreihen"; was Sitzungen selbst tragen (#8 v1.04), gilt nicht. (1) **#9** (Knopf → Arten, v1.05). Fertig.', 'v1.02'],
+          ['Punkt im Fettdruck', 'Eibe v1.02 → **Lina v1.03.** Danach ab v1.04', 'v1.02 v1.03'],
+          ['Satzende vor dem letzten Pfeil', 'Eibe v1.02. Danach: Lina v1.03 → 5b v1.04. Mehr ab v1.05', 'v1.02 v1.03 v1.04'],
+          ['Satzende in einer Klammer', 'Eibe v1.02 → Lina (#4. Kopf steht) v1.03', 'v1.02 v1.03'],
+          ['Klammer, die nie zugeht', 'Eibe v1.02 → Lina (#4. Kopf steht v1.03', 'v1.02 v1.03'],
+          ['ohne Pfeil', 'Eibe ist gemergt. Lina bekommt v1.02', 'v1.02'],
+          ['Punkt ohne neuen Satz', 'Eibe v1.02 → #5 bzw. spaeter .03/.04', 'v1.02 v1.03 v1.04'],
+        ].concat(['Nummern', 'Über', '**Rest**', '#8', '„Frei"', '(1)'].map(x => ['neuer Satz mit ' + x, 'Eibe v1.02 → #5. ' + x + ' ab v1.03', 'v1.02']))) { const ist = A.reiheLesen('**Reihe jetzt:** ' + zeile + '\n', 'v1.00').map(x => x.wert).join(' '); if (ist !== soll) f.push(was + ': gelesen „' + ist + '" — erwartet „' + soll + '"'); }
+        let m = marken(), r = werkzeug(d, ['naechste', '--nur-lokal']);
+        if (m.reihe !== null || m.naechsteVersion !== 'v1.02' || /KOORDINATOR/.test(r.aus)) f.push('ohne Warteschlange: ' + JSON.stringify(m.reihe) + ', naechste ' + m.naechsteVersion + ' — erwartet null und v1.02');
+        // Ein alter Koordinator (20 Tage) ist keiner; eine Kopie auf einem juengeren Branch schlaegt den nicht, der die Datei zuletzt fuehrte.
+        legt('frueher', 20, '**Reihe:** Lang her v1.19\n\n'); g(d, ['fetch', '-q', 'origin']); m = marken();
+        if (m.reihe !== null || m.naechsteVersion !== 'v1.02') f.push('ein Branch von vor 20 Tagen fuehrt die Reihe: ' + JSON.stringify(m.reihe));
+        legt('kopie', 3, '**Reihe:** Ueberholt v1.18\n\n');
+        legt('koord', 1, '**Heute.** Gemergt ist v1.00. **Reihe:** Eibe\u001b[31m v1.02 (Arten) → **Lina v1.03** → 5b .04/.05 → #383, siehe data.17 → Traum v1.90 → Vergangenes v0.99 → noch einmal v1.02. **Parallel offen:** #1 v1.07\n\n');
+        g(d, ['checkout', '-q', 'claude/kopie']); schreib('notiz.txt', 'juenger'); r0.commit('Notiz'); g(d, ['push', '-q', 'origin', 'claude/kopie']); g(d, ['checkout', '-q', 'main']); g(d, ['fetch', '-q', 'origin']);
+        m = marken();
+        if ((m.reihe || {}).ref !== 'origin/claude/koord' || m.reihe.sitzung !== 'session_KOORD0001') f.push('Koordinator: ' + JSON.stringify(m.reihe && { ref: m.reihe.ref, sitzung: m.reihe.sitzung }) + ' — erwartet koord (juengster Commit an der Datei), nicht kopie (juengster Branch)');
+        if (nrn(m) !== 'v1.02 v1.03 v1.04 v1.05') f.push('versprochen: „' + nrn(m) + '" — erwartet v1.02 bis v1.05 (nicht data.17, v1.90 ueber dem Deckel, v0.99 unter main, v1.07 hinter der naechsten Ueberschrift, v1.09 „Reihenfolge", v1.11 aeltere Reihe)');
+        if (m.naechsteVersion !== 'v1.06' || m.versionen.map(x => x.wert).join() !== 'v1.01') f.push('naechste ' + m.naechsteVersion + ', auf Branches ' + m.versionen.map(x => x.wert).join() + ' — erwartet v1.06 und nur v1.01');
+        r = werkzeug(d, ['naechste', '--nur-lokal']);
+        if (r.code !== 0 || !/Nummern vergibt der KOORDINATOR: session_KOORD0001 +\(docs\/WARTESCHLANGE\.md auf origin\/claude\/koord\)/.test(r.aus) || !/schon versprochen, oben uebersprungen: v1\.02 „Eibe[^"]*\(Arten\)" · v1\.03 „Lina" · v1\.04 „5b" · v1\.05 „5b"/.test(r.aus) || /\u001b/.test(r.aus)) f.push('Text von `naechste`: Exit ' + r.code + ', ' + kurz(r.aus, 500));
+        if (/in seiner Reihe steht sie/.test(r.aus)) f.push('ein Arbeitsbaum ohne neue Version bekommt den Hinweis');
+        if (!/KOORDINATOR: session_KOORD0001/.test(werkzeug(d, ['holen', '--nur-lokal']).aus)) f.push('`holen` nennt den Koordinator nicht');
+        if (((JSON.parse(werkzeug(d, ['naechste', '--nur-lokal', '--json']).aus).reihe || {}).nummern || []).length !== 4) f.push('`naechste --json` traegt die Reihe nicht');
+        // Der Arbeitsbaum: eine versprochene Nummer wird benannt, eine freie nicht — und beide zaehlen fuer die naechste.
+        for (const [v, soll, frei] of [['v1.03', true, 'v1.06'], ['v1.06', false, 'v1.07']]) {
+          hierAuf('main'); schreib('sw.js', "const VERSION = 'gs-" + v + "';\n"); r = werkzeug(d, ['naechste', '--nur-lokal']);
+          if (/traegt v1\.03 — in seiner Reihe steht sie fuer „Lina"\. Bist das nicht du, frag ihn/.test(r.aus) !== soll || r.aus.indexOf('naechste freie Version: ' + frei) < 0) f.push('Arbeitsbaum ' + v + ': ' + kurz(r.aus, 420));
+        }
+        // Im Stapel kommt die Nummer vom Vorgaenger: kein Hinweis (22.12.2026, erster Stapel auf einem fremden Kopf). Selbst gebumpt oder auf dem
+        // EIGENEN gepushten Branch: der Hinweis bleibt.
+        hierAuf('main'); g(d, ['checkout', '-q', '--', '.']); zweig('vorn', () => schreib('sw.js', "const VERSION = 'gs-v1.03';\n")); g(d, ['fetch', '-q', 'origin']);
+        const stapel = (was, tu, soll) => { tu(); r = werkzeug(d, ['naechste', '--nur-lokal']); const m2 = /traegt (v1\.\d+) — in seiner Reihe steht sie/.exec(r.aus); if (((m2 || [])[1] || null) !== soll) f.push(was + ': Hinweis ' + ((m2 || [])[1] || 'keiner') + ' statt ' + (soll || 'keiner')); };
+        stapel('Stapel auf „vorn" ohne eigenen Bump', () => { g(d, ['checkout', '-q', '--no-track', '-b', 'claude/hinten', 'origin/claude/vorn']); schreib('neu.txt', 'x'); g(d, ['add', '-A']); g(d, ['commit', '-q', '-m', 'hinten']); }, null);
+        stapel('derselbe mit eigener Nummer', () => schreib('sw.js', "const VERSION = 'gs-v1.04';\n"), 'v1.04');
+        stapel('daneben, von main aus, mit derselben Nummer', () => { hierAuf('main'); g(d, ['checkout', '-q', '-b', 'claude/quer']); schreib('sw.js', "const VERSION = 'gs-v1.03';\n"); }, 'v1.03');
+        stapel('der eigene gepushte Branch, einen Commit weiter', () => { hierAuf('claude/vorn'); schreib('neu.txt', 'y'); g(d, ['add', '-A']); g(d, ['commit', '-q', '-m', 'weiter']); }, 'v1.03');
+        // Liegt dieselbe Fassung auf main, fuehrt niemand sie: dann ist die Reihe eine Datei wie jede andere.
+        hierAuf('main'); g(d, ['push', '-q', 'origin', '--delete', 'claude/kopie']); g(d, ['merge', '-q', '--no-edit', 'claude/koord']); g(d, ['push', '-q', 'origin', 'main']); g(d, ['fetch', '-q', '--prune', 'origin']);
+        if (marken().reihe !== null) f.push('die Datei liegt gleich auf main, und koord gilt weiter als Koordinator: ' + JSON.stringify(marken().reihe));
+      } finally { if (r0) r0.weg(); }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: 'ohne Warteschlange unveraendert · vier versprochene Nummern uebersprungen (auch „.04/.05" und fett), sechs andere Zahlen im selben Text nicht · der Koordinator ist, wer die Datei zuletzt fuehrte, hoechstens 14 Tage alt · die eigene Nummer in seiner Reihe wird benannt, eine freie nicht, eine vom Vorgaenger im Stapel geerbte auch nicht · Steuerzeichen kommen nicht an' };
+    },
+  },
+  {
+    name: 'C44 · Ein Brett-Commit loest bei Cloudflare keinen Bau aus (22.12.2026: 500 im Monat, 186 von 341 Pushes aenderten nichts an der App) · der Befehl, den `neu` und `einspielen` nennen, wird AUSGEFUEHRT: seine Nachricht beginnt mit der Marke, haelt aber GitHub Actions nicht an, und er traegt nur das Brett',
+    lauf: () => {
+      const f = []; let r0 = null, zahl = 0;
+      // Was GitHub Actions anhielte (die Liste aus der GitHub-Doku) — die Marke darf nie eines davon werden.
+      const haeltCi = /\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks: *true/im;
+      try {
+        r0 = eintragsRepo('ohnebau');
+        const { d, schreib } = r0;
+        g(d, ['push', '-q', 'origin', 'main']); g(d, ['checkout', '-q', '-b', 'claude/ich']);
+        const wer = { GIT_AUTHOR_NAME: 'p', GIT_AUTHOR_EMAIL: 'p@example.com', GIT_COMMITTER_NAME: 'p', GIT_COMMITTER_EMAIL: 'p@example.com', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'commit.gpgsign', GIT_CONFIG_VALUE_0: 'false' };
+        const fuehreAus = (was, r) => {
+          const m = /Erst nach: {2}(git add [^\n]+)/.exec(r.aus);
+          if (r.code !== 0 || !m) { f.push(was + ': nennt keinen Befehl (Exit ' + r.code + '): ' + kurz(r.aus, 200)); return; }
+          // Etwas, das NICHT aufs Brett gehoert, liegt daneben: der Befehl laesst es liegen.
+          schreib('index.html', QUELLE + '// Arbeit ' + was + '\n');
+          try { cp.execFileSync('bash', ['-c', m[1]], { cwd: d, env: Object.assign({}, process.env, wer), stdio: ['ignore', 'ignore', 'pipe'] }); }
+          catch (e) { f.push(was + ': der genannte Befehl laeuft nicht: ' + kurz(String(e.stderr || e.message), 200)); return; }
+          const text = String(g(d, ['log', '-1', '--format=%B', 'refs/remotes/origin/claude/ich'])), dateien = String(g(d, ['show', '--name-only', '--format=', 'refs/remotes/origin/claude/ich'])).trim().split('\n');
+          if (text.toLowerCase().indexOf('[cf-pages-skip] ') !== 0) f.push(was + ': die Nachricht auf origin beginnt nicht mit der Marke, Cloudflare baut also: „' + kurz(text, 90) + '"');
+          if (haeltCi.test(text)) f.push(was + ': die Nachricht haelt GitHub Actions an: „' + kurz(text, 90) + '"');
+          if (!dateien.length || dateien.some(x => x.indexOf(A.ORDNER + '/') !== 0)) f.push(was + ': der Commit traegt mehr als das Brett: ' + dateien.join(', '));
+          zahl++;
+        };
+        fuehreAus('neu', werkzeug(d, ['neu', 'idee', '--titel', 'gsEins einmal rechnen', '--stichwort', 'gsEins', '--nutzen', 'eine Rechnung', '--pruefbar', 'ein Fall']));
+        schreib('stapel.json', JSON.stringify([{ art: 'idee', titel: 'gsZwei einmal rechnen', stichworte: ['gsZwei'], nutzen: 'eine Rechnung', pruefbar: 'ein Fall' }]));
+        fuehreAus('einspielen', werkzeug(d, ['einspielen', path.join(d, 'stapel.json')]));
+        // Die Regel steht dort, wo eine Sitzung liest, wie man committet — mit derselben Marke wie im Werkzeug.
+        for (const x of ['CLAUDE.md', 'docs/memory/08-arbeitsweise.md', 'docs/austausch/README.md']) if (fs.readFileSync(path.join(WURZEL, x), 'utf8').indexOf(A.OHNE_BAU) < 0) f.push(x + ' nennt die Marke ' + A.OHNE_BAU + ' nicht');
+      } finally { if (r0) r0.weg(); }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: zahl + ' genannte Befehle ausgefuehrt und auf origin nachgelesen · die Arbeit daneben blieb liegen · Regel in CLAUDE.md, docs/memory/08 und der README' };
     },
   },
 ];

@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-22-2c259d47",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "18:06:55",
+  "von": "sitzung/lokal/v123",
+  "stand": "v33.123",
+  "titel": "Die Champignon-Pastete verknüpft F014 — die Artenliste entfernt F014 beim Laden als Dublette, der Link führt ins Leere",
+  "beleg": [
+    "Gemessen 22.12.2026 im Browser (v33.123): _gsDbFind('F014') = null, _gsRecipeAllowedPlantIds(r_champignon_pastete) = []. F014 „Wiesenchampignon“ steht in data/plants.v1.js (Z. 189), deduplicateDB nimmt ihn heraus; behalten werden u. a. PI_K007 „Wiesenchampignon“, X309, F063 (Agaricus campestris). Über alle 524 Einträge ist es der einzige tote Verweis in plantIds und plantIdsBlocked. rezept_link_check sieht ihn nicht: es liest die Rohdatei ohne die Dubletten-Bereinigung. Die Warnung im Detail (v33.123) steht trotzdem, über plantLat Agaricus campestris; es fehlt nur der Knopf zur Art."
+  ],
+  "stichworte": [
+    "rezepte",
+    "rezept-link",
+    "dubletten"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "plantIds:['F014']"
+    }
+  ]
+}
