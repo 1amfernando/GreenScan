@@ -907,8 +907,10 @@ const FAELLE = [
     lauf: async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms)), H = 3600e3, jetzt = Date.now(), klagen = [];
       const zahl = async () => { await sleep(250); return gsArchiveCount(); };
-      const sicher = {}; ['gs_gpx_tracks'].forEach(k => { sicher[k] = localStorage.getItem(k); });
+      const sicher = {}; ['gs_gpx_tracks', 'gs_sb_uid'].forEach(k => { sicher[k] = localStorage.getItem(k); });
       const mk = (id) => { const d = []; for (let i = 0; i < GS_PFLEGEVERLAUF_MAX; i++) d.push({ ts: jetzt - (GS_PFLEGEVERLAUF_MAX - i) * H, action: 'note', note: id + i }); return { id, name: id, emoji: '🌿', diary: d, tasks: { water: { active: true, intervalDays: 3, lastDone: '2020-01-01T00:00:00.000Z' } } }; };
+      localStorage.setItem('gs_sb_uid', 'pruef-archiv');   // das Archiv zaehlt nur eigene Eintraege
+      const rpc = window.gsRpcTaskDone; let gemeldet = 0; window.gsRpcTaskDone = () => { gemeldet++; };
       myPlants.push(mk('arch_q'), mk('arch_n'), mk('arch_a')); savePlantsToStorage();
       const tr = (n) => ({ ts: jetzt - n * H, end: jetzt - n * H + 1000, points: [0, 1, 2, 3].map(i => ({ ll: [47 + i / 1000, 8], alt: 400, t: jetzt - n * H + i })) });
       const trs = []; for (let i = 30; i > 0; i--) trs.push(tr(i + 1)); localStorage.setItem('gs_gpx_tracks', JSON.stringify(trs));
@@ -921,7 +923,8 @@ const FAELLE = [
       try {
         for (const w of Object.keys(wege)) {
           const W = wege[w], a0 = await zahl(), n0 = W.n();
-          __voll(true); const r1 = W.tu(), r2 = W.tu(); __voll(false);
+          gemeldet = 0; __voll(true); const r1 = W.tu(), r2 = W.tu(); __voll(false);
+          if (gemeldet) klagen.push(w + ': dem Server als erledigt gemeldet, obwohl nichts gespeichert ist');
           if (!__VOLL_LOG.some(k => k === W.k)) { klagen.push(w + ': kein Schreibversuch auf ' + W.k + ' — Fall nicht hergestellt'); continue; }
           const a1 = await zahl();
           if (r1 || r2) klagen.push(w + ': meldet Erfolg bei vollem Speicher');
@@ -934,7 +937,7 @@ const FAELLE = [
         if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
         return { ok: true, info: 'vier Wege · voll: Archiv +0, Liste gleich · mit Platz: je +1' };
       } finally {
-        __voll(false);
+        __voll(false); window.gsRpcTaskDone = rpc;
         myPlants = myPlants.filter(p => !/^arch_/.test(p.id)); savePlantsToStorage();
         Object.keys(sicher).forEach(k => { if (sicher[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, sicher[k]); });
       }
