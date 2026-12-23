@@ -64802,6 +64802,11 @@ var GS_GELOESCHT_TAGE = 90, GS_GELOESCHT_MAX = 300;
 //                                 EINE Ausnahme im state-Blob: trifft ein ungesendeter Stand auf ein Geraet, das noch
 //                                 nie abgeglichen hat (kein gs_sync_synced_at_state), werden Listen und Objekte je
 //                                 Eintrag gemischt (_gsStateMischen, sync_check H11); Zahl und Text bleiben lokal.
+//                                 Und seit Scheibe 4: ist lokal UNGESENDET und kennt das Geraet die Basis (_gsStandLesen),
+//                                 gewinnt die Seite, die den Wert seit der Basis GEAENDERT hat; haben es beide, die lokale.
+//              'drei_wege'        wie 'ganz', aber ungesendet mit Basis JE EINTRAG (Liste) bzw. je Schluessel (Objekt, bis
+//                                 `tiefe`): dazu kommt, was eine Seite neu hat; weg ist, was eine Seite entfernt hat.
+//                                 `neu:'vorn'` = der juengste Eintrag steht vorn; `max` = so viele behaelt der Schreiber
 //              'vereinigung'      beide Seiten werden IMMER vereinigt, nie ersetzt — vor der Frage, wer gewinnt
 //              'vereinigung_uebernahme'  vereinigt nur, wenn der Cloud-Stand uebernommen (oder blind gemischt) wird;
 //                                 ist lokal ungesendet und das Geraet schon abgeglichen, gewinnt lokal ganz
@@ -64813,7 +64818,8 @@ var GS_GELOESCHT_TAGE = 90, GS_GELOESCHT_MAX = 300;
 //   deckel   die Laenge, auf die gsCapWithArchive die Liste haelt
 //   hinweg   false = der ABGLEICH wuerde ihn zurueckschreiben, laedt ihn aber (noch) nicht hoch — mit Grund.
 //            (Das Backup nimmt beide mit und bringt sie seit dieser Scheibe auch zurueck.)
-// Diese Stufe aendert KEIN Verhalten des Abgleichs: sie beschreibt, was gilt. Gelesen wird das Register von
+// Es beschreibt, was gilt — und seit Scheibe 4 liest der Abgleich `regel`, `tiefe`, `neu` und `max` beim
+// Zusammenfuehren des state-Blobs selbst (_gsDreiWege). Gelesen wird das Register ausserdem von
 // (1) dem Pruefstand — sync_check „Register“ haelt Hinweg, Rueckweg, Backup, Abmelde-Listen, Stempel- und
 // Marken-Listen und Deckel dagegen, in beide Richtungen; (2) der Wiederherstellung aus dem Backup
 // (_gsApplyStateBlob) und (3) der Zuordnung Schluessel → Bereich (_gsSpeicherBereiche). Wer einen reisenden
@@ -64841,24 +64847,24 @@ var GS_SPEICHER = {
   'gs_login_streak':        { blob: 'state', feld: 'login_streak',        regel: 'verbund', ueber: '_gsLoginStreakApplyCloud', abmelden: 'geht' },
   'gs_last_login':          { blob: 'state', feld: 'last_login',          regel: 'verbund', ueber: '_gsLoginStreakApplyCloud', abmelden: 'geht' },
   'gs_geloescht':           { blob: 'state', feld: 'geloescht',           regel: 'vereinigung', ueber: '_gsGeloeschtEinlesen', abmelden: 'geht' },
-  'gs_doctor_history':      { blob: 'state', feld: 'doctor_history',      regel: 'ganz', abmelden: 'geht' },
-  'gs_ki_analyses':         { blob: 'state', feld: 'ki_analyses',         regel: 'ganz', abmelden: 'geht' },
-  'gs_dq_archive':          { blob: 'state', feld: 'dq_archive',          regel: 'ganz', abmelden: 'geht' },
+  'gs_doctor_history':      { blob: 'state', feld: 'doctor_history',      regel: 'drei_wege', max: 50, abmelden: 'geht' },
+  'gs_ki_analyses':         { blob: 'state', feld: 'ki_analyses',         regel: 'drei_wege', neu: 'vorn', max: 10, abmelden: 'geht' },
+  'gs_dq_archive':          { blob: 'state', feld: 'dq_archive',          regel: 'drei_wege', max: 5, abmelden: 'geht' },
   'gs_dq_stats':            { blob: 'state', feld: 'dq_stats',            regel: 'ganz', abmelden: 'geht' },
-  'gs_dq_training':         { blob: 'state', feld: 'dq_training',         regel: 'ganz', abmelden: 'geht' },
+  'gs_dq_training':         { blob: 'state', feld: 'dq_training',         regel: 'drei_wege', tiefe: 2, abmelden: 'geht' },
   'gs_kal_filter':          { blob: 'state', feld: 'kal_filter',          regel: 'ganz', abmelden: 'geht' },
   'gs_lina_profil':         { blob: 'state', feld: 'lina_profil',         regel: 'ganz', abmelden: 'geht' },   // L1 (v33.116): Linas Vorlieben
   'gs_quiz_streak':         { blob: 'state', feld: 'quiz_streak',         regel: 'ganz', abmelden: 'geht' },
-  'gs_recipe_favs':         { blob: 'state', feld: 'recipe_favs',         regel: 'ganz', abmelden: 'geht' },
-  'gs_recent_searches':     { blob: 'state', feld: 'recent_searches',     regel: 'ganz', abmelden: 'geht' },
+  'gs_recipe_favs':         { blob: 'state', feld: 'recipe_favs',         regel: 'drei_wege', abmelden: 'geht' },
+  'gs_recent_searches':     { blob: 'state', feld: 'recent_searches',     regel: 'drei_wege', neu: 'vorn', abmelden: 'geht' },
   'gs_wissen_read':         { blob: 'state', feld: 'wissen_read',         regel: 'vereinigung_uebernahme', abmelden: 'geht' },
-  'ps_favs':                { blob: 'state', feld: 'favs',                regel: 'ganz', abmelden: 'geht' },
-  'ps_votes':               { blob: 'state', feld: 'votes',               regel: 'ganz', abmelden: 'geht' },
-  'gs_confirmed_species':   { blob: 'state', feld: 'confirmed_species',   regel: 'ganz', abmelden: 'geht' },
-  'gs_achievements':        { blob: 'state', feld: 'achievements',        regel: 'ganz', abmelden: 'geht' },
-  'gs_reminder_prefs':      { blob: 'state', feld: 'reminder_prefs',      regel: 'ganz', abmelden: 'geht' },
-  'gs_sae_merkliste':       { blob: 'state', feld: 'sae_merkliste',       regel: 'ganz', abmelden: 'geht' },
-  'gs_push_settings':       { blob: 'state', feld: 'push_settings',       regel: 'ganz', abmelden: 'geht' },
+  'ps_favs':                { blob: 'state', feld: 'favs',                regel: 'drei_wege', abmelden: 'geht' },
+  'ps_votes':               { blob: 'state', feld: 'votes',               regel: 'drei_wege', abmelden: 'geht' },
+  'gs_confirmed_species':   { blob: 'state', feld: 'confirmed_species',   regel: 'drei_wege', abmelden: 'geht' },
+  'gs_achievements':        { blob: 'state', feld: 'achievements',        regel: 'drei_wege', abmelden: 'geht' },
+  'gs_reminder_prefs':      { blob: 'state', feld: 'reminder_prefs',      regel: 'drei_wege', tiefe: 2, abmelden: 'geht' },
+  'gs_sae_merkliste':       { blob: 'state', feld: 'sae_merkliste',       regel: 'drei_wege', max: 30, abmelden: 'geht' },
+  'gs_push_settings':       { blob: 'state', feld: 'push_settings',       regel: 'drei_wege', abmelden: 'geht' },
   'gs_sae_search':          { blob: 'state', feld: 'sae_search',          regel: 'ganz', abmelden: 'geht' },
   'gs_region':              { blob: 'state', feld: 'region',              regel: 'ganz', abmelden: 'bleibt', grund: 'Region des Geraets — die naechste Person am selben Ort braucht dieselbe' },
   'gs_user_location':       { blob: 'state', feld: 'user_location',       regel: 'ganz', abmelden: 'bleibt', grund: 'Standort des Geraets, nicht der Person' },
@@ -65003,6 +65009,114 @@ function _gsStateMischen(k, c) {
   }
   return undefined;
 }
+// ═══ SPEICHER-V2 Scheibe 4 (Brett 5d5b): DREI WEGE — hier, dort, und was beide zuletzt gemeinsam hatten ═══
+// Ein Geraet mit EINER ungesendeten Aenderung im state-Blob schrieb bis hier alle ~45 Felder ueber die der Cloud: der
+// Erfolg, den das andere Geraet inzwischen erwarb, war weg. Zusammenfuehren ohne weitere Angabe holt Entferntes zurueck
+// (sync_check H11b). Die fehlende Angabe ist die BASIS: der Stand, den dieses Geraet und die Cloud zuletzt gemeinsam
+// hatten. Damit ist je Eintrag klar, wer etwas getan hat — ohne eine Loeschmarke je Liste.
+// Gemerkt wird sie als PRUEFSUMMEN, nicht als zweite Kopie (gs_sync_basis_state, geht beim Abmelden): je Feld eine, bei
+// Regel 'drei_wege' je Eintrag eine. Gesetzt nach dem Uebernehmen, nach dem Zusammenfuehren und nach einem gelungenen Push.
+// jsonb ordnet die Schluessel eines Objekts neu — verglichen wird deshalb nur die geordnete Form (_gsKanon).
+var GS_STAND_KEY = 'gs_sync_basis_state';
+function _gsKanon(v) {
+  if (v === undefined) return 'null';
+  if (Array.isArray(v)) return '[' + v.map(_gsKanon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + _gsKanon(v[k]); }).join(',') + '}';
+  return JSON.stringify(v);
+}
+function _gsPruefsumme(text) {   // cyrb53 — kurz und gleich verteilt; keine Sicherheits-Summe
+  var a = 0xdeadbeef, b = 0x41c6ce57;
+  for (var i = 0; i < text.length; i++) { var c = text.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+// Derselbe Wert in EINER Form, gleich ob er aus dem Speicher (Text) oder aus dem Blob (Wert) kommt; leer ist null.
+function _gsStandWert(v) {
+  if (typeof v === 'string') { if (v === '') return null; try { return JSON.parse(v); } catch (_) { return v; } }
+  return v === undefined ? null : v;
+}
+// Kennung eines Listen-Eintrags: id, sonst der Inhalt; ein zweiter wortgleicher bekommt eine Nummer (zwei Scans derselben Art).
+function _gsStandReihe(liste) {
+  var gez = Object.create(null);
+  return liste.map(function (e) {
+    var k = (e && typeof e === 'object' && e.id != null) ? 'i' + String(e.id) : 'w' + _gsPruefsumme(_gsKanon(e));
+    gez[k] = (gez[k] || 0) + 1;
+    return { k: gez[k] > 1 ? k + '#' + gez[k] : k, e: e };
+  });
+}
+function _gsStandForm(v, reg, ebene) {
+  if (reg && reg.regel === 'drei_wege') {
+    if (Array.isArray(v) && !ebene) { var a = {}; _gsStandReihe(v).forEach(function (x) { a[x.k] = _gsPruefsumme(_gsKanon(x.e)); }); return { a: a }; }
+    if (v && typeof v === 'object' && !Array.isArray(v) && (ebene || 0) < (reg.tiefe || 1)) {
+      var o = {}; Object.keys(v).forEach(function (k) { if (k !== '__proto__') o[k] = _gsStandForm(v[k], reg, (ebene || 0) + 1); }); return { o: o };
+    }
+  }
+  return _gsPruefsumme(_gsKanon(v));
+}
+function _gsStandLesen() {
+  try {
+    var b = JSON.parse(localStorage.getItem(GS_STAND_KEY) || 'null');
+    return (b && b.f && typeof b.f === 'object' && b.uid && b.uid === (localStorage.getItem('gs_sb_uid') || '')) ? b.f : null;
+  } catch (_) { return null; }
+}
+// `felder`: {Schluessel: Form}. Nimmt der Speicher sie nicht an, ist KEINE Basis besser als eine alte.
+function _gsStandSchreiben(felder) {
+  try {
+    var uid = localStorage.getItem('gs_sb_uid') || ''; if (!uid) return false;
+    if (localStorage.setItem(GS_STAND_KEY, JSON.stringify({ uid: uid, f: felder })) !== false) return true;
+    localStorage.removeItem(GS_STAND_KEY);
+  } catch (_) {}
+  return false;
+}
+// Aus dem Blob, der eben hochging: genau dieser Stand ist jetzt gemeinsam.
+function _gsStandAusBlob(data) {
+  var f = {};
+  Object.keys(GS_SPEICHER).forEach(function (k) {
+    var e = GS_SPEICHER[k]; if (e.blob !== 'state' || e.ueber || e.hinweg === false) return;
+    var v = data; String(e.feld).split('.').forEach(function (t) { v = (v && typeof v === 'object') ? v[t] : undefined; });
+    f[k] = _gsStandForm(_gsStandWert(v), e);
+  });
+  return f;
+}
+// Der Wert, der gilt. `b` ist die Form aus der Basis (undefined: dieses Feld kennt sie nicht → lokal bleibt, wie bisher).
+function _gsDreiWege(l, c, b, reg, ebene) {
+  var gleich = function (x, y) { return _gsKanon(x) === _gsKanon(y); };
+  if (gleich(l, c) || b === undefined) return l;
+  if (gleich(_gsStandForm(l, reg, ebene), b)) return c;    // hier unveraendert
+  if (gleich(_gsStandForm(c, reg, ebene), b)) return l;    // dort unveraendert
+  var hat = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  if (reg.regel === 'drei_wege' && !ebene && Array.isArray(l) && Array.isArray(c)) {
+    var B = (b && b.a) || {}, L = _gsStandReihe(l), C = _gsStandReihe(c), inL = {}, inC = {}, alt = [], hier = [], dort = [];
+    L.forEach(function (x) { inL[x.k] = x.e; }); C.forEach(function (x) { inC[x.k] = x.e; });
+    L.forEach(function (x) {
+      if (hat(inC, x.k)) { alt.push((hat(B, x.k) && _gsPruefsumme(_gsKanon(x.e)) === B[x.k]) ? inC[x.k] : x.e); return; }
+      if (!hat(B, x.k)) { hier.push(x.e); return; }
+      if (_gsPruefsumme(_gsKanon(x.e)) !== B[x.k]) alt.push(x.e);   // dort entfernt, hier geaendert → bleibt
+    });
+    C.forEach(function (x) {
+      if (hat(inL, x.k)) return;
+      if (!hat(B, x.k)) dort.push(x.e); else if (_gsPruefsumme(_gsKanon(x.e)) !== B[x.k]) alt.push(x.e);
+    });
+    var aus = reg.neu === 'vorn' ? hier.concat(dort, alt) : alt.concat(dort, hier);   // das Neue BEIDER Seiten am jungen Ende
+    if (reg.max && aus.length > reg.max) aus = reg.neu === 'vorn' ? aus.slice(0, reg.max) : aus.slice(-reg.max);
+    return aus;
+  }
+  var obj = function (x) { return x && typeof x === 'object' && !Array.isArray(x); };
+  if (reg.regel === 'drei_wege' && obj(l) && obj(c) && (ebene || 0) < (reg.tiefe || 1)) {
+    var O = (b && b.o) || {}, r = {};
+    Object.keys(l).concat(Object.keys(c)).forEach(function (k) {
+      if (k === '__proto__' || hat(r, k)) return;
+      var hl = hat(l, k), hc = hat(c, k), hb = hat(O, k), n = (ebene || 0) + 1;
+      if (hl && hc) { r[k] = hb ? _gsDreiWege(l[k], c[k], O[k], reg, n) : l[k]; return; }
+      var w = hl ? l[k] : c[k];
+      if (!hb || !gleich(_gsStandForm(w, reg, n), O[k])) r[k] = w;   // neu, oder hier/dort noch geaendert; sonst von der anderen Seite entfernt
+    });
+    return r;
+  }
+  return l;
+}
+window._gsDreiWege = _gsDreiWege; window._gsStandForm = _gsStandForm; window._gsStandLesen = _gsStandLesen;
 function _gsEintragJson(e) {
   var c = {}; Object.keys(e).forEach(function (k) { if (k !== 'geaendert') c[k] = e[k]; });
   try { return JSON.stringify(c); } catch (_) { return String(Math.random()); }
@@ -95194,6 +95308,7 @@ function gsOnLogout() {
       try { localStorage.removeItem('gs_sync_dirty_at_' + sc); } catch(_){}
       try { localStorage.removeItem('gs_sync_synced_at_' + sc); } catch(_){}
     });
+    localStorage.removeItem('gs_sync_basis_state'); window._gsStateKopf = null; window._gsStateNichtAngekommen = null;   // Scheibe 4
   } catch(_){}
   localStorage.removeItem(GS_ONBOARDING_KEY);
   localStorage.removeItem(GS_GUEST_MODE_KEY);
@@ -95349,6 +95464,7 @@ var GS_USER_KEYS = [
   'gs_xp','gs_xp_total','gs_login_streak','gs_last_login','gs_action_counts',
   'gs_dq_archive','gs_dq_stats','gs_quiz_points','gs_quiz_streak','gs_quiz_lastday',
   'gs_kal_filter',    // v33.35: was der Kalender zeigt — eine Wahl der Person
+  'gs_sync_basis_state',   // Scheibe 4: der gemeinsame Stand mit der Cloud (Pruefsummen)
   'gs_dq_training',   // v33.28: der Lernstand der Lernkarten
   'gs_sync_klemmt_tag',   // v33.46: die Tages-Sperre der Klemm-Meldung - geht mit dem Konto
   'gs_notif_state','gs_lux_calib','gs_lux_calib_points','gs_light_pro10_latest',
@@ -95762,6 +95878,7 @@ function _gsBlobStempelMerken(uid, sc, antwort) {
     window._gsBlobStempel[sc] = (antwort && !antwort.error && Array.isArray(antwort.data))
       ? (z ? (z.updated_at ? String(z.updated_at) : null) : 'keine') : null;
     if (window._gsEigenerPush) window._gsEigenerPush[sc] = null;
+    if (sc === 'state') window._gsStateKopf = { uid: uid, ts: window._gsBlobStempel[sc] };   // Scheibe 4: der Stempel, unter dem der naechste Push gilt
   } catch(_){}
 }
 // Ob ein Neben-Abruf (Tagebuch, Ernte, Scans, Einstellungen, Rolle) LESBAR war — nur ein voller Durchgang, in dem
@@ -96110,7 +96227,9 @@ async function gsSyncUserDataOnLogin(anlass){
         var _sOver = _shouldOverwriteLocal('state', sUpdated);
         var _sBlind = false;
         try { _sBlind = !_sOver && !!sUpdated && !!(gsCloudSync.localDirtyAt && gsCloudSync.localDirtyAt('state')) && !localStorage.getItem('gs_sync_synced_at_state'); } catch(_){}
-        if (_sOver || _sBlind) {
+        // Scheibe 4: ungesendet UND die Basis bekannt → je Feld drei Wege (_gsDreiWege); der Stand geht danach hoch.
+        var _sBasis = _gsStandLesen(), _sDrei = !_sOver && !_sBlind && !!sUpdated && !!_sBasis;
+        if (_sOver || _sBlind || _sDrei) {
           // Setze JEDEN bekannten Key zurück in localStorage (für Cross-Device-Sync)
           var stateMap = {
             // v31.14: gs_streak / gs_streak_sig / gs_streak_stamp /
@@ -96161,6 +96280,12 @@ async function gsSyncUserDataOnLogin(anlass){
           if (sd.user_location && !(window.gsIstOrtsFallback && window.gsIstOrtsFallback(sd.user_location))) stateMap['gs_user_location'] = sd.user_location; /* v33.58 · P1-9 */
           if (sd.sae_search) stateMap['gs_sae_search'] = sd.sae_search;
           if (sd.sae_cat) stateMap['gs_sae_cat'] = sd.sae_cat;
+          // Die drei UI-Werte gehen beim Zusammenfuehren denselben Weg; beim Uebernehmen schreibt sie der Block unten.
+          if (_sDrei && sd.ui && typeof sd.ui === 'object') {
+            if (sd.ui.dark != null) stateMap['gs_dark'] = String(sd.ui.dark);
+            if (sd.ui.theme_color) stateMap['gs_theme_color'] = sd.ui.theme_color;
+            if (sd.ui.lang) stateMap['gs_lang'] = sd.ui.lang;
+          }
           // v30.42 FIX (G.7): Wissen-Lesefortschritt MERGEN (additive Kapitel-Flags nie überschreiben)
           if (sd.wissen_read && typeof sd.wissen_read === 'object') {
             try { var _wr = JSON.parse(localStorage.getItem('gs_wissen_read')||'{}');
@@ -96180,6 +96305,10 @@ async function gsSyncUserDataOnLogin(anlass){
           // gepullten Daten bei JEDEM Pull-Tick.
           var _prevPullState = window._gsSyncPullInProgress;
           window._gsSyncPullInProgress = true;
+          // Die neue Basis ist der Stand der Cloud — fuer ein Feld, dessen Wert der Speicher ABLEHNTE, bleibt die alte:
+          // sonst saehe der fehlende Eintrag beim naechsten Mal aus, als haette die Person ihn hier entfernt.
+          var _neuBasis = _gsStandAusBlob(sd), _abgelehnt = 0;
+          var _behalteBasis = function (kk) { _abgelehnt++; if (_sBasis && _sBasis[kk] !== undefined) _neuBasis[kk] = _sBasis[kk]; else delete _neuBasis[kk]; };
           try {
             for (var k in stateMap) {
               if (Object.prototype.hasOwnProperty.call(stateMap, k)) {
@@ -96210,9 +96339,14 @@ async function gsSyncUserDataOnLogin(anlass){
                   } catch(_){}
                 }
                 if (_sBlind) { v = _gsStateMischen(k, v); if (v === undefined) continue; }
+                if (_sDrei && k !== 'gs_wissen_read') {   // der Lesefortschritt ist oben schon vereinigt
+                  var _reg = GS_SPEICHER[k]; if (!_reg || _reg.hinweg === false) continue;
+                  var _hier = _gsStandWert(localStorage.getItem(k)), _gilt = _gsDreiWege(_hier, _gsStandWert(v), _sBasis[k], _reg);
+                  if (_gsKanon(_gilt) === _gsKanon(_hier)) continue;
+                  if (_gsKanon(_gilt) !== _gsKanon(_gsStandWert(v))) v = _gilt;   // sonst der Wert der Cloud, in seiner Form
+                }
                 try {
-                  if (typeof v === 'string') localStorage.setItem(k, v);
-                  else localStorage.setItem(k, JSON.stringify(v));
+                  if ((typeof v === 'string' ? localStorage.setItem(k, v) : localStorage.setItem(k, JSON.stringify(v))) === false) _behalteBasis(k);
                 } catch(_){}
               }
             }
@@ -96222,6 +96356,10 @@ async function gsSyncUserDataOnLogin(anlass){
             // und der State-Push trug den Verlust in die Cloud. Derselbe Stand wie nach einem
             // Neuladen: die Variable liest, was jetzt im Speicher steht.
             try { favs = safeGetItem('ps_favs', []); if (!Array.isArray(favs)) favs = []; } catch(_){}
+            // Scheibe 4: Rezept-Favoriten und Suchverlauf haben denselben Spiegel — der naechste Stern schrieb sonst die alte
+            // Liste zurueck, und mit der Basis gaelte das, was das andere Geraet dazutat, als hier entfernt.
+            try { _recipeFavs = _gsListeLesen('gs_recipe_favs', true) || []; } catch(_){}
+            try { _gsRecentSearches = (_gsListeLesen('gs_recent_searches', true) || []).filter(function (x) { return typeof x === 'string'; }); } catch(_){}
             // #360 (N5): eine Wahl vom anderen Geraet steht danach auch am Schalter, nicht nur im Speicher
             try { if (typeof _gsPushSettingsSpiegeln === 'function') _gsPushSettingsSpiegeln(); } catch(_){}
             try { var _mv = safeGetItem('ps_votes', {}); myVotes = (_mv && typeof _mv === 'object' && !Array.isArray(_mv)) ? _mv : {}; } catch(_){}
@@ -96230,7 +96368,7 @@ async function gsSyncUserDataOnLogin(anlass){
             try { if (typeof window._gsStreakApplyCloud === 'function') window._gsStreakApplyCloud(sd); } catch(_){}
             try { if (typeof window._gsLoginStreakApplyCloud === 'function') window._gsLoginStreakApplyCloud(sd); } catch(_){}
             // UI prefs
-            if (sd.ui && !_sBlind) {
+            if (sd.ui && !_sBlind && !_sDrei) {
               if (sd.ui.dark != null) try { localStorage.setItem('gs_dark', String(sd.ui.dark)); } catch(_){}
               if (sd.ui.theme_color) try { localStorage.setItem('gs_theme_color', sd.ui.theme_color); } catch(_){}
               if (sd.ui.lang) try { localStorage.setItem('gs_lang', sd.ui.lang); } catch(_){}
@@ -96238,7 +96376,11 @@ async function gsSyncUserDataOnLogin(anlass){
           } finally {
             window._gsSyncPullInProgress = _prevPullState; // v29.28: vorigen Wert wiederherstellen
           }
-          if (_sBlind) {
+          // Zusammengefuehrt, aber nicht alles angekommen (voller Speicher): der state-Blob geht erst hoch, wenn es gelang —
+          // er truege sonst den alten Wert ueber den, den das andere Geraet eingetragen hat (_flush fragt danach).
+          window._gsStateNichtAngekommen = (_sDrei && _abgelehnt > 0) ? uid : null;
+          _gsStandSchreiben(_neuBasis);
+          if (_sBlind || _sDrei) {
             // gemischt, nicht uebernommen: der Stand bleibt ungesendet und geht nach dem Abgleich hoch
             window._gsStateRepairNeeded = false;
             try { gsCloudSync.markDirty('state'); } catch(_){}
@@ -96461,6 +96603,17 @@ window.gsCloudSync = (function(){
   var debounceTimer = null;
   var inFlight = false;
   var nochmal = false;   // v33.65: ein Flush traf auf einen laufenden
+  var konflikt = null, konflikte = 0;   // Scheibe 4: die state-Zeile traegt einen fremden Stempel (uid) · wie oft in Folge
+  // Zuerst lesen und zusammenfuehren, dann schiebt der Abgleich selbst nach. Zweimal in Folge, danach wartet der naechste
+  // Takt: zwei Geraete, die einander staendig ueberholen, sollen keine Schleife bilden. Vorgemerkt bleibt es in jedem Fall.
+  function _nachKonflikt() {
+    var wer = konflikt; konflikt = null;
+    if (!wer || ++konflikte > 2) return;
+    setTimeout(function () {
+      if (_uid() !== wer || !_canPush() || typeof window.gsSyncUserDataOnLogin !== 'function') return;
+      Promise.resolve(window.gsSyncUserDataOnLogin({ ruhig: true })).catch(function () {});
+    }, 0);
+  }
 
   function _getDirty(){ try { return JSON.parse(localStorage.getItem(DIRTY_KEY) || '{}'); } catch(_){ return {}; } }
   function _setDirty(d){ try { localStorage.setItem(DIRTY_KEY, JSON.stringify(d)); } catch(_){} }
@@ -96570,7 +96723,7 @@ window.gsCloudSync = (function(){
         // keinen LEEREN State-Blob pushen — sonst überschreibt ein frisches Gerät die Cloud-Achievements/
         // Favs/Streak/Quiz mit Leerwerten (Datenverlust). 19.11.2026: auch keinen gefuellten — ein
         // frisches Geraet mit EINEM neuen Favoriten ersetzte sonst die zwanzig der Cloud (_gelesen oben).
-        if (!_gelesen('state')) {
+        if (!_gelesen('state') || (window._gsStateNichtAngekommen && window._gsStateNichtAngekommen === _uid())) {
           stillDirty.state = d.state; // dirty behalten → nach dem Pull erneut versuchen
         } else {
           _auftraege.push({ scope: 'state', p: _pushBlob('user_app_state', _buildStateBlob(), sync) });
@@ -96638,6 +96791,7 @@ window.gsCloudSync = (function(){
     } finally {
       inFlight = false;
       if (nochmal) { nochmal = false; flushDebounced(); }
+      if (konflikt) _nachKonflikt();
     }
   }
 
@@ -96772,7 +96926,25 @@ window.gsCloudSync = (function(){
     // der Body sendet kein id → frische UUID → kein Match → plain INSERT → 409 auf user_id-UNIQUE.
     // Folge: nach dem ERSTEN Insert syncten Pflanzen/Garten NIE mehr (returning user). user_app_state
     // hat user_id ALS PK (lief schon) — on_conflict=user_id ist dort ebenfalls korrekt.
-    var url = '/rest/v1/' + table + '?on_conflict=user_id';
+    var url = '/rest/v1/' + table + '?on_conflict=user_id', methode = 'POST', prefer = 'resolution=merge-duplicates,return=minimal';
+    // Scheibe 4: der state-Blob ERSETZT die Zeile — also nur, wenn sie noch die ist, die dieses Geraet gelesen oder selbst
+    // geschrieben hat. Traegt sie einen anderen Stempel, hat ein anderes Geraet geschrieben: das PATCH trifft 0 Zeilen, der
+    // Stand bleibt vorgemerkt, und der Abgleich fuehrt zuerst zusammen (_nachKonflikt). Ohne bekannten Stempel wie bisher.
+    var kopf = (table === 'user_app_state') ? window._gsStateKopf : null;
+    var bedingt = !!(kopf && kopf.uid === uid && kopf.ts && kopf.ts !== 'keine');
+    if (bedingt) {
+      // Den neuen Stempel setzt der SERVER (Trigger user_app_state_set_updated_at) — er kommt mit der Antwort. Geht sie
+      // verloren, gilt die eigene Zeile als fremd: ein Zusammenfuehren mehr, nichts geht verloren.
+      url = '/rest/v1/' + table + '?user_id=eq.' + uid + '&updated_at=eq.' + encodeURIComponent(kopf.ts) + '&select=updated_at';
+      methode = 'PATCH'; prefer = 'return=representation';
+    }
+    var _angenommen = function (zeilen) {
+      if (table !== 'user_app_state') return true;
+      if (bedingt && Array.isArray(zeilen) && !zeilen.length) { konflikt = uid; return false; }
+      konflikte = 0;
+      window._gsStateKopf = { uid: uid, ts: (Array.isArray(zeilen) && zeilen[0] && zeilen[0].updated_at) || pushTs };
+      return true;
+    };
     // v24.23: bei Erfolg speichern wir den Push-Timestamp + clearen den dirty-Marker
     var scope = (table === 'user_plants') ? 'plants' : (table === 'user_gardens' ? 'garden' : (table === 'user_app_state' ? 'state' : null));
     var _dirtyAtVorher = null;
@@ -96782,6 +96954,7 @@ window.gsCloudSync = (function(){
       // v33.104: dieses Geraet hat die Zeile selbst geschrieben — der naechste Stempel ist „anders“, aber nicht fremd
       try { if (!window._gsEigenerPush) window._gsEigenerPush = {}; window._gsEigenerPush[scope] = pushTs; } catch(_){}
       try { localStorage.setItem('gs_sync_synced_at_' + scope, pushTs); } catch(_){}
+      if (scope === 'state') try { _gsStandSchreiben(_gsStandAusBlob(data)); } catch(_){}   // Scheibe 4: ab hier gemeinsam
       // v33.65: nur wegraeumen, was dieser Push wirklich gesendet hat — eine spaetere Aenderung bleibt vorgemerkt
       try { if (localStorage.getItem('gs_sync_dirty_at_' + scope) === _dirtyAtVorher) localStorage.removeItem('gs_sync_dirty_at_' + scope); } catch(_){}
     };
@@ -96805,12 +96978,12 @@ window.gsCloudSync = (function(){
           return false;
         }
         var _res = await fetch(supaUrl + url, {
-          method: 'POST',
+          method: methode,
           headers: {
             'Content-Type':'application/json',
             'apikey': key,
             'Authorization': 'Bearer ' + token,
-            'Prefer':'resolution=merge-duplicates,return=minimal'
+            'Prefer': prefer
           },
           body: body,
           keepalive: true
@@ -96828,17 +97001,20 @@ window.gsCloudSync = (function(){
         // Der Erfolgs-Stempel von A gehoert nicht in den Speicher der naechsten Person — er
         // entschiede dort ueber Last-Write-Wins beim Pull von B.
         if (_gsPersonAnders(uid)) return false;
+        var _zeilen = null;
+        if (bedingt) { _zeilen = await _res.json(); if (_gsPersonAnders(uid)) return false; }
+        if (!_angenommen(_zeilen)) return false;
         _markSuccess();
         return true;
       } catch(_){ return false; }
     }
     try {
       var r = await sbFetch(url, {
-        method: 'POST',
-        headers: {'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
+        method: methode,
+        headers: {'Content-Type':'application/json','Prefer': prefer},
         body: body
       });
-      var ok = !!(r && !r.error);
+      var ok = !!(r && !r.error) && _angenommen(r.data);
       if (ok) _markSuccess();
       return ok;
     } catch(_){ return false; }

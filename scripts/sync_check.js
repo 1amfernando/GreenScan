@@ -987,6 +987,123 @@ const melde = (frage, ok, wie) => {
             : 'abgeglichenes Geraet — Cloud: ' + S(h11.b_cloud) + ' · lokal: ' + h11.b_lokal + ' (erwartet 19, der entfernte Favorit bleibt weg)'));
   }
 
+  // ── SPEICHER-V2 Scheibe 4 · H16: ZWEI GERAETE, JE FELD (Brett 5d5b) ──
+  // Geraet A hat eine ungesendete Aenderung im state-Blob, B hat inzwischen anderes geaendert. Bis hier ging der ganze Stand
+  // von A hoch, alles von B war weg. Die gestellte Cloud verhaelt sich wie PostgREST: ein PATCH mit updated_at=eq.… trifft
+  // nur die Zeile mit diesem Stempel, den neuen Stempel setzt der Trigger (live gelesen 23.12.2026), und jsonb gibt Objekte mit ANDERER Schluesselreihenfolge zurueck.
+  const h16 = await page.evaluate(async () => {
+    const raus = {}, warte = (ms) => new Promise(r2 => setTimeout(r2, ms)), C = (x) => JSON.parse(JSON.stringify(x));
+    const echt = { fetch: window.sbFetch, login: window.sbIsLoggedIn, raw: window.fetch, agent: window.gsAgentScheduleNotifications, set: localStorage.setItem };
+    const exp0 = localStorage.getItem('gs_sb_expires'), tok0 = localStorage.getItem('gs_sb_token'), uid0 = localStorage.getItem('gs_sb_uid'), akt0 = localStorage.getItem('gs_last_active_uid');
+    const TAB = /\/rest\/v1\/(user_plants|user_gardens|user_app_state)/;
+    let cloud = {}, uhr = Date.parse('2026-12-01T08:00:00.000Z'), netz = true, log = [], verschlucke = false;
+    const jsonb = (v) => Array.isArray(v) ? v.map(jsonb) : (v && typeof v === 'object') ? Object.keys(v).sort().reverse().reduce((o, k) => { o[k] = jsonb(v[k]); return o; }, {}) : v;
+    const stempel = () => new Date(uhr += 1000).toISOString().replace('Z', '+00:00');
+    const server = (pfad, m, body) => {
+      const tab = (String(pfad).match(TAB) || [])[1]; if (!tab) return null;
+      if (!netz) return { data: null, error: { message: 'Failed to fetch' }, status: 0 };
+      if (m === 'GET') return { data: cloud[tab] ? [C(cloud[tab])] : [], error: null, status: 200 };
+      const b = JSON.parse(body), f = String(pfad).match(/updated_at=eq\.([^&]+)/);
+      if (tab === 'user_app_state') log.push(m);
+      if (m === 'PATCH' && f && (!cloud[tab] || decodeURIComponent(f[1]) !== cloud[tab].updated_at)) return { data: [], error: null, status: 200 };
+      cloud[tab] = { data: jsonb(b.data), updated_at: stempel() };
+      if (verschlucke) { verschlucke = false; return { data: null, error: { message: 'Failed to fetch' }, status: 0 }; }
+      return { data: [{ updated_at: cloud[tab].updated_at }], error: null, status: 200 };
+    };
+    window.sbFetch = async (pfad, o) => { o = o || {}; return server(pfad, (o.method || 'GET').toUpperCase(), o.body) || { data: [], error: null, status: 200 }; };
+    window.fetch = async function (url, o) {
+      const x = server(url, ((o && o.method) || 'GET').toUpperCase(), o && o.body);
+      if (!x) return echt.raw.apply(this, arguments);
+      if (x.error) throw new TypeError('Failed to fetch');
+      return new Response(JSON.stringify(x.data), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    };
+    window.sbIsLoggedIn = () => true; window.gsAgentScheduleNotifications = async () => {};
+    localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3)); if (!tok0) localStorage.setItem('gs_sb_token', 'x.y.z');
+    const J = (k, v) => localStorage.setItem(k, JSON.stringify(v)), L = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return localStorage.getItem(k); } };
+    const STAND = () => ({ favs: ['f1', 'f2', 'f3', 'f4'], votes: { i1: 1, i2: 1 }, recipe_favs: ['r1'], achievements: ['erster'], recent_searches: ['alt'], reminder_prefs: { disabled: { p1: true, p2: true } },
+      dq_training: { v: 1, karten: { 'a|1': { box: 1, f: '2026-12-01' }, 'b|1': { box: 1, f: '2026-12-01' } }, tag: 'x' }, region: 'BE', dq_stats: { correct: 3, streak: 2 }, ui: { dark: '0' },
+      confirmed_species: [{ name: 'Linde', ts: 1 }], garten_prefs: { bl_tab: 'heute' } });
+    const FELDER = ['ps_favs', 'ps_votes', 'gs_recipe_favs', 'gs_achievements', 'gs_recent_searches', 'gs_reminder_prefs', 'gs_dq_training', 'gs_region', 'gs_dq_stats', 'gs_dark', 'gs_theme_color', 'gs_confirmed_species', 'gs_bl_tab'];
+    const gemerkt = {}; FELDER.forEach(k => { gemerkt[k] = localStorage.getItem(k); });
+    // wartet auf den ZUSTAND, nicht auf eine Zeit: der Push nach dem Abgleich darf auf einem langsamen Rechner laenger dauern
+    const bis = async (ok, max) => { for (let i = 0; i < (max || 160) && !ok(); i++) await warte(50); await warte(60); };
+    const sauber = () => !localStorage.getItem('gs_sync_dirty_at_state');
+    const abgleich = async (max) => { window._gsInitialSyncDone = false; window._gsBlobGelesen = {}; window._gsStateKopf = null; await gsSyncUserDataOnLogin(); await bis(sauber, max); };
+    const anfang = async () => {
+      netz = true; cloud = { user_app_state: { data: jsonb(STAND()), updated_at: stempel() } };
+      FELDER.concat(['gs_sync_dirty', 'gs_sync_dirty_at_state', 'gs_sync_synced_at_state', 'gs_sync_basis_state']).forEach(k => localStorage.removeItem(k));
+      localStorage.setItem('gs_sb_uid', 'nutzer-H16'); localStorage.setItem('gs_last_active_uid', 'nutzer-H16');
+      favs = []; myVotes = {}; await abgleich(); log = [];
+    };
+    const vonB = (f) => { const d = C(cloud.user_app_state.data); f(d); cloud.user_app_state = { data: jsonb(d), updated_at: stempel() }; };
+    const aendereB = (d) => { d.achievements.push('von-B'); d.favs = d.favs.filter(x => x !== 'f2').concat('f-B'); d.votes.i3 = -1; delete d.votes.i2; delete d.reminder_prefs.disabled.p2; d.region = 'ZH';
+      d.dq_training.karten['b|1'] = { box: 3, f: '2026-12-09' }; d.recent_searches.unshift('sucheB'); d.confirmed_species.push({ name: 'Eibe', ts: 2 }); d.recipe_favs.push('r-B'); d.ui.theme_color = 'blau'; };
+    const aendereA = () => { favs = ['f2', 'f3', 'f4', 'f-A']; J('ps_favs', favs); J('ps_votes', { i1: -1, i2: 1 }); J('gs_reminder_prefs', { disabled: { p1: true, p2: true, p5: true } });
+      const t = L('gs_dq_training'); t.karten['a|1'] = { box: 2, f: '2026-12-05' }; J('gs_dq_training', t); J('gs_recent_searches', ['sucheA', 'alt']); localStorage.setItem('gs_dark', '1'); J('gs_dq_stats', { correct: 4, streak: 3 }); gsCloudSync.markDirty('state'); };
+    const bild = (d) => ({ favs: (d.favs || []).slice().sort().join(), votes: JSON.stringify(Object.keys(d.votes || {}).sort().map(k => k + d.votes[k])), erf: (d.achievements || []).join(), erin: Object.keys((d.reminder_prefs || {}).disabled || {}).sort().join(),
+      karten: ['a|1', 'b|1'].map(k => (((d.dq_training || {}).karten || {})[k] || {}).box).join(), such: (d.recent_searches || []).join(), region: d.region, dark: String((d.ui || {}).dark), farbe: String((d.ui || {}).theme_color), stats: (d.dq_stats || {}).correct, arten: (d.confirmed_species || []).map(x => x.name).join(), rez: (d.recipe_favs || []).join(), tab: (d.garten_prefs || {}).bl_tab });
+    const lokal = () => bild(window._gsBuildStateBlob());
+    try {
+      // (a) A ohne Empfang, B aendert, A kommt zurueck
+      await anfang(); raus.a_basis = !!localStorage.getItem('gs_sync_basis_state');
+      netz = false; aendereA(); await warte(900); netz = true; vonB(aendereB); await abgleich();
+      raus.a_cloud = bild(cloud.user_app_state.data); raus.a_lokal = lokal(); raus.a_spiegel = [favs.length, _recipeFavs.join()].join('|'); raus.a_dirty = localStorage.getItem('gs_sync_dirty_at_state');
+      // danach ist alles gemeinsam: ein weiterer Abgleich aendert nichts und schickt nichts
+      log = []; await abgleich(); await warte(700); raus.a_ruhe = log.join() + '|' + (JSON.stringify(bild(cloud.user_app_state.data)) === JSON.stringify(raus.a_cloud));
+      // (b) A ist ONLINE: B schrieb nach dem letzten Lesen von A. Der Push von A trifft die Zeile nicht und fuehrt zuerst zusammen.
+      await anfang(); vonB(aendereB); aendereA(); await bis(sauber);
+      raus.b_cloud = bild(cloud.user_app_state.data); raus.b_log = log.join(); raus.b_dirty = localStorage.getItem('gs_sync_dirty_at_state');
+      // (c) der Geraetespeicher lehnt die zusammengefuehrten Favoriten ab: der Eintrag von B bleibt in der Cloud, und beim naechsten Mal kommt er an
+      await anfang(); netz = false; aendereA(); await warte(900); netz = true; vonB(aendereB);
+      localStorage.setItem = function (k, v) { return k === 'ps_favs' ? false : echt.set.call(localStorage, k, v); };
+      await abgleich(24); raus.c_voll = bild(cloud.user_app_state.data).favs; localStorage.setItem = echt.set;
+      await abgleich(); raus.c_danach = bild(cloud.user_app_state.data).favs + '|' + lokal().favs;
+      // (d) die Antwort auf den eigenen Push ging verloren: der naechste Push trifft die Zeile nicht, fuehrt mit dem eigenen Stand zusammen, und nichts fehlt
+      await anfang(); verschlucke = true; J('ps_favs', ['f1', 'f2', 'f3', 'f4', 'x1']); gsCloudSync.markDirty('state'); await bis(() => !verschlucke);
+      log = []; J('ps_favs', ['f1', 'f2', 'f3', 'f4', 'x1', 'x2']); gsCloudSync.markDirty('state'); await bis(sauber);
+      raus.d = log.join() + '|' + bild(cloud.user_app_state.data).favs;
+      // (g) nach dem eigenen Push ist DESSEN Stand die Basis: was A hochlud und danach ohne Empfang entfernt, bleibt weg — auch
+      // ein Objekt, dessen Schluessel die Datenbank umgeordnet zurueckgibt
+      await anfang(); favs = ['f1', 'f2', 'f3', 'f4', 'g1']; J('ps_favs', favs); J('gs_confirmed_species', [{ name: 'Linde', ts: 1 }, { name: 'Rose', ts: 5, art: 'x' }]); gsCloudSync.markDirty('state'); await bis(sauber);
+      netz = false; J('ps_favs', ['f1', 'f2', 'f3', 'f4']); J('gs_confirmed_species', [{ name: 'Linde', ts: 1 }]); gsCloudSync.markDirty('state'); await warte(700); netz = true;
+      vonB(d => { d.favs.push('g-B'); d.confirmed_species.push({ name: 'Eibe', ts: 2 }); }); await abgleich();
+      raus.g = bild(cloud.user_app_state.data).favs + '|' + bild(cloud.user_app_state.data).arten;
+      // (e) zwei wortgleiche Scans bleiben zwei; hier entfernt und dort geaendert → bleibt; Deckel und junges Ende
+      const D = window._gsDreiWege, F = window._gsStandForm, r = { regel: 'drei_wege', max: 3 }, x = { name: 'A' };
+      const dw = (l, c, b, reg) => JSON.stringify(D(l, c, F(b, reg), reg));
+      raus.e = [dw([x, x, { name: 'C' }], [x, x, { name: 'B' }], [x, x], { regel: 'drei_wege' }), dw([x, { name: 'C' }], [x, x], [x], { regel: 'drei_wege' }), dw([], [{ id: 1, t: 'neu' }], [{ id: 1, t: 'alt' }], r), dw([1, 2, 4], [1, 2, 3], [1, 2], r), dw([4, 1, 2], [3, 1, 2], [1, 2], { regel: 'drei_wege', neu: 'vorn', max: 3 }), dw({ a: 2 }, { a: 1, b: 1 }, { a: 1 }, { regel: 'ganz' })].join(' ');
+      // (f) Abmelden nimmt die Basis mit; eine fremde Basis gilt nicht
+      localStorage.setItem('gs_sb_uid', 'jemand-anders'); raus.f_fremd = window._gsStandLesen() === null;
+      raus.f_liste = GS_USER_KEYS.indexOf('gs_sync_basis_state') >= 0;
+      raus.groesse = (localStorage.getItem('gs_sync_basis_state') || '').length;
+    } catch (e) { raus.fehler = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
+    finally {
+      localStorage.setItem = echt.set;
+      window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.fetch = echt.raw; window.gsAgentScheduleNotifications = echt.agent;
+      FELDER.forEach(k => { if (gemerkt[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, gemerkt[k]); });
+      ['gs_sync_dirty', 'gs_sync_dirty_at_state', 'gs_sync_synced_at_state', 'gs_sync_basis_state'].forEach(k => localStorage.removeItem(k)); window._gsStateKopf = null; window._gsStateNichtAngekommen = null;
+      const z = (k, v) => { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); };
+      z('gs_sb_expires', exp0); z('gs_sb_token', tok0); z('gs_sb_uid', uid0); z('gs_last_active_uid', akt0);
+    }
+    return raus;
+  });
+  {
+    const S = (o) => JSON.stringify(o);
+    const soll = { favs: 'f-A,f-B,f3,f4', votes: S(['i1-1', 'i3-1']), erf: 'erster,von-B', erin: 'p1,p5', karten: '2,3', such: 'sucheA,sucheB,alt', region: 'ZH', dark: '1', farbe: 'blau', stats: 4, arten: 'Linde,Eibe', rez: 'r1,r-B', tab: 'heute' };
+    const f = [], pr = (n, ist, s) => { if (S(ist) !== S(s)) f.push(n + ': ' + S(ist) + ' statt ' + S(s)); };
+    if (h16.fehler) f.push('Ausnahme: ' + h16.fehler);
+    pr('(a) Basis nach dem ersten Abgleich', h16.a_basis, true); pr('(a) Cloud', h16.a_cloud, soll); pr('(a) Geraet A', h16.a_lokal, soll); pr('(a) Spiegel im Arbeitsspeicher', h16.a_spiegel, '4|r1,r-B');
+    pr('(a) noch vorgemerkt', h16.a_dirty, null); pr('(a) danach Ruhe', h16.a_ruhe, '|true');
+    pr('(b) online ueberholt · Cloud', h16.b_cloud, soll); pr('(b) Pushes', h16.b_log, 'PATCH,PATCH'); pr('(b) noch vorgemerkt', h16.b_dirty, null);
+    pr('(c) Speicher voll · Cloud', h16.c_voll, 'f-B,f1,f3,f4'); pr('(c) danach', h16.c_danach, 'f-A,f-B,f3,f4|f-A,f-B,f3,f4');
+    pr('(d) verlorene Antwort', h16.d, 'PATCH,PATCH|f1,f2,f3,f4,x1,x2');
+    pr('(g) nach dem eigenen Push entfernt', h16.g, 'f1,f2,f3,f4,g-B|Linde,Eibe');
+    pr('(e) Rechnung', h16.e, '[{"name":"A"},{"name":"A"},{"name":"B"},{"name":"C"}] [{"name":"A"},{"name":"A"},{"name":"C"}] [{"id":1,"t":"neu"}] [2,3,4] [4,3,1] {"a":2}');
+    pr('(f) fremde Basis', h16.f_fremd, true); pr('(f) Abmelde-Liste', h16.f_liste, true);
+    melde('H16 · zwei Geraete, je Feld: was A ohne Empfang und B inzwischen aenderte, steht danach auf beiden — Neues beider Seiten, Entferntes beider Seiten bleibt weg; ein ueberholter Push fuehrt zuerst zusammen, ein voller Speicher loescht nichts vom anderen Geraet',
+      !f.length, f.length ? f.join(' · ') : 'dreizehn Felder gleich auf A und in der Cloud · ueberholt: ' + h16.b_log + ' · Basis ' + h16.groesse + ' Zeichen');
+  }
+
   // ── L1 (v33.116) · Linas Vorlieben im Abgleich ──
   // gs_lina_profil reist im state-Blob (GS_SPEICHER). Der Rueckweg siebt (_gsLinaProfilEingang): ein leeres Objekt aus der Cloud
   // (ein frisches Geraet, eine alte App) aendert ein gesetztes Profil nicht — der Schutz „leer ueberschreibt gefuellt nicht"
@@ -3103,7 +3220,7 @@ const melde = (frage, ok, wie) => {
     for (const m of ohneKommentar(QUELLE).matchAll(/gsCapWithArchive\(\s*'([^']+)'\s*,[^,]+,\s*(\d+)/g)) (deckel[m[1]] = deckel[m[1]] || new Set()).add(+m[2]);
     const F = Object.assign({}, regFakten, { hinweg, pull, snapBau, snapRueck, snapState, deckel });
 
-    const REGELN = ['eintrag_stempel', 'eintrag_marke', 'ganz', 'vereinigung', 'vereinigung_uebernahme', 'verbund'];
+    const REGELN = ['eintrag_stempel', 'eintrag_marke', 'ganz', 'drei_wege', 'vereinigung', 'vereinigung_uebernahme', 'verbund'];
     // Gegenpruefung (24.11.2026): „der Abgleich schreibt ihn zurueck“ war mit einer blossen NENNUNG erfuellt —
     // ps_favs steht dort auch als safeGetItem('ps_favs'), gs_gardens als Lese-Waechter. Verlangt wird eine
     // SCHREIB-Form: ein Eintrag der stateMap, _gsListeEinspielen, setItem / gsStore.set, oder das Paar der Merge-Schleife.
