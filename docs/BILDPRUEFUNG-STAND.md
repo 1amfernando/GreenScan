@@ -7,7 +7,7 @@ Die volle Suite fährt die CI an jedem PR; beim Schreiben lief sie noch.
 
 | Scheibe | Stand | PR | Branch |
 |---|---|---|---|
-| A Quiz-Rangliste (1a), App | v33.138 gepusht am 23.12.2026, wartet auf CI und Merge | #402 | `claude/quiz-ein-urteil` |
+| A Quiz-Rangliste (1a), App | fertig, ohne Nummer; geht mit #436 zusammen hinaus | #402 | `claude/quiz-ein-urteil` |
 | A Quiz-Rangliste (1a), SQL und Anleitung | **live eingespielt** (gemessen 23.12.2026, 12:06 UTC: falsch gewertet 0, Rangliste = Soll) | #411 | `claude/quiz-einspielen-sql` |
 | B Falsche Ratschläge (3) | **auf main** (v33.133, #423) | #404 | `claude/aufgaben-saison-mond` |
 | B Aufgaben am falschen Ort, „Meine Pflanzen“ (2) | **auf main** (v33.133), gebaut in #383 | #383 | fremd |
