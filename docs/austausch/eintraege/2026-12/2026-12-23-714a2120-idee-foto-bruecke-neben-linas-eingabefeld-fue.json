@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-23-714a2120",
+  "art": "idee",
+  "datum": "2026-12-23",
+  "zeit": "10:13:21",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.133",
+  "titel": "Foto-Brücke: 📷 neben Linas Eingabefeld führt zu Scanner oder Pflanzendoktor, die Frage reist mit, der Rückweg sendet nicht von selbst",
+  "text": "Bauauftrag in docs/BAUAUFTRAG-LINA-FOTO.md, abgeglichen am 23.12.2026 mit main b839dab. Nicht gebaut. Der Zusatz-Durchgang der Gift-Gegenprobe aus dem Entwurf ist seit v33.122 gebaut und dort gestrichen.",
+  "nutzen": "Wer Lina ein Foto zeigen will, findet einen Weg; gsDoctorToLina sendet heute ohne Tipp und kostet Kontingent",
+  "pruefbar": "scan_check SL49: 📷 → Scanner → Lina fragen, callAI 0 bis zum Tipp, die getippte Frage steht im Feld",
+  "stichworte": [
+    "lina",
+    "scanner",
+    "pflanzendoktor",
+    "foto"
+  ],
+  "anker": [
+    {
+      "datei": "docs/BAUAUFTRAG-LINA-FOTO.md",
+      "text": "Bauauftrag „Foto-Brücke“"
+    }
+  ]
+}

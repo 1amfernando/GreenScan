@@ -523,7 +523,7 @@ module.exports = [
       }
       if (r.proServer.text.indexOf('Tageslimit erreicht (200/200)') < 0) return { ok: false, warum: 'der Satz des Servers fehlt: ' + JSON.stringify(r.proServer.text.slice(0, 200)) };
       if (!/Tageskontingent/.test(r.proOhne.text)) return { ok: false, warum: 'Pro ohne Server-Satz: kein ruhiger Satz: ' + JSON.stringify(r.proOhne.text.slice(0, 200)) };
-      if (!/Mit Pro: unbegrenzt/.test(r.freiOhne.text) || !r.freiOhne.upgrade) return { ok: false, warum: 'Gegenrichtung: Free ohne Satz verliert den Hinweis/Knopf: ' + JSON.stringify(r.freiOhne) };
+      if (!/Mit Pro: bis 2000/.test(r.freiOhne.text) || !r.freiOhne.upgrade) return { ok: false, warum: 'Gegenrichtung: Free ohne Satz verliert den Hinweis/Knopf: ' + JSON.stringify(r.freiOhne) };
       if (r.freiApp.text.indexOf('15/15 KI-Aufrufe') < 0 || !r.freiApp.upgrade) return { ok: false, warum: 'Free mit App-Satz: ' + JSON.stringify(r.freiApp.text.slice(0, 200)) };
       return { ok: true, info: 'Pro: Server-Satz bzw. „Tageskontingent", 0 Upgrade · Free: Hinweis + Knopf wie bisher' };
     },

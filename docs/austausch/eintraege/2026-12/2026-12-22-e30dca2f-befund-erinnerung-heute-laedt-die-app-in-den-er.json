@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-22-e30dca2f",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "19:18:26",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.125",
+  "titel": "Erinnerung → Heute: lädt die App in den ersten 900 ms nach dem Start neu (wartender Worker), ist der Tipp vergessen",
+  "vorschlag": "Solange der Anker aussteht, einen Grund in _gsAppRuhig() melden (dann kommt das Update bei der nächsten Rückkehr), mit einer Lage in wiring_check Richtung 7 und dem Eintrag in offline_check Fall 11.",
+  "beleg": [
+    "Gelesen, nicht gemessen (dritte Gegenprüfung der Kette, 22.12.2026): gsHandleShortcutUrl nimmt #heute sofort aus der Adresse (Nachzug A1), geöffnet wird erst im 800-ms-Zeitgeber; gsRegisterServiceWorker läuft im selben 100-ms-Zeitgeber davor, und gsUpdateAnwenden('boot') fragt _gsAppRuhig() nur am Anfang. Vor A1 ging dasselbe verloren, sobald das Neuladen nach 900 ms kam — die alte Lage war selbst ein Wettlauf. Mit Empfang ist die Seite so neu wie der Worker, dann lädt nichts neu."
+  ],
+  "stichworte": [
+    "erinnerung-heute",
+    "service-worker",
+    "update-ohne-klick"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "if (_gsAnkerHeute(_anker)) {"
+    }
+  ]
+}

@@ -2,9 +2,10 @@
 
 > Du bist eine KI (Claude, Cursor, Codex, Gemini, …) und sollst an diesem Repo
 > arbeiten. Diese acht Dateien sind alles, was du VOR der ersten Aenderung
-> wissen musst. Lesezeit fuer alle zusammen: rund 20 Minuten. `CLAUDE.md`
-> ist das ausfuehrliche Tagebuch dahinter — lies es, wenn eine
-> Regel hier dir zu kurz vorkommt; jede Regel hier nennt ihre Stelle dort.
+> wissen musst. Lesezeit fuer alle zusammen: rund 20 Minuten. Das ausfuehrliche
+> Tagebuch dahinter ist `docs/CLAUDE-TAGEBUCH.md` (§3.3, §4 bis §4f, §7.1; der Rest
+> steht in `CLAUDE.md`) — such darin mit `grep`, wenn eine Regel hier dir zu kurz
+> vorkommt; jede Regel hier nennt ihre Stelle dort.
 
 | Datei | Beantwortet die Frage | Lies sie, wenn … |
 |---|---|---|
@@ -50,7 +51,7 @@ davon — `quiz_check`, `schluessel_check`, `nutzung_check`, `backup_check`,
 
 Kein Ersatz fuer `STATUS.md` (was gerade in Arbeit ist) und `ROADMAP.md` (was
 als naechstes kommt). Beide sind lebende Dokumente; diese acht beschreiben,
-was BLEIBT. Wer eine Regel aendert, aendert sie hier UND in `CLAUDE.md` — und
+was BLEIBT. Wer eine Regel aendert, aendert sie hier UND in `CLAUDE.md` bzw. im Tagebuch — und
 `robust_check` Fall „Memory" prueft, dass jeder Funktions- und Konstantenname,
 der hier in Backticks steht, im Quelltext existiert — wer eine Funktion umbenennt,
 sieht es beim naechsten Lauf.

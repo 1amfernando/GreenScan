@@ -576,10 +576,12 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   „den Gruenen Knollenblaetterpilz“ zwei andere Knollenblaetterpilze. Eine Karte zaehlt nur den ganzen Namen oder das Binomen, und
   ein Name in einem laengeren gehoert dem laengeren („Petersilie“ in „Hunds-Petersilie“). Wer eine Rechnung fuer einen zweiten
   Zweck nimmt, fragt, welcher ihrer Rueckfaelle fuer DIESEN Zweck eine Behauptung waere (SL37).
-- **16.12.2026 (A2a)** `closeModal` setzt den z-index nicht zurueck. Ein Fenster, das schon einmal offen war, behaelt seine Zahl
-  (4001) und liegt beim naechsten Oeffnen UNTER einem Fenster, das seither darueber kam (Lina, 5000) — `.open` stimmt, zu sehen ist
-  es nicht. Wer ein Fenster ueber ein anderes oeffnet, misst mit `document.elementFromPoint` an seiner Stelle (`_gsUeberLina`,
-  SL37 (f)).
+- **16.12.2026 (A2a), geloest 22.12.2026 (v33.126)** Ein Fenster, das schon einmal offen war, behielt seine Ebene (4001) und lag beim
+  naechsten Oeffnen UNTER dem, das darueber stand — `.open` stimmt, zu sehen ist es nicht. Seit v33.126 holt EINE Regel jedes
+  Fenster beim Oeffnen nach vorn (`_gsNachVorn`: openModal, `gsRegisterOverlay`, Beobachter fuer die Vollbilder). Kein eigener
+  z-index mehr je Fenster. Gemessen wird mit `document.elementFromPoint` (android_check „Fenster-Ordnung“, SL37 (f)).
+- **22.12.2026 (v33.126)** `closeModal` blendet 200 ms aus (`gs-closing`). Wer dasselbe Fenster vorher wieder oeffnete („Aehnliche
+  Arten“: 100 ms), liess die Klasse stehen: offen, Deckkraft 0, und es fing jeden Tipp ab. `.open` und `display` sahen richtig aus.
 - **16.12.2026 (A2a)** Eine Gegenprobe kann ein FRUEHERER Teil desselben Falls gruen machen. „Abmelden raeumt den
   Zwischenspeicher nicht“ blieb gruen: eine eigene Art aus Teil (c) stand noch in der Liste, das Abmelden baute die Liste neu und
   leerte den Speicher ueber `_gsArtenListeNeu` mit. Erst als (c) hinter sich aufraeumte, war sie rot. Ebenso „Stufe des Eintrags
@@ -636,3 +638,17 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   „KI-Scan: Giftstufe 4/5, nicht essbar“ weiter, wo die KI „essbar“ gesagt hatte. Jetzt bleibt die Essbarkeit offen (null), auf
   der Wahl wie im direkten Scan (Brett fcff957a, SL42: KI 1/3/4 mit „essbar“, vorher „✅ Essbar Ja“ neben „Stark giftig“), und
   auch ohne Eintrag der Liste (Brett 53ff7620: dort stand „❔ Essbar · nicht geprüft“ daneben).
+- **21.12.2026 (Nachlese zu Scheibe 5, v33.119)** Eine allgemeine Regel mit `!important` schlaegt ein Inline-Weiss:
+  `input{color:var(--text)!important}` machte getippten Text auf dem dunkelgruenen Anmeldebildschirm im hellen Modus fast
+  schwarz (1,5–1,9:1). Gesehen hat es kein Pruefstand, weil alle ANGEMELDET messen — `contrast_check` Durchgang 4 misst jetzt
+  ohne Sitzung (`OHNE_SITZUNG` in `_seed.js`, eigener Kontext, damit der Rest des Laufs angemeldet bleibt) und liest die
+  Farbe getippter Zeichen und Platzhalter aus dem FELD: ein Eingabewert ist kein Textknoten.
+- **21.12.2026 (v33.119)** Eine Option in einem Waehler, die der Normalisierer nicht kennt, wird still zu seiner Vorgabe:
+  „Tasse“ stand in `#harvest-unit`, `gsErnteUnitDb` machte kg daraus. Jede Option bildet auf sich selbst ab (`robust_check`
+  „Ernte-Einheit“); der Bestand wird nicht umgeschrieben, sondern mit seinem Wert gezeigt (`gsErnteUnitBekannt`). Grenze, gefunden von der
+  Lese-Pruefung: ein abgeglichener Eintrag steht laengst als kg da (der Hinweg schickte kg) — eine Notiz verspricht nur, was auch
+  fuer den Bestand stimmt.
+- **21.12.2026 (v33.119)** Der Name einer Ernte hat EINEN Leser: `_gsErnteName(e)`. Die Fruchtfolge las `name/crop/plant`,
+  die Formulare schreiben `pflanze` — der Planer kannte keine von Hand eingetragene Ernte (`planer_check` R5).
+- **21.12.2026 (v33.119)** Eine Release-Notiz ist eine Zusage: v33.104 sagte „kommt wie bisher an“, fuer Ernten und Scans
+  vom anderen Geraet stimmte das nicht mehr. Berichtigt wird die alte Notiz UND in der neuen gesagt (`sync_check` bindet den Text).

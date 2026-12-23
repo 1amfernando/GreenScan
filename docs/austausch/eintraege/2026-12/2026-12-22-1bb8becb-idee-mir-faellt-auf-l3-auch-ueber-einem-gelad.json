@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-22-1bb8becb",
+  "art": "idee",
+  "datum": "2026-12-22",
+  "zeit": "00:23:40",
+  "von": "sitzung/lokal/l3",
+  "stand": "v33.116",
+  "titel": "„Mir fällt auf“ (L3) auch über einem geladenen Gespräch zeigen",
+  "nutzen": "Lina öffnet meist mit dem letzten Gespräch aus der Cloud; dann steht der Block erst nach „＋ Neu“ da. Wer Lina oft nutzt, sieht Frost, notierte Schädlinge und die Ernte-Schätzung sonst kaum — gerade die Person, für die „von selbst melden“ gedacht ist.",
+  "pruefbar": "sensor_check „Lina 24“ um einen Fall mit geladenem Verlauf erweitern: der Block steht (oben oder als einklappbare Zeile), ist weiter keine Nachricht (Verlauf, coach_messages, Kontext unverändert), 0 KI-Aufrufe beim Öffnen; dazu Kontrast und Antippflächen im laufenden Gespräch.",
+  "stichworte": [
+    "lina",
+    "mir-faellt-auf",
+    "proaktiv"
+  ]
+}

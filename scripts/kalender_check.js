@@ -187,8 +187,11 @@ const FAELLE = [
       gsRenderDayPlan();
       const hp = document.getElementById('home-dayplan');
       if (!hp || !hp.querySelector('[onclick*="gsKalenderOeffnen"]')) fehlt.push('Startseite („Heute zu tun")');
-      const fav = document.getElementById('plants-due-section');
-      if (!fav || !fav.querySelector('[onclick*="gsKalenderOeffnen"]')) fehlt.push('Meine Pflanzen (Fällig-Liste)');
+      // seit „Heute" (gsHeuteOeffnen) steht die Faellig-Liste dort, nicht mehr in „Meine Pflanzen"
+      try { gsHeuteOeffnen(); } catch (_) {}
+      const fav = document.getElementById('gs-heute');
+      if (!fav || !fav.querySelector('[onclick*="gsKalenderOeffnen"]')) fehlt.push('„Heute" (Fällig-Liste)');
+      try { closeModal('gs-nl-modal'); } catch (_) {}
       // MENU_ITEMS ist ein Skript-Bereichs-Name, NICHT auf window (dieselbe Falle wie socialPosts, CLAUDE.md §7.1)
       let menu = []; try { menu = MENU_ITEMS; } catch (_) { menu = window.MENU_ITEMS || []; }
       if (!(menu || []).some(m => /gsKalenderOeffnen/.test(String(m.action || '')))) fehlt.push('Menü-Suche');
@@ -372,8 +375,11 @@ const FAELLE = [
         if (b.total !== pl.length) return { ok: false, warum: 'ohne Zimmerpflanzen: Kopfzahl ' + b.total + ' statt ' + pl.length };
         if (/Noch keine Pflanzen/.test(txt)) return { ok: false, warum: 'ohne Zimmerpflanzen, mit ' + pl.length + ' Pflanzung: „Noch keine Pflanzen" — daneben die Kopfzahl ' + b.total };
         if (!/Garten/.test(txt)) return { ok: false, warum: 'der Leerzustand sagt nicht, wo die Pflanzen stehen' };
-        const sec = document.getElementById('plants-due-section');
-        if (!sec || getComputedStyle(sec).display === 'none') return { ok: false, warum: 'die Aufgaben-Sektion ist ausgeblendet, obwohl die Pflanzung fällig ist' };
+        // die Aufgabenliste steht in „Heute" — dort muss die faellige Pflanzung stehen
+        gsHeuteOeffnen();
+        const karte = document.querySelector('#gs-heute [data-duetask^="plant_seed_1|"]');
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+        if (!karte) return { ok: false, warum: '„Heute" zeigt die fällige Pflanzung nicht, obwohl die Kachel sie zählt' };
         if (b.due < 1) return { ok: false, warum: '„heute fällig" = ' + b.due + ' trotz fälliger Pflanzung' };
         return { ok: true, info: 'mit Zimmerpflanzen ' + a.total + ' · ' + a.due + ' · ' + a.ok + ' (' + mitAufgaben + ' mit Aufgaben) · ohne: ' + b.total + ' · ' + b.due + ' · ' + b.ok + ', Leerzustand führt zum Garten' };
       } finally {
@@ -743,12 +749,19 @@ const FAELLE = [
         if (zZahl !== gezeigt)
           return { ok: false, warum: 'zwei Zahlen auf einem Bildschirm: Kachel ' + gezeigt + ', Notizzettel ' + zZahl };
 
-        // Die bald faelligen sind nicht verschwunden — die Ueberschrift nennt sie.
-        const kopf = document.getElementById('plants-due-heading');
-        const kt = kopf ? (kopf.textContent || '') : '';
-        if (!/\(3\)/.test(kt))
-          return { ok: false, warum: 'die Liste darunter nennt nicht alle drei: „' + kt.trim() + '"' };
-        return { ok: true, info: '„' + beschriftung + '" ' + gezeigt + ' · Notizzettel ' + zZahl + ' · Liste „' + kt.trim() + '"' };
+        // Die bald faelligen sind nicht verschwunden — „Heute" nennt sie unter „Diese Woche",
+        // und die Zahl „fällig" dort ist dieselbe wie die der Kachel.
+        gsHeuteOeffnen();
+        const hz = document.querySelector('#gs-heute .gs-heute-zahl');
+        const nGr = (g) => document.querySelectorAll('#gs-heute [data-gruppe="' + g + '"] .due-card').length;
+        const heuteF = hz ? +hz.getAttribute('data-faellig') : NaN, woche = nGr('woche'), heuteN = nGr('heute') + nGr('ueberfaellig');
+        const kt = hz ? hz.textContent.trim() : '';
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+        if (heuteF !== gezeigt || heuteN !== gezeigt)
+          return { ok: false, warum: '„Heute" sagt ' + heuteF + ' fällig (' + heuteN + ' Karten), die Kachel ' + gezeigt };
+        if (woche !== 2)
+          return { ok: false, warum: '„Heute" nennt unter „Diese Woche" ' + woche + ' statt 2 (morgen, übermorgen): „' + kt + '"' };
+        return { ok: true, info: '„' + beschriftung + '" ' + gezeigt + ' · Notizzettel ' + zZahl + ' · „Heute": „' + kt + '"' };
       } finally {
         myPlants = sichern.mp;
         if (sichern.pl && typeof plantings !== 'undefined') plantings = sichern.pl;
@@ -757,6 +770,506 @@ const FAELLE = [
         if (sichern.lsG === null) localStorage.removeItem('gs_plantings'); else localStorage.setItem('gs_plantings', sichern.lsG);
         if (sichern.lsGa === null) localStorage.removeItem('gs_gardens'); else localStorage.setItem('gs_gardens', sichern.lsGa);
         try { if (typeof renderMyPlants === 'function') renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
+    // v33.133: die Aufgabenliste stand im Reiter Wohnung von „Meine Pflanzen" — „Aufgaben (52)"
+    // unter einer Kachel „33 heute fällig", Garten-Pflanzungen eingeschlossen. Jetzt hat sie
+    // einen eigenen Ort, „Heute" (gsHeuteOeffnen). Der Fall misst: Wohnung ohne Liste, die
+    // Gruppen aus der EINEN Rechnung (gsKalenderEreignisse), die Kachel = überfällig + heute,
+    // nach Ort, Abhaken über den echten Knopf (gsQuickDone) und beide Leerzustände.
+    name: '„Heute" · die Aufgaben stehen nicht mehr im Reiter Wohnung; überfällig · heute · diese Woche aus dem Kalender, die Kachel zählt dasselbe, nach Ort, Abhaken über den echten Knopf',
+    lauf: async () => {
+      const sichern = { mp: myPlants, pl: (typeof plantings !== 'undefined') ? plantings : null,
+                        ga: (typeof gardens !== 'undefined') ? gardens : null,
+                        lsP: localStorage.getItem('ps_myplants'), lsG: localStorage.getItem('gs_plantings'),
+                        lsGa: localStorage.getItem('gs_gardens') };
+      const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
+      const warte = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        switchTab('favs'); renderMyPlants();
+        const fav = document.getElementById('screen-favs');
+        if (fav.querySelector('.due-card')) return { ok: false, warum: 'im Reiter Wohnung stehen noch Aufgaben-Karten' };
+        if (fav.querySelector('[onclick*="gsDoneAllDue"]')) return { ok: false, warum: 'im Reiter Wohnung steht noch „Alle erledigt"' };
+        if (!/gsHeuteOeffnen/.test(document.getElementById('plants-stat-due').getAttribute('onclick') || '')) return { ok: false, warum: 'die Kachel „Heute fällig" führt nicht nach „Heute"' };
+        gardens = [{ id: 'gh1', name: 'Hochbeet Süd', kind: 'hochbeet' }];
+        myPlants = [
+          { id: 'h-alt',   name: 'Altfaellig', emoji: '🌿', tasks: { water: { active: true, intervalDays: 3, lastDone: iso(n - 5 * D) } } },
+          { id: 'h-heute', name: 'Heutig',     emoji: '🌿', tasks: { water: { active: true, intervalDays: 3, lastDone: iso(n - 3 * D) } } },
+          { id: 'h-woche', name: 'Woechig',    emoji: '🌿', tasks: { water: { active: true, intervalDays: 7, lastDone: iso(n - 3 * D) } } },
+          { id: 'h-spaet', name: 'Spaeter',    emoji: '🌿', tasks: { water: { active: true, intervalDays: 14, lastDone: iso(n - 1 * D) } } },
+        ];
+        plantings = [{ id: 'h-beet', name: 'Mangold', emoji: '🥬', gardenId: 'gh1', tasks: { water: { active: true, intervalDays: 2, lastDone: iso(n - 6 * D) } } }];
+        localStorage.setItem('ps_myplants', JSON.stringify(myPlants));
+        localStorage.setItem('gs_plantings', JSON.stringify(plantings));
+        localStorage.setItem('gs_gardens', JSON.stringify(gardens));
+        const g = gsHeuteGruppen();
+        const ids = l => l.map(e => e.pflanze.id).sort().join(',');
+        if (ids(g.ueberfaellig) !== 'h-alt,h-beet' || ids(g.heute) !== 'h-heute' || ids(g.woche) !== 'h-woche')
+          return { ok: false, warum: 'Gruppen: überfällig [' + ids(g.ueberfaellig) + '] heute [' + ids(g.heute) + '] Woche [' + ids(g.woche) + '] — erwartet [h-alt,h-beet] [h-heute] [h-woche]; h-spaet (in 13 Tagen) gehört nicht hinein' };
+        // die Kachel und „Heute" zählen dasselbe — und dieselbe Rechnung wie „Heute zu tun"
+        renderMyPlants();
+        const kachel = +document.getElementById('plants-due-count').textContent;
+        const dueHeute = gsGetDueTasks().filter(t => t.days <= 0).length;
+        if (kachel !== 3 || dueHeute !== 3) return { ok: false, warum: 'Kachel ' + kachel + ', gsGetDueTasks ' + dueHeute + ', „Heute" 3' };
+        gsHeuteOeffnen();
+        const box = document.getElementById('gs-heute');
+        if (!box || !document.getElementById('gs-nl-modal').classList.contains('open')) return { ok: false, warum: '„Heute" ging nicht auf' };
+        const hz = box.querySelector('.gs-heute-zahl');
+        if (+hz.getAttribute('data-faellig') !== kachel) return { ok: false, warum: '„Heute" nennt ' + hz.getAttribute('data-faellig') + ' fällig, die Kachel ' + kachel };
+        // F1: das Fenster traegt eine EIGENE Klasse. Mit class="gs-heute" griffen die !important-Regeln des
+        // Wetter-und-Mond-Blocks der Startseite (.gs-heute > div): der Kopf verlor den Platz fuer das Schliessen-Kreuz,
+        // die Leiste ihren Abstand, der Behaelter bekam Rahmen und overflow:hidden. Gemessen wird der Stil, nicht der Name.
+        const stil = (sel, eig) => { const el = box.querySelector(sel); return el ? getComputedStyle(el)[eig] : '(fehlt)'; };
+        if (stil('.gs-heute-kopf', 'paddingRight') !== '34px') return { ok: false, warum: 'der Kopf von „Heute" hat padding-right ' + stil('.gs-heute-kopf', 'paddingRight') + ' statt 34px — der Titel laeuft unter das Schliessen-Kreuz (fremde Regel .gs-heute > div?)' };
+        if (stil('.gs-heute-leiste', 'marginBottom') !== '10px') return { ok: false, warum: 'die Leiste von „Heute" hat margin-bottom ' + stil('.gs-heute-leiste', 'marginBottom') + ' statt 10px' };
+        if (getComputedStyle(box).overflow !== 'visible' || getComputedStyle(box).borderTopWidth !== '0px') return { ok: false, warum: 'der Behaelter von „Heute" traegt fremden Stil: overflow ' + getComputedStyle(box).overflow + ', Rahmen ' + getComputedStyle(box).borderTopWidth };
+        const grp = x => Array.from(box.querySelectorAll('[data-gruppe="' + x + '"] .due-card')).map(c => c.getAttribute('data-duetask').split('|')[0]).sort().join(',');
+        if (grp('ueberfaellig') !== 'h-alt,h-beet' || grp('heute') !== 'h-heute' || grp('woche') !== 'h-woche') return { ok: false, warum: 'HTML-Gruppen: ' + grp('ueberfaellig') + ' / ' + grp('heute') + ' / ' + grp('woche') };
+        if (!/Hochbeet Süd/.test(box.querySelector('[data-duetask^="h-beet|"]').textContent)) return { ok: false, warum: 'die Garten-Pflanzung nennt ihren Ort nicht' };
+        // F2: die Gruppen-Koepfe tragen IHREN Stil — das Fenster liegt in .obox, und `.obox h3` (Playfair Display,
+        // --fs-xl, --g-dark, margin-bottom 10px) schlug die eine Klasse des Kopfs. Gemessen gegen den Titel des Fensters
+        // (der ist --fs-xl): ein Gruppen-Kopf ist kleiner, in der Schrift der App und in der Textfarbe.
+        const gk = getComputedStyle(box.querySelector('.gs-heute-gruppe-kopf')), tk = getComputedStyle(box.querySelector('.gs-heute-titel'));
+        if (/Playfair/i.test(gk.fontFamily) || gk.marginBottom !== '6px' || parseFloat(gk.fontSize) >= parseFloat(tk.fontSize) || gk.color !== tk.color)
+          return { ok: false, warum: 'Gruppen-Kopf in „Heute": Schrift ' + gk.fontFamily.slice(0, 30) + ', ' + gk.fontSize + ' (Titel ' + tk.fontSize + '), margin-bottom ' + gk.marginBottom + ', Farbe ' + gk.color + ' (Titel ' + tk.color + ') — die aeltere Regel .obox h3 gewinnt' };
+        if (/undefined|NaN|\[object Object\]/.test(box.textContent)) return { ok: false, warum: 'Platzhalter im Text: ' + box.textContent.slice(0, 120) };
+        // nach Ort
+        gsHeuteSicht('ort');
+        const orte = Array.from(box.querySelectorAll('.gs-heute-gruppe')).map(x => x.getAttribute('data-gruppe') + ':' + x.querySelectorAll('.due-card').length).join(' ');
+        gsHeuteSicht('zeit');
+        if (orte !== 'garten:gh1:1 wohnung:3' && orte !== 'wohnung:3 garten:gh1:1') return { ok: false, warum: 'nach Ort: ' + orte + ' (erwartet Wohnung 3, Hochbeet Süd 1)' };
+        // Abhaken über den echten Knopf — es geht durch gsQuickDone
+        let quick = 0; const qd = window.gsQuickDone;
+        window.gsQuickDone = function () { quick++; return qd.apply(this, arguments); };
+        try {
+          document.querySelector('#gs-heute [data-duetask="h-heute|water"] .due-card-check').click();
+          for (let i = 0; i < 40 && document.querySelector('#gs-heute [data-gruppe="heute"] [data-duetask="h-heute|water"]'); i++) await warte(100);
+        } finally { window.gsQuickDone = qd; }
+        const p = myPlants.find(x => x.id === 'h-heute');
+        if (quick !== 1) return { ok: false, warum: 'der Haken rief gsQuickDone ' + quick + '× statt 1×' };
+        if (_gsTaskDays(p.tasks.water) <= 0) return { ok: false, warum: 'nach dem Haken ist die Aufgabe weiter fällig' };
+        // erledigt heisst: nicht mehr unter „Heute" — giessen alle 3 Tage steht danach unter „Diese Woche"
+        if (document.querySelector('#gs-heute [data-gruppe="heute"] [data-duetask="h-heute|water"]')) return { ok: false, warum: 'die abgehakte Karte steht nach dem Neuzeichnen noch unter „Heute"' };
+        if (!document.querySelector('#gs-heute [data-gruppe="woche"] [data-duetask="h-heute|water"]')) return { ok: false, warum: 'die abgehakte Aufgabe (alle 3 Tage) steht nicht unter „Diese Woche"' };
+        const nach = +document.querySelector('#gs-heute .gs-heute-zahl').getAttribute('data-faellig');
+        if (nach !== 2 || +document.getElementById('plants-due-count').textContent !== 2) return { ok: false, warum: 'nach dem Haken: „Heute" ' + nach + ', Kachel ' + document.getElementById('plants-due-count').textContent + ' (erwartet 2)' };
+        // Leerzustände: nichts in dieser Woche · keine Pflanze
+        myPlants = [myPlants.find(x => x.id === 'h-spaet')]; plantings = [];
+        gsHeuteRender();
+        const leer1 = (document.getElementById('gs-heute') || {}).textContent || '';
+        myPlants = []; gsHeuteRender();
+        const leer2 = (document.getElementById('gs-heute') || {}).textContent || '';
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+        if (!/Alles versorgt/.test(leer1)) return { ok: false, warum: 'ohne Aufgaben in dieser Woche: „' + leer1.slice(0, 80) + '"' };
+        if (!/Noch keine Pflanze/.test(leer2)) return { ok: false, warum: 'ohne Pflanzen: „' + leer2.slice(0, 80) + '"' };
+        return { ok: true, info: 'Wohnung ohne Liste · Gruppen 2/1/1 (+1 ausserhalb der Woche weg) · Kachel = „Heute" = gsGetDueTasks = 3 · nach Ort Wohnung 3 / Hochbeet Süd 1 · Haken → gsQuickDone 1×, danach 2 fällig und die Aufgabe unter „Diese Woche“ · beide Leerzustände' };
+      } finally {
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+        myPlants = sichern.mp;
+        if (sichern.pl && typeof plantings !== 'undefined') plantings = sichern.pl;
+        if (sichern.ga && typeof gardens !== 'undefined') gardens = sichern.ga;
+        if (sichern.lsP === null) localStorage.removeItem('ps_myplants'); else localStorage.setItem('ps_myplants', sichern.lsP);
+        if (sichern.lsG === null) localStorage.removeItem('gs_plantings'); else localStorage.setItem('gs_plantings', sichern.lsG);
+        if (sichern.lsGa === null) localStorage.removeItem('gs_gardens'); else localStorage.setItem('gs_gardens', sichern.lsGa);
+        try { renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
+    // F3 (Lese-Prüfung #383): „heute" und „morgen" auf den Karten standen als _gsSatz('heute') / _gsSatz('morgen') da.
+    // Ein einzelnes klein geschriebenes Wort verwirft der Sammler als Schlüsselnamen — beide blieben in fr/it/en/es
+    // deutsch. Jetzt gehen sie über die Tabellen-Schlüssel due_today / due_tomorrow. Gemessen am gerenderten Fenster,
+    // mit einer gestellten Übersetzung: was die Sprachschicht für den Schlüssel liefert, muss auf der Karte stehen.
+    name: '„Heute" · „heute" und „morgen" auf den Karten kommen aus der Übersetzungstabelle (due_today, due_tomorrow), nicht aus einem Wort, das der Sammler verwirft',
+    lauf: async () => {
+      const sichern = { mp: myPlants, pl: (typeof plantings !== 'undefined') ? plantings : null, t: window.gsI18n && gsI18n.t };
+      const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
+      const gerufen = {};
+      try {
+        myPlants = [
+          { id: 'w-heute',  name: 'Heutig',  emoji: '🌿', tasks: { water: { active: true, intervalDays: 3, lastDone: iso(n - 3 * D) } } },
+          { id: 'w-morgen', name: 'Morgig',  emoji: '🌿', tasks: { water: { active: true, intervalDays: 3, lastDone: iso(n - 2 * D) } } },
+        ];
+        plantings = [];
+        // deutsch: der Wortlaut der Tabelle
+        gsHeuteOeffnen();
+        const karte = id => { const k = document.querySelector('#gs-heute [data-duetask^="' + id + '|"] .due-card-task'); return k ? k.textContent : '(fehlt)'; };
+        const de = [karte('w-heute'), karte('w-morgen')];
+        if (!/Heute fällig/.test(de[0]) || !/Morgen fällig/.test(de[1])) return { ok: false, warum: 'deutsch: „' + de[0] + '" / „' + de[1] + '"' };
+        const tab = (typeof GS_I18N_JS_STRINGS !== 'undefined') ? GS_I18N_JS_STRINGS : (window.GS_I18N_JS_STRINGS || {});
+        if (tab.due_today !== 'Heute fällig' || tab.due_tomorrow !== 'Morgen fällig') return { ok: false, warum: 'die Tabelle trägt einen anderen deutschen Text als der Aufrufort: ' + tab.due_today + ' / ' + tab.due_tomorrow };
+        // gestellte Übersetzung: der Schlüssel muss gefragt werden, und seine Antwort muss dastehen
+        const echt = gsI18n.t;
+        gsI18n.t = function (k, f) { gerufen[k] = 1; return k === 'due_today' ? 'AUJOURDHUI' : k === 'due_tomorrow' ? 'DEMAIN' : echt.apply(this, arguments); };
+        gsHeuteRender();
+        const fr = [karte('w-heute'), karte('w-morgen')];
+        if (!/AUJOURDHUI/.test(fr[0]) || !/DEMAIN/.test(fr[1])) return { ok: false, warum: 'mit einer Übersetzung für due_today/due_tomorrow steht auf den Karten „' + fr[0] + '" / „' + fr[1] + '" — „heute"/„morgen" gehen an der Tabelle vorbei und bleiben deutsch' };
+        return { ok: true, info: 'deutsch „Heute fällig" / „Morgen fällig" (Tabelle = Aufrufort) · gestellte Übersetzung steht auf beiden Karten' };
+      } finally {
+        if (sichern.t) gsI18n.t = sichern.t;
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+        myPlants = sichern.mp; if (sichern.pl) plantings = sichern.pl;
+        try { renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
+    // v33.133 (Scheibe A): das Pflanzenprofil — die aufgeklappte Karte in fünf Abschnitten.
+    // Nur Anzeige und Bedienung: kein neuer Speicher-Schlüssel, die Aufgaben-Tage aus
+    // _gsTaskDays (derselben Rechnung wie „Heute"), Abhaken über gsQuickDone, und die Karte
+    // bleibt nach dem Neuzeichnen offen (vorher klappte sie nach jedem Haken zu).
+    name: 'Pflanzenprofil · fünf Abschnitte, je einer sichtbar; Aufgaben-Tage aus derselben Rechnung, ✓ über gsQuickDone, Verlauf/Fotos/Notizen aus den Feldern der Pflanze, kein neuer Speicher, die Karte bleibt offen',
+    lauf: async () => {
+      const sichern = { mp: myPlants, lsP: localStorage.getItem('ps_myplants') };
+      const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
+      const warte = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        myPlants = [{ id: 'prof1', name: 'Profilpflanze', emoji: '🌿', nick: 'Fensterbank', water: 2, sun: 3, added: iso(n - 40 * D),
+          notes: 'Mag keine <b>Zugluft</b>',
+          tasks: { water: { active: true, intervalDays: 3, lastDone: iso(n - 4 * D) }, fertilize: { active: true, intervalDays: 30, lastDone: iso(n - 5 * D) } },
+          diary: [ { ts: iso(n - 2 * D), action: 'note', title: '📝 Neuer Trieb', note: 'unten links' },
+                   { ts: iso(n - 9 * D), action: 'photo', title: '📸 Foto', photo: 'data:image/png;base64,iVBORw0KGgo=' } ] }];
+        localStorage.setItem('ps_myplants', JSON.stringify(myPlants));
+        switchTab('favs'); renderMyPlants();
+        const schluessel = () => { const a = []; for (let i = 0; i < localStorage.length; i++) a.push(localStorage.key(i)); return a.sort().join('|'); };
+        // Die App schreibt 5 s nach dem Start selbst einen Merker (Foto-Umzug); fiel er in diesen Fall, war er rot. Erst erledigen, dann zählen.
+        await window.gsMigrateBase64Photos();
+        const vorher = schluessel();
+        document.querySelector('[data-action="toggle"][data-id="prof1"]').click();
+        const ex = document.getElementById('expand-prof1');
+        if (getComputedStyle(ex).display === 'none') return { ok: false, warum: 'die Karte geht beim ersten Tipp nicht auf' };
+        const tabs = Array.from(ex.querySelectorAll('[role="tab"]')).map(t => t.getAttribute('data-abschnitt'));
+        if (tabs.join(',') !== 'pflege,verlauf,standort,notizen,fotos') return { ok: false, warum: 'Abschnitte: ' + tabs.join(',') };
+        const sichtbar = () => Array.from(ex.querySelectorAll('[role="tabpanel"]')).filter(t => !t.hidden).map(t => t.getAttribute('data-abschnitt')).join(',');
+        if (sichtbar() !== 'pflege') return { ok: false, warum: 'sichtbar zu Beginn: ' + sichtbar() };
+        const tafel = k => ex.querySelector('[role="tabpanel"][data-abschnitt="' + k + '"]');
+        // Pflege: jede aktive Aufgabe mit IHREM Tag
+        const zeilen = Array.from(tafel('pflege').querySelectorAll('[data-aufgabe]')).map(z => z.getAttribute('data-aufgabe') + ':' + z.querySelector('.gs-prof-aufgabe-tag').textContent);
+        const erw = ['water', 'fertilize'].map(k => k + ':' + getDueLabel(_gsTaskDays(myPlants[0].tasks[k])).text);
+        if (zeilen.join('|') !== erw.join('|')) return { ok: false, warum: 'Aufgaben im Profil ' + JSON.stringify(zeilen) + ', erwartet ' + JSON.stringify(erw) };
+        // je Abschnitt: Antippen zeigt genau ihn
+        for (const k of ['verlauf', 'standort', 'notizen', 'fotos', 'pflege']) {
+          ex.querySelector('[role="tab"][data-abschnitt="' + k + '"]').click();
+          if (sichtbar() !== k) return { ok: false, warum: 'nach „' + k + '" sichtbar: ' + sichtbar() };
+          if (ex.querySelector('[role="tab"][data-abschnitt="' + k + '"]').getAttribute('aria-selected') !== 'true') return { ok: false, warum: '„' + k + '" ist nicht als gewählt markiert' };
+        }
+        const vt = tafel('verlauf').textContent;
+        if (!/Neuer Trieb/.test(vt) || !/unten links/.test(vt) || vt.indexOf('Neuer Trieb') > vt.indexOf('Foto')) return { ok: false, warum: 'Verlauf (neuester zuerst): „' + vt.slice(0, 120) + '"' };
+        if (!/Fensterbank/.test(tafel('standort').textContent) || !/Sonne/.test(tafel('standort').textContent)) return { ok: false, warum: 'Standort: „' + tafel('standort').textContent.slice(0, 120) + '"' };
+        if (tafel('notizen').querySelector('b') || !/Mag keine <b>Zugluft<\/b>/.test(tafel('notizen').textContent)) return { ok: false, warum: 'die Notiz steht nicht als Text da' };
+        if (tafel('fotos').querySelectorAll('img').length !== 1) return { ok: false, warum: 'Fotos: ' + tafel('fotos').querySelectorAll('img').length + ' statt 1 (aus dem Pflegeverlauf)' };
+        if (/undefined|NaN|\[object Object\]/.test(ex.textContent)) return { ok: false, warum: 'Platzhalter im Profil' };
+        // ✓ im Profil → gsQuickDone, und die Karte bleibt offen, im gewählten Abschnitt
+        let quick = 0; const qd = window.gsQuickDone;
+        window.gsQuickDone = function () { quick++; return qd.apply(this, arguments); };
+        try { tafel('pflege').querySelector('[data-aufgabe="water"] .gs-prof-erledigt').click(); } finally { window.gsQuickDone = qd; }
+        await warte(1100);
+        const ex2 = document.getElementById('expand-prof1');
+        if (quick !== 1) return { ok: false, warum: '✓ rief gsQuickDone ' + quick + '×' };
+        if (_gsTaskDays(myPlants[0].tasks.water) <= 0) return { ok: false, warum: 'Giessen ist nach ✓ weiter fällig' };
+        if (!ex2 || getComputedStyle(ex2).display === 'none') return { ok: false, warum: 'nach dem Haken ist die Karte wieder zugeklappt' };
+        if (!/In 3 Tagen/.test(ex2.querySelector('[data-aufgabe="water"]').textContent)) return { ok: false, warum: 'Giessen nach dem Haken: „' + ex2.querySelector('[data-aufgabe="water"]').textContent + '"' };
+        // kein neuer Speicher-Schlüssel (Scheibe A ist nur Anzeige)
+        const nachher = schluessel();
+        if (nachher !== vorher) { const neu = nachher.split('|').filter(k => vorher.split('|').indexOf(k) < 0); if (neu.length) return { ok: false, warum: 'neuer Speicher-Schlüssel: ' + neu.join(', ') }; }
+        document.querySelector('[data-action="toggle"][data-id="prof1"]').click();
+        if (getComputedStyle(document.getElementById('expand-prof1')).display !== 'none') return { ok: false, warum: 'die Karte geht nicht wieder zu' };
+        return { ok: true, info: '5 Abschnitte, je einer sichtbar · Aufgaben ' + zeilen.join(', ') + ' · Verlauf neuester zuerst · Notiz als Text · 1 Foto aus dem Verlauf · ✓ → gsQuickDone, Karte bleibt offen · kein neuer Schlüssel' };
+      } finally {
+        myPlants = sichern.mp;
+        if (sichern.lsP === null) localStorage.removeItem('ps_myplants'); else localStorage.setItem('ps_myplants', sichern.lsP);
+        try { renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
+    // Sammelstand v33.133: #383 baute das Profil, #404 die Winterpause. Einzeln war jedes richtig; zusammen rechnete das Profil
+    // ohne Pflanze und Schlüssel und hätte im Winter „Düngen fällig“ gezeigt, während Startseite und „Heute“ die Pause nennen.
+    name: 'Pflanzenprofil · im Freien ruht das Düngen auch hier (Winterpause mit Grund), und drinnen bleibt der Tag',
+    lauf: async () => {
+      const alt = gardens;
+      try {
+        const D = 86400000, iso = t => new Date(t).toISOString();
+        // gestellte Uhr 01.09.: Intervall 90 Tage ab heute → 30.11., mitten in der Pause
+        const bau = (id, gid) => ({ id, gardenId: gid, name: 'Prüfpflanze', emoji: '🌿', tasks: { fertilize: { active: true, intervalDays: 90, lastDone: iso(Date.now()) } } });
+        gardens = [{ id: 'g-frei', name: 'Freiland' }, { id: 'g-glas', name: 'Glas', kind: 'gewaechshaus' }];
+        const tag = p => { const d = document.createElement('div'); d.innerHTML = _gsProfilHtml(p, p.id, p.id); const e = d.querySelector('[data-aufgabe="fertilize"] .gs-prof-aufgabe-tag'); return e ? { text: e.textContent, grund: e.title } : null; };
+        const frei = tag(bau('w-frei', 'g-frei')), glas = tag(bau('w-glas', 'g-glas'));
+        if (!frei || !glas) return { ok: false, warum: 'Fall nicht hergestellt: keine Aufgabe im Profil' };
+        if (!/Winterpause/.test(frei.text) || !frei.grund) return { ok: false, warum: 'im Freien steht „' + frei.text + '“ statt der Winterpause mit Grund' };
+        if (/pause/i.test(glas.text)) return { ok: false, warum: 'unter Glas steht „' + glas.text + '“' };
+        return { ok: true, info: 'frei „' + frei.text + '“ · Glas „' + glas.text + '“' };
+      } finally { gardens = alt; }
+    },
+  },
+  {
+    // F4 (Lese-Prüfung #383): drei Wörterbücher mit der Pflanzen-Id als Schlüssel waren `{}` — _gsProfilOffen,
+    // _gsProfilAbschnitt (Pflanzenprofil) und _mitAufgabe (Kachel „versorgt"). `{}['constructor']` ist eine Funktion
+    // und damit wahr: eine Pflanze mit so einer Id (aus einem Backup, aus der Cloud) kam aufgeklappt zurück und
+    // fehlte unter „versorgt". Die Ids gehen durch _gsIdSicher — „constructor" besteht dessen Alphabet.
+    name: 'Pflanzenprofil · eine Pflanze, deren Id „constructor" oder „toString" lautet, ist nicht von selbst aufgeklappt und zählt als versorgt',
+    lauf: async () => {
+      const sichern = { mp: myPlants, pl: (typeof plantings !== 'undefined') ? plantings : null, lsP: localStorage.getItem('ps_myplants') };
+      const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
+      try {
+        const frisch = { water: { active: true, intervalDays: 14, lastDone: iso(n - 1 * D) } };
+        myPlants = [
+          { id: 'constructor', name: 'Konstruktor', emoji: '🌿', tasks: JSON.parse(JSON.stringify(frisch)) },
+          { id: 'toString',    name: 'Zeichenkette', emoji: '🌿', tasks: JSON.parse(JSON.stringify(frisch)) },
+          { id: 'f4-normal',   name: 'Gewoehnlich', emoji: '🌿', tasks: JSON.parse(JSON.stringify(frisch)) },
+        ];
+        plantings = [];
+        switchTab('favs'); renderMyPlants();
+        const zu = id => { const e = document.getElementById('expand-' + id); return e ? getComputedStyle(e).display === 'none' : null; };
+        const stand = ['constructor', 'toString', 'f4-normal'].map(id => id + ':' + (zu(id) === null ? 'fehlt' : zu(id) ? 'zu' : 'OFFEN')).join(' ');
+        if (/fehlt/.test(stand)) return { ok: false, warum: 'Fall nicht hergestellt: ' + stand };
+        if (/OFFEN/.test(stand)) return { ok: false, warum: 'ohne einen Tipp aufgeklappt: ' + stand + ' — das Wörterbuch der offenen Karten hat einen Prototyp' };
+        const ok = +document.getElementById('plants-ok-count').textContent, fael = +document.getElementById('plants-due-count').textContent;
+        if (ok !== 3 || fael !== 0) return { ok: false, warum: 'drei frisch gegossene Pflanzen: „versorgt" ' + ok + ' (erwartet 3), „heute fällig" ' + fael + ' — eine Id wie „constructor" gilt als „mit Aufgabe"' };
+        // Bedienung bleibt: aufklappen, Abschnitt wählen, neu zeichnen → offen im gewählten Abschnitt; zuklappen → zu
+        document.querySelector('[data-action="toggle"][data-id="constructor"]').click();
+        document.querySelector('#expand-constructor [role="tab"][data-abschnitt="notizen"]').click();
+        renderMyPlants();
+        const ex = document.getElementById('expand-constructor');
+        const sicht = Array.from(ex.querySelectorAll('[role="tabpanel"]')).filter(t => !t.hidden).map(t => t.getAttribute('data-abschnitt')).join(',');
+        if (getComputedStyle(ex).display === 'none' || sicht !== 'notizen') return { ok: false, warum: 'nach Aufklappen, „Notizen" und Neuzeichnen: ' + (getComputedStyle(ex).display === 'none' ? 'zu' : 'offen') + ', sichtbar ' + sicht };
+        if (!zu('toString') || !zu('f4-normal')) return { ok: false, warum: 'eine andere Karte ging mit auf' };
+        document.querySelector('[data-action="toggle"][data-id="constructor"]').click();
+        renderMyPlants();
+        if (!zu('constructor')) return { ok: false, warum: 'nach dem Zuklappen und Neuzeichnen wieder offen' };
+        return { ok: true, info: 'constructor · toString · gewöhnlich: alle zu, 3 versorgt · aufklappen/Abschnitt/neu zeichnen/zuklappen wie bei jeder Id' };
+      } finally {
+        myPlants = sichern.mp; if (sichern.pl) plantings = sichern.pl;
+        if (sichern.lsP === null) localStorage.removeItem('ps_myplants'); else localStorage.setItem('ps_myplants', sichern.lsP);
+        try { renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
+    // N2 (Gegenprüfung #383): die zwei Tastatur-Fälle darunter warteten fest 1,5 s auf „ein zweites Zeichnen nach dem
+    // Tab-Wechsel". Die Ursache: switchTab auf den SCHON AKTIVEN Reiter geht nach gsSameTabAction, und das zeichnete
+    // die Liste sofort (renderFavs) UND 50 ms später noch einmal (setTimeout(renderMyPlants, 50)). Eine Karte, die in
+    // diesen 50 ms geöffnet wurde, hing danach ausserhalb des Dokuments — samt Fokus. Gezählt werden die
+    // Zuweisungen an #mp-list.innerHTML (der Setter am Element, mit dem echten dahinter), nicht die Zeit.
+    name: 'Meine Pflanzen · ein Tipp auf den schon aktiven Reiter zeichnet die Liste EINMAL — kein zweites Zeichnen 50 ms später, das eine eben geöffnete Karte aus dem Dokument hängt',
+    lauf: async () => {
+      const sichern = { mp: myPlants };
+      const iso = t => new Date(t).toISOString(), n = Date.now(), D = 86400000;
+      const L = document.getElementById('mp-list');
+      const d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+      try {
+        myPlants = [{ id: 'n2-karte', name: 'Ruhepflanze', emoji: '🌿', added: iso(n - 40 * D), tasks: {} }];
+        switchTab('favs'); renderMyPlants();
+        // Ruhe herstellen: was ein früherer Fall oder der Wechsel eben noch geplant hat, läuft vor diesem Blick
+        await new Promise(r => setTimeout(r, 120));
+        if (!document.querySelector('#screen-favs.active')) return { ok: false, warum: 'Fall nicht hergestellt: „Meine Pflanzen" ist nicht der aktive Reiter' };
+        let z = 0;
+        Object.defineProperty(L, 'innerHTML', { configurable: true, get() { return d.get.call(this); }, set(v) { z++; d.set.call(this, v); } });
+        switchTab('favs');                       // derselbe Reiter noch einmal: gsSameTabAction
+        const sofort = z;
+        const karte = document.querySelector('[data-action="toggle"][data-id="n2-karte"]');
+        if (!karte) return { ok: false, warum: 'Fall nicht hergestellt: nach dem Tipp auf den aktiven Reiter steht die Karte nicht in der Liste (' + sofort + ' Zeichnungen)' };
+        karte.click();
+        // zwei Blicke ohne neue Zeichnung = Ruhe (ein geplantes Neuzeichnen ist früher fällig als der Blick)
+        let still = 0, letzt = -1;
+        for (let i = 0; i < 60 && still < 2; i++) { await new Promise(r => setTimeout(r, 80)); if (z === letzt) still++; else { still = 0; letzt = z; } }
+        if (still < 2) return { ok: false, warum: 'die Liste kommt nicht zur Ruhe (' + z + ' Zeichnungen in 60 Blicken)' };
+        if (sofort < 1) return { ok: false, warum: 'ein Tipp auf den aktiven Reiter zeichnet die Liste gar nicht mehr (erwartet: einmal, sofort)' };
+        if (z !== 1) return { ok: false, warum: 'ein Tipp auf den aktiven Reiter zeichnet die Liste ' + z + '× (sofort ' + sofort + '×, danach ' + (z - sofort) + '×) — erwartet 1×' };
+        if (!karte.isConnected) return { ok: false, warum: 'die eben geöffnete Karte hängt nicht mehr im Dokument' };
+        return { ok: true, info: 'switchTab auf den aktiven Reiter: 1 Zeichnung, sofort · danach Ruhe · die geöffnete Karte steht noch im Dokument' };
+      } finally {
+        try { delete L.innerHTML; } catch (_) {}
+        try { if (typeof _gsProfilOffen !== 'undefined') delete _gsProfilOffen['n2-karte']; } catch (_) {}
+        myPlants = sichern.mp;
+        try { renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
+    // F5 (Gegenprüfung #383): das Vorschaubild im Abschnitt „Fotos" war ein <img role="button" tabindex="0" onclick>.
+    // Es bekam den Fokus, aber Enter und Leertaste lösten nichts aus: gsTastaturNachruesten markiert, was role UND
+    // tabindex schon trägt, als „schon" und der eine Tasten-Zuhörer klickt nur bei „auf". Jetzt ein <button>.
+    // Der Fall läuft in Node: gedrückt wird mit ECHTEN Tasten (ein el.click() im Fall hätte den Draht nicht gemessen).
+    name: 'Pflanzenprofil · das Vorschaubild im Abschnitt „Fotos" öffnet mit Enter und mit der Leertaste (echte Tasten) und hat einen Namen',
+    aussen: async (p) => {
+      const stand = await p.evaluate(async () => {
+        window.__f5 = { mp: myPlants, ansicht: window.gsFotoAnsicht, rufe: [] };
+        const iso = t => new Date(t).toISOString(), n = Date.now(), D = 86400000;
+        myPlants = [{ id: 'f5-foto', name: 'Fotopflanze', emoji: '🌿', added: iso(n - 40 * D), tasks: {},
+          diary: [{ ts: iso(n - 2 * D), action: 'photo', title: '📸 Foto', photo: 'data:image/png;base64,iVBORw0KGgo=' }] }];
+        switchTab('favs'); renderMyPlants();
+        // N2: KEINE feste Pause. Gewartet wird, bis die Liste STILLSTEHT — gezaehlt an ihren Zeichnungen
+        // (MutationObserver auf #mp-list): zwei Blicke hintereinander ohne neue Zeichnung, hoechstens 60 Blicke.
+        // Ein Blick ist ein eigener Zeitgeber; ein schon geplantes Neuzeichnen ist frueher faellig und laeuft
+        // deshalb immer VOR ihm — auch auf einem langsamen Runner. (Die Ursache des zweiten Zeichnens war
+        // gsSameTabAction: ein switchTab auf den schon aktiven Reiter zeichnete 50 ms spaeter noch einmal.)
+        const ruhig = await (async () => {
+          const L = document.getElementById('mp-list'); let z = 0;
+          const mo = new MutationObserver(() => { z++; }); mo.observe(L, { childList: true });
+          try { let still = 0, letzt = -1; for (let i = 0; i < 60 && still < 2; i++) { await new Promise(r => setTimeout(r, 80)); if (z === letzt) still++; else { still = 0; letzt = z; } } return still >= 2; }
+          finally { mo.disconnect(); }
+        })();
+        if (!ruhig) return { fehler: 'Fall nicht hergestellt: die Pflanzenliste kommt nicht zur Ruhe (sie wird laufend neu gezeichnet)' };
+        window.gsFotoAnsicht = function (u) { window.__f5.rufe.push(String(u).slice(0, 22)); return true; };
+        document.querySelector('[data-action="toggle"][data-id="f5-foto"]').click();
+        document.querySelector('#expand-f5-foto [role="tab"][data-abschnitt="fotos"]').click();
+        try { if (typeof gsTastaturNachruesten === 'function') gsTastaturNachruesten(); } catch (_) {}
+        const bild = document.querySelector('#expand-f5-foto [role="tabpanel"][data-abschnitt="fotos"] img');
+        if (!bild) return { fehler: 'kein Vorschaubild im Abschnitt Fotos' };
+        const ziel = bild.closest('button,[role="button"],a[href]') || bild;
+        ziel.setAttribute('data-f5', '1');
+        return { tag: ziel.tagName, name: ziel.getAttribute('aria-label') || ziel.getAttribute('alt') || '', bildAlt: bild.getAttribute('alt') };
+      });
+      try {
+        if (stand.fehler) return { ok: false, warum: stand.fehler };
+        if (!stand.name) return { ok: false, warum: 'das Bedienelement um das Vorschaubild hat keinen Namen (' + stand.tag + ')' };
+        await p.focus('[data-f5="1"]');
+        const fokus = await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-f5') === '1');
+        if (!fokus) return { ok: false, warum: 'das Vorschaubild nimmt den Fokus nicht an' };
+        await p.keyboard.press('Enter');
+        const nEnter = await p.evaluate(() => window.__f5.rufe.length);
+        await p.keyboard.press('Space');
+        const nSpace = await p.evaluate(() => window.__f5.rufe.length);
+        const nochDa = await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-f5') === '1');
+        if (!nochDa) return { ok: false, warum: 'Fall nicht hergestellt: die Liste wurde während der Messung neu gezeichnet, der Fokus ist weg' };
+        if (nEnter !== 1 || nSpace !== 2) return { ok: false, warum: 'Fokus auf dem Vorschaubild (' + stand.tag + '): Enter öffnete ' + nEnter + '×, danach die Leertaste ' + (nSpace - nEnter) + '× (erwartet je 1×) — mit der Tastatur lässt sich das Foto nicht vergrössern' };
+        const adr = await p.evaluate(() => window.__f5.rufe[0]);
+        if (!/^data:image\/png/.test(adr)) return { ok: false, warum: 'geöffnet wurde nicht das Foto, sondern „' + adr + '"' };
+        return { ok: true, info: stand.tag + ' „' + stand.name + '" · Enter 1× · Leertaste 1× · geöffnet wird die Adresse des Fotos' };
+      } finally {
+        await p.evaluate(() => {
+          try { window.gsFotoAnsicht = window.__f5.ansicht; myPlants = window.__f5.mp; delete window.__f5; renderMyPlants(); } catch (_) {}
+        });
+      }
+    },
+  },
+  {
+    // F6 (Lese-Prüfung #383): die nicht gewählten Reiter des Profils trugen tabindex="-1", und Pfeiltasten gab es
+    // nicht — vier der fünf Abschnitte waren mit der Tastatur nicht zu erreichen. Jetzt steht jeder Reiter in der
+    // Tab-Folge, wie bei den anderen Reiterleisten der App. Gemessen mit ECHTEN Tasten: Tab wandert Reiter für
+    // Reiter, Enter zeigt den Abschnitt — auch nach einem Wechsel (gsProfilAbschnitt setzte das tabindex neu).
+    name: 'Pflanzenprofil · alle fünf Reiter sind mit der Tab-Taste erreichbar und mit Enter wählbar (echte Tasten), auch nach einem Wechsel',
+    aussen: async (p) => {
+      const da = await p.evaluate(async () => {
+        window.__f6 = { mp: myPlants };
+        const iso = t => new Date(t).toISOString(), n = Date.now(), D = 86400000;
+        myPlants = [{ id: 'f6-tab', name: 'Reiterpflanze', emoji: '🌿', added: iso(n - 40 * D), notes: 'Notiz',
+          tasks: { water: { active: true, intervalDays: 14, lastDone: iso(n - 1 * D) } } }];
+        switchTab('favs'); renderMyPlants();
+        // N2: KEINE feste Pause. Gewartet wird, bis die Liste STILLSTEHT — gezaehlt an ihren Zeichnungen
+        // (MutationObserver auf #mp-list): zwei Blicke hintereinander ohne neue Zeichnung, hoechstens 60 Blicke.
+        // Ein Blick ist ein eigener Zeitgeber; ein schon geplantes Neuzeichnen ist frueher faellig und laeuft
+        // deshalb immer VOR ihm — auch auf einem langsamen Runner. (Die Ursache des zweiten Zeichnens war
+        // gsSameTabAction: ein switchTab auf den schon aktiven Reiter zeichnete 50 ms spaeter noch einmal.)
+        const ruhig = await (async () => {
+          const L = document.getElementById('mp-list'); let z = 0;
+          const mo = new MutationObserver(() => { z++; }); mo.observe(L, { childList: true });
+          try { let still = 0, letzt = -1; for (let i = 0; i < 60 && still < 2; i++) { await new Promise(r => setTimeout(r, 80)); if (z === letzt) still++; else { still = 0; letzt = z; } } return still >= 2; }
+          finally { mo.disconnect(); }
+        })();
+        if (!ruhig) return -1;
+        document.querySelector('[data-action="toggle"][data-id="f6-tab"]').click();
+        return document.querySelectorAll('#expand-f6-tab [role="tab"]').length;
+      });
+      try {
+        if (da === -1) return { ok: false, warum: 'Fall nicht hergestellt: die Pflanzenliste kommt nicht zur Ruhe (sie wird laufend neu gezeichnet)' };
+        if (da !== 5) return { ok: false, warum: 'Fall nicht hergestellt: ' + da + ' Reiter statt 5' };
+        const wo = () => p.evaluate(() => { const a = document.activeElement; return a && a.getAttribute('role') === 'tab' && a.closest('#expand-f6-tab') ? a.getAttribute('data-abschnitt') : '(' + (a ? a.tagName + (a.className ? '.' + String(a.className).split(' ')[0] : '') : 'nichts') + ')'; });
+        const sichtbar = () => p.evaluate(() => Array.from(document.querySelectorAll('#expand-f6-tab [role="tabpanel"]')).filter(t => !t.hidden).map(t => t.getAttribute('data-abschnitt')).join(','));
+        await p.focus('#expand-f6-tab [role="tab"][data-abschnitt="pflege"]');
+        const weg = [await wo()];
+        for (let i = 0; i < 4; i++) { await p.keyboard.press('Tab'); weg.push(await wo()); }
+        if (weg.join(',') !== 'pflege,verlauf,standort,notizen,fotos') return { ok: false, warum: 'Tab ab „Pflege" führt über: ' + weg.join(' → ') + ' (erwartet pflege → verlauf → standort → notizen → fotos) — die nicht gewählten Reiter stehen nicht in der Tab-Folge' };
+        await p.keyboard.press('Enter');
+        if (await sichtbar() !== 'fotos') return { ok: false, warum: 'Enter auf „Fotos" zeigt: ' + await sichtbar() };
+        // nach dem Wechsel: zurück mit Umschalt+Tab — die anderen Reiter müssen erreichbar BLEIBEN
+        await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Shift+Tab');
+        const zurueck = await wo();
+        if (zurueck !== 'standort') return { ok: false, warum: 'nach dem Wechsel zu „Fotos" führt zweimal Umschalt+Tab nach ' + zurueck + ' statt „Standort" — der Wechsel nimmt die anderen Reiter wieder aus der Tab-Folge' };
+        await p.keyboard.press('Space');
+        if (await sichtbar() !== 'standort') return { ok: false, warum: 'Leertaste auf „Standort" zeigt: ' + await sichtbar() };
+        const gew = await p.evaluate(() => Array.from(document.querySelectorAll('#expand-f6-tab [role="tab"][aria-selected="true"]')).map(t => t.getAttribute('data-abschnitt')).join(','));
+        if (gew !== 'standort') return { ok: false, warum: 'als gewählt markiert: ' + gew };
+        return { ok: true, info: 'Tab: ' + weg.join(' → ') + ' · Enter zeigt „Fotos" · Umschalt+Tab ×2 → „Standort", Leertaste zeigt ihn · genau ein Reiter gewählt' };
+      } finally {
+        await p.evaluate(() => { try { myPlants = window.__f6.mp; delete window.__f6; renderMyPlants(); } catch (_) {} });
+      }
+    },
+  },
+  {
+    // F8 (Lese-Prüfung #383): das Profil las die Zeit eines Verlaufs-Eintrags mit new Date(e.ts). `ts` kommt als Zahl
+    // (gsAddDiaryEntry), als ISO-Text (gsQuickDone) und als Ziffernfolge vor — new Date('1756684800000') ist kein
+    // Datum: der Eintrag stand ohne Tag am ENDE des Verlaufs, sein Foto hinter den älteren. Der eine Leser ist
+    // _gsEintragZeit (CLAUDE.md §3.3). Der Fall füttert alle drei Formen und liest das gerenderte Profil.
+    name: 'Pflanzenprofil · die Zeit eines Verlaufs-Eintrags über den einen Leser: ts als Ziffernfolge, Zahl und ISO-Text — neuester zuerst, jeder mit seinem Tag, das neueste Foto vorn',
+    lauf: async () => {
+      const sichern = { mp: myPlants };
+      const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
+      const png = c => 'data:image/png;base64,iVBORw0KGgo' + c + '=';
+      try {
+        myPlants = [{ id: 'f8-zeit', name: 'Zeitpflanze', emoji: '🌿', added: iso(n - 40 * D), tasks: {},
+          diary: [ { ts: iso(n - 6 * D),     action: 'photo', title: 'C-ISO-alt',     photo: png('C') },
+                   { ts: String(n - 1 * D),  action: 'photo', title: 'A-Ziffern-neu', photo: png('A') },
+                   { ts: n - 3 * D,          action: 'note',  title: 'B-Zahl-mitte' } ] }];
+        switchTab('favs'); renderMyPlants();
+        document.querySelector('[data-action="toggle"][data-id="f8-zeit"]').click();
+        const ex = document.getElementById('expand-f8-zeit');
+        const zeilen = Array.from(ex.querySelectorAll('[role="tabpanel"][data-abschnitt="verlauf"] li')).map(li => ({
+          titel: (li.querySelector('.gs-prof-v-titel') || {}).textContent || '', tag: ((li.querySelector('.gs-prof-v-tag') || {}).textContent || '').trim() }));
+        const folge = zeilen.map(z => z.titel.replace(/-.*/, '')).join('');
+        if (folge !== 'ABC') return { ok: false, warum: 'Verlauf in der Reihenfolge ' + zeilen.map(z => z.titel).join(' · ') + ' (erwartet A-Ziffern-neu · B-Zahl-mitte · C-ISO-alt) — eine Ziffernfolge als ts wird nicht als Zeit gelesen' };
+        const ohneTag = zeilen.filter(z => !z.tag).map(z => z.titel);
+        if (ohneTag.length) return { ok: false, warum: 'ohne Tag im Verlauf: ' + ohneTag.join(', ') };
+        const soll = t => new Date(t).toLocaleDateString(gsLocale(), { day: 'numeric', month: 'short' });
+        if (zeilen[0].tag !== soll(n - 1 * D) || zeilen[1].tag !== soll(n - 3 * D) || zeilen[2].tag !== soll(n - 6 * D)) return { ok: false, warum: 'Tage im Verlauf: ' + zeilen.map(z => z.tag).join(' · ') + ' (erwartet ' + [1, 3, 6].map(k => soll(n - k * D)).join(' · ') + ')' };
+        const bilder = Array.from(ex.querySelectorAll('[role="tabpanel"][data-abschnitt="fotos"] img')).map(i => (i.getAttribute('src') || '').slice(-2, -1)).join('');
+        if (bilder !== 'AC') return { ok: false, warum: 'Fotos in der Reihenfolge „' + bilder + '" (erwartet „AC": das neueste zuerst)' };
+        return { ok: true, info: 'Verlauf A (Ziffernfolge, ' + zeilen[0].tag + ') · B (Zahl, ' + zeilen[1].tag + ') · C (ISO, ' + zeilen[2].tag + ') · Fotos A vor C' };
+      } finally {
+        try { const t = document.querySelector('[data-action="toggle"][data-id="f8-zeit"]'); const e = document.getElementById('expand-f8-zeit'); if (t && e && getComputedStyle(e).display !== 'none') t.click(); } catch (_) {}
+        myPlants = sichern.mp;
+        try { renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
+    // F9 (Lese-Prüfung #383): ein Foto, das noch im Ausgangskorb wartet (der Eintrag trägt gsphoto://<n>), liess der
+    // Abschnitt „Fotos" aus. War es das einzige, stand dort „Noch kein Foto." — obwohl eines aufgenommen wurde.
+    // Jetzt ein ehrlicher Satz; der Platzhalter wird weiter NICHT als Bild geladen. Drei Lagen: nur wartend ·
+    // eines da, zwei wartend · gar keines (die Gegenrichtung: „Noch kein Foto." bleibt, wo es stimmt).
+    // N1 (Gegenprüfung F9): der Satz sagt nichts ZU. Gezählt wird der Platzhalter allein; ein Profilfoto, das der
+    // Server achtmal abgelehnt hat, liegt nicht mehr im Korb, der Platzhalter bleibt — „wartet noch auf den Upload"
+    // stünde dann für immer da. Der Fall verlangt den Satz ohne Zusage und weist jede Form von „wartet/warten" ab.
+    name: 'Pflanzenprofil · ein Foto im Ausgangskorb (gsphoto://) heisst nicht „Noch kein Foto": der Abschnitt sagt, dass es noch nicht hochgeladen ist (ohne einen Upload zuzusagen), und lädt den Platzhalter nicht als Bild',
+    lauf: async () => {
+      const sichern = { mp: myPlants };
+      const D = 86400000, n = Date.now(), iso = t => new Date(t).toISOString();
+      try {
+        myPlants = [
+          { id: 'f9-wartet', name: 'Wartend', emoji: '🌿', added: iso(n - 40 * D), tasks: {},
+            diary: [{ ts: iso(n - 1 * D), action: 'photo', title: '📸 Foto', photo: 'gsphoto://7' }] },
+          { id: 'f9-beides', name: 'Beides', emoji: '🌿', added: iso(n - 40 * D), tasks: {}, photo: 'gsphoto://8',
+            diary: [{ ts: iso(n - 1 * D), action: 'photo', title: '📸 Foto', photo: 'gsphoto://9' },
+                    { ts: iso(n - 2 * D), action: 'photo', title: '📸 Foto', photo: 'data:image/png;base64,iVBORw0KGgo=' }] },
+          { id: 'f9-leer', name: 'Leer', emoji: '🌿', added: iso(n - 40 * D), tasks: {}, diary: [{ ts: iso(n - 1 * D), action: 'note', title: 'ohne Foto' }] },
+        ];
+        switchTab('favs'); renderMyPlants();
+        const tafel = id => document.querySelector('#expand-' + id + ' [role="tabpanel"][data-abschnitt="fotos"]');
+        const lage = id => { const t = tafel(id); return { text: t.textContent, img: t.querySelectorAll('img').length, roh: /gsphoto:/.test(t.innerHTML) }; };
+        const a = lage('f9-wartet'), b = lage('f9-beides'), c = lage('f9-leer');
+        if (/Noch kein Foto/.test(a.text)) return { ok: false, warum: 'ein Foto wartet im Ausgangskorb, und der Abschnitt sagt „Noch kein Foto."' };
+        if (/wartet|warten|Upload/.test(a.text + b.text)) return { ok: false, warum: 'der Satz sagt einen Upload zu, den es nicht geben muss (ein achtmal abgelehntes Profilfoto verlässt den Korb, der Platzhalter bleibt): „' + (a.text + ' | ' + b.text).replace(/\s+/g, ' ').slice(0, 140) + '" — erwartet „… ist/sind noch nicht hochgeladen."' };
+        if (!/1 Foto ist noch nicht hochgeladen\./.test(a.text) || a.img !== 0) return { ok: false, warum: 'nur ein wartendes Foto: „' + a.text.slice(0, 90) + '" · ' + a.img + ' Bilder' };
+        if (!/2 Fotos sind noch nicht hochgeladen\./.test(b.text) || b.img !== 1 || /Noch kein Foto/.test(b.text)) return { ok: false, warum: 'ein Foto da, zwei wartend: „' + b.text.slice(0, 90) + '" · ' + b.img + ' Bilder (erwartet 1)' };
+        if (a.roh || b.roh) return { ok: false, warum: 'der Platzhalter gsphoto:// steht im HTML des Abschnitts — er würde als Adresse geladen' };
+        if (!/Noch kein Foto/.test(c.text) || /hochgeladen|wartet|warten/.test(c.text) || c.img !== 0) return { ok: false, warum: 'ohne jedes Foto: „' + c.text.slice(0, 90) + '"' };
+        return { ok: true, info: 'nur wartend: „1 Foto ist noch nicht hochgeladen." · eines da + zwei wartend: 1 Bild und „2 Fotos sind noch nicht hochgeladen." · keines: „Noch kein Foto." · kein gsphoto:// im HTML · keine Zusage „wartet auf den Upload"' };
+      } finally {
+        myPlants = sichern.mp;
+        try { renderMyPlants(); } catch (_) {}
       }
     },
   },
@@ -1432,6 +1945,140 @@ const FAELLE = [
         if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
         return { ok: true, info: 'Monstera: 0 Ernte-Ereignisse · Zucchini: „' + ez.grund.slice(0, 70) + '…"' };
       } finally { plantings.splice(plantings.indexOf(mon), 1); }
+    },
+  },
+  {
+    name: 'Prüfwerk R3 · Gift (v33.120, Brett 865e4e4c): keine Ernte-Schätzung für eine Art, die die App als giftig kennt — Petersilie + Schierling und Schnittlauch + Herbstzeitlose (je in variety und latin), Petersilie + Knollenblätterpilz in latin; die 41 Kulturen nach Namen und mit ihrem Latein in latin und variety, „Cherry Bomb" und ein Synonym behalten sie; der Grund trägt EINEN Punkt (Befund ae52f7ce)',
+    lauf: () => {
+      const heute = gsHeuteTag();
+      const sich = plantings;
+      const klagen = [];
+      try {
+        // eine Pflanzung, deren Schätzung in drei Tagen liegt (Mitte der Kulturdauer, wie R3 rechnet)
+        const PFL = (id, name, extra) => {
+          const k = _gsKulturZuPflanze(Object.assign({ name: name }, extra || {}));
+          const mitte = Math.round((k.k.minDays + k.k.maxDays) / 2);
+          return Object.assign({ id: id, gardenId: 'g1', name: name, date: _gsKalTagPlus(heute, 3 - mitte), added: new Date(Date.now()).toISOString() }, extra || {});
+        };
+        const hat = (ev, art, id) => ev.some(e => e.id === art + ':' + id);
+        const gift = [PFL('k3g1', 'Petersilie', { variety: 'Conium maculatum' }), PFL('k3g2', 'Petersilie', { latin: 'Conium maculatum' }),
+          PFL('k3g3', 'Schnittlauch', { variety: 'Colchicum autumnale' }), PFL('k3g4', 'Schnittlauch', { latin: 'Colchicum autumnale' }),
+          PFL('k3g5', 'Petersilie', { latin: 'Amanita phalloides' })];
+        const harmlos = [];
+        Object.keys(PLANT_DB).forEach((k, i) => {
+          harmlos.push(PFL('k3n' + i, k));
+          const lat = PLANT_DB[k].latName;
+          if (lat) { harmlos.push(PFL('k3l' + i, k, { latin: lat })); harmlos.push(PFL('k3v' + i, k, { variety: lat })); }
+        });
+        harmlos.push(PFL('k3s1', 'Tomaten', { variety: 'Cherry Bomb' }), PFL('k3s2', 'Tomaten', { variety: 'Lycopersicon esculentum' }));
+        plantings = sich.concat(gift, harmlos);
+        const meta = {};
+        const ev = gsKalenderEreignisse(_gsKalTagPlus(heute, -200), _gsKalTagPlus(heute, 30), { meta: meta });
+        gift.forEach(pl => {
+          const wo = pl.variety ? 'variety ' + pl.variety : 'latin ' + pl.latin;
+          if (hat(ev, 'ernte', pl.id)) klagen.push(pl.name + ' (' + wo + ') bekommt eine Ernte-Schätzung');
+          if (!hat(ev, 'gepflanzt', pl.id)) klagen.push(pl.name + ' (' + wo + ') steht nicht mehr als „gepflanzt" im Kalender');
+          if (_gsPflanzeGiftig(pl) !== true) klagen.push(pl.name + ' (' + wo + '): _gsPflanzeGiftig = ' + JSON.stringify(_gsPflanzeGiftig(pl)));
+        });
+        const fehlt = harmlos.filter(pl => !hat(ev, 'ernte', pl.id));
+        if (fehlt.length) klagen.push(fehlt.length + ' von ' + harmlos.length + ' harmlosen ohne Schätzung: ' + fehlt.slice(0, 4).map(pl => pl.name + (pl.latin ? ' / latin ' + pl.latin : pl.variety ? ' / variety ' + pl.variety : '')).join(', '));
+        if (meta.ernte_ungeprueft) klagen.push('mit bereiter Artenliste meldet der Kalender „nicht geprüft": ' + JSON.stringify(meta.ernte_ungeprueft));
+        const e0 = ev.find(e => e.id === 'ernte:k3n0');
+        if (!e0 || e0.grund.indexOf('gepflanzt am ' + _gsKalDatumKurz(harmlos[0].date) + ' Eine Schätzung, kein Versprechen') < 0 || /\.\.(?!\.)/.test(e0.grund)) klagen.push('Grund mit einem Punkt nach dem Datum erwartet: „' + (e0 && e0.grund) + '"');
+        if (klagen.length) return { ok: false, warum: klagen.slice(0, 6).join(' · ') + (klagen.length > 6 ? ' · (+' + (klagen.length - 6) + ')' : '') };
+        return { ok: true, info: gift.length + ' giftige Lagen: keine Schätzung, weiter „gepflanzt" · ' + harmlos.length + ' harmlose: Schätzung · Grund „…gepflanzt am ' + _gsKalDatumKurz(harmlos[0].date) + ' Eine Schätzung…"' };
+      } finally { plantings = sich; }
+    },
+  },
+  {
+    name: 'Prüfwerk R3 · Bestand und ohne Artenliste (v33.120): eine Pflanzung aus einem KI-Plan, gespeichert wie vor dem Fix, bekommt beim Start keine Ernte-Schätzung, keine Gartenrezepte und keinen Ernte-Punkt bei Lina; fehlt die Artenliste oder lädt sie noch, gibt es keine Schätzung — und der Kalender sagt es mit Grund; mit Liste steht der Satz nicht da',
+    aussen: async (p) => {
+      const br = p.context().browser();
+      const klagen = [];
+      const start = async (o) => {
+        const c = await br.newContext({ viewport: { width: 412, height: 915 } });
+        const q = await c.newPage();
+        let n = 0, gehalten = null;
+        await q.route('**', r => {
+          const u = r.request().url();
+          if (!u.startsWith('file:')) return r.abort();
+          if (/plants\.v1\.js/.test(u) && o.liste !== 'ok') { n++; if (o.liste === 'laedt' && n === 2) { gehalten = r; return; } return r.abort(); }
+          return r.continue();
+        });
+        await q.clock.setFixedTime(HEUTE_MS);
+        await q.addInitScript(SEED);
+        if (o.vorher) await q.addInitScript(o.vorher);
+        await q.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
+        await q.waitForTimeout(4000);
+        await q.evaluate(() => { document.documentElement.classList.remove('gs-preauth'); window.gsRequire = () => true; window.gsToast = () => {}; window.showProfileToast = () => {}; window.gsHaptic = () => {}; });
+        return { c: c, q: q, n: () => n, frei: async () => { if (gehalten) { const g = gehalten; gehalten = null; try { await g.abort(); } catch (_) {} } } };
+      };
+      // (1) Bestand: so legt die Übernahme eines KI-Plans eine Pflanzung ab (variety: p.latin) — vor dem Start im Speicher
+      const vorher = () => {
+        try {
+          const l = JSON.parse(localStorage.getItem('gs_plantings') || '[]');
+          const tag = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+          l.push({ id: 'plant_v119_alt', gardenId: 'g1', name: 'Petersilie', variety: 'Conium maculatum', date: tag(70), count: 1, notes: 'Aus KI-Plan · Abstand 20 cm', added: new Date().toISOString(), fromPlan: 'plan_v119' },
+                 { id: 'plant_v119_rad', gardenId: 'g1', name: 'Radieschen', variety: '', date: tag(30), count: 1, notes: 'Aus KI-Plan', added: new Date().toISOString(), fromPlan: 'plan_v119' });
+          localStorage.setItem('gs_plantings', JSON.stringify(l));
+        } catch (_) {}
+      };
+      let s = await start({ liste: 'ok', vorher: vorher });
+      try {
+        const r = await s.q.evaluate(() => {
+          const h = gsHeuteTag(), meta = {};
+          const pl = plantings.find(x => x && x.id === 'plant_v119_alt');
+          const ev = gsKalenderEreignisse(_gsKalTagPlus(h, -200), _gsKalTagPlus(h, 200), { meta: meta });
+          const g = gsGartenRezepte(), oa = (g.pflanzen.ohneArt || []).find(x => x.name === 'Petersilie');
+          return { variety: pl ? pl.variety : null, alt: ev.some(e => e.id === 'ernte:plant_v119_alt'), gepflanzt: ev.some(e => e.id === 'gepflanzt:plant_v119_alt'),
+            rad: ev.some(e => e.id === 'ernte:plant_v119_rad'), rez: g.rezepte.filter(x => (x.pflanzen || []).indexOf('Petersilie') >= 0).length, grund: oa ? oa.grund : null,
+            lina: _gsLinaAuffaellig().filter(x => x.art === 'ernte').map(x => x.satz), meta: meta };
+        });
+        if (r.variety !== 'Conium maculatum') klagen.push('(1) misst nichts: die gespeicherte Pflanzung kam ohne variety an (' + JSON.stringify(r.variety) + ')');
+        else {
+          if (r.alt) klagen.push('(1) Bestand: Petersilie mit Conium in variety bekommt eine Ernte-Schätzung');
+          if (!r.gepflanzt) klagen.push('(1) Bestand: die Pflanzung steht nicht mehr im Kalender');
+          if (!r.rad) klagen.push('(1) die harmlose Pflanzung daneben hat keine Schätzung');
+          if (r.rez || r.grund !== 'gift') klagen.push('(1) Bestand: ' + r.rez + ' Gartenrezepte für Petersilie, Grund ' + r.grund);
+          if (r.lina.some(x => /Petersilie/.test(x))) klagen.push('(1) Lina nennt die Petersilie erntereif: „' + r.lina[0] + '"');
+          if (r.meta.ernte_ungeprueft) klagen.push('(1) mit Liste „nicht geprüft": ' + JSON.stringify(r.meta.ernte_ungeprueft));
+        }
+      } finally { await s.c.close(); }
+      // (2) fehlt · (3) lädt: keine Schätzung — und der Kalender sagt es, mit dem Grund aus gsArtenStand
+      for (const zustand of ['fehlt', 'laedt']) {
+        s = await start({ liste: zustand });
+        try {
+          const r = await s.q.evaluate(() => {
+            const h = gsHeuteTag(), meta = {}, st = gsArtenStand();
+            const pl = plantings.find(x => x && x.id === 'plant_seed_1');
+            const kul = pl ? _gsKulturZuPflanze(pl) : null;
+            const tag = (pl && kul) ? _gsKalTag(new Date(new Date(String(pl.date).slice(0, 10) + 'T12:00:00').getTime() + Math.round((kul.k.minDays + kul.k.maxDays) / 2) * 864e5)) : null;
+            const ev = gsKalenderEreignisse(_gsKalTagPlus(h, -200), _gsKalTagPlus(h, 200), { meta: meta });
+            let zeile = '';
+            if (tag) { gsKalenderOeffnenAm(tag); const z = document.querySelector('#modal-content .gs-kal-ungeprueft'); zeile = z ? z.textContent : ''; try { closeModal('detail-modal'); } catch (_) {} }
+            return { db: (window.DB && DB.length) || 0, stand: st.zustand, grund: st.grund, tag: tag, ernte: ev.some(e => e.id === 'ernte:plant_seed_1'), meta: meta, zeile: zeile };
+          });
+          const t = '(' + (zustand === 'fehlt' ? 2 : 3) + ' ' + zustand + ')';
+          if (r.stand !== zustand || r.db) klagen.push(t + ' misst nichts: Stand ' + r.stand + ', ' + r.db + ' Arten (' + s.n() + ' Anfragen)');
+          else if (!r.tag) klagen.push(t + ' misst nichts: die Beispiel-Pflanzung hat keine Kulturdaten');
+          else {
+            if (r.ernte) klagen.push(t + ' ohne Artenliste schätzt der Kalender trotzdem');
+            if (!r.meta.ernte_ungeprueft || r.meta.ernte_ungeprueft.anzahl < 1 || r.meta.ernte_ungeprueft.grund !== r.grund) klagen.push(t + ' meta: ' + JSON.stringify(r.meta) + ', Grund des Stands „' + r.grund + '"');
+            if (r.zeile.indexOf('fehlt die Ernte-Schätzung') < 0 || r.zeile.indexOf(r.grund) < 0) klagen.push(t + ' der Kalender sagt es nicht: „' + r.zeile + '"');
+          }
+        } finally { await s.frei(); await s.c.close(); }
+      }
+      // (4) Gegenrichtung: mit Liste kein Satz — im laufenden Kalender des Prüfstands
+      const g4 = await p.evaluate(() => {
+        const pl = plantings.find(x => x && x.id === 'plant_seed_1'); const kul = pl ? _gsKulturZuPflanze(pl) : null; if (!pl || !kul) return { ok: false, z: 'keine Beispiel-Pflanzung' };
+        const tag = _gsKalTag(new Date(new Date(String(pl.date).slice(0, 10) + 'T12:00:00').getTime() + Math.round((kul.k.minDays + kul.k.maxDays) / 2) * 864e5));
+        gsKalenderOeffnenAm(tag); const z = document.querySelector('#modal-content .gs-kal-ungeprueft'); const zahl = document.querySelectorAll('#modal-content .gs-kal-zeile').length;
+        try { closeModal('detail-modal'); } catch (_) {}
+        return { ok: !z, z: z ? z.textContent : '', zahl: zahl };
+      });
+      if (!g4.ok) klagen.push('(4) mit Artenliste steht der Satz trotzdem da: „' + g4.z + '"');
+      if (klagen.length) return { ok: false, warum: klagen.slice(0, 6).join(' · ') + (klagen.length > 6 ? ' · (+' + (klagen.length - 6) + ')' : '') };
+      return { ok: true, info: 'Bestand (beim Start aus dem Speicher): keine Schätzung, 0 Rezepte (gift), kein Ernte-Punkt; die harmlose daneben behält ihre · fehlt und lädt: keine Schätzung, der Kalender nennt den Grund · mit Liste kein Satz' };
     },
   },
   {
@@ -2417,6 +3064,122 @@ const FAELLE = [
     },
   },
 
+  {
+    // Bildpruefung 22.12.2026 (Punkt 3): am 22. Dezember bei Frost standen Tomaten, Gurken und Schwarzwurzel im Freien
+    // zum Duengen da, der Lauch hiess „bald vorbei", und die App nannte zwei Mondphasen. Ein Fall fuer EINEN Tag haette
+    // das nie gesehen — darum der 15. jedes Monats, und jeder Tag muss sich selbst treu sein.
+    name: 'Plausibel uebers Jahr · am 15. jedes Monats: im Freien kein Duengen von November bis Februar, keine Aufgabe fuer eine frostempfindliche Kultur ausserhalb der Saison, jede Pause nennt ihren Grund, drinnen und unter Glas unveraendert, keine Ernte „bald vorbei“, die im naechsten Monat weitergeht, EINE Mondphase',
+    aussen: async (p) => {
+      const klagen = [], info = { pausen: 0, faellig: 0 };
+      try {
+        for (let m = 0; m < 12; m++) {
+          const ms = Date.UTC(2026, m, 15, 12);
+          await p.clock.setFixedTime(ms);
+          const r = await p.evaluate((m) => {
+            const f = [], alt = { mp: myPlants, pl: plantings, ga: gardens, mo: currentSeasonMonth };
+            const vor = new Date(Date.now() - 40 * 864e5).toISOString();
+            const auf = () => ({ water: { active: true, intervalDays: 3, lastDone: vor }, fertilize: { active: true, intervalDays: 14, lastDone: vor } });
+            try {
+              gardens = [{ id: 'gf', name: 'Beet', kind: 'freiland' }, { id: 'gg', name: 'Glas', kind: 'gewaechshaus' }, { id: 'g0', name: 'Alt' }];
+              const datum = '2026-05-20';   // im Winter vor Mai: eine Pflanzung aus dem Vorjahr
+              const d = m < 4 ? '2025-05-20' : datum;
+              plantings = [
+                { id: 'tf', name: 'Tomaten', gardenId: 'gf', date: d, count: 1, tasks: auf() }, { id: 't0', name: 'Gurken', gardenId: 'g0', date: d, count: 1, tasks: auf() },
+                { id: 'sf', name: 'Schwarzwurzel', gardenId: 'gf', date: d, count: 1, tasks: auf() }, { id: 'tg', name: 'Tomaten', gardenId: 'gg', date: d, count: 1, tasks: auf() } ];
+              myPlants = [{ id: 'mi', name: 'Monstera', location: 'Wohnzimmer', added: Date.now() - 400 * 864e5, tasks: auf() }];
+              const winter = m >= 10 || m <= 1, saison = m >= 4 && m <= 9;
+              const due = gsGetDueTasks().map(x => x.plant.id + ':' + x.key);
+              const heute = gsHeuteTag(), kal = gsKalenderEreignisse(heute, heute).filter(e => e.art === 'aufgabe').map(e => e.pflanze.id + ':' + e.key);
+              const soll = ['tg:water', 'tg:fertilize', 'mi:water', 'mi:fertilize', 'sf:water'];
+              if (!winter) soll.push('sf:fertilize');
+              if (saison) soll.push('tf:water', 'tf:fertilize', 't0:water', 't0:fertilize');
+              const gl = (a, b) => a.slice().sort().join(' ') === b.slice().sort().join(' ');
+              if (!gl(due, soll)) f.push('faellig: ' + due.sort().join(' ') + ' — erwartet ' + soll.sort().join(' '));
+              if (!gl(kal, soll)) f.push('Kalender: ' + kal.sort().join(' '));
+              if (countOverdueTasks() !== soll.length) f.push('Abzeichen ' + countOverdueTasks() + ' statt ' + soll.length);
+              let pausen = 0;
+              for (const pl of plantings.concat(myPlants)) for (const k of ['water', 'fertilize']) {
+                const ist = soll.includes(pl.id + ':' + k), l = _gsAufgabeLabel(pl.tasks[k], pl, k);
+                if (!ist) { pausen++; if (!l.pause || !(l.grund || '').length || l.cls === 'overdue') f.push(pl.id + ':' + k + ' pausiert ohne Grund: ' + JSON.stringify(l)); }
+                else if (l.pause) f.push(pl.id + ':' + k + ' heisst Pause und ist faellig');
+              }
+              if (!saison) { openPlantingDetail('tf'); const t = document.getElementById('pd2-body').innerText; if (!/Saison vorbei/.test(t) || !/verträgt keinen Frost/i.test(t)) f.push('Pflanzungs-Detail nennt den Grund nicht'); if (/idealer Tag/.test(t)) f.push('„idealer Tag" fuer Tomaten'); if (/Erntebereit/.test(t)) f.push('„Erntebereit" nach dem Saisonende'); closeModal('modal-planting-detail'); }
+              // Saisonkalender: was naechsten Monat weitergeht, ist nicht „bald vorbei"
+              currentSeasonMonth = m; currentSeasonFilter = 'all'; renderSeasonList();
+              const karten = [...document.querySelectorAll('#season-list [onclick^="toggleSeasonDetail"]')].map(e => e.innerText);
+              SEASON_DATA.forEach(x => { if (x.harvest && x.harvest[m] && x.harvest[(m + 1) % 12] && karten.some(t => t.includes(x.name) && /Letzte Ernte/.test(t))) f.push(x.name + ': „Letzte Ernte — bald vorbei" im Monat ' + (m + 1)); });
+              if (karten.some(t => /Gemuese/.test(t))) f.push('„Gemuese" auf dem Bildschirm');
+              // Mond: EINE Phase, und sie passt zur Beleuchtung
+              const mo = getMoonPhase(new Date()), pp = gsPPmoonPhase(new Date());
+              if (!pp.phase.includes(mo.phase)) f.push('zwei Mondphasen: ' + mo.phase + ' / ' + pp.phase);
+              return { f, pausen, faellig: due.length };
+            } finally { myPlants = alt.mp; plantings = alt.pl; gardens = alt.ga; currentSeasonMonth = alt.mo; }
+          }, m);
+          info.pausen += r.pausen; info.faellig += r.faellig;
+          r.f.forEach(x => klagen.push((m + 1) + '. Monat · ' + x));
+        }
+      } finally { await p.clock.setFixedTime(HEUTE_MS); }
+      if (klagen.length) return { ok: false, warum: klagen.length + ' Widersprueche: ' + klagen.slice(0, 6).join(' | ') };
+      return { ok: true, info: '12 Monate · ' + info.faellig + ' faellige und ' + info.pausen + ' pausierte Aufgaben, jede Pause mit Grund · Kalender, Liste und Abzeichen gleich' };
+    },
+  },
+  {
+    name: 'Mond · die Phase stimmt mit bekannten Zeitpunkten ueberein, heisst nie „Halbmond“ bei ueber 60 % Beleuchtung, und der Tagestyp folgt dem Tierkreiszeichen (nicht der Phase)',
+    lauf: () => {
+      const f = [];
+      // Zeitpunkte nach den Tabellen von USNO/NASA (UTC): die Rechnung muss auf 1 Stunde (0,5°) treffen
+      [['2024-01-11T11:57Z', 0], ['2024-04-08T18:21Z', 0], ['2025-03-14T06:55Z', 180], ['2025-09-07T18:09Z', 180], ['2026-08-12T17:37Z', 0], ['2026-03-03T11:38Z', 180]].forEach(([t, soll]) => {
+        const a = _gsMondLage(new Date(t)).abstand, ab = Math.abs(((a - soll + 540) % 360) - 180);
+        if (ab > 1) f.push(t + ': ' + a.toFixed(2) + '° statt ' + soll + '°');
+      });
+      // Finsternis: Sonne und Mond stehen am selben Ort — am 08.04.2024 bei 19,4° (Widder)
+      const l = _gsMondLage(new Date('2024-04-08T18:21Z')).laenge; if (Math.abs(l - 19.4) > 1) f.push('Mondlaenge 08.04.2024: ' + l.toFixed(1) + '°');
+      const w = {}, typen = {}; let wechsel = 0, vorher = null;
+      for (let i = 0; i < 365; i++) {
+        const m = getMoonPhase(new Date(Date.UTC(2026, 0, 1 + i, 12)));
+        w[m.phase] = (w[m.phase] || 0) + 1; typen[m.type] = (typen[m.type] || 0) + 1;
+        if (vorher && vorher !== m.zeichen) wechsel++; vorher = m.zeichen;
+        if (/Viertel|Halbmond/.test(m.phase) && (m.illumination > 60 || m.illumination < 40)) f.push('„' + m.phase + '" bei ' + m.illumination + ' %');
+        if (/Vollmond/.test(m.phase) && m.illumination < 98) f.push('Vollmond bei ' + m.illumination + ' %');
+        if (/Ruhephase|nicht pflanzen|Perfekt|Ideal/.test(m.gardenTip)) f.push('Versprechen im Tipp: ' + m.gardenTip);
+      }
+      if (wechsel < 150 || wechsel > 170) f.push(wechsel + ' Zeichenwechsel im Jahr (rund 160 erwartet: der Mond bleibt 2 bis 3 Tage)');
+      if (Object.keys(typen).length !== 4 || Math.min(...Object.values(typen)) < 80) f.push('Tagestypen: ' + JSON.stringify(typen));
+      const h = getMoonPhase(new Date('2026-12-22T11:00Z'));
+      if (h.phase !== 'Zunehmender Mond' || h.type !== 'blüte') f.push('22.12.2026: ' + h.phase + ' / ' + h.type + ' (Zwillinge → Blüte erwartet)');
+      return f.length ? { ok: false, warum: f.slice(0, 5).join(' · ') } : { ok: true, info: '6 bekannte Zeitpunkte unter 1° · ' + wechsel + ' Zeichenwechsel · 22.12.2026: ' + h.phase + ', ' + h.illumination + ' %, ' + h.zeichen };
+    },
+  },
+  {
+    name: 'Region · der Saisonkalender folgt dem Standort; eine Handwahl, die nicht dazu passt, wird gefragt statt gezeigt; bestaetigt bleibt sie; ohne passenden Kalender steht das da, ohne Netz nichts Falsches',
+    lauf: async () => {
+      const f = [], echt = window.sbFetch, ls = {}; ['gs_region', 'gs_region_bestaetigt', 'gs_user_location'].forEach(k => { ls[k] = localStorage.getItem(k); });
+      const R = (slug, n, k, a, b) => ({ slug, region_name: n, canton_codes: k, altitude_m_min: a, altitude_m_max: b, december_tasks: ['Aufgabe ' + n], september_tasks: ['Aufgabe ' + n] });
+      const rows = [R('mittelland', 'Mittelland', ['ZH', 'BE'], 400, 700), R('walliserkern', 'Walliser Talkern', ['VS'], 500, 800), R('voralpen', 'Voralpen', ['BE'], 700, 1000)];
+      let gem = { name: 'Probedorf', canton_code: 'BE', elevation_m: 560, lat: 46.95, lon: 7.45 }, netz = true, gefragt = [];
+      window.sbFetch = async (p) => { gefragt.push(p); if (!netz) return { data: null, error: { message: 'offline' } }; return /regional_garden_calendars/.test(p) ? { data: rows, error: null } : /ch_municipalities/.test(p) ? { data: [gem], error: null } : { data: [], error: null }; };
+      const host = document.getElementById('season-region-panel');
+      const zeig = async (wahl, best) => {
+        window._gsRegionCache = null; window._gsOrtGemeindeCache = null;
+        wahl ? localStorage.setItem('gs_region', wahl) : localStorage.removeItem('gs_region'); best ? localStorage.setItem('gs_region_bestaetigt', best) : localStorage.removeItem('gs_region_bestaetigt');
+        host.innerHTML = 'ALT'; await gsRenderSeasonRegionPanel(); return host.innerText;
+      };
+      try {
+        localStorage.setItem('gs_user_location', JSON.stringify({ lat: 46.951234, lon: 7.451234, name: 'Probe' }));
+        let t = await zeig(null); if (!/Mittelland/.test(t) || !/nach deinem Standort bei Probedorf/.test(t)) f.push('ohne Wahl: ' + t);
+        if (gefragt.some(p => /46\.9512|7\.4512/.test(p))) f.push('der genaue Punkt ging hinaus');
+        t = await zeig('walliserkern'); if (!/Welche Region gilt/.test(t) || /Aufgabe Walliser/.test(t)) f.push('Widerspruch: ' + t);
+        if ((await gsGetRegionContext()).slug !== 'mittelland') f.push('der Planer bekommt weiter das Wallis');
+        host.querySelectorAll('button')[1].click(); await new Promise(r => setTimeout(r, 60)); t = host.innerText; if (!/Aufgabe Walliser/.test(t)) f.push('„behalten" wirkt nicht: ' + t);
+        t = await zeig('walliserkern'); host.querySelectorAll('button')[0].click(); await new Promise(r => setTimeout(r, 60)); if (localStorage.getItem('gs_region') !== 'mittelland' || !/Aufgabe Mittelland/.test(host.innerText)) f.push('„verwenden" wirkt nicht: ' + host.innerText);
+        t = await zeig('mittelland'); if (!/Aufgabe Mittelland/.test(t) || /nach deinem Standort/.test(t)) f.push('passende Wahl: ' + t);
+        gem = Object.assign({}, gem, { elevation_m: 950 }); t = await zeig(null); if (!/Voralpen/.test(t)) f.push('950 m in BE: ' + t);
+        gem = { name: 'Seedorf', canton_code: 'VD', elevation_m: 400, lat: 46.95, lon: 7.45 }; t = await zeig(null); if (!/noch keinen Regional-Kalender/.test(t)) f.push('VD: ' + t);
+        netz = false; t = await zeig('walliserkern'); if (t.trim() !== '') f.push('ohne Netz: ' + t);
+      } finally { window.sbFetch = echt; Object.keys(ls).forEach(k => ls[k] === null ? localStorage.removeItem(k) : localStorage.setItem(k, ls[k])); window._gsRegionCache = null; window._gsOrtGemeindeCache = null; host.innerHTML = ''; }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'nach Ort · gefragt · behalten · gewechselt · 950 m → Voralpen · ohne Kalender gesagt · ohne Netz still' };
+    },
+  },
 ];
 
 (async () => {

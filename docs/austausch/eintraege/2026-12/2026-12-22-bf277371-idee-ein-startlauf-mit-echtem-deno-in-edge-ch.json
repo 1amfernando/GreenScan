@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-22-bf277371",
+  "art": "idee",
+  "datum": "2026-12-22",
+  "zeit": "00:37:46",
+  "von": "sitzung/claude/nice-galileo-l2ztxb",
+  "stand": "v33.112",
+  "titel": "Ein Startlauf mit echtem Deno in edge_check: 35 von 39 Edge-Functions starten schon in dieser Umgebung (npm i deno)",
+  "text": "CLAUDE.md sagt an mehreren Stellen, Deno gebe es hier nicht. Über npm geht es (deno 2.9.9, gemessen am 22.12.2026). `deno cache --lock` erzeugte für drei Functions ein Lockfile, `deno check` über vier Functions fand zehn Typfehler und keinen Startfehler.",
+  "nutzen": "Ein Importfehler oder ein Tippfehler im Rand einer Function fiele auf, bevor jemand ausliefert — heute sieht ihn erst der Betreiber. Und deno.lock hielte auch die Abhängigkeiten der Pakete fest.",
+  "pruefbar": "edge_check startet jede Function aus AUSLIEFERUNG.json mit Attrappen-Werten, schickt POST {} und verlangt eine Antwort aus dem eigenen Code; ohne deno „nicht prüfbar“. Gegenprobe: ein falscher Importname macht genau eine Function rot.",
+  "stichworte": [
+    "deno",
+    "edge_check",
+    "AUSLIEFERUNG.json",
+    "lieferkette"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-11-4a61"
+    }
+  ]
+}

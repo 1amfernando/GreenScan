@@ -46,6 +46,8 @@ create or replace function auth.jwt() returns jsonb language sql stable as $$ se
 do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
   if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+  -- 22.12.2026: auch service_role. Bisher legte sie ein Nachbar an (Rollen gelten im ganzen Cluster); im eigenen CI-Teil fehlte sie.
+  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin; end if;
 end $$;
 create table public.app_settings (key text primary key, value text);
 create table public.profiles (id uuid primary key, is_admin boolean default false, role text default 'user');

@@ -76,7 +76,7 @@ module.exports = () => { try {
       // Der Leser `_gsTbTitel` nimmt es ab; mit diesem Eintrag ist der Bestand in jedem Pruefstand dabei.
       diary:[{ ts:iso(now-4*D), action:'water', title:'💧 Giessen (Quick)', source:'quick_done' }] },
     { id:'p2', name:'Monstera',  lat:'Monstera deliciosa', emoji:'🪴', added:now-90*D, location:'Wohnzimmer', nick:'Wohnzimmer',
-      tasks:{ water:{active:true,intervalDays:7,lastDone:iso(now-1*D)}, fertilize:{active:true,intervalDays:30,lastDone:iso(now-5*D)}, dust:{active:true,intervalDays:30,lastDone:iso(now-12*D)} } },
+      tasks:{ water:{active:true,intervalDays:7,lastDone:iso(now-1*D)}, fertilize:{active:true,intervalDays:30,lastDone:iso(now-5*D)}, dust:{active:true,intervalDays:30,lastDone:iso(now-30*D)} } },   // heute fällig und DRINNEN: die Tomate auf dem Balkon pausiert im Winter (_gsAufgabePause), dann gäbe es keine „heute fällige“
     { id:'p3', name:'Tomate',    lat:'Solanum lycopersicum', emoji:'🍅', added:now-45*D, location:'Balkon', nick:'Balkon', outdoor:true,
       tasks:{ water:{active:true,intervalDays:2,lastDone:iso(now-2*D)}, fertilize:{active:true,intervalDays:14,lastDone:iso(now-14*D)}, check:{active:true,intervalDays:7,lastDone:iso(now-2*D)} } }
   ]);
@@ -201,6 +201,20 @@ module.exports.ANMELDEBILD_STEHT = () => {
 };
 // Der eine Satz dazu, fuer alle vier Berichte gleich.
 module.exports.ANMELDEBILD_SATZ = 'NICHT PRUEFBAR: der Anmeldebildschirm stand waehrend der Messung — dieser Lauf hat (auch) ihn vermessen und sagt nichts ueber die App. Wiederholen; steht er wieder: scripts/_seed.js „anmeldebildWeg".';
+
+// ── (kia), Brett 2026-12-08-7411: Start OHNE Sitzung ────────────────────────
+// Fuer den EINEN Durchgang, in dem der Anmeldebildschirm der Bildschirm ist
+// (contrast_check Durchgang 4). Laeuft IM Browser (addInitScript). Gesetzt wird nur,
+// was ein Geraet nach dem Abmelden behaelt (GS_KEEP_ON_LOGOUT: Sprache, Hell/Dunkel,
+// Einwilligung) — kein Token, keine uid, keine Daten: ohne Token setzt der
+// Login-Flash-Guard html.gs-preauth, und genau das soll hier gemessen werden.
+// Abgemeldet messen ausserdem (ohne diesen Helfer): robust_check „Rechtstexte vor der Anmeldung“ (laedt ohne
+// Seed) und sicherheit/70_sitzung.js (raeumt die Sitzung im Fall ab).
+module.exports.OHNE_SITZUNG = (dunkel) => { try {
+  localStorage.setItem('gs_lang', 'de');
+  localStorage.setItem('gs_dark', dunkel ? '1' : '0');
+  localStorage.setItem('gs_consent', JSON.stringify({ analytics: false }));
+} catch (e) {} };
 
 // ── v31.77: ein Musterplan fuer den KI-Planer ────────────────────────────
 // Damit `contrast_check.js` auch messen kann, was in einem FENSTER steckt.

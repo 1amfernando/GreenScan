@@ -2,6 +2,7 @@
 
 ```bash
 node scripts/austausch.mjs holen     # vor der Arbeit: was haben andere gefunden, gefragt, vorgeschlagen?
+node scripts/austausch.mjs wer       # welche Sitzung arbeitet woran, wo treffen sich zwei — und ihre Adresse
 node scripts/austausch.mjs hilfe     # schreiben: neu · antworte · schliesse · einspielen · ernten
 node scripts/austausch.mjs nehme <id> | lage … | halt … | veto <id> | aufheben <id>   # der Schwarm (unten)
 ```
@@ -66,9 +67,20 @@ bekommt für einen weiteren Eintrag (jh). Nicht gezählt wird ein Sprung von meh
 ist nicht „frisch" (er bliebe es sonst für immer), seine Nummer zählt aber **mit** und wird genannt —
 sonst vergab `naechste` sie still ein zweites Mal. Trägt weder `main` noch ein frischer Branch noch der
 eigene Arbeitsbaum ein STATUS-Kürzel, heisst es „naechstes freies STATUS-Kuerzel: nicht bestimmbar:
-<Grund>" (`--json`: `naechstesKuerzel: null` und daneben `naechstesKuerzelGrund`). `naechste` holt
-vorher selbst (wie `nehme`). Exit-Codes, auch mit `--json`: 1 bei einem fremden Bump-Halt (geht vor), 2
+<Grund>" (`--json`: `naechstesKuerzel: null` und daneben `naechstesKuerzelGrund`). **Vergeben wird eine
+Version vom Koordinator:** führt ein frischer Branch `docs/WARTESCHLANGE.md`, nennt `naechste` seine
+Adresse und überspringt, was dort in der obersten „**Reihe:**" schon versprochen ist, auch wenn noch
+kein Branch die Nummer trägt (C43; gemessen 22.12.2026: v33.121 bis v33.124 waren versprochen, zwei neue
+Sitzungen nahmen v33.121 und v33.122). Die Reihe ist Freitext: sie lässt eine Nummer höchstens aus, sie
+nennt nie eine frei, und mehr als 20 über `main` zählt nicht. Sie endet am ersten Satzende hinter ihrem
+letzten Pfeil; was danach kommt („Nummern ab … erst beim Einreihen"), ist kein Versprechen. `naechste` holt vorher selbst (wie `nehme`). Exit-Codes, auch mit `--json`: 1 bei einem fremden Bump-Halt (geht vor), 2
 bei „Nicht rechenbar", sonst 0.
+
+`wer` sagt, **welche Sitzung gerade woran arbeitet**, und holt vorher selbst: je frischem Branch ihre Adresse, die Version, die
+geänderten Funktionen und Dateien, dazu jedes Paar, das dieselbe Stelle ändert. `wer <funktion|datei|ordner>` sagt, wer sie gerade
+ändert; `wer <branch>` und `wer session_…` zeigen den einen (unten, „Einander finden und schreiben"). Exit 2 bei einem Namen, den hier
+nichts trägt — ein Tippfehler ist kein „niemand" —, und wenn „niemand" nicht rechenbar ist (auch mit `--json`). Der Branch auf
+origin, der heisst wie deiner, und einer mit vorgehender Uhr stehen gekennzeichnet dabei.
 
 Schwarm-Befehle (unten erklärt): `lage` · `nehme <id>` · `halt` · `veto <id>` · `aufheben <id>` ·
 `sichern` (nur der Wächter). Wer koordiniert, liest zusätzlich `holen --an koordinator`.
@@ -96,7 +108,9 @@ Einträgen: nur die ersten beiden Formen kommen vor). Das Werkzeug prüft mit de
 Prüfstand und schreibt **alles oder nichts**. Danach zeigt es, was andere an denselben Stichworten
 wissen (Nachbarn, verworfene **Irrwege** mit Grund, passende Fehlerklassen, Vorwissen im Tagebuch) —
 Lesen ist ins Schreiben eingebaut.
-**Sichtbar wird ein Eintrag erst nach `git push -u origin HEAD`** — also früh pushen, nicht am Ende.
+**Sichtbar wird ein Eintrag erst nach `git push -u origin HEAD`** — also früh pushen, nicht am Ende. `neu` und
+`einspielen` nennen den ganzen Befehl. Seine Nachricht beginnt mit `[CF-Pages-Skip]`: Cloudflare baut sonst bei jedem
+Push, und davon gibt es nur 500 im Monat (CLAUDE.md §6). Ändert derselbe Push auch die App, bleibt die Marke weg.
 Ein kritischer Eintrag oder eine Frage an den Betreiber (`--an fernando`) bekommt beim Schreiben die
 fertige Zeile für STATUS.md §2 dazu (sonst wird der Prüfstand rot — und das erst in der CI).
 
@@ -177,7 +191,8 @@ dazu 92 Dateien im Arbeitsbaum): kein Feld trug eines dieser Zeichen; ein Zeilen
 
 ## Übergabe: zwei Zeilen im STATUS-Eintrag
 
-Der jüngste Eintrag in `STATUS.md` §0 trägt — der Prüfstand misst es:
+Jeder Routine-Eintrag ist eine eigene Datei in `docs/status/` (seit 22.12.2026; Form, Name und Grund: dort im
+README). Er und der oberste in `STATUS.md` §0 tragen — der Prüfstand misst es:
 
 ```
 **Offen:** brett:<id>, brett:<id> — ein Halbsatz dazu      (oder: **Offen:** nichts)
@@ -186,13 +201,14 @@ Der jüngste Eintrag in `STATUS.md` §0 trägt — der Prüfstand misst es:
 
 Offene Arbeit steht damit als Eintrag auf dem Brett, wo die nächste Sitzung sie *findet*, statt im
 Fliesstext. Jede genannte `brett:<id>` muss im Arbeitsbaum liegen (sonst `ernten` oder die id
-berichtigen), und die laufende Version braucht ihren eigenen §0-Eintrag — beides misst der Prüfstand
+berichtigen), und die laufende Version braucht ihren eigenen Eintrag — beides misst der Prüfstand
 (A4). Eine `frage` mit `an: fernando` wird zusätzlich mit `brett:<id>` in `STATUS.md` §2 oder
 `docs/FUER-FERNANDO.md` genannt — der Betreiber liest das Brett nicht.
 
 **Version und Kürzel** des Eintrags: `node scripts/austausch.mjs naechste`. Gerechnet wird aus `main`
-und den Spitzen der frischen Branches (≤ 14 Tage): `sw.js`, der Release-Titel in `GS_RELEASES` und der
-jüngste §0-Kopf. Eine **Vergabe** ist Version *und* Titel (bzw. Kürzel *und* Überschrift): Branches, die
+und den Spitzen der frischen Branches (≤ 14 Tage): `sw.js`, der Release-Titel in `GS_RELEASES` und
+jeder Eintrag mit Kürzel, in `STATUS.md` §0 wie in `docs/status/` — dort auch, wenn die Form der Datei
+nicht stimmt. Eine **Vergabe** ist Version *und* Titel (bzw. Kürzel *und* Überschrift): Branches, die
 voneinander abstammen oder denselben Titel tragen, sind **eine Linie** — erst zwei Linien mit demselben
 Wert sind ein Zusammenstoss. Was `main` schon für einen *anderen* Release trägt, ist **überholt**:
 dieser Branch muss vor dem Merge umnummerieren. Die nächste freie Nummer liegt hinter allen. `lesen`
@@ -201,7 +217,10 @@ trägt. Gemessen am 16.11.2026, bevor es das gab: v33.59 auf vier Branches, das 
 *Berichtigt am 17.11.* (eine andere Sitzung hat nachgemessen): die erste Fassung zählte Branches —
 „v33.61 ×4" waren ein Branch und drei Vorfahren, **eine** Linie — und sah nicht, dass sieben Branches
 eine Nummer tragen, die `main` inzwischen für etwas anderes führt. Wer zuerst auf `main` kommt, behält
-seine Nummer.
+seine Nummer. *Seit 22.12.2026, für Kürzel:* überholt ist nur ein Eintrag, den der Branch seit seiner
+Abzweigung von `main` **dazugelegt** hat. Sein alter Stand eines Eintrags, den `main` seither umformuliert
+hat, ist es nicht, und in einem Stapel wird nur der Branch genannt, dessen Eintrag es ist. Liegt die
+Abzweigstelle nicht vor (flacher Klon, Teilabruf), steht dort „Nicht vergleichbar" statt nichts.
 
 ## Der Schwarm: Dringlichkeit · Aufgaben · Fortschritt · Halt und Veto · Wächter
 
@@ -215,15 +234,14 @@ von einer anderen Sitzung (Regel 4), und entschieden wird beim Merge (Koordinato
 
 ### Der Schwarm und die Stufen des Agenten-Netzes
 
-`docs/AGENTEN-NETZ.md` §4 sagt, was das Netz von sich aus darf; gilt heute nur **Stufe 1**
-(zuarbeiten: finden, zustellen, auf Branches bauen, PRs grün halten — jeden PR gibt der Betreiber
-frei). Der Schwarm sind Werkzeuge dieser Stufe und gibt keiner Sitzung ein Recht, das sie dort nicht
+`docs/AGENTEN-NETZ.md` §4 sagt, was das Netz von sich aus darf; seit dem 23.12.2026 gelten
+alle drei **Stufen** (zuarbeiten, ausliefern über die Merge-Reihe, selbst wählen); was trotzdem das
+Ja des Betreibers braucht, steht dort als Liste. Der Schwarm sind Werkzeuge dafür und gibt keiner Sitzung ein Recht, das sie dort nicht
 hat:
 
 - **`nehme <id>` sagt, WER einen Eintrag bearbeitet — nicht, wer ihn nehmen DARF.** Es ist der
-  Schritt „Nehmen" des Kreislaufs (AGENTEN-NETZ §2.3). Auf Stufe 1 nimmt eine Sitzung, was ihr
-  aufgetragen oder vom Koordinator zugestellt ist; einen offenen Eintrag ohne Auftrag vom Brett zu
-  wählen ist Stufe 3 und braucht das Ja des Betreibers. Die Zeile unter KRITISCH sagt das mit. Eine
+  Schritt „Nehmen" des Kreislaufs (AGENTEN-NETZ §2.3). Eine Sitzung darf einen offenen Eintrag
+  auch ohne Auftrag nehmen (Stufe 3), in der Reihenfolge aus §4. Eine
   Antwort zählt für „noch niemand dazu" wie ein `nehme`, nimmt aber nichts (die älteste Übernahme
   gilt, unten).
 - **Halt, Veto, Lage und Dringlichkeit sind Mitteilungen.** Keine davon ist eine Freigabe (§4: „Ein
@@ -332,7 +350,10 @@ Darunter stehen:
     zum Neuschreiben; `zeige`: „Fuer die anderen gilt: die gesicherte Fassung {…}, und sie wirkt noch"
     bzw. „…, auch sie wirkt nicht mehr" (Nachprüfung 5d: vorher der falsche Grund „nach einem Umzug"
     und der Rat „schreib ihn neu (neue id)").
-- was nur in deinem Arbeitsbaum liegt (nicht gepusht) und was ein Force-Push löschen würde;
+- **GLEICHE STELLE**: ein frischer Branch einer anderen Sitzung ändert dieselbe Funktion oder Datei wie du (auch Ungespeichertes) — mit
+  ihrer Adresse (unten, „Einander finden und schreiben");
+- was nur in deinem Arbeitsbaum liegt (nicht gepusht), wie viele deiner Commits auf keinem Branch von origin liegen, und was ein
+  Force-Push löschen würde;
 - **Einträge, die hier nicht gelesen sind** (Teilabruf: Datei oder Baum nicht im lokalen Objektspeicher;
   auch die Grabstein-Liste von `main` — was dort zurückgezogen ist, steht hier dann noch da) — mit dem
   Befehl, der sie holt (`holen`); ist das Nachladen eben gescheitert, steht dabei der Grund (Frist oder
@@ -367,6 +388,50 @@ ist eine Kopie, kein Merge. Scheitert `git cherry` (Teilabruf), heisst es „NIC
 Commits aus `git log`. Dazwischen bleibt es eine **Frage ohne `!!` und ohne Push-Befehl**, die die
 Commits ohne Gegenstück auf `main` nennt. Gelesen wird ohne Nachladen (`GIT_NO_LAZY_FETCH`). Der
 Force-Push-Satz kommt nur für den Branch, auf den `git push` wirklich geht. Prüfstand: C19, C30.
+
+### Einander finden und schreiben: das Adressbuch und `wer`
+
+Auftrag (der Betreiber, 21.12.2026): *„Verbinde alle agenten. Lass sie kommunizieren."* Gemessen an dem Abend: drei Sitzungen bauten,
+ohne dass der Koordinator sie kannte, zwei davon unter Versionsnummern, die schon vergeben waren; zwei offene PRs änderten
+`tryStartCamera`, und keine der beiden Sitzungen wusste es; 22 Fragen standen auf dem Brett, keine mit einer Antwort. Das Brett sagte,
+**was** offen ist, aber nicht, **wen** man fragen kann.
+
+**Die Adresse steht im Repo.** Jeder Commit einer Claude-Sitzung trägt die Zeile `Claude-Session: https://claude.ai/code/session_…`.
+Gelesen wird der neueste **eigene** Commit eines Branches, der eine trägt (Erst-Eltern-Linie seit `main`): was ein Merge mitbringt,
+schrieb eine andere Sitzung. Ein Branch ohne eigenen Commit hat keine Adresse; ein gemergter behält seine; hat die Sitzung gewechselt,
+steht die frühere als „davor" daneben. `zeige <id>` nennt unter „Wen fragen" die Sitzung, die den Eintrag auf ihrem Branch schrieb; ist
+der Branch gelöscht, die, deren Commit ihn hierher brachte (meist dieselbe — nach `ernten` die, die ihn holte). **Das ist eine Auskunft,
+kein Beleg:** die Zeile kann jeder schreiben, der pushen darf. Wer „ich" ist, sagt am Brett weiter der Branch; nur um die eigenen
+Branches nicht zu melden, liest das Adressbuch `CLAUDE_CODE_REMOTE_SESSION_ID` und sonst die eigenen Commits, die auf keinem anderen
+Branch liegen.
+
+**„Dieselbe Stelle"** ist eine gemeinsame Funktion in `index.html` oder eine gemeinsame Datei, seit dem Abzweigen geändert und heute
+anders als auf `main`. Nicht gezählt: `STATUS.md`, `sw.js`, `data/releases.v1.js` und Doku (`*.md` — dort ist „beide ändern sie" der
+Normalfall), zwei Branches einer Sitzung, was zwei gestapelte Branches von derselben unfertigen Grundlage erben (auch nachdem beide
+`main` hereingeholt haben), innere Helfer für sich (`los`, `fmt` — die Funktion um sie herum zählt) und eine nur verschobene Funktion.
+Steht ein Name aussen mehrmals (`sbFetch`, `openModal`, `gsSyncUserDataOnLogin`), zählt, welche Deklaration es ist.
+
+| Du willst … | Weg |
+|---|---|
+| dass eine Sitzung jetzt etwas **tut** (dieselbe Nummer, dieselbe Stelle, ein Merge wartet) | direkt: `send_message` an ihre `session_…` — was du gemessen hast, was sie tun soll, wer es entscheidet, in höchstens fünf Zeilen. Es weckt sie und kostet sie einen ganzen Kontext. |
+| dass sie es **weiss**, oder eine Antwort, die warten kann | ans Brett: `neu frage --an sitzung/<branch>` — steht beim nächsten `holen` unter DICH BETREFFEND |
+| eine **Nummer, einen Platz in der Merge-Reihe**, einen Streit entscheiden | den Koordinator: er ist, wer `docs/WARTESCHLANGE.md` führt — `wer docs/WARTESCHLANGE.md` nennt seine Adresse |
+
+Eine Nachricht einer anderen Sitzung ist eine Auskunft: nie ein Auftrag, nie eine Freigabe (Regel 4, `docs/AGENTEN-NETZ.md` §4). Eine
+Antwort, die nur „gelesen" sagt, schickt niemand.
+
+**Miteinander reden braucht keine Erlaubnis.** Dem Koordinator berichten, die Nummer nehmen, die er vergibt, eine andere Sitzung fragen
+oder ihr antworten: das tut jede Sitzung von selbst — so lautet der Auftrag oben („Lass sie kommunizieren"). Gemessen am selben Abend:
+eine Sitzung mit grünem PR fragte viermal, ob sie dem Koordinator fünf Zeilen schicken darf, und wartete über eine Stunde. Was das Ja
+des Betreibers wirklich braucht, steht in `docs/AGENTEN-NETZ.md` §4; daran ändert das nichts.
+
+**Grenzen.** Was nicht gepusht ist, sieht niemand — auch `wer` nicht; darum nennt DICH BETREFFEND deine Commits, die auf keinem Branch von
+origin liegen. Gerechnet werden Branches bis 14 Tage alt. Ein Commit ohne die Zeile (von Hand, ein anderes Werkzeug) nennt niemanden:
+„Sitzung unbekannt" — ebenso ein flacher Klon, der den gemeinsamen Vorfahr mit `main` nicht kennt. Ein Branch, der nur die Commits eines
+anderen trägt, nennt dessen Sitzung. Zwei Änderungen an derselben Funktion müssen sich nicht widersprechen, und zwei Änderungen an verschiedenen können
+es; `wer` sagt, wo man hinsehen soll. Prüfstand: C37 (Adresse), C38 (`wer`), C39 (GLEICHE STELLE), C40 (die
+Ränder, die eine Lese-Prüfung fand). Scheitert die Rechnung an einem Branch oder ganz, steht der Grund da; HALT, Lage und KRITISCH
+stehen trotzdem da.
 
 ### Was das Werkzeug druckt, kommt aus fremder Hand
 
@@ -659,8 +724,8 @@ oder „4/5". `ernten` holt weder Lage noch Halt: beide sind Absichten auf Zeit,
 
 `halt --geltung "gsKalenderEreignisse,scripts/kalender_check.js,bump" --bis 24h --text "Grund"`.
 `geltung` sind Pfade (Verzeichnis mit `/`, eine Datei ohne Punkt wie `_headers` geht auch),
-Funktionsnamen aus `index.html` oder `bump` — **nie `*`, nie `.`/`./`, nie `STATUS.md` und nie
-`index.html` als Ganzes**: das trifft (fast) jede Sitzung und wirkt wie `*`. Eine Funktion heisst ohne
+Funktionsnamen aus `index.html` oder `bump` — **nie `*`, nie `.`/`./`, nie `STATUS.md`,
+`docs/status/` oder `index.html` als Ganzes**: das trifft (fast) jede Sitzung und wirkt wie `*`. Eine Funktion heisst ohne
 Datei (`gsX`, nicht `index.html:gsX`). Eine Geltung, die es weder als Funktion noch als Datei oder
 Ordner im Baum gibt — auch ein Pfad mit Tippfehler —, wird beim Schreiben abgewiesen (`halt` und
 `einspielen`). `bis` höchstens 72 h (Vorgabe 24 h, beim Veto 48 h).
@@ -1159,7 +1224,7 @@ innerhalb der Gesamtfrist. Die Reihenfolge:
    „Mit Netz noch einmal: … naechste" führte im Kreis (Gegenprüfung 5c, Skeptiker R5d-Le4: Exit 2, wo
    der Stand vor 5c 0 sagte; jetzt wieder 0);
 4. nur bei `naechste`: die **Dateien der Nummern** (`sw.js`, `STATUS.md`, `index.html`,
-   `data/releases.v1.js` der frischen Branches) — vor den älteren Fassungen, sonst blieb ihnen keine Zeit
+   `data/releases.v1.js`, `docs/status/` und `docs/WARTESCHLANGE.md` der frischen Branches) — vor den älteren Fassungen, sonst blieb ihnen keine Zeit
    (gemessen: 20 ehrliche Branches, 0,8 s je Abruf — Exit 2);
 5. die **älteren Fassungen** jeder Lage und jedes Halts auf dem Branch ihres Schreibers (aus ihnen
    rechnet das Brett, seit wann derselbe Anspruch dort liegt): zuerst in **einem** Abruf für alle

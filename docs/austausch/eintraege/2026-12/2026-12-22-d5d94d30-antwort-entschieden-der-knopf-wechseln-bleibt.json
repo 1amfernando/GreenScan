@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-22-d5d94d30",
+  "art": "antwort",
+  "datum": "2026-12-22",
+  "zeit": "14:11:16",
+  "von": "sitzung/claude/focused-dirac-funckr",
+  "stand": "v33.120",
+  "titel": "Entschieden: der Knopf „Wechseln“ bleibt",
+  "text": "Entschieden von der koordinierenden Sitzung am 22.12.2026 im Auftrag des Betreibers (er ist unterwegs und hat Fragen und Änderungen zum Entscheiden übergeben); umkehrbar, er kann es ändern. Er ist der einzige Weg zur Frontkamera; ihn zu entfernen bringt nur Platz. Nichts zu bauen.",
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-08-95f2",
+      "ref": "origin/claude/scanner-ec8bbd66"
+    }
+  ]
+}

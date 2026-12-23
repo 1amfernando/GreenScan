@@ -22,6 +22,10 @@
 //   • aeusserliche Anwendung (type 'remedy'): Ziel tox<3
 //   • aeusserliche Anwendungen (Salbe, Kompresse, Bad …) nicht als Lebensmittel gefuehrt
 //   • Code: keine Namens-Verknuepfung mehr, Sperrfunktion vorhanden
+//   • v33.123 (Rezept-/Heilmittel-Warnung): jeder Eintrag hat eine Pflanze der Liste — eine verknuepfte (plantIds),
+//     eine gesperrte Zutat (plantIdsBlocked) oder ein Binomen in plantLat, das die Liste fuehrt. Ohne eine davon
+//     hiesse die Warnung im Detail „nicht geprueft"; das duerfen nur die drei Eintraege in NICHT_GEPRUEFT (mit Grund).
+//     Und der Rand: das Detail und die Gartenrezepte lesen denselben Leser, der die gesperrten Zutaten mitnimmt.
 //
 // Grenze: er prueft, dass ein Link auf keine giftige und auf eine essbare Art zeigt — ob es
 // die botanisch GEMEINTE Art ist, sagt nur die Zuordnungstabelle im Quelltext (plantIds),
@@ -137,6 +141,25 @@ all.forEach(({ r, where }) => {
   if (r.plantId && !r.plantIds.length) add('Alt-plantId gesetzt ohne geprüfte plantIds', tag + ' → ' + r.plantId);
 });
 
+// v33.123: eine Pflanze der Liste je Eintrag (dieselbe Regel wie _gsRezeptPflanzen in index.html: plantIds, plantIdsBlocked,
+// ein Binomen in plantLat, das die Liste fuehrt — nie ein Name allein). Was keine hat, steht hier mit Grund, sonst ist es rot.
+const NICHT_GEPRUEFT = {
+  r_rhodiola_tee: 'Rhodiola rosea steht nicht in der Artenliste',
+  r_eingelegte_pilze: '„Mischpilze“ ist keine Art',
+  r_heublumen_bad: '„Bergheu“ ist keine Art',
+};
+const istBinom = lat => /^[A-Z][a-zäöüé-]+ (?:[x×] )?[a-z][a-zäöüé-]+/.test(String(lat || '').trim());
+const binomeDB = new Set(DB.filter(s => s && s.lat).map(s => binom(s.lat)));
+let ohnePflanze = 0;
+all.forEach(({ r }) => {
+  const ids = [].concat(Array.isArray(r.plantIds) ? r.plantIds : [], Array.isArray(r.plantIdsBlocked) ? r.plantIdsBlocked : []);
+  const hat = ids.some(id => byId.has(id)) || (istBinom(r.plantLat) && binomeDB.has(binom(r.plantLat)));
+  if (hat) { if (NICHT_GEPRUEFT[r.id]) add('NICHT_GEPRUEFT überholt (hat jetzt eine Pflanze der Liste)', r.id); return; }
+  ohnePflanze++;
+  if (!NICHT_GEPRUEFT[r.id]) add('ohne Pflanze der Liste (die Warnung hiesse „nicht geprüft“)', r.id + ' «' + r.title + '» plant=' + (r.plant || '–') + ' plantLat=' + (r.plantLat || '–'));
+});
+Object.keys(NICHT_GEPRUEFT).forEach(id => { if (!all.some(({ r }) => r.id === id)) add('NICHT_GEPRUEFT nennt einen Eintrag, den es nicht gibt', id); });
+
 // Code-Prüfungen: Verknüpfung nur per ID + Sperre vorhanden
 const codeRules = [
   [!/function _gsRecipeTargetAllowed\s*\(/.test(html), 'Sperrfunktion _gsRecipeTargetAllowed fehlt'],
@@ -144,13 +167,18 @@ const codeRules = [
   [/inp\.value\s*=\s*plantId;\s*doSearch\(\)/.test(html), '_openPlantFromRecipe fällt noch auf Textsuche zurück'],
   [/r\.plant\s*===\s*sp\.name/.test(html), 'Rezepte-Button der Artansicht vergleicht noch Namen'],
   [/onclick="_openPlantFromRecipe\(/.test(html), 'inline onclick für Rezept→Art im generierten HTML'],
+  // v33.123: EIN Leser für die Warnung — das Detail (Rezepte und Heilmittel) und die Gartenrezepte rufen ihn, und er nimmt die
+  // gesperrten Zutaten mit (die Verknuepfung ist gesperrt, die Warnung nicht)
+  [!/_gsRezeptWarnungBlock\(r\) \+/.test(html), 'Rezept-Detail: die Angaben der Artenliste fehlen (_gsRezeptWarnungBlock)'],
+  [!/_gsRezWarnFelder\(x0, r\)/.test(html), 'Gartenrezepte lesen die Warnung nicht über den einen Leser (_gsRezWarnFelder)'],
+  [!/function _gsRezeptPflanzen\(r\) \{[\s\S]{0,600}?r\.plantIdsBlocked/.test(html), '_gsRezeptPflanzen liest die gesperrten Zutaten (plantIdsBlocked) nicht'],
 ];
 codeRules.forEach(([bad, msg]) => { if (bad) add('Code', msg); });
 
 // ---- Ausgabe
 const cats = Object.keys(errors);
 const total = cats.reduce((n, c) => n + errors[c].length, 0);
-console.log('Rezept-Link-Check: ' + all.length + ' Einträge (Lebensmittel ' + foodN + ', Heilmittel innerlich ' + remIntN + ', äusserlich ' + remExtN + '), mit Art-Link: ' + linked + ', DB: ' + DB.length + ' Arten');
+console.log('Rezept-Link-Check: ' + all.length + ' Einträge (Lebensmittel ' + foodN + ', Heilmittel innerlich ' + remIntN + ', äusserlich ' + remExtN + '), mit Art-Link: ' + linked + ', ohne Pflanze der Liste: ' + ohnePflanze + ' (erwartet ' + Object.keys(NICHT_GEPRUEFT).length + '), DB: ' + DB.length + ' Arten');
 if (!total) { console.log('OK – keine Fehler.'); process.exit(0); }
 const always = /GIFT|Giftlink|Code|doppelt/;
 cats.sort((a, b) => (always.test(b) ? 1 : 0) - (always.test(a) ? 1 : 0));

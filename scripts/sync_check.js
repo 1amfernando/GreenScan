@@ -1810,6 +1810,25 @@ const melde = (frage, ok, wie) => {
         stoer = null;
       }
 
+      // (12d) Nachlese (kia) Z3: die Admin-Frage scheitert (503), die Profilzeile IST lesbar. Sagt sie „nein“ (oder gibt
+      // es keine Zeile), ist das KEINE Antwort — ein Konto nur ueber admin_emails hat genau dieses Profil; die Marke bleibt.
+      // Sagt sie is_admin true, ist das eine Antwort — die Marke geht an. Gegenrichtung: ohne Marke und ohne Ja entsteht keine.
+      {
+        const fehl503 = { data: null, error: { message: 'HTTP 503', status: 503 }, status: 503 };
+        const mit = async (zeilen, marke) => {
+          localStorage.setItem('gs_user_role', 'user'); localStorage.setItem('gs_is_admin', marke);
+          stoer = (tab) => tab === 'profiles' ? { data: zeilen, error: null, status: 200 } : (tab === 'is_admin_user' ? fehl503 : null);
+          await gsSyncUserRole();
+          return { marke: localStorage.getItem('gs_is_admin'), sagt: _gsServerSagtAdmin() };
+        };
+        raus.rolleP3Nein = await mit([{ role: 'user', is_admin: false, is_expert: false }], '1');
+        raus.rolleP3Leer = await mit([], '1');
+        raus.rolleP3Ja = await mit([{ role: 'user', is_admin: true, is_expert: false }], '0');
+        raus.rolleP3NeinAus = await mit([{ role: 'user', is_admin: false, is_expert: false }], '0');
+        localStorage.setItem('gs_user_role', 'user'); localStorage.setItem('gs_is_admin', '0'); try { window.IS_ADMIN = false; } catch (_) {}
+        stoer = null;
+      }
+
       // (16) Der Geraetespeicher ist WIRKLICH voll, waehrend ein anderes Geraet geschrieben hat: der Stand kommt nicht an —
       // also gilt kein Stempel, und nach dem Aufraeumen holt der naechste Takt ihn nach.
       await takt(); await takt();
@@ -2215,6 +2234,106 @@ const melde = (frage, ok, wie) => {
         raus.admin = out;
       }
 
+      // (29) Scheibe 5b — vier Faelle aus der Pruefung von #370 (Koordinator, drei Leser):
+      //  (a) Die Plan-Karte der Einstellungen: gleiche Sprache darf das DOM nicht neu uebersetzen — applyToDOM setzt
+      //      #settings-plan-title auf seinen Rueckfall „Gratis-Plan“, und niemand zeichnet die Karte danach neu.
+      //  (b) Eine ANDERE Sprache wechselt genau einmal (ein setLang), der naechste Takt keinmal.
+      //  (c) Admin: die Profilzeile sagt JA, die Admin-Frage scheitert → die Marke steht; zwei Takte Dauerfehler → beide voll,
+      //      keiner gilt als vollstaendig.
+      //  (d) Der Geraetespeicher lehnt das Schreiben der Ernte ab → der Durchgang gilt nicht als vollstaendig, der
+      //      naechste Takt liest die Ernte wieder.
+      {
+        const out = {};
+        const lang0 = (window.gsI18n && gsI18n.getLang && gsI18n.getLang()) || 'de';
+        const plan0 = localStorage.getItem('gs_abo_plan');
+        // (a)
+        localStorage.setItem('gs_lang', lang0);
+        localStorage.setItem('gs_abo_plan', 'pro');
+        try { gsUpdateSettingsPlanCard(); } catch (_) {}
+        const titel = () => { const e = document.getElementById('settings-plan-title'); return e ? e.textContent : null; };
+        out.planVorher = titel();
+        prefsZeile = { user_id: localStorage.getItem('gs_sb_uid'), language: lang0, prefs: {} };
+        window._gsVollPullTs = Date.now() - 16 * 60 * 1000; await takt(); await warte(1500);
+        out.planNachVoll = titel();
+        await takt(); await warte(1500);
+        out.planNachRuhig = titel();
+        // (b)
+        const setL0 = gsI18n.setLang; let setLZahl = 0;
+        gsI18n.setLang = function () { setLZahl++; return setL0.apply(this, arguments); };
+        try {
+          const ander = lang0 === 'fr' ? 'it' : 'fr'; out.ander = ander;
+          localStorage.setItem('gs_lang', ander);
+          prefsZeile = { user_id: localStorage.getItem('gs_sb_uid'), language: ander, prefs: {} };
+          await takt(); await warte(1500);
+          out.wechselErst = setLZahl; out.langNach = gsI18n.getLang();
+          setLZahl = 0; await takt(); await warte(1500);
+          out.wechselZweit = setLZahl;
+        } finally {
+          gsI18n.setLang = setL0;
+          prefsZeile = null;
+          localStorage.setItem('gs_lang', lang0);
+          try { setL0.call(gsI18n, lang0); } catch (_) {}
+          await warte(1500);
+        }
+        // (c)
+        const adm0 = localStorage.getItem('gs_is_admin');
+        localStorage.setItem('gs_is_admin', '0'); try { window.IS_ADMIN = false; } catch (_) {}
+        profilZeile = { role: 'admin', is_admin: true, is_expert: false };
+        adminAntwort = 503;
+        const vc = Date.now() - 16 * 60 * 1000; window._gsVollPullTs = vc;
+        out.admJaTakt = await takt(); await warte(600);
+        out.admJa = localStorage.getItem('gs_is_admin');
+        profilZeile = { role: 'user', is_admin: false, is_expert: false };
+        localStorage.setItem('gs_is_admin', '1');
+        window._gsVollPullTs = vc;
+        out.dauer1 = await takt(); await warte(600);
+        out.dauer2 = await takt(); await warte(600);
+        out.dauerGestempelt = window._gsVollPullTs !== vc;
+        out.dauerMarke = localStorage.getItem('gs_is_admin');
+        adminAntwort = false; profilZeile = null;
+        if (adm0 == null) localStorage.removeItem('gs_is_admin'); else localStorage.setItem('gs_is_admin', adm0);
+        await takt(); await warte(600);
+        // (d)
+        const setI0 = localStorage.setItem;
+        const ernteZeile = { id: 'ernte-5b', ts: '2026-11-21T09:00:00Z', species_name: 'Zucchini', menge: 2, unit: 'kg' };
+        stoer = (tab, sel, m) => (tab === 'garden_harvests' && m === 'GET') ? { data: [ernteZeile], error: null, status: 200 } : null;
+        localStorage.setItem = function (k, v) {
+          if (k === 'gs_ernte_log') { try { window._gsSchreibNeinNr = (window._gsSchreibNeinNr || 0) + 1; } catch (_) {} return false; }
+          return setI0.call(this, k, v);
+        };
+        let vd;
+        try {
+          vd = Date.now() - 16 * 60 * 1000; window._gsVollPullTs = vd;
+          out.ernteNein = await takt(); await warte(600);
+          out.ernteGestempelt = window._gsVollPullTs !== vd && window._gsVollPullTs !== 0;
+        } finally { localStorage.setItem = setI0; }
+        out.ernteDanach = await takt(); await warte(600);
+        out.ernteDa = lies('gs_ernte_log').some(e => e && e.id === 'ernte-5b');
+        stoer = null;
+        // dasselbe fuer das Tagebuch (die Tabelle liefert immer die Zeile „row-pest“)
+        localStorage.setItem = function (k, v) {
+          if (k === 'gs_gartentagebuch') { try { window._gsSchreibNeinNr = (window._gsSchreibNeinNr || 0) + 1; } catch (_) {} return false; }
+          return setI0.call(this, k, v);
+        };
+        try {
+          vd = Date.now() - 16 * 60 * 1000; window._gsVollPullTs = vd;
+          out.tbNein = await takt(); await warte(600);
+          out.tbGestempelt = window._gsVollPullTs !== vd && window._gsVollPullTs !== 0;
+        } finally { localStorage.setItem = setI0; }
+        out.tbDanach = await takt(); await warte(600);
+        // Dauerhaft voller Speicher: EIN Nachlesen, dann Ruhe bis zum naechsten vollen Durchgang (nicht jeder Takt voll).
+        localStorage.setItem = function (k, v) { return (k === 'gs_ernte_log' || k === 'gs_gartentagebuch') ? false : setI0.call(this, k, v); };
+        try {
+          window._gsVollPullTs = Date.now() - 16 * 60 * 1000; out.dauerNein = [];
+          for (let i = 0; i < 4; i++) { out.dauerNein.push(await takt()); await warte(300); }
+        } finally { localStorage.setItem = setI0; }
+        window._gsVollPullTs = Date.now() - 16 * 60 * 1000; await takt(); await warte(300);
+        if (plan0 == null) localStorage.removeItem('gs_abo_plan'); else localStorage.setItem('gs_abo_plan', plan0);
+        try { gsUpdateSettingsPlanCard(); } catch (_) {}
+        await takt();
+        raus.fuenfb = out;
+      }
+
       // (23) KI2-A1 · F1 mit ECHT vergehender Zeit: Date.now laeuft mit einem Versatz (drei Stunden in der Vergangenheit
       // begonnen), KEIN Merker wird von Hand gesetzt. Ein Blob aendert sich OHNE neuen Stempel; Takte alle 2 min bzw.
       // Rueckkehren alle 70 s ueber die echten Ereignisse. Er muss nach 14–18 min (Takt) bzw. 14–17,5 min (Rueckkehr)
@@ -2522,6 +2641,17 @@ const melde = (frage, ok, wie) => {
         if (!k.still16 || k.still16.blobs !== 3 || !/p_still/.test(k.stillDa || '')) f.push('(20a) 16 Minuten nach dem letzten vollstaendigen Lesen liest der Takt die Blobs nicht — ein Blob, dessen Stempel sich nie aendert, kaeme bis zum Neuladen nie an: ' + S(k.still16) + ' · „' + k.stillDa + '“');
         if (!istRuhig(k.stillDanach)) f.push('(20a) der Takt danach ist nicht wieder ruhig: ' + S(k.stillDanach));
         if (!k.still16 || !(k.still16.neben >= 5) || !/ernte-alt16/.test(k.stillErnte || '')) f.push('(20a/PR-5) das Lesen wegen Alter holte die Neben-Tabellen nicht mit — die Ernte des anderen Geraets fehlt: neben ' + (k.still16 && k.still16.neben) + ', Ernte „' + k.stillErnte + '“');
+        // (kia) Z1: was die Notiz zu v33.104 ueber den ruhigen Takt ZUSAGT, haelt (20a/PR-5) dagegen — eine Ernte oder ein Scan des
+        // anderen Geraets aendert keinen Stempel und kommt erst mit dem vollen Lesen. Die Notiz sagte „kommt wie bisher an“.
+        // Geprueft wird der EINTRAG (je Feld, nicht die Verkettung), solange er in index.html steht; im Archiv nicht mehr.
+        { const m = QUELLE.match(/\{\s*v:\s*'v33\.104'[\s\S]*?\n  \},?\n/);
+          if (m) {
+            const felder = Array.from(m[0].matchAll(/\b(?:text|user_summary|summary):\s*'((?:[^'\\]|\\.)*)'/g)).map(x => x[1]);
+            if (felder.length < 4) f.push('(Z1) der Eintrag v33.104 liess sich nicht in Felder zerlegen (' + felder.length + ') — die Pruefung misst nichts');
+            if (felder.some(t => /kommt wie bisher an/.test(t))) f.push('(Z1) die Notiz zu v33.104 sagt „kommt wie bisher an“ — eine Ernte oder ein Scan des anderen Geraets kommt im ruhigen Takt erst mit dem vollen Lesen ((20a/PR-5))');
+            if (!felder.some(t => /Ernte/.test(t) && /Scan/.test(t) && /(länger|später)/.test(t))) f.push('(Z1) kein Satz der Notiz zu v33.104 sagt, dass Ernte und Scan des anderen Geraets laenger brauchen');
+          }
+        }
         if (!k.teilenPosHing || k.teilenPosVor !== 3) f.push('(20b2) Aufbau: die Rueckkehr hing nicht an ihrem Tagebuch bzw. hatte die faelligen Blobs nicht gelesen (' + k.teilenPosHing + ', ' + k.teilenPosVor + ' Blob-Lesungen) — der Fall misst nichts');
         if (!k.teilenPos || k.teilenPos.blobs !== 3) f.push('(20b2) ein Abgleich ohne Anlass teilte die Rueckkehr nicht, obwohl sie die drei Blobs gelesen hatte: ' + (k.teilenPos && k.teilenPos.blobs) + ' Blob-Lesungen statt 3');
         if (!k.blob503 || k.blob503.blobs !== 3) f.push('(20b3) Aufbau: der faellige Durchgang las die Blobs nicht: ' + S(k.blob503));
@@ -2797,6 +2927,35 @@ const melde = (frage, ok, wie) => {
         z.length === 0 ? 'Echo nach Takt ' + e.taktEcho + ' · Anmeldung ' + e.loginEcho + ' · pullAll ' + e.pullEcho + ' · von Hand ' + e.handZahl + '× als „' + e.handName + '“ / ' + e.handEinheit + ' · Dublette: ' + e.dublWartet + ' wartend · alter Vorgang ' + e.altEcho + ' · „?“ → „' + e.fragName + '“ · leer → „' + e.leerName + '“ · Wettlauf: A ' + e.rennA + '×, B ' + e.rennB + '×, Loeschen ' + e.rennDel + '×, Schluessel ' + e.dublSchluessel
           : z.join(' · '));
     }
+    {
+      const fb = [];
+      const o = h15.fuenfb || {};
+      if (h15.ausnahme) fb.push('Ausnahme: ' + h15.ausnahme);
+      else {
+        if (!/Pro/.test(o.planVorher || '')) fb.push('(a) Aufbau: die Plan-Karte zeigt vor dem Takt „' + o.planVorher + '“ statt Pro — der Fall misst nichts');
+        if (o.planNachVoll !== o.planVorher || o.planNachRuhig !== o.planVorher) fb.push('(a) ein Abgleich mit gleicher Sprache setzte die Plan-Karte zurueck: „' + o.planVorher + '“ → voll „' + o.planNachVoll + '“, ruhig „' + o.planNachRuhig + '“');
+        if (o.wechselErst !== 1) fb.push('(b) eine andere Sprache aus den Einstellungen: ' + o.wechselErst + ' setLang im ersten Takt (erwartet 1)');
+        if (o.langNach !== o.ander) fb.push('(b) nach dem Takt ist die Sprache „' + o.langNach + '“ statt „' + o.ander + '“');
+        if (o.wechselZweit !== 0) fb.push('(b) der Takt danach stellte die Sprache noch einmal ein (' + o.wechselZweit + ' setLang)');
+        if (!o.admJaTakt || !(o.admJaTakt.neben >= 5)) fb.push('(c) Aufbau: der Durchgang war nicht voll: ' + S(o.admJaTakt));
+        if (o.admJa !== '1') fb.push('(c) Profilzeile is_admin:true, Admin-Frage 503: gs_is_admin „' + o.admJa + '“ statt 1');
+        if (!o.dauer1 || !(o.dauer1.neben >= 5) || !o.dauer2 || !(o.dauer2.neben >= 5)) fb.push('(c) zwei Takte mit Dauerfehler der Admin-Frage waren nicht beide voll: ' + S(o.dauer1) + ' / ' + S(o.dauer2));
+        if (o.dauerGestempelt) fb.push('(c) ein Takt mit gescheiterter Admin-Frage galt als vollstaendig (_gsVollPullTs neu gesetzt)');
+        if (o.dauerMarke !== '1') fb.push('(c) zwei Takte Dauerfehler nahmen die Admin-Marke weg: „' + o.dauerMarke + '“');
+        if (!o.ernteNein || !(o.ernteNein.neben >= 5)) fb.push('(d) Aufbau: der Durchgang war nicht voll: ' + S(o.ernteNein));
+        if (o.ernteGestempelt) fb.push('(d) der Geraetespeicher lehnte die Ernte ab — der Durchgang galt trotzdem als vollstaendig (_gsVollPullTs gesetzt)');
+        if (!o.ernteDanach || !(o.ernteDanach.neben >= 5)) fb.push('(d) der Takt nach dem abgelehnten Schreiben fragte die Ernte nicht wieder: ' + S(o.ernteDanach));
+        if (!o.ernteDa) fb.push('(d) nach dem Takt mit freiem Speicher ist die Ernte nicht da');
+        if (!o.tbNein || !(o.tbNein.neben >= 5)) fb.push('(d) Aufbau Tagebuch: der Durchgang war nicht voll: ' + S(o.tbNein));
+        const dn = (o.dauerNein || []).map(x => x.neben >= 5 ? 'voll' : istRuhig(x) ? 'ruhig' : S(x)).join(' ');
+        if (dn !== 'voll voll ruhig ruhig') fb.push('(d) dauerhaft voller Speicher, vier Takte: „' + dn + '“ (erwartet voll voll ruhig ruhig — EIN Nachlesen, dann Ruhe)');
+        if (o.tbGestempelt) fb.push('(d) der Geraetespeicher lehnte das Tagebuch ab — der Durchgang galt trotzdem als vollstaendig');
+        if (!o.tbDanach || !(o.tbDanach.neben >= 5)) fb.push('(d) der Takt nach dem abgelehnten Tagebuch fragte nicht wieder: ' + S(o.tbDanach));
+      }
+      melde('H15k · Scheibe 5b: die Plan-Karte ueberlebt den Abgleich, eine andere Sprache wechselt genau einmal, die Admin-Marke haelt Profilzeile und Dauerfehler aus, und eine abgelehnte Ernte oder ein abgelehntes Tagebuch gilt nicht als eingespielt',
+        fb.length === 0,
+        fb.length === 0 ? 'Plan „' + o.planVorher + '“ bleibt · setLang 1 → 0 (' + o.langNach + ') · Admin 1 bei 503 und zwei Dauerfehler-Takten, beide voll · Ernte und Tagebuch abgelehnt → nicht gestempelt → naechster Takt voll, Ernte da · dauerhaft voll: ' + (o.dauerNein || []).map(x => x.alle).join('/') + ' Anfragen je Takt, Blobs ' + (o.dauerNein || []).map(x => x.blobs).join('/') : fb.join(' · '));
+    }
     melde('H15h · Ein Konto mit Einstellungs-Zeile und gespeicherter Sprache bleibt ruhig — das Holen der Einstellungen stellt dieselbe Sprache nicht neu ein (kein ungesendeter Zustand, kein fn_user_prefs_save, kein eigener Push, der den naechsten Takt alle Blobs lesen laesst)',
       sp.length === 0,
       sp.length === 0 ? '3 Takte mit Einstellungs-Zeile: je ' + h15.sprache.takte[0].alle + ' Anfragen, 3 Stempel, 0 Blobs, 0 Schreibvorgaenge' : sp.join(' · '));
@@ -2830,11 +2989,15 @@ const melde = (frage, ok, wie) => {
       if (!h15.rolleP1 || h15.rolleP1.marke !== '0' || h15.rolleP1.variable !== false) r.push('(12b) nach Abmelden von A und Anmelden von B steht die Admin-Marke von A in der Sitzung von B: ' + S(h15.rolleP1));
       if (!h15.rolleP2 || h15.rolleP2.marke !== '0' || h15.rolleP2.sagt !== false) r.push('(12c) der Server sagt „kein Admin“, die App haelt das Konto weiter fuer einen Admin (Profilzeile nicht lesbar, Spiegel „admin“): ' + S(h15.rolleP2));
       if (!h15.rolleP2Ja || h15.rolleP2Ja.marke !== '1' || h15.rolleP2Ja.rolle !== 'admin') r.push('(12c) Gegenrichtung: der Server sagt Ja, die Rolle im Spiegel blieb nicht „admin“: ' + S(h15.rolleP2Ja));
+      if (!h15.rolleP3Nein || h15.rolleP3Nein.marke !== '1' || h15.rolleP3Nein.sagt !== true) r.push('(12d) Admin-Frage 503, Profilzeile lesbar „nein“: die Marke fiel: ' + S(h15.rolleP3Nein) + ' — ein Konto nur ueber admin_emails hat genau dieses Profil (R2-P-4)');
+      if (!h15.rolleP3Leer || h15.rolleP3Leer.marke !== '1') r.push('(12d) Admin-Frage 503, keine Profilzeile: die Marke fiel: ' + S(h15.rolleP3Leer));
+      if (!h15.rolleP3Ja || h15.rolleP3Ja.marke !== '1') r.push('(12d) Admin-Frage 503, Profilzeile sagt is_admin true: die Marke ging nicht an: ' + S(h15.rolleP3Ja));
+      if (!h15.rolleP3NeinAus || h15.rolleP3NeinAus.marke !== '0' || h15.rolleP3NeinAus.sagt !== false) r.push('(12d) Gegenrichtung: ohne Marke und ohne Ja entstand eine: ' + S(h15.rolleP3NeinAus));
       if (h15.rolleAdminGefragt !== 1) r.push('bei einem Lesefehler der Profilzeile wurde der Admin-Spiegel ' + h15.rolleAdminGefragt + '-mal gefragt (erwartet 1)');
     }
     melde('H15c · Die Rolle im Spiegel: ein Lesefehler (kein Empfang) aendert sie nicht — nur eine Antwort des Servers',
       r.length === 0,
-      r.length === 0 ? 'Fehler → „expert“ bleibt · Antwort → „staff“ · keine Zeile → „user“ · keine Admin-Marke fuer das naechste Konto · ein Server-Nein gewinnt' : r.join(' · '));
+      r.length === 0 ? 'Fehler → „expert“ bleibt · Antwort → „staff“ · keine Zeile → „user“ · keine Admin-Marke fuer das naechste Konto · ein Server-Nein gewinnt · Admin-Frage 503: Profil-nein nimmt die Marke nicht, Profil-ja setzt sie' : r.join(' · '));
   }
 
   // ── SPEICHER-V2 Scheibe 3 · die Fakten fuer den Fall „Register“ (gelesen, solange die Seite lebt) ──

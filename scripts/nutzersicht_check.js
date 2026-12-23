@@ -801,6 +801,131 @@ const FAELLE = [
     }),
   },
   {
+    name: 'E22 · Rezept und Heilmittel zeigen, was die Artenliste über ihre Pflanzen sagt — im Wortlaut der Liste, über die Zutaten der Zuordnungstabelle, ein Leser auch für die Gartenrezepte, bei 360 px',
+    lauf: async () => {
+      // v33.123. 274 von 524 Einträgen trugen keine eigene Warnung — Bärlauch-Butter, Holunder-Pancakes, Mistel-Tee standen ohne
+      // ein Wort aus der Artenliste da, die ihre Verwechslungen und Giftstufen kennt. Gemessen wird das gerenderte Detail bei 360 px.
+      await __seite.setViewportSize({ width: 360, height: 780 });
+      try {
+        return await __seite.evaluate(async () => {
+          const warte = (ms) => new Promise((res) => setTimeout(res, ms));
+          if (typeof _gsRezeptWarnung !== 'function' || typeof _gsRezeptPflanzen !== 'function') return { ok: false, warum: 'es fehlt _gsRezeptWarnung oder _gsRezeptPflanzen' };
+          const alle = recipesData.concat(remediesData), hol = (id) => alle.find((r) => r.id === id), f = [];
+          const binome = (id) => _gsRezeptPflanzen(hol(id)).map((e) => _gsBinom(e.lat));
+          // v33.126: jedes Bärlauch-Rezept trägt jetzt selbst eine Warnung. Dieser Fall misst die Texte der LISTE bei einem Rezept ohne
+          // eigene — dafür verliert die Bärlauch-Butter ihre für die Dauer des Falls.
+          const bu0 = hol('r_baerlauch_butter_2'), buW = bu0 ? bu0.warning : ''; if (bu0) bu0.warning = '';
+          try {
+          // (a) die Pflanzen: plantIds, die gesperrten Zutaten, die Hauptpflanze über ein Binomen der Liste — nie ein Name allein
+          const LEER = ['r_eingelegte_pilze', 'r_heublumen_bad', 'r_rhodiola_tee'];
+          const leer = alle.filter((r) => !_gsRezeptPflanzen(r).length).map((r) => r.id).sort();
+          if (leer.join() !== LEER.join()) f.push('(a) ohne Pflanze: ' + (leer.join(', ') || 'keiner') + ' — erwartet ' + LEER.join(', '));
+          if (binome('r_h003').indexOf('sambucus nigra') < 0) f.push('(a) Melissen-Immuntee: die gesperrte Zutat Holunder fehlt (' + binome('r_h003').join(', ') + ')');
+          if (binome('r_040').join() !== 'matricaria chamomilla') f.push('(a) Kamillen-Tee: ' + binome('r_040').join(', ') + ' — der Name „Kamille“ allein meint für die Liste eine andere Art');
+          [['r_vogelbeere_gelee', 'sorbus aucuparia'], ['r_wacholder_sauerkraut', 'juniperus communis'], ['r_p004', 'boletus edulis']].forEach(([id, b]) => {
+            if (binome(id).indexOf(b) < 0) f.push('(a) ' + id + ': die Hauptpflanze ' + b + ' (plantLat) fehlt — nur ' + binome(id).join(', '));
+          });
+          // (b) gerendert
+          const lies = async (id) => {
+            openRecipeDetail(id);
+            for (let i = 0; i < 100 && !document.querySelector('#recipe-detail-body [data-rezept="artenliste"]'); i++) await warte(40);
+            const body = document.getElementById('recipe-detail-body'), b = body.querySelector('[data-rezept="artenliste"]');
+            const zeilen = b ? [...b.querySelectorAll('div')].map((d) => (d.childElementCount ? '' : (d.textContent || '').trim())).filter(Boolean) : [];
+            return { b, body, text: b ? (b.textContent || '').replace(/\s+/g, ' ') : '', zeilen, eigen: body.querySelector('[data-rezept="warnung"]') };
+          };
+          const breit = [];
+          const pruefBreite = (id, x) => { if (!x.b) return; const r = x.b.getBoundingClientRect(); if (r.right > innerWidth + 0.5 || x.body.scrollWidth > x.body.clientWidth + 1) breit.push(id + ' (rechts ' + Math.round(r.right) + ' von ' + innerWidth + ', Breite ' + x.body.scrollWidth + '/' + x.body.clientWidth + ')'); };
+          try {
+            const p001 = _gsDbFind('P001'), gruppe = [p001].concat((_gsArtGruppe(p001, p001.lat) || []).filter((e) => e !== p001));
+            const bu = hol('r_baerlauch_butter_2');
+            if (!bu || (bu.warning && !gsWarnungLeer(bu.warning))) f.push('(b) die Daten tragen den Fall nicht: Bärlauch-Butter ohne eigene Warnung');
+            const x1 = await lies('r_baerlauch_butter_2'); pruefBreite('Bärlauch-Butter', x1);
+            const gi = x1.b ? (x1.b.querySelector('[data-rezept-giftig]') || {}).textContent || '' : '';
+            if (!/Maiglöckchen/.test(gi) || !/Herbstzeitlose/.test(gi)) f.push('(b) Bärlauch-Butter: die giftigen Verwechslungen fehlen — „' + gi.slice(0, 120) + '“');
+            const vw = x1.b ? (x1.b.querySelector('[data-rezept-verwechslung]') || {}).textContent || '' : '';
+            if (!gruppe.some((e) => e.lookalike && !e._lookalike_tpl && vw.indexOf(e.lookalike) >= 0)) f.push('(b) Bärlauch-Butter: der Verwechslungstext steht nicht im Wortlaut der Liste da — „' + vw.slice(0, 120) + '“');
+            // dieselbe Rechnung ohne die Texte der Liste: dann nennt der Block die zwei NICHT (sie kommen aus dem Eintrag, nicht aus einem neuen Satz)
+            const alt = gruppe.map((e) => [e.lookalike, e.warning]);
+            gruppe.forEach((e) => { e.lookalike = ''; e.warning = ''; });
+            _gsRezWarnMemo = null;
+            let ohne = '';
+            try { const x1b = await lies('r_baerlauch_butter_2'); ohne = x1b.text; } finally { gruppe.forEach((e, i) => { e.lookalike = alt[i][0]; e.warning = alt[i][1]; }); _gsRezWarnMemo = null; }
+            if (/Maiglöckchen|Herbstzeitlose/.test(ohne)) f.push('(b) ohne die Texte des Bärlauch-Eintrags nennt der Block trotzdem Maiglöckchen/Herbstzeitlose — „' + ohne.slice(0, 160) + '“');
+            const x2 = await lies('r_fenchel_tee'); pruefBreite('Fenchel-Tee', x2);
+            const eig = String(hol('r_fenchel_tee').warning || '').trim();
+            if (!x2.eigen) f.push('(b) Fenchel-Tee: die eigene Warnung fehlt');
+            const gl = (t) => String(t || '').replace(/^⚠️\s*/, '').replace(/[\s.!]+/g, ' ').trim().toLowerCase();   // die Liste schreibt denselben Satz ohne Punkt
+            if (x2.zeilen.some((z) => gl(z) === gl(eig))) f.push('(b) Fenchel-Tee: die eigene Warnung steht ein zweites Mal im Block');
+            const x3 = await lies('r_mais_polenta'); pruefBreite('Polenta', x3);
+            if (!x3.b || !/keine Entwarnung/.test((x3.b.querySelector('[data-rezept-keine]') || {}).textContent || '') || !x3.b.querySelector('[data-rezept-pilz]')) f.push('(b) Polenta mit Pilzen: „keine Warnung — keine Entwarnung“ für den Mais und der Pilz-Satz fehlen — „' + x3.text.slice(0, 160) + '“');
+            // „keine Warnung“ nur, wo die Liste wirklich nichts führt (Koordinator, 22.12.2026): nie neben einem Gefahrwort im
+            // Verwechslungstext (Karotte: „giftige Schierlingswurzel … LEBENSGEFÄHRLICH“), nie neben einer genannten Art ab Stufe 1
+            // (Ringelblume → Tagetes) — und ein harmloser Verwechslungstext steht wörtlich daneben (Spitzwegerich → Breitwegerich)
+            const satzBei = async (name) => {
+              const rz = alle.find((r) => _gsRezeptPflanzen(r).some((e) => e.name === name)); if (!rz) return { fehlt: true };
+              const pid = _gsRezeptPflanzen(rz).find((e) => e.name === name).id;
+              const x = await lies(rz.id); pruefBreite(name, x);
+              const teil = x.b ? x.b.querySelector('[data-rezept-pflanze="' + pid + '"]') : null;
+              const k = teil ? teil.querySelector('[data-rezept-keine]') : null, v = teil ? teil.querySelector('[data-rezept-verwechslung]') : null;
+              return { id: rz.id, fehlt: !teil, satz: !!k, verw: v ? (v.textContent || '') : '', farbeGleich: !k || getComputedStyle(k).color === getComputedStyle(x.b).color, text: x.text };
+            };
+            const kar = await satzBei('Karotten (Rüebli)'), rin = await satzBei('Ringelblume'), spi = await satzBei('Spitzwegerich');
+            if (kar.fehlt || rin.fehlt || spi.fehlt) f.push('(b) die Daten tragen den Fall nicht: ein Rezept mit Karotte, Ringelblume oder Spitzwegerich fehlt');
+            else {
+              if (kar.satz) f.push('(b) Karotte (' + kar.id + '): „keine Warnung“ neben einem Verwechslungstext mit Gefahrwort — „' + kar.verw.slice(0, 90) + '“');
+              if (rin.satz) f.push('(b) Ringelblume (' + rin.id + '): „keine Warnung“, obwohl der Verwechslungstext eine Art ab Stufe 1 nennt');
+              if (!spi.satz || !/Breitwegerich/.test(spi.verw)) f.push('(b) Spitzwegerich (' + spi.id + '): erwartet „keine Warnung“ UND den harmlosen Verwechslungstext wörtlich — ' + JSON.stringify({ satz: spi.satz, verw: spi.verw.slice(0, 60) }));
+              if (!spi.farbeGleich) f.push('(b) „keine Warnung“ steht in einer eigenen Farbe (wie ein Häkchen) statt in der des Blocks');
+            }
+            [x1, x2, x3, kar, rin, spi].forEach((x) => { const t = x.text || ''; if (/ungefährlich|unbedenklich|✅|✔/.test(t)) f.push('(b) der Block sagt eine Entwarnung: „' + (t.match(/ungefährlich|unbedenklich|✅|✔/) || [''])[0] + '“'); });
+            const x4 = await lies('r_rhodiola_tee'); pruefBreite('Rosenwurz', x4);
+            if (!x4.b || !/Rosenwurz/.test((x4.b.querySelector('[data-rezept-ungeprueft]') || {}).textContent || '')) f.push('(b) Rosenwurz-Tee: „nicht geprüft“ fehlt — „' + x4.text.slice(0, 120) + '“');
+            const x5 = await lies('r_mistel_tee'); pruefBreite('Mistel', x5);
+            if (!x5.b || !x5.b.querySelector('[data-rezept-stufe="4"]')) f.push('(b) Mistel-Tee (Heilmittel): die Stufe der Liste fehlt — „' + x5.text.slice(0, 120) + '“');
+            const x6 = await lies('r_k015'); pruefBreite('Estragon', x6);
+            if (/Ritterling/.test(x6.text)) f.push('(b) Estragon-Béarnaise: ein Pilz als Doppelgänger einer Pflanze — „' + x6.text.slice(0, 160) + '“');
+            [x1, x2, x3, x4, x5, x6].forEach((x) => { if (x.zeilen.some((z) => /^⚠️\s*⚠️/.test(z))) f.push('(b) ein doppeltes Warnzeichen: „' + x.zeilen.find((z) => /^⚠️\s*⚠️/.test(z)).slice(0, 60) + '“'); });
+            if (breit.length) f.push('(b) breiter als 360 px: ' + breit.join(', '));
+            closeModal('modal-recipe-detail'); await warte(250);
+            // (c) die späte Füllung
+            _gsRezWarnMemo = null; openRecipeDetail('r_vogelbeere_gelee');
+            const sofort = { platz: !!document.querySelector('#recipe-detail-body [data-rezept-platz]'), block: !!document.querySelector('#recipe-detail-body [data-rezept="artenliste"]') };
+            for (let i = 0; i < 150 && !document.querySelector('#recipe-detail-body [data-rezept="artenliste"]'); i++) await warte(40);
+            if (!sofort.platz || sofort.block) f.push('(c) kalt: erst ein Platzhalter, dann der Block — gesehen ' + JSON.stringify(sofort));
+            if (document.querySelector('#recipe-detail-body [data-rezept-platz]') || !document.querySelector('#recipe-detail-body [data-rezept="artenliste"]')) f.push('(c) der Platzhalter wurde nicht ersetzt');
+            closeModal('modal-recipe-detail'); await warte(250);
+            _gsRezWarnMemo = null; openRecipeDetail('r_p004'); closeModal('modal-recipe-detail'); await warte(1500);
+            const gerechnet = _gsRezWarnMemo ? Object.keys(_gsRezWarnMemo.m).length : 0;
+            if (gerechnet) f.push('(c) geschlossen vor der Füllung, trotzdem ' + gerechnet + ' Pflanzen gerechnet');
+            // beide kalt: zwei Platzhalter nacheinander, und jede Füllung schreibt nur in ihren
+            _gsRezWarnMemo = null; openRecipeDetail('r_p004'); openRecipeDetail('r_vogelbeere_gelee'); await warte(3000);
+            const bl = [...document.querySelectorAll('#recipe-detail-body [data-rezept="artenliste"]')];
+            if (bl.length !== 1 || !/Vogelbeere/.test(bl[0].textContent || '') || /Steinpilz/.test(bl[0].textContent || '')) f.push('(c) ein anderes Rezept vor der Füllung: ' + bl.length + ' Block/Blöcke — „' + (bl.map((x) => x.textContent).join(' | ')).slice(0, 160) + '“');
+            closeModal('modal-recipe-detail'); await warte(250);
+          } finally { try { closeModal('modal-recipe-detail'); } catch (_) {} }
+          // (d) die Gartenrezepte lesen denselben Leser — und rechnen erst, wenn jemand ein Feld liest
+          const mp0 = myPlants, pl0 = plantings;
+          try {
+            myPlants = [{ id: 'e22b', name: 'Bärlauch', latin: 'Allium ursinum', tasks: {} }]; plantings = [];
+            _gsRezWarnMemo = null;
+            const g = gsGartenRezepte();
+            const vorher = _gsRezWarnMemo ? Object.keys(_gsRezWarnMemo.m).length : 0;
+            if (vorher) f.push('(d) gsGartenRezepte rechnet die Warnungen sofort (' + vorher + ' Pflanzen), nicht erst beim Lesen');
+            const bx = g.rezepte.find((x) => x.id === 'r_baerlauch_butter_2'), px = g.rezepte.find((x) => x.id === 'r_baerlauch_pesto');
+            const look = (_gsDbFind('P001') || {}).lookalike || '';
+            if (!bx) f.push('(d) die Bärlauch-Butter fehlt unter den Gartenrezepten');
+            else if (!(bx.warnung === true && bx.verwechslung === true && bx.warnText === look)) f.push('(d) Bärlauch-Butter im Garten: ' + JSON.stringify({ w: bx.warnung, v: bx.verwechslung, t: bx.warnText }) + ' — erwartet die Verwechslung der Liste „' + look + '“');
+            if (px && !(px.verwechslung === true && px.warnText === String(hol('r_baerlauch_pesto').warning))) f.push('(d) Bärlauch-Pesto: die eigene Verwechslungswarnung geht nicht vor — „' + px.warnText + '“');
+          } finally { myPlants = mp0; plantings = pl0; }
+          if (f.length) return { ok: false, warum: f.join(' · ') };
+          const n = {}; alle.forEach((r) => { const k = _gsRezeptPflanzen(r).length; n[k] = (n[k] || 0) + 1; });
+          return { ok: true, info: alle.length + ' Einträge: ' + Object.keys(n).map((k) => n[k] + '× ' + k + ' Pflanze(n)').join(', ') + ' · nicht geprüft: ' + LEER.length + ' · Bärlauch-Butter nennt Maiglöckchen und Herbstzeitlose aus dem Eintrag, ohne dessen Texte nicht · „keine Warnung“ nur ohne Gefahrtext (Karotte, Ringelblume nicht; Spitzwegerich mit seinem Verwechslungstext) · bei 360 px nichts breiter' };
+          } finally { if (bu0) bu0.warning = buW; }
+        });
+      } finally { await __seite.setViewportSize({ width: 412, height: 915 }); }
+    },
+  },
+  {
     name: 'E21 · Der Filter „Giftig" zeigt jede Art ab Giftstufe 2 — und „Ungiftig" nur Stufe 0; gefragt wird die ART, nicht der Eintrag',
     lauf: async () => __seite.evaluate(async () => {
       // v33.72 (Audit „Datenform"). `toxic` und `tox` sind zwei Felder fuer dieselbe
@@ -832,6 +957,32 @@ const FAELLE = [
         if (f.length) return { ok: false, warum: f.join(' · ') };
         return { ok: true, info: '„Giftig" ' + nGiftig + ' Einträge, darunter jeder ab Stufe 2 · „Ungiftig" ' + nUngiftig + ', alle Stufe 0 · in keinem der beiden: ' + (DB.length - nGiftig - nUngiftig) + ' · „Wacholder" (T018, Stufe 0) nach seiner Art unter „Giftig"' };
       } finally { currentFilter = alt; }
+    }),
+  },
+  {
+    // Bildpruefung 22.12.2026 (Punkt 5): vier Paare von Zahlen, die sich auf dem Bildschirm widersprachen.
+    name: 'E22 · Dieselbe Frage, dieselbe Zahl: „Mein Garten in Zahlen" zaehlt beide Pflanzenlisten; „Favoriten" unter Mehr zaehlt Arten, Rezepte und Heilmittel; jede Seite nur ihre eigenen; ein archiviertes Inserat ist kein Angebot, bleibt aber erreichbar',
+    lauf: async () => __seite.evaluate(async () => {
+      const f = [], ls = {}; ['ps_favs', 'gs_recipe_favs'].forEach(k => { ls[k] = localStorage.getItem(k); });
+      const altR = _recipeFavs.slice(), altLoad = window.gsMarketLoad, altUid = gsStore.get;
+      try {
+        const d = document.createElement('div'); d.innerHTML = gsRenderGardenStats();
+        const n = d.innerText.match(/(\d+)\s*Pflanzen/); if (!n || +n[1] !== gsPflanzenZahl() || !plantings.length) f.push('Garten in Zahlen: ' + (n && n[1]) + ', Pflanzen: ' + gsPflanzenZahl() + ' (davon Garten ' + plantings.length + ')');
+        const rz = recipesData[0].id, hm = remediesData[0].id;
+        localStorage.setItem('ps_favs', JSON.stringify([DB[0].id])); _recipeFavs = [rz, hm]; localStorage.setItem('gs_recipe_favs', JSON.stringify(_recipeFavs));
+        gsUpdateMoreStats(); const mehr = document.getElementById('more-fav-count').textContent; if (mehr !== '3') f.push('Mehr › Favoriten: ' + mehr + ' statt 3 (1 Art, 1 Rezept, 1 Heilmittel)');
+        [[false, 'Rezepte'], [true, 'Heilmittel']].forEach(([rem, wort]) => { const h = gsRenderRecipesStatsBar([], rem), m = h.match(/\((\d+)\)/); if (!m || m[1] !== '1') f.push(wort + ' › Favoriten: ' + (m && m[1]) + ' statt 1'); });
+        const uid = 'ich'; gsStore.get = (k, v) => k === 'gs_sb_uid' ? uid : altUid.call(gsStore, k, v);
+        const ins = (id, status, title) => ({ id, status, title, desc: '', cat: 'samen', region: 'BE', price: '5', sellerId: uid, createdAt: Date.now() });
+        window.gsMarketLoad = () => [ins('a', 'active', 'Bohnensamen'), ins('b', 'archived', 'Altes Inserat')];
+        ['gs_market_search', 'gs_market_cat', 'gs_market_region'].forEach(k => localStorage.removeItem(k));
+        renderMarket(); const L = document.getElementById('market-listings'), z = document.getElementById('market-stat-count').textContent;
+        if (z !== '1') f.push('Marktplatz: „' + z + ' Angebote" bei einem aktiven und einem archivierten');
+        const alt = [...L.querySelectorAll('.mk-card')].find(e => /Altes Inserat/.test(e.textContent));
+        if (!alt || !alt.closest('details') || alt.closest('details').open) f.push('archiviertes Inserat ' + (alt ? 'steht zwischen den Angeboten' : 'ist gar nicht mehr erreichbar'));
+        if (document.getElementById('market-status').textContent) f.push('Status ohne Filter: ' + document.getElementById('market-status').textContent);
+      } finally { window.gsMarketLoad = altLoad; gsStore.get = altUid; _recipeFavs = altR; Object.keys(ls).forEach(k => ls[k] === null ? localStorage.removeItem(k) : localStorage.setItem(k, ls[k])); try { renderMarket(); } catch (_) {} }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Garten ' + gsPflanzenZahl() + ' · Favoriten 3 = 1 + 1 + 1 · 1 Angebot, das archivierte eingeklappt' };
     }),
   },
   {

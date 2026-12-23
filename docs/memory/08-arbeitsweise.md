@@ -12,26 +12,38 @@ EINEM Aufruf buendeln und gezielt lesen; Unteragenten und Workflows nur fuer wir
 Arbeit; lokal die betroffenen Pruefstaende, die volle Suite beim Bump und bei breiten Aenderungen (alle
 faehrt die CI an jedem PR); kein Polling, Kontroll-Termine hoechstens alle vier Stunden, nach drei
 leeren aufhoeren; eine gegnerische Runde mit Schutzziel, eine weitere nur bei einem Fund an der
-Sicherheitslinie; kurz berichten; andere Sitzungen nur anschreiben, wenn sie etwas tun muessen.
+Sicherheitslinie; kurz berichten.
 **Sparsam heisst nicht ungeprueft** — gemessen wird weiter, nur nicht zweimal. (CLAUDE.md, Kopf.)
+
+**Konstant im Austausch, beim Ereignis** (Fernando, 22.12.2026): was eine andere Sitzung trifft, sagst du ihr
+sofort und direkt, in EINER kurzen Nachricht (`wer <Stelle>` nennt die Adresse). Was liegen bleibt, sammelt
+zweimal am Tag die Austausch-Runde ein (`docs/AGENTEN-NETZ.md` §2).
+**Nichts ueberbauen** (Fernando, 22.12.2026): die kleinste Aenderung, die den gemessenen Fehler schliesst. Vor
+einem neuen Werkzeug oder Dokument: gibt es das schon, und wie oft haette es geholfen?
 
 ## 0 · Vor dem ersten Edit
 
 ```
 git fetch origin main && git status         # bist du auf dem aktuellen Stand?
-sed -n '1,40p' STATUS.md                     # was ist gerade in Arbeit?
+ls docs/status/2* | tail -5                  # die neuesten Routine-Eintraege, je eine Datei (aeltere: STATUS.md §0)
 node scripts/austausch.mjs holen             # was haben ANDERE Sitzungen gefunden, gefragt, vorgeschlagen — und wer arbeitet parallel?
+node scripts/austausch.mjs wer gsFoo         # wer aendert diese Funktion (Datei, Ordner) gerade — mit der Adresse seiner Sitzung
 ```
 
-Du bist nicht die einzige Sitzung. Was du findest und nicht selbst behebst,
+Du bist nicht die einzige Sitzung. **Miteinander reden braucht keine Erlaubnis** (Fernando,
+21.12.2026: „Lass sie kommunizieren"): dem Koordinator berichten, die Nummer nehmen, die er
+vergibt, eine andere Sitzung fragen oder ihr antworten tust du von selbst; Fernandos Ja braucht,
+was in `docs/AGENTEN-NETZ.md` §4 steht. Was du findest und nicht selbst behebst,
 was du nicht messen konntest und was dir einfaellt, gehoert aufs Brett
 (`node scripts/austausch.mjs hilfe`, Regeln: `docs/austausch/README.md`) —
-und der STATUS-Eintrag am Ende traegt zwei feste Zeilen: `**Offen:**` (mit
+und dein Eintrag am Ende (`docs/status/`) traegt zwei feste Zeilen: `**Offen:**` (mit
 `brett:<id>` oder „nichts") und `**Nicht geprüft:**`. `holen` zeigt zuerst DICH
 BETREFFEND (fremder Halt auf deinen Dateien, Veto gegen deinen Eintrag, Antworten und
-Lieferungen auf deine Fragen, nicht Gepushtes — „dein" heisst: von dir geschrieben, nicht: liegt
-in deinem Arbeitsbaum); eine Aufgabe nimmst du mit `nehme <id>` (auf Stufe 1 nur, was dir
-aufgetragen oder zugestellt ist — `docs/AGENTEN-NETZ.md` §4) und gibst sie mit
+Lieferungen auf deine Fragen, GLEICHE STELLE — ein anderer Branch aendert dieselbe Funktion, mit der
+Adresse seiner Sitzung: absprechen, wer zuerst merged —, nicht Gepushtes — „dein" heisst: von dir geschrieben, nicht: liegt
+in deinem Arbeitsbaum); eine Aufgabe nimmst du mit `nehme <id>` (auch ohne Auftrag:
+Stufe 3 gilt seit 23.12.2026, `docs/AGENTEN-NETZ.md` §4; Fernando fragst du nicht einzeln, sondern mit
+`neu frage --an fernando`, und arbeitest weiter) und gibst sie mit
 `lage --phase fertig` frei, einen Halt setzt `halt` (Funktionsnamen oder Pfade — nie
 `STATUS.md` oder `index.html` als Ganzes), `naechste` holt selbst und endet unter einem fremden
 Bump-Halt mit Exit 1 (README „Der Schwarm"). Was eine Austausch-Runde schreibt, traegt als `von`
@@ -120,8 +132,9 @@ ersetzen, und die Pruefstaende beider Seiten an die vereinte Form anpassen,
 nicht ruhigstellen (CLAUDE.md §5, §7.1).
 
 Welche Nummer frei ist: `node scripts/austausch.mjs naechste` (nach `holen`) — sie
-rechnet die Branches mit, die noch nicht auf main sind. „Die naechste nach main"
-trugen am 16.11.2026 vier Branches zugleich.
+rechnet die Branches mit, die noch nicht auf main sind, und was der Koordinator in
+`docs/WARTESCHLANGE.md` schon versprochen hat. Vergeben wird die Nummer von ihm: `naechste`
+nennt seine Adresse. „Die naechste nach main" trugen am 16.11.2026 vier Branches zugleich.
 
 Vier Marker, immer zusammen (`robust_check` „Changelog“ haelt sie zusammen) — gesetzt mit
 `node scripts/_bump.js --von vA.B --nach vC.D [--kennung alt:neu] [--basis <ref>]` (seit v33.72; der Kopf der
@@ -141,8 +154,10 @@ Inline hoechstens 20 Eintraege — der aelteste wandert an den ANFANG von
 
 ## 8 · Doku
 
-- `STATUS.md`: Routine-Eintrag oben (`### <Datum> (<kuerzel>) - vXX.YY: <Satz>`)
-  UND die Stand-Zeile in §1 (`**Version**: \`vXX.YY\``). Beides.
+- Dein Routine-Eintrag ist eine eigene Datei: `docs/status/<Datum>-<kuerzel>.md`
+  (`### <Datum> (<kuerzel>) - vXX.YY: <Satz>`; Form und Grund: `docs/status/README.md`), nicht mehr oben
+  in `STATUS.md` — dort kollidierte jede Sitzung mit jeder. UND die Stand-Zeile in `STATUS.md` §1
+  (`**Version**: \`vXX.YY\``). Beides.
 - `CLAUDE.md` §7.1: die Regel, die du gelernt hast — als Kasten, mit Version.
 - Diese `docs/memory/`-Dateien, wenn sich eine Regel oder ein Eigner aendert.
 - Ein Befund ist ein Protokoll: alte Messungen werden nicht auf den heutigen
@@ -174,7 +189,12 @@ v33.55 waren danach Worker, Manifest, `_redirects`, der Seiten-Block und elf
 Pruefstands-Faelle weg; nur der gepushte Zwischenstand-Commit stand noch, und
 mit ihm verschwanden auch die nachinstallierten Android-Werkzeuge (`apk_check`
 sagt dann „nicht pruefbar", nie gruen). Ein Commit + Push je fertigem Teil
-kostet nichts; der Merge buendelt sie ohnehin.
+genuegt aber: gratis ist er nicht. An einem offenen PR kostet er eine CI-Stunde,
+und Cloudflare baut jeden Push jedes Branches, hoechstens 500 im Monat — danach
+kommt voraussichtlich auch `main` nicht mehr live. **Aendert der Push nichts an der App (Brett,
+Doku), beginnt die Nachricht mit `[CF-Pages-Skip]`** — nie `[skip ci]`, nie an einem
+Commit, der die App aendert. Nach einem Merge den Lauf „Cloudflare Pages" auf dem
+Merge-Commit ansehen: rot oder keiner heisst nicht live (CLAUDE.md §6).
 
 Nie direkt auf `main`. Nie DDL auf der Produktivdatenbank — Migrationen
 liegen in `supabase/migrations/` und heissen „nicht angewandt", bis Fernando

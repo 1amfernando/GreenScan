@@ -43,8 +43,11 @@
 --   5) Rangliste nachziehen: total_correct/total_attempts = GREATEST(alt,
 --      Zählung) — dieselbe „kein Rückschritt"-Regel wie in v26.72/v30.80.
 --   6) Zweiter Block, eigene Transaktion: ein CHECK auf daily_quizzes, dass
---      jede Frage in einem der drei Formate steht (Option 0 muss entscheidbar
---      sein). Heute erfüllen es alle 203 (gemessen). Eine künftige Frage in
+--      jede Frage in einem der drei Formate steht UND genau eine richtige
+--      Option hat (seit 22.12.2026, `fn_quiz_frage_lesbar`: vorher genügte
+--      „Option 0 ist entscheidbar" — {answers:[4 Stück], correct:9} ging durch
+--      und wäre für alle unbeantwortbar gewesen). Heute erfüllen es alle 238
+--      (22.12.2026, nur lesend gemessen: 5 Array, 173 answers, 60 choices). Eine künftige Frage in
 --      einem vierten Format scheitert damit LAUT beim Einfügen, statt still
 --      für alle unbeantwortbar zu sein.
 --
@@ -272,6 +275,28 @@ COMMIT;
 --     Fehlermeldung nennt die Zeile.
 BEGIN;
 
+-- Lesbar heisst: für JEDE Option entscheidbar, und GENAU EINE ist richtig.
+CREATE OR REPLACE FUNCTION public.fn_quiz_frage_lesbar(p_options jsonb)
+RETURNS boolean
+LANGUAGE sql
+IMMUTABLE
+PARALLEL SAFE
+SET search_path TO 'pg_catalog'
+AS $$
+  SELECT COALESCE((
+    SELECT count(*) >= 2 AND bool_and(e.ok IS NOT NULL) AND count(*) FILTER (WHERE e.ok) = 1
+      FROM (SELECT public.fn_quiz_option_correct(p_options, i) AS ok
+              FROM generate_series(0, (CASE jsonb_typeof(p_options)
+                     WHEN 'array'  THEN jsonb_array_length(p_options)
+                     WHEN 'object' THEN CASE WHEN jsonb_typeof(COALESCE(p_options -> 'answers', p_options -> 'choices')) = 'array'
+                                             THEN jsonb_array_length(COALESCE(p_options -> 'answers', p_options -> 'choices')) ELSE 0 END
+                     ELSE 0 END) - 1) AS i) e), false)
+$$;
+COMMENT ON FUNCTION public.fn_quiz_frage_lesbar(jsonb) IS
+  'Kann der Server diese Frage werten? Mindestens zwei Optionen, jede entscheidbar (fn_quiz_option_correct), genau eine richtig. Träger des CHECK daily_quizzes_options_format_chk.';
+REVOKE EXECUTE ON FUNCTION public.fn_quiz_frage_lesbar(jsonb) FROM public;
+GRANT EXECUTE ON FUNCTION public.fn_quiz_frage_lesbar(jsonb) TO authenticated, anon, service_role;
+
 DO $do$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint
@@ -279,11 +304,11 @@ BEGIN
                     AND conname  = 'daily_quizzes_options_format_chk') THEN
     ALTER TABLE public.daily_quizzes
       ADD CONSTRAINT daily_quizzes_options_format_chk
-      CHECK (public.fn_quiz_option_correct(options, 0) IS NOT NULL);
+      CHECK (public.fn_quiz_frage_lesbar(options));
   END IF;
 END $do$;
 
 COMMENT ON CONSTRAINT daily_quizzes_options_format_chk ON public.daily_quizzes IS
-  'v32.65: jede Frage muss in einem Format stehen, das fn_quiz_option_correct lesen kann — sonst wäre sie für alle unbeantwortbar (so geschehen 01.–07.09.2026 für 198 von 203 Fragen).';
+  'v32.65: jede Frage muss in einem Format stehen, das fn_quiz_option_correct lesen kann, mit genau einer richtigen Option — sonst wäre sie für alle unbeantwortbar (so geschehen 01.–07.09.2026 für 198 von 203 Fragen).';
 
 COMMIT;

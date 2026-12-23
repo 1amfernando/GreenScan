@@ -25,6 +25,11 @@ import crypto from 'node:crypto';
 import os from 'node:os';
 
 export const ORDNER = 'docs/austausch/eintraege';
+export const STATUS_ORDNER = 'docs/status';   // die Routine-Eintraege, je eine Datei (seit 22.12.2026) — Leser: statusDatei
+// Cloudflare baut JEDEN Push jedes Branches, im Gratis-Tarif hoechstens 500-mal im Monat (CLAUDE.md §6). Steht diese Marke GANZ VORN
+// in der Nachricht, entfaellt der Bau; GitHub Actions kennt sie nicht und laeuft weiter (`[skip ci]` hielte auch die CI an). Ein
+// Brett-Commit aendert nichts an der App — darum steht sie in jedem Befehl, den das Werkzeug dafuer nennt.
+export const OHNE_BAU = '[CF-Pages-Skip]';
 
 // ── Das Vokabular. Die Liste ist die Pruefung.
 export const ARTEN = Object.assign(Object.create(null), {
@@ -290,7 +295,8 @@ export function geltungNorm(g) { return String(g == null ? '' : g).trim().replac
 // Dateien, die (fast) jede Sitzung anfasst: eine Geltung darauf wirkt wie * (gemessen 17.11.2026:
 // von 16 frischen Branches aendern 12 STATUS.md und 12 index.html). Fuer die App: Funktionsnamen.
 export const ZU_BREIT = {
-  'STATUS.md': 'jede Sitzung schreibt dort ihren Eintrag (CLAUDE.md §5) — das wirkt wie *',
+  'STATUS.md': 'jede Sitzung aendert dort den Stand (CLAUDE.md §5) — das wirkt wie *',
+  [STATUS_ORDNER]: 'jede Sitzung legt dort ihren Eintrag an (CLAUDE.md §5) — das wirkt wie *',
   'index.html': 'die App als Ganzes wirkt wie * — Funktionsnamen nennen (z.B. gsEscHtml, _gsArtAnzeige)',
 };
 export function geltungFehler(g0) {
@@ -1867,13 +1873,86 @@ export function frischeZweige(wurzel, jetzt, tage) {
   return aus;
 }
 
+// ── Das Adressbuch: welche SITZUNG arbeitet auf diesem Branch? (22.12.2026, Fernando: „Verbinde alle agenten. Lass sie
+//    kommunizieren".) Gemessen an dem Abend: drei Sitzungen bauten, ohne dass der Koordinator sie kannte, zwei davon unter
+//    Nummern, die schon vergeben waren — und wer sie anschreiben wollte, musste alle Sitzungen des Kontos durchsuchen. Die
+//    Adresse stand die ganze Zeit im Repo: jeder Commit einer Claude-Sitzung traegt die Zeile
+//    „Claude-Session: https://claude.ai/code/session_…".
+//    Gelesen wird der neueste EIGENE Commit des Branches, der eine traegt. Eigen heisst: auf der Erst-Eltern-Linie von
+//    origin/main..<ref> — was ein Merge von main mitbringt, schrieb eine andere Sitzung (gemessen: ueber die letzten acht
+//    Commits gezaehlt, hiess der Besitzer zweimal falsch).
+//    Ein Branch ganz auf main hat keinen Commit mehr, den main nicht hat: dann zaehlt seine Erst-Eltern-Linie bis zu dem Commit, an
+//    dem sie auf die von main trifft. Beginnt sie schon dort, hat er noch nichts Eigenes (`leer`) — die Zeile an seiner Spitze
+//    gehoerte dem, der zuletzt gemergt hat.
+//    Das ist eine AUSKUNFT, kein Beleg: die Zeile kann jeder schreiben, der pushen darf. Sie entscheidet nichts am Brett (wer
+//    „ich" bin, sagt weiter der Branch) — sie sagt nur, wen man fragen kann.
+const SITZUNG_ZEILE = /^[ \t]*Claude-Session:[ \t]*https:\/\/claude\.ai\/code\/(session_[A-Za-z0-9]{8,64})[ \t]*$/gm;
+// Ein Squash traegt mehrere Zeilen: die letzte gilt.
+export function sitzungAusText(text) { let s = null; for (const m of String(text || '').matchAll(SITZUNG_ZEILE)) s = m[1]; return s; }
+const ADRESSE_COMMITS = 200;
+// { sitzung, weitere: [frueher auf diesem Branch], eigene: Zahl der eigenen Commits, aufMain, leer, grund }
+export function sitzungAm(wurzel, rev, merk) {
+  const NL = { ohneNachladen: true }, MAIN = 'refs/remotes/' + REMOTE + '/main';
+  const lesen = (args) => {
+    const roh = git(wurzel, ['log', '--first-parent', '--no-show-signature', '--format=%x1e%H%x1f%B'].concat(args, ['--']), NL);
+    return roh == null ? null : roh.split('\x1e').slice(1).map(x => { const i = x.indexOf('\x1f'); return { commit: x.slice(0, i).trim(), sitzung: sitzungAusText(x.slice(i + 1)) }; });
+  };
+  const nichts = (grund) => ({ sitzung: null, weitere: [], eigene: null, aufMain: false, leer: false, grund });
+  if (git(wurzel, ['rev-parse', '--verify', '--quiet', MAIN + '^{commit}'], NL) == null) return nichts('origin/main ist nicht bekannt');
+  const antwort = (l, aufMain) => { const alle = [...new Set(l.map(x => x.sitzung).filter(Boolean))]; return { sitzung: alle[0] || null, weitere: alle.slice(1), eigene: aufMain ? 0 : l.length, aufMain, leer: !l.length, grund: null }; };
+  const l = lesen(['-n', String(ADRESSE_COMMITS), MAIN + '..' + rev]);
+  if (l == null) return nichts('nicht lesbar');
+  // Ohne gemeinsamen Vorfahr (flacher Klon) ist nicht bekannt, wo main aufhoert: dann hiessen Commits von main „eigene" und die Adresse
+  // waere die des letzten Mergers (gemessen: 2 von 162 Branches im flachen Klon einer Cloud-Sitzung).
+  if (l.length && git(wurzel, ['merge-base', MAIN, rev], NL) == null) return nichts('kein gemeinsamer Vorfahr mit origin/main — flacher Klon? `git fetch --unshallow`');
+  if (l.length) return antwort(l, false);
+  merk = merk || {};
+  if (!merk.mainLinie) merk.mainLinie = new Set((git(wurzel, ['rev-list', '--first-parent', '-n', '5000', MAIN], NL) || '').split('\n').filter(Boolean));
+  const kette = lesen(['-n', String(ADRESSE_COMMITS), rev]) || [], ab = kette.findIndex(x => merk.mainLinie.has(x.commit));
+  return antwort(ab < 0 ? kette : kette.slice(0, ab), true);
+}
+// Welche Sitzung bin ICH? Zuerst die Umgebung: „cse_X" in CLAUDE_CODE_REMOTE_SESSION_ID ist die Sitzung, die in den Commits „session_X"
+// heisst. Sonst die Commits von HEAD — aber nur, was auf keinem ANDEREN Branch von origin liegt: wer auf dem Branch eines anderen
+// weiterbaut und noch nichts committet hat, erbt dessen Zeile und hielte sich fuer ihn; dann bliebe genau der Zusammenstoss still, der dort
+// am ehesten passiert. Im Zweifel null: lieber einen eigenen Branch zu viel gemeldet als einen fremden verschwiegen.
+export function eigeneSitzung(wurzel, umgebung, ez) {
+  const m = String((umgebung || {}).CLAUDE_CODE_REMOTE_SESSION_ID || '').match(/^(?:cse|session)_([A-Za-z0-9]{8,64})$/);
+  if (m) return 'session_' + m[1];
+  const meine = eigeneNamen(ez).map(n => '--exclude=' + REMOTE + '/' + n.replace(/^sitzung\//, ''));
+  const roh = git(wurzel, ['log', '--first-parent', '--no-show-signature', '--format=%x1e%B', '-n', String(ADRESSE_COMMITS), 'HEAD', '--not'].concat(meine, ['--remotes=' + REMOTE, '--']), { ohneNachladen: true });
+  for (const x of String(roh || '').split('\x1e').slice(1)) { const s = sitzungAusText(x); if (s) return s; }
+  return null;
+}
+export function sitzungenDerZweige(wurzel, refs) { const merk = {}, aus = new Map(); for (const r of refs) aus.set(r, sitzungAm(wurzel, 'refs/remotes/' + r, merk)); return aus; }
+// Wen fragt man zu diesem Eintrag? Den, der ihn schrieb: der Commit, der seine Datei auf dem Branch des Schreibers (`von`) anlegte
+// (`beimSchreiber`). Gibt es den Branch nicht mehr, der Commit, der sie dorthin brachte, wo sie gelesen wurde (`ref`) — meist derselbe,
+// nach `ernten` oder einem Cherry-Pick aber der, der sie holte; darum sagt die Anzeige dann nicht „schrieb". Traegt keiner eine Zeile:
+// die Sitzung, die auf dem Branch des Schreibers arbeitet.
+export function sitzungDesEintrags(wurzel, e, ref) {
+  const NL = { ohneNachladen: true };
+  const pfad = e && (e._pfad || (e._datei ? ORDNER + '/' + String(e.id || '').slice(0, 7) + '/' + e._datei : null));
+  const anlage = (rev) => {
+    const roh = pfad ? git(wurzel, ['--literal-pathspecs', 'log', '--no-show-signature', '--diff-filter=A', '-n', '1', '--format=%H%x1f%B', rev, '--', pfad], NL) : null, i = roh ? roh.indexOf('\x1f') : -1;
+    const s = i > 0 ? sitzungAusText(roh.slice(i + 1)) : null;
+    return s ? { sitzung: s, commit: roh.slice(0, i).trim() } : null;
+  };
+  let z = e && /^sitzung\//.test(String(e.von || '')) ? REMOTE + '/' + String(e.von).replace(/^sitzung\//, '') : null;
+  if (z && git(wurzel, ['rev-parse', '--verify', '--quiet', 'refs/remotes/' + z + '^{commit}'], NL) == null) z = null;
+  const beim = z ? anlage('refs/remotes/' + z) : null;
+  if (beim) return Object.assign(beim, { zweig: z, beimSchreiber: true });
+  const hier = anlage(ref);
+  if (hier) return hier;
+  if (z) { const a = sitzungAm(wurzel, 'refs/remotes/' + z); if (a.sitzung) return { sitzung: a.sitzung, zweig: z }; }
+  return null;
+}
+
 // ── Vergebene Versionen und STATUS-Kuerzel. Gemessen am 16.11.2026: v33.59 war auf
 //    VIER Branches zugleich vergeben, v33.61 auf zwei, das Kuerzel (je) auf sechs —
 //    jede Sitzung nahm „die naechste nach main", keine sah die anderen. Wer als
 //    Zweiter merged, nummeriert um (fuenf Marken und der Eintrag in GS_RELEASES).
 //    Gerechnet aus den Spitzen der frischen Branches; niemand muss etwas melden.
 //    Gelesen werden nur sw.js (klein, traegt die Version, robust_check haelt sie mit
-//    GS_VERSION gleich) und der juengste Kopf in STATUS.md §0.
+//    GS_VERSION gleich) und die Koepfe der Eintraege, in STATUS.md §0 und als Datei (docs/status/).
 const SW_VERSION = /\bVERSION\s*=\s*'gs-(v\d+\.\d+)'/;
 // Mehr als 20 Versionen ueber main ist kein Bump, sondern ein Tippfehler oder ein Angriff
 // (gemessen: ein Branch mit gs-v99.99 liess `naechste` fuer immer v100.00 empfehlen).
@@ -1913,6 +1992,21 @@ export function markenAus(swText, statusText) {
   }
   return { version, kuerzel, alle };
 }
+export function kuerzelVon(ueberschrift) { return (KOPF_KUERZEL.exec(ueberschrift) || [])[1] || null; }
+// Die Eintraege in §0 mit Kuerzel, oberster zuerst.
+function koepfe0(statusText) {
+  const s = statusText ? statusZeilen(statusText) : null;
+  return s && !s.grund ? s.alleKoepfe.map(h => ({ kuerzel: kuerzelVon(h), titel: h.trim() })).filter(x => x.kuerzel) : [];
+}
+// Die Kuerzel EINER Eintragsdatei — zum ZAEHLEN nachsichtig: vergeben ist ein Kuerzel auch dann, wenn die Form nicht stimmt (Titelzeile
+// davor, BOM, zwei Eintraege, fett, falsches Datum, nur im Namen). Streng ist A4, aber nur auf dem Branch selbst; hier hiesse das
+// Kuerzel sonst still „frei" (Gegenpruefung 22.12.). Drei Buchstaben NUR im Namen sind eher ein Wort (fix, neu): die zaehlen nicht.
+function dateiKoepfe(pfad, text) {
+  const aus = [...text.matchAll(/^\uFEFF?#{1,6}[ \t]+[*_]*(\d{4}-\d{2}-\d{2}[*_]*[ \t]+[*_]*\(([a-z]{1,3})\).*)$/gm)].map(m => ({ kuerzel: m[2], titel: m[1].trim() }));
+  const n = (NAME_KUERZEL.exec(pfad.toLowerCase()) || [])[1];
+  if (n && n.length < 3) aus.push({ kuerzel: n, titel: pfad });
+  return aus;
+}
 // Der Titel des Release-Eintrags zu einer Version — aus der Inline-Liste in index.html oder
 // aus dem Archiv (data/releases.v1.js). Er ist die IDENTITAET einer Vergabe: dieselbe Version
 // mit demselben Titel ist derselbe Release (eine Kopie, ein Vorfahr, der squash-gemergte Stand);
@@ -1942,7 +2036,38 @@ export function releaseTitel(texte, version) {
 // Nachlade-Prozesse bei sechs Branches, auch mit `--nur-lokal` (Gegenpruefung 3). Fehlt eine Datei, die die
 // Rechnung braucht, ist sie NICHT rechenbar, und `grund` nennt Branch und Datei: eine Nummer ohne STATUS.md
 // oder Titel waere still falsch (kein Kuerzel, kein „ueberholt").
-const MARKEN_DATEIEN = ['sw.js', 'STATUS.md', 'index.html', 'data/releases.v1.js'];
+// Die Reihe des Koordinators: welche Nummern sind VERSPROCHEN, bevor ein Branch sie traegt? (22.12.2026) An dem Tag hatte er v33.121 bis
+// v33.124 vergeben; zwei neue Sitzungen fragten `naechste` und nahmen v33.121 und v33.122, denn was nur versprochen ist, stand auf keinem
+// Branch. Koordinator ist, wer REIHE_DATEI fuehrt (CLAUDE.md §5). Gelesen wird die oberste Reihe in der Form, in der er sie ohnehin
+// schreibt: „**Reihe:** Eibe v33.121 → Lina v33.122 → 5b .123". Das ist Freitext aus fremder Hand: er laesst eine Nummer hoechstens
+// UEBERSPRINGEN (eine Luecke kostet nichts, eine doppelte Nummer eine CI-Stunde) und nennt nie eine frei. Es zaehlt nur, was ueber main
+// liegt, hoechstens SPRUNG_MAX darueber.
+export const REIHE_DATEI = 'docs/WARTESCHLANGE.md';
+// Die Reihe endet am ersten Satzende hinter ihrem letzten Pfeil, beides ausserhalb einer Klammer: „… → (kia). Nummern ab v33.125 vergebe ich
+// erst beim Einreihen" verspricht v33.125 niemandem (22.12.2026, 14:19 UTC). Ohne Pfeil oder in einer Klammer, die nie zugeht, gilt die ganze
+// Zeile: eine Nummer zu viel kostet eine Luecke, eine zu wenig vergibt sie doppelt.
+function reiheEnde(zeile) {
+  let tief = 0;
+  const flach = zeile.replace(/[^]/g, c => { const drin = tief > 0; if (c === '(') tief++; else if (c === ')' && drin) tief--; return drin || c === '(' ? '_' : c; });
+  const ab = flach.lastIndexOf('→') + 1, satz = ab ? flach.slice(ab).search(/\.[*]*\s+(?=[*#„_A-ZÄÖÜ])/) : -1;
+  return satz < 0 ? zeile : zeile.slice(0, ab + satz);
+}
+export function reiheLesen(text, basis) {
+  const haupt = (/^v(\d+)\./.exec(String(basis || '')) || [])[1];
+  if (!haupt) return [];
+  for (const m of String(text || '').matchAll(/\*\*[^*\n]{0,60}\bReihe\b[^*\n]{0,60}:\*\*([^\n]*)/g)) {
+    const da = [];
+    // Bis zur naechsten fetten Ueberschrift („**Parallel offen:**"): dahinter steht etwas anderes. Fett INNERHALB der Reihe gehoert dazu.
+    for (const teil of reiheEnde(m[1].split(/\*\*[^*\n]{1,80}:\*\*/)[0]).split('→')) {
+      const zahl = /\bv(\d+\.\d+)\b|(?<![\w.])\.(\d{2,3})\b/g, name = teil.replace(zahl, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').replace(/^[\s/·,;:-]+|[\s/·,;:-]+$/g, '');
+      for (const z of teil.matchAll(zahl)) da.push({ wert: 'v' + (z[1] || haupt + '.' + z[2]), text: name });
+    }
+    // Die oberste Reihe MIT Nummern gilt; aeltere darunter sind ueberholt, auch wenn von der obersten nichts mehr ueber main liegt.
+    if (da.length) return da.filter((x, i) => versionLage(x.wert, basis) === 'drueber' && da.findIndex(y => y.wert === x.wert) === i);
+  }
+  return [];
+}
+const MARKEN_DATEIEN = ['sw.js', 'STATUS.md', 'index.html', 'data/releases.v1.js', STATUS_ORDNER, REIHE_DATEI];
 export function vergebeneMarken(wurzel, jetzt, tage) {
   const MAIN = 'refs/remotes/origin/main';
   if (git(wurzel, ['rev-parse', '--verify', '--quiet', MAIN]) == null) return { grund: 'origin/main ist nicht bekannt (kein Remote oder nie geholt) — vergebene Nummern lassen sich nicht rechnen' };
@@ -1986,6 +2111,40 @@ export function vergebeneMarken(wurzel, jetzt, tage) {
   }
   const basis = markenAus(blob(MAIN, 'sw.js'), blob(MAIN, 'STATUS.md'));
   if (versionNr(basis.version) == null) return { grund: 'auf origin/main steht in sw.js keine Version der Form gs-vXX.YY' };
+  // Die Eintraege mit Kuerzel, aus §0 und aus docs/status/ — EINE Rechnung fuer main, HEAD, jeden Branch, den Arbeitsbaum und die
+  // Abzweigstelle. Gelesen wird jede Fassung einmal, alle in EINEM Prozess.
+  const dateienVon = (ref) => [...(kennungen(ref) || [])].filter(([pfad]) => istEintragsPfad(pfad)).sort((x, y) => (x[0] < y[0] ? 1 : -1));
+  const inhalt = blobsLesen(wurzel, [MAIN, 'HEAD'].concat(mitZukunft.map(z => 'refs/remotes/' + z.ref)).flatMap(r => dateienVon(r).map(x => x[1])));
+  const eintraegeVon = (ref, statusText, texte) => koepfe0(statusText).concat(dateienVon(ref).flatMap(([pfad, oid]) => dateiKoepfe(pfad, String(texte.get(oid) || ''))));
+  const titelJe = (liste) => { const m = new Map(); for (const x of liste) { if (!m.has(x.kuerzel)) m.set(x.kuerzel, []); if (m.get(x.kuerzel).indexOf(x.titel) < 0) m.get(x.kuerzel).push(x.titel); } return m; };
+  const mainDateien = dateienVon(MAIN).flatMap(([pfad, oid]) => dateiKoepfe(pfad, String(inhalt.get(oid) || '')));
+  if (mainDateien.length) { basis.kuerzel = mainDateien[0].kuerzel; basis.alle = basis.alle.concat(mainDateien.map(x => x.kuerzel)); }
+  const mainKopf = titelJe(eintraegeVon(MAIN, blob(MAIN, 'STATUS.md'), inhalt));   // Kuerzel → seine Ueberschriften auf main
+  // Traegt main ein Kuerzel fuer etwas ANDERES? Behauptet wird es nur fuer Eintraege, die der Branch DAZUGELEGT hat: die Ueberschrift gab
+  // es an seiner Abzweigstelle nicht, und er hat jetzt mehr Eintraege mit dem Kuerzel als dort (oder sie steht zuoberst in §0 — dort
+  // steht der eigene). Alles andere ist ein alter Stand von main oder von einem gemergten Vorgaenger, seither umformuliert oder
+  // umnummeriert, und verschwindet beim Nachziehen. Fehlt die Abzweigstelle (flacher Klon) oder ihre Datei (Teilabruf), heisst
+  // es `ungeklaert`: ein voller Klon meldete „ueberholt", ein flacher schwieg (Gegenpruefung 22.12.).
+  const abzweigTitel = (ref) => {
+    const mb = (git(wurzel, ['merge-base', MAIN, ref], { ohneNachladen: true }) || '').trim(), da = mb ? kennungen(mb) : null;
+    if (!da) return null;
+    const st = da.has('STATUS.md') ? blob(mb, 'STATUS.md') : '', texte = blobsLesen(wurzel, dateienVon(mb).map(x => x[1]));
+    return st == null || texte.fehlt.length ? null : titelJe(eintraegeVon(mb, st, texte));
+  };
+  const ungeklaert = [];
+  const ueberholteKuerzel = (ref, name, eintraege, oben) => {
+    const aus = [];
+    let alt;
+    for (const [wert, titel] of titelJe(eintraege)) {
+      const fremd = mainKopf.has(wert) ? titel.filter(x => mainKopf.get(wert).indexOf(x) < 0) : [];
+      if (!fremd.length) continue;
+      if (alt === undefined) alt = abzweigTitel(ref);
+      if (!alt) { ungeklaert.push({ ref: name, wert }); continue; }
+      const davor = alt.get(wert) || [], dazugelegt = fremd.filter(x => davor.indexOf(x) < 0 && (x === oben || titel.length > davor.length));
+      if (dazugelegt.length) aus.push({ art: 'kuerzel', wert, titel: dazugelegt[0], mainTitel: mainKopf.get(wert)[0] });
+    }
+    return aus;
+  };
   // index.html ist gross (~6 MB): je Blob nur einmal lesen — viele Branches tragen denselben.
   const titelCache = new Map();
   const titelAus = (holeIndex, blobId, holeArchiv, version) => {
@@ -1997,11 +2156,13 @@ export function vergebeneMarken(wurzel, jetzt, tage) {
   };
   const refTitel = (ref, version) => titelAus(() => blob(ref, 'index.html'), (git(wurzel, ['rev-parse', '--verify', '--quiet', ref + ':index.html'], { ohneNachladen: true }) || '').trim(), () => blob(ref, 'data/releases.v1.js'), version);
   const mainTitel = (version) => refTitel(MAIN, version);
-  const mainKopf = new Map();   // Kuerzel → Ueberschrift auf main
-  { const st = blob(MAIN, 'STATUS.md'), s = st ? statusZeilen(st) : null; if (s && !s.grund) for (const h of s.alleKoepfe) { const k = (h.match(KOPF_KUERZEL) || [])[1]; if (k && !mainKopf.has(k)) mainKopf.set(k, h.trim()); } }
   const lies = (rel) => { try { return fs.readFileSync(path.join(wurzel, rel), 'utf8'); } catch (_) { return null; } };
-  const hier = markenAus(lies('sw.js'), lies('STATUS.md'));
-  const hierKopf = (() => { const t = lies('STATUS.md'), s = t ? statusZeilen(t) : null; return s && !s.grund ? s.ueberschrift.trim() : null; })();
+  const obenIn = (statusText) => { const s = statusText ? statusZeilen(statusText) : null; return s && !s.grund ? s.ueberschrift.trim() : null; };
+  const hier = markenAus(lies('sw.js'), null);
+  // Die Eintraege des Arbeitsbaums. Seine Vergaben sind ALLE Kuerzel, die main nicht kennt, das hoechste zuerst — nicht nur das
+  // hoechste: mit einem zweiten eigenen Eintrag verschwand sonst die Warnung zum ersten (Gegenpruefung 22.12.).
+  const hierEintraege = koepfe0(lies('STATUS.md')).concat(statusDateien(wurzel).filter(x => istEintragsPfad(x.pfad)).flatMap(x => dateiKoepfe(x.pfad, x.text)));
+  const hierFrei = [...titelJe(hierEintraege)].filter(([wert]) => !mainKopf.has(wert)).sort((x, y) => kuerzelVor(y[0], x[0]));
   const hierTitel = hier.version ? releaseTitel([[lies('index.html'), 'window.GS_RELEASES = ['], [lies('data/releases.v1.js'), 'GS_RELEASES_ARCHIVE']], hier.version) : null;
   const vorfahr = (a, b) => git(wurzel, ['merge-base', '--is-ancestor', a, b]) != null;
   const eineLinie = (a, b) => vorfahr(a, b) || vorfahr(b, a);
@@ -2023,13 +2184,17 @@ export function vergebeneMarken(wurzel, jetzt, tage) {
         if (titel && mt && titel !== mt) ueberholt.push({ ref: z.ref, art: 'version', wert: m.version, titel, mainTitel: mt });
       }
     }
-    const st = blob(voll, 'STATUS.md'), s = st ? statusZeilen(st) : null, kopfText = s && !s.grund ? s.ueberschrift.trim() : null;
-    if (m.kuerzel) {
-      if (mainKopf.has(m.kuerzel)) { if (kopfText && mainKopf.get(m.kuerzel) !== kopfText) ueberholt.push({ ref: z.ref, art: 'kuerzel', wert: m.kuerzel, titel: kopfText, mainTitel: mainKopf.get(m.kuerzel) }); }
-      else { k = m.kuerzel; dazu(kGruppen, k, { ref: z.ref, voll, titel: kopfText }); }
-    }
+    const st = blob(voll, 'STATUS.md'), eintraege = eintraegeVon(voll, st, inhalt);
+    for (const x of ueberholteKuerzel(voll, z.ref, eintraege, obenIn(st))) ueberholt.push(Object.assign({ ref: z.ref }, x));
+    // Vergeben ist JEDES Kuerzel, das main nicht kennt, einmal je Branch — in §0 nicht nur der oberste Kopf: am 22.12.2026 stand
+    // auf einem Branch (ll) ueber (lm), und `naechste` nannte (lm) frei.
+    for (const [wert, titel] of titelJe(eintraege)) if (!mainKopf.has(wert)) { k = k || wert; dazu(kGruppen, wert, { ref: z.ref, voll, titel: titel[0] }); }
     if (v || k) nachRef.push({ ref: z.ref, version: v, kuerzel: k });
   }
+  // In einem Stapel traegt der Nachfolger die Eintraege seiner Vorgaenger mit. Umnummerieren muss der, dessen Eintrag es ist —
+  // benennt der Nachfolger ihn in seinem Branch um, kollidiert er mit der Berichtigung des Vorgaengers.
+  const vomVorgaenger = (x, ref) => ueberholt.some(y => { const v = 'refs/remotes/' + y.ref; return y.art === 'kuerzel' && y.wert === x.wert && vorfahr(v, ref) && !vorfahr(ref, v); });
+  const ueberholtEigen = ueberholt.filter(x => x.art !== 'kuerzel' || !vomVorgaenger(x, 'refs/remotes/' + x.ref));
   // Linien: Vorfahr/Nachfahr ODER derselbe Titel ist dieselbe Vergabe (Union-Find je Wert).
   const linienAus = (liste) => {
     const eltern = liste.map((_, i) => i), wurzelVon = (i) => (eltern[i] === i ? i : (eltern[i] = wurzelVon(eltern[i])));
@@ -2050,27 +2215,36 @@ export function vergebeneMarken(wurzel, jetzt, tage) {
   // Vorfahr sein reicht nicht: ein HEAD ohne eigenen Commit IST main und damit Vorfahr jedes
   // Branches. Ein Nachfahr von HEAD gehoert nur dann zur eigenen Linie, wenn HEAD die Nummer
   // schon COMMITTET traegt; ein Vorfahr von HEAD (HEAD enthaelt ihn) immer.
-  const kopfMarken = markenAus(blob('HEAD', 'sw.js'), blob('HEAD', 'STATUS.md'));
-  const eigeneLinie = (v, wert, art) => vorfahr(v, 'HEAD') || ((art === 'version' ? kopfMarken.version : kopfMarken.kuerzel) === wert && vorfahr('HEAD', v));
-  const fremdeLinien = (g, titel, art) => !g ? [] : g.linien.filter((l, i) => !(titel && g._titel[i].indexOf(titel) >= 0) && !g._voll[i].some(v => eigeneLinie(v, g.wert, art))).map(l => l.refs).flat().sort();
+  const kopfMarken = markenAus(blob('HEAD', 'sw.js'), null), kopfKuerzel = eintraegeVon('HEAD', blob('HEAD', 'STATUS.md'), inhalt).map(x => x.kuerzel);
+  const eigeneLinie = (v, wert, art) => vorfahr(v, 'HEAD') || ((art === 'version' ? kopfMarken.version === wert : kopfKuerzel.indexOf(wert) >= 0) && vorfahr('HEAD', v));
+  const fremdeLinien = (g, titel, art) => !g ? [] : g.linien.filter((l, i) => !titel.some(x => x && g._titel[i].indexOf(x) >= 0) && !g._voll[i].some(v => eigeneLinie(v, g.wert, art))).map(l => l.refs).flat().sort();
   const hierLage = versionLage(hier.version, basis.version), hierV = hierLage === 'drueber' ? hier.version : null;
-  const hierK = hier.kuerzel && !mainKopf.has(hier.kuerzel) ? hier.kuerzel : null;
-  const auchAuf = { version: fremdeLinien(versionen.find(x => x.wert === hierV), hierTitel, 'version'), kuerzel: fremdeLinien(kuerzel.find(x => x.wert === hierK), hierKopf, 'kuerzel') };
+  const hierK = hierFrei.length ? hierFrei[0][0] : null;
+  const doppelt = hierFrei.map(([wert, titel]) => ({ kuerzel: wert, refs: fremdeLinien(kuerzel.find(x => x.wert === wert), titel, 'kuerzel') })).filter(x => x.refs.length);
+  // Im Stapel traegt der Arbeitsbaum die Nummer seines Vorgaengers mit (ein Branch, den HEAD enthaelt): sie ist dessen. Der eigene
+  // Branch steht hier nicht zur Wahl — frischeZweige laesst ihn aus.
+  const hierG = versionen.find(x => x.wert === hierV), versionGeerbt = !!hierG && hierG._voll.flat().some(v => vorfahr(v, 'HEAD'));
+  const auchAuf = { version: fremdeLinien(hierG, [hierTitel], 'version'), kuerzel: [...new Set(doppelt.flatMap(x => x.refs))].sort() };
   const hierUeberholt = { version: null, kuerzel: null };
   if (hier.version && !hierV) { const mt = mainTitel(hier.version); if (hierTitel && mt && hierTitel !== mt) hierUeberholt.version = mt; }
-  if (hier.kuerzel && mainKopf.has(hier.kuerzel) && hierKopf && mainKopf.get(hier.kuerzel) !== hierKopf) hierUeberholt.kuerzel = mainKopf.get(hier.kuerzel);
+  { const x = ueberholteKuerzel('HEAD', null, hierEintraege, obenIn(lies('STATUS.md'))).find(y => !vomVorgaenger(y, 'HEAD')); if (x) hierUeberholt.kuerzel = x.mainTitel; }
   for (const g of versionen.concat(kuerzel)) { delete g._voll; delete g._titel; }
   // Die eigenen Marken zaehlen mit: wer (jg) schon traegt, bekommt fuer einen WEITEREN Eintrag (jh).
-  const maxV = Math.max(versionNr(basis.version), ...versionen.map(x => versionNr(x.wert)), hierV ? versionNr(hierV) : 0);
+  // Der Koordinator: wer REIHE_DATEI anders traegt als main. Tragen sie mehrere (wer seinen Branch eingezogen hat, traegt eine Kopie),
+  // gilt der juengste Commit an der Datei — nicht der juengste Branch.
+  const reiheOid = (ref) => (kennungen(ref) || new Map()).get(REIHE_DATEI) || null, reiheZeit = (ref) => Number(git(wurzel, ['log', '-1', '--format=%ct', ref, '--', REIHE_DATEI], { ohneNachladen: true })) || 0;
+  const fuehrt = zweige.map(z => 'refs/remotes/' + z.ref).filter(r => reiheOid(r) && reiheOid(r) !== reiheOid(MAIN)).map(r => ({ r, t: reiheZeit(r) })).sort((a, b) => b.t - a.t);
+  const reihe = fuehrt.length ? { ref: fuehrt[0].r.replace(/^refs\/remotes\//, ''), sitzung: sitzungAm(wurzel, fuehrt[0].r).sitzung || null, nummern: reiheLesen(blob(fuehrt[0].r, REIHE_DATEI), basis.version) } : null;
+  const maxV = Math.max(versionNr(basis.version), ...versionen.map(x => versionNr(x.wert)), ...(reihe ? reihe.nummern.map(x => versionNr(x.wert)) : []), hierV ? versionNr(hierV) : 0);
   const alleK = basis.alle.concat(kuerzel.map(x => x.wert), hierK ? [hierK] : []).sort(kuerzelVor);
   return {
     basis: { version: basis.version, kuerzel: basis.kuerzel },
-    hier: { version: hierV, kuerzel: hierK, auchAuf, ueberholt: hierUeberholt, unplausibel: hierLage === 'zuweit' ? hier.version : null },
-    versionen, kuerzel, ueberholt: ueberholt.sort((a, b) => a.ref.localeCompare(b.ref) || a.art.localeCompare(b.art)), nachRef, unplausibel, zukunft: zweige.zukunft || [],
-    naechsteVersion: versionAus(maxV + 1), naechstesKuerzel: alleK.length ? kuerzelNach(alleK[alleK.length - 1]) : null,
+    hier: { version: hierV, versionGeerbt, kuerzel: hierK, auchAuf, doppelt, ueberholt: hierUeberholt, unplausibel: hierLage === 'zuweit' ? hier.version : null },
+    versionen, kuerzel, ueberholt: ueberholtEigen.sort((a, b) => a.ref.localeCompare(b.ref) || a.art.localeCompare(b.art)), ungeklaert, nachRef, unplausibel, zukunft: zweige.zukunft || [],
+    reihe, naechsteVersion: versionAus(maxV + 1), naechstesKuerzel: alleK.length ? kuerzelNach(alleK[alleK.length - 1]) : null,
     // Ohne Kuerzel der Grund, als Satz (Gegenpruefung 5, Skeptiker: `naechste` druckte „STATUS-Kuerzel: (null)"). `naechstesKuerzel`
     // bleibt null — wer es als JSON liest, sieht dieselbe Lage wie bisher und daneben, warum.
-    naechstesKuerzelGrund: alleK.length ? null : (blob(MAIN, 'STATUS.md') == null ? 'origin/main traegt hier keine lesbare STATUS.md' : 'in STATUS.md auf origin/main steht kein Eintrag mit Kuerzel (Ueberschrift „JJJJ-MM-TT (xy) …"), und weder ein frischer Branch noch dein Arbeitsbaum traegt eines'),
+    naechstesKuerzelGrund: alleK.length ? null : (blob(MAIN, 'STATUS.md') == null ? 'origin/main traegt hier keine lesbare STATUS.md' : 'auf origin/main traegt weder STATUS.md §0 noch docs/status/ einen Eintrag mit Kuerzel (Ueberschrift „JJJJ-MM-TT (xy) …"), und weder ein frischer Branch noch dein Arbeitsbaum traegt eines'),
   };
 }
 
@@ -2321,7 +2495,10 @@ export function marken(e, abl, quelltext) {
   // Branch schrieb so eigene Zeilen in die Ausgabe jedes Lesers („DICH BETREFFEND", eine GELIEFERT-Zeile mit Befehl). Jetzt eine Zeile:
   // Umbrueche werden zu „ · ", der Rest geht durch fremd (die Quelle streng — sie ist ein Ref-Name).
   if (zs && zs.anderswo) m.push('auf ' + (zs.anderswo._quelle ? fremd(zs.anderswo._quelle, 120, { streng: true }) : 'einem anderen Branch') + ' als erledigt geschlossen (' + (zs.anderswo.wohin ? fremd(String(zs.anderswo.wohin).split(/\r?\n/).map(x => x.trim()).filter(Boolean).join(' · '), 160) : '?') + ') — in diesem Baum noch nicht');
-  if (e.art === 'frage') m.push('ohne Antwort' + (e.an === 'fernando' ? ' · an Fernando' : ''));
+  // Die Vorarbeit eines anderen beantwortet eine Frage nicht, steht aber dabei: am 22.12.2026 trugen 14 von 22 Fragen eine gemessene
+  // Vorarbeit mit Empfehlung und hiessen in der Liste weiter nur „ohne Antwort" — der Naechste haette noch einmal gemessen.
+  const vorarbeit = e.art === 'frage' ? r.filter(x => x.von.art === 'antwort' && x.von.von !== e.von) : [];
+  if (e.art === 'frage') m.push('ohne Antwort' + (vorarbeit.length ? ', Vorarbeit in ' + vorarbeit[vorarbeit.length - 1].von.id : '') + (e.an === 'fernando' ? ' · an Fernando' : ''));
   // Ein eigener Nachtrag ist kein Echo: es zaehlt, was ein ANDERER schreibt — oder alles ausser einer Antwort.
   if (e.art === 'befund' && !r.some(x => x.von.art !== 'antwort' || x.von.von !== e.von)) m.push('noch niemand dazu');
   if (e.art === 'idee' && !r.some(x => x.von.von !== e.von)) m.push('kein Zweiter hat sie angesehen');
@@ -2381,6 +2558,39 @@ export function vorwissen(e, texte) {
 // ── Der juengste STATUS-Eintrag sagt, was offen bleibt — in zwei festen Zeilen.
 //    Das haengt am einen Ritual, das gemessen haelt (51 von 51 Versionen haben
 //    ihren §0-Eintrag), statt eine zweite Uebergabe-Datei daneben zu stellen.
+//    Seit 22.12.2026 ist ein NEUER Eintrag eine eigene Datei: docs/status/<JJJJ-MM-TT>-<kuerzel>.md. Gemessen mit merge-tree
+//    ueber die 67 rechenbaren Nachzuege von main seit dem 16.11.: 39 hatten einen Konflikt, 37 davon in STATUS.md, und bei 20
+//    war der neue Eintrag oben in §0 der einzige — jede Sitzung schrieb an dieselbe Zeile, und jeder Konflikt kostet einen
+//    neuen Kopf, an einem offenen PR auch eine CI-Stunde. Gelesen werden BEIDE Formen; was in §0 steht, bleibt dort.
+const STATUS_DATEI = /^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
+const NAME_KUERZEL = /(?:^|\/)\d{4}-\d{2}-\d{2}-([a-z]{1,3})\.md$/;
+function istEintragsPfad(pfad) { return pfad.startsWith(STATUS_ORDNER + '/') && /\.md$/i.test(pfad) && !/(^|\/)readme\.md$/i.test(pfad); }
+// Der Text EINES Eintrags ab seiner Ueberschrift — derselbe Leser fuer den Abschnitt in §0 und fuer die Datei.
+function eintragZeilen(eintrag) {
+  const ueberschrift = eintrag.split('\n', 1)[0].replace(/^#+\s*/, '').trim();
+  const offen = eintrag.match(/^\*\*Offen:\*\*[ \t]*(.*)$/m), np = eintrag.match(/^\*\*Nicht geprüft[^*\n]*:\*\*[ \t]*(.*)$/m);
+  const ids = offen ? [...offen[1].matchAll(BRETT_ZITAT)].map(m => m[1]) : [];
+  return { ueberschrift, offen: offen ? offen[1].trim() : null, ids, nichts: !!(offen && /^nichts\b/i.test(offen[1].trim())), nichtGeprueft: np ? np[1].trim() : null };
+}
+// Eine Eintragsdatei: die erste Ueberschrift beginnt mit dem Datum des Dateinamens (danach sortiert man).
+export function statusDatei(name, text) {
+  const m = STATUS_DATEI.exec(name), kopf = /^#{1,3}[ \t]+\S/m.exec(text);
+  if (!m) return { grund: 'heisst nicht <JJJJ-MM-TT>-<kuerzel>.md (klein, Ziffern und Bindestrich) — so findet sie niemand und `naechste` zaehlt sie nicht' };
+  if (!kopf) return { grund: 'hat keine Ueberschrift („### ' + m[1] + ' (xy) - …")' };
+  const z = eintragZeilen(text.slice(kopf.index));
+  if (!z.ueberschrift.startsWith(m[1])) return { grund: 'die Ueberschrift beginnt nicht mit dem Datum des Dateinamens (' + m[1] + '): „' + z.ueberschrift.slice(0, 60) + '"' };
+  const imNamen = (NAME_KUERZEL.exec(name) || [])[1], imKopf = kuerzelVon(z.ueberschrift);
+  if (imNamen && imNamen !== imKopf) return { grund: 'heisst nach dem Kuerzel (' + imNamen + '), die Ueberschrift ' + (imKopf ? 'nennt (' + imKopf + ')' : 'traegt keines — „' + m[1] + ' (' + imNamen + ') - …", oder ein Name mit mehr als drei Buchstaben') };
+  if ((text.match(/^#{1,3}[ \t]+\d{4}-\d{2}-\d{2}\b/gm) || []).length > 1) return { grund: 'traegt zwei Eintraege — ein Eintrag, eine Datei (der zweite bliebe unsichtbar)' };
+  return z;
+}
+// Was in docs/status/ liegt, neueste zuerst, auch in Unterordnern (README.md ist kein Eintrag; ein Ordner faellt A4 auf).
+export function statusDateien(wurzel) {
+  let namen = [];
+  try { namen = fs.readdirSync(path.join(wurzel, STATUS_ORDNER), { recursive: true }).map(n => String(n).split(path.sep).join('/')); } catch (_) { return []; }
+  const lies = (name) => { try { return fs.readFileSync(path.join(wurzel, STATUS_ORDNER, name), 'utf8'); } catch (_) { return ''; } };   // ein Unterordner: kein Text, und sein Name faellt durch
+  return namen.filter(n => n !== 'README.md').sort().reverse().map(name => ({ name, pfad: STATUS_ORDNER + '/' + name, text: lies(name) }));
+}
 export function statusZeilen(statusText) {
   const a = statusText.indexOf('\n## 0 ');
   const b = a < 0 ? -1 : statusText.indexOf('\n## ', a + 5);
@@ -2389,12 +2599,7 @@ export function statusZeilen(statusText) {
   const k = s0.indexOf('\n### ');
   if (k < 0) return { grund: 'kein Eintrag in §0' };
   const ende = s0.indexOf('\n### ', k + 5);
-  const eintrag = s0.slice(k + 1, ende < 0 ? undefined : ende);
-  const ueberschrift = eintrag.slice(0, eintrag.indexOf('\n')).replace(/^###\s*/, '');
-  const offen = eintrag.match(/^\*\*Offen:\*\*[ \t]*(.*)$/m), np = eintrag.match(/^\*\*Nicht geprüft[^*\n]*:\*\*[ \t]*(.*)$/m);
-  const ids = offen ? [...offen[1].matchAll(BRETT_ZITAT)].map(m => m[1]) : [];
-  const alleKoepfe = [...s0.matchAll(/^### (.*)$/gm)].map(m => m[1]);
-  return { ueberschrift, offen: offen ? offen[1].trim() : null, ids, nichts: !!(offen && /^nichts\b/i.test(offen[1].trim())), nichtGeprueft: np ? np[1].trim() : null, alleKoepfe };
+  return Object.assign(eintragZeilen(s0.slice(k + 1, ende < 0 ? undefined : ende)), { alleKoepfe: [...s0.matchAll(/^### (.*)$/gm)].map(m => m[1]) });
 }
 
 // ── Der Schwarm (seit 18.11.2026, Fernando: Dringlichkeit, Aufgabenzuweisung, Fortschritt,
@@ -3061,6 +3266,24 @@ function aenderungDateien(wurzel, basis, main) {
   neuDa.forEach(n => { seitBasis.add(n); gegenMain.add(n); });
   return [...seitBasis].filter(n => gegenMain.has(n) && n.indexOf('docs/austausch/') !== 0).sort();
 }
+// Der Text einer Datei auf <rev>: {t} (null, wenn es sie dort nicht gibt) oder {fehlt: true} (Baum oder Blob nicht hier). Ohne Nachladen.
+function textAnRev(wurzel, rev, datei) {
+  const ls = git(wurzel, ['ls-tree', '-z', rev, '--', datei], { ohneNachladen: true });
+  if (ls == null) return { t: null, fehlt: true };
+  const m = ls.match(/^\d+ blob ([0-9a-f]+)\t/);
+  if (!m) return { t: null };
+  const b = blobsLesen(wurzel, [m[1]]).get(m[1]);
+  return b ? { t: b.toString('utf8') } : { t: null, fehlt: true };
+}
+// Der -U0-Diff von index.html in einer EIGENEN Umgebung (ohne die zwei Variablen oben, ohne Nachladen); ein Fehler gibt null.
+// `seiten`: [rev] gegen den Arbeitsbaum, [rev, rev] zwei Staende gegeneinander.
+function indexDiffU0(wurzel, seiten) {
+  const env = Object.assign({}, process.env, { GIT_NO_LAZY_FETCH: '1' });
+  for (const k of DIFF_UMGEBUNG_OHNE) delete env[k];
+  let r = null;
+  try { r = cp.spawnSync('git', ['-C', wurzel, '-c', 'core.quotePath=false'].concat(DIFF_U0, seiten, ['--', 'index.html']), { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 }); } catch (_) {}
+  return r && r.status === 0 ? r.stdout || '' : null;
+}
 export function eigeneAenderung(wurzel, opts) {
   opts = opts || {};
   const NL = { ohneNachladen: true };
@@ -3074,26 +3297,11 @@ export function eigeneAenderung(wurzel, opts) {
   const TEIL = 'nicht im lokalen Objektspeicher (Teilabruf; gelesen wird ohne Nachladen) — `node scripts/austausch.mjs holen` laedt es nach';
   const dateien = aenderungDateien(wurzel, basis, MAIN);
   if (!dateien) return { grund: 'welche Dateien dieser Stand geaendert hat, ist ohne Nachladen nicht lesbar: ein Baum von ' + (opts.basis ? 'der Basis' : 'origin/main oder der Abzweigstelle') + ' liegt ' + TEIL };
-  // Der Text einer Datei auf <rev>: {t} (null, wenn es sie dort nicht gibt) oder {fehlt: true} (Baum oder Blob nicht hier).
-  const text = (rev, datei) => {
-    const ls = git(wurzel, ['ls-tree', '-z', rev, '--', datei], NL);
-    if (ls == null) return { t: null, fehlt: true };
-    const m = ls.match(/^\d+ blob ([0-9a-f]+)\t/);
-    if (!m) return { t: null };
-    const b = blobsLesen(wurzel, [m[1]]).get(m[1]);
-    return b ? { t: b.toString('utf8') } : { t: null, fehlt: true };
-  };
+  const text = (rev, datei) => textAnRev(wurzel, rev, datei);
   const seite = (fb, fm) => [fb ? (opts.basis ? 'der Basis' : 'der Abzweigstelle') : null, fm && !opts.basis ? 'origin/main' : null].filter(Boolean).join(' und ');
   let funktionen = [], unsicher = null;
   if (dateien.indexOf('index.html') >= 0) {
-    // Der -U0-Diff in einer EIGENEN Umgebung (ohne die zwei Variablen oben, ohne Nachladen); ein Fehler gibt null.
-    const diffU0 = (gegen) => {
-      const env = Object.assign({}, process.env, { GIT_NO_LAZY_FETCH: '1' });
-      for (const k of DIFF_UMGEBUNG_OHNE) delete env[k];
-      let r = null;
-      try { r = cp.spawnSync('git', ['-C', wurzel, '-c', 'core.quotePath=false'].concat(DIFF_U0, [gegen, '--', 'index.html']), { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 }); } catch (_) {}
-      return r && r.status === 0 ? r.stdout || '' : null;
-    };
+    const diffU0 = (gegen) => indexDiffU0(wurzel, [gegen]);
     let hier = null; try { hier = fs.readFileSync(path.join(wurzel, 'index.html'), 'utf8'); } catch (_) {}
     const xB = text(basis, 'index.html'), xM = opts.basis ? xB : text(MAIN, 'index.html');
     const dB = xB.fehlt ? null : diffU0(basis), dM = opts.basis ? dB : (xM.fehlt ? null : diffU0(MAIN));
@@ -3137,6 +3345,120 @@ export function eigeneAenderung(wurzel, opts) {
   }
   const aus = { basis, dateien, funktionen, unsicher, bump };
   if (bumpUnsicher) aus.bumpUnsicher = bumpUnsicher;
+  return aus;
+}
+// ── Wer aendert was? (22.12.2026, das Adressbuch) Dieselbe Frage wie eigeneAenderung, an einem fremden Ref statt am Arbeitsbaum:
+//    seit dem Abzweigen UND heute anders als main — was main inzwischen genauso traegt (uebernommen, squash-gemergt), ist keine
+//    offene Arbeit mehr. Ohne die Eintraege des Bretts (seine Doku zaehlt). index.html zaehlt als FUNKTIONEN; „anders als main" heisst dort: der Text
+//    aller Stellen dieses Namens. Gelesen wird ohne Nachladen; was fehlt, heisst `grund`, nie „nichts geaendert".
+//    opts.basis: zwei Branches, die aufeinander bauen, haben eine gemeinsame Geschichte, die nicht auf main liegt — dann ab dort.
+export function aenderungVonRef(wurzel, ref, opts) {
+  // EIN sonderbarer Branch darf nie `lesen`, `holen` und `wer` fuer alle beenden (gemessen: einer, der index.html umbenannt hatte).
+  try { return aenderungRechnen(wurzel, ref, opts || {}); } catch (e) { return { ref, basis: null, dateien: [], funktionen: [], aussen: null, unsicher: false, version: null, grund: 'die Rechnung ist gescheitert: ' + String(e && e.message).split('\n')[0].slice(0, 120) }; }
+}
+function aenderungRechnen(wurzel, ref, opts) {
+  const NL = { ohneNachladen: true }, MAIN = 'refs/remotes/' + REMOTE + '/main', voll = 'refs/remotes/' + ref;
+  const TEIL = 'liegt nicht im lokalen Objektspeicher (Teilabruf; gelesen wird ohne Nachladen)';
+  const aus = { ref, basis: opts.basis || (git(wurzel, ['merge-base', voll, MAIN], NL) || '').trim() || null, dateien: [], funktionen: [], aussen: null, unsicher: false, version: null, grund: null };
+  if (!aus.basis) { aus.grund = 'kein gemeinsamer Vorfahr mit origin/main'; return aus; }
+  const seit = dateiNamen(wurzel, ['diff', '--name-only', '--no-renames', aus.basis, voll, '--']), gegen = dateiNamen(wurzel, ['diff', '--name-only', '--no-renames', MAIN, voll, '--']);
+  if (!seit || !gegen) { aus.grund = 'ein Dateibaum ' + TEIL; return aus; }
+  aus.dateien = [...seit].filter(n => gegen.has(n) && n.indexOf(ORDNER + '/') !== 0).sort();
+  // Seine Version nur, wenn ER sie geaendert hat (sw.js traegt auch die Adresse der Artenliste).
+  if (aus.dateien.indexOf('sw.js') >= 0) { const v = (rev) => markenAus(textAnRev(wurzel, rev, 'sw.js').t, null).version; const n = v(voll); if (n && n !== v(aus.basis)) aus.version = n; }
+  if (aus.dateien.indexOf('index.html') < 0 || opts.nurDateien) return aus;
+  const alt = textAnRev(wurzel, aus.basis, 'index.html'), neu = textAnRev(wurzel, voll, 'index.html');
+  const d = alt.fehlt || neu.fehlt ? null : indexDiffU0(wurzel, [aus.basis, voll]);
+  if (d == null) { aus.grund = 'index.html ' + TEIL + ' — welche Funktionen er aendert, ist nicht rechenbar'; return aus; }
+  const fa = funktionenAusDiff(d, alt.t, neu.t);
+  if (fa.unlesbar) { aus.grund = 'der Diff von index.html hat keinen lesbaren Hunk-Kopf'; return aus; }
+  aus.unsicher = !!fa.unsicher;
+  // main einmal lesen und zerlegen, nicht je Branch (opts.merk): 6 MB, gemessen 0,15 s.
+  const merk = opts.merk || {}, fn = funktionsBereiche(neu.t);
+  const fertig = (l) => { aus.funktionen = l.sort(); aus.aussen = aussenGeaendert(alt.t, neu.t, new Set(l)); return aus; };
+  if (!merk.main) { const m = textAnRev(wurzel, MAIN, 'index.html'); merk.main = { t: m.t, fb: m.t == null ? null : funktionsBereiche(m.t) }; }
+  // Fehlt main hier, oder hat es index.html seit dem Abzweigen nicht geaendert, ist nichts abzuziehen (die sichere Richtung).
+  if (merk.main.t == null || merk.main.t === alt.t) return fertig([...fa]);
+  const stellen = (t, fb) => { const z = (t || '').split('\n'), m = new Map(); for (const b of fb.bereiche) if (fa.has(b.name)) m.set(b.name, (m.get(b.name) || '') + '\0' + z.slice(b.von - 1, b.bis).join('\n')); return m; };
+  const hier = stellen(neu.t, fn), dort = stellen(merk.main.t, merk.main.fb), offen = new Set([fn, merk.main.fb].flatMap(x => x.unsicherBloecke.flatMap(u => u.namen)));
+  return fertig([...fa].filter(x => offen.has(x) || hier.get(x) !== dort.get(x)));
+}
+// Welche ganz AUSSEN stehende Deklaration eines Namens ist geaendert? Ein innerer Helfer (`los`, `fmt`) zaehlt nicht fuer sich: die
+// Funktion um ihn herum steht selbst in der Liste. Und aussen gibt es denselben Namen auch mehrmals — sbFetch, openModal, closeModal und
+// gsSyncUserDataOnLogin stehen in index.html zweimal, gsOnLoginSuccess dreimal, `run` und `boot` in mehreren namenlosen Bloecken: dann
+// zaehlt, WELCHE ({ von: wie viele, nr: die geaenderten, in Dateireihenfolge }). Die erste Fassung schloss jeden mehrfachen Namen aus und
+// schwieg damit gerade am Netz-Helfer und am Abgleich. Verglichen wird der Text (wie mit main): nur verschoben ist nicht geaendert.
+// null: nicht bestimmbar, ihre Zahl hat sich geaendert — dann gilt der Name als dieselbe Stelle.
+function aussenGeaendert(altText, neuText, namen) {
+  const aus = new Map();
+  const texte = (t) => {
+    const fb = funktionsBereiche(t), m = new Map(); let z = null;
+    fb.bereiche.forEach((b, i) => { if (fb.eltern[i] >= 0 || !namen.has(b.name)) return; z = z || t.split('\n'); if (!m.has(b.name)) m.set(b.name, []); m.get(b.name).push(z.slice(b.von - 1, b.bis).join('\n')); });
+    return m;
+  };
+  const a = texte(altText), n = texte(neuText);
+  for (const x of namen) {
+    const la = a.get(x) || [], ln = n.get(x) || [];
+    if (la.length || ln.length) aus.set(x, la.length === ln.length ? { von: ln.length, nr: ln.map((s, i) => s === la[i] ? -1 : i).filter(i => i >= 0) } : null);
+  }
+  return aus;
+}
+// Dieselbe Stelle in zwei Aenderungen: eine gemeinsame Funktion in index.html oder eine gemeinsame Datei. Nicht die vier Dateien, die
+// jeder Bump anfasst, und keine Doku (*.md): dort ist „beide aendern sie" der Normalfall und kein Zusammenstoss — sonst stuende jedes
+// Paar da, und die eine Zeile, auf die es ankommt, liest niemand.
+const JEDER_BUMP = new Set(['index.html', 'sw.js', 'STATUS.md', 'data/releases.v1.js']);
+export function gemeinsameStellen(a, b) {
+  const f = new Set(b.funktionen), d = new Set(b.dateien);
+  // `aussen` fehlt (nur Namen bekannt): der Name genuegt. Sonst muss aussen etwas geaendert sein, und bei beiden dieselbe Deklaration.
+  const gemeint = (s, x) => !s.aussen || (s.aussen.has(x) && (!s.aussen.get(x) || s.aussen.get(x).nr.length > 0));
+  const dieselbe = (x) => { const p = a.aussen && a.aussen.get(x), q = b.aussen && b.aussen.get(x); return !p || !q || p.von !== q.von || p.nr.some(i => q.nr.indexOf(i) >= 0); };
+  return { funktionen: a.funktionen.filter(x => f.has(x) && gemeint(a, x) && gemeint(b, x) && dieselbe(x)), dateien: a.dateien.filter(n => d.has(n) && !JEDER_BUMP.has(n) && !/\.md$/i.test(n)) };
+}
+const keineStelle = (g) => !g.funktionen.length && !g.dateien.length;
+// Bringen zwei Staende eine gemeinsame Geschichte mit, die nicht auf main liegt — aufeinander gestapelt, oder beide auf derselben
+// unfertigen Grundlage —, hat diesen Teil keiner von beiden HIER geaendert: es zaehlt nur, was beide auch seit der Gabelung geaendert
+// haben. Steckt einer ganz im anderen, bleibt nichts uebrig: eine Linie, kein Zusammenstoss. Haben beide danach main hereingeholt, gibt es
+// MEHRERE Gabelungen (`merge-base` allein nennt nur eine, oft die auf main): jede, die nicht auf main liegt, schraenkt ein. Eingeschraenkt
+// wird `g`, nie ersetzt — sonst gaelte als meine Aenderung, was ein Merge von main mitbrachte. Nicht rechenbar: `g` bleibt, als unsicher.
+function abDerGabelung(wurzel, g, revA, revB, rechne) {
+  const NL = { ohneNachladen: true };
+  for (const mb of (git(wurzel, ['merge-base', '--all', revA, revB], NL) || '').split('\n').filter(Boolean)) {
+    if (git(wurzel, ['merge-base', '--is-ancestor', mb, 'refs/remotes/' + REMOTE + '/main'], NL) != null) continue;
+    const neu = rechne(mb);
+    if (!neu) { g = Object.assign({}, g, { unsicher: true }); continue; }
+    g = { funktionen: g.funktionen.filter(x => neu.funktionen.indexOf(x) >= 0), dateien: g.dateien.filter(x => neu.dateien.indexOf(x) >= 0), unsicher: g.unsicher };
+    if (keineStelle(g)) return null;
+  }
+  return g;
+}
+// Alle Paare frischer Branches, die dieselbe Stelle aendern. Zwei Branches EINER Sitzung sind ihre eigene Sache.
+export function zusammenstoesse(wurzel, aenderungen, adressen, merk) {
+  const l = [...aenderungen.values()].filter(x => x.dateien.length), aus = [];
+  for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+    const a = l[i], b = l[j], sa = (adressen.get(a.ref) || {}).sitzung, sb = (adressen.get(b.ref) || {}).sitzung;
+    if (sa && sa === sb) continue;
+    let g = gemeinsameStellen(a, b);
+    if (keineStelle(g)) continue;
+    g = abDerGabelung(wurzel, g, 'refs/remotes/' + a.ref, 'refs/remotes/' + b.ref, (mb) => { const x = aenderungVonRef(wurzel, a.ref, { basis: mb, merk }), y = aenderungVonRef(wurzel, b.ref, { basis: mb, merk }); return x.grund || y.grund ? null : gemeinsameStellen(x, y); });
+    if (g) aus.push({ a: a.ref, b: b.ref, funktionen: g.funktionen, dateien: g.dateien, unsicher: !!(a.unsicher || b.unsicher || g.unsicher) });
+  }
+  return aus;
+}
+// Wer aendert gerade dieselbe Stelle wie DIESER Stand (Arbeitsbaum eingeschlossen)? `eigen`: eigeneAenderung. `meine`: die eigene Sitzung.
+export function gleicheStelle(wurzel, eigen, aenderungen, adressen, meine, merk) {
+  if (!eigen || eigen.grund || !eigen.dateien || !eigen.dateien.length) return [];
+  const aus = [];
+  // eigeneAenderung (sie rechnet auch die Halts) kennt nur Namen; welche Deklaration es ist, wird erst gefragt, wenn ein Name passt.
+  const genau = (e) => { if (!e.aussen && e.funktionen.length) { let hier = null; try { hier = fs.readFileSync(path.join(wurzel, 'index.html'), 'utf8'); } catch (_) {} const alt = textAnRev(wurzel, e.basis, 'index.html'); if (!alt.fehlt) e.aussen = aussenGeaendert(alt.t, hier, new Set(e.funktionen)); } return e; };
+  for (const [ref, x] of aenderungen) {
+    if (meine && (adressen.get(ref) || {}).sitzung === meine) continue;
+    let g = gemeinsameStellen(eigen, x);
+    if (g.funktionen.length) g = gemeinsameStellen(genau(eigen), x);
+    if (keineStelle(g)) continue;
+    // Baut der andere auf HEAD auf (oder ich auf ihm), zaehlt hier, was seither dazukam — auch Ungespeichertes.
+    g = abDerGabelung(wurzel, g, 'HEAD', 'refs/remotes/' + ref, (mb) => { const e = eigeneAenderung(wurzel, { basis: mb }), y = aenderungVonRef(wurzel, ref, { basis: mb, merk }); return e.grund || y.grund ? null : gemeinsameStellen(genau(e), y); });
+    if (g) aus.push({ ref, funktionen: g.funktionen, dateien: g.dateien, unsicher: !!(x.unsicher || eigen.unsicher || g.unsicher) });
+  }
   return aus;
 }
 // Welche Geltung eines Halts beruehrt diese Aenderung? Ein Name ohne / und ohne Punkt kann eine

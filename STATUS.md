@@ -4,13 +4,644 @@
 > Wenn du etwas änderst, **aktualisiere dieses File im selben Commit**.
 > Kompagnon: `CLAUDE.md` (Onboarding) und `ROADMAP.md` (Meilensteine).
 
-**Stand**: 2026-12-09 · **Branch**: `main` · **Version**: `v33.108` · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
+**Stand**: jeder neue Eintrag ist eine eigene Datei in `docs/status/` (die neuesten stehen im Ordner zuletzt), die älteren stehen in §0 · **Branch**: `main` · **Version**: steht in `sw.js` (`VERSION`) — hier bewusst keine Zahl (sie stand zuletzt vier Auslieferungen zurück, und wer das Repo nur per Webabruf liest, sieht genau diese Zeile) · **Release**: ✅ live seit v26.0 (Stripe „Live-Mode seit v26.40“: **nicht belegt, Prüfung durch Fernando offen** — STATUS (jk), FUER-FERNANDO §30i)
 
 ---
 
 ## 0 · Daily-/Weekly-/Monthly-Routine-Eintraege (neueste zuerst)
 
-> Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Code haengt nach jeder Session einen Eintrag hier oben an.
+> Eingefuehrt 2026-05-20 mit `docs/_archiv/CODE_ROUTINE_MASTER.md`. Seit 22.12.2026 ist jeder neue Eintrag eine eigene Datei: `docs/status/` (dort steht, wie und warum). Hier stehen die älteren.
+
+### 2026-12-21 (ki5b) - kein Bump: SPEICHER-V2 Scheibe 5b — die Plan-Karte überlebt den Abgleich, abgelehnte Neben-Listen gelten nicht als eingespielt
+Der Rest von Scheibe 5, der in v33.104 (#370) ausdrücklich NICHT enthalten war. Keine Nummer vergeben: die nächste setzt, wer einreiht.
+- **Plan-Karte:** `applyAllPrefs` rief bei gleicher Sprache `gsI18n.applyToDOM()`. Das setzt jedes `data-i18n`-Element auf seinen Rückfall,
+  ohne die von Hand gefüllten Anzeigen neu zu zeichnen: ein Pro-Konto sah in den Einstellungen nach jedem Abgleich „Gratis-Plan“. Jetzt
+  tut der Zweig nichts.
+- **Voller Gerätespeicher:** lehnt der Speicher Ernte oder Tagebuch ab (`_gsListeEinspielen` → `ok:false`), zählt das wie ein Lesefehler: der
+  Durchgang gilt nicht als vollständig, der nächste Takt liest wieder. Vorher fehlte die Ernte bis zu 15 min plus einen Takt.
+  **Bremse** (`_gsNebenSchreibMerk`, Frage des Koordinators): nur die ERSTE Ablehnung in Folge löst das Nachlesen aus. Bei dauerhaft vollem
+  Speicher sind es 11/11/5/5 Anfragen in vier Takten (Blobs 0) — ohne Bremse wäre jeder Takt voll.
+- **Gemessen:** `sync_check` 38/0 mit dem neuen Fall H15k (Plan-Karte · andere Sprache wechselt genau einmal · Admin-Marke bei Profil-Ja und
+  zwei Takten Dauerfehler · abgelehnte Ernte und abgelehntes Tagebuch, dauerhaft voll). Sieben Rückbauten einzeln, jeder rot an seinem Teil von H15k.
+- **Nachtrag aus der CI zu #398:** ohne das gestrichene `applyToDOM()` blieben auf Französisch 19 „Schliessen“-Knöpfe, die sechs Farbfelder und
+  „Inaktiv“ (Admin) deutsch — sie bekommen ihren Text erst NACH der Start-Übersetzung und wurden nur nebenbei übersetzt. Jetzt übersetzen die
+  zwei Nachrüstungen und der Admin-Status selbst und merken das Original; `i18n_check` hält alle drei.
+
+**Offen:** brett:2026-12-02-7859, brett:2026-12-02-0cfc, brett:2026-12-02-e86c, brett:2026-12-02-a33f
+**Nicht geprüft:** echter Server, echtes zweites Gerät, ein Gerät mit wirklich vollem Speicher (der Fall lehnt EINEN Schlüssel ab), Safari/Firefox, Android-Hülle; die volle Suite (fährt die CI).
+
+### 2026-12-22 Scanner - v33.125: Zoom und Objektivwahl je aus der Meldung des Geräts, eine Kamera-Sitzung mit EINEM Übernehmer, weniger Knöpfe
+
+> **Ausgeliefert als v33.133** (#423, 23.12.2026). v33.125 war beim Bauen vorläufig und gehört auf `main` einer anderen Scheibe (Scan-Chat-Tierlücke, #417).
+
+**Auftrag:** Screenshot Android, 08.12.2026, 17:50: oben vier runde Symbole ohne Wort (🏠 💡 🕘 🔦), unten eine Leiste
+„Linse 1 · 2 · 3 · 4“ UND daneben eine Zoom-Pille „+ / Linse 4 / −“; bei Linse 4 wirkte die Vorschau nicht wie eine andere
+Brennweite. Der Scanner solle „smoother“ laufen. Begonnen am 08.12.2026 als v33.102 (PR #380, `claude/scanner-ec8bbd66`);
+am 22.12.2026 auf `prep/380` umnummeriert (`node scripts/_bump.js --von v33.102 --nach v33.125 --basis d003c4b`), `main`
+(`5c79efd`, v33.113–v33.117) eingezogen und nach dem Bauauftrag der Prüfung von #380 umgebaut. **v33.125 ist vorläufig** —
+die endgültige Nummer setzt, wer die Reihe zusammenführt.
+
+**Gemessen vorher** (main `d003c4b`, v33.99; `kamera_check` gegen den alten Stand: 10 von 22 Fällen rot):
+- **Zwei Bedienungen.** `gsKam.anzeigen()` lief EINMAL, 500 ms nach dem Start. Chrome füllt `getCapabilities().zoom` erst nach
+  einer Rückfrage an die Kamera; war sie langsamer, galt „kein Zoom“, und die Leiste blieb für immer. Die Pille zeigte dann den
+  Objektivnamen („Linse 4“) und schaltete mit +/− dieselben Objektive wie die Leiste.
+- **Sprung am Anschlag.** Mit Zoom sprang `schritt()` am Ende der Spanne auf das nächste Objektiv — auf Android oft eine
+  Hilfskamera ohne Zoom; danach stand genau der Bildschirm vom Screenshot da.
+- **Linsenwechsel öffnete die neue Kamera, während die alte lief** (WIRKUNG, echtes getUserMedia: `liveBeimAufruf: 1`). Viele
+  Android-Telefone öffnen nur eine Rückkamera zugleich; der Fehler landete in `console.warn`, auf dem Bildschirm geschah nichts.
+- **Kamera lief nach dem Verlassen weiter**, wenn man den Scanner verliess, während sie noch öffnete (WIRKUNG: 1 Track lief).
+  Zwei gleichzeitige Starts ergaben zwei Streams. Der Start kam 200 ms nach dem Tipp.
+- **Front/Rück:** vor der Frontkamera stand die Leiste der Rückkameras. **Licht:** der sichtbare Knopf zeigte nie „an“ (der
+  Zustand ging an einen seit v23.83 verborgenen Knopf), und er stand bis zur Prüfung auch auf Geräten ohne Licht da.
+- **Pinch/Doppeltipp** lasen `_gsZoomLevel`, das seit v32.29 niemand mehr setzte: jede Geste begann bei 1,0, die Spanne war fest
+  1–8, und ohne Zoom zeigte die Anzeige „🔍 2.0×“ für nichts.
+
+**Was die Prüfung von #380 an der ersten Fassung fand** (jeder Punkt jetzt ein Fall in `kamera_check`):
+- „Pille mit Zoom, Leiste ohne, nie beides“ nahm jedem Telefon, das einen Zoom meldet UND mehrere Rückkameras listet, den
+  Weg zu den anderen Objektiven: die Leiste verschwand, und am Zoom-Ende stand nur „Weiter zoomt diese Kamera nicht.“
+- `stream = await gsRequestCamera(…)`: ein überholter Start, der NACH dem neueren antwortete, legte seinen Stream über den
+  laufenden und nahm ihm `_gsSharedCameraStream`; die Kamera lief weiter, `stopCamera` fand sie nicht (Rest-Lücke 1).
+- „Kamera immer neu abfragen“: der Objektivwechsel schloss die laufende Kamera, BEVOR das Tor fragte — ein Nein liess ein
+  schwarzes Bild stehen. Scheiterten Ziel und Rückweg, blieb ebenfalls ein schwarzes Bild mit Bedienelementen.
+- Teil 2 von `kamera_check` mass die Oberfläche ohne Pille: die Kamera-Attrappe meldet keinen Zoom (Rest-Lücke 2).
+
+**Gebaut:**
+- **Zwei Fragen, je aus der Meldung des Geräts** (`gsKam.teile()`): `zoom` — die laufende Spur meldet eine Spanne → die
+  Pille; `linsen` — das Gerät listet mindestens zwei Rückkameras → die Objektivwahl. Meldet es beides, steht die
+  Objektivwahl neben der Pille zuerst als EIN Knopf („Linse 1 · 3 Objektive ›“); er klappt auf, wenn man ihn antippt oder am
+  Zoom-Ende weiterdrückt. `gsKam.art()` → `beides` · `zoom` · `linsen` · `keins` · `warten`. Kein Sprung auf ein anderes
+  Objektiv, keine Brennweite, die das Gerät nicht meldet; vier ehrliche Sätze am Anschlag (mit und ohne weitere Objektive).
+- `gsKam.bereit()` fragt nach JEDEM neuen Stream die Fähigkeiten in Versuchen nach (nicht nach der Uhr) und für einen spät
+  gemeldeten Zoom noch einmal leise; steht die Leiste allein, bleibt sie dabei offen.
+- **EIN Übernehmer, EIN Öffner, EIN Weg zum Anhalten:** `stream` schreibt nur `_gsKamUebernehmen(s, gen)`;
+  `_gsKamOeffnen(wunsch, gen)` öffnet für Objektivwechsel und „Wechseln“ (zwei Versuche, Sitzungsnummer nach jedem
+  `await`); `_gsKamAnhalten()` für Tab-Wechsel, Hintergrund, `pagehide`, `stopCamera`. Start, Objektivwechsel und „Wechseln“
+  schliessen einander aus (`_gsKamBelegt`), ohne Warteschlange; nur ein Start wartet höchstens 2 s auf den noch offenen
+  Wechsel einer FRÜHEREN Sitzung. Der gewöhnliche Start ruft `getUserMedia` weiter im selben Takt wie der Tipp.
+- `gsKam.linse`: erst fragen (`_gsKamErlaubt`), dann die laufende Kamera zu, dann die neue auf; scheitert das Ziel zweimal,
+  das vorige wieder auf und ein Satz, der beide nennt; geht auch das nicht, das **Fehlerbild** (`_gsKamFehlerZeigen`) mit
+  „Kamera erneut öffnen“ — nie ein schwarzes Bild mit Bedienelementen. Markiert ist sofort, was LÄUFT. Eine Frontkamera,
+  die sich als Rückkamera listet, fliegt aus der Leiste, und ein Satz sagt es.
+- Endet die Kamera von aussen (Erlaubnis entzogen, andere App): Fehlerbild „Die Kamera wurde unterbrochen“, keine Anfrage
+  von selbst. „Wechseln“ nennt die Seite, die das Gerät meldet (ein Gerät ohne Frontkamera bekommt kein „Front-Kamera aktiv“).
+- Aus der ersten Fassung unverändert: oben ✕ „Schliessen“, „💡 Tipps“ mit Wort, 🔦 nur mit gemeldetem Licht; 🕘 Scan-Verlauf
+  und der verborgene `#scan-torch-btn` entfernt; „Sammeln“ → „Foto dazu“; Pinch/Doppeltipp über `gsKam.wert()` /
+  `gsKam.spanne()`. Das Gerüst unten (`.scan-unten`) ist das von #391; am CSS ist nichts geändert.
+- `kamera_check` 29 → 83 Fragen in vier Teilen: Teil 1 (Rechnung, sechs Fälle auf das neue Verhalten umgestellt), Teil 1b
+  (50 Fälle: gestellte Kamera-Welt UNTER dem Tor der App), Teil 2 (die Zoom-MELDUNG an der echten Spur gestellt, sieben
+  Lagen mit Soll, neu „Zoom + vier Objektive“ zugeklappt und aufgeklappt), WIRKUNG (elf Fälle mit echtem getUserMedia).
+
+**Abweichungen vom Bauauftrag:** ein Prüfstands-Haken `gsKam._zurueck()` (setzt den gemerkten Stand der Objektive zurück —
+ohne ihn erbt jeder Fall die Liste des vorigen); der verspätete Start-Hinweis (`_fadeIn`) prüft zusätzlich die
+Sitzungsnummer (F9h); die Fälle F2a4, F9h, F10d, F21 und F25 sind dazugekommen.
+
+**Prüfstände** (lokal, `TZ=UTC`, nacheinander, 22.12.2026): statik_check 10/0 · kamera_check 83/0 · einstellungen_check 39/0
+· scan_check 241/0 · touch_check 0 zu klein, 0 aus dem Bild (412 und 320 px) · contrast_check 0 unter AA (hell und dunkel)
+· a11y_check 0 Funde · i18n_check grün · wiring_check grün · tour_check 7/0 · robust_check 39/0 · sicherheit_check scan 12/0
+· nutzersicht_check 17/0 · austausch_check 49/0. Grundlinie vor dem Umbau (nach dem Einziehen von `main`): kamera_check 29/0.
+**Gegenproben** (je eine veränderte Kopie der App, `GS_KC_INDEX`): 43 Läufe mit 36 verschiedenen Rückbauten, jeder rot mit
+dem Fall, der ihn bewacht — unter anderem „Leiste nur ohne Zoom“ (F2a–F2c, WIRKUNG), Sprung am Anschlag (F2b), erst
+schliessen, dann fragen (F14, F14b), `stream = await …` (F9b, F23, der Quelltext-Fall, WIRKUNG „überholter Start“), ohne
+Riegel (F8, F8b, WIRKUNG), ohne Rückweg (F5, F6b), ohne Fehlerbild (F6, F6c), erst öffnen, dann schliessen (F2c), ohne
+Zuhörer für das Kamera-Ende (F11, WIRKUNG), ein Warten vor dem gewöhnlichen Start (F10d), ein Satz mit `+` gebaut (der
+Sprachen-Fall). Ohne gestellten Zoom ist Teil 2 rot (alle 35 Lagen verfehlen ihr Soll); derselbe `kamera_check` gegen den
+Stand vor dem Umbau (`c99d564`): 49 rot.
+
+**Nachbesserung nach der Gegenprüfung des Umbaus (22.12.2026, vier kleine Lagen, je ein Commit mit Fall und Gegenprobe):**
+ein alter Objektivwechsel, der nie antwortet, wird EINMAL abgewartet statt bei jedem Start 2 s (K1, `abgewartet` am Platz,
+F10e/F10f); der Auslöser und „Foto dazu“ nehmen nichts auf, während eine Kamera öffnet, und sagen es in der Statuszeile (K2,
+`_gsKamAusloeserFrei`, F26–F26c); ein Objektiv-Knopf öffnet nur, was auf ihm steht — hat sich die Geräteliste seit dem
+Zeichnen verschoben, wird neu gezeichnet und ein Satz gesagt (K3, F27/F27b); und jede Kamera-Anfrage eines Objektiv- oder
+Seitenwechsels hat eine Frist (`GS_KAM_WECHSEL_FRIST_MS`, 8 s, gesetzt und nicht an einem Gerät gemessen), danach steht das
+Fehlerbild „Die Kamera antwortet nicht“ mit „Kamera erneut öffnen“, und eine späte Antwort wird weiter vom einen Übernehmer
+geschlossen (K4, F28–F28e) — `kamera_check` damit 83 → 95 Fragen, Teil 1b 50 → 62.
+
+**Nachzug auf der gestapelten Kette (22.12.2026, nach der zweiten Gegenprüfung, je ein Commit mit Fall und Gegenprobe):** B1 — der
+Satz des Riegels am Auslöser („Objektiv wird gewechselt … gleich noch einmal tippen.“) bleibt nur stehen, wenn der Wechsel die
+Kamera wirklich schon geschlossen hat; kehrt `gsKam.linse()` vorher ohne Wechsel zurück (die laufende Linse getippt, während die
+Geräteliste neu gelesen wird; „Nicht jetzt“), verschwindet er nach `GS_KAM_AUSLOESER_SATZ_MS` (F26d, drei Lagen). B2 — ein Ja,
+das erst NACH der Frist kommt, wird als Kamera übernommen, wenn nur die Frist die Sitzung beendet hat und seither nichts geschah
+(`_gsKamSpaet`, `_gsKamSpaetGilt`, weiter über den einen Übernehmer); in jeder anderen Lage wird es wie bisher geschlossen.
+**F28b und der erste Teil von F28d behaupteten die alte Regel und messen jetzt die neue**; das Schliessen steht in F28f–F28h.
+`kamera_check` 95 → 99 Fragen, Teil 1b 62 → 66 (64 Fälle und zwei Fragen an den Quelltext); 17 Rückbauten je einzeln rot (2 zu
+B1, 15 zu B2). Dazu das Node-Fuzzing der Gegenprüfung auf dem neuen Stand: 320 und 720 Zufallsläufe, nie zwei laufende Tracks.
+B3 — CLAUDE.md nennt die Frist, `abgewartet`, das späte Ja und den Riegel; die Release-Notiz hat einen Punkt dazu.
+
+**Offen:** brett:2026-12-08-1f4c, brett:2026-12-08-95f2
+**Nicht geprüft:** ein echtes Android-Telefon und iOS/Safari (was dort unten steht, ob jedes Objektiv das Bild ändert, ob
+Chrome Android `zoom` ohne `zoom: true` in der Anfrage meldet, ob ein Telefon mit vier gelisteten Rückkameras die
+aufgeklappte Leiste auf seinem Bildschirm frei zeigt — gemessen sind fünf Bildschirmgrössen in Chromium); ein Telefon, das
+eine zweite Rückkamera wirklich ABLEHNT (die Attrappe lässt zwei zugleich offen); ob ein gestellter Zoom das Bild ändert
+(gestellt ist nur die Meldung); die Android-Hülle (APK); die Live-Seite (aus dieser Umgebung `CONNECT … 403`); die Sätze in
+fr/it/en/es als Übersetzung (geprüft ist, dass der Sammler jeden findet). `origin/main` ist seit dem Einziehen weitergelaufen
+(v33.118, v33.119) — dieser Stand enthält `5c79efd`. Zum Nachzug: ob ein Browser auf einem Telefon bei jeder Kamera-Anfrage
+neu fragt und wie lange die Antwort dort dauert — das späte Ja ist nur in der gestellten Kamera-Welt gemessen (Chromium), die
+8 s der Frist bleiben gesetzt.
+
+### 2026-12-22 Pflanzenprofil A - v33.122: die aufgeklappte Pflanzenkarte in fünf Abschnitten
+
+> **Ausgeliefert als v33.133** (#423, 23.12.2026). v33.122 war beim Bauen vorläufig und gehört auf `main` einer anderen Scheibe (Lina-Sicherheit, #414).
+
+**Auftrag** (Fernando, über die aufrufende Sitzung): „Pflanzenprofile erweitern“, Scheibe A — Abschnitte (Pflege, Verlauf,
+Standort, Notizen, Fotos), mehr Aktionen direkt am Profil; nur Anzeige und Bedienung, keine neue Datenhaltung, keine Sensorik.
+**Nummer v33.122 ist ein Platzhalter** wie v33.121 darunter. Gebaut wurde die Scheibe am 08.12.2026; der Eintrag trägt das Datum
+der Zusammenführung mit `main` (22.12.2026, `main` bei v33.117).
+
+**Nachzug 22.12.2026 — Lese-Prüfung und zwei Gegenprüfer zu #383, elf Funde (gilt für v33.121 und v33.122), je Fund ein Commit:**
+- F1 (mittel): das Fenster „Heute“ trug `class="gs-heute"` — die Klasse gehört seit v31.68 dem Wetter-und-Mond-Block der Startseite,
+  dessen `!important`-Regeln den Kopf (kein Platz für das Schliessen-Kreuz), die Leiste und den Behälter überschrieben. Jetzt
+  `gs-heute-fenster`; die id `gs-heute` bleibt. F2: die Gruppen-Köpfe verloren gegen `.obox h3` (Playfair, 20px) — Selektor mit zwei Klassen.
+- F3: „heute“/„morgen“ auf den Karten blieben in fr/it/en/es deutsch (der Sammler verwirft ein einzelnes klein geschriebenes Wort).
+  Jetzt `_t('due_today', 'Heute fällig')` / `_t('due_tomorrow', 'Morgen fällig')` — deutsch steht damit „Heute fällig“ / „Morgen fällig“ da.
+- F4: `_gsProfilOffen`, `_gsProfilAbschnitt`, `_mitAufgabe` ohne Prototyp (`Object.create(null)`): eine Pflanze mit der Id „constructor“
+  kam aufgeklappt zurück und fehlte unter „versorgt“.
+- F5: das Vorschaubild unter „Fotos“ ist ein `<button>` (Enter und Leertaste öffnen; vorher ein `<img role="button">`, das nichts tat).
+  F6: die fünf Reiter stehen alle in der Tab-Folge (kein `tabindex="-1"` ohne Pfeiltasten).
+- F7: `sicherheit` 10_scan schliesst „Heute“ nach der Messung. F8: Verlauf und Fotos lesen die Zeit über `_gsEintragZeit` (ein `ts` als
+  Ziffernfolge stand ohne Tag am Ende). F9: ein Foto im Ausgangskorb (`gsphoto://`) heisst nicht mehr „Noch kein Foto.“, sondern
+  „1 Foto wartet noch auf den Upload.“ F10: sieben Tabellen-Schlüssel ohne Aufrufer und die Regel `#screen-favs .due-card` entfernt
+  (`due_today` blieb, F3 benutzt ihn). F11: dieser Eintrag (Datum, vorläufige Nummern, Archiv-Zahl in §1).
+- **Gemessen auf dem reparierten Stand (22.12.2026, lokal, je einzeln):** `kalender_check` 66/0 (sechs neue Fälle: F3, F4, F5, F6, F8, F9;
+  F1 und F2 im Fall „Heute“; jede Reparatur zurückgenommen → rot, ausser `_gsProfilAbschnitt` allein: dort fing `_gsNachschlag` den Wert
+  schon ab) · `sicherheit_check scan senken onclick` 31/0 · `statik_check` 10/0 · `robust_check` 39/0 · `nutzersicht_check` 17/0 ·
+  `a11y_check`, `i18n_check`, `touch_check`, `wiring_check`, `contrast_check` (beide Modi 0 unter AA, „Heute“ 25 Textstellen) Exit 0.
+- **F12 (nach der Gegenprüfung von F1–F11): eine Pflege-Erinnerung führt zu „Heute“.** Befund: der Server-Push für Aufgaben
+  (`/?screen=favs`) führte weiter nach „Meine Pflanzen“, die Mitteilung desselben Pushs in der Glocke (Art `plant_tasks` bzw.
+  `weekly_summary`, Link leer) hatte kein Ziel, die lokale Meldung keinen Klick-Weg, und die Doktor-Nachfrage ersetzte sechs Sekunden
+  nach dem Start ein offenes Fenster im Rahmen. Reparatur: der Service Worker erkennt die Erinnerung am TAG der Meldung
+  (`PUSH_TAG_ANKER`, `swKlickAnker`) und hängt beim Klick `#heute` an — nie an der Adresse, die auch der Test-Push und ein Lesezeichen
+  tragen; die Zeile `const url = swSafeUrl(` bleibt wörtlich. Die Seite hat EINEN Eingang `gsErinnerungZuHeute()` für Push
+  (`gsAnkerAnspringen`, `gsHandleShortcutUrl`, auch als nackter Anker), lokale Meldung (`gsNotif.show`, `opts.ziel`) und Glocke
+  (`GS_NOTIF_ZIELE`; `_gsNotifZiel` schlägt über `_gsNachschlag` nach). Steht der Anmeldebildschirm, wartet er gezählt (600 Blicke auf
+  die Anmeldung, dann 20 auf den ersten Abgleich); ist der Rahmen besetzt, bleibt das stehen und ein Satz sagt, wo die Liste ist.
+  Die Doktor-Nachfrage lässt ein offenes Fenster stehen (der Tages-Merker bleibt ungesetzt). `sw.js` VERSION unverändert.
+  Grenzen: bearbeitet noch der alte Worker den Klick, bleibt es einmal bei „Meine Pflanzen“; ein Neuladen während des Wartens am
+  Anmeldebildschirm vergisst den Tipp; `client.navigate` lädt eine offene App neu wie bei jedem Push; die lokale Meldung gibt es
+  nur, wo `new Notification` geht. Vorschlag an Fernando, nicht eingetragen: eine Zeile in CLAUDE.md §3.3 für diesen Eingang.
+- N1: der Satz aus F9 sagte einen Upload zu, den es nicht geben muss (ein achtmal abgelehntes Profilfoto verlässt den Korb, der
+  Platzhalter bleibt) — jetzt „1 Foto ist noch nicht hochgeladen.“ / „N Fotos sind noch nicht hochgeladen.“ N2: das „zweite Zeichnen
+  nach dem Tab-Wechsel“ war kein Wechsel, sondern `switchTab` auf den SCHON AKTIVEN Reiter (`gsSameTabAction`: `renderFavs` sofort und
+  `setTimeout(renderMyPlants, 50)` dazu). Die doppelte Zeile ist weg; die zwei Tastatur-Fälle warten auf Ruhe der Liste (gezählte
+  Zeichnungen) statt 1,5 s. N3: diese Liste.
+- **Gemessen nach F12 und N1–N3 (22.12.2026, lokal, nacheinander, Kopf `b548b37`):** `wiring_check` Exit 0 (Richtung 7: 13 Fälle,
+  0 rot; 15 Gegenproben einzeln rot; Benachrichtigungs-Ziele 33/0) · `kalender_check` 67/0 (neu: „ein Tipp auf den aktiven Reiter
+  zeichnet einmal“, gegen den Stand davor rot mit „2×“; der Foto-Fall auf den neuen Satz umgestellt, gegen den alten Satz rot) ·
+  `offline_check` 49/0 · `escape_check` 18/0 · `robust_check` 39/0 · `statik_check` 10/0 · `nutzersicht_check` 17/0 ·
+  `sicherheit_check scan senken onclick` 31/0, `schluss_e` 18/0 · `i18n_check` Exit 0 · `austausch_check` 49/0 (A3 war nach F12 rot:
+  der offene Befund brett:2026-11-11-21ed ankert an `client.navigate(url);` — gelesen, gilt weiter, Anker auf `client.navigate(ziel);`
+  nachgetragen).
+- **K1–K3 (22.12.2026, zweite Gegenprüfung nach F12: drei kleine Lagen, je ein Commit mit Fall und Gegenprobe):** K1: ein Token im
+  Speicher, das keine Sitzung ist (keine drei Teile, oder `gs_sb_uid` fehlt) — „Heute“ ging nach rund 1,5 s auf und lag ab rund 3,7 s
+  unsichtbar unter dem Anmeldebildschirm (hier im Browser nachgestellt); der Eingang und sein Zeitgeber warten jetzt auch, solange
+  keine Sitzung steht (`_gsErinnerungWarten`: `_gsAnmeldungSteht()` oder nicht `_gsSitzungSteht()` — mit der Form-Regel aus
+  `gsSecurityInit`, weil `sbIsLoggedIn()` in den ersten 500 ms mit so einem Token noch „ja“ sagt). K2: in der schon offenen App liest
+  ein `hashchange`-Zuhörer genau `#heute` (derselbe Eingang wie beim Laden, die Adresse verliert den Anker; jeder andere Anker bleibt
+  unberührt), und der Zurück-Zuhörer nimmt diese Navigation nicht mehr als Zurück-Druck (Chromium meldet sie auch als `popstate`:
+  „Meine Pflanzen“ sprang auf die Startseite). Reichweite von K2: es greift nur, wenn die Meldung keine Adresse trägt und die App
+  auf `/` steht; mit `/?screen=favs` (so sendet `daily-push-checker`) und in der installierten PWA (`start_url` `/?source=pwa`)
+  lädt die App beim Klick neu — das ist der Kaltstart-Weg (L1/L3), nicht K2. K3: `/?screen=constructor`, `__proto__`, `toString` liessen die App leer —
+  `gsHandleShortcutUrl` schlägt über `_gsNachschlag` nach, der Parameter verschwindet wie bei jedem unbekannten Bildschirm.
+  `wiring_check` Richtung 7: L4b, L11, L12 neu (16 Fälle, 0 rot; sieben Gegenproben einzeln rot); L4 meldet jetzt wirklich an (Sitzung
+  im Speicher und Bild weg) und prüft davor „Bild weg, niemand angemeldet → nichts geht auf“; `robust_check` „Pruefstands-Sitzung“
+  kennt die zwei bewusst formlosen Token von L4b namentlich. **Gemessen nach K1–K3 (22.12.2026, lokal, nacheinander, Kopf `78ab41f`):**
+  `statik_check` 10/0 · `wiring_check` Exit 0 · `kalender_check` 67/0 · `sensor_check` 88/0 (beim Bau von F12 nicht gefahren, obwohl
+  `gsNotif.show` und `gsAnkerAnspringen` geändert waren — jetzt nachgeholt) · `offline_check` 49/0 · `robust_check` 39/0 ·
+  `sicherheit_check scan senken onclick schluss_e` 49/0 · `i18n_check` Exit 0 · `nutzersicht_check` 17/0 · `android_check` 10/0
+  (wegen der Zeile im Zurück-Zuhörer). Was die Gegenprüfung selbst als nicht gemessen nennt: sie hat keinen Playwright-Prüfstand
+  gefahren (die Zahlen zu F12 und N1–N3 oben sind die Angabe des Baus, von ihr gelesen und in Node nachgerechnet), die Lagen K1 und
+  K2 hatte sie aus dem Code hergeleitet; `naht_check` endete beim Bau mit Exit 2 (kein Postgres).
+- **A1 (22.12.2026, Nachzug auf der gestapelten Kette nach der dritten Gegenprüfung, Lage G):** `gsHandleShortcutUrl` nimmt den
+  Anker `#heute` sofort aus der Adresse, nicht erst im 800-ms-Zeitgeber (`screen` und `source` räumt weiter der Zeitgeber). Legte
+  in dieser Zeit etwas den Zurück-Eintrag an, erbte er den Anker: der erste Zurück-Druck landete auf `/#heute` und öffnete „Heute“
+  neu, der zweite verliess die App bei offenem Fenster. `wiring_check` Richtung 7, L13 (17 Fälle, 0 rot): Kaltstart mit `/#heute`,
+  ein Tab-Wechsel 300 ms nach `DOMContentLoaded`; Gegenprobe auf einer Kopie ohne die Zeile rot — an der Adresse und, mit
+  abgeschalteter Adress-Prüfung, an „Zurück 1 hat ‚Heute‘ nicht geschlossen“ (die Gegenprüfung hatte die Lage im Modell gerechnet,
+  hier steht sie im Browser). Grenze: der Handler läuft 100 ms nach `DOMContentLoaded`; ein Verlaufs-Eintrag, der davor entsteht,
+  erbt den Anker weiter.
+- **Nicht behoben, bewusst (vollständig, Stand nach K3):**
+  - der Spitzname steht als Ort — im Abschnitt „Standort“ und im Kartenkopf (dort so schon auf `main`; `kalender_check` verlangt
+    „Fensterbank“ im Standort): eine Entscheidung über beide Stellen;
+  - im Abschnitt „Standort“ zwei gleiche Knöpfe „✏️ Bearbeiten“ (im Abschnitt und im Fuss); „Eintrag“, „Tagebuch öffnen“ und
+    „Foto hinzufügen“ öffnen dasselbe Fenster;
+  - mehrere Wortlaute für dieselbe Fälligkeit: Profil „Jetzt fällig!“ · „Heute“ „seit N Tagen überfällig“ · Startseite
+    „Seit N Tagen fällig“ (für morgen sagen „Heute“ und Profil seit F3 beide „Morgen fällig“);
+  - `openPlantDiary` liest die Zeit eines Eintrags weiter mit `new Date(e.ts || …)` (so auf `main`; F8 hat nur die drei Stellen im
+    Profil auf `_gsEintragZeit` umgestellt);
+  - der bestehende Fall „Pflanzenprofil · fünf Abschnitte“ hängt an der Startzeit: allein und in den ersten Sekunden nach dem Laden
+    gefahren ist er rot mit „neuer Speicher-Schlüssel: gs_photos_migrated_v29_40“ (die Foto-Migration beim Start setzt ihn während
+    des Falls); im vollen Lauf grün. Gemeldet beim Bau von F1–F11, hier nicht nachgestellt und nicht angefasst;
+  - das zweite Zeichnen der Pflanzenliste: war offen, mit N2 gefunden und behoben;
+  - `_gsProfilKnopf` setzt beide Parameter roh ein (die Regel für Aufrufer steht als Kommentar an der Funktion, ein Deckel im
+    Prüfstand fehlt); der Kartenkopf ist kein Tastaturziel (auch auf `main`); `_gsProfilOffen` und `_gsProfilAbschnitt` werden beim
+    Abmelden nicht geleert;
+  - aus F12, auf dem Brett: geplante lokale Meldungen überleben das Abmelden (brett:2026-12-22-927eeb38); sechs Arten aus der
+    Brücke `push_send_log → notifications` haben in der Glocke kein Ziel (brett:2026-12-22-7af3d84d);
+  - aus K2, gemessen: die Navigation auf `#heute` legt in der offenen App einen Verlaufs-Eintrag an — nach dem Schliessen von
+    „Heute“ bleibt ein Zurück-Druck ohne Wirkung (nicht beim Kaltstart). Aus K1, nur gelesen: scheitert kurz nach dem Start die
+    Token-Erneuerung, schliesst das Abmelden ein schon offenes „Heute“, und nach der Anmeldung öffnet nichts.
+
+**Gebaut:** `_gsProfilHtml(p, …)` in `gsNewPlantCard` (Abschnitte als `role="tablist"`/`tabpanel`, `gsProfilAbschnitt(btn, k)`).
+Pflege: Werte und ALLE aktiven Aufgaben mit `_gsTaskDays` → `getDueLabel`, ✓ über `gsQuickDone`, ⏰ über `gsSnoozeTask`, KI-Pflege,
+Diagnose, Aufgaben einstellen, Eintrag. Verlauf: die fünf neuesten `p.diary` (`_gsTbTitel`), Tagebuch, Dossier. Standort: Ort, Licht,
+Geräte aus `_gsPflanzeGeraete` (nur Namen — keine Regel, keine Aussage; die gehört zu #376), Messwerte, Bearbeiten. Notizen: `p.notes`
+als Text, bearbeitet über `editPlant`. Fotos: `p.photo` und Fotos aus dem Verlauf über `_gsFundFoto`, Tipp → `gsFotoAnsicht`.
+Offene Karte und gewählter Abschnitt nur im Arbeitsspeicher (`_gsProfilOffen`, `_gsProfilAbschnitt`) — nach dem Abhaken klappte
+die Karte bisher zu. `togglePlantCard` liest den berechneten Zustand. Unter dem Notizzettel 50 px Luft für die Knöpfe rechts.
+
+**Prüfstände:** `kalender_check` 60/0 (neu: „Pflanzenprofil“ — fünf Abschnitte, je einer sichtbar, Aufgaben-Tage aus derselben
+Rechnung, ✓ → `gsQuickDone`, Notiz als Text, Foto aus dem Verlauf, kein neuer Speicher-Schlüssel, Karte bleibt offen; Gegenprobe
+ohne `_gsProfilOffen` → rot); `sicherheit_check` 10_scan · 50_eigene_daten · 91_senken · 92_onclick 49/0 (die Ids in den Profil-Knöpfen gehen
+im Attribut selbst durch `_gsOcStr` — die Suche 92 war rot, solange sie in einer Variablen standen); nach dem Bump kalender, nutzersicht,
+render, robust, austausch, statik, escape Exit 0; davor auf dem vollen Stand dieselbe Liste wie unter v33.121, alle Exit 0; Kontrast der offenen Karte in beiden Modi von Hand
+gemessen (0 unter 4,5:1).
+
+**Offen:** brett:2026-12-08-cdcb, brett:2026-12-22-927eeb38, brett:2026-12-22-7af3d84d
+**Nicht geprüft:** ein echtes Telefon; perf, sync, apk nur in der CI; `contrast_check`/`touch_check` öffnen keine
+Pflanzenkarte von selbst (die offene Karte ist nur von Hand gemessen). Zu F12: ein echter Klick auf eine Systemmeldung
+(`notificationclick` im Browser), Safari, iOS und Firefox; ob live der Tag gesendet wird (Beleg nur der Repo-Stand von
+`daily-push-checker` und `docs/_archiv/SW-CHANGELOG.md`, Eintrag v26.93); ob für den neuen Satz und die zwei Foto-Sätze
+Übersetzungen vorliegen. Zu K1–K3: `client.navigate` des Workers selbst (L11 setzt `location.hash` — dieselbe Art Navigation,
+aber nicht der Worker; ob er einen Verlaufs-Eintrag anlegt oder ersetzt); eine echte Anmeldung nach dem Warten (L4 und L4b
+schreiben die Sitzung in den Speicher und blenden das Bild weg); eine Neuregistrierung während des Wartens (Erststart-Tour und
+„Heute“ können übereinander liegen, `_gsErinnerungBesetzt` kennt die Tour nicht — nur gelesen); die Laufzeit von `wiring_check`
+in der CI (Richtung 7 lädt die Seite rund 20-mal; lokal rund 70 s für den ganzen Prüfstand); `naht_check` (kein Postgres hier).
+
+### 2026-12-22 Heute - v33.121: die Aufgabenliste verlässt den Reiter Wohnung und steht unter „Heute“
+
+> **Ausgeliefert als v33.133** (#423, 23.12.2026). v33.121 war beim Bauen vorläufig und gehört auf `main` einer anderen Scheibe.
+
+**Auftrag** (Fernando, über die aufrufende Sitzung): die Liste „AUFGABEN (52)“ mit Kalender-, Verlauf- und „Alle erledigt“-Knopf
+gehört nicht in den Reiter Wohnung; „33 heute fällig“ in der Kopfzeile passte nicht zu den 52 darunter. **Nummer v33.121 ist ein
+Platzhalter** — gebaut am 08.12.2026 (damals hatte die Merge-Reihe v33.100–v33.105 vergeben). Stand 22.12.2026: `main` steht bei
+v33.117, v33.118–v33.120 sind laut `docs/WARTESCHLANGE.md` (auf `claude/quirky-ritchie-7fkc3f`) für andere Scheiben vorgesehen;
+v33.121 („Heute“) und v33.122 (Pflanzenprofil) sind **vorläufig**. Die endgültige Nummer vergibt der Koordinator beim Einreihen
+(`node scripts/_bump.js --von v33.121 --nach v33.1NN`; die höhere Nummer zuletzt, sonst zeigt das meta-Tag die niedrigere).
+
+**Gemessen vorher** (`d003c4b`): `renderMyPlants` rechnete die Fälligkeit selbst (`getDaysUntilDue` je Aufgabe, `d <= 2`). Die
+Kachel zählte `d <= 0`, die Überschrift `Aufgaben (N)` alle drei Tage, Garten-Pflanzungen eingeschlossen — zwei Zahlen für eine
+Frage auf einem Bildschirm (die Klasse aus v32.85/v32.87).
+
+**Gebaut:**
+- `gsHeuteOeffnen()` / `gsHeuteRender()` / `gsHeuteGruppen()`: ein Fenster „Heute“ (über `_gsNlOpen`, damit `wiring_check` und
+  `contrast_check` es von selbst öffnen). Die Aufgaben kommen aus `gsKalenderEreignisse(heute, heute+6)` (`art: 'aufgabe'`),
+  gruppiert nach `faellig_seit` < 0 · = 0 · > 0, oder nach Ort (Wohnung bzw. Name des Gartens). Abhaken über `gsDueCardDone` →
+  `gsQuickDone`, verschieben über `gsSnoozeTask`, „Alle fälligen als erledigt eintragen“ über `gsDoneAllDue`. Hinweise des
+  Prüfwerks (`verletzt`, z. B. Regen) stehen unter der Aufgabe. Zwei Leerzustände (keine Pflanze · nichts in dieser Woche).
+- `renderMyPlants` zählt aus `gsGetDueTasks()` statt aus einer eigenen Schleife; der Block `#plants-due-section` ist aus dem Reiter
+  Wohnung entfernt. Die Kachel „Heute fällig“, „Alle Aufgaben anzeigen“ (Startseite) und die Aufgaben-Zeilen der Garten-Übersicht
+  öffnen „Heute“. `gsShowAllDue` (scrollte zur alten Liste) ist weg.
+- Der Notizzettel im Reiter Wohnung bleibt unverändert (eigener Wunsch aus v30.85) — Idee dazu: brett:2026-12-08-edb5.
+
+**Prüfstände:** `kalender_check` 59/0 (neu: „Heute“ · Gruppen, Kachel = „Heute“ = `gsGetDueTasks`, nach Ort, Haken über den echten
+Knopf, Leerzustände; Gegenprobe „überfällig in heute gezählt“ → rot; „Zugänge“, „Kopfzahlen“ und „HEUTE FÄLLIG“ lesen jetzt „Heute“);
+`sicherheit_check` 10_scan · 91_senken · 92_onclick 31/0 (die Aufgaben-Karten werden in „Heute“ angetippt); robust, nutzersicht,
+render, wiring (Öffner 60, alle gehen auf), statik, i18n, a11y, touch, escape, save, speicher, data, contrast (Fenster
+`gsHeuteOeffnen`: 24 Textstellen, 0 unter AA), field, versprechen — alle Exit 0, gelaufen auf dem Stand mit Scheibe A.
+
+**Offen:** brett:2026-12-08-edb5, brett:2026-12-08-cdcb
+**Nicht geprüft:** ein echtes Telefon; perf, offline, sync, apk und die übrigen Teile von sicherheit nur in der CI.
+
+### 2026-12-22 v33.123 — Arten als 3D-Modell — drehen, einen Teil antippen, die Karte dazu lesen
+
+> **Ausgeliefert als v33.133** (#423, 23.12.2026). v33.123 war beim Bauen vorläufig und gehört auf `main` einer anderen Scheibe (Rezept- und Heilmittel-Warnung, #415).
+
+**Auftrag:** Fernando, 22.12.2026: alle Arten zu 100 % richtig erkennen, jeder neuen Art sofort einen Steckbrief ohne Erfundenes geben,
+je Art ein eigenes Bild, dazu 3D-Modelle, bei denen man jeden Teil antippen kann.
+
+**Geliefert ist der Teil, der ohne fremde Quelle belegbar ist: das 3D-Modell.** Im Artendetail steht ein Knopf für 3'393 von 4'552
+Einträgen. Das Modell entsteht im Code (Three.js liegt im Repo, geladen erst beim Öffnen) aus 54 Bauplänen, einem je Gattungsgruppe.
+Ein Tipp auf einen Teil fährt heran und öffnet eine Karte mit zwei getrennten Quellen: „Aus der Artenliste“ (wörtlich) und „Allgemeine
+Botanik“. Die Giftstufe der Art und ihre Verwechslungen stehen auf jeder Karte, zur Essbarkeit eines Teils steht nie etwas da.
+
+**Was daran bewusst so ist:**
+- Zugeordnet wird über die Gattung, nie über Familie oder Kategorie: `cat: wildpflanze` enthält Bäume, Farne, Einlese-Reste
+  („Vestiti“, „Radulae“) und eine Hornisse. Ohne sicheren Bauplan gibt es keinen Knopf (1'159 Einträge: 554 mit unbestätigtem Namen, dazu Mikro-Algen, Orobanche, Ficus …).
+- Das Modell zeigt den Bauplan der Gattung, kein Abbild der Art, und sagt das beim Öffnen.
+
+**Dabei gefunden: 554 lateinische Namen der Artenliste gibt es bei GBIF nicht** (536 aus der Buch-Einlese Schmeil/Fitschen). Dort blieb die falsche
+Gattung stehen: „Crocus pseudacorus“ ist eine Schwertlilie, „Alisma umbellatus“ die Schwanenblume. Die Einträge sind nicht geändert, tragen aber
+im Artendetail einen Hinweis und kein Modell (`GS_NAMEN_UNBELEGT`, Tabelle `docs/arten-namen-gbif.csv`, Messung `scripts/arten_gbif_abgleich.py`).
+
+> **Ein Merkmal, über das man zuordnet, muss selbst belegt sein.** Die Gattung schien der sichere Schlüssel, sicherer als Familie und Kategorie —
+> und war bei jedem achten Eintrag das Ergebnis eines Lesefehlers. Der eigene Prüfstand war dabei grün. Gefunden hat es erst eine Quelle von aussen.
+
+**Nicht geliefert, mit Grund:**
+- **100 % richtige Erkennung** kann keine Bilderkennung zusagen, auch diese nicht. Das bleibt so stehen, gerade bei Pilzen.
+- **Ein Bild je Art:** ein von einer KI erzeugtes Bild wäre für eine Bestimmungs-App erfunden. Der Weg sind freie Fotos mit Nachweis
+  (brett:2026-12-22-9dc84921). Gemessen am 22.12.2026: für 2'304 von 2'499 bestätigten Arten
+  gibt es ein frei lizenziertes Foto (GBIF/iNaturalist, CC0 oder CC BY). Wo sie liegen sollen, entscheidet Fernando (FUER-FERNANDO §35).
+- **Neue Arten:** der Steckbrief aus Belegen besteht seit v33.99/v33.100 und ist hier unverändert.
+
+**Geprüft:** neuer Prüfstand `modell3d_check` (M1–M9), jedes Modell als Bild angesehen. Dabei gefunden und behoben: überbelichtete Farben, eine flache
+Baumkrone, der Lauch mit einer Einzelblüte, und die Blatt-Karte des Bärlauchs ohne Herbstzeitlose.
+
+**Offen:** brett:2026-12-22-9dc84921 (freie Fotos und Namensabgleich), brett:2026-12-22-9c55fa63 (Hornisse in der Artenliste), brett:2026-12-22-5890d2c0 (554 unbestätigte Namen: Scanner, Quiz und Suche behandeln sie noch als geprüft)
+**Nicht geprüft:** ein echtes Telefon (WebGL rechnete hier in Software, Tempo und Akku sind damit unbekannt); die Baupläne durch eine Fachperson; Übersetzungen der neuen Sätze (sie stehen in fr/it/en/es deutsch da, bis der Übersetzungslauf im Admin-Panel lief)
+### 2026-12-22 v33.120 — Giftlinie nach L3: keine Ernte-Schätzung und keine Gartenrezepte für eine Pflanzung mit dem Latein einer giftigen Art, auch im Sortenfeld
+
+**Auftrag:** Brett 865e4e4c, vom Koordinator als nächste Scheibe nach L3 gesetzt, mit Vorrang vor allem anderen in der Reihe. Der Plan
+(`_gsPflanzeArt` liest `variety` nur als Binomen der Liste, die Plan-Übernahme schreibt kein `latin`, R3 mit `_gsPflanzeGiftig`, L3 liest
+nur R3) ist angenommen, mit fünf Auflagen:
+- Zeit vorher und nachher, mit 60 Pflanzungen über das volle Fenster.
+- Ohne Artenliste keine Schätzung, und der Kalender sagt es mit Grund.
+- Vier Giftlagen und die Gegenrichtung, dazu eine Zählung über die Artenliste: wohin wandert die Antwort durch `variety`?
+- Wenn klein, der doppelte Punkt im Ernte-Grund (Befund ae52f7ce).
+- 865e4e4c „erledigt“ erst nach dem Merge, mit der Nummer.
+
+**Gebaut:**
+- **`_gsPflanzeArt` liest `variety`, nur einschränkend.** Der alte Rumpf heisst `_gsPflanzeArtOhneSorte`. Ein Binomen der Artenliste in
+  `variety` (`_gsLatFeldBinom`: Buchstaben, zwei Wörter, keine Gattung allein, in der Liste) wendet die Antwort zu `gift` (giftiges
+  Binomen) oder `widerspruch` (eine andere Art als der Name). Es ergibt nie eine Art, wo vorher keine war, und wendet nie ein `gift` oder
+  `pilz`. Ein Sortenname („Cherry Bomb“, „Ochsenherz“) ist kein Binomen der Liste und ändert nichts.
+- **`_gsPflanzeGiftig` liest jedes Latein-Feld** (species, latin, lat, variety) und beim Pilz auch den Namen. Vorher galt {Petersilie,
+  latin Amanita phalloides} als „nicht als giftig bekannt“: `_gsPflanzeArt` sagt dort `pilz`, nie `gift`.
+- **R3 im Kalender:** eine Ernte-Schätzung nur, wenn `_gsPflanzeGiftig(p)` `false` sagt, je Aufruf einmal je Angabe gerechnet. Bei `null`
+  (die Artenliste fehlt oder lädt) gibt es auch keine. `gsKalenderEreignisse(von, bis, {meta})` meldet dann `ernte_ungeprueft` (Anzahl und
+  Grund aus `gsArtenStand()`), und der Kalender schreibt unter die Tagesliste: „🧺 Für N Pflanzungen fehlt die Ernte-Schätzung: ob ihre Art
+  giftig ist, lässt sich gerade nicht prüfen. <Grund>“. Mit Liste steht der Satz nicht da.
+- **„Mir fällt auf“ (L3) liest nur noch R3.** Der eigene Filter aus dem Halt ist weg; „Lina 24b“ bewacht es (Gegenprobe G1b).
+- **Die Plan-Übernahme bleibt, wie sie ist** (`variety: p.latin`). Der Bestand gilt ohne Umschreiben, weil der Leser das Feld kennt. Ein
+  `latin` hätte Tomaten mit dem Synonym der Kulturdaten (*Lycopersicon lycopersicum*) „unbekannt“ gemacht.
+- **Namens-Index:** `_gsNamensArten` las je Aufruf die ganze Liste. Jetzt liest es `_gsBinomeDerListe().namenNorm`, gebaut im selben Lauf
+  wie die anderen Karten der Liste und mit ihnen in `_gsArtenListeNeu` geleert.
+- **Ein Datum am Satzende** trägt einen Punkt: `_gsDatumSatzende(d)` an den sieben Vorlagen, in denen `_gsKalDatumKurz` den Satz beendet
+  (eine im Kalender, sechs in L3). Die Vorlagen selbst bleiben, ihre Übersetzungen hängen am Wortlaut.
+
+**Geprüft:**
+- `kalender_check` „Prüfwerk R3 · Gift“: Petersilie + *Conium maculatum* und Schnittlauch + *Colchicum autumnale*, je in `variety` und
+  `latin`, und Petersilie + *Amanita phalloides* in `latin` haben keine Schätzung, stehen aber weiter als „gepflanzt“ im Kalender. Die 41
+  Kulturen nach Namen und mit ihrem Latein in `latin` und `variety`, „Cherry Bomb“ und *Lycopersicon esculentum* behalten ihre Schätzung.
+  Der Grund lautet „gepflanzt am TT.MM. Eine Schätzung“.
+- `kalender_check` „Prüfwerk R3 · Bestand und ohne Artenliste“, je in einer frisch geladenen App:
+  - Eine Pflanzung in der Form der Plan-Übernahme liegt vor dem Start im Speicher: keine Schätzung, 0 Gartenrezepte (gift), kein
+    Ernte-Punkt bei Lina. Die harmlose daneben behält ihre Schätzung.
+  - Die Artenliste fehlt (beide Ladeversuche abgebrochen) oder lädt (der zweite angehalten): keine Schätzung, `meta` und der
+    gezeichnete Satz nennen den Grund.
+  - Mit Liste kein Satz.
+- `sensor_check` „Lina 17 · Sorte“: die Gartenrezepte für dieselben Lagen; Maiglöckchen + Bärlauch-Latein bleibt gift; „Basilikum-Topf“
+  + *Ocimum basilicum* bleibt ohne Art; Petersilie + *Daucus carota* ist `widerspruch` mit Satz; Bestand beim Start gelesen.
+- `sensor_check` „Lina 24b“ misst jetzt gegen dieselbe Pflanzung ohne Latein (dort schätzt der Kalender). Neu: (h) *Amanita* in `latin`,
+  (i) „Fliegenpilz“. „Lina 24“ (h), (h2), (m), (m2): kein „..“.
+- Alter Stand (3e93bb6) gegen die neuen Fälle: alle vier rot, mit den erwarteten Gründen.
+- 11 Gegenproben, jede einzeln rot an ihrer Stelle:
+  - R3 ohne Prüfung (G1b) → R3 · Gift, Bestand, Lina 24b.
+  - `null` wie `false` (G2) → fehlt, lädt, Lina 24b (f).
+  - ohne Satz (G3) → fehlt, lädt.
+  - `_gsPflanzeArt` ohne `variety` (G4) → Lina 17 · Sorte (a)(b)(f)(g), Bestand.
+  - `variety` ergibt eine Art (G5) → Lina 17 · Sorte (e), 7 Rezepte.
+  - `variety` hebt `gift` auf (G6) → Lina 17 · Sorte (c), 26 Rezepte.
+  - Helfer ohne species/latin/lat (G7) → R3 · Gift, Lina 24b (h).
+  - Helfer ohne Pilz-Namen (G8) → Lina 24b (i).
+  - doppelter Punkt (G9) → R3 · Gift, Lina 24 (h)(h2).
+  - kaputter Index (G10) → Gleichheit 3'428 von 7'066.
+- Zählung über die Artenliste (Auflage 3), alt 3e93bb6 gegen neu:
+  - Ohne `variety` ist jede Antwort gleich.
+  - Jeder der 4'552 Einträge mit seinem eigenen Latein: 4'540 unverändert, 11 Art → widerspruch (Einträge mit geteiltem Namen:
+    Erdbeere, Kohl, Salbei, Petersilie mit *P. sativum*), 1 Art → gift (Vogelbeere (Sorbus): das Binomen trägt die Liste auch als giftig).
+  - Die 41 Kulturen × 3'353 Binomen: 101'268 Art → widerspruch, 18'612 Art → gift, 2'585 ohne Art → gift, 15'008 unverändert.
+  - Keine Antwort hin zu einer Art, keine weg von gift.
+- Gleichheit des Namens-Index über 7'066 Namen (alle Namen der Liste mit ±n, die Kulturen, Sonderfälle): gleich.
+- Alt (Kopf von #392, efc9609) gegen neu, je Name der Artenliste und der Kulturen ohne Sortenfeld (3'370 Namen): `_gsPflanzeArt`,
+  `_gsNamensArten` und `gsGartenRezepte` (Zustand, Grund, Rezepte, Pflanzen-Block) 3'370 von 3'370 gleich.
+- Zeit (60 Pflanzungen mit Kulturdaten, 60 Pflanzen mit Verlauf):
+  - vorher, ohne Drosselung: Monat 10 ms, Jahr 16 ms.
+  - mit Giftprüfung, ohne Index: Monat 15 ms, Jahr 55 ms.
+  - mit Index: Monat 10 ms, Jahr 17 ms.
+  - gedrosselt 4×: vorher Monat 63 / Jahr 116 ms, ohne Index 126 / 384 ms, mit Index 49 / 75 ms.
+  - Einmal je Sitzung baut der erste Aufruf die Karten der Artenliste (27 ms, gedrosselt rund 130 ms); vorher baute sie der Kalender nicht.
+- Gefahren, nur was der Diff berührt:
+  - `sensor_check` voll 91/0, `kalender_check` voll 60/0.
+  - `kalender_check` war unter Last einmal rot (zehn Läufe gleichzeitig), an „Heute zu tun“: 8 statt 1 Aufgabe. Allein ist er grün; der Fall
+    berührt den Diff nicht.
+  - `robust_check` 39/0, `statik_check` 10/0, `austausch_check` 49/0, `nutzersicht_check` 17/0, `datum_check` 11/0, `i18n_check` grün.
+  - `scan_check` 89/0: der erste Block auf HS5 gefiltert, die übrigen Blöcke vollständig.
+  - `rezept_link_check` ohne Fehler (524 Einträge).
+  - `_gsLinaSicherheit`, `_gsLinaGiftGenannt`, `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main.
+- Nebenbei, der Name allein: 2 von 3'370 Namen ergeben eine Art, deren Binomen die Liste auch als giftig führt („Vogelbeere (Sorbus)“,
+  „Oscillatoria“). Keiner bekommt ein Rezept, darum kein Befund.
+
+**Offen:** brett:2026-12-22-865e4e4c (behoben in diesem Stand; „erledigt“ nach dem Merge, mit der Nummer) · brett:2026-12-22-ae52f7ce (ebenso)
+**Nicht geprüft:** ein echtes Telefon · ob die KI in einem Plan je ein Latein schreibt, das einem Sortennamen gleicht (gezählt ist nur die Artenliste) · was die App ohne Artenliste sonst noch zeigt (gemessen ist der Kalender)
+
+### 2026-12-22 (lm) - kein Bump: das Adressbuch — jede Sitzung sieht, welche andere gerade woran arbeitet und wie sie sie erreicht; dazu 22 Fragen ohne Antwort beantwortet oder entscheidungsreif
+
+**Auftrag:** Fernando, 21.12.2026: „Verbinde alle agenten. Lass sie kommunizieren“.
+
+**Gemessen, bevor etwas gebaut wurde.** Das Brett, der Koordinator und seine Warteschlange stehen — die Lücken lagen dazwischen:
+
+- **Drei Sitzungen bauten, ohne dass der Koordinator sie kannte.** v33.113 trugen am selben Abend zwei Zweige (#391 und (kia)),
+  v33.114 beanspruchten #383 und die nächste Scheibe von Hauptfunktionen; eine Scheibe lag nur in ihrem Container.
+- **Zwei offene PRs ändern `tryStartCamera`** und `scripts/kamera_check.js` (#391 und #380), und keine der beiden Sitzungen wusste es.
+- **22 Fragen auf dem Brett, keine mit einer Antwort** — 15 an Fernando, 7 „an alle“.
+- Wer eine Sitzung anschreiben wollte, musste alle Sitzungen des Kontos durchsuchen. Dabei steht die Adresse in jedem ihrer
+  Commits (`Claude-Session:`); nur las sie niemand.
+
+**Gebaut** (`scripts/_austausch.mjs`, `scripts/austausch.mjs`; Regeln: `docs/austausch/README.md` „Einander finden und schreiben“):
+
+- **Die Adresse steht dabei:** FRISCHE BRANCHES nennt je Branch die Sitzung, die dort arbeitet, offene Arbeit zuerst; `zeige <id>` sagt
+  „Wen fragen“ — auch wenn der Branch des Schreibers gelöscht ist. Gelesen wird der neueste EIGENE Commit. Über die letzten acht
+  Commits gezählt, hiess der Besitzer zweimal falsch: ein Merge bringt fremde mit.
+- **`wer`** zeigt, welche Sitzung woran arbeitet, und jedes Paar an derselben Stelle; `wer gsFoo` (Datei, Ordner, Branch,
+  Sitzung) sagt, wer sie gerade ändert. Holt vorher; ein Tippfehler ist ein Fehler, kein „niemand“. Den Koordinator nennt
+  `wer docs/WARTESCHLANGE.md` — gerechnet, keine Liste, die veraltet.
+- **GLEICHE STELLE in DICH BETREFFEND:** ändert ein anderer Branch dieselbe Funktion oder Datei wie dieser Stand (auch Ungespeichertes),
+  steht es beim nächsten Lesen da, mit Adresse. Dazu, wie viele Commits auf keinem Branch von origin liegen.
+- **Wann direkt, wann ans Brett:** eine Nachricht weckt eine Sitzung und kostet sie einen ganzen Kontext — nur, wenn sie etwas tun
+  muss. **Reden braucht keine Erlaubnis** — so steht es jetzt in CLAUDE.md §5 und im README des Brettes: eine Sitzung mit grünem PR fragte
+  viermal, ob sie dem Koordinator fünf Zeilen schicken darf, und wartete über eine Stunde. Der Weg für eine KI ohne Schreibzugriff (ChatGPT und andere) steht in `docs/AGENTEN-NETZ.md` §3.
+
+> **Zwei Köpfe an derselben Stelle sieht man an der FUNKTION, nicht an der Datei.** Alle ändern `index.html`, `STATUS.md` und `sw.js`; ein
+> Vergleich der Dateinamen meldet jedes Paar, und wer das dreimal gelesen hat, liest das vierte Mal nicht mehr (v32.21). Und fünf
+> Dinge sehen aus wie ein Treffer und sind keiner: zwei Branches EINER Sitzung, ein gestapelter Branch, zwei auf derselben
+> unfertigen Grundlage, zwei innere Helfer, die beide `los` heissen, und was `main` inzwischen genauso trägt.
+
+**Geprüft:** drei neue Fälle in `austausch_check` (C37 Adresse · C38 `wer` · C39 GLEICHE STELLE), 32 Gegenproben, jede einzeln rot; eine
+überflüssige Regel fiel dabei auf und ist entfernt. Am echten Repo: neun Zweige mit offener Arbeit, acht Sitzungen, drei Paare —
+zwei davon kannte vorher niemand (`scripts/austausch_check.js`, `scripts/robust_check.js`). Was die Lese-Prüfung danach fand: vierter Teil.
+
+**Zweiter Teil: die 22 Fragen, auf die niemand geantwortet hatte.** Vier Agenten (je ein Thema, nur lesend) haben gemessen, zwei
+Gegenprüfer haben jede Antwort nachgefahren — sechs hielten nicht ganz und tragen jetzt die Korrektur. Ergebnis: 7 beantwortet, 1
+geschlossen (die zwei Zahlungs-Fassungen sind seit #331 eine), 14 mit Vorarbeit: bei 12 davon bleibt etwas für Fernando, jeweils mit
+Empfehlung am Eintrag. **Eine hat eine Frist:** der Quiz-Lauf am 31.12. um 23:00 UTC (brett:2026-11-11-a814, FUER-FERNANDO §30b
+Schritt 8). Zwei Fragen führten in die Irre, weil sie eine Nummer oder einen Schreiber nannten, der nicht stimmte (die Linsen-Frage
+meint PR #380, nicht v33.102 — brett:2026-12-22-0933f476; brett:2026-12-08-4b7b nannte den falschen Schreiber). Eine Frage mit Vorarbeit
+heisst in der Liste jetzt „ohne Antwort, Vorarbeit in <id>“: vorher hätte der Nächste noch einmal gemessen.
+
+**Dritter Teil: Funde von aussen kommen an.** Eine geplante Sitzung ohne Repo-Zugang hatte am 14.12. gemeldet, dass die Karte der tödlich
+giftigen Eibe eine Küchenverwendung nennt — in einer Datei, die keine App-Sitzung liest. Nachgemessen: drei Arten ab Stufe 3 (brett:2026-12-22-9258c8f2),
+behoben noch in derselben Nacht mit v33.114.
+Der Weg dafür steht in `docs/AGENTEN-NETZ.md` §3; das Stichwort `von-aussen` zeigt dem Absender, was daraus wurde. Wer solche Funde
+regelmässig abholt, bestimmt Fernando — das Dokument weist niemandem eine neue Pflicht zu.
+Und wer das Repo nur per Webabruf liest, sah in der Kopfzeile dieser Datei v33.108, während v33.112 lief: dort steht jetzt keine Zahl
+mehr, sondern wo sie steht (`sw.js`).
+Ein weiterer Fund derselben Sitzung, vom 21.12.: die Texte zum Mondkalender. Nachgemessen steht im Pflanzungs-Detail am 14. Dezember
+„✅ Heute idealer Tag für Tomate!“ — die Zeile kennt den Mond, aber nicht den Monat (brett:2026-12-22-aa722c92).
+
+**Vierter Teil: die Lese-Prüfung des Adressbuchs.** Ein Gegenleser fand acht Fehler, alle nachgestellt und behoben. Die schwersten:
+
+- **GLEICHE STELLE schwieg bei `sbFetch`, `openModal`, `saveGardenData` und `gsSyncUserDataOnLogin`.** Die Regel gegen gleichnamige innere
+  Helfer warf jeden Namen hinaus, den es zweimal gibt. Jetzt zählt aussen die Deklaration, und ein innerer Helfer nie für sich.
+- **Ein einziger Branch, der `index.html` umbenennt, beendete `lesen`, `holen` und `wer` für alle** mit einem Absturz, sobald `main` die
+  Datei danach änderte. Jetzt nennt so ein Branch einen Grund, und HALT und KRITISCH stehen immer da.
+- **Auf dem Branch eines anderen hielt sich eine Sitzung für ihn**, solange sie nichts committet hatte, und erfuhr nicht, dass er weiterschreibt.
+- **„Niemand“, wo jemand arbeitet:** der Branch, der heisst wie der eigene, einer mit vorgehender Uhr, die Doku des Bretts.
+- Zwei Fehlalarme bei gestapelten Branches, die beide `main` hereingeholt hatten; „Wen fragen“ nannte nach `ernten` den, der den Eintrag holte.
+
+Fall C40 hält die Ränder fest, C37–C39 sind erweitert; 26 weitere Gegenproben, jede einzeln rot. Die übrigen Befehle liefern bytegleich, was
+`main` liefert. Das Beispiel für KIs ohne Schreibzugriff in `docs/AGENTEN-NETZ.md` §3 nahm `einspielen` nicht an; jetzt spielt der Prüfstand
+genau dieses Beispiel ein.
+
+> **Eine Ausschluss-Regel gegen Fehlalarme schweigt am lautesten dort, wo es zählt.** „Mehrfache Namen sind innere Helfer“ stimmte für 49 von
+> 76 Namen — unter den übrigen 27 sind der Netz-Helfer und der Abgleich, weil gerade die zentralen Funktionen später umhüllt werden. Wer eine
+> Klasse ausschliesst, zählt sie am echten Bestand aus. **Und eine Zugabe darf die Hauptsache nie beenden:** was `holen` zusätzlich rechnet,
+> fängt seinen Fehler selbst und sagt ihn.
+
+> **„Der Plan ist beantwortet“ und „die Regel steht schon“ sind Behauptungen wie jede andere.** Der erste Agent nannte bei
+> brett:2026-12-12-9482 eine Regel, die es nur für den direkten Scan gibt — CLAUDE.md §3.3 schrieb für die gewählte Alternative das
+> Gegenteil fest (seit v33.115 nicht mehr: die höhere Stufe gewinnt, brett:2026-12-22-5609b3f4). Gefunden hat es der Gegenprüfer,
+> weil er die Stelle las statt den Beleg. **Wer eine Frage aus einer Regel beantwortet, liest, für welchen Weg die Regel gilt.**
+
+**Zur CI-Dauer in (ll) nachgemessen:** acht Läufe der CI vom 22.12. dauern **57,1 bis 69,6 min**, mehrere davon gleichzeitig. Bis zur Grenze
+von 75 bleiben im schlechtesten Fall 5 min, nicht 14. Knapp drei Viertel der Zeit sind fünf Prüfstände (sicherheit 17 min, sensor 9 bis 14,
+austausch 5 bis 7,5, contrast und scan je 5 bis 6). In drei gleichzeitigen Jobs wäre dieselbe Suite nach 20 bis 24 min fertig — als Idee
+am Brett, brett:2026-12-22-c2ad588b.
+
+**Offen:** brett:2026-12-22-7a8e558d (unbelegte Sätze), brett:2026-12-22-aa722c92 (Mondkalender), brett:2026-12-22-5f1fd2ae (Planform), brett:2026-11-11-a814 (Frist 31.12.), brett:2026-11-11-669d (Zusatz im Auftrag einer geplanten Sitzung, und wer ihre Funde abholt), brett:2026-12-22-c2ad588b (CI in drei Jobs)
+**Nicht geprüft:** ob andere Werkzeuge als Claude Code eine Zeile mit ihrer Adresse schreiben (dann „Sitzung unbekannt“); Sitzungen auf dem Rechner des Betreibers sind von hier aus nicht anschreibbar; die lebende Datenbank (die Leseabfragen der Agenten warteten auf eine Freigabe — jede Antwort nennt darum das Datum des Stands im Repo, auf den sie sich stützt)
+
+### 2026-12-22 v33.119 — (kia) Nachlese zu Scheibe 5: der Anmeldebildschirm ist lesbar, die Notiz zu v33.104 ist berichtigt, „Tasse“ wird nicht mehr still zu kg, die Fruchtfolge liest Ernten von Hand
+
+**Auftrag:** die offenen Punkte aus der Lese-Prüfung zu #370 (Scheibe 5, v33.104): Z1 (Release-Text), Z2 (zerrissene Tabelle in
+`docs/SPEICHER-V2.md`), Z3 (Admin-Spiegel), dazu vier Brett-Befunde (3b9c, 6818, 12b8, 7411). Gebaut am 08.12. auf main ec6821c (Kopf
+36c2f9e, ohne Bump); danach wurde der Container ersetzt, die Nachrichten des Koordinators kamen erst am 21.12. an. Heute: main f200327
+(v33.112 + #341) eingezogen (ohne Konflikt). Nummer vorläufig v33.119 (v33.113 gehört #391, v33.114–116 sind reserviert; endgültig beim
+Einreihen). Geprüft nach Fernandos Regel vom 13.12.: nur der neue Code — EIN unabhängiger Leser über den Diff, sechs Funde, alle eingearbeitet
+(unten „Aus der Lese-Prüfung“).
+
+**Gemessen** (vorher = ec6821c; neu = dieser Stand):
+
+| Stelle | vorher | neu |
+|---|---|---|
+| Anmeldebildschirm, getippter Text, heller Modus | 1,5–1,9:1 (fast schwarz auf Dunkelgrün; `input{color:var(--text)!important}` schlug das Inline-Weiss) | weiss, 0 Stellen unter AA |
+| Platzhalter · „Sehr schwach“ · „← Zurück“ | 3,4–4,3 · 3,0–3,6 · 4,0–4,3 | alle ≥ 4,5 |
+| weisse Schrift auf hellem Orange (Zahlungs- und Testphase-Banner, drei Dossier-Streifen und -Köpfe, zwei Abzeichen) | 17 Stellen je Modus unter AA | 0; Banner 5,11–5,95 |
+| Ernte mit Einheit „Tasse“ | Option in der Auswahl; `gsErnteUnitDb` machte kg daraus | Option entfernt. Der Bestand wird nicht umgeschrieben: ein Eintrag, der abgeglichen wurde, steht schon als kg da (Hinweg schickte kg, der Rückweg legte es über den lokalen); nur ein nie gesendeter zeigt „Tasse“ und zählt nicht als kg |
+| Fruchtfolge des Planers, Ernte von Hand (`pflanze`) | nicht gesehen (las `name/crop/plant`) | gesehen über `_gsErnteName`; Vorgänger ist, was vor der frühesten Aussaat des Plans geerntet wurde; der Satz sagt „geerntet (Ernte-Buch)“, nicht „in deinem Beet“ |
+| Notiz v33.104 „kommt wie bisher an“ | galt auch für Ernten und Scans — falsch | berichtigt, `sync_check` bindet den Text |
+| `doAdminLogin`, 200 ohne Boolean | galt als Antwort | keine Antwort |
+
+**Gebaut:**
+- `index.html`: `#gs-onboarding` setzt Feld- und Platzhalterfarbe selbst; `gsPwStrength` mit helleren Tönen; `var(--fill-warn)` bzw. dunkler
+  Verlauf an dreizehn orangen Flächen (zuletzt das Ernteformular), Bestäuber-Kopf und sein Schliessen-Knopf mit dunkler Schrift; `gsErnteUnitBekannt`, `_gsErnteName`; drei Texte im Eintrag v33.104.
+- Z3 wie mit dem Koordinator abgestimmt NICHT als „Profil-nein → 0“ gebaut: `is_admin_user()` sagt auch über `admin_emails` Ja, ein
+  Profil-„nein“ ist deshalb keine Antwort (Kommentar an der Stelle, Lage (12d) in `sync_check` H15c).
+- Prüfstände: `contrast_check` Durchgang 4 (Anmeldebildschirm ohne Sitzung, elf Zustände, zwei Breiten, beide Modi), Banner-Durchgang, fünf
+  gestellte Fenster, Klassenwächter `ORANGE_WEISS_MAX`; `robust_check` „Ernte-Einheit“ und A6; `planer_check` R5; `austausch_check` B4
+  (zerrissene Tabelle); `_seed.js` `OHNE_SITZUNG`.
+- `docs/SPEICHER-V2.md`: der Absatz „Stand Scheibe 5“ steht hinter der Tabelle (kein Zeichen geändert).
+
+**Aus der Lese-Prüfung** (ein Leser, nur der Diff; alle sechs Funde nachgesehen und eingearbeitet):
+1. Die Jahresgrenze der Fruchtfolge hing am Jahr, das die KI schreibt: eine Tomaten-Ernte vom August fiel weg, wenn der Plan im Oktober
+   desselben Jahres beginnt. Jetzt zählt die früheste Aussaat des Plans; ohne Datum der 1. Januar (`planer_check` R5, Lagen 10–12).
+2. „Tasse“ im Bestand: die Zusage „steht mit ihrer Einheit da“ galt nur für nie gesendete Einträge. Die Release-Notiz sagt jetzt, was stimmt.
+3. Eine Ernte aus dem Ernte-Buch hiess „in deinem Beet“; das Ernte-Buch nennt kein Beet. Neuer Wortlaut; ein Hinweis aus einer Ernte an einer
+   Pflanze gilt nur innerhalb der Pause; `gsGardenSync.pullAll` bildet `plant_local_id` ab wie der Anmelde-Abgleich (Lage 13).
+4. Der Schliessen-Knopf im gelben Bestäuber-Kopf war weiss (gerechnet 2,1–2,5:1), jetzt dunkel.
+5. Das Ernteformular trug weisse Schrift auf `#f57c00` (2,70:1) an drei Stellen — umgestellt; `#ff6f00` ist neu in der Liste des Wächters,
+   der Deckel fällt von 12 auf 10.
+6. Durchgang 4 setzte bei einem Anmeldebildschirm, der nicht erscheint, Exit 2 — das ginge vor echten Funden aus Durchgang 1–3. Jetzt rot.
+
+**Release-Eintrag v33.119** (neu oben; der Deckel schiebt v33.93 ins Archiv): Anmeldebildschirm lesbar, orange Hinweise, „Tasse“, Fruchtfolge,
+Berichtigung zu v33.104.
+
+**Geprüft** (am Kopf nach dem Bump, nur die berührten Prüfstände): `contrast_check` Exit 0 (hell und dunkel 0 unter AA; Anmeldebildschirm 4 × 114 Textstellen und 26 Felder in 11 von 11 Zuständen, 0 unter AA; Wächter 10 von 10; Passwort-Stärke 5 × 3 gerechnet) — am Stand vom 08.12. dreimal hintereinander Exit 0, heute einmal · `planer_check` 27/0 (R5 mit 13 Lagen; Gegenprobe heute: der Jahresvergleich statt der frühesten Aussaat macht R5 rot) · `robust_check` 39/0 („Ernte-Einheit“, A6, Changelog, Memory) · `sync_check` 37/0 ((12d), Textbindung v33.104) · `austausch_check` 50/0 (B4) · `statik_check` 10/0 · `nutzersicht_check` 17/0 (E4b rendert den neuen Eintrag). Gegenproben vom 08.12. (alle rot): Farben des Anmeldebildschirms zurück, Caps-Lock-Ereignis weg, orange Flächen zurück (17 je Modus), Option „Tasse“ zurück, Label und Jahressumme, R5 GP1–GP4, B4 gegen die alte Tabelle. Die volle Suite fährt die CI. **Nachgezogen am 22.12.2026:** umnummeriert auf v33.119 (v33.117 trägt auf `main` L2) und auf den L3-Kopf gestapelt (`main` `c07a35a` + L3 v33.118; zuerst `7c6a24c`, nach dessen Nachtrag `3e93bb6` nachgezogen); Konflikte nur in den vier Markern, der Release-Liste, dem Archiv, `docs/memory/05-fallen.md` und hier. Auf dem gestapelten Stand erneut gefahren: `statik_check` 10/0, `robust_check` 40/0, `planer_check` 27/0, `nutzersicht_check` 17/0, `sync_check` 38 Fragen/0 rot, `contrast_check` Exit 0 (hell 0, dunkel 0, Anmeldebildschirm 4 × 114 Textstellen und 26 Felder, 0 unter AA; Wächter 10 von 10), `austausch_check` grün.
+
+**Offen:** brett:2026-12-08-b77b (zwölf weitere orange Stellen und fünf mit variabler Füllung), brett:2026-12-08-f21c (getippter Text ausserhalb des Anmeldebildschirms ist nicht vermessen), brett:2026-12-08-0a3c (Fruchtfolge: frei getippter Name, falsche Familie), brett:2026-12-08-7f19 (`sbFetch`: 200 mit unlesbarem Rumpf), brett:2026-12-08-017f („Bund“ zählt als Stück), brett:2026-12-08-563c (CLAUDE.md §3.3, nacktes `||`), brett:2026-12-08-ed9a (19 Öffner, die Durchgang 2 nicht findet), brett:2026-12-08-93be (zwei „?“-Ernten live, wartet auf Fernando), brett:2026-12-08-faf0 (Ernte aus dem Backup ohne Löschmarke), brett:2026-12-08-a072 (`gsGardenSync` zweiter Schreiber)
+**Nicht geprüft:** ein echtes zweites Gerät und ein echter Server; Safari, Firefox und die Android-WebView (Autofill-Hintergrund der Anmeldefelder); die volle Suite lokal (macht die CI); ob auf einem echten Gerät noch eine Ernte mit „Tasse“ liegt (live nicht nachgesehen); der Trial-Banner entfernt sich nach 12 s selbst — der Fall misst nach 0,3 s, eine Stellung des Zeitgebers gibt es nicht; ein Planer-Auftrag mit echter KI (Jahreszahlen der Daten)
+
+### 2026-12-21 v33.118 — L3: „Mir fällt auf" — Lina sagt von selbst, was ansteht, ohne KI
+
+**Auftrag:** L3 aus Fernandos Lina-Liste („Proaktiv melden – von selbst schreiben bei Frost, Schädlingen, Erntezeit“). Den Plan in fünf
+Zeilen hat der Koordinator angenommen (v33.118, auf L2), mit sechs Auflagen:
+- Frost nennt Quelle und Stand und gilt nur für heute und später. Ist der Speicher älter als die Grenze, die es schon gibt, erscheint der
+  Punkt nicht — keine neue Zahl.
+- Schädling und Krankheit nur aus der Kategorie des Eintrags, nie eine Wortsuche; der Satz zitiert, was notiert wurde, mit dem Tag, und sagt
+  nichts über heute.
+- Ernte „voraussichtlich“, nur mit Kulturdaten; ein Rückfallwert heisst: kein Punkt.
+- Nie „alles in Ordnung“; ohne Punkt keine Zeile, auch kein Leerzustand.
+- Der Block ist keine Nachricht: nicht in `coach_messages`, nicht im Verlauf, nicht im Kontext. „Lina fragen“ legt nur die feste Frage ins
+  Feld.
+- Ein Fall mit gestellter Uhr: Frost heute Nacht, morgen, Speicher von vor drei Tagen → erscheint, erscheint, nicht.
+
+**Gebaut:**
+- `_gsLinaAuffaellig()` rechnet ohne KI höchstens `GS_LINA_AUFFAELLIG_MAX` (3) Punkte, in dieser Reihenfolge, jeden aus einer Rechnung, die
+  es schon gibt:
+  - Frost aus `gsFrostGefaehrdet()`: nur `kommt` (heute nur mit einem Stundenwert ab jetzt). Das Alter des Wetter-Zwischenspeichers muss
+    bekannt sein und darf `GS_FROST_MELDEN_ALTER_H` (24 h, die Grenze der lokalen Frost-Meldung) nicht übersteigen. Der Satz nennt Tag,
+    Tiefstwert, Pflanzen und „Vorhersage vom Wetterdienst, Stand vor N h“.
+  - Schädling oder Krankheit aus `gsSchaedlingeNotiert()`, demselben Leser wie „Braucht Hilfe“ (Kategorie `pest`, `pest_observation`,
+    `disease`; 14 Tage): der neueste Eintrag mit „notiert am TT.MM.“ und dem notierten Text, die übrigen gezählt. Einen Platzhalter
+    („Schädling“, „🐛 Eintrag“) zitiert der Satz nicht.
+  - Ernte aus `gsKalenderEreignisse` (`ernte:<id>`, `quelle: 'regel'` — es gibt sie nur mit Kulturdaten), in den nächsten
+    `GS_LINA_AUFFAELLIG_ERNTE_TAGE` (7) Tagen, „voraussichtlich … kein Versprechen“. Steht für heute schon eine Ernte im Log (R4
+    „erfuellt“), entfällt sie.
+  - Muster aus `_gsPflegeMuster()` (L2), „später als geplant“.
+  - Die Ernte nie für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann (`_gsPflanzeGiftig`, Nachtrag unten).
+- `_gsLinaAuffaelligHtml()` zeichnet den Block im leeren Gespräch über den Vorschlägen, nur mit Einblick; ohne Punkt gibt es ''. Die Sätze
+  stehen ganz in `_gsSatz`, dazu drei `_t`-Schlüssel (`lina_auf_titel`, `lina_auf_aria`, `lina_auf_fragen`). Namen gehen über `escHtml`. Im
+  `onclick` steht nur `gsLinaAuffaelligFragen(this)`, die Frage steht im Attribut `data-frage`.
+- `gsLinaAuffaelligFragen(el)` legt die Frage ins Feld — kein Senden, kein Eintrag im Verlauf, keine Anfrage.
+- Kein neuer Speicher, keine Prompt-Zeile (der Prompt ist byte-gleich mit L2), kein Push (bräuchte den Server und einen Satz in der
+  Datenschutzerklärung — Fernandos Entscheidung).
+- Grenze: Der Block steht nur im LEEREN Gespräch. Wer Lina mit einem geladenen Verlauf öffnet, sieht ihn erst nach „＋ Neu“.
+
+**Nachtrag — Halt des Koordinators an der Giftlinie** (22.12.2026, Brett 865e4e4c):
+- Gemessen: Eine „Petersilie“ mit dem Latein des Schierlings bekam in „Mir fällt auf“ „voraussichtlich erntereif“. Der Kalender ordnet eine
+  Pflanzung nach ihrem Namen einer Kultur zu (R3), und das Latein eines KI-Plans steht in `variety` (`variety: p.latin`), das
+  `_gsPflanzeArt` nicht liest. Der Koordinator: eine neue Oberfläche, die zur Ernte einer Pflanze rät, die die App selbst giftig nennt, ist
+  ein Rückschritt, auch wenn der Kalender es auf main schon tut.
+- `_gsPflanzeGiftig(p)` ist EIN Helfer für beide Wege: `_gsPflanzeArt(p).grund === 'gift'` oder ein Binomen der Artenliste mit
+  Gift-Einstufung in `variety` (`_gsBinom`, `_gsArtGiftigBinom`; ein Sortenname wie „Cherry Bomb“ ist keins). Drei Zustände: `true` ·
+  `false` (nicht als giftig bekannt, keine Entwarnung) · `null` (nicht prüfbar: Artenliste nicht bereit, kein Objekt, ein Fehler). Der
+  Ernte-Punkt erscheint nur bei `false`; eine giftige Pflanzung wird weder genannt noch mitgezählt.
+- Kalender (R3), Plan-Übernahme und Gartenrezepte sind die nächste Scheibe; sie nehmen denselben Helfer.
+
+**Geprüft:**
+- Neu: `sensor_check` „Lina 24“ (a–z), die Uhr auf dem 1.9. um Mittag:
+  - Frost heute Nacht, morgen, frisch geladen und über mehrere Tage erscheint. Aus einem 72 h alten Speicher, ohne Zeitstempel, von heute
+    früh und an einem Tag vor drei Tagen erscheint er nicht.
+  - Schädling nur aus der Kategorie (eine Notiz mit den Wörtern zählt nicht), 14 Tage, der neueste zuerst, ohne Titel nicht zitiert, auch
+    aus dem Cloud-Tagebuch.
+  - Ernte nur mit Kulturdaten, nur in 7 Tagen, nicht nach eingetragener Ernte. Reihenfolge und Deckel.
+  - Ohne Einblick und ohne Punkt keine Zeile. Beim Öffnen und beim Tipp 0 KI-Aufrufe; das Feld trägt die Frage, gesendet wird nur sie,
+    kein Satz des Blocks geht an die KI. Ein Name mit `<img onerror>` steht als Text da.
+- Neu: `sensor_check` „Lina 24b“ (a–g):
+  - Petersilie mit *Conium maculatum* in `variety` und in `latin`, Schnittlauch mit *Colchicum autumnale* in beiden: Der Kalender schätzt
+    die Ernte, der Helfer sagt `true`, und „Mir fällt auf“ nennt sie nicht.
+  - Gewöhnliche Petersilie, Tomaten „Cherry Bomb“ und Petersilie mit *Petroselinum crispum* in `variety`: `false`, der Punkt bleibt.
+  - Neben einer giftigen Pflanzung wird nur die harmlose genannt und gezählt.
+  - Ohne bereite Artenliste `null` und kein Punkt; ohne Objekt `null`.
+- 6 Gegenproben zu „Lina 24b“, jede einzeln rot an ihrer Stelle: ohne den Weg über `_gsPflanzeArt` → (b), (c) · ohne `variety` → (a), (c),
+  (e) · der Filter weg → (a), (b), (c), (e) · jede Sorte giftig → (d) · nur `true` sperrt → (f) · ohne den Stand der Artenliste → (f).
+  „Lina 24“ blieb in allen sechs grün.
+- `datum_check` T10 in Europe/Zurich: eine Notiz um 00:45 Ortszeit am 16.07. heisst „am 16.07.“.
+- 21 Gegenproben, jede einzeln rot an ihrer Stelle:
+  - Frost: ohne Altersgrenze → (c); Alter unbekannt zählt → (f); `tage` statt `kommt` → (d); ohne Stand → (a);
+  - Schädling: Wortsuche → (i); ohne 14-Tage-Grenze → (j); der älteste zuerst → (l); Platzhalter zitiert → (m); Tag in UTC → T10;
+  - Ernte: 14 statt 7 Tage → (q); ohne „voraussichtlich“ → (o); eingetragene Ernte egal → (z);
+  - Muster zuerst → (u); Deckel 4 → (t); ohne Einblick → (v); ein Leerzustand „alles in Ordnung“ → (w);
+  - „Lina fragen“ sendet → (x); als Nachricht im Verlauf → (x); im Kontext an die KI → (x); ein Wert im `onclick` → (x); Satz roh → (y).
+- Kontrast und Antippflächen des Blocks (gezielt, hell und dunkel, 412 und 320 px): 0 Funde. Gegenprobe mit blasser Schrift und 20 px hohen
+  Knöpfen: 18 Funde.
+- Gefahren, nur was der Diff berührt, zuletzt auf dem Stand mit dem Halt: `sensor_check` voll 90/0 (mit „Lina 24b“), `datum_check`
+  11/0, `robust_check` 39/0 (Changelog, Memory), `nutzersicht_check` 17/0 (E4b rendert den neuen Eintrag), `statik_check` 10/0,
+  `austausch_check` 49/0, `i18n_check` grün; beim Bau `sicherheit_check` onclick 5/0. `_gsLinaSicherheit`, `_gsLinaGiftGenannt`,
+  `callAI`, `callVisionAI` und `_gsFriendlyApiError` sind byte-gleich mit main; der Prompt ist byte-gleich mit L2.
+- Der Helfer, direkt gemessen über alle 41 Kulturen: Name allein 41× `false`, mit dem eigenen Latein in `latin` und in `variety` je
+  39× `false` (zwei Kulturen haben kein Latein) — nie `true`.
+
+**Offen:** brett:2026-12-22-865e4e4c (Kalender R3, Plan-Übernahme und Gartenrezepte — die nächste Scheibe)
+**Nicht geprüft:** wie der Block auf einem echten Telefon wirkt · ob Lina auf die feste Frage gut antwortet (von hier antwortet kein Modell) · ob 7 Tage für die Ernte das richtige Fenster sind (gesetzt, nicht gemessen) · Frost ausserhalb von April bis Oktober (die Rechnung prüft dann nicht, also steht nichts da).
 
 ### 2026-12-22 (ll) - kein Bump: `naechste` rechnet dreistellige Versionen richtig; der Schwarm liegt auf `main`
 
@@ -21458,11 +22089,11 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.117` (Client; die Nummer ist der Platz in der Merge-Reihe, auf main v33.116) · SW-Cache `gs-v33.117` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.135` (Client; Artenfotos, davor v33.134 (#428)) · SW-Cache `gs-v33.135` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **109'884 Zeilen / rund 7,3 MB** (gezählt mit `wc -l` auf v33.117, 22.12.2026, 7'269'381 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'532 Einträge / 3'331 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun; die rohe Datei hat 4'342 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
-- **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
-- **Prüfstände:** **48** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 48** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
+- **Frontend:** `index.html` **113'948 Zeilen / rund 7,7 MB** (gezählt mit `wc -l` auf v33.135, 23.12.2026, 7'665'286 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'569 Einträge / 3'368 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun, gemessen 22.12.2026 auf v33.125; die rohe Datei hat 4'581 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **230 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
+- **Prüfstände:** **54** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu in v33.135: `artfotos_check`; neu mit der schlanken Auslieferung: `auslieferung_check`; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 54** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
 
 ## 2 · Offene Punkte
@@ -21471,6 +22102,8 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 | Punkt | Warum es wartet | Belegt in |
 |---|---|---|
+| **Scanner auf Android nachsehen** (v33.125) | Was steht unten im Scanner: nur die Zoom-Pille, nur die Objektiv-Leiste, oder die Pille mit dem Knopf „Linse 1 · N Objektive“ daneben? Ändert jedes Objektiv das Bild, und geht eines nicht auf (dann steht ein Satz da)? Von hier aus nur in Chromium mit gestellten Kameras messbar. Dazu die Entscheidung, ob „Wechseln“ (Frontkamera) im Pflanzen-Scanner bleibt. | brett:2026-12-08-1f4c, brett:2026-12-08-95f2 |
+| **Pflanzen-Meldungen (Scheibe B) und Push je Pflanze (Scheibe C): wer baut, welcher Wortlaut, welche Zustellung?** (ccr-ec8bbd66-mc9h8r) | B ist mit #376 (Pflanzen-Stimme) schon gebaut und wurde hier deshalb nicht ein zweites Mal gerechnet. Für C fehlen Wortlaut je Ereignis, lokal (`gsNotif.showKategorie`) oder Server-Push, und die Kategorie je Pflanze und Ereignis (höchstens 1×/Tag, nur bei Bedarf). | brett:2026-12-08-cdcb |
 | **Gartenrezepte bei giftigem Doppelgänger erst nach „sicher bestimmt“?** (#360, RZ-8) | Seit #360 steht hinter einem Bärlauch-Rezept in Linas Zeile ein Vermerk, seit (kw) mit dem Text der Warnung („(Verwechslungswarnung: „⚠️ Verwechslung mit Herbstzeitlose …“)“), und Lina rät, die Pflanze vor dem Essen sicher zu bestimmen. Strenger wäre eine Bestätigung wie bei „Jetzt sammeln“ (`_gsSammelSicher`): kein Gartenrezept zu einer Art mit giftigem Doppelgänger, bevor die Person „sicher bestimmt“ bestätigt. Das kostet einen Schritt — eine Entscheidung, keine Code-Frage. | brett:2026-11-25-12f1 · (ks) |
 | **Kommt ein offline aufgenommenes Pflanzen- oder Fund-Foto je im Speicher an?** (v33.75) | Der Foto-Ausgangskorb lädt mit Überschreiben hoch; laut den Migrationen im Repo fehlt den Buckets `user-plant-photos` und `map-find-photos` dafür das Leserecht. Live nicht gemessen. Zwei Wege: eine lesende Abfrage auf die Storage-Policies, oder ein Foto im Flugmodus aufnehmen und nach dem Einschalten nachsehen. Für Tagebuch-Fotos umgeht die App das seit v33.75. | brett:2026-11-24-e247 · (kb) |
 | **Datenschutzerklärung gegenlesen** (v33.72) | `privacy.html` nannte Nutzungs- und Fehlerdaten „anonym"; beide tragen die Konto-Kennung (`client_errors.user_id`, `analytics_events.user_id` + `session_id`). Zwei Sitzungen haben das parallel berichtigt; es gilt der Satz von `main` („pseudonym"), dort stehen seit v33.59 auch Netlify und Wikipedia, und Google Fonts ist keiner mehr (Schriften selbst gehostet). Ein Rechtstext gehört von dir gelesen — und das Stand-Datum der Erklärung („17. Juni 2026") ist nicht mitgezogen. | brett:2026-11-11-5bef · `docs/FUER-FERNANDO.md` §32 · (jv) |
@@ -21490,6 +22123,8 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 | **Budget von `plan-iterate`** | 8000 Ausgabe-Token gegen 10000/14000 beim Erzeuger; ein grösserer Plan wird bei jeder Iteration abgeschnitten (die App sagt es seit der Gesamtprüfung ehrlich). Erst nur lesend die Plangrössen und das Tempo eines echten Aufrufs messen. | brett:2026-11-16-cfcd · (je) |
 | ~~Drei Branches tragen v33.59 — die Reihenfolge steht auf dem Brett~~ **Überholt (24.11.2026):** die Merge-Reihe führt seither die Koordinator-Sitzung; `ccr-dce5a17c-2xzhvi` ist auf `main` nachgezogen (v33.67, v33.68), das Lockfile trägt ESLint (brett:2026-11-11-7a6c geschlossen). Der Text darunter ist der Stand vom 11.11.: | Die Sicherheitsreparatur (`ccr-5e705a36-jveaak`, PR #327), PR #324 (`claude/restore-banner-nur-bei-bedarf`) und `ccr-dce5a17c-2xzhvi` tragen dieselbe Nummer. Die Antwort `2026-11-11-1d9f` (Sitzung `claude/leitstand-kw46`, liegt nur auf deren Branch) nennt als Fernandos Entscheidung: die Sicherheitsreparatur zuerst (behält v33.59), danach #324 als v33.60, dann `ccr-dce5a17c-2xzhvi` als v33.61 — und dass jene Sitzung den Merge und die Schritte aus §30b übernimmt. **Diese Sitzung hat das nur gelesen, nicht von Fernando gehört:** sie mergt nicht und wendet nichts an. Den PR für diesen Branch hat jene Sitzung angelegt (#327, 11.11.2026 14:42 UTC); was hier danach gepusht wird, nimmt er mit. Die Reihe nennt dort inzwischen fünf Plätze (v33.59 #327 · v33.60 #324 · v33.61 `ccr-dce5a17c-2xzhvi` · v33.62 #326 · v33.63 `claude/scan-fotos-signiert`), und `claude/zahlungsweg-nachgemessen-011L7G` trägt ebenfalls schon v33.60 (Frage `2026-11-11-23d2` auf jenem Branch). Ein Merge von `ccr-dce5a17c-2xzhvi` bricht ohne Nacharbeit das Lockfile (brett:2026-11-11-7a6c). Im Text kollidiert mit #324 nur der Kopf von `GS_RELEASES`. Dringlichkeit: der Branch der Reparatur beschreibt Lücken, die live offen sind, bis er gemergt und angewandt ist. | brett:2026-11-11-699a · (je) |
 | **Eine geplante Routine ohne Repo-Zugang ans Repo und ans Brett anschliessen?** | Sie schreibt ihre Übergaben ausserhalb des Repos — ein zweiter Wissenskanal, den keine Sitzung hier sieht. Welche Aufgabe es ist und was ihr fehlt, ging direkt an Fernando (nicht in dieses öffentliche Repo). Im Auftrag der Aufgabe bräuchte es `node scripts/austausch.mjs holen` am Anfang und Einträge am Ende. Nicht verändert. | brett:2026-11-11-669d · (jd) |
+| **Cloudflare: Vorschau-Zweige abschalten — am besten vor Weihnachten** (brett:2026-12-22-70eb9ccb) | Cloudflare baut jeden Push jedes Branches, im Gratis-Tarif höchstens 500-mal im Monat; am 22.12.2026 waren es seit dem 1.12. schon 341, davon 34 Merges auf `main`. Ist die Grenze erreicht, kommt voraussichtlich keine neue Version mehr live. **Schalter:** Cloudflare → Workers & Pages → `greenscan-app` → Settings → Build → Branch control → Preview branch auf „None“. `main` baut weiter, eine Vorschau je PR macht Netlify. | CLAUDE.md §6 · (lq) |
+| **Cloudflare: schlanke Auslieferung einschalten — nach dem Merge der Scheibe 1, auf derselben Einstellungsseite** (brett:2026-12-22-70eb9ccb) | Netlify schaltet beim Merge von selbst um. `green-scan.ch` liefert erst nach den Klicks nur noch die App aus statt des ganzen Repos. Zuerst die Vorschau-Zweige abschalten (Zeile darüber), sonst scheitert die Vorschau jedes Zweigs ohne `scripts/bau.py`. | Klicks und Rückweg: `docs/status/2026-12-22-schlanke-auslieferung.md` |
 | **Den Brett-Wächter absichern** (`.github/workflows/brett-waechter.yml`) | Er läuft seit dem 22.12.2026 (bei jedem Merge auf `main` und nach Zeitplan); er schreibt NUR auf `zz-sicherung` und wird rot, wenn eine Fassung eines Eintrags nur noch dort liegt oder die Sicherung zurückgesetzt wurde. Zu entscheiden: eine Branch-Regel für `zz-sicherung` (ohne sie merkt der Wächter ein Löschen, verhindert es aber nicht), ob auch die Sitzungs-Branches geschützt werden (das Schutzziel des Schwarms erkennt Fälschungen durch Push-Berechtigte nur, verhindern kann sie nur ein Branch-Schutz — README „Grenzen") und wer einen roten Lauf liest. brett:2026-11-18-70cd | (jh) |
 | **Soll „Aus meiner Artenliste entfernen“ auch die Zeile der Art in `user_species` (Cloud) löschen?** (S1) | Seit S1 nimmt der Knopf eine eigene Art aus beiden Ablagen auf dem Gerät; die Zeile, die ein Scan ab 95 % in `user_species` schreibt, bleibt — die App liest sie nirgends und kann sie nicht löschen (laut Repo nur INSERT und SELECT, keine DELETE-Policy). Löschen hiesse: eine Migration. Dazu aus S2: soll „Scan löschen“ im Verlauf auch den älteren KI-Steckbrief derselben Art nehmen? | brett:2026-12-08-4b7b |
 | **Drei Entscheidungen zu eigenen Arten** (S1-Nachlese) | (1) Leitet Wikipedia auf einen anderen Titel weiter oder ist der Name eine Begriffsklärung, steht kein Text da — das Bild dieses Artikels aber weiter (WK-3, gehört zu S3). (2) Den englischen Kurztext bei Pilzen ganz weglassen? (WK-7). (3) Eine eigene Art mit stehen gebliebener KI-Warnung (Stufe 0, „Keinesfalls essen — tödlich giftig“) unter „Giftige“ und im Filter mitzählen? (R3) | brett:2026-12-08-9fc3 |

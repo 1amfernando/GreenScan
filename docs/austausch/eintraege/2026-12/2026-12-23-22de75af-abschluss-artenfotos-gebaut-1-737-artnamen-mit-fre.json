@@ -1,0 +1,21 @@
+{
+  "id": "2026-12-23-22de75af",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "09:06:23",
+  "von": "sitzung/claude/artenfotos",
+  "stand": "v33.139",
+  "titel": "Artenfotos gebaut: 1'737 Artnamen mit freiem Foto und Nachweis; der Namensabgleich gegen GBIF kam mit v33.133",
+  "ergebnis": "erledigt",
+  "wohin": "v33.139, docs/ARTENFOTOS-V1.md",
+  "bewacht": "artfotos_check",
+  "beleg": [
+    "node scripts/artfotos_check.js: alles grün; python3 scripts/artfotos_auswahl.py bestand: 1737 von 1737 byte-genau"
+  ],
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-9dc84921"
+    }
+  ]
+}
