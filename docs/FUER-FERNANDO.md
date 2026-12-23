@@ -1084,6 +1084,28 @@ steht in `android/README.md` unter „2 · Damit bauen“.
 aus dem Play Store kommt. Der Bau nennt dir den **SHA-256 der Signatur**;
 schreib ihn daneben, dann kann jeder prüfen, dass die Datei von dir ist.
 
+### Seit 23.12.2026: GitHub baut die APK selbst — du hinterlegst den Schlüssel einmal
+
+Schritt 2 und 3 oben macht jetzt `.github/workflows/apk-ausliefern.yml` bei jeder neuen Version auf `main`.
+Die neuste Datei liegt immer unter
+`https://github.com/1amfernando/GreenScan/releases/latest/download/greenscan.apk`.
+
+1. Schlüssel anlegen wie in Schritt 1 (er braucht den Namen `greenscan`), zweimal sichern.
+2. Den Schlüssel als Text in die Zwischenablage (Mac):
+
+   ```bash
+   base64 -i ~/greenscan-release.keystore | pbcopy
+   ```
+
+3. GitHub → Repo → **Settings → Environments → `apk`** (fehlt sie: **New environment**, Name `apk`).
+   - **Deployment branches and tags** → „Selected branches and tags“ → nur `main`. Damit kommt kein anderer Branch
+     an den Schlüssel.
+   - **Environment secrets** → `GS_APK_KS_B64` (die Zwischenablage) und `GS_APK_KS_PASS` (das Passwort).
+4. **Actions → „APK ausliefern“ → Run workflow.** Nach etwa fünf Minuten liegt die Datei da.
+
+Ein Lauf mit einem anderen Schlüssel als dem der letzten Fassung liefert nichts aus und wird rot. Der Knopf auf
+`install.html` kommt, wenn die erste APK auf einem Telefon geprüft ist.
+
 ### Was du beim ersten Start prüfen musst — und nur du kannst
 
 **Hier läuft kein Android.** Der Prüfstand prüft den Bau, die Rechnung und die
@@ -2281,3 +2303,14 @@ keine Fachperson geprüft; wer giftige Arten und ihre Doppelgänger ansehen will
 **b) 554 Einträge mit einem lateinischen Namen, den GBIF nicht kennt.** Liste: `docs/arten-namen-gbif.csv`. Seit v33.133 tragen sie einen Hinweis.
 **Empfehlung:** aus der Artenliste nehmen, denn auch ihr Text ist abgeschnittener Einlese-Text. Dagegen spricht nur, dass Favoriten auf so einen Eintrag
 verloren gehen. Nichts ist gelöscht, bis du Ja sagst.
+
+## 36 · Sensordaten dauerhaft speichern — erst wenn das erste Gerät da ist (23.12.2026)
+
+Heute musst du nichts tun. Die App bewahrt die Tageswerte je Sensor schon jetzt auf dem Gerät. Damit sie auch in der Cloud liegen und auf
+einem neuen Telefon wieder da sind, braucht es in dieser Reihenfolge:
+
+1. Die Geräte-Migrationen aus §6 in der dort genannten Reihenfolge anwenden.
+2. `20261223_device_daily_nur_plausibel.sql` anwenden: ein Ausreisser verschiebt kein Tagesmittel mehr, und die App bekommt die Tageswerte.
+3. Die Function `device-ingest` ausliefern, danach ein Testgerät anmelden und in „Meine Geräte“ nachsehen, ob der Wert ankommt.
+
+Lokal lief Schritt 2 zweimal mit richtigem Ergebnis. Mit einem echten Gerät hat es noch niemand geprüft.
