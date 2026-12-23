@@ -11,6 +11,23 @@ const schiess = (tage, kein, von, bis) => g('ch.vbs.schiessanzeigen',
 const JAGD = g('ch.bafu.bundesinventare-jagdbanngebiete',
   { gebietsname: 'Aletschwald', refobjblatt: 'https://example.org/nr32.pdf', label: 'anderes' });
 
+const heute = () => new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
+
+// Das Karten-Popup echt oeffnen: Leaflet laden, Karte bauen, auf einen Punkt tippen.
+// _gsFetch wird gestellt und jede Anfrage in window.__dih gemerkt.
+const karte = (seite) => seite.evaluate(async () => {
+  if (typeof L === 'undefined') await new Promise(res => { const s = document.createElement('script'); s.src = 'assets/leaflet.js'; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+  try { switchTab('map'); } catch (e) {}
+  await new Promise(res => setTimeout(res, 300));
+  if (!gsMap) gsCreateMap();
+  await new Promise(res => setTimeout(res, 900));
+  if (!window.__dihEcht) window.__dihEcht = window._gsFetch;
+  window.__dih = [];
+  window.__tipp = async (lat, lng) => { gsMap.fire('click', { latlng: L.latLng(lat, lng) }); await new Promise(res => setTimeout(res, 350)); return gsMap._popup.getElement(); };
+  window.__antwort = (results) => ({ ok: true, status: 200, json: async () => ({ results }) });
+  window.__warte = () => new Promise(res => setTimeout(res, 100));
+});
+
 const messen = (seite, liste) => seite.evaluate(([l, heute]) => l.map(r => _gsDihAuswerten(r, heute)), [liste, HEUTE]);
 
 function zustaende(name, faelle) {
@@ -166,6 +183,131 @@ module.exports = [
       }, [uhren, K]);
       const falsch = erg.map((e, i) => e[0] === 'rot' && e[1] === 'gelb' ? null : uhren[i][0] + ': heute ' + e[0] + ', gestern ' + e[1]).filter(Boolean);
       return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: uhren.length + ' Uhrzeiten nach Mitternacht' };
+    },
+  },
+  {
+    name: 'Ampel · Popup: vor dem Knopf keine Anfrage, der Hinweis steht da, jeder Zustand zeigt Satz, Schontage-Satz und Quelle, der Knopf geht danach wieder',
+    lauf: async (seite, h) => {
+      await karte(seite);
+      h.anfragen();
+      const r = await seite.evaluate(async ([kanton, jagd, snp, schuss]) => {
+        const aus = { zustaende: {} };
+        const antworten = { rot: [kanton, snp], schiessen: [kanton, schuss], gelb: [kanton, jagd], grau: [kanton], unklar: null };
+        try {
+          for (const [was, results] of Object.entries(antworten)) {
+            let los;
+            window._gsFetch = (url, init, ms) => { if (!String(url).includes('MapServer/identify')) return window.__dihEcht(url, init, ms); window.__dih.push(String(url)); return new Promise(res => { los = () => res(window.__antwort(results)); }); };
+            const vorher = window.__dih.length;
+            const pop = await window.__tipp(46.5, 7.5);
+            const knopf = pop.querySelector('#gs-dih-btn');
+            if (!knopf) return { fehler: 'kein Knopf im Popup' };
+            const vor = { anfragen: window.__dih.length - vorher, text: pop.textContent, knopf: knopf.textContent };
+            knopf.click();
+            const laedt = { text: pop.querySelector('#gs-dih').textContent, gesperrt: knopf.disabled };
+            los(); await window.__warte();
+            aus.zustaende[was] = { vor, laedt, text: pop.querySelector('#gs-dih').textContent, gesperrt: knopf.disabled,
+              links: Array.from(pop.querySelectorAll('#gs-dih a')).map(a => a.getAttribute('href')), punkt: window.__dih[window.__dih.length - 1] };
+          }
+        } finally { window._gsFetch = window.__dihEcht; }
+        return aus;
+      }, [K, JAGD, park('SNP'), schiess([heute()], [false], ['0800'], ['1130'])]);
+      if (r.fehler) return { ok: false, warum: r.fehler };
+      if (h.anfragen().some(u => u.includes('api3.geo.admin.ch'))) return { ok: false, warum: 'echte Anfrage an swisstopo' };
+      const soll = {
+        rot: ['Hier heute nicht sammeln.', 'Nationalpark', 'Park', 'Sammeln ist hier verboten.'],
+        schiessen: ['Hier heute nicht sammeln.', 'Schiessanzeige', 'Platz', '08:00–11:30'],
+        gelb: ['Hier gilt etwas Besonderes. Regeln dort prüfen.', 'Jagdbanngebiet', 'Aletschwald', 'Kanton VS'],
+        grau: ['Nichts gefunden. Das ist keine Erlaubnis.'],
+        unklar: ['Nicht prüfbar.'],
+      };
+      const immer = ['Kantonale Schontage und Höchstmengen sind nicht geprüft', 'swisstopo / geo.admin.ch'];
+      const falsch = [];
+      for (const [was, z] of Object.entries(r.zustaende)) {
+        if (z.vor.anfragen !== 0) falsch.push(was + ': Anfrage vor dem Knopf');
+        if (!z.vor.text.includes('Der genaue Punkt geht an swisstopo.')) falsch.push(was + ': Hinweis fehlt');
+        if (z.vor.knopf.trim() !== 'Darf ich hier sammeln?') falsch.push(was + ': Knopf heisst ' + z.vor.knopf);
+        if (!z.laedt.text.includes('wird abgefragt') || !z.laedt.gesperrt) falsch.push(was + ': Ladezeile ' + JSON.stringify(z.laedt));
+        soll[was].concat(immer).filter(t => !z.text.includes(t)).forEach(t => falsch.push(was + ': „' + t + '“ fehlt'));
+        if (/gr(ü|ue)n|erlaubt\b/i.test(z.text)) falsch.push(was + ': sagt „erlaubt“/grün');
+        if (z.gesperrt) falsch.push(was + ': Knopf bleibt gesperrt');
+        if (!z.punkt.includes('geometry=7.5%2C46.5')) falsch.push(was + ': Punkt ' + z.punkt);
+      }
+      if (JSON.stringify(r.zustaende.gelb.links) !== '["https://example.org/nr32.pdf"]') falsch.push('Link: ' + JSON.stringify(r.zustaende.gelb.links));
+      return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: '5 Antworten im echten Popup' };
+    },
+  },
+  {
+    name: 'Ampel · Popup: Name und Link vom Server werden Text, „javascript:“ wird kein Link',
+    lauf: async (seite, h) => {
+      await karte(seite);
+      const r = await seite.evaluate(async ([kanton, boese]) => {
+        window._gsFetch = async () => window.__antwort([kanton,
+          { layerBodId: 'ch.bafu.waldreservate', attributes: { name: boese, url_de: 'javascript:window.__pwned=2' } },
+          { layerBodId: 'ch.bafu.waldreservate', attributes: { name: 'zwei', url_de: 'https://example.org/"onmouseover="window.__pwned=3' } }]);
+        try {
+          const pop = await window.__tipp(46.5, 7.5);
+          pop.querySelector('#gs-dih-btn').click(); await new Promise(res => setTimeout(res, 300));
+          const ziel = pop.querySelector('#gs-dih');
+          return { text: ziel.textContent, imgs: ziel.querySelectorAll('img').length,
+            links: Array.from(ziel.querySelectorAll('a')).map(a => a.getAttribute('href')), on: ziel.querySelectorAll('[onmouseover]').length };
+        } finally { window._gsFetch = window.__dihEcht; }
+      }, [K, h.BOESE]);
+      const p = await h.pwned();
+      const ok = p === null && r.imgs === 0 && r.on === 0 && r.text.includes(h.BOESE) && r.links.every(l => /^https:/.test(l)) && r.links.length === 1;
+      return ok ? { ok: true, info: 'Text, 1 sauberer Link' } : { ok: false, warum: JSON.stringify({ p, r }) };
+    },
+  },
+  {
+    name: 'Ampel · Popup: die Antwort zu einem früheren Punkt oder Konto erscheint nicht',
+    lauf: async (seite) => {
+      await karte(seite);
+      const r = await seite.evaluate(async ([kanton, jagd, snp]) => {
+        const offen = [];
+        window._gsFetch = () => new Promise(res => offen.push(results => res(window.__antwort(results))));
+        const uid = gsStore.get('gs_sb_uid', null);
+        const aus = {};
+        try {
+          // 1) zwei Punkte, die erste Antwort kommt zuletzt
+          let pop = await window.__tipp(46.5, 7.5);
+          pop.querySelector('#gs-dih-btn').click();
+          pop = await window.__tipp(46.6, 7.6);
+          pop.querySelector('#gs-dih-btn').click();
+          offen[1]([kanton, jagd]); await window.__warte();
+          offen[0]([kanton, snp]); await window.__warte();
+          aus.zwei = pop.querySelector('#gs-dih').textContent;
+          // 2) neuer Punkt ohne Knopfdruck: das neue Popup bleibt leer
+          pop.querySelector('#gs-dih-btn').click();
+          pop = await window.__tipp(46.7, 7.7);
+          offen[2]([kanton, snp]); await window.__warte();
+          aus.ohne = pop.querySelector('#gs-dih').textContent;
+          // 3) die Person wechselt, waehrend die Antwort unterwegs ist
+          pop.querySelector('#gs-dih-btn').click();
+          gsStore.set('gs_sb_uid', 'jemand-anderes');
+          offen[3]([kanton, snp]); await window.__warte();
+          aus.konto = pop.querySelector('#gs-dih').textContent;
+        } finally { window._gsFetch = window.__dihEcht; gsStore.set('gs_sb_uid', uid); }
+        return aus;
+      }, [K, JAGD, park('SNP')]);
+      const falsch = [];
+      if (!r.zwei.includes('Aletschwald') || r.zwei.includes('Nationalpark')) falsch.push('zwei Punkte: ' + r.zwei);
+      if (r.ohne !== '') falsch.push('ohne Knopfdruck: ' + r.ohne);
+      if (r.konto.includes('Nationalpark')) falsch.push('Kontowechsel: ' + r.konto);
+      return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: '3 Lagen' };
+    },
+  },
+  {
+    name: 'Ampel · eine Antwort, deren Rumpf hängt, endet nach 10 s als „unklar“',
+    lauf: async (seite) => {
+      const r = await seite.evaluate(async () => {
+        const echt = window._gsFetch;
+        window._gsFetch = async () => ({ ok: true, status: 200, json: () => new Promise(() => {}) });
+        const start = Date.now();
+        try {
+          const zustand = await Promise.race([_gsDihPruefen(46.5, 7.5).then(x => x.zustand), new Promise(res => setTimeout(() => res('haengt'), 14000))]);
+          return { zustand, ms: Date.now() - start };
+        } finally { window._gsFetch = echt; }
+      });
+      return r.zustand === 'unklar' && r.ms >= 9500 ? { ok: true, info: r.ms + ' ms' } : { ok: false, warum: r.zustand + ' nach ' + r.ms + ' ms' };
     },
   },
 ];
