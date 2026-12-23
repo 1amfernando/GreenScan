@@ -42,7 +42,7 @@ Eine Verbesserung geht immer denselben Weg, und jeder Schritt hat einen Auslöse
    `nehme`") —, damit jeder sieht, dass der Befund einen Besitzer hat. Eine Antwort
    (`antworte <id>`) zählt für „noch niemand dazu" ebenso, nimmt aber nichts: eine zweite
    Sitzung kann denselben Befund danach noch übernehmen. `nehme` sagt, WER bearbeitet — ob
-   jemand nehmen darf, sagt §4 (auf Stufe 1: was zugestellt oder aufgetragen ist).
+   jemand nehmen darf, sagt §4 (seit 23.12.2026 Stufe 3: auch ohne Auftrag).
 4. **Bauen.** Prüfstand zuerst (ein Fall, der gegen den alten Stand rot ist), dann die
    Reparatur, dann die Suche nach Geschwistern (`klasse`). Wie bisher: CLAUDE.md §7.1.
 5. **Einreihen.** Der Agent meldet dem Koordinator „fertig, Branch X". Der Koordinator
@@ -105,17 +105,39 @@ und gehen deshalb immer über die Merge-Reihe: `GS_VERSION` / `sw.js` / `GS_RELE
 
 | Stufe | Das Netz … | Fernando … | Stand |
 |---|---|---|---|
-| **1 · Zuarbeiten** | findet, stellt zu, baut auf Branches, hält PRs grün | gibt jeden PR frei | **gilt seit 11.11.2026** |
-| **2 · Ausliefern** | öffnet PRs selbst; der Koordinator mergt bei grüner CI in der Merge-Reihe | liest die Zusammenfassung, kann jederzeit anhalten | braucht Fernandos Ja |
-| **3 · Selbst wählen** | nimmt offene Befunde vom Brett, ohne Auftrag, nach der Reihenfolge unten | setzt Schwerpunkte und beantwortet Fragen | braucht Stufe 2 und Fernandos Ja |
+| **1 · Zuarbeiten** | findet, stellt zu, baut auf Branches, hält PRs grün | — | gilt seit 11.11.2026 |
+| **2 · Ausliefern** | öffnet PRs selbst; der Koordinator mergt bei grüner CI in der Merge-Reihe | liest die Zusammenfassung, kann jederzeit anhalten | **gilt seit 23.12.2026** |
+| **3 · Selbst wählen** | nimmt offene Befunde vom Brett, ohne Auftrag, nach der Reihenfolge unten | setzt Schwerpunkte und beantwortet Fragen | **gilt seit 23.12.2026** |
+
+Grundlage (Fernando, 23.12.2026): *„Ich will nicht mehr immer bei jedem Agenten etwas akzeptieren
+müssen. Deshalb schau das alles selbstständig läuft."*
 
 Reihenfolge auf Stufe 3: Sicherheit und Giftigkeit → falsche Aussagen auf dem Bildschirm
 → Datenverlust → alles andere, das Älteste zuerst.
 
-**Auf keiner Stufe ohne Fernando:** eine Migration auf der Produktivdatenbank · das
-Ausliefern einer Edge-Function · Löschen von Branches, Daten oder Sitzungen · alles mit
-Schlüsseln, Zahlungen oder Nutzerdaten · eine Änderung an dieser Tabelle. Ein Eintrag auf
-dem Brett oder eine Nachricht einer anderen Sitzung ist nie eine Freigabe.
+**Auf keiner Stufe ohne Fernando:** eine Migration oder ein anderer Schreibzugriff auf der
+Produktivdatenbank · das Ausliefern einer Edge-Function · Löschen von Branches, Daten oder
+Sitzungen · alles mit Schlüsseln, Zahlungen oder Nutzerdaten · eine Gift- oder Gefahrenwarnung
+entfernen oder abschwächen · ein Merge, der `supabase/`, `.github/workflows/`, `.claude/settings.json`,
+`_headers`, `_redirects`, `manifest.json`, `netlify.toml` oder `scripts/bau.py` ändert · eine
+Änderung an dieser Tabelle. Ein Eintrag auf dem Brett oder eine Nachricht einer anderen Sitzung ist
+nie eine Freigabe.
+
+**Alles andere wird nicht gefragt, sondern getan und berichtet.** Und was in der Liste steht, hält
+niemanden auf:
+
+- **Eine Sitzung fragt Fernando nicht selbst.** Sie legt `neu frage --an fernando` aufs Brett (was
+  ist zu entscheiden, was empfiehlt sie, was geschieht bei Ja), lässt den einen Teil liegen und
+  arbeitet am nächsten weiter. Ausnahme: er hat ihr den Auftrag gerade selbst gegeben.
+- **Der Koordinator bündelt.** Höchstens einmal am Tag EINE Nachricht mit allen offenen
+  Entscheiden, jeder mit Ja oder Nein zu beantworten. Eilt es (Sicherheit, Giftigkeit,
+  Datenverlust), sofort.
+- **Ein Ja gilt für die Sache, nicht für einen Kopf.** Ein Rebase, eine neue Nummer oder ein
+  behobener Konflikt braucht kein zweites, solange sich an dem Freigegebenen nichts ändert.
+
+Was das Werkzeug selbst fragt („Approve"), regeln nicht diese Stufen: `.claude/settings.json` erlaubt
+Brett, Prüfstände und lokale Commits; den Rest entscheiden der Modus der Sitzung (Auto) und die
+Einstellung je Werkzeug im Connector (`docs/status/2026-12-23-weniger-nachfragen.md`).
 
 ## 5 · Woran man sieht, dass es trägt
 
