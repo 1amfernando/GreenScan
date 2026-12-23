@@ -85251,6 +85251,20 @@ window._gsPflanzungEntfernen = _gsPflanzungEntfernen;
 // Abgleich gegen einen aelteren Cloud-Stand (_gsMergeEintraege), auch wenn dieses Geraet nichts mehr ungesendet hat.
 // Sagt der Speicher `false`, steht alles wie vorher, auch der Stempel. Rueckgabe: true · false · null (Pflanzung
 // oder Garten fehlt).
+// 2f05: Gaerten und Pflanzungen werden je Liste zusammengefuehrt. Loescht ein anderes Geraet den Garten, waehrend hier etwas
+// hineinzog, blieb die Pflanzung ohne Garten: nirgends zu sehen, aber mitgezaehlt und faellig. Sie kommt in den ersten
+// vorhandenen Garten, mit Stempel und einem Satz. Nur bei einer Loeschmarke — ein Garten, der bloss (noch) fehlt, ist kein Grund.
+function _gsPflanzungenOhneGarten(marken) {
+  if (!Array.isArray(gardens) || !gardens[0] || !Array.isArray(plantings)) return 0;
+  var weg = plantings.filter(function (p) {
+    return p && p.gardenId != null && _gsHatLoeschmarke(marken, p.gardenId) && !gardens.some(function (g) { return g && String(g.id) === String(p.gardenId); });
+  });
+  if (!weg.length) return 0;
+  weg.forEach(function (p) { p.gardenId = gardens[0].id; p.geaendert = Date.now(); });
+  _gsListeEinspielen('gs_plantings', plantings);
+  try { gsToast(_gsSatz('Ein Garten wurde auf einem anderen Gerät gelöscht. {1} Pflanzung(en) daraus stehen jetzt in „{2}“.', weg.length, gardens[0].name || ''), 'info', 8000); } catch (_) {}
+  return weg.length;
+}
 function _gsPflanzungUmziehen(id, zielId) {
   if (typeof plantings === 'undefined' || !Array.isArray(plantings) || typeof gardens === 'undefined' || !Array.isArray(gardens)) return null;
   var p = plantings.find(function (x) { return x && x.id === id; });
@@ -96074,6 +96088,7 @@ async function gsSyncUserDataOnLogin(anlass){
         _gsListeEinspielen(par[1], m.liste);   // v33.59: Sieb, Speicher UND Variable
         if (!m.gleichCloud) _gNeu = true;
       });
+      if (_gsPflanzungenOhneGarten(_tombLok['gs_gardens'])) _gNeu = true;
       if (_gNeu) { try { gsCloudSync.markDirty('garden'); } catch(_){} }   // die zusammengefuehrte Fassung gehoert auch in die Cloud
       // Gegenpruefung blob (19.11.2026): bei UNGESENDETEM lokalem Stand gewann bis hierher die GANZE lokale
       // Planliste (und current) — der Push danach ersetzte die der Cloud. Auf einem frisch angemeldeten Geraet,
