@@ -2525,6 +2525,38 @@ const FAELLE = [
     },
   },
   {
+    // Die CI faehrt `npm ci`: steht in package.json etwas, das im Lockfile fehlt, bricht sie VOR jedem Pruefstand ab und sagt nur
+    // „Install fehlgeschlagen“. Git meldet das nicht (Merge vom 11.11.2026: eslint kam ohne Lockfile dazu, kein Konflikt; Brett cc08).
+    name: 'Lockfile · package.json und package-lock.json in scripts/ nennen dieselben Pakete in derselben Version — sonst faellt `npm ci` in der CI vor dem ersten Pruefstand um',
+    lauf: async () => {
+      const ARTEN = ['dependencies', 'devDependencies', 'optionalDependencies'];
+      const abgleich = (pkg, lock) => {
+        const f = [], pakete = lock.packages || {}, wurzel = pakete[''] || {};
+        ARTEN.forEach((art) => {
+          const a = pkg[art] || {}, b = wurzel[art] || {};
+          new Set(Object.keys(a).concat(Object.keys(b))).forEach((n) => {
+            if (a[n] !== b[n]) { f.push(n + ': package.json ' + (a[n] || 'nichts') + ', Lockfile ' + (b[n] || 'nichts')); return; }
+            const e = pakete['node_modules/' + n];
+            if (!e) f.push(n + ': kein Eintrag node_modules/' + n + ' im Lockfile');
+            else if (/^\d/.test(a[n]) && e.version !== a[n]) f.push(n + ': verlangt ' + a[n] + ', im Lockfile liegt ' + e.version);
+          });
+        });
+        return f;
+      };
+      const lies = (n) => JSON.parse(fs.readFileSync(path.join(__dirname, n), 'utf8'));
+      // Die Regel an gebauten Paaren: ein gutes, vier schlechte.
+      const p = { devDependencies: { a: '1.0.0' } };
+      const l = (w, v) => ({ packages: Object.assign({ '': { devDependencies: w } }, v ? { 'node_modules/a': { version: v } } : {}) });
+      const n = [abgleich(p, l({ a: '1.0.0' }, '1.0.0')), abgleich(p, l({}, '1.0.0')), abgleich({}, l({ a: '1.0.0' }, '1.0.0')), abgleich(p, l({ a: '1.0.0' })), abgleich(p, l({ a: '1.0.0' }, '1.0.1'))].map(x => x.length).join('');
+      if (n !== '01111') return { ok: false, warum: 'die Regel selbst misst falsch: Funde je Paar ' + n + ' statt 01111' };
+      const pkg = lies('package.json'), f = abgleich(pkg, lies('package-lock.json'));
+      const zahl = ARTEN.reduce((s, a) => s + Object.keys(pkg[a] || {}).length, 0);
+      if (!zahl) return { ok: false, warum: 'package.json nennt kein Paket — der Fall misst nichts' };
+      if (f.length) return { ok: false, warum: f.join(' · ') + ' — in scripts/ `npm install --package-lock-only` fahren und beide Dateien einchecken' };
+      return { ok: true, info: zahl + ' Pakete, in beiden Dateien gleich' };
+    },
+  },
+  {
     // v33.59 (Austausch-Runde, bestand-b1). Die Reparatur von _seed.js (eine Sitzung,
     // die BLEIBT) kam bei drei Pruefstaenden mit EIGENEM Seed nie an: contrast_check,
     // touch_check und perf_check setzten einen Token ohne drei Teile, gsSecurityInit
