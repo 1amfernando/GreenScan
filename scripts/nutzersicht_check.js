@@ -1073,6 +1073,36 @@ const FAELLE = [
       } finally { try { clearMenuSearch(); } catch (_) {} }
     }),
   },
+  {
+    // Brett 2026-12-08-017f: der Garten-Score las 500 g als 500 kg (volle 20 Punkte) und 3 Bund als 3 kg; die Kachel im Garten sagte
+    // „Noch keine Ernten“, wenn nur Bund oder Liter geerntet waren. Eine Summe je Einheit (gsErnteSumme), drei Leser.
+    name: 'E23 · Ernte: jede Einheit hat ihre eigene Summe — 500 g sind 0,5 kg, Bund ist kein Gewicht und kein Stück, Liter stehen da (Garten-Score, Kachel, Naturjahr)',
+    lauf: async () => __seite.evaluate(async () => {
+      const alt = localStorage.getItem('gs_ernte_log'), klagen = [], jahr = new Date().getFullYear();
+      const stelle = (liste) => {
+        const ts = new Date().toISOString();
+        localStorage.setItem('gs_ernte_log', JSON.stringify(liste.map((x, i) => ({ id: 'e23-' + i, ts: ts, pflanze: x[0], emoji: '🧺', menge: x[1], unit: x[2] }))));
+        window._gsErnteLog = null; gsUpdateGartenWidgets();
+        const sc = gsComputeGardenScore(); gsOpenNaturjahr();
+        const nj = Array.from(document.querySelectorAll('#modal-content div')).find(d => !d.children.length && d.textContent === '🧺' && d.nextElementSibling);
+        return { kachel: document.getElementById('widget-ernte-subline').textContent, kg: sc.harvest_total_kg, punkte: sc.breakdown.harvest, naturjahr: nj ? nj.nextElementSibling.textContent : null };
+      };
+      const soll = (was, liste, s) => { const i = stelle(liste); Object.keys(s).forEach(k => { if (i[k] !== s[k]) klagen.push(was + ', ' + k + ': „' + i[k] + '“ statt „' + s[k] + '“'); }); };
+      try {
+        soll('gemischt', [['Radieschen', 3, 'bund'], ['Apfelsaft', 2, 'l'], ['Apfelsaft', 500, 'ml'], ['Tomate', 500, 'g'], ['Zucchini', 4, 'stk'], ['Minze', 2, 'tasse']],
+          { kachel: '0.5 kg · 2.5 l · 3 Bund · 4 Stück · ' + jahr, kg: 0.5, punkte: 1, naturjahr: '0.5kg' });
+        soll('nur Bund', [['Radieschen', 3, 'bund']], { kachel: '3 Bund · ' + jahr, kg: 0, punkte: 0, naturjahr: '1' });
+        soll('nur unbekannt', [['Minze', 2, 'tasse']], { kachel: '1 Ernte · ' + jahr, kg: 0, punkte: 0, naturjahr: '1' });
+        // Gegenrichtung: kg bleibt kg, auch ohne Einheit (Altbestand); nichts bleibt nichts
+        soll('kg und ohne Einheit', [['Tomate', 1.25, 'kg'], ['Kürbis', 2, '']], { kachel: '3.3 kg · ' + jahr, kg: 3.25, punkte: 5, naturjahr: '3.3kg' });
+        soll('leer', [], { kachel: 'Noch keine Ernten', kg: 0, punkte: 0 });
+      } finally {
+        if (alt == null) localStorage.removeItem('gs_ernte_log'); else localStorage.setItem('gs_ernte_log', alt); window._gsErnteLog = null;
+        try { gsUpdateGartenWidgets(); } catch (_) {} try { document.querySelectorAll('.modal-overlay.open').forEach(x => closeModal(x.id)); } catch (_) {}
+      }
+      return klagen.length ? { ok: false, warum: klagen.join(' · ') } : { ok: true, info: '500 g → 0,5 kg → 1 Punkt · Kachel „0.5 kg · 2.5 l · 3 Bund · 4 Stück“ · 5 Lagen, Naturjahr gleich' };
+    }),
+  },
 ];
 
 (async () => {

@@ -9705,14 +9705,8 @@ function gsUpdateGartenWidgets() {
     if (er) {
       var log = (typeof gsErnteLoad === 'function') ? gsErnteLoad() : [];
       var year = now.getFullYear();
-      var kg = log.filter(function(e){ var t = e.ts ? _gsKalTag(e.ts) : null; return !!t && t.slice(0, 4) === String(year); })
-                  .reduce(function(s,e) {
-                    var q = parseFloat(e.menge) || 0;
-                    if (e.unit === 'g') return s + q/1000;
-                    if (e.unit === 'kg' || !e.unit) return s + q;
-                    return s;
-                  }, 0);
-      er.textContent = kg > 0 ? kg.toFixed(1) + ' kg · ' + year : 'Noch keine Ernten';
+      var es = gsErnteSumme(log.filter(function(e){ var t = e.ts ? _gsKalTag(e.ts) : null; return !!t && t.slice(0, 4) === String(year); }));
+      er.textContent = es.n ? (gsErnteSummeText(es) || es.n + (es.n === 1 ? ' Ernte' : ' Ernten')) + ' · ' + year : 'Noch keine Ernten';
     }
     
     // Blumen-Widget: Wildblüten jetzt
@@ -12160,6 +12154,30 @@ function gsErnteUnitDb(u){
 // zaehlte 2 kg dazu. Leer bleibt kg (Altbestand ohne Einheit — so lesen es auch das Widget und der Abgleich).
 function gsErnteUnitBekannt(u){ var x = String(u==null?'':u).toLowerCase().trim(); return x===''||x==='stück'||x==='stueck'||x==='stk.'||['g','kg','stk','bund','ml','l'].indexOf(x)>=0; }
 function gsErnteUnitLabel(u){ var m={kg:'kg',g:'g',stk:'Stück',bund:'Bund',ml:'ml',l:'l'}; if (!gsErnteUnitBekannt(u)) return (typeof u === 'string' || typeof u === 'number') ? String(u).trim().slice(0,16) : '?'; return m[gsErnteUnitDb(u)] || 'kg'; }
+// Brett 2026-12-08-017f: EINE Summe je Einheit, fuer Kachel, Garten-Score und Naturjahr. Bund ist kein Stueck, ml zaehlt zu l,
+// g zu kg; eine unbekannte Einheit wird gezaehlt (n), aber keiner Summe zugeschlagen.
+function gsErnteSumme(liste) {
+  var s = { n: 0, kg: 0, l: 0, bund: 0, stk: 0 };
+  (Array.isArray(liste) ? liste : []).forEach(function (e) {
+    if (!e) return;
+    s.n++;
+    if (!gsErnteUnitBekannt(e.unit)) return;
+    var q = parseFloat(e.menge) || 0, u = gsErnteUnitDb(e.unit);
+    if (u === 'g') { q = q / 1000; u = 'kg'; } else if (u === 'ml') { q = q / 1000; u = 'l'; }
+    s[u] += q;
+  });
+  return s;
+}
+// „0.5 kg · 2.5 l · 3 Bund · 4 Stück“ — nur, was es gibt; '' ohne jede Menge.
+function gsErnteSummeText(s) {
+  var z = function (x) { return String(Math.round(x * 100) / 100); }, t = [];
+  if (s.kg > 0) t.push(s.kg.toFixed(1) + ' kg');
+  if (s.l > 0) t.push(s.l.toFixed(1) + ' l');
+  if (s.bund > 0) t.push(z(s.bund) + ' Bund');
+  if (s.stk > 0) t.push(z(s.stk) + ' Stück');
+  return t.join(' · ');
+}
+window.gsErnteSumme = gsErnteSumme; window.gsErnteSummeText = gsErnteSummeText;
 window.gsErnteUnitDb = gsErnteUnitDb; window.gsErnteUnitLabel = gsErnteUnitLabel; window.gsErnteUnitBekannt = gsErnteUnitBekannt;
 
 function gsErnteAdd() {
@@ -19738,11 +19756,7 @@ window.gsComputeGardenScore = function() {
     try {
       var ernteLog = JSON.parse(localStorage.getItem('gs_ernte_log') || '[]');
       var since90 = Date.now() - 90 * 86400000;
-      ernteLog.forEach(function(e) {
-        if (e && e.ts && new Date(e.ts).getTime() > since90) {
-          harvestKg += (parseFloat(e.menge) || 0);
-        }
-      });
+      harvestKg = gsErnteSumme(ernteLog.filter(function(e) { return e && e.ts && new Date(e.ts).getTime() > since90; })).kg;   // 500 g sind 0,5 kg, 3 Bund kein Gewicht
       breakdown.harvest = Math.min(20, Math.round(harvestKg * 1.5));
     } catch(_){}
     // Biodiversity-Score (max 15): Plant-Familien + Pollinator-Plants (Heuristik)
@@ -23374,12 +23388,8 @@ function gsOpenNaturjahr(){
   [scans, funde, pfl, ernten].forEach(function(l){ l.forEach(njMonat); });
 
   var scanYear = scans.length, findYear = funde.length, plantYear = pfl.length;
-  var ernteCount = ernten.length, ernteKg = 0;
-  ernten.forEach(function(e){
-    var m = (e.menge != null && isFinite(e.menge)) ? Number(e.menge) : 0;
-    var u = String(e.einheit || '').toLowerCase();
-    if (u === 'kg') ernteKg += m; else if (u === 'g') ernteKg += m / 1000;
-  });
+  var ernteCount = ernten.length;
+  var ernteKg = gsErnteSumme(ernten.map(function(e){ return { menge: e.menge, unit: e.einheit }; })).kg;
 
   // Arten: aus den Scan-Ereignissen DIESES Jahres (sie tragen den Namen seit v33.38)
   var speciesCount = {};
