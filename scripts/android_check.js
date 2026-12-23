@@ -177,20 +177,288 @@ const FAELLE = [
       // Gemessen wird der VERLAUF, nicht die Wirkung von gsZurueck: wer ein
       // Fenster über sein X schliesst, hat den Eintrag nicht verbraucht.
       // Bleibt er stehen, kostet der nächste Druck nichts. Sichtbar ist das
-      // an `history.state` — auf dem Grundeintrag ist es null.
+      // an `history.state` — der Grundeintrag trägt gsBack 0 (bis v33.120: null).
       switchTab('home');
-      await new Promise(r => setTimeout(r, 300));
+      await __bis(() => __tiefe() === 0, 2000);
       const grund = JSON.stringify(history.state);
       openModal('scan-history-modal');
-      await new Promise(r => setTimeout(r, 300));
+      await __bis(() => JSON.stringify(history.state) !== grund);
       const offen = JSON.stringify(history.state);
       if (offen === grund) return { ok: false, warum: 'beim Öffnen kam kein Verlaufs-Eintrag dazu (state blieb ' + grund + ')' };
       closeModal('scan-history-modal');           // per X, nicht per Zurück
-      await new Promise(r => setTimeout(r, 600));
+      await __bis(() => JSON.stringify(history.state) === grund);   // im zweiten Takt, rund 0,25 s
       const danach = JSON.stringify(history.state);
       if (danach !== grund)
         return { ok: false, warum: 'nach dem Schliessen per X steht der Verlauf auf ' + danach + ' statt auf dem Grundeintrag ' + grund + ' — der nächste Zurück-Druck wäre einer ins Leere' };
       return { ok: true, info: 'Grund ' + grund + ' → offen ' + offen + ' → nach X wieder ' + grund };
+    },
+  },
+  {
+    // v33.126. Chrome überspringt Verlaufs-Einträge, die eine Seite nach einem Zurück OHNE neuen Tipp anlegt — und mit
+    // ihnen alle anderen derselben Seite. Bis v33.120 stand genau EIN Eintrag da, nach jedem Zurück neu angelegt: der
+    // zweite Druck hintereinander schloss auf Android die App. Gemessen: die Wirkung je Druck UND jedes pushState danach.
+    name: 'Mehrmals Zurück hintereinander · jeder Druck nimmt eine Schicht, ohne neuen Verlaufs-Eintrag',
+    lauf: async () => {
+      const warte = ms => new Promise(r => setTimeout(r, ms));
+      const tipp = () => { window._gsHistTipp = true; };   // im Prüfstand tippt niemand
+      const klagen = [], echt = history.pushState;
+      let neue = 0, zaehlt = false;
+      history.pushState = function () { if (zaehlt) neue++; return echt.apply(history, arguments); };
+      const dlg = document.createElement('div');
+      dlg.id = 'gs-pruef-dialog'; dlg.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;';
+      try {
+        switchTab('home'); await warte(300); await __bis(() => __tiefe() === 0);
+        tipp(); switchTab('favs'); await __bis(() => __tiefe() === 1);
+        tipp(); openModal('scan-history-modal'); await __bis(() => __tiefe() === 2);
+        tipp(); document.body.appendChild(dlg); gsRegisterOverlay(dlg); await __bis(() => __tiefe() === 3);
+        const ist = () => [!!document.getElementById('gs-pruef-dialog'), document.getElementById('scan-history-modal').classList.contains('open'), _gsCurrentTab === 'favs'].map(Number).join('');
+        if (ist() !== '111') return { ok: false, warum: 'die drei Schichten stehen nicht (' + ist() + ') — der Fall misst nichts' };
+        zaehlt = true;
+        for (const soll of ['011', '001', '000']) {
+          if (!history.state || !(history.state.gsBack >= 1)) { klagen.push('vor dem Druck zu ' + soll + ' steht der Verlauf auf dem Grundeintrag — der Druck verliesse die App'); break; }
+          history.back(); await __bis(() => ist() === soll); await warte(300);
+          if (ist() !== soll) klagen.push('nach dem Druck steht ' + ist() + ' statt ' + soll + ' (Dialog/Fenster/Tab)');
+        }
+        if (neue) klagen.push(neue + '× pushState ohne Tipp nach einem Zurück — Chrome überspringt danach ALLE Einträge der App');
+        if (!klagen.length && !(history.state && history.state.gsBack === 0)) klagen.push('am Ende steht der Verlauf auf ' + JSON.stringify(history.state) + ' statt auf dem Grundeintrag');
+      } finally {
+        history.pushState = echt;
+        try { dlg.remove(); closeModal('scan-history-modal'); switchTab('home'); } catch (_) {}
+        await warte(700);
+      }
+      if (klagen.length) return { ok: false, warum: klagen.slice(0, 3).join(' · ') };
+      return { ok: true, info: '3 Schichten, 3 Drucke, 0 neue Einträge' };
+    },
+  },
+  {
+    // Bei offenem „Mehr“ wechselte Zurück den Tab darunter, auf der Startseite schloss es die App. Ein Vollbild auf der
+    // Startseite hatte ebenfalls keinen Eintrag: es schaltet nur sein `display`, das meldete niemand.
+    name: 'Menü und Vollbild · Zurück schliesst sie, auf der Startseite wie auf einem Tab, und der Tab bleibt',
+    lauf: async () => {
+      const warte = ms => new Promise(r => setTimeout(r, ms));
+      const klagen = [];
+      const FENSTER = [
+        ['„Mehr“', () => openMainMenu(), () => document.getElementById('main-menu').classList.contains('open'), () => closeMainMenu()],
+        ['Tagesquiz', () => { document.getElementById('modal-daily-quiz').style.display = 'flex'; }, () => getComputedStyle(document.getElementById('modal-daily-quiz')).display !== 'none', () => closeDailyQuiz()],
+      ];
+      for (const tab of ['home', 'favs']) for (const [wort, auf, offen, zu] of FENSTER) {
+        const unten = tab === 'home' ? 0 : 1;
+        switchTab('home'); await warte(300); await __bis(() => __tiefe() === 0);
+        window._gsHistTipp = true; if (unten) { switchTab(tab); await __bis(() => __tiefe() === 1); }
+        const oeffne = async () => { window._gsHistTipp = true; auf(); await __bis(offen); await __bis(() => __tiefe() === unten + 1); };   // das Menü öffnet erst im nächsten Bild
+        await oeffne();
+        const wo = wort + ' auf ' + tab;
+        if (!offen()) { klagen.push(wo + ' ging nicht auf — der Fall misst nichts'); continue; }
+        const vor = (history.state && history.state.gsBack) || 0;
+        if (vor < (tab === 'home' ? 1 : 2)) { klagen.push(wo + ': Verlaufs-Tiefe ' + vor + (vor ? '' : ' — Zurück verlässt die App')); zu(); await warte(500); continue; }
+        history.back(); await __bis(() => !offen()); await warte(300);
+        if (offen()) klagen.push(wo + ' blieb nach Zurück offen');
+        if (_gsCurrentTab !== tab) klagen.push(wo + ': Zurück wechselte auf ' + _gsCurrentTab);
+        if (offen()) { zu(); await warte(400); }
+        // und per eigenem Knopf geschlossen: der Eintrag geht mit
+        await oeffne(); zu();
+        await __bis(() => __tiefe() === vor - 1); await warte(300);
+        const nach = (history.state && history.state.gsBack) || 0;
+        if (nach !== vor - 1) klagen.push(wo + ': per Knopf geschlossen bleibt die Tiefe ' + nach + ' statt ' + (vor - 1) + ' — ein Druck ins Leere');
+      }
+      try { closeMainMenu(); switchTab('home'); } catch (_) {}
+      await warte(700);
+      if (klagen.length) return { ok: false, warum: klagen.slice(0, 4).join(' · ') };
+      return { ok: true, info: '2 Fenster × 2 Tabs, je Zurück und eigener Knopf' };
+    },
+  },
+  {
+    // Das Menü gleitet 300 ms aus, ein Vollbild blendet 200 ms: ein schneller zweiter Druck traf dieselbe Schicht noch einmal.
+    name: 'Zweimal schnell Zurück · der zweite Druck gilt der Schicht darunter',
+    lauf: async () => {
+      const warte = ms => new Promise(r => setTimeout(r, ms));
+      switchTab('home'); await warte(300); await __bis(() => __tiefe() === 0);
+      window._gsHistTipp = true; switchTab('favs'); await __bis(() => __tiefe() === 1);
+      window._gsHistTipp = true; document.getElementById('modal-daily-quiz').style.display = 'flex'; await __bis(() => __tiefe() === 2);
+      const eins = gsZurueck(); await warte(60); const zwei = gsZurueck();
+      await __bis(() => getComputedStyle(document.getElementById('modal-daily-quiz')).display === 'none' && _gsCurrentTab === 'home');
+      const zu = getComputedStyle(document.getElementById('modal-daily-quiz')).display === 'none', tab = _gsCurrentTab;
+      try { closeDailyQuiz(); switchTab('home'); } catch (_) {}
+      await warte(300); await __bis(() => __tiefe() === 0);
+      if (eins !== 'vollbild' || zwei !== 'tab' || !zu || tab !== 'home') return { ok: false, warum: 'erster Druck „' + eins + '“, zweiter „' + zwei + '“, Quiz ' + (zu ? 'zu' : 'offen') + ', Tab ' + tab };
+      // „Zu Garten“ schliesst den Steckbrief und öffnet gleich danach Tab und Formular. Ging der Eintrag des Steckbriefs dazwischen
+      // schon zurück, galt der Tipp nicht mehr: Ein Eintrag fehlte, und ein Doppeldruck verliess die App bei offenem Tab.
+      const art = DB[0].id;
+      _gsHistOben = _gsHistTiefe; window._gsHistTipp = true; openDetail(art); await __bis(() => __tiefe() === 1); await warte(300);
+      const vorher = __tiefe(); window._gsHistTipp = true; gsAddSpeciesToGarden(art);
+      await __bis(() => document.getElementById('modal-addplant').classList.contains('open')); await __bis(() => __tiefe() === 2); await warte(400);
+      const nachher = __tiefe(), offen = _gsZurueckSchichten().length + ' Fenster, Tab ' + _gsCurrentTab;
+      try { closeModal('modal-addplant'); switchTab('home'); } catch (_) {}
+      await warte(300); await __bis(() => __tiefe() === 0);
+      if (vorher !== 1 || nachher !== 2) return { ok: false, warum: '„Zu Garten“: ' + offen + ', aber ' + nachher + ' Einträge im Verlauf statt 2 (davor ' + vorher + ' statt 1)' };
+      return { ok: true, info: 'Quiz zu, dann Startseite · „Zu Garten“: zwei Schichten, zwei Einträge' };
+    },
+  },
+  {
+    // Nachgestellt am 22.12.2026: brauchte der Browser laenger als eine Sekunde fuer einen eigenen Schritt, kam derselbe
+    // Schritt ein zweites Mal. Beide zaehlten, und die App verliess sich selbst. Gemessen auf beiden Wegen: mit und ohne
+    // Navigation-API (aeltere Safari). Ein Schritt vor den Grundeintrag wird gezaehlt statt ausgefuehrt.
+    name: 'Träger Browser · ein eigener Schritt im Verlauf zählt nur einmal, die App schliesst sich nicht selbst (v33.126)',
+    lauf: async () => {
+      const warte = ms => new Promise(r => setTimeout(r, ms)), tiefe = () => (history.state && history.state.gsBack) || 0;
+      const go = history.go, nav = window.navigation, trav = nav && nav.traverseTo, f = [], info = [];
+      for (const ohne of [false, true]) {
+        switchTab('home'); await warte(300); await __bis(() => __tiefe() === 0 && !_gsHistUnterwegs); await warte(300);
+        _gsHistOben = _gsHistTiefe;             // ohne alten Eintrag nach vorn: gemessen wird EIN Schritt zurueck
+        let raus = 0, rufe = 0;
+        history.go = n => { rufe++; setTimeout(() => { if (tiefe() + n < 0) raus++; else go.call(history, n); }, 1600); };
+        if (trav) nav.traverseTo = k => { rufe++; const p = warte(1600).then(() => trav.call(nav, k).committed); return { committed: p, finished: p }; };
+        if (ohne) Object.defineProperty(window, 'navigation', { configurable: true, value: undefined });
+        try {
+          window._gsHistTipp = true; openModal('scan-history-modal'); await __bis(() => tiefe() === 1);
+          const offen = tiefe(), wo = ohne ? 'ohne Navigation-API' : 'wie der Browser ist';
+          closeModal('scan-history-modal');
+          for (let i = 0; i < 60 && tiefe(); i++) await warte(100);
+          await warte(1900);                    // ein zweiter Schritt kaeme jetzt
+          if (offen !== 1) f.push(wo + ': beim Öffnen stand der Verlauf auf ' + offen);
+          if (tiefe() !== 0 || raus || rufe !== 1) f.push(wo + ': ' + rufe + ' Schritte verlangt, ' + raus + '× aus der App hinaus, Verlauf auf ' + tiefe());
+          if (_gsHistTipp) f.push(wo + ': nach dem eigenen Schritt gilt der alte Tipp weiter — der nächste Eintrag wäre einer ohne Tipp, Chrome überspringt dann alle');
+          info.push(wo + ' ' + rufe + ' Schritt');
+        } finally {
+          history.go = go; if (trav) nav.traverseTo = trav;
+          if (ohne) Object.defineProperty(window, 'navigation', { configurable: true, value: nav });
+        }
+      }
+      await warte(300);
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: info.join(', ') };
+    },
+  },
+  {
+    // Fenster, die am <body> entstehen und die Regel nicht kannte: Zurück wechselte den Tab UNTER ihnen. Und versteckt
+    // geschlossene (Galerie, Wetterwarnungen) zählten weiter als offen — der nächste Druck verpuffte.
+    name: 'Fenster am body · Pläne, Baum-Planer, Galerie: Zurück schliesst sie, und zu ist zu, auch über den eigenen Knopf',
+    lauf: async () => {
+      const warte = ms => new Promise(r => setTimeout(r, ms));
+      const klagen = [];
+      const sicht = id => { const e = document.getElementById(id); return !!(e && e.style.display !== 'none' && (e.getClientRects().length || (e.firstElementChild && e.firstElementChild.getClientRects().length))); };
+      const FENSTER = [
+        ['Meine Pläne', 'gs-plans-screen', () => gsPlansOpen()],
+        ['Baum-Planer', 'tree-planner-screen', () => gsOpenTreePlanner()],
+        ['Fotogalerie', 'gs-gallery-overlay', () => gsOpenPhotoGallery()],
+      ];
+      let gemessen = 0;
+      for (const [wort, id, auf] of FENSTER) {
+        switchTab('home'); await warte(250); window._gsHistTipp = true; switchTab('favs'); await warte(250);
+        window._gsHistTipp = true; try { const v = auf(); if (v && v.catch) v.catch(() => {}); } catch (e) { klagen.push(wort + ': ' + e.message); continue; }
+        await __bis(() => sicht(id)); await warte(200);
+        if (!sicht(id)) { klagen.push(wort + ' (#' + id + ') ging nicht auf — der Fall misst nichts'); continue; }
+        gemessen++;
+        const was = gsZurueck(); await __bis(() => !sicht(id), 3000); await warte(200);
+        if (sicht(id)) klagen.push(wort + ' blieb offen (Zurück ergab „' + was + '“)');
+        if (_gsCurrentTab !== 'favs') klagen.push(wort + ': Zurück wechselte auf ' + _gsCurrentTab);
+        const e = document.getElementById(id); if (e && sicht(id)) e.remove();
+        if (_gsCurrentTab === 'favs') { const n = gsZurueck(); if (n !== 'tab') klagen.push(wort + ' ist zu, der nächste Druck ergab trotzdem „' + n + '“'); await warte(450); }
+      }
+      for (const [wort, auf, zu] of [['Fotogalerie', () => gsOpenPhotoGallery(), () => gsClosePhotoGallery()], ['Wetterwarnungen', () => gsOpenWeatherAlerts(), () => gsCloseWeatherAlerts()]]) {
+        switchTab('home'); await warte(250); window._gsHistTipp = true; switchTab('favs'); await warte(250);
+        const vor = _gsZurueckSchichten().length; auf(); await __bis(() => _gsZurueckSchichten().length === vor + 1); await warte(200);
+        if (_gsZurueckSchichten().length !== vor + 1) { klagen.push(wort + ' ging nicht auf — der Fall misst nichts'); continue; }
+        zu(); await __bis(() => _gsZurueckSchichten().length === vor, 3000);
+        const n = gsZurueck(); if (n !== 'tab') klagen.push(wort + ' über ihren Knopf zu, der nächste Druck ergab „' + n + '“'); await warte(450);
+        gemessen++;
+      }
+      try { switchTab('home'); } catch (_) {}
+      await warte(600);
+      if (klagen.length) return { ok: false, warum: klagen.slice(0, 4).join(' · ') };
+      return { ok: true, info: gemessen + ' Fenster' };
+    },
+  },
+  {
+    // #app ist ein eigener Stapel auf Ebene 0: ein Fenster darin ging HINTER jedem Vollbild am <body> auf —
+    // Pilzsaison → Pilzkarte, Galerie → „In Datenbank öffnen“. Man tippte, und nichts geschah.
+    name: 'Fenster aus einem Vollbild · es liegt vorn, danach ist das Vollbild wieder da, und der Tab-Wechsel räumt beides auf',
+    lauf: async () => {
+      const warte = ms => new Promise(r => setTimeout(r, ms));
+      const klagen = [];
+      const bild = document.createElement('div');
+      bild.id = 'gs-pruef-vollbild'; bild.style.cssText = 'position:fixed;inset:0;z-index:7000;background:#eef7ee;display:flex;';
+      const oben = () => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !e ? '?' : e.closest('#gs-pruef-vollbild') ? 'Vollbild' : e.closest('#scan-history-modal') ? 'Fenster' : (e.id || e.tagName); };
+      try {
+        switchTab('home'); await warte(300);
+        document.body.appendChild(bild); gsRegisterOverlay(bild); await warte(200);
+        const m = document.getElementById('scan-history-modal');
+        if (!m.closest('#app')) return { ok: false, warum: 'scan-history-modal liegt nicht in #app — der Fall misst nichts' };
+        openModal('scan-history-modal'); await __bis(() => oben() === 'Fenster', 3000);
+        if (oben() !== 'Fenster') klagen.push('in der Mitte liegt „' + oben() + '“ statt des geöffneten Fensters');
+        const was = gsZurueck(); await __bis(() => !m.classList.contains('open') && oben() === 'Vollbild', 3000);
+        if (was !== 'modal' || m.classList.contains('open')) klagen.push('Zurück nahm „' + was + '“ statt des Fensters');
+        if (oben() !== 'Vollbild') klagen.push('nach dem Schliessen liegt „' + oben() + '“ statt des Vollbilds');
+        openModal('scan-history-modal'); await warte(300);
+        switchTab('favs'); await __bis(() => !document.getElementById('gs-pruef-vollbild'), 3000);
+        if (document.getElementById('gs-pruef-vollbild')) klagen.push('nach einem Tab-Wechsel steht das Vollbild noch da');
+        closeModal('scan-history-modal');
+      } finally { try { bild.remove(); closeModal('scan-history-modal'); switchTab('home'); } catch (_) {} await warte(600); }
+      if (klagen.length) return { ok: false, warum: klagen.slice(0, 3).join(' · ') };
+      return { ok: true, info: 'Fenster vorn, Vollbild danach wieder da' };
+    },
+  },
+  {
+    // Ein Fenster bekam früher EINMAL eine Ebene und behielt sie: Nach etwas Benutzung ging „Art → Rezept“ hinter der Art auf. „Ähnliche
+    // Arten“ (zu, nach 100 ms wieder auf) liess ein unsichtbares Fenster stehen. Und Zurück schloss das Fenster UNTER einem Dialog.
+    // Gemessen, wo getippt wird.
+    name: 'Fenster-Ordnung · was zuletzt aufgeht, liegt vorn und ist zu sehen, Zurück nimmt immer das vorderste (v33.126)',
+    lauf: async () => {
+      const W = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), f = [];
+      const A = 'detail-modal', B = 'modal-recipe-detail', V = 'modal-scan-history-full', D = 'gs-pruef-oben', P = 'modal-profile', L = 'modal-light';
+      const oben = () => { const e = document.elementFromPoint(innerWidth / 2, innerHeight - 40); return e ? [A, B, V, D, P, L].find(id => e.closest('#' + id)) || e.id || e.tagName : '—'; };
+      const soll = async (was, id) => { await __bis(() => oben() === id, 2500); if (oben() !== id) f.push(was + ': vorn liegt „' + oben() + '“ statt „' + id + '“'); };
+      const dialog = z => { const d = document.createElement('div'); d.id = D; d.style.cssText = 'position:fixed;inset:0;display:flex;background:#fff;z-index:' + z; document.body.appendChild(d); gsRegisterOverlay(d); };
+      const zu = async () => { [A, B, P].forEach(id => closeModal(id)); closeScanHistoryFull(); closeLightMeter(); if ($(D)) gsDismissOverlay($(D)); await W(350); };
+      const auf = async (...ids) => { for (const id of ids) { openModal(id); await W(40); } };
+      const zurueck = async () => { gsZurueck(); await W(450); };
+      try {
+        switchTab('home'); await W(350);
+        for (const id of [B, A]) { await auf(id); closeModal(id); await W(260); }        // je einmal ALLEIN offen: danach trugen beide dieselbe Zahl
+        await auf(A, B); await soll('Art → Rezept', B); await zurueck(); await soll('dann Zurück', A);
+        await auf(B, A); await soll('Art → Rezept → andere Art', A); await zurueck(); await soll('dann Zurück', B); await zu();
+        await auf(A); closeModal(A); await W(100); await auf(A); await W(300);
+        $(A).getAnimations().forEach(a => { try { a.finish(); } catch (_) {} });
+        const sicht = getComputedStyle($(A)).opacity; if (sicht !== '1') f.push('zu und gleich wieder auf: Deckkraft ' + sicht + ' — offen, unsichtbar, und es fängt jeden Tipp ab'); await zu();
+        openScanHistoryFull(); await W(120); closeScanHistoryFull(); await W(60); openScanHistoryFull(); await W(350); await soll('Scan-Verlauf zu und gleich wieder auf', V);
+        await auf(A); await soll('Scan-Verlauf → Art', A);
+        openLightMeter(); await W(300); await soll('Scan-Verlauf → Art → Lichtmesser', L); await zurueck(); await soll('dann Zurück', A); await zurueck(); await soll('noch einmal Zurück', V); await zu();
+        await auf(A); dialog(4000); await W(40); await soll('Fenster → Dialog am body', D); await zurueck(); if ($(D)) f.push('Zurück liess den vorderen Dialog stehen'); await soll('dann Zurück', A); await zu();
+        await auf(A); dialog(7000); await auf(P); await soll('Fenster → Dialog → Anmeldung', P); closeModal(P); await W(260); await soll('Anmeldung zu, das erste Fenster noch offen', D); await zu();
+        await auf(B); _gsTippZeit = Date.now(); openModal(A); switchTab('favs'); await W(350);   // ein Tipp, der ein Fenster öffnet UND den Tab wechselt
+        if ($(B).classList.contains('open')) f.push('nach dem Tab-Wechsel liegt das alte Fenster über dem neuen Tab');
+        if (!$(A).classList.contains('open')) f.push('der Tab-Wechsel schloss auch das eben geöffnete Fenster');
+      } catch (e) { f.push('Ausnahme: ' + e.message); }
+      finally { try { _gsTippZeit = 0; await zu(); switchTab('home'); } catch (_) {} await W(600); }
+      return f.length ? { ok: false, warum: f.slice(0, 6).join(' · ') } : { ok: true, info: '9 Folgen, je mit Zurück' };
+    },
+  },
+  {
+    // Die Liste, damit die Klasse nicht wiederkommt: jedes flächige Fenster, das an <body> gehängt wird, ist angemeldet
+    // (gsRegisterOverlay), steht in GS_DISMISSIBLE_OVERLAYS oder hier mit Grund.
+    name: 'Fenster am body · jedes ist der Zurück-Regel bekannt oder mit Grund ausgenommen',
+    lauf: async (QUELLE) => {
+      const GRUND = {
+        'gs-tutorial': 'eigener Ablauf in Schritten', 'gs-mushroom-danger': 'Giftwarnung, muss bestätigt werden',
+        'gs-auth-pflicht-modal': 'Anmelde-Schranke', 'gs-loc-permission-banner': 'Leiste am Rand, deckt nichts zu',
+        'modal-map-season': 'öffnet über openModal, zählt als .modal-overlay.open',
+      };
+      const Z = QUELLE.split('\n'), frei = [], ohne = [];
+      let n = 0;
+      Z.forEach((zeile, k) => {
+        const m = zeile.match(/document\.body\.appendChild\((\w+)\)/); if (!m) return;
+        const v = m[1], vor = Z.slice(Math.max(0, k - 70), k + 1).join('\n'), nach = Z.slice(k, k + 45).join('\n');
+        const nah = vor + '\n' + Z.slice(k + 1, k + 4).join('\n');   // manche setzen den Stil erst danach
+        const css = [...nah.matchAll(new RegExp('\\b' + v + '\\.(?:style\\.cssText|className)\\s*=\\s*[\'"]([^\'"]{0,200})', 'g'))].map(x => x[1].replace(/\s/g, ''));
+        if (css.some(c => /pointer-events:none/.test(c))) return;     // Konfetti fängt keinen Tipp
+        if (!css.some(c => /inset:0|modal|overlay/.test(c)) && !/position:fixed;inset:0;z-index:\d/.test(vor)) return;
+        n++;
+        const id = ([...vor.matchAll(new RegExp('\\b' + v + '\\.id\\s*=\\s*[\'"]([\\w-]+)', 'g'))].pop() || [])[1] || '?';
+        if (new RegExp('gsRegisterOverlay\\(\\s*' + v + '\\b').test(vor.slice(-2500) + nach) || GS_DISMISSIBLE_OVERLAYS.indexOf(id) >= 0) return;
+        if (GRUND[id]) frei.push(id); else ohne.push(id + ' (Zeile ' + (k + 1) + ')');
+      });
+      if (n < 30) return { ok: false, warum: 'nur ' + n + ' Fenster gefunden — das Muster greift nicht mehr' };
+      if (ohne.length) return { ok: false, warum: ohne.length + ' Fenster kennt die Zurück-Regel nicht: ' + ohne.slice(0, 8).join(', ') };
+      return { ok: true, info: n + ' Fenster, ' + frei.length + ' mit Grund ausgenommen' };
     },
   },
   {
@@ -314,7 +582,7 @@ const FAELLE = [
         }
         if (a.getAttribute('role') !== 'dialog' || !(a.getAttribute('aria-label') || '').trim()) klagen.push('die Ansicht ist kein benannter Dialog (role/aria-label)');
         if (!a.contains(document.activeElement)) klagen.push('der Fokus liegt nicht in der Ansicht — mit der Tastatur bedient man das Fenster darunter');
-        if (!history.state || history.state.gsBack !== 1) klagen.push('kein Verlaufs-Eintrag, solange die Ansicht offen ist');
+        if (!history.state || !(history.state.gsBack >= 1)) klagen.push('kein Verlaufs-Eintrag, solange die Ansicht offen ist');
         // 2 · Zurück: der ECHTE Weg (history.back → popstate), genau EINE Schicht
         history.back();
         await warte(500);
@@ -458,6 +726,9 @@ function fallAssetlinks() {
   await p.evaluate(() => {
     document.documentElement.classList.remove('gs-preauth');
     window.gsRequire = () => true; window.gsToast = () => {}; window.showProfileToast = () => {};
+    // Gewartet wird auf den ZUSTAND, hoechstens 5 s, dann urteilt der Fall wie zuvor. Feste 300 ms waren auf einer vollen Maschine zu knapp (22.12.2026).
+    window.__tiefe = () => (history.state && history.state.gsBack) || 0;
+    window.__bis = async (fn, ms) => { for (const ende = Date.now() + (ms || 5000); Date.now() < ende;) { try { if (fn()) return true; } catch (_) {} await new Promise(r => setTimeout(r, 50)); } return false; };
   });
   const QUELLE = fs.readFileSync(path.join(WURZEL, 'index.html'), 'utf8');
 
