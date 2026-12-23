@@ -170,7 +170,7 @@ public class Fahrer {
   static void z(String k, String v) { out.append(k).append('\\t').append(v == null ? "NULL" : v).append('\\n'); }
   public static void main(String[] a) throws Exception {
     String[] pfade = { "/", "", "/?source=app", "/index.html",
-      "/data/plants.v1.js?v=19", "/assets/leaflet.css", "/icons/icon-192.png?v=2",
+      "/data/plants.v1.js?v=20", "/assets/leaflet.css", "/icons/icon-192.png?v=2",
       "/gibtsnicht.js", "/x#anker",
       "/../_headers", "/..%2f_headers", "/%2e%2e/x", "/%252e%252e/x",
       "/a/../../b", "/a\\\\b", "//index.html" };
@@ -221,7 +221,7 @@ public class Fahrer {
 
   const erwartetN = {
     'N:/': 'index.html', 'N:': 'index.html', 'N:/?source=app': 'index.html',
-    'N:/index.html': 'index.html', 'N:/data/plants.v1.js?v=19': 'data/plants.v1.js',
+    'N:/index.html': 'index.html', 'N:/data/plants.v1.js?v=20': 'data/plants.v1.js',
     'N:/assets/leaflet.css': 'assets/leaflet.css', 'N:/icons/icon-192.png?v=2': 'icons/icon-192.png',
     'N:/gibtsnicht.js': 'gibtsnicht.js', 'N:/x#anker': 'x', 'N://index.html': 'index.html',
   };
@@ -1395,6 +1395,19 @@ const EXPORTE = [
     offen: 'Three.js/WebGL laesst sich hier nicht aufbauen — das 4K-Foto ist NICHT geprueft',
     aufruf: () => { gs3DExportPhoto(); }, erfolg: /4K-Foto gespeichert/,
     inhalt: (b) => (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) ? null : 'kein PNG' },
+  { k: 'E11', name: 'Animation der Simulation (Video)', ziel: 'speichern', typ: 'video/', nameRe: /^greenscan-kurz\.(mp4|webm)$/, frist: 60000,
+    vor: async () => {
+      const plan = gsP4Plan({ width: 2, length: 2, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: 'Salat', extra: '' }); delete plan._C; delete plan._W; gsSimOeffnen(plan);
+      for (let i = 0; i < 150 && !window._gsSim; i++) await new Promise(r => setTimeout(r, 100)); if (!window._gsSim) return false;
+      window._gsSim.film({ titel: 'Kurz', szenen: [{ von: 20, bis: 22, sek: 3 }] }); const b = document.getElementById('gs-sim-film-video'); return !!b && !b.hidden;
+    },
+    offen: 'WebGL oder MediaRecorder fehlt hier — das Video ist NICHT geprueft',
+    // Danach zu, wie eine Person es tut: beide 3D-Ansichten zeichneten sonst weiter und bremsten K3 (5 MB) ueber seine Frist.
+    nach: () => { gsSimZu(); const s = window._gsGardenScan3DScene; if (s) s.dispose(); },
+    // Unter der gestellten Uhr (clock.setFixedTime) zaehlt ein Bild 16 ms, gleich wie lange es wirklich dauert: ohne Grafikkarte brauchte der
+    // 3-s-Film damit rund 60 s (CI 23.12.2026). Darum wird er hier im Takt weitergeschaltet; die echte Dauer misst planer_check „VS · Video“.
+    aufruf: () => { document.getElementById('gs-sim-film-video').click(); const w = setInterval(() => { const f = window._gsSim && window._gsSim.filmStand(); if (!f || f.zu) return clearInterval(w); window._gsSim.filmSchritt(0.25); }, 250); }, erfolg: /Video gespeichert/,
+    inhalt: (b) => (utf8(b.slice(4, 8)) === 'ftyp' || (b[0] === 0x1a && b[1] === 0x45)) ? null : 'kein Video' },
   // Das Netz fuer kuenftige Stellen — ein Anker, den niemand umgestellt hat.
   { k: 'N1', name: 'Netz: losgeloester Anker, Adresse sofort freigegeben', ziel: 'speichern', typ: 'text/plain', quelle: 'tor',
     aufruf: () => { var b = new Blob(['hallo tor'], { type: 'text/plain' }); var u = URL.createObjectURL(b); var a = document.createElement('a'); a.href = u; a.download = 'tor-probe.txt'; a.click(); URL.revokeObjectURL(u); },
@@ -1437,7 +1450,7 @@ function fallUrteil(f) {
     + (f.anfragen.map(a => a.pfad.split('/').pop()).join(',') || 'keine') + ' · Meldungen: ' + JSON.stringify((f.meldungen || []).map(m => m.t)) };
   const d = f.datei, fehler = [];
   if (d.ziel !== def.ziel) fehler.push('Ziel ' + d.ziel + ' statt ' + def.ziel);
-  if (def.typ && d.typ !== def.typ) fehler.push('Typ ' + d.typ + ' statt ' + def.typ);
+  if (def.typ && !(def.typ.endsWith('/') ? d.typ.startsWith(def.typ) : d.typ === def.typ)) fehler.push('Typ ' + d.typ + ' statt ' + def.typ);
   if (def.nameRe && !def.nameRe.test(d.name)) fehler.push('Name ' + d.name);
   if ((def.quelle || 'app') !== d.quelle) fehler.push('kam ueber ' + d.quelle + ' statt ' + (def.quelle || 'app') + (d.quelle === 'tor' ? ' — die Stelle ist nicht umgestellt, das Netz hat sie aufgefangen' : ''));
   const inh = def.inhalt ? def.inhalt(d.inhalt) : null; if (inh) fehler.push(inh);

@@ -1,0 +1,21 @@
+{
+  "id": "2026-12-23-6f1a0b0c",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "13:26:00",
+  "von": "sitzung/claude/pilze-rezepte-quiz",
+  "stand": "v33.137",
+  "titel": "erledigt: Drei Nebenhinweise in der Artenliste sind mit den neuen Verwechslungswarnungen weggefallen",
+  "ergebnis": "erledigt",
+  "wohin": "v33.137, data/plants.v1.js (W806, PI491, PI_K002)",
+  "geschwister": "gesucht: Wörter der Warnungen aus 573a64d, die in der heutigen Warnung fehlen → 204 Einträge, fast immer nur „Keine bekannten Risiken“; 41 einzeln gelesen, nur bei PI491 fehlte noch etwas. P149 verlor „Färbt Hände und Zunge blau“, das ist kein Risiko.",
+  "beleg": [
+    "W806: „Der Saft kann in der Sonne die Haut reizen.“ PI491: „Nie roh essen: Roh enthält er Agaritin, beim Erhitzen wird es weniger.“ PI_K002: Tintengeruch in der Warnung, „riecht nach Karbol/Tinte, gilbt stark“ beim Doppelgänger."
+  ],
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-23-d051ed6f"
+    }
+  ]
+}

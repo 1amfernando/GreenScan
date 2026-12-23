@@ -41,8 +41,9 @@ und dein Eintrag am Ende (`docs/status/`) traegt zwei feste Zeilen: `**Offen:**`
 BETREFFEND (fremder Halt auf deinen Dateien, Veto gegen deinen Eintrag, Antworten und
 Lieferungen auf deine Fragen, GLEICHE STELLE — ein anderer Branch aendert dieselbe Funktion, mit der
 Adresse seiner Sitzung: absprechen, wer zuerst merged —, nicht Gepushtes — „dein" heisst: von dir geschrieben, nicht: liegt
-in deinem Arbeitsbaum); eine Aufgabe nimmst du mit `nehme <id>` (auf Stufe 1 nur, was dir
-aufgetragen oder zugestellt ist — `docs/AGENTEN-NETZ.md` §4) und gibst sie mit
+in deinem Arbeitsbaum); eine Aufgabe nimmst du mit `nehme <id>` (auch ohne Auftrag:
+Stufe 3 gilt seit 23.12.2026, `docs/AGENTEN-NETZ.md` §4; Fernando fragst du nicht einzeln, sondern mit
+`neu frage --an fernando`, und arbeitest weiter) und gibst sie mit
 `lage --phase fertig` frei, einen Halt setzt `halt` (Funktionsnamen oder Pfade — nie
 `STATUS.md` oder `index.html` als Ganzes), `naechste` holt selbst und endet unter einem fremden
 Bump-Halt mit Exit 1 (README „Der Schwarm"). Was eine Austausch-Runde schreibt, traegt als `von`
@@ -76,7 +77,7 @@ wie alles andere.**
 ## 2 · Entwerfen
 
 Ein kurzer Entwurf mit den Entscheidungen, die zu treffen sind, und je einem
-Grund. Regel, die ueber alles geht (PLANER-V3, CLAUDE.md §4b): **Was der Code
+Grund. Regel, die ueber alles geht (PLANER-V3 und V4, CLAUDE.md §4b): **Was der Code
 ausrechnen kann, entscheidet nie die KI allein.** Jede rechnende Regel hat
 drei Zustaende — erfuellt · verletzt · nicht pruefbar — nie `{}` oder `0` fuer
 „keine Daten".

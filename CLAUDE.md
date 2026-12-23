@@ -149,7 +149,9 @@ mit „git ref pull/N/head does not exist“ ist kein Befund am Code**: Netlify 
 PWA-Installationsquelle mit **eigenem** localStorage (siehe oben) — und damit
 eine wiederkehrende Support-Frage.
 
-**Auch `green-scan.ch` selbst ist von hier aus nicht erreichbar** (geprüft
+**Überholt (gemessen 23.12.2026): `https://green-scan.ch` ist aus der Cloud-Sitzung erreichbar**
+(`curl -s https://green-scan.ch/sw.js | grep -m1 VERSION`); `*.pages.dev` und `*.netlify.app` weiter nicht.
+Davor galt: **`green-scan.ch` selbst ist von hier aus nicht erreichbar** (geprüft
 01.09.2026, ebenfalls `CONNECT … 403`). Eine Claude-Cloud-Session kann die
 **Live-Seite also nicht abrufen** — weder um ein Deployment zu bestätigen noch
 um einen Nutzer-Report nachzustellen. Was von hier aus geht:
@@ -194,7 +196,7 @@ GreenScan/
 │                        auth_vergleich · ingest_regeln · loeschung_regeln · push_helfer · quiz_gen_regeln ·
 │                        sensor_push_regeln · modelle (v33.58) · ki_tor · zahlung_regeln · markt_regeln ·
 │                        plan_antwort (die vier v33.59) · pilz_wissen (v33.64) — AUSLIEFERUNG.json: was ausgeliefert wird
-├── supabase/migrations/ # SQL-Migrationen (alle idempotent; die 20261110_* sind NICHT angewandt — §3.6, FUER-FERNANDO §30) — Zahlen: STATUS.md §1
+├── supabase/migrations/ # SQL-Migrationen (alle idempotent; von den 20261110_* sind zwei live — §3.6, FUER-FERNANDO §30) — Zahlen: STATUS.md §1
 ├── manifest.json        # PWA-Manifest (share_target fuer FOTOS seit v33.55 — vorher nur Text/Link per GET; kein file_handlers, das stand hier bis v33.54 falsch)
 ├── _headers             # Cloudflare Edge: CSP, HSTS, COOP, Permissions-Policy
 ├── _redirects           # Weiterleitungen (/app, /datenschutz, /teilen). Seit v33.126 KEINE Regel „/x → /x.html" (Cloudflare leitet zurueck: Schleife) und kein SPA-Rueckfall
@@ -712,9 +714,9 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
   19.11.2026, nur lesend:* eine der sechs Migrationen ist seit dem 16.11. angewandt
   (`20261110_sicherheit_ki_kontingent.sql`), und am selben Tag sind die 24 Functions
   ausgeliefert, die `AUSLIEFERUNG.json` damals als `ausliefern` bzw. `erst_nach` dieser
-  Migration führte — nach der Migration, wie §30 verlangt. Die fünf anderen
-  Migrationen sind NICHT angewandt (`fn_gs_bild_url_ok`, `fn_push_subs_deckel` gibt es
-  live nicht); was sie schliessen, ist live weiter offen (Brett `2026-11-19-c3f3`). Sechs Migrationen
+  Migration führte — nach der Migration, wie §30 verlangt. Seit dem 23.12.
+  ist auch `…_quiz_punkte` live (samt `20260907_quiz_antwort_formate.sql`). Die vier anderen
+  Migrationen sind NICHT angewandt (`fn_gs_bild_url_ok`, `fn_push_subs_deckel` gibt es live nicht); was sie schliessen, ist live weiter offen (Brett `2026-11-19-c3f3`). Sechs Migrationen
   `supabase/migrations/20261110_*.sql` und die überarbeiteten Edge-Functions
   liegen im Repo; bis Fernando sie anwendet bzw. ausliefert, sind die Lücken,
   die ihre Köpfe beschreiben, live offen — und das Repo ist öffentlich. Was
@@ -943,7 +945,7 @@ Die Kapitel stehen in `docs/CLAUDE-TAGEBUCH.md` unter derselben Nummer. **Lies d
 
 | Du fasst an … | Kapitel | dazu |
 |---|---|---|
-| Garten-Zwilling, KI-Planer | §4a, §4b | `docs/PLANER-V3.md` |
+| Garten-Zwilling, KI-Planer | §4a, §4b | `docs/PLANER-V4.md`, `docs/PLANER-V3.md`, `docs/GARTEN-3D.md`, `docs/VORAUSSICHT.md` |
 | Kalender, Aufgaben, Saison, Naturjahr, Wetter | §4c | `docs/memory/06-kalender.md`, `docs/KALENDER-V1.md`, `docs/KALENDER-V2.md` |
 | Android-Hülle, Export, Drucken | §4d | `android/README.md` |
 | ein Foto teilen (PWA und Hülle) | §4e | |
@@ -983,8 +985,10 @@ Halt auf deinen Dateien oder Funktionen (auch einer, der per `main` in deinen Ar
 ein Veto gegen deinen Eintrag, Antworten und Lieferungen auf deine Fragen (mit dem fertigen
 `git show`), was nur in deinem Arbeitsbaum liegt; dann KRITISCH, LAGE und HALT. Wer einen
 Eintrag aufgreift, sagt es mit `nehme <id>` (die älteste Übernahme gilt, je Schreiber und Ziel,
-bis `lage --phase fertig`) — auf Stufe 1 nur, was dir aufgetragen oder zugestellt ist
-(`docs/AGENTEN-NETZ.md` §4; ohne Auftrag vom Brett wählen ist Stufe 3 und braucht Fernandos Ja). Dringlichkeit, Lage, Halt/Veto, Wächter und die Sicherung
+bis `lage --phase fertig`) — auch ohne Auftrag (Stufe 3
+gilt seit 23.12.2026, `docs/AGENTEN-NETZ.md` §4). **Frag Fernando nicht einzeln:** was nicht in der Liste
+dort steht, tust du und berichtest es; was darin steht, geht als `neu frage --an fernando` aufs Brett, und
+du arbeitest weiter. Dringlichkeit, Lage, Halt/Veto, Wächter und die Sicherung
 `zz-sicherung`: `docs/austausch/README.md` „Der Schwarm".
 
 > **„Mein" heisst: von mir geschrieben — nicht: liegt bei mir** (18.11.2026). Die erste Fassung
@@ -1155,6 +1159,7 @@ Funde der anderen) → gegenprüfen → aufs Brett.
     Merges auf `main`, geht die Version nie live, ohne dass etwas meldet.
   - **Nach jedem Merge den Lauf „Cloudflare Pages“ auf dem Merge-Commit ansehen.** Rot oder gar keiner heisst:
     gemergt, aber nicht live (`218a710` am 22.12.: 5:39 min, dann „Build failed“, ohne Fehler im Inhalt).
+    Seit 23.12.2026 misst es auch `.github/workflows/live-waechter.yml`: rot, wenn `green-scan.ch/sw.js` 15 Minuten nach dem Merge nicht `main` ist.
   - Dauerhaft löst es ein Schalter bei Cloudflare, den nur Fernando setzen kann (STATUS §2, brett:2026-12-22-70eb9ccb).
 - `_headers` und `sw.js` greifen erst nach Re-Deploy + Hard-Refresh.
 - **Seit v33.25 kommen Service-Worker-Updates OHNE Klick** — die App wendet

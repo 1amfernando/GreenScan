@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-23-6f1a0b09",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "01:35:00",
+  "von": "sitzung/claude/pilze-rezepte-quiz",
+  "stand": "v33.137",
+  "titel": "Rezepte, Heilmittel, Pilz-Register, Tagesfakten und Tagesquiz in der Datenbank sind Entwürfe ohne Gegenlesen und zum Teil gefährlich",
+  "beleg": [
+    "Am 23.12.2026 über die öffentliche Schnittstelle gelesen (wie die App als Gast): 232 Rezepte, 198 Heilmittel, 103 Pilz-Rezepte, 278 Pilze im Register, 204 Tagesfakten, 250 Quizfragen (12 davon vom selben Morgen). Nichts verändert.",
+    "Vierzehn Einträge sind gefährlich, die meisten wegen giftiger Pflanzen ohne genügende Warnung (fünf Rezepte, neun Heilmittel): Saft der Alpenveilchen-Knolle als Nasentropfen, Besenginster-Tee fürs Herz, Zaunrüben-Salbe, Marmelade aus Maiglöckchen-Früchten, Wiesenkerbel-Butter, Mistel und Arnika zum Einnehmen, Kräuteröle zum Einnehmen.",
+    "Acht Bärlauch-Rezepte ohne Herbstzeitlose, dreizehn mit Doldenblütlern ohne Schierling, drei mit Fichten- oder Tannenspitzen ohne Eibe, zwölf mit Pyrrolizidin-Pflanzen ohne Hinweis, zehn Pestos ohne Botulismus.",
+    "101 von 103 Pilz-Rezepten warnen nicht vor rohen Pilzen, achtzehn garen sie gar nicht (acht davon trocknen sie nur), eins kocht sie mit Rosskastanien. Neun Speisepilze im Register werden roh empfohlen, auch in den Übersetzungen (en, es, fr, it).",
+    "Alle 204 Tagesfakten und 250 Quizfragen sind gelesen, jede Beanstandung ein zweites Mal geprüft. 96 Fakten haben einen Fehler (21 gefährlich, 61 falsch, 14 ohne Beleg) und 121 Fragen (46 gefährlich, 48 falsch, 21 ohne Beleg, 6 mit zwei richtigen Antworten). Die App lässt die gefährlichen weg (21 Fakten und 47 Fragen, Kennungen in `GS_TAGES_WEG`); die übrigen 75 Fakten und 74 Fragen kann nur die Datenbank ausblenden.",
+    "Register und Artenliste widersprechen sich: Nebelkappe, Faltentintling und Birken-Milchling sind im Register „bedingt essbar“, in der Liste teils giftig (PI202, PI046, PI167, F158, PI495), teils essbar (F047, F277, F267, F280); der Ziegelrote Schwefelkopf ist umgekehrt im Register giftig, in der Liste essbar.",
+    "Seit v33.59 kommen neue Heilmittel unveröffentlicht an (KI_SICHERHEIT). Für `recipes`, `mushroom_recipes`, `did_you_know_facts` und `daily_quizzes` wirkt keine solche Sperre: Die acht Rezepte vom 17.12.2026 waren sofort sichtbar, darunter ein Arnika-Tee zum Trinken, ebenso die zwölf Fragen vom 23.12.2026, fünf davon mit Fehler. `quiz_gen_regeln.mjs` prüft nur die Form."
+  ],
+  "vorschlag": "Die App fängt das Gefährlichste seit dieser Version ab (GS_WOLKE_ARTEN, _gsTagesGefahr). Die Texte selbst gehören berichtigt: gefährliche und falsche Einträge auf unveröffentlicht setzen (umkehrbar), Garzeit und Warnungen nachtragen, die vier Widersprüche mit Beleg entscheiden, neue Rezepte, Fakten und Quizfragen erst nach dem Gegenlesen freigeben (bis dahin den nächtlichen Lauf `knowledge-growth-daily` anhalten). Ist ein Text berichtigt, gehört seine Kennung aus `GS_TAGES_WEG` (Fakten, Fragen) oder `GS_WOLKE_WEG` (Rezepte, Heilmittel) in `index.html`, sonst bleibt er ausgeblendet. Änderungen an der Datenbank gibt nur der Betreiber frei.",
+  "stichworte": [
+    "datenbank",
+    "rezepte",
+    "heilmittel",
+    "pilze",
+    "mushroom_recipes",
+    "tagesfakten",
+    "quiz",
+    "gift"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "var GS_WOLKE_ARTEN = ["
+    }
+  ]
+}

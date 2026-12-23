@@ -16,6 +16,7 @@ Anlegen und Hochladen „Ja bitte“.
 
 - `android/build.sh`: `data/artfotos.v1.js` geht ins Android-Paket (Fernando, 23.12.2026: „Android auch“). Die Bilder selbst kommen auch dort aus dem Speicher.
 - `scripts/kalender_check.js` (Fall „Pflanzenprofil“): zählte neue Speicher-Schlüssel und war rot, wenn der App-eigene Foto-Umzug (5 s nach dem Start) in den Fall fiel. Nachgestellt (alt rot, neu grün); er wird jetzt vor dem Zählen erledigt.
+- Nachzug: der Satz zu den Artenfotos steht in beiden Datenschutztexten (`privacy.html` §4 und in der App; Fernando, 23.12.2026: „ja bitte“). Ohne eigene Nummer.
 
 **Offen:** nichts
 **Nicht geprüft:** die Auswahl durch eine Fachperson (die KI-Sitzung hat alle Bögen angesehen); ein echtes Telefon mit langsamem Netz; die neuen Sätze stehen in

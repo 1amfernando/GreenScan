@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-23-634aa7b0",
+  "art": "idee",
+  "datum": "2026-12-23",
+  "zeit": "10:13:25",
+  "von": "sitzung/ccr-5e705a36-jveaak",
+  "stand": "v33.133",
+  "titel": "Gefahr für Tiere: eigene Tabelle GS_TIER mit Quelle statt einer höheren Giftstufe für Lilien und Taglilien",
+  "text": "Bauauftrag in docs/BAUAUFTRAG-TIERGEFAHR.md (Auftrag A Code, Auftrag B Daten), abgeglichen am 23.12.2026 mit main b839dab. Nicht gebaut. B wartet auf Zitate aus Quellen, die von der Cloud-Umgebung nicht abrufbar sind. Schliesst an _gsLinaTierFrage und _gsTierZusageZeile an: deren Sätze, dass die Liste für Tiere keine Angaben führt, werden mit der Tabelle für gedeckte Arten falsch.",
+  "nutzen": "Eine Warnung für Katzenhalter, ohne die Giftstufe für Menschen zu verfälschen",
+  "pruefbar": "scan_check: mit gestellter Tabelle trägt P155 den Tier-Kasten, Stufe, gsIstGiftig und Rezepte bleiben gleich; HP006 (Friedenslilie) ohne Kasten",
+  "stichworte": [
+    "tiere",
+    "giftlinie",
+    "artendaten",
+    "lina"
+  ],
+  "anker": [
+    {
+      "datei": "docs/BAUAUFTRAG-TIERGEFAHR.md",
+      "text": "Bauauftrag „Gefahr für Tiere“"
+    }
+  ]
+}

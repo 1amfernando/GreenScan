@@ -234,15 +234,14 @@ von einer anderen Sitzung (Regel 4), und entschieden wird beim Merge (Koordinato
 
 ### Der Schwarm und die Stufen des Agenten-Netzes
 
-`docs/AGENTEN-NETZ.md` §4 sagt, was das Netz von sich aus darf; gilt heute nur **Stufe 1**
-(zuarbeiten: finden, zustellen, auf Branches bauen, PRs grün halten — jeden PR gibt der Betreiber
-frei). Der Schwarm sind Werkzeuge dieser Stufe und gibt keiner Sitzung ein Recht, das sie dort nicht
+`docs/AGENTEN-NETZ.md` §4 sagt, was das Netz von sich aus darf; seit dem 23.12.2026 gelten
+alle drei **Stufen** (zuarbeiten, ausliefern über die Merge-Reihe, selbst wählen); was trotzdem das
+Ja des Betreibers braucht, steht dort als Liste. Der Schwarm sind Werkzeuge dafür und gibt keiner Sitzung ein Recht, das sie dort nicht
 hat:
 
 - **`nehme <id>` sagt, WER einen Eintrag bearbeitet — nicht, wer ihn nehmen DARF.** Es ist der
-  Schritt „Nehmen" des Kreislaufs (AGENTEN-NETZ §2.3). Auf Stufe 1 nimmt eine Sitzung, was ihr
-  aufgetragen oder vom Koordinator zugestellt ist; einen offenen Eintrag ohne Auftrag vom Brett zu
-  wählen ist Stufe 3 und braucht das Ja des Betreibers. Die Zeile unter KRITISCH sagt das mit. Eine
+  Schritt „Nehmen" des Kreislaufs (AGENTEN-NETZ §2.3). Eine Sitzung darf einen offenen Eintrag
+  auch ohne Auftrag nehmen (Stufe 3), in der Reihenfolge aus §4. Eine
   Antwort zählt für „noch niemand dazu" wie ein `nehme`, nimmt aber nichts (die älteste Übernahme
   gilt, unten).
 - **Halt, Veto, Lage und Dringlichkeit sind Mitteilungen.** Keine davon ist eine Freigabe (§4: „Ein

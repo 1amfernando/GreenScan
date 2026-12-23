@@ -12,7 +12,7 @@
   (Deno) in `supabase/functions/`, Migrationen in `supabase/migrations/`
   (wie viele: `STATUS.md` §1 — die eine Stelle, an der die Zahlen nachgemessen werden).
   **Seit v33.59 liegt eine Sicherheitsreparatur im Repo, deren Server-Seite NICHT
-  live ist** (sechs Migrationen `20261110_*`, die ueberarbeiteten Functions) —
+  live ist** (vier von sechs Migrationen `20261110_*`, die ueberarbeiteten Functions) —
   bis Fernando sie anwendet bzw. ausliefert, sind die Luecken aus ihren Koepfen
   live offen. Reihenfolge: FUER-FERNANDO §30.
 - **KI**: Claude ueber `callAI` / `callVisionAI`; der globale Schluessel geht
@@ -34,7 +34,7 @@ scripts/sicherheit/ · scripts/edge/ · scripts/rls/   Fall-Dateien der drei Sic
 assets/               Leaflet, Three.js, pdf.js (assets/pdfjs/<version>/), Schriften (assets/fonts/) — alles selbst gehostet
 supabase/functions/   Edge-Functions; _shared/*.mjs = Regeln, die Deno UND Node importieren
 supabase/migrations/  SQL, alle idempotent; „nicht angewandt" steht dabei, bis es angewandt ist
-docs/                 lebende Doku (KALENDER-V1, PLANER-V3, SCANNER-V3, OEKOSYSTEM-V1, FUER-FERNANDO)
+docs/                 lebende Doku (KALENDER-V1, PLANER-V3, PLANER-V4, GARTEN-3D, SCANNER-V3, OEKOSYSTEM-V1, FUER-FERNANDO)
 docs/_archiv/         55 historische Auftraege — nicht die Gegenwart
 docs/status/          die Routine-Eintraege, je eine Datei (neueste zuletzt)
 CLAUDE.md             das ausfuehrliche Tagebuch · STATUS.md  was laeuft · ROADMAP.md  was kommt
