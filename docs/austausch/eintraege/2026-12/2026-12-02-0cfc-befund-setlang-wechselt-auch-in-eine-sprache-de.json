@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-02-0cfc",
+  "art": "befund",
+  "datum": "2026-12-02",
+  "zeit": "16:31:43",
+  "von": "sitzung/scheibe-5b",
+  "stand": "v33.95",
+  "titel": "setLang wechselt auch in eine Sprache, deren Sprachpaket nicht geladen ist",
+  "beleg": [
+    "Pruefung von #370 (Koordinator, drei Leser; von mir nicht nachgemessen): kommt ueber den Abgleich eine Sprache an, deren Paket auf diesem Geraet nicht im Speicher liegt, laedt setLang keines nach; die Oberflaeche steht dann auf den deutschen Rueckfaellen, waehrend die Einstellung die andere Sprache nennt."
+  ],
+  "stichworte": [
+    "sprache",
+    "i18n",
+    "abgleich"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function setLang(lang){"
+    }
+  ]
+}
