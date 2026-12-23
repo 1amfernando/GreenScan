@@ -8338,6 +8338,77 @@ const FAELLE = [
         : { ok: true, info: 'Eibe: 7 Zusagen in de/en → Warnzeile, „Giftiger Häubling“ auch · Bärlauch → „prüft die App nicht“ · Art erst im Satz, Aufzählung, „Nein“ auf Giftfrage → Warnzeile · 11 Verneinungen und Absagen, 4 Menschenfragen, 5 Fragen mit Tierwort im Namen: wie main · fr/it/es in ihrer Sprache · neben der Notfall-Zeile still' };
     },
   },
+  {
+    // Beim Bau der Foto-Brücke gemessen (23.12.2026, seit v33.116 mit „👤 Profil"): gsLinaRender zeigt das Profil STATT des Gesprächs, und
+    // gsLinaSend schloss es nicht. Wer mit offenem Profil etwas schickte, sah die Antwort nicht — und bei „Mein Kind hat Tollkirschen
+    // gegessen!" auch die Notfallnummer nicht, die genau dafür vor allem anderen kommt (v33.30). Jetzt schliesst Senden das Profil
+    // (_gsLinaAnsichtenZu), ebenso jeder Wechsel des gezeigten Gesprächs („＋ Neu"). Gemessen wird, was auf dem Bildschirm OBEN liegt
+    // (elementFromPoint an den drei Ziffern selbst), und zwar während Lina noch rechnet: eine Nummer, die erst mit der Antwort kommt, kommt
+    // zu spät. Und in einem kleinen Fenster: bei 360×640 rollte der Verlauf bis „Lina denkt nach…“, die 145 stand darüber hinaus — auch ohne
+    // Profil. Der Prüfstand hat eine feste Grösse, darum macht der Fall das Gesprächsfenster so niedrig, wie es dort ist (150 px).
+    name: 'Lina 30 · Notfall: 145 steht sichtbar da, bevor Lina antwortet und danach — auch mit offenem „👤 Profil", in einem kleinen Fenster und ohne Netz; sonst zeigt Senden die Antwort, „＋ Neu" das neue Gespräch, und ohne Senden bleibt das Profil offen',
+    lauf: async () => {
+      const warte = (ms) => new Promise((r) => setTimeout(r, ms)), klagen = [];
+      const alt = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, uid: gsStore.get('gs_sb_uid', null) };
+      try {
+        window.sbIsLoggedIn = () => true; window.gsToast = () => {}; if (!alt.uid) gsStore.set('gs_sb_uid', 'uid-L30');
+        window.sbFetch = async (pfad, o) => (/coach_conversations/.test(pfad) && o && o.method && o.method !== 'GET') ? { data: [{ id: 'conv-L30' }], error: null } : { data: [], error: null };
+        const GESPRAECH = () => [{ role: 'user', content: 'Hallo', zeit: 1 }, { role: 'assistant', content: 'Hallo! Was wächst bei dir?' }];
+        // Ist der Text irgendwo wirklich zu sehen? Gemessen an seinen eigenen Zeichen, nicht an der Mitte der Blase.
+        const obenauf = (rx) => {
+          const sc = document.getElementById('gs-lina-scroll'), tw = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT); let n, wo = 'nicht im Fenster';
+          while ((n = tw.nextNode())) for (const m of n.nodeValue.matchAll(new RegExp(rx.source, 'g'))) {
+            const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+            const k = rg.getClientRects()[0]; if (!k) continue;
+            const o = document.elementFromPoint(k.left + Math.min(k.width / 2, 20), k.top + k.height / 2); if (o && o !== sc && sc.contains(o)) return '';
+            wo = 'nicht zu sehen (y ' + Math.round(k.top) + ', Fenster ab ' + Math.round(sc.getBoundingClientRect().top) + ')';
+          }
+          return wo;
+        };
+        const klein = document.createElement('style'); klein.id = 'l30-klein'; klein.textContent = '#gs-lina-scroll{flex:none!important;height:150px!important}';
+        const profilDa = () => !!document.querySelector('#gs-nl-modal [data-lina-profil]');
+        const mitProfil = async () => { await gsOpenLina(); await warte(80); window._gsLinaMsgs = GESPRAECH(); window._gsLinaConvId = null; window._gsLinaSending = false; gsLinaRender(false); gsLinaProfilOeffnen(); if (!profilDa()) throw new Error('das Profil geht nicht auf — der Fall misst nichts'); };
+        const schicken = (t) => { const el = document.getElementById('gs-lina-input'); if (!el) throw new Error('kein Eingabefeld'); el.value = t; return gsLinaSend(); };
+        let antworten = null; window.callAI = () => new Promise((r) => { antworten = r; });
+        const LANG = 'ANTWORT-L30. ' + 'Bleib bei deinem Kind und halte die Pflanze bereit. '.repeat(6);
+        const lauf1 = async (was, frage, sofort, danach) => {
+          antworten = null; const lauf = schicken(frage); for (let i = 0; i < 40 && !antworten; i++) await warte(25);
+          if (!antworten) throw new Error(was + ': Lina wurde nicht gefragt — der Fall misst nicht „bevor sie antwortet"');
+          const v = obenauf(sofort); if (v || profilDa()) klagen.push(was + ', bevor Lina antwortet: ' + sofort.source + ' ' + (v || 'steht da, das Profil aber auch'));
+          antworten(LANG); await lauf; await warte(60);
+          const n = obenauf(danach); if (n) klagen.push(was + ', nach der Antwort: ' + danach.source + ' ' + n);
+        };
+        const NOTFALL = 'Mein Kind hat Tollkirschen gegessen!';
+        await mitProfil(); await lauf1('Notfall mit Profil', NOTFALL, /145/, /145/);
+        // Lina rechnet noch an einer früheren Frage: der Riegel gegen doppeltes Senden darf die Nummer nicht hinter dem Profil lassen
+        await mitProfil(); window._gsLinaSending = true; await schicken(NOTFALL); await warte(60); window._gsLinaSending = false;
+        const wr = obenauf(/145/); if (wr || profilDa()) klagen.push('Notfall, während Lina an einer früheren Frage rechnet: 145 ' + (wr || 'steht da, das Profil aber auch'));
+        await mitProfil(); await lauf1('Frage mit Profil', 'Wie giesse ich Rosmarin?', /Wie giesse ich Rosmarin/, /halte die Pflanze bereit/);
+        // das kleine Fenster: mit und ohne Profil, danach eine gewöhnliche Frage (sie rollt wieder nach unten)
+        document.head.appendChild(klein);
+        await mitProfil(); await lauf1('kleines Fenster, Notfall mit Profil', NOTFALL, /145/, /145/);
+        await mitProfil(); gsLinaProfilSchliessen(); await lauf1('kleines Fenster, Notfall ohne Profil', NOTFALL, /145/, /145/);
+        antworten = null; const naechste = schicken('Danke. Wie giesse ich Rosmarin?'); for (let i = 0; i < 40 && !antworten; i++) await warte(25);
+        const w1 = obenauf(/Danke\. Wie giesse/); if (w1) klagen.push('nach dem Notfall eine andere Frage: ' + w1); if (antworten) antworten('Gerne.'); await naechste;
+        // ohne Netz: die Nummer steht da, obwohl die Frage dort ein zweites Mal in den Verlauf kommt
+        await mitProfil(); Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+        try { await schicken(NOTFALL); await warte(60); const off = obenauf(/145/); if (off) klagen.push('kleines Fenster ohne Netz: 145 ' + off); } finally { delete navigator.onLine; }
+        klein.remove();
+        await mitProfil(); gsLinaNew();
+        if (profilDa()) klagen.push('„＋ Neu" zeigt weiter das Profil');
+        // Gegenrichtung: solange nichts gesendet wird, bleibt es offen — beim Neuzeichnen und beim Tipp auf ➤ mit leerem Feld
+        await mitProfil(); await schicken('   '); gsLinaRender(false);
+        if (!profilDa()) klagen.push('das Profil schliesst, ohne dass etwas gesendet wurde');
+        if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+        return { ok: true, info: '145 zu sehen: während Lina rechnet, danach und während einer früheren Frage · mit und ohne Profil · in 150 px Höhe · ohne Netz · eine andere Frage rollt wieder nach unten · „＋ Neu" zeigt das Gespräch · leeres Feld: das Profil bleibt' };
+      } finally {
+        try { document.getElementById('l30-klein').remove(); } catch (_) {}
+        window.callAI = alt.ai; window.sbIsLoggedIn = alt.li; window.sbFetch = alt.sf; window.gsToast = alt.gt; if (!alt.uid) { try { localStorage.removeItem('gs_sb_uid'); } catch (_) {} }
+        window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = ''; window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        try { localStorage.removeItem('gs_lina_verlauf'); } catch (_) {} try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+    },
+  },
 ];
 
 (async () => {

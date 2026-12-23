@@ -450,7 +450,10 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
    ist keine Zusage, „Warum nicht!" ist eine; ein Name im Vergleich („mit dem Maiglöckchen verwechselt") wird nicht
    geerbt; ein Giftwort ueber den Weg lehnt nichts ab; ein Name nach dem Artikel zaehlt dekliniert („Der Rote
    Holunder", `_gsLinaAdjNorm`, nur in der T-Phase).
-3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg.
+3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg. Und die Nummer ist zu SEHEN: Senden
+   schliesst, was ueber dem Verlauf liegt (`_gsLinaAnsichtenZu`), und das Fenster beginnt mit der 145, bis eine andere
+   Frage kommt (`_gsLinaNotfallZeigen`). Wer eine weitere Ansicht ueber den Verlauf legt, schliesst sie dort mit
+   (`sensor_check` „Lina 30", gemessen an den drei Ziffern auf dem Bildschirm).
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in
    keinem Datensatz steht, ist eine Erfindung mit Dezimalstelle.

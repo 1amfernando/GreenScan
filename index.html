@@ -105246,7 +105246,7 @@ function gsLinaRender(typing){
     for (var _ai = msgs.length - 1; _ai >= 0 && _akN < GS_LINA_ARTKARTEN_ANTWORTEN; _ai--) { if (msgs[_ai] && msgs[_ai].role !== 'user') { _akN++; _akAb = _ai; } }
     msgs.forEach(function(m, mi){
       var isU = m.role === 'user';
-      body += '<div style="display:flex;justify-content:'+(isU?'flex-end':'flex-start')+';margin:8px 0;">'
+      body += '<div ' + (m.notfall ? 'data-lina-notfall="1" ' : '') + 'style="display:flex;justify-content:'+(isU?'flex-end':'flex-start')+';margin:8px 0;">'
         + '<div style="max-width:82%;padding:10px 13px;border-radius:var(--r-lg);font-size:var(--fs-md);line-height:1.55;white-space:pre-wrap;word-break:break-word;'
         + (isU ? 'background:var(--fill-brand);color:#fff;border-bottom-right-radius:4px;' : 'background:var(--surface2);color:var(--text);border-bottom-left-radius:4px;')
         + '">' + (isU ? escHtml(m.content) : '🌿 ' + (m.vorsatz ? '<span data-lina-vorsatz="1">' + _gsLinaAuszeichnung(m.vorsatz) + '<br><br></span>' : '') + _gsLinaAuszeichnung(m.content)
@@ -105313,8 +105313,20 @@ function gsLinaRender(typing){
     if (_neu && _entwurf) _neu.value = _entwurf;
     if (_neu && _fokus) { _neu.focus(); if (_marke != null) { try { _neu.setSelectionRange(_marke, _marke); } catch(_){} } }
   } catch(_){}
+  try { _gsLinaNotfallZeigen(); } catch(_){}
 }
 window.gsLinaRender = gsLinaRender;
+// Der Verlauf rollt nach unten — im Notfall stand dort „Lina denkt nach…" und die Zeile mit der 145 darüber, aus dem Fenster gerollt
+// (gemessen 23.12.2026: bei 320×568 und 360×640 sofort, bei 375×667 nach Linas Antwort; „Lina 30"). Solange auf den Notfall keine
+// andere Frage folgt, beginnt das Fenster mit der Nummer. Ohne Netz steht dieselbe Frage ein zweites Mal da — sie zählt nicht als andere.
+function _gsLinaNotfallZeigen() {
+  var msgs = window._gsLinaMsgs || [], i = msgs.length - 1, k;
+  while (i >= 0 && !(msgs[i] && msgs[i].notfall)) i--;
+  if (i < 0) return;
+  for (k = i + 1; k < msgs.length; k++) if (msgs[k] && msgs[k].role === 'user' && msgs[k].content !== msgs[i].notfall) return;
+  var sc = document.getElementById('gs-lina-scroll'), alle = sc ? sc.querySelectorAll('[data-lina-notfall]') : [], b = alle[alle.length - 1];
+  if (b) sc.scrollTop += b.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8;
+}
 
 // ══ L1 · das Feld „👤 Profil" im Lina-Fenster ══════════════════════════════════════════════════════════════════
 // Ansehen, ändern, löschen — an einer Stelle. Jeder Tipp schreibt sofort (_gsLinaProfilSchreiben); im onclick stehen nur
@@ -105569,7 +105581,7 @@ async function gsLinaSend(){
       // es unten, wie immer.
       window._gsLinaMsgs = window._gsLinaMsgs || [];
       window._gsLinaMsgs.push({ role:'user', content:_txt0, zeit: Date.now() });
-      window._gsLinaMsgs.push({ role:'assistant', content: _tn0('notfall_sofort', '🆘 **SOFORT Tox Info Suisse: 145 anrufen!**\n\nNotruf: **144** | EU: **112**\n\nBeschreibe welche Pflanze/Pilz, wann und wie viel.') });
+      window._gsLinaMsgs.push({ role:'assistant', notfall: _txt0, content: _tn0('notfall_sofort', '🆘 **SOFORT Tox Info Suisse: 145 anrufen!**\n\nNotruf: **144** | EU: **112**\n\nBeschreibe welche Pflanze/Pilz, wann und wie viel.') });
       gsLinaRender(false);
       // `gsLinaRender` baut das Panel neu auf — das Eingabefeld darunter ist ein
       // NEUES, leeres Element. Der gewoehnliche Weg liest es gleich und wuerde
