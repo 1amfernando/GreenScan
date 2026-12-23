@@ -17679,7 +17679,7 @@ window.GS_I18N_JS_STRINGS = {
   'lina_foto_knopf':           'Foto zeigen',
   'lina_doktor_knopf':         '🩺 Mit dem Pflanzendoktor prüfen',
   'lina_foto_titel':           '📷 Foto zeigen',
-  'lina_foto_text':            'Lina selbst sieht kein Foto. Zwei Werkzeuge der App sehen es sich an und prüfen das Ergebnis — danach geht es über „🌿 Lina fragen“ hier im Gespräch weiter.',
+  'lina_foto_text':            'Lina selbst sieht kein Foto. Zwei Werkzeuge der App sehen es sich an und prüfen das Ergebnis — danach geht es über „🌿 Lina fragen“ bei Lina weiter.',
   'lina_foto_scan':            '🔍 Was ist das?',
   'lina_foto_scan_sub':        'Pflanze, Pilz oder Beere bestimmen — mit dem Scanner',
   'lina_foto_doktor':          '🩺 Was fehlt meiner Pflanze?',
@@ -42330,9 +42330,10 @@ function closeScanChat() {
 // Gift-Gegenprobe (_gsLinaSicherheit) bleibt, wie sie ist — sie bekommt die gescannte Art wie in der Frage genannt
 // (R4-1, wie der Scan-Chat), auch ohne Einblick: sie läuft auf dem Gerät (wie die eigenen Pflanzen, v33.74). Seit der
 // Lese-Prüfung von #384 in einem ZWEITEN Durchgang nach der Basis (_gsLinaScanBezugWarnung), wie A1b.
-var GS_LINA_SCAN_MAX = 960;      // die SCAN-Zeile — ganze Teile fallen weg, nie ein halber (v33.39); der Kopf zählt mit und
+var GS_LINA_SCAN_MAX = 991;      // die SCAN-Zeile — ganze Teile fallen weg, nie ein halber (v33.39); der Kopf zählt mit und
                                  // wuchs mit der Lese-Prüfung von #384 (F7) um 60 Zeichen, der Deckel mit ihm: 900 → 960, für den
-                                 // Inhalt bleibt gleich viel Platz (sonst fiel in SL2 der letzte Hinweis der Prüfung weg)
+                                 // Inhalt bleibt gleich viel Platz (sonst fiel in SL2 der letzte Hinweis der Prüfung weg);
+                                 // 960 → 991: „Pilz — nur nach Pilzkontrolle.“ (31 mit Leerzeichen) verdrängte sonst eine giftige Verwechslung (SL52)
 var GS_LINA_SCAN_ALT_MAX = 3;    // so viele andere Möglichkeiten wie der Streifen im Ergebnis (_gsAltGefahr)
 function _gsHtmlText(html) {
   try {
@@ -42983,7 +42984,7 @@ window._gsLinaScanZusatzWarnung = _gsLinaScanZusatzWarnung;
 // Feld, die Person schickt sie ab (oder ändert sie). Eine Anfrage, die sie nicht ausgelöst hat, kostete ihr Kontingent.
 async function gsScanZuLina(r, frage) {
   var wer = _gsPerson();
-  if (!frage) frage = _gsLinaFotoFrageNehmen();   // Foto-Brücke: die Frage von vor dem Foto (mit eigener Frage räumt sie gsOpenLina)
+  var gemerkt = !frage && !!(frage = _gsLinaFotoFrageNehmen());   // Foto-Brücke: die Frage von vor dem Foto (mit eigener Frage räumt sie gsOpenLina)
   r = r || window._gsLetzterScan || null;
   // Ein Scan ist es nur, wenn die App ihn gezeigt hat (_scanId) — „KI fragen“ aus dem Artendetail ist keiner.
   // K1 (Lese-Prüfung #384): ein Ergebnis ohne Namen und ohne Binomen gibt keinen Bezug — es gibt nichts zu nennen.
@@ -43009,7 +43010,8 @@ async function gsScanZuLina(r, frage) {
   var nmK = (r && !_gsScanNameLeer(r.name)) ? _gsLinaKurz(_gsScanKiText(r.name), 60) : '';
   var latK = (r && !_gsScanNameLeer(r.latin)) ? _gsLinaKurz(_gsScanKiText(r.latin), 60) : '';
   var art = nmK ? nmK + (latK ? ' (' + latK + ')' : '') : latK;
-  var anfang = art ? (r.quelle === 'artenliste' ? _gsSatz('Es geht um {1}.', art) : _gsSatz('Ich habe gerade {1} gescannt.', art)) : '';
+  var anfang = art ? (r.quelle === 'artenliste' ? _gsSatz('Es geht um {1}.', art) : _gsSatz('Ich habe gerade {1} gescannt.', art))
+    : (gemerkt && r ? _gsSatz('Mein Scan ergab keine sichere Bestimmung.') : '');   // sonst ginge mit der gemerkten Frage verloren, dass er nichts fand
   if (bezug) bezug.anfang = anfang;   // F1 (A0b): gsLinaSend prüft die Frage auch ohne diesen Satz
   // PZR-04 (Lese-Prüfung #385, A0c): der Satz gilt auch OHNE Scan-Bezug — aus der Artenliste („Es geht um ….“) gibt es keinen
   if (anfang) window._gsLinaAnfang = { satz: anfang, wer: wer, gespraech: _gsLinaGespraechNr };
@@ -104890,9 +104892,11 @@ window.gsDoctorToLina = async function(topName, plantName){
   if (!inp) return;
   if (!wer || _gsPerson() !== wer) return;   // §3.6: während Lina lud, wechselte die Person
   var ursache = _gsDoktorUrsache(topName), pfl = _gsLinaKurz(plantName, 60);
+  // Ohne „der/die/das“ und, mit Name, ohne „Pflanze“: die Notfall-Erkennung liest den ganzen Text, und „Pflanzendoktor … Zu kleiner Kübel“
+  // („übel“ + „pflanze“) gab die 145; ein Artikel zählte in der Gift-Gegenprobe als Verweis auf den letzten Scan. (SL51 f)
   var satz = ursache
-    ? (pfl ? _gsSatz('Der Pflanzendoktor (KI, nicht geprüft) vermutet bei „{1}“: {2}.', pfl, ursache) : _gsSatz('Der Pflanzendoktor (KI, nicht geprüft) vermutet: {1}.', ursache))
-    : (pfl ? _gsSatz('Der Pflanzendoktor (KI, nicht geprüft) hat bei „{1}“ keine klare Ursache genannt.', pfl) : _gsSatz('Der Pflanzendoktor (KI, nicht geprüft) hat keine klare Ursache genannt.'));
+    ? (pfl ? _gsSatz('App-Diagnose (KI, nicht geprüft) zu „{1}“: vermutlich {2}.', pfl, ursache) : _gsSatz('App-Diagnose (KI, nicht geprüft) zu meiner Pflanze: vermutlich {1}.', ursache))
+    : (pfl ? _gsSatz('App-Diagnose (KI, nicht geprüft) zu „{1}“: keine klare Ursache.', pfl) : _gsSatz('App-Diagnose (KI, nicht geprüft) zu meiner Pflanze: keine klare Ursache.'));
   // Wie beim Scan (F1): die Gegenprobe prüft die Frage auch ohne diesen Satz — er nennt eine Pflanze, nach der niemand fragt.
   window._gsLinaAnfang = { satz: satz, wer: wer, gespraech: _gsLinaGespraechNr };
   inp.value = satz + ' ' + (gemerkt || (ursache ? _gsSatz('Was kann ich jetzt konkret tun?') : _gsSatz('Wie finde ich heraus, was meiner Pflanze fehlt?')));
@@ -105287,9 +105291,14 @@ function _gsLinaFotoWegHtml(entwurf) {
       + '<div style="font-weight:800;font-size:var(--fs-md);">' + escHtml(titel) + '</div><div style="font-size:var(--fs-sm);color:var(--muted);margin-top:2px;">' + escHtml(sub) + '</div></button>';
   };
   var satz = function (art, txt) { return '<div data-lina-foto-satz="' + art + '" style="color:var(--muted);margin-top:10px;">' + escHtml(txt) + '</div>'; };
+  // Wer hier schon einen Notfall getippt hat, sieht die Nummer VOR dem Umweg über ein Foto — dieselbe Erkennung und dieselben Sätze
+  var stufe = _gsNotfallStufe(String(entwurf || '').toLowerCase());
+  var notfall = stufe === 'dringend' ? _t('notfall_sofort', '🆘 **SOFORT Tox Info Suisse: 145 anrufen!**\n\nNotruf: **144** | EU: **112**\n\nBeschreibe welche Pflanze/Pilz, wann und wie viel.')
+    : stufe === 'hinweis' ? _t('notfall_hinweis', '⚠️ Wenn jemand etwas gegessen hat und sich unwohl fühlt: **Tox Info Suisse 145** (rund um die Uhr).') : '';
   return '<div data-lina-foto-weg="1" style="padding:4px 2px 10px;font-size:var(--fs-sm);line-height:1.5;color:var(--text);">'
+    + (notfall ? '<div data-lina-foto-notfall="' + stufe + '" style="padding:12px 14px;margin-bottom:12px;background:var(--surface2);border:2px solid var(--c-danger);border-radius:var(--r-md);font-size:var(--fs-md);">' + _gsLinaAuszeichnung(notfall) + '</div>' : '')
     + '<div style="font-weight:900;font-size:var(--fs-lg);">' + escHtml(_t('lina_foto_titel', '📷 Foto zeigen')) + '</div>'
-    + '<div style="color:var(--muted);margin-top:4px;">' + escHtml(_t('lina_foto_text', 'Lina selbst sieht kein Foto. Zwei Werkzeuge der App sehen es sich an und prüfen das Ergebnis — danach geht es über „🌿 Lina fragen“ hier im Gespräch weiter.')) + '</div>'
+    + '<div style="color:var(--muted);margin-top:4px;">' + escHtml(_t('lina_foto_text', 'Lina selbst sieht kein Foto. Zwei Werkzeuge der App sehen es sich an und prüfen das Ergebnis — danach geht es über „🌿 Lina fragen“ bei Lina weiter.')) + '</div>'
     + (navigator.onLine ? '' : satz('offline', _t('lina_foto_offline', '📡 Gerade ohne Internet: Beide Werkzeuge brauchen es für die Auswertung. Im Scanner kannst du ohne Netz eingrenzen.')))
     + wahl('scan', _t('lina_foto_scan', '🔍 Was ist das?'), _t('lina_foto_scan_sub', 'Pflanze, Pilz oder Beere bestimmen — mit dem Scanner'))
     + (typeof openDoctorModal === 'function' ? wahl('doktor', _t('lina_foto_doktor', '🩺 Was fehlt meiner Pflanze?'), _t('lina_foto_doktor_sub', 'Schaden, Krankheit oder Schädling — mit dem Pflanzendoktor')) : '')
@@ -105683,6 +105692,7 @@ async function gsLinaSend(){
   var inp = document.getElementById('gs-lina-input');
   var text = inp ? (inp.value||'').trim() : '';
   if (!text) return;
+  _gsLinaFotoFrage = null;   // gesendet: die gemerkte Frage kommt nicht ein zweites Mal
   // v33.30: Notfall VOR allem anderen. Der Offline-Chat erkennt einen
   // Vergiftungs-Notfall seit v32.98/99 in vier Sprachen — Lina, der Chat, den
   // die meisten oeffnen, tat es nicht: im Rumpf stand kein einziger Treffer.
@@ -105927,7 +105937,7 @@ async function gsLinaSend(){
     // sonst liegt sie in der Cloud bei ihm (zu finden unter „🕘 Verlauf"), und EIN Satz sagt, wo sie ist.
     if (_hier()) {
       (window._gsLinaMsgs || _gefragtIn).push(_msgA);
-      gsLinaRender(false);
+      _gsLinaAnsichtenZu(); gsLinaRender(false);   // eine offene Ansicht (📷, 👤) verdeckte die Antwort und ihre Warnung
     } else {
       _gefragtIn.push(_msgA);
       _linaAct = null;   // eine Aktion fragt nicht in einem Gespräch nach, das gar nicht offen ist
@@ -105965,7 +105975,7 @@ async function gsLinaSend(){
             ? _t('lina_error','Entschuldige, da ist gerade etwas schiefgelaufen — magst du es nochmal versuchen? 🌿')
             : _t('lina_error_retry','Hmm, das hat gerade nicht geklappt 🌿 — bitte versuch es gleich nochmal.')) });
     }
-    gsLinaRender(false);
+    _gsLinaAnsichtenZu(); gsLinaRender(false);
   }
   finally {
     window._gsLinaSending = false; // v29.48: Doppel-Send-Guard freigeben
