@@ -7,7 +7,7 @@
   Algen). Dazu: Meine Pflanzen mit Pflege-Aufgaben, Garten mit Beeten und
   Pflanzungen, Kalender, KI-Planer, Quiz, Community, Marktplatz, Lina (KI-Coach).
 - **Ein Monolith**: `index.html` (rund 6 MB, HTML + CSS + JS; Zeilenzahl: `STATUS.md` §1),
-  kein Build, kein npm im Root. Editieren = ausliefern.
+  kein npm im Root; die Quelle laeuft ohne Build. Ausgeliefert wird `dist/` (`scripts/bau.py` kopiert nur).
 - **Backend**: Supabase (Auth, Storage, Postgres mit RLS), Edge-Functions
   (Deno) in `supabase/functions/`, Migrationen in `supabase/migrations/`
   (wie viele: `STATUS.md` §1 — die eine Stelle, an der die Zahlen nachgemessen werden).
@@ -18,7 +18,8 @@
 - **KI**: Claude ueber `callAI` / `callVisionAI`; der globale Schluessel geht
   durch die Edge-Function `ai-proxy`, nie in den Browser.
 - **Hosting**: Cloudflare Pages (`greenscan-app`) UND Netlify
-  (`green-scanswitzerland`), beide liefern das Repo-Wurzelverzeichnis aus.
+  (`green-scanswitzerland`). Ausgeliefert wird `dist/`; Cloudflare liefert bis zu den Klicks
+  des Betreibers noch das Repo-Wurzelverzeichnis (CLAUDE.md §2.1).
   `_headers` (CSP, HSTS) und `_redirects` gelten auf beiden.
 
 ## Wo was liegt
@@ -39,9 +40,11 @@ docs/status/          die Routine-Eintraege, je eine Datei (neueste zuletzt)
 CLAUDE.md             das ausfuehrliche Tagebuch · STATUS.md  was laeuft · ROADMAP.md  was kommt
 ```
 
-`docs/`, `scripts/`, `supabase/` werden mit ausgeliefert (Web-Root = Repo) —
-mit `X-Robots-Tag: noindex`. Neue interne Dateien gehoeren nach `docs/`, nie in
-den Root. Keine Geheimnisse in Dateien.
+`docs/`, `scripts/`, `supabase/` gehoeren nicht zur Auslieferung (bei Cloudflare bis zu den
+Klicks noch abrufbar, mit `X-Robots-Tag: noindex`; das Repo ist oeffentlich). Neue interne Dateien
+gehoeren nach `docs/`, nie in den Root. Eine neue Datei, die die App laedt, gehoert nach `assets/`,
+`data/` oder `icons/`; im Root nur mit Eintrag in `scripts/bau.py` UND im Fall „Web-Root“
+(`robust_check`), sonst fehlt sie live. Keine Geheimnisse in Dateien.
 
 ## Versionen und Branches
 

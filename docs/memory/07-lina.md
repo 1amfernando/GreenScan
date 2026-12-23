@@ -328,7 +328,15 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
 - Kein Erste-Hilfe-Satz, keine Nummer, kein „ungefährlich“ — die Liste weiss für Tiere nichts. Eine Tabelle für Tiere (GS_TIER, noch nicht gebaut) und
   die Mehrzahl der Pflanzennamen kommen später. Der Scan-Chat folgt seit v33.125 derselben Regel: `_gsScanChatGift(r, msg)` entscheidet an
   der Frage, das Wort der Stufe kommt aus `_gsTierStufeWort` (EIN Helfer für beide), dahinter `GS_LINA_TIER_SATZ` (Brett f6fbeb84).
-- Prüfstand: `sensor_check` „Lina 26“, `scan_check` SL47 (Scan-Chat).
+- **Linas SCAN-Zeile** (seit v33.129, Brett cce38b58): nach „🌿 Lina fragen“ dieselbe Entscheidung an der Frage. `_gsScanLinaZeile(r, true)`
+  nennt eine Stufe der Liste über `_gsTierStufeWort` (bei 0 nichts, nie „essbar“), eine Stufe der KI „… von 5 für Menschen“, und von den Sätzen
+  der Gift-Regel nur Warnungen (`_gsScanLinaHinweise(pw, true)`). Ohne Tierfrage Zeichen für Zeichen wie vorher.
+- **Eine Zusage an ein Tier in der ANTWORT** (seit v33.129, Brett 87bd14a8): die Gift-Gegenprobe liest „fressen“ nicht als Essen. `_gsTierZusage`
+  erkennt die Zusage an einer geschlossenen Wortliste (`GS_TIER_ZUSAGE`), `_gsTierZusageZeile` setzt eine Zeile darüber — eine giftige Art der
+  Liste (Frage, Scan mit seinen Verwechslungen, zusagender Satz): „giftig für Menschen — für Tiere führt sie keine Angaben“; sonst „die App prüft
+  das für Tiere nicht“. Nur hinzufügend, in Lina und im Scan-Chat, nie neben der Notfall-Zeile; `_gsLinaSicherheit` bleibt unberührt. Hat der
+  vierte Durchgang die Kopfzeile „Dein Scan (…) kann mit … verwechselt werden:“ schon gesetzt, steht sie nicht zweimal da (`_gsTierOhneDoppelKopf`).
+- Prüfstand: `sensor_check` „Lina 26“, „Lina 27“, `scan_check` SL47 (Scan-Chat), SL48.
 
 ### Seit L1 (v33.116): Vorlieben — was die Person selbst ueber sich setzt
 
