@@ -4223,6 +4223,7 @@ const FAELLE = [
       const AUS_W = /^(?:fruchtig\S*|fruchtkörper\S*|hülsenfrücht\S*|hülsenfrucht\S*|nussig\S*|genuss\S*|genüsse\S*|fruchtfolge\S*|fruchtbar\S*|befrucht\S*)$/;
       const fruchtW = (t) => String(t || '').toLowerCase().split(/[^a-zäöüß]+/).filter((w) => w && !AUS_W.test(w) && /(?:frucht|früchte|beere|beeren|nuss|nüsse|hagebutte|hagebutten)$|^(?:frucht|früchte|beere|beeren|nuss|nüsse|hagebutt)/.test(w));
       const AUSNAHME_FRUCHT = {
+        'agrimonia eupatoria': 'Odermennig: gesammelt wird das blühende Kraut für den Tee; „Früchte“ in der Beschreibung meint die Hakenfrüchte der Pflanze (A-07: wurde sichtbar, als Huflattich und Natternkopf nicht mehr essbar sind und die Tagesauswahl sich verschob)',
         'fortunella margarita': 'Kumquat: die Saison der Liste (Nov–Jan) ist die Fruchtzeit, Zitrusfrüchte reifen im Winter',
         'galium aparine': 'Klebkraut: gesammelt werden junges Laub und Spitzen; „Früchte als Kaffeeersatz" ist eine Nebennutzung',
         'geranium pratense': 'Wiesen-Storchschnabel: gesammelt werden junge Blätter; „Storchschnabel-Frucht" beschreibt die Pflanze',
