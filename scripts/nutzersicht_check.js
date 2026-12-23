@@ -19,6 +19,35 @@ const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/
 const SEED = require('./_seed.js');
 
 let __seite = null;
+
+// E24/E25: eine nachgebaute Cloud fuer map_user_finds — sie kennt den CHECK auf `category` (Migration v26_71), die Filter
+// user_id/is_private, die Sortierung und das Limit, und nimmt nur Spalten an, die es live gibt (rls/30_community.fixture.sql).
+// Leaflet liegt unter /assets — ueber file:// laedt die Seite es nicht; ohne Leaflet kehrt jeder Kartenweg sofort um.
+const karteBereit = async () => { if (!await __seite.evaluate(() => typeof L !== 'undefined')) await __seite.addScriptTag({ path: path.resolve(__dirname, '..', 'assets', 'leaflet.js') }); await __seite.evaluate(FUNDE_CLOUD); };
+const FUNDE_CLOUD = `window.__fundeCloud = function (rows, opt) {
+  opt = opt || {}; const SPALTEN = 'id user_id species_id species_name category lat lng accuracy_m altitude_m found_at note photo_url weather_condition is_private created_at updated_at'.split(' ');
+  const nein = (m) => ({ data: null, error: { message: m, status: 400 } }), log = []; let nr = 0;
+  const pruef = (b) => { const f = Object.keys(b).filter(k => SPALTEN.indexOf(k) < 0); if (f.length) return 'Spalte fehlt: ' + f; if ('category' in b && b.category != null && ['pilz', 'pflanze', 'baum', 'kraut', 'sonstiges'].indexOf(b.category) < 0) return 'CHECK category: ' + b.category; return ''; };
+  return { log, rows, fetch: async (pfad, o) => {
+    if (!/map_user_finds/.test(pfad)) return { data: [], error: null };
+    const art = (o && o.method) || 'GET', q = new URLSearchParams(pfad.split('?')[1] || ''), body = o && o.body ? JSON.parse(o.body) : null; log.push(art + ' ' + pfad);
+    if (art === 'POST') { const f = pruef(body); if (f) { log.push('NEIN ' + f); return nein(f); } const z = Object.assign({ id: 'neu-' + (++nr), species_id: null }, body); rows.push(z); return { data: [Object.assign({}, z)], error: null }; }
+    let l = rows.slice(); const u = q.get('user_id'), pr = q.get('is_private'), id = q.get('id');
+    if (u && /^eq\\./.test(u)) l = l.filter(z => z.user_id === u.slice(3)); if (u && /^neq\\./.test(u)) l = l.filter(z => z.user_id !== u.slice(4));
+    if (pr) l = l.filter(z => String(z.is_private) === pr.slice(3)); if (id && /^in\\./.test(id)) { const s = id.slice(4, -1).split(','); l = l.filter(z => s.indexOf(z.id) >= 0); }
+    if (art === 'PATCH') { const f = pruef(body); if (f) return nein(f); l.forEach(z => Object.assign(z, body)); return { data: null, error: null }; }
+    if (opt.eigeneKaputt && u && /^eq/.test(u)) return { data: null, error: { message: 'HTTP 500', status: 500 } };
+    l.sort((a, b) => new Date(b.found_at) - new Date(a.found_at)); return { data: l.slice(0, Number(q.get('limit')) || 1000).map(z => Object.assign({}, z)), error: null };
+  } };
+};
+window.__fundeWelt = async function (lauf) {
+  const alt = localStorage.getItem('greenscan_markers'), sf = window.sbFetch, li = window.sbIsLoggedIn;
+  try { switchTab('map'); await new Promise(r => setTimeout(r, 300)); if (!gsMap) gsCreateMap(); await new Promise(r => setTimeout(r, 300)); if (!gsMap) return { ok: false, warum: 'die Karte entsteht nicht — der Fall misst nichts' }; window.sbIsLoggedIn = () => true; return await lauf({
+    leer: () => { _gsMarkerLayers.forEach(o => { try { gsMap.removeLayer(o.layer); } catch (_) {} }); _gsMarkerLayers = []; window._gsFundeGeladen = null; localStorage.setItem('greenscan_markers', '[]'); },
+    spiegel: () => JSON.parse(localStorage.getItem('greenscan_markers') || '[]') }); }
+  finally { window.sbFetch = sf; window.sbIsLoggedIn = li; _gsMarkerLayers.forEach(o => { try { gsMap.removeLayer(o.layer); } catch (_) {} }); _gsMarkerLayers = []; window._gsFundeGeladen = null;
+    if (alt == null) localStorage.removeItem('greenscan_markers'); else localStorage.setItem('greenscan_markers', alt); try { document.querySelectorAll('.modal-overlay.open').forEach(x => closeModal(x.id)); switchTab('home'); } catch (_) {} }
+};`;
 const FAELLE = [
   {
     name: 'E3 · Menue-Zahlen kommen aus der Artenliste: fuenf Kategorien, jede gleich der Zaehlung; ohne Kategorie bleibt der feste Text',
@@ -1102,6 +1131,40 @@ const FAELLE = [
       }
       return klagen.length ? { ok: false, warum: klagen.join(' · ') } : { ok: true, info: '500 g → 0,5 kg → 1 Punkt · Kachel „0.5 kg · 2.5 l · 3 Bund · 4 Stück“ · 5 Lagen, Naturjahr gleich' };
     }),
+  },
+  {
+    // Brett 2026-11-25-3658: Beere, Heilpflanze, Aussicht, Wasser, Rast, Gefahr und POI kamen vom Server als „Pflanze“ zurueck —
+    // ein Gefahr-Punkt stand auf dem zweiten Geraet als Pflanze da. Die Tabelle nimmt nur fuenf Kategorien an (CHECK).
+    name: 'E24 · Karte: jede Kategorie eines Fundes kommt auf dem zweiten Gerät als dieselbe an — auch bei Funden, die schon ohne Vermerk in der Cloud liegen; ohne Vermerk steht „Sonstiges", nie „Pflanze"',
+    lauf: async () => { await karteBereit(); return __seite.evaluate(() => __fundeWelt(async (w) => {
+      const klagen = [], me = gsStore.get('gs_sb_uid', null), t = Date.now(), KAT = Object.keys(GS_MARKER_CATS).filter(k => k !== 'sonstiges'), warte = (ms) => new Promise(r => setTimeout(r, ms));
+      if (KAT.length !== 10) return { ok: false, warum: KAT.length + ' Kategorien statt 10 — der Fall misst nichts' };
+      const c = __fundeCloud([]); window.sbFetch = c.fetch;
+      const fund = (k, i) => ({ id: 'L-' + k, lat: 47 + i / 100, lng: 8, name: 'Fund ' + k, note: '', cat: k, date: t - i * 60000 });
+      const zweites = async (was, soll) => { w.leer(); await gsLoadMarkersFromCloud(); const m = {}; w.spiegel().forEach(x => { m[x.name] = x.cat; }); KAT.forEach(k => { const s = soll ? soll(k) : k; if (m['Fund ' + k] !== s) klagen.push(was + ': ' + k + ' → ' + m['Fund ' + k] + (s === k ? '' : ' (erwartet ' + s + ')')); }); };
+      // (a) offline angelegt, spaeter hochgeladen
+      w.leer(); localStorage.setItem('greenscan_markers', JSON.stringify(KAT.map(fund))); await gsMapFinds._uploadLocalOnly(w.spiegel());
+      if (c.rows.length !== 10) klagen.push('(a) nur ' + c.rows.length + ' von 10 Funden angenommen: ' + c.log.filter(x => /NEIN/.test(x)).join(', '));
+      const erstes = localStorage.getItem('greenscan_markers'); await zweites('(a) hochgeladen');
+      const pop = (k) => { const o = _gsMarkerLayers.find(x => x.cat === k); return o ? String(o.layer.getPopup().getContent()) : ''; };
+      if (pop('gefahr').indexOf('Gefahr') < 0) klagen.push('(a) das Kartenfenster sagt nicht „Gefahr“');
+      gsOpenMyFinds(); await warte(300);
+      const li = Array.from(document.querySelectorAll('#gs-myfinds-list > div')).find(d => /Fund gefahr/.test(d.textContent)); if (!li || li.textContent.indexOf('⚠️') < 0) klagen.push('(a) „Meine Funde“ zeigt den Gefahr-Punkt als ' + (li ? li.textContent.trim().slice(0, 4) : 'nichts'));
+      // (b) Bestand: die Zeilen tragen keinen Vermerk. Das zweite Geraet sagt „Sonstiges“; hat das erste Geraet die Karte geladen, stimmt es ueberall
+      c.rows.forEach(z => { z.species_id = null; });
+      await zweites('(b) ohne Vermerk', k => ['pilz', 'baum', 'pflanze'].indexOf(k) >= 0 ? k : 'sonstiges');
+      if (!/Sonstiges/.test(pop('sonstiges'))) klagen.push('(b) das Kartenfenster sagt nicht „Sonstiges“');
+      const falsch = w.spiegel().map(x => Object.assign({}, x, { cat: ['pilz', 'baum'].indexOf(x.cat) >= 0 ? x.cat : 'pflanze' }));   // so liegt es heute auf dem zweiten Geraet
+      w.leer(); localStorage.setItem('greenscan_markers', erstes); await gsLoadMarkersFromCloud(); await warte(50);
+      const e1 = w.spiegel(); KAT.forEach(k => { const x = e1.find(y => y.name === 'Fund ' + k); if (!x || x.cat !== k) klagen.push('(b) das ERSTE Gerät verliert seine Kategorie ' + k + ' → ' + (x && x.cat)); });
+      await zweites('(b) nachgetragen');
+      w.leer(); localStorage.setItem('greenscan_markers', JSON.stringify(falsch)); await gsLoadMarkersFromCloud();
+      const e2 = w.spiegel(); KAT.forEach(k => { const x = e2.find(y => y.name === 'Fund ' + k); if (!x || x.cat !== k) klagen.push('(b) die falsche „pflanze“ im Spiegel bleibt: ' + k + ' → ' + (x && x.cat)); });
+      const patch = c.log.filter(x => /^PATCH/.test(x)); if (patch.length !== 7) klagen.push('(b) ' + patch.length + ' Nachträge statt 7 (je Kategorie einer, nur vom ersten Gerät)');
+      // (c) fremder Vermerk: nur bekannte Kategorien, nichts anderes
+      if (typeof _gsFundKat !== 'function' || _gsFundKat({ category: 'sonstiges', species_id: 'kat:constructor' }) !== 'sonstiges' || _gsFundKat({ category: 'pilz', species_id: 'kat:gefahr' }) !== 'pilz') klagen.push('(c) ein fremder Vermerk gilt');
+      return klagen.length ? { ok: false, warum: klagen.join(' · ') } : { ok: true, info: '10 Kategorien hinaus und zurück gleich · Bestand: 7 Nachträge, danach auf beiden Geräten richtig · ohne Vermerk „Sonstiges“' };
+    })); },
   },
 ];
 

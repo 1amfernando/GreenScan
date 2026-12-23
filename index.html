@@ -10266,8 +10266,7 @@ window.gsAddFindToCollection = function(i){
   var f = (window._gsMyFindsRows || [])[i];
   if (!f || f.id == null){ if (typeof gsToast === 'function') gsToast('Fund nicht gefunden', 'warn'); return; }
   if (String(f.id).indexOf('local_') === 0){ if (typeof gsToast === 'function') gsToast('Fund erst mit der Cloud synchronisieren (einloggen + online), dann sammelbar.', 'info'); return; }
-  var catEmoji = { pilz:'🍄', pflanze:'🌿', baum:'🌲', kraut:'🌿', beere:'🫐', heil:'🌿', poi:'📍', sonstiges:'📍' };
-  var emo = _gsNachschlag(catEmoji, f.category, null) || '📍';
+  var emo = _gsFundEmoji(f.category);
   gsAddToCollection('find', f.id, f.species_name || 'Fund', emo);
 };
 
@@ -65982,7 +65981,7 @@ function gsCreateMap() {
     //  → INSERT scheiterte SILENT seit ewig. Hard-Lesson #12 in CLAUDE.md.)
     window._gsPendingPin = { lat: lat, lng: lng };
     window._gsPendingPinPhotoB64 = null;
-    var catOpts = Object.keys(GS_MARKER_CATS).map(function(k){
+    var catOpts = Object.keys(GS_MARKER_CATS).filter(function(k){ return !GS_MARKER_CATS[k].nurLesen; }).map(function(k){
       var c = GS_MARKER_CATS[k];
       return '<option value="'+k+'">'+c.emoji+' '+c.label+'</option>';
     }).join('');
@@ -66414,6 +66413,22 @@ async function gsLoadMarkersFromCloud() {
       var eigeneIds = {};
       r.data.forEach(function(row){ if (row && row.id && row.user_id === meUid) eigeneIds[row.id] = true; });
       local.forEach(function(m){ if (m && m.cloud_id && !m.user_id && eigeneIds[m.cloud_id]) { m.user_id = meUid; geheilt = true; } });
+      // Brett 3658: Spiegel und Zeile gleichen die Kategorie ab. Wo der Fund entstand, steht die wahre im Spiegel: sie wird der Zeile
+      // nachgetragen (ein PATCH je Kategorie). Auf einem anderen Geraet steht dort die falsche „pflanze“: sie wird ersetzt.
+      var nachtrag = {};
+      r.data.forEach(function(row){
+        if (!row || row.user_id !== meUid || row.category !== 'sonstiges') return;
+        local.forEach(function(m){
+          if (!m || m.cloud_id !== row.id) return;
+          var kat = _gsFundKat(row), vermerk = _gsFundKatCloud(m.cat).species_id;
+          if (vermerk && kat === 'sonstiges') { (nachtrag[vermerk] = nachtrag[vermerk] || []).push(row.id); }
+          else if ((m.cat || 'pflanze') !== kat) { m.cat = kat; geheilt = true; }
+        });
+      });
+      Object.keys(nachtrag).forEach(function(v){
+        sbFetch('/rest/v1/map_user_finds?user_id=eq.' + encodeURIComponent(meUid) + '&id=in.(' + nachtrag[v].slice(0, 100).map(encodeURIComponent).join(',') + ')', {
+          method:'PATCH', headers:{'Content-Type':'application/json','Prefer':'return=minimal'}, body: JSON.stringify({ species_id: v }) });
+      });
     }
     var knownCloudIds = new Set(local.map(function(m){ return m.cloud_id; }).filter(Boolean));
     // Cloud-Funde rendern (nicht doppelt zu schon-LS-geladenen)
@@ -66422,9 +66437,7 @@ async function gsLoadMarkersFromCloud() {
       if (!row || !row.id) return;
       if (knownCloudIds.has(row.id) || layerIds[row.id]) return; // bereits als Marker da
       var eigen = !!(meUid && row.user_id && row.user_id === meUid);
-      // Cat-Mapping rückwärts: pilz/pflanze/baum/kraut/sonstiges → Marker-Cat
-      var dbCat = row.category || 'pflanze';
-      var markerCat = (typeof GS_MARKER_CATS !== 'undefined' && GS_MARKER_CATS[dbCat]) ? dbCat : 'pflanze';
+      var markerCat = _gsFundKat(row);
       var catMeta = GS_MARKER_CATS[markerCat];
       var icon = _gsCatIcon(markerCat, true);
       var d = new Date(row.found_at || row.created_at || Date.now());
@@ -66552,7 +66565,7 @@ window.gsMapFinds = {
               }); } catch(_){}
               return;
             }
-            cloudIds.add(row.id); out.push(row);
+            cloudIds.add(row.id); row.category = _gsFundKat(row); out.push(row);
           });
         }
       } catch(_){}
@@ -66568,6 +66581,7 @@ window.gsMapFinds = {
       // v33.59: … aber die genaue Stelle gilt fuer den Eigentuemer — eine freigegebene
       // Zeile traegt nur den gerundeten Ort (_gsOrtGrob).
       if (m.cloud_id && cloudIds.has(m.cloud_id)) {
+        out.forEach(function(row){ if (row.id === m.cloud_id && row.category === 'sonstiges' && _gsFundKatCloud(m.cat).species_id) row.category = m.cat; });   // Brett 3658: hier entstanden, der Zeile fehlt der Vermerk noch
         if (isFinite(Number(m.lat)) && isFinite(Number(m.lng))) out.forEach(function(row){ if (row.id === m.cloud_id) { row.lat = Number(m.lat); row.lng = Number(m.lng); } });
         return;
       }
@@ -66618,7 +66632,6 @@ window.gsMapFinds = {
   // Schreibt cloud_id zurück in LS für späteren Dedup. Schweigt bei Fehlern (best effort).
   _uploadLocalOnly: async function(items){
     if (!items || !items.length) return;
-    var catMap = { pilz:'pilz', baum:'baum', pflanze:'pflanze', kraut:'kraut' };
     var uploaded = 0;
     // Tor (19.11.2026, Gegenpruefung zu Brett 89ee): `items` sind die lokalen Funde der Person,
     // die list() aufgerufen hat. Gemessen (sicherheit_check 71_person „Tor o", Stand davor):
@@ -66638,7 +66651,8 @@ window.gsMapFinds = {
         var payload = {
           user_id: __uluid,
           species_name: m.name || 'Fundort',
-          category: _gsNachschlag(catMap, m.cat, null) || 'sonstiges',
+          category: _gsFundKatCloud(m.cat).category,
+          species_id: _gsFundKatCloud(m.cat).species_id || null,
           lat: Number(m.lat), lng: Number(m.lng),
           note: m.note || null,
           // v33.59: ein lokaler Platzhalter (gsphoto://) oder ein data:-Bild ist keine
@@ -67180,12 +67194,11 @@ async function gsOpenMyFinds(){
       return;
     }
     listEl.style.textAlign = 'left'; listEl.style.padding = '0';
-    var catEmoji = { pilz:'🍄', pflanze:'🌿', baum:'🌲', kraut:'🌿', beere:'🫐', heil:'🌿', poi:'📍', sonstiges:'📍' };
     // v26.84: Liste zeigt Thumbnail wenn photo_url existiert; sonst "📸 Foto"-Button für Nachrüst-Upload.
     // v26.85: Badge "💾 nur lokal" wenn _local_only-Flag gesetzt (offline erstellter Fund, noch nicht in Cloud).
     listEl.innerHTML = finds.map(function(f, i){
       var d = new Date(f.found_at || f.created_at || Date.now());
-      var emo = _gsNachschlag(catEmoji, f.category, null) || '📍';
+      var emo = _gsFundEmoji(f.category);
       var pub = (f.is_private === false);
       var _pu = _gsSafeUrl(f.photo_url);   // v32.66 (Audit A10)
       var thumb = _pu
@@ -67422,8 +67435,23 @@ var GS_MARKER_CATS = {
   wasser:   { label:'Wasser',     emoji:'💧', color:'#0288d1' },
   rast:     { label:'Rastplatz',  emoji:'🪑', color:'#6d4c41' },
   gefahr:   { label:'Gefahr',     emoji:'⚠️', color:'#c62828' },
-  poi:      { label:'POI',        emoji:'📍', color:'#1976d2' }
+  poi:      { label:'POI',        emoji:'📍', color:'#1976d2' },
+  sonstiges:{ label:'Sonstiges',  emoji:'📍', color:'#546e7a', nurLesen:true }   // aus der Cloud ohne genauere Angabe — nicht waehlbar
 };
+// Brett 2026-11-25-3658: map_user_finds.category nimmt per CHECK nur pilz · pflanze · baum · kraut · sonstiges. Die sieben anderen
+// Kategorien der Karte gehen als 'sonstiges' hinaus und tragen ihren Namen in `species_id` („kat:gefahr“; Text, sonst leer, die App
+// las die Spalte nie). Aeltere Fassungen lesen weiter nur `category`. Eine Zeile ohne Vermerk heisst „Sonstiges“, nie „Pflanze“.
+var GS_FUND_KAT_CLOUD = { pilz: 1, baum: 1, pflanze: 1, kraut: 1 };
+function _gsFundKatCloud(cat) {
+  if (Object.prototype.hasOwnProperty.call(GS_FUND_KAT_CLOUD, String(cat))) return { category: cat };
+  return (cat !== 'sonstiges' && Object.prototype.hasOwnProperty.call(GS_MARKER_CATS, String(cat))) ? { category: 'sonstiges', species_id: 'kat:' + cat } : { category: 'sonstiges' };
+}
+function _gsFundKat(row) {
+  var c = String((row && row.category) || 'pflanze'), m = c === 'sonstiges' ? /^kat:([a-z]+)$/.exec(String(row.species_id || '')) : null;
+  if (m) c = m[1];
+  return Object.prototype.hasOwnProperty.call(GS_MARKER_CATS, c) ? c : (m ? 'sonstiges' : 'pflanze');
+}
+function _gsFundEmoji(cat) { return (_gsNachschlag(GS_MARKER_CATS, cat, null) || { emoji: '📍' }).emoji; }
 
 var _gsMarkerFilter = 'all';
 var _gsMarkerLayers = []; // {cat, layer}
@@ -67436,7 +67464,7 @@ function gsFilterMarkers(cat, btn) {
   if (btn) btn.classList.add('active');
   if (!gsMap) return;
   _gsMarkerLayers.forEach(function(m){
-    var match = (cat === 'all') || (m.cat === cat) || (cat === 'poi' && ['aussicht','wasser','rast','gefahr','poi'].indexOf(m.cat) >= 0);
+    var match = (cat === 'all') || (m.cat === cat) || (cat === 'poi' && ['aussicht','wasser','rast','gefahr','poi','sonstiges'].indexOf(m.cat) >= 0);
     if (match) { if (!gsMap.hasLayer(m.layer)) m.layer.addTo(gsMap); }
     else { if (gsMap.hasLayer(m.layer)) gsMap.removeLayer(m.layer); }
   });
