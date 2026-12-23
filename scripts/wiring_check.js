@@ -19,7 +19,7 @@
  * Deshalb baut er vorher jeden der elf Tabs auf und oeffnet danach jedes
  * Modal, das sich ohne Netz oeffnen laesst.
  *
- * Seit v33.129 Richtung 7: fuehrt eine Aufgaben-Erinnerung (Server-Push, lokale
+ * Seit v33.133 Richtung 7: fuehrt eine Aufgaben-Erinnerung (Server-Push, lokale
  * Meldung, Glocke) zum Fenster „Heute" — und ein Test-Push oder Lesezeichen mit
  * derselben Adresse NICHT? (N1–N3 rechnen sw.js in Node, L1–L10 laden die Seite.)
  *
@@ -643,9 +643,9 @@ const IGNORIEREN = new Set([
        (anker.daneben && anker.daneben.gemeldet === false) ? 0 : 1)
     : 1);
 
-  // ── Richtung 7 (v33.129): Erinnerung → Heute ─────────────────────────────
+  // ── Richtung 7 (v33.133): Erinnerung → Heute ─────────────────────────────
   //
-  // Die Aufgabenliste steht seit v33.129 im Fenster „Heute". Eine Aufgaben-Erinnerung
+  // Die Aufgabenliste steht seit v33.133 im Fenster „Heute". Eine Aufgaben-Erinnerung
   // (Server-Push, lokale Meldung, Mitteilung in der Glocke) muss dorthin fuehren — und
   // NUR sie: dieselbe Adresse „/?screen=favs" tragen auch der Test-Push und ein
   // Lesezeichen. Erkannt wird die Erinnerung am TAG der Meldung, und den sieht nur der

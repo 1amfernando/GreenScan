@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-23-6fc5cd2e",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "01:40:49",
+  "von": "sitzung/lokal/v126",
+  "stand": "v33.125",
+  "titel": "Einblick aus: eine Warnzeile, die den Scan nennt („Dein Scan (Bärlauch) kann mit … verwechselt werden:“), geht mit dem Verlauf bei der nächsten Frage an die KI",
+  "vorschlag": "Ohne Einblick die Kopfzeile, die den Scan nennt, nur auf den Bildschirm (zusatz), die Warnung selbst ohne den Namen des Scans in den Verlauf — oder die ganze Zeile als zusatz; gemessen über alle vier Zeilen (Scheibe A, A1b, vierter Durchgang, Tier-Durchgang), mit Einblick alt = neu.",
+  "beleg": [
+    "Gemessen 23.12.2026 auf main b558277, echter Weg: Bärlauch scannen (Verwechslung laut KI Maiglöckchen, Herbstzeitlose), „🌿 Lina fragen“, Einblick aus (gs_lina_einblick = 0). „Kann ich das essen?“ mit der Antwort „Ja, das kannst du essen.“: der Systemprompt trägt weder die SCAN-Zeile noch „Bärlauch“ (richtig), Lina zeigt darüber „Dein Scan (Bärlauch) kann mit Maiglöckchen verwechselt werden: ⚠️ Achtung: In unserer Artenliste steht Maiglöckchen, Herbstzeitlose als giftig. …“ — und die nächste Frage („Und wie bereite ich es zu?“) schickt diese Zeile als Teil von Linas voriger Antwort an die KI: „Bärlauch“ steht in den Nachrichten. gsLinaSend setzt eine Warnung vor die Antwort (if (_warn) reply = …), und die Antwort geht ganz in den Verlauf; die Regel aus Lina 16 („Ein Satz der App, der Daten der Person nennt, ist Kontext — Einblick aus gilt auch für ihn“, _gsLinaSatzAnhaengen / zusatz) gilt dort nicht. Nach dem Quelltext gehen die Zeilen „Bezogen auf deinen Scan (…):“ (Scheibe A) und „… von eben (…)“ (A1b) denselben Weg (über _warn; nicht einzeln gemessen); gemessen auf dem Stand mit brett 87bd14a8 behoben: die Zeile über einer Zusage an ein Tier („Dein Scan (Bärlauch) kann mit … verwechselt werden:“ + „… giftig für Menschen — für Tiere führt sie keine Angaben.“) geht ebenso in den Verlauf."
+  ],
+  "stichworte": [
+    "lina",
+    "einblick",
+    "datenschutz",
+    "verlauf",
+    "gift-gegenprobe"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "if (_warn) reply = _warn + '\\n\\n' + reply;"
+    }
+  ]
+}

@@ -774,7 +774,7 @@ const FAELLE = [
     },
   },
   {
-    // v33.129: die Aufgabenliste stand im Reiter Wohnung von „Meine Pflanzen" — „Aufgaben (52)"
+    // v33.133: die Aufgabenliste stand im Reiter Wohnung von „Meine Pflanzen" — „Aufgaben (52)"
     // unter einer Kachel „33 heute fällig", Garten-Pflanzungen eingeschlossen. Jetzt hat sie
     // einen eigenen Ort, „Heute" (gsHeuteOeffnen). Der Fall misst: Wohnung ohne Liste, die
     // Gruppen aus der EINEN Rechnung (gsKalenderEreignisse), die Kachel = überfällig + heute,
@@ -916,7 +916,7 @@ const FAELLE = [
     },
   },
   {
-    // v33.129 (Scheibe A): das Pflanzenprofil — die aufgeklappte Karte in fünf Abschnitten.
+    // v33.133 (Scheibe A): das Pflanzenprofil — die aufgeklappte Karte in fünf Abschnitten.
     // Nur Anzeige und Bedienung: kein neuer Speicher-Schlüssel, die Aufgaben-Tage aus
     // _gsTaskDays (derselben Rechnung wie „Heute"), Abhaken über gsQuickDone, und die Karte
     // bleibt nach dem Neuzeichnen offen (vorher klappte sie nach jedem Haken zu).
@@ -983,7 +983,7 @@ const FAELLE = [
     },
   },
   {
-    // Sammelstand v33.129: #383 baute das Profil, #404 die Winterpause. Einzeln war jedes richtig; zusammen rechnete das Profil
+    // Sammelstand v33.133: #383 baute das Profil, #404 die Winterpause. Einzeln war jedes richtig; zusammen rechnete das Profil
     // ohne Pflanze und Schlüssel und hätte im Winter „Düngen fällig“ gezeigt, während Startseite und „Heute“ die Pause nennen.
     name: 'Pflanzenprofil · im Freien ruht das Düngen auch hier (Winterpause mit Grund), und drinnen bleibt der Tag',
     lauf: async () => {

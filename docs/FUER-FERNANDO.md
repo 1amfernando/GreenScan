@@ -2281,6 +2281,6 @@ also frei nutzbar mit Namensnennung. Heute lädt die App beim Öffnen einer Art 
 
 Auch diese Fotos sind von einer Gemeinschaft bestimmt, nicht amtlich. Giftige Arten und ihre Doppelgänger sollte vor der Freigabe ein Mensch ansehen.
 
-**b) 554 Einträge mit einem lateinischen Namen, den GBIF nicht kennt.** Liste: `docs/arten-namen-gbif.csv`. Seit v33.129 tragen sie einen Hinweis.
+**b) 554 Einträge mit einem lateinischen Namen, den GBIF nicht kennt.** Liste: `docs/arten-namen-gbif.csv`. Seit v33.133 tragen sie einen Hinweis.
 **Empfehlung:** aus der Artenliste nehmen, denn auch ihr Text ist abgeschnittener Einlese-Text. Dagegen spricht nur, dass Favoriten auf so einen Eintrag
 verloren gehen. Nichts ist gelöscht, bis du Ja sagst.

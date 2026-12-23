@@ -1,7 +1,7 @@
-### 2026-12-23 v33.129 — Sammelstand: alles Fertige aus sieben PRs auf einem Stand
+### 2026-12-23 v33.133 — Sammelstand: alles Fertige aus sieben PRs auf einem Stand
 
 Auftrag Fernando, 22.12.2026: alle Sitzungen schliessen ihre offenen Aufträge ab, das Fertige wird gesammelt, geprüft und
-freigegeben. Basis: main `69481cb` (v33.126, mit #420).
+freigegeben. Basis: main `fb07652` (v33.129). Die Nummer v33.133 lässt v33.130–v33.132 den Sitzungen, denen sie versprochen sind.
 
 | PR | Kopf | Inhalt | Eigene Notiz steht unter |
 |---|---|---|---|
@@ -11,7 +11,7 @@ freigegeben. Basis: main `69481cb` (v33.126, mit #420).
 | #383 · #380 · #376 | `b73b00c` (Kette) | „Heute“, Pflanzenprofil · Scanner · Pflanzen-Stimme | STATUS §0: v33.121, v33.122, v33.125 (vorläufig) |
 | #410 | `86d95ec` | Arten als 3D-Modell, 554 unbestätigte Namen | STATUS §0: v33.123 (vorläufig) |
 
-Die vorläufigen Nummern dieser Einträge gehören auf main anderen Scheiben; ausgeliefert wird das alles als v33.129.
+Die vorläufigen Nummern dieser Einträge gehören auf main anderen Scheiben; ausgeliefert wird das alles als v33.133.
 
 **Vier Fehler gefunden und behoben; die ersten drei hatte kein Branch allein:**
 - `history.replaceState({}, …)` löschte 800 ms nach dem Start die Tiefe des Verlaufs-Eintrags (#420 zählt sie, #383 startet über

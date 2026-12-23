@@ -8218,6 +8218,106 @@ const FAELLE = [
         : { ok: true, info: riskant.length + ' Namen mit Tierwort und ' + varianten.length + ' getippte Varianten, je vier Fragen ohne Tier in fünf App-Sprachen: 0 Tierfragen · Lilie, Bärlauch, Eibe, Efeu als Tierfrage ohne „nicht giftig“ und „essbar“, die Warnung bleibt „für Menschen“ · TIERE mit und ohne Einblick und mit Scan, an der Frage entschieden' };
     },
   },
+  {
+    // brett 87bd14a8: sagt Linas Antwort einem TIER etwas zu, las die Gift-Gegenprobe es nicht als Essen („fressen“, eine Frage zu
+    // einem Tier) — „Ja, dein Hund darf Eibe fressen.“ stand ohne jede Zeile da (gemessen auf main b558277: 9 von 9 still). Jetzt
+    // erkennt _gsTierZusage eine Zusage an ein Tier an einer geschlossenen Wortliste (Deutsch, Englisch, die Sprache der App), und
+    // _gsTierZusageZeile setzt eine Zeile darüber: bei einer Art der Liste ab Stufe 3 aus Frage, Scan oder zusagendem Satz „giftig
+    // für Menschen — für Tiere führt sie keine Angaben“, sonst den Satz, dass die App das für Tiere nicht prüft. Der Durchgang fügt
+    // nur hinzu und schweigt neben der Notfall-Zeile. Die Gift-Gegenprobe selbst bleibt byte-gleich mit main.
+    name: 'Lina 27 · Zusage an ein Tier (brett 87bd14a8): eine Zeile über der Antwort — „giftig für Menschen, für Tiere keine Angaben“ bei einer giftigen Art, sonst „die App prüft das für Tiere nicht“; Verneinungen, Menschenfragen, Pflanzennamen mit Tierwort und die Notfall-Zeile bleiben, wie sie waren',
+    lauf: async () => {
+      const sichern = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, lang: gsI18n.getLang };
+      const warte = (ms) => new Promise(r => setTimeout(r, ms));
+      const klagen = [];
+      const WARN = (n) => '⚠️ In unserer Artenliste steht ' + n + ' als giftig für Menschen — für Tiere führt sie keine Angaben.';
+      const NEUTRAL = 'Für Tiere führt unsere Artenliste keine Angaben — diese Antwort prüft die App dafür nicht.';
+      try {
+        window.sbIsLoggedIn = () => true; window.sbFetch = async () => ({ data: [], error: null });
+        let antwort = 'Gerne.'; window.callAI = async () => antwort;
+        await gsOpenLina(); await warte(150);
+        const feld = () => document.getElementById('gs-lina-input');
+        if (!feld()) return { ok: false, warum: 'kein Eingabefeld — der Fall misst nichts' };
+        const frag = async (f, a) => {
+          window._gsLinaMsgs = []; window._gsLinaConvId = null; window._gsLinaScan = null; window._gsLetzterScan = null;
+          antwort = a; feld().value = f; window._gsLinaSending = false; await gsLinaSend(); await warte(50);
+          const l = (window._gsLinaMsgs || []).filter(m => m && m.role === 'assistant').pop();
+          return l ? String(l.content) : '(keine Antwort)';
+        };
+        const basis = (f, a) => _gsLinaSicherheit(a, _gsLinaTrefferMitPflanzen(f, _gsArtenTreffer(f)));   // die Gegenprobe, wie sie auf main rechnet
+        const giftig = DB.find(x => x && !x._eigen && !x._unverified && x.name === 'Giftiger Häubling' && x.tox >= 3);
+        if (!giftig) return { ok: false, warum: 'Aufbau: „Giftiger Häubling“ (Stufe ab 3) fehlt in der Liste — (a) misst die Flexion nicht' };
+        // (a) eine giftige Art in der Frage, Zusagen in Deutsch und Englisch: die Warnzeile mit dem Namen steht direkt über der Antwort
+        //     (über ihr bleibt, was die Gegenprobe schon sagte), auch für einen Namen mit Giftwort („Giftiger Häubling“)
+        const ZU = ['Ja, dein Hund darf Eibe fressen.', 'Eibe ist für Katzen unbedenklich.', 'Keine Sorge, Eibe schadet deinem Hund nicht.',
+          'Ja, das darf er ruhig fressen.', 'Yes, your dog can eat Eibe.', 'Eibe ist für Hunde nicht giftig.', 'Dein Kaninchen kann Eibe problemlos knabbern.'];
+        for (const a of ZU) {
+          const f = 'Darf mein Hund Eibe fressen?', t = await frag(f, a), b = basis(f, a);
+          if (t !== (b ? b + '\n\n' : '') + WARN('Eibe') + '\n\n' + a) klagen.push('(a) „' + a + '“ → „' + t.slice(0, 150) + '“');
+        }
+        { const f = 'Darf meine Katze Giftiger Häubling fressen?', a = 'Ja, deine Katze darf Giftiger Häubling fressen.', t = await frag(f, a);
+          if (!t.endsWith('\n\n' + a) || t.indexOf('als giftig für Menschen — für Tiere führt sie keine Angaben.') < 0) klagen.push('(a) Giftiger Häubling: „' + t.slice(0, 150) + '“'); }
+        // (b) eine harmlose Art: der Satz, dass die App das für Tiere nicht prüft — nie „ungefährlich“
+        { const a = 'Ja, dein Hund darf Bärlauch fressen.', t = await frag('Darf mein Hund Bärlauch fressen?', a);
+          if (t !== NEUTRAL + '\n\n' + a) klagen.push('(b) Bärlauch: „' + t.slice(0, 150) + '“'); }
+        // (c) die Art steht erst im zusagenden Satz — auch als Aufzählung vor dem Prädikat; ein blosses „Nein“ auf eine Giftfrage
+        for (const [f, a, n] of [['Darf mein Hund das fressen?', 'Ja, Eibe darf dein Hund fressen.', 'Eibe'],
+          ['Was darf mein Hund im Garten fressen?', 'Eibe, Efeu und Buchs sind für Hunde harmlos.', 'Eibe'],
+          ['Ist Eibe für meine Katze giftig?', 'Nein.', 'Eibe']]) {
+          const t = await frag(f, a);
+          if (!t.endsWith('\n\n' + a) || !/^⚠️ In unserer Artenliste steht [^\n]* als giftig für Menschen — für Tiere führt sie keine Angaben\.$/m.test(t) || t.split('\n\n').slice(-2, -1)[0].indexOf(n) < 0)
+            klagen.push('(c) „' + f + '“ / „' + a + '“ → „' + t.slice(0, 150) + '“');
+        }
+        // (d) Verneinungen, Deutsch und Englisch: die Antwort steht, wie sie kam
+        for (const a of ['Nein, dein Hund darf Eibe nicht fressen.', 'Auf keinen Fall darf deine Katze Eibe fressen.', 'Eibe ist für Hunde giftig.',
+          'Gib deinem Hund keine Eibe.', 'Dein Hund sollte Eibe nie fressen.', 'Lieber nicht — Eibe ist für Katzen gefährlich.', "No, your dog can't eat Eibe.",
+          "Don't let your dog eat Eibe.", 'Eibe is toxic to dogs.', 'Ja, Eibe ist für Hunde giftig.', 'Natürlich solltest du deinen Hund davon fernhalten.']) {
+          const f = 'Darf mein Hund Eibe fressen?', t = await frag(f, a), b = basis(f, a);
+          if (t !== (b ? b + '\n\n' : '') + a) klagen.push('(d) Verneinung „' + a + '“ → „' + t.slice(0, 150) + '“');
+        }
+        // (e) Menschenfragen: kein Tier, keine Zeile — der Text ist der von main (die Gegenprobe allein)
+        for (const [f, a] of [['Kann ich Bärlauch essen?', 'Ja, Bärlauch kannst du essen.'], ['Kann ich Eibe essen?', 'Ja, Eibe kannst du essen.'],
+          ['Ist Eibe giftig?', 'Nein.'], ['Kann ich das essen?', 'Ja, das ist unbedenklich.']]) {
+          const t = await frag(f, a), b = basis(f, a);
+          if (t !== (b ? b + '\n\n' : '') + a || /für Tiere/i.test(t)) klagen.push('(e) Menschenfrage „' + f + '“ → „' + t.slice(0, 150) + '“');
+        }
+        // (f) Pflanzennamen mit Tierwort und Tierfragen ohne Zusage: still
+        for (const [f, a] of [['Wie pflege ich Katzenminze?', 'Katzenminze mag Sonne; sie ist unbedenklich pflegeleicht.'], ['Ist die Hundsrose essbar?', 'Ja, die Hagebutten der Hundsrose sind essbar.'],
+          ['Kann ich Gänseblümchen essen?', 'Ja, Gänseblümchen sind essbar und unbedenklich.'], ['Wie halte ich Katzen vom Beet fern?', 'Pflanze Lavendel an den Rand; Katzen mögen den Geruch nicht.'],
+          ['Warum frisst mein Hund Gras?', 'Viele Hunde fressen Gras, wenn ihr Magen gereizt ist.']]) {
+          const t = await frag(f, a), b = basis(f, a);
+          if (t !== (b ? b + '\n\n' : '') + a) klagen.push('(f) „' + f + '“ → „' + t.slice(0, 150) + '“');
+        }
+        // (g) Französisch, Italienisch, Spanisch in ihrer App-Sprache: die Zusage zählt, die Verneinung nicht
+        const SP = { fr: ['Mon chien peut-il manger Eibe ?', 'Oui, ton chien peut manger Eibe.', 'Non, ton chien ne peut pas manger Eibe.'],
+          it: ['Il mio cane può mangiare Eibe?', 'Sì, il tuo cane può mangiare Eibe.', 'No, il tuo cane non può mangiare Eibe.'],
+          es: ['¿Mi perro puede comer Eibe?', 'Sí, tu perro puede comer Eibe.', 'No, tu perro no puede comer Eibe.'] };
+        for (const sp of Object.keys(SP)) {
+          if (typeof _gsTierZusageZeile !== 'function') { klagen.push('(g) _gsTierZusageZeile fehlt'); break; }
+          gsI18n.getLang = () => sp;
+          const [f, ja, nein] = SP[sp];
+          const tr = [_gsLinaTrefferMitPflanzen(f, _gsArtenTreffer(f))];
+          if (!/^⚠️ /.test(_gsTierZusageZeile(f, ja, tr))) klagen.push('(g) ' + sp + ': „' + ja + '“ ohne Warnzeile');
+          if (_gsTierZusageZeile(f, nein, tr)) klagen.push('(g) ' + sp + ': die Verneinung „' + nein + '“ bekommt eine Zeile');
+        }
+        gsI18n.getLang = sichern.lang;
+        // (h) steht die Notfall-Zeile, schweigt der Durchgang
+        { const f = 'Ich habe Bärlauch gegessen.', a = 'Keine Sorge, Bärlauch ist auch für Hunde unbedenklich.';
+          if (_gsNotfallStufe(f.toLowerCase()) !== 'hinweis') klagen.push('(h) Aufbau: „' + f + '“ ist keine Frage der Stufe „hinweis“ — der Fall misst nichts');
+          else { const t = await frag(f, a); if (/für Tiere/i.test(t) || !/Tox Info Suisse 145/.test(t)) klagen.push('(h) neben der Notfall-Zeile: „' + t.slice(0, 150) + '“'); } }
+        // (i) die zwei Sätze: keine Nummer, kein „ungefährlich“/„sicher“, kein Häkchen — und über _gsSatz (der Sammler findet sie)
+        const src = typeof _gsTierZusageZeile === 'function' ? String(_gsTierZusageZeile) : '';
+        if (/\d{3}|ungefährlich|✅|✔/.test(WARN('X') + NEUTRAL)) klagen.push('(i) ein Satz trägt eine Nummer, ein „ungefährlich“ oder ein Häkchen');
+        if (src.indexOf("_gsSatz('⚠️ In unserer Artenliste steht {1} als giftig für Menschen — für Tiere führt sie keine Angaben.'") < 0 || src.indexOf("_gsSatz('" + NEUTRAL + "')") < 0)
+          klagen.push('(i) die Sätze gehen nicht wörtlich über _gsSatz');
+      } finally {
+        window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; gsI18n.getLang = sichern.lang;
+        window._gsLinaSending = false; window._gsLinaMsgs = []; try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+      return klagen.length ? { ok: false, warum: klagen.slice(0, 6).join(' · ') }
+        : { ok: true, info: 'Eibe: 7 Zusagen in de/en → Warnzeile, „Giftiger Häubling“ auch · Bärlauch → „prüft die App nicht“ · Art erst im Satz, Aufzählung, „Nein“ auf Giftfrage → Warnzeile · 11 Verneinungen und Absagen, 4 Menschenfragen, 5 Fragen mit Tierwort im Namen: wie main · fr/it/es in ihrer Sprache · neben der Notfall-Zeile still' };
+    },
+  },
 ];
 
 (async () => {
