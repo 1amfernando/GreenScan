@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-6797fe7c",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "09:30:58",
+  "von": "sitzung/lokal/v130",
+  "stand": "v33.133",
+  "titel": "erledigt: Der Scan-Chat kennt den vierten Durchgang nicht: nach einem Scan mit giftigen Verwechslungen bleibt „Ja, das kannst du essen.“ ohne Zeile",
+  "text": "Gilt an Stelle des Abschlusses 2026-12-23-def671d8: der nannte v33.130, und diese Nummer entfällt (Reihenfolge des Koordinators, 23.12.2026: #423 und #422 kommen davor).",
+  "ergebnis": "erledigt",
+  "wohin": "v33.134",
+  "geschwister": "gesucht: die Wege, die eine Antwort der KI über eine Art zeigen und die Gift-Gegenprobe rufen → 2 (gsLinaSend, sendScanChat); beide haben jetzt den vierten Durchgang (im Scan-Chat nur zu einem gezeigten Scan mit _scanId).",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-23-0afbc6d8"
+    }
+  ]
+}
