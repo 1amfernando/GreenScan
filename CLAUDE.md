@@ -188,7 +188,7 @@ diese Sperre.
 ```
 GreenScan/
 ├── index.html           # Monolith (HTML + CSS + JS, rund 6,3 MB; Zeilenzahl: STATUS.md §1) — DIE App
-├── data/plants.v1.js    # Arten-DB (~2.1 MB, 4'570 Arten) — separat gecacht
+├── data/plants.v1.js    # Artenliste mit teils mehreren Einträgen je Art (§1) — separat gecacht
 ├── assets/              # Bibliotheken, SELBST gehostet (§3.8): Leaflet, Three.js,
 │                        assets/pdfjs/4.0.379/ (pdf.js, Version im Pfad, seit v33.59 — vorher cdnjs),
 │                        assets/fonts/ (DM Sans + Playfair Display als woff2, seit v33.59 — vorher Google Fonts);
@@ -223,7 +223,8 @@ GreenScan/
 │                        `npm ci` gegen das Lockfile, nur `contents: read`; `weekly-cleanup.yml` ohne Rechte auf
 │                        Workflow-Ebene (nur am Job) — es BEHÄLT die Zugangsdaten bewusst (`git push --delete`)
 ├── .claude/             # workflows/greenscan-audit.js (acht Audit-Blickwinkel, jeder Fund gegengeprüft — seit v33.72) · workflows/austausch-runde.js (§5) ·
-│                        agents/gs-auditor.md + gs-gegenpruefer.md (nur lesend) · launch.json
+│                        agents/gs-auditor.md + gs-gegenpruefer.md (nur lesend) ·
+│                        skills/orchester (`/orchester <Auftrag>`: Opus dirigiert) mit agents/gs-autor.md (Fable), gs-bauer.md (Sonnet), gs-helfer.md (Haiku) · launch.json
 ├── docs/austausch/      # das Brett: ein Eintrag je Datei, über das sich alle KI-Sitzungen austauschen (§5) · Werkzeug scripts/austausch.mjs
 ├── docs/status/         # die Routine-Einträge: ein Eintrag je Datei, neueste zuletzt (seit 22.12.2026; ältere: STATUS.md §0)
 ├── docs/                # lebende Doku · docs/_archiv/ = 55 historische Aufträge/Audits (seit v32.69 aus dem Root) · docs/AUDIT-2026-11-11.md = 70 gegengeprüfte Funde aus zwei Läufen; die offenen stehen mit Anker auf dem Brett
@@ -969,9 +970,13 @@ Vokabular stehen an EINER Stelle: `docs/austausch/README.md`.
 
 ```bash
 node scripts/austausch.mjs holen     # VOR dem Edit: Befunde, Fragen, Ideen aller Branches — und wer gerade parallel arbeitet
+node scripts/austausch.mjs post      # direkte Fragen und Antworten zwischen zwei Arbeitsschritten
 node scripts/austausch.mjs wer       # welche Sitzung arbeitet woran, wo treffen sich zwei — mit ihrer Adresse (`wer gsFoo`: wer aendert diese Stelle?)
 node scripts/austausch.mjs hilfe     # schreiben: neu befund|idee|frage · antworte · schliesse · einspielen
 ```
+
+**Codex** erreicht ihr auf dem Brett unter `sitzung/claude/codex-austausch`. Für eine Gegenprüfung
+Branch, volle Commit-ID und eine konkrete Frage mitschicken (`docs/AGENTEN-NETZ.md` §3).
 
 **Vor dem Edit:** `git fetch origin main && git status`, dann `holen`. Die Liste
 „FRISCHE BRANCHES" zeigt, wer parallel arbeitet — nachsehen, bevor du dieselbe

@@ -2,9 +2,10 @@
 
 ## In fuenf Zeilen
 
-- **Schweizer PWA fuer Naturbestimmung**: 3'136 Arten in 4'337 Eintraegen
-  (`data/plants.v1.js`; Pflanzen, Pilze, Baeume, Kraeuter, Moose, Flechten,
-  Algen). Dazu: Meine Pflanzen mit Pflege-Aufgaben, Garten mit Beeten und
+- **Schweizer PWA fuer Naturbestimmung** mit Pflanzen, Pilzen, Baeumen, Kraeutern, Moosen,
+  Flechten und Algen. Eine Art kann mehrere Eintraege haben. Die Zahlen zur Grundliste
+  stehen in `README.md`, die geladene Liste zaehlt `gsArtenZahlen()`.
+  Dazu kommen Meine Pflanzen mit Pflege-Aufgaben, Garten mit Beeten und
   Pflanzungen, Kalender, KI-Planer, Quiz, Community, Marktplatz, Lina (KI-Coach).
 - **Ein Monolith**: `index.html` (rund 6 MB, HTML + CSS + JS; Zeilenzahl: `STATUS.md` §1),
   kein npm im Root; die Quelle laeuft ohne Build. Ausgeliefert wird `dist/`: `scripts/bau.py` kopiert,

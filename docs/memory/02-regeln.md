@@ -163,8 +163,8 @@ Tagebuch in `CLAUDE.md`.
     Standort, Alter am Ereignis (`quelle`, `grund`). Eine Vorhersage bleibt
     eine Vorhersage; eine Schaetzung sagt „Schaetzung". *(§4a.3, KALENDER-V1)*
 
-11. **Bei mehrdeutigen Arten gewinnt die Vorsicht.** Die Artenliste fuehrt 657
-    Arten mehrfach; `_gsVorsichtigste(_gsArtGruppe(hit))` statt `DB.find`.
+11. **Bei mehrdeutigen Arten gewinnt die Vorsicht.** Fuer Arten mit mehreren
+    Eintraegen gilt `_gsVorsichtigste(_gsArtGruppe(hit))` statt `DB.find`.
     Was WERTET (Quiz, Sammlung, Zaehler) geht durch `_gsArtAnzeige`. Freitext
     (Lina) erdet ueber `_gsArtenTreffer(text)` — nie ueber ein einzelnes Wort.
     *(scan_check D1, sensor_check „Lina · Arten")*

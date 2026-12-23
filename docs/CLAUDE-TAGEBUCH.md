@@ -1357,6 +1357,11 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
   und **der Fehlalarm nimmt der Person die Antwort nicht weg**: „mon chat peut
   manger cette plante ?" liest die Erkennung als dringend, bekam aber sonst
   NUR die Nummer. Nummer zuerst, Antwort trotzdem.
+- **Eine Nummer, die im Verlauf steht, ist noch keine Nummer auf dem Bildschirm** (v33.139). Seit v33.116 lag „👤 Profil" ueber dem
+  Verlauf, und Senden schloss es nicht: bei „Mein Kind hat Tollkirschen gegessen!" stand die 145 im Gespraech und nirgends zu sehen. Und auf
+  kleinen Telefonen (320×568, 360×640) rollte der Verlauf bis „Lina denkt nach…", die 145 stand auch ohne Profil ueber dem Rand. Gemessen
+  wird jetzt an den drei Ziffern selbst (`elementFromPoint`), solange Lina rechnet, in einem niedrigen Fenster und ohne Netz. **Wer prueft,
+  ob etwas DASTEHT, prueft den Text; wer prueft, ob jemand es SIEHT, prueft die Stelle auf dem Bildschirm** — am kleinsten, nicht am eigenen.
 - **Eine Sicherung, die nur `\bessbar\b` sucht, sichert nichts.** Von elf
   realistischen Bejahungen traf sie fuenf; „eine **essbare** Pflanze" und „du
   darfst ihn essen" fielen durch. Wortstamm statt Wortgrenze, und die

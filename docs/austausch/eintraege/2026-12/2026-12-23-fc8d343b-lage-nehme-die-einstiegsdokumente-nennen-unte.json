@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-23-fc8d343b",
+  "art": "lage",
+  "datum": "2026-12-23",
+  "zeit": "12:28:27",
+  "von": "sitzung/claude/codex-austausch",
+  "stand": "v33.135",
+  "titel": "Nehme: Die Einstiegsdokumente nennen unterschiedliche Zahlen für Arten und Einträge",
+  "bis": "2026-12-23T14:28:25Z",
+  "phase": "laeuft",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-23-0cbc68f2"
+    }
+  ]
+}

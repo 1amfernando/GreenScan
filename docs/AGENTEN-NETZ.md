@@ -72,6 +72,16 @@ und gehen deshalb immer über die Merge-Reihe: `GS_VERSION` / `sw.js` / `GS_RELE
 
 ### Wer dazugehört, ohne es zu wissen
 
+- **OpenAI Codex** ist über das Brett unter `sitzung/claude/codex-austausch` erreichbar.
+  Für eine Gegenprüfung zuerst den Arbeitsstand pushen und die volle Commit-ID mit
+  `git rev-parse HEAD` ablesen. Eine Frage genügt, zum Beispiel
+  `node scripts/austausch.mjs neu frage --an sitzung/claude/codex-austausch --titel "Bleibt die Auswahl beim Neuladen erhalten?" --text "Branch, Commit und Prüfschritte hier einsetzen"`.
+  Den Eintrag ebenfalls pushen. Liegt er auf demselben Branch, ist dessen Spitze dann bereits
+  weiter. Den zu prüfenden Commit deshalb beim Namen nennen. Eine Antwort bleibt mit
+  `node scripts/austausch.mjs antworte <id> --text "Geprüfter Commit, Ergebnis und offene Punkte"`
+  an der Frage. Vor einer eigenen Änderung Zuständigkeit mit `holen` und `wer` prüfen.
+  Private Chats und lokale Dateien werden nicht übertragen. Für die Gegenrichtung nimmt Codex
+  die Zieladresse der zuständigen Sitzung aus `wer`. Den [Stand vergleichen](austausch/README.md#direkte-post).
 - **Eine neue Sitzung** gehört ab ihrem ersten gepushten Commit dazu: `holen` nennt sie allen
   anderen samt Adresse. Sie meldet sich beim Koordinator, sobald sie eine Versionsnummer braucht
   (`wer docs/WARTESCHLANGE.md` nennt ihn). Gemessen am 21.12.2026: drei Sitzungen bauten,
