@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.135.20261223">
+<meta name="app-version" content="33.141.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -86637,6 +86637,24 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.141', date: '23.12.2026',
+      headline: 'Viele kleine Fehler behoben: Gärten und Sensoren nach dem Abgleich, Aufgaben am richtigen Tag, Kamera, Kontrast und Übersetzungen',
+      summary: 'Sammelscheibe über neun Bereiche, 41 offene Punkte des Bretts geschlossen. Abgleich: ein leerer „Mein Garten“ überschreibt keinen eingerichteten Garten mehr, Bluetooth-Geräte bleiben, eine Pflanzung ohne Garten zieht in den ersten um, die Sprache des Kontos kommt samt Übersetzung an. Zeit: Fälligkeit und Verschieben rechnen in Kalendertagen. Speicher: „Alles erledigt“ und das Archiv melden ein Nein des Speichers. Kamera: Diagnose, Lichtmesser und Scanner öffnen sie nicht mehr im Hintergrund, das gewählte Objektiv bleibt bis zum Neuladen. Karte: eigene Funde werden nicht mehr von fremden verdrängt, die Kategorie bleibt. Ernte: eine Rechnung je Einheit. Anzeige: weisse Schrift auf hellem Orange und Listen im Dunkelmodus lesbar, 265 Stilregeln ohne Verwendung entfernt. Android-App: Kamera- und Standortfrage nacheinander.',
+      user_summary: 'Dieses Update behebt viele kleine Fehler: Gärten, Sensoren und Sprache kommen nach dem Abgleich richtig an, Aufgaben fallen auf den richtigen Tag, und Texte sind besser lesbar.',
+      user_items: [
+        {emoji:'🌱', bold:'Mein Garten:', text:' nach einem Start ohne Empfang überschreibt ein leerer „Mein Garten“ deinen eingerichteten nicht mehr.'},
+        {emoji:'📡', bold:'Bluetooth-Sensoren:', text:' sie bleiben nach dem Abgleich erhalten.'},
+        {emoji:'⏰', bold:'Aufgaben:', text:' rund um die Zeitumstellung sind sie am richtigen Tag fällig, und „Verschieben“ trifft den Tag.'},
+        {emoji:'🧺', bold:'Ernte:', text:' Gramm, Kilo, Liter, Bund und Stück werden getrennt gezählt statt zusammengeworfen.'},
+        {emoji:'🗺️', bold:'Karte:', text:' deine eigenen Funde fehlen nicht mehr, wenn viele andere geteilt haben, und behalten ihre Kategorie.'},
+        {emoji:'📷', bold:'Kamera:', text:' sie geht nicht mehr im Hintergrund auf, und der Scanner behält dein Objektiv, bis du die App neu lädst.'},
+        {emoji:'🔎', bold:'Wissens-Suche:', text:' sie zeigt immer die Treffer zu dem, was du zuletzt eingegeben hast.'},
+        {emoji:'🌍', bold:'Sprache:', text:' wechselst du sie auf einem Gerät, zeigt das andere sie nach dem Abgleich auch an.'},
+        {emoji:'🌙', bold:'Besser lesbar:', text:' mehr Kontrast auf orangen Flächen und in den Listen des Dunkelmodus.'},
+        {emoji:'🤖', bold:'Android-App:', text:' an manchen Stellen öffnet „Kamera“ dort die Bildauswahl. Das steht jetzt in den Einstellungen, mit dem Weg zum neuen Foto.'},
+      ],
+  },
+  {
     v: 'v33.135', date: '23.12.2026',
       headline: 'Echte Fotos für 1\'737 Arten, mit Fotografin oder Fotograf, Lizenz und Link zur Beobachtung',
       summary: 'Artenfotos. Im Artendetail und im Vergleich nach einem Scan steht bei 1\'737 Artnamen ein echtes Foto aus einer Beobachtung bei iNaturalist, frei lizenziert (CC0 oder CC BY 4.0). Unter jedem Foto stehen Urheber, Lizenz und ein Link zur Beobachtung. Die Fotos liegen im eigenen Speicher der App. Freigegebene Fotos aus der Community gehen vor; wo es kein Artenfoto gibt oder es nicht lädt, kommt wie bisher das Bild von Wikipedia. Bestimmt hat die Fotos die Gemeinschaft von iNaturalist, nicht eine amtliche Stelle.',
@@ -86863,19 +86881,6 @@ window.GS_RELEASES = [
         {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, die Giftstufen sind unverändert, deine Favoriten und Sammlungen bleiben.'},
       ]
   },
-  {
-    v: 'v33.113', date: '21.12.2026',
-      headline: 'Scanner aufgeräumt — nichts liegt mehr übereinander, das Bild bleibt gross, die Ergebniskarte hält den Fokus',
-      summary: 'Scheibe B. Der Tipp steht unter der oberen Leiste, die Statuszeile ist für jeden Text eine dunkle Pille (leer oder nur aus Leerraum ist sie unsichtbar). Zoom, Objektive, Statuszeile, gesammelte Fotos und die Bedienleiste stehen unten in einer Spalte übereinander; quer teilen sich Objektive, Statuszeile und Zoom eine Zeile. Vorher lagen auf dem iPhone alle drei Objektiv-Knöpfe unter Statuszeile und Leiste. Nach einem Ergebnis mit ✕ schrumpfte das Kamerabild von 859 auf 309 px, jetzt bleibt es gleich hoch. Das ✕ an einem gesammelten Foto ist 24 × 24 statt 15 × 15 px. Auf kurzen Bildschirmen wird das Foto der Wartefläche kleiner, damit Abbrechen den Sekundenzähler nicht verdeckt. Solange die Ergebniskarte steht, ist alles dahinter für Tastatur und Vorleser gesperrt, und der Fokus steht auf dem Artnamen; geht sie zu, kehrt er zum Auslöser zurück.',
-      user_summary: 'Der Scanner ist aufgeräumt: Knöpfe und Hinweise liegen nicht mehr übereinander, und das Kamerabild bleibt nach einem Ergebnis so gross wie vorher.',
-      user_items: [
-        {emoji:'📷', bold:'Nichts liegt mehr übereinander:', text:' Zoom, Objektive, Hinweise, gesammelte Fotos und die Knöpfe unten stehen sauber untereinander, auch quer und auf kleinen Bildschirmen.'},
-        {emoji:'🖼️', bold:'Das Bild bleibt gross:', text:' nach einem Ergebnis schrumpfte das Kamerabild bisher auf ein Drittel, darunter blieb es schwarz. Jetzt bleibt es so gross wie vorher.'},
-        {emoji:'💬', bold:'Hinweise gut lesbar:', text:' jeder Hinweis über dem Kamerabild steht auf einer dunklen Fläche, im hellen wie im dunklen Modus.'},
-        {emoji:'🗑️', bold:'Gesammelte Fotos verwerfen:', text:' das ✕ an einem Foto ist grösser und leichter zu treffen.'},
-        {emoji:'⌨️', bold:'Mit Tastatur und Vorleser:', text:' nach einem Scan steht der Fokus auf dem Namen der Art, und die Tastatur springt nicht mehr auf verdeckte Knöpfe hinter der Ergebniskarte.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -87086,7 +87091,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.135';
+var GS_VERSION = 'v33.141';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
