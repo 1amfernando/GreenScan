@@ -529,6 +529,19 @@ const kaputtHelfer = (r) => (r && r.ok) ? null : ((r && r.warum) || 'unbekannt')
     frisch(); snapId = 's7d'; snap = { plants: [{ id: 1 }], soil_profile: { ph: 6.5 } };
     const z7d = await gsSnapshotAutoWiederherstellen();
     out.w7d = Object.assign({ z: z7d, ls: schreibt() }, kopie());
+    // W8 · (Brett 2026-11-19-db62) VON HAND bei einem Lesefehler: „nicht erreichbar“, nie „Kein Backup“ — und ein Kontowechsel sagt nichts.
+    window.gsConfirmModal = async () => true;
+    const hand = async () => { toasts = []; await gsSnapshotRestoreManual(); return toasts.map(t => t.t).filter(t => !/wird geladen/.test(t)); };
+    snap = null; out.w8 = { keins: await hand() };
+    window.sbFetch = async () => ({ data: null, error: { message: 'HTTP 503', status: 503 }, status: 503 });
+    out.w8.fehler = await hand();
+    window.sbFetch = async () => { person('anderes-konto'); return { data: null, error: { message: 'person_gewechselt', code: 'person_gewechselt', status: 0 } }; };
+    out.w8.wechsel = await hand(); zurueck();
+    // … und die automatischen Backups: laesst sich das letzte nicht lesen, entsteht keines, das ein volleres verdraengen koennte.
+    // `_gsSnapshotWouldLoseDataLocal` antwortet hier Nein (keine Spur) — gefragt wird der Server.
+    frisch(); window.sbFetch = async () => ({ data: null, error: { message: 'HTTP 503', status: 503 }, status: 503 });
+    out.w8.lokal = _gsSnapshotWouldLoseDataLocal(); out.w8.autoFehler = await _gsSnapshotWouldLoseData();
+    window.sbFetch = echt; snap = null; out.w8.autoKeins = await _gsSnapshotWouldLoseData();
     frisch();
     return out;
   });
@@ -590,6 +603,14 @@ const kaputtHelfer = (r) => (r && r.ok) ? null : ((r && r.warum) || 'unbekannt')
       return ok ? { ok: true, info: 'a „' + _grund(still.w7a.z) + '" · b „' + _grund(still.w7b.z) + '" · c nichts geschrieben · dieselbe Person: 1 Bereich geholt' }
                 : { ok: false, warum: JSON.stringify({ a: still.w7a, b: still.w7b, c: still.w7c, d: still.w7d }) };
     })(),
+  });
+
+  K.push({
+    name: 'W8 · Wiederherstellen von Hand bei einem Lesefehler: „nicht erreichbar“ statt „Kein Backup“, beim Kontowechsel kein Satz — und ein nicht lesbares letztes Backup haelt das automatische an',
+    r: (still.w8.keins.length === 1 && /^Kein Backup/.test(still.w8.keins[0]) && still.w8.fehler.length === 1 && /nicht erreichbar/.test(still.w8.fehler[0]) && !/Kein Backup/.test(still.w8.fehler[0])
+        && still.w8.wechsel.length === 0 && still.w8.lokal === false && still.w8.autoFehler === true && still.w8.autoKeins === false)
+      ? { ok: true, info: 'kein Backup → „' + still.w8.keins[0] + '“ · 503 → „' + still.w8.fehler[0] + '“ · Kontowechsel still · automatisch: 503 haelt an, „keins“ nicht' }
+      : { ok: false, warum: JSON.stringify(still.w8) },
   });
 
   console.log('  [App — Playwright, gestellte Uhr (11.09.2026 22:30 UTC) und Zeitzone Pacific/Auckland]');

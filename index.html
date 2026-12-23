@@ -97313,7 +97313,8 @@ async function _gsSnapshotWouldLoseData(){
     var r = await sbFetch('/rest/v1/rpc/fn_user_snapshot_latest', {
       method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'
     });
-    var st = (r && !r.error) ? r.data : null;
+    if (!r || r.error) return true;   // Brett db62: nicht gelesen ist nicht „kein Backup“ — dann kein automatisches Backup, das ein volleres verdraengen koennte
+    var st = r.data;
     if (!st || typeof st !== 'object') return false;   // kein Backup -> nichts zu verlieren
     // v33.59: dieselbe Rechnung wie der Banner (_gsSnapshotFehlt), ohne die
     // abgelehnten Domaenen.
@@ -97447,17 +97448,21 @@ async function gsSnapshotRestore(opts){
   var _sag = function(t, typ, ms){ if (!opts.still && typeof gsToast === 'function') gsToast(t, typ, ms); };
   try {
     if (typeof sbFetch !== 'function') return false;
+    var wer = opts.wer || _gsPersonJetzt();
     var st = (opts.st && typeof opts.st === 'object') ? opts.st : null;
     if (!st) {
       var r = await sbFetch('/rest/v1/rpc/fn_user_snapshot_latest', {
         method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'
       });
-      st = (r && !r.error) ? r.data : null;
+      if (_gsPersonAnders(wer)) return false;
+      // Brett db62: ein Lesefehler ist kein „Kein Backup“ — das Backup liegt da, nur die Frage kam nicht durch.
+      if (!r || r.error) { _sag(_gsSatz('Dein Backup war gerade nicht erreichbar — bitte später noch einmal versuchen.'), 'warning', 6000); return false; }
+      st = r.data;
     }
     if (!st || typeof st !== 'object') { _sag('Kein Backup gefunden.','warning'); return false; }
     // v33.62 (CLAUDE.md §3.6): das Backup gehoert der Person, die es angefordert hat — hat sich waehrend des
     // Wartens jemand abgemeldet oder das Konto gewechselt, wird nichts geschrieben.
-    if (opts.wer && _gsPerson() !== opts.wer) return false;
+    if (_gsPersonAnders(wer)) return false;
     window._gsRestoreStats = { written: 0, failed: 0 };   // v30.98
     window._gsRestoreOhne = Array.isArray(opts.ohne) ? opts.ohne : [];
     _gsRestoreKey('ps_myplants', st.plants);
