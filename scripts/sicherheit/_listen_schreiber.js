@@ -33,6 +33,7 @@ const LOKALE_SCHREIBER = {
   'saveGardenData|gs_plantings': 'schreibt die Variable plantings — jeder fremde Eingang setzt sie gesiebt',
   '_gsPflanzungenSpeichern|gs_plantings': 'schreibt nur die Variable plantings (Lina 16: Abhaken, Eintrag, Entfernen, Umziehen einer Pflanzung) — dieselbe Liste wie saveGardenData, ohne gs_gardens, damit `false` heisst: nichts geschrieben',
   'gsMigrateLegacyHarvestLog|gs_ernte_log': 'Umzug aus dem alten lokalen Schluessel desselben Geraets',
+  '_gsPflanzungEntfernen|gs_plantings': 'Ruecknahme (37e4): ging die Loeschmarke nicht hinein, kommt `vorher` zurueck — die eigene Liste von eben, nichts aus fremder Hand',
   'var:plantings@_gsPflanzungEntfernen': 'Ruecknahme (Lina 16): sagt saveGardenData Nein, steht wieder die eigene Liste von eben da — `vorher` ist dieselbe Liste vor dem filter, nichts aus fremder Hand',
 };
 

@@ -70,7 +70,7 @@ const kStart = html.indexOf('var GS_METRIC_KATALOG_START = [');
 const KATALOG = new Function(html.slice(kStart, html.indexOf('];', kStart) + 2) + '\nreturn GS_METRIC_KATALOG_START;')();
 const eStart = html.indexOf('window._gsEintragZeit = function(e){');
 const eintragZeit = new Function('window', html.slice(eStart, html.indexOf('};', eStart) + 2) + '\nreturn window._gsEintragZeit;')({});
-const sammler = new Function(ausziehen('gsI18nMeldungenAusQuelltext') + '\nreturn gsI18nMeldungenAusQuelltext;')();
+const sammler = new Function((html.match(/\nvar GS_I18N_SATZ_MAX = \d+;/) || [''])[0] + '\n' + ausziehen('gsI18nMeldungenAusQuelltext') + '\nreturn gsI18nMeldungenAusQuelltext;')();
 // Alle Funktionen und Konstanten der Stimme, GEFUNDEN: ein neuer Helfer laeuft mit, ein entfernter macht die Faelle rot.
 const stimmeNamen = [];
 html.replace(/\nfunction ((?:gsStimme|_gsStimme|gsPflanzenStimme)\w*)\(/g, (_, n) => { if (stimmeNamen.indexOf(n) < 0) stimmeNamen.push(n); return _; });
