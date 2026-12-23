@@ -24,13 +24,24 @@ durch dieselbe Sperre (`_gsP4Sperre`) wie der eigene Vorschlag; Abgelehntes steh
 
 | Schritt | Funktion | Was sie hält |
 |---|---|---|
-| Verstehen | `gsP4Wunsch(wunsch, extra)` | Mengen, „ohne …", Allergie, 12 Gruppen, Ziele, Personen; de mit Mundart, fr, it, en. Unbekanntes steht in `offen` und wird gezeigt |
+| Verstehen | `gsP4Wunsch(wunsch, extra)` | Mengen, „ohne …", Allergie, 12 Gruppen, Ziele, Personen; de mit Mundart, fr, it, en. Unbekanntes steht in `offen` und wird gezeigt, auch im fertigen Plan |
 | Auswahl | `_gsP4Waehlen` | Fenster (`_gsP4Fenster`: ab heute, Höhe, Glas, Frost), Licht, Boden, Stufe, Fruchtfolge, Saatgut, Verträglichkeit |
 | Mengen | `_gsP4Mengen` | ganze Reihen; passt ein Wunsch nicht, steht die Zahl da, die passt |
 | Setzen | `_gsP4Setzen` | Beete höchstens 1,4 m breit mit 35 cm Weg; Suchlauf mit festem Startwert: Gegenspieler ab 50 cm, Hohes nach Norden, gemessener Schatten. Füllt eine Kultur ein ganzes Beet, tauschen die Beete als Ganzes |
 | Vor- und Nachkultur | `_gsP4Folge` | andere Familie, Fenster passt, wird vor dem Räumen geerntet. `C.folgen` merkt sich jede gesetzte Vor- und Nachkultur: auch sie steht nie zur selben Zeit neben einem Gegenspieler |
 | Wasser | `_gsP4Wasser(plan)` | Liter pro Woche aus derselben Tagesrechnung wie die Simulation (`docs/VORAUSSICHT.md`), nie aus einer zweiten Formel |
 | Nachprüfung | `_gsP4Sauber` | nur wenn alles im Beet und nichts übereinander liegt, gilt die Lage — sonst setzt der alte Platzierer |
+
+**Ein Nein bleibt ein Nein:** es gilt für die ganze Namensliste dahinter („ohne Zwiebeln, Knoblauch, Lauch“), bis ein Teil ein eigenes
+Verb, eine Zahl oder „gern“ trägt. Stand im Satz schon ein Wunsch, reicht es nur mit „und/oder“ weiter. Eine **Allergie** reicht immer
+weiter, sperrt alle Kulturen derselben Art und Namensendung (`_gsP4AllergieKreis`) und bei einem Familiennamen die ganze Familie. Ein
+Allergiewort, das niemand kennt, steht als erste, rote Zeile bei den Wünschen. Neue Wörter: `GS_P4_NEIN`.
+
+**Haustier:** nur nach Angabe. Die Zusage „Sicher für Hund und Katze“ zählt auch Vor- und Nachkulturen. Für Kaninchen, Pferd und
+andere Tiere gibt es keine Giftangaben, und der Plan sagt das.
+
+**Zeitwünsche** („erst ab April“, „bis Ende Juni leer“) rechnet nur `_gsP4ZeitAus`, für den Plan und für ▶. Beginnt der Zeitraum erst
+nach der gewählten Saison, gilt die nächste, mit ihrem Jahr.
 
 **Giftlinie:** keine der 112 Kulturen steht in der Artenliste ab Stufe 3. Ein giftiger Name wird nie zu einer Kultur, die er nur im
 Wort trägt („Tollkirsche“ ist keine Kirsche, „Hundspetersilie“ keine Petersilie): `_gsP4GiftIn` und das Latein der giftigen Arten gelten im
@@ -58,7 +69,7 @@ Pflanztag und Ernte, keine Vorhersage. Boden, Wasser, Klima, Nachbarn und Animat
 
 ## 5 · Prüfstand und offene Punkte
 
-`planer_check` „T1" bis „T11" (Haustier nur nach Angabe, Zeit, Mengen, Fruchtfolge, Gartenform, jede Einstellung wirkt, Verschieben im Plan,
+`planer_check` „T1" bis „T15" (Verneinung und Allergie, Zeitwünsche, Haustier nur nach Angabe, Zeit, Mengen, Fruchtfolge, Gartenform, jede Einstellung wirkt, Verschieben im Plan,
 Sensordaten bleiben, kein Gegenspieler nebenan) und „V4 · …" (dreizehn Fälle, darunter 240 Pläne über Grösse, Form, Licht, Jahreszeit und Wunsch) und `contrast_check`
 (`planer-v4`, `planer-wuensche`, `simulation`).
 

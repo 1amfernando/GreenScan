@@ -488,6 +488,17 @@ Sonnenstand. Fälle: `planer_check` „V4 · …“. Das lebende Modell in „Me
 > stehen. Wer etwas mit eigener Lebensdauer baut, räumt es über sein EIGENES Schliessen (`gsRegisterOverlay(el, aufraeumen)`), nicht über
 > eine Sammelliste.
 
+> **Eine Verneinung, die nur das erste Wort trifft, macht aus einem Verbot einen Wunsch** (v33.140, zweite Prüfung). „Allergie gegen
+> Tomaten, Sellerie, Erdbeeren“ sperrte die Tomate und pflanzte die zwei anderen; „weder“, „kei“, „Tomatenallergie“ und „keine
+> Kreuzblütler“ kannte der Leser nicht. Der Prüfstand hatte nur Sätze mit EINEM Namen hinter dem Nein. Wer Freitext liest, prüft Listen,
+> Mundart, zusammengesetzte Wörter und Gruppennamen — und sagt, was er nicht verstanden hat, im ERGEBNIS, nicht nur beim Tippen.
+>
+> **Eine Zusage gilt für alles, was ins Beet kommt, nicht für das, was zuerst hineinkommt** (v33.140). „Sicher für Hund und Katze“ sah nur
+> die Hauptkulturen; Zwiebel und Knoblauch als Nachkultur standen darunter.
+>
+> **Zwei Funktionen mit demselben Namen: die spätere gewinnt, und nichts meldet es** (v33.140). Vor einer neuen Funktion im Monolithen
+> `grep -n "function <name>"`.
+
 Für das Prüfwerk und seine Regeln: `docs/PLANER-V3.md`. Dort steht, was V3
 sein soll, in fuenf Stufen — und die eine Regel, die ueber den Planer
 hinausgeht:
