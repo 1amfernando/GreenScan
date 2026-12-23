@@ -243,7 +243,7 @@ const K = [
     // Verzeichnis; vor der Antwort verrät es nichts, danach nennt es Art und Beleg; ohne Foto wird die Frage nicht gestellt.
     name: 'Bildfrage · echtes Foto mit Urheber und Lizenz vor der Antwort OHNE Artname (auch nicht in Alt-Text und Links), danach mit Name und Beleg — ohne Netz startet keine Frage und keine Uhr',
     lauf: async () => {
-      const q = { id: 'aaaaaaaa-0000-4000-8000-0000000000b1', question: 'Welche Pflanze zeigt das Foto?', category: 'bestimmung', xp_reward: 15, options: { art: 'Allium ursinum', answers: ['Maiglöckchen', 'Bärlauch', 'Aronstab', 'Herbstzeitlose'], correct: 1, explanation: 'Er riecht nach Knoblauch.' } };
+      const q = { id: 'aaaaaaaa-0000-4000-8000-0000000000b1', question: 'Welche Pflanze zeigt das Foto?', category: 'bestimmung', xp_reward: 15, options: { art: 'Allium ursinum', answers: ['Maiglöckchen', 'Bärlauch', 'Aronstab', 'Herbstzeitlose'], correct: 1, explanation: 'Jedes Blatt hat einen eigenen Stiel.' } };
       const lauf = (art) => __seite.evaluate(async (q) => {
         const A = window.__qc, W = ms => new Promise(r => setTimeout(r, ms)); await A.reset(); await W(250);
         const m = document.getElementById('modal-daily-quiz'); m.style.display = 'none'; const toasts = []; window.showProfileToast = t => toasts.push(String(t));
@@ -305,6 +305,7 @@ const K = [
         await _gsArtfotoLaden(); const f = [];
         Q.forEach(q => { const o = q.options, e = DB.filter(s => s.lat === o.art), an = o.answers;
           if (!e.length || !_gsArtfoto(o.art)) f.push(o.art + ': kein Eintrag oder kein Foto');
+          if (!_gsQuizToSupaShape({ id: 'x', question: q.frage, options: o, category: q.kategorie })) f.push(o.art + ': die App sperrt die Frage (_gsTagesGefahr)');
           if (an.length !== 4 || new Set(an).size !== 4 || !an[o.correct] || !o.explanation) f.push(o.art + ': Antworten unvollständig');
           an.forEach((a, i) => { if (i !== o.correct && e.some(s => s.name === a)) f.push(o.art + ': „' + a + '" ist dieselbe Art'); });
           const s = e.length && _gsArtAnzeige(e[0]); if (s && /giftige|stark giftige|essbare/.test(q.frage)) { const gift = /giftig/.test(q.frage); if (gift ? !(s.tox >= 2) : !gsIstEssbar(s)) f.push(o.art + ': die Frage widerspricht der Liste (tox ' + s.tox + ')'); }
