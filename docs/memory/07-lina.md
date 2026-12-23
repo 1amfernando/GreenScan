@@ -471,7 +471,8 @@ sonst nichts warnt und keine Notfall-Zeile steht; nach einem Scan `_gsLinaZusage
    Redensarten („ich koennte kotzen") fallen heraus, bevor eine Regel liest. **Was einen Alarm zurueckhaelt, nimmt seine Wendung weg oder
    gilt fuer seinen TEILSATZ, nie fuer den ganzen Satz**, und nie neben Gift oder etwas Gegessenem: „Kann mir jemand helfen, mein Hund
    knabbert am Oleander" war sonst still. Jede Liste und jede Zeile hat einen Satz in der Sammlung, der ohne sie falsch waere. Faellt
-   die zweite Stufe aus, gilt die erste (`try`). Die Menue-Suche fragt die zweite erst nach `GS_MENU_PAUSE_MS` ohne Taste.
+   die zweite Stufe aus, gilt die erste (`try`). **Eine fremde Verneinung gilt nur vor einem Wort derselben Sprache:** „no" ist spanisch
+   „nicht" und auf Mundart „noch" („hockt nume no apathisch ume" galt als verneint und war still). Die Menue-Suche fragt die zweite erst nach `GS_MENU_PAUSE_MS` ohne Taste.
    Erwachsene mit einem harmlos klingenden Fund: „Mein Mann hat Pilze gegessen" bleibt dringend (seit v33.140), „Mein Mann ass Pilze"
    bekommt die ruhige Zeile (vorher nichts). Ob beides gleich sein soll, entscheidet Fernando; bis dahin nichts daran aendern.
    **3b · „Nicht geprueft" ist keine Stufe 0** (v33.142). Fuer eine Art, die nur ungepruefte Buch-Eintraege kennt, sagt die ARTEN-Zeile

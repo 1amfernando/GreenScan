@@ -517,7 +517,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     sind 44 dringend, sechs bekommen die ruhige Zeile. An 120 neuen Notfällen, gemessen vor dem Anpassen, 109 dringend (vorher 105), an 120
     neuen harmlosen Sätzen kein Alarm. Kein Satz der Repo-Sammlung wird leiser oder lauter. Unterdrücker gelten je Wendung oder Teilsatz (0 von
     217'680 gemischten Sätzen leiser als main). Kein Wurf bei Nicht-Text oder einer kaputten Regel. Die Menü-Suche fragt die zweite Stufe erst
-    nach 600 ms ohne Taste. 25 Gegenproben rot. Offen für Fernando: „Mein Mann hat Pilze gegessen“ (dringend wie auf main; „ass Pilze“ bekommt
+    nach 600 ms ohne Taste. 33 Gegenproben rot. Zweite blinde Runde der Koordination (400 Notfälle: dringend 273 → 311, keiner leiser): zwei
+    Lücken geschlossen. „Vergiftet“ ohne Gift („intoxiqué par les vidéos“, „avvelenato con il giardiniere“) bringt keinen Alarm mehr, solange
+    nichts gegessen wurde. Und „hockt nume no apathisch ume“ galt als verneint: Mundart-„no“ heisst „noch“. Offen für Fernando: „Mein Mann hat Pilze gegessen“ (dringend wie auf main; „ass Pilze“ bekommt
     die ruhige Zeile), „Tox Info“ im Satz, „Kübel“.
 
 ## Offen — Suche
