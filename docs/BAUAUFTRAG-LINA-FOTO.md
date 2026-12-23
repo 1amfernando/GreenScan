@@ -1,6 +1,7 @@
 # Bauauftrag „Foto-Brücke“ — von Lina zum Scanner oder Pflanzendoktor und zurück
 
-> **Nicht gebaut.** Entworfen am 22.12.2026 aus #345 (geschlossen, nicht gemergt), abgeglichen am 23.12.2026 mit `main` cefcf08c
+> **Gebaut am 23.12.2026** (`docs/status/2026-12-23-mf.md`, `scan_check` SL50–SL53). Zwei bewusste Abweichungen: der Pilz-Satz steht nicht an einem
+> laut Liste giftigen Pilz, und Anführungszeichen in der Ursache des Pflanzendoktors bleiben stehen. Der Rest ist der Entwurf, wie er war. Entworfen am 22.12.2026 aus #345 (geschlossen, nicht gemergt), abgeglichen am 23.12.2026 mit `main` cefcf08c
 > (v33.134). Zeilennummern stehen keine da: gesucht wird mit dem Suchmuster. Wer baut, übernimmt den Brett-Eintrag (`nehme <id>`).
 
 **Worum es geht.** Lina sieht kein Foto, und das bleibt so. Wer ihr eines zeigen will, bekommt neben dem Eingabefeld einen festen

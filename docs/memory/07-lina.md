@@ -520,6 +520,10 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
   jeder Schrift (`_gsScanNameLeer`, SL39; „Зверобой“ und „蒲公英“ sind Namen, seit der Pruefung zu #389). Seit A3
   schlaegt Lina einen Scan mit `open_scanner` vor; zurueck geht es ueber „🌿 Lina fragen“ ins zuletzt gezeigte
   Gespraech, mit Bezug, ohne selbst zu senden (SL40).
+- **Lina sieht kein Foto** (Foto-Bruecke, SL50–SL53): 📷 neben dem Feld zeigt nur die Auswahl Scanner oder
+  Pflanzendoktor (`gsLinaFotoWahl`); die getippte Frage reist mit (`_gsLinaFotoFrage*`: Person, 30 Minuten, einmal),
+  kein Rueckweg sendet selbst. Wer eine Ansicht IN Linas Fenster baut, haengt sie an `_gsLinaAnsichtenZu` — sonst
+  verdeckt sie die Antwort, auch die Notfallnummer.
 - Eine Anzeige UNTER einer Antwort (A2a, `_gsLinaArtKarten`): rechnet aus der Antwort
   mit den Regeln der Liste, steht nur auf dem Bildschirm (nicht in `_gsLinaMsgs[].content`,
   nicht im Spiegel), laedt beim Zeichnen nichts und oeffnet ueber Lina, ohne sie zu
