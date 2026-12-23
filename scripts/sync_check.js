@@ -2639,6 +2639,18 @@ const melde = (frage, ok, wie) => {
         raus.dauer = out;
       }
 
+      // (31) Brett 2026-12-02-f159: ein ruhiger Takt zeichnet nichts neu — ein Takt, der etwas las, schon.
+      {
+        const namen = ['renderFavs', 'gsUpdateGartenWidgets', 'renderGarden', 'updateScanHistoryBadge'], alt = {}, n = {};
+        namen.forEach(k => { alt[k] = window[k]; window[k] = function () { n[k] = (n[k] || 0) + 1; return alt[k].apply(this, arguments); }; });
+        const nimmZahl = () => { const s = namen.map(k => k + ':' + (n[k] || 0)).join(' '); namen.forEach(k => { n[k] = 0; }); return s; };
+        try {
+          await takt(); nimmZahl();
+          const m1 = await takt(); raus.zeichnen = { ruhigListe: m1.liste, ruhig: nimmZahl() };
+          cloud.user_gardens = { data: cloud.user_gardens.data, updated_at: stempel() };
+          await takt(); raus.zeichnen.fremd = nimmZahl();
+        } finally { namen.forEach(k => { window[k] = alt[k]; }); }
+      }
     } catch (e) { raus.ausnahme = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
     finally {
       window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.fetch = echt.raw; window.showProfileToast = echt.toast; window.gsAgentScheduleNotifications = echt.agent; window._gsSnapshotAuto = echt.snap;
@@ -2986,7 +2998,7 @@ const melde = (frage, ok, wie) => {
         fb.length === 0 ? 'Plan „' + o.planVorher + '“ bleibt · setLang 1 → 0 (' + o.langNach + ') · Admin 1 bei 503 und zwei Dauerfehler-Takten, beide voll · Ernte und Tagebuch abgelehnt → nicht gestempelt → naechster Takt voll, Ernte da · dauerhaft voll: ' + (o.dauerNein || []).map(x => x.alle).join('/') + ' Anfragen je Takt, Blobs ' + (o.dauerNein || []).map(x => x.blobs).join('/') : fb.join(' · '));
     }
     {
-      const o = h15.dauer || {}, fd = [];
+      const o = h15.dauer || {}, z = h15.zeichnen || {}, fd = [];
       if (h15.ausnahme) fd.push('Ausnahme: ' + h15.ausnahme);
       else {
         const reihe = (o.reihe || []).join(' '), er = (o.ernte || []).join(' ');
@@ -2996,9 +3008,12 @@ const melde = (frage, ok, wie) => {
         if (o.heil !== 'voll ruhig' || o.markeHeil !== '0') fd.push('(30) der Server antwortet wieder „kein Admin“: „' + o.heil + '“, Marke ' + o.markeHeil);
         if (o.neuGezaehlt !== 'voll voll') fd.push('(30) nach einer Antwort beginnt die Zaehlung nicht neu: „' + o.neuGezaehlt + '“');
         if (/ruhig/.test(er) || (o.ernte || []).length !== 8) fd.push('(30) Gegenrichtung: eine dauerhaft nicht lesbare Ernte wurde fuer gelesen genommen: „' + er + '“');
+        if (z.ruhigListe !== RUHIG) fd.push('(31) Aufbau: der Takt war nicht ruhig: ' + z.ruhigListe);
+        if (z.ruhig !== 'renderFavs:0 gsUpdateGartenWidgets:0 renderGarden:0 updateScanHistoryBadge:0') fd.push('(31) ein ruhiger Takt zeichnete neu: ' + z.ruhig);
+        if (/:0/.test(z.fremd || ':0')) fd.push('(31) Gegenrichtung: nach einem fremden Stand wurde nicht gezeichnet: ' + z.fremd);
       }
-      melde('LF4 · Eine dauerhaft scheiternde Admin-Frage macht nur fuenf Takte voll, dann gilt wieder die Viertelstunde',
-        fd.length === 0, fd.length === 0 ? '503: „' + o.reihe.join(' ') + '“ · Ernte 503: achtmal voll' : fd.join(' · '));
+      melde('LF4 · Eine dauerhaft scheiternde Admin-Frage macht nur fuenf Takte voll, dann gilt wieder die Viertelstunde — und ein ruhiger Takt zeichnet nichts neu',
+        fd.length === 0, fd.length === 0 ? '503: „' + o.reihe.join(' ') + '“ · Ernte 503: achtmal voll · ruhig: 0 Zeichnungen, fremd: ' + z.fremd : fd.join(' · '));
     }
     melde('H15h · Ein Konto mit Einstellungs-Zeile und gespeicherter Sprache bleibt ruhig — das Holen der Einstellungen stellt dieselbe Sprache nicht neu ein (kein ungesendeter Zustand, kein fn_user_prefs_save, kein eigener Push, der den naechsten Takt alle Blobs lesen laesst)',
       sp.length === 0,

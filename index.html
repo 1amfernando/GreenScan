@@ -96419,11 +96419,14 @@ async function gsSyncUserDataOnLogin(anlass){
     // Neben-Tabellen: er laeuft in jedem Durchgang, auch im ruhigen Takt. Das kostet dort nichts — er rechnet neben der Liste
     // und laesst sie unberuehrt, wenn nichts anders ist (`unveraendert`); sein Ergebnis steht in window._gsEigeneArtenStand.
     try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('anmelden'); } catch(_){}
-    // UI re-render
+    // UI re-render — nur, wenn dieser Durchgang etwas GELESEN hat (Brett f159). Der ruhige Takt holte drei Stempel:
+    // es gibt nichts Neues zu zeichnen, und alle zwei Minuten klappten sonst offene Gartenkarten zu.
+    if (_vollWeg || _neben) {
     try { if (typeof renderFavs === 'function') renderFavs(); } catch(_){}
     try { if (typeof gsUpdateGartenWidgets === 'function') gsUpdateGartenWidgets(); } catch(_){}
     try { if (typeof renderGarden === 'function') renderGarden(); } catch(_){}
     try { if (typeof updateScanHistoryBadge === 'function') updateScanHistoryBadge(); } catch(_){}
+    }
     // v27.01: Initial-Pull erfolgreich → ab jetzt dürfen auch leere Blobs gepusht werden
     // (legitimes „User hat alles gelöscht"). Vorher blockiert der Boot-Race-Guard leere Pushes.
     // v30.99: NUR wenn wirklich kein Pull fehlgeschlagen ist. Eine leere Antwort ohne
