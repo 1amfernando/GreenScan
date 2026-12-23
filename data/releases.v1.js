@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.106', date: '08.12.2026',
+      headline: 'Lina kennt deinen Scan von eben — auch wenn du sie direkt öffnest',
+      summary: 'A1b. Öffnest du Lina nach einem Scan über ihren eigenen Knopf und fragst „Kann ich das essen?“ oder „Ist die giftig?“, ohne die Art zu nennen, prüft die App Linas Antwort auch gegen den Scan von eben: höchstens 30 Minuten nach dem Scan, nur für die Person, die gescannt hat, und nur für einen Scan, den die App in dieser Sitzung gezeigt hat. Sagt Lina dann ja zu einer giftigen Art, steht eine Warnung über der Antwort, mit der Zeile „Bezogen auf deinen Scan von eben (…):“. Nennt die Frage eine Art, mit der der Scan verwechselt werden kann (laut Artenliste oder den anderen Möglichkeiten des Scans), sagt die Zeile das: „Dein Scan von eben (…) kann mit … verwechselt werden:“. Eine Warnung, die es schon gab, bleibt, wie sie war.',
+      user_summary: 'Lina bezieht „Kann ich das essen?“ jetzt auch dann auf deinen letzten Scan, wenn du sie direkt öffnest.',
+      user_items: [
+        {emoji:'🌿', bold:'Der Scan von eben zählt:', text:' öffnest du Lina nach einem Scan direkt und fragst „Kann ich das essen?“, prüft die App ihre Antwort auch gegen den Scan. Sagt Lina ja zu einer giftigen Art, steht eine Warnung darüber, und eine Zeile sagt, dass sie sich auf deinen Scan bezieht.'},
+        {emoji:'🔀', bold:'Verwechslungen beim Namen:', text:' fragst du bei einer Art nach, mit der deine gescannte Pflanze verwechselt werden kann — etwa „Ist das Bärlauch? Kann ich ihn essen?“ nach einer Herbstzeitlose —, nennt die Warnung genau diese Verwechslung.'},
+        {emoji:'⏱️', bold:'Nur kurz und nur für dich:', text:' das gilt 30 Minuten nach dem Scan, nur für dein Konto und nur für einen Scan, den du in dieser Sitzung gesehen hast.'},
+      ]
+  },
+  {
     v: 'v33.105', date: '08.12.2026',
       headline: 'Vom Scan-Ergebnis mit einem Tipp zu Lina — und sie weiss, was der Scanner gesehen hat',
       summary: 'Scheibe A. Unter jedem Scan-Ergebnis steht „🌿 Lina fragen“. Der Knopf öffnet Lina mit einer vorbelegten Frage zur gescannten Art; gesendet wird erst, wenn du auf Senden tippst. Mit Einblick bekommt Lina das Ergebnis als Angabe der KI, die anderen Möglichkeiten mit der Giftstufe unserer Artenliste, eine Warnung der KI (nie ihre Entwarnung) und die Hinweise der Prüfung, aber kein Foto. Fragst du in diesem Gespräch „Kann ich das essen?“, prüft die Gift-Gegenprobe die gescannte Art mit, auch ohne Einblick, und eine Zeile über der Warnung sagt, dass sie sich auf deinen Scan bezieht. Hat der Scanner nichts bestimmt, fragt das Feld, wie du herausfindest, was es ist. Dazu: der Scan-Chat bekommt über Giftigkeit und Essbarkeit dieselben Angaben, die die Ergebniskarte zeigt (warnt die KI bei einer Art, die unsere Liste als essbar führt, sagt er nicht „essbar“), eine eigene Art mit einer Warnung der KI wird nicht mehr von einem Community-Eintrag derselben Art verdrängt, und eine eigene Art mit „giftig“ ohne Stufe zeigt oben „Giftig (Stufe unbekannt)“.',

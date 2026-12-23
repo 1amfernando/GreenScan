@@ -711,7 +711,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', '08db9abb34344502', 'data/plants.v1.js?v=16'],
+        ['data/plants.v1.js', '3d7d70f90f302b23', 'data/plants.v1.js?v=17'],
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
         ['assets/three.min.js', '9274bbcec8d96168', '/assets/three.min.js'],
@@ -1111,9 +1111,6 @@ const FAELLE = [
         'GS_TRAINING_INTERVALLE[k.b]': 'eigene Leitner-Box (Zahl 1–5), von gsTrainingBuchen gesetzt',
         // v33.72: die vier *_TEMPLATES[sp.cat]-Nachschlaege gibt es nicht mehr — die
         // Fuellfunktionen hatten keinen Aufrufer und sind entfernt (statik_check S5).
-        'CAT_COLORS_W[w.cat]': 'w aus GS_WISSEN, einer festen Liste im Code',
-        'CAT_BG_W[w.cat]': 'w aus GS_WISSEN',
-        'CAT_LABELS_W[w.cat]': 'w aus GS_WISSEN',
         'GS_WETTER_GRENZEN[a.k]': 'a aus einer festen Liste daneben',
         'GS_FARBE_HEX[f.name]': 'f aus der eigenen Farbmessung (gsBildFarben), Namen aus derselben Tabelle',
         'PFLANZ_BODEN_INFO[plant.name]': 'Offline-Chat, plant aus PLANT_DB im Code',
@@ -1441,6 +1438,219 @@ const FAELLE = [
     },
   },
   {
+    name: 'Adressen · keine Weiterleitung fuehrt im Kreis, eine falsche Adresse ist 404, die Sitemap nennt nur eigene Seiten',
+    lauf: async () => {
+      // v33.126. Live gemessen am 22.12.2026: /privacy, /install und /datenschutz liefen im Kreis.
+      // Cloudflare leitet /x.html auf /x um; eine Regel „/x → /x.html" schickt es zurueck.
+      const wurzel = path.resolve(__dirname, '..');
+      const lies = d => fs.readFileSync(path.join(wurzel, d), 'utf8');
+      const regeln = lies('_redirects').split('\n').map(z => z.replace(/#.*/, '').trim()).filter(Boolean).map(z => z.split(/\s+/));
+      const f = [];
+      if (!regeln.some(r => r[0] === '/teilen')) f.push('die Regel /teilen fehlt — der Fall liest offenbar die falsche Datei');
+      regeln.forEach(([von, nach]) => {
+        if (/\.html$/.test(nach)) f.push(von + ' → ' + nach + ': Ziel mit .html — Cloudflare leitet es um, im schlimmsten Fall zurueck');
+        if (von === '/*') f.push('/* → ' + nach + ': jede falsche Adresse bekaeme wieder Status 200');
+        if (von !== '/' && fs.existsSync(path.join(wurzel, von.slice(1) + '.html'))) f.push(von + ': dazu gibt es ' + von.slice(1) + '.html, der Hoster liefert sie ohne Regel aus');
+        if (nach !== '/' && /^\/[a-z]+$/.test(nach) && !fs.existsSync(path.join(wurzel, nach.slice(1) + '.html'))) f.push(von + ' → ' + nach + ': dort liegt keine Seite');
+      });
+      if (!fs.existsSync(path.join(wurzel, '404.html'))) f.push('404.html fehlt — ohne sie liefert Cloudflare fuer jede falsche Adresse die App');
+      const orte = [...lies('sitemap.xml').matchAll(/<loc>https:\/\/green-scan\.ch(\/[^<]*)<\/loc>/g)].map(m => m[1]);
+      if (orte.length < 2) f.push('Sitemap: nur ' + orte.length + ' Adressen gelesen');
+      orte.forEach(o => { if (o !== '/' && !(/^\/[a-z]+$/.test(o) && fs.existsSync(path.join(wurzel, o.slice(1) + '.html')))) f.push('Sitemap nennt ' + o + ' — keine eigene Seite'); });
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: regeln.length + ' Regeln ohne Kreis · 404.html da · Sitemap: ' + orte.join(' ') };
+    },
+  },
+  {
+    name: 'Werbetexte · keine unbelegten Versprechen, keine alten Preise, ueberall dieselbe Artenzahl wie in den Daten',
+    lauf: async () => {
+      // v33.126 (R-01/A9). Gemessen: „#1“, „98%“, „100% offline“, „500 Rezepte“ (es sind 442 + 82 Heilmittel),
+      // „über 3'100“ / „4330+“ neben 3351, „6 Jahre Pro gratis“ fuer CHF 45.60, „Plus CHF 3.90“ (abgeschaltet),
+      // „unbegrenzt“, obwohl der Server Pro bei 2000 Aufrufen je Tag deckelt. Das Changelog bleibt draussen (Protokoll).
+      const vm = require('vm');
+      const W = path.join(__dirname, '..');
+      const lies = d => fs.readFileSync(path.join(W, d), 'utf8');
+      const roh = lies('index.html');
+      const von = roh.indexOf('window.GS_RELEASES'), bis = von < 0 ? -1 : roh.indexOf('\n];', von);
+      const idx = (bis > von ? roh.slice(0, von) + roh.slice(bis) : roh).split('\n').filter(z => !/^\s*(\/\/|\/?\*)/.test(z)).join('\n');
+      const seiten = { 'index.html': idx, 'install.html': lies('install.html'), 'offline.html': lies('offline.html'), 'manifest.json': lies('manifest.json') };
+      const VERBOTEN = [/#1 Natur/, /98 ?% ?Präzision/, /100% offline/, /500 Rezepte/, /Plus \(CHF 3\.90|Plus 3\.90/, /6 Jahre Pro/, /In 30 Sekunden/, /Unbegrenzte KI-Nutzung/, /unbegrenzte KI/,
+        /wissenschaftlichen Quellen/, /auch offline!/, /viele Funktionen sind weiterhin/, /alle wichtigen Inhalte gecached/,
+        /unbegrenzt (&|&amp;) (gratis|kostenlos)/, /Pro für unbegrenzte/, /Anthropic-Key unbegrenzt/, /kein Einzellimit/,
+        // v33.126 (Gegenpruefung vor dem Hochladen)
+        /Mit Pro: unbegrenzt/, /keine Limits/, /eigene[nmrs]? Anthropic-Key/, /% Präzision<|\+ '% Präzision/, /\d+x (mehr|stärker)(?!\/)/,
+        /(?:fact|text):'(?:[^'\\]|\\.)*(klinisch|Studien|wissenschaftlich belegt|genauso effektiv|antibiotisch|nachweislich|erkrankungsrisiko|entgiftung|entzündungshemmend|hustenlindernd|mehr (?:Antioxidantien|Kalzium|Eisen|Vitamine?|Omega-3-Fettsäuren)(?: [A-Z])? als)/i, /stärkt das Immunsystem\.',fact/, /Experten\/App/];
+      const f = [];
+      Object.keys(seiten).forEach(n => VERBOTEN.forEach(r => { const m = seiten[n].match(r); if (m) f.push(n + ': „' + m[0] + '“'); }));
+      const fenster = {};
+      vm.runInNewContext(lies('data/plants.v1.js'), { window: fenster });
+      const norm = vm.runInNewContext('(' + roh.match(/function _gsNormLat\(s\)\{[\s\S]*?\n\}/)[0] + ')');
+      const arten = new Set(fenster.DB.map(x => x.lat ? norm(x.lat) : '').filter(Boolean)).size;
+      let gelesen = 0;
+      Object.keys(seiten).forEach(n => {
+        for (const m of seiten[n].replace(/\\u2019/g, '’').matchAll(/(\d(?:\\?['’]?\d){3})\+? (?:Schweizer )?Arten(?! in 4)/g)) {
+          gelesen++;
+          const z = Number(m[1].replace(/\D/g, ''));
+          if (z !== arten) f.push(n + ': „' + m[0] + '“ statt ' + arten);
+        }
+      });
+      if (gelesen < 8) f.push('nur ' + gelesen + ' Artenzahlen gelesen — das Muster greift nicht mehr');
+      if (f.length) return { ok: false, warum: f.length + ' Befunde: ' + f.slice(0, 20).join(' · ') };
+      return { ok: true, info: gelesen + ' Angaben, alle ' + arten + ' Arten · ' + VERBOTEN.length + ' Muster ohne Treffer' };
+    },
+  },
+  {
+    name: 'Rezepte · kein Vitamin-C-Vergleich ohne Beleg (r_hagebutte_tee_2, r_sanddorn_marmelade)',
+    lauf: async () => {
+      // v33.126 (A-07): „20x mehr Vitamin C als Zitronen“ stand ohne Quelle in Tipp und Notiz.
+      const idx = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+      const zeilen = idx.split('\n').filter(z => /\b(tip|notes): ?'/.test(z));
+      if (zeilen.length < 100) return { ok: false, warum: 'nur ' + zeilen.length + ' Zeilen mit tip/notes gelesen' };
+      const t = zeilen.filter(z => /mehr Vitamin C als|mehr als Zitrone/.test(z));
+      if (t.length) return { ok: false, warum: t.length + ' Vergleiche: ' + t.map(z => (z.match(/(tip|notes): ?'[^']*'/) || [''])[0]).join(' · ') };
+      return { ok: true, info: zeilen.length + ' Tipps und Notizen ohne den Vergleich' };
+    },
+  },
+  {
+    name: 'Gefahrentexte · kein Geruch, Ring oder Haustest trennt essbar von tödlich; jedes Bärlauch-Rezept warnt gleich; rohes Kraut in Öl nie auf Vorrat; wer einen tödlichen Doppelgänger hat, sagt es in der Warnung',
+    lauf: async () => {
+      // v33.126. Gemessen auf main: „Knoblauchgeruch = Bärlauch“ (der Geruch haftet nach dem ersten Blatt an den Fingern), „Der Geruch ist
+      // der beste Test“ beim Knollenblätterpilz, „kein Ring am Stiel = Gifthäubling“ (er trägt einen), „Daumentest“ bei Täublingen.
+      // Von 26 Bärlauch-Rezepten nannten 21 die Herbstzeitlose nicht; „2 Wochen bei Zimmertemperatur“ für Knoblauch in Öl (Botulismus).
+      const idx = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+      const f = [];
+      [/Dann ist es Bärlauch/, /Knoblauch(?:geruch|duft) ?= ?Bärlauch/, /bestätigt Bärlauch/, /ist sicherstes Merkmal/, /mit dem Daumentest/, /kein Ring am Stiel = /, /Geruch ist der beste Test/,
+        /riechen immer (?:leicht nach Mehl|mehlartig)/, /Erkennbar am süssen Mandelgeruch/, /ein zuverlässiges Erkennungsmerkmal/, /Winterwanderwege sind blau-weiss/]
+        .forEach(r => { const m = idx.match(r); if (m) f.push('„' + m[0] + '“'); });
+      const r = await __seite.evaluate(() => {
+        const baer = recipesData.filter(x => (x.plantIds || []).indexOf('P001') >= 0);
+        const oel = recipesData.filter(x => x.type === 'recipes' && (x.cat === 'oel' || /öl(?![a-zäöü])|in Öl/i.test(x.title)) && /öl/i.test(JSON.stringify(x.ingredients)));
+        const pesto = recipesData.filter(x => /pesto/i.test(x.title));
+        const wochen = x => /Wochen?|Monate?|Zimmertemperatur|Raumtemperatur/.test(JSON.stringify([x.time, x.steps, x.tip]).replace(/Eingefroren mehrere Monate haltbar/, ''));
+        const art = id => DB.find(x => x.id === id) || {};
+        return {
+          baer: baer.length, ohne: baer.filter(x => !/Herbstzeitlose \(tödlich\)/.test(x.warning || '') || !/Maiglöckchen/.test(x.warning) || !/Stiel pro Blatt/.test(x.warning)).map(x => x.id),
+          oel: oel.length, lang: oel.filter(x => wochen(x) || !/Botulismus/.test(x.warning || '')).map(x => x.id), pesto: pesto.filter(wochen).map(x => x.id),
+          ring: ['F061', 'PI010', 'PI_K003', 'PI_K005'].filter(id => !/Gifthäubling/.test(art(id).lookalike || '') || /ohne (?:Stiel)?ring/i.test(art(id).lookalike)),
+          // „tödlich“ im Verwechslungs-Text ODER ein tödlicher Name ohne das Wort (Zucht-Champignon: „Knollenblätterpilz“, Warnung: „Keine bekannten Risiken“)
+          still: DB.filter(x => x.edible && /tödlich|lebensgef|knollenbl|häubling|risspilz|rissling|gift(?:ige )?(?:schirm|trichter)|rauk[oö]pf(?!röhr)|pantherp|lorchel|schierling|hundspeters|herbstzeit|maiglöck|germer|sadebaum|tollkirsch|eisenhut/i.test(x.lookalike || '') &&
+            !/tödlich|lebensgef|gift|verwechs/i.test(x.warning || '')).map(x => x.id),
+          riecht: DB.filter(x => /riechen!|geruch (?:und stängel )?prüfen|riecht NICHT nach/i.test([x.warning, x.lookalike, x.desc].join(' '))).map(x => x.id),
+          quiz: GS_QUIZ_FALLBACK_POOL.length < 40 ? ['nur ' + GS_QUIZ_FALLBACK_POOL.length + ' Fragen'] : GS_QUIZ_FALLBACK_POOL.filter(q => q.options.some(o => o.correct && /geruch|riech|duft/i.test(o.text))).map(q => q.id),
+          nase: baer.filter(x => /Geruchsprobe|\(Geruch(?: prüfen)?!\)/.test(JSON.stringify(x.steps))).map(x => x.id),
+        };
+      });
+      if (r.baer < 20 || r.oel < 10) return { ok: false, warum: 'nur ' + r.baer + ' Bärlauch- und ' + r.oel + ' Öl-Rezepte gelesen — das Muster greift nicht mehr' };
+      if (r.ohne.length) f.push('Bärlauch ohne volle Warnung: ' + r.ohne.join(', '));
+      if (r.lang.length) f.push('Öl auf Vorrat oder ohne Botulismus-Warnung: ' + r.lang.join(', '));
+      if (r.pesto.length) f.push('Pesto wochenlang: ' + r.pesto.join(', '));
+      if (r.ring.length) f.push('Gifthäubling fehlt oder „ohne Ring“: ' + r.ring.join(', '));
+      if (r.still.length) f.push('tödlicher Doppelgänger, die Warnung nennt keine Gefahr: ' + r.still.join(', '));
+      if (r.nase.length) f.push('Bärlauch nur mit der Nase geprüft: ' + r.nase.join(', '));
+      if (r.riecht.length) f.push('Art nur mit der Nase geprüft: ' + r.riecht.join(', '));
+      if (r.quiz.length) f.push('Quiz lehrt den Geruch als Merkmal: ' + r.quiz.join(', '));
+      if (f.length) return { ok: false, warum: f.length + ' Befunde: ' + f.join(' · ') };
+      return { ok: true, info: r.baer + ' Bärlauch-Rezepte, ' + r.oel + ' Öl-Rezepte, keine essbare Art mit tödlichem Doppelgänger ohne Warnung' };
+    },
+  },
+  {
+    name: 'Mein Plan · ohne Antwort vom Server steht dort nicht „0 von 0 übrig“, und jeder Plan nennt SEIN Tageslimit',
+    lauf: async () => {
+      // v33.126. Gemessen: sbFetch wirft ohne Netz nicht, es gibt { error } zurück; ein Gast bekommt { allowed:false, reason:'auth' }.
+      // Beides ohne `limit` — das Fenster rechnete „0 von 0 übrig“. Und ein altes Plus-Abo las „bis 2000“, der Server gibt ihm 200.
+      const r = await __seite.evaluate(async () => {
+        const echt = window.sbFetch, alt = localStorage.getItem('gs_abo_plan'), aus = {};
+        const lies = async (plan, antwort) => {
+          localStorage.setItem('gs_abo_plan', plan); window.sbFetch = async () => antwort;
+          await gsOpenMyPlan();
+          return document.getElementById('gs-nl-modal').innerText;
+        };
+        try {
+          aus.fehler = await lies('free', { error: { message: 'Failed to fetch', status: 0 } });
+          aus.gast = await lies('free', { data: { allowed: false, reason: 'auth' }, error: null });
+          aus.zahl = await lies('free', { data: { allowed: true, used: 3, limit: 15, remaining: 12, unlimited: false }, error: null });
+          aus.plus = await lies('plus', {});
+          aus.pro = await lies('pro', {});
+        } finally {
+          window.sbFetch = echt; closeModal('gs-nl-modal');
+          if (alt === null) localStorage.removeItem('gs_abo_plan'); else localStorage.setItem('gs_abo_plan', alt);
+        }
+        return aus;
+      });
+      const f = [];
+      ['fehler', 'gast'].forEach(k => { if (/0 von 0/.test(r[k])) f.push(k + ': „0 von 0 übrig“'); });
+      if (!/nicht abrufbar/.test(r.fehler)) f.push('fehler: kein Hinweis');
+      if (!/12 von 15/.test(r.zahl)) f.push('ein echtes Kontingent fehlt');
+      if (!/Bis 200 KI/.test(r.plus)) f.push('Plus nennt nicht 200');
+      if (!/Bis 2000 KI/.test(r.pro)) f.push('Pro nennt nicht 2000');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Fehler, Gast, Zahl, Plus 200, Pro 2000' };
+    },
+  },
+  {
+    name: 'Navigation · jeder Zurueck-Druck wirkt, die Kamera bleibt aus, kein Uebergang bleibt haengen, kein Bildschirm ragt hinaus, der Scrollstand bleibt, ein Tipp daneben schliesst den Aufgaben-Zettel',
+    lauf: async () => {
+      // v33.126. Fuenf Funde an der sichtbaren App: Karte → Garten → Zurueck → Karte → Zurueck → KARTE; die Kamera
+      // startete auf der Startseite, wenn man den Scanner in 200 ms wieder verliess; `both` liess auf bis zu 17 Elementen
+      // einen transform stehen; „Mehr" war 101 px zu breit; „Wissen" sprang beim Zurueckkommen nach oben.
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(z => setTimeout(z, ms));
+        const f = []; const kamera = window.initScanner; let starts = 0;
+        window.initScanner = function () { starts++; };
+        try {
+          switchTab('home'); await W(60); _gsNavStack.length = 0; _gsNavStack.push('home');
+          switchTab('map'); await W(40); switchTab('garden'); await W(40);
+          const weg = []; for (let i = 0; i < 2; i++) { gsGoBack(); await W(40); weg.push(_gsCurrentTab); }
+          if (weg.join() !== 'map,home') f.push('Karte → Garten → 2× Zurueck ergibt ' + weg.join(' → ') + ' (erwartet map → home)');
+          switchTab('scanner'); await W(40); switchTab('home'); await W(320);
+          if (starts) f.push('die Kamera startet, obwohl der Scanner schon verlassen ist');
+          switchTab('scanner'); await W(320);
+          if (starts !== 1) f.push('Gegenrichtung: wer beim Scanner bleibt, bekommt ' + starts + ' Kamera-Starts (erwartet 1)');
+          const ids = Array.from(document.querySelectorAll('.screen')).map(x => x.id.slice(7)); let gesehen = 0;
+          for (const t of ids) {
+            switchTab(t === 'home' ? 'favs' : 'home'); await W(20); switchTab(t);
+            const s = document.getElementById('screen-' + t); const n = [s].concat(Array.from(s.children)).filter(e => e.getAnimations().some(a => a.playState === 'running')).length;
+            if (n > 2) f.push(t + ': ' + n + ' Uebergaenge zugleich');
+            // nicht fest warten: auf einem langsamen Rechner laeuft der Uebergang nach 260 ms noch
+            let rest = 1; for (let i = 0; i < 40 && rest; i++) { await W(50); rest = [s].concat(Array.from(s.children)).filter(e => getComputedStyle(e).transform !== 'none').length; }
+            gesehen++;
+            if (rest) f.push(t + ': ' + rest + ' Element(e) behalten einen transform');
+            // Zierde (position:absolute) darf ueberstehen, Inhalt nicht. Waagrecht rollende Leisten sind gewollt.
+            const R = s.getBoundingClientRect();
+            const breit = Array.from(s.querySelectorAll('div,section,button,ul,table')).find(e => { const b = e.getBoundingClientRect(); if (!b.width || b.right <= R.right + 2) return false;
+              for (let p = e; p && p !== s; p = p.parentElement) { const c = getComputedStyle(p); if (c.position === 'absolute' || c.position === 'fixed' || (p !== e && c.overflowX !== 'visible')) return false; } return true; });
+            if (breit) f.push(t + ': ragt ' + Math.round(breit.getBoundingClientRect().right - R.right) + ' px hinaus (' + (breit.id || breit.textContent.trim().slice(0, 24)) + ')');
+          }
+          if (gesehen < 12) f.push('nur ' + gesehen + ' Bildschirme gesehen');
+          switchTab('wissen'); const w = document.getElementById('screen-wissen');
+          for (let i = 0; i < 60 && w.scrollHeight < w.clientHeight + 250; i++) await W(50);
+          w.scrollTop = 200; const vor = w.scrollTop;
+          switchTab('garden'); await W(60); gsGoBack(); await W(120);
+          if (vor < 100) f.push('„Wissen" liess sich nicht scrollen (' + vor + ') — Fall nicht hergestellt');
+          else if (Math.abs(w.scrollTop - vor) > 20) f.push('„Wissen" steht nach dem Zurueck bei ' + w.scrollTop + ' statt ' + vor);
+          // Zettel: die Faelligkeit stellt der Fall selbst her (fruehere Faelle haken ab).
+          const p = myPlants.find(x => x && x.tasks && x.tasks.water && x.tasks.water.active); const pop = document.getElementById('gs-task-note-pop');
+          if (!p) f.push('keine Pflanze mit Giess-Aufgabe — Zettel nicht pruefbar');
+          else {
+            const alt = p.tasks.water.lastDone, ver = p.tasks.water.snoozedUntil;
+            try {
+              p.tasks.water.lastDone = new Date(Date.now() - 60 * 864e5).toISOString(); delete p.tasks.water.snoozedUntil;
+              switchTab('favs'); await W(60); gsRenderTaskNote(); gsToggleTaskNote(true); gsToggleTaskNote();
+              const auf = () => pop.style.display !== 'none' && !!pop.innerHTML;
+              if (!auf()) f.push('der Aufgaben-Zettel geht nicht auf — Fall nicht hergestellt');
+              else {
+                pop.firstElementChild.click(); if (!auf()) f.push('ein Tipp IN den Aufgaben-Zettel schliesst ihn');
+                document.getElementById('screen-favs').click(); if (auf()) f.push('der Aufgaben-Zettel bleibt nach einem Tipp daneben offen');
+              }
+            } finally { p.tasks.water.lastDone = alt; if (ver !== undefined) p.tasks.water.snoozedUntil = ver; gsToggleTaskNote(true); }
+          }
+          return { f, gesehen };
+        } finally { window.initScanner = kamera; try { switchTab('home'); } catch (_) {} }
+      });
+      if (r.f.length) return { ok: false, warum: r.f.slice(0, 6).join(' · ') };
+      return { ok: true, info: r.gesehen + ' Bildschirme · Zurueck zaehlt jeden Druck · Kamera nur beim Scanner · nichts bleibt haengen, nichts ragt hinaus · Zettel schliesst' };
+    },
+  },
+  {
     name: 'Zweite Sitzung · die Artenliste sieht beim zweiten Start aus wie beim ersten — keine Aufbereitung im Arbeitsspeicher haengt an einem Schalter im Geraetespeicher',
     lauf: async () => {
       // v33.72. Gemessen: `gsNormalizeCatEmojis` und `gsAutoFillLookalikes` bereiten
@@ -1709,7 +1919,7 @@ const FAELLE = [
         'icons': 'PWA-Icons aus manifest.json',
         '.well-known': 'assetlinks.json — die Android-App weist sich damit aus',
       };
-      const DATEI_OEFFENTLICH = /^(index\.html|install\.html|offline\.html|privacy\.html|manifest\.json|sw\.js|robots\.txt|sitemap\.xml|_headers|_redirects|favicon\.ico|favicon-\d+\.png|apple-touch-icon\.png)$/;
+      const DATEI_OEFFENTLICH = /^(index\.html|install\.html|offline\.html|privacy\.html|404\.html|manifest\.json|sw\.js|robots\.txt|sitemap\.xml|_headers|_redirects|favicon\.ico|favicon-\d+\.png|apple-touch-icon\.png)$/;
       const OHNE_BELANG = { '.gitignore': 'eine Liste von Dateinamen, kein Inhalt' };
       let eintraege;
       try {
@@ -1948,6 +2158,359 @@ const FAELLE = [
       });
       if (!t.ueberfaellig || !t.heute) return { ok: false, warum: 'Aufgaben-Zustaende unvollstaendig: ' + t.ueberfaellig + ' ueberfaellig, ' + t.heute + ' heute faellig (beide muessen vorkommen — sonst misst „Heute zu tun" nur die halbe Wahrheit)' };
       return { ok: true, info: Object.entries(r).map(([k, v]) => k + ' ' + v[1]).join(' · ') + ' · davon ' + t.ueberfaellig + ' ueberfaellig, ' + t.heute + ' heute' };
+    },
+  },
+  {
+    name: 'Verlassener Bildschirm · „Marktplatz konnte nicht geladen werden" kommt nicht mehr auf der Startseite — auf dem Marktplatz selbst schon',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(x => setTimeout(x, ms));
+        const altF = window.sbFetch, altT = window.gsToast; const meld = [];
+        window.sbFetch = () => W(150).then(() => ({ data: null, error: { message: 'Netz' } }));
+        window.gsToast = m => meld.push(String(m));
+        try {
+          switchTab('market'); await W(20); switchTab('home'); await W(300);
+          const weg = meld.filter(m => m.includes('Marktplatz')).length;
+          meld.length = 0; switchTab('market'); for (let i = 0; i < 60 && !meld.length; i++) await W(50); await W(100);
+          const da = meld.filter(m => m.includes('Marktplatz')).length;
+          return { weg, da };
+        } finally { window.sbFetch = altF; window.gsToast = altT; switchTab('home'); }
+      });
+      return (r.weg === 0 && r.da === 1) ? { ok: true, info: 'verlassen 0 · dort 1' } : { ok: false, warum: 'Meldungen verlassen/dort: ' + r.weg + '/' + r.da };
+    },
+  },
+  {
+    name: 'Saisonkalender · das Zierbild im Kopf ragt nicht ueber den Rand (v33.126: 10 px)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        switchTab('season'); await new Promise(x => setTimeout(x, 700));
+        const s = document.getElementById('screen-season'); const w = { breit: s.scrollWidth, platz: s.clientWidth };
+        switchTab('home'); return w;
+      });
+      return (r.platz > 0 && r.breit <= r.platz) ? { ok: true, info: r.breit + ' von ' + r.platz + ' px' } : { ok: false, warum: 'scrollWidth ' + r.breit + ' bei ' + r.platz + ' px' };
+    },
+  },
+  {
+    name: 'Kopfzeilen · Titel und Untertitel stehen untereinander, nicht nebeneinander (v33.126: Saison, Community, Rezepte, Heilmittel)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const schief = [];
+        for (const [t, key] of [['season', 'season_subtitle'], ['social', 'social_sub'], ['recipes', 'recipes_sub'], ['remedies', 'remedies_sub']]) {
+          switchTab(t); await new Promise(x => setTimeout(x, 700));
+          const sub = document.querySelector('#screen-' + t + ' [data-i18n="' + key + '"]');
+          const titel = sub.previousElementSibling.getBoundingClientRect(), u = sub.getBoundingClientRect();
+          if (!(u.width > 0 && u.top >= titel.bottom - 1)) schief.push(t);
+        }
+        switchTab('home'); return schief;
+      });
+      return r.length ? { ok: false, warum: 'daneben statt darunter: ' + r.join(', ') } : { ok: true, info: '4 Koepfe' };
+    },
+  },
+  {
+    // Die Karte ist durch eine CSS-Klasse zu, gefragt wurde `style.display`: der erste Tipp tat nichts, erst der zweite klappte sie auf.
+    name: 'Meine Pflanzen · der erste Tipp klappt die Karte auf, und „Heute fällig“ führt auch von „Garten“ zu den Aufgaben (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(x => setTimeout(x, ms));
+        switchTab('favs'); await W(500);
+        const k = document.querySelector('#screen-favs .plant-card-head[data-action="toggle"]'); if (!k) { switchTab('home'); return null; }
+        const zu = () => getComputedStyle(k.parentElement.querySelector('.plant-card-expand')).display === 'none', vor = zu();
+        k.click(); const eins = zu(); k.click(); const zwei = zu();
+        const auf = document.getElementById('plants-due-section'), faellig = auf.style.display !== 'none';
+        gsFavsSwitchSub('outdoor'); document.getElementById('plants-stat-due').click(); const da = auf.getClientRects().length > 0;
+        gsFavsSwitchSub('indoor'); switchTab('home'); return { vor, eins, zwei, faellig, da };
+      });
+      if (!r) return { ok: false, warum: 'keine Pflanzenkarte da — der Fall misst nichts' };
+      if (!r.faellig) return { ok: false, warum: 'keine fällige Aufgabe da — der Fall misst nichts' };
+      if (!r.da) return { ok: false, warum: '„Heute fällig“ bei „Garten“: die Aufgaben bleiben verborgen' };
+      return (r.vor && !r.eins && r.zwei) ? { ok: true, info: 'zu → auf → zu' } : { ok: false, warum: 'zu vorher/nach 1/nach 2: ' + [r.vor, r.eins, r.zwei].join('/') };
+    },
+  },
+  {
+    // Im April steht Salat unter Aussaat, Pflanzen und Ernte. Alle drei trugen dieselbe Kennung: der Tipp auf die zweite öffnete die erste.
+    name: 'Tote Tipps · in der Saison klappt die getippte Karte auf, der Karten-Filter zeigt die Auswahl, 145 und 144 sind anrufbar (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(x => setTimeout(x, ms)), monat = currentSeasonMonth;
+        const waehle = i => selectSeasonMonth(i, document.querySelectorAll('#month-tabs button')[i]);
+        switchTab('season'); await W(400); waehle(3); await W(60);
+        const je = {}; document.querySelectorAll('#screen-season [onclick^="toggleSeasonDetail"]').forEach(k => { const n = k.children[0].children[1].children[0].textContent.trim(); (je[n] = je[n] || []).push(k); });
+        const name = Object.keys(je).find(n => je[n].length > 1), auf = k => k.lastElementChild.style.display === 'block', w = { name, mehrfach: Object.keys(je).filter(n => je[n].length > 1).length };
+        if (name) { je[name][1].click(); w.zweite = auf(je[name][1]); w.erste = auf(je[name][0]); }
+        waehle(monat);
+        const chips = document.querySelectorAll('.gs-cat-chip'), aussehen = e => { const c = getComputedStyle(e); return [c.backgroundColor, c.boxShadow, c.borderTopColor, c.color].join('|'); };
+        const v = aussehen(chips[1]); gsFilterMarkers('pilz', chips[1]); w.filter = aussehen(chips[1]) !== v; gsFilterMarkers('all', chips[0]);
+        const kasten = [...document.querySelectorAll('#app div')].filter(e => /^\s*Vergiftungsverdacht\?/.test(e.textContent)).pop();
+        w.anruf = kasten ? [...kasten.querySelectorAll('a')].map(a => a.getAttribute('href')).join() : 'kein Kasten'; switchTab('home'); return w;
+      });
+      if (!r.name) return { ok: false, warum: 'nichts zu messen: ' + JSON.stringify(r) };
+      const f = []; if (!r.zweite || r.erste) f.push(r.name + ': zweite Karte ' + (r.zweite ? 'auf' : 'zu') + ', erste ' + (r.erste ? 'auf' : 'zu'));
+      if (!r.filter) f.push('der gewählte Karten-Filter sieht aus wie die anderen');
+      if (r.anruf !== 'tel:145,tel:144') f.push('Notfall-Kasten: ' + (r.anruf || 'keine Telefon-Links'));
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: r.mehrfach + ' Pflanzen stehen mehrfach' };
+    },
+  },
+  {
+    name: 'Saison-Pilze · „Zurück" schliesst das Vollbild, statt darunter den Tab zu wechseln (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(x => setTimeout(x, ms));
+        switchTab('home'); switchTab('season'); await W(300); gsOpenSaisonPilze(); await W(300);
+        const art = gsZurueck(); await W(100);
+        const w = { art, offen: !!document.getElementById('saison-pilze-screen'), tab: _gsCurrentTab }; switchTab('home'); return w;
+      });
+      return (r.art === 'overlay' && !r.offen && r.tab === 'season') ? { ok: true, info: 'geschlossen, Tab bleibt' } : { ok: false, warum: JSON.stringify(r) };
+    },
+  },
+  {
+    // Vor initWissen() zeichnete renderWissen() eine kurze Liste: die Seite schrumpfte, der Browser schob sie nach oben.
+    name: 'Wissen · wer zurückkommt, landet an derselben Stelle, auch ganz unten (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(x => setTimeout(x, ms)), s = document.getElementById('screen-wissen');
+        switchTab('home'); switchTab('wissen'); await W(700); s.scrollTop = s.scrollHeight; await W(80);
+        const vor = s.scrollTop; switchTab('home'); await W(400); switchTab('wissen'); await W(700);
+        const nach = s.scrollTop; switchTab('home'); return { vor: Math.round(vor), nach: Math.round(nach) };
+      });
+      if (r.vor < 600) return { ok: false, warum: 'die Seite ist nur ' + r.vor + ' px lang — der Fall misst nichts' };
+      return Math.abs(r.vor - r.nach) <= 4 ? { ok: true, info: r.vor + ' → ' + r.nach + ' px' } : { ok: false, warum: 'vorher ' + r.vor + ' px, nachher ' + r.nach + ' px' };
+    },
+  },
+  {
+    // Sechs Reiter (Pilze, Wassergarten, Vögel, Alpen, Zimmer, Besucher) zeigten nur den Titelkasten: showWissen kannte sie nicht.
+    name: 'Wissen · jeder Reiter hat einen eigenen Titel und zeigt oder lädt Inhalt (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(x => setTimeout(x, ms)), leer = [], ohne = [];
+        switchTab('home'); switchTab('wissen'); await W(500);
+        const el = document.getElementById('wissen-content'), K = [...document.querySelectorAll('#wissen-nav .recipe-cat')];
+        for (const k of K) {
+          k.click(); await W(15);
+          if (el.children.length < 2) leer.push(k.textContent.trim());
+          if (/Gartenwissen/.test((el.firstElementChild || el).textContent)) ohne.push(k.textContent.trim());
+        }
+        K[0].click(); await W(120); switchTab('home'); return { n: K.length, leer, ohne };
+      });
+      if (r.n < 12) return { ok: false, warum: 'nur ' + r.n + ' Reiter gefunden — der Fall misst nichts' };
+      return r.leer.length || r.ohne.length ? { ok: false, warum: 'leer: ' + (r.leer.join(', ') || '—') + ' · ohne eigenen Titel: ' + (r.ohne.join(', ') || '—') } : { ok: true, info: r.n + ' Reiter' };
+    },
+  },
+  {
+    // Das Pilz-Register nennt die Speise-Morchel „Speisepilz“ und sagt nur „gekocht oder gebraten“; die Artenliste der App warnt.
+    name: 'Pilz-Steckbrief · die Warnung der Artenliste steht auch dort (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        for (let i = 0; i < 40 && !(typeof DB !== 'undefined' && DB.length > 1000); i++) await new Promise(x => setTimeout(x, 100));
+        const echt = window.sbFetch, bild = (lat, essbar) => {
+          const d = document.createElement('div');
+          d.innerHTML = _gsWave9RenderMushroom({ slug: 'pruef', scientific_name: lat, common_name_de: 'Prüfpilz', edibility: essbar, cooking_preparation: 'gebraten' }, gsHTMLEscape);
+          return (d.querySelector('.danger-box') || { textContent: '' }).textContent.trim();
+        };
+        window.sbFetch = async () => ({ data: [] });
+        try { const aus = { n: DB.length, morchel: bild('Morchella esculenta', 'speisepilz'), steinpilz: bild('Boletus edulis', 'speisepilz') }; await new Promise(x => setTimeout(x, 90)); return aus; }
+        finally { window.sbFetch = echt; }
+      });
+      if (r.n < 1000) return { ok: false, warum: 'die Artenliste ist nicht da (' + r.n + ') — der Fall misst nichts' };
+      if (!/roh giftig/i.test(r.morchel)) return { ok: false, warum: 'Speise-Morchel ohne Warnung: „' + r.morchel + '“' };
+      return r.steinpilz ? { ok: false, warum: 'Steinpilz mit Warnung: „' + r.steinpilz + '“' } : { ok: true, info: r.morchel.slice(0, 70) };
+    },
+  },
+  {
+    // Die Tabelle onboarding_highlights hält den Stand von Juni 2026 und überschrieb damit den Text der App.
+    name: 'Startbildschirm · die Karten behalten den Text der App, auch wenn die Tabelle einen anderen liefert (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const echt = window.sbFetch, stand = _gsOnbHlState, host = document.getElementById('onb-highlights');
+        if (!host) return { fehlt: true };
+        window.sbFetch = async () => ({ data: [{ key: 'onb_hl_mushroom', emoji: '🍄', title: 'Pilze sicher bestimmen', subtitle: 'x' }, { key: 'onb_hl_neu', emoji: '🆕', title: 'Neue Karte', subtitle: 'y' }] });
+        try { _gsOnbHlState = null; gsOnbRenderHighlights(); await new Promise(x => setTimeout(x, 60)); const it = _gsOnbHlState.items; clearInterval(_gsOnbHlState.timer); return { titel: it.map(i => i.title) }; }
+        finally { window.sbFetch = echt; if (stand) _gsOnbHlState = stand; }
+      });
+      if (r.fehlt) return { ok: false, warum: '#onb-highlights fehlt — der Fall misst nichts' };
+      return r.titel.join('|') === 'Pilze kennenlernen|Neue Karte' ? { ok: true, info: r.titel.join(' · ') } : { ok: false, warum: r.titel.join(' · ') };
+    },
+  },
+  {
+    name: 'Feld-Namen · ein Feld, das nur seinen Platzhalter hat, heisst danach und merkt sich das deutsche Original für den Sprachwechsel (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const f = document.createElement('input'); f.placeholder = 'Pflanzen suchen'; document.body.appendChild(f);
+        for (let i = 0; i < 30 && !f.getAttribute('aria-label'); i++) await new Promise(x => setTimeout(x, 100));
+        const w = { name: f.getAttribute('aria-label'), merk: f.getAttribute('data-i18n-orig-aria-label') }; f.remove();
+        // Start auf Französisch: der Platzhalter ist schon übersetzt, gemerkt gehört trotzdem das Original.
+        // Und die Überschrift über einem Foto-Feld benennt es, ohne beim Antippen die Kamera zu öffnen.
+        const k = document.createElement('div');
+        k.innerHTML = '<input data-i18n-orig-placeholder="Pflanzen suchen" placeholder="Rechercher une plante"><div><label>Foto wählen</label><input type="file" id="gs-pruef-foto"></div>';
+        document.body.appendChild(k); const [g, h] = k.querySelectorAll('input');
+        for (let i = 0; i < 30 && !(g.getAttribute('aria-label') && h.getAttribute('aria-labelledby')); i++) await new Promise(x => setTimeout(x, 100));
+        w.fr = g.getAttribute('data-i18n-orig-aria-label'); w.foto = !!h.getAttribute('aria-labelledby') && !k.querySelector('label').htmlFor; k.remove(); return w;
+      });
+      return r.name && r.merk === 'Pflanzen suchen' && r.fr === 'Pflanzen suchen' && r.foto ? { ok: true, info: r.name } : { ok: false, warum: JSON.stringify(r) };
+    },
+  },
+  {
+    // Marktplatz, Beitraege und Rueckmeldungen gehoeren anderen; das Einspielen liest sie nicht einmal.
+    name: 'Meine Daten als Datei · nur eigene Daten, und davon alles (v33.126)',
+    lauf: async () => {
+      const k = await __seite.evaluate(() => Object.keys(_gsBackupDaten()));
+      const fremd = k.filter(x => /market|listing|social|post|feedback|communit/i.test(x));
+      const fehlt = ['gardens', 'plantings', 'myPlants', 'deadPlants', 'prefs', 'geraete', 'messwerte'].filter(x => k.indexOf(x) < 0);
+      if (fremd.length || fehlt.length) return { ok: false, warum: 'fremd: ' + (fremd.join(', ') || '—') + ' · fehlt: ' + (fehlt.join(', ') || '—') };
+      // Die mitgelieferten Rezepte hat jede App — in die Datei gehören die eigenen.
+      const z = await __seite.evaluate(() => { const e = { id: 'r_1234567890123', title: 'Eigenes' }; recipesData.push(e); try { const d = _gsBackupDaten(); return { da: d.recipesData.includes(e), n: d.recipesData.length + d.remediesData.length, alle: recipesData.length + remediesData.length }; } finally { recipesData.pop(); } });
+      if (!z.da || z.n > 5) return { ok: false, warum: z.n + ' Rezepte in der Datei, das eigene ' + (z.da ? 'dabei' : 'FEHLT') };
+      return { ok: true, info: k.length + ' Felder, ' + z.n + ' von ' + z.alle + ' Rezepten' };
+    },
+  },
+  {
+    // „Zurück“ und Escape schliessen ein Fenster über closeModal, das Kreuz über seine eigene Funktion. Nur die machte die
+    // Kamera aus. Und eine Kamera, die erst nach dem Verlassen antwortet, lief auf dem nächsten Bildschirm weiter.
+    name: 'Kamera · sie geht mit ihrem Fenster aus, und nach dem Verlassen fängt keine mehr an (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(x => setTimeout(x, ms)), md = navigator.mediaDevices, echt = md && md.getUserMedia, f = [], alt = { frei: cameraPermGranted, stand: window.gsPermState.camera, linse: window._gsCamFacing, geteilt: window._gsSharedCameraStream };
+        if (!echt) return { f: ['navigator.mediaDevices fehlt — der Fall misst nichts'], n: 0 };
+        const spuren = [], takte = []; let nach = 0, fragen = 0;
+        // es wird laufend gezeichnet: video.play() wartet sonst auf ein Bild, das nie kommt
+        const strom = () => { const c = document.createElement('canvas'), g = c.getContext('2d'); let n = 0; c.width = c.height = 8; takte.push(setInterval(() => { g.fillStyle = ++n % 2 ? '#000' : '#fff'; g.fillRect(0, 0, 8, 8); }, 40)); const s = c.captureStream(10); spuren.push(...s.getTracks()); return s; };
+        const bald = p => Promise.race([p, W(2500)]);
+        md.getUserMedia = () => { fragen++; return W(nach).then(strom); };
+        const an = () => spuren.filter(t => t.readyState === 'live').length, frisch = () => { spuren.forEach(t => t.stop()); spuren.length = 0; fragen = 0; window._gsSharedCameraStream = null; };
+        try {
+          switchTab('home'); await W(350); window.gsPermState.camera = 'prompt'; cameraPermGranted = true;
+          // Diagnose: offen, dann „Zurück“ — und: zu, bevor die Kamera antwortet
+          openDiagnosisCamera(); await W(60); await bald(openDiagCamera()); if (an() !== 1) f.push('Diagnose: ' + an() + ' Kameras an — nicht hergestellt');
+          gsZurueck(); await W(400); if (an()) f.push('Diagnose: nach „Zurück“ läuft die Kamera weiter');
+          frisch(); nach = 250; openDiagnosisCamera(); await W(60); const d = openDiagCamera(); closeModal('modal-diagnosis'); await bald(d); await W(60); if (an()) f.push('Diagnose: zu, bevor die Kamera da war — sie läuft trotzdem an');
+          // Scanner beim allerersten Mal: in der Wartezeit vor der Browser-Frage weitergetippt
+          frisch(); nach = 0; cameraPermGranted = false; switchTab('scanner'); await W(450); switchTab('home'); await W(1300);
+          if (fragen || an()) f.push('Scanner verlassen: ' + fragen + ' Kamera-Fragen auf der Startseite, ' + an() + ' Kameras an');
+          // Front/Rück umschalten und gleich weg
+          frisch(); nach = 250; cameraPermGranted = true; switchTab('scanner'); await W(700); const g = gsToggleCamera(); switchTab('home'); await bald(g); await W(60); if (an()) f.push('Kamera gewechselt und verlassen: ' + an() + ' laufen weiter');
+          // Lichtmesser: zu, bevor die Kamera antwortet
+          frisch(); nach = 250; openLightMeter(); await W(60); const l = startLightMeasurement(); closeLightMeter(); await bald(l); await W(60); if (an()) f.push('Lichtmesser: im geschlossenen Fenster läuft die Kamera an');
+        } catch (e) { f.push('Ausnahme: ' + e.message); }
+        finally { frisch(); takte.forEach(clearInterval); md.getUserMedia = echt; cameraPermGranted = alt.frei; window.gsPermState.camera = alt.stand; window._gsCamFacing = alt.linse; window._gsSharedCameraStream = alt.geteilt; try { closeModal('modal-diagnosis'); closeLightMeter(); } catch (_) {} switchTab('home'); }
+        return { f, n: 5 };
+      });
+      return r.f.length ? { ok: false, warum: r.f.join(' · ') } : { ok: true, info: r.n + ' Wege' };
+    },
+  },
+  {
+    // Der Rand eines Fensters trägt ein onclick. Die Nachrüstung für die Tastatur hielt das Fenster deshalb für eine
+    // Karte und machte seinen Titel zum Knopf: „GreenScan, Schaltfläche“, und Enter tat nichts.
+    name: 'Fenster · der Titel meldet sich nicht als Knopf, und beim Öffnen springt kein Textfeld an (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const warte = ms => new Promise(x => setTimeout(x, ms));
+        gsTastaturNachruesten();
+        const rand = [...document.querySelectorAll('[onclick*="event.target===this"]')];
+        const falsch = rand.filter(e => [...e.querySelectorAll('[role="button"][data-tast="auf"]')].some(t => t.closest('[onclick]') === e)).map(e => e.id || e.className);
+        switchTab('home'); await warte(200); openMainMenu(); await warte(500);
+        const a = document.activeElement, fokus = a ? a.tagName + (a.id ? '#' + a.id : '') : '—'; closeMainMenu(); await warte(400);
+        return { n: rand.length, falsch, fokus };
+      });
+      if (r.n < 20) return { ok: false, warum: 'nur ' + r.n + ' Fenster mit Rand gefunden — der Fall misst nichts' };
+      if (r.falsch.length || /^(INPUT|TEXTAREA)/.test(r.fokus)) return { ok: false, warum: r.falsch.length + ' Titel als Knopf (' + r.falsch.slice(0, 4).join(', ') + ') · Fokus beim Öffnen: ' + r.fokus };
+      return { ok: true, info: r.n + ' Fenster, Fokus im Menü: ' + r.fokus };
+    },
+  },
+  {
+    name: 'Quiz „Üben“ · das Fenster ist zu sehen, und keines, das openModal öffnet, ist von Haus aus durchsichtig (v33.126)',
+    lauf: async () => {
+      // Seit v33.28 trug das Fenster `opacity:0`, openModal setzt die Deckkraft nie: offen, unsichtbar, und es fing jeden Tipp ab.
+      const idx = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+      const ids = Array.from(new Set(Array.from(idx.matchAll(/openModal\('([\w-]+)'/g), m => m[1])));
+      const r = await __seite.evaluate(async ids => {
+        const warte = ms => new Promise(w => setTimeout(w, ms));
+        const zu = ids.filter(id => { const el = document.getElementById(id); return el && el.style.opacity === '0'; });
+        gsOpenTraining(''); await warte(500);
+        const el = document.getElementById('modal-quiz-training'), s = getComputedStyle(el), aus = { zu, da: ids.filter(id => document.getElementById(id)).length, anzeige: s.display, deckkraft: s.opacity, wahl: getComputedStyle(document.getElementById('tr-kat')).color,
+          liste: (o => o ? getComputedStyle(o).color + ' auf ' + getComputedStyle(o).backgroundColor : 'leer')(document.querySelector('#tr-kat option')) };
+        closeQuizTraining(); await warte(400);
+        return aus;
+      }, ids);
+      if (r.da < 30) return { ok: false, warum: 'nur ' + r.da + ' Fenster gelesen — das Muster greift nicht mehr' };
+      if (r.zu.length || r.anzeige === 'none' || r.deckkraft !== '1') return { ok: false, warum: '„Üben“: ' + r.anzeige + ', Deckkraft ' + r.deckkraft + ' · durchsichtig: ' + (r.zu.join(', ') || 'keines') };
+      if (r.wahl !== 'rgb(255, 255, 255)') return { ok: false, warum: 'die Auswahl „Gruppe“ steht in ' + r.wahl + ' auf dunklem Grund' };
+      if (r.liste !== 'rgb(17, 17, 17) auf rgb(255, 255, 255)') return { ok: false, warum: 'die aufgeklappte Liste „Gruppe“ steht in ' + r.liste };
+      return { ok: true, info: r.da + ' Fenster, „Üben“ sichtbar' };
+    },
+  },
+  {
+    name: 'Galerie · nach dem Löschen eines Scans öffnet jede Kachel ihren eigenen (v33.126)',
+    lauf: async () => {
+      // Die Kacheln tragen die Nummer im Verlauf. Gelöscht wurde nur dort: Danach öffnete „Maiglöckchen“ den Scan „Tanne“.
+      const r = await __seite.evaluate(async () => {
+        const warte = ms => new Promise(w => setTimeout(w, ms)), alt = localStorage.getItem(SCAN_HISTORY_KEY), frage = window.gsConfirmModal;
+        const bild = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=', aus = {};
+        const paare = wo => Array.from(document.querySelectorAll(wo + ' button[onclick*="openScanHistoryDetail"]')).map(b => {
+          const h = getScanHistory()[Number(b.getAttribute('onclick').match(/Detail\((\d+)\)/)[1])];
+          return b.getAttribute('data-n') || ((b.querySelector('img').alt || '?') + '→' + ((h && h.name) || 'nichts'));
+        });
+        try {
+          window.gsConfirmModal = async () => true;
+          const satz = () => localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(['Bärlauch', 'Maiglöckchen', 'Tanne', 'Tanne'].map((n, i) => ({ name: n, latin: '', thumb: bild, ts: 1000 - i }))));
+          satz(); window._gsGalFilter = 'all'; window._gsGalView = 'grid'; gsOpenPhotoGallery(); await warte(300);
+          aus.vorher = paare('#gs-gallery-grid');
+          await gsScanHistoryDelete(0); await warte(300);
+          aus.nachher = paare('#gs-gallery-grid');
+          gsGalOpenSpecies('Tanne'); await warte(150);
+          await gsScanHistoryDelete(0); await warte(300);                 // „Maiglöckchen“ weg: die zwei Tannen rücken auf 0 und 1
+          aus.art = Array.from(document.querySelectorAll('#gs-gal-species-ov button[onclick*="openScanHistoryDetail"]')).map(b => { const h = getScanHistory()[Number(b.getAttribute('onclick').match(/Detail\((\d+)\)/)[1])]; return (h && h.name) || 'nichts'; });
+        } finally {
+          window.gsConfirmModal = frage;
+          if (alt === null) localStorage.removeItem(SCAN_HISTORY_KEY); else localStorage.setItem(SCAN_HISTORY_KEY, alt);
+          try { gsGalCloseSpecies(); } catch (_) {}
+          gsClosePhotoGallery(); closeScanHistoryFull(); await warte(300);
+        }
+        return aus;
+      });
+      const falsch = r.vorher.concat(r.nachher).filter(x => x.split('→')[0] !== x.split('→')[1]).concat(r.art.filter(x => x !== 'Tanne').map(x => 'Arten-Ansicht→' + x));
+      if (r.vorher.length !== 4 || r.nachher.length !== 3 || r.art.length !== 2 || falsch.length) return { ok: false, warum: 'Kacheln ' + r.vorher.length + '/' + r.nachher.length + '/' + r.art.length + ' (soll 4/3/2) · falsch: ' + (falsch.join(', ') || 'keine') };
+      return { ok: true, info: r.nachher.join(', ') + ' · Arten-Ansicht 2' };
+    },
+  },
+  {
+    // Nach einem Update stellt die App den alten Tab wieder her. Das schloss „Was ist neu“ und merkte es als gelesen.
+    name: '„Was ist neu“ · schliesst es ein Tab-Wechsel, kommt es wieder; „Verstanden“ und Zurück gelten als gelesen (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const warte = ms => new Promise(x => setTimeout(x, ms)), alt = localStorage.getItem('gs_seen_version'), w = {};
+        const auf = () => { localStorage.setItem('gs_seen_version', 'v0'); gsShowWhatsNew(); return !!document.getElementById('gs-whats-new-modal'); };
+        const da = () => !!document.getElementById('gs-whats-new-modal'), stand = () => localStorage.getItem('gs_seen_version');
+        try {
+          w.auf = auf(); switchTab(_gsCurrentTab === 'home' ? 'plants' : 'home'); await warte(500); w.tab = da() + '|' + stand();
+          auf(); gsZurueck(); await warte(500); w.zurueck = da() + '|' + stand();
+          auf(); document.getElementById('gs-wn-close').click(); await warte(100); w.knopf = da() + '|' + stand();
+        } finally { const m = document.getElementById('gs-whats-new-modal'); if (m) m.remove(); if (alt === null) localStorage.removeItem('gs_seen_version'); else localStorage.setItem('gs_seen_version', alt); switchTab('home'); }
+        w.jetzt = window.GS_VERSION; return w;
+      });
+      if (!r.auf) return { ok: false, warum: 'das Fenster ging nicht auf — der Fall misst nichts' };
+      const soll = 'false|' + r.jetzt;
+      return r.tab === 'false|v0' && r.zurueck === soll && r.knopf === soll ? { ok: true, info: 'Tab-Wechsel merkt nichts, Verstanden und Zurück merken ' + r.jetzt } : { ok: false, warum: JSON.stringify(r) };
+    },
+  },
+  {
+    name: 'BlattFänger · die Überschriften sind lesbar (v33.126: dunkelgrün auf dunkelgrün)',
+    lauf: async () => {
+      const r = await __seite.evaluate(() => {
+        const s = document.getElementById('screen-farm');
+        return { grund: getComputedStyle(s).backgroundColor, text: getComputedStyle(s.querySelector('[data-i18n="farm_my_fields"]')).color };
+      });
+      return r.grund !== r.text ? { ok: true, info: r.text + ' auf ' + r.grund } : { ok: false, warum: 'Text und Grund gleich: ' + r.grund };
+    },
+  },
+  {
+    name: 'BlattFänger · beim Betreten ist der Bildschirm gezeichnet, der Takt ruht anderswo (v33.126)',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const n = () => document.getElementById('farm-quests').children.length;
+        document.getElementById('farm-quests').innerHTML = ''; switchTab('farm'); await new Promise(x => setTimeout(x, 300));
+        const da = n(); switchTab('home'); document.getElementById('farm-grid').innerHTML = ''; refreshFarmTick();
+        return { da, ruht: document.getElementById('farm-grid').children.length === 0 };
+      });
+      return (r.da > 0 && r.ruht) ? { ok: true, info: r.da + ' Aufgaben gezeichnet, Takt ruht' } : { ok: false, warum: JSON.stringify(r) };
     },
   },
   {
