@@ -18927,15 +18927,16 @@ function gsInitSmartNotifications() {
   var thisWeek = Math.floor(Date.now() / (7 * 86400000));
   if (thisWeek <= lastTip) return;
   if (typeof DB === 'undefined' || !DB.length) return;
-  var months = gsMonate();
-  var ms = gsMonate(true);
-  var m = new Date().getMonth();
-  var seasonal = DB.filter(function(sp){
-    return sp.season && sp.season.toLowerCase().indexOf(ms[m].toLowerCase()) >= 0 && sp.edible;
-  });
-  if (!seasonal.length) return;
-  var sp = seasonal[Math.floor(Math.random() * Math.min(5, seasonal.length))];
-  if (gsNotif.show({ title: '🌿 GreenScan Saison-Tipp', body: sp.name + ' hat jetzt Saison! ' + months[m], tag: 'gs-saison-' + thisWeek })) {
+  if (gsNotif.stille().aktiv) return;   // show() lehnte sie ohnehin ab — beim nächsten Start wieder
+  // brett 76a4: dieselbe Art wie die Karte auf der Startseite (_gsSaisonTippWahl). Eine Mitteilung trägt keine Warnung; darum nur
+  // eine Art, die „Saison bei dir" sammelbar nennt, und ohne eine solche keine Mitteilung. Ein Tipp darauf öffnet die Art.
+  // Vorher: jeder Eintrag mit `edible`, dessen (deutscher) Saison-Text das Monatskürzel der APP-Sprache trägt. Gemessen 23.12.2026,
+  // je Monat alle fünf: 17 von 60 waren Pilz, Doldenblütler, geschützt oder trugen eine Giftstufe; auf Französisch kam sie nur im Mai.
+  var wahl = _gsSaisonTippWahl();
+  if (!wahl || !wahl.darfSammeln) return;
+  var sp = wahl.sp;
+  if (gsNotif.show({ title: _gsSatz('🌿 GreenScan Saison-Tipp'), body: _gsSatz('{1} hat jetzt Saison! {2}', sp.name, gsMonate()[new Date().getMonth()]),
+                     tag: 'gs-saison-' + thisWeek, ziel: function () { openDetail(sp.id); } })) {
     localStorage.setItem('gs_last_tip_week', String(thisWeek));
   }
 }
@@ -22604,20 +22605,13 @@ function _gsSammelSicher(sp) {
 }
 window._gsSammelSicher = _gsSammelSicher;
 
-function gsInitSmartSeasonTip() {
-  // v33.61: initHomeBoard ruft diese Funktion bei JEDEM Weg auf die Startseite. Ohne Artenliste
-  // wartete jeder Aufruf mit einer eigenen Kette alle 800 ms, ohne Ende — die Ketten stapelten
-  // sich. Jetzt EIN Nachversuch zur Zeit, gezählt (40 × 800 ms); der nächste Weg auf die
-  // Startseite fängt neu an, sobald die Liste da ist.
-  if (typeof DB === 'undefined' || !DB.length) {
-    if (!window._gsSaisonTippWartet && (window._gsSaisonTippVersuche = (window._gsSaisonTippVersuche || 0) + 1) <= 40) {
-      window._gsSaisonTippWartet = setTimeout(function () { window._gsSaisonTippWartet = 0; gsInitSmartSeasonTip(); }, 800);
-    }
-    return;
-  }
-  window._gsSaisonTippVersuche = 0;
-
-  var month = new Date().getMonth(); // 0-11
+// brett 76a4: EINE Wahl für die Karte „Jetzt sammeln" UND die wöchentliche Mitteilung (gsInitSmartNotifications). Die hatte ihre eigene
+// Regel (Monatskürzel im Saison-Text und `edible`, zufällig aus den ersten fünf). Beide nehmen denselben Tag, also dieselbe Art.
+// Antwort: { sp, darfSammeln } — darfSammeln nur mit der Marke „sammelbar"; ohne Art in Saison null.
+function _gsSaisonTippWahl(tag) {
+  if (typeof DB === 'undefined' || !DB.length) return null;
+  var d = tag || new Date();
+  var month = d.getMonth(); // 0-11
 
   // Finde Arten die JETZT Saison haben
   // v33.61: dieselbe Regel wie Bluehkalender und Saison-Ansicht (`gsSaisonMonate`).
@@ -22649,7 +22643,7 @@ function gsInitSmartSeasonTip() {
   // an 3 Tagen eine giftige Art (Huflattich-Tee, zweimal die Traubenkirsche), an 11 eine mit Giftstufe, an 2 ein Doldenblütler
   // (Anis, Fenchel), an 87 eine Frucht ausserhalb ihrer Erntezeit (Hasel im Januar, Schlehe in der Blüte); an 59 Tagen
   // widersprach die Startseite der Marke in „Saison bei dir". Die Schutz-Frage bleibt vorn — sie liest den Eintrag selbst.
-  var h = new Date().getDate() * 13;
+  var h = d.getDate() * 13;
   var pick = null, darfSammeln = false;
   for (var _i = 0; _i < essbar.length; _i++) {
     var _k = essbar[(h + _i) % essbar.length];
@@ -22660,9 +22654,29 @@ function gsInitSmartSeasonTip() {
   }
   if (!pick) {
     var natur = inSeason.filter(function (s) { return !_gsIstPilz(s); });
-    if (!natur.length) return;   // nichts zu zeigen — die Karte bleibt leer (die Kartenreihe blendet sie aus)
+    if (!natur.length) return null;   // nichts zu zeigen — die Karte bleibt leer (die Kartenreihe blendet sie aus)
     pick = natur[h % natur.length];
   }
+  return { sp: pick, darfSammeln: darfSammeln };
+}
+window._gsSaisonTippWahl = _gsSaisonTippWahl;
+
+function gsInitSmartSeasonTip() {
+  // v33.61: initHomeBoard ruft diese Funktion bei JEDEM Weg auf die Startseite. Ohne Artenliste
+  // wartete jeder Aufruf mit einer eigenen Kette alle 800 ms, ohne Ende — die Ketten stapelten
+  // sich. Jetzt EIN Nachversuch zur Zeit, gezählt (40 × 800 ms); der nächste Weg auf die
+  // Startseite fängt neu an, sobald die Liste da ist.
+  if (typeof DB === 'undefined' || !DB.length) {
+    if (!window._gsSaisonTippWartet && (window._gsSaisonTippVersuche = (window._gsSaisonTippVersuche || 0) + 1) <= 40) {
+      window._gsSaisonTippWartet = setTimeout(function () { window._gsSaisonTippWartet = 0; gsInitSmartSeasonTip(); }, 800);
+    }
+    return;
+  }
+  window._gsSaisonTippVersuche = 0;
+
+  var wahl = _gsSaisonTippWahl();
+  if (!wahl) return;
+  var pick = wahl.sp, darfSammeln = wahl.darfSammeln;
 
   // Update Saison-Tipp im Home
   var emojiEl = document.getElementById('season-tip-emoji');
