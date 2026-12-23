@@ -488,50 +488,10 @@ const FAELLE = [
       try { if (pd) pd.remove(); } catch (_) {}
       const kal = gsKalenderEreignisse(_gsKalTagPlus(heute, -7), heute).filter(e => e.art === 'tagebuch' && /\((Quick|Bulk)\)/.test(e.titel || ''));
       if (kal.length) klagen.push(kal.length + ' Kalender-Ereignisse tragen das Arbeitswort („' + kal[0].titel + '")');
+      // die Fälle danach brauchen wieder etwas Fälliges (bis v33.141 stellte der Notizzettel-Fall das nebenbei her)
+      myPlants.forEach(p => Object.keys(p.tasks || {}).forEach(k => { p.tasks[k].lastDone = new Date(jetzt - 30 * 86400000).toISOString(); }));
       if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
       return { ok: true, info: '3 Aufgaben über „Alle erledigt" → 3 Einträge, alle „regel", zwei an derselben Pflanze mit eigener Zeit · Woche erledigt ' + w0.erledigt + ' → ' + w1.erledigt + ', Notizen unverändert (' + w1.notizen + ') · kein „(Quick)"/„(Bulk)" in ' + alle.length + ' Einträgen, im Pflanzentagebuch und im Kalender' };
-    },
-  },
-  {
-    // v32.49 (Audit-Befund 7): der Notizzettel klebte bei 1–3 faelligen Aufgaben
-    // genau ueber dem Pfeil der ersten Pflanzenkarte. Gemessen bei 412 px.
-    name: 'Notizzettel · verdeckt bei 0, 1, 3 und 8 fälligen Aufgaben weder Pfeil noch Knopf',
-    lauf: () => {
-      try { switchTab('favs'); } catch (_) {}
-      const heute = Date.now(); const bsp = [];
-      for (const n of [0, 1, 3, 8]) {
-        let k = 0;
-        myPlants.forEach(p => Object.keys(p.tasks || {}).forEach(key => { p.tasks[key].lastDone = new Date(heute).toISOString(); delete p.tasks[key].snoozedUntil; }));
-        myPlants.forEach(p => Object.keys(p.tasks || {}).forEach(key => { if (k < n) { p.tasks[key].lastDone = new Date(heute - 30 * 86400000).toISOString(); k++; } }));
-        if (n >= 8) myPlants.forEach(p => ['repot', 'rotate', 'mist', 'dust', 'prune'].forEach(key => { if (k < n) { p.tasks[key] = { active: true, intervalDays: 7, lastDone: new Date(heute - 30 * 86400000).toISOString() }; k++; } }));
-        renderMyPlants(); try { gsRenderTaskNote(); } catch (_) {}
-        const note = document.getElementById('gs-task-note'); const nr = note ? note.getBoundingClientRect() : null;
-        const sichtbar = nr && getComputedStyle(note).display !== 'none' && nr.width > 0;
-        if (n > 0 && !sichtbar) return { ok: false, warum: 'bei ' + n + ' fälligen Aufgaben ist der Zettel nicht sichtbar — Fall nicht hergestellt' };
-        const chevs = Array.from(document.querySelectorAll('[id^="chev-"]')).map(el => el.getBoundingClientRect());
-        const ueber = sichtbar ? chevs.filter(c => c.bottom > nr.top && c.top < nr.bottom && c.right > nr.left) : [];
-        if (ueber.length) return { ok: false, warum: 'bei ' + n + ' fälligen Aufgaben verdeckt der Zettel ' + ueber.length + ' Karten-Pfeil(e)' };
-        // v32.50: nicht nur der Pfeil — KEIN Bedienelement darf unter dem Zettel liegen.
-        // Die gegnerische Pruefung (04.09.) fand die ⏰-Knoepfe der Faellig-Liste zu
-        // 19–40 % verdeckt, waehrend der Pfeil-Fall gruen war: eine Frage, die nur
-        // EIN Ziel kennt, meldet nur dieses. Schmale Ziele (≤ 120 px) muessen ganz
-        // frei sein; breite (Karten, Zeilen) bleiben erreichbar, solange weniger als
-        // ein Drittel verdeckt ist — dort landet der Daumen ohnehin links.
-        if (sichtbar) {
-          const bedien = Array.from(document.querySelectorAll('#screen-favs button, #screen-favs [role="button"], #screen-favs a[href], #screen-favs [onclick], #screen-favs [data-action]'))
-            .filter(el => el.id !== 'gs-task-note' && !el.closest('#gs-task-note') && !el.closest('#gs-task-note-pop'))
-            .map(el => ({ el, r: el.getBoundingClientRect() }))
-            .filter(x => x.r.width > 0 && x.r.height > 0 && x.r.bottom > 0 && x.r.top < innerHeight);
-          const verdeckt = bedien.map(x => {
-            const w = Math.max(0, Math.min(x.r.right, nr.right) - Math.max(x.r.left, nr.left));
-            const h = Math.max(0, Math.min(x.r.bottom, nr.bottom) - Math.max(x.r.top, nr.top));
-            return { x, anteil: (w * h) / (x.r.width * x.r.height) };
-          }).filter(v => v.anteil > (v.x.r.width <= 120 ? 0.02 : 0.34));
-          if (verdeckt.length) return { ok: false, warum: 'bei ' + n + ' fälligen Aufgaben verdeckt der Zettel ' + verdeckt.length + ' Bedienelement(e): ' + verdeckt.slice(0, 3).map(v => String(v.x.el.className || v.x.el.tagName).split(' ')[0] + ' ' + Math.round(v.anteil * 100) + ' %').join(', ') };
-          bsp.push(n + ':' + bedien.length + ' Ziele frei');
-        } else bsp.push(n + ':–');
-      }
-      return { ok: true, info: bsp.join(' · ') };
     },
   },
   {
@@ -739,21 +699,11 @@ const FAELLE = [
         if (gezeigt !== 1)
           return { ok: false, warum: 'zeigt ' + gezeigt + ' unter „' + beschriftung + '", heute fällig ist 1' };
 
-        // Und die zweite Haelfte: der Notizzettel auf DEMSELBEN Bildschirm
-        // beantwortet dieselbe Frage — er darf nicht etwas anderes sagen.
-        if (typeof gsRenderTaskNote === 'function') { try { gsRenderTaskNote(); } catch (_) {} }
-        const zettel = document.getElementById('gs-task-note-cnt');
-        const zZahl = zettel ? parseInt((zettel.textContent || '').replace(/[^\d]/g, ''), 10) : null;
-        if (zZahl === null || isNaN(zZahl))
-          return { ok: false, warum: 'der Notizzettel zeigt keine Zahl — der Fall misst nur die Haelfte' };
-        if (zZahl !== gezeigt)
-          return { ok: false, warum: 'zwei Zahlen auf einem Bildschirm: Kachel ' + gezeigt + ', Notizzettel ' + zZahl };
-
         // Die bald faelligen sind nicht verschwunden — „Heute" nennt sie unter „Diese Woche",
         // und die Zahl „fällig" dort ist dieselbe wie die der Kachel.
         gsHeuteOeffnen();
         const hz = document.querySelector('#gs-heute .gs-heute-zahl');
-        const nGr = (g) => document.querySelectorAll('#gs-heute [data-gruppe="' + g + '"] .due-card').length;
+        const nGr = (g) => document.querySelectorAll('#gs-heute .due-card[data-gruppe="' + g + '"]').length;
         const heuteF = hz ? +hz.getAttribute('data-faellig') : NaN, woche = nGr('woche'), heuteN = nGr('heute') + nGr('ueberfaellig');
         const kt = hz ? hz.textContent.trim() : '';
         try { closeModal('gs-nl-modal'); } catch (_) {}
@@ -761,7 +711,7 @@ const FAELLE = [
           return { ok: false, warum: '„Heute" sagt ' + heuteF + ' fällig (' + heuteN + ' Karten), die Kachel ' + gezeigt };
         if (woche !== 2)
           return { ok: false, warum: '„Heute" nennt unter „Diese Woche" ' + woche + ' statt 2 (morgen, übermorgen): „' + kt + '"' };
-        return { ok: true, info: '„' + beschriftung + '" ' + gezeigt + ' · Notizzettel ' + zZahl + ' · „Heute": „' + kt + '"' };
+        return { ok: true, info: '„' + beschriftung + '" ' + gezeigt + ' · „Heute": „' + kt + '"' };
       } finally {
         myPlants = sichern.mp;
         if (sichern.pl && typeof plantings !== 'undefined') plantings = sichern.pl;
@@ -822,22 +772,22 @@ const FAELLE = [
         // Wetter-und-Mond-Blocks der Startseite (.gs-heute > div): der Kopf verlor den Platz fuer das Schliessen-Kreuz,
         // die Leiste ihren Abstand, der Behaelter bekam Rahmen und overflow:hidden. Gemessen wird der Stil, nicht der Name.
         const stil = (sel, eig) => { const el = box.querySelector(sel); return el ? getComputedStyle(el)[eig] : '(fehlt)'; };
-        if (stil('.gs-heute-kopf', 'paddingRight') !== '34px') return { ok: false, warum: 'der Kopf von „Heute" hat padding-right ' + stil('.gs-heute-kopf', 'paddingRight') + ' statt 34px — der Titel laeuft unter das Schliessen-Kreuz (fremde Regel .gs-heute > div?)' };
+        if (stil('.gs-heute-kopf', 'paddingRight') !== '52px') return { ok: false, warum: 'der Kopf von „Heute" hat padding-right ' + stil('.gs-heute-kopf', 'paddingRight') + ' statt 52px — der Titel laeuft unter das Schliessen-Kreuz (fremde Regel .gs-heute > div?)' };
         if (stil('.gs-heute-leiste', 'marginBottom') !== '10px') return { ok: false, warum: 'die Leiste von „Heute" hat margin-bottom ' + stil('.gs-heute-leiste', 'marginBottom') + ' statt 10px' };
         if (getComputedStyle(box).overflow !== 'visible' || getComputedStyle(box).borderTopWidth !== '0px') return { ok: false, warum: 'der Behaelter von „Heute" traegt fremden Stil: overflow ' + getComputedStyle(box).overflow + ', Rahmen ' + getComputedStyle(box).borderTopWidth };
-        const grp = x => Array.from(box.querySelectorAll('[data-gruppe="' + x + '"] .due-card')).map(c => c.getAttribute('data-duetask').split('|')[0]).sort().join(',');
+        const grp = x => Array.from(box.querySelectorAll('.due-card[data-gruppe="' + x + '"]')).map(c => c.getAttribute('data-duetask').split('|')[0]).sort().join(',');
         if (grp('ueberfaellig') !== 'h-alt,h-beet' || grp('heute') !== 'h-heute' || grp('woche') !== 'h-woche') return { ok: false, warum: 'HTML-Gruppen: ' + grp('ueberfaellig') + ' / ' + grp('heute') + ' / ' + grp('woche') };
         if (!/Hochbeet Süd/.test(box.querySelector('[data-duetask^="h-beet|"]').textContent)) return { ok: false, warum: 'die Garten-Pflanzung nennt ihren Ort nicht' };
         // F2: die Gruppen-Koepfe tragen IHREN Stil — das Fenster liegt in .obox, und `.obox h3` (Playfair Display,
         // --fs-xl, --g-dark, margin-bottom 10px) schlug die eine Klasse des Kopfs. Gemessen gegen den Titel des Fensters
         // (der ist --fs-xl): ein Gruppen-Kopf ist kleiner, in der Schrift der App und in der Textfarbe.
         const gk = getComputedStyle(box.querySelector('.gs-heute-gruppe-kopf')), tk = getComputedStyle(box.querySelector('.gs-heute-titel'));
-        if (/Playfair/i.test(gk.fontFamily) || gk.marginBottom !== '6px' || parseFloat(gk.fontSize) >= parseFloat(tk.fontSize) || gk.color !== tk.color)
+        if (/Playfair/i.test(gk.fontFamily) || gk.marginBottom !== '0px' || parseFloat(gk.fontSize) >= parseFloat(tk.fontSize) || gk.color !== tk.color)
           return { ok: false, warum: 'Gruppen-Kopf in „Heute": Schrift ' + gk.fontFamily.slice(0, 30) + ', ' + gk.fontSize + ' (Titel ' + tk.fontSize + '), margin-bottom ' + gk.marginBottom + ', Farbe ' + gk.color + ' (Titel ' + tk.color + ') — die aeltere Regel .obox h3 gewinnt' };
         if (/undefined|NaN|\[object Object\]/.test(box.textContent)) return { ok: false, warum: 'Platzhalter im Text: ' + box.textContent.slice(0, 120) };
         // nach Ort
         gsHeuteSicht('ort');
-        const orte = Array.from(box.querySelectorAll('.gs-heute-gruppe')).map(x => x.getAttribute('data-gruppe') + ':' + x.querySelectorAll('.due-card').length).join(' ');
+        const orte = Array.from(box.querySelectorAll('.gs-heute-gruppe')).map(x => x.getAttribute('data-bund') + ':' + x.querySelectorAll('.due-card').length).join(' ');
         gsHeuteSicht('zeit');
         if (orte !== 'garten:gh1:1 wohnung:3' && orte !== 'wohnung:3 garten:gh1:1') return { ok: false, warum: 'nach Ort: ' + orte + ' (erwartet Wohnung 3, Hochbeet Süd 1)' };
         // Abhaken über den echten Knopf — es geht durch gsQuickDone
@@ -845,14 +795,14 @@ const FAELLE = [
         window.gsQuickDone = function () { quick++; return qd.apply(this, arguments); };
         try {
           document.querySelector('#gs-heute [data-duetask="h-heute|water"] .due-card-check').click();
-          for (let i = 0; i < 40 && document.querySelector('#gs-heute [data-gruppe="heute"] [data-duetask="h-heute|water"]'); i++) await warte(100);
+          for (let i = 0; i < 40 && document.querySelector('#gs-heute [data-gruppe="heute"][data-duetask="h-heute|water"]'); i++) await warte(100);
         } finally { window.gsQuickDone = qd; }
         const p = myPlants.find(x => x.id === 'h-heute');
         if (quick !== 1) return { ok: false, warum: 'der Haken rief gsQuickDone ' + quick + '× statt 1×' };
         if (_gsTaskDays(p.tasks.water) <= 0) return { ok: false, warum: 'nach dem Haken ist die Aufgabe weiter fällig' };
         // erledigt heisst: nicht mehr unter „Heute" — giessen alle 3 Tage steht danach unter „Diese Woche"
-        if (document.querySelector('#gs-heute [data-gruppe="heute"] [data-duetask="h-heute|water"]')) return { ok: false, warum: 'die abgehakte Karte steht nach dem Neuzeichnen noch unter „Heute"' };
-        if (!document.querySelector('#gs-heute [data-gruppe="woche"] [data-duetask="h-heute|water"]')) return { ok: false, warum: 'die abgehakte Aufgabe (alle 3 Tage) steht nicht unter „Diese Woche"' };
+        if (document.querySelector('#gs-heute [data-gruppe="heute"][data-duetask="h-heute|water"]')) return { ok: false, warum: 'die abgehakte Karte steht nach dem Neuzeichnen noch unter „Heute"' };
+        if (!document.querySelector('#gs-heute [data-gruppe="woche"][data-duetask="h-heute|water"]')) return { ok: false, warum: 'die abgehakte Aufgabe (alle 3 Tage) steht nicht unter „Diese Woche"' };
         const nach = +document.querySelector('#gs-heute .gs-heute-zahl').getAttribute('data-faellig');
         if (nach !== 2 || +document.getElementById('plants-due-count').textContent !== 2) return { ok: false, warum: 'nach dem Haken: „Heute" ' + nach + ', Kachel ' + document.getElementById('plants-due-count').textContent + ' (erwartet 2)' };
         // Leerzustände: nichts in dieser Woche · keine Pflanze
@@ -875,6 +825,80 @@ const FAELLE = [
         if (sichern.lsGa === null) localStorage.removeItem('gs_gardens'); else localStorage.setItem('gs_gardens', sichern.lsGa);
         try { renderMyPlants(); } catch (_) {}
       }
+    },
+  },
+  {
+    // v33.142: „Heute" kann mehr als abhaken. Gemessen wird, was gespeichert ist und was dasteht — auch bei vollem Speicher.
+    name: '„Heute" · gebündelt nach Pflegeart, Rückgängig stellt den alten Stand her, „gestern" trägt gestern ein, Abstand und Ausschalten greifen — und bei vollem Speicher bleibt die Aufgabe offen',
+    lauf: async () => {
+      const s = { mp: myPlants, pl: plantings, ls: localStorage.getItem('ps_myplants'), set: localStorage.setItem };
+      const D = 864e5, n = Date.now(), iso = t => new Date(t).toISOString(), f = [];
+      const gesp = id => JSON.parse(localStorage.getItem('ps_myplants')).find(x => x.id === id);
+      const faellig = () => gsGetDueTasks().filter(x => x.days <= 0).map(x => x.plant.id + ':' + x.key).sort().join();
+      const W = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        const alt = iso(n - 9 * D);
+        const w = () => ({ active: true, intervalDays: 3, lastDone: alt });
+        plantings = [];
+        myPlants = [{ id: 'b1', name: 'Eins', location: 'Wohnzimmer', tasks: { water: w() } }, { id: 'b2', name: 'Zwei', location: 'Wohnzimmer', tasks: { water: w() } }, { id: 'b3', name: 'Drei', location: 'Wohnzimmer', tasks: { fertilize: w() } }];
+        savePlantsToStorage(); gsHeuteOeffnen();
+        const sek = () => [...document.querySelectorAll('#gs-heute .gs-heute-gruppe')].map(x => x.querySelectorAll('.due-card').length).sort().join();
+        if (sek() !== '1,2') f.push('Bündel nach Pflegeart: ' + sek() + ' statt 1,2');
+        // Bündel: nur seine Gruppe
+        const kn = [...document.querySelectorAll('#gs-heute [onclick*="gsHeuteBuendel"]')];
+        if (kn.length !== 1) f.push(kn.length + ' Bündel-Knöpfe statt 1 (eine einzelne Aufgabe braucht keinen)');
+        else { kn[0].click(); for (let i = 0; i < 30 && faellig() !== 'b3:fertilize'; i++) await W(50); if (faellig() !== 'b3:fertilize') f.push('nach dem Bündel fällig: ' + faellig()); }
+        // Rückgängig: gespeichert wie vorher, ohne Verlaufseintrag
+        const e = gsHeuteErledigt().find(x => x.p.id === 'b1');
+        if (!e || !e.zurueck) f.push('„Eins" steht nicht unter „Erledigt" zum Zurücknehmen');
+        else { gsHeuteZurueck('b1', 'water', e.ts); const g = gesp('b1'); if (g.tasks.water.lastDone !== alt || (g.diary || []).length) f.push('Rückgängig: gespeichert ' + g.tasks.water.lastDone + ', ' + (g.diary || []).length + ' Einträge'); }
+        // Gestern
+        gsHeuteGestern('b1', 'water');
+        const g2 = gesp('b1'), gestern = _gsKalTagPlus(gsHeuteTag(), -1);
+        if (_gsKalTag(g2.tasks.water.lastDone) !== gestern) f.push('„gestern" trägt ' + g2.tasks.water.lastDone + ' ein');
+        // Abstand und Ausschalten
+        gsHeuteAbstand('b3', 'fertilize', 21); if (gesp('b3').tasks.fertilize.intervalDays !== 21) f.push('Abstand nicht gespeichert');
+        gsHeuteAus('b3', 'fertilize'); if (gesp('b3').tasks.fertilize.active !== false) f.push('Ausschalten nicht gespeichert');
+        // Voller Speicher: nichts gilt als erledigt, verschoben oder geändert
+        myPlants = [{ id: 'v1', name: 'Voll', location: 'Wohnzimmer', tasks: { water: w() } }]; savePlantsToStorage();
+        localStorage.setItem = () => false;
+        const r = [gsQuickDone('v1', 'water'), gsSnoozeTask('v1', 'water', 2), gsHeuteAbstand('v1', 'water', 5)];
+        _gsDoneAllDueAusfuehren(gsGetDueTasks().filter(x => x.days <= 0));
+        localStorage.setItem = s.set;
+        const v = myPlants[0].tasks.water;
+        if (r.some(x => x === true) || v.lastDone !== alt || v.snoozedUntil || v.intervalDays !== 3 || faellig() !== 'v1:water') f.push('voller Speicher: ' + JSON.stringify([r, v, faellig()]));
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '2 Bündel · Rückgängig, gestern, Abstand, Aus gespeichert · voller Speicher: vier Wege melden Nein, die Aufgabe bleibt fällig' };
+      } finally {
+        localStorage.setItem = s.set; myPlants = s.mp; plantings = s.pl;
+        if (s.ls === null) localStorage.removeItem('ps_myplants'); else localStorage.setItem('ps_myplants', s.ls);
+        try { closeModal('gs-nl-modal'); renderMyPlants(); } catch (_) {}
+      }
+    },
+  },
+  {
+    // v33.142 (Bildschirmfoto des Betreibers): über dem Titel „Mein Garten" stand „1 Pflanze giessen! Zimmerpflanze Dieffenbachia",
+    // „Meine Pflanzen" enthielt „Mein Garten" ein zweites Mal, und das Menü nannte „Meine Pflanzen" neben der Navigationsleiste.
+    name: 'Wohnung | Garten · ein Ort, zwei Ansichten: der Titel steht zuoberst, keine Zimmerpflanze im Garten, die Leiste wechselt hin und her, und das Menü nennt „Meine Pflanzen" nicht noch einmal',
+    lauf: async () => {
+      const s = { mp: myPlants }, f = [], W = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        myPlants = [{ id: 'zd', name: 'PruefDieffenbachia', location: 'Wohnzimmer', tasks: { water: { active: true, intervalDays: 3, lastDone: new Date(Date.now() - 9 * 864e5).toISOString() } } }];
+        for (const [t, titel, ziel] of [['favs', 'Meine Pflanzen', 1], ['garden', 'Mein Garten', 0]]) {
+          switchTab(t); await W(120);
+          const sc = document.getElementById('screen-' + t);
+          const erste = [...sc.children].find(x => x.getBoundingClientRect().height > 0);
+          if (!erste || erste.textContent.indexOf(titel) < 0) f.push(t + ': zuoberst steht „' + (erste ? erste.textContent.trim().slice(0, 40) : 'nichts') + '"');
+          const kn = [...sc.querySelectorAll('.gs-bereich [role="tab"]')];
+          if (kn.length !== 2) { f.push(t + ': ' + kn.length + ' Knöpfe in der Leiste'); continue; }
+          if (kn[1 - ziel].getAttribute('aria-selected') !== 'true') f.push(t + ': die Leiste markiert den falschen Bereich');
+          if (t === 'garden' && /PruefDieffenbachia/.test(sc.innerText)) f.push('die Zimmerpflanze steht im Garten');
+          kn[ziel].click(); await W(120);
+          if (_gsCurrentTab !== (t === 'favs' ? 'garden' : 'favs')) f.push(t + ': die Leiste führt zu ' + _gsCurrentTab);
+        }
+        const doppelt = [...document.querySelectorAll('#main-menu [onclick]')].filter(x => /switchTab\('favs'\)/.test(x.getAttribute('onclick')) && /^\W*Meine Pflanzen/.test(x.textContent.trim()));
+        if (doppelt.length) f.push('das Menü nennt „Meine Pflanzen" weiterhin');
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Titel zuoberst in beiden · Leiste wechselt · Menü ohne Doppel' };
+      } finally { myPlants = s.mp; switchTab('home'); }
     },
   },
   {
@@ -971,7 +995,7 @@ const FAELLE = [
         if (!/In 3 Tagen/.test(ex2.querySelector('[data-aufgabe="water"]').textContent)) return { ok: false, warum: 'Giessen nach dem Haken: „' + ex2.querySelector('[data-aufgabe="water"]').textContent + '"' };
         // kein neuer Speicher-Schlüssel (Scheibe A ist nur Anzeige)
         const nachher = schluessel();
-        if (nachher !== vorher) { const neu = nachher.split('|').filter(k => vorher.split('|').indexOf(k) < 0); if (neu.length) return { ok: false, warum: 'neuer Speicher-Schlüssel: ' + neu.join(', ') }; }
+        if (nachher !== vorher) { const neu = nachher.split('|').filter(k => vorher.split('|').indexOf(k) < 0 && k !== 'gs_agent_last_selfcheck' /* Takt im Hintergrund */); if (neu.length) return { ok: false, warum: 'neuer Speicher-Schlüssel: ' + neu.join(', ') }; }
         document.querySelector('[data-action="toggle"][data-id="prof1"]').click();
         if (getComputedStyle(document.getElementById('expand-prof1')).display !== 'none') return { ok: false, warum: 'die Karte geht nicht wieder zu' };
         return { ok: true, info: '5 Abschnitte, je einer sichtbar · Aufgaben ' + zeilen.join(', ') + ' · Verlauf neuester zuerst · Notiz als Text · 1 Foto aus dem Verlauf · ✓ → gsQuickDone, Karte bleibt offen · kein neuer Schlüssel' };

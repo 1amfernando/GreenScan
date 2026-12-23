@@ -81,31 +81,6 @@ module.exports = [
     },
   },
   {
-    name: 'Giess-Banner im Garten setzt Pflanzennamen als Text',
-    lauf: async (seite, h) => {
-      await seite.evaluate((boese) => {
-        const alt = Date.now() - 6 * 864e5;
-        myPlants = [
-          { id: 'k5a', name: boese, tasks: { water: { active: true, intervalDays: 2, lastDone: alt } } },
-          { id: 'k5b', name: "Tom's <Bio>", tasks: { water: { active: true, intervalDays: 2, lastDone: alt } } },
-          // Gegenprobe Form: hoechstens DREI Namen, und der Schliessen-Knopf bleibt
-          // (eine Reparatur hatte `.slice(0,3).join(', ')` in einen Kommentar geschoben).
-          { id: 'k5c', name: 'Drei', tasks: { water: { active: true, intervalDays: 2, lastDone: alt } } },
-          { id: 'k5d', name: 'VierteZuViel', tasks: { water: { active: true, intervalDays: 2, lastDone: alt } } },
-        ];
-        gsCheckWaterNeeded();
-      }, h.BOESE);
-      const m = await messen(h, seite, '#garden-water-banner');
-      const form = await seite.evaluate(() => { const b = document.getElementById('garden-water-banner'); return b ? { knopf: !!b.querySelector('button'), html: b.innerHTML.slice(-160) } : null; });
-      if (m.pwned !== null) return { ok: false, warum: 'Code lief (__pwned=' + m.pwned + ')' };
-      if (m.fremd) return { ok: false, warum: m.fremd + ' fremde Elemente im Banner' };
-      if (m.text.indexOf("Tom's <Bio>") < 0 || m.text.indexOf('onerror') < 0) return { ok: false, warum: 'Namen nicht als Text: ' + m.text.slice(0, 120) };
-      if (!form || !form.knopf) return { ok: false, warum: 'Schliessen-Knopf fehlt im Banner: ' + (form && form.html) };
-      if (m.text.indexOf('VierteZuViel') >= 0) return { ok: false, warum: 'mehr als drei Namen im Banner' };
-      return { ok: true, info: '4 Pflanzen giessen — drei Namen als Text, 0 Elemente, Knopf da' };
-    },
-  },
-  {
     name: 'Pflanzenkarte · eine Id mit " bleibt im Attribut, und data-id liefert sie unveraendert',
     lauf: async (seite, h) => {
       const r = await seite.evaluate((boeseId) => {
@@ -162,32 +137,6 @@ module.exports = [
       if (r.fehler.length) return { ok: false, warum: r.fehler.join(' · ') };
       if (JSON.stringify(r.got) !== JSON.stringify(r.ids)) return { ok: false, warum: 'angekommen: ' + JSON.stringify(r.got) };
       return { ok: true, info: '3 Ids (normal, Ausdruck, Ausbruch) kommen als Zeichenkette an, 0 ausgefuehrt' };
-    },
-  },
-  {
-    name: 'Mitteilungs-Fenster · Aufgaben-Zeile: eine Pflanzen-Id mit \' und &#39; kommt unveraendert in gsNcDoneTask an',
-    lauf: async (seite, h) => {
-      const r = await seite.evaluate(async ([oc, ocq]) => {
-        const alt = Date.now() - 6 * 864e5;
-        myPlants = [oc, ocq, 'p_gut'].map(id => ({ id, name: 'A', emoji: '🌿', tasks: { water: { active: true, intervalDays: 2, lastDone: alt } } }));
-        window._gsNcTab = 'new';
-        const altD = window.gsNcDoneTask, altS = window.gsSnoozeTask;
-        const got = [];
-        window.gsNcDoneTask = function (el, id, key) { got.push(id + '|' + key); };
-        window.gsSnoozeTask = function (id, key) { got.push('s:' + id); };
-        gsNcRender();
-        Array.from(document.querySelectorAll('#gs-nc-body .gs-nc-check, #gs-nc-body .gs-nc-ghost')).forEach(b => { try { b.click(); } catch (e) {} });
-        window.gsNcDoneTask = altD; window.gsSnoozeTask = altS;
-        return got;
-      }, [h.OC, h.OCQ]);
-      await h.warte(450);
-      const p = await h.pwned();
-      if (p !== null) return { ok: false, warum: 'Code lief (__pwned=' + p + ')' };
-      for (const id of [h.OC, h.OCQ, 'p_gut']) {
-        if (r.indexOf(id + '|water') < 0) return { ok: false, warum: 'nicht angekommen: ' + id + ' · ' + JSON.stringify(r) };
-        if (r.indexOf('s:' + id) < 0) return { ok: false, warum: 'Verschieben nicht angekommen: ' + id };
-      }
-      return { ok: true, info: '3 Ids (Ausbruch, &#39;-Ausbruch, normal) kommen in Erledigen UND Verschieben unveraendert an' };
     },
   },
   {

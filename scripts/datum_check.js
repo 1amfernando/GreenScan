@@ -275,40 +275,6 @@ const SEITE = [
     },
   },
   {
-    name: 'T6 · Der Giess-Banner im Garten beantwortet dieselbe Frage wie „Heute zu tun": er erscheint, nennt genau die heute faelligen Pflanzen — und bleibt weg, wenn nichts faellig ist',
-    lauf: async () => {
-      const mp0 = JSON.stringify(myPlants), pl0 = JSON.stringify(plantings);
-      const banner = document.getElementById('garden-water-banner');
-      if (!banner) return { fehlt: true };
-      const iso = (tage) => new Date(Date.now() - tage * 864e5).toISOString();
-      try {
-        plantings = [];
-        myPlants = [
-          { id: 'w1', name: 'Durstig <b>', tasks: { water: { active: true, intervalDays: 2, lastDone: iso(5) } } },     // seit 3 Tagen faellig, ISO-Zeichenkette
-          { id: 'w2', name: 'Heute dran', tasks: { water: { active: true, intervalDays: 3, lastDone: iso(3) } } },
-          { id: 'w3', name: 'Versorgt', tasks: { water: { active: true, intervalDays: 7, lastDone: iso(1) } } },
-        ];
-        gsCheckWaterNeeded();
-        const soll = gsGetDueTasks().filter(e => e.key === 'water' && e.days <= 0).length;
-        const r = { soll, sichtbar: banner.style.display !== 'none', text: banner.textContent.replace(/\s+/g, ' '), fremd: banner.querySelectorAll('b').length };
-        myPlants = [{ id: 'w3', name: 'Versorgt', tasks: { water: { active: true, intervalDays: 7, lastDone: iso(1) } } }];
-        gsCheckWaterNeeded();
-        r.leerSichtbar = banner.style.display !== 'none';
-        return r;
-      } finally { try { myPlants = JSON.parse(mp0); plantings = JSON.parse(pl0); } catch (_) {} banner.style.display = 'none'; }
-    },
-    urteil: (r) => {
-      if (r.fehlt) return { ok: false, warum: '#garden-water-banner fehlt' };
-      if (r.soll !== 2) return { ok: false, warum: 'gsGetDueTasks nennt ' + r.soll + ' faellige Giess-Aufgaben statt 2 — der Fall stellt seinen Zustand nicht her' };
-      if (!r.sichtbar) return { ok: false, warum: 'zwei Pflanzen sind heute faellig, und der Banner erscheint NICHT' };
-      if (!/^\D*2 Pflanzen/.test(r.text.trim()) && !/2 Pflanzen giessen/.test(r.text)) return { ok: false, warum: 'der Banner nennt nicht 2: „' + r.text.slice(0, 80) + '"' };
-      if (/Versorgt/.test(r.text)) return { ok: false, warum: 'der Banner nennt eine Pflanze, die nicht faellig ist' };
-      if (r.fremd) return { ok: false, warum: 'ein Pflanzenname wurde zu einem Element (<b>)' };
-      if (r.leerSichtbar) return { ok: false, warum: 'nichts faellig, und der Banner steht trotzdem da' };
-      return { ok: true, info: '2 faellig → „' + r.text.slice(0, 44).trim() + '…" · nichts faellig → kein Banner · Name als Text' };
-    },
-  },
-  {
     // Lina 17 (Gegenprüfung): „eine Meldung je Kategorie und Tag" (gsNotif.showKategorie — Frost, Sensor-Alarm) merkte
     // sich den UTC-Tag. Um 01:30 Ortszeit ist das der Vortag: eine Meldung um 00:30 und eine um 08:30 desselben Tages
     // gingen beide hinaus. Die Stille-Zeit wird so gestellt, dass sie 01:30 nicht deckt (die Vorgabe 22–7 taete es).

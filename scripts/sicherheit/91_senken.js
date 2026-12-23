@@ -308,7 +308,11 @@ module.exports = [
         try { switchTab('plants'); } catch (_) {}
         try { renderMyPlants(); gsHeuteOeffnen(); } catch (e) { return { err: String(e) }; }
         await new Promise(x => setTimeout(x, 500));
-        const knoepfe = Array.from(document.querySelectorAll('[onclick*="gsSnoozeTask"],[onclick*="gsDueCardDone"]'));
+        const wahl = '[onclick*="gsSnoozeTask"],[onclick*="gsDueCardDone"]';
+        // Verschieben steht seit v33.142 in der aufgeklappten Zeile, und offen ist immer nur eine
+        const knoepfe = [];
+        [OC, OCQ].forEach(id => { gsHeuteZeile(id + '|water'); knoepfe.push(...document.querySelectorAll('#gs-heute ' + wahl.split(',').join(', #gs-heute '))); });
+        knoepfe.push(...Array.from(document.querySelectorAll(wahl)).filter(k => knoepfe.indexOf(k) < 0));
         try { closeModal('gs-nl-modal'); } catch (_) {}
         const an = [];
         const e1 = window.gsSnoozeTask, e2 = window.gsDueCardDone;

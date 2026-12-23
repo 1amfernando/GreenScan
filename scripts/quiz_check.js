@@ -235,7 +235,85 @@ function sqlHaelfte() {
 }
 
 // ── App-Haelfte (Playwright) ──────────────────────────────────────────────
+let __fotoDa = false;   // antwortet der Foto-Speicher?
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const K = [
+  {
+    // v33.142: „Generiere bessere Fragen mit Bildern. Keine erfundenen Sachen." Ein Foto zur Frage kommt nur aus dem belegten
+    // Verzeichnis; vor der Antwort verrät es nichts, danach nennt es Art und Beleg; ohne Foto wird die Frage nicht gestellt.
+    name: 'Bildfrage · echtes Foto mit Urheber und Lizenz vor der Antwort OHNE Artname (auch nicht in Alt-Text und Links), danach mit Name und Beleg — ohne Netz startet keine Frage und keine Uhr',
+    lauf: async () => {
+      const q = { id: 'aaaaaaaa-0000-4000-8000-0000000000b1', question: 'Welche Pflanze zeigt das Foto?', category: 'bestimmung', xp_reward: 15, options: { art: 'Allium ursinum', answers: ['Maiglöckchen', 'Bärlauch', 'Aronstab', 'Herbstzeitlose'], correct: 1, explanation: 'Er riecht nach Knoblauch.' } };
+      const lauf = (art) => __seite.evaluate(async (q) => {
+        const A = window.__qc, W = ms => new Promise(r => setTimeout(r, ms)); await A.reset(); await W(250);
+        const m = document.getElementById('modal-daily-quiz'); m.style.display = 'none'; const toasts = []; window.showProfileToast = t => toasts.push(String(t));
+        A.antwort = { data: [{ is_correct: true }], error: null }; A.oeffnen(q); await W(900);
+        const w = document.getElementById('dq-image-wrap'), im = document.getElementById('dq-image');
+        const lies = () => ({ sicht: w.getClientRects().length > 0, src: im.getAttribute('src') || '', alt: im.alt, text: w.innerText, html: document.getElementById('dq-image-credit').innerHTML });
+        const offen = m.getClientRects().length > 0; if (!offen) return { offen, toasts };
+        const vor = lies(); const k = A.knoepfe().find(x => x.idx === 1); document.querySelectorAll('.dq-opt')[k.pos].click();
+        for (let i = 0; i < 60 && !/observations/.test(document.getElementById('dq-image-credit').innerHTML); i++) await W(100);
+        const nach = lies(); await A.reset(); return { offen, vor, nach };
+      }, Object.assign({}, q, { options: Object.assign({}, q.options, { art }) }));
+      __fotoDa = true; const vorher = await __seite.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
+      const r = await lauf('Allium ursinum'); __fotoDa = false; const ohne = await lauf('Arum maculatum');
+      await __seite.evaluate(v => { localStorage.clear(); Object.entries(v).forEach(([k, w]) => localStorage.setItem(k, w)); }, vorher);   // die Fälle danach zählen Serie und Versuche selbst
+      if (!r.offen) return { ok: false, warum: 'die Bildfrage ging nicht auf: ' + JSON.stringify(r) };
+      const f = [];
+      if (!r.vor.sicht || !/art-fotos\/v1\/allium-ursinum-/.test(r.vor.src)) f.push('kein belegtes Foto: ' + r.vor.src);
+      if (/Bärlauch|Allium/i.test(r.vor.alt + r.vor.text + r.vor.html) || /inaturalist/.test(r.vor.html)) f.push('das Foto verrät die Antwort: ' + r.vor.alt + ' · ' + r.vor.html);
+      if (!/CC BY 4\.0|CC0/.test(r.vor.text)) f.push('die Lizenz fehlt vor der Antwort');
+      if (!/Bärlauch/.test(r.nach.text) || !/observations/.test(r.nach.html)) f.push('danach fehlen Name oder Beleg: ' + r.nach.html);
+      if (ohne.offen || !(ohne.toasts || []).some(t => /Foto/.test(t))) f.push('ohne Foto: Frage offen=' + ohne.offen + ', Meldung ' + JSON.stringify(ohne.toasts));
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'vorher „' + r.vor.text.trim() + '" · nachher „' + r.nach.text.trim() + '" · offline: ein Satz, keine Frage' };
+    },
+  },
+  {
+    name: 'Üben · „Was ist das für eine Art?" nur mit echtem Foto und ohne lateinischen Namen; die falschen Namen stammen aus derselben Gruppe, nie aus derselben Gattung und nie von derselben Art unter anderem Namen',
+    lauf: async () => {
+      __fotoDa = true;
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(x => setTimeout(x, ms)), f = [], alt = localStorage.getItem('gs_dq_training');
+        await _gsArtfotoLaden(); localStorage.removeItem('gs_dq_training'); window._gsTrKat = ''; let bild = 0, andere = 0, vier = 0;
+        const lat = n => DB.filter(s => s.name === n).map(s => s.lat);
+        try {
+          gsOpenTraining('');
+          for (let i = 0; i < 60; i++) {
+            _gsTrainingRender(); const t = window._gsTr; if (!t) { f.push('keine Karte'); break; }
+            const w = document.getElementById('tr-image-wrap'), zeigt = w.style.display !== 'none';
+            if (t.typ !== 0) { andere++; if (zeigt) f.push('Foto bei Frageart ' + t.typ); continue; }
+            bild++; if (t.optionen.length === 4) vier++;
+            if (!zeigt || !/art-fotos/.test(document.getElementById('tr-image').src)) f.push('Bildfrage ohne Foto: ' + t.sp.name);
+            const h = document.getElementById('modal-quiz-training').innerText; if (h.indexOf(t.sp.lat) >= 0) f.push('lateinischer Name steht schon da: ' + t.sp.lat);
+            t.optionen.forEach((o, j) => { if (j === t.richtig) return; const l = lat(o); if (!DB.some(s => s.name === o && s.cat === t.sp.cat)) f.push(o + ' ist aus einer anderen Gruppe als ' + t.sp.name); if (l.every(x => x.split(' ')[0] === t.sp.lat.split(' ')[0])) f.push('gleiche Gattung: ' + o + ' / ' + t.sp.name); });
+          }
+        } finally { closeQuizTraining(); if (alt === null) localStorage.removeItem('gs_dq_training'); else localStorage.setItem('gs_dq_training', alt); }
+        return { f: [...new Set(f)], bild, andere, vier };
+      });
+      __fotoDa = false;
+      if (r.bild < 8 || r.andere < 8) r.f.push('nichts gemessen: ' + r.bild + ' Bildfragen, ' + r.andere + ' andere');
+      if (r.vier !== r.bild) r.f.push((r.bild - r.vier) + ' Bildfragen ohne vier Antworten');
+      return r.f.length ? { ok: false, warum: r.f.slice(0, 5).join(' · ') } : { ok: true, info: r.bild + ' Bildfragen mit Foto und vier Antworten, ' + r.andere + ' andere ohne' };
+    },
+  },
+  {
+    name: 'Bildfragen-Vorschlag (docs/QUIZ-BILDFRAGEN.sql) · jede Art hat ein belegtes Foto und steht in der Liste, vier verschiedene Antworten, keine falsche ist ein zweiter Name derselben Art, und wo nach essbar oder giftig gefragt ist, sagt die Liste dasselbe',
+    lauf: async () => {
+      const sql = require('fs').readFileSync(path.resolve(__dirname, '..', 'docs', 'QUIZ-BILDFRAGEN.sql'), 'utf8'), Q = JSON.parse(sql.split('$fragen$')[1]);
+      const KAT = (await import('../supabase/functions/_shared/quiz_gen_regeln.mjs')).QUIZ_KATEGORIEN;
+      const f = await __seite.evaluate(async (Q) => {
+        await _gsArtfotoLaden(); const f = [];
+        Q.forEach(q => { const o = q.options, e = DB.filter(s => s.lat === o.art), an = o.answers;
+          if (!e.length || !_gsArtfoto(o.art)) f.push(o.art + ': kein Eintrag oder kein Foto');
+          if (an.length !== 4 || new Set(an).size !== 4 || !an[o.correct] || !o.explanation) f.push(o.art + ': Antworten unvollständig');
+          an.forEach((a, i) => { if (i !== o.correct && e.some(s => s.name === a)) f.push(o.art + ': „' + a + '" ist dieselbe Art'); });
+          const s = e.length && _gsArtAnzeige(e[0]); if (s && /giftige|stark giftige|essbare/.test(q.frage)) { const gift = /giftig/.test(q.frage); if (gift ? !(s.tox >= 2) : !gsIstEssbar(s)) f.push(o.art + ': die Frage widerspricht der Liste (tox ' + s.tox + ')'); }
+          if (s && s.tox >= 3 && !/giftig|Gift|tödlich|gefährlich|Schmerzen|anschwellen|Verbrennungen/i.test(q.frage + o.explanation + an[o.correct])) f.push(o.art + ' (tox ' + s.tox + '): die Erklärung nennt die Giftigkeit nicht'); });
+        return f; }, Q);
+      Q.forEach(q => { if (KAT.indexOf(q.kategorie) < 0) f.push('Kategorie ' + q.kategorie); });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: Q.length + ' Fragen' };
+    },
+  },
   // ── v33.28 · Üben ────────────────────────────────────────────────────────
   {
     name: 'Leitner rechnet · richtig → eine Stufe hoch mit dem Intervall der neuen Box; falsch → IMMER zurueck auf 1, nicht eine Stufe (vier Optionen sind 25 % Raten)',
@@ -907,7 +985,10 @@ let __seite = null;
   const p = await ctx.newPage(); __seite = p;
   const errs = [];
   p.on('pageerror', e => errs.push(e.message.split('\n')[0]));
-  await p.route('**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+  await p.route('**', r => { const u = r.request().url();
+    if (u.startsWith('file:')) return r.continue();
+    if (__fotoDa && /\/art-fotos\/v1\//.test(u)) return r.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+    return r.abort(); });
   await p.addInitScript(SEED);
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
   await p.waitForTimeout(4000);
