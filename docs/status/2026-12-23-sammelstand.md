@@ -23,8 +23,11 @@ Die vorläufigen Nummern dieser Einträge gehören auf main anderen Scheiben; au
 
 **Aus der Prüfung (Gift, Daten, Sicherheit), behoben:** die 3D-Karten zeigten an giftigen Arten fünf Sätze wie „in normalen Mengen
 unbedenklich“, und eine eigene, ungeprüfte Art zeigte weder ihre Warnung noch, dass sie ungeprüft ist (`modell3d_check` M4, M11).
+**Aus der Prüfung (Nahtstellen), behoben:** ein offenes „Mehr“-Menü oder der Aufgaben-Zettel blockierte „Heute“ aus einem Push (#383 × #420),
+und unter der 3D-Ansicht, der Pflanzen-Stimme oder der Teilen-Vorschau ging „Heute“ unsichtbar auf (`wiring_check` L7). „Zurück“ liess
+die Kamera des Garten-Scanners laufen; `closeModal` hält sie jetzt an (am Code, ohne eigenen Fall).
 
 **Nicht dabei:** #402 (erst nach dem Einspielen der Quiz-Migration #411), #406 (Planer-Sitzung arbeitet noch), #401 (Inhalt steht auf main).
 
-**Offen:** brett:2026-12-23-d051ed6f (drei Nebenhinweise der Artenliste) — die offenen Punkte der Teile stehen in ihren Einträgen und auf dem Brett.
+**Offen:** brett:2026-12-23-d051ed6f (drei Nebenhinweise der Artenliste), brett:2026-12-23-f2011f1b (Aufgaben-Push ohne Winterpause) — die offenen Punkte der Teile stehen in ihren Einträgen und auf dem Brett.
 **Nicht geprüft:** ein echtes Telefon (Kamera, Zurück-Taste, WebGL), ein echter Server, die Baupläne der 3D-Modelle durch eine Fachperson.

@@ -11066,7 +11066,10 @@ function _gsNlOffen() { try { var m = document.getElementById('gs-nl-modal'); re
 function _gsErinnerungBesetzt() {
   try {
     if (_gsNlOffen() && !document.getElementById('gs-heute')) return true;
-    return GS_VOLLBILD_OVERLAYS.some(function (v) { return _gsSichtbar(document.getElementById(v.id)); });
+    // „Mehr" und der Aufgaben-Zettel (`leiste`) zaehlen nicht: „Heute" geht darueber auf. Was am <body> haengt (3D-Modell,
+    // Pflanzen-Stimme, Teilen-Vorschau) liegt dagegen VOR dem Rahmen — „Heute" waere darunter unsichtbar offen.
+    return GS_VOLLBILD_OVERLAYS.some(function (v) { return !v.leiste && _gsSichtbar(document.getElementById(v.id)); })
+      || _gsZurueckSchichten().some(function (x) { return !x.leiste && x.vorn >= 1e6; });
   } catch (_) { return false; }
 }
 function _gsErinnerungEnde() { var s = window._gsErinnerung; window._gsErinnerung = null; try { if (s && s.timer) clearInterval(s.timer); } catch (_) {} }
@@ -29000,6 +29003,9 @@ function closeModal(id){
   if (id === 'modal-diagnosis') {
     try { if (diagStream) { diagStream.getTracks().forEach(function (tr) { tr.stop(); }); diagStream = null; } } catch(_){}
   }
+  if (id === 'modal-garden-scanner') {
+    try { if (gardenScanStream) { gardenScanStream.getTracks().forEach(function (tr) { tr.stop(); }); gardenScanStream = null; } } catch(_){}
+  }
   const m = document.getElementById(id);
   if(!m){
     // Defensiv: Body-Overflow trotzdem zurücksetzen, falls ein Modal schon weg ist
@@ -44166,7 +44172,7 @@ function _gsM3dTeil(k, bp) {
 }
 // Was die ARTENLISTE zu diesem Teil sagt — wörtlich, nie ergänzt. Einlese-Reste (bookRef Schmeil/Fitschen: abgeschnittener
 // OCR-Text) werden nicht zitiert, und kein Satz, der eine Nutzung zusagt (die Karte ist keine Essbarkeits-Auskunft).
-var GS_M3D_ZUSAGE = /essbar|geniessbar|genießbar|schmeck|verzehr|\bess(en|bare)|\broh\b|gekocht|küche|salat|\btee\b|speisepilz|verwend|heil|ungiftig|gegen |unbedenklich|harmlos|ungefährlich|verträglich|delikat|lecker|gemüse|gewürz|nahrhaft|nahrung|vitamin|\bernte|geerntet|koch|nutz|sammeln/i;
+var GS_M3D_ZUSAGE = /essbar|geniessbar|genießbar|schmeck|verzehr|\bess(en|bare)|\broh\b|gekocht|küche|salat|\btee\b|speisepilz|verwend|heil|ungiftig|gegen |unbedenklich|harmlos|ungefährlich|\bverträglich|schmack|delikat|lecker|gemüse|gewürz|nahrhaft|nahrung|vitamin|\bernte|geerntet|koch|nutz|sammeln/i;
 function _gsM3dListe(sp, teil) {
   var out = [];
   if (!sp || sp._eigen || sp._unverified || !teil || !teil.w) return out;
