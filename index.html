@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.133.20261223">
+<meta name="app-version" content="33.139.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -23784,7 +23784,7 @@ async function gsLoadSpeciesImage(spId, lat, cid){
         var primary = rows.filter(function(r){ return r.is_primary; })[0] || rows[0];
         var c = document.getElementById(cid);
         if (!c || c !== el) return;   // ein neu geöffnetes Detail fragt selbst (wie gsLoadWikiImage)
-        // v33.123: das Artenfoto — lädt es nicht (offline, gelöscht), fragt das Detail Wikipedia wie bisher
+        // v33.139: das Artenfoto — lädt es nicht (offline, gelöscht), fragt das Detail Wikipedia wie bisher
         if (primary._artfoto) {
           var ab = document.createElement('img');
           ab.alt = _gsSatz('Foto: {1}', String(lat || ''));
@@ -38955,7 +38955,7 @@ async function _gsVglBildLaden(nr, idx, sp, latin, name) {
     nw.appendChild(ln);
   };
   img.addEventListener('error', function () {
-    // v33.123: ein Artenfoto, das nicht lädt (noch nicht hochgeladen, gelöscht), macht Wikipedia Platz — einmal, wie im Artendetail
+    // v33.139: ein Artenfoto, das nicht lädt (noch nicht hochgeladen, gelöscht), macht Wikipedia Platz — einmal, wie im Artendetail
     if (q.art && latin && navigator.onLine !== false) {
       q.art = false;
       _gsWikiBildHolen(latin).then(function (w) {
@@ -86579,6 +86579,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.139', date: '23.12.2026',
+      headline: 'Echte Fotos für 1\'737 Arten, mit Fotografin oder Fotograf, Lizenz und Link zur Beobachtung',
+      summary: 'Artenfotos. Im Artendetail und im Vergleich nach einem Scan steht bei 1\'737 Artnamen ein echtes Foto aus einer Beobachtung bei iNaturalist, frei lizenziert (CC0 oder CC BY 4.0). Unter jedem Foto stehen Urheber, Lizenz und ein Link zur Beobachtung. Die Fotos liegen im eigenen Speicher der App. Freigegebene Fotos aus der Community gehen vor; wo es kein Artenfoto gibt oder es nicht lädt, kommt wie bisher das Bild von Wikipedia. Bestimmt hat die Fotos die Gemeinschaft von iNaturalist, nicht eine amtliche Stelle.',
+      user_summary: 'Viele Arten haben jetzt ein echtes Foto, mit Namen der Person, die es aufgenommen hat.',
+      user_items: [
+        {emoji:'📷', bold:'Echte Fotos:', text:' bei 1\'737 Artnamen steht im Artendetail ein Foto aus der Natur, kein erzeugtes Bild.'},
+        {emoji:'🔎', bold:'Beim Vergleichen:', text:' dieselben Fotos stehen auch im Vergleich nach einem Scan, neben deinem Bild.'},
+        {emoji:'⚠️', bold:'Kein Beleg:', text:' ein ähnliches Foto beweist nicht, dass dein Fund dieselbe Art ist. Iss nichts, was nur nach einem Foto passt.'},
+      ],
+  },
+  {
     v: 'v33.133', date: '23.12.2026',
       headline: 'Heute, Pflanzenprofil, 3D-Modelle und ein ruhigerer Scanner — alles Fertige in einem Update',
       summary: 'Sammelstand aus den fertigen Arbeiten #405, #404, #398, #383, #380, #376 und #410. „Heute“: alle Pflege-Aufgaben an einem Ort, gruppiert nach überfällig, heute und diese Woche, mit derselben Zahl wie die Kachel. Pflanzenprofil: die aufgeklappte Karte hat fünf Abschnitte (Pflege, Verlauf, Standort, Notizen, Fotos). Aufgaben folgen der Saison, im Winter ruht das Düngen draussen. Mond: eine Rechnung für alle Anzeigen, als Tradition benannt. Region: folgt dem Standort oder fragt nach. Scanner: Zoom und Objektive so, wie das Gerät sie meldet; vor einem Wechsel wird die laufende Kamera geschlossen. 3D-Modelle: Bauplan der Gattung, kein Abbild der Art, mit Giftstufe und Verwechslungen auf jeder Karte und ohne Aussage zur Essbarkeit. 554 lateinische Namen, die GBIF nicht kennt, tragen einen Hinweis. Pflanzen-Stimme: die Pflanze sagt, was der Sensor heute gemessen hat, nie einen Befehl. „Mehr“ und die Seitenköpfe sind geordnet. Der Abgleich zwischen zwei Geräten verliert die Plan-Karte nicht mehr. Nicht geprüft: echte Telefone, die Baupläne durch eine Fachperson.',
@@ -86808,18 +86819,6 @@ window.GS_RELEASES = [
         {emoji:'🔤', bold:'Namen in jeder Schrift:', text:' ein Name wie „Зверобой“ oder „蒲公英“ gilt wieder als Name, nicht als „nicht bestimmt“.'},
       ]
   },
-  {
-    v: 'v33.111', date: '17.12.2026',
-      headline: 'Lina kennt auch einen Scan ohne Namen — mit den Möglichkeiten, die die KI genannt hat',
-      summary: 'K1-Rest (Brett 7588). Kann der Scanner ein Foto nicht bestimmen, nennt die KI oft trotzdem Möglichkeiten. Bisher bekam Lina dann gar nichts: keinen Bezug zum Scan und keine Prüfung, auch wenn eine Möglichkeit tödlich giftig ist. Jetzt gibt „🌿 Lina fragen“ diese Möglichkeiten mit, mit der Giftigkeit aus unserer Artenliste, und die Prüfung von Linas Antwort rechnet mit ihnen — über den Knopf, nach einem Scan von eben und im Scan-Chat. Die Zeile über einer Warnung nennt sie mit den Namen aus unserer Artenliste, nie mit dem Text oder einer Giftstufe der KI. Über den Knopf kennt die Prüfung die Möglichkeiten der KI jetzt auch bei einem bestimmten Scan („Dein Scan (Eibe) kann mit Bärlauch verwechselt werden“). Und die App erkennt mehr Namen, die keine sind, in fünf Sprachen („Pilz (unbestimmt)“, „Plante inconnue“, „Mushroom“) — aber nur, wenn sie keine Art nennen.',
-      user_summary: 'Kann der Scanner ein Foto nicht bestimmen, prüft Lina jetzt die Möglichkeiten, die die KI genannt hat.',
-      user_items: [
-        {emoji:'🌿', bold:'Scan ohne Namen:', text:' nennt die KI nur Möglichkeiten, bekommt Lina sie mit, samt Giftigkeit aus unserer Artenliste. Sagt Lina, man könne es essen, und ist eine Möglichkeit laut unserer Liste giftig, steht eine Warnung darüber. Sie nennt die Möglichkeiten mit den Namen aus unserer Artenliste, nie mit dem Text der KI.'},
-        {emoji:'💬', bold:'Auch im Scan-Chat:', text:' dort gilt dieselbe Prüfung.'},
-        {emoji:'🔀', bold:'Verwechslungen:', text:' über „🌿 Lina fragen“ kennt die Prüfung jetzt auch die Möglichkeiten der KI zu einem bestimmten Scan, etwa „Dein Scan (Eibe) kann mit Bärlauch verwechselt werden“.'},
-        {emoji:'🔎', bold:'Namen, die keine sind:', text:' „Pilz (unbestimmt)“, „Plante inconnue“ oder nur „Mushroom“ erkennt die App jetzt als nicht bestimmt, in fünf Sprachen. Ein Name, der eine Art nennt, bleibt ein Name, etwa „Knollenblätterpilz (unbestimmt)“.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -87030,7 +87029,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.133';
+var GS_VERSION = 'v33.139';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
