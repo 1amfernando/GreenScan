@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(node scripts/austausch.mjs holen)",
+      "Bash(node scripts/austausch.mjs lesen *)",
+      "Bash(node scripts/austausch.mjs wer *)",
+      "Bash(node scripts/austausch.mjs suche *)",
+      "Bash(node scripts/austausch.mjs klasse *)",
+      "Bash(node scripts/austausch.mjs naechste)",
+      "Bash(node scripts/austausch.mjs neu *)",
+      "Bash(node scripts/austausch.mjs antworte *)",
+      "Bash(node scripts/austausch.mjs nehme *)",
+      "Bash(node scripts/austausch.mjs lage *)",
+      "Bash(node scripts/austausch.mjs schliesse *)",
+      "Bash(node scripts/*_check.js)",
+      "Bash(bash scripts/pruefstaende.sh)",
+      "Bash(node --check *)",
+      "Bash(git fetch origin)",
+      "Bash(git fetch origin main)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ]
+  }
+}

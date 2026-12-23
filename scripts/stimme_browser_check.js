@@ -344,13 +344,15 @@ const pruefe = (bedingung, name, warum) => (bedingung ? ok(name) : nein(name, wa
     const vorher = document.getElementById('stimme-verlauf').innerHTML, lager = localStorage.getItem('gs_pflanzen_stimme'), wer = _gsPersonJetzt(), uid = localStorage.getItem('gs_sb_uid');
     localStorage.setItem('gs_sb_uid', JSON.stringify('00000000-0000-4000-8000-000000000002'));
     const anders = _gsPersonJetzt();
+    // Der Wert, der den Stand aendern wuerde, liegt schon da (seit v33.136 legt der Abgleich nach einem Kontowechsel selbst nichts mehr ab)
+    _gsMesswerteAnhaengen(gsGeraete().find((g) => g.id === c.gid), [{ metric: 'soil_moisture', wert: 12, ts: S.vor(4) }], {});
     const beantwortet = await S.server.antworte();
     const r = { wer, anders, beantwortet, neu: gsMesswerte(c.gid, 'soil_moisture').length, dialogGleich: document.getElementById('stimme-verlauf').innerHTML === vorher, lagerGleich: localStorage.getItem('gs_pflanzen_stimme') === lager, blasen: S.blasen().length };
     if (uid === null) localStorage.removeItem('gs_sb_uid'); else localStorage.setItem('gs_sb_uid', uid);
     S.zu(); r.zurueck = _gsPersonJetzt() === wer;
     return r;
   });
-  pruefe(!!d10.wer && !!d10.anders && d10.anders !== d10.wer && d10.beantwortet === 1 && d10.neu === 2 && d10.zurueck, 'D10 · der Fall stellt den Kontowechsel her (andere Person, der Abgleich antwortet, der neue Wert liegt da)', JSON.stringify(d10));
+  pruefe(!!d10.wer && !!d10.anders && d10.anders !== d10.wer && d10.beantwortet === 1 && d10.neu === 2 && d10.zurueck, 'D10 · der Fall stellt den Kontowechsel her (andere Person, der Abgleich antwortet, ein neuer Wert liegt da, und der vom Server für die andere Person wird nicht abgelegt)', JSON.stringify(d10));
   pruefe(d10.dialogGleich && d10.lagerGleich && d10.blasen === 1, 'D10 · Kontowechsel während des Abgleichs: Dialog und Speicher unverändert', 'Dialog gleich ' + d10.dialogGleich + ', Speicher gleich ' + d10.lagerGleich + ', Blasen ' + d10.blasen);
 
   // D11: der Dialog ist vor der Antwort zu — nichts wird geschrieben, nichts wirft

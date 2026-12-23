@@ -149,7 +149,9 @@ mit „git ref pull/N/head does not exist“ ist kein Befund am Code**: Netlify 
 PWA-Installationsquelle mit **eigenem** localStorage (siehe oben) — und damit
 eine wiederkehrende Support-Frage.
 
-**Auch `green-scan.ch` selbst ist von hier aus nicht erreichbar** (geprüft
+**Überholt (gemessen 23.12.2026): `https://green-scan.ch` ist aus der Cloud-Sitzung erreichbar**
+(`curl -s https://green-scan.ch/sw.js | grep -m1 VERSION`); `*.pages.dev` und `*.netlify.app` weiter nicht.
+Davor galt: **`green-scan.ch` selbst ist von hier aus nicht erreichbar** (geprüft
 01.09.2026, ebenfalls `CONNECT … 403`). Eine Claude-Cloud-Session kann die
 **Live-Seite also nicht abrufen** — weder um ein Deployment zu bestätigen noch
 um einen Nutzer-Report nachzustellen. Was von hier aus geht:
@@ -943,7 +945,7 @@ Die Kapitel stehen in `docs/CLAUDE-TAGEBUCH.md` unter derselben Nummer. **Lies d
 
 | Du fasst an … | Kapitel | dazu |
 |---|---|---|
-| Garten-Zwilling, KI-Planer | §4a, §4b | `docs/PLANER-V3.md` |
+| Garten-Zwilling, KI-Planer | §4a, §4b | `docs/PLANER-V4.md`, `docs/PLANER-V3.md`, `docs/GARTEN-3D.md`, `docs/VORAUSSICHT.md` |
 | Kalender, Aufgaben, Saison, Naturjahr, Wetter | §4c | `docs/memory/06-kalender.md`, `docs/KALENDER-V1.md`, `docs/KALENDER-V2.md` |
 | Android-Hülle, Export, Drucken | §4d | `android/README.md` |
 | ein Foto teilen (PWA und Hülle) | §4e | |
@@ -983,8 +985,10 @@ Halt auf deinen Dateien oder Funktionen (auch einer, der per `main` in deinen Ar
 ein Veto gegen deinen Eintrag, Antworten und Lieferungen auf deine Fragen (mit dem fertigen
 `git show`), was nur in deinem Arbeitsbaum liegt; dann KRITISCH, LAGE und HALT. Wer einen
 Eintrag aufgreift, sagt es mit `nehme <id>` (die älteste Übernahme gilt, je Schreiber und Ziel,
-bis `lage --phase fertig`) — auf Stufe 1 nur, was dir aufgetragen oder zugestellt ist
-(`docs/AGENTEN-NETZ.md` §4; ohne Auftrag vom Brett wählen ist Stufe 3 und braucht Fernandos Ja). Dringlichkeit, Lage, Halt/Veto, Wächter und die Sicherung
+bis `lage --phase fertig`) — auch ohne Auftrag (Stufe 3
+gilt seit 23.12.2026, `docs/AGENTEN-NETZ.md` §4). **Frag Fernando nicht einzeln:** was nicht in der Liste
+dort steht, tust du und berichtest es; was darin steht, geht als `neu frage --an fernando` aufs Brett, und
+du arbeitest weiter. Dringlichkeit, Lage, Halt/Veto, Wächter und die Sicherung
 `zz-sicherung`: `docs/austausch/README.md` „Der Schwarm".
 
 > **„Mein" heisst: von mir geschrieben — nicht: liegt bei mir** (18.11.2026). Die erste Fassung
@@ -1155,6 +1159,7 @@ Funde der anderen) → gegenprüfen → aufs Brett.
     Merges auf `main`, geht die Version nie live, ohne dass etwas meldet.
   - **Nach jedem Merge den Lauf „Cloudflare Pages“ auf dem Merge-Commit ansehen.** Rot oder gar keiner heisst:
     gemergt, aber nicht live (`218a710` am 22.12.: 5:39 min, dann „Build failed“, ohne Fehler im Inhalt).
+    Seit 23.12.2026 misst es auch `.github/workflows/live-waechter.yml`: rot, wenn `green-scan.ch/sw.js` 15 Minuten nach dem Merge nicht `main` ist.
   - Dauerhaft löst es ein Schalter bei Cloudflare, den nur Fernando setzen kann (STATUS §2, brett:2026-12-22-70eb9ccb).
 - `_headers` und `sw.js` greifen erst nach Re-Deploy + Hard-Refresh.
 - **Seit v33.25 kommen Service-Worker-Updates OHNE Klick** — die App wendet

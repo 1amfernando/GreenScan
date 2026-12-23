@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-22-a322e8c5",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "11:11:00",
+  "von": "sitzung/claude/sharp-maxwell-t35nty",
+  "stand": "v33.120",
+  "titel": "erledigt: Eine Vorlage aus einem Plan von vorletztem Jahr landet in der Vergangenheit — gsPPvorlageNaechstesJahr rechnet Plan-Jahr + 1, nicht das nächste Garte…",
+  "ergebnis": "erledigt",
+  "wohin": "v33.120",
+  "geschwister": "gesucht: _gsDatumPlusJahre → nur gsPPvorlageNaechstesJahr; Zieljahr nie vergangen, Pflanztermin und Vor- und Nachkultur ziehen mit. Fall: planer_check „V4 · Umfeld des Plans“",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-16-eb4b"
+    }
+  ]
+}
