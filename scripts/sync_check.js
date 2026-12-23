@@ -911,9 +911,9 @@ const melde = (frage, ok, wie) => {
     window.sbIsLoggedIn = () => true; window.gsAgentScheduleNotifications = async () => {};
     localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3)); if (!tok0) localStorage.setItem('gs_sb_token', 'x.y.z');
     try {
-      for (const lage of ['geloescht', 'pflanzungWeg', 'nurFehlt']) {
+      for (const lage of ['geloescht', 'pflanzungWeg', 'nurFehlt', 'alteWaise']) {   // alteWaise: Geraet und Cloud tragen dieselbe Pflanzung ohne Garten
         const G = [{ id: 'g_a', name: 'Hochbeet', geaendert: 1000 }, { id: 'g_b', name: 'Balkon', geaendert: 1000 }];
-        const P = [{ id: 'pl_1', gardenId: 'g_a', plantName: 'Tomate', geaendert: 1000 }];
+        const P = [{ id: 'pl_1', gardenId: lage === 'alteWaise' ? 'g_b' : 'g_a', plantName: 'Tomate', geaendert: 1000 }];
         ['gs_sync_dirty', 'gs_sync_dirty_at_garden', 'gs_sync_dirty_at_state', 'gs_geloescht', 'gs_garden_plan_current'].forEach(k => localStorage.removeItem(k));
         localStorage.setItem('gs_sb_uid', 'nutzer-H10b'); localStorage.setItem('gs_last_active_uid', 'nutzer-H10b');
         localStorage.setItem('gs_garden_plans', '[]');
@@ -943,7 +943,7 @@ const melde = (frage, ok, wie) => {
     return raus;
   });
   {
-    const soll = { geloescht: ['g_a', 1], pflanzungWeg: ['weg', 0], nurFehlt: ['g_b', 0] };
+    const soll = { geloescht: ['g_a', 1], pflanzungWeg: ['weg', 0], nurFehlt: ['g_b', 0], alteWaise: ['g_a', 1] };
     const falsch = Object.keys(soll).filter(l => { const r = h10b[l]; return !r || r.um !== true || r.gaerten !== 'g_a' || r.lokal !== soll[l][0] || r.variable !== soll[l][0] || r.cloud !== soll[l][0] || r.satz !== soll[l][1]; });
     melde('H10b · der Zielgarten wurde inzwischen auf einem anderen Geraet geloescht: die Pflanzung steht danach in einem vorhandenen Garten (Geraet, Variable, Cloud, mit einem Satz) — eine dort geloeschte bleibt geloescht, ein bloss fehlender Garten loest nichts aus',
       !h10b.fehler && !falsch.length, h10b.fehler ? 'Ausnahme: ' + h10b.fehler : (falsch.length ? 'falsch: ' + falsch.join(', ') + ' · ' : '') + JSON.stringify(h10b));
