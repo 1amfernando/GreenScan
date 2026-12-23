@@ -1,4 +1,4 @@
-### 2026-12-23 - Die Android-App sagt, wenn es eine neue Version gibt
+### 2026-12-23 - v33.145: Die Android-App sagt, wenn es eine neue Version gibt
 
 Fernando will die neuste Fassung überall, auch in der App zum Herunterladen (#435). Das Paket lädt sich nicht selbst
 nach und merkte bisher nichts von einer neuen Fassung. Das muss in der ERSTEN verteilten APK stehen: wer eine ohne
