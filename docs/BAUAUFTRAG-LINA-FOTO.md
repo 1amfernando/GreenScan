@@ -1,7 +1,7 @@
 # Bauauftrag „Foto-Brücke“ — von Lina zum Scanner oder Pflanzendoktor und zurück
 
-> **Nicht gebaut.** Entworfen am 22.12.2026 aus #345 (geschlossen, nicht gemergt), abgeglichen am 23.12.2026 mit `main` b839dab
-> (v33.133). Zeilennummern stehen keine da: gesucht wird mit dem Suchmuster. Wer baut, übernimmt den Brett-Eintrag (`nehme <id>`).
+> **Nicht gebaut.** Entworfen am 22.12.2026 aus #345 (geschlossen, nicht gemergt), abgeglichen am 23.12.2026 mit `main` cefcf08c
+> (v33.134). Zeilennummern stehen keine da: gesucht wird mit dem Suchmuster. Wer baut, übernimmt den Brett-Eintrag (`nehme <id>`).
 
 **Worum es geht.** Lina sieht kein Foto, und das bleibt so. Wer ihr eines zeigen will, bekommt neben dem Eingabefeld einen festen
 📷-Knopf, der zu Scanner oder Pflanzendoktor führt. Die getippte Frage reist mit, und der Rückweg sendet nie von selbst — heute
@@ -37,7 +37,7 @@ Neu: `_gsLinaFotoWegHtml()` (Titel, Satz, zwei Knöpfe `data-lina-foto-wahl="sca
 `gsLinaFotoWahl(ziel)`: nur 'scan' oder 'doktor'; Feld lesen → `_gsLinaFotoFrageMerken(wert)`; `_gsLinaFotoWegOffen = false`; `gsLinaDispatch({ tool: ziel === 'scan' ? 'open_scanner' : 'open_doctor', args: {} })`. Kein await davor.
 `_gsLinaFotoWegOffen = false` auch in gsOpenLina (neben `_gsLinaProfilOffen = false`), gsLinaNew und gsOnLogout.
 Texte (wörtlich, Tabelle GS_I18N_JS_STRINGS und Aufrufort gleich): lina_foto_titel „📷 Foto zeigen“; lina_foto_text „Lina selbst sieht kein Foto. Zwei Werkzeuge der App sehen es sich an und prüfen das Ergebnis — danach geht es über „🌿 Lina fragen“ hier im Gespräch weiter.“; lina_foto_scan „🔍 Was ist das?“; lina_foto_scan_sub „Pflanze, Pilz oder Beere bestimmen — mit dem Scanner“; lina_foto_doktor „🩺 Was fehlt meiner Pflanze?“; lina_foto_doktor_sub „Schaden, Krankheit oder Schädling — mit dem Pflanzendoktor“; Merk-Satz als `_gsSatz('Was du schon getippt hast, merkt sich die App {1} Minuten lang und setzt es danach wieder ins Feld.', GS_LINA_SCAN_EBEN_MIN)`; lina_foto_weg „Das Foto geht an das gewählte Werkzeug und von dort zur Auswertung an den KI-Dienst, wie immer dort — nicht an Lina.“; lina_foto_offline „📡 Gerade ohne Internet: Beide Werkzeuge brauchen es für die Auswertung. Im Scanner kannst du ohne Netz eingrenzen.“
-Fall (scan_check, sl-Aufbau, nächste freie SL-Nummer, am 23.12.2026 SL49): 📷 im leeren und laufenden Gespräch; Tipp zeigt die Auswahl; 0 callAI, 0 getUserMedia, 0 Posts; `[data-lina-aktion]` 0; Entwurf im Feld bleibt.
+Fall (scan_check, sl-Aufbau, nächste freie SL-Nummer, am 23.12.2026 SL50): 📷 im leeren und laufenden Gespräch; Tipp zeigt die Auswahl; 0 callAI, 0 getUserMedia, 0 Posts; `[data-lina-aktion]` 0; Entwurf im Feld bleibt.
 Gegenprobe: `data-lina-aktion` am Knopf → SL40 rot. `switchTab` schon beim Aufklappen → rot.
 
 ### 3 · Werkzeug open_doctor

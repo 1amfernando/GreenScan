@@ -30,14 +30,16 @@ Der Rest von Scheibe 5, der in v33.104 (#370) ausdrücklich NICHT enthalten war.
 **Offen:** brett:2026-12-02-7859, brett:2026-12-02-0cfc, brett:2026-12-02-e86c, brett:2026-12-02-a33f
 **Nicht geprüft:** echter Server, echtes zweites Gerät, ein Gerät mit wirklich vollem Speicher (der Fall lehnt EINEN Schlüssel ab), Safari/Firefox, Android-Hülle; die volle Suite (fährt die CI).
 
-### 2026-12-22 Scanner - v33.133: Zoom und Objektivwahl je aus der Meldung des Geräts, eine Kamera-Sitzung mit EINEM Übernehmer, weniger Knöpfe
+### 2026-12-22 Scanner - v33.125: Zoom und Objektivwahl je aus der Meldung des Geräts, eine Kamera-Sitzung mit EINEM Übernehmer, weniger Knöpfe
+
+> **Ausgeliefert als v33.133** (#423, 23.12.2026). v33.125 war beim Bauen vorläufig und gehört auf `main` einer anderen Scheibe (Scan-Chat-Tierlücke, #417).
 
 **Auftrag:** Screenshot Android, 08.12.2026, 17:50: oben vier runde Symbole ohne Wort (🏠 💡 🕘 🔦), unten eine Leiste
 „Linse 1 · 2 · 3 · 4“ UND daneben eine Zoom-Pille „+ / Linse 4 / −“; bei Linse 4 wirkte die Vorschau nicht wie eine andere
 Brennweite. Der Scanner solle „smoother“ laufen. Begonnen am 08.12.2026 als v33.102 (PR #380, `claude/scanner-ec8bbd66`);
 am 22.12.2026 auf `prep/380` umnummeriert (`node scripts/_bump.js --von v33.102 --nach v33.125 --basis d003c4b`), `main`
-(`5c79efd`, v33.113–v33.117) eingezogen und nach dem Bauauftrag der Prüfung von #380 umgebaut. **Ausgeliefert als v33.133**
-(Sammelstand #423); v33.125 war vorläufig und trägt auf `main` etwas anderes.
+(`5c79efd`, v33.113–v33.117) eingezogen und nach dem Bauauftrag der Prüfung von #380 umgebaut. **v33.125 ist vorläufig** —
+die endgültige Nummer setzt, wer die Reihe zusammenführt.
 
 **Gemessen vorher** (main `d003c4b`, v33.99; `kamera_check` gegen den alten Stand: 10 von 22 Fällen rot):
 - **Zwei Bedienungen.** `gsKam.anzeigen()` lief EINMAL, 500 ms nach dem Start. Chrome füllt `getCapabilities().zoom` erst nach
@@ -136,14 +138,16 @@ fr/it/en/es als Übersetzung (geprüft ist, dass der Sammler jeden findet). `ori
 neu fragt und wie lange die Antwort dort dauert — das späte Ja ist nur in der gestellten Kamera-Welt gemessen (Chromium), die
 8 s der Frist bleiben gesetzt.
 
-### 2026-12-22 Pflanzenprofil A - v33.133: die aufgeklappte Pflanzenkarte in fünf Abschnitten
+### 2026-12-22 Pflanzenprofil A - v33.122: die aufgeklappte Pflanzenkarte in fünf Abschnitten
+
+> **Ausgeliefert als v33.133** (#423, 23.12.2026). v33.122 war beim Bauen vorläufig und gehört auf `main` einer anderen Scheibe (Lina-Sicherheit, #414).
 
 **Auftrag** (Fernando, über die aufrufende Sitzung): „Pflanzenprofile erweitern“, Scheibe A — Abschnitte (Pflege, Verlauf,
 Standort, Notizen, Fotos), mehr Aktionen direkt am Profil; nur Anzeige und Bedienung, keine neue Datenhaltung, keine Sensorik.
-**Ausgeliefert als v33.133** (Sammelstand #423); v33.122 war ein Platzhalter und trägt auf `main` etwas anderes. Gebaut wurde die Scheibe am 08.12.2026; der Eintrag trägt das Datum
+**Nummer v33.122 ist ein Platzhalter** wie v33.121 darunter. Gebaut wurde die Scheibe am 08.12.2026; der Eintrag trägt das Datum
 der Zusammenführung mit `main` (22.12.2026, `main` bei v33.117).
 
-**Nachzug 22.12.2026 — Lese-Prüfung und zwei Gegenprüfer zu #383, elf Funde (gilt für „Heute“ und das Pflanzenprofil), je Fund ein Commit:**
+**Nachzug 22.12.2026 — Lese-Prüfung und zwei Gegenprüfer zu #383, elf Funde (gilt für v33.121 und v33.122), je Fund ein Commit:**
 - F1 (mittel): das Fenster „Heute“ trug `class="gs-heute"` — die Klasse gehört seit v31.68 dem Wetter-und-Mond-Block der Startseite,
   dessen `!important`-Regeln den Kopf (kein Platz für das Schliessen-Kreuz), die Leiste und den Behälter überschrieben. Jetzt
   `gs-heute-fenster`; die id `gs-heute` bleibt. F2: die Gruppen-Köpfe verloren gegen `.obox h3` (Playfair, 20px) — Selektor mit zwei Klassen.
@@ -248,7 +252,7 @@ die Karte bisher zu. `togglePlantCard` liest den berechneten Zustand. Unter dem 
 Rechnung, ✓ → `gsQuickDone`, Notiz als Text, Foto aus dem Verlauf, kein neuer Speicher-Schlüssel, Karte bleibt offen; Gegenprobe
 ohne `_gsProfilOffen` → rot); `sicherheit_check` 10_scan · 50_eigene_daten · 91_senken · 92_onclick 49/0 (die Ids in den Profil-Knöpfen gehen
 im Attribut selbst durch `_gsOcStr` — die Suche 92 war rot, solange sie in einer Variablen standen); nach dem Bump kalender, nutzersicht,
-render, robust, austausch, statik, escape Exit 0; davor auf dem vollen Stand dieselbe Liste wie unter „Heute“, alle Exit 0; Kontrast der offenen Karte in beiden Modi von Hand
+render, robust, austausch, statik, escape Exit 0; davor auf dem vollen Stand dieselbe Liste wie unter v33.121, alle Exit 0; Kontrast der offenen Karte in beiden Modi von Hand
 gemessen (0 unter 4,5:1).
 
 **Offen:** brett:2026-12-08-cdcb, brett:2026-12-22-927eeb38, brett:2026-12-22-7af3d84d
@@ -262,11 +266,16 @@ schreiben die Sitzung in den Speicher und blenden das Bild weg); eine Neuregistr
 „Heute“ können übereinander liegen, `_gsErinnerungBesetzt` kennt die Tour nicht — nur gelesen); die Laufzeit von `wiring_check`
 in der CI (Richtung 7 lädt die Seite rund 20-mal; lokal rund 70 s für den ganzen Prüfstand); `naht_check` (kein Postgres hier).
 
-### 2026-12-22 Heute - v33.133: die Aufgabenliste verlässt den Reiter Wohnung und steht unter „Heute“
+### 2026-12-22 Heute - v33.121: die Aufgabenliste verlässt den Reiter Wohnung und steht unter „Heute“
+
+> **Ausgeliefert als v33.133** (#423, 23.12.2026). v33.121 war beim Bauen vorläufig und gehört auf `main` einer anderen Scheibe.
 
 **Auftrag** (Fernando, über die aufrufende Sitzung): die Liste „AUFGABEN (52)“ mit Kalender-, Verlauf- und „Alle erledigt“-Knopf
-gehört nicht in den Reiter Wohnung; „33 heute fällig“ in der Kopfzeile passte nicht zu den 52 darunter. **Ausgeliefert als
-v33.133** (Sammelstand #423), gebaut am 08.12.2026; v33.121 war ein Platzhalter und trägt auf `main` etwas anderes.
+gehört nicht in den Reiter Wohnung; „33 heute fällig“ in der Kopfzeile passte nicht zu den 52 darunter. **Nummer v33.121 ist ein
+Platzhalter** — gebaut am 08.12.2026 (damals hatte die Merge-Reihe v33.100–v33.105 vergeben). Stand 22.12.2026: `main` steht bei
+v33.117, v33.118–v33.120 sind laut `docs/WARTESCHLANGE.md` (auf `claude/quirky-ritchie-7fkc3f`) für andere Scheiben vorgesehen;
+v33.121 („Heute“) und v33.122 (Pflanzenprofil) sind **vorläufig**. Die endgültige Nummer vergibt der Koordinator beim Einreihen
+(`node scripts/_bump.js --von v33.121 --nach v33.1NN`; die höhere Nummer zuletzt, sonst zeigt das meta-Tag die niedrigere).
 
 **Gemessen vorher** (`d003c4b`): `renderMyPlants` rechnete die Fälligkeit selbst (`getDaysUntilDue` je Aufgabe, `d <= 2`). Die
 Kachel zählte `d <= 0`, die Überschrift `Aufgaben (N)` alle drei Tage, Garten-Pflanzungen eingeschlossen — zwei Zahlen für eine
@@ -293,6 +302,8 @@ render, wiring (Öffner 60, alle gehen auf), statik, i18n, a11y, touch, escape, 
 **Nicht geprüft:** ein echtes Telefon; perf, offline, sync, apk und die übrigen Teile von sicherheit nur in der CI.
 
 ### 2026-12-22 v33.123 — Arten als 3D-Modell — drehen, einen Teil antippen, die Karte dazu lesen
+
+> **Ausgeliefert als v33.133** (#423, 23.12.2026). v33.123 war beim Bauen vorläufig und gehört auf `main` einer anderen Scheibe (Rezept- und Heilmittel-Warnung, #415).
 
 **Auftrag:** Fernando, 22.12.2026: alle Arten zu 100 % richtig erkennen, jeder neuen Art sofort einen Steckbrief ohne Erfundenes geben,
 je Art ein eigenes Bild, dazu 3D-Modelle, bei denen man jeden Teil antippen kann.
@@ -22078,9 +22089,9 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 > ausliefert, zieht diesen Abschnitt bitte mit nach; die Zahlen darin sind
 > alle mit einem Befehl nachzählbar.
 
-- **Version:** `v33.133` (Client; Sammelstand, auf main v33.129) · SW-Cache `gs-v33.133` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
+- **Version:** `v33.134` (Client; die Nummer ist der Platz in der Merge-Reihe: davor v33.133 (#423) und #422 ohne Bump, auf main v33.133) · SW-Cache `gs-v33.134` · Domain **green-scan.ch** (kanonisch mit Bindestrich).
 - **Release:** ✅ live seit v26.0. Stripe „**Live-Mode** aktiv seit v26.40“ ist **nicht belegt** — die Einträge v26.38–v26.51 führen den Umstieg selbst als offen, keiner meldet ihn erledigt, und `stripe_webhook_events` hatte nie eine Zeile (STATUS (jk)). Die Prüfung im Dashboard macht Fernando (FUER-FERNANDO §30i, Schritt 0).
-- **Frontend:** `index.html` **113'841 Zeilen / rund 7,7 MB** (gezählt mit `wc -l` auf v33.133, 23.12.2026, 7'658'034 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'569 Einträge / 3'368 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun, gemessen 22.12.2026 auf v33.125; die rohe Datei hat 4'581 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
+- **Frontend:** `index.html` **113'865 Zeilen / rund 7,7 MB** (gezählt mit `wc -l` auf v33.134, 23.12.2026, 7'659'922 Bytes — die „rund 6,3 MB“ stammten aus v33.59; v33.72 nahm rund 300 Zeilen Funktionen ohne Aufrufer heraus) (Monolith HTML+CSS+JS, kein Build) · `sw.js` · `data/plants.v1.js` (2,1 MB, **4'569 Einträge / 3'368 Arten** — nach der Entdopplung der App gezählt, so wie `gsArtenZahlen()` und `nutzersicht_check` E9 es tun, gemessen 22.12.2026 auf v33.125; die rohe Datei hat 4'581 Zeilen) · `data/releases.v1.js` (Changelog-Archiv, **635 Einträge** — mit dem Parser gezählt (09.12.2026, v33.108); wird erst beim Öffnen geladen, seit v33.59 mit `?v=<GS_VERSION>`; inline in `index.html` stehen **20** — am Deckel; jeder Bump verschiebt den ältesten ins Archiv, zuletzt v33.88).
 - **Backend:** Supabase — **213 Objekte** (178 Tabellen + 35 Views, alle RLS) · **99 RPCs** vom Frontend gerufen (97 bei der Momentaufnahme vom 02.09. vorhanden; `fn_admin_analytics` bewusst offen, `is_admin_user` seither dazugekommen — `backend_check`) · **40 Edge-Function-Verzeichnisse** im Repo, **35 ausgeliefert** (die Fassungen der Sicherheitsreparatur v33.59: **keine**) · **229 Migrationen** (die nicht angewandten stehen einzeln in Sektion 2 — neu seit 11.11.: die sechs `20261110_*` und `20260831_kosten_und_cron_wachhund_v30_95.sql`, die bis dahin in keiner Liste stand; am 10.11. angewandt: vier ältere, siehe dort; seit 06.10.: `20261006_friendships_nur_empfaenger.sql`, Annehmen nur durch den Empfänger; seit 25.09.: `20260925_admin_audit_vollstaendig.sql`; seit 24.09.: `20260924_admin_grants.sql`). Advisor: **0 ERROR**.
 - **Prüfstände:** **53** `*_check` in `scripts/` (siehe `CLAUDE.md` §7.1; neu mit der schlanken Auslieferung: `auslieferung_check`; neu in v33.72: `statik_check` — liest die App als Programm, ESLint nur als Parser — und `datum_check` — Europe/Zurich, gestellte Uhr; neu in v33.59: `sicherheit_check`, `edge_check`, `rls_check` — mit Fall-Verzeichnissen `scripts/sicherheit/`, `scripts/edge/`, `scripts/rls/`; neu am 11.11.: `austausch_check` — er misst diese Zahl und die drei anderen dieses Abschnitts nach, sie stehen in keiner anderen Datei mehr; neu in v33.58: `modell_check`, `rezept_link_check`), dazu `arten_quellen_vergleich.js` (nur Messung). `scripts/pruefstaende.sh` fährt **alle 53** (bis 25.09. stand hier „35" — gezählt waren nur die Zeilen, die mit `run` beginnen; vier weitere stehen hinter `TAILN=`). Ergebnis des letzten vollen Laufs: Eintrag (jv). Neu seit v32.65: `quiz_check.js` — der erste, der SQL wirklich ausführt (lokales Postgres, `scripts/_pg_local.sh`). Seit v32.66: `escape_check.js` — rendert Fremdtext mit feindlichen Werten. Seit v32.67: `robust_check.js` (B1/B3/B5/B6). Seit v32.68: `schluessel_check.js` (A1, SQL + App). Seit v33.42: `admin_check.js` — sagt das Admin-Panel, was es weiss (vier Zustände je Sektion); seit v33.50 auch die Schreib-Seite (`GS_ADM_AKTIONEN`, sechs Zustände); seit v33.51 die Spur mit einer SQL-Hälfte in lokalem Postgres (21 Fälle). Seit v33.43: `android_check.js` — hält die App, was eine Android-App verspricht (der Zurück-Knopf). Seit v33.44: `risiko_check.js` — was geht SPÄTER schief (Datum, Grösse, Abhängigkeit)? Seit v33.49: `apk_check.js` — ist die Android-App dieselbe App? (baut das Paket wirklich, führt `Pfade.java` aus). Seit v32.69 fährt `scripts/pruefstaende.sh` alle nacheinander — und `.github/workflows/pruefstaende.yml` tut es auf jedem PR.
 - **Architektur-Detailkarte:** `docs/_archiv/BACKEND_FRONTEND_MAP_v26.76.md` (älter — die verlässliche, nachgemessene Momentaufnahme ist `docs/backend-inventar.json`, 02.09.2026).
@@ -22091,7 +22102,7 @@ Die Korrektheit stammte aus einem `data`-Attribut im DOM; keine Policy, kein CHE
 
 | Punkt | Warum es wartet | Belegt in |
 |---|---|---|
-| **Scanner auf Android nachsehen** (v33.133) | Was steht unten im Scanner: nur die Zoom-Pille, nur die Objektiv-Leiste, oder die Pille mit dem Knopf „Linse 1 · N Objektive“ daneben? Ändert jedes Objektiv das Bild, und geht eines nicht auf (dann steht ein Satz da)? Von hier aus nur in Chromium mit gestellten Kameras messbar. Dazu die Entscheidung, ob „Wechseln“ (Frontkamera) im Pflanzen-Scanner bleibt. | brett:2026-12-08-1f4c, brett:2026-12-08-95f2 |
+| **Scanner auf Android nachsehen** (v33.125) | Was steht unten im Scanner: nur die Zoom-Pille, nur die Objektiv-Leiste, oder die Pille mit dem Knopf „Linse 1 · N Objektive“ daneben? Ändert jedes Objektiv das Bild, und geht eines nicht auf (dann steht ein Satz da)? Von hier aus nur in Chromium mit gestellten Kameras messbar. Dazu die Entscheidung, ob „Wechseln“ (Frontkamera) im Pflanzen-Scanner bleibt. | brett:2026-12-08-1f4c, brett:2026-12-08-95f2 |
 | **Pflanzen-Meldungen (Scheibe B) und Push je Pflanze (Scheibe C): wer baut, welcher Wortlaut, welche Zustellung?** (ccr-ec8bbd66-mc9h8r) | B ist mit #376 (Pflanzen-Stimme) schon gebaut und wurde hier deshalb nicht ein zweites Mal gerechnet. Für C fehlen Wortlaut je Ereignis, lokal (`gsNotif.showKategorie`) oder Server-Push, und die Kategorie je Pflanze und Ereignis (höchstens 1×/Tag, nur bei Bedarf). | brett:2026-12-08-cdcb |
 | **Gartenrezepte bei giftigem Doppelgänger erst nach „sicher bestimmt“?** (#360, RZ-8) | Seit #360 steht hinter einem Bärlauch-Rezept in Linas Zeile ein Vermerk, seit (kw) mit dem Text der Warnung („(Verwechslungswarnung: „⚠️ Verwechslung mit Herbstzeitlose …“)“), und Lina rät, die Pflanze vor dem Essen sicher zu bestimmen. Strenger wäre eine Bestätigung wie bei „Jetzt sammeln“ (`_gsSammelSicher`): kein Gartenrezept zu einer Art mit giftigem Doppelgänger, bevor die Person „sicher bestimmt“ bestätigt. Das kostet einen Schritt — eine Entscheidung, keine Code-Frage. | brett:2026-11-25-12f1 · (ks) |
 | **Kommt ein offline aufgenommenes Pflanzen- oder Fund-Foto je im Speicher an?** (v33.75) | Der Foto-Ausgangskorb lädt mit Überschreiben hoch; laut den Migrationen im Repo fehlt den Buckets `user-plant-photos` und `map-find-photos` dafür das Leserecht. Live nicht gemessen. Zwei Wege: eine lesende Abfrage auf die Storage-Policies, oder ein Foto im Flugmodus aufnehmen und nach dem Einschalten nachsehen. Für Tagebuch-Fotos umgeht die App das seit v33.75. | brett:2026-11-24-e247 · (kb) |

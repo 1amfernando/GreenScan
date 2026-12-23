@@ -8,7 +8,7 @@ freigegeben. Basis: main `daf21a8` (v33.129, mit #424). Die Nummer v33.133 läss
 | #405 | `b565e7b` | „Mehr“ und Seitenköpfe | PR-Text |
 | #404 | `af7f751` | Aufgaben mit Saison, eine Mondrechnung, Region | PR-Text |
 | #398 | `b5f700a` | Abgleich Scheibe 5b | STATUS §0 (ki5b) |
-| #383 · #380 · #376 | `b73b00c` (Kette) | „Heute“, Pflanzenprofil · Scanner · Pflanzen-Stimme | STATUS §0: „Heute“, „Pflanzenprofil A“, „Scanner“ · Pflanzen-Stimme: `docs/status/2026-12-23-ly.md` |
+| #383 · #380 · #376 | `b73b00c` (Kette) | „Heute“, Pflanzenprofil · Scanner · Pflanzen-Stimme | STATUS §0: v33.121, v33.122, v33.125 (vorläufig) |
 | #410 | `86d95ec` | Arten als 3D-Modell, 554 unbestätigte Namen | STATUS §0: v33.123 (vorläufig) |
 
 Die vorläufigen Nummern dieser Einträge gehören auf main anderen Scheiben; ausgeliefert wird das alles als v33.133.

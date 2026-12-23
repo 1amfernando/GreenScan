@@ -862,7 +862,10 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
   **Und eine Wahl, die nicht gespeichert werden konnte, gilt trotzdem** — bis zum
   Neuladen, mit einem Satz (`_gsLinaEinblickSitzung`); ein Schutz, der bei vollem
   Speicher still wieder angeht, ist keiner. Den Wortlaut der Datenschutztexte
-  entscheidet Fernando (FUER-FERNANDO §33).
+  entscheidet Fernando (FUER-FERNANDO §33). **Und eine Zeile der App über der
+  Antwort ist Kontext wie jeder andere** (v33.134, brett 6fc5cd2e): nennt eine Zeile
+  den Scan, steht ohne Einblick alles über der Antwort nur auf dem Bildschirm
+  (`vorsatz`); Verlauf, Spiegel und coach_messages tragen den Text der KI allein.
 - **Wer einen neuen externen Host einbaut**, trägt ihn in
   `scripts/sicherheit/97_empfaenger.js` (`HOSTS`) ein und nennt ihn in BEIDEN
   Datenschutztexten: `privacy.html` §4 und die Erklärung in der App. Der Fall

@@ -1,6 +1,6 @@
 # Bauauftrag „Gefahr für Tiere“ — eine eigene Tabelle mit Quelle statt einer Giftstufe
 
-> **Nicht gebaut.** Entworfen am 22.12.2026, abgeglichen am 23.12.2026 mit `main` b839dab (v33.133). Auftrag A (Code) gehört zur
+> **Nicht gebaut.** Entworfen am 22.12.2026, abgeglichen am 23.12.2026 mit `main` cefcf08c (v33.134). Auftrag A (Code) gehört zur
 > Lina-/Hauptfunktionen-Linie, Auftrag B (Daten) zur Arten-Daten-Sitzung. **B braucht Zitate aus Quellen, die von hier nicht
 > abrufbar sind** — ohne Zitat kommt nichts in die Artendatei. Ohne B zeigt A nur
 > die Warntexte wörtlich, die schon in der Liste stehen (z. B. Bogenhanf), und zu Lilien nichts.
@@ -17,6 +17,11 @@ Quelle und ändert nie Stufe, Giftname oder Rezept.
   „… als giftig für Menschen — für Tiere führt sie keine Angaben.“ samt „Für Tiere führt unsere Artenliste keine Angaben …“. Deckt
   `GS_TIER` eine Art des Bezugs, tritt der Satz mit der Angabe an ihre Stelle; für alle anderen Arten bleiben sie Zeichen für
   Zeichen. Wer T2 baut, zieht dafür `sensor_check` „Lina 27“ und `scan_check` SL48 mit je einem Fall MIT Angabe nach.
+- **Ohne Einblick (v33.134):** eine Zeile über der Antwort, die den Scan nennt, steht nur auf dem Bildschirm (`_msgA.vorsatz`). Der
+  Hinweis aus Schritt 8 steht UNTER der Antwort und geht über `_gsLinaSatzAnhaengen` (ohne Einblick: `zusatz`), das erst danach
+  läuft — beides stört sich nicht.
+- **In Arbeit (brett:2026-12-23-97d98e4e, vorgesehen als v33.136):** Linas Saison-Zeile bei einer Tierfrage; dort soll der Satz TIERE
+  auch ohne ARTEN-Zeile stehen. Wer T2 baut, sieht zuerst nach, an wie vielen Stellen er dann im Kontext steht.
 - **Neu gemessen am 23.12.2026:** 135 Einträge tragen ein Tierwort in der Warnung; 56 davon Stufe ≥ 2 oder `toxic` ohne ein
   Menschenwort; ab Stufe 3 ohne Menschenwort nur P164 (Sumpf-Schachtelhalm).
 
