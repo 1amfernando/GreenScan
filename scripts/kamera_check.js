@@ -475,7 +475,7 @@ function KC_WELT() {
     GS_KAM_NACHLAUF_MS = 2000;
     GS_KAM_WECHSEL_FRIST_MS = 8000;  // die Frist einer Kamera-Anfrage im Wechsel (K4) — die Fälle dazu stellen sie kurz
     GS_KAM_AUSLOESER_SATZ_MS = 3000; // wie lange der Satz des Riegels am Auslöser steht — F26d stellt sie kurz
-    window._gsCamFacing = 'environment'; window._gsKamTorFrei = false; window._gsSharedCameraStream = null;
+    window._gsCamFacing = 'environment'; window._gsKamTorFrei = false; window._gsSharedCameraStream = null; window._gsKamWahl = null;
     _gsCurrentTab = 'scanner'; cameraPermGranted = true;
     window.gsPermState = window.gsPermState || {}; window.gsPermState.camera = 'granted';
     try { delete document.hidden; } catch (_) {}
@@ -1337,12 +1337,20 @@ function KC_FAELLE() {
       gsKam._setLinsen(gsKam._linsen(), 0); gsKam.anzeigen(); const nach = w.bild();
       return [vor.pille && vor.knoepfe === 3 && !nach.pille && nach.knoepfe === 0, { vor, nach }];
     },
-    async 'F18 Wiedereintritt: Objektiv 3 wählen, Scanner verlassen, wiederkommen → markiert ist, was LÄUFT; der Knopf ist wieder zugeklappt; Tipp auf Objektiv 3 öffnet es'() {
-      const w = welt({ geraete: android, capsVon: zoomNurHaupt }); await w.start();
+    async 'F18 Wiedereintritt: Objektiv 3 wählen, Scanner verlassen, wiederkommen → das GEWÄHLTE läuft wieder und ist markiert (eine Anfrage); der Knopf ist wieder zugeklappt'() {
+      const w = welt({ geraete: android, capsVon: ZOOM_ALLES }); await w.start();
       gsKam.aufklappen(); await w.tipp(2);
-      stopCamera(); await w.start(); const b = w.bild();
-      gsKam.aufklappen(); const r = await w.tipp(2);
-      return [gsKam._linsen().length === 3 && b.kopf && /Linse 1 · 3 Objektive/.test(b.text) && b.pille && r === true && /^tele#/.test(w.stream()) && w.bild().an === 'Linse 3', { b, r, s: w.stream() }];
+      stopCamera(); const n0 = w.gums().length; await w.start(); const b = w.bild(), n = w.gums().length - n0;
+      const s3 = w.stream(); gsKam.aufklappen(); await w.tipp(0); stopCamera(); await w.start();
+      return [gsKam._linsen().length === 3 && /^tele#/.test(s3) && n === 1 && b.kopf && /Linse 3 · 3 Objektive/.test(b.text) && b.pille && /^haupt#/.test(w.stream()) && w.live().length === 1, { b, n, s3, s: w.stream() }];
+    },
+    async 'F18b … gibt es das gewählte Objektiv nicht mehr oder geht es nicht auf, läuft die Rückkamera des Geräts — nie die Frontkamera —, und die Wahl ist vergessen'() {
+      const w = welt({ geraete: android, capsVon: () => ({}), videoTrueGibt: 'front', scheitert: (d) => d !== 'tele' ? null : (w0.kaputt ? 'NotReadableError' : (w0.geraete.some(g => g.deviceId === 'tele') ? null : 'OverconstrainedError')) }); const w0 = w; await w.start();
+      await w.tipp(2); stopCamera(); w.geraete = android.filter(g => g.deviceId !== 'tele'); await w.start(); const fehlt = w.stream();
+      w.geraete = android; w.kaputt = false; stopCamera(); gsKam._zurueck(); await w.start(); await w.tipp(2); const wieder = w.stream();
+      stopCamera(); w.kaputt = true; await w.start(); const zu = w.stream();
+      w.kaputt = false; stopCamera(); await w.start(); const danach = w.stream();
+      return [/^haupt#/.test(fehlt) && /^tele#/.test(wieder) && /^haupt#/.test(zu) && /^haupt#/.test(danach) && w.live().length === 1 && !w.karten().length, { fehlt, wieder, zu, danach, g: w.gums() }];
     },
     async 'F19 Der Stream nennt keine Kennung: nichts ist markiert („3 Objektive“), jedes Objektiv wählbar, danach ist das gewählte markiert'() {
       const w = welt({ geraete: android, capsVon: zoomNurHaupt, ohneKennung: true }); await w.start();
@@ -2244,6 +2252,7 @@ async function wirkung() {
       if (laeuftId()) gelaufen[laeuftId()] = 1;
     }
     aus.zoom.gelaufen = Object.keys(gelaufen).length; aus.zoom.beim = beim; aus.zoom.live = live(); aus.zoom.bilder = await bilderKommen();
+    const zuletzt = laeuftId();
     aus.zoom.danach = { pille: sichtbar(pilleEl), knoepfe: sichtbar(reiheEl) ? reiheEl.children.length : 0 };
 
     // ── W9 · Der überholte Start antwortet NACH dem neueren (Rest-Lücke 1) ──
@@ -2264,6 +2273,7 @@ async function wirkung() {
 
     // ── W10 · Die Kamera endet von AUSSEN: Fehlerbild, keine Bedienelemente, keine Anfrage von selbst ──
     switchTab('scanner'); await festgestellt();
+    aus.wahl = { soll: zuletzt, ist: laeuftId(), live: live() };      // das in W8 zuletzt gewählte Objektiv, nach dreimal Verlassen
     const nB = window.__gum.aufrufe.length, upl = document.getElementById('upload-section');
     const vorEnde = { live: live(), pille: sichtbar(pilleEl) };
     try { stream.getVideoTracks()[0].dispatchEvent(new Event('ended')); } catch (_) {}
@@ -2361,6 +2371,9 @@ async function wirkung() {
   melde('WIRKUNG · der überholte Start antwortet nach dem neueren: genau eine Kamera, sie IST `stream` und der geteilte Zeiger; verlassen → keine', uOk,
     uOk ? '1 laufender Track = stream = _gsSharedCameraStream = video.srcObject · nach dem Verlassen 0'
       : JSON.stringify(Ue) + ' — der überholte Start hat dem laufenden die Kamera aus der Hand genommen (sie läuft weiter, stopCamera findet sie nicht)');
+
+  const wahlOk = !!w.wahl.soll && w.wahl.soll === w.wahl.ist && w.wahl.live === 1;
+  melde('WIRKUNG · das gewählte Objektiv läuft nach dem Verlassen und Wiederkommen wieder', wahlOk, wahlOk ? 'dieselbe Kennung, 1 laufender Track' : JSON.stringify(w.wahl));
 
   const En = w.ende;
   const eOk = En.vor.live === 1 && En.vor.pille && En.anfragen === 0 && En.upload && !En.cam && En.text === 'Die Kamera wurde unterbrochen' && En.retry

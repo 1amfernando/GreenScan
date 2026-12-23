@@ -21621,6 +21621,7 @@ window.gsKam = (function(){
       try { _gsSrLoadingHide(); } catch(_){}
       try { if (typeof window._gsCheckTorchAvailable === 'function') window._gsCheckTorchAvailable(); } catch(_){}
       bereit();
+      window._gsKamWahl = ok ? ziel.deviceId : null;                   // der naechste Start (_gsKamStarten) oeffnet es wieder
       if (ok) {
         _status('<span>✓</span> <span>' + escHtml(zielName) + '</span>', 2500);
       } else {
@@ -36087,7 +36088,14 @@ async function _gsKamStarten(gen){
   try{
     // v23.78: Permission-Cache nutzen + Shared-Stream wiederverwenden
     if (typeof gsRequestCamera === 'function') {
-      try {
+      // Brett 35bf6b7d: nach jeder Bestimmung stand wieder die Kamera da, die das Geraet als Erste oeffnet. Das gewaehlte
+      // Objektiv (gsKam.linse) gilt bis zum Neuladen. `exact`, nicht `ideal`: als blosser Wunsch gewinnt in Chromium nicht
+      // zuverlaessig die Kennung. Geht es nicht auf (Geraet weg, belegt), ist die Wahl vergessen, und es gilt der gewohnte Start.
+      if (window._gsKamWahl) {
+        try { s = await gsRequestCamera({video: Object.assign({deviceId:{exact:window._gsKamWahl}}, _gsKamMasse()), audio:false}); }
+        catch(e0) { if (gen !== _gsKamGen) return; window._gsKamWahl = null; }
+      }
+      if (!s) try {
         s = await gsRequestCamera({video: Object.assign({facingMode:{ideal:'environment'}}, _gsKamMasse()), audio:false});
       } catch(e1) {
         if (gen !== _gsKamGen) return;      // ueberholt: kein zweiter Versuch (er bekaeme den Stream des Neueren)
