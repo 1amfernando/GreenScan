@@ -89422,7 +89422,15 @@ async function sbLogout() {
     }
     if (typeof _onbShowView === 'function') _onbShowView('onb-start');
     document.querySelectorAll('.modal-overlay').forEach(function(m){ try { m.style.display = 'none'; } catch(_){} });
-    if (typeof showProfileToast === 'function') showProfileToast('👋 Erfolgreich abgemeldet', 'info');
+    // d999: ein Toast laege UNTER dem Anmeldebildschirm (z-index) — der Satz steht darum kurz in seiner Startansicht.
+    var _start = document.getElementById('onb-start'), _tschuess = document.createElement('div');
+    if (_start) {
+      _tschuess.setAttribute('role', 'status');
+      _tschuess.style.cssText = 'text-align:center;color:#fff;font-weight:700;font-size:var(--fs-md);margin-bottom:14px;';
+      _tschuess.textContent = _gsSatz('👋 Erfolgreich abgemeldet');
+      _start.insertBefore(_tschuess, _start.firstChild);
+      setTimeout(function(){ _tschuess.remove(); }, 8000);
+    }
     if (_saetze.length && typeof _gsAuthSatz === 'function') _gsAuthSatz(_saetze.join(' '), 'warning');
   } catch(_){}
 }
@@ -92253,6 +92261,7 @@ document.addEventListener('DOMContentLoaded', function(){
   window.gsKnowledgePull = async function(force){
     if (!navigator.onLine) return;
     if (typeof sbFetch !== 'function') return;
+    var _wer = _gsPersonJetzt();   // vor dem ersten await (d999)
     // Skip wenn weder eingeloggt noch Anon-Key da (sbFetch würde 401)
     if (typeof sbIsLoggedIn === 'function' && !sbIsLoggedIn() && !window.SB_KEY && !window.SB_KEY_DEFAULT) return;
     try {
@@ -92294,7 +92303,8 @@ document.addEventListener('DOMContentLoaded', function(){
           stand[stores[i]] = { state: 'nicht_geladen', grund: (v && v.error && typeof _gsFehlerText === 'function') ? _gsFehlerText(v.error) : 'Keine Antwort vom Server' };
         }
       }
-      if (irgendwas) { try { localStorage.setItem('gs_last_sync_ts', String(Date.now())); } catch(e){} }
+      // d999: der Stempel gehoert der Person, die gefragt hat — nach dem Abmelden (oder fuer niemanden) entsteht keiner.
+      if (irgendwas && _wer && !_gsPersonAnders(_wer)) { try { localStorage.setItem('gs_last_sync_ts', String(Date.now())); } catch(e){} }
       return stand;
     } catch(e){ console.warn('[gsKnowledgePull]', e); return null; }
   };

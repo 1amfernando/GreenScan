@@ -1009,12 +1009,9 @@ module.exports = [
       if (r.quiz !== 'offen') return { ok: false, warum: 'Fall nicht hergestellt: das Tagesquiz von A ist nicht offen (' + r.quiz + ')' };
       if (r.person !== null) return { ok: false, warum: 'Fall nicht hergestellt: nach sbLogout noch angemeldet (' + r.person + ')' };
       if (r.sofort.length) return { ok: false, warum: 'direkt nach dem Abmelden stehen Nutzerschluessel im Speicher: ' + r.sofort.join(', ') };
-      // gs_last_sync_ts: der Flush aus sbLogout (2,5-s-Rennen) stempelt nach dem Abmelden — Klasse
-      // 89ee (Antwort nach einem await), eigene Gruppe; hier namentlich ausgenommen, nicht still.
-      const AUSNAHME = { gs_last_sync_ts: 'Flush aus sbLogout stempelt nach dem Abmelden (Klasse 89ee, eigene Gruppe)' };
-      const neu = r.spaeter.filter(k => !Object.prototype.hasOwnProperty.call(AUSNAHME, k));
+      const neu = r.spaeter;
       if (neu.length) return { ok: false, warum: '1,5 s nach dem Abmelden stehen Nutzerschluessel im Speicher — fuer niemanden: ' + neu.join(', ') };
-      return { ok: true, info: 'Tagesquiz offen · nach dem Abmelden und 1,5 s spaeter kein Nutzerschluessel' + (r.spaeter.length ? ' (ausgenommen mit Grund: ' + r.spaeter.join(', ') + ')' : '') };
+      return { ok: true, info: 'Tagesquiz offen · nach dem Abmelden und 1,5 s spaeter kein Nutzerschluessel' };
     },
   },
   {
@@ -1276,6 +1273,51 @@ module.exports = [
       }
       if (f.length) return { ok: false, warum: f.join(' · ') };
       return { ok: true, info: 'ohne Wechsel kommt sie · nach dem Abmelden und nach dem Kontowechsel nicht' };
+    },
+  },
+  {
+    // Brett 2026-11-19-d999: das Wissen wird im Hintergrund geholt und stempelte gs_last_sync_ts auch, wenn die Person inzwischen
+    // abgemeldet war; und „Erfolgreich abgemeldet" stand als Toast UNTER dem Anmeldebildschirm.
+    name: 'Abmelden · ein laufender Wissens-Abruf stempelt danach nichts mehr (angemeldet schon) — und „Erfolgreich abgemeldet" ist sichtbar, ohne die Startansicht zu verlassen',
+    lauf: async (seite, h) => {
+      const aus = {};
+      for (const lage of ['bleibt', 'geht']) {
+        seite = await frischAlsA(seite, h);
+        aus[lage] = await seite.evaluate(async (lage) => {
+          const sleep = ms => new Promise(r => setTimeout(r, ms));
+          const alt = { f: window.sbFetch, g: window._gsFetch };
+          try {
+            window._gsFetch = async () => ({ ok: true, status: 200, json: async () => ({}), text: async () => '{}' });
+            window.sbFetch = async () => ({ data: [], error: null, status: 200 });
+            if (lage === 'geht') { await sbLogout(); await sleep(300); }
+            const sicht = (() => { const e = [...document.querySelectorAll('#gs-onboarding *')].find(x => !x.children.length && /Erfolgreich abgemeldet/.test(x.textContent)); if (!e) return null; const r = e.getBoundingClientRect(); const o = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { oben: o === e, start: getComputedStyle(document.getElementById('onb-start')).display !== 'none' }; })();
+            return { sicht };
+          } finally { window.sbFetch = alt.f; window._gsFetch = alt.g; }
+        }, lage);
+        seite = await frischAlsA(seite, h);
+        aus[lage].stempel = await seite.evaluate(async (lage) => {
+          const sleep = ms => new Promise(r => setTimeout(r, ms));
+          const alt = { f: window.sbFetch, g: window._gsFetch }; let los; const tor = new Promise(r => { los = r; });
+          try {
+            window._gsFetch = async () => ({ ok: true, status: 200, json: async () => ({}), text: async () => '{}' });
+            window.sbFetch = async () => { await tor; return { data: [], error: null, status: 200 }; };
+            localStorage.removeItem('gs_last_sync_ts');
+            const lauf = gsKnowledgePull(true);
+            await sleep(200);
+            if (lage === 'geht') { sbClearSession(); gsOnLogout(); }
+            los(); const r = await lauf; await sleep(100);
+            return { r: !!r, ts: localStorage.getItem('gs_last_sync_ts') };
+          } finally { window.sbFetch = alt.f; window._gsFetch = alt.g; }
+        }, lage);
+      }
+      await h.frisch();
+      if (!aus.bleibt.stempel.r || !aus.geht.stempel.r) return { ok: false, warum: 'Fall nicht hergestellt: ' + JSON.stringify(aus) };
+      if (!aus.bleibt.stempel.ts) return { ok: false, warum: 'angemeldet entsteht kein Stempel — die Anzeige „zuletzt abgeglichen" waere leer' };
+      if (aus.geht.stempel.ts) return { ok: false, warum: 'nach dem Abmelden steht gs_last_sync_ts im Speicher — fuer niemanden' };
+      const s = aus.geht.sicht;
+      if (!s || !s.oben) return { ok: false, warum: '„Erfolgreich abgemeldet" steht nicht sichtbar auf dem Anmeldebildschirm: ' + JSON.stringify(s) };
+      if (!s.start) return { ok: false, warum: 'die Startansicht ist weg' };
+      return { ok: true, info: 'angemeldet: Stempel · abgemeldet: keiner · der Satz liegt oben, Startansicht bleibt' };
     },
   },
 ];
