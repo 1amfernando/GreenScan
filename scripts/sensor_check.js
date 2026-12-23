@@ -5582,6 +5582,15 @@ const FAELLE = [
         if (!bb.an || !/Heute: 1°C/.test(bb.t) || /-3°C/.test(bb.t) || toasts !== 1) klagen.push('FR-7 eine Vorhersage ab gestern: „' + bb.t.slice(0, 120) + '", ' + toasts + ' Toasts');
         bb = banner([T(0), T(1), T(2)], [9, 2.1, 9]);
         if (bb.an) klagen.push('FR-7 Gegenrichtung: 2,1 °C ist kein Frost, das Banner steht: „' + bb.t.slice(0, 80) + '"');
+        // Brett 4742: der Schalter „Frostgefahr melden" gilt der Meldung, nicht dem Hinweis in der App — das Banner schützt
+        // Pflanzen und bleibt; der Satz unter dem Schalter sagt es
+        localStorage.setItem('gs_push_settings', JSON.stringify({ frost: false }));
+        bb = banner([T(0), T(1), T(2)], [9, -2, 9]);
+        const sub47 = (document.querySelector('[data-i18n="lbl_settings_frost_melden_sub"]') || {}).textContent || '';
+        if (!bb.an || toasts !== 1) klagen.push('4742 Schalter aus: der Frosthinweis in der App fehlt (Banner ' + bb.an + ', ' + toasts + ' Toasts)');
+        if (gsFrostMelden().gemeldet) klagen.push('4742 Schalter aus: die Meldung geht trotzdem hinaus');
+        if (!/Frosthinweise in der App selbst bleiben immer an/.test(sub47) || GS_I18N_JS_STRINGS.lbl_settings_frost_melden_sub !== sub47.trim()) klagen.push('4742 der Satz unter dem Schalter sagt nicht, dass die Hinweise in der App bleiben: „' + sub47 + '"');
+        localStorage.removeItem('gs_push_settings');
         window.showProfileToast = sichern.pto;
         // FR-9 · FR-10
         [['Fensterbank auf dem Balkon', null], ['Wohnzimmer-Balkon', null], ['Wintergarten', false], ['Küchenfenster', false], ['Balkon', true]].forEach(([l, soll]) => {
