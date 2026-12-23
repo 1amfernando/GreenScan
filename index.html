@@ -45202,8 +45202,9 @@ window.gsFavsInitSub = gsFavsInitSub;
 function savePlantsToStorage(){
   // v29.24/v29.25: Return-Wert (true/false) für Feedback + setJSON-Parität (stringify
   // im try/catch → durchgehend wurf-sicher wie saveGardenData).
-  try { _gsStempeln('ps_myplants', myPlants); } catch(_){}   // v33.65: Aenderungsstempel + Loeschmarken
+  var _marke; try { _marke = _gsStempeln('ps_myplants', myPlants); } catch(_){}   // v33.65: Aenderungsstempel + Loeschmarken
   var ok = gsStore.setJSON('ps_myplants', myPlants);
+  try { _gsStempelNachholen(_marke, ok); } catch(_){}
   // v23.73: User-Account-Sync (debounced)
   try { if (typeof gsPushPlantsNow === 'function') gsPushPlantsNow(); } catch(_){}
   // v26.57: doppel-defensiv — direkt markDirty falls gsPushPlantsNow fehlschlägt
@@ -65068,10 +65069,14 @@ function _gsStempeln(schluessel, liste) {
   Object.keys(neu).forEach(function (k) { if (k in tk) { delete tk[k]; geaendert = true; } });   // wieder da (z. B. aus dem Friedhof zurueck)
   if (geaendert) {
     if (Object.keys(tk).length) g[schluessel] = tk; else delete g[schluessel];
-    _gsGeloeschtSchreiben(g);
+    var geschrieben = _gsGeloeschtSchreiben(g);
     try { if (window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('state'); } catch (_) {}
+    if (!geschrieben) return g;
   }
 }
+// 37e4: bei genau vollem Speicher geht die wachsende Marke nicht hinein, die schrumpfende Liste danach schon — und schafft den
+// Platz. _gsStempeln gibt eine nicht geschriebene Marke zurueck; wer seine Liste geschrieben hat, holt sie hier nach.
+function _gsStempelNachholen(offen, listeOk) { if (offen && listeOk !== false) _gsGeloeschtEinlesen(offen); }
 // EINE Rechnung fuer zwei Staende derselben Liste. ctx: schmutzig (lokal ungesendet), tomb ({id: ms}),
 // ohneId ('beide' = Eintraege ohne Id von beiden Seiten behalten). Regel je Id:
 //  · auf beiden Seiten: der spaetere Stempel gewinnt; ohne Stempel (Bestand) oder bei Gleichstand gewinnt
@@ -84204,9 +84209,10 @@ function saveGardenData() {
   // Vorher: raw localStorage.setItem('gs_gardens') OHNE try/catch → QuotaExceededError
   // brach die ganze Funktion ab, plantings wurden nie persistiert + markDirty lief nie
   // → "im Garten nicht gespeichert" (silent). gsStore.setJSON gibt false statt zu werfen.
-  try { _gsStempeln('gs_gardens', gardens); _gsStempeln('gs_plantings', plantings); } catch(_){}   // v33.65
+  var _mG, _mP; try { _mG = _gsStempeln('gs_gardens', gardens); _mP = _gsStempeln('gs_plantings', plantings); } catch(_){}   // v33.65
   var okG = gsStore.setJSON('gs_gardens', gardens);
   var okP = gsStore.setJSON('gs_plantings', plantings);
+  try { _gsStempelNachholen(_mG, okG); _gsStempelNachholen(_mP, okP); } catch(_){}
   // v23.73 + v29.24: User-Account-Sync (debounced) + doppel-defensiv markDirty
   // (wie savePlantsToStorage — falls gsPushGardenNow zu früh im Boot läuft).
   try { if (typeof gsPushGardenNow === 'function') gsPushGardenNow(); } catch(_){}
@@ -84219,9 +84225,10 @@ function saveGardenData() {
 // nannte. Dieser Weg schreibt nur gs_plantings: `false` heisst dann wirklich „nichts geschrieben“, und nur ein gelungener
 // Schreibversuch wird zum Hochladen vorgemerkt.
 function _gsPflanzungenSpeichern() {
-  try { _gsStempeln('gs_plantings', plantings); } catch (_) {}
+  var _marke; try { _marke = _gsStempeln('gs_plantings', plantings); } catch (_) {}
   var ok = gsStore.setJSON('gs_plantings', plantings);
   if (ok === false) return false;
+  try { _gsStempelNachholen(_marke, ok); } catch (_) {}
   try { if (typeof gsPushGardenNow === 'function') gsPushGardenNow(); } catch (_) {}
   try { if (window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('garden'); } catch (_) {}
   return true;
@@ -85192,8 +85199,8 @@ async function deletePlanting(id) {
   // stand `saveGardenData();` ohne Blick: scheiterte das Schreiben, schloss das Fenster trotzdem, als waere die
   // Pflanzung weg. Gemessen in der Gegenpruefung (Chromium, echte Quote): eine SCHRUMPFENDE Schreibung geht bei
   // vollem Speicher oft noch durch — dann war die Pflanzung weg, aber ohne Loeschmarke, und ein Abgleich mit einem
-  // Cloud-Stand, der sie noch hat, braechte sie zurueck. Die Marke zuerst verweigert in diesem schmalen Fenster das
-  // Entfernen ganz — gewollt: lieber nicht entfernt (mit Satz) als still von einem anderen Geraet zurueckgebracht.
+  // Cloud-Stand, der sie noch hat, braechte sie zurueck. Seit 37e4 wird die Marke in diesem Fenster mit dem frei
+  // gewordenen Platz nachgeholt; geht auch das nicht, bleibt die Pflanzung (mit Satz).
   var r = _gsPflanzungEntfernen(id);
   if (r === false) {
     try { gsToast(_t('lina_k_voll_weg', 'Nicht entfernt — der Speicher ist voll. Die Pflanzung bleibt; bitte alte Fotos oder Scans löschen.'), 'error', 7000); } catch(_){}
@@ -85219,12 +85226,18 @@ function _gsPflanzungEntfernen(id) {
   // Eine Id ausserhalb des Id-Alphabets traegt keine Marke (das Sieb laesst sie nicht durch, _gsGeloeschtBereinigen
   // verwirft sie) — dort bleibt es beim Entfernen wie vor Lina 16.
   var mitMarke = (_gsIdSicher(k) === k);
-  if (mitMarke && !_gsLoeschmarke('gs_plantings', k)) return false;
+  if (mitMarke) _gsLoeschmarke('gs_plantings', k);
   var vorher = plantings;
   plantings = plantings.filter(function (x) { return !x || x.id !== id; });
   if (_gsPflanzungenSpeichern() === false) {
     plantings = vorher;
     if (mitMarke) { try { _gsLoeschmarkenZurueck('gs_plantings', [k]); } catch (_) {} }
+    return false;
+  }
+  // 37e4: ging die Marke auch mit dem frei gewordenen Platz nicht hinein, kommt die Liste zurueck — ohne Marke braechte der
+  // naechste Abgleich die Pflanzung wieder. Passt nicht einmal die alte Liste mehr, ist sie weg, und so sagen wir es auch.
+  if (mitMarke && !_gsHatLoeschmarke(_gsGeloeschtLesen()['gs_plantings'], k) && gsStore.setJSON('gs_plantings', vorher) !== false) {
+    plantings = vorher;
     return false;
   }
   try { if (typeof scheduleAllNotifications === 'function') scheduleAllNotifications(); } catch (_) {}

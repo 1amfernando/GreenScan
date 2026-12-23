@@ -944,6 +944,53 @@ const FAELLE = [
       }
     },
   },
+  {
+    // Brett 2026-11-25-37e4: bei GENAU vollem Speicher (hier nachgerechnet, nicht „alles Nein") geht die wachsende Loeschmarke
+    // nicht hinein, die schrumpfende Liste schon. Eine Pflanzung liess sich dann gar nicht entfernen; eine Pflanze in „Meine
+    // Pflanzen" verschwand OHNE Marke, und der naechste Abgleich haette sie zurueckgebracht.
+    name: 'Genau voller Speicher · eine Pflanzung und eine Pflanze lassen sich löschen, und ihre Löschmarke steht danach da — geht die Marke auch dann nicht, bleibt die Pflanzung',
+    lauf: () => {
+      const echt = localStorage.setItem, klagen = [], altP = plantings, altM = myPlants;
+      const sicher = {}; ['gs_plantings', 'ps_myplants', 'gs_geloescht'].forEach(k => { sicher[k] = localStorage.getItem(k); });
+      const belegt = () => { let n = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || '').length; } return n; };
+      const nein = [];
+      const genauVoll = (nie) => { const grenze = belegt(); localStorage.setItem = function (k, v) {
+        const a = localStorage.getItem(k), neu = belegt() - (a == null ? 0 : k.length + a.length) + String(k).length + String(v).length;
+        if (k === nie || neu > grenze) { nein.push(k); return false; } return echt.call(localStorage, k, v); }; };
+      const auf = () => { localStorage.setItem = echt; };
+      const lies = (k) => JSON.parse(localStorage.getItem(k) || '[]');
+      const marke = (l, id) => !!(JSON.parse(localStorage.getItem('gs_geloescht') || '{}')[l] || {})[id];
+      try {
+        localStorage.removeItem('gs_geloescht');
+        const lang = 'Notiz '.repeat(30);
+        plantings = [{ id: 'pl_v1', gardenId: 'g1', plantName: 'Tomate', notes: lang }, { id: 'pl_v2', gardenId: 'g1', plantName: 'Basilikum', notes: lang }, { id: 'pl_v3', gardenId: 'g1', plantName: 'Salat', notes: lang }];
+        myPlants = [{ id: 'mp_v1', name: 'Rose', note: lang }, { id: 'mp_v2', name: 'Farn', note: lang }];
+        saveGardenData(); savePlantsToStorage(); localStorage.removeItem('gs_geloescht');
+        genauVoll(); const r = _gsPflanzungEntfernen('pl_v1'); auf();
+        if (nein.indexOf('gs_geloescht') < 0) return { ok: false, warum: 'die Marke passte sofort — Fall nicht hergestellt' };
+        if (r !== true || lies('gs_plantings').some(p => p.id === 'pl_v1')) klagen.push('Pflanzung: nicht entfernt (Rückgabe ' + r + ')');
+        else if (!marke('gs_plantings', 'pl_v1')) klagen.push('Pflanzung: entfernt, aber ohne Löschmarke');
+        localStorage.removeItem('gs_geloescht'); nein.length = 0;
+        genauVoll(); myPlants = myPlants.filter(p => p.id !== 'mp_v1'); const m = savePlantsToStorage(); auf();
+        if (nein.indexOf('gs_geloescht') < 0) return { ok: false, warum: 'Pflanze: die Marke passte sofort — Fall nicht hergestellt' };
+        if (m === false || lies('ps_myplants').some(p => p.id === 'mp_v1')) klagen.push('Pflanze: nicht gelöscht');
+        else if (!marke('ps_myplants', 'mp_v1')) klagen.push('Pflanze: gelöscht, aber ohne Löschmarke — der Abgleich brächte sie zurück');
+        localStorage.removeItem('gs_geloescht'); nein.length = 0;
+        genauVoll(); plantings = plantings.filter(p => p.id !== 'pl_v2'); saveGardenData(); auf();
+        if (nein.indexOf('gs_geloescht') < 0) return { ok: false, warum: 'saveGardenData: die Marke passte sofort — Fall nicht hergestellt' };
+        if (!marke('gs_plantings', 'pl_v2')) klagen.push('saveGardenData: Pflanzung gelöscht, aber ohne Löschmarke');
+        localStorage.removeItem('gs_geloescht');
+        const davor = localStorage.getItem('gs_plantings');
+        genauVoll('gs_geloescht'); const r3 = _gsPflanzungEntfernen('pl_v3'); auf();
+        if (r3 !== false || localStorage.getItem('gs_plantings') !== davor || !plantings.some(p => p.id === 'pl_v3')) klagen.push('Marke unmöglich: Rückgabe ' + r3 + ', die Pflanzung ' + (plantings.some(p => p.id === 'pl_v3') ? 'steht noch da' : 'ist weg'));
+        if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+        return { ok: true, info: 'Pflanzung, Pflanze und saveGardenData: weg MIT Marke · Marke unmöglich: Pflanzung bleibt byte-gleich' };
+      } finally {
+        auf(); plantings = altP; myPlants = altM;
+        Object.keys(sicher).forEach(k => { if (sicher[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, sicher[k]); });
+      }
+    },
+  },
 ];
 
 (async () => {
