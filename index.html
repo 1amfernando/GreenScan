@@ -74291,7 +74291,7 @@ function _gsP4FamilieWort(g) { if (!/(gewaechse?n?|bluetler?n?|graeser)$|(aceae|
 var GS_P4_SPEISE = /(?<!\p{L})(\p{L}{4,}?)[- ]?(suppen?|saucen?|sossen?|sugo|salate?|mus|püree|stock|gratin|auflauf|eintopf|kuchen|wähe|konfi|konfitüre|marmelade|gelee|saft|sirup|butter|pesto|curry|chips|risotto|quiche|ketchup|tee|strauch|sträucher|büsche|pflanzen?|setzlinge?)(?!\p{L})/giu;
 function _gsP4Speisen(t) {
   var ix = _gsP4NamenIndex();
-  return t.replace(/griechische[rn]?\s+salat/gi, 'Griechensalat').replace(/kräuter\s+(für|zum)\s+(den\s+)?tee(?!\p{L})|kräutertee/giu, 'Tee').replace(/krautsalat/gi, 'Weisskohl').replace(/gemüse(suppe|eintopf)/gi, 'Suppe').replace(GS_P4_SPEISE, function (a, x) {
+  return t.replace(/griechische[rn]?\s+salat/gi, 'Griechensalat').replace(/kräuter\s+(für|zum)\s+(den\s+)?tee(?!\p{L})|kräutertee/giu, 'Tee').replace(/(\p{L}*)krautsalat/giu, function (a, x) { return /^(weiss|weiß)?$/i.test(x) ? 'Weisskohl' : x + 'kraut'; }).replace(/gemüse(suppe|eintopf)/gi, 'Suppe').replace(GS_P4_SPEISE, function (a, x) {
     var n = _gsP4N(x), g = _gsP4N(a); if (/\s/.test(a) || ix.m.has(g) || _gsP4Fremd(g, ix)) return a;
     if (_gsP4Wort(n, ix) || Object.keys(GS_P4_GRUPPEN).some(function (q) { return GS_P4_GRUPPEN[q].re.test(n); })) return x;
     return _gsP4Wort(n + 'e', ix) ? x + 'e' : a;
