@@ -2289,6 +2289,27 @@ async function wirkung() {
       wartebild: !document.getElementById('sr-loading').classList.contains('hidden') };
     switchTab('home'); await warte(300);
     aus.gleichzeitig.danach = live();
+
+    // ── W12 · Fenster mit eigener Kamera: geschlossen, WÄHREND sie noch öffnet → danach läuft keine; offen → genau eine ──
+    aus.fenster = {};
+    const FENSTER = {
+      'Garten scannen': { auf: () => openModal('modal-garden-scanner'), los: () => openGardenScanCamera(), zu: () => closeModal('modal-garden-scanner') },
+      'Diagnose': { auf: () => openModal('modal-diagnosis'), los: () => openDiagCamera(), zu: () => closeModal('modal-diagnosis') },
+      'Lichtmesser': { auf: () => openLightMeter(), los: () => startLightMeasurement(), zu: () => closeLightMeter() },
+      '10-Punkt-Messung': { auf: () => { gsLightPro10Open(); _p10.step = 1; }, los: () => gsLightPro10Measure(), zu: () => gsLightPro10Close() },
+    };
+    for (const n of Object.keys(FENSTER)) {
+      const f = FENSTER[n], r = aus.fenster[n] = {};
+      window.__gum.verzoegern = 500;
+      f.auf(); f.los(); await warte(80); f.zu(); await warte(900); r.zu = live();
+      f.auf(); f.los(); await warte(80); f.zu(); await warte(60); f.auf(); f.los(); f.los(); await warte(700); r.wieder = live();   // zu, sofort wieder auf, Doppeltipp
+      f.zu(); await warte(400); r.danach = live();
+      f.auf(); f.los(); await warte(80);                                                                              // die App verschwindet, während die Kamera öffnet
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange'));
+      await warte(900); r.verborgen = live(); delete document.hidden; f.zu();
+      window.__gum.streams.forEach(s => s.getTracks().forEach(t => t.stop()));   // keine Lage erbt eine Kamera
+    }
+    window.__gum.verzoegern = 0;
     return aus;
   });
   await b.close();
@@ -2352,6 +2373,12 @@ async function wirkung() {
   melde('WIRKUNG · „Kamera erneut öffnen“, dann Objektiv-Tipp, initScanner und „Wechseln“ direkt hintereinander: nie zwei Anfragen zugleich, das gewählte Objektiv läuft', gOk,
     gOk ? 'höchstens 1 Anfrage zugleich offen · 1 laufender Track · „Wechseln“ tat nichts · das Wartebild ist weg · nach dem Verlassen 0'
       : JSON.stringify([w.erneut, Gl]));
+
+  Object.keys(w.fenster).forEach(n => {
+    const f = w.fenster[n], ok = f.zu === 0 && f.wieder === 1 && f.danach === 0 && f.verborgen === 0;
+    melde('WIRKUNG · ' + n + ': geschlossen oder App verborgen, während die Kamera noch öffnet → keine läuft; zu und sofort wieder auf → genau eine, nach dem Schliessen keine', ok,
+      ok ? 'laufende Tracks 0 · 1 · 0, verborgen 0' : 'laufende Tracks nach dem Schliessen ' + f.zu + ' (soll 0) · nach Wiederöffnen ' + f.wieder + ' (soll 1) · am Ende ' + f.danach + ' (soll 0) · verborgen ' + f.verborgen + ' (soll 0)');
+  });
 
   if (fehler.length) melde('WIRKUNG · keine JS-Fehler', false, fehler.slice(0, 3).join(' | '));
 }
