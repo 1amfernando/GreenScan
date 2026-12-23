@@ -2672,6 +2672,47 @@ const melde = (frage, ok, wie) => {
         raus.ernte = out;
         await takt();
       }
+
+      // (30) Brett 2026-12-02-a33f: die Admin-Frage scheitert DAUERHAFT. Die ersten vollen Durchgaenge versuchen es weiter
+      //      (H15i, H15k (c)); nach fuenf in Folge zaehlt der Durchgang als voll, und gefragt wird wieder alle 15 Minuten —
+      //      die Marke bleibt dabei stehen. Antwortet der Server wieder, gilt seine Antwort, und die Zaehlung beginnt neu.
+      //      Gegenrichtung: eine dauerhaft nicht lesbare ERNTE macht weiterhin jeden Takt voll (ihre Zeilen fehlen sonst).
+      {
+        const out = { reihe: [], ernte: [] };
+        const adm0 = localStorage.getItem('gs_is_admin');
+        const art = (m) => m.neben >= 5 ? 'voll' : 'ruhig';
+        await takt(); await warte(300);
+        profilZeile = { role: 'user', is_admin: false, is_expert: false }; localStorage.setItem('gs_is_admin', '1');
+        adminAntwort = 503; window._gsVollPullTs = Date.now() - 16 * 60 * 1000;
+        for (let i = 0; i < 8; i++) out.reihe.push(art(await takt()));
+        out.marke = localStorage.getItem('gs_is_admin');
+        window._gsVollPullTs = Date.now() - 16 * 60 * 1000;
+        out.spaeter = art(await takt()) + ' ' + art(await takt());
+        adminAntwort = false; window._gsVollPullTs = Date.now() - 16 * 60 * 1000;
+        out.heil = art(await takt()) + ' ' + art(await takt()); out.markeHeil = localStorage.getItem('gs_is_admin');
+        adminAntwort = 503; window._gsVollPullTs = Date.now() - 16 * 60 * 1000;
+        out.neuGezaehlt = art(await takt()) + ' ' + art(await takt());
+        adminAntwort = false; profilZeile = null; await takt();
+        stoer = (tab) => tab === 'garden_harvests' ? { data: null, error: { message: 'HTTP 503', status: 503 }, status: 503 } : null;
+        window._gsVollPullTs = Date.now() - 16 * 60 * 1000;
+        for (let i = 0; i < 8; i++) out.ernte.push(art(await takt()));
+        stoer = null; await takt();
+        if (adm0 == null) localStorage.removeItem('gs_is_admin'); else localStorage.setItem('gs_is_admin', adm0);
+        raus.dauer = out;
+      }
+
+      // (31) Brett 2026-12-02-f159: ein ruhiger Takt zeichnet nichts neu — ein Takt, der etwas las, schon.
+      {
+        const namen = ['renderFavs', 'gsUpdateGartenWidgets', 'renderGarden', 'updateScanHistoryBadge'], alt = {}, n = {};
+        namen.forEach(k => { alt[k] = window[k]; window[k] = function () { n[k] = (n[k] || 0) + 1; return alt[k].apply(this, arguments); }; });
+        const nimmZahl = () => { const s = namen.map(k => k + ':' + (n[k] || 0)).join(' '); namen.forEach(k => { n[k] = 0; }); return s; };
+        try {
+          await takt(); nimmZahl();
+          const m1 = await takt(); raus.zeichnen = { ruhigListe: m1.liste, ruhig: nimmZahl() };
+          cloud.user_gardens = { data: cloud.user_gardens.data, updated_at: stempel() };
+          await takt(); raus.zeichnen.fremd = nimmZahl();
+        } finally { namen.forEach(k => { window[k] = alt[k]; }); }
+      }
     } catch (e) { raus.ausnahme = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
     finally {
       window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.fetch = echt.raw; window.showProfileToast = echt.toast; window.gsAgentScheduleNotifications = echt.agent; window._gsSnapshotAuto = echt.snap;
@@ -2692,7 +2733,7 @@ const melde = (frage, ok, wie) => {
     if (h15.ausnahme) f.push('Ausnahme: ' + h15.ausnahme);
     else {
       if (!h15.erst || h15.erst.blobs !== 3 || h15.erst.neben < 5) f.push('(1) der erste Abgleich ist nicht voll: ' + S(h15.erst));
-      ['garden_diary', 'garden_harvests', 'user_scans', 'profiles', 'is_admin_user', 'sensor_devices'].forEach(function (nt) {
+      ['garden_diary', 'garden_harvests', 'user_scans', 'profiles', 'is_admin_user'].forEach(function (nt) {
         if (!new RegExp('(^| )' + nt + '( |$)').test((h15.erst && h15.erst.liste) || '')) f.push('(1) im ersten, vollen Abgleich fehlt der Neben-Abruf ' + nt + ': ' + ((h15.erst && h15.erst.liste) || ''));
         if (!new RegExp('(^| )' + nt + '( |$)').test((h15.sicht2 && h15.sicht2.liste) || '')) f.push('(10) in der Rueckkehr mit den Neben-Tabellen fehlt der Abruf ' + nt + ': ' + ((h15.sicht2 && h15.sicht2.liste) || ''));
       });
@@ -3018,6 +3059,24 @@ const melde = (frage, ok, wie) => {
         fb.length === 0,
         fb.length === 0 ? 'Plan „' + o.planVorher + '“ bleibt · setLang 1 → 0 (' + o.langNach + ') · Admin 1 bei 503 und zwei Dauerfehler-Takten, beide voll · Ernte und Tagebuch abgelehnt → nicht gestempelt → naechster Takt voll, Ernte da · dauerhaft voll: ' + (o.dauerNein || []).map(x => x.alle).join('/') + ' Anfragen je Takt, Blobs ' + (o.dauerNein || []).map(x => x.blobs).join('/') : fb.join(' · '));
     }
+    {
+      const o = h15.dauer || {}, z = h15.zeichnen || {}, fd = [];
+      if (h15.ausnahme) fd.push('Ausnahme: ' + h15.ausnahme);
+      else {
+        const reihe = (o.reihe || []).join(' '), er = (o.ernte || []).join(' ');
+        if (reihe !== 'voll voll voll voll voll ruhig ruhig ruhig') fd.push('(30) Admin-Frage dauerhaft 503, acht Takte: „' + reihe + '“ (erwartet fuenfmal voll, danach ruhig)');
+        if (o.marke !== '1') fd.push('(30) der Dauerfehler nahm die Admin-Marke weg: ' + o.marke);
+        if (o.spaeter !== 'voll ruhig') fd.push('(30) eine Viertelstunde spaeter: „' + o.spaeter + '“ (erwartet voll ruhig)');
+        if (o.heil !== 'voll ruhig' || o.markeHeil !== '0') fd.push('(30) der Server antwortet wieder „kein Admin“: „' + o.heil + '“, Marke ' + o.markeHeil);
+        if (o.neuGezaehlt !== 'voll voll') fd.push('(30) nach einer Antwort beginnt die Zaehlung nicht neu: „' + o.neuGezaehlt + '“');
+        if (/ruhig/.test(er) || (o.ernte || []).length !== 8) fd.push('(30) Gegenrichtung: eine dauerhaft nicht lesbare Ernte wurde fuer gelesen genommen: „' + er + '“');
+        if (z.ruhigListe !== RUHIG) fd.push('(31) Aufbau: der Takt war nicht ruhig: ' + z.ruhigListe);
+        if (z.ruhig !== 'renderFavs:0 gsUpdateGartenWidgets:0 renderGarden:0 updateScanHistoryBadge:0') fd.push('(31) ein ruhiger Takt zeichnete neu: ' + z.ruhig);
+        if (/:0/.test(z.fremd || ':0')) fd.push('(31) Gegenrichtung: nach einem fremden Stand wurde nicht gezeichnet: ' + z.fremd);
+      }
+      melde('LF4 · Eine dauerhaft scheiternde Admin-Frage macht nur fuenf Takte voll, dann gilt wieder die Viertelstunde — und ein ruhiger Takt zeichnet nichts neu',
+        fd.length === 0, fd.length === 0 ? '503: „' + o.reihe.join(' ') + '“ · Ernte 503: achtmal voll · ruhig: 0 Zeichnungen, fremd: ' + z.fremd : fd.join(' · '));
+    }
     melde('H15h · Ein Konto mit Einstellungs-Zeile und gespeicherter Sprache bleibt ruhig — das Holen der Einstellungen stellt dieselbe Sprache nicht neu ein (kein ungesendeter Zustand, kein fn_user_prefs_save, kein eigener Push, der den naechsten Takt alle Blobs lesen laesst)',
       sp.length === 0,
       sp.length === 0 ? '3 Takte mit Einstellungs-Zeile: je ' + h15.sprache.takte[0].alle + ' Anfragen, 3 Stempel, 0 Blobs, 0 Schreibvorgaenge' : sp.join(' · '));
@@ -3060,6 +3119,194 @@ const melde = (frage, ok, wie) => {
     melde('H15c · Die Rolle im Spiegel: ein Lesefehler (kein Empfang) aendert sie nicht — nur eine Antwort des Servers',
       r.length === 0,
       r.length === 0 ? 'Fehler → „expert“ bleibt · Antwort → „staff“ · keine Zeile → „user“ · keine Admin-Marke fuer das naechste Konto · ein Server-Nein gewinnt · Admin-Frage 503: Profil-nein nimmt die Marke nicht, Profil-ja setzt sie' : r.join(' · '));
+  }
+
+  // ── LF2 (Brett 2026-11-19-4b64) · „Mein Garten“, den die APP angelegt hat, weicht den Gaerten der Cloud ──
+  // Der echte Weg: gescheiterter Start-Abgleich → renderGarden legt „Mein Garten“ an → naechster Abgleich
+  // gelingt. Je Lage: was steht danach auf dem Geraet UND in der Cloud? In jeder Lage, in der eine Person
+  // etwas eingetragen hat oder etwas auf den Garten zeigt, bleibt er.
+  const lf2 = await page.evaluate(async () => {
+    const raus = {};
+    const warte = (ms) => new Promise(r2 => setTimeout(r2, ms));
+    const echt = { fetch: window.sbFetch, login: window.sbIsLoggedIn, raw: window.fetch, toast: window.showProfileToast, uid: localStorage.getItem('gs_sb_uid'), snap: window._gsSnapshotAuto };
+    const exp0 = localStorage.getItem('gs_sb_expires'), tok0 = localStorage.getItem('gs_sb_token');
+    const TAB = /\/rest\/v1\/(user_plants|user_gardens|user_app_state)/;
+    let cloud = {}, lesbar = false;
+    const nimm = (tab, body) => { try { cloud[tab] = { data: JSON.parse(body).data, updated_at: new Date().toISOString() }; } catch (_) {} };
+    window.sbFetch = async function (pfad, opts) {
+      opts = opts || {}; const m = (opts.method || 'GET').toUpperCase(), tab = (String(pfad).match(TAB) || [])[1];
+      if (tab && m !== 'GET') { nimm(tab, opts.body); return { data: [{}], error: null, status: 200 }; }
+      if (tab === 'user_gardens' && !lesbar) return { data: null, error: { message: 'Service Unavailable', status: 503 }, status: 503 };
+      return { data: tab && cloud[tab] ? [JSON.parse(JSON.stringify(cloud[tab]))] : [], error: null, status: 200 };
+    };
+    window.fetch = async function (url, opts) {
+      const tab = (String(url).match(TAB) || [])[1];
+      if (tab && opts && opts.body) { nimm(tab, opts.body); return new Response('[{}]', { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+      return echt.raw.apply(this, arguments);
+    };
+    window.sbIsLoggedIn = () => true; window.showProfileToast = () => {}; window._gsSnapshotAuto = () => {};
+    localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3));
+    if (!tok0) localStorage.setItem('gs_sb_token', 'x.y.z');
+    const T0 = 1767225600000;
+    const beet = { id: 'g_c', name: 'Hochbeet', geaendert: T0 };
+    const kurz = (a) => (a || []).map(g => g.id + ':' + g.name).sort().join(',');
+    const lage = async (gaerten, dazwischen, pflanzungen) => {
+      cloud = { user_gardens: { data: { gardens: gaerten, plantings: pflanzungen || [], plans: [], current: null, gpx_tracks: [] }, updated_at: '2026-11-01T08:00:00.000Z' } };
+      ['gs_gardens', 'gs_plantings', 'gs_geraete', 'gs_garden_plans', 'gs_garden_plan_current', 'gs_gpx_tracks', 'gs_geloescht', 'gs_sync_dirty', 'gs_sync_dirty_at_garden', 'gs_sync_dirty_at_state', 'gs_garden_sync_queue'].forEach(k => localStorage.removeItem(k));
+      localStorage.setItem('gs_sb_uid', 'nutzer-LF2'); localStorage.setItem('gs_last_active_uid', 'nutzer-LF2');
+      gardens = []; plantings = []; editingGardenId = null;
+      window._gsBlobGelesen = {}; window._gsInitialSyncDone = false; window._gsBlobStempel = null; window._gsAbgleichLauf = null;
+      lesbar = false; await gsSyncUserDataOnLogin();
+      try { await renderGarden(); } catch (_) {}
+      const angelegt = kurz(gardens), stempel0 = (gardens[0] || {}).created;
+      if (dazwischen) await dazwischen();
+      lesbar = true; await gsSyncUserDataOnLogin(); await warte(1300);
+      return { angelegt, geraet: kurz(JSON.parse(localStorage.getItem('gs_gardens') || '[]')), variable: kurz(gardens), cloud: kurz(cloud.user_gardens.data.gardens), derselbe: gardens.some(g => g.created === stempel0) };
+    };
+    try {
+      raus.leerWeg = await lage([beet]);
+      raus.gleicheId = await lage([{ id: 'gard_default', name: 'Schrebergarten', location: 'Bern', size: 'large', light: 'sun', soil: 'clay', width: 4, length: 9, isDefault: true, geaendert: T0 }]);
+      raus.keineCloud = await lage([]);
+      raus.nurCloudPflanzung = await lage([beet], null, [{ id: 'pl_c', gardenId: 'gard_default', name: 'Salat', date: '2026-10-01', geaendert: T0 }]);
+      raus.umbenannt = await lage([beet], () => { gardens[0].name = 'Balkon'; saveGardenData(); });
+      raus.ort = await lage([beet], () => { gardens[0].location = 'Thun'; saveGardenData(); });
+      raus.pflanzung = await lage([beet], () => { plantings.push({ id: 'pl_1', gardenId: 'gard_default', name: 'Karotte', date: '2026-10-01' }); saveGardenData(); });
+      raus.geraetDran = await lage([beet], () => { localStorage.setItem('gs_geraete', JSON.stringify([{ id: 'dev1', kind: 'manual', name: 'Topf', garden_id: 'gard_default' }])); });
+      raus.formular = await lage([beet], () => { editingGardenId = 'gard_default'; }); editingGardenId = null;
+      raus.pflanzFenster = await lage([beet], () => { openAddPlanting('gard_default'); const m = document.getElementById('modal-add-planting'); if (m) { m.classList.add('open'); m.style.display = 'flex'; } raus.fensterSichtbar = !!document.getElementById('plant-garden-sel').getClientRects().length; });
+      { const m = document.getElementById('modal-add-planting'); if (m) { m.style.display = ''; } closeModal('modal-add-planting'); }
+    } catch (e) { raus.ausnahme = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
+    finally {
+      window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.fetch = echt.raw; window.showProfileToast = echt.toast; window._gsSnapshotAuto = echt.snap;
+      ['gs_gardens', 'gs_plantings', 'gs_geraete', 'gs_geloescht', 'gs_sync_dirty', 'gs_sync_dirty_at_garden', 'gs_sync_dirty_at_state'].forEach(k => localStorage.removeItem(k)); gardens = []; plantings = []; editingGardenId = null;
+      if (exp0 == null) localStorage.removeItem('gs_sb_expires'); else localStorage.setItem('gs_sb_expires', exp0);
+      if (tok0 == null) localStorage.removeItem('gs_sb_token');
+      if (echt.uid == null) localStorage.removeItem('gs_sb_uid'); else localStorage.setItem('gs_sb_uid', echt.uid);
+    }
+    return raus;
+  });
+  {
+    const f = [];
+    if (lf2.ausnahme) f.push('Ausnahme: ' + lf2.ausnahme);
+    else {
+      const soll = { leerWeg: 'g_c:Hochbeet', gleicheId: 'gard_default:Schrebergarten', keineCloud: 'gard_default:Mein Garten', nurCloudPflanzung: 'g_c:Hochbeet,gard_default:Mein Garten', umbenannt: 'g_c:Hochbeet,gard_default:Balkon',
+        ort: 'g_c:Hochbeet,gard_default:Mein Garten', pflanzung: 'g_c:Hochbeet,gard_default:Mein Garten', geraetDran: 'g_c:Hochbeet,gard_default:Mein Garten',
+        formular: 'g_c:Hochbeet,gard_default:Mein Garten', pflanzFenster: 'g_c:Hochbeet,gard_default:Mein Garten' };
+      if (!lf2.keineCloud.derselbe) f.push('keineCloud: der Garten wurde weggeworfen und neu angelegt');
+      if (!lf2.fensterSichtbar) f.push('Aufbau: das Pflanz-Fenster war nicht sichtbar');
+      Object.keys(soll).forEach(k => {
+        const o = lf2[k];
+        if (o.angelegt !== 'gard_default:Mein Garten') f.push(k + ' · Aufbau: nach dem gescheiterten Start steht „' + o.angelegt + '“ — der Fall misst nichts');
+        if (o.geraet !== soll[k] || o.variable !== soll[k] || o.cloud !== soll[k]) f.push(k + ': erwartet „' + soll[k] + '“ — Geraet „' + o.geraet + '“, Variable „' + o.variable + '“, Cloud „' + o.cloud + '“');
+      });
+    }
+    melde('LF2 · Nach einem gescheiterten Start-Abgleich weicht der von der App angelegte leere „Mein Garten“ den Gaerten der Cloud (und ueberschreibt den gleichnamigen des anderen Geraets nicht) — geaendert, bepflanzt, mit einem Geraet verbunden oder gerade im Formular bleibt er',
+      f.length === 0, f.length === 0 ? 'zehn Lagen, je Geraet, Variable und Cloud' : f.join(' · '));
+  }
+
+  // ── LF3 (Brett 2026-12-01-9294) · gs_devices hat EINEN Schreiber: das Bluetooth-Register ──
+  // Ein voller Abgleich mit leerer und mit gefuellter Antwort der Alt-Tabelle — das Register bleibt, Byte fuer Byte.
+  const lf3 = await page.evaluate(async () => {
+    const raus = {};
+    const echt = { fetch: window.sbFetch, login: window.sbIsLoggedIn, toast: window.showProfileToast, uid: localStorage.getItem('gs_sb_uid'), snap: window._gsSnapshotAuto, reg: _gsDev.registry };
+    let zeilen = [], gefragt = 0;
+    window.sbFetch = async function (pfad) { if (/sensor_devices/.test(String(pfad))) { gefragt++; return { data: zeilen, error: null, status: 200 }; } return { data: [], error: null, status: 200 }; };
+    window.sbIsLoggedIn = () => true; window.showProfileToast = () => {}; window._gsSnapshotAuto = () => {};
+    try {
+      localStorage.setItem('gs_sb_uid', 'nutzer-LF3'); localStorage.setItem('gs_last_active_uid', 'nutzer-LF3');
+      window._gsAbgleichLauf = null;
+      _gsDev.registry = { 'ble-1': { id: 'ble-1', name: 'Flower Care', kind: 'flower', lastReadings: { temperature: 21 } } };
+      gsDevSaveRegistry(); raus.vor = localStorage.getItem('gs_devices');
+      raus.erg = await gsSyncUserDataOnLogin(); raus.leer = localStorage.getItem('gs_devices');
+      zeilen = [{ id: 'srv-1', user_id: 'nutzer-LF3', name: 'Alt' }];
+      gsDevSaveRegistry(); await gsSyncUserDataOnLogin(); raus.voll = localStorage.getItem('gs_devices');
+      raus.gefragt = gefragt;
+    } catch (e) { raus.ausnahme = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
+    finally {
+      window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.showProfileToast = echt.toast; window._gsSnapshotAuto = echt.snap; _gsDev.registry = echt.reg; localStorage.removeItem('gs_devices');
+      if (echt.uid == null) localStorage.removeItem('gs_sb_uid'); else localStorage.setItem('gs_sb_uid', echt.uid);
+    }
+    return raus;
+  });
+  {
+    const ok = !lf3.ausnahme && lf3.erg === 'voll' && /ble-1/.test(lf3.vor || '') && lf3.leer === lf3.vor && lf3.voll === lf3.vor;
+    melde('LF3 · Das Register der Bluetooth-Geraete (gs_devices) uebersteht den Abgleich — leere und gefuellte Antwort der Alt-Tabelle',
+      ok, ok ? 'unveraendert, die Alt-Tabelle wird ' + lf3.gefragt + '-mal gefragt' : lf3.ausnahme || 'Durchgang „' + lf3.erg + '“ · vorher ' + lf3.vor + ' · nach leerer Antwort ' + lf3.leer + ' · nach gefuellter ' + lf3.voll);
+  }
+
+  // ── LF5 (Brett 2026-12-02-0cfc und -e86c) · die Sprache des Kontos kommt an: samt Paket und ohne Einstellungs-Zeile ──
+  const lf5 = await page.evaluate(async () => {
+    const raus = {};
+    const warte = (ms) => new Promise(r2 => setTimeout(r2, ms));
+    const echt = { fetch: window.sbFetch, login: window.sbIsLoggedIn, toast: window.showProfileToast, uid: localStorage.getItem('gs_sb_uid'), snap: window._gsSnapshotAuto, lang: localStorage.getItem('gs_lang'), rer: window.gsI18nRerenderDynamic };
+    const el = Array.from(document.querySelectorAll('[data-i18n][data-i18n-fallback]')).find(e => e.getAttribute('data-i18n') === 'lbl_settings_frost_melden') || document.querySelector('[data-i18n][data-i18n-fallback]');
+    const de = el.getAttribute('data-i18n-fallback');
+    let sprachBlob = null, prefs = null, paket = true, geholt = 0, toasts = [], neu = 0, bremse = 0;
+    window.sbFetch = async function (pfad, opts) {
+      const p = String(pfad), m = ((opts || {}).method || 'GET').toUpperCase();
+      if (/i18n_translations/.test(p)) {
+        geholt++; if (bremse) await warte(bremse);
+        if (!paket) return { data: null, error: { message: 'HTTP 503', status: 503 }, status: 503 };
+        const rows = []; const zeile = { source_text: de, translated_text: 'PAKET-' + ((p.match(/eq\.(fr|it|es|en)/) || [])[1] || '?') };
+        Object.keys(GS_I18N_JS_STRINGS).slice(0, 20).forEach(k => rows.push({ source_text: GS_I18N_JS_STRINGS[k], translated_text: 'x' + k })); rows.push(zeile);
+        return { data: rows, error: null, status: 200 };
+      }
+      if (/user_app_state/.test(p) && m === 'GET') return { data: [{ data: { favs: [], ui: { lang: sprachBlob } }, updated_at: '2026-12-0' + (1 + geholt % 8) + 'T08:00:00+00:00' }], error: null, status: 200 };
+      if (/user_preferences/.test(p) && m === 'GET') return { data: prefs ? [prefs] : [], error: null, status: 200 };
+      return { data: [], error: null, status: 200 };
+    };
+    window.sbIsLoggedIn = () => true; window.showProfileToast = (t) => { toasts.push(typeof t === 'string' ? t : JSON.stringify(t)); }; window._gsSnapshotAuto = () => {};
+    window.gsI18nRerenderDynamic = () => { neu++; };
+    const lage = async (uid, blob, zeile) => {
+      sprachBlob = blob; prefs = zeile; geholt = 0; neu = 0; toasts = [];
+      localStorage.setItem('gs_sb_uid', uid); localStorage.setItem('gs_last_active_uid', uid);
+      ['gs_sync_dirty', 'gs_sync_dirty_at_state'].forEach(k => localStorage.removeItem(k));
+      window._gsAbgleichLauf = null; window._gsBlobGelesen = {}; window._gsInitialSyncDone = true;
+      await gsSyncUserDataOnLogin(); await warte(400);
+      const t = Array.from(toasts);
+      return { sprache: gsI18n.getLang(), speicher: localStorage.getItem('gs_lang'), text: el.textContent, geholt, neu, toasts: t };
+    };
+    try {
+      const sicher = JSON.parse(JSON.stringify(gsI18n.getBundles() || {})); raus.pakete = Object.keys(sicher).filter(k => Object.keys(sicher[k] || {}).length).join(',');
+      localStorage.setItem('gs_lang', 'de'); gsI18n.setLang('de'); await warte(700);
+      // (a) mit Einstellungs-Zeile, das Paket fehlt auf diesem Geraet
+      raus.mitZeile = await lage('nutzer-LF5a', 'fr', { user_id: 'nutzer-LF5a', prefs: {} });
+      // (b) Kontowechsel: B hat KEINE Einstellungs-Zeile, seine Sprache steht nur im state-Blob
+      raus.ohneZeile = await lage('nutzer-LF5b', 'it', null);
+      // (c) gleiche Sprache: kein Abruf, kein Neuzeichnen
+      raus.gleich = await lage('nutzer-LF5b', 'it', { user_id: 'nutzer-LF5b', prefs: {} });
+      // (d) das Paket laesst sich nicht laden: ein Satz sagt es
+      paket = false; raus.netz = await lage('nutzer-LF5b', 'es', null); paket = true;
+      // (e) waehrend das Paket laedt, waehlt die Person Deutsch: das spaete Paket stellt nichts zurueck
+      bremse = 600; const p = lage('nutzer-LF5b', 'en', null); await warte(300); gsI18n.setLang('de'); await p; await warte(700); bremse = 0;
+      raus.umgewaehlt = { sprache: gsI18n.getLang(), text: el.textContent };
+    } catch (e) { raus.ausnahme = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
+    finally {
+      try { gsI18n.setLang('de'); } catch (_) {}
+      await warte(700);
+      window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.showProfileToast = echt.toast; window._gsSnapshotAuto = echt.snap; window.gsI18nRerenderDynamic = echt.rer;
+      ['gs_i18n_bundles', 'gs_i18n_srcmaps'].forEach(k => localStorage.removeItem(k));
+      if (echt.lang == null) localStorage.removeItem('gs_lang'); else localStorage.setItem('gs_lang', echt.lang);
+      if (echt.uid == null) localStorage.removeItem('gs_sb_uid'); else localStorage.setItem('gs_sb_uid', echt.uid);
+    }
+    raus.de = de;
+    return raus;
+  });
+  {
+    const f = [], S = (o) => JSON.stringify(o);
+    if (lf5.ausnahme) f.push('Ausnahme: ' + lf5.ausnahme);
+    else {
+      if (/fr|it|es/.test(lf5.pakete)) f.push('Aufbau: ein Paket liegt schon da (' + lf5.pakete + ') — der Fall misst nichts');
+      [['mitZeile', 'fr'], ['ohneZeile', 'it']].forEach(([k, l]) => { const o = lf5[k];
+        if (o.speicher !== l) f.push(k + ' · Aufbau: gs_lang ist „' + o.speicher + '“');
+        if (o.sprache !== l || o.text !== 'PAKET-' + l) f.push(k + ': das Konto sagt „' + l + '“, die App spricht „' + o.sprache + '“ und zeigt „' + o.text + '“ (Paket ' + o.geholt + '× geholt)');
+        if (!(o.neu >= 1)) f.push(k + ': die von JS gezeichneten Teile wurden nicht neu gezeichnet'); });
+      if (lf5.gleich.geholt || lf5.gleich.neu || lf5.gleich.toasts.length) f.push('gleiche Sprache: ' + S(lf5.gleich));
+      if (!lf5.netz.toasts.some(t => /nicht laden/.test(t))) f.push('Paket nicht ladbar: kein Satz dazu — ' + S(lf5.netz));
+      if (lf5.umgewaehlt.sprache !== 'de' || lf5.umgewaehlt.text !== lf5.de) f.push('waehrend des Ladens auf Deutsch gestellt: ' + S(lf5.umgewaehlt));
+    }
+    melde('LF5 · Kommt mit dem Abgleich eine andere Sprache an, laedt die App ihr Paket nach und zeichnet neu — auch bei einem Konto ohne Einstellungs-Zeile (Kontowechsel); gleiche Sprache tut nichts, ein nicht ladbares Paket sagt es',
+      f.length === 0, f.length === 0 ? 'fr mit Zeile „' + lf5.mitZeile.text + '“ · it ohne Zeile „' + lf5.ohneZeile.text + '“ · gleich 0 Abrufe · 503 → „' + lf5.netz.toasts.slice(-1)[0] + '“' : f.join(' · '));
   }
 
   // ── SPEICHER-V2 Scheibe 3 · die Fakten fuer den Fall „Register“ (gelesen, solange die Seite lebt) ──

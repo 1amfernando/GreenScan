@@ -18351,6 +18351,26 @@ async function gsBuildI18n(targetLangs, opts){
   };
 })();
 
+function _gsSprachpaketFehlt(lang){
+  if (lang === 'de') return false;
+  var b = gsI18n.getBundles()[lang];
+  return !b || Object.keys(b).length < 5 || gsI18n.isStale(lang);
+}
+// Brett 0cfc: die Sprache aus dem Konto (gs_lang nach einem Abgleich) auf dieses Geraet anwenden — samt Paket.
+// Auf dem Geraet liegt immer nur das Paket der bisherigen Sprache (_persist), also fehlt hier das der neuen: ohne
+// Nachladen stand die Oberflaeche auf Deutsch, waehrend die Einstellung „Français“ nannte. Gleiche Sprache: nichts tun.
+async function _gsSpracheAngleichen(){
+  var lang = null; try { lang = localStorage.getItem('gs_lang'); } catch(_){}
+  if (!lang || gsI18n.getLang() === lang || !gsI18n.setLang(lang)) return;
+  if (_gsSprachpaketFehlt(lang)) {
+    var da = await gsI18n.loadFromDb(lang);
+    if (!da) { showProfileToast(_gsSatz('Die Übersetzung liess sich gerade nicht laden — beim nächsten Start versucht es die App noch einmal.'), 'info'); return; }
+    gsI18n.applyToDOM();
+  }
+  try { gsInitLangPicker(); } catch(_){}
+  gsI18nRerenderDynamic();
+}
+
 // Settings-Sprachauswahl-Handler
 // v26.20: Fast-Path via loadFromDb (1 GET aus i18n_translations) statt
 // gsBuildI18n (POSTet zu Edge-Fn, kann Anthropic-Calls triggern). Fallback
@@ -18365,9 +18385,7 @@ async function gsHandleLangChange(val){
 
   // Bundle vorhanden + frisch? Falls nein: zuerst laden.
   if (val !== 'de') {
-    var bundles = gsI18n.getBundles();
-    var needLoad = !bundles[val] || Object.keys(bundles[val]).length < 5 || gsI18n.isStale(val);
-    if (needLoad) {
+    if (_gsSprachpaketFehlt(val)) {
       if (typeof showProfileToast === 'function') showProfileToast('⏳ Übersetzung wird geladen…', 'info');
       // v26.20 Fast-Path: zuerst aus DB pullen (keine Anthropic-Costs)
       var dbOk = false;
@@ -64485,7 +64503,6 @@ function applyAllPrefs() {
   // gs_lang aus dem State-Blob) griff der Wechsel erst nach Reload. Jetzt: gespeicherte/gesyncte
   // Sprache anwenden (gsI18n.setLang re-translatet das DOM idempotent; guard falls noch nicht geladen).
   try {
-    var _lng = (window.gsStore && gsStore.get) ? gsStore.get('gs_lang', null) : (typeof localStorage !== 'undefined' ? localStorage.getItem('gs_lang') : null);
     // v33.104 (Scheibe 5 (ki), R2-P-1): NUR bei einer ANDEREN Sprache wechseln. setLang merkt den
     // state-Blob als ungesendet vor, ruft fn_user_prefs_save und zeigt einen Toast — bei jedem
     // Einstellungs-Abgleich (gsPrefsPull) mit derselben Sprache. Der eigene Push hob danach
@@ -64495,11 +64512,7 @@ function applyAllPrefs() {
     // gsI18n.applyToDOM() — das setzt jedes data-i18n-Element auf seinen Rueckfall zurueck, ohne
     // die Anzeigen neu zu zeichnen, die es danach von Hand fuellen; eine Pro-Karte stand nach jedem
     // Takt als „Gratis-Plan“ da. Das DOM ist in dieser Sprache schon uebersetzt.)
-    if (_lng && window.gsI18n && typeof gsI18n.setLang === 'function') {
-      if (!(typeof gsI18n.getLang === 'function' && gsI18n.getLang() === _lng)) {
-        gsI18n.setLang(_lng);
-      }
-    }
+    if (window.gsI18n) _gsSpracheAngleichen();
   } catch(_){}
   // Apply widget visibility prefs
   const hw = document.getElementById('home-weather-widget');
@@ -70837,7 +70850,7 @@ function updateLocationUI() {
   }
   loadHomeWeather();
   if (typeof gardens !== 'undefined' && gardens.length > 0 && !gardens[0].location && userLocation) {
-    gardens[0].location = userLocation.name; saveGardenData();
+    gardens[0].location = gardens[0].ortAuto = userLocation.name; saveGardenData();
   }
 }
 
@@ -71359,6 +71372,45 @@ function initUserLocation() {
   }, 300);
 }
 
+function _gsGartenVorlage() {
+  return {
+    id: 'gard_default',
+    name: 'Mein Garten',
+    location: '', // will be set by GPS
+    size: 'medium',
+    light: 'part_sun',
+    soil: 'loam',
+    width: null,
+    length: null,
+    created: new Date().toISOString(),
+    isDefault: true,
+  };
+}
+// Brett 4b64: „Mein Garten“, den die APP angelegt hat (Start-Abgleich gescheitert, Nutzung vor der Anmeldung),
+// ist kein Wille der Person. Bringt die Cloud Gaerten, faellt er weg — sonst stand er leer daneben, und mit
+// seinem frischen Stempel schlug er den „Mein Garten“, den die Person auf einem anderen Geraet eingerichtet
+// hat (dieselbe Id: Name, Ort und Masse waren weg). Im Zweifel bleibt er: ein geaendertes oder zusaetzliches
+// Feld, ein selbst gesetzter Ort (den der App traegt `ortAuto`), ein offenes Formular oder irgendein Eintrag, der auf ihn zeigt.
+function _gsGartenVorlageWeg(lokal, cloud) {
+  try {
+    if (!Array.isArray(cloud.gardens) || !cloud.gardens.length) return lokal;
+    var v = _gsGartenVorlage();
+    var g = lokal.find(function (x) { return x && x.id === v.id; });
+    if (!g || !Object.keys(g).every(function (k) { return k === 'created' || k === 'geaendert' || k === 'ortAuto' || (k in v && g[k] === v[k]) || (k === 'location' && g[k] === g.ortAuto); })) return lokal;
+    if (editingGardenId === v.id) return lokal;
+    if (!cloud.gardens.some(function (x) { return x && x.id === v.id; })) {   // dieselbe Id in der Cloud: Verweise bleiben gueltig
+      var sel = document.getElementById('plant-garden-sel');
+      if (sel && sel.value === v.id && _gsSichtbar(sel)) return lokal;
+      if (JSON.stringify([cloud.plantings]).indexOf(v.id) >= 0) return lokal;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k !== 'gs_gardens' && k !== 'gs_geloescht' && k !== 'gs_garden_sync_queue' && String(localStorage.getItem(k)).indexOf(v.id) >= 0) return lokal;
+      }
+    }
+    return lokal.filter(function (x) { return x !== g; });
+  } catch (_) { return lokal; }
+}
+
 function initDefaultGarden() {
   if (gardens.length > 0) return; // already has gardens
   // v33.72: der Speicher kann mehr wissen als der Arbeitsspeicher (ein Pull, ein
@@ -71379,19 +71431,7 @@ function initDefaultGarden() {
       return;
     }
   } catch (_) {}
-  const now = new Date().toISOString();
-  const defaultGarden = {
-    id: 'gard_default',
-    name: 'Mein Garten',
-    location: '', // will be set by GPS
-    size: 'medium',
-    light: 'part_sun',
-    soil: 'loam',
-    width: null,
-    length: null,
-    created: now,
-    isDefault: true,
-  };
+  const defaultGarden = _gsGartenVorlage();
   gardens.push(defaultGarden);
   saveGardenData();
 
@@ -71403,7 +71443,7 @@ function initDefaultGarden() {
         if (typeof gsReverseGeocode === 'function') {
           gsReverseGeocode(la, lo, function(locObj) {
             if (locObj && locObj.name) {
-              defaultGarden.location = locObj.name;
+              defaultGarden.location = defaultGarden.ortAuto = locObj.name;
               saveGardenData();
             }
           });
@@ -71413,7 +71453,7 @@ function initDefaultGarden() {
     );
   } else if (typeof userLocation !== 'undefined' && userLocation && userLocation.name) {
     // Fallback: zentral gespeicherter Standort
-    defaultGarden.location = userLocation.name;
+    defaultGarden.location = defaultGarden.ortAuto = userLocation.name;
     saveGardenData();
   }
 }
@@ -95836,6 +95876,7 @@ function gsClearUserDataKeys(){
 // GS_ABGLEICH_VOLL_MS plus ein Takt) oder der naechsten Rueckkehr (Brett 2026-12-02-76c7). Die Glocke und die Einstellungen
 // bleiben in JEDEM Durchgang. Pruefstand: sync_check H15, H15b–H15g.
 var GS_ABGLEICH_VOLL_MS = 15 * 60 * 1000;
+var GS_ABGLEICH_NEBEN_NEIN = 5;   // so viele volle Durchgaenge mit gescheiterter Einstellungs-, Rollen- oder Admin-Frage in Folge (rund zehn Minuten)
 var GS_ABGLEICH_FOKUS_MS = 60 * 1000;
 var GS_BLOB_TABELLEN = { state: 'user_app_state', garden: 'user_gardens', plants: 'user_plants' };
 // Die Pull-Sperre ZAEHLT. Bis v33.77 merkte sich jeder Lauf den Wert davor und stellte ihn am Ende
@@ -96103,6 +96144,7 @@ async function gsSyncUserDataOnLogin(anlass){
         if (!Array.isArray(d[par[0]])) return;
         var lok = []; try { lok = JSON.parse(localStorage.getItem(par[1]) || '[]'); } catch(_){}
         if (!Array.isArray(lok)) lok = [];
+        if (par[1] === 'gs_gardens') lok = _gsGartenVorlageWeg(lok, d);   // Brett 4b64
         var m = _gsMergeEintraege(lok, d[par[0]], { schmutzig: !!_gDirty, tomb: _tombLok[par[1]] || {} });
         _gsListeEinspielen(par[1], m.liste);   // v33.59: Sieb, Speicher UND Variable
         if (!m.gleichCloud) _gNeu = true;
@@ -96487,11 +96529,17 @@ async function gsSyncUserDataOnLogin(anlass){
     // Neben-Tabellen: er laeuft in jedem Durchgang, auch im ruhigen Takt. Das kostet dort nichts — er rechnet neben der Liste
     // und laesst sie unberuehrt, wenn nichts anders ist (`unveraendert`); sein Ergebnis steht in window._gsEigeneArtenStand.
     try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('anmelden'); } catch(_){}
-    // UI re-render
+    // UI re-render — nur, wenn dieser Durchgang etwas GELESEN hat (Brett f159). Der ruhige Takt holte drei Stempel:
+    // es gibt nichts Neues zu zeichnen, und alle zwei Minuten klappten sonst offene Gartenkarten zu.
+    if (_vollWeg || _neben) {
+    // Brett e86c: die Sprache des Kontos steht im state-Blob; angewandt wurde sie nur, wenn das Konto auch eine
+    // Einstellungs-Zeile hat (gsPrefsPull) — ohne sie blieb nach einem Kontowechsel die Sprache des vorigen stehen.
+    try { if (_vollWeg) _gsSpracheAngleichen(); } catch(_){}
     try { if (typeof renderFavs === 'function') renderFavs(); } catch(_){}
     try { if (typeof gsUpdateGartenWidgets === 'function') gsUpdateGartenWidgets(); } catch(_){}
     try { if (typeof renderGarden === 'function') renderGarden(); } catch(_){}
     try { if (typeof updateScanHistoryBadge === 'function') updateScanHistoryBadge(); } catch(_){}
+    }
     // v27.01: Initial-Pull erfolgreich → ab jetzt dürfen auch leere Blobs gepusht werden
     // (legitimes „User hat alles gelöscht"). Vorher blockiert der Boot-Race-Guard leere Pushes.
     // v30.99: NUR wenn wirklich kein Pull fehlgeschlagen ist. Eine leere Antwort ohne
@@ -97410,7 +97458,8 @@ async function _gsSnapshotWouldLoseData(){
     var r = await sbFetch('/rest/v1/rpc/fn_user_snapshot_latest', {
       method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'
     });
-    var st = (r && !r.error) ? r.data : null;
+    if (!r || r.error) return true;   // Brett db62: nicht gelesen ist nicht „kein Backup“ — dann kein automatisches Backup, das ein volleres verdraengen koennte
+    var st = r.data;
     if (!st || typeof st !== 'object') return false;   // kein Backup -> nichts zu verlieren
     // v33.59: dieselbe Rechnung wie der Banner (_gsSnapshotFehlt), ohne die
     // abgelehnten Domaenen.
@@ -97544,17 +97593,21 @@ async function gsSnapshotRestore(opts){
   var _sag = function(t, typ, ms){ if (!opts.still && typeof gsToast === 'function') gsToast(t, typ, ms); };
   try {
     if (typeof sbFetch !== 'function') return false;
+    var wer = opts.wer || _gsPersonJetzt();
     var st = (opts.st && typeof opts.st === 'object') ? opts.st : null;
     if (!st) {
       var r = await sbFetch('/rest/v1/rpc/fn_user_snapshot_latest', {
         method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'
       });
-      st = (r && !r.error) ? r.data : null;
+      if (_gsPersonAnders(wer)) return false;
+      // Brett db62: ein Lesefehler ist kein „Kein Backup“ — das Backup liegt da, nur die Frage kam nicht durch.
+      if (!r || r.error) { _sag(_gsSatz('Dein Backup war gerade nicht erreichbar — bitte später noch einmal versuchen.'), 'warning', 6000); return false; }
+      st = r.data;
     }
     if (!st || typeof st !== 'object') { _sag('Kein Backup gefunden.','warning'); return false; }
     // v33.62 (CLAUDE.md §3.6): das Backup gehoert der Person, die es angefordert hat — hat sich waehrend des
     // Wartens jemand abgemeldet oder das Konto gewechselt, wird nichts geschrieben.
-    if (opts.wer && _gsPerson() !== opts.wer) return false;
+    if (_gsPersonAnders(wer)) return false;
     window._gsRestoreStats = { written: 0, failed: 0 };   // v30.98
     window._gsRestoreOhne = Array.isArray(opts.ohne) ? opts.ohne : [];
     _gsRestoreKey('ps_myplants', st.plants);
@@ -103874,26 +103927,9 @@ window.gsLinaDispatch = gsLinaDispatch;
 // Bereit für IoT-Sensoren, Push-Notifications, User-Prefs, Garden-Tasks, Analytics
 // ═══════════════════════════════════════════════════════════════════════════════
 
-// ── SENSOREN (sensor_devices + sensor_readings + thresholds) ────────────────
-async function gsSensorSync(){
-  if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return null;
-  var uid = gsStore.get('gs_sb_uid', null);
-  if (!uid || typeof sbFetch !== 'function') return null;
-  try {
-    var r = await sbFetch('/rest/v1/sensor_devices?user_id=eq.' + uid + '&select=*&order=last_seen.desc.nullslast', {method:'GET'});
-    if (r && !r.error && Array.isArray(r.data)) {
-      try {
-        var registry = {};
-        r.data.forEach(function(d){ registry[d.id] = d; });
-        localStorage.setItem('gs_devices', JSON.stringify(registry));
-      } catch(_){}
-      // v24.07: sensor_thresholds-Tabelle existiert nicht — Thresholds liegen
-      // jetzt in device.config.thresholds (jsonb). Kein separater Fetch nötig.
-      return r.data;
-    }
-  } catch(e){ console.warn('[gsSensorSync]', e); }
-  return null;
-}
+// Brett 9294: gsSensorSync ist weg. Es legte die Zeilen der Alt-Tabelle sensor_devices unter gs_devices ab — das
+// ist das Register der per Bluetooth verbundenen Geraete (gsDevSaveRegistry); eine leere Antwort loeschte es.
+// Gelesen hat die Zeilen dort niemand.
 
 // Neues Gerät registrieren (z.B. nach Bluetooth-Pairing)
 
@@ -105366,7 +105402,6 @@ window.gsSyncUserDataOnLogin = async function(anlass){
       var glocke = function () { var g = window._gsNotifGeholt; return (g && g.uid === uid && (performance.now() - g.t) < 8000) ? Promise.resolve() : gsNotifPull().catch(function(){}); };
       try {
         await Promise.all(voll ? [
-          gsSensorSync().catch(function(){}),
           glocke(),
           gsPrefsPull().catch(function(){}),
           // v23.76: Rolle vom Server pullen
@@ -105382,17 +105417,23 @@ window.gsSyncUserDataOnLogin = async function(anlass){
         ]);
       } catch(e){ console.warn('[gsSyncUserDataOnLogin-extended]', e); }
       // Nur ein GELUNGENER voller Durchgang zaehlt als „zuletzt voll“: derselben Person, und kein Neben-Abruf endete an
-      // einem Lesefehler (Alt-Sensoren und Schluessel zaehlen nicht mit — sie sind nicht Teil der Zusage).
+      // einem Lesefehler (der Schluessel zaehlt nicht mit — er ist nicht Teil der Zusage).
       var nl = lauf.neben || {};
       var nebenOk = ['tagebuch', 'ernte', 'scans', 'prefs', 'rolle', 'admin'].every(function (k) { return nl[k] !== false; });
       var nachher = werJetzt();
-      if (erg === 'voll' && nebenOk && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) { try { window._gsVollPullTs = Date.now(); } catch(_){} }
+      // Brett a33f: scheitert so ein Abruf DAUERHAFT, ist das keine Stoerung mehr, die man alle zwei Minuten neu versucht.
+      // Nach GS_ABGLEICH_NEBEN_NEIN vollen Durchgaengen hintereinander zaehlt der Durchgang als voll: gefragt wird dann
+      // wieder alle GS_ABGLEICH_VOLL_MS (Tagebuch, Ernte und Scans setzen den Stempel darunter weiter zurueck).
+      if (erg === 'voll' && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) {
+        window._gsNebenFehlFolge = nebenOk ? 0 : (window._gsNebenFehlFolge || 0) + 1;
+        if (nebenOk || window._gsNebenFehlFolge >= GS_ABGLEICH_NEBEN_NEIN) window._gsVollPullTs = Date.now();
+      }
       // Scheiterte Tagebuch, Ernte oder Scans (Gegenpruefung 3) — auch in einem Durchgang, der nur die Blobs und das
       // Tagebuch las —, ist der NAECHSTE Durchgang voll: der Anlass (ein anderer Stempel) ist verbraucht, die Zeile
       // fehlte sonst, bis der letzte volle Durchgang eine Viertelstunde alt ist. Einstellungen und Rolle setzen den
       // Stempel hier nicht zurueck: die Einstellungen laufen ohnehin in jedem Durchgang, und ein anhaltender Fehler
       // machte sonst SOFORT jeden Takt voll. Ueber nebenOk (oben) haelt ein solcher Fehler den Stempel trotzdem an:
-      // ist der letzte gelungene volle Durchgang GS_ABGLEICH_VOLL_MS alt, ist jeder Takt voll, bis der Abruf wieder
+      // ist der letzte gelungene volle Durchgang GS_ABGLEICH_VOLL_MS alt, sind die naechsten Takte voll (hoechstens GS_ABGLEICH_NEBEN_NEIN), bis der Abruf wieder
       // lesbar ist (sync_check (13) fuer Einstellungen und Rolle, H15k (c) fuer die Admin-Frage). Ein Tagebuch oder eine
       // Ernte, deren Schreiben der Geraetespeicher ABLEHNT, zaehlt beim ersten Mal wie ein Lesefehler (Scheibe 5b, _gsNebenSchreibMerk, H15k (d)). Fuer Tagebuch, Ernte und Scans traegt diese Zeile den Schutz (gemessen in der zweiten Leserunde zu (ki): ein
       // Rueckbau hier wird rot, einer in nebenOk nicht — der Durchgang, der nur Blobs und Tagebuch las (sync_check
