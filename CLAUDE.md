@@ -863,7 +863,7 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
   Neuladen, mit einem Satz (`_gsLinaEinblickSitzung`); ein Schutz, der bei vollem
   Speicher still wieder angeht, ist keiner. Den Wortlaut der Datenschutztexte
   entscheidet Fernando (FUER-FERNANDO §33). **Und eine Zeile der App über der
-  Antwort ist Kontext wie jeder andere** (v33.130, brett 6fc5cd2e): nennt eine Zeile
+  Antwort ist Kontext wie jeder andere** (v33.134, brett 6fc5cd2e): nennt eine Zeile
   den Scan, steht ohne Einblick alles über der Antwort nur auf dem Bildschirm
   (`vorsatz`); Verlauf, Spiegel und coach_messages tragen den Text der KI allein.
 - **Wer einen neuen externen Host einbaut**, trägt ihn in

@@ -1842,7 +1842,7 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > Scan-Chat 6'374 von 6'374 (`sensor_check` „Lina 27“, `scan_check` SL48, 25 Gegenproben).
 
 > **Dieselbe Antwort an zwei Orten braucht denselben Durchgang — und eine Zeile, die nur der Bildschirm kennt, ist nach dem Wiederöffnen
-> weg** (v33.130, brett 0afbc6d8 und 6fc5cd2e). Nach einem Bärlauch-Scan setzte Lina über „Ja, das kannst du essen.“ die Zeile „Dein Scan
+> weg** (v33.134, brett 0afbc6d8 und 6fc5cd2e). Nach einem Bärlauch-Scan setzte Lina über „Ja, das kannst du essen.“ die Zeile „Dein Scan
 > (Bärlauch) kann mit Maiglöckchen verwechselt werden:“, der Scan-Chat nichts: der vierte Durchgang lief nur in Lina. Jetzt ruft der Scan-Chat
 > dieselbe Funktion (`_gsLinaScanZusatzWarnung`, byte-gleich mit main), unter denselben Bedingungen: die Gegenprobe fand nichts, keine
 > Notfall-Zeile, ein gezeigter Scan. Seine Zeile geht weiter in den Verlauf, denn sein Systemprompt nennt den Scan ohnehin. Linas Zeile ging ohne

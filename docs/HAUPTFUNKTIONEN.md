@@ -486,7 +486,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     (`_gsScanLinaZeile(r, true)`, Stufen aus `_gsTierStufeWort`). 274 giftige Arten × 14 Zusageformen → 274 von 274 mit Warnzeile, 15
     Verneinungen → 0, 50'384 Menschenfragen → keine Zeile, Linas SCAN-Zeile ohne Tierfrage alt = neu in 18'276 von 18'276; eine Kopfzeile steht
     nie zweimal über einer Antwort (`_gsTierOhneDoppelKopf`). 25 Gegenproben rot.
-20r. ✅ v33.130 — Scan-Chat mit dem vierten Durchgang; ohne Einblick nennt keine Zeile den Scan im Verlauf (brett 0afbc6d8, 6fc5cd2e;
+20r. ✅ v33.134 — Scan-Chat mit dem vierten Durchgang; ohne Einblick nennt keine Zeile den Scan im Verlauf (brett 0afbc6d8, 6fc5cd2e;
     `scan_check` SL49) — **der Scan-Chat schwieg nach einem Bärlauch-Scan zu „Ja, das kannst du essen.“**, Lina setzte darüber „Dein Scan
     (Bärlauch) kann mit Maiglöckchen verwechselt werden:“. Jetzt dieselbe Funktion im Scan-Chat (nur gerufen, byte-gleich mit main): nach einem
     gezeigten Scan, wenn die Gegenprobe nichts fand und keine Notfall-Zeile steht; eine Kopfzeile einmal. Und ohne Einblick steht jede Zeile über
