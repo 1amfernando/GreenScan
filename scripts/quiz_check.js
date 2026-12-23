@@ -769,7 +769,7 @@ const K = [
       const a = await spiel({ data: [{ is_correct: true }], error: null }, 'richtig');
       if (a.text !== null || a.heute !== 'richtig') return { ok: false, warum: 'bestaetigt zeigt etwas: ' + JSON.stringify(a) };
       const b = await spiel({ data: [{ is_correct: false }], error: null }, 'richtig');
-      if (!b.text || !/als falsch/.test(b.text) || !b.sichtbar || b.heute !== 'falsch') return { ok: false, warum: 'Widerspruch nicht sichtbar: ' + JSON.stringify(b) };
+      if (!b.text || !/nicht als richtig gezählt/.test(b.text) || !b.sichtbar || b.heute !== 'falsch') return { ok: false, warum: 'Widerspruch nicht sichtbar: ' + JSON.stringify(b) };
       const c = await spiel({ data: null, error: { message: 'permission denied for table quiz_answers', status: 403 } }, 'richtig');
       // v32.73 (Audit B8): der Grund steht als SATZ da (_gsFehlerText), nicht als PostgREST-Zeile
       if (!c.text || !/nicht beim Server/.test(c.text) || !/abgelehnt/.test(c.text) || /permission denied/.test(c.text) || c.heute !== 'nicht_angekommen') return { ok: false, warum: 'nicht angekommen nicht gesagt: ' + JSON.stringify(c) };
@@ -777,7 +777,70 @@ const K = [
       if (d.text !== null || d.heute !== null) return { ok: false, warum: 'Dublette zeigt etwas: ' + JSON.stringify(d) };
       const e = await spiel({ data: [{ is_correct: true }], error: null }, 'falsch');
       if (!e.text || !/als richtig/.test(e.text)) return { ok: false, warum: 'Gegenrichtung (Client falsch, Server richtig) nicht gesagt: ' + JSON.stringify(e) };
-      return { ok: true, info: 'bestaetigt still · „als falsch" sichtbar · „nicht beim Server (permission denied…)" sichtbar · Dublette still · Gegenrichtung „als richtig"' };
+      return { ok: true, info: 'bestaetigt still · „nicht als richtig gezählt" sichtbar · „nicht beim Server (permission denied…)" sichtbar · Dublette still · Gegenrichtung „als richtig"' };
+    }),
+  },
+  {
+    // Bildpruefung 22.12.2026 (1a): „Richtig! +149 Punkte" stand UEBER „der Server wertet als falsch". Gemessen wird
+    // jede Fassung, die auf dem Bildschirm steht (alle 40 ms), nicht nur die letzte.
+    name: 'Ein Urteil, eine Anzeige · widerspricht der Server, steht nie „Richtig!" oder „+N Punkte" da; die Antwort geht sofort hinaus; schweigt er, gilt nach der Frist die Anzeige der App und wird danach ersetzt; Erklaerung genau einmal',
+    lauf: async () => __seite.evaluate(async () => {
+      const A = window.__qc, f = [];
+      const erkl = 'Weil die Probe es so will.';
+      const q = { id: 'aaaaaaaa-0000-4000-8000-000000000002', question: 'Format B', category: 'x', xp_reward: 10, options: { answers: ['B0', 'B1', 'B2', 'B3'], correct: 1, explanation: erkl } };
+      const spiel = async (ms, antwort, dauer) => {
+        await A.reset(); A.rufe.length = 0;
+        const echt = window.sbFetch; let sendeMs = null; let t0 = 0;
+        window.sbFetch = async (p, o) => { if (/\/quiz_answers$/.test(p) && o && o.method === 'POST') { sendeMs = Date.now() - t0; await new Promise(r => setTimeout(r, ms)); return antwort; } return { data: [], error: null }; };
+        try {
+          A.oeffnen(q); t0 = Date.now();
+          document.querySelectorAll('.dq-opt')[A.knoepfe().find(x => x.correct === '1').pos].click();
+          const seh = [];
+          while (Date.now() - t0 < dauer) { const e = document.getElementById('dq-result'); const t = e && e.style.display !== 'none' ? e.innerText : ''; if (seh[seh.length - 1] !== t) seh.push(t); await new Promise(r => setTimeout(r, 40)); }
+          const modal = document.getElementById('modal-daily-quiz').innerText;
+          return { seh, sendeMs, erkl: modal.split(erkl).length - 1 };
+        } finally { window.sbFetch = echt; }
+      };
+      const zusage = (t) => /Richtig!|\+\d+ Punkte/.test(t);
+      const nein = { data: [{ is_correct: false }], error: null }, ja = { data: [{ is_correct: true }], error: null };
+      const a = await spiel(100, nein, 1500), b = await spiel(1500, nein, 2200), c = await spiel(3000, nein, 3600), d = await spiel(100, ja, 1500);
+      if (a.seh.some(zusage)) f.push('schneller Widerspruch: ' + JSON.stringify(a.seh.find(zusage)));
+      if (b.seh.some(zusage)) f.push('Widerspruch nach 1,5 s: ' + JSON.stringify(b.seh.find(zusage)));
+      if (!c.seh.some(zusage)) f.push('Server schweigt 3 s: die App sagt gar nichts');
+      if (zusage(c.seh[c.seh.length - 1]) || !/Nicht gezählt/.test(c.seh[c.seh.length - 1])) f.push('spaetes Urteil ersetzt die Anzeige nicht: ' + JSON.stringify(c.seh[c.seh.length - 1]));
+      if (!zusage(d.seh[d.seh.length - 1])) f.push('bestaetigt: kein „Richtig!" (' + JSON.stringify(d.seh) + ')');
+      if (!(a.sendeMs < 300)) f.push('gesendet erst nach ' + a.sendeMs + ' ms');
+      if (a.erkl !== 1 || d.erkl !== 1) f.push('Erklaerung ' + a.erkl + '×/' + d.erkl + '× statt einmal');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Widerspruch nach 0,1 s und 1,5 s: nie „Richtig!" · nach 3 s ersetzt · bestaetigt „Richtig!" · gesendet nach ' + a.sendeMs + ' ms · Erklaerung 1×' };
+    }),
+  },
+  {
+    // Bildpruefung 22.12.2026 (1a Punkt 5): „Mehr" zeigte 17/23, die Rangliste 6 von 44 — dieselbe Person.
+    name: 'Eine Quote · angemeldet zeigt „Mehr" die Zahl der Rangliste, ohne Serverzeile die des Geraets MIT dem Wort dazu; nach dem Senden zieht sie nach; Abmelden nimmt sie mit; „Quiz-Rangliste" erneuert sich',
+    lauf: async () => __seite.evaluate(async () => {
+      const A = window.__qc, f = [];
+      const uid = '00000000-0000-0000-0000-000000000001';
+      const echt = window.sbFetch; const alt = localStorage.getItem('gs_dq_stats');
+      let zeile = { rnk: 1, user_id: uid, display_name: 'Probe', total_correct: 6, total_attempts: 44, streak_max: 4 };
+      window.sbFetch = async (p, o) => /quiz_leaderboard\?|leaderboard_top/.test(p) ? { data: [zeile], error: null } : /leaderboard_upsert/.test(p) ? { data: zeile, error: null } : { data: [], error: null };
+      const lies = () => { const e = document.getElementById('more-quiz-correct'); return e.textContent + ' ' + e.nextElementSibling.textContent; };
+      try {
+        await A.reset();
+        localStorage.setItem('gs_dq_stats', JSON.stringify({ points: 1, correct: 17, total: 23, streak: 0, bestStreak: 3, year: new Date().getUTCFullYear() }));
+        window._dqStandServer = null;
+        gsUpdateMoreStats(); const vor = lies();
+        await new Promise(r => setTimeout(r, 60)); const nach = lies();
+        if (!/^17\/23 .*Gerät/.test(vor)) f.push('vor der Antwort: „' + vor + '"');
+        if (!/^6\/44 /.test(nach) || /Gerät/.test(nach)) f.push('„Mehr": „' + nach + '", Rangliste 6 von 44');
+        gsOpenQuizLeaderboard(); await new Promise(r => setTimeout(r, 60));
+        zeile = Object.assign({}, zeile, { total_correct: 7, total_attempts: 45 });
+        dqPushLeaderboardDebounced(dqGetStats()); await new Promise(r => setTimeout(r, 700));
+        if (!/^7\/45 /.test(lies())) f.push('nach dem Senden: „' + lies() + '"');
+        const liste = document.getElementById('gs-quiz-lb-list'); if (!liste || !/✓ 7/.test(liste.textContent)) f.push('Quiz-Rangliste steht noch auf: ' + (liste && liste.textContent));
+        closeModal('detail-modal');
+      } finally { window.sbFetch = echt; if (alt === null) localStorage.removeItem('gs_dq_stats'); else localStorage.setItem('gs_dq_stats', alt); }
+      if (!/_dqStandServer = null/.test(gsOnLogout.toString())) f.push('gsOnLogout laesst den Stand stehen');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '17/23 (nur dieses Gerät) → 6/44 → nach dem Senden 7/45, die Rangliste daneben auch' };
     }),
   },
   {
@@ -796,7 +859,9 @@ const K = [
         return el ? el.textContent : null;
       };
       const w = await spiel({ data: [{ is_correct: false }], error: null });
-      if (!w || !/als falsch/.test(w)) return { ok: false, warum: 'Widerspruch fehlt beim Wiederoeffnen: ' + w };
+      const kopf = document.getElementById('dq-streak-info').textContent;
+      if (/Richtig beantwortet|Punkte/.test(kopf)) return { ok: false, warum: 'Wiederoeffnen: „' + kopf + '" ueber dem Widerspruch' };
+      if (!w || !/nicht als richtig gezählt/.test(w)) return { ok: false, warum: 'Widerspruch fehlt beim Wiederoeffnen: ' + w };
       const n = await spiel({ data: null, error: { message: 'offline' } });
       if (!n || !/nicht beim Server/.test(n)) return { ok: false, warum: 'nicht angekommen fehlt beim Wiederoeffnen: ' + n };
       const b = await spiel({ data: [{ is_correct: true }], error: null });
