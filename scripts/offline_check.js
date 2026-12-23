@@ -50,6 +50,8 @@ const fs = require('fs');
 const http = require('http');
 const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/playwright');
 
+const { kopfzeilenFuer } = require('./sicherheit/_kopfzeilen.js');
+
 const WURZEL = path.resolve(__dirname, '..');
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -64,9 +66,19 @@ const TYPEN = {
 // ausliefern — so entsteht ein Versionswechsel, ohne das Repo anzufassen.
 let versionErsatz = null;   // z.B. 'vTEST2' → sw.js VERSION 'gs-vTEST2', index.html GS_VERSION 'vTEST2'
 let swAnhang = '';          // Byte-Aenderung ohne Versionswechsel (gleiche VERSION, neuer Worker)
-// v33.59 (Haertung): eine CSP fuer HTML und sw.js — die aus _headers, wie beide Hoster sie
-// ausliefern. null = keine (alle aelteren Faelle laufen ohne, wie bisher).
+// Jede Antwort traegt die Kopfzeilen aus _headers, wie beide Hoster sie ausliefern (Brett 8e40; bis dahin nur die CSP, und
+// nur im Block „Haertung“). OHNE Cache-Control: `immutable` legte /data und /assets in den HTTP-Cache des Browsers, und ein
+// Fall ohne Netz waere gruen, auch wenn die Datei im Cache des Workers fehlt.
+// cspKopf: die Haertung erweitert die CSP um ihre zwei fremden Urspruenge. null = die CSP aus _headers.
 let cspKopf = null;
+// „localhost“ spielt in Fall 29 die FREMDE Seite: unsere Kopfzeilen (form-action 'self') hielten sie sonst schon beim Absenden auf,
+// und der Fall maesse nicht mehr, ob der Worker sie abweist.
+function kopfAusHeaders(p, wirt) {
+  if (/^localhost(:|$)/.test(String(wirt || ''))) return {};
+  const k = kopfzeilenFuer(p, { ohne: ['Cache-Control'] });
+  if (cspKopf) k['Content-Security-Policy'] = cspKopf;
+  return k;
+}
 // v33.55: die Weiterleitungen aus `_redirects`, wie der Hoster sie anwendet —
 // nur exakte Pfade mit 3xx (der SPA-Fallback und die Platzhalter-Regeln sind
 // fuer diesen Server ohne Belang). Gelesen aus der ECHTEN Datei: der Fall
@@ -103,9 +115,7 @@ function server(wunschPort) {
             : text.replace(/var GS_VERSION = 'v[\d.]+';/, "var GS_VERSION = '" + versionErsatz + "';");
         }
         if (p === '/sw.js' && swAnhang) text += '\n' + swAnhang + '\n';
-        const k = { 'Content-Type': TYPEN[p === '/sw.js' ? '.js' : '.html'], 'Service-Worker-Allowed': '/' };
-        if (cspKopf) k['Content-Security-Policy'] = cspKopf;
-        res.writeHead(200, k);
+        res.writeHead(200, Object.assign({ 'Content-Type': TYPEN[p === '/sw.js' ? '.js' : '.html'], 'Service-Worker-Allowed': '/' }, kopfAusHeaders(p, req.headers.host)));
         res.end(text); return;
       }
       // Nur fuer den Deckel-Fall: beliebig viele unterscheidbare „Kacheln".
@@ -117,17 +127,17 @@ function server(wunschPort) {
           'base64'));
         return;
       }
+      const adresse = p;
       if (p === '/') p = '/index.html';
       // Kein Ausbruch aus dem Repo — der Server steht nur fuer diesen Lauf.
       const datei = path.join(WURZEL, path.normalize(p).replace(/^([/\\])+/, ''));
       if (!datei.startsWith(WURZEL) || !fs.existsSync(datei) || fs.statSync(datei).isDirectory()) {
         res.writeHead(404); res.end('nicht da'); return;
       }
-      const kopf = {
+      const kopf = Object.assign({
         'Content-Type': TYPEN[path.extname(datei).toLowerCase()] || 'application/octet-stream',
         'Service-Worker-Allowed': '/',
-      };
-      if (cspKopf && /\.(html|js)$/.test(datei)) kopf['Content-Security-Policy'] = cspKopf;
+      }, kopfAusHeaders(adresse, req.headers.host));
       res.writeHead(200, kopf);
       fs.createReadStream(datei).pipe(res);
     });
@@ -213,8 +223,7 @@ async function haertung(br, melde) {
   const B = await fremd(), C = await fremd();
   // Die CSP aus _headers, wie ausgeliefert — B und C an den Stellen, an denen ihre echten
   // Vorbilder stehen; ohne upgrade-insecure-requests (der Pruefserver spricht http).
-  const roh = (fs.readFileSync(path.join(WURZEL, '_headers'), 'utf8').match(/^\s+Content-Security-Policy:\s*(.+)$/m) || [])[1] || '';
-  cspKopf = roh.replace(/;\s*upgrade-insecure-requests/, '')
+  cspKopf = (kopfzeilenFuer('/')['Content-Security-Policy'] || '')
     .replace(/(style-src [^;]*)/, '$1 ' + B.o).replace(/(img-src [^;]*)/, '$1 ' + B.o)
     .replace(/(script-src [^;]*)/, '$1 ' + B.o).replace(/(connect-src [^;]*)/, '$1 ' + C.o);
   const { s: sA, port: pA } = await server();
@@ -514,7 +523,12 @@ async function haertung(br, melde) {
   // damit eine andere IndexedDB. Der Fall waere dann ein anderer als der echte.
   const { s: s3 } = await server(port);
   await p.goto(basis + '/index.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p.waitForTimeout(3000);
+  // Die App leert ihre Ablagen nach dem Start selbst (3,5 · 4,2 · 4,8 s). Bis zum 23.12.2026 wartete der Fall 3 s, und die Faelle
+  // 6 bis 9b liefen mitten hinein: hielt der Start gerade die Sperre, tat der Flush des Falls nichts, und der der App benutzte
+  // dessen Attrappe („voll.jpg“, einmal unter Last rot). Diese Frist ist spaeter angemeldet und laenger als die letzte der App,
+  // laeuft also nach ihr ab, auch unter Last; danach muessen die Sperren frei sein.
+  await p.evaluate(() => new Promise(r => setTimeout(r, 4900)));
+  await p.waitForFunction(() => !window._gsFlushing && !window._gsPhotoFlushing && !window._gsKorrFlush, null, { timeout: 30000, polling: 100 });
 
   const q = await p.evaluate(async () => {
     const zaehle = (store) => new Promise((fertig) => {
@@ -1046,13 +1060,32 @@ async function haertung(br, melde) {
     let wartet2 = false;
     for (let i = 0; i < 40 && !wartet2; i++) { await q.waitForTimeout(500); wartet2 = await q.evaluate(() => !!(window._gsSwReg && window._gsSwReg.waiting)); }
     const navQ2 = navQ;
-    await q.evaluate(() => { window._gsUpdate.hiddenSeit = performance.now() - 6 * 60 * 1000; window._gsUpdateBeiRueckkehr(); });
-    // 40 Versuche (20 s): das Anwenden holt notfalls die Worker-Version (2 × 3 s)
-    // und sichert (bis 2,5 s), bevor SKIP_WAITING geht. Eine Wartefrist, die
-    // KUERZER ist als das Budget der gemessenen Funktion, meldet unter Last rot,
-    // ohne dass etwas kaputt waere — genau das ist hier zweimal passiert.
-    let ohne = false;
-    for (let i = 0; i < 40 && !ohne; i++) { await q.waitForTimeout(500); ohne = await q.evaluate(() => !!(window._gsUpdate && window._gsUpdate.angewandtOhneReload)).catch(() => false); }
+    // Gewartet wird auf EREIGNISSE, nicht auf die Uhr (Brett bb6f). Ursache des Wackelns, nachgestellt am 23.12.2026: laeuft im
+    // Moment von SKIP_WAITING noch ein Abruf durch den ALTEN Worker, verliert Chromium den Aktivierungsversuch, und der neue bleibt
+    // „installed“, auch 80 s spaeter (39 von 70 mit laufenden Abrufen, 0 von 25 ohne). Eine laengere Frist hilft also nicht, ein
+    // zweites SKIP_WAITING auch nicht (0 von 12); die naechste Navigation im Ursprung loest es (15 von 15 beim ersten Mal).
+    // Zuerst muss die APP ihr SKIP_WAITING schicken, sonst ist der Fall rot. Bleibt der Worker danach stehen, navigiert ein DRITTER
+    // Tab (offline.html, nicht die App); q laedt nicht neu, und gemessen wird weiter, was die App in q aus dem Wechsel macht.
+    await q.evaluate(() => {
+      window.__skipG = 0;
+      const w = window._gsSwReg && window._gsSwReg.waiting; if (!w) return;
+      const echt = w.postMessage.bind(w);
+      w.postMessage = function (m) { const x = echt.apply(null, arguments); if (m && m.type === 'SKIP_WAITING') window.__skipG++; return x; };
+      window._gsUpdate.hiddenSeit = performance.now() - 6 * 60 * 1000; window._gsUpdateBeiRueckkehr();
+    });
+    const eintritt = (was, ms) => q.waitForFunction(was, null, { timeout: ms, polling: 100 }).then(() => true, () => false);
+    // Budget der App bis SKIP_WAITING: Version holen (2 × 3 s) und sichern (bis 2,5 s).
+    const geschickt = await eintritt(() => window.__skipG > 0, 20000);
+    const angewandt = () => !!(window._gsUpdate && window._gsUpdate.angewandtOhneReload);
+    let ohne = geschickt && await eintritt(angewandt, 5000), dritterTab = 0;
+    while (geschickt && !ohne && dritterTab < 3) {
+      dritterTab++;
+      const d = await ctx.newPage();
+      await d.goto(basis + '/offline.html', { waitUntil: 'commit', timeout: 15000 }).catch(() => {});
+      ohne = await eintritt(angewandt, 10000);
+      await d.close().catch(() => {});
+    }
+    const skipG = await q.evaluate(() => window.__skipG).catch(() => null);
     const keinWarten = await q.evaluate(() => !(window._gsSwReg && window._gsSwReg.waiting)).catch(() => false);
     // Bleibt der Wechsel aus, sagt der Bericht, in welchem Zustand JEDER Worker steht (Brett 8949: unter Last bleibt der neue
     // nach SKIP_WAITING „installed“, der Wettlauf liegt in Chromium) — „waiting danach true“ allein nannte keine Ursache.
@@ -1066,8 +1099,8 @@ async function haertung(br, melde) {
       }
       workerG = ' · Worker: ' + (st.join(' | ') || 'keiner antwortet');
     }
-    melde('Gleiche Version, neuer Worker: umschalten ohne Reload (die HTML ist schon neu)', wartet2 && ohne && keinWarten && navQ === navQ2,
-          wartet2 ? ('angewandtOhneReload ' + ohne + ' · waiting danach ' + !keinWarten + ' · Navigationen +' + (navQ - navQ2) + workerG) : 'kein wartender Worker nach 20 s');
+    melde('Gleiche Version, neuer Worker: umschalten ohne Reload (die HTML ist schon neu)', wartet2 && skipG === 1 && ohne && keinWarten && navQ === navQ2,
+          wartet2 ? ('SKIP_WAITING der App ' + skipG + '×' + (dritterTab ? ', Wechsel erst mit der Navigation eines dritten Tabs (' + dritterTab + '×)' : '') + ' · angewandtOhneReload ' + ohne + ' · waiting danach ' + !keinWarten + ' · Navigationen +' + (navQ - navQ2) + workerG) : 'kein wartender Worker nach 20 s');
     versionErsatz = null; swAnhang = '';
     s7.close();
   }
