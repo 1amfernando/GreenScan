@@ -1,4 +1,4 @@
-# Darf-ich-hier-Ampel – kurzer Entwurf (Stand 23.12.2026, noch nicht freigegeben)
+# Darf-ich-hier-Ampel – kurzer Entwurf (freigegeben am 23.12.2026)
 
 ## Wozu
 Vor dem Sammeln auf der Karte sehen, ob an diesem Punkt etwas gilt (Schutzgebiet, Schiesstag).
