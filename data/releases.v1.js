@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.112', date: '18.12.2026',
+      headline: 'Lina kann den Scanner vorschlagen — ein Knopf unter ihrer Antwort öffnet ihn',
+      summary: 'A3. Lina sieht keine Fotos. Fragt jemand, was eine Pflanze oder ein Pilz ist, kann sie jetzt den Scanner vorschlagen: unter ihrer Antwort steht „📷 Mit dem Scanner bestimmen“. Erst der Tipp schliesst Lina und öffnet den Scanner, und erst dort startet die Kamera. Nichts geht dabei an die KI, und Lina bekommt kein Foto. Den Knopf gibt es nur, wenn Lina ihn vorschlägt — nie, weil eine Frage oder eine Antwort das Wort „Scanner“ enthält, und nie aus dem Text eines Scans. Zurück geht es wie bisher über „🌿 Lina fragen“ unter dem Ergebnis: Lina öffnet das letzte Gespräch mit dem Scan als Bezug und sendet nichts von selbst. Ein Knopf unter einer älteren Antwort öffnet nichts mehr, wenn inzwischen ein anderes Konto angemeldet ist oder niemand. Dazu: ein Name in einer anderen Schrift, etwa „Зверобой“ oder „蒲公英“, gilt wieder als Name und nicht als „nicht bestimmt“.',
+      user_summary: 'Lina kann dir den Scanner vorschlagen — ein Tipp auf den Knopf unter ihrer Antwort öffnet ihn.',
+      user_items: [
+        {emoji:'📷', bold:'Mit dem Scanner bestimmen:', text:' fragst du Lina, was eine Pflanze oder ein Pilz ist, kann sie den Scanner vorschlagen. Der Knopf unter ihrer Antwort öffnet ihn, erst dann startet die Kamera. Lina selbst sieht kein Foto.'},
+        {emoji:'🌿', bold:'Zurück zu Lina:', text:' mit „🌿 Lina fragen“ unter dem Ergebnis geht es im selben Gespräch weiter, mit dem Scan als Bezug.'},
+        {emoji:'🔤', bold:'Namen in jeder Schrift:', text:' ein Name wie „Зверобой“ oder „蒲公英“ gilt wieder als Name, nicht als „nicht bestimmt“.'},
+      ]
+  },
+  {
     v: 'v33.111', date: '17.12.2026',
       headline: 'Lina kennt auch einen Scan ohne Namen — mit den Möglichkeiten, die die KI genannt hat',
       summary: 'K1-Rest (Brett 7588). Kann der Scanner ein Foto nicht bestimmen, nennt die KI oft trotzdem Möglichkeiten. Bisher bekam Lina dann gar nichts: keinen Bezug zum Scan und keine Prüfung, auch wenn eine Möglichkeit tödlich giftig ist. Jetzt gibt „🌿 Lina fragen“ diese Möglichkeiten mit, mit der Giftigkeit aus unserer Artenliste, und die Prüfung von Linas Antwort rechnet mit ihnen — über den Knopf, nach einem Scan von eben und im Scan-Chat. Die Zeile über einer Warnung nennt sie mit den Namen aus unserer Artenliste, nie mit dem Text oder einer Giftstufe der KI. Über den Knopf kennt die Prüfung die Möglichkeiten der KI jetzt auch bei einem bestimmten Scan („Dein Scan (Eibe) kann mit Bärlauch verwechselt werden“). Und die App erkennt mehr Namen, die keine sind, in fünf Sprachen („Pilz (unbestimmt)“, „Plante inconnue“, „Mushroom“) — aber nur, wenn sie keine Art nennen.',
