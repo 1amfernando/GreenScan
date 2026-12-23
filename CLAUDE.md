@@ -41,7 +41,7 @@
 
 ## 1 · Was ist GreenScan?
 
-Schweizer PWA für Naturbestimmung — **3'368 Arten in 4'569 Einträgen**
+Schweizer PWA für Naturbestimmung — **3'369 Arten in 4'570 Einträgen**
 (Pflanzen, Pilze, Bäume, Kräuter, Moose, Flechten, Algen). Jede Zeile der
 Liste trägt EINEN deutschen Namen; 660 Arten haben mehr als eine, der
 Bärlauch vier. Wer eine der beiden Zahlen anzeigt, nimmt `gsArtenZahlen()`
@@ -176,7 +176,7 @@ diese Sperre.
 ```
 GreenScan/
 ├── index.html           # Monolith (HTML + CSS + JS, rund 6,3 MB; Zeilenzahl: STATUS.md §1) — DIE App
-├── data/plants.v1.js    # Arten-DB (~2.1 MB, 4'569 Arten) — separat gecacht
+├── data/plants.v1.js    # Arten-DB (~2.1 MB, 4'570 Arten) — separat gecacht
 ├── assets/              # Bibliotheken, SELBST gehostet (§3.8): Leaflet, Three.js,
 │                        assets/pdfjs/4.0.379/ (pdf.js, Version im Pfad, seit v33.59 — vorher cdnjs),
 │                        assets/fonts/ (DM Sans + Playfair Display als woff2, seit v33.59 — vorher Google Fonts);

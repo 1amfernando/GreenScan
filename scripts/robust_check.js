@@ -690,6 +690,10 @@ const FAELLE = [
       pReihe.forEach(x => { const la = String(x.lookalike || ''); if (!la || SPERRE_BLEIBT[x.id]) return; const ctx = [x.name, x.lat, x.fam, x.desc, x.warning].join(' ').toLowerCase(); const woerter = la.split(/[^A-Za-zÄÖÜäöüß-]+/).filter(w => w.length > 4 && !/^ander/i.test(w)); const binom = (v) => String(v || '').toLowerCase().split(/\s+/).slice(0, 2).join(' '); const belegt = DB.some(y => y.id !== x.id && binom(y.lat) === binom(x.lat) && y.lookalike === x.lookalike); if (!belegt && !woerter.some(w => ctx.includes(stamm(w)))) f.push(x.id + ' ' + x.name + ' nennt als Verwechslung „' + la + '“ — weder im Eintrag noch bei einem anderen Eintrag derselben Art'); });
       const bei = (id, wort) => { const x = DB.find(y => y.id === id); return x && new RegExp(wort, 'i').test(x.lookalike || ''); };
       [['P001', 'Maigl'], ['P001', 'Herbstzeitlose'], ['P030', 'Bärlauch'], ['P031', 'Bärlauch']].forEach(([id, w]) => { if (!bei(id, w)) f.push(id + ': lookalike nennt „' + w + '“ nicht'); });
+      // A-07 (22.12.2026): Huflattich und Natternkopf tragen Pyrrolizidinalkaloide — kein Eintrag dieser Arten ist essbar; und kein NAME sagt etwas über Essbarkeit oder Giftigkeit („Perlpilz (Essbar)“ war eine Zusage im Namensfeld).
+      DB.filter(x => /^(tussilago farfara|echium vulgare)\b/i.test(x.lat || '') && x.edible === true).forEach(x => f.push(x.id + ' ' + x.name + ': ' + x.lat + ' ist als essbar eingetragen (Pyrrolizidinalkaloide)'));
+      DB.filter(x => /\((?:essbar|ungiftig|giftig|tödlich)[^)]*\)/i.test(x.name || '')).forEach(x => f.push(x.id + ' „' + x.name + '“: der Name trägt eine Aussage zu Essbarkeit oder Giftigkeit'));
+      if (!/\((?:essbar|ungiftig|giftig|tödlich)[^)]*\)/i.test('Perlpilz (Essbar)') || /\((?:essbar|ungiftig|giftig|tödlich)[^)]*\)/i.test('Giftiger Häubling')) f.push('Gegenprobe Namen: die Regel erkennt „Perlpilz (Essbar)“ nicht oder meldet „Giftiger Häubling“');
       if (f.length) return { ok: false, warum: f.join(' · ') };
       return { ok: true, info: DB.filter(x => x.tox >= 3).length + ' Eintraege ab Stufe 3 gelesen, 0 mit Zubereitung ohne Warnung · 1 Ausnahme mit Grund (W845) · Gegenprobe: die drei alten Texte loesen die Regel aus' };
     },
@@ -711,7 +715,7 @@ const FAELLE = [
         return h.digest('hex').slice(0, 16);
       };
       const TAFEL = [
-        ['data/plants.v1.js', '3d7d70f90f302b23', 'data/plants.v1.js?v=17'],
+        ['data/plants.v1.js', '7844308ea002a025', 'data/plants.v1.js?v=19'],
         ['assets/leaflet.js', 'db49d009c841f5ca', '/assets/leaflet.js'],
         ['assets/leaflet.css', 'a783710282418482', '/assets/leaflet.css'],
         ['assets/three.min.js', '9274bbcec8d96168', '/assets/three.min.js'],

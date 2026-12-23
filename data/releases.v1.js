@@ -30,6 +30,42 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.109', date: '13.12.2026',
+      headline: 'Die Giftstufe der KI gilt überall so, wie die Scan-Karte sie zeigt — Steckbrief, Alternativen, Verlauf und Lina',
+      summary: 'K-STUFE 2 und LR-1/LR-2 aus der Lese-Prüfung zu v33.108. Steckbrief, Leiste der anderen Möglichkeiten, Verlauf, Scan in der Cloud, eigene Art, Vorschlag, die gewählte und die bisherige Bestimmung lesen die Stufe der KI mit derselben Regel wie die Karte: eine ganze Zahl bis 5, „giftig“ ohne Zahl als eigene Angabe, nie eine erfundene 3 oder 4 und keine 0 für „nicht bekannt“. Die Prüfung auf der Karte sagt es, wenn die KI eine Art giftiger einstuft als unsere Artenliste oder eine Art mit Stufe 0 „giftig“ nennt — vorher stand dort „stimmt überein“ bzw. „es gilt die unserer Artenliste“. Lina und der Scan-Chat nennen ein „giftig“ der KI auch dort, wo die Karte die Stufe der Liste zeigt; seit v33.108 ging es bei Stufe 1 und 2 der Liste verloren. Eine Stufe als Zeichenkette wie „3.“ liest die App als Zahl.',
+      user_summary: 'Die Giftstufe der KI gilt jetzt überall so, wie die Scan-Karte sie zeigt: im Steckbrief, bei den anderen Möglichkeiten, im Verlauf und bei Lina.',
+      user_items: [
+        {emoji:'☠️', bold:'Überall dieselbe Giftstufe:', text:' Steckbrief, die Leiste der anderen Möglichkeiten und der Scan-Verlauf lesen die Giftstufe der KI jetzt wie die Scan-Karte. Sagt die KI nur „giftig“, ohne Zahl, steht „Giftig laut KI“, nie eine erfundene Stufe.'},
+        {emoji:'🌿', bold:'Lina und der Scan-Chat:', text:' nennt die KI eine Art „giftig“, ohne Zahl, sagen beide das wieder, auch wenn unsere Artenliste die Art leicht oder mässig giftig führt. Seit v33.108 ging es dort verloren.'},
+        {emoji:'🔎', bold:'Prüfung auf der Karte:', text:' stuft die KI eine Art giftiger ein als unsere Artenliste, sagt die Prüfung das, statt „stimmt überein“.'},
+      ]
+  },
+  {
+    v: 'v33.108', date: '09.12.2026',
+      headline: 'Ohne lesbare Giftstufe der KI gilt auf der Scan-Karte die unserer Artenliste — Karte, Lina und Scan-Chat lesen die Stufe gleich',
+      summary: 'A0c und K-STUFE, aus der Lese-Prüfung von v33.107. Wenn die KI keine lesbare Giftstufe nennt — auch wenn ihre Antwort abgeschnitten ankam —, gilt auf der Scan-Karte die unserer Artenliste, und die Prüfung auf der Karte sagt das; steht die Art nicht in der Liste, heisst es „Giftig laut KI“ oder „Einstufung offen“. Vorher stand in diesem Fall bei allen 553 giftigen Arten der Liste „Ungiftig“. Die Karte (Plakette, Vergleich, Fakten-Chip, Warn- und Hinweiskasten), Lina und der Scan-Chat lesen die Stufe der KI mit derselben Regel: eine Zahl gerundet und höchstens 5, „giftig“ ohne Zahl als eigene Angabe. Was die App selbst festlegt (etwa die Quelle eines Ergebnisses oder dass die Gegenprobe schon lief), kann eine Antwort der KI nicht mehr vorgeben. Berichtigungen zu v33.107: „eine Stufe, die die KI nicht genannt hat, steht nirgends mehr“ galt für Lina und den Scan-Chat — die Karte machte aus „giftig“ ohne Zahl noch eine Stufe (jetzt nicht mehr), Steckbrief, Leiste der anderen Möglichkeiten und Verlauf tun es noch; „einig, auch wenn die KI keine Giftstufe nennt“ galt nur für eine Ziffer von 0 bis 5 oder gar keine Stufe — bei 9, „7“, 5.5 oder „giftig“ an Stelle der Zahl schwiegen Lina und der Scan-Chat; die kurze Entwarnung, die die App zurückhält, stammt aus einer geschlossenen Liste von 81 Kurzformen; und ein Name der KI trug in Linas Kontext ausser in der Zeile zum Scan noch an elf Stellen Steuerzeichen — die sind jetzt gefaltet, über eine eigene Art aus einem Scan kann ein solcher Name noch in die Artenzeile kommen.',
+      user_summary: 'Nennt die KI beim Scan keine lesbare Giftstufe, gilt auf der Karte jetzt die unserer Artenliste. Dazu Berichtigungen zu v33.107.',
+      user_items: [
+        {emoji:'☠️', bold:'Giftstufe aus unserer Liste:', text:' nennt die KI beim Scan keine lesbare Giftstufe, gilt auf der Karte die unserer Artenliste, und die Prüfung darunter sagt das.'},
+        {emoji:'🔎', bold:'Eine Regel für die Giftstufe:', text:' Scan-Karte, Lina und der Scan-Chat lesen die Giftstufe der KI gleich, auch eine Angabe wie „7“ oder 5.5. Sagt die KI nur „giftig“, ohne Zahl, macht keiner der drei eine Stufe daraus.'},
+        {emoji:'✏️', bold:'Berichtigung zu v33.107:', text:' „Scan und Lina einig“ galt nur, wenn die KI die Giftstufe als Ziffer von 0 bis 5 nannte oder gar keine. Bei 9, „7“, 5.5 oder „giftig“ an Stelle der Zahl schwiegen Lina und der Scan-Chat; erst jetzt lesen beide die Stufe wie die Karte.'},
+        {emoji:'✏️', bold:'Berichtigung zu v33.107:', text:' dort stand, eine Giftstufe, die die KI nicht genannt hat, stehe nirgends mehr. Das galt für Lina und den Scan-Chat; die Scan-Karte machte aus „giftig“ ohne Zahl noch eine Stufe, jetzt nicht mehr. Der Steckbrief, die Leiste der anderen Möglichkeiten und der Verlauf tun es noch.'},
+        {emoji:'✏️', bold:'Berichtigung zu v33.107:', text:' eine kurze Entwarnung der KI erkennt die App nur aus einer festen Liste von 81 Kurzformen in fünf Sprachen. Eine anders formulierte Entwarnung erkennt sie nicht.'},
+      ]
+  },
+  {
+    v: 'v33.107', date: '09.12.2026',
+      headline: 'Lina und der Scan-Chat sagen nach einem Scan dasselbe — und zwei Versprechen sind berichtigt',
+      summary: 'A0b, aus der zweiten Lese-Prüfung von v33.105 und v33.106. Lina und der Scan-Chat lesen die Warnung der KI zu einem Scan jetzt aus derselben Rechnung: nennt die KI „giftig“ oder „nicht essbar“, wissen es beide, auch wenn die KI keine Giftstufe nennt, und eine Stufe, die die KI nicht genannt hat, steht nirgends mehr. Eine kurze Entwarnung der KI („Harmlos.“, „Keine Verwechslungsgefahr“, in fünf Sprachen) geht nicht mehr als Hinweis an Lina. Ein Name, den die KI liefert, trägt in Linas Kontext keine Steuerzeichen mehr. Eine Frage behält ihre Zeit, wenn Lina ein Gespräch neu lädt, und über „🌿 Lina fragen“ warnt die Gegenprobe auch vor einer giftigen Pflanze an dem Ort, den die Frage nennt. Berichtigt: v33.105 versprach, Lina bekomme „nie ihre Entwarnung“ — das galt für Giftstufe und „essbar“ der KI, nicht für ihren Warntext; eine Entwarnung in einem ganzen Satz geht weiter als Hinweis der KI mit. v33.106 nannte „Ist die giftig?“ — die Prüfung nach einem giftigen Scan prüft Zusagen zum Essen, nicht die Antwort auf diese Frage.',
+      user_summary: 'Nach einem Scan sagen Lina und der Scan-Chat jetzt dasselbe über Giftigkeit. Dazu zwei Berichtigungen zu den letzten Updates.',
+      user_items: [
+        {emoji:'🌿', bold:'Scan und Lina einig:', text:' warnt die KI beim Scan, dass eine Pflanze giftig oder nicht essbar ist, weiss Lina es genauso wie der Scan-Chat, auch wenn die KI keine Giftstufe nennt.'},
+        {emoji:'📍', bold:'Auch mit dem Satz zum Scan:', text:' fragst du über „🌿 Lina fragen“ etwa nach den Beeren in deinem Hinterhof, warnt Lina vor einer giftigen Pflanze, die dort wächst, auch wenn die Frage mit dem Satz zu deinem Scan beginnt.'},
+        {emoji:'✏️', bold:'Berichtigung zu v33.105:', text:' dort stand, Lina bekomme „nie die Entwarnung“ der KI. Das galt für Giftstufe und Essbarkeit, nicht für den Warntext. Eine kurze Entwarnung wie „Harmlos.“ hält die App erst jetzt zurück; eine Entwarnung in einem ganzen Satz bekommt Lina weiter als Hinweis der KI.'},
+        {emoji:'✏️', bold:'Berichtigung zu v33.106:', text:' die Prüfung nach einem giftigen Scan prüft Zusagen zum Essen. Fragst du „Ist die giftig?“, prüft sie Linas Antwort darauf nicht.'},
+      ]
+  },
+  {
     v: 'v33.106', date: '08.12.2026',
       headline: 'Lina kennt deinen Scan von eben — auch wenn du sie direkt öffnest',
       summary: 'A1b. Öffnest du Lina nach einem Scan über ihren eigenen Knopf und fragst „Kann ich das essen?“ oder „Ist die giftig?“, ohne die Art zu nennen, prüft die App Linas Antwort auch gegen den Scan von eben: höchstens 30 Minuten nach dem Scan, nur für die Person, die gescannt hat, und nur für einen Scan, den die App in dieser Sitzung gezeigt hat. Sagt Lina dann ja zu einer giftigen Art, steht eine Warnung über der Antwort, mit der Zeile „Bezogen auf deinen Scan von eben (…):“. Nennt die Frage eine Art, mit der der Scan verwechselt werden kann (laut Artenliste oder den anderen Möglichkeiten des Scans), sagt die Zeile das: „Dein Scan von eben (…) kann mit … verwechselt werden:“. Eine Warnung, die es schon gab, bleibt, wie sie war.',
