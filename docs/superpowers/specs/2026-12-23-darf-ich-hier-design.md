@@ -34,11 +34,10 @@ Kein Grün. Eine veraltete Antwort (anderer Punkt inzwischen) wird verworfen.
 ## Nicht im ersten Wurf
 Kantonale Schontage/Mengen, Gebiets-Umrisse auf der Karte, Abfrage am GPS-Standort, Verlauf.
 
-## Vor dem Bau zu klären
-- Nutzungsbedingungen und Abfrage-Grenze der FSDI im Wortlaut lesen (eine ältere FAQ nennt 20 Anfragen/Minute; ungeprüft).
-- Wortlaut der Quellenangabe.
-- Schiessanzeigen: Objekte ohne Datum liefern keine Aussage (Gelb); Format von `zeit_von`/`zeit_bis` an einem Tag mit Schiessen messen.
-- `gsCreateMap` wird gerade auf `claude/focused-volta-3uhkvp` geändert: vor dem Edit absprechen.
+## Geklärt am 23.12.2026
+- Nutzungsbedingungen FSDI: kostenlos im Rahmen des «Fair Use»; Web-Anwendungen mit im Schnitt bis 20 000 Nutzern pro Tag gelten als Fair Use. Quelle wird genannt: «swisstopo / geo.admin.ch».
+- Schiessanzeigen: `belegungsdatum`, `zeit_von`, `zeit_bis`, `kein_schiessen` sind gleich lange Listen; Datum `TT.MM.JJJJ`, Zeit `HHMM`. Von 200 gelesenen Objekten hatten 159 kein Datum.
+- `gsCreateMap` wird auch auf einem anderen Branch geändert: vor dem Edit absprechen.
 
 ## Gemessen am 23.12.2026
 Abfrage mit allen Ebenen rund 0,3 s, `Access-Control-Allow-Origin: *`. Treffer je am eigenen Punkt für

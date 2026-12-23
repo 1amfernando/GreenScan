@@ -37,6 +37,7 @@
 **Files:** Modify: `index.html` (neben `gsCreateMap`) · Test: Create `scripts/sicherheit/96_darf_ich_hier.js` (Form wie `97_empfaenger.js`)
 **Interfaces — Produces:** `_gsDihAuswerten(results, heute)`; `results` = `[{layerBodId, attributes}]` oder `null`; `heute` = `'TT.MM.JJJJ'`;
 Rückgabe `{zustand, kanton, gebiete:[{art, name, link, zeiten}]}`.
+`zeiten` = `'HHMM–HHMM'` aus `zeit_von`/`zeit_bis` am heutigen Index.
 Namen aus `gebietsname | wrz_name | name | label | bezeichnung`; Link aus `refobjblatt | url_de`.
 - [ ] Fälle schreiben (K = Kantonstreffer `ch.swisstopo.swissboundaries3d-kanton-flaeche.fill`, `ak:'VS'`):
   - `null` → `unklar`; `[]` → `unklar`; `[K]` → `grau`
@@ -48,7 +49,8 @@ Namen aus `gebietsname | wrz_name | name | label | bezeichnung`; Link aus `refob
 - [ ] Funktion schreiben, Lauf grün, Commit.
 
 ### Task 3: Abfrage
-**Files:** Modify: `index.html`, `_headers` (`connect-src` + `https://api3.geo.admin.ch`)
+**Files:** Modify: `index.html` (auch Erklärung in der App), `_headers` (`connect-src` + `https://api3.geo.admin.ch`), `privacy.html` §4, `scripts/sicherheit/97_empfaenger.js` (`HOSTS`: `'api3.geo.admin.ch': { name: 'swisstopo' }`)
+Beide Texte: Der genaue angetippte Punkt geht auf Knopfdruck an swisstopo.
 **Interfaces — Produces:** `_gsDihUrl(lat, lng) -> string`; `async _gsDihPruefen(lat, lng) -> Ergebnis aus Task 2` (wirft nie).
 Ebenen: `all:` + `ch.bafu.bundesinventare-jagdbanngebiete, ch.bafu.wrz-wildruhezonen_portal, ch.bafu.waldreservate, ch.pronatura.naturschutzgebiete, ch.bafu.schutzgebiete-paerke_nationaler_bedeutung, ch.bafu.bundesinventare-hochmoore, ch.bafu.bundesinventare-flachmoore, ch.bafu.bundesinventare-auen, ch.vbs.schiessanzeigen, ch.swisstopo.swissboundaries3d-kanton-flaeche.fill`.
 Parameter: `geometryType=esriGeometryPoint, sr=4326, geometry=lng,lat, tolerance=0, imageDisplay=1000,1000,96, mapExtent=5.9,45.8,10.6,47.9, returnGeometry=false, lang=de`. Aufruf über `window._gsFetch`, Zeitlimit 10000 ms. **Nicht** `_gsOrtGrob`.
@@ -63,7 +65,6 @@ Parameter: `geometryType=esriGeometryPoint, sr=4326, geometry=lng,lat, tolerance
 - [ ] rot → Code (laufende Nummer je Anfrage) → grün → `node scripts/i18n_check.js` → Commit.
 
 ### Task 5: Datenschutz, Version, Abschluss
-**Files:** Modify: `privacy.html` §4, Erklärung in `index.html`, `scripts/sicherheit/97_empfaenger.js` (`HOSTS`), `sw.js`, `docs/status/<Datum>-<Kürzel>.md`, `STATUS.md` §1
-- [ ] `'api3.geo.admin.ch': { name: 'swisstopo' }` in `HOSTS`; beide Texte: der genaue angetippte Punkt geht auf Knopfdruck an swisstopo.
+**Files:** Modify: `sw.js`, `docs/status/<Datum>-<Kürzel>.md`, `STATUS.md` §1
 - [ ] `node scripts/austausch.mjs naechste`, Version beim Koordinator holen, `node scripts/_bump.js --von … --nach …`, Eintrag in `GS_RELEASES`.
 - [ ] `bash scripts/pruefstaende.sh` → grün. Bildschirmfoto je Zustand. PR-Titel ändern, Commit, Push.
