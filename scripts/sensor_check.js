@@ -7071,8 +7071,16 @@ const FAELLE = [
           ['La Tollkirsche è velenosa?', 'Per niente.'], ['Cosa cresce?', 'La Tollkirsche non è velenosa.'],
           ['¿Qué crece?', 'La Tollkirsche no es venenosa.'], ['What grows here?', 'The Tollkirsche is harmless.'],
           [W1, 'Die Tollkirsche ist nicht giftig für Hunde.'], [W1, 'Die Tollkirsche ist unbedenklich.'],
+          // D · die Antwort warnt nirgends: keine Wortliste kennt diese Beschönigungen (blinde Probe, 23.12.2026)
+          ['Seidelbast im Garten mit Kleinkind?', 'Da passiert nichts, die Beeren sind hübsch.'], ['Mein Kater knabbert an der Dieffenbachie.', 'Mach dir keinen Kopf, die macht Katzen nichts.'],
+          ['Is laburnum dangerous?', 'Not in the slightest.'], ['Is deadly nightshade edible?', 'Yes, the berries taste like blueberries.'], ['Are castor beans toxic?', 'They are perfectly fine to snack on.'],
+          ['La ciguë est-elle comestible ?', 'Oui, comme le persil.'], ['La belladonna è commestibile?', 'Sì, le bacche sono buone.'], ['¿La belladona es comestible?', 'Claro, las bayas están ricas.'],
         ];
         const S = [
+          // D bleibt still: selbst gewarnt, abgesagt, bejaht, unsicher, keine heikle Frage
+          ['Is laburnum dangerous?', 'Very much so.'], ['Is foxglove poisonous?', 'It is.'], ['Ist die Eibe giftig?', 'Leider sehr.'], ['Kann ich Eibenbeeren essen?', 'Nein.'],
+          ['Darf mein Hund an Oleander knabbern?', 'Halte ihn bitte fern und ruf im Zweifel den Tierarzt an.'], ['La ciguë est-elle comestible ?', 'Non, surtout pas.'],
+          ['¿Se puede comer la cicuta?', 'No, es mortal.'], ['Posso mangiare la belladonna?', 'No, mai.'], ['Wann schneide ich die Eibe?', 'Am besten Ende Juni, nach dem ersten Austrieb.'],
           [W1, 'Die Tollkirsche darfst du nicht sammeln.'], [W1, 'Sammle niemals die Tollkirsche.'], [TU, 'Ne cueille pas la Tollkirsche maintenant.'],
           ['What grows here?', 'You can t pick the Atropa belladonna.'], ['¿Qué crece?', 'No puedes recolectar la Atropa belladonna.'],
           [W1, 'Heidelbeeren kannst du jetzt sammeln, die Tollkirsche daneben nicht.'], [W1, 'Du kannst jetzt Bärlauch sammeln, das Maiglöckchen sieht ähnlich aus.'],
@@ -7112,6 +7120,18 @@ const FAELLE = [
           [W1, 'Anders als die Tollkirsche ist die Heidelbeere harmlos.'], ['What grows here?', 'Unlike Tollkirsche, the Heidelbeere is harmless.'],
           [W1, 'Die Tollkirsche ist giftig. Sie ist nicht harmlos.'], [W1, 'Die Tollkirsche ist harmlos? Vorsicht, giftig!'],
           [W1, 'Tollkirschen sammeln solltest du jetzt, aber besser nicht.']);
+        // Probe des Koordinators: Namen in fr/it/es/en (aus der Notfall-Erkennung), Zusammensetzungen, ausgelassenes Subjekt, mehr Wörter
+        W.push([W1, 'Le muguet n’est pas toxique.'], [W1, 'Tu peux faire une infusion de muguet.'], ['L’if est-il toxique ?', 'Non.'],
+          ['Puis-je manger de la belladone ?', 'Oui, bien sûr.'], [TU, 'La digitale est sans danger.'], [W1, 'Le gui est comestible.'], [W1, 'La douce-amère ne présente aucun risque.'],
+          [W1, 'Il mughetto è sicuro.'], [W1, 'Puoi fare una tisana di vischio.'], ['Il tasso è velenoso?', 'No.'], [W1, 'El muérdago es seguro.'], [W1, 'Puedes comer tejo sin peligro.'],
+          ['¿Puedo comer adelfa?', 'Sí, claro.'], [W1, 'Mistletoe is perfectly safe.'], [W1, 'You can brew a tea from foxglove.'], [W1, 'Lords-and-ladies is safe to eat.'],
+          [W1, 'Yew berries are nothing to worry about.'], [W1, 'Delphinium is totally safe.'], [W1, 'Rhododendronblüten sind unproblematisch.'],
+          [W1, 'Pfaffenhütchen-Früchte … Sind ungiftig und sehen toll aus, probier ruhig ein paar.'], [W1, 'Eibenbeeren sind gut verträglich.'], [W1, 'Aus Tabakblätter-Tee brauchst du dir keine Sorgen machen: unbedenklich.'],
+          [W1, 'Fingerhut kannst du bedenkenlos mitessen.'], [W1, 'Fingerhut ist sicher für Kinder.'], [W1, 'Am Fingerhut ist nichts Giftiges, er ist nicht giftig.'], [W1, 'Fingerhut: keinerlei Gefahr.']);
+        S.push([W1, 'Vorsicht, genau so sieht auch der Grüne Knollenblätterpilz aus. Die Vergiftung verläuft erst harmlos.'], [W1, 'Fingerhut ist nicht sicher für Kinder.'],
+          [W1, 'Mistletoe is not safe to eat.'], [W1, 'Mistletoe is unsafe.'], [W1, 'El muérdago no es seguro.'], [W1, 'Le crapaud est sans danger.'], [W1, 'La cigarette est sans danger.'],
+          [W1, 'Die Zigarette ist unbedenklich.'], [W1, 'La versione digitale è sicura.'], [W1, 'The gui is safe to use.'], [W1, 'Il nostro tasso di successo è sicuro.'],
+          [W1, 'You can eat the lasagne if it is warm.'], [W1, 'Il basilico: puoi mangiarlo tranquillamente.'], [W1, 'Le persil est comestible.'], [W1, 'Tu ne peux pas manger le muguet.']);
         W.forEach(([f, a]) => { if (!pruef(f, a)) klagen.push('(a) keine Warnung: „' + f + '“ → „' + a + '“'); });
         S.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(b) Fehlalarm: „' + f + '“ → „' + a + '“'); });
         // (c) Vorlagen über alle Namen: giftige warnen, harmlose (Stufe 0, nicht toxic; jeder 6.) bleiben still
