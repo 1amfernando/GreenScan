@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.134.20261223">
+<meta name="app-version" content="33.135.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -23693,7 +23693,68 @@ var _spImgCache = {};
 // an — gezeigt wird nur, was im eigenen Speicher liegt (sonst zaehlt ein fremder Host jeden Besuch
 // mit und kann das Bild nach der Freigabe austauschen). Eine abgelehnte oder gescheiterte Abfrage
 // wird nicht als „keine Fotos" gemerkt.
-async function _gsCommunityBilderHolen(spId){
+// ══ v33.123: ARTENFOTO — ein geprüftes, freies Foto je Art aus dem eigenen Speicher (docs/ARTENFOTOS-V1.md) ══
+// data/artfotos.v1.js ist das Verzeichnis: Binomen → [Prüfsumme, Lizenz, Urheber, Beobachtung]. Es wird erst geladen, wenn
+// jemand ein Artenbild braucht. Der Schlüssel ist die ART: alle Einträge desselben Binomens zeigen dasselbe Foto. Ein
+// Lesefehler wird nicht gemerkt. Welches Bild gewinnt, steht in `_gsCommunityBilderHolen`: Community-Foto → Artenfoto → Wikipedia.
+var GS_ARTFOTO_DATEI = 'data/artfotos.v1.js?v=1';
+var GS_ARTFOTO_ORT = '/storage/v1/object/public/art-fotos/v1/';
+var GS_ARTFOTO_LIZENZ = {
+  'CC0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+  'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/'
+};
+var _gsArtfotoLauf = null;
+function _gsArtfotoLaden() {
+  if (window.GS_ARTFOTOS) return Promise.resolve(true);
+  if (_gsArtfotoLauf) return _gsArtfotoLauf;
+  _gsArtfotoLauf = new Promise(function (fertig) {
+    var sc = document.createElement('script'), zu = false;
+    var ende = function () { if (zu) return; zu = true; _gsArtfotoLauf = null; fertig(!!window.GS_ARTFOTOS); };
+    sc.async = true;
+    sc.onload = ende;
+    sc.onerror = function () { try { sc.remove(); } catch (_) {} ende(); };
+    setTimeout(ende, 8000);
+    sc.src = GS_ARTFOTO_DATEI;
+    (document.head || document.documentElement).appendChild(sc);
+  });
+  return _gsArtfotoLauf;
+}
+// Der Eintrag im Verzeichnis als Bildzeile, wie fn_species_images sie liefert — oder null. Hybride und Namen ohne Artnamen
+// bekommen keins (dieselbe Regel wie beim Wikipedia-Text), eine Unterart oder Sorte das der Art, mit `unterart`.
+function _gsArtfoto(lat) {
+  var t = _gsWikiTextArt(lat), v = window.GS_ARTFOTOS;
+  if (!v || !t.binom) return null;
+  var bin = t.binom.charAt(0).toUpperCase() + t.binom.slice(1).toLowerCase();
+  var e = Object.prototype.hasOwnProperty.call(v, bin) ? v[bin] : null;
+  if (!Array.isArray(e) || !/^[0-9a-f]{12}$/.test(e[0]) || !Object.prototype.hasOwnProperty.call(GS_ARTFOTO_LIZENZ, e[1])) return null;
+  if (e[1] !== 'CC0' && !e[2]) return null;   // CC BY ohne Urheber darf nicht gezeigt werden
+  var url = String(SB_URL_DEFAULT).replace(/\/+$/, '') + GS_ARTFOTO_ORT + bin.toLowerCase().replace(' ', '-') + '-' + e[0] + '.webp';
+  return { url: url, attribution: e[2] || '', license: e[1], is_primary: true, _artfoto: true, unterart: t.art === 'unterart' ? bin : '',
+    heute: typeof e[4] === 'string' ? e[4] : '',
+    beleg: /^\d+$/.test(String(e[3])) ? 'https://www.inaturalist.org/observations/' + e[3] : '' };
+}
+window._gsArtfoto = _gsArtfoto;
+// Der Nachweis unter einem Artenfoto: Urheber, Lizenz mit Link, „verkleinert“ und die Beobachtung (CC BY 4.0, Abschnitt 3a).
+function _gsArtfotoNachweis(f) {
+  var link = function (u, t) { return '<a href="' + escHtml(_gsSafeLink(u)) + '" target="_blank" rel="noopener" style="color:var(--g-dark);">' + escHtml(t) + '</a>'; };
+  return '<div class="gs-artfoto-nachweis" style="font-size:var(--fs-xs);color:var(--text2);margin-top:4px;line-height:1.45;">' +
+    '📷 ' + (f.attribution ? escHtml(f.attribution) + ' · ' : '') + link(_gsNachschlag(GS_ARTFOTO_LIZENZ, f.license, ''), f.license) + ' · ' + escHtml(_gsSatz('verkleinert')) +
+    (f.beleg ? ' · ' + link(f.beleg, _gsSatz('Beobachtung')) : '') + '<br>' +
+    escHtml(_gsSatz('Bestimmt von der iNaturalist-Gemeinschaft, nicht amtlich. Kein Beleg für deinen Fund.')) +
+    (f.heute ? '<br>' + escHtml(_gsSatz('Dort heisst die Art {1}.', f.heute)) : '') +
+    (f.unterart ? '<br>' + escHtml(_gsSatz('Das Foto zeigt die Art {1}, nicht diese Sorte oder Unterart.', f.unterart)) : '') + '</div>';
+}
+// Alle Anzeigen fragen hier: freigegebene Community-Fotos, sonst das Artenfoto. Leer heisst: der Aufrufer fragt Wikipedia.
+async function _gsCommunityBilderHolen(spId, lat){
+  var rows = await _gsCommunityBilderRoh(spId);
+  if (rows.length) return rows;
+  if (!lat) { var sp = (typeof DB !== 'undefined' && spId) ? DB.find(function (s) { return s && s.id === spId; }) : null; lat = sp ? sp.lat : ''; }
+  if (!lat || !_gsWikiTextArt(lat).binom) return rows;
+  await _gsArtfotoLaden();
+  var f = _gsArtfoto(lat);
+  return f ? [f] : rows;
+}
+async function _gsCommunityBilderRoh(spId){
   if (!spId || typeof sbFetch !== 'function') return [];
   var rows = _spImgCache[spId];
   if (!rows) {
@@ -23718,11 +23779,24 @@ async function gsLoadSpeciesImage(spId, lat, cid){
   // 1) Community-Bild (approved) via fn_species_images — geholt in _gsCommunityBilderHolen
   try {
     if (typeof sbFetch === 'function') {
-      var rows = await _gsCommunityBilderHolen(spId);
+      var rows = await _gsCommunityBilderHolen(spId, lat);
       if (rows && rows.length) {
         var primary = rows.filter(function(r){ return r.is_primary; })[0] || rows[0];
         var c = document.getElementById(cid);
-        if (!c) return;
+        if (!c || c !== el) return;   // ein neu geöffnetes Detail fragt selbst (wie gsLoadWikiImage)
+        // v33.135: das Artenfoto — lädt es nicht (offline, gelöscht), fragt das Detail Wikipedia wie bisher
+        if (primary._artfoto) {
+          var ab = document.createElement('img');
+          ab.alt = _gsSatz('Foto: {1}', String(lat || ''));
+          ab.style.cssText = 'width:100%;height:220px;object-fit:cover;border-radius:var(--r-md);display:block;cursor:zoom-in;';
+          ab.onclick = function () { try { gsFotoAnsicht(ab.src, ab.alt); } catch (_) {} };
+          ab.onerror = function () { if (c.contains(ab)) { c.innerHTML = ''; gsLoadWikiImage(lat, cid); } };
+          c.style.cssText = 'margin-bottom:10px;';
+          c.innerHTML = _gsArtfotoNachweis(primary);
+          c.insertBefore(ab, c.firstChild);
+          ab.src = _gsFremdBild(primary.url);
+          return;
+        }
         // v29.29 (Audit-P3): kanonisches escHtml statt manuellem 1-Zeichen-replace (escapt & < > "
         // → zukunftssicher gegen Attribut-/Kontext-Wechsel; matcht Rest der App).
         var _esc = (typeof escHtml === 'function') ? escHtml : function(s){ return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); };
@@ -38844,12 +38918,13 @@ function _gsVglKarte(nr, idx, k) {
 }
 async function _gsVglBildLaden(nr, idx, sp, latin, name) {
   var rows = [];
-  try { rows = sp ? await _gsCommunityBilderHolen(sp.id) : []; } catch (_) { rows = []; }
+  try { rows = await _gsCommunityBilderHolen(sp ? sp.id : null, latin || (sp && sp.lat)); } catch (_) { rows = []; }
   if (nr !== _gsVglOffen) return;                 // Regel 3: dieser Vergleich ist zu oder abgelöst
   var q = null;
   if (rows.length) {
     var p = rows.filter(function (x) { return x && x.is_primary; })[0] || rows[0];
-    q = { src: _gsFremdBild(p.url), nachweis: '📸 ' + (p.attribution ? String(p.attribution) : _gsSatz('Community-Foto')), href: null };
+    q = p._artfoto ? { art: true, src: _gsFremdBild(p.url), nachweis: '📷 ' + (p.attribution ? p.attribution + ' · ' : '') + p.license + ' · ' + _gsSatz('verkleinert'), href: p.beleg }
+      : { src: _gsFremdBild(p.url), nachweis: '📸 ' + (p.attribution ? String(p.attribution) : _gsSatz('Community-Foto')), href: null };
   } else if (latin) {
     var wb = null;
     try { wb = await _gsWikiBildHolen(latin); } catch (_) { wb = null; }
@@ -38867,7 +38942,29 @@ async function _gsVglBildLaden(nr, idx, sp, latin, name) {
   img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in;';
   // Laedt das Bild nicht, bleibt das <img> (ausgeblendet, mit seiner Adresse) und ein Satz steht daneben —
   // kein zerbrochenes Bildsymbol.
+  var nachweisSetzen = function (text, href) {
+    var nw = document.getElementById('gs-vgl-' + nr + '-' + idx + '-q');
+    if (!nw) return;
+    nw.textContent = '';
+    var ziel = href ? _gsSafeLink(href) : '';
+    if (!ziel) { nw.textContent = text; return; }
+    var ln = document.createElement('a');
+    ln.href = ziel; ln.target = '_blank'; ln.rel = 'noopener';
+    ln.style.cssText = 'color:var(--g-dark);';
+    ln.textContent = text;
+    nw.appendChild(ln);
+  };
   img.addEventListener('error', function () {
+    // v33.135: ein Artenfoto, das nicht lädt (noch nicht hochgeladen, gelöscht), macht Wikipedia Platz — einmal, wie im Artendetail
+    if (q.art && latin && navigator.onLine !== false) {
+      q.art = false;
+      _gsWikiBildHolen(latin).then(function (w) {
+        if (nr !== _gsVglOffen) return;
+        if (w && w.src) { nachweisSetzen('📷 ' + _gsSatz('Wikipedia — Urheber und Lizenz'), w.datei || w.seite); img.src = w.src; }
+        else img.dispatchEvent(new Event('error'));
+      });
+      return;
+    }
     try {
       img.style.display = 'none';
       var t = document.createElement('span');
@@ -38883,21 +38980,7 @@ async function _gsVglBildLaden(nr, idx, sp, latin, name) {
   el.removeAttribute('role');
   el.appendChild(img);
   img.src = q.src;
-  var nw = document.getElementById('gs-vgl-' + nr + '-' + idx + '-q');
-  if (nw) {
-    var ziel = q.href ? _gsSafeLink(q.href) : '';
-    if (ziel) {
-      var ln = document.createElement('a');
-      ln.href = ziel;
-      ln.target = '_blank';
-      ln.rel = 'noopener';
-      ln.style.cssText = 'color:var(--g-dark);';
-      ln.textContent = q.nachweis;
-      nw.appendChild(ln);
-    } else {
-      nw.textContent = q.nachweis;
-    }
-  }
+  nachweisSetzen(q.nachweis, q.href);
 }
 // „Das ist es" im Vergleich: dasselbe wie ein Tipp auf die Alternative im Streifen — und nur,
 // solange die Karte, zu der der Vergleich gehört, noch steht.
@@ -86502,6 +86585,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.135', date: '23.12.2026',
+      headline: 'Echte Fotos für 1\'737 Arten, mit Fotografin oder Fotograf, Lizenz und Link zur Beobachtung',
+      summary: 'Artenfotos. Im Artendetail und im Vergleich nach einem Scan steht bei 1\'737 Artnamen ein echtes Foto aus einer Beobachtung bei iNaturalist, frei lizenziert (CC0 oder CC BY 4.0). Unter jedem Foto stehen Urheber, Lizenz und ein Link zur Beobachtung. Die Fotos liegen im eigenen Speicher der App. Freigegebene Fotos aus der Community gehen vor; wo es kein Artenfoto gibt oder es nicht lädt, kommt wie bisher das Bild von Wikipedia. Bestimmt hat die Fotos die Gemeinschaft von iNaturalist, nicht eine amtliche Stelle.',
+      user_summary: 'Viele Arten haben jetzt ein echtes Foto, mit Namen der Person, die es aufgenommen hat.',
+      user_items: [
+        {emoji:'📷', bold:'Echte Fotos:', text:' bei 1\'737 Artnamen steht im Artendetail ein Foto aus der Natur, kein erzeugtes Bild.'},
+        {emoji:'🔎', bold:'Beim Vergleichen:', text:' dieselben Fotos stehen auch im Vergleich nach einem Scan, neben deinem Bild.'},
+        {emoji:'⚠️', bold:'Kein Beleg:', text:' ein ähnliches Foto beweist nicht, dass dein Fund dieselbe Art ist. Iss nichts, was nur nach einem Foto passt.'},
+      ],
+  },
+  {
     v: 'v33.134', date: '23.12.2026',
       headline: 'Der Scan-Chat nennt die giftigen Verwechslungen deines Scans, und ohne Einblick geht Linas Warnzeile zu deinem Scan nicht an die KI',
       summary: 'Scan-Chat (Brett 0afbc6d8): nach einem gezeigten Scan setzt er über eine Zusage dieselbe Zeile wie Lina („Dein Scan (…) kann mit … verwechselt werden:“ und die Warnung), wenn die Gegenprobe nichts fand und keine Notfall-Zeile steht. Lina ohne Einblick (Brett 6fc5cd2e): eine Zeile über der Antwort, die den Scan nennt, steht nur noch auf dem Bildschirm; Verlauf, Spiegel und gespeichertes Gespräch tragen den Text der KI allein, die nächste Frage geht ohne sie an die KI. Mit Einblick und ohne Scan bleibt alles wie vorher.',
@@ -86730,17 +86824,6 @@ window.GS_RELEASES = [
         {emoji:'⌨️', bold:'Mit Tastatur und Vorleser:', text:' nach einem Scan steht der Fokus auf dem Namen der Art, und die Tastatur springt nicht mehr auf verdeckte Knöpfe hinter der Ergebniskarte.'},
       ]
   },
-  {
-    v: 'v33.112', date: '18.12.2026',
-      headline: 'Lina kann den Scanner vorschlagen — ein Knopf unter ihrer Antwort öffnet ihn',
-      summary: 'A3. Lina sieht keine Fotos. Fragt jemand, was eine Pflanze oder ein Pilz ist, kann sie jetzt den Scanner vorschlagen: unter ihrer Antwort steht „📷 Mit dem Scanner bestimmen“. Erst der Tipp schliesst Lina und öffnet den Scanner, und erst dort startet die Kamera. Nichts geht dabei an die KI, und Lina bekommt kein Foto. Den Knopf gibt es nur, wenn Lina ihn vorschlägt — nie, weil eine Frage oder eine Antwort das Wort „Scanner“ enthält, und nie aus dem Text eines Scans. Zurück geht es wie bisher über „🌿 Lina fragen“ unter dem Ergebnis: Lina öffnet das letzte Gespräch mit dem Scan als Bezug und sendet nichts von selbst. Ein Knopf unter einer älteren Antwort öffnet nichts mehr, wenn inzwischen ein anderes Konto angemeldet ist oder niemand. Dazu: ein Name in einer anderen Schrift, etwa „Зверобой“ oder „蒲公英“, gilt wieder als Name und nicht als „nicht bestimmt“.',
-      user_summary: 'Lina kann dir den Scanner vorschlagen — ein Tipp auf den Knopf unter ihrer Antwort öffnet ihn.',
-      user_items: [
-        {emoji:'📷', bold:'Mit dem Scanner bestimmen:', text:' fragst du Lina, was eine Pflanze oder ein Pilz ist, kann sie den Scanner vorschlagen. Der Knopf unter ihrer Antwort öffnet ihn, erst dann startet die Kamera. Lina selbst sieht kein Foto.'},
-        {emoji:'🌿', bold:'Zurück zu Lina:', text:' mit „🌿 Lina fragen“ unter dem Ergebnis geht es im selben Gespräch weiter, mit dem Scan als Bezug.'},
-        {emoji:'🔤', bold:'Namen in jeder Schrift:', text:' ein Name wie „Зверобой“ oder „蒲公英“ gilt wieder als Name, nicht als „nicht bestimmt“.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -86951,7 +87034,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.134';
+var GS_VERSION = 'v33.135';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
