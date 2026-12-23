@@ -1,4 +1,6 @@
-# #402 für v33.137: was nach „Planer gemergt“ zu tun ist
+# #402 für v33.138: was nach „push frei v33.138“ zu tun ist
+
+Reihe: Planer (#406) → Gefahrentexte (#440) → dieser PR. Nach dem Einziehen prüfen: die Quiz-Änderungen und `_gsTagesGefahr` aus #440 bestehen nebeneinander; eine Tagesfrage, die `_gsTagesGefahr` wegfiltert, fällt auf die eigene Frage zurück.
 
 1. `main` in `claude/quiz-ein-urteil` einziehen. 2. Den Fristen-Text unten einsetzen. 3. Release-Eintrag und Status-Datei einsetzen (`@@DATUM@@`, `@@TAG@@`, `@@K@@` ersetzen; Kürzel aus `naechste`). 4. `node scripts/_bump.js`, STATUS §1, betroffene Prüfstände, ein Push.
 
@@ -39,7 +41,7 @@ index f3879cb7..a043f379 100644
 
 ```js
   {
-    v: 'v33.137', date: '@@DATUM@@',
+    v: 'v33.138', date: '@@DATUM@@',
       headline: 'Tagesfrage: ein Urteil statt zwei, eine Quote überall — und die Rangliste zählt richtig',
       summary: 'Bildprüfung vom 22.12.2026, Punkt 1a. Über „Richtig! +149 Punkte“ stand bisher, der Server werte die Antwort als falsch. Die Antwort geht jetzt sofort hinaus, und das Ergebnis wartet höchstens 2,5 Sekunden auf das Urteil des Servers. Widerspricht er, steht „Nicht gezählt“ mit einem Satz da. „Mehr“ zeigt angemeldet dieselbe Quote wie die Rangliste, und die Rangliste erneuert sich nach der Antwort. Die Datenbank wertet seit dem 23.12.2026 jede Antwort nach der richtigen Lösung, auch die früheren.',
       user_summary: 'Deine richtigen Antworten zählen jetzt auch in der Rangliste, die früheren sind nachgetragen. Nach der Tagesfrage steht nur noch ein Ergebnis da.',
@@ -54,7 +56,7 @@ index f3879cb7..a043f379 100644
 ## Status-Datei
 
 ```
-### @@TAG@@ (@@K@@) - v33.137: Tagesfrage — ein Urteil, eine Quote; die Rangliste erneuert sich
+### @@TAG@@ (@@K@@) - v33.138: Tagesfrage — ein Urteil, eine Quote; die Rangliste erneuert sich
 
 **Auftrag:** Bildprüfung mit Fernando vom 22.12.2026, Scheibe A (Punkt 1a), App-Seite, PR #402. Die SQL-Seite (#411) ist seit dem 23.12.2026 live.
 
