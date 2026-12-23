@@ -873,16 +873,18 @@ const melde = (frage, ok, wie) => {
     window.__nots = [];
     window.Notification = class { constructor(t, o) { window.__nots.push({ t, o }); } static get permission() { return 'granted'; } static requestPermission() { return Promise.resolve('granted'); } };
     localStorage.setItem('gs_notif_enabled', '1');
+    // Ende der Stille = h + 2, nie h + 1: kurz vor der vollen Stunde lag es sonst 430 ms weit weg
+    // (CI-Lauf 48117305425 um 17:59:59 rot) oder schon hinter uns.
     const h = new Date().getHours();
     const r = {};
     // [30] Stille-Zeit deckt JETZT ab → keine Meldung, Grund „stille"; Pause → „pause"; sonst → Meldung
-    localStorage.setItem('gs_push_settings', JSON.stringify({ quietStart: h, quietEnd: (h + 1) % 24 }));
+    localStorage.setItem('gs_push_settings', JSON.stringify({ quietStart: h, quietEnd: (h + 2) % 24 }));
     r.inStille = gsNotif.show({ title: 'Probe', body: 'x' }); r.grundStille = gsNotif.letzterGrund(); r.notsStille = window.__nots.length;
     localStorage.setItem('gs_push_settings', JSON.stringify({ quietStart: (h + 2) % 24, quietEnd: (h + 3) % 24, pauseUntil: new Date(Date.now() + 864e5).toISOString() }));
     r.inPause = gsNotif.show({ title: 'Probe', body: 'x' }); r.grundPause = gsNotif.letzterGrund();
     localStorage.setItem('gs_push_settings', JSON.stringify({ quietStart: (h + 2) % 24, quietEnd: (h + 3) % 24 }));
     r.frei = gsNotif.show({ title: 'Probe', body: 'x' }); r.notsFrei = window.__nots.length;
-    r.bisStille = (function(){ localStorage.setItem('gs_push_settings', JSON.stringify({ quietStart: h, quietEnd: (h + 1) % 24 })); const st = gsNotif.stille(); const bis = st.bis && st.bis.getHours(); localStorage.setItem('gs_push_settings', JSON.stringify({ quietStart: (h + 2) % 24, quietEnd: (h + 3) % 24 })); return { aktiv: st.aktiv, bis }; })();
+    r.bisStille = (function(){ localStorage.setItem('gs_push_settings', JSON.stringify({ quietStart: h, quietEnd: (h + 2) % 24 })); const st = gsNotif.stille(); const bis = st.bis && st.bis.getHours(); localStorage.setItem('gs_push_settings', JSON.stringify({ quietStart: (h + 2) % 24, quietEnd: (h + 3) % 24 })); return { aktiv: st.aktiv, bis }; })();
     window.__nots = [];
     // [31] EINE Meldung fuer beide Listen, stummgeschaltete Pflanze fehlt, zweimal am Tag = einmal
     const D = 864e5, iso = ms => new Date(Date.now() - ms).toISOString();
@@ -901,7 +903,7 @@ const melde = (frage, ok, wie) => {
     scheduleAllNotifications(); await new Promise(w => echtT(w, 120));
     r.b2 = window.__nots.length; r.grund2 = gsNotif.letzterGrund();
     // In der Stille geplant: der Timer wandert ans Ende der Stille (Verzoegerung > 0), nichts erscheint sofort
-    localStorage.setItem('gs_push_settings', JSON.stringify({ quietStart: h, quietEnd: (h + 1) % 24 }));
+    localStorage.setItem('gs_push_settings', JSON.stringify({ quietStart: h, quietEnd: (h + 2) % 24 }));
     localStorage.removeItem('gs_notif_kat'); window.__nots = [];
     const d2 = []; window.setTimeout = function (fn, ms) { d2.push(ms); return echtT(fn, ms); };
     try { scheduleAllNotifications(); } finally { window.setTimeout = echtT; }
