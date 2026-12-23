@@ -344,6 +344,13 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
   vierte Durchgang die Kopfzeile „Dein Scan (…) kann mit … verwechselt werden:“ schon gesetzt, steht sie nicht zweimal da (`_gsTierOhneDoppelKopf`).
 - Prüfstand: `sensor_check` „Lina 26“, „Lina 27“, `scan_check` SL47 (Scan-Chat), SL48.
 
+### Sammeln und Entwarnung (brett 36ab, 9601, 5c97)
+
+`_gsLinaSicherheit` liest nur Ess-Zusagen. Daneben steht `_gsLinaZusageMehr(antwort, treffer)`: eine Zusage zum Sammeln, „ist nicht giftig“ und ein
+nacktes Nein auf eine Giftfrage, in fünf Sprachen (`GS_LINA_ZM`). Nur hinzufügend: `gsLinaSend`, Scan-Chat und Kartentext fragen es erst, wenn
+sonst nichts warnt und keine Notfall-Zeile steht; nach einem Scan `_gsLinaZusageScan` mit der gescannten Art. Giftig heisst hier Stufe ≥ 3 ODER
+`toxic` an irgendeinem Eintrag des Namens oder Lateins. Prüfstand: `sensor_check` „Lina 28“.
+
 ### Seit L1 (v33.116): Vorlieben — was die Person selbst ueber sich setzt
 
 - Drei feste Felder (`GS_LINA_PROFIL_WERTE`: Anbau, Zeit fuer den Garten pro Woche, Erfahrung), je ein Wert oder
