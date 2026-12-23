@@ -577,7 +577,9 @@ const FAELLE = [
       if (!/Arten in der Liste/.test(zR)) return { ok: false, warum: 'einige Zeile: ' + zR };
       if (_gsLinaArtenZeile('Meine Tomaten haben braune Blätter, was tun?')) return { ok: false, warum: 'ohne Treffer entsteht trotzdem eine Zeile' };
       // 7 · Deckel
-      if (zR.length > GS_LINA_ARTEN_MAX || zW.length > GS_LINA_ARTEN_MAX) return { ok: false, warum: 'Zeile über dem Deckel: ' + Math.max(zR.length, zW.length) };
+      // v33.142: der feste Satz „UNGEPRÜFT: …" steht NACH dem Deckel (wie TIERE), sonst fiele er bei langen Namen weg — gedeckelt sind die Arten
+      const lang = (z) => z.split('\nUNGEPRÜFT: ')[0].length;
+      if (lang(zR) > GS_LINA_ARTEN_MAX || lang(zW) > GS_LINA_ARTEN_MAX) return { ok: false, warum: 'Zeile über dem Deckel: ' + Math.max(lang(zR), lang(zW)) };
       return { ok: true, info: 'Flechte 0 · Bärlauch 1 · Binomen trifft · Rose ' + ros.zahl + ' einig · Wacholder ' + wac.zahl + ' uneinig · Zeilen ≤ ' + GS_LINA_ARTEN_MAX };
     },
   },
@@ -8203,7 +8205,8 @@ const FAELLE = [
         if (!/bis giftig für Menschen/.test(F)) klagen.push('(f) der Efeu verliert seine Warnung: ' + F.split('\n')[0]);
         // ohne Tier die Zeile wie vorher: dieselben Arten mit den Wörtern der Liste, ohne TIERE
         const LO = zeile('Ist die Lilie giftig?'), BO = zeile('Kann ich Bärlauch essen?');
-        if (!/alle nicht giftig/.test(LO) || !/nicht giftig, essbar/.test(BO) || /TIERE:/.test(LO + BO)) klagen.push('(f) ohne Tier ist die Zeile nicht mehr die alte: ' + LO + ' · ' + BO);
+        // v33.142: zwei der drei Lilien hat niemand geprüft — „alle nicht giftig" stand dort auf eine 0 aus der Buch-Einlese
+        if (!/3 Arten in der Liste, davon 1 geprüft \(nicht giftig, nicht als essbar geführt\); bei 2 Giftigkeit nicht geprüft\./.test(LO) || !/nicht giftig, essbar/.test(BO) || /TIERE:/.test(LO + BO)) klagen.push('(f) ohne Tier ist die Zeile nicht mehr die alte: ' + LO + ' · ' + BO);
         // am Deckel: die ARTEN-Zeile wird gekürzt, der Satz an die KI nie
         window._gsArtenTreffer = () => ({ zahl: 3, einig: true, nurTeilname: false, tox: [0], essbar: [false],
           arten: [0, 1, 2].map(i => ({ name: 'Langer Name ' + i + ' ' + 'x'.repeat(100), lat: '', tox: 0, essbar: false })) });
