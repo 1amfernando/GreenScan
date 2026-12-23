@@ -7,7 +7,8 @@
   Algen). Dazu: Meine Pflanzen mit Pflege-Aufgaben, Garten mit Beeten und
   Pflanzungen, Kalender, KI-Planer, Quiz, Community, Marktplatz, Lina (KI-Coach).
 - **Ein Monolith**: `index.html` (rund 6 MB, HTML + CSS + JS; Zeilenzahl: `STATUS.md` §1),
-  kein npm im Root; die Quelle laeuft ohne Build. Ausgeliefert wird `dist/` (`scripts/bau.py` kopiert nur).
+  kein npm im Root; die Quelle laeuft ohne Build. Ausgeliefert wird `dist/`: `scripts/bau.py` kopiert,
+  und `scripts/schlank.py` nimmt der `index.html` darin Kommentare und Einrueckung (gleiche Zeilennummern).
 - **Backend**: Supabase (Auth, Storage, Postgres mit RLS), Edge-Functions
   (Deno) in `supabase/functions/`, Migrationen in `supabase/migrations/`
   (wie viele: `STATUS.md` §1 — die eine Stelle, an der die Zahlen nachgemessen werden).
