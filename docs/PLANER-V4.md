@@ -37,7 +37,11 @@ Verb, eine Zahl oder „gern“ trägt. Stand im Satz schon ein Wunsch, reicht e
 weiter, sperrt alle Kulturen derselben Art und Namensendung (`_gsP4AllergieKreis`) und bei einem Familiennamen die ganze Familie. Ein
 Allergiewort, das niemand kennt, steht als erste, rote Zeile bei den Wünschen. Neue Wörter: `GS_P4_NEIN`.
 
-**Haustier:** nur nach Angabe. Die Zusage „Sicher für Hund und Katze“ zählt auch Vor- und Nachkulturen. Für Kaninchen, Pferd und
+**Gerichte:** „Ratatouille“ meint alle Zutaten (`GS_P4_GRUPPEN` mit `gericht: 1`); was fehlt, steht mit Grund im Prüfblatt. „Gurkensalat“,
+„Kürbissuppe“ sind die Kultur davor (`_gsP4Speisen`). **Namensvettern:** ein essbares Wortende macht keine Kultur. Arten der Liste sperrt
+`_gsP4GiftNamen`/`_gsP4Fremd`, was die Liste nicht kennt, steht in `GS_P4_GIFT_VETTER` und `GS_P4_ANDERE_ART`.
+
+**Haustier:** nur nach Angabe. Die Zeile „Hund und Katze“ (nie „sicher“: sie schliesst nur aus, was belegt ist) zählt auch Vor- und Nachkulturen. Für Kaninchen, Pferd und
 andere Tiere gibt es keine Giftangaben, und der Plan sagt das.
 
 **Zeitwünsche** („erst ab April“, „bis Ende Juni leer“) rechnet nur `_gsP4ZeitAus`, für den Plan und für ▶. Beginnt der Zeitraum erst
@@ -58,7 +62,7 @@ Der Plan trägt `rechenkern: 4`. Alte Pläne ohne diese Zahl gehen unverändert 
 - `GS_P4_BAU`: Abstand, Reihe, Höhe, Breite, Dauer, Ertrag je m², Nährstoffbedarf — **übliche Richtwerte aus Gartenliteratur**, nicht
   je Sorte gemessen. Die Anzeige sagt „rund" und „Richtwert". Wer eine Zahl belegen kann, trägt sie dort ein.
 - Höhenverzug: ab 500 m drei Tage je 100 m (Phänologie-Studien nennen 22 bis 34 Tage je 1000 m), höchstens 45.
-- „Sicher für Hund und Katze" schliesst nur Lauchgewächse aus. Mehr ist nicht belegt, und der Satz sagt das.
+- Die Zeile „Hund und Katze“ schliesst nur Lauchgewächse aus. Mehr ist nicht belegt, und der Satz sagt das.
 
 ## 4 · Die Simulation (`gsSimOeffnen`)
 
