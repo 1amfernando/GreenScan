@@ -31,6 +31,8 @@
 //   S5  keine Funktion, deren einzige weitere Nennungen im EIGENEN Rumpf stehen
 //   S6  jede benutzte CSS-Variable ist definiert (sonst: feste Farbe mit Tarnkappe)
 //   S7  sw.js: dieselben Regeln mit den Namen eines Service Workers
+//   S10 kein Selektor widerspricht sich im selben <style>-Block (die eine Fassung ist tot)
+//   S11 keine CSS-Regel, deren Klassen und ids es ausserhalb der Stylesheets nicht gibt
 //
 // Er braucht ESLint (nur als Bibliothek: Parser + Geltungsbereiche), in CI aus
 // scripts/package.json, in der Claude-Cloud global. Ohne ESLint: „nicht
@@ -586,6 +588,82 @@ async function s9() {
   return { ok: true, info: tags + ' statische Tags in vier Seiten, jedes geschlossen (ausgelassene End-Tags von p, li, td … sind erlaubt) · ein offenes <div> in einer Probe wird gemeldet' };
 }
 
+// ── CSS als Regeln gelesen (Brett 2026-11-11-002d und -8ee7) ────────────────
+// Jede Regel der <style>-Bloecke im Dokument (Oeffnungs-Tag allein auf seiner Zeile; ein '<style>' in einer
+// JS-Zeichenkette ist kein Block) mit Block, @-Kontext, Selektor, Rumpf und Zeile.
+function cssRegeln(html) {
+  const regeln = [], bloecke = [];
+  const re = /^[ \t]*<style\b[^>]*>[ \t]*$/gm; let m;
+  while ((m = re.exec(html))) {
+    const a = m.index + m[0].length, b = html.indexOf('</style>', a); if (b < 0) break;
+    bloecke.push([a, b]); re.lastIndex = b;
+    const t = html.slice(0, b).replace(/\/\*[\s\S]*?\*\//g, (k, wo) => wo < a ? k : leeren(k));
+    let i = a;
+    const bis = (zeichen) => { while (i < b && !zeichen.includes(t[i])) { if (t[i] === '"' || t[i] === "'") { const c = t[i++]; while (i < b && t[i] !== c) i++; } i++; } };
+    const lies = (ctx) => {
+      for (;;) {
+        while (i < b && /\s/.test(t[i])) i++;
+        if (i >= b) return;
+        if (t[i] === '}') { i++; return; }
+        const von = i; bis('{};');
+        const sel = t.slice(von, i).replace(/\s+/g, ' ').trim();
+        if (t[i] !== '{') { i++; continue; }
+        i++;
+        if (/^@(media|supports|layer|container)/.test(sel)) { lies(ctx + sel + '|'); continue; }
+        const rumpf = i; let tiefe = 1;
+        while (i < b && tiefe) { bis('{}'); tiefe += t[i] === '{' ? 1 : -1; i++; }
+        if (sel[0] !== '@') regeln.push({ block: bloecke.length, ctx, sel, rumpf: t.slice(rumpf, i - 1), von, bis: i, zeile: t.slice(0, von).split('\n').length });
+      }
+    };
+    lies('');
+  }
+  return { regeln, bloecke };
+}
+// Derselbe Selektor zweimal im selben Block, dieselbe Eigenschaft, zwei Werte: einer davon wirkt nie.
+function cssWidersprueche(html) {
+  const dekl = (r) => { const o = {}; r.split(/;(?![^(]*\))/).forEach(d => { const k = d.indexOf(':'); if (k > 0) o[d.slice(0, k).trim()] = d.slice(k + 1).replace(/!important/, '').replace(/\s+/g, ' ').trim(); }); return o; };
+  const gruppen = new Map(), klagen = [];
+  for (const r of cssRegeln(html).regeln) {
+    const k = r.block + '|' + r.ctx + '|' + r.sel.split(',').map(x => x.trim()).sort().join(',');
+    const d = dekl(r.rumpf);
+    for (const v of gruppen.get(k) || []) { const w = Object.keys(d).filter(p => p in v.d && v.d[p] !== d[p]); if (w.length) klagen.push(r.sel + ' (Z. ' + v.zeile + ' und ' + r.zeile + '): ' + w.map(p => p + ' ' + v.d[p] + ' ↔ ' + d[p]).join(', ')); }
+    gruppen.set(k, (gruppen.get(k) || []).concat([{ d, zeile: r.zeile }]));
+  }
+  return klagen;
+}
+async function s10() {
+  const probe = (a, b) => cssWidersprueche('<style>\n' + a + '\n' + b + '\n</style>').length;
+  if (probe('.a{top:1px;left:0}', '.a{top:2px}') !== 1) return { ok: false, warum: 'die Pruefung sieht einen Widerspruch in der Probe nicht' };
+  if (probe('.a{top:1px}', '.a{left:2px}') || probe('.a{top:1px}', '@media print{.a{top:2px}}')) return { ok: false, warum: 'die Pruefung meldet Erlaubtes (Ergaenzung, anderer @-Kontext)' };
+  const html = fs.readFileSync(path.join(WURZEL, 'index.html'), 'utf8'), n = cssRegeln(html).regeln.length, k = cssWidersprueche(html);
+  if (n < 800) return { ok: false, warum: 'nur ' + n + ' CSS-Regeln gelesen — der Fall misst offenbar etwas anderes' };
+  return k.length ? { ok: false, warum: k.join(' · ').slice(0, 900) } : { ok: true, info: n + ' CSS-Regeln, kein Selektor widerspricht sich im selben Block' };
+}
+// Tot ist eine Regel, wenn JEDER ihrer Selektoren eine Klasse oder id verlangt, die ausserhalb der <style>-Bloecke
+// weder als ganzes Wort steht noch aus einem Stueck zusammengesetzt sein kann ('keimtyp-' + art). Im Zweifel lebt sie.
+// Die vier ausgenommenen Stuecke bilden keine Klassen: 'gs-' + GS_VERSION, 'post-' + Beitrag, 'scan-' + Zeit (Schluessel
+// und ids), 'screen-' + Tab (gesucht, nie erzeugt).
+const CSS_STUECK_AUS = ['gs-', 'post-', 'scan-', 'screen-'];
+function cssTot(html, dazu) {
+  const { regeln, bloecke } = cssRegeln(html);
+  let rest = '', p = 0; bloecke.forEach(([a, b]) => { rest += html.slice(p, a); p = b; });
+  rest = ohneKommentareUndChangelog(rest + html.slice(p)) + '\n' + (dazu || '');
+  const worte = new Set(rest.match(/[A-Za-z_][\w-]*/g)), vorn = new Set(), hinten = new Set();
+  for (const m of rest.matchAll(/([A-Za-z_][\w-]*[-_])(?:['"`]\s*\+|\$\{|['"`])/g)) if (!CSS_STUECK_AUS.includes(m[1])) vorn.add(m[1]);
+  for (const m of rest.matchAll(/(?:\+\s*['"`]|\})([-_][\w-]+)/g)) hinten.add(m[1]);
+  const lebt = (n) => { if (worte.has(n)) return true; for (let i = 1; i < n.length; i++) if (vorn.has(n.slice(0, i)) || hinten.has(n.slice(i))) return true; return false; };
+  return regeln.filter(r => !/^(from|to|[\d.]+%)/.test(r.sel) && r.sel.replace(/:not\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '').split(',')
+    .every(s => [...s.matchAll(/[.#]([A-Za-z_][\w-]*)/g)].some(m => !lebt(m[1]))));
+}
+async function s11() {
+  const probe = (css, js) => cssTot('<style>\n' + css + '\n</style>\n' + js).length;
+  if (probe('.weg{top:0}', '') !== 1 || probe('.da .weg,.weg{top:0}', 'class="da"') !== 1) return { ok: false, warum: 'die Pruefung sieht eine tote Regel in der Probe nicht' };
+  if (probe('.da,.weg{top:0}', 'class="da"') || probe('.art-licht{top:0}', "'art-' + x")) return { ok: false, warum: 'die Pruefung meldet eine lebende Regel (Liste, zusammengesetzter Name)' };
+  const dazu = [path.join(WURZEL, 'sw.js')].concat(['assets', 'data'].flatMap(d => fs.readdirSync(path.join(WURZEL, d)).filter(f => /\.js$/.test(f)).map(f => path.join(WURZEL, d, f)))).map(f => fs.readFileSync(f, 'utf8')).join('\n');
+  const t = cssTot(fs.readFileSync(path.join(WURZEL, 'index.html'), 'utf8'), dazu);
+  return t.length ? { ok: false, warum: t.length + ' tote Regeln, ' + t.reduce((a, r) => a + r.bis - r.von, 0) + ' Zeichen: ' + t.slice(0, 12).map(r => r.sel.slice(0, 40) + ' (Z. ' + r.zeile + ')').join(' · ') } : { ok: true, info: 'jede CSS-Regel nennt Klassen und ids, die es ausserhalb der Stylesheets gibt' };
+}
+
 const FAELLE = [
   { name: 'S0 · Alles parst — jedes Inline-Skript einzeln, sw.js, die Datendateien, die kleinen Seiten, jeder Prüfstand', lauf: s0 },
   { name: 'S1 · Keine Funktion ist zweimal deklariert (die spätere gewönne still, für alle Aufrufer)', lauf: s1 },
@@ -597,12 +675,13 @@ const FAELLE = [
   { name: 'S7 · sw.js: dieselben Regeln mit den Namen eines Service Workers — und kein window, document, localStorage', lauf: s7 },
   { name: 'S8 · calc(): jedes + und − hat Leerraum auf beiden Seiten — sonst ist der Ausdruck ungültig und die Eigenschaft fällt still weg', lauf: s8 },
   { name: 'S9 · Stapel: jedes statische Tag wird geschlossen — ein offenes <div> macht alles dahinter zu seinem Nachfahren', lauf: s9 },
+  { name: 'S10 · Kein CSS-Selektor steht im selben Block zweimal mit widersprüchlichen Werten — eine der Fassungen wirkt nie', lauf: s10 },
 ];
 
 // v33.72 (Gegenlesen): der Audit-Workflow empfiehlt `inlineSkripte`/`zeilentreu` als
 // Hilfen und verbietet zugleich Chromium. Als Modul geladen laeuft hier deshalb NICHTS
 // (kein Browser, keine Ausgabe) — nur die reinen Funktionen kommen heraus.
-module.exports = { inlineSkripte, zeilentreu, calcAusdruecke, calcFehler, stapelPruefung, ohneKommentareUndChangelog };
+module.exports = { inlineSkripte, zeilentreu, calcAusdruecke, calcFehler, stapelPruefung, ohneKommentareUndChangelog, cssRegeln, cssTot };
 if (require.main === module) (async () => {
   console.log('\n=== statik_check — was sagt ein Parser ueber den Quelltext?');
   if (!ESLINT) {
