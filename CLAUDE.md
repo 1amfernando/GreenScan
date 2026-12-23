@@ -219,7 +219,8 @@ GreenScan/
 │                        `npm ci` gegen das Lockfile, nur `contents: read`; `weekly-cleanup.yml` ohne Rechte auf
 │                        Workflow-Ebene (nur am Job) — es BEHÄLT die Zugangsdaten bewusst (`git push --delete`)
 ├── .claude/             # workflows/greenscan-audit.js (acht Audit-Blickwinkel, jeder Fund gegengeprüft — seit v33.72) · workflows/austausch-runde.js (§5) ·
-│                        agents/gs-auditor.md + gs-gegenpruefer.md (nur lesend) · launch.json
+│                        agents/gs-auditor.md + gs-gegenpruefer.md (nur lesend) ·
+│                        skills/orchester (`/orchester <Auftrag>`: Opus dirigiert) mit agents/gs-autor.md (Fable), gs-bauer.md (Sonnet), gs-helfer.md (Haiku) · launch.json
 ├── docs/austausch/      # das Brett: ein Eintrag je Datei, über das sich alle KI-Sitzungen austauschen (§5) · Werkzeug scripts/austausch.mjs
 ├── docs/status/         # die Routine-Einträge: ein Eintrag je Datei, neueste zuletzt (seit 22.12.2026; ältere: STATUS.md §0)
 ├── docs/                # lebende Doku · docs/_archiv/ = 55 historische Aufträge/Audits (seit v32.69 aus dem Root) · docs/AUDIT-2026-11-11.md = 70 gegengeprüfte Funde aus zwei Läufen; die offenen stehen mit Anker auf dem Brett
