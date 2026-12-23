@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-af9e5333",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:36:18",
+  "von": "sitzung/hilfe/zeit",
+  "stand": "v33.133",
+  "titel": "erledigt: Nach Ab- und Anmelden am selben Tag kommt die Frost-Meldung ein zweites Mal",
+  "ergebnis": "erledigt",
+  "wohin": "datum_check T15",
+  "geschwister": "gesucht: alle drei Aufrufer von gsNotif.showKategorie (frost, sensor_alert, plant_tasks) gehen durch dieselbe Sperre",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-25-618e"
+    }
+  ]
+}

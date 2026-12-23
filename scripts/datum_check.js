@@ -28,8 +28,8 @@
 // Zahl der UTC-Tagesschnitte im Quelltext (T0). Ein Deckel ist kein Beweis —
 // er zwingt nur, bei jeder NEUEN Stelle zu entscheiden: bewusst UTC (dann die
 // Zahl erhoehen und begruenden) oder lokal (`_gsDayKey()` / `_gsKalTag(d)`).
-// Die Faelligkeitsrechnung ueber die Zeitumstellung (29.03. / 25.10.) ist
-// NICHT geprueft — sie steht als offener Punkt in STATUS Sektion 2.
+// Die Faelligkeit ueber die Zeitumstellung (29.03. / 25.10.) prueft T12 — in der
+// App; die Sicht v_plant_tasks_due auf dem Server rechnet noch 24-Stunden-Bloecke.
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -49,14 +49,14 @@ const HEUTE_LOKAL = '2026-07-16', HEUTE_UTC = '2026-07-15';
 //     dqSerie … — der Server rotiert mit current_date), Dateinamen von
 //     Exporten (Backup, GPX, Plan, CSV), Tages-Riegel, die der Server gegen
 //     `sent_at::date` haelt, und der Rueckfall hinter `typeof _gsDayKey`.
-//   offen (7): das Wetter-Tagesprotokoll (Datum UTC, Werte Zuercher Tag),
-//     gsSnoozeTask, zwei unklare — sie stehen in STATUS Sektion 2.
+//   offen (damals 7): gsSnoozePlantReminder (ohne Aufrufer), zwei unklare; das
+//     Wetter-Tagesprotokoll rechnet seit 23.12.2026 den Tag seiner Werte (T13).
 // Die Zahl darf SINKEN. Steigt sie, ist eine neue Stelle dazugekommen.
 // Lina 17 (Gegenprüfung, 25.11.2026): 31 — der Tages-Riegel von `gsNotif.showKategorie` (eine lokale Meldung je
 // Kategorie und Tag) rechnet jetzt den Tag der Person (T8). Er hiess „wie der Server (alreadySentToday)", liegt aber
 // nur auf dem Geraet und wird nie gegen den Server gehalten (die lokale Meldung und der Push des Servers kennen
 // einander nicht, brett:2026-11-25-e9a4).
-const UTC_TAG_DECKEL = 31;
+const UTC_TAG_DECKEL = 29;   // 23.12.2026: minus zwei, das Wetter-Tagesprotokoll (T13)
 
 function ohneKommentareUndChangelog(q) {
   const a = q.indexOf('window.GS_RELEASES = [');
@@ -398,6 +398,151 @@ const SEITE = [
       return { ok: true, info: 'notiert 00:45 Ortszeit → „am 16.07." (in UTC der 15.07.)' };
     },
   },
+  {
+    name: 'T11 · Der Tag des Jahres ist ein KALENDERTAG: um 00:30 (Sommer wie Winter) zeigen Fakt und Tagesinfo dasselbe wie am Mittag — und die Ersatzfrage wechselt mit dem Quiz-Tag (UTC), nicht vorher',
+    // Bauernregel und Pilz des Tages (gsLoadTodaysWisdom, gsLoadTodaysMushroomSeason) rechnen noch selbst — brett:2026-11-11-000a.
+    // 16.07.2026 = Tag 197 · 15.01.2026 = Tag 15 · 31.12.2028 (Schaltjahr) = Tag 366
+    uhren: ['2026-07-15T22:30:00Z', '2026-07-15T23:30:00Z', '2026-07-16T10:00:00Z', '2026-01-14T23:30:00Z', '2026-01-15T11:00:00Z', '2028-12-31T11:00:00Z'],
+    lauf: async () => {
+      const alt = { dynF: window._dynF, dynFi: window._dynFi, sf: window.sbFetch, tq: window._gsTodayQuiz, wf: window._gsWochenFakten, rq: window.renderDailyQuizTeaser };
+      const r = {};
+      try {
+        const reihe = Array.from({ length: 400 }, (_, i) => ({ i: i, title: 'T' + i, text: 'X' + i, body: 'X' + i }));
+        window._dynF = reihe.map(x => 'F' + x.i); gsShowNextDynFact(); r.fakt = window._dynFi;
+        window.sbFetch = async (pfad) => /quiz/.test(pfad) ? { data: [], error: null } : { data: reihe, error: null };
+        window._gsWochenFakten = () => reihe;
+        initHomeBoard(); r.info = +String((document.getElementById('daily-title') || {}).textContent).replace(/\D/g, '');
+        window.renderDailyQuizTeaser = () => {};
+        const lies = async () => { window._gsTodayQuiz = null; await gsLoadSupabaseDailyContent(); return GS_QUIZ_FALLBACK_POOL.indexOf(window._gsTodayQuiz); };
+        r.quiz = await lies();
+        window.sbFetch = async (pfad) => { if (/quiz/.test(pfad)) throw new Error('kein Netz'); return { data: [], error: null }; };
+        r.quizFehler = await lies();
+        r.n = GS_QUIZ_FALLBACK_POOL.length; r.quizTag = dqDayKey();
+      } finally {
+        window._dynF = alt.dynF; window._dynFi = alt.dynFi; window.sbFetch = alt.sf; window._gsTodayQuiz = alt.tq; window._gsWochenFakten = alt.wf; window.renderDailyQuizTeaser = alt.rq;
+      }
+      return r;
+    },
+    urteil: (rs) => {
+      const tag = [197, 197, 197, 15, 15, 366], quizTag = [196, 196, 197, 14, 15, 366], f = [];
+      rs.forEach((r, i) => {
+        const ist = [r.fakt, r.info].join('/'), soll = tag[i] + '/' + tag[i];
+        if (ist !== soll) f.push('Uhr ' + (i + 1) + ': Fakt/Tagesinfo ' + ist + ' statt ' + soll);
+        const q = quizTag[i] % r.n;
+        if (r.quiz !== q || r.quizFehler !== q) f.push('Uhr ' + (i + 1) + ' (Quiz-Tag ' + r.quizTag + '): Ersatzfrage ' + r.quiz + '/' + r.quizFehler + ' statt ' + q);
+      });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'sechs Uhren × zwei Anzeigen + zwei Quiz-Wege' };
+    },
+  },
+  {
+    name: 'T12 · Fällig und „Verschieben" rechnen KALENDERTAGE, auch über die Zeitumstellung (29.03. hat 23 Stunden, 25.10. hat 25)',
+    uhren: ['2026-03-29T10:00:00Z', '2026-10-25T11:00:00Z', '2026-04-02T10:00:00Z', '2026-03-28T22:30:00Z', '2026-10-24T22:30:00Z', '2026-07-15T23:30:00Z'],
+    lauf: () => {
+      const l = (j, m, t, h, mi) => new Date(j, m - 1, t, h, mi).toISOString();
+      const alt = { mp: myPlants, sp: window.savePlantsToStorage, sn: window.scheduleAllNotifications };
+      try {
+        window.savePlantsToStorage = () => {}; window.scheduleAllNotifications = () => {};
+        const r = { tag: gsHeuteTag(),
+          a: getDaysUntilDue(l(2026, 3, 28, 23, 30), 1), a2: getDaysUntilDue(l(2026, 3, 28, 12, 0), 1), b: getDaysUntilDue(l(2026, 10, 25, 0, 30), 1), b2: getDaysUntilDue(l(2026, 10, 24, 23, 30), 1),
+          c: getDaysUntilDue(l(2026, 3, 26, 23, 30), 7) };
+        myPlants = [{ id: 'dst', name: 'Umstellung', tasks: { water: { active: true, intervalDays: 1, lastDone: l(2026, 1, 1, 12, 0) } } }];
+        const n = (d) => { gsSnoozeTask('dst', 'water', d); return [_gsKalTag(myPlants[0].tasks.water.snoozedUntil), _gsTaskDays(myPlants[0].tasks.water)].join(' in '); };
+        r.v1 = n(1); r.v3 = n(3);
+        return r;
+      } finally { myPlants = alt.mp; window.savePlantsToStorage = alt.sp; window.scheduleAllNotifications = alt.sn; }
+    },
+    urteil: (rs) => {
+      const f = [], pr = (w, ist, soll) => { if (ist !== soll) f.push(w + ': ' + ist + ' statt ' + soll); };
+      pr('29.03., erledigt 28.03. 23:30, jeden Tag', rs[0].a, 0); pr('29.03., erledigt 28.03. 12:00', rs[0].a2, 0);
+      pr('25.10., erledigt 25.10. 00:30, jeden Tag', rs[1].b, 1); pr('25.10., erledigt 24.10. 23:30', rs[1].b2, 0);
+      pr('02.04., erledigt 26.03. 23:30, alle 7 Tage', rs[2].c, 0);
+      [['2026-03-28', '2026-03-29', '2026-03-31'], ['2026-10-25', '2026-10-26', '2026-10-28'], ['2026-07-16', '2026-07-17', '2026-07-19']].forEach((s, i) => {
+        const r = rs[i + 3];
+        pr('Uhr', r.tag, s[0]); pr('am ' + s[0] + ' um 1 Tag verschoben', r.v1, s[1] + ' in 1'); pr('am ' + s[0] + ' um 3 Tage verschoben', r.v3, s[2] + ' in 3');
+      });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'fünf Fälligkeiten, sechs Verschiebungen (23:30 / 00:30 an den Umstellungen, dazu ein Sommertag)' };
+    },
+  },
+  {
+    name: 'T13 · Das Wetter-Tagesprotokoll trägt den Tag, dessen Werte es speichert: um 00:30 den neuen Tag — und je Tag genau eine Zeile',
+    uhren: ['2026-07-15T22:30:00Z', '2026-07-16T10:00:00Z', '2026-12-31T23:30:00Z'],
+    lauf: async () => {
+      const alt = { f: window._gsFetch, sb: window.sbFetch, li: window.sbIsLoggedIn, get: gsStore.get, d: _gsWeatherData, l: _gsWeatherLoaded, c: localStorage.getItem('gs_weather_cache'), fm: window.gsFrostMelden, fw: window.gsCheckFrostWarning };
+      const raus = [];
+      const heute = gsHeuteTag(), tage = [0, 1, 2, 3, 4, 5, 6].map(i => _gsKalTagPlus(heute, i)), n = (v) => tage.map(() => v);   // so antwortet Open-Meteo: Tage in Europe/Zurich
+      try {
+        window.gsFrostMelden = () => {}; window.gsCheckFrostWarning = () => {};
+        window.sbIsLoggedIn = () => true; gsStore.get = (k, d) => k === 'gs_sb_uid' ? '00000000-0000-0000-0000-00000000000a' : alt.get.call(gsStore, k, d);
+        window.sbFetch = async (pfad, o) => { if (/weather_log_per_garden/.test(pfad)) raus.push(JSON.parse(o.body).date); return { data: [], error: null }; };
+        window._gsFetch = async () => ({ ok: true, status: 200, json: async () => ({ current_weather: { temperature: 12, weathercode: 1, windspeed: 5 }, hourly: { time: [], temperature_2m: [] },
+          daily: { time: tage, weathercode: n(1), temperature_2m_max: n(15), temperature_2m_min: n(5), precipitation_sum: n(0), precipitation_probability_max: n(10), windspeed_10m_max: n(10), sunrise: n(heute + 'T07:00'), sunset: n(heute + 'T17:00'), uv_index_max: n(2) } }) });
+        Object.keys(localStorage).filter(k => k.indexOf('gs_weather_logged_') === 0).forEach(k => localStorage.removeItem(k));
+        await loadGardenWeather(true); await loadGardenWeather(true);
+        return { heute, raus, riegel: Object.keys(localStorage).filter(k => k.indexOf('gs_weather_logged_') === 0) };
+      } finally {
+        window._gsFetch = alt.f; window.sbFetch = alt.sb; window.sbIsLoggedIn = alt.li; gsStore.get = alt.get; _gsWeatherData = alt.d; _gsWeatherLoaded = alt.l; window.gsFrostMelden = alt.fm; window.gsCheckFrostWarning = alt.fw;
+        if (alt.c == null) localStorage.removeItem('gs_weather_cache'); else localStorage.setItem('gs_weather_cache', alt.c);
+      }
+    },
+    urteil: (rs) => {
+      const soll = ['2026-07-16', '2026-07-16', '2027-01-01'], f = [];
+      rs.forEach((r, i) => { if (r.heute !== soll[i] || r.raus.join() !== soll[i] || r.riegel.join() !== 'gs_weather_logged_' + soll[i]) f.push('soll ' + soll[i] + ', ist Zeile ' + JSON.stringify(r.raus) + ', Riegel ' + JSON.stringify(r.riegel)); });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: soll.join(' · ') + ', je zwei Läufe → eine Zeile' };
+    },
+  },
+  {
+    name: 'T14 · Das Pflanzdatum wird gelesen, wie es dasteht: „10.05.2026" ist der 10. Mai, ein Datum mit Uhrzeit bleibt sein Tag, Unlesbares ist kein Datum — für die Frost-Saison UND den Kalender',
+    lauf: () => {
+      const alt = plantings, t = (d, a) => _gsPflanzTag({ date: d, added: a });
+      const ist = [t('2026-05-10'), t('10.05.2026'), t('1.4.2026'), t('2026-05-10T08:00', '2026-07-01T10:00:00Z'), t('2026-05-10T22:30:00Z'), t(undefined, '2026-07-15T22:30:00.000Z'), t(undefined, Date.UTC(2026, 4, 10, 10)), t(undefined, String(Date.UTC(2026, 4, 10, 10))),
+        t('31.02.2026'), t('2026-13-40'), t('05/10/2026'), t('Mai 2026'), t('', '2026-05-10'), t(null, null), t(undefined, true), t(undefined, '10.05.2026')];
+      const r = { ist, saison: [_gsFrostSaison({ date: '10.05.2026' }, '2026-07-16'), _gsFrostSaison({ date: '10.08.2026' }, '2026-07-16'), _gsFrostSaison({ date: '10.05.2025' }, '2026-07-16')] };
+      try {
+        plantings = [{ id: 't14', name: 'Tomate', date: '10.05.2026' }];
+        r.kal = gsKalenderEreignisse('2026-01-01', '2026-12-31').filter(e => e.id === 'gepflanzt:t14').map(e => e.datum);
+      } finally { plantings = alt; }
+      return r;
+    },
+    urteil: (r) => {
+      const soll = ['2026-05-10', '2026-05-10', '2026-04-01', '2026-05-10', '2026-05-11', '2026-07-16', '2026-05-10', '2026-05-10', null, null, null, null, '2026-05-10', null, null, '2026-05-10'], f = [];
+      soll.forEach((s, i) => { if (r.ist[i] !== s) f.push('Wert ' + (i + 1) + ': ' + r.ist[i] + ' statt ' + s); });
+      if (JSON.stringify(r.saison) !== '[null,"spaeter","vorjahr"]') f.push('Frost-Saison ' + JSON.stringify(r.saison));
+      if (r.kal.join() !== '2026-05-10') f.push('Kalender ' + JSON.stringify(r.kal));
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: soll.length + ' Schreibweisen · Saison · Kalender' };
+    },
+  },
+  {
+    name: 'T15 · Abmelden und Anmelden am selben Tag: dieselbe Person bekommt die Frost-Meldung nicht zweimal — die nächste Person am selben Gerät bekommt ihre',
+    uhren: ['2026-06-10T10:00:00Z'],
+    lauf: async () => {
+      const alt = { sb: window.sbFetch, f: window.fetch, no: window.Notification }, r = {};
+      let n = 0;
+      const an = (z) => sbSaveSession({ access_token: 'a.b.c', refresh_token: 'r', expires_in: 3600, user: { id: '00000000-0000-0000-0000-00000000000' + z, email: z + '@example.ch' } });
+      const melde = () => {
+        const tage = [0, 1, 2].map(i => _gsKalTagPlus(gsHeuteTag(), i));
+        localStorage.setItem('gs_weather_cache', JSON.stringify({ ts: Date.now(), lat: 47, lon: 8, data: { daily: { time: tage, temperature_2m_min: [9, -2, 5], temperature_2m_max: [20, 12, 15] }, hourly: { time: [], temperature_2m: [] } } }));
+        myPlants = [{ id: 't15', name: 'Tomate', location: 'Balkon', tasks: {}, diary: [] }]; plantings = [];
+        const v = n, e = gsFrostMelden(); return (n - v) + ' ' + (e.grund || 'gemeldet');
+      };
+      try {
+        window.sbFetch = async () => ({ data: [], error: null });
+        window.fetch = async () => ({ ok: true, status: 200, json: async () => ({}), text: async () => '' });
+        window.Notification = function () { n++; }; window.Notification.permission = 'granted';
+        localStorage.removeItem('gs_notif_kat'); localStorage.setItem('gs_notif_enabled', '1');
+        an('a'); r.a1 = melde(); r.a2 = melde();
+        await sbLogout(); r.abgemeldet = !sbIsLoggedIn();
+        an('a'); r.a3 = melde();
+        await sbLogout(); an('b'); r.b1 = melde(); r.b2 = melde();
+        await sbLogout();
+      } finally { window.sbFetch = alt.sb; window.fetch = alt.f; window.Notification = alt.no; }
+      return r;
+    },
+    urteil: ([r]) => {
+      const ist = [r.a1, r.a2, r.a3, r.b1, r.b2].join(' · '), soll = '1 gemeldet · 0 kategorie · 0 kategorie · 1 gemeldet · 0 kategorie';
+      if (!r.abgemeldet) return { ok: false, warum: 'sbLogout hat nicht abgemeldet — der Fall misst nichts' };
+      return ist === soll ? { ok: true, info: ist } : { ok: false, warum: 'A, A, A nach Ab-/Anmelden, B, B: ' + ist + ' statt ' + soll };
+    },
+  },
 ];
 
 (async () => {
@@ -430,8 +575,14 @@ const SEITE = [
   if (stand.zone !== 'Europe/Zurich') { kaputt++; console.log('  !!   die Zeitzone ist ' + stand.zone + ' — ohne Versatz zu UTC misst dieser Pruefstand nichts'); }
   for (const f of SEITE) {
     let r;
-    try { const roh = await p.evaluate(new Function('return (' + f.lauf.toString() + ')()')); r = f.urteil(roh); }
-    catch (e) { r = { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] }; }
+    const fahre = () => p.evaluate(new Function('return (' + f.lauf.toString() + ')()'));
+    try {
+      let roh;
+      if (f.uhren) { roh = []; for (const u of f.uhren) { await p.clock.setFixedTime(new Date(u)); roh.push(await fahre()); } }   // derselbe Lauf an jeder Uhr
+      else roh = await fahre();
+      r = f.urteil(roh);
+    } catch (e) { r = { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] }; }
+    if (f.uhren) await p.clock.setFixedTime(UHR);
     melde(f.name, r);
   }
   await br.close();
@@ -439,9 +590,8 @@ const SEITE = [
   console.log('  Faelle geprueft: ' + (SEITE.length + 1) + ' · davon kaputt: ' + kaputt);
   console.log('  JS-Fehler waehrend der Pruefung: ' + (errs.length ? errs.length + ' (' + errs.slice(0, 2).join(' | ') + ')' : 'keine'));
   // v33.72 (Gegenlesen): hier stand „zwoelf Tages-Riegel in UTC" als offen — der Kopf
-  // dieser Datei ordnet die Tages-Riegel als BEWUSST UTC ein, offen sind sieben andere.
-  console.log('  Grenze: geprueft sind diese Faelle und der Deckel. Offen (STATUS Sektion 2, „Faelligkeit ueber die');
-  console.log('  Zeitumstellung"): die Faelligkeit in den Naechten 28./29.03. und 24./25.10. und die lokal gemeinten');
-  console.log('  Tagesschnitte in UTC, die noch da sind (T0 zaehlt sie mit; die Einordnung steht im Kopf dieser Datei).');
+  // dieser Datei ordnet die Tages-Riegel als BEWUSST UTC ein, offen sind andere (Kopf dieser Datei).
+  console.log('  Grenze: geprueft sind diese Faelle und der Deckel. Offen: die lokal gemeinten Tagesschnitte in UTC, die');
+  console.log('  noch da sind (T0 zaehlt sie mit; die Einordnung steht im Kopf dieser Datei), und die Sicht auf dem Server.');
   process.exitCode = (kaputt || errs.length) ? 1 : 0;
 })();
