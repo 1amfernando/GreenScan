@@ -15,7 +15,7 @@
    ──────────────────────────────────────────────────────────── */
 'use strict';
 
-const VERSION = 'gs-v33.131';
+const VERSION = 'gs-v33.134';
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_CACHE = `${VERSION}-static`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -599,18 +599,29 @@ function swSafeUrl(u) {
     return x.origin === self.location.origin ? (x.pathname + x.search + x.hash) : '/';
   } catch (_) { return '/'; }
 }
+// Eine Aufgaben-Erinnerung fuehrt zur Liste „Heute" (index.html: gsErinnerungZuHeute). Erkannt wird sie am TAG
+// der Meldung (daily-push-checker sendet ihn seit v6), nie an der Adresse: „/?screen=favs" tragen auch der
+// Test-Push (gs-test) und eine Rundsendung. Entschieden wird beim KLICK — so gilt es auch fuer Meldungen, die
+// noch der alte Worker gezeigt hat. Der Tag kommt aus der Push-Nutzlast: nur EIGENE Eintraege zaehlen.
+const PUSH_TAG_ANKER = { 'gs-plant_tasks': 'heute', 'gs-weekly_summary': 'heute' };
+function swKlickAnker(ziel, tag) {
+  const anker = (typeof tag === 'string' && Object.prototype.hasOwnProperty.call(PUSH_TAG_ANKER, tag)) ? PUSH_TAG_ANKER[tag] : '';
+  if (!anker || typeof ziel !== 'string' || ziel.indexOf('#') !== -1) return ziel;
+  return ziel + '#' + anker;
+}
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const url = swSafeUrl(event.notification.data && event.notification.data.url);
+  const ziel = swKlickAnker(url, event.notification.tag);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
-          client.navigate(url);
+          client.navigate(ziel);
           return client.focus();
         }
       }
-      return self.clients.openWindow(url);
+      return self.clients.openWindow(ziel);
     })
   );
 });

@@ -771,7 +771,7 @@ const FAELLE = [
       return { ok: true, info: 'Formular 3 × 2 · _twinPasst=false · Vorgabe-Masse · ohne Daten · anderes KI-Beet: keine Beete des Zwillings · Formular = Zwilling = KI-Beet: ' + eigen._beetgeo.beete.length + ' Beete des Zwillings gelten, Beet-Fruchtfolge gerechnet' };
     },
   },
-  // ══ v33.131 · PLANER V4 — der Code plant, die KI verfeinert (docs/PLANER-V4.md) ════════════════════
+  // ══ v33.134 · PLANER V4 — der Code plant, die KI verfeinert (docs/PLANER-V4.md) ════════════════════
   // Jeder Fall stellt den Tag selbst (_heute): was „jetzt waechst", haengt sonst am Kalender des Rechners.
   {
     name: 'V4 · Wunschleser: Mengen, Verbote mit Liste, Allergie, Ziele, Personen, Mundart und drei Sprachen — und was er nicht kennt, sagt er',
@@ -893,7 +893,7 @@ const FAELLE = [
     lauf: async () => {
       const f = [], alt = { g: gardens, p: plantings }, warte = ms => new Promise(r => setTimeout(r, ms));
       try {
-        gardens = [{ id: 'g', name: 'Test', width: 4, length: 3, nord: 'oben', dinge: [{ id: 'h', art: 'haus', x_m: 0, y_m: 3.2, w_m: 5, h_m: 3, hoch_m: 6 }] }]; plantings = [{ id: 'g3p', gardenId: 'g', name: 'Tomate', count: 4, date: _gsDayKey(new Date(Date.now() - 50 * 864e5)), x_m: 0.2, y_m: 0.2, w_m: 1.2, h_m: 1, tasks: { water: { active: true, intervalDays: 2, lastDone: new Date(Date.now() - 6 * 864e5).toISOString() } } }];
+        gardens = [{ id: 'g', name: 'Test', kind: 'gewaechshaus', width: 4, length: 3, nord: 'oben', dinge: [{ id: 'h', art: 'haus', x_m: 0, y_m: 3.2, w_m: 5, h_m: 3, hoch_m: 6 }] }]; plantings = [{ id: 'g3p', gardenId: 'g', name: 'Tomate', count: 4, date: _gsDayKey(new Date(Date.now() - 50 * 864e5)), x_m: 0.2, y_m: 0.2, w_m: 1.2, h_m: 1, tasks: { water: { active: true, intervalDays: 2, lastDone: new Date(Date.now() - 6 * 864e5).toISOString() } } }];
         const m = gsGartenModell(gardens[0]), soll = gsGetDueTasks().filter(t => t.days <= 0 && t.plant.gardenId === 'g').length; if (!soll || (m.faellig.g3p || []).length !== soll) f.push('fällig: ' + soll + ' / ' + (m.faellig.g3p || []).length);
         gsGarten3D('g'); for (let i = 0; i < 60 && !window._gsSim; i++) await warte(100); const s = window._gsSim; if (!s) return { ok: false, warum: 'Ansicht ging nicht auf' }; const t = document.getElementById('gs-sim-tag').textContent; if (!/^Heute · /.test(t) || Math.round(s.zustand.d) !== m.tag && Math.round(s.zustand.d) !== s.modell.tag) f.push('nicht heute: ' + t);
         if (!s.zustand.hoch.some(b => b.hoch === 6)) f.push('Haus fehlt in den Sonnenstunden'); s.bauTun('neu:baum'); if ((JSON.parse(localStorage.getItem('gs_gardens'))[0].dinge || []).length !== 2) f.push('Baum nicht gespeichert'); s.bauTun('weg'); if (JSON.parse(localStorage.getItem('gs_gardens'))[0].dinge.length !== 1) f.push('Baum nicht entfernt');

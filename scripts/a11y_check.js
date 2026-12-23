@@ -255,6 +255,9 @@ const PRUEFUNG = () => {
     let auf = false;
     try { auf = await p.evaluate(new Function('return (' + oeffne.toString() + ')()')); } catch (_) { auf = false; }
     await p.waitForTimeout(600);
+    // Die Tastatur-Nachruestung laeuft in Leerlaufzeit (spaetestens nach 1,5 s). Rechnet die App gerade (Warnung der
+    // Zutaten im Rezept), mass eine feste Frist den Stand davor: 41 Funde, 80 ms spaeter 0. Kommt sie nie, bleibt es rot.
+    for (let i = 0; i < 12 && await p.evaluate(() => !!document.querySelector('#app [onclick]:not([data-tast])')); i++) await p.waitForTimeout(250);
     if (!auf) { jeFenster[name] = 'ging nicht auf'; rot++; continue; }
     const f = await p.evaluate(PRUEFUNG);
     // Ohne diese Zahl sieht ein Fenster, das gar nicht aufging, genauso aus

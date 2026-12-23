@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-08-95f2",
+  "art": "frage",
+  "datum": "2026-12-08",
+  "zeit": "17:17:00",
+  "von": "sitzung/claude/scanner-ec8bbd66",
+  "stand": "v33.102",
+  "titel": "Scanner: braucht ein Pflanzen-Scanner den Knopf „Wechseln“ (Frontkamera)?",
+  "an": "fernando",
+  "haengt_daran": "ob die untere Leiste von vier auf drei Knöpfe schrumpfen darf. gsToggleCamera wechselt zwischen Rück- und Frontkamera; seine Funktion ist geklärt, sein Nutzen für eine Pflanzenbestimmung nicht. v33.102 lässt ihn stehen (Entscheidung, keine Code-Frage)."
+}

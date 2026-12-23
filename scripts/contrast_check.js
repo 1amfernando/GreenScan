@@ -341,7 +341,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
         res.innerHTML = gsPPrenderPlan(plan, _gsPP.data);
         return res;
       }],
-      // v33.131 (Planer V4): der gerechnete Plan mit Wunsch-Tafel, Beetplan im Massstab (Schrift auf Farbfeldern) und
+      // v33.134 (Planer V4): der gerechnete Plan mit Wunsch-Tafel, Beetplan im Massstab (Schrift auf Farbfeldern) und
       // Hinweisband — und das Formular mit allen Arten von Marken (verstanden, verboten, unzeitig, unbekannt, gewaehlt).
       ['planer-v4', () => {
         openGardenAI(); const s = (i, v) => { const e = document.getElementById(i); if (e) e.value = v; };
@@ -537,11 +537,12 @@ async function medianFarben(leser, pngBuffer, punkte) {
         // Beispieldaten aus scripts/_seed.js liegen hier NICHT. Ein Fall, der
         // `plant_seed_1` sucht, findet nichts und misst nichts (erster Lauf:
         // „Fenster uebersprungen"). Also Garten und Pflanzung selbst anlegen.
+        // Winterhart: eine Zucchini im Freien hat ausserhalb ihrer Saison keine Aufgabe mehr — der Fall stellte im Dezember nichts her.
         try {
           if (typeof gardens !== 'undefined' && Array.isArray(gardens) && !gardens.some(g => g && g.id === 'g-kontrast'))
             gardens.push({ id: 'g-kontrast', name: 'Balkon', kind: 'balkon' });
           if (typeof plantings !== 'undefined' && Array.isArray(plantings) && !plantings.some(x => x && x.id === 'p-kontrast'))
-            plantings.push({ id: 'p-kontrast', gardenId: 'g-kontrast', name: 'Zucchini', date: new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), added: new Date(Date.now() - 30 * 864e5).toISOString(),
+            plantings.push({ id: 'p-kontrast', gardenId: 'g-kontrast', name: 'Lavendel', date: new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), added: new Date(Date.now() - 30 * 864e5).toISOString(),
               tasks: { water: { active: true, intervalDays: 2, lastDone: new Date(Date.now() - 3 * 864e5).toISOString() } } });
         } catch (_) {}
         const zeiten = [], regen = [];

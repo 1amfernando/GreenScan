@@ -1,6 +1,6 @@
 # KI-Planer V4 — der Code plant, die KI verfeinert
 
-> Stand 22.12.2026 · seit v33.131 · löst den Ablauf aus `docs/PLANER-V3.md` ab. Das Prüfwerk von dort (R1–R12) gilt weiter.
+> Stand 22.12.2026 · seit v33.134 · löst den Ablauf aus `docs/PLANER-V3.md` ab. Das Prüfwerk von dort (R1–R12) gilt weiter.
 
 **Auftrag (Fernando):** ein High-End-Werkzeug, das auf Wünsche eingeht, selber nachhilft, nur empfiehlt, was in der Jahreszeit
 wächst und sich verträgt, die Masse ernst nimmt — und den Garten als Simulation zeigt, in die man hineinzoomen kann.
