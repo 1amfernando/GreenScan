@@ -348,6 +348,10 @@ input, textarea, select {
 }
 #tr-kat { color: #fff !important; }   /* v33.126: „Üben“ ist immer dunkel, die Regel darueber machte die Auswahl unlesbar */
 #tr-kat option { color: #111; background: #fff; }
+/* Platzhalter: ohne diese Regel nimmt der Browser #757575, auf --input-bg 4,48:1. */
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+/* Das Suchfeld liegt hell auf dem gruenen Kopf; die Regel oben faerbte seine Schrift dunkel (2,94:1). */
+body:not(.dark) #search-input, body:not(.dark) #search-input::placeholder { color: #fff !important; }
 body.dark input, body.dark textarea, body.dark select {
   background: var(--input-bg) !important;
   color: var(--text) !important;
@@ -355,7 +359,7 @@ body.dark input, body.dark textarea, body.dark select {
 }
 body.dark input::placeholder, body.dark textarea::placeholder {
   color: var(--muted) !important;
-  opacity: 0.8;
+  opacity: 1;
 }
 
 body.dark .recipe-card, body.dark .plant-card, body.dark .settings-card {
@@ -2424,7 +2428,7 @@ body.dark #screen-home .hero #home-hero-title{color:var(--text);}
 .splash-bar-wrap { width: 178px; animation: splUp .7s ease .52s both; }
 .splash-bar-track { width:100%; height:4px; background: rgba(255,255,255,.10); border-radius:var(--r-pill); overflow:hidden; }
 .splash-bar { height:100%; width:0; border-radius:var(--r-pill); background: linear-gradient(90deg,#1f6b2f,#66bb6a,#a5d6a7); background-size:220% 100%; box-shadow:var(--elev-2); transition: width var(--dur-slow) cubic-bezier(.4,0,.2,1); animation: splBarShimmer 1.9s linear infinite; }
-.splash-check { font-size: var(--fs-sm); color: rgba(255,255,255,.45); min-height: 18px; transition: color var(--dur-slow); margin-top: 16px; letter-spacing:.3px; animation: splUp .7s ease .62s both; }
+.splash-check { font-size: var(--fs-sm); color: rgba(255,255,255,.7); min-height: 18px; transition: color var(--dur-slow); margin-top: 16px; letter-spacing:.3px; animation: splUp .7s ease .62s both; }
 .splash-check.ok { color: #7cc480; }
 
 @keyframes splLogoIn { 0%{transform:scale(.55);opacity:0} 70%{transform:scale(1.06)} 100%{transform:scale(1);opacity:1} }
@@ -3126,7 +3130,7 @@ window._gsArtenFehlstart = function () {
     </div>
   </div>
   <div class="splash-check" id="splash-check">🌱 Starte App…</div>
-  <div style="position:absolute;bottom:26px;font-size:var(--fs-xs);letter-spacing:.5px;color:rgba(165,214,167,.42);">Schweizer Arten · Made with ❤️ in Chur</div>
+  <div style="position:absolute;bottom:26px;font-size:var(--fs-xs);letter-spacing:.5px;color:rgba(165,214,167,.75);">Schweizer Arten · Made with ❤️ in Chur</div>
 </div>
 
 
