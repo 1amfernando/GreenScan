@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-22-1d09faeb",
+  "art": "befund",
+  "datum": "2026-12-22",
+  "zeit": "12:36:10",
+  "von": "sitzung/claude/aufgaben-saison-mond",
+  "stand": "v33.120",
+  "titel": "garden-scan-analyze verlangt weiter „Aussaat NUR an passenden Tagen“ nach dem Mond, während die App keine Mondwirkung mehr zusagt",
+  "vorschlag": "Den Satz streichen und den Block als Tradition benennen; wirkt erst mit einer Auslieferung der Function.",
+  "beleg": [
+    "supabase/functions/garden-scan-analyze/index.ts Zeile 44, gelesen am 22.12.2026; Rest von 2026-12-22-aa722c92 (Vorschlag 4), die Vorschläge 1 bis 3 sind mit PR #404 erledigt"
+  ],
+  "stichworte": [
+    "mondkalender",
+    "edge-function",
+    "prompt"
+  ],
+  "anker": [
+    {
+      "datei": "supabase/functions/garden-scan-analyze/index.ts",
+      "text": "Empfehle dem User die Aussaat NUR an passenden Tagen."
+    }
+  ]
+}

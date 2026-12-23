@@ -1,0 +1,555 @@
+id,name,lat,kategorie,quelle,aehnlichster_name_gbif
+FD0207,Ahorn,Acer fraxinifolia,baum,Schmeil/Fitschen,Acer fraxinifolium
+FD0559,Froschlöffel,Alisma sagittifolia,wildpflanze,Schmeil/Fitschen,Alisma sagittifolium
+FD0560,Froschlöffel,Alisma umbellatus,wildpflanze,Schmeil/Fitschen,
+FD0697,Meirich,Alsine jaquini,wildpflanze,Schmeil/Fitschen,Alsine jacquinii
+FD0718,Amarant,Amarantus caudatus,wildpflanze,Schmeil/Fitschen,Amaranthus caudatus
+FD0717,Amarant,Amarantus paniculatus,wildpflanze,Schmeil/Fitschen,Amaranthus paniculatus
+FD1282,Archierácium,Archieracium alpinum,wildpflanze,Schmeil/Fitschen,
+FD1286,Archierácium,Archieracium bifidum,wildpflanze,Schmeil/Fitschen,
+FD1293,Archierácium,Archieracium boreale,wildpflanze,Schmeil/Fitschen,
+FD1283,Archierácium,Archieracium bructerum,wildpflanze,Schmeil/Fitschen,
+FD1292,Archierácium,Archieracium laevigatum,wildpflanze,Schmeil/Fitschen,
+FD1285,Archierácium,Archieracium murorum,wildpflanze,Schmeil/Fitschen,
+FD1290,Archierácium,Archieracium prenanthoides,wildpflanze,Schmeil/Fitschen,
+FD1289,Archierácium,Archieracium ramosum,wildpflanze,Schmeil/Fitschen,
+FD1287,Archierácium,Archieracium saxifragum,wildpflanze,Schmeil/Fitschen,
+FD1284,Archierácium,Archieracium schmidtii,wildpflanze,Schmeil/Fitschen,
+FD1291,Archierácium,Archieracium umbellatum,wildpflanze,Schmeil/Fitschen,
+FD1288,Archierácium,Archieracium vulgatum,wildpflanze,Schmeil/Fitschen,
+FD1029,Bärentraube,Arctostaphylos uva,wildpflanze,Schmeil/Fitschen,
+FD0562,Aronstab,Arum calamus,wildpflanze,Schmeil/Fitschen,
+FD0561,Aronstab,Arum palustris,wildpflanze,Schmeil/Fitschen,
+FD1430,Schildfarn,Aspidium filix,wildpflanze,Schmeil/Fitschen,Aspidium filix-mas
+FD0963,Tragant,Astragalus arenaria,wildpflanze,Schmeil/Fitschen,Astragalus arenarius
+FD0959,Tragant,Astragalus excapus,wildpflanze,Schmeil/Fitschen,Astragalus exscapus
+FD0727,Melde,Atriplex arenarium,wildpflanze,Schmeil/Fitschen,
+FD0723,Melde,Atriplex bastatum,wildpflanze,Schmeil/Fitschen,
+FD0728,Melde,Atriplex laciniatum,wildpflanze,Schmeil/Fitschen,Atriplex laciniata
+FD0722,Melde,Atriplex litorale,wildpflanze,Schmeil/Fitschen,Atriplex littoralis
+FD0724,Melde,Atriplex oblongifolium,wildpflanze,Schmeil/Fitschen,Atriplex oblongifolia
+FD0725,Melde,Atriplex patulum,wildpflanze,Schmeil/Fitschen,Atriplex patula
+FD0730,Melde,Atriplex roseum,wildpflanze,Schmeil/Fitschen,Atriplex rosea
+FD0729,Melde,Atriplex tataricum,wildpflanze,Schmeil/Fitschen,Atriplex tatarica
+FD1206,Zweizahn,Bidens connatus,wildpflanze,Schmeil/Fitschen,Bidens connata
+FD1207,Zweizahn,Bidens frondosus,wildpflanze,Schmeil/Fitschen,Bidens frondosa
+FD1209,Zweizahn,Bidens radiatus,wildpflanze,Schmeil/Fitschen,Bidens radiata
+FD1208,Zweizahn,Bidens tripartitus,wildpflanze,Schmeil/Fitschen,Bidens tripartita
+MO121,Glänzendes Astmoos,Brotherella recurvirostra,moos,,
+W422,Strandsimse,Bulboschoenus maritimus,wildpflanze,,Bulboschoenus maritima
+FD0359,Heide,Calluna calyculata,wildpflanze,Schmeil/Fitschen,
+FD0355,Heide,Calluna carnea,wildpflanze,Schmeil/Fitschen,
+FD0358,Heide,Calluna polifolia,wildpflanze,Schmeil/Fitschen,
+FD0356,Heide,Calluna tetralix,wildpflanze,Schmeil/Fitschen,
+FD0357,Heide,Calluna uva,wildpflanze,Schmeil/Fitschen,
+FD0853,Candicántes,Candicantes candicans,wildpflanze,Schmeil/Fitschen,
+FD0854,Candicántes,Candicantes grabowskii,wildpflanze,Schmeil/Fitschen,
+FD0855,Candicántes,Candicantes phyllostachys,wildpflanze,Schmeil/Fitschen,
+FD0856,Candicántes,Candicantes silesiacus,wildpflanze,Schmeil/Fitschen,
+FD0852,Candicántes,Candicantes thyrsoideus,wildpflanze,Schmeil/Fitschen,
+FD0770,Schaumkraut,Cardamine silvatica,wildpflanze,Schmeil/Fitschen,
+FL117,Schnee-Cladonie,Cladonia nivalis,flechte,,
+F267,Grauer Tintling,Coprinellus atramentarius,pilz,Hennig/Kreisel Nr.23,
+FD0681,Nelke,Coronaria flos,wildpflanze,Schmeil/Fitschen,
+FD0605,Krokus,Crocus communis,wildpflanze,Schmeil/Fitschen,
+FD0615,Krokus,Crocus germanica,wildpflanze,Schmeil/Fitschen,
+FD0609,Krokus,Crocus graminea,wildpflanze,Schmeil/Fitschen,
+FD0607,Krokus,Crocus imbricatus,wildpflanze,Schmeil/Fitschen,
+FD0613,Krokus,Crocus pallida,wildpflanze,Schmeil/Fitschen,Crocus pallidus
+FD0606,Krokus,Crocus paluster,wildpflanze,Schmeil/Fitschen,
+FD0608,Krokus,Crocus pseudacorus,wildpflanze,Schmeil/Fitschen,
+FD0612,Krokus,Crocus pumila,wildpflanze,Schmeil/Fitschen,Crocus pumilus
+FD0616,Krokus,Crocus sambucina,wildpflanze,Schmeil/Fitschen,
+FD0610,Krokus,Crocus sibirica,wildpflanze,Schmeil/Fitschen,Crocus sibiricus
+FD0611,Krokus,Crocus spuria,wildpflanze,Schmeil/Fitschen,
+FD0617,Krokus,Crocus squalens,wildpflanze,Schmeil/Fitschen,
+FD0614,Krokus,Crocus variegata,wildpflanze,Schmeil/Fitschen,Crocus variegatus
+FD0517,Kürbis,Cucurbita melo,wildpflanze,Schmeil/Fitschen,
+FD0516,Kürbis,Cucurbita sativus,wildpflanze,Schmeil/Fitschen,
+HP517,Kahnorchidee,Cymbidium hybrid,hauspflanze,,
+FD0553,Karde,Dipsacus australis,wildpflanze,Schmeil/Fitschen,Diplacus australis
+FD0552,Karde,Dipsacus silvatica,wildpflanze,Schmeil/Fitschen,
+HP407,Echter Echeveria perle,Echeveria perle,hauspflanze,,
+HP373,Echter Echinopsis hybrid,Echinopsis hybrid,hauspflanze,,
+FD1372,Goldstern,Gagea spathacca,wildpflanze,Schmeil/Fitschen,Gagea spathacea
+FD0601,Schneeglöckchen,Galanthus aestivum,wildpflanze,Schmeil/Fitschen,
+FD0602,Schneeglöckchen,Galanthus pseudonarcissus,wildpflanze,Schmeil/Fitschen,
+FD0600,Schneeglöckchen,Galanthus vernum,wildpflanze,Schmeil/Fitschen,Galanthus vernus
+FD1399,Siegwurz,Gladiolus paluster,wildpflanze,Schmeil/Fitschen,Gladiolus palustris
+HP408,Echter Graptoveria,Graptoveria opalina,hauspflanze,,
+HP029,Amaryllis (Ritterstern),Hippeastrum hybrid,hauspflanze,HP.29,Hippeastrum hybridum
+FD0592,Binse,Juncus albida,wildpflanze,Schmeil/Fitschen,Juncus albidus
+FD0593,Binse,Juncus angustifolia,wildpflanze,Schmeil/Fitschen,Juncus angustifolius
+FD0595,Binse,Juncus maxima,wildpflanze,Schmeil/Fitschen,Juncus maximus
+FD0598,Binse,Juncus multiflora,wildpflanze,Schmeil/Fitschen,Juncus multiflorus
+FD0591,Binse,Juncus nemorosa,wildpflanze,Schmeil/Fitschen,
+FD0594,Binse,Juncus nivea,wildpflanze,Schmeil/Fitschen,Juncus niveus
+FD0589,Binse,Juncus pilosa,wildpflanze,Schmeil/Fitschen,Juncus pilosus
+FD0596,Binse,Juncus silvatica,wildpflanze,Schmeil/Fitschen,Juncus sylvaticus
+FD0597,Binse,Juncus spadicea,wildpflanze,Schmeil/Fitschen,
+FD0590,Binse,Juncus spicata,wildpflanze,Schmeil/Fitschen,Juncus spicatus
+FD0666,Wacholder,Juniperus decidua,baum,Schmeil/Fitschen,
+FD0663,Wacholder,Juniperus nigra,baum,Schmeil/Fitschen,
+FD0662,Wacholder,Juniperus strobus,baum,Schmeil/Fitschen,
+FD0898,Koehleriáni,Koehleriani adornatus,wildpflanze,Schmeil/Fitschen,
+FD0895,Koehleriáni,Koehleriani apricus,wildpflanze,Schmeil/Fitschen,
+FD0893,Koehleriáni,Koehleriani bavaricus,wildpflanze,Schmeil/Fitschen,
+FD0890,Koehleriáni,Koehleriani fusco-ater,wildpflanze,Schmeil/Fitschen,
+FD0894,Koehleriáni,Koehleriani hostilis,wildpflanze,Schmeil/Fitschen,
+FD0897,Koehleriáni,Koehleriani hystrix,wildpflanze,Schmeil/Fitschen,
+FD0896,Koehleriáni,Koehleriani mikanii,wildpflanze,Schmeil/Fitschen,
+FD0899,Koehleriáni,Koehleriani pilocarpus,wildpflanze,Schmeil/Fitschen,
+FD0892,Koehleriáni,Koehleriani pygmaeopsis,wildpflanze,Schmeil/Fitschen,
+FD0891,Koehleriáni,Koehleriani rosaceus,wildpflanze,Schmeil/Fitschen,
+PI344,Feuerschirmling,Lepiota flammeatincta,pilz,,Lepiota flammeotincta
+F173,Echter Violettschirmling,Lepiota lilacifolia,pilz,S.490,
+FD0391,Rainweide,Ligustrum vulgaris,baum,Schmeil/Fitschen,Ligustrum vulgare
+FD1038,Seekanne,Limnanthemum nymphaeoides,wildpflanze,Schmeil/Fitschen,Limnanthemum nymphoides
+FD0203,Lein,Linum linoides,wildpflanze,Schmeil/Fitschen,
+FD0007,Riemenblume,Loranthus album,wildpflanze,Schmeil/Fitschen,
+FD0670,Kleefarn,Marsilea globulifera,wildpflanze,Schmeil/Fitschen,
+FD0113,Levkoje,Matthiola aizoides,wildpflanze,Schmeil/Fitschen,
+FD0102,Levkoje,Matthiola alba,wildpflanze,Schmeil/Fitschen,
+FD0065,Levkoje,Matthiola albida,wildpflanze,Schmeil/Fitschen,Matthiola alaica
+FD0064,Levkoje,Matthiola alpina,wildpflanze,Schmeil/Fitschen,Matthiola alaica
+FD0071,Levkoje,Matthiola amara,wildpflanze,Schmeil/Fitschen,
+FD0049,Levkoje,Matthiola amphibium,wildpflanze,Schmeil/Fitschen,
+FD0051,Levkoje,Matthiola anceps,wildpflanze,Schmeil/Fitschen,
+FD0118,Levkoje,Matthiola anglica,wildpflanze,Schmeil/Fitschen,Matthiola angelica
+FD0121,Levkoje,Matthiola aquatica,wildpflanze,Schmeil/Fitschen,
+FD0055,Levkoje,Matthiola arcuata,wildpflanze,Schmeil/Fitschen,
+FD0059,Levkoje,Matthiola arenosa,wildpflanze,Schmeil/Fitschen,
+FD0117,Levkoje,Matthiola armoracia,wildpflanze,Schmeil/Fitschen,
+FD0052,Levkoje,Matthiola armoracloides,wildpflanze,Schmeil/Fitschen,
+FD0066,Levkoje,Matthiola auriculata,wildpflanze,Schmeil/Fitschen,
+FD0095,Levkoje,Matthiola austriaca,wildpflanze,Schmeil/Fitschen,Matthiola australis
+FD0048,Levkoje,Matthiola austriacum,wildpflanze,Schmeil/Fitschen,Matthiola australis
+FD0061,Levkoje,Matthiola bellidifolia,wildpflanze,Schmeil/Fitschen,
+FD0075,Levkoje,Matthiola bulbifera,wildpflanze,Schmeil/Fitschen,
+FD0131,Levkoje,Matthiola bursa,wildpflanze,Schmeil/Fitschen,
+FD0087,Levkoje,Matthiola cheiranthoides,wildpflanze,Schmeil/Fitschen,
+FD0101,Levkoje,Matthiola cheiranthus,wildpflanze,Schmeil/Fitschen,
+FD0058,Levkoje,Matthiola ciliata,wildpflanze,Schmeil/Fitschen,
+FD0084,Levkoje,Matthiola columnae,wildpflanze,Schmeil/Fitschen,
+FD0136,Levkoje,Matthiola corvini,wildpflanze,Schmeil/Fitschen,
+FD0093,Levkoje,Matthiola crepidifolium,wildpflanze,Schmeil/Fitschen,
+FD0116,Levkoje,Matthiola danica,wildpflanze,Schmeil/Fitschen,
+FD0129,Levkoje,Matthiola densiflorum,wildpflanze,Schmeil/Fitschen,
+FD0133,Levkoje,Matthiola didymus,wildpflanze,Schmeil/Fitschen,
+FD0078,Levkoje,Matthiola digitata,wildpflanze,Schmeil/Fitschen,
+FD0130,Levkoje,Matthiola draba,wildpflanze,Schmeil/Fitschen,
+FD0100,Levkoje,Matthiola elongata,wildpflanze,Schmeil/Fitschen,
+FD0137,Levkoje,Matthiola erucago,wildpflanze,Schmeil/Fitschen,
+FD0068,Levkoje,Matthiola gerardi,wildpflanze,Schmeil/Fitschen,
+FD0125,Levkoje,Matthiola graminifolium,wildpflanze,Schmeil/Fitschen,
+FD0088,Levkoje,Matthiola hieracifolium,wildpflanze,Schmeil/Fitschen,
+FD0067,Levkoje,Matthiola hirsuta,wildpflanze,Schmeil/Fitschen,
+FD0072,Levkoje,Matthiola impatiens,wildpflanze,Schmeil/Fitschen,
+FD0103,Levkoje,Matthiola incanum,wildpflanze,Schmeil/Fitschen,Matthiola incana
+FD0082,Levkoje,Matthiola irio,wildpflanze,Schmeil/Fitschen,
+FD0123,Levkoje,Matthiola laevigata,wildpflanze,Schmeil/Fitschen,
+FD0126,Levkoje,Matthiola latifolium,wildpflanze,Schmeil/Fitschen,
+FD0138,Levkoje,Matthiola maritima,wildpflanze,Schmeil/Fitschen,
+FD0079,Levkoje,Matthiola matronalis,wildpflanze,Schmeil/Fitschen,
+FD0119,Levkoje,Matthiola microcarpa,wildpflanze,Schmeil/Fitschen,Matthiola macrocarpa
+FD0110,Levkoje,Matthiola montanum,wildpflanze,Schmeil/Fitschen,Matthiola montana
+FD0107,Levkoje,Matthiola muralis,wildpflanze,Schmeil/Fitschen,
+FD0099,Levkoje,Matthiola napus,wildpflanze,Schmeil/Fitschen,
+FD0114,Levkoje,Matthiola nemorosa,wildpflanze,Schmeil/Fitschen,
+FD0096,Levkoje,Matthiola nigra,wildpflanze,Schmeil/Fitschen,
+FD0105,Levkoje,Matthiola obtusangulum,wildpflanze,Schmeil/Fitschen,
+FD0092,Levkoje,Matthiola odoratum,wildpflanze,Schmeil/Fitschen,Matthiola odorata
+FD0045,Levkoje,Matthiola officinale,wildpflanze,Schmeil/Fitschen,
+FD0086,Levkoje,Matthiola officinalis,wildpflanze,Schmeil/Fitschen,
+FD0097,Levkoje,Matthiola oleracea,wildpflanze,Schmeil/Fitschen,
+FD0085,Levkoje,Matthiola orientale,wildpflanze,Schmeil/Fitschen,
+FD0094,Levkoje,Matthiola orientalis,wildpflanze,Schmeil/Fitschen,
+FD0046,Levkoje,Matthiola palustre,wildpflanze,Schmeil/Fitschen,
+FD0062,Levkoje,Matthiola pauciflora,wildpflanze,Schmeil/Fitschen,
+FD0124,Levkoje,Matthiola perfoliatum,wildpflanze,Schmeil/Fitschen,
+FD0076,Levkoje,Matthiola pinnata,wildpflanze,Schmeil/Fitschen,
+FD0104,Levkoje,Matthiola pollichii,wildpflanze,Schmeil/Fitschen,
+FD0053,Levkoje,Matthiola praecox,wildpflanze,Schmeil/Fitschen,
+FD0132,Levkoje,Matthiola procumbens,wildpflanze,Schmeil/Fitschen,
+FD0047,Levkoje,Matthiola pyrenaicum,wildpflanze,Schmeil/Fitschen,
+FD0098,Levkoje,Matthiola rapa,wildpflanze,Schmeil/Fitschen,
+FD0140,Levkoje,Matthiola raphanistrum,wildpflanze,Schmeil/Fitschen,
+FD0112,Levkoje,Matthiola rediviva,wildpflanze,Schmeil/Fitschen,
+FD0091,Levkoje,Matthiola repandum,wildpflanze,Schmeil/Fitschen,
+FD0070,Levkoje,Matthiola resedifolia,wildpflanze,Schmeil/Fitschen,
+FD0128,Levkoje,Matthiola ruderale,wildpflanze,Schmeil/Fitschen,
+FD0139,Levkoje,Matthiola rugosum,wildpflanze,Schmeil/Fitschen,
+FD0120,Levkoje,Matthiola sativa,wildpflanze,Schmeil/Fitschen,
+FD0127,Levkoje,Matthiola sativum,wildpflanze,Schmeil/Fitschen,
+FD0141,Levkoje,Matthiola sativus,wildpflanze,Schmeil/Fitschen,
+FD0109,Levkoje,Matthiola saxatile,wildpflanze,Schmeil/Fitschen,Matthiola saxatilis
+FD0074,Levkoje,Matthiola silvatica,wildpflanze,Schmeil/Fitschen,
+FD0050,Levkoje,Matthiola silvestre,wildpflanze,Schmeil/Fitschen,
+FD0083,Levkoje,Matthiola sinapistrum,wildpflanze,Schmeil/Fitschen,
+FD0081,Levkoje,Matthiola sophia,wildpflanze,Schmeil/Fitschen,
+FD0054,Levkoje,Matthiola stricta,wildpflanze,Schmeil/Fitschen,Matthiola sericea
+FD0080,Levkoje,Matthiola strictissimum,wildpflanze,Schmeil/Fitschen,
+FD0089,Levkoje,Matthiola strictum,wildpflanze,Schmeil/Fitschen,Matthiola sericea
+FD0106,Levkoje,Matthiola tenuifolia,wildpflanze,Schmeil/Fitschen,Matthiola tenuiflora
+FD0134,Levkoje,Matthiola tinctoria,wildpflanze,Schmeil/Fitschen,
+FD0069,Levkoje,Matthiola trifolia,wildpflanze,Schmeil/Fitschen,
+FD0063,Levkoje,Matthiola turrita,wildpflanze,Schmeil/Fitschen,
+FD0115,Levkoje,Matthiola verna,wildpflanze,Schmeil/Fitschen,
+FD0108,Levkoje,Matthiola viminea,wildpflanze,Schmeil/Fitschen,
+FD0090,Levkoje,Matthiola virgatum,wildpflanze,Schmeil/Fitschen,
+FD0398,Bitter- oder Fieberklee,Menyanthes asclepiadea,wildpflanze,Schmeil/Fitschen,
+FD0403,Bitter- oder Fieberklee,Menyanthes aspera,wildpflanze,Schmeil/Fitschen,
+FD0410,Bitter- oder Fieberklee,Menyanthes axillaris,wildpflanze,Schmeil/Fitschen,
+FD0401,Bitter- oder Fieberklee,Menyanthes baltica,wildpflanze,Schmeil/Fitschen,
+FD0406,Bitter- oder Fieberklee,Menyanthes carpatica,wildpflanze,Schmeil/Fitschen,
+FD0393,Bitter- oder Fieberklee,Menyanthes ciliata,wildpflanze,Schmeil/Fitschen,
+FD0394,Bitter- oder Fieberklee,Menyanthes cruciata,wildpflanze,Schmeil/Fitschen,
+FD0411,Bitter- oder Fieberklee,Menyanthes filiformis,wildpflanze,Schmeil/Fitschen,
+FD0402,Bitter- oder Fieberklee,Menyanthes germanica,wildpflanze,Schmeil/Fitschen,
+FD0412,Bitter- oder Fieberklee,Menyanthes linariifolia,wildpflanze,Schmeil/Fitschen,
+FD0408,Bitter- oder Fieberklee,Menyanthes lingulata,wildpflanze,Schmeil/Fitschen,
+FD0413,Bitter- oder Fieberklee,Menyanthes litoralis,wildpflanze,Schmeil/Fitschen,
+FD0409,Bitter- oder Fieberklee,Menyanthes livonica,wildpflanze,Schmeil/Fitschen,
+FD0395,Bitter- oder Fieberklee,Menyanthes lutea,wildpflanze,Schmeil/Fitschen,
+FD0404,Bitter- oder Fieberklee,Menyanthes norica,wildpflanze,Schmeil/Fitschen,
+FD0392,Bitter- oder Fieberklee,Menyanthes nymphaeoides,wildpflanze,Schmeil/Fitschen,Menyanthes nymphoides
+FD0397,Bitter- oder Fieberklee,Menyanthes pneumonanthe,wildpflanze,Schmeil/Fitschen,
+FD0405,Bitter- oder Fieberklee,Menyanthes sturmiana,wildpflanze,Schmeil/Fitschen,
+FD0407,Bitter- oder Fieberklee,Menyanthes uliginosa,wildpflanze,Schmeil/Fitschen,
+FD0399,Bitter- oder Fieberklee,Menyanthes utriculosa,wildpflanze,Schmeil/Fitschen,
+HP523,Stiefmütterchen-Orchidee,Miltoniopsis hybrid,hauspflanze,,
+PI_MH01,Schweizer Morchel,Morchella helvetica,pilz,Mycologia 2024: Morchella helvetica sp. nov.,
+FD0764,Kresse,Nasturtium armoracloides,wildpflanze,Schmeil/Fitschen,Nasturtium armoracioides
+FD0762,Kresse,Nasturtium silvestre,wildpflanze,Schmeil/Fitschen,
+FD0819,Eschenahorn,Negundo fraxinifolia,baum,Schmeil/Fitschen,Negundo fraxinifolium
+FD0754,Teichrose,Nuphar luteum,wildpflanze,Schmeil/Fitschen,Nuphar lutea
+FD0755,Teichrose,Nuphar pumilum,wildpflanze,Schmeil/Fitschen,Nuphar pumila
+FD0650,Knabenkraut,Orchis abortivum,wildpflanze,Schmeil/Fitschen,Orchis abortiva
+FD0649,Knabenkraut,Orchis antropophora,wildpflanze,Schmeil/Fitschen,Orchis anthropophora
+FD0642,Knabenkraut,Orchis aranifera,wildpflanze,Schmeil/Fitschen,
+FD0648,Knabenkraut,Orchis hircinum,wildpflanze,Schmeil/Fitschen,Orchis hircina
+FD0658,Knabenkraut,Orchis innata,wildpflanze,Schmeil/Fitschen,Orchis intacta
+FD0656,Knabenkraut,Orchis nidus,wildpflanze,Schmeil/Fitschen,
+FD0654,Knabenkraut,Orchis ovata,wildpflanze,Schmeil/Fitschen,Orchis ovalis
+FD0653,Knabenkraut,Orchis rubiginosa,wildpflanze,Schmeil/Fitschen,
+FD0637,Knabenkraut,Orchis viride,wildpflanze,Schmeil/Fitschen,Orchis viridis
+FD0968,Klauenschote,Ornithopus sativa,wildpflanze,Schmeil/Fitschen,Ornithopus sativus
+FD1152,Sommerwurz,Orobanche picrides,wildpflanze,Schmeil/Fitschen,Orobanche picridis
+FD1295,Hirse,Panicum crus,wildpflanze,Schmeil/Fitschen,
+HP007,Orchidee (Phalaenopsis),Phalaenopsis hybrid,hauspflanze,HP.7,Phalaenopsis hybrida
+FD0511,Fettkraut,Pinguicula minor,wildpflanze,Schmeil/Fitschen,Pinguicula minima
+FD0512,Fettkraut,Pinguicula ochroleuca,wildpflanze,Schmeil/Fitschen,
+FD0238,Eberesche,Pirus aria,wildpflanze,Schmeil/Fitschen,
+FD0236,Eberesche,Pirus aucuparia,wildpflanze,Schmeil/Fitschen,
+FD0240,Eberesche,Pirus latifolia,wildpflanze,Schmeil/Fitschen,
+FD0245,Eberesche,Pirus monogyna,wildpflanze,Schmeil/Fitschen,
+FD0239,Eberesche,Pirus mougeotii,wildpflanze,Schmeil/Fitschen,
+FD0243,Eberesche,Pirus nigra,wildpflanze,Schmeil/Fitschen,
+FD0246,Eberesche,Pirus oxyacantha,wildpflanze,Schmeil/Fitschen,
+FD0241,Eberesche,Pirus vulgaris,wildpflanze,Schmeil/Fitschen,Pinus vulgaris
+FD0014,Portulak,Portulaca minor,wildpflanze,Schmeil/Fitschen,Portulaca minuta
+FD0015,Portulak,Portulaca rivularis,wildpflanze,Schmeil/Fitschen,
+A062,Ähren-Laichkraut,Potamogeton spicatus,alge,,
+FD0886,Rádulae,Radulae babingtonii,wildpflanze,Schmeil/Fitschen,
+FD0885,Rádulae,Radulae corymbosus,wildpflanze,Schmeil/Fitschen,
+FD0880,Rádulae,Radulae echinatus,wildpflanze,Schmeil/Fitschen,
+FD0883,Rádulae,Radulae foliosus,wildpflanze,Schmeil/Fitschen,
+FD0888,Rádulae,Radulae fuscus,wildpflanze,Schmeil/Fitschen,
+FD0881,Rádulae,Radulae indusiatus,wildpflanze,Schmeil/Fitschen,
+FD0882,Rádulae,Radulae macrostachys,wildpflanze,Schmeil/Fitschen,Radula macrostachya
+FD0887,Rádulae,Radulae pallidus,wildpflanze,Schmeil/Fitschen,
+FD0879,Rádulae,Radulae radula,wildpflanze,Schmeil/Fitschen,
+FD0876,Rádulae,Radulae rudis,wildpflanze,Schmeil/Fitschen,
+FD0884,Rádulae,Radulae saltuum,wildpflanze,Schmeil/Fitschen,
+FD0877,Rádulae,Radulae scaber,wildpflanze,Schmeil/Fitschen,
+FD0878,Rádulae,Radulae tereticaulis,wildpflanze,Schmeil/Fitschen,
+FD0889,Rádulae,Radulae thyrsiflorus,wildpflanze,Schmeil/Fitschen,
+T098,Kreuzdorn,Rhamnus catharticus,baum,T.98,Rhamnus cathartica
+FD0218,Stachel- und Johannisbeere,Ribes aizoides,wildpflanze,Schmeil/Fitschen,
+FD0223,Stachel- und Johannisbeere,Ribes aizoon,wildpflanze,Schmeil/Fitschen,
+FD0231,Stachel- und Johannisbeere,Ribes bryoides,wildpflanze,Schmeil/Fitschen,
+FD0217,Stachel- und Johannisbeere,Ribes crenata,wildpflanze,Schmeil/Fitschen,
+FD0220,Stachel- und Johannisbeere,Ribes decipiens,wildpflanze,Schmeil/Fitschen,
+FD0216,Stachel- und Johannisbeere,Ribes gracilis,wildpflanze,Schmeil/Fitschen,
+FD0226,Stachel- und Johannisbeere,Ribes granulata,wildpflanze,Schmeil/Fitschen,
+FD0232,Stachel- und Johannisbeere,Ribes hirculus,wildpflanze,Schmeil/Fitschen,Ribes hirtellum
+FD0221,Stachel- und Johannisbeere,Ribes hypnoides,wildpflanze,Schmeil/Fitschen,
+FD0228,Stachel- und Johannisbeere,Ribes moschata,wildpflanze,Schmeil/Fitschen,Ribes moschatum
+FD0229,Stachel- und Johannisbeere,Ribes muscoides,wildpflanze,Schmeil/Fitschen,
+FD0230,Stachel- und Johannisbeere,Ribes mutata,wildpflanze,Schmeil/Fitschen,
+FD0224,Stachel- und Johannisbeere,Ribes nivalis,wildpflanze,Schmeil/Fitschen,Ribes niveum
+FD0219,Stachel- und Johannisbeere,Ribes oppositifolia,wildpflanze,Schmeil/Fitschen,
+FD0233,Stachel- und Johannisbeere,Ribes palustris,wildpflanze,Schmeil/Fitschen,
+FD0227,Stachel- und Johannisbeere,Ribes rotundifolia,wildpflanze,Schmeil/Fitschen,Ribes rotundifolium
+FD0222,Stachel- und Johannisbeere,Ribes stellaris,wildpflanze,Schmeil/Fitschen,
+FD0225,Stachel- und Johannisbeere,Ribes tridactylites,wildpflanze,Schmeil/Fitschen,
+FD0929,Rose,Rosa corlifolia,wildpflanze,Schmeil/Fitschen,
+FD0030,Ampfer,Rumex amphibium,wildpflanze,Schmeil/Fitschen,
+FD0040,Ampfer,Rumex aviculare,wildpflanze,Schmeil/Fitschen,
+FD0028,Ampfer,Rumex bistorta,wildpflanze,Schmeil/Fitschen,
+FD0042,Ampfer,Rumex convolvulus,wildpflanze,Schmeil/Fitschen,
+FD0033,Ampfer,Rumex danubiale,wildpflanze,Schmeil/Fitschen,
+FD0043,Ampfer,Rumex dumetorum,wildpflanze,Schmeil/Fitschen,Rumex dumosus
+FD0036,Ampfer,Rumex hydropiper,wildpflanze,Schmeil/Fitschen,
+FD0031,Ampfer,Rumex lapathifolium,wildpflanze,Schmeil/Fitschen,
+FD0038,Ampfer,Rumex minus,wildpflanze,Schmeil/Fitschen,
+FD0037,Ampfer,Rumex mite,wildpflanze,Schmeil/Fitschen,
+FD0034,Ampfer,Rumex nodosum,wildpflanze,Schmeil/Fitschen,
+FD0039,Ampfer,Rumex raji,wildpflanze,Schmeil/Fitschen,
+FD0041,Ampfer,Rumex tataricum,wildpflanze,Schmeil/Fitschen,Rumex talaricus
+FD0032,Ampfer,Rumex tomentosum,wildpflanze,Schmeil/Fitschen,Rumex tomentellus
+FD0029,Ampfer,Rumex viviparum,wildpflanze,Schmeil/Fitschen,Rumex viridis
+FD0208,Raute,Ruta albus,wildpflanze,Schmeil/Fitschen,
+FD0533,Ackerröte,Sherardia anglicum,wildpflanze,Schmeil/Fitschen,
+FD0521,Ackerröte,Sherardia aparine,wildpflanze,Schmeil/Fitschen,
+FD0536,Ackerröte,Sherardia aristatum,wildpflanze,Schmeil/Fitschen,
+FD0527,Ackerröte,Sherardia boreale,wildpflanze,Schmeil/Fitschen,
+FD0525,Ackerröte,Sherardia cruciata,wildpflanze,Schmeil/Fitschen,
+FD0523,Ackerröte,Sherardia cynanchica,wildpflanze,Schmeil/Fitschen,
+FD0522,Ackerröte,Sherardia glauca,wildpflanze,Schmeil/Fitschen,
+FD0537,Ackerröte,Sherardia mollugo,wildpflanze,Schmeil/Fitschen,
+FD0519,Ackerröte,Sherardia odorata,wildpflanze,Schmeil/Fitschen,
+FD0530,Ackerröte,Sherardia palustre,wildpflanze,Schmeil/Fitschen,
+FD0528,Ackerröte,Sherardia rotundifolium,wildpflanze,Schmeil/Fitschen,
+FD0532,Ackerröte,Sherardia sacharatum,wildpflanze,Schmeil/Fitschen,
+FD0538,Ackerröte,Sherardia saxatile,wildpflanze,Schmeil/Fitschen,
+FD0535,Ackerröte,Sherardia silvaticum,wildpflanze,Schmeil/Fitschen,
+FD0520,Ackerröte,Sherardia taurina,wildpflanze,Schmeil/Fitschen,
+FD0524,Ackerröte,Sherardia tinctoria,wildpflanze,Schmeil/Fitschen,
+FD0531,Ackerröte,Sherardia tricorne,wildpflanze,Schmeil/Fitschen,
+FD0529,Ackerröte,Sherardia uliginosum,wildpflanze,Schmeil/Fitschen,
+FD0526,Ackerröte,Sherardia vernum,wildpflanze,Schmeil/Fitschen,
+FD0534,Ackerröte,Sherardia verum,wildpflanze,Schmeil/Fitschen,
+FD1269,Gänsedistel,Sonchus paluster,wildpflanze,Schmeil/Fitschen,Sonchus palustris
+FD0857,Sprengeliáni,Sprengeliani cimbricus,wildpflanze,Schmeil/Fitschen,
+FD0859,Sprengeliáni,Sprengeliani echinocalyx,wildpflanze,Schmeil/Fitschen,
+FD0858,Sprengeliáni,Sprengeliani leyii,wildpflanze,Schmeil/Fitschen,
+FD0860,Sprengeliáni,Sprengeliani scanicus,wildpflanze,Schmeil/Fitschen,
+FD0388,Siebenstern,Trientalis alpina,wildpflanze,Schmeil/Fitschen,
+FD0381,Siebenstern,Trientalis auricula,wildpflanze,Schmeil/Fitschen,
+FD0379,Siebenstern,Trientalis carnea,wildpflanze,Schmeil/Fitschen,
+FD0373,Siebenstern,Trientalis coerulea,wildpflanze,Schmeil/Fitschen,
+FD0384,Siebenstern,Trientalis elatior,wildpflanze,Schmeil/Fitschen,
+FD0376,Siebenstern,Trientalis elongata,wildpflanze,Schmeil/Fitschen,
+FD0383,Siebenstern,Trientalis farinosa,wildpflanze,Schmeil/Fitschen,
+FD0378,Siebenstern,Trientalis lactea,wildpflanze,Schmeil/Fitschen,
+FD0390,Siebenstern,Trientalis maritima,wildpflanze,Schmeil/Fitschen,
+FD0377,Siebenstern,Trientalis maxima,wildpflanze,Schmeil/Fitschen,
+FD0382,Siebenstern,Trientalis minima,wildpflanze,Schmeil/Fitschen,
+FD0374,Siebenstern,Trientalis minimus,wildpflanze,Schmeil/Fitschen,
+FD0387,Siebenstern,Trientalis montana,wildpflanze,Schmeil/Fitschen,
+FD0372,Siebenstern,Trientalis nummularia,wildpflanze,Schmeil/Fitschen,
+FD0380,Siebenstern,Trientalis obtusifolia,wildpflanze,Schmeil/Fitschen,
+FD0385,Siebenstern,Trientalis officinalis,wildpflanze,Schmeil/Fitschen,
+FD0386,Siebenstern,Trientalis palustris,wildpflanze,Schmeil/Fitschen,
+FD0371,Siebenstern,Trientalis punctata,wildpflanze,Schmeil/Fitschen,
+FD0375,Siebenstern,Trientalis septentrionalis,wildpflanze,Schmeil/Fitschen,
+FD0369,Siebenstern,Trientalis thyrsiflora,wildpflanze,Schmeil/Fitschen,
+FD0389,Siebenstern,Trientalis valerandi,wildpflanze,Schmeil/Fitschen,
+FD0370,Siebenstern,Trientalis vulgaris,wildpflanze,Schmeil/Fitschen,
+FD1358,Weizen,Triticum diococcum,wildpflanze,Schmeil/Fitschen,Triticum dicoccum
+FD0296,Gaspeldorn,Ulex agrarium,wildpflanze,Schmeil/Fitschen,
+FD0267,Gaspeldorn,Ulex albus,wildpflanze,Schmeil/Fitschen,
+FD0261,Gaspeldorn,Ulex alpinus,wildpflanze,Schmeil/Fitschen,
+FD0282,Gaspeldorn,Ulex altissimus,wildpflanze,Schmeil/Fitschen,
+FD0255,Gaspeldorn,Ulex anglica,wildpflanze,Schmeil/Fitschen,
+FD0324,Gaspeldorn,Ulex angustifolia,wildpflanze,Schmeil/Fitschen,
+FD0266,Gaspeldorn,Ulex angustifolius,wildpflanze,Schmeil/Fitschen,
+FD0337,Gaspeldorn,Ulex aphaca,wildpflanze,Schmeil/Fitschen,
+FD0275,Gaspeldorn,Ulex arabica,wildpflanze,Schmeil/Fitschen,
+FD0312,Gaspeldorn,Ulex arenaria,wildpflanze,Schmeil/Fitschen,
+FD0274,Gaspeldorn,Ulex aschersoniana,wildpflanze,Schmeil/Fitschen,
+FD0264,Gaspeldorn,Ulex capitatus,wildpflanze,Schmeil/Fitschen,
+FD0330,Gaspeldorn,Ulex cassubica,wildpflanze,Schmeil/Fitschen,
+FD0309,Gaspeldorn,Ulex cicer,wildpflanze,Schmeil/Fitschen,
+FD0317,Gaspeldorn,Ulex comosa,wildpflanze,Schmeil/Fitschen,
+FD0301,Gaspeldorn,Ulex corniculatus,wildpflanze,Schmeil/Fitschen,
+FD0331,Gaspeldorn,Ulex cracca,wildpflanze,Schmeil/Fitschen,
+FD0310,Gaspeldorn,Ulex danicus,wildpflanze,Schmeil/Fitschen,
+FD0280,Gaspeldorn,Ulex dentatus,wildpflanze,Schmeil/Fitschen,
+FD0326,Gaspeldorn,Ulex dumetorum,wildpflanze,Schmeil/Fitschen,
+FD0349,Gaspeldorn,Ulex ensifolius,wildpflanze,Schmeil/Fitschen,
+FD0333,Gaspeldorn,Ulex ervilia,wildpflanze,Schmeil/Fitschen,
+FD0308,Gaspeldorn,Ulex excapus,wildpflanze,Schmeil/Fitschen,
+FD0321,Gaspeldorn,Ulex faba,wildpflanze,Schmeil/Fitschen,
+FD0272,Gaspeldorn,Ulex falcata,wildpflanze,Schmeil/Fitschen,
+FD0279,Gaspeldorn,Ulex foenum,wildpflanze,Schmeil/Fitschen,
+FD0287,Gaspeldorn,Ulex fragiferum,wildpflanze,Schmeil/Fitschen,
+FD0256,Gaspeldorn,Ulex germanica,wildpflanze,Schmeil/Fitschen,
+FD0284,Gaspeldorn,Ulex gracilis,wildpflanze,Schmeil/Fitschen,
+FD0335,Gaspeldorn,Ulex hirsuta,wildpflanze,Schmeil/Fitschen,
+FD0342,Gaspeldorn,Ulex hirsutus,wildpflanze,Schmeil/Fitschen,
+FD0276,Gaspeldorn,Ulex hispida,wildpflanze,Schmeil/Fitschen,
+FD0289,Gaspeldorn,Ulex incarnatum,wildpflanze,Schmeil/Fitschen,
+FD0260,Gaspeldorn,Ulex laburnum,wildpflanze,Schmeil/Fitschen,
+FD0320,Gaspeldorn,Ulex lathyroides,wildpflanze,Schmeil/Fitschen,
+FD0343,Gaspeldorn,Ulex latifolius,wildpflanze,Schmeil/Fitschen,
+FD0285,Gaspeldorn,Ulex lupinaster,wildpflanze,Schmeil/Fitschen,
+FD0278,Gaspeldorn,Ulex lupulina,wildpflanze,Schmeil/Fitschen,
+FD0323,Gaspeldorn,Ulex lutea,wildpflanze,Schmeil/Fitschen,
+FD0265,Gaspeldorn,Ulex luteus,wildpflanze,Schmeil/Fitschen,
+FD0340,Gaspeldorn,Ulex maritimus,wildpflanze,Schmeil/Fitschen,
+FD0273,Gaspeldorn,Ulex minima,wildpflanze,Schmeil/Fitschen,
+FD0294,Gaspeldorn,Ulex minus,wildpflanze,Schmeil/Fitschen,
+FD0334,Gaspeldorn,Ulex monantha,wildpflanze,Schmeil/Fitschen,
+FD0315,Gaspeldorn,Ulex montana,wildpflanze,Schmeil/Fitschen,
+FD0293,Gaspeldorn,Ulex montanum,wildpflanze,Schmeil/Fitschen,
+FD0345,Gaspeldorn,Ulex montanus,wildpflanze,Schmeil/Fitschen,
+FD0270,Gaspeldorn,Ulex natrix,wildpflanze,Schmeil/Fitschen,
+FD0346,Gaspeldorn,Ulex niger,wildpflanze,Schmeil/Fitschen,
+FD0262,Gaspeldorn,Ulex nigricans,wildpflanze,Schmeil/Fitschen,
+FD0338,Gaspeldorn,Ulex nissolia,wildpflanze,Schmeil/Fitschen,
+FD0318,Gaspeldorn,Ulex obscurum,wildpflanze,Schmeil/Fitschen,
+FD0283,Gaspeldorn,Ulex officinalis,wildpflanze,Schmeil/Fitschen,
+FD0311,Gaspeldorn,Ulex onobrychis,wildpflanze,Schmeil/Fitschen,
+FD0305,Gaspeldorn,Ulex orientalis,wildpflanze,Schmeil/Fitschen,
+FD0327,Gaspeldorn,Ulex orobus,wildpflanze,Schmeil/Fitschen,
+FD0344,Gaspeldorn,Ulex paluster,wildpflanze,Schmeil/Fitschen,
+FD0322,Gaspeldorn,Ulex pannonica,wildpflanze,Schmeil/Fitschen,
+FD0347,Gaspeldorn,Ulex pannonicus,wildpflanze,Schmeil/Fitschen,
+FD0292,Gaspeldorn,Ulex parviflorum,wildpflanze,Schmeil/Fitschen,Ulex parviflorus
+FD0316,Gaspeldorn,Ulex perpusillus,wildpflanze,Schmeil/Fitschen,
+FD0257,Gaspeldorn,Ulex pilosa,wildpflanze,Schmeil/Fitschen,
+FD0325,Gaspeldorn,Ulex pisiformis,wildpflanze,Schmeil/Fitschen,
+FD0286,Gaspeldorn,Ulex pratense,wildpflanze,Schmeil/Fitschen,
+FD0297,Gaspeldorn,Ulex procumbens,wildpflanze,Schmeil/Fitschen,
+FD0306,Gaspeldorn,Ulex pseudacacia,wildpflanze,Schmeil/Fitschen,
+FD0269,Gaspeldorn,Ulex repens,wildpflanze,Schmeil/Fitschen,
+FD0298,Gaspeldorn,Ulex resupinatum,wildpflanze,Schmeil/Fitschen,
+FD0277,Gaspeldorn,Ulex rigidula,wildpflanze,Schmeil/Fitschen,
+FD0288,Gaspeldorn,Ulex rubens,wildpflanze,Schmeil/Fitschen,
+FD0254,Gaspeldorn,Ulex sagittalis,wildpflanze,Schmeil/Fitschen,
+FD0271,Gaspeldorn,Ulex sativa,wildpflanze,Schmeil/Fitschen,
+FD0336,Gaspeldorn,Ulex sativum,wildpflanze,Schmeil/Fitschen,
+FD0341,Gaspeldorn,Ulex sativus,wildpflanze,Schmeil/Fitschen,
+FD0291,Gaspeldorn,Ulex scabrum,wildpflanze,Schmeil/Fitschen,Ulex scaber
+FD0259,Gaspeldorn,Ulex scoparius,wildpflanze,Schmeil/Fitschen,
+FD0263,Gaspeldorn,Ulex sessilifolius,wildpflanze,Schmeil/Fitschen,
+FD0304,Gaspeldorn,Ulex siliquosus,wildpflanze,Schmeil/Fitschen,
+FD0328,Gaspeldorn,Ulex silvatica,wildpflanze,Schmeil/Fitschen,
+FD0295,Gaspeldorn,Ulex spadiceum,wildpflanze,Schmeil/Fitschen,
+FD0268,Gaspeldorn,Ulex spinosa,wildpflanze,Schmeil/Fitschen,
+FD0290,Gaspeldorn,Ulex striatum,wildpflanze,Schmeil/Fitschen,Ulex strictus
+FD0300,Gaspeldorn,Ulex suffruticosum,wildpflanze,Schmeil/Fitschen,
+FD0332,Gaspeldorn,Ulex tenuifolia,wildpflanze,Schmeil/Fitschen,
+FD0302,Gaspeldorn,Ulex tenuifolius,wildpflanze,Schmeil/Fitschen,
+FD0258,Gaspeldorn,Ulex tinctoria,wildpflanze,Schmeil/Fitschen,
+FD0339,Gaspeldorn,Ulex tuberosus,wildpflanze,Schmeil/Fitschen,
+FD0303,Gaspeldorn,Ulex uliginosus,wildpflanze,Schmeil/Fitschen,
+FD0314,Gaspeldorn,Ulex vaginalis,wildpflanze,Schmeil/Fitschen,
+FD0313,Gaspeldorn,Ulex varia,wildpflanze,Schmeil/Fitschen,
+FD0348,Gaspeldorn,Ulex vernus,wildpflanze,Schmeil/Fitschen,
+FD0319,Gaspeldorn,Ulex viciaefolia,wildpflanze,Schmeil/Fitschen,
+FD0329,Gaspeldorn,Ulex villosa,wildpflanze,Schmeil/Fitschen,
+FD0307,Gaspeldorn,Ulex viscosa,wildpflanze,Schmeil/Fitschen,
+FD0299,Gaspeldorn,Ulex vulneraria,wildpflanze,Schmeil/Fitschen,
+FL084,Nabel-Flechte,Umbilicaria umbilicata,flechte,,
+FD0003,Brennnessel,Urtica officinalis,wildpflanze,Schmeil/Fitschen,
+FD0004,Brennnessel,Urtica ramiflora,wildpflanze,Schmeil/Fitschen,
+FD0361,Heidelbeere,Vaccinium macrocarpum,wildpflanze,Schmeil/Fitschen,Vaccinium microcarpum
+FD0541,Baldrian,Valeriana ruber,wildpflanze,Schmeil/Fitschen,Valeriana rubra
+FD0448,Königskerze,Verbascum acinifolia,wildpflanze,Schmeil/Fitschen,
+FD0424,Königskerze,Verbascum alata,wildpflanze,Schmeil/Fitschen,
+FD0499,Königskerze,Verbascum alba,wildpflanze,Schmeil/Fitschen,Verbascum album
+FD0431,Königskerze,Verbascum alpina,wildpflanze,Schmeil/Fitschen,Verbascum alpinum
+FD0480,Königskerze,Verbascum alpinus,wildpflanze,Schmeil/Fitschen,Verbascum alpinum
+FD0503,Königskerze,Verbascum alsatica,wildpflanze,Schmeil/Fitschen,
+FD0444,Königskerze,Verbascum ambigua,wildpflanze,Schmeil/Fitschen,Verbascum ambiguum
+FD0469,Königskerze,Verbascum anagallis,wildpflanze,Schmeil/Fitschen,
+FD0468,Königskerze,Verbascum anagalloides,wildpflanze,Schmeil/Fitschen,
+FD0477,Königskerze,Verbascum angustifolius,wildpflanze,Schmeil/Fitschen,Verbascum angustifolium
+FD0423,Königskerze,Verbascum aquatica,wildpflanze,Schmeil/Fitschen,
+FD0494,Königskerze,Verbascum arenaria,wildpflanze,Schmeil/Fitschen,
+FD0461,Königskerze,Verbascum austriaca,wildpflanze,Schmeil/Fitschen,Verbascum austriacum
+FD0467,Königskerze,Verbascum beccabunga,wildpflanze,Schmeil/Fitschen,
+FD0439,Königskerze,Verbascum bellidifolium,wildpflanze,Schmeil/Fitschen,
+FD0446,Königskerze,Verbascum bellidioides,wildpflanze,Schmeil/Fitschen,
+FD0432,Königskerze,Verbascum bipartita,wildpflanze,Schmeil/Fitschen,
+FD0454,Königskerze,Verbascum buxbaumii,wildpflanze,Schmeil/Fitschen,
+FD0420,Königskerze,Verbascum canina,wildpflanze,Schmeil/Fitschen,
+FD0497,Königskerze,Verbascum caryophyllacea,wildpflanze,Schmeil/Fitschen,
+FD0502,Königskerze,Verbascum cervariae,wildpflanze,Schmeil/Fitschen,
+FD0490,Königskerze,Verbascum coerulea,wildpflanze,Schmeil/Fitschen,Verbascum coeruleum
+FD0470,Königskerze,Verbascum cristatum,wildpflanze,Schmeil/Fitschen,
+FD0489,Königskerze,Verbascum curta,wildpflanze,Schmeil/Fitschen,
+FD0427,Königskerze,Verbascum cymbalaria,wildpflanze,Schmeil/Fitschen,
+FD0425,Königskerze,Verbascum ehrharti,wildpflanze,Schmeil/Fitschen,
+FD0428,Königskerze,Verbascum elatine,wildpflanze,Schmeil/Fitschen,Verbascum erraticum
+FD0500,Königskerze,Verbascum elatior,wildpflanze,Schmeil/Fitschen,
+FD0498,Königskerze,Verbascum epithymum,wildpflanze,Schmeil/Fitschen,
+FD0504,Königskerze,Verbascum flava,wildpflanze,Schmeil/Fitschen,Verbascum flavidum
+FD0474,Königskerze,Verbascum foliosa,wildpflanze,Schmeil/Fitschen,Verbascum foliosum
+FD0496,Königskerze,Verbascum galii,wildpflanze,Schmeil/Fitschen,
+FD0435,Königskerze,Verbascum genistifolia,wildpflanze,Schmeil/Fitschen,
+FD0486,Königskerze,Verbascum gracilis,wildpflanze,Schmeil/Fitschen,Verbascum gracile
+FD0453,Königskerze,Verbascum hederifolia,wildpflanze,Schmeil/Fitschen,
+FD0481,Königskerze,Verbascum hirsutus,wildpflanze,Schmeil/Fitschen,
+FD0462,Königskerze,Verbascum latifolia,wildpflanze,Schmeil/Fitschen,
+FD0459,Königskerze,Verbascum longifolia,wildpflanze,Schmeil/Fitschen,Verbascum longifolium
+FD0505,Königskerze,Verbascum loricata,wildpflanze,Schmeil/Fitschen,
+FD0501,Königskerze,Verbascum lucorum,wildpflanze,Schmeil/Fitschen,
+FD0445,Königskerze,Verbascum lutea,wildpflanze,Schmeil/Fitschen,Verbascum luteum
+FD0441,Königskerze,Verbascum luteus,wildpflanze,Schmeil/Fitschen,Verbascum luteum
+FD0418,Königskerze,Verbascum lychnites,wildpflanze,Schmeil/Fitschen,Verbascum lychnitis
+FD0478,Königskerze,Verbascum major,wildpflanze,Schmeil/Fitschen,Verbascum mairei
+FD0487,Königskerze,Verbascum minima,wildpflanze,Schmeil/Fitschen,
+FD0430,Königskerze,Verbascum minor,wildpflanze,Schmeil/Fitschen,Verbascum myconi
+FD0464,Königskerze,Verbascum montana,wildpflanze,Schmeil/Fitschen,
+FD0485,Königskerze,Verbascum nemorosa,wildpflanze,Schmeil/Fitschen,
+FD0422,Königskerze,Verbascum nodosa,wildpflanze,Schmeil/Fitschen,
+FD0436,Königskerze,Verbascum odora,wildpflanze,Schmeil/Fitschen,Verbascum obornyi
+FD0440,Königskerze,Verbascum officinalis,wildpflanze,Schmeil/Fitschen,Verbascum officinarum
+FD0457,Königskerze,Verbascum opaca,wildpflanze,Schmeil/Fitschen,
+FD0438,Königskerze,Verbascum orontium,wildpflanze,Schmeil/Fitschen,
+FD0507,Königskerze,Verbascum pallidiflora,wildpflanze,Schmeil/Fitschen,Verbascum pallidiflorum
+FD0475,Königskerze,Verbascum palustris,wildpflanze,Schmeil/Fitschen,
+FD0451,Königskerze,Verbascum peregrina,wildpflanze,Schmeil/Fitschen,Verbascum peregrinum
+FD0506,Königskerze,Verbascum picrides,wildpflanze,Schmeil/Fitschen,
+FD0483,Königskerze,Verbascum picta,wildpflanze,Schmeil/Fitschen,
+FD0508,Königskerze,Verbascum platystigma,wildpflanze,Schmeil/Fitschen,
+FD0456,Königskerze,Verbascum polita,wildpflanze,Schmeil/Fitschen,Verbascum pellitum
+FD0450,Königskerze,Verbascum praecox,wildpflanze,Schmeil/Fitschen,
+FD0460,Königskerze,Verbascum prostrata,wildpflanze,Schmeil/Fitschen,Verbascum protractum
+FD0443,Königskerze,Verbascum purpurea,wildpflanze,Schmeil/Fitschen,Verbascum purpureum
+FD0442,Königskerze,Verbascum pyxidaria,wildpflanze,Schmeil/Fitschen,
+FD0493,Königskerze,Verbascum ramosa,wildpflanze,Schmeil/Fitschen,Verbascum ramosum
+FD0495,Königskerze,Verbascum rapum,wildpflanze,Schmeil/Fitschen,
+FD0509,Königskerze,Verbascum reticulata,wildpflanze,Schmeil/Fitschen,
+FD0482,Königskerze,Verbascum rostkoviana,wildpflanze,Schmeil/Fitschen,
+FD0510,Königskerze,Verbascum rubens,wildpflanze,Schmeil/Fitschen,
+FD0447,Königskerze,Verbascum saxatilis,wildpflanze,Schmeil/Fitschen,Verbascum saxatile
+FD0421,Königskerze,Verbascum scopolii,wildpflanze,Schmeil/Fitschen,Verbascum scaposum
+FD0466,Königskerze,Verbascum scutellata,wildpflanze,Schmeil/Fitschen,
+FD0491,Königskerze,Verbascum serotina,wildpflanze,Schmeil/Fitschen,
+FD0479,Königskerze,Verbascum serotinus,wildpflanze,Schmeil/Fitschen,
+FD0449,Königskerze,Verbascum serpyllifolia,wildpflanze,Schmeil/Fitschen,
+FD0476,Königskerze,Verbascum silvatica,wildpflanze,Schmeil/Fitschen,
+FD0472,Königskerze,Verbascum silvaticum,wildpflanze,Schmeil/Fitschen,
+FD0458,Königskerze,Verbascum spicata,wildpflanze,Schmeil/Fitschen,Verbascum spicatum
+FD0429,Königskerze,Verbascum spuria,wildpflanze,Schmeil/Fitschen,Verbascum spurium
+FD0492,Königskerze,Verbascum squamaria,wildpflanze,Schmeil/Fitschen,
+FD0433,Königskerze,Verbascum striata,wildpflanze,Schmeil/Fitschen,Verbascum strictum
+FD0484,Königskerze,Verbascum stricta,wildpflanze,Schmeil/Fitschen,Verbascum strictum
+FD0488,Königskerze,Verbascum tatrae,wildpflanze,Schmeil/Fitschen,Verbascum tauri
+FD0463,Königskerze,Verbascum teucrium,wildpflanze,Schmeil/Fitschen,
+FD0426,Königskerze,Verbascum umbrosa,wildpflanze,Schmeil/Fitschen,
+FD0465,Königskerze,Verbascum urticifolia,wildpflanze,Schmeil/Fitschen,Verbascum urticifolium
+FD0452,Königskerze,Verbascum verna,wildpflanze,Schmeil/Fitschen,Verbascum vernale
+FD0419,Königskerze,Verbascum vernalis,wildpflanze,Schmeil/Fitschen,Verbascum vernale
+FD0434,Königskerze,Verbascum vulgaris,wildpflanze,Schmeil/Fitschen,
+FD0864,Vestiti,Vestiti conspicuus,wildpflanze,Schmeil/Fitschen,
+FD0871,Vestiti,Vestiti cruentatus,wildpflanze,Schmeil/Fitschen,
+FD0870,Vestiti,Vestiti decorus,wildpflanze,Schmeil/Fitschen,
+FD0865,Vestiti,Vestiti festivus,wildpflanze,Schmeil/Fitschen,
+FD0872,Vestiti,Vestiti fusco-ater,wildpflanze,Schmeil/Fitschen,
+FD0874,Vestiti,Vestiti hirsutus,wildpflanze,Schmeil/Fitschen,
+FD0868,Vestiti,Vestiti inscricatus,wildpflanze,Schmeil/Fitschen,
+FD0863,Vestiti,Vestiti lasioclados,wildpflanze,Schmeil/Fitschen,
+FD0866,Vestiti,Vestiti lejeunii,wildpflanze,Schmeil/Fitschen,
+FD0867,Vestiti,Vestiti obscurus,wildpflanze,Schmeil/Fitschen,
+FD0861,Vestiti,Vestiti pyramidalis,wildpflanze,Schmeil/Fitschen,
+FD0869,Vestiti,Vestiti rubicundus,wildpflanze,Schmeil/Fitschen,
+FD0875,Vestiti,Vestiti suavifolius,wildpflanze,Schmeil/Fitschen,
+FD0873,Vestiti,Vestiti teretiusculus,wildpflanze,Schmeil/Fitschen,
+FD0862,Vestiti,Vestiti vestitus,wildpflanze,Schmeil/Fitschen,
+F289,Filziger Röhrling (Ziegenlippe),Xerocomellus subtomentosus,pilz,Hennig/Kreisel Nr.89,
