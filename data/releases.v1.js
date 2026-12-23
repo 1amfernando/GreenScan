@@ -30,6 +30,19 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.117', date: '22.12.2026',
+      headline: 'Lina sieht, welche Pflege oft später kam als geplant — gerechnet aus deinem Pflegeverlauf, nie geraten',
+      summary: 'L2 (Muster erkennen). Die App rechnet aus den abgehakten Aufgaben jeder Pflanze (beide Listen, nur abgehakt — eine Notiz zählt nicht), wie viele Tage zwischen zwei Erledigungen lagen, und hält das gegen das Intervall. Zu spät ist ein Abstand über Intervall plus der Hälfte, mindestens zwei Tage; ein Muster sind drei zu späte unter den letzten fünf. Gezählt werden Kalendertage der Person, auch um Mitternacht und beim Wechsel der Sommerzeit. Ohne Intervall, mit weniger als vier Erledigungen oder beim Giessen draussen (der Regen übernimmt, ohne Spur im Verlauf) heisst es „nicht prüfbar“, nie ein Muster. Lina bekommt eine Zeile „Muster (gerechnet aus dem Pflegeverlauf)“, nur mit Einblick, und genau eine Zeile im Prompt: freundlich, nur wenn es zur Frage passt, nie als Vorwurf, nie „vergessen“ (ein Verschieben sieht die App nicht). Ein Muster ändert keine Warnung.',
+      user_summary: 'Lina sieht jetzt, welche Pflege bei welcher Pflanze oft später kam als geplant — gerechnet aus dem, was du abgehakt hast. Sie spricht es nur an, wenn es zu deiner Frage passt, und nie als Vorwurf.',
+      user_items: [
+        {emoji:'📈', bold:'Muster aus deinem Pflegeverlauf:', text:' aus deinen abgehakten Aufgaben rechnet die App, was in den letzten Malen oft später kam als geplant, zum Beispiel „Düngen kam 4 von 5 Mal später“.'},
+        {emoji:'🗓️', bold:'In deinen Tagen gezählt:', text:' auch um Mitternacht und beim Wechsel der Sommerzeit stimmt der Abstand.'},
+        {emoji:'🤔', bold:'Ehrlich, wo sie nichts weiss:', text:' ohne Intervall, mit zu wenigen Erledigungen oder beim Giessen draussen, wo der Regen mithilft, sagt die App „nicht prüfbar“ statt ein Muster zu erfinden.'},
+        {emoji:'💬', bold:'Später, nicht vergessen:', text:' ein Verschieben sieht die App nicht, darum sagt Lina „später als geplant“ und nie „vergessen“.'},
+        {emoji:'🛡️', bold:'Nur mit Einblick:', text:' Lina bekommt das Muster nur, wenn ihr Einblick an ist, und an Warnungen ändert es nichts.'},
+      ]
+  },
+  {
     v: 'v33.116', date: '22.12.2026',
       headline: 'Lina merkt sich, wie du gärtnerst — drei feste Angaben, die du selbst setzt',
       summary: 'L1 (Präferenzen lernen). Im Lina-Fenster steht „👤 Profil" mit drei festen Angaben: Anbau (bio oder konventionell), Zeit für den Garten pro Woche (unter 1, 1 bis 3, mehr als 3 Stunden) und Erfahrung (Anfänger, Mittel, Profi); jede lässt sich auf „Ohne Angabe" stellen, „Alles löschen" leert sie. Es gibt kein Freitextfeld. Lina sieht die Angaben nur mit Einblick, als eine Zeile im Kontext, gebaut aus diesem Vokabular, und passt Ton, Tiefe und Vorschläge daran an. Warnungen, Giftstufen und die Essbarkeit ändern sich dadurch nie: die Gift-Gegenprobe liest das Profil nicht, und der Prompt sagt es in einer Zeile. Erzählt man Lina davon, schlägt sie es auf einer Karte vor (propose_preference); die Karte zeigt nur Wörter aus dem Vokabular, gespeichert wird erst beim Tipp, und ein Wert ausserhalb des Vokabulars gibt keine Karte. Das Profil reist im bestehenden App-Zustand mit dem Konto und geht beim Abmelden vom Gerät.',

@@ -500,6 +500,11 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     dem Rand; auf 375×667 nach Linas Antwort. Jetzt beginnt das Fenster mit der Nummer, bis eine andere Frage kommt (`_gsLinaNotfallZeigen`).
     Fünf Telefongrössen, kurzer und langer Verlauf, mit und ohne Profil: 145 sofort, während Lina rechnet und nach der Antwort zu sehen.
     Zwölf Gegenproben rot. Die fünf geschützten Körper sind byte-gleich mit main.
+20t. ✅ v33.140 — Notfall-Erkennung, zweite Stufe (`_gsNotfallMehr`, `scan_check` N1b) — **von 390 Notfall-Sätzen aus fremder Hand brachten 224
+    keine Nummer** („Mein Kind erbricht nach Beeren“, „hat eine Beere im Mund“, Dünger getrunken, Saft im Auge, Mundart). Die zweite Stufe fügt
+    nur hinzu; ungelesen gemessen 20 → 75 von 100, in 200 harmlosen Sätzen kein Fehlalarm mehr. Gilt für Lina, Scan-Chat, Offline-Chat und
+    Menü-Suche. 464 selbst gebaute Fallen (308 davon in fünf Sprachen) sind nicht lauter als zuvor. 18 Gegenproben rot. „Kübel“ löst weiter die 145 aus: das
+    wegzunehmen entscheidet Fernando (brett bab22739).
 
 ## Offen — Suche
 
