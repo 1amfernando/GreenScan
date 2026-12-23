@@ -1055,7 +1055,7 @@ function schreiben(e, vonVorab) {
       const kv = A.klassenVorschlag(neuE, b2.eintraege), abl2 = A.ableiten(b2.eintraege);
       if (kv.length) { aus('\nFEHLERKLASSE? Diese koennten passen — nachschlagen, das Suchmuster fahren, dann `antworte ' + g.id.slice(-4) + ' --klasse <id>`:'); kv.forEach(x => { const sm = A.klasseWirksam(x.klasse, abl2.rueck).suchmuster; aus('  ' + x.klasse.id + '  ' + knapp(x.klasse.titel, 90) + '\n      Suche: ' + (sm ? zeilenweise(sm, 13) : '(kein Suchmuster)')); }); }
     }
-    const vw = A.vorwissen(neuE, { [A.STATUS_ORDNER]: A.statusDateien(WURZEL).map(x => '\n' + x.text).join('\n'), 'STATUS.md': liesRel('STATUS.md'), 'CLAUDE.md': liesRel('CLAUDE.md') });
+    const vw = A.vorwissen(neuE, { [A.STATUS_ORDNER]: A.statusDateien(WURZEL).map(x => '\n' + x.text).join('\n'), 'STATUS.md': liesRel('STATUS.md'), 'CLAUDE.md': liesRel('CLAUDE.md'), 'docs/CLAUDE-TAGEBUCH.md': liesRel('docs/CLAUDE-TAGEBUCH.md') });
     if (vw.length) { aus('\nVORWISSEN — im Tagebuch steht dazu schon etwas (juengste Stelle; lies sie, bevor du neu misst):'); vw.slice(0, 5).forEach(x => aus('  ' + x.name + '  → ' + x.datei + ', ' + x.stellen + ' Stelle' + (x.stellen === 1 ? '' : 'n') + (x.abschnitt ? ' · „' + knapp(x.abschnitt, 90) + '"' : ''))); }
   }
   // Kritisch oder an Fernando: er liest STATUS §2 — sonst wird der Pruefstand (A5/A7) rot, und das erst in der CI.
