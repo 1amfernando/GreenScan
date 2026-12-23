@@ -5882,9 +5882,9 @@ window._gsArtenFehlstart = function () {
             </div>
           </div>
           <div class="mp-field" style="margin-bottom:8px;">
-            <label style="font-size:var(--fs-xs);" for="pp-shape">Form / Anmerkung</label>
-            <div class="gs-p4-chips" style="margin:0 0 6px;"><button type="button" class="gs-p4-chip wahl" onclick="gsPPform('Rechteck')">▭ Rechteck</button><button type="button" class="gs-p4-chip wahl" onclick="gsPPform('L-Form')">L-Form</button><button type="button" class="gs-p4-chip wahl" onclick="gsPPform('U-Form')">U-Form</button><button type="button" class="gs-p4-chip wahl" onclick="gsPPform('rund')">● Rund</button><button type="button" class="gs-p4-chip wahl" onclick="gsPPform('Dreieck')">▲ Dreieck</button></div>
-            <input class="mp-input" type="text" id="pp-shape" placeholder="z.B. Rechteck, L-Form mit Terrasse, Hochbeet…" oninput="gsPPvorschau()">
+            <label style="font-size:var(--fs-xs);" for="pp-shape">Form</label>
+            <div id="pp-formwahl" class="gs-formwahl"></div>
+            <input class="mp-input" type="text" id="pp-shape" placeholder="Oder beschreiben: „L-Form, Ecke unten links fehlt, 1 × 2 m“" oninput="gsPPformText()">
           </div>
           <div class="mp-field" style="margin-bottom:8px;">
             <label style="font-size:var(--fs-xs);" for="pp-nord">Wo ist Norden? (Hohes kommt nach Norden, damit es keinen Schatten wirft)</label>
@@ -6499,6 +6499,18 @@ li.laeuft .gs-s-erg{color:var(--muted);}
 .gs-p4-svg{width:100%;max-height:340px;display:block;color:var(--text2);}
 .gs-p4-vorschau .gs-p4-svg{max-height:200px;}
 .gs-p4-klein{font-size:var(--fs-sm);color:var(--text2);line-height:1.5;margin-top:4px;}
+.gs-formwahl{margin:0 0 8px;}
+.gs-form-reihe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+.gs-form-k{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px;padding:6px 2px;border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--bg);color:var(--text);font-family:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer;}
+.gs-form-k svg{width:34px;height:26px;fill:#8fb27a;stroke:#3f6b2f;stroke-width:1.2;}
+.gs-form-k.an{border-color:#2e7d32;background:#e8f5e9;color:#1b5e20;}
+.gs-form-werte{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:var(--fs-sm);color:var(--text);}
+.gs-form-werte b,.gs-form-werte i{width:100%;}.gs-form-werte small{width:100%;color:var(--text2);font-size:var(--fs-sm);line-height:1.45;}
+.gs-form-werte .gs-p4-chip.an{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20;}
+.gs-form-werte .gs-p4-chip{min-height:36px;cursor:pointer;}
+.gs-form-werte .gs-form-zahl{display:flex;flex-direction:column;gap:3px;flex:1 1 120px;min-width:0;margin:2px 0 0;font-size:var(--fs-sm);font-weight:700;text-transform:none;letter-spacing:0;color:var(--text2);}.gs-form-zahl .mp-input{width:100%;}
+.gs-form-svg{width:100%;max-height:300px;display:block;margin-top:8px;touch-action:pan-y;}
+.gs-form-pkt{cursor:grab;touch-action:none;outline:none;}.gs-form-pkt.an circle:last-child,.gs-form-pkt:focus-visible circle:last-child{fill:#e65100;}.gs-form-kante{cursor:pointer;}
 .gs-p4-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
 .gs-p4-chip{display:inline-flex;align-items:center;min-height:28px;padding:3px 10px;border-radius:var(--r-pill,999px);font-size:var(--fs-sm);font-weight:700;font-family:inherit;line-height:1.3;border:1px solid var(--border);background:var(--bg);color:var(--text);text-align:left;}
 .gs-p4-chip.muss{background:#e8f5e9;border-color:#81c784;color:#1b5e20;}
@@ -61986,8 +61998,7 @@ function editGarden(id) {
   if (widthEl) widthEl.value = g.width || '';
   const lenEl = document.getElementById('gard-length');
   if (lenEl) lenEl.value = g.length || '';
-  const ap = document.getElementById('gard-area-preview');
-  if (ap && g.width && g.length) { ap.style.display='block'; ap.textContent='📐 Fläche: '+(g.width*g.length).toFixed(1)+' m²'; }
+  _gsGardFormLaden(g);
   openModal('modal-add-garden');
 }
 
@@ -71629,21 +71640,29 @@ function openAddGarden() {
   if (st) st.style.display = 'none';
   const ap = document.getElementById('gard-area-preview');
   if (ap) ap.style.display = 'none';
+  const kd = document.getElementById('gard-kind'); if (kd) kd.value = 'freiland';
+  _gsGardFormLaden(null);
   openModal('modal-add-garden');
+}
+// Form, Norden, Feuchte und pH ins Formular; Titel und Knopf sagen, ob ein Garten neu ist oder bearbeitet wird
+function _gsGardFormLaden(g) {
+  ['gard-feucht:pp-soil-moisture', 'gard-ph:pp-soil-ph'].forEach(function (x) { var p = x.split(':'), el = document.getElementById(p[0]), q = document.getElementById(p[1]); if (el && q && el.options.length < 2) Array.prototype.forEach.call(q.options, function (o) { if (o.value && o.value !== 'unknown') el.add(new Option(o.textContent, o.value)); }); });
+  var set = function (id, v) { var el = document.getElementById(id); if (!el) return; el.value = v || ''; if (el.selectedIndex < 0) el.value = ''; }; set('gard-nord', g && g.nord); set('gard-feucht', g && g.feucht); set('gard-ph', g && g.ph);
+  var u = g ? _gsUmrissSicher(g.umriss, +g.width, +g.length) : null; _gsFormZieht.gard = false; _gsGardForm = { form: String(g && g.form || ''), umriss: u, basis: u, mass: [+(g && g.width) || 0, +(g && g.length) || 0] };
+  var m = document.getElementById('modal-add-garden'), t = m && m.querySelector('.modal-title'), k = document.getElementById('gard-speichern'); if (t) t.textContent = g ? '✏️ Garten bearbeiten' : '🌻 Neuer Garten'; if (k) k.textContent = g ? '💾 Speichern' : '💾 Garten anlegen';
+  gsUpdateGardenArea();
 }
 
 // v23.59 — gsUpdateGardenArea: benannte Funktion (inline oninput=".." ruft sie direkt auf)
 window.gsUpdateGardenArea = function gsUpdateGardenArea() {
   var w = parseFloat(document.getElementById('gard-width')?.value) || 0;
   var l = parseFloat(document.getElementById('gard-length')?.value) || 0;
-  var ap = document.getElementById('gard-area-preview');
+  if (_gsGardForm.umriss && w >= 0.2 && l >= 0.2 && (Math.abs(_gsGardForm.mass[0] - w) > 0.005 || Math.abs(_gsGardForm.mass[1] - l) > 0.005)) { _gsGardForm.umriss = _gsUmrissSicher(_gsGardForm.basis, w, l) || _gsGardForm.umriss; _gsGardForm.mass = [w, l]; }
+  var ap = document.getElementById('gard-area-preview'), gr = document.getElementById('gard-size'); if (gr) gr.closest('div').style.display = w > 0 && l > 0 ? 'none' : '';   // mit Massen braucht es keine Groessenstufe
+  try { _gsFormZeigen('gard'); } catch (_) {}
   if (!ap) return;
-  if (w > 0 && l > 0) {
-    ap.style.display = 'block';
-    ap.textContent = '📐 Fläche: ' + (w * l).toFixed(1) + ' m² (' + w + ' m × ' + l + ' m)';
-  } else {
-    ap.style.display = 'none';
-  }
+  var fl = w > 0 && l > 0 ? gsGartenFlaeche({ width: Math.min(60, w), length: Math.min(60, l), form: _gsGardForm.form, umriss: _gsGardForm.umriss }) : null;
+  ap.style.display = fl ? 'block' : 'none'; if (fl) ap.textContent = '📐 Fläche: ' + _gsP4Zahl(fl.brutto) + ' m² (' + _gsP4Zahl2(w) + ' × ' + _gsP4Zahl2(l) + ' m), davon ' + _gsP4Zahl(fl.beet) + ' m² Beet';
 };
 
 // Live area preview (Event-Delegation — Backup für den Fall dass inline oninput fehlt)
@@ -72227,7 +72246,7 @@ function gsPPgartenVorlage() {
       '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;margin-bottom:9px;">' +
         'Masse, Licht und Boden werden \u00fcbernommen \u2014 du musst nichts noch einmal eintippen.</div>' +
       gl.map(function (g, i) {
-        var flaeche = (g.width && g.length) ? (Math.round(g.width * g.length * 10) / 10) + ' m\u00b2' : 'ohne Masse';
+        var flaeche = gsGartenFlaeche(g) ? _gsP4Zahl(gsGartenFlaeche(g).brutto) + ' m\u00b2' : 'ohne Masse';
         // v31.82: Die Art steht dabei — ein Gewaechshaus als Vorlage zu
         // waehlen und dann den Gewaechshaus-Haken von Hand zu setzen war
         // doppelte Arbeit fuer etwas, das die App schon weiss.
@@ -72401,12 +72420,13 @@ function gsPPgoStep(n) {
 function gsPPcalcArea() {
   var w = parseFloat(document.getElementById('pp-width').value) || 0;
   var l = parseFloat(document.getElementById('pp-length').value) || 0;
-  var a = Math.round(w * l * 10) / 10;
   var aEl = document.getElementById('pp-area');
-  if (aEl) aEl.value = a > 0 ? (a + ' m²') : '';
+  if (aEl) aEl.value = '';
   _gsPPtwinHinweis();   // #360 (R4): der Hinweis folgt den Massen
-  // andere Masse als gezeichnet: der Umriss gilt nicht mehr
-  if (_gsPP && _gsPP.umriss && (Math.abs(_gsPP.umrissMass[0] - w) > 0.051 || Math.abs(_gsPP.umrissMass[1] - l) > 0.051)) { _gsPP.umriss = null; if (/^Gezeichnet/.test((document.getElementById('pp-shape') || {}).value || '')) document.getElementById('pp-shape').value = ''; }
+  // Andere Masse ziehen den gezeichneten Umriss mit
+  if (_gsPP && _gsPP.umriss && w >= 0.2 && l >= 0.2 && (Math.abs(_gsPP.umrissMass[0] - w) > 0.005 || Math.abs(_gsPP.umrissMass[1] - l) > 0.005)) { _gsPP.umriss = _gsUmrissSicher(_gsPP.umrissBasis || _gsPP.umriss, w, l) || _gsPP.umriss; _gsPP.umrissMass = [w, l]; }
+  if (aEl && w > 0 && l > 0) { var fg = gsP4Flaeche(Math.max(0.2, Math.min(60, w)), Math.max(0.2, Math.min(60, l)), (document.getElementById('pp-shape') || {}).value || '', _gsPP && _gsPP.umriss || null, null); aEl.value = _gsP4Zahl(fg.brutto) + ' m²'; }
+  try { _gsFormZeigen('pp'); } catch (_) {}
   try { gsPPvorschau(); } catch (_) {}
 }
 // #360 (R4): der Garten-Zwilling gehoert zu SEINER Flaeche. Er geht nur in den Auftrag (gsPPtwinBlock), wenn die geplante
@@ -72677,14 +72697,16 @@ function gsPPcapturePhoto() {
         }
         if (w) document.getElementById('pp-width').value = w;
         if (l) document.getElementById('pp-length').value = l;
-        if (r.shape) document.getElementById('pp-shape').value = r.shape;
-        gsPPcalcArea();
+        // Der Umriss aus dem Foto ist ein Vorschlag: er steht mit ziehbaren Punkten da, und die Person prueft ihn
+        var ko = !/recht|quadrat/i.test(String(r.shape || '')) && Array.isArray(r.outline) && r.outline.length > 3 && +w > 0 && +l > 0 ? _gsUmrissSicher(r.outline, +w, +l) : null, ff = _gsP4Form(r.shape || '');
+        _gsFormZieht.pp = !!ko; _gsFormSetzen('pp', ko ? 'Gezeichnet' : ff.ok ? _gsP4FormText(ff) : 'Rechteck', ko, +w || 0, +l || 0);
+        var formNote = ko ? '<div style="margin-top:6px;font-weight:700;">📐 Umriss aus dem Foto übernommen. Bitte unten prüfen und die Punkte nachziehen.</div>' : !ff.ok && r.shape ? '<div style="margin-top:6px;font-weight:700;">📐 Die genaue Form konnte ich nicht ablesen. Wähle sie unten oder zieh die Punkte.</div>' : '';
         var corrNote = (lensFactor !== 1.0)
           ? '<div style="margin-top:6px;font-size:var(--fs-xs);color:var(--c-success-d);background:var(--bg-success-soft);border-radius:var(--r-sm);padding:6px 8px;">✓ Linsen-Korrektur angewendet (×'+lensFactor+')</div>'
           : '';
         // v33.59: KI-Text als Text, die Konfidenz nur als Zahl
         var _kz = Math.round(Number(r.confidence));
-        out.innerHTML = '✅ ' + escHtml(r.description || 'Analyse abgeschlossen') + ((r.confidence && isFinite(_kz)) ? '<br><span style="font-size:var(--fs-xs);color:var(--muted);">Konfidenz: ' + _kz + '%</span>' : '') + corrNote;
+        out.innerHTML = '✅ ' + escHtml(r.description || 'Analyse abgeschlossen') + ((r.confidence && isFinite(_kz)) ? '<br><span style="font-size:var(--fs-xs);color:var(--muted);">Konfidenz: ' + _kz + '%</span>' : '') + corrNote + formNote;
       } else {
         out.innerHTML = '<span style="color:var(--c-danger);">Keine Analyse möglich — bitte Masse manuell eingeben.</span>';
       }
@@ -73015,7 +73037,7 @@ async function gsPPanalyzeAreaPhoto(b64, mt, opts) {
     '   • <60 % wenn keine Referenz / sehr verzerrt → schätze konservativ\n\n' +
     'KRITISCH: Wenn du UNSICHER bist (z. B. Weitwinkel ohne klare Referenz), gib LIEBER kleinere Werte zurück und niedrige Konfidenz — der User korrigiert manuell.\n\n' +
     'Antworte AUSSCHLIESSLICH als JSON, KEIN Text davor/danach:\n' +
-    '{"width_m": <breite, 1 Dezimalstelle>, "length_m": <länge, 1 Dezimalstelle>, "shape": "<rechteckig|L-förmig|rund|trapez|unregelmäßig>", "description": "<was du siehst, 1 Satz>", "references_used": ["<referenz 1>","<referenz 2>"], "lens_corrected": <true|false>, "confidence": <0-100>}';
+    '{"width_m": <breite, 1 Dezimalstelle>, "length_m": <länge, 1 Dezimalstelle>, "shape": "<rechteckig|L-förmig|U-förmig|T-förmig|rund|halbkreis|dreieck|trapez|unregelmässig>", "outline": [[x,y], ...] (Umriss von OBEN gesehen, 4-16 Punkte im Uhrzeigersinn, x und y von 0 bis 1, y=0 ist hinten im Bild; nur wenn die ganze Fläche sichtbar ist, sonst []), "description": "<was du siehst, 1 Satz>", "references_used": ["<referenz 1>","<referenz 2>"], "lens_corrected": <true|false>, "confidence": <0-100>}';
   var resp = await callVisionAI(b64, mt || 'image/jpeg', prompt, null);
   if (!resp) return null;
   try {
@@ -73078,6 +73100,7 @@ async function gsPPcanvasDone() {
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
   var pts = _gsPP.canvasPoints;
   if (pts.length < 3) { gsToast(_t('prompt_pp_min_points','Mindestens 3 Punkte setzen.'), 'warn'); return; }
+  if (_gsPolySchneidet(pts.map(function (p) { return [p.x, p.y]; }))) { gsToast('Die Linien kreuzen sich. Nimm die letzten Punkte zurück und zeichne einmal rundherum.', 'warn', 5000); return; }
   // Bounding Box + ungefähre Fläche (Shoelace-Formel)
   var minX = Math.min.apply(null, pts.map(function(p){return p.x;}));
   var maxX = Math.max.apply(null, pts.map(function(p){return p.x;}));
@@ -73088,7 +73111,8 @@ async function gsPPcanvasDone() {
   var ask = (typeof gsPromptModal === 'function')
     ? await gsPromptModal({title:_t('prompt_pp_width_title','Garten-Breite'), message:_pwMsg, value:'5'})
     : prompt(_pwMsg, '5');
-  var widthM = parseFloat(ask) || 5;
+  if (ask == null || ask === false) return;   // abgebrochen: nichts aendern
+  var widthM = parseFloat(String(ask).replace(',', '.')); if (!(widthM >= 0.2 && widthM <= 60)) { gsToast('Bitte eine Breite zwischen 0,2 und 60 Metern eingeben.', 'warn'); return; } widthM = Math.round(widthM * 100) / 100;
   var scale = widthM / (maxX - minX || 1);
   var lengthM = Math.round((maxY - minY) * scale * 10) / 10;
   // Shoelace-Fläche (px²) * scale²
@@ -73100,10 +73124,10 @@ async function gsPPcanvasDone() {
   area = Math.abs(area / 2) * scale * scale;
   document.getElementById('pp-width').value = widthM;
   document.getElementById('pp-length').value = lengthM;
-  document.getElementById('pp-shape').value = 'Gezeichnet, ~' + Math.round(area) + ' m²';
+  document.getElementById('pp-shape').value = 'Gezeichnet';
   // v33.140: der Umriss selbst zaehlt — die Beete liegen darin, nicht im umschliessenden Rechteck
   _gsPP.umriss = pts.map(function (p) { return [Math.round((p.x - minX) * scale * 100) / 100, Math.round((p.y - minY) * scale * 100) / 100]; });
-  _gsPP.umrissMass = [widthM, lengthM];
+  _gsPP.umriss = _gsUmrissSicher(_gsPP.umriss, widthM, lengthM) || _gsPP.umriss; _gsPP.umrissBasis = _gsPP.umriss; _gsPP.umrissMass = [widthM, lengthM]; (_gsPP.hand = _gsPP.hand || {})['pp-shape'] = 1; document.getElementById('pp-canvas-wrap').style.display = 'none';
   gsPPcalcArea();
 }
 
@@ -74197,7 +74221,7 @@ function _gsP4Fenster1(k, zr, kl) {
   var saat = k.vk ? _gsP4Plus(d, -7 * k.vk) : d;
   return { ok: true, beet: d, saat: saat, kaufen: !!(k.vk && saat < zr.heute), hf: hf, ht: ht };
 }
-window.gsP4Zurueck = gsP4Zurueck; window._gsP4Fenster = _gsP4Fenster; window._gsP4Zeitraum = _gsP4Zeitraum;
+window.gsP4Zurueck = gsP4Zurueck; window.gsFormArt = gsFormArt; window.gsFormWert = gsFormWert; window.gsFormZiehen = gsFormZiehen; window.gsFormKante = gsFormKante; window.gsFormMehr = gsFormMehr; window.gsFormWeniger = gsFormWeniger; window.gsPPformText = gsPPformText; window.gsGartenFlaeche = gsGartenFlaeche; window._gsP4Fenster = _gsP4Fenster; window._gsP4Zeitraum = _gsP4Zeitraum;
 
 // ── Nachbarn ──────────────────────────────────────────────────────────────
 // Schlecht, wenn EINE der beiden Seiten es sagt; gut, wenn eine es sagt und keine widerspricht. Sammelnamen der Tabelle
@@ -74228,28 +74252,66 @@ window.gsP4Paar = gsP4Paar;
 // Masse gelten, wie sie eingegeben sind. Breiter als 1,4 m heisst: Beete von rund 1,2 m und Wege von 0,35 m dazwischen —
 // sonst steht man beim Ernten auf dem Beet.
 var GS_P4_BEET = 1.2, GS_P4_WEG = 0.35, GS_P4_BREIT = 1.6;
+// Der Formtext ist der EINE Traeger der Form (garden.form, data.shape, plan.bed.shape_used); frei gezeichnet kommt der Umriss dazu.
+// lage: welche Ecke fehlt (L), wohin es offen ist (U), wohin Spitze, Rundung oder Balken zeigt. aus: Masse des Ausschnitts in Metern.
 function _gsP4Form(text) {
-  var n = _gsP4N(text), m = String(text || '').replace(/,/g, '.').match(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/);
-  var ecke = m ? [+m[1], +m[2]] : null;
-  if (/\bl (form|foermig|beet)|\blform|\bl f|en l\b|a elle\b/.test(n) || n === 'l') return { art: 'L', ecke: ecke };
-  if (/\bu (form|foermig)|\buform/.test(n)) return { art: 'U' };
-  if (/\b(rund|kreis\w*|oval|ellip\w*|rond|rotond\w*|round|circ\w*)\b/.test(n)) return { art: 'rund' };
-  if (/\b(dreieck\w*|triang\w*)\b/.test(n)) return { art: 'dreieck' };
-  return { art: 'recht', hoch: /hochbeet/.test(n) };
+  var n = _gsP4N(text), roh = String(text || '').replace(/,(?=\d)/g, '.'), m = roh.match(/(\d+(?:\.\d+)?)\s*(?:m\s*)?[x×*]\s*(\d+(?:\.\d+)?)/), aus = m && +m[1] > 0 && +m[2] > 0 ? [+m[1], +m[2]] : null, sp = /\b(gespiegelt|spiegelverkehrt)\b/.test(n);
+  var ob = /\b(oben|hinten|top)\b/.test(n), un = /\b(unten|vorn\w*|bottom)\b/.test(n), li = /\b(links|linke\w*|left)\b/.test(n), re = /\b(rechts|rechte\w*|right)\b/.test(n), seite = li ? 'links' : re ? 'rechts' : un ? 'unten' : 'oben', z = /\b(\d{1,2}|zwei|drei|vier|fuenf|sechs) (\w+ )?(beete?|hochbeete?)\b/.exec(n);
+  if (/\bl (form|foermig|beet|winkel)|\blform|\bl f|en l\b|a elle\b|\bwinkel\w*\b|^l /.test(n) || n === 'l') return { art: 'L', ecke: aus, lage: (un ? 's' : 'n') + (li || (sp && !re) ? 'w' : 'o'), ok: true };
+  if (/\bu (form|foermig)|\buform|\bhufeisen\w*/.test(n) || n === 'u') return { art: 'U', ecke: aus, lage: seite, ok: true };
+  if (/\bt (form|foermig)|\btform/.test(n) || n === 't') return { art: 'T', ecke: aus, lage: seite, ok: true };
+  if (/\b(halbkreis\w*|halbrund\w*|halbmond\w*|semicirc\w*)\b/.test(n)) return { art: 'halb', lage: seite, ok: true };
+  if (/\b(rund\w*|kreis\w*|oval\w*|ellip\w*|rond|rotond\w*|round|circ\w*|redond\w*)\b/.test(n)) return { art: 'rund', ok: true };
+  if (/\b(dreieck\w*|triang\w*)\b/.test(n)) return { art: 'dreieck', lage: seite, ok: true };
+  if (/\btrap\w*\b/.test(n)) return { art: 'trapez', ecke: aus, lage: seite, ok: true };
+  var nb = z ? +z[1] || { zwei: 2, drei: 3, vier: 4, fuenf: 5, sechs: 6 }[z[1]] : 0;
+  if (nb >= 2 && nb <= 20) { var bm = roh.match(/(\d+(?:\.\d+)?)\s*m\b/); return { art: 'beete', n: nb, breit: bm && +bm[1] >= 0.3 && +bm[1] <= 5 ? +bm[1] : 0, ok: true }; }
+  return { art: 'recht', hoch: /hochbeet/.test(n), ok: !n || /\b(recht\w*|quadrat\w*|viereck\w*|square|rectang\w*|carre|quadrato|hochbeet\w*|gerade|laenglich\w*|streifen|balkon\w*|gezeichnet)\b/.test(n) };
+}
+// Die Form als Satz — so, dass _gsP4Form ihn wieder genau gleich liest
+function _gsP4FormText(f) {
+  var mm = f.ecke ? ', ' + _gsP4Zahl2(f.ecke[0]) + ' × ' + _gsP4Zahl2(f.ecke[1]) + ' m' : '', L = { no: 'oben rechts', nw: 'oben links', so: 'unten rechts', sw: 'unten links' };
+  return f.art === 'L' ? 'L-Form, Ecke ' + _gsNachschlag(L, f.lage, L.no) + ' fehlt' + mm : f.art === 'U' ? 'U-Form, offen nach ' + (f.lage || 'oben') + mm : f.art === 'T' ? 'T-Form, Balken ' + (f.lage || 'oben') + mm : f.art === 'halb' ? 'Halbkreis, Rundung ' + (f.lage || 'oben') : f.art === 'rund' ? 'Rund' : f.art === 'dreieck' ? 'Dreieck, Spitze ' + (f.lage || 'oben') : f.art === 'trapez' ? 'Trapez, schmal ' + (f.lage || 'oben') + mm : f.art === 'beete' ? f.n + ' Beete' + (f.breit ? ' je ' + _gsP4Zahl2(f.breit) + ' m breit' : '') : 'Rechteck';
+}
+// Umriss in Metern: gezeichnet, sonst aus der Form. Nullpunkt oben links.
+function _gsKontur(form, W, L, poly) {
+  if (poly) return poly; var P = null, la = form.lage || 'oben', kl = function (v, g, d) { return Math.min(g * 0.9, Math.max(g * 0.05, v > 0 ? v : d)); }, e = form.ecke || [0, 0], quer = la === 'links' || la === 'rechts', B = quer ? L : W, H = quer ? W : L, i;
+  if (form.art === 'L') { var ex = kl(e[0], W, W / 2), ey = kl(e[1], L, L / 2), n = la.charAt(0) !== 's', o = la.charAt(1) !== 'w'; P = n && o ? [[0, 0], [W - ex, 0], [W - ex, ey], [W, ey], [W, L], [0, L]] : n ? [[ex, 0], [W, 0], [W, L], [0, L], [0, ey], [ex, ey]] : o ? [[0, 0], [W, 0], [W, L - ey], [W - ex, L - ey], [W - ex, L], [0, L]] : [[0, 0], [W, 0], [W, L], [ex, L], [ex, L - ey], [0, L - ey]]; return P; }
+  if (form.art === 'U') { var ub = kl(e[0], B, B / 3), ut = kl(e[1], H, H / 2), u0 = (B - ub) / 2; P = [[0, 0], [u0, 0], [u0, ut], [u0 + ub, ut], [u0 + ub, 0], [B, 0], [B, H], [0, H]]; }
+  else if (form.art === 'T') { var sb = kl(e[0], B, B / 3), bh = kl(e[1], H, H / 3), t0 = (B - sb) / 2; P = [[0, 0], [B, 0], [B, bh], [t0 + sb, bh], [t0 + sb, H], [t0, H], [t0, bh], [0, bh]]; }
+  else if (form.art === 'dreieck') P = [[B / 2, 0], [B, H], [0, H]];
+  else if (form.art === 'trapez') { var tb = kl(e[0], B, B / 2); P = [[(B - tb) / 2, 0], [(B + tb) / 2, 0], [B, H], [0, H]]; }
+  else if (form.art === 'halb') { P = []; for (i = 0; i <= 18; i++) P.push([B / 2 - Math.cos(i * Math.PI / 18) * B / 2, H - Math.sin(i * Math.PI / 18) * H]); }
+  else if (form.art === 'rund') { P = []; for (i = 0; i < 36; i++) P.push([W / 2 + Math.sin(i * Math.PI / 18) * W / 2, L / 2 - Math.cos(i * Math.PI / 18) * L / 2]); return P; }
+  else return [[0, 0], [W, 0], [W, L], [0, L]];
+  return P.map(function (p) { return la === 'unten' ? [p[0], H - p[1]] : la === 'links' ? [p[1], p[0]] : la === 'rechts' ? [H - p[1], p[0]] : p; });
+}
+// Umriss nach aussen versetzen (3D: der Rand rund um die Beete)
+function _gsPolyRand(P, d) {
+  var a = 0; P.forEach(function (p, i) { var q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; }); var s = a > 0 ? 1 : -1, n = P.length;
+  return P.map(function (p, i) { var v = P[(i + n - 1) % n], q = P[(i + 1) % n], e1 = [p[0] - v[0], p[1] - v[1]], e2 = [q[0] - p[0], q[1] - p[1]], l1 = Math.hypot(e1[0], e1[1]) || 1, l2 = Math.hypot(e2[0], e2[1]) || 1, n1 = [s * e1[1] / l1, -s * e1[0] / l1], n2 = [s * e2[1] / l2, -s * e2[0] / l2], b = [n1[0] + n2[0], n1[1] + n2[1]], k = d / Math.max(0.35, (1 + n1[0] * n2[0] + n1[1] * n2[1])); return [p[0] + b[0] * k, p[1] + b[1] * k]; });
+}
+function _gsPolyFlaeche(P) { var a = 0; P.forEach(function (p, i) { var q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; }); return Math.abs(a / 2); }
+function _gsPolySchneidet(P) {
+  var s = function (a, b, c) { return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); }, n = P.length;
+  for (var i = 0; i < n; i++) for (var j = i + 2; j < n; j++) { if (!i && j === n - 1) continue; var a = P[i], b = P[i + 1], c = P[j], d = P[(j + 1) % n]; if (s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0) return true; } return false;
 }
 function _gsP4Drin(form, W, L, poly) {
-  if (poly) return function (x, y) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-  if (form.art === 'L') { var ex = form.ecke ? Math.min(W * 0.9, form.ecke[0]) : W / 2, ey = form.ecke ? Math.min(L * 0.9, form.ecke[1]) : L / 2; return function (x, y) { return !(x > W - ex && y < ey); }; }
-  if (form.art === 'U') return function (x, y) { return !(x > W / 3 && x < W * 2 / 3 && y < L / 2); };
-  if (form.art === 'rund') return function (x, y) { var u = (x - W / 2) / (W / 2), v = (y - L / 2) / (L / 2); return u * u + v * v <= 1; };
-  if (form.art === 'dreieck') return function (x, y) { return Math.abs(x - W / 2) <= (W / 2) * (y / L); };
-  return function () { return true; };
+  if (!poly && (form.art === 'recht' || form.art === 'beete')) return function () { return true; };
+  if (!poly && form.art === 'rund') return function (x, y) { var u = (x - W / 2) / (W / 2), v = (y - L / 2) / (L / 2); return u * u + v * v <= 1; };
+  var P = _gsKontur(form, W, L, poly); return function (x, y) { var c = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { var a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+}
+// Die Flaeche eines Gartens: brutto aus dem Umriss, Beet ohne Wege. Ohne Masse null — nie eine geratene Zahl.
+function gsGartenFlaeche(g) {
+  var w = parseFloat(g && g.width), l = parseFloat(g && g.length); if (!(w > 0) || !(l > 0)) return null;
+  var f = gsP4Flaeche(w, l, g.form || '', _gsUmrissSicher(g.umriss, w, l), null, { weg: +g.weg_m || 0, beet: +g.beet_m || 0 }); return { brutto: f.brutto, beet: f.netto, kontur: f.kontur, form: f.form, beete: f.beete, wege: f.wege };
 }
 // opt: beet (Wunschbreite), weg (Wegbreite) in Metern. Bis 1,6 m bleibt es EIN Beet: von beiden Seiten kommt man bis zur Mitte.
 function gsP4Flaeche(W, L, formText, poly, frei, opt) {
   var WEG = opt && opt.weg >= 0.2 && opt.weg <= 1.5 ? +opt.weg : GS_P4_WEG, BEET = opt && opt.beet >= 0.5 && opt.beet <= 1.6 ? +opt.beet : GS_P4_BEET, BREIT = opt && opt.beet ? Math.max(0.6, BEET * 1.15) : GS_P4_BREIT;
   var form = _gsP4Form(formText), drin = _gsP4Drin(form, W, L, poly), rechtecke = [], eckig = form.art === 'recht' && !poly;
   if (Array.isArray(frei) && frei.length) rechtecke = frei.map(function (b) { return { x: +b.x_m, y: +b.y_m, w: +b.w_m, h: +b.h_m, label: b.label }; });
+  else if (form.art === 'beete' && !poly) { var qb = W >= L, ges = qb ? W : L, bb = Math.min(form.breit || 9, (ges - (form.n - 1) * WEG) / form.n), lu = form.n > 1 ? Math.max(WEG, (ges - form.n * bb) / (form.n - 1)) : 0; if (bb < 0.3) { form.zuviel = true; bb = Math.max(0.3, bb); } for (var bi = 0; bi < form.n && bi * (bb + lu) + bb <= ges + 0.02; bi++) rechtecke.push(qb ? { x: bi * (bb + lu), y: 0, w: bb, h: L } : { x: 0, y: bi * (bb + lu), w: W, h: bb }); }
   else if (eckig) rechtecke = [{ x: 0, y: 0, w: W, h: L }];
   else {
     // Raster 10 cm, dann wiederholt das groesste Rechteck, das GANZ in der Form liegt
@@ -74261,12 +74323,17 @@ function gsP4Flaeche(W, L, formText, poly, frei, opt) {
         h[xx] = g[yy][xx] ? h[xx] + 1 : 0;
         for (var k = xx, mh = Infinity; k >= 0; k--) { mh = Math.min(mh, h[k]); if (!mh) break; var a = mh * (xx - k + 1); if (!best || a > best.a) best = { a: a, x: k, y: yy - mh + 1, w: xx - k + 1, h: mh }; }
       }
-      if (!best || Math.min(best.w, best.h) * q < 0.35 || best.a * q * q < 0.2) break;
+      if (!best || Math.min(best.w, best.h) * q < 0.29 || best.a * q * q < 0.15) break;
       for (var by = best.y; by < best.y + best.h; by++) for (var bx = best.x; bx < best.x + best.w; bx++) g[by][bx] = 0;
       rechtecke.push({ x: best.x * q, y: best.y * q, w: best.w * q, h: best.h * q });
     }
   }
   var beete = [], wege = [], n2 = function (v) { return Math.round(v * 100) / 100; };
+  // Stoesst ein tiefes Stueck an ein breites, bleibt dazwischen ein Weg: sonst kaeme man in der Mitte nicht mehr hin. Ein schmales (bis 80 cm) erreicht man von aussen.
+  if (!eckig && form.art !== 'beete' && !(Array.isArray(frei) && frei.length)) rechtecke.forEach(function (r, i) { rechtecke.slice(0, i).forEach(function (q) {
+    if (Math.min(q.w, q.h) <= BREIT) return; var ux = Math.min(r.x + r.w, q.x + q.w) - Math.max(r.x, q.x), uy = Math.min(r.y + r.h, q.y + q.h) - Math.max(r.y, q.y);
+    if (uy > 0.1 && Math.abs(ux) < 0.02 && r.w > 0.8) { if (r.x > q.x) r.x += WEG; r.w -= WEG; } else if (ux > 0.1 && Math.abs(uy) < 0.02 && r.h > 0.8) { if (r.y > q.y) r.y += WEG; r.h -= WEG; }
+  }); });
   rechtecke.forEach(function (r) {
     var quer = r.w <= r.h, kurz = Math.min(r.w, r.h), lang = Math.max(r.w, r.h);   // Baender laufen entlang der langen Seite
     if (kurz <= BREIT) { beete.push({ x: r.x, y: r.y, w: r.w, h: r.h, label: r.label }); return; }
@@ -74280,7 +74347,7 @@ function gsP4Flaeche(W, L, formText, poly, frei, opt) {
   });
   beete.forEach(function (b, i) { b.label = b.label || 'Beet ' + (i + 1); ['x', 'y', 'w', 'h'].forEach(function (q) { b[q] = n2(b[q]); }); });
   wege.forEach(function (b) { ['x', 'y', 'w', 'h'].forEach(function (q) { b[q] = n2(b[q]); }); });
-  return { weg: WEG, form: form.art, beete: beete, wege: wege, netto: n2(beete.reduce(function (s, b) { return s + b.w * b.h; }, 0)), drin: drin, poly: poly || null };
+  var kontur = _gsKontur(form, W, L, poly); return { weg: WEG, form: poly ? 'gezeichnet' : form.art, formOk: !!poly || form.ok, zuviel: !!form.zuviel, kontur: kontur, brutto: n2(_gsPolyFlaeche(kontur)), beete: beete, wege: wege, netto: n2(beete.reduce(function (s, b) { return s + b.w * b.h; }, 0)), drin: drin, poly: poly || (eckig || form.art === 'beete' ? null : kontur) };
 }
 window.gsP4Flaeche = gsP4Flaeche;
 
@@ -74870,7 +74937,7 @@ function _gsP4Texte(plan, W, C, data) {
   if (z.trocken) { var tr = zaehl(function (k) { return k.wasser === 3; }); pr.push({ t: 'Wenig giessen', z: tr.length > P.length / 3 ? 'teil' : 'ja', g: tr.length ? _gsP4Und(tr.slice(0, 4)) + ' brauch' + (tr.length === 1 ? 't' : 'en') + ' trotzdem viel Wasser — mulchen' : 'keine durstige Kultur dabei' }); }
   if (z.leicht) { var sc = zaehl(function (k) { return k.stufe === 1; }); pr.push({ t: 'Wenig Arbeit', z: sc.length >= namen.length * 0.6 ? 'ja' : 'teil', g: sc.length + ' von ' + namen.length + ' Kulturen sind anspruchslos' }); }
   if (z.schnell) { var fr = P.filter(function (p) { return !p.perennial; }).sort(function (a, b) { return a.harvest_from < b.harvest_from ? -1 : 1; })[0]; if (fr) pr.push({ t: 'Schnell ernten', z: 'ja', g: 'zuerst ' + fr.name + ' ab ' + _gsDatKurz(_gsPD(fr.harvest_from)) }); }
-  if (plan.bed.form !== 'recht') pr.push({ t: 'Form: ' + _gsNachschlag({ L: 'L-Form', U: 'U-Form', rund: 'rund', dreieck: 'Dreieck' }, plan.bed.form, 'gezeichnet'), z: 'ja', g: plan.beds.length + ' Teilbeet' + (plan.beds.length === 1 ? '' : 'e') + ', alle ganz innerhalb der Form' });
+  if (plan.bed.form !== 'recht') pr.push({ t: 'Form: ' + (plan.bed.form === 'gezeichnet' ? 'gezeichnet' : _gsP4FormText(_gsP4Form(plan.bed.shape_used))), z: plan.beds.length ? 'ja' : 'nein', g: plan.beds.length + ' Teilbeet' + (plan.beds.length === 1 ? '' : 'e') + ' ganz innerhalb der Form' + (plan.beds.length ? '' : ' — die Fläche ist dafür zu schmal') });
   W.giftig.forEach(function (g) { pr.push({ t: g, z: 'nein', g: 'giftig — das plant der Planer nicht' }); });
   plan.wish_check = pr; plan.wish_open = W.offen.slice();
   plan.adjusted = C.log.slice(0, 12);
@@ -75014,7 +75081,79 @@ function _gsP4Zeigen(plan, data, opts) {
 function gsPPohneKi() { var f = window._gsPP && _gsPP.sofort; if (f) f(); }
 
 // ── Formular: Form, Vorschau, „so verstehe ich dich" ──────────────────────
-function gsPPform(name) { var el = document.getElementById('pp-shape'); if (!el) return; el.value = name; _gsPP.umriss = null; (_gsPP.hand = _gsPP.hand || {})['pp-shape'] = 1; gsPPvorschau(); }
+// ── Der Formwaehler: EIN Bedienteil fuer Garten-Formular und Planer ──
+var _gsGardForm = { form: '', umriss: null, basis: null, mass: [0, 0] }, _gsFormZieht = {};
+var GS_FORM_KARTEN = [['recht', 'Rechteck'], ['L', 'L-Form'], ['U', 'U-Form'], ['T', 'T-Form'], ['trapez', 'Trapez'], ['dreieck', 'Dreieck'], ['rund', 'Rund'], ['halb', 'Halbkreis'], ['beete', 'Mehrere Beete']];
+function _gsFormLesen(wo) {
+  var z = function (id) { return parseFloat(String((document.getElementById(id) || {}).value || '').replace(',', '.')) || 0; }, pp = wo === 'pp';
+  return { w: z(pp ? 'pp-width' : 'gard-width'), l: z(pp ? 'pp-length' : 'gard-length'), form: pp ? (document.getElementById('pp-shape') || {}).value || '' : _gsGardForm.form, umriss: pp ? _gsPP.umriss || null : _gsGardForm.umriss };
+}
+function _gsFormSetzen(wo, form, umriss, w, l) {
+  if (wo === 'pp') { document.getElementById('pp-shape').value = form; _gsPP.umriss = _gsPP.umrissBasis = umriss; (_gsPP.hand = _gsPP.hand || {})['pp-shape'] = 1; if (w && l) { document.getElementById('pp-width').value = w; document.getElementById('pp-length').value = l; _gsPP.hand['pp-width'] = _gsPP.hand['pp-length'] = 1; } _gsPP.umrissMass = [w || _gsFormLesen('pp').w, l || _gsFormLesen('pp').l]; gsPPcalcArea(); return; }
+  _gsGardForm.form = form; _gsGardForm.umriss = _gsGardForm.basis = umriss; if (w && l) { document.getElementById('gard-width').value = w; document.getElementById('gard-length').value = l; } var m = _gsFormLesen(wo); _gsGardForm.mass = [m.w, m.l]; gsUpdateGardenArea();
+}
+function gsFormArt(wo, art) { _gsFormZieht[wo] = false; var f = { art: art, lage: art === 'L' ? 'no' : 'oben', n: 2 }; _gsFormSetzen(wo, _gsP4FormText(f), null); }
+function gsFormWert(wo, feld, wert) {
+  var z = _gsFormLesen(wo), f = _gsP4Form(z.form); if (feld === 'lage') f.lage = wert; else if (feld === 'n') f.n = Math.max(2, Math.min(20, Math.round(+wert) || 2)); else if (feld === 'breit') f.breit = Math.max(0, Math.min(5, parseFloat(String(wert).replace(',', '.')) || 0));
+  else { var v = parseFloat(String(wert).replace(',', '.')); if (!(v > 0)) { _gsFormZeigen(wo); return; } var e = f.ecke || _gsFormEcke(f, z.w || 5, z.l || 4), q = (f.lage === 'links' || f.lage === 'rechts') && f.art !== 'L', gr = [q ? z.l || 4 : z.w || 5, q ? z.w || 5 : z.l || 4]; e = e.slice(); e[feld === 'ax' ? 0 : 1] = Math.round(Math.min(gr[feld === 'ax' ? 0 : 1] * 0.9, v) * 100) / 100; f.ecke = e; }
+  _gsFormSetzen(wo, _gsP4FormText(f), null);
+}
+function _gsFormEcke(f, w, l) { var q = f.lage === 'links' || f.lage === 'rechts', B = q ? l : w, H = q ? w : l, r = function (v) { return Math.round(v * 100) / 100; }; return f.art === 'L' ? [r(w / 2), r(l / 2)] : f.art === 'U' ? [r(B / 3), r(H / 2)] : f.art === 'T' ? [r(B / 3), r(H / 3)] : [r(B / 2), r(H)]; }
+function gsFormZiehen(wo) {
+  var z = _gsFormLesen(wo); if (!(z.w > 0) || !(z.l > 0)) { gsToast('Gib zuerst Breite und Länge ein.', 'info'); return; } if (_gsFormZieht[wo]) { _gsFormZieht[wo] = false; _gsFormZeigen(wo); return; } _gsFormZieht[wo] = true;
+  if (!z.umriss) { var P = _gsKontur(_gsP4Form(z.form), z.w, z.l, null); if (P.length > 14) P = P.filter(function (_, i) { return i % 3 === 0; }); _gsFormSetzen(wo, 'Gezeichnet', _gsUmrissSicher(P, z.w, z.l), z.w, z.l); } else _gsFormZeigen(wo);
+}
+// Ein Punkt weg (Klick auf den Punkt ohne Ziehen) bzw. einer dazu (Klick auf die Kante)
+function _gsFormNeu(wo, P) {
+  if (P.length < 3 || _gsPolySchneidet(P) || _gsPolyFlaeche(P) < 0.05) { gsToast('So kreuzen sich die Kanten. Der Punkt bleibt, wo er war.', 'info'); _gsFormZeigen(wo); return; }
+  var a = P.map(function (p) { return p[0]; }), b = P.map(function (p) { return p[1]; }), w = Math.round((Math.max.apply(null, a) - Math.min.apply(null, a)) * 100) / 100, l = Math.round((Math.max.apply(null, b) - Math.min.apply(null, b)) * 100) / 100;
+  if (w > 60 || l > 60) { gsToast('Grösser als 60 Meter geht nicht.', 'info'); _gsFormZeigen(wo); return; } _gsFormSetzen(wo, 'Gezeichnet', _gsUmrissSicher(P, w, l), w, l);
+}
+async function gsFormKante(wo, i) {
+  var P = _gsFormLesen(wo).umriss; if (!P || !P[i]) return; var n = P.length, a = P[i], b = P[(i + 1) % n], c = P[(i + 2) % n], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.01) return;
+  var ask = await gsPromptModal({ title: 'Kante messen', message: 'Wie lang ist diese Kante in Metern?', value: _gsP4Zahl2(len) }); if (ask == null || ask === false) return; var v = parseFloat(String(ask).replace(',', '.')); if (!(v >= 0.1 && v <= 60)) { gsToast('Bitte eine Länge zwischen 0,1 und 60 Metern eingeben.', 'warn'); return; }
+  var dx = (b[0] - a[0]) * (v / len - 1), dy = (b[1] - a[1]) * (v / len - 1), Q = P.map(function (p) { return p.slice(); }), k = (i + 1) % n, k2 = (i + 2) % n; Q[k] = [b[0] + dx, b[1] + dy];
+  if (k2 !== i && Math.abs((c[0] - b[0]) * (b[0] - a[0]) + (c[1] - b[1]) * (b[1] - a[1])) < 0.02) Q[k2] = [c[0] + dx, c[1] + dy];   // rechter Winkel bleibt ein rechter Winkel
+  _gsFormNeu(wo, Q);
+}
+function gsFormPunktDazu(wo, i) { var P = _gsFormLesen(wo).umriss; if (!P || P.length >= 60) return; var a = P[i], b = P[(i + 1) % P.length], Q = P.slice(); Q.splice(i + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); _gsFormNeu(wo, Q); }
+function gsFormPunktWeg(wo, i) { var P = _gsFormLesen(wo).umriss; if (!P) return; if (P.length <= 3) { gsToast('Drei Punkte braucht es mindestens.', 'info'); return; } var Q = P.slice(); Q.splice(i, 1); _gsFormNeu(wo, Q); }
+function _gsFormZeigen(wo) {
+  var el = document.getElementById(wo === 'pp' ? 'pp-formwahl' : 'gard-formwahl'); if (!el) return; var z = _gsFormLesen(wo), f = _gsP4Form(z.form), dr = !!z.umriss, w = z.w > 0 ? Math.min(60, z.w) : 5, l = z.l > 0 ? Math.min(60, z.l) : 4, akt = document.activeElement, fid = akt && el.contains(akt) ? akt.id : '';
+  var kn = function (a, t, an, tun) { return '<button type="button" class="gs-form-k' + (an ? ' an' : '') + '" aria-pressed="' + !!an + '" onclick="' + tun + '">' + a + '<span>' + t + '</span></button>'; };
+  var h = '<div class="gs-form-reihe">' + GS_FORM_KARTEN.map(function (k) { var P = _gsKontur({ art: k[0], lage: k[0] === 'L' ? 'no' : 'oben' }, 30, 22, null), bild = k[0] === 'beete' ? '<rect x="1" y="1" width="8" height="20"/><rect x="11" y="1" width="8" height="20"/><rect x="21" y="1" width="8" height="20"/>' : '<polygon points="' + P.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/>'; return kn('<svg viewBox="-2 -2 34 26" aria-hidden="true">' + bild + '</svg>', k[1], !dr && f.ok && f.art === k[0], "gsFormArt('" + wo + "','" + k[0] + "')"); }).join('') + kn('<svg viewBox="-2 -2 34 26" aria-hidden="true"><polygon points="2,6 14,1 28,8 24,21 8,20"/></svg>', 'Eigene Form', dr, "gsFormZiehen('" + wo + "')") + '</div>';
+  var wahl = function (l) { return '<div class="gs-form-werte">' + l + '</div>'; }, kb = function (v, t) { return '<button type="button" class="gs-p4-chip wahl' + (f.lage === v ? ' an' : '') + '" aria-pressed="' + (f.lage === v) + '" onclick="gsFormWert(\'' + wo + "','lage','" + v + '\')">' + t + '</button>'; }, zf = function (id, t, v) { return '<label class="gs-form-zahl">' + t + ' <input class="mp-input" inputmode="decimal" id="' + wo + '-form-' + id + '" value="' + (v ? _gsP4Zahl2(v) : '') + '" onchange="gsFormWert(\'' + wo + "','" + id + '\',this.value)"></label>'; };
+  if (!dr) {
+    var e = f.ecke || _gsFormEcke(f, w, l), se = kb('oben', '⬆ oben') + kb('rechts', '➡ rechts') + kb('unten', '⬇ unten') + kb('links', '⬅ links');
+    if (f.art === 'L') h += wahl('<b>Welche Ecke fehlt?</b>' + kb('nw', '↖ oben links') + kb('no', '↗ oben rechts') + kb('sw', '↙ unten links') + kb('so', '↘ unten rechts') + '<i></i>' + zf('ax', 'Fehlt in der Breite (m)', e[0]) + zf('ay', 'Fehlt in der Länge (m)', e[1]));
+    else if (f.art === 'U') h += wahl('<b>Wohin ist es offen?</b>' + se + '<i></i>' + zf('ax', 'Öffnung breit (m)', e[0]) + zf('ay', 'Öffnung tief (m)', e[1])); else if (f.art === 'T') h += wahl('<b>Wo liegt der Balken?</b>' + se + '<i></i>' + zf('ax', 'Stiel breit (m)', e[0]) + zf('ay', 'Balken tief (m)', e[1]));
+    else if (f.art === 'dreieck') h += wahl('<b>Wohin zeigt die Spitze?</b>' + se); else if (f.art === 'halb') h += wahl('<b>Wo ist die Rundung?</b>' + se); else if (f.art === 'trapez') h += wahl('<b>Welche Seite ist schmaler?</b>' + se + '<i></i>' + zf('ax', 'Schmale Seite (m)', e[0])); else if (f.art === 'beete') h += wahl(zf('n', 'Wie viele Beete?', f.n) + zf('breit', 'Breite je Beet (m)', f.breit) + '<small>Leer heisst: sie füllen die Fläche, mit 35 cm Weg dazwischen.</small>');
+  } else {
+    var P = z.umriss, c = function (v) { return Math.round(v * 100); }, r = Math.max(c(w), c(l)) / 26, zi = _gsFormZieht[wo], g = gsP4Flaeche(w, l, '', P, null);
+    h += '<svg class="gs-form-svg" data-wo="' + wo + '" viewBox="' + [-r * 2.4, -r * 2.4, c(w) + r * 4.8, c(l) + r * 4.8].join(' ') + '" role="img" aria-label="Umriss mit ' + P.length + ' Punkten"><polygon points="' + P.map(function (p) { return c(p[0]) + ',' + c(p[1]); }).join(' ') + '" fill="#cfdcc0" stroke="#4c7a3a" stroke-width="' + r / 6 + '" stroke-linejoin="round"/>' + g.beete.map(function (b) { return '<rect x="' + c(b.x) + '" y="' + c(b.y) + '" width="' + c(b.w) + '" height="' + c(b.h) + '" fill="#8a6446" fill-opacity=".28"/>'; }).join('');
+    P.forEach(function (p, i) { var q = P[(i + 1) % P.length], mx = c((p[0] + q[0]) / 2), my = c((p[1] + q[1]) / 2), len = Math.hypot(q[0] - p[0], q[1] - p[1]); if (c(len) < r * 2.6) return; h += '<g class="gs-form-kante" role="button" tabindex="0" aria-label="Kante ' + _gsP4Zahl2(len) + ' Meter ändern" onclick="gsFormKante(\'' + wo + "'," + i + ')" onkeydown="if(event.key===\'Enter\')gsFormKante(\'' + wo + "'," + i + ')"><rect x="' + (mx - r * 1.75) + '" y="' + (my - r * 0.8) + '" width="' + r * 3.5 + '" height="' + r * 1.6 + '" rx="' + r * 0.8 + '" fill="#fff" stroke="#4c7a3a" stroke-width="' + r / 12 + '"/><text x="' + mx + '" y="' + my + '" text-anchor="middle" dominant-baseline="central" font-size="' + r * 0.95 + '" font-weight="700" fill="#1b3a14">' + _gsP4Zahl2(len) + ' m</text></g>'; });
+    if (zi) P.forEach(function (p, i) { h += '<g class="gs-form-pkt" data-i="' + i + '" tabindex="0" role="button" aria-label="Punkt ' + (i + 1) + ', mit den Pfeiltasten verschieben"><circle cx="' + c(p[0]) + '" cy="' + c(p[1]) + '" r="' + r * 1.7 + '" fill="transparent"/><circle cx="' + c(p[0]) + '" cy="' + c(p[1]) + '" r="' + r * 0.75 + '" fill="#2e7d32" stroke="#fff" stroke-width="' + r / 5 + '"/></g>'; });
+    h += '</svg><div class="gs-form-werte"><button type="button" class="gs-p4-chip wahl' + (zi ? ' an' : '') + '" aria-pressed="' + zi + '" onclick="gsFormZiehen(\'' + wo + '\')">' + (zi ? '✓ Punkte fertig' : '✋ Punkte ziehen') + '</button>' + (zi ? '<button type="button" class="gs-p4-chip wahl" onclick="gsFormMehr(\'' + wo + '\')">＋ Punkt</button><button type="button" class="gs-p4-chip wahl" onclick="gsFormWeniger(\'' + wo + '\')">− Punkt</button>' : '') + '<small>' + (zi ? 'Zieh die Punkte, sie rasten alle 10 cm ein. ＋ und − wirken auf den zuletzt berührten Punkt.' : 'Tippe auf ein Mass, um die Kante genau einzugeben.') + '</small></div>';
+  }
+  el.innerHTML = h; if (fid) { var ne = document.getElementById(fid); if (ne) try { ne.focus(); } catch (_) {} } if (dr && _gsFormZieht[wo]) _gsFormGriffe(el, wo);
+}
+var _gsFormPunkt = {};
+function gsFormMehr(wo) { gsFormPunktDazu(wo, _gsFormPunkt[wo] || 0); }
+function gsFormWeniger(wo) { gsFormPunktWeg(wo, Math.min(_gsFormPunkt[wo] || 0, (_gsFormLesen(wo).umriss || []).length - 1)); }
+function _gsFormGriffe(el, wo) {
+  var svg = el.querySelector('.gs-form-svg'), pg = svg && svg.querySelector('polygon'); if (!svg) return; var P = _gsFormLesen(wo).umriss.map(function (p) { return p.slice(); });
+  svg.querySelectorAll('.gs-form-pkt').forEach(function (g) {
+    var i = +g.getAttribute('data-i'); if (i === _gsFormPunkt[wo]) g.classList.add('an');
+    var malen = function () { pg.setAttribute('points', P.map(function (p) { return p[0] * 100 + ',' + p[1] * 100; }).join(' ')); g.querySelectorAll('circle').forEach(function (k) { k.setAttribute('cx', P[i][0] * 100); k.setAttribute('cy', P[i][1] * 100); }); };
+    g.onpointerdown = function (ev) { ev.preventDefault(); _gsFormPunkt[wo] = i; svg.querySelectorAll('.gs-form-pkt').forEach(function (o) { o.classList.toggle('an', o === g); }); try { g.setPointerCapture(ev.pointerId); } catch (_) {} var zug = false, M = svg.getScreenCTM(); M = M && M.inverse();
+      g.onpointermove = function (e) { if (!M) return; var q = new DOMPoint(e.clientX, e.clientY).matrixTransform(M), x = Math.round(q.x / 10) / 10, y = Math.round(q.y / 10) / 10; if (x === P[i][0] && y === P[i][1]) return; zug = true; P[i] = [x, y]; malen(); };
+      g.onpointerup = g.onpointercancel = function () { g.onpointermove = g.onpointerup = g.onpointercancel = null; if (zug) _gsFormNeu(wo, P); }; };
+    g.onkeydown = function (e) { var d = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key]; if (!d) return; e.preventDefault(); _gsFormPunkt[wo] = i; P[i] = [P[i][0] + d[0], P[i][1] + d[1]]; _gsFormNeu(wo, P); var n = el.querySelector('.gs-form-pkt[data-i="' + i + '"]'); if (n) n.focus(); };
+  });
+}
+function gsPPform(name) { _gsFormZieht.pp = false; _gsFormSetzen('pp', name, null); }
+// Selbst getippt: eine bekannte Form ersetzt die Zeichnung, freier Text nicht
+function gsPPformText() { var el = document.getElementById('pp-shape'), f = _gsP4Form(el.value); if (_gsPP.umriss && f.ok && f.art !== 'recht') { _gsPP.umriss = _gsPP.umrissBasis = null; _gsFormZieht.pp = false; } (_gsPP.hand = _gsPP.hand || {})['pp-shape'] = 1; gsPPcalcArea(); }
 function _gsP4Formular() {
   var v = function (id) { var e = document.getElementById(id); return e ? e.value : ''; }, c = document.getElementById('pp-greenhouse');
   return { width: parseFloat(v('pp-width')) || 0, length: parseFloat(v('pp-length')) || 0, shape: v('pp-shape').trim() || 'Rechteckig', umriss: _gsPP.umriss || null, light: v('pp-light') || 'part_sun', season: v('pp-season'), level: v('pp-level'), nord: v('pp-nord') || 'oben', personen: parseInt(v('pp-personen'), 10) || 0,
@@ -75024,8 +75163,8 @@ function _gsP4Svg(W, L, beete, wege, opts) {
   // Massstaeblich: 1 Einheit = 1 cm. Text nur aus eigenen Zahlen bzw. escaped.
   opts = opts || {};
   var c = function (x) { return Math.round((+x || 0) * 100); }, w = c(W), h = c(L), r = Math.max(w, h) / 34, s = '<svg viewBox="' + (-r * 2.6) + ' ' + (-r * 2.2) + ' ' + (w + r * 3.4) + ' ' + (h + r * 3.2) + '" role="img" aria-label="' + escHtml(opts.alt || 'Beetplan von oben') + '" class="gs-p4-svg">';
-  s += '<rect x="0" y="0" width="' + w + '" height="' + h + '" rx="' + (r / 4) + '" fill="#cfdcc0"/>';
-  if (opts.poly) s += '<polygon points="' + opts.poly.map(function (p) { return c(p[0]) + ',' + c(p[1]); }).join(' ') + '" fill="#b9cba4"/>';
+  if (!opts.poly) s += '<rect x="0" y="0" width="' + w + '" height="' + h + '" rx="' + (r / 4) + '" fill="#cfdcc0"/>';
+  else s += '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="' + (r / 12) + '" stroke-dasharray="' + (r / 3) + '"/><polygon points="' + opts.poly.map(function (p) { return c(p[0]) + ',' + c(p[1]); }).join(' ') + '" fill="#cfdcc0" stroke="#4c7a3a" stroke-width="' + (r / 7) + '" stroke-linejoin="round"/>';
   beete.forEach(function (b) { s += '<rect x="' + c(b.x) + '" y="' + c(b.y) + '" width="' + c(b.w) + '" height="' + c(b.h) + '" rx="' + (r / 5) + '" fill="#8a6446" stroke="#5a3f2b" stroke-width="' + (r / 9) + '"/>'; });
   (opts.pflanzen || []).forEach(function (p, i) {
     var x = c(p.x_m), y = c(p.y_m), pw = c(p.w_m), ph = c(p.h_m), n = String(p.name || ''), fs = Math.min(r * 1.05, pw / Math.max(3, n.length) * 1.75, ph * 0.3), f = /^[0-9a-fA-F]{6}$/.test(String(p.color || '').replace('#', '')) ? '#' + String(p.color).replace('#', '') : '#66bb6a';
@@ -75047,7 +75186,8 @@ function gsPPvorschau() {
   var el = document.getElementById('pp-vorschau'); if (!el) return; var f = _gsP4Formular();
   if (!(f.width > 0) || !(f.length > 0)) { el.innerHTML = ''; return; }
   var g = gsP4Flaeche(Math.max(0.2, f.width), Math.max(0.2, f.length), f.shape, f.umriss, null), n = g.beete.length;
-  el.innerHTML = _gsP4Svg(f.width, f.length, g.beete, g.wege, { poly: g.poly, nord: f.nord, alt: 'Vorschau deiner Fläche' }) + '<div class="gs-p4-klein">' + escHtml(n + (n === 1 ? ' Beet' : ' Beete') + ' mit zusammen ' + _gsP4Zahl(g.netto) + ' m²' + (g.wege.length || n > 1 ? ', dazwischen 35 cm Weg. So kommst du überall hin, ohne den Boden zu betreten.' : '.')) + '</div>';
+  var satz = !n ? 'In dieser Form findet kein Beet Platz: sie ist überall schmaler als 30 cm. Mach sie breiter oder zieh die Punkte auseinander.' : n + (n === 1 ? ' Beet' : ' Beete') + ' mit zusammen ' + _gsP4Zahl(g.netto) + ' m² auf ' + _gsP4Zahl(g.brutto) + ' m² Fläche' + (g.wege.length ? ', dazwischen ' + Math.round(g.weg * 100) + ' cm Weg.' : '.') + (g.netto < g.brutto * 0.55 && n && !g.wege.length ? ' Die Ränder bleiben frei, dort passt kein gerades Beet.' : '') + (g.zuviel ? ' So viele Beete passen nicht nebeneinander.' : '') + (g.formOk ? '' : ' Die Form „' + String(f.shape).slice(0, 40) + '“ kenne ich nicht und rechne mit einem Rechteck. Wähle oben eine Form oder zieh die Punkte.');
+  el.innerHTML = _gsP4Svg(f.width, f.length, g.beete, g.wege, { poly: g.poly, nord: f.nord, alt: 'Vorschau deiner Fläche' }) + '<div class="gs-p4-klein">' + escHtml(satz) + '</div>';
 }
 function gsPPverstehen() {
   var el = document.getElementById('pp-verstanden'); if (!el) return; var f = _gsP4Formular(), W = gsP4Wunsch(f.wishes, f.extra), zr = _gsP4Zeitraum(f.season), kl = _gsP4Klima(f), chip = function (a, t) { return '<span class="gs-p4-chip ' + a + '">' + t + '</span>'; };
@@ -75768,7 +75908,8 @@ function _gsSimBauen(el, plan, B, nr, opt) {
   var beete = Array.isArray(plan.beds) && plan.beds.length ? plan.beds.map(function (b) { return { x: +b.x || 0, y: +b.y || 0, w: +b.w || W, h: +b.h || Lg }; }).filter(function (b) { return b.w > 0.05 && b.h > 0.05; }) : [{ x: 0, y: 0, w: W, h: Lg }], OB = 0.045, tief = 0.62;
   var mk = function (o) { var m = merk(new T.MeshStandardMaterial(Object.assign({ roughness: 0.96, metalness: 0 }, o))); m.color.convertSRGBToLinear(); return m; }, erde = mk({ map: tE, color: 0xffffff }), grube = mk({ map: tE, color: 0xb9a692, side: T.BackSide });
   var form = new T.Shape(); form.moveTo(-40, -40); form.lineTo(40, -40); form.lineTo(40, 40); form.lineTo(-40, 40); form.closePath();
-  var inn = new T.Shape(); [[-0.3, -0.3], [W + 0.3, -0.3], [W + 0.3, Lg + 0.3], [-0.3, Lg + 0.3]].forEach(function (p, i) { inn[i ? 'lineTo' : 'moveTo'](p[0] - cx, -(p[1] - cz)); }); inn.closePath();
+  var KO = plan.bed.umriss && plan.bed.umriss.length > 2 ? _gsPolyRand(plan.bed.umriss, 0.18) : null, amRand = KO ? _gsP4Drin({ art: 'x' }, W, Lg, KO) : null;   // der Umriss des Gartens, nicht sein Rechteck
+  var inn = new T.Shape(); (KO || [[-0.3, -0.3], [W + 0.3, -0.3], [W + 0.3, Lg + 0.3], [-0.3, Lg + 0.3]]).forEach(function (p, i) { inn[i ? 'lineTo' : 'moveTo'](p[0] - cx, -(p[1] - cz)); }); inn.closePath();
   var loecher = beete.map(function (b) { var h = new T.Path(); [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]].forEach(function (p, i) { h[i ? 'lineTo' : 'moveTo'](p[0] - cx, -(p[1] - cz)); }); h.closePath(); return h; });
   form.holes = [new T.Path(inn.getPoints())]; inn.holes = loecher;
   var flach = function (sh, mat, y, sk) { var g = merk(new T.ShapeGeometry(sh)); var u = g.attributes.uv, p = g.attributes.position; for (var i = 0; i < u.count; i++) u.setXY(i, p.getX(i) * sk, p.getY(i) * sk); var m = new T.Mesh(g, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; sz.add(m); return m; };
@@ -75780,7 +75921,7 @@ function _gsSimBauen(el, plan, B, nr, opt) {
     var gk = merk(new T.BoxGeometry(b.w, tief, b.h)), k = new T.Mesh(gk, grube); k.position.set(b.x + b.w / 2 - cx, -tief / 2, b.y + b.h / 2 - cz); sz.add(k); k.visible = false; deckel.push(k);
   });
   // Grashalme und Steinchen: Massstab fuers Auge
-  (function () { var g = merk(new T.ConeGeometry(0.0035, 0.07, 3)), anz = G && G.art !== 'freiland' && G.art !== 'hochbeet' ? 1 : opt.bild ? 700 : klein ? 1500 : 3200, m = new T.InstancedMesh(g, mk({ color: 0xffffff }), anz), M4 = new T.Matrix4(), r = _gsSimRnd(99), q = new T.Quaternion(), i = 0; for (var v = 0; i < anz && v < anz * 4; v++) { var x = (r() - 0.5) * (W + 3.4), z = (r() - 0.5) * (Lg + 3.4); if (Math.abs(x) < cx + 0.32 && Math.abs(z) < cz + 0.32) continue; q.setFromEuler(new T.Euler((r() - 0.5) * 0.7, r() * 6, (r() - 0.5) * 0.7)); var s = 0.6 + r() * 0.8; M4.compose(new T.Vector3(x, 0.03 * s, z), q, new T.Vector3(1, s, 1)); m.setMatrixAt(i, M4); m.setColorAt(i, new T.Color().setHSL(0.24 + r() * 0.05, 0.45, 0.3 + r() * 0.16)); i++; } m.count = i; m.receiveShadow = true; sz.add(m); weg.push(m);
+  (function () { var g = merk(new T.ConeGeometry(0.0035, 0.07, 3)), anz = G && G.art !== 'freiland' && G.art !== 'hochbeet' ? 1 : opt.bild ? 700 : klein ? 1500 : 3200, m = new T.InstancedMesh(g, mk({ color: 0xffffff }), anz), M4 = new T.Matrix4(), r = _gsSimRnd(99), q = new T.Quaternion(), i = 0; for (var v = 0; i < anz && v < anz * 4; v++) { var x = (r() - 0.5) * (W + 3.4), z = (r() - 0.5) * (Lg + 3.4); if (amRand ? amRand(x + cx, z + cz) : Math.abs(x) < cx + 0.32 && Math.abs(z) < cz + 0.32) continue; q.setFromEuler(new T.Euler((r() - 0.5) * 0.7, r() * 6, (r() - 0.5) * 0.7)); var s = 0.6 + r() * 0.8; M4.compose(new T.Vector3(x, 0.03 * s, z), q, new T.Vector3(1, s, 1)); m.setMatrixAt(i, M4); m.setColorAt(i, new T.Color().setHSL(0.24 + r() * 0.05, 0.45, 0.3 + r() * 0.16)); i++; } m.count = i; m.receiveShadow = true; sz.add(m); weg.push(m);
     var gs = merk(new T.DodecahedronGeometry(1, 0)), ns = Math.min(500, Math.round(beete.reduce(function (s, b) { return s + b.w * b.h; }, 0) * 45)), st = new T.InstancedMesh(gs, mk({ color: 0xffffff }), Math.max(1, ns)); for (i = 0; i < ns; i++) { var b = beete[Math.floor(r() * beete.length)], gr = 0.003 + r() * r() * 0.011; M4.compose(new T.Vector3(b.x + 0.05 + r() * (b.w - 0.1) - cx, OB + 0.004, b.y + 0.05 + r() * (b.h - 0.1) - cz), q.setFromEuler(new T.Euler(r() * 6, r() * 6, 0)), new T.Vector3(gr, gr * 0.7, gr)); st.setMatrixAt(i, M4); st.setColorAt(i, new T.Color().setHSL(0.08, 0.2 + r() * 0.1, 0.25 + r() * 0.2)); } st.receiveShadow = st.castShadow = true; sz.add(st); weg.push(st); deckel.push(st); })();
   // Material mit wachsenden Fruechten: jede Frucht waechst um ihren Aufhaengepunkt und faerbt sich von gruen nach reif
   var mat = function (o, wachs) { var u = { uG: { value: 1 }, uR: { value: 1 } }, m = mk(Object.assign({ vertexColors: true, side: T.DoubleSide, roughness: 0.62 }, o)); m.userData.u = u; if (wachs) { m.onBeforeCompile = function (s) { s.uniforms.uG = u.uG; s.uniforms.uR = u.uR; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aMitte; uniform float uG;').replace('#include <begin_vertex>', 'vec3 transformed = aMitte + (position - aMitte) * uG;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uR;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(vec3(0.30,0.46,0.13) * (0.5 + diffuseColor.g * 0.6), diffuseColor.rgb, uR);'); }; m.customProgramCacheKey = function () { return 'gs-frucht'; }; } return m; };
@@ -76130,7 +76271,7 @@ function _gsGartenGestalt(p) {
 // Das Modell eines Gartens — reine Rechnung. In derselben Form wie ein Plan, damit EINE Ansicht beides zeigt.
 function gsGartenModell(g) {
   if (!g) return null;
-  var M = _gsGartenMasse(g), dinge = gsGartenDinge(g), heute = _gsPD(_gsDayKey()), fl = gsP4Flaeche(M.w, M.l, g.form || 'Rechteck', _gsUmrissSicher(g.umriss, M.w, M.l), null), beete = fl.beete.length ? fl.beete : [{ x: 0, y: 0, w: M.w, h: M.l, label: 'Beet 1' }];
+  var M = _gsGartenMasse(g), dinge = gsGartenDinge(g), heute = _gsPD(_gsDayKey()), fl = gsP4Flaeche(M.w, M.l, g.form || 'Rechteck', _gsUmrissSicher(g.umriss, M.w, M.l), Array.isArray(g.beete) && g.beete.length && +g.beete_mass_w === M.w && +g.beete_mass_l === M.l ? g.beete.slice(0, 40).filter(function (b) { return b && +b.w_m > 0 && +b.h_m > 0 && isFinite(+b.x_m) && isFinite(+b.y_m); }) : null, { weg: +g.weg_m || 0, beet: +g.beet_m || 0 }), beete = fl.beete.length ? fl.beete : [{ x: 0, y: 0, w: M.w, h: M.l, label: 'Beet 1' }];
   var drauf = dinge.map(function (d) { return { x_m: d.x, y_m: d.y, w_m: d.w, h_m: d.h }; }), liste = (typeof plantings !== 'undefined' && Array.isArray(plantings) ? plantings : []).filter(function (p) { return p && p.gardenId === g.id && p.name; }).slice(0, 120), out = [], offen = [];
   liste.forEach(function (p) {
     var ge = _gsGartenGestalt(p), k = ge.k, n = Math.max(1, Math.min(1200, Math.round(+p.count || 1))), von = _gsPD(p.plant_date) || _gsPD(p.date) || heute, gift = _gsPflanzeGiftig(p);
@@ -76148,9 +76289,15 @@ function gsGartenModell(g) {
   });
   var ort = _gsObjektLesen('gs_user_location') || {}, lat = parseFloat(ort.lat), lon = parseFloat(ort.lng != null ? ort.lng : ort.lon), faellig = {};
   try { gsGetDueTasks().forEach(function (t) { if (t.days <= 0 && t.plant && t.plant.gardenId === g.id) (faellig[t.plant.id] = faellig[t.plant.id] || []).push({ key: t.key, name: String(t.def.name || t.key), icon: String(t.def.icon || '•'), tage: -t.days, regen: !!t.regen }); }); } catch (_) {}
-  return { garten: g, rechenkern: 4, bed: { width_m: M.w, length_m: M.l, nord: _gsNachschlag({ oben: 'oben', unten: 'unten', links: 'links', rechts: 'rechts' }, g.nord, 'oben') }, beds: beete, plants: out, dinge: dinge, masse: M.bekannt, nordBekannt: !!g.nord, art: _gsNachschlag(GS_GARTEN_ARTEN, g.kind, null) ? g.kind : 'freiland', klima: { lat: isFinite(lat) ? lat : 47, lon: isFinite(lon) ? lon : null }, faellig: faellig, sensoren: gsGartenSensoren(g), wetter: _gsWetterGerade(), geschaetzt: offen.length, heute: heute };
+  return { garten: g, rechenkern: 4, bed: { width_m: M.w, length_m: M.l, umriss: fl.poly || undefined, nord: _gsNachschlag({ oben: 'oben', unten: 'unten', links: 'links', rechts: 'rechts' }, g.nord, 'oben') }, beds: beete, plants: out, dinge: dinge, masse: M.bekannt, nordBekannt: !!g.nord, art: _gsNachschlag(GS_GARTEN_ARTEN, g.kind, null) ? g.kind : 'freiland', klima: { lat: isFinite(lat) ? lat : 47, lon: isFinite(lon) ? lon : null }, faellig: faellig, sensoren: gsGartenSensoren(g), wetter: _gsWetterGerade(), geschaetzt: offen.length, heute: heute };
 }
-function _gsUmrissSicher(u, w, l) { if (!Array.isArray(u) || u.length < 3 || u.length > 60) return null; var o = u.map(function (p) { return Array.isArray(p) ? [parseFloat(p[0]), parseFloat(p[1])] : [NaN, NaN]; }); if (!o.every(function (p) { return isFinite(p[0]) && isFinite(p[1]); })) return null; var gx = Math.max.apply(null, o.map(function (p) { return p[0]; })), gy = Math.max.apply(null, o.map(function (p) { return p[1]; })); return !(w > 0 && l > 0) || (Math.abs(gx - w) < 0.4 && Math.abs(gy - l) < 0.4) ? o : null; }   // andere Masse als gezeichnet: der Umriss gilt nicht mehr
+// Gespeicherter Umriss → gueltige Punkte in den heutigen Massen (andere Masse ziehen ihn mit, er geht nie still verloren)
+function _gsUmrissSicher(u, w, l) {
+  if (!Array.isArray(u) || u.length < 3) return null; if (u.length > 60) { var st = u.length / 60; u = u.filter(function (_, i) { return Math.floor(i / st) !== Math.floor((i - 1) / st); }).slice(0, 60); }
+  var o = u.map(function (p) { return Array.isArray(p) ? [parseFloat(p[0]), parseFloat(p[1])] : [NaN, NaN]; }); if (!o.every(function (p) { return isFinite(p[0]) && isFinite(p[1]); })) return null;
+  var sp = function (i, f) { return f.apply(null, o.map(function (p) { return p[i]; })); }, x0 = sp(0, Math.min), y0 = sp(1, Math.min), gx = sp(0, Math.max) - x0, gy = sp(1, Math.max) - y0; if (gx < 0.1 || gy < 0.1 || _gsPolySchneidet(o)) return null;
+  var fx = w > 0 && Math.abs(gx - w) > 0.02 ? w / gx : 1, fy = l > 0 && Math.abs(gy - l) > 0.02 ? l / gy : 1; return o.map(function (p) { return [Math.round((p[0] - x0) * fx * 100) / 100, Math.round((p[1] - y0) * fy * 100) / 100]; });
+}
 // Wie gross ist ein Feld mit n Pflanzen, wenn quer hoechstens B Meter Platz sind?
 function _gsFeldMass(k, n, B) { var r = _gsP4Raster(k, Math.max(0.05, B)) || { nv: 1, schritt: Math.max(k.a, k.r), quer: Math.max(0.05, B) }, nv = Math.min(r.nv, n); return { w: Math.max(0.05, Math.min(B, nv * r.quer)), h: Math.max(0.05, Math.ceil(n / nv) * r.schritt) }; }
 // Wetter von jetzt aus dem Zwischenspeicher — hoechstens vier Stunden alt, sonst keine Aussage
@@ -76205,11 +76352,11 @@ function gsGarten3DTun(id, key) { var s = window._gsSim; if (!s || !s.modell) re
 function gsGarten3DDetail(id) { gsSimZu(); openPlantingDetail(id); }
 // ── Bilder fuer „Mein Garten“: einmal gerechnet, im Arbeitsspeicher, neu, sobald sich etwas aendert ──
 var _gsG3Bilder = {}, _gsG3Schlange = [], _gsG3Laeuft = false, _gsG3Sicht = null;
-function _gsG3Signatur(m) { return JSON.stringify([m.bed, m.beds.length, m.art, m.dinge, m.plants.map(function (p) { return [p.id, p.name, p.variety, p.count, p.x_m, p.y_m, p.w_m, p.h_m, p.plant_date, p.harvest_from]; }), _gsDayKey(), Math.floor(new Date().getHours() / 3), m.wetter && [m.wetter.regen, m.wetter.schnee, m.wetter.grau], m.sensoren.map(function (s) { return s.id; })]); }
+function _gsG3Signatur(m) { return JSON.stringify([m.bed, m.beds, m.art, m.dinge, m.plants.map(function (p) { return [p.id, p.name, p.variety, p.count, p.x_m, p.y_m, p.w_m, p.h_m, p.plant_date, p.harvest_from]; }), _gsDayKey(), Math.floor(new Date().getHours() / 3), m.wetter && [m.wetter.regen, m.wetter.schnee, m.wetter.grau], m.sensoren.map(function (s) { return s.id; })]); }
 function _gsG3Karte(g) {
   var m = gsGartenModell(g), fa = Object.keys(m.faellig).length, da = m.plants.filter(function (p) { return !p.kommt; }).length, feucht = null; m.sensoren.some(function (s) { return s.werte.some(function (w) { if (w.key === 'soil_moisture') feucht = w; return !!feucht; }); });
   var ch = function (t, a) { return '<span class="gs-g3-chip' + (a ? ' ' + a : '') + '">' + escHtml(t) + '</span>'; };
-  return '<div class="gs-g3" data-g3="' + escHtml(g.id) + '" role="button" tabindex="0" aria-label="' + escHtml('3D-Modell von ' + (g.name || 'deinem Garten') + ' öffnen') + '" onclick="gsGarten3D(\'' + _gsOcStr(g.id) + '\')"><div class="gs-g3-bild">' + _gsP4Svg(m.bed.width_m, m.bed.length_m, m.beds, [], { nord: m.bed.nord, alt: 'Plan von ' + (g.name || 'deinem Garten'), pflanzen: m.plants.filter(function (p) { return !p.kommt; }).map(function (p) { return { name: p.name, count: p.count, x_m: p.x_m, y_m: p.y_m, w_m: p.w_m, h_m: p.h_m, color: '3f7a3a' }; }) }) + '</div><div class="gs-g3-chips">' + ch('🧊 3D · heute') + (fa ? ch('💧 ' + fa + (fa === 1 ? ' Pflanze braucht dich' : ' Pflanzen brauchen dich'), 'warn') : da ? ch('✓ alles versorgt', 'gut') : ch('noch leer')) + (feucht ? ch('📟 Boden ' + _gsP4Zahl(feucht.wert) + ' %') : '') + '</div></div>';
+  return '<div class="gs-g3" data-g3="' + escHtml(g.id) + '" role="button" tabindex="0" aria-label="' + escHtml('3D-Modell von ' + (g.name || 'deinem Garten') + ' öffnen') + '" onclick="gsGarten3D(\'' + _gsOcStr(g.id) + '\')"><div class="gs-g3-bild">' + _gsP4Svg(m.bed.width_m, m.bed.length_m, m.beds, [], { poly: m.bed.umriss, nord: m.bed.nord, alt: 'Plan von ' + (g.name || 'deinem Garten'), pflanzen: m.plants.filter(function (p) { return !p.kommt; }).map(function (p) { return { name: p.name, count: p.count, x_m: p.x_m, y_m: p.y_m, w_m: p.w_m, h_m: p.h_m, color: '3f7a3a' }; }) }) + '</div><div class="gs-g3-chips">' + ch('🧊 3D · heute') + (fa ? ch('💧 ' + fa + (fa === 1 ? ' Pflanze braucht dich' : ' Pflanzen brauchen dich'), 'warn') : da ? ch('✓ alles versorgt', 'gut') : ch('noch leer')) + (feucht ? ch('📟 Boden ' + _gsP4Zahl(feucht.wert) + ' %') : '') + '</div></div>';
 }
 function _gsG3Karten() {
   if (!_gsG3Sicht && window.IntersectionObserver) _gsG3Sicht = new IntersectionObserver(function (l) { l.forEach(function (e) { if (e.isIntersecting) { _gsG3Sicht.unobserve(e.target); _gsG3Anstellen(e.target.getAttribute('data-g3')); } }); }, { rootMargin: '120px' });
@@ -76265,7 +76412,7 @@ function _gsPPwissenSetzen(g, streng) {
   if (parseFloat(g.width) > 0 && parseFloat(g.length) > 0) q['pp-width'] = 'dein Garten'; if (_gsNachschlag(GS_PLAN_WERTE['pp-light'], g.light, null)) q['pp-light'] = 'dein Garten'; if (_gsNachschlag(GS_PLAN_WERTE['pp-soil-type'], g.soil, null)) q['pp-soil-type'] = 'dein Garten'; if (g.location) q['pp-location'] = 'dein Garten';
   if (setz('pp-nord', g.nord, 'dein Garten', GS_PLAN_WERTE['pp-nord'])) dazu.push('Norden'); else if (streng) document.getElementById('pp-nord').value = 'oben';
   if (g.form && setz('pp-shape', String(g.form).slice(0, 60), 'dein Garten')) dazu.push('Form'); else if (streng) document.getElementById('pp-shape').value = '';
-  var u = _gsUmrissSicher(g.umriss, +g.width, +g.length); _gsPP.umriss = u; if (u) _gsPP.umrissMass = [+g.width, +g.length];
+  var u = _gsUmrissSicher(g.umriss, +g.width, +g.length); _gsPP.umriss = u; _gsPP.umrissBasis = u; if (u) _gsPP.umrissMass = [+g.width, +g.length]; try { _gsFormZeigen('pp'); } catch (_) {}
   if (setz('pp-soil-moisture', g.feucht, 'dein Garten', GS_PLAN_WERTE['pp-soil-moisture'])) dazu.push('Feuchte'); else if (streng) document.getElementById('pp-soil-moisture').value = 'normal';
   if (setz('pp-soil-ph', g.ph, 'dein Garten', GS_PLAN_WERTE['pp-soil-ph'])) dazu.push('pH'); else if (streng) document.getElementById('pp-soil-ph').value = 'unknown';
   if (pl.personen > 0 && pl.personen <= 8 && setz('pp-personen', Math.round(pl.personen), 'letzter Plan')) dazu.push('Personen'); setz('pp-level', pl.level, 'letzter Plan', GS_PLAN_WERTE['pp-level']);
@@ -76281,7 +76428,7 @@ function _gsPlanMerken(data) {
   if (!(parseFloat(g.width) > 0 && parseFloat(g.length) > 0) && parseFloat(v('pp-width')) > 0 && parseFloat(v('pp-length')) > 0) { neu.width = Math.round(parseFloat(v('pp-width')) * 100) / 100; neu.length = Math.round(parseFloat(v('pp-length')) * 100) / 100; was.push('Masse'); }
   var passt = Math.abs((neu.width || +g.width) - data.width) < 0.26 && Math.abs((neu.length || +g.length) - data.length) < 0.26;
   nimm('nord', v('pp-nord'), 'Norden', 'pp-nord'); nimm('light', v('pp-light'), 'Licht', 'pp-light'); nimm('soil', v('pp-soil-type'), 'Boden', 'pp-soil-type'); nimm('feucht', v('pp-soil-moisture'), 'Feuchte', 'pp-soil-moisture'); nimm('ph', v('pp-soil-ph'), 'pH', 'pp-soil-ph');
-  if (passt) { nimm('form', v('pp-shape').trim().slice(0, 60), 'Form', 'pp-shape'); if (_gsPP.umriss && JSON.stringify(g.umriss) !== JSON.stringify(_gsPP.umriss)) { neu.umriss = _gsPP.umriss; neu.form = v('pp-shape').trim().slice(0, 60); was.push('Umriss'); } else if (!_gsPP.umriss && g.umriss && hand['pp-shape']) neu.umriss = null; }
+  if (passt) { nimm('form', v('pp-shape').trim().slice(0, 60), 'Form', 'pp-shape'); if (_gsPP.umriss && JSON.stringify(g.umriss) !== JSON.stringify(_gsPP.umriss)) { neu.umriss = _gsPP.umriss; neu.form = v('pp-shape').trim().slice(0, 60); was.push('Umriss'); } else if (!_gsPP.umriss && g.umriss && hand['pp-shape']) neu.umriss = null; if ('form' in neu || 'umriss' in neu) neu.beete = null; }
   var p = { personen: data.personen || 0, level: data.level, extra: String(data.extra || '').slice(0, 400), wunsch: String(data.wishes || '').slice(0, 600) }, a = g.planer || {}; if (['personen', 'level', 'extra', 'wunsch'].some(function (k) { return (a[k] || '') !== (p[k] || ''); })) { if (p.wunsch || p.personen) was.push('Wünsche'); } p.ts = Date.now(); neu.planer = p;
   return _gsGartenSetzen(g.id, function (x) { Object.assign(x, neu); }) ? was : [];
 }
@@ -76345,7 +76492,8 @@ async function gsPPalles() {
   var plan = _gsPP.plan, g = _gsPPgarten() || gardens[0], host = document.getElementById('gs-umsetzen'); if (!plan || !g) { gsToast('Bitte zuerst einen Garten anlegen.', 'warning'); return; } var wer = _gsPersonJetzt(), pid = host ? host.getAttribute('data-plan') : null, fertig = pid ? _gsPPumgesetzt(pid) : {}, l = plan.plants.map(function (p, i) { return i; }).filter(function (i) { return !plan.plants[i].existing && !(fertig[i] && plantings.some(function (x) { return x && x.id === fertig[i]; })); });   // was du seither geloescht hast, laesst sich wieder anlegen
   if (!l.length) { gsToast('Alle Pflanzen aus diesem Plan stehen schon im Garten.', 'info'); return; }
   if (!(await gsConfirmModal({ title: 'Plan in den Garten', message: _gsSatz('{1} Einträge aus dem Plan in „{2}“ anlegen?', l.length, g.name || 'Garten'), ok: 'Anlegen' }))) return; if (_gsPersonAnders(wer)) return;
-  var vor = plantings.length, t = Date.now(); l.forEach(function (i) { plantings.push.apply(plantings, _gsPlanPflanzungen(plan.plants[i], g, pid, 'plant_' + t + '_' + i)); });
+  var vor = plantings.length, t = Date.now(); if (plan.bed && Array.isArray(plan.beds) && plan.beds.length && Math.abs(+g.width - plan.bed.width_m) < 0.03 && Math.abs(+g.length - plan.bed.length_m) < 0.03) _gsGartenSetzen(g.id, function (x) { x.beete = plan.beds.map(function (b) { return { x_m: b.x, y_m: b.y, w_m: b.w, h_m: b.h, label: b.label }; }); x.beete_mass_w = +x.width; x.beete_mass_l = +x.length; });   // dieselben Beete wie im Plan, auch bei eigener Beet- und Wegbreite
+  l.forEach(function (i) { plantings.push.apply(plantings, _gsPlanPflanzungen(plan.plants[i], g, pid, 'plant_' + t + '_' + i)); });
   if (saveGardenData() === false) { plantings.length = vor; gsToast('Nicht gespeichert — der Speicher ist voll. Bitte alte Fotos oder Scans löschen.', 'error', 6000); return; }
   if (pid) l.forEach(function (i) { _gsPPumgesetztSetz(pid, i, 'plant_' + t + '_' + i); });
   _gsPflanzungenAnzeigen(); closeModal('modal-planner-pro'); gsToast(_gsSatz('✓ {1} Einträge in „{2}“ angelegt — so sieht dein Garten jetzt aus.', l.length, g.name || 'Garten'), 'success', 5000); gsGarten3D(g.id);
@@ -76976,7 +77124,7 @@ function gsPPrenderPlan(plan, data) {
     try {
       var z = [];
       var flaeche = (plan.bed && plan.bed.width_m && plan.bed.length_m)
-        ? Math.round(plan.bed.width_m * plan.bed.length_m * 10) / 10 : null;
+        ? Math.round((plan.bed.umriss ? _gsPolyFlaeche(plan.bed.umriss) : plan.bed.width_m * plan.bed.length_m) * 10) / 10 : null;
       z.push({ wert: flaeche != null ? flaeche : '–', einheit: 'm²', was: 'Fläche' });
       z.push({ wert: (plan.plants || []).map(function (p) { return p && p.name; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).length || '–', einheit: '', was: 'Arten' });
       z.push({ wert: (plan._ernteMonate ? plan._ernteMonate.summe : '–'), einheit: 'kg', was: 'Ernte' });
@@ -78176,7 +78324,7 @@ function _gsPlanWasser(plan, data) {
       }
     } catch (_) { gem = null; }
     var flaeche = (plan.bed && plan.bed.width_m && plan.bed.length_m)
-      ? plan.bed.width_m * plan.bed.length_m
+      ? (plan.bed.umriss ? _gsPolyFlaeche(plan.bed.umriss) : plan.bed.width_m * plan.bed.length_m)
       : ((data && data.area) || 0);
     if (!gezaehlt || !flaeche || (!prog && !gem)) { plan._wasser = null; return; }
     flaeche = Math.round(flaeche * 10) / 10;
@@ -85317,8 +85465,8 @@ async function gsPPexportPDF() {
   if (!_gsPP.plan) { showProfileToast && showProfileToast('Kein Plan vorhanden'); return; }
   var plan = _gsPP.plan;
   var data = (window._gsPP && window._gsPP.data) || {};
-  var bedW = Math.max(1, plan.bed && plan.bed.width_m || data.width || 5);
-  var bedL = Math.max(1, plan.bed && plan.bed.length_m || data.length || 5);
+  var bedW = Math.max(0.2, plan.bed && plan.bed.width_m || data.width || 5);
+  var bedL = Math.max(0.2, plan.bed && plan.bed.length_m || data.length || 5);
   // v33.59: der volle Escaper (auch & " ') — das Fenster erbt den Ursprung der App, und JEDES Feld kommt aus der KI.
   var esc = function(s){ return escHtml(s == null ? '' : String(s)); };
 
@@ -85378,8 +85526,12 @@ async function gsPPexportPDF() {
   svg += '<rect width="' + bedPxW + '" height="' + bedPxL + '" fill="url(#grid1m)"/>';
   svg += '<rect width="' + bedPxW + '" height="' + bedPxL + '" fill="url(#grid5m)"/>';
   svg += '</g>';
-  // Beet-Rahmen (kräftig, CAD-Linie)
-  svg += '<rect x="' + bedX + '" y="' + bedY + '" width="' + bedPxW + '" height="' + bedPxL + '" fill="none" stroke="#222" stroke-width="2"/>';
+  // Umriss, Beete und Wege: gebaut wird nach diesem Blatt
+  var umr = plan.bed && Array.isArray(plan.bed.umriss) && plan.bed.umriss.length > 2 ? plan.bed.umriss : null;
+  if (umr) svg += '<polygon points="' + umr.map(function (p) { return (bedX + p[0] * scale).toFixed(1) + ',' + (bedY + p[1] * scale).toFixed(1); }).join(' ') + '" fill="#eef3e6" stroke="#222" stroke-width="2"/>';
+  (plan.beds || []).forEach(function (b) { svg += '<rect x="' + (bedX + b.x * scale) + '" y="' + (bedY + b.y * scale) + '" width="' + b.w * scale + '" height="' + b.h * scale + '" fill="#f3eadf" stroke="#7a5a3c" stroke-width="1.2"/>'; });
+  // Aussenmass (kräftig, CAD-Linie; bei freier Form nur gestrichelt)
+  svg += '<rect ' + (umr ? 'stroke-dasharray="6,5" stroke-opacity=".45" ' : '') + 'x="' + bedX + '" y="' + bedY + '" width="' + bedPxW + '" height="' + bedPxL + '" fill="none" stroke="#222" stroke-width="2"/>';
 
   // Maßketten (Bemaßung Außenkanten)
   // Oben: Breite
@@ -85495,7 +85647,7 @@ async function gsPPexportPDF() {
   // Nordpfeil oben rechts
   var nx = svgW - pad/2 - 5;
   var ny = pad - 30;
-  svg += '<g transform="translate(' + nx + ',' + ny + ')">';
+  svg += '<g transform="translate(' + nx + ',' + ny + ') rotate(' + _gsNachschlag({ rechts: 90, unten: 180, links: 270 }, plan.bed && plan.bed.nord, 0) + ')">';
   svg += '<circle cx="0" cy="0" r="' + (compassS/2) + '" fill="#fff" stroke="#222" stroke-width="1"/>';
   svg += '<polygon points="0,-22 8,0 0,-6 -8,0" fill="#c62828"/>';
   svg += '<polygon points="0,22 8,0 0,6 -8,0" fill="#222" fill-opacity="0.7"/>';
@@ -85540,10 +85692,10 @@ async function gsPPexportPDF() {
   // Spalte 2: Beet-Maße
   svg += '<text x="' + (col2 + 10) + '" y="' + tbRow1 + '" font-size="10" font-weight="800" fill="#777">BEET</text>';
   svg += '<text x="' + (col2 + 10) + '" y="' + tbRow2 + '" font-size="13" font-weight="800" fill="#222">' + bedW.toFixed(2) + ' × ' + bedL.toFixed(2) + ' m</text>';
-  svg += '<text x="' + (col2 + 10) + '" y="' + tbRow3 + '" font-size="11" fill="#444">Fläche: ' + (bedW*bedL).toFixed(2) + ' m²</text>';
+  svg += '<text x="' + (col2 + 10) + '" y="' + tbRow3 + '" font-size="11" fill="#444">Fläche: ' + (umr ? _gsPolyFlaeche(umr) : bedW * bedL).toFixed(2) + ' m²' + (plan.net_m2 > 0 ? ' · Beet ' + (+plan.net_m2).toFixed(2) + ' m²' : '') + '</text>';
   // Spalte 3: Klimazone + Pflanzen-Anzahl
   svg += '<text x="' + (col3 + 10) + '" y="' + tbRow1 + '" font-size="10" font-weight="800" fill="#777">PFLANZUNG</text>';
-  svg += '<text x="' + (col3 + 10) + '" y="' + tbRow2 + '" font-size="12" font-weight="800" fill="#222">' + (plan.plants||[]).length + ' Arten</text>';
+  svg += '<text x="' + (col3 + 10) + '" y="' + tbRow2 + '" font-size="12" font-weight="800" fill="#222">' + (plan.plants||[]).map(function (p) { return p.name; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).length + ' Arten</text>';
   svg += '<text x="' + (col3 + 10) + '" y="' + tbRow3 + '" font-size="10" fill="#444">' + esc(plan.climateZone||'CH-Mittelland') + '</text>';
   // Spalte 4: Maßstab + Datum
   svg += '<text x="' + (col4 + 10) + '" y="' + tbRow1 + '" font-size="10" font-weight="800" fill="#777">MASSSTAB</text>';
@@ -86940,7 +87092,7 @@ async function renderGarden() {
       // Groessenstufe — „15 m²" sagt mehr als „Mittel", und es zeigt, dass
       // die Eingabe angekommen ist.
       ' · ' + ((garden.width && garden.length)
-                ? (Math.round(garden.width * garden.length * 10) / 10) + ' m²'
+                ? _gsP4Zahl((gsGartenFlaeche(garden) || {}).brutto) + ' m²'
                 : (sizeLabels[garden.size] || 'Mittel')) +
       ' · ' + (lightLabels[garden.light] || '⛅') +
       // Die Art als Wort dazu — bei „unter Glas" ist sie fuer alles Weitere
@@ -87093,10 +87245,13 @@ function saveGarden() {
     // ohne Massangabe.
     width:  (isFinite(_w) && _w > 0) ? Math.round(_w * 100) / 100 : null,
     length: (isFinite(_l) && _l > 0) ? Math.round(_l * 100) / 100 : null,
+    form: String(_gsGardForm.form || '').slice(0, 60), umriss: _gsGardForm.umriss || null
   };
+  if (data.width && data.length) data.size = data.width * data.length < 20 ? 'small' : data.width * data.length <= 100 ? 'medium' : 'large';
+  [['nord', 'gard-nord'], ['feucht', 'gard-feucht'], ['ph', 'gard-ph']].forEach(function (x) { var el = document.getElementById(x[1]); if (el) data[x[0]] = el.value || null; });
   if (editingGardenId) {
     const g = gardens.find(x => x.id === editingGardenId);
-    if (g) Object.assign(g, data);
+    if (g) { if (g.width !== data.width || g.length !== data.length || (g.form || '') !== data.form || JSON.stringify(g.umriss || null) !== JSON.stringify(data.umriss)) data.beete = null; Object.assign(g, data); }   // neue Form: die Beete werden neu geteilt
     editingGardenId = null;
   } else {
     gardens.push({ id: 'gard_' + Date.now(), ...data, created: new Date().toISOString() });
@@ -113551,6 +113706,14 @@ if (typeof window.gsGoBack !== 'function') {
         </div>
       </div>
       <div id="gard-area-preview" style="display:none;padding:8px 12px;background:var(--surface2);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--text2);"></div>
+      <div>
+        <div style="font-size:var(--fs-sm);font-weight:700;color:var(--text2);margin-bottom:4px;">Form</div>
+        <div id="gard-formwahl" class="gs-formwahl"></div>
+      </div>
+      <div>
+        <label for="gard-nord" style="display:block;font-size:var(--fs-sm);font-weight:700;color:var(--text2);margin-bottom:4px;">Wo ist Norden?</label>
+        <select id="gard-nord" class="mp-select" style="width:100%;"><option value="">Weiss ich nicht</option><option value="oben">Oben im Plan</option><option value="rechts">Rechts</option><option value="unten">Unten</option><option value="links">Links</option></select>
+      </div>
       <!-- v31.82: Die Art des Gartens. Fernando: „Gewächshäuser und
            Treibhäuser die man gespeichert hat sollen ebenfalls angezeigt
            werden können." Es gab den Begriff in der App bisher NICHT — nur
@@ -113600,9 +113763,13 @@ if (typeof window.gsGoBack !== 'function') {
              waehlte, bekam nichts zu sehen. -->
         <div id="soil-info-box" style="display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r-md);font-size:var(--fs-sm);line-height:1.5;"></div>
       </div>
+      <div style="display:flex;gap:10px;">
+        <div style="flex:1;min-width:0;"><label for="gard-feucht" style="display:block;font-size:var(--fs-sm);font-weight:700;color:var(--text2);margin-bottom:4px;">Bodenfeuchte</label><select id="gard-feucht" class="mp-select" style="width:100%;"><option value="">Weiss ich nicht</option></select></div>
+        <div style="flex:1;min-width:0;"><label for="gard-ph" style="display:block;font-size:var(--fs-sm);font-weight:700;color:var(--text2);margin-bottom:4px;">pH-Wert</label><select id="gard-ph" class="mp-select" style="width:100%;"><option value="">Weiss ich nicht</option></select></div>
+      </div>
       <div style="display:flex;gap:8px;margin-top:6px;">
         <button onclick="closeModal('modal-add-garden')" style="flex:1;padding:12px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">Abbrechen</button>
-        <button onclick="saveGarden()" style="flex:2;padding:12px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;box-shadow:var(--elev-brand);">💾 Garten anlegen</button>
+        <button id="gard-speichern" onclick="saveGarden()" style="flex:2;padding:12px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;box-shadow:var(--elev-brand);">💾 Garten anlegen</button>
       </div>
     </div>
   </div>
