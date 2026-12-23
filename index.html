@@ -103790,26 +103790,9 @@ window.gsLinaDispatch = gsLinaDispatch;
 // Bereit für IoT-Sensoren, Push-Notifications, User-Prefs, Garden-Tasks, Analytics
 // ═══════════════════════════════════════════════════════════════════════════════
 
-// ── SENSOREN (sensor_devices + sensor_readings + thresholds) ────────────────
-async function gsSensorSync(){
-  if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return null;
-  var uid = gsStore.get('gs_sb_uid', null);
-  if (!uid || typeof sbFetch !== 'function') return null;
-  try {
-    var r = await sbFetch('/rest/v1/sensor_devices?user_id=eq.' + uid + '&select=*&order=last_seen.desc.nullslast', {method:'GET'});
-    if (r && !r.error && Array.isArray(r.data)) {
-      try {
-        var registry = {};
-        r.data.forEach(function(d){ registry[d.id] = d; });
-        localStorage.setItem('gs_devices', JSON.stringify(registry));
-      } catch(_){}
-      // v24.07: sensor_thresholds-Tabelle existiert nicht — Thresholds liegen
-      // jetzt in device.config.thresholds (jsonb). Kein separater Fetch nötig.
-      return r.data;
-    }
-  } catch(e){ console.warn('[gsSensorSync]', e); }
-  return null;
-}
+// Brett 9294: gsSensorSync ist weg. Es legte die Zeilen der Alt-Tabelle sensor_devices unter gs_devices ab — das
+// ist das Register der per Bluetooth verbundenen Geraete (gsDevSaveRegistry); eine leere Antwort loeschte es.
+// Gelesen hat die Zeilen dort niemand.
 
 // Neues Gerät registrieren (z.B. nach Bluetooth-Pairing)
 
@@ -105277,7 +105260,6 @@ window.gsSyncUserDataOnLogin = async function(anlass){
       var glocke = function () { var g = window._gsNotifGeholt; return (g && g.uid === uid && (performance.now() - g.t) < 8000) ? Promise.resolve() : gsNotifPull().catch(function(){}); };
       try {
         await Promise.all(voll ? [
-          gsSensorSync().catch(function(){}),
           glocke(),
           gsPrefsPull().catch(function(){}),
           // v23.76: Rolle vom Server pullen
@@ -105293,7 +105275,7 @@ window.gsSyncUserDataOnLogin = async function(anlass){
         ]);
       } catch(e){ console.warn('[gsSyncUserDataOnLogin-extended]', e); }
       // Nur ein GELUNGENER voller Durchgang zaehlt als „zuletzt voll“: derselben Person, und kein Neben-Abruf endete an
-      // einem Lesefehler (Alt-Sensoren und Schluessel zaehlen nicht mit — sie sind nicht Teil der Zusage).
+      // einem Lesefehler (der Schluessel zaehlt nicht mit — er ist nicht Teil der Zusage).
       var nl = lauf.neben || {};
       var nebenOk = ['tagebuch', 'ernte', 'scans', 'prefs', 'rolle', 'admin'].every(function (k) { return nl[k] !== false; });
       var nachher = werJetzt();

@@ -2631,7 +2631,7 @@ const melde = (frage, ok, wie) => {
     if (h15.ausnahme) f.push('Ausnahme: ' + h15.ausnahme);
     else {
       if (!h15.erst || h15.erst.blobs !== 3 || h15.erst.neben < 5) f.push('(1) der erste Abgleich ist nicht voll: ' + S(h15.erst));
-      ['garden_diary', 'garden_harvests', 'user_scans', 'profiles', 'is_admin_user', 'sensor_devices'].forEach(function (nt) {
+      ['garden_diary', 'garden_harvests', 'user_scans', 'profiles', 'is_admin_user'].forEach(function (nt) {
         if (!new RegExp('(^| )' + nt + '( |$)').test((h15.erst && h15.erst.liste) || '')) f.push('(1) im ersten, vollen Abgleich fehlt der Neben-Abruf ' + nt + ': ' + ((h15.erst && h15.erst.liste) || ''));
         if (!new RegExp('(^| )' + nt + '( |$)').test((h15.sicht2 && h15.sicht2.liste) || '')) f.push('(10) in der Rueckkehr mit den Neben-Tabellen fehlt der Abruf ' + nt + ': ' + ((h15.sicht2 && h15.sicht2.liste) || ''));
       });
@@ -3082,6 +3082,36 @@ const melde = (frage, ok, wie) => {
     }
     melde('LF2 · Nach einem gescheiterten Start-Abgleich weicht der von der App angelegte leere „Mein Garten“ den Gaerten der Cloud (und ueberschreibt den gleichnamigen des anderen Geraets nicht) — geaendert, bepflanzt, mit einem Geraet verbunden oder gerade im Formular bleibt er',
       f.length === 0, f.length === 0 ? 'zehn Lagen, je Geraet, Variable und Cloud' : f.join(' · '));
+  }
+
+  // ── LF3 (Brett 2026-12-01-9294) · gs_devices hat EINEN Schreiber: das Bluetooth-Register ──
+  // Ein voller Abgleich mit leerer und mit gefuellter Antwort der Alt-Tabelle — das Register bleibt, Byte fuer Byte.
+  const lf3 = await page.evaluate(async () => {
+    const raus = {};
+    const echt = { fetch: window.sbFetch, login: window.sbIsLoggedIn, toast: window.showProfileToast, uid: localStorage.getItem('gs_sb_uid'), snap: window._gsSnapshotAuto, reg: _gsDev.registry };
+    let zeilen = [], gefragt = 0;
+    window.sbFetch = async function (pfad) { if (/sensor_devices/.test(String(pfad))) { gefragt++; return { data: zeilen, error: null, status: 200 }; } return { data: [], error: null, status: 200 }; };
+    window.sbIsLoggedIn = () => true; window.showProfileToast = () => {}; window._gsSnapshotAuto = () => {};
+    try {
+      localStorage.setItem('gs_sb_uid', 'nutzer-LF3'); localStorage.setItem('gs_last_active_uid', 'nutzer-LF3');
+      window._gsAbgleichLauf = null;
+      _gsDev.registry = { 'ble-1': { id: 'ble-1', name: 'Flower Care', kind: 'flower', lastReadings: { temperature: 21 } } };
+      gsDevSaveRegistry(); raus.vor = localStorage.getItem('gs_devices');
+      raus.erg = await gsSyncUserDataOnLogin(); raus.leer = localStorage.getItem('gs_devices');
+      zeilen = [{ id: 'srv-1', user_id: 'nutzer-LF3', name: 'Alt' }];
+      gsDevSaveRegistry(); await gsSyncUserDataOnLogin(); raus.voll = localStorage.getItem('gs_devices');
+      raus.gefragt = gefragt;
+    } catch (e) { raus.ausnahme = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
+    finally {
+      window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.showProfileToast = echt.toast; window._gsSnapshotAuto = echt.snap; _gsDev.registry = echt.reg; localStorage.removeItem('gs_devices');
+      if (echt.uid == null) localStorage.removeItem('gs_sb_uid'); else localStorage.setItem('gs_sb_uid', echt.uid);
+    }
+    return raus;
+  });
+  {
+    const ok = !lf3.ausnahme && lf3.erg === 'voll' && /ble-1/.test(lf3.vor || '') && lf3.leer === lf3.vor && lf3.voll === lf3.vor;
+    melde('LF3 · Das Register der Bluetooth-Geraete (gs_devices) uebersteht den Abgleich — leere und gefuellte Antwort der Alt-Tabelle',
+      ok, ok ? 'unveraendert, die Alt-Tabelle wird ' + lf3.gefragt + '-mal gefragt' : lf3.ausnahme || 'Durchgang „' + lf3.erg + '“ · vorher ' + lf3.vor + ' · nach leerer Antwort ' + lf3.leer + ' · nach gefuellter ' + lf3.voll);
   }
 
   // ── SPEICHER-V2 Scheibe 3 · die Fakten fuer den Fall „Register“ (gelesen, solange die Seite lebt) ──
