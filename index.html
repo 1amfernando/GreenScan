@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.138.20261223">
+<meta name="app-version" content="33.139.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -89323,6 +89323,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.139', date: '23.12.2026',
+      headline: 'Im Notfall steht die 145 bei Lina immer sichtbar da',
+      summary: 'Sicherheit: Wer Lina einen Vergiftungsnotfall schrieb, bekam die Nummer 145 zwar ins Gespräch, sah sie aber nicht in jedem Fall. War im Lina-Fenster gerade „👤 Profil“ offen, blieb das Profil stehen und verdeckte das Gespräch. Und auf kleinen Telefonen rollte das Gespräch so weit nach unten, dass die Zeile mit der Nummer über dem Rand stand. Jetzt schliesst Senden das Profil, und das Fenster beginnt mit der Nummer, bis eine andere Frage kommt. An der Erkennung eines Notfalls und an dem, was an die KI geht, ändert sich nichts.',
+      user_summary: 'Schreibst du Lina von einer Vergiftung, siehst du die Nummer 145 jetzt sofort, auf jedem Telefon.',
+      user_items: [
+        {emoji:'🆘', bold:'Notruf 145:', text:' steht bei einem Notfall sofort sichtbar im Lina-Fenster und bleibt dort, auch wenn Lina danach antwortet. Auf kleinen Telefonen war die Zeile bisher aus dem Bild gerollt.'},
+        {emoji:'👤', bold:'Profil bei Lina:', text:' schliesst sich, sobald du etwas schickst oder ein neues Gespräch beginnst. Bisher blieb die Antwort dahinter verborgen.'},
+      ]
+  },
+  {
     v: 'v33.138', date: '23.12.2026',
       headline: 'Giftige Pilze strenger eingestuft, und Warnungen auch ohne Umlaut',
       summary: 'Sicherheit: 21 Einträge der Artenliste sind vorsichtiger, keiner ist milder. Elf Pilzarten stehen wie im Pilz-Register als giftig da, darunter Grünling, Erdritterling und der Birken-Dachpilz, der vorher als ungiftig galt. Ginkgo gilt nicht mehr als essbar, weil die Samen giftig sind. Der Lärchen-Röhrling steht jetzt bei den Pilzen statt bei den Bäumen. Lina erkennt giftige Namen auch in der Schreibweise mit ae, oe und ue: 62 von 96 Namen blieben vorher ohne Warnung.',
@@ -89559,19 +89569,6 @@ window.GS_RELEASES = [
         {emoji:'🛡️', bold:'Nur mit Einblick:', text:' Lina bekommt das Muster nur, wenn ihr Einblick an ist, und an Warnungen ändert es nichts.'},
       ]
   },
-  {
-    v: 'v33.116', date: '22.12.2026',
-      headline: 'Lina merkt sich, wie du gärtnerst — drei feste Angaben, die du selbst setzt',
-      summary: 'L1 (Präferenzen lernen). Im Lina-Fenster steht „👤 Profil" mit drei festen Angaben: Anbau (bio oder konventionell), Zeit für den Garten pro Woche (unter 1, 1 bis 3, mehr als 3 Stunden) und Erfahrung (Anfänger, Mittel, Profi); jede lässt sich auf „Ohne Angabe" stellen, „Alles löschen" leert sie. Es gibt kein Freitextfeld. Lina sieht die Angaben nur mit Einblick, als eine Zeile im Kontext, gebaut aus diesem Vokabular, und passt Ton, Tiefe und Vorschläge daran an. Warnungen, Giftstufen und die Essbarkeit ändern sich dadurch nie: die Gift-Gegenprobe liest das Profil nicht, und der Prompt sagt es in einer Zeile. Erzählt man Lina davon, schlägt sie es auf einer Karte vor (propose_preference); die Karte zeigt nur Wörter aus dem Vokabular, gespeichert wird erst beim Tipp, und ein Wert ausserhalb des Vokabulars gibt keine Karte. Das Profil reist im bestehenden App-Zustand mit dem Konto und geht beim Abmelden vom Gerät.',
-      user_summary: 'Lina kann sich merken, wie du gärtnerst: bio oder konventionell, wie viel Zeit du hast und wie viel Erfahrung. Du stellst es selbst ein, und Warnungen bleiben immer dieselben.',
-      user_items: [
-        {emoji:'👤', bold:'Dein Profil für Lina:', text:' unter „👤 Profil" im Lina-Fenster wählst du Anbau, Zeit pro Woche und Erfahrung. Jede Angabe lässt sich ändern, auf „Ohne Angabe" stellen oder ganz löschen.'},
-        {emoji:'🌿', bold:'Lina passt sich an:', text:' sie erklärt so ausführlich, wie es zu deiner Erfahrung passt, und schlägt vor, was zu deiner Zeit und deiner Art zu gärtnern passt. Das gilt nur, solange der Einblick an ist.'},
-        {emoji:'🛡️', bold:'Sicherheit bleibt gleich:', text:' Warnungen, Giftstufen und ob etwas essbar ist, ändern sich durch dein Profil nie.'},
-        {emoji:'💬', bold:'Merken mit einem Tipp:', text:' erzählst du Lina davon, schlägt sie es auf einer Karte vor. Gespeichert wird erst, wenn du auf „Merken" tippst.'},
-        {emoji:'🔄', bold:'Auf deinen Geräten:', text:' das Profil reist mit deinem Konto und verschwindet beim Abmelden vom Gerät.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -89782,7 +89779,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.138';
+var GS_VERSION = 'v33.139';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
