@@ -1395,6 +1395,15 @@ const EXPORTE = [
     offen: 'Three.js/WebGL laesst sich hier nicht aufbauen — das 4K-Foto ist NICHT geprueft',
     aufruf: () => { gs3DExportPhoto(); }, erfolg: /4K-Foto gespeichert/,
     inhalt: (b) => (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) ? null : 'kein PNG' },
+  { k: 'E11', name: 'Animation der Simulation (Video)', ziel: 'speichern', typ: 'video/', nameRe: /^greenscan-kurz\.(mp4|webm)$/, frist: 60000,
+    vor: async () => {
+      const plan = gsP4Plan({ width: 2, length: 2, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: 'Salat', extra: '' }); delete plan._C; delete plan._W; gsSimOeffnen(plan);
+      for (let i = 0; i < 150 && !window._gsSim; i++) await new Promise(r => setTimeout(r, 100)); if (!window._gsSim) return false;
+      window._gsSim.film({ titel: 'Kurz', szenen: [{ von: 20, bis: 22, sek: 3 }] }); const b = document.getElementById('gs-sim-film-video'); return !!b && !b.hidden;
+    },
+    offen: 'WebGL oder MediaRecorder fehlt hier — das Video ist NICHT geprueft',
+    aufruf: () => { document.getElementById('gs-sim-film-video').click(); }, erfolg: /Video gespeichert/,
+    inhalt: (b) => (utf8(b.slice(4, 8)) === 'ftyp' || (b[0] === 0x1a && b[1] === 0x45)) ? null : 'kein Video' },
   // Das Netz fuer kuenftige Stellen — ein Anker, den niemand umgestellt hat.
   { k: 'N1', name: 'Netz: losgeloester Anker, Adresse sofort freigegeben', ziel: 'speichern', typ: 'text/plain', quelle: 'tor',
     aufruf: () => { var b = new Blob(['hallo tor'], { type: 'text/plain' }); var u = URL.createObjectURL(b); var a = document.createElement('a'); a.href = u; a.download = 'tor-probe.txt'; a.click(); URL.revokeObjectURL(u); },
@@ -1437,7 +1446,7 @@ function fallUrteil(f) {
     + (f.anfragen.map(a => a.pfad.split('/').pop()).join(',') || 'keine') + ' · Meldungen: ' + JSON.stringify((f.meldungen || []).map(m => m.t)) };
   const d = f.datei, fehler = [];
   if (d.ziel !== def.ziel) fehler.push('Ziel ' + d.ziel + ' statt ' + def.ziel);
-  if (def.typ && d.typ !== def.typ) fehler.push('Typ ' + d.typ + ' statt ' + def.typ);
+  if (def.typ && !(def.typ.endsWith('/') ? d.typ.startsWith(def.typ) : d.typ === def.typ)) fehler.push('Typ ' + d.typ + ' statt ' + def.typ);
   if (def.nameRe && !def.nameRe.test(d.name)) fehler.push('Name ' + d.name);
   if ((def.quelle || 'app') !== d.quelle) fehler.push('kam ueber ' + d.quelle + ' statt ' + (def.quelle || 'app') + (d.quelle === 'tor' ? ' — die Stelle ist nicht umgestellt, das Netz hat sie aufgefangen' : ''));
   const inh = def.inhalt ? def.inhalt(d.inhalt) : null; if (inh) fehler.push(inh);

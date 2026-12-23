@@ -352,6 +352,19 @@ async function medianFarben(leser, pngBuffer, punkte) {
         gsPPgoStep(5); const l = document.getElementById('pp-plan-loader'); if (l) l.style.display = 'none';
         const res = document.getElementById('pp-plan-result'); res.style.display = 'block'; res.innerHTML = gsPPrenderPlan(p, d); return res;
       }],
+      // Die zwei langen Sichten einzeln: hinter dem Ueberblick laegen sie jenseits des Abschnitts-Deckels
+      ['planer-umsetzen', () => {
+        openGardenAI(); const s = (i, v) => { const e = document.getElementById(i); if (e) e.value = v; }; s('pp-width', '3'); s('pp-length', '2'); s('pp-light', 'full_sun'); s('pp-season', 'winter');
+        const d = Object.assign(_gsP4Formular(), { wishes: '3 Tomaten, Erdbeeren, Salat', extra: '' }), p = gsP4Plan(d); delete p._C; delete p._W; _gsPlanAufbereiten(p, d); _gsPP.plan = p; _gsPP.data = d; _gsPPumgesetztSetz(_gsPPplanId(p) + '#schritte', gsPlanSchritte(p, gsPlanWelt(p))[0].id, _gsDayKey());
+        gsPPgoStep(5); const l = document.getElementById('pp-plan-loader'), res = document.getElementById('pp-plan-result'); if (l) l.style.display = 'none';
+        res.style.display = 'block'; res.innerHTML = gsPlanSchritteBlock(p); return res;
+      }],
+      ['planer-jahr', () => {
+        openGardenAI(); const s = (i, v) => { const e = document.getElementById(i); if (e) e.value = v; }; s('pp-width', '3'); s('pp-length', '2'); s('pp-light', 'full_sun'); s('pp-season', 'winter');
+        const d = Object.assign(_gsP4Formular(), { wishes: '3 Tomaten, Erdbeeren, Salat', extra: '' }), p = gsP4Plan(d); delete p._C; delete p._W; _gsPlanAufbereiten(p, d); _gsPP.plan = p; _gsPP.data = d; 
+        gsPPgoStep(5); const l = document.getElementById('pp-plan-loader'), res = document.getElementById('pp-plan-result'); if (l) l.style.display = 'none';
+        res.style.display = 'block'; res.innerHTML = gsPlanJahrBlock(p); return res;
+      }],
       ['planer-wuensche', () => {
         openGardenAI(); const s = (i, v) => { const e = document.getElementById(i); if (e) e.value = v; }; s('pp-width', '4'); s('pp-length', '3'); s('pp-season', 'summer');
         gsPPgoStep(4); s('pp-wishes', 'Tomaten, Salat, Mangold, viel Trampolin, bienenfreundlich'); s('pp-extra', 'ohne Fenchel'); gsPPverstehen(); return document.getElementById('pp-view-4');
@@ -370,6 +383,18 @@ async function medianFarben(leser, pngBuffer, punkte) {
         i.hidden = l.hidden = false; i.innerHTML = '<div class="gs-sim-name">6× Tomate</div><div class="gs-sim-st">erntereif</div><div class="gs-sim-daten"><div><span>Höhe jetzt</span><b>180 cm</b></div></div>'; l.innerHTML = '<div class="gs-sim-skt"><span>0 h</span><span>12 h</span></div>Direkte Sonne';
         document.getElementById('gs-sim-schilder').innerHTML = '<div class="gs-sim-schild name" style="transform:translate(120px,420px)">Tomate</div><div class="gs-sim-schild mass" style="transform:translate(20px,460px)">3 m</div><div class="gs-sim-schild nord" style="transform:translate(200px,460px)">N</div>';
         document.getElementById('gs-sim-namen').setAttribute('aria-pressed', 'true'); return el;
+      }],
+      // Werkzeuge der Simulation: Legende mit Herkunft, Tafel „Animationen“, laufende Animation (Texte wie in der App)
+      ['simulation-werke', () => {
+        const p = gsP4Plan({ width: 3, length: 2, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: 'Tomaten', extra: '' }); delete p._C; delete p._W;
+        gsSimOeffnen(p); const q = i => document.getElementById('gs-sim-' + i), l = q('legende'), t = q('tafel'), W = gsWelt(p); l.hidden = t.hidden = false; q('w-boden').setAttribute('aria-pressed', 'true');
+        l.innerHTML = '<b>Bodentemperatur in 10 cm Tiefe</b><div>' + gsWeltSatz(W, 'boden', 60) + '</div><div class="gs-sim-st">📊 Klimamittel</div>'; t.style.maxHeight = '260px';
+        t.innerHTML = '<b>🎬 Animationen</b><div class="gs-sim-filme">' + gsFilmVorschlaege(W).slice(0, 4).map(v => '<button type="button" class="gs-sim-filmk"><span>' + v.icon + '</span><b>' + v.titel + '</b><i>' + v.unter + '</i></button>').join('') + '</div><label class="gs-sim-st">Oder beschreib, was du sehen willst:</label><textarea placeholder="Zum Beispiel: Boden im April"></textarea>';
+        return document.getElementById('gs-sim');
+      }],
+      ['animation', () => {
+        const p = gsP4Plan({ width: 3, length: 2, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: 'Tomaten', extra: '' }); delete p._C; delete p._W;
+        gsSimOeffnen(p); const q = i => document.getElementById('gs-sim-' + i); q('film').hidden = false; document.getElementById('gs-sim').classList.add('film'); q('film-titel').textContent = 'Der Boden erwacht'; q('film-satz').textContent = '9 °C. Genug für Salat, Karotten und Randen.'; q('film-merk').hidden = q('film-video').hidden = false; return document.getElementById('gs-sim');
       }],
       // v31.99: das Scan-Ergebnis. Es ist der Bildschirm, auf dem jemand
       // ueber Giftigkeit liest — dort ist schlechter Kontrast am teuersten,

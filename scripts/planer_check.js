@@ -1081,6 +1081,77 @@ const FAELLE = [
       return { ok: !f.length, warum: f.join(' · '), info: 'Höhe ' + [a, b, c].map(x => Math.round(x * 100) + ' %').join(' → ') };
     },
   },
+  // ── Voraussicht (docs/VORAUSSICHT.md): Tagesrechnung, Werkzeuge, Filme, drei Sichten ──
+  {
+    name: 'VS · Rechnung: ein normales Jahr trifft den Plan, Wärme zieht vor, Kälte bremst, Dürre kostet Wasser, später Frost trifft nur Empfindliches — und der Boden hinkt der Luft nach',
+    lauf: () => {
+      const f = [], plan = gsP4Plan({ width: 4, length: 3, shape: 'Rechteck', light: 'full_sun', soil: { type: 'loam' }, level: 'medium', season: 'winter', wishes: '4 Tomaten, Karotten, Zwiebeln, Buschbohnen', extra: '', _heute: new Date(2026, 11, 22) });
+      const w = o => gsWelt(plan, Object.assign({ jahr: true }, o)), N = w(), l = W => W.kul.reduce((s, k) => s + k.liter, 0), er = (W, n) => W.kul.filter(k => k.e.name === n && !k.e.rolle)[0];
+      N.kul.forEach(k => { if (!k.e.dauer && k.soll && k.ernteM != null && Math.abs(k.ernteM - k.er) > 6) f.push('normales Jahr: ' + k.e.name + ' ' + (k.ernteM - k.er) + ' Tage neben dem Plan'); });
+      const t0 = er(N, 'Tomate').ernteM, tw = er(w({ szenario: 'warm' }), 'Tomate').ernteM, tk = er(w({ szenario: 'kalt' }), 'Tomate').ernteM; if (!(tw < t0 - 2) || (tk != null && !(tk > t0 + 2))) f.push('Tomate normal ' + t0 + ' · warm ' + tw + ' · kalt ' + tk);
+      if (!(l(w({ szenario: 'trocken' })) > l(N) * 1.05)) f.push('trocken braucht nicht mehr Wasser'); if (!(l(w({ mulch: true })) < l(N) * 0.95)) f.push('Mulch spart nichts: ' + Math.round(l(w({ mulch: true }))) + ' statt ' + Math.round(l(N)) + ' l'); if (l(w({ giessen: 'regen' })) !== 0) f.push('„nur Regen“ giesst');
+      const F = w({ szenario: 'spaetfrost' }); if (er(F, 'Tomate').kaputt == null || er(F, 'Zwiebel').kaputt != null || er(N, 'Tomate').kaputt != null) f.push('Spätfrost: Tomate ' + er(F, 'Tomate').kaputt + ', Zwiebel ' + er(F, 'Zwiebel').kaputt);
+      const mi = (a, m) => { let s = 0, n = 0; for (let i = 0; i < N.tage; i++) { const d = N.datum(i); if (d.getFullYear() === 2027 && d.getMonth() === m) { s += a[i]; n++; } } return s / n; }; if (!(mi(N.bt, 0) < 5 && mi(N.bt, 6) > 16 && mi(N.bt, 9) > mi(N.t, 9))) f.push('Boden Jan ' + mi(N.bt, 0).toFixed(1) + ' Jul ' + mi(N.bt, 6).toFixed(1));
+      ['t', 'bt', 'bw', 'r', 'et', 'pilz'].forEach(k => { for (let i = 0; i < N.tage; i++) if (!isFinite(N[k][i])) { f.push(k + ' ohne Zahl am Tag ' + i); break; } }); const b = N.band(), x = b.kul[N.kul.indexOf(er(N, 'Tomate'))].ernte; if (!x || !(x[0] <= x[1] && x[1] <= x[2] && x[2] - x[0] > 3)) f.push('keine Bandbreite');
+      const h = gsWelt(Object.assign({}, plan, { klima: { lat: 46.8, lon: 9.8, hoehe_m: 1550 } }), { jahr: true }), ju = (() => { let s = 0, n = 0; for (let i = 0; i < h.tage; i++) if (h.datum(i).getMonth() === 6) { s += h.t[i]; n++; } return s / n; })(); if (!(ju < mi(N.t, 6) - 4)) f.push('Davos so warm wie Zürich: ' + ju.toFixed(1));
+      return { ok: !f.length, warum: f.slice(0, 5).join(' · '), info: 'Tomate ' + _gsDatJ(N.datum(t0)) + ', warm ' + (tw - t0) + ' Tage' };
+    },
+  },
+  {
+    name: 'VS · Herkunft: der Sensor geht vor dem Wetterdienst, dieser vor dem Klima; eine alte Vorhersage, ein fremder Ort und ein unplausibler Wert zählen nicht',
+    lauf: () => {
+      const f = [], T = Date.now(), alt = ['gs_welt_wetter', 'gs_geraete', 'gs_messwerte'].map(k => [k, localStorage.getItem(k)]), g = { id: 'gVS', name: 'V', width: 3, length: 2, soil: 'loam', kind: 'freiland' };
+      const c = { ts: T, lat: 47.4, lng: 8.5, hoehe: 440, t0: _gsDayKey(new Date(T - 20 * 864e5)), tx: Array(36).fill(9), tn: Array(36).fill(3), r: Array(36).fill(2), so: Array(36).fill(3), bt: Array(36).fill(7), bf: Array(36).fill(25) };
+      const mach = () => gsWelt({ garten: g, heute: _gsPD(_gsDayKey()), bed: { width_m: 3, length_m: 2 }, beds: [{ x: 0, y: 0, w: 3, h: 2 }], plants: [{ name: 'Spinat', plant_date: _gsDayKey(new Date(T - 15 * 864e5)), x_m: 0, y_m: 0, w_m: 1, h_m: 1, count: 5, id: 'x' }], klima: { lat: 47.4, lon: 8.5 }, dinge: [], sensoren: [], faellig: {}, art: 'freiland' }), q = (W, d) => W.q[W.ix(_gsP4Plus(_gsPD(_gsDayKey()), d))];
+      localStorage.removeItem('gs_welt_wetter'); localStorage.setItem('gs_geraete', '[]'); if ((q(mach(), -2) & 3) !== 3) f.push('ohne Daten nicht „Klima“');
+      localStorage.setItem('gs_welt_wetter', JSON.stringify(c)); let W = mach(); if ((q(W, -2) & 3) !== 1 || (q(W, 3) & 3) !== 2 || (q(W, 40) & 3) !== 3) f.push('Wetterdienst: ' + [q(W, -2), q(W, 3), q(W, 40)]); if (Math.abs(W.t[W.ix(_gsP4Plus(_gsPD(_gsDayKey()), 3))] - 6) > 0.01) f.push('Vorhersage nicht übernommen');
+      localStorage.setItem('gs_welt_wetter', JSON.stringify(Object.assign({}, c, { ts: T - 72 * 36e5 }))); if ((q(mach(), 3) & 3) !== 3) f.push('drei Tage alte Vorhersage gilt noch'); localStorage.setItem('gs_welt_wetter', JSON.stringify(Object.assign({}, c, { lat: 46 }))); if ((q(mach(), -2) & 3) !== 3) f.push('Wetter eines anderen Orts gilt'); localStorage.setItem('gs_welt_wetter', JSON.stringify(c));
+      localStorage.setItem('gs_geraete', JSON.stringify([{ id: 'd1', kind: 'sensor', name: 'S', garden_id: 'gVS', status: 'active' }])); localStorage.setItem('gs_messwerte', JSON.stringify([[0, 11, 2], [1, 11, 2], [1, 55, 1]].map(x => ({ geraet_id: 'd1', metric: 'soil_temp', wert: x[1], quality: x[2], ts: new Date(T - x[0] * 864e5).toISOString() })))); W = mach(); const i = W.ix(_gsP4Plus(_gsPD(_gsDayKey()), -1)); if (Math.abs(W.bt[i] - 11) > 0.01 || _gsWeltQuelle(W, i, 'bt').t !== 'Sensor') f.push('Sensor: ' + W.bt[i] + ' ' + _gsWeltQuelle(W, i, 'bt').t); if (!gsFilmVorschlaege(W).some(x => x.id === 'sensor')) f.push('kein Film aus den Messwerten');
+      alt.forEach(x => x[1] == null ? localStorage.removeItem(x[0]) : localStorage.setItem(x[0], x[1])); return { ok: !f.length, warum: f.join(' · ') };
+    },
+  },
+  {
+    name: 'VS · Nachbarn: jedes Paar hat einen Grund und sagt, wie sicher er ist; wer hilft, steht vorn — Tomate und Kartoffel stören sich, ein Prozentwert steht nirgends',
+    lauf: () => {
+      const f = [], K = n => _gsP4K(n), G = (a, b) => gsNachbarGrund(K(a), K(b)); let r = G('Kartoffel', 'Tomate'); if (r.q !== -1 || !/faeule|fäule/i.test(r.l[0].t)) f.push('Tomate/Kartoffel: ' + JSON.stringify(r.q)); r = G('Stangenbohne', 'Mais'); if (!r.l.some(x => x.von.name === 'Mais' && /Stütze/.test(x.t)) || !r.l.some(x => x.von.name === 'Stangenbohne' && /Stickstoff/.test(x.t))) f.push('Mais/Bohne'); r = G('Karotte', 'Zwiebel'); if (r.q !== 1 || r.l.some(x => x.s !== 'u')) f.push('Karotte/Zwiebel gilt als belegt');
+      let n = 0; const L = _gsP4Kulturen(); L.forEach((a, i) => L.forEach((b, j) => { if (j <= i) return; const p = gsP4Paar(a, b), g = gsNachbarGrund(a, b); if (p && (!g.l.length || g.q !== p)) f.push(a.name + '/' + b.name + ' ohne Grund'); if (p < 0 && g.q !== -1) f.push(a.name + '/' + b.name + ' geschönt'); g.l.forEach(x => { n++; if (!GS_NACHBAR_SICHER[x.s] || String(x.t).length < 12 || /%|Prozent/.test(x.t)) f.push('Beleg fehlt: ' + x.t); }); })); return { ok: !f.length, warum: f.slice(0, 5).join(' · '), info: n + ' Gründe' };
+    },
+  },
+  {
+    name: 'VS · Animationen: die App versteht Boden, Wetter, Pflanze, Zeit und „ohne Giessen“, sagt es bei Unsinn, und ein Drehbuch aus fremder Hand kommt nur durchs Tor',
+    lauf: () => {
+      const f = [], plan = gsP4Plan({ width: 4, length: 3, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: '4 Tomaten, Karotten', extra: '', _heute: new Date(2026, 11, 22) }), W = gsWelt(plan), w = t => gsFilmWunsch(t, W), s0 = t => (w(t).film || { szenen: [{}] }).szenen[0], dat = s => _gsDayKey(_gsP4Plus(W.B.start, s));
+      let s = s0('Bodentemperatur im April'); if (s.werk !== 'boden' || dat(s.von) !== '2027-04-01' || dat(s.bis) !== '2027-04-30') f.push('Boden April: ' + JSON.stringify([s.werk, dat(s.von), dat(s.bis)])); s = s0('Wie trocken wird es im August ohne Giessen?'); if (s.werk !== 'wasser' || s.giessen !== 'regen') f.push('ohne Giessen'); s = s0('Zeig mir die Tomaten'); if (s.pflanze !== 'Tomate' || s.blick !== 'pflanze') f.push('Pflanze'); s = s0('Was passiert bei Spätfrost?'); if (s.szenario !== 'spaetfrost') f.push('Szenario');
+      if (w('blabla xyz').film || !w('blabla xyz').grund) f.push('Unsinn ergibt einen Film'); if (!/Aubergine/.test(JSON.stringify(w('Zeig mir die Auberginen im Juli').verstanden))) f.push('fehlende Kultur nicht genannt');
+      const b = _gsFilmPruefen({ titel: '<img src=x onerror=alert(1)>Titel', szenen: [{ werk: 'constructor', von: '2027-05-01', bis: '2027-06-01', sek: 1e9, blick: '__proto__', szenario: 'x', text: 'Es sind 40 Grad' }, { von: 'gestern' }, null, { werk: 'boden', von: '1999-01-01', bis: '2099-01-01', stunde: 'x', text: 'Der Boden wird warm' }].concat(Array(30).fill({ von: 1, bis: 2 })) }, W, true);
+      if (!b || b.szenen.length > 10 || b.szenen[0].werk !== null || b.szenen[0].sek > 24 || b.szenen[0].blick !== 'ganz' || b.szenen[0].text !== '' || /[<>]/.test(b.titel) || b.szenen[1].von !== 0 || b.szenen[1].bis !== W.B.tage || b.szenen[1].text !== 'Der Boden wird warm') f.push('Tor: ' + JSON.stringify(b && b.szenen.slice(0, 2)));
+      const V = gsFilmVorschlaege(W); V.forEach(v => { const p = _gsFilmPruefen(v.film, W), r = p && _gsFilmPruefen(JSON.parse(JSON.stringify(_gsFilmRoh(p, W))), W); if (!p || p.szenen.length !== v.film.szenen.length) f.push(v.id + ' fällt durchs eigene Tor'); else if (JSON.stringify(r.szenen.map(x => [x.werk, Math.round(x.von), x.pflanze, x.szenario])) !== JSON.stringify(p.szenen.map(x => [x.werk, Math.round(x.von), x.pflanze, x.szenario]))) f.push(v.id + ' übersteht das Speichern nicht'); }); if (V.length < 6) f.push('nur ' + V.length + ' Vorschläge');
+      return { ok: !f.length, warum: f.slice(0, 5).join(' · '), info: V.length + ' Vorschläge' };
+    },
+  },
+  {
+    name: 'VS · Umsetzen und Jahr: im Dezember geplant liegt alles im richtigen Jahr, in der richtigen Reihenfolge und am richtigen Wochentag; Haken bleiben; Fremdtext bleibt Text',
+    lauf: () => {
+      const f = [], d = { width: 4, length: 3, shape: 'Rechteck', light: 'full_sun', soil: { type: 'loam' }, level: 'medium', season: 'winter', wishes: '3 Tomaten, Erdbeeren, Salat, Karotten', extra: '' }, H = _gsPD(_gsDayKey()), plan = gsP4Plan(Object.assign({ _heute: new Date(H.getFullYear(), 11, 22) }, d)), J = H.getFullYear() + 1; delete plan._C; delete plan._W; const alt = _gsPP.plan; _gsPP.plan = plan; const W = gsPlanWelt(plan), S = gsPlanSchritte(plan, W), id = _gsPPplanId(plan) + '#schritte';
+      S.forEach((s, i) => { if (i && s.d < S[i - 1].d) f.push('Reihenfolge: ' + s.titel); }); const erstP = S.filter(s => s.art === 'pflanzen')[0]; if (erstP.d.getFullYear() !== J) f.push('erste Pflanzung ' + _gsDayKey(erstP.d)); if (!S.some(s => s.art === 'bereit' && s.d <= erstP.d)) f.push('Einkauf nach dem Pflanzen'); S.filter(s => s.art === 'ernte').forEach(s => { const p = S.filter(x => /pflanzen|folge/.test(x.art) && x.wer === s.wer)[0]; if (p && p.d >= s.d) f.push(s.wer + ' geerntet vor dem Pflanzen'); }); if (new Set(S.map(s => s.id)).size !== S.length) f.push('Schritt-Kennungen doppelt');
+      document.querySelectorAll('#gs-planschritte,#gs-ueberblick,#gs-jahr').forEach(x => x.remove());   // ein frueherer Fall liess seinen Plan stehen
+      const box = document.createElement('div'); document.body.appendChild(box); box.innerHTML = gsPlanUeberblickBlock(plan) + gsPlanSchritteBlock(plan) + gsPlanJahrBlock(plan); const t = box.textContent; if (!t.includes('Dein Gartenjahr ' + J)) f.push('Titeljahr'); if (!t.includes('Frühling ' + J) || !t.includes('Sommer ' + J)) f.push('Jahreszeiten ohne Jahr'); box.querySelectorAll('[data-zeit],.gs-zk b,.gs-jt-k b').forEach(z => { if (!/\d{4}/.test(z.getAttribute('data-zeit') || z.textContent)) f.push('ohne Jahr: ' + z.textContent.slice(0, 20)); }); if (!new RegExp('Erdbeere.{0,60}ab \\d+\\. \\w+ ' + (J + 1)).test(t)) f.push('Erdbeere trägt nicht erst ' + (J + 1)); if (/undefined|NaN|Invalid|null/.test(t)) f.push('Unfug im Text: ' + t.match(/.{20}(undefined|NaN|Invalid|null).{10}/)); const wt = erstP.d.toLocaleDateString(gsLocale(), { weekday: 'short' }).replace('.', ''); if (_gsDatTag(erstP.d).slice(0, wt.length) !== wt) f.push('Wochentag ' + _gsDatTag(erstP.d));
+      const y = [...box.querySelectorAll('.gs-jz-y')].map(x => x.textContent); if (!y.includes(String(J))) f.push('Achse ohne Jahr: ' + y); if (!box.querySelector('.gs-jz-s.ernte') || !box.querySelector('.gs-jz-boden')) f.push('Achse leer');
+      gsPlanHaken(S[1].id); if (!_gsPPumgesetzt(id)[S[1].id] || !box.querySelector('.gs-sr.fertig') || !/1 von \d+ erledigt/.test(box.textContent)) f.push('Haken geht nicht'); gsPlanHaken(S[1].id); if (_gsPPumgesetzt(id)[S[1].id] || box.querySelector('.gs-sr.fertig')) f.push('Haken geht nicht weg');
+      const boese = JSON.parse(JSON.stringify(plan)); boese.plants[0].name = '<img src=x onerror="window.__vs=1">'; boese.plants[0].icon = '"><img src=x onerror="window.__vs=1">'; boese.plants[0].color = 'red;background:url(//x)'; boese.wish_check = [{ z: 'ja', t: '<img src=x>', g: '' }]; box.innerHTML = gsPlanUeberblickBlock(boese) + gsPlanSchritteBlock(boese) + gsPlanJahrBlock(boese); if (box.querySelector('img') || /url\(/.test(box.innerHTML)) f.push('Fremdtext wird Code');
+      box.innerHTML = ''; if (gsPlanSchritteBlock({ plants: [{ name: 'Tomate', x_m: 0, y_m: 0, w_m: 1, h_m: 1 }], bed: { width_m: 2, length_m: 2 } }) !== '') f.push('ohne Datum erfindet es Termine'); box.remove(); _gsPP.plan = alt; return { ok: !f.length, warum: f.slice(0, 5).join(' · '), info: S.length + ' Schritte' };
+    },
+  },
+  {
+    name: 'VS · Simulation: jedes Werkzeug färbt oder erklärt den Tag, „Was wäre wenn“ sagt den Unterschied, eine Animation läuft bis zum Schluss und stellt danach alles zurück',
+    lauf: async () => {
+      const f = [], warte = ms => new Promise(r => setTimeout(r, ms)), plan = gsP4Plan({ width: 3, length: 2, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: '3 Tomaten, Karotten, Zwiebeln', extra: '', _heute: new Date(2026, 11, 22) }); delete plan._C; delete plan._W; gsSimOeffnen(plan); for (let i = 0; i < 100 && !window._gsSim; i++) await warte(100); const S = window._gsSim; if (!S) return { ok: false, warum: 'geht nicht auf' }; const q = i => document.getElementById('gs-sim-' + i), tom = S.besetzung.liste.find(e => e.name === 'Tomate');
+      S.tag(tom.ernte - 5); const texte = {}; Object.keys(GS_SIM_WERK).forEach(k => { q('w-' + k).click(); texte[k] = q('legende').textContent; if (q('legende').hidden || texte[k].length < 40 || q('w-' + k).getAttribute('aria-pressed') !== 'true') f.push(k + ' zeigt nichts'); if (GS_SIM_WERK[k].kurve && q('verlauf').hidden) f.push(k + ' ohne Kurve'); }); if (new Set(Object.values(texte)).size !== 7) f.push('gleiche Texte'); if (!/Klimamittel|Szenario/.test(texte.boden)) f.push('Herkunft fehlt');
+      q('w-pilz').click(); if (S.zustand.werk !== null || !q('legende').hidden) f.push('zweiter Tipp schaltet nicht aus'); q('wenn').click(); if (q('tafel').hidden) f.push('Tafel zu'); q('tafel').querySelector('[data-t="sz:spaetfrost"]').click(); if (!/Erfroren: .*Tomate/.test(q('tafel').textContent)) f.push('Szenario: ' + q('tafel').textContent.slice(-160)); S.tag(tom.von + 60); if (!(tom.z.welk > 0.5)) f.push('erfrorene Tomate steht frisch da'); q('tafel').querySelector('[data-t="sz:"]').click(); S.tag(tom.von + 60); if (tom.z.welk > 0.3) f.push('normales Jahr welkt');
+      q('filme').click(); if (q('tafel').querySelectorAll('.gs-sim-filmk').length < 5) f.push('zu wenige Filme'); q('wunsch').value = 'Boden im April'; q('tafel').querySelector('[data-t="bau"]').click(); const vorTag = tom.von + 60; if (q('film').hidden || S.zustand.werk !== 'boden' || !S.filmStand()) f.push('Film startet nicht'); for (let i = 0; i < 400 && S.filmStand() && !S.filmStand().zu; i++) S.filmSchritt(0.1); if (!S.filmStand().zu || !/°C/.test(q('film-satz').textContent)) f.push('Film endet nicht: ' + q('film-satz').textContent); q('film-merk').click(); if (!plan.filme || plan.filme.length !== 1) f.push('nicht gemerkt'); q('film-zu').click(); if (!q('film').hidden || S.zustand.werk !== null || Math.abs(S.zustand.d - vorTag) > 0.5) f.push('Zustand nicht zurück: ' + S.zustand.werk + ' ' + S.zustand.d + '/' + vorTag);
+      gsSimZu(); await warte(50); return { ok: !f.length, warum: f.slice(0, 5).join(' · ') };
+    },
+  },
 ];
 
 (async () => {
@@ -1147,7 +1218,8 @@ const FAELLE = [
 
   console.log('\n=== planer_check — rechnet der Planer, was er behauptet?');
   let kaputt = 0;
-  for (const f of FAELLE) {
+  const NUR = process.argv[2];   // Teil des Namens: nur diese Faelle
+  for (const f of FAELLE.filter(x => !NUR || x.name.includes(NUR))) {
     let r;
     try {
       r = await p.evaluate(new Function('return (' + f.lauf.toString() + ')()'));
@@ -1156,7 +1228,7 @@ const FAELLE = [
     else { kaputt++; console.log('  !!   ' + f.name + '\n         → ' + ((r && r.warum) || 'unbekannt')); }
   }
   console.log('  ---');
-  console.log('  Fälle geprueft: ' + FAELLE.length + ' · davon kaputt: ' + kaputt);
+  console.log('  Fälle geprueft: ' + FAELLE.filter(x => !NUR || x.name.includes(NUR)).length + ' · davon kaputt: ' + kaputt);
   console.log('  JS-Fehler waehrend der Pruefung: ' + (errs.length ? errs.length + ' (' + errs.slice(0, 2).join(' | ') + ')' : 'keine'));
   await br.close();
   process.exitCode = kaputt ? 1 : 0;

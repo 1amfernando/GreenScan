@@ -53,7 +53,7 @@ Der Plan trägt `rechenkern: 4`. Alte Pläne ohne diese Zahl gehen unverändert 
 Three.js aus `assets/`, erst beim Öffnen geladen. Die Pflanzen sind aus Dreiecken gebaut (`_gsSimPflanze`, je Wuchsform), darum bleibt
 der Nah-Zoom scharf. Sonnenstand aus Datum, Uhrzeit, Breite und Länge (`gsP4Sonne`); Sonnenstunden als Strahl gegen die Pflanzenhöhen
 (`gsP4Sonnenstunden`). Häuser, Bäume und Wolken kennt die App nicht — die Legende sagt es. Wachstum ist eine Modellkurve zwischen
-Pflanztag und Ernte, keine Vorhersage. Fern schlichte, nah feine Gestalt (`naehe`); gezeichnet wird nur, wenn sich etwas ändert.
+Pflanztag und Ernte, keine Vorhersage. Boden, Wasser, Klima, Nachbarn und Animationen: `docs/VORAUSSICHT.md`. Fern schlichte, nah feine Gestalt (`naehe`); gezeichnet wird nur, wenn sich etwas ändert.
 
 ## 5 · Prüfstand und offene Punkte
 

@@ -41,4 +41,6 @@ Zurück in den Garten geht ein Plan mit `gsPPalles` (alles) oder `gsPPumsetzen` 
 - Pflanzen aus „Meine Pflanzen“ ohne Garten stehen nicht im Modell — die App weiss nicht, wo.
 - Ein echter GreenScan-Sensor und ein echtes Telefon sind nicht geprüft.
 
+Werkzeuge, Vorhersage und Animationen aus Messwerten gelten auch hier: `docs/VORAUSSICHT.md`.
+
 Fälle: `planer_check` G1–G7, `contrast_check` „garten-3d“.

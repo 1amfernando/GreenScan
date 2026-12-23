@@ -357,6 +357,7 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
 | Linas Vorlieben (seit v33.116, L1) | `gs_lina_profil` im state-Blob — drei Felder aus `GS_LINA_PROFIL_WERTE` (Anbau · Zeit pro Woche · Erfahrung), mit der uid; gelesen nur über `_gsLinaProfil()`, geschrieben nur über `_gsLinaProfilSchreiben()` (Rückgabe von `setItem`, dann `markDirty('state')`), im Kontext nur mit Einblick als `_gsLinaProfilZeile()`, zurück aus der Cloud über `_gsLinaProfilEingang` | Freitext; ein Wert ausserhalb des Vokabulars (auch auf einer Karte von Lina); ein leeres Objekt als Löschen (reist nicht — der Schutz v32.23 hält es für einen Unfall); das Profil in `_gsLinaSicherheit` oder in einer Warnung |
 | 3D-Modell eines Gartens (seit v33.131) | `gsGartenModell(g)` — bei jedem Öffnen aus `gardens`, `gs_plantings`, Aufgaben, Geräten und Wetter gerechnet; Platz einer Pflanzung über `_gsPflanzungLage` (`x_m…h_m` + `platz_in`), Haus und Bäume über `gsGartenDinge(g)`; geschrieben über `_gsPflanzungSetzen` / `_gsGartenSetzen` | das Modell oder sein Bild speichern; einen geschätzten Platz als bekannt zeigen; `garden.dinge` roh lesen |
 | Was der Planer schon weiss (seit v33.131) | der Garten selbst (`nord, form, umriss, feucht, ph, planer`) über `_gsPlanMerken` / `_gsPPwissenSetzen`; Messwerte über `gsGartenSensorAngaben(g)` mit Quelle und Alter | ein eigener Speicher-Schlüssel; einen angenommenen oder gemessenen Wert am Garten festschreiben |
+| Boden, Wasser, Klima und Ernte-Spanne eines Plans oder Gartens (seit v33.131) | `gsWelt(plan, opts)` — je Tag Sensor vor Wetterdienst (`gs_welt_wetter`) vor mittlerem Klima, Herkunft über `_gsWeltQuelle`; Animationen nur durch `_gsFilmPruefen` | eine zweite Boden- oder Wasserrechnung; `GS_WELT_KLIMA` als Messwert ausgeben (Richtwerte); eine Zahl in einer Animation speichern |
 | Garten-Zwilling | `localStorage.gs_garden_twin` (über `gsTwinGet`/`gsTwinSave`) | nie direkt parsen — `gsTwinNormalize` klemmt und verwirft |
 | Mischkultur | Supabase `plant_companion_matrix` / `v_companion_lookup` | **keine** Nachbarschaftstabelle im Code anlegen |
 | Geräte | `localStorage.gs_geraete` (`gsGeraete` / `_gsGeraeteSchreiben`); für **gekoppelte** Geräte (`cloud_id`) ist Supabase `devices` die Instanz für Status, `paired_at`, Firmware (`gsGeraeteCloudAbgleich`, seit v32.62) und der Server meldet die Alarme | nie den Status eines gekoppelten Geräts lokal raten; `cloud_id` nur nach `_gsSchreibOk` setzen; das Token nie speichern |
@@ -1376,7 +1377,8 @@ Name durch dieselbe Sperre `_gsP4Sperre`. Fällt die KI aus, steht der Plan trot
 
 Die Simulation (`gsSimOeffnen`) zeigt den Plan, keine Kulisse: Lage, Termine und Höhen kommen aus dem Plan, der Schatten aus dem
 Sonnenstand. Fälle: `planer_check` „V4 · …“. Das lebende Modell in „Mein Garten“, das Garten-Gedächtnis und die Sensoren:
-`docs/GARTEN-3D.md` (G1–G7). **Was die App nicht weiss, heisst dort „geschätzt“ oder „angenommen“ — nie anders.**
+`docs/GARTEN-3D.md` (G1–G7). Boden, Wasser, Klima, Nachbarn, Animationen und die Sichten Überblick, Umsetzen, Jahr:
+`docs/VORAUSSICHT.md` — eine Rechnung (`gsWelt`), und eine Animation trägt nie eine Zahl. **Was die App nicht weiss, heisst dort „geschätzt“ oder „angenommen“ — nie anders.**
 
 > **Eine Aufräum-Funktion, die zeitversetzt läuft, räumt das Falsche weg** (v33.131). `gsDispose3DScenes` läuft nach dem Schliessen
 > des letzten Fensters mit Verzögerung; die Simulation, die inzwischen aufgegangen war, verlor damit ihren Zustand und blieb als totes Bild
