@@ -1521,7 +1521,7 @@ const FAELLE = [
     lauf: async () => {
       // v33.126. Gemessen auf main: „Knoblauchgeruch = Bärlauch“ (der Geruch haftet nach dem ersten Blatt an den Fingern), „Der Geruch ist
       // der beste Test“ beim Knollenblätterpilz, „kein Ring am Stiel = Gifthäubling“ (er trägt einen), „Daumentest“ bei Täublingen.
-      // v33.139: 38 von 46 Pilz-Rezepten garten die Pilze zu kurz oder nannten keine Zeit, fünf davon gar nicht (BfR, BLV: „Keine rohen Pilze essen“);
+      // v33.137: 38 von 46 Pilz-Rezepten garten die Pilze zu kurz oder nannten keine Zeit, fünf davon gar nicht (BfR, BLV: „Keine rohen Pilze essen“);
       // eins wollte giftige Pilze am Blauen beim Schnitt erkennen. Viele essbare Pilze nannten den giftigen Doppelgänger nicht in der Warnung.
       // Von 26 Bärlauch-Rezepten nannten 21 die Herbstzeitlose nicht; „2 Wochen bei Zimmertemperatur“ für Knoblauch in Öl (Botulismus).
       const idx = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -2674,7 +2674,7 @@ const FAELLE = [
     },
   },
   {
-    name: 'Rezepte · ein eingebautes Rezept kommt immer aus der App, auch wenn das Gerät eine alte Fassung gespeichert hat; was jemand selbst geändert hat, bleibt (v33.139)',
+    name: 'Rezepte · ein eingebautes Rezept kommt immer aus der App, auch wenn das Gerät eine alte Fassung gespeichert hat; was jemand selbst geändert hat, bleibt (v33.137)',
     lauf: async () => {
       const r = await __seite.evaluate(async () => {
         const f = [], id = 'r_parasol_schnitzel', d = _gsRecipeDefaultsById[id], alt = localStorage.getItem('gs_recipes'), fremd = _gsRezepteFremd.gs_recipes;
@@ -2696,7 +2696,7 @@ const FAELLE = [
     },
   },
   {
-    name: 'Rezepte aus der Datenbank · eine giftige Pflanze wird nicht angezeigt, Bärlauch, Giersch und Pilze bekommen ihre Warnung, ein Pilz-Rezept ohne Hitze steht nicht in der Liste, kein Tagesfakt und keine Quizfrage nennt den Geruch als Beweis (v33.139)',
+    name: 'Rezepte aus der Datenbank · eine giftige Pflanze wird nicht angezeigt, Bärlauch, Giersch und Pilze bekommen ihre Warnung, ein Pilz-Rezept ohne Hitze steht nicht in der Liste, kein Tagesfakt und keine Quizfrage nennt den Geruch als Beweis (v33.137)',
     lauf: async () => {
       // Gemessen am 23.12.2026: 432 veröffentlichte Rezepte und Heilmittel und 103 Pilz-Rezepte ohne Gegenlesen. Darunter: Saft der
       // Alpenveilchen-Knolle ins Nasenloch, Arnika-Tee (2–3 Tassen), acht Bärlauch-Rezepte ohne ein Wort zur Herbstzeitlose, „Morchel-Butter“ ohne Hitze.

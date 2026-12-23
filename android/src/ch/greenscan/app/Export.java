@@ -86,6 +86,8 @@ public final class Export {
     KATALOG.put("text/csv", "csv");                // Pflanzen, Tagebuch, Messwerte
     KATALOG.put("image/png", "png");               // 3D-Plan-Foto
     KATALOG.put("image/jpeg", "jpg");
+    KATALOG.put("video/mp4", "mp4");               // Animation der Simulation
+    KATALOG.put("video/webm", "webm");
     KATALOG.put("text/html", "html");              // Gartenplan als Dokument
     KATALOG.put("text/plain", "txt");
   }

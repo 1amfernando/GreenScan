@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.114', date: '22.12.2026',
+      headline: 'Giftige Pflanzen nennen keine Zubereitung mehr — Eibe, Schneeball und Trauben-Holunder',
+      summary: 'Arten-Daten, Giftlinie. Drei giftige Arten standen mit einer Verwendung in der Liste, die nach einer Zubereitung klang: die Gemeine Eibe mit „Rotes Fruchtfleisch (ohne Samen)“ und „essbar“ in der Beschreibung, der Gemeine Schneeball mit „Beeren nach intensivem Kochen“ und der Trauben-Holunder mit „Rote Beeren gekocht essbar (Gelee)“. Jetzt steht bei allen dreien „GIFTIG – nicht essen“, und bei der Eibe fehlt das Wort „essbar“. Die Giftstufen sind unverändert. Ein Prüfstand achtet künftig darauf, dass keine Art ab Stufe 3 eine Zubereitung ohne Warnung nennt.',
+      user_summary: 'Eibe, Gemeiner Schneeball und Trauben-Holunder nennen keine Zubereitung mehr, sondern: giftig, nicht essen.',
+      user_items: [
+        {emoji:'⚠️', bold:'Eibe:', text:' die Beschreibung nennt das rote Fruchtfleisch nicht mehr essbar; bei der Gemeinen Eibe ist alles giftig, auch ohne die Samen.'},
+        {emoji:'🍒', bold:'Schneeball und Trauben-Holunder:', text:' stehen nicht mehr mit gekochten Beeren da, sondern mit „GIFTIG – nicht essen“.'},
+        {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, die Giftstufen sind unverändert, deine Favoriten und Sammlungen bleiben.'},
+      ]
+  },
+  {
     v: 'v33.113', date: '21.12.2026',
       headline: 'Scanner aufgeräumt — nichts liegt mehr übereinander, das Bild bleibt gross, die Ergebniskarte hält den Fokus',
       summary: 'Scheibe B. Der Tipp steht unter der oberen Leiste, die Statuszeile ist für jeden Text eine dunkle Pille (leer oder nur aus Leerraum ist sie unsichtbar). Zoom, Objektive, Statuszeile, gesammelte Fotos und die Bedienleiste stehen unten in einer Spalte übereinander; quer teilen sich Objektive, Statuszeile und Zoom eine Zeile. Vorher lagen auf dem iPhone alle drei Objektiv-Knöpfe unter Statuszeile und Leiste. Nach einem Ergebnis mit ✕ schrumpfte das Kamerabild von 859 auf 309 px, jetzt bleibt es gleich hoch. Das ✕ an einem gesammelten Foto ist 24 × 24 statt 15 × 15 px. Auf kurzen Bildschirmen wird das Foto der Wartefläche kleiner, damit Abbrechen den Sekundenzähler nicht verdeckt. Solange die Ergebniskarte steht, ist alles dahinter für Tastatur und Vorleser gesperrt, und der Fokus steht auf dem Artnamen; geht sie zu, kehrt er zum Auslöser zurück.',

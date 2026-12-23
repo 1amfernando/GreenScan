@@ -196,7 +196,7 @@ GreenScan/
 │                        auth_vergleich · ingest_regeln · loeschung_regeln · push_helfer · quiz_gen_regeln ·
 │                        sensor_push_regeln · modelle (v33.58) · ki_tor · zahlung_regeln · markt_regeln ·
 │                        plan_antwort (die vier v33.59) · pilz_wissen (v33.64) — AUSLIEFERUNG.json: was ausgeliefert wird
-├── supabase/migrations/ # SQL-Migrationen (alle idempotent; die 20261110_* sind NICHT angewandt — §3.6, FUER-FERNANDO §30) — Zahlen: STATUS.md §1
+├── supabase/migrations/ # SQL-Migrationen (alle idempotent; von den 20261110_* sind zwei live — §3.6, FUER-FERNANDO §30) — Zahlen: STATUS.md §1
 ├── manifest.json        # PWA-Manifest (share_target fuer FOTOS seit v33.55 — vorher nur Text/Link per GET; kein file_handlers, das stand hier bis v33.54 falsch)
 ├── _headers             # Cloudflare Edge: CSP, HSTS, COOP, Permissions-Policy
 ├── _redirects           # Weiterleitungen (/app, /datenschutz, /teilen). Seit v33.126 KEINE Regel „/x → /x.html" (Cloudflare leitet zurueck: Schleife) und kein SPA-Rueckfall
@@ -714,9 +714,9 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
   19.11.2026, nur lesend:* eine der sechs Migrationen ist seit dem 16.11. angewandt
   (`20261110_sicherheit_ki_kontingent.sql`), und am selben Tag sind die 24 Functions
   ausgeliefert, die `AUSLIEFERUNG.json` damals als `ausliefern` bzw. `erst_nach` dieser
-  Migration führte — nach der Migration, wie §30 verlangt. Die fünf anderen
-  Migrationen sind NICHT angewandt (`fn_gs_bild_url_ok`, `fn_push_subs_deckel` gibt es
-  live nicht); was sie schliessen, ist live weiter offen (Brett `2026-11-19-c3f3`). Sechs Migrationen
+  Migration führte — nach der Migration, wie §30 verlangt. Seit dem 23.12.
+  ist auch `…_quiz_punkte` live (samt `20260907_quiz_antwort_formate.sql`). Die vier anderen
+  Migrationen sind NICHT angewandt (`fn_gs_bild_url_ok`, `fn_push_subs_deckel` gibt es live nicht); was sie schliessen, ist live weiter offen (Brett `2026-11-19-c3f3`). Sechs Migrationen
   `supabase/migrations/20261110_*.sql` und die überarbeiteten Edge-Functions
   liegen im Repo; bis Fernando sie anwendet bzw. ausliefert, sind die Lücken,
   die ihre Köpfe beschreiben, live offen — und das Repo ist öffentlich. Was
@@ -945,7 +945,7 @@ Die Kapitel stehen in `docs/CLAUDE-TAGEBUCH.md` unter derselben Nummer. **Lies d
 
 | Du fasst an … | Kapitel | dazu |
 |---|---|---|
-| Garten-Zwilling, KI-Planer | §4a, §4b | `docs/PLANER-V3.md` |
+| Garten-Zwilling, KI-Planer | §4a, §4b | `docs/PLANER-V4.md`, `docs/PLANER-V3.md`, `docs/GARTEN-3D.md`, `docs/VORAUSSICHT.md` |
 | Kalender, Aufgaben, Saison, Naturjahr, Wetter | §4c | `docs/memory/06-kalender.md`, `docs/KALENDER-V1.md`, `docs/KALENDER-V2.md` |
 | Android-Hülle, Export, Drucken | §4d | `android/README.md` |
 | ein Foto teilen (PWA und Hülle) | §4e | |

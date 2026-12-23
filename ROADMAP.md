@@ -124,6 +124,10 @@ die **Nachkultur** (v31.94): aus einer Lücke im Kalender wird ein Platz im Gart
 („Frühbeet wird am 10. Juli frei, 2,4 m², nach Kohlrabi"). Entwurf und Grenzen:
 `docs/PLANER-V3.md`.
 
+**Planer V4 (v33.136).** Der Code rechnet den ganzen Plan, die KI verfeinert nur noch die Auswahl: Wünsche werden verstanden und einzeln
+geprüft, Masse und Abstände gelten genau, ohne KI und ohne Empfang steht trotzdem ein Plan. Dazu die Simulation in 3D: das Beet übers
+Jahr, mit Sonnenlauf, Sonnenstunden, Wurzeln und Nah-Zoom. Ablauf, Quellen und offene Punkte: `docs/PLANER-V4.md`.
+
 **Scanner V3 (v31.99–v32.12).** Dieselbe Linie beim Scanner. In der
 Bilderkennung ist gegen Google Lens nichts zu gewinnen — was Lens *nicht* hat,
 ist eine kuratierte Artenliste, der Monat, der Kanton und eine gemessene

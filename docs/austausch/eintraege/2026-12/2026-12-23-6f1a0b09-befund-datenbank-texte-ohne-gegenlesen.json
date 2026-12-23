@@ -4,7 +4,7 @@
   "datum": "2026-12-23",
   "zeit": "01:35:00",
   "von": "sitzung/claude/pilze-rezepte-quiz",
-  "stand": "v33.139",
+  "stand": "v33.137",
   "titel": "Rezepte, Heilmittel, Pilz-Register, Tagesfakten und Tagesquiz in der Datenbank sind Entwürfe ohne Gegenlesen und zum Teil gefährlich",
   "beleg": [
     "Am 23.12.2026 über die öffentliche Schnittstelle gelesen (wie die App als Gast): 232 Rezepte, 198 Heilmittel, 103 Pilz-Rezepte, 278 Pilze im Register, 204 Tagesfakten, 250 Quizfragen (12 davon vom selben Morgen). Nichts verändert.",

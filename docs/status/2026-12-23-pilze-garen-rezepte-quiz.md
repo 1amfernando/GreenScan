@@ -1,4 +1,4 @@
-### 2026-12-23 v33.139 — Pilz-Rezepte garen mindestens 15 Minuten, jeder essbare Pilz nennt die Pilzkontrolle, gefährliche Einträge der Datenbank erscheinen nicht mehr
+### 2026-12-23 v33.137 — Pilz-Rezepte garen mindestens 15 Minuten, jeder essbare Pilz nennt die Pilzkontrolle, gefährliche Einträge der Datenbank erscheinen nicht mehr
 
 **Anlass:** Zweites Gegenlesen der Texte aus v33.126. Zwei unabhängige Leser fanden Rezepte mit rohen Steinpilzen und viele mit zu kurzer Garzeit.
 Danach wurden alle 46 Pilz-Rezepte einzeln gelesen und nachgerechnet, dann die Rezepte, Heilmittel, Tagesfakten und Quizfragen der Datenbank.
@@ -24,7 +24,7 @@ Danach wurden alle 46 Pilz-Rezepte einzeln gelesen und nachgerechnet, dann die R
 
 **Rezept-Speicher (`_gsRecipeOverlayDefaults`):** `saveRecipe` schrieb immer den ganzen Bestand auf das Gerät, und die gespeicherte Fassung gewann. Wer je ein
 Rezept bearbeitet hatte, sah weiter den Parasol mit „je 3 Min.“. Ein eingebautes Rezept kommt jetzt immer aus der App. Was jemand selbst geändert hat, bleibt (Feld
-`geaendert`, das `saveRecipe` seit v33.139 schreibt; frühere Änderungen erkennt der Lader an `likes: 0`), die Warnung kommt auch dann aus der App.
+`geaendert`, das `saveRecipe` seit v33.137 schreibt; frühere Änderungen erkennt der Lader an `likes: 0`), die Warnung kommt auch dann aus der App.
 
 **Artenseite:** `_gsPilzSatz`, die Zeit rechnet `_gsPilzMinuten` (auch für die Rezepte und das Register der Datenbank). Bei jedem Pilz, den die App als essbar zeigt (362), steht, wie lange er garen muss und dass ihn die
 Pilzkontrolle prüfen soll. Bei 160 davon stand dort kein brauchbarer Hinweis, auch beim Steinpilz nicht. Nennt die Warnung der Art schon eine genügend lange Zeit, gilt sie. Acht Pilze stehen in der Liste als
@@ -66,7 +66,7 @@ Die übrigen 75 Fakten und 74 Fragen kann nur die Datenbank ausblenden; eine umk
 
 **Prüffälle:** `robust_check` „Gefahrentexte“ rechnet die Garzeit jedes Pilz-Rezepts aus seinen Schritten nach und verlangt, dass Einträge derselben Art gleich
 streng warnen und kein Satz mitten drin abbricht. „Rezepte aus der Datenbank“ stellt Einträge und Pilz-Rezepte und prüft, was die App daraus macht. „Rezepte · ein eingebautes Rezept kommt immer aus
-der App“ legt eine alte Fassung in den Speicher. Alle drei sind auf v33.135 rot.
+der App“ legt eine alte Fassung in den Speicher. Alle drei sind auf v33.136 rot.
 
 **Erledigt:** brett:2026-11-11-2069 (der Satz der Heidelbeere brach ab) und brett:2026-12-23-d051ed6f (drei Nebenhinweise, die mit den Warnungen aus v33.126 weggefallen waren: Möhre,
 Zweisporiger Champignon, Riesenchampignon)
