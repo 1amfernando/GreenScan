@@ -66649,9 +66649,9 @@ function gsCreateMap() {
         '</div>'
       )
       .openOn(gsMap);
-    // Saison-Hinweis und Zoom-Knoepfe liegen UEBER dem Popup und verdeckten Hinweis und
+    // Saison-Hinweis, Kompass und Zoom-Knoepfe liegen UEBER dem Popup und verdeckten Hinweis, ✕ und
     // Antwort. Solange es offen ist, sind sie weg (Zoomen geht mit zwei Fingern).
-    [document.getElementById('gs-map-season-hint'), gsMap.zoomControl && gsMap.zoomControl.getContainer()].forEach(function(d) {
+    [document.getElementById('gs-map-season-hint'), document.getElementById('gs-map-compass'), gsMap.zoomControl && gsMap.zoomControl.getContainer()].forEach(function(d) {
       if (!d || d.style.visibility === 'hidden') return;
       d.style.visibility = 'hidden';
       popup.once('remove', function() { d.style.visibility = ''; });

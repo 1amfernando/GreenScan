@@ -336,7 +336,9 @@ module.exports = [
             for (const [was, results] of Object.entries(lagen)) {
               gsMap.closePopup(); await warte(300);
               window._gsFetch = async () => window.__antwort(results);
-              const pop = await window.__tipp(46.5, 7.5); await warte(600);
+              // am rechten Rand getippt: die Karte rueckt das Popup dorthin, wo der Kompass liegt
+              const ecke = gsMap.containerPointToLatLng([gsMap.getSize().x - 15, gsMap.getSize().y / 2]);
+              const pop = await window.__tipp(ecke.lat, ecke.lng); await warte(600);
               const knopf = pop.querySelector('#gs-dih-btn');
               const hinweis = Array.from(pop.querySelectorAll('div')).find(d => d.textContent === 'Der genaue Punkt geht an swisstopo.');
               // so weit rollen, dass der Knopf eben zur Haelfte erscheint: antippbar heisst, der Hinweis war zu sehen
@@ -347,12 +349,18 @@ module.exports = [
               const kopf = pop.querySelector('#gs-dih > div > div');
               const quelle = pop.querySelector('#gs-dih > div > div:last-child');
               if (!sichtbar(kopf)) falsch.push(was + ': Antwortkopf nicht sichtbar');
+              // der Kompass liegt ueber der Karte: er darf den ✕ nirgends beruehren, nicht nur in der Mitte nicht
+              const z = document.querySelector('.leaflet-popup-close-button').getBoundingClientRect();
+              const kompass = document.getElementById('gs-map-compass'), c = kompass.getBoundingClientRect();
+              if (getComputedStyle(kompass).visibility !== 'hidden' && c.width && c.left < z.right && c.right > z.left && c.top < z.bottom && c.bottom > z.top) falsch.push(was + ': Kompass liegt auf dem ✕');
               box = rollen(quelle);
               if (box) { box.scrollTop = box.scrollHeight; await warte(100); }
               if (!sichtbar(quelle)) falsch.push(was + ': Quelle nicht sichtbar');
               if (document.getElementById('gs-map').scrollTop) falsch.push(was + ': die Karte selbst wurde gerollt');
             }
           } finally { window._gsFetch = window.__dihEcht; }
+          gsMap.closePopup(); await warte(300);
+          if (getComputedStyle(document.getElementById('gs-map-compass')).visibility === 'hidden') falsch.push('Kompass bleibt nach dem Schliessen unsichtbar');
           return falsch;
         }, [K, JAGD, park('SNP')]);
         return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: '2 Antworten, Rechtecke gegen #gs-map' };
