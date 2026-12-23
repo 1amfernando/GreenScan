@@ -1152,6 +1152,21 @@ const FAELLE = [
       gsSimZu(); await warte(50); return { ok: !f.length, warum: f.slice(0, 5).join(' · ') };
     },
   },
+  {
+    // CI 23.12.2026 (apk_check E11): ein Bild brauchte dort Sekunden, der Film lief je Bild hoechstens 0,1 s weiter — die Aufnahme wurde nie fertig
+    name: 'VS · Video: auch auf einem langsamen Gerät (ein Bild je halbe Sekunde) dauert die Aufnahme so lang wie der Film, nicht fünfmal so lang',
+    lauf: async () => {
+      const warte = ms => new Promise(r => setTimeout(r, ms)), plan = gsP4Plan({ width: 2, length: 2, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: 'Salat', extra: '' }); delete plan._C; delete plan._W;
+      const raf = window.requestAnimationFrame, sp = window.gsDateiSpeichern; let datei = null, bilder = 0;
+      try {
+        window.requestAnimationFrame = cb => setTimeout(() => { bilder++; cb(performance.now()); }, 500); window.gsDateiSpeichern = async (b, name, typ) => { datei = { n: b.size, name, typ }; return { state: 'gespeichert' }; };
+        gsSimOeffnen(plan); for (let i = 0; i < 100 && !window._gsSim; i++) await warte(100); if (!window._gsSim) return { ok: false, warum: 'geht nicht auf' };
+        window._gsSim.film({ titel: 'Kurz', szenen: [{ von: 20, bis: 22, sek: 3 }] }); const k = document.getElementById('gs-sim-film-video'); if (!k || k.hidden) return { ok: false, warum: 'kein Video-Knopf' };
+        bilder = 0; const ab = performance.now(); k.click(); while (!datei && performance.now() - ab < 25000) await warte(100); const s = (performance.now() - ab) / 1000;
+        return { ok: !!datei && datei.n > 0 && s < 9, warum: (datei ? 'fertig' : 'nicht fertig') + ' nach ' + s.toFixed(1) + ' s, ' + bilder + ' Bilder', info: '3-s-Film: ' + s.toFixed(1) + ' s, ' + bilder + ' Bilder' };
+      } finally { window.requestAnimationFrame = raf; window.gsDateiSpeichern = sp; gsSimZu(); await warte(50); }
+    },
+  },
 ];
 
 (async () => {
