@@ -1,6 +1,6 @@
 # Voraussicht: Tagesrechnung, Werkzeuge, Animationen, drei Sichten
 
-Stand 22.12.2026, v33.134. Auftrag: In der Simulation Bodentemperatur, Feuchte, Klima und gegenseitige Hilfe zeigen, daraus Werkzeuge und
+Stand 22.12.2026, v33.140. Auftrag: In der Simulation Bodentemperatur, Feuchte, Klima und gegenseitige Hilfe zeigen, daraus Werkzeuge und
 Animationen machen, die mit Sensordaten vorausschauen, und Überblick, Umsetzen und Jahr neu bauen.
 
 ## 1 · Eine Rechnung (`gsWelt(plan, opts)`)

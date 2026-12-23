@@ -341,7 +341,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
         res.innerHTML = gsPPrenderPlan(plan, _gsPP.data);
         return res;
       }],
-      // v33.134 (Planer V4): der gerechnete Plan mit Wunsch-Tafel, Beetplan im Massstab (Schrift auf Farbfeldern) und
+      // v33.140 (Planer V4): der gerechnete Plan mit Wunsch-Tafel, Beetplan im Massstab (Schrift auf Farbfeldern) und
       // Hinweisband — und das Formular mit allen Arten von Marken (verstanden, verboten, unzeitig, unbekannt, gewaehlt).
       ['planer-v4', () => {
         openGardenAI(); const s = (i, v) => { const e = document.getElementById(i); if (e) e.value = v; };

@@ -32,7 +32,7 @@ Kurzform; dort steht zu jeder Zeile die Geschichte.
 | Welche Lernkarten? | `gs_dq_training` | `gsTrainingLaden()` / `gsTrainingBuchen(schluessel, richtig)` | direkt schreiben; `gs_dq_stats` mitzaehlen |
 | Welche Quiz-Kategorie? | `_shared/quiz_gen_regeln.mjs` (`QUIZ_KATEGORIEN` + Alias), gespiegelt `GS_QUIZ_KATEGORIEN` | `_gsQuizKatLabel(slug)` (unbekannt → leer) | den Slug roh anzeigen |
 | Der Garten-Zwilling? | `gs_garden_twin` | `gsTwinGet` / `gsTwinSave`; `gsTwinNormalize` klemmt | direkt parsen; Meter (`x_m`) aufs Foto (`ix`) legen |
-| Der Beetplan? | `gsP4Plan(data)` (seit v33.134; Anbaudaten `GS_P4_ANBAU` als Rueckfall, Richtwerte `GS_P4_BAU`) | `gsP4Wunsch` versteht, `_gsP4KiEinarbeiten` nimmt von der KI nur Namen und Texte, `_gsP4Sauber` rechnet nach | Masse, Mengen oder Termine aus der KI-Antwort; ein zweiter Wunschleser |
+| Der Beetplan? | `gsP4Plan(data)` (seit v33.140; Anbaudaten `GS_P4_ANBAU` als Rueckfall, Richtwerte `GS_P4_BAU`) | `gsP4Wunsch` versteht, `_gsP4KiEinarbeiten` nimmt von der KI nur Namen und Texte, `_gsP4Sauber` rechnet nach | Masse, Mengen oder Termine aus der KI-Antwort; ein zweiter Wunschleser |
 | Mischkultur? | Supabase `plant_companion_matrix` / `v_companion_lookup` | Planer (`_gsZuNah` und `GS_NAH_M`; der Rechenkern fragt `gsP4Paar`, gelesen aus den Anbaudaten) | eine Nachbarschaftstabelle im Code |
 | Darf getrackt werden? | `gs_consent.analytics` (Opt-in) | `_gsAnalyticsErlaubt()`; Ereignisse nur aus `GS_EVENTS` | `analytics_events` ohne Ja; Fotos, Standort, Namen, Eingabetext |
 | Der KI-Schluessel? | Server (`ai-proxy`); persoenlich `ps_api_key` | `_gsAiTarget`, `_gsAiAnfrage`; `getApiConfig()` gibt ohne Anmeldung nichts; „ist die KI da?" → `gsKiVerfuegbar()` | ein globaler Schluessel im `localStorage` |
