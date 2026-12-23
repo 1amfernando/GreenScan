@@ -887,6 +887,68 @@ const melde = (frage, ok, wie) => {
             : 'nach dem Abgleich — Geraet: ' + S(h10.l2) + ' · Cloud: ' + S(h10.c2) + ' (erwartet plan-b,plan-c und Tracks ' + T + ') · Marken: „' + h10.marken + '“ · wartet: ' + h10.wartet2));
   }
 
+  // ── H10b · Brett 2026-11-25-2f05: ein anderes Geraet loescht den Garten, waehrend hier eine Pflanzung hineinzieht ──
+  // Gaerten und Pflanzungen werden je Liste zusammengefuehrt; die gestempelte Pflanzung blieb mit der gardenId eines Gartens,
+  // den es nicht mehr gibt — unsichtbar, aber mitgezaehlt. Gegenrichtungen: die Pflanzung wurde danach dort geloescht (bleibt
+  // geloescht), und ein Garten, der bloss fehlt (keine Loeschmarke), loest nichts aus.
+  const h10b = await page.evaluate(async () => {
+    const raus = {}, warte = (ms) => new Promise(r2 => setTimeout(r2, ms));
+    const echt = { fetch: window.sbFetch, login: window.sbIsLoggedIn, raw: window.fetch, toast: window.gsToast, agent: window.gsAgentScheduleNotifications };
+    const exp0 = localStorage.getItem('gs_sb_expires'), tok0 = localStorage.getItem('gs_sb_token');
+    const TAB = /\/rest\/v1\/(user_plants|user_gardens|user_app_state)/;
+    let cloud = {};
+    const nimm = (tab, body) => { try { cloud[tab] = { data: JSON.parse(body).data, updated_at: new Date().toISOString() }; } catch (_) {} };
+    window.sbFetch = async function (pfad, opts) {
+      opts = opts || {}; const tab = (String(pfad).match(TAB) || [])[1];
+      if (tab && opts.body) { nimm(tab, opts.body); return { data: [{}], error: null, status: 200 }; }
+      return { data: tab && cloud[tab] ? [cloud[tab]] : [], error: null, status: 200 };
+    };
+    window.fetch = async function (url, opts) {
+      const tab = (String(url).match(TAB) || [])[1];
+      if (tab && opts && opts.body) { nimm(tab, opts.body); return new Response('[{}]', { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+      return echt.raw.apply(this, arguments);
+    };
+    window.sbIsLoggedIn = () => true; window.gsAgentScheduleNotifications = async () => {};
+    localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3)); if (!tok0) localStorage.setItem('gs_sb_token', 'x.y.z');
+    try {
+      for (const lage of ['geloescht', 'pflanzungWeg', 'nurFehlt']) {
+        const G = [{ id: 'g_a', name: 'Hochbeet', geaendert: 1000 }, { id: 'g_b', name: 'Balkon', geaendert: 1000 }];
+        const P = [{ id: 'pl_1', gardenId: 'g_a', plantName: 'Tomate', geaendert: 1000 }];
+        ['gs_sync_dirty', 'gs_sync_dirty_at_garden', 'gs_sync_dirty_at_state', 'gs_geloescht', 'gs_garden_plan_current'].forEach(k => localStorage.removeItem(k));
+        localStorage.setItem('gs_sb_uid', 'nutzer-H10b'); localStorage.setItem('gs_last_active_uid', 'nutzer-H10b');
+        localStorage.setItem('gs_garden_plans', '[]');
+        localStorage.setItem('gs_gardens', JSON.stringify(G)); localStorage.setItem('gs_plantings', JSON.stringify(P));
+        gardens = JSON.parse(JSON.stringify(G)); plantings = JSON.parse(JSON.stringify(P));
+        window._gsBlobGelesen = {}; window._gsInitialSyncDone = false;
+        const tafel = []; window.gsToast = (x) => { tafel.push(String(x)); };
+        const um = _gsPflanzungUmziehen('pl_1', 'g_b');
+        if (lage === 'nurFehlt') { gardens = gardens.filter(g => g.id !== 'g_b'); localStorage.setItem('gs_gardens', JSON.stringify(gardens)); }
+        const t = Date.now() + 5, marken = lage === 'nurFehlt' ? {} : { gs_gardens: { g_b: t } };
+        if (lage === 'pflanzungWeg') marken.gs_plantings = { pl_1: t };
+        cloud = { user_gardens: { data: { gardens: [G[0]], plantings: lage === 'pflanzungWeg' ? [] : P, plans: [] }, updated_at: new Date(t).toISOString() },
+          user_app_state: { data: { geloescht: marken }, updated_at: new Date(t).toISOString() } };
+        await warte(20);
+        await gsSyncUserDataOnLogin(); await warte(1500);
+        const p = JSON.parse(localStorage.getItem('gs_plantings') || '[]').find(x => x.id === 'pl_1');
+        const c = ((cloud.user_gardens.data || {}).plantings || []).find(x => x.id === 'pl_1');
+        raus[lage] = { um: um, gaerten: JSON.parse(localStorage.getItem('gs_gardens') || '[]').map(g => g.id).join(','), lokal: p ? p.gardenId : 'weg', variable: (plantings.find(x => x.id === 'pl_1') || { gardenId: 'weg' }).gardenId, cloud: c ? c.gardenId : 'weg', satz: tafel.filter(x => /anderen Gerät gelöscht/.test(x)).length };
+      }
+    } catch (e) { raus.fehler = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
+    finally {
+      window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.fetch = echt.raw; window.gsToast = echt.toast; window.gsAgentScheduleNotifications = echt.agent;
+      if (exp0 == null) localStorage.removeItem('gs_sb_expires'); else localStorage.setItem('gs_sb_expires', exp0);
+      if (tok0 == null) localStorage.removeItem('gs_sb_token');
+      localStorage.removeItem('gs_geloescht');
+    }
+    return raus;
+  });
+  {
+    const soll = { geloescht: ['g_a', 1], pflanzungWeg: ['weg', 0], nurFehlt: ['g_b', 0] };
+    const falsch = Object.keys(soll).filter(l => { const r = h10b[l]; return !r || r.um !== true || r.gaerten !== 'g_a' || r.lokal !== soll[l][0] || r.variable !== soll[l][0] || r.cloud !== soll[l][0] || r.satz !== soll[l][1]; });
+    melde('H10b · der Zielgarten wurde inzwischen auf einem anderen Geraet geloescht: die Pflanzung steht danach in einem vorhandenen Garten (Geraet, Variable, Cloud, mit einem Satz) — eine dort geloeschte bleibt geloescht, ein bloss fehlender Garten loest nichts aus',
+      !h10b.fehler && !falsch.length, h10b.fehler ? 'Ausnahme: ' + h10b.fehler : (falsch.length ? 'falsch: ' + falsch.join(', ') + ' · ' : '') + JSON.stringify(h10b));
+  }
+
   // ── H11 · ein UNGESENDETER state auf einem Geraet, das nie abgeglichen hat, wird gemischt ──
   // Die Sperre „erst lesen" (H9) haelt den state-Blob zurueck, bis er gelesen ist. Beim Lesen wurde ein
   // ungesendeter Stand aber uebersprungen (lokal gewinnt ganz) und danach hochgeschoben: der EINE neue

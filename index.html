@@ -8434,6 +8434,33 @@ window._gsEintragZeit = function(e){
   }
   return 0;
 };
+// Brett 0ca8/3223: archiviert wird erst, wenn der Aufrufer geschrieben hat (setTimeout 0) — und nur, was dann wirklich
+// nicht mehr im Speicher steht. Bis hier lag nach einem Nein des Speichers der aelteste Eintrag im Archiv UND weiter in der
+// Liste, mit jedem Versuch eine Kopie mehr. GS_CAP_SPEICHER nennt nur Listen, deren Schreiber nach einem Nein die ganze
+// Liste behalten. Gartentagebuch und Plaene stehen bewusst nicht hier (ihr Rueckfall kuerzt bzw. die Liste geht auch
+// allein in die Cloud): dort lieber eine Kopie zu viel als ein Eintrag zu wenig.
+var GS_CAP_SPEICHER = { 'plant_diary': ['ps_myplants', 'gs_plantings'], 'gs_gpx_tracks': ['gs_gpx_tracks'], 'gs_messwerte': ['gs_messwerte'] };
+function _gsCapArchivieren(key, dropped){
+  if (!GS_CAP_SPEICHER[key]) { _gsCapAblegen(key, dropped); return; }
+  setTimeout(function(){
+    var roh = ''; GS_CAP_SPEICHER[key].forEach(function(k){ roh += localStorage.getItem(k) || ''; });
+    var weg = dropped.filter(function(e){ return roh.indexOf(JSON.stringify(e)) < 0; });
+    if (weg.length) _gsCapAblegen(key, weg);
+  }, 0);
+}
+function _gsCapAblegen(key, dropped){
+  try { if (typeof window.gsArchiveDropped === 'function') window.gsArchiveDropped(key, dropped); } catch(_){}
+  // Einmal pro Schluessel und Sitzung Bescheid geben — nicht bei jedem Speichern nerven.
+  try {
+    window._gsCapNoticed = window._gsCapNoticed || {};
+    if (!window._gsCapNoticed[key]) {
+      window._gsCapNoticed[key] = true;
+      if (typeof gsToast === 'function') {
+        gsToast('📦 Älteste Einträge ins Archiv verschoben (Einstellungen → Speicher → Archiv sichern).', 'info', 6000);
+      }
+    }
+  } catch(_){}
+}
 window.gsCapWithArchive = function(key, arr, cap, keep){
   if (!Array.isArray(arr) || arr.length <= cap) return arr;
   var kept, dropped;
@@ -8447,17 +8474,7 @@ window.gsCapWithArchive = function(key, arr, cap, keep){
   }
   else if (keep === 'tail') { kept = arr.slice(-cap); dropped = arr.slice(0, arr.length - cap); }
   else                 { kept = arr.slice(0, cap); dropped = arr.slice(cap); }
-  try { if (typeof window.gsArchiveDropped === 'function') window.gsArchiveDropped(key, dropped); } catch(_){}
-  // Einmal pro Schluessel und Sitzung Bescheid geben — nicht bei jedem Speichern nerven.
-  try {
-    window._gsCapNoticed = window._gsCapNoticed || {};
-    if (!window._gsCapNoticed[key]) {
-      window._gsCapNoticed[key] = true;
-      if (typeof gsToast === 'function') {
-        gsToast('📦 Älteste Einträge ins Archiv verschoben (Einstellungen → Speicher → Archiv sichern).', 'info', 6000);
-      }
-    }
-  } catch(_){}
+  _gsCapArchivieren(key, dropped);
   return kept;
 };
 
@@ -10892,13 +10909,16 @@ function _gsDoneAllDueAusfuehren(faellig) {
   // weiter“ zaehlte die Woche die eben abgehakten Aufgaben als kommende (der
   // erste Anlauf, gefunden vom Pruefstand unter gestellter Uhr). `lastDone`
   // bleibt fuer alle derselbe Augenblick.
-  var count = 0, basisMs = Date.now(), nowIso = new Date(basisMs).toISOString(), listen = {};
+  var count = 0, basisMs = Date.now(), nowIso = new Date(basisMs).toISOString();
+  var listen = { myPlants: [], plantings: [] };   // je Liste, was abgehakt wurde — mit dem Stand davor
   faellig.forEach(function(x) {
     var p = x.plant, k = x.key, t = p && p.tasks && p.tasks[k];
     if (!t) return;
+    // Zugehoerigkeit ueber die REFERENZ, nicht ueber die Id — zwei Listen, zwei Speicherwege
+    listen[(Array.isArray(myPlants) && myPlants.indexOf(p) >= 0) ? 'myPlants' : 'plantings'].push({ p: p, k: k,
+      t: Object.assign({}, t), diary: Array.isArray(p.diary) ? p.diary.slice() : null,
+      hatStempel: Object.prototype.hasOwnProperty.call(p, 'geaendert'), stempel: p.geaendert });
     t.lastDone = nowIso; delete t.snoozedUntil; delete t.vorgezogenAuf; delete t.vorgezogenGrund;
-    try { if (typeof gsRpcTaskDone === 'function') gsRpcTaskDone(p.id, k); } catch(_){} // v30.76: Server-Sync (sonst Re-Push erledigter Tasks)
-    try { if (typeof gsMarkPlantReminderRead === 'function') gsMarkPlantReminderRead(p.id, k); } catch(_){}
     count++;
     // v26.51: Done-Verlauf persistent (Bulk)
     try {
@@ -10907,12 +10927,28 @@ function _gsDoneAllDueAusfuehren(faellig) {
       p.diary.unshift({ ts: new Date(basisMs - (count - 1)).toISOString(), action: k, title: (defB.icon ? defB.icon + ' ' : '') + (defB.name||k), source: 'done_all_due' });
       p.diary = gsCapWithArchive('plant_diary', p.diary, GS_PFLEGEVERLAUF_MAX, 'zeit');
     } catch(_){}
-    // Zugehoerigkeit ueber die REFERENZ, nicht ueber die Id — zwei Listen, zwei Speicherwege
-    listen[(Array.isArray(myPlants) && myPlants.indexOf(p) >= 0) ? 'myPlants' : 'plantings'] = true;
   });
   if (!count) return;
-  if (listen.myPlants) savePlantsToStorage();
-  if (listen.plantings) { try { saveGardenData(); } catch(_){} }
+  // Sagt der Speicher Nein, ist in dieser Liste nichts erledigt: Stand zurueck (rueckwaerts — eine Pflanze kann mehrmals
+  // drinstehen), kein Server-Abhaken, ein Satz. Wie gsQuickDone (v33.65); bis hier meldete „Alles erledigt" Erfolg.
+  var nicht = 0;
+  [['myPlants', savePlantsToStorage], ['plantings', _gsPflanzungenSpeichern]].forEach(function(paar) {
+    var weg = listen[paar[0]]; if (!weg.length) return;
+    if (paar[1]() === false) {
+      weg.slice().reverse().forEach(function(v) {
+        v.p.tasks[v.k] = v.t; if (v.diary) v.p.diary = v.diary; else delete v.p.diary;
+        if (v.hatStempel) v.p.geaendert = v.stempel; else delete v.p.geaendert;
+      });
+      nicht += weg.length; count -= weg.length;
+      return;
+    }
+    weg.forEach(function(v) {
+      try { if (typeof gsRpcTaskDone === 'function') gsRpcTaskDone(v.p.id, v.k); } catch(_){} // v30.76: Server-Sync (sonst Re-Push erledigter Tasks)
+      try { if (typeof gsMarkPlantReminderRead === 'function') gsMarkPlantReminderRead(v.p.id, v.k); } catch(_){}
+    });
+  });
+  if (nicht) { try { showProfileToast(_gsSatz('Nicht gespeichert — der Speicher ist voll. {1} Aufgaben bleiben offen; bitte alte Fotos oder Scans löschen.', nicht), 'error'); } catch(_){} }
+  if (!count) return;
   try { if (typeof scheduleAllNotifications === 'function') scheduleAllNotifications(); } catch(_){}
   showProfileToast(count + ' Aufgabe' + (count>1?'n':'') + ' als erledigt markiert! 🎉', 'success');
   try { if (typeof gsRenderNotifBadge === 'function') gsRenderNotifBadge(); } catch(_){}
@@ -45183,8 +45219,9 @@ window.gsFavsInitSub = gsFavsInitSub;
 function savePlantsToStorage(){
   // v29.24/v29.25: Return-Wert (true/false) für Feedback + setJSON-Parität (stringify
   // im try/catch → durchgehend wurf-sicher wie saveGardenData).
-  try { _gsStempeln('ps_myplants', myPlants); } catch(_){}   // v33.65: Aenderungsstempel + Loeschmarken
+  var _marke; try { _marke = _gsStempeln('ps_myplants', myPlants); } catch(_){}   // v33.65: Aenderungsstempel + Loeschmarken
   var ok = gsStore.setJSON('ps_myplants', myPlants);
+  try { _gsStempelNachholen(_marke, ok); } catch(_){}
   // v23.73: User-Account-Sync (debounced)
   try { if (typeof gsPushPlantsNow === 'function') gsPushPlantsNow(); } catch(_){}
   // v26.57: doppel-defensiv — direkt markDirty falls gsPushPlantsNow fehlschlägt
@@ -64722,6 +64759,7 @@ function _gsSiebEintrag(o, idPraefix) {
   if (idPraefix && (o.id == null || o.id === '')) o.id = idPraefix + Date.now() + '_' + (++_gsSiebNeu);
   GS_SIEB_ZAHL.forEach(function (k) {
     if (!(k in o) || o[k] == null || typeof o[k] === 'boolean') return;
+    if (k === 'sun' && idPraefix === 'g_' && typeof o[k] === 'string') return;   // 10a1: in der Tabelle gardens ist sun ein TEXT („halbschattig“), bei der Pflanze eine Zahl
     if (typeof o[k] === 'number') { if (!isFinite(o[k])) delete o[k]; return; }
     if (typeof o[k] === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(o[k])) return;   // Zahl als Text: harmlos, bleibt wie sie ist
     var z = (typeof o[k] === 'string') ? parseFloat(o[k]) : NaN;                   // „3 Stück" → 3, „<img…>" → weg
@@ -65051,10 +65089,14 @@ function _gsStempeln(schluessel, liste) {
   Object.keys(neu).forEach(function (k) { if (k in tk) { delete tk[k]; geaendert = true; } });   // wieder da (z. B. aus dem Friedhof zurueck)
   if (geaendert) {
     if (Object.keys(tk).length) g[schluessel] = tk; else delete g[schluessel];
-    _gsGeloeschtSchreiben(g);
+    var geschrieben = _gsGeloeschtSchreiben(g);
     try { if (window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('state'); } catch (_) {}
+    if (!geschrieben) return g;
   }
 }
+// 37e4: bei genau vollem Speicher geht die wachsende Marke nicht hinein, die schrumpfende Liste danach schon — und schafft den
+// Platz. _gsStempeln gibt eine nicht geschriebene Marke zurueck; wer seine Liste geschrieben hat, holt sie hier nach.
+function _gsStempelNachholen(offen, listeOk) { if (offen && listeOk !== false) _gsGeloeschtEinlesen(offen); }
 // EINE Rechnung fuer zwei Staende derselben Liste. ctx: schmutzig (lokal ungesendet), tomb ({id: ms}),
 // ohneId ('beide' = Eintraege ohne Id von beiden Seiten behalten). Regel je Id:
 //  · auf beiden Seiten: der spaetere Stempel gewinnt; ohne Stempel (Bestand) oder bei Gleichstand gewinnt
@@ -84187,9 +84229,10 @@ function saveGardenData() {
   // Vorher: raw localStorage.setItem('gs_gardens') OHNE try/catch → QuotaExceededError
   // brach die ganze Funktion ab, plantings wurden nie persistiert + markDirty lief nie
   // → "im Garten nicht gespeichert" (silent). gsStore.setJSON gibt false statt zu werfen.
-  try { _gsStempeln('gs_gardens', gardens); _gsStempeln('gs_plantings', plantings); } catch(_){}   // v33.65
+  var _mG, _mP; try { _mG = _gsStempeln('gs_gardens', gardens); _mP = _gsStempeln('gs_plantings', plantings); } catch(_){}   // v33.65
   var okG = gsStore.setJSON('gs_gardens', gardens);
   var okP = gsStore.setJSON('gs_plantings', plantings);
+  try { _gsStempelNachholen(_mG, okG); _gsStempelNachholen(_mP, okP); } catch(_){}
   // v23.73 + v29.24: User-Account-Sync (debounced) + doppel-defensiv markDirty
   // (wie savePlantsToStorage — falls gsPushGardenNow zu früh im Boot läuft).
   try { if (typeof gsPushGardenNow === 'function') gsPushGardenNow(); } catch(_){}
@@ -84202,9 +84245,10 @@ function saveGardenData() {
 // nannte. Dieser Weg schreibt nur gs_plantings: `false` heisst dann wirklich „nichts geschrieben“, und nur ein gelungener
 // Schreibversuch wird zum Hochladen vorgemerkt.
 function _gsPflanzungenSpeichern() {
-  try { _gsStempeln('gs_plantings', plantings); } catch (_) {}
+  var _marke; try { _marke = _gsStempeln('gs_plantings', plantings); } catch (_) {}
   var ok = gsStore.setJSON('gs_plantings', plantings);
   if (ok === false) return false;
+  try { _gsStempelNachholen(_marke, ok); } catch (_) {}
   try { if (typeof gsPushGardenNow === 'function') gsPushGardenNow(); } catch (_) {}
   try { if (window.gsCloudSync && typeof gsCloudSync.markDirty === 'function') gsCloudSync.markDirty('garden'); } catch (_) {}
   return true;
@@ -85175,8 +85219,8 @@ async function deletePlanting(id) {
   // stand `saveGardenData();` ohne Blick: scheiterte das Schreiben, schloss das Fenster trotzdem, als waere die
   // Pflanzung weg. Gemessen in der Gegenpruefung (Chromium, echte Quote): eine SCHRUMPFENDE Schreibung geht bei
   // vollem Speicher oft noch durch — dann war die Pflanzung weg, aber ohne Loeschmarke, und ein Abgleich mit einem
-  // Cloud-Stand, der sie noch hat, braechte sie zurueck. Die Marke zuerst verweigert in diesem schmalen Fenster das
-  // Entfernen ganz — gewollt: lieber nicht entfernt (mit Satz) als still von einem anderen Geraet zurueckgebracht.
+  // Cloud-Stand, der sie noch hat, braechte sie zurueck. Seit 37e4 wird die Marke in diesem Fenster mit dem frei
+  // gewordenen Platz nachgeholt; geht auch das nicht, bleibt die Pflanzung (mit Satz).
   var r = _gsPflanzungEntfernen(id);
   if (r === false) {
     try { gsToast(_t('lina_k_voll_weg', 'Nicht entfernt — der Speicher ist voll. Die Pflanzung bleibt; bitte alte Fotos oder Scans löschen.'), 'error', 7000); } catch(_){}
@@ -85202,12 +85246,18 @@ function _gsPflanzungEntfernen(id) {
   // Eine Id ausserhalb des Id-Alphabets traegt keine Marke (das Sieb laesst sie nicht durch, _gsGeloeschtBereinigen
   // verwirft sie) — dort bleibt es beim Entfernen wie vor Lina 16.
   var mitMarke = (_gsIdSicher(k) === k);
-  if (mitMarke && !_gsLoeschmarke('gs_plantings', k)) return false;
+  if (mitMarke) _gsLoeschmarke('gs_plantings', k);
   var vorher = plantings;
   plantings = plantings.filter(function (x) { return !x || x.id !== id; });
   if (_gsPflanzungenSpeichern() === false) {
     plantings = vorher;
     if (mitMarke) { try { _gsLoeschmarkenZurueck('gs_plantings', [k]); } catch (_) {} }
+    return false;
+  }
+  // 37e4: ging die Marke auch mit dem frei gewordenen Platz nicht hinein, kommt die Liste zurueck — ohne Marke braechte der
+  // naechste Abgleich die Pflanzung wieder. Passt nicht einmal die alte Liste mehr, ist sie weg, und so sagen wir es auch.
+  if (mitMarke && !_gsHatLoeschmarke(_gsGeloeschtLesen()['gs_plantings'], k) && gsStore.setJSON('gs_plantings', vorher) !== false) {
+    plantings = vorher;
     return false;
   }
   try { if (typeof scheduleAllNotifications === 'function') scheduleAllNotifications(); } catch (_) {}
@@ -85221,6 +85271,20 @@ window._gsPflanzungEntfernen = _gsPflanzungEntfernen;
 // Abgleich gegen einen aelteren Cloud-Stand (_gsMergeEintraege), auch wenn dieses Geraet nichts mehr ungesendet hat.
 // Sagt der Speicher `false`, steht alles wie vorher, auch der Stempel. Rueckgabe: true · false · null (Pflanzung
 // oder Garten fehlt).
+// 2f05: Gaerten und Pflanzungen werden je Liste zusammengefuehrt. Loescht ein anderes Geraet den Garten, waehrend hier etwas
+// hineinzog, blieb die Pflanzung ohne Garten: nirgends zu sehen, aber mitgezaehlt und faellig. Sie kommt in den ersten
+// vorhandenen Garten, mit Stempel und einem Satz. Nur bei einer Loeschmarke — ein Garten, der bloss (noch) fehlt, ist kein Grund.
+function _gsPflanzungenOhneGarten(marken) {
+  if (!Array.isArray(gardens) || !gardens[0] || !Array.isArray(plantings)) return 0;
+  var weg = plantings.filter(function (p) {
+    return p && p.gardenId != null && _gsHatLoeschmarke(marken, p.gardenId) && !gardens.some(function (g) { return g && String(g.id) === String(p.gardenId); });
+  });
+  if (!weg.length) return 0;
+  weg.forEach(function (p) { p.gardenId = gardens[0].id; p.geaendert = Date.now(); });
+  _gsListeEinspielen('gs_plantings', plantings);
+  try { gsToast(_gsSatz('Ein Garten wurde auf einem anderen Gerät gelöscht. {1} Pflanzung(en) daraus stehen jetzt in „{2}“.', weg.length, gardens[0].name || ''), 'info', 8000); } catch (_) {}
+  return weg.length;
+}
 function _gsPflanzungUmziehen(id, zielId) {
   if (typeof plantings === 'undefined' || !Array.isArray(plantings) || typeof gardens === 'undefined' || !Array.isArray(gardens)) return null;
   var p = plantings.find(function (x) { return x && x.id === id; });
@@ -89390,7 +89454,15 @@ async function sbLogout() {
     }
     if (typeof _onbShowView === 'function') _onbShowView('onb-start');
     document.querySelectorAll('.modal-overlay').forEach(function(m){ try { m.style.display = 'none'; } catch(_){} });
-    if (typeof showProfileToast === 'function') showProfileToast('👋 Erfolgreich abgemeldet', 'info');
+    // d999: ein Toast laege UNTER dem Anmeldebildschirm (z-index) — der Satz steht darum kurz in seiner Startansicht.
+    var _start = document.getElementById('onb-start'), _tschuess = document.createElement('div');
+    if (_start) {
+      _tschuess.setAttribute('role', 'status');
+      _tschuess.style.cssText = 'text-align:center;color:#fff;font-weight:700;font-size:var(--fs-md);margin-bottom:14px;';
+      _tschuess.textContent = _gsSatz('👋 Erfolgreich abgemeldet');
+      _start.insertBefore(_tschuess, _start.firstChild);
+      setTimeout(function(){ _tschuess.remove(); }, 8000);
+    }
     if (_saetze.length && typeof _gsAuthSatz === 'function') _gsAuthSatz(_saetze.join(' '), 'warning');
   } catch(_){}
 }
@@ -92221,6 +92293,7 @@ document.addEventListener('DOMContentLoaded', function(){
   window.gsKnowledgePull = async function(force){
     if (!navigator.onLine) return;
     if (typeof sbFetch !== 'function') return;
+    var _wer = _gsPersonJetzt();   // vor dem ersten await (d999)
     // Skip wenn weder eingeloggt noch Anon-Key da (sbFetch würde 401)
     if (typeof sbIsLoggedIn === 'function' && !sbIsLoggedIn() && !window.SB_KEY && !window.SB_KEY_DEFAULT) return;
     try {
@@ -92262,7 +92335,8 @@ document.addEventListener('DOMContentLoaded', function(){
           stand[stores[i]] = { state: 'nicht_geladen', grund: (v && v.error && typeof _gsFehlerText === 'function') ? _gsFehlerText(v.error) : 'Keine Antwort vom Server' };
         }
       }
-      if (irgendwas) { try { localStorage.setItem('gs_last_sync_ts', String(Date.now())); } catch(e){} }
+      // d999: der Stempel gehoert der Person, die gefragt hat — nach dem Abmelden (oder fuer niemanden) entsteht keiner.
+      if (irgendwas && _wer && !_gsPersonAnders(_wer)) { try { localStorage.setItem('gs_last_sync_ts', String(Date.now())); } catch(e){} }
       return stand;
     } catch(e){ console.warn('[gsKnowledgePull]', e); return null; }
   };
@@ -95603,6 +95677,9 @@ function gsClearUserDataKeys(){
     // 19.11.2026 (Brett a6d6): zuerst der Bildschirm — Fenster zu, Felder auf den Ausgangswert.
     _gsAbmeldenFenster();
     _gsAbmeldenFelder();
+    // Brett 2026-12-22-927eeb38: die geplanten Aufgaben-Meldungen tragen die Pflanzennamen der Person, die geht (bis 24 h
+    // voraus) — hier, nicht nur in gsOnLogout: beim Kontowechsel ohne Abmelden laeuft nur dieser Weg.
+    try { (window._notifTimeouts || []).forEach(clearTimeout); window._notifTimeouts = []; } catch(_){}
     // v33.59: nur lokal gespeicherte Plaene warten gestempelt (gs_plans_wartend), statt mit gs_plans_v2 zu gehen.
     // v33.59: parken() sagt, ob es geschrieben hat (-1 = nein). Dann bleibt gs_plans_v2 zuerst
     // liegen: die uebrigen Schluessel geben Platz frei, und es wird noch einmal geparkt.
@@ -96030,6 +96107,7 @@ async function gsSyncUserDataOnLogin(anlass){
         _gsListeEinspielen(par[1], m.liste);   // v33.59: Sieb, Speicher UND Variable
         if (!m.gleichCloud) _gNeu = true;
       });
+      if (_gsPflanzungenOhneGarten(_tombLok['gs_gardens'])) _gNeu = true;
       if (_gNeu) { try { gsCloudSync.markDirty('garden'); } catch(_){} }   // die zusammengefuehrte Fassung gehoert auch in die Cloud
       // Gegenpruefung blob (19.11.2026): bei UNGESENDETEM lokalem Stand gewann bis hierher die GANZE lokale
       // Planliste (und current) — der Push danach ersetzte die der Cloud. Auf einem frisch angemeldeten Geraet,

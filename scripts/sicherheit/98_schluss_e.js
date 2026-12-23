@@ -184,6 +184,27 @@ module.exports = [
     },
   },
   {
+    // Brett 2026-11-11-10a1: GS_SIEB_ZAHL nennt `sun` (bei der Pflanze 1–3); in der Tabelle gardens ist es ein Text. Das Sieb
+    // nahm ihn weg, und der naechste Push (sun: garden.sun || null) haette ihn auch in der Cloud geleert.
+    name: 'gsGardenSync.pullAll · der Text im Feld sun eines Gartens bleibt — bei einer Pflanze ist sun weiter eine Zahl, Text faellt weg',
+    lauf: async (seite, h) => {
+      await vorbereiten(seite);
+      const r = await seite.evaluate(async ([boese, ug, LISTEN]) => {
+        __s1Leeren(LISTEN); gardens = [];
+        __s1Stellen({ '/garden_diary': [], '/garden_harvests': [], '/garden_plantings': [], '/rest/v1/gardens?': [{ id: ug, name: 'Balkon', sun: 'halbschattig', width_m: boese }] });
+        try { await gsGardenSync.pullAll(); } catch (e) { return { fehler: String(e.message) }; } finally { __s1Zurueck(); }
+        const g = __s1Lies('gs_gardens').find(x => x.id === ug) || {};
+        const p = _gsSiebListe([{ id: 'p1', name: 'x', sun: boese }, { id: 'p2', name: 'y', sun: '3' }], 'mp_');
+        return { sun: g.sun, da: !!g.id, breite: 'width_m' in g, pflanze: 'sun' in p[0], zahl: p[1].sun };
+      }, [h.BOESE, UUID_G, LISTEN]);
+      if (r.fehler || !r.da) return { ok: false, warum: 'Fall nicht hergestellt: ' + JSON.stringify(r) };
+      if (r.sun !== 'halbschattig') return { ok: false, warum: 'der Text ist weg: sun = ' + JSON.stringify(r.sun) };
+      if (r.breite || r.pflanze) return { ok: false, warum: 'das Sieb laesst Text in einem Zahlenfeld stehen: ' + JSON.stringify(r) };
+      if (r.zahl !== '3') return { ok: false, warum: 'eine Zahl als Text wurde veraendert: ' + JSON.stringify(r.zahl) };
+      return { ok: true, info: 'Garten: „halbschattig" bleibt · Breite und sun einer Pflanze: Text weg, Zahl bleibt' };
+    },
+  },
+  {
     name: 'gsGardenSync.pullAll · Tagebuch, Ernte, Gaerten, Pflanzungen aus den Cloud-Tabellen gesiebt, gemischt nach Id (lokal gewinnt), Variable = Speicher',
     lauf: async (seite, h) => {
       await vorbereiten(seite);
@@ -988,12 +1009,9 @@ module.exports = [
       if (r.quiz !== 'offen') return { ok: false, warum: 'Fall nicht hergestellt: das Tagesquiz von A ist nicht offen (' + r.quiz + ')' };
       if (r.person !== null) return { ok: false, warum: 'Fall nicht hergestellt: nach sbLogout noch angemeldet (' + r.person + ')' };
       if (r.sofort.length) return { ok: false, warum: 'direkt nach dem Abmelden stehen Nutzerschluessel im Speicher: ' + r.sofort.join(', ') };
-      // gs_last_sync_ts: der Flush aus sbLogout (2,5-s-Rennen) stempelt nach dem Abmelden — Klasse
-      // 89ee (Antwort nach einem await), eigene Gruppe; hier namentlich ausgenommen, nicht still.
-      const AUSNAHME = { gs_last_sync_ts: 'Flush aus sbLogout stempelt nach dem Abmelden (Klasse 89ee, eigene Gruppe)' };
-      const neu = r.spaeter.filter(k => !Object.prototype.hasOwnProperty.call(AUSNAHME, k));
+      const neu = r.spaeter;
       if (neu.length) return { ok: false, warum: '1,5 s nach dem Abmelden stehen Nutzerschluessel im Speicher — fuer niemanden: ' + neu.join(', ') };
-      return { ok: true, info: 'Tagesquiz offen · nach dem Abmelden und 1,5 s spaeter kein Nutzerschluessel' + (r.spaeter.length ? ' (ausgenommen mit Grund: ' + r.spaeter.join(', ') + ')' : '') };
+      return { ok: true, info: 'Tagesquiz offen · nach dem Abmelden und 1,5 s spaeter kein Nutzerschluessel' };
     },
   },
   {
@@ -1208,6 +1226,98 @@ module.exports = [
       if (!/FOTO-A/.test(r.vor || '') || !/PILZ-A/.test(r.vor || '')) return { ok: false, warum: 'der Fall hat die Vergleiche nicht hergestellt — er misst nichts' };
       if (/FOTO-A|PILZ-A|data:image/.test(r.nach || '')) return { ok: false, warum: 'nach dem Abmelden hält der Vergleich noch ein Foto: ' + String(r.nach).slice(0, 160) };
       return { ok: true, info: 'vorher zwei Fotos (Pflanze, Pilz) · nach gsOnLogout keines' };
+    },
+  },
+  {
+    // Brett 2026-12-22-927eeb38: scheduleAllNotifications plant bis zu 24 h voraus, Titel und Text (Pflanzennamen) stehen
+    // schon beim Planen fest — und nur ein neues Planen leerte die Timer. sbLogout laedt die Seite nicht neu.
+    name: 'Abmelden · eine geplante Aufgaben-Meldung von A erscheint nicht mehr — weder abgemeldet noch bei B, auch nicht nach einem Kontowechsel ohne Abmelden; ohne Wechsel kommt sie',
+    lauf: async (seite, h) => {
+      const aus = {};
+      for (const lage of ['bleibt', 'abmelden', 'wechsel']) {
+        seite = await frischAlsA(seite, h);
+        aus[lage] = await seite.evaluate(async (lage) => {
+          const sleep = ms => new Promise(res => setTimeout(res, ms));
+          const alt = { f: window.sbFetch, g: window._gsFetch, st: gsNotif.stille, en: gsNotif.isEnabled, sk: gsNotif.showKategorie };
+          const gezeigt = []; let wurf = null, geplant = 0;
+          try {
+            window.sbFetch = async () => ({ data: [], error: null, status: 200 });
+            window._gsFetch = async () => ({ ok: true, status: 200, json: async () => ({}), text: async () => '{}' });
+            gsNotif.isEnabled = () => true;
+            gsNotif.showKategorie = (kat, o) => { gezeigt.push(kat + ': ' + o.title + ' / ' + o.body); return true; };
+            myPlants = [{ id: 'mp_geheim', name: 'GEHEIM-A-Orchidee', emoji: '🌸', tasks: { water: { active: true, intervalDays: 2, lastDone: '2020-01-01T08:00:00.000Z' } } }];
+            savePlantsToStorage();
+            // Stille-Zeit bis in 6 s: dorthin verschiebt der Planer die Meldung von heute.
+            gsNotif.stille = () => ({ aktiv: true, grund: 'stille', bis: new Date(Date.now() + 6000) });
+            scheduleAllNotifications();
+            gsNotif.stille = alt.st;
+            geplant = (window._notifTimeouts || []).length;
+            const sitzungB = { access_token: 'pruef.stand.konto-b', refresh_token: 'rt-b', expires_in: 3600, user: { id: '00000000-0000-4000-8000-00000000000b', email: 'b@example.invalid', user_metadata: {} } };
+            if (lage === 'abmelden') await sbLogout();
+            if (lage === 'wechsel') { sbSaveSession(sitzungB); await gsSyncUserDataOnLogin(); }   // A ist abgelaufen, B meldet sich an
+            await sleep(6800);
+          } catch (e) { wurf = String(e && e.message); }
+          finally { window.sbFetch = alt.f; window._gsFetch = alt.g; gsNotif.stille = alt.st; gsNotif.isEnabled = alt.en; gsNotif.showKategorie = alt.sk; }
+          return { geplant, gezeigt, wurf };
+        }, lage);
+      }
+      await h.frisch();
+      const f = [];
+      for (const lage of Object.keys(aus)) {
+        const r = aus[lage];
+        if (r.wurf) return { ok: false, warum: lage + ': Ausnahme im Ablauf: ' + r.wurf };
+        if (!r.geplant) return { ok: false, warum: lage + ': Fall nicht hergestellt — nichts geplant' };
+        const da = r.gezeigt.filter(t => /GEHEIM-A/.test(t));
+        if (lage === 'bleibt' && !da.length) f.push('ohne Wechsel kommt die Meldung nicht — der Fall misst nichts');
+        if (lage !== 'bleibt' && da.length) f.push(lage + ': die Meldung von A erscheint danach: ' + JSON.stringify(da[0].slice(0, 110)));
+      }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: 'ohne Wechsel kommt sie · nach dem Abmelden und nach dem Kontowechsel nicht' };
+    },
+  },
+  {
+    // Brett 2026-11-19-d999: das Wissen wird im Hintergrund geholt und stempelte gs_last_sync_ts auch, wenn die Person inzwischen
+    // abgemeldet war; und „Erfolgreich abgemeldet" stand als Toast UNTER dem Anmeldebildschirm.
+    name: 'Abmelden · ein laufender Wissens-Abruf stempelt danach nichts mehr (angemeldet schon) — und „Erfolgreich abgemeldet" ist sichtbar, ohne die Startansicht zu verlassen',
+    lauf: async (seite, h) => {
+      const aus = {};
+      for (const lage of ['bleibt', 'geht']) {
+        seite = await frischAlsA(seite, h);
+        aus[lage] = await seite.evaluate(async (lage) => {
+          const sleep = ms => new Promise(r => setTimeout(r, ms));
+          const alt = { f: window.sbFetch, g: window._gsFetch };
+          try {
+            window._gsFetch = async () => ({ ok: true, status: 200, json: async () => ({}), text: async () => '{}' });
+            window.sbFetch = async () => ({ data: [], error: null, status: 200 });
+            if (lage === 'geht') { await sbLogout(); await sleep(300); }
+            const sicht = (() => { const e = [...document.querySelectorAll('#gs-onboarding *')].find(x => !x.children.length && /Erfolgreich abgemeldet/.test(x.textContent)); if (!e) return null; const r = e.getBoundingClientRect(); const o = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { oben: o === e, start: getComputedStyle(document.getElementById('onb-start')).display !== 'none' }; })();
+            return { sicht };
+          } finally { window.sbFetch = alt.f; window._gsFetch = alt.g; }
+        }, lage);
+        seite = await frischAlsA(seite, h);
+        aus[lage].stempel = await seite.evaluate(async (lage) => {
+          const sleep = ms => new Promise(r => setTimeout(r, ms));
+          const alt = { f: window.sbFetch, g: window._gsFetch }; let los; const tor = new Promise(r => { los = r; });
+          try {
+            window._gsFetch = async () => ({ ok: true, status: 200, json: async () => ({}), text: async () => '{}' });
+            window.sbFetch = async () => { await tor; return { data: [], error: null, status: 200 }; };
+            localStorage.removeItem('gs_last_sync_ts');
+            const lauf = gsKnowledgePull(true);
+            await sleep(200);
+            if (lage === 'geht') { sbClearSession(); gsOnLogout(); }
+            los(); const r = await lauf; await sleep(100);
+            return { r: !!r, ts: localStorage.getItem('gs_last_sync_ts') };
+          } finally { window.sbFetch = alt.f; window._gsFetch = alt.g; }
+        }, lage);
+      }
+      await h.frisch();
+      if (!aus.bleibt.stempel.r || !aus.geht.stempel.r) return { ok: false, warum: 'Fall nicht hergestellt: ' + JSON.stringify(aus) };
+      if (!aus.bleibt.stempel.ts) return { ok: false, warum: 'angemeldet entsteht kein Stempel — die Anzeige „zuletzt abgeglichen" waere leer' };
+      if (aus.geht.stempel.ts) return { ok: false, warum: 'nach dem Abmelden steht gs_last_sync_ts im Speicher — fuer niemanden' };
+      const s = aus.geht.sicht;
+      if (!s || !s.oben) return { ok: false, warum: '„Erfolgreich abgemeldet" steht nicht sichtbar auf dem Anmeldebildschirm: ' + JSON.stringify(s) };
+      if (!s.start) return { ok: false, warum: 'die Startansicht ist weg' };
+      return { ok: true, info: 'angemeldet: Stempel · abgemeldet: keiner · der Satz liegt oben, Startansicht bleibt' };
     },
   },
 ];

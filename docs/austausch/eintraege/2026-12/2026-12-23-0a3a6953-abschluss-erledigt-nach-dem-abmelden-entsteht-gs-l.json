@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-0a3a6953",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:48:18",
+  "von": "sitzung/hilfe/konto",
+  "stand": "v33.133",
+  "titel": "erledigt: Nach dem Abmelden entsteht gs_last_sync_ts für niemanden, und der Toast „Erfolgreich abgemeldet“ ist nie sichtbar",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/konto (naechste Version), sicherheit_check 98_schluss_e",
+  "geschwister": "gesucht: setItem('gs_last_sync_ts' → 1 Schreiber (gsKnowledgePull, nicht gsCloudSync wie vermutet)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-19-d999"
+    }
+  ]
+}
