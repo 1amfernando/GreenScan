@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-f27a37a0",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "06:11:00",
+  "von": "sitzung/lokal/v126",
+  "stand": "v33.128",
+  "titel": "erledigt: Linas SCAN-Zeile nach „Lina fragen“ nennt „Liste: nicht giftig, essbar“ auch bei einer Frage zu einem Tier",
+  "ergebnis": "erledigt",
+  "wohin": "v33.129",
+  "geschwister": "gesucht: die Funktionen bis Tiefe 3 ab gsLinaContext, die „essbar“, „sammelbar“ oder „nicht giftig“ in eine Zeile schreiben → _gsLinaArtenZeile (Tierform seit Fund 2), _gsScanLinaZeile (diese), _gsLinaSaisonZeile → brett 97d98e4e, gsErnteLoad (Kulturtexte, im Kontext nicht gefunden).",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-cce38b58"
+    }
+  ]
+}

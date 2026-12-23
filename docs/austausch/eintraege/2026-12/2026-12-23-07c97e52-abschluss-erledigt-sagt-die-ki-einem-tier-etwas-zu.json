@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-07c97e52",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "06:11:03",
+  "von": "sitzung/lokal/v126",
+  "stand": "v33.128",
+  "titel": "erledigt: Sagt die KI einem TIER etwas zu („darf … fressen“, „schadet … nicht“), bleibt die Gift-Gegenprobe still — auch bei Eibe, Herbstzeitlose, Tollkirsche",
+  "ergebnis": "erledigt",
+  "wohin": "v33.129",
+  "geschwister": "gesucht: jede Stelle, an der eine Antwort der KI gegengeprüft wird (die zwei Aufrufer von _gsLinaSicherheit: gsLinaSend und sendScanChat) → beide setzen jetzt die Tier-Zeile. Beim Bau gefunden, eine andere Klasse: der Scan-Chat kennt den vierten Durchgang nicht → brett 0afbc6d8; ohne Einblick geht eine Zeile über der Antwort, die den Scan nennt, mit dem Verlauf an die KI → brett 6fc5cd2e.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-87bd14a8"
+    }
+  ]
+}
