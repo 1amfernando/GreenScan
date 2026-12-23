@@ -67483,7 +67483,7 @@ var GS_MARKER_CATS = {
   poi:      { label:'POI',        emoji:'📍', color:'#1976d2' },
   sonstiges:{ label:'Sonstiges',  emoji:'📍', color:'#546e7a', nurLesen:true }   // aus der Cloud ohne genauere Angabe — nicht waehlbar
 };
-// Brett 2026-11-25-3658: map_user_finds.category nimmt per CHECK nur pilz · pflanze · baum · kraut · sonstiges. Die sieben anderen
+// Brett 2026-11-25-3658: map_user_finds.category nimmt laut Migration v26_71 nur pilz · pflanze · baum · kraut · sonstiges (live am 23.12.2026 ohne diesen CHECK). Die sieben anderen
 // Kategorien der Karte gehen als 'sonstiges' hinaus und tragen ihren Namen in `species_id` („kat:gefahr“; Text, sonst leer, die App
 // las die Spalte nie). Aeltere Fassungen lesen weiter nur `category`. Eine Zeile ohne Vermerk heisst „Sonstiges“, nie „Pflanze“.
 var GS_FUND_KAT_CLOUD = { pilz: 1, baum: 1, pflanze: 1, kraut: 1 };
