@@ -87,6 +87,7 @@ const HOSTS = {
   'dashboard.stripe.com': { link: 'Verkaeufer-Dashboard (window.open auf Knopfdruck)' },
   'www.infoflora.ch': { link: 'Platzhalter in einem Eingabefeld' },
   'vapko.ch': { link: 'Verweis auf die Pilzkontrolle' },
+  'www.toxinfo.ch': { link: 'Verweis auf Tox Info Suisse (Warnhinweis an jeder Pilzbestimmung, nur auf Antippen)' },
   'www.edoeb.admin.ch': { link: 'Verweis auf die Aufsichtsbehoerde' },
   'unpkg.com': { kommentar: 'v25.36: Leaflet/Three liegen selbst gehostet unter assets/' },
   'fremd': { kommentar: 'sw.js: Beispiel im Kommentar zu swSafeUrl' },
