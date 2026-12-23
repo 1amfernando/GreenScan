@@ -15,7 +15,7 @@
    ──────────────────────────────────────────────────────────── */
 'use strict';
 
-const VERSION = 'gs-v33.127';
+const VERSION = 'gs-v33.128';
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_CACHE = `${VERSION}-static`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -41,7 +41,7 @@ const SHELL_URLS = [
   '/icons/shortcut-knowledge.png',
   // v25.10 Thema 3: PLANT_DB extern (4341 Arten, immutable-cached). Vor-Cachen
   // damit App offline mit voller Pflanzen-DB funktioniert (sonst nur leere DB).
-  '/data/plants.v1.js?v=18',
+  '/data/plants.v1.js?v=19',
   // v31.36: Das Release-Archiv (536 aeltere Changelog-Eintraege, gut 1 MB —
   // Stand v33.01, bei der Auslagerung waren es 371 und 778 KB) wird hier
   // BEWUSST NICHT vor-gecacht. Vor-cachen hiesse: jeder Nutzer laedt das alles
@@ -214,7 +214,13 @@ self.addEventListener('install', (event) => {
         // den Install nicht blockieren (Robustheit > Vollständigkeit)
         return Promise.all(
           SHELL_URLS.map((url) =>
-            cache.add(url).catch((err) => {
+            // v33.126: Cloudflare leitet /index.html auf / und /offline.html auf /offline um. Eine
+            // umgeleitete Antwort darf keine Navigation beantworten (Netzwerkfehler) — im Vorrat
+            // liegt deshalb eine neu verpackte.
+            fetch(url).then(async (r) => {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              return cache.put(url, r.redirected ? new Response(await r.blob(), { status: 200, headers: r.headers }) : r);
+            }).catch((err) => {
               console.warn('[SW] Shell-Cache fehlgeschlagen für:', url, err.message);
             })
           )
@@ -317,6 +323,8 @@ function isHTMLNav(req) {
 const NAV_SEITEN = {
   '/install': '/install.html', '/install.html': '/install.html',
   '/offline': '/offline.html', '/offline.html': '/offline.html',
+  // v33.126: direkt geoeffnet kommt die Fehlerseite mit Status 200 — sonst laege sie danach unter `/` als App-Start
+  '/404': '/404.html', '/404.html': '/404.html',
   '/privacy': '/privacy.html', '/datenschutz': '/privacy.html', '/privacy.html': '/privacy.html',
 };
 const NAV_KEINE_SHELL = /^\/(assets|icons|data|docs|scripts|supabase|android|store|store-assets|\.well-known|\.github|\.claude)(\/|$)/;
@@ -347,7 +355,7 @@ async function navigationFirst(req) {
   } catch (err) {
     const cached = (key && await cache.match(key)) || await ausShell(req);
     if (cached) return cached;
-    const fallback = await cache.match('/index.html') || await cache.match('/');
+    const fallback = await cache.match('/') || await cache.match('/index.html');   // v33.126: der saubere Eintrag zuerst
     if (fallback) return fallback;
     const offlinePage = await cache.match('/offline.html');
     if (offlinePage) return offlinePage;
@@ -632,8 +640,10 @@ self.addEventListener('periodicsync', (event) => {
       Promise.all([
         // App-Shell refreshen (für Updates)
         caches.open(SHELL_CACHE).then((cache) =>
-          fetch('/index.html').then((res) => {
-            if (res.ok) return cache.put('/index.html', res);
+          // v33.126: `/`, nicht `/index.html` — das leitet Cloudflare um, und eine umgeleitete Antwort
+          // darf keine Navigation beantworten: ohne Netz blieb /install danach leer.
+          fetch('/').then((res) => {
+            if (res.ok && !res.redirected) return cache.put('/', res);
           }).catch(() => {})
         ),
         // Frontend-Tabs benachrichtigen (Reminder/Sync)

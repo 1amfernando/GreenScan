@@ -172,6 +172,8 @@ async function scan(browser, file) {
   for (const t of TABS) {
     try { await page.evaluate(t => { if (typeof switchTab === 'function') switchTab(t); }, t); } catch (_) {}
     await page.waitForTimeout(600);
+    // v33.126: Unterseiten gleiten von rechts herein — gemessen wird die Ruhelage, nicht ein Bild unterwegs.
+    await page.evaluate(() => document.getAnimations().forEach(a => { try { if (a.effect.getComputedTiming().endTime !== Infinity) a.finish(); } catch (_) {} }));
     const c = await page.evaluate(CENSUS);
     perTab[t] = c.length;
     rows.push(...c.map(o => ({ ...o, key: t + '::' + o.key })));

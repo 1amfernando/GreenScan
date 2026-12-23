@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-22-6f1a0b01",
+  "art": "abschluss",
+  "datum": "2026-12-22",
+  "zeit": "12:55:16",
+  "von": "sitzung/claude/navigation-und-texte",
+  "stand": "v33.126",
+  "titel": "erledigt: Service-Worker-Install legt umgeleitete Antworten ungesäubert ab; /index.html und /offline.html stehen weiter in SHELL_URLS",
+  "ergebnis": "erledigt",
+  "wohin": "v33.126 (Zweig claude/navigation-und-texte): Install verpackt eine umgeleitete Antwort neu, der stille Abruf holt und schreibt /",
+  "geschwister": "gesucht: jede Stelle in sw.js, die eine Antwort in den Vorrat legt (cache.put, cache.add) → Install, stiller Abruf, navigationFirst; die ersten zwei sind geändert, navigationFirst legt nur die Antwort der gerufenen Adresse ab",
+  "bewacht": "robust_check „Adressen“ · offline_check H0b",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-664f"
+    }
+  ]
+}
