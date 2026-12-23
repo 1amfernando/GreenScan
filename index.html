@@ -62410,9 +62410,13 @@ window._gsKnResultCard = function(row){
   '</button>';
 };
 
+// Brett 5e72: drei Schreiber teilen sich #wissen-global-results (Suche, „Heute neu", „Gespeichert"). Jeder nimmt sich eine
+// Nummer; eine Antwort, nach der schon etwas Neueres gefragt wurde, zeichnet nichts mehr.
+var _gsKnNr = 0;
 window.gsKnowledgeGlobalSearch = async function(query) {
   var resEl = document.getElementById('wissen-global-results');
   if (!resEl) return;
+  var nr = ++_gsKnNr;
   if (!query || query.trim().length < 2) { resEl.style.display = 'none'; resEl.innerHTML = ''; return; }
   var ed = function(s){ return (typeof escHtml==='function')?escHtml(String(s||'')):String(s||'').replace(/</g,'&lt;'); };
   resEl.style.display = 'block';
@@ -62424,6 +62428,7 @@ window.gsKnowledgeGlobalSearch = async function(query) {
       method: 'POST',
       body: JSON.stringify({ p_q: query.trim(), p_lim: 30 })
     });
+    if (nr !== _gsKnNr) return;
     var rows = (r && r.data) || (Array.isArray(r) ? r : []);
     if (!Array.isArray(rows)) rows = [];
     if (rows.length === 0) {
@@ -62440,12 +62445,14 @@ window.gsKnowledgeGlobalSearch = async function(query) {
 window.gsKnRenderDiscover = async function(){
   var resEl = document.getElementById('wissen-global-results');
   if (!resEl) return;
-  var srch = document.getElementById('wissen-global-search'); if (srch) srch.value = '';
+  var nr = ++_gsKnNr;
+  var srch = document.getElementById('wissen-global-search'); if (srch) srch.value = ''; clearTimeout(window._gsKnowSearchT);
   resEl.style.display = 'block';
   resEl.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:var(--fs-sm);">⏳ Lädt…</div>';
   try {
     if (typeof sbFetch !== 'function') throw new Error('Keine Verbindung zum Server');
     var r = await sbFetch('/rest/v1/rpc/fn_knowledge_recent', { method: 'POST', body: JSON.stringify({ p_limit: 8 }) });
+    if (nr !== _gsKnNr) return;
     var rows = (r && r.data) || (Array.isArray(r) ? r : []);
     if (!Array.isArray(rows)) rows = [];
     if (!rows.length) { resEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:var(--fs-md);">Noch keine neuen Einträge</div>'; return; }
@@ -62460,12 +62467,14 @@ window.gsKnShowBookmarks = async function(){
   var resEl = document.getElementById('wissen-global-results');
   if (!resEl) return;
   if (typeof sbIsLoggedIn === 'function' && !sbIsLoggedIn()) { if (typeof gsToast === 'function') gsToast('Bitte zuerst anmelden', 'info'); return; }
-  var srch = document.getElementById('wissen-global-search'); if (srch) srch.value = '';
+  var nr = ++_gsKnNr;
+  var srch = document.getElementById('wissen-global-search'); if (srch) srch.value = ''; clearTimeout(window._gsKnowSearchT);
   resEl.style.display = 'block';
   resEl.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:var(--fs-sm);">⏳ Lädt…</div>';
   try {
     if (typeof sbFetch !== 'function') throw new Error('Keine Verbindung zum Server');
     var r = await sbFetch('/rest/v1/rpc/fn_knowledge_bookmarks_list', { method: 'POST', body: JSON.stringify({ p_limit: 50, p_offset: 0 }) });
+    if (nr !== _gsKnNr) return;
     var rows = (r && r.data) || (Array.isArray(r) ? r : []);
     if (!Array.isArray(rows)) rows = [];
     if (!rows.length) { resEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:var(--fs-md);">🔖 Noch nichts gespeichert</div>'; return; }

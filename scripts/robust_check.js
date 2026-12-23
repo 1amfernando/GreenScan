@@ -1826,6 +1826,42 @@ const FAELLE = [
     },
   },
   {
+    name: 'Wissens-Suche · die Antwort auf die ÄLTERE Eingabe überschreibt nichts: nicht die neuere Suche, nicht das geleerte Feld, nicht „Heute neu" und „Gespeichert"',
+    lauf: async () => {
+      // Brett 5e72. Gestellt ist nur das Netz: jede Anfrage wartet, bis der Fall sie beantwortet — die aeltere zuletzt.
+      const r = await __seite.evaluate(async () => {
+        const echt = window.sbFetch, el = document.getElementById('wissen-global-results'), offen = [];
+        const W = () => new Promise(z => setTimeout(z, 10));
+        window.sbFetch = (pfad, o) => new Promise(ok => { offen.push({ ok, wort: JSON.parse((o && o.body) || '{}').p_q || pfad.replace(/^.*fn_knowledge_/, '') }); });
+        const antworte = async (wort, form) => { const i = offen.findIndex(x => x.wort === wort); if (i < 0) return; const x = offen.splice(i, 1)[0];
+          x.ok(form === 'leer' ? { data: [], error: null } : { data: [{ type: 'recipe', id: 1, title: 'Treffer ' + wort }], error: null }); await W(); };
+        const text = () => (el.style.display === 'none' ? '(zu)' : '') + el.textContent.replace(/\s+/g, ' ').trim();
+        const o = {};
+        try {
+          gsKnowledgeGlobalSearch('to'); gsKnowledgeGlobalSearch('tomate'); await antworte('tomate'); o.gut = text(); await antworte('to'); o.neuer = text();
+          gsKnowledgeGlobalSearch('ro'); gsKnowledgeGlobalSearch('rose'); await antworte('ro', 'leer'); o.warten = text(); await antworte('rose'); o.dann = text();
+          gsKnowledgeGlobalSearch('min'); gsKnowledgeGlobalSearch(''); await antworte('min'); o.geleert = text();
+          gsKnowledgeGlobalSearch('min'); gsKnRenderDiscover(); await antworte('recent'); await antworte('min'); o.heuteNeu = text();
+          gsKnowledgeGlobalSearch('min'); gsKnShowBookmarks(); await antworte('bookmarks_list'); await antworte('min'); o.gespeichert = text();
+          gsKnRenderDiscover(); gsKnowledgeGlobalSearch('min'); await antworte('min'); await antworte('recent'); o.sucheNachHeute = text();
+          gsKnShowBookmarks(); gsKnowledgeGlobalSearch('min'); await antworte('min'); await antworte('bookmarks_list'); o.sucheNachGesp = text();
+          // getippt und sofort „Heute neu" / „Gespeichert": der Zeitgeber der Suche (350 ms) klappte das Feld wieder zu
+          const feld = document.getElementById('wissen-global-search'), tippe = () => { feld.value = 'min'; feld.dispatchEvent(new Event('input')); };
+          tippe(); gsKnRenderDiscover(); await new Promise(z => setTimeout(z, 450)); await antworte('recent'); o.tippHeute = text();
+          tippe(); gsKnShowBookmarks(); await new Promise(z => setTimeout(z, 450)); await antworte('bookmarks_list'); o.tippGesp = text();
+        } finally { window.sbFetch = echt; gsKnowledgeGlobalSearch(''); }
+        return o;
+      });
+      const f = [];
+      const soll = (k, ja, nein) => { if (!ja.test(r[k]) || (nein && nein.test(r[k]))) f.push(k + ': „' + r[k].slice(0, 60) + '"'); };
+      soll('gut', /Treffer tomate/); soll('neuer', /Treffer tomate/); soll('warten', /läuft/, /Keine Treffer/); soll('dann', /Treffer rose/);
+      soll('geleert', /^\(zu\)$/); soll('heuteNeu', /Heute neu.*Treffer recent/, /Treffer min/); soll('gespeichert', /Gespeichert.*Treffer bookmarks/, /Treffer min/);
+      soll('sucheNachHeute', /Treffer min/, /recent/); soll('sucheNachGesp', /Treffer min/, /bookmarks/);
+      soll('tippHeute', /^(?!\(zu\)).*Treffer recent/); soll('tippGesp', /^(?!\(zu\)).*Treffer bookmarks/);
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'elf Lagen, die ältere Antwort je zuletzt' };
+    },
+  },
+  {
     name: 'Rechtstexte vor der Anmeldung · die zwei Links im Registrierformular zeigen ein Fenster, das man SIEHT — über dem Anmeldebildschirm, mit Text, und Escape schliesst es',
     lauf: async () => {
       // v33.72 (Audit „CSS/HTML", gefahren mit dem gespeicherten Workflow).
