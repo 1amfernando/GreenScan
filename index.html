@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.135.20261223">
+<meta name="app-version" content="33.143.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -3842,7 +3842,7 @@ window._gsArtenFehlstart = function () {
   </button>
 </div>
 
-<!-- v33.142: EIN Bereich „Pflanzen" mit zwei Seiten. Der Reiter „Garten" zeigte hier bis dahin eine zweite, kleinere
+<!-- v33.143: EIN Bereich „Pflanzen" mit zwei Seiten. Der Reiter „Garten" zeigte hier bis dahin eine zweite, kleinere
      Fassung von „Mein Garten"; jetzt führt er dorthin, und dieselbe Leiste steht auf beiden Seiten. -->
 <div class="gs-bereich" role="tablist" aria-label="Pflanzen-Bereich">
   <button type="button" role="tab" aria-selected="true" onclick="switchTab('favs')">🏠 <span data-i18n="favs_sub_indoor" data-i18n-fallback="Wohnung">Wohnung</span> <span class="gs-bereich-n" data-n="wohnung">0</span></button>
@@ -4078,13 +4078,13 @@ window._gsArtenFehlstart = function () {
     <div data-i18n="garden_sub" data-i18n-fallback="Planen · Pflegen · Ernten" class="gs-kopf-unter">Planen · Pflegen · Ernten</div>
   </div>
 </div>
-<!-- v33.142: EIN Bereich „Pflanzen" mit zwei Seiten. Der Reiter „Garten" zeigte hier bis dahin eine zweite, kleinere
+<!-- v33.143: EIN Bereich „Pflanzen" mit zwei Seiten. Der Reiter „Garten" zeigte hier bis dahin eine zweite, kleinere
      Fassung von „Mein Garten"; jetzt führt er dorthin, und dieselbe Leiste steht auf beiden Seiten. -->
 <div class="gs-bereich" role="tablist" aria-label="Pflanzen-Bereich">
   <button type="button" role="tab" aria-selected="false" onclick="switchTab('favs')">🏠 <span data-i18n="favs_sub_indoor" data-i18n-fallback="Wohnung">Wohnung</span> <span class="gs-bereich-n" data-n="wohnung">0</span></button>
   <button type="button" role="tab" aria-selected="true" onclick="switchTab('garden')">🌳 <span data-i18n="favs_sub_outdoor" data-i18n-fallback="Garten">Garten</span> <span class="gs-bereich-n" data-n="garten">0</span></button>
 </div>
-<!-- v33.142: unter dem Titel, nie darüber. Das Giess-Banner ist weg — „Nächste Schritte" sagt dasselbe. -->
+<!-- v33.143: unter dem Titel, nie darüber. Das Giess-Banner ist weg — „Nächste Schritte" sagt dasselbe. -->
 <div id="frost-warning-banner" style="display:none;"></div>
 
 <!-- v31.17: Gartenüberblick — Inhalt kommt aus gsRenderGardenOverview() -->
@@ -9203,7 +9203,7 @@ window.gsRenderGardenOverview = function () {
   //     der Startseite. Bis zu drei; wer zehn Pflanzen giessen muss, will
   //     keine Liste mit zehn Zeilen, sondern den Weg zur Pflege.
   var tasks = [];
-  // v33.142: im Garten nur, was im Garten steht — die Zimmerpflanze gehört in die Wohnung.
+  // v33.143: im Garten nur, was im Garten steht — die Zimmerpflanze gehört in die Wohnung.
   try { if (typeof gsGetDueTasks === 'function') tasks = (gsGetDueTasks() || []).filter(function (x) { return Array.isArray(plantings) && plantings.indexOf(x.plant) >= 0; }); } catch (_) {}
   var first = tasks[0] || null;
   tasks.slice(0, 3).forEach(function (tk) {
@@ -9281,7 +9281,7 @@ window.gsRenderGardenOverview = function () {
   // Einzel-Kasten schon so und bleibt.
   function naechsterSchritt() {
     var zeilen = schritte.map(function (sr, i) {
-      var akt = sr.aktion || '';   // v33.142: die Zeile öffnet „Heute", erledigt wird nur am Haken
+      var akt = sr.aktion || '';   // v33.143: die Zeile öffnet „Heute", erledigt wird nur am Haken
       return '<div class="gs-ns-zeile' + (sr.dringend ? ' gs-ns-dringend' : '') + '"' +
              (akt ? ' role="button" tabindex="0" onclick="' + akt + '"' : '') + '>' +
                '<span class="gs-ns-ico" aria-hidden="true">' + sr.icon + '</span>' +
@@ -10869,7 +10869,7 @@ function _gsDoneAllDueAusfuehren(faellig) {
     listen[(Array.isArray(myPlants) && myPlants.indexOf(p) >= 0) ? 'myPlants' : 'plantings'] = true;
   });
   if (!count) return;
-  // v33.142: erst speichern, dann melden — und was der Speicher ablehnt, ist nicht erledigt.
+  // v33.143: erst speichern, dann melden — und was der Speicher ablehnt, ist nicht erledigt.
   var nein = {};
   if (listen.myPlants && savePlantsToStorage() === false) nein.myPlants = true;
   if (listen.plantings && _gsPflanzungenSpeichern() === false) nein.plantings = true;
@@ -10931,7 +10931,7 @@ function gsHeuteGruppen() {
   return g;
 }
 window.gsHeuteGruppen = gsHeuteGruppen;
-// ── v33.142: ruhig statt rot, gebündelt statt einzeln, und jede Zeile kann mehr ──
+// ── v33.143: ruhig statt rot, gebündelt statt einzeln, und jede Zeile kann mehr ──
 // Fällig wird nach PFLEGEART gebündelt („Giessen · 5"), jede Pflanze einzeln oder alle zusammen. Ein Tipp auf die
 // Zeile klappt auf, was sonst noch geht. Was erledigt ist, steht unten und lässt sich zurücknehmen.
 var _gsHeuteOffen = '';        // „id|aufgabe" der aufgeklappten Zeile
@@ -14425,9 +14425,9 @@ function _gsQuizToSupaShape(q){
   } else { return null; }
   if (!Array.isArray(opts) || opts.length < 2) return null;
   return { id:q.id, question:q.question, options:opts, correct_idx:ci, explanation:expl, category:q.category, xp_reward:q.xp_reward,
-           art: (!Array.isArray(o) && typeof o.art === 'string') ? o.art : '' };   // v33.142: Bildfrage — die Art, deren belegtes Foto gezeigt wird
+           art: (!Array.isArray(o) && typeof o.art === 'string') ? o.art : '' };   // v33.143: Bildfrage — die Art, deren belegtes Foto gezeigt wird
 }
-// ── v33.142: echte Fotos im Quiz ─────────────────────────────────────────────
+// ── v33.143: echte Fotos im Quiz ─────────────────────────────────────────────
 // Nur Bilder aus dem belegten Verzeichnis (docs/ARTENFOTOS-V1.md: Lizenz, Urheber, Beobachtung) — nie ein erzeugtes
 // Bild. Geladen wird VOR der Frage: ohne Foto wäre sie nicht zu beantworten, und die Uhr liefe schon.
 function _gsQuizFoto(lat) {
@@ -14840,7 +14840,7 @@ function _gsTrainingTypOk(sp, typ) {
   var da = function (v) { return v != null && String(v).trim() !== '' && String(v).trim() !== '\u2013'; };
   if (typ === 4) return da(sp.season);
   if (typ === 6) return da(sp.habitat);
-  if (typ === 0) return _gsQuizDeutsch(sp) && !!_gsArtfoto(sp.lat);   // v33.142: „Was ist das?" nur mit echtem Foto — vorher standen da ein Emoji und der lateinische Name
+  if (typ === 0) return _gsQuizDeutsch(sp) && !!_gsArtfoto(sp.lat);   // v33.143: „Was ist das?" nur mit echtem Foto — vorher standen da ein Emoji und der lateinische Name
   if (typ === 3) return da(sp.lat) && da(sp.name);
   return true;   // Kategorie, Giftstufe und Essbarkeit stehen an jedem Eintrag
 }
@@ -30099,7 +30099,7 @@ function switchTab(t, btn) {
     if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected','false');
   });
 
-  const leiste = (t === 'garden') ? 'favs' : t;   // v33.142: der Garten ist die zweite Seite von „Pflanzen"
+  const leiste = (t === 'garden') ? 'favs' : t;   // v33.143: der Garten ist die zweite Seite von „Pflanzen"
   if (mainTabs.includes(leiste)) {
     const tabEl = document.getElementById('tab-' + leiste);
     if (tabEl) {
@@ -34224,7 +34224,7 @@ function gsRenderBellBadge(){
   if (!el) return;
   var n = 0;
   try {
-    // v33.142: nur Mitteilungen. Die Aufgaben zählt das Abzeichen am Reiter „Pflanzen" — beide zusammen zählten sie doppelt.
+    // v33.143: nur Mitteilungen. Die Aufgaben zählt das Abzeichen am Reiter „Pflanzen" — beide zusammen zählten sie doppelt.
     var news  = (typeof gsCollectNotifs === 'function')
       ? gsCollectNotifs().filter(function(x){ return x.type !== 'scan' && x.type !== 'level'; }).length : 0;
     n = news;
@@ -34408,7 +34408,7 @@ function gsNcRender(){
 
   var html = '';
   if (tab === 'new') {
-    // ── Aufgaben: eine Zeile, die hinführt — die Liste selbst steht in „Heute" (v33.142) ──
+    // ── Aufgaben: eine Zeile, die hinführt — die Liste selbst steht in „Heute" (v33.143) ──
     if (tasks.length) {
       html += '<button type="button" class="gs-nc-heute" onclick="closeModal(\'modal-notif-center\');setTimeout(gsHeuteOeffnen,250)"><span aria-hidden="true">🌿</span><span>' +
         esc(tasks.length === 1 ? _gsSatz('1 Aufgabe wartet unter „Heute“') : _gsSatz('{1} Aufgaben warten unter „Heute“', tasks.length)) + '</span><span aria-hidden="true">›</span></button>';
@@ -45285,7 +45285,7 @@ function renderFavs(){
   try { gsFavsUpdateSubCounts(); } catch(_){}
 }
 
-// Die zwei Zahlen in der Leiste „Wohnung | Garten" — sie steht auf beiden Seiten (v33.142).
+// Die zwei Zahlen in der Leiste „Wohnung | Garten" — sie steht auf beiden Seiten (v33.143).
 function gsFavsUpdateSubCounts(){
   var z = { wohnung: Array.isArray(myPlants) ? myPlants.length : 0, garten: (typeof plantings !== 'undefined' && Array.isArray(plantings)) ? plantings.length : 0 };
   document.querySelectorAll('.gs-bereich-n').forEach(function (el) { el.textContent = String(z[el.getAttribute('data-n')] || 0); });
@@ -47371,7 +47371,7 @@ function scheduleAllNotifications(){
   var alle = (typeof gsGetDueTasks === 'function') ? gsGetDueTasks() : [];
   alle = alle.filter(function(x){ return x && x.plant && !disabled[x.plant.id]; });
   var heute = alle.filter(function(x){ return x.days <= 0; }), morgen = alle.filter(function(x){ return x.days === 1; });
-  // v33.142: nach Pflegeart gebündelt, wie „Heute" — „💧 Giessen: Basilikum, Tomate +2 · 🌱 Düngen: Rose"
+  // v33.143: nach Pflegeart gebündelt, wie „Heute" — „💧 Giessen: Basilikum, Tomate +2 · 🌱 Düngen: Rose"
   function _text(liste){
     var art = {}, reihe = [];
     liste.forEach(function(x){ if (!art[x.key]) { art[x.key] = []; reihe.push(x.key); } art[x.key].push((x.plant.name || '?') + (x.sensor ? ' \ud83d\udcf6' : '')); });
@@ -86623,6 +86623,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.143', date: '23.12.2026',
+      headline: 'Ein Ort für deine Pflanzen, ruhigere Aufgaben unter „Heute“ und echte Fotos im Quiz',
+      summary: '„Meine Pflanzen“ und „Mein Garten“ teilen sich oben eine Leiste „Wohnung | Garten“; der Giess-Hinweis über dem Titel, der gelbe Notizzettel und der doppelte Menü-Eintrag sind weg. „Heute“ bündelt nach Pflegeart; Erledigtes lässt sich zurücknehmen, eine Zeile klappt auf: gestern erledigt, Erde noch feucht, verschieben, Abstand ändern, nicht mehr erinnern. Ist der Speicher voll, bleibt eine Aufgabe offen und die App sagt es. Die Glocke zählt nur noch Mitteilungen. Das Quiz zeigt echte Artenfotos mit Urheber und Lizenz, den Artnamen erst nach der Antwort; „Üben“ fragt „Was ist das?“ nur noch mit Foto. Nach der Tagesfrage steht die Erklärung einmal, und das Ergebnis wartet auf das Urteil des Servers.',
+      user_summary: 'Deine Pflanzen in Wohnung und Garten sind jetzt an einem Ort, die Aufgaben sind ruhiger und können mehr, und beim Üben erkennst du Arten an echten Fotos.',
+      user_items: [
+        {emoji:'🪴', bold:'Wohnung | Garten:', text:' oben umschalten statt suchen. Keine Aufgabe steht mehr über dem Titel.'},
+        {emoji:'✅', bold:'Heute:', text:' alles zum Giessen zusammen, alles zum Düngen zusammen. Vertippt? „Rückgängig“ steht unter „Erledigt“.'},
+        {emoji:'💧', bold:'Mehr pro Aufgabe:', text:' Zeile antippen: gestern erledigt, Erde noch feucht, verschieben oder den Abstand ändern.'},
+        {emoji:'📷', bold:'Üben mit Fotos:', text:' „Was ist das für eine Art?“ zeigt jetzt ein echtes Foto aus der Natur.'},
+      ],
+  },
+  {
     v: 'v33.135', date: '23.12.2026',
       headline: 'Echte Fotos für 1\'737 Arten, mit Fotografin oder Fotograf, Lizenz und Link zur Beobachtung',
       summary: 'Artenfotos. Im Artendetail und im Vergleich nach einem Scan steht bei 1\'737 Artnamen ein echtes Foto aus einer Beobachtung bei iNaturalist, frei lizenziert (CC0 oder CC BY 4.0). Unter jedem Foto stehen Urheber, Lizenz und ein Link zur Beobachtung. Die Fotos liegen im eigenen Speicher der App. Freigegebene Fotos aus der Community gehen vor; wo es kein Artenfoto gibt oder es nicht lädt, kommt wie bisher das Bild von Wikipedia. Bestimmt hat die Fotos die Gemeinschaft von iNaturalist, nicht eine amtliche Stelle.',
@@ -86849,19 +86861,6 @@ window.GS_RELEASES = [
         {emoji:'📌', bold:'Gemerkt bleibt gemerkt:', text:' keine Pflanze wurde entfernt oder umnummeriert, die Giftstufen sind unverändert, deine Favoriten und Sammlungen bleiben.'},
       ]
   },
-  {
-    v: 'v33.113', date: '21.12.2026',
-      headline: 'Scanner aufgeräumt — nichts liegt mehr übereinander, das Bild bleibt gross, die Ergebniskarte hält den Fokus',
-      summary: 'Scheibe B. Der Tipp steht unter der oberen Leiste, die Statuszeile ist für jeden Text eine dunkle Pille (leer oder nur aus Leerraum ist sie unsichtbar). Zoom, Objektive, Statuszeile, gesammelte Fotos und die Bedienleiste stehen unten in einer Spalte übereinander; quer teilen sich Objektive, Statuszeile und Zoom eine Zeile. Vorher lagen auf dem iPhone alle drei Objektiv-Knöpfe unter Statuszeile und Leiste. Nach einem Ergebnis mit ✕ schrumpfte das Kamerabild von 859 auf 309 px, jetzt bleibt es gleich hoch. Das ✕ an einem gesammelten Foto ist 24 × 24 statt 15 × 15 px. Auf kurzen Bildschirmen wird das Foto der Wartefläche kleiner, damit Abbrechen den Sekundenzähler nicht verdeckt. Solange die Ergebniskarte steht, ist alles dahinter für Tastatur und Vorleser gesperrt, und der Fokus steht auf dem Artnamen; geht sie zu, kehrt er zum Auslöser zurück.',
-      user_summary: 'Der Scanner ist aufgeräumt: Knöpfe und Hinweise liegen nicht mehr übereinander, und das Kamerabild bleibt nach einem Ergebnis so gross wie vorher.',
-      user_items: [
-        {emoji:'📷', bold:'Nichts liegt mehr übereinander:', text:' Zoom, Objektive, Hinweise, gesammelte Fotos und die Knöpfe unten stehen sauber untereinander, auch quer und auf kleinen Bildschirmen.'},
-        {emoji:'🖼️', bold:'Das Bild bleibt gross:', text:' nach einem Ergebnis schrumpfte das Kamerabild bisher auf ein Drittel, darunter blieb es schwarz. Jetzt bleibt es so gross wie vorher.'},
-        {emoji:'💬', bold:'Hinweise gut lesbar:', text:' jeder Hinweis über dem Kamerabild steht auf einer dunklen Fläche, im hellen wie im dunklen Modus.'},
-        {emoji:'🗑️', bold:'Gesammelte Fotos verwerfen:', text:' das ✕ an einem Foto ist grösser und leichter zu treffen.'},
-        {emoji:'⌨️', bold:'Mit Tastatur und Vorleser:', text:' nach einem Scan steht der Fokus auf dem Namen der Art, und die Tastatur springt nicht mehr auf verdeckte Knöpfe hinter der Ergebniskarte.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -87072,7 +87071,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.135';
+var GS_VERSION = 'v33.143';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -110533,7 +110532,7 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
 .gs-prof-foto { display: block; width: 100%; padding: 0; margin: 0; border: none; background: none; border-radius: var(--r-sm); cursor: zoom-in; font: inherit; }
 .gs-prof-fotos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); background: var(--surface2); }
 .gs-prof-fuss { border-top: 1px solid var(--border); padding-top: 8px; margin: 2px 0 0; }
-/* v33.142: „Heute" (gsHeuteOeffnen) — Flächen statt Rahmen, Bernstein statt Rot, Platz zum Tippen */
+/* v33.143: „Heute" (gsHeuteOeffnen) — Flächen statt Rahmen, Bernstein statt Rot, Platz zum Tippen */
 .gs-heute-kopf { padding-right: 52px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .gs-heute-datum { font-size: var(--fs-sm); color: var(--muted); font-weight: 700; }
 .gs-heute-titel { font-family: 'Playfair Display', serif; font-size: var(--fs-3xl, 28px); font-weight: 900; line-height: 1.15; color: var(--text); margin: 0 0 2px; }
@@ -110597,7 +110596,7 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
 .gs-heute-leer b { display: block; color: var(--text); }
 .gs-heute-alle { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 10px; border-radius: var(--r-md); border: none; background: var(--fill-brand); color: #fff; font-weight: 800; font-size: var(--fs-md); cursor: pointer; font-family: inherit; }
 @media (prefers-reduced-motion: reduce) { .gs-heute-ring .voll, .gs-heute-pfeil { transition: none; } }
-/* v33.142: „Wohnung | Garten" — dieselbe Leiste auf beiden Seiten */
+/* v33.143: „Wohnung | Garten" — dieselbe Leiste auf beiden Seiten */
 .gs-bereich { display: flex; gap: 4px; margin: 10px 14px; padding: 4px; border-radius: var(--r-lg); background: var(--surface2); }
 .gs-bereich button { flex: 1; min-height: 42px; border: none; border-radius: var(--r-md); background: transparent; color: var(--text2); font-weight: 700; font-size: var(--fs-md); font-family: inherit; cursor: pointer; }
 .gs-bereich button[aria-selected="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.14); }

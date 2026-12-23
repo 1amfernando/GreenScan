@@ -239,7 +239,7 @@ let __fotoDa = false;   // antwortet der Foto-Speicher?
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const K = [
   {
-    // v33.142: „Generiere bessere Fragen mit Bildern. Keine erfundenen Sachen." Ein Foto zur Frage kommt nur aus dem belegten
+    // v33.143: „Generiere bessere Fragen mit Bildern. Keine erfundenen Sachen." Ein Foto zur Frage kommt nur aus dem belegten
     // Verzeichnis; vor der Antwort verrät es nichts, danach nennt es Art und Beleg; ohne Foto wird die Frage nicht gestellt.
     name: 'Bildfrage · echtes Foto mit Urheber und Lizenz vor der Antwort OHNE Artname (auch nicht in Alt-Text und Links), danach mit Name und Beleg — ohne Netz startet keine Frage und keine Uhr',
     lauf: async () => {
@@ -897,7 +897,7 @@ const K = [
     name: 'Eine Quote · angemeldet zeigt „Mehr" die Zahl der Rangliste, ohne Serverzeile die des Geraets MIT dem Wort dazu; nach dem Senden zieht sie nach; Abmelden nimmt sie mit; „Quiz-Rangliste" erneuert sich',
     lauf: async () => __seite.evaluate(async () => {
       const A = window.__qc, f = [];
-      const uid = '00000000-0000-0000-0000-000000000001';
+      const uid = '00000000-0000-4000-8000-000000000001';
       const echt = window.sbFetch; const alt = localStorage.getItem('gs_dq_stats');
       let zeile = { rnk: 1, user_id: uid, display_name: 'Probe', total_correct: 6, total_attempts: 44, streak_max: 4 };
       window.sbFetch = async (p, o) => /quiz_leaderboard\?|leaderboard_top/.test(p) ? { data: [zeile], error: null } : /leaderboard_upsert/.test(p) ? { data: zeile, error: null } : { data: [], error: null };
@@ -999,7 +999,8 @@ let __seite = null;
     window.sbIsLoggedIn = () => true;
     window.gsStore = window.gsStore || {};
     const echtGet = gsStore.get;
-    gsStore.get = (k, d) => (k === 'gs_sb_uid' ? '00000000-0000-0000-0000-000000000001' : (echtGet ? echtGet.call(gsStore, k, d) : d));
+    // dieselbe uid wie in _seed.js: eine andere ist fuer den Abgleich (Takt nach rund 2 min) ein Kontowechsel, und er raeumt mitten im Fall
+    gsStore.get = (k, d) => (k === 'gs_sb_uid' ? '00000000-0000-4000-8000-000000000001' : (echtGet ? echtGet.call(gsStore, k, d) : d));
     const A = window.__qc = { rufe: [], antwort: { data: [], error: null } };
     window.sbFetch = async (path, opts) => {
       A.rufe.push({ path, opts: opts || {} });
