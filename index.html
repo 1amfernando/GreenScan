@@ -106996,7 +106996,7 @@ async function gsLinaSend(){
     if (window._gsLinaUhr) { clearInterval(window._gsLinaUhr); window._gsLinaUhr = null; }   // LINA-2
   }
   // v30.69: Aktion NACH dem Send-Guard ausführen (kein erneuter callAI; Schreib-Aktionen fragen vorher nach Bestätigung).
-  if (_linaAct) { try { await gsLinaDispatch(_linaAct); } catch(_){} }
+  if (_linaAct) { try { await gsLinaDispatch(_linaAct, text); } catch(_){} }   // die Frage geht mit (brett 3a7d)
 }
 window.gsLinaSend = gsLinaSend;
 
@@ -107283,6 +107283,14 @@ function _gsLinaKarteGiftPruefen(k, txt, w, frage, trotzdem) {
     k.warnung = warn;
     if (w.t) k.optionen.forEach(function (o) { o.knopf = trotzdem; });
   } catch (_) {}
+}
+// brett 3a7d: auch was Lina OHNE Karte in die Daten schreibt — der Text eines Termins, die Notiz einer neuen Pflanze — läuft durch diese
+// Prüfung. Gemessen: „Eibenbeeren essbar, ernten und essen" stand nach einem „Ja" ohne Warnung im Kalender, und die Notiz einer
+// neuen Pflanze zeigte die Rückfrage gar nicht. Gibt die Warnung oder ''. `pflanze`: die gemeinte, auch eine nur genannte ({ name }).
+function _gsLinaTextWarnung(txt, pflanze, frage) {
+  var k = { warnung: '', optionen: [] };
+  _gsLinaKarteGiftPruefen(k, txt, { t: { p: pflanze || {} } }, frage, '');
+  return k.warnung;
 }
 // Gaerten mit genau diesem Namen; `meine` heisst: der Name meint die Liste „Meine Pflanzen" (kein Garten heisst so).
 function _gsLinaGartenWahl(gn) {
@@ -107696,7 +107704,7 @@ function gsLinaKarteTun(mi, oi, nr) {
 }
 window.gsLinaKarteTun = gsLinaKarteTun;
 
-async function gsLinaDispatch(act){
+async function gsLinaDispatch(act, frage){
   if (!act || typeof act.tool !== 'string') return;          // malformed → ignorieren
   var a = (act && act.args) || {};
   var _close = function(){ try { if (typeof closeModal==='function') closeModal('gs-nl-modal'); } catch(_){} };
@@ -107771,11 +107779,15 @@ async function gsLinaDispatch(act){
       // nimmt seit der Prüfung von #359 nur einen eindeutigen, und zwei „Tomate" sind auch „schon da".
       var _schon = false;
       try { var _trA = _gsLinaPflanzenTreffer(nm); _schon = (_trA.name.length + _trA.nick.length) > 0; } catch(_){}
+      // brett 3a7d: die Notiz steht in der Rückfrage, so wie sie gespeichert wird. Warnt die Gegenprobe, kommt die Pflanze ohne sie
+      // dazu: die Person will die Pflanze, die Notiz ist Linas Zusatz.
+      var notizA = _gsLinaKartenText(a.notes, 200), warnA = notizA ? _gsLinaTextWarnung(notizA, { name: nm }, frage) : '';
       var _werA = _gsPerson();   // (ky) Brett 370c: die Person VOR der Rückfrage
       var ok = await gsConfirmModal({ title:'🌱 ' + _gsSatz('Pflanze hinzufügen?'),
-        message: _schon ? _gsSatz('„{1}" steht schon in deinen Pflanzen. Trotzdem ein zweites Mal hinzufügen?', nm) : _gsSatz('Soll ich „{1}" zu Meine Pflanzen hinzufügen?', nm),
-        ok:_gsSatz('Hinzufügen'), cancel:_gsSatz('Abbrechen') });
-      if (ok && _gsLinaNachRueckfrage(_werA)) gsLinaAddPlant(nm, a);
+        message: (_schon ? _gsSatz('„{1}" steht schon in deinen Pflanzen. Trotzdem ein zweites Mal hinzufügen?', nm) : _gsSatz('Soll ich „{1}" zu Meine Pflanzen hinzufügen?', nm))
+          + (warnA ? '\n\n' + _gsSatz('Linas Notiz „{1}" speichere ich nicht:', notizA) + '\n' + warnA : notizA ? '\n\n' + _gsSatz('Notiz: „{1}"', notizA) : ''),
+        ok: warnA ? _gsSatz('Ohne Notiz hinzufügen') : _gsSatz('Hinzufügen'), cancel:_gsSatz('Abbrechen') });
+      if (ok && _gsLinaNachRueckfrage(_werA)) gsLinaAddPlant(nm, { emoji: a.emoji, notes: warnA ? '' : notizA });
       return;
     }
     case 'propose_reminder':
@@ -107845,11 +107857,13 @@ async function gsLinaDispatch(act){
         } else { if (typeof gsToast === 'function') gsToast(_gsLinaWahlOhneKarte(_wN, a.plantName) || _gsSatz('Nicht eingetragen.'), 'info', 4500); return; }
       }
       var wann = (typeof _gsKalDatumKurz === 'function') ? _gsKalDatumKurz(tag) : tag;
+      // brett 3a7d: warnt die Gegenprobe am Termintext, steht die Warnung in der Rückfrage — „Trotzdem eintragen" wie auf den Karten
+      var warnN = _gsLinaTextWarnung(txt, pf || { name: _gsLinaArg(a.plantName) }, frage);
       var _werN = _gsPerson();
       var okN = await gsConfirmModal({
         title: '📅 ' + _gsSatz('Eintragen?'),
-        message: _gsSatz('Soll ich für {1} eintragen: „{2}"?', wann, txt) + (pf ? ' (' + (pf.nick || pf.name) + ')' : '') + (ohnePf ? ' ' + ohnePf : ''),
-        ok: _gsSatz('Eintragen'), cancel: _gsSatz('Abbrechen'), kind: 'default'
+        message: _gsSatz('Soll ich für {1} eintragen: „{2}"?', wann, txt) + (pf ? ' (' + (pf.nick || pf.name) + ')' : '') + (ohnePf ? ' ' + ohnePf : '') + (warnN ? '\n\n' + warnN : ''),
+        ok: warnN ? _gsSatz('Trotzdem eintragen') : _gsSatz('Eintragen'), cancel: _gsSatz('Abbrechen'), kind: warnN ? 'danger' : 'default'
       });
       if (!okN) return;
       if (!_gsLinaNachRueckfrage(_werN)) return;

@@ -1624,7 +1624,9 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > - **Ein Satz der App, der Daten der Person nennt, ist Kontext — „Einblick aus“ gilt auch für ihn.** Die Rückfrage stand im
 >   Verlauf und ging bei der nächsten Frage an die KI. Ohne Einblick steht sie nur auf dem Bildschirm (`_gsLinaSatzAnhaengen`,
 >   `zusatz`). Und was die KI in die DATEN schreibt (Notiz, Schädlingsname), geht durch dieselbe Gift-Gegenprobe wie ihre
->   Antwort (`_gsLinaKarteGiftPruefen`).
+>   Antwort (`_gsLinaKarteGiftPruefen`). Seit v33.NEU4 auch, was OHNE Karte geschrieben wird: der Text eines Termins
+>   („Trotzdem eintragen“) und die Notiz einer neuen Pflanze (bei einer Warnung kommt sie nicht mit) — `_gsLinaTextWarnung`, und
+>   die Frage geht mit in `gsLinaDispatch(act, frage)`. **Wer eine Regel für neue Wege baut, sucht die alten Wege derselben Art.**
 >
 > Dazu sagen die Karten „heute“ (die Werkzeuge kennen kein Datum), und `gsLinaResolvePlant` nimmt nur einen eindeutigen Treffer.
 > (`sensor_check` „Lina 16“ (p)–(v), 23 Gegenproben.)

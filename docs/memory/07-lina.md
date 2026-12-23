@@ -183,6 +183,8 @@ ueber `gsLinaDispatch` (dort ein leerer `case`), sondern so:
    nicht in den Spiegel, nicht in `coach_messages`).
 8. **Der Text einer Karte geht durch die Gift-Gegenprobe** (`_gsLinaKarteGiftPruefen` → `_gsLinaSicherheit`): er kommt von der
    KI und geht in die Daten. Warnt sie, steht die Warnung auf der Karte und der Knopf heisst „Trotzdem …".
+   Dasselbe gilt fuer Text, den Lina OHNE Karte schreibt (Termin, Notiz einer neuen Pflanze): `_gsLinaTextWarnung` in der
+   Rueckfrage von `gsLinaDispatch(act, frage)` — „Lina 29", v33.NEU4.
 
 Was Lina darueber sagt, steht im Prompt: nur auf ausdruecklichen Wunsch, nie raten, nie „ist eingetragen" schreiben — das sagt
 die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruefung und 23 aus der Pruefung von #359, Faelle (p)–(v))*

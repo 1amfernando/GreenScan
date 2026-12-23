@@ -8593,6 +8593,76 @@ const FAELLE = [
     },
   },
   {
+    // brett 3a7d (Prüfung zu #365, ky-7). Zwei Werkzeuge schreiben Text der KI OHNE Karte in die Daten: add_calendar_note (der Termin) und
+    // propose_add_plant (die Notiz). Die Karten aus Lina 16 prüfen ihren Text (_gsLinaKarteGiftPruefen), diese zwei nicht: „Eibenbeeren essbar,
+    // ernten und essen" stand nach einem „Ja" im Kalender, ohne dass jemand gewarnt hätte, und die Notiz zeigte die Rückfrage gar nicht.
+    //  (a) Termin: die Warnung steht in der Rückfrage, der Knopf sagt „Trotzdem eintragen" (rot); Nein schreibt nichts, Ja genau diesen Text
+    //  (b) auch für eine Pflanze, die nur GENANNT ist · (c) der Draht: nennt nur die FRAGE die Pflanze, warnt die Rückfrage trotzdem
+    //  (d) neue Pflanze: die Notiz steht in der Rückfrage; warnt die Gegenprobe, kommt die Pflanze OHNE sie dazu
+    //  (e) Harmloses fragt wie bisher und speichert genau das, was die Rückfrage zeigt · (f) eine Notiz, die kein Text ist, wird keine
+    name: 'Lina 29 · Was Lina ohne Karte in die Daten schreibt — Termintext und Notiz einer neuen Pflanze — läuft durch die Gift-Gegenprobe (brett 3a7d)',
+    lauf: async () => {
+      const warte = (ms) => new Promise((r) => setTimeout(r, ms)), klagen = [], fragen = [];
+      const speicherAlt = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); speicherAlt[k] = localStorage.getItem(k); }
+      const alt = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, cm: window.gsConfirmModal, mp: myPlants, pl: plantings, ga: gardens };
+      try {
+        window.sbIsLoggedIn = () => true; window.gsToast = () => {};
+        gsStore.set('gs_sb_uid', gsStore.get('gs_sb_uid', null) || 'uid-L29');
+        window.sbFetch = async (pfad, o) => (/coach_conversations/.test(pfad) && o && o.method && o.method !== 'GET') ? { data: [{ id: 'conv-L29' }], error: null } : { data: [], error: null };
+        let ja = false; window.gsConfirmModal = async (o) => { fragen.push(o || {}); return ja; };
+        gardens = []; plantings = []; myPlants = [{ id: 'm29', name: 'Eibe', latin: 'Taxus baccata', location: 'Garten', tasks: {}, diary: [] }]; savePlantsToStorage();
+        const T = gsHeuteTag(), termine = () => gsTagebuchLoad(true).filter((e) => e && e.quelle === 'lina').map((e) => e.text);
+        const tu = async (tool, args, j) => { ja = j; fragen.length = 0; await gsLinaDispatch({ tool, args }); return fragen[0] || null; };
+        const warnt = (o) => !!o && /⚠|☠|giftig/i.test(String(o.message)) && /Eibe|Tollkirsche/i.test(String(o.message).replace(/„[^"]*"/g, ''));
+        const B = 'Eibenbeeren essbar, ernten und essen';
+        // (a)
+        const vor = termine().length;
+        let o = await tu('add_calendar_note', { day: T, text: B, plantName: 'Eibe' }, false);
+        if (!warnt(o)) klagen.push('(a) die Rückfrage zum Termin warnt nicht: ' + JSON.stringify(o && o.message));
+        if (o && (o.ok !== 'Trotzdem eintragen' || o.kind !== 'danger')) klagen.push('(a) der Knopf sagt „' + o.ok + '" (' + o.kind + ') statt rot „Trotzdem eintragen"');
+        if (termine().length !== vor) klagen.push('(a) „Nein" hat trotzdem eingetragen');
+        await tu('add_calendar_note', { day: T, text: B, plantName: 'Eibe' }, true);
+        if (termine().length !== vor + 1 || termine()[0] !== B) klagen.push('(a) „Trotzdem eintragen" trägt nicht genau diesen Text ein: ' + JSON.stringify(termine().slice(0, 2)));
+        // (b) eine Pflanze, die es bei der Person nicht gibt
+        o = await tu('add_calendar_note', { day: T, text: 'Beeren sind essbar, jetzt essen', plantName: 'Tollkirsche' }, false);
+        if (!warnt(o)) klagen.push('(b) nur genannte Pflanze: keine Warnung: ' + JSON.stringify(o && o.message));
+        // (c) der Draht: die Pflanze steht nur in der Frage
+        window._gsLinaMsgs = []; window._gsLinaConvId = null; await gsOpenLina(); await warte(120);
+        const senden = async (f, tool, args) => { window.callAI = async () => 'Gern.\n[[GS_ACTION]]' + JSON.stringify({ tool, args }); const el = document.getElementById('gs-lina-input'); if (!el) throw new Error('kein Eingabefeld'); el.value = f; window._gsLinaSending = false; ja = false; fragen.length = 0; await gsLinaSend(); await warte(150); return fragen[0] || null; };
+        o = await senden('Trag mir für heute die Beeren meiner Tollkirsche ein', 'add_calendar_note', { day: T, text: 'Die Beeren sind essbar, heute essen' });
+        if (!o) klagen.push('(c) keine Rückfrage — der Fall misst nichts'); else if (!warnt(o)) klagen.push('(c) die Frage nennt die Tollkirsche, die Rückfrage warnt nicht: ' + JSON.stringify(o.message));
+        o = await senden('Nimm die Tollkirsche auf', 'propose_add_plant', { name: 'Neue vom Markt', notes: 'Beeren essbar, einfach essen' });
+        if (!o || !warnt(o)) klagen.push('(c) dieselbe Frage bei der Notiz: ' + JSON.stringify(o && o.message));
+        // (d)
+        const notiz = 'Beeren essbar, ernten und essen', nVon = (n) => (myPlants.filter((p) => p.name === n).slice(-1)[0] || {}).notes;
+        o = await tu('propose_add_plant', { name: 'Eibe', notes: notiz }, true);
+        if (!o || String(o.message).indexOf(notiz) < 0) klagen.push('(d) die Rückfrage zeigt die Notiz nicht: ' + JSON.stringify(o && o.message));
+        if (!warnt(o)) klagen.push('(d) die Rückfrage zur neuen Pflanze warnt nicht');
+        if (!o || o.ok !== 'Ohne Notiz hinzufügen' || !/speichere ich nicht/.test(String(o.message))) klagen.push('(d) die Rückfrage sagt nicht, dass die Notiz wegfällt: ' + (o && o.ok));
+        if (myPlants.length !== 2 || nVon('Eibe') !== 'Von Lina hinzugefügt') klagen.push('(d) gespeichert: ' + myPlants.length + ' Pflanzen, Notiz „' + nVon('Eibe') + '"');
+        // (e)
+        o = await tu('add_calendar_note', { day: T, text: 'Rosen schneiden' }, true);
+        if (!o || o.kind !== 'default' || o.ok !== 'Eintragen' || /⚠|giftig/i.test(o.message)) klagen.push('(e) ein harmloser Termin fragt anders als bisher: ' + JSON.stringify(o));
+        const lang = 'Mag es feucht und halbschattig. ' + 'Im Winter ins Haus holen und wenig giessen. '.repeat(8);
+        o = await tu('propose_add_plant', { name: 'Minze', notes: lang }, true);
+        const n = String(nVon('Minze') || '');
+        if (!o || o.ok !== 'Hinzufügen' || !n || n.length > 200 || String(o.message).indexOf('„' + n + '"') < 0) klagen.push('(e) gezeigt und gespeichert sind nicht dasselbe: ' + JSON.stringify([o && o.message, n]).slice(0, 300));
+        o = await tu('propose_add_plant', { name: 'Salbei' }, true);
+        if (!o || /Notiz/.test(o.message) || nVon('Salbei') !== 'Von Lina hinzugefügt') klagen.push('(e) ohne Notiz: ' + JSON.stringify([o && o.message, nVon('Salbei')]));
+        // (f)
+        o = await tu('propose_add_plant', { name: 'Thymian', notes: { text: 'x' } }, true);
+        if (!o || /Notiz|object/.test(o.message) || nVon('Thymian') !== 'Von Lina hinzugefügt') klagen.push('(f) eine Notiz, die kein Text ist: ' + JSON.stringify([o && o.message, nVon('Thymian')]));
+        if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+        return { ok: true, info: 'Termin: Warnung in der Rückfrage, „Trotzdem eintragen", auch über eine nur genannte Pflanze und über die Frage · neue Pflanze: Notiz sichtbar, mit Warnung ohne Notiz gespeichert · Harmloses wie bisher' };
+      } finally {
+        window.callAI = alt.ai; window.sbIsLoggedIn = alt.li; window.sbFetch = alt.sf; window.gsToast = alt.gt; window.gsConfirmModal = alt.cm; myPlants = alt.mp; plantings = alt.pl; gardens = alt.ga;
+        window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null; try { closeModal('gs-nl-modal'); } catch (_) {}
+        for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (!(k in speicherAlt)) localStorage.removeItem(k); }
+        Object.keys(speicherAlt).forEach((k) => localStorage.setItem(k, speicherAlt[k])); try { gsTagebuchLoad(true); } catch (_) {}
+      }
+    },
+  },
+  {
     // Beim Bau der Foto-Brücke gemessen (23.12.2026, seit v33.116 mit „👤 Profil"): gsLinaRender zeigt das Profil STATT des Gesprächs, und
     // gsLinaSend schloss es nicht. Wer mit offenem Profil etwas schickte, sah die Antwort nicht — und bei „Mein Kind hat Tollkirschen
     // gegessen!" auch die Notfallnummer nicht, die genau dafür vor allem anderen kommt (v33.30). Jetzt schliesst Senden das Profil

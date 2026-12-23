@@ -540,10 +540,15 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Zeile bei einer Tierfrage nur „giftig für Menschen“, „Pilz — nicht essbar für Menschen“, geschützt und „Pilz“, ohne Erntezeit, und TIERE
     steht einmal im Kontext, mit und ohne Einblick. Menschenfragen Seite an Seite gleich (6'300 von 6'300, nach „Lina fragen“ 526 von 526).
     15 Gegenproben rot.
-20t. ✅ v33.NEU4 — die wöchentliche Mitteilung „… hat jetzt Saison!“ nennt dieselbe Art wie „Jetzt sammeln“ (brett 76a4; `scan_check` HS7) —
+20x. ✅ v33.NEU4 — die wöchentliche Mitteilung „… hat jetzt Saison!“ nennt dieselbe Art wie „Jetzt sammeln“ (brett 76a4; `scan_check` HS7) —
     **sie nahm jede essbare Art, deren Saison-Text den Monat enthielt**: 17 von 60 Möglichkeiten waren Pilz, Doldenblütler, geschützt oder trugen
     eine Giftstufe, im November alle fünf Pilze; auf Französisch kam sie nur im Mai. Jetzt fragt sie `_gsSaisonTippWahl()` wie die Karte; ohne
     sammelbare Art schweigt sie, und ein Tipp öffnet die Art. Die Karte ist an 372 Tagen dieselbe. 8 Gegenproben rot.
+20y. ✅ v33.NEU4 — was Lina ohne Karte in die Daten schreibt, läuft durch die Gift-Gegenprobe (brett 3a7d; `sensor_check` „Lina 29“) —
+    **„Eibenbeeren essbar, ernten und essen“ stand nach einem „Ja“ ohne Warnung im Kalender**, und die Notiz einer neuen Pflanze zeigte die
+    Rückfrage gar nicht. Jetzt steht die Warnung in der Rückfrage („Trotzdem eintragen“, rot), auch für eine nur genannte Pflanze und wenn
+    nur die Frage sie nennt; eine neue Pflanze kommt bei einer Warnung ohne Linas Notiz dazu. `_gsLinaSicherheit` ist unverändert.
+    9 Gegenproben rot.
 
 ## Offen — Suche
 
