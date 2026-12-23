@@ -774,7 +774,7 @@ const FAELLE = [
     },
   },
   {
-    // v33.121: die Aufgabenliste stand im Reiter Wohnung von „Meine Pflanzen" — „Aufgaben (52)"
+    // v33.129: die Aufgabenliste stand im Reiter Wohnung von „Meine Pflanzen" — „Aufgaben (52)"
     // unter einer Kachel „33 heute fällig", Garten-Pflanzungen eingeschlossen. Jetzt hat sie
     // einen eigenen Ort, „Heute" (gsHeuteOeffnen). Der Fall misst: Wohnung ohne Liste, die
     // Gruppen aus der EINEN Rechnung (gsKalenderEreignisse), die Kachel = überfällig + heute,
@@ -916,7 +916,7 @@ const FAELLE = [
     },
   },
   {
-    // v33.122 (Scheibe A): das Pflanzenprofil — die aufgeklappte Karte in fünf Abschnitten.
+    // v33.129 (Scheibe A): das Pflanzenprofil — die aufgeklappte Karte in fünf Abschnitten.
     // Nur Anzeige und Bedienung: kein neuer Speicher-Schlüssel, die Aufgaben-Tage aus
     // _gsTaskDays (derselben Rechnung wie „Heute"), Abhaken über gsQuickDone, und die Karte
     // bleibt nach dem Neuzeichnen offen (vorher klappte sie nach jedem Haken zu).
@@ -980,6 +980,26 @@ const FAELLE = [
         if (sichern.lsP === null) localStorage.removeItem('ps_myplants'); else localStorage.setItem('ps_myplants', sichern.lsP);
         try { renderMyPlants(); } catch (_) {}
       }
+    },
+  },
+  {
+    // Sammelstand v33.129: #383 baute das Profil, #404 die Winterpause. Einzeln war jedes richtig; zusammen rechnete das Profil
+    // ohne Pflanze und Schlüssel und hätte im Winter „Düngen fällig“ gezeigt, während Startseite und „Heute“ die Pause nennen.
+    name: 'Pflanzenprofil · im Freien ruht das Düngen auch hier (Winterpause mit Grund), und drinnen bleibt der Tag',
+    lauf: async () => {
+      const alt = gardens;
+      try {
+        const D = 86400000, iso = t => new Date(t).toISOString();
+        // gestellte Uhr 01.09.: Intervall 90 Tage ab heute → 30.11., mitten in der Pause
+        const bau = (id, gid) => ({ id, gardenId: gid, name: 'Prüfpflanze', emoji: '🌿', tasks: { fertilize: { active: true, intervalDays: 90, lastDone: iso(Date.now()) } } });
+        gardens = [{ id: 'g-frei', name: 'Freiland' }, { id: 'g-glas', name: 'Glas', kind: 'gewaechshaus' }];
+        const tag = p => { const d = document.createElement('div'); d.innerHTML = _gsProfilHtml(p, p.id, p.id); const e = d.querySelector('[data-aufgabe="fertilize"] .gs-prof-aufgabe-tag'); return e ? { text: e.textContent, grund: e.title } : null; };
+        const frei = tag(bau('w-frei', 'g-frei')), glas = tag(bau('w-glas', 'g-glas'));
+        if (!frei || !glas) return { ok: false, warum: 'Fall nicht hergestellt: keine Aufgabe im Profil' };
+        if (!/Winterpause/.test(frei.text) || !frei.grund) return { ok: false, warum: 'im Freien steht „' + frei.text + '“ statt der Winterpause mit Grund' };
+        if (/pause/i.test(glas.text)) return { ok: false, warum: 'unter Glas steht „' + glas.text + '“' };
+        return { ok: true, info: 'frei „' + frei.text + '“ · Glas „' + glas.text + '“' };
+      } finally { gardens = alt; }
     },
   },
   {

@@ -83,7 +83,7 @@ const melde = (frage, ok, wie) => {
 // mit einem Rand für die Home-Leiste.
 
 const KAMERA_ATTRAPPE = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'];
-// v33.125 · Die Kamera-Attrappe des Browsers meldet keinen Zoom. Seit die Pille erst erscheint, wenn die Kamera
+// v33.129 · Die Kamera-Attrappe des Browsers meldet keinen Zoom. Seit die Pille erst erscheint, wenn die Kamera
 // einen MELDET, stand sie in Teil 2 nie da — alle Lagen massen einen Bildschirm ohne sie, und grün hiess „nichts
 // liegt über nichts“. Darum wird der Zoom an der ECHTEN Spur gestellt (vor den Skripten der App), mit einem
 // Schalter für die Lage ohne Zoom. Gestellt ist nur die Meldung des Geräts; Pille, Leiste und Knopf baut die App.
@@ -255,7 +255,7 @@ async function oberflaeche() {
   await p.evaluate(() => switchTab('scanner'));
   await p.waitForFunction(() => typeof stream !== 'undefined' && stream && stream.getTracks().some(t => t.readyState === 'live'), null, { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(1200);   // Eintritts-Animation (.42 s) und das erste Bild
-  // v33.125: erst messen, wenn die App die Fähigkeiten der Kamera festgestellt hat (vorher steht nichts da)
+  // v33.129: erst messen, wenn die App die Fähigkeiten der Kamera festgestellt hat (vorher steht nichts da)
   await p.waitForFunction(() => typeof gsKam !== 'undefined' && gsKam.teile && !gsKam.teile().warten, null, { timeout: 15000 }).catch(() => {});
   R.strom = await bereich();
   R.zoomGemeldet = await p.evaluate(() => ({ teile: gsKam.teile(), art: gsKam.art(), spanne: gsKam.spanne() }));
@@ -413,7 +413,7 @@ async function oberflaeche() {
 }
 
 // ═════════════════════════════════════════════════════════════════════════
-// Teil 1b · Objektive und Kamera-Sitzung (v33.125)
+// Teil 1b · Objektive und Kamera-Sitzung (v33.129)
 // ═════════════════════════════════════════════════════════════════════════
 //
 // Teil 1 stellt EINE Spur hin und fragt die Rechnung. Hier läuft der ganze
@@ -1621,7 +1621,7 @@ async function objektive(melde, fehler) {
     await gsResetZoom();
     aus.nachReset = t1.getSettings().zoom;
 
-    // ── 4/5 · Am Anschlag bleibt die Kamera (v33.125) ─────────────────────
+    // ── 4/5 · Am Anschlag bleibt die Kamera (v33.129) ─────────────────────
     //
     // Bis v33.99 sprang die App am Ende der Zoom-Spanne auf das nächste
     // Objektiv. Auf Android sind die weiteren Kennungen oft Hilfskameras ohne
@@ -1709,7 +1709,7 @@ async function objektive(melde, fehler) {
     aus.amEndeLeiste = leisteJetzt();
     aus.amEndeRet = retEnde;
 
-    // ── K1 · EIN Bedienelement (v33.125) ─────────────────────────────────
+    // ── K1 · EIN Bedienelement (v33.129) ─────────────────────────────────
     // Fernandos Bildschirm: Leiste „Linse 1 · 2 · 3 · 4" UND Pille „Linse 4".
     // Gemessen wird, was SICHTBAR ist, in vier Lagen.
     const sichtbar = (el) => !!el && getComputedStyle(el).display !== 'none';
@@ -1754,7 +1754,7 @@ async function objektive(melde, fehler) {
     aus.eins.spaet = lage();
     aus.eins.spaetArt = (typeof gsKam.art === 'function') ? gsKam.art() : '(keine Regel)';
 
-    // ── K2 · Linsenwechsel: erst die alte zu, dann die neue auf (v33.125) ──
+    // ── K2 · Linsenwechsel: erst die alte zu, dann die neue auf (v33.129) ──
     // Viele Android-Telefone öffnen nur EINE Rückkamera zur selben Zeit. Der
     // alte Ablauf öffnete die neue, während die alte lief.
     const altT = machTrack({ _id: 'haupt' }, 1);
@@ -1846,7 +1846,7 @@ async function objektive(melde, fehler) {
     weit ? 'gsResetZoom() stellt 0.5×, nicht 1.0×'
       : 'gsResetZoom() landet bei ' + r.nachReset + ' — genau die alte Klemme, die den Weitwinkel unerreichbar machte');
 
-  // Umgestellt in v33.125 (alt → neu): am Anschlag blieb die Kamera und sagte „Weiter zoomt diese Kamera nicht."
+  // Umgestellt in v33.129 (alt → neu): am Anschlag blieb die Kamera und sagte „Weiter zoomt diese Kamera nicht."
   // Jetzt bleibt sie weiter, aber listet das Gerät weitere Rückkameras, klappt die Objektivwahl auf und der Satz
   // nennt sie — sonst gäbe es mit gemeldetem Zoom keinen Weg zu einem anderen Objektiv.
   const O = r.nachOben;
@@ -1864,7 +1864,7 @@ async function objektive(melde, fehler) {
   melde('Am unteren Anschlag bleibt die Kamera, die Objektivwahl klappt auf, der Satz nennt weitere Objektive', unten,
     unten ? 'kein neuer Stream, danach 3 Objektive, „' + U.gesagt[0] + '"' : JSON.stringify(U));
 
-  // Umgestellt in v33.125 (alt → neu): „Zoom hat EIN Bedienelement … nie beides". Das stimmte für Fernandos
+  // Umgestellt in v33.129 (alt → neu): „Zoom hat EIN Bedienelement … nie beides". Das stimmte für Fernandos
   // Bildschirm (zwei Bedienungen für dieselbe Aufgabe), nahm aber mit gemeldetem Zoom jedes andere Objektiv weg.
   // Jetzt: zwei Fragen, je aus der Meldung des Geräts — neben dem Zoom steht die Objektivwahl als EIN Knopf.
   const E = r.eins;
@@ -1887,14 +1887,14 @@ async function objektive(melde, fehler) {
       : JSON.stringify(R) + ' — Telefone, die nur eine Rückkamera zugleich öffnen, lehnen sonst ab, und es passiert nichts');
 
   const S = r.scheitern;
-  // Umgestellt in v33.125 (alt → neu): ein Versuch und „Dieses Objektiv lässt sich auf diesem Gerät nicht öffnen."
+  // Umgestellt in v33.129 (alt → neu): ein Versuch und „Dieses Objektiv lässt sich auf diesem Gerät nicht öffnen."
   // Jetzt zwei Versuche (eine eben geschlossene Kamera ist nicht überall sofort frei), und der Satz nennt beide Namen.
   const sOk = S.ok === false && S.versucht.join(',') === 'weit,weit,tele' && S.laeuft === 'tele' && S.idx === 2
     && S.gesagt === 'Weit liess sich nicht öffnen. Tele läuft wieder.';
   melde('Lässt sich ein Objektiv nicht öffnen (zwei Versuche), läuft das vorige wieder und die App nennt beide', sOk,
     sOk ? 'versucht weit, weit → abgelehnt → tele wieder offen, „' + S.gesagt + '"' : JSON.stringify(S));
 
-  // Umgestellt in v33.125 (alt → neu): „Ohne Zoom-Fähigkeit sind die Linsen die Stufen": + sprang auf Linse 3.
+  // Umgestellt in v33.129 (alt → neu): „Ohne Zoom-Fähigkeit sind die Linsen die Stufen": + sprang auf Linse 3.
   // Die App weiss nicht, welches Objektiv näher ist — jetzt öffnet ein Zoom-Schritt ohne Zoom nichts, die Leiste steht offen.
   const Z = r.ohneZoomWechsel;
   const ios = r.ohneZoomSpanne === null && !Z.neu && Z.idx === 1 && Z.ret === false && !Z.gesagt.length && Z.leiste.n === 3 && !Z.leiste.kopf && !Z.pille;
@@ -1907,7 +1907,7 @@ async function objektive(melde, fehler) {
     ehrlich ? 'Anzeige bleibt bei „' + r.abgelehnt.anzeige + '"'
       : 'gemeldet ok=' + r.abgelehnt.gemeldet + ', Anzeige unverändert=' + r.abgelehnt.anzeigeGleich);
 
-  // Umgestellt in v33.125 (alt → neu): „Ist keine Linse mehr da, sagt die App das" (nach dem letzten Sprung).
+  // Umgestellt in v33.129 (alt → neu): „Ist keine Linse mehr da, sagt die App das" (nach dem letzten Sprung).
   // Es gibt keinen Sprung mehr: am Anschlag OHNE weitere Rückkamera sagt die App es, ohne Objektive zu versprechen.
   const sagt = r.amEnde === 'Näher zoomt diese Kamera nicht.' && r.amEndeRet === false && r.amEndeLeiste.n === 0;
   melde('Am Anschlag ohne weitere Rückkamera sagt die App es — ohne Objektive zu versprechen', sagt,
@@ -1920,7 +1920,7 @@ async function objektive(melde, fehler) {
   } catch (e) { melde('Teil 1 läuft durch', false, 'Ausnahme: ' + String(e && e.message || e).split('\n')[0]); try { if (bT1) await bT1.close(); } catch (_) {} }
   })();
 
-  // ═══ Teil 1b · Objektive und Kamera-Sitzung (v33.125) ═══
+  // ═══ Teil 1b · Objektive und Kamera-Sitzung (v33.129) ═══
   if (lauf('objektive')) {
     console.log('  --- Teil 1b · Objektive und Kamera-Sitzung (gestellte Kamera-Welt UNTER dem Tor der App, der echte Weg der App)');
     try { await objektive(melde, fehler); }
@@ -1964,7 +1964,7 @@ async function objektive(melde, fehler) {
       // Ein Teil, das gar nicht gemessen wurde, wäre sonst still „frei“. Ausnahme mit Absicht:
       // quer und niedrig macht der Tipp gesammelten Fotos Platz (eine Zeile mehr in der Spalte).
       (l.quer && /Fotos/.test(l.lage) ? ['oben', 'Leiste', 'Statuszeile'] : ['oben', 'Leiste', 'Tipp', 'Statuszeile']).forEach(a => { if (!arten[a]) fehlt.push(l.schirm + ' · ' + l.lage + ': ' + a); });
-      // v33.125: das Soll je Lage, exakt (vorher: ein Muster auf dem Namen der Lage, nur nach unten)
+      // v33.129: das Soll je Lage, exakt (vorher: ein Muster auf dem Namen der Lage, nur nach unten)
       if ((arten.Zoom || 0) !== l.soll.zoom) fehlt.push(l.schirm + ' · ' + l.lage + ': Zoom ' + (arten.Zoom || 0) + ' statt ' + l.soll.zoom);
       if ((arten.Objektiv || 0) !== l.soll.objektiv) fehlt.push(l.schirm + ' · ' + l.lage + ': Objektiv ' + (arten.Objektiv || 0) + ' statt ' + l.soll.objektiv);
       if (/Fotos/.test(l.lage) && (arten.gesammelt || 0) < 2) fehlt.push(l.schirm + ' · ' + l.lage + ': gesammelte Fotos fehlen');
@@ -2024,7 +2024,7 @@ async function objektive(melde, fehler) {
         : zuFehler.slice(0, 3).join(' | '));
   }
 
-  // ── WIRKUNG: echtes getUserMedia in Chromium (v33.125) ───────────────────
+  // ── WIRKUNG: echtes getUserMedia in Chromium (v33.129) ───────────────────
   // Alles oben stellt die Kamera. Hier läuft die ECHTE Kette — Chromium mit
   // drei gefälschten Kameras (`--use-fake-device-for-media-stream`), echte
   // Tracks, echtes <video>. Gemessen wird, was ankommt: welche Kamera läuft,
@@ -2048,7 +2048,7 @@ async function objektive(melde, fehler) {
 })();
 
 // ════════════════════════════════════════════════════════════════════════════
-// WIRKUNG (v33.125) — die echte Kette, nicht die Rechnung
+// WIRKUNG (v33.129) — die echte Kette, nicht die Rechnung
 //
 // Anlass: Fernandos Bildschirm vom 08.12.2026 — „Linse 4" wirkte nicht wie
 // eine andere Brennweite, und die Oberfläche fühlte sich zäh an. Die Fälle

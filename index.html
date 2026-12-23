@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3368 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.126.20261222">
+<meta name="app-version" content="33.129.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -1354,7 +1354,7 @@ details > summary::marker { content: ''; }
 #gs-task-note:active{transform:rotate(-1.5deg) scale(.94);}
 /* v32.49: Platz fuer den Zettel — nur solange er da ist (gsRenderTaskNote setzt die Klasse) */
 body.gs-zettel-da #screen-favs .plant-card-head{padding-right:56px;}
-body.gs-zettel-da #screen-favs .plant-card-expand{padding-right:50px;}   /* v33.122: das Pflanzenprofil traegt rechts ✓ und ⏰ — dieselbe Luft wie der Kartenkopf, gemessen bei 412 px */
+body.gs-zettel-da #screen-favs .plant-card-expand{padding-right:50px;}   /* v33.129: das Pflanzenprofil traegt rechts ✓ und ⏰ — dieselbe Luft wie der Kartenkopf, gemessen bei 412 px */
 #gs-task-note.gs-note-open{box-shadow:var(--elev-1);}
 body.dark #gs-task-note{background:linear-gradient(160deg,#4a4224,#3a331b);color:#f5e6a8;}
 .gs-task-note-clip{width:22px;height:5px;border-radius:var(--r-xs);background:rgba(0,0,0,.14);margin-bottom:2px;}
@@ -3563,7 +3563,7 @@ window._gsArtenFehlstart = function () {
     <div style="background:var(--bg-danger-soft);border-radius:var(--r-md);padding:10px 13px;display:flex;align-items:center;gap:10px;margin-bottom:4px;">
       <span style="font-size:var(--fs-2xl);">🚨</span>
       <div style="flex:1;font-size:var(--fs-sm);color:var(--c-danger);line-height:1.4;">
-        <strong>Vergiftungsverdacht?</strong> Sofort <a href="tel:145" style="color:inherit;font-weight:800;">Tox Info Suisse 145</a> oder <a href="tel:144" style="color:inherit;font-weight:800;">Notruf 144</a> anrufen.
+        <strong>Vergiftungsverdacht?</strong> Sofort <a href="tel:145" style="color:inherit;font-weight:800;display:inline-block;padding:5px 2px;">Tox Info Suisse 145</a> oder <a href="tel:144" style="color:inherit;font-weight:800;display:inline-block;padding:5px 2px;">Notruf 144</a> anrufen.
       </div>
     </div>
   </div>
@@ -3595,7 +3595,7 @@ window._gsArtenFehlstart = function () {
         <div class="sr-loading-sub" id="sr-loading-sub" data-i18n="sr_loading_sub" data-i18n-fallback="Einen Moment — gleich kannst du eine Art bestimmen.">Einen Moment — gleich kannst du eine Art bestimmen.</div>
       </div>
 
-      <!-- Top-Bar · v33.125: nur noch was der Bildschirm braucht.
+      <!-- Top-Bar · v33.129: nur noch was der Bildschirm braucht.
            Bis v33.99 standen hier vier runde Symbole ohne Wort (🏠 💡 🕘 🔦).
            · 🏠 hiess „Startseite" und ist der EINZIGE Weg aus dem Scanner
              (die Tab-Leiste ist hier ausgeblendet) — er bleibt, als ✕ „Schliessen".
@@ -3665,7 +3665,7 @@ window._gsArtenFehlstart = function () {
          Ausblenden ihren Platz (opacity/visibility) — nichts springt. -->
     <div class="scan-unten">
       <div class="scan-unten-oben">
-      <!-- Zoom (Pille). v33.125: verborgen, bis die Kamera einen steuerbaren
+      <!-- Zoom (Pille). v33.129: verborgen, bis die Kamera einen steuerbaren
            Zoom MELDET (gsKam.teile().zoom). Listet das Gerät dazu mehrere
            Rückkameras, steht die Objektivwahl daneben zuerst als EIN Knopf
            („Linse 1 · 3 Objektive ›“) — ob der Zoom sie abdeckt, weiss die App
@@ -3711,7 +3711,7 @@ window._gsArtenFehlstart = function () {
       </button>
 
       <!-- Multi-Shot manuell sammeln -->
-      <!-- v33.125: „Sammeln" sagte nicht, was gesammelt wird. Es ist ein
+      <!-- v33.129: „Sammeln" sagte nicht, was gesammelt wird. Es ist ein
            zweites (und drittes) Foto DERSELBEN Pflanze, das mit dem Auslöser
            zusammen ausgewertet wird. -->
       <button onclick="gsCaptureMultiShot()" class="scan-sidebtn" aria-label="Weiteres Foto derselben Pflanze aufnehmen (bis 3)" title="Weiteres Foto derselben Pflanze (Blatt, Blüte, Stamm) — der Auslöser wertet alle zusammen aus">
@@ -3886,7 +3886,7 @@ window._gsArtenFehlstart = function () {
   </div>
 </div>
 
-<!-- v33.121: Hier stand die Aufgabenliste („📋 Aufgaben (N)" mit Kalender, Verlauf
+<!-- v33.129: Hier stand die Aufgabenliste („📋 Aufgaben (N)" mit Kalender, Verlauf
      und „Alle erledigt"). Sie hat einen eigenen Ort bekommen: „Heute"
      (gsHeuteOeffnen), gruppiert nach überfällig · heute · diese Woche. Der Reiter
      Wohnung zeigt Pflanzen, Suche und Zustand; die Kachel „Heute fällig" oben
@@ -10004,7 +10004,7 @@ function gsNewPlantCard(p) {
     '</div>' +
     // Aufgaben-Schnellleiste
     (taskBtns ? '<div class="plant-task-bar">' + taskBtns + '</div>' : '') +
-    // Expandierter Bereich — v33.122: das Pflanzenprofil in fünf Abschnitten
+    // Expandierter Bereich — v33.129: das Pflanzenprofil in fünf Abschnitten
     // (Pflege · Verlauf · Standort · Notizen · Fotos). Nur Anzeige und Bedienung: es
     // liest dieselben Felder wie vorher (p.water/sun/added/tasks/diary/notes/photo) und
     // schreibt nur über die vorhandenen Wege (gsQuickDone, gsSnoozeTask, editPlant …).
@@ -10014,7 +10014,7 @@ function gsNewPlantCard(p) {
   '</div>';
 }
 
-// v33.122 · PFLANZENPROFIL (Scheibe A) ─────────────────────────────────────────
+// v33.129 · PFLANZENPROFIL (Scheibe A) ─────────────────────────────────────────
 // Welche Karte offen ist und welcher Abschnitt gezeigt wird, merkt sich nur der
 // Arbeitsspeicher: nach dem Abhaken zeichnet renderMyPlants die Liste neu, und die
 // Karte blieb bis hierher nicht offen — man landete wieder in der zugeklappten Liste.
@@ -10077,14 +10077,15 @@ function _gsProfilHtml(p, _pidA, _pidSafe) {
   Object.keys(p.tasks || {}).forEach(function (k) {
     var t = p.tasks[k], def = _gsNachschlag(TASK_DEFS, k, null);
     if (!t || !t.active || !def) return;
-    aufgaben.push({ k: k, def: def, d: _gsTaskDays(t) });
+    var lb = _gsAufgabeLabel(t, p, k);   // mit Pflanze und Schlüssel: sonst kennt der Tag die Winterpause nicht (#404)
+    aufgaben.push({ k: k, def: def, d: lb.days, lbl: lb });
   });
   aufgaben.sort(function (a, b) { return a.d - b.d; });
   var aufgabenHtml = aufgaben.length ? '<div class="gs-prof-aufgaben">' + aufgaben.map(function (x) {
-      var lbl = getDueLabel(x.d);
+      var lbl = x.lbl;
       return '<div class="gs-prof-aufgabe" data-aufgabe="' + escHtml(x.k) + '">' +
         '<span class="gs-prof-aufgabe-name">' + _gsEmoji(x.def.icon, '') + ' ' + escHtml(x.def.name) + '</span>' +
-        '<span class="gs-prof-aufgabe-tag ' + lbl.cls + '">' + escHtml(lbl.text) + '</span>' +
+        '<span class="gs-prof-aufgabe-tag ' + lbl.cls + '"' + (lbl.grund ? ' title="' + escHtml(lbl.grund) + '"' : '') + '>' + escHtml(lbl.text) + '</span>' +
         (x.d <= 0 ? '<button type="button" class="gs-prof-mini" aria-label="' + escHtml(_gsSatz('Um einen Tag verschieben')) + '" onclick="event.stopPropagation();gsSnoozeTask(\'' + _gsOcStr(p.id) + '\',\'' + _gsOcStr(x.k) + '\',1)">⏰</button>' : '') +
         '<button type="button" class="gs-prof-mini gs-prof-erledigt" aria-label="' + escHtml(_gsSatz('{1} erledigt', x.def.name)) + '" onclick="event.stopPropagation();gsQuickDone(\'' + _gsOcStr(p.id) + '\',\'' + _gsOcStr(x.k) + '\')">✓</button>' +
       '</div>';
@@ -10919,9 +10920,9 @@ function _gsDoneAllDueAusfuehren(faellig) {
   setTimeout(renderMyPlants, 300);
 }
 
-// v33.121: hier stand gsShowAllDue (scrollte zur Liste im Reiter Wohnung). Die Kachel ruft jetzt gsHeuteOeffnen.
+// v33.129: hier stand gsShowAllDue (scrollte zur Liste im Reiter Wohnung). Die Kachel ruft jetzt gsHeuteOeffnen.
 
-// ═══ v33.121 · „HEUTE" — die Aufgaben an EINEM Ort ═══════════════════════════
+// ═══ v33.129 · „HEUTE" — die Aufgaben an EINEM Ort ═══════════════════════════
 // Bis hierher stand die Aufgabenliste („📋 Aufgaben (52)") im Reiter Wohnung von
 // „Meine Pflanzen" — mit Garten-Pflanzungen darin, drei Tage weit gezählt, während
 // die Kachel darüber „33 heute fällig" sagte. Jetzt hat sie ihren eigenen Ort,
@@ -21419,7 +21420,7 @@ function gsUpdateGardenBadge() {
 // Zoomstufen — dieselben Knoepfe tun dann genau das, und zwar ohne dass
 // irgendwo eine Zahl behauptet wird, die niemand gemessen hat.
 //
-// v33.125 · ZWEI Fragen, jede aus dem, was das Geraet MELDET:
+// v33.129 · ZWEI Fragen, jede aus dem, was das Geraet MELDET:
 //   zoom   = die laufende Spur meldet eine Zoom-Spanne        → die Pille (− Wert +)
 //   linsen = das Geraet listet mindestens zwei Rueckkameras   → die Objektiv-Leiste
 // Ob ein gemeldeter Zoom die anderen Objektive abdeckt, sagt keine Schnittstelle — die App nimmt es nicht an.
@@ -21767,7 +21768,7 @@ function gsToggleTorch(){
   window._gsTorchOn = !window._gsTorchOn;
   track.applyConstraints({ advanced: [{ torch: window._gsTorchOn }] })
     .then(function(){
-      // v33.125: Der Zustand steht am Knopf, den man SIEHT. Bis v33.99 schrieb
+      // v33.129: Der Zustand steht am Knopf, den man SIEHT. Bis v33.99 schrieb
       // diese Stelle in einen schwebenden Knopf, der seit v23.83 immer
       // ausgeblendet war — der sichtbare zeigte nie, ob das Licht an ist.
       _gsTorchKnopf();
@@ -21785,7 +21786,7 @@ function _gsTorchKnopf(){
     if (btn) { btn.classList.toggle('on', !!window._gsTorchOn); btn.setAttribute('aria-pressed', window._gsTorchOn ? 'true' : 'false'); }
   } catch(_){}
 }
-// v23.83: Torch-Capability prüfen. v33.125: Der Knopf ist von Anfang an
+// v23.83: Torch-Capability prüfen. v33.129: Der Knopf ist von Anfang an
 // verborgen (im HTML) und erscheint erst, wenn der laufende Stream ein Licht
 // MELDET — vorher stand er bis zu dieser Pruefung da, auch auf Geraeten ohne.
 window._gsCheckTorchAvailable = function(){
@@ -21842,7 +21843,7 @@ window._gsCheckTorchAvailable = function(){
     video.addEventListener('touchstart', function(e){
       if (e.touches && e.touches.length === 2){
         startDist = getDist(e);
-        // v33.125: der Wert der KAMERA. `_gsZoomLevel` setzte seit v32.29
+        // v33.129: der Wert der KAMERA. `_gsZoomLevel` setzte seit v32.29
         // niemand mehr — jede Geste begann bei 1,0, egal was eingestellt war.
         startZoom = gsKam.wert();
         lastZoom = startZoom;
@@ -29713,7 +29714,7 @@ function switchTab(t, btn) {
     // (gsTeilenAbholen setzt die Marke, sie gilt fuer genau EINEN Wechsel).
     var _ohneKamera = !!window._gsScanOhneKamera;
     window._gsScanOhneKamera = false;
-    // v33.125: Die Kamera startet im SELBEN Takt wie der Tipp (vorher 200 ms
+    // v33.129: Die Kamera startet im SELBEN Takt wie der Tipp (vorher 200 ms
     // spaeter). Der Rest (Schluessel-Chip) darf warten.
     if (!_ohneKamera && typeof initScanner === 'function') { try { initScanner(); } catch(e){ console.warn('[scanner] init', e); } }
     setTimeout(() => {
@@ -29733,7 +29734,7 @@ function switchTab(t, btn) {
   }
   // Stop all cameras when leaving their screens
   if (t !== 'scanner') {
-    // Stop main scanner camera — v33.125: ueber stopCamera, das auch einen
+    // Stop main scanner camera — v33.129: ueber stopCamera, das auch einen
     // Start anhaelt, der noch auf die Kamera wartet (sonst ging sie danach an).
     var _hatteKamera = (typeof stream !== 'undefined' && stream);
     if (typeof stopCamera === 'function') stopCamera();
@@ -34701,7 +34702,7 @@ async function gsRequestCamera(constraints){
   constraints = constraints || {video: {facingMode:'environment'}, audio: false};
   var cached = gsGetCachedPermission('camera');
   if (cached === 'denied') {
-    // v33.125: mit dem Namen, den das Fehlerbild kennt — ohne ihn stand dort „Kamera nicht verfügbar“
+    // v33.129: mit dem Namen, den das Fehlerbild kennt — ohne ihn stand dort „Kamera nicht verfügbar“
     // (oder „HTTPS erforderlich“) statt „Kamera-Zugriff verweigert“.
     var _abg = new Error('Kamera wurde abgelehnt — bitte in Browser-Einstellungen erlauben.');
     _abg.name = 'NotAllowedError';
@@ -36015,7 +36016,7 @@ function _gsKamMasse(){
 }
 
 function tryStartCamera(){
-  // v33.125: Laeuft schon ein Start, gibt es keinen zweiten. Zwei gleichzeitige
+  // v33.129: Laeuft schon ein Start, gibt es keinen zweiten. Zwei gleichzeitige
   // `getUserMedia` (Tab-Wechsel + Rueckkehr aus dem Hintergrund + „Erneut
   // versuchen") ergaben zwei Streams, und der erste lief unsichtbar weiter.
   if (_gsKamStartLaeuft) return _gsKamStartLaeuft;
@@ -36084,7 +36085,7 @@ async function _gsKamStarten(gen){
         s = await navigator.mediaDevices.getUserMedia({video: Object.assign({facingMode:{ideal:'environment'}}, _gsKamMasse())});
       } catch(e1){ if (gen !== _gsKamGen) return; s = await navigator.mediaDevices.getUserMedia({video:true}); }
     }
-    // v33.125: Inzwischen angehalten (Scanner verlassen, App im Hintergrund)?
+    // v33.129: Inzwischen angehalten (Scanner verlassen, App im Hintergrund)?
     // Dann gehoert dieser Stream niemandem — sofort zu. Aber NUR dieser: bis hierher schrieb ein ueberholter
     // Start, der NACH dem neueren antwortete, `stream = null` und nahm dem laufenden Start seine Kamera aus
     // der Hand (sie lief weiter, und stopCamera fand sie nicht mehr).
@@ -36107,7 +36108,7 @@ async function _gsKamStarten(gen){
     try { setTimeout(function(){ if (gen === _gsKamGen && typeof window._gsCheckTorchAvailable === 'function') window._gsCheckTorchAvailable(); }, 600); } catch(_){}
     // v32.29: Objektive erst NACH der Freigabe suchen — vorher liefert
     // enumerateDevices leere Beschriftungen und man koennte sie nicht benennen.
-    // v33.125: und nicht EINMAL nach 500 ms entscheiden, sondern warten, bis
+    // v33.129: und nicht EINMAL nach 500 ms entscheiden, sondern warten, bis
     // die Kamera ihre Faehigkeiten gemeldet hat (gsKam.bereit, in Versuchen).
     try { if (window.gsKam) gsKam.bereit(undefined, true); } catch(_){}
     var camSec = document.getElementById('cam-section');
@@ -36116,7 +36117,7 @@ async function _gsKamStarten(gen){
     if (upSec)  upSec.style.display = 'none';
     // Smooth Fade-In — Video erst anzeigen wenn erste Frames da sind
     var _fadeIn = function(){
-      if (gen !== _gsKamGen) return;   // v33.125: inzwischen angehalten — der verspaetete Hinweis gehoert niemandem mehr
+      if (gen !== _gsKamGen) return;   // v33.129: inzwischen angehalten — der verspaetete Hinweis gehoert niemandem mehr
       _gsSrLoadingHide();
       // v23.87: Hint nur 4s — dann fadet er aus
       gsScanStatusShow('<div class="scan-status-inner"><span style="font-size:var(--fs-lg);">✓</span> <span>Bereit — Art zentrieren und <b style="color:#69f0ae;">grünen Kreis ↓</b> tippen</span></div>', 4500);
@@ -36138,7 +36139,7 @@ async function _gsKamStarten(gen){
     _gsKamFehlerZeigen(err, gen);      // prueft selbst, ob dieser Start noch gilt
   }
 }
-// v33.125 · Das EINE Fehlerbild der Kamera: Grund, „Foto hochladen", „Kamera erneut öffnen" — fuer den Start,
+// v33.129 · Das EINE Fehlerbild der Kamera: Grund, „Foto hochladen", „Kamera erneut öffnen" — fuer den Start,
 // fuer einen Objektiv- oder Seitenwechsel, bei dem gar keine Kamera mehr aufgeht, und fuer eine Kamera, die von
 // aussen endet. Jeder Satz ist ein eigenes _gsSatz-Literal (der Uebersetzungs-Sammler nimmt nur Literale).
 function _gsKamFehlerZeigen(err, gen){
@@ -36208,7 +36209,7 @@ function _gsKamFehlerZeigen(err, gen){
       if (document.hidden) {
         // App im Hintergrund — alle Kameras sofort stoppen (Energie + Privatsphäre)
         try {
-          // v33.125: auch einen Start, der gerade erst auf die Kamera wartet — EIN Weg zum Anhalten.
+          // v33.129: auch einen Start, der gerade erst auf die Kamera wartet — EIN Weg zum Anhalten.
           _gsKamAnhalten();
         } catch(e){}
         try {
@@ -36272,7 +36273,7 @@ function gsShowScanTips(){
   } catch(e){}
 }
 
-// v33.125 · EIN Weg zum Anhalten, und eine NUMMER je Kamera-Sitzung.
+// v33.129 · EIN Weg zum Anhalten, und eine NUMMER je Kamera-Sitzung.
 // `_gsKamGen` zaehlt jedes Anhalten. Ein Start (oder Linsenwechsel), der
 // waehrend seines `getUserMedia` ueberholt wurde, sieht danach eine andere
 // Nummer und stoppt seinen frischen Stream, statt ihn in `stream` zu legen.
@@ -36992,7 +36993,7 @@ async function gsCaptureMultiShot(){
 // v23.74: Kamera-Wechsel zwischen Front/Rück-Kamera
 window._gsCamFacing = window._gsCamFacing || 'environment';
 function gsToggleCamera(){
-  // v33.125: kein eigener Schreiber von `stream` mehr — EIN Oeffner, EIN Uebernehmer, fragen VOR dem Schliessen.
+  // v33.129: kein eigener Schreiber von `stream` mehr — EIN Oeffner, EIN Uebernehmer, fragen VOR dem Schliessen.
   if (_gsKamBelegt()) return Promise.resolve(false);   // ein Tipp, ein Wechsel — und keiner neben Start oder Objektivwechsel
   var gen = _gsKamGen;
   var mein = { gen: gen, art: 'seite', ziel: null, p: null };
@@ -45250,9 +45251,9 @@ function renderMyPlants() {
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
   try { _gsRefreshPushSubState(); } catch(_){}
 
-  // v30.76/v32.47: Zahlen über BEIDE Listen. v33.121: aus gsGetDueTasks (der einen
+  // v30.76/v32.47: Zahlen über BEIDE Listen. v33.129: aus gsGetDueTasks (der einen
   // Rechnung, d <= 2) statt aus einer eigenen Schleife mit getDaysUntilDue — die
-  // Aufgabenliste selbst steht seit v33.121 in „Heute" (gsHeuteOeffnen).
+  // Aufgabenliste selbst steht seit v33.129 in „Heute" (gsHeuteOeffnen).
   var _alleMitAufgaben = [];
   try { if (typeof myPlants !== 'undefined' && Array.isArray(myPlants)) _alleMitAufgaben = _alleMitAufgaben.concat(myPlants); } catch(_){}
   try { if (typeof plantings !== 'undefined' && Array.isArray(plantings)) _alleMitAufgaben = _alleMitAufgaben.concat(plantings); } catch(_){}
@@ -45278,7 +45279,7 @@ function renderMyPlants() {
   // DEMSELBEN Bildschirm 9 zeigte. Dieselbe Klasse wie v32.85 (Startkarte)
   // und v32.70 (Menue-Zahlen): eine Zahl muss wahr sein fuer das, was sie
   // benennt. Die bald faelligen bleiben sichtbar — in „Heute" (gsHeuteOeffnen,
-  // seit v33.121) mit ihrem eigenen Tag und hier im Vorlese-Text.
+  // seit v33.129) mit ihrem eigenen Tag und hier im Vorlese-Text.
   if (dueEl) dueEl.textContent = overdueCount;
   if (dueBoxAria) {
     dueBoxAria.setAttribute('aria-label', overdueCount + ' heute fällig'
@@ -45295,7 +45296,7 @@ function renderMyPlants() {
     ? 'rgba(244,67,54,.3)' : (soonCount > 0)
     ? 'rgba(255,152,0,.25)' : 'rgba(255,255,255,.15)';
 
-  // v33.121: die flache Aufgabenliste („📋 Aufgaben (N)") stand hier. Sie steht jetzt in
+  // v33.129: die flache Aufgabenliste („📋 Aufgaben (N)") stand hier. Sie steht jetzt in
   // „Heute" (gsHeuteRender) — ist das Fenster offen, zieht es mit.
   try { if (typeof gsHeuteRender === 'function') gsHeuteRender(); } catch(_){}
 
@@ -45488,7 +45489,7 @@ function togglePlantCard(id){
   const expand = document.getElementById('expand-' + id);
   const chev   = document.getElementById('chev-' + id);
   if(!expand) return;
-  // v33.122: „offen" ist, was gerade sichtbar ist — nicht `!== 'none'` (der Ausgangszustand
+  // v33.129: „offen" ist, was gerade sichtbar ist — nicht `!== 'none'` (der Ausgangszustand
   // kommt aus dem CSS, das Inline-Feld ist dann leer). Und der Zustand wird gemerkt, damit
   // die Karte nach einem Neuzeichnen (Abhaken im Profil) offen bleibt.
   const open = getComputedStyle(expand).display !== 'none';
@@ -86466,6 +86467,20 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.129', date: '23.12.2026',
+      headline: 'Heute, Pflanzenprofil, 3D-Modelle und ein ruhigerer Scanner — alles Fertige in einem Update',
+      summary: 'Sammelstand aus den fertigen Arbeiten #405, #404, #398, #383, #380, #376 und #410. „Heute“: alle Pflege-Aufgaben an einem Ort, gruppiert nach überfällig, heute und diese Woche, mit derselben Zahl wie die Kachel. Pflanzenprofil: die aufgeklappte Karte hat fünf Abschnitte (Pflege, Verlauf, Standort, Notizen, Fotos). Aufgaben folgen der Saison, im Winter ruht das Düngen draussen. Mond: eine Rechnung für alle Anzeigen, als Tradition benannt. Region: folgt dem Standort oder fragt nach. Scanner: Zoom und Objektive so, wie das Gerät sie meldet; vor einem Wechsel wird die laufende Kamera geschlossen. 3D-Modelle: Bauplan der Gattung, kein Abbild der Art, mit Giftstufe und Verwechslungen auf jeder Karte und ohne Aussage zur Essbarkeit. 554 lateinische Namen, die GBIF nicht kennt, tragen einen Hinweis. Pflanzen-Stimme: die Pflanze sagt, was der Sensor heute gemessen hat, nie einen Befehl. „Mehr“ und die Seitenköpfe sind geordnet. Der Abgleich zwischen zwei Geräten verliert die Plan-Karte nicht mehr. Nicht geprüft: echte Telefone, die Baupläne durch eine Fachperson.',
+      user_summary: 'Deine Aufgaben stehen jetzt an einem Ort, jede Pflanze hat ein Profil, und viele Arten kannst du als 3D-Modell drehen.',
+      user_items: [
+        {emoji:'📋', bold:'„Heute“:', text:' alle Pflege-Aufgaben an einem Ort, nach überfällig, heute und diese Woche. Tippe auf „Heute fällig“.'},
+        {emoji:'🌱', bold:'Pflanzenprofil:', text:' Pflege, Verlauf, Standort, Notizen und Fotos in eigenen Abschnitten auf der Pflanzenkarte.'},
+        {emoji:'🧊', bold:'3D-Modelle:', text:' drehe den Bauplan vieler Arten und tippe auf einen Teil. Das Modell zeigt die Gattung, nicht genau deine Art — zum Bestimmen reicht es nicht.'},
+        {emoji:'📷', bold:'Scanner:', text:' Zoom und Objektive so, wie dein Gerät sie meldet, und ein Objektivwechsel, der wirklich wechselt.'},
+        {emoji:'❄️', bold:'Aufgaben nach Saison:', text:' im Winter ruht das Düngen draussen.'},
+        {emoji:'💬', bold:'Pflanzen-Stimme:', text:' hängt ein Sensor an der Pflanze, sagt sie dir, was er heute gemessen hat.'},
+      ],
+    },
+  {
     v: 'v33.126', date: '22.12.2026',
       headline: 'Flüssiger durch die App: ruhige Übergänge, ein Zurück, das immer wirkt, und Fenster, die vorn aufgehen',
       summary: 'Navigation: ein Bildschirmwechsel hat eine Bewegung (.2 s) statt 3 bis 18 zugleich. Zurück: je offener Schicht ein Eintrag im Verlauf, angelegt nur nach einem echten Tipp (Chrome überspringt Einträge ohne Tipp, deshalb schloss der zweite Druck die App); eigene Schritte gehen über die Navigation-API an ein festes Ziel. Fenster: eine Reihenfolge (_gsNachVorn) statt fester Ebenen, 16 Fenster am body sind der Zurück-Regel bekannt. Kamera: sie geht mit ihrem Bildschirm oder Fenster aus. Adressen: /privacy, /install und /datenschutz leiten nicht mehr im Kreis, falsche Adressen sind 404. Fehler: Meldungen kommen nur auf dem eigenen Bildschirm, zerlegte Kopfzeilen, Felder ohne Namen, Tipps ohne Wirkung, „Mein Plan“ ohne Verbindung. Texte: keine Versprechen ohne Beleg, überall 3368 Arten, die Tagesgrenze statt „unbegrenzt“. Sicherheit: 266 von 521 Wochenfakten, 132 Artentexte, 26 Bärlauch- und 12 weitere Öl-Rezepte berichtigt (Geruch, Ring oder Haustest als Beweis, wochenlange Lagerung von Knoblauch und Kräutern in Öl).',
@@ -86700,18 +86715,6 @@ window.GS_RELEASES = [
         {emoji:'✏️', bold:'Berichtigung zu v33.107:', text:' eine kurze Entwarnung der KI erkennt die App nur aus einer festen Liste von 81 Kurzformen in fünf Sprachen. Eine anders formulierte Entwarnung erkennt sie nicht.'},
       ]
   },
-  {
-    v: 'v33.107', date: '09.12.2026',
-      headline: 'Lina und der Scan-Chat sagen nach einem Scan dasselbe — und zwei Versprechen sind berichtigt',
-      summary: 'A0b, aus der zweiten Lese-Prüfung von v33.105 und v33.106. Lina und der Scan-Chat lesen die Warnung der KI zu einem Scan jetzt aus derselben Rechnung: nennt die KI „giftig“ oder „nicht essbar“, wissen es beide, auch wenn die KI keine Giftstufe nennt, und eine Stufe, die die KI nicht genannt hat, steht nirgends mehr. Eine kurze Entwarnung der KI („Harmlos.“, „Keine Verwechslungsgefahr“, in fünf Sprachen) geht nicht mehr als Hinweis an Lina. Ein Name, den die KI liefert, trägt in Linas Kontext keine Steuerzeichen mehr. Eine Frage behält ihre Zeit, wenn Lina ein Gespräch neu lädt, und über „🌿 Lina fragen“ warnt die Gegenprobe auch vor einer giftigen Pflanze an dem Ort, den die Frage nennt. Berichtigt: v33.105 versprach, Lina bekomme „nie ihre Entwarnung“ — das galt für Giftstufe und „essbar“ der KI, nicht für ihren Warntext; eine Entwarnung in einem ganzen Satz geht weiter als Hinweis der KI mit. v33.106 nannte „Ist die giftig?“ — die Prüfung nach einem giftigen Scan prüft Zusagen zum Essen, nicht die Antwort auf diese Frage.',
-      user_summary: 'Nach einem Scan sagen Lina und der Scan-Chat jetzt dasselbe über Giftigkeit. Dazu zwei Berichtigungen zu den letzten Updates.',
-      user_items: [
-        {emoji:'🌿', bold:'Scan und Lina einig:', text:' warnt die KI beim Scan, dass eine Pflanze giftig oder nicht essbar ist, weiss Lina es genauso wie der Scan-Chat, auch wenn die KI keine Giftstufe nennt.'},
-        {emoji:'📍', bold:'Auch mit dem Satz zum Scan:', text:' fragst du über „🌿 Lina fragen“ etwa nach den Beeren in deinem Hinterhof, warnt Lina vor einer giftigen Pflanze, die dort wächst, auch wenn die Frage mit dem Satz zu deinem Scan beginnt.'},
-        {emoji:'✏️', bold:'Berichtigung zu v33.105:', text:' dort stand, Lina bekomme „nie die Entwarnung“ der KI. Das galt für Giftstufe und Essbarkeit, nicht für den Warntext. Eine kurze Entwarnung wie „Harmlos.“ hält die App erst jetzt zurück; eine Entwarnung in einem ganzen Satz bekommt Lina weiter als Hinweis der KI.'},
-        {emoji:'✏️', bold:'Berichtigung zu v33.106:', text:' die Prüfung nach einem giftigen Scan prüft Zusagen zum Essen. Fragst du „Ist die giftig?“, prüft sie Linas Antwort darauf nicht.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -86922,7 +86925,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.126';
+var GS_VERSION = 'v33.129';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -110105,7 +110108,7 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
 .due-card-name { font-size: var(--fs-md); font-weight: 800; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .due-card-task { font-size: var(--fs-sm); color: var(--muted); margin-top: 1px; }
 .due-card-task .urgent { color: var(--c-danger, #c62828); font-weight: 800; }
-/* v33.122: Pflanzenprofil (Scheibe A) — fünf Abschnitte in der aufgeklappten Karte */
+/* v33.129: Pflanzenprofil (Scheibe A) — fünf Abschnitte in der aufgeklappten Karte */
 .gs-prof-tabs { display: flex; gap: 4px; margin: 0 0 10px; }
 .gs-prof-tab { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 2px; border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: var(--fs-xs); font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.15; overflow-wrap: anywhere; }
 .gs-prof-tab > span { font-size: var(--fs-md); }
@@ -110134,7 +110137,7 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
 .gs-prof-foto { display: block; width: 100%; padding: 0; margin: 0; border: none; background: none; border-radius: var(--r-sm); cursor: zoom-in; font: inherit; }
 .gs-prof-fotos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); background: var(--surface2); }
 .gs-prof-fuss { border-top: 1px solid var(--border); padding-top: 8px; margin: 2px 0 0; }
-/* v33.121: „Heute" (gsHeuteOeffnen) — die Aufgaben an einem Ort */
+/* v33.129: „Heute" (gsHeuteOeffnen) — die Aufgaben an einem Ort */
 .gs-heute-kopf { padding-right: 34px; margin-bottom: 8px; }
 .gs-heute-titel { font-family: inherit; font-size: var(--fs-xl); font-weight: 900; color: var(--text); margin: 0 0 2px; }
 .gs-heute-zahl { font-size: var(--fs-sm); color: var(--muted); font-weight: 700; }
