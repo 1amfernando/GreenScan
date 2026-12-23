@@ -70775,7 +70775,7 @@ function updateLocationUI() {
   }
   loadHomeWeather();
   if (typeof gardens !== 'undefined' && gardens.length > 0 && !gardens[0].location && userLocation) {
-    gardens[0].location = userLocation.name; saveGardenData();
+    gardens[0].location = gardens[0].ortAuto = userLocation.name; saveGardenData();
   }
 }
 
@@ -71297,6 +71297,45 @@ function initUserLocation() {
   }, 300);
 }
 
+function _gsGartenVorlage() {
+  return {
+    id: 'gard_default',
+    name: 'Mein Garten',
+    location: '', // will be set by GPS
+    size: 'medium',
+    light: 'part_sun',
+    soil: 'loam',
+    width: null,
+    length: null,
+    created: new Date().toISOString(),
+    isDefault: true,
+  };
+}
+// Brett 4b64: „Mein Garten“, den die APP angelegt hat (Start-Abgleich gescheitert, Nutzung vor der Anmeldung),
+// ist kein Wille der Person. Bringt die Cloud Gaerten, faellt er weg — sonst stand er leer daneben, und mit
+// seinem frischen Stempel schlug er den „Mein Garten“, den die Person auf einem anderen Geraet eingerichtet
+// hat (dieselbe Id: Name, Ort und Masse waren weg). Im Zweifel bleibt er: ein geaendertes oder zusaetzliches
+// Feld, ein selbst gesetzter Ort (den der App traegt `ortAuto`), ein offenes Formular oder irgendein Eintrag, der auf ihn zeigt.
+function _gsGartenVorlageWeg(lokal, cloud) {
+  try {
+    if (!Array.isArray(cloud.gardens) || !cloud.gardens.length) return lokal;
+    var v = _gsGartenVorlage();
+    var g = lokal.find(function (x) { return x && x.id === v.id; });
+    if (!g || !Object.keys(g).every(function (k) { return k === 'created' || k === 'geaendert' || k === 'ortAuto' || (k in v && g[k] === v[k]) || (k === 'location' && g[k] === g.ortAuto); })) return lokal;
+    if (editingGardenId === v.id) return lokal;
+    if (!cloud.gardens.some(function (x) { return x && x.id === v.id; })) {   // dieselbe Id in der Cloud: Verweise bleiben gueltig
+      var sel = document.getElementById('plant-garden-sel');
+      if (sel && sel.value === v.id && _gsSichtbar(sel)) return lokal;
+      if (JSON.stringify([cloud.plantings]).indexOf(v.id) >= 0) return lokal;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k !== 'gs_gardens' && k !== 'gs_geloescht' && k !== 'gs_garden_sync_queue' && String(localStorage.getItem(k)).indexOf(v.id) >= 0) return lokal;
+      }
+    }
+    return lokal.filter(function (x) { return x !== g; });
+  } catch (_) { return lokal; }
+}
+
 function initDefaultGarden() {
   if (gardens.length > 0) return; // already has gardens
   // v33.72: der Speicher kann mehr wissen als der Arbeitsspeicher (ein Pull, ein
@@ -71317,19 +71356,7 @@ function initDefaultGarden() {
       return;
     }
   } catch (_) {}
-  const now = new Date().toISOString();
-  const defaultGarden = {
-    id: 'gard_default',
-    name: 'Mein Garten',
-    location: '', // will be set by GPS
-    size: 'medium',
-    light: 'part_sun',
-    soil: 'loam',
-    width: null,
-    length: null,
-    created: now,
-    isDefault: true,
-  };
+  const defaultGarden = _gsGartenVorlage();
   gardens.push(defaultGarden);
   saveGardenData();
 
@@ -71341,7 +71368,7 @@ function initDefaultGarden() {
         if (typeof gsReverseGeocode === 'function') {
           gsReverseGeocode(la, lo, function(locObj) {
             if (locObj && locObj.name) {
-              defaultGarden.location = locObj.name;
+              defaultGarden.location = defaultGarden.ortAuto = locObj.name;
               saveGardenData();
             }
           });
@@ -71351,7 +71378,7 @@ function initDefaultGarden() {
     );
   } else if (typeof userLocation !== 'undefined' && userLocation && userLocation.name) {
     // Fallback: zentral gespeicherter Standort
-    defaultGarden.location = userLocation.name;
+    defaultGarden.location = defaultGarden.ortAuto = userLocation.name;
     saveGardenData();
   }
 }
@@ -96007,6 +96034,7 @@ async function gsSyncUserDataOnLogin(anlass){
         if (!Array.isArray(d[par[0]])) return;
         var lok = []; try { lok = JSON.parse(localStorage.getItem(par[1]) || '[]'); } catch(_){}
         if (!Array.isArray(lok)) lok = [];
+        if (par[1] === 'gs_gardens') lok = _gsGartenVorlageWeg(lok, d);   // Brett 4b64
         var m = _gsMergeEintraege(lok, d[par[0]], { schmutzig: !!_gDirty, tomb: _tombLok[par[1]] || {} });
         _gsListeEinspielen(par[1], m.liste);   // v33.59: Sieb, Speicher UND Variable
         if (!m.gleichCloud) _gNeu = true;

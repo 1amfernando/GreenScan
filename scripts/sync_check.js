@@ -2610,6 +2610,7 @@ const melde = (frage, ok, wie) => {
         raus.ernte = out;
         await takt();
       }
+
     } catch (e) { raus.ausnahme = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
     finally {
       window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.fetch = echt.raw; window.showProfileToast = echt.toast; window.gsAgentScheduleNotifications = echt.agent; window._gsSnapshotAuto = echt.snap;
@@ -2998,6 +2999,89 @@ const melde = (frage, ok, wie) => {
     melde('H15c · Die Rolle im Spiegel: ein Lesefehler (kein Empfang) aendert sie nicht — nur eine Antwort des Servers',
       r.length === 0,
       r.length === 0 ? 'Fehler → „expert“ bleibt · Antwort → „staff“ · keine Zeile → „user“ · keine Admin-Marke fuer das naechste Konto · ein Server-Nein gewinnt · Admin-Frage 503: Profil-nein nimmt die Marke nicht, Profil-ja setzt sie' : r.join(' · '));
+  }
+
+  // ── LF2 (Brett 2026-11-19-4b64) · „Mein Garten“, den die APP angelegt hat, weicht den Gaerten der Cloud ──
+  // Der echte Weg: gescheiterter Start-Abgleich → renderGarden legt „Mein Garten“ an → naechster Abgleich
+  // gelingt. Je Lage: was steht danach auf dem Geraet UND in der Cloud? In jeder Lage, in der eine Person
+  // etwas eingetragen hat oder etwas auf den Garten zeigt, bleibt er.
+  const lf2 = await page.evaluate(async () => {
+    const raus = {};
+    const warte = (ms) => new Promise(r2 => setTimeout(r2, ms));
+    const echt = { fetch: window.sbFetch, login: window.sbIsLoggedIn, raw: window.fetch, toast: window.showProfileToast, uid: localStorage.getItem('gs_sb_uid'), snap: window._gsSnapshotAuto };
+    const exp0 = localStorage.getItem('gs_sb_expires'), tok0 = localStorage.getItem('gs_sb_token');
+    const TAB = /\/rest\/v1\/(user_plants|user_gardens|user_app_state)/;
+    let cloud = {}, lesbar = false;
+    const nimm = (tab, body) => { try { cloud[tab] = { data: JSON.parse(body).data, updated_at: new Date().toISOString() }; } catch (_) {} };
+    window.sbFetch = async function (pfad, opts) {
+      opts = opts || {}; const m = (opts.method || 'GET').toUpperCase(), tab = (String(pfad).match(TAB) || [])[1];
+      if (tab && m !== 'GET') { nimm(tab, opts.body); return { data: [{}], error: null, status: 200 }; }
+      if (tab === 'user_gardens' && !lesbar) return { data: null, error: { message: 'Service Unavailable', status: 503 }, status: 503 };
+      return { data: tab && cloud[tab] ? [JSON.parse(JSON.stringify(cloud[tab]))] : [], error: null, status: 200 };
+    };
+    window.fetch = async function (url, opts) {
+      const tab = (String(url).match(TAB) || [])[1];
+      if (tab && opts && opts.body) { nimm(tab, opts.body); return new Response('[{}]', { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+      return echt.raw.apply(this, arguments);
+    };
+    window.sbIsLoggedIn = () => true; window.showProfileToast = () => {}; window._gsSnapshotAuto = () => {};
+    localStorage.setItem('gs_sb_expires', String(Date.now() + 3600e3));
+    if (!tok0) localStorage.setItem('gs_sb_token', 'x.y.z');
+    const T0 = 1767225600000;
+    const beet = { id: 'g_c', name: 'Hochbeet', geaendert: T0 };
+    const kurz = (a) => (a || []).map(g => g.id + ':' + g.name).sort().join(',');
+    const lage = async (gaerten, dazwischen, pflanzungen) => {
+      cloud = { user_gardens: { data: { gardens: gaerten, plantings: pflanzungen || [], plans: [], current: null, gpx_tracks: [] }, updated_at: '2026-11-01T08:00:00.000Z' } };
+      ['gs_gardens', 'gs_plantings', 'gs_geraete', 'gs_garden_plans', 'gs_garden_plan_current', 'gs_gpx_tracks', 'gs_geloescht', 'gs_sync_dirty', 'gs_sync_dirty_at_garden', 'gs_sync_dirty_at_state', 'gs_garden_sync_queue'].forEach(k => localStorage.removeItem(k));
+      localStorage.setItem('gs_sb_uid', 'nutzer-LF2'); localStorage.setItem('gs_last_active_uid', 'nutzer-LF2');
+      gardens = []; plantings = []; editingGardenId = null;
+      window._gsBlobGelesen = {}; window._gsInitialSyncDone = false; window._gsBlobStempel = null; window._gsAbgleichLauf = null;
+      lesbar = false; await gsSyncUserDataOnLogin();
+      try { await renderGarden(); } catch (_) {}
+      const angelegt = kurz(gardens), stempel0 = (gardens[0] || {}).created;
+      if (dazwischen) await dazwischen();
+      lesbar = true; await gsSyncUserDataOnLogin(); await warte(1300);
+      return { angelegt, geraet: kurz(JSON.parse(localStorage.getItem('gs_gardens') || '[]')), variable: kurz(gardens), cloud: kurz(cloud.user_gardens.data.gardens), derselbe: gardens.some(g => g.created === stempel0) };
+    };
+    try {
+      raus.leerWeg = await lage([beet]);
+      raus.gleicheId = await lage([{ id: 'gard_default', name: 'Schrebergarten', location: 'Bern', size: 'large', light: 'sun', soil: 'clay', width: 4, length: 9, isDefault: true, geaendert: T0 }]);
+      raus.keineCloud = await lage([]);
+      raus.nurCloudPflanzung = await lage([beet], null, [{ id: 'pl_c', gardenId: 'gard_default', name: 'Salat', date: '2026-10-01', geaendert: T0 }]);
+      raus.umbenannt = await lage([beet], () => { gardens[0].name = 'Balkon'; saveGardenData(); });
+      raus.ort = await lage([beet], () => { gardens[0].location = 'Thun'; saveGardenData(); });
+      raus.pflanzung = await lage([beet], () => { plantings.push({ id: 'pl_1', gardenId: 'gard_default', name: 'Karotte', date: '2026-10-01' }); saveGardenData(); });
+      raus.geraetDran = await lage([beet], () => { localStorage.setItem('gs_geraete', JSON.stringify([{ id: 'dev1', kind: 'manual', name: 'Topf', garden_id: 'gard_default' }])); });
+      raus.formular = await lage([beet], () => { editingGardenId = 'gard_default'; }); editingGardenId = null;
+      raus.pflanzFenster = await lage([beet], () => { openAddPlanting('gard_default'); const m = document.getElementById('modal-add-planting'); if (m) { m.classList.add('open'); m.style.display = 'flex'; } raus.fensterSichtbar = !!document.getElementById('plant-garden-sel').getClientRects().length; });
+      { const m = document.getElementById('modal-add-planting'); if (m) { m.style.display = ''; } closeModal('modal-add-planting'); }
+    } catch (e) { raus.ausnahme = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
+    finally {
+      window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.fetch = echt.raw; window.showProfileToast = echt.toast; window._gsSnapshotAuto = echt.snap;
+      ['gs_gardens', 'gs_plantings', 'gs_geraete', 'gs_geloescht', 'gs_sync_dirty', 'gs_sync_dirty_at_garden', 'gs_sync_dirty_at_state'].forEach(k => localStorage.removeItem(k)); gardens = []; plantings = []; editingGardenId = null;
+      if (exp0 == null) localStorage.removeItem('gs_sb_expires'); else localStorage.setItem('gs_sb_expires', exp0);
+      if (tok0 == null) localStorage.removeItem('gs_sb_token');
+      if (echt.uid == null) localStorage.removeItem('gs_sb_uid'); else localStorage.setItem('gs_sb_uid', echt.uid);
+    }
+    return raus;
+  });
+  {
+    const f = [];
+    if (lf2.ausnahme) f.push('Ausnahme: ' + lf2.ausnahme);
+    else {
+      const soll = { leerWeg: 'g_c:Hochbeet', gleicheId: 'gard_default:Schrebergarten', keineCloud: 'gard_default:Mein Garten', nurCloudPflanzung: 'g_c:Hochbeet,gard_default:Mein Garten', umbenannt: 'g_c:Hochbeet,gard_default:Balkon',
+        ort: 'g_c:Hochbeet,gard_default:Mein Garten', pflanzung: 'g_c:Hochbeet,gard_default:Mein Garten', geraetDran: 'g_c:Hochbeet,gard_default:Mein Garten',
+        formular: 'g_c:Hochbeet,gard_default:Mein Garten', pflanzFenster: 'g_c:Hochbeet,gard_default:Mein Garten' };
+      if (!lf2.keineCloud.derselbe) f.push('keineCloud: der Garten wurde weggeworfen und neu angelegt');
+      if (!lf2.fensterSichtbar) f.push('Aufbau: das Pflanz-Fenster war nicht sichtbar');
+      Object.keys(soll).forEach(k => {
+        const o = lf2[k];
+        if (o.angelegt !== 'gard_default:Mein Garten') f.push(k + ' · Aufbau: nach dem gescheiterten Start steht „' + o.angelegt + '“ — der Fall misst nichts');
+        if (o.geraet !== soll[k] || o.variable !== soll[k] || o.cloud !== soll[k]) f.push(k + ': erwartet „' + soll[k] + '“ — Geraet „' + o.geraet + '“, Variable „' + o.variable + '“, Cloud „' + o.cloud + '“');
+      });
+    }
+    melde('LF2 · Nach einem gescheiterten Start-Abgleich weicht der von der App angelegte leere „Mein Garten“ den Gaerten der Cloud (und ueberschreibt den gleichnamigen des anderen Geraets nicht) — geaendert, bepflanzt, mit einem Geraet verbunden oder gerade im Formular bleibt er',
+      f.length === 0, f.length === 0 ? 'zehn Lagen, je Geraet, Variable und Cloud' : f.join(' · '));
   }
 
   // ── SPEICHER-V2 Scheibe 3 · die Fakten fuer den Fall „Register“ (gelesen, solange die Seite lebt) ──
