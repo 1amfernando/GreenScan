@@ -230,6 +230,7 @@ const BREITEN = [412, 320];
   await anmeldebildWeg(p);
   for(const t of TABS){ try{await p.evaluate(t=>switchTab(t),t)}catch(e){}
     await p.waitForTimeout(600);
+    await p.evaluate(() => document.getAnimations().forEach(a => { try { if (a.effect.getComputedTiming().endTime !== Infinity) a.finish(); } catch (_) {} }));   // v33.126: Ruhelage, wie in render_check
     const rT = await p.evaluate(SCAN);
     // v33.59: Ziele je Tab und Breite im Bericht — eine abgemeldete App misst sonst still weniger.
     console.log('  ' + BR + ' px · Tab ' + t + ': ' + rT.ziele + ' Ziele');
