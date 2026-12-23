@@ -93,7 +93,7 @@ const TABELLEN = {
   device_readings: { spalten: tabellenSpalten(MIG_GERAETE, 'device_readings'), quelle: 'Migration 20260903 (nicht angewandt)' },
   device_rules: { spalten: tabellenSpalten(MIG_GERAETE, 'device_rules'), quelle: 'Migration 20260903 (nicht angewandt)' },
   device_commands: { spalten: tabellenSpalten(MIG_GERAETE, 'device_commands'), quelle: 'Migration 20260903 (nicht angewandt)', nachgeruestet: nachgeruesteteSpalten(ALLE_MIGRATIONEN, 'device_commands') },
-  device_daily: { spalten: tabellenSpalten(MIG_DAILY, 'device_daily'), quelle: 'Migration 20260905 (nicht angewandt)' },
+  device_daily: { spalten: tabellenSpalten(MIG_DAILY, 'device_daily').concat(nachgeruesteteSpalten(ALLE_MIGRATIONEN, 'device_daily')), quelle: 'Migrationen 20260905 und 20261223 (nicht angewandt)' },
   notifications: { spalten: SNAP.notifications, quelle: 'live ' + SNAP.stand },
   push_send_log: { spalten: SNAP.push_send_log, quelle: 'live ' + SNAP.stand },
   push_subscriptions: { spalten: SNAP.push_subscriptions, quelle: 'live ' + SNAP.stand, nachgeruestet: nachgeruesteteSpalten(ALLE_MIGRATIONEN, 'push_subscriptions') },

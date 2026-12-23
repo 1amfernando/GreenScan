@@ -1350,7 +1350,7 @@ Drei Entscheidungen, jede mit Grund:
 
 Eine Falle beim Bau, gefunden beim Lesen des eigenen Diffs, nicht vom
 Prüfstand: der erste Abgleich las alle Geräte mit EINEM Zeiger (dem
-kleinsten `cloud_bis`). Ein zweites, neu gekoppeltes Gerät hätte seine
+kleinsten `cloud_bis`; seit 23.12.2026 `cloud_seit` nach `received_at`, siehe `docs/VORAUSSICHT.md` §1.1). Ein zweites, neu gekoppeltes Gerät hätte seine
 älteren Werte damit nie gesehen — der Zeiger des ersten stand davor. Jetzt
 liest jedes Gerät ab seinem eigenen Zeitpunkt (ein Aufruf je Gerät), und
 der Fall „Cloud-Abgleich" stellt zwei Geräte, das zweite mit älteren Werten.

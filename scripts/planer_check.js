@@ -1105,6 +1105,56 @@ const FAELLE = [
     },
   },
   {
+    name: 'T11 · Kein Gegenspieler nebenan, auch nicht unter Vor- und Nachkulturen; der Winter ruht nicht, solange geerntet wird; eine Pflanze ohne Tabelleneintrag wirft nichts um',
+    lauf: () => {
+      const f = [], P = (w, a, b, m) => gsP4Plan({ width: a, length: b, light: 'full_sun', soil: {}, level: 'medium', season: 'spring', wishes: w, extra: '', _heute: new Date(2027, m, 1) }), R = q => ({ x: +q.x_m, y: +q.y_m, w: +q.w_m, h: +q.h_m }); let n = 0, folgen = 0;
+      ['Lauch, Federkohl, Rosenkohl, Tomaten', 'Tomaten, Gurken, Bohnen', 'viel Salat', 'Kohlrabi, Radieschen, Karotten'].forEach(w => [[5, 4], [8, 5]].forEach(([a, b]) => [2, 4].forEach(m => { const L = []; P(w, a, b, m).plants.forEach(q => { L.push(q); (q.folge || []).forEach(x => { L.push(x); folgen++; }); }); n++;
+        L.forEach((x, i) => L.slice(i + 1).forEach(y => { if (x.plant_date <= y.harvest_to && y.plant_date <= x.harvest_to && _gsP4Rect(R(x), R(y)) < 0.45 && gsP4Paar(_gsP4K(x.name), _gsP4K(y.name)) < 0) f.push(w + ' ' + a + '×' + b + ': ' + x.name + ' neben ' + y.name); })); })));
+      const plan = P('Lauch, Federkohl, Rosenkohl, Tomaten', 5, 4, 2), W = gsPlanWelt(plan), wi = _gsPlanZeiten(plan, W).filter(z => /Winter 2027/.test(z.t))[0]; if (!wi || !/weiter: .*(Lauch|Grünkohl)/.test(_gsZeitKarte(wi, W).replace(/<[^>]+>/g, ' '))) f.push('Winter: ' + (wi && _gsZeitKarte(wi, W).replace(/<[^>]+>/g, ' ')));
+      const fremd = JSON.parse(JSON.stringify(plan)); fremd.plants.slice(0, 4).forEach(q => { q.name = 'Wunderknolle'; q.latin = ''; q.folge = []; }); if (!/Gartenjahr/.test(gsPlanUeberblickBlock(fremd))) f.push('unbekannte Pflanze');
+      return { ok: !f.length, warum: f.slice(0, 5).join(' · '), info: n + ' Pläne, ' + folgen + ' Vor- und Nachkulturen' };
+    },
+  },
+  {
+    name: 'T12 · Abgleich ohne Verlust: voller Speicher hält den Zeiger an, zwei Geräte im Fünf-Minuten-Takt behalten jede Regensumme, die Cloud-Sicherung behauptet keine Messwerte, Gelöschtes bleibt gelöscht, ein Abend ist kein ganzer Tag',
+    lauf: async () => {
+      const f = [], K = ['gs_geraete', 'gs_messwerte', 'gs_sensor_tage', 'gs_geraete_regeln', 'gs_sb_token', 'gs_sb_user_id'], alt = {}, sb = window.sbFetch, bereit = window._gsCloudBereit, setz = localStorage.setItem; K.forEach(k => { alt[k] = localStorage.getItem(k); });
+      const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222', heute = new Date(); heute.setHours(0, 0, 0, 0); const T = (n, min) => { const d = new Date(heute); d.setDate(d.getDate() - n); d.setMinutes(min); return d.toISOString(); };
+      let ger = [A, B], werte = [], tage = [], loeschGeht = true;
+      try {
+        window._gsCloudBereit = () => 'u1';
+        window.sbFetch = async (p, o) => { const q = decodeURIComponent(p), v = k => (q.match(new RegExp('[?&]' + k + '=(?:eq\\.|gte\\.)?([^&]*)')) || [])[1]; if ((o || {}).method === 'DELETE') { if (!loeschGeht) return { data: null, error: { message: 'offline', status: 0 } }; ger = ger.filter(x => x !== v('id')); return { data: [{ id: v('id') }], error: null }; }
+          if (/device_readings\?/.test(q)) return { data: werte.filter(z => z.device_id === v('device_id') && z.received_at >= v('received_at')).sort((x, y) => x.received_at < y.received_at ? -1 : x.received_at > y.received_at ? 1 : x.ts < y.ts ? -1 : 1).slice(+v('offset'), +v('offset') + +v('limit')), error: null };
+          if (/device_daily\?/.test(q)) return { data: tage.filter(z => z.device_id === v('device_id')), error: null }; if (/devices\?/.test(q)) return { data: ger.map(id => ({ id, kind: 'gs_soil', name: id === A ? 'Eins' : 'Zwei', status: 'active', paired_at: T(9, 0), capabilities: { metrics: [] } })), error: null }; return { data: [], error: null }; };
+        const leer = () => ['gs_geraete', 'gs_messwerte', 'gs_sensor_tage', 'gs_geraete_regeln'].forEach(k => localStorage.removeItem(k)), ab = () => gsGeraeteCloudAbgleich({ erzwingen: true });
+        leer(); [A, B].forEach(id => { for (let n = 5; n > 0; n--) for (let m = 0; m < 1440; m += 5) ['rain', 'soil_temp'].forEach(k => werte.push({ device_id: id, metric: k, ts: T(n, m), received_at: T(n, m), value: k === 'rain' ? 0.1 : 12, quality: 2 })); }); await ab();
+        [A, B].forEach(id => { const t = gsSensorTage(id, 'rain'), l = Object.keys(t).map(k => Math.round(t[k][0] * 10) / 10); if (l.length !== 5 || l.some(x => x !== 28.8)) f.push('Regen ' + (id === A ? 1 : 2) + ': ' + l); });
+        const st = gsSnapshotBuildState(); leer(); await gsSnapshotRestore({ still: true, st: JSON.parse(JSON.stringify(st)) }); if ((gsGeraete()[0] || {}).cloud_seit) f.push('Sicherung bringt den Zeiger mit'); if (!gsGeraete().length) f.push('Sicherung ohne Geräte');
+        await ab(); if (Object.keys(gsSensorTage(A, 'rain')).length !== 5) f.push('nach der Sicherung ' + Object.keys(gsSensorTage(A, 'rain')).length + ' Tage');
+        leer(); ger = [A]; werte = [1, 2, 3].map(m => ({ device_id: A, metric: 'soil_temp', ts: T(1, m), received_at: T(1, m), value: 9, quality: 2 })); await ab(); const z0 = gsGeraete()[0].cloud_seit; for (let m = 10; m < 20; m++) werte.push({ device_id: A, metric: 'soil_temp', ts: T(1, m), received_at: T(1, m), value: 9, quality: 2 });
+        for (const voll of ['gs_sensor_tage', 'gs_messwerte']) { Object.defineProperty(localStorage, 'setItem', { configurable: true, writable: true, value: (k, v) => k === voll ? false : setz.call(localStorage, k, v) }); const r = await ab(); Object.defineProperty(localStorage, 'setItem', { configurable: true, writable: true, value: setz }); if (r.ok || gsGeraete()[0].cloud_seit !== z0) f.push('voll (' + voll + '): ' + r.ok + ', Zeiger ' + (gsGeraete()[0].cloud_seit !== z0 ? 'rückt vor' : 'bleibt')); } await ab(); if (gsMesswerte(A).length !== 13) f.push('nach dem Platzschaffen ' + gsMesswerte(A).length + ' von 13');
+        tage = [{ device_id: A, metric: 'air_temp', tag: T(3, 720).slice(0, 10), value: 5, min_value: 4, max_value: 6, n: 24, stunden: 2 }]; await ab(); const t = gsSensorTage(A, 'air_temp'), k = Object.keys(t)[0]; if (!k || t[k][3] !== 2) f.push('24 Werte an einem Abend: ' + JSON.stringify(t));
+        loeschGeht = false; gsGeraetLoeschen(A); await new Promise(r => setTimeout(r, 20)); await ab(); if (gsGeraete().length) f.push('Gelöschtes kommt zurück'); loeschGeht = true; await ab(); await new Promise(r => setTimeout(r, 20)); if (ger.length) f.push('Löschen wird nicht nachgeholt'); await ab(); if (_gsStSpeicher().weg) f.push('Löschmarke bleibt ewig');
+        return { ok: !f.length, warum: f.join(' · '), info: '5 × 28,8 mm je Gerät' };
+      } finally { window.sbFetch = sb; window._gsCloudBereit = bereit; Object.defineProperty(localStorage, 'setItem', { configurable: true, writable: true, value: setz }); K.forEach(k => { if (alt[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, alt[k]); }); }
+    },
+  },
+  {
+    name: 'T13 · „Sensor“ steht nur an Gemessenem: ein Regenmesser misst keine Temperatur und lehrt keinen Boden, ein alter oder gestörter Wert ist nicht „heute“, ohne Vorhersage keine Vorhersage; eine Animation rechnet mit der Giessweise des Plans',
+    lauf: async () => {
+      const f = [], K = ['gs_geraete', 'gs_messwerte', 'gs_sensor_tage', 'gs_welt_wetter'], alt = {}, ag = gardens, ap = plantings, warte = ms => new Promise(r => setTimeout(r, ms)); K.forEach(k => { alt[k] = localStorage.getItem(k); localStorage.removeItem(k); });
+      try {
+        gardens = [{ id: 'gR', name: 'R', width: 4, length: 3, light: 'full_sun', soil: 'loam' }]; plantings = []; localStorage.setItem('gs_geraete', JSON.stringify([{ id: 'r', kind: 'gs_soil', name: 'Regen', garden_id: 'gR', status: 'active', capabilities: { metrics: [] } }]));
+        const heute = new Date(); heute.setHours(0, 0, 0, 0); const T = (n, h) => { const d = new Date(heute); d.setDate(d.getDate() - n); d.setHours(h); return d.toISOString(); }, g = gsGeraete()[0], l = []; for (let n = 40; n > 0; n--) for (let h = 0; h < 24; h += 2) l.push({ metric: 'rain', ts: T(n, h), wert: 0.1 }); _gsMesswerteAnhaengen(g, l, {});
+        const plan = gsP4Plan({ width: 4, length: 3, light: 'full_sun', soil: {}, level: 'medium', season: 'spring', wishes: '3 Tomaten, Basilikum, Salat', extra: '', _heute: new Date(2027, 2, 1) }), erst = plan.plants.map(x => x.plant_date).sort()[0], dt = _gsTage(_gsPD(erst), heute) - 60, sch = x => ['sow_date', 'plant_date', 'harvest_from', 'harvest_to'].forEach(k => { if (x[k]) x[k] = _gsDayKey(_gsP4Plus(_gsPD(x[k]), dt)); }); plan.plants.forEach(x => { sch(x); (x.folge || []).forEach(sch); }); delete plan._C; delete plan._W; if (plan.start) delete plan.start; plan.gartenId = 'gR'; plan.giessart = 'regen'; const W = gsWelt(plan); if (_gsTage(W.start, heute) < 40) f.push('Aufbau: Plan beginnt ' + _gsDayKey(W.start)); const i = W.ix(_gsP4Plus(heute, -5)), q = w => _gsWeltQuelle(W, i, w).t; if (q('') === 'Sensor' || q('bt') === 'Sensor' || q('bf') === 'Sensor' || W.umwelt.gelernt) f.push('nur Regen: ' + [q(''), q('bt'), q('bf'), JSON.stringify(W.umwelt.gelernt)]);
+        const V = gsFilmVorschlaege(W); if (V.some(x => x.id === 'sensor')) f.push('Film „gemessen“ ohne Messung'); localStorage.setItem('gs_welt_wetter', JSON.stringify({ ts: Date.now(), lat: 47, lng: 8, t0: _gsDayKey(_gsP4Plus(heute, -9)), tx: Array(8).fill(9), tn: Array(8).fill(2), r: Array(8).fill(0), so: Array(8).fill(3), bt: [], bf: [] })); const W2 = gsWelt(Object.assign({}, plan, { klima: { lat: 47, lon: 8 } })); if (gsFilmVorschlaege(W2).some(x => x.id === 'voraus')) f.push('Vorhersage ohne Vorhersage');
+        localStorage.removeItem('gs_messwerte'); _gsMesswerteAnhaengen(g, [{ metric: 'soil_moisture', ts: T(3, 5), wert: 41 }, { metric: 'soil_moisture', ts: new Date(Date.now() - 36e5).toISOString(), wert: 0, quality: 0 }], {}); if (gsGartenSensoren(gardens[0]).length) f.push('alt oder gestört als heute: ' + JSON.stringify(gsGartenSensoren(gardens[0])));
+        const p = _gsFilmPruefen({ titel: 'x', szenen: [{ werk: 'wasser', von: 10, bis: 20 }] }, W); if (p.szenen[0].giessen !== null || p.szenen[0].szenario !== null) f.push('fehlende Angabe wird erfunden'); gsSimOeffnen(plan); for (let n = 0; n < 100 && !window._gsSim; n++) await warte(100); const S = window._gsSim; if (!S) return { ok: false, warum: 'Simulation geht nicht auf' }; S.film({ titel: 'x', szenen: [{ werk: 'wasser', von: 10, bis: 20 }] }); if (S.welt().opt.giessen !== 'regen') f.push('Animation giesst, obwohl der Plan nur Regen kennt'); S.filmZu();
+        return { ok: !f.length, warum: f.join(' · ') };
+      } finally { try { gsSimZu(); } catch (_) {} K.forEach(k => { if (alt[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, alt[k]); }); gardens = ag; plantings = ap; }
+    },
+  },
+  {
     name: 'V4 · selbst gezeichnet: der Umriss aus der Zeichenfläche ergibt Beete, die ganz darin liegen, und einen Plan mit Pflanzen',
     lauf: async () => {
       const f = [], alt = { tw: localStorage.getItem('gs_garden_twin'), w: window.gsPPfetchWeather, a: window.gsPPloadAgronomy, p: window.gsPromptModal, n: window.prompt };

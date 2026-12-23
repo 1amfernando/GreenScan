@@ -39,6 +39,12 @@ der Deckel liegt bei fünf Jahren. **Gelesen wird nur über `gsSensorTage(geraet
 - Ist der Speicher voll, bleibt der Zeiger stehen, und der nächste Abgleich holt dieselben Werte noch einmal.
 - Bodenfeuchte im Planer hat dieselben Grenzen wie hier: 25 Vol.-% sind in Sand nass, in Ton trocken.
 
+- Ein Tag wird aus allem gerechnet, was ein Abgleich gesehen hat, nie aus dem Rest einer Seite. Die letzten zehn Tage kommen dazu bei jedem
+  Abgleich aus `device_daily` (mit `stunden`): der Server hat jeden Rohwert.
+- Die Cloud-Sicherung trägt Geräte, aber keine Messwerte. Beim Zurückholen fällt der Zeiger darum weg.
+- Ein hier gelöschtes Gerät steht in `weg`, bis es auch auf dem Server weg ist.
+- „Sensor“ heisst eine Zahl nur, wenn genau diese Grösse gemessen wurde (`W.q`: Luft, Bodentemperatur, Bodenfeuchte, Regen je für sich).
+
 **Lernen** (`_gsWeltLernen`): Je Monat mit mindestens zehn Messtagen merkt sich die Rechnung, um wie viel der eigene Boden wärmer oder
 kälter war als gerechnet (Summe geteilt durch Tage + 10), und startet von dort. Nur Tage mit gemessener Luft zählen, sonst würde ein
 heisser Sommer als Eigenschaft des Bodens gelernt.

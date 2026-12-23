@@ -27,8 +27,9 @@ durch dieselbe Sperre (`_gsP4Sperre`) wie der eigene Vorschlag; Abgelehntes steh
 | Verstehen | `gsP4Wunsch(wunsch, extra)` | Mengen, „ohne …", Allergie, 12 Gruppen, Ziele, Personen; de mit Mundart, fr, it, en. Unbekanntes steht in `offen` und wird gezeigt |
 | Auswahl | `_gsP4Waehlen` | Fenster (`_gsP4Fenster`: ab heute, Höhe, Glas, Frost), Licht, Boden, Stufe, Fruchtfolge, Saatgut, Verträglichkeit |
 | Mengen | `_gsP4Mengen` | ganze Reihen; passt ein Wunsch nicht, steht die Zahl da, die passt |
-| Setzen | `_gsP4Setzen` | Beete höchstens 1,4 m breit mit 35 cm Weg; Suchlauf mit festem Startwert: Gegenspieler ab 50 cm, Hohes nach Norden, gemessener Schatten |
-| Vor- und Nachkultur | `_gsP4Folge` | andere Familie, Fenster passt, wird vor dem Räumen geerntet |
+| Setzen | `_gsP4Setzen` | Beete höchstens 1,4 m breit mit 35 cm Weg; Suchlauf mit festem Startwert: Gegenspieler ab 50 cm, Hohes nach Norden, gemessener Schatten. Füllt eine Kultur ein ganzes Beet, tauschen die Beete als Ganzes |
+| Vor- und Nachkultur | `_gsP4Folge` | andere Familie, Fenster passt, wird vor dem Räumen geerntet. `C.folgen` merkt sich jede gesetzte Vor- und Nachkultur: auch sie steht nie zur selben Zeit neben einem Gegenspieler |
+| Wasser | `_gsP4Wasser(plan)` | Liter pro Woche aus derselben Tagesrechnung wie die Simulation (`docs/VORAUSSICHT.md`), nie aus einer zweiten Formel |
 | Nachprüfung | `_gsP4Sauber` | nur wenn alles im Beet und nichts übereinander liegt, gilt die Lage — sonst setzt der alte Platzierer |
 
 **Giftlinie:** keine der 112 Kulturen steht in der Artenliste ab Stufe 3. Ein giftiger Name wird nie zu einer Kultur, die er nur im
@@ -57,7 +58,8 @@ Pflanztag und Ernte, keine Vorhersage. Boden, Wasser, Klima, Nachbarn und Animat
 
 ## 5 · Prüfstand und offene Punkte
 
-`planer_check` „V4 · …" (dreizehn Fälle, darunter 240 Pläne über Grösse, Form, Licht, Jahreszeit und Wunsch) und `contrast_check`
+`planer_check` „T1" bis „T11" (Haustier nur nach Angabe, Zeit, Mengen, Fruchtfolge, Gartenform, jede Einstellung wirkt, Verschieben im Plan,
+Sensordaten bleiben, kein Gegenspieler nebenan) und „V4 · …" (dreizehn Fälle, darunter 240 Pläne über Grösse, Form, Licht, Jahreszeit und Wunsch) und `contrast_check`
 (`planer-v4`, `planer-wuensche`, `simulation`).
 
 Nicht geprüft: ein echtes Telefon (Bildrate, Fingergesten) und eine echte KI-Antwort. Offen: die Sorte wird nicht gegen eine Liste
