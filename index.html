@@ -42330,10 +42330,11 @@ function closeScanChat() {
 // Gift-Gegenprobe (_gsLinaSicherheit) bleibt, wie sie ist — sie bekommt die gescannte Art wie in der Frage genannt
 // (R4-1, wie der Scan-Chat), auch ohne Einblick: sie läuft auf dem Gerät (wie die eigenen Pflanzen, v33.74). Seit der
 // Lese-Prüfung von #384 in einem ZWEITEN Durchgang nach der Basis (_gsLinaScanBezugWarnung), wie A1b.
-var GS_LINA_SCAN_MAX = 991;      // die SCAN-Zeile — ganze Teile fallen weg, nie ein halber (v33.39); der Kopf zählt mit und
+var GS_LINA_SCAN_MAX = 1053;     // die SCAN-Zeile — ganze Teile fallen weg, nie ein halber (v33.39); der Kopf zählt mit und
                                  // wuchs mit der Lese-Prüfung von #384 (F7) um 60 Zeichen, der Deckel mit ihm: 900 → 960, für den
                                  // Inhalt bleibt gleich viel Platz (sonst fiel in SL2 der letzte Hinweis der Prüfung weg);
-                                 // 960 → 991: „Pilz — nur nach Pilzkontrolle.“ (31 mit Leerzeichen) verdrängte sonst eine giftige Verwechslung (SL52)
+                                 // 960 → 1053: „Pilz — nur nach Pilzkontrolle“ (31 Zeichen, einmal beim Namen oder bei bis zu drei Möglichkeiten)
+                                 // verdrängte sonst eine giftige Verwechslung (SL52)
 var GS_LINA_SCAN_ALT_MAX = 3;    // so viele andere Möglichkeiten wie der Streifen im Ergebnis (_gsAltGefahr)
 function _gsHtmlText(html) {
   try {
@@ -42531,9 +42532,12 @@ function _gsScanLinaZeile(r, tier) {
     var conf = ohneNamen ? null : _gsScanKonfidenz(r);
     var haupt = ohneNamen ? null : _gsScanLinaListe(r);
     teile.push(ohneNamen ? 'Nicht bestimmt: die KI nannte keine Art, nur Möglichkeiten.' : nm(r) + (conf != null ? ', ' + Math.round(conf) + ' % sicher' : '') + mit(liste(haupt)) + '.');
-    // Ein Pilz, den die Liste nicht als giftig führt: „essbar“ stand hier ohne die Pilzkontrolle. Bei einem giftigen klänge der Satz wie
-    // eine Erlaubnis unter Vorbehalt, bei einer Tierfrage wie eine Zusage — dort steht er nicht.
-    if (!tier && !ohneNamen) { var _pz = _gsListeZumEssen(r); if (_pz.pilz && _pz.zustand !== 'giftig') teile.push('Pilz — nur nach Pilzkontrolle.'); }
+    // Ein Pilz, den die Liste essbar führt (oder nicht kennt): „essbar“ stand hier ohne die Pilzkontrolle. Bei einem giftigen und bei „nicht
+    // als essbar geführt“ klänge der Satz wie eine Erlaubnis unter Vorbehalt, bei einer Tierfrage wie eine Zusage — dort steht er nicht.
+    // Steht er nicht beim Namen, trägt ihn jede essbare Möglichkeit („Wiesenchampignon … essbar“ hinter dem Grünen Knollenblätterpilz).
+    var nurKontrolle = function (x) { if (tier) return false; var z = _gsListeZumEssen(x); return z.pilz && z.zustand !== 'giftig' && z.zustand !== 'nicht_essbar'; };
+    var pilzDa = !ohneNamen && nurKontrolle(r);
+    if (pilzDa) teile.push('Pilz — nur nach Pilzkontrolle.');
     // Eine Warnung der KI bleibt eine Warnung (S1), auch bei Stufe 0 — dieselbe Rechnung wie der Scan-Chat (_gsScanKiWarnung,
     // B2-LINA): eine Stufe über der Liste, „giftig“ ohne erfundene Zahl, „nicht essbar“ gegen eine Liste, die die Art essbar führt.
     var kw = _gsScanKiWarnung(r, haupt), kwT = [];
@@ -42550,7 +42554,7 @@ function _gsScanLinaZeile(r, tier) {
     if (_vw) teile.push('Verwechslung laut KI: ' + _vw);
     var alts = ohneNamen ? altsO : (Array.isArray(r.alternatives) ? r.alternatives : []).filter(function (a) { return a && (a.name || a.latin); });
     alts.slice(0, GS_LINA_SCAN_ALT_MAX).forEach(function (a, i) {
-      teile.push((i === 0 ? (ohneNamen ? 'Möglichkeiten laut KI: ' : 'Andere Möglichkeiten laut KI: ') : '') + nm(a) + mit(liste(_gsScanLinaListe(a))) + '.');
+      teile.push((i === 0 ? (ohneNamen ? 'Möglichkeiten laut KI: ' : 'Andere Möglichkeiten laut KI: ') : '') + nm(a) + mit(liste(_gsScanLinaListe(a))) + (!pilzDa && nurKontrolle({ name: a.name, latin: a.latin }) ? '; Pilz — nur nach Pilzkontrolle' : '') + '.');
     });
     if (alts.length > GS_LINA_SCAN_ALT_MAX) teile.push('(+' + (alts.length - GS_LINA_SCAN_ALT_MAX) + ' weitere Möglichkeiten)');
     (tier ? (Array.isArray(r._linaHinweiseTier) ? r._linaHinweiseTier : []) : (Array.isArray(r._linaHinweise) ? r._linaHinweise : [])).forEach(function (h, i) {
@@ -105312,6 +105316,9 @@ function gsLinaFotoWegSchliessen() { window._gsLinaFotoWegOffen = false; gsLinaR
 function gsLinaFotoWahl(ziel) {
   if (ziel !== 'scan' && ziel !== 'doktor') return;
   var inp = document.getElementById('gs-lina-input');
+  // Der Notfall wurde erst nach dem Aufklappen getippt: der erste Tipp zeigt die Nummer, der zweite führt weiter
+  var stufe = _gsNotfallStufe(String(inp ? inp.value : '').toLowerCase());
+  if (stufe !== 'keiner' && !document.querySelector('[data-lina-foto-notfall="' + stufe + '"]')) { gsLinaRender(!!window._gsLinaSending); return; }
   _gsLinaFotoFrageMerken(inp ? inp.value : '');
   window._gsLinaFotoWegOffen = false;
   gsLinaDispatch({ tool: ziel === 'scan' ? 'open_scanner' : 'open_doctor', args: {} });

@@ -12222,6 +12222,13 @@ const FAELLE = [
             const n = sl.ansicht().querySelector('[data-lina-foto-notfall="' + stufe + '"]');
             if (!n || !/Tox Info Suisse:? 145/.test(n.textContent) || /\*\*/.test(n.textContent) || n.parentNode.firstElementChild !== n) f.push('(b3) ' + stufe + ': die 145 steht nicht zuoberst in der Auswahl');
           }
+          // … und wer ihn erst nach dem Aufklappen tippt, sieht sie beim ersten Tipp auf ein Werkzeug; der zweite führt weiter
+          await sl.neu(); sl.foto().click(); await sl.warte(30); document.getElementById('gs-lina-input').value = 'Mein Kind hat Tollkirschen gegessen';
+          const wahl = () => document.querySelector('#gs-lina-scroll [data-lina-foto-wahl="scan"]');
+          wahl().click(); await sl.warte(60);
+          if (!sl.linaOffen() || sl.scannerAktiv() || !document.querySelector('[data-lina-foto-notfall="dringend"]') || !/Tollkirschen/.test(sl.feld())) f.push('(b3) nach dem Aufklappen getippt: der erste Tipp zeigt die 145 nicht');
+          else { wahl().click(); if (!await sl.bis(() => sl.scannerAktiv() && !sl.linaOffen(), 4000)) f.push('(b3) der zweite Tipp führt nicht zum Scanner'); }
+          try { switchTab('home'); } catch (_) {}
           // (b4) 📷, während Lina noch antwortet: die zweite Frage kommt nach ihrem Senden nicht noch einmal
           await sl.neu(); sl.warten = 900; document.getElementById('gs-lina-input').value = 'Hallo'; const l4 = gsLinaSend(); await sl.warte(60);
           await sl.weg(Q, 'scan'); await l4; await sl.warte(60); sl.warten = 0;
@@ -12383,6 +12390,17 @@ const FAELLE = [
         if (_gsScanLinaZeile(R(ch), true).indexOf(P) >= 0) f.push('bei einer Tierfrage steht der Satz');
         const g = _gsScanLinaZeile(R(kn)); if (g.indexOf(P) >= 0 || !/TÖDLICH giftig/.test(g)) f.push(kn.name + ' (tödlich): „' + nach(g).slice(0, 160) + '“');
         if (_gsScanLinaZeile({ name: 'Zzz Pilzling', latin: 'Zzzus fungosus', category: 'Pilz', confidence: 60, alternatives: [] }).indexOf(P) < 0) f.push('ausserhalb der Liste, Kategorie „Pilz“ der KI: der Satz fehlt');
+        // „nicht als essbar geführt“: kein Satz, er klänge wie eine Erlaubnis. Über ALLE Pilze der Liste, mit genau einer erlaubten Lesart
+        let n0 = 0, n1 = 0;
+        for (const e of DB) { if (!e || e._eigen || e._unverified || e.cat !== 'pilz' || !e.lat) continue;
+          const y = _gsScanLinaZeile(R(e)), hat = y.indexOf(P) >= 0, ess = /— Liste: [^.;]*, essbar\./.test(y) && !/— Liste: (giftig|stark|TÖDLICH)/.test(y);
+          if (hat && !ess) { if (n0++ < 3) f.push(e.name + ' trägt den Satz ohne „essbar“: „' + nach(y).slice(0, 110) + '“'); } else if (ess && !hat) { if (n0++ < 3) f.push(e.name + ' essbar ohne den Satz'); } else if (hat) n1++; }
+        if (n1 < 200) f.push('Aufbau: nur ' + n1 + ' essbare Pilze gemessen');
+        // hinter einem tödlichen Pilz trägt die essbare Möglichkeit den Satz; hinter einem essbaren steht er nur einmal, beim Namen
+        const AL = [{ name: ch.name, latin: ch.lat, confidence: 9 }, { name: he.name, latin: he.lat, confidence: 5 }];
+        const zk = _gsScanLinaZeile(R(kn, { alternatives: AL }));
+        if (zk.split('nur nach Pilzkontrolle').length !== 2 || zk.indexOf(', essbar; Pilz — nur nach Pilzkontrolle.') < 0) f.push('Möglichkeit hinter ' + kn.name + ': „…' + zk.slice(-170) + '“');
+        if (_gsScanLinaZeile(R(ch, { alternatives: AL })).split('nur nach Pilzkontrolle').length !== 2) f.push('der Satz steht nicht genau einmal');
         // der Satz verdrängt am Deckel keine giftige Möglichkeit: dieselbe Zeile ohne ihn darf nichts nennen, was mit ihm fehlt
         const lang = _gsScanLinaZeile({ name: 'Wiesen-Champignon', latin: 'Agaricus campestris', category: 'pilz', confidence: 78, toxicity: 0, edible: true,
           warning: 'Nur nach Kontrolle durch eine Pilzkontrollstelle essen. Junge Exemplare sind leicht mit tödlich giftigen Knollenblätterpilzen zu verwechseln, immer die Lamellenfarbe prüfen.',
@@ -12390,7 +12408,7 @@ const FAELLE = [
           alternatives: [{ name: 'Grüner Knollenblätterpilz', latin: 'Amanita phalloides', confidence: 9 }, { name: 'Anis-Champignon', latin: 'Agaricus arvensis', confidence: 8 }, { name: 'Karbol-Champignon', latin: 'Agaricus xanthodermus', confidence: 5 }] });
         if (lang.length <= 920) f.push('Aufbau: die lange Zeile stiesse auch an den alten Deckel nicht (' + lang.length + ' Zeichen)');
         if (!/Karbol-Champignon \(Agaricus xanthodermus\) — Liste: giftig/.test(lang)) f.push('der Satz verdrängt den giftigen Karbol-Champignon: „…' + lang.slice(-170) + '“');
-        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: ch.name + ' und ein Pilz ausserhalb der Liste: ja · Heidelbeere, Tierfrage, ' + kn.name + ': nein · am Deckel bleibt der Karbol-Champignon' };
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: ch.name + ' und ein Pilz ausserhalb der Liste: ja · Heidelbeere, Tierfrage, ' + kn.name + ': nein · alle essbaren Pilze der Liste (' + n1 + ') ja, „nicht als essbar geführt“ nie · auch bei einer essbaren Möglichkeit · am Deckel bleibt der Karbol-Champignon' };
       }));
 
       // SL53 · Klassenwächter: in Linas Sende- und Zeichenweg kein Foto und kein Dateiwähler, auf einem Rückweg kein Senden
