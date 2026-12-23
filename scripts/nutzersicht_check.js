@@ -1150,8 +1150,12 @@ const FAELLE = [
       if (pop('gefahr').indexOf('Gefahr') < 0) klagen.push('(a) das Kartenfenster sagt nicht „Gefahr“');
       gsOpenMyFinds(); await warte(300);
       const li = Array.from(document.querySelectorAll('#gs-myfinds-list > div')).find(d => /Fund gefahr/.test(d.textContent)); if (!li || li.textContent.indexOf('⚠️') < 0) klagen.push('(a) „Meine Funde“ zeigt den Gefahr-Punkt als ' + (li ? li.textContent.trim().slice(0, 4) : 'nichts'));
+      // „Meine Funde“ ohne Spiegel (neues Gerät, Karte nie offen) und ohne Vermerk (das Gerät, auf dem der Fund entstand)
+      const listeKat = async (spiegel) => { localStorage.setItem('greenscan_markers', spiegel); const l = await gsMapFinds.list(), m = {}; l.forEach(f => { m[f.species_name] = f.category; }); return KAT.filter(k => m['Fund ' + k] !== k); };
+      const f1 = await listeKat('[]'); if (f1.length) klagen.push('(a) „Meine Funde“ ohne Spiegel falsch: ' + f1);
       // (b) Bestand: die Zeilen tragen keinen Vermerk. Das zweite Geraet sagt „Sonstiges“; hat das erste Geraet die Karte geladen, stimmt es ueberall
       c.rows.forEach(z => { z.species_id = null; });
+      const f2 = await listeKat(erstes); if (f2.length) klagen.push('(b) „Meine Funde“ am Ursprungsgerät falsch: ' + f2);
       await zweites('(b) ohne Vermerk', k => ['pilz', 'baum', 'pflanze'].indexOf(k) >= 0 ? k : 'sonstiges');
       if (!/Sonstiges/.test(pop('sonstiges'))) klagen.push('(b) das Kartenfenster sagt nicht „Sonstiges“');
       const falsch = w.spiegel().map(x => Object.assign({}, x, { cat: ['pilz', 'baum'].indexOf(x.cat) >= 0 ? x.cat : 'pflanze' }));   // so liegt es heute auf dem zweiten Geraet
