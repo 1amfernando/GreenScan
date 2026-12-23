@@ -1924,7 +1924,7 @@ const FAELLE = [
         '.well-known': 'assetlinks.json — die Android-App weist sich damit aus',
       };
       const DATEI_OEFFENTLICH = /^(index\.html|install\.html|offline\.html|privacy\.html|404\.html|manifest\.json|sw\.js|robots\.txt|sitemap\.xml|_headers|_redirects|favicon\.ico|favicon-\d+\.png|apple-touch-icon\.png)$/;
-      const OHNE_BELANG = { '.gitignore': 'eine Liste von Dateinamen, kein Inhalt' };
+      const OHNE_BELANG = { '.gitignore': 'eine Liste von Dateinamen, kein Inhalt', 'netlify.toml': 'Bau-Anweisung fuer Netlify, kein Inhalt' };
       let eintraege;
       try {
         const aus = require('child_process').execFileSync('git', ['ls-files'], { cwd: wurzel, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });

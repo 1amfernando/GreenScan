@@ -1,7 +1,7 @@
 ### 2026-12-23 v33.133 — Sammelstand: alles Fertige aus sieben PRs auf einem Stand
 
 Auftrag Fernando, 22.12.2026: alle Sitzungen schliessen ihre offenen Aufträge ab, das Fertige wird gesammelt, geprüft und
-freigegeben. Basis: main `fb07652` (v33.129). Die Nummer v33.133 lässt v33.130–v33.132 den Sitzungen, denen sie versprochen sind.
+freigegeben. Basis: main `daf21a8` (v33.129, mit #424). Die Nummer v33.133 lässt v33.130–v33.132 den Sitzungen, denen sie versprochen sind.
 
 | PR | Kopf | Inhalt | Eigene Notiz steht unter |
 |---|---|---|---|
