@@ -106334,17 +106334,17 @@ var GS_FRISTEN = [
   },
   {
     // v33.59: am 31.12. um 23:00 UTC vergibt der Cron quiz-top3-yearend ein Jahr Pro an die
-    // drei Ersten der Rangliste. Bis zur Migration 20261110_sicherheit_quiz_punkte.sql zaehlt
-    // der Server dafuer jede richtige Antwort auf jede Frage — die Rangliste ist faelschbar.
+    // drei Ersten. Seit dem 23.12.2026 sind 20260907_quiz_antwort_formate.sql und
+    // 20261110_sicherheit_quiz_punkte.sql live: gezaehlt wird nur die Frage des Tages, nach ihrer Loesung.
     // Das Datum gehoert in eine Liste, die jemand liest (v33.58, ki_modelle).
     id: 'quiz_jahrespro',
     titel: 'Jahres-Pro für die Quiz-Top-3',
     art: 'datum',
     datum: '2026-12-31',
-    gemessen: '10.11.2026',
-    quelle: 'Live-Datenbank, nur lesend: Cron quiz-top3-yearend (31.12., 23:00 UTC) ruft fn_grant_quiz_top3_pro',
-    was: 'Die drei Ersten der Quiz-Rangliste bekommen ein Jahr Pro. Solange die Migration fehlt, zählt dafür jede richtige Antwort auf jede Frage — nicht nur die Frage des Tages.',
-    tun: 'Vorher die Migration 20261110_sicherheit_quiz_punkte.sql anwenden (docs/FUER-FERNANDO.md §30). Danach das Datum hier und in docs/RISIKEN.md auf das nächste Jahr ziehen.'
+    gemessen: '23.12.2026',
+    quelle: 'Live-Datenbank, nur lesend: Cron quiz-top3-yearend (31.12., 23:00 UTC) ruft fn_grant_quiz_top3_pro; Kontrollabfrage aus docs/QUIZ-EINSPIELEN.md: 0 falsch gewertet',
+    was: 'Die drei Ersten der Quiz-Rangliste bekommen am 31.12. um 23:00 UTC von selbst ein Jahr Pro. Die Quiz-Migrationen sind seit dem 23.12.2026 eingespielt: Es zählen nur richtige Antworten auf die Frage des Tages.',
+    tun: 'Kurz vor der Vergabe die Kontrollabfrage aus docs/QUIZ-EINSPIELEN.md laufen lassen: „falsch_gewertet“ muss überall 0 sein. Nach der Vergabe das Datum hier und in docs/RISIKEN.md auf das nächste Jahr ziehen.'
   },
   {
     id: 'quiz_vorrat',
