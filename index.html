@@ -105388,7 +105388,10 @@ window.gsLinaProfilSetzen = gsLinaProfilSetzen; window.gsLinaProfilLoeschen = gs
 // Gespräch, in dem gefragt wurde, fehlte sie. Jeder Wechsel des gezeigten Gesprächs zählt hier hoch;
 // gsLinaSend hält beim Senden fest, wo gefragt wurde, und schreibt die Antwort dorthin.
 var _gsLinaGespraechNr = 0;
-function _gsLinaGespraechWechsel() { _gsLinaGespraechNr = (_gsLinaGespraechNr || 0) + 1; }
+function _gsLinaGespraechWechsel() { _gsLinaGespraechNr = (_gsLinaGespraechNr || 0) + 1; _gsLinaAnsichtenZu(); }
+// „👤 Profil" liegt ÜBER dem Verlauf. Wer sendet oder das Gespräch wechselt, will den Verlauf sehen: von v33.116 bis v33.138 blieb das
+// Profil stehen und verdeckte die Antwort — auch die Notfallnummer 145 (gemessen; sensor_check „Lina 30").
+function _gsLinaAnsichtenZu() { window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = ''; }
 function gsLinaNew(){ _gsLinaGespraechWechsel(); window._gsLinaConvId = null; window._gsLinaMsgs = []; gsLinaRender(false); }
 window.gsLinaNew = gsLinaNew;
 
@@ -105557,6 +105560,7 @@ async function gsLinaSend(){
   try {
     var _inp0 = document.getElementById('gs-lina-input');
     var _txt0 = _inp0 ? String(_inp0.value || '').trim() : '';
+    if (_txt0) _gsLinaAnsichtenZu();
     if (_txt0 && typeof _gsNotfallStufe === 'function' && _gsNotfallStufe(_txt0.toLowerCase()) === 'dringend') {
       var _tn0 = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
       // Das Eingabefeld NICHT hier leeren: der gewoehnliche Weg liest es gleich
