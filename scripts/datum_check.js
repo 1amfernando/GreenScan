@@ -490,6 +490,27 @@ const SEITE = [
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: soll.join(' · ') + ', je zwei Läufe → eine Zeile' };
     },
   },
+  {
+    name: 'T14 · Das Pflanzdatum wird gelesen, wie es dasteht: „10.05.2026" ist der 10. Mai, ein Datum mit Uhrzeit bleibt sein Tag, Unlesbares ist kein Datum — für die Frost-Saison UND den Kalender',
+    lauf: () => {
+      const alt = plantings, t = (d, a) => _gsPflanzTag({ date: d, added: a });
+      const ist = [t('2026-05-10'), t('10.05.2026'), t('1.4.2026'), t('2026-05-10T08:00', '2026-07-01T10:00:00Z'), t('2026-05-10T22:30:00Z'), t(undefined, '2026-07-15T22:30:00.000Z'), t(undefined, Date.UTC(2026, 4, 10, 10)), t(undefined, String(Date.UTC(2026, 4, 10, 10))),
+        t('31.02.2026'), t('2026-13-40'), t('05/10/2026'), t('Mai 2026'), t('', '2026-05-10'), t(null, null), t(undefined, true), t(undefined, '10.05.2026')];
+      const r = { ist, saison: [_gsFrostSaison({ date: '10.05.2026' }, '2026-07-16'), _gsFrostSaison({ date: '10.08.2026' }, '2026-07-16'), _gsFrostSaison({ date: '10.05.2025' }, '2026-07-16')] };
+      try {
+        plantings = [{ id: 't14', name: 'Tomate', date: '10.05.2026' }];
+        r.kal = gsKalenderEreignisse('2026-01-01', '2026-12-31').filter(e => e.id === 'gepflanzt:t14').map(e => e.datum);
+      } finally { plantings = alt; }
+      return r;
+    },
+    urteil: (r) => {
+      const soll = ['2026-05-10', '2026-05-10', '2026-04-01', '2026-05-10', '2026-05-11', '2026-07-16', '2026-05-10', '2026-05-10', null, null, null, null, '2026-05-10', null, null, '2026-05-10'], f = [];
+      soll.forEach((s, i) => { if (r.ist[i] !== s) f.push('Wert ' + (i + 1) + ': ' + r.ist[i] + ' statt ' + s); });
+      if (JSON.stringify(r.saison) !== '[null,"spaeter","vorjahr"]') f.push('Frost-Saison ' + JSON.stringify(r.saison));
+      if (r.kal.join() !== '2026-05-10') f.push('Kalender ' + JSON.stringify(r.kal));
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: soll.length + ' Schreibweisen · Saison · Kalender' };
+    },
+  },
 ];
 
 (async () => {

@@ -30614,13 +30614,20 @@ var GS_FROST_MELDEN_ALTER_H = 24;
 var GS_FROST_SAISON_MONATE = [4, 10];
 function _gsPflanzTag(p) {
   try {
-    var d = p && p.date;
-    if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
-    var a = p && p.added;
-    if (a == null || a === '' || typeof a === 'boolean') return null;
-    if (typeof a === 'string' && /^\d{11,}$/.test(a)) a = Number(a);
-    return _gsKalTag(new Date(a));
+    return _gsDatumTag(p && p.date) || _gsDatumTag(p && p.added);
   } catch (_) { return null; }
+}
+// Ein gespeichertes Datum als Tag (JJJJ-MM-TT) — nur bekannte Formen, sonst null. Nie new Date(roh): „10.05.2026" liest
+// der Browser amerikanisch als 5. Oktober. Mit Uhrzeit gilt der Ortstag. (datum_check T14)
+function _gsDatumTag(x) {
+  if (typeof x === 'number' || (typeof x === 'string' && /^\d{11,}$/.test(x))) return _gsKalTag(new Date(Number(x)));
+  if (typeof x !== 'string') return null;
+  if (/^\d{4}-\d{2}-\d{2}[T ]\d/.test(x)) return _gsKalTag(new Date(x));
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x), j = m && [+m[1], +m[2], +m[3]];
+  if (!m && (m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(x))) j = [+m[3], +m[2], +m[1]];
+  if (!j) return null;
+  var d = new Date(j[0], j[1] - 1, j[2]);
+  return (d.getMonth() === j[1] - 1 && d.getDate() === j[2]) ? _gsKalTag(d) : null;   // der 31.02. ist kein Tag
 }
 // null, wenn die Pflanze in ihrer Saison steht — sonst der Grund: 'ausser_saison' · 'spaeter' · 'vorjahr'
 function _gsFrostSaison(p, heute) {
@@ -32619,7 +32626,7 @@ function gsKalenderEreignisse(von, bis, opts) {
   // 3 · Gepflanzt / aufgenommen
   try {
     if (typeof plantings !== 'undefined' && Array.isArray(plantings)) plantings.forEach(function (p) {
-      if (!p) return; var tag = _gsKalTag(p.date || p.added); if (!im(tag)) return;
+      if (!p) return; var tag = _gsPflanzTag(p); if (!im(tag)) return;
       out.push({ id: 'gepflanzt:' + p.id, art: 'gepflanzt', datum: tag, zeit: null, ts: null, titel: (p.name || '') + ' gepflanzt' + (p.variety ? ' (' + p.variety + ')' : ''), emoji: '🌱',
         pflanze: { id: p.id, name: p.name, liste: 'plantings' }, garten_id: p.gardenId || null, quelle: 'hand', status: 'info', faellig_seit: null,
         verweis: { fn: 'openPlantingDetail', args: [p.id] }, grund: 'Pflanzdatum aus „Mein Garten"' });
