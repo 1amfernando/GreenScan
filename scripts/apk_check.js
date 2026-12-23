@@ -202,9 +202,15 @@ public class Fahrer {
       {"https","checkout.stripe.com","-1","https://checkout.stripe.com/x"}, {"https","green-scan.ch","8443","https://green-scan.ch:8443/"},
       {"data",null,"-1","data:text/html,x"}, {"about",null,"-1","about:blank#x"}, {null,null,"-1",null} };
     for (String[] h2 : haupt) z("HR:" + h2[3], String.valueOf(Pfade.hauptRahmenOk(h2[0], h2[1], Integer.parseInt(h2[2]), h2[3])));
-    String[][] live = { {"GET","0","/sw.js","live=1766500000000"}, {"GET","1","/sw.js","live=1"}, {"POST","0","/sw.js","live=1"},
-      {"GET","0","/sw.js",null}, {"GET","0","/sw.js","live="}, {"GET","0","/sw.js","live=1&x=2"}, {"GET","0","/index.html","live=1"},
-      {"GET","0","//sw.js","live=1"}, {"GET","0","/%73w.js","live=1"}, {null,"0",null,null} };
+    // roh, kodiert, doppelt kodiert, Gross/Klein, Anhaengsel, zweite Abfrage — alles ausser der ersten Zeile bleibt im Paket.
+    String[][] live = {
+      {"GET","0","/sw.js","live=1766500000000"}, {"GET","1","/sw.js","live=1"}, {"POST","0","/sw.js","live=1"}, {"HEAD","0","/sw.js","live=1"},
+      {"GET","0","/sw.js",null}, {null,"0",null,null}, {"GET","0","/index.html","live=1"}, {"GET","0","/SW.JS","live=1"},
+      {"GET","0","//sw.js","live=1"}, {"GET","0","/%73w.js","live=1"}, {"GET","0","/%2573w.js","live=1"}, {"GET","0","/sw.js/","live=1"},
+      {"GET","0","/sw.js/..","live=1"}, {"GET","0","/sw.js%2f","live=1"}, {"GET","0","/sw.js%252f","live=1"}, {"GET","0","/assets/../sw.js","live=1"},
+      {"GET","0","/x/sw.js","live=1"}, {"GET","0","/sw.js","live="}, {"GET","0","/sw.js","live=1&x=2"}, {"GET","0","/sw.js","x=2&live=1"},
+      {"GET","0","/sw.js","live=1%26x=2"}, {"GET","0","/sw.js","LIVE=1"}, {"GET","0","/sw.js","live=1a"}, {"GET","0","/sw.js","live=-1"},
+      {"GET","0","/sw.js","live=12345678901234567"}, {"GET","0","/sw.js","live=1&live=2"}, {"GET","0","/sw.js","v=1"} };
     for (String[] l : live) z("LV:" + l[0] + "|" + l[1] + "|" + l[2] + "|" + l[3], String.valueOf(Pfade.liveStand(l[0], "1".equals(l[1]), l[2], l[3])));
     String h = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[0])), "UTF-8");
     java.util.LinkedHashMap<String,String> k = Pfade.kopfzeilen(h);
@@ -303,8 +309,8 @@ public class Fahrer {
   const LV = Object.keys(m).filter(k => k.startsWith('LV:')), lvJa = LV.filter(k => m[k] === 'true');
   F.push({
     name: 'P9 · Genau EINE Adresse des eigenen Ursprungs geht ins Netz: GET /sw.js?live=<Ziffern>, nie im Hauptrahmen',
-    r: (LV.length === 10 && lvJa.length === 1 && lvJa[0] === 'LV:GET|0|/sw.js|live=1766500000000')
-      ? { ok: true, info: '1 erlaubt, 9 abgewiesen' } : { ok: false, warum: LV.length + ' Faelle, erlaubt: ' + lvJa.join(' · ') },
+    r: (LV.length === 27 && lvJa.length === 1 && lvJa[0] === 'LV:GET|0|/sw.js|live=1766500000000')
+      ? { ok: true, info: '1 erlaubt, 26 abgewiesen (roh, %2f, doppelt kodiert, /.., //, Gross/Klein, zweite Abfrage, 17 Ziffern, POST, HEAD)' } : { ok: false, warum: LV.length + ' Faelle, erlaubt: ' + lvJa.join(' · ') },
   });
 
   const erwartetM = { 'M:a.html': 'text/html', 'M:a.js': 'text/javascript', 'M:a.mjs': 'text/javascript',
