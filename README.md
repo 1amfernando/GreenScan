@@ -12,8 +12,8 @@ Marketplace, mehrsprachig.
 
 - **Frontend:** Vanilla JS in `index.html` (**93'784 Zeilen**, 6,0 MB Monolith,
   kein npm/Build). Hosting: **Cloudflare Pages** — und zusätzlich **Netlify**
-  (beide liefern das Repo-Wurzelverzeichnis aus, `_headers`/`_redirects` gelten
-  auf beiden).
+  (ausgeliefert wird `dist/`, kopiert von `scripts/bau.py`; Cloudflare erst nach der
+  Umstellung, CLAUDE.md §2.1. `_headers`/`_redirects` gelten auf beiden).
 - **Backend:** **Supabase** — **213 Objekte** (178 Tabellen + 35 Views, alle
   RLS; Momentaufnahme `docs/backend-inventar.json`, 02.09.2026), Edge-Functions
   und Migrationen (wie viele, und welche bewusst nicht angewandt sind:
