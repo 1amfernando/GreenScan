@@ -22,4 +22,5 @@ Code nur als Signatur. Was du nicht weisst, steht als `OFFEN:` da, nie als Vermu
 **Texte für Nutzer:** Schweizer Rechtschreibung (ss statt ß), du-Form, kurze Sätze, nichts versprechen, was die App
 nicht tut. Bei Gift, Pilzen und Essbarkeit gilt immer die vorsichtigere Aussage.
 
-Schreib in die Datei, die der Auftrag nennt. Rückgabe: Pfad, ein Satz, offene Punkte. Den Text nicht wiederholen.
+Schreib in die Datei, die der Auftrag nennt. Rückgabe höchstens 6 Zeilen: Pfad, ein Satz, und nur die `OFFEN:`-Punkte, die der Dirigent vor dem Bauen entscheiden
+muss. Alles andere steht in der Datei.
