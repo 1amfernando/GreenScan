@@ -475,7 +475,7 @@ function KC_WELT() {
     GS_KAM_NACHLAUF_MS = 2000;
     GS_KAM_WECHSEL_FRIST_MS = 8000;  // die Frist einer Kamera-Anfrage im Wechsel (K4) — die Fälle dazu stellen sie kurz
     GS_KAM_AUSLOESER_SATZ_MS = 3000; // wie lange der Satz des Riegels am Auslöser steht — F26d stellt sie kurz
-    window._gsCamFacing = 'environment'; window._gsKamTorFrei = false; window._gsSharedCameraStream = null;
+    window._gsCamFacing = 'environment'; window._gsKamTorFrei = false; window._gsSharedCameraStream = null; window._gsKamWahl = null;
     _gsCurrentTab = 'scanner'; cameraPermGranted = true;
     window.gsPermState = window.gsPermState || {}; window.gsPermState.camera = 'granted';
     try { delete document.hidden; } catch (_) {}
@@ -1215,6 +1215,37 @@ function KC_FAELLE() {
       delete document.hidden;
       return [still && w.stream() === null && !w.karten().length && w.live().length === 0, { still, s: w.stream(), k: w.karten() }];
     },
+    async 'F11c Rückkehr aus dem Hintergrund: wird die App binnen 180 ms wieder verborgen (oder der Scanner verlassen), wird KEINE Kamera angefragt; bei der nächsten Rückkehr geht sie wieder auf'() {
+      const w = welt({ geraete: android, capsVon: () => ({}) }); await w.start();
+      const sicht = (weg) => { if (weg) Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); else delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); };
+      const pq = navigator.permissions.query; navigator.permissions.query = async () => ({ state: 'granted' });
+      try {
+        const n0 = w.gums().length;
+        sicht(true); const zu = w.live().length;
+        sicht(false); await w.takt(40); sicht(true); await w.takt(300);
+        const verborgen = w.gums().length - n0;
+        sicht(false); await w.takt(40); _gsCurrentTab = 'home'; stopCamera(); await w.takt(300);
+        const verlassen = w.gums().length - n0;
+        _gsCurrentTab = 'scanner';
+        sicht(true); sicht(false); await w.takt(300);
+        const zurueck = w.gums().length - n0; if (w.wartend.length) await w.loese(0);
+        await w.takt(20);
+        return [zu === 0 && verborgen === 0 && verlassen === 0 && zurueck === 1 && w.live().length === 1 && !!w.stream(), { zu, verborgen, verlassen, zurueck, live: w.live() }];
+      } finally { delete document.hidden; navigator.permissions.query = pq; _gsCurrentTab = 'scanner'; }
+    },
+    async 'F11d Erster Start mit Hinweis (Erlaubnis noch nie erteilt): verschwindet die App, bevor der Browser gefragt wird, fragt niemand im Hintergrund; sichtbar kommen Frage und Start'() {
+      const w = welt({ geraete: android, capsVon: () => ({}) });
+      const lauf = async (weg) => {
+        stopCamera(); cameraPermGranted = false; const n0 = w.gums().length;
+        initScanner(); await w.takt(50);
+        if (weg) Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+        for (let i = 0; i < 26; i++) { await w.takt(50); if (w.wartend.length) await w.loese(0); }
+        const n = w.gums().length - n0; delete document.hidden; return n;
+      };
+      try { const weg = await lauf(true), da = await lauf(false);
+        return [weg === 0 && da === 2 && w.live().length === 1, { weg, da, live: w.live() }]; }
+      finally { delete document.hidden; cameraPermGranted = true; }
+    },
     async 'F12 Front und zurück: vor der Frontkamera keine Leiste; zurück ist markiert, was LÄUFT, und ein Tipp auf Tele öffnet Tele'() {
       const w = welt({ geraete: android, capsVon: () => ({}), seiteVon: seite }); await w.start();
       await w.tipp(2);
@@ -1306,12 +1337,20 @@ function KC_FAELLE() {
       gsKam._setLinsen(gsKam._linsen(), 0); gsKam.anzeigen(); const nach = w.bild();
       return [vor.pille && vor.knoepfe === 3 && !nach.pille && nach.knoepfe === 0, { vor, nach }];
     },
-    async 'F18 Wiedereintritt: Objektiv 3 wählen, Scanner verlassen, wiederkommen → markiert ist, was LÄUFT; der Knopf ist wieder zugeklappt; Tipp auf Objektiv 3 öffnet es'() {
-      const w = welt({ geraete: android, capsVon: zoomNurHaupt }); await w.start();
+    async 'F18 Wiedereintritt: Objektiv 3 wählen, Scanner verlassen, wiederkommen → das GEWÄHLTE läuft wieder und ist markiert (eine Anfrage); der Knopf ist wieder zugeklappt'() {
+      const w = welt({ geraete: android, capsVon: ZOOM_ALLES }); await w.start();
       gsKam.aufklappen(); await w.tipp(2);
-      stopCamera(); await w.start(); const b = w.bild();
-      gsKam.aufklappen(); const r = await w.tipp(2);
-      return [gsKam._linsen().length === 3 && b.kopf && /Linse 1 · 3 Objektive/.test(b.text) && b.pille && r === true && /^tele#/.test(w.stream()) && w.bild().an === 'Linse 3', { b, r, s: w.stream() }];
+      stopCamera(); const n0 = w.gums().length; await w.start(); const b = w.bild(), n = w.gums().length - n0;
+      const s3 = w.stream(); gsKam.aufklappen(); await w.tipp(0); stopCamera(); await w.start();
+      return [gsKam._linsen().length === 3 && /^tele#/.test(s3) && n === 1 && b.kopf && /Linse 3 · 3 Objektive/.test(b.text) && b.pille && /^haupt#/.test(w.stream()) && w.live().length === 1, { b, n, s3, s: w.stream() }];
+    },
+    async 'F18b … gibt es das gewählte Objektiv nicht mehr oder geht es nicht auf, läuft die Rückkamera des Geräts — nie die Frontkamera —, und die Wahl ist vergessen'() {
+      const w = welt({ geraete: android, capsVon: () => ({}), videoTrueGibt: 'front', scheitert: (d) => d !== 'tele' ? null : (w0.kaputt ? 'NotReadableError' : (w0.geraete.some(g => g.deviceId === 'tele') ? null : 'OverconstrainedError')) }); const w0 = w; await w.start();
+      await w.tipp(2); stopCamera(); w.geraete = android.filter(g => g.deviceId !== 'tele'); await w.start(); const fehlt = w.stream();
+      w.geraete = android; w.kaputt = false; stopCamera(); gsKam._zurueck(); await w.start(); await w.tipp(2); const wieder = w.stream();
+      stopCamera(); w.kaputt = true; await w.start(); const zu = w.stream();
+      w.kaputt = false; stopCamera(); await w.start(); const danach = w.stream();
+      return [/^haupt#/.test(fehlt) && /^tele#/.test(wieder) && /^haupt#/.test(zu) && /^haupt#/.test(danach) && w.live().length === 1 && !w.karten().length, { fehlt, wieder, zu, danach, g: w.gums() }];
     },
     async 'F19 Der Stream nennt keine Kennung: nichts ist markiert („3 Objektive“), jedes Objektiv wählbar, danach ist das gewählte markiert'() {
       const w = welt({ geraete: android, capsVon: zoomNurHaupt, ohneKennung: true }); await w.start();
@@ -2213,6 +2252,7 @@ async function wirkung() {
       if (laeuftId()) gelaufen[laeuftId()] = 1;
     }
     aus.zoom.gelaufen = Object.keys(gelaufen).length; aus.zoom.beim = beim; aus.zoom.live = live(); aus.zoom.bilder = await bilderKommen();
+    const zuletzt = laeuftId();
     aus.zoom.danach = { pille: sichtbar(pilleEl), knoepfe: sichtbar(reiheEl) ? reiheEl.children.length : 0 };
 
     // ── W9 · Der überholte Start antwortet NACH dem neueren (Rest-Lücke 1) ──
@@ -2233,6 +2273,7 @@ async function wirkung() {
 
     // ── W10 · Die Kamera endet von AUSSEN: Fehlerbild, keine Bedienelemente, keine Anfrage von selbst ──
     switchTab('scanner'); await festgestellt();
+    aus.wahl = { soll: zuletzt, ist: laeuftId(), live: live() };      // das in W8 zuletzt gewählte Objektiv, nach dreimal Verlassen
     const nB = window.__gum.aufrufe.length, upl = document.getElementById('upload-section');
     const vorEnde = { live: live(), pille: sichtbar(pilleEl) };
     try { stream.getVideoTracks()[0].dispatchEvent(new Event('ended')); } catch (_) {}
@@ -2258,6 +2299,27 @@ async function wirkung() {
       wartebild: !document.getElementById('sr-loading').classList.contains('hidden') };
     switchTab('home'); await warte(300);
     aus.gleichzeitig.danach = live();
+
+    // ── W12 · Fenster mit eigener Kamera: geschlossen, WÄHREND sie noch öffnet → danach läuft keine; offen → genau eine ──
+    aus.fenster = {};
+    const FENSTER = {
+      'Garten scannen': { auf: () => openModal('modal-garden-scanner'), los: () => openGardenScanCamera(), zu: () => closeModal('modal-garden-scanner') },
+      'Diagnose': { auf: () => openModal('modal-diagnosis'), los: () => openDiagCamera(), zu: () => closeModal('modal-diagnosis') },
+      'Lichtmesser': { auf: () => openLightMeter(), los: () => startLightMeasurement(), zu: () => closeLightMeter() },
+      '10-Punkt-Messung': { auf: () => { gsLightPro10Open(); _p10.step = 1; }, los: () => gsLightPro10Measure(), zu: () => gsLightPro10Close() },
+    };
+    for (const n of Object.keys(FENSTER)) {
+      const f = FENSTER[n], r = aus.fenster[n] = {};
+      window.__gum.verzoegern = 500;
+      f.auf(); f.los(); await warte(80); f.zu(); await warte(900); r.zu = live();
+      f.auf(); f.los(); await warte(80); f.zu(); await warte(60); f.auf(); f.los(); f.los(); await warte(700); r.wieder = live();   // zu, sofort wieder auf, Doppeltipp
+      f.zu(); await warte(400); r.danach = live();
+      f.auf(); f.los(); await warte(80);                                                                              // die App verschwindet, während die Kamera öffnet
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange'));
+      await warte(900); r.verborgen = live(); delete document.hidden; f.zu();
+      window.__gum.streams.forEach(s => s.getTracks().forEach(t => t.stop()));   // keine Lage erbt eine Kamera
+    }
+    window.__gum.verzoegern = 0;
     return aus;
   });
   await b.close();
@@ -2310,6 +2372,9 @@ async function wirkung() {
     uOk ? '1 laufender Track = stream = _gsSharedCameraStream = video.srcObject · nach dem Verlassen 0'
       : JSON.stringify(Ue) + ' — der überholte Start hat dem laufenden die Kamera aus der Hand genommen (sie läuft weiter, stopCamera findet sie nicht)');
 
+  const wahlOk = !!w.wahl.soll && w.wahl.soll === w.wahl.ist && w.wahl.live === 1;
+  melde('WIRKUNG · das gewählte Objektiv läuft nach dem Verlassen und Wiederkommen wieder', wahlOk, wahlOk ? 'dieselbe Kennung, 1 laufender Track' : JSON.stringify(w.wahl));
+
   const En = w.ende;
   const eOk = En.vor.live === 1 && En.vor.pille && En.anfragen === 0 && En.upload && !En.cam && En.text === 'Die Kamera wurde unterbrochen' && En.retry
     && !En.pille && En.leiste === 0 && !En.stream && En.live === 0;
@@ -2321,6 +2386,12 @@ async function wirkung() {
   melde('WIRKUNG · „Kamera erneut öffnen“, dann Objektiv-Tipp, initScanner und „Wechseln“ direkt hintereinander: nie zwei Anfragen zugleich, das gewählte Objektiv läuft', gOk,
     gOk ? 'höchstens 1 Anfrage zugleich offen · 1 laufender Track · „Wechseln“ tat nichts · das Wartebild ist weg · nach dem Verlassen 0'
       : JSON.stringify([w.erneut, Gl]));
+
+  Object.keys(w.fenster).forEach(n => {
+    const f = w.fenster[n], ok = f.zu === 0 && f.wieder === 1 && f.danach === 0 && f.verborgen === 0;
+    melde('WIRKUNG · ' + n + ': geschlossen oder App verborgen, während die Kamera noch öffnet → keine läuft; zu und sofort wieder auf → genau eine, nach dem Schliessen keine', ok,
+      ok ? 'laufende Tracks 0 · 1 · 0, verborgen 0' : 'laufende Tracks nach dem Schliessen ' + f.zu + ' (soll 0) · nach Wiederöffnen ' + f.wieder + ' (soll 1) · am Ende ' + f.danach + ' (soll 0) · verborgen ' + f.verborgen + ' (soll 0)');
+  });
 
   if (fehler.length) melde('WIRKUNG · keine JS-Fehler', false, fehler.slice(0, 3).join(' | '));
 }

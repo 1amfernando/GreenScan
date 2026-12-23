@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-ba585944",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:46:53",
+  "von": "sitzung/hilfe/ablauf",
+  "stand": "v33.133",
+  "titel": "erledigt: Der Marktplatz-Zähler fragt jede Minute weiter, auch wenn der Tab längst verlassen ist",
+  "ergebnis": "erledigt",
+  "wohin": "Branch hilfe/ablauf, initMarket",
+  "geschwister": "gesucht: grep setInterval( → 37 Stellen; die anderen Dauer-Zeitgeber mit Server-Abruf im Minutentakt (Feedback 30 s, Smart-Home) fragen schon nach Sichtbarkeit. Nicht jede der 37 im Einzelnen gemessen",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-76a1"
+    }
+  ]
+}

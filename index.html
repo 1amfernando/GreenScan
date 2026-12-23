@@ -21681,6 +21681,7 @@ window.gsKam = (function(){
       try { _gsSrLoadingHide(); } catch(_){}
       try { if (typeof window._gsCheckTorchAvailable === 'function') window._gsCheckTorchAvailable(); } catch(_){}
       bereit();
+      window._gsKamWahl = ok ? ziel.deviceId : null;                   // der naechste Start (_gsKamStarten) oeffnet es wieder
       if (ok) {
         _status('<span>✓</span> <span>' + escHtml(zielName) + '</span>', 2500);
       } else {
@@ -27869,6 +27870,10 @@ var stream = null;
 const cameraFacing = 'environment'; // Nur Hinterkamera
 let measuring = false;
 let lightStream = null;
+// Die Fenster mit eigener Kamera (Diagnose, Garten-Scan, Lichtmesser, 10-Punkt-Messung) zaehlen hier jedes Oeffnen und jedes
+// Schliessen. Antwortet getUserMedia erst danach, traegt der Aufruf eine alte Nummer und schliesst seinen eigenen Stream. Die Frage
+// „ist das Fenster offen?" allein genuegte nicht: zu und sofort wieder auf → zwei Kameras, und eine davon fand niemand mehr.
+var _gsFensterKamera = 0;
 // v33.31: `aiHistory` entfernt — der zweite Chat ist weg.
 
 // ═══ MEINE PFLANZEN STATE ══════════════════════════════════
@@ -29059,9 +29064,11 @@ function closeModal(id){
   }
   // v33.126: „Zurueck" und Escape schliessen hier, nicht ueber closeDiagnosis — die Kamera lief unsichtbar weiter.
   if (id === 'modal-diagnosis') {
+    _gsFensterKamera++;
     try { if (diagStream) { diagStream.getTracks().forEach(function (tr) { tr.stop(); }); diagStream = null; } } catch(_){}
   }
   if (id === 'modal-garden-scanner') {
+    _gsFensterKamera++;
     try { if (gardenScanStream) { gardenScanStream.getTracks().forEach(function (tr) { tr.stop(); }); gardenScanStream = null; } } catch(_){}
   }
   const m = document.getElementById(id);
@@ -36039,7 +36046,7 @@ function initScanner(){
       icon: '📷',
       title: 'Kamera starten',
       text: 'GreenScan braucht Kamera-Zugriff um Arten direkt zu bestimmen.',
-      nochDa: function () { return _gsCurrentTab === 'scanner'; }
+      nochDa: function () { return _gsCurrentTab === 'scanner' && !document.hidden; }
     });
     return;
   }
@@ -36091,6 +36098,9 @@ function tryStartCamera(){
   // `getUserMedia` (Tab-Wechsel + Rueckkehr aus dem Hintergrund + „Erneut
   // versuchen") ergaben zwei Streams, und der erste lief unsichtbar weiter.
   if (_gsKamStartLaeuft) return _gsKamStartLaeuft;
+  // Brett 103c1c07: die Rueckkehr plant ihren Start 180 ms voraus, der erste Start 100 ms. Ist die App bis dahin wieder
+  // verborgen oder der Scanner verlassen, fragt niemand die Kamera an — das naechste Zurueckkommen startet sie.
+  if (document.hidden || (typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab !== 'scanner')) return Promise.resolve();
   _gsKamSpaet = null;                 // ein neuer Start („Kamera erneut öffnen", Tab, Rueckkehr): ein spaetes Ja eines alten Wechsels gilt nicht mehr
   var w = _gsKamWechsel;
   if (w && w.gen === _gsKamGen) {
@@ -36143,7 +36153,14 @@ async function _gsKamStarten(gen){
   try{
     // v23.78: Permission-Cache nutzen + Shared-Stream wiederverwenden
     if (typeof gsRequestCamera === 'function') {
-      try {
+      // Brett 35bf6b7d: nach jeder Bestimmung stand wieder die Kamera da, die das Geraet als Erste oeffnet. Das gewaehlte
+      // Objektiv (gsKam.linse) gilt bis zum Neuladen. `exact`, nicht `ideal`: als blosser Wunsch gewinnt in Chromium nicht
+      // zuverlaessig die Kennung. Geht es nicht auf (Geraet weg, belegt), ist die Wahl vergessen, und es gilt der gewohnte Start.
+      if (window._gsKamWahl) {
+        try { s = await gsRequestCamera({video: Object.assign({deviceId:{exact:window._gsKamWahl}}, _gsKamMasse()), audio:false}); }
+        catch(e0) { if (gen !== _gsKamGen) return; window._gsKamWahl = null; }
+      }
+      if (!s) try {
         s = await gsRequestCamera({video: Object.assign({facingMode:{ideal:'environment'}}, _gsKamMasse()), audio:false});
       } catch(e1) {
         if (gen !== _gsKamGen) return;      // ueberholt: kein zweiter Versuch (er bekaeme den Stream des Neueren)
@@ -36282,12 +36299,13 @@ function _gsKamFehlerZeigen(err, gen){
         try {
           // v33.133: auch einen Start, der gerade erst auf die Kamera wartet — EIN Weg zum Anhalten.
           _gsKamAnhalten();
+          _gsFensterKamera++;          // Diagnose, Garten-Scan, Lichtmesser: eine Kamera, die erst jetzt aufgeht, gehoert niemandem
         } catch(e){}
         try {
+          if (typeof measuring !== 'undefined') measuring = false;
           if (typeof lightStream !== 'undefined' && lightStream) {
             lightStream.getTracks().forEach(function(tr){ try { tr.stop(); } catch(e){} });
             lightStream = null;
-            if (typeof measuring !== 'undefined') measuring = false;
           }
         } catch(e){}
       } else {
@@ -47484,6 +47502,7 @@ function openLightMeter() {
 }
 
 function closeLightMeter() {
+  _gsFensterKamera++;
   var modal = document.getElementById('modal-light');
   if (modal) modal.style.display = 'none';
   document.body.style.overflow = '';
@@ -48008,6 +48027,7 @@ async function startLightMeasurement() {
   if (btn) { btn.textContent = '⏳ Messe…'; btn.disabled = true; }
   if (catEl) catEl.textContent = '📷 Kamera wird gestartet…';
 
+  const nr = ++_gsFensterKamera;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { 
@@ -48017,9 +48037,9 @@ async function startLightMeasurement() {
       }
     });
     // v33.126: closeLightMeter setzt `measuring` zurueck. Kam die Kamera erst danach, lief sie im zugeklappten Fenster an.
-    if (!measuring) {
+    if (!measuring || nr !== _gsFensterKamera) {
       stream.getTracks().forEach(function(tr){ tr.stop(); });
-      if (btn) { btn.textContent = '💡 Messung starten'; btn.disabled = false; }
+      if (btn && !measuring) { btn.textContent = '💡 Messung starten'; btn.disabled = false; }
       return;
     }
     lightStream = stream;
@@ -48267,6 +48287,7 @@ function gsLightPro10Open() {
 function gsLightPro10Close() {
   var m = document.getElementById('modal-light-pro10');
   if (m) m.style.display = 'none';
+  _gsFensterKamera++;
   document.body.style.overflow = '';
   gsLightPro10StopCompass();
   // Kamera-Stream freigeben
@@ -48426,10 +48447,10 @@ function gsLightPro10Next() {
 async function gsLightPro10Measure() {
   var statusEl = document.getElementById('p10-measure-status');
   if (statusEl) statusEl.innerHTML = '<span style="color:var(--g-main);">⏳ Messe…</span>';
+  var nr = ++_gsFensterKamera;
   try {
     var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode:'environment', width:{ideal:640}, height:{ideal:480} } });
-    var _p10Fenster = document.getElementById('modal-light-pro10');
-    if (_p10Fenster && _p10Fenster.style.display === 'none') { stream.getTracks().forEach(function(tr){ tr.stop(); }); return; }   // v33.126: inzwischen geschlossen
+    if (nr !== _gsFensterKamera) { stream.getTracks().forEach(function(tr){ tr.stop(); }); if (statusEl) statusEl.innerHTML = ''; return; }   // v33.126: inzwischen geschlossen
     lightStream = stream;
     try { cameraPermGranted = true; localStorage.setItem('gs_cam_perm','granted'); } catch(e){}
     var vid = document.createElement('video');
@@ -49863,6 +49884,8 @@ async function openDiagCamera() {
     return;
   }
 
+  const nr = ++_gsFensterKamera;
+  let s = null;                       // LOKAL — wer ueberholt ist, schliesst nur das Eigene
   try {
     const camOptions = [
       { video: { facingMode:'environment', width:{ideal:1280} } },
@@ -49870,17 +49893,19 @@ async function openDiagCamera() {
       { video: true }
     ];
     for (const opt of camOptions) {
-      try { diagStream = await navigator.mediaDevices.getUserMedia(opt); break; }
-      catch(e) { continue; }
+      try { s = await navigator.mediaDevices.getUserMedia(opt); break; }
+      catch(e) { if (nr !== _gsFensterKamera) return; }
     }
-    if (!diagStream) throw new Error('Kein Stream');
-    if (!nochDa()) { diagStream.getTracks().forEach(tr => tr.stop()); diagStream = null; return; }
-    video.srcObject = diagStream;
+    if (!s) throw new Error('Kein Stream');
+    if (nr !== _gsFensterKamera) { s.getTracks().forEach(tr => tr.stop()); return; }
+    if (diagStream) diagStream.getTracks().forEach(tr => tr.stop());
+    video.srcObject = diagStream = s;
     video.style.display = 'block';
     await video.play();
     if (placeholder) placeholder.style.display = 'none';
     if (controls) controls.style.display = 'flex';
   } catch(e) {
+    if (nr !== _gsFensterKamera) return;
     gsToast(_gsSatz('Kamera nicht verfügbar: {1}', e.message), 'error');
   }
 }
@@ -56418,7 +56443,8 @@ function initMarket() {
   }
   // Refresh auction timers every minute
   if (!window._marketTimer) {
-    window._marketTimer = setInterval(renderMarket, 60000);
+    // Brett 76a1: nur, solange jemand hinsieht — renderMarket fragt den Server; beim Oeffnen des Tabs zeichnet initMarket neu.
+    window._marketTimer = setInterval(function(){ if (!document.hidden && _gsCurrentTab === 'market') renderMarket(); }, 60000);
   }
 }
 
@@ -62468,9 +62494,13 @@ window._gsKnResultCard = function(row){
   '</button>';
 };
 
+// Brett 5e72: drei Schreiber teilen sich #wissen-global-results (Suche, „Heute neu", „Gespeichert"). Jeder nimmt sich eine
+// Nummer; eine Antwort, nach der schon etwas Neueres gefragt wurde, zeichnet nichts mehr.
+var _gsKnNr = 0;
 window.gsKnowledgeGlobalSearch = async function(query) {
   var resEl = document.getElementById('wissen-global-results');
   if (!resEl) return;
+  var nr = ++_gsKnNr;
   if (!query || query.trim().length < 2) { resEl.style.display = 'none'; resEl.innerHTML = ''; return; }
   var ed = function(s){ return (typeof escHtml==='function')?escHtml(String(s||'')):String(s||'').replace(/</g,'&lt;'); };
   resEl.style.display = 'block';
@@ -62482,6 +62512,7 @@ window.gsKnowledgeGlobalSearch = async function(query) {
       method: 'POST',
       body: JSON.stringify({ p_q: query.trim(), p_lim: 30 })
     });
+    if (nr !== _gsKnNr) return;
     var rows = (r && r.data) || (Array.isArray(r) ? r : []);
     if (!Array.isArray(rows)) rows = [];
     if (rows.length === 0) {
@@ -62498,12 +62529,14 @@ window.gsKnowledgeGlobalSearch = async function(query) {
 window.gsKnRenderDiscover = async function(){
   var resEl = document.getElementById('wissen-global-results');
   if (!resEl) return;
-  var srch = document.getElementById('wissen-global-search'); if (srch) srch.value = '';
+  var nr = ++_gsKnNr;
+  var srch = document.getElementById('wissen-global-search'); if (srch) srch.value = ''; clearTimeout(window._gsKnowSearchT);
   resEl.style.display = 'block';
   resEl.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:var(--fs-sm);">⏳ Lädt…</div>';
   try {
     if (typeof sbFetch !== 'function') throw new Error('Keine Verbindung zum Server');
     var r = await sbFetch('/rest/v1/rpc/fn_knowledge_recent', { method: 'POST', body: JSON.stringify({ p_limit: 8 }) });
+    if (nr !== _gsKnNr) return;
     var rows = (r && r.data) || (Array.isArray(r) ? r : []);
     if (!Array.isArray(rows)) rows = [];
     if (!rows.length) { resEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:var(--fs-md);">Noch keine neuen Einträge</div>'; return; }
@@ -62518,12 +62551,14 @@ window.gsKnShowBookmarks = async function(){
   var resEl = document.getElementById('wissen-global-results');
   if (!resEl) return;
   if (typeof sbIsLoggedIn === 'function' && !sbIsLoggedIn()) { if (typeof gsToast === 'function') gsToast('Bitte zuerst anmelden', 'info'); return; }
-  var srch = document.getElementById('wissen-global-search'); if (srch) srch.value = '';
+  var nr = ++_gsKnNr;
+  var srch = document.getElementById('wissen-global-search'); if (srch) srch.value = ''; clearTimeout(window._gsKnowSearchT);
   resEl.style.display = 'block';
   resEl.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:var(--fs-sm);">⏳ Lädt…</div>';
   try {
     if (typeof sbFetch !== 'function') throw new Error('Keine Verbindung zum Server');
     var r = await sbFetch('/rest/v1/rpc/fn_knowledge_bookmarks_list', { method: 'POST', body: JSON.stringify({ p_limit: 50, p_offset: 0 }) });
+    if (nr !== _gsKnNr) return;
     var rows = (r && r.data) || (Array.isArray(r) ? r : []);
     if (!Array.isArray(rows)) rows = [];
     if (!rows.length) { resEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:var(--fs-md);">🔖 Noch nichts gespeichert</div>'; return; }
@@ -71514,14 +71549,18 @@ async function openGardenScanCamera() {
     showCameraPermDialog(openGardenScanCamera, {icon:'📷', title:'Garten scannen', text:'Die Kamera wird benutzt um deinen Garten zu fotografieren und die Grösse zu schätzen.'});
     return;
   }
+  const nr = ++_gsFensterKamera;
+  let s = null;
   try {
     const opts = [{video:{facingMode:'environment',width:{ideal:1280}}},{video:{facingMode:'environment'}},{video:true}];
     for (const o of opts) {
-      try { gardenScanStream = await navigator.mediaDevices.getUserMedia(o); break; } catch(e){}
+      try { s = await navigator.mediaDevices.getUserMedia(o); break; } catch(e){ if (nr !== _gsFensterKamera) return; }
     }
-    if (!gardenScanStream) throw new Error('Kein Stream');
+    if (!s) throw new Error('Kein Stream');
+    if (nr !== _gsFensterKamera) { s.getTracks().forEach(t=>t.stop()); return; }
+    if (gardenScanStream) gardenScanStream.getTracks().forEach(t=>t.stop());
     const video = document.getElementById('gs-scan-video');
-    video.srcObject = gardenScanStream;
+    video.srcObject = gardenScanStream = s;
     video.style.display = 'block';
     await video.play();
     document.getElementById('gs-scan-placeholder').style.display = 'none';
@@ -71531,6 +71570,7 @@ async function openGardenScanCamera() {
     const btn = document.getElementById('gs-capture-btn');
     btn.disabled = false; btn.style.opacity = '1';
   } catch(e) {
+    if (nr !== _gsFensterKamera) return;
     gsToast(_gsSatz('Kamera nicht verfügbar: {1}', e.message), 'error');
   }
 }
@@ -90173,7 +90213,7 @@ function _gsAppRuhig(){
     if (_gsKameraAktiv()) g.push('kamera');
     if (window._gsBillingPoll || window._gsBillingPopup) g.push('zahlung');
     if (window._gsDateiwahlOffen) g.push('dateiwahl');
-    if (document.querySelector('.modal-overlay.open, .overlay-modal.open')) g.push('fenster');
+    if (window._gsAnkerOffen || document.querySelector('.modal-overlay.open, .overlay-modal.open')) g.push('fenster');   // _gsAnkerOffen: ein Fenster geht gleich auf (Tipp auf eine Erinnerung)
     if (_gsSichtbar(document.getElementById('scan-result'))) g.push('scan-ergebnis');
     if (_gsEingabeOffen()) g.push('eingabe');
     if (window._gsTeilenOffen) g.push('teilen');   // v33.55: ein geteiltes Foto wartet
@@ -93750,11 +93790,15 @@ function gsHandleShortcutUrl() {
       if (_gsAnkerHeute(_anker)) {
         try { history.replaceState(history.state, document.title, location.pathname + location.search); } catch(_){}
       }
+      // Brett e30dca2f: bis der Anker angesprungen ist, steht er nur noch hier. Ein wartender Worker, der beim Start angewandt
+      // wird, luede die Seite neu und vergaesse den Tipp — _gsAppRuhig sagt solange nein, das Update kommt bei der naechsten Pause.
+      if (_anker) window._gsAnkerOffen = true;
       setTimeout(function(){
         try {
           if (screen && typeof switchTab === 'function') switchTab(tab);
           if (_anker && typeof gsAnkerAnspringen === 'function') {
-            try { gsAnkerAnspringen(_anker); } catch(_a){}
+            var _fertig = function(){ window._gsAnkerOffen = false; };
+            try { Promise.resolve(gsAnkerAnspringen(_anker)).then(_fertig, _fertig); } catch(_a){ _fertig(); }
           }
           // Quiz-Auto-Open wenn Shortcut „quiz" angefordert wurde
           if (screen === 'quiz') {
