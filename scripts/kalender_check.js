@@ -828,7 +828,7 @@ const FAELLE = [
     },
   },
   {
-    // v33.138: „Heute" kann mehr als abhaken. Gemessen wird, was gespeichert ist und was dasteht — auch bei vollem Speicher.
+    // v33.140: „Heute" kann mehr als abhaken. Gemessen wird, was gespeichert ist und was dasteht — auch bei vollem Speicher.
     name: '„Heute" · gebündelt nach Pflegeart, Rückgängig stellt den alten Stand her, „gestern" trägt gestern ein, Abstand und Ausschalten greifen — und bei vollem Speicher bleibt die Aufgabe offen',
     lauf: async () => {
       const s = { mp: myPlants, pl: plantings, ls: localStorage.getItem('ps_myplants'), set: localStorage.setItem };
@@ -876,7 +876,7 @@ const FAELLE = [
     },
   },
   {
-    // v33.138 (Bildschirmfoto des Betreibers): über dem Titel „Mein Garten" stand „1 Pflanze giessen! Zimmerpflanze Dieffenbachia",
+    // v33.140 (Bildschirmfoto des Betreibers): über dem Titel „Mein Garten" stand „1 Pflanze giessen! Zimmerpflanze Dieffenbachia",
     // „Meine Pflanzen" enthielt „Mein Garten" ein zweites Mal, und das Menü nannte „Meine Pflanzen" neben der Navigationsleiste.
     name: 'Wohnung | Garten · ein Ort, zwei Ansichten: der Titel steht zuoberst, keine Zimmerpflanze im Garten, die Leiste wechselt hin und her, und das Menü nennt „Meine Pflanzen" nicht noch einmal',
     lauf: async () => {

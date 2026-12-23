@@ -171,7 +171,7 @@ const FAELLE = [
         // v33.33: „Unter-Tab „Scans"" stand seit v30.62 im Prompt — der Pflanzen-Tab
         // hat genau zwei Unter-Tabs (Wohnung, Garten). Eine feste Phantom-Liste
         // faengt nur, was sie kennt; deshalb ZUSAETZLICH die Gegenrichtung: jeder
-        // im Prompt genannte Unter-Tab muss es geben (seit v33.138: gar keine mehr, „Wohnung | Garten" sind zwei Tabs).
+        // im Prompt genannte Unter-Tab muss es geben (seit v33.140: gar keine mehr, „Wohnung | Garten" sind zwei Tabs).
         const phantom = ['Tab „Garten"', 'Tab „Saison"', 'Tab „Suche"', 'Tab „Karte"', 'Tab „Marktplatz"', 'Tab „Einstellungen"', 'Unter-Tab', 'Tab „Scans"', 'antwortest auf Deutsch'].filter(t => p.indexOf(t) >= 0);
         if (phantom.length) return { ok: false, warum: 'noch im Prompt: ' + phantom.join(', ') };
         if (!/Scan-Verlauf[^\n]*„Mehr"/.test(p) && !/Scan-Historie[^\n]*„Mehr"/.test(p)) return { ok: false, warum: 'der Weg zum Scan-Verlauf nennt „Mehr" nicht (dort liegt er: #screen-more)' };

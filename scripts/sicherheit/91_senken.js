@@ -309,7 +309,7 @@ module.exports = [
         try { renderMyPlants(); gsHeuteOeffnen(); } catch (e) { return { err: String(e) }; }
         await new Promise(x => setTimeout(x, 500));
         const wahl = '[onclick*="gsSnoozeTask"],[onclick*="gsDueCardDone"]';
-        // Verschieben steht seit v33.138 in der aufgeklappten Zeile, und offen ist immer nur eine
+        // Verschieben steht seit v33.140 in der aufgeklappten Zeile, und offen ist immer nur eine
         const knoepfe = [];
         [OC, OCQ].forEach(id => { gsHeuteZeile(id + '|water'); knoepfe.push(...document.querySelectorAll('#gs-heute ' + wahl.split(',').join(', #gs-heute '))); });
         knoepfe.push(...Array.from(document.querySelectorAll(wahl)).filter(k => knoepfe.indexOf(k) < 0));

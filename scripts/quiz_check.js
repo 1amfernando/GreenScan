@@ -239,7 +239,7 @@ let __fotoDa = false;   // antwortet der Foto-Speicher?
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const K = [
   {
-    // v33.138: „Generiere bessere Fragen mit Bildern. Keine erfundenen Sachen." Ein Foto zur Frage kommt nur aus dem belegten
+    // v33.140: „Generiere bessere Fragen mit Bildern. Keine erfundenen Sachen." Ein Foto zur Frage kommt nur aus dem belegten
     // Verzeichnis; vor der Antwort verrät es nichts, danach nennt es Art und Beleg; ohne Foto wird die Frage nicht gestellt.
     name: 'Bildfrage · echtes Foto mit Urheber und Lizenz vor der Antwort OHNE Artname (auch nicht in Alt-Text und Links), danach mit Name und Beleg — ohne Netz startet keine Frage und keine Uhr',
     lauf: async () => {

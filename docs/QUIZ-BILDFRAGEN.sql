@@ -1,4 +1,4 @@
--- Tagesquiz: 59 Fragen zu echten Artenfotos (v33.138). VORSCHLAG — NICHT angewandt.
+-- Tagesquiz: 59 Fragen zu echten Artenfotos (v33.140). VORSCHLAG — NICHT angewandt.
 --
 -- Jede Frage nennt in options.art eine Art, deren Foto im belegten Verzeichnis steht (data/artfotos.v1.js, docs/ARTENFOTOS-V1.md:
 -- CC0 oder CC BY 4.0, mit Urheber). Die App lädt das Bild selbst; die Datenbank braucht keine neue Spalte.
