@@ -6215,7 +6215,8 @@ const FAELLE = [
           ['Gundelrebe', 'Bohnenkraut', 'Edelrose'].forEach(n => { const a = _gsFundArt({ name: n }); if (!a.binom) klagen.push('(aa) „' + n + '" ohne Art — der Fall misst nichts'); else if (a.fruchtArt) klagen.push('(aa) „' + n + '" gilt als Fruchtart'); });
           // die Blütezeit: die Scharlach-Johannisbeere im März (Saison „März–April (Blüte); Beeren: Juli–Aug"), die Preiselbeere im August
           const mkAa = (n, m) => { const s = gsSaisonBeiDir(m, [{ id: 'L18AA', name: n, cat: 'pflanze' }]); const e = s.jetzt[0]; return e ? _gsSaisonMarke(e).k : 'nicht jetzt'; };
-          [['Scharlach-Johannisbeere', 2], ['Preiselbeere', 7], ['Moosbeere', 6], ['Kletterrose', 5], ['Gewöhnliche Weinrebe', 6], ['Ginkgo', 5]].forEach(([n, m]) => { const k = mkAa(n, m); if (k !== 'ansehen') klagen.push('(aa) „' + n + '" im Monat ' + (m + 1) + ': ' + k + ' statt nur ansehen'); });
+          [['Scharlach-Johannisbeere', 2], ['Preiselbeere', 7], ['Moosbeere', 6], ['Kletterrose', 5], ['Gewöhnliche Weinrebe', 6]].forEach(([n, m]) => { const k = mkAa(n, m); if (k !== 'ansehen') klagen.push('(aa) „' + n + '" im Monat ' + (m + 1) + ': ' + k + ' statt nur ansehen'); });
+          { const k = mkAa('Ginkgo', 5); if (k !== 'giftig') klagen.push('(aa) „Ginkgo" im Monat 6: ' + k + ' statt giftig (Samen giftig, Brett a3c5)'); }
           if (mkAa('Scharlach-Johannisbeere', 6) !== 'sammelbar') klagen.push('(aa) die Scharlach-Johannisbeere ist auch in ihrer Erntezeit (Juli) nicht sammelbar — die Regel nimmt zu viel weg'); }
 
         // ── (ab) Nachlese zu (lb2) (a), Prüfung zu #364: „Ernte ab …" nie bei einer giftigen oder geschützten Fruchtart — der Jetzt-Block
