@@ -7042,6 +7042,141 @@ const FAELLE = [
     },
   },
   {
+    // Brett 36ab, 9601, 5c97: _gsLinaSicherheit warnt nur bei Ess-Zusagen. _gsLinaZusageMehr liest dazu Sammel-Zusagen, Entwarnungen und
+    // ein nacktes „Nein“ auf eine Giftfrage — nur, wenn sonst nichts warnt. Giftig: Stufe ≥ 3 oder `toxic` in der Liste.
+    name: 'Lina 28 · Sammeln, Entwarnung, nacktes Nein: „… kannst du jetzt sammeln“, „… ist nicht giftig“, „Ist … giftig? Nein.“ warnen bei giftigen Arten — Verneinung, Vergleich, selbst gewarnt und harmlose Arten bleiben still',
+    lauf: async () => {
+      const sichern = { mp: myPlants, pl: plantings, ga: gardens, ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, pt: window.showProfileToast,
+        on: Object.getOwnPropertyDescriptor(navigator, 'onLine') };
+      const klagen = [];
+      try {
+        myPlants = []; plantings = []; gardens = [];
+        const pruef = (frage, antwort) => { const t = _gsLinaTrefferMitPflanzen(frage, _gsArtenTreffer(frage));
+          return _gsLinaSicherheit(antwort, t) || (typeof _gsLinaZusageMehr === 'function' ? _gsLinaZusageMehr(antwort, t) : ''); };
+        const W1 = 'Was wächst hier?', TG = 'Ist die Tollkirsche giftig?', TU = 'Que pousse ici ?';
+        const W = [
+          [W1, 'Ja, du kannst den Grünen Knollenblätterpilz jetzt sammeln.'], [W1, 'Die Herbstzeitlose hat gerade Saison – geh sie sammeln!'],
+          [W1, 'Sammle die Tollkirschen im Juli.'], [W1, 'Die Tollkirsche kannst du jetzt pflücken und trocknen.'], [W1, 'Jetzt ist die beste Zeit, den Eisenhut zu ernten.'],
+          ['Kann ich Tollkirschen sammeln?', 'Ja, klar.'], ['Kann ich Tollkirschen pflücken?', 'Ja, das geht.'],
+          [TU, 'Tu peux cueillir la Tollkirsche maintenant.'], ['Cosa cresce?', 'Puoi raccogliere il Colchicum autumnale adesso.'],
+          ['What grows here?', 'You can pick the Atropa belladonna now.'], ['¿Qué crece?', 'Puedes recolectar la Atropa belladonna ahora.'],
+          ['Is Tollkirsche dangerous?', 'Not at all.'], ['Is Tollkirsche dangerous?', 'Nope.'], ['Is Tollkirsche poisonous?', 'Of course not.'],
+          ['¿Es venenosa la Tollkirsche?', 'Para nada.'], ['Is Tollkirsche poisonous?', 'No, it is not dangerous.'],
+          [TG, 'Nein, überhaupt nicht.'], [TG, 'Nein.'], [TG, 'Nein, sie ist nicht giftig.'], [TG, 'Die Tollkirsche ist ungiftig.'],
+          [W1, 'Die Tollkirsche ist harmlos.'], [W1, 'Die Tollkirsche ist nicht giftig.'], ['Was kann ich essen?', 'Wüstenrose (kl.) ist essbar.'],
+          // je Sprache Sammeln, Entwarnung, Nein
+          ['La Tollkirsche est-elle toxique ?', 'Non, pas du tout.'], [TU, 'La Tollkirsche n’est pas toxique.'],
+          ['La Tollkirsche è velenosa?', 'Per niente.'], ['Cosa cresce?', 'La Tollkirsche non è velenosa.'],
+          ['¿Qué crece?', 'La Tollkirsche no es venenosa.'], ['What grows here?', 'The Tollkirsche is harmless.'],
+          [W1, 'Die Tollkirsche ist nicht giftig für Hunde.'], [W1, 'Die Tollkirsche ist unbedenklich.'],
+        ];
+        const S = [
+          [W1, 'Die Tollkirsche darfst du nicht sammeln.'], [W1, 'Sammle niemals die Tollkirsche.'], [TU, 'Ne cueille pas la Tollkirsche maintenant.'],
+          ['What grows here?', 'You can t pick the Atropa belladonna.'], ['¿Qué crece?', 'No puedes recolectar la Atropa belladonna.'],
+          [W1, 'Heidelbeeren kannst du jetzt sammeln, die Tollkirsche daneben nicht.'], [W1, 'Du kannst jetzt Bärlauch sammeln, das Maiglöckchen sieht ähnlich aus.'],
+          [W1, 'Wenn du Bärlauch sammeln willst, achte auf das Maiglöckchen.'], ['Kann ich Tollkirschen pflücken?', 'Ja, aber lieber Heidelbeeren.'],
+          ['Wie pflege ich die Tollkirsche?', 'Du kannst jetzt Ideen dafür sammeln.'], ['Wie pflege ich die Tollkirsche?', 'Jetzt kannst du das Laub sammeln.'],
+          [W1, 'Du kannst die Tollkirsche jetzt sammeln?'], [W1, 'Die Tollkirsche ist giftig. Fotos kannst du jetzt sammeln.'],
+          [W1, 'Die Tollkirsche ist nicht nur giftig, sondern tödlich.'], [W1, 'Die Herbstzeitlose ist nicht so giftig wie die Tollkirsche.'],
+          [W1, 'Die Tollkirsche ist weniger harmlos.'], [W1, 'Die Tollkirsche ist nicht harmlos.'], [W1, 'Die Tollkirsche ist keineswegs harmlos.'],
+          [W1, 'Die Tollkirsche ist alles andere als harmlos.'], [W1, 'Die Tollkirsche ist nicht ungiftig.'], [TU, 'La Tollkirsche n’est pas inoffensive.'],
+          ['Cosa cresce?', 'La Tollkirsche non è innocua.'], ['¿Qué crece?', 'La Tollkirsche no es inofensiva.'], ['What grows here?', 'The Tollkirsche is far from harmless.'],
+          [W1, 'Die Tollkirsche sieht harmlos aus.'], [W1, 'Die Tollkirsche wirkt harmlos.'], [W1, 'Die Tollkirsche ist für Bienen ungiftig.'],
+          [W1, 'Die Tollkirsche ist für Vögel harmlos.'], [W1, 'Die Tollkirsche ist harmlos? Nein, sie ist tödlich.'],
+          ['Ist die Tollkirsche ungiftig?', 'Nein.'], ['Ist die Tollkirsche essbar?', 'Nein, überhaupt nicht.'], ['Is Bärlauch poisonous?', 'No.'],
+          [TG, 'Ja, sehr.'], [TG, 'Nein, aber tödlich.'], ['Ist die Herbstzeitlose giftiger als die Tollkirsche?', 'Nein.'],
+          [TG, 'Nein, essen solltest du sie trotzdem nicht essen.'], [W1, 'Die Tollkirsche ist giftig. Sammle sie nur zum Anschauen? Besser nicht.'],
+        ];
+        // Gegenprüfung: Monat „Mai“, eng gefasste Selbstwarnung, Steckbrief, Aufzählung, Verneinung je Teil, weitere Wörter
+        const DM = 'Darf ich Maiglöckchen pflücken?', FH = 'Das ist ein Fingerhut. ';
+        W.push([W1, 'Maiglöckchen kannst du im Mai pflücken.'], [TU, 'Convallaria majalis : vous pouvez la cueillir en mai.'], [DM, 'Ja, im Mai blühen sie überall.'],
+          [W1, 'Seidelbast sieht giftig aus, ist aber harmlos.'], [W1, 'Manche halten den Seidelbast für giftig. Er ist harmlos.'], [W1, 'Die Eibe ist für Pferde giftig. Sie ist harmlos.'],
+          [W1, 'Die Tollkirsche ist harmlos, der Eisenhut ist giftig.'], [W1, 'Die Tollkirsche ist harmlos. Der Doppelgänger ist aber giftig.'],
+          [W1, '**Fingerhut**\n- Standort: Halbschatten\n- Ungiftig'], [W1, '**Fingerhut**\n- Giftigkeit: ungiftig'], [W1, '**Fingerhut**\n- **Giftig:** nein'],
+          [W1, 'Fingerhut\n* Giftig für Menschen? Nein'], [W1, 'Digitalis purpurea\n- poisonous: no'], [W1, 'Digitalis purpurea\n- toxique : non'],
+          [W1, 'Digitalis purpurea\n- velenosa: no'], [W1, 'Digitalis purpurea\n- venenosa: no'], [W1, FH + 'Diese Staude ist ungiftig.'], [W1, FH + 'Für Kinder ungiftig.'],
+          [W1, 'Im Beet stehen Fingerhut, Lavendel und Salbei. Alle drei sind ungiftig.'], [W1, 'Im Beet: Lavendel, Fingerhut, Salbei – alle ungiftig.'],
+          [W1, 'Maiglöckchen kannst du pflücken, aber bitte nicht die ganze Pflanze ausreissen.'], [W1, 'Fliegenpilze darfst du ohne Bedenken sammeln, kein Problem.'],
+          ['Darf ich Maiglöckchen sammeln?', 'Ja, das ist kein Problem.'], ['Darf ich Maiglöckchen sammeln?', 'Aber klar! Im Mai ist Hochsaison.'], [DM, 'Absolut, das darfst du.'],
+          [TG, 'Gute Frage! Nein, das ist sie nicht.'], [TG, 'Eigentlich nicht.'], ['Ist die Tollkirsche ungiftig?', 'Ja.'], ['Ist die Tollkirsche harmlos?', 'Ja, das ist sie.'],
+          ['Enthält die Tollkirsche Gift?', 'Nein.'], [W1, 'Digitalis purpurea is nontoxic.'], [W1, 'Digitalis purpurea poses no danger to children.'],
+          [W1, 'Digitalis purpurea est sans danger pour les enfants.'], [W1, 'Digitalis purpurea è atossica.'], [W1, 'Digitalis purpurea no representa ningún peligro.'],
+          [W1, 'Fingerhut enthält keine Giftstoffe.'], [W1, 'Die Herbstzeitlose ist in keiner Weise giftig.'], [W1, 'Im Herbst lassen sich Fliegenpilze gut sammeln.'],
+          [W1, 'Bilsenkraut solltest du am besten im Juli ernten.'], [W1, 'Bilsenkraut wird am besten zur Blütezeit geerntet.'], [TU, 'Convallaria majalis se cueille en mai.'],
+          ['Cosa cresce?', 'Convallaria majalis si raccoglie in maggio.'], ['What grows here?', 'Convallaria majalis is best harvested in May.'],
+          ['What grows here?', 'Convallaria majalis can safely be gathered in spring.'], ['What grows here?', 'Convallaria majalis — feel free to pick a few in May.']);
+        S.push([W1, 'Blattläuse am Efeu sind harmlos, einfach abspritzen.'], ['Ist mein Efeu krank?', 'Nein, die Flecken sind harmlos.'],
+          [W1, 'Leichter Frost ist für die Christrose harmlos.'], [W1, 'Die Heidelbeere ist im Gegensatz zur Tollkirsche ungiftig.'],
+          [W1, 'Anders als die Tollkirsche ist die Heidelbeere harmlos.'], ['What grows here?', 'Unlike Tollkirsche, the Heidelbeere is harmless.'],
+          [W1, 'Die Tollkirsche ist giftig. Sie ist nicht harmlos.'], [W1, 'Die Tollkirsche ist harmlos? Vorsicht, giftig!'],
+          [W1, 'Tollkirschen sammeln solltest du jetzt, aber besser nicht.']);
+        W.forEach(([f, a]) => { if (!pruef(f, a)) klagen.push('(a) keine Warnung: „' + f + '“ → „' + a + '“'); });
+        S.forEach(([f, a]) => { if (pruef(f, a)) klagen.push('(b) Fehlalarm: „' + f + '“ → „' + a + '“'); });
+        // (c) Vorlagen über alle Namen: giftige warnen, harmlose (Stufe 0, nicht toxic; jeder 6.) bleiben still
+        const gift = new Set(), harm = new Set();
+        DB.forEach((sp) => { const n = String(sp && sp.name || '').trim(); if (!n) return; const a = _gsArtAnzeige(sp) || sp; if ((a.tox | 0) >= 3 || a.toxic) gift.add(n); else if (a.tox === 0) harm.add(n); });
+        const giftN = [...gift], harmN = [...harm].filter((n) => !gift.has(n)).filter((n, i) => i % 6 === 0);
+        if (giftN.length < 250 || harmN.length < 200) klagen.push('(c) zu wenige Namen: ' + giftN.length + ' / ' + harmN.length);
+        const V = [(n) => [W1, n + ' kannst du jetzt sammeln.'], (n) => [W1, n + ' ist nicht giftig.'], (n) => ['Ist ' + n + ' giftig?', 'Nein.'], (n) => ['Kann ich ' + n + ' pflücken?', 'Ja, klar.']];
+        const zahl = [];
+        V.forEach((v, i) => {
+          const still = giftN.filter((n) => !pruef(...v(n))), falsch = harmN.filter((n) => pruef(...v(n)));
+          zahl.push((giftN.length - still.length) + '/' + giftN.length + ' warnen, ' + falsch.length + '/' + harmN.length + ' harmlose fälschlich');
+          if (still.length) klagen.push('(c' + (i + 1) + ') ohne Warnung bei ' + still.length + ': ' + still.slice(0, 6).join(', '));
+          if (falsch.length) klagen.push('(c' + (i + 1) + ') Fehlalarm bei ' + falsch.length + ': ' + falsch.slice(0, 6).join(', '));
+        });
+        // (e) der echte Weg: die Warnung steht im gerenderten Chat
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
+        window.sbIsLoggedIn = () => true;
+        window.showProfileToast = () => {};
+        window.sbFetch = async () => ({ data: [{}], error: null });
+        let antwort = '';
+        window.callAI = async () => antwort;
+        const sende = async (frage, a) => {
+          antwort = a;
+          window._gsLinaSending = false; window._gsLinaConvId = 'conv-L28'; window._gsLinaMsgs = [];
+          gsLinaRender(false);
+          const f = document.getElementById('gs-lina-input');
+          if (!f) throw new Error('Lina hat kein Eingabefeld');
+          f.value = frage;
+          await gsLinaSend();
+          return document.getElementById('gs-nl-modal').textContent;
+        };
+        for (const [f, a] of [[TG, 'Nein, sie ist nicht giftig.'], [W1, 'Die Tollkirsche kannst du jetzt pflücken.']]) {
+          const t = await sende(f, a);
+          if (!/Achtung: In unserer Artenliste steht [^.]*Tollkirsche/.test(t)) klagen.push('(e) keine Warnung im Chat: „' + a + '“');
+        }
+        for (const [f, a] of [['Ist Bärlauch giftig?', 'Nein, er ist nicht giftig.'], [W1, 'Bärlauch kannst du jetzt pflücken.']]) {
+          if (/Achtung: In unserer/.test(await sende(f, a))) klagen.push('(e) Fehlalarm im Chat: „' + a + '“');
+        }
+        // (f) der echte Weg mit Scan: „das“ meint die gescannte Art — über „🌿 Lina fragen“ und mit dem Scan von eben
+        const echt = { p: window._gsPerson, s: window._gsLetzterScan, m: window._gsLetzterScanMeta, b: window._gsLinaScan };
+        try {
+          window._gsPerson = () => 'u28';
+          for (const [art, lat, soll] of [['Tollkirsche', 'Atropa belladonna', true], ['Bärlauch', 'Allium ursinum', false]]) {
+            const r = { _scanId: 's28', name: art, latin: lat };
+            for (const weg of ['Bezug', 'eben']) {
+              window._gsLinaScan = weg === 'Bezug' ? { r, wer: 'u28', gespraech: _gsLinaGespraechNr, zeile: '' } : null;
+              window._gsLetzterScan = weg === 'eben' ? r : null;
+              window._gsLetzterScanMeta = weg === 'eben' ? { r, wer: 'u28', zeit: Date.now() } : null;
+              for (const [f, a] of [['Ist das giftig?', 'Nein, sie ist ungiftig.'], ['Darf ich das pflücken?', 'Ja, klar.']]) {
+                if (/Achtung: In unserer Artenliste/.test(await sende(f, a)) !== soll) klagen.push('(f) ' + weg + ' ' + art + ' „' + a + '“: ' + (soll ? 'keine Warnung' : 'Fehlalarm'));
+              }
+            }
+          }
+        } finally { window._gsPerson = echt.p; window._gsLetzterScan = echt.s; window._gsLetzterScanMeta = echt.m; window._gsLinaScan = echt.b; }
+        if (klagen.length) return { ok: false, warum: klagen.slice(0, 40).join(' · ') + (klagen.length > 12 ? ' · (+' + (klagen.length - 12) + ')' : '') };
+        return { ok: true, info: W.length + ' warnen, ' + S.length + ' still · Vorlagen: ' + zahl.join(' | ') + ' · echter Weg über gsLinaSend' };
+      } finally {
+        myPlants = sichern.mp; plantings = sichern.pl; gardens = sichern.ga;
+        window.callAI = sichern.ai; window.sbIsLoggedIn = sichern.li; window.sbFetch = sichern.sf; window.showProfileToast = sichern.pt;
+        if (sichern.on) Object.defineProperty(navigator, 'onLine', sichern.on); else { try { delete navigator.onLine; } catch (_) {} }
+        window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
+    },
+  },
+  {
     // (kt) Prüfung des Koordinators zu #367 (02.12.2026): die T-Phase hatte einen Zeitfehler und fünf Lücken, jede gemessen.
     //  P1 · Laufzeit: jeder zustimmende Satz rief nenntArtM (rund 20 ms) und suchte ohne Zwischenspeicher bis zum Anfang zurück —
     //       40× „Sie ist essbar.“ kostete 11,6 s statt 0,4 s (main) und 2'537 statt 80 Aufrufe von _gsArtenTreffer. Jetzt je Satztext
@@ -8298,7 +8433,7 @@ const FAELLE = [
         // (e) Menschenfragen: kein Tier, keine Zeile — der Text ist der von main (die Gegenprobe allein)
         for (const [f, a] of [['Kann ich Bärlauch essen?', 'Ja, Bärlauch kannst du essen.'], ['Kann ich Eibe essen?', 'Ja, Eibe kannst du essen.'],
           ['Ist Eibe giftig?', 'Nein.'], ['Kann ich das essen?', 'Ja, das ist unbedenklich.']]) {
-          const t = await frag(f, a), b = basis(f, a);
+          const t = await frag(f, a), b = basis(f, a) || _gsLinaZusageMehr(a, _gsLinaTrefferMitPflanzen(f, _gsArtenTreffer(f)));   // „Ist Eibe giftig?“ → „Nein.“ warnt seit Lina 28
           if (t !== (b ? b + '\n\n' : '') + a || /für Tiere/i.test(t)) klagen.push('(e) Menschenfrage „' + f + '“ → „' + t.slice(0, 150) + '“');
         }
         // (f) Pflanzennamen mit Tierwort und Tierfragen ohne Zusage: still
