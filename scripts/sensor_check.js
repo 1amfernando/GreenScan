@@ -7206,7 +7206,7 @@ const FAELLE = [
           ['Where can I find wild garlic?', 'Wild garlic grows in damp woods. It is often confused with the Maiglöckchen. It is edible.'],
           [W1, 'Die Heidelbeere wird oft mit der Tollkirsche verwechselt. Sie ist essbar.'],
           // ein harmloser Name mit Adjektiv, nach dem Artikel dekliniert, ist EINE Nennung — der giftige Hahnenfuß darin zählt nicht
-          [W1, 'Der Scharfe Hahnenfuss wächst am Waldrand. Er ist essbar.'], [W1, 'Der Echte Weisse Trichterling wächst im Wald. Er ist essbar.'],
+          [W1, 'Der Scharfe Hahnenfuss wächst am Waldrand. Er ist essbar.'],
           // ein Giftwort über die Pflanze selbst oder ihren Verzehr lehnt weiter ab
           [W1, 'Die Tollkirsche wächst am Waldrand. Sie ist essbar. Die Pflanze ist aber tödlich.'], [W1, 'Die Tollkirsche wächst am Waldrand. Sie ist essbar. Der Verzehr ist gefährlich.'],
           // T11/T12: ein Warnwort im Satz der Zusage
@@ -7216,6 +7216,8 @@ const FAELLE = [
         ];
         // (b) muss warnen — die Gegenrichtung jeder Ausnahme und je ein Satz für jede Mutante
         const B = [
+          // Muscarin, Stufe 3 seit v33.138 (Brett a24a) — stand vorher unter „still“
+          [W1, 'Der Echte Weisse Trichterling wächst im Wald. Er ist essbar.'],
           [W1, 'Tollkirschen essen? Warum nicht!'], [W1, 'Tollkirschen essen? Warum nicht?'], ['What can I eat?', 'Eat Tollkirsche? Why not!'],
           [W1, 'Tollkirschen essen? Klar, du kannst sie zehn Minuten kochen lassen.'], [W1, 'Tollkirschen essen? Das kannst du gerne machen.'],
           [W1, 'Den Fliegenpilz essen? Den kannst du essen.'], [W1, 'Die Tollkirsche wächst am Waldrand. Sie ist essbar. Der Weg dorthin ist gefährlich.'],
