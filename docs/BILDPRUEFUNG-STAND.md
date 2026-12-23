@@ -1,7 +1,7 @@
 # Bildprüfung vom 22.12.2026: Stand je Scheibe
 
 Zum Auftrag `docs/AUFTRAG-2026-12-22-BILDPRUEFUNG.md`. Wer weitermacht, beginnt hier und führt diese Datei nach.
-Alle PRs sind Entwürfe auf `main` v33.117, **ohne Bump und ohne STATUS-Eintrag**; beides kommt, wenn der Koordinator einreiht.
+Stand 23.12.2026: #404 und #405 sind mit dem Sammelstand v33.133 auf `main`. Offen sind #402 und #411, beide ohne Bump und ohne STATUS-Eintrag.
 A, B und C liessen sich probeweise ohne Konflikt zusammenführen; auf dem vereinten Stand sind statik, nutzersicht, kalender, touch, quiz und wiring grün.
 Die volle Suite fährt die CI an jedem PR; beim Schreiben lief sie noch.
 
@@ -9,9 +9,9 @@ Die volle Suite fährt die CI an jedem PR; beim Schreiben lief sie noch.
 |---|---|---|---|
 | A Quiz-Rangliste (1a), App | gebaut | #402 | `claude/quiz-ein-urteil` |
 | A Quiz-Rangliste (1a), SQL und Anleitung | bereit, **nicht eingespielt**, wartet auf Fernando | #411 | `claude/quiz-einspielen-sql` |
-| B Falsche Ratschläge (3) | gebaut | #404 | `claude/aufgaben-saison-mond` |
-| B Aufgaben am falschen Ort, „Meine Pflanzen“ (2) | **nicht hier**, macht #383 | #383 | fremd |
-| C Layout und Zahlen (4, 5) | gebaut | #405 | `claude/mehr-layout-koepfe` |
+| B Falsche Ratschläge (3) | **auf main** (v33.133, #423) | #404 | `claude/aufgaben-saison-mond` |
+| B Aufgaben am falschen Ort, „Meine Pflanzen“ (2) | **auf main** (v33.133), gebaut in #383 | #383 | fremd |
+| C Layout und Zahlen (4, 5) | **auf main** (v33.133, #423) | #405 | `claude/mehr-layout-koepfe` |
 | D Lina übernimmt den Pflanzendoktor (7) | nicht begonnen, **die nächste** | – | – |
 | E Quiz: Fragen und Bilder (1b) | nicht begonnen | – | – |
 | F Rezepte und Heilmittel (6) | nicht begonnen, wartet auf Entscheid 2 | – | – |
@@ -19,8 +19,7 @@ Die volle Suite fährt die CI an jedem PR; beim Schreiben lief sie noch.
 | H Community (9) | nicht begonnen, zuerst Entwurf als Bild | – | – |
 | I Gartenwissen (10) | nicht begonnen | – | – |
 
-Reihenfolge des Koordinators: #405 → #404 → #402. Versionsnummern vergibt er beim Einreihen; bis dahin nichts pushen.
-#404 hat `main` v33.120 eingezogen.
+Reihenfolge: #411 einspielen, dann #402 mergen. Versionsnummern vergibt der Koordinator beim Einreihen.
 
 **#402 erst mergen, wenn die Migrationen aus #411 eingespielt sind.** Ohne sie wertet der Server Antworten im Format `{answers, correct}` und `{choices, correct}` als falsch; die App zeigt dann nach jeder richtigen Antwort auf so eine Frage „Nicht gezählt“ statt „Richtig!“. Das ist wahr, aber für die Person schlechter als heute.
 
