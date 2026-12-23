@@ -93195,6 +93195,14 @@ function _gsUpdateBannerZeigen(grund){
     '<button id="gs-sw-reload-btn" style="background:#fff;color:#1565c0;border:none;border-radius:var(--r-sm);padding:8px 14px;font-weight:800;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;flex-shrink:0;">' + T('sw_reload', 'Neu laden') + '</button>' +
     '<button id="gs-sw-later-btn" aria-label="' + T('sw_later', 'Später') + '" style="background:rgba(255,255,255,.18);color:#fff;border:none;border-radius:var(--r-sm);width:30px;height:30px;font-size:var(--fs-lg);cursor:pointer;flex-shrink:0;font-family:inherit;">×</button>';
   document.body.appendChild(b);
+  if (grund === 'huelle') {   // Android-Paket: laden statt neu starten (gsHuelleUpdatePruefen)
+    var _still = function(){ try { localStorage.setItem('gs_huelle_update_still', String(Date.now())); } catch(_){} b.remove(); };
+    b.querySelector('span').textContent = _gsSatz('Für die Android-App') + ' · ' + _gsHuelleNeu;
+    document.getElementById('gs-sw-reload-btn').textContent = _gsSatz('Herunterladen');
+    document.getElementById('gs-sw-reload-btn').onclick = function(){ _still(); window.location.href = GS_APK_URL; };
+    document.getElementById('gs-sw-later-btn').onclick = _still;
+    return;
+  }
   document.getElementById('gs-sw-reload-btn').onclick = function(){
     var _rb = document.getElementById('gs-sw-reload-btn');
     try { if (_rb) { _rb.textContent = T('sw_saving', 'Sichere…'); _rb.disabled = true; } } catch(_){}
@@ -106984,7 +106992,7 @@ var GS_HUELLE_ANDERS = [
   {
     schl: 'update',
     titel: 'Updates kommen als neue Datei',
-    text: 'Eine neue Fassung ist eine neue APK-Datei zum Herunterladen, wie bei jeder App ausserhalb eines Stores. Die App laedt sich nicht selbst nach.'
+    text: 'Eine neue Fassung ist eine neue APK-Datei zum Herunterladen, wie bei jeder App ausserhalb eines Stores. Die App lädt sich nicht selbst nach — sie sagt dir aber, wenn eine neue da ist.'
   },
   {
     schl: 'download',
@@ -107021,6 +107029,45 @@ function gsHuelleStand() {
 window.gsHuelleStand = gsHuelleStand;
 
 /**
+ * GS_HUELLE_ANDERS 'update': die Huelle fragt green-scan.ch, welche Fassung dort liegt, und sagt es,
+ * wenn sie neuer ist als das Paket. `/sw.js?live=` ist die einzige Adresse des eigenen Ursprungs, die
+ * die Huelle ins Netz laesst (Pfade.liveStand). Kein Netz oder keine lesbare Nummer heisst: nichts sagen.
+ * Weggetippt schweigt der Hinweis einen Tag; auf der Karte in den Einstellungen bleibt er stehen.
+ */
+var GS_APK_URL = 'https://github.com/1amfernando/GreenScan/releases/latest/download/greenscan.apk';
+var GS_HUELLE_FRAGE_MS = 6 * 3600000, GS_HUELLE_STILL_MS = 24 * 3600000;
+var _gsHuelleNeu = null, _gsHuelleGefragt = 0;
+function _gsVersionNeuer(a, b) {
+  var x = String(a || '').match(/^(\d+)\.(\d+)$/), y = String(b || '').match(/^(\d+)\.(\d+)$/);
+  if (!x || !y) return false;
+  return (+x[1] !== +y[1]) ? +x[1] > +y[1] : +x[2] > +y[2];
+}
+async function gsHuelleUpdatePruefen() {
+  var hier = gsAndroidHuelle(), jetzt = Date.now();
+  if (!hier) return null;
+  if (!_gsHuelleNeu && !(_gsHuelleGefragt && jetzt - _gsHuelleGefragt < GS_HUELLE_FRAGE_MS)) {
+    try {
+      var r = await fetch('/sw.js?live=' + jetzt, { cache: 'no-store', credentials: 'omit' });
+      var m = r.ok && (await r.text()).match(/^const VERSION = 'gs-v(\d+\.\d+)';/m);
+      if (!m) return null;
+      _gsHuelleGefragt = jetzt;
+      if (_gsVersionNeuer(m[1], hier)) _gsHuelleNeu = m[1];
+    } catch (_) { return null; }
+  }
+  if (!_gsHuelleNeu) return null;
+  try { var k = document.getElementById('about-huelle'); if (k) k.innerHTML = _gsHuelleHtml(); } catch (_) {}
+  var still = 0;
+  try { still = Number(localStorage.getItem('gs_huelle_update_still')) || 0; } catch (_) {}
+  if (jetzt - still >= GS_HUELLE_STILL_MS && _gsAppRuhig().ruhig) _gsUpdateBannerZeigen('huelle');
+  return _gsHuelleNeu;
+}
+window.gsHuelleUpdatePruefen = gsHuelleUpdatePruefen;
+if (gsAndroidHuelle()) {
+  setTimeout(gsHuelleUpdatePruefen, 8000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) gsHuelleUpdatePruefen(); });
+}
+
+/**
  * Der sichtbare Teil: was in der App anders ist. Im Browser LEERE Zeichenkette
  * — eine Karte „laeuft im Browser" waere eine Zeile ohne Aussage (dieselbe
  * Regel wie _gsKalWocheZeile: wer nichts zu sagen hat, sagt '').
@@ -107034,6 +107081,8 @@ function _gsHuelleHtml() {
         + '\ud83d\udcf1 ' + esc(_gsSatz('Als Android-App installiert')) + ' \u00b7 ' + esc(st.version) + '</div>'
         + '<div style="font-size:var(--fs-xs);color:var(--muted);margin-top:4px;line-height:1.6;">'
         + esc(_gsSatz('Alle Dateien liegen im Paket — die App braucht fuer sich selbst kein Netz.')) + '</div>';
+  if (_gsHuelleNeu) h += '<a href="' + GS_APK_URL + '" style="display:block;margin-top:10px;font-weight:800;color:var(--text);font-size:var(--fs-sm);">'
+    + '🆕 ' + esc(_gsSatz('Neue Version herunterladen')) + ' · ' + esc(_gsHuelleNeu) + '</a>';
   for (var i = 0; i < st.anders.length; i++) {
     var a = st.anders[i];
     h += '<div style="margin-top:10px;">'
