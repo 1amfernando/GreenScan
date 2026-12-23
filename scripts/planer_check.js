@@ -1495,7 +1495,8 @@ const FAELLE = [
           const d = { width: 4, length: 3, shape: 'Rechteck', light: 'full_sun', soil: { type: 'loam' }, level: 'medium', season: 'spring', wishes: 'Tomaten, Salat, Erdbeeren', extra: '', _heute: new Date(2027, 2, 20) }, p = gsP4Plan(d);
           p.notifications = [['high', '2027-03-20'], ['medium', '2027-03-21'], ['low', 'KW 14']].map(x => ({ priority: x[0], when: x[1], title: 'Probe', body: 'Text' })); _gsP4Zeigen(p, d, { sichern: false });
           for (const k of ['overview', 'umsetzen', 'jahr', 'plants', 'schedule', 'care']) {
-            gsPPShowTab(document.getElementById('pp-plan-result'), k); await new Promise(r => setTimeout(r, 250)); M.querySelectorAll('details').forEach(x => { x.open = true; });
+            gsPPShowTab(document.getElementById('pp-plan-result'), k); await new Promise(r => setTimeout(r, 250)); document.getAnimations().forEach(a => { try { a.finish(); } catch (e) {} });   /* ein Tab-Knopf mitten im Farbwechsel ist nicht die Farbe, die man liest */
+            M.querySelectorAll('details').forEach(x => { x.open = true; });
             const iso = (document.getElementById('pp-plan-result').innerText.match(/\b20\d\d-\d\d-\d\d\b/g) || []); if (iso.length) f.push(k + ': Datum roh ' + iso[0]);
             M.querySelectorAll('*').forEach(e => {
               if (!e.offsetWidth || e.disabled || e.closest('svg') || e.closest('#gs-beetbild') || ![...e.childNodes].some(x => x.nodeType === 3 && /[\p{L}\d]/u.test(x.data))) return;
