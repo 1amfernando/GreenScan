@@ -12,7 +12,7 @@
   (Deno) in `supabase/functions/`, Migrationen in `supabase/migrations/`
   (wie viele: `STATUS.md` §1 — die eine Stelle, an der die Zahlen nachgemessen werden).
   **Seit v33.59 liegt eine Sicherheitsreparatur im Repo, deren Server-Seite NICHT
-  live ist** (sechs Migrationen `20261110_*`, die ueberarbeiteten Functions) —
+  live ist** (vier von sechs Migrationen `20261110_*`, die ueberarbeiteten Functions) —
   bis Fernando sie anwendet bzw. ausliefert, sind die Luecken aus ihren Koepfen
   live offen. Reihenfolge: FUER-FERNANDO §30.
 - **KI**: Claude ueber `callAI` / `callVisionAI`; der globale Schluessel geht
