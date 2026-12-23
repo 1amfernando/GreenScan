@@ -934,6 +934,8 @@ const FAELLE = [
         localStorage.setItem('ps_myplants', JSON.stringify(myPlants));
         switchTab('favs'); renderMyPlants();
         const schluessel = () => { const a = []; for (let i = 0; i < localStorage.length; i++) a.push(localStorage.key(i)); return a.sort().join('|'); };
+        // Die App schreibt 5 s nach dem Start selbst einen Merker (Foto-Umzug); fiel er in diesen Fall, war er rot. Erst erledigen, dann zählen.
+        await window.gsMigrateBase64Photos();
         const vorher = schluessel();
         document.querySelector('[data-action="toggle"][data-id="prof1"]').click();
         const ex = document.getElementById('expand-prof1');

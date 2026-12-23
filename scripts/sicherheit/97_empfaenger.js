@@ -89,6 +89,7 @@ const HOSTS = {
   'de.wikipedia.org': { link: 'Suche auf Wikipedia (Knopf im Scan-Ergebnis)' },
   'commons.wikimedia.org': { link: 'Bildnachweis im Vergleich des Scan-Ergebnisses (Dateiseite mit Urheber und Lizenz, nur auf Antippen)' },
   'creativecommons.org': { link: 'Lizenz des Wikipedia-Kurztexts in den Belegen einer eigenen Art (nur auf Antippen)' },
+  'www.inaturalist.org': { link: 'Beobachtung hinter einem Artenfoto (Nachweis unter dem Foto, nur auf Antippen)' },
   'www.openstreetmap.org': { link: 'Fundort auf der OSM-Karte ansehen (Knopf im Scan-Ergebnis)' },
   'console.anthropic.com': { link: 'Hinweis, wo man einen eigenen Schluessel holt' },
   'dashboard.stripe.com': { link: 'Verkaeufer-Dashboard (window.open auf Knopfdruck)' },
