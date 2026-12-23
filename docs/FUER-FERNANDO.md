@@ -354,8 +354,9 @@ vor, ihn auf „Messwerte" umzuleiten — sag Ja, dann mache ich es.
 
 ## 7 · Migration `20260907_quiz_antwort_formate.sql` — die Quiz-Rangliste zählt wieder
 
-> **Stand 22.12.2026: weiter nicht angewandt, Frist 31.12.2026, 23:00 UTC.** Die Anleitung mit
-> Vorher-/Nachher-Abfrage steht in [`docs/QUIZ-EINSPIELEN.md`](QUIZ-EINSPIELEN.md).
+> **ERLEDIGT am 23.12.2026: beide Quiz-Dateien sind live eingespielt** (mit deinem Ja). Falsch gewertet
+> 27 · 19 · 3 → überall 0, Rangliste 4 · 6 · 6 → 30 · 25 · 9. Belege:
+> [`docs/QUIZ-EINSPIELEN.md`](QUIZ-EINSPIELEN.md). Alles darunter ist der Stand davor.
 >
 > **Nachtrag v33.59:** die Datei hat einen Wächter bekommen, damit sie die Tagesbindung
 > aus `20261110_sicherheit_quiz_punkte.sql` nicht rückgängig macht. Empfohlen: zuerst
@@ -1586,6 +1587,9 @@ Stripe-Functions hat #331 (v33.63) danach noch einmal geändert — live läuft 
 KI-Functions an — weder ein Erfolg noch ein Fehler; **ein Scan oder eine Frage an Lina mit deinem
 Konto** zeigt, ob das Tor live richtig zählt (`feature_usage` bekommt dann eine Zeile `ki:…`).
 
+**Nachtrag vom 23.12.2026:** `…_quiz_punkte` ist seither live, zusammen mit `20260907_quiz_antwort_formate.sql`
+(§7). Offen bleiben die vier anderen.
+
 **Und v33.68 (Platzhalter) ist reine App-Arbeit — nichts für den Server:** eine Antwort, die nach
 dem Abmelden ankommt, landet nie mehr im Konto der nächsten Person (ein Tor in `sbFetch` und in der
 KI, dazu die Wege daneben), Abmelden leert auch den Bildschirm, und ein gescheitertes Lesen beim
@@ -1651,7 +1655,7 @@ Widerspruch geprüft. Jede Migration ist idempotent (zweimal eingespielt schadet
    Empfohlen: Schritt 6 zuerst oder im selben Zug (die Schlussprüfung hat gezeigt, dass
    ein offener Umschreib-Weg für Stimmen erst mit dem neuen Zähler Wirkung bekommt; Schritt 6
    schliesst ihn).
-8. **`20260907_quiz_antwort_formate.sql` (§7), danach `20261110_sicherheit_quiz_punkte.sql`.**
+8. **ERLEDIGT 23.12.2026:** **`20260907_quiz_antwort_formate.sql` (§7), danach `20261110_sicherheit_quiz_punkte.sql`.**
    Beide Reihenfolgen sind nachgespielt (`scripts/rls/20_quiz.js`), empfohlen ist diese.
    **Spätestens vor dem 31.12.2026, 23:00 UTC** — dann vergibt der Cron
    `quiz-top3-yearend` ein Jahr Pro an die drei Ersten, und erst mit dieser Migration
@@ -1748,7 +1752,7 @@ live stand. Hier nur, was du wissen musst.
   `public.fn_handle_new_user` ruft (die Momentaufnahme kennt nur die Funktion); danach
   die 20 Trigger `trg_gs_…` aus der Datei, `authenticated` darf nicht mehr in `marketplace_sellers` schreiben.
 
-**`20261110_sicherheit_quiz_punkte.sql`**
+**`20261110_sicherheit_quiz_punkte.sql`** — **live seit 23.12.2026**
 - *Schliesst:* Antworten auf beliebige (auch vergangene) Fragen, `fn_add_xp` bis 50'000
   je Aufruf, Erfolge per Zahl vom Client, Serien und Rangliste vom Client, Battles per
   direktem INSERT gegen ein Opfer, das nie gespielt hat, unlösbare Battle-Fragen.
@@ -1758,8 +1762,7 @@ live stand. Hier nur, was du wissen musst.
 - *Nachgespielt:* `scripts/rls/20_quiz.js` (beide Reihenfolgen mit 20260907).
 - *Danach prüfen:* die Trigger `trg_quiz_answers_tagesfrage` und
   `trg_profiles_showcase_pruefen` existieren; die neue Tabelle `punkte_tageszuwachs` gibt
-  es. Danach müssen `docs/loeschung-inventar.json` und `docs/backend-inventar.json` nachgezogen
-  werden (mache ich).
+  es (beides geprüft am 23.12.2026, die Inventare sind nachgezogen).
 - *Löst NICHT:* der Antwortschlüssel bleibt öffentlich lesbar, der Battle-Herausforderer
   liefert Fragen UND Lösungen — beides Entscheidungen (30f).
 

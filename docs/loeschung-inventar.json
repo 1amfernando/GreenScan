@@ -290,6 +290,11 @@
    "fk": "n"
   },
   {
+   "tabelle": "punkte_tageszuwachs",
+   "spalte": "user_id",
+   "fk": "c"
+  },
+  {
    "tabelle": "push_send_log",
    "spalte": "user_id",
    "fk": "c"
