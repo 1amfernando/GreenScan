@@ -16,6 +16,8 @@ const heute = () => new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich'
 // Das Karten-Popup echt oeffnen: Leaflet laden, Karte bauen, auf einen Punkt tippen.
 // _gsFetch wird gestellt und jede Anfrage in window.__dih gemerkt.
 const karte = (seite) => seite.evaluate(async () => {
+  // Auch das Stylesheet: unter file:// zeigt /assets/leaflet.css ins Leere, ohne es liegt das Popup irgendwo.
+  if (!window.__leafletCss) await new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/leaflet.css'; l.onload = l.onerror = () => { window.__leafletCss = true; res(); }; document.head.appendChild(l); });
   if (typeof L === 'undefined') await new Promise(res => { const s = document.createElement('script'); s.src = 'assets/leaflet.js'; s.onload = res; s.onerror = res; document.head.appendChild(s); });
   try { switchTab('map'); } catch (e) {}
   await new Promise(res => setTimeout(res, 300));
@@ -285,6 +287,7 @@ module.exports = [
           gsStore.set('gs_sb_uid', 'jemand-anderes');
           offen[3]([kanton, snp]); await window.__warte();
           aus.konto = pop.querySelector('#gs-dih').textContent;
+          aus.kontoOffen = gsMap._popup.isOpen();
         } finally { window._gsFetch = window.__dihEcht; gsStore.set('gs_sb_uid', uid); }
         return aus;
       }, [K, JAGD, park('SNP')]);
@@ -292,6 +295,7 @@ module.exports = [
       if (!r.zwei.includes('Aletschwald') || r.zwei.includes('Nationalpark')) falsch.push('zwei Punkte: ' + r.zwei);
       if (r.ohne !== '') falsch.push('ohne Knopfdruck: ' + r.ohne);
       if (r.konto.includes('Nationalpark')) falsch.push('Kontowechsel: ' + r.konto);
+      if (r.kontoOffen) falsch.push('Kontowechsel: Popup bleibt offen: ' + r.konto);
       return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: '3 Lagen' };
     },
   },
@@ -308,6 +312,77 @@ module.exports = [
         } finally { window._gsFetch = echt; }
       });
       return r.zustand === 'unklar' && r.ms >= 9500 ? { ok: true, info: r.ms + ' ms' } : { ok: false, warum: r.zustand + ' nach ' + r.ms + ' ms' };
+    },
+  },
+  {
+    name: 'Ampel · kleines Telefon (360×640): Hinweis vor dem Knopf, Antwortkopf und Quelle liegen sichtbar auf der Karte',
+    lauf: async (seite) => {
+      await seite.setViewportSize({ width: 360, height: 640 });
+      try {
+        await karte(seite);
+        const falsch = await seite.evaluate(async ([kanton, jagd, snp]) => {
+          const falsch = [];
+          const warte = (ms) => new Promise(res => setTimeout(res, ms));
+          const rollen = (el) => { for (let p = el.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) return p; return null; };
+          const sichtbar = (el) => {
+            const r = el.getBoundingClientRect(), m = document.getElementById('gs-map').getBoundingClientRect();
+            // am linken Rand geprobt: dort liegen die Zoom-Knoepfe ueber dem Popup
+            const oben = document.elementFromPoint(r.left + 3, r.top + Math.min(r.height / 2, 10));
+            return r.height > 0 && r.top >= m.top && r.bottom <= m.bottom && r.left >= m.left && r.right <= m.right && !!oben && el.contains(oben);
+          };
+          const lagen = { grau: [kanton], 'fünf Gebiete': [kanton, snp, jagd, jagd, jagd, jagd] };
+          try {
+            gsMap.invalidateSize(false); await warte(300);
+            for (const [was, results] of Object.entries(lagen)) {
+              gsMap.closePopup(); await warte(300);
+              window._gsFetch = async () => window.__antwort(results);
+              const pop = await window.__tipp(46.5, 7.5); await warte(600);
+              const knopf = pop.querySelector('#gs-dih-btn');
+              const hinweis = Array.from(pop.querySelectorAll('div')).find(d => d.textContent === 'Der genaue Punkt geht an swisstopo.');
+              // so weit rollen, dass der Knopf eben zur Haelfte erscheint: antippbar heisst, der Hinweis war zu sehen
+              let box = rollen(knopf);
+              if (box) { const k = knopf.getBoundingClientRect(); box.scrollTop += (k.top + k.height / 2) - box.getBoundingClientRect().bottom + 2; await warte(100); }
+              if (!sichtbar(hinweis)) falsch.push(was + ': Hinweis nicht sichtbar, wenn der Knopf erscheint');
+              knopf.click(); await warte(800);
+              const kopf = pop.querySelector('#gs-dih > div > div');
+              const quelle = pop.querySelector('#gs-dih > div > div:last-child');
+              if (!sichtbar(kopf)) falsch.push(was + ': Antwortkopf nicht sichtbar');
+              box = rollen(quelle);
+              if (box) { box.scrollTop = box.scrollHeight; await warte(100); }
+              if (!sichtbar(quelle)) falsch.push(was + ': Quelle nicht sichtbar');
+              if (document.getElementById('gs-map').scrollTop) falsch.push(was + ': die Karte selbst wurde gerollt');
+            }
+          } finally { window._gsFetch = window.__dihEcht; }
+          return falsch;
+        }, [K, JAGD, park('SNP')]);
+        return falsch.length ? { ok: false, warum: falsch.join(' · ') } : { ok: true, info: '2 Antworten, Rechtecke gegen #gs-map' };
+      } finally {
+        await seite.setViewportSize({ width: 412, height: 915 });
+        await seite.evaluate(() => { gsMap.closePopup(); gsMap.invalidateSize(false); });
+      }
+    },
+  },
+  {
+    name: 'Ampel · Abmelden schliesst das Karten-Popup, ob die Abfrage läuft oder die Antwort steht',
+    lauf: async (seite) => {
+      await karte(seite);
+      const r = await seite.evaluate(async ([kanton, snp]) => {
+        const aus = {};
+        try {
+          window._gsFetch = async () => window.__antwort([kanton, snp]);
+          let pop = await window.__tipp(46.5, 7.5);
+          pop.querySelector('#gs-dih-btn').click(); await window.__warte();
+          _gsAbmeldenFenster();
+          aus.antwort = gsMap._popup.isOpen();
+          window._gsFetch = () => new Promise(() => {});
+          pop = await window.__tipp(46.6, 7.6);
+          pop.querySelector('#gs-dih-btn').click();
+          gsClearUserDataKeys();
+          aus.laeuft = gsMap._popup.isOpen();
+        } finally { window._gsFetch = window.__dihEcht; }
+        return aus;
+      }, [K, park('SNP')]);
+      return !r.antwort && !r.laeuft ? { ok: true, info: '2 Lagen' } : { ok: false, warum: 'Popup bleibt offen: ' + JSON.stringify(r) };
     },
   },
 ];

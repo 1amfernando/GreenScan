@@ -66558,23 +66558,27 @@ async function gsDihZeigen() {
   const ziel = document.getElementById('gs-dih');
   const knopf = document.getElementById('gs-dih-btn');
   if (!punkt || !ziel) return;
-  // Der Saison-Hinweis liegt ueber dem Popup und verdeckte die Quelle-Zeile.
-  const saison = document.getElementById('gs-map-season-hint');
-  if (saison && saison.style.display !== 'none' && gsMap) {
-    saison.style.display = 'none';
-    gsMap.once('popupclose', function() { saison.style.display = 'block'; });
-  }
   const nr = window._gsDihNr = (window._gsDihNr || 0) + 1;
   const wer = _gsPerson();
   if (knopf) knopf.disabled = true;
   ziel.innerHTML = '<div style="margin-top:8px;font-size:var(--fs-sm);color:#555;">⏳ ' + _t('dih_laedt', 'swisstopo wird abgefragt …') + '</div>';
+  _gsDihRollen(ziel);
   const ergebnis = await _gsDihPruefen(punkt.lat, punkt.lng);
-  if (nr !== window._gsDihNr || punkt !== window._gsPendingPin || !ziel.isConnected || _gsPersonAnders(wer)) return;
+  if (nr !== window._gsDihNr || punkt !== window._gsPendingPin || !ziel.isConnected) return;
+  // Andere Person: kein Fenster mit gesperrtem Knopf oder alter Antwort stehen lassen.
+  if (_gsPersonAnders(wer)) { try { gsMap.closePopup(); } catch (e) {} return; }
   ziel.innerHTML = _gsDihHtml(ergebnis);
   if (knopf) knopf.disabled = false;
   // Das Popup waechst nach oben: die Karte rueckt nach. popup.update() ginge nicht —
   // es setzte den Inhalt neu und loeschte Antwort und Eingaben.
   try { gsMap._popup._adjustPan(); } catch (e) {}
+  _gsDihRollen(ziel);
+}
+
+// Rollt den Popup-Inhalt (nie die Karte selbst: scrollIntoView taete das) zum Anfang der Antwort.
+function _gsDihRollen(ziel) {
+  const kasten = document.getElementById('gs-pin-scroll');
+  if (kasten) kasten.scrollTop += ziel.getBoundingClientRect().top - kasten.getBoundingClientRect().top;
 }
 
 function gsCreateMap() {
@@ -66625,7 +66629,9 @@ function gsCreateMap() {
     const popup = L.popup({ maxWidth: 300, minWidth: 250 })
       .setLatLng(e.latlng)
       .setContent(
-        '<div style="padding:4px 0;">' +
+        // Auf kleinen Telefonen ist die Karte niedriger als das Formular: der Inhalt rollt
+        // (Leaflets maxHeight gilt nur beim Oeffnen, die Antwort kommt spaeter).
+        '<div id="gs-pin-scroll" style="padding:4px 0;max-height:' + Math.max(140, gsMap.getSize().y - 60) + 'px;overflow-y:auto;overscroll-behavior:contain;">' +
         '<div style="font-weight:800;font-size:var(--fs-md);color:var(--g-dark);margin-bottom:8px;">📍 Neuer Fundort / POI</div>' +
         '<select id="gs-pin-cat" style="width:100%;padding:7px 9px;border:1.5px solid #c8e6c9;border-radius:var(--r-sm);font-size:var(--fs-md);font-family:inherit;box-sizing:border-box;margin-bottom:6px;background:#fff;">'+catOpts+'</select>' +
         '<input id="gs-pin-name" placeholder="Name (z.B. Steinpilz, Aussichtspunkt)" style="width:100%;padding:7px 9px;border:1.5px solid #c8e6c9;border-radius:var(--r-sm);font-size:var(--fs-md);font-family:inherit;box-sizing:border-box;margin-bottom:6px;">' +
@@ -66636,13 +66642,20 @@ function gsCreateMap() {
         '<div id="gs-pin-photo-preview" style="display:none;margin-bottom:8px;text-align:center;"></div>' +
         '<button onclick="gsAddMarker(window._gsPendingPin && window._gsPendingPin.lat, window._gsPendingPin && window._gsPendingPin.lng)" style="width:100%;padding:8px;background:#1f6b2f;color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">✅ Fundort speichern</button>' +
         '<div style="border-top:1px solid #e0e0e0;margin-top:10px;padding-top:10px;">' +
+        '<div style="font-size:var(--fs-sm);color:#666;margin-bottom:4px;">' + _t('dih_hinweis', 'Der genaue Punkt geht an swisstopo.') + '</div>' +
         '<button id="gs-dih-btn" onclick="gsDihZeigen()" style="width:100%;padding:8px;background:#fff;color:#1f6b2f;border:1.5px solid #1f6b2f;border-radius:var(--r-sm);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;">' + _t('dih_knopf', 'Darf ich hier sammeln?') + '</button>' +
-        '<div style="font-size:var(--fs-sm);color:#666;margin-top:4px;">' + _t('dih_hinweis', 'Der genaue Punkt geht an swisstopo.') + '</div>' +
-        '<div id="gs-dih" aria-live="polite" style="max-height:34vh;overflow-y:auto;"></div>' +
+        '<div id="gs-dih" aria-live="polite"></div>' +
         '</div>' +
         '</div>'
       )
       .openOn(gsMap);
+    // Saison-Hinweis und Zoom-Knoepfe liegen UEBER dem Popup und verdeckten Hinweis und
+    // Antwort. Solange es offen ist, sind sie weg (Zoomen geht mit zwei Fingern).
+    [document.getElementById('gs-map-season-hint'), gsMap.zoomControl && gsMap.zoomControl.getContainer()].forEach(function(d) {
+      if (!d || d.style.visibility === 'hidden') return;
+      d.style.visibility = 'hidden';
+      popup.once('remove', function() { d.style.visibility = ''; });
+    });
   });
 
   // Gespeicherte Marker laden
@@ -98650,6 +98663,8 @@ var GS_ABMELDEN_ANZEIGEN = { 'compose-avatar': '🌱' };
 var GS_ABMELDEN_ENTWUERFE = ['_gsInlineEntwurfLeeren', 'clearListingPhoto', 'gsClearPostImage'];
 
 function _gsAbmeldenFenster(){
+  // Das Karten-Popup ist weder Dialog noch fest: eigene Zeile (Ampel-Antwort, getippter Punkt).
+  try { if (typeof gsMap !== 'undefined' && gsMap) gsMap.closePopup(); } catch(_){}
   // 1. Die drei Familien, die auch gsZurueck kennt: dynamische Dialoge (ueber ihren eigenen
   //    Abbrechen-Knopf — ein wartendes gsPromptModal/gsConfirmModal loest mit null/false auf),
   //    gestapelte Fenster (.open entfernen; sbLogout setzte bisher nur display:none, die Klasse
