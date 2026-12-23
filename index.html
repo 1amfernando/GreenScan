@@ -106385,6 +106385,8 @@ function _gsAdminAuditHtml(audit) {
   // und voucher_redeem standen so da.
   var ACT = {
     knowledge_growth_daily:'📚 Wissens-Wachstum (Cron)', voucher_redeem:'🎟️ Gutschein eingelöst',
+    stripe_charge_failed:'💳 Zahlung fehlgeschlagen', stripe_dispute_created:'⚖️ Rückbuchung eingereicht',
+    stripe_payment_method_attached:'💳 Zahlungsmittel hinterlegt', stripe_lifetime_revoked:'🚫 Lifetime entzogen',
     delete_user:'🗑️ Nutzer gelöscht', knowledge_update:'📝 Wissen geändert', knowledge_create:'📝 Wissen angelegt'
   };
   try {
@@ -106393,7 +106395,7 @@ function _gsAdminAuditHtml(audit) {
       acts.forEach(function(x){ if (x && !ACT[x]) ACT[x] = (a.emoji ? a.emoji + ' ' : '') + _gsSatz(a.titel); });
     });
   } catch(_){}
-  var TT = { profile:'Profil', user:'Nutzer', post:'Post', listing:'Inserat', comment:'Kommentar', voucher:'Gutschein', edge_function:'System', stripe_customer:'Stripe' };
+  var TT = { profile:'Profil', user:'Nutzer', post:'Post', listing:'Inserat', comment:'Kommentar', voucher:'Gutschein', edge_function:'System', stripe_customer:'Stripe', stripe_charge:'Stripe', stripe_dispute:'Stripe' };
   function summ(a){
     var d = a.diff || {};
     try {
@@ -106403,6 +106405,9 @@ function _gsAdminAuditHtml(audit) {
       if (a.action==='voucher_create')return esc(String(d.reward_tier||'')) + (d.max_uses?(' · '+d.max_uses+'×'):'');
       if (a.action==='voucher_toggle')return (d.is_active?'aktiviert':'deaktiviert');
       if (a.action==='knowledge_growth_daily') return esc(String(d.topic||''));
+      if (a.action==='stripe_charge_failed' || a.action==='stripe_dispute_created') return esc([typeof d.amount === 'number' ? (d.amount/100).toFixed(2) + ' ' + String(d.currency||'').toUpperCase() : '', String(d.failure_code||d.reason||'')].filter(Boolean).join(' · '));
+      if (a.action==='stripe_lifetime_revoked') return 'nach ' + (d.anlass==='refund' ? 'Erstattung' : d.anlass==='dispute' ? 'Rückbuchung' : 'unbekanntem Anlass');
+      if (a.action==='stripe_payment_method_attached') return '';
       if (a.action==='admin_flag_set') return esc(String(a.target_id||'')) + ' = ' + esc(String(d.value||''));
       if (a.action==='species_image_review') return (d.approve ? 'freigegeben' : 'abgelehnt') + (d.species ? (' · ' + esc(String(d.species))) : '');
       if (a.action==='species_proposal_review') return (d.approve ? (d.inserted === false ? 'schon vorhanden' : 'aufgenommen') : 'abgelehnt') + (d.name ? (' · ' + esc(String(d.name))) : '');
