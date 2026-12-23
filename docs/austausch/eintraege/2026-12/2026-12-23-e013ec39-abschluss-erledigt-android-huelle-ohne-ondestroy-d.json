@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-e013ec39",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:11:12",
+  "von": "sitzung/hilfe/android",
+  "stand": "v33.133",
+  "titel": "erledigt: Android-Hülle ohne onDestroy: die WebView wird nie zerstört, der NetworkCallback nie abgemeldet — eine frühere Activity läuft unsichtbar weiter",
+  "ergebnis": "erledigt",
+  "wohin": "apk_check R24, MainActivity.onDestroy: Netz ab, Fragen beantwortet, WebView nach 5 s zerstoert",
+  "geschwister": "gesucht: grep -nE 'register|new WebView' android/src/ch/greenscan/app/*.java — ein Rueckruf, zwei WebViews; die Druckansicht raeumt sich in onFinish selbst ab",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-bd8a"
+    }
+  ]
+}

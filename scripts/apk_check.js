@@ -74,7 +74,7 @@ const BUILDSH = fs.readFileSync(path.join(ANDROID, 'build.sh'), 'utf8');
 const EXPORT_JAVA = fs.readFileSync(path.join(ANDROID, 'src/ch/greenscan/app/Export.java'), 'utf8');
 const DRUCK_JAVA = fs.readFileSync(path.join(ANDROID, 'src/ch/greenscan/app/DruckAnsicht.java'), 'utf8');
 const GETEILT_JAVA = fs.readFileSync(path.join(ANDROID, 'src/ch/greenscan/app/Geteilt.java'), 'utf8');
-const FAHRER = path.join(__dirname, 'apk');   // ExportFahrer.java, KanalFahrer.java, GeteiltFahrer.java
+const FAHRER = path.join(__dirname, 'apk');   // ExportFahrer.java, KanalFahrer.java, GeteiltFahrer.java, RechteFahrer.java
 const UHR = new Date('2026-10-09T08:30:00Z'); // gestellt: Huelle und Browser rechnen mit derselben Uhr
 
 const GS_VERSION = (QUELLE.match(/var GS_VERSION = '(v[\d.]+)'/) || [])[1] || '';
@@ -352,7 +352,8 @@ function rechnungExport() {
   const kl = path.join(TMP, 'export-klassen');
   fs.mkdirSync(kl, { recursive: true });
   const quellen = [path.join(ANDROID, 'src/ch/greenscan/app/Pfade.java'), path.join(ANDROID, 'src/ch/greenscan/app/Export.java'),
-                   path.join(ANDROID, 'src/ch/greenscan/app/Geteilt.java')];
+                   path.join(ANDROID, 'src/ch/greenscan/app/Geteilt.java'),
+                   path.join(ANDROID, 'src/ch/greenscan/app/Rechte.java')];
   const jarDa = fs.existsSync(ANDROID_JAR);
   const args = ['-nowarn', '-encoding', 'UTF-8', '-d', kl].concat(jarDa ? ['-source', '8', '-target', '8', '-bootclasspath', ANDROID_JAR] : []).concat(quellen);
   const jc = spawnSync('javac', args, { encoding: 'utf8' });
@@ -361,10 +362,10 @@ function rechnungExport() {
     F.push({ name: NAMEN[0], r: { ok: false, warum: 'uebersetzt nicht' + (jarDa ? ' gegen android.jar 23' : '') + ': ' + (jcFehler[0] || '?') } });
     return;
   }
-  F.push({ name: NAMEN[0], r: jarDa ? { ok: true, info: 'Pfade.java + Export.java + Geteilt.java gegen ' + path.basename(path.dirname(ANDROID_JAR)) + '/android.jar, -source 8' }
+  F.push({ name: NAMEN[0], r: jarDa ? { ok: true, info: 'Pfade.java + Export.java + Geteilt.java + Rechte.java gegen ' + path.basename(path.dirname(ANDROID_JAR)) + '/android.jar, -source 8' }
                                     : { offen: true, warum: 'android.jar fehlt — mit dem Host-JDK uebersetzt, der API-23-Abgleich ist NICHT geprueft' } });
   const fj = spawnSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-cp', kl, '-d', kl,
-    path.join(FAHRER, 'ExportFahrer.java'), path.join(FAHRER, 'KanalFahrer.java'), path.join(FAHRER, 'GeteiltFahrer.java')], { encoding: 'utf8' });
+    path.join(FAHRER, 'ExportFahrer.java'), path.join(FAHRER, 'KanalFahrer.java'), path.join(FAHRER, 'GeteiltFahrer.java'), path.join(FAHRER, 'RechteFahrer.java')], { encoding: 'utf8' });
   if (fj.status !== 0) {
     F.push({ name: NAMEN[1], r: { ok: false, warum: 'Fahrer uebersetzen nicht: ' + String(fj.stderr).split('\n').filter(x => x && !/Picked up/.test(x))[0] } });
     return;
@@ -455,6 +456,7 @@ function rechnungGeteilt() {
     'G9 · Der Anstoss an die Seite ist ein fester Text ohne Daten',
     'G10 · Je Teilen lebt KEIN Waechter-Faden weiter: 200 schnelle Teilen hinterlassen hoechstens einen Faden, und keine offene Frist',
     'G11 · Dateiauswahl: dieselbe Quellen-Regel wie beim Teilen — file://, die eigene Autoritaet und ein @ fallen aus der Liste',
+    'G12 · Haengt bei einem Anbieter schon close(), laeuft die Frist der anderen trotzdem ab: der zweite Platz wird frei, das naechste Teilen geht (Brett 971d)',
   ];
   if (!KANAL_KLASSEN) {
     NAMEN.forEach(n => F.push({ name: n, r: WERKZEUGE_DA ? { ok: false, warum: 'Geteilt.java wurde nicht uebersetzt (siehe X0)' }
@@ -526,6 +528,40 @@ function rechnungGeteilt() {
   F.push({ name: NAMEN[10], r: pruef({
     'D:auswahl': '[0, 4, 5]', 'D:nur_file': '[]', 'D:null': '[]', 'D:ungleich': '[]', 'D:leer': '[]',
   }, '9 Adressen → 3 bleiben (Medien, Fotos, media) · file://, eigene Autoritaet, Unter-Name, https, @ und null fallen weg · ungleiche Listen → nichts') });
+  F.push({ name: NAMEN[11], r: pruef({
+    'H:frist_b': 'a_zu=true b_zu=true laufend=1 fehler', 'H:danach': 'bereit', 'H:geloest': '0 0',
+  }, 'A haengt in close(), B wird nach seiner Frist geschlossen · danach nimmt das Fach wieder an · kein Schliess-Faden bleibt') });
+}
+
+// ===========================================================================
+// RECHNUNG · Rechte.java (Brett e919) — die Reihenfolge der Berechtigungsfragen
+// ===========================================================================
+// Android nimmt EINE requestPermissions-Anfrage zur Zeit, eine zweite bekommt
+// sofort ein leeres Ergebnis. scripts/apk/RechteFahrer.java spielt genau das nach.
+function rechnungRechte() {
+  const name = 'Q1 · Berechtigungsfragen: jede bekommt ihre Antwort, nie zwei Dialoge zugleich, der Standort wartet auf die Kamera — und ein leeres Ergebnis entsteht gar nicht erst';
+  if (!KANAL_KLASSEN) {
+    F.push({ name, r: WERKZEUGE_DA ? { ok: false, warum: 'Rechte.java wurde nicht uebersetzt (siehe X0)' }
+                                   : { offen: true, warum: 'kein javac/java — die Rechnung wurde NICHT ausgefuehrt' } });
+    return;
+  }
+  const run = spawnSync('java', ['-cp', KANAL_KLASSEN, 'RechteFahrer'], { encoding: 'utf8', timeout: 60000 });
+  const m = {};
+  String(run.stdout).split('\n').forEach(l => { const i = l.indexOf('\t'); if (i > 0) m[l.slice(0, i)] = l.slice(i + 1); });
+  const erwartet = {
+    'Q:einzeln': 'k1+ k2+ | dialoge=[71] leer=0',
+    'Q:doppelt_ja': 'k1+ k2+ | dialoge=[71] leer=0',
+    'Q:doppelt_nein': 'k1- k2- | dialoge=[71] leer=0',
+    'Q:gemischt': 'k1+ o1+ | dialoge=[71, 72] leer=0',
+    'Q:inzwischen': 'k1- o1+ | dialoge=[71] leer=0',
+    'Q:zurueck': 'k2+ | dialoge=[71] leer=0',
+    'Q:wirft': 'k2+ o1+ | dialoge=[71, 72] leer=0',
+    'Q:ende': 'k1- o1- | dialoge=[71] leer=0',
+    'Q:fremd': '| dialoge=[72] leer=0',
+  };
+  const falsch = Object.keys(erwartet).filter(k => String(m[k]).trim() !== erwartet[k]);
+  F.push({ name, r: falsch.length ? { ok: false, warum: falsch.map(k => k + ' → ' + m[k] + ' (erwartet ' + erwartet[k] + ')').join(' · ') + (run.status ? ' · ' + String(run.stderr).split('\n').filter(x => /Exception|Error/.test(x))[0] : '') }
+                                  : { ok: true, info: Object.keys(erwartet).length + ' Lagen gegen eine Android-Attrappe mit EINER Anfrage zur Zeit' } });
 }
 
 // ===========================================================================
@@ -897,8 +933,8 @@ function rand() {
   const evals = (MAINACT_OHNE.match(/evaluateJavascript\(/g) || []).length;
   const GT_OHNE = ohneKommentare(GETEILT_JAVA);
   const evalsAndere = [AS_OHNE, DR, ohneKommentare(EXPORT_JAVA), GT_OHNE].map(t => (t.match(/evaluateJavascript\(/g) || []).length).reduce((x, y) => x + y, 0);
-  const rueckrufWeg = /final String js = Export\.rueckruf\(id, zustand\);\s*if \(js == null \|\| web == null\) return;/.test(MAINACT_OHNE)
-    && /web\.evaluateJavascript\(js, /.test(MAINACT_OHNE);
+  const rueckrufWeg = /final String js = Export\.rueckruf\(id, zustand\);\s*if \(js == null\) return;/.test(MAINACT_OHNE)
+    && /w\.evaluateJavascript\(js, /.test(MAINACT_OHNE);
   const anstossWeg = /web\.evaluateJavascript\(Geteilt\.rueckruf\(\), null\)/.test(MAINACT_OHNE)
     && /public static String rueckruf\(\) \{\s*return "[^"+]*";\s*\}/.test(GT_OHNE);
   F.push({
@@ -1057,10 +1093,10 @@ function rand() {
   const perm = (MAINACT_OHNE.match(/public void onPermissionRequest\(final PermissionRequest anfrage\) \{([\s\S]*?)\n      \}/) || ['', ''])[1];
   const iUrs = perm.indexOf('AssetServer.imUrsprung(anfrage.getOrigin())'), iGrant = perm.indexOf('anfrage.grant(');
   if (!(iUrs >= 0 && iGrant > iUrs)) r20.push('onPermissionRequest gibt die Kamera frei, ohne den anfragenden Ursprung zu pruefen');
-  const iOffen = perm.indexOf('offeneMedienfrage = anfrage');
+  const iOffen = perm.indexOf('rechte.stelle(');
   if (iOffen >= 0 && !(iUrs >= 0 && iOffen > iUrs)) r20.push('eine fremde Kamera-Anfrage wird fuer spaeter gemerkt');
-  const geo = (MAINACT_OHNE.match(/public void onGeolocationPermissionsShowPrompt\(String ursprung,[\s\S]*?\{([\s\S]*?)\n      \}/) || ['', ''])[1];
-  const iGUrs = geo.indexOf('AssetServer.imUrsprung(Uri.parse(ursprung))'), iGJa = geo.indexOf('rueckruf.invoke(ursprung, true');
+  const geo = (MAINACT_OHNE.match(/public void onGeolocationPermissionsShowPrompt\((?:final )?String ursprung,[\s\S]*?\{([\s\S]*?)\n      \}/) || ['', ''])[1];
+  const iGUrs = geo.indexOf('AssetServer.imUrsprung(Uri.parse(ursprung))'), iGJa = geo.search(/rueckruf\.invoke\(ursprung, (?:true|ja)\b/);
   if (!(iGUrs >= 0 && iGJa > iGUrs)) r20.push('der Standort wird freigegeben, ohne den Ursprung zu pruefen');
   if (!/static boolean imUrsprung\(Uri u\) \{[\s\S]*?Pfade\.imUrsprung\(u\.getScheme\(\), u\.getHost\(\), u\.getPort\(\)\)/.test(AS_OHNE)) r20.push('AssetServer.imUrsprung prueft den Port nicht (https://green-scan.ch:8443 bekaeme die App aus dem Paket)');
   const iWeiche = asRumpf.indexOf('Pfade.weiche(hauptRahmen, u.getScheme(), u.getHost(), u.getPort())');
@@ -1073,6 +1109,50 @@ function rand() {
   F.push({
     name: 'R20 · Der Ursprung: Kamera und Standort nur fuer https://green-scan.ch (mit Port), der Hauptrahmen bleibt im eigenen Ursprung — auch bei POST und Weiterleitung',
     r: r20.length ? { ok: false, warum: r20.join(' · ') } : { ok: true, info: 'getOrigin/Uri.parse → imUrsprung(Schema, Wirt, Port) vor grant/invoke · Pfade.weiche vor dem Tor · onPageStarted → hauptRahmenOk' },
+  });
+
+  // R23 — die zwei Rueckrufe fragen NUR ueber Rechte (Brett e919), und das Ergebnis
+  // geht dorthin zurueck: was erteilt ist, sagt checkSelfPermission, nicht das Feld
+  // (ein leeres Ergebnis zaehlte sonst als „Nein").
+  const r23 = [];
+  if ((MAINACT_OHNE.match(/requestPermissions\(/g) || []).length !== 1 || !/public void fragen\(int kennung\) \{ requestPermissions\(/.test(MAINACT_OHNE)) r23.push('requestPermissions wird an Rechte vorbei gerufen');
+  if (!/rechte\.stelle\(ANFRAGE_KAMERA, anfrage, /.test(perm)) r23.push('die Kamerafrage geht nicht durch Rechte');
+  if (!/rechte\.stelle\(ANFRAGE_ORT, /.test(geo)) r23.push('die Standortfrage geht nicht durch Rechte');
+  if (!/onPermissionRequestCanceled\(PermissionRequest anfrage\) \{\s*rechte\.zurueck\(anfrage\);/.test(MAINACT_OHNE)) r23.push('eine zurueckgezogene Frage bleibt liegen');
+  const erg = (MAINACT_OHNE.match(/public void onRequestPermissionsResult\([^)]*\) \{([\s\S]*?)\n  \}/) || ['', ''])[1];
+  if (!/rechte\.ergebnis\(kennung\)/.test(erg) || /ergebnis\[/.test(erg)) r23.push('das Ergebnis geht nicht (nur) an Rechte — ein leeres Feld zaehlte wieder als Nein');
+  F.push({
+    name: 'R23 · Kamera- und Standortfrage gehen durch EINE Reihe (Rechte), das Ergebnis liest das wirkliche Recht — nicht das Feld',
+    r: r23.length ? { ok: false, warum: r23.join(' · ') } : { ok: true, info: 'stelle/zurueck/ergebnis · requestPermissions an einer Stelle' },
+  });
+
+  // R24 — das Ende der Activity (Brett bd8a). Ohne Abmelden haelt der
+  // ConnectivityManager die Activity und ihre WebView bis zum Prozessende.
+  // Und das Abraeumen darf nichts mitnehmen, was gerade noch laeuft: onPause hat
+  // die Seite eben erst gebeten zu sichern (Cloud-Abgleich, XP) — sofort
+  // zerstoert, braechen genau diese Anfragen ab.
+  const r24 = [];
+  const ende = (MAINACT_OHNE.match(/protected void onDestroy\(\) \{([\s\S]*?)\n  \}/) || ['', ''])[1];
+  if (!ende) r24.push('kein onDestroy — WebView und NetworkCallback leben bis zum Prozessende');
+  else {
+    if (!/unregisterNetworkCallback\(netzRueckruf\)/.test(ende) || !/registerNetworkCallback\(anfrage, netzRueckruf\)/.test(MAINACT_OHNE)) r24.push('der NetworkCallback wird nicht (derselbe) abgemeldet');
+    if (!/offeneDateiwahl\.onReceiveValue\(null\)/.test(ende)) r24.push('eine offene Dateiwahl bleibt ohne Antwort');
+    if (!/rechte\.alleNein\(\)/.test(ende)) r24.push('eine offene Berechtigungsfrage bleibt ohne Antwort');
+    if (!/final WebView w = web;\s*web = null;/.test(ende)) r24.push('das Feld web zeigt nach dem Ende weiter auf die alte Ansicht');
+    if (!/removeView\(w\)/.test(ende)) r24.push('die WebView haengt beim Zerstoeren noch im Fenster');
+    if (!/haupt\.postDelayed\(new Runnable\(\) \{\s*@Override public void run\(\) \{ try \{ w\.destroy\(\); \} catch \(Throwable ignored\) \{\} \}\s*\}, SICHERN_MS\)/.test(ende)) r24.push('destroy() fehlt oder kommt sofort (dann bricht es das Sichern aus onPause ab)');
+    if (!/super\.onDestroy\(\);/.test(ende)) r24.push('super.onDestroy fehlt');
+    if (!/SICHERN_MS = (?:[3-9]|1\d)000;/.test(MAINACT_OHNE)) r24.push('SICHERN_MS ist nicht zwischen 3 und 19 s');
+    if (!/if \(ausstehend != null\) \{[^}]*abschluss\(d\.id, "fehler"\);/.test(ende)) r24.push('eine Datei, die niemand mehr anbietet, haelt den Export-Kanal besetzt');
+  }
+  // Wer von einem fremden Faden kommt, liest web EINMAL — zwischen Frage und Gebrauch kann onDestroy liegen.
+  const netz = (MAINACT_OHNE.match(/private void netzMelden\(final boolean da\) \{([\s\S]*?)\n  \}/) || ['', ''])[1];
+  if (!/final WebView w = web;/.test(netz) || /\bweb\./.test(netz)) r24.push('netzMelden liest web zweimal (NullPointerException auf dem Netz-Faden)');
+  const ab = (MAINACT_OHNE.match(/private void abschluss\(final String id, final String zustand\) \{([\s\S]*?)\n  \}/) || ['', ''])[1];
+  if (/\bweb\./.test(ab) || !/haupt\.post\(/.test(ab) || !/if \(w == null\) \{ ergebnisSagen\(zustand\); return; \}/.test(ab)) r24.push('abschluss schweigt, wenn die Seite nicht mehr da ist');
+  F.push({
+    name: 'R24 · Das Ende der Activity: Netz abgemeldet, offene Fragen beantwortet, die WebView zerstoert — aber erst, wenn das Sichern aus onPause Zeit hatte',
+    r: r24.length ? { ok: false, warum: r24.join(' · ') } : { ok: true, info: 'netzRueckruf ab · Dateiwahl null · alleNein · web = null · destroy nach SICHERN_MS · Export-Ergebnis wird auch ohne Seite gesagt' },
   });
 
   // R21 — nach draussen (android-huelle#4): nur die Schemata aus Pfade.darfNachDraussen
@@ -1121,14 +1201,34 @@ function rand() {
     r: r22.length ? { ok: false, warum: r22.join(' · ') } : { ok: true, info: 'onShowFileChooser: catch RuntimeException → true · restoreState gelesen · JAVAC-Status + MainActivity.class · Release: env:GS_APK_KS_PASS' },
   });
 
+  // R25 — „Kamera" oeffnet in der Huelle die Bildauswahl (Brett 2129). createIntent()
+  // kann keine Aufnahme; eine eigene braeuchte einen Anbieter oder ein Recht im
+  // Manifest. Also sagt die Huelle es — in der Liste UND in dem Moment, in dem
+  // jemand „Kamera" antippt: an dem einen Tor, durch das alle diese Felder gehen.
+  const r25 = [];
+  const kameraFelder = (QUELLE_CODE.match(/capture="environment"|\.capture ?= ?'environment'/g) || []).length;
+  const iKam = wahl.search(/if \(p\.isCaptureEnabled\(\)\) \{\s*Toast\.makeText\(MainActivity\.this, getString\(R\.string\.kamera_ist_auswahl\), Toast\.LENGTH_LONG\)\.show\(\);/);
+  if (kameraFelder) {
+    if (iKam < 0) r25.push(kameraFelder + ' Kamera-Felder in der App, und die Huelle sagt beim Oeffnen nicht, dass die Bildauswahl kommt');
+    else if (iKam < wahl.indexOf('startActivityForResult(')) r25.push('der Satz kommt, bevor die Auswahl wirklich offen ist');
+    if (!/schl: 'kamerafeld'/.test(QUELLE)) r25.push('der Unterschied steht nicht in GS_HUELLE_ANDERS');
+    if (!/<string name="kamera_ist_auswahl">[^<]{20,}<\/string>/.test(fs.readFileSync(path.join(ANDROID, 'res/values/strings.xml'), 'utf8'))) r25.push('der Satz fehlt in strings.xml');
+  }
+  F.push({
+    name: "R25 · GS_HUELLE_ANDERS 'kamerafeld': „Kamera“ oeffnet in der Huelle die Bildauswahl — und die Huelle sagt es beim Antippen",
+    r: r25.length ? { ok: false, warum: r25.join(' · ') } : { ok: true, info: kameraFelder + ' Felder mit capture · EIN Tor (onShowFileChooser → isCaptureEnabled)' },
+  });
+
   // R8 — die LISTE ist die Pruefung: ein Eintrag ohne Durchsetzung waere eine
   // Behauptung, eine Durchsetzung ohne Eintrag eine Aenderung, die niemand
   // erklaert bekommt. Gemessen wird der kommentarfreie Quelltext NICHT — die
   // Durchsetzungsstelle traegt ihre Kennung bewusst IM Kommentar, damit sie
   // beim Lesen auffindbar ist; gezaehlt wird darum im Originaltext.
   const andersSchl = [...QUELLE.matchAll(/schl:\s*'([a-z_]+)',\s*\n\s*titel:/g)].map(m => m[1]);
+  // Durchgesetzt wird in der Seite ODER in der Huelle (kamerafeld: onShowFileChooser).
+  const UEBERALL = ohneChangelog(QUELLE) + '\n' + MAINACT;
   const ohneStelle = andersSchl.filter(k => {
-    const n = (QUELLE.match(new RegExp("GS_HUELLE_ANDERS '" + k + "'", 'g')) || []).length;
+    const n = (UEBERALL.match(new RegExp("GS_HUELLE_ANDERS '" + k + "'", 'g')) || []).length;
     return n < 1;
   });
   // Und die Gegenrichtung (v33.56): eine Durchsetzungs-Kennung, deren Eintrag
@@ -1136,7 +1236,7 @@ function rand() {
   // erklaert bekommt — oder ein Rest, der eine erledigte Sperre behauptet.
   // Gesucht im rohen Text (die Kennung steht im Kommentar), aber OHNE den
   // Changelog: der erzaehlt von Eintraegen, die es einmal gab.
-  const kennungen = [...new Set([...ohneChangelog(QUELLE).matchAll(/GS_HUELLE_ANDERS '([a-z_]+)'/g)].map(m => m[1]))];
+  const kennungen = [...new Set([...UEBERALL.matchAll(/GS_HUELLE_ANDERS '([a-z_]+)'/g)].map(m => m[1]))];
   const verwaist = kennungen.filter(k => andersSchl.indexOf(k) < 0);
   F.push({
     name: 'R8 · Die Liste ist die Pruefung: jeder Eintrag in GS_HUELLE_ANDERS hat eine Durchsetzungsstelle — und jede Kennung einen Eintrag',
@@ -2343,6 +2443,7 @@ async function app() {
   rechnung();
   rechnungExport();
   rechnungGeteilt();
+  rechnungRechte();
   paket();
   rand();
   let errs = [];
