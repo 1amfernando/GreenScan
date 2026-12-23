@@ -95584,6 +95584,9 @@ function gsClearUserDataKeys(){
     // 19.11.2026 (Brett a6d6): zuerst der Bildschirm — Fenster zu, Felder auf den Ausgangswert.
     _gsAbmeldenFenster();
     _gsAbmeldenFelder();
+    // Brett 2026-12-22-927eeb38: die geplanten Aufgaben-Meldungen tragen die Pflanzennamen der Person, die geht (bis 24 h
+    // voraus) — hier, nicht nur in gsOnLogout: beim Kontowechsel ohne Abmelden laeuft nur dieser Weg.
+    try { (window._notifTimeouts || []).forEach(clearTimeout); window._notifTimeouts = []; } catch(_){}
     // v33.59: nur lokal gespeicherte Plaene warten gestempelt (gs_plans_wartend), statt mit gs_plans_v2 zu gehen.
     // v33.59: parken() sagt, ob es geschrieben hat (-1 = nein). Dann bleibt gs_plans_v2 zuerst
     // liegen: die uebrigen Schluessel geben Platz frei, und es wird noch einmal geparkt.

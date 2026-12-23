@@ -1210,4 +1210,51 @@ module.exports = [
       return { ok: true, info: 'vorher zwei Fotos (Pflanze, Pilz) · nach gsOnLogout keines' };
     },
   },
+  {
+    // Brett 2026-12-22-927eeb38: scheduleAllNotifications plant bis zu 24 h voraus, Titel und Text (Pflanzennamen) stehen
+    // schon beim Planen fest — und nur ein neues Planen leerte die Timer. sbLogout laedt die Seite nicht neu.
+    name: 'Abmelden · eine geplante Aufgaben-Meldung von A erscheint nicht mehr — weder abgemeldet noch bei B, auch nicht nach einem Kontowechsel ohne Abmelden; ohne Wechsel kommt sie',
+    lauf: async (seite, h) => {
+      const aus = {};
+      for (const lage of ['bleibt', 'abmelden', 'wechsel']) {
+        seite = await frischAlsA(seite, h);
+        aus[lage] = await seite.evaluate(async (lage) => {
+          const sleep = ms => new Promise(res => setTimeout(res, ms));
+          const alt = { f: window.sbFetch, g: window._gsFetch, st: gsNotif.stille, en: gsNotif.isEnabled, sk: gsNotif.showKategorie };
+          const gezeigt = []; let wurf = null, geplant = 0;
+          try {
+            window.sbFetch = async () => ({ data: [], error: null, status: 200 });
+            window._gsFetch = async () => ({ ok: true, status: 200, json: async () => ({}), text: async () => '{}' });
+            gsNotif.isEnabled = () => true;
+            gsNotif.showKategorie = (kat, o) => { gezeigt.push(kat + ': ' + o.title + ' / ' + o.body); return true; };
+            myPlants = [{ id: 'mp_geheim', name: 'GEHEIM-A-Orchidee', emoji: '🌸', tasks: { water: { active: true, intervalDays: 2, lastDone: '2020-01-01T08:00:00.000Z' } } }];
+            savePlantsToStorage();
+            // Stille-Zeit bis in 6 s: dorthin verschiebt der Planer die Meldung von heute.
+            gsNotif.stille = () => ({ aktiv: true, grund: 'stille', bis: new Date(Date.now() + 6000) });
+            scheduleAllNotifications();
+            gsNotif.stille = alt.st;
+            geplant = (window._notifTimeouts || []).length;
+            const sitzungB = { access_token: 'pruef.stand.konto-b', refresh_token: 'rt-b', expires_in: 3600, user: { id: '00000000-0000-4000-8000-00000000000b', email: 'b@example.invalid', user_metadata: {} } };
+            if (lage === 'abmelden') await sbLogout();
+            if (lage === 'wechsel') { sbSaveSession(sitzungB); await gsSyncUserDataOnLogin(); }   // A ist abgelaufen, B meldet sich an
+            await sleep(6800);
+          } catch (e) { wurf = String(e && e.message); }
+          finally { window.sbFetch = alt.f; window._gsFetch = alt.g; gsNotif.stille = alt.st; gsNotif.isEnabled = alt.en; gsNotif.showKategorie = alt.sk; }
+          return { geplant, gezeigt, wurf };
+        }, lage);
+      }
+      await h.frisch();
+      const f = [];
+      for (const lage of Object.keys(aus)) {
+        const r = aus[lage];
+        if (r.wurf) return { ok: false, warum: lage + ': Ausnahme im Ablauf: ' + r.wurf };
+        if (!r.geplant) return { ok: false, warum: lage + ': Fall nicht hergestellt — nichts geplant' };
+        const da = r.gezeigt.filter(t => /GEHEIM-A/.test(t));
+        if (lage === 'bleibt' && !da.length) f.push('ohne Wechsel kommt die Meldung nicht — der Fall misst nichts');
+        if (lage !== 'bleibt' && da.length) f.push(lage + ': die Meldung von A erscheint danach: ' + JSON.stringify(da[0].slice(0, 110)));
+      }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: 'ohne Wechsel kommt sie · nach dem Abmelden und nach dem Kontowechsel nicht' };
+    },
+  },
 ];
