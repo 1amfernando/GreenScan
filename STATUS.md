@@ -32,6 +32,8 @@ Der Rest von Scheibe 5, der in v33.104 (#370) ausdrücklich NICHT enthalten war.
 
 ### 2026-12-22 Scanner - v33.125: Zoom und Objektivwahl je aus der Meldung des Geräts, eine Kamera-Sitzung mit EINEM Übernehmer, weniger Knöpfe
 
+> **Ausgeliefert als v33.133** (#423, 23.12.2026). v33.125 war beim Bauen vorläufig und gehört auf `main` einer anderen Scheibe (Scan-Chat-Tierlücke, #417).
+
 **Auftrag:** Screenshot Android, 08.12.2026, 17:50: oben vier runde Symbole ohne Wort (🏠 💡 🕘 🔦), unten eine Leiste
 „Linse 1 · 2 · 3 · 4“ UND daneben eine Zoom-Pille „+ / Linse 4 / −“; bei Linse 4 wirkte die Vorschau nicht wie eine andere
 Brennweite. Der Scanner solle „smoother“ laufen. Begonnen am 08.12.2026 als v33.102 (PR #380, `claude/scanner-ec8bbd66`);
@@ -137,6 +139,8 @@ neu fragt und wie lange die Antwort dort dauert — das späte Ja ist nur in der
 8 s der Frist bleiben gesetzt.
 
 ### 2026-12-22 Pflanzenprofil A - v33.122: die aufgeklappte Pflanzenkarte in fünf Abschnitten
+
+> **Ausgeliefert als v33.133** (#423, 23.12.2026). v33.122 war beim Bauen vorläufig und gehört auf `main` einer anderen Scheibe (Lina-Sicherheit, #414).
 
 **Auftrag** (Fernando, über die aufrufende Sitzung): „Pflanzenprofile erweitern“, Scheibe A — Abschnitte (Pflege, Verlauf,
 Standort, Notizen, Fotos), mehr Aktionen direkt am Profil; nur Anzeige und Bedienung, keine neue Datenhaltung, keine Sensorik.
@@ -264,6 +268,8 @@ in der CI (Richtung 7 lädt die Seite rund 20-mal; lokal rund 70 s für den ganz
 
 ### 2026-12-22 Heute - v33.121: die Aufgabenliste verlässt den Reiter Wohnung und steht unter „Heute“
 
+> **Ausgeliefert als v33.133** (#423, 23.12.2026). v33.121 war beim Bauen vorläufig und gehört auf `main` einer anderen Scheibe.
+
 **Auftrag** (Fernando, über die aufrufende Sitzung): die Liste „AUFGABEN (52)“ mit Kalender-, Verlauf- und „Alle erledigt“-Knopf
 gehört nicht in den Reiter Wohnung; „33 heute fällig“ in der Kopfzeile passte nicht zu den 52 darunter. **Nummer v33.121 ist ein
 Platzhalter** — gebaut am 08.12.2026 (damals hatte die Merge-Reihe v33.100–v33.105 vergeben). Stand 22.12.2026: `main` steht bei
@@ -296,6 +302,8 @@ render, wiring (Öffner 60, alle gehen auf), statik, i18n, a11y, touch, escape, 
 **Nicht geprüft:** ein echtes Telefon; perf, offline, sync, apk und die übrigen Teile von sicherheit nur in der CI.
 
 ### 2026-12-22 v33.123 — Arten als 3D-Modell — drehen, einen Teil antippen, die Karte dazu lesen
+
+> **Ausgeliefert als v33.133** (#423, 23.12.2026). v33.123 war beim Bauen vorläufig und gehört auf `main` einer anderen Scheibe (Rezept- und Heilmittel-Warnung, #415).
 
 **Auftrag:** Fernando, 22.12.2026: alle Arten zu 100 % richtig erkennen, jeder neuen Art sofort einen Steckbrief ohne Erfundenes geben,
 je Art ein eigenes Bild, dazu 3D-Modelle, bei denen man jeden Teil antippen kann.
