@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-23-1de29210",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "12:14:03",
+  "von": "sitzung/hilfe/werkzeug",
+  "stand": "v33.133",
+  "titel": "erledigt: Jeder HTTP-Prüfserver liefert die Kopfzeilen aus _headers — offline_check und sicherheit/70_sitzung.js nehmen den Helfer _kopfzeilen.js",
+  "ergebnis": "erledigt",
+  "wohin": "scripts/offline_check.js liefert jede Antwort mit den Kopfzeilen aus _headers ueber kopfzeilenFuer (ohne Cache-Control, sonst spielte der HTTP-Cache den Offline-Fall gruen). Die anderen Server brauchen es nicht: modell3d_check, apk_check und sicherheit 70_sitzung liefen mit allen Kopfzeilen (Haken an http.createServer) ohne einen neuen roten Fall; 98_schluss_d hat repoServer dort, wo es zaehlt. Kein Laufzeit-Fall fuer die Permissions-Policy: 80_sw_header haelt sie schon gegen den Code",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-11-8e40"
+    }
+  ]
+}
