@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.129.20261223">
+<meta name="app-version" content="33.130.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -84079,6 +84079,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.130', date: '23.12.2026',
+      headline: 'Der Scan-Chat nennt die giftigen Verwechslungen deines Scans, und ohne Einblick geht Linas Warnzeile zu deinem Scan nicht an die KI',
+      summary: 'Scan-Chat (Brett 0afbc6d8): nach einem gezeigten Scan setzt er über eine Zusage dieselbe Zeile wie Lina („Dein Scan (…) kann mit … verwechselt werden:“ und die Warnung), wenn die Gegenprobe nichts fand und keine Notfall-Zeile steht. Lina ohne Einblick (Brett 6fc5cd2e): eine Zeile über der Antwort, die den Scan nennt, steht nur noch auf dem Bildschirm; Verlauf, Spiegel und gespeichertes Gespräch tragen den Text der KI allein, die nächste Frage geht ohne sie an die KI. Mit Einblick und ohne Scan bleibt alles wie vorher.',
+      user_summary: 'Fragst du im Scan-Chat, ob du eine gescannte Pflanze essen kannst, und die KI sagt ja, nennt der Chat jetzt wie Lina die giftigen Pflanzen, mit denen dein Scan verwechselt werden kann. Hast du Lina den Einblick in deine Daten entzogen, geht dein Scan auch nicht über eine Warnzeile an die KI.',
+      user_items: [
+        {emoji:'💬', bold:'Scan-Chat:', text:' sagt die KI nach einem Scan, du könntest die Pflanze essen, steht darüber jetzt dieselbe Warnung wie bei Lina: mit welchen giftigen Pflanzen dein Scan verwechselt werden kann.'},
+        {emoji:'🔒', bold:'Einblick aus:', text:' eine Warnzeile, die deinen Scan nennt, steht nur auf deinem Bildschirm. Mit der nächsten Frage geht sie nicht an die KI.'},
+      ],
+    },
+  {
     v: 'v33.129', date: '23.12.2026',
       headline: 'Fragst du nach deinem Haustier, gibt Lina keine Zusage weiter, die nur für Menschen gilt',
       summary: 'Tier-Zusage (Brett 87bd14a8 und cce38b58): sagt die KI bei einer Frage zu einem Tier etwas zu („darf … fressen“, „schadet … nicht“), steht in Lina und im Scan-Chat eine Zeile darüber — bei einer giftigen Art der Liste „giftig für Menschen — für Tiere führt sie keine Angaben“, sonst „diese Antwort prüft die App für Tiere nicht“. Linas SCAN-Zeile nach „Lina fragen“ nennt bei einer Tierfrage keine Stufe 0 und kein „essbar“ der Liste mehr. Ohne Tierfrage bleibt alles wie vorher.',
@@ -84306,18 +84316,6 @@ window.GS_RELEASES = [
         {emoji:'🔎', bold:'Namen, die keine sind:', text:' „Pilz (unbestimmt)“, „Plante inconnue“ oder nur „Mushroom“ erkennt die App jetzt als nicht bestimmt, in fünf Sprachen. Ein Name, der eine Art nennt, bleibt ein Name, etwa „Knollenblätterpilz (unbestimmt)“.'},
       ]
   },
-  {
-    v: 'v33.110', date: '16.12.2026',
-      headline: 'Die Arten aus Linas Antwort stehen als Karten darunter — Name, Latein und Giftstufe aus unserer Artenliste',
-      summary: 'A2a und Brett a946. Unter jeder der letzten sechs Antworten von Lina stehen bis zu vier Karten für die Arten, die die Antwort mit ganzem Namen oder Binomen nennt. Name, Binomen und Giftstufe kommen aus unserer Artenliste, nie aus dem Text der KI; giftige stehen vorn, und was über vier hinausgeht, wird gezählt, giftige mit Namen. Eine Art, die nur der eigene Scanner kennt, bekommt keine Karte; eine Art aus der Community steht als „Noch nicht geprüft“ da. Antippen öffnet die Art über Lina, das Gespräch bleibt offen; erst dann holt die App Bild und Text. Dazu a946: Name, Latein und Familie einer neuen Art aus dem Scanner werden gesäubert wie jeder Text der KI, bevor sie in der Artenliste und in dem stehen, was Lina über deine Arten weiss.',
-      user_summary: 'Nennt Lina eine Art, steht darunter eine Karte mit Name, Latein und Giftstufe aus unserer Artenliste. Antippen öffnet die Art.',
-      user_items: [
-        {emoji:'🌿', bold:'Arten aus Linas Antwort:', text:' nennt Lina eine Art mit ganzem Namen, steht darunter eine Karte mit Name, Latein und Giftstufe, giftige zuerst. Antippen öffnet die Art, das Gespräch mit Lina bleibt offen.'},
-        {emoji:'☠️', bold:'Die Artenliste zählt, nicht die KI:', text:' schreibt Lina etwa „Maiglöckchen ist ungiftig“, zeigt die Karte trotzdem „Tödlich giftig“, so wie unsere Artenliste die Art führt.'},
-        {emoji:'🔒', bold:'Nichts lädt von selbst:', text:' Bild und Text einer Art holt die App erst, wenn du ihre Karte antippst.'},
-        {emoji:'🛡️', bold:'Neue Arten aus dem Scanner:', text:' Name, Latein und Familie, die die KI einer neuen Art gibt, werden gesäubert wie jeder Text der KI, bevor sie in der Artenliste und bei Lina stehen.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -84528,7 +84526,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.129';
+var GS_VERSION = 'v33.130';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

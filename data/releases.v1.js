@@ -30,6 +30,18 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.110', date: '16.12.2026',
+      headline: 'Die Arten aus Linas Antwort stehen als Karten darunter — Name, Latein und Giftstufe aus unserer Artenliste',
+      summary: 'A2a und Brett a946. Unter jeder der letzten sechs Antworten von Lina stehen bis zu vier Karten für die Arten, die die Antwort mit ganzem Namen oder Binomen nennt. Name, Binomen und Giftstufe kommen aus unserer Artenliste, nie aus dem Text der KI; giftige stehen vorn, und was über vier hinausgeht, wird gezählt, giftige mit Namen. Eine Art, die nur der eigene Scanner kennt, bekommt keine Karte; eine Art aus der Community steht als „Noch nicht geprüft“ da. Antippen öffnet die Art über Lina, das Gespräch bleibt offen; erst dann holt die App Bild und Text. Dazu a946: Name, Latein und Familie einer neuen Art aus dem Scanner werden gesäubert wie jeder Text der KI, bevor sie in der Artenliste und in dem stehen, was Lina über deine Arten weiss.',
+      user_summary: 'Nennt Lina eine Art, steht darunter eine Karte mit Name, Latein und Giftstufe aus unserer Artenliste. Antippen öffnet die Art.',
+      user_items: [
+        {emoji:'🌿', bold:'Arten aus Linas Antwort:', text:' nennt Lina eine Art mit ganzem Namen, steht darunter eine Karte mit Name, Latein und Giftstufe, giftige zuerst. Antippen öffnet die Art, das Gespräch mit Lina bleibt offen.'},
+        {emoji:'☠️', bold:'Die Artenliste zählt, nicht die KI:', text:' schreibt Lina etwa „Maiglöckchen ist ungiftig“, zeigt die Karte trotzdem „Tödlich giftig“, so wie unsere Artenliste die Art führt.'},
+        {emoji:'🔒', bold:'Nichts lädt von selbst:', text:' Bild und Text einer Art holt die App erst, wenn du ihre Karte antippst.'},
+        {emoji:'🛡️', bold:'Neue Arten aus dem Scanner:', text:' Name, Latein und Familie, die die KI einer neuen Art gibt, werden gesäubert wie jeder Text der KI, bevor sie in der Artenliste und bei Lina stehen.'},
+      ]
+  },
+  {
     v: 'v33.109', date: '13.12.2026',
       headline: 'Die Giftstufe der KI gilt überall so, wie die Scan-Karte sie zeigt — Steckbrief, Alternativen, Verlauf und Lina',
       summary: 'K-STUFE 2 und LR-1/LR-2 aus der Lese-Prüfung zu v33.108. Steckbrief, Leiste der anderen Möglichkeiten, Verlauf, Scan in der Cloud, eigene Art, Vorschlag, die gewählte und die bisherige Bestimmung lesen die Stufe der KI mit derselben Regel wie die Karte: eine ganze Zahl bis 5, „giftig“ ohne Zahl als eigene Angabe, nie eine erfundene 3 oder 4 und keine 0 für „nicht bekannt“. Die Prüfung auf der Karte sagt es, wenn die KI eine Art giftiger einstuft als unsere Artenliste oder eine Art mit Stufe 0 „giftig“ nennt — vorher stand dort „stimmt überein“ bzw. „es gilt die unserer Artenliste“. Lina und der Scan-Chat nennen ein „giftig“ der KI auch dort, wo die Karte die Stufe der Liste zeigt; seit v33.108 ging es bei Stufe 1 und 2 der Liste verloren. Eine Stufe als Zeichenkette wie „3.“ liest die App als Zahl.',
