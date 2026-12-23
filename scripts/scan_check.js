@@ -2921,7 +2921,7 @@ const FAELLE = [
     },
   },
   {
-    // v33.NEU5 — die zweite Stufe (_gsNotfallMehr). Gemessen auf v33.139 mit 390 Notfall-Sätzen aus fremder Hand: 98 dringend, 68 ruhige Zeile,
+    // v33.140 — die zweite Stufe (_gsNotfallMehr). Gemessen auf v33.139 mit 390 Notfall-Sätzen aus fremder Hand: 98 dringend, 68 ruhige Zeile,
     // 224 ohne Nummer. Der Fall hält drei Dinge an EINER Sammlung (scripts/_notfall_saetze.json, dort steht zu jedem Satz die Stufe von vorher):
     // jeder Notfall bringt die 145 · kein harmloser Satz wird lauter als zuvor (de/fr/it/en/es) · KEIN Satz wird leiser — die zweite Stufe fügt
     // nur hinzu. Wer eine Warnung der ersten Stufe wegnehmen will, muss hier die Zahl vor dem Satz ändern; das ist eine Entscheidung, kein Nebeneffekt.

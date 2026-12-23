@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.139.20261223">
+<meta name="app-version" content="33.140.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -69692,7 +69692,7 @@ function _gsNotfallStufe(t) {
     return _gsNotfallMehr(t, VERZEHR.test(t) ? 'hinweis' : 'keiner', KONTEXT.test(t) || /beeri|bacche|funghi/.test(t), VERZEHR);
 }
 window._gsNotfallStufe = _gsNotfallStufe;
-// ── Die zweite Stufe der Notfall-Erkennung (v33.NEU5) ───────────────────────────────────────────────────────────────────────────────
+// ── Die zweite Stufe der Notfall-Erkennung (v33.140) ───────────────────────────────────────────────────────────────────────────────
 // Gemessen auf v33.139 mit 390 Notfall-Sätzen aus fremder Hand (der Schreiber kannte die Regel nicht): 98 dringend, 68 mit der ruhigen Zeile,
 // 224 ganz ohne Nummer — ein Kind erbricht nach Beeren, ist bewusstlos, hat eine Beere im Mund; Saft im Auge, Dünger getrunken, Mundart.
 // Diese Stufe fügt NUR HINZU: was die erste dringend nennt, kommt hier gar nicht an, und keine Antwort wird je kleiner. Ungelesen gemessen
@@ -89500,6 +89500,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.140', date: '23.12.2026',
+      headline: 'Die App erkennt einen Notfall jetzt an viel mehr Sätzen',
+      summary: 'Sicherheit: Wer von einer Vergiftung schrieb, bekam die Nummer 145 oft nicht. Von 390 Notfall-Sätzen, die jemand ohne Kenntnis der Regel schrieb, brachten 98 „SOFORT 145“ und 224 gar nichts, zum Beispiel „Mein Kind hat eine Beere im Mund“. Jetzt liest eine zweite Stufe mit: Sie sucht ein Zeichen (gegessen, im Mund, erbricht, brennt) und einen Grund (Mensch oder Tier, giftige Art, Garten-Chemie). Auf 100 neuen Sätzen, die beim Bau niemand kannte, stieg die Zahl von 20 auf 75. Sie fügt nur hinzu: Kein Satz bringt weniger als vorher. Das gilt für Lina, den Chat zum Scan, den Chat ohne Internet und die Suche im Menü.',
+      user_summary: 'Schreibst du von einer Vergiftung, kommt die Nummer 145 jetzt viel öfter sofort, auch bei Sätzen wie „Mein Kind hat eine Beere im Mund“.',
+      user_items: [
+        {emoji:'🆘', bold:'Notruf 145:', text:' kommt jetzt auch bei „Beere im Mund“, „erbricht nach Beeren“, Pflanzensaft im Auge oder getrunkenem Dünger. Das geht auf Deutsch, in Mundart, auf Französisch, Italienisch, Englisch und Spanisch.'},
+        {emoji:'☎️', bold:'Im Zweifel anrufen:', text:' Die App erkennt nicht jeden Satz. Tox Info Suisse ist unter 145 rund um die Uhr da.'},
+      ]
+  },
+  {
     v: 'v33.139', date: '23.12.2026',
       headline: 'Im Notfall steht die 145 bei Lina immer sichtbar da',
       summary: 'Sicherheit: Wer Lina einen Vergiftungsnotfall schrieb, bekam die Nummer 145 zwar ins Gespräch, sah sie aber nicht in jedem Fall. War im Lina-Fenster gerade „👤 Profil“ offen, blieb das Profil stehen und verdeckte das Gespräch. Und auf kleinen Telefonen rollte das Gespräch so weit nach unten, dass die Zeile mit der Nummer über dem Rand stand. Jetzt schliesst Senden das Profil, und das Fenster beginnt mit der Nummer, bis eine andere Frage kommt. An der Erkennung eines Notfalls und an dem, was an die KI geht, ändert sich nichts.',
@@ -89733,19 +89743,6 @@ window.GS_RELEASES = [
         {emoji:'🛡️', bold:'Nur mit Einblick, nie leer gefüllt:', text:' ohne Einblick und ohne Anlass steht nichts da, auch kein „alles in Ordnung“.'},
       ]
   },
-  {
-    v: 'v33.117', date: '22.12.2026',
-      headline: 'Lina sieht, welche Pflege oft später kam als geplant — gerechnet aus deinem Pflegeverlauf, nie geraten',
-      summary: 'L2 (Muster erkennen). Die App rechnet aus den abgehakten Aufgaben jeder Pflanze (beide Listen, nur abgehakt — eine Notiz zählt nicht), wie viele Tage zwischen zwei Erledigungen lagen, und hält das gegen das Intervall. Zu spät ist ein Abstand über Intervall plus der Hälfte, mindestens zwei Tage; ein Muster sind drei zu späte unter den letzten fünf. Gezählt werden Kalendertage der Person, auch um Mitternacht und beim Wechsel der Sommerzeit. Ohne Intervall, mit weniger als vier Erledigungen oder beim Giessen draussen (der Regen übernimmt, ohne Spur im Verlauf) heisst es „nicht prüfbar“, nie ein Muster. Lina bekommt eine Zeile „Muster (gerechnet aus dem Pflegeverlauf)“, nur mit Einblick, und genau eine Zeile im Prompt: freundlich, nur wenn es zur Frage passt, nie als Vorwurf, nie „vergessen“ (ein Verschieben sieht die App nicht). Ein Muster ändert keine Warnung.',
-      user_summary: 'Lina sieht jetzt, welche Pflege bei welcher Pflanze oft später kam als geplant — gerechnet aus dem, was du abgehakt hast. Sie spricht es nur an, wenn es zu deiner Frage passt, und nie als Vorwurf.',
-      user_items: [
-        {emoji:'📈', bold:'Muster aus deinem Pflegeverlauf:', text:' aus deinen abgehakten Aufgaben rechnet die App, was in den letzten Malen oft später kam als geplant, zum Beispiel „Düngen kam 4 von 5 Mal später“.'},
-        {emoji:'🗓️', bold:'In deinen Tagen gezählt:', text:' auch um Mitternacht und beim Wechsel der Sommerzeit stimmt der Abstand.'},
-        {emoji:'🤔', bold:'Ehrlich, wo sie nichts weiss:', text:' ohne Intervall, mit zu wenigen Erledigungen oder beim Giessen draussen, wo der Regen mithilft, sagt die App „nicht prüfbar“ statt ein Muster zu erfinden.'},
-        {emoji:'💬', bold:'Später, nicht vergessen:', text:' ein Verschieben sieht die App nicht, darum sagt Lina „später als geplant“ und nie „vergessen“.'},
-        {emoji:'🛡️', bold:'Nur mit Einblick:', text:' Lina bekommt das Muster nur, wenn ihr Einblick an ist, und an Warnungen ändert es nichts.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -89956,7 +89953,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.139';
+var GS_VERSION = 'v33.140';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
