@@ -927,7 +927,12 @@ Zugangsdaten im Wurzelverzeichnis wäre nach einem `git add -A` nicht nur im
   **Und eine Wahl, die nicht gespeichert werden konnte, gilt trotzdem** — bis zum
   Neuladen, mit einem Satz (`_gsLinaEinblickSitzung`); ein Schutz, der bei vollem
   Speicher still wieder angeht, ist keiner. Den Wortlaut der Datenschutztexte
-  entscheidet Fernando (FUER-FERNANDO §33).
+  entscheidet Fernando (FUER-FERNANDO §33). **Und eine Zeile der App über der
+  Antwort ist Kontext wie jeder andere** (v33.NEU2, brett 6fc5cd2e): „Dein Scan
+  (Bärlauch) kann mit … verwechselt werden:“ ging ohne Einblick mit der nächsten
+  Frage an die KI, während die SCAN-Zeile längst fehlte. Nennt eine Zeile den Scan,
+  steht ohne Einblick alles über der Antwort nur auf dem Bildschirm (`vorsatz`);
+  Verlauf, Spiegel und coach_messages tragen den Text der KI allein.
 - **Wer einen neuen externen Host einbaut**, trägt ihn in
   `scripts/sicherheit/97_empfaenger.js` (`HOSTS`) ein und nennt ihn in BEIDEN
   Datenschutztexten: `privacy.html` §4 und die Erklärung in der App. Der Fall
@@ -2979,6 +2984,22 @@ Artenauskunft an `_gsArtAnzeige`; **Lina hatte davon nichts** (0 Treffer auf
 > elf Fragen mit Tierwort im Pflanzennamen → keine; Französisch, Italienisch, Spanisch je 274 von 274 und 0; Linas SCAN-Zeile ohne Tierfrage
 > alt = neu in 18'276 von 18'276 Zeilen; Menschenfragen Seite an Seite mit main (ganzer Prompt, Nachrichten, Text) in Lina 6'300 von 6'300, im
 > Scan-Chat 6'374 von 6'374 (`sensor_check` „Lina 27“, `scan_check` SL48, 25 Gegenproben).
+
+> **Dieselbe Antwort an zwei Orten braucht denselben Durchgang — und eine Zeile, die nur der Bildschirm kennt, ist nach dem Wiederöffnen
+> weg** (v33.NEU2, brett 0afbc6d8 und 6fc5cd2e). Nach einem Bärlauch-Scan setzte Lina über „Ja, das kannst du essen.“ die Zeile „Dein Scan
+> (Bärlauch) kann mit Maiglöckchen verwechselt werden:“, der Scan-Chat nichts: der vierte Durchgang lief nur in Lina. Jetzt ruft der Scan-Chat
+> dieselbe Funktion (`_gsLinaScanZusatzWarnung`, byte-gleich mit main), unter denselben Bedingungen: die Gegenprobe fand nichts, keine
+> Notfall-Zeile, ein gezeigter Scan. Seine Zeile geht weiter in den Verlauf, denn sein Systemprompt nennt den Scan ohnehin. Linas Zeile ging ohne
+> Einblick über `hist`, den Spiegel und coach_messages an die KI; jetzt steht sie dann nur auf dem Bildschirm. Drei Lehren aus dem Bau:
+> - **Ein Fall, der eine Antwort misst, misst sie in einem NEUEN Gespräch.** „Lina fragen“ öffnet das neueste Gespräch, ohne Zeile in der
+>   Cloud den Spiegel. Der erste Lauf mass deshalb das Gespräch des Falls davor, dessen Antwort mit Einblick geschrieben war und mitgehen darf.
+> - **Derselbe Bildschirm heisst dasselbe HTML.** Der Vorsatz trennt sich vom Text mit `<br><br>`, wie `_gsLinaAuszeichnung` es aus `\n\n`
+>   macht. Der Fall vergleicht das HTML der Blase mit und ohne Einblick; mit `\n\n` (das genauso aussieht) ist er rot.
+> - **Was nur auf dem Bildschirm steht, lädt niemand neu.** Lina neu geöffnet holt das Gespräch aus der Cloud oder dem Spiegel: das alte „Ja“
+>   steht dann ohne die Zeile da. „Erneut senden“ zeigt sie für die neue Antwort. Gemessen und als Grenze genannt, nicht gebaut.
+> Gemessen nach einem gezeigten Scan (263 Namen × 2 Menschenfragen): Lina und der Scan-Chat sagten in 185 von 526 Paaren Verschiedenes, jetzt in
+> keinem. Menschenfragen ohne Scan sind Seite an Seite gleich, in Lina 6'300 von 6'300 und im Scan-Chat 6'374 von 6'374 (`scan_check` SL49,
+> 16 Gegenproben).
 
 > **`_gsLinaNorm` streicht Satzzeichen — wer danach Saetze trennt, trennt an
 > nichts** (v33.32). Der Split in `_gsLinaSicherheit` lief zwei Auslieferungen

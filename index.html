@@ -41836,10 +41836,16 @@ async function sendScanChat() {
       var _scText = _gsLinaScanText(r, msg);   // R4-1: Name, Latein und Nachricht als drei Nennungen; K1-Rest: ohne Namen die Möglichkeiten (wie Lina)
       var _scTreffer = (typeof _gsArtenTreffer === 'function') ? _gsArtenTreffer(_scText) : null;
       var _scWarn = (typeof _gsLinaSicherheit === 'function') ? _gsLinaSicherheit(answer, _scTreffer) : '';
+      // brett 0afbc6d8: der vierte Durchgang wie bei Lina (dieselbe Funktion, dieselben Zeilen) — die Verwechslungen und das Urteil des
+      // GEZEIGTEN Scans, nur zu einem echten Scan (_scanId, nicht „KI fragen“ aus dem Artendetail), nur wenn die Gegenprobe nichts fand
+      // und keine Notfall-Zeile steht. Der Systemprompt des Chats nennt den Scan ohnehin; die Zeile geht wie jede Warnung in den Verlauf.
+      if (!_scWarn && _scStufe !== 'hinweis' && r && r._scanId && r.quelle !== 'artenliste' && typeof _gsLinaScanZusatzWarnung === 'function')
+        _scWarn = _gsLinaScanZusatzWarnung(msg, answer, r, false, '', null);
       // brett 87bd14a8: der Tier-Durchgang wie bei Lina — er fügt hinzu, nie neben der Notfall-Zeile. Die Verwechslungen nennt er nur
       // zu einem SCAN (wie der Bezug in gsScanZuLina): „KI fragen“ aus dem Artendetail ist keiner
       if (_scStufe !== 'hinweis' && typeof _gsTierZusageZeile === 'function') {
         var _scTz = _gsTierZusageZeile(msg, answer, [_scTreffer], (r && r._scanId && r.quelle !== 'artenliste') ? { r: r, eben: false } : null);
+        if (_scTz && _scWarn) _scTz = _gsTierOhneDoppelKopf(_scTz, _scWarn);
         if (_scTz) _scWarn = _scWarn ? _scWarn + '\n\n' + _scTz : _scTz;
       }
       if (_scWarn) answer = _scWarn + '\n\n' + answer;
@@ -97104,6 +97110,10 @@ function _gsTierOhneDoppelKopf(tz, warn) {
   return String(warn == null ? '' : warn).split('\n').indexOf(t.slice(0, i)) >= 0 ? t.slice(i + 1) : t;
 }
 window._gsTierOhneDoppelKopf = _gsTierOhneDoppelKopf;
+/** Der Text einer Lina-Antwort, wie er auf dem Bildschirm steht: der Vorsatz (brett 6fc5cd2e — ohne Einblick stehen die Zeilen über der
+ *  Antwort nur dort) und der Text. Die Artenkarten rechnen damit, damit sie mit und ohne Einblick dieselben sind. */
+function _gsLinaAnzeigeText(m) { return (m && m.vorsatz ? String(m.vorsatz) + '\n\n' : '') + String((m && m.content) || ''); }
+window._gsLinaAnzeigeText = _gsLinaAnzeigeText;
 /** Gilt der Scan von eben für den Tier-Durchgang? Dieselben vier Bedingungen wie A1b (_gsLinaScanEbenWarnung). */
 function _gsTierScanEbenGilt(frage, antwort, vorher, r) {
   try {
@@ -97336,7 +97346,7 @@ function gsLinaArtKarteOeffnen(mi, ki) {
   try {
     var m = (window._gsLinaMsgs || [])[mi];
     if (!m || m.role === 'user') return;
-    var k = (_gsLinaArtKarten(m.content).karten || [])[ki];
+    var k = (_gsLinaArtKarten(_gsLinaAnzeigeText(m)).karten || [])[ki];
     if (!k) return;
     if (!DB.some(function (s) { return s && s.id === k.id; })) {
       if (typeof gsToast === 'function') gsToast(_gsSatz('Diese Art steht nicht (mehr) in der Artenliste.'), 'info', 3000);
@@ -99755,7 +99765,7 @@ function gsLinaRender(typing){
       body += '<div style="display:flex;justify-content:'+(isU?'flex-end':'flex-start')+';margin:8px 0;">'
         + '<div style="max-width:82%;padding:10px 13px;border-radius:var(--r-lg);font-size:var(--fs-md);line-height:1.55;white-space:pre-wrap;word-break:break-word;'
         + (isU ? 'background:var(--fill-brand);color:#fff;border-bottom-right-radius:4px;' : 'background:var(--surface2);color:var(--text);border-bottom-left-radius:4px;')
-        + '">' + (isU ? escHtml(m.content) : '🌿 ' + _gsLinaAuszeichnung(m.content)
+        + '">' + (isU ? escHtml(m.content) : '🌿 ' + (m.vorsatz ? '<span data-lina-vorsatz="1">' + _gsLinaAuszeichnung(m.vorsatz) + '<br><br></span>' : '') + _gsLinaAuszeichnung(m.content)
             + (m.zusatz ? '<span data-lina-zusatz="1">\n\n' + _gsLinaAuszeichnung(m.zusatz) + '</span>' : '')) + '</div></div>';
       if (!isU) {
         if (m.karte) body += _gsLinaKarteHtml(m.karte, mi);   // Lina 16: die Karte einer schreibenden Aktion
@@ -99765,7 +99775,7 @@ function gsLinaRender(typing){
         var _al = m.aktion ? _gsLinaAktionLabel(m.aktion) : '';
         if (_al) _kn += '<button data-lina-aktion="' + mi + '" onclick="gsLinaAktionTun(' + mi + ')" style="' + _ks + '">' + escHtml(_al) + '</button>';
         if (_kn) body += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 10px;">' + _kn + '</div>';
-        if (mi >= _akAb) body += _gsLinaArtKartenHtml(_gsLinaArtKarten(m.content), mi);   // A2a: die Arten aus dieser Antwort
+        if (mi >= _akAb) body += _gsLinaArtKartenHtml(_gsLinaArtKarten(_gsLinaAnzeigeText(m)), mi);   // A2a: die Arten aus dieser Antwort (mit dem Vorsatz)
       }
     });
   }
@@ -100223,11 +100233,14 @@ async function gsLinaSend(){
     // die die Liste mit tox >= 3 fuehrt, kommt eine Warnzeile DARUEBER — die
     // Antwort wird nicht verschluckt. Dazu die ruhige Notfall-Zeile, wenn die
     // Frage einen blossen Verzehr nennt.
+    // brett 6fc5cd2e: was die KI geschrieben hat, und ob eine Zeile darüber aus dem SCAN kommt (der Bezug, der Scan von eben, der
+    // vierte und der Tier-Durchgang mit Scan) — ohne Einblick steht dann alles über der Antwort nur auf dem Bildschirm (unten).
+    var _kiReply = reply, _warnScan = false;
     try {
       // B1 (Lese-Prüfung #384): die Basis wie auf main — mit der Frage allein; der Ort der Frage bleibt der letzte Rückfall
       var _warn = (typeof _gsLinaSicherheit === 'function') ? _gsLinaSicherheit(reply, _gsLinaTrefferMitPflanzen(text, _treffer)) : '';
       // Scheibe A und A1b: der zweite Durchgang nur, wenn der erste nichts fand — er fügt hinzu, nie nimmt er weg
-      if (!_warn && _scanBezug && typeof _gsLinaScanBezugWarnung === 'function') _warn = _gsLinaScanBezugWarnung(text, reply, _scanBezug.r);
+      if (!_warn && _scanBezug && typeof _gsLinaScanBezugWarnung === 'function') { _warn = _gsLinaScanBezugWarnung(text, reply, _scanBezug.r); if (_warn) _warnScan = true; }
       // F1 (A0b): über den Knopf beginnt die Frage mit dem vorbelegten Satz („Ich habe gerade Bärlauch (…) gescannt.“). Er nennt eine
       // Art, und eine Art in der Frage schaltet den Ort-Rückfall ab: „… Kann ich die Beeren im Hinterhof essen?“ blieb still, obwohl im
       // Hinterhof eine Eibe steht. Ein DRITTER Durchgang nimmt die Frage ohne diesen Satz — er fügt nur hinzu, wie die anderen.
@@ -100236,12 +100249,13 @@ async function gsLinaSend(){
         var _ohneAnfang = text.slice(_anfangB.satz.length).trim();
         if (_ohneAnfang) _warn = _gsLinaSicherheit(reply, _gsLinaTrefferMitPflanzen(_ohneAnfang, _gsArtenTreffer(_ohneAnfang)));
       }
-      if (!_warn && _scanEben && typeof _gsLinaScanEbenWarnung === 'function') _warn = _gsLinaScanEbenWarnung(text, reply, _vorherFrage, _scanEben);
+      if (!_warn && _scanEben && typeof _gsLinaScanEbenWarnung === 'function') { _warn = _gsLinaScanEbenWarnung(text, reply, _vorherFrage, _scanEben); if (_warn) _warnScan = true; }
       // v33.122 (Fund 1): der vierte Durchgang — die Verwechslungen und das Urteil der Scan-Karte, nur wenn keiner warnte. Ein Notfall-Satz
       // („Wenn jemand etwas gegessen hat …“, Tox Info Suisse) bekommt keine zweite Zeile: er sagt schon, was zu tun ist.
       if (!_warn && !window._gsLinaNotfallHinweis && typeof _gsLinaScanZusatzWarnung === 'function') {
         if (_scanBezug) _warn = _gsLinaScanZusatzWarnung(text, reply, _scanBezug.r, false, '', _treffer);
         else if (_scanEben) _warn = _gsLinaScanZusatzWarnung(text, reply, _scanEben, true, _vorherFrage, _treffer);
+        if (_warn) _warnScan = true;
       }
       // brett 87bd14a8: der Tier-Durchgang — sagt die Antwort einem Tier etwas zu (_gsTierZusage), steht eine Zeile darüber: bei einer
       // Art der Liste ab Stufe 3 (Frage, Scan, der zusagende Satz) „giftig für Menschen — für Tiere führt sie keine Angaben“, sonst
@@ -100254,7 +100268,7 @@ async function gsLinaSend(){
         var _tz = _gsTierZusageZeile(text, reply, _tzT, _tzR ? { r: _tzR, eben: !_scanBezug } : null);
         // hat der vierte Durchgang dieselbe Kopfzeile („Dein Scan (…) kann mit … verwechselt werden:“) schon gesetzt, steht sie nicht zweimal da
         if (_tz && _warn) _tz = _gsTierOhneDoppelKopf(_tz, _warn);
-        if (_tz) _warn = _warn ? _warn + '\n\n' + _tz : _tz;
+        if (_tz) { _warn = _warn ? _warn + '\n\n' + _tz : _tz; if (_tzR) _warnScan = true; }
       }
       if (_warn) reply = _warn + '\n\n' + reply;
       if (window._gsLinaNotfallHinweis) {
@@ -100263,7 +100277,19 @@ async function gsLinaSend(){
       }
     } catch(_){}
     window._gsLinaNotfallHinweis = false;
+    // brett 6fc5cd2e: eine Zeile aus dem Scan nennt den Scan („Dein Scan (Bärlauch) kann mit … verwechselt werden:“) — ohne Einblick
+    // steht ALLES, was die App über die Antwort setzt, nur auf dem Bildschirm (`vorsatz`, vor dem Text gezeichnet); Verlauf, Spiegel
+    // und coach_messages tragen den Text der KI allein. So bleibt die Reihenfolge (Notfall-Zeile, Warnung, Antwort) dieselbe.
+    var _vorsatz = '';
+    try {
+      if (_warnScan && reply !== _kiReply && String(reply).slice(-String(_kiReply).length) === String(_kiReply)
+          && typeof gsLinaEinblickAn === 'function' && !gsLinaEinblickAn()) {
+        _vorsatz = String(reply).slice(0, String(reply).length - String(_kiReply).length).replace(/\n+$/, '');
+        reply = _kiReply;
+      }
+    } catch (_) { _vorsatz = ''; }
     var _msgA = { role:'assistant', content:reply };
+    if (_vorsatz) _msgA.vorsatz = _vorsatz;
     // Ein Satz der APP zu Linas Antwort — die Rückfrage einer Karte (Lina 16), „kein Rezept", „Garten nicht gefunden" (Lina 17) —
     // nennt Daten der Person (Gartennamen, Spitznamen, Standort, wie oft es einen Namen gibt). Mit Einblick geht er in den Verlauf:
     // die KI sieht bei der nächsten Frage, was die App gesagt hat. OHNE Einblick steht er nur auf dem Bildschirm (`zusatz`) — über

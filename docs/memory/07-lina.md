@@ -86,7 +86,10 @@ Jahreszeit und die ARTEN der Frage weiter — keine Pflanzenzahl, keine Region, 
 weiter mit (`hist`), und die Sätze sagen das — „nur deine Frage" stimmte nicht (Prüfung von #347). Der Schalter steht im
 leeren Verlauf UND als Zeile im laufenden Gespräch (`gsLinaEinblickSchalten`). Gelingt das
 Speichern nicht (voller Speicher: `setItem` gibt `false`), gilt „aus" bis zum Neuladen
-(`_gsLinaEinblickSitzung`), und ein Satz sagt es. Ein Ortsname, der eine KOORDINATE ist (der
+(`_gsLinaEinblickSitzung`), und ein Satz sagt es. Nennt eine Zeile der App über der Antwort den Scan (Scheibe A, A1b, der
+vierte Durchgang, die Zeile für Tiere mit Scan), steht ohne Einblick alles darüber nur auf dem Bildschirm (`vorsatz`, seit v33.NEU2,
+brett 6fc5cd2e): Verlauf, Spiegel und coach_messages tragen den Text der KI allein, die Artenkarten lesen beides (`_gsLinaAnzeigeText`).
+Lina neu geöffnet zeigt das alte „Ja“ dann ohne die Zeile. Ein Ortsname, der eine KOORDINATE ist (der
 Rückfall von `gsReverseGeocode`: „46.948°N, 7.447°E"), geht nie mit — `_gsOrtNameFuerKi`;
 die Wetter-Zeile heisst dann „Wetter am gewählten Ort".
 
@@ -314,7 +317,9 @@ fanden und kein Notfall-Satz dasteht (der sagt schon, was zu tun ist):
   ohne Zusage keiner.
 - **Die Karte:** `_gsListeZumEssen` erkennt einen Pilz auch ueber die Gattung (`_gsIstPilz`) — der Lärchen-Röhrling steht in der
   Liste unter „baum“.
-*(scan_check SL43–SL46; SL4, SL11 und SL39 erwarten seit v33.122 die Zeile unter einer Art mit giftigen Verwechslungen)*
+- **Im Scan-Chat** (seit v33.NEU2, brett 0afbc6d8) dieselbe Funktion, nur gerufen: nach einem gezeigten Scan (`_scanId`, nicht „KI fragen“
+  aus dem Artendetail), wenn die Gegenprobe nichts fand und keine Notfall-Zeile steht; eine Kopfzeile steht einmal (`_gsTierOhneDoppelKopf`).
+*(scan_check SL43–SL46, SL49; SL4, SL11 und SL39 erwarten seit v33.122 die Zeile unter einer Art mit giftigen Verwechslungen)*
 
 ### Seit v33.122 (Fund 2): eine Frage zu einem Tier
 
