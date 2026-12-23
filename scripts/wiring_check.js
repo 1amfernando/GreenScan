@@ -959,14 +959,14 @@ const IGNORIEREN = new Set([
             if (r2 !== 'besetzt') return 'sichtbares Tagesquiz: erwartet „besetzt", gemessen ' + r2;
             if (document.querySelector('#gs-nl-modal.open')) return 'der Rahmen ging ueber dem Tagesquiz auf';
             q.style.display = qAlt;
-            // Am <body> liegt vor dem Rahmen: besetzt. Menue und Aufgaben-Zettel dagegen nicht — „Heute" geht darueber auf.
+            // Am <body> liegt vor dem Rahmen: besetzt. Das Menue dagegen nicht — „Heute" geht darueber auf.
             const d = document.createElement('div'); d.className = 'gs-dyn-overlay';
             d.style.cssText = 'position:fixed;inset:0;z-index:9000'; document.body.appendChild(d);
             const rD = gsErinnerungZuHeute(); d.remove();
             if (rD !== 'besetzt') return 'Dialog am <body>: erwartet „besetzt", gemessen ' + rD;
-            for (const [n, auf, zu] of [['Menue', openMainMenu, closeMainMenu], ['Zettel', () => { switchTab('favs'); gsRenderTaskNote(); gsToggleTaskNote(true); gsToggleTaskNote(); }, () => { gsToggleTaskNote(true); switchTab('home'); }]]) {
+            for (const [n, auf, zu] of [['Menue', openMainMenu, closeMainMenu]]) {
               auf();
-              const el = document.getElementById(n === 'Menue' ? 'main-menu' : 'gs-task-note-pop');
+              const el = document.getElementById('main-menu');
               if (!_gsSichtbar(el)) return 'Fall nicht hergestellt: ' + n + ' nicht sichtbar';
               const r = gsErinnerungZuHeute(), h = document.getElementById('gs-heute');
               if (r !== 'offen' || !h || h.closest('.open') === null) return 'offen(' + n + '): erwartet „offen", gemessen ' + r;

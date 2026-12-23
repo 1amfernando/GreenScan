@@ -8,8 +8,8 @@ Namen, Lina, Scheiben). Hier die Kurzform.
 ## Die eine Regel
 
 **„Was ist an diesem Tag?" beantwortet `gsKalenderEreignisse(von, bis)` —
-und nur sie.** Der Kalender, „Heute zu tun" (Startseite), der Notizzettel,
-die Glocke, Lina und (V2) Mein Naturjahr und die Wochenzeile sind Anzeigen
+und nur sie.** Der Kalender, „Heute" (`gsHeuteOeffnen`), die Startseite,
+die Glocke (eine Zeile, die zu „Heute" führt), Lina und (V2) Mein Naturjahr und die Wochenzeile sind Anzeigen
 derselben Antwort. `gsGetDueTasks()` ist die Sonderform für heute (+2 Tage,
 Aufgaben beider Pflanzenlisten). Ein `getDaysUntilDue(...)` in einer neuen
 Anzeige ist ein Fehler — `_gsTaskDays(t)` oder eine der beiden.

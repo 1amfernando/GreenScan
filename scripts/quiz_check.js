@@ -235,7 +235,86 @@ function sqlHaelfte() {
 }
 
 // ── App-Haelfte (Playwright) ──────────────────────────────────────────────
+let __fotoDa = false;   // antwortet der Foto-Speicher?
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const K = [
+  {
+    // v33.140: „Generiere bessere Fragen mit Bildern. Keine erfundenen Sachen." Ein Foto zur Frage kommt nur aus dem belegten
+    // Verzeichnis; vor der Antwort verrät es nichts, danach nennt es Art und Beleg; ohne Foto wird die Frage nicht gestellt.
+    name: 'Bildfrage · echtes Foto mit Urheber und Lizenz vor der Antwort OHNE Artname (auch nicht in Alt-Text und Links), danach mit Name und Beleg — ohne Netz startet keine Frage und keine Uhr',
+    lauf: async () => {
+      const q = { id: 'aaaaaaaa-0000-4000-8000-0000000000b1', question: 'Welche Pflanze zeigt das Foto?', category: 'bestimmung', xp_reward: 15, options: { art: 'Allium ursinum', answers: ['Maiglöckchen', 'Bärlauch', 'Aronstab', 'Herbstzeitlose'], correct: 1, explanation: 'Jedes Blatt hat einen eigenen Stiel.' } };
+      const lauf = (art) => __seite.evaluate(async (q) => {
+        const A = window.__qc, W = ms => new Promise(r => setTimeout(r, ms)); await A.reset(); await W(250);
+        const m = document.getElementById('modal-daily-quiz'); m.style.display = 'none'; const toasts = []; window.showProfileToast = t => toasts.push(String(t));
+        A.antwort = { data: [{ is_correct: true }], error: null }; A.oeffnen(q); await W(900);
+        const w = document.getElementById('dq-image-wrap'), im = document.getElementById('dq-image');
+        const lies = () => ({ sicht: w.getClientRects().length > 0, src: im.getAttribute('src') || '', alt: im.alt, text: w.innerText, html: document.getElementById('dq-image-credit').innerHTML });
+        const offen = m.getClientRects().length > 0; if (!offen) return { offen, toasts };
+        const vor = lies(); const k = A.knoepfe().find(x => x.idx === 1); document.querySelectorAll('.dq-opt')[k.pos].click();
+        for (let i = 0; i < 60 && !/observations/.test(document.getElementById('dq-image-credit').innerHTML); i++) await W(100);
+        const nach = lies(); await A.reset(); return { offen, vor, nach };
+      }, Object.assign({}, q, { options: Object.assign({}, q.options, { art }) }));
+      __fotoDa = true; const vorher = await __seite.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
+      const r = await lauf('Allium ursinum'); __fotoDa = false; const ohne = await lauf('Arum maculatum');
+      await __seite.evaluate(v => { localStorage.clear(); Object.entries(v).forEach(([k, w]) => localStorage.setItem(k, w)); }, vorher);   // die Fälle danach zählen Serie und Versuche selbst
+      if (!r.offen) return { ok: false, warum: 'die Bildfrage ging nicht auf: ' + JSON.stringify(r) };
+      const f = [];
+      if (!r.vor.sicht || !/art-fotos\/v1\/allium-ursinum-/.test(r.vor.src)) f.push('kein belegtes Foto: ' + r.vor.src);
+      if (/Bärlauch|Allium/i.test(r.vor.alt + r.vor.text + r.vor.html) || /inaturalist/.test(r.vor.html)) f.push('das Foto verrät die Antwort: ' + r.vor.alt + ' · ' + r.vor.html);
+      if (!/CC BY 4\.0|CC0/.test(r.vor.text)) f.push('die Lizenz fehlt vor der Antwort');
+      if (!/Bärlauch/.test(r.nach.text) || !/observations/.test(r.nach.html)) f.push('danach fehlen Name oder Beleg: ' + r.nach.html);
+      if (ohne.offen || !(ohne.toasts || []).some(t => /Foto/.test(t))) f.push('ohne Foto: Frage offen=' + ohne.offen + ', Meldung ' + JSON.stringify(ohne.toasts));
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'vorher „' + r.vor.text.trim() + '" · nachher „' + r.nach.text.trim() + '" · offline: ein Satz, keine Frage' };
+    },
+  },
+  {
+    name: 'Üben · „Was ist das für eine Art?" nur mit echtem Foto und ohne lateinischen Namen; die falschen Namen stammen aus derselben Gruppe, nie aus derselben Gattung und nie von derselben Art unter anderem Namen',
+    lauf: async () => {
+      __fotoDa = true;
+      const r = await __seite.evaluate(async () => {
+        const W = ms => new Promise(x => setTimeout(x, ms)), f = [], alt = localStorage.getItem('gs_dq_training');
+        await _gsArtfotoLaden(); localStorage.removeItem('gs_dq_training'); window._gsTrKat = ''; let bild = 0, andere = 0, vier = 0;
+        const lat = n => DB.filter(s => s.name === n).map(s => s.lat);
+        try {
+          gsOpenTraining('');
+          for (let i = 0; i < 60; i++) {
+            _gsTrainingRender(); const t = window._gsTr; if (!t) { f.push('keine Karte'); break; }
+            const w = document.getElementById('tr-image-wrap'), zeigt = w.style.display !== 'none';
+            if (t.typ !== 0) { andere++; if (zeigt) f.push('Foto bei Frageart ' + t.typ); continue; }
+            bild++; if (t.optionen.length === 4) vier++;
+            if (!zeigt || !/art-fotos/.test(document.getElementById('tr-image').src)) f.push('Bildfrage ohne Foto: ' + t.sp.name);
+            const h = document.getElementById('modal-quiz-training').innerText; if (h.indexOf(t.sp.lat) >= 0) f.push('lateinischer Name steht schon da: ' + t.sp.lat);
+            t.optionen.forEach((o, j) => { if (j === t.richtig) return; const l = lat(o); if (!DB.some(s => s.name === o && s.cat === t.sp.cat)) f.push(o + ' ist aus einer anderen Gruppe als ' + t.sp.name); if (l.every(x => x.split(' ')[0] === t.sp.lat.split(' ')[0])) f.push('gleiche Gattung: ' + o + ' / ' + t.sp.name); });
+          }
+        } finally { closeQuizTraining(); if (alt === null) localStorage.removeItem('gs_dq_training'); else localStorage.setItem('gs_dq_training', alt); }
+        return { f: [...new Set(f)], bild, andere, vier };
+      });
+      __fotoDa = false;
+      if (r.bild < 8 || r.andere < 8) r.f.push('nichts gemessen: ' + r.bild + ' Bildfragen, ' + r.andere + ' andere');
+      if (r.vier !== r.bild) r.f.push((r.bild - r.vier) + ' Bildfragen ohne vier Antworten');
+      return r.f.length ? { ok: false, warum: r.f.slice(0, 5).join(' · ') } : { ok: true, info: r.bild + ' Bildfragen mit Foto und vier Antworten, ' + r.andere + ' andere ohne' };
+    },
+  },
+  {
+    name: 'Bildfragen-Vorschlag (docs/QUIZ-BILDFRAGEN.sql) · jede Art hat ein belegtes Foto und steht in der Liste, vier verschiedene Antworten, keine falsche ist ein zweiter Name derselben Art, und wo nach essbar oder giftig gefragt ist, sagt die Liste dasselbe',
+    lauf: async () => {
+      const sql = require('fs').readFileSync(path.resolve(__dirname, '..', 'docs', 'QUIZ-BILDFRAGEN.sql'), 'utf8'), Q = JSON.parse(sql.split('$fragen$')[1]);
+      const KAT = (await import('../supabase/functions/_shared/quiz_gen_regeln.mjs')).QUIZ_KATEGORIEN;
+      const f = await __seite.evaluate(async (Q) => {
+        await _gsArtfotoLaden(); const f = [];
+        Q.forEach(q => { const o = q.options, e = DB.filter(s => s.lat === o.art), an = o.answers;
+          if (!e.length || !_gsArtfoto(o.art)) f.push(o.art + ': kein Eintrag oder kein Foto');
+          if (!_gsQuizToSupaShape({ id: 'x', question: q.frage, options: o, category: q.kategorie })) f.push(o.art + ': die App sperrt die Frage (_gsTagesGefahr)');
+          if (an.length !== 4 || new Set(an).size !== 4 || !an[o.correct] || !o.explanation) f.push(o.art + ': Antworten unvollständig');
+          an.forEach((a, i) => { if (i !== o.correct && e.some(s => s.name === a)) f.push(o.art + ': „' + a + '" ist dieselbe Art'); });
+          const s = e.length && _gsArtAnzeige(e[0]); if (s && /giftige|stark giftige|essbare/.test(q.frage)) { const gift = /giftig/.test(q.frage); if (gift ? !(s.tox >= 2) : !gsIstEssbar(s)) f.push(o.art + ': die Frage widerspricht der Liste (tox ' + s.tox + ')'); }
+          if (s && s.tox >= 3 && !/giftig|Gift|tödlich|gefährlich|Schmerzen|anschwellen|Verbrennungen/i.test(q.frage + o.explanation + an[o.correct])) f.push(o.art + ' (tox ' + s.tox + '): die Erklärung nennt die Giftigkeit nicht'); });
+        return f; }, Q);
+      Q.forEach(q => { if (KAT.indexOf(q.kategorie) < 0) f.push('Kategorie ' + q.kategorie); });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: Q.length + ' Fragen' };
+    },
+  },
   // ── v33.28 · Üben ────────────────────────────────────────────────────────
   {
     name: 'Leitner rechnet · richtig → eine Stufe hoch mit dem Intervall der neuen Box; falsch → IMMER zurueck auf 1, nicht eine Stufe (vier Optionen sind 25 % Raten)',
@@ -769,7 +848,7 @@ const K = [
       const a = await spiel({ data: [{ is_correct: true }], error: null }, 'richtig');
       if (a.text !== null || a.heute !== 'richtig') return { ok: false, warum: 'bestaetigt zeigt etwas: ' + JSON.stringify(a) };
       const b = await spiel({ data: [{ is_correct: false }], error: null }, 'richtig');
-      if (!b.text || !/als falsch/.test(b.text) || !b.sichtbar || b.heute !== 'falsch') return { ok: false, warum: 'Widerspruch nicht sichtbar: ' + JSON.stringify(b) };
+      if (!b.text || !/nicht als richtig gezählt/.test(b.text) || !b.sichtbar || b.heute !== 'falsch') return { ok: false, warum: 'Widerspruch nicht sichtbar: ' + JSON.stringify(b) };
       const c = await spiel({ data: null, error: { message: 'permission denied for table quiz_answers', status: 403 } }, 'richtig');
       // v32.73 (Audit B8): der Grund steht als SATZ da (_gsFehlerText), nicht als PostgREST-Zeile
       if (!c.text || !/nicht beim Server/.test(c.text) || !/abgelehnt/.test(c.text) || /permission denied/.test(c.text) || c.heute !== 'nicht_angekommen') return { ok: false, warum: 'nicht angekommen nicht gesagt: ' + JSON.stringify(c) };
@@ -777,7 +856,70 @@ const K = [
       if (d.text !== null || d.heute !== null) return { ok: false, warum: 'Dublette zeigt etwas: ' + JSON.stringify(d) };
       const e = await spiel({ data: [{ is_correct: true }], error: null }, 'falsch');
       if (!e.text || !/als richtig/.test(e.text)) return { ok: false, warum: 'Gegenrichtung (Client falsch, Server richtig) nicht gesagt: ' + JSON.stringify(e) };
-      return { ok: true, info: 'bestaetigt still · „als falsch" sichtbar · „nicht beim Server (permission denied…)" sichtbar · Dublette still · Gegenrichtung „als richtig"' };
+      return { ok: true, info: 'bestaetigt still · „nicht als richtig gezählt" sichtbar · „nicht beim Server (permission denied…)" sichtbar · Dublette still · Gegenrichtung „als richtig"' };
+    }),
+  },
+  {
+    // Bildpruefung 22.12.2026 (1a): „Richtig! +149 Punkte" stand UEBER „der Server wertet als falsch". Gemessen wird
+    // jede Fassung, die auf dem Bildschirm steht (alle 40 ms), nicht nur die letzte.
+    name: 'Ein Urteil, eine Anzeige · widerspricht der Server, steht nie „Richtig!" oder „+N Punkte" da; die Antwort geht sofort hinaus; schweigt er, gilt nach der Frist die Anzeige der App und wird danach ersetzt; Erklaerung genau einmal',
+    lauf: async () => __seite.evaluate(async () => {
+      const A = window.__qc, f = [];
+      const erkl = 'Weil die Probe es so will.';
+      const q = { id: 'aaaaaaaa-0000-4000-8000-000000000002', question: 'Format B', category: 'x', xp_reward: 10, options: { answers: ['B0', 'B1', 'B2', 'B3'], correct: 1, explanation: erkl } };
+      const spiel = async (ms, antwort, dauer) => {
+        await A.reset(); A.rufe.length = 0;
+        const echt = window.sbFetch; let sendeMs = null; let t0 = 0;
+        window.sbFetch = async (p, o) => { if (/\/quiz_answers$/.test(p) && o && o.method === 'POST') { sendeMs = Date.now() - t0; await new Promise(r => setTimeout(r, ms)); return antwort; } return { data: [], error: null }; };
+        try {
+          A.oeffnen(q); t0 = Date.now();
+          document.querySelectorAll('.dq-opt')[A.knoepfe().find(x => x.correct === '1').pos].click();
+          const seh = [];
+          while (Date.now() - t0 < dauer) { const e = document.getElementById('dq-result'); const t = e && e.style.display !== 'none' ? e.innerText : ''; if (seh[seh.length - 1] !== t) seh.push(t); await new Promise(r => setTimeout(r, 40)); }
+          const modal = document.getElementById('modal-daily-quiz').innerText;
+          return { seh, sendeMs, erkl: modal.split(erkl).length - 1 };
+        } finally { window.sbFetch = echt; }
+      };
+      const zusage = (t) => /Richtig!|\+\d+ Punkte/.test(t);
+      const nein = { data: [{ is_correct: false }], error: null }, ja = { data: [{ is_correct: true }], error: null };
+      const a = await spiel(100, nein, 1500), b = await spiel(1500, nein, 2200), c = await spiel(3000, nein, 3600), d = await spiel(100, ja, 1500);
+      if (a.seh.some(zusage)) f.push('schneller Widerspruch: ' + JSON.stringify(a.seh.find(zusage)));
+      if (b.seh.some(zusage)) f.push('Widerspruch nach 1,5 s: ' + JSON.stringify(b.seh.find(zusage)));
+      if (!c.seh.some(zusage)) f.push('Server schweigt 3 s: die App sagt gar nichts');
+      if (zusage(c.seh[c.seh.length - 1]) || !/Nicht gezählt/.test(c.seh[c.seh.length - 1])) f.push('spaetes Urteil ersetzt die Anzeige nicht: ' + JSON.stringify(c.seh[c.seh.length - 1]));
+      if (!zusage(d.seh[d.seh.length - 1])) f.push('bestaetigt: kein „Richtig!" (' + JSON.stringify(d.seh) + ')');
+      if (!(a.sendeMs < 300)) f.push('gesendet erst nach ' + a.sendeMs + ' ms');
+      if (a.erkl !== 1 || d.erkl !== 1) f.push('Erklaerung ' + a.erkl + '×/' + d.erkl + '× statt einmal');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Widerspruch nach 0,1 s und 1,5 s: nie „Richtig!" · nach 3 s ersetzt · bestaetigt „Richtig!" · gesendet nach ' + a.sendeMs + ' ms · Erklaerung 1×' };
+    }),
+  },
+  {
+    // Bildpruefung 22.12.2026 (1a Punkt 5): „Mehr" zeigte 17/23, die Rangliste 6 von 44 — dieselbe Person.
+    name: 'Eine Quote · angemeldet zeigt „Mehr" die Zahl der Rangliste, ohne Serverzeile die des Geraets MIT dem Wort dazu; nach dem Senden zieht sie nach; Abmelden nimmt sie mit; „Quiz-Rangliste" erneuert sich',
+    lauf: async () => __seite.evaluate(async () => {
+      const A = window.__qc, f = [];
+      const uid = '00000000-0000-4000-8000-000000000001';
+      const echt = window.sbFetch; const alt = localStorage.getItem('gs_dq_stats');
+      let zeile = { rnk: 1, user_id: uid, display_name: 'Probe', total_correct: 6, total_attempts: 44, streak_max: 4 };
+      window.sbFetch = async (p, o) => /quiz_leaderboard\?|leaderboard_top/.test(p) ? { data: [zeile], error: null } : /leaderboard_upsert/.test(p) ? { data: zeile, error: null } : { data: [], error: null };
+      const lies = () => { const e = document.getElementById('more-quiz-correct'); return e.textContent + ' ' + e.nextElementSibling.textContent; };
+      try {
+        await A.reset();
+        localStorage.setItem('gs_dq_stats', JSON.stringify({ points: 1, correct: 17, total: 23, streak: 0, bestStreak: 3, year: new Date().getUTCFullYear() }));
+        window._dqStandServer = null;
+        gsUpdateMoreStats(); const vor = lies();
+        await new Promise(r => setTimeout(r, 60)); const nach = lies();
+        if (!/^17\/23 .*Gerät/.test(vor)) f.push('vor der Antwort: „' + vor + '"');
+        if (!/^6\/44 /.test(nach) || /Gerät/.test(nach)) f.push('„Mehr": „' + nach + '", Rangliste 6 von 44');
+        gsOpenQuizLeaderboard(); await new Promise(r => setTimeout(r, 60));
+        zeile = Object.assign({}, zeile, { total_correct: 7, total_attempts: 45 });
+        dqPushLeaderboardDebounced(dqGetStats()); await new Promise(r => setTimeout(r, 700));
+        if (!/^7\/45 /.test(lies())) f.push('nach dem Senden: „' + lies() + '"');
+        const liste = document.getElementById('gs-quiz-lb-list'); if (!liste || !/✓ 7/.test(liste.textContent)) f.push('Quiz-Rangliste steht noch auf: ' + (liste && liste.textContent));
+        closeModal('detail-modal');
+      } finally { window.sbFetch = echt; if (alt === null) localStorage.removeItem('gs_dq_stats'); else localStorage.setItem('gs_dq_stats', alt); }
+      if (!/_dqStandServer = null/.test(gsOnLogout.toString())) f.push('gsOnLogout laesst den Stand stehen');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: '17/23 (nur dieses Gerät) → 6/44 → nach dem Senden 7/45, die Rangliste daneben auch' };
     }),
   },
   {
@@ -796,7 +938,9 @@ const K = [
         return el ? el.textContent : null;
       };
       const w = await spiel({ data: [{ is_correct: false }], error: null });
-      if (!w || !/als falsch/.test(w)) return { ok: false, warum: 'Widerspruch fehlt beim Wiederoeffnen: ' + w };
+      const kopf = document.getElementById('dq-streak-info').textContent;
+      if (/Richtig beantwortet|Punkte/.test(kopf)) return { ok: false, warum: 'Wiederoeffnen: „' + kopf + '" ueber dem Widerspruch' };
+      if (!w || !/nicht als richtig gezählt/.test(w)) return { ok: false, warum: 'Widerspruch fehlt beim Wiederoeffnen: ' + w };
       const n = await spiel({ data: null, error: { message: 'offline' } });
       if (!n || !/nicht beim Server/.test(n)) return { ok: false, warum: 'nicht angekommen fehlt beim Wiederoeffnen: ' + n };
       const b = await spiel({ data: [{ is_correct: true }], error: null });
@@ -842,7 +986,10 @@ let __seite = null;
   const p = await ctx.newPage(); __seite = p;
   const errs = [];
   p.on('pageerror', e => errs.push(e.message.split('\n')[0]));
-  await p.route('**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+  await p.route('**', r => { const u = r.request().url();
+    if (u.startsWith('file:')) return r.continue();
+    if (__fotoDa && /\/art-fotos\/v1\//.test(u)) return r.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+    return r.abort(); });
   await p.addInitScript(SEED);
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
   await p.waitForTimeout(4000);
@@ -853,7 +1000,8 @@ let __seite = null;
     window.sbIsLoggedIn = () => true;
     window.gsStore = window.gsStore || {};
     const echtGet = gsStore.get;
-    gsStore.get = (k, d) => (k === 'gs_sb_uid' ? '00000000-0000-0000-0000-000000000001' : (echtGet ? echtGet.call(gsStore, k, d) : d));
+    // dieselbe uid wie in _seed.js: eine andere ist fuer den Abgleich (Takt nach rund 2 min) ein Kontowechsel, und er raeumt mitten im Fall
+    gsStore.get = (k, d) => (k === 'gs_sb_uid' ? '00000000-0000-4000-8000-000000000001' : (echtGet ? echtGet.call(gsStore, k, d) : d));
     const A = window.__qc = { rufe: [], antwort: { data: [], error: null } };
     window.sbFetch = async (path, opts) => {
       A.rufe.push({ path, opts: opts || {} });

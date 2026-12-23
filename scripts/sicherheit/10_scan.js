@@ -33,7 +33,7 @@ async function pflanzenFall(seite, h, emoji) {
     out.dossierDa = document.body.textContent.indexOf('Dossier · alles zu dieser Pflanze') >= 0;
     out.imgDossier = zaehle();
     try { if (typeof gsOpenNotifCenter === 'function') gsOpenNotifCenter('new'); } catch (e) {}
-    const nc = document.querySelector('#gs-nc-body .gs-nc-task-name');
+    const nc = document.querySelector('#gs-nc-body .gs-nc-heute');
     out.glocke = nc ? nc.textContent : null;
     out.imgGlocke = zaehle();
     try { closeModal && closeModal('modal-plant-dossier'); } catch (e) {}
@@ -58,28 +58,6 @@ module.exports = [
       if (g.karteEmoji !== '🍅') return { ok: false, warum: 'gutartiges Emoji fehlt in der Karte: ' + JSON.stringify(g) };
       if (!g.karte) return { ok: false, warum: 'Name mit Apostroph fehlt in der Karte' };
       return { ok: true, info: 'boese → Rueckfall „' + r.karteEmoji + '" · 🍅 bleibt · Glocke: ' + (g.glocke || '—') };
-    },
-  },
-  {
-    name: 'Giess-Banner (gsCheckWaterNeeded) · Name und Emoji der faelligen Pflanzen bleiben Text — ein echter Name steht weiter da',
-    lauf: async (seite, h) => {
-      const r = await seite.evaluate((boese) => {
-        const t = () => ({ water: { active: true, intervalDays: 1, lastDone: Date.now() - 5 * 864e5 } });
-        myPlants = [{ id: 'mp_w1', name: boese, emoji: '🌿', tasks: t() }, { id: 'mp_w2', name: '', nick: '', emoji: boese, tasks: t() },
-                    { id: 'mp_w3', name: "Minze d'Été", emoji: '🌱', tasks: t() }];
-        gsCheckWaterNeeded();
-        const b = document.getElementById('garden-water-banner');
-        const out = { da: !!b && b.style.display !== 'none', txt: b ? b.textContent : '', img: b ? b.querySelectorAll('img').length : -1 };
-        if (b) b.style.display = 'none';
-        return out;
-      }, h.BOESE);
-      await h.warte(400);
-      const p = await h.pwned();
-      if (!r.da) return { ok: false, warum: 'Banner nicht gezeigt — Fall misst nichts' };
-      if (p !== null) return { ok: false, warum: 'Code lief (__pwned=' + p + ')' };
-      if (r.img) return { ok: false, warum: 'img im Banner entstanden' };
-      if (r.txt.indexOf("Minze d'Été") < 0) return { ok: false, warum: 'gutartiger Name fehlt: ' + r.txt.slice(0, 160) };
-      return { ok: true, info: 'boese als Text · Minze d\'Été steht da' };
     },
   },
   {

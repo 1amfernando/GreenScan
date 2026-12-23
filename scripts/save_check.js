@@ -91,7 +91,7 @@ const WEGE = [
           'Zaehler überfällig': t('plants-due-count'),
           'Zaehler in Ordnung': t('plants-ok-count'),
           'Kachel Pflanzen (Startseite/Profil)': t('stat-favs'),
-          'Reiter Garten': t('favs-cnt-outdoor'),
+          'Reiter Garten': (document.querySelector('.gs-bereich-n[data-n="garten"]') || {}).textContent || '(fehlt)',
           'Tagesplan Startseite': t('home-dayplan'),
         };
       };

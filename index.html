@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.137.20261223">
+<meta name="app-version" content="33.140.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -1345,27 +1345,11 @@ details > summary::marker { content: ''; }
    Benachrichtigungen UND Aufgaben (vorher nur über das Menü erreichbar). */
 .gs-bell-badge{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:var(--r-sm);background:var(--c-danger,#e53935);color:#fff;font-size:var(--fs-xs);font-weight:900;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 0 2px var(--card);letter-spacing:.2px;pointer-events:none;}  /* v31.43: Ring in Leistenfarbe statt --g-dark */
 
-/* v30.85: Aufgaben-Notizzettel — klebt am rechten Rand von „Meine Pflanzen",
-   klappt beim Tippen auf. Bewusst wie ein Merkzettel gestaltet (Papierfarbe,
-   leichte Neigung, Klebestreifen oben) statt als weiterer runder Button. */
-/* v33.126: der Zettel steht jetzt wirklich fest (vorher hing er am transform der Liste, 38 % der LISTENhoehe — bei vielen
-   Pflanzen ausserhalb des Bildes). Unten rechts ueber der Leiste: dort liegen nur Karten, und die lassen rechts Platz. */
-#gs-task-note{position:fixed;right:1px;bottom:calc(var(--sb) + var(--tab-h) + 24px);z-index:var(--z-sticky,100);display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 9px 11px;border:none;border-right:none;border-radius:var(--r-md) 0 0 var(--r-md);background:linear-gradient(160deg,#fff8d6,#ffeeb0);color:#6d4c41;box-shadow:var(--elev-2);cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform var(--dur) ease,box-shadow var(--dur) ease;transform:rotate(-1.5deg);}
-#gs-task-note:active{transform:rotate(-1.5deg) scale(.94);}
-/* v32.49: Platz fuer den Zettel — nur solange er da ist (gsRenderTaskNote setzt die Klasse) */
-body.gs-zettel-da #screen-favs .plant-card-head{padding-right:56px;}
-body.gs-zettel-da #screen-favs .plant-card-expand{padding-right:50px;}   /* v33.133: das Pflanzenprofil traegt rechts ✓ und ⏰ — dieselbe Luft wie der Kartenkopf, gemessen bei 412 px */
-#gs-task-note.gs-note-open{box-shadow:var(--elev-1);}
-body.dark #gs-task-note{background:linear-gradient(160deg,#4a4224,#3a331b);color:#f5e6a8;}
-.gs-task-note-clip{width:22px;height:5px;border-radius:var(--r-xs);background:rgba(0,0,0,.14);margin-bottom:2px;}
-.gs-task-note-ico{font-size:var(--fs-xl);line-height:1;}
-.gs-task-note-cnt{font-size:var(--fs-sm);font-weight:900;line-height:1;}
-.gs-task-note-pop{position:fixed;right:8px;bottom:calc(var(--sb) + var(--tab-h) + 18px);z-index:calc(var(--z-sticky,100) + 1);width:min(300px,84vw);max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--elev-4);padding:11px 12px;animation:gsNotePop .16s ease-out;}
-@keyframes gsNotePop{from{opacity:0;transform:translateX(10px) scale(.97);}to{opacity:1;transform:none;}}
-.gs-task-note-pop h4{margin:0 0 8px;font-size:var(--fs-sm);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
 .gs-notif-openall{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:11px 14px;background:transparent;border:none;border-top:1px solid var(--border);color:var(--g-main);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;}
 .gs-notif-openall:active{background:rgba(46,125,50,.06);}
 
+.gs-nc-heute{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 14px;margin:4px 0 10px;border:none;border-radius:var(--r-lg);background:var(--g-bg);color:var(--g-dark);font-size:var(--fs-md);font-weight:700;font-family:inherit;text-align:left;cursor:pointer;}
+.gs-nc-heute span:nth-child(2){flex:1;}
 /* v30.81: Notification-Center Modal — Tabs Neu/Erledigt, abhakbare Aufgaben, Tages-Gruppen */
 .gs-nc-tabs{display:flex;gap:6px;padding:8px 16px 10px;border-bottom:1px solid var(--border);flex-shrink:0;}
 .gs-nc-tab{flex:1;padding:8px 12px;border-radius:var(--r-md);border:1px solid var(--border);background:transparent;color:var(--muted);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:var(--dur);display:inline-flex;align-items:center;justify-content:center;gap:6px;}
@@ -2234,7 +2218,7 @@ body.dark .gs-dq-b.gs-dq-an{background:#4db6ac;border-color:#4db6ac;color:#06231
 .gs-ns-txt{flex:1;min-width:0;}
 .gs-ns-t{font-size:var(--fs-md);font-weight:800;color:var(--text);line-height:1.3;}
 .gs-ns-s{font-size:var(--fs-sm);color:var(--muted);line-height:1.4;margin-top:1px;}
-.gs-ns-hak{font-size:var(--fs-lg);font-weight:900;color:var(--c-success);flex-shrink:0;line-height:1.3;}
+.gs-ns-hak{width:32px;height:32px;border-radius:50%;border:2px solid var(--g-light);background:transparent;font-family:inherit;font-size:var(--fs-md);font-weight:900;color:var(--c-success);flex-shrink:0;cursor:pointer;padding:0;}
 /* Zeitkritisches faellt auf, ohne zu schreien: ein Streifen links, kein
    roter Kasten. Frost heute Nacht soll man sehen, nicht erschrecken. */
 .gs-ns-dringend{box-shadow:inset 3px 0 0 var(--c-danger);}
@@ -3953,19 +3937,11 @@ window._gsArtenFehlstart = function () {
   </button>
 </div>
 
-<!-- ── v26.90 SUB-TAB-SWITCHER 🏠 Wohnung | 🌳 Garten ─────────── -->
-<div id="favs-subtabs" role="tablist" aria-label="Pflanzen-Bereich"
-     style="display:flex;gap:6px;padding:10px 16px 10px;position:sticky;top:0;background:var(--g-bg);z-index:6;border-bottom:1px solid var(--border);">
-  <button role="tab" aria-selected="true" id="favs-sub-indoor"
-          onclick="gsFavsSwitchSub('indoor', this)"
-          style="flex:1;padding:11px 12px;border-radius:var(--r-lg);border:1.5px solid var(--g-main);background:linear-gradient(135deg,rgba(45,138,45,.10),rgba(45,138,45,.03));color:var(--g-main);font-weight:800;font-size:var(--fs-md);cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;transition:var(--dur);-webkit-tap-highlight-color:transparent;">
-    <span style="font-size:var(--fs-xl);">🏠</span> <span data-i18n="favs_sub_indoor" data-i18n-fallback="Wohnung">Wohnung</span> <span id="favs-cnt-indoor" style="margin-left:4px;padding:1px 7px;border-radius:var(--r-sm);background:rgba(45,138,45,.18);font-size:var(--fs-sm);">0</span>
-  </button>
-  <button role="tab" aria-selected="false" id="favs-sub-outdoor"
-          onclick="gsFavsSwitchSub('outdoor', this)"
-          style="flex:1;padding:11px 12px;border-radius:var(--r-lg);border:1.5px solid var(--border);background:var(--card);color:var(--text);font-weight:800;font-size:var(--fs-md);cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;transition:var(--dur);-webkit-tap-highlight-color:transparent;">
-    <span style="font-size:var(--fs-xl);">🌳</span> <span data-i18n="favs_sub_outdoor" data-i18n-fallback="Garten">Garten</span> <span id="favs-cnt-outdoor" style="margin-left:4px;padding:1px 7px;border-radius:var(--r-sm);background:var(--surface2);font-size:var(--fs-sm);">0</span>
-  </button>
+<!-- v33.140: EIN Bereich „Pflanzen" mit zwei Seiten. Der Reiter „Garten" zeigte hier bis dahin eine zweite, kleinere
+     Fassung von „Mein Garten"; jetzt führt er dorthin, und dieselbe Leiste steht auf beiden Seiten. -->
+<div class="gs-bereich" role="tablist" aria-label="Pflanzen-Bereich">
+  <button type="button" role="tab" aria-selected="true" onclick="switchTab('favs')">🏠 <span data-i18n="favs_sub_indoor" data-i18n-fallback="Wohnung">Wohnung</span> <span class="gs-bereich-n" data-n="wohnung">0</span></button>
+  <button type="button" role="tab" aria-selected="false" onclick="switchTab('garden')">🌳 <span data-i18n="favs_sub_outdoor" data-i18n-fallback="Garten">Garten</span> <span class="gs-bereich-n" data-n="garten">0</span></button>
 </div>
 
 <!-- v26.90 Indoor-Inhalt (bestehende Pflanzen-Liste) -->
@@ -3990,15 +3966,6 @@ window._gsArtenFehlstart = function () {
 <!-- ── BENACHRICHTIGUNG + BANNER ──────────────────────────────── -->
 <div id="mp-notif-banner"></div>
 
-<!-- v30.85: Aufgaben-Notizzettel am rechten Rand. Klebt wie ein Merkzettel am
-     Bildschirmrand, zeigt die Anzahl offener Pflege-Aufgaben und klappt beim
-     Tippen auf — abgehakte Aufgaben wandern ins Archiv (Tab „Erledigt"). -->
-<button id="gs-task-note" onclick="gsToggleTaskNote()" aria-label="Offene Aufgaben anzeigen" style="display:none;">
-  <span class="gs-task-note-clip" aria-hidden="true"></span>
-  <span class="gs-task-note-ico" aria-hidden="true">📋</span>
-  <span class="gs-task-note-cnt" id="gs-task-note-cnt">0</span>
-</button>
-<div id="gs-task-note-pop" class="gs-task-note-pop" style="display:none;"></div>
 
 <!-- ── PFLANZEN-LISTE ─────────────────────────────────────────── -->
 <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px 90px;" id="mp-scroll-area">
@@ -4013,10 +3980,6 @@ window._gsArtenFehlstart = function () {
 </div>
 </div><!-- /#favs-content-indoor -->
 
-<!-- v26.90 Outdoor-Inhalt (Garten + Beete inline, lazy gerendert) -->
-<div id="favs-content-outdoor" style="display:none;padding:8px 16px 90px;">
-  <div id="favs-garden-inline-list"></div>
-</div>
 </div>
 
 
@@ -4069,7 +4032,7 @@ window._gsArtenFehlstart = function () {
     </div>
     <div style="background:var(--card);border-radius:var(--r-lg);padding:14px;box-shadow:var(--shadow-sm);">
       <div id="more-quiz-correct" style="font-size:var(--fs-3xl);font-weight:900;color:var(--g-dark);line-height:1;">0/0</div>
-      <div data-i18n="more_stat_quiz" data-i18n-fallback="Quiz" style="font-size:var(--fs-sm);color:var(--muted);font-weight:700;margin-top:3px;">Quiz</div>
+      <div id="more-quiz-wort" style="font-size:var(--fs-sm);color:var(--muted);font-weight:700;margin-top:3px;">Quiz</div>
 <!-- v31.54: Zuhause fuer die Kategorien-Aufschluesselung. switchTab fuellt seit
      Langem #more-db-cats mit „🌿 Wildpflanzen · 🍄 Pilze · 🌱 Kraeuter …" samt
      Zahlen und Gesamtsumme — das Element gab es nie, also kehrte der Block
@@ -4204,18 +4167,20 @@ window._gsArtenFehlstart = function () {
 
 <div class="screen" id="screen-garden">
 
-<!-- ── BANNERS (Frost/Wasser, display:none wenn nicht relevant) ── -->
-<div id="frost-warning-banner" style="display:none;"></div>
-<div id="garden-water-banner" style="display:none;"></div>
-
-<!-- ── HEADER: Back + Titel + Untertitel ── -->
 <div class="gs-kopf">
-  <button class="gs-kopf-zurueck" onclick="gsGoBack()" aria-label="Zurück">&#8249;</button>
   <div class="gs-kopf-text">
     <div data-i18n="garden_title" data-i18n-fallback="🌻 Mein Garten" class="gs-kopf-titel">🌻 Mein Garten</div>
     <div data-i18n="garden_sub" data-i18n-fallback="Planen · Pflegen · Ernten" class="gs-kopf-unter">Planen · Pflegen · Ernten</div>
   </div>
 </div>
+<!-- v33.140: EIN Bereich „Pflanzen" mit zwei Seiten. Der Reiter „Garten" zeigte hier bis dahin eine zweite, kleinere
+     Fassung von „Mein Garten"; jetzt führt er dorthin, und dieselbe Leiste steht auf beiden Seiten. -->
+<div class="gs-bereich" role="tablist" aria-label="Pflanzen-Bereich">
+  <button type="button" role="tab" aria-selected="false" onclick="switchTab('favs')">🏠 <span data-i18n="favs_sub_indoor" data-i18n-fallback="Wohnung">Wohnung</span> <span class="gs-bereich-n" data-n="wohnung">0</span></button>
+  <button type="button" role="tab" aria-selected="true" onclick="switchTab('garden')">🌳 <span data-i18n="favs_sub_outdoor" data-i18n-fallback="Garten">Garten</span> <span class="gs-bereich-n" data-n="garten">0</span></button>
+</div>
+<!-- v33.140: unter dem Titel, nie darüber. Das Giess-Banner ist weg — „Nächste Schritte" sagt dasselbe. -->
+<div id="frost-warning-banner" style="display:none;"></div>
 
 <!-- v31.17: Gartenüberblick — Inhalt kommt aus gsRenderGardenOverview() -->
 <!-- ══ v31.68: VIER ABSCHNITTE STATT ZEHN LOSER KARTEN ════════════════
@@ -4235,7 +4200,7 @@ window._gsArtenFehlstart = function () {
        4. WERKZEUGE   — Säen/Tagebuch/Ernte/Blumen und die drei Gruppen
      ═══════════════════════════════════════════════════════════════════ -->
 
-<div class="gs-sek">🪴 Mein Garten<button type="button" class="gs-sek-akt" onclick="openAddGarden()">+ Garten</button></div>
+<div class="gs-sek">🪴 Beete &amp; Gärten<button type="button" class="gs-sek-akt" onclick="openAddGarden()">+ Garten</button></div>
 <div id="garden-list" style="padding:2px 16px 12px;"></div>
 <!-- v31.86: Was die App laengst weiss, sagt sie jetzt auch. Gefuellt von
      gsJetztDranRender() — leer, wenn es nichts zu sagen gibt. -->
@@ -7952,10 +7917,6 @@ html, body{ scroll-behavior: smooth; }
 
     <div class="menu-section" data-i18n="msec_meine_welt" data-i18n-fallback="Meine Welt">Meine Welt</div>
     <div class="menu-grid">
-      <button class="menu-item" onclick="menuNav('favs')" id="mi-favs">
-        <div class="menu-item-icon" style="background:var(--bg-success-soft);">🌱</div>
-        <span class="menu-item-label" data-i18n="menu_meine_pflanzen" data-i18n-fallback="Meine Pflanzen">Meine Pflanzen</span>
-      </button>
       <button class="menu-item" onclick="closeMainMenu();setTimeout(function(){if(typeof gsOpenNaturjahr==='function')gsOpenNaturjahr();},30)" id="mi-naturjahr">
         <div class="menu-item-icon" style="background:#e1f5fe;">🗓️</div>
         <span class="menu-item-label" data-i18n="menu_naturjahr" data-i18n-fallback="Mein Naturjahr">Mein Naturjahr</span>
@@ -9503,7 +9464,8 @@ window.gsRenderGardenOverview = function () {
   //     der Startseite. Bis zu drei; wer zehn Pflanzen giessen muss, will
   //     keine Liste mit zehn Zeilen, sondern den Weg zur Pflege.
   var tasks = [];
-  try { if (typeof gsGetDueTasks === 'function') tasks = gsGetDueTasks() || []; } catch (_) {}
+  // v33.140: im Garten nur, was im Garten steht — die Zimmerpflanze gehört in die Wohnung.
+  try { if (typeof gsGetDueTasks === 'function') tasks = (gsGetDueTasks() || []).filter(function (x) { return Array.isArray(plantings) && plantings.indexOf(x.plant) >= 0; }); } catch (_) {}
   var first = tasks[0] || null;
   tasks.slice(0, 3).forEach(function (tk) {
     var verb = (typeof _gsDayPlanVerb === 'function') ? _gsDayPlanVerb(tk.key, tk.def) : ((tk.def && tk.def.name) || '');
@@ -9580,9 +9542,7 @@ window.gsRenderGardenOverview = function () {
   // Einzel-Kasten schon so und bleibt.
   function naechsterSchritt() {
     var zeilen = schritte.map(function (sr, i) {
-      var akt = sr.erledigbar
-        ? 'gsNcDoneTask(this,\'' + _gsOcStr(sr.erledigbar.id) + '\',\'' + _gsOcStr(sr.erledigbar.key) + '\')'   // v33.59: JS-String im onclick
-        : (sr.aktion || '');
+      var akt = sr.aktion || '';   // v33.140: die Zeile öffnet „Heute", erledigt wird nur am Haken
       return '<div class="gs-ns-zeile' + (sr.dringend ? ' gs-ns-dringend' : '') + '"' +
              (akt ? ' role="button" tabindex="0" onclick="' + akt + '"' : '') + '>' +
                '<span class="gs-ns-ico" aria-hidden="true">' + sr.icon + '</span>' +
@@ -9590,7 +9550,7 @@ window.gsRenderGardenOverview = function () {
                  '<div class="gs-ns-t">' + sr.titel + '</div>' +
                  (sr.unter ? '<div class="gs-ns-s">' + esc(sr.unter) + '</div>' : '') +
                '</div>' +
-               (sr.erledigbar ? '<span class="gs-ns-hak" aria-hidden="true">\u2713</span>' : '') +
+               (sr.erledigbar ? '<button type="button" class="gs-ns-hak" aria-label="' + escHtml(_gsSatz('Erledigt')) + '" onclick="event.stopPropagation();this.disabled=true;gsQuickDone(\'' + _gsOcStr(sr.erledigbar.id) + '\',\'' + _gsOcStr(sr.erledigbar.key) + '\')">\u2713</button>' : '') +
              '</div>';
     }).join('');
     return '<div class="gs-ns" id="gs-naechste-schritte">' +
@@ -11007,12 +10967,12 @@ function gsRpcTaskDone(plantId, taskKey) {
 }
 window.gsRpcTaskDone = gsRpcTaskDone;
 
-function gsQuickDone(plantId, taskKey) {
+function gsQuickDone(plantId, taskKey, wann) {   // wann (ISO, optional): „gestern erledigt" — sonst jetzt
   gsHaptic('success');
   var _f = _gsPflanzeFinden(plantId);            // v32.47: beide Listen
   var p = _f && _f.p;
   if (!p || !p.tasks || !p.tasks[taskKey]) return null;   // v33.65: null = Aufgabe nicht gefunden, false = nicht gespeichert, true = erledigt (gsDueCardDone liest es)
-  var nowIso = new Date().toISOString();
+  var nowIso = wann || new Date().toISOString();
   // v33.65: den Stand VOR dem Abhaken merken — gibt der Speicher `false`, wird er zurueckgegeben.
   // Lina 16 (Gegenprüfung): dazu der Änderungsstempel — _gsStempeln setzt ihn beim Speichern auch dann, wenn der Speicher Nein
   // sagt; ein stehengebliebener Stempel liesse diese unveränderte Pflanze im Zwei-Geräte-Abgleich gegen eine neuere gewinnen.
@@ -11040,7 +11000,8 @@ function gsQuickDone(plantId, taskKey) {
     try { showProfileToast(_gsSatz('Nicht gespeichert — der Speicher ist voll. Die Aufgabe bleibt offen; bitte alte Fotos oder Scans löschen.'), 'error'); } catch(_){}
     return false;
   }
-  gsRpcTaskDone(plantId, taskKey);   // v33.65: erst NACH dem Speichern — sonst meldet der Server ein Erledigt, das lokal zurueckgenommen wird
+  _gsHeuteMerken(p.id, taskKey, nowIso, nowIso, _qvor.t);
+  if (!wann) gsRpcTaskDone(plantId, taskKey);   // der Server kennt nur „jetzt"; ein früherer Tag reist mit der Pflanze · v33.65: erst NACH dem Speichern — sonst meldet der Server ein Erledigt, das lokal zurueckgenommen wird
   try { if (typeof scheduleAllNotifications === 'function') scheduleAllNotifications(); } catch(_){} // v30.76: konsistent mit doneTask
   // v24.25: Server-Cron-Reminder als gelesen markieren
   try { gsMarkPlantReminderRead(plantId, taskKey); } catch(_){}
@@ -11055,13 +11016,12 @@ function gsQuickDone(plantId, taskKey) {
   // v30.85: Glocke + Notiz-Zettel sofort mitziehen — die Aufgabe ist weg,
   // also muss der Zaehler ueberall stimmen (nicht erst beim naechsten Render).
   try { if (typeof gsRenderNotifBadge === 'function') gsRenderNotifBadge(); } catch(_){}
-  try { if (typeof gsRenderTaskNote === 'function') gsRenderTaskNote(); } catch(_){}
   // v31.16: der Tagesplan auf der Startseite haengt an denselben Daten —
   // erledigt heisst erledigt, auf jedem Bildschirm gleichzeitig.
   try { if (typeof gsRenderDayPlan === 'function') gsRenderDayPlan(); } catch(_){}
   // Neu rendern nach kurzer Pause. v33.126: 280 statt 800 ms — die Karte ist nach .25 s draussen; bis dahin standen
   // „Heute fällig" und die Liste noch auf dem alten Stand, waehrend die Marke am Reiter schon weiterzaehlte.
-  setTimeout(function(){ renderMyPlants(); }, 280);
+  setTimeout(function(){ renderMyPlants(); _gsGartenNachziehen(); }, 280);
   return true;
 }
 
@@ -11098,35 +11058,34 @@ window.gsDueCardDone = gsDueCardDone;
 
 // v30.76: Aufgabe verschieben (Snooze) — lastDone so setzen, dass sie in `days` Tagen wieder fällig wird.
 // Synct über den Blob (user_plants.data → v_plant_tasks_due); kein gsRpcTaskDone (das wäre „erledigt").
-function gsSnoozeTask(plantId, taskKey, days) {
-  try {
-    gsHaptic('light');
-    var _fs = _gsPflanzeFinden(plantId);           // v32.47: beide Listen
-    var p = _fs && _fs.p;
-    if (!p || !p.tasks || !p.tasks[taskKey]) return;
-    var d = parseInt(days, 10) || 1;
-    // v32.46: NICHT mehr `lastDone` faelschen — die Pflanze wurde nicht
-    // gegossen, nur die Aufgabe verschoben. `snoozedUntil` haelt das Datum,
-    // getDaysUntilDue rechnet damit; das Tagebuch behaelt die Wahrheit.
-    // (Ein frueher gefaelschtes lastDone laesst sich nicht zurueckrechnen.)
-    p.tasks[taskKey].snoozedUntil = new Date(Date.now() + d * 86400000).toISOString();
-    if (_fs.liste === 'plantings') { try { saveGardenData(); } catch(_){} } else savePlantsToStorage();
-    try { if (typeof scheduleAllNotifications === 'function') scheduleAllNotifications(); } catch(_){}
-    if (typeof showProfileToast === 'function') showProfileToast(d > 1 ? _gsSatz('⏰ Um {1} Tage verschoben', d) : _gsSatz('⏰ Um einen Tag verschoben'), 'info');
-    setTimeout(function(){ renderMyPlants(); }, 300);
-  } catch(_){}
+// Eine Aufgabe ändern und speichern — sagt der Speicher Nein, steht alles wieder wie davor.
+function _gsAufgabeAendern(plantId, taskKey, aendern) {
+  var f = _gsPflanzeFinden(plantId), p = f && f.p;
+  if (!p || !p.tasks || !p.tasks[taskKey]) return null;
+  var vor = Object.assign({}, p.tasks[taskKey]), hat = Object.prototype.hasOwnProperty.call(p, 'geaendert'), st = p.geaendert;
+  aendern(p.tasks[taskKey], p);
+  if (f.speichern() === false) {
+    p.tasks[taskKey] = vor; if (hat) p.geaendert = st; else delete p.geaendert;
+    try { showProfileToast(_gsSatz('Nicht gespeichert — der Speicher ist voll.'), 'error'); } catch(_){}
+    return false;
+  }
+  try { if (typeof scheduleAllNotifications === 'function') scheduleAllNotifications(); } catch(_){}
+  try { if (typeof gsRenderNotifBadge === 'function') gsRenderNotifBadge(); } catch(_){}
+  setTimeout(function(){ try { renderMyPlants(); _gsGartenNachziehen(); } catch(_){} }, 60);
+  return true;
 }
-window.gsSnoozeTask = gsSnoozeTask;
-
-// Alle fälligen auf einmal erledigen
-// v32.50 — zwei Befunde der gegnerischen Pruefung (04.09.), beide bestaetigt:
-//  (1) Der Knopf FRAGTE NICHT. Die Doku behauptete seit v30.76 eine Rueckfrage,
-//      die es nie gab — und er schreibt in jedes Tagebuch, das er trifft,
-//      „gegossen", auch wenn drei von fuenf Pflanzen trocken blieben.
-//  (2) Er lief nur ueber myPlants: nach dem Tipp stand Zucchini:water
-//      (Garten-Pflanzung) weiter faellig — und die Kopfzahl „heute faellig"
-//      zaehlte sie mit. Die Faelligkeit kommt jetzt aus gsGetDueTasks
-//      (docs/KALENDER-V1.md: EINE Rechnung), nicht aus einer eigenen Schleife.
+function _gsGartenNachziehen() {
+  try { var g = document.getElementById('screen-garden'); if (g && g.classList.contains('active')) gsRenderGardenOverview(); } catch(_){}
+}
+function gsSnoozeTask(plantId, taskKey, days) {
+  gsHaptic('light');
+  var d = parseInt(days, 10) || 1;
+  // v32.46: NICHT mehr `lastDone` faelschen — die Pflanze wurde nicht gegossen, nur die Aufgabe
+  // verschoben. `snoozedUntil` haelt das Datum, getDaysUntilDue rechnet damit; das Tagebuch behaelt die Wahrheit.
+  var ok = _gsAufgabeAendern(plantId, taskKey, function (t) { t.snoozedUntil = new Date(Date.now() + d * 86400000).toISOString(); });
+  if (ok === true && typeof showProfileToast === 'function') showProfileToast(d > 1 ? _gsSatz('⏰ Um {1} Tage verschoben', d) : _gsSatz('⏰ Um einen Tag verschoben'), 'info');
+  return ok;
+}
 function gsDoneAllDue() {
   gsHaptic('medium');
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
@@ -11152,13 +11111,13 @@ function _gsDoneAllDueAusfuehren(faellig) {
   // weiter“ zaehlte die Woche die eben abgehakten Aufgaben als kommende (der
   // erste Anlauf, gefunden vom Pruefstand unter gestellter Uhr). `lastDone`
   // bleibt fuer alle derselbe Augenblick.
-  var count = 0, basisMs = Date.now(), nowIso = new Date(basisMs).toISOString(), listen = {};
+  var count = 0, basisMs = Date.now(), nowIso = new Date(basisMs).toISOString(), listen = {}, vor = [];
   faellig.forEach(function(x) {
     var p = x.plant, k = x.key, t = p && p.tasks && p.tasks[k];
     if (!t) return;
+    vor.push({ p: p, k: k, t: Object.assign({}, t), diary: Array.isArray(p.diary) ? p.diary.slice() : null, stempel: p.geaendert, ts: new Date(basisMs - count).toISOString(),
+      liste: (Array.isArray(myPlants) && myPlants.indexOf(p) >= 0) ? 'myPlants' : 'plantings' });
     t.lastDone = nowIso; delete t.snoozedUntil; delete t.vorgezogenAuf; delete t.vorgezogenGrund;
-    try { if (typeof gsRpcTaskDone === 'function') gsRpcTaskDone(p.id, k); } catch(_){} // v30.76: Server-Sync (sonst Re-Push erledigter Tasks)
-    try { if (typeof gsMarkPlantReminderRead === 'function') gsMarkPlantReminderRead(p.id, k); } catch(_){}
     count++;
     // v26.51: Done-Verlauf persistent (Bulk)
     try {
@@ -11171,14 +11130,29 @@ function _gsDoneAllDueAusfuehren(faellig) {
     listen[(Array.isArray(myPlants) && myPlants.indexOf(p) >= 0) ? 'myPlants' : 'plantings'] = true;
   });
   if (!count) return;
-  if (listen.myPlants) savePlantsToStorage();
-  if (listen.plantings) { try { saveGardenData(); } catch(_){} }
+  // v33.140: erst speichern, dann melden — und was der Speicher ablehnt, ist nicht erledigt.
+  var nein = {};
+  if (listen.myPlants && savePlantsToStorage() === false) nein.myPlants = true;
+  if (listen.plantings && _gsPflanzungenSpeichern() === false) nein.plantings = true;
+  vor.slice().reverse().forEach(function (v) {
+    if (!nein[v.liste]) return;
+    v.p.tasks[v.k] = v.t; if (v.diary) v.p.diary = v.diary; else delete v.p.diary;
+    if (v.stempel === undefined) delete v.p.geaendert; else v.p.geaendert = v.stempel;
+    count--;
+  });
+  vor.forEach(function (v) {
+    if (nein[v.liste]) return;
+    _gsHeuteMerken(v.p.id, v.k, v.ts, nowIso, v.t);
+    try { gsRpcTaskDone(v.p.id, v.k); } catch(_){} // v30.76: Server-Sync (sonst Re-Push erledigter Tasks)
+    try { gsMarkPlantReminderRead(v.p.id, v.k); } catch(_){}
+  });
+  if (nein.myPlants || nein.plantings) showProfileToast(_gsSatz('Nicht gespeichert — der Speicher ist voll. Die Aufgabe bleibt offen; bitte alte Fotos oder Scans löschen.'), 'error');
+  if (!count) return;
   try { if (typeof scheduleAllNotifications === 'function') scheduleAllNotifications(); } catch(_){}
-  showProfileToast(count + ' Aufgabe' + (count>1?'n':'') + ' als erledigt markiert! 🎉', 'success');
+  showProfileToast(count === 1 ? _gsSatz('1 Aufgabe erledigt') : _gsSatz('{1} Aufgaben erledigt', count), 'success');
   try { if (typeof gsRenderNotifBadge === 'function') gsRenderNotifBadge(); } catch(_){}
-  try { if (typeof gsRenderTaskNote === 'function') gsRenderTaskNote(); } catch(_){}
   try { if (typeof gsRenderDayPlan === 'function') gsRenderDayPlan(); } catch(_){}
-  setTimeout(renderMyPlants, 300);
+  setTimeout(function(){ renderMyPlants(); _gsGartenNachziehen(); }, 300);
 }
 
 // v33.133: hier stand gsShowAllDue (scrollte zur Liste im Reiter Wohnung). Die Kachel ruft jetzt gsHeuteOeffnen.
@@ -11192,7 +11166,7 @@ function _gsDoneAllDueAusfuehren(faellig) {
 // gsKalenderEreignisse (KALENDER-V1: EINE Frage, EINE Funktion), abgehakt wird
 // über gsDueCardDone → gsQuickDone, verschoben über gsSnoozeTask.
 var GS_HEUTE_TAGE = 6;          // heute + 6 Tage = „diese Woche"
-var _gsHeuteSicht = 'zeit';     // 'zeit' | 'ort' — nur im Arbeitsspeicher, eine Ansicht, keine Einstellung
+var _gsHeuteSicht = 'zeit';     // 'zeit' (nach Aufgabe) | 'ort' — nur im Arbeitsspeicher, eine Ansicht, keine Einstellung
 function _gsHeuteOrt(e) {
   var pf = (e && e.pflanze) || {};
   if (pf.liste === 'myPlants') return { schl: 'wohnung', text: _gsSatz('Wohnung'), emoji: '🏠' };
@@ -11218,84 +11192,213 @@ function gsHeuteGruppen() {
   return g;
 }
 window.gsHeuteGruppen = gsHeuteGruppen;
+// ── v33.140: ruhig statt rot, gebündelt statt einzeln, und jede Zeile kann mehr ──
+// Fällig wird nach PFLEGEART gebündelt („Giessen · 5"), jede Pflanze einzeln oder alle zusammen. Ein Tipp auf die
+// Zeile klappt auf, was sonst noch geht. Was erledigt ist, steht unten und lässt sich zurücknehmen.
+var _gsHeuteOffen = '';        // „id|aufgabe" der aufgeklappten Zeile
+var _gsHeuteAuf = {};          // offene Abschnitte (woche, erledigt)
+var _gsHeuteVor = Object.create(null);   // Stand VOR dem Abhaken, für „Rückgängig" — nur im Arbeitsspeicher
+function _gsHeuteVergessen() { _gsHeuteVor = Object.create(null); _gsHeuteOffen = ''; _gsHeuteAuf = {}; }   // Abmelden
+function _gsHeuteMerken(id, key, ts, lastDone, t) { _gsHeuteVor[id + '|' + key + '|' + ts] = { t: t, lastDone: lastDone }; _gsHeuteAuf.erledigt = true; }
 function _gsHeuteWann(d) {
-  // „heute“ und „morgen“ ueber die Tabellen-Schluessel der alten Liste (F3): ein einzelnes klein
-  // geschriebenes Wort verwirft der Uebersetzungs-Sammler als Schluesselnamen — die zwei Woerter
-  // blieben in fr/it/en/es deutsch. Derselbe Wortlaut wie im Pflanzenprofil (getDueLabel: „Morgen faellig“).
+  // „heute“ und „morgen“ ueber die Tabellen-Schluessel (F3): ein einzelnes klein geschriebenes Wort
+  // verwirft der Uebersetzungs-Sammler als Schluesselnamen — die zwei Woerter blieben in fr/it/en/es deutsch.
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
-  if (d < -1) return '<span class="urgent">' + escHtml(_gsSatz('seit {1} Tagen überfällig', -d)) + '</span>';
-  if (d === -1) return '<span class="urgent">' + escHtml(_gsSatz('seit 1 Tag überfällig')) + '</span>';
-  if (d === 0) return '<span class="urgent">' + escHtml(_t('due_today', 'Heute fällig')) + '</span>';
+  if (d < -1) return '<span class="gs-heute-spaet">' + escHtml(_gsSatz('seit {1} Tagen überfällig', -d)) + '</span>';
+  if (d === -1) return '<span class="gs-heute-spaet">' + escHtml(_gsSatz('seit 1 Tag überfällig')) + '</span>';
+  if (d === 0) return escHtml(_t('due_today', 'Heute fällig'));
   if (d === 1) return escHtml(_t('due_tomorrow', 'Morgen fällig'));
   return escHtml(_gsSatz('in {1} Tagen', d));
 }
-function _gsHeuteKarte(e) {
-  var pf = e.pflanze || {}, f = (typeof _gsPflanzeFinden === 'function') ? _gsPflanzeFinden(pf.id) : null, p = f && f.p;
-  if (!p) return '';
+// Erledigt: heute abgehakt, dazu was eben auf einen früheren Tag eingetragen wurde (solange es zurücknehmbar ist).
+function gsHeuteErledigt() {
+  var h = gsHeuteTag(), out = [];
+  [myPlants, (typeof plantings !== 'undefined') ? plantings : []].forEach(function (l) {
+    (Array.isArray(l) ? l : []).forEach(function (p) {
+      (p && Array.isArray(p.diary) ? p.diary : []).forEach(function (d) {
+        if (!_gsTbAbgehakt(d) || !_gsNachschlag(TASK_DEFS, d.action, null)) return;
+        var vor = _gsHeuteVor[p.id + '|' + d.action + '|' + d.ts];
+        if (_gsKalTag(d.ts) !== h && !vor) return;
+        out.push({ p: p, key: d.action, ts: d.ts, zurueck: !!vor });
+      });
+    });
+  });
+  return out.sort(function (a, b) { return a.ts < b.ts ? 1 : -1; });
+}
+window.gsHeuteErledigt = gsHeuteErledigt;
+function gsHeuteZurueck(id, key, ts) {
+  var k = id + '|' + key + '|' + ts, vor = _gsHeuteVor[k], f = _gsPflanzeFinden(id), t = f && f.p.tasks && f.p.tasks[key];
+  if (!vor || !t || t.lastDone !== vor.lastDone) { showProfileToast(_gsSatz('Das lässt sich nicht mehr zurücknehmen.'), 'info'); return false; }
+  var tagebuch = f.p.diary;
+  var ok = _gsAufgabeAendern(id, key, function (_t, p) {
+    p.tasks[key] = Object.assign({}, vor.t);
+    p.diary = (p.diary || []).filter(function (d) { return !(d && d.ts === ts && d.action === key); });
+  });
+  if (ok === true) delete _gsHeuteVor[k]; else f.p.diary = tagebuch;
+  return ok;
+}
+window.gsHeuteZurueck = gsHeuteZurueck;
+function gsHeuteGestern(id, key) {
+  var g = new Date(); g.setDate(g.getDate() - 1);
+  _gsHeuteOffen = '';
+  return gsQuickDone(id, key, g.toISOString());
+}
+window.gsHeuteGestern = gsHeuteGestern;
+// Abstand: fein bei kurzen, grob bei langen Abständen. Ein neuer Abstand hebt eine Verschiebung auf.
+function gsHeuteAbstand(id, key, wert) {
+  var n = Math.max(1, Math.min(730, Math.round(+wert)));
+  if (!isFinite(n)) return null;
+  return _gsAufgabeAendern(id, key, function (t) { t.intervalDays = n; delete t.snoozedUntil; });
+}
+window.gsHeuteAbstand = gsHeuteAbstand;
+function gsHeuteAus(id, key) {
+  var ok = _gsAufgabeAendern(id, key, function (t) { t.active = false; });
+  if (ok === true) { _gsHeuteOffen = ''; showProfileToast(_gsSatz('Wird nicht mehr erinnert. Einschalten: Pflanze öffnen, dann Bearbeiten.'), 'info', 5000); }
+  return ok;
+}
+window.gsHeuteAus = gsHeuteAus;
+function gsHeuteZeile(k) { _gsHeuteOffen = (_gsHeuteOffen === k) ? '' : k; gsHeuteRender(); }
+window.gsHeuteZeile = gsHeuteZeile;
+function gsHeutePflanze(id) {
+  closeModal('gs-nl-modal');
+  setTimeout(function () { try { gsOpenPlantDossier(id); } catch (_) {} }, 250);
+}
+window.gsHeutePflanze = gsHeutePflanze;
+// Alle fälligen einer Gruppe — gelesen wird, was dort steht. Ohne Rückfrage: jede einzelne lässt sich zurücknehmen.
+function gsHeuteBuendel(btn) {
+  var sek = btn && btn.closest('.gs-heute-gruppe'), da = {};
+  if (!sek) return;
+  btn.disabled = true;
+  sek.querySelectorAll('.due-card').forEach(function (c) { if (c.getAttribute('data-gruppe') !== 'woche') da[c.getAttribute('data-duetask')] = true; });
+  gsHaptic('success');
+  _gsDoneAllDueAusfuehren(gsGetDueTasks().filter(function (x) { return x.days <= 0 && da[x.plant.id + '|' + x.key]; }));
+  setTimeout(gsHeuteRender, 320);
+}
+window.gsHeuteBuendel = gsHeuteBuendel;
+function _gsHeuteMehr(p, e, d, muster) {
+  var n = _gsPflegeIntervall(p.tasks[e.key].intervalDays);
+  var arg = '(\'' + _gsOcStr(p.id) + '\',\'' + _gsOcStr(e.key) + '\'', schritt = n >= 90 ? 30 : n >= 21 ? 7 : 1;
+  var knopf = function (text, tun) { return '<button type="button" class="gs-heute-chip" onclick="' + tun + '">' + escHtml(text) + '</button>'; };
+  var html = '<div class="gs-heute-chips">' + knopf(_gsSatz('Gestern erledigt'), 'gsHeuteGestern' + arg + ')');
+  if (d <= 0) {
+    if (e.key === 'water') html += knopf(_gsSatz('Erde noch feucht'), 'gsSnoozeTask' + arg + ',2)');
+    html += knopf(_gsSatz('Auf morgen'), 'gsSnoozeTask' + arg + ',1)') + knopf(_gsSatz('In 3 Tagen'), 'gsSnoozeTask' + arg + ',3)') + knopf(_gsSatz('In einer Woche'), 'gsSnoozeTask' + arg + ',7)');
+  }
+  html += '</div>';
+  if (n != null) html += '<div class="gs-heute-abstand"><span>' + escHtml(n === 1 ? _gsSatz('Jeden Tag') : _gsSatz('Alle {1} Tage', n)) + '</span>' +
+    '<button type="button" aria-label="' + escHtml(_gsSatz('Öfter')) + '"' + (n <= 1 ? ' disabled' : '') + ' onclick="gsHeuteAbstand' + arg + ',' + (n - schritt) + ')">−</button>' +
+    '<button type="button" aria-label="' + escHtml(_gsSatz('Seltener')) + '" onclick="gsHeuteAbstand' + arg + ',' + (n + schritt) + ')">+</button></div>';
+  // Aus dem Pflegeverlauf gerechnet (_gsPflegeMuster, L2) — ein Vorschlag, nie eine Änderung von selbst.
+  var m = muster.filter(function (x) { return x.id === p.id && x.key === e.key; })[0];
+  if (m && n != null) {
+    var ab = m.abstaende.slice().sort(function (a, b) { return a - b; }), mitte = ab[Math.floor((ab.length - 1) / 2)];
+    if (mitte > n) html += '<div class="gs-heute-rat">💡 ' + escHtml(_gsSatz('Zuletzt lagen meist {1} Tage dazwischen. Ging es der Pflanze dabei gut?', mitte)) + ' ' +
+      '<button type="button" onclick="gsHeuteAbstand' + arg + ',' + mitte + ')">' + escHtml(_gsSatz('Auf {1} Tage stellen', mitte)) + '</button></div>';
+  }
+  return html + '<div class="gs-heute-fusszeile"><button type="button" onclick="gsHeutePflanze(\'' + _gsOcStr(p.id) + '\')">' + escHtml(_gsSatz('Pflanze öffnen')) + '</button>' +
+    '<button type="button" onclick="gsHeuteAus' + arg + ')">' + escHtml(_gsSatz('Nicht mehr erinnern')) + '</button></div>';
+}
+function _gsHeuteKarte(e, st) {
+  var pf = e.pflanze || {}, f = _gsPflanzeFinden(pf.id), p = f && f.p;
+  if (!p || !p.tasks || !p.tasks[e.key]) return '';
   var def = _gsNachschlag(TASK_DEFS, e.key, null) || { icon: '', name: e.key };
-  var ort = _gsHeuteOrt(e), d = e.faellig_seit || 0;
+  var ort = _gsHeuteOrt(e), d = e.faellig_seit || 0, k = p.id + '|' + e.key, offen = _gsHeuteOffen === k, mess = st.mess[k];
   var hinweis = (Array.isArray(e.hinweise) ? e.hinweise : []).filter(function (x) { return x && x.zustand === 'verletzt' && x.text; })
-    .map(function (x) { return '<div class="gs-heute-hinweis">ℹ️ ' + escHtml(x.text) + '</div>'; }).join('');
-  return '<div class="due-card' + (d <= 0 ? '' : ' soon') + '" data-duetask="' + escHtml(p.id) + '|' + escHtml(e.key) + '">' +
+    .map(function (x) { return '<span class="gs-heute-hinweis">ℹ️ ' + escHtml(x.text) + '</span>'; }).join('');
+  if (mess && mess.regen) hinweis += '<span class="gs-heute-hinweis">🌧️ ' + escHtml(_gsSatz('{1} mm Regen heute — kann warten', mess.regen.mm)) + '</span>';
+  if (mess && mess.sensor) hinweis += '<span class="gs-heute-hinweis">📶 ' + escHtml(mess.sensor) + '</span>';
+  var unter = [];
+  if (!st.nachArt || d > 0) unter.push(_gsEmoji(def.icon, '') + ' ' + escHtml(def.name || e.key));
+  unter.push(_gsHeuteWann(d));
+  if (st.nachArt && st.orte > 1) unter.push(ort.emoji + ' ' + escHtml(ort.text));
+  return '<div class="due-card' + (d > 0 ? ' soon' : '') + (offen ? ' offen' : '') + '" data-gruppe="' + (d < 0 ? 'ueberfaellig' : d === 0 ? 'heute' : 'woche') + '" data-duetask="' + escHtml(k) + '">' +
     '<button type="button" class="due-card-check" aria-label="' + escHtml(_gsSatz('{1}: {2} erledigt', p.name || '', def.name || e.key)) + '" onclick="gsDueCardDone(this,\'' + _gsOcStr(p.id) + '\',\'' + _gsOcStr(e.key) + '\')">✓</button>' +
-    '<div class="due-card-info">' +
-      '<div class="due-card-name">' + _gsEmoji(p.emoji, '🌿') + ' ' + escHtml(p.name || '') + '</div>' +
-      '<div class="due-card-task">' + _gsEmoji(def.icon, '') + ' ' + escHtml(def.name || e.key) + ' · ' + _gsHeuteWann(d) +
-        (_gsHeuteSicht === 'ort' ? '' : ' · ' + ort.emoji + ' ' + escHtml(ort.text)) + '</div>' +
-      hinweis +
-    '</div>' +
-    (d <= 0 ? '<button type="button" class="due-card-btn" title="' + escHtml(_gsSatz('Um einen Tag verschieben')) + '" aria-label="' + escHtml(_gsSatz('Um einen Tag verschieben')) + '" onclick="gsSnoozeTask(\'' + _gsOcStr(p.id) + '\',\'' + _gsOcStr(e.key) + '\',1)" style="background:transparent;border:1.5px solid var(--border);color:var(--muted);padding:7px 9px;">⏰</button>' : '') +
+    '<button type="button" class="due-card-info" aria-expanded="' + offen + '" onclick="gsHeuteZeile(\'' + _gsOcStr(k) + '\')">' +
+      '<span class="due-card-name">' + _gsEmoji(p.emoji, '🌿') + ' ' + escHtml(p.name || '') + '</span>' +
+      '<span class="due-card-task">' + unter.join(' · ') + '</span>' + hinweis +
+    '</button>' +
+    '<span class="gs-heute-pfeil" aria-hidden="true">⌄</span>' +
+    (offen ? '<div class="gs-heute-mehr">' + _gsHeuteMehr(p, e, d, st.muster) + '</div>' : '') +
   '</div>';
 }
-function _gsHeuteGruppeHtml(schl, titel, liste) {
+function _gsHeuteGruppeHtml(schl, icon, titel, liste, st) {
   if (!liste.length) return '';
-  return '<section class="gs-heute-gruppe" data-gruppe="' + escHtml(schl) + '">' +
+  var faellig = liste.filter(function (e) { return (e.faellig_seit || 0) <= 0; }).length;
+  return '<section class="gs-heute-gruppe" data-bund="' + escHtml(schl) + '"><div class="gs-heute-gruppe-oben">' +
+    '<span class="gs-heute-ico" aria-hidden="true">' + _gsEmoji(icon, '🌿') + '</span>' +
     '<h3 class="gs-heute-gruppe-kopf">' + escHtml(titel) + ' <span class="gs-heute-n">' + liste.length + '</span></h3>' +
-    '<div class="gs-heute-liste">' + liste.map(_gsHeuteKarte).join('') + '</div></section>';
+    (faellig > 1 ? '<button type="button" class="gs-heute-buendel" onclick="gsHeuteBuendel(this)">' + escHtml(_gsSatz('Alle {1} erledigt', faellig)) + '</button>' : '') +
+    '</div><div class="gs-heute-liste">' + liste.map(function (e) { return _gsHeuteKarte(e, st); }).join('') + '</div></section>';
+}
+// Sieben Tage auf einen Blick; ein Tipp öffnet den Tag im Kalender.
+function _gsHeuteWoche(faellig, woche) {
+  var h = gsHeuteTag(), out = '';
+  for (var i = 0; i <= GS_HEUTE_TAGE; i++) {
+    var tag = _gsKalTagPlus(h, i), dt = new Date(tag + 'T12:00:00');
+    var n = i ? woche.filter(function (e) { return e.faellig_seit === i; }).length : faellig;
+    out += '<button type="button"' + (i ? '' : ' class="ist-heute"') + ' aria-label="' + escHtml(dt.toLocaleDateString(gsLocale(), { weekday: 'long', day: 'numeric', month: 'long' }) + ': ' + _gsSatz('{1} Aufgaben', n)) + '" onclick="closeModal(\'gs-nl-modal\');gsKalenderOeffnenAm(\'' + _gsOcStr(tag) + '\')">' +
+      '<span>' + escHtml(dt.toLocaleDateString(gsLocale(), { weekday: 'short' }).slice(0, 2)) + '</span><b>' + dt.getDate() + '</b><i' + (n ? '' : ' class="leer"') + '>' + (n || '·') + '</i></button>';
+  }
+  return '<div class="gs-heute-woche">' + out + '</div>';
 }
 function gsHeuteRender() {
   var box = document.getElementById('gs-heute');
   if (!box) return;
   var m = document.getElementById('gs-nl-modal');
   if (m && !m.classList.contains('open')) return;   // das Fenster ist zu — nichts zu zeichnen
-  var g = gsHeuteGruppen(), faellig = g.ueberfaellig.length + g.heute.length, alle = faellig + g.woche.length;
-  var kopf = '<div class="gs-heute-kopf">' +
-      '<h2 class="gs-heute-titel">📋 ' + escHtml(_gsSatz('Heute')) + '</h2>' +
+  var g = gsHeuteGruppen(), jetzt = g.ueberfaellig.concat(g.heute), faellig = jetzt.length, fertig = gsHeuteErledigt();
+  var st = { nachArt: _gsHeuteSicht !== 'ort', orte: 0, mess: {}, muster: [] };
+  try { gsGetDueTasks().forEach(function (x) { if (x.regen || x.sensor) st.mess[x.plant.id + '|' + x.key] = x; }); } catch (_) {}
+  if (_gsHeuteOffen) { try { st.muster = _gsPflegeMuster().muster; } catch (_) {} }
+  var orte = {}; jetzt.forEach(function (e) { orte[_gsHeuteOrt(e).schl] = 1; }); st.orte = Object.keys(orte).length;
+  // Der Ring: was heute erledigt ist, von allem, was heute dran war.
+  var ganz = fertig.length + faellig, teil = ganz ? fertig.length / ganz : 1, um = 2 * Math.PI * 20;
+  var ring = !g.pflanzen || !ganz ? '' : '<div class="gs-heute-ring" role="img" aria-label="' + escHtml(_gsSatz('{1} von {2} erledigt', fertig.length, ganz)) + '">' +
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="voll" cx="24" cy="24" r="20" stroke-dasharray="' + (um * teil).toFixed(1) + ' ' + um.toFixed(1) + '"/></svg>' +
+    '<b>' + (faellig ? fertig.length + '/' + ganz : '✓') + '</b></div>';
+  var kopf = '<div class="gs-heute-kopf"><div>' +
+      '<div class="gs-heute-datum">' + escHtml(new Date().toLocaleDateString(gsLocale(), { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>' +
+      '<h2 class="gs-heute-titel">' + escHtml(_gsSatz('Heute')) + '</h2>' +
       '<div class="gs-heute-zahl" data-faellig="' + faellig + '" data-woche="' + g.woche.length + '">' +
-        escHtml(faellig === 1 ? _gsSatz('1 Aufgabe fällig') : _gsSatz('{1} Aufgaben fällig', faellig)) +
-        (g.woche.length ? ' · ' + escHtml(_gsSatz('{1} weitere diese Woche', g.woche.length)) : '') + '</div>' +
-    '</div>' +
-    '<div class="gs-heute-leiste">' +
-      '<div class="gs-heute-sicht" role="group" aria-label="' + escHtml(_gsSatz('Sortieren')) + '">' +
-        '<button type="button" aria-pressed="' + (_gsHeuteSicht === 'zeit') + '" onclick="gsHeuteSicht(\'zeit\')">' + escHtml(_gsSatz('Nach Zeit')) + '</button>' +
-        '<button type="button" aria-pressed="' + (_gsHeuteSicht === 'ort') + '" onclick="gsHeuteSicht(\'ort\')">' + escHtml(_gsSatz('Nach Ort')) + '</button>' +
-      '</div>' +
-      '<button type="button" class="gs-heute-knopf" onclick="closeModal(\'gs-nl-modal\');gsKalenderOeffnen()" aria-label="' + escHtml(_gsSatz('Kalender öffnen')) + '">📅</button>' +
-      '<button type="button" class="gs-heute-knopf" onclick="closeModal(\'gs-nl-modal\');if(typeof gsOpenNotifCenter===\'function\')gsOpenNotifCenter(\'done\')" aria-label="' + escHtml(_gsSatz('Erledigte Aufgaben ansehen')) + '">🕘</button>' +
-    '</div>';
-  var rumpf;
+        escHtml(!faellig ? _gsSatz('Nichts offen') : faellig === 1 ? _gsSatz('1 Aufgabe offen') : _gsSatz('{1} Aufgaben offen', faellig)) + '</div>' +
+    '</div>' + ring + '</div>';
   if (!g.pflanzen) {
-    rumpf = '<div class="gs-heute-leer"><b>' + escHtml(_gsSatz('Noch keine Pflanze')) + '</b><br>' + escHtml(_gsSatz('Lege eine an — danach steht hier, was ansteht.')) + '</div>' +
+    box.innerHTML = kopf + '<div class="gs-heute-leer"><span aria-hidden="true">🌱</span><b>' + escHtml(_gsSatz('Noch keine Pflanze')) + '</b>' + escHtml(_gsSatz('Lege eine an — danach steht hier, was ansteht.')) + '</div>' +
       '<button type="button" class="gs-heute-alle" onclick="closeModal(\'gs-nl-modal\');if(typeof switchTab===\'function\')switchTab(\'favs\');if(typeof openAddPlant===\'function\')setTimeout(openAddPlant,300)">＋ ' + escHtml(_gsSatz('Pflanze hinzufügen')) + '</button>';
-  } else if (!alle) {
-    rumpf = '<div class="gs-heute-leer">✅ <b>' + escHtml(_gsSatz('Alles versorgt')) + '</b><br>' + escHtml(_gsSatz('Diese Woche steht keine Pflege an.')) + '</div>';
-  } else if (_gsHeuteSicht === 'ort') {
-    var orte = {}, reihe = [];
-    g.ueberfaellig.concat(g.heute, g.woche).forEach(function (e) {
-      var o = _gsHeuteOrt(e);
-      if (!orte[o.schl]) { orte[o.schl] = { o: o, l: [] }; reihe.push(o.schl); }
-      orte[o.schl].l.push(e);
-    });
-    rumpf = reihe.map(function (s) { var x = orte[s]; return _gsHeuteGruppeHtml(s, x.o.emoji + ' ' + x.o.text, x.l); }).join('');
-  } else {
-    rumpf = _gsHeuteGruppeHtml('ueberfaellig', '⚠️ ' + _gsSatz('Überfällig'), g.ueberfaellig) +
-      _gsHeuteGruppeHtml('heute', '📌 ' + _gsSatz('Heute'), g.heute) +
-      _gsHeuteGruppeHtml('woche', '🗓️ ' + _gsSatz('Diese Woche'), g.woche);
-    if (!faellig) rumpf = '<div class="gs-heute-leer">✅ ' + escHtml(_gsSatz('Heute ist nichts fällig.')) + '</div>' + rumpf;
+    return;
   }
-  var fuss = faellig ? '<button type="button" class="gs-heute-alle" onclick="gsDoneAllDue()">' + escHtml(_gsSatz('Alle fälligen als erledigt eintragen')) + ' ✓</button>' : '';
+  var rumpf = '', gr = {}, reihe = [];
+  if (st.nachArt) {
+    Object.keys(TASK_DEFS).forEach(function (key) {
+      var l = jetzt.filter(function (e) { return e.key === key; });
+      l.sort(function (a, b) { var r = function (e) { var x = st.mess[e.pflanze.id + '|' + e.key]; return x && x.regen ? 1 : 0; }; return r(a) - r(b) || a.faellig_seit - b.faellig_seit; });   // wo es geregnet hat, zuletzt
+      rumpf += _gsHeuteGruppeHtml(key, TASK_DEFS[key].icon, TASK_DEFS[key].name, l, st);
+    });
+  } else {
+    jetzt.concat(g.woche).forEach(function (e) {
+      var o = _gsHeuteOrt(e);
+      if (!gr[o.schl]) { gr[o.schl] = { o: o, l: [] }; reihe.push(o.schl); }
+      gr[o.schl].l.push(e);
+    });
+    rumpf = reihe.map(function (x) { return _gsHeuteGruppeHtml(x, gr[x].o.emoji, gr[x].o.text, gr[x].l, st); }).join('');
+  }
+  if (st.nachArt && jetzt.some(function (e) { return e.key !== jetzt[0].key; })) rumpf += '<div class="gs-heute-fusszeile" style="justify-content:center;margin:0 0 12px;"><button type="button" onclick="gsDoneAllDue()">' + escHtml(_gsSatz('Alle fälligen als erledigt eintragen')) + '</button></div>';
+  if (!faellig) rumpf = '<div class="gs-heute-leer"><span aria-hidden="true">🌿</span><b>' + escHtml(_gsSatz('Alles versorgt')) + '</b>' +
+    escHtml(g.woche.length ? _gsSatz('Heute ist nichts fällig.') : _gsSatz('Diese Woche steht keine Pflege an.')) + '</div>' + rumpf;
+  var klappe = function (schl, titel, n, inhalt) {
+    return n ? '<details class="gs-heute-klappe" data-klappe="' + schl + '"' + (_gsHeuteAuf[schl] ? ' open' : '') + ' ontoggle="_gsHeuteAuf[\'' + _gsOcStr(schl) + '\']=this.open"><summary>' + escHtml(titel) + ' <span class="gs-heute-n">' + n + '</span></summary>' + inhalt + '</details>' : '';
+  };
+  var woche = _gsHeuteWoche(faellig, g.woche) + (st.nachArt ? klappe('woche', _gsSatz('Diese Woche'), g.woche.length, '<div class="gs-heute-liste">' + g.woche.map(function (e) { return _gsHeuteKarte(e, st); }).join('') + '</div>') : '');
+  var erledigt = klappe('erledigt', _gsSatz('Erledigt'), fertig.length, '<div class="gs-heute-liste">' + fertig.slice(0, 30).map(function (x) {
+    return '<div class="gs-heute-fertig"><span aria-hidden="true">✓</span><span>' + _gsEmoji(x.p.emoji, '🌿') + ' ' + escHtml(x.p.name || '') + ' · ' + escHtml((_gsNachschlag(TASK_DEFS, x.key, null) || {}).name || '') + '</span>' +
+      (x.zurueck ? '<button type="button" onclick="gsHeuteZurueck(\'' + _gsOcStr(x.p.id) + '\',\'' + _gsOcStr(x.key) + '\',\'' + _gsOcStr(x.ts) + '\')">' + escHtml(_gsSatz('Rückgängig')) + '</button>' : '') + '</div>';
+  }).join('') + '<div class="gs-heute-fusszeile"><button type="button" onclick="closeModal(\'gs-nl-modal\');gsOpenNotifCenter(\'done\')">' + escHtml(_gsSatz('Ganzer Verlauf')) + '</button></div></div>');
+  var alleOrte = {}; jetzt.concat(g.woche).forEach(function (e) { alleOrte[_gsHeuteOrt(e).schl] = 1; });
+  var leiste = Object.keys(alleOrte).length < 2 && st.nachArt ? '' : '<div class="gs-heute-leiste"><div class="gs-heute-sicht" role="group" aria-label="' + escHtml(_gsSatz('Sortieren')) + '">' +
+      '<button type="button" aria-pressed="' + st.nachArt + '" onclick="gsHeuteSicht(\'zeit\')">' + escHtml(_gsSatz('Nach Aufgabe')) + '</button>' +
+      '<button type="button" aria-pressed="' + !st.nachArt + '" onclick="gsHeuteSicht(\'ort\')">' + escHtml(_gsSatz('Nach Ort')) + '</button></div></div>';
   var push = ''; try { if (faellig && typeof _gsPushPromptHtml === 'function') push = _gsPushPromptHtml(); } catch (_) {}
-  box.innerHTML = kopf + push + rumpf + fuss;
+  box.innerHTML = kopf + leiste + rumpf + erledigt + woche + push;
 }
 window.gsHeuteRender = gsHeuteRender;
 function gsHeuteSicht(sicht) {
@@ -11308,6 +11411,7 @@ function gsHeuteOeffnen() {
   // Die Klasse heisst gs-heute-fenster, NICHT gs-heute: .gs-heute gehoert seit v31.68 dem
   // Wetter-und-Mond-Block der Startseite, und dessen !important-Regeln fuer direkte div-Kinder
   // (Abstand, Rahmen, Radius) nahmen dem Kopf dieses Fensters den Platz fuer das Schliessen-Kreuz.
+  _gsHeuteOffen = '';
   _gsNlOpen('<div id="gs-heute" class="gs-heute-fenster"></div>');
   gsHeuteRender();
 }
@@ -11327,7 +11431,7 @@ function _gsNlOffen() { try { var m = document.getElementById('gs-nl-modal'); re
 function _gsErinnerungBesetzt() {
   try {
     if (_gsNlOffen() && !document.getElementById('gs-heute')) return true;
-    // „Mehr" und der Aufgaben-Zettel (`leiste`) zaehlen nicht: „Heute" geht darueber auf. Was am <body> haengt (3D-Modell,
+    // „Mehr" (`leiste`) zaehlt nicht: „Heute" geht darueber auf. Was am <body> haengt (3D-Modell,
     // Pflanzen-Stimme, Teilen-Vorschau) liegt dagegen VOR dem Rahmen — „Heute" waere darunter unsichtbar offen.
     return GS_VOLLBILD_OVERLAYS.some(function (v) { return !v.leiste && _gsSichtbar(document.getElementById(v.id)); })
       || _gsZurueckSchichten().some(function (x) { return !x.leiste && x.vorn >= 1e6; });
@@ -13909,6 +14013,44 @@ function dqSaveStats(s) {
   try { if (typeof dqPushLeaderboardDebounced === 'function') dqPushLeaderboardDebounced(s); } catch(_){}
 }
 
+// ── EINE Quote (Bildprüfung 22.12.2026, 1a/5) ──
+// „Mehr" zeigte 17/23 (gs_dq_stats: dieses Gerät, dieses Jahr), die Rangliste 6 von 44 (quiz_leaderboard) — für
+// dieselbe Person. Angemeldet gilt überall die Zeile der Rangliste; solange sie nicht gelesen ist oder ohne Konto
+// die Zahl des Geräts, und dann sagt das Wort daneben, dass sie nur für dieses Gerät gilt.
+window._dqStandServer = null;   // { uid, richtig, versuche } — nur im Arbeitsspeicher
+function _dqStandMerken(zeile, uid) {
+  if (!zeile || typeof zeile.total_correct !== 'number' || !uid) return false;
+  if (zeile.user_id && zeile.user_id !== uid) return false;
+  window._dqStandServer = { uid: uid, richtig: zeile.total_correct, versuche: zeile.total_attempts | 0 };
+  _dqQuoteZeigen();
+  return true;
+}
+function dqQuote() {
+  var uid = (typeof sbIsLoggedIn === 'function' && sbIsLoggedIn()) ? gsStore.get('gs_sb_uid', null) : null;
+  var z = window._dqStandServer;
+  if (uid && z && z.uid === uid) return { richtig: z.richtig, versuche: z.versuche, quelle: 'server' };
+  var st = dqGetStats();
+  return { richtig: st.correct | 0, versuche: st.total | 0, quelle: 'geraet' };
+}
+function _dqQuoteZeigen() {
+  var el = document.getElementById('more-quiz-correct'), wort = document.getElementById('more-quiz-wort');
+  var q = dqQuote();
+  if (el) el.textContent = q.richtig + '/' + q.versuche;
+  if (wort) wort.textContent = q.quelle === 'server' ? _dqT('more_stat_quiz_richtig', 'Quiz richtig') : _dqT('more_stat_quiz_geraet', 'Quiz richtig (nur dieses Gerät)');
+}
+// Holt die eigene Zeile, wenn sie noch nicht da ist (Tab „Mehr"). Nach einer Antwort bringt sie der Push mit.
+function dqStandHolen() {
+  if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn() || typeof sbFetch !== 'function') return;
+  var uid = gsStore.get('gs_sb_uid', null);
+  if (!uid || (window._dqStandServer && window._dqStandServer.uid === uid) || window._dqStandLaeuft === uid) return;
+  window._dqStandLaeuft = uid;
+  sbFetch('/rest/v1/quiz_leaderboard?select=user_id,total_correct,total_attempts&limit=1&user_id=eq.' + encodeURIComponent(uid), { method: 'GET' }).then(function(r){
+    window._dqStandLaeuft = null;
+    if (r && !r.error && Array.isArray(r.data) && r.data[0]) _dqStandMerken(r.data[0], uid);
+  });
+}
+window.dqQuote = dqQuote;
+
 // v26.72: Quiz-Leaderboard Push
 window._dqLbDebounce = window._dqLbDebounce || null;
 function dqPushLeaderboardDebounced(stats) {
@@ -13920,6 +14062,7 @@ function dqPushLeaderboardDebounced(stats) {
     // Servers ist profiles.display_name, und das ist bei Altkonten genau der lokale Teil
     // der E-Mail (fn_handle_new_user). Ohne eigenen Namen geht der neutrale Rueckfall.
     var nick = _gsOeffentlicherName();
+    var uid = gsStore.get('gs_sb_uid', null);
     sbFetch('/rest/v1/rpc/fn_quiz_leaderboard_upsert', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
@@ -13930,7 +14073,9 @@ function dqPushLeaderboardDebounced(stats) {
         p_streak_max: Math.max(0, stats.bestStreak|0),
         p_display_name: nick
       })
-    }).then(function(){
+    }).then(function(r){
+      if (_gsPersonGewechselt(r)) return;
+      try { if (r && !r.error && r.data) _dqStandMerken(Array.isArray(r.data) ? r.data[0] : r.data, uid); } catch(_){}
       // v28.37 FIX-4: nach erfolgreichem Upsert offene Ranglisten refreshen → eigener Punkt sofort sichtbar
       try { if (typeof dqRefreshLeaderboards === 'function') dqRefreshLeaderboards(); } catch(_){}
     }).catch(function(e){ console.warn('[dqLb push]', e && e.message); });
@@ -13947,7 +14092,10 @@ async function dqLoadLeaderboardTop(limit) {
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ p_limit: Math.max(1, Math.min(100, limit||10)) })
     });
-    return (r && Array.isArray(r.data)) ? r.data : [];
+    var rows = (r && Array.isArray(r.data)) ? r.data : [];
+    var uid = (typeof sbIsLoggedIn === 'function' && sbIsLoggedIn()) ? gsStore.get('gs_sb_uid', null) : null;
+    if (uid) rows.forEach(function(z){ if (z && z.user_id === uid) _dqStandMerken(z, uid); });   // „Mehr" zeigt dieselbe Zahl wie die Rangliste
+    return rows;
   } catch(_) { return []; }
 }
 // v28.37 FIX-4: Inline-Top-5-Rangliste als wiederverwendbare Funktion (Echtzeit-Refresh nach Antwort).
@@ -13976,6 +14124,8 @@ window.dqFillInlineLb = async function(){
 // v28.37 FIX-4: refresht alle OFFENEN Leaderboard-Ansichten (nach Upsert/Antwort) → Echtzeit-Effekt.
 window.dqRefreshLeaderboards = function(){
   try { if (document.getElementById('dq-inline-lb-rows')) window.dqFillInlineLb(); } catch(_){}
+  // Bildprüfung 22.12.2026: auch „Quiz-Rangliste" (gsOpenQuizLeaderboard) — sie blieb nach dem Senden als einzige stehen
+  try { if (document.getElementById('gs-quiz-lb-list')) _gsQuizLbFuellen(); } catch(_){}
   try {
     var rm = document.getElementById('modal-dq-ranking');
     if (rm && rm.style.display === 'flex' && typeof openDqRanking === 'function') openDqRanking();
@@ -14022,10 +14172,14 @@ function gsOpenQuizLeaderboard() {
       '<div id="gs-quiz-lb-myrank" style="font-size:var(--fs-sm);color:var(--muted);text-align:center;padding:8px;background:var(--bg-lime-soft);border-radius:var(--r-sm);"></div>' +
     '</div>';
   openModal('detail-modal');
-  Promise.all([ dqLoadLeaderboardTop(20), dqLoadMyRank() ]).then(function(arr){
+  _gsQuizLbFuellen();
+}
+function _gsQuizLbFuellen() {
+  return Promise.all([ dqLoadLeaderboardTop(20), dqLoadMyRank() ]).then(function(arr){
     var rows = arr[0]||[];
     var myRank = arr[1];
     var listEl = document.getElementById('gs-quiz-lb-list');
+    if (!listEl) return;                          // Fenster inzwischen zu
     if (!rows.length) {
       listEl.innerHTML = '<div style="text-align:center;padding:18px 0;color:var(--muted);">Noch keine Einträge — sei der/die Erste! 🎯</div>';
     } else {
@@ -14532,7 +14686,49 @@ function _gsQuizToSupaShape(q){
     opts = o.answers; ci = o.correct; expl = o.explanation;
   } else { return null; }
   if (!Array.isArray(opts) || opts.length < 2) return null;
-  return { id:q.id, question:q.question, options:opts, correct_idx:ci, explanation:expl, category:q.category, xp_reward:q.xp_reward };
+  return { id:q.id, question:q.question, options:opts, correct_idx:ci, explanation:expl, category:q.category, xp_reward:q.xp_reward,
+           art: (!Array.isArray(o) && typeof o.art === 'string') ? o.art : '' };   // v33.140: Bildfrage — die Art, deren belegtes Foto gezeigt wird
+}
+// ── v33.140: echte Fotos im Quiz ─────────────────────────────────────────────
+// Nur Bilder aus dem belegten Verzeichnis (docs/ARTENFOTOS-V1.md: Lizenz, Urheber, Beobachtung) — nie ein erzeugtes
+// Bild. Geladen wird VOR der Frage: ohne Foto wäre sie nicht zu beantworten, und die Uhr liefe schon.
+function _gsQuizFoto(lat) {
+  return _gsArtfotoLaden().then(function () {
+    var f = _gsArtfoto(lat);
+    if (!f) return null;
+    return new Promise(function (fertig) {
+      var im = new Image(), t = setTimeout(function () { fertig(null); }, 8000);
+      im.onload = function () { clearTimeout(t); fertig(f); };
+      im.onerror = function () { clearTimeout(t); fertig(null); };
+      im.src = f.url;
+    });
+  }).catch(function () { return null; });
+}
+// Vor der Antwort nur Urheber und Lizenz (die Lizenz verlangt sie), danach auch Name und Beleg.
+function _gsQuizFotoZeigen(praefix, f, name) {
+  var w = document.getElementById(praefix + '-image-wrap'), im = document.getElementById(praefix + '-image'), c = document.getElementById(praefix + '-image-credit');
+  var ic = document.getElementById(praefix + '-icon');
+  if (!w || !im) return;
+  w.style.display = f ? 'block' : 'none';
+  if (ic) ic.style.display = f ? 'none' : '';
+  if (!f) { im.removeAttribute('src'); return; }
+  im.onerror = function () { w.style.display = 'none'; if (ic) ic.style.display = ''; };
+  if (im.getAttribute('src') !== f.url) im.src = f.url;
+  im.alt = name ? _gsSatz('Foto: {1}', name) : _gsSatz('Foto zur Frage');
+  if (c) {
+    c.style.display = 'block';
+    c.innerHTML = (name ? '<b>' + escHtml(name) + '</b> · ' : '') + '📷 ' + (f.attribution ? escHtml(f.attribution) + ' · ' : '') +
+      '<a href="' + escHtml(_gsSafeLink(_gsNachschlag(GS_ARTFOTO_LIZENZ, f.license, ''))) + '" target="_blank" rel="noopener" style="color:inherit;">' + escHtml(f.license) + '</a>' +
+      (name && f.beleg ? ' · <a href="' + escHtml(_gsSafeLink(f.beleg)) + '" target="_blank" rel="noopener" style="color:inherit;">' + escHtml(_gsSatz('Beobachtung')) + '</a>' : '');
+  }
+}
+// Nach der Antwort: das Foto der richtigen Art — auch bei einer Frage, die ohne Bild gestellt war.
+function _gsQuizFotoAufloesen() {
+  var sp = _dqSpecies, frage = (document.getElementById('dq-question') || {}).textContent;
+  if (!sp || !sp.lat) return;
+  _gsQuizFoto(sp.lat).then(function (f) {
+    if (f && _dqAnswered && (document.getElementById('dq-question') || {}).textContent === frage) _gsQuizFotoZeigen('dq', f, sp.name);
+  });
 }
 // v30.59: Server-autoritatives "heute schon gespielt"-Gate. Das localStorage-Gate (gs_dq_<datum>)
 // greift auf einem 2. Gerät NICHT (kein Key vorhanden) → User konnte das Quiz pro Gerät neu spielen.
@@ -14686,6 +14882,7 @@ function _openDailyQuizLocal() {
   if (!qEl || !opEl) return;
 
   var stats = dqGetStats();
+  _gsQuizFotoZeigen('dq', null, '');
   if (iconEl) iconEl.textContent = qData.icon || _dqSpecies.emoji || '🌿';
   qEl.textContent = qData.q;
   if (hintEl) { hintEl.textContent = qData.hint || ''; hintEl.style.display = qData.hint ? 'block' : 'none'; }
@@ -14877,12 +15074,36 @@ function _gsWarnungEcht(w) {
 }
 window._gsWarnungEcht = _gsWarnungEcht;
 
+function _gsQuizDeutsch(sp) { return !!(sp && sp.name && sp.lat) && String(sp.name).toLowerCase().indexOf(String(sp.lat).toLowerCase()) < 0; }   // manche Einträge tragen nur den lateinischen Namen
+// Der erste Eintrag der Art trägt meist ihren üblichen Namen — aber nur, wenn er in derselben Gruppe steht.
+function _gsQuizHaupteintrag(sp) { var h = _gsTrainingArtZuSchluessel(_gsTrainingSchluessel(sp, 0)); return (h && h.cat === sp.cat && _gsQuizDeutsch(h)) ? h : sp; }
+var _gsTrOhneFoto = false;   // Fotos laden gerade nicht (offline) — Bildfragen warten bis zum nächsten Öffnen
+// Drei falsche Namen, die eine Bestimmung wert sind: dieselbe Gruppe, möglichst dieselbe Familie — aber nie dieselbe
+// Gattung (am Foto oft nicht zu trennen) und nie dieselbe Art unter einem zweiten Namen.
+function _gsQuizAehnliche(sp) {
+  var gatt = function (x) { return String(x.lat || '').split(' ')[0]; }, f0 = _gsArtfoto(sp.lat), da = {}, nah = [], fern = [];
+  da[gatt(sp)] = 1;
+  if (f0 && f0.heute) da[f0.heute.split(' ')[0]] = 1;
+  var start = (Math.random() * DB.length) | 0;
+  for (var i = 0; i < DB.length && (nah.length < 2 || fern.length < 3); i++) {
+    var o = DB[(start + i) % DB.length];
+    if (!o || o.cat !== sp.cat || !_gsQuizDeutsch(o) || o.name === sp.name || !_gsQuizArt(o) || da[gatt(o)]) continue;
+    var fo = _gsArtfoto(o.lat);
+    if (!fo || (f0 && fo.url.slice(-17) === f0.url.slice(-17)) || (fo.heute && da[fo.heute.split(' ')[0]])) continue;
+    var l = (sp.fam && o.fam === sp.fam) ? nah : fern;
+    if (l.length >= (l === nah ? 2 : 3)) continue;
+    o = _gsQuizHaupteintrag(o);
+    da[gatt(o)] = 1; l.push(o);
+  }
+  return nah.concat(fern).slice(0, 3);
+}
 function _gsTrainingTypOk(sp, typ) {
-  if (!sp) return false;
+  if (!sp || (typ === 0 && _gsTrOhneFoto)) return false;
   var da = function (v) { return v != null && String(v).trim() !== '' && String(v).trim() !== '\u2013'; };
   if (typ === 4) return da(sp.season);
   if (typ === 6) return da(sp.habitat);
-  if (typ === 3 || typ === 0) return da(sp.lat) && da(sp.name);
+  if (typ === 0) return _gsQuizDeutsch(sp) && !!_gsArtfoto(sp.lat);   // v33.140: „Was ist das?" nur mit echtem Foto — vorher standen da ein Emoji und der lateinische Name
+  if (typ === 3) return da(sp.lat) && da(sp.name);
   return true;   // Kategorie, Giftstufe und Essbarkeit stehen an jedem Eintrag
 }
 
@@ -14989,10 +15210,10 @@ function gsTrainingNaechste(kat) {
   if (!pool.length) return { karte: null, grund: kat ? _gsSatz('Zu dieser Gruppe gibt es keine passenden Arten.') : _gsSatz('Keine Arten mit Binomen in der Liste.') };
   for (var v = 0; v < 60; v++) {
     var sp = pool[(Math.random() * pool.length) | 0];
-    var typ = (Math.random() * GS_TRAINING_TYPEN) | 0;
+    var typ = (v < 20 && Math.random() < .5) ? 0 : (Math.random() * GS_TRAINING_TYPEN) | 0;   // rund die Hälfte Bildfragen, wo es ein Foto gibt
     if (!_gsTrainingTypOk(sp, typ)) continue;
     var s = _gsTrainingSchluessel(sp, typ);
-    if (!t.karten[s]) return { karte: s, sp: sp, typ: typ, quelle: 'neu', box: 0, offen: 0, grund: _gsSatz('Neue Karte') };
+    if (!t.karten[s]) return { karte: s, sp: typ === 0 ? _gsQuizHaupteintrag(sp) : sp, typ: typ, quelle: 'neu', box: 0, offen: 0, grund: _gsSatz('Neue Karte') };
   }
   return { karte: null, grund: _gsSatz('Für heute ist alles durch.') + ' ' + _gsTrainingNaechsteFaelligkeit(t) };
 }
@@ -15031,7 +15252,10 @@ function gsOpenTraining(kat) {
   }
   window._gsTrKat = kat || (window._gsTrKat || '');
   openModal('modal-quiz-training');
+  _gsTrOhneFoto = false;
   _gsTrainingRender();
+  // Das Fotoverzeichnis kommt erst hier dazu; steht bis dahin eine Frage unbeantwortet da, wird sie neu gewählt.
+  if (!window.GS_ARTFOTOS) _gsArtfotoLaden().then(function (da) { if (da && !(window._gsTr && window._gsTr.beantwortet)) _gsTrainingRender(); });
 }
 function closeQuizTraining() {
   window._gsTr = null;
@@ -15076,13 +15300,14 @@ function _gsTrainingRender() {
       'font-size:var(--fs-sm);color:rgba(255,255,255,.9);line-height:1.45;">' + gsEscHtml(n.grund || '') + '</div>';
     return;
   }
-  var others = [];
-  for (var i = 0; i < 12 && others.length < 6; i++) {
+  var others = n.typ === 0 ? _gsQuizAehnliche(n.sp) : [];
+  for (var i = 0; n.typ !== 0 && i < 12 && others.length < 6; i++) {
     var o = DB[(Math.random() * DB.length) | 0];
     if (o && _gsQuizArt(o) && o.id !== n.sp.id && o.name) others.push(o);   // S2: keine eigene Art als falsche Antwort
   }
   var qd;
   try { qd = dqBuildQuestion(n.sp, n.typ, others); } catch (_) { qd = null; }
+  if (qd && n.typ === 0) qd.hint = '';   // der lateinische Name steht in der Auflösung, nicht unter dem Foto
   if (!qd || !qd.a) {
     frage.textContent = _gsSatz('Diese Karte lässt sich gerade nicht bauen.');
     opts.innerHTML = '';
@@ -15099,6 +15324,9 @@ function _gsTrainingRender() {
 
   var ic = document.getElementById('tr-icon');
   if (ic) ic.textContent = qd.icon || '🌿';
+  _gsQuizFotoZeigen('tr', n.typ === 0 ? _gsArtfoto(n.sp.lat) : null, '');
+  var trIm = document.getElementById('tr-image');
+  if (n.typ === 0 && trIm) trIm.onerror = function () { _gsTrOhneFoto = true; if (window._gsTr && window._gsTr.karte === n.karte && !window._gsTr.beantwortet) _gsTrainingRender(); };   // ohne Foto keine Bildfrage
   var gr = document.getElementById('tr-grund');
   if (gr) gr.textContent = n.grund || '';
   frage.textContent = qd.q;
@@ -15123,6 +15351,7 @@ function gsTrainingAntwort(pos) {
     else if (i === pos) { b.style.background = 'rgba(229,57,53,.45)'; b.style.borderColor = '#e53935'; }
   });
   var k = gsTrainingBuchen(t.karte, richtig);
+  if (t.typ === 0) _gsQuizFotoZeigen('tr', _gsArtfoto(t.sp.lat), t.sp.name);
   if (typeof gsHaptic === 'function') gsHaptic(richtig ? 'success' : 'error');
   // XP klein und gedeckelt — sonst ist Ueben ein Level-Automat.
   if (richtig) {
@@ -15158,6 +15387,7 @@ function gsTrainingAntwort(pos) {
       if (d.length > 180) { d = d.slice(0, 180); var lz = d.lastIndexOf(' '); if (lz > 120) d = d.slice(0, lz); d += '…'; }
       zeilen.push('<div style="font-size:var(--fs-sm);color:rgba(255,255,255,.78);line-height:1.4;margin-bottom:4px;">' + gsEscHtml(d) + '</div>');
     }
+    if (t.typ === 0 && sp.cat === 'pilz') zeilen.push('<div style="font-size:var(--fs-sm);color:#ffcc80;line-height:1.4;margin-bottom:4px;">🍄 ' + gsEscHtml(_gsSatz('Nach einem Foto isst man keinen Pilz — gesammelte Pilze gehören zur Pilzkontrolle.')) + '</div>');
     zeilen.push('<div style="font-size:var(--fs-xs);color:rgba(255,255,255,.6);margin-top:6px;">' +
       gsEscHtml(_gsSatz('In Box {1} — nächste Wiederholung am {2}.', k.b | 0, _gsTrainingDatum(k.faellig))) + '</div>');
     zeilen.push('<div style="display:flex;gap:8px;margin-top:10px;">' +
@@ -15166,6 +15396,7 @@ function gsTrainingAntwort(pos) {
       '</div>');
     erg.innerHTML = zeilen.join('');
     erg.style.display = 'block';
+    try { erg.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {}
   }
 }
 window.gsOpenTraining = gsOpenTraining;
@@ -15303,6 +15534,15 @@ function openDailyQuizFromSupa(quiz) {
     showProfileToast && showProfileToast('Quiz-Frage konnte nicht geladen werden — bitte später nochmal','error');
     return;
   }
+  if (quiz.art && !quiz._foto) {
+    var _wer = _gsPerson();
+    _gsQuizFoto(quiz.art).then(function (f) {
+      if (_gsPersonAnders(_wer)) return;
+      if (!f) { showProfileToast(_gsSatz('Das Foto zur Tagesfrage lädt gerade nicht. Versuch es mit Netz noch einmal — die Frage wartet.'), 'info', 6000); return; }
+      quiz._foto = f; openDailyQuizFromSupa(quiz);
+    });
+    return;
+  }
   // v29.38 P0-FIX: openDailyQuiz/RPC liefert options als String-Array (= options.choices)
   // + correct_idx. Diese Funktion erwartet aber Objekte {text,is_correct,explanation}.
   // Ohne Normalisierung findet die correctOpt-Suche nichts → Quiz brach für ALLE
@@ -15327,6 +15567,7 @@ function openDailyQuizFromSupa(quiz) {
   // daher erklärte die KI ohne Artdaten. Aus der richtigen Antwort gegen die DB auflösen (Fallback: Name+Kategorie).
   try {
     var _qsp = (typeof DB!=='undefined' && DB) ? DB.find(function(s){ return s && (s.name===_dqCorrect || s.lat===_dqCorrect); }) : null;
+    if (quiz.art) _qsp = DB.find(function(s){ return s && s.lat === quiz.art && s.name === _dqCorrect; }) || DB.find(function(s){ return s && s.lat === quiz.art; }) || _qsp;   // die Art auf dem Foto
     _dqSpecies = _qsp || { name:_dqCorrect, cat:(quiz.category||'') };
     window._dqSpecies = _dqSpecies;
   } catch(_){}
@@ -15372,10 +15613,7 @@ function openDailyQuizFromSupa(quiz) {
       imgWrap.style.display = 'block';
       if (iconEl) iconEl.style.display = 'none';
       if (credEl) { credEl.textContent = quiz.image_credit || ''; credEl.style.display = quiz.image_credit ? 'block' : 'none'; }
-    } else if (imgWrap) {
-      imgWrap.style.display = 'none';
-      if (iconEl) iconEl.style.display = '';
-    }
+    } else _gsQuizFotoZeigen('dq', quiz._foto || null, '');
   } catch(_){}
   if (hintEl) {
     // v33.29: uebersetztes Label statt des rohen Slugs. Unbekannt -> leer.
@@ -15476,35 +15714,25 @@ async function answerSupaDailyQuiz(btn) {
   dqSaveStats(stats);
   dqSaveToday({ answered: true, correct: isCorrect, points: pts, timeMs: Math.round((Date.now()-_dqStartTime)), quizId: window._dqSupaQuizId });
 
-  // Ergebnis anzeigen
+  // Bildprüfung 22.12.2026 (1a): EIN Urteil, EINE Anzeige. Vorher stand „Richtig! +149 Punkte" da, und darunter
+  // „der Server wertet als falsch". Die Antwort geht deshalb SOFORT hinaus (nicht erst 800 ms später — wer das
+  // Fenster schnell schloss, stand sonst nirgends), und das Ergebnis wartet auf das Urteil, höchstens
+  // GS_DQ_URTEIL_WARTEN_MS ab dem Tipp. Kommt es später, wird dieselbe Anzeige neu gezeichnet.
+  // v30.80: Der Leaderboard-Push läuft NACH dem Insert (in _dqAntwortSenden) — sonst zählt er ohne diese Antwort.
+  var erg = window._dqErg = { correct: isCorrect, pts: pts, streak: stats.streak, server: null, satz: '', da: false, gezeigt: false };
+  var gesendet = _dqAntwortSenden(isCorrect, _dqSelIdx);
+  if (!gesendet) erg.da = true;                       // abgemeldet oder Rückfall-Frage: es gibt kein Urteil, auf das man wartet
   setTimeout(function() {
+    if (typeof gsAddXP === 'function') gsAddXP(isCorrect ? pts : 10, 'quiz');
+    if (window._dqErg !== erg) return;                // Fenster zu oder neue Frage
     var res = document.getElementById('dq-result');
     if (!res) return;
+    erg.gezeigt = true;
+    if (erg.da) { _dqErgebnisZeigen(erg); dqShowPostAnswerActions(expl); return; }
     res.style.display = 'block';
-    res.innerHTML = isCorrect
-      ? '<div style="text-align:center;padding:8px 0;">' +
-          '<div style="font-size:var(--fs-4xl);margin-bottom:6px;">🎉</div>' +
-          '<div style="font-size:var(--fs-lg);font-weight:900;color:#a5d6a7;margin-bottom:4px;">Richtig!</div>' +
-          '<div style="font-size:var(--fs-md);color:rgba(255,255,255,.85);margin-bottom:8px;">+' + pts + ' Punkte' +
-            (stats.streak > 1 ? ' · 🔥 ' + stats.streak + ' Tage Streak!' : '') + '</div>' +  // frisch gebucht = lebendig
-          (expl ? '<div style="font-size:var(--fs-sm);color:rgba(255,255,255,.8);line-height:1.4;">' + expl.replace(/</g,'&lt;') + '</div>' : '') +
-        '</div>'
-      : '<div style="text-align:center;padding:8px 0;">' +
-          '<div style="font-size:var(--fs-4xl);margin-bottom:6px;">😔</div>' +
-          '<div style="font-size:var(--fs-lg);font-weight:900;color:#ef9a9a;margin-bottom:4px;">Falsch</div>' +
-          '<div style="font-size:var(--fs-md);color:rgba(255,255,255,.85);margin-bottom:8px;">Richtig: ' + _dqCorrect.replace(/</g,'&lt;') + '</div>' +
-          (expl ? '<div style="font-size:var(--fs-sm);color:rgba(255,255,255,.8);line-height:1.4;">' + expl.replace(/</g,'&lt;') + '</div>' : '') +
-        '</div>';
+    res.innerHTML = '<div role="status" style="text-align:center;padding:8px 0;font-size:var(--fs-md);color:rgba(255,255,255,.85);">⏳ ' + gsEscHtml(_dqT('quiz_wird_gewertet', 'Wird gewertet…')) + '</div>';
     dqShowPostAnswerActions(expl);
-    if (typeof gsAddXP === 'function') gsAddXP(isCorrect ? pts : 10, 'quiz');
-
-    // Server-side: Antwort + Idempotency (UNIQUE (user_id, quiz_id, answered_date))
-    // v30.80 RACE-FIX: Der Leaderboard-Push (debounce 500ms ab Antwort) feuerte
-    // bisher VOR diesem Insert (der in einem 800ms-setTimeout haengt) → die
-    // Upsert-RPC zaehlte quiz_answers OHNE die neue Antwort → Rangliste fror ein
-    // (DB-Beweis: lb.updated_at 318ms VOR answers.created_at). Jetzt: DB-Trigger
-    // zaehlt atomar; zusaetzlich pushen/refreshen wir hier explizit NACH dem Insert.
-    _dqAntwortSenden(isCorrect, _dqSelIdx);
+    setTimeout(function() { if (window._dqErg === erg && !erg.da) _dqErgebnisZeigen(erg); }, GS_DQ_URTEIL_WARTEN_MS - 800);
     // v23.50: KEIN Auto-Close
   }, 800);
 
@@ -15514,6 +15742,7 @@ async function answerSupaDailyQuiz(btn) {
 
 function closeDailyQuiz() {
   _dqOpen = false;
+  window._dqErg = null; window._dqWieder = false;
   dqStopTimer();
   var modal = document.getElementById('modal-daily-quiz');
   if (modal) _gsAusblenden(modal);
@@ -15561,13 +15790,15 @@ function _dqAntwortSenden(isCorrect, selIdx) {
   try {
     if (typeof sbFetch !== 'function' || typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return false;
     var uid = gsStore.get('gs_sb_uid', null);
-    if (!uid || !window._dqSupaQuizId) return false;
+    var quizId = window._dqSupaQuizId;
+    if (!uid || !quizId) return false;
     sbFetch('/rest/v1/quiz_answers', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation,resolution=ignore-duplicates' },
-      body: JSON.stringify({ user_id: uid, quiz_id: window._dqSupaQuizId, is_correct: !!isCorrect, selected_option: (typeof selIdx === 'number' ? selIdx : -1) })
+      body: JSON.stringify({ user_id: uid, quiz_id: quizId, is_correct: !!isCorrect, selected_option: (typeof selIdx === 'number' ? selIdx : -1) })
     }).then(function (r) {
-      try { _dqServerUrteil(r, !!isCorrect); } catch (_) {}
+      if (_gsPersonGewechselt(r)) return;   // die Antwort gehoert der vorigen Person (CLAUDE.md §3.6)
+      if (window._dqSupaQuizId === quizId) { try { _dqServerUrteil(r, !!isCorrect); } catch (_) {} }
       try { gsTrackEvent('quiz_answered', { correct: !!isCorrect }); } catch (_) {}   // v33.11
       try { if (typeof dqPushLeaderboardDebounced === 'function') dqPushLeaderboardDebounced(dqGetStats()); } catch (_) {}
       try { if (typeof dqRefreshLeaderboards === 'function') dqRefreshLeaderboards(); } catch (_) {}
@@ -15577,21 +15808,56 @@ function _dqAntwortSenden(isCorrect, selIdx) {
 }
 window._dqAntwortSenden = _dqAntwortSenden;
 
-function _dqServerUrteil(r, clientCorrect) {
+// EINE Lesart für „was gilt?" — Ergebnis, Wiederöffnen (showDqResult) und Startkarte fragen sie (Bildprüfung 22.12.2026, 1a).
+// server: 'richtig' · 'falsch' · 'nicht_angekommen' · null (kein Urteil: abgemeldet, Dublette, noch unterwegs).
+// Widerspricht der Server, steht SEIN Urteil in der Überschrift, ohne Punkte daneben. „Falsch" steht dort nicht:
+// die Antwort passt zur Lösung der Frage, und das Gegenteil zu behaupten wäre eine falsche Auskunft über eine Pflanze.
+var GS_DQ_URTEIL_WARTEN_MS = 2500;
+function _dqT(k, f) { return (window.gsI18n && gsI18n.t) ? gsI18n.t(k, f) : f; }
+function _dqUrteil(correct, server) {
+  correct = !!correct;
+  if (server === 'falsch' && correct) return { stand: 'nicht_gezaehlt', emoji: '⚖️', farbe: '#ffcc80', punkte: false,
+    titel: _dqT('quiz_urteil_nicht_gezaehlt', 'Nicht gezählt'),
+    satz: _dqT('quiz_urteil_nicht_gezaehlt_satz', 'Deine Antwort passt zur Lösung dieser Frage, der Server hat sie aber nicht als richtig gezählt. In der Rangliste zählt sie deshalb nicht.') };
+  if (server === 'richtig' && !correct) return { stand: 'gezaehlt', emoji: '⚖️', farbe: '#a5d6a7', punkte: false,
+    titel: _dqT('quiz_urteil_gezaehlt', 'Als richtig gezählt'),
+    satz: _dqT('quiz_urteil_gezaehlt_satz', 'Der Server zählt diese Antwort als richtig. Das gilt auch für die Rangliste.') };
+  var u = correct
+    ? { stand: 'richtig', emoji: '🎉', farbe: '#a5d6a7', punkte: true, titel: _dqT('quiz_urteil_richtig', 'Richtig!'), satz: '' }
+    : { stand: 'falsch', emoji: '😔', farbe: '#ef9a9a', punkte: false, titel: _dqT('quiz_urteil_falsch', 'Falsch'), satz: '' };
+  if (server === 'nicht_angekommen') u.satz = _dqT('quiz_urteil_nicht_da', '📵 Die Antwort ist nicht beim Server angekommen. In der Rangliste zählt sie deshalb nicht.');
+  return u;
+}
+function _dqUrteilSatzHtml(satz) {
+  return satz ? '<div id="dq-server-urteil" role="status" style="margin-top:8px;font-size:var(--fs-sm);line-height:1.4;color:#ffcc80;">' + gsEscHtml(satz) + '</div>' : '';
+}
+function _dqErgebnisZeigen(erg) {
   var res = document.getElementById('dq-result');
-  var alt = document.getElementById('dq-server-urteil');
-  if (alt) alt.remove();
-  var urteil = null, text = null;
+  if (!res) return;
+  var u = _dqUrteil(erg.correct, erg.server);
+  var zeile = u.punkte
+    ? '+' + (erg.pts | 0) + ' Punkte' + (erg.streak > 1 ? ' · 🔥 ' + (erg.streak | 0) + ' Tage Streak!' : '')
+    : (u.stand === 'falsch' ? 'Richtig: ' + gsEscHtml(_dqCorrect || '') : '');
+  res.style.display = 'block';
+  // Die Erklärung steht nur im eigenen Block darunter (dqShowPostAnswerActions) — vorher zweimal.
+  res.innerHTML = '<div style="text-align:center;padding:8px 0;">' +
+    '<div aria-hidden="true" style="font-size:var(--fs-4xl);margin-bottom:6px;">' + u.emoji + '</div>' +
+    '<div id="dq-urteil-titel" style="font-size:var(--fs-lg);font-weight:900;color:' + u.farbe + ';margin-bottom:4px;">' + gsEscHtml(u.titel) + '</div>' +
+    (zeile ? '<div style="font-size:var(--fs-md);color:rgba(255,255,255,.85);">' + zeile + '</div>' : '') +
+    _dqUrteilSatzHtml(erg.satz || u.satz) + '</div>';
+}
+window._dqUrteil = _dqUrteil;
+
+function _dqServerUrteil(r, clientCorrect) {
+  var urteil = null, satz = '';
   if (!r || r.error) {
     urteil = 'nicht_angekommen';
-    text = '📵 Die Antwort ist nicht beim Server angekommen' +
+    satz = '📵 Die Antwort ist nicht beim Server angekommen' +
       (r && r.error ? ' (' + _gsFehlerText(r.error) + ')' : '') +
-      ' — in der Rangliste zaehlt sie deshalb nicht.';
+      '. In der Rangliste zählt sie deshalb nicht.';
   } else if (Array.isArray(r.data) && r.data.length && typeof r.data[0].is_correct === 'boolean') {
     urteil = r.data[0].is_correct ? 'richtig' : 'falsch';
-    if (r.data[0].is_correct !== !!clientCorrect) {
-      text = '⚠️ Der Server wertet diese Antwort als ' + urteil + ' — in der Rangliste zaehlt sein Urteil, nicht die Anzeige hier.';
-    }
+    if (r.data[0].is_correct !== !!clientCorrect) console.warn('[GS] Quiz-Urteil: der Server zaehlt die Antwort als ' + urteil);
   }
   // Fuers Wiederoeffnen merken (showDqResult). Kein Rettungsweg noetig: eine
   // verlorene Notiz ist kein Datenverlust.
@@ -15599,19 +15865,26 @@ function _dqServerUrteil(r, clientCorrect) {
     var heute = dqGetToday();
     if (heute) { heute.serverUrteil = urteil; localStorage.setItem(dqTodayKey(), JSON.stringify(heute)); }
   } catch(_){}
-  if (!text) return;
-  console.warn('[GS] Quiz-Urteil:', text);
-  if (!res) return;
-  var el = document.createElement('div');
-  el.id = 'dq-server-urteil';
-  el.setAttribute('role', 'status');
-  el.style.cssText = 'margin-top:8px;font-size:var(--fs-sm);line-height:1.4;color:#ffcc80;';
-  el.textContent = text;
-  res.appendChild(el);
+  var erg = window._dqErg;
+  if (erg) {
+    erg.server = urteil; erg.satz = satz; erg.da = true;
+    if (erg.gezeigt) _dqErgebnisZeigen(erg);
+    return;
+  }
+  // Schon wieder geöffnet, bevor das Urteil kam: die Ansicht neu zeichnen, statt es unter „Richtig" zu hängen.
+  if (window._dqWieder) { try { showDqResult(dqGetToday()); } catch(_){} return; }
+  // Ohne eigenes Ergebnis (Zeitablauf): nur der Satz, und nur wenn es etwas zu sagen gibt.
+  var alt = document.getElementById('dq-server-urteil');
+  if (alt) alt.remove();
+  satz = satz || (urteil ? _dqUrteil(clientCorrect, urteil).satz : '');
+  var res = document.getElementById('dq-result');
+  if (satz && res) res.insertAdjacentHTML('beforeend', _dqUrteilSatzHtml(satz));
 }
 window._dqServerUrteil = _dqServerUrteil;
 
 function dqShowPostAnswerActions(prefilledExpl) {
+  try { _gsQuizFotoAufloesen(); } catch (_) {}
+  try { document.getElementById('dq-result').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {}   // mit Foto liegt das Ergebnis sonst unter dem Rand
   var container = document.getElementById('dq-post-actions');
   if (!container) {
     // Container neben dem Ergebnis einfügen
@@ -15743,12 +16016,14 @@ function showDqResult(data) {
   var stEl   = document.getElementById('dq-streak-info');
   if (!modal || !qEl) return;
 
-  if (iconEl) iconEl.textContent = data.correct ? '✅' : '❌';
+  window._dqErg = null; window._dqWieder = true;
+  var urt = _dqUrteil(data.correct, data.serverUrteil);
+  if (iconEl) iconEl.textContent = urt.stand === 'richtig' ? '✅' : (urt.stand === 'falsch' ? '❌' : urt.emoji);
   // v23.50: Zeige die Original-Frage statt Platzhalter, wenn verfügbar
   qEl.textContent = data.qText || 'Heute bereits gespielt!';
-  if (stEl) stEl.innerHTML = data.correct
-    ? '🎉 Richtig beantwortet · +' + (data.points||0) + ' Punkte'
-    : '😔 Falsch oder Zeit abgelaufen';
+  if (stEl) stEl.textContent = urt.stand === 'richtig'
+    ? '🎉 Richtig beantwortet' + (data.points > 0 ? ' · +' + (data.points | 0) + ' Punkte' : '')
+    : (urt.stand === 'falsch' ? '😔 Falsch oder Zeit abgelaufen' : urt.emoji + ' ' + urt.titel);
   if (opEl) opEl.innerHTML = '';
   // v23.50: Kontext wiederherstellen, damit KI-Erklärung sauber arbeitet
   if (data.correctAnswer) _dqCorrect = data.correctAnswer;
@@ -15763,12 +16038,8 @@ function showDqResult(data) {
     var _nf = (typeof dqNaechsteFrage === 'function') ? dqNaechsteFrage() : null;
     lines.push('<div style="font-size:var(--fs-md);color:rgba(255,255,255,.75);margin-top:4px;">' +
       gsEscHtml(_nf ? _gsSatz('Nächste Frage um {1} Uhr 🌙', _nf.zeit) : _gsSatz('Nächste Frage morgen 🌙')) + '</div>');
-    // v32.65: das Urteil des Servers (siehe _dqServerUrteil) auch beim Wiederoeffnen.
-    if (data.serverUrteil === 'nicht_angekommen') {
-      lines.push('<div id="dq-server-urteil" role="status" style="font-size:var(--fs-sm);color:#ffcc80;margin-top:6px;line-height:1.4;">📵 Die Antwort ist nicht beim Server angekommen — in der Rangliste zählt sie nicht.</div>');
-    } else if ((data.serverUrteil === 'richtig' || data.serverUrteil === 'falsch') && (data.serverUrteil === 'richtig') !== !!data.correct) {
-      lines.push('<div id="dq-server-urteil" role="status" style="font-size:var(--fs-sm);color:#ffcc80;margin-top:6px;line-height:1.4;">⚠️ Der Server wertet diese Antwort als ' + data.serverUrteil + ' — in der Rangliste zählt sein Urteil.</div>');
-    }
+    // v32.65: das Urteil des Servers auch beim Wiederoeffnen — dieselbe Lesart wie im Ergebnis (_dqUrteil).
+    if (urt.satz) lines.push(_dqUrteilSatzHtml(urt.satz));
     lines.push('<div style="font-size:var(--fs-md);margin-top:8px;font-weight:800;color:rgba(255,255,255,.9);">Gesamt: ' + stats.points + ' Punkte · 🔥 ' + ((typeof dqSerie === 'function') ? dqSerie(stats) : (stats.streak|0)) + ' Tage</div>');
     res.innerHTML = '<div style="text-align:center;padding:8px;">' + lines.join('') + '</div>';
     // Alte getrennte Rangliste-Button ausblenden — wir haben jetzt dqShowPostAnswerActions
@@ -17433,6 +17704,16 @@ window.GS_I18N_JS_STRINGS = {
   'quiz_points_today':         'Punkte heute',
   'quiz_timeout':              'Zeit abgelaufen',
   'quiz_incorrect':            'Nicht ganz richtig',
+  'quiz_wird_gewertet':        'Wird gewertet…',
+  'quiz_urteil_richtig':       'Richtig!',
+  'quiz_urteil_falsch':        'Falsch',
+  'quiz_urteil_nicht_gezaehlt':'Nicht gezählt',
+  'quiz_urteil_nicht_gezaehlt_satz':'Deine Antwort passt zur Lösung dieser Frage, der Server hat sie aber nicht als richtig gezählt. In der Rangliste zählt sie deshalb nicht.',
+  'quiz_urteil_gezaehlt':      'Als richtig gezählt',
+  'quiz_urteil_gezaehlt_satz': 'Der Server zählt diese Antwort als richtig. Das gilt auch für die Rangliste.',
+  'quiz_urteil_nicht_da':      '📵 Die Antwort ist nicht beim Server angekommen. In der Rangliste zählt sie deshalb nicht.',
+  'more_stat_quiz_richtig':    'Quiz richtig',
+  'more_stat_quiz_geraet':     'Quiz richtig (nur dieses Gerät)',
   'quiz_already_answered':     'Heute schon beantwortet',
   'quiz_next_in':              'Nächste Frage in',
   'unit_h':                    'h',
@@ -21463,41 +21744,6 @@ async function mktDelete(id) {
   showProfileToast('Inserat gelöscht', 'info');
 }
 
-// ══ BEWÄSSERUNGS-ERINNERUNG ═══════════════════════════════════
-function gsCheckWaterNeeded() {
-  // v33.72: hier stand eine EIGENE Faelligkeitsrechnung — `lastDone +
-  // intervalDays * 86400000`. `lastDone` ist seit v26.51 ein ISO-String
-  // (gsQuickDone): Zeichenkette + Zahl ergibt eine Zeichenkette, der Vergleich
-  // war immer falsch, und der Banner ist kein einziges Mal erschienen. Sie
-  // kannte ausserdem weder die Garten-Pflanzungen (v32.47) noch „Verschieben"
-  // (v32.46) noch den Sensor (v32.53). Es gibt EINE Rechnung (KALENDER-V1):
-  // gsGetDueTasks. Gezeigt wird, was HEUTE faellig oder ueberfaellig ist —
-  // die Zahl gehoert zum Titel („N Pflanzen giessen!", v32.85).
-  var banner = document.getElementById('garden-water-banner');
-  if (!banner) return;
-  var needy = [];
-  try {
-    var _seen = {};
-    (typeof gsGetDueTasks === 'function' ? gsGetDueTasks() : []).forEach(function (e) {
-      if (!e || e.key !== 'water' || e.days > 0 || !e.plant) return;
-      var id = e.plant.id || e.plant.name;
-      if (_seen[id]) return;
-      _seen[id] = 1; needy.push(e.plant);
-    });
-  } catch (_) { needy = []; }
-  if (needy.length > 0) {
-    banner.style.display = 'flex';
-    banner.innerHTML = '<span style="font-size:var(--fs-xl);">💧</span>' +
-      '<div style="flex:1;"><div style="font-size:var(--fs-md);font-weight:800;">' +
-        needy.length + ' Pflanze' + (needy.length>1?'n':'') + ' giessen!' +
-      '</div><div style="font-size:var(--fs-sm);opacity:.8;">' +
-        needy.map(function(p){return escHtml(p.name||p.nick||_gsEmoji(p.emoji,'🌿'));}).slice(0,3).join(', ') +   // v33.59: Name/Emoji sind Fremdtext
-      '</div></div>' +
-      '<button onclick="document.getElementById(\'garden-water-banner\').style.display=\'none\'" style="background:none;border:none;color:#fff;font-size:var(--fs-xl);cursor:pointer;">✕</button>';
-  } else {
-    banner.style.display = 'none';
-  }
-}
 
 // ══ ÄHNLICHE ARTEN ═══════════════════════════════════════════
 function gsFindSimilar(sp, count) {
@@ -22711,7 +22957,6 @@ function gsUpdateMoreStats() {
   var favCount = (_gsListeLesen('ps_favs', true) || []).length + (_gsListeLesen('gs_recipe_favs', true) || []).length;
   var xpRaw = typeof gsGetXP === 'function' ? gsGetXP() : 0;
   var xp = Number.isFinite(xpRaw) ? xpRaw : 0;
-  var stats = typeof dqGetStats === 'function' ? dqGetStats() : {};
   var total = typeof DB !== 'undefined' ? DB.length : 4330;
   var scansTotal = scanCount + confirmed;
   if (!Number.isFinite(scansTotal)) scansTotal = 0;
@@ -22723,13 +22968,13 @@ function gsUpdateMoreStats() {
     'more-xp-count':   xp,
     // v31.54: 'more-stat-total' entfernt — Element gibt es nicht. Die
     // Gesamtzahl steht jetzt in der Aufschluesselung und im Ueber-Dialog.
-    'more-quiz-correct': (stats.correct||0) + '/' + (stats.total||0),
     'stat-scans': scansTotal,
   };
   Object.keys(els).forEach(function(id) {
     var el = document.getElementById(id);
     if (el) el.textContent = String(els[id]);
   });
+  _dqQuoteZeigen(); dqStandHolen();   // eine Quote, dieselbe wie in der Rangliste (dqQuote)
   // Streak über zentralen Renderer — garantiert überall identisch
   try { if (typeof gsRenderStreakEverywhere === 'function') gsRenderStreakEverywhere(); } catch(e){}
   if (typeof gsGetLevel === 'function') {
@@ -24261,8 +24506,8 @@ async function openDqRanking() {
     // eine Punkte-Spalte gibt es dort nicht).
     localEntry = {
       username: myName,
-      correct: stats.correct || 0,
-      attempts: stats.total || 0,
+      correct: dqQuote().richtig,
+      attempts: dqQuote().versuche,
       streakMax: stats.bestStreak || 0,   // Cloud liefert streak_max — vorher stand hier der LAUFENDE Streak
       isMe: true,
     };
@@ -26621,8 +26866,9 @@ function renderDailyQuizTeaser() {
       // Countdown bis zum naechsten Quiz-Tag — der ist UTC (dqNaechsteFrage)
       var _nf = (typeof dqNaechsteFrage === 'function') ? dqNaechsteFrage() : { std: 0, min: 0, zeit: '' };
       var hrs = _nf.std, min = _nf.min;
-      var icon = todayData.correct ? '✅' : '⏱️';
-      var status = todayData.correct
+      var urt = _dqUrteil(todayData.correct, todayData.serverUrteil);
+      var icon = urt.stand === 'richtig' ? '✅' : (urt.stand === 'falsch' ? '⏱️' : urt.emoji);
+      var status = (urt.stand === 'nicht_gezaehlt' || urt.stand === 'gezaehlt') ? gsEscHtml(urt.titel) : todayData.correct
         ? '+' + (todayData.points||0) + ' ' + _t('quiz_points_today','Punkte heute')
         : (todayData.timeout ? _t('quiz_timeout','Zeit abgelaufen') : _t('quiz_incorrect','Nicht ganz richtig'));
       qEl.innerHTML = icon + ' ' + _t('quiz_already_answered','Heute schon beantwortet');
@@ -29631,10 +29877,9 @@ var GS_VOLLBILD_OVERLAYS = [
   { id: 'modal-light',             zu: 'closeLightMeter' },
   { id: 'modal-light-pro10',       zu: 'gsLightPro10Close' },
   { id: 'modal-lux-calib',         zu: 'gsLuxCloseCalibModal' },
-  // v33.126: „Mehr" und der Aufgaben-Zettel. Bei offenem Menue wechselte „Zurueck" den Tab darunter,
+  // v33.126: „Mehr". Bei offenem Menue wechselte „Zurueck" den Tab darunter,
   // auf der Startseite schloss es die App. Das Menue gilt mit `.open` als offen, nicht mit display (300 ms Ausgleiten).
-  { id: 'main-menu',               zu: 'closeMainMenu', klasse: 'open', leiste: true },
-  { id: 'gs-task-note-pop',        zu: 'gsToggleTaskNote', leiste: true }
+  { id: 'main-menu',               zu: 'closeMainMenu', klasse: 'open', leiste: true }
 ];
 var GS_VOLLBILD_OHNE_ZURUECK = {
   'gs-onboarding': 'Der Erst-Start hat eine eigene Schritt-Logik. Ein Zurueck mitten darin liesse ein halb eingerichtetes Konto zurueck — er bringt seinen eigenen Zurueck-Schritt mit.'
@@ -30029,8 +30274,6 @@ function switchTab(t, btn) {
   _gsFensterWeg();
   // v30.85: Aufgaben-Notizzettel nur auf „Meine Pflanzen" zeigen — beim Verlassen
   // zuklappen, beim Betreten neu zeichnen (nach dem Screen-Wechsel).
-  try { if (typeof gsToggleTaskNote === 'function') gsToggleTaskNote(true); } catch(_){}
-  setTimeout(function(){ try { if (typeof gsRenderTaskNote === 'function') gsRenderTaskNote(); } catch(_){} }, 60);
   // Same-Tab: Scroll-to-Top + Smart Action
   if (typeof _gsCurrentTab !== 'undefined' && _gsCurrentTab === t) {
     if (typeof gsSameTabAction === 'function') gsSameTabAction(t);
@@ -30122,15 +30365,16 @@ function switchTab(t, btn) {
     if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected','false');
   });
 
-  if (mainTabs.includes(t)) {
-    const tabEl = document.getElementById('tab-' + t);
+  const leiste = (t === 'garden') ? 'favs' : t;   // v33.140: der Garten ist die zweite Seite von „Pflanzen"
+  if (mainTabs.includes(leiste)) {
+    const tabEl = document.getElementById('tab-' + leiste);
     if (tabEl) {
       tabEl.classList.add('active');
       if (tabEl.getAttribute('role') === 'tab') tabEl.setAttribute('aria-selected','true');
     }
   }
   // Highlight menu tab if navigating to secondary screens
-  if (!mainTabs.includes(t)) {
+  if (!mainTabs.includes(leiste)) {
     const menuTab = document.getElementById('tab-menu');
     if (menuTab) menuTab.classList.add('active');
   }
@@ -30147,6 +30391,7 @@ function switchTab(t, btn) {
     if (typeof renderList === 'function') setTimeout(renderList, 50);
     if (typeof gsRenderRecentSearches === 'function') gsRenderRecentSearches();
   }
+  if (t === 'favs' || t === 'garden') { try { gsFavsUpdateSubCounts(); } catch(_){} }
   if (t === 'favs') { try { renderFavs(); updatePlantStat(); } catch(_){} }
   if (t === 'home') {
     initHomeBoard();
@@ -30157,7 +30402,6 @@ function switchTab(t, btn) {
     try { setTimeout(function(){ if (typeof gsHomeRenderTopPicks === 'function') gsHomeRenderTopPicks(); }, 600); } catch(_){}
   }
   if (t === 'garden') { if (typeof gsUpdateGartenWidgets === 'function') setTimeout(gsUpdateGartenWidgets, 100);
-    if(typeof gsCheckWaterNeeded==="function") setTimeout(gsCheckWaterNeeded,100);
     // v23.54: Wetter zwingend neu laden beim Öffnen — zentraler Standort
     if (typeof loadGardenWeather === 'function') { try { loadGardenWeather(true); } catch(e){} }
     if (typeof gsCheckFrostWarning === 'function') { try { setTimeout(gsCheckFrostWarning, 600); } catch(e){} }
@@ -31943,7 +32187,6 @@ function gsSensorAufgabenAbgleich() {
     if (speichern.myPlants || speichern.plantings) {
       try { if (typeof scheduleAllNotifications === 'function') scheduleAllNotifications(); } catch (_) {}
       try { if (typeof gsRenderNotifBadge === 'function') gsRenderNotifBadge(); } catch (_) {}
-      try { if (typeof gsRenderTaskNote === 'function') gsRenderTaskNote(); } catch (_) {}
       try { if (typeof gsRenderDayPlan === 'function') gsRenderDayPlan(); } catch (_) {}
     }
   } catch (_) {}
@@ -34300,106 +34543,20 @@ function gsNotifAckBadge(){
 // und ungelesene Mitteilungen — weil die Glocke der eine feste Ort für beides ist.
 // Bewusst andere Zählung als der Menü-Badge: hier zählen fällige Aufgaben immer
 // mit, auch wenn der Badge schon quittiert wurde (eine offene Aufgabe bleibt offen).
-// ═══ v30.85: AUFGABEN-NOTIZZETTEL („Meine Pflanzen") ═══════════════
-// User-Wunsch: „Aufgaben sollen wie eine Notiz am Rande stehen, aufploppen,
-// zeigen was ansteht — und nach dem Abhaken ins Archiv wandern."
-// Der Zettel erscheint nur auf dem Pflanzen-Tab und nur bei offenen Aufgaben.
-// Abhaken läuft über gsNcDoneTask → gsQuickDone (echtes Erledigen inkl.
-// Cloud-Sync); erledigt = sichtbar im Center-Tab „Erledigt".
-function gsRenderTaskNote(){
-  var note = document.getElementById('gs-task-note');
-  var pop  = document.getElementById('gs-task-note-pop');
-  if (!note) return;
-  var onFavs = false;
-  try {
-    var sc = document.getElementById('screen-favs');
-    onFavs = !!(sc && sc.classList.contains('active'));
-  } catch(_){}
-  var tasks = (typeof gsGetDueTasks === 'function') ? gsGetDueTasks() : [];
-  var due = tasks.filter(function(t){ return t.days <= 0; });
-  // v32.49: solange der Zettel sichtbar ist, bekommen die Pflanzenkarten
-  // rechts Luft — gemessen (412 px): bei 1 und 3 faelligen Aufgaben lag der
-  // Zettel (x ab 367) genau ueber dem Pfeil der ersten Karte (x bis 381).
-  // Der Zettel wandert mit der Liste (position:fixed in einem animierten
-  // Vorfahren wirkt wie absolute), also hilft kein anderer top-Wert — die
-  // Karte muss dem Zettel Platz lassen, nicht umgekehrt.
-  try { document.body.classList.toggle('gs-zettel-da', !!(onFavs && due.length)); } catch(_){}
-  if (!onFavs || !due.length) {
-    note.style.display = 'none';
-    if (pop) { pop.style.display = 'none'; pop.innerHTML = ''; }
-    note.classList.remove('gs-note-open');
-    return;
-  }
-  note.style.display = 'flex';
-  var cnt = document.getElementById('gs-task-note-cnt');
-  if (cnt) cnt.textContent = String(due.length);
-  note.setAttribute('aria-label', due.length + ' offene Aufgabe' + (due.length===1?'':'n') + ' anzeigen');
-  // Wenn der Zettel offen ist, Inhalt frisch zeichnen
-  if (pop && pop.style.display !== 'none') gsRenderTaskNotePop();
-}
-window.gsRenderTaskNote = gsRenderTaskNote;
-
-function gsRenderTaskNotePop(){
-  var pop = document.getElementById('gs-task-note-pop');
-  if (!pop) return;
-  var esc = (typeof escHtml === 'function') ? escHtml : function(s){ return String(s||''); };
-  var due = ((typeof gsGetDueTasks === 'function') ? gsGetDueTasks() : []).filter(function(t){ return t.days <= 0; });
-  if (!due.length) { pop.style.display = 'none'; pop.innerHTML = ''; return; }
-  var html = '<h4>📋 Heute zu tun (' + due.length + ')</h4>';
-  due.slice(0, 8).forEach(function(t){
-    var when = t.days < 0 ? 'seit ' + (-t.days) + ' Tag' + (t.days === -1 ? '' : 'en') : 'heute';
-    html += '<div class="gs-nc-task" style="margin-bottom:6px;">' +
-      '<button type="button" class="gs-nc-check" aria-label="Erledigt" onclick="gsNcDoneTask(this,\'' + _gsOcStr(t.plant.id) + '\',\'' + _gsOcStr(t.key) + '\')">✓</button>' +
-      '<div class="gs-nc-task-body" onclick="gsNcDoneTask(this.parentElement.querySelector(\'.gs-nc-check\'),\'' + _gsOcStr(t.plant.id) + '\',\'' + _gsOcStr(t.key) + '\')">' +
-        '<div class="gs-nc-task-name">' + _gsEmoji(t.plant.emoji, '🌿') + ' ' + esc(t.plant.name) + '</div>' +
-        '<div class="gs-nc-task-sub">' + (t.def.icon||'') + ' ' + esc(t.def.name||t.key) + ' · <span class="urgent">' + when + '</span></div>' +
-      '</div>' +
-    '</div>';
-  });
-  if (due.length > 8) html += '<div style="font-size:var(--fs-sm);color:var(--muted);text-align:center;padding:2px 0 6px;">+ ' + (due.length - 8) + ' weitere</div>';
-  html += '<button type="button" class="gs-notif-openall" style="border-top:1px solid var(--border);margin-top:4px;" onclick="gsToggleTaskNote(true);if(typeof gsOpenNotifCenter===\'function\')gsOpenNotifCenter(\'done\');">🗂️ Archiv ansehen →</button>';
-  pop.innerHTML = html;
-  pop.style.display = 'block';
-}
-
-function gsToggleTaskNote(forceClose){
-  var pop = document.getElementById('gs-task-note-pop');
-  var note = document.getElementById('gs-task-note');
-  if (!pop) return;
-  var isOpen = pop.style.display !== 'none' && pop.innerHTML !== '';
-  if (isOpen || forceClose === true) {
-    pop.style.display = 'none'; pop.innerHTML = '';
-    if (note) note.classList.remove('gs-note-open');
-  } else {
-    try { if (typeof gsHaptic === 'function') gsHaptic('tap'); } catch(_){}
-    gsRenderTaskNotePop();
-    if (note) note.classList.add('gs-note-open');
-  }
-}
-window.gsToggleTaskNote = gsToggleTaskNote;
-// v33.126: Tipp daneben schliesst das Aufgaben-Fenster. Bisher ging es nur ueber den Zettel zu, und den verdeckt es.
-// capture: ein Haken im Fenster zeichnet es neu, danach haengt e.target nicht mehr im Dokument.
-document.addEventListener('click', function(e){
-  var pop = document.getElementById('gs-task-note-pop');
-  if (!pop || pop.style.display === 'none' || !pop.innerHTML) return;
-  if (e.target && e.target.closest && e.target.closest('#gs-task-note-pop, #gs-task-note')) return;
-  gsToggleTaskNote(true);
-}, true);
-
 function gsRenderBellBadge(){
   var el = document.getElementById('gs-bell-badge');
   if (!el) return;
   var n = 0;
   try {
-    var tasks = (typeof gsGetDueTasks === 'function') ? gsGetDueTasks().filter(function(t){ return t.days <= 0; }).length : 0;
+    // v33.140: nur Mitteilungen. Die Aufgaben zählt das Abzeichen am Reiter „Pflanzen" — beide zusammen zählten sie doppelt.
     var news  = (typeof gsCollectNotifs === 'function')
       ? gsCollectNotifs().filter(function(x){ return x.type !== 'scan' && x.type !== 'level'; }).length : 0;
-    n = tasks + news;
+    n = news;
   } catch(_){ n = 0; }
   if (n > 0){
     el.textContent = n > 99 ? '99+' : String(n);
     el.style.display = 'flex';
-    el.setAttribute('aria-label', n + ' offene Aufgabe' + (n===1?'':'n') + ' und Mitteilungen');
+    el.setAttribute('aria-label', n === 1 ? _gsSatz('1 neue Mitteilung') : _gsSatz('{1} neue Mitteilungen', n));
   } else {
     el.style.display = 'none';
     el.removeAttribute('aria-label');
@@ -34557,7 +34714,7 @@ function gsNcRender(){
   if (!body) return;
   var esc = (typeof escHtml === 'function') ? escHtml : function(s){ return String(s||''); };
   var tab = window._gsNcTab || 'new';
-  var tasks = gsGetDueTasks();
+  var tasks = gsGetDueTasks().filter(function (x) { return x.days <= 0; });
   var news = gsCollectNotifs();
 
   // Tabs + Kopf-Zähler
@@ -34567,37 +34724,18 @@ function gsNcRender(){
     if (tNew) tNew.classList.toggle('active', tab === 'new');
     if (tDone) tDone.classList.toggle('active', tab === 'done');
     var cnt = document.getElementById('gs-nc-cnt-new');
-    var total = tasks.length + news.length;
+    var total = news.length;
     if (cnt) { cnt.textContent = String(total); cnt.style.display = total > 0 ? 'inline-block' : 'none'; }
     var sub = document.getElementById('gs-nc-sub');
-    if (sub) sub.textContent = total > 0
-      ? (tasks.length + ' Aufgabe' + (tasks.length === 1 ? '' : 'n') + ' · ' + news.length + ' Mitteilung' + (news.length === 1 ? '' : 'en'))
-      : 'Alles erledigt 🎉';
+    if (sub) sub.textContent = !total ? _gsSatz('Keine neuen Mitteilungen') : total === 1 ? _gsSatz('1 neue Mitteilung') : _gsSatz('{1} neue Mitteilungen', total);
   } catch(_){}
 
   var html = '';
   if (tab === 'new') {
-    // ── Aufgaben ──
+    // ── Aufgaben: eine Zeile, die hinführt — die Liste selbst steht in „Heute" (v33.140) ──
     if (tasks.length) {
-      html += '<div class="gs-nc-sec">📋 Aufgaben <span style="font-weight:700;text-transform:none;letter-spacing:0;">(' + tasks.length + ')</span></div>';
-      tasks.forEach(function(t){
-        var when = t.days < 0 ? '<span class="urgent">seit ' + (-t.days) + ' Tag' + (t.days === -1 ? '' : 'en') + ' fällig</span>'
-                 : t.days === 0 ? '<span class="urgent">heute fällig</span>'
-                 : t.days === 1 ? 'morgen fällig' : 'in ' + t.days + ' Tagen';
-        html += '<div class="gs-nc-task' + (t.days <= 0 ? ' gs-nc-urgent' : '') + '">' +
-          '<button type="button" class="gs-nc-check" aria-label="Erledigt" onclick="gsNcDoneTask(this,\'' + _gsOcStr(t.plant.id) + '\',\'' + _gsOcStr(t.key) + '\')">✓</button>' +
-          '<div class="gs-nc-task-body" onclick="gsNcDoneTask(this.parentElement.querySelector(\'.gs-nc-check\'),\'' + _gsOcStr(t.plant.id) + '\',\'' + _gsOcStr(t.key) + '\')">' +
-            '<div class="gs-nc-task-name">' + _gsEmoji(t.plant.emoji, '🌿') + ' ' + esc(t.plant.name) + '</div>' +
-            '<div class="gs-nc-task-sub">' + (t.def.icon||'') + ' ' + esc(t.def.name||t.key) + ' · ' + when +
-              // v31.84: Wenn es geregnet hat, steht die gemessene Menge hier.
-              // Die Aufgabe bleibt — entschieden wird nicht fuer den Menschen.
-              (t.regen ? '<span class="gs-nc-regen">\ud83c\udf27\ufe0f ' + t.regen.mm +
-                ' mm Regen heute \u2014 kann warten</span>' : '') +
-              (t.sensor ? '<span class="gs-nc-regen">\ud83d\udcf6 ' + (typeof gsEscHtml === 'function' ? gsEscHtml(t.sensor) : t.sensor) + '</span>' : '') + '</div>' +
-          '</div>' +
-          '<button type="button" class="gs-nc-ghost" title="1 Tag verschieben" onclick="event.stopPropagation();gsSnoozeTask(\'' + _gsOcStr(t.plant.id) + '\',\'' + _gsOcStr(t.key) + '\',1);setTimeout(gsNcRender,400);">⏰</button>' +
-        '</div>';
-      });
+      html += '<button type="button" class="gs-nc-heute" onclick="closeModal(\'modal-notif-center\');setTimeout(gsHeuteOeffnen,250)"><span aria-hidden="true">🌿</span><span>' +
+        esc(tasks.length === 1 ? _gsSatz('1 Aufgabe wartet unter „Heute“') : _gsSatz('{1} Aufgaben warten unter „Heute“', tasks.length)) + '</span><span aria-hidden="true">›</span></button>';
     }
     // ── Mitteilungen, nach Tag gruppiert ──
     if (news.length) {
@@ -34621,10 +34759,10 @@ function gsNcRender(){
         '</div>';
       });
     }
-    if (!tasks.length && !news.length) {
-      html = '<div class="gs-nc-empty"><div class="big">🧘</div>' +
-        '<div class="t">Alles erledigt</div>' +
-        '<div class="s">Keine offenen Aufgaben, keine neuen Mitteilungen.<br>Der Verlauf wartet im Tab «Erledigt».</div></div>';
+    if (!news.length) {
+      html += '<div class="gs-nc-empty"><div class="big">🧘</div>' +
+        '<div class="t">Alles gelesen</div>' +
+        '<div class="s">Keine neuen Mitteilungen.<br>Der Verlauf wartet im Tab «Erledigt».</div></div>';
     }
   } else {
     // ── Tab "Erledigt": Pflege-Verlauf + gelesene Mitteilungen ──
@@ -45490,111 +45628,15 @@ function toggleFav(id){
 function renderFavs(){
   renderMyPlants();
   // v26.90: Sub-Tab-Switcher (🏠 Wohnung | 🌳 Garten) initialisieren/wiederherstellen
-  try { if (typeof gsFavsInitSub === 'function') gsFavsInitSub(); } catch(_){}
+  try { gsFavsUpdateSubCounts(); } catch(_){}
 }
 
-// ═══ v26.90: Sub-Tab-Switcher 🏠 Wohnung | 🌳 Garten im Pflanzen-Screen ═══
+// Die zwei Zahlen in der Leiste „Wohnung | Garten" — sie steht auf beiden Seiten (v33.140).
 function gsFavsUpdateSubCounts(){
-  var inEl = document.getElementById('favs-cnt-indoor');
-  var outEl = document.getElementById('favs-cnt-outdoor');
-  if (inEl) inEl.textContent = (typeof myPlants !== 'undefined' && Array.isArray(myPlants)) ? myPlants.length : 0;
-  if (outEl) outEl.textContent = (typeof plantings !== 'undefined' && Array.isArray(plantings)) ? plantings.length : 0;
+  var z = { wohnung: Array.isArray(myPlants) ? myPlants.length : 0, garten: (typeof plantings !== 'undefined' && Array.isArray(plantings)) ? plantings.length : 0 };
+  document.querySelectorAll('.gs-bereich-n').forEach(function (el) { el.textContent = String(z[el.getAttribute('data-n')] || 0); });
 }
 window.gsFavsUpdateSubCounts = gsFavsUpdateSubCounts;
-
-window.gsFavsSwitchSub = function(mode, btn){
-  var indoor = document.getElementById('favs-content-indoor');
-  var outdoor = document.getElementById('favs-content-outdoor');
-  var bIn = document.getElementById('favs-sub-indoor');
-  var bOut = document.getElementById('favs-sub-outdoor');
-  if (!indoor || !outdoor) return;
-  var isIndoor = (mode !== 'outdoor');
-  indoor.style.display = isIndoor ? '' : 'none';
-  outdoor.style.display = isIndoor ? 'none' : '';
-  function setActive(b, active){
-    if (!b) return;
-    b.setAttribute('aria-selected', active ? 'true' : 'false');
-    b.style.borderColor = active ? 'var(--g-main)' : 'var(--border)';
-    b.style.background = active ? 'linear-gradient(135deg,rgba(45,138,45,.10),rgba(45,138,45,.03))' : 'var(--card)';
-    b.style.color = active ? 'var(--g-main)' : 'var(--text)';
-  }
-  setActive(bIn, isIndoor); setActive(bOut, !isIndoor);
-  if (!isIndoor) { try { gsFavsRenderOutdoor(); } catch(_){} }
-  try { gsStore.set('gs_favs_sub_mode', isIndoor ? 'indoor' : 'outdoor'); } catch(_){}
-  try { if (typeof gsHaptic === 'function') gsHaptic('light'); } catch(_){}
-};
-
-function gsFavsRenderOutdoor(){
-  var list = document.getElementById('favs-garden-inline-list');
-  if (!list) return;
-  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
-  var esc = (typeof escHtml === 'function') ? escHtml : function(s){ return String(s||''); };
-  // Kein Garten → Empty-State mit Anlegen-CTA
-  if (typeof gardens === 'undefined' || !Array.isArray(gardens) || !gardens.length) {
-    list.innerHTML = '<div class="gs-empty" style="padding:32px 20px;text-align:center;">' +
-      '<div class="gs-empty-icon" style="font-size:54px;">🌳</div>' +
-      '<div class="gs-empty-title" style="font-size:var(--fs-xl);font-weight:900;margin:6px 0;">' + _t('garden_empty_title','Noch kein Garten') + '</div>' +
-      '<div class="gs-empty-sub" style="font-size:var(--fs-md);margin:0 auto 18px;max-width:340px;line-height:1.5;">' + _t('garden_empty_hint','Lege einen Garten oder ein Beet an, um Outdoor-Pflanzen, Pflege-Plan und Ernte-Kalender zu nutzen.') + '</div>' +
-      '<button onclick="if(typeof openAddGarden===\'function\'){openAddGarden();}else if(typeof openModal===\'function\'){openModal(\'modal-add-garden\');}" style="display:inline-flex;align-items:center;gap:8px;padding:14px 22px;background:linear-gradient(135deg,#1f6b2f,#1a6a1a);color:#fff;border:none;border-radius:var(--r-lg);font-size:var(--fs-lg);font-weight:900;cursor:pointer;font-family:inherit;box-shadow:var(--elev-brand);-webkit-tap-highlight-color:transparent;"><span style="font-size:var(--fs-xl);">＋</span> ' + _t('btn_add_garden','Garten anlegen') + '</button>' +
-      '</div>';
-    return;
-  }
-  // Garten-Karten als kompakte Übersicht (deep-linkt in „Mein Garten" für volle Aktionen).
-  // Nicht-kollabierbar + KEINE gexpand-/gchev-IDs → vermeidet Duplikat-ID-Konflikt mit renderGarden().
-  var html = '';
-  for (var gi = 0; gi < gardens.length; gi++) {
-    var garden = gardens[gi];
-    var gid = garden.id;
-    var gPlantings = (typeof plantings !== 'undefined' && Array.isArray(plantings)) ? plantings.filter(function(p){ return p.gardenId === gid; }) : [];
-    html += '<div class="garden-card" style="margin-bottom:12px;">';
-    html += '<div class="garden-card-hdr" onclick="if(typeof switchTab===\'function\')switchTab(\'garden\')">';
-    // v31.82: Das Symbol sagt jetzt, was fuer ein Garten das ist. Vorher
-    // stand auf jeder Karte dieselbe Sonnenblume — huebsch, aber ohne
-    // Aussage; ein Gewaechshaus sah aus wie ein Balkon.
-    var _art = (typeof gsGartenArt === 'function') ? gsGartenArt(garden) : { icon: '\ud83c\udf3b', label: '' };
-    html += '<div class="garden-card-icon" title="' + esc(_art.label) + '">' + _art.icon + '</div>';
-    html += '<div class="garden-card-info">';
-    html += '<div class="garden-card-name">' + esc(garden.name||_t('garden_default_name','Mein Garten')) + '</div>';
-    html += '<div class="garden-card-meta">' + esc(garden.location||_t('garden_no_location','Kein Standort')) + ' · ' + gPlantings.length + ' ' + _t('unit_plants','Pflanzen') + '</div>';
-    html += '</div>';
-    html += '<div class="mpcard-chevron">›</div></div>';
-    html += '<div style="padding:8px 14px;">';
-    if (gPlantings.length) {
-      gPlantings.slice(0, 5).forEach(function(p){
-        var info = (typeof getPlantInfo === 'function') ? getPlantInfo(p.name) : null;
-        var emoji = (info && info.emoji) ? info.emoji : '🌱';
-        var dStr = '';
-        try { if (p.date) dStr = new Date(p.date).toLocaleDateString(gsLocale()); } catch(_){}
-        // v32.47: die dringendste Pflege-Aufgabe der Pflanzung — dieselbe Rechnung wie in „Wohnung"
-        var _u = (typeof gsGetMostUrgentTask === 'function') ? gsGetMostUrgentTask(p) : null;
-        var _udef = (_u && typeof TASK_DEFS !== 'undefined') ? _gsNachschlag(TASK_DEFS, _u.key, null) : null;   // v33.59: Prototypkette
-        var _uTxt = _udef ? ' · ' + _udef.icon + ' ' + _udef.name + ' ' + (typeof getDueLabel === 'function' ? getDueLabel(_u.days).text : '') : '';
-        html += '<div class="planting-row" onclick="if(typeof openPlantingDetail===\'function\')openPlantingDetail(\'' + _gsOcStr(p.id) + '\')">';
-        html += '<div class="planting-emoji">' + emoji + '</div>';
-        html += '<div class="planting-info"><div class="planting-name">' + esc(p.name||'') + '</div><div class="planting-meta">' + esc(_uTxt).replace(/^ · /, '') + (_uTxt && dStr ? ' · ' : '') + (dStr ? _t('planting_date_label','Gepflanzt:') + ' ' + dStr : '') + '</div></div>';
-        html += '</div>';
-      });
-      if (gPlantings.length > 5) {
-        html += '<div style="text-align:center;padding:6px 0;"><a href="#" onclick="event.preventDefault();if(typeof switchTab===\'function\')switchTab(\'garden\');" style="color:var(--g-main);font-size:var(--fs-sm);font-weight:700;text-decoration:none;">' + _t('view_all_pre','Alle') + ' ' + gPlantings.length + ' ' + _t('view_all_in_garden','in „Mein Garten" →') + '</a></div>';
-      }
-    } else {
-      html += '<div style="padding:10px 0;text-align:center;font-size:var(--fs-sm);color:var(--muted);">' + _t('garden_empty_plantings','Noch nichts gepflanzt.') + ' <a href="#" onclick="event.preventDefault();if(typeof openAddPlanting===\'function\')openAddPlanting(\'' + _gsOcStr(gid) + '\');" style="color:var(--g-main);font-weight:700;text-decoration:none;">＋ ' + _t('btn_plant_now','Einsetzen') + '</a></div>';
-    }
-    html += '<button class="mp-action-btn" onclick="if(typeof openAddPlanting===\'function\')openAddPlanting(\'' + _gsOcStr(gid) + '\')" style="width:100%;margin-top:6px;">' + _t('btn_add_planting','🌱 Pflanze hinzufügen') + '</button>';
-    html += '</div></div>';
-  }
-  list.innerHTML = html;
-}
-window.gsFavsRenderOutdoor = gsFavsRenderOutdoor;
-
-function gsFavsInitSub(){
-  gsFavsUpdateSubCounts();
-  var sub = 'indoor';
-  try { sub = gsStore.get('gs_favs_sub_mode', 'indoor') || 'indoor'; } catch(_){}
-  var btn = document.getElementById('favs-sub-' + sub);
-  if (btn && typeof gsFavsSwitchSub === 'function') gsFavsSwitchSub(sub, btn);
-}
-window.gsFavsInitSub = gsFavsInitSub;
 
 // MEINE PFLANZEN – Kernfunktionen
 
@@ -45696,10 +45738,10 @@ function _gsPushPromptHtml(){
     if (typeof gsSubscribeWebPush !== 'function') return '';
     if (typeof gsPushSupportStatus !== 'function' || !gsPushSupportStatus().ok) return '';
     if (typeof sbIsLoggedIn !== 'function' || !sbIsLoggedIn()) return '';
-    return '<div id="gs-push-prompt" style="display:flex;align-items:center;gap:10px;padding:11px 13px;margin-bottom:10px;background:linear-gradient(135deg,rgba(46,138,45,.12),rgba(46,138,45,.03));border:1px solid var(--g-light,#a5d6a7);border-radius:var(--r-md);">' +
+    return '<div id="gs-push-prompt" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:10px;background:var(--surface2);border-radius:var(--r-lg);">' +
       '<span style="font-size:var(--fs-2xl);flex-shrink:0;">🔔</span>' +
-      '<div style="flex:1;min-width:0;font-size:var(--fs-sm);line-height:1.4;color:var(--text);"><b>' + escHtml(_gsSatz('Erinnerungen aufs Handy?')) + '</b><br><span style="color:var(--muted);">' + escHtml(_gsSatz('Werde benachrichtigt, wenn Pflege ansteht — auch wenn die App zu ist.')) + '</span></div>' +
-      '<button onclick="event.stopPropagation();gsSubscribeWebPush();" style="flex-shrink:0;padding:8px 12px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;">' + escHtml(_gsSatz('Aktivieren')) + '</button>' +
+      '<div style="flex:1;min-width:0;font-size:var(--fs-sm);line-height:1.4;color:var(--text);"><b>' + escHtml(_gsSatz('Erinnerungen aufs Handy?')) + '</b></div>' +
+      '<button onclick="event.stopPropagation();gsSubscribeWebPush();" style="flex-shrink:0;min-height:34px;padding:6px 12px;background:transparent;color:var(--g-dark);border:1px solid var(--g-light);border-radius:99px;font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;">' + escHtml(_gsSatz('Aktivieren')) + '</button>' +
       // v33.59: aria-label steht hier AUSDRUECKLICH. Vorher trug der Knopf nur title="Schliessen"; die
       // Tastatur-Nachruestung kopierte ihn NACH dem Sprachdurchgang ins aria-label — in fr/it/en blieb
       // er deutsch. Gefunden vom ersten Pruefstandslauf mit angemeldeter Sitzung (die Frage erscheint
@@ -45796,7 +45838,7 @@ function renderMyPlants() {
         '<div class="gs-empty-title" style="font-size:var(--fs-xl);font-weight:900;margin-bottom:6px;">' + _t('mp_empty_indoor_title','Keine Zimmerpflanzen') + '</div>' +
         '<div class="gs-empty-sub" style="font-size:var(--fs-md);line-height:1.5;margin-bottom:20px;max-width:340px;margin-left:auto;margin-right:auto;">' + _t('mp_empty_indoor_sub','Deine Pflanzen stehen im Garten — im Reiter 🌳 findest du sie mit ihren Aufgaben.') + '</div>' +
         '<div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:0 auto;">' +
-          '<button onclick="if(typeof gsFavsSwitchSub===\'function\')gsFavsSwitchSub(\'outdoor\',document.getElementById(\'favs-sub-outdoor\'));" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:14px;background:linear-gradient(135deg,#1f6b2f,#1a6a1a);color:#fff;border:none;border-radius:var(--r-lg);font-size:var(--fs-lg);font-weight:900;cursor:pointer;font-family:inherit;box-shadow:var(--elev-brand);"><span style="font-size:var(--fs-2xl);">🌳</span> ' + _t('btn_to_garden_plants','Zum Garten') + ' (' + _nPl + ')</button>' +
+          '<button onclick="switchTab(\'garden\')" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:14px;background:linear-gradient(135deg,#1f6b2f,#1a6a1a);color:#fff;border:none;border-radius:var(--r-lg);font-size:var(--fs-lg);font-weight:900;cursor:pointer;font-family:inherit;box-shadow:var(--elev-brand);"><span style="font-size:var(--fs-2xl);">🌳</span> ' + _t('btn_to_garden_plants','Zum Garten') + ' (' + _nPl + ')</button>' +
           '<button onclick="openAddPlant()" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:14px;background:var(--card);color:var(--text);border:1.5px solid var(--border);border-radius:var(--r-lg);font-size:var(--fs-lg);font-weight:700;cursor:pointer;font-family:inherit;"><span style="font-size:var(--fs-2xl);">✍️</span> ' + _t('btn_add_manual','Manuell hinzufügen') + '</button>' +
         '</div></div>';
       return;
@@ -45824,7 +45866,6 @@ function renderMyPlants() {
   list.innerHTML = sortedPlants.map(function(p) { return gsNewPlantCard(p); }).join('');
   initPlantListDelegation();
   // v30.85: Notizzettel am Rand mitziehen (Anzahl offener Aufgaben)
-  try { if (typeof gsRenderTaskNote === 'function') gsRenderTaskNote(); } catch(_){}
   // v31.16: Der Tagesplan liest dieselben Pflanzen. Wird die Liste neu
   // gezeichnet (Login-Pull, Sync, Aenderung), muss die Startseite mitziehen —
   // sonst zeigt sie „noch keine Pflanze", waehrend nebenan zwoelf stehen.
@@ -47676,14 +47717,16 @@ function scheduleAllNotifications(){
   var alle = (typeof gsGetDueTasks === 'function') ? gsGetDueTasks() : [];
   alle = alle.filter(function(x){ return x && x.plant && !disabled[x.plant.id]; });
   var heute = alle.filter(function(x){ return x.days <= 0; }), morgen = alle.filter(function(x){ return x.days === 1; });
+  // v33.140: nach Pflegeart gebündelt, wie „Heute" — „💧 Giessen: Basilikum, Tomate +2 · 🌱 Düngen: Rose"
   function _text(liste){
-    var namen = liste.slice(0, 4).map(function(x){ return (x.plant.name || '?') + ' ' + ((typeof _GS_DP_VERB !== 'undefined' && _gsNachschlag(_GS_DP_VERB, x.key, null)) || String((x.def && x.def.name) || x.key).toLowerCase()) + (x.sensor ? ' \ud83d\udcf6' : ''); });
-    if (liste.length > 4) namen.push('+' + (liste.length - 4) + ' weitere');
-    return namen.join(' \u00b7 ');
+    var art = {}, reihe = [];
+    liste.forEach(function(x){ if (!art[x.key]) { art[x.key] = []; reihe.push(x.key); } art[x.key].push((x.plant.name || '?') + (x.sensor ? ' \ud83d\udcf6' : '')); });
+    return reihe.map(function(k){ var n = art[k], d = _gsNachschlag(TASK_DEFS, k, null) || { icon: '', name: k };
+      return (d.icon + ' ' + d.name).trim() + ': ' + n.slice(0, 3).join(', ') + (n.length > 3 ? ' +' + (n.length - 3) : ''); }).join(' \u00b7 ');
   }
   function _titel(liste, wann){
-    if (liste.length === 1) return '\ud83c\udf31 ' + (liste[0].plant.name || 'Pflanze') + ' \u2014 ' + ((liste[0].def && liste[0].def.icon) || '') + ' ' + ((liste[0].def && liste[0].def.name) || liste[0].key) + (wann === 'morgen' ? ' morgen' : ' f\u00e4llig');
-    return '\ud83c\udf31 ' + liste.length + ' Aufgaben ' + (wann === 'morgen' ? 'morgen' : 'f\u00e4llig');
+    if (liste.length === 1) return wann === 'morgen' ? _gsSatz('Morgen für {1}', liste[0].plant.name || '?') : _gsSatz('{1} braucht dich', liste[0].plant.name || '?');
+    return wann === 'morgen' ? _gsSatz('Morgen: {1} Aufgaben', liste.length) : _gsSatz('Heute: {1} Aufgaben', liste.length);
   }
   function _zeitpunkt(ms){
     var st = gsNotif.stille(Date.now() + ms);
@@ -87635,13 +87678,8 @@ function _gsPflanzungenAnzeigen() {
   try { if (typeof updatePlantStat === 'function') updatePlantStat(); } catch(_){}
   try { if (typeof gsRenderDayPlan === 'function') gsRenderDayPlan(); } catch(_){}
   try { if (typeof gsRenderNotifBadge === 'function') gsRenderNotifBadge(); } catch(_){}
-  try { if (typeof gsRenderTaskNote === 'function') gsRenderTaskNote(); } catch(_){}
   // v26.90: Sub-Tab-Counts + Inline-Garten-Liste (falls sichtbar) aktualisieren
   try { if (typeof gsFavsUpdateSubCounts === 'function') gsFavsUpdateSubCounts(); } catch(_){}
-  try {
-    var _oc = document.getElementById('favs-content-outdoor');
-    if (_oc && _oc.style.display !== 'none' && typeof gsFavsRenderOutdoor === 'function') gsFavsRenderOutdoor();
-  } catch(_){}
 }
 
 function savePlanting() {
@@ -89323,6 +89361,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.140', date: '23.12.2026',
+      headline: 'Ein Ort für deine Pflanzen, ruhigere Aufgaben unter „Heute“ und echte Fotos im Quiz',
+      summary: '„Meine Pflanzen“ und „Mein Garten“ teilen sich oben eine Leiste „Wohnung | Garten“; der Giess-Hinweis über dem Titel, der gelbe Notizzettel und der doppelte Menü-Eintrag sind weg. „Heute“ bündelt nach Pflegeart; Erledigtes lässt sich zurücknehmen, eine Zeile klappt auf: gestern erledigt, Erde noch feucht, verschieben, Abstand ändern, nicht mehr erinnern. Ist der Speicher voll, bleibt eine Aufgabe offen und die App sagt es. Die Glocke zählt nur noch Mitteilungen. Das Quiz zeigt echte Artenfotos mit Urheber und Lizenz, den Artnamen erst nach der Antwort; „Üben“ fragt „Was ist das?“ nur noch mit Foto. Nach der Tagesfrage steht die Erklärung einmal, und das Ergebnis wartet auf das Urteil des Servers.',
+      user_summary: 'Deine Pflanzen in Wohnung und Garten sind jetzt an einem Ort, die Aufgaben sind ruhiger und können mehr, und beim Üben erkennst du Arten an echten Fotos.',
+      user_items: [
+        {emoji:'🪴', bold:'Wohnung | Garten:', text:' oben umschalten statt suchen. Keine Aufgabe steht mehr über dem Titel.'},
+        {emoji:'✅', bold:'Heute:', text:' alles zum Giessen zusammen, alles zum Düngen zusammen. Vertippt? „Rückgängig“ steht unter „Erledigt“.'},
+        {emoji:'💧', bold:'Mehr pro Aufgabe:', text:' Zeile antippen: gestern erledigt, Erde noch feucht, verschieben oder den Abstand ändern.'},
+        {emoji:'📷', bold:'Üben mit Fotos:', text:' „Was ist das für eine Art?“ zeigt jetzt ein echtes Foto aus der Natur.'},
+      ],
+  },
+  {
     v: 'v33.137', date: '23.12.2026',
       headline: 'Pilz-Rezepte mit genug Garzeit, und jeder essbare Pilz nennt die Pilzkontrolle',
       summary: 'Sicherheit: Alle Pilz-Rezepte garen jetzt mindestens 15 Minuten (BfR 27/2026; BLV: keine rohen Pilze essen), Parasol 20 (Verordnung VLpH, Anhang 4), Morcheln 20 (Tox Info Suisse) und gemischte Pilze vorsichtshalber ebenfalls 20; das Trocknen nennt die Zeit für danach. Vorher garten 38 von 46 zu kurz oder nannten keine Zeit, fünf davon liessen die Pilze roh, und eins wollte giftige Pilze am Blauen beim Schnitt erkennen. Wer je ein Rezept gespeichert hatte, behielt auf seinem Gerät die alten Fassungen: Eingebaute Rezepte kommen jetzt immer aus der App, eigene Änderungen bleiben. Artenseite: Bei jedem Pilz, den die App als essbar zeigt, stehen jetzt Garzeit und Pilzkontrolle; bei 160 von 362 fehlte dort ein brauchbarer Hinweis. Auf 319 von 329 Seiten giftiger Arten stand keine Notrufnummer; jetzt steht auf jeder die 145 von Tox Info Suisse. Parasol, Safranschirmling, Perlpilz, Hexenröhrling und Rotstieliger Ledertäubling brauchen 20 Minuten, bei den ersten zwei gehört nur der Hut in die Pfanne. Artenliste: 240 Einträge berichtigt, davon 175 Pilze. 82 essbare Pilze nennen den giftigen Doppelgänger jetzt in der Warnung, zehn rieten zum Rohessen. Vor einem tödlichen Doppelgänger warnt dieselbe Wildart jetzt auf jeder Seite: Pfifferling, Champignon, Schafgarbe und Heidelbeere nannten ihn in einem Eintrag, im nächsten stand „keine bekannten Risiken“. Fichte und Tanne warnen neu vor der tödlichen Eibe, beim Bärlauch steht jetzt, dass der Geruch nichts beweist, und Doldenblütler unterscheiden giftig und tödlich. Dazu zwölf Pestos (Botulismus) und neun Quizfragen, vier davon hatten zwei richtige Antworten. Datenbank (ungeprüfte Entwürfe): Vierzehn gefährliche Rezepte und Heilmittel zeigt die App nicht mehr, darunter Alpenveilchen-Saft als Nasentropfen und eine Marmelade aus Maiglöckchen-Früchten, auch nicht in der Suche oder aus dem Speicher alter Geräte. 209 weitere tragen jetzt die Warnung der Artenliste zu ihren Pflanzen, bisher war es keins; Pilz-Rezepte nennen Garzeit und Pilzkontrolle, Pestos den Botulismus. Elf Pilz-Rezepte stehen nicht mehr in der Liste: zehn garen die Pilze nicht, eins enthält Rosskastanien. Kein Text im Pilz-Register rät noch zum Rohessen, in keiner Sprache. Tagesfakten und Tagesquiz: 21 Fakten und 47 Fragen mit gefährlichen Aussagen erscheinen nicht mehr, zum Beispiel der Geruch als „einzige zuverlässige Methode“ beim Bärlauch. Drei Prüffälle rechnen das nach („Gefahrentexte“, „Rezepte aus der Datenbank“, „Rezepte · ein eingebautes Rezept“).',
@@ -89561,18 +89611,6 @@ window.GS_RELEASES = [
         {emoji:'🔄', bold:'Auf deinen Geräten:', text:' das Profil reist mit deinem Konto und verschwindet beim Abmelden vom Gerät.'},
       ]
   },
-  {
-    v: 'v33.115', date: '22.12.2026',
-      headline: 'Eine andere Möglichkeit gewählt: die vorsichtigere Giftstufe gilt — wie beim direkten Scan',
-      summary: 'Gift-Fix. Wer beim Scan eine andere Möglichkeit wählt, den Namen korrigiert oder zur ersten Antwort zurückgeht, bekommt jetzt die höhere Giftstufe von Artenliste und Bestimmung. Bisher setzte die App dabei die Stufe der Artenliste ein, und die Prüfung sah die der Bestimmung nicht mehr: Bärlauch, den die Bestimmung mit Stufe 4 einstufte, hiess nach der Wahl „Ungiftig · Essbar Ja · stimmt überein“. Jetzt hält die Prüfung beide Angaben gegeneinander wie beim direkten Scan, „stimmt überein“ steht nur bei gleicher Stufe, neben einem „giftig“ der Bestimmung steht nie „Essbar Ja“, und der Scan-Verlauf speichert und zeigt die höhere Stufe. Dasselbe gilt jetzt beim direkten Scan: nannte die Bestimmung eine Giftstufe und zugleich „essbar“, stand „Essbar Ja“ neben „Stark giftig“, bei einer Art ausserhalb unserer Liste „Essbar · nicht geprüft“.',
-      user_summary: 'Wählst du beim Scan eine andere Möglichkeit, gilt jetzt die vorsichtigere Giftstufe — so wie beim direkten Scan.',
-      user_items: [
-        {emoji:'☠️', bold:'Die vorsichtigere Stufe gilt:', text:' wählst du eine andere Möglichkeit oder korrigierst den Namen, zeigt die Karte die höhere Giftstufe von Artenliste und Bestimmung. Bisher stand dort manchmal „Ungiftig“, obwohl die Bestimmung die Art als giftig einstufte.'},
-        {emoji:'🚫', bold:'Kein „Essbar“ neben „giftig“:', text:' stuft die Bestimmung eine Art giftiger ein als unsere Artenliste, oder steht die Art nicht darin, steht neben ihrer Giftstufe nicht mehr „Essbar“, auch beim direkten Scan.'},
-        {emoji:'🔎', bold:'Ehrlicher Abgleich:', text:' „stimmt mit unserer Artenliste überein“ steht nur noch, wenn beide Stufen gleich sind; sonst sagt die Karte, wer die Art giftiger einstuft.'},
-        {emoji:'🕘', bold:'Auch im Verlauf:', text:' der Scan-Verlauf zeigt dieselbe vorsichtigere Stufe wie die Karte.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -89783,7 +89821,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.137';
+var GS_VERSION = 'v33.140';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -98111,6 +98149,7 @@ function gsOnLogout() {
   // v32.68 (Audit A1): der globale Schluessel lebt nur im Arbeitsspeicher — und
   // stirbt mit der Sitzung. gs_global_api_mode steht in GS_USER_KEYS.
   try { window._gsGlobalKeyMem = ''; } catch(_){}
+  try { window._dqStandServer = null; window._dqStandLaeuft = null; window._dqErg = null; } catch(_){}   // Quiz-Stand und offenes Ergebnis der Person, die geht
   // Linas Gespräch im Arbeitsspeicher geht mit (der Spiegel gs_lina_verlauf geht über GS_USER_KEYS),
   // und ein offenes Lina-/Doktor-Fenster schliesst — sein Inhalt gehört der Person, die geht.
   // Brett 2026-11-24-f834: das Räumen ist ein WECHSEL des gezeigten Gesprächs (Lina 9) — sonst stand eine Antwort,
@@ -98277,7 +98316,7 @@ var GS_KEEP_ON_LOGOUT = [
   'gs_bl_month','gs_bl_tab','gs_bl_bee',
   'gs_ernte_unit','gs_ernte_view','gs_ernte_year',
   'gs_tb_filter','gs_tb_cat_selected','gs_sae_cat',
-  'gs_map_layer','gs_scan_mode','gs_favs_sub_mode','gs_nl_cat','gs_nl_pmode',
+  'gs_map_layer','gs_scan_mode','gs_nl_cat','gs_nl_pmode',
   'gs_market_cat','gs_market_sort','gs_market_region',
   'gs_market_price_min','gs_market_price_max',
   'gs_market_filter_organic','gs_market_filter_pestfree',
@@ -98462,7 +98501,7 @@ var GS_ABMELDEN_ANZEIGEN = { 'compose-avatar': '🌱' };
 // Beitrag oben im Feed — submitInlinePost laedt es hoch), window._gsListingPhotoB64 (submitListing
 // legt es ins Inserat), window._gsPostImage (Vorschau im Beitrags-Fenster). diagImageData leert
 // sein Oeffner selbst; igPhotoData gehoert zu einer Seite ohne Einstieg (#ig-post-screen).
-var GS_ABMELDEN_ENTWUERFE = ['_gsInlineEntwurfLeeren', 'clearListingPhoto', 'gsClearPostImage'];
+var GS_ABMELDEN_ENTWUERFE = ['_gsInlineEntwurfLeeren', '_gsHeuteVergessen', 'clearListingPhoto', 'gsClearPostImage'];
 
 function _gsAbmeldenFenster(){
   // 1. Die drei Familien, die auch gsZurueck kennt: dynamische Dialoge (ueber ihren eigenen
@@ -113212,8 +113251,8 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
 
 /* Status-Indikator links */
 .plant-card-status-ok     { border-left: 4px solid #4caf50; }
-.plant-card-status-soon   { border-left: 4px solid #ff9800; }
-.plant-card-status-overdue { border-left: 4px solid #f44336; }
+.plant-card-status-soon   { border-left: 4px solid #ffd54f; }
+.plant-card-status-overdue { border-left: 4px solid #ff9800; }
 .plant-card-status-new    { border-left: 4px solid #9e9e9e; }
 
 /* Card Header */
@@ -113260,10 +113299,7 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
   padding: 2px 8px 2px 6px;
   border-radius: var(--r-sm);
 }
-.plant-card-next-task.overdue {
-  background:var(--bg-danger-soft);
-  color:var(--c-danger);
-}
+.plant-card-next-task.overdue,
 .plant-card-next-task.soon {
   background:var(--bg-yellow-soft);
   color:var(--c-warn-d);
@@ -113297,11 +113333,7 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
   -webkit-tap-highlight-color: transparent;
 }
 .plant-task-btn:active { transform: scale(.93); }
-.plant-task-btn.due {
-  background:var(--bg-danger-soft);
-  border-color: #ef9a9a;
-  color:var(--c-danger);
-}
+.plant-task-btn.due,
 .plant-task-btn.soon {
   background:var(--bg-yellow-soft);
   border-color: #ffe082;
@@ -113403,24 +113435,75 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
 .gs-prof-foto { display: block; width: 100%; padding: 0; margin: 0; border: none; background: none; border-radius: var(--r-sm); cursor: zoom-in; font: inherit; }
 .gs-prof-fotos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); background: var(--surface2); }
 .gs-prof-fuss { border-top: 1px solid var(--border); padding-top: 8px; margin: 2px 0 0; }
-/* v33.133: „Heute" (gsHeuteOeffnen) — die Aufgaben an einem Ort */
-.gs-heute-kopf { padding-right: 34px; margin-bottom: 8px; }
-.gs-heute-titel { font-family: inherit; font-size: var(--fs-xl); font-weight: 900; color: var(--text); margin: 0 0 2px; }
-.gs-heute-zahl { font-size: var(--fs-sm); color: var(--muted); font-weight: 700; }
-.gs-heute-leiste { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px; }
-.gs-heute-sicht { display: flex; flex: 1; gap: 4px; }
-.gs-heute-sicht button { flex: 1; min-height: 36px; padding: 6px 8px; border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: var(--fs-sm); font-family: inherit; cursor: pointer; }
-.gs-heute-sicht button[aria-pressed="true"] { border-color: var(--g-main); background: var(--g-bg); color: var(--g-dark); }
-.gs-heute-knopf { min-width: 40px; min-height: 36px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: var(--fs-md); cursor: pointer; font-family: inherit; }
-.gs-heute-gruppe { margin-bottom: 12px; }
-/* Zwei Klassen: das Fenster liegt in .obox, und `.obox h3` (0,1,1) schlug eine einzelne Klasse (0,1,0) —
-   die Gruppen-Koepfe standen in Playfair Display, --fs-xl und --g-dark statt in dem Stil hier. */
-.gs-heute-fenster .gs-heute-gruppe-kopf { font-family: inherit; font-size: var(--fs-sm); font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: .4px; margin: 0 0 6px; }
-.gs-heute-n { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: var(--r-sm); background: var(--surface2); color: var(--text); text-align: center; }
-.gs-heute-liste { display: flex; flex-direction: column; gap: 6px; }
-.gs-heute-hinweis { font-size: var(--fs-xs); color: var(--text2); margin-top: 2px; }
-.gs-heute-leer { text-align: center; padding: 16px 12px; color: var(--text); font-size: var(--fs-md); background: var(--surface2); border-radius: var(--r-md); margin-bottom: 10px; line-height: 1.5; }
-.gs-heute-alle { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 10px; border-radius: var(--r-md); border: 1px solid var(--g-light); background: var(--g-bg); color: var(--g-dark); font-weight: 800; font-size: var(--fs-md); cursor: pointer; font-family: inherit; }
+/* v33.140: „Heute" (gsHeuteOeffnen) — Flächen statt Rahmen, Bernstein statt Rot, Platz zum Tippen */
+.gs-heute-kopf { padding-right: 52px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gs-heute-datum { font-size: var(--fs-sm); color: var(--muted); font-weight: 700; }
+.gs-heute-titel { font-family: 'Playfair Display', serif; font-size: var(--fs-3xl, 28px); font-weight: 900; line-height: 1.15; color: var(--text); margin: 0 0 2px; }
+.gs-heute-zahl { font-size: var(--fs-sm); color: var(--text2); font-weight: 600; }
+.gs-heute-ring { position: relative; width: 58px; height: 58px; flex-shrink: 0; }
+.gs-heute-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gs-heute-ring circle { fill: none; stroke: var(--surface2); stroke-width: 5; }
+.gs-heute-ring .voll { stroke: var(--g-main); stroke-linecap: round; transition: stroke-dasharray .4s ease; }
+.gs-heute-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: var(--fs-sm); color: var(--text); }
+.gs-heute-leiste { display: flex; margin: 0 0 10px; }
+.gs-heute-sicht { display: flex; flex: 1; gap: 3px; padding: 3px; border-radius: var(--r-md); background: var(--surface2); }
+.gs-heute-sicht button { flex: 1; min-height: 34px; padding: 5px 8px; border-radius: var(--r-sm); border: none; background: transparent; color: var(--text2); font-weight: 700; font-size: var(--fs-sm); font-family: inherit; cursor: pointer; }
+.gs-heute-sicht button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.gs-heute-gruppe { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); margin-bottom: 12px; overflow: hidden; }
+.gs-heute-gruppe-oben { display: flex; align-items: center; gap: 10px; padding: 11px 12px 9px; }
+.gs-heute-ico { width: 34px; height: 34px; border-radius: 50%; background: var(--g-bg); display: flex; align-items: center; justify-content: center; font-size: var(--fs-lg); flex-shrink: 0; }
+.gs-heute-gruppe[data-bund="water"] .gs-heute-ico, .gs-heute-gruppe[data-bund="mist"] .gs-heute-ico { background: rgba(66,150,220,.16); }
+.gs-heute-gruppe[data-bund="prune"] .gs-heute-ico, .gs-heute-gruppe[data-bund="repot"] .gs-heute-ico { background: rgba(200,130,60,.16); }
+/* Zwei Klassen: das Fenster liegt in .obox, und `.obox h3` (0,1,1) schlug eine einzelne Klasse (0,1,0). */
+.gs-heute-fenster .gs-heute-gruppe-kopf { flex: 1; min-width: 0; font-family: inherit; font-size: var(--fs-md); font-weight: 800; color: var(--text); margin: 0; }
+.gs-heute-n { font-weight: 700; color: var(--muted); margin-left: 3px; }
+.gs-heute-buendel { min-height: 34px; padding: 6px 12px; border: none; border-radius: 99px; background: var(--g-bg); color: var(--g-dark); font-weight: 800; font-size: var(--fs-sm); font-family: inherit; cursor: pointer; flex-shrink: 0; }
+.gs-heute-fenster .due-card { flex-wrap: wrap; gap: 0 10px; border: none; border-top: 1px solid var(--border); border-radius: 0; padding: 0 12px; background: transparent; }
+.gs-heute-fenster .due-card-check { width: 30px; height: 30px; margin: 0 2px; border-color: var(--muted); }
+.gs-heute-fenster .due-card-check.checked { border-color: var(--g-main); }
+.gs-heute-fenster .due-card-info { display: block; min-height: 54px; padding: 8px 0; border: none; background: none; text-align: left; font-family: inherit; color: inherit; cursor: pointer; }
+.gs-heute-fenster .due-card-name { display: block; font-weight: 700; }
+.gs-heute-fenster .due-card-task { display: block; }
+.gs-heute-spaet { color: var(--c-warn-d); font-weight: 700; }
+.gs-heute-hinweis { display: block; font-size: var(--fs-xs); color: var(--text2); margin-top: 2px; }
+.gs-heute-pfeil { color: var(--muted); font-size: var(--fs-lg); line-height: 1; transition: transform var(--dur); pointer-events: none; }
+.due-card.offen .gs-heute-pfeil { transform: rotate(180deg); }
+.gs-heute-mehr { flex: 1 1 100%; padding: 2px 0 12px 44px; }
+.gs-heute-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gs-heute-chip { min-height: 36px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: var(--fs-sm); font-weight: 700; font-family: inherit; cursor: pointer; }
+.gs-heute-abstand { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: var(--fs-sm); color: var(--text); }
+.gs-heute-abstand span { flex: 1; font-weight: 700; }
+.gs-heute-abstand button { width: 38px; height: 36px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: var(--fs-lg); font-weight: 800; font-family: inherit; cursor: pointer; }
+.gs-heute-abstand button:disabled { opacity: .4; }
+.gs-heute-rat { margin-top: 8px; padding: 9px 11px; border-radius: var(--r-md); background: var(--g-bg); color: var(--text); font-size: var(--fs-sm); line-height: 1.45; }
+.gs-heute-rat button { min-height: 28px; border: none; background: none; padding: 2px 0; color: var(--g-dark); font-weight: 800; font-size: var(--fs-sm); font-family: inherit; text-decoration: underline; cursor: pointer; }
+.gs-heute-fusszeile { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; }
+.gs-heute-fusszeile button { min-height: 32px; padding: 4px 0; border: none; background: none; color: var(--text2); font-size: var(--fs-sm); font-weight: 700; font-family: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.gs-heute-woche { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 4px 0 12px; }
+.gs-heute-woche button { min-width: 0; padding: 7px 0; border: none; border-radius: var(--r-md); background: var(--surface2); color: var(--text2); font-family: inherit; font-size: var(--fs-xs); display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; }
+.gs-heute-woche b { font-size: var(--fs-md); color: var(--text); }
+.gs-heute-woche i { font-style: normal; font-weight: 800; color: var(--g-dark); }
+.gs-heute-woche i.leer { color: var(--muted); }
+.gs-heute-woche .ist-heute { background: var(--g-bg); }
+.gs-heute-klappe { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); margin-bottom: 12px; overflow: hidden; }
+.gs-heute-klappe summary::after { content: '⌄'; float: right; color: var(--muted); font-size: var(--fs-lg); line-height: 1; }
+.gs-heute-klappe[open] summary::after { transform: rotate(180deg); }
+.gs-heute-klappe summary { min-height: 44px; list-style: none; padding: 11px 14px; font-size: var(--fs-sm); font-weight: 800; color: var(--text); cursor: pointer; }
+.gs-heute-klappe .gs-heute-fusszeile { margin: 0; padding: 6px 14px 8px; border-top: 1px solid var(--border); }
+.gs-heute-fertig { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px; border-top: 1px solid var(--border); font-size: var(--fs-sm); color: var(--text2); }
+.gs-heute-fertig > span:first-child { color: var(--c-success); font-weight: 900; }
+.gs-heute-fertig > span:nth-child(2) { flex: 1; min-width: 0; }
+.gs-heute-fertig button { min-height: 32px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 99px; background: var(--card); color: var(--text); font-weight: 700; font-size: var(--fs-sm); font-family: inherit; cursor: pointer; }
+.gs-heute-leer { text-align: center; padding: 22px 14px; color: var(--text2); font-size: var(--fs-md); background: var(--g-bg); border-radius: var(--r-lg); margin-bottom: 12px; line-height: 1.5; }
+.gs-heute-leer span { display: block; font-size: 34px; line-height: 1.3; }
+.gs-heute-leer b { display: block; color: var(--text); }
+.gs-heute-alle { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 10px; border-radius: var(--r-md); border: none; background: var(--fill-brand); color: #fff; font-weight: 800; font-size: var(--fs-md); cursor: pointer; font-family: inherit; }
+@media (prefers-reduced-motion: reduce) { .gs-heute-ring .voll, .gs-heute-pfeil { transition: none; } }
+/* v33.140: „Wohnung | Garten" — dieselbe Leiste auf beiden Seiten */
+.gs-bereich { display: flex; gap: 4px; margin: 10px 14px; padding: 4px; border-radius: var(--r-lg); background: var(--surface2); }
+.gs-bereich button { flex: 1; min-height: 42px; border: none; border-radius: var(--r-md); background: transparent; color: var(--text2); font-weight: 700; font-size: var(--fs-md); font-family: inherit; cursor: pointer; }
+.gs-bereich button[aria-selected="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+.gs-bereich-n { color: var(--muted); font-size: var(--fs-sm); margin-left: 2px; }
 .due-card-btn {
   padding: 7px 14px;
   border-radius: var(--r-md);
@@ -113762,8 +113845,8 @@ if (typeof window.gsGoBack !== 'function') {
       <!-- v30.85: Bildfrage — ersetzt das Emoji, wenn die Frage ein Foto hat.
            Macht das Quiz deutlich spannender („Welche Pflanze ist das?"). -->
       <figure id="dq-image-wrap" style="display:none;margin:0 0 12px;">
-        <img id="dq-image" alt="" loading="lazy" style="width:100%;max-height:190px;object-fit:cover;border-radius:var(--r-lg);background:rgba(255,255,255,.1);display:block;">
-        <figcaption id="dq-image-credit" style="font-size:var(--fs-xs);color:rgba(255,255,255,.55);text-align:right;margin-top:3px;"></figcaption>
+        <img id="dq-image" alt="" loading="lazy" style="width:100%;height:210px;object-fit:cover;border-radius:var(--r-lg);background:rgba(255,255,255,.1);display:block;">
+        <figcaption id="dq-image-credit" style="font-size:var(--fs-xs);color:rgba(255,255,255,.8);text-align:right;margin-top:4px;"></figcaption>
       </figure>
       <div id="dq-hint" style="display:none;font-size:var(--fs-sm);color:rgba(255,255,255,.6);font-style:italic;text-align:center;margin:-6px 0 8px;"></div>
       <div id="dq-question" style="font-size:var(--fs-xl);font-weight:900;color:#fff;text-align:center;line-height:1.3;margin-bottom:16px;"></div>
@@ -113810,7 +113893,7 @@ if (typeof window.gsGoBack !== 'function') {
         <button onclick="closeQuizTraining()" aria-label="Schliessen" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:var(--fs-md);display:flex;align-items:center;justify-content:center;">✕</button>
       </div>
       <div style="font-size:var(--fs-xs);color:rgba(255,255,255,.6);line-height:1.4;margin-bottom:8px;">
-        Wissen über Arten — Familie, Essbarkeit, Giftstufe, Saison, Standort. Fürs Erkennen auf dem Foto ist der Scanner da.
+        Arten am echten Foto erkennen und wissen: Giftstufe, Essbarkeit, Saison, Standort.
       </div>
       <div id="tr-kopf" style="font-size:var(--fs-sm);color:rgba(255,255,255,.88);font-weight:700;"></div>
       <div id="tr-boxen" style="margin-top:6px;"></div>
@@ -113827,6 +113910,10 @@ if (typeof window.gsGoBack !== 'function') {
       </label>
     </div>
     <div style="padding:0 18px 18px;">
+      <figure id="tr-image-wrap" style="display:none;margin:4px 0 12px;">
+        <img id="tr-image" alt="" style="width:100%;height:230px;object-fit:cover;border-radius:var(--r-lg);background:rgba(255,255,255,.1);display:block;">
+        <figcaption id="tr-image-credit" style="font-size:var(--fs-xs);color:rgba(255,255,255,.8);text-align:right;margin-top:4px;"></figcaption>
+      </figure>
       <div id="tr-icon" style="font-size:46px;text-align:center;margin:6px 0 6px;"></div>
       <div id="tr-grund" style="font-size:var(--fs-xs);color:rgba(255,255,255,.55);text-align:center;margin-bottom:6px;"></div>
       <div id="tr-hint" style="display:none;font-size:var(--fs-sm);color:rgba(255,255,255,.6);font-style:italic;text-align:center;margin-bottom:6px;"></div>

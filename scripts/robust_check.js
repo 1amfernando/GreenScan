@@ -1656,7 +1656,7 @@ const FAELLE = [
     },
   },
   {
-    name: 'Navigation · jeder Zurueck-Druck wirkt, die Kamera bleibt aus, kein Uebergang bleibt haengen, kein Bildschirm ragt hinaus, der Scrollstand bleibt, ein Tipp daneben schliesst den Aufgaben-Zettel',
+    name: 'Navigation · jeder Zurueck-Druck wirkt, die Kamera bleibt aus, kein Uebergang bleibt haengen, kein Bildschirm ragt hinaus, der Scrollstand bleibt',
     lauf: async () => {
       // v33.126. Fuenf Funde an der sichtbaren App: Karte → Garten → Zurueck → Karte → Zurueck → KARTE; die Kamera
       // startete auf der Startseite, wenn man den Scanner in 200 ms wieder verliess; `both` liess auf bis zu 17 Elementen
@@ -1700,27 +1700,11 @@ const FAELLE = [
           switchTab('garden'); await W(60); gsGoBack(); await W(120);
           if (vor < 100) f.push('„Wissen" liess sich nicht scrollen (' + vor + ') — Fall nicht hergestellt');
           else if (Math.abs(w.scrollTop - vor) > 20) f.push('„Wissen" steht nach dem Zurueck bei ' + w.scrollTop + ' statt ' + vor);
-          // Zettel: die Faelligkeit stellt der Fall selbst her (fruehere Faelle haken ab).
-          const p = myPlants.find(x => x && x.tasks && x.tasks.water && x.tasks.water.active); const pop = document.getElementById('gs-task-note-pop');
-          if (!p) f.push('keine Pflanze mit Giess-Aufgabe — Zettel nicht pruefbar');
-          else {
-            const alt = p.tasks.water.lastDone, ver = p.tasks.water.snoozedUntil;
-            try {
-              p.tasks.water.lastDone = new Date(Date.now() - 60 * 864e5).toISOString(); delete p.tasks.water.snoozedUntil;
-              switchTab('favs'); await W(60); gsRenderTaskNote(); gsToggleTaskNote(true); gsToggleTaskNote();
-              const auf = () => pop.style.display !== 'none' && !!pop.innerHTML;
-              if (!auf()) f.push('der Aufgaben-Zettel geht nicht auf — Fall nicht hergestellt');
-              else {
-                pop.firstElementChild.click(); if (!auf()) f.push('ein Tipp IN den Aufgaben-Zettel schliesst ihn');
-                document.getElementById('screen-favs').click(); if (auf()) f.push('der Aufgaben-Zettel bleibt nach einem Tipp daneben offen');
-              }
-            } finally { p.tasks.water.lastDone = alt; if (ver !== undefined) p.tasks.water.snoozedUntil = ver; gsToggleTaskNote(true); }
-          }
           return { f, gesehen };
         } finally { window.gsRequestCamera = anfrage; cameraPermGranted = frei; try { switchTab('home'); } catch (_) {} }
       });
       if (r.f.length) return { ok: false, warum: r.f.slice(0, 6).join(' · ') };
-      return { ok: true, info: r.gesehen + ' Bildschirme · Zurueck zaehlt jeden Druck · Kamera nur beim Scanner · nichts bleibt haengen, nichts ragt hinaus · Zettel schliesst' };
+      return { ok: true, info: r.gesehen + ' Bildschirme · Zurueck zaehlt jeden Druck · Kamera nur beim Scanner · nichts bleibt haengen, nichts ragt hinaus' };
     },
   },
   {
@@ -2291,10 +2275,10 @@ const FAELLE = [
         k.click(); const eins = zu(); k.click(); const zwei = zu();
         const faellig = (gsGetDueTasks() || []).some(x => x.days <= 0);
         // Seit „Heute“ (#383) öffnet die Kachel das eigene Fenster — auch vom Reiter „Garten“ aus, mit Aufgaben darin und obenauf.
-        gsFavsSwitchSub('outdoor'); document.getElementById('plants-stat-due').click(); await W(400);
+        switchTab('garden'); await W(60); switchTab('favs'); await W(60); document.getElementById('plants-stat-due').click(); await W(400);
         const f = document.querySelector('.gs-heute-fenster'), kn = f && f.querySelector('button'), b = kn && kn.getBoundingClientRect();
         const da = !!(b && b.width && f.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)));
-        gsZurueck(); gsFavsSwitchSub('indoor'); switchTab('home'); return { vor, eins, zwei, faellig, da };
+        gsZurueck(); switchTab('home'); return { vor, eins, zwei, faellig, da };
       });
       if (!r) return { ok: false, warum: 'keine Pflanzenkarte da — der Fall misst nichts' };
       if (!r.faellig) return { ok: false, warum: 'keine fällige Aufgabe da — der Fall misst nichts' };
