@@ -45,7 +45,8 @@ KI: **Claude (Anthropic)** — User bringt eigenen API-Key oder Admin hinterlegt
 einen globalen Key in Supabase (`fn_get_global_api_key` RPC).
 
 Keine Build-Pipeline, kein npm. Reine statische Files. Editieren = direkt
-deployen, sobald der Hoster den Branch zieht.
+deployen, sobald der Hoster den Branch zieht. Ausgeliefert wird, was
+`scripts/bau.py` nach `dist/` kopiert (§2.1).
 
 ### 2.1 · Zwei Hoster — was das bedeutet (Stand v31.08)
 
@@ -55,8 +56,14 @@ für jede Änderung an Auslieferungs-Dateien wichtig ist.
 
 **Konsistent, weil bewusst so gebaut** — geprüft, nicht vermutet:
 
-- **Keine `netlify.toml`, keine Wrangler-/Pages-Konfiguration.** Beide liefern
-  schlicht das Repo-Wurzelverzeichnis als statische Dateien aus.
+- **Ausgeliefert wird `dist/`** (`scripts/bau.py`, Positivliste): Netlify ueber
+  `netlify.toml`, Cloudflare Pages ueber Build command und Ausgabeordner in den
+  Projekteinstellungen (**erst nach den Klicks des Betreibers**,
+  `docs/status/2026-12-22-schlanke-auslieferung.md`;
+  bis dahin liefert Cloudflare das Repo-Wurzelverzeichnis). Neue Datei, die die
+  App laedt: in `scripts/bau.py` UND in den Fall „Web-Root“ eintragen.
+  Rote Cloudflare-Vorschau mit „can't open file … scripts/bau.py“: der Branch hat
+  die Datei noch nicht — `main` hineinholen, kein Befund am Code.
 - **`_headers` gilt auf beiden.** Netlify wertet dieselbe Datei aus — CSP,
   HSTS, COOP und Permissions-Policy greifen also überall gleich.
 - **`_redirects` gilt auf beiden.** Die Datei sagt es sogar selbst:
@@ -186,6 +193,8 @@ GreenScan/
 ├── install.html         # Marketing-Landingpage für PWA-Installation
 ├── offline.html         # SW-Fallback bei kompletter Offline-Situation
 ├── sitemap.xml, robots.txt
+├── netlify.toml         # Netlify baut dist/ (python3 scripts/bau.py) und liefert nur das aus
+├── scripts/bau.py       # Positivliste → dist/ (nicht eingecheckt); Pruefstand: auslieferung_check
 ├── icons/               # PWA-Icons (192/512, maskable, svg)
 ├── android/             # Android-Huelle (seit v33.49): nackte WebView, liefert die App AUS DEM PAKET
 │                        unter https://green-scan.ch aus · `bash android/build.sh` → APK · README.md
@@ -209,8 +218,8 @@ GreenScan/
 └── ROADMAP.md           # Priorisierte Meilensteine
 ```
 
-Der Web-Root IST das Repo (kein Build): `docs/`, `supabase/`, `scripts/`
-werden von beiden Hostern ausgeliefert. Seit v32.69 tragen diese Pfade
+Solange ein Hoster noch das Repo-Wurzelverzeichnis ausliefert (§2.1), sind `docs/`,
+`supabase/`, `scripts/` dort abrufbar. Seit v32.69 tragen diese Pfade
 `X-Robots-Tag: noindex` (`_headers`) und stehen in `robots.txt` — ein 404
 lässt sich auf Cloudflare Pages per `_redirects` nicht erzwingen. Neue
 interne Dateien gehören nach `docs/`, nie in den Root.
@@ -1687,7 +1696,7 @@ Funde der anderen) → gegenprüfen → aufs Brett.
 
 ## 6 · Deployment
 
-- Push auf `main` → Cloudflare Pages baut automatisch (kein Build-Step).
+- Push auf `main` → Cloudflare Pages baut automatisch (kein Build-Step ausser der Kopie nach `dist/`, §2.1).
 - **Cloudflare baut JEDEN Push JEDES Branches, im Gratis-Tarif höchstens 500-mal im Monat.** Gezählt am
   22.12.2026 (GitHubs Aktivitäts-Liste): 341 Pushes seit dem 1.12., 106 davon an diesem einen Tag, 186
   ohne jede Änderung an der App (Stichprobe: 45 von 45 mit einem Bau). Dass der Gratis-Tarif gilt, zeigen die Läufe: nie zwei zugleich. Ist die
@@ -1852,6 +1861,7 @@ node scripts/quiz_gen_check.js   # kommt nur eine Frage in die Tabelle, die man 
 node scripts/quiz_check.js       # zaehlt der Server, was der Spieler richtig hatte? SQL in lokalem Postgres + App (seit v32.65; vorher `bash scripts/_pg_local.sh start`); seit v33.27 auch: wertet das Quiz nach der ART, zaehlt die Serie Tage, stimmt die Tagesgrenze der Anzeige, gehoert der Tagesschluessel dem Konto, erreicht der Zeitablauf den Server
 node scripts/escape_check.js     # kommt Fremdtext als Text an, oder als Code? Feed, Artendetail, Mitteilungs-Links, SW, Sanitizer (seit v32.66); seit v33.54 A10b: boese Stile (CSS-Escapes, image-set) werden WIRKLICH ins Dokument gerendert und die Anfragen des Browsers gezaehlt (0), plus Ueberlagerung und die guten Stile der Uebersetzungen; seit v33.60 die Foto-Ansicht (gsFotoAnsicht) und das Pflanzentagebuch (Titel und Foto-Adresse aus dem Bestand)
 node scripts/robust_check.js     # kleine Versprechen: sbFetch ohne opts, Toast-Dauer, Escape nur oberstes Fenster, SW wartet (seit v32.67); seit v32.73 auch die Fehlertexte (_gsFehlerText), seit v32.74 Admin-Gate und Alt-Sensor-Assistent, seit v32.75 das Push-Helfer-Modul, seit v32.76 species-search (Quelltext), seit v32.77 der Deckel gegen Funktionen ohne Aufrufer, seit v32.79 pdf.js nur bei Bedarf, seit v32.80 console.gsRestore(), seit v32.82 die optimistischen Anzeigen (Herz, Vitrinen-Stern, Stimme) und der Deckel gegen tote .catch() auf sbFetch
+node scripts/auslieferung_check.js # liegt in dist/ genau das, was die App braucht? Baut mit scripts/bau.py; Selbstprobe mit X.md und X.js
 node scripts/schluessel_check.js # verlaesst der Anthropic-Schluessel den Server? SQL (lokales Postgres) + App (seit v32.68); seit v33.57 der WEG DAVOR: Scanner (analyzeImage) und Scan-Chat laufen ohne Schluessel im Browser ueber den Proxy, gsKiVerfuegbar in beide Richtungen
 node scripts/nutzersicht_check.js # sagt die App, was stimmt, in der Sprache der Person? Menue-Zahlen, „Was ist neu", Lina, Jargon, Kompakt/Senioren (seit v32.70); seit v33.60 E12–E16: Saatgut-Knopf, „hast du schon" ist kein Fehler, „Abo verwalten", der Notfall in der Menue-Suche, keine Zahlungsart, die die App nicht kennt
 node scripts/admin_check.js      # sagt das Admin-Panel, was stimmt? Zugang, vier Zustände je Sektion, Einzel-Refresh, Überblick (seit v33.42); seit v33.50 die SCHREIB-Seite: GS_ADM_AKTIONEN + _gsAdmTun (sechs Zustände, 0 Zeilen = abgelehnt, kein return=minimal), ein toter Knopf SAGT es, die Meldung kommt NACH der Antwort; seit v33.51 die SPUR: jede Aktion sagt spur · spur_ab · ohne_spur, der Fuss unter dem Protokoll rechnet die Deckung, und eine SQL-Hälfte (lokales Postgres) spielt 20260925_admin_audit_vollstaendig.sql nach — ohne Postgres „nicht prüfbar" (Exit 2)
