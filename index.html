@@ -95767,6 +95767,7 @@ function gsClearUserDataKeys(){
 // GS_ABGLEICH_VOLL_MS plus ein Takt) oder der naechsten Rueckkehr (Brett 2026-12-02-76c7). Die Glocke und die Einstellungen
 // bleiben in JEDEM Durchgang. Pruefstand: sync_check H15, H15b–H15g.
 var GS_ABGLEICH_VOLL_MS = 15 * 60 * 1000;
+var GS_ABGLEICH_NEBEN_NEIN = 5;   // so viele volle Durchgaenge mit gescheiterter Einstellungs-, Rollen- oder Admin-Frage in Folge (rund zehn Minuten)
 var GS_ABGLEICH_FOKUS_MS = 60 * 1000;
 var GS_BLOB_TABELLEN = { state: 'user_app_state', garden: 'user_gardens', plants: 'user_plants' };
 // Die Pull-Sperre ZAEHLT. Bis v33.77 merkte sich jeder Lauf den Wert davor und stellte ihn am Ende
@@ -105279,13 +105280,19 @@ window.gsSyncUserDataOnLogin = async function(anlass){
       var nl = lauf.neben || {};
       var nebenOk = ['tagebuch', 'ernte', 'scans', 'prefs', 'rolle', 'admin'].every(function (k) { return nl[k] !== false; });
       var nachher = werJetzt();
-      if (erg === 'voll' && nebenOk && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) { try { window._gsVollPullTs = Date.now(); } catch(_){} }
+      // Brett a33f: scheitert so ein Abruf DAUERHAFT, ist das keine Stoerung mehr, die man alle zwei Minuten neu versucht.
+      // Nach GS_ABGLEICH_NEBEN_NEIN vollen Durchgaengen hintereinander zaehlt der Durchgang als voll: gefragt wird dann
+      // wieder alle GS_ABGLEICH_VOLL_MS (Tagebuch, Ernte und Scans setzen den Stempel darunter weiter zurueck).
+      if (erg === 'voll' && nachher.uid === lauf.uid && nachher.sitz === lauf.sitz) {
+        window._gsNebenFehlFolge = nebenOk ? 0 : (window._gsNebenFehlFolge || 0) + 1;
+        if (nebenOk || window._gsNebenFehlFolge >= GS_ABGLEICH_NEBEN_NEIN) window._gsVollPullTs = Date.now();
+      }
       // Scheiterte Tagebuch, Ernte oder Scans (Gegenpruefung 3) — auch in einem Durchgang, der nur die Blobs und das
       // Tagebuch las —, ist der NAECHSTE Durchgang voll: der Anlass (ein anderer Stempel) ist verbraucht, die Zeile
       // fehlte sonst, bis der letzte volle Durchgang eine Viertelstunde alt ist. Einstellungen und Rolle setzen den
       // Stempel hier nicht zurueck: die Einstellungen laufen ohnehin in jedem Durchgang, und ein anhaltender Fehler
       // machte sonst SOFORT jeden Takt voll. Ueber nebenOk (oben) haelt ein solcher Fehler den Stempel trotzdem an:
-      // ist der letzte gelungene volle Durchgang GS_ABGLEICH_VOLL_MS alt, ist jeder Takt voll, bis der Abruf wieder
+      // ist der letzte gelungene volle Durchgang GS_ABGLEICH_VOLL_MS alt, sind die naechsten Takte voll (hoechstens GS_ABGLEICH_NEBEN_NEIN), bis der Abruf wieder
       // lesbar ist (sync_check (13) fuer Einstellungen und Rolle, H15k (c) fuer die Admin-Frage). Ein Tagebuch oder eine
       // Ernte, deren Schreiben der Geraetespeicher ABLEHNT, zaehlt beim ersten Mal wie ein Lesefehler (Scheibe 5b, _gsNebenSchreibMerk, H15k (d)). Fuer Tagebuch, Ernte und Scans traegt diese Zeile den Schutz (gemessen in der zweiten Leserunde zu (ki): ein
       // Rueckbau hier wird rot, einer in nebenOk nicht — der Durchgang, der nur Blobs und Tagebuch las (sync_check

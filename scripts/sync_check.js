@@ -2611,6 +2611,34 @@ const melde = (frage, ok, wie) => {
         await takt();
       }
 
+      // (30) Brett 2026-12-02-a33f: die Admin-Frage scheitert DAUERHAFT. Die ersten vollen Durchgaenge versuchen es weiter
+      //      (H15i, H15k (c)); nach fuenf in Folge zaehlt der Durchgang als voll, und gefragt wird wieder alle 15 Minuten —
+      //      die Marke bleibt dabei stehen. Antwortet der Server wieder, gilt seine Antwort, und die Zaehlung beginnt neu.
+      //      Gegenrichtung: eine dauerhaft nicht lesbare ERNTE macht weiterhin jeden Takt voll (ihre Zeilen fehlen sonst).
+      {
+        const out = { reihe: [], ernte: [] };
+        const adm0 = localStorage.getItem('gs_is_admin');
+        const art = (m) => m.neben >= 5 ? 'voll' : 'ruhig';
+        await takt(); await warte(300);
+        profilZeile = { role: 'user', is_admin: false, is_expert: false }; localStorage.setItem('gs_is_admin', '1');
+        adminAntwort = 503; window._gsVollPullTs = Date.now() - 16 * 60 * 1000;
+        for (let i = 0; i < 8; i++) out.reihe.push(art(await takt()));
+        out.marke = localStorage.getItem('gs_is_admin');
+        window._gsVollPullTs = Date.now() - 16 * 60 * 1000;
+        out.spaeter = art(await takt()) + ' ' + art(await takt());
+        adminAntwort = false; window._gsVollPullTs = Date.now() - 16 * 60 * 1000;
+        out.heil = art(await takt()) + ' ' + art(await takt()); out.markeHeil = localStorage.getItem('gs_is_admin');
+        adminAntwort = 503; window._gsVollPullTs = Date.now() - 16 * 60 * 1000;
+        out.neuGezaehlt = art(await takt()) + ' ' + art(await takt());
+        adminAntwort = false; profilZeile = null; await takt();
+        stoer = (tab) => tab === 'garden_harvests' ? { data: null, error: { message: 'HTTP 503', status: 503 }, status: 503 } : null;
+        window._gsVollPullTs = Date.now() - 16 * 60 * 1000;
+        for (let i = 0; i < 8; i++) out.ernte.push(art(await takt()));
+        stoer = null; await takt();
+        if (adm0 == null) localStorage.removeItem('gs_is_admin'); else localStorage.setItem('gs_is_admin', adm0);
+        raus.dauer = out;
+      }
+
     } catch (e) { raus.ausnahme = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); }
     finally {
       window.sbFetch = echt.fetch; window.sbIsLoggedIn = echt.login; window.fetch = echt.raw; window.showProfileToast = echt.toast; window.gsAgentScheduleNotifications = echt.agent; window._gsSnapshotAuto = echt.snap;
@@ -2956,6 +2984,21 @@ const melde = (frage, ok, wie) => {
       melde('H15k · Scheibe 5b: die Plan-Karte ueberlebt den Abgleich, eine andere Sprache wechselt genau einmal, die Admin-Marke haelt Profilzeile und Dauerfehler aus, und eine abgelehnte Ernte oder ein abgelehntes Tagebuch gilt nicht als eingespielt',
         fb.length === 0,
         fb.length === 0 ? 'Plan „' + o.planVorher + '“ bleibt · setLang 1 → 0 (' + o.langNach + ') · Admin 1 bei 503 und zwei Dauerfehler-Takten, beide voll · Ernte und Tagebuch abgelehnt → nicht gestempelt → naechster Takt voll, Ernte da · dauerhaft voll: ' + (o.dauerNein || []).map(x => x.alle).join('/') + ' Anfragen je Takt, Blobs ' + (o.dauerNein || []).map(x => x.blobs).join('/') : fb.join(' · '));
+    }
+    {
+      const o = h15.dauer || {}, fd = [];
+      if (h15.ausnahme) fd.push('Ausnahme: ' + h15.ausnahme);
+      else {
+        const reihe = (o.reihe || []).join(' '), er = (o.ernte || []).join(' ');
+        if (reihe !== 'voll voll voll voll voll ruhig ruhig ruhig') fd.push('(30) Admin-Frage dauerhaft 503, acht Takte: „' + reihe + '“ (erwartet fuenfmal voll, danach ruhig)');
+        if (o.marke !== '1') fd.push('(30) der Dauerfehler nahm die Admin-Marke weg: ' + o.marke);
+        if (o.spaeter !== 'voll ruhig') fd.push('(30) eine Viertelstunde spaeter: „' + o.spaeter + '“ (erwartet voll ruhig)');
+        if (o.heil !== 'voll ruhig' || o.markeHeil !== '0') fd.push('(30) der Server antwortet wieder „kein Admin“: „' + o.heil + '“, Marke ' + o.markeHeil);
+        if (o.neuGezaehlt !== 'voll voll') fd.push('(30) nach einer Antwort beginnt die Zaehlung nicht neu: „' + o.neuGezaehlt + '“');
+        if (/ruhig/.test(er) || (o.ernte || []).length !== 8) fd.push('(30) Gegenrichtung: eine dauerhaft nicht lesbare Ernte wurde fuer gelesen genommen: „' + er + '“');
+      }
+      melde('LF4 · Eine dauerhaft scheiternde Admin-Frage macht nur fuenf Takte voll, dann gilt wieder die Viertelstunde',
+        fd.length === 0, fd.length === 0 ? '503: „' + o.reihe.join(' ') + '“ · Ernte 503: achtmal voll' : fd.join(' · '));
     }
     melde('H15h · Ein Konto mit Einstellungs-Zeile und gespeicherter Sprache bleibt ruhig — das Holen der Einstellungen stellt dieselbe Sprache nicht neu ein (kein ungesendeter Zustand, kein fn_user_prefs_save, kein eigener Push, der den naechsten Takt alle Blobs lesen laesst)',
       sp.length === 0,
