@@ -1,4 +1,4 @@
-### 2026-12-23 - v33.139: Artenfotos — ein echtes, belegtes Foto für 1'737 Artnamen
+### 2026-12-23 - v33.135: Artenfotos — ein echtes, belegtes Foto für 1'737 Artnamen
 
 **Auftrag:** Fernando, 22.12.2026: „Ich möchte ebenso dass jede Pflanze (oder halt alles andere auch) ein eigens Bild bekommen“ und „Es darf nichts
 selber erfunden werden“; auf die Frage nach dem eigenen Speicher „ja bitte. Durchdenke es und finde die beste sowie nachhaltiste Lösung“, auf die Frage nach
@@ -15,6 +15,7 @@ Anlegen und Hochladen „Ja bitte“.
 > einen sibirischen Lauch: beide Namen führen heute zu einer anderen Art. Die Bestimmung am Foto stimmte, die Verknüpfung nicht. Gefunden hat es das Ansehen.
 
 - `android/build.sh`: `data/artfotos.v1.js` geht ins Android-Paket (Fernando, 23.12.2026: „Android auch“). Die Bilder selbst kommen auch dort aus dem Speicher.
+- `scripts/kalender_check.js` (Fall „Pflanzenprofil“): zählte neue Speicher-Schlüssel und war rot, wenn der App-eigene Foto-Umzug (5 s nach dem Start) in den Fall fiel. Nachgestellt (alt rot, neu grün); er wird jetzt vor dem Zählen erledigt.
 
 **Offen:** nichts
 **Nicht geprüft:** die Auswahl durch eine Fachperson (die KI-Sitzung hat alle Bögen angesehen); ein echtes Telefon mit langsamem Netz; die neuen Sätze stehen in
