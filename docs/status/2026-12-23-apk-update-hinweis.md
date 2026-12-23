@@ -10,7 +10,7 @@ Hinweis hat, erfährt nie von einer mit.
   Kein Netz oder keine lesbare Nummer: nichts.
 - Die Hülle lässt dafür genau diese eine Adresse ins Netz (`Pfade.liveStand`: GET, nie der Hauptrahmen, nur Ziffern).
   Kein neuer Empfänger, keine Änderung an der CSP.
-- `apk_check` P9 (echtes Java, zehn Adressen), A10 (sieben Lagen, dazu Wegtippen, der Tag danach, Herunterladen und
+- `apk_check` P9 (echtes Java, 30 Anfragen, eine erlaubt), A10 (sieben Lagen, dazu Wegtippen, der Tag danach, Herunterladen und
   eine laufende Arbeit). Neun Rückbauten, jeder rot.
 
 Zwischen Merge und fertiger APK liegen einige Minuten: wer genau dann herunterlädt, bekommt noch die vorige Fassung.
