@@ -505,6 +505,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     nur hinzu; ungelesen gemessen 20 → 75 von 100, in 200 harmlosen Sätzen kein Fehlalarm mehr. Gilt für Lina, Scan-Chat, Offline-Chat und
     Menü-Suche. 464 selbst gebaute Fallen (308 davon in fünf Sprachen) sind nicht lauter als zuvor. 18 Gegenproben rot. „Kübel“ löst weiter die 145 aus: das
     wegzunehmen entscheidet Fernando (brett bab22739).
+20u. ✅ v33.NEU6 — Nicht geprüft heisst nicht ungiftig (`scan_check` NG1) — **1'383 von 4'570 Einträgen hat niemand geprüft, 1'381 davon
+    hiessen „Ungiftig“.** Sie kommen aus einer Buch-Einlese mit Stufe 0, darunter Tabak, Kaiserkrone und die Gelbe Narzisse. Die Artenseite
+    sagte es seit v31.90 richtig; Trefferliste, Eingrenzen, Artkarten, Menü-Suche, Lina, Offline-Chat und Quiz nicht. Jetzt fragen alle
+    `_gsToxOffen`. Lina bekommt „Giftigkeit nicht geprüft“ und den Auftrag, eine bekannte Giftwirkung kurz zu nennen; bei einem Namen mit
+    beidem steht „davon 7 geprüft (nicht giftig, essbar); bei 19 Giftigkeit nicht geprüft“ (Rose; vorher „alle nicht giftig, alle essbar“). Im Quiz kommen ungeprüfte
+    Arten nicht mehr vor; geübte Karten bleiben, ausser zu Giftstufe und Essbarkeit. In „Essbare“ stehen 68 Einträge weniger.
+    Nicht angefasst: der Sammelsatz „… je nach Art verwendbar“ auf der Artenseite (gehört der Mac-Sitzung) und die Daten selbst.
 
 ## Offen — Suche
 

@@ -460,6 +460,11 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
    Warnung wegnehmen. Sie braucht ein ZEICHEN (gegessen, im Mund, erbricht, brennt …) UND einen GRUND (Mensch oder Tier, giftige Art,
    Garten-Chemie, Pflanze im Satz). Wer ein Wort ergaenzt, schreibt zuerst harmlose Saetze damit in allen fuenf Sprachen
    (`scripts/_notfall_saetze.json`; `scan_check` „N1b": jeder Notfall dringend, kein harmloser lauter, keiner leiser als zuvor).
+   **3b · „Nicht geprueft" ist keine Stufe 0** (v33.NEU6). Fuer eine Art, die nur ungepruefte Buch-Eintraege kennt, sagt die ARTEN-Zeile
+   „Giftigkeit nicht geprueft" (`tox: null` in `_gsArtenTreffer`), nie „nicht giftig" oder „essbar"; dahinter steht `GS_LINA_OFFEN_SATZ`:
+   nicht zusichern, eine bekannte Giftwirkung kurz nennen. Trifft ein Name beides, sagt sie „26 Arten in der Liste, davon 7 geprueft (nicht
+   giftig, essbar); bei 19 Giftigkeit nicht geprueft": Einig sind sich die GEPRUEFTEN, eine ungepruefte widerspricht nicht. Ohne ihn hielte „nicht raten, nicht ergaenzen" die KI auch vom WARNEN ab.
+   Die Gift-Gegenprobe rechnet weiter wie vorher (`null` und 0 sind dort beide keine Warnung). `scan_check` „NG1".
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in
    keinem Datensatz steht, ist eine Erfindung mit Dezimalstelle.
