@@ -56360,7 +56360,8 @@ function initMarket() {
   }
   // Refresh auction timers every minute
   if (!window._marketTimer) {
-    window._marketTimer = setInterval(renderMarket, 60000);
+    // Brett 76a1: nur, solange jemand hinsieht — renderMarket fragt den Server; beim Oeffnen des Tabs zeichnet initMarket neu.
+    window._marketTimer = setInterval(function(){ if (!document.hidden && _gsCurrentTab === 'market') renderMarket(); }, 60000);
   }
 }
 

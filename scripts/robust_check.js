@@ -1862,6 +1862,33 @@ const FAELLE = [
     },
   },
   {
+    name: 'Marktplatz-Zeitgeber · er zeichnet und fragt nur, solange der Marktplatz offen und die App sichtbar ist',
+    lauf: async () => {
+      // Brett 76a1. Der Takt der App wird abgefangen (nicht 60 s gewartet) und je Lage einmal ausgelöst; gezählt werden die Anfragen.
+      const r = await __seite.evaluate(async () => {
+        const echt = window.sbFetch, echtSI = window.setInterval, alt = window._marketTimer, tab0 = _gsCurrentTab; let takt = null, n = 0;
+        if (alt) clearInterval(alt); window._marketTimer = null;
+        window.setInterval = function (f, ms) { if (ms === 60000) { takt = f; return 987654; } return echtSI.apply(window, arguments); };
+        const o = {};
+        try {
+          switchTab('market'); window.setInterval = echtSI;
+          await new Promise(z => setTimeout(z, 300));
+          if (!takt) return { fehlt: true };
+          window.sbFetch = async (p) => { if (/v_marketplace_conversations/.test(p)) n++; return { data: [], error: null }; };
+          const mal = () => { n = 0; takt(); return n; };
+          o.offen = mal();
+          Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); o.verborgen = mal(); delete document.hidden;
+          switchTab('home'); o.verlassen = mal();
+          switchTab('market'); o.zurueck = mal();
+        } finally { delete document.hidden; window.setInterval = echtSI; window.sbFetch = echt; window._marketTimer = null; switchTab(tab0 || 'home'); }
+        return o;
+      });
+      if (r.fehlt) return { ok: false, warum: 'kein Zeitgeber mit 60 s beim Öffnen des Marktplatzes — nicht hergestellt' };
+      const ok = r.offen === 1 && r.verborgen === 0 && r.verlassen === 0 && r.zurueck === 1;
+      return ok ? { ok: true, info: 'Anfragen je Takt: offen 1 · verborgen 0 · verlassen 0 · wieder offen 1' } : { ok: false, warum: 'Anfragen je Takt: ' + JSON.stringify(r) };
+    },
+  },
+  {
     name: 'Rechtstexte vor der Anmeldung · die zwei Links im Registrierformular zeigen ein Fenster, das man SIEHT — über dem Anmeldebildschirm, mit Text, und Escape schliesst es',
     lauf: async () => {
       // v33.72 (Audit „CSS/HTML", gefahren mit dem gespeicherten Workflow).
