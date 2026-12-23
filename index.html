@@ -348,6 +348,10 @@ input, textarea, select {
 }
 #tr-kat { color: #fff !important; }   /* v33.126: „Üben“ ist immer dunkel, die Regel darueber machte die Auswahl unlesbar */
 #tr-kat option { color: #111; background: #fff; }
+/* Platzhalter: ohne diese Regel nimmt der Browser #757575, auf --input-bg 4,48:1. */
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+/* Das Suchfeld liegt hell auf dem gruenen Kopf; die Regel oben faerbte seine Schrift dunkel (2,94:1). */
+body:not(.dark) #search-input, body:not(.dark) #search-input::placeholder { color: #fff !important; }
 body.dark input, body.dark textarea, body.dark select {
   background: var(--input-bg) !important;
   color: var(--text) !important;
@@ -355,7 +359,7 @@ body.dark input, body.dark textarea, body.dark select {
 }
 body.dark input::placeholder, body.dark textarea::placeholder {
   color: var(--muted) !important;
-  opacity: 0.8;
+  opacity: 1;
 }
 
 body.dark .recipe-card, body.dark .plant-card, body.dark .settings-card {
@@ -405,19 +409,14 @@ body.dark .search-input:focus,.dark .mp-input:focus{border-color:var(--g-main);}
 .gs-mehr-rechts{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);}
 body.dark .chip{background:#1a2e1a;border-color:#2a3f2a;color:var(--text);}
 body.dark .chip.active{background:var(--fill-brand);color:#fff;}
-body.dark .modal{background:#1a2e1a;}
 body.dark .mhdr{border-bottom-color:#2a3f2a;}
 body.dark .obox{background:#1a2e1a;color:var(--text);}
 body.dark .hero{background:linear-gradient(145deg,#0a150a 0%,#152815 60%,#1e3a1e 100%);}
-body.dark .ai-msg.bot{background:#1e3a1e;color:var(--text);}
-body.dark .ai-input-row{background:#1a2e1a;border-top-color:#2a3f2a;}
 body.dark .ai-input{background:#1e3a1e;border-color:#2a4f2a;color:var(--text);}
-body.dark .ai-sug{background:#1e3a1e;color:var(--text2);}
 body.dark .menu-panel{background:#1a2e1a;}
 body.dark .ig-post-screen{background:var(--g-bg);}
 body.dark .ig-post-header{background:var(--card);border-bottom-color:var(--border);}
 body.dark .ig-post-submit{background:var(--card);border-top-color:var(--border);}
-body.dark .ig-photo-zone{background:#1e3a1e;border-color:#2a4f2a;}
 body.dark .ig-plant-tag{background:var(--g-light);}
 body.dark .ig-type-pill{background:var(--card);border-color:var(--border);color:var(--text2);}
 body.dark .settings-card{background:transparent;}
@@ -427,13 +426,10 @@ body.dark .menu-section{color:#5a8a5a;}
 body.dark .menu-item:active{background:#1e3a1e;}
 body.dark .stat-card{background:#1a2e1a;}
 body.dark .sn{color:var(--text);}
-body.dark .mp-stat{background:#1e3a1e;}
-body.dark .mp-task{background:#1e3a1e;}
 body.dark .farm-res{background:#1e3a1e;border-color:#2a4f2a;color:var(--text);}
 body.dark .farm-plot.empty{background:#1e3a1e;border-color:#2a4f2a;}
 body.dark .planting-row{border-top-color:#2a3f2a;}
 body.dark .planting-row:active{background:#1e3a1e;}
-body.dark .notif-banner{background:#1e3a1e;border-color:#2a4f2a;color:var(--g-main);}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 /* v32.16 — Ein sichtbarer Fokus. `:focus-visible` erscheint NUR bei Tastatur-
    oder Schalter-Bedienung, nie beim Antippen oder Klicken: die Optik fuer
@@ -654,9 +650,6 @@ input[type=range].gs-regler::-moz-range-thumb {
 .sn{font-size:var(--fs-2xl);font-weight:800;color:var(--g-dark);font-family:"Playfair Display",serif;}
 .sl{font-size:var(--fs-xs);color:var(--muted);margin-top:2px;font-weight:600;}
 .sec{}
-.cat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-.cat-card{ background:var(--card); padding:11px 4px; text-align:center; cursor:pointer; box-shadow:var(--shadow-sm); }
-.cat-card:active{transform:scale(.94);}
 .ci{font-size:var(--fs-2xl);display:block;margin-bottom:4px;}
 .cn{font-size:var(--fs-xs);font-weight:700;color:var(--g-dark);}
 .cc{font-size:var(--fs-xs);color:var(--muted);margin-top:1px;}
@@ -1182,11 +1175,8 @@ input[type=range].gs-regler::-moz-range-thumb {
 .uz-sub { font-size: var(--fs-md); color: var(--muted); line-height: 1.55; }
 
 
-.search-bar{padding:12px 16px 6px;}
 .search-input{ width:100%; padding:11px 15px; border:2px solid var(--g-light); border-radius:var(--r-lg); font-family:inherit; background:var(--card); color:var(--text); outline:none; transition:var(--dur); }
 .search-input:focus{border-color:var(--g-main);}
-.filter-row{display:flex;gap:7px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none;}
-.filter-row::-webkit-scrollbar{display:none;}
 .chip{flex-shrink:0;padding:6px 13px;border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:600;background:var(--card);border:1.5px solid var(--g-light);color:var(--g-dark);cursor:pointer;transition:var(--dur);white-space:nowrap;}
 .chip.active{background:var(--fill-brand);border-color:var(--g-main);color:#fff;}
 .rc{font-size:var(--fs-sm);color:var(--muted);padding:0 16px 8px;font-weight:500;}
@@ -1232,13 +1222,11 @@ input[type=range].gs-regler::-moz-range-thumb {
 body.dark .di { background: #1e3a1e; }
 .dsec { background:var(--surface-neutral); border-radius: var(--r-md); padding: 13px; margin-bottom: 9px; }
 body.dark .dsec { background: #1e3a1e; }
-.detail-tag-row { display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; }
 
 
 /* v23.60: Dezenter professioneller X-Button – 44×44px Tap-Area, subtil, konsistent */
 /* v23.71: modal-close-btn sticky damit er beim Scroll im Modal immer sichtbar bleibt */
 .modal-close-btn{ float:right; min-width:34px; border:none; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; color:rgba(0,0,0,.6); transition:background var(--dur),color var(--dur),transform var(--dur-fast); font-weight:500; line-height:1; padding:0; -webkit-tap-highlight-color:transparent; backdrop-filter:saturate(1.2) blur(var(--blur-md)); margin-bottom:-34px; }
-.modal-close-btn:active{transform:scale(.92);background:rgba(0,0,0,.14);}
 .modal-close-btn:hover{background:rgba(0,0,0,.10);color:rgba(0,0,0,.85);}
 .modal-close-btn:active{transform:scale(.88);background:rgba(0,0,0,.14);}
 body.dark .modal-close-btn{background:rgba(255,255,255,.08);color:rgba(255,255,255,.65);}
@@ -1272,20 +1260,10 @@ details > summary::marker { content: ''; }
 .fav-btn.added{background:var(--fill-brand);color:#fff;border-color:var(--g-main);}
 
 
-.light-screen{padding:16px;}
-.lcard{background:var(--card);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow);margin-bottom:14px;}
-.lux-disp{text-align:center;margin-bottom:14px;}
 .lux-n{font-size:54px;font-weight:800;color:var(--g-dark);font-family:"Playfair Display",serif;line-height:1;}
-.lux-u{font-size:var(--fs-lg);color:var(--muted);margin-top:3px;}
-.lux-c{font-size:var(--fs-lg);color:var(--g-main);margin-top:7px;font-weight:700;}
-.lux-bar-w{height:11px;background:var(--bg-success-soft);border-radius:var(--r-sm);margin-bottom:8px;overflow:hidden;}
 .lux-bar{height:100%;background:linear-gradient(90deg,#2196f3,#4caf50,#ff9800,#f44336);border-radius:var(--r-sm);transition:width var(--dur-slow);}
 .lbtn{width:100%;padding:14px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;transition:var(--dur);font-family:inherit;}
 .lbtn:disabled{opacity:.6;}
-.lrec-card{background:var(--card);border-radius:var(--r-md);padding:12px 14px;margin-bottom:7px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:12px;}
-.lrp{font-size:var(--fs-lg);font-weight:800;min-width:44px;text-align:center;font-family:"Playfair Display",serif;}
-.lri-n{font-size:var(--fs-md);font-weight:700;color:var(--g-dark);}
-.lri-r{font-size:var(--fs-sm);color:var(--muted);margin-top:2px;}
 
 
 
@@ -1294,12 +1272,6 @@ details > summary::marker { content: ''; }
 
 
 /* v31.54: .cam-perm-dialog entfernt — kein Element traegt die Klasse mehr. */
-.cam-perm-box{background:var(--card);border-radius:var(--r-xl);padding:24px 20px;max-width:340px;width:100%;text-align:center;}
-.cam-perm-icon{font-size:56px;margin-bottom:12px;}
-.cam-perm-title{font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;color:var(--g-dark);margin-bottom:8px;}
-.cam-perm-text{font-size:var(--fs-md);color:var(--text2);line-height:1.55;margin-bottom:18px;}
-.cam-perm-allow{width:100%;padding:13px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:8px;}
-.cam-perm-skip{width:100%;padding:10px;background:transparent;color:var(--muted);border:none;font-size:var(--fs-md);font-weight:600;cursor:pointer;font-family:inherit;}
 
 .menu-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2000;display:none;opacity:0;transition:opacity var(--dur-slow);}
 .menu-overlay.open{display:flex;align-items:flex-end;opacity:1;overscroll-behavior:contain;}
@@ -1402,11 +1374,10 @@ body.dark #gs-task-note{background:linear-gradient(160deg,#4a4224,#3a331b);color
 
 
 
-.diag-camera-preview{width:100%;max-height:200px;object-fit:cover;border-radius:var(--r-md);background:#000;display:block;}
 .diag-result{background:var(--card);border-radius:var(--r-md);padding:12px 14px;margin-top:8px;font-size:var(--fs-md);color:var(--text2);line-height:1.6;}
 .diag-severity{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-bottom:6px;}
 .sev-healthy{background:var(--bg-success-soft);color:var(--c-success);}
-.sev-mild{background:var(--bg-yellow-soft);color:#f57f17;}
+.sev-mild{background:var(--bg-yellow-soft);color:var(--c-warn-d);}
 .sev-moderate{background:var(--bg-warn-soft);color:var(--c-warn-d);}
 .sev-severe{background:var(--bg-danger-soft);color:var(--c-danger);}
 
@@ -1427,36 +1398,18 @@ body.dark #gs-task-note{background:linear-gradient(160deg,#4a4224,#3a331b);color
 .cemetery-date{font-size:var(--fs-sm);opacity:.7;margin-top:2px;}
 .cemetery-cause{font-size:var(--fs-sm);opacity:.85;margin-top:5px;line-height:1.4;}
 .cemetery-restore-btn{margin-top:8px;padding:6px 12px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;}
-.mp-header-tabs{display:flex;gap:0;margin:10px 16px 0;background:var(--surface2);border-radius:var(--r-md);padding:3px;}
 .mp-htab{flex:1;padding:8px 6px;border:none;background:transparent;font-size:var(--fs-sm);font-weight:700;cursor:pointer;border-radius:var(--r-sm);font-family:inherit;color:var(--muted);transition:var(--dur);}
 .mp-htab.active{background:var(--fill-brand);color:#fff;}
 
 
 .rarity-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:var(--r-sm);font-size:var(--fs-xs);font-weight:800;letter-spacing:.3px;}
-.rarity-common{background:var(--bg-success-soft);color:var(--c-success);}
 .rarity-uncommon{background:var(--bg-info-soft);color:var(--c-info);}
 .rarity-rare{background:var(--bg-purple-soft);color:var(--c-purple);}
-.rarity-legendary{background:linear-gradient(90deg,#ff6f00,#f57f17);color:#fff;}
+.rarity-legendary{background:linear-gradient(90deg,#b34000,#945c00);color:#fff;}
 
 
-.social-post{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);margin-bottom:12px;overflow:hidden;}
-.post-header{display:flex;align-items:center;gap:10px;padding:12px 14px 8px;}
 .post-avatar{ border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:var(--fs-xl); flex-shrink:0; }
-.post-user-name{font-size:var(--fs-md);font-weight:800;color:var(--text);}
-.post-user-badge{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-xs);font-weight:700;padding:1px 6px;border-radius:var(--r-sm);margin-left:5px;}
-.badge-expert{background:var(--bg-warn-soft);color:var(--c-warn-d);}
-.badge-verified{background:var(--bg-info-soft);color:var(--c-info);}
-.post-time{font-size:var(--fs-sm);color:var(--muted);}
-.post-plant-tag{ font-size:var(--fs-sm); font-weight:700; }
-.post-image{width:100%;max-height:280px;object-fit:cover;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:60px;}
-.post-image-placeholder{width:100%;height:200px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:56px;}
 .post-text{ padding:10px 14px; font-size:var(--fs-md); line-height:1.6; }
-.post-help-tag{display:inline-flex;align-items:center;gap:4px;background:var(--bg-warn-soft);color:var(--c-warn-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;margin:0 14px 8px;}
-.post-actions{ display:flex; padding:0 6px; }
-.post-action{flex:1;padding:10px 4px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;gap:5px;font-size:var(--fs-sm);font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit;transition:var(--dur);border-radius:var(--r-sm);}
-.post-action:active{background:var(--surface2);}
-.post-action.liked{color:var(--c-danger-l);}
-.comments-section{padding:8px 14px 12px;border-top:1px solid #f5f5f5;display:none;}
 .comment{display:flex;gap:8px;margin-bottom:8px;}
 .comment-avatar{width:28px;height:28px;border-radius:50%;background:var(--g-light);display:flex;align-items:center;justify-content:center;font-size:var(--fs-md);flex-shrink:0;}
 .comment-bubble{background:var(--surface-neutral);border-radius:var(--r-md);padding:7px 10px;flex:1;}
@@ -1493,8 +1446,6 @@ body.dark #gs-task-note{background:linear-gradient(160deg,#4a4224,#3a331b);color
 .post-type-pick-btn{display:flex;align-items:center;gap:13px;width:100%;padding:13px 15px;border:none;border-radius:var(--r-lg);cursor:pointer;text-align:left;font-family:inherit;transition:var(--dur);}
 .post-type-pick-btn:active{transform:scale(.97);filter:brightness(.95);}
 
-.new-post-btn{position:fixed;bottom:calc(var(--sb) + var(--tab-h) + 16px);right:18px;width:56px;height:56px;background:linear-gradient(135deg,#2e7d32,var(--fill-brand));border:none;border-radius:50%;color:#fff;font-size:var(--fs-3xl);cursor:pointer;box-shadow:0 4px 20px rgba(45,138,45,.5),0 0 0 0 rgba(45,138,45,.3);z-index:90;display:flex;align-items:center;justify-content:center;transition:var(--dur);animation:fab-pulse 2.5s infinite;}
-.new-post-btn:active{transform:scale(.88);}
 @keyframes fab-pulse{0%,100%{box-shadow:0 4px 20px rgba(45,138,45,.5),0 0 0 0 rgba(45,138,45,.3);}50%{box-shadow:0 4px 20px rgba(45,138,45,.5),0 0 0 8px rgba(45,138,45,.0);}}
 
 .ig-post-screen{position:fixed;inset:0;background:var(--g-bg);z-index:200;display:none;flex-direction:column;overflow:hidden;}
@@ -1515,49 +1466,22 @@ body.dark #gs-task-note{background:linear-gradient(160deg,#4a4224,#3a331b);color
 .ig-author-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
 .ig-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--g-main),#558b2f);display:flex;align-items:center;justify-content:center;font-size:var(--fs-xl);flex-shrink:0;}
 body.dark .ig-photo-zone{background:#1e3a1e;border-color:var(--g-light);}
-body.dark .social-post{background:var(--card);}
-body.dark .post-image-placeholder{background:linear-gradient(135deg,#1e3a1e,#2a4f2a);}
 body.dark .comment-bubble{background:#1e3a1e;}
 body.dark .social-input-bar{background:var(--card);}
 
 
 
-.market-listing{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);margin-bottom:12px;overflow:hidden;cursor:pointer;transition:var(--dur-fast);}
-.market-listing:active{transform:scale(.99);}
-.market-img{width:100%;height:200px;object-fit:cover;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;}
-.market-img-placeholder{width:100%;height:200px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:56px;flex-direction:column;gap:6px;}
-.market-badge{ position:absolute; border-radius:var(--r-sm); font-weight:800; }
-.badge-auction{background:#e53935;color:#fff;}
-.badge-buy-now{background:#1565c0;color:#fff;}
-.badge-sold{background:#555;color:#fff;}
-.badge-reserved{background:#f57f17;color:#fff;}
-.market-body{padding:12px 14px;}
-.market-title{font-family:'Playfair Display',serif;font-size:var(--fs-lg);font-weight:800;color:var(--text);margin-bottom:3px;}
 .market-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;}
 .market-tag{font-size:var(--fs-xs);font-weight:700;padding:2px 7px;border-radius:var(--r-sm);}
-.market-price-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
-.market-price{font-size:var(--fs-2xl);font-weight:800;color:var(--g-dark);font-family:'Playfair Display',serif;}
-.market-price-label{font-size:var(--fs-xs);color:var(--muted);font-weight:600;}
 .market-auction-timer{font-size:var(--fs-sm);font-weight:800;color:var(--c-danger);background:var(--bg-danger-soft);padding:4px 9px;border-radius:var(--r-sm);}
-.market-seller{display:flex;align-items:center;gap:7px;padding:8px 14px;border-top:1px solid #f5f5f5;}
-.market-seller-avatar{width:24px;height:24px;border-radius:50%;background:var(--g-light);display:flex;align-items:center;justify-content:center;font-size:var(--fs-md);}
-.market-seller-name{font-size:var(--fs-sm);color:var(--muted);font-weight:600;}
-.market-actions{display:flex;gap:8px;padding:8px 14px;}
 .market-btn-buy{flex:2;padding:11px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;transition:var(--dur);}
 .market-btn-buy:active{transform:scale(.97);}
 .market-btn-wish{flex:1;padding:11px;background:var(--surface2);border:1.5px solid var(--g-light);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;cursor:pointer;color:var(--g-dark);font-family:inherit;transition:var(--dur);}
 .market-btn-bid{flex:2;padding:11px;background:linear-gradient(135deg,#e53935,#c62828);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;}
 .market-search{padding:10px 16px 6px;position:sticky;top:0;background:var(--g-bg);z-index:5;}
 .market-search-input{width:100%;padding:11px 14px 11px 38px;border:2px solid var(--g-light);border-radius:var(--r-md);font-size:var(--fs-md);font-family:inherit;background:var(--card);color:var(--text);outline:none;}
-.market-search-wrap{position:relative;}
-.market-search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:var(--fs-lg);pointer-events:none;}
-.market-cats{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:none;}
-.market-cat{flex:0 0 auto;padding:7px 13px;border:1.5px solid var(--g-light);border-radius:var(--r-xl);font-size:var(--fs-sm);font-weight:700;cursor:pointer;background:transparent;color:var(--g-dark);font-family:inherit;transition:var(--dur);white-space:nowrap;}
-.market-cat.active{background:var(--fill-brand);border-color:var(--g-main);color:#fff;}
 .auction-progress{height:5px;background:#ffcdd2;border-radius:var(--r-xs);overflow:hidden;margin:5px 0;}
 .auction-progress-bar{height:100%;background:linear-gradient(90deg,#e53935,#b71c1c);border-radius:var(--r-xs);transition:width var(--dur-slow);}
-body.dark .market-listing{background:var(--card);}
-body.dark .market-img-placeholder{background:linear-gradient(135deg,#1e3a1e,#2a4f2a);}
 body.dark .market-search{background:var(--g-bg);}
 body.dark .market-search-input{background:var(--card);border-color:var(--border);}
 
@@ -1570,8 +1494,6 @@ body.dark .market-search-input{background:var(--card);border-color:var(--border)
 .recipe-card-title{font-family:'Playfair Display',serif;font-size:var(--fs-lg);font-weight:800;color:var(--text);margin-bottom:4px;}
 .recipe-card-meta{ font-size:var(--fs-sm); color:var(--muted); display:flex; flex-wrap:wrap; margin-bottom:6px; }
 /* .recipe-card-desc: siehe die eine Regel weiter unten (v31.31 zusammengefuehrt). */
-.recipe-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:var(--r-sm);font-size:var(--fs-xs);font-weight:700;}
-.recipe-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
 /* v24.11: Themen-Akzent-Hintergrund für Rezepte (warm-erdig) und Heilmittel (sanft-lila) */
 #screen-recipes  { background: linear-gradient(180deg, var(--g-bg) 0%, #faf6f0 100%); }
 #screen-remedies { background: linear-gradient(180deg, var(--g-bg) 0%, #f3f0fa 100%); }
@@ -1601,7 +1523,6 @@ body.dark #screen-remedies .recipe-card-img{background:linear-gradient(135deg,#3
 .ingredient-row:last-child{border-bottom:none;}
 .ingredient-amount{font-size:var(--fs-sm);font-weight:800;color:var(--g-dark);min-width:60px;}
 .ingredient-name{font-size:var(--fs-md);color:var(--text2);}
-.difficulty-dot{width:10px;height:10px;border-radius:50%;}
 body.dark .recipe-card{background:var(--card);}
 body.dark .recipe-card-img{background:linear-gradient(135deg,#1e3a1e,#2a4f2a);}
 
@@ -1630,7 +1551,6 @@ body.dark .mkt-chat-msg.them{background:#2a3f2a;color:var(--text);}
 .purchase-status{font-size:var(--fs-xs);font-weight:800;padding:2px 8px;border-radius:var(--r-sm);}
 .status-won{background:var(--bg-success-soft);color:var(--c-success);}
 .status-bought{background:var(--bg-info-soft);color:var(--c-info);}
-.status-bidding{background:var(--bg-warn-soft);color:var(--c-warn-d);}
 
 
 
@@ -1731,16 +1651,6 @@ body.dark .mkt-chat-msg.them{background:#2a3f2a;color:var(--text);}
    behaelt seinen Nachthimmel; dort ist er das Thema. */
 .moon-card-zeile{display:flex;align-items:center;gap:12px;padding:11px 14px;margin-bottom:0;cursor:pointer;-webkit-tap-highlight-color:transparent;
   background:var(--card) !important;color:var(--text) !important;border:1px solid var(--border);box-shadow:var(--shadow-sm);}
-.moon-phase-icon{font-size:44px;text-align:center;margin-bottom:8px;}
-.moon-phase-name{font-family:'Playfair Display',serif;font-size:var(--fs-lg);font-weight:800;text-align:center;}
-.moon-type-row{display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap;}
-.moon-type-badge{padding:3px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;background:rgba(255,255,255,.15);color:#fff;}
-.moon-type-badge.active{background:var(--card);color:var(--c-indigo);}
-.moon-days-row{display:flex;gap:4px;justify-content:center;margin-top:10px;}
-.moon-day{text-align:center;flex:1;}
-.moon-day-icon{font-size:var(--fs-xl);}
-.moon-day-label{font-size:var(--fs-xs);opacity:.7;margin-top:2px;}
-.moon-day-today{background:rgba(255,255,255,.2);border-radius:var(--r-sm);padding:3px;}
 .plant-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;}
 .plant-info-card{background:var(--card);border-radius:var(--r-md);padding:10px 12px;box-shadow:var(--shadow-sm);}
 .plant-info-icon{font-size:var(--fs-xl);margin-bottom:4px;}
@@ -1749,16 +1659,14 @@ body.dark .mkt-chat-msg.them{background:#2a3f2a;color:var(--text);}
 .companion-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;margin:2px;}
 .chip-good{background:var(--bg-success-soft);color:var(--c-success);}
 .chip-bad{background:var(--bg-danger-soft);color:var(--c-danger);}
-.fruchtfolge-row{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;}
 .keimtyp-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;}
-.keimtyp-licht{background:var(--bg-yellow-soft);color:#f57f17;}
+.keimtyp-licht{background:var(--bg-yellow-soft);color:var(--c-warn-d);}
 .keimtyp-dunkel{background:#1a237e22;color:var(--c-indigo);}
 body.dark .plant-info-card{background:var(--card);}
 body.dark .keimtyp-dunkel{background:rgba(255,255,255,.1);color:#90caf9;}
 
 
 
-.settings-group{margin-bottom:14px;}
 .settings-group-title{ font-weight:800; text-transform:uppercase; color:var(--muted); }
 .settings-row{background:var(--card);display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);}
 .settings-row:first-of-type{border-radius:var(--r-lg) var(--r-lg) 0 0;}
@@ -1829,13 +1737,10 @@ body.senior p, body.senior li{ line-height:1.55; }
 .settings-toggle-slider::before{content:'';position:absolute;width:20px;height:20px;left:3px;bottom:3px;background:var(--card);border-radius:50%;transition:var(--dur-slow);}
 .settings-toggle input:checked + .settings-toggle-slider::before{transform:translateX(22px);}
 
-.font-slider{width:100%;accent-color:var(--g-main);height:4px;border-radius:var(--r-xs);cursor:pointer;}
 
 .theme-swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:var(--dur);flex-shrink:0;}
 .theme-swatch.active{border-color:var(--text);transform:scale(1.15);}
 
-.settings-header{background:var(--hero-bg);padding:20px 16px 16px;color:#fff;position:relative;overflow:hidden;}
-.settings-header::after{content:'⚙️';position:absolute;right:-5px;top:-10px;font-size:90px;opacity:.08;}
 
 .settings-card{ background:var(--card); border-radius:var(--r-lg); overflow:hidden; }
 body.dark .settings-row{background:var(--card);border-bottom-color:var(--border);}
@@ -1845,12 +1750,9 @@ body.dark .settings-toggle-slider{background:#444;}
 
 body.compact 
 body.compact .mpcard-header{padding:9px 11px 7px;}
-body.compact .cat-card{padding:10px 5px;}
 body.compact .stats-grid{grid-template-columns:repeat(3,1fr);gap:6px;}
 body.compact .sec{font-size:var(--fs-sm);padding:8px 16px 4px;}
-body.compact .social-post{margin-bottom:8px;}
 body.compact .recipe-card-img{height:120px;}
-body.compact .market-img{height:150px;}
 
 
 .loc-quick-btn{padding:6px 12px;background:var(--bg-success-soft);border:1.5px solid var(--g-light);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;color:var(--g-dark);font-family:inherit;}
@@ -1884,9 +1786,6 @@ body.dark .menu-search-wrap{background:var(--card);}
   100% { box-shadow: 0 0 0 0 rgba(255,235,150,0); filter: brightness(1); }
 }
 .gs-xp-pulse { animation: gs-xp-pulse-anim 1.2s ease-out; }
-.map-layer-btn{display:none;}
-.map-layer-btn.active{background:rgba(255,255,255,.9);color:var(--c-danger-d);border-color:transparent;}
-.map-layer-btn:active{opacity:.8;}
 
 
 .farm-res{display:flex;align-items:center;gap:4px;padding:5px 10px;background:var(--surface2);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;color:var(--g-dark);white-space:nowrap;border:1px solid var(--g-light);}
@@ -1939,7 +1838,6 @@ body.dark .menu-search-wrap{background:var(--card);}
 .garden-card-info{flex:1;min-width:0;}
 .garden-card-name{font-size:var(--fs-lg);font-weight:700;color:var(--g-dark);font-family:'Playfair Display',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .garden-card-meta{font-size:var(--fs-sm);color:var(--muted);margin-top:1px;}
-.garden-weather-strip{background:linear-gradient(90deg,#1565c0,#1976d2);color:#fff;padding:11px 14px;display:flex;align-items:center;gap:12px;border-radius:var(--r-lg);font-size:var(--fs-md);}
 .planting-row{display:flex;align-items:center;gap:9px;padding:9px 14px;border-top:1px solid #f5f5f5;cursor:pointer;}
 .planting-row:active{background:var(--surface-neutral);}
 .planting-emoji{font-size:var(--fs-2xl);flex-shrink:0;}
@@ -1961,40 +1859,21 @@ body.dark .menu-search-wrap{background:var(--card);}
 .shop-section-title{font-size:var(--fs-sm);font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin:10px 0 7px;}
 
 
-.mp-header{padding:16px 16px 0;}
-.mp-title{font-family:'Playfair Display',serif;font-size:var(--fs-xl);font-weight:800;color:var(--g-dark);margin-bottom:2px;}
-.mp-sub{font-size:var(--fs-sm);color:var(--muted);}
-.mp-add-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 16px 4px;padding:13px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-lg);font-size:var(--fs-md);font-weight:700;cursor:pointer;font-family:inherit;transition:var(--dur);box-shadow:var(--elev-brand);}
-.mp-add-btn:active{transform:scale(.97);}
 .mp-list{padding:10px 16px 24px;display:flex;flex-direction:column;gap:10px;}
 .mp-empty{display:flex;flex-direction:column;align-items:center;padding:50px 20px;color:var(--muted);text-align:center;gap:8px;}
 .mp-empty span{font-size:52px;}
 
 
-.mpcard{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);overflow:hidden;}
 .mpcard-header{display:flex;align-items:center;gap:11px;padding:12px 13px 10px;cursor:pointer;}
 .mpcard-emoji{font-size:var(--fs-4xl);flex-shrink:0;width:44px;text-align:center;}
 .mpcard-info{flex:1;min-width:0;}
 .mpcard-name{ font-size:var(--fs-lg); font-family:'Playfair Display',serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .mpcard-loc{font-size:var(--fs-sm);color:var(--muted);margin-top:1px;}
 .mpcard-badges{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;}
-.mpbadge{font-size:var(--fs-xs);font-weight:700;padding:2px 8px;border-radius:var(--r-sm);background:var(--surface2);color:var(--g-dark);}
-.mpbadge.warn{background:var(--bg-warn-soft);color:var(--c-warn-d);}
-.mpbadge.ok{background:var(--bg-success-soft);color:var(--c-success-d);}
 .mpcard-chevron{font-size:var(--fs-xl);color:var(--muted);flex-shrink:0;transition:var(--dur);}
 .mpcard-chevron.open{transform:rotate(90deg);}
 
 
-.mp-stats{display:flex;gap:8px;padding:0 13px 10px;}
-.mp-stat{flex:1;background:var(--surface-neutral);border-radius:var(--r-md);padding:8px 6px;text-align:center;}
-.mp-stat-icon{font-size:var(--fs-2xl);line-height:1;display:block;margin-bottom:3px;}
-.mp-stat-label{font-size:var(--fs-xs);color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;display:block;margin-bottom:3px;}
-.mp-stat-dots{display:flex;justify-content:center;gap:3px;}
-.mp-dot{width:9px;height:9px;border-radius:50%;border:1.5px solid #ddd;background:transparent;}
-.mp-dot.on{border-color:transparent;}
-.mp-dot.on.water{background:#2196f3;}
-.mp-dot.on.sun{background:#ffc107;}
-.mp-dot.on.fert{background:#8bc34a;}
 
 
 
@@ -2150,7 +2029,6 @@ body.dark .gs-dq-b.gs-dq-an{background:#4db6ac;border-color:#4db6ac;color:#06231
 .gs-go-z:active{background:var(--surface2);}
 .gs-go-z-num{font-size:var(--fs-2xl);font-weight:900;color:var(--g-dark);line-height:1.1;}
 .gs-go-z-lbl{font-size:var(--fs-xs);color:var(--muted);font-weight:600;line-height:1.3;margin-top:2px;}
-.gs-go-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px;}
 .gs-go-ico{font-size:var(--fs-xl);line-height:1;color:var(--g-main);margin-bottom:6px;}
 .gs-go-num{font-size:var(--fs-3xl);font-weight:900;color:var(--g-dark);line-height:1;}
 .gs-go-lbl{font-size:var(--fs-sm);color:var(--muted);font-weight:600;line-height:1.3;margin-top:3px;}
@@ -2226,10 +2104,6 @@ body.dark .gs-twin-nr{background:#a5d6a7;color:#0d2818;}
 .gs-twin-leg i{width:11px;height:11px;border-radius:3px;display:inline-block;}
 .gs-go-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 13px;box-shadow:var(--shadow-sm);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--dur-fast) ease;}
 .gs-go-tile:active{transform:scale(.985);}
-.gs-go-next{background:var(--surface2);border-color:var(--border);margin-bottom:12px;}
-.gs-go-next-k{font-size:var(--fs-xs);font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);}
-.gs-go-next-t{font-size:var(--fs-md);font-weight:800;color:var(--text);margin-top:3px;line-height:1.25;}
-.gs-go-next-s{font-size:var(--fs-xs);color:var(--muted);margin-top:2px;line-height:1.3;}
 @media (prefers-reduced-motion: reduce){.gs-go-tile{transition:none;}.gs-go-tile:active{transform:none;}}
 /* v31.25 — Startseite: helle Kopfzone. Beide Entwuerfe zeigen oben Ruhe —
    Creme, dunkler Text — und lassen das Gruen als KARTE auftreten statt als
@@ -2276,24 +2150,12 @@ body.dark #screen-home .hero #home-hero-title{color:var(--text);}
   font-size:var(--fs-md);line-height:1.55;color:var(--text2);}
 .gs-dp-empty b{display:block;font-family:'Playfair Display',serif;font-size:var(--fs-lg);font-weight:800;color:var(--text);margin-bottom:3px;}
 @media (prefers-reduced-motion: reduce){.gs-dp-row,.gs-dp-box{transition:none;}.gs-dp-box:active{transform:none;}}
-.mp-tasks{padding:0 13px 12px;}
-.mp-tasks-title{font-size:var(--fs-sm);font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:6px;}
-.mp-task{display:flex;align-items:center;gap:9px;padding:8px 10px;background:var(--surface-neutral);border-radius:var(--r-md);margin-bottom:5px;cursor:pointer;transition:var(--dur);}
-.mp-task:active{background:var(--surface2);}
-.mp-task-icon{font-size:var(--fs-xl);flex-shrink:0;}
-.mp-task-info{flex:1;}
-.mp-task-name{font-size:var(--fs-sm);font-weight:700;color:var(--text);}
 .mp-task-due{font-size:var(--fs-sm);color:var(--muted);margin-top:1px;}
 .mp-task-due.overdue{color:var(--c-danger-l);font-weight:700;}
 .mp-task-due.soon{color:#ef6c00;font-weight:700;}
 .mp-task-due.ok{color:var(--c-success);}
-.mp-task-check{width:24px;height:24px;border-radius:50%;border:2px solid var(--g-light);background:transparent;display:flex;align-items:center;justify-content:center;font-size:var(--fs-sm);cursor:pointer;transition:var(--dur);flex-shrink:0;}
-.mp-task-check.done{background:var(--fill-brand);border-color:var(--g-main);color:#fff;}
 
 
-.mp-ai-section{padding:0 13px 13px;}
-.mp-ai-btn{width:100%;padding:10px;background:var(--surface2);border:1.5px solid var(--g-light);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:700;color:var(--g-main);cursor:pointer;font-family:inherit;transition:var(--dur);display:flex;align-items:center;justify-content:center;gap:7px;}
-.mp-ai-btn:active{background:var(--g-light);}
 .mp-ai-result{background:var(--surface-neutral);border-radius:var(--r-md);padding:11px 13px;margin-top:7px;font-size:var(--fs-md);color:var(--text2);line-height:1.6;}
 
 
@@ -2303,11 +2165,8 @@ body.dark #screen-home .hero #home-hero-title{color:var(--text);}
 .mp-action-btn.del{border-color:#ffcdd2;color:var(--c-danger);}
 
 
-.notif-banner{margin:10px 16px 0;padding:11px 14px;border-radius:var(--r-md);background:var(--bg-success-soft);border:1px solid #c8e6c9;display:flex;align-items:center;gap:9px;font-size:var(--fs-sm);font-weight:600;color:var(--c-success-d);cursor:pointer;}
-.notif-banner.warn{background:var(--bg-warn-soft);border-color:#ffe082;color:var(--c-warn-d);}
 
 
-.mp-form{padding:4px 18px 14px;}
 .mp-field{margin-bottom:12px;}
 .mp-field label{display:block;font-size:var(--fs-sm);font-weight:700;color:var(--g-dark);margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px;}
 .mp-input{width:100%;padding:11px 13px;border:1.5px solid var(--g-light);border-radius:var(--r-md);font-size:var(--fs-md);font-family:inherit;background:var(--card);color:var(--text);outline:none;transition:var(--dur);}
@@ -2317,25 +2176,13 @@ body.dark #screen-home .hero #home-hero-title{color:var(--text);}
 .mp-save-btn:active{transform:scale(.98);}
 
 
-.overdue-strip{background:#e53935;color:#fff;font-size:var(--fs-sm);font-weight:700;padding:7px 16px;display:flex;align-items:center;gap:7px;}
 
 
-.favs-empty{display:flex;flex-direction:column;align-items:center;padding:60px 20px;color:var(--muted);text-align:center;}
 
 
-.ai-screen{display:flex;flex-direction:column;height:100%;min-height:0;}
-.ai-messages{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;}
-.ai-msg{max-width:88%;border-radius:var(--r-lg);padding:12px 15px;font-size:var(--fs-md);line-height:1.6;}
-.ai-msg.bot{background:var(--card);color:var(--text);box-shadow:var(--shadow-sm);border-bottom-left-radius:4px;align-self:flex-start;}
-.ai-msg.user{background:var(--fill-brand);color:#fff;border-bottom-right-radius:4px;align-self:flex-end;}
-.ai-msg.typing{background:var(--card);color:var(--muted);font-style:italic;}
-.ai-input-row{display:flex;gap:8px;padding:10px 16px;background:var(--card);border-top:1px solid #eee;position:sticky;bottom:0;z-index:10;}
 .ai-input{flex:1;padding:11px 14px;border:1.5px solid var(--g-light);border-radius:var(--r-xl);font-size:var(--fs-md);font-family:inherit;outline:none;}
 .ai-input:focus{border-color:var(--g-main);}
 .ai-send{background:var(--fill-brand);border:none;color:#fff;width:42px;height:42px;border-radius:var(--r-xl);font-size:var(--fs-xl);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
-.ai-suggestions{display:flex;gap:7px;overflow-x:auto;padding:8px 16px 0;scrollbar-width:none;}
-.ai-suggestions::-webkit-scrollbar{display:none;}
-.ai-sug{flex-shrink:0;background:var(--surface2);border:1.5px solid var(--g-light);border-radius:var(--r-lg);padding:6px 12px;font-size:var(--fs-sm);color:var(--g-dark);cursor:pointer;font-weight:600;white-space:nowrap;}
 
 
 .fb-screen{padding:16px;}
@@ -2361,15 +2208,8 @@ body.dark #screen-home .hero #home-hero-title{color:var(--text);}
 
 
 .sup-screen{padding:16px;}
-.sup-card{background:var(--card);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow-sm);margin-bottom:10px;}
-.sup-card h3{font-size:var(--fs-lg);font-weight:700;color:var(--g-dark);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
-.sup-card p{font-size:var(--fs-md);color:var(--text2);line-height:1.65;}
 .sup-q{border-bottom:1px solid #f0f0f0;padding:12px 0;cursor:pointer;}
 .sup-q:last-child{border-bottom:none;}
-.sup-q-title{font-size:var(--fs-md);font-weight:600;color:var(--g-dark);}
-.sup-q-ans{font-size:var(--fs-sm);color:var(--text2);line-height:1.6;margin-top:7px;display:none;}
-.sup-q.open .sup-q-ans{display:block;}
-.contact-btn{display:flex;align-items:center;gap:10px;background:var(--surface2);border:none;border-radius:var(--r-md);padding:13px 15px;font-size:var(--fs-md);font-weight:600;color:var(--g-dark);cursor:pointer;width:100%;font-family:inherit;margin-bottom:8px;text-align:left;}
 
 
 /* v23.71: z-index von 300 → 2400 damit Modals über Menü-Overlay liegen.
@@ -2424,7 +2264,7 @@ body.dark #screen-home .hero #home-hero-title{color:var(--text);}
 .splash-bar-wrap { width: 178px; animation: splUp .7s ease .52s both; }
 .splash-bar-track { width:100%; height:4px; background: rgba(255,255,255,.10); border-radius:var(--r-pill); overflow:hidden; }
 .splash-bar { height:100%; width:0; border-radius:var(--r-pill); background: linear-gradient(90deg,#1f6b2f,#66bb6a,#a5d6a7); background-size:220% 100%; box-shadow:var(--elev-2); transition: width var(--dur-slow) cubic-bezier(.4,0,.2,1); animation: splBarShimmer 1.9s linear infinite; }
-.splash-check { font-size: var(--fs-sm); color: rgba(255,255,255,.45); min-height: 18px; transition: color var(--dur-slow); margin-top: 16px; letter-spacing:.3px; animation: splUp .7s ease .62s both; }
+.splash-check { font-size: var(--fs-sm); color: rgba(255,255,255,.7); min-height: 18px; transition: color var(--dur-slow); margin-top: 16px; letter-spacing:.3px; animation: splUp .7s ease .62s both; }
 .splash-check.ok { color: #7cc480; }
 
 @keyframes splLogoIn { 0%{transform:scale(.55);opacity:0} 70%{transform:scale(1.06)} 100%{transform:scale(1);opacity:1} }
@@ -2447,9 +2287,6 @@ body.dark #screen-home .hero #home-hero-title{color:var(--text);}
 </style>
 
 <style>
-#lidar-toggle:checked + span#lidar-slider { background:var(--fill-brand); }
-#lidar-toggle:checked + span#lidar-slider:before { transform: translateX(18px); }
-#lidar-slider:before { content:''; position:absolute; height:18px; width:18px; left:3px; bottom:3px; background:var(--card); border-radius:50%; transition:var(--dur-slow); }
 
 /* v24.43 — iOS Safari auto-zoom fix: any input <16px triggers zoom-on-focus.
    Override only on touch viewports so desktop UI keeps its compact metrics. */
@@ -3126,7 +2963,7 @@ window._gsArtenFehlstart = function () {
     </div>
   </div>
   <div class="splash-check" id="splash-check">🌱 Starte App…</div>
-  <div style="position:absolute;bottom:26px;font-size:var(--fs-xs);letter-spacing:.5px;color:rgba(165,214,167,.42);">Schweizer Arten · Made with ❤️ in Chur</div>
+  <div style="position:absolute;bottom:26px;font-size:var(--fs-xs);letter-spacing:.5px;color:rgba(165,214,167,.75);">Schweizer Arten · Made with ❤️ in Chur</div>
 </div>
 
 
@@ -4315,7 +4152,7 @@ window._gsArtenFehlstart = function () {
         <div id="farm-level-label" data-i18n="farm_level_init" style="font-size:var(--fs-sm);opacity:.85;margin-top:2px;">Level 1 · Anfänger-Garten</div>
       </div>
       <div style="text-align:right;">
-        <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;"><div id="farm-combo" style="display:none;background:#ff6f00;color:#fff;padding:3px 8px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;"></div><div style="font-size:var(--fs-xl);font-weight:800;font-family:'Playfair Display',serif;" id="farm-coins">🌾 0</div></div>
+        <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;"><div id="farm-combo" style="display:none;background:var(--fill-warn);color:#fff;padding:3px 8px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;"></div><div style="font-size:var(--fs-xl);font-weight:800;font-family:'Playfair Display',serif;" id="farm-coins">🌾 0</div></div>
         <div data-i18n="farm_harvest_points" style="font-size:var(--fs-xs);opacity:.8;">Ernte-Punkte</div>
       </div>
     </div>
@@ -4978,7 +4815,7 @@ window._gsArtenFehlstart = function () {
       <div style="font-size:var(--fs-xs);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 8px;">Weitere Werkzeuge</div>
 <div style="padding:0 0 8px;"><button onclick="openPestModal()" title="Schädlings-Scanner — Foto → KI identifiziert + Bio-Behandlung" style="width:100%;padding:11px 12px;background:linear-gradient(135deg,#6d4c41,#4e342e);border:none;color:#fff;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:space-between;-webkit-tap-highlight-color:transparent;">
     <span data-i18n="btn_pest_open" data-i18n-fallback="🪲 Schädling-Scanner · Foto → Bio-Behandlung">🪲 Schädling-Scanner · Foto → Bio-Behandlung</span><span style="font-size:var(--fs-xl);opacity:.85;">›</span>
-  </button></div><div style="padding:0 0 8px;"><button onclick="gsDiseaseOpen()" title="Krankheits-Lexikon — Symptome erkennen + behandeln" style="width:100%;padding:11px 12px;background:linear-gradient(135deg,#ffebee,#ffcdd2);border:1.5px solid #ef5350;color:var(--c-danger);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:space-between;-webkit-tap-highlight-color:transparent;">
+  </button></div><div style="padding:0 0 8px;"><button onclick="gsDiseaseOpen()" title="Krankheits-Lexikon — Symptome erkennen + behandeln" style="width:100%;padding:11px 12px;background:var(--bg-danger-soft);border:1.5px solid #ef5350;color:var(--c-danger);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:space-between;-webkit-tap-highlight-color:transparent;">
     <span data-i18n="btn_disease_lexicon" data-i18n-fallback="🦠 Krankheits-Lexikon · Symptome + Treatment">🦠 Krankheits-Lexikon · Symptome + Treatment</span><span style="color:var(--c-danger);font-size:var(--fs-xl);">›</span>
   </button></div><div style="padding:0 0 8px;"><button onclick="openSoilAmendmentModal()" title="Bodenverbesserer-Empfehlung basierend auf pH + Bodenart" style="width:100%;padding:11px 12px;background:linear-gradient(135deg,#5d4037,#3e2723);border:none;color:#fff;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:space-between;-webkit-tap-highlight-color:transparent;">
     <span data-i18n="btn_soil_amend_open" data-i18n-fallback="🪨 Boden verbessern · NPK + pH-Empfehlung">🪨 Boden verbessern · NPK + pH-Empfehlung</span><span style="font-size:var(--fs-xl);opacity:.85;">›</span>
@@ -5860,7 +5697,7 @@ window._gsArtenFehlstart = function () {
             <span id="pp-lux-text">Tippe „Jetzt messen" oder wähle manuell.</span>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-            <button class="mp-save-btn" onclick="gsPPmeasureLux()" style="background:linear-gradient(135deg,#f57f17,#ff8f00);">☀️ Jetzt messen</button>
+            <button class="mp-save-btn" onclick="gsPPmeasureLux()" style="background:var(--fill-warn);">☀️ Jetzt messen</button>
             <button class="mp-save-btn" onclick="gsPPloadLastLux()" style="background:var(--card);color:var(--text);border:1.5px solid var(--border);">📏 Letzte Messung</button>
           </div>
           <div class="mp-field" style="margin-bottom:0;">
@@ -6003,11 +5840,6 @@ window._gsArtenFehlstart = function () {
    zwei verschiedene Sprachen. Jetzt dieselbe Karte wie der Rest, und das
    Dreieck sagt, dass sich etwas aufklappen laesst. */
 .gs-grp{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);margin:0 16px 9px;overflow:hidden;}
-.gs-grp > summary{padding:13px 14px;font-size:var(--fs-md);font-weight:800;color:var(--text);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;-webkit-tap-highlight-color:transparent;}
-.gs-grp > summary::-webkit-details-marker{display:none;}
-.gs-grp > summary::after{content:'\203a';font-size:var(--fs-xl);color:var(--muted);transition:transform var(--dur-fast) ease;}
-.gs-grp[open] > summary::after{transform:rotate(90deg);}
-.gs-grp[open] > summary{border-bottom:1px solid var(--border);}
 .pp-step{flex:1;background:var(--card);border:1.5px solid var(--border);border-radius:var(--r-md);padding:6px 4px;font-size:var(--fs-xs);font-weight:700;color:var(--text2);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.25;transition:var(--dur);}
 .pp-step span{display:block;font-size:var(--fs-sm);font-weight:800;color:var(--g-main);margin-bottom:2px;}
 .pp-step.active{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;border-color:#1b5e20;}
@@ -6588,12 +6420,6 @@ input:focus, textarea:focus, select:focus{
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
-.rr-skel{
-  background: linear-gradient(90deg, rgba(0,0,0,.04) 0%, rgba(0,0,0,.08) 50%, rgba(0,0,0,.04) 100%);
-  background-size: 200% 100%;
-  animation: rrShimmer 1.6s infinite linear;
-  border-radius: var(--r-sm);
-}
 
 /* Premium Scroll: smoothed momentum */
 html, body{ scroll-behavior: smooth; }
@@ -6603,16 +6429,8 @@ html, body{ scroll-behavior: smooth; }
   0%   { box-shadow: 0 0 0 0 rgba(46,125,50,.25); }
   100% { box-shadow: 0 0 0 14px rgba(46,125,50,0); }
 }
-.rr-tap:active{
-  animation: rrTapFlash .45s var(--rr-ease-out);
-}
 
 /* Premium-Divider – goldener Haarline */
-.rr-divider{
-  height:1px;
-  background: linear-gradient(90deg, transparent, rgba(212,175,55,.35), transparent);
-  margin: 14px 0;
-}
 
 /* Tile 3D-Lift (nur auf Pointer-Geräten) */
 @media (hover:hover){
@@ -7907,7 +7725,7 @@ html, body{ scroll-behavior: smooth; }
         <label>Symptome beschreiben (optional)</label>
         <input class="mp-input" id="diag-symptoms" placeholder="z.B. gelbe Blätter, braune Flecken, welkt…">
       </div>
-      <button class="mp-save-btn" id="diag-run-btn" onclick="runDiagnosis()" style="background:#e65100;" disabled>
+      <button class="mp-save-btn" id="diag-run-btn" onclick="runDiagnosis()" style="background:var(--fill-warn);" disabled>
         🔬 KI-Diagnose starten
       </button>
       <div id="diag-result" style="display:none;margin-top:12px;"></div>
@@ -26162,7 +25980,7 @@ window.gsOpenMushroomLookalikesModal = function(jsonStr) {
       '<div style="padding:14px 16px;overflow-y:auto;flex:1;">';
     rows.forEach(function(l){
       var risk = l.confusion_risk === 'sehr_hoch_lebensgefahr' ? '☠️ Lebensgefahr' : (l.confusion_risk === 'hoch' ? '⚠️ Hoch' : 'ℹ Beachten');
-      var riskBg = l.confusion_risk === 'sehr_hoch_lebensgefahr' ? '#c62828' : '#e65100';
+      var riskBg = l.confusion_risk === 'sehr_hoch_lebensgefahr' ? '#c62828' : 'var(--fill-warn)';
       html += '<div style="background:var(--surface2);border-radius:var(--r-md);padding:12px 14px;margin-bottom:10px;border-left:4px solid ' + riskBg + ';">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
           '<div style="font-weight:800;font-size:var(--fs-md);color:var(--text);">' + esc(_gsPilzNameBekannt(l.edible_slug)) + ' ↔ ' + esc(_gsPilzNameBekannt(l.lookalike_slug)) + '</div>' +
@@ -28282,7 +28100,7 @@ function renderMarket() {
     // v26.92: Status-Badge (reserved / sold / archived)
     var statusBadge = '';
     if (l.status === 'sold')        statusBadge = '<span style="background:#eceff1;color:#455a64;font-size:var(--fs-xs);padding:1px 6px;border-radius:var(--r-xs);font-weight:800;margin-left:3px;">' + _t('status_sold','✅ Verkauft') + '</span>';
-    else if (l.status === 'reserved') statusBadge = '<span style="background:var(--bg-yellow-soft);color:#ef6c00;font-size:var(--fs-xs);padding:1px 6px;border-radius:var(--r-xs);font-weight:800;margin-left:3px;">' + _t('status_reserved','🟡 Reserviert') + '</span>';
+    else if (l.status === 'reserved') statusBadge = '<span style="background:var(--bg-yellow-soft);color:var(--c-warn-d);font-size:var(--fs-xs);padding:1px 6px;border-radius:var(--r-xs);font-weight:800;margin-left:3px;">' + _t('status_reserved','🟡 Reserviert') + '</span>';
     else if (l.status === 'archived') statusBadge = '<span style="background:var(--surface2);color:var(--muted);font-size:var(--fs-xs);padding:1px 6px;border-radius:var(--r-xs);font-weight:800;margin-left:3px;">' + _t('status_archived','📦 Archiviert') + '</span>';
     var cardDim = (l.status === 'sold' || l.status === 'archived') ? 'opacity:.62;' : '';
 
@@ -28301,7 +28119,7 @@ function renderMarket() {
         '<div style="display:flex;align-items:center;gap:8px;font-size:var(--fs-xs);color:var(--muted);flex-wrap:wrap;">' +
           '<span style="background:var(--surface2);padding:2px 7px;border-radius:var(--r-xs);font-weight:700;">' + catEmoji + ' ' + catLabel + '</span>' +
           (regionText ? '<span>📍 ' + _esc(regionText) + '</span>' : '') +
-          (avg > 0 ? '<span style="color:#ef6c00;font-weight:700;">★ ' + avg.toFixed(1) + (ratingCount ? ' (' + ratingCount + ')' : '') + '</span>' : '') +
+          (avg > 0 ? '<span style="color:var(--c-warn-d);font-weight:700;">★ ' + avg.toFixed(1) + (ratingCount ? ' (' + ratingCount + ')' : '') + '</span>' : '') +
           '<span style="margin-left:auto;">' + timeAgo + '</span>' +
           statusBadge + verifiedBadge + reportBadge + bioBadge + pfBadge +
         '</div>' +
@@ -35117,7 +34935,7 @@ async function gsMarketplaceOpenSellerScreen() {
         '<div style="font-size:48px;margin-bottom:8px;">⚠️</div>' +
         '<h2 style="margin:0 0 6px;font-family:\'Playfair Display\',serif;color:var(--c-warn-d);">'+_t('seller_restricted_title','Verkäufer-Konto eingeschränkt')+'</h2>' +
         '<p style="font-size:var(--fs-md);color:var(--muted);margin:0 0 18px;line-height:1.55;">'+_t('seller_restricted_body','Stripe benötigt weitere Angaben (Ausweis, Bankkonto oder Steuer-ID). Bis dahin können keine Auszahlungen erfolgen.')+'</p>' +
-        '<button onclick="gsMarketplaceStartConnect()" style="width:100%;padding:14px;background:linear-gradient(135deg,#e65100,#bf360c);color:#fff;border:none;border-radius:var(--r-lg);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">'+_t('seller_restricted_btn','→ Angaben vervollständigen')+'</button>' +
+        '<button onclick="gsMarketplaceStartConnect()" style="width:100%;padding:14px;background:linear-gradient(135deg,#b34000,#8f3400);color:#fff;border:none;border-radius:var(--r-lg);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">'+_t('seller_restricted_btn','→ Angaben vervollständigen')+'</button>' +
       '</div>';
   } else {
     body =
@@ -48020,7 +47838,7 @@ function gsLuxCalibrate() {
               'Bei klarem Himmel draussen erwartete Helligkeit: <b>' + sun.lux.toLocaleString(gsLocale()) + ' Lux</b>' +
               ' <span style="color:var(--muted);">(Sonnenhöhe ' + sun.altitude.toFixed(1) + '°)</span>' +
             '</div>' +
-            '<button onclick="gsLuxAddCalibPoint(' + rawLux + ',' + sun.lux + ',\'sun\')\" style="margin-top:6px;width:100%;padding:9px;background:linear-gradient(135deg,#fbc02d,#f57f17);color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;">Mit Sonnen-Referenz kalibrieren</button>';
+            '<button onclick="gsLuxAddCalibPoint(' + rawLux + ',' + sun.lux + ',\'sun\')\" style="margin-top:6px;width:100%;padding:9px;background:linear-gradient(135deg,#fbc02d,#f9a825);color:#3e2723;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;">Mit Sonnen-Referenz kalibrieren</button>';
         } else {
           sunBox.style.display = 'none';
         }
@@ -49026,9 +48844,9 @@ function renderFeedback(){
       var nick = fb.author_nick || '';
       if (nick) {
         if (nick.length > 14) nick = nick.slice(0,12)+'…';
-        authorLabel = '<span style="display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-xs);color:var(--muted);background:#f5f5f5;padding:2px 7px;border-radius:var(--r-sm);">👤 '+escHtml(nick)+'</span>';
+        authorLabel = '<span style="display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-xs);color:var(--muted);background:var(--surface2);padding:2px 7px;border-radius:var(--r-sm);">👤 '+escHtml(nick)+'</span>';
       } else if (fb._global) {
-        authorLabel = '<span style="display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-xs);color:var(--muted);background:#f5f5f5;padding:2px 7px;border-radius:var(--r-sm);">👥 Community</span>';
+        authorLabel = '<span style="display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-xs);color:var(--muted);background:var(--surface2);padding:2px 7px;border-radius:var(--r-sm);">👥 Community</span>';
       }
       // Datum relative
       var ageMs = Date.now() - (fb.ts||0);
@@ -49836,7 +49654,7 @@ async function gsRenderSeasonRegionPanel() {
   // Klima-Fakten als Chips
   h += '<div style="display:flex;flex-wrap:wrap;gap:5px;">';
   if (r.altitude_m_min != null && r.altitude_m_max != null) h += '<span style="font-size:var(--fs-xs);background:var(--bg-success-soft);color:var(--c-success-d);padding:3px 8px;border-radius:var(--r-sm);">⛰️ ' + ed(r.altitude_m_min) + '–' + ed(r.altitude_m_max) + ' m</span>';
-  if (r.last_frost_avg) h += '<span style="font-size:var(--fs-xs);background:var(--bg-info-soft);color:#01579b;padding:3px 8px;border-radius:var(--r-sm);">❄️ ' + _t('season_last_frost','Letzter Frost') + ': ' + ed(r.last_frost_avg) + '</span>';
+  if (r.last_frost_avg) h += '<span style="font-size:var(--fs-xs);background:var(--bg-info-soft);color:var(--c-info-d);padding:3px 8px;border-radius:var(--r-sm);">❄️ ' + _t('season_last_frost','Letzter Frost') + ': ' + ed(r.last_frost_avg) + '</span>';
   if (r.growing_season_days) h += '<span style="font-size:var(--fs-xs);background:var(--bg-yellow-soft);color:var(--c-warn-d);padding:3px 8px;border-radius:var(--r-sm);">🌱 ' + ed(r.growing_season_days) + ' ' + _t('season_grow_days','Tage Saison') + '</span>';
   if (r.rainfall_mm_year) h += '<span style="font-size:var(--fs-xs);background:#e1f5fe;color:#0277bd;padding:3px 8px;border-radius:var(--r-sm);">☔ ' + ed(r.rainfall_mm_year) + ' mm/J</span>';
   h += '</div>';
@@ -49848,7 +49666,7 @@ async function gsRenderSeasonRegionPanel() {
     h += '</ul>';
   }
   if (r.best_vegetables && r.best_vegetables.length) h += '<div style="margin-top:9px;font-size:var(--fs-sm);color:var(--c-success-d);line-height:1.5;"><b>✅ ' + _t('season_region_best','Gut hier') + ':</b> ' + ed(r.best_vegetables.slice(0,8).join(', ')) + '</div>';
-  if (r.challenging_plants && r.challenging_plants.length) h += '<div style="margin-top:4px;font-size:var(--fs-sm);color:#bf360c;line-height:1.5;"><b>⚠️ ' + _t('season_region_hard','Schwierig') + ':</b> ' + ed(r.challenging_plants.slice(0,5).join(', ')) + '</div>';
+  if (r.challenging_plants && r.challenging_plants.length) h += '<div style="margin-top:4px;font-size:var(--fs-sm);color:var(--c-warn-d);line-height:1.5;"><b>⚠️ ' + _t('season_region_hard','Schwierig') + ':</b> ' + ed(r.challenging_plants.slice(0,5).join(', ')) + '</div>';
   if (r.source) h += '<div style="margin-top:8px;font-size:var(--fs-xs);color:var(--muted);text-align:right;">' + _t('season_source','Quelle') + ': ' + ed(r.source) + '</div>';
   h += '</div>';
   host.innerHTML = h;
@@ -50983,7 +50801,7 @@ function gsRenderDoctorResult(j, plantLocalId) {
   if (hid) {
     html += '<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;">';
     html += '<button onclick="gsDoctorFollowup(\'' + _gsOcStr(hid) + '\',\'helpful\')" style="flex:1;min-width:90px;padding:9px 8px;background:var(--bg-success-soft);border:1px solid #66bb6a;color:var(--c-success-d);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;" data-i18n="btn_doctor_helpful" data-i18n-fallback="👍 Hilfreich">👍 Hilfreich</button>';
-    html += '<button onclick="gsDoctorFollowup(\'' + _gsOcStr(hid) + '\',\'got_better\')" style="flex:1;min-width:90px;padding:9px 8px;background:var(--bg-info-soft);border:1px solid #42a5f5;color:#01579b;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;" data-i18n="btn_doctor_better" data-i18n-fallback="✅ Wurde besser">✅ Wurde besser</button>';
+    html += '<button onclick="gsDoctorFollowup(\'' + _gsOcStr(hid) + '\',\'got_better\')" style="flex:1;min-width:90px;padding:9px 8px;background:var(--bg-info-soft);border:1px solid #42a5f5;color:var(--c-info-d);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;" data-i18n="btn_doctor_better" data-i18n-fallback="✅ Wurde besser">✅ Wurde besser</button>';
     html += '<button onclick="gsDoctorFollowup(\'' + _gsOcStr(hid) + '\',\'got_worse\')" style="flex:1;min-width:90px;padding:9px 8px;background:var(--bg-danger-soft);border:1px solid #ef5350;color:var(--c-danger);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;" data-i18n="btn_doctor_worse" data-i18n-fallback="⚠️ Wurde schlechter">⚠️ Wurde schlechter</button>';
     html += '</div>';
   }
@@ -51726,7 +51544,7 @@ function gsPestRenderResult(j) {
   var sev = String(j.severity || 'mittel');
   var sevColors = {
     gering: { bg:'#e8f5e9', col:'#1b5e20', lbl:_t('sev_low','🟢 Gering') },
-    mittel: { bg:'#fff8e1', col:'#e65100', lbl:_t('sev_mid','🟡 Mittel') },
+    mittel: { bg:'#fff8e1', col:'#bf360c', lbl:_t('sev_mid','🟡 Mittel') },
     hoch:   { bg:'#ffebee', col:'#c62828', lbl:_t('sev_high','🔴 Hoch') }
   };
   var u = sevColors[sev] || sevColors.mittel;
@@ -51737,7 +51555,7 @@ function gsPestRenderResult(j) {
   html += '<div style="font-size:var(--fs-xl);font-weight:900;color:var(--text);margin-bottom:2px;">' + esc(p.common_name_de) + '</div>';
   if (p.scientific_name) html += '<div style="font-size:var(--fs-sm);font-style:italic;color:var(--muted);margin-bottom:8px;">' + esc(p.scientific_name) + '</div>';
   if (j.reasoning) html += '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;margin-bottom:10px;">' + esc(j.reasoning) + '</div>';
-  if (j.advice) html += '<div style="padding:9px 12px;background:var(--bg-info-soft);border:1px solid #42a5f5;border-radius:var(--r-sm);font-size:var(--fs-sm);color:#01579b;line-height:1.5;margin-bottom:10px;"><b>' + _t('pest_now','💡 Sofort:') + '</b> ' + esc(j.advice) + '</div>';
+  if (j.advice) html += '<div style="padding:9px 12px;background:var(--bg-info-soft);border:1px solid #42a5f5;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-info-d);line-height:1.5;margin-bottom:10px;"><b>' + _t('pest_now','💡 Sofort:') + '</b> ' + esc(j.advice) + '</div>';
 
   if (p.symptoms) {
     html += '<div style="margin-top:10px;font-size:var(--fs-sm);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">' + _t('pest_symptoms_heading','Schaden / Symptome') + '</div>';
@@ -52115,7 +51933,7 @@ async function gsMushroomRenderResult(j, gilt) {
     var reason = (j && j.reasoning) ? j.reasoning : '';
     var alt = _gsPilzKandidatenHtml(j, ed, _t);
     box.innerHTML =
-      '<div style="margin-top:14px;padding:14px;background:var(--bg-yellow-soft);border:2px solid #fbc02d;border-radius:var(--r-md);color:#bf360c;">' +
+      '<div style="margin-top:14px;padding:14px;background:var(--bg-yellow-soft);border:2px solid #fbc02d;border-radius:var(--r-md);color:var(--c-warn-d);">' +
         '<div style="font-size:var(--fs-md);font-weight:900;margin-bottom:6px;">⚠️ ' + _t('mush_uncertain_id','UNSICHERE Identifikation') + ' (' + _t('confidence','Confidence') + ' ' + conf + '%)</div>' +
         '<div style="font-size:var(--fs-sm);line-height:1.55;margin-bottom:8px;">' + ed(reason || _t('mush_ai_unsure','KI ist sich nicht sicher.')) + '</div>' +
         alt +
@@ -52201,7 +52019,7 @@ async function gsMushroomRenderResult(j, gilt) {
   // LOOKALIKES — kritisch!
   if (Array.isArray(j.lookalikes) && j.lookalikes.length) {
     html += '<div style="margin-top:12px;padding:12px 14px;background:var(--bg-warn-soft);border:2px solid #e65100;border-radius:var(--r-md);">';
-    html += '<div style="font-size:var(--fs-sm);font-weight:900;color:#bf360c;margin-bottom:6px;letter-spacing:.3px;">' + _t('mush_confusion_risk','⚠️ VERWECHSLUNGS-RISIKO') + '</div>';
+    html += '<div style="font-size:var(--fs-sm);font-weight:900;color:var(--c-warn-d);margin-bottom:6px;letter-spacing:.3px;">' + _t('mush_confusion_risk','⚠️ VERWECHSLUNGS-RISIKO') + '</div>';
     j.lookalikes.forEach(function(la){
       // v29.50 SAFETY: die tödlichste Stufe 'sehr_hoch_lebensgefahr' fehlte im Farb-Mapping → fiel auf
       // das harmloseste Oliv (#827717) → ein lebensgefährliches Verwechsler-Paar wirkte HARMLOSER als
@@ -52213,10 +52031,10 @@ async function gsMushroomRenderResult(j, gilt) {
       var _vw = _gsPilzVerwechsler(la, j.matched_slug, _pilzReg);
       var otherName = _vw.name;
       html += '<div style="padding:7px 0;border-top:1px dashed rgba(0,0,0,.1);">' +
-        '<div style="font-size:var(--fs-sm);color:#bf360c;"><span style="background:' + riskBg + ';color:#fff;padding:1px 7px;border-radius:var(--r-xs);font-size:var(--fs-xs);font-weight:800;margin-right:6px;">' + ed(riskLbl) + '</span><b>' + ed(otherName) + '</b>' + (_vw.latin ? ' <i>(' + ed(_vw.latin) + ')</i>' : '') + ((_vw.marke && _vw.marke.gefahr) ? ' <b>' + ed(_vw.marke.text) + '</b>' : '') + '</div>';
-      if (la.visual_differences) html += '<div style="font-size:var(--fs-sm);color:#bf360c;margin-top:3px;line-height:1.5;"><b>' + _t('mush_visual','👁️ Visuell:') + '</b> ' + ed(la.visual_differences) + '</div>';
-      if (la.smell_differences) html += '<div style="font-size:var(--fs-sm);color:#bf360c;margin-top:2px;"><b>' + _t('mush_smell','👃 Geruch:') + '</b> ' + ed(la.smell_differences) + '</div>';
-      if (la.spore_print_differences) html += '<div style="font-size:var(--fs-sm);color:#bf360c;margin-top:2px;"><b>' + _t('mush_spores','🔬 Sporen:') + '</b> ' + ed(la.spore_print_differences) + '</div>';
+        '<div style="font-size:var(--fs-sm);color:var(--c-warn-d);"><span style="background:' + riskBg + ';color:#fff;padding:1px 7px;border-radius:var(--r-xs);font-size:var(--fs-xs);font-weight:800;margin-right:6px;">' + ed(riskLbl) + '</span><b>' + ed(otherName) + '</b>' + (_vw.latin ? ' <i>(' + ed(_vw.latin) + ')</i>' : '') + ((_vw.marke && _vw.marke.gefahr) ? ' <b>' + ed(_vw.marke.text) + '</b>' : '') + '</div>';
+      if (la.visual_differences) html += '<div style="font-size:var(--fs-sm);color:var(--c-warn-d);margin-top:3px;line-height:1.5;"><b>' + _t('mush_visual','👁️ Visuell:') + '</b> ' + ed(la.visual_differences) + '</div>';
+      if (la.smell_differences) html += '<div style="font-size:var(--fs-sm);color:var(--c-warn-d);margin-top:2px;"><b>' + _t('mush_smell','👃 Geruch:') + '</b> ' + ed(la.smell_differences) + '</div>';
+      if (la.spore_print_differences) html += '<div style="font-size:var(--fs-sm);color:var(--c-warn-d);margin-top:2px;"><b>' + _t('mush_spores','🔬 Sporen:') + '</b> ' + ed(la.spore_print_differences) + '</div>';
       if (la.pro_tip) html += '<div style="font-size:var(--fs-sm);color:var(--c-success-d);margin-top:3px;background:var(--bg-success-soft);padding:3px 7px;border-radius:var(--r-xs);display:inline-block;"><b>' + _t('mush_protip','💡 Profi-Tipp:') + '</b> ' + ed(la.pro_tip) + '</div>';
       html += '</div>';
     });
@@ -52244,7 +52062,7 @@ async function gsMushroomRenderResult(j, gilt) {
   html += gsMushroomVapkoBox(j, ed);
 
   // Footer Disclaimer
-  html += '<div style="margin-top:12px;padding:9px 12px;background:#fffde7;border:1px dashed #fbc02d;border-radius:var(--r-sm);font-size:var(--fs-xs);color:#827717;line-height:1.5;text-align:center;"><b>' + _t('mush_note_label','Hinweis:') + '</b> ' + _t('mush_disclaimer_text','Diese KI ist eine erste Einschätzung. Sie ersetzt KEINE offizielle Pilzkontrolle (VAPKO). Im Zweifel: nie essen.') + '</div>';
+  html += '<div style="margin-top:12px;padding:9px 12px;background:#fffde7;border:1px dashed #fbc02d;border-radius:var(--r-sm);font-size:var(--fs-xs);color:#5d4037;line-height:1.5;text-align:center;"><b>' + _t('mush_note_label','Hinweis:') + '</b> ' + _t('mush_disclaimer_text','Diese KI ist eine erste Einschätzung. Sie ersetzt KEINE offizielle Pilzkontrolle (VAPKO). Im Zweifel: nie essen.') + '</div>';
   if (m.source) html += '<div style="margin-top:6px;font-size:var(--fs-xs);color:var(--muted);text-align:right;">' + _t('mush_source','Quelle:') + ' ' + ed(m.source) + '</div>';
   html += '</div></div>';
 
@@ -52445,7 +52263,7 @@ async function gsLoadMedicinalProfile(spId, latName) {
     if (!med) return;  // Keine Heilpflanze → keine Section
     var ed = function(s){ return (typeof gsHTMLEscape==='function') ? gsHTMLEscape(String(s||'')) : String(s||'').replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); };
 
-    var html = '<div style="margin:14px 16px 18px;padding:14px;background:linear-gradient(135deg,#f1f8e9,#e8f5e9);border:2px solid #66bb6a;border-radius:var(--r-lg);">';
+    var html = '<div style="margin:14px 16px 18px;padding:14px;background:var(--bg-lime-soft);border:2px solid #66bb6a;border-radius:var(--r-lg);">';
     // Section-Header
     html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;border-bottom:1.5px solid #66bb6a;padding-bottom:8px;">';
     html += '<span style="font-size:var(--fs-2xl);">🌿</span>';
@@ -52470,12 +52288,12 @@ async function gsLoadMedicinalProfile(spId, latName) {
     if (med.drug_interactions && med.drug_interactions.length) {
       html += '<div style="padding:10px 13px;background:var(--bg-warn-soft);border:1.5px solid #e65100;border-radius:var(--r-md);margin-bottom:8px;">';
       html += '<div style="font-size:var(--fs-sm);font-weight:900;color:var(--c-warn-d);margin-bottom:4px;">⚠️ Wechselwirkungen mit Medikamenten</div>';
-      html += '<ul style="margin:0;padding-left:18px;font-size:var(--fs-sm);line-height:1.55;color:#bf360c;">';
+      html += '<ul style="margin:0;padding-left:18px;font-size:var(--fs-sm);line-height:1.55;color:var(--c-warn-d);">';
       med.drug_interactions.forEach(function(c){ html += '<li>' + ed(c) + '</li>'; });
       html += '</ul></div>';
     }
     if (med.toxicity_notes) {
-      html += '<div style="margin-bottom:8px;padding:9px 12px;background:var(--bg-yellow-soft);border:1.5px solid #f57f17;border-radius:var(--r-md);font-size:var(--fs-sm);color:#bf360c;line-height:1.5;"><b>☠️ Toxizität:</b> ' + ed(med.toxicity_notes) + '</div>';
+      html += '<div style="margin-bottom:8px;padding:9px 12px;background:var(--bg-yellow-soft);border:1.5px solid #f57f17;border-radius:var(--r-md);font-size:var(--fs-sm);color:var(--c-warn-d);line-height:1.5;"><b>☠️ Toxizität:</b> ' + ed(med.toxicity_notes) + '</div>';
     }
 
     // Verwendung
@@ -52485,14 +52303,14 @@ async function gsLoadMedicinalProfile(spId, latName) {
         '<div style="font-size:var(--fs-xs);font-weight:800;color:var(--text);margin-bottom:3px;letter-spacing:.3px;">' + ed(label) + '</div>' +
         '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.55;">' + arr.map(ed).join(' · ') + '</div></div>';
     }
-    html += listBlock('🌱 Verwendete Pflanzenteile', med.used_parts, '#e8f5e9');
-    html += listBlock('🧪 Hauptwirkstoffe', med.primary_compounds, '#e3f2fd');
+    html += listBlock('🌱 Verwendete Pflanzenteile', med.used_parts, 'var(--bg-success-soft)');
+    html += listBlock('🧪 Hauptwirkstoffe', med.primary_compounds, 'var(--bg-info-soft)');
     if (med.secondary_compounds && med.secondary_compounds.length) html += listBlock('⚗️ Begleitwirkstoffe', med.secondary_compounds);
-    html += listBlock('📖 Traditionelle Anwendung', med.traditional_uses, '#f3e5f5');
-    html += listBlock('🔬 Klinisch belegte Anwendung', med.evidence_based_uses, '#e8f5e9');
+    html += listBlock('📖 Traditionelle Anwendung', med.traditional_uses, 'var(--bg-purple-soft)');
+    html += listBlock('🔬 Klinisch belegte Anwendung', med.evidence_based_uses, 'var(--bg-success-soft)');
     html += listBlock('🍵 Zubereitung', med.preparation_methods);
 
-    if (med.dosage_general) html += '<div style="margin-top:8px;padding:8px 11px;background:var(--bg-info-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:#01579b;"><b>💊 Dosierung:</b> ' + ed(med.dosage_general) + '</div>';
+    if (med.dosage_general) html += '<div style="margin-top:8px;padding:8px 11px;background:var(--bg-info-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-info-d);"><b>💊 Dosierung:</b> ' + ed(med.dosage_general) + '</div>';
     if (med.best_harvest_month && med.best_harvest_month.length) {
       html += '<div style="margin-top:6px;font-size:var(--fs-sm);color:var(--text2);"><b>📅 Beste Erntezeit:</b> ' + ed((med.best_harvest_month).join(', '));
       if (med.best_harvest_part_timing) html += ' — ' + ed(med.best_harvest_part_timing);
@@ -52503,7 +52321,7 @@ async function gsLoadMedicinalProfile(spId, latName) {
     if (med.cultivation_notes) html += '<div style="margin-top:4px;font-size:var(--fs-sm);color:var(--text2);"><b>🌱 Anbau:</b> ' + ed(med.cultivation_notes) + '</div>';
 
     // Disclaimer
-    html += '<div style="margin-top:12px;padding:8px 11px;background:#fffde7;border:1px dashed #fbc02d;border-radius:var(--r-sm);font-size:var(--fs-xs);color:#827717;line-height:1.5;text-align:center;"><b>Hinweis:</b> Keine medizinische Beratung. Bei Beschwerden Arzt oder Apotheker fragen. Heilpflanzen ersetzen keine ärztliche Behandlung.</div>';
+    html += '<div style="margin-top:12px;padding:8px 11px;background:#fffde7;border:1px dashed #fbc02d;border-radius:var(--r-sm);font-size:var(--fs-xs);color:#5d4037;line-height:1.5;text-align:center;"><b>Hinweis:</b> Keine medizinische Beratung. Bei Beschwerden Arzt oder Apotheker fragen. Heilpflanzen ersetzen keine ärztliche Behandlung.</div>';
     if (med.source) html += '<div style="margin-top:6px;font-size:var(--fs-xs);color:var(--muted);text-align:right;">Quelle: ' + ed(med.source) + '</div>';
 
     html += '</div>';
@@ -52683,14 +52501,14 @@ async function gsRenderRegionalContent(slug) {
   // Aktueller Monat ZUERST prominent
   var curKey = months[curIdx] + '_tasks';
   var curTasks = r[curKey] || [];
-  html += '<div style="margin-bottom:14px;padding:14px;background:linear-gradient(135deg,#fff8e1,#fffbd0);border:2px solid #fbc02d;border-radius:var(--r-lg);">';
+  html += '<div style="margin-bottom:14px;padding:14px;background:var(--bg-yellow-soft);border:2px solid #fbc02d;border-radius:var(--r-lg);">';
   html += '<div style="font-size:var(--fs-sm);font-weight:800;color:var(--c-warn-d);letter-spacing:.4px;margin-bottom:6px;">🌟 DIESEN MONAT (' + monthNamesDe[curIdx] + ' ' + monthEmoji[curIdx] + ')</div>';
   if (curTasks.length) {
-    html += '<ul style="margin:0;padding-left:18px;font-size:var(--fs-md);line-height:1.65;color:#bf360c;">';
+    html += '<ul style="margin:0;padding-left:18px;font-size:var(--fs-md);line-height:1.65;color:var(--c-warn-d);">';
     curTasks.forEach(function(t){ html += '<li>' + ed(String(t)) + '</li>'; });
     html += '</ul>';
   } else {
-    html += '<div style="font-size:var(--fs-sm);color:#bf360c;line-height:1.6;">Keine spezifischen Tasks für diesen Monat in dieser Region.</div>';
+    html += '<div style="font-size:var(--fs-sm);color:var(--c-warn-d);line-height:1.6;">Keine spezifischen Tasks für diesen Monat in dieser Region.</div>';
   }
   html += '</div>';
 
@@ -52704,7 +52522,7 @@ async function gsRenderRegionalContent(slug) {
   if (r.challenging_plants && r.challenging_plants.length) {
     html += '<div style="padding:11px 13px;background:var(--bg-warn-soft);border-radius:var(--r-md);margin-bottom:14px;">';
     html += '<div style="font-size:var(--fs-sm);font-weight:800;color:var(--c-warn-d);margin-bottom:4px;">⚠️ Schwierig hier</div>';
-    html += '<div style="font-size:var(--fs-sm);color:#bf360c;line-height:1.55;">' + ed((r.challenging_plants).join(', ')) + '</div>';
+    html += '<div style="font-size:var(--fs-sm);color:var(--c-warn-d);line-height:1.55;">' + ed((r.challenging_plants).join(', ')) + '</div>';
     html += '</div>';
   }
 
@@ -52729,7 +52547,7 @@ async function gsRenderRegionalContent(slug) {
     html += '</details>';
   });
 
-  if (r.notes) html += '<div style="margin-top:12px;padding:10px 12px;background:var(--bg-info-soft);border-radius:var(--r-md);font-size:var(--fs-sm);color:#01579b;line-height:1.55;"><b>📝 Hinweis:</b> ' + ed(r.notes) + '</div>';
+  if (r.notes) html += '<div style="margin-top:12px;padding:10px 12px;background:var(--bg-info-soft);border-radius:var(--r-md);font-size:var(--fs-sm);color:var(--c-info-d);line-height:1.55;"><b>📝 Hinweis:</b> ' + ed(r.notes) + '</div>';
   if (r.source) html += '<div style="margin-top:8px;font-size:var(--fs-xs);color:var(--muted);text-align:right;">Quelle: ' + ed(r.source) + '</div>';
 
   // v29.66: Host für den regionalen Pilz-Sammelkalender (ch_regions + mushroom_register)
@@ -53025,7 +52843,7 @@ async function gsRenderLearningCards(host, category) {
         kp.forEach(function(p){ html += '<li style="margin-bottom:4px;">' + ed(p) + '</li>'; });
         html += '</ul>';
       }
-      if (card.safety_caveat) html += '<div style="padding:8px 11px;background:var(--bg-warn-soft);border-left:3px solid #e65100;border-radius:var(--r-sm);font-size:var(--fs-sm);color:#bf360c;line-height:1.55;margin-bottom:6px;"><b>🔒 ' + ed(_lt('lrn_safety_label','Sicherheit')) + ':</b> ' + ed(card.safety_caveat) + '</div>';
+      if (card.safety_caveat) html += '<div style="padding:8px 11px;background:var(--bg-warn-soft);border-left:3px solid #e65100;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-warn-d);line-height:1.55;margin-bottom:6px;"><b>🔒 ' + ed(_lt('lrn_safety_label','Sicherheit')) + ':</b> ' + ed(card.safety_caveat) + '</div>';
       if (card.tip) html += '<div style="padding:8px 11px;background:var(--bg-success-soft);border-left:3px solid #2e7d32;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-success-d);line-height:1.55;"><b>💡 ' + ed(_lt('lrn_tip_label','Praxis-Tipp')) + ':</b> ' + ed(card.tip) + '</div>';
       if (src.length) html += '<div style="margin-top:6px;font-size:var(--fs-xs);color:var(--muted);line-height:1.4;">' + ed(_lt('lrn_sources_label','Quellen')) + ': ' + ed(src.join(' · ')) + '</div>';
       html += '</div></details>';
@@ -53933,7 +53751,7 @@ function gsForestRender() {
       '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;margin-bottom:4px;">' +
         '📐 ' + (r.size_m2_min || '?') + '-' + (r.size_m2_max || '?') + ' m² · ⏱ ' + (r.setup_years || '?') + ' ' + _t('forest_setup_years','J Setup') + ' · 🌾 ' + ed(r.yield_estimate_kg_year || '?') +
       '</div>' +
-      (r.initial_cost_chf ? '<div style="font-size:var(--fs-sm);color:#bf360c;font-weight:700;">💰 CHF ' + ed(r.initial_cost_chf) + '</div>' : '') +
+      (r.initial_cost_chf ? '<div style="font-size:var(--fs-sm);color:var(--c-warn-d);font-weight:700;">💰 CHF ' + ed(r.initial_cost_chf) + '</div>' : '') +
       (r.description ? '<div style="font-size:var(--fs-sm);color:var(--muted);margin-top:5px;line-height:1.5;">' + ed(String(r.description).slice(0,140)) + (String(r.description).length > 140 ? '…' : '') + '</div>' : '') +
     '</div>';
   }).join('');
@@ -53963,8 +53781,8 @@ window.gsForestOpenDetail = function(slug) {
   var layers = [
     { k: 'layer_canopy',      lbl: _t('fl_canopy','🌳 1 Krone (Canopy)'),       desc: _t('fd_canopy','Hohe Bäume (Nuss, Kastanie, alte Apfelbäume)'),     col: '#1b5e20' },
     { k: 'layer_understory',  lbl: _t('fl_understory','🌲 2 Unterstand (Understory)'), desc: _t('fd_understory','Mittelhohe Obstbäume (Apfel, Pflaume, Kirsche)'), col: '#2e7d32' },
-    { k: 'layer_shrubs',      lbl: _t('fl_shrubs','🌿 3 Sträucher (Shrubs)'),  desc: _t('fd_shrubs','Beerensträucher (Holunder, Aronia, Johannisbeere)'), col: '#388e3c' },
-    { k: 'layer_herbaceous',  lbl: _t('fl_herbaceous','🌱 4 Stauden (Herbaceous)'), desc: _t('fd_herbaceous','Mehrjährige Kräuter (Beinwell, Brennnessel, Minze)'), col: '#558b2f' },
+    { k: 'layer_shrubs',      lbl: _t('fl_shrubs','🌿 3 Sträucher (Shrubs)'),  desc: _t('fd_shrubs','Beerensträucher (Holunder, Aronia, Johannisbeere)'), col: '#357f38' },
+    { k: 'layer_herbaceous',  lbl: _t('fl_herbaceous','🌱 4 Stauden (Herbaceous)'), desc: _t('fd_herbaceous','Mehrjährige Kräuter (Beinwell, Brennnessel, Minze)'), col: '#4b7d29' },
     { k: 'layer_groundcover', lbl: _t('fl_groundcover','🍓 5 Bodendecker (Groundcover)'), desc: _t('fd_groundcover','Niedrige Pflanzen (Erdbeere, Walderdbeere, Klee)'), col: '#827717' },
     { k: 'layer_rhizosphere', lbl: _t('fl_rhizosphere','🥔 6 Wurzel (Rhizosphere)'),  desc: _t('fd_rhizosphere','Knollen-Pflanzen (Topinambur, Yacon, Wurzel-Zwiebel)'), col: '#6d4c41' },
     { k: 'layer_vertical',    lbl: _t('fl_vertical','🍇 7 Vertikal / Klettern'), desc: _t('fd_vertical','Klettern (Kiwi, Trauben, Hopfen, Bohnen)'),           col: '#5d4037' },
@@ -53975,7 +53793,7 @@ window.gsForestOpenDetail = function(slug) {
   var svgH = 380;
   var svgW = 320;
   var bandH = 42;
-  var svg = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" style="width:100%;max-width:320px;display:block;margin:0 auto 14px;background:linear-gradient(to bottom,#bbdefb 0%,#e3f2fd 30%,#ffffff 70%,#a1887f 100%);border-radius:var(--r-md);">';
+  var svg = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" style="width:100%;max-width:320px;display:block;margin:0 auto 14px;background:linear-gradient(to bottom,#bbdefb 0%,#e3f2fd 30%,#ffffff 70%,#d7ccc8 100%);border-radius:var(--r-md);">';
   layers.forEach(function(L, i){
     var y = 8 + i * (bandH + 2);
     var content = r[L.k];
@@ -53983,10 +53801,10 @@ window.gsForestOpenDetail = function(slug) {
     if (Array.isArray(content)) hasContent = content.length > 0;
     else if (typeof content === 'string') hasContent = content.trim().length > 0;
     else if (content && typeof content === 'object') hasContent = Object.keys(content).length > 0;
-    var opacity = hasContent ? '0.92' : '0.4';
+    var opacity = hasContent ? '1' : '0.3', schrift = hasContent ? '#ffffff' : '#1a1a1a';
     svg += '<rect x="6" y="' + y + '" width="' + (svgW-12) + '" height="' + bandH + '" rx="6" fill="' + L.col + '" opacity="' + opacity + '" />';
-    svg += '<text x="14" y="' + (y + 16) + '" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#fff">' + L.lbl + '</text>';
-    svg += '<text x="14" y="' + (y + 31) + '" font-family="Inter,sans-serif" font-size="9" fill="#fff" opacity="0.85">' + (hasContent ? '✓ ' + (Array.isArray(content) ? content.length + ' ' + _t('unit_plants','Pflanzen') : _t('forest_defined','definiert')) : _t('forest_empty_layer','— leer')) + '</text>';
+    svg += '<text x="14" y="' + (y + 16) + '" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="' + schrift + '">' + L.lbl + '</text>';
+    svg += '<text x="14" y="' + (y + 31) + '" font-family="Inter,sans-serif" font-size="9" fill="' + schrift + '">' + (hasContent ? '✓ ' + (Array.isArray(content) ? content.length + ' ' + _t('unit_plants','Pflanzen') : _t('forest_defined','definiert')) : _t('forest_empty_layer','— leer')) + '</text>';
   });
   svg += '</svg>';
 
@@ -54006,11 +53824,11 @@ window.gsForestOpenDetail = function(slug) {
     }
     if (!items.length) return;
     layersHtml += '<div style="margin-bottom:8px;padding:9px 11px;background:var(--card);border-left:3px solid ' + L.col + ';border-radius:var(--r-sm);">' +
-      '<div style="font-size:var(--fs-sm);font-weight:800;color:' + L.col + ';margin-bottom:4px;">' + L.lbl + '</div>' +
+      '<div style="font-size:var(--fs-sm);font-weight:800;color:var(--text);margin-bottom:4px;">' + L.lbl + '</div>' +
       '<div style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:5px;line-height:1.4;">' + L.desc + '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:4px;">' +
         items.slice(0, 12).map(function(p){
-          return '<span style="background:' + L.col + '22;color:' + L.col + ';padding:2px 8px;border-radius:var(--r-xs);font-size:var(--fs-xs);font-weight:700;">' + ed(String(p)) + '</span>';
+          return '<span style="background:' + L.col + '22;color:var(--text);padding:2px 8px;border-radius:var(--r-xs);font-size:var(--fs-xs);font-weight:700;">' + ed(String(p)) + '</span>';
         }).join('') +
       '</div>' +
     '</div>';
@@ -54022,9 +53840,9 @@ window.gsForestOpenDetail = function(slug) {
   // Eckdaten-Pills
   var stats = '';
   if (r.yield_estimate_kg_year) stats += '<span style="background:var(--bg-success-soft);color:var(--c-success-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🌾 ' + ed(r.yield_estimate_kg_year) + '</span>';
-  if (r.initial_cost_chf) stats += '<span style="background:var(--bg-warn-soft);color:#bf360c;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">💰 CHF ' + ed(r.initial_cost_chf) + '</span>';
-  if (r.maintenance_hours_year != null) stats += '<span style="background:var(--bg-yellow-soft);color:#827717;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">⏱ ' + ed(r.maintenance_hours_year) + _t('forest_maintenance','h/J Pflege') + '</span>';
-  if (r.full_maturity_years != null) stats += '<span style="background:var(--bg-info-soft);color:#01579b;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">' + _t('forest_mature_pre','🌳 reif nach') + ' ' + ed(r.full_maturity_years) + ' ' + _t('forest_year_abbr','J') + '</span>';
+  if (r.initial_cost_chf) stats += '<span style="background:var(--bg-warn-soft);color:var(--c-warn-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">💰 CHF ' + ed(r.initial_cost_chf) + '</span>';
+  if (r.maintenance_hours_year != null) stats += '<span style="background:var(--bg-yellow-soft);color:var(--c-brown);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">⏱ ' + ed(r.maintenance_hours_year) + _t('forest_maintenance','h/J Pflege') + '</span>';
+  if (r.full_maturity_years != null) stats += '<span style="background:var(--bg-info-soft);color:var(--c-info-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">' + _t('forest_mature_pre','🌳 reif nach') + ' ' + ed(r.full_maturity_years) + ' ' + _t('forest_year_abbr','J') + '</span>';
   if (stats) html += '<div style="margin-bottom:12px;">' + stats + '</div>';
   // Description
   if (r.description) html += '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.6;margin-bottom:12px;">' + ed(r.description) + '</div>';
@@ -54158,7 +53976,7 @@ window.gsLayoutOpenDetail = function(slug) {
     html += '<div style="margin-top:12px;padding:10px 12px;background:var(--bg-warn-soft);border-radius:var(--r-md);">';
     html += '<div style="font-size:var(--fs-sm);font-weight:800;color:var(--c-warn-d);margin-bottom:5px;">🔄 Rotations-Plan</div>';
     var keys = Object.keys(L.rotation_plan).sort();
-    keys.forEach(function(k){ html += '<div style="font-size:var(--fs-sm);color:#bf360c;margin-top:3px;"><b>' + ed(k) + ':</b> ' + ed(Array.isArray(L.rotation_plan[k]) ? L.rotation_plan[k].join(', ') : String(L.rotation_plan[k])) + '</div>'; });
+    keys.forEach(function(k){ html += '<div style="font-size:var(--fs-sm);color:var(--c-warn-d);margin-top:3px;"><b>' + ed(k) + ':</b> ' + ed(Array.isArray(L.rotation_plan[k]) ? L.rotation_plan[k].join(', ') : String(L.rotation_plan[k])) + '</div>'; });
     html += '</div>';
   }
   if (Array.isArray(L.pro_tips) && L.pro_tips.length) {
@@ -55453,7 +55271,7 @@ function gsMarketShowDetail(l) {
   var isOwner = myUid && l.sellerId === myUid;
   var statusMeta = {
     active:   { label: _t('status_active_txt','Aktiv'),      emoji: '🟢', bg: '#e8f5e9', fg: '#2e7d32' },
-    reserved: { label: _t('status_reserved_txt','Reserviert'), emoji: '🟡', bg: '#fff8e1', fg: '#ef6c00' },
+    reserved: { label: _t('status_reserved_txt','Reserviert'), emoji: '🟡', bg: '#fff8e1', fg: '#bf360c' },
     sold:     { label: _t('status_sold_txt','Verkauft'),   emoji: '✅', bg: '#eceff1', fg: '#455a64' },
     archived: { label: _t('status_archived_txt','Archiviert'), emoji: '📦', bg: '#f5f5f5', fg: '#90a4ae' }
   };
@@ -55506,7 +55324,7 @@ function gsMarketShowDetail(l) {
       '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;">' +
         '<div style="flex:1;min-width:0;">' +
           '<div style="font-size:var(--fs-xl);font-weight:900;color:var(--text);font-family:\'Playfair Display\',serif;line-height:1.2;">' + esc(l.title) + '</div>' +
-          (avg > 0 ? '<div style="font-size:var(--fs-sm);color:#ef6c00;font-weight:700;margin-top:3px;">★ ' + avg.toFixed(1) + ' (' + rs.length + ')</div>' : '') +
+          (avg > 0 ? '<div style="font-size:var(--fs-sm);color:var(--c-warn-d);font-weight:700;margin-top:3px;">★ ' + avg.toFixed(1) + ' (' + rs.length + ')</div>' : '') +
         '</div>' +
         '<div style="font-size:var(--fs-xl);font-weight:900;color:' + priceColor + ';white-space:nowrap;">' + priceStr + '</div>' +
       '</div>' +
@@ -55650,7 +55468,7 @@ function openListingDetail(lid) {
     priceSection =
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;background:var(--bg-success-soft);border-radius:var(--r-md);padding:12px 14px;">' +
         '<div><div style="font-size:var(--fs-sm);color:var(--g-main);font-weight:700;">' + _t('label_price','Preis') + '</div><div style="font-size:var(--fs-3xl);font-weight:800;color:var(--g-dark);font-family:\'Playfair Display\',serif;">CHF ' + (l.price||0).toFixed(2) + '</div></div>' +
-        (canPayOnline ? '<div style="background:#fff;border:1px solid #c8e6c9;color:var(--c-success-d);padding:4px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">' + _t('badge_online_payment','💳 Online-Zahlung') + '</div>' : '<div style="background:#fff;border:1px solid #b0bec5;color:#37474f;padding:4px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">' + _t('badge_private','🤝 Privat') + '</div>') +
+        (canPayOnline ? '<div style="background:var(--card);border:1px solid #c8e6c9;color:var(--c-success-d);padding:4px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">' + _t('badge_online_payment','💳 Online-Zahlung') + '</div>' : '<div style="background:#fff;border:1px solid #b0bec5;color:#37474f;padding:4px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">' + _t('badge_private','🤝 Privat') + '</div>') +
       '</div>' +
       tuttiHint +
       '<div style="display:flex;gap:8px;margin-bottom:12px;">' +
@@ -63060,7 +62878,7 @@ function _gsWave9RenderSeedSaving(r, ed) {
   var lat = String(r.plant_species_lat || '').toLowerCase();
   var isCucurbita = lat.indexOf('cucurbita') >= 0;
   var hasWarn = isCucurbita || (r.warnings && (String(r.warnings).toLowerCase().indexOf('kreuz') >= 0));
-  var gradient = hasWarn ? 'linear-gradient(135deg,#e65100,#bf360c)' : 'linear-gradient(135deg,#827717,#558b2f)';
+  var gradient = hasWarn ? 'linear-gradient(135deg,#b34000,#8f3400)' : 'linear-gradient(135deg,#6b6213,#33691e)';
 
   var html = _gsWave9HeaderHtml('🌰', r.plant_name_de, r.plant_species_lat, gradient, ed);
   html += '<div style="padding:16px 18px 20px;">';
@@ -63076,21 +62894,21 @@ function _gsWave9RenderSeedSaving(r, ed) {
   // Badges
   html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">';
   if (r.pollination_type) html += '<span style="background:var(--bg-yellow-soft);color:var(--c-warn-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">🐝 ' + ed(r.pollination_type) + '</span>';
-  if (r.isolation_distance_m != null) html += '<span style="background:var(--bg-warn-soft);color:#bf360c;padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">📏 Isolation ' + ed(r.isolation_distance_m) + ' m</span>';
+  if (r.isolation_distance_m != null) html += '<span style="background:var(--bg-warn-soft);color:var(--c-warn-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">📏 Isolation ' + ed(r.isolation_distance_m) + ' m</span>';
   if (r.viability_years != null) html += '<span style="background:var(--bg-success-soft);color:var(--c-success-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">🌱 ' + ed(r.viability_years) + ' Jahre keimfähig</span>';
-  if (r.difficulty) html += '<span style="background:var(--bg-info-soft);color:#01579b;padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">💪 ' + ed(r.difficulty) + '</span>';
+  if (r.difficulty) html += '<span style="background:var(--bg-info-soft);color:var(--c-info-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">💪 ' + ed(r.difficulty) + '</span>';
   if (r.variety_stability) html += '<span style="background:var(--bg-purple-soft);color:var(--c-violet);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">🧬 ' + ed(r.variety_stability) + '</span>';
   html += '</div>';
 
   if (r.description) html += '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.55;margin-bottom:10px;">' + ed(r.description) + '</div>';
 
   // Ernte-Timing
-  if (r.harvest_timing) html += '<div style="margin-top:8px;padding:8px 11px;background:var(--bg-yellow-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:#bf360c;"><b>📅 Ernte-Timing:</b> ' + ed(r.harvest_timing) + '</div>';
-  html += _gsWave9ListSection('Reife-Zeichen der Frucht', r.fruit_ripeness_signs, ed, '#fff8e1');
+  if (r.harvest_timing) html += '<div style="margin-top:8px;padding:8px 11px;background:var(--bg-yellow-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-warn-d);"><b>📅 Ernte-Timing:</b> ' + ed(r.harvest_timing) + '</div>';
+  html += _gsWave9ListSection('Reife-Zeichen der Frucht', r.fruit_ripeness_signs, ed, 'var(--bg-yellow-soft)');
 
   // Extraktion + Reinigung + Trocknung
-  if (r.extraction_method) html += '<div style="margin-top:8px;padding:8px 11px;background:var(--bg-info-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:#01579b;"><b>🔪 Extraktion:</b> ' + ed(r.extraction_method) + '</div>';
-  html += _gsWave9ListSection('🧼 Reinigungs-Schritte', r.cleaning_steps, ed, '#e1f5fe');
+  if (r.extraction_method) html += '<div style="margin-top:8px;padding:8px 11px;background:var(--bg-info-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-info-d);"><b>🔪 Extraktion:</b> ' + ed(r.extraction_method) + '</div>';
+  html += _gsWave9ListSection('🧼 Reinigungs-Schritte', r.cleaning_steps, ed, 'var(--bg-info-soft)');
   if (r.drying_method) html += '<div style="margin-top:6px;padding:8px 11px;background:var(--bg-success-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-success-d);"><b>🌬️ Trocknung:</b> ' + ed(r.drying_method) + (r.drying_days ? ' · <b>' + ed(r.drying_days) + ' Tage</b>' : '') + '</div>';
 
   // Lagerung
@@ -63105,7 +62923,7 @@ function _gsWave9RenderSeedSaving(r, ed) {
 
   // Legales + Kulturelles
   if (r.swiss_legal_status) html += '<div style="margin-top:8px;padding:8px 11px;background:var(--bg-purple-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-violet);"><b>📍 Schweizer Rechtslage:</b> ' + ed(r.swiss_legal_status) + '</div>';
-  if (r.cultural_significance) html += '<div style="margin-top:5px;padding:8px 11px;background:var(--bg-warn-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:#bf360c;"><b>🏛️ Kulturelle Bedeutung:</b> ' + ed(r.cultural_significance) + '</div>';
+  if (r.cultural_significance) html += '<div style="margin-top:5px;padding:8px 11px;background:var(--bg-warn-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-warn-d);"><b>🏛️ Kulturelle Bedeutung:</b> ' + ed(r.cultural_significance) + '</div>';
 
   if (r.source) html += '<div style="margin-top:14px;font-size:var(--fs-xs);color:var(--muted);text-align:right;">Quelle: ' + ed(r.source) + '</div>';
   html += '</div>';
@@ -63133,8 +62951,8 @@ function _gsWave9RenderMushroom(r, ed) {
   var isBedingt = r.edibility === 'bedingt_essbar' || r.edibility === 'speisepilz_jung';
   var isEdible = r.edibility === 'speisepilz' || isBedingt;
   var gradient = isToedlich ? 'linear-gradient(135deg,#b71c1c,#7f0000)'
-              : isGiftig ? 'linear-gradient(135deg,#e65100,#bf360c)'
-              : isBedingt ? 'linear-gradient(135deg,#f9a825,#ef6c00)'
+              : isGiftig ? 'linear-gradient(135deg,#bf360c,#9f2d0a)'
+              : isBedingt ? 'linear-gradient(135deg,#945c00,#8a5a00)'
               : isEdible ? 'linear-gradient(135deg,#2e7d32,#1b5e20)'
               : 'linear-gradient(135deg,#6a1b9a,#4a148c)';
   var lblMap = {
@@ -63162,7 +62980,7 @@ function _gsWave9RenderMushroom(r, ed) {
   html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
     '<span style="background:' + (isDanger ? '#ffebee' : isEdible ? '#e8f5e9' : '#fff8e1') + ';color:' + (isDanger ? '#b71c1c' : isEdible ? '#1b5e20' : '#bf360c') + ';padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;">' + ed(ediLbl) + '</span>' +
     (r.vapko_klasse ? '<span style="background:var(--bg-violet-soft);color:var(--c-violet);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;">VAPKO ' + ed(r.vapko_klasse) + '</span>' : '') +
-    (r.protected_status ? '<span style="background:var(--bg-info-soft);color:#01579b;padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;">🛡 ' + ed(r.protected_status) + '</span>' : '') +
+    (r.protected_status ? '<span style="background:var(--bg-info-soft);color:var(--c-info-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;">🛡 ' + ed(r.protected_status) + '</span>' : '') +
   '</div>';
   var eigeneWarnung = _gsPilzWarnungListe(r.scientific_name);
   if (eigeneWarnung) html += '<div class="danger-box" style="margin-bottom:10px;border-radius:var(--r-md);font-weight:700;">⚠️ ' + ed(eigeneWarnung) + '</div>';
@@ -63177,7 +62995,7 @@ function _gsWave9RenderMushroom(r, ed) {
   if (alt) html += '<div style="font-size:var(--fs-sm);color:var(--text2);margin-bottom:6px;"><b>⛰ ' + _lt('mush_l_hoehe','Höhe') + ':</b> ' + ed(alt) + '</div>';
 
   // Identifying Features
-  if (r.identifying_features) html += '<div style="margin-top:10px;padding:10px 12px;background:var(--bg-yellow-soft);border-left:3px solid #fbc02d;border-radius:var(--r-sm);font-size:var(--fs-sm);color:#827717;line-height:1.55;"><b>👁 ' + _lt('mush_l_erkennen','Erkennen') + ':</b> ' + ed(r.identifying_features) + '</div>';
+  if (r.identifying_features) html += '<div style="margin-top:10px;padding:10px 12px;background:var(--bg-yellow-soft);border-left:3px solid #fbc02d;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-brown);line-height:1.55;"><b>👁 ' + _lt('mush_l_erkennen','Erkennen') + ':</b> ' + ed(r.identifying_features) + '</div>';
 
   // Hut + Lamellen + Stiel kompakt
   var morph = [];
@@ -63203,7 +63021,7 @@ function _gsWave9RenderMushroom(r, ed) {
     if (Array.isArray(r.conservation_methods) && r.conservation_methods.length) html += '<div style="margin-top:6px;font-size:var(--fs-sm);color:var(--text2);"><b>📦 ' + _lt('mush_l_konservieren','Konservieren') + ':</b> ' + ed(r.conservation_methods.join(', ')) + '</div>';
   }
 
-  if (r.cultural_notes) html += '<div style="margin-top:10px;padding:9px 11px;background:var(--bg-warn-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:#bf360c;"><b>🏛 ' + _lt('mush_l_kultur','Kultur') + ':</b> ' + ed(r.cultural_notes) + '</div>';
+  if (r.cultural_notes) html += '<div style="margin-top:10px;padding:9px 11px;background:var(--bg-warn-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-warn-d);"><b>🏛 ' + _lt('mush_l_kultur','Kultur') + ':</b> ' + ed(r.cultural_notes) + '</div>';
 
   // Async-Slots fuer Lookalikes + Recipes (gefüllt durch _gsMushroomLoadDetailExtras)
   html += '<div id="gs-mushroom-lookalikes-' + ed(r.slug) + '" style="margin-top:14px;"></div>';
@@ -63397,12 +63215,12 @@ function _gsWave9RenderWater(r, ed) {
   if (Array.isArray(r.bloom_months) && r.bloom_months.length) html += '<div style="font-size:var(--fs-sm);color:var(--text2);margin-bottom:4px;"><b>🌸 Blüht:</b> Monate ' + ed(r.bloom_months.join(', ')) + (r.flower_color ? ' · ' + ed(r.flower_color) : '') + '</div>';
 
   // Pairing
-  if (Array.isArray(r.best_paired_with) && r.best_paired_with.length) html += _gsWave9ListSection('🤝 Passt gut zu', r.best_paired_with, ed, '#e8f5e9');
-  if (Array.isArray(r.do_not_pair_with) && r.do_not_pair_with.length) html += _gsWave9ListSection('⚠ Nicht kombinieren mit', r.do_not_pair_with, ed, '#ffebee');
+  if (Array.isArray(r.best_paired_with) && r.best_paired_with.length) html += _gsWave9ListSection('🤝 Passt gut zu', r.best_paired_with, ed, 'var(--bg-success-soft)');
+  if (Array.isArray(r.do_not_pair_with) && r.do_not_pair_with.length) html += _gsWave9ListSection('⚠ Nicht kombinieren mit', r.do_not_pair_with, ed, 'var(--bg-danger-soft)');
 
   // Tipps + Warnungen
   if (r.cultivation_tips) html += '<div style="margin-top:10px;padding:10px 12px;background:#e0f7fa;border-left:3px solid #00838f;border-radius:var(--r-sm);font-size:var(--fs-sm);color:#004d40;line-height:1.55;"><b>🌱 Kultivierung:</b> ' + ed(r.cultivation_tips) + '</div>';
-  if (r.warnings) html += '<div style="margin-top:6px;padding:10px 12px;background:var(--bg-warn-soft);border-left:3px solid #e65100;border-radius:var(--r-sm);font-size:var(--fs-sm);color:#bf360c;line-height:1.55;"><b>⚠ Hinweis:</b> ' + ed(r.warnings) + '</div>';
+  if (r.warnings) html += '<div style="margin-top:6px;padding:10px 12px;background:var(--bg-warn-soft);border-left:3px solid #e65100;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-warn-d);line-height:1.55;"><b>⚠ Hinweis:</b> ' + ed(r.warnings) + '</div>';
 
   // CH-Genehmigung-Hinweis bei Teich-Designs
   if (r.feature_type === 'teich_design') {
@@ -63431,9 +63249,9 @@ function _gsWave9RenderBird(r, ed) {
 
   // Status-Badges
   var badges = '';
-  if (r.status_in_ch) badges += '<span style="background:var(--bg-info-soft);color:#01579b;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">📊 ' + ed(r.status_in_ch) + '</span>';
-  if (r.size_cm) badges += '<span style="background:var(--bg-yellow-soft);color:#827717;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">📏 ' + ed(r.size_cm) + ' cm</span>';
-  if (r.weight_g) badges += '<span style="background:var(--bg-yellow-soft);color:#827717;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">⚖ ' + ed(r.weight_g) + ' g</span>';
+  if (r.status_in_ch) badges += '<span style="background:var(--bg-info-soft);color:var(--c-info-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">📊 ' + ed(r.status_in_ch) + '</span>';
+  if (r.size_cm) badges += '<span style="background:var(--bg-yellow-soft);color:var(--c-brown);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">📏 ' + ed(r.size_cm) + ' cm</span>';
+  if (r.weight_g) badges += '<span style="background:var(--bg-yellow-soft);color:var(--c-brown);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">⚖ ' + ed(r.weight_g) + ' g</span>';
   if (badges) html += '<div style="margin-bottom:10px;">' + badges + '</div>';
 
   // Sichtbarkeit/Saison
@@ -63442,9 +63260,9 @@ function _gsWave9RenderBird(r, ed) {
   if (r.song_description) html += '<div style="font-size:var(--fs-sm);color:var(--text2);margin-bottom:4px;"><b>🎵 Gesang:</b> ' + ed(r.song_description) + '</div>';
 
   // Lock-Pflanzen + Futter
-  if (Array.isArray(r.preferred_plants) && r.preferred_plants.length) html += _gsWave9ListSection('🌿 Lockpflanzen (im Garten setzen)', r.preferred_plants, ed, '#e8f5e9');
-  if (Array.isArray(r.food_preferences) && r.food_preferences.length) html += _gsWave9ListSection('🍇 Futter', r.food_preferences, ed, '#fff8e1');
-  if (Array.isArray(r.feeder_seeds) && r.feeder_seeds.length) html += _gsWave9ListSection('🥜 Futterhaus-Körner', r.feeder_seeds, ed, '#fff3e0');
+  if (Array.isArray(r.preferred_plants) && r.preferred_plants.length) html += _gsWave9ListSection('🌿 Lockpflanzen (im Garten setzen)', r.preferred_plants, ed, 'var(--bg-success-soft)');
+  if (Array.isArray(r.food_preferences) && r.food_preferences.length) html += _gsWave9ListSection('🍇 Futter', r.food_preferences, ed, 'var(--bg-yellow-soft)');
+  if (Array.isArray(r.feeder_seeds) && r.feeder_seeds.length) html += _gsWave9ListSection('🥜 Futterhaus-Körner', r.feeder_seeds, ed, 'var(--bg-warn-soft)');
 
   // Nistkasten
   if (r.birdhouse_type) html += '<div style="margin-top:10px;padding:10px 12px;background:var(--bg-brown-soft);border-left:3px solid #6d4c41;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-brown-d);line-height:1.55;"><b>🏠 Nistkasten:</b> ' + ed(r.birdhouse_type) + (r.nesting_location ? ' · <b>Lage:</b> ' + ed(r.nesting_location) : '') + '</div>';
@@ -63453,10 +63271,10 @@ function _gsWave9RenderBird(r, ed) {
   if (r.attracting_tips) html += '<div style="margin-top:10px;padding:10px 12px;background:var(--bg-success-soft);border-left:3px solid #2e7d32;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-success-d);line-height:1.55;"><b>🌳 Bird-Friendly-Garten:</b> ' + ed(r.attracting_tips) + '</div>';
 
   // Bedrohungen
-  if (Array.isArray(r.threats) && r.threats.length) html += _gsWave9ListSection('⚠ Bedrohungen', r.threats, ed, '#ffebee');
+  if (Array.isArray(r.threats) && r.threats.length) html += _gsWave9ListSection('⚠ Bedrohungen', r.threats, ed, 'var(--bg-danger-soft)');
 
   // Fun-Fact
-  if (r.fun_fact) html += '<div style="margin-top:10px;padding:9px 12px;background:var(--bg-warn-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:#bf360c;line-height:1.55;"><b>💡 Wusstest du?</b> ' + ed(r.fun_fact) + '</div>';
+  if (r.fun_fact) html += '<div style="margin-top:10px;padding:9px 12px;background:var(--bg-warn-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-warn-d);line-height:1.55;"><b>💡 Wusstest du?</b> ' + ed(r.fun_fact) + '</div>';
 
   if (r.source) html += '<div style="margin-top:12px;font-size:var(--fs-xs);color:var(--muted);text-align:right;">Quelle: ' + ed(r.source) + '</div>';
   html += '</div>';
@@ -63501,9 +63319,9 @@ function _gsWave9RenderAlpine(r, ed) {
   // Badges
   var badges = '';
   if (r.swiss_native) badges += '<span style="background:var(--bg-success-soft);color:var(--c-success-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🇨🇭 CH-heimisch</span>';
-  if (r.habitat_type) badges += '<span style="background:var(--bg-info-soft);color:#01579b;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🌄 ' + ed(r.habitat_type) + '</span>';
+  if (r.habitat_type) badges += '<span style="background:var(--bg-info-soft);color:var(--c-info-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🌄 ' + ed(r.habitat_type) + '</span>';
   if (r.red_list_status && r.red_list_status !== 'nicht gefährdet') badges += '<span style="background:var(--bg-danger-soft);color:var(--c-danger-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">⚠ ' + ed(r.red_list_status) + '</span>';
-  if (r.cultivation_difficulty) badges += '<span style="background:var(--bg-yellow-soft);color:#827717;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🎯 ' + ed(r.cultivation_difficulty) + '</span>';
+  if (r.cultivation_difficulty) badges += '<span style="background:var(--bg-yellow-soft);color:var(--c-brown);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🎯 ' + ed(r.cultivation_difficulty) + '</span>';
   if (badges) html += '<div style="margin-bottom:10px;">' + badges + '</div>';
 
   // Eckdaten kompakt
@@ -63531,7 +63349,7 @@ function _gsWave9RenderAlpine(r, ed) {
   if (r.cultivation_notes) html += '<div style="margin-top:8px;padding:10px 12px;background:#e0f7fa;border-left:3px solid #00838f;border-radius:var(--r-sm);font-size:var(--fs-sm);color:#004d40;line-height:1.55;"><b>🌱 Kultivierung:</b> ' + ed(r.cultivation_notes) + '</div>';
 
   // Companion-Plants
-  if (Array.isArray(r.companion_plants) && r.companion_plants.length) html += _gsWave9ListSection('🤝 Gute Begleiter', r.companion_plants, ed, '#e8f5e9');
+  if (Array.isArray(r.companion_plants) && r.companion_plants.length) html += _gsWave9ListSection('🤝 Gute Begleiter', r.companion_plants, ed, 'var(--bg-success-soft)');
 
   // Warnungen prominent
   if (r.warnings) html += '<div style="margin-top:10px;padding:11px 13px;background:' + (isToxic ? '#ffebee' : '#fff3e0') + ';border:1.5px solid ' + (isToxic ? '#c62828' : '#e65100') + ';border-radius:var(--r-md);font-size:var(--fs-sm);color:' + (isToxic ? '#b71c1c' : '#bf360c') + ';line-height:1.55;font-weight:' + (isToxic ? '700' : '500') + ';"><b>⚠ Warnung:</b> ' + ed(r.warnings) + '</div>';
@@ -63582,11 +63400,11 @@ function _gsWave9RenderIndoor(r, ed) {
   var careHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">';
   // Licht
   careHtml += '<div style="padding:9px 11px;background:var(--bg-yellow-soft);border:1px solid #ffd54f;border-radius:var(--r-sm);">' +
-    '<div style="font-size:var(--fs-xs);font-weight:800;color:#827717;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">💡 Licht</div>' +
-    '<div style="font-size:var(--fs-sm);font-weight:700;color:#bf360c;">' + ed(r.light_requirement || '?') + '</div></div>';
+    '<div style="font-size:var(--fs-xs);font-weight:800;color:var(--c-brown);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">💡 Licht</div>' +
+    '<div style="font-size:var(--fs-sm);font-weight:700;color:var(--c-warn-d);">' + ed(r.light_requirement || '?') + '</div></div>';
   // Wasser
   careHtml += '<div style="padding:9px 11px;background:#e0f7fa;border:1px solid #4dd0e1;border-radius:var(--r-sm);">' +
-    '<div style="font-size:var(--fs-xs);font-weight:800;color:#00838f;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">💧 Giessen</div>' +
+    '<div style="font-size:var(--fs-xs);font-weight:800;color:#006064;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">💧 Giessen</div>' +
     '<div style="font-size:var(--fs-sm);font-weight:700;color:#006064;">' + ed(r.watering_frequency || '?') + '</div></div>';
   // Temperatur
   var tempRange = '';
@@ -63594,22 +63412,22 @@ function _gsWave9RenderIndoor(r, ed) {
   else if (r.temperature_c_min != null) tempRange = '>' + r.temperature_c_min + '°C';
   careHtml += '<div style="padding:9px 11px;background:var(--bg-warn-soft);border:1px solid #ffb74d;border-radius:var(--r-sm);">' +
     '<div style="font-size:var(--fs-xs);font-weight:800;color:var(--c-warn-d);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">🌡 Temp</div>' +
-    '<div style="font-size:var(--fs-sm);font-weight:700;color:#bf360c;">' + ed(tempRange || '?') + '</div></div>';
+    '<div style="font-size:var(--fs-sm);font-weight:700;color:var(--c-warn-d);">' + ed(tempRange || '?') + '</div></div>';
   // Luftfeuchte
   var humRange = '';
   if (r.humidity_pct_min != null && r.humidity_pct_max != null) humRange = r.humidity_pct_min + '-' + r.humidity_pct_max + '%';
   else if (r.humidity_pct_min != null) humRange = '>' + r.humidity_pct_min + '%';
   careHtml += '<div style="padding:9px 11px;background:var(--bg-info-soft);border:1px solid #64b5f6;border-radius:var(--r-sm);">' +
-    '<div style="font-size:var(--fs-xs);font-weight:800;color:#01579b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">💨 Feuchte</div>' +
-    '<div style="font-size:var(--fs-sm);font-weight:700;color:#01579b;">' + ed(humRange || '?') + '</div></div>';
+    '<div style="font-size:var(--fs-xs);font-weight:800;color:var(--c-info-d);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">💨 Feuchte</div>' +
+    '<div style="font-size:var(--fs-sm);font-weight:700;color:var(--c-info-d);">' + ed(humRange || '?') + '</div></div>';
   careHtml += '</div>';
   html += careHtml;
 
   // Badges
   var badges = '';
-  if (r.difficulty) badges += '<span style="background:var(--bg-yellow-soft);color:#827717;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🎯 ' + ed(r.difficulty) + '</span>';
-  if (r.origin_region) badges += '<span style="background:var(--bg-info-soft);color:#01579b;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🌍 ' + ed(r.origin_region) + '</span>';
-  if (r.growth_speed) badges += '<span style="background:var(--bg-purple-soft);color:#6a1b9a;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🌱 ' + ed(r.growth_speed) + '</span>';
+  if (r.difficulty) badges += '<span style="background:var(--bg-yellow-soft);color:var(--c-brown);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🎯 ' + ed(r.difficulty) + '</span>';
+  if (r.origin_region) badges += '<span style="background:var(--bg-info-soft);color:var(--c-info-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🌍 ' + ed(r.origin_region) + '</span>';
+  if (r.growth_speed) badges += '<span style="background:var(--bg-purple-soft);color:var(--c-purple);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🌱 ' + ed(r.growth_speed) + '</span>';
   if (r.mature_size_cm) badges += '<span style="background:var(--bg-warn-soft);color:var(--c-warn-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">↕ ' + ed(r.mature_size_cm) + ' cm</span>';
   if (badges) html += '<div style="margin-bottom:10px;">' + badges + '</div>';
 
@@ -63625,11 +63443,11 @@ function _gsWave9RenderIndoor(r, ed) {
   if (r.propagation_method) html += '<div style="margin-top:10px;padding:9px 11px;background:#e0f7fa;border-left:3px solid #00838f;border-radius:var(--r-sm);font-size:var(--fs-sm);color:#004d40;line-height:1.5;"><b>✂️ Vermehrung:</b> ' + ed(r.propagation_method) + '</div>';
 
   // Common Problems + Pest-Susceptibility
-  if (Array.isArray(r.common_problems) && r.common_problems.length) html += _gsWave9ListSection('⚠ Häufige Probleme', r.common_problems, ed, '#fff3e0');
-  if (Array.isArray(r.pest_susceptibility) && r.pest_susceptibility.length) html += _gsWave9ListSection('🪲 Schädling-Anfällig für', r.pest_susceptibility, ed, '#ffebee');
+  if (Array.isArray(r.common_problems) && r.common_problems.length) html += _gsWave9ListSection('⚠ Häufige Probleme', r.common_problems, ed, 'var(--bg-warn-soft)');
+  if (Array.isArray(r.pest_susceptibility) && r.pest_susceptibility.length) html += _gsWave9ListSection('🪲 Schädling-Anfällig für', r.pest_susceptibility, ed, 'var(--bg-danger-soft)');
 
   // Pro-Tips
-  if (Array.isArray(r.pro_tips) && r.pro_tips.length) html += _gsWave9ListSection('💡 Profi-Tipps', r.pro_tips, ed, '#e8f5e9');
+  if (Array.isArray(r.pro_tips) && r.pro_tips.length) html += _gsWave9ListSection('💡 Profi-Tipps', r.pro_tips, ed, 'var(--bg-success-soft)');
 
   // Pet-Warning Disclaimer wenn toxic
   if (isTox) {
@@ -63682,11 +63500,11 @@ function _gsWave9RenderVisitor(r, ed) {
 
   // Badges
   var badges = '';
-  badges += '<span style="background:var(--bg-info-soft);color:#01579b;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">' + emoji + ' ' + ed(_gsNachschlag(catLblMap, r.category, null) || r.category) + '</span>';
-  if (r.size_cm != null) badges += '<span style="background:var(--bg-yellow-soft);color:#827717;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">📏 ' + ed(r.size_cm) + ' cm</span>';
+  badges += '<span style="background:var(--bg-info-soft);color:var(--c-info-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">' + emoji + ' ' + ed(_gsNachschlag(catLblMap, r.category, null) || r.category) + '</span>';
+  if (r.size_cm != null) badges += '<span style="background:var(--bg-yellow-soft);color:var(--c-brown);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">📏 ' + ed(r.size_cm) + ' cm</span>';
   if (r.swiss_native) badges += '<span style="background:var(--bg-success-soft);color:var(--c-success-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🇨🇭 CH-heimisch</span>';
   if (r.protected_status) badges += '<span style="background:var(--bg-violet-soft);color:var(--c-violet);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🔒 ' + ed(r.protected_status) + '</span>';
-  if (r.active_time) badges += '<span style="background:var(--bg-purple-soft);color:#6a1b9a;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">⏰ ' + ed(r.active_time) + '</span>';
+  if (r.active_time) badges += '<span style="background:var(--bg-purple-soft);color:var(--c-purple);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">⏰ ' + ed(r.active_time) + '</span>';
   html += '<div style="margin-bottom:10px;">' + badges + '</div>';
 
   // Aktiv-Monate
@@ -63700,23 +63518,23 @@ function _gsWave9RenderVisitor(r, ed) {
 
   // Lebensraum + Futter
   if (r.habitat_in_garden) html += '<div style="margin-top:8px;padding:9px 11px;background:var(--bg-lime-soft);border-left:3px solid #689f38;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-lime-d);line-height:1.5;"><b>🏡 Lebensraum:</b> ' + ed(r.habitat_in_garden) + '</div>';
-  if (Array.isArray(r.food_preferences) && r.food_preferences.length) html += _gsWave9ListSection('🍇 Futter', r.food_preferences, ed, '#fff8e1');
+  if (Array.isArray(r.food_preferences) && r.food_preferences.length) html += _gsWave9ListSection('🍇 Futter', r.food_preferences, ed, 'var(--bg-yellow-soft)');
 
   // What attracts / repels (Bird-Friendly-Pattern)
-  if (Array.isArray(r.what_attracts) && r.what_attracts.length) html += _gsWave9ListSection('✨ Was lockt', r.what_attracts, ed, '#e8f5e9');
-  if (Array.isArray(r.what_repels) && r.what_repels.length) html += _gsWave9ListSection('🚫 Was vertreibt', r.what_repels, ed, '#ffebee');
+  if (Array.isArray(r.what_attracts) && r.what_attracts.length) html += _gsWave9ListSection('✨ Was lockt', r.what_attracts, ed, 'var(--bg-success-soft)');
+  if (Array.isArray(r.what_repels) && r.what_repels.length) html += _gsWave9ListSection('🚫 Was vertreibt', r.what_repels, ed, 'var(--bg-danger-soft)');
 
   // Shelter
-  if (Array.isArray(r.shelter_recommendations) && r.shelter_recommendations.length) html += _gsWave9ListSection('🏠 Unterschlupf bauen', r.shelter_recommendations, ed, '#efebe9');
+  if (Array.isArray(r.shelter_recommendations) && r.shelter_recommendations.length) html += _gsWave9ListSection('🏠 Unterschlupf bauen', r.shelter_recommendations, ed, 'var(--bg-brown-soft)');
 
   // Conservation actions
-  if (Array.isArray(r.conservation_actions) && r.conservation_actions.length) html += _gsWave9ListSection('🛡 Schutz-Massnahmen', r.conservation_actions, ed, '#ede7f6');
+  if (Array.isArray(r.conservation_actions) && r.conservation_actions.length) html += _gsWave9ListSection('🛡 Schutz-Massnahmen', r.conservation_actions, ed, 'var(--bg-violet-soft)');
 
   // Observation tips
   if (r.observation_tips) html += '<div style="margin-top:10px;padding:9px 11px;background:#e0f7fa;border-left:3px solid #00838f;border-radius:var(--r-sm);font-size:var(--fs-sm);color:#004d40;line-height:1.5;"><b>👀 Beobachten:</b> ' + ed(r.observation_tips) + '</div>';
 
   // Fun-Fact
-  if (r.fun_fact) html += '<div style="margin-top:10px;padding:9px 12px;background:var(--bg-warn-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:#bf360c;line-height:1.55;"><b>💡 Wusstest du?</b> ' + ed(r.fun_fact) + '</div>';
+  if (r.fun_fact) html += '<div style="margin-top:10px;padding:9px 12px;background:var(--bg-warn-soft);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-warn-d);line-height:1.55;"><b>💡 Wusstest du?</b> ' + ed(r.fun_fact) + '</div>';
 
   if (r.source) html += '<div style="margin-top:12px;font-size:var(--fs-xs);color:var(--muted);text-align:right;">Quelle: ' + ed(r.source) + '</div>';
   html += '</div>';
@@ -63747,11 +63565,11 @@ function _gsWave9RenderCompost(r, ed) {
   html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
     '<span style="background:var(--bg-success-soft);color:var(--c-success-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">📦 ' + ed(r.method || '') + '</span>' +
     '<span style="background:var(--bg-yellow-soft);color:var(--c-warn-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">⏱ ' + ed((_gsKbText(r.duration_weeks_min)||'?') + '-' + (_gsKbText(r.duration_weeks_max)||'?') + ' Wochen') + '</span>' +
-    '<span style="background:var(--bg-info-soft);color:#01579b;padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">💪 ' + ed(r.difficulty || '') + '</span>' +
+    '<span style="background:var(--bg-info-soft);color:var(--c-info-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">💪 ' + ed(r.difficulty || '') + '</span>' +
     (r.space_needed_m2 ? '<span style="background:var(--bg-purple-soft);color:var(--c-violet);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">📏 ' + ed(_gsKbText(r.space_needed_m2) + ' m²') + '</span>' : '') +
     '</div>';
-  html += _gsWave9ListSection('Braunes Material', r.inputs_browns, ed, '#fff3e0');
-  html += _gsWave9ListSection('Grünes Material', r.inputs_greens, ed, '#e8f5e9');
+  html += _gsWave9ListSection('Braunes Material', r.inputs_browns, ed, 'var(--bg-warn-soft)');
+  html += _gsWave9ListSection('Grünes Material', r.inputs_greens, ed, 'var(--bg-success-soft)');
   if (r.ratio_browns_greens) html += '<div style="margin-top:8px;font-size:var(--fs-sm);color:var(--text2);"><b>Verhältnis Braun:Grün:</b> ' + ed(r.ratio_browns_greens) + '</div>';
   if (r.ideal_temperature_c) html += '<div style="margin-top:4px;font-size:var(--fs-sm);color:var(--text2);"><b>Ideal-Temp:</b> ' + ed(r.ideal_temperature_c) + '°C · <b>Feuchte:</b> ' + ed(r.moisture_target || '?') + ' · <b>pH:</b> ' + ed(r.ph_target || '?') + '</div>';
   // monthly_steps jsonb
@@ -63773,7 +63591,7 @@ function _gsWave9RenderCompost(r, ed) {
       html += '<div style="margin-top:12px;padding:10px 12px;background:var(--bg-warn-soft);border:1px solid #ffb74d;border-radius:var(--r-md);">';
       html += '<div style="font-size:var(--fs-sm);font-weight:800;color:var(--c-warn-d);margin-bottom:5px;">⚠️ Wenn etwas schiefläuft</div>';
       tkeys.forEach(function(k){
-        html += '<div style="font-size:var(--fs-sm);color:#bf360c;line-height:1.5;margin-top:3px;"><b>' + ed(k) + ':</b> ' + ed(r.troubleshooting[k]) + '</div>';
+        html += '<div style="font-size:var(--fs-sm);color:var(--c-warn-d);line-height:1.5;margin-top:3px;"><b>' + ed(k) + ':</b> ' + ed(r.troubleshooting[k]) + '</div>';
       });
       html += '</div>';
     }
@@ -63792,12 +63610,12 @@ function _gsWave9RenderPropagation(r, ed) {
     '<span style="background:var(--bg-violet-soft);color:var(--c-violet);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">🌱 ' + ed(r.method_type || '') + '</span>' +
     '<span style="background:var(--bg-success-soft);color:var(--c-success-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">✅ Erfolg ' + ed(r.success_rate_pct || '?') + '%</span>' +
     '<span style="background:var(--bg-yellow-soft);color:var(--c-warn-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">💪 ' + ed(r.difficulty || '') + '</span>' +
-    (r.duration_weeks ? '<span style="background:var(--bg-info-soft);color:#01579b;padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">⏱ ' + ed(r.duration_weeks) + '</span>' : '') +
+    (r.duration_weeks ? '<span style="background:var(--bg-info-soft);color:var(--c-info-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">⏱ ' + ed(r.duration_weeks) + '</span>' : '') +
     '</div>';
   if (r.best_season && r.best_season.length) html += '<div style="margin-top:4px;font-size:var(--fs-sm);color:var(--text2);"><b>Beste Saison:</b> ' + ed(r.best_season) + '</div>';
   if (r.temperature_min_c != null) html += '<div style="margin-top:4px;font-size:var(--fs-sm);color:var(--text2);"><b>Temperatur:</b> ' + ed(r.temperature_min_c + '–' + (r.temperature_max_c||'?') + '°C') + ' · <b>Licht:</b> ' + ed(r.light_requirement || '?') + ' · <b>Luftfeuchte:</b> ' + ed(r.humidity_pct || '?') + '</div>';
-  html += _gsWave9ListSection('Geeignete Pflanzen', r.applicable_plants, ed, '#e8f5e9');
-  html += _gsWave9ListSection('NICHT für', r.not_for_plants, ed, '#ffebee');
+  html += _gsWave9ListSection('Geeignete Pflanzen', r.applicable_plants, ed, 'var(--bg-success-soft)');
+  html += _gsWave9ListSection('NICHT für', r.not_for_plants, ed, 'var(--bg-danger-soft)');
   html += _gsWave9ListSection('Werkzeuge', r.required_tools, ed);
   if (r.required_substrate) html += '<div style="margin-top:6px;font-size:var(--fs-sm);color:var(--text2);"><b>Substrat:</b> ' + ed(r.required_substrate) + '</div>';
   // step_by_step jsonb (array of steps oder object)
@@ -63813,8 +63631,8 @@ function _gsWave9RenderPropagation(r, ed) {
       });
     }
   }
-  html += _gsWave9ListSection('💡 Tipps', r.tips, ed, '#e8f5e9');
-  html += _gsWave9ListSection('⚠️ Häufige Fehler', r.common_mistakes, ed, '#fff3e0');
+  html += _gsWave9ListSection('💡 Tipps', r.tips, ed, 'var(--bg-success-soft)');
+  html += _gsWave9ListSection('⚠️ Häufige Fehler', r.common_mistakes, ed, 'var(--bg-warn-soft)');
   if (r.source) html += '<div style="margin-top:14px;font-size:var(--fs-xs);color:var(--muted);text-align:right;">Quelle: ' + ed(r.source) + '</div>';
   html += '</div>';
   return html;
@@ -63826,7 +63644,7 @@ function _gsWave9RenderSoilAmend(r, ed) {
   html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
     '<span style="background:var(--bg-brown-soft);color:var(--c-brown-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">📦 ' + ed(r.category || '') + '</span>' +
     '<span style="background:var(--bg-yellow-soft);color:var(--c-warn-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">⚗️ pH ' + ed(r.ph_effect || 'neutral') + '</span>' +
-    (r.swiss_availability ? '<span style="background:var(--bg-info-soft);color:#01579b;padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">🇨🇭 ' + ed(r.swiss_availability) + '</span>' : '') +
+    (r.swiss_availability ? '<span style="background:var(--bg-info-soft);color:var(--c-info-d);padding:4px 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;">🇨🇭 ' + ed(r.swiss_availability) + '</span>' : '') +
     '</div>';
   // NPK + Mineral-Zusammensetzung
   var nutrients = [];
@@ -63842,8 +63660,8 @@ function _gsWave9RenderSoilAmend(r, ed) {
   if (r.application_timing) html += '<div style="margin-top:4px;font-size:var(--fs-sm);color:var(--text2);"><b>Wann anwenden:</b> ' + ed(r.application_timing) + '</div>';
   if (r.effect_duration) html += '<div style="margin-top:4px;font-size:var(--fs-sm);color:var(--text2);"><b>Wirkdauer:</b> ' + ed(r.effect_duration) + '</div>';
   if (r.cost_chf_per_kg) html += '<div style="margin-top:4px;font-size:var(--fs-sm);color:var(--text2);"><b>Preis (CHF/kg):</b> ' + ed(r.cost_chf_per_kg) + '</div>';
-  html += _gsWave9ListSection('Kombiniert gut mit', r.works_well_with, ed, '#e8f5e9');
-  html += _gsWave9ListSection('NICHT kombinieren mit', r.do_not_combine, ed, '#ffebee');
+  html += _gsWave9ListSection('Kombiniert gut mit', r.works_well_with, ed, 'var(--bg-success-soft)');
+  html += _gsWave9ListSection('NICHT kombinieren mit', r.do_not_combine, ed, 'var(--bg-danger-soft)');
   if (r.warnings) {
     html += '<div style="margin-top:12px;padding:10px 12px;background:var(--bg-danger-soft);border:1px solid #ef5350;border-radius:var(--r-md);font-size:var(--fs-sm);color:var(--c-danger);line-height:1.5;"><b>⚠️ Achtung:</b> ' + ed(r.warnings) + '</div>';
   }
@@ -63876,30 +63694,30 @@ function _gsWave9RenderMedicinal(r, ed) {
   if (r.drug_interactions && r.drug_interactions.length) {
     html += '<div style="margin-top:8px;padding:11px 14px;background:var(--bg-warn-soft);border:1.5px solid #e65100;border-radius:var(--r-md);">';
     html += '<div style="font-size:var(--fs-sm);font-weight:900;color:var(--c-warn-d);margin-bottom:5px;">⚠️ Wechselwirkungen mit Medikamenten</div>';
-    html += '<ul style="margin:0;padding-left:18px;font-size:var(--fs-sm);line-height:1.6;color:#bf360c;">';
+    html += '<ul style="margin:0;padding-left:18px;font-size:var(--fs-sm);line-height:1.6;color:var(--c-warn-d);">';
     [].concat(r.drug_interactions).forEach(function(c){ html += '<li>' + ed(c) + '</li>'; });
     html += '</ul></div>';
   }
   if (r.toxicity_notes) {
-    html += '<div style="margin-top:8px;padding:10px 12px;background:var(--bg-yellow-soft);border:1.5px solid #f57f17;border-radius:var(--r-md);font-size:var(--fs-sm);color:#bf360c;line-height:1.5;"><b>☠️ Toxizität:</b> ' + ed(r.toxicity_notes) + '</div>';
+    html += '<div style="margin-top:8px;padding:10px 12px;background:var(--bg-yellow-soft);border:1.5px solid #f57f17;border-radius:var(--r-md);font-size:var(--fs-sm);color:var(--c-warn-d);line-height:1.5;"><b>☠️ Toxizität:</b> ' + ed(r.toxicity_notes) + '</div>';
   }
 
   // Verwendung
-  html += _gsWave9ListSection('Verwendete Pflanzenteile', r.used_parts, ed, '#e8f5e9');
-  html += _gsWave9ListSection('Hauptwirkstoffe', r.primary_compounds, ed, '#e3f2fd');
+  html += _gsWave9ListSection('Verwendete Pflanzenteile', r.used_parts, ed, 'var(--bg-success-soft)');
+  html += _gsWave9ListSection('Hauptwirkstoffe', r.primary_compounds, ed, 'var(--bg-info-soft)');
   if (r.secondary_compounds && r.secondary_compounds.length) html += _gsWave9ListSection('Begleitwirkstoffe', r.secondary_compounds, ed);
-  html += _gsWave9ListSection('Traditionelle Anwendung', r.traditional_uses, ed, '#f3e5f5');
-  html += _gsWave9ListSection('Klinisch belegte Anwendung', r.evidence_based_uses, ed, '#e8f5e9');
+  html += _gsWave9ListSection('Traditionelle Anwendung', r.traditional_uses, ed, 'var(--bg-purple-soft)');
+  html += _gsWave9ListSection('Klinisch belegte Anwendung', r.evidence_based_uses, ed, 'var(--bg-success-soft)');
   html += _gsWave9ListSection('Zubereitung', r.preparation_methods, ed);
 
-  if (r.dosage_general) html += '<div style="margin-top:8px;padding:9px 12px;background:var(--bg-info-soft);border-radius:var(--r-md);font-size:var(--fs-sm);color:#01579b;"><b>💊 Dosierung:</b> ' + ed(r.dosage_general) + '</div>';
+  if (r.dosage_general) html += '<div style="margin-top:8px;padding:9px 12px;background:var(--bg-info-soft);border-radius:var(--r-md);font-size:var(--fs-sm);color:var(--c-info-d);"><b>💊 Dosierung:</b> ' + ed(r.dosage_general) + '</div>';
   if (r.best_harvest_month && r.best_harvest_month.length) html += '<div style="margin-top:6px;font-size:var(--fs-sm);color:var(--text2);"><b>📅 Beste Erntezeit:</b> ' + ed(r.best_harvest_month) + (r.best_harvest_part_timing ? ' — ' + ed(r.best_harvest_part_timing) : '') + '</div>';
   if (r.swiss_legal_status) html += '<div style="margin-top:6px;font-size:var(--fs-sm);color:var(--text2);"><b>📍 Schweizer Rechtslage:</b> ' + ed(r.swiss_legal_status) + '</div>';
   if (r.conservation_status) html += '<div style="margin-top:4px;font-size:var(--fs-sm);color:var(--text2);"><b>🌍 Schutzstatus:</b> ' + ed(r.conservation_status) + '</div>';
   if (r.cultivation_notes) html += '<div style="margin-top:6px;font-size:var(--fs-sm);color:var(--text2);"><b>🌱 Anbau:</b> ' + ed(r.cultivation_notes) + '</div>';
 
   // Footer-Disclaimer
-  html += '<div style="margin-top:14px;padding:9px 12px;background:#fffde7;border:1px dashed #fbc02d;border-radius:var(--r-sm);font-size:var(--fs-xs);color:#827717;line-height:1.5;text-align:center;"><b>Hinweis:</b> Keine medizinische Beratung. Bei Beschwerden bitte Arzt oder Apotheker fragen. Heilpflanzen ersetzen keine Behandlung.</div>';
+  html += '<div style="margin-top:14px;padding:9px 12px;background:#fffde7;border:1px dashed #fbc02d;border-radius:var(--r-sm);font-size:var(--fs-xs);color:#5d4037;line-height:1.5;text-align:center;"><b>Hinweis:</b> Keine medizinische Beratung. Bei Beschwerden bitte Arzt oder Apotheker fragen. Heilpflanzen ersetzen keine Behandlung.</div>';
   if (r.source) html += '<div style="margin-top:8px;font-size:var(--fs-xs);color:var(--muted);text-align:right;">Quelle: ' + ed(r.source) + '</div>';
   html += '</div>';
   return html;
@@ -64266,7 +64084,7 @@ function renderPflanzentafel() {
     html += '<div style="font-size:var(--fs-sm);font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:.4px;margin:10px 0 5px;">' + cat + '</div>';
     html += '<div style="background:var(--card);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:10px;">';
     // Header
-    html += '<div style="display:grid;grid-template-columns:1fr 50px 55px 55px 40px 30px;gap:4px;padding:7px 10px;background:#f5f5f5;font-size:var(--fs-xs);font-weight:800;color:var(--muted);text-transform:uppercase;">' +
+    html += '<div style="display:grid;grid-template-columns:1fr 50px 55px 55px 40px 30px;gap:4px;padding:7px 10px;background:var(--surface2);font-size:var(--fs-xs);font-weight:800;color:var(--muted);text-transform:uppercase;">' +
       '<div>Pflanze</div><div>Abst.</div><div>Reihe</div><div>Saat</div><div>Mond</div><div>Tr.</div></div>';
     
     items.forEach(([name, p]) => {
@@ -78829,7 +78647,7 @@ function gsBuildGardenScanWizard() {
     '</div>' +
     (intent === 'pollinator' ? '<div style="margin-top:6px;padding:7px 10px;background:var(--bg-yellow-soft);border-left:3px solid #f9a825;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-warn-d);line-height:1.5;">🐝 KI bevorzugt Pflanzen mit hoher ecological_value für Bestäuber (Honigbiene, Hummel, Schwebfliege).</div>' : '') +
     (intent === 'bird_friendly' ? '<div style="margin-top:6px;padding:7px 10px;background:var(--bg-success-soft);border-left:3px solid #2e7d32;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-success-d);line-height:1.5;">🦜 KI empfiehlt Hecken, Beerensträucher und Wildkräuter-Ecken — wenig Rasen, viel Vielfalt für Vögel.</div>' : '') +
-    (intent === 'container' ? '<div style="margin-top:6px;padding:8px 11px;background:var(--bg-info-soft);border-left:3px solid #1565c0;border-radius:var(--r-sm);font-size:var(--fs-sm);color:#01579b;line-height:1.55;">🪴 <b>Balkon-Wizard:</b> Wähle Grösse + Orientierung — wir matchen passende Designs aus 16 Schweizer Stadtbalkon-Vorlagen.<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><input id="gs-balcony-size" type="number" min="1" max="30" step="0.5" value="' + (s.metadata.balcony_size_m2 != null ? s.metadata.balcony_size_m2 : '') + '" placeholder="m²" style="width:65px;padding:4px 7px;border:1.5px solid #90caf9;border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:inherit;background:#fff;color:#01579b;font-weight:700;" onchange="gsBalconyWizardChanged()"><span style="font-size:var(--fs-sm);color:#01579b;">m²</span><select id="gs-balcony-orientation" style="padding:4px 7px;border:1.5px solid #90caf9;border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:inherit;background:#fff;color:#01579b;font-weight:700;" onchange="gsBalconyWizardChanged()"><option value="">— Richtung —</option><option value="sued"' + (s.metadata.balcony_orientation === 'sued' ? ' selected' : '') + '>☀ Süd</option><option value="suedost"' + (s.metadata.balcony_orientation === 'suedost' ? ' selected' : '') + '>🌅 Süd-Ost</option><option value="suedwest"' + (s.metadata.balcony_orientation === 'suedwest' ? ' selected' : '') + '>🌇 Süd-West</option><option value="ost"' + (s.metadata.balcony_orientation === 'ost' ? ' selected' : '') + '>🌅 Ost</option><option value="west"' + (s.metadata.balcony_orientation === 'west' ? ' selected' : '') + '>🌇 West</option><option value="nord"' + (s.metadata.balcony_orientation === 'nord' ? ' selected' : '') + '>🌫 Nord</option><option value="geschlossen_wintergarten"' + (s.metadata.balcony_orientation === 'geschlossen_wintergarten' ? ' selected' : '') + '>🏠 Wintergarten</option></select><button onclick="gsBalconyWizardSearch()" style="padding:5px 11px;background:#1565c0;color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">🔍 Vorlagen</button></div><div id="gs-balcony-results" style="margin-top:8px;"></div></div>' : '') +
+    (intent === 'container' ? '<div style="margin-top:6px;padding:8px 11px;background:var(--bg-info-soft);border-left:3px solid #1565c0;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-info-d);line-height:1.55;">🪴 <b>Balkon-Wizard:</b> Wähle Grösse + Orientierung — wir matchen passende Designs aus 16 Schweizer Stadtbalkon-Vorlagen.<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><input id="gs-balcony-size" type="number" min="1" max="30" step="0.5" value="' + (s.metadata.balcony_size_m2 != null ? s.metadata.balcony_size_m2 : '') + '" placeholder="m²" style="width:65px;padding:4px 7px;border:1.5px solid #90caf9;border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:inherit;background:#fff;color:#01579b;font-weight:700;" onchange="gsBalconyWizardChanged()"><span style="font-size:var(--fs-sm);color:#01579b;">m²</span><select id="gs-balcony-orientation" style="padding:4px 7px;border:1.5px solid #90caf9;border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:inherit;background:#fff;color:#01579b;font-weight:700;" onchange="gsBalconyWizardChanged()"><option value="">— Richtung —</option><option value="sued"' + (s.metadata.balcony_orientation === 'sued' ? ' selected' : '') + '>☀ Süd</option><option value="suedost"' + (s.metadata.balcony_orientation === 'suedost' ? ' selected' : '') + '>🌅 Süd-Ost</option><option value="suedwest"' + (s.metadata.balcony_orientation === 'suedwest' ? ' selected' : '') + '>🌇 Süd-West</option><option value="ost"' + (s.metadata.balcony_orientation === 'ost' ? ' selected' : '') + '>🌅 Ost</option><option value="west"' + (s.metadata.balcony_orientation === 'west' ? ' selected' : '') + '>🌇 West</option><option value="nord"' + (s.metadata.balcony_orientation === 'nord' ? ' selected' : '') + '>🌫 Nord</option><option value="geschlossen_wintergarten"' + (s.metadata.balcony_orientation === 'geschlossen_wintergarten' ? ' selected' : '') + '>🏠 Wintergarten</option></select><button onclick="gsBalconyWizardSearch()" style="padding:5px 11px;background:#1565c0;color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;">🔍 Vorlagen</button></div><div id="gs-balcony-results" style="margin-top:8px;"></div></div>' : '') +
   '</div>';
 
   // v26.99 v3: „Wie ambitioniert?" — Horizont + Klima-Szenario + Constraints
@@ -79053,10 +78871,10 @@ window.gsBalconyTemplateOpen = function(slug) {
   html += '</div>';
   html += '<div style="padding:14px 18px 18px;">';
   var pills = '';
-  if (t.total_cost_chf) pills += '<span style="background:var(--bg-warn-soft);color:#bf360c;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">💰 CHF ' + ed(t.total_cost_chf) + '</span>';
-  if (t.container_count) pills += '<span style="background:var(--bg-info-soft);color:#01579b;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">📦 ' + ed(t.container_count) + ' Container</span>';
-  if (t.setup_time_hours) pills += '<span style="background:var(--bg-yellow-soft);color:#827717;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">⏱ ' + ed(t.setup_time_hours) + 'h Setup</span>';
-  if (t.maintenance_min_week) pills += '<span style="background:var(--bg-purple-soft);color:#6a1b9a;padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🛠 ' + ed(t.maintenance_min_week) + ' min/W</span>';
+  if (t.total_cost_chf) pills += '<span style="background:var(--bg-warn-soft);color:var(--c-warn-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">💰 CHF ' + ed(t.total_cost_chf) + '</span>';
+  if (t.container_count) pills += '<span style="background:var(--bg-info-soft);color:var(--c-info-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">📦 ' + ed(t.container_count) + ' Container</span>';
+  if (t.setup_time_hours) pills += '<span style="background:var(--bg-yellow-soft);color:var(--c-brown);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">⏱ ' + ed(t.setup_time_hours) + 'h Setup</span>';
+  if (t.maintenance_min_week) pills += '<span style="background:var(--bg-purple-soft);color:var(--c-purple);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🛠 ' + ed(t.maintenance_min_week) + ' min/W</span>';
   if (t.pet_friendly) pills += '<span style="background:var(--bg-success-soft);color:var(--c-success-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">🐾 Pet-OK</span>';
   if (t.child_friendly) pills += '<span style="background:var(--bg-success-soft);color:var(--c-success-d);padding:3px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:800;margin-right:4px;">👶 Kind-OK</span>';
   if (pills) html += '<div style="margin-bottom:10px;">' + pills + '</div>';
@@ -79197,7 +79015,7 @@ async function gsTokenCostLoadToday() {
   if (!box) return;
   box.innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted);font-size:var(--fs-md);">⏳ Lade heute…</div>';
   if (typeof sbFetch !== 'function') {
-    box.innerHTML = '<div style="padding:20px;color:#bf360c;text-align:center;">Keine Verbindung zum Server.</div>';
+    box.innerHTML = '<div style="padding:20px;color:var(--c-warn-d);text-align:center;">Keine Verbindung zum Server.</div>';
     return;
   }
   try {
@@ -80596,7 +80414,7 @@ function gsBuildPlanOverview(analysis){
     if (Array.isArray(sa.microclimates) && sa.microclimates.length) out += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);"><b>Mikroklimate:</b> ' + sa.microclimates.map(function(mc){ return _gsPlanEsc(mc.location || '') + (mc.type ? ' (' + _gsPlanEsc(mc.type) + ')' : ''); }).join(' · ') + '</div>';
     out += '</div>';
   }
-  if (warns.length) out += '<div style="background:var(--bg-warn-soft);border:1.5px solid #f57c00;border-radius:var(--r-md);padding:10px 12px;margin-bottom:6px;"><strong style="color:var(--c-warn-d);font-size:var(--fs-sm);">⚠️ Warnungen</strong><ul style="margin:6px 0 0;padding-left:20px;font-size:var(--fs-sm);line-height:1.5;color:#5d4037;">' + warns.map(function(w){ return '<li>' + _gsPlanEsc(w) + '</li>'; }).join('') + '</ul></div>';
+  if (warns.length) out += '<div style="background:var(--bg-warn-soft);border:1.5px solid #f57c00;border-radius:var(--r-md);padding:10px 12px;margin-bottom:6px;"><strong style="color:var(--c-warn-d);font-size:var(--fs-sm);">⚠️ Warnungen</strong><ul style="margin:6px 0 0;padding-left:20px;font-size:var(--fs-sm);line-height:1.5;color:var(--c-brown);">' + warns.map(function(w){ return '<li>' + _gsPlanEsc(w) + '</li>'; }).join('') + '</ul></div>';
   out += '</div>';
   return out;
 }
@@ -80639,7 +80457,7 @@ function gsBuildPlanPlants(analysis){
     if (Array.isArray(pl.incompatible_plants) && pl.incompatible_plants.length) comp += '<div style="font-size:var(--fs-sm);color:var(--c-danger);margin-top:3px;">⛔ Meiden: ' + pl.incompatible_plants.slice(0,5).map(_gsPlanEsc).join(', ') + '</div>';
     if (pl.succession_after) comp += '<div style="font-size:var(--fs-sm);color:var(--muted);margin-top:3px;">🔄 Danach: ' + _gsPlanEsc(pl.succession_after) + '</div>';
     var tags = '';
-    if (Array.isArray(pl.pollinator_tags) && pl.pollinator_tags.length) tags += '<div style="font-size:var(--fs-sm);color:#827717;margin-top:3px;">🐝 ' + pl.pollinator_tags.slice(0,3).map(_gsPlanEsc).join(', ') + '</div>';
+    if (Array.isArray(pl.pollinator_tags) && pl.pollinator_tags.length) tags += '<div style="font-size:var(--fs-sm);color:var(--c-brown);margin-top:3px;">🐝 ' + pl.pollinator_tags.slice(0,3).map(_gsPlanEsc).join(', ') + '</div>';
     if (Array.isArray(pl.bird_tags) && pl.bird_tags.length) tags += '<div style="font-size:var(--fs-sm);color:var(--c-success-d);margin-top:3px;">🦜 ' + pl.bird_tags.slice(0,3).map(_gsPlanEsc).join(', ') + '</div>';
     return '<div onclick="gsGardenScanShowPlant(' + idx + ')" style="background:var(--card);border:1.5px solid var(--border);border-radius:var(--r-md);padding:11px 13px;margin-bottom:9px;cursor:pointer;-webkit-tap-highlight-color:transparent;">' +
       '<div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;"><span style="font-size:var(--fs-md);font-weight:800;color:var(--text);">' + _gsPlanEsc(pl.name || 'Pflanze') + '</span>' + (pl.lat ? '<span style="font-size:var(--fs-sm);font-style:italic;color:var(--muted);">' + _gsPlanEsc(pl.lat) + '</span>' : '') + '</div>' +
@@ -80807,7 +80625,7 @@ function gsBuildPlanYears(analysis){
     out += subbar + card;
   }
 
-  if (risks.length) out += '<div style="background:var(--bg-warn-soft);border:1.5px solid #f57c00;border-radius:var(--r-md);padding:10px 12px;margin-top:12px;"><strong style="color:var(--c-warn-d);font-size:var(--fs-sm);">⚠️ Mehrjahres-Risiken</strong><ul style="margin:6px 0 0;padding-left:20px;font-size:var(--fs-sm);line-height:1.5;color:#5d4037;">' + risks.map(function(r){ return '<li>' + _gsPlanEsc(r) + '</li>'; }).join('') + '</ul></div>';
+  if (risks.length) out += '<div style="background:var(--bg-warn-soft);border:1.5px solid #f57c00;border-radius:var(--r-md);padding:10px 12px;margin-top:12px;"><strong style="color:var(--c-warn-d);font-size:var(--fs-sm);">⚠️ Mehrjahres-Risiken</strong><ul style="margin:6px 0 0;padding-left:20px;font-size:var(--fs-sm);line-height:1.5;color:var(--c-brown);">' + risks.map(function(r){ return '<li>' + _gsPlanEsc(r) + '</li>'; }).join('') + '</ul></div>';
 
   // ── Was-Wenn-Panel ──
   out += gsBuildWhatIfPanel();
@@ -81429,7 +81247,7 @@ async function gsDiseaseOpen() {
   var mc = document.getElementById('modal-content');
   if (!mc) return;
   mc.innerHTML = '<div style="padding:0;">' +
-    '<div style="background:linear-gradient(135deg,#c62828,#e53935,#ef5350);padding:22px 18px;color:#fff;text-align:center;position:relative;">' +
+    '<div style="background:linear-gradient(135deg,#b71c1c,#c62828);padding:22px 18px;color:#fff;text-align:center;position:relative;">' +
       '<button onclick="closeModal(\'detail-modal\')" aria-label="Schliessen" style="position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.18);color:#fff;font-size:var(--fs-xl);cursor:pointer;">×</button>' +
       '<div style="font-size:42px;margin-bottom:6px;">🦠</div>' +
       '<div style="font-family:\'Playfair Display\',serif;font-size:var(--fs-xl);font-weight:900;margin-bottom:4px;">Krankheits-Lexikon</div>' +
@@ -82033,7 +81851,7 @@ function gsBuildCompanionScoreBlock(score, plantName) {
   if (!score) return '';
   var hasAny = (score.good.length + score.bad.length + score.neutral.length) > 0;
   if (!hasAny) {
-    return '<div style="background:#f5f5f5;border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px;font-size:var(--fs-sm);color:var(--muted);line-height:1.5;">' +
+    return '<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px;font-size:var(--fs-sm);color:var(--muted);line-height:1.5;">' +
       '🌱 Mischkultur-Check: keine bekannten Wechselwirkungen mit deinen aktuellen Pflanzen — fühl dich frei!' +
     '</div>';
   }
@@ -82061,7 +81879,7 @@ function gsBuildCompanionScoreBlock(score, plantName) {
   }
   if (score.neutral.length) {
     html += '<div style="background:var(--bg-warn-soft);border:1px solid #f57c00;border-radius:var(--r-md);padding:8px 12px;margin-bottom:6px;">' +
-      '<div style="font-size:var(--fs-sm);color:#bf360c;">🤷 Neutral zu: ' +
+      '<div style="font-size:var(--fs-sm);color:var(--c-warn-d);">🤷 Neutral zu: ' +
       score.neutral.slice(0, 4).map(function(p){ return gsEscHtml(gsNameForLat(p.other)); }).join(', ') +
       '</div>' +
     '</div>';
@@ -82093,7 +81911,7 @@ function gsCompanionLiveCheck() {
     if (!name || name.length < 3) { host.innerHTML = ''; return; }
     var lat = gsLookupLatByName(name);
     if (!lat) {
-      host.innerHTML = '<div style="background:#f5f5f5;border:1px dashed var(--border);border-radius:var(--r-md);padding:8px 12px;font-size:var(--fs-sm);color:var(--muted);">🌱 Mischkultur-Check: nicht in DB gefunden — tippe einen genaueren Namen.</div>';
+      host.innerHTML = '<div style="background:var(--surface2);border:1px dashed var(--border);border-radius:var(--r-md);padding:8px 12px;font-size:var(--fs-sm);color:var(--muted);">🌱 Mischkultur-Check: nicht in DB gefunden — tippe einen genaueren Namen.</div>';
       return;
     }
     // Wenn keine myPlants → kein Check möglich
@@ -83936,7 +83754,7 @@ async function gsAgentRefinePlan() {
     if (refine.alerts && refine.alerts.length) {
       html += '<div style="margin-bottom:14px;background:var(--bg-warn-soft);border-left:3px solid #ef6c00;border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 12px;">' +
         '<div style="font-size:var(--fs-sm);font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--c-warn-d);margin-bottom:6px;">⚠️ Warnungen</div>' +
-        '<ul style="margin:0;padding-left:18px;font-size:var(--fs-md);line-height:1.65;color:#5d4037;">' +
+        '<ul style="margin:0;padding-left:18px;font-size:var(--fs-md);line-height:1.65;color:var(--c-brown);">' +
           refine.alerts.map(function(a){ return '<li style="margin-bottom:4px;">' + String(a).replace(/</g,'&lt;') + '</li>'; }).join('') +
         '</ul></div>';
     }
@@ -88436,7 +88254,7 @@ function gsOpenExpertApplication() {
     '<textarea id="exp-dips" rows="3" style="width:100%;padding:8px;border-radius:var(--r-sm);border:1.5px solid #c8e6c9;font-size:var(--fs-md);font-family:inherit;box-sizing:border-box;margin-bottom:16px;" ' +
     'placeholder="z.B. Dipl. Biologe Uni Zürich 2010 · VAPKO-Pilzkontrolleur seit 2015">' +
     escHtml(_ea.diplomas || '') + '</textarea>' +
-    '<div style="background:var(--bg-warn-soft);border-radius:var(--r-sm);padding:10px;margin-bottom:14px;font-size:var(--fs-sm);color:#8b4513;">' +
+    '<div style="background:var(--bg-warn-soft);border-radius:var(--r-sm);padding:10px;margin-bottom:14px;font-size:var(--fs-sm);color:var(--c-warn-d);">' +
     '⚠️ <strong>Hinweis:</strong> Der Experten-Status berechtigt NICHT zum Beitritt ins GreenScan-Team. Er ist ein persönliches Qualifikationsmerkmal.' +
     '</div>' +
     '<button onclick="gsSubmitExpertApplication()" style="width:100%;padding:12px;background:#1f6b2f;color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:800;cursor:pointer;font-family:inherit;">📤 Antrag einreichen</button>' +
@@ -91359,11 +91177,11 @@ function gsRegisterServiceWorker() {
       // v24.49: --z-toast knapp drunter (9050) — bleibt sichtbar auch wenn Toasts aufpoppen.
       b.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:calc(var(--z-toast,9999) - 949);border-radius:var(--r-md);padding:10px 14px;box-shadow:var(--elev-2);display:flex;gap:10px;align-items:center;font-family:inherit;font-size:var(--fs-sm);animation:gsSlideDownBanner .25s ease-out;';
       if (state === 'offline') {
-        b.style.background = 'linear-gradient(135deg,#c62828,#ef5350)';
+        b.style.background = 'linear-gradient(135deg,#c62828,#b71c1c)';
         b.style.color = '#fff';
         b.innerHTML = '<div style="font-size:var(--fs-xl);">📡</div><div style="flex:1;"><b>Offline</b> — neue Einträge werden gespeichert &amp; bei Verbindung gesynct.</div>';
       } else {
-        b.style.background = 'linear-gradient(135deg,#1565c0,#42a5f5)';
+        b.style.background = 'linear-gradient(135deg,#1565c0,#0d47a1)';
         b.style.color = '#fff';
         b.innerHTML = '<div style="font-size:var(--fs-xl);">🔄</div><div style="flex:1;"><b>Synchronisiere …</b> Offline-Daten werden hochgeladen.</div>';
       }
@@ -106702,7 +106520,7 @@ function _gsAdminBroadcastHtml() {
     '<div style="font-weight:800;font-size:var(--fs-sm);margin-bottom:6px;color:var(--c-warn-d);">📣 Push-Broadcast (an alle Abonnenten)</div>' +
     '<input id="gs-adm-bc-title" maxlength="120" placeholder="Titel (z.B. 🌿 Neues Update ist da!)" style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:6px;border:1px solid var(--border);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:inherit;">' +
     '<textarea id="gs-adm-bc-body" maxlength="200" rows="2" placeholder="Nachricht (max. 200 Zeichen)" style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:6px;border:1px solid var(--border);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:inherit;resize:vertical;"></textarea>' +
-    '<button onclick="gsAdminSendBroadcast()" style="padding:8px 16px;background:#e65100;color:#fff;border:none;border-radius:var(--r-sm);font-weight:800;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;">📣 An alle senden</button>' +
+    '<button onclick="gsAdminSendBroadcast()" style="padding:8px 16px;background:var(--fill-warn);color:#fff;border:none;border-radius:var(--r-sm);font-weight:800;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;">📣 An alle senden</button>' +
     '<span style="font-size:var(--fs-xs);color:#bf360c;margin-left:8px;">Mit Bedacht nutzen — Mission: kein Spam.</span></div>';
 }
 
@@ -106860,7 +106678,7 @@ function _gsAdminModerationHtml(feed) {
     var lifecycle = (it.kind === 'listing' && (it.status === 'archived' || it.status === 'sold' || it.status === 'reserved')) ? it.status : '';
     var when = it.created_at ? new Date(it.created_at).toLocaleString(gsLocale(), {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
     var badge = hidden
-      ? '<span style="background:#ffcdd2;color:var(--c-danger-d);font-size:var(--fs-xs);font-weight:800;padding:1px 5px;border-radius:var(--r-xs);">VERSTECKT</span>'
+      ? '<span style="background:var(--bg-danger-soft);color:var(--c-danger-d);font-size:var(--fs-xs);font-weight:800;padding:1px 5px;border-radius:var(--r-xs);">VERSTECKT</span>'
       : (lifecycle ? '<span style="background:#e0e0e0;color:#424242;font-size:var(--fs-xs);font-weight:800;padding:1px 5px;border-radius:var(--r-xs);">' + ({archived:'ARCHIVIERT',sold:'VERKAUFT',reserved:'RESERVIERT'}[lifecycle] || '') + '</span>' : '');
     var btns = '';
     if (it.kind === 'comment') {
@@ -106868,7 +106686,7 @@ function _gsAdminModerationHtml(feed) {
     } else {
       btns = (hidden
         ? '<button onclick="gsAdminModerate(\'' + _gsOcStr(it.kind) + '\',\'' + _gsOcStr(it.id) + '\',\'unhide\')" style="padding:4px 9px;background:#2e7d32;color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">👁️ Einblenden</button>'
-        : '<button onclick="gsAdminModerate(\'' + _gsOcStr(it.kind) + '\',\'' + _gsOcStr(it.id) + '\',\'hide\')" style="padding:4px 9px;background:#ef6c00;color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">🙈 Verstecken</button>')
+        : '<button onclick="gsAdminModerate(\'' + _gsOcStr(it.kind) + '\',\'' + _gsOcStr(it.id) + '\',\'hide\')" style="padding:4px 9px;background:var(--fill-warn);color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">🙈 Verstecken</button>')
         + '<button onclick="gsAdminModerate(\'' + _gsOcStr(it.kind) + '\',\'' + _gsOcStr(it.id) + '\',\'delete\')" style="padding:4px 9px;margin-left:5px;background:#c62828;color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">🗑️</button>';
     }
     return '<div style="padding:7px 0;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:flex-start;">' +
@@ -106958,7 +106776,7 @@ async function gsAdminOpenUserDetail(userId) {
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;text-align:center;">' +
         ['📷 ' + (Number(p.scan_count)||0) + '<br>Scans', '📍 ' + (Number(c.finds)||0) + '<br>Funde', '📝 ' + (Number(c.posts)||0) + '<br>Posts',
          '🛒 ' + (Number(c.listings)||0) + '<br>Inserate', '🧺 ' + (Number(c.harvests)||0) + '<br>Ernten', '👥 ' + (Number(c.followers)||0) + '/' + (Number(c.following)||0) + '<br>Folg.'
-        ].map(function(x){ return '<div style="background:#fafafa;border:1px solid var(--border);border-radius:var(--r-sm);padding:7px 4px;font-size:var(--fs-sm);color:var(--text);">' + x + '</div>'; }).join('') +
+        ].map(function(x){ return '<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:7px 4px;font-size:var(--fs-sm);color:var(--text);">' + x + '</div>'; }).join('') +
       '</div>' +
       '<div style="font-size:var(--fs-sm);font-weight:800;color:var(--muted);margin-bottom:5px;">Tier vergeben / schenken</div>' +
       '<div style="display:flex;gap:6px;margin-bottom:10px;">' +
@@ -107249,7 +107067,7 @@ function _gsAdminStripeHtml(s) {
   var catalog = Array.isArray(s.catalog) ? s.catalog : [];
   var catTxt = catalog.map(function(c){
     var lbl = (c.key||'').replace('pro_','Pro ').replace('monthly','Monatlich').replace('yearly','Jährlich').replace('lifetime','Lifetime');
-    return '<span style="display:inline-block;background:#f0f4f0;border-radius:var(--r-sm);padding:3px 8px;margin:2px 3px 0 0;font-size:var(--fs-sm);color:var(--text);">' + (typeof escHtml==='function'?escHtml(lbl):lbl) + ': <b>' + ((c.amount||0)/100).toFixed(2) + ' ' + ((c.cur||cur).toUpperCase()) + '</b></span>';
+    return '<span style="display:inline-block;background:var(--surface2);border-radius:var(--r-sm);padding:3px 8px;margin:2px 3px 0 0;font-size:var(--fs-sm);color:var(--text);">' + (typeof escHtml==='function'?escHtml(lbl):lbl) + ': <b>' + ((c.amount||0)/100).toFixed(2) + ' ' + ((c.cur||cur).toUpperCase()) + '</b></span>';
   }).join('');
   // Webhook-Block
   var whErr = n('webhook_errors');
@@ -107383,7 +107201,7 @@ function _gsAdminSpeciesImageHtml(queue){
     var toxBadge = '';
     if (sp) {
       if ((sp.tox||0) >= 4) toxBadge = '<span style="background:#c62828;color:#fff;border-radius:var(--r-xs);padding:1px 5px;font-size:var(--fs-xs);font-weight:800;margin-left:5px;">☠️ GIFTIG</span>';
-      else if ((sp.tox||0) >= 3) toxBadge = '<span style="background:#ef6c00;color:#fff;border-radius:var(--r-xs);padding:1px 5px;font-size:var(--fs-xs);font-weight:800;margin-left:5px;">⚠️ Tox '+sp.tox+'</span>';
+      else if ((sp.tox||0) >= 3) toxBadge = '<span style="background:var(--fill-warn);color:#fff;border-radius:var(--r-xs);padding:1px 5px;font-size:var(--fs-xs);font-weight:800;margin-left:5px;">⚠️ Tox '+sp.tox+'</span>';
     }
     return '<div style="display:flex;gap:9px;align-items:center;padding:8px;background:var(--card);border-radius:var(--r-sm);margin-bottom:6px;">' +
       (url ? '<img src="'+url+'" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:var(--r-sm);flex-shrink:0;" onerror="this.style.display=\'none\'">'
@@ -107486,7 +107304,7 @@ function _gsAdminSpeciesProposalHtml(queue){
       : (d.photo_url ? '<div title="Bild liegt nicht in unserem Speicher" style="width:54px;height:54px;border-radius:var(--r-sm);background:var(--bg-danger-soft);display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);text-align:center;color:var(--c-danger-d);flex-shrink:0;">fremde Adresse</div>'
                      : '<div style="width:54px;height:54px;border-radius:var(--r-sm);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:var(--fs-2xl);flex-shrink:0;">🌿</div>');
     var warnBadge = (d.ai_warning && String(d.ai_warning).trim())
-      ? '<span style="background:#ef6c00;color:#fff;border-radius:var(--r-xs);padding:1px 5px;font-size:var(--fs-xs);font-weight:800;margin-left:5px;">⚠️ Warnhinweis</span>' : '';
+      ? '<span style="background:var(--fill-warn);color:#fff;border-radius:var(--r-xs);padding:1px 5px;font-size:var(--fs-xs);font-weight:800;margin-left:5px;">⚠️ Warnhinweis</span>' : '';
     var conf = (p.scan_confidence!=null && isFinite(Number(p.scan_confidence))) ? (Number(p.scan_confidence)+'%') : '—';
     return '<div style="display:flex;gap:9px;align-items:flex-start;padding:8px;background:var(--card);border-radius:var(--r-sm);margin-bottom:6px;">' +
       img +
@@ -107847,7 +107665,7 @@ async function openAdminPanel() {
       _gsAdminAuditHtml(audit) +
       _gsAdminUsersHtml(users) +
       diagBlock +
-      '<div style="margin-top:14px;padding:10px 12px;background:var(--bg-yellow-soft);border-left:3px solid #ffa000;font-size:var(--fs-sm);color:#5d4037;border-radius:0 var(--r-sm) var(--r-sm) 0;line-height:1.5;">' +
+      '<div style="margin-top:14px;padding:10px 12px;background:var(--bg-yellow-soft);border-left:3px solid #ffa000;font-size:var(--fs-sm);color:var(--c-brown);border-radius:0 var(--r-sm) var(--r-sm) 0;line-height:1.5;">' +
         '⚠ <b>Vorsicht:</b> Rollen-Wechsel sendet automatisch eine Notification. Audit-Log wird geschrieben. Letzter Admin kann sich nicht selbst degradieren.' +
       '</div>' +
     '</div></div>';
@@ -108540,7 +108358,7 @@ function gsOpenPlantDoctor(){
     '<input type="file" accept="image/*" id="gs-doctor-file" style="display:none" onchange="gsDoctorRun(this.files[0])">' +
     '<button onclick="document.getElementById(\'gs-doctor-file\').click()" style="width:100%;padding:14px;background:linear-gradient(135deg,#a31515,#c62828);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-lg);font-weight:800;cursor:pointer;font-family:inherit;">📷 Foto auswählen</button>' +
     '<div id="gs-doctor-out" style="margin-top:14px;font-size:var(--fs-md);line-height:1.6;"></div>' +
-    '<div style="margin-top:14px;padding:10px;background:var(--bg-warn-soft);border-radius:var(--r-md);font-size:var(--fs-sm);color:#6d4c41;line-height:1.5;"><b>💡 Tipp:</b> Fotografiere das betroffene Blatt/die Stelle aus der Nähe und gleichmässig beleuchtet. Je mehr Details, desto präziser die Diagnose.</div>' +
+    '<div style="margin-top:14px;padding:10px;background:var(--bg-warn-soft);border-radius:var(--r-md);font-size:var(--fs-sm);color:var(--c-brown);line-height:1.5;"><b>💡 Tipp:</b> Fotografiere das betroffene Blatt/die Stelle aus der Nähe und gleichmässig beleuchtet. Je mehr Details, desto präziser die Diagnose.</div>' +
     histHtml;
   _gsNlOpen(html);
 }
@@ -108856,8 +108674,6 @@ try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('start');
   0%,100% { transform: translateY(0); }
   50% { transform: translateY(-12px); }
 }
-.gs-xp-bar { height:5px; background:rgba(255,255,255,.2); border-radius:var(--r-xs); overflow:hidden; }
-.gs-xp-fill { height:100%; background:linear-gradient(90deg,#a5d6a7,#fff); border-radius:var(--r-xs); transition:width var(--dur-slow) cubic-bezier(.34,1.56,.64,1); }
 
 
 
@@ -108865,145 +108681,18 @@ try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('start');
 
 
 
-.gs-card {
-  background: var(--card);
-  border-radius: var(--r-lg);
-  box-shadow:var(--elev-2);
-  overflow: hidden;
-  margin-bottom: 10px;
-}
 
 
-.gs-screen-header {
-  background: linear-gradient(160deg, #1a3d1a 0%, #2e7d32 50%, #388e3c 100%);
-  padding: 16px 16px 14px;
-  color: #fff;
-  position: relative;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.gs-screen-header::before {
-  content: '';
-  position: absolute;
-  right: -20px;
-  top: -20px;
-  width: 120px;
-  height: 120px;
-  background: rgba(255,255,255,.06);
-  border-radius: 50%;
-}
-.gs-header-title {
-  font-family: 'Playfair Display', serif;
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-  margin-bottom: 2px;
-}
-.gs-header-sub {
-  font-size: var(--fs-sm);
-  opacity: .8;
-}
 
 
-.gs-stat-pill {
-  background: rgba(255,255,255,.15);
-  border-radius: var(--r-md);
-  padding: 8px 10px;
-  text-align: center;
-  flex: 1;
-}
-.gs-stat-num {
-  font-size: var(--fs-xl);
-  font-weight: 900;
-  line-height: 1.1;
-}
-.gs-stat-label {
-  font-size: var(--fs-xs);
-  opacity: .75;
-  margin-top: 1px;
-}
 
 
-.gs-chip-row {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 0 16px 8px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.gs-chip-row::-webkit-scrollbar { display: none; }
-.gs-chip {
-  flex-shrink: 0;
-  padding: 6px 13px;
-  border-radius: var(--r-xl);
-  border: none;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  cursor: pointer;
-  font-family: inherit;
-  background: var(--surface2);
-  color: var(--text);
-  -webkit-tap-highlight-color: transparent;
-  transition: transform var(--dur-fast), background var(--dur-fast);
-}
-.gs-chip:active { transform: scale(.93); }
-.gs-chip.active {
-  background:var(--fill-brand);
-  color: #fff;
-}
 
 
-.gs-list-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--border);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background var(--dur-fast);
-}
-.gs-list-item:active { background: var(--surface2); }
-.gs-list-item:last-child { border-bottom: none; }
 
 
-.gs-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border-radius: var(--r-sm);
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .4px;
-}
 
 
-#scan-fab {
-  position: fixed;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
-  right: 18px;
-  width: 54px;
-  height: 54px;
-  border-radius: 27px;
-  background: linear-gradient(135deg, var(--fill-brand), #1b5e20);   /* v33.60: war --g-main — im Dunkelmodus hellgruen unter weissem Zeichen */
-  border: none;
-  color: #fff;
-  font-size: var(--fs-2xl);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow:var(--elev-brand);
-  z-index: 900;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform var(--dur) cubic-bezier(.34,1.56,.64,1), box-shadow var(--dur);
-}
-#scan-fab:active {
-  transform: scale(.9);
-  box-shadow:var(--elev-brand);
-}
 
 
 .tabs {
@@ -109026,24 +108715,8 @@ try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('start');
 }
 
 
-.search-wrap {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: var(--g-bg);
-  padding: 10px 16px 8px;
-  border-bottom: 1px solid var(--border);
-}
 
 
-.gs-empty-state {
-  padding: 40px 24px;
-  text-align: center;
-  color: var(--muted);
-}
-.gs-empty-state .icon { font-size: 44px; margin-bottom: 12px; }
-.gs-empty-state .title { font-size: var(--fs-lg); font-weight: 700; color: var(--text); margin-bottom: 6px; }
-.gs-empty-state .text { font-size: var(--fs-md); line-height: 1.55; }
 
 
 @keyframes shimmer {
@@ -109059,34 +108732,6 @@ try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('start');
 
 
 /* v31.37: weitere tote .hero-Regel entfernt (vier gab es insgesamt, drei ohne Wirkung). */
-.hero::after {
-  content: '🌿';
-  position: absolute;
-  right: -5px;
-  bottom: -10px;
-  font-size: 90px;
-  opacity: .07;
-  transform: rotate(-15deg);
-}
-.hero h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: var(--fs-2xl);
-  font-weight: 900;
-  margin: 0 0 5px;
-  line-height: 1.25;
-}
-.hero p {
-  font-size: var(--fs-sm);
-  opacity: .82;
-  margin: 0;
-  line-height: 1.5;
-}
-
-
-.gs-back-bar button {
-  transition: background var(--dur-fast), transform var(--dur-fast);
-}
-.gs-back-bar button:active { transform: scale(.88); }
 
 
 /* v31.37: weitere tote .hero-Regel entfernt (vier gab es insgesamt, drei ohne Wirkung). */
@@ -109140,14 +108785,6 @@ try { if (typeof gsEigeneArtenLaden === 'function') gsEigeneArtenLaden('start');
 
 
 
-.gs-section-title {
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .8px;
-  color: var(--muted);
-  padding: 14px 16px 8px;
-}
 
 
 [onclick] {
@@ -109169,18 +108806,6 @@ button {
 }
 
 
-.cat-grid {
-  padding: 0 16px 12px;
-  gap: 8px;
-}
-.cat-card {
-  border-radius: var(--r-lg);
-  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
-}
-.cat-card:active {
-  transform: scale(.94);
-  box-shadow: none;
-}
 
 
 .search-input {
@@ -109195,32 +108820,12 @@ button {
 }
 
 
-.spost {
-  border-radius: var(--r-lg);
-  overflow: hidden;
-}
 
 
-.mpcard {
-  border-radius: var(--r-lg);
-}
 
 
-.more-fn-card {
-  border-radius: var(--r-lg);
-  transition: transform var(--dur-fast);
-}
-.more-fn-card:active {
-  transform: scale(.96);
-}
 
 
-.settings-section {
-  margin-bottom: 16px;
-}
-.settings-item {
-  border-radius: var(--r-md);
-}
 
 
 .modal-close-btn {
@@ -109251,12 +108856,6 @@ button[aria-label="Schliessen"],
 button[aria-label="Close"], button[aria-label="Cerrar"], button[aria-label="Fermer"], button[aria-label="Chiudi"],
 button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retour"], button[aria-label="Indietro"]{ min-width:44px; min-height:44px; }
 
-#home-xp-widget {
-  transition: transform var(--dur-fast);
-}
-#home-xp-widget:active {
-  transform: scale(.97);
-}
 
 
 
@@ -109342,9 +108941,6 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 
 
 
-.cat-grid {
-  padding-bottom: 16px !important;
-}
 
 
 .screen::after {
@@ -109413,9 +109009,6 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 #screen-guide, #screen-light { background: var(--g-bg); }
 
 
-.gs-back-bar-top {
-  margin-top: -2px;
-}
 
 
 
@@ -109477,14 +109070,6 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 #search-cat-chips::-webkit-scrollbar { display: none; }
 
 
-.modal-bottom-sheet {
-  align-items: flex-end !important;
-}
-.modal-bottom-sheet > div {
-  border-radius: var(--r-xl) var(--r-xl) 0 0 !important;
-  animation: slideUpSheet .28s cubic-bezier(.32,1,.28,1) both;
-  max-height: 92vh;
-}
 @keyframes slideUpSheet {
   from { transform: translateY(40px); opacity: .8; }
   to   { transform: translateY(0);    opacity: 1;  }
@@ -109498,15 +109083,7 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
   max-height: 92vh;
 }
 
-.swipe-handle {
-  width: 40px; height: 4px;
-  background: var(--border);
-  border-radius: var(--r-xs);
-  margin: 8px auto 4px;
-  flex-shrink: 0;
-}
 
-.like-btn { transition: color var(--dur), transform var(--dur) cubic-bezier(.34,1.56,.64,1); }
 
 
 #scan-history-list > div:last-child { border-bottom: none !important; }
@@ -109624,47 +109201,9 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 }
 
 
-.conf-bar {
-  height: 8px !important;
-  border-radius: var(--r-sm) !important;
-  background: var(--surface2) !important;
-  overflow: hidden;
-}
-.conf-fill {
-  height: 100% !important;
-  border-radius: var(--r-sm) !important;
-  transition: width var(--dur-slow) cubic-bezier(.34,1.56,.64,1) !important;
-  box-shadow:var(--elev-1);
-}
-
-.res-hdr {
-  margin-bottom: 12px;
-}
-.res-name {
-  font-size: var(--fs-2xl) !important;
-  font-weight: 900 !important;
-  line-height: 1.2 !important;
-  color: var(--text) !important;
-}
-.res-lat {
-  font-style: italic;
-  font-size: var(--fs-md);
-  color: var(--muted);
-  margin-top: 3px;
-}
 
 
-.tox-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 12px;
-  border-radius: var(--r-xl);
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  letter-spacing: .2px;
-  margin-bottom: 10px;
-}
+
 
 
 .td {
@@ -109892,12 +109431,6 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
   background: var(--surface2);
 }
 
-#search-result-count {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--muted);
-  padding: 6px 16px 2px;
-}
 
 
 .post-card {
@@ -109928,12 +109461,6 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 @media (prefers-reduced-motion: reduce) {
   .post-card.gs-anker-treffer { animation: none; }
 }
-.post-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
 .post-avatar {
   width: 40px;
   height: 40px;
@@ -109946,65 +109473,12 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
   flex-shrink: 0;
   border: 1px solid var(--border);
 }
-.post-meta { flex: 1; min-width: 0; }
 .post-author { font-size: var(--fs-md); font-weight: 800; color: var(--text); }
-.post-time { font-size: var(--fs-sm); color: var(--muted); margin-top: 1px; }
-.post-type-badge {
-  font-size: var(--fs-xs);
-  padding: 2px 8px;
-  border-radius: var(--r-sm);
-  font-weight: 700;
-  background: var(--g-bg);
-  color: var(--g-dark);
-  border: 1px solid var(--g-light);
-}
 .post-text {
   font-size: var(--fs-md);
   line-height: 1.6;
   color: var(--text);
   margin-bottom: 10px;
-}
-.post-plant-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: var(--g-bg);
-  border: 1px solid var(--g-light);
-  border-radius: var(--r-md);
-  padding: 4px 10px;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--g-dark);
-  margin-bottom: 10px;
-  cursor: pointer;
-}
-.post-actions {
-  display: flex;
-  gap: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-}
-.post-action-btn {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 12px;
-  border-radius: var(--r-xl);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  cursor: pointer;
-  border: 1.5px solid var(--border);
-  background: var(--surface2);
-  color: var(--text2);
-  font-family: inherit;
-  transition: background var(--dur), color var(--dur), transform var(--dur-fast);
-  -webkit-tap-highlight-color: transparent;
-}
-.post-action-btn:active { transform: scale(.93); }
-.post-action-btn.liked {
-  background:var(--bg-info-soft);
-  border-color: #90caf9;
-  color:var(--c-info);
 }
 
 
@@ -110037,20 +109511,13 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 }
 
 
-.conf-ring-svg circle:last-child {
-  animation: confRingIn 1.2s cubic-bezier(.34,1.56,.64,1) both;
-}
 @keyframes confRingIn {
   from { stroke-dasharray: 0 999; }
 }
 
 
-.similar-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 
 
-.scan-result-wrap {
-  animation: slideUpSheet .3s cubic-bezier(.32,1,.28,1) both;
-}
 
 /* ══ SCANNER RESULT — v23.53 visueller Neubau ══ */
 /* v23.72: Hero als abgeschlossener Block — Conf-Card im normal flow, nicht rausragend */
@@ -110233,78 +109700,10 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 .stat-card[onclick]:active { transform: scale(.95); box-shadow: none; }
 
 
-.more-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 15px;
-  border-bottom: 1px solid var(--border);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background var(--dur-fast);
-}
-.more-nav-item:last-child { border-bottom: none; }
-.more-nav-item:active { background: var(--surface2); }
 
 
-.remedy-card {
-  background: var(--card);
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  box-shadow:var(--elev-1);
-  cursor: pointer;
-  transition: transform var(--dur-fast);
-  -webkit-tap-highlight-color: transparent;
-}
-.remedy-card:active { transform: scale(.97); }
-.remedy-card-img {
-  height: 75px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 40px;
-  border-bottom: 1px solid var(--border);
-}
-.remedy-card-body {
-  padding: 9px 11px 11px;
-}
-.remedy-card-title {
-  font-size: var(--fs-md);
-  font-weight: 800;
-  color: var(--text);
-  margin-bottom: 3px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.remedy-card-sub {
-  font-size: var(--fs-xs);
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 
-.scan-result-header {
-  padding: 16px 16px 12px;
-  border-bottom: 1px solid var(--border);
-}
-.scan-result-name {
-  font-family: 'Playfair Display', serif;
-  font-size: var(--fs-2xl);
-  font-weight: 900;
-  color: var(--text);
-  line-height: 1.2;
-  margin-bottom: 4px;
-}
-.scan-result-lat {
-  font-size: var(--fs-md);
-  color: var(--muted);
-  font-style: italic;
-  margin-bottom: 8px;
-}
 .scan-tox-badge {
   display: inline-flex;
   align-items: center;
@@ -110403,18 +109802,6 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 }
 
 
-.mp-card {
-  background: var(--card);
-  border-radius: var(--r-lg);
-  padding: 14px;
-  margin-bottom: 10px;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: transform var(--dur-fast);
-  -webkit-tap-highlight-color: transparent;
-}
-.mp-card:active { transform: scale(.98); }
 .mpcard-name {
   font-size: var(--fs-lg);
   font-weight: 800;
@@ -110430,118 +109817,18 @@ button[aria-label="Back"], button[aria-label="Atrás"], button[aria-label="Retou
 }
 
 
-.market-card {
-  background: var(--card);
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: transform var(--dur-fast);
-  -webkit-tap-highlight-color: transparent;
-  position: relative;
-}
-.market-card:active { transform: scale(.97); }
-.market-badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 2px 8px;
-  border-radius: var(--r-sm);
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  background:var(--fill-brand);
-  color: #fff;
-}
 
 
-.scan-card {
-  background: var(--card);
-  border-radius: var(--r-lg);
-  padding: 12px 14px;
-  margin-bottom: 8px;
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform var(--dur-fast);
-}
-.scan-card:active { transform: scale(.98); }
 
 
-.detail-header {
-  background: linear-gradient(160deg, var(--g-dark), var(--g-main));
-  padding: 20px 16px 16px;
-  color: #fff;
-  position: relative;
-  overflow: hidden;
-}
-.detail-title {
-  font-family: 'Playfair Display', serif;
-  font-size: var(--fs-3xl);
-  font-weight: 900;
-  line-height: 1.2;
-  margin-bottom: 4px;
-}
-.detail-latin {
-  font-size: var(--fs-md);
-  opacity: .8;
-  font-style: italic;
-  margin-bottom: 10px;
-}
 
 
-.detail-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: var(--r-sm);
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  margin-right: 4px;
-  margin-bottom: 4px;
-}
 
 
-.lux-gauge {
-  position: relative;
-  width: 160px;
-  height: 80px;
-  margin: 0 auto;
-  overflow: hidden;
-}
 
 
-.farm-card {
-  background: var(--card);
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 10px;
-}
 
 
-.sec-divider {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 16px 6px;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .6px;
-}
-.sec-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
 
 /* ══ PFLANZEN-KARTEN (v26.87: smoother & polished) ════════════════════════ */
 .plant-card {
@@ -110731,7 +110018,6 @@ body.dark #mp-name-sug [role="option"]:hover { background: rgba(45,138,45,.18) !
 }
 .due-card-check:active { transform: scale(.9); }
 .due-card-check.checked { background:var(--fill-brand); color: #fff; }
-.due-card-emoji { font-size: var(--fs-2xl); flex-shrink: 0; }
 .due-card-info { flex: 1; min-width: 0; }
 .due-card-name { font-size: var(--fs-md); font-weight: 800; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .due-card-task { font-size: var(--fs-sm); color: var(--muted); margin-top: 1px; }
@@ -111753,7 +111039,7 @@ if (typeof window.gsGoBack !== 'function') {
       <!-- Step 2: Fortschritt + Review -->
       <div id="bi-step-progress" style="display:none;">
         <div style="font-size:var(--fs-sm);font-weight:800;color:var(--g-main);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">Schritt 2 · Verarbeitung</div>
-        <div id="bi-progress" style="padding:12px;background:#f6f9f4;border-radius:var(--r-md);font-size:var(--fs-sm);color:var(--text);margin-bottom:10px;">Starte…</div>
+        <div id="bi-progress" style="padding:12px;background:var(--surface2);border-radius:var(--r-md);font-size:var(--fs-sm);color:var(--text);margin-bottom:10px;">Starte…</div>
         <div id="bi-progress-bar-wrap" style="height:6px;background:var(--border);border-radius:var(--r-xs);overflow:hidden;margin-bottom:14px;">
           <div id="bi-progress-bar" style="width:0%;height:100%;background:var(--fill-brand);transition:width var(--dur-slow);"></div>
         </div>
@@ -112512,7 +111798,7 @@ if (typeof window.gsGoBack !== 'function') {
       // v24.27: Auto-Approve-Bar einblenden wenn Kandidaten da sind
       var autoBar = document.getElementById('bi-auto-approve-bar');
       if (autoBar) autoBar.style.display = (cands && cands.length) ? 'block' : 'none';
-      if (!cands.length) { list.innerHTML = '<div style="padding:12px;background:#f6f9f4;border-radius:var(--r-md);font-size:var(--fs-md);color:var(--muted);">Keine offenen Kandidaten.</div>'; return; }
+      if (!cands.length) { list.innerHTML = '<div style="padding:12px;background:var(--surface2);border-radius:var(--r-md);font-size:var(--fs-md);color:var(--muted);">Keine offenen Kandidaten.</div>'; return; }
       // v23.61: Client-side dedup gegen lokale DB + GARDEN_KNOWLEDGE
       function _biDupCheck(c){
         try{
@@ -112562,7 +111848,7 @@ if (typeof window.gsGoBack !== 'function') {
           (desc ? '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;margin-bottom:8px;">' + escHtml(desc) + (c.description && c.description.length > 160 ? '…' : '') + '</div>' : '') +
           '<div style="display:flex;gap:6px;">' +
             '<button onclick="gsBookIngestDecide(' + cid + ', \'approve\')\" style="flex:1;padding:7px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;">✓ Übernehmen</button>' +
-            '<button onclick="gsBookIngestDecide(' + cid + ', \'reject\')\" style="flex:1;padding:7px;background:#fafafa;color:var(--c-danger);border:1.5px solid #c62828;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;">✗ Verwerfen</button>' +
+            '<button onclick="gsBookIngestDecide(' + cid + ', \'reject\')\" style="flex:1;padding:7px;background:var(--surface2);color:var(--c-danger);border:1.5px solid #c62828;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;cursor:pointer;">✗ Verwerfen</button>' +
           '</div>' +
         '</div>';
       }).join('');

@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-029e9791",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "11:57:16",
+  "von": "sitzung/hilfe/anzeige",
+  "stand": "v33.133",
+  "titel": "erledigt: Drei Zustände nach einer Aktion tragen Weiss unter 4,5:1 — contrast_check stellt sie nie her",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/anzeige: contrast_check Fenster zustand-banner-offline, zustand-banner-online",
+  "geschwister": "gesucht: grep -nE \"style.background *= *'(#|linear)\" und die Verlaeufe mit #ef5350/#42a5f5 — beide Banner sind umgestellt. Der Heatmap-Knopf traegt nur das Zeichen 🔥 und keinen Text: weiss auf #ff5722 steht dort nirgends, unveraendert gelassen (nachgemessen 23.12.2026); der Kopf des Krankheits-Lexikons trug denselben Verlauf (eigene Scheibe)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-11-16-50bd"
+    }
+  ]
+}

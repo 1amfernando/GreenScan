@@ -51,6 +51,18 @@ const TAB_ABSCHNITTE_MAX = 12;
 // einer Stelle in einem Tab (der ganze Lauf dauert fuenf Minuten). Ein Teil-Lauf, kein Urteil.
 const NUR_TABS = process.env.GS_KONTRAST_TABS ? process.env.GS_KONTRAST_TABS.split(',').map(x => x.trim()).filter(Boolean) : null;
 
+// Stellen unter AA, die bekannt und NICHT behoben sind — namentlich, mit Grund. Sie zaehlen nicht als Rot, stehen aber in jedem
+// Bericht. Kein Muster ueber Fenster hinweg: jede Zeile nennt ihr Fenster und ihren Text. Geht eine nicht mehr auf, sagt es der Lauf.
+const FREMD_23 = 'liegt fertig geaendert in einer anderen Sitzung (23.12.2026), danach nachziehen: ';
+const OFFEN = [
+  { fenster: /^krankheiten$/, text: /^⚗️ Mangel$/, grund: FREMD_23 + 'gsBuildDiseaseModal' },
+  { fenster: /^gsInsightsOpen$/, text: /Knowledge-DB|im Garten$|Pflanzenarten ·|Die Liste wird täglich|Bestäuber-Score ·/, grund: FREMD_23 + 'gsInsightsOpen, gsBuildInsightsModal' },
+  { fenster: /^dossier-voll-pilze-/, text: /^(⚠️ VERWECHSLUNGS-RISIKO|Pruef |Prüf-(Unterschied|Geruch|Ort|Sporen)|👁 Visuell|👃 Geruch|🌲 Habitat|🔬 Sporen|MITTEL)/, grund: FREMD_23 + '_gsMushroomLoadDetailExtras' },
+  { fenster: /^ergebnis-pilz-sicher$/, text: /^🟠 MITTEL$/, grund: FREMD_23 + '_gsPilzRisiko' },
+];
+const offenGesehen = new Set();
+const istOffen = o => { const e = OFFEN.find(x => x.fenster.test(o.tab) && x.text.test(o.t)); if (e) offenGesehen.add(e); return e; };
+
 const lum = c => { const s = c.map(v => { v /= 255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); });
                    return .2126*s[0] + .7152*s[1] + .0722*s[2]; };
 const cr = (a, b) => { const l1 = lum(a), l2 = lum(b); return (Math.max(l1,l2)+.05) / (Math.min(l1,l2)+.05); };
@@ -122,7 +134,11 @@ const STELLEN = () => {
     // ein ausgegrauter Knopf SOLL gedaempft aussehen. Ohne diese Ausnahme
     // meldete der Pruefstand den deaktivierten „Teilen"-Knopf als Fehler.
     if (el.disabled || el.closest('[disabled],[aria-disabled="true"]')) return;
-    const t = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(' ').trim();
+    // Brett f21c: Eingabefelder. Wert und Platzhalter sind keine Textknoten — bis hierher standen sie nur im
+    // Anmeldebildschirm in einer Messung. Gemessen werden BEIDE Zustaende (getippt und, wo es einen gibt, der
+    // Platzhalter), gleich welcher gerade zu sehen ist: das Feld bleibt dasselbe, sobald jemand tippt.
+    const feld = el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && !/^(checkbox|radio|range|file|hidden|color|button|submit|reset|image)$/.test(el.type));
+    const t = feld ? 'Feld ' + (el.id || el.name || el.placeholder || '') : [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(' ').trim();
     if (t.length < 2) return;
     // Reine Emoji: die color-Eigenschaft sagt nichts ueber die Darstellung.
     if (!/[a-zA-Z0-9À-ɏ]/.test(t)) return;
@@ -179,7 +195,18 @@ const STELLEN = () => {
     }
     let op = 1;
     for (let q = el; q && q !== document.documentElement; q = q.parentElement) op *= parseFloat(getComputedStyle(q).opacity || 1);
-    const m = (cs.color.match(/[\d.]+/g) || [0,0,0]).map(Number);
+    // SVG-Text malt mit `fill`, nicht mit `color` — bis hierher stand die geerbte Schriftfarbe im Bericht (Waldgarten: 17,17,17 statt weiss).
+    const m = ((el instanceof SVGElement ? cs.fill : cs.color).match(/[\d.]+/g) || [0,0,0]).map(Number);
+    if (feld) {
+      const zeig = (was, farbe, deck) => { const f = (farbe.match(/[\d.]+/g) || [0,0,0]).map(Number); out.push({
+        t: (was + ' ' + (el.id || el.name || el.placeholder || el.tagName)).slice(0, 34), feld: true,
+        x: Math.round(r.left + 3), y: Math.round(r.top + r.height / 2 - 4), w: 8, h: 8,   // linker Innenabstand: dort steht keine Glyphe
+        fg: f.slice(0, 3), alpha: (f.length > 3 ? f[3] : 1) * op * deck, fs: parseFloat(cs.fontSize), fw: parseInt(cs.fontWeight) || 400,
+        sel: el.tagName + (el.id ? '#' + el.id : '') + (was === 'getippt' ? '' : '::placeholder') }); };
+      zeig('getippt', cs.color, 1);
+      if (el.placeholder) { const ps = getComputedStyle(el, '::placeholder'); zeig('Platzhalter', ps.color, parseFloat(ps.opacity || 1)); }
+      return;
+    }
     out.push({
       t: t.slice(0, 34),
       x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height),
@@ -190,6 +217,38 @@ const STELLEN = () => {
     });
   });
   return out;
+};
+
+// Laeuft in der Seite: ein Dossier, dessen Zeile JEDES Feld traegt, das der Renderer liest.
+const DOSSIER_VOLL = async (sektion, fn, fest) => {
+  const f = window[fn];
+  if (typeof f !== 'function' || typeof gsWave9OpenDetail !== 'function' || !window._gsWave9Cache) return 0;
+  const q = f.toString(), zeile = { slug: 'pruef-voll' };
+  const felder = [...new Set([...q.matchAll(/\br\.([a-z]\w*)/g)].map(m => m[1]))].filter(k => k !== 'slug');
+  felder.forEach(k => {
+    if (new RegExp('Array\\.isArray\\(r\\.' + k + '\\)|_gsWave9ListSection\\([^;]*?r\\.' + k + '\\b|r\\.' + k + '\\.(map|forEach|join)').test(q)) zeile[k] = ['Prüfwert eins', 'Prüfwert zwei'];
+    else if (new RegExp('r\\.' + k + '\\s*===\\s*true').test(q)) zeile[k] = true;
+    else if (/(_cm|_g|_m|_years?|_days|_chf|_kg|_min|_max|_count|_pct|_percent)$/.test(k)) zeile[k] = 12;
+    else zeile[k] = 'Prüfwert ' + k.replace(/_/g, ' ');
+  });
+  Object.assign(zeile, fest);
+  if (felder.length < 8) throw new Error(fn + ': nur ' + felder.length + ' Felder gelesen — die Suche sieht den Renderer nicht');
+  // Der Bildvergleich im Pilz-Dossier fragt den Server: eine gestellte Zeile je Risiko-Stufe. Zurueck beim Aufraeumen (messeFenster).
+  if (sektion === 'pilze') {
+    window.__gsSbEcht = window.sbFetch;
+    window.sbFetch = async (u) => /mushroom_lookalikes/.test(u) ? { data: ['hoch', 'mittel', 'gering'].map(s => ({ edible_slug: 'pruef-voll', lookalike_slug: 'pruef_' + s, confusion_risk: s,
+      visual_differences: 'Prüf-Unterschied', smell_differences: 'Prüf-Geruch', habitat_differences: 'Prüf-Ort', spore_print_differences: 'Prüf-Sporen', pro_tip: 'Prüf-Tipp' })), error: null } : { data: [], error: null };
+  }
+  const alt = window._gsWave9Cache[sektion];
+  window._gsWave9Cache[sektion] = { rows: [zeile], fetchedAt: Date.now() };
+  try { gsWave9OpenDetail(sektion, 'pruef-voll'); } finally { if (alt === undefined) delete window._gsWave9Cache[sektion]; else window._gsWave9Cache[sektion] = alt; }
+  await new Promise(ok => setTimeout(ok, 700));
+  const mc = document.getElementById('modal-content'), txt = (mc && mc.textContent) || '';
+  if (!/Prüfwert/.test(txt)) throw new Error('dossier-voll-' + sektion + ': keine Prüfwerte im Fenster');
+  if (sektion === 'pilze' && !/MITTEL/.test(txt)) throw new Error('dossier-voll-pilze: das Risiko-Abzeichen „MITTEL“ steht nicht da');
+  const dm = document.getElementById('detail-modal');
+  if (dm) { dm.style.display = 'flex'; dm.classList.add('open'); }
+  return mc;
 };
 
 async function medianFarben(leser, pngBuffer, punkte) {
@@ -232,6 +291,8 @@ async function medianFarben(leser, pngBuffer, punkte) {
     const p = await ctx.newPage();
     await p.route('**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
     await p.addInitScript(SEED);
+    // Brett f21c: der Startbildschirm ist nach Sekunden weg. Festgehalten wird sein Markup, gezeigt und gemessen als Fenster „startbild“.
+    await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const s = document.getElementById('gs-splash'); window.__gsStartbild = s ? s.outerHTML : ''; }));
     await p.goto('file://' + FILE, { waitUntil: 'domcontentloaded', timeout: 120000 });
     await p.waitForTimeout(3500);
     // v33.60: erst wegblenden, wenn der Anmeldebildschirm DA ist (scripts/_seed.js
@@ -294,7 +355,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
         await p.evaluate(() => {
           const s = document.createElement('style');
           s.id = 'gs-nur-hintergrund';
-          s.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}';
+          s.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}svg text,svg tspan{fill:transparent!important;}';
           document.head.appendChild(s); return true;
         });
         await p.waitForTimeout(120);
@@ -687,6 +748,33 @@ async function medianFarben(leser, pngBuffer, punkte) {
         if (dm) { dm.style.display = 'flex'; dm.classList.add('open'); }
         return mc;
       }],
+      // Brett ed9a/d233/b77b: jedes Dossier mit JEDEM Feld. Die Felder kommen aus dem Quelltext des Renderers (r.<feld>),
+      // nicht aus einer Liste hier: ein neues Feld ist ab dem Tag seiner Entstehung vermessen. Bis hierher hatte jede
+      // Probezeile fuenf Felder — Listen, Abzeichen und Notizkaesten standen in keiner Messung.
+      ...[['kompost', '_gsWave9RenderCompost'], ['vermehrung', '_gsWave9RenderPropagation'], ['bodenpflege', '_gsWave9RenderSoilAmend'],
+          ['heilpflanzen', '_gsWave9RenderMedicinal'], ['samen', '_gsWave9RenderSeedSaving'], ['wasser', '_gsWave9RenderWater'],
+          ['voegel', '_gsWave9RenderBird'], ['alpen', '_gsWave9RenderAlpine'], ['indoor', '_gsWave9RenderIndoor'], ['besucher', '_gsWave9RenderVisitor'],
+          ['pilze', '_gsWave9RenderMushroom', { edibility: 'giftig' }, 'giftig'], ['pilze', '_gsWave9RenderMushroom', { edibility: 'bedingt_essbar' }, 'bedingt'],
+          ['pilze', '_gsWave9RenderMushroom', { edibility: 'speisepilz' }, 'speise'], ['pilze', '_gsWave9RenderMushroom', { edibility: 'toedlich' }, 'toedlich'],
+          ['samen', '_gsWave9RenderSeedSaving', { warnings: '' }, 'ohne-warnung'], ['indoor', '_gsWave9RenderIndoor', { difficulty: 'einfach', toxicity_pets: '', toxicity_humans: '' }, 'einfach'],
+          ['voegel', '_gsWave9RenderBird', { red_list_status: '' }, 'ohne-status'], ['besucher', '_gsWave9RenderVisitor', { red_list_status: '', category: 'nuetzling' }, 'ohne-status'],
+         ].map(([sektion, fn, fest, zusatz]) => ['dossier-voll-' + sektion + (zusatz ? '-' + zusatz : ''),
+        `(async () => (${DOSSIER_VOLL.toString()})(${JSON.stringify(sektion)}, ${JSON.stringify(fn)}, ${JSON.stringify(fest || {})}))`]),
+      ...[['startbild', ''], ['startbild-fertig', ' ok']].map(([name, zusatz]) => [name, `(() => {
+        const h = document.createElement('div'); h.innerHTML = window.__gsStartbild || '';
+        const s = h.firstElementChild;
+        if (!s || s.id !== 'gs-splash') throw new Error('startbild: #gs-splash stand beim Laden nicht im Dokument');
+        document.body.appendChild(s);
+        const c = s.querySelector('#splash-check'); if (!c) throw new Error('startbild: #splash-check fehlt');
+        c.className += '${zusatz}'; c.textContent = 'Standort ermitteln';
+        // Ruhe: Eintritts-Bewegungen ans Ende, die wandernden Flecken auf den Umkehrpunkt (dort am hellsten hinter dem Text).
+        s.getAnimations({ subtree: true }).forEach(a => { const t = a.effect.getComputedTiming(); if (t.iterations === Infinity) { a.pause(); a.currentTime = Number(t.duration) / 2; } else a.finish(); });
+        // Der Name ist ein Verlauf IN den Buchstaben (background-clip:text) — gemessen wird sein dunkleres Ende als Schrift.
+        const ti = s.querySelector('.splash-title'), st = (getComputedStyle(ti).backgroundImage.match(/rgb\\([^)]*\\)/g) || []);
+        if (st.length < 2) throw new Error('startbild: der Verlauf im Namen nennt keine zwei Farben');
+        ti.style.cssText += ';background:none;color:' + st[st.length - 1];
+        return s;
+      })`]),
       ['bestaeuber', async () => {
         if (typeof gsBeeFriendlyOpen !== 'function') return 0;
         const alt = [window._gsPollinatorsCache, window._gsPollinatorsCacheTs];
@@ -706,11 +794,13 @@ async function medianFarben(leser, pngBuffer, punkte) {
         const alt = [window._gsDiseasesCache, window._gsDiseasesCacheTs];
         window._gsDiseasesCache = [
           { name: 'Prüf-Mehltau', lat_name: 'Erysiphe probata', cause_type: 'fungal', severity: 'mittel', symptoms: 'Weisser, mehliger Belag auf den Blättern.', treatment_bio: 'Befallene Blätter entfernen.', prevention: 'Luftig pflanzen.' },
-          { name: 'Prüf-Fäule', cause_type: 'bacterial', severity: 'hoch', symptoms: 'Braune, weiche Stellen am Stängel.' }];
+          { name: 'Prüf-Fäule', cause_type: 'bacterial', severity: 'hoch', symptoms: 'Braune, weiche Stellen am Stängel.' },
+          { name: 'Prüf-Chlorose', cause_type: 'nutrient', symptoms: 'Gelbe Blätter, grüne Adern.' },
+          { name: 'Prüf-Mosaik', cause_type: 'viral' }, { name: 'Prüf-Laus', cause_type: 'pest' }];
         window._gsDiseasesCacheTs = Date.now();
         try { await gsDiseaseOpen(); } finally { window._gsDiseasesCache = alt[0]; window._gsDiseasesCacheTs = alt[1]; }
         const mc = document.getElementById('modal-content');
-        if (!mc || !/MITTEL/.test(mc.textContent) || !/HOCH/.test(mc.textContent) || !/Prüf-Mehltau/.test(mc.textContent)) throw new Error('krankheiten: die Abzeichen „MITTEL“/„HOCH“ stehen nicht da — der Fall stellt seinen Zustand nicht her');
+        if (!mc || !/MITTEL/.test(mc.textContent) || !/HOCH/.test(mc.textContent) || !/Prüf-Mehltau/.test(mc.textContent) || !/Mangel/.test(mc.textContent)) throw new Error('krankheiten: die Abzeichen „MITTEL“/„HOCH“/„Mangel“ stehen nicht da — der Fall stellt seinen Zustand nicht her');
         const dm = document.getElementById('detail-modal');
         if (dm) { dm.style.display = 'flex'; dm.classList.add('open'); }
         return mc;
@@ -720,6 +810,37 @@ async function medianFarben(leser, pngBuffer, punkte) {
       // Dunkelmodus (var(--g-dark) auf fest hellem #f0f7ee). Der volle Seed hat einen Ort;
       // ohne diesen Eintrag waere der Zustand nie mehr vermessen. Der Ort kommt sofort
       // zurueck, der Text ist dann schon gerendert.
+      // Brett d233/b77b/50bd: Ergebnisse, die erst eine Antwort des Servers bzw. der KI zeichnet. Gezeichnet wird ueber die
+      // echte Funktion in ihren echten Kasten; [Fenster, Kasten, Pflichttext, Weg].
+      ...[
+        ['arzt', 'modal-doctor', 'doctor-result', /Prüf-Rost/, () => gsRenderDoctorResult({ history_id: 'h1', diagnosis: { urgency: 'medium', hypotheses: [{ name: 'Prüf-Rost', confidence: .7, reason: 'Prüf-Grund' }, { name: 'Prüf-Pilz', confidence: .3, reason: 'Zweiter Grund' }] }, treatment_plan: { steps: ['Prüf-Schritt'], natural_remedies: ['Prüf-Mittel'], when_call_pro: 'Prüf-Fachperson' } }, null)],
+        ...['gering', 'mittel', 'hoch'].map(sev => ['schaedling-' + sev, 'modal-pest', 'pest-result', /Prüf-Laus/, `() => gsPestRenderResult({ matched_slug: 'pruef', confidence: 88, severity: '${sev}', reasoning: 'Prüf-Begründung', advice: 'Prüf-Rat', alternatives: [{ name: 'Prüf-Wanze', confidence: 20 }], pest_detail: { slug: 'pruef', common_name_de: 'Prüf-Laus', scientific_name: 'Aphis probata', symptoms: 'Prüf-Symptom', prevention: 'Prüf-Vorbeugung', natural_enemies: ['Marienkäfer'], treatment_organic: 'Prüf-Behandlung' } })`]),
+        ['pilz-sicher', 'modal-mushroom', 'mushroom-result', /VERWECHSLUNGS-RISIKO/, () => gsMushroomRenderResult({ matched_slug: 'pruef', confidence: 90, reasoning: 'Prüf-Begründung', safety_color: 'orange', safety_advice: 'Prüf-Rat', observed_features: ['Prüf-Merkmal'], vapko_required: true, vapko_kontrollstelle: 'Prüf-Stelle', vapko_phone: '081 000 00 00', vapko_link: 'https://vapko.ch/', mushroom: { edibility: 'bedingt_essbar', common_name_de: 'Prüf-Pilz', name_de: 'Prüf-Pilz', scientific_name: 'Boletus probatus', family: 'Boletaceae', cooking_preparation: 'Gut durchgaren', conservation_methods: ['Trocknen'], source: 'Prüf' },
+          lookalikes: ['sehr_hoch_lebensgefahr', 'hoch', 'mittel', 'gering'].map(x => ({ edible_slug: 'pruef', lookalike_slug: 'pruef_' + x, confusion_risk: x, visual_differences: 'Prüf-Unterschied ' + x, smell_differences: 'Prüf-Geruch', spore_print_differences: 'Prüf-Sporen', pro_tip: 'Prüf-Tipp' })) })],
+        ['pilz-unsicher', 'modal-mushroom', 'mushroom-result', /Identifikation/, () => gsMushroomRenderResult({ confidence: 20, reasoning: 'Prüf-Begründung' })],
+        ['waldgarten', 'modal-forest-garden', 'forest-detail', /Prüf-Wald/, () => { const a = window._gsForestCache; window._gsForestCache = { rows: [{ slug: 'pruef', name_de: 'Prüf-Wald', design_type: 'pruef', yield_estimate_kg_year: 12, initial_cost_chf: 12, maintenance_hours_year: 12, full_maturity_years: 12, description: 'Prüf-Text', layer_canopy: ['Nuss'], beneficial_animals: ['Igel'], common_pitfalls: ['Prüf-Fehler'], pro_tips: ['Prüf-Tipp'], water_management: 'Prüf-Wasser', best_for_slope: 'Süd', source: 'Prüf' }], ts: Date.now() }; try { gsForestOpenDetail('pruef'); } finally { window._gsForestCache = a; } }],
+        ['region', 'modal-region-cal', 'region-cal-content', /Prüf-Aufgabe/, async () => { const a = window._gsRegionCache, z = { slug: 'pruef', region_name: 'Prüf-Region', altitude_m_min: 400, altitude_m_max: 800, last_frost_avg: '15. Mai', first_frost_avg: '1. Okt', growing_season_days: 180, best_vegetables: ['Kohl'], challenging_plants: ['Melone'], notes: 'Prüf-Notiz', source: 'Prüf' }; ['january','february','march','april','may','june','july','august','september','october','november','december'].forEach(m => { z[m + '_tasks'] = ['Prüf-Aufgabe']; }); window._gsRegionCache = { rows: [z], ts: Date.now() }; try { await gsRenderRegionalContent('pruef'); } finally { window._gsRegionCache = a; } }],
+        ['balkon', 'detail-modal', 'modal-content', /Prüf-Balkon/, () => { const a = window._gsBalconyRowsCache; window._gsBalconyRowsCache = [{ slug: 'pruef', name_de: 'Prüf-Balkon', balcony_size_m2_min: 2, balcony_size_m2_max: 6, orientation: 'Süd', difficulty: 'einfach', total_cost_chf: 12, container_count: 3, setup_time_hours: 2, maintenance_min_week: 30, pet_friendly: true, yield_estimate: 'Prüf-Ertrag', recommended_plants: ['Basilikum'], pro_tips: ['Prüf-Tipp'], common_pitfalls: ['Prüf-Fehler'], source: 'Prüf' }]; try { gsBalconyTemplateOpen('pruef'); } finally { window._gsBalconyRowsCache = a; } }],
+        ['heilprofil', 'detail-modal', 'modal-content', /WECHSELWIRKUNGEN|Wechselwirkungen/i, async () => { document.getElementById('modal-content').innerHTML = '<div id="medicinal-profile-host-pruef"></div>'; window.__gsSbEcht = window.sbFetch; window.sbFetch = async () => ({ data: [{ evidence_level: 'clinical', swiss_native: true, protected_species: true, contraindications: ['Prüf-Gegenanzeige'], drug_interactions: ['Prüf-Wechsel'], toxicity_notes: 'Prüf-Gift', used_parts: ['Blatt'], primary_compounds: ['Stoff'], traditional_uses: ['Tee'], evidence_based_uses: ['Tee'], preparation_methods: ['Aufguss'], dosage_general: 'Prüf-Dosis', best_harvest_month: ['Juni'], swiss_legal_status: 'frei', cultivation_notes: 'Prüf-Anbau', source: 'Prüf' }], error: null }); await gsLoadMedicinalProfile('pruef', 'Salvia probata'); }],
+        ['pilz-doppelgaenger', 'modal-mushroom-lookalikes', 'modal-mushroom-lookalikes', /Lebensgefahr/, () => gsOpenMushroomLookalikesModal(JSON.stringify(['sehr_hoch_lebensgefahr', 'hoch', 'mittel'].map(x => ({ edible_slug: 'pruef', lookalike_slug: 'pruef_' + x, confusion_risk: x, visual_differences: 'Prüf-Unterschied', key_differences: ['Prüf-Merkmal'], pro_tip: 'Prüf-Tipp' }))))],
+      ].map(([name, modal, kasten, muss, weg]) => ['ergebnis-' + name, `(async () => {
+        document.querySelectorAll('.modal-overlay').forEach(e => { e.classList.remove('open'); e.style.display = 'none'; });
+        await (${weg.toString()})();
+        const k = document.getElementById('${kasten}'), m = document.getElementById('${modal}');
+        if (!k || !m || !${muss}.test(k.textContent)) throw new Error('ergebnis-${name}: der Pflichttext steht nicht im Kasten #${kasten}');
+        if (m.classList.contains('modal-overlay')) { m.style.display = 'flex'; m.classList.add('open'); }
+        k.style.display = m === k ? k.style.display : 'block';
+        return k;
+      })`]),
+      // Brett 50bd: Zustaende, die erst eine Aktion herstellt. Banner ueber das echte Ereignis. Der Heatmap-Knopf
+      // der Karte gehoert nicht dazu: er traegt nur ein Emoji, keinen Text.
+      ...['offline', 'online'].map(ev => ['zustand-banner-' + ev, `(() => {
+        window.dispatchEvent(new Event('${ev}'));
+        const b = document.getElementById('gs-conn-banner');
+        if (!b || !/${ev === 'offline' ? 'Offline' : 'Synchronisiere'}/.test(b.textContent)) throw new Error('kein Verbindungs-Banner nach „${ev}“');
+        const k = b.cloneNode(true); b.remove(); k.id = 'gs-banner-pruef'; document.body.appendChild(k);   // die Fassung „synchronisiere“ geht nach 4 s von selbst
+        return k;
+      })`]),
       ['standort-ohne-ort', () => {
         if (typeof openLocationSettings !== 'function') return 0;
         let alt = null;
@@ -742,6 +863,10 @@ async function medianFarben(leser, pngBuffer, punkte) {
       deckel = deckel || 8;
       try {
         const hoch = await p.evaluate(async ([fn, arg]) => {
+          // Jedes Fenster beginnt mit leerer Flaeche. Ein stehen gebliebenes (rezept-keine-warnung) deckte im ganzen Lauf
+          // alle folgenden zu: battle-runde, die drei Dossiers, bestaeuber, krankheiten, standort-ohne-ort — „0 Textstellen
+          // vermessen“, gruen; im Teil-Lauf fielen sie nicht auf (gemessen 23.12.2026).
+          document.querySelectorAll('.modal-overlay, .overlay-modal').forEach(el => { el.classList.remove('open'); el.style.display = 'none'; });
           window.__gsBodyVor = [].slice.call(document.body.children);   // v33.72: fuers Aufraeumen danach
           // v33.72: ein Oeffner darf async sein (Durchgang 3) — gemessen wird, was er AM ENDE zeigt.
           let res = (new Function('return (' + fn + ')'))()(arg);
@@ -781,7 +906,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
           await p.evaluate(() => {
             const st = document.createElement('style');
             st.id = 'gs-nur-hintergrund';
-            st.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}';
+            st.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}svg text,svg tspan{fill:transparent!important;}';
             document.head.appendChild(st);
           });
           await p.waitForTimeout(120);
@@ -800,6 +925,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
           });
         }
         console.log('  Fenster ' + fname + ': ' + _gemessen + ' Textstellen in ' + schritte + ' Abschnitten vermessen');
+        if (!_gemessen) { console.log('  !! Fenster ' + fname + ': offen, aber KEINE Textstelle vermessen — etwas verdeckt es'); dynFehler++; }
         // Aufraeumen, aber gezielt. Der erste Anlauf blendete alles mit
         // `[id^="modal-"]` aus — darunter `#modal-content`, den Behaelter,
         // in den der Bluehkalender rendert. Das naechste Fenster mass
@@ -866,7 +992,10 @@ async function medianFarben(leser, pngBuffer, punkte) {
     // damit ab dem Tag ihrer Entstehung vermessen.
     const autoNamen = await p.evaluate((quelleTxt) => {
       const out = [];
-      const re = /(?:async\s+)?function\s+((?:gsOpen|open|show|gsShow)[A-Za-z0-9_]*|gs[A-Za-z0-9_]*Oeffnen)\s*\(\s*\)\s*\{/g;
+      // Brett ed9a: der RUMPF entscheidet, nicht der Name. Bis hierher stand ein Namensmuster da
+      // (gsOpen… | open… | show… | …Oeffnen) — neunzehn Funktionen mit einem Fenster im Rumpf passten nicht darauf
+      // (gsSeasonalOpen, gsOrgCreate, gsTwinOpenListe …). Was kein Fenster oeffnet, steht mit Grund in AUTO_AUS.
+      const re = /(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(\s*\)\s*\{/g;
       let m;
       while ((m = re.exec(quelleTxt))) {
         let d = 0, i = re.lastIndex - 1, ende = -1;
@@ -887,7 +1016,15 @@ async function medianFarben(leser, pngBuffer, punkte) {
 
     // Der Oeffner als Quelltext — `messeFenster` fuehrt ihn im Seitenkontext
     // aus und erwartet das Element, in dem gemessen werden soll.
-    const AUTO_OEFFNER = `(function(name){
+    const AUTO_AUS = {
+      gsFavsRenderOutdoor: 'zeichnet eine Liste im Favoriten-Tab; openModal( steht nur im onclick eines Knopfs',
+      savePlant: 'speichert das Formular „Pflanze hinzufuegen“ — oeffnet nur bei fehlender Anmeldung etwas',
+      gsBattleSubmit: 'wertet eine laufende Runde; die Runde selbst wird oben gestellt („battle-runde“)',
+      gsBattleRenderRound: 'braucht eine laufende Runde — oben gestellt („battle-runde“)',
+    };
+    const autoUeberholt = (NUR || NUR_TABS) ? [] : Object.keys(AUTO_AUS).filter(n => autoNamen.indexOf(n) < 0);
+    if (autoUeberholt.length) { console.log('  !! AUTO_AUS nennt Namen, die es so nicht mehr gibt: ' + autoUeberholt.join(', ')); dynFehler++; }
+    const AUTO_OEFFNER = `(async function(name){
       document.querySelectorAll('.modal-overlay, .overlay-modal').forEach(function(el){
         el.classList.remove('open'); el.style.display = 'none';
       });
@@ -899,7 +1036,8 @@ async function medianFarben(leser, pngBuffer, punkte) {
       window._sbProfile = window._sbProfile || { id:'u1', email:'p@r.ch', role:'admin' };
       var f = window[name];
       if (typeof f !== 'function') return 0;
-      try { f(); } catch(_) { return 0; }
+      // Ein Oeffner, der erst laedt, zeichnet sein Fenster zweimal (Ladezeile, dann Inhalt) — gemessen wird der Inhalt.
+      try { var _r = f(); if (_r && typeof _r.then === 'function') await Promise.race([_r, new Promise(function(ok){ setTimeout(ok, 4000); })]); } catch(_) { return 0; }
       var offen = [].slice.call(document.querySelectorAll('.modal-overlay, .overlay-modal'))
         .filter(function(el){ return el.classList.contains('open') || el.style.display === 'flex'; })
         .filter(function(el){ return (el.textContent||'').trim().length > 12; });
@@ -908,7 +1046,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
 
     let autoGemessen = 0, autoLeer = 0;
     const autoZu = [];
-    const autoLauf = NUR_TABS ? [] : (NUR ? autoNamen.filter(n => NUR.test(n)) : autoNamen);
+    const autoLauf = NUR_TABS ? [] : (NUR ? autoNamen.filter(n => NUR.test(n)) : autoNamen).filter(n => !AUTO_AUS[n]);
     for (const name of autoLauf) {
       const vorher = gefunden.size;
       const aufA = await messeFenster(name, AUTO_OEFFNER, name, 3);
@@ -1059,7 +1197,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
             await p.evaluate(() => {
               const s3 = document.createElement('style');
               s3.id = 'gs-nur-hintergrund';
-              s3.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}';
+              s3.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}svg text,svg tspan{fill:transparent!important;}';
               document.head.appendChild(s3); return true;
             });
             await p.waitForTimeout(120);
@@ -1145,7 +1283,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
           await p.evaluate(() => {
             const s3 = document.createElement('style');
             s3.id = 'gs-nur-hintergrund';
-            s3.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}';
+            s3.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}svg text,svg tspan{fill:transparent!important;}';
             document.head.appendChild(s3); return true;
           });
           await p.waitForTimeout(120);
@@ -1183,7 +1321,9 @@ async function medianFarben(leser, pngBuffer, punkte) {
 
     await ctx.close();
 
-    const liste = [...gefunden.values()].sort((a, b) => a.r - b.r);
+    const alleFunde = [...gefunden.values()].sort((a, b) => a.r - b.r);
+    const liste = alleFunde.filter(o => !istOffen(o)), bekannt = alleFunde.filter(istOffen);
+    bekannt.forEach(o => console.log('  offen (bekannt): ' + o.r + ':1  ' + o.tab + '  „' + o.t + '“ — ' + istOffen(o).grund));
     if (NUR) console.log('  (TEIL-LAUF: nur Fenster /' + NUR.source + '/ — keine Tabs, kein Urteil ueber das Ganze)');
     if (NUR_TABS) console.log('  (TEIL-LAUF: nur die Tabs ' + NUR_TABS.join(', ') + ' — keine Fenster, kein Urteil ueber das Ganze)');
     if (anmeldebildStand) { console.log('  !! ' + SEED_MOD.ANMELDEBILD_SATZ); process.exitCode = 2; }
@@ -1311,7 +1451,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
           // Nur in diesem Durchgang: eine Stelle mit Deckkraft ~0 (die verborgene Caps-Lock-Warnung, .onb-caps ohne .show) ist
           // nicht zu sehen und wird ausgelassen und GEZAEHLT. Im Hauptlauf faellt Text mit Deckkraft 0 weiter als 1:1 auf (v32.11).
           const roh = await pa.evaluate(STELLEN);
-          const stellen = roh.filter(s => s.alpha >= 0.05); nUnsichtbar += roh.length - stellen.length;
+          const stellen = roh.filter(s => !s.feld && s.alpha >= 0.05); nUnsichtbar += roh.filter(s => !s.feld).length - stellen.length;   // Felder misst hier FELDER (Zahl je Zustand)
           const felder = await pa.evaluate(FELDER);
           stellen.forEach(s => gesehen.add(s.t)); felder.forEach(f => felderGesehen.add(f.sel.replace('::placeholder', '')));
           // Ein Platzhalter, dessen Farbe der Browser nicht hergibt (dieselbe wie die des Feldes), ist NICHT vermessen.
@@ -1322,7 +1462,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
             const nF = await flecken(lage);
             if (nF !== fleckenZahl || nF < 2) { anmeldeFehler++; console.log('  !! ' + kopf + ' · ' + zname + ': ' + nF + ' von ' + fleckenZahl + ' Flecken angehalten (erwartet 2) — der Grund ist nicht der gemeinte'); break; }
             await pa.evaluate(() => { const s = document.createElement('style'); s.id = 'gs-nur-hintergrund';
-              s.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}'; document.head.appendChild(s); return true; });
+              s.textContent = '*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important;}svg text,svg tspan{fill:transparent!important;}'; document.head.appendChild(s); return true; });
             await pa.waitForTimeout(120);
             const shot = await pa.screenshot({ clip: { x: 0, y: 0, width: vw, height: vh } });
             await pa.evaluate(() => { const s = document.getElementById('gs-nur-hintergrund'); if (s) s.remove(); });
@@ -1360,6 +1500,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
     }
   }
   await br.close();
+  if (!NUR && !NUR_TABS) OFFEN.filter(e => !offenGesehen.has(e)).forEach(e => console.log('  (OFFEN ' + e.fenster + ' ' + e.text + ': nicht mehr unter AA — Eintrag streichen)'));
 
   // ── v33.60: Zustaende, die kein Fenster herstellt — gerechnet statt gerendert ──
   // Die Statusbox im Standort-Fenster (#loc-status) bekommt ihre Farben je Zustand
@@ -1390,7 +1531,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
   // nicht oeffnet (Admin-Panel, Lichtmesser, Server-Zustaende), sieht nur diese Zaehlung. Der Deckel darf FALLEN,
   // nie steigen; wer eine Stelle repariert, senkt ihn.
   const ORANGE_HELL = ['#f57c00', '#ff9800', '#f57f17', '#e65100', '#fb8c00', '#ef6c00', '#ff6f00'];   // #ff6f00 seit der Lese-Pruefung (2,79:1)
-  const ORANGE_WEISS_MAX = 10;   // 12 − 3 (Ernteformular) + 1 (#ff6f00 neu in der Liste)
+  const ORANGE_WEISS_MAX = 1;   // offen: die Serie in openGartenTagebuch (liegt fertig geaendert in einer anderen Sitzung, 23.12.2026)
   const orangeWeiss = [];
   // Gezaehlt wird OHNE Kommentarzeilen und OHNE den Changelog (GS_RELEASES beschreibt die Sache und enthaelt sie woertlich,
   // CLAUDE.md §4d) — die Zeilen bleiben als Leerzeilen stehen, damit die Zeilennummer aus demselben Text kommt wie der Treffer.
@@ -1412,6 +1553,40 @@ async function medianFarben(leser, pngBuffer, punkte) {
   console.log('\n=== WEISS AUF HELLEM ORANGE — ' + orangeWeiss.length + ' Stil-Segmente im Code (Deckel ' + ORANGE_WEISS_MAX + ')');
   if (orangeWeiss.length > ORANGE_WEISS_MAX) { orangeWeiss.forEach(x => console.log('  !! ' + x)); unterAA += orangeWeiss.length - ORANGE_WEISS_MAX; }
   if (orangeWeiss.length < ORANGE_WEISS_MAX) console.log('  (weniger als der Deckel — ORANGE_WEISS_MAX auf ' + orangeWeiss.length + ' senken)');
+
+  // ── Brett b77b + d233, gerechnet: Farbpaare, die der Zaehler oben nicht sieht ──────────────────────────────
+  // (1) Risiko-Fuellungen aus einer VARIABLEN (`riskBg`, `bg:` in _gsPilzRisiko): weisse Schrift auf jedem Wert.
+  // (2) Feste Schriftfarbe im SELBEN Stil wie eine Themenflaeche --bg-*-soft: im Dunkelmodus kippt nur die Flaeche. Sie
+  //     gehoert auf ein Merkmal, das mitkippt (--c-warn-d, --c-brown, --c-info-d …).
+  // (3) Die Gegenrichtung: eine Schrift, die mitkippt (var(--…)), auf einer FEST hellen Flaeche im selben Stil.
+  // Was in einer Funktion liegt, die gerade eine andere Sitzung fertig geaendert hat, steht hier namentlich mit seiner Zahl —
+  // sie darf fallen, nie steigen.
+  {
+    const FREMD_GRUND = 'Funktion liegt fertig geaendert in einer anderen Sitzung (23.12.2026) — danach nachziehen';
+    const FEST_OFFEN = { gsOpenSaisonPilze: 1, gsRenderFertilizerPlan: 1, gsDiaryRenderConditional: 1, gsMushroomRecipeOpen: 1, gsBalconyWizardSearch: 1, tpRenderPlan: 1 };
+    const RISIKO_OFFEN = { _gsPilzRisiko: 1, _gsMushroomLoadDetailExtras: 1 };
+    const HELL_OFFEN = { gsLoadCompanionsForPlanPlant: 1, gsBuildInsightsModal: 1 };
+    let fn = '';
+    const fest = {}, risiko = {}, hell = {}, merke = (o, z) => { (o[fn] = o[fn] || []).push(z); };
+    ohneChangelog.forEach((z, i) => {
+      const f = z.match(/^(?:async )?function (\w+)|^window\.(\w+)\s*=\s*(?:async )?function/);
+      if (f) fn = f[1] || f[2];
+      for (const m of z.matchAll(/style=\\?"([^"]*)"/g)) {
+        if (/background(?:-color)?:\s*var\(--bg-\w+-soft\)/.test(m[1]) && /(?:^|;)\s*color:\s*#[0-9a-fA-F]{3,6}\b/.test(m[1])) merke(fest, 'Zeile ' + (i + 1) + ': ' + m[1].slice(0, 90));
+        if (/background(?:-color)?:\s*(?:#[ef][0-9a-f]{5}|#fff\b|linear-gradient\([^)]*#[ef][0-9a-f]{5}[^)]*#[ef][0-9a-f]{5}\))/i.test(m[1]) && /(?:^|;)\s*color:\s*var\(--/.test(m[1])) merke(hell, 'Zeile ' + (i + 1) + ': ' + m[1].slice(0, 90));
+      }
+      if (/\briskBg\s*=/.test(z) || (fn === '_gsPilzRisiko' && /\bbg:/.test(z))) for (const h of z.match(/#[0-9a-fA-F]{6}/g) || []) {
+        const k = 1.05 / (lum(h) + 0.05);
+        if (k < 4.5) merke(risiko, 'Zeile ' + (i + 1) + ': weiss auf ' + h + ' — ' + k.toFixed(2) + ':1');
+      }
+    });
+    [['FESTE SCHRIFT AUF --bg-*-soft', fest, FEST_OFFEN], ['WEISS AUF RISIKO-FUELLUNG', risiko, RISIKO_OFFEN], ['KIPPENDE SCHRIFT AUF FEST HELLER FLAECHE', hell, HELL_OFFEN]].forEach(([titel, ist, offen]) => {
+      const zuViel = Object.keys(ist).filter(n => ist[n].length > (offen[n] || 0)), alle = Object.values(ist).reduce((a, x) => a + x.length, 0);
+      console.log('\n=== ' + titel + ' — ' + alle + ' Stellen, davon ' + Object.values(offen).reduce((a, x) => a + x, 0) + ' bekannt offen' + (Object.keys(offen).length ? ' (' + Object.keys(offen).join(', ') + ': ' + FREMD_GRUND + ')' : ''));
+      zuViel.forEach(n => { ist[n].forEach(x => console.log('  !! ' + n + ' ' + x)); unterAA += ist[n].length - (offen[n] || 0); });
+      Object.keys(offen).filter(n => (ist[n] || []).length < offen[n]).forEach(n => console.log('  (' + n + ': nur noch ' + (ist[n] || []).length + ' — Zahl senken)'));
+    });
+  }
 
   // ── (kia): die Passwort-Staerke — gerechnet, auch fuer die Stufe, die sich nicht eintippen laesst ──
   // Durchgang 4 tippt vier Stufen ein; `colors` in gsPwStrength hat sechs Eintraege, und der letzte
