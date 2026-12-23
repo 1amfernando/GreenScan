@@ -812,6 +812,10 @@ const FAELLE = [
           if (typeof _gsRezeptWarnung !== 'function' || typeof _gsRezeptPflanzen !== 'function') return { ok: false, warum: 'es fehlt _gsRezeptWarnung oder _gsRezeptPflanzen' };
           const alle = recipesData.concat(remediesData), hol = (id) => alle.find((r) => r.id === id), f = [];
           const binome = (id) => _gsRezeptPflanzen(hol(id)).map((e) => _gsBinom(e.lat));
+          // v33.126: jedes Bärlauch-Rezept trägt jetzt selbst eine Warnung. Dieser Fall misst die Texte der LISTE bei einem Rezept ohne
+          // eigene — dafür verliert die Bärlauch-Butter ihre für die Dauer des Falls.
+          const bu0 = hol('r_baerlauch_butter_2'), buW = bu0 ? bu0.warning : ''; if (bu0) bu0.warning = '';
+          try {
           // (a) die Pflanzen: plantIds, die gesperrten Zutaten, die Hauptpflanze über ein Binomen der Liste — nie ein Name allein
           const LEER = ['r_eingelegte_pilze', 'r_heublumen_bad', 'r_rhodiola_tee'];
           const leer = alle.filter((r) => !_gsRezeptPflanzen(r).length).map((r) => r.id).sort();
@@ -916,6 +920,7 @@ const FAELLE = [
           if (f.length) return { ok: false, warum: f.join(' · ') };
           const n = {}; alle.forEach((r) => { const k = _gsRezeptPflanzen(r).length; n[k] = (n[k] || 0) + 1; });
           return { ok: true, info: alle.length + ' Einträge: ' + Object.keys(n).map((k) => n[k] + '× ' + k + ' Pflanze(n)').join(', ') + ' · nicht geprüft: ' + LEER.length + ' · Bärlauch-Butter nennt Maiglöckchen und Herbstzeitlose aus dem Eintrag, ohne dessen Texte nicht · „keine Warnung“ nur ohne Gefahrtext (Karotte, Ringelblume nicht; Spitzwegerich mit seinem Verwechslungstext) · bei 360 px nichts breiter' };
+          } finally { if (bu0) bu0.warning = buW; }
         });
       } finally { await __seite.setViewportSize({ width: 412, height: 915 }); }
     },

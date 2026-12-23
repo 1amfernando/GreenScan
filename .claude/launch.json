@@ -4,14 +4,33 @@
     {
       "name": "static-python",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8080"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8080"
+      ],
       "port": 8080
     },
     {
       "name": "static-npx-serve",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["-y", "serve", "-l", "8081", "."],
+      "runtimeArgs": [
+        "-y",
+        "serve",
+        "-l",
+        "8081",
+        "."
+      ],
       "port": 8081
+    },
+    {
+      "name": "testserver",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "scripts/testserver.py",
+        "8110"
+      ],
+      "port": 8110
     }
   ]
 }
