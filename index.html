@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.139.20261223">
+<meta name="app-version" content="33.135.20261223">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -23784,7 +23784,7 @@ async function gsLoadSpeciesImage(spId, lat, cid){
         var primary = rows.filter(function(r){ return r.is_primary; })[0] || rows[0];
         var c = document.getElementById(cid);
         if (!c || c !== el) return;   // ein neu geöffnetes Detail fragt selbst (wie gsLoadWikiImage)
-        // v33.139: das Artenfoto — lädt es nicht (offline, gelöscht), fragt das Detail Wikipedia wie bisher
+        // v33.135: das Artenfoto — lädt es nicht (offline, gelöscht), fragt das Detail Wikipedia wie bisher
         if (primary._artfoto) {
           var ab = document.createElement('img');
           ab.alt = _gsSatz('Foto: {1}', String(lat || ''));
@@ -38955,7 +38955,7 @@ async function _gsVglBildLaden(nr, idx, sp, latin, name) {
     nw.appendChild(ln);
   };
   img.addEventListener('error', function () {
-    // v33.139: ein Artenfoto, das nicht lädt (noch nicht hochgeladen, gelöscht), macht Wikipedia Platz — einmal, wie im Artendetail
+    // v33.135: ein Artenfoto, das nicht lädt (noch nicht hochgeladen, gelöscht), macht Wikipedia Platz — einmal, wie im Artendetail
     if (q.art && latin && navigator.onLine !== false) {
       q.art = false;
       _gsWikiBildHolen(latin).then(function (w) {
@@ -86579,7 +86579,7 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
-    v: 'v33.139', date: '23.12.2026',
+    v: 'v33.135', date: '23.12.2026',
       headline: 'Echte Fotos für 1\'737 Arten, mit Fotografin oder Fotograf, Lizenz und Link zur Beobachtung',
       summary: 'Artenfotos. Im Artendetail und im Vergleich nach einem Scan steht bei 1\'737 Artnamen ein echtes Foto aus einer Beobachtung bei iNaturalist, frei lizenziert (CC0 oder CC BY 4.0). Unter jedem Foto stehen Urheber, Lizenz und ein Link zur Beobachtung. Die Fotos liegen im eigenen Speicher der App. Freigegebene Fotos aus der Community gehen vor; wo es kein Artenfoto gibt oder es nicht lädt, kommt wie bisher das Bild von Wikipedia. Bestimmt hat die Fotos die Gemeinschaft von iNaturalist, nicht eine amtliche Stelle.',
       user_summary: 'Viele Arten haben jetzt ein echtes Foto, mit Namen der Person, die es aufgenommen hat.',
@@ -87029,7 +87029,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.139';
+var GS_VERSION = 'v33.135';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

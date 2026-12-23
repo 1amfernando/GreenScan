@@ -1,4 +1,4 @@
-### 2026-12-23 - v33.139: Artenfotos — ein echtes, belegtes Foto für 1'737 Artnamen
+### 2026-12-23 - v33.135: Artenfotos — ein echtes, belegtes Foto für 1'737 Artnamen
 
 **Auftrag:** Fernando, 22.12.2026: „Ich möchte ebenso dass jede Pflanze (oder halt alles andere auch) ein eigens Bild bekommen“ und „Es darf nichts
 selber erfunden werden“; auf die Frage nach dem eigenen Speicher „ja bitte. Durchdenke es und finde die beste sowie nachhaltiste Lösung“, auf die Frage nach
