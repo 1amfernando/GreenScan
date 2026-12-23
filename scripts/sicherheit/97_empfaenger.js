@@ -74,6 +74,7 @@ const HOSTS = {
   'geocoding-api.open-meteo.com': { name: 'Open-Meteo' },
   'nominatim.openstreetmap.org': { name: 'Nominatim' },
   'wmts.geo.admin.ch': { name: 'swisstopo' },
+  'api3.geo.admin.ch': { name: 'swisstopo' },
   'server.arcgisonline.com': { name: 'Esri' },
   '{s}.tile.opentopomap.org': { name: 'OpenTopoMap' },
   '{s}.tile.openstreetmap.org': { name: 'OpenStreetMap' },

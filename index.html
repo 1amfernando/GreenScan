@@ -66449,6 +66449,31 @@ function _gsDihAuswerten(results, heute) {
   return { zustand: rot ? 'rot' : (gebiete.length ? 'gelb' : 'grau'), kanton: kanton, gebiete: gebiete };
 }
 
+// Die Abfrage bei swisstopo. Der Punkt geht UNGERUNDET mit (kein _gsOrtGrob):
+// an einer Gebietsgrenze entschiede ein Kilometer falsch. Gesendet wird nur,
+// wenn die Person danach fragt.
+function _gsDihUrl(lat, lng) {
+  return 'https://api3.geo.admin.ch/rest/services/all/MapServer/identify?' + new URLSearchParams({
+    geometryType: 'esriGeometryPoint', sr: '4326', geometry: lng + ',' + lat, tolerance: '0',
+    imageDisplay: '1000,1000,96', mapExtent: '5.9,45.8,10.6,47.9', returnGeometry: 'false', lang: 'de',
+    layers: 'all:' + Object.keys(GS_DIH_ARTEN).concat('ch.swisstopo.swissboundaries3d-kanton-flaeche.fill').join(',')
+  });
+}
+
+// Wirft nie: offline, Fehlerstatus und Unlesbares sind „unklar“, nie „grau“.
+async function _gsDihPruefen(lat, lng) {
+  try {
+    const r = await window._gsFetch(_gsDihUrl(lat, lng), {}, 10000);
+    if (!r.ok) return _gsDihAuswerten(null);
+    const j = await r.json();
+    // „heute“ ist der Tag in der Schweiz, in der Schreibweise der Schiessanzeigen (TT.MM.JJJJ).
+    const heute = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
+    return _gsDihAuswerten(j.results, heute);
+  } catch (e) {
+    return _gsDihAuswerten(null);
+  }
+}
+
 function gsCreateMap() {
   const el = document.getElementById('gs-map-div');
   if (!el || !window.L) return;
@@ -111014,7 +111039,7 @@ function showLegalTab(tab) {
       '<h4 style="color:var(--g-dark);">Welche Daten wir bearbeiten</h4>' +
       '<p><strong>Kontodaten:</strong> Name, E-Mail · gespeichert bei Supabase (EU-Rechenzentrum), Passwort nur als Hash · Zweck: Kontoverwaltung<br>' +
       '<strong>Nutzungsdaten:</strong> nur mit deiner Zustimmung (Einstellungen › Datenschutz &amp; Daten, Vorgabe aus) — und dann nur benannte Ereignisse ohne Fotos, Standort oder Pflanzennamen; Fehlerberichte mit Konto-Bezug gehen ebenfalls nur mit Zustimmung. Beides ist pseudonym, nicht anonym: es trägt die Kennung deines Kontos<br>' +
-      '<strong>Standortdaten:</strong> GPS nur bei expliziter Freigabe · Zweck: Wetter, Karte, lokale Hinweise, Bestimmung · keine Ortung über die IP-Adresse<br>' +
+      '<strong>Standortdaten:</strong> GPS nur bei expliziter Freigabe · Zweck: Wetter, Karte, lokale Hinweise, Bestimmung · keine Ortung über die IP-Adresse. Drückst du auf der Karte «Darf ich hier?», geht der angetippte Punkt genau (nicht gerundet) an swisstopo<br>' +
       '<strong>Pflanzenfotos:</strong> gehen für die Bestimmung an den KI-Dienst (Anthropic, USA), zusammen mit deinem ungefähren Standort (auf rund 100 m gerundet), und werden mit deinem Scan in deinem Konto gespeichert, bis du den Scan löschst. Vor dem Hochladen entfernt die App die Metadaten der Datei (GPS, Gerät, Aufnahmezeit). Mit einem eigenen Anthropic-Schlüssel geht die Anfrage direkt von deinem Gerät an Anthropic, ohne unseren Server<br>' +
       // Lina · Einblick: derselbe Inhalt wie privacy.html §3, zweiter Absatz.
       '<strong>Fragen an Lina:</strong> mit deiner Frage gehen die Angaben an den KI-Dienst (Anthropic, USA), die Lina für eine passende Antwort braucht: die Namen deiner Pflanzen, Gärten und Pflanzungen, fällige Aufgaben, die letzten Tagebuch-Einträge der Pflanze, nach der du fragst, die Wettervorhersage für deinen gewählten Ort mit dessen Namen, deine letzten Scans, die Namen deiner Karten-Funde und Messwerte deiner Geräte. Fotos und Koordinaten gehen dabei nicht mit. Den Einblick in Pflanzen, Gärten, Tagebuch, Wetter und Funde kannst du im Lina-Fenster ausschalten<br>' +
