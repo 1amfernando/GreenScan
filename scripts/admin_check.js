@@ -532,7 +532,7 @@ const FAELLE = [
         stripe_dispute_created: { charge: 'ch_1', amount: 990, currency: 'chf', reason: 'fraudulent', status: 'needs_response' },
         stripe_payment_method_attached: { event_id: 'evt_1' },
         stripe_lifetime_revoked: { anlass: 'refund', payment_intent: 'pi_1', subscription_id: 'sub_1' } };
-      const zeile = (a, tt, diff) => { const el = document.createElement('div'); el.innerHTML = window._gsAdminAuditHtml([{ action: a, target_type: tt, target_id: 'x', diff, created_at: new Date().toISOString() }]); const s = el.querySelector('span'); return s ? s.parentNode.textContent : el.textContent; };
+      const zeile = (a, tt, diff) => { const el = document.createElement('div'); el.innerHTML = window._gsAdminAuditHtml([{ action: a, target_type: tt, target_id: 'x', diff, created_at: new Date().toISOString() }]); const z = el.querySelector('div[style*="border-bottom"]'); return z ? z.textContent : ''; };   // die Zeile, nicht der ↻-Knopf im Kopf
       const texte = {};
       E.forEach(([a, tt]) => { const t = texte[a] = zeile(a, tt, DIFF[a] || {}); if (/[a-z]_[a-z]|\{|"/.test(t.replace(/card_declined/, ''))) klagen.push(a + ' → „' + t.slice(0, 110) + '"'); });
       if (!/49\.90 CHF/.test(texte.stripe_charge_failed) || !/card_declined/.test(texte.stripe_charge_failed)) klagen.push('Betrag oder Grund der Zahlung fehlt: „' + texte.stripe_charge_failed + '"');

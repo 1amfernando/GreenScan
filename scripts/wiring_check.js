@@ -205,7 +205,7 @@ const IGNORIEREN = new Set([
   for (const d of fsN.readdirSync(FN)) {
     const f = path.join(FN, d, 'index.ts'); if (!fsN.existsSync(f)) continue;
     const q = fsN.readFileSync(f, 'utf8'); if (!/push_send_log|from\("notifications"\)/.test(q)) continue;
-    for (const m of q.matchAll(/logSend\([\w.]+,\s*"(\w+)"|notifyTrialEnd_stage\([^"]*"(\w+)"|\b(?:category|kind):\s*"(\w+)"|\? "(broadcast)" : "test"/g)) serverArten.add(m[1] || m[2] || m[3] || m[4]);
+    for (const m of q.matchAll(/logSend\([\w.]+,\s*"(\w+)"|notifyTrialEnd_stage\([^")]*"(\w+)"|\b(?:category|kind):\s*"(\w+)"|\? "(broadcast)" : "test"/g)) serverArten.add(m[1] || m[2] || m[3] || m[4]);
     if (/: "test"\)/.test(q)) serverArten.add('test');
   }
   serverArten.add(fsN.readFileSync(path.join(FN, '_shared', 'sensor_push_regeln.mjs'), 'utf8').match(/KATEGORIE = '(\w+)'/)[1]);
