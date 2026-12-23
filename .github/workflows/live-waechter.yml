@@ -1,0 +1,51 @@
+# Ist main wirklich auf der Webseite? Ein Merge, dessen Cloudflare-Bau scheitert oder ausbleibt
+# (218a710 am 22.12.2026; Monatsgrenze 500 Builds), war sonst nur zu sehen, wenn jemand nachsah.
+# Rot heisst: green-scan.ch liefert nicht den Stand von main. GitHub meldet es per Mail.
+# Verglichen wird sw.js Byte fuer Byte: die Version darin wechselt mit jedem Bump, und Cloudflare
+# schreibt die Datei nicht um (index.html schon: dort ersetzt es die Mailadressen).
+name: Live-Waechter
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 5,17 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/live-waechter.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-waechter-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: green-scan.ch = main
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          ref: main
+          persist-credentials: false
+      - name: sw.js der Webseite mit main vergleichen
+        run: |
+          soll=$(grep -m1 -oE 'gs-v[0-9.]+' sw.js)
+          for i in $(seq 1 30); do
+            code=$(curl -sS -m 20 -o live.js -w '%{http_code}' "https://green-scan.ch/sw.js?w=$GITHUB_RUN_ID-$i" || true)
+            if [ "$code" = 200 ] && cmp -s sw.js live.js; then
+              echo "Live: $soll"; exit 0
+            fi
+            ist=$(grep -m1 -oE 'gs-v[0-9.]+' live.js 2>/dev/null || echo unlesbar)
+            echo "Versuch $i: HTTP $code, live $ist, main $soll"
+            sleep 30
+          done
+          if [ "$code" = 200 ]; then
+            echo "::error::green-scan.ch liefert $ist, main ist $soll. Lauf 'Cloudflare Pages' auf dem letzten Merge ansehen (CLAUDE.md §6)."
+          else
+            echo "::error::Nicht pruefbar: green-scan.ch antwortet mit HTTP $code. Das sagt nichts ueber die Version."
+          fi
+          exit 1
