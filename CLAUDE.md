@@ -911,9 +911,9 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
   | **pdf.js 4.0.379** | `assets/pdfjs/4.0.379/` — 306 KB + Worker 1'029 KB, **nur bei Bedarf** seit v32.79 (`_gsPdfjsLaden`), selbst gehostet seit v33.59 (npm `pdfjs-dist`, Apache-2.0) | Book-Ingest (Admin), PDF einlesen |
   | **Schriften** | `assets/fonts/` — DM Sans und Playfair Display, 16 woff2-Dateien, zusammen 215 KB (`@fontsource` 5.3.0, SIL OFL 1.1), seit v33.59 | ganze App |
 
-  Three.js fehlte hier bis v31.57. Es wird
-  **erst bei Bedarf** geladen (`_gsLoadThree()`), nie beim Start — wer nie ein
-  3D-Modell öffnet, lädt die 603 KB nie.
+  Three.js fehlte hier bis v31.57. Der
+  Browser lädt es nach dem Start vor (Prefetch, Service Worker; 150 KB übertragen),
+  **ausgeführt** wird es erst bei Bedarf (`_gsLoadThree()`).
 
   **Die Version steht im PFAD** (`assets/pdfjs/<version>/`), und `/assets/*`
   wird ein Jahr lang `immutable` ausgeliefert. Eine Datei, die sich unter
