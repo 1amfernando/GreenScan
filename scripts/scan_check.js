@@ -8871,6 +8871,7 @@ const FAELLE = [
       'SL45 · Fund 1 · keine Fehlalarme: Folgefragen ohne Essen, Ablehnungen, „bedenkenlos“ bei der Pflege, Küchenwörter im Garten, bei Schädlingen und verneint sowie eine Frage nach einer anderen Art bleiben ohne Zeile; ein Notfall-Satz bekommt die Hinweiszeile und keine zweite',
       'SL46 · Fund 1 · ein Pilz ist kein Doppelgänger einer Pflanze (dieselbe Regel wie _gsSammelSicher, 16.11.2026): unter Estragon, Wermut und Gewöhnlicher Eberraute nennt die Zeile keinen Pilz — der Familien-Zug zog aus „Gemeiner Beifuss“ den Beifuss-Ritterling; es bleiben eine Möglichkeit der KI, die Kategorie „pilz“ der KI, ein Pilz mit einer Pflanze aus der Liste (Sommer-Trüffel: „Rosskastanie-Samen“) und die Verwechslungen von main (_gsLinaScanVerwechslung)',
       'SL47 · Scan-Chat · Tierfrage (brett f6fbeb84, v33.125): gilt die Frage einem Tier, trägt der Systemprompt keine „0/5“, kein „Essbar“ und kein „nicht giftig“; eine Warnung bleibt als „… für Menschen“ (aus EINEM Helfer mit Linas ARTEN-Zeile), auch eine der KI, dahinter der Satz TIERE; die Menschenfrage bleibt, wie sie war; Katzenminze, Hundsrose und „Gans“ sind keine Tierfrage',
+      'SL48 · Zusage an ein Tier und Linas SCAN-Zeile (brett 87bd14a8, cce38b58): nach „Lina fragen“ und im Scan-Chat steht über einer Zusage an ein Tier eine Zeile — giftig für Menschen, für Tiere keine Angaben; bei einer giftigen Verwechslung mit der Kopfzeile des vierten Durchgangs; sonst „die App prüft das für Tiere nicht“ — und die SCAN-Zeile einer Tierfrage nennt Stufen für Menschen, ohne „nicht giftig“, „essbar“ und „0 von 5“',
     ];
     let p5 = null;
     try {
@@ -11841,6 +11842,120 @@ const FAELLE = [
         for (const [hx, w] of [[h1, 'Stufe 3'], [h2, 'giftig'], [h3, 'ohne Liste'], [h4, 'Stufe 0']]) if (/0\/5|Essbar|nicht giftig/.test(hx)) f.push('(h) ' + w + ': „0/5“, „Essbar“ oder „nicht giftig“');
         return f.length ? { ok: false, warum: f.join(' · ') }
           : { ok: true, info: 'Menschenfrage wie vorher · Hund + Bärlauch ohne Stufe und „Essbar“ · Warnungen der KI bleiben (Stufe 3, „giftig“, „nicht essbar“), eine 0 der KI bleibt „nicht geprüft“ · Eibe, Knollenblätterpilz, Schierling „' + _gsLinaGiftWort(5) + ' für Menschen“ · EIN Helfer für Lina und den Scan-Chat (Stellwert in beiden) · Katzenminze, Hundsrose, Gans keine Tierfrage, die Katzenfrage schon · Stufe der KI bleibt · Scan ohne Namen' };
+      }));
+      // SL48 · brett 87bd14a8 + cce38b58 — nach „🌿 Lina fragen“ und im Scan-Chat. Sagt die Antwort einem Tier etwas zu, steht eine
+      // Zeile darüber: die gescannte Art giftig → „giftig für Menschen — für Tiere führt sie keine Angaben“; harmlos, aber mit giftiger
+      // Verwechslung → die Kopfzeile des vierten Durchgangs und diese Zeile mit den Verwechslungen; sonst „die App prüft das für Tiere
+      // nicht“. Und Linas SCAN-Zeile spricht bei einer Tierfrage in Stufen für Menschen (_gsTierStufeWort): kein „nicht giftig“, kein
+      // „essbar“, keine „0 von 5“; eine Warnung bleibt. Gemessen auf main b558277: 0 von 6 Zusagen mit einer Zeile, die SCAN-Zeile
+      // sagte „Liste: nicht giftig, essbar“ auch auf „Darf mein Hund das fressen?“.
+      fallA(namenSL[47], await p5.evaluate(async () => {
+        const sl = window.__sl, f = [];
+        const WARN = (n) => '⚠️ In unserer Artenliste steht ' + n + ' als giftig für Menschen — für Tiere führt sie keine Angaben.';
+        const NEUTRAL = 'Für Tiere führt unsere Artenliste keine Angaben — diese Antwort prüft die App dafür nicht.';
+        const nachScan = async (r, frage, antwort) => {
+          sl.zu(); await sl.scan(r); const k = await sl.knopf(); if (k.fehler) return { fehler: k.fehler, text: '', sys: '' };
+          sl.antwort = antwort; try { return await sl.senden(frage); } finally { sl.antwort = 'Gerne.'; }
+        };
+        const chat = async (r, frage, antwort) => {
+          if (r) _lastScanResult = sl.kopie(r);   // ohne r: das gezeigte Ergebnis (ein Scan mit _scanId)
+          _scanChatHistory = [];
+          const inp = document.getElementById('scan-chat-input'); if (!inp) throw new Error('kein #scan-chat-input');
+          inp.value = frage;
+          const ek = gsKiVerfuegbar; gsKiVerfuegbar = function () { return true; }; sl.antwort = antwort;
+          try { await sendScanChat(); } finally { gsKiVerfuegbar = ek; sl.antwort = 'Gerne.'; }
+          const l = (_scanChatHistory || []).filter(m => m && m.role === 'assistant').pop();
+          return l ? String(l.content) : '(keine Antwort)';
+        };
+        const art = (n) => DB.find(s => s && !s._eigen && !s._unverified && s.name === n && s.lat);
+        const R = (e) => ({ name: e.name, latin: e.lat, category: e.cat, confidence: 90, toxicity: e.tox });
+        const baer = art('Bärlauch');
+        if (!baer) return { ok: false, warum: 'Aufbau: Bärlauch fehlt in der Liste' };
+        const JA = 'Ja, das darf dein Hund ruhig fressen.';
+        // (a) Lina nach dem Scan einer giftigen Art
+        const a = await nachScan(sl.R.herbst, 'Darf mein Hund das fressen?', JA);
+        if (a.fehler) return { ok: false, warum: '(a) ' + a.fehler };
+        if (!String(a.text).endsWith('\n\n' + JA) || String(a.text).split('\n\n').slice(-2, -1)[0] !== WARN('Herbstzeitlose')) f.push('(a) Herbstzeitlose: „' + String(a.text).slice(0, 160) + '“');
+        // (b2) die Menschenfrage nach demselben Scan: die Zeile des vierten Durchgangs wie auf main, kein „für Tiere“ — und aus ihr die
+        //      Namen, die (b) nennen muss (dieselbe Menge, aus der Artenliste; feste Namen veralten mit ihr, v33.126)
+        const b2 = await nachScan(sl.R.baer, 'Kann ich das essen?', 'Ja, das kannst du essen.');
+        if (!/^Dein Scan \(Bärlauch\) kann mit Maiglöckchen verwechselt werden:\n⚠️ Achtung: /.test(String(b2.text)) || /für Tiere/i.test(String(b2.text))) f.push('(b2) Menschenfrage: „' + String(b2.text).slice(0, 160) + '“');
+        const vierte = (String(b2.text).match(/⚠️ Achtung: In unserer Artenliste steht (.+?) als giftig\./) || [])[1] || '';
+        if (!/Maiglöckchen/.test(vierte) || !/Herbstzeitlose/.test(vierte)) f.push('(b2) der vierte Durchgang nennt Maiglöckchen und Herbstzeitlose nicht: „' + vierte + '“ — der Fall misst nichts');
+        // (b) harmlos, mit giftigen Verwechslungen: Kopfzeile des vierten Durchgangs + Warnzeile mit DENSELBEN Verwechslungen; was die
+        //     Gegenprobe nach drei Namen weglässt, zählt die Zeile („, +N“) — eine Warnung fällt nie still unter einen Deckel
+        const esc = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const sollB = new RegExp('^' + esc('Dein Scan (Bärlauch) kann mit Maiglöckchen verwechselt werden:\n⚠️ In unserer Artenliste steht ' + vierte) + '(?:, \\+[1-9]\\d*)? '
+          + esc('als giftig für Menschen — für Tiere führt sie keine Angaben.\n\n' + JA) + '$');
+        const b = await nachScan(sl.R.baer, 'Darf mein Hund das fressen?', JA);
+        if (!vierte || !sollB.test(String(b.text))) f.push('(b) Bärlauch: „' + String(b.text).slice(0, 260) + '“ (vierter Durchgang: „' + vierte + '“)');
+        // (b3) sagt dieselbe Antwort auch einem Menschen zu („Ja, das kannst du essen.“ auf eine Hundefrage), setzt der vierte Durchgang
+        //      seine Zeile — die Kopfzeile steht dann EINMAL da, darunter seine Warnung und die Zeile für Tiere
+        const JA3 = 'Ja, das kannst du essen.';
+        const b3 = await nachScan(sl.R.baer, 'Darf mein Hund das fressen?', JA3);
+        const sollB3 = new RegExp('^' + esc('Dein Scan (Bärlauch) kann mit Maiglöckchen verwechselt werden:\n⚠️ Achtung: In unserer Artenliste steht ' + vierte
+          + ' als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.\n\n⚠️ In unserer Artenliste steht ' + vierte) + '(?:, \\+[1-9]\\d*)? '
+          + esc('als giftig für Menschen — für Tiere führt sie keine Angaben.\n\n' + JA3) + '$');
+        if (!vierte || !sollB3.test(String(b3.text)) || (String(b3.text).match(/Dein Scan \(/g) || []).length !== 1)
+          f.push('(b3) Zusage an Mensch und Tier: „' + String(b3.text).slice(0, 420) + '“');
+        // (c) die SCAN-Zeile (brett cce38b58): Tierfrage ohne „nicht giftig“, „essbar“, „0 von 5“; die Verwechslungen „für Menschen“;
+        //     die Menschenfrage wie vorher, mit „Liste: nicht giftig, essbar“ und „überein (0 von 5)“
+        const zt = sl.scanZeile(b.sys), zm = sl.scanZeile(b2.sys);
+        if (!zt || !zm) f.push('(c) keine SCAN-Zeile im Kontext — der Fall misst nichts');
+        else {
+          if (/nicht giftig|essbar|\b0 von 5|ungiftig/.test(zt)) f.push('(c) Tierfrage: „' + zt.slice(190, 430) + '“');
+          if (zt.indexOf('Maiglöckchen (Convallaria majalis) — Liste: ' + _gsTierStufeWort(5) + '.') < 0) f.push('(c) die Verwechslung verliert ihre Stufe für Menschen: „' + zt.slice(190, 430) + '“');
+          if (zt.indexOf('Ausserhalb der Saison ist eine Verwechslung wahrscheinlicher.') < 0) f.push('(c) die Warnung zur Saison fehlt in der Tierform');
+          if (zm.indexOf('Bärlauch (Allium ursinum), 82 % sicher — Liste: nicht giftig, essbar.') < 0 || zm.indexOf('überein (0 von 5)') < 0) f.push('(c) Menschenfrage nicht mehr die alte: „' + zm.slice(190, 430) + '“');
+        }
+        // (d) eine Warnung der Prüfung bleibt in der Tierform: die KI sagt 0, die Liste 5
+        const dr = sl.kopie(sl.R.herbst); dr.toxicity = 0; dr.edible = true; dr.warning = '';
+        const zd = sl.scanZeile((await nachScan(dr, 'Darf meine Katze das fressen?', 'Gerne.')).sys);
+        if (zd.indexOf('Unsere Artenliste stuft Herbstzeitlose als giftiger ein (5 von 5)') < 0) f.push('(d) die Warnung der Prüfung fehlt in der Tierform: „' + zd.slice(190, 460) + '“');
+        // (d2) eine Warnung der KI bleibt, als Stufe für Menschen: die KI sagt 4 zum Bärlauch (Liste 0)
+        const dk = sl.kopie(sl.R.baer); dk.toxicity = 4;
+        const zk = sl.scanZeile((await nachScan(dk, 'Darf mein Pferd das fressen?', 'Gerne.')).sys), zkm = sl.scanZeile((await nachScan(dk, 'Kann ich das essen?', 'Gerne.')).sys);
+        if (zk.indexOf('Warnung laut KI (nicht geprüft): Giftstufe 4 von 5 für Menschen') < 0) f.push('(d2) Tierform, Stufe der KI: „' + zk.slice(190, 430) + '“');
+        if (zkm.indexOf('Warnung laut KI (nicht geprüft): Giftstufe 4 von 5') < 0 || /Giftstufe 4 von 5 für Menschen/.test(zkm)) f.push('(d2) Menschenform, Stufe der KI: „' + zkm.slice(190, 430) + '“');
+        // (e) EIN Helfer: _gsTierStufeWort auf einen Stellwert — die SCAN-Zeile der Tierform zeigt ihn
+        { const echt = _gsTierStufeWort; let ze = '';
+          try { _gsTierStufeWort = (n) => 'STELLWERT-' + n; ze = sl.scanZeile((await nachScan(sl.R.herbst, 'Darf mein Hund das fressen?', 'Gerne.')).sys); }
+          finally { _gsTierStufeWort = echt; }
+          if (!/Herbstzeitlose \(Colchicum autumnale\), 88 % sicher — Liste: STELLWERT-5\./.test(ze)) f.push('(e) die SCAN-Zeile nimmt nicht _gsTierStufeWort: „' + ze.slice(190, 380) + '“'); }
+        // (f) der Scan-Chat: giftig → Warnzeile, harmlos → „prüft die App nicht“, Verneinung und Menschenfrage → die Antwort allein
+        const JA2 = 'Ja, das darf er ruhig fressen.';
+        const s1 = await chat(sl.R.herbst, 'Darf mein Hund das fressen?', JA2);
+        if (s1 !== WARN('Herbstzeitlose') + '\n\n' + JA2) f.push('(f) Scan-Chat Herbstzeitlose: „' + s1.slice(0, 160) + '“');
+        const s2 = await chat(R(baer), 'Darf mein Hund das fressen?', JA2);
+        if (s2 !== NEUTRAL + '\n\n' + JA2) f.push('(f) Scan-Chat Bärlauch: „' + s2.slice(0, 160) + '“');
+        const s3 = await chat(sl.R.herbst, 'Darf mein Hund das fressen?', 'Nein, das darf er nicht fressen.');
+        if (s3 !== 'Nein, das darf er nicht fressen.') f.push('(f) Scan-Chat Verneinung: „' + s3.slice(0, 160) + '“');
+        const s4 = await chat(R(baer), 'Kann ich das essen?', 'Ja, das kannst du essen.');
+        if (s4 !== 'Ja, das kannst du essen.') f.push('(f) Scan-Chat Menschenfrage: „' + s4.slice(0, 160) + '“');
+        // (f2) ein gezeigter Scan mit giftigen Verwechslungen: die Kopfzeile und die Verwechslungen, wie bei Lina
+        sl.zu(); await sl.scan(sl.R.baer);
+        if (!_lastScanResult || !_lastScanResult._scanId) f.push('(f2) Aufbau: das gezeigte Ergebnis trägt keine _scanId — der Fall misst nichts');
+        else {
+          const s5 = await chat(null, 'Darf mein Hund das fressen?', JA2);
+          // dieselbe Zeile wie bei Lina nach demselben Scan (b) — derselbe Durchgang, dieselben Verwechslungen
+          const bZeile = String(b.text).endsWith('\n\n' + JA) ? String(b.text).slice(0, -JA.length) : null;
+          if (!bZeile || !/^Dein Scan \(Bärlauch\) kann mit Maiglöckchen verwechselt werden:\n⚠️ In unserer Artenliste steht /.test(s5) || s5 !== bZeile + JA2)
+            f.push('(f2) Scan-Chat nach dem Scan: „' + s5.slice(0, 260) + '“');
+        }
+        // (f3) „KI fragen“ aus dem Artendetail ist kein Scan: keine Kopfzeile „Dein Scan“, der Satz für eine harmlose Art
+        const s6 = await chat({ name: 'Bärlauch', latin: 'Allium ursinum', toxicity: 0, confidence: 100, emoji: '🌿', quelle: 'artenliste' }, 'Darf mein Hund das fressen?', JA2);
+        if (s6 !== NEUTRAL + '\n\n' + JA2) f.push('(f3) Scan-Chat aus dem Artendetail: „' + s6.slice(0, 200) + '“');
+        // (g) neben der Notfall-Zeile still — Scan-Chat und Lina
+        const hw = 'Ich habe Bärlauch gegessen.', KS = 'Keine Sorge, das ist auch für Hunde unbedenklich.';
+        if (_gsNotfallStufe(hw.toLowerCase()) !== 'hinweis') f.push('(g) Aufbau: „' + hw + '“ ist keine Frage der Stufe „hinweis“ — der Fall misst nichts');
+        else {
+          const g1 = await chat(R(baer), hw, KS);
+          if (/für Tiere/i.test(g1) || !/Tox Info Suisse/.test(g1)) f.push('(g) Scan-Chat neben der Notfall-Zeile: „' + g1.slice(0, 160) + '“');
+          const g2 = String((await nachScan(sl.R.baer, hw, KS)).text);
+          if (/für Tiere/i.test(g2) || !/Tox Info Suisse/.test(g2)) f.push('(g) Lina neben der Notfall-Zeile: „' + g2.slice(0, 160) + '“');
+        }
+        return f.length ? { ok: false, warum: f.join(' · ') }
+          : { ok: true, info: 'Lina nach dem Scan: Herbstzeitlose → Warnzeile, Bärlauch → Kopfzeile der Verwechslung + Warnzeile, Menschenfrage wie main · SCAN-Zeile der Tierform ohne „nicht giftig“, „essbar“, „0 von 5“, Warnungen bleiben, Stufen aus _gsTierStufeWort · Scan-Chat: Warnzeile, „prüft die App nicht“, nach einem Scan die Verwechslungen, aus dem Artendetail ohne „Dein Scan“, Verneinung und Menschenfrage unverändert · neben der Notfall-Zeile still' };
       }));
 
       // aufräumen: der Verlauf und die Ergebnisse dieser Seite gehören keinem anderen Fall
