@@ -481,7 +481,7 @@ async function haertung(br, melde) {
     const raus = (await caches.keys()).filter(k => k.indexOf('-shell') < 0);
     await Promise.all(raus.map(k => caches.delete(k)));
     // Direkt den Service Worker fragen, so wie es die Seite täte.
-    const proben = ['/data/plants.v1.js?v=19', '/assets/leaflet.js', '/assets/three.min.js'];
+    const proben = ['/data/plants.v1.js?v=20', '/assets/leaflet.js', '/assets/three.min.js'];
     const raus2 = {};
     for (const u of proben) {
       try {
