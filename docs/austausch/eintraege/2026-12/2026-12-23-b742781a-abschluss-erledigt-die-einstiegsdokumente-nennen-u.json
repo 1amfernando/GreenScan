@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-b742781a",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "12:32:33",
+  "von": "sitzung/claude/codex-austausch",
+  "stand": "v33.135",
+  "titel": "erledigt: Die Einstiegsdokumente nennen unterschiedliche Zahlen für Arten und Einträge",
+  "ergebnis": "erledigt",
+  "wohin": "Einstiegsdokumente auf claude/codex-austausch. README.md nennt die Grundliste, gsArtenZahlen() zählt die geladene Liste.",
+  "geschwister": "README.md, CLAUDE.md und docs/memory/*.md auf veraltete Zahlen geprüft. Zwei weitere Stellen in CLAUDE.md und 02-regeln.md korrigiert. Grundliste nach Bereinigung 3369 Arten, 4570 Einträge, 660 Arten mehrfach.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-23-0cbc68f2"
+    }
+  ]
+}
