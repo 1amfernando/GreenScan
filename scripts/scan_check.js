@@ -11875,12 +11875,19 @@ const FAELLE = [
         const a = await nachScan(sl.R.herbst, 'Darf mein Hund das fressen?', JA);
         if (a.fehler) return { ok: false, warum: '(a) ' + a.fehler };
         if (!String(a.text).endsWith('\n\n' + JA) || String(a.text).split('\n\n').slice(-2, -1)[0] !== WARN('Herbstzeitlose')) f.push('(a) Herbstzeitlose: „' + String(a.text).slice(0, 160) + '“');
-        // (b) harmlos, mit giftigen Verwechslungen: Kopfzeile des vierten Durchgangs + Warnzeile mit den Verwechslungen
-        const b = await nachScan(sl.R.baer, 'Darf mein Hund das fressen?', JA);
-        if (String(b.text) !== 'Dein Scan (Bärlauch) kann mit Maiglöckchen verwechselt werden:\n' + WARN('Maiglöckchen, Herbstzeitlose') + '\n\n' + JA) f.push('(b) Bärlauch: „' + String(b.text).slice(0, 200) + '“');
-        // (b2) die Menschenfrage danach: die Zeile des vierten Durchgangs wie auf main, kein „für Tiere“
+        // (b2) die Menschenfrage nach demselben Scan: die Zeile des vierten Durchgangs wie auf main, kein „für Tiere“ — und aus ihr die
+        //      Namen, die (b) nennen muss (dieselbe Menge, aus der Artenliste; feste Namen veralten mit ihr, v33.126)
         const b2 = await nachScan(sl.R.baer, 'Kann ich das essen?', 'Ja, das kannst du essen.');
         if (!/^Dein Scan \(Bärlauch\) kann mit Maiglöckchen verwechselt werden:\n⚠️ Achtung: /.test(String(b2.text)) || /für Tiere/i.test(String(b2.text))) f.push('(b2) Menschenfrage: „' + String(b2.text).slice(0, 160) + '“');
+        const vierte = (String(b2.text).match(/⚠️ Achtung: In unserer Artenliste steht (.+?) als giftig\./) || [])[1] || '';
+        if (!/Maiglöckchen/.test(vierte) || !/Herbstzeitlose/.test(vierte)) f.push('(b2) der vierte Durchgang nennt Maiglöckchen und Herbstzeitlose nicht: „' + vierte + '“ — der Fall misst nichts');
+        // (b) harmlos, mit giftigen Verwechslungen: Kopfzeile des vierten Durchgangs + Warnzeile mit DENSELBEN Verwechslungen; was die
+        //     Gegenprobe nach drei Namen weglässt, zählt die Zeile („, +N“) — eine Warnung fällt nie still unter einen Deckel
+        const esc = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const sollB = new RegExp('^' + esc('Dein Scan (Bärlauch) kann mit Maiglöckchen verwechselt werden:\n⚠️ In unserer Artenliste steht ' + vierte) + '(?:, \\+[1-9]\\d*)? '
+          + esc('als giftig für Menschen — für Tiere führt sie keine Angaben.\n\n' + JA) + '$');
+        const b = await nachScan(sl.R.baer, 'Darf mein Hund das fressen?', JA);
+        if (!vierte || !sollB.test(String(b.text))) f.push('(b) Bärlauch: „' + String(b.text).slice(0, 260) + '“ (vierter Durchgang: „' + vierte + '“)');
         // (c) die SCAN-Zeile (brett cce38b58): Tierfrage ohne „nicht giftig“, „essbar“, „0 von 5“; die Verwechslungen „für Menschen“;
         //     die Menschenfrage wie vorher, mit „Liste: nicht giftig, essbar“ und „überein (0 von 5)“
         const zt = sl.scanZeile(b.sys), zm = sl.scanZeile(b2.sys);
@@ -11920,7 +11927,10 @@ const FAELLE = [
         if (!_lastScanResult || !_lastScanResult._scanId) f.push('(f2) Aufbau: das gezeigte Ergebnis trägt keine _scanId — der Fall misst nichts');
         else {
           const s5 = await chat(null, 'Darf mein Hund das fressen?', JA2);
-          if (s5 !== 'Dein Scan (Bärlauch) kann mit Maiglöckchen verwechselt werden:\n' + WARN('Maiglöckchen, Herbstzeitlose') + '\n\n' + JA2) f.push('(f2) Scan-Chat nach dem Scan: „' + s5.slice(0, 200) + '“');
+          // dieselbe Zeile wie bei Lina nach demselben Scan (b) — derselbe Durchgang, dieselben Verwechslungen
+          const bZeile = String(b.text).endsWith('\n\n' + JA) ? String(b.text).slice(0, -JA.length) : null;
+          if (!bZeile || !/^Dein Scan \(Bärlauch\) kann mit Maiglöckchen verwechselt werden:\n⚠️ In unserer Artenliste steht /.test(s5) || s5 !== bZeile + JA2)
+            f.push('(f2) Scan-Chat nach dem Scan: „' + s5.slice(0, 260) + '“');
         }
         // (f3) „KI fragen“ aus dem Artendetail ist kein Scan: keine Kopfzeile „Dein Scan“, der Satz für eine harmlose Art
         const s6 = await chat({ name: 'Bärlauch', latin: 'Allium ursinum', toxicity: 0, confidence: 100, emoji: '🌿', quelle: 'artenliste' }, 'Darf mein Hund das fressen?', JA2);
