@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-23-6dd9c2df",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "11:57:37",
+  "von": "sitzung/hilfe/anzeige",
+  "stand": "v33.133",
+  "titel": "Kaesten mit fest heller Flaeche, deren Kinder eine mitkippende Schrift tragen: Plan-Uebersicht und Admin-Panel im Dunkelmodus nie vermessen",
+  "vorschlag": "Je ein gestelltes Fenster wie ergebnis-*, dann die Flaeche auf --bg-*-soft bzw. --surface2 stellen.",
+  "beleg": [
+    "Gesucht am 23.12.2026 nach background:#e…/#f… bzw. hellen Verlaeufen im style: gsBuildPlanOverview, gsBuildPlanPlants, gsBuildPlanYears (Verlauf #e8f5e9), _gsAdminFristenHtml, _gsAdminAuditHtml, _gsAdminCronHealthHtml (#eceff1), gsAdminOpenUserDetail, gsAdminOpenKnowledgeEditor, _gsAdminStripeHtml (#f3f4f6), _gsAdminFinanceHtml (#ecfdf5). contrast_check oeffnet keines davon mit Daten — NICHT gemessen. Der gerechnete Fall sieht nur Schrift und Flaeche im SELBEN style."
+  ],
+  "stichworte": [
+    "kontrast",
+    "dunkelmodus",
+    "nie-vermessen"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsAdminFristenHtml"
+    }
+  ]
+}
