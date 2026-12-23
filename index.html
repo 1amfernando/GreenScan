@@ -35333,17 +35333,24 @@ window._gsFetch = function(url, init, timeoutMs){
 })();
 
 // v23.61: Klare Fehler-Nachrichten für User (statt nur HTTP-Status)
-// v23.64: 404 (model not found) → Auto-Fallback + Roh-Nachricht bei 400 sichtbar
-function _gsFriendlyApiError(status, msg){
+// cd07: nur EIGENE Sätze. Bis hierher klebten 400, 404 und jeder unbekannte Status den (englischen) Text des Anbieters
+// an den Satz. Er liegt jetzt am Fehler (`roh`) und im Protokoll: _gsAiFehler. _gsScanFehlerArt ordnet am Wortlaut ein.
+function _gsFriendlyApiError(status){
   if (status === 408) return '⏱️ Zeitüberschreitung — Internetverbindung oder KI-Anbieter zu langsam.';
   if (status === 401 || status === 403) return '🔑 API Key ungültig oder abgelaufen. Bitte Key prüfen.';
-  if (status === 404) return '🤖 KI-Modell nicht verfügbar: ' + (msg||'model_not_found') + ' — versuche erneut (Auto-Fallback aktiv).';
+  if (status === 404) return '🤖 KI-Modell nicht verfügbar — bitte gleich nochmal versuchen.';
   if (status === 429) return '⏱️ KI-Anbieter überlastet (Rate-Limit). In 1–2 Minuten erneut versuchen.';
   if (status === 529 || status === 503) return '🛠️ KI-Anbieter aktuell überlastet. Gleich nochmal versuchen.';
   if (status === 413) return '📷 Bild zu gross. Bitte ein kleineres Foto wählen.';
-  if (status === 400) return '⚠️ Anfrage abgelehnt: ' + (msg||'Ungültige Eingabe');
+  if (status === 400) return '⚠️ Anfrage abgelehnt — der KI-Dienst konnte sie nicht verarbeiten. Bitte nochmal oder anders versuchen.';
   if (status >= 500) return '🔧 Server-Fehler beim KI-Anbieter. Später erneut versuchen.';
-  return msg ? ('⚠️ '+msg) : '⚠️ Unbekannter Fehler (Status '+status+')';
+  return '⚠️ Der KI-Dienst hat mit einem Fehler geantwortet (Status ' + status + '). Bitte später erneut versuchen.';
+}
+function _gsAiFehler(status, roh){
+  var e = new Error(_gsFriendlyApiError(status));
+  e.roh = 'HTTP ' + status + (roh ? ': ' + roh : '');
+  try { console.warn('[KI]', e.roh); } catch (_) {}
+  return e;
 }
 
 // v23.64: Auto-Fallback-Chain für Claude-Modelle
@@ -35707,9 +35714,9 @@ async function callAI(messages, systemPrompt, maxTokens, opts){
         var next = window._gsNextClaudeModel(tryModel);
         if (next) { tryModel = next; continue; }
       }
-      throw new Error(_gsFriendlyApiError(resp.status, errMsg));
+      throw _gsAiFehler(resp.status, errMsg);
     }
-    throw new Error('Kein KI-Modell erfolgreich. Bitte API-Key prüfen.');
+    throw _gsAiFehler(404, errMsg);   // kein Modell der Kette hat geantwortet
   }
 }
 
@@ -35821,9 +35828,9 @@ async function callVisionAI(b64, mediaType, prompt, extraImages, opts){
         var next = window._gsNextClaudeModel(tryModel);
         if (next) { tryModel = next; continue; }
       }
-      throw new Error(_gsFriendlyApiError(resp.status, errMsg));
+      throw _gsAiFehler(resp.status, errMsg);
     }
-    throw new Error('Kein KI-Modell erfolgreich. Bitte API-Key prüfen.');
+    throw _gsAiFehler(404, errMsg);   // kein Modell der Kette hat geantwortet
   }
 }
 
@@ -38327,7 +38334,7 @@ function _gsScanFehlerArt(err) {
   var roh = String((err && (typeof err === 'string' ? err : err.message)) || '').trim();
   var code = err && typeof err === 'object' ? err.code : null;
   var l = roh.toLowerCase();
-  var r = { art: 'sonst', satz: '', satzAdmin: '', roh: roh };
+  var r = { art: 'sonst', satz: '', satzAdmin: '', roh: (err && err.roh) || roh };   // cd07: der Text des Anbieters haengt am Fehler
   var eigen = function (x) { r.satz = x; r.satzAdmin = x; };
   if (code === 'ki_antwort') {
     r.art = 'antwort';
