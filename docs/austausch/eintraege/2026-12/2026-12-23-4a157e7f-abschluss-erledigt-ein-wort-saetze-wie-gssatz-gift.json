@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-23-4a157e7f",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "10:16:52",
+  "von": "sitzung/hilfe/texte",
+  "stand": "v33.133",
+  "titel": "erledigt: Ein-Wort-Sätze wie _gsSatz('giftig') übersetzt niemand — „(davon 4 giftig …)“ bleibt in fr/it/en/es deutsch",
+  "text": "Die Regel ‚Kleinbuchstaben ohne Leerzeichen = Schlüssel' im Sammler ist weg; sie traf im ganzen Quelltext nur ‚giftig' und ‚sammelbar' (zweimal). An _gsSaisonMarke wurde nichts geändert; das Wort an die KI (lina) bleibt deutsch.",
+  "ergebnis": "erledigt",
+  "wohin": "hilfe/texte",
+  "geschwister": "gesucht: alle Literale der fünf Meldungswege gegen die alte Regel → 3 Stellen, 2 Wörter, beide in _gsSaisonMarke; i18n_check zählt sie jetzt mit",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-01-ff5e"
+    }
+  ]
+}

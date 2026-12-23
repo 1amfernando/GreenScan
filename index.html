@@ -16114,7 +16114,7 @@ window.gsI18n = (function(){
         // v30.18: kurzen source_text→translated-Map für gsI18n.tText (Toasts) ableiten + persistieren (quota-tolerant)
         try {
           var _short = {};
-          Object.keys(srcMap).forEach(function(k){ if (k && k.length < 120) _short[k] = srcMap[k]; });
+          Object.keys(srcMap).forEach(function(k){ if (k && k.length < GS_I18N_SATZ_MAX) _short[k] = srcMap[k]; });
           srcMaps[lang] = _short;
           // v31.03: wie beim Bundle nur die aktuelle Sprache sichern — sonst waechst
           // auch diese Map mit jeder je besuchten Sprache weiter.
@@ -18191,16 +18191,19 @@ window.GS_I18N_JS_STRINGS = {
 // (die App holt ihre index.html) und aus dem Dokument; die Liste speist sich
 // aus dem Code, niemand pflegt sie von Hand. Reine Funktion, damit i18n_check
 // sie mit dem Dateiinhalt rechnen kann.
+// b7d9: EINE Grenze für Sammler und Lader. Bis hierher standen dort zwei feste 120 — 29 Sätze darüber (die Sperre
+// der Artenliste, „Behandle ihn wie einen giftigen Pilz“, Löschen und Kündigen) blieben in fr/it/en/es deutsch.
+var GS_I18N_SATZ_MAX = 300;
+window.GS_I18N_SATZ_MAX = GS_I18N_SATZ_MAX;
 function gsI18nMeldungenAusQuelltext(quelltext) {
   var out = {};
   var txt = String(quelltext || '');
-  var entkomm = function (lit) { return lit.replace(/\\'/g, "'").replace(/\\n/g, '\n').replace(/\\\\/g, '\\'); };
+  var entkomm = function (lit) { return lit.replace(/\\(?:u([0-9a-fA-F]{4})|(.))/g, function (_t, h, z) { return h ? String.fromCharCode(parseInt(h, 16)) : z === 'n' ? '\n' : z; }); };
   var hash = function (str) { var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   var nimm = function (lit) {
     var t = entkomm(lit).trim();
-    if (t.length < 2 || t.length >= 120) return;
+    if (t.length < 2 || t.length >= GS_I18N_SATZ_MAX) return;
     if (!/[A-Za-zÄÖÜäöüß]{2,}/.test(t)) return;          // nur Emoji oder Zahlen: nichts zu übersetzen
-    if (/^[a-z_][\w.-]*$/.test(t)) return;                // ein Schlüssel, kein Satz
     out['msg_' + hash(t)] = t;
   };
   // a) erstes Argument als Literal — aber nicht, wenn danach mit + weitergebaut wird
@@ -18210,11 +18213,12 @@ function gsI18nMeldungenAusQuelltext(quelltext) {
   var re1 = /(?:gsToast|showProfileToast|gsConfirmModal|_gsSatz)\(\s*'((?:[^'\\]|\\.)*)'\s*([,)+])/g, m;
   while ((m = re1.exec(txt))) { if (m[2] !== '+') nimm(m[1]); }
   // b) Objekt-Form: title/body/message/okText/cancelText/placeholder als Literal
-  var re2 = /(?:gsToast|showProfileToast|gsConfirmModal|gsPromptModal)\(\s*\{/g;
+  //    — auch als zweites Argument, auch als letztes Feld, auch unter den Zweitnamen text/ok/cancel (v28.29)
+  var re2 = /(?:gsToast|showProfileToast|gsConfirmModal|gsPromptModal)\(\s*(?:'(?:[^'\\]|\\.)*'\s*,\s*)?\{/g;
   while ((m = re2.exec(txt))) {
     var ende = txt.indexOf('})', m.index); if (ende < 0 || ende - m.index > 1200) continue;
     var blk = txt.slice(m.index, ende);
-    var re3 = /(?:title|body|message|okText|cancelText|placeholder)\s*:\s*'((?:[^'\\]|\\.)*)'\s*([,}+])/g, k;
+    var re3 = /\b(?:title|body|message|text|ok|cancel|okText|cancelText|placeholder)\s*:\s*'((?:[^'\\]|\\.)*)'\s*([,}+]|$)/g, k;
     while ((k = re3.exec(blk))) { if (k[2] !== '+') nimm(k[1]); }
   }
   return out;
@@ -18225,7 +18229,7 @@ window.gsI18nMeldungenAusQuelltext = gsI18nMeldungenAusQuelltext;
 function gsI18nDokumentPhrasen() {
   var out = {};
   var hash = function (str) { var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-  var nimm = function (t) { t = String(t || '').trim(); if (t.length >= 2 && t.length < 120 && /[A-Za-zÄÖÜäöüß]{2,}/.test(t)) out['msg_' + hash(t)] = t; };
+  var nimm = function (t) { t = String(t || '').trim(); if (t.length >= 2 && t.length < GS_I18N_SATZ_MAX && /[A-Za-zÄÖÜäöüß]{2,}/.test(t)) out['msg_' + hash(t)] = t; };
   try {
     document.querySelectorAll('[placeholder],[aria-label]').forEach(function (el) {
       ['placeholder', 'aria-label'].forEach(function (a) { if (el.hasAttribute(a)) nimm(el.getAttribute('data-i18n-orig-' + a) || el.getAttribute(a)); });
@@ -30238,6 +30242,21 @@ var GS_NOTIF_ZIELE = {
   system:             { fn: 'gsOpenNotifCenter' },
   info:               { fn: 'gsOpenNotifCenter' },
   sensor_alert:       { fn: 'gsMesswerteOeffnen' },   // v32.48: OEKOSYSTEM-V1.md §3.4 — Stufe 1 schreibt diese Art
+  // Brett 7af3d84d: die übrigen Kategorien, die die Brücke push_send_log → notifications als Art übernimmt (Link immer leer)
+  seasonal:           { tab: 'garden' },
+  heat:               { tab: 'garden' },
+  storm:              { tab: 'garden' },
+  doctor_followup:    { tab: 'garden' },
+  quiz_streak:        { fn: 'openDailyQuiz' },
+  battle_reply:       { fn: 'gsOpenBattles' },
+  class_new:          { fn: 'gsOpenClasses' },
+  class_submissions:  { fn: 'gsOpenClasses' },
+  trial_end_72h:      { fn: 'gsShowAboScreen' },
+  trial_end_24h:      { fn: 'gsShowAboScreen' },
+  trial_end_1h:       { fn: 'gsShowAboScreen' },
+  push:               { fn: 'gsOpenNotifCenter', linkZuerst: true },   // Sammelarten: keine eigene Seite, ein Link in der Zeile gewinnt
+  broadcast:          { fn: 'gsOpenNotifCenter', linkZuerst: true },
+  test:               { fn: 'gsOpenNotifCenter', linkZuerst: true },
 };
 function _gsNotifZiel(kind) {
   var z = _gsNachschlag(GS_NOTIF_ZIELE, String(kind || '').toLowerCase(), null);   // die Art kommt vom Server: „constructor" ergab switchTab('undefined')
@@ -30364,7 +30383,7 @@ function gsCollectNotifs(){
         // v24.26: link → Deep-Link-Routing
         var link = _gsSafeLink(n.link || n.action_url || '');   // v32.66 (Audit A4): Allowlist — kein javascript:, kein fremdes Schema
         var action;
-        if (kindAction) {
+        if (kindAction && !(link && (_gsNachschlag(GS_NOTIF_ZIELE, _k, null) || {}).linkZuerst)) {
           action = kindAction;
         } else if (link.startsWith('#')) {
           // Tab-Anker: #favs / #garden / #scanner / #search
@@ -35414,17 +35433,24 @@ window._gsFetch = function(url, init, timeoutMs){
 })();
 
 // v23.61: Klare Fehler-Nachrichten für User (statt nur HTTP-Status)
-// v23.64: 404 (model not found) → Auto-Fallback + Roh-Nachricht bei 400 sichtbar
-function _gsFriendlyApiError(status, msg){
+// cd07: nur EIGENE Sätze. Bis hierher klebten 400, 404 und jeder unbekannte Status den (englischen) Text des Anbieters
+// an den Satz. Er liegt jetzt am Fehler (`roh`) und im Protokoll: _gsAiFehler. _gsScanFehlerArt ordnet am Wortlaut ein.
+function _gsFriendlyApiError(status){
   if (status === 408) return '⏱️ Zeitüberschreitung — Internetverbindung oder KI-Anbieter zu langsam.';
   if (status === 401 || status === 403) return '🔑 API Key ungültig oder abgelaufen. Bitte Key prüfen.';
-  if (status === 404) return '🤖 KI-Modell nicht verfügbar: ' + (msg||'model_not_found') + ' — versuche erneut (Auto-Fallback aktiv).';
+  if (status === 404) return '🤖 KI-Modell nicht verfügbar — bitte gleich nochmal versuchen.';
   if (status === 429) return '⏱️ KI-Anbieter überlastet (Rate-Limit). In 1–2 Minuten erneut versuchen.';
   if (status === 529 || status === 503) return '🛠️ KI-Anbieter aktuell überlastet. Gleich nochmal versuchen.';
   if (status === 413) return '📷 Bild zu gross. Bitte ein kleineres Foto wählen.';
-  if (status === 400) return '⚠️ Anfrage abgelehnt: ' + (msg||'Ungültige Eingabe');
+  if (status === 400) return '⚠️ Anfrage abgelehnt — der KI-Dienst konnte sie nicht verarbeiten. Bitte nochmal oder anders versuchen.';
   if (status >= 500) return '🔧 Server-Fehler beim KI-Anbieter. Später erneut versuchen.';
-  return msg ? ('⚠️ '+msg) : '⚠️ Unbekannter Fehler (Status '+status+')';
+  return '⚠️ Der KI-Dienst hat mit einem Fehler geantwortet (Status ' + status + '). Bitte später erneut versuchen.';
+}
+function _gsAiFehler(status, roh){
+  var e = new Error(_gsFriendlyApiError(status));
+  e.roh = 'HTTP ' + status + (roh ? ': ' + roh : '');
+  try { console.warn('[KI]', e.roh); } catch (_) {}
+  return e;
 }
 
 // v23.64: Auto-Fallback-Chain für Claude-Modelle
@@ -35788,9 +35814,9 @@ async function callAI(messages, systemPrompt, maxTokens, opts){
         var next = window._gsNextClaudeModel(tryModel);
         if (next) { tryModel = next; continue; }
       }
-      throw new Error(_gsFriendlyApiError(resp.status, errMsg));
+      throw _gsAiFehler(resp.status, errMsg);
     }
-    throw new Error('Kein KI-Modell erfolgreich. Bitte API-Key prüfen.');
+    throw _gsAiFehler(404, errMsg);   // kein Modell der Kette hat geantwortet
   }
 }
 
@@ -35902,9 +35928,9 @@ async function callVisionAI(b64, mediaType, prompt, extraImages, opts){
         var next = window._gsNextClaudeModel(tryModel);
         if (next) { tryModel = next; continue; }
       }
-      throw new Error(_gsFriendlyApiError(resp.status, errMsg));
+      throw _gsAiFehler(resp.status, errMsg);
     }
-    throw new Error('Kein KI-Modell erfolgreich. Bitte API-Key prüfen.');
+    throw _gsAiFehler(404, errMsg);   // kein Modell der Kette hat geantwortet
   }
 }
 
@@ -38419,7 +38445,7 @@ function _gsScanFehlerArt(err) {
   var roh = String((err && (typeof err === 'string' ? err : err.message)) || '').trim();
   var code = err && typeof err === 'object' ? err.code : null;
   var l = roh.toLowerCase();
-  var r = { art: 'sonst', satz: '', satzAdmin: '', roh: roh };
+  var r = { art: 'sonst', satz: '', satzAdmin: '', roh: (err && err.roh) || roh };   // cd07: der Text des Anbieters haengt am Fehler
   var eigen = function (x) { r.satz = x; r.satzAdmin = x; };
   if (code === 'ki_antwort') {
     r.art = 'antwort';
@@ -106631,6 +106657,8 @@ function _gsAdminAuditHtml(audit) {
   // und voucher_redeem standen so da.
   var ACT = {
     knowledge_growth_daily:'📚 Wissens-Wachstum (Cron)', voucher_redeem:'🎟️ Gutschein eingelöst',
+    stripe_charge_failed:'💳 Zahlung fehlgeschlagen', stripe_dispute_created:'⚖️ Rückbuchung eingereicht',
+    stripe_payment_method_attached:'💳 Zahlungsmittel hinterlegt', stripe_lifetime_revoked:'🚫 Lifetime entzogen',
     delete_user:'🗑️ Nutzer gelöscht', knowledge_update:'📝 Wissen geändert', knowledge_create:'📝 Wissen angelegt'
   };
   try {
@@ -106639,7 +106667,7 @@ function _gsAdminAuditHtml(audit) {
       acts.forEach(function(x){ if (x && !ACT[x]) ACT[x] = (a.emoji ? a.emoji + ' ' : '') + _gsSatz(a.titel); });
     });
   } catch(_){}
-  var TT = { profile:'Profil', user:'Nutzer', post:'Post', listing:'Inserat', comment:'Kommentar', voucher:'Gutschein', edge_function:'System', stripe_customer:'Stripe' };
+  var TT = { profile:'Profil', user:'Nutzer', post:'Post', listing:'Inserat', comment:'Kommentar', voucher:'Gutschein', edge_function:'System', stripe_customer:'Stripe', stripe_charge:'Stripe', stripe_dispute:'Stripe' };
   function summ(a){
     var d = a.diff || {};
     try {
@@ -106649,6 +106677,9 @@ function _gsAdminAuditHtml(audit) {
       if (a.action==='voucher_create')return esc(String(d.reward_tier||'')) + (d.max_uses?(' · '+d.max_uses+'×'):'');
       if (a.action==='voucher_toggle')return (d.is_active?'aktiviert':'deaktiviert');
       if (a.action==='knowledge_growth_daily') return esc(String(d.topic||''));
+      if (a.action==='stripe_charge_failed' || a.action==='stripe_dispute_created') return esc([typeof d.amount === 'number' ? (d.amount/100).toFixed(2) + ' ' + String(d.currency||'').toUpperCase() : '', String(d.failure_code||d.reason||'')].filter(Boolean).join(' · '));
+      if (a.action==='stripe_lifetime_revoked') return 'nach ' + (d.anlass==='refund' ? 'Erstattung' : d.anlass==='dispute' ? 'Rückbuchung' : 'unbekanntem Anlass');
+      if (a.action==='stripe_payment_method_attached') return '';
       if (a.action==='admin_flag_set') return esc(String(a.target_id||'')) + ' = ' + esc(String(d.value||''));
       if (a.action==='species_image_review') return (d.approve ? 'freigegeben' : 'abgelehnt') + (d.species ? (' · ' + esc(String(d.species))) : '');
       if (a.action==='species_proposal_review') return (d.approve ? (d.inserted === false ? 'schon vorhanden' : 'aufgenommen') : 'abgelehnt') + (d.name ? (' · ' + esc(String(d.name))) : '');

@@ -277,7 +277,7 @@ function aufrufe() {
     // (a) Extraktor — reine Funktion, gegen den Dateiinhalt
     const ex = window.gsI18nMeldungenAusQuelltext ? window.gsI18nMeldungenAusQuelltext(quelltext) : null;
     const vals = ex ? Object.values(ex) : [];
-    r.extraktor = { n: vals.length, bild: vals.includes('Bild konnte nicht gelesen werden.'), kurz: vals.filter(v => v.length < 2).length, lang: vals.filter(v => v.length >= 120).length };
+    r.extraktor = { n: vals.length, bild: vals.includes('Bild konnte nicht gelesen werden.'), kurz: vals.filter(v => v.length < 2).length, lang: vals.filter(v => v.length >= (window.GS_I18N_SATZ_MAX || 120)).length, alle: vals };
     const dok = window.gsI18nDokumentPhrasen ? Object.values(window.gsI18nDokumentPhrasen()) : [];
     r.dokument = { n: dok.length, placeholder: dok.includes('Pflanze suchen…'), aria: dok.includes('Schliessen'), menue: dok.includes('Messwerte') };
     // (b) gerendert in fr
@@ -307,6 +307,22 @@ function aufrufe() {
     try { await gsBuildI18n(['fr'], { ausQuelltext: true }); } catch (_) {}
     r.mitOpts = geholt.filter(u => /index\.html/.test(u)).length;
     window.fetch = echtFetch; window._gsFetch = echtGsFetch;
+    // b7d9/ff5e: der ganze Weg — Zeile der Datenbank → loadFromDb → Bildschirm — für einen langen Satz, einen
+    // Knopf im Feld `ok` und ein kleingeschriebenes Einzelwort. Beide Tore (Sammler, Lader) müssen sie durchlassen.
+    const echtSb = window.sbFetch;
+    const LANG_SATZ = 'Du behältst alle Premium-Features bis zum Ende deiner Periode. Danach wird auf Free-Plan umgeschaltet — keine Sofort-Sperre.';
+    window.sbFetch = async (u) => /i18n_translations/.test(u) ? { data: [
+      { source_text: LANG_SATZ, translated_text: 'PRUEFSTAND-LANG' }, { source_text: 'Ja, kündigen', translated_text: 'PRUEFSTAND-OK' },
+      { source_text: 'giftig', translated_text: 'PRUEFSTAND-TOXIQUE' }, { source_text: 'Plan', translated_text: 'PRUEFSTAND-FR' }] } : { data: null, error: { message: 'x' } };
+    try {
+      r.geladen = await gsI18n.loadFromDb('fr');
+      const zusage = gsConfirmModal({ title: 'Abo wirklich kündigen?', message: LANG_SATZ, ok: 'Ja, kündigen', cancel: 'Abbrechen' });
+      const fenster = document.getElementById('gs-confirm-modal');
+      r.fensterText = fenster ? fenster.textContent : '(kein Fenster)';
+      if (fenster) fenster.remove(); void zusage;
+      r.marke = _gsSaisonMarke({ giftig: true }).kurz; r.markeLina = _gsSaisonMarke({ giftig: true }).lina;
+    } catch (e) { r.fensterText = 'wirft: ' + e.message; }
+    window.sbFetch = echtSb;
     // zurück nach Deutsch: das Original steht wieder da
     try { gsI18n.setLang('de'); gsI18n.applyToDOM(); } catch (_) {}
     r.placeholderDe = ps ? ps.getAttribute('placeholder') : null;
@@ -315,8 +331,33 @@ function aufrufe() {
   }, quelle);
   await br3.close();
   melde(e1.extraktor.n >= 500 && e1.extraktor.bild && e1.extraktor.kurz === 0 && e1.extraktor.lang === 0,
-        'Der Sammler liest die Rückmeldungen aus dem eigenen Quelltext (≥ 500 Phrasen, 2–119 Zeichen)',
+        'Der Sammler liest die Rückmeldungen aus dem eigenen Quelltext (≥ 500 Phrasen, ab 2 Zeichen, unter GS_I18N_SATZ_MAX)',
         e1.extraktor.n + ' Phrasen · Bild-Satz ' + (e1.extraktor.bild ? 'dabei' : 'FEHLT') + ' · zu kurz ' + e1.extraktor.kurz + ' · zu lang ' + e1.extraktor.lang);
+  // b7d9/ff5e: jedes Literal, das eine Meldung oder Rückfrage zeigt, muss beim Übersetzer ankommen. Gezählt wird hier
+  // UNABHÄNGIG vom Sammler: Klammern werden gezählt, Zeichenketten von JavaScript selbst gelesen (\u00e4 → ä).
+  const gesammelt = new Set(e1.extraktor.alle), fehlt = [];
+  const LIT = "'(?:[^'\\\\\\n]|\\\\.)*'", zeile = i => quelle.slice(0, i).split('\n').length;
+  let geprueft = 0;
+  const pruef = (lit, i) => {
+    const t = Function('return ' + lit)().trim();
+    if (!/[A-Za-zÄÖÜäöüß]{2,}/.test(t)) return;
+    geprueft++; if (!gesammelt.has(t)) fehlt.push('Z. ' + zeile(i) + ' „' + t.slice(0, 40) + '“ (' + t.length + ')');
+  };
+  for (const m of quelle.matchAll(new RegExp('\\b(?:gsToast|showProfileToast|gsConfirmModal|gsPromptModal|_gsSatz)\\(\\s*(' + LIT + ')?\\s*(,\\s*\\{|\\{|[,)+])', 'g'))) {
+    if (m[1] && m[2] !== '+') pruef(m[1], m.index);
+    if (!m[2].endsWith('{')) continue;
+    let tiefe = 1, j = m.index + m[0].length; const von = j, S = new RegExp(LIT, 'y');
+    for (; tiefe > 0 && j < quelle.length; j++) {
+      if (quelle[j] === "'") { S.lastIndex = j; const k = S.exec(quelle); if (k) j += k[0].length - 1; }
+      else if (quelle[j] === '{') tiefe++; else if (quelle[j] === '}') tiefe--;
+    }
+    for (const k of quelle.slice(von, j).matchAll(new RegExp('\\b(?:title|body|message|text|ok|cancel|okText|cancelText|placeholder)\\s*:\\s*(' + LIT + ')\\s*([,}])', 'g'))) pruef(k[1], von + k.index);
+  }
+  melde(fehlt.length === 0 && geprueft > 900, 'Jeder feste Satz einer Meldung oder Rückfrage kommt beim Übersetzer an — auch lang, auch ein Wort, auch auf dem Knopf (b7d9, ff5e)',
+        fehlt.length ? fehlt.length + ' von ' + geprueft + ' fehlen: ' + fehlt.slice(0, 12).join(' · ') : geprueft + ' Literale geprüft');
+  melde(e1.geladen === true && /PRUEFSTAND-LANG/.test(e1.fensterText) && /PRUEFSTAND-OK/.test(e1.fensterText) && e1.marke === 'PRUEFSTAND-TOXIQUE' && e1.markeLina === 'giftig',
+        'Ein langer Satz, ein Knopf und „giftig“ stehen übersetzt da, wenn die Datenbank sie hat — der Text an die KI bleibt deutsch',
+        'Fenster „' + String(e1.fensterText).replace(/\s+/g, ' ').slice(0, 110) + '" · Marke „' + e1.marke + '" · an die KI „' + e1.markeLina + '"');
   melde(e1.dokument.placeholder && e1.dokument.aria && e1.dokument.menue,
         'Der Sammler nimmt placeholder, aria-label und Menü-Labels mit',
         e1.dokument.n + ' Dokument-Phrasen · placeholder ' + e1.dokument.placeholder + ' · aria ' + e1.dokument.aria + ' · Menü ' + e1.dokument.menue);

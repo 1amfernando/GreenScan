@@ -988,6 +988,41 @@ const FAELLE = [
     },
   },
   {
+    // Brett cd07: gemessen wird durch die ECHTEN callAI/callVisionAI — gestellt ist nur die Antwort des Anbieters.
+    name: 'B8c · Der Text des KI-Anbieters steht nie auf dem Bildschirm: callAI und callVisionAI werfen eigene Sätze, der Rohtext hängt als `roh` am Fehler und bleibt im Protokoll und in der Admin-Zeile',
+    lauf: async () => {
+      const r = await __seite.evaluate(async () => {
+        const vor = { a: window._gsAiAnfrage, k: window.getApiConfig, w: console.warn }, zeilen = [], log = [];
+        window.getApiConfig = () => ({ key: 'k', source: 'own', provider: 'anthropic' });
+        console.warn = function () { log.push([].join.call(arguments, ' ')); };
+        try {
+          for (const [st, roh] of [[400, 'messages.0.content.0.image.source.base64: image exceeds 5 MB maximum'], [404, 'model: claude-sonnet-4-20250514'], [418, 'overloaded_error: something odd'], [429, 'rate_limit_error']]) {
+            window._gsAiAnfrage = async () => ({ ok: false, status: st, json: async () => ({ error: { type: 'x', message: roh } }) });
+            for (const weg of ['callAI', 'callVisionAI']) {
+              log.length = 0; let e = null;
+              try { await (weg === 'callAI' ? callAI([{ role: 'user', content: 'x' }], '', 50) : callVisionAI('AAAA', 'image/jpeg', 'x', null, { systemPrompt: '' })); } catch (x) { e = x; }
+              const art = e ? _gsScanFehlerArt(e) : {};
+              zeilen.push({ st, weg, roh, satz: e && e.message, amFehler: e && e.roh, imLog: log.join(' ').includes(roh), art: art.art, admin: art.roh, scanSatz: art.satz });
+            }
+          }
+        } finally { window._gsAiAnfrage = vor.a; window.getApiConfig = vor.k; console.warn = vor.w; }
+        return zeilen;
+      });
+      const f = [], ART = { 400: 'sonst', 404: 'modell', 418: 'sonst', 429: 'last' };
+      r.forEach((z) => {
+        const n = z.weg + ' ' + z.st + ': ';
+        if (!z.satz || z.satz.includes(z.roh) || /messages\.0|claude-|_error|exceeds/.test(z.satz)) f.push(n + 'auf dem Bildschirm „' + z.satz + '"');
+        else if (z.satz.length > 120 || !/[.)]$/.test(z.satz)) f.push(n + 'kein ganzer Satz bis 120 Zeichen: „' + z.satz + '"');
+        if (!String(z.amFehler || '').includes(z.roh) || !z.imLog) f.push(n + 'der technische Text ist verloren (am Fehler ' + JSON.stringify(z.amFehler) + ', im Protokoll ' + z.imLog + ')');
+        if (z.art !== ART[z.st]) f.push(n + 'der Scanner ordnet es als „' + z.art + '" ein statt „' + ART[z.st] + '"');
+        if (!String(z.admin).includes(z.roh)) f.push(n + 'die Admin-Zeile der Fehlerkarte zeigt „' + z.admin + '" statt des Rohtexts');
+      });
+      if (r.length !== 8) f.push(r.length + ' statt 8 Messungen');
+      if (f.length) return { ok: false, warum: f.length + ': ' + f.slice(0, 5).join(' · ') };
+      return { ok: true, info: '4 Status × 2 Wege · 400 → „' + r[0].satz + '" · 418 → „' + r[4].satz + '"' };
+    },
+  },
+  {
     // v32.97 — der erste Fall aus der Klasse OHNE_EINSTIEG (v32.96), der sich
     // als echter Defekt herausgestellt hat. `gsBattleClose` gab es seit jeher,
     // gerufen hat es niemand. Gemessen wird die WIRKUNG, nicht der Aufruf:

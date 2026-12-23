@@ -522,6 +522,29 @@ const FAELLE = [
     },
   },
   {
+    name: 'Protokoll · jedes Ereignis, das eine Edge-Function schreibt, steht als Satz da — kein roher Slug, kein JSON, Betrag und Grund lesbar (Brett a6d5)',
+    lauf: async () => {
+      const E = window.__EDGE_AKTIONEN || [], klagen = [];
+      if (E.length < 5 || !E.some(e => e[0] === 'stripe_charge_failed')) return { ok: false, warum: 'aus den Edge-Functions gelesen: ' + JSON.stringify(E) };
+      // die Nutzlasten, wie stripe-webhook sie schreibt
+      const DIFF = {
+        stripe_charge_failed: { customer: 'cus_1', amount: 4990, currency: 'chf', failure_code: 'card_declined', failure_message: 'Your card was declined.', payment_intent: 'pi_1' },
+        stripe_dispute_created: { charge: 'ch_1', amount: 990, currency: 'chf', reason: 'fraudulent', status: 'needs_response' },
+        stripe_payment_method_attached: { event_id: 'evt_1' },
+        stripe_lifetime_revoked: { anlass: 'refund', payment_intent: 'pi_1', subscription_id: 'sub_1' } };
+      const zeile = (a, tt, diff) => { const el = document.createElement('div'); el.innerHTML = window._gsAdminAuditHtml([{ action: a, target_type: tt, target_id: 'x', diff, created_at: new Date().toISOString() }]); const s = el.querySelector('span'); return s ? s.parentNode.textContent : el.textContent; };
+      const texte = {};
+      E.forEach(([a, tt]) => { const t = texte[a] = zeile(a, tt, DIFF[a] || {}); if (/[a-z]_[a-z]|\{|"/.test(t.replace(/card_declined/, ''))) klagen.push(a + ' → „' + t.slice(0, 110) + '"'); });
+      if (!/49\.90 CHF/.test(texte.stripe_charge_failed) || !/card_declined/.test(texte.stripe_charge_failed)) klagen.push('Betrag oder Grund der Zahlung fehlt: „' + texte.stripe_charge_failed + '"');
+      if (!/9\.90 CHF/.test(texte.stripe_dispute_created) || !/fraudulent/.test(texte.stripe_dispute_created)) klagen.push('Betrag oder Grund der Rückbuchung fehlt: „' + texte.stripe_dispute_created + '"');
+      if (!/Erstattung/.test(texte.stripe_lifetime_revoked) || !/Rückbuchung/.test(zeile('stripe_lifetime_revoked', 'user', { anlass: 'dispute' }))) klagen.push('der Anlass des Entzugs fehlt: „' + texte.stripe_lifetime_revoked + '"');
+      const boes = document.createElement('div'); boes.innerHTML = window._gsAdminAuditHtml([{ action: 'stripe_charge_failed', diff: { amount: 1, currency: '<img src=x>', failure_code: '<img src=x>' } }]);
+      if (boes.querySelector('img')) klagen.push('Fremdtext wird als HTML gelesen');
+      if (klagen.length) return { ok: false, warum: klagen.length + ': ' + klagen.slice(0, 5).join(' · ') };
+      return { ok: true, info: E.length + ' Ereignisse · „' + texte.stripe_charge_failed.slice(0, 90) + '"' };
+    },
+  },
+  {
     name: 'Meldung erledigen · die RPC zuerst; der PATCH nur, wenn sie FEHLT — und dann sagt die Meldung „ohne Protokolleintrag"',
     lauf: async () => {
       localStorage.setItem('gs_is_admin', '1');
@@ -628,6 +651,13 @@ const FAELLE = [
     return o;
   })(require('fs').readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'));
   await p.evaluate((q) => { window.__QUELLE_OHNE = q; }, QUELLE_OHNE);
+  // Brett a6d5: was die Edge-Functions ins Protokoll schreiben — aus ihrem Quelltext gelesen, nicht hier aufgezählt.
+  const FN = path.join(__dirname, '..', 'supabase', 'functions'), edge = [];
+  for (const d of fs.readdirSync(FN)) {
+    const f = path.join(FN, d, 'index.ts'); if (!fs.existsSync(f)) continue;
+    for (const m of fs.readFileSync(f, 'utf8').matchAll(/from\("audit_log"\)\.insert\(\{[\s\S]*?action:\s*"(\w+)"[\s\S]*?target_type:\s*"(\w+)"/g)) edge.push([m[1], m[2]]);
+  }
+  await p.evaluate((e) => { window.__EDGE_AKTIONEN = e; }, edge);
 
   await p.evaluate(() => {
     document.documentElement.classList.remove('gs-preauth');

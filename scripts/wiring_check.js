@@ -198,7 +198,18 @@ const IGNORIEREN = new Set([
   //
   // Hier wird jede eingetragene Art durchgefahren: loest die Zielfunktion
   // auf? Gibt es den Tab? Eine Zeile, die ins Leere zeigt, ist ein Fund.
-  const notif = await page.evaluate(() => {
+  // Brett 7af3d84d: und jede Art, die der SERVER schreibt, hat hier eine Zeile. Die Brücke push_send_log →
+  // notifications übernimmt die Kategorie des Pushs als Art, mit leerem Link — ohne Zeile sagt die Glocke „kein Ziel".
+  // Gelesen wird aus den Edge-Functions selbst: eine neue Kategorie ohne Ziel ist rot, ohne dass jemand sie hier nachträgt.
+  const fsN = require('fs'), FN = path.join(__dirname, '..', 'supabase', 'functions'), serverArten = new Set(['push']);   // 'push': Rückfall der Brücke
+  for (const d of fsN.readdirSync(FN)) {
+    const f = path.join(FN, d, 'index.ts'); if (!fsN.existsSync(f)) continue;
+    const q = fsN.readFileSync(f, 'utf8'); if (!/push_send_log|from\("notifications"\)/.test(q)) continue;
+    for (const m of q.matchAll(/logSend\([\w.]+,\s*"(\w+)"|notifyTrialEnd_stage\([^"]*"(\w+)"|\b(?:category|kind):\s*"(\w+)"|\? "(broadcast)" : "test"/g)) serverArten.add(m[1] || m[2] || m[3] || m[4]);
+    if (/: "test"\)/.test(q)) serverArten.add('test');
+  }
+  serverArten.add(fsN.readFileSync(path.join(FN, '_shared', 'sensor_push_regeln.mjs'), 'utf8').match(/KATEGORIE = '(\w+)'/)[1]);
+  const notif = await page.evaluate((arten) => {
     if (typeof GS_NOTIF_ZIELE !== 'object' || !GS_NOTIF_ZIELE) return null;
     const tabs = ['home','garden','wissen','favs','search','social','market','recipes','remedies','map','scanner'];
     const kaputt = [];
@@ -209,12 +220,22 @@ const IGNORIEREN = new Set([
       if (z.fn && typeof window[z.fn] !== 'function') kaputt.push({ kind: k, grund: 'Funktion fehlt: ' + z.fn });
       if (z.tab && tabs.indexOf(z.tab) < 0)          kaputt.push({ kind: k, grund: 'Tab gibt es nicht: ' + z.tab });
     });
+    arten.forEach(k => { if (!_gsNotifZiel(k)) kaputt.push({ kind: k, grund: 'schreibt der Server, hat aber kein Ziel' }); });
+    // die Sammelarten kennen keine Seite: nennt die Zeile einen Link, gewinnt er
+    try {
+      const alt = window._gsServerNotifs, jetzt = new Date().toISOString();
+      window._gsServerNotifs = [{ id: 'w1', kind: 'push', title: 'x', link: '/?screen=map', created_at: jetzt }, { id: 'w2', kind: 'push', title: 'x', link: null, created_at: jetzt }, { id: 'w3', kind: 'seasonal', title: 'x', link: null, created_at: jetzt }];
+      const n = {}; gsCollectNotifs().forEach(x => { n[x.serverId] = x.action; }); window._gsServerNotifs = alt;
+      if (!/switchTab\('map'\)/.test(n.w1)) kaputt.push({ kind: 'push mit Link', grund: 'der Link gewinnt nicht: ' + n.w1 });
+      if (!/gsOpenNotifCenter/.test(n.w2)) kaputt.push({ kind: 'push ohne Link', grund: String(n.w2) });
+      if (!/switchTab\('garden'\)/.test(n.w3)) kaputt.push({ kind: 'seasonal (Glocke)', grund: String(n.w3) });
+    } catch (e) { kaputt.push({ kind: 'Glocke', grund: e.message }); }
     return { gesamt: Object.keys(GS_NOTIF_ZIELE).length, kaputt };
-  });
+  }, [...serverArten]);
 
   if (notif) {
     console.log('  ---');
-    console.log('  Benachrichtigungs-Ziele:', notif.gesamt, '· davon kaputt:', notif.kaputt.length);
+    console.log('  Benachrichtigungs-Ziele:', notif.gesamt, '· vom Server geschrieben:', serverArten.size, '(' + [...serverArten].sort().join(' ') + ') · davon kaputt:', notif.kaputt.length);
     notif.kaputt.forEach(x => console.log('    ' + x.kind + '   ' + x.grund));
   } else {
     console.log('  ---');
