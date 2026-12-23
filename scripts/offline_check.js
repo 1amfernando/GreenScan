@@ -63,6 +63,7 @@ const TYPEN = {
 // Fall 11: der Server kann sw.js (und index.html) mit einer ANDEREN Version
 // ausliefern — so entsteht ein Versionswechsel, ohne das Repo anzufassen.
 let versionErsatz = null;   // z.B. 'vTEST2' → sw.js VERSION 'gs-vTEST2', index.html GS_VERSION 'vTEST2'
+let htmlBleibt = false;      // nur sw.js bekommt die neue Version — die Seite ist noch die alte (ohne Empfang, aus dem Cache)
 let swAnhang = '';          // Byte-Aenderung ohne Versionswechsel (gleiche VERSION, neuer Worker)
 // v33.59 (Haertung): eine CSP fuer HTML und sw.js — die aus _headers, wie beide Hoster sie
 // ausliefern. null = keine (alle aelteren Faelle laufen ohne, wie bisher).
@@ -97,7 +98,7 @@ function server(wunschPort) {
       if ((p === '/sw.js' || p === '/index.html' || p === '/') && (versionErsatz || swAnhang)) {
         const datei = path.join(WURZEL, p === '/sw.js' ? 'sw.js' : 'index.html');
         let text = fs.readFileSync(datei, 'utf8');
-        if (versionErsatz) {
+        if (versionErsatz && !(htmlBleibt && p !== '/sw.js')) {
           text = (p === '/sw.js')
             ? text.replace(/const VERSION = 'gs-v[\d.]+';/, "const VERSION = 'gs-" + versionErsatz + "';")
             : text.replace(/var GS_VERSION = 'v[\d.]+';/, "var GS_VERSION = '" + versionErsatz + "';");
@@ -1069,6 +1070,28 @@ async function haertung(br, melde) {
     melde('Gleiche Version, neuer Worker: umschalten ohne Reload (die HTML ist schon neu)', wartet2 && ohne && keinWarten && navQ === navQ2,
           wartet2 ? ('angewandtOhneReload ' + ohne + ' · waiting danach ' + !keinWarten + ' · Navigationen +' + (navQ - navQ2) + workerG) : 'kein wartender Worker nach 20 s');
     versionErsatz = null; swAnhang = '';
+
+    // (h) Brett e30dca2f: ein wartender Worker wird beim START angewandt. Kommt der Start von einem Tipp auf eine Erinnerung
+    //     („/?screen=favs#heute"), ist der Anker da schon aus der Adresse genommen — nach dem Neuladen war der Tipp vergessen.
+    //     Gegenrichtung: ohne Anker wendet der Start das Update weiter an.
+    try { await z.close(); } catch (_) {}
+    const start = async (adr, version) => {
+      versionErsatz = version; htmlBleibt = true;
+      await q.evaluate(() => { try { window._gsSwReg.update(); } catch (_) {} });
+      let da = false;
+      for (let i = 0; i < 40 && !da; i++) { await q.waitForTimeout(500); da = await q.evaluate(() => !!(window._gsSwReg && window._gsSwReg.waiting)).catch(() => false); }
+      const n0 = navQ;
+      await q.goto(basis + adr, { waitUntil: 'domcontentloaded', timeout: 120000 });
+      await q.waitForTimeout(9000);
+      const st = await q.evaluate(() => ({ heute: !!document.querySelector('#gs-nl-modal.open #gs-heute'), wartet: !!(window._gsSwReg && window._gsSwReg.waiting), adr: location.pathname + location.search + location.hash })).catch(e => ({ fehler: String(e.message).slice(0, 60) }));
+      return Object.assign(st, { da, nav: navQ - n0 });
+    };
+    const mitAnker = await start('/?screen=favs#heute', 'vTEST8');
+    melde('Tipp auf eine Erinnerung, während ein Update wartet: „Heute" geht auf und bleibt, das Update wartet auf die nächste Pause', mitAnker.da && mitAnker.nav === 1 && mitAnker.heute && mitAnker.wartet,
+          JSON.stringify(mitAnker));
+    const ohneAnker = await start('/?screen=favs', 'vTEST9');
+    melde('Gegenrichtung: derselbe Start ohne Anker wendet das wartende Update sofort an (ein Neuladen)', ohneAnker.da && ohneAnker.nav === 2 && !ohneAnker.wartet, JSON.stringify(ohneAnker));
+    versionErsatz = null; htmlBleibt = false;
     s7.close();
   }
 

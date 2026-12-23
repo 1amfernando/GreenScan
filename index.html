@@ -90075,7 +90075,7 @@ function _gsAppRuhig(){
     if (_gsKameraAktiv()) g.push('kamera');
     if (window._gsBillingPoll || window._gsBillingPopup) g.push('zahlung');
     if (window._gsDateiwahlOffen) g.push('dateiwahl');
-    if (document.querySelector('.modal-overlay.open, .overlay-modal.open')) g.push('fenster');
+    if (window._gsAnkerOffen || document.querySelector('.modal-overlay.open, .overlay-modal.open')) g.push('fenster');   // _gsAnkerOffen: ein Fenster geht gleich auf (Tipp auf eine Erinnerung)
     if (_gsSichtbar(document.getElementById('scan-result'))) g.push('scan-ergebnis');
     if (_gsEingabeOffen()) g.push('eingabe');
     if (window._gsTeilenOffen) g.push('teilen');   // v33.55: ein geteiltes Foto wartet
@@ -93650,11 +93650,15 @@ function gsHandleShortcutUrl() {
       if (_gsAnkerHeute(_anker)) {
         try { history.replaceState(history.state, document.title, location.pathname + location.search); } catch(_){}
       }
+      // Brett e30dca2f: bis der Anker angesprungen ist, steht er nur noch hier. Ein wartender Worker, der beim Start angewandt
+      // wird, luede die Seite neu und vergaesse den Tipp — _gsAppRuhig sagt solange nein, das Update kommt bei der naechsten Pause.
+      if (_anker) window._gsAnkerOffen = true;
       setTimeout(function(){
         try {
           if (screen && typeof switchTab === 'function') switchTab(tab);
           if (_anker && typeof gsAnkerAnspringen === 'function') {
-            try { gsAnkerAnspringen(_anker); } catch(_a){}
+            var _fertig = function(){ window._gsAnkerOffen = false; };
+            try { Promise.resolve(gsAnkerAnspringen(_anker)).then(_fertig, _fertig); } catch(_a){ _fertig(); }
           }
           // Quiz-Auto-Open wenn Shortcut „quiz" angefordert wurde
           if (screen === 'quiz') {
