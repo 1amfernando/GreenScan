@@ -899,6 +899,51 @@ const FAELLE = [
       }
     },
   },
+  {
+    // Brett 2026-11-24-0ca8 / 2026-11-25-3223: der Deckel archivierte VOR dem Schreibversuch. Sagte der Speicher Nein und
+    // nahm der Aufrufer seine Liste zurueck, stand der aelteste Eintrag im Archiv UND in der Liste — mit jedem Versuch
+    // eine Kopie mehr. Gezaehlt wird das ECHTE Archiv (IndexedDB), nicht der Aufruf.
+    name: 'Deckel mit Archiv · voller Speicher: das Archiv waechst nicht und die Liste bleibt (Abhaken, Notiz, Messwert, Track, „Alles erledigt“) — mit Platz genau ein Eintrag je Weg',
+    lauf: async () => {
+      const sleep = ms => new Promise(r => setTimeout(r, ms)), H = 3600e3, jetzt = Date.now(), klagen = [];
+      const zahl = async () => { await sleep(250); return gsArchiveCount(); };
+      const sicher = {}; ['gs_messwerte', 'gs_gpx_tracks', 'gs_geraete'].forEach(k => { sicher[k] = localStorage.getItem(k); });
+      const mk = (id) => { const d = []; for (let i = 0; i < GS_PFLEGEVERLAUF_MAX; i++) d.push({ ts: jetzt - (GS_PFLEGEVERLAUF_MAX - i) * H, action: 'note', note: id + i }); return { id, name: id, emoji: '🌿', diary: d, tasks: { water: { active: true, intervalDays: 3, lastDone: '2020-01-01T00:00:00.000Z' } } }; };
+      myPlants.push(mk('arch_q'), mk('arch_n'), mk('arch_a')); savePlantsToStorage();
+      const g = gsGeraetAnlegen({ kind: 'manual', name: 'Archiv-Probe', garden_id: 'g1' });
+      const mw = []; for (let i = 0; i < GS_MESSWERTE_MAX; i++) mw.push({ geraet_id: g.id, metric: 'soil_moisture', ts: new Date(jetzt - (GS_MESSWERTE_MAX - i + 5) * H).toISOString(), wert: 40, quality: 2, pending: false });
+      localStorage.setItem('gs_messwerte', JSON.stringify(mw));
+      const tr = (n) => ({ ts: jetzt - n * H, end: jetzt - n * H + 1000, points: [0, 1, 2, 3].map(i => ({ ll: [47 + i / 1000, 8], alt: 400, t: jetzt - n * H + i })) });
+      const trs = []; for (let i = 30; i > 0; i--) trs.push(tr(i + 1)); localStorage.setItem('gs_gpx_tracks', JSON.stringify(trs));
+      const wege = {
+        Abhaken: { k: 'ps_myplants', tu: () => gsQuickDone('arch_q', 'water') === true, n: () => myPlants.find(p => p.id === 'arch_q').diary.length },
+        Notiz: { k: 'ps_myplants', tu: () => _gsPflegeEintragSchreiben('arch_n', { ts: Date.now(), action: 'note', note: 'neu' }) === true, n: () => myPlants.find(p => p.id === 'arch_n').diary.length },
+        'Alles erledigt': { k: 'ps_myplants', tu: () => { const p = myPlants.find(x => x.id === 'arch_a'), v = p.tasks.water.lastDone; __TOASTS = []; _gsDoneAllDueAusfuehren([{ plant: p, key: 'water' }]); return p.tasks.water.lastDone !== v || __TOASTS.some(t => /als erledigt markiert/.test(t)); }, n: () => myPlants.find(p => p.id === 'arch_a').diary.length },
+        Messwert: { k: 'gs_messwerte', tu: () => gsMesswertEintragen(g.id, 'soil_moisture', 41).ok === true, n: () => JSON.parse(localStorage.getItem('gs_messwerte')).length },
+        Track: { k: 'gs_gpx_tracks', tu: () => _gsTrackSaveTrack(tr(0)) >= 0, n: () => JSON.parse(localStorage.getItem('gs_gpx_tracks')).length },
+      };
+      try {
+        for (const w of Object.keys(wege)) {
+          const W = wege[w], a0 = await zahl(), n0 = W.n();
+          __voll(true); const r1 = W.tu(), r2 = W.tu(); __voll(false);
+          if (!__VOLL_LOG.some(k => k === W.k)) { klagen.push(w + ': kein Schreibversuch auf ' + W.k + ' — Fall nicht hergestellt'); continue; }
+          const a1 = await zahl();
+          if (r1 || r2) klagen.push(w + ': meldet Erfolg bei vollem Speicher');
+          if (a1 !== a0) klagen.push(w + ': zwei gescheiterte Versuche legen ' + (a1 - a0) + ' Kopie(n) ins Archiv');
+          if (W.n() !== n0) klagen.push(w + ': die Liste hat danach ' + W.n() + ' statt ' + n0 + ' Einträge');
+          if (!W.tu()) klagen.push(w + ': scheitert auch mit Platz');
+          const a2 = await zahl();
+          if (a2 - a1 !== 1) klagen.push(w + ': mit Platz gehen ' + (a2 - a1) + ' statt 1 ins Archiv');
+        }
+        if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+        return { ok: true, info: 'fünf Wege · voll: Archiv +0, Liste gleich · mit Platz: je +1' };
+      } finally {
+        __voll(false);
+        myPlants = myPlants.filter(p => !/^arch_/.test(p.id)); savePlantsToStorage();
+        Object.keys(sicher).forEach(k => { if (sicher[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, sicher[k]); });
+      }
+    },
+  },
 ];
 
 (async () => {
