@@ -30,6 +30,18 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.111', date: '17.12.2026',
+      headline: 'Lina kennt auch einen Scan ohne Namen — mit den Möglichkeiten, die die KI genannt hat',
+      summary: 'K1-Rest (Brett 7588). Kann der Scanner ein Foto nicht bestimmen, nennt die KI oft trotzdem Möglichkeiten. Bisher bekam Lina dann gar nichts: keinen Bezug zum Scan und keine Prüfung, auch wenn eine Möglichkeit tödlich giftig ist. Jetzt gibt „🌿 Lina fragen“ diese Möglichkeiten mit, mit der Giftigkeit aus unserer Artenliste, und die Prüfung von Linas Antwort rechnet mit ihnen — über den Knopf, nach einem Scan von eben und im Scan-Chat. Die Zeile über einer Warnung nennt sie mit den Namen aus unserer Artenliste, nie mit dem Text oder einer Giftstufe der KI. Über den Knopf kennt die Prüfung die Möglichkeiten der KI jetzt auch bei einem bestimmten Scan („Dein Scan (Eibe) kann mit Bärlauch verwechselt werden“). Und die App erkennt mehr Namen, die keine sind, in fünf Sprachen („Pilz (unbestimmt)“, „Plante inconnue“, „Mushroom“) — aber nur, wenn sie keine Art nennen.',
+      user_summary: 'Kann der Scanner ein Foto nicht bestimmen, prüft Lina jetzt die Möglichkeiten, die die KI genannt hat.',
+      user_items: [
+        {emoji:'🌿', bold:'Scan ohne Namen:', text:' nennt die KI nur Möglichkeiten, bekommt Lina sie mit, samt Giftigkeit aus unserer Artenliste. Sagt Lina, man könne es essen, und ist eine Möglichkeit laut unserer Liste giftig, steht eine Warnung darüber. Sie nennt die Möglichkeiten mit den Namen aus unserer Artenliste, nie mit dem Text der KI.'},
+        {emoji:'💬', bold:'Auch im Scan-Chat:', text:' dort gilt dieselbe Prüfung.'},
+        {emoji:'🔀', bold:'Verwechslungen:', text:' über „🌿 Lina fragen“ kennt die Prüfung jetzt auch die Möglichkeiten der KI zu einem bestimmten Scan, etwa „Dein Scan (Eibe) kann mit Bärlauch verwechselt werden“.'},
+        {emoji:'🔎', bold:'Namen, die keine sind:', text:' „Pilz (unbestimmt)“, „Plante inconnue“ oder nur „Mushroom“ erkennt die App jetzt als nicht bestimmt, in fünf Sprachen. Ein Name, der eine Art nennt, bleibt ein Name, etwa „Knollenblätterpilz (unbestimmt)“.'},
+      ]
+  },
+  {
     v: 'v33.110', date: '16.12.2026',
       headline: 'Die Arten aus Linas Antwort stehen als Karten darunter — Name, Latein und Giftstufe aus unserer Artenliste',
       summary: 'A2a und Brett a946. Unter jeder der letzten sechs Antworten von Lina stehen bis zu vier Karten für die Arten, die die Antwort mit ganzem Namen oder Binomen nennt. Name, Binomen und Giftstufe kommen aus unserer Artenliste, nie aus dem Text der KI; giftige stehen vorn, und was über vier hinausgeht, wird gezählt, giftige mit Namen. Eine Art, die nur der eigene Scanner kennt, bekommt keine Karte; eine Art aus der Community steht als „Noch nicht geprüft“ da. Antippen öffnet die Art über Lina, das Gespräch bleibt offen; erst dann holt die App Bild und Text. Dazu a946: Name, Latein und Familie einer neuen Art aus dem Scanner werden gesäubert wie jeder Text der KI, bevor sie in der Artenliste und in dem stehen, was Lina über deine Arten weiss.',
