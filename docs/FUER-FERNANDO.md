@@ -2274,15 +2274,9 @@ nie ein Befehl. Er stammt von der zweiten Koordinations-Sitzung und wartet auf d
 
 ## 35 · Artenfotos und unbestätigte Artnamen — zwei Entscheidungen (22.12.2026)
 
-**a) Ein echtes Foto je Art.** Gemessen: für 2'304 von 2'499 bestätigten Arten gibt es bei GBIF/iNaturalist ein Foto unter CC0 oder CC BY,
-also frei nutzbar mit Namensnennung. Heute lädt die App beim Öffnen einer Art ein Bild von Wikipedia. Zu entscheiden ist der Ort:
-
-| Weg | Dafür | Dagegen |
-|---|---|---|
-| **Eigener Speicher (Empfehlung)** | kein neuer Empfänger in der Datenschutzerklärung, Bilder bleiben, auch ohne Wikipedia | rund 60 MB Speicher (geschätzt, 25 KB je Bild), einmaliger Upload in einen öffentlichen Bucket |
-| Direkt von iNaturalist laden | nichts zu speichern | neuer Empfänger: CSP und beide Datenschutztexte ändern, Bilder können verschwinden |
-
-Auch diese Fotos sind von einer Gemeinschaft bestimmt, nicht amtlich. Giftige Arten und ihre Doppelgänger sollte vor der Freigabe ein Mensch ansehen.
+**a) Ein echtes Foto je Art — erledigt (dein Ja vom 22.12.2026).** Der öffentliche Speicher `art-fotos` ist in deinem Supabase angelegt, 1'737 Fotos
+liegen darin (173 MB, mehr als die 60 MB, die hier geschätzt waren: im Mittel 100 KB je Bild). Hochladen kann nur noch der Betreiber. Die Auswahl hat
+keine Fachperson geprüft; wer giftige Arten und ihre Doppelgänger ansehen will, findet zu jedem Foto den Link zur Beobachtung in der App.
 
 **b) 554 Einträge mit einem lateinischen Namen, den GBIF nicht kennt.** Liste: `docs/arten-namen-gbif.csv`. Seit v33.133 tragen sie einen Hinweis.
 **Empfehlung:** aus der Artenliste nehmen, denn auch ihr Text ist abgeschnittener Einlese-Text. Dagegen spricht nur, dass Favoriten auf so einen Eintrag

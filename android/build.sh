@@ -55,6 +55,7 @@ DATEIEN=(
   _headers
   sw.js
   data/plants.v1.js
+  data/artfotos.v1.js
   data/releases.v1.js
   assets/leaflet.css
   assets/leaflet.js
