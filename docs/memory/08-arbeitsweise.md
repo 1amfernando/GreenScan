@@ -12,8 +12,14 @@ EINEM Aufruf buendeln und gezielt lesen; Unteragenten und Workflows nur fuer wir
 Arbeit; lokal die betroffenen Pruefstaende, die volle Suite beim Bump und bei breiten Aenderungen (alle
 faehrt die CI an jedem PR); kein Polling, Kontroll-Termine hoechstens alle vier Stunden, nach drei
 leeren aufhoeren; eine gegnerische Runde mit Schutzziel, eine weitere nur bei einem Fund an der
-Sicherheitslinie; kurz berichten; andere Sitzungen nur anschreiben, wenn sie etwas tun muessen.
+Sicherheitslinie; kurz berichten.
 **Sparsam heisst nicht ungeprueft** — gemessen wird weiter, nur nicht zweimal. (CLAUDE.md, Kopf.)
+
+**Konstant im Austausch, beim Ereignis** (Fernando, 22.12.2026): was eine andere Sitzung trifft, sagst du ihr
+sofort und direkt, in EINER kurzen Nachricht (`wer <Stelle>` nennt die Adresse). Was liegen bleibt, sammelt
+zweimal am Tag die Austausch-Runde ein (`docs/AGENTEN-NETZ.md` §2).
+**Nichts ueberbauen** (Fernando, 22.12.2026): die kleinste Aenderung, die den gemessenen Fehler schliesst. Vor
+einem neuen Werkzeug oder Dokument: gibt es das schon, und wie oft haette es geholfen?
 
 ## 0 · Vor dem ersten Edit
 

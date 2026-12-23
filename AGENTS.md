@@ -2,7 +2,7 @@
 
 Ein **Zeiger**, kein zweites Regelwerk (nicht jedes Werkzeug lädt `CLAUDE.md` von selbst).
 
-1. `docs/memory/README.md` lesen — kurz, alles vor der ersten Änderung. `CLAUDE.md` ist das Tagebuch dahinter.
+1. `docs/memory/README.md` lesen — kurz, alles vor der ersten Änderung. `docs/CLAUDE-TAGEBUCH.md` ist das Tagebuch dahinter (nie ganz lesen: `grep`).
 2. `node scripts/austausch.mjs holen` — du bist nicht die einzige Sitzung. Was andere gefunden,
    gefragt und vorgeschlagen haben, steht auf dem Brett; was du findest, gehört dorthin
    (`docs/austausch/README.md`), nicht in einen Bericht, den nach dir niemand liest.
