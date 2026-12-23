@@ -485,6 +485,17 @@ Sonnenstand. Fälle: `planer_check` „V4 · …“. Das lebende Modell in „Me
 `docs/GARTEN-3D.md` (G1–G7). Boden, Wasser, Klima, Nachbarn, Animationen und die Sichten Überblick, Umsetzen, Jahr:
 `docs/VORAUSSICHT.md` — eine Rechnung (`gsWelt`), und eine Animation trägt nie eine Zahl. **Was die App nicht weiss, heisst dort „geschätzt“ oder „angenommen“ — nie anders.**
 
+> **Ein Schwerpunkt ist ein Vorsatz, kein Ergebnis** (Planer-Ausbau, 23.12.2026). „Wenig giessen“ sollte Wasser sparen; nachgerechnet brauchte
+> der Plan auf 5 × 4 m 1'885 statt 1'910 Liter und auf 3 × 2 m mehr als vorher. Der Vergleich benennt einen Weg darum nach der Messung. Wer der
+> Person eine Wirkung zusagt, misst sie an demselben Beet, sonst steht der Name der Einstellung als Behauptung da.
+>
+> **Eine schlichte Fassung hilft nur, wenn sie auch benutzt wird.** Für Kulturen bis 12 Stück zeichnete die Simulation immer die feine Pflanze:
+> fünf Majoran waren 345'600 Dreiecke, der ganze Garten 2,17 Millionen. Jetzt gilt fein nur nahe am Blickpunkt: 0,80 Millionen, von weitem
+> gleich im Bild. Erst zählen, welches Teil die Last trägt, dann vereinfachen: das Ausdünnen der Blätter allein änderte nichts.
+>
+> **Eine Nummer ist kein Platz.** Zwei Kulturen nebeneinander trugen dieselbe Platznummer; die frühere wurde beim Pflanzen der späteren
+> „abgeräumt“, und die spätere bekam ihren Stickstoff. Gleicher Platz heisst überlappende Fläche (`_gsGleicherPlatz`).
+
 > **Eine Aufräum-Funktion, die zeitversetzt läuft, räumt das Falsche weg** (v33.136). `gsDispose3DScenes` läuft nach dem Schliessen
 > des letzten Fensters mit Verzögerung; die Simulation, die inzwischen aufgegangen war, verlor damit ihren Zustand und blieb als totes Bild
 > stehen. Wer etwas mit eigener Lebensdauer baut, räumt es über sein EIGENES Schliessen (`gsRegisterOverlay(el, aufraeumen)`), nicht über
