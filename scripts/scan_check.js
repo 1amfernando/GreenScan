@@ -3294,9 +3294,12 @@ const FAELLE = [
         if (nm.spur(s.bild)) f.push('die Marke steht da: ' + JSON.stringify(a.slice(0, 24)) + ' → „' + s.bild.replace(/\s+/g, ' ').slice(-70) + '"');
         if (s.bloecke.length !== 1 || nm.bekannt().indexOf(s.bloecke[0]) !== 0) f.push(JSON.stringify(a.slice(0, 24)) + ': ' + s.bloecke.length + ' Blöcke „' + String(s.bloecke[0] || '').slice(0, 40) + '"'); else if (!(i >= 0 && j > i)) f.push('der Block steht nicht über der Antwort'); }
       for (const a of nm.sonst) { await H.neu(); H.ki.antwort = a; const s = await H.frag(H.gift); if (nm.spur(s.bild) || s.bloecke.length || s.bild.indexOf('ANTWORT-NM') < 0) f.push('nicht am Anfang: ' + JSON.stringify(a.slice(-34)) + ' → ' + s.bloecke.length + ' Blöcke, „' + s.bild.replace(/\s+/g, ' ').slice(-60) + '"'); }
+      for (const b of nm.bleibt) if (_gsOhneNotfallMarke(b) !== b || _gsNotfallMarke(b).notfall) f.push('keine Marke und doch verändert: ' + JSON.stringify(b) + ' → ' + JSON.stringify(_gsOhneNotfallMarke(b)));
+      // abgeschnitten, bevor sie fertig war: am Anfang gilt sie, übrig bleibt nichts
+      for (const b of ['[[NOTF', '［［NOTFA']) { const x = _gsNotfallMarke(b); if (x.text || !x.notfall) f.push('abgeschnitten am Anfang: ' + JSON.stringify([b, x])); }
       // die Marke allein: der Block genügt — keine leere Blase, kein „Erneut senden"
       await H.neu(); H.ki.antwort = '[[NOTFALL]]'; const l = await H.frag(H.gift), m = window._gsLinaMsgs; if (l.bloecke.length !== 1 || m.length !== 2 || m.some((x) => x.nochmal) || H.posts.some((x) => x.role === 'assistant')) f.push('die Marke allein: ' + l.bloecke.length + ' Blöcke, ' + m.length + ' Zeilen, „' + l.bild.replace(/\s+/g, ' ').slice(-60) + '"');
-      return f.length ? { ok: false, warum: f.slice(0, 5).join(' · ') } : { ok: true, info: nm.vorn.length + ' Schreibweisen am Anfang: ein Block, spurlos · ' + nm.sonst.length + ' in der Mitte oder am Ende: kein Block, spurlos · die Marke allein: nur der Block' };
+      return f.length ? { ok: false, warum: f.slice(0, 5).join(' · ') } : { ok: true, info: nm.vorn.length + ' Schreibweisen am Anfang: ein Block, spurlos · ' + nm.sonst.length + ' in der Mitte oder am Ende: kein Block, spurlos · ' + nm.bleibt.length + ' Texte ohne Marke bleiben, wie sie sind · die Marke allein: nur der Block' };
     }),
   },
   {

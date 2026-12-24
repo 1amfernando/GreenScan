@@ -69835,9 +69835,12 @@ var GS_NOTFALL_MARKE_SATZ = 'NOTFALL: Schreibt die Person, dass ein Mensch oder 
 var _gsNotfallMarkeCache = null;
 function _gsNotfallMarkeRegeln() {
   if (_gsNotfallMarkeCache) return _gsNotfallMarkeCache;
-  // Auch übersetzt, mit einfacher Klammer, mit Zusatz („[[NOTFALL: 144]]"), maskiert („\[\[") oder abgeschnitten. „[Notfallnummern]" und „[Notfall](…)" sind keine Marke
-  var W = '(?:NOTFALL|EMERGENCY|URGENCE|EMERGENZA|EMERGENCIA)', AUF = '\\\\?\\[', ZU = '\\\\?\\]', E = '(?![\\p{L}\\p{N}])';
-  var M = '(?:' + AUF + '\\s*' + AUF + '\\s*' + W + E + '(?:[^\\[\\]\\n]{0,40}?' + ZU + '(?:\\s*' + ZU + ')?)?|' + AUF + '\\s*' + W + '\\s*' + ZU + '(?!\\()|(?<![\\p{L}\\p{N}])' + W + '\\s*' + ZU + '\\s*' + ZU + ')';
+  // Auch übersetzt, mit einfacher Klammer, mit Zusatz („[[NOTFALL: 144]]"), maskiert („\[\["), mit vollbreiten Klammern, mit unsichtbaren Zeichen oder einem Zeilenumbruch darin — und
+  // abgeschnitten: „[[NOTFALL" überall, „[[NOTF" nur ganz am Ende der Antwort. „[Notfallnummern]", „[Notfall](…)" und „[[N]]" sind keine Marke
+  var N = '[\\u00ad\\u200b-\\u200d\\u2060\\ufeff]*', L = '[\\s\\u00ad\\u200b-\\u200d\\u2060]*', worte = ['NOTFALL', 'EMERGENCY', 'URGENCE', 'EMERGENZA', 'EMERGENCIA'];
+  var W = '(?:' + worte.map(function (w) { return w.split('').join(N); }).join('|') + ')', AUF = '\\\\?[\\[［]', ZU = '\\\\?[\\]］]', E = '(?![\\p{L}\\p{N}])';
+  var halb = '(?:' + worte.map(function (w) { return w.slice(0, -1).split('').reduceRight(function (rest, b) { return b + N + (rest ? '(?:' + rest + ')?' : ''); }, ''); }).join('|') + ')';
+  var M = '(?:' + AUF + L + AUF + L + W + E + '(?:[^\\[\\]\\n]{0,40}?' + L + ZU + '(?:' + L + ZU + ')?)?|' + AUF + L + AUF + L + halb + '\\s*$|' + AUF + L + W + L + ZU + '(?!\\()|(?<![\\p{L}\\p{N}])' + W + L + ZU + L + ZU + ')';
   return (_gsNotfallMarkeCache = { vorn: new RegExp('^[^\\p{L}\\p{N}]*?' + M, 'iu'), alle: new RegExp('([ \\t]*)(\\*{1,3}|_{1,3}|`{1,3})?' + M + '\\2([ \\t]*)', 'giu'), da: new RegExp(M, 'iu') });
 }
 function _gsOhneNotfallMarke(text) {
