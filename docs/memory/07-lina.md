@@ -184,7 +184,7 @@ ueber `gsLinaDispatch` (dort ein leerer `case`), sondern so:
 8. **Der Text einer Karte geht durch die Gift-Gegenprobe** (`_gsLinaKarteGiftPruefen` → `_gsLinaSicherheit`): er kommt von der
    KI und geht in die Daten. Warnt sie, steht die Warnung auf der Karte und der Knopf heisst „Trotzdem …".
    Dasselbe gilt fuer Text, den Lina OHNE Karte schreibt (Termin, Notiz einer neuen Pflanze): `_gsLinaTextWarnung` in der
-   Rueckfrage von `gsLinaDispatch(act, frage)` — „Lina 29", v33.NEU4.
+   Rueckfrage von `gsLinaDispatch(act, frage)` — „Lina 29", v33.150.
 
 Was Lina darueber sagt, steht im Prompt: nur auf ausdruecklichen Wunsch, nie raten, nie „ist eingetragen" schreiben — das sagt
 die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruefung und 23 aus der Pruefung von #359, Faelle (p)–(v))*
@@ -289,14 +289,14 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    Sammelzusage" — die Teile ergeben das Ganze, und gepruefte werden nur gezeigte Arten (auch im Block). *(„Lina 18" (x), (y), (f))*
 8. **Seit (lb2):** „Ist diese Art JETZT sammelbar?" hat EINE Antwort fuer „Saison bei dir" und den Saison-Tipp der Startseite:
    `_gsSaisonMarke(_gsSaisonEintrag(_gsFundArt({ name }), monat))` — der Tipp stellt keine zweite Frage daneben (`scan_check` HS6,
-   372 Tage). Die woechentliche Mitteilung nimmt dieselbe Art wie die Karte (`_gsSaisonTippWahl`, HS7, v33.NEU4). Eine Fruchtart erkennt `_gsSaisonFruchtEintrag` an fuenf Stellen (Anfang der Verwendung, ein Frucht-Wort irgendwo als
+   372 Tage). Die woechentliche Mitteilung nimmt dieselbe Art wie die Karte (`_gsSaisonTippWahl`, HS7, v33.150). Eine Fruchtart erkennt `_gsSaisonFruchtEintrag` an fuenf Stellen (Anfang der Verwendung, ein Frucht-Wort irgendwo als
    ganzes Wort, ein Erntewort in der Saison, ein Name auf -beere/-nuss/-kirsche/-hagebutte, eine Obst- oder Nussgattung — nicht
    „-rebe", nicht Rosa); Ginkgo nie (`GS_SAISON_NIE_GATTUNG`, Datenfehler auf dem Brett). „Spaeter" beginnt bei einer Fruchtart mit
    der ERNTE („Ernte ab …", `abErnte`) — seit der Nachlese (v33.91) nie bei einer giftigen oder geschuetzten Art. Doldenbluetler
    auch ueber die Gattung (`GS_SAISON_DOLDE_GATTUNG`), Weissdorn und die uebrigen Obstgattungen als Frucht. HS6 misst die Frucht
    UNABHAENGIG (ein Frucht-Wort in desc oder uses, Ausnahmen namentlich mit Grund) — ein Pruefstand mit derselben Wortliste wie der
    Code sieht dessen Luecken nicht. *(„Lina 18" (z), (aa)–(ae); scan_check HS6)*
-9. **Seit v33.NEU3 (Brett 97d98e4e):** bei einer Tierfrage (`_gsLinaTierFrage` an der Frage) nennt die Zeile nur, was warnt — „giftig
+9. **Seit v33.150 (Brett 97d98e4e):** bei einer Tierfrage (`_gsLinaTierFrage` an der Frage) nennt die Zeile nur, was warnt — „giftig
    für Menschen", „Pilz — nicht essbar für Menschen", geschuetzt — und ob eine Art ein Pilz ist (`_gsSaisonTierWort`,
    `GS_SAISON_TIER_WORT`). Kein „sammelbar", kein „nur nach Pilzkontrolle", kein „nicht zum Sammeln", keine Erntezeit, auch nicht in
    „+N weitere" (`_gsSaisonWeitere(…, tier)`: eine Art ohne Marke zaehlt nur in N), „Ausserdem", „Spaeter" und bei den Arten ohne
@@ -349,7 +349,7 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
   Liste (Frage, Scan mit seinen Verwechslungen, zusagender Satz): „giftig für Menschen — für Tiere führt sie keine Angaben“; sonst „die App prüft
   das für Tiere nicht“. Nur hinzufügend, in Lina und im Scan-Chat, nie neben der Notfall-Zeile; `_gsLinaSicherheit` bleibt unberührt. Hat der
   vierte Durchgang die Kopfzeile „Dein Scan (…) kann mit … verwechselt werden:“ schon gesetzt, steht sie nicht zweimal da (`_gsTierOhneDoppelKopf`).
-- **„Saison bei dir“** (seit v33.NEU3, Brett 97d98e4e): dieselbe Entscheidung an der Frage (Lina 18, Punkt 9), und `GS_LINA_TIER_SATZ` steht
+- **„Saison bei dir“** (seit v33.150, Brett 97d98e4e): dieselbe Entscheidung an der Frage (Lina 18, Punkt 9), und `GS_LINA_TIER_SATZ` steht
   einmal im Kontext, auch ohne ARTEN-Zeile und ohne Einblick (`_gsLinaTierSatzEinmal`).
 - Prüfstand: `sensor_check` „Lina 26“, „Lina 27“, „Lina 28“, `scan_check` SL47 (Scan-Chat), SL48.
 

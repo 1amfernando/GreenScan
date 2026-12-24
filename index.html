@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.149.20261224">
+<meta name="app-version" content="33.150.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -90103,6 +90103,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.150', date: '24.12.2026',
+      headline: 'Lina und „Saison“: drei Lücken bei Gift und Tieren geschlossen',
+      summary: 'Sicherheit: Fragst du Lina, was dein Hund im Wald fressen darf, gibt sie aus deinen Funden kein „sammelbar“ und kein „nur nach Pilzkontrolle“ mehr weiter; das gilt für Menschen. Sie nennt nur noch, was giftig ist, und weiss bei jeder Tierfrage, dass unsere Artenliste für Tiere keine Angaben führt. Die Mitteilung „… hat jetzt Saison!“ nennt dieselbe Art wie „Jetzt sammeln“ auf der Startseite; bisher konnte sie einen Pilz oder eine geschützte Art nennen. Und wenn Lina einen Termin oder eine Notiz mit einer falschen Essbarkeit einträgt, warnt die Rückfrage vorher.',
+      user_summary: 'Lina gibt bei Fragen zu Tieren keine Sammeltipps mehr weiter, und die Saison-Mitteilung nennt nur noch Arten, die du sammeln darfst.',
+      user_items: [
+        {emoji:'🐕', bold:'Fragen zu Tieren:', text:' „sammelbar“ gilt für Menschen. Fragst du nach einem Tier, nennt Lina aus deinen Funden nur noch, was giftig ist.'},
+        {emoji:'🔔', bold:'Saison-Mitteilung:', text:' nennt dieselbe Art wie „Jetzt sammeln“. Pilze, giftige und geschützte Arten kommen darin nicht mehr vor.'},
+        {emoji:'📅', bold:'Termine und Notizen von Lina:', text:' Steht darin etwas Giftiges als essbar, warnt die Rückfrage, bevor es gespeichert wird.'},
+      ]
+  },
+  {
     v: 'v33.149', date: '24.12.2026',
       headline: 'Das Scan-Ergebnis spricht deine Sprache',
       summary: 'Scanner: Giftstufe, Warnungen, Gegenprobe und alle Hinweise auf der Ergebniskarte sind jetzt übersetzbar. Bisher standen rund 150 Stellen auch auf Französisch, Italienisch, Englisch und Spanisch fest auf Deutsch, darunter „Tödlich giftig“ und der Hinweis auf Tox Info Suisse. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind; bis dahin steht dort Deutsch wie bisher.',
@@ -90320,15 +90331,6 @@ window.GS_RELEASES = [
         {emoji:'🍄', bold:'Perlpilz:', text:' roh ist er giftig, nur gut gekocht essbar. Der Eintrag heisst nicht mehr „Perlpilz (Essbar)“, sondern „Rötender Perlpilz“.'},
       ],
     },
-  {
-    v: 'v33.127', date: '23.12.2026',
-      headline: 'Die Weissfichte ist neu in der Artenliste — die Art hinter der Zuckerhutfichte',
-      summary: 'Die Zuckerhutfichte ist die Sorte „Conica“ der Weissfichte (Picea glauca); die Liste führt Arten, keine Sorten, deshalb steht jetzt die Weissfichte drin und nennt die Zuckerhutfichte in der Beschreibung. Hoya compacta kommt nicht dazu: es ist eine Sorte der Wachsblume (Hoya carnosa), die schon dreimal in der Liste steht. Jetzt 3\u2019369 Arten in 4\u2019570 Einträgen. Nicht giftig, nicht essbar; Angaben aus eigenem Wissen, nicht von einer Fachperson geprüft. Gemessen: keine bisherige Marke und keine Sperre ändert sich.',
-      user_summary: 'Die Weissfichte, zu der die beliebte kleine Zuckerhutfichte gehört, ist neu in der Artenliste.',
-      user_items: [
-        {emoji:'🌲', bold:'Weissfichte:', text:' die Art hinter der Zuckerhutfichte (Sorte „Conica“) steht jetzt in der Artenliste, mit Pflegehinweis. Sie ist nicht essbar.'},
-      ],
-    },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -90539,7 +90541,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.149';
+var GS_VERSION = 'v33.150';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

@@ -30,6 +30,15 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.127', date: '23.12.2026',
+      headline: 'Die Weissfichte ist neu in der Artenliste — die Art hinter der Zuckerhutfichte',
+      summary: 'Die Zuckerhutfichte ist die Sorte „Conica“ der Weissfichte (Picea glauca); die Liste führt Arten, keine Sorten, deshalb steht jetzt die Weissfichte drin und nennt die Zuckerhutfichte in der Beschreibung. Hoya compacta kommt nicht dazu: es ist eine Sorte der Wachsblume (Hoya carnosa), die schon dreimal in der Liste steht. Jetzt 3\u2019369 Arten in 4\u2019570 Einträgen. Nicht giftig, nicht essbar; Angaben aus eigenem Wissen, nicht von einer Fachperson geprüft. Gemessen: keine bisherige Marke und keine Sperre ändert sich.',
+      user_summary: 'Die Weissfichte, zu der die beliebte kleine Zuckerhutfichte gehört, ist neu in der Artenliste.',
+      user_items: [
+        {emoji:'🌲', bold:'Weissfichte:', text:' die Art hinter der Zuckerhutfichte (Sorte „Conica“) steht jetzt in der Artenliste, mit Pflegehinweis. Sie ist nicht essbar.'},
+      ],
+    },
+  {
     v: 'v33.126', date: '22.12.2026',
       headline: 'Flüssiger durch die App: ruhige Übergänge, ein Zurück, das immer wirkt, und Fenster, die vorn aufgehen',
       summary: 'Navigation: ein Bildschirmwechsel hat eine Bewegung (.2 s) statt 3 bis 18 zugleich. Zurück: je offener Schicht ein Eintrag im Verlauf, angelegt nur nach einem echten Tipp (Chrome überspringt Einträge ohne Tipp, deshalb schloss der zweite Druck die App); eigene Schritte gehen über die Navigation-API an ein festes Ziel. Fenster: eine Reihenfolge (_gsNachVorn) statt fester Ebenen, 16 Fenster am body sind der Zurück-Regel bekannt. Kamera: sie geht mit ihrem Bildschirm oder Fenster aus. Adressen: /privacy, /install und /datenschutz leiten nicht mehr im Kreis, falsche Adressen sind 404. Fehler: Meldungen kommen nur auf dem eigenen Bildschirm, zerlegte Kopfzeilen, Felder ohne Namen, Tipps ohne Wirkung, „Mein Plan“ ohne Verbindung. Texte: keine Versprechen ohne Beleg, überall 3368 Arten, die Tagesgrenze statt „unbegrenzt“. Sicherheit: 266 von 521 Wochenfakten, 132 Artentexte, 26 Bärlauch- und 12 weitere Öl-Rezepte berichtigt (Geruch, Ring oder Haustest als Beweis, wochenlange Lagerung von Knoblauch und Kräutern in Öl).',
