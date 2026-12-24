@@ -143,12 +143,11 @@ Warnungen) baust du nicht; schreib dafür einen Vorschlag mit Zahlen, Fernando e
 ## 25 · Giftpflanzen in die Liste (Spur C)
 Aus `giftpflanzen.json` und deinem Befund `2026-12-24-19d61f6c`. Tabak, Rosskastanie, Kaiserkrone, Gelbe Narzisse und die übrigen belegten
 Einträge zeigen auf der Karte heute „nicht geprüft“ und zugleich „Junge Blätter … verwendbar“. Baue:
-1. Der Verwendungssatz verschwindet bei jeder ungeprüften Art (`_gsToxOffen`), nicht nur bei den belegten. Die Stelle mit `SATZ` in
-   `index.html` tut es heute erst ab Stufe 2.
+1. (Entfällt: Den Verwendungssatz bei ungeprüften Arten nimmt die Sitzung G-04 heraus. Sie geht vor.)
 2. Belegte Arten bekommen Stufe, Warnung, Teile und Quelle in `data/plants.v1.js`; fehlende wie Rizinus, Engelstrompete, Paternostererbse,
    Ruhmeskrone, Zimmerkalla, Kermesbeere, Lorbeerrose kommen neu hinein. Lies vorher `docs/ARTEN-DATEN.md`. Stufen nur nach oben. Wo Quellen
    sich widersprechen, gilt die strengere. Leite die Zahl aus dem Wortlaut nach EINER Tabelle ab, die im PR steht.
-3. Giftige Teile essbarer Pflanzen (`teile`) als Warntext an der Art, ohne sie als giftig einzustufen.
+3. (Entfällt vorerst: Giftige Teile essbarer Pflanzen sind bei Gift-Lina eingeplant, `aac3959c`. Fehlende Giftpilze ergänzt eine eigene Sitzung.)
 Neue Adresse der Datei nicht vergessen (`?v=`, in `index.html` und `sw.js`, Prüfsumme in `robust_check`). Je Stufe eine Gegenprobe: Was sagt Lina
 vorher und nachher? Kein Rezept und keine Sammelzeit darf dadurch etwas Giftiges neu zeigen.
 
@@ -197,8 +196,8 @@ Prüfstand `offline_check`. Ein Fehler hier legt die App für alle lahm: Prüfe 
 - `2026-11-19-f05b` und `2026-11-19-dee0`: Antworten, die nach einem Kontowechsel bei der nächsten Person landen.
 
 ## 31 · Speicher und Konto (C3, auf dem Kopf von 28 aufbauen)
-`2026-12-02-e4cb`, `2026-12-08-faf0`, `2026-11-19-db62`, `2026-11-19-e3ad`, `2026-12-08-7f19`, `2026-11-24-4caa`, `2026-11-24-f70e`, `2026-11-19-3dee`,
-`2026-12-08-a072`. PR 432 arbeitet am Abgleich je Feld: seine Funktionen lässt du in Ruhe. Zuerst schreibst du je Befund auf, welche Daten wer
+`2026-12-08-faf0`, `2026-11-19-db62`, `2026-11-19-e3ad`, `2026-12-08-7f19`, `2026-11-24-4caa`, `2026-11-24-f70e`,
+`2026-12-08-a072`. `e4cb` und `3dee` liegen bei der Sitzung Gift-Lina: auslassen. PR 432 arbeitet am Abgleich je Feld: seine Funktionen lässt du in Ruhe. Zuerst schreibst du je Befund auf, welche Daten wer
 verliert, und beginnst mit dem schlimmsten. Prüfstände `sync_check`, `speicher_check`, `backup_check`, `sicherheit_check`.
 
 ## 32 · Artenliste, Namen und Mengen (C3)
@@ -302,3 +301,70 @@ durch, nicht nur Beispiele. Bauen darfst du alles, eingeschaltet wird es erst na
 bekommt sie aber höchstens als Textzeile. Bau eine Schicht, die solche Fragen in de, fr, it, en und es erkennt, die Rechnung ausführt und das Ergebnis mit Herkunft als eigenen Kasten
 über die Antwort stellt, auch ohne Netz. Lina formuliert, sie rechnet nicht: Nennt ihre Antwort eine andere Zahl als der Kasten, gewinnt der Kasten, und das steht da. Ohne
 „Einblick“ geht nichts davon an die KI. Notfall und Gift gehen immer vor. Sammle zuerst 400 echte Frageformen und miss, wie viele richtig erkannt werden, und wie viele falsch.
+
+# Rundgang und Ausbau aller Bereiche (24.12.2026, C4)
+
+## 45 · Rundgang: Was kann jeder Bereich, was fehlt ihm? (zuerst, höchstens 90 Minuten)
+Bediene die App bei 360 und 1280 Pixel Breite, hell und dunkel, einmal leer und einmal mit vollem Beispielgarten: Karte, Gartenwissen, Rezepte, Heilmittel, Scanner, Mein Garten,
+Meine Pflanzen. Nur überfliegen. Je Bereich eine Tabelle in `docs/codex/rundgang/<Bereich>.md`, eine Zeile je Ebene (Reiter, Filter, Kartenebene, Fenster, Knopf):
+was sie kann · geht sie wirklich (angetippt, mit Beleg) · was fehlt zum Besten · Nutzen 1 bis 5 · Aufwand 1 bis 5. Am Ende die zehn Punkte mit dem grössten
+Nutzen über alle Bereiche. Miss auch die Grundwerte: Zeit bis zum Bild, leere Zustände, Verhalten ohne Netz, Kontrast, Schriftgrösse, Sprachen.
+
+## So laufen 46 bis 52
+Jeder Bereich, jede Ebene, in dieser Reihenfolge: **prüfen** (jeden Knopf, jeden Filter, leer, voll, ohne Netz, fünf Sprachen) → **reparieren** → **verstärken** (schneller, genauer, klarer)
+→ **erweitern**. Die Punkte unten sind der Anfang, dein Rundgang ergänzt sie. Ein PR je Ebene oder je drei kleine Ebenen. Vor jeder Funktion `austausch.mjs wer`.
+Was 28 schon repariert, baust du nicht noch einmal: Beginne 51 und 52 auf dem Kopf von 28.
+
+## 46 · Karte
+Heute: fünf Grundkarten (Swisstopo, Wanderwege, Topo, Standard, Satellit), Kategorien, Heatmap, Track, Kompass, Fundorte mit Foto.
+- Hunderte Funde: zusammenfassen beim Herauszoomen, flüssig mit 5000 Punkten, nach Art, Jahr und Monat filtern, Suche nach Ort und Art.
+- Schweizer Fachebenen vom schon erlaubten Kachel-Server von swisstopo: Schutzgebiete, Hangneigung, Wald. Lies in den amtlichen Angaben, welche es wirklich gibt und wie man sie
+  nennen muss. Bei Schutzgebieten steht dabei, dass die Regeln vor Ort gelten.
+- Track: Höhenprofil, Pausen, Ausreisser, Akku; ein- und ausführen als GPX, geprüft gegen echte Dateien. Rückweg zum Startpunkt ohne Netz.
+- Funde wiederfinden: „Vor einem Jahr hier“, beste Wochen je Fundort aus den eigenen Daten. Genaue Fundorte bleiben auf dem Gerät, geteilt wird nur gerundet.
+Karten ohne Netz nur, soweit die Nutzungsbedingungen des Anbieters es erlauben: Fundstelle nennen. Ein neuer Host braucht Fernandos Ja, also nur vorschlagen.
+
+## 47 · Gartenwissen
+Heute: 19 Reiter von Trachten bis Samen ernten. Der Reiter „Boden“ steht zweimal in ähnlicher Form da („Bodentypen“, „Boden“, „Boden-Pflege“).
+- Aufbau: Was gehört zusammen, was findet niemand? Eine Suche über alle Reiter mit Treffern im Text, die auch Mundart und Tippfehler versteht.
+- Verbinden: Jeder Eintrag führt zur Art, zum Planer, zur Aufgabe („Kompost umsetzen, in vier Wochen erinnern“) und zu dem, was in **deinem** Garten gerade gilt.
+- Rechner statt Text: Saatmenge, Kompostmischung, Düngerbedarf, Erde für ein Hochbeet, je mit Formel und Quelle.
+- Jede Zahl gegen eine zweite Quelle prüfen. Widersprüche zwischen Gartenwissen, Artenliste und `GS_P4_ANBAU` als Liste, dann eine einzige Quelle daraus machen.
+
+## 48 · Rezepte
+Heute 500 mitgelieferte Einträge. Gemessen: nur 156 nennen eine Quelle, Portionen stehen bei 132 unter `portions` und bei 107 unter `servings`, die Schwierigkeit bei 385 unter `diff` und bei 107
+unter `difficulty`, 58 haben den Typ Heilmittel.
+- Eine Form für alle Felder, gelesen durch eine Funktion. Danach Portionen umrechnen, mit sinnvollem Runden und ohne Unsinn bei „1 Prise“ oder beim Einkochen.
+- „Was kann ich mit dem kochen, was gerade reif ist?“: nach fehlenden Zutaten sortiert, mit Einkaufsliste.
+- Kochansicht: ein Schritt je Bild, grosse Schrift, Wecker, Bildschirm bleibt an.
+- Sicherheit: Jede Wildpflanze und jeder Pilz im Rezept mit der richtigen Art, Garzeit und Verwechslung. Haltbarmachen (Einkochen, Öl mit Knoblauch, Sirup) gegen amtliche
+  Quellen prüfen, Botulismus ist dort die Gefahr. Fehlt die Angabe, ergänzen; eine Warnung wegnehmen nie.
+
+## 49 · Heilmittel
+Heute 24 im Grundbestand, dazu 58 unter den Rezepten, 29 ohne Quelle (`2026-12-22-b7bea48a`).
+- Je Mittel, was Fachstellen sagen (EMA/HMPC, ESCOP, Kommission E): Anwendungsgebiet, Dosis, Höchstdauer, Kinder, Schwangerschaft, Wechselwirkungen. Wörtliche Quelle wie in Auftrag 25.
+  Ohne Beleg steht „nicht belegt“ da, nie eine geschätzte Dosis.
+- Warnungen für Schwangere, Kinder und Allergiker stehen immer sichtbar zuoberst. Keine neuen Gesundheitsangaben abfragen oder speichern.
+- Zu jedem Mittel „Wann zum Arzt“, und die 145 in einem Tipp. Kein Heilversprechen, in keiner Sprache.
+Dosis, Gegenanzeige und Warntext nur als Entwurf in `docs/codex/`: Sie gehen erst nach meiner Prüfung in die App.
+
+## 50 · Scanner
+Ergänzt Auftrag 43. Miss zuerst den ganzen Weg: Antippen bis Kamerabild, Auslösen bis Ergebnis, jeder Abbruch, jede Fehlermeldung, ohne Netz, Kamera verweigert.
+- Das beste Bild: aus einer Sekunde Kamerabildern selbst das schärfste nehmen, Hinweis auf fehlendes Blatt, Stiel oder Unterseite, bevor die Anfrage Geld kostet.
+- Ohne Netz: Scan vormerken, später bestimmen, mit Meldung. Nichts geht verloren.
+- Aus Scans lernen: Verlauf mit Suche, Vergleich zweier Funde nebeneinander, wie oft wurde eine Bestimmung später korrigiert.
+Die Grenzen aus `docs/SCANNER-V3.md` §4 gelten: keine erfundene Genauigkeit. Eine Bestimmung wird nie sicherer dargestellt, als sie ist.
+
+## 51 · Meine Pflanzen
+Lies `docs/MEINE-PFLANZEN-AUDIT.md`. Dann:
+- Lebenslauf je Pflanze: Fotos im Zeitverlauf übereinandergelegt, Höhe, Giessen, Düngen, Krankheiten, Ernte, alles auf einer Zeitachse.
+- Giessen, das rechnet: Topfgrösse, Licht, Jahreszeit und wie oft wirklich gegossen wurde. Fehlen Angaben, sagt die App welche.
+- 200 Pflanzen flüssig, mehrere auf einmal bearbeiten, nach Standort gehen („Giessrunde“) statt nach Alphabet.
+- Kinder und Tiere: Was für sie gefährlich ist, steht an der Pflanze selbst (`docs/BAUAUFTRAG-TIERGEFAHR.md`, Auftrag 26).
+
+## 52 · Mein Garten
+Alles, was nicht 3D ist (das machen 39 und 40): Übersicht, Einpflanzen, Aufgaben, Geräte, Garten in Zahlen, mehrere Gärten.
+- Eine Startansicht, die in drei Sekunden sagt, was heute zählt: das Wichtigste zuerst, mit Grund, mit einem Tipp erledigt.
+- „Garten in Zahlen“ gegen eine zweite Rechnung prüfen, dann erweitern: Ertrag je Quadratmeter, Wasser, Vergleich mit dem Vorjahr. Fehlende Daten sind keine Null.
+- Einpflanzen in höchstens drei Schritten, auch für zehn Pflanzen auf einmal, mit Platz, Abstand und Warnung vor schlechten Nachbarn aus `gsP4Paar`.
+- Mehrere Gärten, Balkon und Zimmer: Wechsel, Umziehen, Zusammenlegen, ohne dass etwas doppelt steht oder verschwindet. Prüfe es mit 200 zufälligen Abläufen.

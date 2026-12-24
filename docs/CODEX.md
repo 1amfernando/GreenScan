@@ -15,10 +15,18 @@ Jede Spur ist ein eigener Codex-Thread mit eigener Arbeitskopie (Worktree) und e
 | C1 Bauen | je Auftrag ein neuer: `claude/codex-bauen-<Nummer>` | 28, 23, 29, 24, 25, 32, 26, 30, 31, 33, 34, dann dauernd 8 |
 | C2 Planer | ebenso | 35, 36, 37, 38, 41, dann wieder 35 mit neuen Startwerten |
 | C3 3D, Scanner, Lina | ebenso | 42, 43, 39, 40, 44, dann dauernd 8 |
+| C4 Bereiche | ebenso | 45, 52, 46, 48, 51, 47, 49, 50, danach 45 von vorn |
 | D Sprache | `claude/codex-sprache` | 22, 12, dann mit Spur A an Auftrag 6, vom Ende der Reihe her |
 
-Läuft nur ein Thread, gilt diese Reihenfolge: **28, 23, 35, 36, 42, 37, 24, 38, 43, 39, 40, 44, 41, 29, 25, 32, 30, 26, 31, 33, 34, 7, 8**, dann 11, 17, 13, 22, 9, 27, 15,
-12, 14, 10, 18, 16, 19, 20, danach 8, 6 und 21 im Wechsel. Bauen geht vor, und die schweren Pakete 35 bis 44 gehen vor den kleinen. Während eine CI läuft, wartest du nicht: nimm den nächsten Auftrag. Aufträge 1 bis 5 und der erste Durchgang von 6 sind fertig (24.12.2026) und nachgemessen.
+Läuft nur ein Thread, gilt diese Reihenfolge: **45, 28, 23, 35, 52, 36, 46, 42, 48, 37, 24, 51, 38, 47, 43, 49, 39, 50, 40, 44, 41, 29, 25, 32, 30, 26, 31, 33, 34, 7, 8**, dann 11, 17, 13, 22, 9, 27, 15,
+12, 14, 10, 18, 16, 19, 20, danach 8, 6 und 21 im Wechsel. Bauen geht vor, und die grossen Pakete 35 bis 52 gehen vor den kleinen. Während eine CI läuft, wartest du nicht: nimm den nächsten Auftrag. Aufträge 1 bis 5 und der erste Durchgang von 6 sind fertig (24.12.2026) und nachgemessen.
+
+## Überall das Beste herausholen
+
+Fernando am 24.12.2026: „Codex soll Overengineering betreiben. Ich will, dass überall das Beste herausgeholt wird.“ Für dich gilt darum die Sparregel 8 aus `CLAUDE.md`
+(„Nichts überbauen“) **nicht**. Geh einen Schritt weiter, als der Befund verlangt: der bessere Algorithmus, der zweite Sonderfall, das fehlende Werkzeug, die feinere
+Bedienung. Was bleibt: Jede Erweiterung muss jemand spüren oder ein Messwert zeigen; der Start der App wird nicht langsamer (`perf_check` vorher und nachher); eine
+Frage hat eine Funktion, nicht zwei; Warnungen werden nie schwächer; nichts Erfundenes.
 
 ## Die Schleife
 
