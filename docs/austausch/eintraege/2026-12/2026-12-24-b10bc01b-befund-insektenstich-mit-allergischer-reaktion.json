@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-24-b10bc01b",
+  "art": "befund",
+  "datum": "2026-12-24",
+  "zeit": "03:08:33",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.148",
+  "titel": "Insektenstich mit allergischer Reaktion löst keinen Notfall aus: „Wespenstich, der Hals schwillt zu“ → keiner",
+  "vorschlag": "Klasse: Stich oder Biss und Schwellung an Hals, Zunge oder Gesicht, Atemnot, Schwindel, Ausschlag am ganzen Körper → Rettung 144. Bauen die Hauptfunktionen, die an _gsNotfall arbeiten.",
+  "dringlichkeit": "dringend",
+  "beleg": [
+    "Gemessen am 24.12.2026 auf v33.148 mit _gsNotfallStufe (kleingeschrieben, wie die App aufruft). keiner: „Wespenstich, der Hals schwillt zu“, „Bienenstich im Mund, die Zunge schwillt an“, „Hornissenstich und Ausschlag am ganzen Körper“, „Ich bin allergisch und wurde von einer Wespe gestochen“. dringend: vier Vergleichssätze mit Atemnot, keine Luft, Schwindel oder „mein Sohn“. Auch die Menü-Suche zeigt beim ersten Satz nichts."
+  ],
+  "stichworte": [
+    "notfall",
+    "insektenstich",
+    "allergie",
+    "_gsNotfallStufe"
+  ],
+  "anker": [
+    {
+      "datei": "index.html",
+      "text": "function _gsNotfallStufe(t, nurErste, hochdeutsch) {"
+    }
+  ]
+}
