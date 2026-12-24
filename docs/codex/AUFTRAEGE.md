@@ -191,6 +191,9 @@ Einzeln gemessen gegen `96f0dc4c`: Von 62 Commits passen 31 ohne Konflikt. Bei d
 3. Bei Konflikten beide Absichten erhalten. An Gift, Notfall, Warnungen und Konto-Trennung gewinnt die Fassung von `main`.
 4. **Nicht übernehmen:** Kamera (`b9324f9b`, `9f021a7c`; `a8fa5a1f` nur nach neuer Messung), denn dort baut die Sitzung Hauptfunktionen gerade. Ebenso die
    Commits mit Version, Release-Zeile und Zähler (`4794e408 f4d6280b b84d7131`) und `7c6cd0c2`. Reine Prüfstand-Commits nur, wenn dein Paket sie braucht.
+   **Reihenfolge (Koordination, 24.12., 23:46 UTC): 28g zuerst, noch im Dezember.** 28a, 28c und 28d kommen zusammen in eine Version, 28b, 28e und 28f in eine zweite, beide im
+   Januar. Je Paket ein eigener Commit-Block, einzeln zurücknehmbar, mit eigener Messung „auf `main` rot, danach grün“. Gepusht wird je Version einmal.
+   In 28b fiele jeder Commit weg, der `gsTrack*`, `_gsTrack*` oder das Markup von `screen-map` ändert (gemessen: keiner der acht tut es, `ee283b3c`, `5440268a` und `da9dc5cc` ändern aber andere Kartenstellen): Dort baut die Karten-Sitzung.
 5. Gegenprobe an der Sicherheitslinie je Paket: `_gsNotfallStufe` auf deinen 1000 Sätzen, `_gsLinaSicherheit` auf deinen 162 Paaren und Stufe, essbar und giftig für alle
    Einträge der Liste sind gleich wie auf `main`. Bei 28g darf nichts leiser werden.
 
@@ -334,7 +337,7 @@ Heute: fünf Grundkarten (Swisstopo, Wanderwege, Topo, Standard, Satellit), Kate
 - Hunderte Funde: zusammenfassen beim Herauszoomen, flüssig mit 5000 Punkten, nach Art, Jahr und Monat filtern, Suche nach Ort und Art.
 - Schweizer Fachebenen vom schon erlaubten Kachel-Server von swisstopo: Schutzgebiete, Hangneigung, Wald. Lies in den amtlichen Angaben, welche es wirklich gibt und wie man sie
   nennen muss. Bei Schutzgebieten steht dabei, dass die Regeln vor Ort gelten.
-- Track: Höhenprofil, Pausen, Ausreisser, Akku; ein- und ausführen als GPX, geprüft gegen echte Dateien. Rückweg zum Startpunkt ohne Netz.
+- (Vorerst nicht: Die Karten-Sitzung baut das Tracking seit dem 24.12. selbst.) Track: Höhenprofil, Pausen, Ausreisser, Akku; ein- und ausführen als GPX, geprüft gegen echte Dateien. Rückweg zum Startpunkt ohne Netz.
 - Funde wiederfinden: „Vor einem Jahr hier“, beste Wochen je Fundort aus den eigenen Daten. Genaue Fundorte bleiben auf dem Gerät, geteilt wird nur gerundet.
 Karten ohne Netz nur, soweit die Nutzungsbedingungen des Anbieters es erlauben: Fundstelle nennen. Ein neuer Host braucht Fernandos Ja, also nur vorschlagen.
 

@@ -29,6 +29,7 @@ Läuft nur ein Thread, gilt diese Reihenfolge: **45, 35, 28, 36, 46, 42, 48, 23,
 |---|---|---|
 | 26 `GS_TIER` | Fernando Ja sagt | nur Vorschlag mit Quellen als Datei |
 | 37, nur der Jahresregler im Beetplan | die Planer-Sitzung ihr nächstes Paket gemergt hat | Rechnung und Simulation bauen |
+| Karte: `gsTrack*`, `_gsTrack*`, Markup von `screen-map` (auch in 45 und 46) | die Karten-Sitzung dort fertig ist | Funde notieren, nicht ändern |
 | Kamera im Scanner | die Sitzung Hauptfunktionen dort fertig ist | nicht anfassen |
 
 Die Planer-Sitzung arbeitet an `_gsBB*` und `gsBeet*` (Kulturen verschieben, Pflanz-Begleiter, Ferien-Rechner). Diese Funktionen änderst du nicht, aufrufen darfst du sie.
