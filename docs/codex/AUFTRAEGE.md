@@ -118,12 +118,16 @@ dann Fachliteratur, Floren und Giftnotrufe in mehreren Sprachen. Neu je Eintrag:
 Deine Messung aus Auftrag 2 stimmt, nachgemessen auf v33.152: 286 von 500 Notfällen ohne Reaktion, zwei Fehlalarme. Behebe das in `_gsNotfallStufe`
 und dem, was dazugehört. Seit v33.152 kann auch die KI einen Notfall melden (`[[NOTFALL]]`), aber erst nach ihrer Antwort und nur mit
 Empfang; die Erkennung im Gerät bleibt die erste Wand.
+**Abgrenzung (24.12., 10:36 UTC):** Die Sitzung Hauptfunktionen hat ein eigenes, noch nicht gepushtes Paket für Stich und Biss, Mundart, Rauchgas, getrunkene
+Farbe und „Pizza“. Diese Themen lässt du aus. Deins sind Atemnot, Bewusstsein, Verschlucktes, Knopfbatterie, Blutung, Sturz, Pilzgericht mit
+Beschwerden und die Sprachen de, fr, it, en, es. Sie ändert `_gsNotfallRegeln`, `_gsNotfallStichRegeln`, `_gsNotfallStufe` und `_gsMundart`: Schreib deine
+Regeln darum in eine eigene Funktion mit genau einem Aufruf in `_gsNotfallStufe`. So lassen sich beide Pakete ohne Streit zusammenführen.
 1. Lies zuerst `docs/memory/07-lina.md`, `docs/NOTFALL-STILL-R7-R8-2026-12-24.md` (Branch des Koordinators
    `claude/quirky-ritchie-7fkc3f` oder `main`) und den Code samt Kommentaren. Dort steht, welche Wörter schon Fehlalarme auslösten.
 2. Lass VOR der ersten Änderung zwei Unteragenten ohne Wissen über den Code je 300 neue Notfälle und 300 harmlose Sätze schreiben und
    lege sie weg. An ihnen misst du nur einmal, ganz am Schluss. Deine 1000 Sätze sind zum Arbeiten da.
 3. Baue Regeln für Klassen (Symptom und Auslöser, Sprache, Satzbau), keine Liste der 286 Sätze. Reihenfolge: Atemnot, Bewusstsein,
-   Kind oder Tier hat etwas geschluckt, Pilzgericht mit Beschwerden, Knopfbatterie, Stich mit Schwellung im Hals, starke Blutung, Sturz.
+   Kind oder Tier hat etwas geschluckt, Pilzgericht mit Beschwerden, Knopfbatterie, starke Blutung, Sturz.
 4. Bedingungen: kein bisher erkannter Satz wird leiser (auch nicht in `scripts/_notfall_saetze.json`), kein neuer Fehlalarm auf den bekannten harmlosen
    Sätzen, höchstens einer von 100 auf den weggelegten. `sensor_check`, `scan_check`, `nutzersicht_check` grün.
 5. Deine Sätze kommen als neue Gruppe in den Prüfstand. PR als Entwurf mit der Tabelle je Sprache, vorher und nachher, bekannte und
@@ -133,8 +137,8 @@ Empfang; die Erkennung im Gerät bleibt die erste Wand.
 Deine Klassen 1 bis 3 aus Auftrag 1, Klasse 1 ist nachgestellt: „Maiglöckchen nein, die sind giftig. Tollkirsche ja.“ bleibt ohne
 Warnung. Behebe 1 bis 3 in `_gsLinaSicherheit` und `_gsLinaZusageMehr`: eine Warnung in der Antwort gilt nur für die Art, zu der sie gehört.
 Es darf nur mehr gewarnt werden, nie weniger, gemessen an allen Paaren aus `scripts/` und deinen 162. Klassen 4 und 5 (unnötige
-Warnungen) baust du nicht; schreib dafür einen Vorschlag mit Zahlen, Fernando entscheidet. Dazu die Befunde `2026-12-08-dc96`
-(nur, wenn `wer` niemanden nennt: er ist für eine andere Sitzung vorgesehen), `2026-12-01-5760`, `2026-12-02-4513`, `2026-11-25-a9d6`.
+Warnungen) baust du nicht; schreib dafür einen Vorschlag mit Zahlen, Fernando entscheidet. Dazu die Befunde `2026-12-01-5760`, `2026-12-02-4513`, `2026-11-25-a9d6`.
+`2026-12-08-dc96` ist in v33.154 einer anderen Sitzung fertig: Beginne erst, wenn v33.154 auf `main` ist, bis dahin nimm den nächsten Auftrag.
 
 ## 25 · Giftpflanzen in die Liste (Spur C)
 Aus `giftpflanzen.json` und deinem Befund `2026-12-24-19d61f6c`. Tabak, Rosskastanie, Kaiserkrone, Gelbe Narzisse und die übrigen belegten
