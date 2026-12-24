@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.149.20261224">
+<meta name="app-version" content="33.150.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -18927,15 +18927,16 @@ function gsInitSmartNotifications() {
   var thisWeek = Math.floor(Date.now() / (7 * 86400000));
   if (thisWeek <= lastTip) return;
   if (typeof DB === 'undefined' || !DB.length) return;
-  var months = gsMonate();
-  var ms = gsMonate(true);
-  var m = new Date().getMonth();
-  var seasonal = DB.filter(function(sp){
-    return sp.season && sp.season.toLowerCase().indexOf(ms[m].toLowerCase()) >= 0 && sp.edible;
-  });
-  if (!seasonal.length) return;
-  var sp = seasonal[Math.floor(Math.random() * Math.min(5, seasonal.length))];
-  if (gsNotif.show({ title: '🌿 GreenScan Saison-Tipp', body: sp.name + ' hat jetzt Saison! ' + months[m], tag: 'gs-saison-' + thisWeek })) {
+  if (gsNotif.stille().aktiv) return;   // show() lehnte sie ohnehin ab — beim nächsten Start wieder
+  // brett 76a4: dieselbe Art wie die Karte auf der Startseite (_gsSaisonTippWahl). Eine Mitteilung trägt keine Warnung; darum nur
+  // eine Art, die „Saison bei dir" sammelbar nennt, und ohne eine solche keine Mitteilung. Ein Tipp darauf öffnet die Art.
+  // Vorher: jeder Eintrag mit `edible`, dessen (deutscher) Saison-Text das Monatskürzel der APP-Sprache trägt. Gemessen 23.12.2026,
+  // je Monat alle fünf: 17 von 60 waren Pilz, Doldenblütler, geschützt oder trugen eine Giftstufe; auf Französisch kam sie nur im Mai.
+  var wahl = _gsSaisonTippWahl();
+  if (!wahl || !wahl.darfSammeln) return;
+  var sp = wahl.sp;
+  if (gsNotif.show({ title: _gsSatz('🌿 GreenScan Saison-Tipp'), body: _gsSatz('{1} hat jetzt Saison! {2}', sp.name, gsMonate()[new Date().getMonth()]),
+                     tag: 'gs-saison-' + thisWeek, ziel: function () { openDetail(sp.id); } })) {
     localStorage.setItem('gs_last_tip_week', String(thisWeek));
   }
 }
@@ -22604,20 +22605,13 @@ function _gsSammelSicher(sp) {
 }
 window._gsSammelSicher = _gsSammelSicher;
 
-function gsInitSmartSeasonTip() {
-  // v33.61: initHomeBoard ruft diese Funktion bei JEDEM Weg auf die Startseite. Ohne Artenliste
-  // wartete jeder Aufruf mit einer eigenen Kette alle 800 ms, ohne Ende — die Ketten stapelten
-  // sich. Jetzt EIN Nachversuch zur Zeit, gezählt (40 × 800 ms); der nächste Weg auf die
-  // Startseite fängt neu an, sobald die Liste da ist.
-  if (typeof DB === 'undefined' || !DB.length) {
-    if (!window._gsSaisonTippWartet && (window._gsSaisonTippVersuche = (window._gsSaisonTippVersuche || 0) + 1) <= 40) {
-      window._gsSaisonTippWartet = setTimeout(function () { window._gsSaisonTippWartet = 0; gsInitSmartSeasonTip(); }, 800);
-    }
-    return;
-  }
-  window._gsSaisonTippVersuche = 0;
-
-  var month = new Date().getMonth(); // 0-11
+// brett 76a4: EINE Wahl für die Karte „Jetzt sammeln" UND die wöchentliche Mitteilung (gsInitSmartNotifications). Die hatte ihre eigene
+// Regel (Monatskürzel im Saison-Text und `edible`, zufällig aus den ersten fünf). Beide nehmen denselben Tag, also dieselbe Art.
+// Antwort: { sp, darfSammeln } — darfSammeln nur mit der Marke „sammelbar"; ohne Art in Saison null.
+function _gsSaisonTippWahl(tag) {
+  if (typeof DB === 'undefined' || !DB.length) return null;
+  var d = tag || new Date();
+  var month = d.getMonth(); // 0-11
 
   // Finde Arten die JETZT Saison haben
   // v33.61: dieselbe Regel wie Bluehkalender und Saison-Ansicht (`gsSaisonMonate`).
@@ -22649,7 +22643,7 @@ function gsInitSmartSeasonTip() {
   // an 3 Tagen eine giftige Art (Huflattich-Tee, zweimal die Traubenkirsche), an 11 eine mit Giftstufe, an 2 ein Doldenblütler
   // (Anis, Fenchel), an 87 eine Frucht ausserhalb ihrer Erntezeit (Hasel im Januar, Schlehe in der Blüte); an 59 Tagen
   // widersprach die Startseite der Marke in „Saison bei dir". Die Schutz-Frage bleibt vorn — sie liest den Eintrag selbst.
-  var h = new Date().getDate() * 13;
+  var h = d.getDate() * 13;
   var pick = null, darfSammeln = false;
   for (var _i = 0; _i < essbar.length; _i++) {
     var _k = essbar[(h + _i) % essbar.length];
@@ -22660,9 +22654,29 @@ function gsInitSmartSeasonTip() {
   }
   if (!pick) {
     var natur = inSeason.filter(function (s) { return !_gsIstPilz(s); });
-    if (!natur.length) return;   // nichts zu zeigen — die Karte bleibt leer (die Kartenreihe blendet sie aus)
+    if (!natur.length) return null;   // nichts zu zeigen — die Karte bleibt leer (die Kartenreihe blendet sie aus)
     pick = natur[h % natur.length];
   }
+  return { sp: pick, darfSammeln: darfSammeln };
+}
+window._gsSaisonTippWahl = _gsSaisonTippWahl;
+
+function gsInitSmartSeasonTip() {
+  // v33.61: initHomeBoard ruft diese Funktion bei JEDEM Weg auf die Startseite. Ohne Artenliste
+  // wartete jeder Aufruf mit einer eigenen Kette alle 800 ms, ohne Ende — die Ketten stapelten
+  // sich. Jetzt EIN Nachversuch zur Zeit, gezählt (40 × 800 ms); der nächste Weg auf die
+  // Startseite fängt neu an, sobald die Liste da ist.
+  if (typeof DB === 'undefined' || !DB.length) {
+    if (!window._gsSaisonTippWartet && (window._gsSaisonTippVersuche = (window._gsSaisonTippVersuche || 0) + 1) <= 40) {
+      window._gsSaisonTippWartet = setTimeout(function () { window._gsSaisonTippWartet = 0; gsInitSmartSeasonTip(); }, 800);
+    }
+    return;
+  }
+  window._gsSaisonTippVersuche = 0;
+
+  var wahl = _gsSaisonTippWahl();
+  if (!wahl) return;
+  var pick = wahl.sp, darfSammeln = wahl.darfSammeln;
 
   // Update Saison-Tipp im Home
   var emojiEl = document.getElementById('season-tip-emoji');
@@ -67486,9 +67500,17 @@ function _gsSaisonMarke(e, spaeter, ohnePruefung) {
   if (zeitOk && e.kandidat !== false && e.sammelbar) return { k: 'sammelbar', text: _gsSatz('sammelbar'), kurz: _gsSatz('sammelbar'), lina: 'sammelbar', emoji: '✅', farbe: 'var(--c-success-d)' };
   return { k: 'ansehen', text: _gsSatz('nur ansehen'), kurz: _gsSatz('nur ansehen'), lina: 'nicht zum Sammeln', emoji: '👀', farbe: 'var(--text2)' };
 }
+// brett 97d98e4e: bei einer Frage zu einem Tier sagt Linas Saison-Zeile nur, was WARNT — „für Menschen“, denn für Tiere führt die
+// Liste keine Angaben — und ob es ein Pilz ist. Was sie für Menschen zum Sammeln sagt (sammelbar, nur nach Pilzkontrolle, nicht zum
+// Sammeln, ohne Sammelzusage), fällt weg: aus „sammelbar“ — und aus dem Gegensatz zu „nicht zum Sammeln“ — läse die KI eine Zusage an
+// das Tier. Ein Wort, das hier fehlt, heisst „keines“ ('').
+var GS_SAISON_TIER_WORT = { 'giftig': 'giftig für Menschen', 'Pilz — nicht essbar': 'Pilz — nicht essbar für Menschen',
+  'Pilz — nur nach Pilzkontrolle': 'Pilz', 'geschützt — nicht pflücken': 'geschützt — nicht pflücken' };
+function _gsSaisonTierWort(w) { return _gsNachschlag(GS_SAISON_TIER_WORT, w, ''); }
+window._gsSaisonTierWort = _gsSaisonTierWort;
 // S7: was der Deckel weglässt, wird nach Marke gezählt — „+3 weitere" allein liess einen Steinpilz aussehen wie den Sauerampfer.
-// `lina`: Linas Wörter statt der Anzeige.
-function _gsSaisonWeitere(rest, spaeter, lina) {
+// `lina`: Linas Wörter statt der Anzeige. `tier` (nur mit `lina`): die Tierform (_gsSaisonTierWort) — gezählt wird nur, was warnt
+function _gsSaisonWeitere(rest, spaeter, lina, tier) {
   var n = Object.create(null), reihe = [];
   // B1: ohne die teure Prüfung — gezählt wird, was ohne sie feststeht (giftig, geschützt, Pilz, ausser Saison, kein Kandidat).
   // Prüfung zu #363 (2): und was nur sie entscheiden könnte (null), heisst „ohne Sammelzusage" — JEDE Art hinter dem Deckel
@@ -67497,6 +67519,7 @@ function _gsSaisonWeitere(rest, spaeter, lina) {
   (rest || []).forEach(function (e) {
     var mk = _gsSaisonMarke(e, spaeter, true);
     var w = mk ? (lina ? mk.lina : mk.kurz) : (lina ? 'ohne Sammelzusage' : _gsSatz('ohne Sammelzusage'));
+    if (lina && tier) { w = _gsSaisonTierWort(w); if (!w) return; }
     if (!n[w]) { n[w] = 0; reihe.push(w); } n[w]++;
   });
   // (lb) Koordinator: ein Komma im kurzen Text („Pilz, nicht essbar") las sich in dieser Aufzählung falsch — und ein Pilz ist
@@ -90080,6 +90103,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.150', date: '24.12.2026',
+      headline: 'Lina und „Saison“: drei Lücken bei Gift und Tieren geschlossen',
+      summary: 'Sicherheit: Fragst du Lina, was dein Hund im Wald fressen darf, gibt sie aus deinen Funden kein „sammelbar“ und kein „nur nach Pilzkontrolle“ mehr weiter; das gilt für Menschen. Sie nennt nur noch, was giftig ist, und weiss bei jeder Tierfrage, dass unsere Artenliste für Tiere keine Angaben führt. Die Mitteilung „… hat jetzt Saison!“ nennt dieselbe Art wie „Jetzt sammeln“ auf der Startseite; bisher konnte sie einen Pilz oder eine geschützte Art nennen. Und wenn Lina einen Termin oder eine Notiz mit einer falschen Essbarkeit einträgt, warnt die Rückfrage vorher.',
+      user_summary: 'Lina gibt bei Fragen zu Tieren keine Sammeltipps mehr weiter, und die Saison-Mitteilung nennt nur noch Arten, die du sammeln darfst.',
+      user_items: [
+        {emoji:'🐕', bold:'Fragen zu Tieren:', text:' „sammelbar“ gilt für Menschen. Fragst du nach einem Tier, nennt Lina aus deinen Funden nur noch, was giftig ist.'},
+        {emoji:'🔔', bold:'Saison-Mitteilung:', text:' nennt dieselbe Art wie „Jetzt sammeln“. Pilze, giftige und geschützte Arten kommen darin nicht mehr vor.'},
+        {emoji:'📅', bold:'Termine und Notizen von Lina:', text:' Steht darin etwas Giftiges als essbar, warnt die Rückfrage, bevor es gespeichert wird.'},
+      ]
+  },
+  {
     v: 'v33.149', date: '24.12.2026',
       headline: 'Das Scan-Ergebnis spricht deine Sprache',
       summary: 'Scanner: Giftstufe, Warnungen, Gegenprobe und alle Hinweise auf der Ergebniskarte sind jetzt übersetzbar. Bisher standen rund 150 Stellen auch auf Französisch, Italienisch, Englisch und Spanisch fest auf Deutsch, darunter „Tödlich giftig“ und der Hinweis auf Tox Info Suisse. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind; bis dahin steht dort Deutsch wie bisher.',
@@ -90297,15 +90331,6 @@ window.GS_RELEASES = [
         {emoji:'🍄', bold:'Perlpilz:', text:' roh ist er giftig, nur gut gekocht essbar. Der Eintrag heisst nicht mehr „Perlpilz (Essbar)“, sondern „Rötender Perlpilz“.'},
       ],
     },
-  {
-    v: 'v33.127', date: '23.12.2026',
-      headline: 'Die Weissfichte ist neu in der Artenliste — die Art hinter der Zuckerhutfichte',
-      summary: 'Die Zuckerhutfichte ist die Sorte „Conica“ der Weissfichte (Picea glauca); die Liste führt Arten, keine Sorten, deshalb steht jetzt die Weissfichte drin und nennt die Zuckerhutfichte in der Beschreibung. Hoya compacta kommt nicht dazu: es ist eine Sorte der Wachsblume (Hoya carnosa), die schon dreimal in der Liste steht. Jetzt 3\u2019369 Arten in 4\u2019570 Einträgen. Nicht giftig, nicht essbar; Angaben aus eigenem Wissen, nicht von einer Fachperson geprüft. Gemessen: keine bisherige Marke und keine Sperre ändert sich.',
-      user_summary: 'Die Weissfichte, zu der die beliebte kleine Zuckerhutfichte gehört, ist neu in der Artenliste.',
-      user_items: [
-        {emoji:'🌲', bold:'Weissfichte:', text:' die Art hinter der Zuckerhutfichte (Sorte „Conica“) steht jetzt in der Artenliste, mit Pflegehinweis. Sie ist nicht essbar.'},
-      ],
-    },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -90516,7 +90541,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.149';
+var GS_VERSION = 'v33.150';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -105627,12 +105652,16 @@ function _gsLinaSaisonZeile(frage) {
   if (!s || !s.gesamt) return '';
   var giftListe = function (l) { return l.slice(0, GS_LINA_SAISON_GIFT_NENNEN).map(function (e) { return _gsLinaKurz(e.name, 30); }).join(', ') + (l.length > GS_LINA_SAISON_GIFT_NENNEN ? ' +' + (l.length - GS_LINA_SAISON_GIFT_NENNEN) + ' weitere giftige' : ''); };
   var M = gsMonate(false), monat = M[s.monat], teile = [];
+  // brett 97d98e4e: an der FRAGE entschieden, wie die ARTEN-Zeile — bei einer Tierfrage die Tierform (_gsSaisonTierWort)
+  var tier = (typeof _gsLinaTierFrage === 'function') && _gsLinaTierFrage(String(frage || ''));
+  var giftig = tier ? 'giftig für Menschen' : 'giftig';
   // die Marke aus EINER Stelle (_gsSaisonMarke): giftig · geschützt · Pilz (essbar oder nicht) · sammelbar (nur mit Saison jetzt) · nicht zum Sammeln
-  var marke = function (e, spaeter) { return _gsSaisonMarke(e, spaeter).lina; };
+  var marke = function (e, spaeter) { var w = _gsSaisonMarke(e, spaeter).lina; return tier ? _gsSaisonTierWort(w) : w; };
   if (s.zustand === 'ok') {
     var sicht = s.jetzt.slice(0, GS_SAISON_NENNEN);
     teile.push('Saison bei dir (aus deinen Funden, jetzt ' + monat + '): ' + sicht.map(function (e) {
-      var g = [marke(e)];
+      var g = [], mk0 = marke(e);
+      if (mk0) g.push(mk0);
       // B2: „Saison jetzt" steht nur, wenn die Artenliste die Art jetzt in Saison führt; sonst ihre Saison mit „jetzt nicht"
       // (kurz: die Zeile fällt bei einer anderen Frage als erste aus dem gedeckelten Einblick — „Saison" ist die der Artenliste)
       if (e.ganzjaehrig) g.push('Saison jetzt: ganzjährig');
@@ -105641,31 +105670,32 @@ function _gsLinaSaisonZeile(frage) {
       else g.push('ohne Saisonangabe');
       // (lb) S3/S5: bei Früchten die Erntezeit, bei Doldenblütlern die Verwechslung — die Erntezeit nie bei einer giftigen oder
       // geschützten Art (Nachlese zu (ky), N4: dieselbe Regel wie im Block und unter „Später")
-      if (e.fruchtArt && !e.giftig && !e.geschuetzt) g.push(!e.ernteBekannt ? 'Erntezeit nicht bekannt' : ('Erntezeit ' + _gsLinaKurz(e.ernteText, 30) + (e.ernteJetzt ? '' : ' — jetzt nicht')));
+      if (e.fruchtArt && !e.giftig && !e.geschuetzt && !tier) g.push(!e.ernteBekannt ? 'Erntezeit nicht bekannt' : ('Erntezeit ' + _gsLinaKurz(e.ernteText, 30) + (e.ernteJetzt ? '' : ' — jetzt nicht')));
       if (e.dolde && !e.giftig) g.push('Doldenblütler, Verwechslung mit Schierling');
       if (e.fundJetzt != null) g.push('von dir gefunden im ' + monat + ' ' + e.fundJetzt);
       return _gsLinaKurz(e.name, 30) + ' (' + g.join('; ') + ')';
-    }).join('; ') + (s.jetzt.length > sicht.length ? '; ' + _gsSaisonWeitere(s.jetzt.slice(sicht.length), false, true) : '') + '.');
+    }).join('; ') + (s.jetzt.length > sicht.length ? '; ' + _gsSaisonWeitere(s.jetzt.slice(sicht.length), false, true, tier) : '') + '.');
     // was der Deckel weglässt und giftig ist, steht trotzdem da — eine Warnung fällt nie unter „+N weitere"
     var giftWeg = s.jetzt.slice(GS_SAISON_NENNEN).filter(function (e) { return e.giftig; });
-    if (giftWeg.length) teile.push('Ausserdem giftig: ' + giftListe(giftWeg) + '.');
+    if (giftWeg.length) teile.push('Ausserdem ' + giftig + ': ' + giftListe(giftWeg) + '.');
   } else if (s.zustand === 'leer') teile.push('Saison bei dir (aus deinen Funden, jetzt ' + monat + '): keine Art hat gerade Saison.');
   else teile.push('Saison bei dir: nicht geprüft — ' + String(s.grund || '').replace(/[.。]\s*$/, '') + '.');
   // S7: auch unter „Später" trägt jede Art ihre Marke, und „+N weitere" sagt, was darunter ist
   if (s.spaeter.length) teile.push('Später: ' + s.spaeter.slice(0, 3).map(function (e) {
-    return _gsLinaKurz(e.name, 30) + (e.abErnte ? ' Ernte ab ' : ' ab ') + M[e.ab] + ' (' + marke(e, true) + ')';
-  }).join('; ') + (s.spaeter.length > 3 ? '; ' + _gsSaisonWeitere(s.spaeter.slice(3), true, true) : '') + '.');
+    var w = marke(e, true);
+    return _gsLinaKurz(e.name, 30) + (e.abErnte && !tier ? ' Ernte ab ' : ' ab ') + M[e.ab] + (w ? ' (' + w + ')' : '');
+  }).join('; ') + (s.spaeter.length > 3 ? '; ' + _gsSaisonWeitere(s.spaeter.slice(3), true, true, tier) : '') + '.');
   // F6: auch was unter „Später" der Deckel weglässt und giftig ist, steht da
   var spGift = s.spaeter.slice(3).filter(function (e) { return e.giftig; });
-  if (spGift.length) teile.push('Später auch giftig: ' + giftListe(spGift) + '.');
+  if (spGift.length) teile.push('Später auch ' + giftig + ': ' + giftListe(spGift) + '.');
   var nb = [];
   if (s.ohneArt.length) nb.push(s.ohneArt.length + (s.ohneArt.length === 1 ? ' Fund' : ' Funde') + ' ohne eindeutige Art'
-    + (s.ohneArt.some(function (x) { return x.giftigerName; }) ? ' (darunter ein Name, den die Artenliste auch für eine giftige Art führt)' : ''));
+    + (s.ohneArt.some(function (x) { return x.giftigerName; }) ? (tier ? ' (darunter ein Name, den die Artenliste auch für eine für Menschen giftige Art führt)' : ' (darunter ein Name, den die Artenliste auch für eine giftige Art führt)') : ''));
   if (s.ohneDatum) nb.push(s.ohneDatum + (s.ohneDatum === 1 ? ' Fund' : ' Funde') + ' ohne Datum');
   // F4: Arten ohne Saisonangabe — gezählt, die giftigen mit Namen
   if (s.ohneSaison) {
     var osg = s.ohneSaisonArten.filter(function (e) { return e.giftig; });
-    nb.push(s.ohneSaison + (s.ohneSaison === 1 ? ' Art' : ' Arten') + ' ohne Saisonangabe' + (osg.length ? ' (giftig: ' + giftListe(osg) + ')' : ''));
+    nb.push(s.ohneSaison + (s.ohneSaison === 1 ? ' Art' : ' Arten') + ' ohne Saisonangabe' + (osg.length ? ' (' + giftig + ': ' + giftListe(osg) + ')' : ''));
   }
   if (s.ohneHerkunft) nb.push(s.ohneHerkunft + (s.ohneHerkunft === 1 ? ' älterer Eintrag' : ' ältere Einträge') + ' ohne Herkunft');   // Nachlese zu (lb2) (b)
   if (nb.length) teile.push('Nicht bekannt: ' + nb.join(', ') + '.');
@@ -105750,6 +105780,15 @@ function gsLinaEinblick(frageText) {
 }
 window.gsLinaEinblick = gsLinaEinblick;
 
+/** brett 97d98e4e: bei einer Frage zu einem Tier steht der Satz TIERE genau einmal im Kontext — auch ohne ARTEN-Zeile (die Saison-Zeile,
+ *  die SCAN-Zeile und die Pflanzen nennen Arten der Liste; ihre Stufen gelten für Menschen). Ohne Tierfrage bleibt der Kontext, wie er ist. */
+function _gsLinaTierSatzEinmal(ctx, frage) {
+  try {
+    if (typeof _gsLinaTierFrage !== 'function' || !_gsLinaTierFrage(String(frage || '')) || String(ctx).indexOf(GS_LINA_TIER_SATZ) >= 0) return ctx;
+    return ctx + '\n' + GS_LINA_TIER_SATZ;
+  } catch (_) { return ctx; }
+}
+window._gsLinaTierSatzEinmal = _gsLinaTierSatzEinmal;
 function gsLinaContext(frageText){
   try {
     var ctx = '';
@@ -105767,6 +105806,7 @@ function gsLinaContext(frageText){
       ctx += '\n\nKONTEXT: Die Person hat den Einblick in ihre Daten ausgeschaltet — du kennst ihre Pflanzen, Gärten, Scans, Geräte und ihren Ort nicht. Beziehe dich nicht darauf; frag nach, wenn du etwas brauchst.'
         + ' Jahreszeit: ' + ((_m0>=3&&_m0<=5)?'Frühling':(_m0>=6&&_m0<=8)?'Sommer':(_m0>=9&&_m0<=11)?'Herbst':'Winter') + '.';
       try { var _az0 = (typeof _gsLinaArtenZeile === 'function') ? _gsLinaArtenZeile(frageText || '') : ''; if (_az0) ctx += '\n' + _az0; } catch(_){}
+      ctx = _gsLinaTierSatzEinmal(ctx, frageText);
       ctx += '\nREGEL: Zahlen, Daten und Gerätenamen nur aus diesem KONTEXT zitieren. Fehlt ein Wert, sag, dass keiner vorliegt — nichts schätzen, nichts interpolieren.';
       return ctx;
     }
@@ -105796,6 +105836,7 @@ function gsLinaContext(frageText){
       var _az = (typeof _gsLinaArtenZeile === 'function') ? _gsLinaArtenZeile(_sb ? _gsScanChatText(_sb.r, frageText || '') : (frageText || ''), frageText || '') : '';
       if (_az) ctx += '\n' + _az;
     } catch(_){}
+    ctx = _gsLinaTierSatzEinmal(ctx, frageText);
     ctx += '\nREGEL: Zahlen, Daten und Gerätenamen nur aus diesem KONTEXT zitieren. Fehlt ein Wert, sag, dass keiner vorliegt — nichts schätzen, nichts interpolieren.';
     return ctx;
   } catch(_){ return ''; }
@@ -106957,7 +106998,7 @@ async function gsLinaSend(){
     if (window._gsLinaUhr) { clearInterval(window._gsLinaUhr); window._gsLinaUhr = null; }   // LINA-2
   }
   // v30.69: Aktion NACH dem Send-Guard ausführen (kein erneuter callAI; Schreib-Aktionen fragen vorher nach Bestätigung).
-  if (_linaAct) { try { await gsLinaDispatch(_linaAct); } catch(_){} }
+  if (_linaAct) { try { await gsLinaDispatch(_linaAct, text); } catch(_){} }   // die Frage geht mit (brett 3a7d)
 }
 window.gsLinaSend = gsLinaSend;
 
@@ -107244,6 +107285,14 @@ function _gsLinaKarteGiftPruefen(k, txt, w, frage, trotzdem) {
     k.warnung = warn;
     if (w.t) k.optionen.forEach(function (o) { o.knopf = trotzdem; });
   } catch (_) {}
+}
+// brett 3a7d: auch was Lina OHNE Karte in die Daten schreibt — der Text eines Termins, die Notiz einer neuen Pflanze — läuft durch diese
+// Prüfung. Gemessen: „Eibenbeeren essbar, ernten und essen" stand nach einem „Ja" ohne Warnung im Kalender, und die Notiz einer
+// neuen Pflanze zeigte die Rückfrage gar nicht. Gibt die Warnung oder ''. `pflanze`: die gemeinte, auch eine nur genannte ({ name }).
+function _gsLinaTextWarnung(txt, pflanze, frage) {
+  var k = { warnung: '', optionen: [] };
+  _gsLinaKarteGiftPruefen(k, txt, { t: { p: pflanze || {} } }, frage, '');
+  return k.warnung;
 }
 // Gaerten mit genau diesem Namen; `meine` heisst: der Name meint die Liste „Meine Pflanzen" (kein Garten heisst so).
 function _gsLinaGartenWahl(gn) {
@@ -107657,7 +107706,7 @@ function gsLinaKarteTun(mi, oi, nr) {
 }
 window.gsLinaKarteTun = gsLinaKarteTun;
 
-async function gsLinaDispatch(act){
+async function gsLinaDispatch(act, frage){
   if (!act || typeof act.tool !== 'string') return;          // malformed → ignorieren
   var a = (act && act.args) || {};
   var _close = function(){ try { if (typeof closeModal==='function') closeModal('gs-nl-modal'); } catch(_){} };
@@ -107732,11 +107781,15 @@ async function gsLinaDispatch(act){
       // nimmt seit der Prüfung von #359 nur einen eindeutigen, und zwei „Tomate" sind auch „schon da".
       var _schon = false;
       try { var _trA = _gsLinaPflanzenTreffer(nm); _schon = (_trA.name.length + _trA.nick.length) > 0; } catch(_){}
+      // brett 3a7d: die Notiz steht in der Rückfrage, so wie sie gespeichert wird. Warnt die Gegenprobe, kommt die Pflanze ohne sie
+      // dazu: die Person will die Pflanze, die Notiz ist Linas Zusatz.
+      var notizA = _gsLinaKartenText(a.notes, 200), warnA = notizA ? _gsLinaTextWarnung(notizA, { name: nm }, frage) : '';
       var _werA = _gsPerson();   // (ky) Brett 370c: die Person VOR der Rückfrage
       var ok = await gsConfirmModal({ title:'🌱 ' + _gsSatz('Pflanze hinzufügen?'),
-        message: _schon ? _gsSatz('„{1}" steht schon in deinen Pflanzen. Trotzdem ein zweites Mal hinzufügen?', nm) : _gsSatz('Soll ich „{1}" zu Meine Pflanzen hinzufügen?', nm),
-        ok:_gsSatz('Hinzufügen'), cancel:_gsSatz('Abbrechen') });
-      if (ok && _gsLinaNachRueckfrage(_werA)) gsLinaAddPlant(nm, a);
+        message: (_schon ? _gsSatz('„{1}" steht schon in deinen Pflanzen. Trotzdem ein zweites Mal hinzufügen?', nm) : _gsSatz('Soll ich „{1}" zu Meine Pflanzen hinzufügen?', nm))
+          + (warnA ? '\n\n' + _gsSatz('Linas Notiz „{1}" speichere ich nicht:', notizA) + '\n' + warnA : notizA ? '\n\n' + _gsSatz('Notiz: „{1}"', notizA) : ''),
+        ok: warnA ? _gsSatz('Ohne Notiz hinzufügen') : _gsSatz('Hinzufügen'), cancel:_gsSatz('Abbrechen') });
+      if (ok && _gsLinaNachRueckfrage(_werA)) gsLinaAddPlant(nm, { emoji: a.emoji, notes: warnA ? '' : notizA });
       return;
     }
     case 'propose_reminder':
@@ -107806,11 +107859,13 @@ async function gsLinaDispatch(act){
         } else { if (typeof gsToast === 'function') gsToast(_gsLinaWahlOhneKarte(_wN, a.plantName) || _gsSatz('Nicht eingetragen.'), 'info', 4500); return; }
       }
       var wann = (typeof _gsKalDatumKurz === 'function') ? _gsKalDatumKurz(tag) : tag;
+      // brett 3a7d: warnt die Gegenprobe am Termintext, steht die Warnung in der Rückfrage — „Trotzdem eintragen" wie auf den Karten
+      var warnN = _gsLinaTextWarnung(txt, pf || { name: _gsLinaArg(a.plantName) }, frage);
       var _werN = _gsPerson();
       var okN = await gsConfirmModal({
         title: '📅 ' + _gsSatz('Eintragen?'),
-        message: _gsSatz('Soll ich für {1} eintragen: „{2}"?', wann, txt) + (pf ? ' (' + (pf.nick || pf.name) + ')' : '') + (ohnePf ? ' ' + ohnePf : ''),
-        ok: _gsSatz('Eintragen'), cancel: _gsSatz('Abbrechen'), kind: 'default'
+        message: _gsSatz('Soll ich für {1} eintragen: „{2}"?', wann, txt) + (pf ? ' (' + (pf.nick || pf.name) + ')' : '') + (ohnePf ? ' ' + ohnePf : '') + (warnN ? '\n\n' + warnN : ''),
+        ok: warnN ? _gsSatz('Trotzdem eintragen') : _gsSatz('Eintragen'), cancel: _gsSatz('Abbrechen'), kind: warnN ? 'danger' : 'default'
       });
       if (!okN) return;
       if (!_gsLinaNachRueckfrage(_werN)) return;

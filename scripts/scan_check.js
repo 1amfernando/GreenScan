@@ -4533,6 +4533,84 @@ const FAELLE = [
     },
   },
   {
+    // brett 76a4. Die wöchentliche Mitteilung „… hat jetzt Saison!" (gsInitSmartNotifications) hatte eine eigene Regel: `edible` und das
+    // Monatskürzel der APP-Sprache im deutschen Saison-Text, zufällig aus den ersten fünf. Gemessen am 23.12.2026 (main c51bee09, je Monat
+    // alle fünf): 17 von 60 Möglichkeiten ein Pilz (10), ein Doldenblütler (6), eine Art mit Giftstufe (3) oder geschützt (1), im November
+    // alle fünf Pilze; auf Französisch kam sie nur im Mai. Eine Mitteilung trägt keine Warnung — jetzt fragt sie dieselbe Funktion wie die Karte.
+    // Der Massstab hier ist eigen (jeder Eintrag der Art und des Namens), nicht die Funktion der App.
+    name: 'HS7 · Die wöchentliche Saison-Mitteilung nennt die Art, die auch „Jetzt sammeln" zeigt — nie einen Pilz, eine giftige oder geschützte Art, in jeder App-Sprache; ohne Sammel-Art keine',
+    lauf: () => {
+      if (typeof gsInitSmartNotifications !== 'function' || typeof gsInitSmartSeasonTip !== 'function') return { ok: false, warum: 'Mitteilung oder Saison-Tipp fehlt' };
+      const nameEl = document.getElementById('season-tip-name'), kopfEl = document.getElementById('season-tip-kopf');
+      if (!nameEl || !kopfEl) return { ok: false, warum: 'die Saison-Karte fehlt — der Fall misst nichts' };
+      const binom = (lat) => String(lat || '').trim().split(/\s+/).slice(0, 2).join(' ').toLowerCase(), klein = (x) => String(x || '').trim().toLowerCase();
+      const eM = Date.prototype.getMonth, eT = Date.prototype.getDate, N = window.gsNotif, eN = { an: N.isEnabled, zeig: N.show, still: N.stille };
+      const eMarke = window._gsSaisonMarke, eWahl = window._gsSaisonTippWahl, eDet = window.openDetail, eLang = gsI18n.getLang, eWoche = localStorage.getItem('gs_last_tip_week');
+      const f = [], tag = (m, t) => { Date.prototype.getMonth = function () { return m; }; Date.prototype.getDate = function () { return t; }; };
+      let m7 = null, zeigt = true, still = false, geoeffnet = null, wahlen = 0;
+      const melde = () => { m7 = null; localStorage.removeItem('gs_last_tip_week'); gsInitSmartNotifications(); return m7; };
+      const karte = () => { nameEl.textContent = ''; kopfEl.textContent = ''; gsInitSmartSeasonTip(); return { name: nameEl.textContent.split(' · ')[0], sammeln: /sammeln/i.test(kopfEl.textContent) }; };
+      try {
+        N.isEnabled = () => true; N.stille = () => ({ aktiv: still, grund: still ? 'stille' : null, bis: null });
+        N.show = (o) => { m7 = o; return zeigt; };
+        window.openDetail = (id) => { geoeffnet = id; };
+        // (a) ein Jahr in Wochen: dieselbe Art wie die Karte, und nichts darunter, wovor die Liste warnt
+        const wochen = { gemeldet: 0, anders: [], schlecht: [], arten: {} };
+        for (let w = 0; w < 53; w++) {
+          const d = new Date(2026, 0, 1 + 7 * w), m = eM.call(d), t = eT.call(d); tag(m, t);
+          const k = karte(), o = melde(), wo = t + '.' + (m + 1) + '. ';
+          if (!!o !== k.sammeln) { wochen.anders.push(wo + (o ? '„' + o.body + '" ohne Sammel-Tipp auf der Karte' : 'keine Mitteilung, die Karte sagt „' + k.name + '"')); if (!o) continue; }
+          if (!o) continue;
+          wochen.gemeldet++;
+          if (o.body.indexOf(k.name + ' ') !== 0) wochen.anders.push(wo + '„' + o.body + '" — die Karte zeigt „' + k.name + '"');
+          const sp = DB.filter((s) => s && s.name && o.body.indexOf(s.name + ' ') === 0).sort((x, y) => y.name.length - x.name.length)[0];
+          if (!sp) { wochen.schlecht.push(wo + '„' + o.body + '" nennt keine Art der Liste'); continue; }
+          wochen.arten[sp.name] = 1;
+          const gr = DB.filter((e) => e && ((binom(sp.lat).indexOf(' ') > 0 && binom(e.lat) === binom(sp.lat)) || klein(e.name) === klein(sp.name))), warum = [];
+          if (gr.some((e) => /pilz/i.test(String(e.cat || '')))) warum.push('Pilz');
+          if (gr.some((e) => e.toxic === true || Number(e.tox) > 0)) warum.push('Giftstufe');
+          if (gr.some((e) => e.protected || /geschützt/i.test(String(e.warning || '')))) warum.push('geschützt');
+          if (gr.some((e) => /apiaceae|umbellifer/i.test(String(e.fam || '')))) warum.push('Doldenblütler');
+          if (gr.some((e) => e.edible !== true)) warum.push('nicht essbar');
+          if (warum.length) wochen.schlecht.push(wo + sp.name + ' (' + warum.join(', ') + ')');
+        }
+        if (wochen.anders.length) f.push('(a) in ' + wochen.anders.length + ' Wochen etwas anderes als die Karte: ' + wochen.anders.slice(0, 3).join(' | '));
+        if (wochen.schlecht.length) f.push('(a) in ' + wochen.schlecht.length + ' Wochen eine Art, vor der die Liste warnt: ' + wochen.schlecht.slice(0, 4).join(' | '));
+        if (wochen.gemeldet < 45) f.push('(a) nur ' + wochen.gemeldet + ' von 53 Wochen mit Mitteilung — der Fall misst kaum etwas');
+        // (b) ein Tipp auf die Mitteilung öffnet genau diese Art — dort stehen die Warnungen
+        tag(0, 15); const b = melde(), kb = karte(), spB = DB.find((s) => s && s.name === kb.name);
+        if (!b || typeof b.ziel !== 'function') f.push('(b) ein Tipp auf die Mitteilung führt nirgends hin');
+        else { b.ziel(); if (!spB || geoeffnet !== spB.id) f.push('(b) der Tipp öffnet ' + geoeffnet + ' statt ' + (spB && spB.id)); }
+        // (c) in jeder App-Sprache, mit dem Monat in dieser Sprache
+        const ohne = [];
+        for (const s of ['de', 'fr', 'it', 'en', 'es']) { gsI18n.getLang = () => s; const o = melde(); if (!o) { ohne.push(s); continue; } if (o.body.indexOf(gsMonate()[0]) < 0) ohne.push(s + ' ohne Monat: ' + o.body); }
+        gsI18n.getLang = eLang;
+        if (ohne.length) f.push('(c) im Januar fehlt die Mitteilung oder ihr Monat: ' + ohne.join(' | '));
+        // (d) gibt es nichts zu sammeln, sagt die Karte „in der Natur" — und eine Mitteilung gibt es nicht
+        window._gsSaisonMarke = () => ({ k: 'ansehen' });
+        const kd = karte(), od = melde(); window._gsSaisonMarke = eMarke;
+        if (!kd.name || kd.sammeln) f.push('(d) der Zustand „nichts zu sammeln" ist nicht hergestellt: ' + JSON.stringify(kd));
+        else if (od) f.push('(d) nichts ist sammelbar, und trotzdem geht hinaus: „' + od.body + '"');
+        // (e) in der Stille-Zeit wird nicht einmal gerechnet; (f) eine Woche gilt erst als gemeldet, wenn die Meldung wirklich erschien
+        window._gsSaisonTippWahl = function () { wahlen++; return eWahl.apply(this, arguments); };
+        still = true; const oe = melde(); const inStille = wahlen; still = false;
+        if (oe || inStille) f.push('(e) in der Stille-Zeit ' + (oe ? 'geht eine Mitteilung hinaus' : inStille + '× gerechnet'));
+        zeigt = false; const o1 = melde(), nachNein = localStorage.getItem('gs_last_tip_week'); zeigt = true; const o2 = melde(), nachJa = localStorage.getItem('gs_last_tip_week');
+        m7 = null; gsInitSmartNotifications(); const zweite = m7;
+        if (!o1 || nachNein) f.push('(f) eine nicht gezeigte Mitteilung gilt als gezeigt (' + nachNein + ')');
+        if (!o2 || !nachJa || zweite) f.push('(f) je Woche eine: ' + (zweite ? 'die zweite geht auch hinaus' : 'die erste wird nicht gemerkt'));
+        if (!wahlen) f.push('(e) die Zählung sieht keine einzige Wahl — sie misst nichts');
+        if (f.length) return { ok: false, warum: f.join(' · ') };
+        return { ok: true, info: wochen.gemeldet + ' von 53 Wochen gemeldet, ' + Object.keys(wochen.arten).length + ' Arten, jede wie auf der Karte · Tipp öffnet die Art · fünf Sprachen · nichts zu sammeln: keine · Stille: nicht gerechnet' };
+      } finally {
+        Date.prototype.getMonth = eM; Date.prototype.getDate = eT; N.isEnabled = eN.an; N.show = eN.zeig; N.stille = eN.still;
+        window._gsSaisonMarke = eMarke; if (eWahl) window._gsSaisonTippWahl = eWahl; window.openDetail = eDet; gsI18n.getLang = eLang;
+        if (eWoche === null) localStorage.removeItem('gs_last_tip_week'); else localStorage.setItem('gs_last_tip_week', eWoche);
+        try { gsInitSmartSeasonTip(); } catch (_) {}   // die Karte wieder auf den echten Tag
+      }
+    },
+  },
+  {
     // Gegnerische Prüfung (16.11.2026): ohne Artenliste versucht es der Saison-Tipp 40 × alle 800 ms
     // und gibt dann auf. Kam die Liste erst danach (zweiter Ladeversuch über 32 s), zeichnete
     // gsArtenNachgeladen nur den Tagesplan neu — die Saison-Karte blieb leer, bis zum nächsten Weg auf
