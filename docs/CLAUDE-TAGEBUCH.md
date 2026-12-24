@@ -246,6 +246,16 @@ Bedingung in der Rechnung, sonst stimmt „N von M" nicht und Lina wird blind.
 > Prüfstand: `nutzersicht_check` E25 (das Band) und E25b (die Frage), ausgeliefert unter `https://green-scan.ch`, mit antwortendem Server; 17 Gegenproben. Beide Hälften sind eigene
 > Commits: Jede lässt sich allein zurücknehmen, und jeder Fall misst nur seine.
 
+> **Ein Zustand, der die nächste Handlung verändert, steht auf dem Bildschirm, solange er gilt** (v33.166). „Zweites Foto“ merkt sich die Fotos des letzten Scans und schickt sie mit dem
+> nächsten zusammen an die KI, mit dem Satz „Du erhältst 2 Fotos der GLEICHEN Art … Kombiniere die Informationen“. Gesagt hat das ein Hinweis, der nach dreieinhalb Sekunden verschwand;
+> gegolten hat es drei Minuten, auch nach einem Umweg über die Startseite. Wer weiterging und eine andere Pflanze fotografierte, bekam eine Bestimmung aus zwei Pflanzen. Drei Lehren:
+> 1. **Eine Meldung ist keine Anzeige.** Sie sagt, was gerade geschah. Was danach noch gilt, braucht einen Ort, an dem es steht, und dort auch den Knopf, der es beendet („Andere Art“).
+> 2. **Anzeige und Wirkung lesen dieselbe Rechnung.** `_gsRescanFotos()` sagt der Leiste, was sie zeigt, und `analyzeImage`, was mitgeht. Zwei Prüfungen derselben drei Minuten wären
+>    wieder zwei Zustände. Deshalb übernimmt „Foto dazu“ die alten Fotos in seine eigene Liste, und ein Rest aus einer früheren Sammlung geht nicht mit.
+> 3. **Wer eine Liste leert, zeichnet ihre Anzeige neu.** Beim Abmelden wurde die Liste der gesammelten Fotos geleert, die Leiste nicht: Die nächste Person sah die Vorschaubilder.
+>
+> Prüfstände: `scan_check` „Zweites Foto · …“, `sicherheit_check` 98_schluss_e „Abmelden · Scanner“, 14 Gegenproben.
+
 ## 4d · Die Android-Huelle — `android/`, Anleitung in `android/README.md`
 
 Seit v33.49 gibt es GreenScan als **APK**. Wer daran arbeitet, muss fuenf Dinge

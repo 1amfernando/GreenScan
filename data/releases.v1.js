@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.147', date: '24.12.2026',
+      headline: 'Lina versteht Notfälle auf Mundart',
+      summary: 'Sicherheit: Lina, der Scan-Chat, der Chat ohne Internet und die Menü-Suche erkennen einen Notfall jetzt auch auf Mundart. „S Maitli het Goldregeschote im Mul gha“ zeigt sofort die 145. Dazu kommen Haushaltsmittel („Mein Kind hat Putzmittel getrunken“), zu viele Tabletten und Sätze wie „Es geht mir schlecht nach den Pilzen“. Mundart hat keine feste Schreibweise: Erkennt Lina einen Satz nicht, ruf im Zweifel trotzdem an.',
+      user_summary: 'Schreib, wie du sprichst: Einen Notfall erkennt Lina jetzt auch auf Mundart.',
+      user_items: [
+        {emoji:'🆘', bold:'Notfall auf Mundart:', text:' „S Maitli het Goldregeschote im Mul gha“ zeigt sofort die 145.'},
+        {emoji:'🧴', bold:'Auch bei Putzmitteln:', text:' „Mein Kind hat Putzmittel getrunken“ oder zu viele Tabletten bringen die Nummer ebenfalls.'},
+        {emoji:'📞', bold:'Im Zweifel anrufen:', text:' Lina erkennt nicht jeden Satz. Die 145 ist rund um die Uhr da.'},
+      ]
+  },
+  {
     v: 'v33.146', date: '24.12.2026',
       headline: 'Lina warnt öfter, wenn eine Antwort Gift verharmlost',
       summary: 'Sicherheit: Linas Gift-Gegenprobe las bisher vor allem Zusagen zum Essen. Neu warnt sie auch oft, wenn eine Antwort eine giftige Art zum Sammeln freigibt, sie harmlos nennt oder auf „Ist das giftig?“ nur „Nein“ sagt, und sie kennt viele Pflanzennamen auf Französisch, Italienisch, Englisch und Spanisch. Das gilt im Gespräch mit Lina, im Scan-Chat und auf Linas Karten. Gemessen an 600 neuen Frage-Antwort-Paaren: Bei 97 von 200 falschen Entwarnungen kommt eine Warnung (vorher 13), bei harmlosen Antworten einmal zu Unrecht. Jede zweite falsche Entwarnung bleibt also ohne Hinweis. Prüfstand: sensor_check „Lina 28“.',
