@@ -171,17 +171,28 @@ mehr besteht, kommt als „behoben“ in deine Antwort statt in den Code. Vor je
 jemanden ausser `focused-volta` (siehe 28), lass den Punkt weg und schreib es dazu. Die Texte: `node scripts/austausch.mjs zeige <id>`.
 
 ## 28 · 44 fertige Reparaturen auf die Webseite bringen (C1, vor allem anderen)
-Auf `origin/claude/focused-volta-3uhkvp` liegen seit dem 23.12. 44 fertige Punkte aus neun Bereichen, je mit Prüfstand. Sie kamen nie auf
-`main`, weil `main` weitergezogen ist. Das ist mehr als ein Drittel aller offenen Befunde.
-1. Neuer Branch `claude/codex-bauen-28` von `origin/main`, dann `git merge origin/claude/focused-volta-3uhkvp`. Konflikte: `index.html` (8 Stellen), `sw.js`,
-   `data/releases.v1.js`, `STATUS.md`, `docs/CLAUDE-TAGEBUCH.md`, `scripts/nutzersicht_check.js`. Den fremden Branch änderst du nicht.
-2. Bei jeder Stelle beide Absichten lesen und beide erhalten. An Gift, Notfall und Warnungen gewinnt immer die Fassung von `main`.
-   Die Versionsnummer v33.141 dieses Branches ist vergeben: Version, Release-Eintrag und Cache-Name bleiben auf dem Stand von `main`.
-3. Prüfe auch, was ohne Konflikt zusammenfloss: Für jede Funktion, die beide Seiten geändert haben, der Vergleich alt gegen neu im Browser. Alle
-   Prüfstände, die der Branch geändert hat, lokal grün, dazu `node --check` für jede Skriptdatei.
-4. Gegenprobe an der Sicherheitslinie: `_gsNotfallStufe` auf deinen 1000 Sätzen, `_gsLinaSicherheit` auf deinen 162 Paaren und Stufe, essbar und giftig für alle
-   Einträge der Liste sind gleich wie auf `main`.
-5. PR als Entwurf mit der Liste der 44 Punkte. Was sich nicht sauber zusammenführen lässt, kommt heraus und wird benannt.
+Auf `origin/claude/focused-volta-3uhkvp` liegen seit dem 23.12. fertige Punkte aus neun Bereichen, je mit Prüfstand. **Neu seit dem 24.12., 23:40 UTC:
+kein Merge des ganzen Branches mehr** (13 Konfliktstellen in `index.html`, deine Antwort `567e0143`), sondern Commit für Commit auf dem heutigen `main`.
+Einzeln gemessen gegen `96f0dc4c`: Von 62 Commits passen 31 ohne Konflikt. Bei den übrigen liegt der Konflikt meist nur im Prüfstand.
+
+| Paket | Commits (in dieser Reihenfolge, `git cherry-pick -x`) |
+|---|---|
+| 28a Abgleich und Abmelden | `23ad0a9c 5f3996c4 30ec4685 abaddf2c c73ce303 77eed4b9 0f32c91d d8e28204 48eedff1 fb0d1c70 0cdcc743` |
+| 28b Karte, Glocke, Suche | `18c84a80 8f008448 56e70e3d 3347b1e6 338c2270 ee283b3c 5440268a da9dc5cc` |
+| 28c Datum und Frost | `53ad796f 8728d807 5d9646f9 0f675e3c b6537d43 ef5a6fef` |
+| 28d Speicher, Ernte, Rest | `3a2d4e01 ad5dcb28 d6b23728 3c51af4b 6da41ad6 f10983f9` |
+| 28e Lesbarkeit | `bafc904a 3774d7d2 c02af572 30468dcd 2240606e`; totes CSS (`24fdb3fe`) auf heutigem Stand neu messen |
+| 28f Android-Hülle | `018d55c9 36c5ad23 b2a15efb 03e6e406` |
+| 28g Gift, allein | `699d084b` |
+
+1. Je Paket ein Branch `claude/codex-bauen-28a` usw. von `origin/main` und ein PR als Entwurf. Den fremden Branch änderst du nicht.
+2. **Zuerst messen, ob der Fehler auf `main` noch da ist:** Der Prüfstand-Fall des Commits muss auf heutigem `main` rot sein. Ist er grün, hat jemand
+   den Fehler schon behoben (seit v33.157 und v33.158 vor allem bei 28a möglich). Dann fällt der Commit weg und wird im PR genannt.
+3. Bei Konflikten beide Absichten erhalten. An Gift, Notfall, Warnungen und Konto-Trennung gewinnt die Fassung von `main`.
+4. **Nicht übernehmen:** Kamera (`b9324f9b`, `9f021a7c`; `a8fa5a1f` nur nach neuer Messung), denn dort baut die Sitzung Hauptfunktionen gerade. Ebenso die
+   Commits mit Version, Release-Zeile und Zähler (`4794e408 f4d6280b b84d7131`) und `7c6cd0c2`. Reine Prüfstand-Commits nur, wenn dein Paket sie braucht.
+5. Gegenprobe an der Sicherheitslinie je Paket: `_gsNotfallStufe` auf deinen 1000 Sätzen, `_gsLinaSicherheit` auf deinen 162 Paaren und Stufe, essbar und giftig für alle
+   Einträge der Liste sind gleich wie auf `main`. Bei 28g darf nichts leiser werden.
 
 ## 29 · Schwacher Empfang und Start (C2)
 - `2026-11-11-1243`: `networkFirst` in `sw.js` wartet ohne Frist, mit einem Balken Empfang bleibt die Seite weiss. Nach kurzer Frist die App aus dem
@@ -256,7 +267,7 @@ vierfach gedrosseltem Prozessor. Die Rechnung läuft in kurzen Stücken, damit d
 ## 37 · Der Garten über vier Jahre (C2)
 Heute endet der Plan nach einem Jahr und nennt nur einen Satz für das nächste. Bau den Mehrjahresplan: vier Jahre, jedes Beet, mit Nährstoffbedarf (`GS_P4_BAU`), Anbaupausen je
 Familie (jede Zahl mit Quelle), Mehrjährigem, das stehen bleibt, Gründüngung und den Wünschen in jedem Jahr. Das ist eine Suche über alle Jahre
-gemeinsam: Jahr für Jahr einzeln zu planen, führt in Sackgassen. Zeig das mit einem Beispiel. Ansicht: ein Jahresregler im Beetplan und in der Simulation, je Beet die Kette der
+gemeinsam: Jahr für Jahr einzeln zu planen, führt in Sackgassen. Zeig das mit einem Beispiel. Ansicht (im Beetplan erst nach dem nächsten Merge der Planer-Sitzung, sie verschiebt dort gerade Kulturen; die Simulation ist frei): ein Jahresregler im Beetplan und in der Simulation, je Beet die Kette der
 Kulturen mit Grund. Bestand und Vorgeschichte zählen als Jahr 0. Speichern im Plan selbst, alte Pläne öffnen unverändert. Dazu der offene Punkt aus
 `docs/PLANER-V4.md` §5: Der Kalender kennt auch Vor- und Nachkulturen.
 

@@ -21,15 +21,17 @@ Jede Spur ist ein eigener Codex-Thread mit eigener Arbeitskopie (Worktree) und e
 Läuft nur ein Thread, gilt diese Reihenfolge: **45, 35, 28, 36, 46, 42, 48, 23, 37, 52, 24, 51, 38, 47, 43, 49, 39, 50, 40, 44, 41, 29, 25, 32, 30, 26, 31, 33, 34, 7, 8**, dann 11, 17, 13, 22, 9, 27, 15,
 12, 14, 10, 18, 16, 19, 20, danach 8, 6 und 21 im Wechsel. Bauen geht vor, und die grossen Pakete 35 bis 52 gehen vor den kleinen. Während eine CI läuft, wartest du nicht: nimm den nächsten Auftrag. Aufträge 1 bis 5 und der erste Durchgang von 6 sind fertig (24.12.2026) und nachgemessen.
 
-## Worauf zu warten ist (Koordination, 24.12.2026, 11:35 UTC)
+## Worauf zu warten ist (Stand 24.12.2026, 23:40 UTC, `main` = v33.165)
 
-| Auftrag | Bauen erst, wenn auf `main` steht | Bis dahin |
+**Frei geworden:** 23 (v33.155 ist da), 24 (v33.154), 28 in Paketen 28a bis 28g (Ampel ist da), 39, 40 und die Ansichten von 36 (Planer-Paket v33.159 ist da).
+
+| Auftrag | Bauen erst, wenn | Bis dahin |
 |---|---|---|
-| 23 Notfälle | v33.155 („Notfall 3“) | Regeln als Datei schreiben und an deinen 1000 Sätzen messen |
-| 24 Lina bei zwei Arten | v33.154 | Fälle vorbereiten |
-| 26 `GS_TIER` | Fernandos Ja | nur Vorschlag mit Quellen als Datei |
-| 28 Sammelscheibe | Ampel (PR 446, ändert `gsCreateMap`) für den Abschluss | alles andere zusammenführen, Entwurf öffnen |
-| 39, 40 und Ansichten von 36, 37 | Planer-Paket (`gsBeetZoom`, vorgesehen v33.159) | die Rechnungen bauen |
+| 26 `GS_TIER` | Fernando Ja sagt | nur Vorschlag mit Quellen als Datei |
+| 37, nur der Jahresregler im Beetplan | die Planer-Sitzung ihr nächstes Paket gemergt hat | Rechnung und Simulation bauen |
+| Kamera im Scanner | die Sitzung Hauptfunktionen dort fertig ist | nicht anfassen |
+
+Die Planer-Sitzung arbeitet an `_gsBB*` und `gsBeet*` (Kulturen verschieben, Pflanz-Begleiter, Ferien-Rechner). Diese Funktionen änderst du nicht, aufrufen darfst du sie.
 
 An Gift und Notfall: ein Thema je PR, nichts wird leiser, Fehlalarme gezählt. Die übrigen Pakete dürfen 8 bis 12 Behebungen haben. Ist etwas gesperrt, nimm den nächsten Auftrag.
 
