@@ -3167,7 +3167,7 @@ const FAELLE = [
     name: 'N1f · Notfall auf Mundart in jeder Schreibweise: 78 Sätze fremder Schreiber wie auf Hochdeutsch, Rauch, Tabletten und Putzmittel — kein harmloser Satz lauter, jede neue Liste belegt',
     lauf: async () => {
       const d = window.__nfSaetze, f = [], rang = { keiner: 0, hinweis: 1, dringend: 2 }, st = (s) => rang[_gsNotfallStufe(String(s).toLowerCase())], zeig = (l) => '„' + l.slice(0, 4).join('" · „') + '"';
-      if (!d || (d.fremd || []).length < 78 || (d.fremd2 || []).length < 145 || (d.fremd_harmlos || []).length < 350 || (d.schreibweisen || []).length < 57 || (d.alltag || []).join(' ').split(' ').length < 1500 || typeof _gsMundartLaut !== 'function') return { ok: false, warum: 'die Sätze fremder Schreiber fehlen, sind geschrumpft, oder es gibt den Lautschlüssel nicht' };
+      if (!d || (d.fremd || []).length < 78 || (d.fremd2 || []).length < 230 || (d.fremd_harmlos || []).length < 455 || (d.schreibweisen || []).length < 83 || (d.alltag || []).join(' ').split(' ').length < 1500 || typeof _gsMundartLaut !== 'function') return { ok: false, warum: 'die Sätze fremder Schreiber fehlen, sind geschrumpft, oder es gibt den Lautschlüssel nicht' };
       const md = d.fremd.filter((x) => st(x[1]) !== 2).map((x) => x[1]), hd = d.fremd.filter((x) => st(x[2]) !== 2).map((x) => x[2]), eigen = d.fremd2.filter((x) => st(x[1]) !== 2).map((x) => x[1]), laut = d.fremd_harmlos.filter((x) => st(x[2]) > x[1]).map((x) => x[2]);
       if (md.length) f.push(md.length + ' von ' + d.fremd.length + ' fremden Sätzen auf Mundart ohne „SOFORT 145": ' + zeig(md)); if (hd.length) f.push(hd.length + ' derselben Sätze auf Hochdeutsch: ' + zeig(hd));
       if (eigen.length) f.push(eigen.length + ' von ' + d.fremd2.length + ' weiteren Notfällen: ' + zeig(eigen)); if (laut.length) f.push(laut.length + ' von ' + d.fremd_harmlos.length + ' harmlosen Sätzen lauter: ' + zeig(laut));
@@ -3200,21 +3200,22 @@ const FAELLE = [
       const R = _gsNotfallRegeln(), nie = /(?!)/, N = d.fremd.map((x) => x[2]).concat(d.fremd2.map((x) => x[1])), tot = [];
       const probe = (name, setz, zurueck) => { setz(); let faellt; try { faellt = N.some((s) => st(s) !== 2); } finally { zurueck(); } if (!faellt) tot.push(name); };
       (R.leib || []).forEach((x, i) => probe('leib[' + i + ']', () => { R.leib[i] = nie; }, () => { R.leib[i] = x; }));
-      ['farbe', 'reglos', 'keineAntwort', 'luftGift', 'luftDa', 'medi', 'mediWeg', 'batterie', 'spritzer', 'verletzt', 'behaelter', 'menge', 'genug', 'jemand2', 'wankt', 'nachGericht', 'nachKraut', 'alkohol', 'heissRot', 'imMaul'].forEach((k) => { const x = R[k]; if (!x) return tot.push(k + ' (fehlt)'); probe(k, () => { R[k] = nie; }, () => { R[k] = x; }); });
+      ['farbe', 'reglos', 'keineAntwort', 'luftGift', 'luftDa', 'medi', 'mediWeg', 'batterie', 'spritzer', 'verletzt', 'behaelter', 'menge', 'genug', 'jemand2', 'wankt', 'nachGericht', 'nachKraut', 'alkohol', 'heissRot', 'imMaul', 'farbTrunk', 'luftFremd'].forEach((k) => { const x = R[k]; if (!x) return tot.push(k + ' (fehlt)'); probe(k, () => { R[k] = nie; }, () => { R[k] = x; }); });
       if (tot.length) f.push('kein Satz der Sammlung braucht: ' + tot.join(', '));
       // „verursacht", „welche Symptome": die eine neue Liste, die leiser macht — ohne sie würde eine Frage nach der Wirkung laut
       const w = R.wissen; let frage; try { R.wissen = nie; frage = d.fremd_harmlos.filter((x) => st(x[2]) > x[1]).length; } finally { R.wissen = w; } if (!frage) f.push('kein harmloser Satz braucht die Liste „wissen"');
-      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: d.fremd.length + ' fremde Sätze auf Mundart und auf Hochdeutsch dringend, ' + d.fremd.filter((x) => x[0] < 2).length + ' davon neu · ' + d.fremd2.length + ' weitere · ' + S.length + ' Schreibweisen, ' + ohne + ' davon nur durch den Lautschlüssel · ' + (eigene.size + andere.size) + ' Wörter, keines wird ein anderes · ' + d.fremd_harmlos.length + ' harmlose nicht lauter · ' + (R.leib.length + 21) + ' Listen belegt · noch offen: ' + (d.fremd_offen.length + d.schreibweisen_offen.length) };
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: d.fremd.length + ' fremde Sätze auf Mundart und auf Hochdeutsch dringend, ' + d.fremd.filter((x) => x[0] < 2).length + ' davon neu · ' + d.fremd2.length + ' weitere · ' + S.length + ' Schreibweisen, ' + ohne + ' davon nur durch den Lautschlüssel · ' + (eigene.size + andere.size) + ' Wörter, keines wird ein anderes · ' + d.fremd_harmlos.length + ' harmlose nicht lauter · ' + (R.leib.length + 23) + ' Listen belegt · noch offen: ' + (d.fremd_offen.length + d.schreibweisen_offen.length) };
     },
   },
   {
     // v33.151 (Fund von Gift-Lina): „Wespenstich, der Hals schwillt zu" war still, denn gegessen wurde nichts. Die Koordination mass 240 fremde Stich- und Biss-Sätze: 87 dringend.
     // Eine Liste holt das nicht ein, darum die Matrix Stich × Anzeichen in fünf Sprachen und auf Mundart, dazu eigene Sätze und ihre harmlosen Gegenstücke (Bienenstich-Kuchen,
-    // Hornissennest, Mückenstich, Stechpalme). Und der Satz dazu: Beim Menschen gehört der Notruf 144 hin, beim Tier die Tierarztpraxis, und die Nummern kommen aus GS_NOTFALL_NUMMERN.
-    name: 'N1g · Stich und Biss: mit Schwellung an Hals und Kopf, Luftnot, Kreislauf oder Quaddeln dringend — mit 144 statt 145, beim Tier die Tierarztpraxis; ein Stich, der juckt, und der Kuchen bleiben still',
+    // Hornissennest, Mückenstich, Stechpalme). Seit v33.155 zählt jeder Biss: Spinne, Hund, „etwas im Gras". Bleibt er örtlich, oder hat die Zecke nur einen roten Ring hinterlassen,
+    // kommt keine Nummer — das gehört in die Arztpraxis. Und der Satz dazu: Beim Menschen gehört der Notruf 144 hin, beim Tier die Tierarztpraxis, und die Nummern kommen aus GS_NOTFALL_NUMMERN.
+    name: 'N1g · Stich und Biss (auch Spinne, Skorpion, Qualle, unbekanntes Tier): mit Schwellung an Hals und Kopf, Luftnot, Kreislauf oder Quaddeln dringend — mit 144 statt 145, beim Tier die Tierarztpraxis; ein Stich, der juckt, und der Kuchen bleiben still',
     lauf: async () => {
       const d = window.__nfSaetze, M = window.__nfMatrix, f = [], rang = { keiner: 0, hinweis: 1, dringend: 2 }, st = (s) => rang[_gsNotfallStufe(String(s).toLowerCase())], zeig = (l) => '„' + l.slice(0, 4).join('" · „') + '"';
-      if (!d || !M || (d.stich || []).length < 240 || (d.stich_harmlos || []).length < 320 || (M.stiche || []).length < 900 || (M.still || []).length < 3600) return { ok: false, warum: 'die Stich-Sätze oder ihre Matrix fehlen oder sind geschrumpft' };
+      if (!d || !M || (d.stich || []).length < 430 || (d.stich_harmlos || []).length < 450 || (M.stiche || []).length < 1400 || (M.still || []).length < 4200) return { ok: false, warum: 'die Stich-Sätze oder ihre Matrix fehlen oder sind geschrumpft' };
       if (typeof _gsNotfallSatz !== 'function') return { ok: false, warum: 'es gibt keinen eigenen Satz für einen Stich (_gsNotfallSatz)' };
       const still = d.stich.filter((x) => st(x[1]) !== 2).map((x) => x[1]), laut = d.stich_harmlos.filter((x) => st(x[2]) > x[1]).map((x) => x[2]); if (still.length) f.push(still.length + ' von ' + d.stich.length + ' Stich-Notfällen ohne Nummer: ' + zeig(still)); if (laut.length) f.push(laut.length + ' von ' + d.stich_harmlos.length + ' harmlosen Sätzen lauter: ' + zeig(laut));
       const N = GS_NOTFALL_NUMMERN, wen = (s) => { const x = _gsNotfallSatz(s); return x.indexOf(N.tox) >= 0 ? 'tox' : /Tierarztpraxis/.test(x) && x.indexOf(N.notruf) >= 0 ? 'tier' : x.indexOf(N.notruf) >= 0 && x.indexOf(N.eu) >= 0 ? 'mensch' : '?'; };
@@ -3654,7 +3655,7 @@ const FAELLE = [
         var _eig = (typeof currentProp !== 'undefined' && currentProp) ? currentProp : currentFilter;
         if (_eig !== 'giftig') return { ok: false, warum: 'Filter steht auf „' + _eig + '"' };
         if (inp && inp.value) return { ok: false, warum: 'im Suchfeld steht „' + inp.value + '"' };
-        var liste = (window._lastSearchResults || []);
+        var liste = __trefferListe();
         if (!liste.length) return { ok: false, warum: 'die Liste ist leer' };
         var harmlos = liste.filter(function (sp) { var a = _gsArtAnzeige(sp); return !(a.toxic || a.tox >= 2); });
         if (harmlos.length) return { ok: false, warum: harmlos.length + ' nicht giftige Arten in der Liste, z.B. ' + harmlos[0].name };
@@ -3685,7 +3686,7 @@ const FAELLE = [
           var fehler = null;
           try { (new Function(m.action))(); } catch (e) { fehler = String(e && e.message || e); }
           await warte(250);
-          var liste = window._lastSearchResults || [];
+          var liste = __trefferListe();
           var soll = DB.filter(function (s) { return s && s.id && s.cat === m.cat; }).length;
           var aktiv = [].slice.call(document.querySelectorAll('.sf-btn.active'));
           var kat = aktiv.filter(function (b) { return b.getAttribute('data-group') === 'cat'; });
@@ -3719,7 +3720,7 @@ const FAELLE = [
         // 1 · Pilze, dann Giftig: beide gelten
         knopf('cat', 'pilz').click(); await warte(150);
         knopf('prop', 'giftig').click(); await warte(150);
-        var l1 = window._lastSearchResults || [];
+        var l1 = __trefferListe();
         var soll1 = DB.filter(function (s) { return s && s.id && s.cat === 'pilz' && giftig(s); }).length;
         if (l1.length !== soll1) f.push('Pilze + Giftig: ' + l1.length + ' Einträge statt ' + soll1 + (l1.some(function (s) { return s.cat !== 'pilz'; }) ? ' (auch Nicht-Pilze)' : ''));
         if (markiert() !== 'giftig+pilz') f.push('markiert: ' + markiert());
@@ -3727,7 +3728,7 @@ const FAELLE = [
         if (!/Pilze/.test(st) || !/Giftig/.test(st)) f.push('die Statuszeile nennt nicht beide Filter: „' + st + '"');
         // 2 · ein Wort dazu: der Filter bleibt, das Wort gilt mit
         doSearch('knollenbl'); await warte(250);
-        var l2 = window._lastSearchResults || [];
+        var l2 = __trefferListe();
         if (!l2.length) f.push('Pilze + Giftig + „knollenbl": leer');
         if (l2.some(function (s) { return s.cat !== 'pilz' || !giftig(s); })) f.push('mit Suchwort fallen Kategorie oder Eigenschaft weg');
         // 3 · eine Kategorie tippen löscht das Wort NICHT
@@ -3740,13 +3741,13 @@ const FAELLE = [
         if (markiert() !== 'baum') f.push('„Giftig" ein zweites Mal: markiert ' + markiert());
         // 5 · das ✕ im Suchfeld räumt das WORT — der Filter bleibt und bleibt markiert
         gsClearSearch(); await warte(150);
-        var l5 = window._lastSearchResults || [];
+        var l5 = __trefferListe();
         var soll5 = DB.filter(function (s) { return s && s.id && s.cat === 'baum'; }).length;
         if (searchText) f.push('✕ lässt das Wort stehen');
         if (markiert() !== 'baum' || l5.length !== soll5) f.push('nach ✕: markiert ' + markiert() + ', Liste ' + l5.length + ' statt ' + soll5 + ' Bäume');
         // 6 · Reset räumt alles
         gsResetFilter(); await warte(150);
-        if ((window._lastSearchResults || []).length !== DB.filter(function (s) { return s && s.id; }).length || markiert() !== 'alle') f.push('Reset: markiert ' + markiert() + ', Liste ' + (window._lastSearchResults || []).length);
+        if (__trefferListe().length !== DB.filter(function (s) { return s && s.id; }).length || markiert() !== 'alle') f.push('Reset: markiert ' + markiert() + ', Liste ' + __trefferListe().length);
       } finally { try { gsResetFilter(); } catch (_) {} }
       if (f.length) return { ok: false, warum: f.join(' · ') };
       return { ok: true, info: 'Pilze + Giftig, mit Wort, Kategorie wechselt ohne das Wort zu löschen, Eigenschaft ab, ✕ räumt nur das Wort, Reset alles' };
@@ -7253,6 +7254,10 @@ const FAELLE = [
     window.gsScanPersistToCloud = () => Promise.resolve(true);
     window.gsAddToScanHistory = () => {};
     window.gsHaptic = () => {};
+    // F2, SU4 und SU5 warten zwischen Antippen und Messen. Baut ein Abgleich in dieser Zeit die eigenen Arten um (eine, die ein
+    // früherer Fall hinterliess), verwirft _gsArtenListeNeu die gemerkte Trefferliste: null. Die App rechnet dann neu (loadMoreList),
+    // also auch hier — F2 stand unter Last einmal rot („die Liste ist leer"). Wurde nie gezeichnet (undefined), bleibt sie leer.
+    window.__trefferListe = () => { if (window._lastSearchResults === null) renderList(); return window._lastSearchResults || []; };
     window.__QUELLE = jetzt.quelle;
     // HOME-2: dieselben Wetterwerte in BEIDEN Formaten von Open-Meteo — `current` (loadHomeWeather)
     // und `current_weather` (Zwischenspeicher, gsApplyWeatherToWidget). Stunden ab heute 00:00

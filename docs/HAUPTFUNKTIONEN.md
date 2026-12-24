@@ -574,6 +574,9 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     (vorher in einer von acht Formen), „Heidelbeere …“ nach einem Heidelbeer-Scan vor der Tollkirsche (brett dc96). In Lina, zum Scan von eben und im Scan-Chat. Bei einer giftigen Art
     zählt auch, wer sie als Verwechslung nennt, und „Das ist keine Herbstzeitlose, den kannst du essen“ gilt nicht mehr als Nein. Bestreitet die KI die giftige Art
     aus dem Scan und nennt die harmlose Verwechslung oder ein Wort vom Verwenden, steht die Warnung da. Richtige Antworten klingen wie vorher. 117 Gegenproben rot.
+20v11. ✅ v33.155 (`scan_check` N1f, N1g) — Notfall: Bisse (Spinne, Ameise, Hund, unbekanntes Tier), Skorpion, Qualle, Rauch nach einem Brand, getrunkene Farbe, „nicht richtig Luft“, mehr Mundart.
+    90 von 107 Sätzen, die nach v33.151 still waren, bringen die Nummer. „Pizza“ gilt nicht mehr als Pilz (brett eeb379dd). An fremden Sätzen ändert sich wenig (286 → 284 von 500
+    still); dort hilft die Marke der KI (v33.152) oder eine andere Bauform. 140 Gegenproben rot.
 
 ## Offen — Suche
 

@@ -3558,6 +3558,20 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 > Die ehrliche Zahl: Fünf Blöcke mit 131 neuen Notfällen, jeder vor dem Messen geschrieben, waren zu 66 % dringend (auf v33.147 zu 19 %), der letzte zu
 > 75 %. Eine Wortliste holt nicht jeden Satz ein; darum sagt die App im Zweifel, dass man anrufen soll.
 >
+> **Eine Wortliste schliesst die Sätze, an denen sie gebaut ist — kaum die von anderen** (v33.155). Die Koordination hatte 107 Notfälle aufgeschrieben, die nach v33.151 still blieben:
+> Spinnenbisse, Skorpion, Qualle, Rauch, viel Mundart. Seither sind 90 davon dringend, die übrigen 17 fast alle örtlich (dicke Hand, Zecke mit rotem Ring). Dieselbe Fassung an 500 Notfällen
+> einer dritten Quelle (Codex, blind geschrieben): 286 blieben vorher still, 284 danach. Fünf Lehren:
+> 1. **Wer eine Erkennung verbessert, misst sie an Sätzen, die er nicht gesehen hat, und nennt diese Zahl zuerst.** „90 von 107“ klingt nach fast gelöst.
+> 2. **Eine Übersetzung darf kein Wort erfinden.** Die Mundart-Regel las „Pizza“ als „Pilz“ (brett eeb379dd). Sieben Sätze werden darum still; mit einem Pilz auf der Pizza
+>    bleibt es ein Notfall. Das ist die einzige Stelle, an der dieses Paket leiser macht, und jeder Satz steht wörtlich in der Sammlung.
+> 3. **Auch eine RICHTIGE Übersetzung kann einen Satz leiser machen.** „Mugga“ heisst Mücke, und die Mücke ist bei den Regeln für Stiche ausgenommen: „E Mugga het mi i Hals gstoche“ war
+>    vorher dringend und wurde still. „nimmu“ heisst „nicht mehr“ und machte aus „isch nimmu apathisch“ eine Entwarnung. Kein Fall hat das gesehen, weil alle neuen Wörter in Notfällen standen.
+>    Gefunden hat es ein Lauf, der jedes der 128 neuen Wörter in jeden passenden Satz der Sammlung setzt und gegen den Vorgänger hält. Wer ein Wort aufnimmt, fährt ihn:
+>    `node scripts/_notfall_matrix.js <Vorgänger.html> woerter <neu.html>` (15 Sekunden).
+> 4. **Ein Biss im Garten ist meist örtlich.** Rot und dick an der Stelle gehört in die Arztpraxis. Wer dort die 144 zeigt, lehrt die Leute, das rote Feld zu überlesen.
+> 5. **Ein Zeichen, das in einer Regel steht, fehlt vielleicht in der Nachbarregel.** Beim Belegen von „nicht richtig Luft“ nach einem Stich fiel auf, dass derselbe Satz nach Beeren still
+>    blieb („Er kriegt nach den Beeren nicht mehr richtig Luft“): Dort stand nur „keine Luft“.
+>
 > **Ein Name in der Antwort ist noch kein Beweis, dass die Pflanze so heisst** (v33.154, brett dc96). Nach dem Scan des Grünen Knollenblätterpilzes blieb „Wiesen-Champignon
 > kannst du jetzt ernten und essen.“ still, in sieben von acht Formen: Die Zusage galt für die Gegenprobe dem Champignon, und der ist essbar. Ob der Pilz in der Hand einer ist, war aber
 > die Frage. Seither liest ein letzter Durchgang denselben Satz mit „das“ statt dem Namen. Neun Lehren:
