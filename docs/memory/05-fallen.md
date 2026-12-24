@@ -244,6 +244,15 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
 - **v33.113** `kamera_check` stellte `display:flex` am Kamerabereich selbst her und
   sah nie, dass er nach einem ✕ auf `block` fiel (Bildrahmen 859 → 309 px). Teil 2
   setzt nichts davon: eine Kamera-Attrappe des Browsers, der echte Weg der App.
+- **v33.163** Jeder Kamera-Fall stellte `gs_cam_perm = granted` hin. Den Schluessel
+  hat nur, wer schon einmal Ja gesagt hat. Fuer alle anderen endete ein Nein seit
+  v32.33 in einem kurzen Hinweis, und im Scanner stand weiter „Kamera wird
+  gestartet…“. Regel (v33.57, zum zweiten Mal): wer eine Sperre im Pruefstand
+  stellt, braucht EINEN Fall, der sie nicht stellt.
+- **v33.163** Nach der Reparatur wurde ein ALTER Fall rot: er hatte seine
+  Geometrie auf genau dem haengenden Wartebild gemessen. Und `contrast_check` mass
+  den Scanner je nach Millisekunde in einem von zwei Bildern. Regel: hat ein
+  Bildschirm zwei Bilder, stellt der Fall beide her (`_tab_oeffnen.js`).
 - **v33.113** Eine Messung, die vor jeder Lage aufräumte, war in 30 Kombinationen
   grün; der Fall, der den langen Statustext stehen liess, als Fotos dazukamen, fand
   zwei Überdeckungen. Und `elementFromPoint` sieht durch `pointer-events:none`

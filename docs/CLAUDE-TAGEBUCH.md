@@ -58,6 +58,7 @@
 | „Heute schon gespielt" | `localStorage.gs_dq_tag_<datum>` über `dqTodayKey()` / `dqGetToday()`; Deckel `GS_DQ_TAGE_MAX` | kein eigener Tagesschlüssel daneben — er müsste in `GS_USER_PREFIXES` und in den Deckel |
 | Abhaken („erledigt") | `p.tasks[key].lastDone` UND ein Eintrag in `p.diary` mit `source` — geschrieben von `gsQuickDone(id, key)` (dorthin gehen auch `doneTask`, die Fällig-Karte und der Kalender) und von `gsDoneAllDue()`; gelesen über `_gsTbAbgehakt(e)` (beide Merker) und `_gsTbTitel(e)` | nie `lastDone` setzen ohne Verlaufseintrag (der Knopf auf der Pflanzenkarte tat das bis v33.59), nie `e.source === 'quick_done'` an einer neuen Stelle, nie `e.title` roh anzeigen |
 | Notfall-Nummern | `GS_NOTFALL_NUMMERN` (145 · Ausland · 144 · 112, mit Prüfdatum; Quelle Tox Info Suisse) — gezeigt von `gsNotfallOeffnen(wen)`, gefunden über `_gsMenuNotfallTrifft(q, tags)` | keine Nummer als Literal an einer neuen Stelle; kein Erste-Hilfe-Satz ohne Quelle; `_gsNotfallStufe` sagt Nein mit dem WORT `'keiner'` — den Zustand vergleichen, nicht die Wahrheit; seit v33.140 zwei Stufen, die zweite (`_gsNotfallMehr`) fügt nur hinzu — ein neues Wort nie ohne harmlose Sätze dazu in allen fünf Sprachen (`scan_check` N1b); was einen Alarm zurückhält, gilt für seine Wendung oder seinen Teilsatz, nie für den ganzen Satz (N1c, v33.144); eine fremde Verneinung gilt nur vor einem Wort derselben Sprache |
+| Warum will die Kamera nicht? (seit v33.163) | `_gsKamGrund(err)` → `{titel, rat, nochmal}`, ein Satz je Fehler des Browsers — gelesen vom Fehlerbild des Scanners (`_gsKamFehlerZeigen(err, gen)`), vom Hinweis (`_gsKamHinweis(err)`: Pflanzendoktor, Garten-Scan) und von den drei Lichtmessungen; wer `showCameraPermDialog` ruft und ein eigenes Bild hat, gibt `fehler` mit | `err.message` anzeigen (der Text des Browsers ist meist englisch); einen eigenen Satz je Weg schreiben; auf ein Nein nur einen Hinweis zeigen, wenn dahinter ein Bild stehen bleibt, das weiter „wird gestartet“ sagt |
 | Wen ruft man an? (seit v33.162) | `_gsNotfallWen(frage, vonKi)` → `''` (Vergiftung, 145) · `'mensch'` (Stich oder Biss, 144) · `'tier'` (gestochenes Tier, Tierarztpraxis) — gelesen vom Satz der Chats (`_gsNotfallSatz`), vom Fenster (`gsNotfallOeffnen(wen)`) und vom Eintrag der Menü- und der Arten-Suche (`_gsNotfallEintrag`, `_gsSucheNotfall`) | in einer Anzeige selbst entscheiden, welche Nummer zuerst kommt; das Fenster ohne `wen` öffnen, wenn es eine Eingabe gibt; den Eintrag in der Arten-Suche bei einem Artnamen oder seinem Anfang zeigen |
 | Der Satz bei „dringend“ (seit v33.151) | `_gsNotfallSatz(frage)` — Vergiftung: `notfall_sofort` (145 und 144); Stich oder Biss: Notruf 144; beim Tier die Tierarztpraxis und daneben 144, falls doch ein Mensch gemeint ist; gegessen UND gestochen bleibt beim Satz mit beiden Nummern. Wer gemeint ist, sagt `_gsNotfallStich(t)` | den Text an einer neuen Stelle selbst schreiben; eine Nummer ohne `GS_NOTFALL_NUMMERN`; „dringend“ mit „145“ gleichsetzen |
 | Ein Notfall, den die KI meldet (seit v33.152) | `_gsNotfallMarke(antwort)` → `{text, notfall}` — `[[NOTFALL]]` am Anfang einer Antwort in Lina, Scan-Chat oder Sprachmodus; `text` ist die Antwort ohne jede Schreibweise der Marke. Wann die KI sie setzen soll, steht in EINEM Satz (`GS_NOTFALL_MARKE_SATZ`); ob der Block erscheint, entscheidet `_gsNotfallVonKi(frage, verlauf)` | die Marke an einer zweiten Stelle suchen; den Block ohne `_gsNotfallVonKi` zeigen; sie mehr bewirken lassen als den Block aus `_gsNotfallSatz(frage, true)`; eine Antwort zeigen, speichern oder weiterreichen, bevor sie durch den Leser ging; sie aus dem Text der Person gelten lassen |
@@ -766,7 +767,7 @@ node scripts/sync_check.js       # kommt zurueck, was hochgeladen wird? (seit v3
 node scripts/versprechen_check.js # wer verspricht etwas, das niemand geprueft hat? (seit v32.28); seit v33.52 braucht ein PATCH mit Versprechen den Blick auf die ZEILEN (`.error` allein und `return=minimal` sind rot)
 node scripts/einstellungen_check.js # haelt der Schalter, was er verspricht? (seit v32.33)
 node scripts/tour_check.js       # zeigt die App-Tour auf etwas, oder erzaehlt sie nur? (seit v32.39)
-node scripts/kamera_check.js     # stimmt, was der Scanner ueber seine Kamera behauptet? (seit v32.29); seit v33.113 Teil 2: die Oberflaeche UM das Bild mit einer Kamera-Attrappe des Browsers (`--use-fake-device-for-media-stream`), nichts selbst gesetzt — Kamerabereich in sechs Zustaenden, nichts verdeckt (5 Bildschirme × 5 Lagen, Punkte ueber jedem Knopf und jeder Textzeile), Statuszeile, ✕ der gesammelten Fotos, Wartefläche bei 320×640 und 320×568, Ergebniskarte inert und Fokus, jeder Weg zu
+node scripts/kamera_check.js     # stimmt, was der Scanner ueber seine Kamera behauptet? (seit v32.29); seit v33.113 Teil 2: die Oberflaeche UM das Bild mit einer Kamera-Attrappe des Browsers (`--use-fake-device-for-media-stream`), nichts selbst gesetzt — Kamerabereich in sechs Zustaenden, nichts verdeckt (5 Bildschirme × 5 Lagen, Punkte ueber jedem Knopf und jeder Textzeile), Statuszeile, ✕ der gesammelten Fotos, Wartefläche bei 320×640 und 320×568, Ergebniskarte inert und Fokus, jeder Weg zu; seit v33.163 Teil 1c: das ERSTE MAL, ohne `gs_cam_perm`, ausgeliefert unter https://green-scan.ch — jedes Nein (abgelehnt, keine Kamera, belegt, unbekannt) ergibt das Fehlerbild mit Grund, Rat und einem Knopf hinaus; erlaubt und „erneut öffnen“ startet die Kamera; Scanner verlassen, bevor der Browser antwortet: nichts erscheint mehr; der Rat passt zum Ort (Browser ohne Kamera, Android-App); und auf keinem der sechs Wege zur Kamera steht der Text des Browsers
 node scripts/arten_quellen_vergleich.js # was sagen die zwei belegten Repo-Datensaetze zur Artenliste? (seit v32.43, nur Messung)
 node scripts/speicher_check.js   # was tut die App, wenn der Geraetespeicher voll ist? (seit v32.44)
 node scripts/kalender_check.js   # beantwortet der Kalender dieselbe Frage wie „Heute zu tun"? (seit v32.46); seit v33.33 auch die Scan-Zeit aus EINEM Leser (die Garten-Timeline, an der es gemessen wurde, ist seit v33.38 weg — M2); seit v33.34 das PRUEFWERK (KALENDER-V2 §3): Frost×Aussaat, Regen×Giessen (eine Rechnung mit gsGetDueTasks), Ernte nur mit Kulturdaten, erntereif ohne Eintrag, Ueberfaellig-Stufe, drei Leerzustaende — je gut · schlecht · nicht pruefbar aus dem HTML; seit v33.35 das SIEB (§4): Filter auf dem Ergebnis (die Rechnung bleibt), fuenf Gruppen-Chips mit ihren Zahlen aus der UNGEFILTERTEN Liste, Zustand ueberlebt, Punkte nach Gruppe, dritter Leerzustand; seit v33.36 EIN WETTER (GS_WETTER_GRENZEN, vier Schwellen, R6/R7, dasselbe im Warnfenster); seit v33.37 die DREI QUELLEN, die es laengst gab (Scan-Verlauf, Karten-Fundorte mit _gsFundZeit, die wirkliche Ernte quelle hand neben der Schaetzung); seit v33.38 zaehlt „Mein Naturjahr“ aus dem KALENDER (M1) und die Garten-Timeline ist darin aufgegangen (M2); seit v33.60 der Pflegeverlauf (der ECHTE Knopf auf der Pflanzenkarte schreibt einen Eintrag, „Alle erledigt ✓" zaehlt als erledigt und nicht als Notiz, jeder Eintrag hat seine eigene Zeit, kein „(Quick)"/„(Bulk)") und N5: jeder Verweis des Kalenders nennt eine Funktion, die es gibt, und der Knopf „›" wird angetippt
@@ -4456,7 +4457,7 @@ aus der Beschriftung, sonst eine Nummer.
 >
 > **Eine Kette, die man nur mit gestellten Faehigkeiten prueft, prueft die Rechnung —
 > und eine Attrappe, die etwas nicht MELDET, laesst die Anzeige dazu ungemessen.**
-> `kamera_check` hat seit v33.133 vier Teile: Teil 1 (die Rechnung an einer gestellten
+> `kamera_check` hat seit v33.133 vier Teile (seit v33.163 fünf, siehe unten): Teil 1 (die Rechnung an einer gestellten
 > Spur), Teil 1b (eine gestellte Kamera-Welt UNTER dem Tor der App: der echte Weg der App
 > durch Start, Wechsel, Verlassen, Scheitern, in 64 Faellen — gezaehlt am 22.12.2026), Teil 2 (die
 > Oberflaeche mit der Kamera-Attrappe des Browsers, unter `file://`) und WIRKUNG (ECHTES
@@ -4474,6 +4475,23 @@ aus der Beschriftung, sonst eine Nummer.
 > (Brett `2026-12-08-1f4c`). Gegenproben fahren eine veraenderte Kopie der App im
 > Repo-Verzeichnis (`GS_KC_INDEX=_kc_mut.html`, `GS_KC_NUR=<teil>`); ein Teil-Lauf sagt am
 > Ende, dass er einer ist.
+>
+> **Ein gutes Fehlerbild hilft nur denen, die es erreichen** (v33.163). Das Fehlerbild des
+> Scanners nennt seit v23.65 den Grund, bietet „Foto hochladen“ an und lässt es noch einmal
+> versuchen. Dorthin kam nur, wer `gs_cam_perm = granted` trug, also schon einmal Ja gesagt
+> hatte. Wer beim ersten Mal Nein bekam (abgelehnt, keine Kamera, von einer anderen App
+> belegt), ging über `showCameraPermDialog`. Dort endete es in einem kurzen Hinweis mit dem
+> Text des Browsers („Kamera-Zugriff: Requested device not found“), und im Scanner stand
+> weiter „Kamera wird gestartet…“, ohne Ende. Das traf jede neue Person, die Nein tippte.
+> **Kein Prüfstand sah es, weil jeder die Erlaubnis hinstellte** — dieselbe Lücke wie beim
+> KI-Schlüssel (v33.57). Teil 1c geht den Weg ohne sie; gegen den alten Stand sind fünf
+> seiner sechs Fragen rot.
+>
+> Drei Dinge kamen beim Ansehen dazu, die kein Fall gesucht hatte: Vom Fehlerbild führte
+> kein sichtbarer Knopf hinaus (die Leiste unten ist auf dem Scanner ausgeblendet, das ✕
+> der Kamera verschwand mit ihr). Im Dunkelmodus stand der Grund mit 2,1 : 1 da. Und fünf
+> weitere Wege zur Kamera nannten den Text des Browsers oder „Kein Stream“. **Wer ein Bild
+> anschliesst, das bisher kaum jemand sah, sieht es sich zuerst an.**
 
 **Zwei Fallen beim Bau, beide schon bekannt und trotzdem wieder eingetreten:**
 

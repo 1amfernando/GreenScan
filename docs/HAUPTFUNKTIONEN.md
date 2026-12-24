@@ -143,6 +143,11 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     und Lina gaben es auf dem Wahl-Weg schon so weiter. Dieselbe Regel gilt ohne Eintrag der Liste (Brett 53ff7620, Entscheidung
     des Koordinators): dort stand „❔ Essbar · nicht geprüft“ neben „Stark giftig“, auch nach einer Wahl. SL42 (16 Lagen),
     6 Gegenproben einzeln rot; gegen 7e483e5 rot, und gegen 47cd7bc rot in den Lagen ohne Eintrag.
+18. ✅ v33.163 (`kamera_check` Teil 1c) — **Wer die Kamera beim ersten Mal nicht erlaubte, sah für immer „Kamera wird gestartet…“.** Dasselbe
+    bei „keine Kamera“ und „von einer anderen App belegt“. Das Fehlerbild mit Grund und „Foto hochladen“ gab es, erreichbar nur für
+    Personen, die schon einmal erlaubt hatten. Jetzt steht es auf jedes Nein da, mit einem ✕ hinaus und im Dunkelmodus lesbar. Ein Satz je
+    Grund (`_gsKamGrund`) für alle sechs Wege zur Kamera; vorher stand in fünf davon englischer Text oder „Kein Stream“. In der Android-App
+    nennt der Rat die Telefon-Einstellungen, in einem Browser ohne Kamera Chrome und Safari. 9 Gegenproben, jede einzeln rot.
 
 ## Offen — Lina
 

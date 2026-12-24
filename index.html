@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.162.20261224">
+<meta name="app-version" content="33.163.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -91175,6 +91175,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.163', date: '24.12.2026',
+      headline: 'Der Scanner erklärt, wenn die Kamera nicht will',
+      summary: 'Scanner: Wer die Kamera beim ersten Mal nicht erlaubte, sah nur „Kamera wird gestartet…“, ohne Ende. Dasselbe geschah, wenn keine Kamera da war oder eine andere App sie gerade benutzte. Jetzt steht der Grund da, mit einem Rat, „Foto hochladen“ und einem Knopf für den nächsten Versuch. Oben links führt ein ✕ zurück zur Startseite, und im Dunkelmodus ist der Text gut lesbar. Pflanzendoktor, Garten-Scan und Lichtmessung nennen denselben Grund statt eines englischen Satzes des Browsers.',
+      user_summary: 'Wenn die Kamera nicht startet, sagt dir der Scanner jetzt, warum, und was du tun kannst.',
+      user_items: [
+        {emoji:'📷', bold:'Kamera blockiert oder belegt?', text:' Der Scanner nennt den Grund und bietet dir an, ein Foto hochzuladen oder es noch einmal zu versuchen.'},
+        {emoji:'↩️', bold:'Ein Weg zurück:', text:' Oben links schliesst du den Scanner, auch wenn die Kamera nicht läuft.'},
+      ]
+  },
+  {
     v: 'v33.162', date: '24.12.2026',
       headline: 'Im Notfall die richtige Nummer zuerst',
       summary: 'Sicherheit: Wer in der Menü-Suche „Wespenstich, der Hals schwillt zu“ eintippte, bekam ein Fenster für Vergiftungen, mit der 145 zuoberst. Jetzt steht bei einem Stich oder Biss der Notruf 144 oben, bei einem gestochenen Tier die Tierarztpraxis. Bei einer Vergiftung bleibt es bei der 145. Auch die Arten-Suche kennt den Notfall jetzt: Bei „Tollkirsche gegessen“ stand dort „Keine Einträge gefunden“, jetzt steht zuerst die Nummer da.',
@@ -91378,18 +91388,6 @@ window.GS_RELEASES = [
         {emoji:'🆘', bold:'Mehr Notfälle erkannt:', text:' zum Beispiel „Mein Kind erstickt“, „Er ist bewusstlos“ oder „Meine Tochter ass drei rote Beeren“, und mehr Giftpflanzen mit ihrem Namen auf Französisch, Italienisch, Englisch und Spanisch.'},
         {emoji:'🌳', bold:'Weniger Fehlalarme:', text:' „Ich könnte kotzen, so teuer ist der Dünger“ löst keinen Alarm mehr aus.'},
         {emoji:'🔍', bold:'Menü-Suche:', text:' der Notfall-Eintrag blitzt beim Tippen nicht mehr kurz auf.'},
-      ]
-  },
-  {
-    v: 'v33.143', date: '23.12.2026',
-      headline: 'Dein Beet von oben, bessere Wege und ein schönerer Garten in 3D',
-      summary: 'KI-Planer: Beetplan im Massstab mit Tagesregler und „Warum hier?“, gerechnet aus demselben Plan wie die 3D-Ansicht. „Andere Wege“ rechnet sechs Pläne mit anderem Schwerpunkt durch und zeigt nur, was gemessen besser ist. Die 3D-Ansicht füllt den freien Platz, mit Himmel, Hügeln und Wiese, läuft weicher und braucht rund 60 % weniger Dreiecke. Behoben: Kulturen nebeneinander auf demselben Platz endeten zu früh und bekamen fremden Stickstoff.',
-      user_summary: 'Schieb dein Beet durchs Jahr, vergleiche andere Wege und sieh dir den Garten in 3D an.',
-      user_items: [
-        {emoji:'📐', bold:'Beetplan:', text:' dein Beet von oben im Massstab. Schieb den Regler durchs Jahr und tippe eine Pflanze an: Dann steht da, warum sie dort steht.'},
-        {emoji:'🧭', bold:'Andere Wege:', text:' auf Knopfdruck rechnet der Planer sechs weitere Pläne durch und zeigt nur die, die mehr bringen oder weniger Arbeit oder Wasser brauchen.'},
-        {emoji:'🏡', bold:'3D-Ansicht:', text:' der Garten passt ganz ins Bild, mit Himmel, Hügeln und Wiese. Drehen und Zoomen laufen weicher.'},
-        {emoji:'🧹', bold:'Überblick:', text:' kürzer und klarer. Fruchtfolge steht jetzt bei „Jahr“, Düngen bei „Pflege“.'},
       ]
   },
 ];
@@ -91602,7 +91600,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.162';
+var GS_VERSION = 'v33.163';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
