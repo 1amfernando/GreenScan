@@ -36962,20 +36962,20 @@ async function gsScanDatei(file){
   // Wanderurlaub im Juli, im September hochgeladen, wurde mit „September"
   // und „Zuerich" bewertet — und die Saison-Regel des Pruefwerks meldete
   // anschliessend einen Widerspruch, den es gar nicht gab.
-  try { window._gsScanExif = await gsExifVonDatei(file); } catch (_) { window._gsScanExif = null; }
+  var _exif = null; try { _exif = await gsExifVonDatei(file); } catch (_) {}
   // v30.47 Scanner-Speed: Galerie-Foto komprimieren (maxDim 1280, q0.8) wie alle anderen Upload-Pfade —
   // ein 12MP-Foto roh an die Vision-API ist der zweitgrößte Latenz-Treiber. Fallback: roher FileReader.
   try {
     if (typeof gsCompressImage === 'function') {
       var c = await gsCompressImage(file, { maxDim: 1280, quality: 0.8 });
-      if (c && c.b64) { await analyzeImage(c.b64, c.mt || 'image/jpeg'); return; }
+      if (c && c.b64) { await analyzeImage(c.b64, c.mt || 'image/jpeg', '', null, { exif: _exif }); return; }
     }
   } catch(_){}
   const reader = new FileReader();
   reader.onload = async function(ev) {
     const parts = ev.target.result.split(',');
     const mt = parts[0].replace('data:','').replace(';base64','') || 'image/jpeg';
-    await analyzeImage(parts[1], mt);
+    await analyzeImage(parts[1], mt, '', null, { exif: _exif });
   };
   reader.readAsDataURL(file);
 }
@@ -38264,6 +38264,9 @@ window.gsScanAbbrechen = gsScanAbbrechen;
 
 async function analyzeImage(b64, mt, organContext, extraImages, opts){
   opts = opts || {};
+  // v33.165: Datum und Ort gehören DIESEM Foto. Bis hier setzte sie nur die Galerie, und niemand nahm sie zurück: Nach einem Ferienfoto vom Juli bekam jedes Foto der Kamera
+  // „Juli“ und den Ferienort, im Auftrag an die KI, in der Prüfung der Jahreszeit und auf der Karte. Wer Angaben aus dem Foto hat, gibt sie als `opts.exif` mit.
+  window._gsScanExif = opts.exif || null;
   // Wer scannt? Eine Antwort, die nach einem Kontowechsel ankommt (Abmelden während die KI bis zu 60 s
   // rechnet), wird weder gezeigt noch gespeichert — sie gehört der Person, die fotografiert hat.
   var _scanWer = (typeof _gsPerson === 'function') ? _gsPerson() : null;
@@ -39963,7 +39966,7 @@ window.gsQualTrotzdem = function () {
   try {
     var b = window._gsQualB64, m = window._gsQualMt, c = window._gsQualCtx;
     if (!b) { if (typeof gsResetScanner === 'function') gsResetScanner(); return; }
-    analyzeImage(b, m, c, window._gsQualExtra || null, { trotzdem: true });   // v33.16: die zusaetzlichen Fotos bleiben
+    analyzeImage(b, m, c, window._gsQualExtra || null, { trotzdem: true, exif: window._gsScanExif });   // v33.16: die zusaetzlichen Fotos bleiben
   } catch (_) { if (typeof gsResetScanner === 'function') gsResetScanner(); }
 };
 
