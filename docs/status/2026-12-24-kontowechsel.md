@@ -9,8 +9,9 @@ Schlüssel von A lagen noch im Arbeitsspeicher.
 - Anders als am Brett vorgeschlagen wird beim Token-Ablauf selbst nichts geräumt: Dasselbe Konto findet nach dem Wiederanmelden alles Ungesendete vor.
 - Abmelden mit einem vorgemerkten Garten-Plan, den diese Sitzung nie abgleichen konnte: Es wird vorher einmal abgeglichen, dann geht der Plan hinaus
   (höchstens 2,5 s zusätzlich). Bleibt die Cloud unlesbar, wird sie nicht überschrieben.
+- Ungesendete Rückmeldungen: Wechselt die Person, während sie hinausgehen, hört der Versand auf (Fund der Gegenprüfung).
 
-**Prüfstände:** `sicherheit_check` 71_person „Sitzung a“ und „Sitzung b“, vorher beide rot; drei Gegenproben, je Teil eine, rot an der erwarteten Stelle.
+**Prüfstände:** `sicherheit_check` 71_person „Sitzung a“ und „Sitzung b“, vorher beide rot; vier Gegenproben, je Teil eine, rot an der erwarteten Stelle.
 
 **Offen:** nichts
 

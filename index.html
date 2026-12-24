@@ -89926,7 +89926,9 @@ async function gsFeedbackFlushOutbox(){
   window._gsFbFlushRunning = true;
   var sent = 0;
   try {
+    var _wer = _gsPerson();   // wechselt die Person waehrend der Schleife, geht der Rest nicht unter der naechsten hinaus (Brett e4cb)
     for (var i = 0; i < pending.length; i++) {
+      if (_gsPerson() !== _wer) break;
       var ok = await _gsFeedbackPushOne(pending[i]);
       if (ok) { sent++; continue; }
       // Erster Fehlschlag beendet den Durchlauf — beim naechsten Anlauf weiter.

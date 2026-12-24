@@ -1770,7 +1770,11 @@ module.exports = [
     name: 'Sitzung a · Refresh-Token abgewiesen, dann meldet sich B an: nichts von A geht unter B hinaus oder bleibt im Arbeitsspeicher — und A selbst verliert nichts (brett e4cb)',
     lauf: async (seite, h) => {
       const r = await fall(seite, h, async () => {
-        const T = window.__tor, out = {};
+        const T = window.__tor, out = {}, stell = window.fetch;
+        window.fetch = window._gsFetch = function (url, opts) {   // der Server nimmt eine Rueckmeldung an und nennt ihre Zeile
+          const p = stell(url, opts);
+          return /feedback_items/.test(String(url)) ? T.warte(20).then(function () { return T.json([{ id: 's' + Math.random() }]); }) : p;
+        };
         const ende = async function (merkeKonto) {
           if (_gsPerson() !== T.A) sbSaveSession({ access_token: 'pruef.stand.token', refresh_token: 'rt-a', expires_in: 3600, user: { id: T.A, email: 'pruefstand@example.invalid', user_metadata: {} } });
           localStorage.setItem('gs_sb_refresh', 'rt-a');
@@ -1779,6 +1783,8 @@ module.exports = [
           localStorage.setItem('gs_sync_queue', JSON.stringify([{ ts: 1, kind: 'harvest_add', row: { species_name: 'GEHEIM-A-Ernte' } }]));
           localStorage.setItem('gs_sync_dirty', JSON.stringify({ plants: 1 }));
           localStorage.setItem('gs_sync_dirty_at_plants', '2026-12-24T00:00:00.000Z');
+          // zwei Rueckmeldungen: die erste geht beim Raeumen ohne Person hinaus, die zweite duerfte nicht als B folgen
+          feedbackItems = [1, 2].map(function (n) { return { id: 'fb' + n, _local: true, type: 'bug', body: 'GEHEIM-A-Meldung ' + n, ts: Date.now() }; });
           window._gsInitialSyncDone = true; window._gsBlobGelesen = {};
           window._gsLinaMsgs = [{ role: 'user', content: 'GEHEIM-A-Frage' }]; window._gsLastScanB64 = 'GEHEIM-A-Foto'; window._gsXpPending = 40; window._gsGlobalKeyMem = 'GEHEIM-A-Schluessel';
           const e = await sbRefreshToken();   // der echte Weg: 400 vom Server
