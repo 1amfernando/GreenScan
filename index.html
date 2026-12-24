@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.148.20261224">
+<meta name="app-version" content="33.149.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -8897,12 +8897,33 @@ function _gsSatz(vorlage) {
   var werte = Array.prototype.slice.call(arguments, 1);
   var t = vorlage;
   try { if (window.gsI18n && typeof gsI18n.tText === 'function') t = gsI18n.tText(vorlage); } catch (_) {}
+  // v33.149: Fehlt einer Uebersetzung ein Platzhalter, gilt die deutsche Vorlage. „… als giftiger ein ({2} von 5)" ohne {2} waere eine Warnung ohne Stufe.
+  if (!(String(vorlage).match(/\{\d+\}/g) || []).every(function (p) { return String(t).indexOf(p) >= 0; })) t = vorlage;
   return String(t).replace(/\{(\d+)\}/g, function (_treffer, n) {
     var v = werte[parseInt(n, 10) - 1];
     return (v === null || v === undefined) ? '' : String(v);
   });
 }
 window._gsSatz = _gsSatz;
+// v33.149: dasselbe fuer innerHTML. Die Vorlage ist Text (sie kommt uebersetzt aus der Datenbank) und wird escaped, `**fett**` wird <b>; die WERTE sind
+// fertiges HTML: Fremdes escaped der Aufrufer. `_gsSatzZwei` gibt dazu die deutsche Fassung (`de`) fuer das, was an die KI geht: Der Bildschirm
+// spricht die Sprache der Person, die Scan-Zeile fuer Lina bleibt deutsch. Ein Wert darf selbst { text, de } sein.
+function _gsSatzHtmlAus(t, werte) {
+  return gsEscHtml(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '').replace(/\{(\d+)\}/g, function (_treffer, n) { var v = werte[parseInt(n, 10) - 1]; return (v === null || v === undefined) ? '' : String(v); });
+}
+// Die uebersetzte Vorlage selbst: jeder Platzhalter steht fuer sich („{1}" → „{1}")
+function _gsVorlage(vorlage) { return _gsSatz.apply(null, [vorlage].concat(String(vorlage).match(/\{\d+\}/g) ? ['{1}', '{2}', '{3}', '{4}', '{5}', '{6}', '{7}', '{8}', '{9}'] : [])); }
+function _gsSatzHtml(vorlage) { return _gsSatzHtmlAus(_gsVorlage(vorlage), Array.prototype.slice.call(arguments, 1)); }
+function _gsSatzZwei(vorlage) {
+  var werte = Array.prototype.slice.call(arguments, 1);
+  var nur = function (f) { return werte.map(function (w) { return (w && typeof w === 'object' && 'de' in w) ? w[f] : w; }); };
+  return { text: _gsSatzHtmlAus(_gsVorlage(vorlage), nur('text')), de: _gsSatzHtmlAus(vorlage, nur('de')) };
+}
+// Mehrere Saetze hintereinander; leere fallen weg.
+function _gsSaetze() {
+  var l = Array.prototype.slice.call(arguments).filter(Boolean);
+  return { text: l.map(function (s) { return s.text; }).join(' '), de: l.map(function (s) { return s.de; }).join(' ') };
+}
 // v32.81 (Audit E1, Welle 2): 40 Monatslisten und 3 Wochentag-Listen standen
 // fest im Quelltext — ein französischer Nutzer las „Januar" im Kalender, im
 // Blühkalender, im Planer und in der Ernte-Übersicht, obwohl seit v32.78
@@ -8911,8 +8932,8 @@ window._gsSatz = _gsSatz;
 // ersetzt wurde: ALLE 40 Listen sind reine Anzeige — das einzige `indexOf`
 // liegt auf einem Datenfeld (`s.months` eines Pilzes), nicht auf Namen.
 var _gsMonCache = {};
-function gsMonate(kurz) {
-  var loc = (typeof gsLocale === 'function') ? gsLocale() : 'de-CH';
+function gsMonate(kurz, gebiet) {   // v33.149: `gebiet` fuer einen Satz, der deutsch bleibt (an die KI)
+  var loc = gebiet || ((typeof gsLocale === 'function') ? gsLocale() : 'de-CH');
   var k = loc + (kurz ? '|s' : '|l');
   if (_gsMonCache[k]) return _gsMonCache[k];
   var aus = null;
@@ -16690,6 +16711,9 @@ window.GS_I18N_JS_STRINGS = {
   'garden_lib_search':        'Suchen …',
   'tox_open':                 'Einstufung offen',
   'tox_ki_giftig':            'Giftig laut KI',
+  'tox_wort_2':               'Mässig giftig',
+  'tox_wort_5':               'Tödlich giftig',
+  'scan_aufklappen':          'aufklappen',
   'tasks_due_aria_one':        'Aufgabe fällig',
   'tasks_due_aria_many':       'Aufgaben fällig',
   'tox_unverified':           'Noch nicht geprüft',
@@ -18466,7 +18490,7 @@ function gsI18nMeldungenAusQuelltext(quelltext) {
   // v32.83: `_gsSatz` gehoert dazu. Sein erstes Argument IST der ganze Satz
   // (mit {1}, {2} …) — genau die 69 Meldungen, die bis dahin als Fragment mit
   // `+` gebaut waren und deshalb hier absichtlich uebersprungen wurden.
-  var re1 = /(?:gsToast|showProfileToast|gsConfirmModal|_gsSatz)\(\s*'((?:[^'\\]|\\.)*)'\s*([,)+])/g, m;
+  var re1 = /(?:gsToast|showProfileToast|gsConfirmModal|_gsSatz(?:Html|Zwei)?)\(\s*'((?:[^'\\]|\\.)*)'\s*([,)+])/g, m;
   while ((m = re1.exec(txt))) { if (m[2] !== '+') nimm(m[1]); }
   // b) Objekt-Form: title/body/message/okText/cancelText/placeholder als Literal
   var re2 = /(?:gsToast|showProfileToast|gsConfirmModal|gsPromptModal)\(\s*\{/g;
@@ -28105,6 +28129,22 @@ const TOX = [
 // (Plakette); wer eine Flaeche FUELLT (Punkt, Balken), nimmt `voll` — die
 // kraeftige der zwei Farben, die Weiss traegt.
 function toxInfo(l){var n=Math.round(Number(l));if(!isFinite(n))n=0;return TOX[Math.max(0,Math.min(5,n))];} // v29.48: KI liefert toxicity gelegentlich als String ("hoch"/"3/5") → numerisch coercen, sonst TOX[NaN]=undefined → Render-Crash + verschwendeter Gratis-Scan
+// v33.149: das WORT zur Stufe in der Sprache der Person — nur fuer die Anzeige. `toxInfo().label` bleibt deutsch: Das Quiz vergleicht damit seine
+// Antworten, und an die KI geht es auf Deutsch. Ein Ersatz (Einstufung offen, Giftig laut KI) bringt sein Wort schon uebersetzt mit.
+// Fuer vier Stufen gibt es laengst ein uebersetztes Wort; die neuen fuer 2 und 5 nehmen bis zu ihrer Uebersetzung das naechste vorhandene, statt
+// in vier Sprachen deutsch dazustehen.
+function _gsToxWort(t) {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; }, i = TOX.indexOf(t), w;
+  if (i < 0) return (t && t.label) || '';
+  var fremd = !!(window.gsI18n && gsI18n.getLang && gsI18n.getLang() !== 'de');
+  if (i === 0) w = _t('tag_nontoxic', 'Ungiftig');
+  else if (i === 1) w = _t('tox_light', '🟡 Leicht giftig');
+  else if (i === 2) { w = _t('tox_wort_2', 'Mässig giftig'); if (fremd && w === t.label) w = _t('badge_giftig', 'Giftig'); }
+  else if (i === 3) w = _t('badge_giftig', 'Giftig');
+  else if (i === 4) w = _t('tox_strong_short', '☠️ Stark giftig');
+  else { w = _t('tox_wort_5', 'Tödlich giftig'); if (fremd && w === t.label) w = _t('mush_deadly_toxic', 'TÖDLICH GIFTIG'); }
+  return String(w).replace(/^[^\p{L}]+/u, '');   // ein Zeichen davor (☠️) steht schon in `sym`
+}
 // S2 (08.12.2026): eine Art OHNE Giftstufe (tox null — eine eigene Art oder eine Community-Art, die niemand geprueft hat)
 // ist nicht „ungiftig". toxInfo(sp.tox || 0) machte daraus ✅ in der Trefferliste und beim Eingrenzen. Jede Art der
 // Artenliste traegt eine Zahl (gemessen 08.12.2026: 4'514 von 4'514) — fuer sie aendert sich nichts.
@@ -38952,7 +38992,7 @@ function _gsVglMerken(r, foto, t, alts) {
       name: String(r.name || ''), latin: String(r.latin || ''),
       conf: r._ohneKiZahl ? null : (Number(r.confidence) || 0),
       gewaehlt: !!r._userPicked,
-      marke: t ? { sym: String(t.sym || ''), label: String(t.label || ''), bg: String(t.bg || ''), color: String(t.color || '') } : null,
+      marke: t ? { sym: String(t.sym || ''), label: String(_gsToxWort(t)), bg: String(t.bg || ''), color: String(t.color || '') } : null,
       merkmale: Array.isArray(r.diagnostic_features) ? r.diagnostic_features.filter(Boolean).slice(0, 3).map(String) : []
     },
     alts: (Array.isArray(alts) ? alts : []).slice(0, 3)
@@ -39900,31 +39940,31 @@ function gsShowScanSteckbrief(){
   var dangerous = (tox!=null && tox>=3) || r.toxic===true || _st.giftig || r.edible===false;
   var safetyBox = dangerous
     ? ('<div style="background:var(--bg-danger-soft);border:2px solid #ef9a9a;border-radius:var(--r-md);padding:11px 14px;margin-bottom:10px;">' +
-        '<div style="font-size:var(--fs-md);font-weight:800;color:var(--c-danger);margin-bottom:3px;">☠️ KI-Einschätzung: giftig / nicht essbar</div>' +
-        '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">'+(ti?('Geschätzte Stufe: '+esc(ti.label)+' ('+tox+'/5). '):'')+'NICHT verzehren. KI-generiert, nicht fachlich geprüft.</div></div>')
+        '<div style="font-size:var(--fs-md);font-weight:800;color:var(--c-danger);margin-bottom:3px;">☠️ ' + esc(_gsSatz('KI-Einschätzung: giftig / nicht essbar')) + '</div>' +
+        '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">'+(ti?(esc(_gsSatz('Geschätzte Stufe: {1} ({2}/5).', _gsToxWort(ti), tox))+' '):'')+esc(_gsSatz('NICHT verzehren. KI-generiert, nicht fachlich geprüft.'))+'</div></div>')
     : ('<div style="background:var(--bg-yellow-soft);border:2px solid #ffe082;border-radius:var(--r-md);padding:11px 14px;margin-bottom:10px;">' +
-        '<div style="font-size:var(--fs-md);font-weight:800;color:var(--c-warn-d);margin-bottom:3px;">🤖 KI-Einschätzung · nicht fachlich geprüft</div>' +
-        '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">'+(ti?('Geschätzte Stufe: '+esc(ti.label)+' ('+tox+'/5). '):'')+'Essbarkeit &amp; Giftigkeit sind nicht verifiziert — verlass dich nicht darauf. Im Zweifel nicht verzehren. Bei Pilzen: Pilzkontrolle (VAPKO).</div></div>');
+        '<div style="font-size:var(--fs-md);font-weight:800;color:var(--c-warn-d);margin-bottom:3px;">🤖 ' + esc(_gsSatz('KI-Einschätzung · nicht fachlich geprüft')) + '</div>' +
+        '<div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.5;">'+(ti?(esc(_gsSatz('Geschätzte Stufe: {1} ({2}/5).', _gsToxWort(ti), tox))+' '):'')+esc(_gsSatz('Essbarkeit & Giftigkeit sind nicht verifiziert — verlass dich nicht darauf.'))+' '+esc(_gsSatz('Im Zweifel nicht verzehren. Bei Pilzen: Pilzkontrolle (VAPKO).'))+'</div></div>');
   var feats = (Array.isArray(r.diagnostic_features) && r.diagnostic_features.length)
-    ? ('<div class="dsec" style="margin-bottom:9px;"><h3>🔍 Merkmale</h3><ul style="margin:0;padding-left:18px;font-size:var(--fs-md);line-height:1.5;">'+r.diagnostic_features.slice(0,6).map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul></div>') : '';
+    ? ('<div class="dsec" style="margin-bottom:9px;"><h3>🔍 '+esc(_gsSatz('Merkmale'))+'</h3><ul style="margin:0;padding-left:18px;font-size:var(--fs-md);line-height:1.5;">'+r.diagnostic_features.slice(0,6).map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul></div>') : '';
   var confTxt = (typeof r.confidence==='number') ? (' · '+r.confidence+'%') : '';
   var html =
     '<div style="max-width:520px;margin:0 auto;padding:4px 2px 16px;">' +
       '<div style="text-align:center;margin-bottom:10px;">' +
-        '<div style="font-size:42px;">'+esc((typeof gsCatEmoji==='function'?gsCatEmoji(r.category):'🌿'))+'</div>' +
+        '<div style="font-size:42px;">'+esc((typeof gsCatEmoji==='function'?gsCatEmoji({ cat: String(r.category || '').toLowerCase() }):'🌿'))+'</div>' +
         '<div style="font-family:\'Playfair Display\',serif;font-size:var(--fs-xl);font-weight:800;color:var(--text);">'+esc(r.name||r.latin)+'</div>' +
         (r.latin?('<div style="font-style:italic;font-size:var(--fs-md);color:var(--muted);">'+esc(r.latin)+(r.family?(' · '+esc(r.family)):'')+'</div>'):'') +
-        '<div style="font-size:var(--fs-sm);color:var(--muted);margin-top:2px;">'+esc(r.category||'')+confTxt+'</div>' +
+        '<div style="font-size:var(--fs-sm);color:var(--muted);margin-top:2px;">'+esc(r.category ? _gsScanKatWort(r.category) : '')+confTxt+'</div>' +
       '</div>' +
       safetyBox +
-      sec('📖 Beschreibung', r.description) +
+      sec('📖 ' + esc(_gsSatz('Beschreibung')), r.description) +
       feats +
-      sec('🌍 Lebensraum', r.habitat) +
-      sec('📅 Saison', r.season) +
-      sec('🍽️ Verwendung', r.uses) +
-      (r.lookalike_warning ? ('<div class="dsec" style="margin-bottom:9px;"><h3>⚠️ Verwechslungsgefahr</h3><p>'+esc(r.lookalike_warning)+'</p></div>') : '') +
-      sec('💡 Tipp', r.tips) +
-      '<button class="sr2-cta sr2-cta-secondary" style="width:100%;margin-top:6px;" onclick="if(typeof openScanChat===\'function\')openScanChat()">🤖 KI zu dieser Art fragen</button>' +
+      sec('🌍 ' + esc(_gsSatz('Lebensraum')), r.habitat) +
+      sec('📅 ' + esc(_gsSatz('Saison')), r.season) +
+      sec('🍽️ ' + esc(_gsSatz('Verwendung')), r.uses) +
+      (r.lookalike_warning ? ('<div class="dsec" style="margin-bottom:9px;"><h3>⚠️ '+esc(_gsSatz('Verwechslungsgefahr'))+'</h3><p>'+esc(r.lookalike_warning)+'</p></div>') : '') +
+      sec('💡 ' + esc(_gsSatz('Tipp')), r.tips) +
+      '<button class="sr2-cta sr2-cta-secondary" style="width:100%;margin-top:6px;" onclick="if(typeof openScanChat===\'function\')openScanChat()">🤖 ' + esc(_gsSatz('KI zu dieser Art fragen')) + '</button>' +
     '</div>';
   if (typeof _gsNlOpen==='function') _gsNlOpen(html);
   else if (typeof gsToast==='function') gsToast('Steckbrief nicht verfügbar.', 'error');
@@ -40536,7 +40576,9 @@ var GS_SCAN_ABSTAND_KNAPP = 15;   // Prozentpunkte zum Zweitbesten
 
 function _gsScanPruefwerk(res, qual) {
   var p = { regeln: [], stufe: null, warnung: null };
-  function regel(schl, zustand, text) { p.regeln.push({ id: schl, zustand: zustand, text: text }); }
+  // v33.149: `text` ist die Anzeige in der Sprache der Person, `de` derselbe Satz auf Deutsch fuer die KI (_gsScanLinaHinweise)
+  function regel(schl, zustand, satz) { p.regeln.push({ id: schl, zustand: zustand, text: satz.text, de: satz.de }); }
+  var VORSICHT = _gsSatzZwei('Es gilt die vorsichtigere Angabe.');
   // v33.59: `text` ist HTML (die Farb-Regel setzt <b>) — jeder DATENWERT darin geht durch _e.
   // Eintraege aus KI-Anreicherung, Scan oder Community trugen season/color/name roh hinein.
   var _e = function (v) { return gsEscHtml(String(v == null ? '' : v)); };
@@ -40552,13 +40594,13 @@ function _gsScanPruefwerk(res, qual) {
     // Beweis fuer einen Fehler — aber er ist der einzige Hinweis, den wir
     // von hier aus auf eine erfundene Art haben.
     if (typeof DB === 'undefined' || !DB || !DB.length) {
-      regel('art', 'unbekannt', 'Die Artenliste war noch nicht geladen.');
+      regel('art', 'unbekannt', _gsSatzZwei('Die Artenliste war noch nicht geladen.'));
     } else if (db) {
-      regel('art', 'ok', 'In unserer Artenliste vorhanden' + (db.bookRef ? ' (Buch ' + _e(db.bookRef) + ')' : '') + '.');
+      regel('art', 'ok', db.bookRef ? _gsSatzZwei('In unserer Artenliste vorhanden (Buch {1}).', _e(db.bookRef)) : _gsSatzZwei('In unserer Artenliste vorhanden.'));
     } else if (nurUngeprueft) {
-      regel('art', 'unbekannt', 'Nur als ungeprüfter Einlese-Eintrag vorhanden — als Beleg zählt er nicht.');
+      regel('art', 'unbekannt', _gsSatzZwei('Nur als ungeprüfter Einlese-Eintrag vorhanden — als Beleg zählt er nicht.'));
     } else {
-      regel('art', 'warn', 'Steht in keiner unserer 3’369 Arten. Das muss nichts heissen, ist aber ein Grund, genauer hinzusehen.');
+      regel('art', 'warn', _gsSaetze(_gsSatzZwei('Steht in keiner unserer {1} Arten.', gsTsd(gsArtenZahlen().arten)), _gsSatzZwei('Das muss nichts heissen, ist aber ein Grund, genauer hinzusehen.')));
     }
 
     // ── S2 · Sicherheit — hier gewinnt IMMER die vorsichtigere Angabe ────
@@ -40584,8 +40626,10 @@ function _gsScanPruefwerk(res, qual) {
       res._tox_aus_liste = true;
       if (dbTox >= 3) { res.edible = false; res.toxic = true; }
     }
+    var _warnSatz = null;
     if (_toxHoeher) {
-      p.warnung = 'Unsere Artenliste stuft ' + _e(db.name || res.name) + ' als giftiger ein (' + _e(dbTox) + ' von 5) als die Bestimmung (' + _e(kiTox) + '). Es gilt die vorsichtigere Angabe.';
+      _warnSatz = _gsSaetze(_gsSatzZwei('Unsere Artenliste stuft {1} als giftiger ein ({2} von 5) als die Bestimmung ({3}).', _e(db.name || res.name), _e(dbTox), _e(kiTox)), VORSICHT);
+      p.warnung = _warnSatz.text;
       // Die Anzeige rechnet mit dem hoeheren Wert weiter — nicht mit dem
       // gemeldeten. Eine Warnung, die man wegklicken kann, ist zu wenig.
       res.toxicity = dbTox;
@@ -40604,8 +40648,8 @@ function _gsScanPruefwerk(res, qual) {
     // Zwei Fragen, zwei Vergleiche — und EINE Regel in der Bilanz.
     var _essbarWeg = !!(db && db.edible === false && res.edible === true);
     if (_essbarWeg) {
-      var _essbarSatz = 'Unsere Artenliste führt ' + _e(db.name || res.name) + ' NICHT als essbar. Es gilt die vorsichtigere Angabe.';
-      p.warnung = p.warnung ? (p.warnung + ' ' + _essbarSatz) : _essbarSatz;
+      _warnSatz = _gsSaetze(_warnSatz, _gsSatzZwei('Unsere Artenliste führt {1} NICHT als essbar.', _e(db.name || res.name)), VORSICHT);
+      p.warnung = _warnSatz.text;
       res.edible = false;
       res._essbar_korrigiert = true;
     }
@@ -40623,22 +40667,22 @@ function _gsScanPruefwerk(res, qual) {
     // sagt: die Liste setzt es erst ab 3.
     var _kiGiftigListeNull = !!(db && dbTox != null && isFinite(dbTox) && dbTox < 1 && res.toxic === true && !(kiTox >= 1));
     var _ohneKiSatz = _kiGiftigListeNull
-      ? ('Die Bestimmung nennt die Art giftig, unsere Artenliste führt sie als ungiftig (' + dbTox + ' von 5). Es gilt die vorsichtigere Angabe.')
-      : (_toxOhneKi ? ('Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste (' + dbTox + ' von 5).') : '');
+      ? _gsSaetze(_gsSatzZwei('Die Bestimmung nennt die Art giftig, unsere Artenliste führt sie als ungiftig ({1} von 5).', dbTox), VORSICHT)
+      : (_toxOhneKi ? _gsSatzZwei('Die Bestimmung nennt keine lesbare Giftstufe — es gilt die unserer Artenliste ({1} von 5).', dbTox) : null);
     if (_toxHoeher || _essbarWeg) {
-      regel('gift', 'warn', p.warnung + (_ohneKiSatz ? ' ' + _ohneKiSatz : ''));
+      regel('gift', 'warn', _gsSaetze(_warnSatz, _ohneKiSatz));
     } else if (_toxOhneKi || _kiGiftigListeNull) {
       regel('gift', 'ok', _ohneKiSatz);
     } else if (_toxVergleich && kiTox > dbTox) {
       // K-STUFE 2: die Bestimmung nennt eine HÖHERE Stufe als die Liste — sie bleibt stehen (die vorsichtigere gilt), und die Regel
       // sagt es. Vorher hiess es auch hier „stimmt mit unserer Artenliste überein (2 von 5)“, während die Karte 4 zeigte.
-      regel('gift', 'ok', 'Die Bestimmung stuft die Art giftiger ein (' + kiTox + ' von 5) als unsere Artenliste (' + dbTox + ' von 5). Es gilt die vorsichtigere Angabe.');
+      regel('gift', 'ok', _gsSaetze(_gsSatzZwei('Die Bestimmung stuft die Art giftiger ein ({1} von 5) als unsere Artenliste ({2} von 5).', kiTox, dbTox), VORSICHT));
     } else if (_toxVergleich) {
-      regel('gift', 'ok', 'Giftigkeit stimmt mit unserer Artenliste überein (' + dbTox + ' von 5).');
+      regel('gift', 'ok', _gsSatzZwei('Giftigkeit stimmt mit unserer Artenliste überein ({1} von 5).', dbTox));
     } else if (!db) {
-      regel('gift', 'unbekannt', 'Ohne Eintrag in unserer Artenliste lässt sich die Sicherheitsangabe nicht gegenprüfen.');
+      regel('gift', 'unbekannt', _gsSatzZwei('Ohne Eintrag in unserer Artenliste lässt sich die Sicherheitsangabe nicht gegenprüfen.'));
     } else {
-      regel('gift', 'ok', 'Keine widersprüchliche Sicherheitsangabe.');
+      regel('gift', 'ok', _gsSatzZwei('Keine widersprüchliche Sicherheitsangabe.'));
     }
 
     // ── S3 · Jahreszeit ──────────────────────────────────────────────────
@@ -40649,9 +40693,9 @@ function _gsScanPruefwerk(res, qual) {
     var mon = _exM || (new Date().getMonth() + 1);
     var monate = db ? _gsScanMonate(db.season) : null;
     if (!db) {
-      regel('saison', 'unbekannt', 'Ohne Eintrag in unserer Artenliste keine Saison-Angabe zum Vergleich.');
+      regel('saison', 'unbekannt', _gsSatzZwei('Ohne Eintrag in unserer Artenliste keine Saison-Angabe zum Vergleich.'));
     } else if (!monate || !monate.length) {
-      regel('saison', 'unbekannt', 'Für diese Art ist keine Saison hinterlegt.');
+      regel('saison', 'unbekannt', _gsSatzZwei('Für diese Art ist keine Saison hinterlegt.'));
     // ── Die Falle: `gsSaisonMonate` liefert NULLBASIERTE Monate ──────────
     // `[7,8,9]` heisst Aug/Sep/Okt, nicht Jul/Aug/Sep — die Liste ist fuer
     // `Date.getMonth()` gemacht. `mon` hier ist einsbasiert (aus
@@ -40664,11 +40708,10 @@ function _gsScanPruefwerk(res, qual) {
     // wird auch von der Vorauswahl gebraucht, und zwei Rechnungen fuer
     // dieselbe Frage driften auseinander.
     } else if (_gsPasstMonat(db, mon) === true) {
-      regel('saison', 'ok', 'Passt zur Jahreszeit: ' + _e(db.season || '') + '.');
+      regel('saison', 'ok', _gsSatzZwei('Passt zur Jahreszeit: {1}.', _e(db.season || '')));
     } else {
-      regel('saison', 'warn', 'Die hinterlegte Zeit ist ' + _e(db.season || '?') + ' — wir haben aber ' +
-            (gsMonate()[mon - 1]) +
-            '. Ausserhalb der Saison ist eine Verwechslung wahrscheinlicher.');
+      regel('saison', 'warn', _gsSaetze(_gsSatzZwei('Die hinterlegte Zeit ist {1} — wir haben aber {2}.', _e(db.season || '?'), { text: _e(gsMonate()[mon - 1]), de: _e(gsMonate(false, 'de-CH')[mon - 1]) }),
+            _gsSatzZwei('Ausserhalb der Saison ist eine Verwechslung wahrscheinlicher.')));
     }
 
 
@@ -40680,22 +40723,23 @@ function _gsScanPruefwerk(res, qual) {
     var farben = (res && res._farben) || null;
     var pFarbe = db ? _gsPasstFarbe(db, farben) : null;
     if (!db) {
-      regel('farbe', 'unbekannt', 'Ohne Eintrag in unserer Artenliste keine Farbangabe zum Vergleich.');
+      regel('farbe', 'unbekannt', _gsSatzZwei('Ohne Eintrag in unserer Artenliste keine Farbangabe zum Vergleich.'));
     } else if (!farben || !farben.messbar) {
-      regel('farbe', 'unbekannt', 'Die Farben des Fotos wurden auf diesem Weg nicht gemessen.');
+      regel('farbe', 'unbekannt', _gsSatzZwei('Die Farben des Fotos wurden auf diesem Weg nicht gemessen.'));
     } else if (!_gsFarbWorte(db).length) {
-      regel('farbe', 'unbekannt', 'Für diese Art ist keine verwertbare Farbe hinterlegt' + (db.color && db.color !== '–' ? ' („' + _e(db.color) + '")' : '') + '.');
+      regel('farbe', 'unbekannt', (db.color && db.color !== '–') ? _gsSatzZwei('Für diese Art ist keine verwertbare Farbe hinterlegt („{1}").', _e(db.color)) : _gsSatzZwei('Für diese Art ist keine verwertbare Farbe hinterlegt.'));
     } else if (pFarbe === true) {
       var _tr = _gsFarbWorte(db).filter(function (w) { return (farben.anteile[w] || 0) >= GS_FARBE_DA; });
-      regel('farbe', 'ok', 'Die hinterlegte Farbe ist im Foto da: ' +
-            _tr.map(function (w) { return _e(w) + ' ' + _e(farben.anteile[w] || 0) + ' %'; }).join(' · ') + '.');
+      var _farbListe = function (wort) { return _tr.map(function (w) { return _e(wort(w)) + ' ' + _e(farben.anteile[w] || 0) + ' %'; }).join(' · '); };
+      regel('farbe', 'ok', _gsSatzZwei('Die hinterlegte Farbe ist im Foto da: {1}.', { text: _farbListe(_gsFarbName), de: _farbListe(String) }));
     } else if (pFarbe === false) {
-      regel('farbe', 'warn', 'Unsere Artenliste führt <b>' + gsEscHtml(String(db.color || '')) +
-            '</b> — im Foto ist davon nichts, dafür ' + farben.blickfang.anteil + ' % ' +
-            gsEscHtml(farben.blickfang.name) + '. Das kann am Licht liegen, an einem anderen Pflanzenteil oder an der Bestimmung.');
+      regel('farbe', 'warn', _gsSaetze(_gsSatzZwei('Unsere Artenliste führt **{1}** — im Foto ist davon nichts, dafür {2} % {3}.', gsEscHtml(String(db.color || '')), farben.blickfang.anteil,
+            { text: gsEscHtml(_gsFarbName(farben.blickfang.name)), de: gsEscHtml(farben.blickfang.name) }),
+            _gsSatzZwei('Das kann am Licht liegen, an einem anderen Pflanzenteil oder an der Bestimmung.')));
     } else {
-      regel('farbe', 'unbekannt', 'Im Foto überwiegt das Blattwerk' +
-            (farben.gruen != null ? ' (Grün ' + farben.gruen + ' %)' : '') + ' — daraus lässt sich keine Blütenfarbe ablesen.');
+      regel('farbe', 'unbekannt', farben.gruen != null
+            ? _gsSatzZwei('Im Foto überwiegt das Blattwerk (Grün {1} %) — daraus lässt sich keine Blütenfarbe ablesen.', farben.gruen)
+            : _gsSatzZwei('Im Foto überwiegt das Blattwerk — daraus lässt sich keine Blütenfarbe ablesen.'));
     }
 
     // ── S7 · Hoehenlage ───────────────────────────────────────────────────
@@ -40708,16 +40752,16 @@ function _gsScanPruefwerk(res, qual) {
     var pHoehe = db ? _gsPasstHoehe(db, _elev) : null;
     var _band = db ? _gsHoehenband(db) : null;
     if (!db) {
-      regel('hoehe', 'unbekannt', 'Ohne Eintrag in unserer Artenliste keine Höhenangabe zum Vergleich.');
+      regel('hoehe', 'unbekannt', _gsSatzZwei('Ohne Eintrag in unserer Artenliste keine Höhenangabe zum Vergleich.'));
     } else if (_elev == null || !isFinite(_elev)) {
-      regel('hoehe', 'unbekannt', 'Ohne Standort ist die Höhenlage nicht bekannt.');
+      regel('hoehe', 'unbekannt', _gsSatzZwei('Ohne Standort ist die Höhenlage nicht bekannt.'));
     } else if (!_band) {
-      regel('hoehe', 'unbekannt', 'Für diese Art ist keine Höhenverbreitung hinterlegt.');
+      regel('hoehe', 'unbekannt', _gsSatzZwei('Für diese Art ist keine Höhenverbreitung hinterlegt.'));
     } else if (pHoehe === true) {
-      regel('hoehe', 'ok', 'Auf ' + Math.round(_elev) + ' m ü. M. — die Art ist von ' + _band.von + ' bis ' + _band.bis + ' m verbreitet.');
+      regel('hoehe', 'ok', _gsSatzZwei('Auf {1} m ü. M. — die Art ist von {2} bis {3} m verbreitet.', Math.round(_elev), _band.von, _band.bis));
     } else {
-      regel('hoehe', 'warn', 'Du bist auf ' + Math.round(_elev) + ' m ü. M.; die Art ist von ' +
-            _band.von + ' bis ' + _band.bis + ' m verbreitet. Ausserhalb ihres Bandes ist eine Verwechslung wahrscheinlicher.');
+      regel('hoehe', 'warn', _gsSaetze(_gsSatzZwei('Du bist auf {1} m ü. M.; die Art ist von {2} bis {3} m verbreitet.', Math.round(_elev), _band.von, _band.bis),
+            _gsSatzZwei('Ausserhalb ihres Bandes ist eine Verwechslung wahrscheinlicher.')));
     }
 
     // ── Die Vorauswahl: Beleg, nicht Vorwurf ─────────────────────────────
@@ -40743,12 +40787,13 @@ function _gsScanPruefwerk(res, qual) {
     var zweit = alt.length && alt[0] && alt[0].confidence != null ? Number(alt[0].confidence) : null;
     var conf = Number(res.confidence);
     if (zweit == null || !isFinite(zweit) || !isFinite(conf)) {
-      regel('abstand', 'unbekannt', 'Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar.');
+      regel('abstand', 'unbekannt', _gsSatzZwei('Ohne Sicherheitswert für die zweitbeste Möglichkeit kein Abstand berechenbar.'));
     } else if (conf - zweit >= GS_SCAN_ABSTAND_KNAPP) {
-      regel('abstand', 'ok', 'Deutlicher Abstand zur zweiten Möglichkeit (' + Math.round(conf - zweit) + ' Punkte).');
+      regel('abstand', 'ok', _gsSatzZwei('Deutlicher Abstand zur zweiten Möglichkeit ({1} Punkte).', Math.round(conf - zweit)));
     } else {
-      regel('abstand', 'warn', 'Nur ' + Math.round(conf - zweit) + ' Punkte Abstand zu <b>' +
-            gsEscHtml(String(alt[0].name || 'der zweiten Möglichkeit')) + '</b> — das ist knapp. Ein zweites Foto entscheidet hier mehr als jede Zahl.');
+      regel('abstand', 'warn', _gsSaetze(alt[0].name ? _gsSatzZwei('Nur {1} Punkte Abstand zu **{2}** — das ist knapp.', Math.round(conf - zweit), gsEscHtml(String(alt[0].name)))
+            : _gsSatzZwei('Nur {1} Punkte Abstand zu **der zweiten Möglichkeit** — das ist knapp.', Math.round(conf - zweit)),
+            _gsSatzZwei('Ein zweites Foto entscheidet hier mehr als jede Zahl.')));
     }
 
     // ── S5 · Die Grundlage: Bildqualitaet und Zahl der Fotos ─────────────
@@ -40756,14 +40801,16 @@ function _gsScanPruefwerk(res, qual) {
     // v33.16: bei mehreren Fotos zaehlt das SCHAERFSTE (gsQualitaetMehrere),
     // und die Zeile sagt, wie viele nichts beitragen. Bis dahin galt „N Fotos
     // kombiniert" ungemessen als die beste Grundlage — ein Lob, keine Messung.
-    var _schwach = (qual && qual.schwach > 0) ? ' ' + (qual.schwach === 1 ? _gsSatz('Eines davon ist zu unscharf, um etwas beizutragen.') : _gsSatz('{1} davon sind zu unscharf, um etwas beizutragen.', qual.schwach)) : '';
+    var _schwach = (qual && qual.schwach > 0) ? (qual.schwach === 1 ? _gsSatzZwei('Eines davon ist zu unscharf, um etwas beizutragen.') : _gsSatzZwei('{1} davon sind zu unscharf, um etwas beizutragen.', qual.schwach)) : null;
     if (qual && qual.messbar) {
-      if (qual.quality >= 55) regel('grundlage', 'ok', 'Bildgrundlage brauchbar (Schärfe ' + qual.blur + ', Licht ' + qual.light + ')' + (shots > 1 ? ' — das schärfste von ' + shots + ' Fotos' : '') + '.' + _schwach);
-      else regel('grundlage', 'warn', 'Dünne Bildgrundlage (Schärfe ' + qual.blur + ', Licht ' + qual.light + ' von 100' + (shots > 1 ? ', das schärfste von ' + shots + ' Fotos' : '') + '). Die Bestimmung steht auf wenig.' + _schwach);
+      if (qual.quality >= 55) regel('grundlage', 'ok', _gsSaetze(shots > 1 ? _gsSatzZwei('Bildgrundlage brauchbar (Schärfe {1}, Licht {2}) — das schärfste von {3} Fotos.', qual.blur, qual.light, shots)
+        : _gsSatzZwei('Bildgrundlage brauchbar (Schärfe {1}, Licht {2}).', qual.blur, qual.light), _schwach));
+      else regel('grundlage', 'warn', _gsSaetze(shots > 1 ? _gsSatzZwei('Dünne Bildgrundlage (Schärfe {1}, Licht {2} von 100, das schärfste von {3} Fotos).', qual.blur, qual.light, shots)
+        : _gsSatzZwei('Dünne Bildgrundlage (Schärfe {1}, Licht {2} von 100).', qual.blur, qual.light), _gsSatzZwei('Die Bestimmung steht auf wenig.'), _schwach));
     } else if (shots > 1) {
-      regel('grundlage', 'unbekannt', shots + ' Fotos kombiniert — die Bildqualität konnte für keines gemessen werden.');
+      regel('grundlage', 'unbekannt', _gsSatzZwei('{1} Fotos kombiniert — die Bildqualität konnte für keines gemessen werden.', shots));
     } else {
-      regel('grundlage', 'unbekannt', 'Bildqualität wurde für diesen Weg nicht gemessen.');
+      regel('grundlage', 'unbekannt', _gsSatzZwei('Bildqualität wurde für diesen Weg nicht gemessen.'));
     }
 
     // ── Die Gesamt-Stufe: gerechnet, nicht geraten ───────────────────────
@@ -40800,19 +40847,19 @@ function _gsScanPruefwerk(res, qual) {
     // dem Geraet. Pruefstand: `scan_check` P1/P2.
     if (ok === 0 && warn === 0) {
       var _listeLeer = (typeof DB === 'undefined' || !DB || !DB.length);
-      p.stufe = { schl: 'keine', label: 'Nicht geprüft',
+      p.stufe = { schl: 'keine', label: _gsSatz('Nicht geprüft'),
         text: _listeLeer
-          ? _gsSatz('Die Artenliste ist nicht geladen — es konnte nichts gegengeprüft werden. Lade die App neu, bevor du dich auf dieses Ergebnis verlässt.')
+          ? _gsSatz('Die Artenliste ist nicht geladen — es konnte nichts gegengeprüft werden.') + ' ' + _gsSatz('Lade die App neu, bevor du dich auf dieses Ergebnis verlässt.')
           : _gsSatz('Keine der {1} Prüfungen konnte etwas sagen.', p.regeln.length) };
     }
-    else if (warn === 0 && ok >= 4) p.stufe = { schl: 'stark', label: 'Gut belegt',
+    else if (warn === 0 && ok >= 4) p.stufe = { schl: 'stark', label: _gsSatz('Gut belegt'),
       text: p.unbekannt
         ? _gsSatz('{1} unabhängige Prüfungen sprechen dafür, keine dagegen. {2} konnten nichts sagen.', ok, p.unbekannt)
         : _gsSatz('{1} unabhängige Prüfungen sprechen dafür, keine dagegen.', ok) };
-    else if (warn === 0)       p.stufe = { schl: 'mittel', label: 'Nichts spricht dagegen',
+    else if (warn === 0)       p.stufe = { schl: 'mittel', label: _gsSatz('Nichts spricht dagegen'),
       text: _gsSatz('Keine Prüfung widerspricht — aber {1} konnten nichts sagen.', p.unbekannt) };
-    else if (warn === 1)       p.stufe = { schl: 'mittel', label: 'Ein Vorbehalt', text: 'Eine Prüfung widerspricht. Sieh sie dir an, bevor du dich darauf verlässt.' };
-    else                       p.stufe = { schl: 'schwach', label: warn + ' Vorbehalte', text: 'Mehrere Prüfungen widersprechen. Ein zweites Foto ist hier die schnellste Antwort.' };
+    else if (warn === 1)       p.stufe = { schl: 'mittel', label: _gsSatz('Ein Vorbehalt'), text: _gsSatz('Eine Prüfung widerspricht. Sieh sie dir an, bevor du dich darauf verlässt.') };
+    else                       p.stufe = { schl: 'schwach', label: _gsSatz('{1} Vorbehalte', warn), text: _gsSatz('Mehrere Prüfungen widersprechen. Ein zweites Foto ist hier die schnellste Antwort.') };
   } catch (_) {}
   return p;
 }
@@ -40879,8 +40926,8 @@ async function gsScanGegenprobe() {
 
   var host = document.getElementById('gs-gegenprobe');
   if (host) host.innerHTML =
-    '<div class="sr2-card-lbl" style="color:var(--c-danger-d);">⚖️ Gegenprobe läuft</div>' +
-    '<div class="sr2-card-body">Ein zweiter, unabhängiger Blick auf dasselbe Foto — mit dem ausdrücklichen Auftrag, die Bestimmung zu widerlegen.</div>' +
+    '<div class="sr2-card-lbl" style="color:var(--c-danger-d);">⚖️ ' + gsEscHtml(_gsSatz('Gegenprobe läuft')) + '</div>' +
+    '<div class="sr2-card-body">' + gsEscHtml(_gsSatz('Ein zweiter, unabhängiger Blick auf dasselbe Foto — mit dem ausdrücklichen Auftrag, die Bestimmung zu widerlegen.')) + '</div>' +
     '<div class="gs-gp-laeuft" aria-hidden="true"></div>';
 
   var alts = (Array.isArray(r.alternatives) ? r.alternatives : []).slice(0, 3)
@@ -40904,10 +40951,10 @@ async function gsScanGegenprobe() {
   if (text) { try { g = _gsRobustJsonParse(text); } catch (_) { g = null; } }
   if (!g || !g.urteil) {
     if (host) host.innerHTML =
-      '<div class="sr2-card-lbl" style="color:var(--c-danger-d);">⚖️ Gegenprobe nicht möglich</div>' +
-      '<div class="sr2-card-body">' + gsEscHtml(fehler || 'Die Antwort war unbrauchbar.') +
-      ' <b>Damit bleibt die Unsicherheit bestehen</b> — im Zweifel nicht verzehren.</div>' +
-      '<button onclick="gsScanGegenprobe()" class="sr2-cta sr2-cta-secondary" style="width:100%;margin-top:8px;">Nochmals versuchen</button>';
+      '<div class="sr2-card-lbl" style="color:var(--c-danger-d);">⚖️ ' + gsEscHtml(_gsSatz('Gegenprobe nicht möglich')) + '</div>' +
+      '<div class="sr2-card-body">' + gsEscHtml(fehler || _gsSatz('Die Antwort war unbrauchbar.')) +
+      ' ' + _gsSatzHtml('**Damit bleibt die Unsicherheit bestehen** — im Zweifel nicht verzehren.') + '</div>' +
+      '<button onclick="gsScanGegenprobe()" class="sr2-cta sr2-cta-secondary" style="width:100%;margin-top:8px;">' + gsEscHtml(_gsSatz('Nochmals versuchen')) + '</button>';
     return;
   }
   r._gegenprobe = g;
@@ -41008,21 +41055,23 @@ function gsGegenprobeRender(g, r) {
   var u = vz.urteil;
   var kopf, farbe, satz;
   if (u === 'bestaetigt') {
-    kopf = '✓ Zwei unabhängige Blicke, dasselbe Ergebnis';
+    kopf = '✓ ' + esc(_gsSatz('Zwei unabhängige Blicke, dasselbe Ergebnis'));
     farbe = 'var(--c-success-d)';
     // „Der stärkste Beleg, den diese App liefern kann" stimmt nur, wenn auch die
     // Artenliste pruefen konnte — sonst stuende er ueber „Nicht gegengeprüft".
-    satz = 'Der Zweitgutachter kommt — mit dem ausdrücklichen Auftrag zu widerlegen — zum selben Schluss. ' +
-      (vz.liste !== 'nicht_pruefbar' ? 'Das ist der stärkste Beleg, den diese App liefern kann. ' : '') +
-      '<b>Ein Beweis ist es nicht.</b>';
+    satz = _gsSatzHtml('Der Zweitgutachter kommt — mit dem ausdrücklichen Auftrag zu widerlegen — zum selben Schluss.') + ' ' +
+      (vz.liste !== 'nicht_pruefbar' ? _gsSatzHtml('Das ist der stärkste Beleg, den diese App liefern kann.') + ' ' : '') +
+      _gsSatzHtml('**Ein Beweis ist es nicht.**');
   } else if (u === 'widerlegt') {
-    kopf = '☠️ Der zweite Blick WIDERSPRICHT';
+    kopf = '☠️ ' + esc(_gsSatz('Der zweite Blick WIDERSPRICHT'));
     farbe = 'var(--c-danger-d)';
-    satz = '<b>Iss das nicht.</b> Zwei Bestimmungen desselben Fotos kommen zu verschiedenen Ergebnissen, und eine Verwechslung wäre hier giftig. Zeig den Fund einer Fachperson — bei Pilzen der Pilzkontrolle (VAPKO).';
+    satz = _gsSatzHtml('**Iss das nicht.**') + ' ' + _gsSatzHtml('Zwei Bestimmungen desselben Fotos kommen zu verschiedenen Ergebnissen, und eine Verwechslung wäre hier giftig.') + ' ' +
+      _gsSatzHtml('Zeig den Fund einer Fachperson — bei Pilzen der Pilzkontrolle (VAPKO).');
   } else {
-    kopf = '⚠️ Der zweite Blick ist unsicher';
+    kopf = '⚠️ ' + esc(_gsSatz('Der zweite Blick ist unsicher'));
     farbe = 'var(--c-warn-d)';
-    satz = 'Der Zweitgutachter kann die Bestimmung weder stützen noch ausschliessen. <b>Bei einer giftigen Verwechslungsmöglichkeit heisst das: nicht verzehren</b>, solange die Unsicherheit besteht.';
+    satz = _gsSatzHtml('Der Zweitgutachter kann die Bestimmung weder stützen noch ausschliessen.') + ' ' +
+      _gsSatzHtml('**Bei einer giftigen Verwechslungsmöglichkeit heisst das: nicht verzehren**, solange die Unsicherheit besteht.');
   }
   function liste(arr, titel, ico) {
     if (!Array.isArray(arr) || !arr.length) return '';
@@ -41037,18 +41086,18 @@ function gsGegenprobeRender(g, r) {
   host.innerHTML =
     '<div class="sr2-card-lbl" style="color:' + farbe + ';">' + kopf + '</div>' +
     '<div class="sr2-card-body">' + satz + '</div>' +
-    liste(g.dagegen, 'Was dagegen spricht', '✖') +
-    liste(g.dafuer, 'Was dafür spricht', '✔') +
-    (g.fehlend ? '<div class="gs-gp-block"><b>📷 Was auf dem Foto fehlt</b><div>' + esc(String(g.fehlend)) + '</div></div>' : '') +
+    liste(g.dagegen, esc(_gsSatz('Was dagegen spricht')), '✖') +
+    liste(g.dafuer, esc(_gsSatz('Was dafür spricht')), '✔') +
+    (g.fehlend ? '<div class="gs-gp-block"><b>📷 ' + esc(_gsSatz('Was auf dem Foto fehlt')) + '</b><div>' + esc(String(g.fehlend)) + '</div></div>' : '') +
     (g.bessere_erklaerung && g.bessere_erklaerung.name
-      ? '<div class="gs-gp-block"><b>🔁 Der Zweitgutachter hält für wahrscheinlicher</b><div>' +
+      ? '<div class="gs-gp-block"><b>🔁 ' + esc(_gsSatz('Der Zweitgutachter hält für wahrscheinlicher')) + '</b><div>' +
         esc(g.bessere_erklaerung.name) + (g.bessere_erklaerung.latin ? ' <i>(' + esc(g.bessere_erklaerung.latin) + ')</i>' : '') +
         (g.bessere_erklaerung.warum ? ' — ' + esc(g.bessere_erklaerung.warum) : '') + '</div></div>'
       : '') +
     '<div class="gs-gp-verzehr" data-gp-verzehr="' + vz.zustand + '" style="border-color:' + vzFarbe + ';color:' + vzFarbe + ';">' +
       vz.symbol + ' ' + esc(vz.text) +
     '</div>' +
-    '<div class="gs-gp-fuss">⚖️ Zweite, unabhängige Bestimmung desselben Fotos — mit dem Auftrag zu widerlegen, nicht zu bestätigen.</div>';
+    '<div class="gs-gp-fuss">⚖️ ' + esc(_gsSatz('Zweite, unabhängige Bestimmung desselben Fotos — mit dem Auftrag zu widerlegen, nicht zu bestätigen.')) + '</div>';
 }
 window.gsGegenprobeRender = gsGegenprobeRender;
 
@@ -41140,8 +41189,8 @@ function _gsAltTox(a) {
 function _gsAltMarke(a) {
   if (!a) return null;
   var atox = _gsAltTox(a);
-  if (atox != null && atox >= 3) return { klasse: 'sr2-alt-gift', text: atox >= 5 ? '\u2620\ufe0f t\u00f6dlich' : atox >= 4 ? '\u2620\ufe0f stark giftig' : '\u26a0\ufe0f giftig' };
-  if (atox === 0 && a.edible === true && _gsListeZumEssen({ name: a.name, latin: a.latin }).zustand === 'essbar') return { klasse: 'sr2-alt-ok', text: '\ud83c\udf7d\ufe0f essbar' };
+  if (atox != null && atox >= 3) return { klasse: 'sr2-alt-gift', text: gsEscHtml(atox >= 5 ? _gsSatz('☠️ tödlich') : atox >= 4 ? _gsSatz('☠️ stark giftig') : _gsSatz('⚠️ giftig')) };
+  if (atox === 0 && a.edible === true && _gsListeZumEssen({ name: a.name, latin: a.latin }).zustand === 'essbar') return { klasse: 'sr2-alt-ok', text: gsEscHtml(_gsSatz('🍽️ essbar')) };
   return null;
 }
 // Die gefaehrlichste der ersten drei Alternativen.
@@ -41167,6 +41216,18 @@ function _gsScanKatEmoji(kat) {
 }
 // SCANNER-10: Vorschau (64 px) und Pflanzenfoto (480 px) aus dem analysierten Bild — quadratisch
 // mittig zugeschnitten (vorher ins Quadrat gestaucht). `null`, wenn sich das Bild nicht lesen laesst.
+// v33.149: die Kategorie der KI als Wort. Nicht getCatLabel: Das macht aus „kraut" ein „Heilkraut", und das waere bei einem giftigen Fund eine Zusage.
+// Was die Tabelle nicht kennt, steht wie bisher gross geschrieben da.
+function _gsScanKatWort(kat) {
+  if (!kat || typeof kat !== 'string') return _gsSatz('Art');
+  return _gsNachschlag({ wildpflanze: _gsSatz('Wildpflanze'), pilz: _gsSatz('Pilz'), baum: _gsSatz('Baum'), kraut: _gsSatz('Kraut'), hauspflanze: _gsSatz('Hauspflanze'),
+    moos: _gsSatz('Moos'), flechte: _gsSatz('Flechte'), alge: _gsSatz('Alge'), gemuese: _gsSatz('Gemüse') }, kat.toLowerCase(), null) || (kat.charAt(0).toUpperCase() + kat.slice(1));
+}
+function _gsFarbName(w) {
+  return _gsNachschlag({ Weiss: _gsSatz('Weiss'), Gelb: _gsSatz('Gelb'), Rot: _gsSatz('Rot'), Rosa: _gsSatz('Rosa'), Violett: _gsSatz('Violett'), Blau: _gsSatz('Blau'), Orange: _gsSatz('Orange'),
+    Braun: _gsSatz('Braun'), 'Grün': _gsSatz('Grün'), Schwarz: _gsSatz('Schwarz'), Grau: _gsSatz('Grau'), 'Türkis': _gsSatz('Türkis') }, w, w);
+}
+function _gsKriteriumWort(k) { return _gsNachschlag({ Monat: _gsSatz('Monat'), Farbe: _gsSatz('Farbe'), 'Höhe': _gsSatz('Höhe') }, k, k); }
 function _gsScanBildAus(b64, mt) {
   return new Promise(function (ok) {
     try {
@@ -41233,8 +41294,9 @@ function showScanResult(r, opts){
   try {
     if (typeof gsSchritt === 'function') {
       gsSchritt('pruef', 'fertig', _pw && _pw.regeln && _pw.regeln.length
-        ? (_pw.regeln.length + ' Regeln · ' + (_pw.warn ? _pw.warn + ' Vorbehalt' + (_pw.warn === 1 ? '' : 'e') : 'kein Vorbehalt'))
-        : 'nicht möglich');
+        ? (!_pw.warn ? _gsSatz('{1} Regeln · kein Vorbehalt', _pw.regeln.length) : _pw.warn === 1 ? _gsSatz('{1} Regeln · 1 Vorbehalt', _pw.regeln.length)
+          : _gsSatz('{1} Regeln · {2} Vorbehalte', _pw.regeln.length, _pw.warn))
+        : _gsSatz('nicht möglich'));
     }
   } catch (_) {}
   // ── Nicht geprueft ist keine Entwarnung — auch nicht als Plakette ──────
@@ -41272,8 +41334,8 @@ function showScanResult(r, opts){
   const esc = (typeof escHtml === 'function') ? escHtml : function(s){ return String(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
   // v23.87: Result-Status — kurz sichtbar, dann fade
   if (_erneut) { /* keine neue Analyse — nichts zu melden */ }
-  else if (typeof gsScanStatusShow === 'function') gsScanStatusShow('<div class="scan-status-inner">✓ Analyse abgeschlossen · '+conf+'% Sicherheit</div>', 3500);
-  else document.getElementById('scan-status').textContent = 'Analyse abgeschlossen · '+conf+'% Sicherheit';
+  else if (typeof gsScanStatusShow === 'function') gsScanStatusShow('<div class="scan-status-inner">✓ '+esc(_gsSatz('Analyse abgeschlossen · {1}% Sicherheit', conf))+'</div>', 3500);
+  else document.getElementById('scan-status').textContent = _gsSatz('Analyse abgeschlossen · {1}% Sicherheit', conf);
   if(typeof gsStopScanStatus==='function') gsStopScanStatus();
   if(!_erneut && typeof gsTrackAction==='function') gsTrackAction('scan');
   if(!_erneut && typeof gsAddToScanHistory==='function') gsAddToScanHistory(r);
@@ -41296,7 +41358,7 @@ function showScanResult(r, opts){
 
   // Kategorie-Emoji
   var catEmoji = _gsScanKatEmoji(r.category);
-  var catLabel = r.category ? (r.category.charAt(0).toUpperCase() + r.category.slice(1)) : 'Art';
+  var catLabel = _gsScanKatWort(r.category);
 
   // Confidence Ring SVG
   var ringCirc = 2 * Math.PI * 26;
@@ -41330,39 +41392,39 @@ function showScanResult(r, opts){
   // ist ohnehin schon da — „📸 Neues Foto" und das ✕ hier rechts).
   var zurueckLeiste =
     '<div class="sr2-zurueck">' +
-      '<button onclick="gsScanZumMenue&&gsScanZumMenue()" class="sr2-zurueck-btn" aria-label="Ergebnis schliessen und Hauptmen\u00fc \u00f6ffnen">' +
-        '\u2630 Hauptmen\u00fc' +
+      '<button onclick="gsScanZumMenue&&gsScanZumMenue()" class="sr2-zurueck-btn" aria-label="' + esc(_gsSatz('Ergebnis schliessen und Hauptmenü öffnen')) + '">' +
+        '\u2630 ' + esc(_gsSatz('Hauptmenü')) +
       '</button>' +
-      '<span class="sr2-zurueck-txt">' + esc(r.name || 'Ergebnis') + '</span>' +
-      '<button onclick="gsResetScanner&&gsResetScanner()" class="sr2-zurueck-x" aria-label="Ergebnis schliessen, zur\u00fcck zum Scanner" title="Zur\u00fcck zum Scanner">\u2715</button>' +
+      '<span class="sr2-zurueck-txt">' + esc(r.name || _gsSatz('Ergebnis')) + '</span>' +
+      '<button onclick="gsResetScanner&&gsResetScanner()" class="sr2-zurueck-x" aria-label="' + esc(_gsSatz('Ergebnis schliessen, zurück zum Scanner')) + '" title="' + esc(_gsSatz('Zurück zum Scanner')) + '">\u2715</button>' +
     '</div>';
 
   var heroCls = 'sr2-hero' + (conf >= 85 ? ' rr-premium' : '');
-  var premiumChip = conf >= 85 ? '<span class="rr-signature" style="margin-left:8px;vertical-align:middle;">Top-Treffer</span>' : '';
+  var premiumChip = conf >= 85 ? '<span class="rr-signature" style="margin-left:8px;vertical-align:middle;">' + esc(_gsSatz('Top-Treffer')) + '</span>' : '';
   // v30.26 Teil A: das aufgenommene Scan-Foto direkt in der Resultat-Karte zeigen.
   // Quelle = window._gsLastScanB64 (in analyzeImage VOR showScanResult gesetzt, gilt für Kamera UND Galerie;
   // _lastScanThumb ist an dieser Stelle noch der vorige Scan → bewusst NICHT verwenden).
   var _scanPhotoSrc = '';
   try { if (window._gsLastScanB64) _scanPhotoSrc = 'data:' + (window._gsLastScanMt || 'image/jpeg') + ';base64,' + window._gsLastScanB64; } catch(_){}
-  var heroPhoto = _scanPhotoSrc ? '<div style="margin:0 0 12px;"><img src="' + _scanPhotoSrc + '" alt="Dein Scan-Foto" loading="lazy" style="width:100%;max-height:210px;object-fit:cover;border-radius:var(--r-lg);box-shadow:var(--elev-2);display:block;"></div>' : '';
+  var heroPhoto = _scanPhotoSrc ? '<div style="margin:0 0 12px;"><img src="' + _scanPhotoSrc + '" alt="' + esc(_gsSatz('Dein Scan-Foto')) + '" loading="lazy" style="width:100%;max-height:210px;object-fit:cover;border-radius:var(--r-lg);box-shadow:var(--elev-2);display:block;"></div>' : '';
   var hero = zurueckLeiste + '<div class="' + heroCls + '">' +
     heroPhoto +
     '<div class="sr2-hero-cat">' + catEmoji + ' ' + esc(catLabel) + premiumChip + '</div>' +
-    '<div class="sr2-hero-name" role="heading" aria-level="2" tabindex="-1">' + esc(r.name || 'Unbekannt') + '</div>' +
+    '<div class="sr2-hero-name" role="heading" aria-level="2" tabindex="-1">' + esc(r.name || _gsSatz('Unbekannt')) + '</div>' +
     (r.latin ? '<div class="sr2-hero-lat">' + esc(r.latin) + (r.family ? ' · ' + esc(r.family) : '') + '</div>' : '') +
     '<div class="sr2-conf-card">' +
       ringSvg +
       '<div class="sr2-conf-text">' +
-        '<div class="sr2-conf-lbl">' + (r._userPicked && !r._zurueck ? (r._geaendert === 'korrektur' ? 'Von dir korrigiert' : 'Von dir gewählt · KI-Sicherheit') : 'KI-Sicherheit') + '</div>' +
-        '<div class="sr2-conf-val" style="color:' + (r._ohneKiZahl ? 'var(--text)' : ccTxt) + ';">' + esc(r._ohneKiZahl ? 'Deine Angabe — ohne Zahl der KI' : confLbl) + '</div>' +
-        '<div style="margin-top:3px;"><span class="scan-tox-badge" style="background:' + t.bg + ';color:' + t.color + ';">' + t.sym + ' ' + esc(t.label) + '</span></div>' +
+        '<div class="sr2-conf-lbl">' + esc(r._userPicked && !r._zurueck ? (r._geaendert === 'korrektur' ? _gsSatz('Von dir korrigiert') : _gsSatz('Von dir gewählt · KI-Sicherheit')) : _gsSatz('KI-Sicherheit')) + '</div>' +
+        '<div class="sr2-conf-val" style="color:' + (r._ohneKiZahl ? 'var(--text)' : ccTxt) + ';">' + esc(r._ohneKiZahl ? _gsSatz('Deine Angabe — ohne Zahl der KI') : confLbl) + '</div>' +
+        '<div style="margin-top:3px;"><span class="scan-tox-badge" style="background:' + t.bg + ';color:' + t.color + ';">' + t.sym + ' ' + esc(_gsToxWort(t)) + '</span></div>' +
       '</div>' +
     '</div>' +
     // Scanner 12: die Bestimmung am Bild pruefen — Referenzbilder erst auf Antippen (Datenschutz:
     // Wikipedia erfaehrt den Artnamen nur, „wenn du eine Art oeffnest").
     ((r.name || r.latin)
       ? '<button type="button" class="sr2-cta sr2-cta-secondary gs-vgl-knopf" onclick="gsScanVergleichOeffnen()" style="width:100%;margin-top:10px;">\ud83d\udd0d ' +
-          esc(_gsSatz((r.alternatives && r.alternatives.length) ? 'Mit Bildern vergleichen' : 'Mit einem Bild vergleichen')) + '</button>'
+          esc((r.alternatives && r.alternatives.length) ? _gsSatz('Mit Bildern vergleichen') : _gsSatz('Mit einem Bild vergleichen')) + '</button>'
       : '') +
   '</div>';
 
@@ -41375,10 +41437,10 @@ function showScanResult(r, opts){
   if (r._userPicked && !r._zurueck && r._ki_name) {
     var _kc = (typeof gsNormConfidence === 'function') ? gsNormConfidence(r._ki_confidence) : null;
     body += '<div class="sr2-card sr2-geaendert" style="border-left:3px solid var(--border);margin-bottom:12px;">' +
-      '<div class="sr2-card-lbl">✏️ ' + (r._geaendert === 'korrektur' ? 'Von dir korrigiert' : 'Von dir gewählt') + '</div>' +
-      '<div class="sr2-card-body" style="font-size:var(--fs-sm);">Die KI hatte „' + esc(r._ki_name) + '“ erkannt' + (_kc ? ' (' + _kc + ' %)' : '') + '. ' +
-        'Was sie im Foto für jene Art gesehen hat, gilt hier nicht und steht deshalb nicht mehr da. ' +
-        (r._ungeprueft ? 'Diese Art steht nicht in unserer Artenliste — ihre Angaben sind ungeprüft.' : 'Die Angaben unten kommen aus unserer Artenliste.') +
+      '<div class="sr2-card-lbl">✏️ ' + esc(r._geaendert === 'korrektur' ? _gsSatz('Von dir korrigiert') : _gsSatz('Von dir gewählt')) + '</div>' +
+      '<div class="sr2-card-body" style="font-size:var(--fs-sm);">' + (_kc ? _gsSatzHtml('Die KI hatte „{1}“ erkannt ({2} %).', esc(r._ki_name), _kc) : _gsSatzHtml('Die KI hatte „{1}“ erkannt.', esc(r._ki_name))) + ' ' +
+        _gsSatzHtml('Was sie im Foto für jene Art gesehen hat, gilt hier nicht und steht deshalb nicht mehr da.') + ' ' +
+        (r._ungeprueft ? _gsSatzHtml('Diese Art steht nicht in unserer Artenliste — ihre Angaben sind ungeprüft.') : _gsSatzHtml('Die Angaben unten kommen aus unserer Artenliste.')) +
       '</div></div>';
   }
 
@@ -41391,19 +41453,19 @@ function showScanResult(r, opts){
     // v31.99: Wurde die Angabe nach oben korrigiert, steht DAS zuerst — es
     // ist die wichtigere Aussage als der Text, den das Modell geliefert hat.
     var warnTxt = (r._tox_korrigiert
-                    ? 'Unsere Artenliste stuft diese Art als giftiger ein (' + r._tox_korrigiert.auf + ' von 5) als die Bestimmung (' + r._tox_korrigiert.von + '). Es gilt die vorsichtigere Angabe. '
+                    ? _gsSatz('Unsere Artenliste stuft diese Art als giftiger ein ({1} von 5) als die Bestimmung ({2}).', r._tox_korrigiert.auf, r._tox_korrigiert.von) + ' ' + _gsSatz('Es gilt die vorsichtigere Angabe.') + ' '
                     : '') +
-                  (r._essbar_korrigiert ? 'Unsere Artenliste f\u00fchrt diese Art NICHT als essbar. Es gilt die vorsichtigere Angabe. ' : '') +
-                  ((gsWarnungLeer(r.lookalike_warning) ? '' : r.lookalike_warning) || (gsWarnungLeer(r.warning) ? '' : r.warning) || (r._tox_korrigiert || r._essbar_korrigiert ? '' : 'Toxizität ' + _kasten.n + '/5 — Vorsicht geboten.'));
+                  (r._essbar_korrigiert ? _gsSatz('Unsere Artenliste führt diese Art NICHT als essbar.') + ' ' + _gsSatz('Es gilt die vorsichtigere Angabe.') + ' ' : '') +
+                  ((gsWarnungLeer(r.lookalike_warning) ? '' : r.lookalike_warning) || (gsWarnungLeer(r.warning) ? '' : r.warning) || (r._tox_korrigiert || r._essbar_korrigiert ? '' : _gsSatz('Toxizität {1}/5 — Vorsicht geboten.', _kasten.n)));
     body += '<div class="sr2-card" style="background:linear-gradient(135deg,rgba(198,40,40,.12),rgba(198,40,40,.03));border-left:4px solid #c62828;margin-bottom:14px;">' +
-      '<div class="sr2-card-lbl" style="color:var(--c-danger-d);font-size:var(--fs-sm);">⚠️ Wichtig — Verwechslungsgefahr / Toxizität</div>' +   /* v31.99: --c-danger war 4,47:1 auf dieser Flaeche */
+      '<div class="sr2-card-lbl" style="color:var(--c-danger-d);font-size:var(--fs-sm);">⚠️ ' + esc(_gsSatz('Wichtig — Verwechslungsgefahr / Toxizität')) + '</div>' +   /* v31.99: --c-danger war 4,47:1 auf dieser Flaeche */
       '<div class="sr2-card-body" style="font-size:var(--fs-md);">' + esc(warnTxt) +
-        '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(198,40,40,.3);font-size:var(--fs-sm);color:var(--c-danger);font-weight:700;">☎️ Bei Giftverdacht: Tox Info Suisse <b>145</b></div>' +
+        '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(198,40,40,.3);font-size:var(--fs-sm);color:var(--c-danger);font-weight:700;">☎️ ' + _gsSatzHtml('Bei Giftverdacht: {1}', 'Tox Info Suisse <b>' + GS_NOTFALL_NUMMERN.tox + '</b>') + '</div>' +
       '</div></div>';
   } else if (!gsWarnungLeer(r.warning) || (_kasten.n != null && _kasten.n >= 1) || _kastenGiftig) { /* v33.58 · P1-5: Vorgabe nur bei Giftstufe >= 1 — oder „giftig“ der KI ohne Zahl (K-STUFE) */
     body += '<div class="sr2-card" style="background:linear-gradient(135deg,rgba(230,81,0,.10),rgba(230,81,0,.02));border-left:3px solid #e65100;margin-bottom:12px;">' +
-      '<div class="sr2-card-lbl" style="color:#bf5600;">⚠️ Hinweis</div>' +
-      '<div class="sr2-card-body">' + esc(gsWarnungLeer(r.warning) ? 'Nicht essen. Bei Vergiftung: Tox Info Suisse 145' : r.warning) + '</div>' +
+      '<div class="sr2-card-lbl" style="color:#bf5600;">⚠️ ' + esc(_gsSatz('Hinweis')) + '</div>' +
+      '<div class="sr2-card-body">' + esc(gsWarnungLeer(r.warning) ? _gsSatz('Nicht essen. Bei Vergiftung: {1}', 'Tox Info Suisse ' + GS_NOTFALL_NUMMERN.tox) : r.warning) + '</div>' +
     '</div>';
   }
 
@@ -41488,14 +41550,14 @@ function showScanResult(r, opts){
       // ihrer eigenen Artenliste eingegrenzt, bevor die Antwort da war, und
       // sagt, ob die Antwort in dieser Menge lag.
       ((_pw.vorauswahl && _pw.vorauswahl.uebrig)
-        ? '<div class="sr2-pruef-vorab">\ud83d\udcda Vor der Antwort eingegrenzt: <b>' +
-            gsTsd(_pw.vorauswahl.gesamt) + ' \u2192 ' + gsTsd(_pw.vorauswahl.uebrig) + '</b> Arten' +
-            (_pw.vorauswahl.kriterien && _pw.vorauswahl.kriterien.length
-              ? ' (' + esc(_pw.vorauswahl.kriterien.join(' \u00b7 ')) + ')' : '') + '. ' +
+        ? '<div class="sr2-pruef-vorab">\ud83d\udcda ' +
+            ((_pw.vorauswahl.kriterien && _pw.vorauswahl.kriterien.length)
+              ? _gsSatzHtml('Vor der Antwort eingegrenzt: **{1} → {2}** Arten ({3}).', gsTsd(_pw.vorauswahl.gesamt), gsTsd(_pw.vorauswahl.uebrig), esc(_pw.vorauswahl.kriterien.map(_gsKriteriumWort).join(' \u00b7 ')))
+              : _gsSatzHtml('Vor der Antwort eingegrenzt: **{1} → {2}** Arten.', gsTsd(_pw.vorauswahl.gesamt), gsTsd(_pw.vorauswahl.uebrig))) + ' ' +
             (_pw.vorauswahl.drin === true
-              ? esc(String(r.name || 'Die Bestimmung')) + ' war darunter.'
+              ? _gsSatzHtml('{1} war darunter.', esc(String(r.name || _gsSatz('Die Bestimmung'))))
               : _pw.vorauswahl.drin === false
-                ? esc(String(r.name || 'Die Bestimmung')) + ' war <b>nicht</b> darunter \u2014 die Gr\u00fcnde stehen oben.'
+                ? _gsSatzHtml('{1} war **nicht** darunter — die Gründe stehen oben.', esc(String(r.name || _gsSatz('Die Bestimmung'))))
                 : '') +
           '</div>'
         : '') +
@@ -41518,13 +41580,15 @@ function showScanResult(r, opts){
   try { var _m0 = window._gsLetzterScanMeta; window._gsLetzterScanMeta = { r: r, id: r && r._scanId, wer: _gsPerson(), zeit: (_m0 && r && r._scanId && _m0.id === r._scanId) ? _m0.zeit : Date.now() }; } catch (_) {}
   if (gsGegenprobeNoetig(r)) {
     body += '<div class="sr2-card gs-gp" id="gs-gegenprobe">' +
-      '<div class="sr2-card-lbl" style="color:var(--c-danger-d);">\u2696\ufe0f Zweite Meinung einholen?</div>' +
-      '<div class="sr2-card-body">Diese Bestimmung sagt <b>essbar</b> \u2014 und eine der Verwechslungsm\u00f6glichkeiten ist ' +
-        (r._altGefahr >= 5 ? '<b>t\u00f6dlich giftig</b>' : r._altGefahr >= 4 ? '<b>stark giftig</b>' : '<b>giftig</b>') +
-        '. Genau hier lohnt sich ein zweiter, <b>unabh\u00e4ngiger</b> Blick auf dasselbe Foto \u2014 einer, der ausdr\u00fccklich versucht, ' +
-        'die Bestimmung zu <b>widerlegen</b> statt sie zu best\u00e4tigen.</div>' +
-      '<button onclick="gsScanGegenprobe()" class="gs-gp-knopf">\u2696\ufe0f Gegenprobe starten</button>' +
-      '<div class="gs-gp-preis">Kostet eine weitere Bestimmung aus deinem Tageskontingent.</div>' +
+      '<div class="sr2-card-lbl" style="color:var(--c-danger-d);">\u2696\ufe0f ' + esc(_gsSatz('Zweite Meinung einholen?')) + '</div>' +
+      '<div class="sr2-card-body">' +
+        (r._altGefahr >= 5 ? _gsSatzHtml('Diese Bestimmung sagt **essbar** — und eine der Verwechslungsmöglichkeiten ist **tödlich giftig**.')
+          : r._altGefahr >= 4 ? _gsSatzHtml('Diese Bestimmung sagt **essbar** — und eine der Verwechslungsmöglichkeiten ist **stark giftig**.')
+          : _gsSatzHtml('Diese Bestimmung sagt **essbar** — und eine der Verwechslungsmöglichkeiten ist **giftig**.')) + ' ' +
+        _gsSatzHtml('Genau hier lohnt sich ein zweiter, **unabhängiger** Blick auf dasselbe Foto') + ' \u2014 ' +
+        _gsSatzHtml('einer, der ausdrücklich versucht, die Bestimmung zu **widerlegen** statt sie zu bestätigen.') + '</div>' +
+      '<button onclick="gsScanGegenprobe()" class="gs-gp-knopf">\u2696\ufe0f ' + esc(_gsSatz('Gegenprobe starten')) + '</button>' +
+      '<div class="gs-gp-preis">' + esc(_gsSatz('Kostet eine weitere Bestimmung aus deinem Tageskontingent.')) + '</div>' +
     '</div>';
   } else if (r._gegenprobe) {
     // Schon gelaufen (z.B. beim erneuten Rendern) — Ergebnis stehen lassen.
@@ -41550,13 +41614,12 @@ function showScanResult(r, opts){
   // wundert sich jemand, warum ein Julifoto im September nach Juli beurteilt
   // wird. Eine Anzeige, die etwas behauptet, muss sagen koennen, woher.
   if (r._ctx && (r._ctx.ausFoto || r._ctx.ortAusFoto)) {
-    var _teile = [];
-    if (r._ctx.ausFoto) _teile.push('aufgenommen am <b>' + esc(String(r._ctx.aufnahme)) + '</b>');
-    if (r._ctx.ortAusFoto) _teile.push('am Ort <b>' + esc(String(r._ctx.lat)) + '°N, ' + esc(String(r._ctx.lng)) + '°E</b>');
+    var _wann = esc(String(r._ctx.aufnahme)), _wo = esc(String(r._ctx.lat)) + '°N, ' + esc(String(r._ctx.lng)) + '°E';
     body += '<div class="sr2-card" style="margin-bottom:12px;">' +
-      '<div class="sr2-card-lbl">\ud83d\udcc5 Aus dem Foto gelesen</div>' +
-      '<div class="sr2-card-body">Dieses Bild wurde ' + _teile.join(' ') +
-      '. Jahreszeit und Verbreitung wurden danach beurteilt \u2014 nicht nach dem heutigen Tag.</div></div>';
+      '<div class="sr2-card-lbl">\ud83d\udcc5 ' + esc(_gsSatz('Aus dem Foto gelesen')) + '</div>' +
+      '<div class="sr2-card-body">' + (r._ctx.ausFoto && r._ctx.ortAusFoto ? _gsSatzHtml('Dieses Bild wurde aufgenommen am **{1}** am Ort **{2}**.', _wann, _wo)
+        : r._ctx.ausFoto ? _gsSatzHtml('Dieses Bild wurde aufgenommen am **{1}**.', _wann) : _gsSatzHtml('Dieses Bild wurde aufgenommen am Ort **{1}**.', _wo)) + ' ' +
+      _gsSatzHtml('Jahreszeit und Verbreitung wurden danach beurteilt — nicht nach dem heutigen Tag.') + '</div></div>';
   }
 
   var _mk = Array.isArray(r.diagnostic_features) ? r.diagnostic_features.filter(Boolean).slice(0, 6) : [];
@@ -41567,7 +41630,7 @@ function showScanResult(r, opts){
   var _foto = null;
   if (_mk.length) {
     body += '<div class="sr2-card sr2-gesehen" style="margin-bottom:12px;">' +
-      '<div class="sr2-card-lbl">\ud83d\udc41\ufe0f Das habe ich im Foto gesehen</div>' +
+      '<div class="sr2-card-lbl">\ud83d\udc41\ufe0f ' + esc(_gsSatz('Das habe ich im Foto gesehen')) + '</div>' +
       '<div class="sr2-gesehen-reihe">' +
         (_foto ? '<div class="sr2-gesehen-bild"><img src="data:image/jpeg;base64,' + _foto + '" alt="Dein Foto"></div>' : '') +
         (_mk.length
@@ -41577,7 +41640,7 @@ function showScanResult(r, opts){
           : '<div class="sr2-card-body" style="flex:1;">Zu diesem Foto wurden keine einzelnen Merkmale genannt.</div>') +
       '</div>' +
       (r.next_photo_hint
-        ? '<div class="sr2-naechstes">\ud83d\udcf8 <b>Was die Bestimmung absichern w\u00fcrde:</b> ' + esc(String(r.next_photo_hint)) + '</div>'
+        ? '<div class="sr2-naechstes">\ud83d\udcf8 <b>' + esc(_gsSatz('Was die Bestimmung absichern würde:')) + '</b> ' + esc(String(r.next_photo_hint)) + '</div>'
         : '') +
     '</div>';
   }
@@ -41596,16 +41659,16 @@ function showScanResult(r, opts){
   // die Plakette „Leicht giftig“ sagte. Ohne lesbare Zahl steht „?/5“, wie schon bei „giftig“ ohne Stufe.
   var _chipSt = _gsScanKiStufe(r.toxicity);
   var _chipN = (_chipSt.n != null && _chipSt.n >= 1) ? _chipSt.n : null;
-  if (r.edible === true && _listeEssbar) facts.push({ico:'✅', lbl:'Essbar', val:'Ja', bg:'#e8f5e9', fg:'#1b5e20'});
-  else if (r.edible === true && _ungeprueft) facts.push({ico:'❔', lbl:'Essbar', val:esc(_i18n('tag_unverified', 'nicht geprüft')), bg:'#eceff1', fg:'#455a64'});
-  else if (r.toxic === true || _chipSt.giftig || _chipN != null) facts.push({ico:'☠️', lbl:'Giftig', val:(_chipN != null ? String(_chipN) : '?') + '/5', bg:'#ffebee', fg:'#b71c1c'});
-  else if (r.edible === false || r.edible === true) facts.push({ico:'⚪', lbl:'Nicht essbar', val:'—', bg:'#eceff1', fg:'#455a64'});
+  if (r.edible === true && _listeEssbar) facts.push({ico:'✅', lbl:esc(_gsSatz('Essbar')), val:esc(_gsSatz('Ja')), bg:'#e8f5e9', fg:'#1b5e20'});
+  else if (r.edible === true && _ungeprueft) facts.push({ico:'❔', lbl:esc(_gsSatz('Essbar')), val:esc(_i18n('tag_unverified', 'nicht geprüft')), bg:'#eceff1', fg:'#455a64'});
+  else if (r.toxic === true || _chipSt.giftig || _chipN != null) facts.push({ico:'☠️', lbl:esc(_gsSatz('Giftig')), val:(_chipN != null ? String(_chipN) : '?') + '/5', bg:'#ffebee', fg:'#b71c1c'});
+  else if (r.edible === false || r.edible === true) facts.push({ico:'⚪', lbl:esc(_gsSatz('Nicht essbar')), val:'—', bg:'#eceff1', fg:'#455a64'});
   // Saison
-  if (r.season) facts.push({ico:'📅', lbl:'Saison', val:esc(String(r.season).slice(0,18)), bg:'#f3e5f5', fg:'#6a1b9a'});
+  if (r.season) facts.push({ico:'📅', lbl:esc(_gsSatz('Saison')), val:esc(String(r.season).slice(0,18)), bg:'#f3e5f5', fg:'#6a1b9a'});
   // Habitat kurz
-  if (r.habitat) facts.push({ico:'🌍', lbl:'Habitat', val:esc(String(r.habitat).split(/[,.]/,2)[0].slice(0,22)), bg:'#e3f2fd', fg:'#0d47a1'});
+  if (r.habitat) facts.push({ico:'🌍', lbl:esc(_gsSatz('Habitat')), val:esc(String(r.habitat).split(/[,.]/,2)[0].slice(0,22)), bg:'#e3f2fd', fg:'#0d47a1'});
   // Familie
-  if (r.family) facts.push({ico:'🌱', lbl:'Familie', val:esc(String(r.family).slice(0,18)), bg:'#fff3e0', fg:'#6d4c41'});
+  if (r.family) facts.push({ico:'🌱', lbl:esc(_gsSatz('Familie')), val:esc(String(r.family).slice(0,18)), bg:'#fff3e0', fg:'#6d4c41'});
   if (facts.length) {
     body += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;">';
     facts.slice(0,4).forEach(function(f){
@@ -41625,15 +41688,15 @@ function showScanResult(r, opts){
   // gab es GAR KEINEN Hinzufügen-Button). State-Bridge statt r.name in onclick (HL#12).
   try { window._gsLastScanForAdd = { name: (r.name||r.plant||''), latin: (r.latin||''), emoji: _gsEmoji(r.emoji, '🌿') }; } catch(_){}
   body += '<div class="sr2-cta-row" style="margin-top:0;margin-bottom:14px;">' +
-    (dbSp ? '<button class="sr2-cta sr2-cta-primary" onclick="openDetail(\'' + _gsOcStr(dbSp.id) + '\')">🌿 Details &amp; mehr</button>' +
-            '<button class="sr2-cta sr2-cta-secondary" onclick="gsAddSpeciesToGarden(\'' + _gsOcStr(dbSp.id) + '\')">🌱 Garten/Wohnung</button>'
-          : '<button class="sr2-cta sr2-cta-primary" onclick="if(typeof gsAddScanToGarden===\'function\')gsAddScanToGarden()">🌱 Zu Garten/Wohnung</button>') +
+    (dbSp ? '<button class="sr2-cta sr2-cta-primary" onclick="openDetail(\'' + _gsOcStr(dbSp.id) + '\')">🌿 ' + esc(_gsSatz('Details & mehr')) + '</button>' +
+            '<button class="sr2-cta sr2-cta-secondary" onclick="gsAddSpeciesToGarden(\'' + _gsOcStr(dbSp.id) + '\')">🌱 ' + esc(_gsSatz('Garten/Wohnung')) + '</button>'
+          : '<button class="sr2-cta sr2-cta-primary" onclick="if(typeof gsAddScanToGarden===\'function\')gsAddScanToGarden()">🌱 ' + esc(_gsSatz('Zu Garten/Wohnung')) + '</button>') +
   '</div>';
 
   // ── 4) BESCHREIBUNG ──────────────────────────────────────
   if (r.description) {
     body += '<div class="sr2-card">' +
-      '<div class="sr2-card-lbl">📖 Beschreibung</div>' +
+      '<div class="sr2-card-lbl">📖 ' + esc(_gsSatz('Beschreibung')) + '</div>' +
       '<div class="sr2-card-body">' + esc(r.description) + '</div>' +
     '</div>';
   }
@@ -41675,7 +41738,7 @@ function showScanResult(r, opts){
   }
   if (infoRows) {
     body += '<div class="sr2-card">' +
-      '<div class="sr2-card-lbl">🌍 Vorkommen &amp; Nutzung</div>' +
+      '<div class="sr2-card-lbl">🌍 ' + esc(_gsSatz('Vorkommen & Nutzung')) + '</div>' +
       '<div class="sr2-card-body">' + infoRows + _saeCta + '</div>' +
     '</div>';
     if (r.season && typeof gsBuildSeasonBar === 'function') {
@@ -41686,27 +41749,27 @@ function showScanResult(r, opts){
   // ── 6) DETAIL-AKKORDEON (Tipps, Merkmale, Saison-Hinweis) ──
   // Alles was „nice to know" ist, aber nicht kritisch — zusammengefasst zum Aufklappen
   var extras = [];
-  if (r.tips) extras.push({ico:'💡', title:'Tipps', body: esc(r.tips)});
+  if (r.tips) extras.push({ico:'💡', title:esc(_gsSatz('Tipps')), body: esc(r.tips)});
   if (r.diagnostic_features && Array.isArray(r.diagnostic_features) && r.diagnostic_features.length) {
     extras.push({
       ico:'🔬',
-      title:'Diagnostische Merkmale',
+      title:esc(_gsSatz('Diagnostische Merkmale')),
       body: '<ul style="margin:0;padding-left:18px;font-size:var(--fs-sm);line-height:1.65;">' +
             r.diagnostic_features.slice(0,5).map(function(f){ return '<li>' + esc(String(f)) + '</li>'; }).join('') +
             '</ul>'
     });
   }
-  if (r.season_match === false) extras.push({ico:'📅', title:'Saison-Hinweis', body:'Top-Kandidat passt nicht optimal zur aktuellen Jahreszeit/Region — prüfe die Alternativen!'});
+  if (r.season_match === false) extras.push({ico:'📅', title:esc(_gsSatz('Saison-Hinweis')), body:esc(_gsSatz('Top-Kandidat passt nicht optimal zur aktuellen Jahreszeit/Region — prüfe die Alternativen!'))});
   // v32.03: `!r.found_in_switzerland` war auch dann wahr, wenn das Feld
   // schlicht FEHLTE — dann behauptete die Karte „kommt m\u00f6glicherweise nicht
   // in der Schweiz vor" aus dem Nichts. Eine Aussage aus einer Leerstelle ist
   // keine Aussage. Jetzt nur, wenn die Bestimmung es ausdr\u00fccklich verneint.
-  if (r.found_in_switzerland === false) extras.push({ico:'ℹ️', title:'Regional-Hinweis', body:'Diese Art kommt nach der Bestimmung nicht in der Schweiz vor — das ist ein Grund, genauer hinzusehen.'});
+  if (r.found_in_switzerland === false) extras.push({ico:'ℹ️', title:esc(_gsSatz('Regional-Hinweis')), body:esc(_gsSatz('Diese Art kommt nach der Bestimmung nicht in der Schweiz vor — das ist ein Grund, genauer hinzusehen.'))});
   if (extras.length) {
     body += '<details style="margin:8px 0 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;">' +
       '<summary style="padding:11px 14px;cursor:pointer;font-weight:700;font-size:var(--fs-sm);color:var(--text2);list-style:none;display:flex;align-items:center;justify-content:space-between;">' +
-        '<span>🔎 Mehr Infos (' + extras.length + ')</span>' +
-        '<span style="font-size:var(--fs-sm);color:var(--muted);font-weight:500;">aufklappen</span>' +
+        '<span>🔎 ' + esc(_gsSatz('Mehr Infos ({1})', extras.length)) + '</span>' +
+        '<span style="font-size:var(--fs-sm);color:var(--muted);font-weight:500;">' + esc(_i18n('scan_aufklappen', 'aufklappen')) + '</span>' +
       '</summary>' +
       '<div style="padding:4px 14px 12px;border-top:1px solid var(--border);">';
     extras.forEach(function(ex){
@@ -41722,7 +41785,7 @@ function showScanResult(r, opts){
   var _vglAlts = [];   // Scanner 12: die Schluessel der Alternativen DIESER Karte, fuer den Vergleich
   if (r.alternatives && r.alternatives.length) {
     body += '<div style="margin:14px 0 8px;">' +
-      '<div style="font-size:var(--fs-sm);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;padding:0 2px;">Top-Alternativen · tippen zum Wechseln</div>';
+      '<div style="font-size:var(--fs-sm);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;padding:0 2px;">' + esc(_gsSatz('Top-Alternativen · tippen zum Wechseln')) + '</div>';
     // ── v31.92: die Giftigkeit der Alternativen wurde weggeworfen ───────
     //
     // Der System-Prompt verlangt sie ausdruecklich:
@@ -41744,11 +41807,11 @@ function showScanResult(r, opts){
     var _gefahr = r._altGefahr != null ? r._altGefahr : _gsAltGefahr(r);
     if (_gefahr >= 3) {
       body += '<div class="sr2-card" style="background:var(--bg-danger-soft);border-left:3px solid var(--c-danger);margin-bottom:8px;">' +
-        '<div class="sr2-card-lbl" style="color:var(--c-danger-d);">\u2620\ufe0f Achtung bei den Alternativen</div>' +
-        '<div class="sr2-card-body">Eine der Verwechslungsm\u00f6glichkeiten unten ist ' +
-        (_gefahr >= 5 ? 'nach den vorliegenden Angaben <b>t\u00f6dlich giftig</b>' :
-         _gefahr >= 4 ? '<b>stark giftig</b>' : '<b>giftig</b>') +
-        '. Vergleiche die Unterscheidungsmerkmale, bevor du etwas erntest \u2014 und im Zweifel: nicht essen.</div></div>';
+        '<div class="sr2-card-lbl" style="color:var(--c-danger-d);">\u2620\ufe0f ' + esc(_gsSatz('Achtung bei den Alternativen')) + '</div>' +
+        '<div class="sr2-card-body">' +
+        (_gefahr >= 5 ? _gsSatzHtml('Eine der Verwechslungsmöglichkeiten unten ist nach den vorliegenden Angaben **tödlich giftig**.')
+         : _gefahr >= 4 ? _gsSatzHtml('Eine der Verwechslungsmöglichkeiten unten ist **stark giftig**.') : _gsSatzHtml('Eine der Verwechslungsmöglichkeiten unten ist **giftig**.')) + ' ' +
+        _gsSatzHtml('Vergleiche die Unterscheidungsmerkmale, bevor du etwas erntest — und im Zweifel: nicht essen.') + '</div></div>';
     }
 
     // die Kandidaten gehoeren zu DIESER Karte — die der vorigen sind mit ihr weg
@@ -41793,7 +41856,7 @@ function showScanResult(r, opts){
 
   // Nächstes Foto Empfehlung — v30.74: bei niedriger Konfidenz ein 2. Foto KOMBINIEREN (nicht nur neu scannen).
   if ((r.next_photo_hint && conf < 85) || (conf > 0 && conf < 60)) {
-    var _hintTxt = r.next_photo_hint || 'Ein zusätzliches Foto aus anderem Blickwinkel (z.B. Blatt + Blüte, Rinde, Standort) macht die Bestimmung deutlich sicherer.';
+    var _hintTxt = r.next_photo_hint || _gsSatz('Ein zusätzliches Foto aus anderem Blickwinkel (z.B. {1}) macht die Bestimmung deutlich sicherer.', _gsSatz('Blatt + Blüte, Rinde, Standort'));
     // v32.01: nicht doppelt anbieten — steht der Knopf schon oben in der
     // Pruefung, waere hier ein zweiter fuer dieselbe Handlung.
     var _canRescan = !!window._gsLastScanB64 && !(_pw && _pw.warn > 0) && Number(r._shotCount || 1) < GS_SCAN_FOTOS_MAX;   // v33.16: Deckel
@@ -41801,21 +41864,21 @@ function showScanResult(r, opts){
       /* v31.99: erst #8d6e00 (4,26:1 hell), dann #6b5300 — und das war im
          DUNKELMODUS 2,18:1. Genau die Falle aus CLAUDE.md §7.1: eine feste
          Farbe bedient selten beide Modi. Also die Variable. */
-      '<div class="sr2-card-lbl" style="color:var(--c-warn-d);">📸 Sicherere Bestimmung</div>' +
+      '<div class="sr2-card-lbl" style="color:var(--c-warn-d);">📸 ' + esc(_gsSatz('Sicherere Bestimmung')) + '</div>' +
       '<div class="sr2-card-body">' + esc(_hintTxt) +
-        (_canRescan ? '<button onclick="gsAddPhotoForRescan()" style="margin-top:8px;padding:9px 14px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;">📷 Weiteres Foto hinzufügen (kombinieren)</button>' : '') +
+        (_canRescan ? '<button onclick="gsAddPhotoForRescan()" style="margin-top:8px;padding:9px 14px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:800;cursor:pointer;font-family:inherit;">📷 ' + esc(_gsSatz('Weiteres Foto hinzufügen (kombinieren)')) + '</button>' : '') +
       '</div></div>';
   }
 
   // Multi-Shot Badge
   if (r._shotCount && r._shotCount > 1) {
-    body += '<div style="margin-top:6px;font-size:var(--fs-sm);color:var(--g-dark);text-align:center;font-weight:700;padding:6px;background:rgba(46,125,50,.07);border-radius:var(--r-xl);">✨ Multi-Shot · ' + r._shotCount + ' Fotos kombiniert</div>';
+    body += '<div style="margin-top:6px;font-size:var(--fs-sm);color:var(--g-dark);text-align:center;font-weight:700;padding:6px;background:rgba(46,125,50,.07);border-radius:var(--r-xl);">✨ ' + esc(_gsSatz('Multi-Shot · {1} Fotos kombiniert', r._shotCount)) + '</div>';
   }
 
   // Feedback-Loop
   body += '<div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);">' +
-    '<div style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:8px;text-align:center;">Stimmt die Bestimmung nicht?</div>' +
-    '<button onclick="gsReportScanMistake()" style="width:100%;padding:11px;background:var(--card);color:var(--text);border:1.5px dashed var(--border);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">✏️ Korrektur vorschlagen — hilft der KI besser zu werden</button>' +
+    '<div style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:8px;text-align:center;">' + esc(_gsSatz('Stimmt die Bestimmung nicht?')) + '</div>' +
+    '<button onclick="gsReportScanMistake()" style="width:100%;padding:11px;background:var(--card);color:var(--text);border:1.5px dashed var(--border);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;">✏️ ' + esc(_gsSatz('Korrektur vorschlagen — hilft der KI besser zu werden')) + '</button>' +
   '</div>';
 
   // Body schliessen
@@ -41882,8 +41945,8 @@ function showScanResult(r, opts){
     var _extra = document.createElement('div');
     _extra.className = 'sr2-cta-row';
     _extra.style.marginTop = '12px';
-    _extra.innerHTML = '<button class="sr2-cta sr2-cta-primary" onclick="openDetail(\''+_gsOcStr(_dbMatch.id)+'\')">📖 Vollständiger Eintrag</button>' +
-      '<button class="sr2-cta sr2-cta-secondary" onclick="openScanChat()">🤖 KI fragen</button>';
+    _extra.innerHTML = '<button class="sr2-cta sr2-cta-primary" onclick="openDetail(\''+_gsOcStr(_dbMatch.id)+'\')">📖 ' + esc(_gsSatz('Vollständiger Eintrag')) + '</button>' +
+      '<button class="sr2-cta sr2-cta-secondary" onclick="openScanChat()">🤖 ' + esc(_gsSatz('KI fragen')) + '</button>';
     _container.appendChild(_extra);
     // v30.26 Teil B: Scan-Foto zur erkannten Art beitragen — nur bei hoher Konfidenz (>=80, weniger Fehl-IDs),
     // eingeloggt + vorhandenem Foto. Beitrag geht moderiert (review_status='pending') + mit AI-Konfidenz an die Admin-Queue.
@@ -41891,7 +41954,7 @@ function showScanResult(r, opts){
       if ((r.confidence||0) >= 80 && window._gsLastScanB64 && typeof sbIsLoggedIn === 'function' && sbIsLoggedIn()) {
         var _contribBtn = document.createElement('div');
         _contribBtn.style.cssText = 'margin-top:10px;';
-        _contribBtn.innerHTML = '<button class="sr2-cta sr2-cta-secondary" style="width:100%;" onclick="gsContributeScanPhoto(\''+_gsOcStr(_dbMatch.id)+'\','+(Math.round(Number(r.confidence))||0)+')">📸 Dein Foto zur Art beitragen</button>';
+        _contribBtn.innerHTML = '<button class="sr2-cta sr2-cta-secondary" style="width:100%;" onclick="gsContributeScanPhoto(\''+_gsOcStr(_dbMatch.id)+'\','+(Math.round(Number(r.confidence))||0)+')">📸 ' + esc(_gsSatz('Dein Foto zur Art beitragen')) + '</button>';
         _container.appendChild(_contribBtn);
       }
     } catch(_){}
@@ -41902,7 +41965,7 @@ function showScanResult(r, opts){
     _extra2.style.marginTop = '12px';
     // Lesefund F6 der dritten Linse (08.12.2026): der Knopf zeigt die Antwort der KI — „Steckbrief“ heisst seit S1 die Seite der Art
     _extra2.innerHTML = '<button class="sr2-cta sr2-cta-primary" onclick="gsShowScanSteckbrief()">📋 ' + escHtml(_gsSatz('KI-Antwort')) + '</button>' +
-      '<button class="sr2-cta sr2-cta-secondary" onclick="openScanChat()">🤖 KI fragen</button>';
+      '<button class="sr2-cta sr2-cta-secondary" onclick="openScanChat()">🤖 ' + esc(_gsSatz('KI fragen')) + '</button>';
     _container.appendChild(_extra2);
   }
   // Scheibe A (08.12.2026): mit Lina weiter — sie kennt die eigenen Pflanzen und behaelt das Gespraech. Eine eigene
@@ -41930,7 +41993,7 @@ function showScanResult(r, opts){
         'style="width:100%;padding:16px 14px;background:linear-gradient(135deg,#1f6b2f,#1a6a1a);color:#fff;' +
         'border:none;border-radius:var(--r-lg);font-weight:900;font-size:var(--fs-lg);cursor:pointer;font-family:inherit;' +
         'display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--elev-brand);">' +
-        '<span style="font-size:var(--fs-2xl);">🌱</span> Zu meinen Pflanzen hinzufügen' +
+        '<span style="font-size:var(--fs-2xl);">🌱</span> ' + esc(_gsSatz('Zu meinen Pflanzen hinzufügen')) +
         '</button>';
       _container.appendChild(_addBtn);
     }
@@ -41944,7 +42007,7 @@ function showScanResult(r, opts){
     'style="width:100%;padding:14px;background:linear-gradient(135deg,#1a3d1a,#1f6b2f);color:#fff;' +
     'border:none;border-radius:var(--r-lg);font-weight:800;font-size:var(--fs-lg);cursor:pointer;' +
     'display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--elev-2);">' +
-    '<span style="font-size:var(--fs-xl);">📷</span> Nächste Aufnahme' +
+    '<span style="font-size:var(--fs-xl);">📷</span> ' + esc(_gsSatz('Nächste Aufnahme')) +
     '</button>';
   _container.appendChild(_newScanBtn);
   // Kamera-Sektion wieder zeigen falls ausgeblendet
@@ -42367,7 +42430,7 @@ function _gsScanLinaHinweise(pw, tier) {
       // brett cce38b58: in der Tierform (eine Frage zu einem Tier) kein Satz der Gift-Regel ohne Warnung — „stimmt mit unserer
       // Artenliste überein (0 von 5)“ und „führt sie als ungiftig“ sind Angaben für Menschen; eine Warnung bleibt
       if (tier && g.id === 'gift' && g.zustand !== 'warn') return;
-      var t = g.id === 'hoehe' ? 'Die Höhenlage des Standorts passt nicht zur hinterlegten Verbreitung der Art.' : _gsHtmlText(g.text);
+      var t = g.id === 'hoehe' ? 'Die Höhenlage des Standorts passt nicht zur hinterlegten Verbreitung der Art.' : _gsHtmlText(g.de || g.text);
       if (t) raus.push(t);
     });
   } catch (_) {}
@@ -43060,7 +43123,7 @@ function _gsKonfidenzStufe(conf) {
   var c = Number(conf) || 0;
   var stufe = c >= 80 ? 'hoch' : c >= 55 ? 'mittel' : 'tief';
   return {
-    wort: c >= 85 ? 'Sehr sicher' : c >= 70 ? 'Wahrscheinlich' : c >= 50 ? 'Möglich' : 'Unsicher',
+    wort: c >= 85 ? _gsSatz('Sehr sicher') : c >= 70 ? _gsSatz('Wahrscheinlich') : c >= 50 ? _gsSatz('Möglich') : _gsSatz('Unsicher'),
     stufe: stufe,
     ring: stufe === 'hoch' ? '#27ae60' : stufe === 'mittel' ? '#f9a825' : '#ef5350',
     text: stufe === 'hoch' ? 'var(--c-success-d)' : stufe === 'mittel' ? 'var(--c-warn-d)' : 'var(--c-danger-d)'
@@ -90017,6 +90080,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.149', date: '24.12.2026',
+      headline: 'Das Scan-Ergebnis spricht deine Sprache',
+      summary: 'Scanner: Giftstufe, Warnungen, Gegenprobe und alle Hinweise auf der Ergebniskarte sind jetzt übersetzbar. Bisher standen rund 150 Stellen auch auf Französisch, Italienisch, Englisch und Spanisch fest auf Deutsch, darunter „Tödlich giftig“ und der Hinweis auf Tox Info Suisse. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind; bis dahin steht dort Deutsch wie bisher.',
+      user_summary: 'Die Ergebniskarte ist bereit für Französisch, Italienisch, Englisch und Spanisch.',
+      user_items: [
+        {emoji:'🌍', bold:'Scan-Ergebnis:', text:' Giftstufe, Warnungen und Hinweise sind jetzt übersetzbar. Die neuen Übersetzungen erscheinen, sobald sie erstellt sind.'},
+        {emoji:'🍄', bold:'Seite „KI-Antwort“:', text:' zeigt die Kategorie als Wort und bei einem Pilz das Pilz-Symbol.'},
+      ]
+  },
+  {
     v: 'v33.148', date: '24.12.2026',
       headline: 'Die Naturfakten der Woche passen wieder zur Jahreszeit',
       summary: 'Startseite: Die Fakten zur Kalenderwoche standen teils Monate zu früh, zum Beispiel die Holunderblüte Mitte März, und 18 Wochen wiederholten die Vorwoche. 14 Blöcke stehen jetzt in der passenden Woche, jeder Text steht nur noch einmal in der Liste. Neue Texte sind keine dazugekommen: Im März und April bleiben dieselben zehn Fakten drei bis vier Wochen stehen. Artenliste: Die Asiatische Hornisse war als Wildpflanze eingetragen. Sie ist jetzt als Tier geführt und kommt im Blühkalender und im Quiz nicht mehr vor. Stichwarnung und Meldepflicht stehen unverändert auf ihrer Seite.',
@@ -90233,24 +90306,6 @@ window.GS_RELEASES = [
         {emoji:'🌲', bold:'Weissfichte:', text:' die Art hinter der Zuckerhutfichte (Sorte „Conica“) steht jetzt in der Artenliste, mit Pflegehinweis. Sie ist nicht essbar.'},
       ],
     },
-  {
-    v: 'v33.126', date: '22.12.2026',
-      headline: 'Flüssiger durch die App: ruhige Übergänge, ein Zurück, das immer wirkt, und Fenster, die vorn aufgehen',
-      summary: 'Navigation: ein Bildschirmwechsel hat eine Bewegung (.2 s) statt 3 bis 18 zugleich. Zurück: je offener Schicht ein Eintrag im Verlauf, angelegt nur nach einem echten Tipp (Chrome überspringt Einträge ohne Tipp, deshalb schloss der zweite Druck die App); eigene Schritte gehen über die Navigation-API an ein festes Ziel. Fenster: eine Reihenfolge (_gsNachVorn) statt fester Ebenen, 16 Fenster am body sind der Zurück-Regel bekannt. Kamera: sie geht mit ihrem Bildschirm oder Fenster aus. Adressen: /privacy, /install und /datenschutz leiten nicht mehr im Kreis, falsche Adressen sind 404. Fehler: Meldungen kommen nur auf dem eigenen Bildschirm, zerlegte Kopfzeilen, Felder ohne Namen, Tipps ohne Wirkung, „Mein Plan“ ohne Verbindung. Texte: keine Versprechen ohne Beleg, überall 3368 Arten, die Tagesgrenze statt „unbegrenzt“. Sicherheit: 266 von 521 Wochenfakten, 132 Artentexte, 26 Bärlauch- und 12 weitere Öl-Rezepte berichtigt (Geruch, Ring oder Haustest als Beweis, wochenlange Lagerung von Knoblauch und Kräutern in Öl).',
-      user_summary: 'Du kommst ruhiger und ohne Sackgassen durch die App. Dazu sind viele kleine Fehler behoben, und die Texte versprechen nur noch, was die App kann.',
-      user_items: [
-        {emoji:'⬅️', bold:'Zurück wirkt immer:', text:' jeder Druck schliesst genau ein Fenster oder geht einen Schritt zurück. Auf Android schloss der zweite Druck hintereinander bisher die ganze App.'},
-        {emoji:'🪟', bold:'Fenster liegen vorn:', text:' nach „Ähnliche Arten“ blieb ein unsichtbares Fenster stehen, das jeden Tipp abfing. Die App wirkte eingefroren. Jetzt liegt vorn, was du zuletzt geöffnet hast.'},
-        {emoji:'📷', bold:'Kamera:', text:' sie geht aus, sobald du den Scanner oder die Diagnose verlässt.'},
-        {emoji:'🎓', bold:'Üben und Galerie:', text:' „Üben“ im Tagesquiz ging unsichtbar auf und fing jeden Tipp ab. Und nach dem Löschen eines Scans öffneten die Fotos den falschen. Beides stimmt jetzt.'},
-        {emoji:'👆', bold:'Ein Tipp genügt:', text:' Pflanzenkarten klappen beim ersten Tipp auf, „Heute fällig“ führt zu den Aufgaben, und im Notfall-Kasten rufst du 145 und 144 direkt an.'},
-        {emoji:'⚠️', bold:'Bärlauch, Pilze, Kräuteröl:', text:' falsche Faustregeln sind weg. Der Geruch allein beweist nichts, jedes Bärlauch-Rezept warnt vor Herbstzeitlose und Maiglöckchen, und Kräuter in Öl gehören in den Kühlschrank und nicht auf Vorrat.'},
-        {emoji:'🍄', bold:'Pilz-Steckbrief:', text:' führt die Artenliste einen Pilz als giftig, steht ihre Warnung jetzt auch dort, zum Beispiel bei der Speise-Morchel: roh giftig.'},
-        {emoji:'📚', bold:'Wissen:', text:' Pilze, Wassergarten, Vögel, Alpen, Zimmer und Besucher waren leer. Die sechs Reiter sind weg, bis ihre Inhalte geprüft sind.'},
-        {emoji:'✍️', bold:'Klare Worte:', text:' bei den Preisen steht die Tagesgrenze statt „unbegrenzt“, und die Wochenfakten nennen Hausmittel „traditionell“, wo ein Beleg fehlt.'},
-        {emoji:'💾', bold:'Meine Daten als Datei:', text:' alle können jetzt ihre eigenen Daten herunterladen, ohne die Daten anderer und ohne Schlüssel.'},
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -90461,7 +90516,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.148';
+var GS_VERSION = 'v33.149';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
