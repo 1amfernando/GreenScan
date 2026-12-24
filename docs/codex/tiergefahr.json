@@ -1,0 +1,752 @@
+{
+  "stand": "2026-12",
+  "quellen": {
+    "LIL": {
+      "name": "UC Davis School of Veterinary Medicine · Lily Toxicity in Cats",
+      "url": "https://healthtopics.vetmed.ucdavis.edu/health-topics/feline/lily-toxicity-cats",
+      "abgerufen": "2026-12-24",
+      "sagt": "All members of the plant genus Lilium produce a chemical that is present in all parts of the plant that can damage cat kidneys.",
+      "rat": false
+    },
+    "HEM": {
+      "name": "UC Davis School of Veterinary Medicine · Lily Toxicity in Cats",
+      "url": "https://healthtopics.vetmed.ucdavis.edu/health-topics/feline/lily-toxicity-cats",
+      "abgerufen": "2026-12-24",
+      "sagt": "Daylilies, which are in the genus Hemerocallis , are also toxic to cats and can cause kidney failure.",
+      "rat": false
+    },
+    "RAT": {
+      "name": "UC Davis School of Veterinary Medicine · Lily Toxicity in Cats",
+      "url": "https://healthtopics.vetmed.ucdavis.edu/health-topics/feline/lily-toxicity-cats",
+      "abgerufen": "2026-12-24",
+      "sagt": "If you think your cat may have chewed on or ingested lily, seek veterinary care immediately.",
+      "rat": true
+    },
+    "FDA": {
+      "name": "US FDA · Lovely Lilies and Curious Cats",
+      "url": "https://www.fda.gov/animal-veterinary/animal-health-literacy/lovely-lilies-and-curious-cats-dangerous-combination",
+      "abgerufen": "2026-12-24",
+      "sagt": "Eating just a small amount of a leaf or flower petal, licking a few pollen grains off its fur while grooming, or drinking the water from the vase can cause your cat to develop fatal kidney failure in less than 3 days.",
+      "rat": false
+    },
+    "FDA-RAT": {
+      "name": "US FDA · Lovely Lilies and Curious Cats",
+      "url": "https://www.fda.gov/animal-veterinary/animal-health-literacy/lovely-lilies-and-curious-cats-dangerous-combination",
+      "abgerufen": "2026-12-24",
+      "sagt": "If you suspect that your cat has eaten any part of a lily or its pollen or has drunk water from a vase containing lilies, immediately call your veterinarian or a pet poison control center.",
+      "rat": true
+    },
+    "A2": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Onion",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/onion",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Allium cepa Family: Liliaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: N-propyl disulfide Clinical Signs: Vomiting, breakdown of red blood cells (hemolytic anemia, Heinz body anemia), blood in urine, weakness, high heart rate, panting",
+      "rat": false
+    },
+    "A3": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Garlic",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/garlic",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Allium sativum Family: Liliaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: N-propyl disulfide Clinical Signs: Vomiting, breakdown of red blood cells (hemolytic anemia, Heinz body anemia), blood in urine, weakness, high heart rate, panting",
+      "rat": false
+    },
+    "A4": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Chives",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/chives",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Allium schoenoprasum Family: Amaryllidaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses",
+      "rat": false
+    },
+    "A5": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Aloe",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/aloe",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Aloe vera Family: Liliaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Saponins, anthraquinones Clinical Signs: Vomiting (not horses), lethargy, diarrhea. The gel is considered edible.",
+      "rat": false
+    },
+    "A6": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Snake Plant",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/snake-plant",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Sansevieria trifasciata Family: Agavaceae Toxicity: Toxic to Dogs, Toxic to Cats Toxic Principles: Saponins Clinical Signs: Nausea, vomiting, diarrhea.",
+      "rat": false
+    },
+    "A8": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: English Ivy",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/english-ivy",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Hedera helix Family: Araliaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Triterpenoid saponins (hederagenin) Clinical Signs: Vomiting, abdominal pain, hypersalivation, diarrhea. Foliage is more toxic than berries",
+      "rat": false
+    },
+    "A9": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Tulip",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/tulip",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Tulipa spp. Family: Liliaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Tulipalin A and B Clinical Signs: Vomiting, depression, diarrhea, hypersalivation. Highest concentration of toxin in bulb.",
+      "rat": false
+    },
+    "A10": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Daffodil",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/daffodil",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Narcissus spp Family: Amaryllidaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses",
+      "rat": false
+    },
+    "A12": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Rhododendron",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/rhododendron",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Rhododendron spp Family: Ericaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses",
+      "rat": false
+    },
+    "A13": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Autumn Crocus",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/autumn-crocus",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Colchicum autumnale Family: Liliaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Colchicine and other alkaloids Clinical Signs: Bloody vomiting, diarrhea, shock, multi-organ damage, bone marrow suppression",
+      "rat": false
+    },
+    "A14": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Lily of the Valley",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/lily-valley",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Convallaria majalis Family: Asparagaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Cardenolides (convallarin, and others) Clinical Signs: Vomiting, irregular heart beat, low blood pressure, disorientation, coma, seizures",
+      "rat": false
+    },
+    "A15": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Castor Bean Plant",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/castor-bean-plant",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Ricinus communis Family: Euphorbiaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses",
+      "rat": false
+    },
+    "A16": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Oleander",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/oleander",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Nerium oleander Family: Apocynaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Cardiac glycosides Clinical Signs: Drooling, abdominal pain, diarrhea, colic, depression, death",
+      "rat": false
+    },
+    "A17": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Yew",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/yew",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Taxus spp. Family: Taxaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Taxine Clinical Signs: Sudden death from acute cardiac failure, early signs -- muscular tremors, dyspnea, seizures in dogs",
+      "rat": false
+    },
+    "A20": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Sago Palm",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/sago-palm",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Cycas revoluta, zamia species Family: Cycadaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses",
+      "rat": false
+    },
+    "A21": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Cyclamen",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/cyclamen",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Cyclamen spp Family: Primulaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Terpenoid saponins Clinical Signs: Salivation, vomiting, diarrhea. Following large ingestions of tubers: heart rhythm abnormalities, seizures, death",
+      "rat": false
+    },
+    "A23": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Devils Ivy",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/devils-ivy",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Epipremnum aureum Family: Araceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Insoluble calcium oxalates Clinical Signs: Oral irritation, pain and swelling of mouth, tongue and lips, excessive drooling, vomiting (not horses), difficulty swallowing",
+      "rat": false
+    },
+    "A26": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Poinsettia",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/poinsettia",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Euphorbia pulcherrima Family: Euphorbiaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Irritant sap Clinical Signs: Irritating to the mouth and stomach, sometimes causing vomiting, but generally over-rated in toxicity.",
+      "rat": false
+    },
+    "A28": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Chrysanthemum",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/chrysanthemum",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Chrysanthemum spp. Family: Compositae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Sesquiterpene, lactones, pyrethrins and other potential irritants Clinical Signs: Vomiting, diarrhea, hypersalivation, incoordination, dermatitis",
+      "rat": false
+    },
+    "A29": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Amaryllis",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/amaryllis",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Amaryllis spp. Family: Amaryllidaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Lycorine and others Clinical Signs: Vomiting (not horses), depression, diarrhea, abdominal pain, hypersalivation, anorexia, tremors.",
+      "rat": false
+    },
+    "A31": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Caladium",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/caladium",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Caladium hortulanum Family: Araceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses",
+      "rat": false
+    },
+    "A32": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Jade Plant",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/jade-plant",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Crassula argentea Family: Crassulaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Unknown Clinical Signs: Vomiting, depression, incoordination",
+      "rat": false
+    },
+    "A33": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Kalanchoe",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/kalanchoe",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Kalanchoe spp Family: Crassulaceae Toxicity: Toxic to Dogs, Toxic to Cats Toxic Principles: Bufodienolides Clinical Signs: Vomiting, diarrhea, abnormal heart rhythm (rare).",
+      "rat": false
+    },
+    "A34": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Dracaena",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/dracaena",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Dracaena spp. Family: Agavaceae Toxicity: Toxic to Dogs, Toxic to Cats Toxic Principles: Saponins Clinical Signs: Vomiting (occasionally with blood), depression, anorexia, hypersalivation, dilated pupils (cats).",
+      "rat": false
+    },
+    "A37": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Hyacinth",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/hyacinth",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Hyacinthus orientalis Family: Liliaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Possibly narcissus-like alkaloids Clinical Signs: Intense vomiting, diarrhea, occassionally with blood, depression and tremors.",
+      "rat": false
+    },
+    "A38": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Hydrangea",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/hydrangea",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Hydrangea arborescens Family: Hydrangeaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Cyanogenic glycoside Clinical Signs: Vomiting, depression, diarrhea. Cyanide intoxication is rare - usually produces more of a gastrointestinal disturbance.",
+      "rat": false
+    },
+    "A39": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Gardenia",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/gardenia",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Gardenia jasminoides Family: Rubiaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Genioposide, gardenoside Clinical Signs: Mild vomiting and/or diarrhea, hives.",
+      "rat": false
+    },
+    "A40": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Begonia",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/begonia",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Begonia spp. Family: Begoniaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Soluble calcium oxalates Clinical Signs: Kidney failure (in grazing animals), vomiting, salivation in dogs/cats. Most toxic part is underground.",
+      "rat": false
+    },
+    "A41": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Wisteria",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/wisteria",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Wisteria spp. Family: Fabaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Lectin, wisterin glycoside Clinical Signs: Vomiting (sometimes with blood), diarrhea, depression",
+      "rat": false
+    },
+    "A42": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Foxglove",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/foxglove",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Digitalis purpurea Family: Scrophalariaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Cardiac glycosides Clinical Signs: Cardiac arrhythmias, vomiting, diarrhea, weakness, cardiac failure, death.",
+      "rat": false
+    },
+    "A44": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Satin Pothos",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/satin-pothos",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Scindapsus pictus Family: Araceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Insoluble calcium oxalates Clinical Signs: Oral irritation, pain and swelling of mouth, tongue and lips, excessive drooling, vomiting (not horses), difficulty swallowing",
+      "rat": false
+    },
+    "A47": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Swiss Cheese Plant",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/swiss-cheese-plant",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Monstera deliciosa Family: Araceae Toxicity: Toxic to Dogs, Toxic to Cats Toxic Principles: Insoluble calcium oxalates Clinical Signs: Oral irritation, intense burning and irritation of mouth, tongue and lips, excessive drooling, vomiting, difficulty swallowing.",
+      "rat": false
+    },
+    "A51": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Clematis",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/clematis",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Clematis spp. Family: Ranunculaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Irritant glycoside (Protoanemonin) Clinical Signs: Salivation, vomiting, diarrhea.",
+      "rat": false
+    },
+    "A52": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Geranium",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/geranium",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Pelargonium species Family: Geraniaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Geraniol, linalool Clinical Signs: Vomiting, anorexia, depression, dermatitis",
+      "rat": false
+    },
+    "A56": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Boxwood",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/boxwood",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Buxus spp. Family: Buxaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Alkaloids Clinical Signs: Dogs and cats: vomiting, diarrhea; Horses: colic, diarrhea, respiratory failure, seizures",
+      "rat": false
+    },
+    "A59": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Lantana",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/lantana",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Lantana camara Family: Verbenaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Pentacyclic triterpenoids Clinical Signs: Vomiting, diarrhea, labored breathing, weakness. Liver failure - more common in livestock.",
+      "rat": false
+    },
+    "A62": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Calla Lily",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/calla-lily",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Zantedeschia aethiopica Family: Araceae Toxicity: Toxic to Dogs, Toxic to Cats Toxic Principles: Insoluble calcium oxalates Clinical Signs: Oral irritation, intense burning and irritation of mouth, tongue and lips, excessive drooling, vomiting, difficulty swallowing",
+      "rat": false
+    },
+    "A65": {
+      "name": "ASPCA Animal Poison Control · Toxic and Non-toxic Plants: Hellebore",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/hellebore",
+      "abgerufen": "2026-12-24",
+      "sagt": "Scientific Name: Helleborus niger Family: Ranunculaceae Toxicity: Toxic to Dogs, Toxic to Cats, Toxic to Horses Toxic Principles: Bufadienolides, glycosides, veratrin and prtoanemonin Clinical Signs: Drooling, abdominal pain and diarrhea, colic, depression.",
+      "rat": false
+    }
+  },
+  "angaben": [
+    {
+      "lat": "Lilium",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "schwer"
+      },
+      "q": [
+        "LIL",
+        "FDA",
+        "RAT",
+        "FDA-RAT"
+      ]
+    },
+    {
+      "lat": "Hemerocallis",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "schwer"
+      },
+      "q": [
+        "HEM",
+        "FDA",
+        "RAT",
+        "FDA-RAT"
+      ]
+    },
+    {
+      "lat": "Allium cepa",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A2"
+      ]
+    },
+    {
+      "lat": "Allium sativum",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A3"
+      ]
+    },
+    {
+      "lat": "Allium schoenoprasum",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A4"
+      ]
+    },
+    {
+      "lat": "Aloe vera",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A5"
+      ]
+    },
+    {
+      "lat": "Sansevieria trifasciata",
+      "ebene": "art",
+      "tiere": {
+        "katze": "leicht",
+        "hund": "leicht"
+      },
+      "q": [
+        "A6"
+      ]
+    },
+    {
+      "lat": "Hedera helix",
+      "ebene": "art",
+      "tiere": {
+        "katze": "leicht",
+        "hund": "leicht"
+      },
+      "q": [
+        "A8"
+      ]
+    },
+    {
+      "lat": "Tulipa",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A9"
+      ]
+    },
+    {
+      "lat": "Narcissus",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A10"
+      ]
+    },
+    {
+      "lat": "Rhododendron",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A12"
+      ]
+    },
+    {
+      "lat": "Colchicum autumnale",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A13"
+      ]
+    },
+    {
+      "lat": "Convallaria majalis",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A14"
+      ]
+    },
+    {
+      "lat": "Ricinus communis",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A15"
+      ]
+    },
+    {
+      "lat": "Nerium oleander",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A16"
+      ]
+    },
+    {
+      "lat": "Taxus",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A17"
+      ]
+    },
+    {
+      "lat": "Cycas revoluta",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A20"
+      ]
+    },
+    {
+      "lat": "Cyclamen",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A21"
+      ]
+    },
+    {
+      "lat": "Epipremnum aureum",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A23"
+      ]
+    },
+    {
+      "lat": "Euphorbia pulcherrima",
+      "ebene": "art",
+      "tiere": {
+        "katze": "leicht",
+        "hund": "leicht"
+      },
+      "q": [
+        "A26"
+      ]
+    },
+    {
+      "lat": "Chrysanthemum",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A28"
+      ]
+    },
+    {
+      "lat": "Amaryllis",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A29"
+      ]
+    },
+    {
+      "lat": "Caladium hortulanum",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A31"
+      ]
+    },
+    {
+      "lat": "Crassula argentea",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A32"
+      ]
+    },
+    {
+      "lat": "Kalanchoe",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A33"
+      ]
+    },
+    {
+      "lat": "Dracaena",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A34"
+      ]
+    },
+    {
+      "lat": "Hyacinthus orientalis",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A37"
+      ]
+    },
+    {
+      "lat": "Hydrangea arborescens",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A38"
+      ]
+    },
+    {
+      "lat": "Gardenia jasminoides",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A39"
+      ]
+    },
+    {
+      "lat": "Begonia",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A40"
+      ]
+    },
+    {
+      "lat": "Wisteria",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A41"
+      ]
+    },
+    {
+      "lat": "Digitalis purpurea",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A42"
+      ]
+    },
+    {
+      "lat": "Scindapsus pictus",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A44"
+      ]
+    },
+    {
+      "lat": "Monstera deliciosa",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A47"
+      ]
+    },
+    {
+      "lat": "Clematis",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A51"
+      ]
+    },
+    {
+      "lat": "Pelargonium",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A52"
+      ]
+    },
+    {
+      "lat": "Buxus",
+      "ebene": "gattung",
+      "tiere": {
+        "katze": "leicht",
+        "hund": "leicht"
+      },
+      "q": [
+        "A56"
+      ]
+    },
+    {
+      "lat": "Lantana camara",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A59"
+      ]
+    },
+    {
+      "lat": "Zantedeschia aethiopica",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A62"
+      ]
+    },
+    {
+      "lat": "Helleborus niger",
+      "ebene": "art",
+      "tiere": {
+        "katze": "giftig",
+        "hund": "giftig"
+      },
+      "q": [
+        "A65"
+      ]
+    }
+  ]
+}
