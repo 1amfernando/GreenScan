@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.160.20261224">
+<meta name="app-version" content="33.161.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -2763,6 +2763,7 @@ window._gsArtenFehlstart = function () {
     s.onload = function () {
       // Dieselbe Bereinigung wie der normale Weg — sonst laeuft die App nach
       // einem Nachladen mit Duplikaten weiter (gemessen: 4'342 statt 4'337).
+      try { if (typeof window.gsArtenKorrigieren === 'function') window.gsArtenKorrigieren(); } catch (_) {}   // v33.161: zuerst, wie beim ersten Laden
       try { if (typeof window.deduplicateDB === 'function') window.deduplicateDB(); } catch (_) {}
       window._gsArten.stand = (window.DB && window.DB.length) ? 'ok' : 'fehlt';
       if (window._gsArten.stand === 'fehlt') window._gsArten.grund = 'Die Artenliste kam leer an.';
@@ -2807,7 +2808,11 @@ window._gsArtenFehlstart = function () {
 // Korrektur unabhaengig davon, wann `data/plants.v1.js` selbst berichtigt
 // wird — und sie faengt denselben Fall wieder auf, falls eine kuenftige
 // Datenlieferung ihn erneut mitbringt.
-(function () {
+//
+// v33.161: mit Namen, weil die Liste zwei Ladewege hat. Kam sie erst im zweiten Versuch an (v33.48), lief dieser Block nie — dann stand der Satz
+// auch auf Eisenhut und Stechapfel, und keiner der 1'383 ungeprueften Eintraege hiess „nicht geprueft".
+window.GS_USES_UNGEPRUEFT = 'Zur Verwendung liegt keine geprüfte Angabe vor.';   // derselbe Wortlaut wie 'uses_ungeprueft' in GS_I18N_JS_STRINGS
+window.gsArtenKorrigieren = function () {
   try {
     if (typeof window.DB === 'undefined' || !Array.isArray(window.DB)) return;
     var SATZ = 'Junge Blätter, Blüten oder Samen je nach Art verwendbar';
@@ -2847,6 +2852,9 @@ window._gsArtenFehlstart = function () {
       if (String(s.uses || '').indexOf(SATZ) < 0 && !s._uses_korrigiert) return;
       s._unverified = true;
       s._quelle_einlese = true;
+      // v33.161 (G-04): Der erste Teil fragt nach der Giftstufe — und genau die hat hier nie jemand geprueft. So stand der Satz weiter bei Tabak,
+      // Narzisse, Aronstab und Kaiserkrone. Erst markieren, dann ersetzen: Die Zeile darueber erkennt die Eintraege an ihm.
+      if (!s._uses_korrigiert) s.uses = window.GS_USES_UNGEPRUEFT;
       u++;
     });
     // Brett 9c55fa63: die Asiatische Hornisse steht als Wildpflanze in der Liste. Der Eintrag bleibt (Stichgefahr,
@@ -2857,7 +2865,8 @@ window._gsArtenFehlstart = function () {
       console.warn('[GreenScan] ' + n + ' als giftig eingestufte Arten trugen den generischen „verwendbar"-Text im Feld uses. Korrigiert beim Laden. Siehe docs/ARTEN-LUECKEN.md.');
     }
   } catch (_) {}
-})();
+};
+window.gsArtenKorrigieren();
 </script>
 <script>
 // ── v29.35 LOGIN-FLASH-GUARD (allererstes, VOR dem ersten Paint) ──────────
@@ -17077,6 +17086,7 @@ window.GS_I18N_JS_STRINGS = {
   'detail_toxicity':           '☠️ Toxizität & Sicherheit',
   'tox_scale':                 'Skala 0–5 · Stufe',
   'detail_uses':               '🍽️ Verwendung (Küche & Alltag)',
+  'uses_ungeprueft':           'Zur Verwendung liegt keine geprüfte Angabe vor.',
   'detail_medicinal':          '💊 Heilwirkung & Medizin',
   'detail_watering':           '💧 Giessintervall',
   'water_every':               'Alle',
@@ -22482,7 +22492,7 @@ function gsAddSpeciesToGarden(speciesId) {
   var notesEl = document.getElementById('mp-notes');
   if (nameEl) nameEl.value = sp.name;
   if (emojiEl) emojiEl.value = sp.emoji || '🌿';
-  if (notesEl) notesEl.value = sp.lat ? sp.lat + (sp.uses ? '\n' + sp.uses.split('.')[0] : '') : '';
+  if (notesEl) notesEl.value = sp.lat ? sp.lat + (sp.uses && !sp._quelle_einlese ? '\n' + sp.uses.split('.')[0] : '') : '';
   closeModal('detail-modal');
   setTimeout(function() {
     switchTab('favs');
@@ -28250,6 +28260,13 @@ function _gsArtOffen(sp) {
   try { return !_gsArtGruppe(sp, sp.lat).some(function (x) { return x && !x._eigen && !_gsToxOffen(x); }); } catch (_) { return true; }
 }
 window._gsArtOffen = _gsArtOffen;
+/** v33.161: Was unter „Verwendung" steht. Der Satz fuer nie gepruefte Arten geht durch die Sprachschicht, jede andere Angabe bleibt, wie sie in der Liste steht.
+    Ein aelterer Scan im Verlauf oder eine Art aus der Cloud kann den alten Sammelsatz noch tragen: auch dort steht er nicht mehr. */
+function _gsVerwendungText(u) {
+  var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function (k, f) { return f; };
+  return u === window.GS_USES_UNGEPRUEFT || String(u || '').indexOf('Samen je nach Art verwendbar') >= 0 ? _t('uses_ungeprueft', 'Zur Verwendung liegt keine geprüfte Angabe vor.') : u;
+}
+window._gsVerwendungText = _gsVerwendungText;
 function _gsToxInfo(sp) {
   var n = sp ? Number(sp.tox) : NaN;
   if (_gsToxOffen(sp)) {
@@ -41790,7 +41807,7 @@ function showScanResult(r, opts){
   // ── 5) VORKOMMEN, NUTZUNG (kompakt, nur wenn Habitat/Uses da) ─
   var infoRows = '';
   if (r.habitat) infoRows += '<div class="sr2-row"><span class="sr2-row-ic">📍</span><span class="sr2-row-txt">' + esc(r.habitat) + '</span></div>';
-  if (r.uses)    infoRows += '<div class="sr2-row"><span class="sr2-row-ic">🍽️</span><span class="sr2-row-txt">' + esc(r.uses) + '</span></div>';
+  if (r.uses)    infoRows += '<div class="sr2-row"><span class="sr2-row-ic">🍽️</span><span class="sr2-row-txt">' + esc(_gsVerwendungText(r.uses)) + '</span></div>';
   // ── v33.20: der Scan kennt den Aussaatkalender ─────────────────────
   // Ist die erkannte Art eine der Kulturen aus GS_SAE_DB — derselbe Matcher
   // wie der Kalender (v33.13), erst der Name aus der Artenliste, dann der
@@ -44094,7 +44111,7 @@ function _gsBuildSearchIdx(){
       return { sp:sp, name:nm,
         segs: nm.split('/').map(function(x){ return x.trim(); }).filter(Boolean),
         lat:_gsSearchNorm(sp.lat), fam:_gsSearchNorm(sp.fam),
-        blob:_gsSearchNorm([sp.name,sp.lat,sp.fam,sp.desc,sp.habitat,sp.uses,sp.medicinalUse,sp.lookalike].join(' ')) };
+        blob:_gsSearchNorm([sp.name,sp.lat,sp.fam,sp.desc,sp.habitat,sp._quelle_einlese?'':sp.uses,sp.medicinalUse,sp.lookalike].join(' ')) };   // v33.161: „keine Angabe“ ist kein Suchtreffer
     });
   } catch(_){ window._gsSearchIdx = []; }
 }
@@ -45485,7 +45502,7 @@ function openDetail(id){
         _gsPilzSatz(sp, _unv),
       '</div>',
       // Verwendung in der Küche
-      sp.uses && sp.uses!=='–' && sp.uses!=='Keine Nutzung bekannt' ? '<div class="dsec" style="margin-bottom:9px;"><h3>' + _t('detail_uses','🍽️ Verwendung (Küche & Alltag)') + '</h3><p>'+escHtml(sp.uses)+'</p></div>' : '',
+      sp.uses && sp.uses!=='–' && sp.uses!=='Keine Nutzung bekannt' ? '<div class="dsec" style="margin-bottom:9px;"><h3>' + _t('detail_uses','🍽️ Verwendung (Küche & Alltag)') + '</h3><p>'+escHtml(_gsVerwendungText(sp.uses))+'</p></div>' : '',
       // Heilwirkung
       sp.medicinalUse && sp.medicinalUse!=='–' && sp.medicinalUse!=='Keine bekannte Heilwirkung' && sp.medicinalUse!=='Keine – giftig' ? '<div class="dsec" style="margin-bottom:9px;"><h3>' + _t('detail_medicinal','💊 Heilwirkung & Medizin') + '</h3><p>'+escHtml(sp.medicinalUse)+'</p></div>' : '',
       // Licht (Hauspflanzen)
@@ -70147,7 +70164,7 @@ function getOfflineAnswer(question) {
     const p = mentionedPlant;
     return '🌿 **' + p.name + '** (' + (p.lat||'') + ')\n\n' +
       '📖 ' + (p.desc||'') + '\n\n' +
-      (p.uses && p.uses !== 'Keine' ? '🍽️ **Verwendung:** ' + p.uses + '\n' : '') +
+      (p.uses && p.uses !== 'Keine' ? '🍽️ **Verwendung:** ' + _gsVerwendungText(p.uses) + '\n' : '') +
       (p.medicinalUse && p.medicinalUse !== 'Keine' ? '💊 **Heilwirkung:** ' + p.medicinalUse + '\n' : '') +
       (!gsWarnungLeer(p.warning) ? '⚠️ **Warnung:** ' + p.warning + '\n' : '') +
       (p.lookalike && p.lookalike !== 'Keine' ? '👁️ **Verwechslung:** ' + p.lookalike : '');
@@ -71180,7 +71197,7 @@ function getSmartAnswer(question) {
     if (pa.edible && !pa._unverified) resp += '\n\n✅ **Essbar**';   // v33.142: auch ein ungepruefter Eintrag kann edible:true tragen (68 tun es)
     if (pa.tox > 0) resp += '\n\n⚠️ **Giftigkeitsstufe:** ' + ['harmlos','gering','mässig','giftig','stark giftig','TÖDLICH'][pa.tox];
     if (_gsToxOffen(pa)) resp += '\n\n❔ **Giftigkeit:** nicht geprüft';   // Nachlese N6: eine Art ohne Stufe ist nicht „harmlos“; v33.142: ein ungepruefter Eintrag auch nicht
-    if (p.uses && p.uses !== 'Keine' && p.uses !== 'Keine bekannte kulinarische Verwendung') resp += '\n🍽️ **Verwendung:** ' + p.uses;
+    if (p.uses && p.uses !== 'Keine' && p.uses !== 'Keine bekannte kulinarische Verwendung') resp += '\n🍽️ **Verwendung:** ' + _gsVerwendungText(p.uses);
     if (p.medicinalUse && p.medicinalUse !== 'Keine' && p.medicinalUse !== 'Keine bekannte Heilwirkung') resp += '\n💊 **Heilwirkung:** ' + p.medicinalUse;
     if (!gsWarnungLeer(pa.warning)) resp += '\n⚠️ **Achtung:** ' + pa.warning;
     if (pa.lookalike && pa.lookalike !== 'Keine' && pa.lookalike !== 'Keine (Hauspflanze)') resp += '\n👁️ **Verwechslung:** ' + pa.lookalike;
@@ -91125,6 +91142,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.161', date: '24.12.2026',
+      headline: 'Was niemand geprüft hat, wird nicht zum Essen empfohlen',
+      summary: 'Sicherheit: Bei mehr als 1300 Arten, die aus einem Buch eingelesen und nie geprüft wurden, stand unter „Verwendung“ derselbe Satz: „Junge Blätter, Blüten oder Samen je nach Art verwendbar“. Er stand auch beim Tabak und bei der Gelben Narzisse. Jetzt steht dort: „Zur Verwendung liegt keine geprüfte Angabe vor.“ Arten mit einer eigenen Angabe bleiben, wie sie waren.',
+      user_summary: 'Bei Arten, die niemand geprüft hat, steht nicht mehr, dass Blätter oder Samen verwendbar seien.',
+      user_items: [
+        {emoji:'🍽️', bold:'Verwendung:', text:' Bei ungeprüften Arten steht jetzt offen da, dass keine geprüfte Angabe vorliegt.'},
+        {emoji:'🔍', bold:'Suche:', text:' „Samen“ oder „Blüten“ findet nur noch Arten, bei denen das wirklich in der Beschreibung steht.'},
+      ]
+  },
+  {
     v: 'v33.160', date: '24.12.2026',
       headline: 'Von Lina direkt zum Foto: Scanner oder Pflanzendoktor',
       summary: 'Neben Linas Eingabefeld steht jetzt ein 📷. Lina selbst sieht kein Foto, aber der Knopf führt dich zum richtigen Werkzeug: zum Scanner, wenn du wissen willst, was das ist, oder zum Pflanzendoktor, wenn deiner Pflanze etwas fehlt. Was du schon getippt hast, steht danach wieder im Feld. Gesendet wird erst, wenn du selbst sendest, jetzt auch nach dem Pflanzendoktor. Notfall: Hattest du „👤 Profil“ offen, war Linas Antwort samt Notfallnummer verdeckt. Jetzt schliesst sich die Ansicht, und die Nummer ist zu sehen. Tippst du einen Notfall ein und dann auf 📷, steht die richtige Nummer zuoberst: 145 bei Gift, 144 beim Stich, die Tierarztpraxis beim Tier. Und nach dem Scan eines essbaren Pilzes bekommt Lina den Hinweis mit, dass er zuerst zur Pilzkontrolle gehört.',
@@ -91332,18 +91359,6 @@ window.GS_RELEASES = [
         {emoji:'🌿', bold:'Lina:', text:' erfährt, welche Arten nicht geprüft sind, und soll sie nie harmlos nennen.'},
         {emoji:'🎓', bold:'Quiz und Üben:', text:' stellen neue Fragen nur noch zu geprüften Arten. Deine geübten Karten bleiben, ausser denen zu Giftigkeit und Essbarkeit ungeprüfter Arten.'},
       ]
-  },
-  {
-    v: 'v33.141', date: '23.12.2026',
-      headline: 'Der Planer versteht deine Wünsche noch genauer',
-      summary: 'KI-Planer: giftige Namensvettern (Eselsgurke, Zwergholunder, Paternostererbse) gelten nicht mehr als Kultur, der Planer sagt „nicht verstanden“. Gerichte und Getränke („für Ratatouille“, „für Tee“), Mengen hinter dem Namen („Kartoffeln einlagern, 20 kg“), Monate als Abwesenheit und „für den Winter“ gehen ohne KI. Zwei Überschriften im Prüfblatt versprachen mehr, als gerechnet wird; sie heissen jetzt „Hund und Katze“ und „Kinder“. Prüfstand planer_check T17, T18.',
-      user_summary: 'Schreib dem Planer, was du kochen willst, wie viel du brauchst und wann du weg bist. Er rechnet damit.',
-      user_items: [
-        {emoji:'🍲', bold:'Gerichte:', text:' „für Ratatouille“ oder „für Tee“ genügt, der Planer weiss, was dafür ins Beet muss.'},
-        {emoji:'⚖️', bold:'Mengen und Ferien:', text:' „Kartoffeln einlagern, 20 kg“ und „im Juli drei Wochen weg“ zählen jetzt mit.'},
-        {emoji:'⚠️', bold:'Giftige Namensvettern:', text:' eine Eselsgurke ist keine Gurke. Solche Namen plant der Planer nicht mehr ein.'},
-        {emoji:'🐕', bold:'Kinder und Haustiere:', text:' das Prüfblatt sagt jetzt nur noch, was es wirklich geprüft hat.'},
-        ]
   },
 ];
 
@@ -91555,7 +91570,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.160';
+var GS_VERSION = 'v33.161';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

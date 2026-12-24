@@ -30,6 +30,18 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.141', date: '23.12.2026',
+      headline: 'Der Planer versteht deine Wünsche noch genauer',
+      summary: 'KI-Planer: giftige Namensvettern (Eselsgurke, Zwergholunder, Paternostererbse) gelten nicht mehr als Kultur, der Planer sagt „nicht verstanden“. Gerichte und Getränke („für Ratatouille“, „für Tee“), Mengen hinter dem Namen („Kartoffeln einlagern, 20 kg“), Monate als Abwesenheit und „für den Winter“ gehen ohne KI. Zwei Überschriften im Prüfblatt versprachen mehr, als gerechnet wird; sie heissen jetzt „Hund und Katze“ und „Kinder“. Prüfstand planer_check T17, T18.',
+      user_summary: 'Schreib dem Planer, was du kochen willst, wie viel du brauchst und wann du weg bist. Er rechnet damit.',
+      user_items: [
+        {emoji:'🍲', bold:'Gerichte:', text:' „für Ratatouille“ oder „für Tee“ genügt, der Planer weiss, was dafür ins Beet muss.'},
+        {emoji:'⚖️', bold:'Mengen und Ferien:', text:' „Kartoffeln einlagern, 20 kg“ und „im Juli drei Wochen weg“ zählen jetzt mit.'},
+        {emoji:'⚠️', bold:'Giftige Namensvettern:', text:' eine Eselsgurke ist keine Gurke. Solche Namen plant der Planer nicht mehr ein.'},
+        {emoji:'🐕', bold:'Kinder und Haustiere:', text:' das Prüfblatt sagt jetzt nur noch, was es wirklich geprüft hat.'},
+        ]
+  },
+  {
     v: 'v33.140', date: '23.12.2026',
       headline: 'Die App erkennt einen Notfall jetzt an viel mehr Sätzen',
       summary: 'Sicherheit: Wer von einer Vergiftung schrieb, bekam die Nummer 145 oft nicht. Von 390 Notfall-Sätzen, die jemand ohne Kenntnis der Regel schrieb, brachten 98 „SOFORT 145“ und 224 gar nichts, zum Beispiel „Mein Kind hat eine Beere im Mund“. Jetzt liest eine zweite Stufe mit: Sie sucht ein Zeichen (gegessen, im Mund, erbricht, brennt) und einen Grund (Mensch oder Tier, giftige Art, Garten-Chemie). Auf 100 neuen Sätzen, die beim Bau niemand kannte, stieg die Zahl von 20 auf 75. Sie fügt nur hinzu: Kein Satz bringt weniger als vorher. Das gilt für Lina, den Chat zum Scan, den Chat ohne Internet und die Suche im Menü.',

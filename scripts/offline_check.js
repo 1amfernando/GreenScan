@@ -1098,7 +1098,8 @@ async function haertung(br, melde) {
           db: (window.DB && DB.length) || 0,
           stand: st ? st.zustand : '(fehlt)',
           grund: st ? (st.grund || '') : '',
-          zeile: btn ? (btn.textContent || '').replace(/\s+/g, ' ').trim() : ''
+          zeile: btn ? (btn.textContent || '').replace(/\s+/g, ' ').trim() : '',
+          ungeprueft: (window.DB || []).filter(x => x && x._quelle_einlese).length, satz: (window.DB || []).filter(x => x && /je nach Art verwendbar/.test(x.uses || '')).length
         };
       });
       o.anfragen = n;
@@ -1119,6 +1120,12 @@ async function haertung(br, melde) {
       erholt,
       erholt ? ('normal ' + gut.db + ' Arten in 1 Anfrage · nach Ausfall ' + heil.db + ' in ' + heil.anfragen)
              : ('normal ' + gut.db + ' · nach Ausfall ' + heil.db + ' in ' + heil.anfragen + ' Anfragen, Stand ' + heil.stand));
+
+    // 23b · v33.161: Der erste Ladeweg korrigiert die Liste, bevor sie jemand liest (Verwendung giftiger und nie geprüfter Arten). Bis dahin tat es
+    //       nur er: Kam die Liste im zweiten Versuch, stand auf Eisenhut und Stechapfel „Junge Blätter … verwendbar".
+    const gleich = gut.ungeprueft > 1000 && heil.ungeprueft === gut.ungeprueft && !gut.satz && !heil.satz;
+    melde('Nachgeholt heisst auch korrigiert: dieselben ungeprüften Arten markiert, kein Sammelsatz „… verwendbar"', gleich,
+      gleich ? (gut.ungeprueft + ' ungeprüfte Arten auf beiden Wegen, 0-mal der Satz') : ('normal ' + gut.ungeprueft + ' ungeprüft, ' + gut.satz + '× der Satz · nachgeholt ' + heil.ungeprueft + ' ungeprüft, ' + heil.satz + '× der Satz'));
 
     // 24 · Geht auch der zweite daneben, ist das ein Zustand MIT Grund, der
     //      auf dem Bildschirm steht — nicht eine leere Liste, die wie
