@@ -7,7 +7,8 @@ Arbeitsweise und Spuren: `docs/CODEX.md`. Aufträge 1 bis 6 stehen als Fragen au
 Messen heisst hier: `index.html` von `main` im Browser (Playwright, Netz gesperrt), so wie es die Prüfstände in `scripts/` tun.
 
 ## 7 · Inventur aller offenen Befunde (Spur B, zuerst, weil Spur C davon lebt)
-Auf dem Brett sind 124 Befunde offen, viele Wochen alt. Prüfe jeden einzeln auf `main`: Besteht er noch? Stelle ihn nach, verlass dich
+Auf dem Brett sind 124 Befunde offen, manche Wochen alt. Prüfe jeden einzeln auf `main`: Besteht er noch? Die
+44, die Auftrag 28 schliesst, lässt du aus. Stelle ihn nach, verlass dich
 nicht auf den Text. `docs/codex/befunde.json`: `[{id, urteil: besteht|behoben|nicht_pruefbar, beleg, wirkung: gefahr|datenverlust|
 falsche_anzeige|aerger|unsichtbar, aufwand: klein|mittel|gross, dateien, braucht_fernando: true|false}]`. Pushe nach je 20 Befunden.
 Nichts selbst schliessen; behobene schliesst die Auftraggeber-Sitzung nach einer Stichprobe.
@@ -156,3 +157,62 @@ Bildschirm nie „leicht“. Für Pflanzen ohne Angabe bleibt der heutige Satz, 
 Frage `2026-12-23-4c1448f6` (elf Pilze und Ginkgo) und deine eigenen Belege aus den Aufträgen 3 und 4: Ein Unteragent, der die Dateien nicht geschrieben
 hat, öffnet jede Quelle neu und prüft Zitat, Artname und Aussage. `docs/codex/zweitpruefung.json`: `[{datei, id_oder_lat, zitat_stimmt,
 art_stimmt, aussage_gedeckt, anmerkung}]`. Abweichungen berichtigst du und nennst sie.
+
+# Bau-Pakete (24.12.2026, C1 bis C3)
+
+Für alle gilt der Ablauf aus Auftrag 8: erst nachstellen, dann der rote Fall, dann die kleinste Änderung, dann zurückbauen. Ein Befund, der auf `main` nicht
+mehr besteht, kommt als „behoben“ in deine Antwort statt in den Code. Vor jeder Funktion `node scripts/austausch.mjs wer <Funktion>`. Nennt es
+jemanden ausser `focused-volta` (siehe 28), lass den Punkt weg und schreib es dazu. Die Texte: `node scripts/austausch.mjs zeige <id>`.
+
+## 28 · 44 fertige Reparaturen auf die Webseite bringen (C1, vor allem anderen)
+Auf `origin/claude/focused-volta-3uhkvp` liegen seit dem 23.12. 44 fertige Punkte aus neun Bereichen, je mit Prüfstand. Sie kamen nie auf
+`main`, weil `main` weitergezogen ist. Das ist mehr als ein Drittel aller offenen Befunde.
+1. Neuer Branch `claude/codex-bauen-28` von `origin/main`, dann `git merge origin/claude/focused-volta-3uhkvp`. Konflikte: `index.html` (8 Stellen), `sw.js`,
+   `data/releases.v1.js`, `STATUS.md`, `docs/CLAUDE-TAGEBUCH.md`, `scripts/nutzersicht_check.js`. Den fremden Branch änderst du nicht.
+2. Bei jeder Stelle beide Absichten lesen und beide erhalten. An Gift, Notfall und Warnungen gewinnt immer die Fassung von `main`.
+   Die Versionsnummer v33.141 dieses Branches ist vergeben: Version, Release-Eintrag und Cache-Name bleiben auf dem Stand von `main`.
+3. Prüfe auch, was ohne Konflikt zusammenfloss: Für jede Funktion, die beide Seiten geändert haben, der Vergleich alt gegen neu im Browser. Alle
+   Prüfstände, die der Branch geändert hat, lokal grün, dazu `node --check` für jede Skriptdatei.
+4. Gegenprobe an der Sicherheitslinie: `_gsNotfallStufe` auf deinen 1000 Sätzen, `_gsLinaSicherheit` auf deinen 162 Paaren und Stufe, essbar und giftig für alle
+   Einträge der Liste sind gleich wie auf `main`.
+5. PR als Entwurf mit der Liste der 44 Punkte. Was sich nicht sauber zusammenführen lässt, kommt heraus und wird benannt.
+
+## 29 · Schwacher Empfang und Start (C2)
+- `2026-11-11-1243`: `networkFirst` in `sw.js` wartet ohne Frist, mit einem Balken Empfang bleibt die Seite weiss. Nach kurzer Frist die App aus dem
+  Cache zeigen, das Netz im Hintergrund weiterlaufen lassen. Die Frist an einem gedrosselten Netz messen.
+- `2026-11-11-9400`: jede Adresse mit anderem `?…` legt eine eigene Kopie der 6-MB-Seite ab. Eine genügt.
+- `2026-11-16-0ea0`: fremde Bilder nicht über den Worker holen, wenn der Host dort gesperrt ist.
+- `2026-11-11-21ed`: der Tipp auf eine Mitteilung lädt die laufende App neu. Eine Nachricht an das offene Fenster, das `_gsAppRuhig()` fragt.
+Prüfstand `offline_check`. Ein Fehler hier legt die App für alle lahm: Prüfe Neuinstallation, Update von der vorigen Version und ganz offline.
+
+## 30 · Suchen und Abbrechen (C2)
+- `2026-11-11-5e72`: drei Suchen (`gsCommunitySearch`, `gsKnowledgeGlobalSearch`, `gsFriendsSearchTrigger`) zeigen die zuletzt angekommene statt der
+  zuletzt gefragten Antwort. Suche danach dieselbe Bauform in der ganzen Datei.
+- `2026-11-16-8186`: `callAI` und `callVisionAI` nehmen `opts.signal`; der Knopf „Abbrechen“ im Scanner bricht die Anfrage wirklich ab, und ein Abbruch
+  ist kein Fehler auf dem Bildschirm. Der Satz nach dem Abbrechen muss weiter stimmen.
+- `2026-11-19-f05b` und `2026-11-19-dee0`: Antworten, die nach einem Kontowechsel bei der nächsten Person landen.
+
+## 31 · Speicher und Konto (C3, auf dem Kopf von 28 aufbauen)
+`2026-12-02-e4cb`, `2026-12-08-faf0`, `2026-11-19-db62`, `2026-11-19-e3ad`, `2026-12-08-7f19`, `2026-11-24-4caa`, `2026-11-24-f70e`, `2026-11-19-3dee`,
+`2026-12-08-a072`. PR 432 arbeitet am Abgleich je Feld: seine Funktionen lässt du in Ruhe. Zuerst schreibst du je Befund auf, welche Daten wer
+verliert, und beginnst mit dem schlimmsten. Prüfstände `sync_check`, `speicher_check`, `backup_check`, `sicherheit_check`.
+
+## 32 · Artenliste, Namen und Mengen (C3)
+- Lina findet „Tomaten“ und „Wandelröschen“ nicht: `2026-12-17-3cb3`, `2026-12-08-60ab`. Regel für alle Alltagsnamen, die in genau einer
+  Art stecken, keine Einzelliste. Kein Name darf dadurch auf eine harmlosere Art zeigen als vorher.
+- `2026-11-25-dedf` Latein in Kleinbuchstaben ist trotzdem ein Pilz, `2026-12-01-066b` „toxisch“ und „phototoxisch“ sperren das Sammeln.
+- `2026-12-01-dcee` Weissdorn ohne Erntezeit (mit Quelle), `2026-12-22-2c259d47` Rezept zeigt ins Leere, `2026-12-08-017f` Ernte zählt „Bund“ als Stück und Liter gar nicht.
+- Die sechs sicheren Namen aus deiner `einlese-namen.json`. Alte Kennungen bleiben, damit Favoriten und Sammlungen nichts verlieren.
+Zum Schluss: Stufe, essbar und giftig für alle Einträge vorher und nachher vergleichen, jede Abweichung im PR begründen.
+
+## 33 · Meldungen, Kompass, Zeit (C2)
+- `2026-11-25-72ca` und Idee `2026-11-25-bd8a`: lokale Meldungen über `registration.showNotification`, sonst erscheinen sie auf Android nie. Tipp darauf öffnet
+  die richtige Stelle, ohne neu zu laden (Auftrag 29).
+- `2026-11-11-9ca0`: Kompass und Lichtmesser brauchen `deviceorientationabsolute`; ohne Nordrichtung sagt die App das.
+- `2026-11-11-000a`: Tag des Jahres in der Sommerzeit. Eine Funktion für alle Stellen, an allen 366 Tagen und um Mitternacht geprüft.
+
+## 34 · Schnellere und schärfere Prüfstände (C2)
+Ein CI-Lauf dauert rund 27 Minuten und bremst jede Version. Miss die Dauer je Prüfstand und je Fall, dann beschleunige die zehn langsamsten: auf Ereignisse
+warten statt feste Pausen, den Browser einmal starten, unabhängige Fälle gleichzeitig (Idee `2026-12-21-f7ef0575`). Kein Fall fällt weg, keiner wird
+weicher: Baue für jeden geänderten Fall den alten Fehler einmal ein, er muss weiter rot werden. Dazu `2026-12-23-27f30859` und die fehlenden
+Fälle aus Auftrag 11. `.github/` bleibt unberührt; braucht es dort etwas, schreib den Vorschlag in die Antwort. Vorher und nachher in Minuten.

@@ -4,7 +4,7 @@ Fernando möchte (24.12.2026), dass Codex ohne Pause arbeitet, bis sein Limit er
 Diese Datei sagt, wie. Was zu tun ist, steht in `docs/codex/AUFTRAEGE.md`. Auftraggeber ist die Sitzung
 `sitzung/claude/wonderful-albattani-cp1lno`.
 
-## Vier Spuren
+## Die Spuren
 
 Jede Spur ist ein eigener Codex-Thread mit eigener Arbeitskopie (Worktree) und eigenem Branch. So stören sie sich nicht.
 
@@ -12,11 +12,13 @@ Jede Spur ist ein eigener Codex-Thread mit eigener Arbeitskopie (Worktree) und e
 |---|---|---|
 | A Belege | `claude/codex-belege` | 13, 27, 15, 14, 16, dann dauernd 6 (zweiter Durchgang) |
 | B Prüfen | `claude/codex-pruefen` | 7, 11, 17, 9, 10, 18, 19, 20, dann dauernd 21 |
-| C Bauen | `claude/codex-bauen` (je Paket ein neuer: `claude/codex-bauen-<n>`) | 23, 24, 25, 26, dann dauernd 8 |
+| C1 Bauen | je Auftrag ein neuer: `claude/codex-bauen-<Nummer>` | 28, 23, 24, 25, 26, dann dauernd 8 |
+| C2 Bauen | ebenso | 29, 30, 33, 34, dann dauernd 8 |
+| C3 Bauen | ebenso | 32, 31, dann dauernd 8 |
 | D Sprache | `claude/codex-sprache` | 22, 12, dann mit Spur A an Auftrag 6, vom Ende der Reihe her |
 
-Läuft nur ein Thread, gilt diese Reihenfolge: **23, 7, 24, 25, 13, 11, 26, 17, 8, 22, 27, 9, 15, 12, 14, 10, 18, 16, 19, 20**, danach 6, 8
-und 21 im Wechsel. Aufträge 1 bis 5 und der erste Durchgang von 6 sind fertig (24.12.2026) und nachgemessen.
+Läuft nur ein Thread, gilt diese Reihenfolge: **28, 23, 29, 24, 25, 32, 30, 26, 31, 33, 34, 7, 8**, dann 11, 17, 13, 22, 9, 27, 15,
+12, 14, 10, 18, 16, 19, 20, danach 8, 6 und 21 im Wechsel. Bauen geht vor. Während eine CI läuft, wartest du nicht: nimm den nächsten Auftrag. Aufträge 1 bis 5 und der erste Durchgang von 6 sind fertig (24.12.2026) und nachgemessen.
 
 ## Die Schleife
 
@@ -47,7 +49,8 @@ und 21 im Wechsel. Aufträge 1 bis 5 und der erste Durchgang von 6 sind fertig (
 
 - **Spuren A, B, D** schreiben nur nach `docs/codex/` und aufs Brett. Kein PR: die Auftraggeber-Sitzung holt die Dateien vom Branch.
   Jede Commit-Nachricht beginnt mit `[CF-Pages-Skip]`.
-- **Spur C** ändert Code nach den Regeln in Auftrag 8. Höchstens zwei offene PRs zugleich.
+- **Die Bau-Spuren C1 bis C3** ändern Code nach den Regeln in Auftrag 8. Höchstens drei offene PRs aller Bau-Spuren zugleich; ist die Grenze
+  erreicht, baust du auf deinem Branch weiter und öffnest den PR später.
 - **Niemand** von euch ändert `supabase/`, `.github/`, `.claude/`, `_headers`, `_redirects`, `manifest.json`, `netlify.toml`,
   `scripts/bau.py` oder die Datenbank, liefert aus, pusht auf `main`, merged, löscht Branches oder schaltet einen Test ab.
 - **Cloudflare hat im Dezember nur noch rund 40 Baue übrig** (24.12.2026). Der letzte Commit JEDES Pushes beginnt darum mit
