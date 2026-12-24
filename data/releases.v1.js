@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.129', date: '23.12.2026',
+      headline: 'Fragst du nach deinem Haustier, gibt Lina keine Zusage weiter, die nur für Menschen gilt',
+      summary: 'Tier-Zusage (Brett 87bd14a8 und cce38b58): sagt die KI bei einer Frage zu einem Tier etwas zu („darf … fressen“, „schadet … nicht“), steht in Lina und im Scan-Chat eine Zeile darüber — bei einer giftigen Art der Liste „giftig für Menschen — für Tiere führt sie keine Angaben“, sonst „diese Antwort prüft die App für Tiere nicht“. Linas SCAN-Zeile nach „Lina fragen“ nennt bei einer Tierfrage keine Stufe 0 und kein „essbar“ der Liste mehr. Ohne Tierfrage bleibt alles wie vorher.',
+      user_summary: 'Unsere Artenliste weiss, was für Menschen giftig ist, aber nichts über Tiere. Sagt die KI deinem Hund oder deiner Katze etwas zu, steht jetzt ein Hinweis darüber.',
+      user_items: [
+        {emoji:'🐾', bold:'Fragen zu Tieren:', text:' sagt die KI, dein Tier dürfe eine Pflanze fressen, steht ein Hinweis darüber. Ist die Pflanze für Menschen giftig, sagt er das; sonst, dass die App das für Tiere nicht prüft.'},
+        {emoji:'🔍', bold:'Nach einem Scan:', text:' fragst du Lina zu einer gescannten Pflanze, ob dein Tier sie fressen darf, bekommt die KI kein „nicht giftig“ und kein „essbar“ mehr mit, denn diese Angaben gelten für Menschen.'},
+      ],
+    },
+  {
     v: 'v33.128', date: '23.12.2026',
       headline: 'Huflattich und Natternkopf sind nicht essbar — und ein Pilzname sagt nicht mehr „Essbar“',
       summary: 'Giftlinie (Koordination 2, Brett 3ba5; Brett f82001e0): Huflattich (P016, H033) und Natternkopf (P118) enthalten Pyrrolizidinalkaloide und stehen jetzt in jedem Eintrag als nicht essbar, mit Warnung statt Verwendungsvorschlag; die beiden anderen Huflattich- und Natternkopf-Einträge taten das schon. Der Perlpilz-Eintrag PI446 hiess „Perlpilz (Essbar)“ — ein Name mit Zusage, obwohl der Pilz roh giftig ist — und heisst jetzt „Rötender Perlpilz“. Nur die vorsichtige Richtung: drei Einträge weniger essbar, keine Giftstufe gesenkt, keine Id entfällt. Eigenes Wissen, nicht von einer Fachperson geprüft.',
