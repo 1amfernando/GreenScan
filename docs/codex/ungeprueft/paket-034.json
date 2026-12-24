@@ -1,0 +1,517 @@
+[
+  {
+    "id": "FD1364",
+    "lat": "Ruppia maritima",
+    "name": "Salde",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1365",
+    "lat": "Ruppia rostellata",
+    "name": "Salde",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1366",
+    "lat": "Najas major",
+    "name": "Nixkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1367",
+    "lat": "Calla palustris",
+    "name": "Schlangenkraut",
+    "ergebnis": "giftig",
+    "stufe_quelle": "Poison Severity: Medium",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "NC State Extension · Calla palustris",
+        "url": "https://plants.ces.ncsu.edu/plants/calla-palustris/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Severity: Medium Poison Symptoms: Burning and swelling of lips, mouth, tongue, and throat; difficulty of speaking"
+      },
+      {
+        "name": "NC State Extension · Calla palustris",
+        "url": "https://plants.ces.ncsu.edu/plants/calla-palustris/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Part: Leaves"
+      }
+    ],
+    "abgleich": [
+      "RHS",
+      "NC_State"
+    ],
+    "hinweis": "Der Verwendungssatz kann einen ausdrücklich als gefährlich bezeichneten Teil einschliessen.",
+    "ebene": "Art"
+  },
+  {
+    "id": "FD1368",
+    "lat": "Lemna Wolffia arrhiza",
+    "name": "Wasserlinse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD1369",
+    "lat": "Hemerocallis flava",
+    "name": "Taglilie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1370",
+    "lat": "Hemerocallis fulva",
+    "name": "Taglilie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [
+      "NC_State"
+    ],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1371",
+    "lat": "Gagea pratensis",
+    "name": "Goldstern",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1372",
+    "lat": "Gagea spathacca",
+    "name": "Goldstern",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1373",
+    "lat": "Gagea saxatilis",
+    "name": "Goldstern",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1374",
+    "lat": "Gagea silvatica",
+    "name": "Goldstern",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1375",
+    "lat": "Gagea lutea",
+    "name": "Goldstern",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1376",
+    "lat": "Gagea minima",
+    "name": "Goldstern",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1377",
+    "lat": "Lilium candidum",
+    "name": "Lilie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1378",
+    "lat": "Lilium bulbiferum",
+    "name": "Lilie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1379",
+    "lat": "Fritillaria meleagris",
+    "name": "Kaiserkrone",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Info Flora · Fritillaria meleagris",
+        "url": "https://www.infoflora.ch/de/flora/fritillaria-meleagris.html",
+        "abgerufen": "2026-12-24",
+        "sagt": "Fritillaria meleagris L. Perlhuhn-Schachblume"
+      }
+    ],
+    "abgleich": [
+      "NC_State"
+    ],
+    "grund": "FD1379 heisst irrtümlich Kaiserkrone. Hier nur Namensbeleg. Keine Giftbewertung aus FD1380 übertragen."
+  },
+  {
+    "id": "FD1380",
+    "lat": "Fritillaria imperialis",
+    "name": "Kaiserkrone",
+    "ergebnis": "giftig",
+    "stufe_quelle": "Poison Severity: Low",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "NC State Extension · Fritillaria imperialis",
+        "url": "https://plants.ces.ncsu.edu/plants/fritillaria-imperialis/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Severity: Low Poison Symptoms: Fresh bulbs are poisonous"
+      },
+      {
+        "name": "NC State Extension · Fritillaria imperialis",
+        "url": "https://plants.ces.ncsu.edu/plants/fritillaria-imperialis/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Part: Seeds"
+      },
+      {
+        "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+        "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+        "abgerufen": "2026-12-24",
+        "sagt": "Fritillaria imperialis Imperialin, Impericin, Delavin, Ebeinon Zwiebeln, Knollen 2"
+      },
+      {
+        "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+        "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+        "abgerufen": "2026-12-24",
+        "sagt": "Kategorie 2 (mittleres Vergiftungsrisiko)"
+      }
+    ],
+    "abgleich": [
+      "BfR",
+      "NC_State"
+    ],
+    "hinweis": "BfR nennt insbesondere Zwiebeln und Knollen, NC State auch Samen. Unterschiedliche Massstäbe.",
+    "ebene": "Art"
+  },
+  {
+    "id": "FD1381",
+    "lat": "Tulipa gesneriana",
+    "name": "Tulpe",
+    "ergebnis": "giftig",
+    "stufe_quelle": "giftig",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "GIZ Bonn",
+        "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/tulpe",
+        "abgerufen": "2026-12-24",
+        "sagt": "Tulpe (Tulipa gesneriana) Familie: Liliaceae; Liliengewächse Giftigkeit : giftig"
+      },
+      {
+        "name": "GIZ Bonn",
+        "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/tulpe",
+        "abgerufen": "2026-12-24",
+        "sagt": "Giftige Pflanzenteile: Alle Pflanzenteile; Blüte, Blätter, Stengel und Zwiebel."
+      }
+    ],
+    "abgleich": [
+      "GIZ_Bonn"
+    ],
+    "hinweis": "Auch Blätter und Blüten genannt.",
+    "ebene": "Art"
+  },
+  {
+    "id": "FD1382",
+    "lat": "Muscari comosum",
+    "name": "Träubel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1383",
+    "lat": "Muscari tenuiflorum",
+    "name": "Träubel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1384",
+    "lat": "Muscari racemosum",
+    "name": "Träubel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1385",
+    "lat": "Muscari botryoides",
+    "name": "Träubel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [
+      "NC_State"
+    ],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1386",
+    "lat": "Majanthemum bifolium",
+    "name": "Schattenblume",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1387",
+    "lat": "Luzula pilosa",
+    "name": "Simse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1388",
+    "lat": "Luzula spicata",
+    "name": "Simse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1389",
+    "lat": "Luzula nemorosa",
+    "name": "Simse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1390",
+    "lat": "Luzula albida",
+    "name": "Simse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1391",
+    "lat": "Luzula angustifolia",
+    "name": "Simse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1392",
+    "lat": "Luzula nivea",
+    "name": "Simse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1393",
+    "lat": "Luzula maxima",
+    "name": "Simse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1394",
+    "lat": "Luzula silvatica",
+    "name": "Simse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1395",
+    "lat": "Luzula spadicea",
+    "name": "Simse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1396",
+    "lat": "Luzula multiflora",
+    "name": "Simse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1398",
+    "lat": "Gladiolus communis",
+    "name": "Siegwurz",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1399",
+    "lat": "Gladiolus paluster",
+    "name": "Siegwurz",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1400",
+    "lat": "Gladiolus imbricatus",
+    "name": "Siegwurz",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1409",
+    "lat": "Ophrys muscifera",
+    "name": "Orchis",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1410",
+    "lat": "Ophrys aranifera",
+    "name": "Orchis",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1411",
+    "lat": "Ophrys arachnites",
+    "name": "Orchis",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1412",
+    "lat": "Ophrys fuciflora",
+    "name": "Orchis",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  }
+]
