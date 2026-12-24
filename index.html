@@ -69758,15 +69758,19 @@ function _gsMundartKarte() {
   // Was selbst ein hochdeutsches Wort ist, bleibt stehen: „Taube" ist nicht taub, „fördert" nicht verdreht
   var fest = Object.create(null), laut = Object.create(null);
   wort += ' ' + _gsNotfallRegeln().namen.source.match(/[a-zäöü]{5,}/g).join(' ');   // dieselben Giftnamen, die die Regeln lesen
-  'schaffe schaffen schaffet schafft gschaffet gschafft kindel kindeln gälbli gälblich gelbli gelblich blase blasen blaase blaasä hälfte hälfti tablett tablettli schmeckt digital print fresh greet greta grete greti gretel dämpfen bloss blosse fördert klemmt taube tauben frist fristen blueht bluehen bluete blueten kerbel schwimmen schnur kolben kennt statt stadt gäste schwarz schaf primel rolle rollen knolle'.split(' ').forEach(function (x) { fest[x] = 1; });
+  'schaffe schaffen schaffet schafft gschaffet gschafft kindel kindeln gälbli gälblich gelbli gelblich blase blasen blaase blaasä hälfte hälfti tablett tablettli schmeckt digital print fresh greet greta grete greti gretel dämpfen bloss blosse fördert klemmt taube tauben frist fristen blueht bluehen bluete blueten kerbel schwimmen schnur kolben kennt statt stadt gäste schwarz schaf primel rolle rollen knolle rächlet rächled rächele rächelet rächeled rechele rechelet rechlet räklet räkled räkelt räkelet tummle tummlet tummled tummeln tummelt grüblet grübled grübelt häklet häkled häkelt häckelt häcklet häckled häckelet häkelet chlemmt gchlemmt gklemmt klämmt chlämmt gchlämmt grettet gretted tablet schwiz schwizz schwimme schwümme schwimmä schwümmä toube toubi tuube tuubä duube fräse fräsä treit träit plätzli pletzli binnen gräte gräten gredt krete kreten kreta grette trätte ruuch ruuche ruuchi ruuchä gebiss dient diente schock schocke angesät angesäte aagsäet heiti hälften helfti graut kerner kernli chernli chärnli schättli mieter drogge höcklet höckled höckelet schnurren blätzli chörbel körbel cherbel chärbel'.split(' ').forEach(function (x) { fest[x] = 1; });
   wort.split(' ').forEach(function (x) { var p = x.split('='); if (p[1]) laut[_gsMundartLaut(p[0])] = p[1]; else fest[x] = 1; });
   wort.split(' ').forEach(function (x) { if (x.indexOf('=') < 0) _gsMundartLaut(x, true).forEach(function (k) { if (!laut[k] && k.length > 3) laut[k] = x; }); });
-  Object.keys(stark).forEach(function (x) { if (x.length < 5 || stark[x].indexOf(' ') >= 0) return; var k = _gsMundartLaut(x); if (k.length > 4 && !laut[k]) laut[k] = stark[x]; });
+  // Zwei Einträge mit demselben Klang und verschiedener Bedeutung („setzlig" Setzling, „sötzlig" plötzlich) heben sich auf: lieber kein Wort als das falsche
+  var aus = Object.create(null), zwei = [];
+  Object.keys(stark).forEach(function (x) { var w = stark[x]; if (x.length < 5 || w.indexOf(' ') >= 0) return; var k = _gsMundartLaut(x); if (k.length < 5) return; if (!laut[k]) laut[k] = aus[k] = w; else if (aus[k] && aus[k].slice(0, 3) !== w.slice(0, 3)) zwei.push(k); });
+  zwei.forEach(function (k) { delete laut[k]; });
   return (_gsMundartKarteCache = { fest: fest, laut: laut });
 }
 /** Der Lautschlüssel (v33.151): Mundart hat keine Rechtschreibung, eine Liste holt sie nie ein — „zitteret", „zittrut" und „zittered" sind dasselbe Wort.
     Beide Seiten bekommen darum denselben Schlüssel: Mitlaute einfach, „ch" am Anfang wie „k", die Vorsilbe „ge-" gekürzt, unbetontes „e" weg, je Selbstlaut
-    eine Klasse. Ein hochdeutsches Wort (`hd`) hat ALLE Schlüssel, unter denen es auf Mundart klingen kann („Haut": „Huut", „Hut"), ein Mundartwort genau einen. */
+    eine Klasse. Die Verkleinerung „-li" (hochdeutsch „-chen") hat ein eigenes Zeichen: „Chörbli" ist ein Körbchen, „chörble" heisst erbrechen.
+    Ein hochdeutsches Wort (`hd`) hat ALLE Schlüssel, unter denen es auf Mundart klingen kann („Haut": „Huut", „Hut"), ein Mundartwort genau einen. */
 var _gsLautKlasse = { ei: 'ei', ai: 'ei', 'äi': 'ei', ey: 'ei', ay: 'ei', 'äy': 'ei', 'öi': 'ei', oi: 'ei', eu: 'ei', 'äu': 'ei', ii: 'ii', yy: 'ii', y: 'ii', 'üü': 'ii', ie: 'ie', 'iä': 'ie', 'üe': 'ie', 'üä': 'ie', au: 'au', ou: 'au', uu: 'au', ue: 'ue', 'uä': 'ue', uo: 'ue', aa: 'a', ee: 'e', 'ää': 'e', 'öö': 'e', 'ä': 'e', 'ö': 'e', oo: 'o', 'ü': 'i' },
   _gsLautHd = { ei: ['ii', 'ei', 'i'], ie: ['ie', 'i', 'ii'], eu: ['ii', 'ei', 'i'], 'äu': ['ii', 'ei', 'i'], 'ü': ['i', 'ie', 'ii'], u: ['u', 'ue'], au: ['au', 'u', 'a'] };
 function _gsMundartLaut(w, hd) {
@@ -69774,9 +69778,9 @@ function _gsMundartLaut(w, hd) {
   w = w.replace(hd ? /^ein(?=[b-df-hj-np-tv-z])/ : /^(?:iin|in|ii|yy?|i)(?=gg?[a-zäöü]|sch[a-zäöü]{2})/, 'yn');
   if (!hd) w = w.replace(/kh/g, 'k').replace(/^aa(?=[b-df-hj-np-tv-z])/, 'an').replace(/^(?:uuf|uf)(?=[gbk])/, 'auf').replace(/^(?:uus|us)(?=g)/, 'aus').replace(/^(?:aabe|abe)(?=g)/, 'ab');
   w = w.replace(/sch(?=[tp])/g, 's').replace(/^(ver|ab|aa|an|a|uf|us|um|be|er|ent|änt|ii?|y)?ch(?=[aeiouäöülrnwy])/, '$1k').replace(/(?<=[a-zäöü][^s])ch(?=[lrn][aeiouäöü])/g, 'k').replace(/gch/g, 'gk').replace(/chs/g, 'ks').replace(/ck|gg|kk/g, 'k').replace(/tz|zz/g, 'z').replace(/dt/g, 't').replace(/ph|v/g, 'f');
-  if (hd) w = w.replace(/^(an|ab|auf|aus|yn|um|zu)?ge(?=(?:sch[lmnrw]?|s[pt][lr]?|[bfgkp][lr]|[dt]r|kn|gn|pf[lr]?|zw|[b-df-hj-np-tv-z])[aeiouäöüy])/, function (m, v) { return (v || '') + 'g'; }).replace(/^(an|yn)?gea(?=[^aeiouäöü])/, '$1ga').replace(/(?<=[äöüi][^aeiouäöü]{1,3})chen$/, 'l');
+  if (hd) w = w.replace(/^(an|ab|auf|aus|yn|um|zu)?ge(?=(?:sch[lmnrw]?|s[pt][lr]?|[bfgkp][lr]|[dt]r|kn|gn|pf[lr]?|zw|[b-df-hj-np-tv-z])[aeiouäöüy])/, function (m, v) { return (v || '') + 'g'; }).replace(/^(an|yn)?gea(?=[^aeiouäöü])/, '$1ga').replace(/(?<=[äöüi][^aeiouäöü]{1,3})chen$/, 'L');
   w = w.replace(/^((?:an|ab|auf|aus|yn|um|zu)?)g(?=[bdkptz])/, '$1').replace(/ung$/, 'ig');
-  if (!hd) w = w.replace(/(?<=[a-zäöü]{2}[b-df-hj-np-tv-z])[eiuä][td]$/, 'et').replace(/(?<=[b-df-hj-np-tv-z])l[iu]$/, 'l').replace(/(?<=[b-df-hj-np-tv-z])[aäui]$/, 'e');
+  if (!hd) w = w.replace(/(?<=[a-zäöü]{2}[b-df-hj-np-tv-z])[eiuä][td]$/, 'et').replace(/(?<=[b-df-hj-np-tv-z])e?li$/, 'L').replace(/(?<=[b-df-hj-np-tv-z])[aäui]$/, 'e');
   w = w.replace(/([b-df-hj-np-tv-z])\1+/g, '$1').replace(/(?<=[bcf-hj-np-rtv-zs])d$/, 't');
   var aus = [''], pos = 0;
   w.replace(/(?:[eaäöo]i|[eaä]y|eu|äu|ii|yy|üü|i[eä]|ü[eä]|au|ou|uu|u[eäo]|aa|ee|ää|öö|oo|[aeiouäöüy])h?(?![aeiouäöü])|(?:[eaäöo]i|[eaä]y|eu|äu|ii|yy|üü|i[eä]|ü[eä]|au|ou|uu|u[eäo]|aa|ee|ää|öö|oo|[aeiouäöüy])/g, function (v, i) {
@@ -69805,7 +69809,7 @@ function _gsMundart(t) {
   t = t.replace(/(^|[.,;!?] ?)händ (?=(?:ganz |alli |beidi )?(?:verbr[aeöä]nn|br[eöüä]nn|rot|gschw|voll|si |sind ))/g, '$1hände ').replace(/toll[eiu]?-ch?irsch/g, 'tollkirsch')
     .replace(/((?:^|[^a-zà-ÿ])(?:isch|cha|wott|[a-zäöü]{2,}t)) si(?![a-zà-ÿ])/g, '$1 sie').replace(/((?:^|[.,;:!?] ?|(?:und|aber|jetz|jetzt|itz) ))si (?=(?:isch|cha|wott|[a-zäöü]{2,}t)(?![a-zà-ÿ]))/g, '$1sie ');
   t = t.replace(/(?<![a-zà-ÿ])(isch|bi|wird|wirds|wirde) ((?:schi |si |mir |mier |mer |jetz |ganz |so |ächli |chli |rächt ){0,3})sturms?(?![a-zà-ÿ])/g, '$1 $2schwindlig');
-  t = t.replace(/(?<![a-zà-ÿ])z(?= (?:vill?|viel|vieli|villi)(?![a-zà-ÿ]))/g, 'zu').replace(/(?<![a-zà-ÿ])no(?= (?:de|em|dr|däm|däne|dene|beeri|pilz)(?![a-zà-ÿ]))/g, 'nach').replace(/(?<![a-zà-ÿ])si?i?t um(?![a-zà-ÿ])/g, 'seit dem');
+  t = t.replace(/(?<![a-zà-ÿ])((?:am|z|tuet|tüend|tuend) )schnurre(?![a-zà-ÿ])/g, '$1schnurren').replace(/(?<![a-zà-ÿ])z(?= (?:vill?|viel|vieli|villi)(?![a-zà-ÿ]))/g, 'zu').replace(/(?<![a-zà-ÿ])no(?= (?:de|em|dr|däm|däne|dene|beeri|pilz)(?![a-zà-ÿ]))/g, 'nach').replace(/(?<![a-zà-ÿ])si?i?t um(?![a-zà-ÿ])/g, 'seit dem');
   var k = _gsMundartKarte();
   return t.replace(rx, function (x) {
     if (m.stark[x] || m.schwach[x]) return m.stark[x] || m.schwach[x];
