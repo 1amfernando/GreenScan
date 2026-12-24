@@ -1,0 +1,677 @@
+[
+  {
+    "id": "FD0557",
+    "lat": "Alisma plantago",
+    "name": "Froschlöffel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0558",
+    "lat": "Alisma arcuatum",
+    "name": "Froschlöffel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0559",
+    "lat": "Alisma sagittifolia",
+    "name": "Froschlöffel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD0560",
+    "lat": "Alisma umbellatus",
+    "name": "Froschlöffel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD0561",
+    "lat": "Arum palustris",
+    "name": "Aronstab",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Arum%20palustris",
+        "abgerufen": "2026-12-24",
+        "sagt": "{\"note\":\"No match because of too little confidence\",\"matchType\":\"NONE\",\"alternatives\":[{\"usageKey\":5539633,\"acceptedUsag"
+      },
+      {
+        "name": "Info Flora · Calla palustris",
+        "url": "https://www.infoflora.ch/de/flora/calla-palustris.html",
+        "abgerufen": "2026-12-24",
+        "sagt": "Calla palustris L."
+      }
+    ],
+    "abgleich": [],
+    "grund": "GBIF ohne exakten Treffer. Calla palustris (Sumpf-Schlangenwurz) ist ein Kandidat. Nur das Original kann einen Einlesefehler bestätigen. Keine Giftstufe übertragen."
+  },
+  {
+    "id": "FD0562",
+    "lat": "Arum calamus",
+    "name": "Aronstab",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?verbose=true&name=Arum%20calamus",
+        "abgerufen": "2026-12-24",
+        "sagt": "{\"matchType\":\"NONE\",\"synonym\":false}"
+      },
+      {
+        "name": "Info Flora · Acorus calamus",
+        "url": "https://www.infoflora.ch/de/flora/acorus-calamus.html",
+        "abgerufen": "2026-12-24",
+        "sagt": "Acorus calamus L."
+      }
+    ],
+    "abgleich": [],
+    "grund": "GBIF ohne exakten Treffer. Acorus calamus (Kalmus) ist ein Kandidat. Nur das Original kann einen Einlesefehler bestätigen. Keine Giftstufe übertragen."
+  },
+  {
+    "id": "FD0673",
+    "lat": "Mercurialis ovata",
+    "name": "Bingelkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0732",
+    "lat": "Pulsatilla vernalis",
+    "name": "Kuhschelle",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0733",
+    "lat": "Pulsatilla patens",
+    "name": "Kuhschelle",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0817",
+    "lat": "Aesculus Pavia rubra",
+    "name": "Roßkastanie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD1025",
+    "lat": "Anthriscus vulgaris",
+    "name": "Kerbel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD1026",
+    "lat": "Anthriscus nitida",
+    "name": "Kerbel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1361",
+    "lat": "Alisma Elisma natans",
+    "name": "Froschlöffel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD1397",
+    "lat": "Narcissus pseudonarcissus",
+    "name": "Narzisse",
+    "ergebnis": "giftig",
+    "stufe_quelle": "Poison Severity: Low",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "NC State Extension · Narcissus pseudonarcissus",
+        "url": "https://plants.ces.ncsu.edu/plants/narcissus-pseudonarcissus/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Severity: Low Poison Symptoms: Vomiting, salvation, diarrhea; large ingestions cause convulsions, low blood pressure, tremors, and cardiac arrhythmias. Bulbs are the most poisonous part"
+      },
+      {
+        "name": "NC State Extension · Narcissus pseudonarcissus",
+        "url": "https://plants.ces.ncsu.edu/plants/narcissus-pseudonarcissus/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Part: Flowers Leaves Roots"
+      },
+      {
+        "name": "GIZ Bonn",
+        "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/gelbe-narzisse",
+        "abgerufen": "2026-12-24",
+        "sagt": "Giftigkeit : gering giftig bis giftig"
+      },
+      {
+        "name": "GIZ Bonn",
+        "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/gelbe-narzisse",
+        "abgerufen": "2026-12-24",
+        "sagt": "Giftige Pflanzenteile: Alle Pflanzenteile, insbesondere die Zwiebel; auch Blumenwasser ist giftig."
+      }
+    ],
+    "abgleich": [
+      "BfR",
+      "GIZ_Bonn",
+      "NC_State"
+    ],
+    "hinweis": "Bonn nennt alle Teile und besonders die Zwiebel.",
+    "ebene": "Art"
+  },
+  {
+    "id": "FD1401",
+    "lat": "Iris graminea",
+    "name": "Schwertlilie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Iris - harmful if eaten"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Iris%20graminea",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Iris graminea L.\",\"canonicalName\":\"Iris"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD1402",
+    "lat": "Iris spuria",
+    "name": "Schwertlilie",
+    "ergebnis": "giftig",
+    "stufe_quelle": "Poison Severity: Low",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "NC State Extension · Iris spuria",
+        "url": "https://plants.ces.ncsu.edu/plants/iris-spuria/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Severity: Low Poison Symptoms: Salivation, vomiting, drooling, lethargy, diarrhea. Highest concentration in rhizomes. Can cause skin irritation."
+      },
+      {
+        "name": "NC State Extension · Iris spuria",
+        "url": "https://plants.ces.ncsu.edu/plants/iris-spuria/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Part: Leaves Roots Sap/Juice"
+      }
+    ],
+    "abgleich": [
+      "NC_State"
+    ],
+    "hinweis": "Der Verwendungssatz kann einen ausdrücklich als gefährlich bezeichneten Teil einschliessen.",
+    "ebene": "Art"
+  },
+  {
+    "id": "FD1403",
+    "lat": "Iris pumila",
+    "name": "Schwertlilie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Iris - harmful if eaten"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Iris%20pumila",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Iris pumila L.\",\"canonicalName\":\"Iris"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD1404",
+    "lat": "Iris pallida",
+    "name": "Schwertlilie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Iris - harmful if eaten"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Iris%20pallida",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Iris pallida Lam.\",\"canonicalName\":\"Iris"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD1405",
+    "lat": "Iris variegata",
+    "name": "Schwertlilie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Iris - harmful if eaten"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Iris%20variegata",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Iris variegata L.\",\"canonicalName\":\"Iris"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD1406",
+    "lat": "Iris sambucina",
+    "name": "Schwertlilie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Iris - harmful if eaten"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Iris%20sambucina",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Iris × sambucina L.\",\"canonicalName\":\"Iris"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD1407",
+    "lat": "Iris squalens",
+    "name": "Schwertlilie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Iris - harmful if eaten"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Iris%20squalens",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Iris squalens Petagna, 1787\",\"canonicalName\":\"Iris"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD1408",
+    "lat": "Iris Sisyrinchium anceps",
+    "name": "Schwertlilie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Iris - harmful if eaten"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0599",
+    "lat": "Galanthus nivalis",
+    "name": "Schneeglöckchen",
+    "ergebnis": "giftig",
+    "stufe_quelle": "Poison Severity: Low",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "NC State Extension · Galanthus nivalis",
+        "url": "https://plants.ces.ncsu.edu/plants/galanthus-nivalis/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Severity: Low Poison Symptoms: Causes low toxicity if eaten in quantity; can result in nausea, vomiting, and diarrhea."
+      },
+      {
+        "name": "NC State Extension · Galanthus nivalis",
+        "url": "https://plants.ces.ncsu.edu/plants/galanthus-nivalis/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Part: Flowers Leaves Roots"
+      },
+      {
+        "name": "GIZ Bonn",
+        "url": "https://gizbonn.de/giftzentrale-bonn/pflanzen/schneegloeckchen",
+        "abgerufen": "2026-12-24",
+        "sagt": "Giftigkeit : gering giftig"
+      }
+    ],
+    "abgleich": [
+      "GIZ_Bonn",
+      "NC_State"
+    ],
+    "hinweis": "Der Verwendungssatz kann einen ausdrücklich als gefährlich bezeichneten Teil einschliessen.",
+    "ebene": "Art"
+  },
+  {
+    "id": "FD0600",
+    "lat": "Galanthus vernum",
+    "name": "Schneeglöckchen",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Galanthus (snowdrop) - harmful if eaten"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0601",
+    "lat": "Galanthus aestivum",
+    "name": "Schneeglöckchen",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Galanthus (snowdrop) - harmful if eaten"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0602",
+    "lat": "Galanthus pseudonarcissus",
+    "name": "Schneeglöckchen",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Galanthus (snowdrop) - harmful if eaten"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  },
+  {
+    "id": "FD0731",
+    "lat": "Hepatica triloba",
+    "name": "Hepática",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0734",
+    "lat": "Myosurus minimus",
+    "name": "Mäuseschwänzchen",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0735",
+    "lat": "Batrachium hederaceum",
+    "name": "Hahnenfuß",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0736",
+    "lat": "Batrachium fluitans",
+    "name": "Hahnenfuß",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0737",
+    "lat": "Batrachium baudotii",
+    "name": "Hahnenfuß",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0738",
+    "lat": "Batrachium divaricatum",
+    "name": "Hahnenfuß",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0748",
+    "lat": "Eranthis hiemalis",
+    "name": "Winterling",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0942",
+    "lat": "Genista Cytisus sagittalis",
+    "name": "Ginster",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD0943",
+    "lat": "Genista sagittalis",
+    "name": "Ginster",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0944",
+    "lat": "Genista anglica",
+    "name": "Ginster",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0945",
+    "lat": "Sarothamnus scoparius",
+    "name": "Besenginster",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0946",
+    "lat": "Lupinus luteus",
+    "name": "Lupine",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lupinus (lupin) -harmful if eaten"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?name=Lupinus%20luteus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Lupinus luteus L.\",\"canonicalName\":\"Lupinus"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0947",
+    "lat": "Lupinus albus",
+    "name": "Lupine",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lupinus (lupin) -harmful if eaten"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?name=Lupinus%20albus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Lupinus albus L.\",\"canonicalName\":\"Lupinus"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0948",
+    "lat": "Medicago falcata",
+    "name": "Schneckenklee",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  }
+]
