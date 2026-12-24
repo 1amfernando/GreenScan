@@ -1421,10 +1421,10 @@ const FAELLE = [
       try {
         window.saveScanToHistory = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = null; window.gsAutoEnrichNewSpecies = null; window._gsLastScanB64 = 'iVBORw0KGgo='; window._gsLastScanMt = 'image/png';
         const de = zeige(), roheZeichen = de.filter((x) => /\*\*|\{\d\}|undefined|null/.test(x.text)); if (roheZeichen.length) f.push('auf Deutsch steht ein rohes Zeichen: „' + (roheZeichen[0].text.match(/.{0,30}(?:\*\*|\{\d\}|undefined|null).{0,20}/) || [''])[0] + '"');
-        // Auf Deutsch behält der Verlauf seine drei Wörter: Übersetzen ist kein Anlass, eine Warnung umzubenennen (brett 852d bleibt offen)
+        // Auf Deutsch behält der Verlauf seine Wörter; nur Stufe 5 heisst wie auf der Karte (brett 852d)
         const H = [1, 2, 3, 4, 5].map((n) => ({ id: 'sp1_' + n, name: '§1', latin: '', tox: n, confidence: 80, timestamp: new Date().toISOString() })), get = window.getScanHistory; window.getScanHistory = () => H;
         const verlauf = (i) => { openScanHistoryDetail(i); const m = document.getElementById('scan-detail-modal'), t = m ? m.innerText : ''; return { t, m }; };
-        H.forEach((h, i) => { const v = verlauf(i), soll = h.tox >= 3 ? '☠️ Stark giftig' : h.tox === 2 ? '⚠️ Giftig' : '🟡 Leicht giftig'; if (!v.t.includes(soll)) f.push('Stufe ' + h.tox + ' heisst im Verlauf nicht „' + soll + '"'); });
+        H.forEach((h, i) => { const v = verlauf(i), soll = h.tox >= 5 ? '☠️ Tödlich giftig' : h.tox >= 3 ? '☠️ Stark giftig' : h.tox === 2 ? '⚠️ Giftig' : '🟡 Leicht giftig'; if (!v.t.includes(soll)) f.push('Stufe ' + h.tox + ' heisst im Verlauf nicht „' + soll + '"'); });
         // die fremde Schrift
         const saetze = new Set(); gsI18n.tText = (s) => { saetze.add(s); return kyr(s); }; gsI18n.t = (k, d) => kyr(d || k); gsI18n.getLang = () => 'fr';
         const fr = zeige(); gsI18n.tText = kyr;
@@ -10741,11 +10741,11 @@ const FAELLE = [
         };
         const ROT = '☠️ KI-Einschätzung: giftig / nicht essbar';
         let lagen = 0, verlaeufe = 0, marken = 0;
-        // Brett 852d: „Tödlich“ in einer Sprache ohne diese Übersetzung → das übersetzte „Stark giftig“ von bisher, nicht plötzlich Deutsch
-        const tAlt = gsI18n.t;
-        [[{ tox_strong_short: '☠️ FR-fort' }, '☠️ FR-fort'], [{ tox_strong_short: '☠️ FR-fort', tox_deadly_short: '☠️ FR-mortel' }, '☠️ FR-mortel'], [{}, '☠️ Tödlich giftig']].forEach(([b, soll]) => {
+        // Brett 852d: Stufe 5 im Verlauf in der Sprache der Person, mit demselben Wort wie auf der Karte
+        const tAlt = gsI18n.t, lAlt = gsI18n.getLang;
+        [[{ mush_deadly_toxic: 'FR-mortel' }, '☠️ FR-mortel'], [{ mush_deadly_toxic: 'FR-mortel', tox_wort_5: 'FR-neu' }, '☠️ FR-neu']].forEach(([b, soll]) => {
           localStorage.setItem('gs_scan_history', JSON.stringify([{ name: 'Zzz Fremdkraut', latin: 'Zzzus alienus', tox: 5, ts: Date.now() }]));
-          try { gsI18n.t = (k, r) => b[k] || r || k; const v = verlauf(0); if (!v || v[0] !== soll) f.push('Stufe 5 mit ' + Object.keys(b).length + ' Übersetzungen: Verlauf „' + v + '“ statt „' + soll + '“'); } finally { gsI18n.t = tAlt; }
+          try { gsI18n.t = (k, r) => b[k] || r || k; gsI18n.getLang = () => 'fr'; const v = verlauf(0); if (!v || v[0] !== soll) f.push('Stufe 5 auf Französisch: Verlauf „' + v + '“ statt „' + soll + '“'); } finally { gsI18n.t = tAlt; gsI18n.getLang = lAlt; }
         });
         try { switchTab('scanner'); } catch (_) {}
         for (const [ki, n, g] of LAGEN) {
