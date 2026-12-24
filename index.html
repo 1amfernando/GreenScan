@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.157.20261224">
+<meta name="app-version" content="33.158.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -90405,7 +90405,9 @@ async function gsFeedbackFlushOutbox(){
   window._gsFbFlushRunning = true;
   var sent = 0;
   try {
+    var _wer = _gsPerson();   // wechselt die Person waehrend der Schleife, geht der Rest nicht unter der naechsten hinaus (Brett e4cb)
     for (var i = 0; i < pending.length; i++) {
+      if (_gsPerson() !== _wer) break;
       var ok = await _gsFeedbackPushOne(pending[i]);
       if (ok) { sent++; continue; }
       // Erster Fehlschlag beendet den Durchlauf — beim naechsten Anlauf weiter.
@@ -90983,6 +90985,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.158', date: '24.12.2026',
+      headline: 'Zwei Konten auf einem Gerät bleiben getrennt',
+      summary: 'Lief eine Anmeldung ab und meldete sich danach jemand anderes am selben Gerät an, konnten Pflanzen und Ernten des vorigen Kontos im neuen landen. Jetzt räumt die App zuerst auf, bevor das neue Konto beginnt. Meldest du dich mit demselben Konto wieder an, ist alles noch da, auch was noch nicht gesendet war. Und beim Abmelden wird ein Garten-Plan, der noch auf den ersten Abgleich wartet, vorher in die Cloud gelegt, sofern du Empfang hast.',
+      user_summary: 'Teilt ihr euch ein Gerät, bleiben eure Pflanzen und Ernten getrennt.',
+      user_items: [
+        {emoji:'👥', bold:'Anderes Konto:', text:' Pflanzen, Scans und Gespräche des vorigen sind nicht zu sehen und landen nicht im neuen.'},
+        {emoji:'🔁', bold:'Dasselbe Konto:', text:' Nach dem Wiederanmelden ist alles noch da, auch Ungesendetes.'},
+        {emoji:'📐', bold:'Abmelden:', text:' Ein Garten-Plan, der noch wartet, geht mit Empfang vorher in die Cloud.'},
+      ]
+  },
+  {
     v: 'v33.157', date: '24.12.2026',
     headline: 'Zwei Geräte, nichts geht verloren',
     summary: 'Hatte ein Gerät eine noch nicht gesendete Änderung, überschrieb es beim nächsten Abgleich, was ein anderes Gerät inzwischen eingetragen hatte: Favoriten, Erfolge, Lernkarten, Einstellungen. Jetzt merkt sich jedes Gerät den letzten gemeinsamen Stand und führt beide Seiten zusammen. Einzeln Gelöschtes bleibt gelöscht; eine Liste ganz zu leeren kommt auf dem anderen Gerät noch nicht an. Ändern beide denselben einzelnen Wert, gilt das Gerät, das zuletzt abgleicht. Tagebuch, Saatgut und Geräteliste folgen später.',
@@ -91188,17 +91201,6 @@ window.GS_RELEASES = [
       user_items: [
         {emoji:'🆘', bold:'Notruf 145:', text:' steht bei einem Notfall sofort sichtbar im Lina-Fenster und bleibt dort, auch wenn Lina danach antwortet. Auf kleinen Telefonen war die Zeile bisher aus dem Bild gerollt.'},
         {emoji:'👤', bold:'Profil bei Lina:', text:' schliesst sich, sobald du etwas schickst oder ein neues Gespräch beginnst. Bisher blieb die Antwort dahinter verborgen.'},
-      ]
-  },
-  {
-    v: 'v33.138', date: '23.12.2026',
-      headline: 'Giftige Pilze strenger eingestuft, und Warnungen auch ohne Umlaut',
-      summary: 'Sicherheit: 21 Einträge der Artenliste sind vorsichtiger, keiner ist milder. Elf Pilzarten stehen wie im Pilz-Register als giftig da, darunter Grünling, Erdritterling und der Birken-Dachpilz, der vorher als ungiftig galt. Ginkgo gilt nicht mehr als essbar, weil die Samen giftig sind. Der Lärchen-Röhrling steht jetzt bei den Pilzen statt bei den Bäumen. Lina erkennt giftige Namen auch in der Schreibweise mit ae, oe und ue: 62 von 96 Namen blieben vorher ohne Warnung.',
-      user_summary: 'Mehrere giftige Pilze sind jetzt strenger eingestuft, und Lina warnt auch, wenn du ohne Umlaute tippst.',
-      user_items: [
-        {emoji:'🍄', bold:'Giftige Pilze:', text:' Grünling, Erdritterling, Birken-Dachpilz und acht weitere Arten stehen jetzt klar als giftig und nicht essbar da.'},
-        {emoji:'🌳', bold:'Ginkgo:', text:' gilt nicht mehr als essbar. Die Samen sind giftig und können Krämpfe auslösen.'},
-        {emoji:'⚠️', bold:'Tippen ohne Umlaut:', text:' Lina warnt jetzt auch bei „Maigloeckchen“ oder „Knollenblaetterpilz“.'},
       ]
   },
 ];
@@ -91411,7 +91413,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.157';
+var GS_VERSION = 'v33.158';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
@@ -93676,8 +93678,18 @@ async function sbEnsureValidToken() {
 // Geprueft wird per RUECKLESEN, nicht nur am Rueckgabewert: das ist der einzige
 // Beweis, dass der Token wirklich im Speicher steht. Bei den beiden kritischen
 // Schluesseln (Token + UID) ist das billig — es sind kurze Strings.
+// Brett e4cb: endet eine Sitzung OHNE Abmelden (Refresh-Token abgewiesen), bleibt alles liegen, damit dasselbe Konto beim
+// Wiederanmelden nichts Ungesendetes verliert. Meldet sich ein ANDERES Konto an, wird hier geraeumt wie beim Abmelden, bevor
+// dessen Kennung im Speicher steht: im Fenster bis zum ersten Abgleich gingen sonst Pflanzen und Ernten von A in das Konto von B.
+function _gsKontoWechselRaeumen(neu) {
+  var vor = gsStore.get('gs_sb_uid', null) || localStorage.getItem('gs_last_active_uid');
+  if (!neu || !vor || vor === neu) return;
+  sbClearSession();
+  if (typeof gsOnLogout === 'function') gsOnLogout();
+}
 function sbSaveSession(data) {
   if (!data) return false;
+  try { _gsKontoWechselRaeumen(data.user && data.user.id); } catch (e) { console.warn('[sbSaveSession] Kontowechsel', e); }
   // v23.90 SECURITY: Account-Wechsel-Detection — Admin-Flag aufräumen wenn Email wechselt
   var oldEmail = (gsStore.get('gs_sb_email', null) || '').toLowerCase();
   var newEmail = ((data.user && data.user.email) || '').toLowerCase();
@@ -93740,6 +93752,8 @@ function sbSaveSession(data) {
 function sbClearSession() {
   // v30.35 SECURITY: auch den Rollen-Cache leeren — sonst sah der nächste User auf einem geteilten Gerät
   // kurz (synchron beim Login, bis zum async Server-Sync) die Admin/Experten-UI des Vorgängers (HL: Stale-Role-Leak).
+  // Wessen Daten hier liegen bleiben, muss die naechste Anmeldung wissen (_gsKontoWechselRaeumen); gsOnLogout nimmt die Marke weg.
+  try { var _u = gsStore.get('gs_sb_uid', null); if (_u) localStorage.setItem('gs_last_active_uid', _u); } catch(_){}
   ['gs_sb_token','gs_sb_refresh','gs_sb_expires','gs_sb_uid','gs_sb_email','gs_user_role','gs_is_admin'].forEach(function(k){
     localStorage.removeItem(k);
   });
@@ -93934,6 +93948,13 @@ async function sbLogout() {
   try {
     if (typeof gsSnapshotCreate === 'function' && typeof sbIsLoggedIn === 'function' && sbIsLoggedIn()) {
       await Promise.race([ gsSnapshotCreate('pre_logout'), new Promise(function(r){ setTimeout(r, 2500); }) ]);
+    }
+  } catch(_){}
+  // Brett 3dee: ein vorgemerkter Bereich, den diese Sitzung nie gelesen hat (Start-Abgleich gescheitert), geht im flushNow
+  // unten nicht hinaus und wuerde dann geraeumt. Darum einmal abgleichen: danach darf er gesendet werden.
+  try {
+    if (window.gsCloudSync && gsCloudSync.ungelesenVorgemerkt && gsCloudSync.ungelesenVorgemerkt() && sbIsLoggedIn()) {
+      await Promise.race([ gsSyncUserDataOnLogin(), new Promise(function(r){ setTimeout(r, 2500); }) ]);
     }
   } catch(_){}
   // v31.04: Ausstehende Sync-Vorgaenge JETZT wegschicken — hier ist der Token noch
@@ -101166,6 +101187,17 @@ window.gsCloudSync = (function(){
     debounceTimer = setTimeout(function(){ _flush(false); }, 500);
   }
 
+  // Darf der Blob dieses Bereichs hinaus? Erst wenn seine Zeile in dieser Sitzung gelesen wurde (Grund: in _flush).
+  function _gelesen(sc){
+    if (window._gsInitialSyncDone) return true;
+    var gl = window._gsBlobGelesen;
+    return !!(gl && typeof gl === 'object' && gl[sc] && gl[sc] === _uid());
+  }
+  function ungelesenVorgemerkt(){
+    var d = _getDirty();
+    return ['plants','garden','state'].some(function(sc){ return d[sc] && !_gelesen(sc); });
+  }
+
   // _flush(sync): wenn sync=true, blockierend (für beforeunload via sendBeacon)
   async function _flush(sync){
     if (debounceTimer){ clearTimeout(debounceTimer); debounceTimer = null; }
@@ -101207,11 +101239,6 @@ window.gsCloudSync = (function(){
       // gescheiterten Start-Abgleich standen in der Cloud nur noch „Mein Garten", keine Pflanzung, kein Plan,
       // kein current, kein Track. Was zurueckgehalten wird, bleibt vorgemerkt; nach dem naechsten erfolgreichen
       // Abgleich (Start, Fokus, online, alle 2 min) schiebt flushNow() es hoch.
-      var _gelesen = function (sc) {
-        if (window._gsInitialSyncDone) return true;
-        var gl = window._gsBlobGelesen;
-        return !!(gl && typeof gl === 'object' && gl[sc] && gl[sc] === _uid());
-      };
       // Push Plants-Blob
       if (d.plants) {
         // v27.01 BOOT-RACE-GUARD: vor dem ersten erfolgreichen Pull NIE einen leeren plants-Blob
@@ -101769,7 +101796,7 @@ window.gsCloudSync = (function(){
     });
   }
 
-  return { markDirty: markDirty, flushDebounced: flushDebounced, flushNow: flushNow,
+  return { ungelesenVorgemerkt: ungelesenVorgemerkt, markDirty: markDirty, flushDebounced: flushDebounced, flushNow: flushNow,
            pushHarvestAdd: pushHarvestAdd, pushHarvestDel: pushHarvestDel,
            pushTbAdd: pushTbAdd, pushTbDel: pushTbDel, debug: debug,
            localDirtyAt: localDirtyAt, localSyncedAt: localSyncedAt,

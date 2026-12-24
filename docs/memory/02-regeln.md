@@ -90,6 +90,8 @@ Tagebuch in `CLAUDE.md`.
    `sbLogout` lädt nicht neu. Wer nach einem `await` zeichnet oder schreibt, merkt
    sich vorher `_gsPerson()` und prüft danach, ob es noch dieselbe ist; was nur im
    Arbeitsspeicher liegt und einer Person gehört, räumt `gsOnLogout`.
+   Endet eine Sitzung OHNE Abmelden (Token abgewiesen), bleibt alles liegen; geräumt wird, wenn sich ein ANDERES
+   Konto anmeldet (`_gsKontoWechselRaeumen` in `sbSaveSession`). *(sicherheit_check 71_person „Sitzung a/b“)*
    *(§3.6; sensor_check L10, scan_check SC3)* — Und dem VORGANG: wer abbrechen lässt
    oder einen neuen Vorgang über den laufenden startet, gibt jedem eine Nummer und prüft
    sie nach jedem `await` (`_gsScanNr`, `gsScanAbbrechen`). *(scan_check AB1–AB4)* — Und
