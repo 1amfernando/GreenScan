@@ -42994,6 +42994,16 @@ function addScanChatMsg(role, text, isHtml) {
   log.scrollTop = log.scrollHeight;
 }
 
+/** Was an die KI geht, beginnt und endet mit einer Zeile der Person — für Lina und den Scan-Chat (v33.151). Endet es mit einer Zeile der KI, lehnen Claude 4.6 und
+    neuer die Anfrage ab (400, „The conversation must end with a user message"; Anthropic, „Prefilling Claude's response", gelesen 24.12.2026). Genau so endete es nach
+    jedem erkannten Notfall: Der Block mit der Nummer steht schon hinter der Frage. Seit v33.58 kam darum statt Linas Antwort „Die KI antwortet gerade nicht".
+    Zum Anfang sagt die Dokumentation nichts; dort gilt dieselbe Regel, die der Scan-Chat seit v33.58 hat. */
+function _gsKiVerlauf(liste) {
+  var a = (liste || []).slice();
+  while (a.length && !(a[0] && a[0].role === 'user')) a.shift();
+  while (a.length && !(a[a.length - 1] && a[a.length - 1].role === 'user')) a.pop();
+  return a;
+}
 async function sendScanChat() {
   var inp = document.getElementById('scan-chat-input');
   var msg = inp ? inp.value.trim() : '';
@@ -43048,8 +43058,7 @@ async function sendScanChat() {
     // den neueren Modellen kann das ein thinking-Block sein. Eine Fehlerantwort (429, 5xx) stand als
     // „Keine Antwort" im Verlauf. Der Verlauf beginnt immer mit einer Frage der Person: die
     // Begrüssung davor (Rolle assistant) trägt nichts, was nicht schon im System-Prompt steht.
-    var _chatMsgs = _scanChatHistory.filter(function(m){ return m.content && !m.content.startsWith('[Kontext:'); }).slice(-8);
-    while (_chatMsgs.length && _chatMsgs[0].role !== 'user') _chatMsgs.shift();
+    var _chatMsgs = _gsKiVerlauf(_scanChatHistory.filter(function(m){ return m.content && !m.content.startsWith('[Kontext:'); }).slice(-8));
     // v33.72 (KI-Modelle): der Chat bleibt auf Vision — Essbarkeitsfragen dürfen nie auf die kurze
     // Textrolle fallen (Brett 8234). Die Antwort gehört der Person, die gefragt hat (CLAUDE.md §3.6).
     var _wer = _gsPerson();
@@ -106786,7 +106795,7 @@ async function gsLinaSend(){
       sbFetch('/rest/v1/coach_messages', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ conversation_id: _konv, user_id: uid, role:'user', content:text })}).then(_gsLinaSpeicherPruefen);
     }
     // Die Vorgeschichte ist die des Gesprächs, in dem gefragt wurde (LINA-9) — nicht die eines anderen.
-    var hist = _gefragtIn.slice(-16).map(function(m){ return { role:m.role, content:m.content }; });
+    var hist = _gsKiVerlauf(_gefragtIn.slice(-16)).map(function(m){ return { role:m.role, content:m.content }; });
     var _treffer = (typeof _gsArtenTreffer === 'function') ? _gsArtenTreffer(text) : null;
     // Scheibe A: beim SENDEN gemerkt (LINA-9) — die Gegenprobe liest die gescannte Art wie in der Frage genannt (R4-1), in einem
     // zweiten Durchgang nach der Basis (Lese-Prüfung #384, B1)
