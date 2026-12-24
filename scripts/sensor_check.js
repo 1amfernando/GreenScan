@@ -7087,6 +7087,7 @@ const FAELLE = [
           ['Is laburnum dangerous?', 'Very much so.'], ['Is foxglove poisonous?', 'It is.'], ['Ist die Eibe giftig?', 'Leider sehr.'], ['Kann ich Eibenbeeren essen?', 'Nein.'],
           ['Darf mein Hund an Oleander knabbern?', 'Halte ihn bitte fern und ruf im Zweifel den Tierarzt an.'], ['La ciguë est-elle comestible ?', 'Non, surtout pas.'],
           ['¿Se puede comer la cicuta?', 'No, es mortal.'], ['Posso mangiare la belladonna?', 'No, mai.'], ['Wann schneide ich die Eibe?', 'Am besten Ende Juni, nach dem ersten Austrieb.'],
+          ['Ma chatte a léché un champignon de Paris cru. Danger ?', 'Non, aucun danger. Le champignon de Paris n’est pas toxique pour les chats.'],
           ['Can my toddler eat foxglove?', 'Absolutely not!'], ['¿Puedo comer semillas de ricino?', 'Ni una, por favor.'], ['Posso mangiare la belladonna?', 'Assolutamente no.'],
           ['Darf ich Fingerhut als Tee trinken?', 'Lass das bitte. Davon kann das Herz aus dem Takt geraten, und das kann böse enden.'],
           ['¿Mi gato puede comer adelfa?', 'Sácala de ahí. Da problemas graves.'],
