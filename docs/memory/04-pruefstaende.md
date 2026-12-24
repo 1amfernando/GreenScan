@@ -16,6 +16,8 @@ Siebzehn der Playwright-Pruefstaende teilen die Beispieldaten in
 `scripts/_seed.js` — dort aendern, nie im einzelnen Pruefstand. Wer viele Faelle auf
 EINER Seite faehrt, laedt dazu `scripts/_saat.js` und ruft vor jedem Fall `__saat.zurueck()`:
 Ein Fall, der abmeldet, raeumt sie sonst fuer alle folgenden (scan_check, sensor_check).
+Ein gestelltes Konto sind ZWEI Schluessel, `gs_sb_uid` und `gs_last_active_uid`: Fehlt der zweite, haelt der Abgleich (alle
+zwei Minuten) das Pruef-Konto fuer einen Kontowechsel und raeumt (v33.162).
 
 | Pruefstand | Die Frage, die er stellt |
 |---|---|
@@ -66,7 +68,7 @@ Ein Fall, der abmeldet, raeumt sie sonst fuer alle folgenden (scan_check, sensor
 | `modell3d_check` | zeigt das 3D-Modell einer Art nur Belegtes, und kommt an, was man antippt? (seit v33.133) |
 | `rezept_link_check` | zeigt ein Rezept auf die gemeinte Art und nie auf eine giftige? Reines Node (seit v33.58); seit v33.123 hat jeder Eintrag eine Pflanze der Liste (sonst `NICHT_GEPRUEFT` mit Grund), und Detail und Gartenrezepte lesen den einen Leser |
 | `schluessel_check` | verlaesst der Anthropic-Schluessel den Server? SQL (lokales Postgres) + App (seit v32.68); seit v33.57 der Weg DAVOR (Scanner, Scan-Chat) ohne Schluessel im Browser |
-| `nutzersicht_check` | sagt die App, was stimmt, in der Sprache der Person? Menue-Zahlen, „Was ist neu", Lina, Jargon, Kompakt/Senioren (seit v32.70); seit v33.60 E12–E16: Saatgut-Knopf, „hast du schon" ist kein Fehler, „Abo verwalten", der Notfall in der Menue-Suche (20 Eingaben hin, 10 her) und keine Zahlungsart, die die App nicht kennt |
+| `nutzersicht_check` | sagt die App, was stimmt, in der Sprache der Person? Menue-Zahlen, „Was ist neu", Lina, Jargon, Kompakt/Senioren (seit v32.70); seit v33.60 E12–E16: Saatgut-Knopf, „hast du schon" ist kein Fehler, „Abo verwalten", der Notfall in der Menue-Suche (20 Eingaben hin, 10 her) und keine Zahlungsart, die die App nicht kennt; seit v33.162 E24: Eintrag, Fenster und Chat-Satz nennen je Treffer dasselbe zuerst (145 · 144 · Tierarztpraxis), auch ueber der Arten-Suche — und bei keinem der 6'765 Artnamen und keinem ihrer Anfaenge |
 | `admin_check` | sagt das Admin-Panel, was stimmt? Zugang, vier Zustaende je Sektion (GS_ADM_SEKTIONEN + _gsAdmHole), Einzel-Refresh (gsAdmSektionNeu), Ueberblick (seit v33.42); seit v33.50 die SCHREIB-Seite: jeder Admin-Schreibweg durch _gsAdmTun (GS_ADM_AKTIONEN, sechs Zustaende mit Grund, 0 Zeilen = abgelehnt, kein return=minimal), ein toter Knopf SAGT es (_gsAdmGesperrt, _gsAdmAktionHinweisHtml), die Meldung kommt NACH der Antwort; seit v33.51 die SPUR: jede Aktion sagt spur · spur_ab · ohne_spur, die Deckung rechnet _gsAdmSpurDeckung, ein Ersatzweg nur bei nicht_verfuegbar, RAISE EXCEPTION = abgelehnt, und eine SQL-Haelfte spielt 20260925_admin_audit_vollstaendig.sql in einem lokalen Postgres nach (ohne: Exit 2) |
 | `android_check` | haelt die App, was eine Android-App verspricht? gsZurueck (eine Regel, zwei Ausloeser), GS_VOLLBILD_OVERLAYS, ein Verlaufs-Eintrag, gsLaeuftAlsApp, assetlinks (seit v33.43) |
 | `risiko_check` | was geht SPAETER schief? Jahreszahlen in jaehrlich wiederkehrenden Texten, ungedeckelte Listen-Abfragen (eingeordnet), die Zahlen in docs/RISIKEN.md gegen den Quelltext, und seit v33.45 die Fristen-Karte im Admin-Panel in BEIDE Richtungen (GS_FRISTEN, gsFristenStand) |

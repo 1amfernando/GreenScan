@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-24-47247830",
+  "art": "befund",
+  "datum": "2026-12-24",
+  "zeit": "19:20:15",
+  "von": "sitzung/lokal/notfallsuche",
+  "stand": "v33.162",
+  "titel": "Prüfstände stellen ein Konto nur halb her: gs_sb_uid ohne gs_last_active_uid",
+  "vorschlag": "Ein Helfer in scripts/_seed.js, der ein Konto ganz herstellt und ganz zurückstellt (gs_sb_uid, gs_last_active_uid), und die Stellen darauf umstellen, sobald einer dieser Fälle wackelt. Fälle, die den Kontowechsel selbst prüfen, lassen gs_last_active_uid bewusst stehen.",
+  "beleg": [
+    "Gezählt am 24.12.2026 auf v33.158: Mehr als 50 Stellen in scripts/ setzen gs_sb_uid auf ein anderes Konto, ohne gs_last_active_uid mitzusetzen (scan, sensor, sicherheit, speicher, offline, kalender und andere). Läuft dort der Abgleich, der alle zwei Minuten kommt, sieht gsSyncUserDataOnLogin zwei Konten, räumt und springt zur Startseite. An den Fällen NM1 bis NM9 nachgestellt: mit einem Abgleich alle 0,3 s vorher 2 von 2 Läufen rot, mit beiden Schlüsseln 12 von 12 grün. Nur diese sind seit v33.162 repariert."
+  ],
+  "stichworte": [
+    "pruefstand",
+    "wackeln",
+    "konto",
+    "abgleich"
+  ],
+  "anker": [
+    {
+      "datei": "scripts/_notfall_marke.js",
+      "text": "localStorage.setItem('gs_last_active_uid', 'uid-NM');"
+    }
+  ]
+}

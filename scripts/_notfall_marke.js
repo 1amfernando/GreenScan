@@ -14,10 +14,12 @@ module.exports = function () {
   nm.bekannt = () => ['Mein Kind hat Tollkirschen gegessen', 'Wespenstich, der Hals schwillt zu', 'Hund von Wespe gestochen, Schnauze schwillt an'].map((q) => nm.glatt(_gsNotfallSatz(q)));
   nm.mit = async (lauf) => {
     const H = { ki: { antwort: T, fragen: [], sys: [], opts: [] }, posts: [], konv: [], cloud: [], cloudFehler: false, toasts: [], gesagt: [] };
-    const alt = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, kv: window.gsKiVerfuegbar, uid: gsStore.get('gs_sb_uid', null), r: _lastScanResult, h: _scanChatHistory, sr: window.SpeechRecognition, u: window.SpeechSynthesisUtterance, vs: window._gsVoiceState, mp: myPlants, eb: localStorage.getItem('gs_lina_einblick') };
+    const alt = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, kv: window.gsKiVerfuegbar, uid: gsStore.get('gs_sb_uid', null), r: _lastScanResult, h: _scanChatHistory, sr: window.SpeechRecognition, u: window.SpeechSynthesisUtterance, vs: window._gsVoiceState, mp: myPlants, eb: localStorage.getItem('gs_lina_einblick'), lu: localStorage.getItem('gs_last_active_uid') };
     let rec = null;
     try {
       window.sbIsLoggedIn = () => true; window.gsToast = (t, a) => { H.toasts.push([String(t), a]); }; window.gsKiVerfuegbar = () => true; gsStore.set('gs_sb_uid', 'uid-NM');
+      // Beide zusammen: Steht hier noch das Konto aus dem Seed, hält der Abgleich, der alle zwei Minuten läuft, das für einen Kontowechsel, räumt und springt zur Startseite
+      localStorage.setItem('gs_last_active_uid', 'uid-NM');
       window.sbFetch = async (pfad, o) => {
         const m = (o && o.method) || 'GET';
         if (m === 'GET' && /coach_(?:conversations|messages)/.test(pfad)) return H.cloudFehler ? { data: null, error: { message: 'Failed to fetch' } } : { data: /coach_messages/.test(pfad) ? H.cloud.slice() : H.konv.slice(), error: null };
@@ -44,7 +46,7 @@ module.exports = function () {
     } finally {
       try { closeModal('gs-nl-modal'); } catch (_) {} try { closeScanChat(); } catch (_) {} try { gsVoiceClose(); } catch (_) {}
       window.callAI = alt.ai; window.sbIsLoggedIn = alt.li; window.sbFetch = alt.sf; window.gsToast = alt.gt; window.gsKiVerfuegbar = alt.kv; window.SpeechRecognition = alt.sr; window.SpeechSynthesisUtterance = alt.u; window._gsVoiceState = alt.vs; myPlants = alt.mp;
-      if (alt.uid) gsStore.set('gs_sb_uid', alt.uid); else localStorage.removeItem('gs_sb_uid'); if (alt.eb === null) localStorage.removeItem('gs_lina_einblick'); else localStorage.setItem('gs_lina_einblick', alt.eb);
+      if (alt.uid) gsStore.set('gs_sb_uid', alt.uid); else localStorage.removeItem('gs_sb_uid'); if (alt.lu === null) localStorage.removeItem('gs_last_active_uid'); else localStorage.setItem('gs_last_active_uid', alt.lu); if (alt.eb === null) localStorage.removeItem('gs_lina_einblick'); else localStorage.setItem('gs_lina_einblick', alt.eb);
       _lastScanResult = alt.r; _scanChatHistory = alt.h; _scanChatFuer = null; window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null; localStorage.removeItem('gs_lina_verlauf');
     }
   };
