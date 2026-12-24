@@ -1,0 +1,535 @@
+[
+  {
+    "id": "FD0949",
+    "lat": "Medicago minima",
+    "name": "Schneckenklee",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0950",
+    "lat": "Medicago aschersoniana",
+    "name": "Schneckenklee",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0951",
+    "lat": "Medicago arabica",
+    "name": "Schneckenklee",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0952",
+    "lat": "Medicago hispida",
+    "name": "Schneckenklee",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0953",
+    "lat": "Medicago rigidula",
+    "name": "Schneckenklee",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0954",
+    "lat": "Lotus tenuifolius",
+    "name": "Hornklee",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0955",
+    "lat": "Lotus uliginosus",
+    "name": "Hornklee",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0956",
+    "lat": "Colutea orientalis",
+    "name": "Blasenstrauch",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0957",
+    "lat": "Robinia pseudacacia",
+    "name": "Robinie",
+    "ergebnis": "giftig",
+    "stufe_quelle": "Kategorie 2 (mittleres Vergiftungsrisiko)",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Robinia%20pseudacacia",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Robinia pseudacacia L.\",\"canonicalName\":\"Robinia"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Robinia%20pseudacacia",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"species\":\"Robinia pseudoacacia\""
+      },
+      {
+        "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+        "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+        "abgerufen": "2026-12-24",
+        "sagt": "Robinia pseudoacacia Robin, Phasin, L-Canavanin Samen 2"
+      },
+      {
+        "name": "BfR · BAnz AT 02.07.2021 B4, Risiko bei Kleinkindern",
+        "url": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf?inline",
+        "abgerufen": "2026-12-24",
+        "sagt": "Kategorie 2 (mittleres Vergiftungsrisiko)"
+      }
+    ],
+    "abgleich": [],
+    "hinweis": "Synonym laut GBIF. BfR führt Samen auf. Siehe auch T129 und BA078.",
+    "ebene": "Synonym"
+  },
+  {
+    "id": "FD0958",
+    "lat": "Robinia viscosa",
+    "name": "Robinie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0959",
+    "lat": "Astragalus excapus",
+    "name": "Tragant",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0960",
+    "lat": "Astragalus cicer",
+    "name": "Tragant",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0961",
+    "lat": "Astragalus danicus",
+    "name": "Tragant",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0962",
+    "lat": "Astragalus onobrychis",
+    "name": "Tragant",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0963",
+    "lat": "Astragalus arenaria",
+    "name": "Tragant",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0964",
+    "lat": "Coronilla varia",
+    "name": "Kronwicke",
+    "ergebnis": "giftig",
+    "stufe_quelle": "Poison Severity: Medium",
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "NC State Extension · Coronilla varia",
+        "url": "https://plants.ces.ncsu.edu/plants/coronilla-varia/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Severity: Medium Poison Symptoms: In large quantities can cause paralysis or even death"
+      },
+      {
+        "name": "NC State Extension · Coronilla varia",
+        "url": "https://plants.ces.ncsu.edu/plants/coronilla-varia/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Part: Flowers Fruits Seeds Stems"
+      }
+    ],
+    "abgleich": [
+      "NC_State"
+    ],
+    "hinweis": "Bei grossen Mengen Lähmung bis Tod möglich.",
+    "ebene": "Art"
+  },
+  {
+    "id": "FD0965",
+    "lat": "Coronilla vaginalis",
+    "name": "Kronwicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0966",
+    "lat": "Coronilla montana",
+    "name": "Kronwicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0967",
+    "lat": "Ornithopus perpusillus",
+    "name": "Klauenschote",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0968",
+    "lat": "Ornithopus sativa",
+    "name": "Klauenschote",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0969",
+    "lat": "Vicia lathyroides",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0970",
+    "lat": "Vicia pannonica",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0971",
+    "lat": "Vicia lutea",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0972",
+    "lat": "Vicia angustifolia",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0973",
+    "lat": "Vicia pisiformis",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0974",
+    "lat": "Vicia dumetorum",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0975",
+    "lat": "Vicia orobus",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0976",
+    "lat": "Vicia silvatica",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0977",
+    "lat": "Vicia villosa",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [
+      "NC_State"
+    ],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0978",
+    "lat": "Vicia varia",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0979",
+    "lat": "Vicia cassubica",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0980",
+    "lat": "Vicia tenuifolia",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0981",
+    "lat": "Vicia ervilia",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0982",
+    "lat": "Vicia monantha",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0983",
+    "lat": "Vicia hirsuta",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0984",
+    "lat": "Vicia gracilis",
+    "name": "Wicke",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD0985",
+    "lat": "Lathyrus aphaca",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Lathyrus%20aphaca",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Lathyrus aphaca L.\",\"canonicalName\":\"Lathyrus"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0986",
+    "lat": "Lathyrus nissolia",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Lathyrus%20nissolia",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Lathyrus nissolia L.\",\"canonicalName\":\"Lathyrus"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0987",
+    "lat": "Lathyrus tuberosus",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": true,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      },
+      {
+        "name": "GBIF Backbone Taxonomy",
+        "url": "https://api.gbif.org/v1/species/match?kingdom=Plantae&name=Lathyrus%20tuberosus",
+        "abgerufen": "2026-12-24",
+        "sagt": "\"scientificName\":\"Lathyrus tuberosus L.\",\"canonicalName\":\"Lathyrus"
+      }
+    ],
+    "abgleich": [],
+    "ebene": "Gattung",
+    "grund": "Gattungswarnung, kein individueller Nachweis der Giftigkeit dieser Art. Verwendungstext vorsorglich prüfen."
+  },
+  {
+    "id": "FD0988",
+    "lat": "Lathyrus maritimus",
+    "name": "Platterbse",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "Royal Horticultural Society · Potentially harmful garden plants",
+        "url": "https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants",
+        "abgerufen": "2026-12-24",
+        "sagt": "Lathyrus (except L. sativus ) - pods and seeds not edible"
+      }
+    ],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen. Gattungsangabe wegen unklarer Zuordnung nicht übertragen."
+  }
+]
