@@ -514,7 +514,11 @@ async function haertung(br, melde) {
   // damit eine andere IndexedDB. Der Fall waere dann ein anderer als der echte.
   const { s: s3 } = await server(port);
   await p.goto(basis + '/index.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p.waitForTimeout(3000);
+  // v33.165: Die App leert ihre Körbe beim Start auch selbst: Scans nach 3,5 s, Fotos nach 4,2 s, Korrekturen nach 4,8 s. Hier standen drei Sekunden Pause, auf einem
+  // langsamen Rechner fiel das mitten in die Fälle unten. Dann war der eingereihte Scan schon weg, oder die App hielt die Sperre des Foto-Flushs, der Aufruf im Fall kehrte
+  // sofort zurück, und sie trug danach die Adresse aus dem Schritt davor ein. Ein Zeitgeber der SEITE kommt nach allen früheren dran, gleich wie langsam es geht.
+  await p.evaluate(() => new Promise(r => setTimeout(r, 5200)));
+  await p.waitForFunction(() => !window._gsPhotoFlushing, null, { timeout: 30000 });
 
   const q = await p.evaluate(async () => {
     const zaehle = (store) => new Promise((fertig) => {

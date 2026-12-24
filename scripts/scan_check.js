@@ -350,6 +350,37 @@ const FAELLE = [
       return { ok: true, info: (txt.match(/Dieses Bild wurde[^.]*\./) || ['gefunden'])[0].slice(0, 84) };
     },
   },
+  {
+    // v33.165: Nach einem Ferienfoto vom Juli bekam jedes Foto der Kamera „Juli“ und den Ferienort; bei Bärlauch im Dezember stand „Passt zur Jahreszeit“. Die Fälle oben sahen es
+    // nicht: Wer dort `_gsScanExif` braucht, setzt es selbst und räumt es selbst weg. Hier räumt niemand auf — jeder Weg bis zum Auftrag an die KI wird gegangen, der Auslöser mit einem laufenden Kamerabild.
+    name: 'EXIF · Datum und Ort gehören EINEM Foto: nach der Galerie rechnet die Kamera wieder mit heute; „Nochmal versuchen“ und „Trotzdem bestimmen“ behalten die ihres Fotos',
+    lauf: async () => {
+      const f = [], NAMEN = ['getApiConfig', 'stopCamera', '_gsScanCacheGet', '_gsScanCachePut', 'callVisionAI', 'gsResetScanner', 'initScanner', 'gsCompressImage'], vor = NAMEN.map(n => [n, window[n]]), video = document.getElementById('video'), strom = video.srcObject, exif0 = window._gsScanExif;
+      const warte = (ms) => new Promise(r => setTimeout(r, ms)), auftrag = []; let netz = true;
+      const leinwand = (bunt) => { const c = document.createElement('canvas'); c.width = c.height = 640; const g = c.getContext('2d'); g.fillStyle = '#7a8a6a'; g.fillRect(0, 0, 640, 640); const mal = () => { if (bunt) for (let i = 0; i < 900; i++) { g.fillStyle = 'hsl(' + (70 + (i * 37) % 70) + ',60%,' + (18 + (i * 53) % 62) + '%)'; g.fillRect((i * 97) % 640, (i * 211) % 640, 26, 26); } }; mal(); c.mal = mal; return c; };
+      const datei = async (c, mitExif) => { const b = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92))).arrayBuffer()), e = new Uint8Array(window.__PRUEF_JPEG); return new File(mitExif ? [b.slice(0, 2), e.slice(2, e.length - 2), b.slice(2)] : [b], 'foto.jpg', { type: 'image/jpeg' }); };
+      const letzter = () => String(auftrag[auftrag.length - 1] || ''), ausFoto = () => /Aufnahmedatum aus dem Foto: 2026-07-14/.test(letzter()) && /Ort aus dem Foto/.test(letzter()), nichts = () => !/aus dem Foto/.test(letzter()), karte = () => (document.getElementById('scan-result') || {}).textContent || '';
+      const frage = async (wer, n, soll, was) => { await warte(60); if (auftrag.length !== n) return f.push(wer + ': ' + auftrag.length + ' Aufträge an die KI statt ' + n + ' — der Fall misst nichts'); if (!soll()) f.push(wer + ': ' + was + ' („' + ((letzter().match(/📅[^\n]*/) || [''])[0]) + '“)'); };
+      window.getApiConfig = () => ({ key: 'k', source: 'personal', provider: 'anthropic' }); window.stopCamera = () => {}; window.gsResetScanner = () => {}; window.initScanner = () => {}; window._gsScanCacheGet = async () => null; window._gsScanCachePut = async () => {};
+      window.callVisionAI = async (b64, mt, prompt) => { auftrag.push(prompt); if (!netz) throw new Error('Failed to fetch'); return JSON.stringify({ name: 'Bärlauch', latin: 'Allium ursinum', confidence: 91, edible: true, toxicity: 0, alternatives: [] }); };
+      try {
+        const bunt = leinwand(true), flach = leinwand(false); window._gsMultiShots = [];
+        await gsScanDatei(await datei(bunt, true)); await frage('Galerie, Foto vom 14. Juli', 1, ausFoto, 'Datum und Ort des Fotos fehlen'); if (!/Aus dem Foto gelesen/.test(karte())) f.push('Galerie: die Karte sagt nicht, woher das Datum kommt');
+        // der Auslöser: ein laufendes Bild im Sucher, danach zwei gesammelte Fotos
+        video.srcObject = bunt.captureStream(20); const takt = setInterval(bunt.mal, 60); try { await video.play(); } catch (_) {} for (let i = 0; i < 40 && !video.videoWidth; i++) await warte(50);
+        await shutterAndScan(); await frage('Kamera nach der Galerie', 2, nichts, 'bekommt Datum oder Ort des Galeriefotos'); if (/Aus dem Foto gelesen/.test(karte())) f.push('Kamera nach der Galerie: die Karte nennt Datum und Ort eines anderen Fotos');
+        await gsScanDatei(await datei(bunt, true)); await frage('Galerie, zweites Mal', 3, ausFoto, 'Datum und Ort fehlen'); const roh = bunt.toDataURL('image/jpeg', 0.92).split(',')[1]; window._gsMultiShots = [{ b64: roh, mt: 'image/jpeg' }, { b64: roh, mt: 'image/jpeg' }];
+        await gsAnalyzeMultiShot(); await frage('zwei Kamerafotos nach der Galerie', 4, nichts, 'bekommen Datum oder Ort des Galeriefotos'); clearInterval(takt);
+        await gsScanDatei(await datei(bunt, true)); await frage('Galerie, drittes Mal', 5, ausFoto, 'Datum und Ort fehlen'); await gsScanDatei(await datei(bunt, false)); await frage('Galeriefoto ohne Angaben', 6, nichts, 'bekommt Datum oder Ort des Fotos davor');
+        // dasselbe Foto, noch einmal: seine Angaben bleiben
+        netz = false; await gsScanDatei(await datei(bunt, true)); await frage('ohne Antwort', 7, ausFoto, 'Datum und Ort fehlen'); netz = true; await _gsRetryLastScan(); await frage('„Nochmal versuchen“', 8, ausFoto, 'verliert Datum und Ort des Fotos');
+        await gsScanDatei(await datei(flach, true)); await warte(60); if (auftrag.length !== 8) f.push('das unscharfe Foto ging ohne Rückfrage an die KI — „Trotzdem bestimmen“ ist nicht gemessen'); else { gsQualTrotzdem(); for (let i = 0; i < 40 && auftrag.length < 9; i++) await warte(50); await frage('„Trotzdem bestimmen“', 9, ausFoto, 'verliert Datum und Ort des Fotos'); }
+        // Verkleinern geht nicht: das Foto geht roh weiter, mit seinen Angaben
+        window.gsCompressImage = async () => null; const n0 = auftrag.length; await gsScanDatei(await datei(bunt, true)); for (let i = 0; i < 60 && auftrag.length === n0; i++) await warte(50); await frage('Galerie ohne Verkleinern', n0 + 1, ausFoto, 'Datum und Ort des Fotos fehlen');
+      } finally { vor.forEach(([n, w]) => { window[n] = w; }); try { video.srcObject = strom; } catch (_) {} window._gsMultiShots = []; window._gsScanExif = exif0; window._gsLastScanPayload = null; }
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'zehn Aufträge: Galerie ihr Datum · Auslöser, zwei Fotos und ein Galeriefoto ohne Angaben: heute · „Nochmal“ und „Trotzdem“: wieder das Datum des Fotos' };
+    },
+  },
   // ── v32.01 · Das Urteil muss handlungsfähig sein ───────────────────────
   {
     name: 'Handlung · bei Vorbehalten steht der Knopf für ein zweites Foto',

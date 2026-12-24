@@ -19,6 +19,36 @@ const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/
 const SEED = require('./_seed.js');
 
 let __seite = null;
+// v33.165 · Eine Person öffnet die App wirklich: ausgeliefert unter https://green-scan.ch, damit Speicher, Anmeldung und Standort sind wie auf dem Telefon; der Server
+// und das Wetter antworten. `geo`: 'nein' (der Browser lehnt ab) oder 'erlaubt' (die echte Erlaubnis des Browsers, Davos). `__geo.n` zählt die Fragen der App; steht in
+// `__geo.offen` eine Liste, bleibt die Frage des Browsers offen.
+async function __start(o) {
+  const ROOT = path.resolve(__dirname, '..'), TYP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  const b64 = (x) => Buffer.from(JSON.stringify(x)).toString('base64').replace(/=+$/, ''), U = '00000000-0000-4000-8000-00000000f225', DAVOS = { latitude: 46.80211, longitude: 9.83598 };
+  const TOK = b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub: U, exp: Math.floor(Date.now() / 1000) + 3600, role: 'authenticated' }) + '.x', warte = (ms) => new Promise(r => setTimeout(r, ms));
+  const echt = o.geo === 'erlaubt', ctx = await __seite.context().browser().newContext(Object.assign({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' }, echt ? { geolocation: DAVOS, permissions: ['geolocation'] } : {}));
+  const p = await ctx.newPage(), wetter = [], kopf = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  await p.route('**', r => {
+    const q = r.request(), u = new URL(q.url()), json = (x, s) => r.fulfill({ status: s || 200, contentType: 'application/json', headers: kopf, body: typeof x === 'string' ? x : JSON.stringify(x) });
+    if (u.origin === 'https://green-scan.ch') { const d = path.join(ROOT, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname)); return d.startsWith(ROOT) && fs.existsSync(d) && !fs.statSync(d).isDirectory() ? r.fulfill({ status: 200, contentType: TYP[path.extname(d)] || 'application/octet-stream', body: fs.readFileSync(d) }) : r.fulfill({ status: 404, body: '' }); }
+    if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: kopf });
+    if (/auth\/v1\/token/.test(u.href)) return json({ access_token: TOK, refresh_token: 'r', expires_in: 3600, token_type: 'bearer', user: { id: U, email: 'neu@example.test', user_metadata: {} } });
+    if (/supabase\.co$/.test(u.host)) return json(/\/rpc\//.test(u.pathname) ? 'null' : '[]');
+    if (/^geocoding-api/.test(u.host)) return json({ results: [{ country_code: 'CH', latitude: DAVOS.latitude, longitude: DAVOS.longitude, name: 'Davos', admin1: 'Graubünden', country: 'Schweiz' }] });
+    if (/nominatim/.test(u.host)) return json({ address: { town: 'Davos', state: 'Graubünden', country_code: 'ch' } });
+    if (/open-meteo/.test(u.host)) { wetter.push(u.searchParams.get('latitude')); const T = [0, 1, 2, 3].map(i => new Date(Date.now() + i * 864e5).toISOString().slice(0, 10)), v = T.map(() => 5); return json({ current: { temperature_2m: 5, weather_code: 3, wind_speed_10m: 9, relative_humidity_2m: 80, uv_index: 0 }, hourly: { time: [], weather_code: [], wind_speed_10m: [], precipitation_probability: [] }, daily: { time: T, weather_code: [3, 3, 3, 3], temperature_2m_max: v, temperature_2m_min: v } }); }
+    return r.abort();
+  });
+  await p.addInitScript(([an, TOK, U, echt]) => {
+    if (an && !localStorage.getItem('gs_sb_uid')) { const s = { gs_lang: 'de', gs_consent: '{"analytics":false}', gs_sb_token: TOK, gs_sb_uid: U, gs_last_active_uid: U, gs_sb_email: 'neu@example.test', gs_sb_expires: String(Date.now() + 3600e3) }; Object.keys(s).forEach(k => localStorage.setItem(k, s[k])); }
+    const G = window.__geo = { n: 0, bild: 0, offen: null }, wirklich = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+    navigator.geolocation.getCurrentPosition = (ja, nein, w) => { G.n++; if (document.getElementById('gs-splash')) G.bild++; if (echt) return wirklich(ja, nein, w); if (G.offen) G.offen.push(ja); else setTimeout(() => nein({ code: 1, message: 'User denied Geolocation' }), 30); };
+  }, [!!o.angemeldet, TOK, U, echt]);
+  await p.goto('https://green-scan.ch/' + (o.pfad || ''), { waitUntil: 'domcontentloaded', timeout: 90000 }); await p.waitForFunction(() => typeof loadHomeWeather === 'function' && DB.length > 4000, null, { timeout: 60000 });
+  const da = () => p.evaluate(() => { const g = document.getElementById('gs-loc-permission-banner'); return !!g && g.getClientRects().length > 0; }), n = () => p.evaluate(() => window.__geo.n);
+  const tab = async (t) => { await p.evaluate((x) => switchTab(x), t); await warte(t === 'home' ? 1300 : 250); }, bis = (fn) => p.waitForFunction(fn, null, { timeout: 15000 }).then(() => true, () => false);
+  return { ctx, p, wetter, da, n, tab, bis, warte, ort: DAVOS, hinweis: () => bis(() => { const g = document.getElementById('gs-loc-permission-banner'); return !!g && g.getClientRects().length > 0; }), ruhig: () => bis(() => { const s = document.getElementById('gs-splash'); return !s || getComputedStyle(s).display === 'none'; }) };
+}
 const FAELLE = [
   {
     name: 'E3 · Menue-Zahlen kommen aus der Artenliste: fuenf Kategorien, jede gleich der Zaehlung; ohne Kategorie bleibt der feste Text',
@@ -1168,6 +1198,75 @@ const FAELLE = [
       try { closeDetail(); } catch (_) {}
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Kategorie „' + k + '", Warnung vollständig' };
     }),
+  },
+  {
+    // v33.165: Das Band hing über allem (Auslöser, Linas Eingabefeld), „Erlauben“ tat bei gesperrtem Standort nichts, nach ✕ kam es beim nächsten Tab wieder, und es blieb
+    // nach dem Setzen des Orts stehen. Zwei echte Starts (__start), der Browser sagt Nein.
+    name: 'E25 · Standort unbekannt, der Hinweis: er steht auf der Startseite, verdeckt weder Scanner noch Linas Eingabefeld, führt zum Ort, geht mit ihm und bleibt nach ✕ einen Monat weg',
+    lauf: async () => {
+      const f = [];
+      const eins = async () => {
+        const s = await __start({ angemeldet: true }), p = s.p; if (!(await s.hinweis())) { f.push('kein Hinweis auf der Startseite'); return s.ctx.close(); } await s.ruhig(); await s.warte(700);
+        // Anteil einer Fläche, der unter dem Hinweis liegt
+        const unter = (wahl) => p.evaluate((w) => [...document.querySelectorAll(w)].filter(e => e.getClientRects().length).reduce((a, e) => { const r = e.getBoundingClientRect(); for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const t = document.elementFromPoint(r.left + r.width * i / 12, r.top + r.height * j / 12); a.n++; if (t && t.closest('#gs-loc-permission-banner')) a.zu++; } return a; }, { n: 0, zu: 0 }), wahl);
+        const heim = await unter('#gs-loc-permission-banner button'); if (!heim.n || heim.zu / heim.n < 0.95) f.push('auf der Startseite ist der Hinweis nicht antippbar: ' + JSON.stringify(heim));
+        await p.evaluate(() => gsOpenLina()); await s.warte(900); const lina = await unter('#gs-lina-input,#gs-lina-input + button'); if (!lina.n || lina.zu) f.push('er liegt über Linas Eingabefeld: ' + lina.zu + ' von ' + lina.n + ' Punkten'); await p.evaluate(() => { try { closeModal('gs-nl-modal'); } catch (_) {} }); await s.warte(400);
+        await s.tab('scanner'); await s.warte(500); if (await s.da()) f.push('er steht auch auf dem Scanner'); await s.tab('home'); if (!(await s.da())) f.push('er fehlt nach dem Scanner auf der Startseite');
+        await p.evaluate(() => { const k = document.querySelector('#gs-loc-permission-banner button'); if (k) k.click(); }); await s.warte(500); const auf = await p.evaluate(() => { const m = document.getElementById('modal-location'); return !!m && m.classList.contains('open'); }); if (!auf) f.push('sein Knopf öffnet das Fenster „Mein Standort“ nicht');
+        s.wetter.length = 0; await p.evaluate(() => { document.getElementById('loc-name-input').value = 'Davos'; saveManualLocation(); }); await s.bis(() => /Davos/.test(document.getElementById('hw-desc').textContent)); await s.warte(300);
+        if (await s.da()) f.push('er bleibt stehen, obwohl der Ort gesetzt ist'); if (!s.wetter.some(x => /^46\.8/.test(x))) f.push('das Wetter wurde nicht für Davos geholt: ' + s.wetter.join()); await s.ctx.close();
+      };
+      const zwei = async () => {
+        const s = await __start({ angemeldet: true }), p = s.p; if (!(await s.hinweis())) return s.ctx.close(); await s.ruhig();
+        await p.evaluate(() => { document.querySelectorAll('#gs-loc-permission-banner button')[1].click(); }); await s.tab('garden'); await s.tab('home'); if (await s.da()) f.push('nach ✕ ist er beim nächsten Wechsel auf die Startseite wieder da');
+        await p.reload({ waitUntil: 'domcontentloaded' }); await s.bis(() => typeof loadHomeWeather === 'function' && DB.length > 4000 && window.__geo.n > 0); await s.warte(1500); if (await s.da()) f.push('nach ✕ ist er beim nächsten Start wieder da');
+        await p.evaluate((ms) => { const v = +localStorage.getItem('gs_ort_hinweis_zu'); if (v) localStorage.setItem('gs_ort_hinweis_zu', String(v - ms)); }, 31 * 864e5);
+        // aufgestellt wird er nur, wenn die Startseite zu sehen ist: nicht unter der Tour, nicht von einem anderen Bildschirm aus
+        const T = await p.evaluate(async () => { if (typeof _gsOrtHinweis !== 'function') return null; const g = () => !!document.getElementById('gs-loc-permission-banner'); gsTutorial.start(); _gsOrtHinweis(true); const tour = g(); document.getElementById('gs-tutorial').remove(); switchTab('garden'); _gsOrtHinweis(true); const andere = g(); return { tour, andere }; });
+        if (T && T.tour) f.push('er wird unter der Einführungstour aufgestellt'); if (T && T.andere) f.push('er wird aufgestellt, während ein anderer Bildschirm offen ist');
+        await s.tab('home'); if (!(await s.da())) f.push('nach 31 Tagen kommt er nicht wieder'); await s.ctx.close();
+      };
+      await Promise.all([eins(), zwei()]);
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'frei: Scanner und Linas Eingabefeld · „Ort wählen“ → Davos, Hinweis weg · ✕ hält über Tabs und Neustart, nach 31 Tagen wieder da · nicht unter der Tour' };
+    },
+  },
+  // ── Standort: Davor steht E25 (der Hinweis), danach E25b (die Frage nach der Erlaubnis). ──
+  // Beide starten die App mit __start. Die zwei Hälften sind eigene Commits, und jede lässt sich allein zurücknehmen: Diese Zeilen gehören keiner,
+  // damit sich die Fälle dabei nicht berühren.
+  {
+    // v33.165: Gefragt wurde 1,5 Sekunden nach dem allerersten Öffnen, hinter dem Anmeldebildschirm, auch auf dem Scanner, und nach einem Nein bei jedem Wechsel auf die
+    // Startseite neu. Fünf echte Starts (__start); gezählt wird jede Frage der App an den Browser.
+    name: 'E25b · Standort, wann gefragt wird: erst auf der Startseite und je Start einmal, nie vor der Anmeldung, unter der Tour oder auf dem Scanner; mit Erlaubnis kommt das Wetter wie bisher',
+    lauf: async () => {
+      const f = [], davos = () => /Davos/.test(document.getElementById('hw-desc').textContent);
+      // 1 · angemeldet, der Browser sagt Nein: einmal je Start; unter der Tour nicht, danach schon
+      const eins = async () => {
+        const s = await __start({ angemeldet: true }), p = s.p; if (!(await s.bis(() => window.__geo.n > 0))) f.push('angemeldet wird auf der Startseite gar nicht gefragt'); await s.ruhig(); await s.warte(900);
+        const vor = await s.n(); if (vor > 1) f.push('beim Start wird ' + vor + '-mal gefragt'); const bild = await p.evaluate(() => window.__geo.bild); if (bild) f.push('hinter dem Startbild wird ' + bild + '-mal gefragt'); for (const t of ['garden', 'home', 'map', 'home']) await s.tab(t); const mehr = (await s.n()) - vor; if (mehr) f.push('zwei Wechsel auf die Startseite fragen ' + mehr + '-mal neu nach dem Standort');
+        await p.evaluate(() => { gsPermState.location = 'granted'; }); await s.tab('garden'); await s.tab('home'); if ((await s.n()) <= vor + mehr) f.push('mit erlaubtem Standort wird nicht mehr gefragt'); await p.evaluate(() => { gsPermState.location = 'denied'; });
+        const T = await p.evaluate(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)), a = window.__geo.n; window._gsLocFallback = null; gsTutorial.start(); loadHomeWeather(); await w(500); const unter = window.__geo.n - a; gsTutorial._close(true); await w(700); return { unter, danach: window.__geo.n - a - unter }; });
+        if (T.unter) f.push('unter der Einführungstour wird nach dem Standort gefragt'); if (!T.danach) f.push('nach der Tour wird nicht gefragt'); await s.ctx.close();
+      };
+      // 2 · ganz neu: hinter dem Anmeldebildschirm fragt niemand; danach schon, und eine späte Antwort gilt
+      const zwei = async () => {
+        const s = await __start({}), p = s.p; await s.warte(6000); const vorher = await s.n(); if (vorher) f.push('auf dem Anmeldebildschirm wird schon ' + vorher + '-mal nach dem Standort gefragt');
+        await p.evaluate(() => { window.__geo.offen = []; onbShowLogin(); document.getElementById('onb-login-email').value = 'neu@example.test'; document.getElementById('onb-login-pw').value = 'geheim123'; onbDoLogin(); });
+        if (!(await s.bis(() => window.__geo.offen.length > 0))) f.push('nach der Anmeldung wird gar nicht nach dem Standort gefragt');
+        else { await s.warte(8600); await p.evaluate((ort) => { const l = window.__geo.offen; window.__geo.offen = null; navigator.geolocation.getCurrentPosition = (ja) => ja({ coords: ort }); l.forEach(ja => ja({ coords: ort })); }, s.ort);
+          if (!(await s.bis(davos))) f.push('wer erst nach acht Sekunden „Zulassen“ tippt, sieht weiter das Wetter von Zürich'); } await s.ctx.close();
+      };
+      // 3 · direkt im Scanner gestartet: keine Frage, bis die Startseite kommt
+      const drei = async () => {
+        const s = await __start({ angemeldet: true, pfad: '?screen=scanner' }), p = s.p, dort = await s.bis(() => document.getElementById('screen-scanner').classList.contains('active')); if (!dort) f.push('der Start im Scanner kommt nicht zustande — der Fall misst nichts'); await s.warte(5000);
+        const auf = await p.evaluate(() => !document.querySelector('#screen-home.active')), n = await s.n(); if (!auf) f.push('der Scanner ist nicht mehr offen — der Fall misst nichts'); if (n) f.push('auf dem Scanner wird ' + n + '-mal nach dem Standort gefragt'); await s.tab('home'); if (!(await s.bis(() => window.__geo.n > 0))) f.push('nach dem Scanner fragt die Startseite nicht'); await s.ctx.close();
+      };
+      // 4 · die Erlaubnis ist da (keine Frage erscheint): das Wetter für den eigenen Ort kommt auch, wenn die Person im Scanner startet …
+      const vier = async () => { const s = await __start({ angemeldet: true, geo: 'erlaubt', pfad: '?screen=scanner' }); if (!(await s.bis(davos))) f.push('mit Erlaubnis kommt das Wetter für den eigenen Ort nicht, wenn der Start im Scanner war'); await s.ctx.close(); };
+      // 5 · … aber vor der Anmeldung holt die App auch dann keinen Standort
+      const fuenf = async () => { const s = await __start({ geo: 'erlaubt' }); await s.warte(5000); const n = await s.n(); if (n) f.push('mit erteilter Erlaubnis holt die App den Standort schon vor der Anmeldung (' + n + '-mal)'); await s.ctx.close(); };
+      await Promise.all([eins(), zwei(), drei()]); await Promise.all([vier(), fuenf()]);
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Anmeldebildschirm, Tour und Scanner 0 Fragen, danach eine · nach einem Nein keine zweite · spätes „Zulassen“ gilt · mit Erlaubnis Davos auch aus dem Scanner' };
+    },
   },
 ];
 
