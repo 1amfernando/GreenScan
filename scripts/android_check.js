@@ -439,7 +439,7 @@ const FAELLE = [
     lauf: async (QUELLE) => {
       const GRUND = {
         'gs-tutorial': 'eigener Ablauf in Schritten', 'gs-mushroom-danger': 'Giftwarnung, muss bestätigt werden',
-        'gs-auth-pflicht-modal': 'Anmelde-Schranke', 'gs-loc-permission-banner': 'Leiste am Rand, deckt nichts zu',
+        'gs-auth-pflicht-modal': 'Anmelde-Schranke',
         'modal-map-season': 'öffnet über openModal, zählt als .modal-overlay.open',
       };
       const Z = QUELLE.split('\n'), frei = [], ohne = [];

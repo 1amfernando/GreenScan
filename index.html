@@ -17386,8 +17386,9 @@ window.GS_I18N_JS_STRINGS = {
   'loc_my_location':'Mein Standort',
   'loc_default_zurich':'Zürich (Standard — bitte Standort erlauben)',
   'loc_banner_title':'Standort nicht ermittelt',
-  'loc_banner_text':'Wetter zeigt Zürich. Erlaube Standort für dein lokales Wetter.',
-  'loc_banner_allow':'Erlauben',
+  'loc_banner_text':'Das Wetter gilt für Zürich.',
+  'loc_banner_choose':'Ort wählen',
+  'loc_banner_close':'Hinweis schliessen',
   'days_short_mo_so':'Mo,Di,Mi,Do,Fr,Sa,So',
   'forecast_today':'Heute',
   'weather_unavailable':'Wetter nicht verfügbar',
@@ -27055,6 +27056,37 @@ window._gsWetterJetzt = _gsWetterJetzt;
 window._gsHomeWetterZeigen = _gsHomeWetterZeigen;
 
 // ─── Home-Widget laden ─────────────────────────────────────
+// v33.165 · „Das Wetter gilt für Zürich“ — der Hinweis für alle, deren Standort die App nicht kennt.
+// Er hing über ALLEM (z-index über jedem Fenster): im Scanner über Auslöser und Galerie, bei Lina über dem Eingabefeld. Nach ✕ kam er beim nächsten Wechsel auf die
+// Startseite wieder, „Erlauben“ tat bei gesperrtem Standort nichts, und er blieb stehen, wenn der Ort längst gesetzt war. Jetzt wohnt er in der Startseite (jeder andere
+// Bildschirm und jedes Fenster liegt darüber), führt ins Fenster „Mein Standort“ (GPS, eintippen, Schnellauswahl), geht mit dem ersten bekannten Ort und schweigt nach
+// ✕ für GS_ORT_HINWEIS_RUHE_T Tage; auf der Wetterkarte steht weiter, dass es Zürich ist. Aufgestellt wird er nur, wenn die Startseite wirklich zu sehen ist.
+var GS_ORT_HINWEIS_RUHE_T = 30;
+function _gsOrtHinweis(zeigen) {
+  try {
+    var b = document.getElementById('gs-loc-permission-banner'), heim = document.getElementById('screen-home');
+    if (!zeigen) { if (b) b.remove(); return; }
+    var zu = parseInt(localStorage.getItem('gs_ort_hinweis_zu') || '0', 10);
+    if (b || !heim || (zu && Math.abs(Date.now() - zu) < GS_ORT_HINWEIS_RUHE_T * 864e5)) return;
+    if (!_gsStartseiteZuSehen()) return;
+    var _lt = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k,f){ return f; };
+    b = document.createElement('div');
+    b.id = 'gs-loc-permission-banner';
+    b.style.cssText = 'position:fixed;bottom:calc(var(--sb) + var(--tab-h) + 14px);left:12px;right:12px;z-index:5;background:var(--card);border:1.5px solid var(--c-warn);border-radius:var(--r-md);padding:12px;box-shadow:var(--shadow);font-size:var(--fs-sm);';
+    b.innerHTML = '<div style="display:flex;align-items:center;gap:10px;">' +
+      '<span aria-hidden="true" style="font-size:var(--fs-xl);">📍</span>' +
+      '<div style="flex:1;color:var(--text);"><b>' + _lt('loc_banner_title','Standort nicht ermittelt') + '</b><br><span style="color:var(--text2);font-size:var(--fs-sm);">' + _lt('loc_banner_text','Das Wetter gilt für Zürich.') + '</span></div>' +
+      '<button onclick="openLocationSettings()" style="padding:6px 12px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-sm);font-weight:700;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;">' + _lt('loc_banner_choose','Ort wählen') + '</button>' +
+      '<button onclick="gsOrtHinweisZu()" aria-label="' + escHtml(_lt('loc_banner_close','Hinweis schliessen')) + '" style="padding:6px 8px;background:transparent;color:var(--muted);border:none;font-size:var(--fs-xl);cursor:pointer;">×</button>' +
+    '</div>';
+    heim.appendChild(b);
+  } catch(_){}
+}
+function gsOrtHinweisZu() {
+  localStorage.setItem('gs_ort_hinweis_zu', String(Date.now()));
+  _gsOrtHinweis(false);
+}
+
 async function loadHomeWeather() {
   const widget = document.getElementById('home-weather-widget');
   if (!widget) return;
@@ -27108,6 +27140,7 @@ async function loadHomeWeather() {
     }
   }
 
+  if (lat && lon) _gsOrtHinweis(false);   // v33.165: Der Ort ist da
   if (!lat) {
     // v24.33: Aktive Standort-Erkennung mit 3 Stufen — GPS → IP-Geo → Default
     // Vorher: stiller Zürich-Default. Jetzt: aktive GPS-Anfrage + IP-Fallback + nur dann Default.
@@ -27151,22 +27184,7 @@ async function loadHomeWeather() {
     // Stufe 3: Default Zürich (nur als letzter Ausweg, klar markiert)
     if (!locResolved) {
       lat = 47.3769; lon = 8.5417; locName = (window.gsI18n && gsI18n.t) ? gsI18n.t('loc_default_zurich','Zürich (Standard — bitte Standort erlauben)') : 'Zürich (Standard — bitte Standort erlauben)';
-      // Banner zeigen damit User weiss dass er GPS aktivieren kann
-      try {
-        if (!document.getElementById('gs-loc-permission-banner')) {
-          var b = document.createElement('div');
-          b.id = 'gs-loc-permission-banner';
-          b.style.cssText = 'position:fixed;bottom:80px;left:12px;right:12px;z-index:var(--z-modal-top,5000);background:var(--card);border:1.5px solid var(--c-warn);border-radius:var(--r-md);padding:12px;box-shadow:var(--shadow);font-size:var(--fs-sm);';
-          var _lt = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k,f){ return f; };
-          b.innerHTML = '<div style="display:flex;align-items:center;gap:10px;">' +
-            '<span style="font-size:var(--fs-xl);">📍</span>' +
-            '<div style="flex:1;color:var(--text);"><b>' + _lt('loc_banner_title','Standort nicht ermittelt') + '</b><br><span style="color:var(--text2);font-size:var(--fs-sm);">' + _lt('loc_banner_text','Wetter zeigt Zürich. Erlaube Standort für dein lokales Wetter.') + '</span></div>' +
-            '<button onclick="document.getElementById(\'gs-loc-permission-banner\').remove();loadHomeWeather()" style="padding:6px 12px;background:var(--fill-brand);color:#fff;border:none;border-radius:var(--r-sm);font-weight:700;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;">' + _lt('loc_banner_allow','Erlauben') + '</button>' +
-            '<button onclick="document.getElementById(\'gs-loc-permission-banner\').remove()" style="padding:6px 8px;background:transparent;color:var(--muted);border:none;font-size:var(--fs-xl);cursor:pointer;">×</button>' +
-          '</div>';
-          document.body.appendChild(b);
-        }
-      } catch(_){}
+      _gsOrtHinweis(true);   // v33.165
     }
     // v33.58 · P1-9: Gespeichert wird NUR ein echter GPS-Treffer. Der Zuerich-
     // Notbehelf lebt nur zur Laufzeit (window._gsLocFallback) — gespeichert
@@ -100110,6 +100128,7 @@ function gsOnLogout() {
 
 // ── BLEIBT: Geraet, nicht Person ─────────────────────────────────────────
 var GS_KEEP_ON_LOGOUT = [
+  'gs_ort_hinweis_zu',   // v33.165: „Standort nicht ermittelt“ weggetippt — gilt für das Gerät, wie der Standort selbst
   // Oberflaechen-Vorlieben dieses Geraets
   'gs_dark',            // Dark-Mode
   'gs_theme_color',     // Theme-Farbe

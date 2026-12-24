@@ -1004,7 +1004,6 @@ async function medianFarben(leser, pngBuffer, punkte) {
     // nicht mehr gibt, wird gemeldet.
     const DYN_AUS = {
       gsCheckPastDueBanner: 'Banner bei ueberfaelliger Zahlung — erscheint nur mit einem Abo-Zustand vom Server; wird unten mit gestellter Abo-Zeile gezeigt und vermessen („Banner“, Brett 12b8)',
-      loadHomeWeather: 'laedt das Wetter der Startseite; das Fenster darin ist ein Fehlerfall ohne Netz',
       _gsBattleMaybeOfferResume: 'bietet nur an, wenn eine unterbrochene Runde im Speicher liegt',
       _gsInstallInit: 'Start-Routine (Install-Banner)',
       _gsAuthPrompt: 'Anmelde-Aufforderung — erscheint nur ohne Sitzung, der Pruefstand ist angemeldet',

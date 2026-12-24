@@ -1199,6 +1199,37 @@ const FAELLE = [
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Kategorie „' + k + '", Warnung vollständig' };
     }),
   },
+  {
+    // v33.165: Das Band hing über allem (Auslöser, Linas Eingabefeld), „Erlauben“ tat bei gesperrtem Standort nichts, nach ✕ kam es beim nächsten Tab wieder, und es blieb
+    // nach dem Setzen des Orts stehen. Zwei echte Starts (__start), der Browser sagt Nein.
+    name: 'E25 · Standort unbekannt, der Hinweis: er steht auf der Startseite, verdeckt weder Scanner noch Linas Eingabefeld, führt zum Ort, geht mit ihm und bleibt nach ✕ einen Monat weg',
+    lauf: async () => {
+      const f = [];
+      const eins = async () => {
+        const s = await __start({ angemeldet: true }), p = s.p; if (!(await s.hinweis())) { f.push('kein Hinweis auf der Startseite'); return s.ctx.close(); } await s.ruhig(); await s.warte(700);
+        // Anteil einer Fläche, der unter dem Hinweis liegt
+        const unter = (wahl) => p.evaluate((w) => [...document.querySelectorAll(w)].filter(e => e.getClientRects().length).reduce((a, e) => { const r = e.getBoundingClientRect(); for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const t = document.elementFromPoint(r.left + r.width * i / 12, r.top + r.height * j / 12); a.n++; if (t && t.closest('#gs-loc-permission-banner')) a.zu++; } return a; }, { n: 0, zu: 0 }), wahl);
+        const heim = await unter('#gs-loc-permission-banner button'); if (!heim.n || heim.zu / heim.n < 0.95) f.push('auf der Startseite ist der Hinweis nicht antippbar: ' + JSON.stringify(heim));
+        await p.evaluate(() => gsOpenLina()); await s.warte(900); const lina = await unter('#gs-lina-input,#gs-lina-input + button'); if (!lina.n || lina.zu) f.push('er liegt über Linas Eingabefeld: ' + lina.zu + ' von ' + lina.n + ' Punkten'); await p.evaluate(() => { try { closeModal('gs-nl-modal'); } catch (_) {} }); await s.warte(400);
+        await s.tab('scanner'); await s.warte(500); if (await s.da()) f.push('er steht auch auf dem Scanner'); await s.tab('home'); if (!(await s.da())) f.push('er fehlt nach dem Scanner auf der Startseite');
+        await p.evaluate(() => { const k = document.querySelector('#gs-loc-permission-banner button'); if (k) k.click(); }); await s.warte(500); const auf = await p.evaluate(() => { const m = document.getElementById('modal-location'); return !!m && m.classList.contains('open'); }); if (!auf) f.push('sein Knopf öffnet das Fenster „Mein Standort“ nicht');
+        s.wetter.length = 0; await p.evaluate(() => { document.getElementById('loc-name-input').value = 'Davos'; saveManualLocation(); }); await s.bis(() => /Davos/.test(document.getElementById('hw-desc').textContent)); await s.warte(300);
+        if (await s.da()) f.push('er bleibt stehen, obwohl der Ort gesetzt ist'); if (!s.wetter.some(x => /^46\.8/.test(x))) f.push('das Wetter wurde nicht für Davos geholt: ' + s.wetter.join()); await s.ctx.close();
+      };
+      const zwei = async () => {
+        const s = await __start({ angemeldet: true }), p = s.p; if (!(await s.hinweis())) return s.ctx.close(); await s.ruhig();
+        await p.evaluate(() => { document.querySelectorAll('#gs-loc-permission-banner button')[1].click(); }); await s.tab('garden'); await s.tab('home'); if (await s.da()) f.push('nach ✕ ist er beim nächsten Wechsel auf die Startseite wieder da');
+        await p.reload({ waitUntil: 'domcontentloaded' }); await s.bis(() => typeof loadHomeWeather === 'function' && DB.length > 4000 && window.__geo.n > 0); await s.warte(1500); if (await s.da()) f.push('nach ✕ ist er beim nächsten Start wieder da');
+        await p.evaluate((ms) => { const v = +localStorage.getItem('gs_ort_hinweis_zu'); if (v) localStorage.setItem('gs_ort_hinweis_zu', String(v - ms)); }, 31 * 864e5);
+        // aufgestellt wird er nur, wenn die Startseite zu sehen ist: nicht unter der Tour, nicht von einem anderen Bildschirm aus
+        const T = await p.evaluate(async () => { if (typeof _gsOrtHinweis !== 'function') return null; const g = () => !!document.getElementById('gs-loc-permission-banner'); gsTutorial.start(); _gsOrtHinweis(true); const tour = g(); document.getElementById('gs-tutorial').remove(); switchTab('garden'); _gsOrtHinweis(true); const andere = g(); return { tour, andere }; });
+        if (T && T.tour) f.push('er wird unter der Einführungstour aufgestellt'); if (T && T.andere) f.push('er wird aufgestellt, während ein anderer Bildschirm offen ist');
+        await s.tab('home'); if (!(await s.da())) f.push('nach 31 Tagen kommt er nicht wieder'); await s.ctx.close();
+      };
+      await Promise.all([eins(), zwei()]);
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'frei: Scanner und Linas Eingabefeld · „Ort wählen“ → Davos, Hinweis weg · ✕ hält über Tabs und Neustart, nach 31 Tagen wieder da · nicht unter der Tour' };
+    },
+  },
   // ── Standort: Davor steht E25 (der Hinweis), danach E25b (die Frage nach der Erlaubnis). ──
   // Beide starten die App mit __start. Die zwei Hälften sind eigene Commits, und jede lässt sich allein zurücknehmen: Diese Zeilen gehören keiner,
   // damit sich die Fälle dabei nicht berühren.
