@@ -1,9 +1,9 @@
-### 2026-12-24 - ohne Nummer: Die Hornisse ist kein Wildblümchen mehr, und die Wochenfakten passen zur Jahreszeit
+### 2026-12-24 - v33.148: Die Hornisse ist als Tier geführt, und die Wochenfakten passen zur Jahreszeit
 
 **Anlass:** drei Befunde vom Brett (9c55fa63, bf2f, 6f1a0b06), auf v33.146 nachgemessen.
 
 **Hornisse:** Die Artenliste führt die Asiatische Hornisse als Wildpflanze. Sie stand damit im Blühkalender, hatte einen Lichtbedarf und kam als
-Quizfrage vor. Beim Laden bekommt sie jetzt die Kategorie `tier`. Der Eintrag bleibt, mit Stichwarnung und Meldepflicht im selben Wortlaut.
+Quizfrage vor, mit Pflanzen als „ähnlichen Arten“. Beim Laden bekommt sie jetzt die Kategorie `tier`. Der Eintrag bleibt, mit Stichwarnung und Meldepflicht im selben Wortlaut.
 `data/plants.v1.js` ist unberührt: eine neue Adresse hiesse 2,3 MB neu laden für ein Wort.
 
 **Wochenfakten:** 180 von 521 Zeilen waren Kopien der Vorwoche, und die Texte von Mai bis September standen in den Wochen 11 bis 17. Jetzt steht

@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.147.20261224">
+<meta name="app-version" content="33.148.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -90017,6 +90017,16 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.148', date: '24.12.2026',
+      headline: 'Die Naturfakten der Woche passen wieder zur Jahreszeit',
+      summary: 'Startseite: Die Fakten zur Kalenderwoche standen teils Monate zu früh, zum Beispiel die Holunderblüte Mitte März, und 18 Wochen wiederholten die Vorwoche. 14 Blöcke stehen jetzt in der passenden Woche, jeder Text steht nur noch einmal in der Liste. Neue Texte sind keine dazugekommen: Im März und April bleiben dieselben zehn Fakten drei bis vier Wochen stehen. Artenliste: Die Asiatische Hornisse war als Wildpflanze eingetragen. Sie ist jetzt als Tier geführt und kommt im Blühkalender und im Quiz nicht mehr vor. Stichwarnung und Meldepflicht stehen unverändert auf ihrer Seite.',
+      user_summary: 'Die Naturfakten auf der Startseite passen wieder zur Jahreszeit.',
+      user_items: [
+        {emoji:'📅', bold:'Fakten zur Woche:', text:' Holunder, Pilze und Beeren kommen dann, wenn sie draussen dran sind.'},
+        {emoji:'🐝', bold:'Hornisse ist ein Tier:', text:' Die Asiatische Hornisse steht nicht mehr im Blühkalender und nicht im Pflanzenquiz. Die Warnung bleibt.'},
+      ]
+  },
+  {
     v: 'v33.147', date: '24.12.2026',
       headline: 'Lina versteht Notfälle auf Mundart',
       summary: 'Sicherheit: Lina, der Scan-Chat, der Chat ohne Internet und die Menü-Suche erkennen einen Notfall jetzt auch auf Mundart. „S Maitli het Goldregeschote im Mul gha“ zeigt sofort die 145. Dazu kommen Haushaltsmittel („Mein Kind hat Putzmittel getrunken“), zu viele Tabletten und Sätze wie „Es geht mir schlecht nach den Pilzen“. Mundart hat keine feste Schreibweise: Erkennt Lina einen Satz nicht, ruf im Zweifel trotzdem an.',
@@ -90241,17 +90251,6 @@ window.GS_RELEASES = [
         {emoji:'💾', bold:'Meine Daten als Datei:', text:' alle können jetzt ihre eigenen Daten herunterladen, ohne die Daten anderer und ohne Schlüssel.'},
       ]
   },
-  {
-    v: 'v33.125', date: '22.12.2026',
-      headline: 'Der Scan-Chat gibt bei einer Frage zu einem Tier keine Entwarnung für Menschen mehr mit',
-      summary: 'Brett f6fbeb84: Im Scan-Chat bekam die KI die Giftstufe und die Essbarkeit der Liste, gleich welche Frage. Auf „Darf mein Hund das fressen?“ ging zum Bärlauch „Toxizität: 0/5, Essbar: ja“ hinaus, und Lauch ist für Hunde giftig. Jetzt entscheidet die Frage, wie bei Linas ARTEN-Zeile seit v33.122: gilt sie einem Tier, steht im Systemprompt kein „0/5“, kein „Essbar“ und kein „nicht giftig“. Eine Warnung bleibt als Angabe für Menschen („TÖDLICH giftig für Menschen“), und ein Satz sagt der KI, dass die Liste für Tiere keine Stufen führt. Das Wort einer Stufe kommt für Lina und den Scan-Chat aus einem Helfer. Ohne Tierfrage ist der Systemprompt Zeichen für Zeichen derselbe, gemessen über alle 4569 Einträge der Liste mit vier Fragen.',
-      user_summary: 'Fragst du im Scan-Chat, ob dein Hund oder deine Katze eine Pflanze fressen darf, gibt die App der KI kein „ungiftig“ und kein „essbar“ aus unserer Artenliste mehr mit. Diese Angaben gelten für Menschen. Eine Warnung bleibt stehen, als Warnung für Menschen.',
-      user_items: [
-        {emoji:'🐕', bold:'Fragen zu Tieren:', text:' bei einer Frage zu einem Tier bekommt die KI im Scan-Chat keine Entwarnung aus unserer Liste mehr, denn die Liste führt Giftstufen für Menschen.'},
-        {emoji:'⚠️', bold:'Warnungen bleiben:', text:' ist eine Pflanze für Menschen giftig, steht das weiter da, als Angabe für Menschen.'},
-        {emoji:'🐈', bold:'Katzenminze bleibt eine Pflanze:', text:' eine Frage nach der Katzenminze oder der Hundsrose gilt nicht als Frage zu einem Tier.'}
-      ]
-  },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -90462,7 +90461,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.147';
+var GS_VERSION = 'v33.148';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
