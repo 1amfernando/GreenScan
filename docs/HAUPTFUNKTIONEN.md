@@ -512,6 +512,16 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     beidem steht „davon 7 geprüft (nicht giftig, essbar); bei 19 Giftigkeit nicht geprüft“ (Rose; vorher „alle nicht giftig, alle essbar“). Im Quiz kommen ungeprüfte
     Arten nicht mehr vor; geübte Karten bleiben, ausser zu Giftstufe und Essbarkeit. In „Essbare“ stehen 68 Einträge weniger.
     Nicht angefasst: der Sammelsatz „… je nach Art verwendbar“ auf der Artenseite (gehört der Mac-Sitzung) und die Daten selbst.
+20v. ✅ v33.144 — Notfall-Erkennung nachgeschärft (`scan_check` N1c, N1e) — **die Gegenprobe der Koordination fand Fehlalarme und Lücken**: von ihren
+    77 harmlosen Beispielen bekamen 68 „SOFORT 145“, jetzt vier (zwei halbe Sätze vom Tippen, zwei könnten ein Notfall sein); von ihren 50 übersehenen Notfällen
+    sind 44 dringend, sechs bekommen die ruhige Zeile. An 120 neuen Notfällen, gemessen vor dem Anpassen, 109 dringend (vorher 105), an 120
+    neuen harmlosen Sätzen kein Alarm. Kein Satz der Repo-Sammlung wird leiser oder lauter. **Der erste Kopf war an anderen Sätzen leiser als main**
+    („Das Kind kotzt“, „Mein Sohn hat Fieber und ist bewusstlos“; 1'013 von 6'732 der Matrix Wer × Zeichen × Umstand). Jetzt liegen die Regeln von
+    v33.140 als Boden darunter (`_gsNotfallBoden`), kein Satz der Matrix ist leiser. Kein Wurf bei Nicht-Text oder einer kaputten Regel. Die Menü-Suche fragt die zweite Stufe erst
+    nach 600 ms ohne Taste. 43 Gegenproben rot. Zweite blinde Runde der Koordination (400 Notfälle: dringend 273 → 311, keiner leiser): zwei
+    Lücken geschlossen. „Vergiftet“ ohne Gift („intoxiqué par les vidéos“, „avvelenato con il giardiniere“) bringt keinen Alarm mehr, solange
+    nichts gegessen wurde. Und „hockt nume no apathisch ume“ galt als verneint: Mundart-„no“ heisst „noch“. Offen für Fernando: „Mein Mann hat Pilze gegessen“ (dringend wie auf main; „ass Pilze“ bekommt
+    die ruhige Zeile), „Tox Info“ im Satz, „Kübel“.
 
 ## Offen — Suche
 

@@ -56,7 +56,7 @@
 | Quiz-Serie und -Statistik | `gs_dq_stats` über `dqStatsBuchen(correct)` (bucht Serie, Versuch, Jahreswechsel) und `dqSerie()` (die LEBENDE Serie) | nie `stats.streak++` und nie `stats.streak` in einer Anzeige — eine gerissene Serie steht sonst weiter da |
 | „Heute schon gespielt" | `localStorage.gs_dq_tag_<datum>` über `dqTodayKey()` / `dqGetToday()`; Deckel `GS_DQ_TAGE_MAX` | kein eigener Tagesschlüssel daneben — er müsste in `GS_USER_PREFIXES` und in den Deckel |
 | Abhaken („erledigt") | `p.tasks[key].lastDone` UND ein Eintrag in `p.diary` mit `source` — geschrieben von `gsQuickDone(id, key)` (dorthin gehen auch `doneTask`, die Fällig-Karte und der Kalender) und von `gsDoneAllDue()`; gelesen über `_gsTbAbgehakt(e)` (beide Merker) und `_gsTbTitel(e)` | nie `lastDone` setzen ohne Verlaufseintrag (der Knopf auf der Pflanzenkarte tat das bis v33.59), nie `e.source === 'quick_done'` an einer neuen Stelle, nie `e.title` roh anzeigen |
-| Notfall-Nummern | `GS_NOTFALL_NUMMERN` (145 · Ausland · 144 · 112, mit Prüfdatum; Quelle Tox Info Suisse) — gezeigt von `gsNotfallOeffnen()`, gefunden über `_gsMenuNotfallTrifft(q, tags)` | keine Nummer als Literal an einer neuen Stelle; kein Erste-Hilfe-Satz ohne Quelle; `_gsNotfallStufe` sagt Nein mit dem WORT `'keiner'` — den Zustand vergleichen, nicht die Wahrheit; seit v33.140 zwei Stufen, die zweite (`_gsNotfallMehr`) fügt nur hinzu — ein neues Wort nie ohne harmlose Sätze dazu in allen fünf Sprachen (`scan_check` N1b) |
+| Notfall-Nummern | `GS_NOTFALL_NUMMERN` (145 · Ausland · 144 · 112, mit Prüfdatum; Quelle Tox Info Suisse) — gezeigt von `gsNotfallOeffnen()`, gefunden über `_gsMenuNotfallTrifft(q, tags)` | keine Nummer als Literal an einer neuen Stelle; kein Erste-Hilfe-Satz ohne Quelle; `_gsNotfallStufe` sagt Nein mit dem WORT `'keiner'` — den Zustand vergleichen, nicht die Wahrheit; seit v33.140 zwei Stufen, die zweite (`_gsNotfallMehr`) fügt nur hinzu — ein neues Wort nie ohne harmlose Sätze dazu in allen fünf Sprachen (`scan_check` N1b); was einen Alarm zurückhält, gilt für seine Wendung oder seinen Teilsatz, nie für den ganzen Satz (N1c, v33.144); eine fremde Verneinung gilt nur vor einem Wort derselben Sprache |
 | Messgrössen-Katalog | Supabase `metric_catalog` → `gs_metric_catalog` (nur bei Erfolg ersetzt, `gsMetricKatalogLaden`), Rückfall `GS_METRIC_KATALOG_START` | kein `if (metric === …)` im Code (OEKOSYSTEM-V1 §9) |
 | KI-Grenzen je Plan und Function (seit v33.59) | `KI_GRENZEN` in `supabase/functions/_shared/ki_tor.mjs` — Tageslimit je Plan, Gesamt- und Bilddeckel, Texte, `max_tokens`; gebucht über `kiTor` → `fn_ai_kontingent_reservieren` (Migration `20261110_sicherheit_ki_kontingent.sql`), zurück über `kiFreigeben`, wenn der Anbieter nicht gerechnet hat (`kiFreigabeNoetig`) | keine Zahl in einer `index.ts`; der Plan wird mit dem TOKEN der Person gelesen (mit Service-Role sieht `v_user_entitlements` keine Zeile — alles wäre still `free`); ein bezahlter Plan bekommt nie weniger als vorher (§3.4) |
 | Feste Fehlersätze des KI-Proxys (seit v33.59) | `KI_SAETZE` / `kiFehlerCode` in `ki_tor.mjs`; die App kennt die Typen in `GS_KI_PROXY_SAETZE` und zeigt den Satz des Servers (`_gsAiProxySatz`) | keinen Satz aus dem HTTP-Status raten („API Key ungültig" für ein gesperrtes Konto); ein neuer Typ steht in BEIDEN Listen — `sicherheit_check` 98_schluss_b hält sie gegeneinander |
@@ -3440,6 +3440,41 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 > 4. **Nur hinzufügen ist eine Bauform, kein Vorsatz.** Die zweite Stufe kehrt bei „dringend“ sofort zurück und gibt sonst
 >    mindestens die Stufe der ersten; N1b hält jeden Satz der Sammlung gegen seine Stufe von vorher. Darum löst „Kübel“ weiter die 145 aus:
 >    eine Warnung wegzunehmen, auch eine falsche, entscheidet Fernando (Brett bab22739).
+>
+> **Was einen Alarm zurückhält, gilt für seine Wendung, nicht für den ganzen Satz** (v33.144). Die Koordination prüfte v33.140 blind: an
+> 599 natürlichen harmlosen Sätzen ein Fehlalarm, an gezielt gebauten sehr viele („Ich könnte kotzen, so teuer ist der Dünger“), und
+> von 400 fremden Notfällen blieben 127 unter „dringend“. Der Umbau machte ihre 77 Fehlalarm-Beispiele still (bis auf zwei halbe Sätze, die
+> es nur beim Tippen gibt) und alle eigenen Prüfsätze grün. Sechs Regeln aus dem, was danach kam:
+> 1. **Ein grüner Satz-Vorrat prüft die Unterdrücker nicht.** Eine Schleife setzte jede unterdrückende Wendung vor, hinter und mit „und“
+>    neben elf echte Notfälle: 1'944 von 58'047 Sätzen waren leiser als auf main. „Kann mir jemand helfen, mein Hund knabbert am Oleander“
+>    galt als Frage, „Er hat Fieber … er war bei den Pilzen“ als Grippe. Danach fiel nur die Wendung weg oder der Teilsatz; mit vierzig
+>    Notfällen waren es 0 von 217'680. Das reichte nicht (Regel 7).
+> 2. **Jede Regel einmal abschalten.** 17 von 115 Listen fehlten niemandem: Jede bekam ihren Satz, oder sie ging. Das dauert sieben
+>    Sekunden je Drittel und findet auch, was man nur zur Beruhigung geschrieben hat.
+> 3. **Ein Schutz, der nichts schützt, kann schaden.** Die Kürzung langer Texte brachte nichts (160'000 Zeichen brauchen 57 ms ohne sie) und
+>    hätte einen Notfall in der Mitte übersehen. Gebraucht wird nur der Riegel gegen EIN endloses Wort (70'000 Striche: zwei Sekunden).
+> 4. **Ein halb getippter Satz ist kein Satz.** „ich sehe doppelt“ steht auf dem Weg zu „ich sehe doppelt so viele Blüten“. Die Menü-Suche fragt
+>    die zweite Stufe erst, wenn 600 ms keine Taste kam.
+> 5. **Was die Release-Notiz verspricht, ist ein Prüfsatz.** Zwei ihrer Beispiele stimmten nicht. „Kind Tollkirsche 2 Jahre“ galt „in allen fünf
+>    Sprachen“, auf Spanisch aber nicht: „belladona“ stand in keiner Liste, und mit ihr fehlten auf main 100 von 162 üblichen Namen der
+>    wichtigsten Giftarten in den vier anderen Sprachen („ciguë“, „amanite phalloïde“, „henbane“; jetzt 24). Beim Nachtragen fiel auf, dass „Mein Kind erstickt“ still war.
+> 6. **Ein kurzes Wort kann in zwei Sprachen das Gegenteil heissen.** „Hät dr Hase mit Efeu gfüetteret, jetz hockt er nume
+>    no apathisch ume“ war auf v33.144 zuerst still: „no“ stand in einer Liste mit „nicht“, auf Mundart heisst es „noch“. Eine
+>    fremde Verneinung gilt seither nur vor einem Wort derselben Sprache. Gefunden hat es die zweite blinde Runde der
+>    Koordination; vermutet war „Stall“, gemessen „no“.
+> 7. **Eine Liste prüft, woran ihr Schreiber dachte.** Alle vierzig Notfälle aus Regel 1 nannten etwas Gegessenes. Die Koordination stellte jedes
+>    Zeichen neben jeden Umstand (16'800 Sätze, fünf Sprachen), und 192 waren leiser als auf main: „Das Kind kotzt“ galt als Redensart, „Ich
+>    muss mich übergeben und habe Fieber“ hatte keinen Betroffenen, „inconscient depuis ce matin“ (bewusstlos seit heute Morgen) las die Regel für
+>    „inconscient de …“ (leichtsinnig). Die eigene Matrix fand eine dritte Ursache: Eine Erklärung irgendwo im Satz („Grippe“, „Bus“) hob jedes Zeichen
+>    auf, auch „bewusstlos“; 1'013 von 6'732 Sätzen waren leiser. Zwei Antworten darauf:
+>    - **Der Boden** (`_gsNotfallBoden`): Die Regeln von v33.140 laufen unverändert mit, und was sie dringend nennen, bleibt dringend. Leiser macht nur
+>      eine benannte Wendung, die genau das Zeichen erklärt, das sie wegnimmt. Eine Regel, die nur ergänzen darf, wird so gebaut, nicht nur geprüft.
+>    - **Das Mass ist eine Ungleichung**, keine Quote: kein Satz der Matrix leiser als auf main (`scan_check` „N1e“). Die Basis wird von main
+>      aufgenommen, nie vom eigenen Stand. Neun Beispielsätze gaben dabei ihre Ruhe wieder her („Mein Hund reagiert nicht mehr auf Rufen, ist er
+>      taub?“, „Ich kriege kaum Luft bei dieser Hitze“): Sie könnten auch ein Notfall sein.
+> 8. **Ein `try`, das die alte Antwort zurückgibt, verschweigt den Fehler.** Beim Umbau las eine Liste eine andere, die weiter unten stand; die
+>    zweite Stufe warf, die erste galt, und Hunderte Notfälle waren still, ohne Meldung. N1c verlangt darum, dass jede Regel einzeln kaputt sein darf —
+>    und die Sätze der Sammlung zeigen, wenn es die ganze Stufe ist.
 >
 > **Ein Vorgabewert, den niemand geprüft hat, sieht aus wie eine Messung** (v33.142). 1'383 von 4'570 Einträgen stammen aus
 > einer Buch-Einlese, alle mit `tox: 0`, darunter Tabak, Kaiserkrone und die Gelbe Narzisse. v31.90 hatte sie als `_unverified` markiert
