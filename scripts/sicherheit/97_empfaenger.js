@@ -90,6 +90,7 @@ const HOSTS = {
   'www.infoflora.ch': { link: 'Platzhalter in einem Eingabefeld' },
   'vapko.ch': { link: 'Verweis auf die Pilzkontrolle' },
   'www.edoeb.admin.ch': { link: 'Verweis auf die Aufsichtsbehoerde' },
+  'github.com': { link: 'Neue APK herunterladen (Banner und Karte in der Android-App, nur auf Antippen)' },
   'unpkg.com': { kommentar: 'v25.36: Leaflet/Three liegen selbst gehostet unter assets/' },
   'fremd': { kommentar: 'sw.js: Beispiel im Kommentar zu swSafeUrl' },
 };

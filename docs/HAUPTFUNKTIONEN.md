@@ -512,6 +512,60 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     beidem steht „davon 7 geprüft (nicht giftig, essbar); bei 19 Giftigkeit nicht geprüft“ (Rose; vorher „alle nicht giftig, alle essbar“). Im Quiz kommen ungeprüfte
     Arten nicht mehr vor; geübte Karten bleiben, ausser zu Giftstufe und Essbarkeit. In „Essbare“ stehen 68 Einträge weniger.
     Nicht angefasst: der Sammelsatz „… je nach Art verwendbar“ auf der Artenseite (gehört der Mac-Sitzung) und die Daten selbst.
+20v. ✅ v33.144 — Notfall-Erkennung nachgeschärft (`scan_check` N1c, N1e) — **die Gegenprobe der Koordination fand Fehlalarme und Lücken**: von ihren
+    77 harmlosen Beispielen bekamen 68 „SOFORT 145“, jetzt vier (zwei halbe Sätze vom Tippen, zwei könnten ein Notfall sein); von ihren 50 übersehenen Notfällen
+    sind 44 dringend, sechs bekommen die ruhige Zeile. An 120 neuen Notfällen, gemessen vor dem Anpassen, 109 dringend (vorher 105), an 120
+    neuen harmlosen Sätzen kein Alarm. Kein Satz der Repo-Sammlung wird leiser oder lauter. **Der erste Kopf war an anderen Sätzen leiser als main**
+    („Das Kind kotzt“, „Mein Sohn hat Fieber und ist bewusstlos“; 1'013 von 6'732 der Matrix Wer × Zeichen × Umstand). Jetzt liegen die Regeln von
+    v33.140 als Boden darunter (`_gsNotfallBoden`), kein Satz der Matrix ist leiser. Kein Wurf bei Nicht-Text oder einer kaputten Regel. Die Menü-Suche fragt die zweite Stufe erst
+    nach 600 ms ohne Taste. 43 Gegenproben rot. Zweite blinde Runde der Koordination (400 Notfälle: dringend 273 → 311, keiner leiser): zwei
+    Lücken geschlossen. „Vergiftet“ ohne Gift („intoxiqué par les vidéos“, „avvelenato con il giardiniere“) bringt keinen Alarm mehr, solange
+    nichts gegessen wurde. Und „hockt nume no apathisch ume“ galt als verneint: Mundart-„no“ heisst „noch“. Offen für Fernando: „Mein Mann hat Pilze gegessen“ (dringend wie auf main; „ass Pilze“ bekommt
+    die ruhige Zeile), „Tox Info“ im Satz, „Kübel“.
+20v2. ✅ v33.147 — Notfall auf Mundart (`scan_check` N1d) — **„S Maitli het Goldregeschote im Mul gha“ zeigte keine 145**: Der Satz wird einmal Wort für
+    Wort auf Hochdeutsch gelesen (`_gsMundart`), dieselben Regeln laufen ein zweites Mal, es gilt die höhere Stufe. Gemessen mit einer Matrix aus vier
+    Mundarten (Bern, Zürich, Wallis, Basel; 12'852 Sätze): von 10'074 Notfällen waren 3'402 dringend, jetzt alle, die es auf Hochdeutsch sind. Zwei blinde
+    Blöcke mit 55 Sätzen: 28 → 42, nach dem Nachtragen 55. 224 harmlose Mundart-Sätze: kein Alarm, den es auf Hochdeutsch nicht auch gibt. Dazu Lücken auf
+    Hochdeutsch („hat am Oleander genagt“, „es geht mir schlecht nach den Pilzen“, „kann nicht mehr richtig atmen“, „am Bärenklau verbrannt“) und Haushaltsmittel
+    („Mein Kind hat Putzmittel getrunken“; „Blattläuse mit Spülmittel besprühen“ bleibt still). Der erste Aufruf kostet rund 20 statt 113 ms. Die Matrix der
+    Koordination läuft in N1e mit. 35 Gegenproben rot. Offen: „I ha Gülle trunke“, „Komposttee gsoffe“ (auch auf Hochdeutsch still).
+20z. ✅ v33.149 — Die Scan-Karte spricht die Sprache der Person (`scan_check` SP1) — **150 Stellen der Karte standen in fr, it, en
+    und es fest auf Deutsch**, auch die Giftstufe und der Hinweis auf Tox Info Suisse. Jetzt gehen Karte, Gegenprobe, Seite „KI-Antwort“ und
+    Verlauf durch die Sprachschicht; Linas Scan-Zeile bleibt deutsch. Auf Deutsch bleibt der Wortlaut; der Verlauf
+    behält seine drei Stufenwörter (brett 852d bleibt offen). 15 Gegenproben rot. Die neuen Sätze
+    erscheinen erst übersetzt, wenn Fernando im Admin-Panel „Übersetzungen“ bestellt; bis dahin stehen sie deutsch da wie bisher.
+20w. ✅ v33.150 — „Saison bei dir“ zu einer Tierfrage nur mit dem, was warnt; der Satz TIERE einmal (brett 97d98e4e; `sensor_check`
+    „Lina 31“) — **„Was darf mein Hund gerade im Wald fressen?“ bekam „Löwenzahn (sammelbar; …)“ und „Steinpilz (Pilz — nur nach
+    Pilzkontrolle; …)“ mit**, Marken für Menschen, und ohne Artnamen in der Frage keinen Satz, dass die Liste für Menschen gilt. Jetzt nennt die
+    Zeile bei einer Tierfrage nur „giftig für Menschen“, „Pilz — nicht essbar für Menschen“, geschützt und „Pilz“, ohne Erntezeit, und TIERE
+    steht einmal im Kontext, mit und ohne Einblick. Menschenfragen Seite an Seite gleich (6'300 von 6'300, nach „Lina fragen“ 526 von 526).
+    15 Gegenproben rot.
+20x. ✅ v33.150 — die wöchentliche Mitteilung „… hat jetzt Saison!“ nennt dieselbe Art wie „Jetzt sammeln“ (brett 76a4; `scan_check` HS7) —
+    **sie nahm jede essbare Art, deren Saison-Text den Monat enthielt**: 17 von 60 Möglichkeiten waren Pilz, Doldenblütler, geschützt oder trugen
+    eine Giftstufe, im November alle fünf Pilze; auf Französisch kam sie nur im Mai. Jetzt fragt sie `_gsSaisonTippWahl()` wie die Karte; ohne
+    sammelbare Art schweigt sie, und ein Tipp öffnet die Art. Die Karte ist an 372 Tagen dieselbe. 8 Gegenproben rot.
+20y. ✅ v33.150 — was Lina ohne Karte in die Daten schreibt, läuft durch die Gift-Gegenprobe (brett 3a7d; `sensor_check` „Lina 29“) —
+    **„Eibenbeeren essbar, ernten und essen“ stand nach einem „Ja“ ohne Warnung im Kalender**, und die Notiz einer neuen Pflanze zeigte die
+    Rückfrage gar nicht. Jetzt steht die Warnung in der Rückfrage („Trotzdem eintragen“, rot), auch für eine nur genannte Pflanze und wenn
+    nur die Frage sie nennt; eine neue Pflanze kommt bei einer Warnung ohne Linas Notiz dazu. `_gsLinaSicherheit` ist unverändert.
+    9 Gegenproben rot.
+20v3. ✅ v33.151 — Stich und Biss, Mundart in jeder Schreibweise (`scan_check` N1f, N1g) — **„Wespenstich, der Hals schwillt zu“ brachte keine Nummer**,
+    und wo eine kam, war es die 145 für Vergiftungen. Jetzt steht der Notruf 144 da, beim Tier die Tierarztpraxis: Wespe, Biene, Hornisse, Bremse, Zecke
+    und Schlange, in fünf Sprachen und auf Mundart. Gemessen: 780 Zellen Stich × Anzeichen, alle dringend (vorher 202); 3'680 Gartensätze mit Insekt und
+    333 harmlose Sätze bleiben still. Neue Sätze, vor dem Messen geschrieben: 86 von 131 dringend, vorher 25. Dazu Mundart über den Klang (78 fremde Sätze,
+    die still waren, alle dringend), Rauch und Gas, Medikamente, Knopfbatterien, Putzmittel auf der Haut. Gegen v33.147 ist kein Satz leiser (117'442).
+    46 Gegenproben rot. Offen: Das Notfall-Fenster aus der Menü-Suche nennt weiter die 145 zuerst.
+    Vor dem Merge nachgebessert: „Körbli“ klang wie „chörble“ (erbrechen). Rund 20'700 Wörter aus Alltag, Artenliste und Wochenfakten sind jetzt dagegen gehalten,
+    keines wird ein anderes; 102 harmlose Mundart-Sätze mehr, 8 weitere Gegenproben rot.
+20v4. ✅ v33.151 — Nach der Notfallnummer kommt wieder Linas Antwort (`sensor_check` „Lina 32“) — bei jedem erkannten Notfall stand unter der Nummer
+    „⚠️ Die KI antwortet gerade nicht“. Der Block mit der Nummer steht im Gespräch hinter der Frage, die Anfrage endete also mit einer Zeile der KI, und Claude
+    4.6 und neuer lehnen das ab (400). Seit v33.58 (11.11.2026) so, von keinem Prüfstand bemerkt: Jede Attrappe der KI antwortete auf alles. Jetzt gibt es eine
+    Rechnung für Lina und den Scan-Chat (`_gsKiVerlauf`): Was an die KI geht, beginnt und endet mit einer Zeile der Person.
+20v5. ✅ v33.151 — „Hey GreenScan“ kennt den Notfall (`scan_check` N1h) — auf „Mein Kind hat eine Pflanze gegessen und jetzt ist ihm schlecht“ las der Sprachmodus
+    die **Gartenaufgaben des Monats** vor („Pflanz…“ und „jetzt“ genügten), und „Ja, Maiglöckchen kannst du essen“ ohne ein Wort der Warnung. Jetzt kommt der
+    Notfall zuerst und ohne KI: derselbe Satz wie in Lina, die Nummern zum Antippen, vorgelesen Ziffer für Ziffer. Die Antwort der KI geht durch dieselben Prüfungen
+    wie in den Chats (`_gsAntwortWarnung`), steht ganz da statt nach 140 Zeichen abgeschnitten, und Gartenaufgaben gibt es nur auf eine Saison-Frage, zum gefragten
+    Monat. 15 Gegenproben rot. N1h führt die Liste aller 23 Funktionen, die die KI fragen.
 
 ## Offen — Suche
 

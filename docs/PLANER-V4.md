@@ -71,11 +71,28 @@ der Nah-Zoom scharf. Sonnenstand aus Datum, Uhrzeit, Breite und Länge (`gsP4Son
 (`gsP4Sonnenstunden`). Häuser, Bäume und Wolken kennt die App nicht — die Legende sagt es. Wachstum ist eine Modellkurve zwischen
 Pflanztag und Ernte, keine Vorhersage. Boden, Wasser, Klima, Nachbarn und Animationen: `docs/VORAUSSICHT.md`. Fern schlichte, nah feine Gestalt (`naehe`); gezeichnet wird nur, wenn sich etwas ändert.
 
+Der Garten wird in den freien Platz zwischen Kopfzeile, Knöpfen und Leiste eingepasst (`frei`, `gesamt`: die Ecken des Beets werden
+projiziert, bis alle hineinpassen); im Hochformat mit weiterem Blickwinkel. Himmel, Hügel, Bäume und Wiese sind Kulisse und werfen keinen
+Schatten; auf Balkon und drinnen fehlen sie. Auf langsamen Geräten wird während der Bewegung gröber gerechnet, im Stillstand wieder scharf.
+
+### 4.1 · Beetplan (`gsBeetbild`, `gsBeetStart`)
+
+Im Überblick, von oben, im Massstab, mit Tagesregler. Er nutzt dieselbe Besetzung und dieselbe Tagesrechnung wie die Simulation
+(`_gsWeltAufBeet`, eine Fassung für beide). „Warum hier?“ (`gsBeetWarum`) nennt nur Gerechnetes: Sonnenstunden an genau diesem Tag, Nachbarn,
+Boden, Vorkultur. `_gsGleicherPlatz`: derselbe Platz heisst überlappende Fläche, nicht dieselbe Nummer.
+
+### 4.2 · Andere Wege (`gsPlanWege`)
+
+Rechnet auf Knopfdruck sechs Pläne mit anderem Schwerpunkt (`GS_WEGE`) samt Jahresrechnung durch. **Benannt wird ein Weg nach dem, was
+gemessen herauskommt, nicht nach dem Schwerpunkt:** „Wenig giessen“ brauchte auf 5 × 4 m fast gleich viel Wasser (1'885 statt 1'910 Liter) und
+auf 3 × 2 m mehr. Schwelle 8 % bzw. 10 Tage; kein Weg, der einen Wunsch oder die Nachbarschaft schlechter macht. Übernehmen schreibt den
+Schwerpunkt in die Angaben (`extra`), Rückgängig stellt Plan und Angaben zurück. Kilo kommen aus `_gsPlanKg`, Monate aus `_gsPlanMonate`.
+
 ## 5 · Prüfstand und offene Punkte
 
 `planer_check` „T1" bis „T15" (Verneinung und Allergie, Zeitwünsche, Haustier nur nach Angabe, Zeit, Mengen, Fruchtfolge, Gartenform, jede Einstellung wirkt, Verschieben im Plan,
 Sensordaten bleiben, kein Gegenspieler nebenan) und „V4 · …" (dreizehn Fälle, darunter 240 Pläne über Grösse, Form, Licht, Jahreszeit und Wunsch) und `contrast_check`
-(`planer-v4`, `planer-wuensche`, `simulation`).
+(dazu „V5 · …“: Beetplan, gleicher Platz, andere Wege, Prüfwerk und Nachbarn, Simulation im Hochformat; `planer-v4`, `planer-wuensche`, `simulation`).
 
 Nicht geprüft: ein echtes Telefon (Bildrate, Fingergesten) und eine echte KI-Antwort. Offen: die Sorte wird nicht gegen eine Liste
 gehalten; der Kalender liest von einem Plan weiter das Aussaatdatum, nicht die Nachkultur.
