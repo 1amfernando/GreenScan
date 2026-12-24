@@ -20,8 +20,8 @@ Quelle und ändert nie Stufe, Giftname oder Rezept.
 - **Ohne Einblick (v33.134):** eine Zeile über der Antwort, die den Scan nennt, steht nur auf dem Bildschirm (`_msgA.vorsatz`). Der
   Hinweis aus Schritt 8 steht UNTER der Antwort und geht über `_gsLinaSatzAnhaengen` (ohne Einblick: `zusatz`), das erst danach
   läuft — beides stört sich nicht.
-- **In Arbeit (brett:2026-12-23-97d98e4e, vorgesehen als v33.136):** Linas Saison-Zeile bei einer Tierfrage; dort soll der Satz TIERE
-  auch ohne ARTEN-Zeile stehen. Wer T2 baut, sieht zuerst nach, an wie vielen Stellen er dann im Kontext steht.
+- **Ausgeliefert mit v33.150 (brett:2026-12-23-97d98e4e):** Linas Saison-Zeile nennt bei einer Tierfrage nur noch, was warnt, und der
+  Satz TIERE steht auch ohne ARTEN-Zeile, genau einmal. Wer T2 baut, sieht zuerst nach, an wie vielen Stellen er dann im Kontext steht.
 - **Neu gemessen am 23.12.2026:** 135 Einträge tragen ein Tierwort in der Warnung; 56 davon Stufe ≥ 2 oder `toxic` ohne ein
   Menschenwort; ab Stufe 3 ohne Menschenwort nur P164 (Sumpf-Schachtelhalm).
 

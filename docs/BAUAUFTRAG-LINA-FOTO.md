@@ -1,6 +1,6 @@
 # Bauauftrag „Foto-Brücke“ — von Lina zum Scanner oder Pflanzendoktor und zurück
 
-> **Gebaut am 23.12.2026** (`docs/status/2026-12-23-mf.md`, `scan_check` SL50–SL53). Bewusste Abweichungen: der Pilz-Satz steht nicht an einem
+> **Gebaut am 23.12.2026** (`docs/status/2026-12-23-mf.md`, `scan_check` SL50–SL54). Bewusste Abweichungen: der Pilz-Satz steht nicht an einem
 > laut Liste giftigen oder nicht essbaren Pilz, dafür auch an einer essbaren Möglichkeit; Anführungszeichen in der Ursache des Pflanzendoktors bleiben stehen; der Satz aus dem Doktor heisst „App-Diagnose (KI, nicht geprüft) zu …“, weil
 > „Pflanzendoktor“ mit „Kübel“ den Notruf auslöste. Der Rest ist der Entwurf, wie er war. Entworfen am 22.12.2026 aus #345 (geschlossen, nicht gemergt), abgeglichen am 23.12.2026 mit `main` cefcf08c
 > (v33.134). Zeilennummern stehen keine da: gesucht wird mit dem Suchmuster. Wer baut, übernimmt den Brett-Eintrag (`nehme <id>`).
