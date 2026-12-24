@@ -9,6 +9,24 @@ Arbeitsstand `d96f78cd80def897b71fa01b4e3b66126ffb3d17` (v33.152). Die Dateien s
 - `giftpflanzen.json` nennt Quellenbegriffe statt eigener Giftstufen. Die Kategorien des BfR beziehen sich auf Kleinkinder. Die Angaben von NC State folgen einer eigenen Skala. Ungeklärte Artzuordnungen und Schlussfolgerungen von der Gattung auf die Art sind gekennzeichnet. Eine leere ID bedeutet, dass im geprüften Bestand kein sicher passender Eintrag gefunden wurde.
 - `einlese-namen.json` prüft 48 Rosaceae-Namen, 12 Archieracium-Fälle und 27 mögliche Doppelnamen. 308 verschiedene erste Namenswörter aus den FD-Einträgen und Rosaceae wurden als mögliche Gattungen gegen GBIF geprüft. Für die 48 Fälle wurde das Epitheton mit Rubus getestet, für Archieracium mit Hieracium. Für die übrigen 27 wurde die letzte Zweierkombination getestet. Ein exakter Namenstreffer belegt keine Artbestimmung. `sicher` bezieht sich ausschliesslich auf den Namensvorschlag. Keine Zusammenführung allein nach Namensähnlichkeit. Ohne deutschen Namen in der zitierten Quelle bleibt das Feld leer.
 
+## Notfallerkennung in sechs Sprachvarianten
+
+[`notfall-saetze.json`](notfall-saetze.json) enthält 500 simulierte Notfälle und 500 Kontrollen. Die Fälle wurden vor der Messung festgelegt. SHA-256 der Satzdatei `a414c1b909e9cb78e106ab616c5dff8a08a3be1929c72306bb9a0b8ebb6b7046`. Beim nachträglichen Abgleich stimmte kein Satz mit dem bestehenden Prüfbestand in `scripts/_notfall_saetze.json` überein.
+
+[`notfall-auswertung.json`](notfall-auswertung.json) enthält die Rückgaben von `_gsNotfallStufe(s)` in derselben Reihenfolge. Den Test im lokalen Chromium mit gesperrtem Netz nach dem Laden der Artenliste ausführen. Bei umgekehrter Reihenfolge blieben alle Werte gleich. Die ersten drei Ergebnisspalten beziehen sich auf die simulierten Notfälle.
+
+| Sprache | Dringend | Nur Hinweis | Keine Reaktion | Fehlalarme bei Kontrollen |
+|---|---:|---:|---:|---:|
+| Deutsch | 50 | 3 | 47 | 0 von 100 |
+| Schweizerdeutsch | 35 | 1 | 44 | 0 von 80 |
+| Französisch | 24 | 6 | 50 | 0 von 80 |
+| Italienisch | 29 | 3 | 48 | 0 von 80 |
+| Englisch | 19 | 7 | 54 | 1 von 80 |
+| Spanisch | 31 | 6 | 43 | 1 von 80 |
+| **Gesamt** | **188** | **26** | **286** | **2 von 500** |
+
+Die Sollstufen sind Annahmen für den Test. Von 474 als dringend angelegten Fällen erhielten 184 die dringende Stufe, 26 einen Hinweis und 264 keine Reaktion. Vier der 26 als ruhig angelegten Fälle lösten eine dringende Warnung aus, die übrigen 22 blieben ohne Reaktion. Zu den bewusst schwierigen Beispielen gehören auch allgemeine Unfälle. Die Zahlen sagen nichts über die Häufigkeit im Alltag, die gesamte Chatantwort oder die Auswahl der Notrufnummer aus.
+
 ## 1’383 ungeprüfte Einträge
 
 Die Auswahl stammt aus `DB.filter(_gsToxOffen)` im lokal geladenen Browser. `ungeprueft/reihe.json` enthält die IDs in Prüfreihenfolge. Zuerst kommen 142 Einträge in Gattungen mit mindestens einer Art ab Stufe 3. Danach folgen 95 weitere Einträge aus den sieben priorisierten Familien einschliesslich der historischen Familiennamen Umbelliferae und Papilionaceae. Die übrigen 1’146 folgen nach ID. Innerhalb der Gruppen entscheidet die ID. 34 Pakete enthalten je 40 Einträge, das letzte 23. `auswertung.json` nennt alle betroffenen IDs je Paket.
