@@ -19,8 +19,13 @@ davor bei allen 142 falsch; 15 Gegenproben rot). `scan_check` „N1f“ und „N
 mit Insekt und 333 harmlose Sätze bleiben still. Neue Sätze, vor dem Messen geschrieben: 86 von 131 Notfällen dringend, auf v33.147 waren es 25; der letzte Block 18 von 24.
 Die fremden 78 Mundart-Sätze sind alle dringend. Gegen v33.147 ist kein Satz leiser (117'442 aus sieben Listen). 46 Gegenproben rot.
 
-**Offen:** nichts
+**Nachgebessert vor dem Merge** (Fund der Koordination: „Mir hei Pilz im Körbli gsammlet“ brachte SOFORT 145): „Körbli“ klang wie „chörble“, erbrechen. Die
+Verkleinerung „-li“ hat jetzt ein eigenes Zeichen, zwei Einträge mit demselben Klang und verschiedener Bedeutung heben sich auf, und 95 Alltagswörter bleiben stehen
+(„Rächeli“, „Schwiz“, „Plätzli“, „Tablet“, „Chörbel“ …). „N1f“ hält rund 20'700 Wörter aus Alltag, Artenliste und Wochenfakten dagegen. Gemessen an 46'424 Sätzen:
+Gegen den Stand davor ändern sich 18, alle harmlos; gegen `main` ist kein Satz leiser. 8 Gegenproben rot.
+
+**Offen:** brett:2026-12-24-eeb379dd — „Nach dr Pizza isch mer schlächt“ bringt SOFORT 145, seit v33.147
 **Noch still:** etwa ein Drittel neuer, frei formulierter Stich-Sätze. „Das Pferd liegt am Boden und schwitzt, auf der Weide wächst Jakobskreuzkraut“ und „Nach dem
 Holundersirup zittert meine Tochter“ bleiben absichtlich still. Das Notfall-Fenster aus der Menü-Suche nennt weiter die 145 zuerst, darunter die 144.
 **Nicht geprüft:** echte Eingaben von Nutzern (wir haben keine und sammeln keine); eine Fachperson hat die Anzeichen nicht gegengelesen; das Vorlesen auf einem echten Telefon;
-eine Anfrage an die echte KI (dass sie eine Anfrage mit einer KI-Zeile am Ende ablehnt, sagt die Dokumentation von Anthropic, gelesen am 24.12.2026).
+die 1'900 Alltagswörter hat niemand gegengelesen, der Mundart spricht; eine Anfrage an die echte KI (dass sie eine Anfrage mit einer KI-Zeile am Ende ablehnt, sagt die Dokumentation von Anthropic, gelesen am 24.12.2026).

@@ -498,7 +498,10 @@ heikle Ja-Nein-Frage zu einer giftigen Art, und die Antwort warnt nirgends (`war
    Aufbau kostet beim ersten Satz rund 100 ms.
    Seit v33.151 („N1f"): **Mundart hat keine Rechtschreibung, aber einen Klang.** `_gsMundartLaut(w, hd)` gibt einem Mundartwort und dem
    hochdeutschen Wort denselben Schluessel; verglichen wird nur mit dem geschlossenen Wortschatz in `_gsMundartKarte()`. Was selbst ein
-   hochdeutsches Wort ist („Kindel", „Haelfte"), steht in `fest` und bleibt stehen. Dazu Rauch und Gas, Medikamente, Knopfbatterien,
+   hochdeutsches Wort ist („Kindel", „Haelfte"), steht in `fest` und bleibt stehen. **Ein Klang ist keine Bedeutung:** „Koerbli" klang wie
+   „chörble" (erbrechen), „Pilz im Koerbli" brachte SOFORT 145. Darum hat die Verkleinerung „-li" ein eigenes Zeichen, zwei Eintraege mit
+   demselben Klang und verschiedener Bedeutung heben sich auf, und Alltagswoerter mit dem Klang eines Zeichens („Raecheli", „Schwiz", „Plaetzli")
+   stehen in `fest`. Wer ein Wort aufnimmt, sieht in N1f, welches Alltagswort dadurch ein anderes wird (Liste `alltag`). Dazu Rauch und Gas, Medikamente, Knopfbatterien,
    Putzmittel auf der Haut. **Ein Zeichen neben einem Giftnamen ist noch kein Notfall** („Ich habe Kopfweh, wann schneide ich die Eibe?"):
    Es braucht `r.ausgesetzt` (angefasst, verwechselt, im Tee, gespritzt …).
    **3a · Stich und Biss** („N1g"): `_gsNotfallStich(t)` sagt '' · 'mensch' · 'tier', die Listen stehen in `_gsNotfallStichRegeln()`. Ein Stich

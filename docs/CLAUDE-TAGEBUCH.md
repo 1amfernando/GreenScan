@@ -3562,7 +3562,16 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 > **Mundart hat keine Rechtschreibung, aber einen Klang** (v33.151). Von 312 Mundart-Notfällen, die 18 fremde Schreiber schrieben, blieben auf v33.147
 > 78 still. Bei 44 fehlte nur ein Wort, oft in einer neuen Schreibweise („gschwulle“, „gschwullä“, „gschwoue“). Statt jede Schreibweise zu sammeln, gibt ein
 > Lautschlüssel dem Mundartwort und dem hochdeutschen Wort denselben Schlüssel. Er sucht nur in einem geschlossenen Wortschatz, und was selbst ein
-> hochdeutsches Wort ist, bleibt stehen: „d Hälfte“ ist nicht „hilft“. Von 256 Schreibweisen in der Sammlung hängen 84 allein am Schlüssel.
+> hochdeutsches Wort ist, bleibt stehen: „d Hälfte“ ist nicht „hilft“. Von 265 Schreibweisen in der Sammlung hängen 89 allein am Schlüssel.
+>
+> **Und ein Klang ist keine Bedeutung** (v33.151, Fund der Koordination vor dem Merge). „Mir hei Pilz im Körbli gsammlet“ brachte SOFORT 145: „Körbli“ verliert die
+> Endung und klingt dann wie „chörble“, erbrechen. „Chörbli = Körbchen“ stand sogar in der Liste, aber zwei Einträge mit demselben Schlüssel vertragen sich nicht, und es
+> gewann der erste. Die eigenen 252 harmlosen Sätze hatten es nicht gesehen; in keinem kommt ein Körbli vor. Drei Lehren:
+> 1. **Wer Wörter nach Ähnlichkeit übersetzt, prüft den Alltag, nicht nur den Notfall.** Zwei Listen mit rund 1'900 Alltagswörtern fanden gut 30 weitere
+>    Verwechslungen: „Rächeli“ (röcheln), „Schwiz“ (schwitzen), „Plätzli“ (plötzlich), „ds Tablet“ (Tablette), „grüblet“ (kribbelt), „Chörbel“ (erbrechen).
+> 2. **Ein Schlüssel mit zwei Bedeutungen übersetzt nichts.** Lieber kein Wort als das falsche: Die erste Lesung, ohne Übersetzung, läuft ja weiter.
+> 3. **Vor dem Ausnehmen eines Worts zählen, wer es im Notfall braucht.** „Schnurre“ ist die Katze und das Maul: „sini Schnurre isch mega gschwulle“ schrieb ein fremder
+>    Schreiber über einen Wespenstich. Ausgenommen ist darum nur „am schnurre“.
 >
 > **Ein Vorgabewert, den niemand geprüft hat, sieht aus wie eine Messung** (v33.142). 1'383 von 4'570 Einträgen stammen aus
 > einer Buch-Einlese, alle mit `tox: 0`, darunter Tabak, Kaiserkrone und die Gelbe Narzisse. v31.90 hatte sie als `_unverified` markiert
