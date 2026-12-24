@@ -150,6 +150,8 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     nennt der Rat die Telefon-Einstellungen, in einem Browser ohne Kamera Chrome und Safari. 9 Gegenproben, jede einzeln rot.
 19. ✅ v33.165 (`scan_check` „EXIF · Datum und Ort gehören EINEM Foto“) — **Datum und Ort eines Galeriefotos galten für jedes weitere Kamerafoto.** Im Auftrag an die KI, in der
     Prüfung der Jahreszeit und auf der Karte. Bärlauch im Dezember bekam so „Passt zur Jahreszeit“ statt einer Warnung. Jetzt reisen die Angaben mit ihrem Foto.
+20. ✅ v33.166 (`scan_check` „Zweites Foto“, `sicherheit_check` „Abmelden · Scanner“) — **Nach „Zweites Foto“ ging das alte Foto unbemerkt mit dem nächsten mit**, drei Minuten
+    lang und auch bei einer anderen Pflanze. Jetzt geht es nur mit, solange der Scanner es zeigt, und „Andere Art“ nimmt es heraus.
 
 ## Offen — Lina
 
