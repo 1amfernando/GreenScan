@@ -228,7 +228,8 @@ const BREITEN = [412, 320];
       }
       if (ende > 0 && quelleTxt.slice(re.lastIndex, ende).indexOf('openModal(') >= 0) out.push(m[1]);
     }
-    return [...new Set(out)].sort();
+    // Linas Fenster geht ueber `_gsNlOpen` auf, nicht ueber `openModal(` — die Regel oben sieht es nicht (Foto-Bruecke)
+    return [...new Set(out)].sort().concat(['gsLinaFotoWegOeffnen']);
   })();
   // Der Oeffner laeuft im Seitenkontext und liefert einen SELEKTOR auf das
   // geoeffnete Fenster zurueck — Sperren werden ERFUELLT, nicht umgangen.
