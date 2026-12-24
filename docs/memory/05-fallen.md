@@ -687,3 +687,12 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Zeitangabe rechnet mit genau der Zeit, die er nennt, und zaehlt nur, was wirklich so alt ist.
 - **24.12.2026 (v33.164)** In jedem Pruefstand antwortet kein Server. Eine Warnung, die nur dort zu Recht steht, sieht auf jedem Bildschirmfoto aus wie die Umgebung. Wer eine
   Warnung prueft, braucht einen Start gegen einen Server, der Ja sagt, und einen gegen einen, der Nein sagt.
+- **24.12.2026 (v33.165)** Nach einem Galeriefoto vom April rechnete jedes Kamerafoto derselben Sitzung mit April und mit dem Ort des Galeriefotos: `gsScanDatei` setzte `_gsScanExif`,
+  niemand nahm es zurueck. Bei Baerlauch im Dezember stand „Passt zur Jahreszeit“ statt „Ausserhalb der Saison ist eine Verwechslung wahrscheinlicher“. Regel: Was zu EINEM Foto
+  gehoert, reist mit dem Foto (Parameter); und ein Fall, der einen Zustand selbst aufraeumt, sieht nie, dass die App es nicht tut.
+- **24.12.2026 (v33.165)** Der Hinweis „Standort nicht ermittelt“ hing mit z-index 5000 an `<body>`: im Scanner ueber Ausloeser und Galerie, bei Lina ueber dem Eingabefeld. `android_check`
+  fuehrte ihn als „Leiste am Rand, deckt nichts zu“. Regel: Was zu EINEM Bildschirm gehoert, wohnt in diesem Bildschirm; und „deckt nichts zu“ ist eine Messung (`elementFromPoint`
+  ueber die Knoepfe darunter), keine Beschreibung.
+- **24.12.2026 (v33.165)** Die App fragte in den ersten vier Sekunden viermal nach dem Standort, dreimal davon hinter dem Startbild, auch auf dem Anmeldebildschirm und beim Start im
+  Scanner. Ein „Blockieren“ dort gilt fuer immer. Regel: eine Berechtigung wird erst gefragt, wenn die Person sieht, wofuer, und der Knopf danach fuehrt an einen Ort, an dem es
+  auch ohne sie weitergeht. Und: „der Bildschirm ist aktiv“ heisst nicht „die Person sieht ihn“ (`_gsStartseiteZuSehen`: Startbild, Anmeldung, Tour).

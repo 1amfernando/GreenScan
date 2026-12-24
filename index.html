@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.164.20261224">
+<meta name="app-version" content="33.165.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -91227,6 +91227,18 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.165', date: '24.12.2026',
+      headline: 'Das richtige Datum im Scanner, und der Standort-Hinweis steht nicht mehr im Weg',
+      summary: 'Wer ein Foto aus der Galerie bestimmte und danach mit der Kamera fotografierte, bekam für das neue Foto das Datum und den Ort des alten. Die Prüfung sagte dann zum Beispiel „Passt zur Jahreszeit“, obwohl eine Verwechslung wahrscheinlicher ist. Jetzt gelten Datum und Ort nur noch für das Foto, aus dem sie stammen. Und wer den Standort nicht freigibt, sah auf jedem Bildschirm ein Band, im Scanner über dem Auslöser, bei Lina über dem Eingabefeld. Der Hinweis steht jetzt nur noch auf der Startseite und führt zur Ortswahl; mit ✕ bleibt er 30 Tage weg. Nach dem Standort fragt die App erst, wenn du die Startseite siehst, und höchstens einmal je Start.',
+      user_summary: 'Nach einem Galeriefoto rechnet die Kamera wieder mit heute, und der Standort-Hinweis verdeckt nichts mehr.',
+      user_items: [
+        {emoji:'📅', bold:'Der richtige Tag:', text:' Datum und Ort aus einem Galeriefoto gelten nur für dieses Foto.'},
+        {emoji:'⚠️', bold:'Die Warnung kommt wieder:', text:' Ausserhalb der Saison sagt der Scanner, dass eine Verwechslung wahrscheinlicher ist.'},
+        {emoji:'📍', bold:'Ort wählen:', text:' Ein Tipp auf den Hinweis öffnet die Ortswahl, auch ohne Standort-Freigabe.'},
+        {emoji:'📷', bold:'Freie Sicht:', text:' Auslöser, Galerie und Linas Eingabefeld sind nicht mehr verdeckt.'},
+      ]
+  },
+  {
     v: 'v33.164', date: '24.12.2026',
       headline: 'Keine falsche Warnung mehr auf der Startseite',
       summary: 'Auf der Startseite stand „Änderungen sind seit über 24 Stunden nicht gesichert“, obwohl alles gesichert war: bei jedem neuen Konto kurz nach dem ersten Start und bei allen, die nach mehr als einem Tag wiederkamen. Jetzt steht die Warnung nur noch da, wenn eine Änderung wirklich so lange wartet und der Server sie nicht annimmt. Sobald alles gesichert ist, verschwindet sie von selbst.',
@@ -91428,16 +91440,6 @@ window.GS_RELEASES = [
       user_items: [
         {emoji:'⚠️', bold:'Mehr Warnungen:', text:' Nennt eine Antwort eine giftige Pflanze harmlos oder gibt sie zum Sammeln frei, steht öfter ein Hinweis darüber.'},
         {emoji:'🌍', bold:'Mehr Sprachen:', text:' Lina kennt dabei jetzt viele Giftpflanzen auch unter ihrem französischen, italienischen, englischen und spanischen Namen.'},
-      ]
-  },
-  {
-    v: 'v33.145', date: '24.12.2026',
-      headline: 'Die Android-App sagt dir, wenn es eine neue Version gibt',
-      summary: 'Android-App: Sie trägt ihre Fassung im Paket und merkte bisher nichts von einer neueren. Jetzt fragt sie green-scan.ch kurz nach dem Start und beim Zurückkommen, höchstens alle sechs Stunden, welche Version dort liegt. Ist sie neuer, erscheint ein Hinweis mit „Herunterladen“, dazu eine Zeile in den Einstellungen. Übertragen wird dabei nichts über dich. Im Browser ändert sich nichts, dort kommen Updates wie bisher von selbst. Prüfstand: apk_check P9 und A10.',
-      user_summary: 'Für die Android-App: Sie meldet künftig selbst, wenn eine neue Version bereitliegt. Im Browser kommen Updates weiter von selbst.',
-      user_items: [
-        {emoji:'📲', bold:'Android-App:', text:' Ein Hinweis zeigt dir die neue Version, ein Tipp auf „Herunterladen“ holt sie.'},
-        {emoji:'🤫', bold:'Ohne zu stören:', text:' Tippst du den Hinweis weg, bleibt er einen Tag still. Über eine laufende Arbeit legt er sich nicht.'},
       ]
   },
 ];
@@ -91650,7 +91652,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.164';
+var GS_VERSION = 'v33.165';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

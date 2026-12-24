@@ -148,6 +148,8 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Personen, die schon einmal erlaubt hatten. Jetzt steht es auf jedes Nein da, mit einem ✕ hinaus und im Dunkelmodus lesbar. Ein Satz je
     Grund (`_gsKamGrund`) für alle sechs Wege zur Kamera; vorher stand in fünf davon englischer Text oder „Kein Stream“. In der Android-App
     nennt der Rat die Telefon-Einstellungen, in einem Browser ohne Kamera Chrome und Safari. 9 Gegenproben, jede einzeln rot.
+19. ✅ v33.165 (`scan_check` „EXIF · Datum und Ort gehören EINEM Foto“) — **Datum und Ort eines Galeriefotos galten für jedes weitere Kamerafoto.** Im Auftrag an die KI, in der
+    Prüfung der Jahreszeit und auf der Karte. Bärlauch im Dezember bekam so „Passt zur Jahreszeit“ statt einer Warnung. Jetzt reisen die Angaben mit ihrem Foto.
 
 ## Offen — Lina
 
@@ -737,6 +739,10 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 8. ✅ v33.164 (`sync_check` „Klemmt · der echte Weg“, „Klemmt · der echte Start“) — **Fehlalarm zur Sicherung:** „2 Änderungen sind seit über 24 Stunden nicht
    gesichert“ stand bei jedem neuen Konto und bei jeder Rückkehr nach mehr als einem Tag, und die Zeile blieb, als alles oben war. Jetzt zählt das Alter der ältesten
    offenen Änderung, erst wenn der Server in dieser Sitzung etwas abgelehnt hat, und die Zeile geht mit dem Stand. 10 Gegenproben, jede einzeln rot.
+9. ✅ v33.165 (`nutzersicht_check` E25, E25b) — **Standort unbekannt:** Die App fragte hinter Startbild und Anmeldebildschirm und danach bei jedem Wechsel auf die Startseite; das Band
+   „Standort nicht ermittelt“ lag im Scanner über Auslöser und Galerie und bei Lina über dem Eingabefeld, „Erlauben“ tat bei gesperrtem Standort nichts, ✕ hielt nicht, und
+   ein gesetzter Ort nahm es nicht weg. Jetzt: gefragt wird auf der Startseite und je Start einmal, das Band wohnt dort, führt zu „Mein Standort“ und geht mit dem Ort.
+   Offen: der Satz „ausschliesslich lokal“ in diesem Fenster stimmt nicht (der Ort reist im Konto-Stand); den Wortlaut entscheidet Fernando.
 
 ## Gegnerische Prüfung (16.11.2026, Pakete 7891b1d..d030e40)
 

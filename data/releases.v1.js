@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.145', date: '24.12.2026',
+      headline: 'Die Android-App sagt dir, wenn es eine neue Version gibt',
+      summary: 'Android-App: Sie trägt ihre Fassung im Paket und merkte bisher nichts von einer neueren. Jetzt fragt sie green-scan.ch kurz nach dem Start und beim Zurückkommen, höchstens alle sechs Stunden, welche Version dort liegt. Ist sie neuer, erscheint ein Hinweis mit „Herunterladen“, dazu eine Zeile in den Einstellungen. Übertragen wird dabei nichts über dich. Im Browser ändert sich nichts, dort kommen Updates wie bisher von selbst. Prüfstand: apk_check P9 und A10.',
+      user_summary: 'Für die Android-App: Sie meldet künftig selbst, wenn eine neue Version bereitliegt. Im Browser kommen Updates weiter von selbst.',
+      user_items: [
+        {emoji:'📲', bold:'Android-App:', text:' Ein Hinweis zeigt dir die neue Version, ein Tipp auf „Herunterladen“ holt sie.'},
+        {emoji:'🤫', bold:'Ohne zu stören:', text:' Tippst du den Hinweis weg, bleibt er einen Tag still. Über eine laufende Arbeit legt er sich nicht.'},
+      ]
+  },
+  {
     v: 'v33.144', date: '23.12.2026',
       headline: 'Die Notfall-Erkennung irrt sich seltener',
       summary: 'Sicherheit: Lina, der Scan-Chat, der Chat ohne Internet und die Menü-Suche erkennen mehr echte Notfälle und schlagen seltener falsch an. Neu erkannt werden unter anderem „Mein Kind erstickt“, „Er ist bewusstlos“, „Mein Kind hat Krämpfe“, „Meine Tochter ass drei rote Beeren“, Mundart und Stichworte wie „Kind Tollkirsche 2 Jahre“, dazu die üblichen Namen vieler Giftpflanzen auf Französisch, Italienisch, Englisch und Spanisch. Redensarten („Ich könnte kotzen, so teuer ist der Dünger“) lösen keinen Alarm mehr aus, und „Wir haben unter der Eibe zu Mittag gegessen“ bekommt nur noch den ruhigen Hinweis. Steht in einem Satz beides, zählt der Notfall. Die Menü-Suche wartet mit dem Notfall-Eintrag, bis der Satz fertig getippt ist.',

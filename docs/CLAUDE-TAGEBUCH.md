@@ -218,6 +218,33 @@ Pflanzenlisten (Migration, nicht angewandt). Die eine neue Regel: **Rechnung →
 → Sieb → Anzeige** — ein Filter ist ein Sieb auf dem Ergebnis, nie eine
 Bedingung in der Rechnung, sonst stimmt „N von M" nicht und Lina wird blind.
 
+> **Was zu einem Foto gehört, reist mit dem Foto** (v33.165). Seit v32.00 liest der Scanner aus einem Galeriefoto, wann und wo es entstand, und legte es in `window._gsScanExif`. Die Kamera setzte
+> diese Variable nie, und niemand nahm sie zurück: Wer ein Ferienfoto vom April bestimmte und danach draussen fotografierte, bekam „April“ und den Ferienort in den Auftrag an die KI, in
+> die Vorauswahl, in die Prüfung und auf die Karte. Bei Bärlauch im Dezember stand „✓ Passt zur Jahreszeit“, wo „⚠ Ausserhalb der Saison ist eine Verwechslung wahrscheinlicher“ hingehört.
+> Drei Lehren:
+> 1. **Eine Angabe über EIN Ding gehört in den Aufruf, nicht in eine Variable daneben.** `analyzeImage` nimmt sie als `opts.exif` und schreibt bei jedem Scan, was gilt, auch „nichts“.
+>    Ein neuer Weg zum Scan erbt damit keine fremden Angaben, auch wenn ihn jemand vergisst.
+> 2. **Der zweite Versuch mit demselben Foto braucht dieselben Angaben.** „Nochmal versuchen“ und „Trotzdem bestimmen“ sind neue Aufrufe. Wer nur zurücksetzt, macht aus dem
+>    Juli-Foto beim zweiten Versuch eines von heute.
+> 3. **Ein Fall, der selbst aufräumt, misst das Aufräumen des Falls.** Drei Fälle arbeiteten mit dieser Variablen. Jeder setzte sie selbst und räumte sie selbst weg, keiner ging danach mit
+>    der Kamera weiter. Der neue geht zehn Scans hintereinander und räumt nicht auf.
+>
+> Prüfstand: `scan_check` „EXIF · Datum und Ort gehören EINEM Foto“, 6 Gegenproben.
+
+> **Eine Berechtigung fragt man dort, wo man sieht, wofür — und ein Band gehört in den Bildschirm, über den es spricht** (v33.165). Beim Durchgehen als ganz neue
+> Person gemessen: In den ersten vier Sekunden fragte die App viermal nach dem Standort, dreimal davon hinter dem Startbild, auch auf dem Anmeldebildschirm. Wer da „Blockieren“
+> tippt, sperrt ihn für immer. Danach stand auf jedem Bildschirm ein Band „Standort nicht ermittelt“, im Scanner über Auslöser und Galerie, bei Lina über dem Eingabefeld. Sein Knopf „Erlauben“ tat bei
+> gesperrtem Standort nichts, nach ✕ kam es beim nächsten Wechsel auf die Startseite wieder, und es blieb sogar stehen, wenn der Ort gesetzt war. Sechs Lehren:
+> 1. **Ein Hinweis am `<body>` mit hohem z-index ist auf jedem Bildschirm zu Hause.** In `#screen-home` verschwindet er mit dem Bildschirm, ohne eine Regel je Tab.
+> 2. **„Deckt nichts zu“ stand als Grund in einem Prüfstand.** Es war eine Beschreibung der Startseite, niemand hatte den Scanner darunter angesehen.
+> 3. **Ein Knopf für eine Berechtigung braucht einen Weg für das Nein.** „Ort wählen“ öffnet das Fenster mit GPS, Eintippen und Schnellauswahl; das geht immer.
+> 4. **Ein Nein gilt.** Vorher fragte jeder Wechsel auf die Startseite neu. Jetzt je Start einmal, es sei denn, der Browser hat die Erlaubnis.
+> 5. **Eine Frist, die eine Antwort verwirft, muss die späte Antwort noch annehmen.** Wer länger als acht Sekunden überlegte und dann „Zulassen“ tippte, sah weiter Zürich.
+> 6. **„Die Startseite ist aktiv“ heisst nicht „die Person sieht sie“.** Die erste Fassung prüfte nur Anmeldung und Tour und fragte beim Start mit `?screen=scanner` trotzdem: Der
+>    Wechsel in den Scanner kommt erst nach 1,6 Sekunden, das Wetter lud schon nach 1,4. Gefunden hat es die Nachfrage der Koordination, wen die App nie fragen darf.
+> Prüfstand: `nutzersicht_check` E25 (das Band) und E25b (die Frage), ausgeliefert unter `https://green-scan.ch`, mit antwortendem Server; 17 Gegenproben. Beide Hälften sind eigene
+> Commits: Jede lässt sich allein zurücknehmen, und jeder Fall misst nur seine.
+
 ## 4d · Die Android-Huelle — `android/`, Anleitung in `android/README.md`
 
 Seit v33.49 gibt es GreenScan als **APK**. Wer daran arbeitet, muss fuenf Dinge
@@ -2813,6 +2840,11 @@ einem untergeschobenen Token. 188 Fälle in 23 Dateien (Stand 16.11.2026).
 > neue nicht. Wer zählt, setzt den Ab-Punkt im selben `evaluate` direkt vor den Aufruf (`const ab = W.urls.length`) und
 > weiss, ob der Weg bis zur Zählung nur Mikroaufgaben hat — ein `setTimeout` darin lässt wieder fremde Zeitgeber herein
 > (Brett 7706, der GPS-Fall). **Und wer eine Wackel-Stelle sucht, stellt die Lücke HER**, statt auf Last zu hoffen.
+>
+> **Und eine feste Pause nach dem Start ist eine Wette gegen die Zeitgeber der App** (v33.165). `offline_check` wartete drei Sekunden und begann dann mit der Warteschlange; die App leert
+> dieselben Körbe selbst nach 3,5 s (Scans) und 4,2 s (Fotos). Unter Last fiel mal der eine Fall um, mal der andere, und jedes Mal klang die Klage nach einem Fehler der App („Upload gelang,
+> die Adresse steht nur im Arbeitsspeicher“). Nachgestellt mit einem Flush, der gerade läuft: genau dieselben vier Klagen. Ein Fall, der eine Aufgabe der App selbst auslöst, beginnt erst,
+> wenn sie ihre eigenen Zeitgeber durch hat — und wartet darauf mit einem Zeitgeber der SEITE: Der kommt nach allen früheren dran, gleich wie langsam der Rechner ist.
 
 **`edge_check.js` (seit v33.59) fragt, ob die Edge-Functions halten, was sie
 über ihre Tore sagen.** 80 Fälle in neun Dateien unter `scripts/edge/` (Stand 19.11.2026; 80_pilz seit v33.64). Deno gibt es hier
