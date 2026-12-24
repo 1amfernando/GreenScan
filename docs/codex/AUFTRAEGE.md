@@ -220,3 +220,81 @@ Ein CI-Lauf dauert rund 27 Minuten und bremst jede Version. Miss die Dauer je Pr
 warten statt feste Pausen, den Browser einmal starten, unabhängige Fälle gleichzeitig (Idee `2026-12-21-f7ef0575`). Kein Fall fällt weg, keiner wird
 weicher: Baue für jeden geänderten Fall den alten Fehler einmal ein, er muss weiter rot werden. Dazu `2026-12-23-27f30859` und die fehlenden
 Fälle aus Auftrag 11. `.github/` bleibt unberührt; braucht es dort etwas, schreib den Vorschlag in die Antwort. Vorher und nachher in Minuten.
+
+# Schwere Pakete: Planer, 3D, Scanner, Lina (24.12.2026, C2 und C3)
+
+Jedes davon darf viele Stunden dauern. So gehst du vor:
+- **Zuerst messen:** ein Skript unter `docs/codex/mess/`, das den heutigen Stand in Zahlen fasst. Ohne Verbesserung dieser Zahl kein PR.
+- **Dann ein Entwurf** von höchstens einer Seite in `docs/codex/entwurf/<Nummer>.md`: zwei Wege, welcher gewinnt und warum. Du entscheidest selbst.
+- **In Etappen bauen,** jede für sich brauchbar, geprüft und gesichert, ein PR je Etappe. Zerlege alles, was grösser als 600 Zeilen wird.
+- **Eigene Funktionen, wenige Aufrufstellen.** Eine Rechnung gibt es nur einmal: Klima, Wasser und Ernte kommen aus `gsWelt`, die Sonne aus `gsP4Sonne`,
+  ob ein Paar passt aus `gsP4Paar`, die Sperre für giftige Namen aus `_gsP4Sperre`. Keine neue Bibliothek, keine neue ausgelieferte Datei.
+- **Gegenprüfung vor dem PR:** Suche eine Stunde lang Eingaben, die deine eigene Lösung brechen. Was du findest, wird ein Fall.
+- Jede Zahl auf dem Bildschirm ist gerechnet oder belegt. Was das Modell nicht weiss, steht als Satz da.
+Vorher lesen: `docs/PLANER-V4.md`, `docs/GARTEN-3D.md`, `docs/VORAUSSICHT.md`, Tagebuch §4a und §4b. Prüfstände: `planer_check`, `contrast_check`, `perf_check`.
+
+## 35 · Den Planer angreifen: 10'000 zufällige Gärten (C2)
+Heute prüfen 240 Pläne den Rechenkern. Bau einen Zufallstest mit festem Startwert, der Gärten erzeugt, wie Menschen sie haben: L-Form, 40 cm Balkonkasten,
+2000 m über Meer, Schattenhof, neun Bestandsbeete, 30 Wünsche, Allergie plus Gericht, Zeitraum über den Jahreswechsel, fünf Sprachen. Je Plan gelten Regeln, die
+**eigenständig nachgerechnet** werden, nicht mit den Funktionen des Planers: Nichts überlappt, alles liegt im Umriss, kein Gegenspieler innerhalb 50 cm
+zur selben Zeit, keine ausgeschlossene Kultur, auch nicht als Nachkultur, kein giftiger Name, Mengen und Kilo stimmen mit den Plätzen überein, jeder Termin liegt im Fenster,
+gleiche Eingabe ergibt gleichen Plan. Dazu Vergleiche: mehr Fläche gibt nie weniger Ertrag, ein Wunsch weniger verletzt nie einen anderen. Jeden Verstoss auf den kleinsten
+Garten verkleinern, der ihn noch zeigt, dann beheben. Eine schnelle Auswahl unter einer Minute kommt in `planer_check`.
+
+## 36 · Der beste Platz, nicht der erste (C2)
+`_gsP4Setzen` sucht mit festem Startwert und hört irgendwann auf. Wie weit ist das Ergebnis vom Bestmöglichen entfernt? Schreib für kleine Beete (bis acht
+Kulturen) einen exakten Löser als Massstab und miss den Abstand über 500 Gärten. Dann verbessere die Suche, etwa mit Verbesserungszügen (tauschen, spiegeln, verschieben, Beet
+wechseln), schneller Neubewertung nur des Geänderten und einem Zeitbudget. Ziel: Abstand mindestens halbiert, kein Garten schlechter als vorher, höchstens 0,8 s auf
+vierfach gedrosseltem Prozessor. Die Rechnung läuft in kurzen Stücken, damit die Seite nie länger als 50 ms steht. „Warum hier?“ nennt weiter nur wahre Gründe.
+
+## 37 · Der Garten über vier Jahre (C2)
+Heute endet der Plan nach einem Jahr und nennt nur einen Satz für das nächste. Bau den Mehrjahresplan: vier Jahre, jedes Beet, mit Nährstoffbedarf (`GS_P4_BAU`), Anbaupausen je
+Familie (jede Zahl mit Quelle), Mehrjährigem, das stehen bleibt, Gründüngung und den Wünschen in jedem Jahr. Das ist eine Suche über alle Jahre
+gemeinsam: Jahr für Jahr einzeln zu planen, führt in Sackgassen. Zeig das mit einem Beispiel. Ansicht: ein Jahresregler im Beetplan und in der Simulation, je Beet die Kette der
+Kulturen mit Grund. Bestand und Vorgeschichte zählen als Jahr 0. Speichern im Plan selbst, alte Pläne öffnen unverändert. Dazu der offene Punkt aus
+`docs/PLANER-V4.md` §5: Der Kalender kennt auch Vor- und Nachkulturen.
+
+## 38 · Wenn es anders kommt: umplanen mitten in der Saison (C2)
+Der Hagel nimmt die Salate, die Tomaten sind drei Wochen zu spät, ein Beet bleibt leer. Auf Knopfdruck rechnet der Planer den **Rest** des Jahres neu: Was steht, bleibt; was
+vorbei ist, bleibt vorbei; geändert wird so wenig wie möglich, und jede Änderung steht mit Grund da. Drei Vorschläge mit gemessenem Unterschied (Kilo, Wasser, Arbeit),
+Rückgängig in einem Schritt. Der Garten merkt von selbst, dass Wirklichkeit und Plan auseinanderlaufen (Pflanzdatum, erledigte Aufgaben, Messwerte), und fragt höchstens
+einmal. Prüfe mit 300 erzeugten Zwischenfällen, dass nie eine stehende Pflanze verschwindet oder doppelt steht.
+
+## 39 · 3D, das auf einem alten Telefon flüssig läuft (C3)
+Miss zuerst für fünf Gärten (6, 40, 150, 400 und 1000 Pflanzen): Zeit bis zum ersten Bild, Zeichenaufrufe, Dreiecke, Arbeitsspeicher, Bilddauer bei gedrosseltem Prozessor,
+Speicher nach zwanzigmal öffnen und schliessen. Dann bau um: gleiche Pflanzen als eine Gruppe (`InstancedMesh` überall, wo es geht), drei Detailstufen ohne sichtbaren
+Sprung, nichts zeichnen, was ausserhalb des Bildes liegt, Schatten nur bei Änderung neu, Aufbau in Stücken mit sofort sichtbarem Beet, alles freigeben beim Schliessen und bei
+verlorenem Grafik-Kontext von selbst neu aufbauen. Ziel: Zeichenaufrufe bei 400 Pflanzen mindestens auf ein Viertel, kein Wachstum im Speicher, Bilder vorher
+und nachher nebeneinander nicht schlechter. Hier rechnet der Browser ohne Grafikkarte: Nenne Aufrufe und Dreiecke als Beleg, die Bildrate nur als Hinweis.
+
+## 40 · Hang, Mauer und Terrasse (C3)
+Das Modell kennt nur flache Gärten, die Schweiz ist es nicht. Gefälle und Richtung am Garten, dazu Stufen und Hochbeete mit Höhe. Es zählt überall, wo es wirkt:
+Sonnenstrahlung auf der geneigten Fläche (Formel und Quelle nennen), Schatten von Mauer und oberer Terrasse, Abfluss und trockener oberer Rand, Wärme an der Südmauer nur,
+soweit belegt. In 3D liegt der Garten wirklich schräg, Pflanzen stehen senkrecht, Tippen und Ziehen treffen weiter richtig. Prüfe gegen Werte von Hand: Südhang 30 Grad an
+der Tagundnachtgleiche, Nordhang im Dezember, flach bleibt bis auf die letzte Stelle wie heute.
+
+## 41 · Das Modell lernt aus deinem Garten (C2)
+`gsWelt` rechnet mit Richtwerten. Jede Ernte, jedes Pflanzdatum und jeder Messwert verrät, wie es in diesem Garten wirklich läuft. Bau eine vorsichtige Anpassung: Reifezeit je Kultur
+und Bodenwasser je Garten, mit Anfangswert aus der Tabelle, der erst mit mehreren Beobachtungen nachgibt, Ausreisser gedämpft, Grenzen fest. Die Anzeige sagt „aus deinen drei
+Ernten“, und ein Tipp setzt zurück. Beweise es mit 500 erzeugten Gärten, deren Wahrheit du kennst: Der Fehler sinkt mit jeder Ernte, und falsche Einträge
+machen es nie schlechter als ohne Anpassung. Lokal rechnen, nichts Neues hochladen.
+
+## 42 · Den Garten mit einem Foto ausmessen (C3)
+Heute tippt man Breite und Länge ein, oder die KI schätzt. Genauer geht es mit Geometrie: Foto öffnen, vier Punkte eines bekannten Rechtecks antippen (Beet, Gehwegplatte, Tür am
+Boden), eine Länge angeben, und die App entzerrt die Bodenebene. Danach sind Umriss, Beete und Wege im Foto antippbar und landen massstäblich im Planer. Zu jeder Länge gehört die
+Unsicherheit, gerechnet aus der Genauigkeit des Fingertipps. Sie sagt Nein, wenn die Punkte zu flach, über Kreuz oder zu nah liegen. Prüfe mit erzeugten Kamerabildern
+(bekannte Höhe, Neigung, Brennweite, Verzerrung), wie gross der Fehler wirklich ist, und schreib ihn hin. Bedienung mit dem Daumen: Lupe unter dem Finger, Punkte nachziehen, Rückgängig.
+Das Foto verlässt das Gerät dafür nicht.
+
+## 43 · Der Scanner stellt die richtige Frage (C3)
+Nach einem Scan bleiben oft zwei, drei Arten übrig. Statt zu raten, soll die App die Frage stellen, die am meisten trennt („Hat der Stiel einen Ring?“, „Riecht das Blatt nach
+Knoblauch?“). Zwei Teile: (1) Merkmalstabelle als Daten für die 60 gefährlichsten Verwechslungen, jedes Merkmal mit wörtlicher Quelle wie in Auftrag 25; (2) die Rechnung, welche
+Frage die Unsicherheit am stärksten senkt, mit „weiss nicht“ als voller Antwort. **Harte Linie:** Eine Antwort darf eine Warnung nie wegnehmen, abschwächen oder eine Art „essbar“
+nennen. Bleibt eine giftige Art möglich, steht sie zuoberst, und es bleibt bei „nicht essen, Kontrolle aufsuchen“. Prüfe jede mögliche Antwortfolge aller 60 Fälle
+durch, nicht nur Beispiele. Bauen darfst du alles, eingeschaltet wird es erst nach meiner Prüfung und Fernandos Ja.
+
+## 44 · Lina rechnet, statt zu raten (C3, erst nach v33.154 auf `main`)
+„Wie viel muss ich morgen giessen?“, „Wann sind meine Tomaten reif?“, „Was passt noch ins leere Beet?“: Die Antworten liegen in `gsWelt`, `gsP4Plan` und dem Garten, Lina
+bekommt sie aber höchstens als Textzeile. Bau eine Schicht, die solche Fragen in de, fr, it, en und es erkennt, die Rechnung ausführt und das Ergebnis mit Herkunft als eigenen Kasten
+über die Antwort stellt, auch ohne Netz. Lina formuliert, sie rechnet nicht: Nennt ihre Antwort eine andere Zahl als der Kasten, gewinnt der Kasten, und das steht da. Ohne
+„Einblick“ geht nichts davon an die KI. Notfall und Gift gehen immer vor. Sammle zuerst 400 echte Frageformen und miss, wie viele richtig erkannt werden, und wie viele falsch.
