@@ -29,7 +29,8 @@ const path = require('path');
 const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/playwright');
 const SEED = require('./_seed.js');
 
-const TABS = ['home','garden','wissen','favs','search','social','market','recipes','remedies','map','scanner'];
+const TABS = ['home','garden','wissen','favs','search','social','market','recipes','remedies','map','scanner','scanner-nein'];
+const TAB_OEFFNEN = require('./_tab_oeffnen.js');
 
 const PRUEFUNG = () => {
   const funde = [];
@@ -190,7 +191,7 @@ const PRUEFUNG = () => {
   // Ein Fenster, das nicht aufgeht, ist ein Fehler — nicht ein leeres Ergebnis.
   let rot = 0;
   for (const t of TABS) {
-    try { await p.evaluate(t => { if (typeof switchTab === 'function') switchTab(t); }, t); } catch (_) {}
+    await p.evaluate(TAB_OEFFNEN, t);
     await p.waitForTimeout(500);
     const f = await p.evaluate(PRUEFUNG);
     jeTab[t] = f.length;

@@ -48,7 +48,7 @@ const path = require('path');
 const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/playwright');
 const SEED = require('./_seed.js');
 // Gegenproben: eine veränderte Kopie der App im Repo-Verzeichnis vermessen (GS_KC_INDEX=_kc_mut.html) und nur
-// einen Teil fahren (GS_KC_NUR=teil1,objektive,teil2,wirkung). Ein Teil-Lauf sagt am Ende, dass er einer ist.
+// einen Teil fahren (GS_KC_NUR=teil1,objektive,erstesmal,teil2,wirkung). Ein Teil-Lauf sagt am Ende, dass er einer ist.
 const INDEX_NAME = process.env.GS_KC_INDEX || 'index.html';
 const INDEX = path.join(__dirname, '..', INDEX_NAME);
 const NUR = (process.env.GS_KC_NUR || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -1436,7 +1436,8 @@ async function objektive(melde, fehler) {
     'Browser-Einstellungen öffnen und Kamera für diese Seite erlauben.', 'Keine Kamera gefunden',
     'Dein Gerät hat keine zugängliche Kamera — bitte Foto hochladen.', 'Kamera wird bereits verwendet',
     'Andere App nutzt die Kamera — bitte dort schliessen.', 'Kamera-Einstellungen nicht unterstützt', 'Bitte Foto hochladen.',
-    'HTTPS erforderlich', 'Kamera funktioniert nur über HTTPS oder localhost.', '🤳 Front-Kamera aktiv', '📷 Rück-Kamera aktiv'];
+    'HTTPS erforderlich', 'Kamera funktioniert nur über HTTPS oder localhost.', 'Dieser Browser gibt die Kamera nicht frei',
+    'Öffne GreenScan in Chrome oder Safari, oder lade ein Foto hoch.', 'Öffne die Telefon-Einstellungen: Apps › GreenScan › Berechtigungen › Kamera erlauben.', '🤳 Front-Kamera aktiv', '📷 Rück-Kamera aktiv'];
   let ohne = null;
   try { ohne = await frist(page.evaluate(([q, s]) => { const g = Object.values(gsI18nMeldungenAusQuelltext(q)); return s.filter(x => g.indexOf(x) < 0); }, [quelle, SAETZE]), 60000, 'der Sammler'); }
   catch (e) { ohne = ['Ausnahme: ' + String(e.message).split('\n')[0]]; }
@@ -1472,6 +1473,9 @@ async function objektive(melde, fehler) {
     //  · `video.srcObject = …` WIRFT bei einer Attrappe, weil sie kein echter
     //    MediaStream ist. Der Linsenwechsel schlug daran fehl, nicht am Code.
     document.documentElement.classList.remove('gs-preauth');
+    // v33.163: Hier fragt der Browser noch. Ohne Gerät sagt er sofort Nein, und darauf zeigt der Scanner jetzt auch beim ersten Mal das Fehlerbild.
+    // Vorher blieb „Kamera wird gestartet…“ stehen, und dieser Teil mass seine Geometrie auf genau diesem Fehler.
+    navigator.mediaDevices.getUserMedia = () => new Promise(() => {});
     try { if (typeof switchTab === 'function') switchTab('scanner'); } catch (_) {}
     const camSec = document.getElementById('cam-section');
     if (camSec) camSec.style.display = 'flex';
@@ -1927,6 +1931,13 @@ async function objektive(melde, fehler) {
     catch (e) { melde('Teil 1b läuft durch', false, 'Ausnahme: ' + e.message.split('\n')[0]); }
   }
 
+  // ═══ Teil 1c · Das erste Mal (v33.163) ═══
+  if (lauf('erstesmal')) {
+    console.log('  --- Teil 1c · Das erste Mal: noch nie erlaubt (ohne gs_cam_perm, der echte Tipp auf den Scanner)');
+    try { await erstesMal(fehler); }
+    catch (e) { melde('Teil 1c läuft durch', false, 'Ausnahme: ' + String(e && e.message || e).split('\n')[0]); }
+  }
+
   // ═══ Teil 2 · die Oberfläche um das Bild (v33.113) ═══
   console.log('  --- Teil 2 · die Oberfläche um das Bild (Kamera-Attrappe des Browsers, nichts selbst gesetzt)');
   let R2 = null;
@@ -2066,6 +2077,99 @@ async function objektive(melde, fehler) {
 // wird am echten Track gemessen (readyState beim Aufruf), und die Hülle um
 // getUserMedia zählt, wie viele Anfragen zugleich offen sind.
 // ════════════════════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════════════════════════
+// Teil 1c · DAS ERSTE MAL (v33.163)
+//
+// Jeder Teil daneben stellt `gs_cam_perm = granted` hin. Diesen Schlüssel hat nur, wer die Kamera schon einmal erlaubt hat. Jede neue Person, und jede, die
+// „Blockieren“ getippt hat, geht über initScanner → showCameraPermDialog. Dort endete ein Nein bis v33.163 in einem Toast mit dem Text des Browsers
+// („Kamera-Zugriff: Requested device not found“), und im Scanner stand weiter „Kamera wird gestartet…“ — für immer. Das gute Fehlerbild gab es längst.
+// Wer eine Sperre im Prüfstand stellt, braucht EINEN Fall, der sie nicht stellt.
+// Ausgeliefert wird das Repo unter https://green-scan.ch: Unter file: und http: heisst jeder unbekannte Fehler „HTTPS erforderlich“.
+// ════════════════════════════════════════════════════════════════════════════
+async function erstesMal(sammel) {
+  const fs = require('fs'), ROOT = path.join(__dirname, '..');
+  const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' }), page = await ctx.newPage();
+  page.on('pageerror', e => sammel.push('Teil 1c: ' + e.message.split('\n')[0]));
+  await page.route('**', r => {
+    const u = new URL(r.request().url()); if (u.origin !== 'https://green-scan.ch') return r.abort();
+    const f = u.pathname === '/' ? INDEX : path.join(ROOT, decodeURIComponent(u.pathname));
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
+    return r.fulfill({ status: 200, contentType: TYP[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
+  });
+  await page.addInitScript(SEED);
+  await page.addInitScript(() => {
+    const K = window.__km = { nein: null, warte: 0, fragen: 0, toasts: [] }, md = navigator.mediaDevices;
+    md.getUserMedia = async () => {
+      K.fragen++; if (K.warte) await new Promise(r => setTimeout(r, K.warte));
+      if (K.nein) throw Object.assign(new Error(K.nein[1]), { name: K.nein[0] });
+      const c = document.createElement('canvas'); c.width = 64; c.height = 48; const g = c.getContext('2d'); setInterval(() => { g.fillStyle = '#' + (Math.random() * 4095 | 0).toString(16).padStart(3, '0'); g.fillRect(0, 0, 64, 48); }, 100); return c.captureStream(10);
+    };
+  });
+  await page.goto('https://green-scan.ch/', { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(() => typeof initScanner === 'function' && typeof openDiagCamera === 'function', null, { timeout: 60000 }); await page.waitForTimeout(2500);
+
+  const r = await page.evaluate(async () => {
+    const K = window.__km, aus = { nein: [], wege: [] }, warte = (ms) => new Promise(x => setTimeout(x, ms)), el = (id) => document.getElementById(id);
+    const da = (x) => !!x && x.getClientRects().length > 0 && getComputedStyle(x).visibility !== 'hidden';
+    new MutationObserver(() => { document.querySelectorAll('.gs-toast,#gs-toast').forEach(t => { const s = t.textContent.trim(); if (s && K.toasts[K.toasts.length - 1] !== s) K.toasts.push(s); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    document.documentElement.classList.remove('gs-preauth');
+    // Meldungen stehen in einer Schlange: vor jeder Lage leeren, sonst zeigt sie die der vorigen
+    const still = () => { clearTimeout(_gsToastTimer); _gsToastQueue.length = 0; _gsToastActive = false; _gsToastCurKey = ''; if (_gsToastEl) { _gsToastEl.classList.remove('show'); _gsToastEl.innerHTML = ''; } K.toasts.length = 0; };
+    const meldungen = () => K.toasts.concat(_gsToastQueue.map(x => x[0] && x[0].title ? x[0].title + ' ' + x[0].body : String(x[0])));
+    // Der Stand einer Person, die noch nie erlaubt hat
+    const neu = async (nein, frist) => { switchTab('home'); await warte(300); ['gs_cam_perm', 'gs_perm_camera'].forEach(k => localStorage.removeItem(k)); cameraPermGranted = false; try { gsPermState.camera = 'prompt'; } catch (_) {} K.nein = nein; K.warte = frist || 0; K.fragen = 0; still(); };
+    const bild = () => { const lade = el('sr-loading'), up = el('upload-section'), uz = up.querySelector('.uz-sub'); return {
+      startet: !lade.classList.contains('hidden') && da(lade) && /gestartet|vorbereitet/.test(lade.textContent), hochladen: da(up), titel: da(up) && uz && uz.querySelector('b') ? uz.querySelector('b').textContent : '',
+      text: da(up) && uz ? uz.textContent : '', erneut: da(el('sr-retry-cam')), kamera: da(el('cam-section')), toasts: meldungen(), fragen: K.fragen }; };
+    for (const n of [['NotAllowedError', 'Permission denied'], ['NotFoundError', 'Requested device not found'], ['NotReadableError', 'Could not start video source'], ['AbortError', 'Starting videoinput failed']]) {
+      await neu(n); switchTab('scanner'); await warte(1700); const x = bild();
+      // Die Tab-Leiste ist auf dem Scanner ausgeblendet: Ein sichtbarer Knopf muss hinausführen, und er muss wirken
+      const zu = [...document.querySelectorAll('#upload-section button')].find(k => da(k) && /schliessen/i.test(k.getAttribute('aria-label') || '')), q = zu && zu.getBoundingClientRect(), oben = zu && document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+      if (zu && zu.contains(oben)) { zu.click(); await warte(150); } aus.nein.push(Object.assign({ fehler: n[0], roh: n[1], zurueck: _gsCurrentTab }, x));
+    }
+    // … danach erlaubt die Person die Kamera und tippt „erneut öffnen“
+    await neu(['NotAllowedError', 'Permission denied']); switchTab('scanner'); await warte(1700); const vorher = bild(); K.nein = null; if (vorher.erneut) el('sr-retry-cam').click(); await warte(3200);
+    aus.erneut = { vorher: vorher.titel, live: !!stream && stream.getTracks().some(x => x.readyState === 'live'), kamera: da(el('cam-section')), hochladen: da(el('upload-section')), startet: bild().startet };
+    // Scanner verlassen, bevor der Browser antwortet
+    await neu(['NotAllowedError', 'Permission denied'], 1500); switchTab('scanner'); await warte(1300); const offen = K.fragen; switchTab('home'); still(); await warte(1900);
+    aus.verlassen = { offen, toasts: meldungen(), tab: _gsCurrentTab, hochladen: el('upload-section').style.display };
+    // In der Android-App steht der Weg in die Telefon-Einstellungen, nicht „Browser“
+    const ua = navigator.userAgent; await neu(['NotAllowedError', 'Permission denied']); Object.defineProperty(navigator, 'userAgent', { value: ua + ' GreenScanApp/33.160', configurable: true }); switchTab('scanner'); await warte(1700); aus.app = bild().text; Object.defineProperty(navigator, 'userAgent', { value: ua, configurable: true });
+    // Die übrigen fünf Wege zur Kamera: Was steht da, wenn eine andere App sie belegt? Erstes Mal und schon erlaubt
+    const N = ['NotReadableError', 'Could not start video source'], feld = (id) => (el(id) || {}).textContent || '';
+    for (const erlaubt of [false, true]) for (const w of ['openDiagCamera', 'openGardenScanCamera']) {
+      await neu(N); cameraPermGranted = erlaubt; if (w === 'openDiagCamera') openModal('modal-diagnosis'); window[w]();
+      for (let i = 0; i < 30 && !meldungen().some(s => !/benötigt|benutzt|braucht/.test(s)); i++) await warte(100);
+      aus.wege.push([w + (erlaubt ? ' (erlaubt)' : ''), meldungen().filter(s => !/benötigt|benutzt|braucht/.test(s)).join(' | ')]); closeModal('modal-diagnosis');
+    }
+    await neu(N); openLightMeter(); await warte(300); await startLightMeasurement(); aus.wege.push(['startLightMeasurement', feld('lux-cat')]); try { closeLightMeter(); } catch (_) {}
+    const p = document.createElement('div'); p.innerHTML = '<div id="p10-measure-status"></div>'; if (!el('p10-measure-status')) document.body.appendChild(p); await gsLightPro10Measure(); aus.wege.push(['gsLightPro10Measure', feld('p10-measure-status')]); p.remove();
+    still(); await gsPPmeasureLuxInline(); await warte(200); aus.wege.push(['gsPPmeasureLuxInline', feld('pp-lux-text') + ' | ' + meldungen().join(' | ')]);
+    // Zuletzt ein Browser ohne Kamera-Schnittstelle (eingebaut in eine andere App)
+    await neu(null); Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true }); switchTab('scanner'); await warte(1700); aus.ohne = bild();
+    return aus;
+  });
+  await b.close();
+
+  const TITEL = { NotAllowedError: 'Kamera-Zugriff verweigert', NotFoundError: 'Keine Kamera gefunden', NotReadableError: 'Kamera wird bereits verwendet', AbortError: 'Kamera nicht verfügbar' };
+  const haengt = r.nein.filter(x => x.startet || !x.hochladen || x.kamera || x.titel !== TITEL[x.fehler] || x.erneut !== (x.fehler !== 'NotFoundError'));
+  melde('Das erste Mal · Sagt die Kamera Nein, steht der Grund da, mit „Foto hochladen“ und „erneut öffnen“ — nicht weiter „Kamera wird gestartet…“', !haengt.length && r.nein.length === 4,
+    !haengt.length ? r.nein.map(x => x.fehler + ' → „' + x.titel + '“').join(' · ') : haengt.map(x => x.fehler + ': ' + (x.startet ? '„Kamera wird gestartet…“ steht immer noch da' : JSON.stringify(x))).join(' | '));
+  const fest = r.nein.filter(x => x.zurueck !== 'home').map(x => x.fehler);
+  melde('Das erste Mal · Vom Fehlerbild führt ein sichtbarer Knopf hinaus (die Leiste unten ist auf dem Scanner ausgeblendet)', !fest.length, !fest.length ? r.nein.length + ' von ' + r.nein.length + ' Lagen: ✕ angetippt → Startseite' : 'kein Weg zurück bei ' + fest.join(' · '));
+  const roh = r.nein.filter(x => x.toasts.concat(x.text).some(s => s.indexOf(x.roh) >= 0)).map(x => x.roh).concat(r.wege.filter(x => /Could not start|Kein Stream/.test(x[1])).map(x => x[0] + ': ' + x[1]));
+  const stumm = r.wege.filter(x => !/Kamera wird bereits verwendet/.test(x[1])).map(x => x[0] + ': ' + (x[1] || 'nichts'));
+  melde('Kein Text des Browsers auf dem Bildschirm: Scanner, Pflanzendoktor, Garten-Scan und die drei Lichtmessungen nennen denselben Grund', !roh.length && !stumm.length && r.wege.length === 7,
+    !roh.length && !stumm.length ? r.wege.length + ' Wege sagen „Kamera wird bereits verwendet“' : 'roh: ' + (roh.join(' · ') || '–') + ' · ohne Grund: ' + (stumm.join(' · ') || '–'));
+  const E = r.erneut, eOk = E.vorher === TITEL.NotAllowedError && E.live && E.kamera && !E.hochladen && !E.startet;
+  melde('Das erste Mal · Erst Nein, dann erlaubt und „Kamera erneut öffnen“: Die Kamera läuft, das Fehlerbild ist weg', eOk, eOk ? '„' + E.vorher + '“ → laufende Kamera' : JSON.stringify(E));
+  const V = r.verlassen, vOk = V.offen === 1 && !V.toasts.length && V.tab === 'home' && V.hochladen !== 'block';
+  melde('Das erste Mal · Scanner verlassen, bevor der Browser antwortet: Danach erscheint nichts mehr', vOk, vOk ? 'die Frage war offen · 0 Meldungen auf der Startseite' : JSON.stringify(V));
+  const O = r.ohne, oOk = O.hochladen && !O.startet && !O.erneut && O.titel === 'Dieser Browser gibt die Kamera nicht frei' && /Telefon-Einstellungen/.test(r.app) && !/Browser/.test(r.app);
+  melde('Das erste Mal · Der Rat passt zum Ort: Ein Browser ohne Kamera nennt Chrome und Safari, die Android-App die Telefon-Einstellungen', oOk, oOk ? '„' + O.text + '“ · „' + r.app + '“' : JSON.stringify([O, r.app]));
+}
+
 async function wirkung() {
   const fs = require('fs');
   const ROOT = path.join(__dirname, '..');

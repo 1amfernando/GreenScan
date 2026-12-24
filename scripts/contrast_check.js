@@ -30,7 +30,8 @@ const FILE = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirna
 // v33.60: ALLE elf Tabs. Bis hierher standen hier neun — `map` und `scanner` fehlten, ohne
 // Grund im Text; render_check, touch_check und a11y_check fuhren seit jeher elf. Erster Lauf
 // ueber die Karte: 3 Stellen hell, 1 dunkel („Bitte kurz warten“ 2,61:1).
-const TABS = ['home','garden','wissen','favs','search','social','market','recipes','remedies','map','scanner'];
+const TABS = ['home','garden','wissen','favs','search','social','market','recipes','remedies','map','scanner','scanner-nein'];
+const TAB_OEFFNEN = require('./_tab_oeffnen.js');
 // v31.77: Fenster mitmessen. Die Grenze aus CLAUDE.md §7.1 („was in einem
 // geschlossenen Fenster steckt, sehen sie nicht") hat mich in v31.76 eine
 // Aenderung kosten lassen, die eine Falschmeldung war — und den einen echten
@@ -262,7 +263,7 @@ async function medianFarben(leser, pngBuffer, punkte) {
     const tabZeilen = [];
     const gestelltZu = [];
     for (const t of (NUR ? [] : (NUR_TABS || TABS))) {
-      try { await p.evaluate(t => switchTab(t), t); } catch (e) {}
+      await p.evaluate(TAB_OEFFNEN, t);
       await p.waitForTimeout(700);
       // v33.60: der GANZE Tab, nicht nur sein erster Bildschirm. Bis hierher stand
       // hier `window.scrollTo(0, 0)` und EIN Bild von 412×915 — alles unterhalb der
