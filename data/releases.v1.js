@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.139', date: '23.12.2026',
+      headline: 'Im Notfall steht die 145 bei Lina immer sichtbar da',
+      summary: 'Sicherheit: Wer Lina einen Vergiftungsnotfall schrieb, bekam die Nummer 145 zwar ins Gespräch, sah sie aber nicht in jedem Fall. War im Lina-Fenster gerade „👤 Profil“ offen, blieb das Profil stehen und verdeckte das Gespräch. Und auf kleinen Telefonen rollte das Gespräch so weit nach unten, dass die Zeile mit der Nummer über dem Rand stand. Jetzt schliesst Senden das Profil, und das Fenster beginnt mit der Nummer, bis eine andere Frage kommt. An der Erkennung eines Notfalls und an dem, was an die KI geht, ändert sich nichts.',
+      user_summary: 'Schreibst du Lina von einer Vergiftung, siehst du die Nummer 145 jetzt sofort, auf jedem Telefon.',
+      user_items: [
+        {emoji:'🆘', bold:'Notruf 145:', text:' steht bei einem Notfall sofort sichtbar im Lina-Fenster und bleibt dort, auch wenn Lina danach antwortet. Auf kleinen Telefonen war die Zeile bisher aus dem Bild gerollt.'},
+        {emoji:'👤', bold:'Profil bei Lina:', text:' schliesst sich, sobald du etwas schickst oder ein neues Gespräch beginnst. Bisher blieb die Antwort dahinter verborgen.'},
+      ]
+  },
+  {
     v: 'v33.138', date: '23.12.2026',
       headline: 'Giftige Pilze strenger eingestuft, und Warnungen auch ohne Umlaut',
       summary: 'Sicherheit: 21 Einträge der Artenliste sind vorsichtiger, keiner ist milder. Elf Pilzarten stehen wie im Pilz-Register als giftig da, darunter Grünling, Erdritterling und der Birken-Dachpilz, der vorher als ungiftig galt. Ginkgo gilt nicht mehr als essbar, weil die Samen giftig sind. Der Lärchen-Röhrling steht jetzt bei den Pilzen statt bei den Bäumen. Lina erkennt giftige Namen auch in der Schreibweise mit ae, oe und ue: 62 von 96 Namen blieben vorher ohne Warnung.',
