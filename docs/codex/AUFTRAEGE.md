@@ -231,6 +231,10 @@ Jedes davon darf viele Stunden dauern. So gehst du vor:
   ob ein Paar passt aus `gsP4Paar`, die Sperre für giftige Namen aus `_gsP4Sperre`. Keine neue Bibliothek, keine neue ausgelieferte Datei.
 - **Gegenprüfung vor dem PR:** Suche eine Stunde lang Eingaben, die deine eigene Lösung brechen. Was du findest, wird ein Fall.
 - Jede Zahl auf dem Bildschirm ist gerechnet oder belegt. Was das Modell nicht weiss, steht als Satz da.
+**Abgrenzung (24.12., 10:44 UTC):** Die Planer-Sitzung (`claude/sharp-maxwell-t35nty`) hat ein fertiges Paket, das noch nicht hochgeladen ist: Beetplan (`gsBeet…`), Andere Wege
+(`gsPlanWege`, `_gsWeg…`), 3D (`_gsSimPflanze`, `_gsSimBauen`), Überblick, kleine Stellen in `gsP4Plan` und `_gsP4Sieb`. **39 und 40 sowie die Ansichten von 36 und 37 beginnen
+erst, wenn es auf `main` ist** (erkennbar an `function gsPlanHin` in `index.html`). Die Rechnungen von 35 bis 38 sind frei. Ist es noch nicht da, nimm den nächsten Auftrag.
+
 Vorher lesen: `docs/PLANER-V4.md`, `docs/GARTEN-3D.md`, `docs/VORAUSSICHT.md`, Tagebuch §4a und §4b. Prüfstände: `planer_check`, `contrast_check`, `perf_check`.
 
 ## 35 · Den Planer angreifen: 10'000 zufällige Gärten (C2)
@@ -261,7 +265,7 @@ Rückgängig in einem Schritt. Der Garten merkt von selbst, dass Wirklichkeit un
 einmal. Prüfe mit 300 erzeugten Zwischenfällen, dass nie eine stehende Pflanze verschwindet oder doppelt steht.
 
 ## 39 · 3D, das auf einem alten Telefon flüssig läuft (C3)
-Miss zuerst für fünf Gärten (6, 40, 150, 400 und 1000 Pflanzen): Zeit bis zum ersten Bild, Zeichenaufrufe, Dreiecke, Arbeitsspeicher, Bilddauer bei gedrosseltem Prozessor,
+Ein erster Schritt ist im Paket der Planer-Sitzung schon enthalten (grosse Gärten rund halb so viele Dreiecke): Darauf baust du auf. Miss zuerst für fünf Gärten (6, 40, 150, 400 und 1000 Pflanzen): Zeit bis zum ersten Bild, Zeichenaufrufe, Dreiecke, Arbeitsspeicher, Bilddauer bei gedrosseltem Prozessor,
 Speicher nach zwanzigmal öffnen und schliessen. Dann bau um: gleiche Pflanzen als eine Gruppe (`InstancedMesh` überall, wo es geht), drei Detailstufen ohne sichtbaren
 Sprung, nichts zeichnen, was ausserhalb des Bildes liegt, Schatten nur bei Änderung neu, Aufbau in Stücken mit sofort sichtbarem Beet, alles freigeben beim Schliessen und bei
 verlorenem Grafik-Kontext von selbst neu aufbauen. Ziel: Zeichenaufrufe bei 400 Pflanzen mindestens auf ein Viertel, kein Wachstum im Speicher, Bilder vorher

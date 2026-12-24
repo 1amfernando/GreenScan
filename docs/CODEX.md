@@ -14,10 +14,10 @@ Jede Spur ist ein eigener Codex-Thread mit eigener Arbeitskopie (Worktree) und e
 | B Prüfen | `claude/codex-pruefen` | 7, 11, 17, 9, 10, 18, 19, 20, dann dauernd 21 |
 | C1 Bauen | je Auftrag ein neuer: `claude/codex-bauen-<Nummer>` | 28, 23, 29, 24, 25, 32, 26, 30, 31, 33, 34, dann dauernd 8 |
 | C2 Planer | ebenso | 35, 36, 37, 38, 41, dann wieder 35 mit neuen Startwerten |
-| C3 3D, Scanner, Lina | ebenso | 39, 42, 40, 43, 44, dann dauernd 8 |
+| C3 3D, Scanner, Lina | ebenso | 42, 43, 39, 40, 44, dann dauernd 8 |
 | D Sprache | `claude/codex-sprache` | 22, 12, dann mit Spur A an Auftrag 6, vom Ende der Reihe her |
 
-Läuft nur ein Thread, gilt diese Reihenfolge: **28, 23, 35, 36, 39, 37, 24, 42, 38, 43, 44, 40, 41, 29, 25, 32, 30, 26, 31, 33, 34, 7, 8**, dann 11, 17, 13, 22, 9, 27, 15,
+Läuft nur ein Thread, gilt diese Reihenfolge: **28, 23, 35, 36, 42, 37, 24, 38, 43, 39, 40, 44, 41, 29, 25, 32, 30, 26, 31, 33, 34, 7, 8**, dann 11, 17, 13, 22, 9, 27, 15,
 12, 14, 10, 18, 16, 19, 20, danach 8, 6 und 21 im Wechsel. Bauen geht vor, und die schweren Pakete 35 bis 44 gehen vor den kleinen. Während eine CI läuft, wartest du nicht: nimm den nächsten Auftrag. Aufträge 1 bis 5 und der erste Durchgang von 6 sind fertig (24.12.2026) und nachgemessen.
 
 ## Die Schleife
