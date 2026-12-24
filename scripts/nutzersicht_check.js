@@ -1073,6 +1073,29 @@ const FAELLE = [
       } finally { try { clearMenuSearch(); } catch (_) {} }
     }),
   },
+  {
+    // Brett 2026-12-22-9c55fa63: die Artenliste fuehrte die Asiatische Hornisse als Wildpflanze. Sie stand im
+    // Bluehkalender, im Filter „Wildpflanzen“ und war eine Quizfrage. Der Eintrag selbst bleibt: er warnt.
+    name: 'E23 · Die Asiatische Hornisse ist ein Tier: nicht im Blühkalender, nicht unter den Wildpflanzen, keine Quizfrage, kein Lichtbedarf — die Stichwarnung und die Meldepflicht bleiben',
+    lauf: async () => __seite.evaluate(async () => {
+      const h = DB.find(s => s.lat === 'Vespa velutina'), pfl = DB.find(s => s.cat === 'wildpflanze' && _gsQuizArt(s) && gsBlueht(s));
+      if (!h || !pfl) return { ok: false, warum: 'Hornisse oder Vergleichspflanze fehlt in der Liste' };
+      const f = [];
+      if (gsBlueht(h)) f.push('sie „blüht" im Blühkalender');
+      if (_gsQuizArt(h)) f.push('sie ist eine Quizfrage');
+      if (gsGetSpeciesLight(h)) f.push('sie hat einen Lichtbedarf');
+      if (!gsGetSpeciesLight(pfl)) f.push('die Vergleichspflanze ' + pfl.name + ' hat keinen Lichtbedarf mehr');
+      if (!gsIstGiftig(h) || gsIstEssbar(h)) f.push('sie gilt nicht mehr als gefährlich');
+      openDetail(h.id); await new Promise(r => setTimeout(r, 400));
+      const t = document.body.innerText.replace(/\s+/g, ' ');
+      const k = (t.match(/Kategorie:? ?([^ ]+)/i) || [])[1] || '';
+      if (/Wildpflanze/.test(k) || !/Tier/.test(k)) f.push('das Detail nennt die Kategorie „' + k + '"');
+      if (!/STICHGEFAHR/.test(t) || !/MELDEPFLICHT/.test(t)) f.push('die Warnung fehlt im Detail');
+      if (gsCatEmoji(h) === gsCatEmoji({ cat: 'wildpflanze' })) f.push('sie trägt das Blumensymbol');
+      try { closeDetail(); } catch (_) {}
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Kategorie „' + k + '", Warnung vollständig' };
+    }),
+  },
 ];
 
 (async () => {

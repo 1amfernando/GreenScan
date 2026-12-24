@@ -30,7 +30,7 @@ Bericht unlesbar (dieselbe Lehre wie `render_check` v32.21).
 | **Jahres-Pro für die Quiz-Top-3** | **31.12.2026**, 23:00 UTC — und jedes Jahr wieder | 10.11.2026, Live-DB nur lesend: Cron `quiz-top3-yearend` → `fn_grant_quiz_top3_pro` | Die drei Ersten bekommen ein Jahr Pro. Bis zum 23.12.2026 zählte live jede richtige Antwort auf jede Frage, und der Server erkannte die meisten richtigen nicht. Die Lösungen sind weiter öffentlich lesbar. | **Angewandt am 23.12.2026:** `20260907_quiz_antwort_formate.sql` und `20261110_sicherheit_quiz_punkte.sql` (Antworten nur auf die Frage des Tages, das Jahres-Pro tagesgebunden). Seit v33.59 steht der Termin als `quiz_jahrespro` in `GS_FRISTEN` — die Karte „Läuft demnächst ab" im Admin-Panel zeigt ihn, und `risiko_check` R4 hält das fette Datum hier gegen den Eintrag dort. Nach der Vergabe wird das Datum an beiden Stellen auf das nächste Jahr gezogen. |
 | **Die Wochen-Texte** | war: 01.01.2027 | 16.09.2026, `risiko_check` R1 | Die App hätte in Woche 13 von der „Pilzsaison 2026" erzählt — jedes Jahr wieder | **Behoben in v33.44.** Elf Zeilen bereinigt; fünf Jahresnennungen bleiben, weil sie feste Punkte nennen (Zieljahr 2030, datierte Berichte) — sie stehen namentlich in `risiko_check`. |
 
-**Die Regel dahinter:** `WEEKLY_SEASONAL_FACTS` (521 Einträge) wird **nur nach
+**Die Regel dahinter:** `WEEKLY_SEASONAL_FACTS` (341 Einträge) wird **nur nach
 Kalenderwoche** ausgewählt (`gsGetKW`) — die Liste wiederholt sich jedes Jahr.
 Ein Text darin, der „dieses Jahr" meint, ist ab dem 1. Januar falsch.
 

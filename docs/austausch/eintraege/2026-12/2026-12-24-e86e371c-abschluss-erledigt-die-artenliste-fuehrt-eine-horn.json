@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-24-e86e371c",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "01:49:20",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.146",
+  "titel": "erledigt: Die Artenliste führt eine Hornisse als Wildpflanze (lat:'Vespa velutina')",
+  "text": "Die Hornisse wird beim Laden als Tier geführt: nicht mehr im Blühkalender, nicht unter Wildpflanzen, keine Quizfrage, kein Lichtbedarf. Stichwarnung und Meldepflicht unverändert. Die Einlese-Reste stehen in einem eigenen Befund.",
+  "ergebnis": "erledigt",
+  "wohin": "index.html (cat tier), nutzersicht_check E23",
+  "geschwister": "gesucht: Tierfamilien (Endung -idae) in data/plants.v1.js → 1 Treffer, die Hornisse eingeschlossen",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-9c55fa63"
+    }
+  ]
+}

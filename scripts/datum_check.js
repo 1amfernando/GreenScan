@@ -235,24 +235,25 @@ const SEITE = [
           const hervor = [...d.querySelectorAll('div')].filter(x => /background:\s*#1b5e20/i.test(x.getAttribute('style') || '')).map(x => parseInt((x.textContent || '').replace(/\D+/g, ' ').trim().split(' ')[0], 10));
           out.push({ name, soll, kw, planer: hervor });
         }
-        // KW 53 hat keine eigenen Fakten (die Liste kennt 1–52). Beide Anzeigen der
-        // Startseite muessen dann dieselbe Nachbarwoche nehmen — die davor.
+        // KW 53 hat keine eigenen Fakten. Beide Anzeigen der Startseite muessen dann dieselbe
+        // Woche nehmen — die letzte davor, die welche hat (seit v33.148 ohne Kopien: KW 49).
         stell(2026, 12, 31, 8);
         const liste = (typeof WEEKLY_SEASONAL_FACTS !== 'undefined') ? WEEKLY_SEASONAL_FACTS : [];
-        var k53 = { hat53: liste.some(f => f.kw === 53), n52: liste.filter(f => f.kw === 52).length };
+        var k53 = { hat53: liste.some(f => f.kw === 53), letzte: Math.max(...liste.map(f => f.kw)) };
+        const LETZTE = k53.letzte;
         const dt = document.getElementById('daily-title'), ft = document.getElementById('fact-text');
         const altT = dt ? dt.textContent : null;
         try { window._dynF = null; gsInitWeekFacts(); } catch (e) { k53.fehlerKarte = e.message; }
         // Titel kommen in mehreren Wochen vor (Nachbarwochen teilen Texte) — gefragt
-        // wird deshalb die ZUGEHOERIGKEIT: steht die Karte unter den Eintraegen der KW 52?
-        const in52 = (html) => liste.some(x => x.kw === 52 && html.indexOf(x.title) >= 0 && html.indexOf(x.text) >= 0);
+        // wird deshalb die ZUGEHOERIGKEIT: steht die Karte unter den Eintraegen dieser Woche?
+        const in52 = (html) => liste.some(x => x.kw === LETZTE && html.indexOf(x.title) >= 0 && html.indexOf(x.text) >= 0);
         k53.karten = (window._dynF || []).length;
         k53.kartenIn52 = (window._dynF || []).filter(in52).length;
         try { if (typeof initHomeBoard === 'function') initHomeBoard(); } catch (e) { k53.fehlerTag = e.message; }
         await new Promise(res => setTimeout(res, 50));
         const titelTag = dt ? dt.textContent.trim() : '';
         k53.tagTitel = titelTag.slice(0, 60);
-        k53.tagIn52 = !!titelTag && liste.some(x => x.kw === 52 && titelTag.indexOf(x.title) >= 0);
+        k53.tagIn52 = !!titelTag && liste.some(x => x.kw === LETZTE && titelTag.indexOf(x.title) >= 0);
         k53.tagIn1 = !!titelTag && liste.some(x => x.kw === 1 && titelTag.indexOf(x.title) >= 0);
         k53.altTitel = altT;
       } finally { window.Date = Echt; }
@@ -267,11 +268,11 @@ const SEITE = [
         if (x.planer.length !== 1 || x.planer[0] !== x.soll) f.push(x.name + ': der Planer hebt KW ' + (x.planer.join('+') || 'keine') + ' hervor, es ist KW ' + x.soll);
       });
       const k = r.k53 || {};
-      if (k.hat53 || !(k.n52 > 0)) return { ok: false, warum: 'die Faktenliste hat inzwischen eine KW 53 (oder keine KW 52) — der Rueckfall-Teil des Falls misst nichts mehr: ' + JSON.stringify(k).slice(0, 200) };
-      if (!k.karten || k.kartenIn52 !== k.karten) f.push('31.12.2026 (KW 53): von ' + k.karten + ' Fakten-Karten stammen ' + k.kartenIn52 + ' aus der KW 52');
-      if (!k.tagIn52) f.push('31.12.2026 (KW 53): die Tages-Info zeigt „' + k.tagTitel + '" — kein Text der KW 52' + (k.tagIn1 ? ' (sondern einer der KW 1: ein Januar-Text im Dezember)' : ''));
+      if (k.hat53 || !(k.letzte >= 45 && k.letzte <= 52)) return { ok: false, warum: 'die Faktenliste hat inzwischen eine KW 53 (oder keine Woche ab 45) — der Rueckfall-Teil des Falls misst nichts mehr: ' + JSON.stringify(k).slice(0, 200) };
+      if (!k.karten || k.kartenIn52 !== k.karten) f.push('31.12.2026 (KW 53): von ' + k.karten + ' Fakten-Karten stammen ' + k.kartenIn52 + ' aus der KW ' + k.letzte);
+      if (!k.tagIn52) f.push('31.12.2026 (KW 53): die Tages-Info zeigt „' + k.tagTitel + '" — kein Text der KW ' + k.letzte + (k.tagIn1 ? ' (sondern einer der KW 1: ein Januar-Text im Dezember)' : ''));
       if (f.length) return { ok: false, warum: f.slice(0, 6).join(' · ') + (f.length > 6 ? ' · … (' + f.length + ')' : '') };
-      return { ok: true, info: r.out.map(x => x.name.replace(/ \(.*\)/, '') + ' → KW ' + x.kw).join(' · ') + ' · KW 53: Karte und Tages-Info nehmen beide die KW 52 („' + k.tagTitel.slice(0, 30) + '")' };
+      return { ok: true, info: r.out.map(x => x.name.replace(/ \(.*\)/, '') + ' → KW ' + x.kw).join(' · ') + ' · KW 53: Karte und Tages-Info nehmen beide die KW ' + k.letzte + ' („' + k.tagTitel.slice(0, 30) + '")' };
     },
   },
   {
