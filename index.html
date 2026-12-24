@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.155.20261224">
+<meta name="app-version" content="33.156.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -90869,6 +90869,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.156', date: '24.12.2026',
+    headline: 'Darf ich hier sammeln?',
+    summary: 'Neu im Karten-Fenster: Auf Knopfdruck fragt die App bei swisstopo nach Schutzgebieten und Schiessanzeigen am angetippten Punkt. Die Antwort heisst Rot, Gelb, Grau oder Nicht prüfbar. Grau ist keine Erlaubnis; kantonale und kommunale Schutzgebiete, Schontage und Höchstmengen werden nicht geprüft.',
+    user_summary: 'Auf der Karte kannst du nachfragen, was an einem Punkt gilt: Schutzgebiete und Schiesstage.',
+    user_items: [
+      {emoji:'🚦', bold:'Darf ich hier sammeln?', text:' Punkt antippen und den Knopf drücken.'},
+      {emoji:'📍', bold:'Genauer Punkt:', text:' Er geht nur auf deinen Knopfdruck an swisstopo.'},
+      {emoji:'⚠️', bold:'Keine Erlaubnis:', text:' Kantonale Regeln, Schontage und Höchstmengen prüfst du selbst.'},
+    ]
+  },
+  {
     v: 'v33.155', date: '24.12.2026',
       headline: 'Notfall: auch Bisse, Rauch und Farbe',
       summary: 'Sicherheit: Wer nach einem Spinnenbiss Schwindel oder Atemnot beschreibt, sieht jetzt sofort die Notfallnummer. Dasselbe gilt für Skorpion und Qualle, für Rauch nach einem Brand und für getrunkene Farbe, auch auf Mundart. Bleibt ein Biss örtlich rot und dick, kommt keine Nummer; das gehört in die Arztpraxis. Und „Nach dr Pizza isch mer schlächt“ gilt nicht mehr als Pilzvergiftung.',
@@ -91078,26 +91089,6 @@ window.GS_RELEASES = [
         {emoji:'🌿', bold:'Pesto:', text:' Kräuter in Öl gehören in den Kühlschrank und halten nur wenige Tage. Das steht jetzt bei jedem Pesto.'},
         {emoji:'🛡️', bold:'Weitere Rezepte und Heilmittel:', text:' vierzehn gefährliche sind weg, auch aus der Suche. Bärlauch, Giersch, Pilze und Fichtenspitzen tragen jetzt ihre Warnung.'},
         {emoji:'❓', bold:'Quiz und Tagesfakten:', text:' neun Fragen sind berichtigt, 68 gefährliche Sätze erscheinen nicht mehr. Der Geruch gilt dort nicht mehr als Beweis für Bärlauch.'},
-      ]
-  },
-  {
-    v: 'v33.136', date: '23.12.2026',
-      headline: 'Der KI-Planer ist neu gebaut — er rechnet, hört zu und zeigt dein Beet in 3D durchs Jahr',
-      summary: 'Planer V4. Der Plan wird zuerst in der App gerechnet: Auswahl nach Jahreszeit, Höhe, Licht, Boden, Fruchtfolge und Wünschen, Abstände und Masse genau, Gegenspieler getrennt, Hohes nach Norden, Vor- und Nachkultur. Die KI verfeinert nur noch und kann nichts hineinbringen, was nicht wächst oder verboten ist. Fällt sie aus, steht der Plan trotzdem. Dazu eine 3D-Simulation übers Jahr mit Sonnenlauf und Nah-Zoom, Werkzeugen für Bodentemperatur, Wasser, Klima, Wachstum, Nachbarn, Nährstoffe und Pilzdruck und Animationen aus Vorhersage und Sensordaten (docs/VORAUSSICHT.md), Überblick, Umsetzen und Jahr aus derselben Tagesrechnung, ein immer aktuelles 3D-Modell in „Mein Garten“, ein Gedächtnis je Garten, Angaben direkt vom Sensor und Tageswerte, die bleiben.',
-      user_summary: 'Der KI-Planer ist von Grund auf neu: Er versteht deine Wünsche, nimmt deine Masse genau und zeigt dir den Garten als Simulation.',
-      user_items: [
-        {emoji:'🎬', bold:'Simulation:', text:' dein Beet wächst in 3D durchs Jahr, vom Keimling bis zur Ernte. Die Sonne steht dort, wo sie an diesem Tag steht. Zoome bis zur einzelnen Tomate, sieh die Schatten, die Sonnenstunden und die Wurzeln im Boden.'},
-        {emoji:'🌡️', bold:'Sieh, was kommt:', text:' wie warm ist der Boden, wie viel Wasser fehlt, wer hilft wem? Jedes Werkzeug färbt dein Beet für jeden Tag des Jahres. Mit „Was wäre wenn“ probierst du einen heissen Sommer oder einen späten Frost aus.'},
-        {emoji:'📽️', bold:'Animationen:', text:' tippe eine an oder schreib, was du sehen willst, zum Beispiel „Zeig mir den Boden im April“. Mit Ort oder Sensor zeigt sie auch, was gemessen wurde und was die nächsten zwei Wochen bringen. Du kannst sie merken und als Video sichern.'},
-        {emoji:'🗓️', bold:'Überblick, Umsetzen und Jahr:', text:' jeder Schritt mit Datum, Jahr und Grund zum Abhaken, eine Zeitachse über den Jahreswechsel hinweg und eine ehrliche Aussicht, was dazwischenkommen kann.'},
-        {emoji:'🎯', bold:'Deine Wünsche zählen:', text:' schreib einfach „10 Tomaten, viel Salat, ohne Kürbis, wir haben einen Hund“. Du siehst sofort, was der Planer verstanden hat, und im Plan steht bei jedem Wunsch, ob er erfüllt ist und warum nicht.'},
-        {emoji:'🛡️', bold:'Allergien ernst genommen:', text:' „Allergie gegen Tomaten, Sellerie“ sperrt alles davon, auch die verwandten Sorten. Kennt der Planer ein Wort nicht, sagt er es oben im Plan. Prüfe bei einer Allergie trotzdem selbst.'},
-        {emoji:'📅', bold:'Nur was wirklich wächst:', text:' der Planer schlägt nur vor, was ab heute noch ins Beet kann. Deine Höhenlage und ein Gewächshaus verschieben die Termine. Was sich nicht verträgt, steht auseinander.'},
-        {emoji:'📐', bold:'Masse genau:', text:' die Beete liegen in deiner Form, auch L, rund oder selbst gezeichnet, mit Weg dazwischen. Passen 20 Zucchini nicht, sagt der Plan, wie viele passen. Boden, Klima, Höhe, Mulch und Giessweise ändern den Plan wirklich.'},
-        {emoji:'🔧', bold:'Anpassen mit einem Tipp:', text:' mehr, weniger, früher, später, austauschen, entfernen oder an einen anderen Platz schieben. Alles andere bleibt, wo es ist, und du kannst es rückgängig machen.'},
-        {emoji:'🧊', bold:'Dein Garten in 3D:', text:' in „Mein Garten“ steht jetzt immer ein aktuelles Modell mit genau deinen Pflanzen, so gross, wie sie heute etwa sind. Stell Haus, Bäume und Wege dazu, sieh ihren Schatten, und hake Fälliges direkt darin ab.'},
-        {emoji:'🧠', bold:'Einmal sagen reicht:', text:' der Planer merkt sich deine Angaben am Garten und zeigt, woher er sie hat. Hängt ein Sensor am Garten, kommen Bodenfeuchte, Licht und pH von dort, und die Tageswerte bleiben über Jahre gespeichert. Der Entwurf rechnet beim Tippen mit.'},
-        {emoji:'⚡', bold:'Auch ohne KI und ohne Empfang:', text:' der Plan steht sofort. Die KI schaut nur noch drüber und gibt Tipps.'},
       ]
   },
 ];
@@ -91310,7 +91301,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.155';
+var GS_VERSION = 'v33.156';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

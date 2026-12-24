@@ -30,6 +30,26 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.136', date: '23.12.2026',
+      headline: 'Der KI-Planer ist neu gebaut — er rechnet, hört zu und zeigt dein Beet in 3D durchs Jahr',
+      summary: 'Planer V4. Der Plan wird zuerst in der App gerechnet: Auswahl nach Jahreszeit, Höhe, Licht, Boden, Fruchtfolge und Wünschen, Abstände und Masse genau, Gegenspieler getrennt, Hohes nach Norden, Vor- und Nachkultur. Die KI verfeinert nur noch und kann nichts hineinbringen, was nicht wächst oder verboten ist. Fällt sie aus, steht der Plan trotzdem. Dazu eine 3D-Simulation übers Jahr mit Sonnenlauf und Nah-Zoom, Werkzeugen für Bodentemperatur, Wasser, Klima, Wachstum, Nachbarn, Nährstoffe und Pilzdruck und Animationen aus Vorhersage und Sensordaten (docs/VORAUSSICHT.md), Überblick, Umsetzen und Jahr aus derselben Tagesrechnung, ein immer aktuelles 3D-Modell in „Mein Garten“, ein Gedächtnis je Garten, Angaben direkt vom Sensor und Tageswerte, die bleiben.',
+      user_summary: 'Der KI-Planer ist von Grund auf neu: Er versteht deine Wünsche, nimmt deine Masse genau und zeigt dir den Garten als Simulation.',
+      user_items: [
+        {emoji:'🎬', bold:'Simulation:', text:' dein Beet wächst in 3D durchs Jahr, vom Keimling bis zur Ernte. Die Sonne steht dort, wo sie an diesem Tag steht. Zoome bis zur einzelnen Tomate, sieh die Schatten, die Sonnenstunden und die Wurzeln im Boden.'},
+        {emoji:'🌡️', bold:'Sieh, was kommt:', text:' wie warm ist der Boden, wie viel Wasser fehlt, wer hilft wem? Jedes Werkzeug färbt dein Beet für jeden Tag des Jahres. Mit „Was wäre wenn“ probierst du einen heissen Sommer oder einen späten Frost aus.'},
+        {emoji:'📽️', bold:'Animationen:', text:' tippe eine an oder schreib, was du sehen willst, zum Beispiel „Zeig mir den Boden im April“. Mit Ort oder Sensor zeigt sie auch, was gemessen wurde und was die nächsten zwei Wochen bringen. Du kannst sie merken und als Video sichern.'},
+        {emoji:'🗓️', bold:'Überblick, Umsetzen und Jahr:', text:' jeder Schritt mit Datum, Jahr und Grund zum Abhaken, eine Zeitachse über den Jahreswechsel hinweg und eine ehrliche Aussicht, was dazwischenkommen kann.'},
+        {emoji:'🎯', bold:'Deine Wünsche zählen:', text:' schreib einfach „10 Tomaten, viel Salat, ohne Kürbis, wir haben einen Hund“. Du siehst sofort, was der Planer verstanden hat, und im Plan steht bei jedem Wunsch, ob er erfüllt ist und warum nicht.'},
+        {emoji:'🛡️', bold:'Allergien ernst genommen:', text:' „Allergie gegen Tomaten, Sellerie“ sperrt alles davon, auch die verwandten Sorten. Kennt der Planer ein Wort nicht, sagt er es oben im Plan. Prüfe bei einer Allergie trotzdem selbst.'},
+        {emoji:'📅', bold:'Nur was wirklich wächst:', text:' der Planer schlägt nur vor, was ab heute noch ins Beet kann. Deine Höhenlage und ein Gewächshaus verschieben die Termine. Was sich nicht verträgt, steht auseinander.'},
+        {emoji:'📐', bold:'Masse genau:', text:' die Beete liegen in deiner Form, auch L, rund oder selbst gezeichnet, mit Weg dazwischen. Passen 20 Zucchini nicht, sagt der Plan, wie viele passen. Boden, Klima, Höhe, Mulch und Giessweise ändern den Plan wirklich.'},
+        {emoji:'🔧', bold:'Anpassen mit einem Tipp:', text:' mehr, weniger, früher, später, austauschen, entfernen oder an einen anderen Platz schieben. Alles andere bleibt, wo es ist, und du kannst es rückgängig machen.'},
+        {emoji:'🧊', bold:'Dein Garten in 3D:', text:' in „Mein Garten“ steht jetzt immer ein aktuelles Modell mit genau deinen Pflanzen, so gross, wie sie heute etwa sind. Stell Haus, Bäume und Wege dazu, sieh ihren Schatten, und hake Fälliges direkt darin ab.'},
+        {emoji:'🧠', bold:'Einmal sagen reicht:', text:' der Planer merkt sich deine Angaben am Garten und zeigt, woher er sie hat. Hängt ein Sensor am Garten, kommen Bodenfeuchte, Licht und pH von dort, und die Tageswerte bleiben über Jahre gespeichert. Der Entwurf rechnet beim Tippen mit.'},
+        {emoji:'⚡', bold:'Auch ohne KI und ohne Empfang:', text:' der Plan steht sofort. Die KI schaut nur noch drüber und gibt Tipps.'},
+      ]
+  },
+  {
     v: 'v33.135', date: '23.12.2026',
       headline: 'Echte Fotos für 1\'737 Arten, mit Fotografin oder Fotograf, Lizenz und Link zur Beobachtung',
       summary: 'Artenfotos. Im Artendetail und im Vergleich nach einem Scan steht bei 1\'737 Artnamen ein echtes Foto aus einer Beobachtung bei iNaturalist, frei lizenziert (CC0 oder CC BY 4.0). Unter jedem Foto stehen Urheber, Lizenz und ein Link zur Beobachtung. Die Fotos liegen im eigenen Speicher der App. Freigegebene Fotos aus der Community gehen vor; wo es kein Artenfoto gibt oder es nicht lädt, kommt wie bisher das Bild von Wikipedia. Bestimmt hat die Fotos die Gemeinschaft von iNaturalist, nicht eine amtliche Stelle.',
