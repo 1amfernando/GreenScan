@@ -7310,6 +7310,42 @@ const FAELLE = [
         const rueck = pruefe(a, 0);
         if (rueck.post.length !== 1 || rueck.post[0].id !== antwort.id || rueck.post[0].auf !== frage.id ||
             pruefe(b, 0).post.length) throw Error('Antwort fehlt oder beantwortete Frage noch im Eingang');
+        // Der Faden geht weiter (Befund 2026-12-23-d801e678): eine Antwort auf MEINE Antwort, eine an einen Eintrag, an dem ich
+        // geantwortet habe — und was ein Dritter beantwortet, bleibt beim Empfaenger liegen, bis er selbst antwortet.
+        const ids = (von) => pruefe(von, 0).post.map(e => e.id).sort().join(), c = 'sitzung/claude/c', soll = (...l) => l.map(e => e.id).sort().join();
+        const weiter = (n, ...l) => { g(d, ['checkout', '-q', 'claude/' + n]); l.forEach(e => ablegen(d, e)); r.commit(n); push('claude/' + n); g(d, ['checkout', '-q', 'main']); };
+        const spaeter = (n) => ({ datum: antwort.datum, zeit: '23:59:5' + n });
+        const nachA = mk('antwort', { von: a, bezug: [bz('baut_auf', antwort)], text: 'Rueckfrage zur Antwort.', ...spaeter(1) });
+        const nachF = mk('antwort', { von: a, bezug: [bz('beantwortet', frage)], text: 'Nachtrag an der eigenen Frage.', ...spaeter(2) });
+        weiter('a', nachA, nachF);
+        if (ids(b) !== soll(nachA, nachF)) throw Error('Folgeantworten im Faden fehlen: ' + ids(b));
+        if (ids(c)) throw Error('Unbeteiligte sehen den Faden');
+        const erwidert = mk('antwort', { von: b, bezug: [bz('baut_auf', nachA), bz('baut_auf', nachF)], text: 'Beides beantwortet.', ...spaeter(3) });
+        weiter('b', erwidert);
+        if (ids(b)) throw Error('Beantwortete Folgeantwort bleibt im Eingang: ' + ids(b));
+        if (ids(a) !== soll(antwort, erwidert)) throw Error('Erwiderung kommt nicht an: ' + ids(a));
+        const spaet = mk('antwort', { von: a, bezug: [bz('baut_auf', antwort)], text: 'Noch eine Rueckfrage.', ...spaeter(4) });
+        weiter('a', spaet);
+        if (ids(b) !== soll(spaet)) throw Error('Zweite Rueckfrage fehlt: ' + ids(b));
+        weiter('a', mk('abschluss', { von: a, bezug: [bz('schliesst', frage)] }));
+        if (ids(b)) throw Error('Geschlossener Faden bleibt im Eingang: ' + ids(b));
+        const anC = mk('frage', { von: a, an: c }), dritter = mk('antwort', { von: b, bezug: [bz('beantwortet', anC)], text: 'Ein Dritter antwortet.' });
+        weiter('a', anC); weiter('b', dritter);
+        if (ids(c) !== soll(anC)) throw Error('Antwort eines Dritten leert die Post des Empfaengers: ' + ids(c));
+        const selbst = mk('antwort', { von: c, bezug: [bz('beantwortet', anC)], text: 'Der Empfaenger antwortet.' });
+        zweig('c-zwei', () => ablegen(d, selbst)); // von einem zweiten Branch aus, wie Codex am 23.12.2026
+        if (ids(c)) throw Error('Selbst beantwortete Frage bleibt im Eingang: ' + ids(c));
+        // Zwei Funde von Codex (2026-12-23-1a1d43e5): Vorarbeit ist keine Antwort, und eine Antwort auf zwei Fragen ist erst zu, wenn beide zu sind.
+        const f1 = mk('frage', { von: a, an: c }), f2 = mk('frage', { von: a, an: c }), auchB = mk('antwort', { von: b, bezug: [bz('beantwortet', f1)], text: 'Ein Dritter antwortet.' });
+        const vor = mk('antwort', { von: c, bezug: [bz('baut_auf', f1)], text: 'Nur Vorarbeit.' });
+        weiter('a', f1, f2); weiter('b', auchB); weiter('c-zwei', vor);
+        if (ids(c) !== soll(f1, f2)) throw Error('Vorarbeit gilt als Antwort: ' + ids(c));
+        const beide = mk('antwort', { von: c, bezug: [bz('beantwortet', f1), bz('beantwortet', f2)], text: 'Beide Fragen.' });
+        const nach2 = mk('antwort', { von: a, bezug: [bz('baut_auf', beide)], text: 'Rueckfrage zur zweiten.', ...spaeter(5) });
+        weiter('c-zwei', beide); weiter('a', nach2, mk('abschluss', { von: a, bezug: [bz('schliesst', f1)] }));
+        if (ids(c) !== soll(nach2)) throw Error('Rueckfrage verschwindet mit der ersten geschlossenen Frage: ' + ids(c));
+        weiter('a', mk('abschluss', { von: a, bezug: [bz('schliesst', f2)] }));
+        if (ids(c)) throw Error('Beide Fragen zu, der Faden bleibt im Eingang: ' + ids(c));
         schreib('lokal.txt', 'noch nicht veröffentlicht');
         if (pruefe(a, 1, '--stand', main).identisch) throw Error('Lokale Änderung übersehen');
         g(d, ['remote', 'set-url', 'origin', path.join(d, 'fehlt')]);
