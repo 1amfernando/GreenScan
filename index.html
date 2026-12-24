@@ -17416,6 +17416,7 @@ window.GS_I18N_JS_STRINGS = {
   'quiz_pts':'Pkt',
   'quiz_days':'Tage',
   'season_tip_collect':'🌿 Saison-Tipp · Jetzt sammeln',
+  'season_tip_garden':'🌿 Saison-Tipp · Jetzt im Garten',
   'season_tip_nature':'🌿 Saison-Tipp · Jetzt in der Natur',
   // v29.02 — Daily-Card-Fallback (HOME-12)
   'daily_info_unavail_title':'🌿 Tagesinfo',
@@ -19022,10 +19023,11 @@ function gsInitSmartNotifications() {
   if (gsNotif.stille().aktiv) return;   // show() lehnte sie ohnehin ab — beim nächsten Start wieder
   // brett 76a4: dieselbe Art wie die Karte auf der Startseite (_gsSaisonTippWahl). Eine Mitteilung trägt keine Warnung; darum nur
   // eine Art, die „Saison bei dir" sammelbar nennt, und ohne eine solche keine Mitteilung. Ein Tipp darauf öffnet die Art.
+  // brett c819: auch was im Garten reif ist („Nüsslisalat hat jetzt Saison"), aber kein Naturtipp — ein Moos hat keine Saison.
   // Vorher: jeder Eintrag mit `edible`, dessen (deutscher) Saison-Text das Monatskürzel der APP-Sprache trägt. Gemessen 23.12.2026,
   // je Monat alle fünf: 17 von 60 waren Pilz, Doldenblütler, geschützt oder trugen eine Giftstufe; auf Französisch kam sie nur im Mai.
   var wahl = _gsSaisonTippWahl();
-  if (!wahl || !wahl.darfSammeln) return;
+  if (!wahl || wahl.art === 'natur') return;
   var sp = wahl.sp;
   if (gsNotif.show({ title: _gsSatz('🌿 GreenScan Saison-Tipp'), body: _gsSatz('{1} hat jetzt Saison! {2}', sp.name, gsMonate()[new Date().getMonth()]),
                      tag: 'gs-saison-' + thisWeek, ziel: function () { openDetail(sp.id); } })) {
@@ -22698,9 +22700,44 @@ function _gsSammelSicher(sp) {
 }
 window._gsSammelSicher = _gsSammelSicher;
 
-// brett 76a4: EINE Wahl für die Karte „Jetzt sammeln" UND die wöchentliche Mitteilung (gsInitSmartNotifications). Die hatte ihre eigene
+// brett c819: Wo steht die Art, die der Saison-Tipp nennt? 'wild' (draussen zu finden) · 'garten' (angebaut) · 'nicht_hier' (Zimmer,
+// Topf, Kübel, Wintergarten, Übersee). Gelesen aus Kategorie, Standort und Gattung des Eintrags; im Zweifel 'garten', nie 'wild'.
+// Vorher fragte niemand danach: „Jetzt sammeln" nannte im Januar an 16 von 31 Tagen Yuzu, Pomelo oder Kumquat aus dem Wintergarten
+// und an 15 Gemüse, im Dezember und Januar nichts aus der Natur (gemessen 24.12.2026).
+var GS_SAISON_NICHT_HIER = /zimmer|innenraum|wintergarten|gewächshaus|kübel|\btopf\b|balkon|fensterbank|anzuchtschale|tropisch|nicht (?:in ch )?wild|gewürz|supplement|antarktis|macchie|^kletternd/i;
+var GS_SAISON_DRAUSSEN = /wiese|weide|\bwald|wälder|gebüsch|hecke|wegr[aä]nd|(?:^|[\s,;/-])wege|ufer|bach|bäche|fluss|flüsse|\bsee|teich|moor|sumpf|sümpfe|quell|gräben|graben|gewässer|\backer|äcker|felder|fels|alp|berg|heide|rasen|schutt|ruderal|brach|böschung|bahn|mauer|\bhang|hänge|überall|lichtung|schläge|düne|kies|sandböden|sandige böden|nährstoffreiche|stickstoffreiche|weinberg|dörfer|dorf|allee|macchie|steppe|röhricht|raine|rinde/i;
+function _gsSaisonOrt(sp) {
+  var ort = String((sp && sp.habitat) || ''), kat = sp && sp.cat;
+  if (kat === 'hauspflanze' || /^citrus\b/i.test((sp && sp.lat) || '') || GS_SAISON_NICHT_HIER.test(ort)) return 'nicht_hier';
+  if (kat === 'gemuese' || /kultiviert|^garten\b|^park/i.test(ort)) return 'garten';   // „Parks, Teichufer“: gepflanzt, wie die Sumpfzypresse
+  return GS_SAISON_DRAUSSEN.test(ort) ? 'wild' : 'garten';
+}
+window._gsSaisonOrt = _gsSaisonOrt;
+// Eine Verwendung, die nichts zum Essen ist. Ein Eintrag, der nur solche nennt („Zierbaum", „Futter für Kleintiere", „Keine bekannte
+// kulinarische Verwendung"), gehört nicht unter „Jetzt sammeln" — auch wenn die Art essbar heisst.
+var GS_SAISON_KEINE_KOST = /keine bekannte|^\s*zier|dekoration|futter|\bholz\b/i;
+function _gsSaisonKost(sp) {
+  var teile = String((sp && sp.uses) || '').split(/[,;.]/).filter(function (x) { return x.trim(); });
+  return teile.length ? teile.some(function (x) { return !GS_SAISON_KEINE_KOST.test(x); }) : !!(sp && sp.desc);
+}
+// „Thymian-Honig" und „Löwenzahn-Tinktur" sammelt niemand. Fast jede dieser Arten steht unter ihrem eigenen Namen noch einmal in der Liste.
+var GS_SAISON_PRODUKT = /(?:^|[\s(-])(?:tee|honig|tinktur|sirup|öl|salbe|pesto)\)?$/i;
+// Unter so vielen Wildarten, die man sammeln darf, gilt der Monat als karg. Gezählt am 24.12.2026: November 6, Dezember 0, Januar 0,
+// Februar 4 — im März sind es 12, im Oktober 20. scan_check HS8 zählt nach, wie viele verschiedene Tipps ein Monat zeigt.
+var GS_SAISON_WILD_MIN = 8;
+var GS_SAISON_NATUR_MIN = 8;      // weniger Blüher als das: Moose, Flechten und Bäume wechseln mit
+var GS_SAISON_SATZ_MIN = 20;      // ein Naturtipp ist sein Satz — „Bitter." sagt nichts
+// Der erste Satz eines Texts. Ein Punkt hinter einem einzelnen Buchstaben oder einer Zahl endet keinen Satz: „kleiner als M. hornum" brach
+// nach „M" ab, „Wurzel (1. Jahr) als Gemüse" nach „(1".
+function _gsErsterSatz(text) {
+  var t = String(text || '').trim(), m = /^([\s\S]*?[^\s.][^\s.\d])\.(?=\s+[A-ZÄÖÜ0-9„"(–-]|\s*$)/.exec(t);
+  return m ? m[1] : t;
+}
+
+// brett 76a4: EINE Wahl für die Karte auf der Startseite UND die wöchentliche Mitteilung (gsInitSmartNotifications). Die hatte ihre eigene
 // Regel (Monatskürzel im Saison-Text und `edible`, zufällig aus den ersten fünf). Beide nehmen denselben Tag, also dieselbe Art.
-// Antwort: { sp, darfSammeln } — darfSammeln nur mit der Marke „sammelbar"; ohne Art in Saison null.
+// Antwort: { sp, art, darfSammeln } oder null. art (brett c819): 'sammeln' (wild und mit der Marke „sammelbar") · 'garten' (angebaut, mit
+// derselben Marke) · 'natur' (harmlos und draussen zu sehen, nichts zum Essen). darfSammeln heisst art === 'sammeln'.
 function _gsSaisonTippWahl(tag) {
   if (typeof DB === 'undefined' || !DB.length) return null;
   var d = tag || new Date();
@@ -22712,7 +22749,7 @@ function _gsSaisonTippWahl(tag) {
   // nicht, und in jeder anderen App-Sprache traf gar nichts — `gsMonate()` spricht die
   // Sprache der App, die Saisonangaben der Artenliste sind deutsch („novembre" steht in
   // keiner). Dann blieb der feste Rueckfall-Tipp stehen, das ganze Jahr derselbe.
-  var inSeason = DB.filter(function(sp) { return _gsInSaison(sp, month); });
+  var inSeason = DB.filter(function(sp) { return _gsInSaison(sp, month) && !GS_SAISON_PRODUKT.test(sp.name); });
 
   // Wähle eine zufällige interessante Art.
   // v32.86: fragte bis hierher `tox === 0` — an einer Karte, deren Kopf
@@ -22720,12 +22757,22 @@ function _gsSaisonTippWahl(tag) {
   // 310 Empfehlungen waren `edible:false` — Zunderschwamm, Birkenporling,
   // Weihnachtskaktus, Rispengras, Schwarz-Erle. Keine davon giftig, aber zum
   // Sammeln ist keine davon da.
-  var essbar = inSeason.filter(function(s){ return gsIstEssbar(s) && (s.uses || s.desc); });
+  // brett c819: getrennt nach dem Ort. Was hier nicht im Freien wächst, nennt der Tipp nie; Algen aus stehendem Wasser empfiehlt er nicht.
+  var wild = [], garten = [], art = _gsFundArtStand().binom;
+  inSeason.forEach(function (s) {
+    if (!gsIstEssbar(s) || !_gsSaisonKost(s) || s.cat === 'alge') return;
+    var ort = _gsSaisonOrt(s);
+    if (ort === 'garten') garten.push(s);
+    // Wer mit Bärlauch verwechselt wird, wird auch mit Maiglöckchen und Herbstzeitlose verwechselt, selbst wenn sein Eintrag das nicht
+    // sagt: Der Dreieckige Lauch („Wie Bärlauch verwendbar") stand im März unter „Jetzt sammeln".
+    // Und wo die Warnung EINES Eintrags der Art einen Doppelgänger prüfen lässt, ist sie kein Vorschlag: Bei der Erbse steht „Wicken ähnlich –
+    // Hülsen prüfen!", bei der verwilderten Felderbse daneben „Keine bekannten Risiken".
+    else if (ort === 'wild' && !/bärlauch/i.test((s.uses || '') + ' ' + (s.lookalike || '')) && !(art[_gsBinom(s.lat || '')] || []).some(function (x) {
+      return _gsWarnungEcht(x.warning || '') && /verwechs|ähnlich\s*[–-]|prüfen/i.test(x.warning);
+    })) wild.push(s);
+  });
   // v33.61: der Tag wählt den Startpunkt, und von dort gilt die erste Art, die sich ohne
   // gefährliche Verwechslung sammeln lässt (_gsSammelSicher) — geprüft wird nur, bis eine passt.
-  // Jeder Monat hat solche Arten (gemessen 16.11.2026, Minimum: Dezember, 8). Der Rückfall
-  // greift also nur, wenn sich die Artenliste ändert — dann sagt der Kopf nicht mehr
-  // „sammeln", und Pilze bleiben auch dort draussen.
   // (lb) Brett 0e1d: und keine geschützte Art (_gsArtGeschuetzt, dieselbe Regel wie „Saison bei dir").
   // Gemessen über 372 Tage: an 2 Tagen stand eine geschützte Art unter „Jetzt sammeln" (20.4. Wildapfel,
   // 7.7. Kornblume); im Pool stehen mehr (Schlüsselblume, Speierling, Elsbeere, Wildbirne …), der Tag
@@ -22736,21 +22783,60 @@ function _gsSaisonTippWahl(tag) {
   // an 3 Tagen eine giftige Art (Huflattich-Tee, zweimal die Traubenkirsche), an 11 eine mit Giftstufe, an 2 ein Doldenblütler
   // (Anis, Fenchel), an 87 eine Frucht ausserhalb ihrer Erntezeit (Hasel im Januar, Schlehe in der Blüte); an 59 Tagen
   // widersprach die Startseite der Marke in „Saison bei dir". Die Schutz-Frage bleibt vorn — sie liest den Eintrag selbst.
-  var h = d.getDate() * 13;
-  var pick = null, darfSammeln = false;
-  for (var _i = 0; _i < essbar.length; _i++) {
-    var _k = essbar[(h + _i) % essbar.length];
-    if (_gsArtGeschuetzt(_k)) continue;
-    var _a = _gsFundArt({ name: _k.name });
-    if (!_a || !_a.binom || !_a.kandidat) continue;
-    if (_gsSaisonMarke(_gsSaisonEintrag(_a, month), false).k === 'sammelbar') { pick = _k; darfSammeln = true; break; }
+  var nr = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335][month] + d.getDate();   // der wievielte Tag im Jahr (mit 29. Februar); nur getMonth und getDate, wie oben
+  var marke = function (s, ohnePruefung) {
+    if (_gsArtGeschuetzt(s)) return false;
+    var a = _gsFundArt({ name: s.name });
+    if (!a || !a.binom || !a.kandidat) return false;
+    var m = _gsSaisonMarke(_gsSaisonEintrag(a, month), false, ohnePruefung);
+    return ohnePruefung ? m === null : m.k === 'sammelbar';   // null: nur noch die teure Doppelgänger-Prüfung könnte Nein sagen
+  };
+  var vielleicht = function (s) { return marke(s, true); }, darf = function (s) { return marke(s, false); };
+  // Jede Art nur einmal: Der Löwenzahn steht unter fünf Namen in der Liste und kam an 31 von 275 Tagen.
+  var einmal = function (liste) {
+    var da = Object.create(null);
+    return liste.filter(function (s) { var b = _gsNormLat(s.lat || '') || s.name; if (da[b]) return false; da[b] = true; return true; });
+  };
+  var moeglich = einmal(wild.filter(vielleicht));
+  if (moeglich.length >= GS_SAISON_WILD_MIN) {
+    // Der Reihe nach: Jeder Tag ist eine Art weiter, in einer festen, gemischten Reihe. So kommt in einem Monat mit wenigen Arten jede
+    // einmal dran. Sagt die Doppelgänger-Prüfung Nein, gilt die nächste. Gerade und ungerade Tage gehen durch verschiedene Hälften. Zu welcher
+    // eine Art gehört, sagt ihr lateinischer Name, in jedem Monat gleich: So steht auch über den Monatswechsel nicht zweimal hintereinander
+    // dieselbe da.
+    var zahl = function (s) { var b = _gsNormLat(s.lat || '') || s.name, q = 7; for (var i = 0; i < b.length; i++) q = (q * 31 + b.charCodeAt(i)) % 999983; return q; };
+    var suche = function (l) {
+      l = l.map(function (s) { return { s: s, z: zahl(s) }; }).sort(function (a, b) { return a.z - b.z; });
+      for (var j = 0; j < l.length; j++) { var x = l[(Math.floor(nr / 2) + j) % l.length]; if (darf(x.s)) return x.s; }
+      return null;
+    };
+    var w = suche(moeglich.filter(function (s) { return zahl(s) % 2 === nr % 2; })) || suche(moeglich);
+    if (w) return { sp: w, art: 'sammeln', darfSammeln: true };
+    moeglich = [];
   }
-  if (!pick) {
-    var natur = inSeason.filter(function (s) { return !_gsIstPilz(s); });
-    if (!natur.length) return null;   // nichts zu zeigen — die Karte bleibt leer (die Kartenreihe blendet sie aus)
-    pick = natur[h % natur.length];
+  // brett c819: ein karger Monat. Der Tag wechselt zwischen dem, was es gibt: Wildes, Gemüse und Kräuter aus dem Garten, Blüher, und wenn
+  // es davon kaum welche hat, Moose, Flechten und Bäume. Jede Reihe geht der Reihe nach.
+  var harmlos = function (s) {
+    if (s._unverified || _gsErsterSatz(s.desc).length < GS_SAISON_SATZ_MIN || _gsSaisonOrt(s) !== 'wild' || _gsIstPilz(s) || _gsArtGeschuetzt(s)) return false;
+    var a = _gsArtAnzeige(s);
+    return !a.toxic && a.tox === 0 && !_gsWarnungEcht(a.warning || '');
+  };
+  // Gibt es Wildes zum Sammeln, ist eine essbare Art kein Naturtipp. Gibt es keines (Januar), darf die Hasel hier stehen: Sie blüht.
+  var blueht = einmal(inSeason.filter(function (s) { return harmlos(s) && !(moeglich.length && gsIstEssbar(s)); }));
+  var immer = blueht.length >= GS_SAISON_NATUR_MIN ? [] : einmal(DB.filter(function (s) {
+    if (s.cat !== 'moos' && s.cat !== 'flechte' && s.cat !== 'baum') return false;
+    var mm = gsSaisonMonate(s.season || '');
+    return !!(mm && mm.length === 12) && harmlos(s);
+  }));
+  var reihen = [{ art: 'sammeln', liste: moeglich, teuer: true }, { art: 'garten', liste: einmal(garten).filter(vielleicht), teuer: true },
+    { art: 'natur', liste: blueht }, { art: 'natur', liste: immer }].filter(function (r) { return r.liste.length; });
+  for (var _r = 0; _r < reihen.length; _r++) {
+    var r = reihen[(nr + _r) % reihen.length], l = r.liste, start = Math.floor(nr / reihen.length);
+    for (var _s = 0; _s < l.length; _s++) {
+      var sp = l[(start + _s) % l.length];
+      if (!r.teuer || darf(sp)) return { sp: sp, art: r.art, darfSammeln: r.art === 'sammeln' };
+    }
   }
-  return { sp: pick, darfSammeln: darfSammeln };
+  return null;   // nichts zu zeigen — die Karte bleibt leer (die Kartenreihe blendet sie aus)
 }
 window._gsSaisonTippWahl = _gsSaisonTippWahl;
 
@@ -22769,7 +22855,7 @@ function gsInitSmartSeasonTip() {
 
   var wahl = _gsSaisonTippWahl();
   if (!wahl) return;
-  var pick = wahl.sp, darfSammeln = wahl.darfSammeln;
+  var pick = wahl.sp;
 
   // Update Saison-Tipp im Home
   var emojiEl = document.getElementById('season-tip-emoji');
@@ -22780,8 +22866,9 @@ function gsInitSmartSeasonTip() {
   if (textEl) {
     // v33.61: ohne Verwendung und Beschreibung steht hier nichts — nicht „Jetzt sammeln" über
     // einer Art aus dem Rückfall-Pool, der gerade NICHT essbar ist.
-    var text = pick.uses ? pick.uses.split('.')[0] : (pick.desc ? pick.desc.split('.')[0] : '');
-    textEl.textContent = text.slice(0, 80) + (text.length > 80 ? '…' : '');
+    // brett c819: ein Naturtipp nennt nie die Verwendung („Nüsse roh"), sondern was man sieht.
+    var text = _gsErsterSatz(wahl.art === 'natur' ? pick.desc : (pick.uses || pick.desc));
+    textEl.textContent = text.length > 80 ? text.slice(0, 80).replace(/\s+\S*$/, '') + '…' : text;   // nie mitten im Wort („kochendes Wasse…")
   }
 
   // Card clickbar machen
@@ -22789,9 +22876,9 @@ function gsInitSmartSeasonTip() {
   // `_t` ist KEINE globale Funktion — jede Funktion legt sich ihren eigenen
   // Alias an (CLAUDE.md §7.1). Ohne diese Zeile wirft der Aufruf.
   var _t = (window.gsI18n && gsI18n.t) ? gsI18n.t : function(k, f){ return f; };
-  if (kopfEl) kopfEl.textContent = darfSammeln
-    ? _t('season_tip_collect', '🌿 Saison-Tipp · Jetzt sammeln')
-    : _t('season_tip_nature',  '🌿 Saison-Tipp · Jetzt in der Natur');
+  if (kopfEl) kopfEl.textContent = wahl.art === 'sammeln' ? _t('season_tip_collect', '🌿 Saison-Tipp · Jetzt sammeln')
+    : wahl.art === 'garten' ? _t('season_tip_garden', '🌿 Saison-Tipp · Jetzt im Garten')
+    : _t('season_tip_nature', '🌿 Saison-Tipp · Jetzt in der Natur');
   var card = document.getElementById('season-tip-card');
   if (card) {
     card.onclick = function() { openDetail(pick.id); };
