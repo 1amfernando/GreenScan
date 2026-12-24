@@ -43698,7 +43698,8 @@ function openScanHistoryDetail(idx) {
   // giftig oder eine höhere Stufe als die Liste, entfällt „Essbar“.
   var _kiWarntV = e.toxic === true || _kiSt.giftig || (_kiSt.n != null && _kiSt.n >= 1 && !(_a && (Number(_a.tox) || 0) >= _kiSt.n));
   var _essbar = (sp && !_kiWarntV) ? ((typeof gsIstEssbar === 'function') ? gsIstEssbar(sp) : !!(_a && _a.edible)) : false;
-  var toxLabel = _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : (_kiGiftig ? '⚠️ ' + _t('tox_ki_giftig', 'Giftig laut KI') : '');
+  // Stufe 5 heisst wie auf der Karte; 2 und 3 bleiben beim stärkeren Wort des Verlaufs (Angleichen wäre ein Abschwächen).
+  var toxLabel = _tox>=5 ? '☠️ ' + _gsToxWort(toxInfo(5)) : _tox>=3 ? _t('tox_strong_short','☠️ Stark giftig') : _tox===2 ? _t('tox_mid_short','⚠️ Giftig') : _tox===1 ? _t('tox_light','🟡 Leicht giftig') : (_kiGiftig ? '⚠️ ' + _t('tox_ki_giftig', 'Giftig laut KI') : '');
   var ctx = e.context || {};
   var _lat = Number(ctx.lat), _lon = Number(ctx.lon);
   var loc = (ctx.lat && ctx.lon && isFinite(_lat) && isFinite(_lon)) ? (_lat.toFixed(4) + ', ' + _lon.toFixed(4)) : '';
@@ -90631,6 +90632,15 @@ window.GS_RELEASES = [
       ]
   },
   {
+    v: 'v33.153', date: '24.12.2026',
+      headline: 'Der Scan-Verlauf warnt so deutlich wie die Karte',
+      summary: 'Scan-Verlauf: Eine tödlich giftige Art heisst jetzt auch dort „Tödlich giftig“, in jeder Sprache mit demselben Wort wie auf der Ergebniskarte. Bisher stand im Verlauf nur „Stark giftig“. An den übrigen Stufen ändert sich nichts.',
+      user_summary: 'Tödlich giftige Arten sind im Scan-Verlauf jetzt klar als solche benannt.',
+      user_items: [
+        {emoji:'☠️', bold:'Scan-Verlauf:', text:' Tödlich giftige Arten heissen dort jetzt „Tödlich giftig“ statt „Stark giftig“.'},
+      ]
+  },
+  {
     v: 'v33.152', date: '24.12.2026',
       headline: 'Lina meldet Notfälle, die keine Liste kennt',
       summary: 'Sicherheit: Bis jetzt erkannte die App einen Notfall an festen Wörtern. „Nach dem Wespenangriff ist mein Vater ganz still geworden“ blieb deshalb ohne Nummer. Jetzt darf auch die KI melden, dass etwas passiert ist: Dann stehen die Notfallnummern über ihrer Antwort, in Lina, im Scan-Chat und im Sprachmodus „Hey GreenScan“. Bei einer blossen Frage, etwa ob eine Pflanze giftig ist, bleibt es beim Antworten; das prüft die App selbst. Die KI kann sich irren und einen Notfall übersehen: Ruf im Zweifel an.',
@@ -90839,16 +90849,6 @@ window.GS_RELEASES = [
         {emoji:'⚠️', bold:'Kein Beleg:', text:' ein ähnliches Foto beweist nicht, dass dein Fund dieselbe Art ist. Iss nichts, was nur nach einem Foto passt.'},
       ],
   },
-  {
-    v: 'v33.134', date: '23.12.2026',
-      headline: 'Der Scan-Chat nennt die giftigen Verwechslungen deines Scans, und ohne Einblick geht Linas Warnzeile zu deinem Scan nicht an die KI',
-      summary: 'Scan-Chat (Brett 0afbc6d8): nach einem gezeigten Scan setzt er über eine Zusage dieselbe Zeile wie Lina („Dein Scan (…) kann mit … verwechselt werden:“ und die Warnung), wenn die Gegenprobe nichts fand und keine Notfall-Zeile steht. Lina ohne Einblick (Brett 6fc5cd2e): eine Zeile über der Antwort, die den Scan nennt, steht nur noch auf dem Bildschirm; Verlauf, Spiegel und gespeichertes Gespräch tragen den Text der KI allein, die nächste Frage geht ohne sie an die KI. Mit Einblick und ohne Scan bleibt alles wie vorher.',
-      user_summary: 'Fragst du im Scan-Chat, ob du eine gescannte Pflanze essen kannst, und die KI sagt ja, nennt der Chat jetzt wie Lina die giftigen Pflanzen, mit denen dein Scan verwechselt werden kann. Hast du Lina den Einblick in deine Daten entzogen, geht dein Scan auch nicht über eine Warnzeile an die KI.',
-      user_items: [
-        {emoji:'💬', bold:'Scan-Chat:', text:' sagt die KI nach einem Scan, du könntest die Pflanze essen, steht darüber jetzt dieselbe Warnung wie bei Lina: mit welchen giftigen Pflanzen dein Scan verwechselt werden kann.'},
-        {emoji:'🔒', bold:'Einblick aus:', text:' eine Warnzeile, die deinen Scan nennt, steht nur auf deinem Bildschirm. Mit der nächsten Frage geht sie nicht an die KI.'},
-      ],
-    },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
