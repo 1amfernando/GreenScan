@@ -522,6 +522,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Lücken geschlossen. „Vergiftet“ ohne Gift („intoxiqué par les vidéos“, „avvelenato con il giardiniere“) bringt keinen Alarm mehr, solange
     nichts gegessen wurde. Und „hockt nume no apathisch ume“ galt als verneint: Mundart-„no“ heisst „noch“. Offen für Fernando: „Mein Mann hat Pilze gegessen“ (dringend wie auf main; „ass Pilze“ bekommt
     die ruhige Zeile), „Tox Info“ im Satz, „Kübel“.
+20v2. ✅ v33.147 — Notfall auf Mundart (`scan_check` N1d) — **„S Maitli het Goldregeschote im Mul gha“ zeigte keine 145**: Der Satz wird einmal Wort für
+    Wort auf Hochdeutsch gelesen (`_gsMundart`), dieselben Regeln laufen ein zweites Mal, es gilt die höhere Stufe. Gemessen mit einer Matrix aus vier
+    Mundarten (Bern, Zürich, Wallis, Basel; 12'852 Sätze): von 10'074 Notfällen waren 3'402 dringend, jetzt alle, die es auf Hochdeutsch sind. Zwei blinde
+    Blöcke mit 55 Sätzen: 28 → 42, nach dem Nachtragen 55. 224 harmlose Mundart-Sätze: kein Alarm, den es auf Hochdeutsch nicht auch gibt. Dazu Lücken auf
+    Hochdeutsch („hat am Oleander genagt“, „es geht mir schlecht nach den Pilzen“, „kann nicht mehr richtig atmen“, „am Bärenklau verbrannt“) und Haushaltsmittel
+    („Mein Kind hat Putzmittel getrunken“; „Blattläuse mit Spülmittel besprühen“ bleibt still). Der erste Aufruf kostet rund 20 statt 113 ms. Die Matrix der
+    Koordination läuft in N1e mit. 35 Gegenproben rot. Offen: „I ha Gülle trunke“, „Komposttee gsoffe“ (auch auf Hochdeutsch still).
 
 ## Offen — Suche
 

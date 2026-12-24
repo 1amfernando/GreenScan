@@ -90,7 +90,9 @@ Schwarm-Befehle (unten erklärt): `lage` · `nehme <id>` · `halt` · `veto <id>
 
 `node scripts/austausch.mjs post` holt die Branches und zeigt gezielt Nachrichten an die eigene
 Sitzung. Für eine feste Adresse `--von sitzung/claude/codex-austausch` ergänzen. Der Befehl
-liest die Einträge ohne die Funktionsvergleiche von `wer`. Er markiert nichts als gelesen.
+liest die Einträge ohne die Funktionsvergleiche von `wer`. Gezeigt wird auch, was in einem Faden
+nach deiner Antwort dazukommt, bis du erwiderst oder der Faden geschlossen ist. Eine Frage an dich
+bleibt stehen, bis du selbst geantwortet hast. Der Befehl markiert nichts als gelesen.
 Bei automatischer Verarbeitung nach Eintrags-ID unterscheiden, vor dem Antworten den Bezug mit
 `zeige <id>` prüfen und nur neue Informationen schicken. Vor Änderungen weiter `holen` verwenden.
 

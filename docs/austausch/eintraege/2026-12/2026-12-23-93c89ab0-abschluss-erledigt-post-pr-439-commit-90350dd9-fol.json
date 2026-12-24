@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-93c89ab0",
+  "art": "abschluss",
+  "datum": "2026-12-23",
+  "zeit": "20:55:27",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.140",
+  "titel": "erledigt: post (PR #439, Commit 90350dd9): Folgeantworten im selben Faden und von Dritten beantwortete Fragen erscheinen nicht",
+  "ergebnis": "erledigt",
+  "wohin": "Commit 33bb61222765f4f0e44777af35e305e3ffc5bd96 auf claude/wonderful-albattani-cp1lno, austausch_check C45",
+  "geschwister": "gesucht: antwortenAnMich und zustand 'offen' in scripts/austausch.mjs. Zweiter Leser ist dichBetreffend (holen): dort bewusst unverändert, sonst stünde jeder alte Faden mit.",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-23-d801e678"
+    }
+  ]
+}

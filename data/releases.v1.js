@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.124', date: '22.12.2026',
+      headline: 'Siebzehn Nutzpflanzen sind neu in der Artenliste — Süsskartoffel, Kaki, Avocado, Physalis und mehr, mit Warnung, wo roh oder unreif ein Problem ist',
+      summary: 'Nutzpflanzen (Auftrag Fernando, 02.12. und „Ja, essbare“ vom 22.12.): 7 Gemüse (Süsskartoffel, Artischocke, Okra, Wassermelone, Physalis, Tomatillo, Feuerbohne) und 10 Obstarten (Kaki, Aronia, Avocado, Papaya, Feijoa, Jostabeere, Cranberry, Pomelo, Asiatische Birne, Mini-Kiwi); G036–G041 tragen jetzt eine Unterkategorie. Jetzt 3\u2019368 Arten in 4\u2019569 Einträgen. Wo roh oder unreif ein Problem ist (Feuerbohne, Physalis, Tomatillo, Papaya, Süsskartoffel, Avocado), steht es in der Warnung; keine Art ab Giftstufe 3. Die Angaben stammen aus eigenem Wissen, nicht von einer Fachperson geprüft. Gemessen: keine bisherige Marke und keine Sperre ändert sich.',
+      user_summary: 'Siebzehn Pflanzen, die man kaufen und essen kann, sind neu in der Artenliste — mit Hinweis, wo man sie nicht roh oder unreif essen darf.',
+      user_items: [
+        {emoji:'🍠', bold:'Gemüse:', text:' Süsskartoffel, Artischocke, Okra, Wassermelone, Physalis, Tomatillo und Feuerbohne. Die Feuerbohne nur gekocht essen, Physalis und Tomatillo nur reif.'},
+        {emoji:'🥑', bold:'Obst:', text:' Kaki, Aronia, Avocado, Papaya, Feijoa, Jostabeere, Cranberry, Pomelo, Asiatische Birne und Mini-Kiwi. Bei der Avocado steht, dass Blätter und Kern für Haustiere giftig sind.'},
+      ],
+    },
+  {
     v: 'v33.123', date: '22.12.2026',
       headline: 'Rezepte und Heilmittel zeigen, was unsere Artenliste über ihre Pflanzen sagt',
       summary: 'Rezept-/Heilmittel-Warnung: 259 von 524 Einträgen zeigten keine eigene Warnung, darunter die Bärlauch-Butter, die Holunder-Pancakes und der Vogelbeer-Apfelgelee. Jetzt steht im Detail jedes Rezepts und Heilmittels der Block „Aus unserer Artenliste“. Er nennt je Pflanze die Giftstufe ab 1, den Warn- und den Verwechslungstext der Liste im Wortlaut und die giftigen Verwechslungen ab Stufe 3, mit derselben Rechnung wie Linas vierter Durchgang. Bei Pilzen steht der Satz der Pilzkontrolle; kennt die Liste eine Pflanze nicht, steht „nicht geprüft“, und führt sie zu einer Pflanze nichts, steht „Zu dieser Pflanze führt unsere Artenliste keine Warnung — das ist keine Entwarnung.“ Die Pflanzen sind die verknüpften Zutaten, die gesperrten Zutaten (die Verknüpfung ist gesperrt, die Warnung nicht) und die Hauptpflanze über ihr Binomen, nie ein Name allein. Bei 186 der 259 steht jetzt eine Warnung der Liste, bei 60 eine giftige Verwechslung. Die Gartenrezepte und Linas Zeile dazu lesen dieselben Angaben. Dazu, gefunden beim ersten Messen des Rezept-Details: eine verlinkte Zutat hatte im Dunkelmodus 2,37:1 (feste Farbe), jetzt 6,58:1.',

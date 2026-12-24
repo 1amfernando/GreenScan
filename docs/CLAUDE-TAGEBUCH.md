@@ -3489,6 +3489,25 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 >    zweite Stufe warf, die erste galt, und Hunderte Notfälle waren still, ohne Meldung. N1c verlangt darum, dass jede Regel einzeln kaputt sein darf —
 >    und die Sätze der Sammlung zeigen, wenn es die ganze Stufe ist.
 >
+> **Wer eine Sprache dazunimmt, übersetzt den Satz, nicht die Regeln** (v33.147). „S Maitli het Goldregeschote im Mul gha“ brachte keine
+> Nummer: Die Notfall-Erkennung kennt Hochdeutsch und vier Fremdsprachen, aber nicht, wie man in der Schweiz schreibt. Statt jede Regel um jede
+> Schreibweise zu erweitern, wird der Satz einmal Wort für Wort übersetzt, und dieselben Regeln lesen ihn ein zweites Mal. Es gilt die höhere
+> Stufe. Fünf Regeln:
+> 1. **Ein Wort, das zwei Sprachen teilen, löst die Übersetzung nicht aus.** „no“ heisst auf Mundart „noch“ und auf Spanisch „nicht“. In der starken
+>    Liste hätte es 174 von 6'732 fremden Sätzen übersetzt („mi hijo no respira“ wurde „mein hijo noch respira“).
+> 2. **Eine zweite Sprache findet die Lücken der ersten.** Jeder Mundart-Satz, der still blieb, wurde auf Hochdeutsch nachgemessen, und vieles war
+>    auch dort still: „hat am Oleander genagt“, „es geht mir schlecht nach den Pilzen“, „hat einen Schluck Dünger genommen“, „Gift in die Augen
+>    gespritzt“. Dabei fiel auf, was gar nicht nach Garten klingt: „Mein Kind hat Putzmittel getrunken“ zeigte keine Nummer.
+> 3. **Was teuer ist, wird zuletzt gefragt.** v33.144 rechnete für jede Wendung zuerst aus, ob etwas Giftiges dasteht. Damit baute schon „wie pflege
+>    ich meine tomaten“ den Namen-Index: 113 statt 7 ms, auf einem Telefon rund eine halbe Sekunde. Jetzt kommt die billige Frage zuerst (steht die
+>    Wendung überhaupt da?), dann die teure: rund 20 ms. Der Prüfstand zählt die Aufrufe, nicht die Zeit. Gemeldet hat es die Koordination.
+> 4. **Eine Übersetzung prüft man an ihrem Original.** Meine Satzliste war grün, und eine Matrix aus vier Mundarten (Wer × Zeichen × Umstand, Stelle
+>    für Stelle neben dem Hochdeutschen) fand danach auf Walliserdeutsch nur jeden vierten Notfall, denn dort heisst es „gässu“ und „chotzut“.
+>    Seither gilt eine Ungleichung: kein Mundart-Satz ist leiser als derselbe Satz auf Hochdeutsch (3'402 → 10'074 von 10'074). Und die Gegenrichtung:
+>    2'500 zufällige Paare harmloser Mundart-Sätze lösen 179-mal aus, dieselben Paare auf Hochdeutsch 176-mal.
+> 5. **Die ehrliche Zahl ist die vom letzten Block, den man vor dem Messen schreibt.** Zwei neue Blöcke mit 55 Notfällen: 28 waren auf v33.144
+>    dringend, 42 mit der fertigen Fassung, 55 erst nach dem Nachtragen. Mundart hat keine Rechtschreibung; diese Liste ist nie fertig.
+>
 > **Ein Vorgabewert, den niemand geprüft hat, sieht aus wie eine Messung** (v33.142). 1'383 von 4'570 Einträgen stammen aus
 > einer Buch-Einlese, alle mit `tox: 0`, darunter Tabak, Kaiserkrone und die Gelbe Narzisse. v31.90 hatte sie als `_unverified` markiert
 > und die Artenseite berichtigt. Die Trefferliste daneben zeigte weiter „✅“, die KI las bei Lina „3 Arten in der Liste, alle nicht giftig“
