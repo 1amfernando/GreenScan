@@ -523,12 +523,16 @@ heikle Ja-Nein-Frage zu einer giftigen Art, und die Antwort warnt nirgends (`war
    hochdeutsches Wort ist („Kindel", „Haelfte"), steht in `fest` und bleibt stehen. **Ein Klang ist keine Bedeutung:** „Koerbli" klang wie
    „chörble" (erbrechen), „Pilz im Koerbli" brachte SOFORT 145. Darum hat die Verkleinerung „-li" ein eigenes Zeichen, zwei Eintraege mit
    demselben Klang und verschiedener Bedeutung heben sich auf, und Alltagswoerter mit dem Klang eines Zeichens („Raecheli", „Schwiz", „Plaetzli")
-   stehen in `fest`. Wer ein Wort aufnimmt, sieht in N1f, welches Alltagswort dadurch ein anderes wird (Liste `alltag`). Dazu Rauch und Gas, Medikamente, Knopfbatterien,
+   stehen in `fest`. Wer ein Wort aufnimmt, sieht in N1f, welches Alltagswort dadurch ein anderes wird (Liste `alltag`). „Pizza" wurde bis v33.155 zu „Pilz": „Nach dr Pizza isch mer schlächt" brachte SOFORT 145, derselbe Satz auf Hochdeutsch nichts.
+   Auch eine richtige Uebersetzung kann einen Satz LEISER machen („Mugga" ist eine Muecke, und die ist bei den Stichen ausgenommen): `node scripts/_notfall_matrix.js <Vorgaenger.html> woerter <neu.html>` findet es. Dazu Rauch und Gas (seit v33.155 auch nach einem Brand), Medikamente, getrunkene Farbe, Knopfbatterien,
    Putzmittel auf der Haut. **Ein Zeichen neben einem Giftnamen ist noch kein Notfall** („Ich habe Kopfweh, wann schneide ich die Eibe?"):
    Es braucht `r.ausgesetzt` (angefasst, verwechselt, im Tee, gespritzt …).
    **3a · Stich und Biss** („N1g"): `_gsNotfallStich(t)` sagt '' · 'mensch' · 'tier', die Listen stehen in `_gsNotfallStichRegeln()`. Ein Stich
    allein ist nie dringend; dazu gehoert ein Zeichen fern vom Stich (Hals, Gesicht, Zunge, Luft, Kreislauf, Quaddeln), ein Stich IM Mund oder
-   viele Stiche. Muecke und Zecke zaehlen enger, eine Schlange immer, ausser jemand fragt nur nach Wissen. **Den Satz schreibt `_gsNotfallSatz(frage)`, fuer alle drei Chats**: Vergiftung
+   viele Stiche. Muecke und Zecke zaehlen enger, eine Schlange immer, ausser jemand fragt nur nach Wissen. Seit v33.155 zaehlt **ein Biss wie ein Stich**
+   (`r.biss`: Spinne, Ameise, Hund, „etwas im Gras"), ebenso Skorpion und Qualle. „In den Pilz gebissen" ist keiner: Etwas muss gebissen HABEN. Oertlich rot
+   und dick, ein roter Ring oder Fieber nach einer Zecke bringen keine Nummer; das gehoert in die Arztpraxis (`r.zeckeSchwer`: Schuettelfrost, Schwindel,
+   Verwirrung, Flecken am Koerper). **Den Satz schreibt `_gsNotfallSatz(frage)`, fuer alle drei Chats**: Vergiftung
    145, Stich oder Biss 144, beim Tier die Tierarztpraxis; gegessen UND gestochen bleibt beim Satz mit beiden Nummern. Wer ein Wort ergaenzt,
    schreibt zuerst harmlose Saetze MIT diesem Wort: „punto" ist auch ein Punkt, „picado" gehackt, „a bit" ein bisschen.
    **3c · Jeder Weg, auf dem jemand frei mit der KI spricht, kennt den Notfall und die Gift-Gegenprobe** („N1h", seit v33.151): Lina, Scan-Chat und der
