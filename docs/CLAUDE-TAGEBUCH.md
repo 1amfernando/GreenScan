@@ -4024,6 +4024,22 @@ Monats- oder Wochentagsname kommt aus `gsMonate(kurz)` / `gsWochentage()`
 (seit v32.81, aus `Intl` mit `gsLocale()`), nie aus einer Liste im Code —
 `i18n_check` meldet jede.
 
+> **Ein fester Satz auf einer Karte ist in vier Sprachen deutsch, und kein Prüfstand sieht ihn** (v33.149). `i18n_check` prüft jeden
+> `_t`-Schlüssel; einen Satz, den niemand durch die Sprachschicht schickt, kennt es nicht. Auf der Scan-Karte standen so 150 Stellen
+> deutsch, auch „☠️ Tödlich giftig“ und „Bei Giftverdacht: Tox Info Suisse 145“. Fünf Regeln daraus:
+> 1. **Gemessen wird mit einer fremden Schrift.** `scan_check` SP1 schreibt jede Übersetzung in Ж und füllt die Datenfelder mit §-Zeichen: Was
+>    danach noch lateinisch dasteht, ist ein fester Satz. Eine Suche im Quelltext hätte die zusammengesetzten nicht gefunden.
+> 2. **Was der Bildschirm zeigt und was an die KI geht, sind zwei Texte.** Die Hinweise des Prüfwerks stehen auf der Karte in der Sprache der
+>    Person; Linas Scan-Zeile bleibt deutsch (`_gsSatzZwei` → `{text, de}`). Vorher bekam Lina auf sieben von 13 Karten ein Gemisch.
+> 3. **Verliert eine Übersetzung einen Platzhalter, gilt die deutsche.** „… als giftiger ein ({2} von 5)“ ohne `{2}` ist eine Warnung ohne Stufe
+>    (`_gsSatz`).
+> 4. **Der Fall prüft auch den Weg zum Übersetzer.** SP1 schickt jeden Satz, den die Karte wirklich benutzt, durch den Sammler, der
+>    die Liste für die Übersetzung baut. „Mit einem Bild vergleichen“ kam dort nie an: Der Satz stand in einer Wahl INNERHALB des Aufrufs
+>    (`_gsSatz(x ? 'A' : 'B')`), und der Sammler liest nur ein Literal, das direkt nach der Klammer steht.
+> 5. **Übersetzbar machen heisst nicht umformulieren.** Die erste Fassung hatte vier deutsche Sätze nebenbei umgestellt und die Stufen im
+>    Scan-Verlauf umbenannt („Stark giftig“ → „Giftig“). Gemessen wird deshalb alt neben neu auf Deutsch; wer eine Warnung anders nennen
+>    will, macht das in einer eigenen Scheibe.
+
 > **Und beide brauchen einen Rueckfall, der wirklich einer ist** (v32.94).
 > Liefert `Intl` ZAHLEN statt Namen — Browser mit abgespecktem ICU, also
 > guenstige Android-Geraete —, dann rief `gsMonate` sich selbst mit denselben

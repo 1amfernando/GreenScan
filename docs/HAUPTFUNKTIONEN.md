@@ -529,6 +529,11 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Hochdeutsch („hat am Oleander genagt“, „es geht mir schlecht nach den Pilzen“, „kann nicht mehr richtig atmen“, „am Bärenklau verbrannt“) und Haushaltsmittel
     („Mein Kind hat Putzmittel getrunken“; „Blattläuse mit Spülmittel besprühen“ bleibt still). Der erste Aufruf kostet rund 20 statt 113 ms. Die Matrix der
     Koordination läuft in N1e mit. 35 Gegenproben rot. Offen: „I ha Gülle trunke“, „Komposttee gsoffe“ (auch auf Hochdeutsch still).
+20z. ✅ v33.149 — Die Scan-Karte spricht die Sprache der Person (`scan_check` SP1) — **150 Stellen der Karte standen in fr, it, en
+    und es fest auf Deutsch**, auch die Giftstufe und der Hinweis auf Tox Info Suisse. Jetzt gehen Karte, Gegenprobe, Seite „KI-Antwort“ und
+    Verlauf durch die Sprachschicht; Linas Scan-Zeile bleibt deutsch. Auf Deutsch bleibt der Wortlaut; der Verlauf
+    behält seine drei Stufenwörter (brett 852d bleibt offen). 15 Gegenproben rot. Die neuen Sätze
+    erscheinen erst übersetzt, wenn Fernando im Admin-Panel „Übersetzungen“ bestellt; bis dahin stehen sie deutsch da wie bisher.
 
 ## Offen — Suche
 

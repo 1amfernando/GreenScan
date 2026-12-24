@@ -151,9 +151,14 @@ Tagebuch in `CLAUDE.md`.
 
 8. **Texte in vier Sprachen.** `_t(key, 'Deutsch')` mit Eintrag in
    `GS_I18N_JS_STRINGS` (derselbe deutsche Text an beiden Orten); ganze Saetze
-   ueber `_gsSatz('… {1} …', wert)`; Datum mit `gsLocale()`, nie `'de-CH'`;
+   ueber `_gsSatz('… {1} …', wert)`, in `innerHTML` ueber `_gsSatzHtml` (die
+   Vorlage wird escaped, `**fett**` wird `<b>`, die Werte sind fertiges HTML),
+   und was der Bildschirm zeigt UND an die KI geht, ueber `_gsSatzZwei`
+   (`{text, de}` — die KI bekommt `de`). Der Satz steht als Literal direkt im
+   Aufruf: `_gsSatz(x ? 'A' : 'B')` sieht kein Uebersetzer. Ein Wort zur Giftstufe
+   zeigt `_gsToxWort(t)`, nie `t.label`; Datum mit `gsLocale()`, nie `'de-CH'`;
    Monate/Wochentage aus `gsMonate()` / `gsWochentage()`. `_t` ist NICHT
-   global — jede Funktion bindet `gsI18n.t` selbst. *(i18n_check)*
+   global — jede Funktion bindet `gsI18n.t` selbst. *(i18n_check, scan_check SP1)*
 
 9. **Jede gedeckelte Liste sagt „+N weitere".** Ein `slice(0, 3)` ohne
    Hinweis liest sich als vollstaendig. Ein Deckel schneidet an einer

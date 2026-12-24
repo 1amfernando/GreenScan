@@ -1393,6 +1393,58 @@ const FAELLE = [
     },
   },
   {
+    // v33.149. Rund die Hälfte der Scan-Karte stand in fr, it, en und es auf Deutsch, auch „☠️ Tödlich giftig" und „Bei Giftverdacht: Tox Info Suisse 145": feste
+    // Sätze ohne _gsSatz. Der Fall schreibt jede Übersetzung in einer fremden Schrift (Ж) und füllt die Datenfelder mit Zeichen ohne lateinische
+    // Buchstaben: Was danach noch lateinisch dasteht, ist ein fester deutscher Satz. (a) Karte, Gegenprobe, KI-Antwort, Verlauf in jeder Lage · (b) was an
+    // Lina geht, bleibt deutsch · (c) verliert eine Übersetzung einen Platzhalter, gilt die deutsche · (d) Auszeichnung in einer Übersetzung bleibt Text ·
+    // (e) auf Deutsch weder „**" noch „{1}", und der Verlauf nennt die Stufe mit seinen drei Wörtern wie vorher · (f) jeder Satz der Karte kommt beim Sammler an, der ihn übersetzen lässt
+    name: 'SP1 · Die Scan-Karte spricht die Sprache der Person: kein fester deutscher Satz bleibt in fr, it, en und es stehen — und an Lina geht sie weiter auf Deutsch',
+    lauf: async () => {
+      let zahl = 0; const f = [], el = document.getElementById('scan-result'), warte = (ms) => new Promise((z) => setTimeout(z, ms));
+      const alt = { tText: gsI18n.tText, t: gsI18n.t, lang: gsI18n.getLang, save: window.saveScanToHistory, add: window.gsAddToScanHistory, cloud: window.gsScanPersistToCloud, lern: window.gsAutoEnrichNewSpecies, b64: window._gsLastScanB64, mt: window._gsLastScanMt, letzter: window._gsLetzterScan, meta: window._gsLetzterScanMeta, hist: localStorage.getItem('scan_history') };
+      const kyr = (s) => String(s).replace(/[A-Za-zÀ-ÿ]/g, 'Ж'), roh = (o) => Object.assign({ name: '§1', latin: '', family: '§2', category: 'wildpflanze', confidence: 82, description: '§3', habitat: '§4', uses: '§5', season: '§6', tips: '§7', diagnostic_features: ['§8'], alternatives: [], season_match: false, found_in_switzerland: false }, o);
+      const ein = DB.find((s) => s.lat === 'Amanita phalloides' && !s._unverified), ess = DB.find((s) => s.lat === 'Allium ursinum' && !s._unverified && s.edible), wiese = DB.find((s) => s.lat === 'Sanguisorba minor' && !s._unverified && s.edible), A = (tox, e) => ({ name: '§9', latin: '', confidence: 78, toxicity: tox, edible: e, distinguishing_feature: '§10' });
+      const LAGEN = () => [
+        roh({ toxicity: 5, alternatives: [A(5), A(4), A(3)] }), roh({ toxicity: 1, confidence: 55, alternatives: [A(4)] }), roh({ toxicity: 0, edible: true, confidence: 30, alternatives: [A(3)] }), roh({ toxic: true, confidence: 72, _shotCount: 3 }), roh({ name: '', category: '', confidence: 12, toxicity: 1, warning: '' }),
+        roh({ name: ein.name, latin: ein.lat, toxicity: 1, edible: true, confidence: 97, _qual: { messbar: true, quality: 70, blur: 80, light: 60, schwach: 1 }, _shotCount: 2, _ctx: { monthNum: 1, elevation: 3900, ausFoto: true, aufnahme: '1.1.2026', ortAusFoto: true, lat: 47, lng: 8 }, _farben: { messbar: true, anteile: { Blau: 60 }, liste: [], blickfang: { name: 'Blau', anteil: 60 }, gruen: 3 }, _vorauswahl: { messbar: true, gesamt: 4570, uebrig: 12, kriterien: ['Monat', 'Farbe', 'Höhe'], ids: {} } }),
+        roh({ name: ess.name, latin: ess.lat, toxicity: 0, edible: true, confidence: 88, alternatives: [Object.assign(A(5), { confidence: 80 })], _qual: { messbar: true, quality: 30, blur: 20, light: 30, schwach: 2 }, _shotCount: 2, _ctx: { monthNum: 4, elevation: 450, ausFoto: true, aufnahme: '1.4.2026' }, _farben: { messbar: true, anteile: { Weiss: 40 }, liste: [], blickfang: { name: 'Weiss', anteil: 40 }, gruen: 20 }, _vorauswahl: { messbar: true, gesamt: 4570, uebrig: 812, kriterien: ['Monat'], ids: { [ess.id]: 1 } } }),
+        roh({ name: ess.name, latin: ess.lat, toxicity: null, confidence: 60, _ctx: { monthNum: 11, ortAusFoto: true, lat: 47, lng: 8 }, _farben: { messbar: true, anteile: { 'Grün': 80 }, liste: [], blickfang: null, gruen: 80 }, _shotCount: 2 }),
+        roh({ name: ess.name, latin: ess.lat, toxicity: 3, _userPicked: true, _geaendert: 'korrektur', _ki_name: '§11', _ki_confidence: 71, _ohneKiZahl: true }), roh({ toxicity: 2, _userPicked: true, _geaendert: 'wahl', _ki_name: '§11', _ungeprueft: true }),
+        ...['bestaetigt', 'widerlegt', 'zweifel'].map((u) => roh({ name: ess.name, latin: ess.lat, toxicity: 0, edible: true, alternatives: [A(5)], _gegenprobe: { urteil: u, dagegen: ['§12'], dafuer: ['§13'], fehlend: '§14', bessere_erklaerung: { name: '§15' }, verzehr: u === 'bestaetigt' ? 'ja' : 'nein' } })),
+        roh({ name: wiese.name, latin: wiese.lat, toxicity: 0, edible: true, confidence: 92 }),
+      ];
+      // was die Liste an DATEN beisteuert, darf dastehen: Name, Latein, Saison, Farbe, Buch, und Eigennamen in Werten
+      const daten = [ein, ess, wiese].flatMap((s) => [s.name, s.lat, s.season, s.color, s.bookRef]).filter(Boolean).concat(['Tox Info Suisse', '°N', '°E'], Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat('fr-CH', { month: 'long' }).format(new Date(2001, i, 15))));
+      const latein = (wurzel) => { const z = [], w = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT); let n; const pruefe = (t, wo) => { let r = t; daten.forEach((d) => { r = r.split(d).join(' '); }); if (/[A-Za-zÀ-ÿ]{2,}/.test(r)) z.push(wo + '„' + t.trim().slice(0, 70) + '"'); };
+        while ((n = w.nextNode())) if (!n.parentElement.closest('script,style,.season-bar,.gs-season,[data-monat]')) pruefe(n.nodeValue, ''); wurzel.querySelectorAll('[aria-label],[alt]').forEach((x) => ['aria-label', 'alt'].forEach((a) => { if (x.hasAttribute(a)) pruefe(x.getAttribute(a), '@' + a + ' '); })); return z; };
+      const zeige = () => LAGEN().map((r) => { showScanResult(r); return { text: el.innerText, frei: latein(el), lina: JSON.stringify([r._linaHinweise, r._linaHinweiseTier]), r }; });
+      try {
+        window.saveScanToHistory = () => {}; window.gsAddToScanHistory = () => {}; window.gsScanPersistToCloud = null; window.gsAutoEnrichNewSpecies = null; window._gsLastScanB64 = 'iVBORw0KGgo='; window._gsLastScanMt = 'image/png';
+        const de = zeige(), roheZeichen = de.filter((x) => /\*\*|\{\d\}|undefined|null/.test(x.text)); if (roheZeichen.length) f.push('auf Deutsch steht ein rohes Zeichen: „' + (roheZeichen[0].text.match(/.{0,30}(?:\*\*|\{\d\}|undefined|null).{0,20}/) || [''])[0] + '"');
+        // Auf Deutsch behält der Verlauf seine drei Wörter: Übersetzen ist kein Anlass, eine Warnung umzubenennen (brett 852d bleibt offen)
+        const H = [1, 2, 3, 4, 5].map((n) => ({ id: 'sp1_' + n, name: '§1', latin: '', tox: n, confidence: 80, timestamp: new Date().toISOString() })), get = window.getScanHistory; window.getScanHistory = () => H;
+        const verlauf = (i) => { openScanHistoryDetail(i); const m = document.getElementById('scan-detail-modal'), t = m ? m.innerText : ''; return { t, m }; };
+        H.forEach((h, i) => { const v = verlauf(i), soll = h.tox >= 3 ? '☠️ Stark giftig' : h.tox === 2 ? '⚠️ Giftig' : '🟡 Leicht giftig'; if (!v.t.includes(soll)) f.push('Stufe ' + h.tox + ' heisst im Verlauf nicht „' + soll + '"'); });
+        // die fremde Schrift
+        const saetze = new Set(); gsI18n.tText = (s) => { saetze.add(s); return kyr(s); }; gsI18n.t = (k, d) => kyr(d || k); gsI18n.getLang = () => 'fr';
+        const fr = zeige(); gsI18n.tText = kyr;
+        const ges = new Set(Object.values(gsI18nMeldungenAusQuelltext(Array.from(document.scripts).map((x) => x.textContent).join('\n')))), nie = [...saetze].filter((s) => !ges.has(s));
+        zahl = saetze.size; if (saetze.size < 80 || nie.length) f.push(nie.length + ' von ' + saetze.size + ' Sätzen der Karte gehen nie an den Übersetzer: „' + String(nie[0]).slice(0, 80) + '"');
+        const frei = [...new Set(fr.flatMap((x) => x.frei))]; if (frei.length) f.push(frei.length + ' feste deutsche Stellen auf der Karte: ' + frei.slice(0, 4).join(' · '));
+        const linaAnders = fr.filter((x, i) => x.lina !== de[i].lina); if (linaAnders.length) f.push(linaAnders.length + ' Karten schicken Lina keine deutschen Hinweise mehr: ' + linaAnders[0].lina.slice(0, 120));
+        // jede Kategorie der App hat ein Wort — und ein Kraut heisst nicht „Heilkraut"
+        const ohneWort = Object.keys(GS_ART_KATEGORIEN).filter((k) => typeof _gsScanKatWort !== 'function' || /[A-Za-zÀ-ÿ]/.test(_gsScanKatWort(k))); if (ohneWort.length) f.push('Kategorie ohne Wort in fr: ' + ohneWort.join(', '));
+        const nN = window._gsNlOpen; let seite = ''; window._gsNlOpen = (h) => { seite = h; }; [5, null].forEach((t) => { _lastScanResult = roh({ toxicity: t, edible: undefined, lookalike_warning: '§16' }); gsShowScanSteckbrief(); const d = document.createElement('div'); d.innerHTML = seite; const l = latein(d); if (l.length) f.push('Seite „KI-Antwort": ' + l.slice(0, 3).join(' · ')); });
+        _lastScanResult = roh({ category: 'pilz' }); gsShowScanSteckbrief(); if (!seite.includes('🍄')) f.push('Seite „KI-Antwort" zeigt einen Pilz ohne 🍄'); window._gsNlOpen = nN;
+        H.forEach((h, i) => { const m = verlauf(i).m, l = m ? latein(m).filter((x) => !/\d{4}/.test(x)) : ['kein Fenster']; if (l.length) f.push('Verlauf: ' + l.slice(0, 3).join(' · ')); }); window.getScanHistory = get; try { closeScanDetail(); } catch (_) {}
+        // ein verlorener Platzhalter, und Auszeichnung in einer Übersetzung
+        gsI18n.tText = (s) => s.replace(/\{\d+\}/g, ''); const ohne = LAGEN()[5]; showScanResult(ohne); if (!/\(5 von 5\)/.test(el.innerText)) f.push('eine Übersetzung ohne {2} nimmt der Warnung ihre Stufe');
+        window.__sp1 = 0; gsI18n.tText = (s) => s + '<img src=x onerror="window.__sp1=1">'; const roheKarten = LAGEN().filter((r) => { showScanResult(r); return el.querySelector('img[src="x"]'); }).length; await warte(300); if (window.__sp1 || roheKarten) f.push('Auszeichnung aus einer Übersetzung wird auf ' + roheKarten + ' Karten zu HTML');
+      } finally { gsI18n.tText = alt.tText; gsI18n.t = alt.t; gsI18n.getLang = alt.lang; window.saveScanToHistory = alt.save; window.gsAddToScanHistory = alt.add; window.gsScanPersistToCloud = alt.cloud; window.gsAutoEnrichNewSpecies = alt.lern; window._gsLastScanB64 = alt.b64; window._gsLastScanMt = alt.mt; window._gsLetzterScan = alt.letzter; window._gsLetzterScanMeta = alt.meta; el.innerHTML = ''; delete window.__sp1; }
+      return f.length ? { ok: false, warum: f.join(' ‖ ') } : { ok: true, info: LAGEN().length + ' Lagen der Karte, KI-Antwort und Verlauf ohne festen deutschen Satz · ' + zahl + ' Sätze beim Übersetzer · Linas Hinweise deutsch · Platzhalter und Auszeichnung geprüft' };
+    },
+  },
+  {
     // Gemessen: fuer eine unbekannte Art, einen nur ungeprueften Eintrag und
     // OHNE Liste (Gruener Knollenblaetterpilz) stand „✅ Essbar Ja" und die
     // Plakette „✅ Ungiftig" auf der Karte — unter „⚠️ Nicht gegengeprüft".
