@@ -93206,8 +93206,18 @@ async function sbEnsureValidToken() {
 // Geprueft wird per RUECKLESEN, nicht nur am Rueckgabewert: das ist der einzige
 // Beweis, dass der Token wirklich im Speicher steht. Bei den beiden kritischen
 // Schluesseln (Token + UID) ist das billig — es sind kurze Strings.
+// Brett e4cb: endet eine Sitzung OHNE Abmelden (Refresh-Token abgewiesen), bleibt alles liegen, damit dasselbe Konto beim
+// Wiederanmelden nichts Ungesendetes verliert. Meldet sich ein ANDERES Konto an, wird hier geraeumt wie beim Abmelden, bevor
+// dessen Kennung im Speicher steht: im Fenster bis zum ersten Abgleich gingen sonst Pflanzen und Ernten von A in das Konto von B.
+function _gsKontoWechselRaeumen(neu) {
+  var vor = gsStore.get('gs_sb_uid', null) || localStorage.getItem('gs_last_active_uid');
+  if (!neu || !vor || vor === neu) return;
+  sbClearSession();
+  if (typeof gsOnLogout === 'function') gsOnLogout();
+}
 function sbSaveSession(data) {
   if (!data) return false;
+  try { _gsKontoWechselRaeumen(data.user && data.user.id); } catch (e) { console.warn('[sbSaveSession] Kontowechsel', e); }
   // v23.90 SECURITY: Account-Wechsel-Detection — Admin-Flag aufräumen wenn Email wechselt
   var oldEmail = (gsStore.get('gs_sb_email', null) || '').toLowerCase();
   var newEmail = ((data.user && data.user.email) || '').toLowerCase();
@@ -93270,6 +93280,8 @@ function sbSaveSession(data) {
 function sbClearSession() {
   // v30.35 SECURITY: auch den Rollen-Cache leeren — sonst sah der nächste User auf einem geteilten Gerät
   // kurz (synchron beim Login, bis zum async Server-Sync) die Admin/Experten-UI des Vorgängers (HL: Stale-Role-Leak).
+  // Wessen Daten hier liegen bleiben, muss die naechste Anmeldung wissen (_gsKontoWechselRaeumen); gsOnLogout nimmt die Marke weg.
+  try { var _u = gsStore.get('gs_sb_uid', null); if (_u) localStorage.setItem('gs_last_active_uid', _u); } catch(_){}
   ['gs_sb_token','gs_sb_refresh','gs_sb_expires','gs_sb_uid','gs_sb_email','gs_user_role','gs_is_admin'].forEach(function(k){
     localStorage.removeItem(k);
   });
@@ -93464,6 +93476,13 @@ async function sbLogout() {
   try {
     if (typeof gsSnapshotCreate === 'function' && typeof sbIsLoggedIn === 'function' && sbIsLoggedIn()) {
       await Promise.race([ gsSnapshotCreate('pre_logout'), new Promise(function(r){ setTimeout(r, 2500); }) ]);
+    }
+  } catch(_){}
+  // Brett 3dee: ein vorgemerkter Bereich, den diese Sitzung nie gelesen hat (Start-Abgleich gescheitert), geht im flushNow
+  // unten nicht hinaus und wuerde dann geraeumt. Darum einmal abgleichen: danach darf er gesendet werden.
+  try {
+    if (window.gsCloudSync && gsCloudSync.ungelesenVorgemerkt && gsCloudSync.ungelesenVorgemerkt() && sbIsLoggedIn()) {
+      await Promise.race([ gsSyncUserDataOnLogin(), new Promise(function(r){ setTimeout(r, 2500); }) ]);
     }
   } catch(_){}
   // v31.04: Ausstehende Sync-Vorgaenge JETZT wegschicken — hier ist der Token noch
@@ -100655,6 +100674,17 @@ window.gsCloudSync = (function(){
     debounceTimer = setTimeout(function(){ _flush(false); }, 500);
   }
 
+  // Darf der Blob dieses Bereichs hinaus? Erst wenn seine Zeile in dieser Sitzung gelesen wurde (Grund: in _flush).
+  function _gelesen(sc){
+    if (window._gsInitialSyncDone) return true;
+    var gl = window._gsBlobGelesen;
+    return !!(gl && typeof gl === 'object' && gl[sc] && gl[sc] === _uid());
+  }
+  function ungelesenVorgemerkt(){
+    var d = _getDirty();
+    return ['plants','garden','state'].some(function(sc){ return d[sc] && !_gelesen(sc); });
+  }
+
   // _flush(sync): wenn sync=true, blockierend (für beforeunload via sendBeacon)
   async function _flush(sync){
     if (debounceTimer){ clearTimeout(debounceTimer); debounceTimer = null; }
@@ -100696,11 +100726,6 @@ window.gsCloudSync = (function(){
       // gescheiterten Start-Abgleich standen in der Cloud nur noch „Mein Garten", keine Pflanzung, kein Plan,
       // kein current, kein Track. Was zurueckgehalten wird, bleibt vorgemerkt; nach dem naechsten erfolgreichen
       // Abgleich (Start, Fokus, online, alle 2 min) schiebt flushNow() es hoch.
-      var _gelesen = function (sc) {
-        if (window._gsInitialSyncDone) return true;
-        var gl = window._gsBlobGelesen;
-        return !!(gl && typeof gl === 'object' && gl[sc] && gl[sc] === _uid());
-      };
       // Push Plants-Blob
       if (d.plants) {
         // v27.01 BOOT-RACE-GUARD: vor dem ersten erfolgreichen Pull NIE einen leeren plants-Blob
@@ -101235,7 +101260,7 @@ window.gsCloudSync = (function(){
     });
   }
 
-  return { markDirty: markDirty, flushDebounced: flushDebounced, flushNow: flushNow,
+  return { ungelesenVorgemerkt: ungelesenVorgemerkt, markDirty: markDirty, flushDebounced: flushDebounced, flushNow: flushNow,
            pushHarvestAdd: pushHarvestAdd, pushHarvestDel: pushHarvestDel,
            pushTbAdd: pushTbAdd, pushTbDel: pushTbDel, debug: debug,
            localDirtyAt: localDirtyAt, localSyncedAt: localSyncedAt,

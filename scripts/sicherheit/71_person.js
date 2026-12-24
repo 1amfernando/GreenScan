@@ -1766,4 +1766,94 @@ module.exports = [
       return { ok: true, info: 'A sieht den Zwilling · B und niemand sonst sieht ihn nicht, auch nicht im Planer-Kontext · A hat ihn nach der Anmeldung wieder' };
     },
   },
+  {
+    name: 'Sitzung a · Refresh-Token abgewiesen, dann meldet sich B an: nichts von A geht unter B hinaus oder bleibt im Arbeitsspeicher — und A selbst verliert nichts (brett e4cb)',
+    lauf: async (seite, h) => {
+      const r = await fall(seite, h, async () => {
+        const T = window.__tor, out = {};
+        const ende = async function (merkeKonto) {
+          if (_gsPerson() !== T.A) sbSaveSession({ access_token: 'pruef.stand.token', refresh_token: 'rt-a', expires_in: 3600, user: { id: T.A, email: 'pruefstand@example.invalid', user_metadata: {} } });
+          localStorage.setItem('gs_sb_refresh', 'rt-a');
+          if (merkeKonto) localStorage.setItem('gs_last_active_uid', T.A); else localStorage.removeItem('gs_last_active_uid');
+          localStorage.setItem('ps_myplants', JSON.stringify([{ id: 'p1', name: 'GEHEIM-A-Tomate' }]));
+          localStorage.setItem('gs_sync_queue', JSON.stringify([{ ts: 1, kind: 'harvest_add', row: { species_name: 'GEHEIM-A-Ernte' } }]));
+          localStorage.setItem('gs_sync_dirty', JSON.stringify({ plants: 1 }));
+          localStorage.setItem('gs_sync_dirty_at_plants', '2026-12-24T00:00:00.000Z');
+          window._gsInitialSyncDone = true; window._gsBlobGelesen = {};
+          window._gsLinaMsgs = [{ role: 'user', content: 'GEHEIM-A-Frage' }]; window._gsLastScanB64 = 'GEHEIM-A-Foto'; window._gsXpPending = 40; window._gsGlobalKeyMem = 'GEHEIM-A-Schluessel';
+          const e = await sbRefreshToken();   // der echte Weg: 400 vom Server
+          return { fehler: !!(e && e.error), angemeldet: sbIsLoggedIn() };
+        };
+        const stand = function () {
+          const mem = [];
+          if (JSON.stringify(window._gsLinaMsgs || []).indexOf('GEHEIM-A') >= 0) mem.push('Lina-Verlauf');
+          if (window._gsLastScanB64) mem.push('Scan-Foto');
+          if (window._gsXpPending) mem.push('XP-Puffer');
+          if (window._gsGlobalKeyMem) mem.push('Schluessel');
+          return { mem: mem, sperre: !window._gsInitialSyncDone, queue: /GEHEIM-A/.test(localStorage.getItem('gs_sync_queue') || ''), pflanzen: /GEHEIM-A/.test(localStorage.getItem('ps_myplants') || ''), dirty: !!localStorage.getItem('gs_sync_dirty_at_plants') };
+        };
+        // A kommt wieder: alles Ungesendete ist noch da
+        out.endeA = await ende(true);
+        sbSaveSession({ access_token: 'pruef.stand.token', refresh_token: 'rt-a', expires_in: 3600, user: { id: T.A, email: 'pruefstand@example.invalid', user_metadata: {} } });
+        out.a = stand();
+        for (const merke of [true, false]) {
+          const o = {}; out[merke ? 'b' : 'bOhneMarke'] = o;
+          o.ende = await ende(merke);
+          T.log.length = 0;
+          T.anmeldenB();
+          o.stand = stand();
+          await gsCloudSync.flushNow(); await T.warte(700);   // das Fenster vor dem ersten Abgleich
+          o.fremd = T.alsB(/GEHEIM-A/).map(function (e) { return e.method + ' ' + e.url.replace(/^.*\/rest\/v1\//, '').slice(0, 40); });
+          o.person = _gsPerson() === T.B;
+        }
+        return out;
+      });
+      const f = [];
+      if (!r.endeA.fehler || r.endeA.angemeldet) f.push('der abgewiesene Refresh beendete die Sitzung nicht — der Fall misst nichts');
+      if (!r.a.queue || !r.a.pflanzen || !r.a.dirty) f.push('A verlor beim Wiederanmelden Ungesendetes: ' + JSON.stringify(r.a));
+      ['b', 'bOhneMarke'].forEach((k) => {
+        const o = r[k];
+        if (!o.person) f.push(k + ': B ist nicht angemeldet');
+        if (o.fremd.length) f.push(k + ': Daten von A gingen unter B hinaus: ' + o.fremd.join(', '));
+        if (o.stand.mem.length) f.push(k + ': im Arbeitsspeicher von B: ' + o.stand.mem.join(', '));
+        if (o.stand.queue || o.stand.pflanzen || o.stand.dirty) f.push(k + ': im Geraetespeicher von B: ' + JSON.stringify(o.stand));
+        if (!o.stand.sperre) f.push(k + ': die Erst-Abgleich-Sperre ist offen');
+      });
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: 'B beginnt leer, mit und ohne gemerktes Konto · A behaelt Pflanzen, Warteschlange und Vormerkung' };
+    },
+  },
+  {
+    name: 'Sitzung b · Abmelden mit vorgemerktem, nie abgeglichenem Garten-Plan: er geht vorher hinaus — und bleibt die Cloud unlesbar, wird sie nicht ueberschrieben (brett 3dee)',
+    lauf: async (seite, h) => {
+      const mess = (unlesbar) => fall(h.seite(), h, async ({ unlesbar }) => {
+        const T = window.__tor, stell = window.fetch;
+        let lesen = 0;
+        const f = function (url, opts) {
+          const g = String((opts || {}).method || 'GET').toUpperCase() === 'GET' && /\/rest\/v1\/user_gardens/.test(String(url));
+          if (g) lesen++;
+          return (g && unlesbar) ? Promise.resolve(T.json({ message: 'Service Unavailable' }, 503)) : stell(url, opts);
+        };
+        window.fetch = f; window._gsFetch = f;
+        window._gsInitialSyncDone = false; window._gsBlobGelesen = {};
+        localStorage.setItem('gs_last_active_uid', T.A);
+        localStorage.setItem('gs_garden_plans', JSON.stringify([{ id: 'plan-n', created: '2026-12-24T00:00:00.000Z', title: 'GEHEIM-A-Plan', plan: { summary: 'x', plants: [] } }]));
+        gsCloudSync.markDirty('garden');
+        T.log.length = 0;
+        const t0 = Date.now();
+        await sbLogout();
+        const post = T.log.filter(function (e) { return e.method === 'POST' && /user_gardens/.test(e.url); });
+        return { lesen: lesen, post: post.length, plan: post.some(function (e) { return /GEHEIM-A-Plan/.test(e.body) && e.wer === T.A; }), ms: Date.now() - t0, ab: !sbIsLoggedIn() };
+      }, { unlesbar });
+      const gut = await mess(false), schlecht = await mess(true);
+      const f = [];
+      if (!gut.ab || !schlecht.ab) f.push('nicht abgemeldet');
+      if (!gut.plan) f.push('der Plan ging vor dem Abmelden nicht hinaus: ' + JSON.stringify(gut));
+      if (!schlecht.lesen) f.push('unlesbare Cloud: es wurde gar nicht gelesen');
+      if (schlecht.post) f.push('unlesbare Cloud: der Garten wurde trotzdem ueberschrieben');
+      if (Math.max(gut.ms, schlecht.ms) > 11000) f.push('Abmelden dauerte ' + gut.ms + ' / ' + schlecht.ms + ' ms');
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: 'Plan gesendet, dann abgemeldet (' + gut.ms + ' ms) · unlesbar: nichts ueberschrieben (' + schlecht.ms + ' ms)' };
+    },
+  },
 ];
