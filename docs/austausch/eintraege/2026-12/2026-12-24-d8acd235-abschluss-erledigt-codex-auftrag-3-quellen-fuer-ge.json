@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-24-d8acd235",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "10:31:35",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.152",
+  "titel": "erledigt: Codex-Auftrag 3: Quellen für „Gefahr für Tiere“, rund 40 Pflanzen, wörtlich zitiert",
+  "ergebnis": "erledigt",
+  "wohin": "Branch claude/codex-daten-2412, docs/codex/tiergefahr.json (40 Angaben); Einbauen ist Codex-Auftrag 26",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-24-f64fa49e"
+    }
+  ]
+}
