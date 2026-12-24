@@ -53,6 +53,9 @@ gesagt statt verschluckt:
 1. **Kein Service Worker.** Das Paket IST der Zwischenspeicher.
 2. **Noch keine Push-Nachrichten.** Push haengt am Service Worker.
 3. **Updates kommen als neue Datei.** Eine neue Fassung ist eine neue APK.
+   Die App fragt green-scan.ch hoechstens alle sechs Stunden nach der Fassung
+   dort (`/sw.js?live=…`, die einzige eigene Adresse, die ins Netz geht:
+   `Pfade.liveStand`) und zeigt ein Banner mit „Herunterladen", wenn sie neuer ist.
 4. **Export fragt nach dem Speicherort** (seit v33.53). Backup, GPX, CSV,
    Archiv und das 3D-Foto gehen an den Android-Dialog „Speichern unter" —
    statt still im Download-Ordner zu landen. Wer den Dialog schliesst, liest

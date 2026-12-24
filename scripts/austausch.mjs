@@ -294,8 +294,27 @@ function post() {
   function nimm(e, auf) {
     if (!eingang.has(e.id)) eingang.set(e.id, { id: e.id, art: e.art, von: e.von, titel: knapp(e.titel, 160), auf, zeit: A.ordnung(e) });
   }
-  for (const e of b.eintraege) if (e.an === von && abl.zustand.get(e.id).z === 'offen' && !meins(e)) nimm(e);
+  const zustand = e => abl.zustand.get(e.id).z, rueck = e => (abl.rueck.get(e.id) || []).map(r => r.von);
+  // Am Namen, nicht am Branch: wer von einem zweiten Branch aus antwortet, hat geantwortet.
+  const namen = meineNamen(), ichSchrieb = e => namen.includes(e.von);
+  const meineAntworten = e => rueck(e).filter(x => x.art === 'antwort' && ichSchrieb(x));
+  // Beantwortet hat es vielleicht ein Dritter: aus dem Eingang ist es erst, wenn ICH geantwortet habe — Vorarbeit (baut_auf) zaehlt nicht.
+  const beantwortetVonMir = e => (abl.rueck.get(e.id) || []).some(r => r.art === 'beantwortet' && r.von.art === 'antwort' && ichSchrieb(r.von));
+  for (const e of b.eintraege) if (e.an === von && !meins(e) && (zustand(e) === 'offen' || (zustand(e) === 'beantwortet' && !beantwortetVonMir(e)))) nimm(e);
   for (const { x, auf } of antwortenAnMich(b, abl, meins)) nimm(x, auf.id);
+  // Der Faden geht weiter: eine Antwort auf MEINE Antwort, oder nach ihr an demselben Eintrag — bis ich erwidere oder der
+  // Faden zu ist. Nur hier, nicht in „holen“: dort stuende jeder alte Faden mit.
+  // Eine Antwort auf zwei Fragen ist erst zu, wenn beide zu sind.
+  const zu = (e, tiefe) => {
+    if (['geschlossen', 'ersetzt'].includes(zustand(e))) return true;
+    const auf = e.art === 'antwort' && tiefe < 20 ? [].concat(e.bezug || []).filter(r => abl.proId.has(r.id)) : [];
+    return auf.length > 0 && auf.every(r => zu(abl.proId.get(r.id), tiefe + 1));
+  };
+  for (const e of b.eintraege) {
+    const ab = e.art === 'antwort' && ichSchrieb(e) ? '' : meineAntworten(e).map(A.ordnung).sort()[0];
+    if (ab == null || zu(e, 0)) continue;
+    for (const x of rueck(e)) if (x.art === 'antwort' && !ichSchrieb(x) && A.ordnung(x) > ab && !meineAntworten(x).length) nimm(x, e.id);
+  }
   const liste = [...eingang.values()].sort((a, b) => b.zeit.localeCompare(a.zeit));
   const identisch = !fehler.length && geholt === true && status === '' && head === zielSha && (!soll || soll === head);
   const ergebnis = { von, main, ziel, zielSha, head, sauber: status === '', geholt: geholt === true, identisch, fehler, post: liste };

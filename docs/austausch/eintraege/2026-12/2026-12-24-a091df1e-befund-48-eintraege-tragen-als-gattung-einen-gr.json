@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-24-a091df1e",
+  "art": "befund",
+  "datum": "2026-12-24",
+  "zeit": "01:48:55",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.146",
+  "titel": "48 Einträge tragen als Gattung einen Gruppennamen (Vestiti, Radulae, Koehleriani, Candicantes, Sprengeliani)",
+  "vorschlag": "Je Art an einer Quelle prüfen, dann Gattung und deutschen Namen berichtigen (docs/ARTEN-DATEN.md)",
+  "beleg": [
+    "Gezählt am 24.12.2026 auf 7e558996: 48 Einträge in data/plants.v1.js, die gelesenen mit fam Rosaceae; auch der deutsche Name ist der Gruppenname, zum Beispiel name:'Vestiti', lat:'Vestiti pyramidalis'. Vermutlich Gruppen der Brombeeren (Rubus): aus den Namen geschlossen, an keiner Quelle geprüft. Abgetrennt aus 2026-12-22-9c55fa63; die Hornisse dort ist behoben."
+  ],
+  "stichworte": [
+    "artenliste",
+    "einlese-reste"
+  ],
+  "anker": [
+    {
+      "datei": "data/plants.v1.js",
+      "text": "lat:'Vestiti pyramidalis'"
+    }
+  ]
+}

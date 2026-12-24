@@ -7,14 +7,19 @@ nichts auf dem Server ausser dem Gespraechsverlauf. Stand v33.34, gemessen.
 
 ```
 gsLinaSend()                                index.html, grep "async function gsLinaSend"
- ├─ _gsNotfallStufe(text)                    Vergiftungs-Notfall in vier Sprachen → Nummer ZUERST, Antwort trotzdem
+ ├─ _gsNotfallStufe(text)                    Vergiftungs-Notfall in fuenf Sprachen → Nummer ZUERST, Antwort trotzdem
+ │    └─ _gsNotfallMehr(…)                    v33.140: zweite Stufe, fuegt NUR hinzu (Zeichen UND Grund, Regel 3a)
  ├─ gsLinaContext(text)                      Sprache · Pflanzenzahl (gsPflanzenZahl) · Region · Jahreszeit
  │    │                                      Einblick aus (gsLinaEinblickAn): NUR Sprache, Jahreszeit, ARTEN — sonst nichts
  │    ├─ gsLinaZahlen()                       Faellig · Alarme · Messwerte · letzter Scan · Aussaatfenster · Plan-Termine
  │    ├─ _gsLinaScanBezug() → .zeile           die SCAN-Zeile nach „🌿 Lina fragen“ (Scheibe A): nur mit Einblick, eigener Deckel
  │    │                                        die Warnung der KI aus _gsScanKiWarnung (wie der Scan-Chat), Stufe wie die Karte (A0c)
  │    └─ _gsLinaArtenZeile(text)              die Arten aus der FRAGE, geerdet ueber _gsArtenTreffer + _gsArtAnzeige
- ├─ callAI(hist.slice(-16), LINA_SYSTEM + ctx, 900)   kein Tool-Use: {model, max_tokens, system, messages}
+ ├─ callAI(_gsKiVerlauf(letzte 16), LINA_SYSTEM + ctx, 900)   kein Tool-Use; beginnt und endet mit einer Zeile der PERSON — der Nummern-Block
+ │                                         hinter der Frage machte jede Notfall-Anfrage zum Fehler 400 (v33.151, Lina 32)
+ ├─ _gsNotfallMarke(antwort)                 v33.152: beginnt die Antwort mit [[NOTFALL]], steht der Block von „dringend" davor; die Marke
+ │                                         selbst verschwindet ueberall, bevor jemand die Antwort zeigt oder speichert (Regel 3d, NM1–NM9)
+ ├─ _gsNotfallVonKi(frage, verlauf)          die Wand dahinter: '' (kein Block) bei einer blossen Frage oder einem Satz ueber eine Pflanze
  ├─ _gsLinaSicherheit(antwort, treffer)      Zusage „essbar" ueber eine Art mit tox ≥ 3 → Warnzeile darueber
  │    ├─ _gsLinaTrefferMitPflanzen(text, t) dazu die Arten eigener Pflanzen, die die Frage (auch beim Spitznamen) nennt
  │    ├─ _gsLinaScanBezugWarnung(…)        nach „🌿 Lina fragen“: fand die Basis (nur die Frage) nichts, ein ZWEITER Durchgang mit
@@ -182,6 +187,8 @@ ueber `gsLinaDispatch` (dort ein leerer `case`), sondern so:
    nicht in den Spiegel, nicht in `coach_messages`).
 8. **Der Text einer Karte geht durch die Gift-Gegenprobe** (`_gsLinaKarteGiftPruefen` → `_gsLinaSicherheit`): er kommt von der
    KI und geht in die Daten. Warnt sie, steht die Warnung auf der Karte und der Knopf heisst „Trotzdem …".
+   Dasselbe gilt fuer Text, den Lina OHNE Karte schreibt (Termin, Notiz einer neuen Pflanze): `_gsLinaTextWarnung` in der
+   Rueckfrage von `gsLinaDispatch(act, frage)` — „Lina 29", v33.150.
 
 Was Lina darueber sagt, steht im Prompt: nur auf ausdruecklichen Wunsch, nie raten, nie „ist eingetragen" schreiben — das sagt
 die Karte. *(sensor_check „Lina 16", 13 Gegenproben; dazu 7 aus der Gegenpruefung und 23 aus der Pruefung von #359, Faelle (p)–(v))*
@@ -286,13 +293,18 @@ Auswahl. Was „vorher" war, misst man auf dem Stand, auf dem man baut — nicht
    Sammelzusage" — die Teile ergeben das Ganze, und gepruefte werden nur gezeigte Arten (auch im Block). *(„Lina 18" (x), (y), (f))*
 8. **Seit (lb2):** „Ist diese Art JETZT sammelbar?" hat EINE Antwort fuer „Saison bei dir" und den Saison-Tipp der Startseite:
    `_gsSaisonMarke(_gsSaisonEintrag(_gsFundArt({ name }), monat))` — der Tipp stellt keine zweite Frage daneben (`scan_check` HS6,
-   372 Tage). Eine Fruchtart erkennt `_gsSaisonFruchtEintrag` an fuenf Stellen (Anfang der Verwendung, ein Frucht-Wort irgendwo als
+   372 Tage). Die woechentliche Mitteilung nimmt dieselbe Art wie die Karte (`_gsSaisonTippWahl`, HS7, v33.150). Eine Fruchtart erkennt `_gsSaisonFruchtEintrag` an fuenf Stellen (Anfang der Verwendung, ein Frucht-Wort irgendwo als
    ganzes Wort, ein Erntewort in der Saison, ein Name auf -beere/-nuss/-kirsche/-hagebutte, eine Obst- oder Nussgattung — nicht
    „-rebe", nicht Rosa); Ginkgo nie (`GS_SAISON_NIE_GATTUNG`, Datenfehler auf dem Brett). „Spaeter" beginnt bei einer Fruchtart mit
    der ERNTE („Ernte ab …", `abErnte`) — seit der Nachlese (v33.91) nie bei einer giftigen oder geschuetzten Art. Doldenbluetler
    auch ueber die Gattung (`GS_SAISON_DOLDE_GATTUNG`), Weissdorn und die uebrigen Obstgattungen als Frucht. HS6 misst die Frucht
    UNABHAENGIG (ein Frucht-Wort in desc oder uses, Ausnahmen namentlich mit Grund) — ein Pruefstand mit derselben Wortliste wie der
    Code sieht dessen Luecken nicht. *(„Lina 18" (z), (aa)–(ae); scan_check HS6)*
+9. **Seit v33.150 (Brett 97d98e4e):** bei einer Tierfrage (`_gsLinaTierFrage` an der Frage) nennt die Zeile nur, was warnt — „giftig
+   für Menschen", „Pilz — nicht essbar für Menschen", geschuetzt — und ob eine Art ein Pilz ist (`_gsSaisonTierWort`,
+   `GS_SAISON_TIER_WORT`). Kein „sammelbar", kein „nur nach Pilzkontrolle", kein „nicht zum Sammeln", keine Erntezeit, auch nicht in
+   „+N weitere" (`_gsSaisonWeitere(…, tier)`: eine Art ohne Marke zaehlt nur in N), „Ausserdem", „Spaeter" und bei den Arten ohne
+   Saisonangabe. *(„Lina 31")*
 
 ### Seit v33.122 (Fund 1): der vierte Durchgang nach einem Scan
 
@@ -341,7 +353,18 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
   Liste (Frage, Scan mit seinen Verwechslungen, zusagender Satz): „giftig für Menschen — für Tiere führt sie keine Angaben“; sonst „die App prüft
   das für Tiere nicht“. Nur hinzufügend, in Lina und im Scan-Chat, nie neben der Notfall-Zeile; `_gsLinaSicherheit` bleibt unberührt. Hat der
   vierte Durchgang die Kopfzeile „Dein Scan (…) kann mit … verwechselt werden:“ schon gesetzt, steht sie nicht zweimal da (`_gsTierOhneDoppelKopf`).
-- Prüfstand: `sensor_check` „Lina 26“, „Lina 27“, `scan_check` SL47 (Scan-Chat), SL48.
+- **„Saison bei dir“** (seit v33.150, Brett 97d98e4e): dieselbe Entscheidung an der Frage (Lina 18, Punkt 9), und `GS_LINA_TIER_SATZ` steht
+  einmal im Kontext, auch ohne ARTEN-Zeile und ohne Einblick (`_gsLinaTierSatzEinmal`).
+- Prüfstand: `sensor_check` „Lina 26“, „Lina 27“, „Lina 28“, `scan_check` SL47 (Scan-Chat), SL48.
+
+### Sammeln und Entwarnung (brett 36ab, 9601, 5c97)
+
+`_gsLinaSicherheit` liest nur Ess-Zusagen. Daneben steht `_gsLinaZusageMehr(antwort, treffer)`: eine Zusage zum Sammeln, „ist nicht giftig“ und ein
+nacktes Nein auf eine Giftfrage, in fünf Sprachen (`GS_LINA_ZM`). Nur hinzufügend: `gsLinaSend`, Scan-Chat und Kartentext fragen es erst, wenn
+sonst nichts warnt und keine Notfall-Zeile steht; nach einem Scan `_gsLinaZusageScan` mit der gescannten Art. Giftig heisst hier Stufe ≥ 3 ODER
+`toxic` an irgendeinem Eintrag des Namens oder Lateins. **Fremde Namen („le muguet“, „hemlock“) stehen nicht in der Artenliste**, sie kommen aus
+`_gsNotfallRegeln().namen`/`namen2` (`_gsLinaZmFremd`); wer dort einen Namen ergänzt, ändert auch die Notfall-Erkennung. Regel D ist umgekehrt gebaut:
+heikle Ja-Nein-Frage zu einer giftigen Art, und die Antwort warnt nirgends (`warntSelbst`) → Warnung. Prüfstand: `sensor_check` „Lina 28“.
 
 ### Seit L1 (v33.116): Vorlieben — was die Person selbst ueber sich setzt
 
@@ -454,6 +477,59 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
    schliesst, was ueber dem Verlauf liegt (`_gsLinaAnsichtenZu`), und das Fenster beginnt mit der 145, bis eine andere
    Frage kommt (`_gsLinaNotfallZeigen`). Wer eine weitere Ansicht ueber den Verlauf legt, schliesst sie dort mit
    (`sensor_check` „Lina 30", gemessen an den drei Ziffern auf dem Bildschirm).
+   **3a · Erkannt wird er in zwei Stufen**, fuer Lina, Scan-Chat, Offline-Chat und Menue-Suche dieselbe Funktion. Die zweite
+   (`_gsNotfallMehr`, v33.140) kehrt bei „dringend" sofort zurueck und gibt sonst mindestens die Stufe der ersten: Sie kann keine
+   Warnung wegnehmen. Sie braucht ein ZEICHEN (gegessen, im Mund, erbricht, brennt …) UND einen GRUND (Mensch oder Tier, giftige Art,
+   Garten-Chemie, Pflanze im Satz). Wer ein Wort ergaenzt, schreibt zuerst harmlose Saetze damit in allen fuenf Sprachen
+   (`scripts/_notfall_saetze.json`; `scan_check` „N1b": jeder Notfall dringend, kein harmloser lauter, keiner leiser als zuvor).
+   Seit v33.144 („N1c"): Koederwoerter („light bulb") und Redensarten („ich koennte kotzen, so teuer …") fallen heraus, bevor eine Regel
+   liest. **Was einen Alarm zurueckhaelt, nimmt genau das ZEICHEN weg, das es erklaert** („mit Magen-Darm und erbricht"), nie den ganzen
+   Satz, und nie neben Gift oder etwas Gegessenem. **Darunter liegt der Boden** (`_gsNotfallBoden`): die Regeln von v33.140, Zeile fuer
+   Zeile. Was sie dringend nennen, bleibt dringend; leiser macht nur eine benannte Wendung. Wer dort eine Zeile aendert, nimmt eine Warnung
+   weg, und das entscheidet Fernando. Gemessen wird das mit einer MATRIX (`scripts/_notfall_matrix.js`, „N1e": Wer × Zeichen × Umstand in
+   fuenf Sprachen gegen die aufgenommene Stufe von main), nicht mit Beispielsaetzen: „Das Kind kotzt" und „Mon enfant est inconscient depuis
+   ce matin" waren still, waehrend 3'000 gesammelte Saetze gruen waren. Jede Liste hat einen Satz in der Sammlung, der ohne sie falsch
+   waere. Faellt die zweite Stufe aus, gilt die erste (`try`): Ein Fehler darin macht alles NEUE still, ohne dass etwas meldet. **Eine fremde Verneinung gilt nur vor einem Wort derselben Sprache:** „no" ist spanisch
+   „nicht" und auf Mundart „noch" („hockt nume no apathisch ume" galt als verneint und war still). Die Menue-Suche fragt die zweite erst nach `GS_MENU_PAUSE_MS` ohne Taste.
+   Seit v33.147 („N1d"): **Mundart wird einmal Wort fuer Wort auf Hochdeutsch gelesen** (`_gsMundart`, Listen in `_gsMundartWoerter`),
+   dieselben Regeln laufen ein zweites Mal, und es gilt die hoehere Stufe. Uebersetzt wird nur, wenn ein Wort dasteht, das es NUR auf Mundart
+   gibt (starke Liste); „no", „mis", „i" gibt es auch in anderen Sprachen, sie stehen in der schwachen. Eine neue Notfall-Regel kommt auf
+   Hochdeutsch dazu, nie doppelt. Der Fall haelt eine Ungleichung: kein Satz in vier Mundarten (Bern, Zuerich, Wallis, Basel) ist leiser als
+   sein hochdeutsches Gegenstueck (`MUNDART` in `scripts/_notfall_matrix.js`, Stelle fuer Stelle neben `WORTE.de`). Ein neues Zeichen kommt
+   dort in alle fuenf Listen. Haushaltsmittel (`r.haushaltTrunk`) zaehlen nur neben einem Trinken, im Auge oder eingeatmet:
+   „Blattlaeuse mit Spuelmittel bespruehen" ist ein Gartentipp. **Den Namen-Index (`_gsNotfallGiftArt`) fragt eine Regel zuletzt**: Sein
+   Aufbau kostet beim ersten Satz rund 100 ms.
+   Seit v33.151 („N1f"): **Mundart hat keine Rechtschreibung, aber einen Klang.** `_gsMundartLaut(w, hd)` gibt einem Mundartwort und dem
+   hochdeutschen Wort denselben Schluessel; verglichen wird nur mit dem geschlossenen Wortschatz in `_gsMundartKarte()`. Was selbst ein
+   hochdeutsches Wort ist („Kindel", „Haelfte"), steht in `fest` und bleibt stehen. **Ein Klang ist keine Bedeutung:** „Koerbli" klang wie
+   „chörble" (erbrechen), „Pilz im Koerbli" brachte SOFORT 145. Darum hat die Verkleinerung „-li" ein eigenes Zeichen, zwei Eintraege mit
+   demselben Klang und verschiedener Bedeutung heben sich auf, und Alltagswoerter mit dem Klang eines Zeichens („Raecheli", „Schwiz", „Plaetzli")
+   stehen in `fest`. Wer ein Wort aufnimmt, sieht in N1f, welches Alltagswort dadurch ein anderes wird (Liste `alltag`). Dazu Rauch und Gas, Medikamente, Knopfbatterien,
+   Putzmittel auf der Haut. **Ein Zeichen neben einem Giftnamen ist noch kein Notfall** („Ich habe Kopfweh, wann schneide ich die Eibe?"):
+   Es braucht `r.ausgesetzt` (angefasst, verwechselt, im Tee, gespritzt …).
+   **3a · Stich und Biss** („N1g"): `_gsNotfallStich(t)` sagt '' · 'mensch' · 'tier', die Listen stehen in `_gsNotfallStichRegeln()`. Ein Stich
+   allein ist nie dringend; dazu gehoert ein Zeichen fern vom Stich (Hals, Gesicht, Zunge, Luft, Kreislauf, Quaddeln), ein Stich IM Mund oder
+   viele Stiche. Muecke und Zecke zaehlen enger, eine Schlange immer, ausser jemand fragt nur nach Wissen. **Den Satz schreibt `_gsNotfallSatz(frage)`, fuer alle drei Chats**: Vergiftung
+   145, Stich oder Biss 144, beim Tier die Tierarztpraxis; gegessen UND gestochen bleibt beim Satz mit beiden Nummern. Wer ein Wort ergaenzt,
+   schreibt zuerst harmlose Saetze MIT diesem Wort: „punto" ist auch ein Punkt, „picado" gehackt, „a bit" ein bisschen.
+   **3c · Jeder Weg, auf dem jemand frei mit der KI spricht, kennt den Notfall und die Gift-Gegenprobe** („N1h", seit v33.151): Lina, Scan-Chat und der
+   Sprachmodus („Hey GreenScan", `gsVoiceProcess`; dort kommt der Notfall ohne KI, und `_gsAntwortWarnung(frage, antwort)` buendelt die Pruefungen
+   fuer Wege ohne Scan und Gespraech). N1h liest alle Funktionen mit `callAI`/`callVisionAI` aus der Seite: Eine neue ist rot, bis sie eingeordnet ist.
+   **3d · Die KI darf einen Notfall melden** (seit v33.152, „NM1"–„NM9"): `GS_NOTFALL_MARKE_SATZ` steht in den System-Texten von Lina, Scan-Chat und
+   Sprachmodus und sagt, wann sie mit `[[NOTFALL]]` beginnt und wann nicht. `_gsNotfallMarke(antwort)` → `{text, notfall}` ist der EINE Leser, direkt
+   nach `callAI`. Die Marke fuegt nur hinzu: denselben Block wie bei „dringend" (`_gsNotfallSatz(frage, true)`), sonst nichts. Sie gilt nur aus
+   der Antwort der KI und nur am Anfang; Zeilen der Person und Namen gehen ohne sie in einen Prompt (`_gsOhneNotfallMarke`, `_gsScanKiText`). Wer
+   einen neuen Weg baut, der eine Antwort zeigt, speichert oder laedt, traegt ihn als Fall ein. Ob die echte KI die Marke setzt, misst kein Pruefstand.
+   Zwischen Marke und Block steht eine Wand im Code: `_gsNotfallVonKi(frage, verlauf)` gibt '' zurueck, wenn die Nachricht und die vier davor SICHER
+   nur Fragen oder Saetze ueber eine Pflanze sind (`_gsNotfallNurFrage`). Im Zweifel ist sie offen. Nie umdrehen („nur mit einem erkannten Zeichen"):
+   Das liess 26 von 62 Notfaellen ohne Signalwort still. Die Listen sind die der Erkennung — waechst dort eine, oeffnet sie auch hier.
+   Erwachsene mit einem harmlos klingenden Fund: „Mein Mann hat Pilze gegessen" bleibt dringend (seit v33.140), „Mein Mann ass Pilze"
+   bekommt die ruhige Zeile (vorher nichts). Ob beides gleich sein soll, entscheidet Fernando; bis dahin nichts daran aendern.
+   **3b · „Nicht geprueft" ist keine Stufe 0** (v33.142). Fuer eine Art, die nur ungepruefte Buch-Eintraege kennt, sagt die ARTEN-Zeile
+   „Giftigkeit nicht geprueft" (`tox: null` in `_gsArtenTreffer`), nie „nicht giftig" oder „essbar"; dahinter steht `GS_LINA_OFFEN_SATZ`:
+   nicht zusichern, eine bekannte Giftwirkung kurz nennen. Trifft ein Name beides, sagt sie „26 Arten in der Liste, davon 7 geprueft (nicht
+   giftig, essbar); bei 19 Giftigkeit nicht geprueft": Einig sind sich die GEPRUEFTEN, eine ungepruefte widerspricht nicht. Ohne ihn hielte „nicht raten, nicht ergaenzen" die KI auch vom WARNEN ab.
+   Die Gift-Gegenprobe rechnet weiter wie vorher (`null` und 0 sind dort beide keine Warnung). `scan_check` „NG1".
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in
    keinem Datensatz steht, ist eine Erfindung mit Dezimalstelle.

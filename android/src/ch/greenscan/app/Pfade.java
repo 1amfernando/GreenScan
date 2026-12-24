@@ -104,6 +104,18 @@ public final class Pfade {
     return "https".equals(s) || "http".equals(s) || "mailto".equals(s) || "tel".equals(s);
   }
 
+  /**
+   * Die EINE Ausnahme vom Satz „der eigene Ursprung kommt aus dem Paket":
+   * {@code /sw.js?live=<Ziffern>} fragt green-scan.ch im NETZ, welche Fassung
+   * dort liegt. Das Paket kann diese Frage nicht beantworten — es kennt nur sich.
+   * Eng gefasst: nur GET, nie der Hauptrahmen, nur diese Datei, nur Ziffern. Die
+   * Seite liest daraus eine Versionsnummer als TEXT und fuehrt nichts davon aus.
+   */
+  public static boolean liveStand(String methode, boolean hauptRahmen, String pfad, String abfrage) {
+    return "GET".equals(methode) && !hauptRahmen && "/sw.js".equals(pfad)
+        && abfrage != null && abfrage.matches("live=[0-9]{1,16}");
+  }
+
   public static String normieren(String pfad) {
     if (pfad == null || pfad.length() == 0) pfad = "/";
     int frage = pfad.indexOf('?');
