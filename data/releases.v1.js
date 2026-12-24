@@ -30,6 +30,24 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.126', date: '22.12.2026',
+      headline: 'Flüssiger durch die App: ruhige Übergänge, ein Zurück, das immer wirkt, und Fenster, die vorn aufgehen',
+      summary: 'Navigation: ein Bildschirmwechsel hat eine Bewegung (.2 s) statt 3 bis 18 zugleich. Zurück: je offener Schicht ein Eintrag im Verlauf, angelegt nur nach einem echten Tipp (Chrome überspringt Einträge ohne Tipp, deshalb schloss der zweite Druck die App); eigene Schritte gehen über die Navigation-API an ein festes Ziel. Fenster: eine Reihenfolge (_gsNachVorn) statt fester Ebenen, 16 Fenster am body sind der Zurück-Regel bekannt. Kamera: sie geht mit ihrem Bildschirm oder Fenster aus. Adressen: /privacy, /install und /datenschutz leiten nicht mehr im Kreis, falsche Adressen sind 404. Fehler: Meldungen kommen nur auf dem eigenen Bildschirm, zerlegte Kopfzeilen, Felder ohne Namen, Tipps ohne Wirkung, „Mein Plan“ ohne Verbindung. Texte: keine Versprechen ohne Beleg, überall 3368 Arten, die Tagesgrenze statt „unbegrenzt“. Sicherheit: 266 von 521 Wochenfakten, 132 Artentexte, 26 Bärlauch- und 12 weitere Öl-Rezepte berichtigt (Geruch, Ring oder Haustest als Beweis, wochenlange Lagerung von Knoblauch und Kräutern in Öl).',
+      user_summary: 'Du kommst ruhiger und ohne Sackgassen durch die App. Dazu sind viele kleine Fehler behoben, und die Texte versprechen nur noch, was die App kann.',
+      user_items: [
+        {emoji:'⬅️', bold:'Zurück wirkt immer:', text:' jeder Druck schliesst genau ein Fenster oder geht einen Schritt zurück. Auf Android schloss der zweite Druck hintereinander bisher die ganze App.'},
+        {emoji:'🪟', bold:'Fenster liegen vorn:', text:' nach „Ähnliche Arten“ blieb ein unsichtbares Fenster stehen, das jeden Tipp abfing. Die App wirkte eingefroren. Jetzt liegt vorn, was du zuletzt geöffnet hast.'},
+        {emoji:'📷', bold:'Kamera:', text:' sie geht aus, sobald du den Scanner oder die Diagnose verlässt.'},
+        {emoji:'🎓', bold:'Üben und Galerie:', text:' „Üben“ im Tagesquiz ging unsichtbar auf und fing jeden Tipp ab. Und nach dem Löschen eines Scans öffneten die Fotos den falschen. Beides stimmt jetzt.'},
+        {emoji:'👆', bold:'Ein Tipp genügt:', text:' Pflanzenkarten klappen beim ersten Tipp auf, „Heute fällig“ führt zu den Aufgaben, und im Notfall-Kasten rufst du 145 und 144 direkt an.'},
+        {emoji:'⚠️', bold:'Bärlauch, Pilze, Kräuteröl:', text:' falsche Faustregeln sind weg. Der Geruch allein beweist nichts, jedes Bärlauch-Rezept warnt vor Herbstzeitlose und Maiglöckchen, und Kräuter in Öl gehören in den Kühlschrank und nicht auf Vorrat.'},
+        {emoji:'🍄', bold:'Pilz-Steckbrief:', text:' führt die Artenliste einen Pilz als giftig, steht ihre Warnung jetzt auch dort, zum Beispiel bei der Speise-Morchel: roh giftig.'},
+        {emoji:'📚', bold:'Wissen:', text:' Pilze, Wassergarten, Vögel, Alpen, Zimmer und Besucher waren leer. Die sechs Reiter sind weg, bis ihre Inhalte geprüft sind.'},
+        {emoji:'✍️', bold:'Klare Worte:', text:' bei den Preisen steht die Tagesgrenze statt „unbegrenzt“, und die Wochenfakten nennen Hausmittel „traditionell“, wo ein Beleg fehlt.'},
+        {emoji:'💾', bold:'Meine Daten als Datei:', text:' alle können jetzt ihre eigenen Daten herunterladen, ohne die Daten anderer und ohne Schlüssel.'},
+      ]
+  },
+  {
     v: 'v33.125', date: '22.12.2026',
       headline: 'Der Scan-Chat gibt bei einer Frage zu einem Tier keine Entwarnung für Menschen mehr mit',
       summary: 'Brett f6fbeb84: Im Scan-Chat bekam die KI die Giftstufe und die Essbarkeit der Liste, gleich welche Frage. Auf „Darf mein Hund das fressen?“ ging zum Bärlauch „Toxizität: 0/5, Essbar: ja“ hinaus, und Lauch ist für Hunde giftig. Jetzt entscheidet die Frage, wie bei Linas ARTEN-Zeile seit v33.122: gilt sie einem Tier, steht im Systemprompt kein „0/5“, kein „Essbar“ und kein „nicht giftig“. Eine Warnung bleibt als Angabe für Menschen („TÖDLICH giftig für Menschen“), und ein Satz sagt der KI, dass die Liste für Tiere keine Stufen führt. Das Wort einer Stufe kommt für Lina und den Scan-Chat aus einem Helfer. Ohne Tierfrage ist der Systemprompt Zeichen für Zeichen derselbe, gemessen über alle 4569 Einträge der Liste mit vier Fragen.',
