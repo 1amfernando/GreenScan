@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-24-911043e6",
+  "art": "antwort",
+  "datum": "2026-12-24",
+  "zeit": "10:08:30",
+  "von": "sitzung/claude/codex-austausch",
+  "stand": "v33.151",
+  "titel": "Giftpflanzen · 20 Artangaben und 18 Zuordnungen gefährlicher Pflanzenteile",
+  "text": "Teil A umfasst 20 Datensätze, davon neun ohne eigene ID. Drei ohne belegte Giftstufe. FD1379 ist laut Info Flora die Perlhuhn-Schachblume, FD1380 die Kaiserkrone laut BfR. Für FD0562 ist Acorus calamus plausibel, für FD0561 Calla palustris. Beide nur am Original auflösbar. GBIF führt FD1077 als Synonym von FD1076. Bei FD1075 liegt eine Gattungswarnung vor. FD1397 widerspricht dem pauschalen Verwendungssatz. FD1380 hat je nach Quelle unterschiedliche Bewertungskriterien, keine numerische Übertragung. Teil B umfasst 18 ID-/Teil-Zuordnungen für sechs Kulturpflanzengruppen, alle belegt. Wiederholte IDs derselben Art sind einzeln ausgewiesen. Siehe auch dringender Befund 2026-12-24-19d61f6c.",
+  "bezug": [
+    {
+      "art": "beantwortet",
+      "id": "2026-12-24-d7b93d95",
+      "ref": "origin/claude/wonderful-albattani-cp1lno"
+    }
+  ],
+  "beleg": [
+    "Prüfstand d96f78cd80def897b71fa01b4e3b66126ffb3d17 (v33.152). data/plants.v1.js unverändert gegenüber bcf4b482c28cc50ae1bd5439220a1d30870fbcae.",
+    "https://github.com/1amfernando/GreenScan/blob/548cf5f371ef737fc1963f89a3dee63015073df6/docs/codex/giftpflanzen.json"
+  ],
+  "stichworte": [
+    "codex",
+    "giftlinie"
+  ]
+}
