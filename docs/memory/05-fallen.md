@@ -88,6 +88,10 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   Naturjahr NaN, Timeline „? · 0 g". Regel: `robust_check` „Beispieldaten“ misst die
   WIRKUNG der Beispieldaten (neun Listen muessen ankommen); wer Seed aendert,
   prueft Schluessel, Felder UND Zeitanker gegen die Lesestellen.
+- **24.12.2026** Richtig gesaet und trotzdem weg: Ein Fall, der abmeldet, raeumt die Beispieldaten, wie er soll. Danach liefen in
+  `scan_check` 51 von 171 Faellen der Hauptliste und 43 von 47 des SL-Blocks, in `sensor_check` 35 von 99 ohne Pflanzen, Gaerten und
+  Geraete, alle gruen (brett 27f30859). Regel: `scripts/_saat.js` stellt sie vor jedem Fall wieder her, und fehlt eine der sechs Listen,
+  ist der Lauf rot, bevor der Fall misst.
 
 ## D · Ein Deckel, eine Liste, ein Praefix — Annahmen ueber Zustaendigkeit
 

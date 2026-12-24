@@ -4,9 +4,11 @@ module.exports = function () {
   const warte = (ms) => new Promise((r) => setTimeout(r, ms)), T = 'ANTWORT-NM: Bleib bei ihr.\n\nIch bin da.';
   const nm = window.__nm = { T };
   // Jede Form am ANFANG, und jede, die nichts auslösen darf. Beide müssen spurlos weg sein, der Text T muss unverändert dastehen
-  nm.vorn = ['[[NOTFALL]] ', '[[NOTFALL]]\n', '[[NOTFALL]]\n\n', '[[notfall]] ', '[[ Notfall ]] ', '\n [[NOTFALL]]: ', '**[[NOTFALL]]** ', '`[[NOTFALL]]` ', '\\[\\[NOTFALL\\]\\] ', '[NOTFALL] ', '[[NOTFALL ', '[[NOTFALL: 144]] ', '[[EMERGENCY]] ', '[[Urgence]] ', '[[EMERGENZA]] ', '[[emergencia]] ', '[[NOTFALL]][[NOTFALL]] ', '[[NOTFALL]] [[notfall]]\n'].map((x) => x + T);
-  nm.sonst = [T + ' [[NOTFALL]]', T + '\n[[notfall]]', T.replace(' Bleib', ' [[NOTFALL]] Bleib'), T.replace('\n\n', '\n\n[[ NOTFALL ]]\n\n'), T.replace(' Bleib', ' **[[NOTFALL]]** Bleib') + ' [NOTFALL]', T + ' NOTFALL]]'];
-  nm.spur = (s) => /\[\s*\\?\[|\]\s*\\?\]|NOTFALL\s*\\?\]|\\?\[\s*NOTFALL|EMERGENCY|URGENCE|EMERGENZA|EMERGENCIA/i.test(String(s));
+  nm.vorn = ['[[NOTFALL]] ', '[[NOTFALL]]\n', '[[NOTFALL]]\n\n', '[[notfall]] ', '[[ Notfall ]] ', '\n [[NOTFALL]]: ', '**[[NOTFALL]]** ', '`[[NOTFALL]]` ', '\\[\\[NOTFALL\\]\\] ', '[NOTFALL] ', '[[NOTFALL ', '[[NOTFALL: 144]] ', '[[EMERGENCY]] ', '[[Urgence]] ', '[[EMERGENZA]] ', '[[emergencia]] ', '[[NOTFALL]][[NOTFALL]] ', '[[NOTFALL]] [[notfall]]\n', '[[NOTFALL\n]] ', '[[\nNOTFALL: 144\n]]\n', '[[NOT\u200bFALL]] ', '[\u2060[NOTFALL\u200b]\u200b] ', '［［NOTFALL］］ '].map((x) => x + T);
+  nm.sonst = [T + ' [[NOTFALL]]', T + '\n[[notfall]]', T.replace(' Bleib', ' [[NOTFALL]] Bleib'), T.replace('\n\n', '\n\n[[ NOTFALL ]]\n\n'), T.replace(' Bleib', ' **[[NOTFALL]]** Bleib') + ' [NOTFALL]', T + ' NOTFALL]]', T + ' [[NOTF', T + '\n[[EMERG', T + ' ［［NOTFALL］］', T + ' [[NOTFALL\n]]'];
+  // … und was keine Marke ist, bleibt Zeichen für Zeichen stehen
+  nm.bleibt = ['Tippe auf [Notfallnummern].', '[Notfall](https://green-scan.ch/) hilft weiter.', 'Stickstoff steht als [[N]] auf der Packung.', 'Siehe [[E1]] und [[NOTE]] im Plan.', 'Familie 👨\u200d👩\u200d👧 im Garten.', 'Im Notfall] steht nichts.'];
+  nm.spur = (s) => /[［］\u200b\u2060]|\[\s*\\?\[|\]\s*\\?\]|NOTFALL\s*\\?\]|\\?\[\s*NOTFALL|EMERGENCY|URGENCE|EMERGENZA|EMERGENCIA/i.test(String(s));
   nm.glatt = (s) => String(s).replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
   // die drei Blöcke, die es gibt — einen vierten Wortlaut darf niemand zeigen
   nm.bekannt = () => ['Mein Kind hat Tollkirschen gegessen', 'Wespenstich, der Hals schwillt zu', 'Hund von Wespe gestochen, Schnauze schwillt an'].map((q) => nm.glatt(_gsNotfallSatz(q)));

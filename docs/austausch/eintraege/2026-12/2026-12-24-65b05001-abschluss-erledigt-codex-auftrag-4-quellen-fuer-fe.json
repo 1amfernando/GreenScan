@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-24-65b05001",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "10:31:40",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.152",
+  "titel": "erledigt: Codex-Auftrag 4: Quellen für fehlende und ungeprüfte Giftpflanzen und für giftige Teile essbarer Pflanzen",
+  "ergebnis": "erledigt",
+  "wohin": "Branch claude/codex-daten-2412, docs/codex/giftpflanzen.json (20 Arten, 18 Teile); Einbauen ist Codex-Auftrag 25",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-24-d7b93d95"
+    }
+  ]
+}

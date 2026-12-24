@@ -1115,6 +1115,10 @@ Schluessel.
 > faellige Aufgabe geben. **Beispieldaten sind die Messgrundlage von allem:
 > sind sie falsch, misst jeder Pruefstand etwas anderes als die Sache und
 > meldet dabei gruen.**
+>
+> **Und sie muessen beim LETZTEN Fall noch da sein** (24.12.2026, brett 27f30859). Ein Fall, der abmeldet, raeumt sie, wie er soll, und alle Faelle danach auf derselben Seite
+> laufen ohne: in `scan_check` 51 von 171 der Hauptliste und 43 von 47 des SL-Blocks, in `sensor_check` 35 von 99, jeder davon gruen. Mit den Daten blieben alle gruen; die Luecke
+> hatte also nichts verdeckt, aber gemessen war es nicht. `scripts/_saat.js` stellt sie seither vor jedem Fall wieder her, und eine fehlende Liste ist rot.
 
 > **Und dieselbe Frage stellt sich an JEDER Anzeige** (v32.87). Nach der
 > Reparatur der Startkarte stand derselbe Fehler noch auf „Meine Pflanzen":
@@ -3554,6 +3558,44 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 >
 > Die ehrliche Zahl: Fünf Blöcke mit 131 neuen Notfällen, jeder vor dem Messen geschrieben, waren zu 66 % dringend (auf v33.147 zu 19 %), der letzte zu
 > 75 %. Eine Wortliste holt nicht jeden Satz ein; darum sagt die App im Zweifel, dass man anrufen soll.
+>
+> **Eine Wortliste schliesst die Sätze, an denen sie gebaut ist — kaum die von anderen** (v33.155). Die Koordination hatte 107 Notfälle aufgeschrieben, die nach v33.151 still blieben:
+> Spinnenbisse, Skorpion, Qualle, Rauch, viel Mundart. Seither sind 90 davon dringend, die übrigen 17 fast alle örtlich (dicke Hand, Zecke mit rotem Ring). Dieselbe Fassung an 500 Notfällen
+> einer dritten Quelle (Codex, blind geschrieben): 286 blieben vorher still, 284 danach. Fünf Lehren:
+> 1. **Wer eine Erkennung verbessert, misst sie an Sätzen, die er nicht gesehen hat, und nennt diese Zahl zuerst.** „90 von 107“ klingt nach fast gelöst.
+> 2. **Eine Übersetzung darf kein Wort erfinden.** Die Mundart-Regel las „Pizza“ als „Pilz“ (brett eeb379dd). Sieben Sätze werden darum still; mit einem Pilz auf der Pizza
+>    bleibt es ein Notfall. Das ist die einzige Stelle, an der dieses Paket leiser macht, und jeder Satz steht wörtlich in der Sammlung.
+> 3. **Auch eine RICHTIGE Übersetzung kann einen Satz leiser machen.** „Mugga“ heisst Mücke, und die Mücke ist bei den Regeln für Stiche ausgenommen: „E Mugga het mi i Hals gstoche“ war
+>    vorher dringend und wurde still. „nimmu“ heisst „nicht mehr“ und machte aus „isch nimmu apathisch“ eine Entwarnung. Kein Fall hat das gesehen, weil alle neuen Wörter in Notfällen standen.
+>    Gefunden hat es ein Lauf, der jedes der 128 neuen Wörter in jeden passenden Satz der Sammlung setzt und gegen den Vorgänger hält. Wer ein Wort aufnimmt, fährt ihn:
+>    `node scripts/_notfall_matrix.js <Vorgänger.html> woerter <neu.html>` (15 Sekunden).
+> 4. **Ein Biss im Garten ist meist örtlich.** Rot und dick an der Stelle gehört in die Arztpraxis. Wer dort die 144 zeigt, lehrt die Leute, das rote Feld zu überlesen.
+> 5. **Ein Zeichen, das in einer Regel steht, fehlt vielleicht in der Nachbarregel.** Beim Belegen von „nicht richtig Luft“ nach einem Stich fiel auf, dass derselbe Satz nach Beeren still
+>    blieb („Er kriegt nach den Beeren nicht mehr richtig Luft“): Dort stand nur „keine Luft“.
+>
+> **Ein Name in der Antwort ist noch kein Beweis, dass die Pflanze so heisst** (v33.154, brett dc96). Nach dem Scan des Grünen Knollenblätterpilzes blieb „Wiesen-Champignon
+> kannst du jetzt ernten und essen.“ still, in sieben von acht Formen: Die Zusage galt für die Gegenprobe dem Champignon, und der ist essbar. Ob der Pilz in der Hand einer ist, war aber
+> die Frage. Seither liest ein letzter Durchgang denselben Satz mit „das“ statt dem Namen. Neun Lehren:
+> 1. **Wer einen Befund erledigen will, misst die Lage aus dem BEFUND.** Mein erstes Paket hiess „dc96“ und deckte nur die harmlose Richtung (Heidelbeer-Scan, „Heidelbeere kannst du …“).
+>    Der Befund beschreibt die giftige. Aufgefallen ist es beim Lesen des Brett-Eintrags, kurz vor dem Schreiben der Texte.
+> 2. **Eine Regel, die an harmlosen Arten gemessen ist, kann bei giftigen falsch läuten.** „Bärlauch ist essbar, die Herbstzeitlose ist giftig.“ warnte neu, weil auch der giftige Name zu
+>    „das“ wurde. Ein Satz, der auch die Giftpflanze nennt, bleibt darum stehen.
+> 3. **Eine Beziehung steht in den Daten oft nur auf einer Seite.** Von 307 Paaren aus einer giftigen und einer harmlosen Art stehen 249 nur bei der harmlosen: Der Giersch nennt den
+>    Schierling, der Gefleckte Schierling den Giersch nicht. Wer „kann verwechselt werden mit“ liest, liest beide Richtungen.
+> 4. **Die Kopfzeile nennt, was im Text steht.** Über „Wiesen-Champignon“ stand „kann mit Karbol-Champignon verwechselt werden“, weil der Leser die Namensfamilie mitzieht.
+> 5. **Eine grüne Gegenprobe ist eine Frage, keine Entwarnung.** Eine Bedingung für „die giftige …“ liess sich folgenlos entfernen. Beim Suchen nach einem Satz, der sie braucht, fiel
+>    der gefährlichste auf: „Das ist keine Herbstzeitlose, den kannst du jetzt ernten und essen.“ blieb still, weil „keine“ als Nein zum Essen galt.
+> 6. **Ein Widerspruch ist auch ohne Zusage eine Aussage.** „Das ist keine Herbstzeitlose, es ist Bärlauch, aber prüf den Geruch.“ verspricht nichts, stellt sich aber gegen einen Scan,
+>    der eine tödliche Art zeigt. Der Satz kam als Gegenprobe der Koordination („warnt weiterhin“) und war auf main still: Erst das Messen des Beispiels hat die Lücke gezeigt.
+> 7. **„Nur hinzugefügt“ gilt erst, wenn der neue Durchgang zuletzt kommt.** Meine erste Fassung las schon im zweiten von vier Durchgängen doppelt. Drei Sätze, die bisher ein „⛔“ vom Urteil
+>    der Karte bekamen, zeigten danach den Satz der Basis. Mein eigener Vergleich sah es nicht: Er schaltete nur die neue Funktion ab, statt gegen den echten Vorgänger zu messen.
+> 8. **Wer misst, dass nichts leiser wird, nimmt Sätze, bei denen der Vorgänger WARNT.** Beim Umbau zu 7 rief ich die Basis mit einem dritten Parameter auf, und der ist dort ein
+>    Schalter: Ihre Lesart für das schwache Ja fiel weg. „Ja, das geht.“ nach einer Herbstzeitlose bekam eine andere Zeile, eine Antwort gar keine mehr. Meine 640 Vergleiche mit
+>    harmlosen und warnenden Antworten sahen nichts, denn kein solcher Satz war dabei. Rot wurden SL8, SL18 und SL39 im vollen Lauf. Und `(a ? f : g)(x, y, z)` gibt beiden dieselben
+>    Parameter, auch wenn `g` den dritten anders versteht.
+> 9. **Ein deutscher Name beugt sich mit dem Satz.** „Das ist nicht der Grüne Knollenblätterpilz, den kannst du essen.“ blieb in meiner fertigen Fassung still, weil das Muster „Grüner“ verlangte.
+>    1'348 von 3'372 Namen der Liste beginnen mit einem Eigenschaftswort. Meine Sätze sagten alle „keine Herbstzeitlose“, und die beugt sich nicht. Gefunden habe ich es an einem Satz,
+>    der grundlos lauter wurde („Der Kerbel ist essbar, der Gefleckte Schierling giftig.“): Auch ein harmlos wirkender Unterschied im Vergleich will erklärt sein.
 >
 > **Wo eine Wortliste endet, darf die KI melden — und sonst nichts** (v33.152). Von 131 neuen Stich-Sätzen, die vor dem Messen geschrieben waren,
 > erkannten die Regeln 86. Die KI liest jeden dieser Sätze ohnehin. Seither darf sie ihre Antwort mit `[[NOTFALL]]` beginnen, und die App stellt den

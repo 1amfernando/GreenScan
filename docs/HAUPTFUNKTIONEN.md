@@ -570,6 +570,13 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Antwort der KI mit `[[NOTFALL]]`, stellt die App denselben Block davor wie bei einem erkannten Notfall: in Lina, im Scan-Chat und im Sprachmodus. Die Marke steht nie
     auf dem Bildschirm und in keinem Speicher (je Weg ein Fall). Eine Wand im Code hält sie bei blossen Fragen und Sätzen über eine Pflanze zurück; kein bekannter Notfall
     bleibt daran hängen. 63 Gegenproben rot. Offen: ob die echte KI sie setzt — Fernando probiert sechs Sätze.
+20v7. ✅ v33.154 (`scan_check` GN1–GN3) — Nach einem Scan zählt der Name wie „das“. „Bärlauch kannst du jetzt ernten und essen.“ warnt nach dem Scan der giftigen Herbstzeitlose
+    (vorher in einer von acht Formen), „Heidelbeere …“ nach einem Heidelbeer-Scan vor der Tollkirsche (brett dc96). In Lina, zum Scan von eben und im Scan-Chat. Bei einer giftigen Art
+    zählt auch, wer sie als Verwechslung nennt, und „Das ist keine Herbstzeitlose, den kannst du essen“ gilt nicht mehr als Nein. Bestreitet die KI die giftige Art
+    aus dem Scan und nennt die harmlose Verwechslung oder ein Wort vom Verwenden, steht die Warnung da. Richtige Antworten klingen wie vorher. 117 Gegenproben rot.
+20v11. ✅ v33.155 (`scan_check` N1f, N1g) — Notfall: Bisse (Spinne, Ameise, Hund, unbekanntes Tier), Skorpion, Qualle, Rauch nach einem Brand, getrunkene Farbe, „nicht richtig Luft“, mehr Mundart.
+    90 von 107 Sätzen, die nach v33.151 still waren, bringen die Nummer. „Pizza“ gilt nicht mehr als Pilz (brett eeb379dd). An fremden Sätzen ändert sich wenig (286 → 284 von 500
+    still); dort hilft die Marke der KI (v33.152) oder eine andere Bauform. 140 Gegenproben rot.
 
 ## Offen — Suche
 

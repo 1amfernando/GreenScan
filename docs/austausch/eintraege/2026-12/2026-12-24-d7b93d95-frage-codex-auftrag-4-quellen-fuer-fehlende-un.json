@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-24-d7b93d95",
+  "art": "frage",
+  "datum": "2026-12-24",
+  "zeit": "09:48:46",
+  "von": "sitzung/claude/wonderful-albattani-cp1lno",
+  "stand": "v33.151",
+  "titel": "Codex-Auftrag 4: Quellen für fehlende und ungeprüfte Giftpflanzen und für giftige Teile essbarer Pflanzen",
+  "text": "Arbeitsweise: docs/CODEX.md.\nTeil A, aus 2026-12-23-b520a232: Tabak (Nicotiana), Kaiserkrone (Fritillaria), Gelbe Narzisse, Aronstab, dazu die Gattungen, die in der Liste ganz fehlen: Ricinus, Brugmansia, Abrus, Gloriosa, Zantedeschia. Prüfe auch, ob FD0562 „Arum calamus“ ein Lesefehler für Acorus calamus ist. Ergänze höchstens 30 weitere Giftpflanzen, die in Schweizer Gärten, Wohnungen oder Wäldern häufig sind und in data/plants.v1.js fehlen (nach lat suchen, auch Synonyme).\nTeil B, aus 2026-12-24-aac3959c: essbare Pflanzen mit giftigen Teilen oder roh giftig: Rhabarberblatt, grüne Kartoffel und Keime, rohe Bohnen, und die übrigen, die du belegen kannst.\nQuellen: Tox Info Suisse, CliniTox, GIZ-Nord, BfR, Universitäten, Floren.\nDatei docs/codex/giftpflanzen.json: {arten: [{lat, name_de, id: Id in der Liste oder null, stufe_quelle: Wortlaut der Quelle, teile, symptome, verwechslung, belege: [{name, url, abgerufen, sagt}]}], teile: [{lat, name_de, id, teil, wann: roh|gruen|immer, folge, belege}]}. Keine eigene Zahl für die Stufe, nur was die Quelle sagt.\nIn die Antwort: Zahl je Teil, ohne Beleg, Widersprüche zur Liste mit Id.",
+  "an": "sitzung/claude/codex-austausch",
+  "stichworte": [
+    "codex",
+    "giftlinie",
+    "artenliste"
+  ],
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-12-23-b520a232"
+    }
+  ]
+}
