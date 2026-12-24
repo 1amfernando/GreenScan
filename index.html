@@ -96539,6 +96539,11 @@ function _gsAnmeldungSteht(){
   } catch(_){}
   return false;
 }
+// v33.165 · Sieht die Person gerade die Startseite? Nicht hinter dem Startbild, dem Anmeldebildschirm oder der Einführungstour und nicht auf einem anderen Bildschirm.
+// Das Startbild deckt auch den Kurzbefehl ab („?screen=scanner“ wechselt nach 0,9 Sekunden, das Startbild geht frühestens nach 2,7): „aktiv“ ist die Startseite dort trotzdem.
+function _gsStartseiteZuSehen() {
+  return !!document.querySelector('#screen-home.active') && !document.getElementById('gs-splash') && !_gsAnmeldungSteht() && !document.getElementById('gs-tutorial');
+}
 function _gsTeilenBereit(){ return !_gsAnmeldungSteht(); }
 function gsTeilenAbholen(){
   if (!_gsTeilenBereit()) {

@@ -19,6 +19,36 @@ const { chromium } = require(process.env.GS_PW || '/opt/node22/lib/node_modules/
 const SEED = require('./_seed.js');
 
 let __seite = null;
+// v33.165 · Eine Person öffnet die App wirklich: ausgeliefert unter https://green-scan.ch, damit Speicher, Anmeldung und Standort sind wie auf dem Telefon; der Server
+// und das Wetter antworten. `geo`: 'nein' (der Browser lehnt ab) oder 'erlaubt' (die echte Erlaubnis des Browsers, Davos). `__geo.n` zählt die Fragen der App; steht in
+// `__geo.offen` eine Liste, bleibt die Frage des Browsers offen.
+async function __start(o) {
+  const ROOT = path.resolve(__dirname, '..'), TYP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  const b64 = (x) => Buffer.from(JSON.stringify(x)).toString('base64').replace(/=+$/, ''), U = '00000000-0000-4000-8000-00000000f225', DAVOS = { latitude: 46.80211, longitude: 9.83598 };
+  const TOK = b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub: U, exp: Math.floor(Date.now() / 1000) + 3600, role: 'authenticated' }) + '.x', warte = (ms) => new Promise(r => setTimeout(r, ms));
+  const echt = o.geo === 'erlaubt', ctx = await __seite.context().browser().newContext(Object.assign({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' }, echt ? { geolocation: DAVOS, permissions: ['geolocation'] } : {}));
+  const p = await ctx.newPage(), wetter = [], kopf = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  await p.route('**', r => {
+    const q = r.request(), u = new URL(q.url()), json = (x, s) => r.fulfill({ status: s || 200, contentType: 'application/json', headers: kopf, body: typeof x === 'string' ? x : JSON.stringify(x) });
+    if (u.origin === 'https://green-scan.ch') { const d = path.join(ROOT, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname)); return d.startsWith(ROOT) && fs.existsSync(d) && !fs.statSync(d).isDirectory() ? r.fulfill({ status: 200, contentType: TYP[path.extname(d)] || 'application/octet-stream', body: fs.readFileSync(d) }) : r.fulfill({ status: 404, body: '' }); }
+    if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: kopf });
+    if (/auth\/v1\/token/.test(u.href)) return json({ access_token: TOK, refresh_token: 'r', expires_in: 3600, token_type: 'bearer', user: { id: U, email: 'neu@example.test', user_metadata: {} } });
+    if (/supabase\.co$/.test(u.host)) return json(/\/rpc\//.test(u.pathname) ? 'null' : '[]');
+    if (/^geocoding-api/.test(u.host)) return json({ results: [{ country_code: 'CH', latitude: DAVOS.latitude, longitude: DAVOS.longitude, name: 'Davos', admin1: 'Graubünden', country: 'Schweiz' }] });
+    if (/nominatim/.test(u.host)) return json({ address: { town: 'Davos', state: 'Graubünden', country_code: 'ch' } });
+    if (/open-meteo/.test(u.host)) { wetter.push(u.searchParams.get('latitude')); const T = [0, 1, 2, 3].map(i => new Date(Date.now() + i * 864e5).toISOString().slice(0, 10)), v = T.map(() => 5); return json({ current: { temperature_2m: 5, weather_code: 3, wind_speed_10m: 9, relative_humidity_2m: 80, uv_index: 0 }, hourly: { time: [], weather_code: [], wind_speed_10m: [], precipitation_probability: [] }, daily: { time: T, weather_code: [3, 3, 3, 3], temperature_2m_max: v, temperature_2m_min: v } }); }
+    return r.abort();
+  });
+  await p.addInitScript(([an, TOK, U, echt]) => {
+    if (an && !localStorage.getItem('gs_sb_uid')) { const s = { gs_lang: 'de', gs_consent: '{"analytics":false}', gs_sb_token: TOK, gs_sb_uid: U, gs_last_active_uid: U, gs_sb_email: 'neu@example.test', gs_sb_expires: String(Date.now() + 3600e3) }; Object.keys(s).forEach(k => localStorage.setItem(k, s[k])); }
+    const G = window.__geo = { n: 0, bild: 0, offen: null }, wirklich = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+    navigator.geolocation.getCurrentPosition = (ja, nein, w) => { G.n++; if (document.getElementById('gs-splash')) G.bild++; if (echt) return wirklich(ja, nein, w); if (G.offen) G.offen.push(ja); else setTimeout(() => nein({ code: 1, message: 'User denied Geolocation' }), 30); };
+  }, [!!o.angemeldet, TOK, U, echt]);
+  await p.goto('https://green-scan.ch/' + (o.pfad || ''), { waitUntil: 'domcontentloaded', timeout: 90000 }); await p.waitForFunction(() => typeof loadHomeWeather === 'function' && DB.length > 4000, null, { timeout: 60000 });
+  const da = () => p.evaluate(() => { const g = document.getElementById('gs-loc-permission-banner'); return !!g && g.getClientRects().length > 0; }), n = () => p.evaluate(() => window.__geo.n);
+  const tab = async (t) => { await p.evaluate((x) => switchTab(x), t); await warte(t === 'home' ? 1300 : 250); }, bis = (fn) => p.waitForFunction(fn, null, { timeout: 15000 }).then(() => true, () => false);
+  return { ctx, p, wetter, da, n, tab, bis, warte, ort: DAVOS, hinweis: () => bis(() => { const g = document.getElementById('gs-loc-permission-banner'); return !!g && g.getClientRects().length > 0; }), ruhig: () => bis(() => { const s = document.getElementById('gs-splash'); return !s || getComputedStyle(s).display === 'none'; }) };
+}
 const FAELLE = [
   {
     name: 'E3 · Menue-Zahlen kommen aus der Artenliste: fuenf Kategorien, jede gleich der Zaehlung; ohne Kategorie bleibt der feste Text',
@@ -1169,6 +1199,9 @@ const FAELLE = [
       return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Kategorie „' + k + '", Warnung vollständig' };
     }),
   },
+  // ── Standort: Davor steht E25 (der Hinweis), danach E25b (die Frage nach der Erlaubnis). ──
+  // Beide starten die App mit __start. Die zwei Hälften sind eigene Commits, und jede lässt sich allein zurücknehmen: Diese Zeilen gehören keiner,
+  // damit sich die Fälle dabei nicht berühren.
 ];
 
 (async () => {
