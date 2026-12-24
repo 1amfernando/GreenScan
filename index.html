@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.157.20261224">
+<meta name="app-version" content="33.158.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -90985,6 +90985,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.158', date: '24.12.2026',
+      headline: 'Zwei Konten auf einem Gerät bleiben getrennt',
+      summary: 'Lief eine Anmeldung ab und meldete sich danach jemand anderes am selben Gerät an, konnten Pflanzen und Ernten des vorigen Kontos im neuen landen. Jetzt räumt die App zuerst auf, bevor das neue Konto beginnt. Meldest du dich mit demselben Konto wieder an, ist alles noch da, auch was noch nicht gesendet war. Und beim Abmelden wird ein Garten-Plan, der noch auf den ersten Abgleich wartet, vorher in die Cloud gelegt, sofern du Empfang hast.',
+      user_summary: 'Teilt ihr euch ein Gerät, bleiben eure Pflanzen und Ernten getrennt.',
+      user_items: [
+        {emoji:'👥', bold:'Anderes Konto:', text:' Vom vorigen bleibt nichts Persönliches sichtbar, und nichts davon landet im neuen.'},
+        {emoji:'🔁', bold:'Dasselbe Konto:', text:' Nach dem Wiederanmelden ist alles noch da, auch Ungesendetes.'},
+        {emoji:'📐', bold:'Abmelden:', text:' Ein Garten-Plan, der noch wartet, geht mit Empfang vorher in die Cloud.'},
+      ]
+  },
+  {
     v: 'v33.157', date: '24.12.2026',
     headline: 'Zwei Geräte, nichts geht verloren',
     summary: 'Hatte ein Gerät eine noch nicht gesendete Änderung, überschrieb es beim nächsten Abgleich, was ein anderes Gerät inzwischen eingetragen hatte: Favoriten, Erfolge, Lernkarten, Einstellungen. Jetzt merkt sich jedes Gerät den letzten gemeinsamen Stand und führt beide Seiten zusammen. Einzeln Gelöschtes bleibt gelöscht; eine Liste ganz zu leeren kommt auf dem anderen Gerät noch nicht an. Ändern beide denselben einzelnen Wert, gilt das Gerät, das zuletzt abgleicht. Tagebuch, Saatgut und Geräteliste folgen später.',
@@ -91190,17 +91201,6 @@ window.GS_RELEASES = [
       user_items: [
         {emoji:'🆘', bold:'Notruf 145:', text:' steht bei einem Notfall sofort sichtbar im Lina-Fenster und bleibt dort, auch wenn Lina danach antwortet. Auf kleinen Telefonen war die Zeile bisher aus dem Bild gerollt.'},
         {emoji:'👤', bold:'Profil bei Lina:', text:' schliesst sich, sobald du etwas schickst oder ein neues Gespräch beginnst. Bisher blieb die Antwort dahinter verborgen.'},
-      ]
-  },
-  {
-    v: 'v33.138', date: '23.12.2026',
-      headline: 'Giftige Pilze strenger eingestuft, und Warnungen auch ohne Umlaut',
-      summary: 'Sicherheit: 21 Einträge der Artenliste sind vorsichtiger, keiner ist milder. Elf Pilzarten stehen wie im Pilz-Register als giftig da, darunter Grünling, Erdritterling und der Birken-Dachpilz, der vorher als ungiftig galt. Ginkgo gilt nicht mehr als essbar, weil die Samen giftig sind. Der Lärchen-Röhrling steht jetzt bei den Pilzen statt bei den Bäumen. Lina erkennt giftige Namen auch in der Schreibweise mit ae, oe und ue: 62 von 96 Namen blieben vorher ohne Warnung.',
-      user_summary: 'Mehrere giftige Pilze sind jetzt strenger eingestuft, und Lina warnt auch, wenn du ohne Umlaute tippst.',
-      user_items: [
-        {emoji:'🍄', bold:'Giftige Pilze:', text:' Grünling, Erdritterling, Birken-Dachpilz und acht weitere Arten stehen jetzt klar als giftig und nicht essbar da.'},
-        {emoji:'🌳', bold:'Ginkgo:', text:' gilt nicht mehr als essbar. Die Samen sind giftig und können Krämpfe auslösen.'},
-        {emoji:'⚠️', bold:'Tippen ohne Umlaut:', text:' Lina warnt jetzt auch bei „Maigloeckchen“ oder „Knollenblaetterpilz“.'},
       ]
   },
 ];
@@ -91413,7 +91413,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.157';
+var GS_VERSION = 'v33.158';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

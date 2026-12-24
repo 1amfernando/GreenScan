@@ -1,4 +1,4 @@
-### 2026-12-24 - ohne Nummer: Beim Kontowechsel bleibt nichts vom vorigen Konto
+### 2026-12-24 - v33.158: Beim Kontowechsel bleibt nichts vom vorigen Konto
 
 **Anlass:** Fernando gab am 24.12. das Ja zum Umbau (brett e4cb, 3dee). Nachgestellt: Wies der Server das Refresh-Token von Konto A ab und meldete
 sich danach Konto B am selben Gerät an, gingen Pflanzen und Ernten von A im Namen von B hinaus, und Linas Gespräch, Scan-Foto, XP-Puffer und
