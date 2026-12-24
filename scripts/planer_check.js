@@ -1328,9 +1328,9 @@ const FAELLE = [
     lauf: async () => {
       const f = [], warte = ms => new Promise(r => setTimeout(r, ms)); if (typeof THREE === 'undefined') return { ok: false, warum: 'Three.js fehlt im Prüfstand' };
       const plan = gsP4Plan({ width: 3, length: 2, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'winter', wishes: '3 Tomaten, Karotten', extra: '', _heute: new Date(2026, 11, 22) }); delete plan._C; delete plan._W; window._gsPP = { plan: plan, data: {} };
-      gsSimOeffnen(plan); for (let i = 0; i < 60 && !window._gsSim; i++) await warte(100); const S = window._gsSim; if (!S) return { ok: false, warum: 'geht nicht auf: ' + ((document.getElementById('gs-sim') || {}).innerText || '').slice(0, 120) };
+      gsSimOeffnen(plan); for (let i = 0; i < 60 && !window._gsSim; i++) await warte(100); const S = window._gsSim, weit = S ? S.kamera.r : 0; if (!S) return { ok: false, warum: 'geht nicht auf: ' + ((document.getElementById('gs-sim') || {}).innerText || '').slice(0, 120) };
       const i = S.besetzung.liste.findIndex(e => e.name === 'Tomate'), e = S.besetzung.liste[i], gr = d => { S.tag(d); return e.z.s; }, a = gr(e.von + 5), b = gr(e.von + 40), c = gr(e.ernte + 5), rf = e.z.reif; if (!(a < b && b < c && c > 0.85)) f.push('wächst nicht: ' + [a, b, c].map(x => x.toFixed(2))); if (rf < 0.9) f.push('zur Ernte nicht reif'); S.tag(e.von - 3); if (e.z.da) f.push('steht vor dem Pflanztag da');
-      S.zu(i, true); S.zeichne(); if (!(S.kamera.r < 3.6)) f.push('kein Anflug'); for (let k = 0; k < 12; k++) S.kamera.r *= 0.7; S.zeichne(); if (!(S.kamera.r <= 0.4)) f.push('Zoom endet bei ' + S.kamera.r.toFixed(2) + ' m'); if (!(S.dreiecke() > 1000)) f.push('nichts gezeichnet');
+      S.zu(i, true); S.zeichne(); { const p = S.pflanze(); if (!(S.kamera.r < weit * 0.75 && p.unten - p.oben > 200)) f.push('kein Anflug: ' + S.kamera.r.toFixed(1) + ' von ' + weit.toFixed(1) + ' m, Pflanze ' + Math.round(p.unten - p.oben) + ' px'); if (p.oben < p.frei - 40 || p.unten > p.karte + 40) f.push('Pflanze hinter Kopf oder Karte: ' + JSON.stringify(p)); } for (let k = 0; k < 12; k++) S.kamera.r *= 0.7; S.zeichne(); if (!(S.kamera.r <= 0.4)) f.push('Zoom endet bei ' + S.kamera.r.toFixed(2) + ' m'); if (!(S.dreiecke() > 1000)) f.push('nichts gezeichnet');
       const info = document.getElementById('gs-sim-info'); if (info.hidden || !/Tomate/.test(info.textContent) || !/Höhe jetzt/.test(info.textContent)) f.push('Karte fehlt');
       document.getElementById('gs-sim-sonne').click(); if (document.getElementById('gs-sim-legende').hidden || !(S.zustand.max > 8)) f.push('Sonnenkarte leer'); document.getElementById('gs-sim-wurzel').click(); if (!S.zustand.wurzel) f.push('Boden bleibt zu');
       const zu = gsZurueck(); await warte(50); if (document.getElementById('gs-sim') || window._gsSim) f.push('Zurück schliesst nicht (' + zu + ')');
@@ -1482,6 +1482,84 @@ const FAELLE = [
         const re = document.getElementById('gs-sim-d'); re.value = 200; re.oninput(); if (Math.abs(S.zustand.d - 110) > 1) f.push('springt'); for (let i = 0; i < 60 && S.zustand.d !== 200; i++) await warte(100); if (S.zustand.d !== 200) f.push('kommt nicht an: ' + S.zustand.d); if (+re.value !== 200) f.push('Regler steht auf ' + re.value); S.schaerfe(0.5); for (let i = 0; i < 40 && S.schaerfe() < 1; i++) await warte(100); if (S.schaerfe() !== 1) f.push('bleibt im Stillstand unscharf: ' + S.schaerfe());
         return { ok: !f.length, warum: f.join(' · '), info: Math.round(br) + ' von ' + Math.round(F.r - F.l) + ' px · ' + sch.length + ' Schilder' };
       } finally { gsSimZu(); }
+    },
+  },
+  {
+    name: 'V6 · Beetplan nah heran: ein schmales Beet liegt quer und beginnt gross genug, zoomen und schieben geht, ein Tipp knapp daneben trifft, Schieben wählt nichts aus; Massstab und Knöpfe stimmen in jedem Ausschnitt',
+    lauf: async () => {
+      const f = [], alt = { p: _gsPP.plan, d: _gsPP.data }, info = []; const box = document.createElement('div'); box.style.cssText = 'width:330px;position:fixed;left:0;top:0;z-index:99999'; document.body.appendChild(box); const warte = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        for (const [w, l] of [[1, 8], [9, 1.2], [5, 4]]) {
+          const n = w + '×' + l, d = { width: w, length: l, shape: 'Rechteck', light: 'full_sun', soil: { type: 'loam' }, level: 'medium', season: 'spring', wishes: 'Tomaten, Salat, Karotten, Kräuter', extra: '', weather: { lat: 47.4, lon: 8.5, hoehe: 450 }, _heute: new Date(2027, 2, 20) }, plan = _gsPP.plan = gsP4Plan(d); _gsPP.data = d; box.innerHTML = gsPlanUeberblickBlock(plan); gsBeetStart(plan);
+          const S = _gsBB, feld = document.getElementById('gs-bb-feld'), ruhe = async () => { for (let i = 0; i < 60 && S.flug; i++) await warte(20); await warte(40); }, lang = w / l > 2.2 || l / w > 2.2, m = () => S.m0 * S.v.z; if (!S) return { ok: false, warum: 'kein Beetplan' };
+          const passt = wo => S.B.liste.forEach(e => { if (!e.knopf.offsetWidth) return; const q = S.r(e), r = e.knopf, x = (q.x - S.v.x) * m(), x2 = x + q.w * m(); if (x2 > 2 && x < S.br - 2 && (Math.abs(r.offsetLeft - Math.max(0, x)) > 1.5 || Math.abs(r.offsetLeft + r.offsetWidth - Math.min(S.br, x2)) > 1.5)) f.push(n + ' ' + wo + ': Knopf ' + e.name + ' neben seinem Platz'); });
+          const mass = wo => { const el = document.getElementById('gs-bb-mass'), t = el.textContent, met = parseFloat(t) / (/cm/.test(t) ? 100 : 1); if (Math.abs(el.querySelector('i').getBoundingClientRect().width - met * m()) > 1.5) f.push(n + ' ' + wo + ': Massstab ' + t + ' falsch'); };
+          const kurz = Math.min(S.bw, S.bl) * m(); if (S.quer !== (l / w > 2.2)) f.push(n + ': Drehung'); if (lang ? !(kurz >= 140) : S.v.z !== 1) f.push(n + ': beginnt mit ' + Math.round(kurz) + ' px'); if (!lang && Math.abs(S.ho / S.br - l / w) > 0.01) f.push(n + ': verzerrt'); passt('Start'); mass('Start');
+          if (S.quer) { const e = S.B.liste[0], q = S.r(e); if (Math.abs(q.x - e.y) > 1e-9 || Math.abs(q.y - (w - e.x - e.w)) > 1e-9) f.push('gedreht falsch gelegt'); if (!/rotate\(-90deg\)/.test(document.querySelector('.gs-bb-nord').getAttribute('style'))) f.push('Norden dreht nicht mit'); }
+          const z0 = S.v.z; document.getElementById('gs-bb-plus').click(); await ruhe(); if (!(S.v.z > z0 * 1.5)) f.push(n + ': ＋ zoomt nicht'); passt('nah'); mass('nah');
+          const r0 = feld.getBoundingClientRect(), pt = (t, x, y, id) => feld.dispatchEvent(new PointerEvent(t, { pointerId: id || 1, clientX: r0.left + x, clientY: r0.top + y, bubbles: true })), tipp = (x, y) => feld.dispatchEvent(new MouseEvent('click', { detail: 1, clientX: r0.left + x, clientY: r0.top + y, bubbles: true, cancelable: true }));
+          S.v = _gsBBklemm(S, { z: S.v.z, x: 0, y: 0 }); _gsBBmalen(S); pt('pointerdown', 200, 60); pt('pointermove', 150, 55); pt('pointermove', 100, 50); pt('pointerup', 100, 50); tipp(100, 50); await warte(60); if (Math.abs(S.v.x * m() - 100) > 3) f.push(n + ': schiebt um ' + Math.round(S.v.x * m()) + ' statt 100 px'); if (S.wahl >= 0) f.push(n + ': Schieben wählt aus'); pt('pointerdown', 200, 60); pt('pointermove', 180, 60); pt('pointerup', 180, 60); { const o = S.B.liste.findIndex(e => e.knopf.offsetWidth); S.B.liste[o].knopf.click(); if (S.wahl !== o) f.push(n + ': Enter nach dem Schieben tut nichts'); gsBeetWahl(-1); S.v = _gsBBklemm(S, { z: S.v.z, x: 100 / m(), y: S.v.y }); _gsBBmalen(S); } passt('geschoben');
+          const zz = S.v.z; pt('pointerdown', 100, 60, 1); pt('pointerdown', 140, 60, 2); pt('pointermove', 90, 60, 1); pt('pointermove', 150, 60, 2); pt('pointerup', 90, 60, 1); pt('pointerup', 150, 60, 2); await warte(60); if (S.zMax > zz * 1.05 && !(S.v.z > zz * 1.04)) f.push(n + ': zwei Finger zoomen nicht'); tipp(120, 60);
+          document.getElementById('gs-bb-ganz').click(); await ruhe(); if (S.v.z !== 1 || !document.getElementById('gs-bb-minus').disabled) f.push(n + ': kein ganzes Beet'); if (S.wahl >= 0) gsBeetWahl(-1);
+          const e = S.B.liste.find(o => o.z.da), q = S.r(e), y = (q.y + q.h / 2 - S.v.y) * m(), x = (q.x - S.v.x) * m() - 3, soll = _gsBBnah(S, x, y); if (soll < 0) f.push(n + ': nichts in der Nähe'); else { tipp(x, y); if (S.wahl !== soll) f.push(n + ': ein Tipp daneben trifft nicht'); }
+          const sp = document.getElementById('gs-bb-spur'); if (sp.hidden || !sp.querySelector('button.an') || !/Boden und Wasser/.test(document.getElementById('gs-bb-karte').textContent) || !/Platz/.test(document.getElementById('gs-bb-karte').textContent)) f.push(n + ': Karte oder Platz-Streifen unvollständig');
+          const ew = S.B.liste[S.wahl]; if (!ew.dauer) { gsBeetTag(Math.max(0, ew.von - 9)); if (ew.von > 9 && !/^kommt am/.test(document.getElementById('gs-bb-im').textContent)) f.push(n + ': davor „' + document.getElementById('gs-bb-im').textContent + '“'); gsBeetTag(S.B.tage); if (ew.bis < S.B.tage && document.getElementById('gs-bb-im').textContent !== 'schon abgeräumt') f.push(n + ': danach „' + document.getElementById('gs-bb-im').textContent + '“'); }
+          info.push(n + ' ab ' + Math.round(kurz) + ' px');
+        }
+        return { ok: !f.length, warum: f.slice(0, 6).join(' · '), info: info.join(' · ') };
+      } finally { box.remove(); if (_gsBB) _gsBB.aus = true; _gsBB = null; _gsPP.plan = alt.p; _gsPP.data = alt.d; }
+    },
+  },
+  {
+    name: 'V6 · Licht im Plan: ein Garten im Schatten bekommt keine „möglichen Sonnenstunden" vorgerechnet; ein erfundener Lichtwert fällt am Eingang weg',
+    lauf: () => {
+      const f = [], alt = { p: _gsPP.plan, d: _gsPP.data }, box = document.createElement('div'); box.style.width = '330px'; document.body.appendChild(box);
+      try {
+        for (const [li, wort] of [['full_sun', /Sonne am Platz/], ['part_sun', /liegt im Halbschatten/], ['shade', /liegt im Schatten/]]) { const d = { width: 3, length: 3, shape: 'Rechteck', light: li, soil: {}, level: 'medium', season: 'spring', wishes: 'Salat, Spinat', extra: '', _heute: new Date(2027, 2, 20) }, p = gsP4Plan(d); if (p.licht !== li) f.push(li + ' steht nicht im Plan'); _gsPP.plan = p; _gsPP.data = {}; box.innerHTML = gsPlanUeberblickBlock(p); gsBeetStart(p); gsBeetWahl(0); const t = document.getElementById('gs-bb-karte').innerText; if (!wort.test(t)) f.push(li + ': ' + t.slice(0, 120)); if (li !== 'full_sun' && /möglichen/.test(t)) f.push(li + ' rechnet mögliche Stunden vor'); }
+        const p = gsP4Plan({ width: 3, length: 3, shape: 'Rechteck', light: 'constructor', soil: {}, level: 'medium', season: 'spring', wishes: '', extra: '', _heute: new Date(2027, 2, 20) }); if (p.licht) f.push('erfundener Wert im Plan: ' + p.licht);
+        return { ok: !f.length, warum: f.join(' · ') };
+      } finally { box.remove(); if (_gsBB) _gsBB.aus = true; _gsBB = null; _gsPP.plan = alt.p; _gsPP.data = alt.d; }
+    },
+  },
+  {
+    name: 'V6 · Andere Wege ehrlich: kein Gewinn, der als ±0 dasteht, keiner, der anderswo mehr kostet; jeder Weg zeigt sein Beet neben dem jetzigen, und alle sechs stehen mit ihrem Grund da',
+    lauf: async () => {
+      const f = [], alt = { p: _gsPP.plan, d: _gsPP.data, w: _gsPP.wege, s: localStorage.getItem('gs_garden_plan_current') }, m = (kg, l, h, e) => ({ kg, l, h, erste: new Date(2027, 4, e || 20), arten: {}, schlecht: 0 }), P = { wish_check: [] }, T = (ist, x) => _gsWegeWaehlen(ist, P, [{ plan: P, m: x }]).map(o => o.t.map(t => t[1]).join('+')).join();
+      [['0,2 kg auf 1 kg', T(m(1, 1000, 30), m(1.2, 1000, 30)), ''], ['halbe Stunde', T(m(20, 1000, 3), m(20, 1000, 2.5)), ''], ['8 Liter', T(m(20, 40, 30), m(20, 32, 30)), ''], ['10 % Arbeit für 40 % Ernte', T(m(20, 1000, 30), m(12, 1000, 27)), ''], ['30 % Arbeit für 10 % Ernte', T(m(20, 1000, 30), m(18, 1000, 21)), 'Weniger Arbeit'], ['zwei kleine Verluste', T(m(20, 1000, 30), m(17.4, 1140, 24.9)), ''], ['12 Tage für 30 % Ernte', T(m(20, 1000, 30), m(14, 1000, 30, 8)), ''], ['12 Tage für 10 % Ernte', T(m(20, 1000, 30), m(18, 1000, 30, 8)), 'Früher ernten']].forEach(x => { if (x[1] !== x[2]) f.push(x[0] + ': „' + x[1] + '“ statt „' + x[2] + '“'); });
+      const d = { width: 3, length: 2, shape: 'Rechteck', light: 'full_sun', soil: { type: 'loam' }, level: 'medium', season: 'spring', wishes: '', extra: 'mit Salat', weather: { lat: 47.4, lon: 8.5, hoehe: 450 }, _heute: new Date(2027, 2, 20) }, plan = gsP4Plan(d), res = document.getElementById('pp-plan-result'), M = document.getElementById('modal-planner-pro');
+      try {
+        M.classList.add('open'); gsPPgoStep(5); _gsP4Zeigen(plan, d, { sichern: false }); await new Promise(r => setTimeout(r, 60)); await gsPlanWege(); const w = _gsPP.wege, el = document.getElementById('gs-wege'), bunt = c => { const a = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < a.length; i += 397 * 4) s.add(a[i] >> 4 | a[i + 1] >> 4 << 4); return s.size; };
+        if (!w.l.length) return { ok: false, warum: 'kein Weg gefunden' }; const cv = Array.from(el.querySelectorAll('canvas[data-weg]')); if (cv.length !== w.l.length * 2 || cv.some(c => c.offsetWidth < 60 || bunt(c) < 5)) f.push('Beetbilder fehlen oder sind leer'); if (cv.length > 1 && cv[0].toDataURL() === cv[1].toDataURL()) f.push('beide Bilder gleich');
+        el.querySelector('.gs-weg-alle').open = true; const z = Array.from(el.querySelectorAll('.gs-weg-a')).map(x => x.innerText); if (z.length !== 6 || z.some(x => !/kg.*l.*h\. .+\.$/.test(x))) f.push('Liste: ' + JSON.stringify(z).slice(0, 200)); if (z.filter(x => /Oben gezeigt/.test(x)).length !== w.l.length) f.push('Liste und Karten widersprechen sich');
+        return { ok: !f.length, warum: f.join(' · '), info: w.l.length + ' Wege, ' + cv.length + ' Bilder' };
+      } finally { M.classList.remove('open'); res.innerHTML = ''; _gsPP.plan = alt.p; _gsPP.data = alt.d; _gsPP.wege = alt.w; if (alt.s) localStorage.setItem('gs_garden_plan_current', alt.s); else localStorage.removeItem('gs_garden_plan_current'); }
+    },
+  },
+  {
+    name: 'V6 · Simulation: ein grosser Garten (14 × 9 m) bleibt unter 1,5 Mio. Dreiecken und zeigt aus der Nähe trotzdem die feine Pflanze; kein Schild liegt auf einem anderen; die Karte ist kurz und zeigt auf Wunsch mehr',
+    lauf: async () => {
+      const f = [], warte = ms => new Promise(r => setTimeout(r, ms)), plan = gsP4Plan({ width: 14, length: 9, shape: 'Rechteck', light: 'full_sun', soil: {}, level: 'medium', season: 'spring', wishes: 'Kartoffeln, Karotten, Zwiebeln, Tomaten, Himbeeren, Lauch, Kohl', extra: '', _heute: new Date(2027, 2, 20) }); gsSimOeffnen(plan); for (let i = 0; i < 150 && !window._gsSim; i++) await warte(100); const S = window._gsSim; if (!S) return { ok: false, warum: 'geht nicht auf' };
+      try {
+        await warte(300); let max = 0; for (const t of [60, 110, 150]) { S.tag(t); S.zeichne(); max = Math.max(max, S.dreiecke()); } if (max > 1.5e6) f.push(Math.round(max / 1e4) / 100 + ' Mio. Dreiecke'); if (!S.sparsam().length) f.push('nichts vereinfacht'); S.tag(110); S.zeichne();
+        const sch = Array.from(document.querySelectorAll('.gs-sim-schild')).filter(s => s.offsetWidth && getComputedStyle(s).visibility !== 'hidden' && +getComputedStyle(s).opacity > 0.1).map(s => [s.textContent, s.getBoundingClientRect()]); if (sch.length < 6) f.push('nur ' + sch.length + ' Schilder'); sch.forEach((a, i) => sch.slice(i + 1).forEach(b => { const x = Math.min(a[1].right, b[1].right) - Math.max(a[1].left, b[1].left), y = Math.min(a[1].bottom, b[1].bottom) - Math.max(a[1].top, b[1].top); if (x > 3 && y > 5) f.push(a[0] + ' auf ' + b[0]); }));
+        const i = S.besetzung.liste.findIndex(e => S.sparsam().indexOf(e.k.name) >= 0 && e.von < 110 && e.bis > 110), e = S.besetzung.liste[i]; S.zu(i, true); S.zeichne(); for (let j = 0; j < 40 && !(e.fein && e.fein.laub && e.fein.laub.visible); j++) await warte(100); if (!e.fein || !Object.keys(e.fein).some(t => e.fein[t] && e.fein[t].visible && e.fein[t].count > 0)) f.push(e.name + ' bleibt aus der Nähe schlicht');
+        const ik = document.getElementById('gs-sim-info'), zeilen = () => Array.from(ik.querySelectorAll('.gs-sim-daten > *')).filter(x => x.offsetHeight).length, k = ik.querySelector('button[aria-expanded]'), war = k.getAttribute('aria-expanded') === 'true'; if (!war) { const a = zeilen(), h = ik.offsetHeight; k.click(); if (!(zeilen() > a) || !(ik.offsetHeight > h)) f.push('„Mehr dazu“ zeigt nichts'); ik.querySelector('button[aria-expanded]').click(); if (zeilen() !== a) f.push('„Weniger“ klappt nicht zu'); } else if (innerWidth < 900 && innerHeight < 1000) f.push('Karte steht schon offen');
+        return { ok: !f.length, warum: f.slice(0, 6).join(' · '), info: (max / 1e6).toFixed(2) + ' Mio. · vereinfacht: ' + S.sparsam().length + ' · ' + sch.length + ' Schilder' };
+      } finally { gsSimZu(); }
+    },
+  },
+  {
+    name: 'V6 · Überblick aus einem Guss: der Kopf nennt denselben ersten Schritt wie „Als Nächstes", Zahlen stehen mit Komma, kein doppeltes „…", die Pillen führen zu ihrem Abschnitt',
+    lauf: async () => {
+      const f = [], alt = { p: _gsPP.plan, d: _gsPP.data, s: localStorage.getItem('gs_garden_plan_current') }, M = document.getElementById('modal-planner-pro'), res = document.getElementById('pp-plan-result');
+      try {
+        for (const [w, l, wu, h] of [[5, 4, '6 Tomaten, Salat, Karotten, Zucchini, Basilikum, Erdbeeren, Bohnen', [2027, 1, 1]], [4, 3, 'Tomaten, Salat', [2026, 11, 24]]]) {
+          const d = { width: w, length: l, shape: 'Rechteck', light: 'full_sun', soil: { type: 'loam' }, level: 'medium', season: 'spring', wishes: wu, extra: '', weather: { lat: 47.4, lon: 8.5, hoehe: 450 }, _heute: new Date(...h) }, p = gsP4Plan(d); M.classList.add('open'); gsPPgoStep(5); _gsP4Zeigen(p, d, { sichern: false }); await new Promise(r => setTimeout(r, 80)); const kopf = res.querySelector('.gs-ub-kopf').innerText, next = document.querySelector('#gs-planschritte') || res, S = gsPlanSchritte(p, gsPlanWelt(p))[0];
+          if (kopf.indexOf(S.titel) < 0) f.push('Kopf nennt „' + S.titel + '“ nicht: ' + kopf.slice(0, 160)); const t = res.innerText; if (/… …/.test(t)) f.push('doppeltes …'); const z = t.match(/.{12}\d\.\d+ Pflege.{8}/); if (z) f.push('Punkt statt Komma: ' + z[0]);
+          const pi = Array.from(res.querySelectorAll('.gs-ub-p')); if (pi.length < 3) f.push('Pillen fehlen'); for (const b of pi) { const id = (b.getAttribute('onclick') || '').match(/gsPlanHin\('([\w-]+)'\)/); if (!id || !document.getElementById(id[1])) f.push('„' + b.innerText + '“ führt nirgends hin'); else { b.click(); if (document.activeElement.id !== id[1]) f.push('Fokus nicht auf ' + id[1]); } }
+        }
+        return { ok: !f.length, warum: f.slice(0, 6).join(' · ') };
+      } finally { M.classList.remove('open'); res.innerHTML = ''; _gsPP.plan = alt.p; _gsPP.data = alt.d; if (alt.s) localStorage.setItem('gs_garden_plan_current', alt.s); else localStorage.removeItem('gs_garden_plan_current'); }
     },
   },
   {

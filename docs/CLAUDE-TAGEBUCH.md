@@ -547,6 +547,15 @@ Zwei Fallen aus dem Bau von v31.75, damit sie niemand neu findet:
   und waehlt Schwarz oder Weiss — fuer jede Stelle, an der Text auf einer
   Farbe aus einer Antwort steht.
 
+> **Eine Prozent-Schwelle ist in einem kleinen Garten keine Schwelle, und ein Gewinn hat einen Preis** (24.12.2026). „Andere Wege“ bot auf
+> 0,8 × 1,2 m „Mehr Ernte +0 kg“ an (8 % von fast nichts) und auf 1'600 m Höhe „Weniger Arbeit“ für 40 % der Ernte. Jeder Titel war für sich
+> gemessen und richtig. Seither gilt zusätzlich ein absoluter Mindestgewinn, und die Verluste zusammen dürfen den Gewinn nicht übersteigen.
+> **Wer eine Empfehlung an EINEM Mass festmacht, zeigt oder begrenzt, was sie an den anderen kostet.**
+>
+> **Zwölf Gärten statt einem:** alle Fälle fuhren 5 × 4 m und 3 × 2 m in voller Sonne. Erst 1 × 8 m, 9 × 1,2 m, 14 × 9 m und ein Garten im
+> Schatten zeigten 21 von 25 Kulturen unter 24 px, 2,6 Mio. Dreiecke und „von 14 möglichen Sonnenstunden“ im Schatten. Und eine neue Grenze
+> bricht eine alte: weil die Kamera vor hohen Pflanzen jetzt weiter weg steht, blieb die Tomate über der festen 2,8-m-Schwelle und damit grob.
+
 ## 4f · Zehn Regeln aus dem Audit vom 11.11.2026 (v33.72)
 
 Pruefstaende: `statik_check` (S0–S9), `datum_check` (T0–T7), `robust_check`
