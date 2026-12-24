@@ -65,6 +65,9 @@ Tagebuch in `CLAUDE.md`.
    (`_gsSpeicherStateFelder`) und Schlüssel → Bereich (`_gsSpeicherBereiche`) lesen es;
    Hinweg und Rückweg des Abgleichs stehen noch von Hand da, und `sync_check` „Register“
    macht jede vergessene Stelle rot. *(CLAUDE.md §3.3; docs/SPEICHER-V2.md Scheibe 3)*
+   **Seit Scheibe 4 gilt im state-Blob: wer seit dem gemeinsamen Stand geändert hat, gewinnt** — je Feld,
+   bei `drei_wege` je Eintrag (`_gsDreiWege`, Basis `gs_sync_basis_state`); der Push ist an den gelesenen
+   Stempel gebunden. *(CLAUDE.md §3.3; sync_check H16)*
 
 5a⁗. **Der Abgleich im Takt fragt erst die drei Stempel — und hat EINEN Eingang.**
    `select=updated_at`; solange jeder Stempel derselbe TEXT ist wie der zuletzt mit `data`
