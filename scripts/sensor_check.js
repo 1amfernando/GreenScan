@@ -8733,6 +8733,60 @@ const FAELLE = [
       }
     },
   },
+  {
+    // Claude 4.6 und neuer lehnen eine Anfrage ab, die mit einer Zeile der KI endet (400). Nach einem erkannten Notfall endete sie so: Der Block mit der Nummer steht
+    // schon hinter der Frage. Seit v33.58 (Sonnet 4.6 vorn) kam deshalb nach JEDEM Notfall „Die KI antwortet gerade nicht", und kein Fall sah es: Jede Attrappe von
+    // callAI antwortete auf alles. Diese hier ist so streng wie das Original (dieselbe Lehre wie die Supabase-Attrappe, v33.59).
+    name: 'Lina 32 · Was an die KI geht, beginnt und endet mit einer Zeile der Person: nach der Notfallnummer kommt Linas Antwort — auch nach „Erneut senden", in einem langen Gespräch und im Scan-Chat',
+    lauf: async () => {
+      const warte = (ms) => new Promise((r) => setTimeout(r, ms)), klagen = [];
+      const alt = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, kv: window.gsKiVerfuegbar, uid: gsStore.get('gs_sb_uid', null), r: _lastScanResult, h: _scanChatHistory };
+      try {
+        window.sbIsLoggedIn = () => true; window.gsToast = () => {}; window.gsKiVerfuegbar = () => true; if (!alt.uid) gsStore.set('gs_sb_uid', 'uid-L32');
+        window.sbFetch = async (pfad, o) => (/coach_conversations/.test(pfad) && o && o.method && o.method !== 'GET') ? { data: [{ id: 'conv-L32' }], error: null } : { data: [], error: null };
+        let gefragt = [], aus = false;
+        window.callAI = async (m) => {
+          gefragt.push(m.map((x) => ({ role: x.role, content: String(x.content) }))); if (aus) throw new Error('KI gerade nicht erreichbar');
+          if (!m.length || m[m.length - 1].role !== 'user') throw new Error('400 This model does not support assistant message prefill. The conversation must end with a user message.');
+          return 'ANTWORT-L32: Bleib bei ihr.';
+        };
+        const rollen = (m) => m.map((x) => x.role[0]).join(''), letzte = () => (window._gsLinaMsgs || []).slice(-1)[0] || {};
+        const auf = async (msgs) => { await gsOpenLina(); await warte(60); window._gsLinaMsgs = msgs || []; window._gsLinaConvId = null; window._gsLinaSending = false; gsLinaRender(false); gefragt = []; };
+        const schicken = async (t) => { document.getElementById('gs-lina-input').value = t; await gsLinaSend(); await warte(40); };
+        const pruefe = (was, frage, nr) => {
+          const m = gefragt[gefragt.length - 1] || [], e = m[m.length - 1] || {};
+          if (!m.length || m[0].role !== 'user' || e.role !== 'user' || e.content !== frage) klagen.push(was + ': die Anfrage (' + rollen(m) + ') endet mit „' + String(e.content || '').slice(0, 40) + '"');
+          if (!/ANTWORT-L32/.test(letzte().content || '')) klagen.push(was + ': statt der Antwort steht da „' + String(letzte().content || '').slice(0, 60) + '"');
+          if (nr) { const b = (window._gsLinaMsgs || []).filter((x) => x.notfall); if (b.length !== 1 || b[0].content.indexOf(nr) < 0) klagen.push(was + ': ' + b.length + ' Blöcke mit der Nummer, erwartet einer mit ' + nr); }
+        };
+        await auf(); await schicken('Wie giesse ich Rosmarin?'); pruefe('gewöhnliche Frage', 'Wie giesse ich Rosmarin?');
+        const G = 'Mein Kind hat Tollkirschen gegessen!', W = 'Wespenstich, der Hals schwillt zu';
+        await auf(); await schicken(G); pruefe('Vergiftung', G, GS_NOTFALL_NUMMERN.tox);
+        // die Frage danach trägt den Block und die Antwort im Verlauf: Mitten drin bleibt alles stehen
+        await schicken('Und jetzt?'); pruefe('die Frage danach', 'Und jetzt?'); if (rollen(gefragt[gefragt.length - 1] || []) !== 'uaau') klagen.push('die Frage danach: Verlauf ' + rollen(gefragt[gefragt.length - 1] || []) + ', erwartet uaau');
+        await auf(); await schicken(W); pruefe('Stich', W, GS_NOTFALL_NUMMERN.notruf);
+        // die KI fällt einmal wirklich aus: „Erneut senden" bringt dieselbe Frage noch einmal, die Nummer steht wieder zuerst da
+        await auf(); aus = true; await schicken(G); aus = false; if (!letzte().nochmal) klagen.push('kein „Erneut senden" nach dem Ausfall — der Fall misst die Wiederholung nicht');
+        await gsLinaNochmal(); await warte(40); pruefe('„Erneut senden" nach einem Notfall', G, GS_NOTFALL_NUMMERN.tox);
+        // ein langes Gespräch: die sechzehn letzten Zeilen begännen mit einer Zeile der KI
+        const lang = []; for (let i = 0; i < 12; i++) lang.push({ role: 'user', content: 'Frage ' + i, zeit: i + 1 }, { role: 'assistant', content: 'Antwort ' + i });
+        await auf(lang.slice()); await schicken('Und morgen?'); pruefe('langes Gespräch', 'Und morgen?'); const n = (gefragt[gefragt.length - 1] || []).length; if (n < 13 || n > 16) klagen.push('langes Gespräch: ' + n + ' Zeilen gehen mit');
+        await auf(lang.slice()); await schicken(G); pruefe('Notfall in einem langen Gespräch', G, GS_NOTFALL_NUMMERN.tox);
+        closeModal('gs-nl-modal');
+        // der Scan-Chat: dieselbe Rechnung, der Block steht dort nur auf dem Bildschirm
+        _lastScanResult = { name: 'Tollkirsche', latin: 'Atropa belladonna', confidence: 90, _scanId: 'L32' }; openScanChat(); await warte(60); gefragt = [];
+        const feld = document.getElementById('scan-chat-input'); feld.value = G; await sendScanChat(); await warte(40);
+        const sm = gefragt[0] || [], log = (document.getElementById('scan-chat-log') || {}).textContent || '';
+        if (!sm.length || sm[0].role !== 'user' || sm[sm.length - 1].role !== 'user' || sm[sm.length - 1].content !== G || !/ANTWORT-L32/.test(log) || log.indexOf(GS_NOTFALL_NUMMERN.tox) < 0) klagen.push('Scan-Chat: Anfrage ' + rollen(sm) + ', Bildschirm „' + log.slice(-90) + '"');
+        if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+        return { ok: true, info: 'Vergiftung und Stich: Nummer UND Antwort · „Erneut senden" · langes Gespräch (' + n + ' Zeilen) · Scan-Chat · die Frage danach trägt den ganzen Verlauf' };
+      } finally {
+        window.callAI = alt.ai; window.sbIsLoggedIn = alt.li; window.sbFetch = alt.sf; window.gsToast = alt.gt; window.gsKiVerfuegbar = alt.kv; if (!alt.uid) { try { localStorage.removeItem('gs_sb_uid'); } catch (_) {} }
+        _lastScanResult = alt.r; _scanChatHistory = alt.h; window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        try { localStorage.removeItem('gs_lina_verlauf'); } catch (_) {} try { closeModal('gs-nl-modal'); } catch (_) {} try { closeScanChat(); } catch (_) {} _scanChatFuer = null;
+      }
+    },
+  },
 ];
 
 (async () => {

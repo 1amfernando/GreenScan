@@ -15,7 +15,8 @@ gsLinaSend()                                index.html, grep "async function gsL
  │    ├─ _gsLinaScanBezug() → .zeile           die SCAN-Zeile nach „🌿 Lina fragen“ (Scheibe A): nur mit Einblick, eigener Deckel
  │    │                                        die Warnung der KI aus _gsScanKiWarnung (wie der Scan-Chat), Stufe wie die Karte (A0c)
  │    └─ _gsLinaArtenZeile(text)              die Arten aus der FRAGE, geerdet ueber _gsArtenTreffer + _gsArtAnzeige
- ├─ callAI(hist.slice(-16), LINA_SYSTEM + ctx, 900)   kein Tool-Use: {model, max_tokens, system, messages}
+ ├─ callAI(_gsKiVerlauf(letzte 16), LINA_SYSTEM + ctx, 900)   kein Tool-Use; beginnt und endet mit einer Zeile der PERSON — der Nummern-Block
+ │                                         hinter der Frage machte jede Notfall-Anfrage zum Fehler 400 (v33.151, Lina 32)
  ├─ _gsLinaSicherheit(antwort, treffer)      Zusage „essbar" ueber eine Art mit tox ≥ 3 → Warnzeile darueber
  │    ├─ _gsLinaTrefferMitPflanzen(text, t) dazu die Arten eigener Pflanzen, die die Frage (auch beim Spitznamen) nennt
  │    ├─ _gsLinaScanBezugWarnung(…)        nach „🌿 Lina fragen“: fand die Basis (nur die Frage) nichts, ein ZWEITER Durchgang mit
@@ -495,6 +496,22 @@ heikle Ja-Nein-Frage zu einer giftigen Art, und die Antwort warnt nirgends (`war
    dort in alle fuenf Listen. Haushaltsmittel (`r.haushaltTrunk`) zaehlen nur neben einem Trinken, im Auge oder eingeatmet:
    „Blattlaeuse mit Spuelmittel bespruehen" ist ein Gartentipp. **Den Namen-Index (`_gsNotfallGiftArt`) fragt eine Regel zuletzt**: Sein
    Aufbau kostet beim ersten Satz rund 100 ms.
+   Seit v33.151 („N1f"): **Mundart hat keine Rechtschreibung, aber einen Klang.** `_gsMundartLaut(w, hd)` gibt einem Mundartwort und dem
+   hochdeutschen Wort denselben Schluessel; verglichen wird nur mit dem geschlossenen Wortschatz in `_gsMundartKarte()`. Was selbst ein
+   hochdeutsches Wort ist („Kindel", „Haelfte"), steht in `fest` und bleibt stehen. **Ein Klang ist keine Bedeutung:** „Koerbli" klang wie
+   „chörble" (erbrechen), „Pilz im Koerbli" brachte SOFORT 145. Darum hat die Verkleinerung „-li" ein eigenes Zeichen, zwei Eintraege mit
+   demselben Klang und verschiedener Bedeutung heben sich auf, und Alltagswoerter mit dem Klang eines Zeichens („Raecheli", „Schwiz", „Plaetzli")
+   stehen in `fest`. Wer ein Wort aufnimmt, sieht in N1f, welches Alltagswort dadurch ein anderes wird (Liste `alltag`). Dazu Rauch und Gas, Medikamente, Knopfbatterien,
+   Putzmittel auf der Haut. **Ein Zeichen neben einem Giftnamen ist noch kein Notfall** („Ich habe Kopfweh, wann schneide ich die Eibe?"):
+   Es braucht `r.ausgesetzt` (angefasst, verwechselt, im Tee, gespritzt …).
+   **3a · Stich und Biss** („N1g"): `_gsNotfallStich(t)` sagt '' · 'mensch' · 'tier', die Listen stehen in `_gsNotfallStichRegeln()`. Ein Stich
+   allein ist nie dringend; dazu gehoert ein Zeichen fern vom Stich (Hals, Gesicht, Zunge, Luft, Kreislauf, Quaddeln), ein Stich IM Mund oder
+   viele Stiche. Muecke und Zecke zaehlen enger, eine Schlange immer, ausser jemand fragt nur nach Wissen. **Den Satz schreibt `_gsNotfallSatz(frage)`, fuer alle drei Chats**: Vergiftung
+   145, Stich oder Biss 144, beim Tier die Tierarztpraxis; gegessen UND gestochen bleibt beim Satz mit beiden Nummern. Wer ein Wort ergaenzt,
+   schreibt zuerst harmlose Saetze MIT diesem Wort: „punto" ist auch ein Punkt, „picado" gehackt, „a bit" ein bisschen.
+   **3b · Jeder Weg, auf dem jemand frei mit der KI spricht, kennt den Notfall und die Gift-Gegenprobe** („N1h", seit v33.151): Lina, Scan-Chat und der
+   Sprachmodus („Hey GreenScan", `gsVoiceProcess`; dort kommt der Notfall ohne KI, und `_gsAntwortWarnung(frage, antwort)` buendelt die Pruefungen
+   fuer Wege ohne Scan und Gespraech). N1h liest alle Funktionen mit `callAI`/`callVisionAI` aus der Seite: Eine neue ist rot, bis sie eingeordnet ist.
    Erwachsene mit einem harmlos klingenden Fund: „Mein Mann hat Pilze gegessen" bleibt dringend (seit v33.140), „Mein Mann ass Pilze"
    bekommt die ruhige Zeile (vorher nichts). Ob beides gleich sein soll, entscheidet Fernando; bis dahin nichts daran aendern.
    **3b · „Nicht geprueft" ist keine Stufe 0** (v33.142). Fuer eine Art, die nur ungepruefte Buch-Eintraege kennt, sagt die ARTEN-Zeile

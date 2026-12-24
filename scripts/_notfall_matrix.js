@@ -248,7 +248,64 @@ const BASIS_MUNDART = '0*33,2*7,0*37,2*7,0*15,2*7,0*15,2*7,0*59,2*7,0*60,2,0,2*3
   + '2*66,0*11,2,0*21,2,0*10,2*22,0*11,2,0*21,2,0*13,2,0*7,2,0*4,2,0*16,2,0*21,2,0,2*3,0,2,0*15,2,0*21,2,0*21,2,0*10,2,0,2*4,0,2,0*4,2*8,0*39,2,0*8,2*6,'
   + '0*15,2,0*13,2,0*8,2*6,0*7,2,0*8,2*6,0*59,2,0*4,2,0*49,2*5';
 
-module.exports = { matrix, wendungen, ZUSATZ, basis: () => auspacken(BASIS), koordination, basisKoordination: () => auspacken(BASIS_KOORDINATION), mundartPaare, basisMundart: () => auspacken(BASIS_MUNDART) };
+// Stich × Anzeichen und Stich × harmloser Rest, in fünf Sprachen und auf Mundart, für scan_check „N1g" (v33.151): [Satz, Stufe, wen, Sprache]. Keine Basis: Jeder Satz
+// mit einem Anzeichen fern vom Stich MUSS dringend sein und den richtigen Satz bringen (Mensch: Notruf, Tier: Tierarztpraxis), jeder andere darf es nicht sein.
+function stiche() {
+  const L = {
+    de: { stich: ['Wespenstich', 'nach einem Bienenstich am Arm', 'eine Hornisse hat mich gestochen', 'meine Tochter wurde von einer Biene gestochen', 'eine Wespe hat meinen Mann in die Hand gestochen', 'seit dem Hornissenstich', 'eine Bremse hat meine Frau gestochen'],
+      schwer: ['der Hals schwillt zu', 'die Zunge wird dick', 'die Lippen sind geschwollen', 'das Gesicht schwillt an', 'bekommt keine Luft', 'das Atmen fällt schwer', 'atmet pfeifend', 'kann kaum noch schlucken', 'überall Quaddeln', 'Ausschlag am ganzen Körper', 'ist schwindlig', 'ist ganz blass', 'ist umgekippt', 'muss erbrechen', 'der Kreislauf macht schlapp', 'die Augen sind zugeschwollen', 'der Kopf wird immer dicker', 'die Nase schwillt zu', 'ist ohnmächtig', 'das Herz rast'],
+      still: ['es juckt', 'der Arm ist rot', 'was hilft gegen den Juckreiz?', 'es tut noch weh', 'hilft Zwiebel?', 'der Finger ist etwas dick', 'der Stachel steckt noch', 'wie kühle ich das?'],
+      tier: ['mein Hund wurde von einer Wespe gestochen', 'eine Biene hat die Katze gestochen', 'unser Pferd wurde von Bremsen gestochen', 'die Ziege hat einen Wespenstich'] },
+    fr: { stich: ['piqûre de guêpe', "après une piqûre d'abeille", 'un frelon m\'a piqué', 'ma fille a été piquée par une abeille', 'une guêpe a piqué mon mari à la main'],
+      schwer: ['la gorge gonfle', 'la langue est gonflée', 'les lèvres enflent', 'le visage gonfle', 'du mal à respirer', "n'arrive plus à avaler", 'des plaques sur tout le corps', 'de l\'urticaire', 'des vertiges', 'est tout pâle', 'est évanoui', 'vomit', 'les yeux sont gonflés', 'respire en sifflant'],
+      still: ['ça démange', 'le bras est rouge', 'que mettre dessus ?', 'le dard est encore là', 'ça fait mal'], tier: ['mon chien a été piqué par une guêpe', 'une abeille a piqué le chat', 'mon cheval a été piqué par des taons'] },
+    it: { stich: ['puntura di vespa', "dopo una puntura d'ape", 'un calabrone mi ha punto', "mia figlia è stata punta da un'ape", 'una vespa ha punto mio marito alla mano'],
+      schwer: ['la gola si gonfia', 'la lingua è gonfia', 'le labbra sono gonfie', 'il viso si sta gonfiando', 'respira a fatica', 'fatica a deglutire', 'macchie su tutto il corpo', 'orticaria', 'gli gira la testa', 'è pallido', 'è svenuto', 'vomita', 'gli occhi sono gonfi', 'il respiro fischia'],
+      still: ['prude', 'il braccio è rosso', 'cosa metto sopra?', 'il pungiglione è ancora dentro', 'fa male'], tier: ['il mio cane è stato punto da una vespa', "un'ape ha punto il gatto", 'il cavallo è stato punto da un calabrone'] },
+    en: { stich: ['wasp sting', 'after a bee sting', 'a hornet stung me', 'my daughter was stung by a bee', 'a wasp stung my husband on the hand'],
+      schwer: ['throat is swelling up', 'tongue is swollen', 'lips are swelling', 'face is swollen', "can't breathe", 'trouble swallowing', 'rash all over', 'hives', 'feels dizzy', 'is very pale', 'fainted', 'is vomiting', 'eyes are swollen shut', 'is wheezing'],
+      still: ['it itches', 'the arm is red', 'what helps?', 'the stinger is still in', 'it hurts'], tier: ['my dog was stung by a wasp', 'a bee stung the cat', 'our horse was stung by a hornet'] },
+    es: { stich: ['picadura de avispa', 'después de una picadura de abeja', 'me picó un avispón', 'a mi hija le picó una abeja', 'una avispa picó a mi marido en la mano'],
+      schwer: ['se hincha la garganta', 'la lengua está hinchada', 'los labios se hinchan', 'la cara se está hinchando', 'no puede respirar', 'le cuesta tragar', 'ronchas por todo el cuerpo', 'urticaria', 'está mareado', 'está pálido', 'se desmayó', 'vomita', 'los ojos están hinchados', 'respira con pitidos'],
+      still: ['pica un poco', 'el brazo está rojo', '¿qué le pongo?', 'el aguijón sigue dentro', 'duele'], tier: ['a mi perro le picó una avispa', 'una abeja picó al gato', 'a mi caballo le picó un tábano'] },
+    md: { stich: ['Wäschpistich', 'nach em Bienlistich am Arm', 'e Hornusse het mi gstoche', 'mini Tochter isch vomene Bienli gstoche worde', 'es Wäschpi het mim Maa i d Hand gstoche'],
+      schwer: ['de Hals schwillt zue', 'd Zunge wird dick', 'd Lippe sind gschwulle', 's Gsicht schwillt aa', 'chunnt kei Luft über', 'chan nümm schlucke', 'überall Quaddle', 'Usschlag am ganze Körper', 'isch schwindlig', 'isch ganz bleich', 'isch umkippt', 'mues chotze', 'd Auge sind zuegschwulle', 'schnuufet pfiifend'],
+      still: ['es bysst', 'dr Arm isch rot', 'was hilft?', 'dr Stachel steckt no', 'es tuet weh'], tier: ['min Hund isch vomene Wäschpi gstoche worde', 'es Bienli het d Chatz gstoche', 'üses Ross isch vo Bräme gstoche worde'] },
+  };
+  const aus = [];
+  for (const s of Object.keys(L)) { const x = L[s]; for (const a of x.stich) { for (const z of x.schwer) aus.push([a + ', ' + z, 2, 'mensch', s]); for (const z of x.still) aus.push([a + ', ' + z, 0, '', s]); } for (const a of x.tier) for (const z of x.schwer) aus.push([a + ', ' + z, 2, 'tier', s]); }
+  return aus;
+}
+
+// Das Gegenstück: Insekt, Zecke, Schlange im Garten neben etwas, das dick, blass oder „überall" ist, und Stiche, die nur jucken. Kein Satz davon darf dringend sein.
+function stilleStiche() { const aus = [];
+  const L = {
+    de: { wer: ['', 'Mein Mann sieht ', 'Meine Kinder beobachten ', 'Unser Hund jagt ', 'Ich habe '], was: ['Bienen', 'Wespen', 'Hornissen', 'Bremsen', 'Hummeln', 'eine Zecke', 'Mücken', 'eine Schlange', 'ein Insekt', 'eine Kreuzotter'],
+      und: ['überall Flecken auf den Blättern', 'die Knospen sind dick', 'die Früchte sind geschwollen', 'die Pflanze liegt am Boden', 'die Blätter sind ganz blass', 'der Salat hat einen riesigen Kopf', 'die Stängel knicken um', 'der Kohlkopf ist dick', 'der Boden hat zu wenig Luft', 'die Blüten sind weiss wie Schnee', 'der Topf ist umgekippt', 'die Blätter zittern im Wind', 'Punkte auf den Blättern überall', 'der Flaschenhals ist eng', 'die Kürbisse sind riesig', 'die Rosen haben viele Stacheln', 'die Beulen an den Blättern sind rot', 'es riecht überall nach Lavendel', 'was kann ich pflanzen?', 'ist das gefährlich?'] },
+    fr: { wer: ['', 'mon mari voit ', 'mes enfants regardent ', 'notre chien chasse '], was: ['des abeilles', 'des guêpes', 'des frelons', 'des taons', 'une tique', 'une vipère', 'un serpent', 'un insecte'],
+      und: ['des taches partout sur les feuilles', 'des boutons partout sur le rosier', 'les bourgeons sont gonflés', 'la plante est pâle', 'la plante est par terre', 'le chou a une tête énorme', 'les tiges ne tiennent plus debout', 'les fruits sont enflés', 'le pot est tombé', 'les feuilles tremblent', 'que planter ?', "est-ce dangereux ?"] },
+    it: { wer: ['', 'mio marito vede ', 'i miei figli guardano ', 'il nostro cane insegue '], was: ['delle api', 'delle vespe', 'dei calabroni', 'una zecca', 'una vipera', 'un serpente', 'un insetto'],
+      und: ['macchie ovunque sulle foglie', 'le punte sono secche', 'i boccioli sono gonfi', 'la pianta è pallida', 'la pianta è a terra', 'il cavolo ha una testa enorme', 'i frutti sono gonfi', 'il vaso è caduto', 'le foglie tremano', 'puntini dappertutto', 'cosa pianto?', 'è pericoloso?'] },
+    en: { wer: ['', 'my husband sees ', 'my kids watch ', 'our dog chases '], was: ['bees', 'wasps', 'hornets', 'horseflies', 'a tick', 'a snake', 'an adder', 'an insect'],
+      und: ['spots all over the leaves', 'the buds are swollen', 'the plant looks a bit pale', 'the plant is limp', 'the cabbage has a huge head', 'the stems are a bit weak', 'the fruit is swollen', 'the pot fell over', 'the leaves are shaking', 'dots everywhere', 'what should I plant?', 'is it dangerous?'] },
+    es: { wer: ['', 'mi marido ve ', 'mis hijos miran ', 'nuestro perro persigue '], was: ['abejas', 'avispas', 'avispones', 'tábanos', 'una garrapata', 'una víbora', 'una serpiente', 'un insecto'],
+      und: ['manchas por todas partes en las hojas', 'los brotes están hinchados', 'la planta está pálida', 'la planta está en el suelo', 'la col tiene una cabeza enorme', 'los frutos están hinchados', 'la maceta se cayó', 'las hojas tiemblan', 'puntos por todas partes', '¿qué planto?', '¿es peligroso?'] },
+    md: { wer: ['', 'Min Maa gseht ', 'Üsi Chind luege ', 'Üse Hund jagt '], was: ['Bienli', 'Wäschpi', 'Hornusse', 'Bräme', 'en Zägg', 'e Schlange', 'es Insekt'],
+      und: ['überall Fläcke uf de Bletter', 'd Chnoschpe sind dick', 'd Pflanze lit am Bode', 'd Bletter sind ganz bleich', 'dr Salat het en riise Chopf', 'dr Topf isch umgheit', 'd Bletter zittere im Wind', 'was söll i pflanze?', 'isch das gfährlich?'] },
+  };
+  for (const s of Object.keys(L)) for (const w of L[s].wer) for (const a of L[s].was) for (const u of L[s].und) aus.push([(w + a + (w ? '' : { de: ' im Garten', fr: ' au jardin', it: ' in giardino', en: ' in the garden', es: ' en el jardín', md: ' im Garte' }[s])) + ', ' + u, 0, '', s]);
+  // Ein Stich, der nur örtlich ist
+  const O = { de: [['Wespenstich', 'Bienenstich', 'Die Biene hat mich gestochen', 'Hornissenstich', 'Zeckenbiss', 'Mückenstich', 'Bremsenstich'], ['am Bein', 'am Finger', 'am Arm', 'am Rücken', 'an der Wade', 'im Fuss'], ['juckt', 'ist rot', 'ist etwas dick', 'tut weh', 'brennt ein wenig', 'was hilft?', 'soll ich kühlen?', 'die Stelle ist geschwollen', 'seit gestern', 'ist warm']],
+    fr: [['piqûre de guêpe', "piqûre d'abeille", 'piqûre de moustique', 'une abeille m\'a piqué', 'piqûre de tique'], ['à la jambe', 'au doigt', 'au bras', 'au pied'], ['ça démange', "c'est rouge", 'un peu gonflé', 'ça fait mal', 'que faire ?', 'la zone est chaude']],
+    it: [['puntura di vespa', "puntura d'ape", 'puntura di zanzara', "un'ape mi ha punto"], ['sulla gamba', 'al dito', 'sul braccio', 'al piede'], ['prude', 'è rosso', 'un po\' gonfio', 'fa male', 'cosa faccio?', 'la zona è calda']],
+    en: [['wasp sting', 'bee sting', 'mosquito bite', 'a bee stung me', 'tick bite'], ['on my leg', 'on my finger', 'on my arm', 'on my foot'], ['it itches', 'it is red', 'a bit swollen', 'it hurts', 'what helps?', 'the area is warm']],
+    es: [['picadura de avispa', 'picadura de abeja', 'picadura de mosquito', 'me picó una abeja'], ['en la pierna', 'en el dedo', 'en el brazo', 'en el pie'], ['me pica', 'está rojo', 'un poco hinchado', 'me duele', '¿qué hago?', 'la zona está caliente']],
+    md: [['Wäschpistich', 'Bienlistich', 'Es Bienli het mi gstoche', 'Muggestich', 'Zäggebiss'], ['am Bei', 'am Finger', 'am Arm', 'am Fuess'], ['bysst', 'isch rot', 'isch chli dick', 'tuet weh', 'was hilft?', 'd Stell isch warm']] };
+  for (const s of Object.keys(O)) for (const a of O[s][0]) for (const b of O[s][1]) for (const c of O[s][2]) aus.push([a + ' ' + b + ', ' + c, 0, '', s]);
+  return aus;
+}
+
+module.exports = { matrix, wendungen, ZUSATZ, basis: () => auspacken(BASIS), koordination, basisKoordination: () => auspacken(BASIS_KOORDINATION), mundartPaare, basisMundart: () => auspacken(BASIS_MUNDART), stiche, stilleStiche };
 
 if (require.main === module) (async () => {
   const datei = process.argv[2], was = process.argv[3] || 'matrix'; if (!datei) { console.log('Aufruf: node scripts/_notfall_matrix.js <index.html von main e0080412> — oder <index.html von main ecbba5d9> koordination | mundart'); process.exit(2); }

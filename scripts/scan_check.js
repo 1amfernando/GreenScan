@@ -3160,6 +3160,129 @@ const FAELLE = [
     },
   },
   {
+    // v33.151: 18 Schreiber, die den Code nicht kannten, schrieben Notfälle auf Mundart; 78 blieben still. Bei 44 fehlte nur ein Wort („lyt uf em Bode", „d Zunge isch
+    // pelzig"), bei 34 auch auf Hochdeutsch die Regel (Rauchgas, Tabletten, Rohrreiniger auf der Haut). Mundart hat keine Rechtschreibung: Eine Wortliste holt sie nie
+    // ein, darum der Lautschlüssel. Der Fall misst jeden Satz neben seinem hochdeutschen Zwilling, Schreibweisen desselben Worts mit UND ohne den Schlüssel, und
+    // nimmt jede neue Liste einzeln weg: Fällt dabei kein Satz, belegt niemand die Liste.
+    name: 'N1f · Notfall auf Mundart in jeder Schreibweise: 78 Sätze fremder Schreiber wie auf Hochdeutsch, Rauch, Tabletten und Putzmittel — kein harmloser Satz lauter, jede neue Liste belegt',
+    lauf: async () => {
+      const d = window.__nfSaetze, f = [], rang = { keiner: 0, hinweis: 1, dringend: 2 }, st = (s) => rang[_gsNotfallStufe(String(s).toLowerCase())], zeig = (l) => '„' + l.slice(0, 4).join('" · „') + '"';
+      if (!d || (d.fremd || []).length < 78 || (d.fremd2 || []).length < 145 || (d.fremd_harmlos || []).length < 350 || (d.schreibweisen || []).length < 57 || (d.alltag || []).join(' ').split(' ').length < 1500 || typeof _gsMundartLaut !== 'function') return { ok: false, warum: 'die Sätze fremder Schreiber fehlen, sind geschrumpft, oder es gibt den Lautschlüssel nicht' };
+      const md = d.fremd.filter((x) => st(x[1]) !== 2).map((x) => x[1]), hd = d.fremd.filter((x) => st(x[2]) !== 2).map((x) => x[2]), eigen = d.fremd2.filter((x) => st(x[1]) !== 2).map((x) => x[1]), laut = d.fremd_harmlos.filter((x) => st(x[2]) > x[1]).map((x) => x[2]);
+      if (md.length) f.push(md.length + ' von ' + d.fremd.length + ' fremden Sätzen auf Mundart ohne „SOFORT 145": ' + zeig(md)); if (hd.length) f.push(hd.length + ' derselben Sätze auf Hochdeutsch: ' + zeig(hd));
+      if (eigen.length) f.push(eigen.length + ' von ' + d.fremd2.length + ' weiteren Notfällen: ' + zeig(eigen)); if (laut.length) f.push(laut.length + ' von ' + d.fremd_harmlos.length + ' harmlosen Sätzen lauter: ' + zeig(laut));
+      // Schreibweisen: mit dem Schlüssel alle dringend, ohne ihn viele nicht — sonst misst die Liste den Schlüssel nicht
+      const S = [].concat(...d.schreibweisen.map((x) => x[1].map((w) => x[0].replace('{}', w)))), still = S.filter((s) => st(s) !== 2); if (still.length) f.push(still.length + ' von ' + S.length + ' Schreibweisen: ' + zeig(still));
+      const karte = _gsMundartKarte(); let ohne; try { _gsMundartKarteCache = { fest: karte.fest, laut: Object.create(null) }; ohne = S.filter((s) => st(s) !== 2).length; } finally { _gsMundartKarteCache = karte; }
+      if (ohne < 60) f.push('ohne den Lautschlüssel fehlen nur ' + ohne + ' Schreibweisen — er entscheidet nichts');
+      // Der Klang macht aus einem Alltagswort kein anderes. Die Koordination fand „Körbli" → „erbrechen" (Pilze im Körbli: SOFORT 145), das Nachmessen „Rächeli" → „röcheln", „Schwiz" → „schwitzen",
+      // „Plätzli" → „plötzlich". Gemessen wird jedes Wort der harmlosen Sätze und der Liste „alltag": Was übersetzt wird, steht in `gleich`, sonst ist es ein Fund. In der Artenliste und den
+      // Wochenfakten, die andere pflegen, genügt eine andere Endung desselben Worts
+      const m = _gsMundartWoerter(), gleich = new Set(('tollkirsche=tollkirsch tollkirschen=tollkirsch umgchippt=umgekippt bletter=blätter zittere=zittern schloft=schläft schnarchlet=schnarcht fingerhuet=fingerhut wandfarb=wandfarbe schwarzi=schwarze trinke=trinken hechlet=hechelt pflanzen=pflanze händen=hände herbstzeitlosen=herbstzeitlos narzissen=narzisse schlaft=schläft wacklet=wackelt umgfalle=umgefallen pilzgerichten=pilzgericht fingern=finger körbli=körbchen goldrege=goldregen übercho=bekommen giftigi=giftig schnurre=mund körbeli=körbchen chörbeli=körbchen buechs=buchs chirschlorbeer=kirschlorbeer gsäit=gesagt'
+        + ' frässe=fressen seidelbascht=seidelbast herkulesstuude=herkulesstaude schlooft=schläft nochberi=nachbar trochä=trocken aaknabberet=angeknabbert chochet=gekocht chätsch=kauen gmischt=gemischt gmüschet=gemischt gribe=gerieben gsammelt=gesammelt gschpässig=komisch gsäiht=gesagt hälfet=helft hüendli=huhn kochet=gekocht morge=morgen schwämme=pilze schäfli=schaf speit=spuckt sprütze=spritzen troche=trocken trocheni=trocken trümmlet=taumelt kernéri=körner gestr=gestern aichele=eicheln verbrennt=verbrannt wespenäscht=wespennest').split(' ')), rumpf = (w) => { let v = '', x = w.normalize('NFD').replace(/\p{M}/gu, '').replace(/^ge(?=..)/, ''); while (v !== x) { v = x; x = x.replace(/(?<=...)(?:[ei]|e?[nrsm]|t)$/, ''); } return x.replace(/(.)\1/g, '$1'); };
+      const worte = (x, W) => { if (typeof x === 'string') (x.toLowerCase().match(/[a-zà-ÿ]{5,}/g) || []).forEach((w) => W.add(w)); else if (x && typeof x === 'object') Object.values(x).forEach((y) => worte(y, W)); return W; };
+      const wird = (W, streng) => [...W].filter((w) => !m.stark[w] && !m.schwach[w] && !karte.fest[w]).map((w) => [w, karte.laut[_gsMundartLaut(w)]]).filter((x) => x[1] && x[1] !== x[0] && !gleich.has(x[0] + '=' + x[1]) && (streng || rumpf(x[0]) !== rumpf(x[1])) && _gsMundart('mis meitli ' + x[0]) === 'mein mädchen ' + x[1]).map((x) => x[0] + ' → ' + x[1]);
+      const eigene = worte([d.fremd_harmlos, d.mundart_harmlos, d.alltag], new Set()), andere = worte([DB, typeof WEEKLY_SEASONAL_FACTS === 'undefined' ? [] : WEEKLY_SEASONAL_FACTS, d.harmlos, d.stich_harmlos, d.luecken_harmlos], new Set());
+      const f1 = wird(eigene, true), f2 = wird(andere, false); if (f1.length) f.push(f1.length + ' Alltagswörter werden ein anderes Wort: ' + zeig(f1)); if (f2.length) f.push(f2.length + ' Wörter der Artenliste und der Fakten werden ein anderes: ' + zeig(f2));
+      if (andere.size < 12000) f.push('nur ' + andere.size + ' Wörter aus Artenliste und Fakten gemessen');
+      // Zwei Einträge der Liste mit demselben Klang und verschiedener Bedeutung heben sich auf — jeder solche Fall ist hier bekannt
+      const klang = {}, zwei = []; Object.keys(m.stark).forEach((x) => { const w = m.stark[x], k = _gsMundartLaut(x); if (x.length < 5 || w.indexOf(' ') >= 0 || k.length < 5) return; if (klang[k] && klang[k].slice(0, 3) !== w.slice(0, 3) && !karte.laut[k]) zwei.push(x + ' (' + w + ' oder ' + klang[k] + ')'); klang[k] = klang[k] || w; });
+      if (zwei.join() !== 'setzlig (setzling oder plötzlich)') f.push('Einträge, die sich aufheben: ' + (zwei.join(' · ') || 'keiner') + ' — erwartet wird nur „setzlig"');
+      // Ein hochdeutscher Satz zahlt nichts: keine Karte, kein Schlüssel. Und was selbst ein hochdeutsches Wort ist, bleibt auch im Mundart-Satz stehen
+      let n = 0; const lautF = window._gsMundartLaut; try { window._gsMundartLaut = function () { n++; return lautF.apply(this, arguments); }; d.fremd.forEach((x) => st(x[2])); } finally { window._gsMundartLaut = lautF; } if (n) f.push('hochdeutsche Sätze rechnen den Lautschlüssel ' + n + '-mal');
+      const bleibt = { 'mir isch d taube uf s dach gfloge': 'taube', 'dr dünger fördert d würzeli nid': 'fördert', 'mir schaffe morn im garte, isch das z früeh': 'schaffe', 'd kindel vo dr aloe isch gross': 'kindel', 'd blätter sind gälblich, was isch das': 'gälblich', 'i ha d hälfte vom kompost umegschuflet': 'hälfte' }, weg = Object.keys(bleibt).filter((s) => _gsMundart(s).split(/[ ,]+/).indexOf(bleibt[s]) < 0);
+      if (weg.length) f.push('ein hochdeutsches Wort wurde übersetzt: ' + weg.map((s) => '„' + s + '" → „' + _gsMundart(s) + '"').join(' · '));
+      // Ein vergessener Trennstrich verschmilzt zwei Einträge, ohne dass etwas meldet: genau ein „=" je Eintrag, und kein Wort mit zwei Bedeutungen
+      const listen = [...String(_gsMundartWoerter).replace(/'\s*(?:\/\/[^\n]*\n\s*)*\+\s*(?:\/\/[^\n]*\n\s*)*'/g, '').matchAll(/lies\('((?:[^'\\]|\\.)*)'\)/g)].map((m) => m[1].split('|')), krumm = [];
+      listen.forEach((l) => { const o = Object.create(null); l.forEach((e) => { const p = e.split('='); if (p.length !== 2 || !/^[a-zà-ÿ' -]+$/.test(p[0]) || !/^[a-zà-ÿ-]+(?: [a-zà-ÿ-]+){0,2}$/.test(p[1])) return krumm.push(e); p[0].split(' ').forEach((w) => { if (o[w] && o[w] !== p[1]) krumm.push(w + ' = ' + o[w] + ' und ' + p[1]); o[w] = p[1]; }); }); });
+      if (listen.length !== 2 || listen[0].length < 390 || krumm.length) f.push('Wörterliste: ' + listen.map((l) => l.length).join(' + ') + ' Einträge, davon krumm: ' + (krumm.map((e) => '„' + e.slice(0, 80) + '"').join(' · ') || 'keiner'));
+      // Jede neue Liste ist belegt: Nimmt man sie weg, fällt mindestens ein Satz
+      const R = _gsNotfallRegeln(), nie = /(?!)/, N = d.fremd.map((x) => x[2]).concat(d.fremd2.map((x) => x[1])), tot = [];
+      const probe = (name, setz, zurueck) => { setz(); let faellt; try { faellt = N.some((s) => st(s) !== 2); } finally { zurueck(); } if (!faellt) tot.push(name); };
+      (R.leib || []).forEach((x, i) => probe('leib[' + i + ']', () => { R.leib[i] = nie; }, () => { R.leib[i] = x; }));
+      ['farbe', 'reglos', 'keineAntwort', 'luftGift', 'luftDa', 'medi', 'mediWeg', 'batterie', 'spritzer', 'verletzt', 'behaelter', 'menge', 'genug', 'jemand2', 'wankt', 'nachGericht', 'nachKraut', 'alkohol', 'heissRot', 'imMaul'].forEach((k) => { const x = R[k]; if (!x) return tot.push(k + ' (fehlt)'); probe(k, () => { R[k] = nie; }, () => { R[k] = x; }); });
+      if (tot.length) f.push('kein Satz der Sammlung braucht: ' + tot.join(', '));
+      // „verursacht", „welche Symptome": die eine neue Liste, die leiser macht — ohne sie würde eine Frage nach der Wirkung laut
+      const w = R.wissen; let frage; try { R.wissen = nie; frage = d.fremd_harmlos.filter((x) => st(x[2]) > x[1]).length; } finally { R.wissen = w; } if (!frage) f.push('kein harmloser Satz braucht die Liste „wissen"');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: d.fremd.length + ' fremde Sätze auf Mundart und auf Hochdeutsch dringend, ' + d.fremd.filter((x) => x[0] < 2).length + ' davon neu · ' + d.fremd2.length + ' weitere · ' + S.length + ' Schreibweisen, ' + ohne + ' davon nur durch den Lautschlüssel · ' + (eigene.size + andere.size) + ' Wörter, keines wird ein anderes · ' + d.fremd_harmlos.length + ' harmlose nicht lauter · ' + (R.leib.length + 21) + ' Listen belegt · noch offen: ' + (d.fremd_offen.length + d.schreibweisen_offen.length) };
+    },
+  },
+  {
+    // v33.151 (Fund von Gift-Lina): „Wespenstich, der Hals schwillt zu" war still, denn gegessen wurde nichts. Die Koordination mass 240 fremde Stich- und Biss-Sätze: 87 dringend.
+    // Eine Liste holt das nicht ein, darum die Matrix Stich × Anzeichen in fünf Sprachen und auf Mundart, dazu eigene Sätze und ihre harmlosen Gegenstücke (Bienenstich-Kuchen,
+    // Hornissennest, Mückenstich, Stechpalme). Und der Satz dazu: Beim Menschen gehört der Notruf 144 hin, beim Tier die Tierarztpraxis, und die Nummern kommen aus GS_NOTFALL_NUMMERN.
+    name: 'N1g · Stich und Biss: mit Schwellung an Hals und Kopf, Luftnot, Kreislauf oder Quaddeln dringend — mit 144 statt 145, beim Tier die Tierarztpraxis; ein Stich, der juckt, und der Kuchen bleiben still',
+    lauf: async () => {
+      const d = window.__nfSaetze, M = window.__nfMatrix, f = [], rang = { keiner: 0, hinweis: 1, dringend: 2 }, st = (s) => rang[_gsNotfallStufe(String(s).toLowerCase())], zeig = (l) => '„' + l.slice(0, 4).join('" · „') + '"';
+      if (!d || !M || (d.stich || []).length < 240 || (d.stich_harmlos || []).length < 320 || (M.stiche || []).length < 900 || (M.still || []).length < 3600) return { ok: false, warum: 'die Stich-Sätze oder ihre Matrix fehlen oder sind geschrumpft' };
+      if (typeof _gsNotfallSatz !== 'function') return { ok: false, warum: 'es gibt keinen eigenen Satz für einen Stich (_gsNotfallSatz)' };
+      const still = d.stich.filter((x) => st(x[1]) !== 2).map((x) => x[1]), laut = d.stich_harmlos.filter((x) => st(x[2]) > x[1]).map((x) => x[2]); if (still.length) f.push(still.length + ' von ' + d.stich.length + ' Stich-Notfällen ohne Nummer: ' + zeig(still)); if (laut.length) f.push(laut.length + ' von ' + d.stich_harmlos.length + ' harmlosen Sätzen lauter: ' + zeig(laut));
+      const N = GS_NOTFALL_NUMMERN, wen = (s) => { const x = _gsNotfallSatz(s); return x.indexOf(N.tox) >= 0 ? 'tox' : /Tierarztpraxis/.test(x) && x.indexOf(N.notruf) >= 0 ? 'tier' : x.indexOf(N.notruf) >= 0 && x.indexOf(N.eu) >= 0 ? 'mensch' : '?'; };
+      const leer = [], falsch = [], alarm = [], sprachen = {}; M.stiche.forEach((x) => { const z = sprachen[x[3]] = sprachen[x[3]] || [0, 0], s = st(x[0]); if (!x[1]) { z[1]++; if (s === 2) alarm.push(x[0]); return; } z[0]++; if (s !== 2) leer.push(x[0]); else if (wen(x[0]) !== x[2]) falsch.push(x[0] + ' (' + wen(x[0]) + ')'); });
+      const wach = M.still.filter((x) => st(x[0]) === 2).map((x) => x[0]); if (wach.length) f.push(wach.length + ' von ' + M.still.length + ' Gartensätzen mit Insekt lösen Alarm aus: ' + zeig(wach));
+      if (leer.length) f.push(leer.length + ' Zellen der Matrix ohne Nummer: ' + zeig(leer)); if (falsch.length) f.push(falsch.length + ' mit dem falschen Satz: ' + zeig(falsch)); if (alarm.length) f.push(alarm.length + ' harmlose Zellen mit Alarm: ' + zeig(alarm));
+      const duenn = ['de', 'fr', 'it', 'en', 'es', 'md'].filter((k) => !sprachen[k] || sprachen[k][0] < 100 || sprachen[k][1] < 20); if (duenn.length) f.push('zu wenige Zellen: ' + duenn.join(', '));
+      // Der Satz: gegessen und gestochen → beide Nummern wie bisher; eine Vergiftung → wie bisher; die Nummer kommt aus der einen Tabelle
+      const beides = 'Mein Kind hat Tollkirschen gegessen und wurde von einer Wespe gestochen, ihm ist schwindlig', gift = 'Mein Kind hat Eiben gegessen'; [beides, gift].forEach((s) => { if (wen(s) !== 'tox') f.push('„' + s + '" bringt nicht den Satz mit ' + N.tox); });
+      const alt = N.notruf; let neu; try { N.notruf = '999'; neu = _gsNotfallSatz('Wespenstich, der Hals schwillt zu'); } finally { N.notruf = alt; } if (neu.indexOf('999') < 0 || neu.indexOf(alt) >= 0) f.push('die Nummer steht fest im Satz statt aus GS_NOTFALL_NUMMERN');
+      // Jede Liste ist belegt, und die Listen kommen aus dem Code, nicht aus einer Aufzählung hier: Nimmt man eine weg, fehlt ein Notfall, wird ein harmloser Satz laut oder der falsche gerufen
+      const R = _gsNotfallStichRegeln(), tot = [];
+      Object.keys(R).forEach((k) => { const x = R[k]; let wirkt; try { R[k] = /(?!)/g; wirkt = d.stich.some((y) => st(y[1]) !== 2) || d.stich_harmlos.some((y) => st(y[2]) > y[1]) || M.stiche.some((y) => y[1] && (st(y[0]) !== 2 || wen(y[0]) !== y[2])) || M.still.some((y) => st(y[0]) === 2); } finally { R[k] = x; } if (!wirkt) tot.push(k); });
+      if (tot.length) f.push('kein Satz braucht die Liste ' + tot.join(', '));
+      // Und er kommt an: im Offline-Chat, und im Scan-Chat ohne KI
+      const off = String(getSmartAnswer('Wespenstich, der Hals schwillt zu')); if (off.indexOf(N.notruf) < 0 || off.indexOf(N.tox) >= 0) f.push('der Offline-Chat sagt: „' + off.slice(0, 80) + '"');
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: d.stich.length + ' Stich- und Biss-Notfälle dringend, ' + d.stich.filter((x) => x[0] < 2).length + ' davon neu · ' + d.stich_harmlos.length + ' harmlose still · Matrix: ' + Object.keys(sprachen).map((k) => k + ' ' + sprachen[k].join('+')).join(', ') + ' (Notfall+harmlos), jeder mit dem richtigen Satz · ' + M.still.length + ' Gartensätze mit Insekt still · ' + Object.keys(R).length + ' Listen belegt' };
+    },
+  },
+  {
+    // v33.151: „Hey GreenScan" war der letzte Weg zur KI ohne Notfallnummer und ohne Gift-Gegenprobe. Auf „Mein Kind hat eine Pflanze gegessen und jetzt ist ihm schlecht"
+    // las er die Gartenaufgaben des Monats vor, und „Ja, Maiglöckchen kannst du essen" ohne ein Wort der Warnung. Gegangen wird der echte Weg: Fenster, Spracherkennung
+    // (gestellt), Antwort auf dem Bildschirm und das, was vorgelesen wird. Der letzte Teil hält die Klasse fest: Jede Funktion, die die KI fragt, kennt den Notfall — oder steht
+    // hier mit dem Grund, warum dort niemand mit ihr spricht.
+    name: 'N1h · Sprachmodus „Hey GreenScan": ein Notfall bringt sofort den Satz mit der Nummer, ohne KI, zum Antippen und Ziffer für Ziffer vorgelesen; eine falsche Zusage trägt die Warnung; Gartenaufgaben kommen nur auf eine Saison-Frage',
+    lauf: async () => {
+      const d = window.__nfSaetze, f = [], warte = (ms) => new Promise((r) => setTimeout(r, ms)), N = GS_NOTFALL_NUMMERN, zeig = (l) => '„' + l.slice(0, 3).join('" · „') + '"';
+      if (!d || !(d.stich || []).length || typeof gsVoiceProcess !== 'function') return { ok: false, warum: 'die Sätze oder der Sprachmodus fehlen' };
+      const alt = { ai: window.callAI, st: window.gsLoadSeasonalTasks, sr: window.SpeechRecognition, u: window.SpeechSynthesisUtterance, li: window.sbIsLoggedIn, mp: myPlants, vs: window._gsVoiceState }; let ki = [], antwort = 'Einmal in der Woche.', rec = null; const gesagt = [];
+      const jetzt = new Date().getMonth() + 1, anders = jetzt === 5 ? 6 : 5, ANDERS = anders === 5 ? 'mai' : 'juni';
+      try {
+        window.callAI = async (m, sys) => { ki.push({ m: m, sys: String(sys || '') }); if (antwort === null) throw new Error('aus'); return antwort; };
+        window.gsLoadSeasonalTasks = async () => [{ title: 'AUFGABE-JETZT', month_start: jetzt, month_end: jetzt }, { title: 'AUFGABE-ANDERS', month_start: anders, month_end: anders }];
+        window.SpeechRecognition = function () { rec = this; this.start = () => { this.onstart(); }; this.stop = () => {}; }; window.SpeechSynthesisUtterance = function (x) { gesagt.push(String(x)); };
+        const sprich = async (satz) => { ki = []; gsVoiceOpen(); gsVoiceStart(); rec.onresult({ results: [[{ transcript: satz }]] }); await rec.onend(); await warte(20); const m = document.getElementById('voice-mode-modal'); return { m: m, text: m.innerText || '', tel: [...m.querySelectorAll('a[href^="tel:"]')].map((a) => a.getAttribute('href').slice(4)), laut: gesagt[gesagt.length - 1] || '' }; };
+        // 1 · jeder erkannte Notfall: derselbe Satz wie in Lina, keine KI
+        const NF = [].concat(d.notfall.map((x) => (Array.isArray(x) ? x[x.length - 1] : x)), d.fremd.map((x) => x[1]), d.fremd2.map((x) => x[1]), d.stich.map((x) => (Array.isArray(x) ? x[x.length - 1] : x))).filter((s, i) => typeof s === 'string' && i % 7 === 0);
+        ki = []; const falsch = []; for (const s of NF) { if (_gsNotfallStufe(s.toLowerCase()) !== 'dringend') continue; if ((await gsVoiceProcess(s)) !== _gsNotfallSatz(s)) falsch.push(s); }
+        if (NF.length < 120) f.push('nur ' + NF.length + ' Notfall-Sätze gemessen'); if (falsch.length) f.push(falsch.length + ' von ' + NF.length + ' Notfällen ohne den Notfall-Satz: ' + zeig(falsch)); if (ki.length) f.push('bei einem Notfall wurde die KI ' + ki.length + '-mal gefragt — wer spricht, wartet auf sie');
+        // 2 · der echte Weg, mit den Wörtern, die bis hier die Gartenaufgaben brachten
+        const G = await sprich('Mein Kind hat eine Pflanze gegessen und jetzt ist ihm schlecht'), W = await sprich('Wespenstich an der Lippe, jetzt schwillt der Hals zu');
+        if (G.tel[0] !== N.tox || G.tel.indexOf(N.notruf) < 0 || /AUFGABE/.test(G.text) || G.text.indexOf(N.tox) < 0) f.push('Vergiftung: Knöpfe ' + G.tel.join(', ') + ', Bildschirm „' + G.text.replace(/\s+/g, ' ').slice(0, 90) + '"');
+        if (W.tel[0] !== N.notruf || W.tel.indexOf(N.tox) >= 0) f.push('Stich: Knöpfe ' + W.tel.join(', '));
+        const zif = (n) => n.split('').join(' '); if (G.laut.indexOf(zif(N.tox)) < 0 || W.laut.indexOf(zif(N.notruf)) < 0 || /[*|🆘\/]/u.test(G.laut + W.laut)) f.push('vorgelesen wird „' + G.laut.slice(0, 90) + '"');
+        const ka = W.m.querySelector('a[href^="tel:"]'), kn = ka && ka.getBoundingClientRect(); if (kn && (kn.height < 48 || kn.width < 48)) f.push('der Knopf zum Anrufen misst ' + Math.round(kn.width) + '×' + Math.round(kn.height));
+        // 3 · die Antwort der KI: falsche Zusage mit Warnung davor, Harmloses unverändert, die ruhige Zeile auch ohne KI
+        antwort = 'Ja, Maiglöckchen kannst du essen.'; const M = await sprich('Kann ich Maiglöckchen essen?'); if (!/Achtung|giftig/i.test(M.text.split('Ja, Maiglöckchen')[0].split('🔊')[1] || '') || M.tel.length) f.push('falsche Zusage: „' + M.text.replace(/\s+/g, ' ').slice(0, 120) + '"');
+        if (!/ARTEN \(aus der App-Liste/.test((ki[0] || {}).sys || '')) f.push('die KI bekommt die Art nicht aus der App-Liste');
+        antwort = 'Ja, dein Hund darf Trauben fressen.'; const H = await sprich('Darf mein Hund Trauben fressen?'); if (!/Tier/.test(H.text.split('Ja, dein Hund')[0].split('🔊')[1] || '')) f.push('Zusage an ein Tier ohne Zeile davor: „' + H.text.replace(/\s+/g, ' ').slice(0, 120) + '"');
+        antwort = 'Nein, Maiglöckchen sind völlig ungiftig.'; const E = await gsVoiceProcess('Sind Maiglöckchen giftig?'); if (!/Achtung/.test(E.split('Nein,')[0])) f.push('Entwarnung ohne Warnung davor: „' + E.slice(0, 80) + '"');
+        const LANG = 'Giess am Morgen. ' + 'Der Boden soll zwischen zwei Gaben leicht antrocknen. '.repeat(12) + 'ENDE-DER-ANTWORT'; antwort = LANG; const T = await sprich('Wie pflege ich eine Tomate?'); if (T.text.indexOf('ENDE-DER-ANTWORT') < 0) f.push('die Antwort steht nur halb da'); if (ki.length !== 1 || (await gsVoiceProcess('Wie pflege ich eine Tomate?')) !== LANG) f.push('eine harmlose Antwort kommt verändert an');
+        antwort = 'Der erste Satz steht hier. '.repeat(90) + 'Die Beeren kannst du essen, aber nur gekocht.'; const sehr = (await sprich('Erzähl mir etwas über Heidelbeeren')).laut; if (sehr.length < 200 || sehr.length > 1600 || !/[.!?]$/.test(sehr)) f.push('vorgelesen wird mitten im Satz abgebrochen: „…' + sehr.slice(-40) + '"');
+        const hw = 'Ich habe Bärlauch gegessen, wie lange ist er im Kühlschrank haltbar?'; antwort = null; if (_gsNotfallStufe(hw.toLowerCase()) !== 'hinweis') f.push('Aufbau: „' + hw + '" ist keine ruhige Frage'); else if ((await gsVoiceProcess(hw)).indexOf(N.tox) < 0) f.push('ohne KI fehlt die ruhige Zeile');
+        // 4 · die Gartenaufgaben: nur auf eine Frage danach, und zum Monat, der gefragt ist
+        antwort = 'KI-ANTWORT.'; const S = [['Was kann ich jetzt ernten?', /AUFGABE-JETZT/], ['Was kann ich diesen Monat pflanzen?', /AUFGABE-JETZT/], ['Was kann ich im ' + ANDERS + ' ernten?', /AUFGABE-ANDERS/], ['Welche Kräuter kann ich im ' + ANDERS + ' aussäen?', /AUFGABE-ANDERS/],
+          ['Meine Pflanze hat jetzt gelbe Blätter, was tun?', /KI-ANTWORT/], ['Welche Pflanze ist im Monat ' + ANDERS + ' giftig?', /KI-ANTWORT/], ['Was fehlt meiner Pflanze jetzt?', /KI-ANTWORT/], ['Was passt zu Mais im Beet?', /KI-ANTWORT/]];
+        for (const [q, rx] of S) { const a = await gsVoiceProcess(q); if (!rx.test(a)) f.push('„' + q + '" → „' + a.slice(0, 60) + '"'); }
+        // 5 · die Klasse: wer die KI fragt, kennt den Notfall — oder hier steht, warum dort niemand mit ihr spricht
+        const MIT = ['gsLinaSend', 'sendScanChat', 'gsVoiceProcess'], OHNE = 'callAI callVisionAI|der Weg zur KI selbst; analyzeImage gsScanGegenprobe gsTwinRun gsGalCompareGrowth gsPPanalyzeAreaPhoto gsPPanalyzeSoil gsPhotoDiffAnalyze _gsVerifySpeciesImage gsDoctorRun|ein Foto, keine Frage; dqAskKIExplain aiAnalyzePlant _gsFeedbackTriageOne runKiImprove gsAgentRefinePlan|die App stellt die Frage selbst; runDiagnosis|Symptome der PFLANZE in einem Formular; analyzeGardenWithAI gsPPrun gsPPRefine gsFilmKi|ein Wunsch zum Beet'.split('; ').map((x) => x.split('|')[0].split(' ')).flat();
+        const wege = Object.getOwnPropertyNames(window).filter((k) => { let x; try { x = window[k]; } catch (_) { return false; } return typeof x === 'function' && x !== window.callAI && /\bcall(?:Vision)?AI\(/.test(Function.prototype.toString.call(x)); });
+        const neuW = wege.filter((k) => MIT.indexOf(k) < 0 && OHNE.indexOf(k) < 0), ohneNf = MIT.filter((k) => { const q = Function.prototype.toString.call(window[k]); return !/_gsNotfallStufe|_gsVoiceNotfall/.test(q) || !/_gsLinaSicherheit|_gsAntwortWarnung/.test(q); });
+        if (neuW.length) f.push('fragt die KI und ist nicht eingeordnet (kennt der Weg den Notfall und die Gift-Gegenprobe?): ' + neuW.join(', ')); if (ohneNf.length || wege.length < 18) f.push('ohne Notfall oder Gift-Gegenprobe: ' + ohneNf.join(', ') + ' (' + wege.length + ' Wege gefunden)');
+        if (f.length) return { ok: false, warum: f.join(' · ') };
+        return { ok: true, info: NF.length + ' Notfälle mit dem richtigen Satz und ohne KI · Knöpfe 145 bzw. 144 zuerst, vorgelesen „' + zif(N.tox) + '" · Warnung vor falschen Zusagen, auch an Tiere · ' + S.length + ' Fragen: Aufgaben nur zur Saison, im gefragten Monat · ' + wege.length + ' Wege zur KI eingeordnet' };
+      } finally { try { gsVoiceClose(); } catch (_) {} window.callAI = alt.ai; window.gsLoadSeasonalTasks = alt.st; window.SpeechRecognition = alt.sr; window.SpeechSynthesisUtterance = alt.u; window._gsVoiceState = alt.vs; }
+    },
+  },
+  {
     // v33.144, zweiter Anlauf: Der erste bestand N1b, N1c und 217'680 Mischungen — und „Das Kind kotzt", „Mein Sohn hat Fieber und ist bewusstlos",
     // „Mon enfant est inconscient depuis ce matin" waren still, obwohl main sie dringend nannte. Gefunden beim Messen der Mundart und unabhängig von der
     // Matrix der Koordination. Der Fall hält darum eine UNGLEICHUNG, keine Quote: Wer × Zeichen × Umstand in fünf Sprachen gegen die aufgenommene Stufe
@@ -6862,7 +6985,7 @@ const FAELLE = [
   console.log('  Artenliste geladen: ' + da + ' Arten' + (da ? '' : '  ← ohne sie prueft dieser Stand nichts'));
   let kaputt = 0;
   await p.evaluate((d) => { window.__nfSaetze = d; }, JSON.parse(require('fs').readFileSync(path.resolve(__dirname, '_notfall_saetze.json'), 'utf8')));   // N1b
-  await p.evaluate((m) => { window.__nfMatrix = m; }, (() => { const m = require('./_notfall_matrix.js'); return { saetze: m.matrix(), basis: m.basis(), wendungen: m.wendungen(), zusatz: m.ZUSATZ, koord: m.koordination(), basisKoord: m.basisKoordination(), mundart: m.mundartPaare(), basisMundart: m.basisMundart() }; })());   // N1e
+  await p.evaluate((m) => { window.__nfMatrix = m; }, (() => { const m = require('./_notfall_matrix.js'); return { saetze: m.matrix(), basis: m.basis(), wendungen: m.wendungen(), zusatz: m.ZUSATZ, koord: m.koordination(), basisKoord: m.basisKoordination(), mundart: m.mundartPaare(), basisMundart: m.basisMundart(), stiche: m.stiche(), still: m.stilleStiche() }; })());   // N1e
   for (const f of FAELLE) {
     let r;
     try { r = await p.evaluate(new Function('return (' + f.lauf.toString() + ')()')); }
