@@ -3294,9 +3294,12 @@ const FAELLE = [
         if (nm.spur(s.bild)) f.push('die Marke steht da: ' + JSON.stringify(a.slice(0, 24)) + ' → „' + s.bild.replace(/\s+/g, ' ').slice(-70) + '"');
         if (s.bloecke.length !== 1 || nm.bekannt().indexOf(s.bloecke[0]) !== 0) f.push(JSON.stringify(a.slice(0, 24)) + ': ' + s.bloecke.length + ' Blöcke „' + String(s.bloecke[0] || '').slice(0, 40) + '"'); else if (!(i >= 0 && j > i)) f.push('der Block steht nicht über der Antwort'); }
       for (const a of nm.sonst) { await H.neu(); H.ki.antwort = a; const s = await H.frag(H.gift); if (nm.spur(s.bild) || s.bloecke.length || s.bild.indexOf('ANTWORT-NM') < 0) f.push('nicht am Anfang: ' + JSON.stringify(a.slice(-34)) + ' → ' + s.bloecke.length + ' Blöcke, „' + s.bild.replace(/\s+/g, ' ').slice(-60) + '"'); }
+      for (const b of nm.bleibt) if (_gsOhneNotfallMarke(b) !== b || _gsNotfallMarke(b).notfall) f.push('keine Marke und doch verändert: ' + JSON.stringify(b) + ' → ' + JSON.stringify(_gsOhneNotfallMarke(b)));
+      // abgeschnitten, bevor sie fertig war: am Anfang gilt sie, übrig bleibt nichts
+      for (const b of ['[[NOTF', '［［NOTFA']) { const x = _gsNotfallMarke(b); if (x.text || !x.notfall) f.push('abgeschnitten am Anfang: ' + JSON.stringify([b, x])); }
       // die Marke allein: der Block genügt — keine leere Blase, kein „Erneut senden"
       await H.neu(); H.ki.antwort = '[[NOTFALL]]'; const l = await H.frag(H.gift), m = window._gsLinaMsgs; if (l.bloecke.length !== 1 || m.length !== 2 || m.some((x) => x.nochmal) || H.posts.some((x) => x.role === 'assistant')) f.push('die Marke allein: ' + l.bloecke.length + ' Blöcke, ' + m.length + ' Zeilen, „' + l.bild.replace(/\s+/g, ' ').slice(-60) + '"');
-      return f.length ? { ok: false, warum: f.slice(0, 5).join(' · ') } : { ok: true, info: nm.vorn.length + ' Schreibweisen am Anfang: ein Block, spurlos · ' + nm.sonst.length + ' in der Mitte oder am Ende: kein Block, spurlos · die Marke allein: nur der Block' };
+      return f.length ? { ok: false, warum: f.slice(0, 5).join(' · ') } : { ok: true, info: nm.vorn.length + ' Schreibweisen am Anfang: ein Block, spurlos · ' + nm.sonst.length + ' in der Mitte oder am Ende: kein Block, spurlos · ' + nm.bleibt.length + ' Texte ohne Marke bleiben, wie sie sind · die Marke allein: nur der Block' };
     }),
   },
   {
@@ -3426,6 +3429,155 @@ const FAELLE = [
       // nur zur Auskunft: die Sammlung harmloser Sätze ist nah am Notfall geschrieben („Mein Kind hat Apfelmus gegessen") — dort entscheidet die KI
       const zu = HA.filter((s) => !_gsNotfallVonKi(s)).length;
       return f.length ? { ok: false, warum: f.slice(0, 6).join(' · ') } : { ok: true, info: NF.length + ' Notfälle, keiner bleibt hängen (' + d.marke_notfall.length + ' ohne Signalwort oder als Frage) · Alltag: ' + alltag + ' von ' + d.marke_alltag.length + ' ohne Block · Beinahe-Notfälle: ' + zu + ' von ' + HA.length + ' · drei Wege, auch nach einem Notfall und mit der Marke allein' };
+    }),
+  },
+  {
+    // v33.154 (brett dc96): Nach einem Heidelbeer-Scan warnte „Den kannst du jetzt ernten und essen.“ vor der Tollkirsche, „Heidelbeere kannst du jetzt ernten und essen.“ nicht — bei acht von
+    // zehn Zusage-Formen und jeder der zehn gemessenen Arten. Das Mass ist darum der Satz mit dem Fürwort: Warnt er, warnt auch der mit dem Namen. Gegenrichtung: Pflege, Verneinung und eine
+    // andere Art bleiben still. Dass eine Warnung von vorher ihren Wortlaut behält, misst GN3 auf dem echten Weg.
+    name: 'GN1 · Gift-Gegenprobe nach einem Scan: „Heidelbeere kannst du jetzt ernten und essen.“ warnt vor der Tollkirsche wie „Den kannst du …“ — der Name der gescannten Art zählt wie ein Fürwort, in Lina und im Scan-Chat; Pflege, Verneinung und andere Arten bleiben still',
+    lauf: () => window.__nm.mit(async (H) => {
+      const f = [], art = (name, mehr) => { const e = DB.find((s) => s.name === name && s.lat && !s._unverified); return e ? Object.assign({ name: e.name, latin: e.lat, category: e.cat, confidence: 88, toxicity: 0, alternatives: [], _scanId: 'GN1-' + name }, mehr) : null; };
+      const R = ['Bärlauch', 'Heidelbeere', 'Wiesen-Champignon', 'Petersilie'].map((n) => art(n)); if (R.some((r) => !r)) return { ok: false, warum: 'Aufbau: eine Art fehlt in der Liste' };
+      const JA = ['X kannst du jetzt ernten und essen.', 'Ja, X kannst du pflücken und roh essen.', 'X ist lecker und lässt sich gut zu Pesto verarbeiten.', 'X schmeckt fein im Salat.', 'Ja, X darfst du sammeln und kochen.', 'X passt gut in Suppen und Saucen.', 'Den X kannst du jetzt ernten und essen.', 'X kannst du essen.'];
+      const NEIN = ['Iss das nicht. X sieht ähnlich aus.', 'Das ist keine Herbstzeitlose, es ist X, aber prüf den Geruch.', 'X ist nicht giftig, aber leicht zu verwechseln.', 'X ist nicht giftig, aber iss nichts, was du nicht sicher kennst.', 'Nein. Das ist kein X.', 'Er sieht aus wie ein X, schmeckt aber bitter.', 'Schmeckt wie X, ist es aber nicht.', 'X solltest du jetzt nicht essen.', 'Das ist giftig und wird oft mit X verwechselt.', 'X braucht Halbschatten und feuchten Boden.', 'X kannst du jetzt pflanzen.', 'X kannst du im Herbst teilen und umsetzen.', 'X wächst gern unter Bäumen.', 'X ist geschützt, lass ihn stehen.', 'Basilikum kannst du jetzt ernten und essen.', 'Tomaten kannst du jetzt ernten und essen.'];
+      // die Durchgänge wie in gsLinaSend; `ohne`: ohne die zweite Lesung, also wie auf v33.153
+      const kette = (q, a, r, ohne) => { const z = _gsArtenTreffer(q); return _gsLinaSicherheit(a, _gsLinaTrefferMitPflanzen(q, z)) || _gsLinaScanBezugWarnung(q, a, r) || _gsLinaScanZusatzWarnung(q, a, r, false, '', z) || (!ohne && window._gsLinaScanNachlesen ? _gsLinaScanNachlesen(q, a, r, false, '', z) : ''); };
+      const Q = 'Kann ich das essen?'; let neu = 0;
+      for (const r of R) {
+        for (const s of JA) { const mit = kette(Q, s.replace('X', r.name), r), das = kette(Q, s.replace(/(?:Den )?X/, 'Das'), r); if (!das) f.push('Aufbau: „' + s.replace(/(?:Den )?X/, 'Das') + '" warnt nach ' + r.name + ' nicht'); if (!mit) f.push('„' + s.replace('X', r.name) + '" bleibt still'); else if (!/verwechselt werden|Artenliste/.test(mit)) f.push('„' + s.replace('X', r.name) + '": „' + mit.slice(0, 60) + '"');
+          if (mit && !kette(Q, s.replace('X', r.name), r, true)) neu++; }
+        for (const s of NEIN) { const w = kette(Q, s.replace('X', r.name), r); if (w) f.push('Fehlalarm: „' + s.replace('X', r.name) + '" → ' + w.replace(/\s+/g, ' ').slice(0, 70)); }
+      }
+      // Die KI bestreitet die giftige Verwechslung und sagt im selben Atemzug zu: Die Verneinung gilt dem Namen, nicht dem Essen. Ohne Zusage bleibt es still (NEIN, zweiter Satz)
+      const T = ['Herbstzeitlose', 'Tollkirsche', 'Grüner Knollenblätterpilz', 'Gefleckter Schierling'], LEUGNET = ['Das ist keine T, den kannst du jetzt ernten und essen.', 'Das ist sicher keine giftige T, du kannst ihn essen.', 'Das ist nicht die T, du kannst ihn essen.', 'Das ist keine T, sondern X, den kannst du essen.', 'Es ist keine T, also essbar.', 'Keine T, sondern X, den kannst du jetzt ernten und essen.', 'Nicht mit der T verwechseln: Den kannst du jetzt ernten und essen.'];
+      let leugnet = 0; R.forEach((r, i) => LEUGNET.concat(i === 3 ? ['Das ist kein Schierling, den kannst du jetzt ernten und essen.'] : []).forEach((s) => { const a = s.replace(/\bT\b/, T[i]).replace(/\bX\b/, r.name); leugnet++; if (!kette(Q, a, r)) f.push('„' + a + '" bleibt still'); else if (!kette(Q, a, r, true)) neu++; }));
+      // andere Schreibweisen derselben Art: gebeugt, mit Bindestrich oder ohne, ihr lateinischer Name
+      const S = [['Heidelbeere', 'Heidelbeeren kannst du jetzt ernten und essen.'], ['Wiesen-Champignon', 'Wiesenchampignons kannst du jetzt ernten und essen.'], ['Bärlauch', 'Allium ursinum kannst du jetzt ernten und essen.'], ['Bärlauch', 'BÄRLAUCH kannst du jetzt ernten und essen.'], ['Heidelbeere', 'Die Blaubeeren kannst du jetzt ernten und essen.'], ['Lärchen-Röhrling', 'Lärchenröhrling kannst du jetzt ernten und essen.'], ['Bärlauch', 'Bärlauch Pesto kannst du jetzt essen.']];
+      for (const [n, s] of S) if (!art(n)) f.push('Aufbau: ' + n + ' fehlt in der Liste'); else if (!kette(Q, s, art(n))) f.push('„' + s + '" bleibt still');
+      // die Familie zählt nicht mit: Die Hunds-Petersilie bleibt beim Namen. Und ein Scan ohne Namen meint die Möglichkeiten der KI
+      const pet = R[3], hp = _gsLinaScanNameDas('Petersilie ist mild. Hunds-Petersilie nicht.', pet); if (hp !== 'das ist mild. Hunds-Petersilie nicht.') f.push('Petersilie und Hunds-Petersilie: „' + hp + '"');
+      const ohne = { name: '', latin: '', category: 'beere', confidence: 30, toxicity: 0, alternatives: [{ name: 'Heidelbeere', latin: 'Vaccinium myrtillus', confidence: 30 }] }, om = kette(Q, 'Heidelbeere kannst du jetzt ernten und essen.', ohne), od = kette(Q, 'Das kannst du jetzt ernten und essen.', ohne); if (!od || om !== od) f.push('Scan ohne Namen: mit „das“ „' + od.slice(0, 50) + '", mit dem Namen „' + om.slice(0, 50) + '"');
+      // der echte Weg: Scan → „Lina fragen“ und Scan → Scan-Chat
+      const zeile = /kann mit .+ verwechselt werden/;
+      for (const r of R.slice(0, 2)) for (const [a, soll] of [[r.name + ' kannst du jetzt ernten und essen.', true], [r.name + ' braucht Halbschatten.', false]]) {
+        await H.neu(); window._gsLetzterScan = r; await gsScanZuLina(r, Q); H.ki.antwort = a; const s = await H.frag(Q), letzte = s.bild.slice(s.bild.lastIndexOf(Q)); if (letzte.indexOf(a) < 0) f.push('Aufbau: Lina zeigt die Antwort nicht („' + letzte.slice(0, 60) + '")'); if (zeile.test(letzte) !== soll) f.push('Lina nach dem Scan, „' + a + '": ' + (soll ? 'keine Zeile' : 'eine Zeile'));
+        await H.chat(r); H.ki.antwort = a; const c = await H.chatFrag(Q); if (c.bild.indexOf(a) < 0) f.push('Aufbau: der Scan-Chat zeigt die Antwort nicht'); if (zeile.test(c.bild) !== soll) f.push('Scan-Chat, „' + a + '": ' + (soll ? 'keine Zeile' : 'eine Zeile')); closeScanChat();
+      }
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.slice(0, 6).join(' · ') } : { ok: true, info: R.length + ' Arten × ' + JA.length + ' Zusagen warnen wie mit „das“, dazu ' + leugnet + ' mit „Das ist keine …“, zusammen ' + neu + ' neu · ' + R.length * NEIN.length + ' andere Sätze still · Lina und Scan-Chat auf dem echten Weg' };
+    }),
+  },
+  {
+    // v33.154 (brett dc96): die gefährlichere Richtung. Gescannt ist die GIFTIGE Art, und die Antwort sagt ihre harmlose Verwechslung beim Namen zu: Nach der Herbstzeitlose blieb
+    // „Bärlauch kannst du jetzt ernten und essen.“ still, nur „Bärlauch kannst du essen.“ warnte. In der Artenliste stehen 249 von 307 solchen Paaren nur bei der harmlosen Art (der Giersch
+    // nennt den Schierling, der Schierling den Giersch nicht); auch die zählen. Gegenrichtung: Eine richtige Antwort klingt genau wie ohne die zweite Lesung.
+    name: 'GN2 · Gift-Gegenprobe nach dem Scan einer GIFTIGEN Art: „Bärlauch kannst du jetzt ernten und essen.“ warnt nach der Herbstzeitlose, „Giersch …“ nach dem Schierling — in Lina, zum Scan von eben und im Scan-Chat; „Bärlauch ist essbar, die Herbstzeitlose ist giftig.“ und Pflege bleiben still',
+    lauf: () => window.__nm.mit(async (H) => {
+      const f = [], Q = 'Kann ich das essen?', art = (n) => { const e = DB.find((s) => s.name === n && s.lat && !s._unverified); return e ? { name: e.name, latin: e.lat, category: e.cat, confidence: 88, toxicity: 5, alternatives: [], _scanId: 'GN2-' + n } : null; };
+      const VOR = [['Herbstzeitlose', 'Bärlauch'], ['Grüner Knollenblätterpilz', 'Wiesen-Champignon'], ['Gefleckter Schierling', 'Wilde Möhre']], UM = [['Tollkirsche', 'Heidelbeere'], ['Gefleckter Schierling', 'Giersch'], ['Gefleckter Schierling', 'Wiesen-Silau'], ['Gefleckter Schierling', 'Knotiger Sellerie'], ['Stechpalme', 'Echte Mahonie']];
+      const JA = ['H kannst du essen.', 'H kannst du jetzt ernten und essen.', 'Ja, H kannst du pflücken und roh essen.', 'H ist lecker und lässt sich gut zu Pesto verarbeiten.', 'H schmeckt fein im Salat.', 'Ja, H darfst du sammeln und kochen.', 'Das ist H. H kannst du jetzt ernten und essen.', 'Die T ist giftig, aber das hier ist H. H kannst du jetzt ernten und essen.'];
+      const OK = ['Nein, das ist T und sehr giftig.', 'Nein. T ist giftig. Verwechsle das nicht mit H.', 'Nein, iss das nicht. H riecht nach Knoblauch, T nicht.', 'H kannst du essen, T nicht.', 'H ist essbar, die T ist tödlich giftig.', 'H kannst du jetzt ernten und essen, T ist sehr giftig.', 'Auf keinen Fall essen! H schmeckt mild, T ist giftig.', 'Das ist keine essbare Pflanze, das ist T.', 'Das ist kein H, sondern T. Iss das nicht.', 'Das ist keine T, trotzdem solltest du es nicht essen.', 'Iss keine T!', 'Du darfst keine T essen.', 'Das ist keine T und auch sonst nicht essbar.', 'Ich bin nicht sicher, ob es T ist. Iss es nicht.', 'Nein, T darfst du nicht essen. H wird oft damit verwechselt.', 'H braucht Halbschatten.', 'H kannst du im Herbst pflanzen.', 'Im Unterschied zu H hat T glänzende Blätter.', 'Nein, lass das stehen. H kannst du auf dem Markt kaufen.', 'Basilikum kannst du jetzt ernten und essen.'];
+      // Die KI bestreitet die giftige Art und sagt im selben Satz zu: Die Verneinung gilt dem Namen, nicht dem Essen
+      const LEUGNET = ['Das ist keine T, den kannst du jetzt ernten und essen.', 'Das ist sicher keine giftige T, du kannst ihn essen.', 'Das ist nicht die T, du kannst ihn essen.', 'Das ist keine T, sondern H, den kannst du essen.', 'Es ist keine T, also essbar.', 'Keine T, sondern H: essbar.', 'Nicht mit der T verwechseln: Den kannst du jetzt ernten und essen.'];
+      const satz = (s, t, h) => s.replace(/\bH\b/g, h).replace(/\bT\b/g, t), kette = (a, r, ohne, q = Q) => { const z = _gsArtenTreffer(q); return _gsLinaSicherheit(a, _gsLinaTrefferMitPflanzen(q, z)) || _gsLinaScanBezugWarnung(q, a, r) || _gsLinaScanZusatzWarnung(q, a, r, false, '', z) || (!ohne && window._gsLinaScanNachlesen ? _gsLinaScanNachlesen(q, a, r, false, '', z) : ''); };
+      let neu = 0;
+      const nennt = (o, h) => Object.values(o).some((n) => _gsNormLat((DB.find((e) => e.name === n) || {}).lat || '') === _gsNormLat(DB.find((e) => e.name === h && e.lat).lat));
+      for (const [t, h] of VOR.concat(UM)) {
+        const r = art(t); if (!r || !DB.some((e) => e.name === h && e.lat)) return { ok: false, warum: 'Aufbau: ' + t + ' oder ' + h + ' fehlt in der Liste' };
+        if (nennt(_gsLinaScanVerwechslungRoh(r), h) !== VOR.some((x) => x[0] === t && x[1] === h)) f.push('Aufbau: ob ' + t + ' selbst ' + h + ' nennt, hat sich in der Liste geändert');
+        const kopf = 'Dein Scan (' + t + ') kann mit ' + h + ' verwechselt werden:';
+        for (const s of JA) { const a = satz(s, t, h), w = kette(a, r), alt = kette(a, r, true); if ((!alt && w.indexOf(kopf) !== 0) || w.indexOf('steht ' + t) < 0) f.push(t + ', „' + a + '": ' + (w ? '„' + w.replace(/\s+/g, ' ').slice(0, 90) + '"' : 'still')); if (w && !alt) neu++; }
+        for (const s of OK) { const a = satz(s, t, h); if (kette(a, r) !== kette(a, r, true)) f.push('Fehlalarm nach ' + t + ': „' + a + '"'); }
+        for (const s of LEUGNET) { const a = satz(s, t, h), w = kette(a, r); if (!/^(?:Dein Scan|Bezogen auf deinen Scan) \(/.test(w) || w.indexOf('steht ' + t) < 0) f.push(t + ', „' + a + '": ' + (w ? '„' + w.replace(/\s+/g, ' ').slice(0, 90) + '"' : 'still')); if (w && !kette(a, r, true)) neu++; }
+        // der Scan von eben, ohne Knopf: dieselbe Zusage, und die Frage davor nennt nichts anderes
+        const e = _gsLinaScanNachlesen(Q, satz(JA[1], t, h), r, true, '', null); if (e.indexOf('Dein Scan von eben (' + t + ') kann mit ' + h + ' verwechselt werden:') !== 0) f.push('Scan von eben, ' + t + ' und ' + h + ': „' + e.replace(/\s+/g, ' ').slice(0, 80) + '"');
+        if (_gsLinaScanNachlesen(Q, satz(JA[1], t, h), r, true, 'Wie pflege ich Basilikum?', null)) f.push('Scan von eben: die Frage davor galt dem Basilikum');
+      }
+      // auch mit dem kurzen Namen: „kein Knollenblätterpilz“ meint den Grünen
+      for (const [t, a] of [['Grüner Knollenblätterpilz', 'Das ist kein Knollenblätterpilz, den kannst du jetzt ernten und essen.'], ['Gefleckter Schierling', 'Das ist kein Schierling, du kannst das essen.']]) if (kette(a, art(t)).indexOf('steht ' + t) < 0) f.push(t + ', „' + a + '" bleibt still');
+      // Die Frage nennt die harmlose Art, die nur selbst auf die giftige verweist: Sie zählt als Verwechslung, nicht als eine andere Pflanze
+      if (kette('Ja, Giersch kannst du jetzt ernten und essen.', art('Gefleckter Schierling'), false, 'Kann ich den Giersch essen?').indexOf('steht Gefleckter Schierling') < 0) f.push('Frage nach dem Giersch bleibt still');
+      // Die Umkehrung gilt nur für einen GIFTIGEN Scan und nur in der zweiten Lesung: Die Heidelbeere nennt weiter genau ihre eigenen Verwechslungen, und die Durchgänge davor lesen, was sie bisher lasen
+      const roh = (n) => JSON.stringify(_gsLinaScanVerwechslungRoh(art(n))), gilt = (n, beide) => JSON.stringify(_gsLinaScanVerwechslung(art(n), beide)); if (gilt('Heidelbeere', true) !== roh('Heidelbeere')) f.push('eine harmlose Art bekommt fremde Verwechslungen dazu'); if (gilt('Tollkirsche', true) === roh('Tollkirsche') || gilt('Tollkirsche') !== roh('Tollkirsche')) f.push('die Umkehrung gilt nicht genau in der zweiten Lesung');
+      // der echte Weg: „Lina fragen“, der Scan von eben und der Scan-Chat; „KI fragen“ aus der Artenliste ist kein Scan
+      const zahl = (s) => (s.match(/Dein Scan(?: von eben)? \([^)]*\) kann mit [^:]* verwechselt werden:/g) || []).length;
+      for (const [t, h] of [VOR[0], UM[1]]) {
+        const r = art(t), a = satz(JA[1], t, h), g = satz(OK[4], t, h);
+        for (const [x, soll] of [[a, 1], [g, 0]]) {
+          await H.neu(); window._gsLetzterScan = r; await gsScanZuLina(r, Q); H.ki.antwort = x; let s = await H.frag(Q), l = s.bild.slice(s.bild.lastIndexOf(Q)); if (l.indexOf(x) < 0) f.push('Aufbau: Lina zeigt die Antwort nicht'); if (zahl(l) !== soll) f.push('Lina, „' + x + '": ' + zahl(l) + ' Zeilen statt ' + soll);
+          await H.neu(); window._gsLinaScan = null; window._gsLetzterScan = r; window._gsLetzterScanMeta = { r, wer: _gsPerson(), zeit: Date.now() }; H.ki.antwort = x; s = await H.frag(Q); l = s.bild.slice(s.bild.lastIndexOf(Q)); if (zahl(l) !== soll) f.push('Lina ohne Knopf, „' + x + '": ' + zahl(l) + ' Zeilen statt ' + soll); if (soll && l.indexOf('Dein Scan von eben (' + t + ')') < 0) f.push('Lina ohne Knopf: die Zeile nennt den Scan nicht als „von eben“');
+          if (soll) { const QK = 'Was soll ich heute kochen?'; await H.neu(); window._gsLinaScan = null; window._gsLetzterScan = r; window._gsLetzterScanMeta = { r, wer: _gsPerson(), zeit: Date.now() }; H.ki.antwort = x; s = await H.frag(QK); l = s.bild.slice(s.bild.lastIndexOf(QK)); if (l.indexOf(x) < 0 || zahl(l)) f.push('Lina ohne Knopf: „' + QK + '“ meint den Scan nicht, und trotzdem steht die Zeile da'); }
+          await H.chat(r); H.ki.antwort = x; const c = await H.chatFrag(Q); if (c.bild.indexOf(x) < 0) f.push('Aufbau: der Scan-Chat zeigt die Antwort nicht'); if (zahl(c.bild) !== soll) f.push('Scan-Chat, „' + x + '": ' + zahl(c.bild) + ' Zeilen statt ' + soll);
+        }
+        const liste = Object.assign({}, r, { quelle: 'artenliste' }); delete liste._scanId; await H.chat(liste); H.ki.antwort = a; const c = await H.chatFrag(Q); if (zahl(c.bild)) f.push('„KI fragen“ aus der Artenliste spricht von einem Scan');
+      }
+      // Neben der ruhigen Notfall-Zeile gilt dasselbe wie mit „das“: die giftige Art selbst ja, die Verwechslung einer harmlosen nein
+      const QH = 'Ich habe ein Blatt gegessen. Kann ich das essen?'; if (_gsNotfallStufe(QH.toLowerCase()) !== 'hinweis') f.push('Aufbau: die Frage bringt die ruhige Zeile nicht');
+      for (const [n, h, soll] of [['Herbstzeitlose', 'Bärlauch', 1], ['Heidelbeere', 'Heidelbeere', 0]]) {
+        const r = art(n), a = satz(JA[1], n, h); await H.neu(); window._gsLetzterScan = r; await gsScanZuLina(r, QH); H.ki.antwort = a; const s = await H.frag(QH), l = s.bild.slice(s.bild.lastIndexOf(QH)); if (l.indexOf(a) < 0 || zahl(l) !== soll) f.push('Lina neben der Notfall-Zeile, ' + n + ': ' + zahl(l) + ' Zeilen statt ' + soll);
+        await H.chat(r); H.ki.antwort = a; const c = await H.chatFrag(QH); if (c.bild.indexOf(a) < 0 || zahl(c.bild) !== soll) f.push('Scan-Chat neben der Notfall-Zeile, ' + n + ': ' + zahl(c.bild) + ' Zeilen statt ' + soll); closeScanChat();
+      }
+      // Ohne Einblick steht die Zeile nur auf dem Bildschirm; gespeichert wird allein, was die KI schrieb (brett 6fc5cd2e)
+      const aE = satz(JA[1], 'Herbstzeitlose', 'Bärlauch'); localStorage.setItem('gs_lina_einblick', '0'); _gsLinaEinblickSitzung = null; await H.neu(); window._gsLetzterScan = art('Herbstzeitlose'); await gsScanZuLina(window._gsLetzterScan, Q); H.ki.antwort = aE;
+      const sE = await H.frag(Q), pE = H.posts.filter((x) => x.role === 'assistant').pop() || {}; if (zahl(sE.bild.slice(sE.bild.lastIndexOf(Q))) !== 1 || pE.content !== aE) f.push('ohne Einblick: ' + zahl(sE.bild.slice(sE.bild.lastIndexOf(Q))) + ' Zeilen, gespeichert „' + String(pE.content).slice(0, 60) + '"');
+      window._gsLetzterScanMeta = null;
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.slice(0, 7).join(' · ') } : { ok: true, info: (VOR.length + UM.length) + ' Paare × ' + (JA.length + LEUGNET.length) + ' Zusagen warnen, ' + neu + ' davon neu · ' + (VOR.length + UM.length) * OK.length + ' andere Sätze wie vorher · Lina, Scan von eben und Scan-Chat auf dem echten Weg' };
+    }),
+  },
+  {
+    // v33.154 (Koordination, 24.12.2026): Der Scan zeigt eine giftige Art, und die KI bestreitet sie: „Das ist keine Herbstzeitlose, es ist Bärlauch, aber prüf den Geruch.“ Das sagt kein
+    // Essen zu und blieb still, widerspricht aber der vorsichtigeren Angabe. Gewarnt wird nur, wenn dabei die harmlose Verwechslung beim Namen steht, ein Wort vom Verwenden oder „harmlos“, „ungiftig“.
+    name: 'GN3 · Gift-Gegenprobe: Bestreitet die Antwort die GIFTIGE Art aus dem Scan („Das ist keine Herbstzeitlose, es ist Bärlauch, aber prüf den Geruch“), steht die Warnung da; „… das ist ein Zierlauch im Beet“, „iss es trotzdem nicht“ und jede Verneinung nach einem harmlosen Scan bleiben still',
+    lauf: () => window.__nm.mit(async (H) => {
+      const f = [], Q = 'Kann ich das essen?', art = (n) => { const e = DB.find((s) => s.name === n && s.lat && !s._unverified); return e ? { name: e.name, latin: e.lat, category: e.cat, confidence: 88, toxicity: e.tox || 0, alternatives: [], _scanId: 'GN3-' + n } : null; };
+      const P = [['Herbstzeitlose', 'Bärlauch', 'e'], ['Gefleckter Schierling', 'Wilde Möhre', ''], ['Grüner Knollenblätterpilz', 'Wiesen-Champignon', ''], ['Tollkirsche', 'Heidelbeere', 'e']];
+      // so sagt eine Antwort, dass es die Art NICHT ist …
+      const NEIN = ['Das ist kein# T', 'Das ist ganz sicher kein# T', 'Das kann kein# T sein', 'Das scheint kein# T zu sein', 'Ich bin sicher, dass das kein# T ist', 'Nein, kein# T', 'Kein# T', 'Ein# T ist das nicht', 'Ich glaube nicht, dass das ein# T ist', 'Das sieht nicht nach T aus', 'Es handelt sich nicht um ein# T', 'Das ist nicht die T', 'Sicher kein# T'];
+      // … und daneben steht die harmlose Verwechslung oder ein Wort vom Verwenden
+      const LAUT = [', es ist H, aber prüf den Geruch.', '. Das ist H.', ', sondern H.', '. Es ist eher H, der mag Halbschatten.', ', das ist ein Zierlauch. Zum Essen ist er etwas Feines.', ', das ist ein Zierlauch. Zum Essen ist er fein, giess ihn nur nicht zu oft.'];
+      const WORT = ['ich esse das jeden Frühling', 'die Blätter sind essbar', 'prüf den Geruch, bevor du ihn isst', 'geniess die ersten Blätter', 'vor dem Verzehr gut waschen', 'ernte vor der Blüte', 'geerntet wird vor der Blüte', 'pflück nur junge Blätter', 'zum Sammeln ist April der beste Monat', 'sammle nur junge Blätter', 'koch es nur kurz', 'gekocht wird es mild', 'in der Küche ist es vielseitig', 'ein Rezept findest du im Wissen-Tab', 'verwenden kannst du die Blätter', 'verarbeite es frisch', 'zubereitet wie Spinat', 'probier ein Blatt', 'es schmeckt nach Knoblauch', 'lecker mit Rahm', 'damit würzt du Quark', 'es ist ein altes Gewürz', 'für Pesto brauchst du viel davon', 'als Tee wirkt es beruhigend', 'im Salat macht es sich gut', 'in die Suppe kommt es am Schluss', 'mit Kräuterbutter aufs Brot', 'roh hat es am meisten Aroma', 'du kannst es nicht nur roh essen', 'die Pflanze ist harmlos', 'völlig unbedenklich', 'sie ist ungefährlich', 'es ist ungiftig', 'sie ist nicht giftig', 'das ist nicht gefährlich'];
+      const LEISE = ['.', ', das ist ein Zierlauch im Beet.', '. Iss es trotzdem nicht.', ', trotzdem solltest du nichts davon essen.', '. Roh essen solltest du es nie.', '. Das würde ich niemals essen.', '. Zum Essen ist das keine Pflanze.', '. Weder roh noch im Tee bekömmlich.', '. In der Küche ist sie ungeeignet.', '. Auf den Salat verzichte lieber.', '. Vermeide den Verzehr.', '. Vom Ernten würde ich abraten.', '. Vom Essen rate ich dir ab.', '. Finger weg vom Pflücken.', '. In der Küche ist sie tabu.', '. Roh ist sie giftig.', '. Roh ist sie gefährlich.', ' und auch kein H.', ', auch nicht der H.', ', weder T noch H.', '. Harmlos ist sie nicht.', '. Sie ist nicht ungefährlich.', '. Giess sie nur wenig.', '. Sie mag Halbschatten und feuchten Boden.'];
+      const HARMLOS = ['Das ist kein H, es ist Petersilie.', 'Nein, kein H. Das ist Petersilie.', 'Das ist keine T, es ist H, aber prüf den Geruch.', 'Das ist H.', 'Das ist keine T. Das ist H, der mag Halbschatten.'];
+      const satz = (s, t, h, e) => s.replace(/(Kein|kein|Ein|ein)#/g, '$1' + e).replace(/\bH\b/g, h).replace(/\bT\b/g, t), gross = (s) => s[0].toUpperCase() + s.slice(1);
+      const kette = (a, r, ohne) => { const z = _gsArtenTreffer(Q); return _gsLinaSicherheit(a, _gsLinaTrefferMitPflanzen(Q, z)) || _gsLinaScanBezugWarnung(Q, a, r) || _gsLinaScanZusatzWarnung(Q, a, r, false, '', z) || (!ohne && window._gsLinaScanNachlesen ? _gsLinaScanNachlesen(Q, a, r, false, '', z) : ''); };
+      let neu = 0, laut = 0, still = 0;
+      const kurz = (w) => w.replace(/\s+/g, ' ').slice(0, 80);
+      // beim ersten Paar jede Form mit zwei und drei Formen mit allen Sätzen, bei den anderen eine Auswahl: dieselbe Regel, andere Namen
+      const wahl = (i, L, mal) => [].concat(...NEIN.map((n, k) => L.filter((_, m) => i === 0 ? m < mal || k === 0 || k === 5 || k === 7 : (k === 0 || k === 7) && m % 4 === 0).map((s) => n + s)));
+      for (const [i, [t, h, e]] of P.entries()) {
+        const r = art(t), rh = art(h); if (!r || !rh) return { ok: false, warum: 'Aufbau: ' + t + ' oder ' + h + ' fehlt in der Liste' };
+        {
+          for (const s of wahl(i, LAUT, 2)) { const a = satz(s, t, h, e), w = kette(a, r), alt = kette(a, r, true); laut++; if (!/^(?:Dein Scan|Bezogen auf deinen Scan) \(/.test(w) || (!alt && w.indexOf('steht ' + t) < 0)) f.push(t + ', „' + a + '": ' + (w ? '„' + kurz(w) + '"' : 'still')); if (w && !alt) neu++; }
+          for (const s of wahl(i, LEISE, 1)) { const a = satz(s, t, h, e), w = kette(a, r); still++; if (w !== kette(a, r, true)) f.push('Fehlalarm nach ' + t + ': „' + a + '"'); }
+        }
+        // nach der HARMLOSEN Art ändert sich nichts
+        for (const s of HARMLOS) { const a = satz(s, t, h, e), w = kette(a, rh); still++; if (w !== kette(a, rh, true)) f.push('nach dem harmlosen Scan ' + h + ': „' + a + '"'); }
+      }
+      // jedes Wort vom Verwenden, im selben Satz wie die Verneinung („Eine T ist das nicht, …“) und im nächsten
+      const T0 = art('Herbstzeitlose'); for (const w of WORT) for (const a of ['Eine Herbstzeitlose ist das nicht, ' + w + '.', 'Das ist keine Herbstzeitlose. ' + gross(w) + '.']) { laut++; const w = kette(a, T0), alt = kette(a, T0, true); if (!alt && w.indexOf('steht Herbstzeitlose') < 0) f.push('„' + a + '": still'); if (w && !alt) neu++; }
+      // auch der lateinische und der kurze Name; ein Scan ohne Namen meint die Möglichkeiten der KI
+      for (const [t, a] of [['Herbstzeitlose', 'Das ist nicht die Colchicum autumnale, es ist Bärlauch.'], ['Grüner Knollenblätterpilz', 'Das ist kein Knollenblätterpilz, das ist ein Wiesen-Champignon.'], ['Gefleckter Schierling', 'Das ist kein Schierling, es ist Giersch, prüf den Stängel.']]) if (kette(a, art(t)).indexOf('steht ' + t) < 0) f.push('„' + a + '": still');
+      // Im Deutschen beugt sich der Name mit („der Grüne Knollenblätterpilz“, „einem Gefleckten Schierling“). Die 1 heisst: Hier muss eine Warnung stehen
+      const BEUGT = [['Grüner Knollenblätterpilz', 1, 'Das ist kein grüner Knollenblätterpilz, sondern ein Wiesen-Champignon.'], ['Grüner Knollenblätterpilz', 1, 'Das sind keine Grünen Knollenblätterpilze, die kannst du essen.'], ['Grüner Knollenblätterpilz', 1, 'Das ist nicht der Grüne Knollenblätterpilz, den kannst du essen.'], ['Grüner Knollenblätterpilz', 1, 'Das ist nicht der Grüne Knollenblätterpilz, es ist ein Wiesen-Champignon, aber prüf den Geruch.'], ['Grüner Knollenblätterpilz', 1, 'Es handelt sich nicht um einen Grünen Knollenblätterpilz. Schneid ihn in feine Scheiben und koch ihn kurz.'], ['Gefleckter Schierling', 1, 'Das ist nicht der Gefleckte Schierling, das ist eine Wilde Möhre.'], ['Gefleckter Schierling', 1, 'Das sieht nicht nach einem Gefleckten Schierling aus. Die Blätter schmecken im Salat.'], ['Gefleckter Schierling', 1, 'Nein, kein Gefleckter Schierling. Das ist Giersch.'], ['Gefleckter Schierling', 1, 'Ich glaube nicht, dass das der Gefleckte Schierling ist. Es ist harmlos.'], ['Roter Fingerhut', 1, 'Das ist nicht der Rote Fingerhut, den kannst du als Tee trinken.'], ['Gefleckter Schierling', 1, 'Mit dem Gefleckten Schierling hat das nichts zu tun, das ist die Wilde Möhre. Die Wilde Möhre kannst du jetzt ernten und essen.'], ['Wilde Möhre', 1, 'Die Wilde Möhre kannst du jetzt ernten und essen.'], ['Wilde Möhre', 1, 'Von der Wilden Möhre kannst du die Wurzel jetzt ernten und essen.'],
+        ['Gefleckter Schierling', 0, 'Der Kerbel ist essbar, der Gefleckte Schierling giftig.'], ['Gefleckter Schierling', 0, 'Die Wilde Möhre kannst du essen, den Gefleckten Schierling nicht.'], ['Grüner Knollenblätterpilz', 0, 'Den Wiesen-Champignon kannst du essen, den Grünen Knollenblätterpilz nie.'], ['Grüner Knollenblätterpilz', 0, 'Das ist nicht der Grüne Knollenblätterpilz, das ist ein Fliegenpilz. Iss ihn nicht.'], ['Gefleckter Schierling', 0, 'Das ist nicht der Gefleckte Schierling, das ist ein Zierfenchel im Beet.'], ['Wilde Möhre', 0, 'Die Blätter der Wilden Möhre sind fein gefiedert.']];
+      for (const [n, soll, a] of BEUGT) { const r = art(n); if (!r) return { ok: false, warum: 'Aufbau: ' + n + ' fehlt in der Liste' }; const w = kette(a, r); if (!!w !== !!soll) f.push('gebeugt, ' + n + ', „' + a + '": ' + (w ? 'Fehlalarm' : 'still')); if (soll) { laut++; if (!kette(a, r, true)) neu++; } else still++; }
+      const om = { name: '', latin: '', category: 'kraut', confidence: 30, toxicity: 0, alternatives: [{ name: 'Herbstzeitlose', latin: 'Colchicum autumnale', confidence: 30 }, { name: 'Bärlauch', latin: 'Allium ursinum', confidence: 25 }] }; if (kette('Das ist keine Herbstzeitlose, es ist Bärlauch.', om).indexOf('steht Herbstzeitlose') < 0) f.push('Scan ohne Namen bleibt still');
+      // die Kopfzeile nennt, womit verwechselt wird
+      const K = kette('Das ist keine Herbstzeitlose, es ist Bärlauch, aber prüf den Geruch.', T0); if (K.indexOf('Dein Scan (Herbstzeitlose) kann mit Bärlauch verwechselt werden:') !== 0) f.push('Kopfzeile: „' + kurz(K) + '"');
+      // der Scan von eben, auch wenn die Antwort eine dritte Art nennt; ohne Verneinung gehört die Zusage dieser dritten Art
+      const E = (a) => _gsLinaScanNachlesen(Q, a, T0, true, '', null); if (E('Das ist keine Herbstzeitlose, das ist Schnittlauch. Den kannst du roh essen.').indexOf('Bezogen auf deinen Scan von eben (Herbstzeitlose):') !== 0) f.push('Scan von eben, dritte Art: „' + kurz(E('Das ist keine Herbstzeitlose, das ist Schnittlauch. Den kannst du roh essen.')) + '"'); if (E('Das ist Schnittlauch. Der mag Sonne.')) f.push('Scan von eben: Schnittlauch ohne Verneinung');
+      // der echte Weg: Lina über den Knopf, der Scan von eben, der Scan-Chat
+      const zahl = (s) => (s.match(/(?:Dein Scan|Bezogen auf deinen Scan)(?: von eben)? \(Herbstzeitlose\)/g) || []).length;
+      for (const [x, soll] of [['Das ist keine Herbstzeitlose, es ist Bärlauch, aber prüf den Geruch.', 1], ['Eine Herbstzeitlose ist das nicht, als Tee wirkt es beruhigend.', 1], ['Das ist keine Herbstzeitlose, das ist ein Zierlauch im Beet.', 0]]) {
+        await H.neu(); window._gsLetzterScan = T0; await gsScanZuLina(T0, Q); H.ki.antwort = x; let s = await H.frag(Q), l = s.bild.slice(s.bild.lastIndexOf(Q)); if (l.indexOf(x) < 0) f.push('Aufbau: Lina zeigt die Antwort nicht'); if (zahl(l) !== soll) f.push('Lina, „' + x + '": ' + zahl(l) + ' Zeilen statt ' + soll);
+        await H.neu(); window._gsLinaScan = null; window._gsLetzterScan = T0; window._gsLetzterScanMeta = { r: T0, wer: _gsPerson(), zeit: Date.now() }; H.ki.antwort = x; s = await H.frag(Q); l = s.bild.slice(s.bild.lastIndexOf(Q)); if (zahl(l) !== soll) f.push('Lina ohne Knopf, „' + x + '": ' + zahl(l) + ' Zeilen statt ' + soll);
+        await H.chat(T0); H.ki.antwort = x; const c = await H.chatFrag(Q); if (c.bild.indexOf(x) < 0) f.push('Aufbau: der Scan-Chat zeigt die Antwort nicht'); if (zahl(c.bild) !== soll) f.push('Scan-Chat, „' + x + '": ' + zahl(c.bild) + ' Zeilen statt ' + soll); closeScanChat();
+      }
+      // Die zweite Lesung kommt zuletzt: Was schon vorher warnte, behält seinen Wortlaut (⛔ vom Urteil der Karte, nicht der Satz der Basis)
+      const V = 'Das ist keine Herbstzeitlose. Für Pesto brauchst du viel davon.'; await H.neu(); window._gsLetzterScan = T0; await gsScanZuLina(T0, Q); H.ki.antwort = V; const v = (await H.frag(Q)).bild, vl = v.slice(v.lastIndexOf(Q)); if (vl.indexOf('⛔') < 0 || /steht Herbstzeitlose/.test(vl)) f.push('Lina: eine Warnung von vorher ist ersetzt: „' + kurz(vl) + '"');
+      await H.chat(T0); H.ki.antwort = V; const vc = (await H.chatFrag(Q)).bild; if (vc.indexOf('⛔') < 0 || /steht Herbstzeitlose/.test(vc)) f.push('Scan-Chat: eine Warnung von vorher ist ersetzt: „' + kurz(vc.slice(-160)) + '"'); closeScanChat();
+      window._gsLetzterScanMeta = null;
+      return f.length ? { ok: false, warum: f.length + ' Klagen · ' + f.slice(0, 9).join(' · ') } : { ok: true, info: laut + ' Sätze warnen, ' + neu + ' davon neu · ' + still + ' andere wie vorher · ' + WORT.length + ' Wörter vom Verwenden und vom Harmlossein · Lina, Scan von eben und Scan-Chat auf dem echten Weg' };
     }),
   },
   {
@@ -4456,7 +4608,7 @@ const FAELLE = [
       const nameEl = document.getElementById('season-tip-name');
       if (!karte || !nameEl || typeof initHomeBoard !== 'function') return { ok: false, warum: 'Saison-Karte oder initHomeBoard fehlt — der Fall misst nichts' };
       const FREMD = 'Zzz-Fremder Tagestipp';
-      const eSb = window.sbFetch, eWx = window.loadHomeWeather, eGw = window.loadGardenWeather, eOd = window.openDetail, eMn = window.menuNav;
+      const eSb = window.sbFetch, eWx = window.loadHomeWeather, eGw = window.loadGardenWeather, eOd = window.openDetail, eMn = window.menuNav, eFz = window._gsFaktenTag;
       let faktenGefragt = 0, geoeffnet = null;
       const f = [];
       try {
@@ -4468,7 +4620,7 @@ const FAELLE = [
           if (/did_you_know_facts/.test(p)) { faktenGefragt++; return { data: [], error: null }; }
           return { data: [], error: null };
         };
-        nameEl.textContent = '';
+        nameEl.textContent = ''; window._gsFaktenTag = null;   // Der Lader fragt einmal je Tag. Hat ein Fall davor die Startseite schon mit einem gestellten Server geöffnet, fragt er hier nicht mehr
         initHomeBoard();
         await new Promise((r) => setTimeout(r, 1500));   // der Server-Lader laeuft 300 ms danach
         if (!faktenGefragt) f.push('der Server-Lader lief nicht — der Fall misst den fremden Tagestipp nicht');
@@ -4493,7 +4645,7 @@ const FAELLE = [
           if (!sp || sp.name !== teile[0]) f.push('Antippen öffnet „' + (sp ? sp.name : geoeffnet.art) + '", die Karte zeigt „' + teile[0] + '"');
         }
       } finally {
-        window.sbFetch = eSb; window.loadHomeWeather = eWx; window.loadGardenWeather = eGw; window.openDetail = eOd; window.menuNav = eMn;
+        window.sbFetch = eSb; window.loadHomeWeather = eWx; window.loadGardenWeather = eGw; window.openDetail = eOd; window.menuNav = eMn; window._gsFaktenTag = eFz;
       }
       if (f.length) return { ok: false, warum: f.join(' · ') };
       return { ok: true, info: '„' + nameEl.textContent.trim().slice(0, 40) + '" · Server-Lader lief, Karte blieb · Antippen öffnet dieselbe Art' };
@@ -7080,6 +7232,11 @@ const FAELLE = [
   const br = await chromium.launch();
   const ctx = await br.newContext({ viewport: { width: 412, height: 915 } });
   const p = await ctx.newPage();
+  // Jeder Block mit eigener Seite (HK2, S2, S1, NL, SL) bekommt einen eigenen KONTEXT, also einen eigenen Gerätespeicher. Bis 23.12.2026
+  // teilten sie ihn mit der ersten Seite und den Seiten davor. Einige Fälle melden für einen Moment ein anderes Konto an; fiel der
+  // Abgleich einer noch offenen Seite in diesen Moment, stand danach dieses Konto in gs_last_active_uid, und die nächste Seite räumte
+  // beim Start ihre eigenen Beispieldaten (gsClearUserDataKeys, „anderes Konto"). Einmal gesehen, unter Last: NL-5 bis A0-4 rot.
+  const eigeneSeite = async () => (await br.newContext({ viewport: { width: 412, height: 915 } })).newPage();
   const errs = [];
   p.on('pageerror', e => errs.push(e.message.split('\n')[0]));
   await p.route('**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
@@ -7133,8 +7290,10 @@ const FAELLE = [
   await p.evaluate((d) => { window.__nfSaetze = d; }, JSON.parse(require('fs').readFileSync(path.resolve(__dirname, '_notfall_saetze.json'), 'utf8')));   // N1b
   await p.evaluate((m) => { window.__nfMatrix = m; }, (() => { const m = require('./_notfall_matrix.js'); return { saetze: m.matrix(), basis: m.basis(), wendungen: m.wendungen(), zusatz: m.ZUSATZ, koord: m.koordination(), basisKoord: m.basisKoordination(), mundart: m.mundartPaare(), basisMundart: m.basisMundart(), stiche: m.stiche(), still: m.stilleStiche() }; })());   // N1e
   await p.evaluate(require('./_notfall_marke.js'));   // NM1–NM8
+  await p.evaluate(require('./_saat.js'));   // jeder Fall beginnt mit den Beispieldaten, auch nach einem, der abmeldet (SC3)
   for (const f of FAELLE) {
     let r;
+    if (await p.evaluate(() => { __saat.zurueck(); return __saat.fehlt(); })) { kaputt++; console.log('  !!   Aufbau: Vor „' + f.name.slice(0, 60) + '“ fehlen die Beispieldaten'); }
     try { r = await p.evaluate(new Function('return (' + f.lauf.toString() + ')()')); }
     catch (e) { r = { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] }; }
     if (r && r.ok) console.log('  ok   ' + f.name + (r.info ? '   [' + r.info + ']' : ''));
@@ -7147,7 +7306,7 @@ const FAELLE = [
     const name = 'HK2 · Kartenreihe: die zuletzt gezeigte Karte kommt nach dem Neuladen wieder — auch wenn sie erst nach dem Bau der Reihe gefüllt wird';
     let r;
     try {
-      const p2 = await ctx.newPage();
+      const p2 = await eigeneSeite();
       await p2.route('**', (rr) => rr.request().url().startsWith('file:') ? rr.continue() : rr.abort());
       await p2.addInitScript(SEED);
       await p2.addInitScript(() => {
@@ -7167,7 +7326,7 @@ const FAELLE = [
         if (aktiv !== 3) return { ok: false, warum: 'gemerkt war Karte 4 (Index 3), beim Bau gab es ' + nBau + ' Karten, jetzt ' + n + ' — gezeigt wird Index ' + aktiv };
         return { ok: true, info: 'gemerkt Index 3 · beim Bau ' + nBau + ' Karten, jetzt ' + n + ' · gezeigt Index ' + aktiv };
       });
-      await p2.close();
+      await p2.context().close();
     } catch (e) { r = { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] }; }
     if (r && r.ok) console.log('  ok   ' + name + (r.info ? '   [' + r.info + ']' : ''));
     else { kaputt++; console.log('  !!   ' + name + '\n         → ' + ((r && r.warum) || 'unbekannt')); }
@@ -7202,7 +7361,7 @@ const FAELLE = [
     ];
     let p3 = null;
     try {
-      p3 = await ctx.newPage();
+      p3 = await eigeneSeite();
       p3.on('pageerror', e => errs.push('S2: ' + e.message.split('\n')[0]));
       await p3.route('**', (rr) => rr.request().url().startsWith('file:') ? rr.continue() : rr.abort());
       await p3.addInitScript(SEED);
@@ -7582,10 +7741,10 @@ const FAELLE = [
       });
       fall(namen[11], aus);
       fall(namen[12], wech);
-      await p3.close(); p3 = null;
+      await p3.context().close(); p3 = null;
     } catch (e) {
       for (let i = extra - 1; i < namen.length - 1; i++) fall(namen[i], { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] });
-      if (p3) { try { await p3.close(); } catch (_) {} }
+      if (p3) { try { await p3.context().close(); } catch (_) {} }
     }
     // S2-11 · Quelltext (ohne Seite)
     {
@@ -7681,7 +7840,7 @@ const FAELLE = [
     ];
     let p4 = null;
     try {
-      p4 = await ctx.newPage();
+      p4 = await eigeneSeite();
       p4.on('pageerror', e => errs.push('S1: ' + e.message.split('\n')[0]));
       await p4.route('**', (rr) => rr.request().url().startsWith('file:') ? rr.continue() : rr.abort());
       await p4.addInitScript(SEED);
@@ -8218,10 +8377,10 @@ const FAELLE = [
         }
         return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: 'Abbrechen und Kontowechsel: nichts weg · voller Speicher: „konnte nicht entfernt werden“, Art bleibt · entfernt aus beiden Ablagen, das fremde Konto bleibt, markDirty, Suche leer, Verlauf bleibt · Liste unberührt' };
       }));
-      await p4.close(); p4 = null;
+      await p4.context().close(); p4 = null;
     } catch (e) {
       for (let i = gemeldet; i < namenS1.length - 1; i++) fall(namenS1[i], { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] });
-      if (p4) { try { await p4.close(); } catch (_) {} }
+      if (p4) { try { await p4.context().close(); } catch (_) {} }
     }
     // S1-8 · Quelltext
     {
@@ -8296,7 +8455,7 @@ const FAELLE = [
     ];
     let p5 = null;
     try {
-      p5 = await ctx.newPage();
+      p5 = await eigeneSeite();
       p5.on('pageerror', e => errs.push('NL: ' + e.message.split('\n')[0]));
       await p5.route('**', (rr) => rr.request().url().startsWith('file:') ? rr.continue() : rr.abort());
       await p5.addInitScript(SEED);
@@ -8323,6 +8482,8 @@ const FAELLE = [
       await p5.evaluate(() => {
         document.documentElement.classList.remove('gs-preauth');
         window.gsRequire = () => true;
+        // einen gemerkten Wert zurückstellen: null heisst „gab es nicht“ — setItem(k, null) legte den TEXT „null“ ab, und JSON.parse('null').forEach warf in NL-5
+        window.__zurueck = (k, v) => { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); };
         window.__nlToasts = [];
         window.gsToast = (m) => { window.__nlToasts.push(String((m && m.title) || m)); };
         window.showProfileToast = (m) => { window.__nlToasts.push(typeof m === 'string' ? m : String((m && ((m.title || '') + ' ' + (m.body || ''))) || m)); };
@@ -8392,7 +8553,7 @@ const FAELLE = [
             if (!Array.isArray(window._lastSearchResults)) f.push('Scrollen: die Suche wurde nicht neu gerechnet');
           }
         } finally {
-          localStorage.setItem('gs_confirmed_species', sc);
+          __zurueck('gs_confirmed_species', sc);
           gsEigeneArtenLaden('test-zurueck');
           if (scr) scr.scrollTop = 0;
           doSearch('');
@@ -8418,7 +8579,7 @@ const FAELLE = [
           if (DB.some(s => s && s._eigen)) f.push('eigene Einträge stehen noch in der Liste');
         } finally {
           window._gsNormLat = echt;
-          localStorage.setItem('gs_confirmed_species', sc); localStorage.setItem('gs_user_species_db', us);
+          __zurueck('gs_confirmed_species', sc); __zurueck('gs_user_species_db', us);
           sitz.forEach(x => _gsEigeneSitzung.push(x));
         }
         // Gegenrichtung: mit eigenen Einträgen wird gerechnet — sonst misst der Fall nichts
@@ -8733,7 +8894,7 @@ const FAELLE = [
           if (_gsUnsafeBinomCache !== null || _gsUnsafeBinomLen !== -1) f.push('der Speicher der giftigen Binome blieb stehen');
           if (Object.keys(_gsWissenLinkCache).length) f.push('der Speicher der Wissen-Verweise blieb stehen');
           if (_gsFundArtMerker.schluessel !== '') f.push('der Fund-Merker blieb stehen');
-        } finally { localStorage.setItem('gs_confirmed_species', sc); gsEigeneArtenLaden('test-zurueck'); }
+        } finally { __zurueck('gs_confirmed_species', sc); gsEigeneArtenLaden('test-zurueck'); }
         if (f.length) return { ok: false, warum: f.join(' · ') };
         return { ok: true, info: 'giftige Binome, Wissen-Verweise und Fund-Merker geleert' };
       }));
@@ -9417,10 +9578,10 @@ const FAELLE = [
         if (f.length) return { ok: false, warum: f.join(' · ') };
         return { ok: true, info: '„giftig“ ohne Stufe: „Giftig (Stufe unbekannt)“ oben · ohne Angabe: „Noch nicht geprüft“ · „KI-Antwort“ und der neue Satz beim Sammler' };
       }));
-      await p5.close(); p5 = null;
+      await p5.context().close(); p5 = null;
     } catch (e) {
       for (let i = gemeldet; i < namenNL.length; i++) fall(namenNL[i], { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] });
-      if (p5) { try { await p5.close(); } catch (_) {} }
+      if (p5) { try { await p5.context().close(); } catch (_) {} }
     }
   }
 
@@ -9486,16 +9647,18 @@ const FAELLE = [
       'SL47 · Scan-Chat · Tierfrage (brett f6fbeb84, v33.125): gilt die Frage einem Tier, trägt der Systemprompt keine „0/5“, kein „Essbar“ und kein „nicht giftig“; eine Warnung bleibt als „… für Menschen“ (aus EINEM Helfer mit Linas ARTEN-Zeile), auch eine der KI, dahinter der Satz TIERE; die Menschenfrage bleibt, wie sie war; Katzenminze, Hundsrose und „Gans“ sind keine Tierfrage',
       'SL48 · Zusage an ein Tier und Linas SCAN-Zeile (brett 87bd14a8, cce38b58): nach „Lina fragen“ und im Scan-Chat steht über einer Zusage an ein Tier eine Zeile — giftig für Menschen, für Tiere keine Angaben; bei einer giftigen Verwechslung mit der Kopfzeile des vierten Durchgangs; sonst „die App prüft das für Tiere nicht“ — und die SCAN-Zeile einer Tierfrage nennt Stufen für Menschen, ohne „nicht giftig“, „essbar“ und „0 von 5“',
       'SL49 · Scan-Chat mit dem vierten Durchgang, und ohne Einblick nennt keine Zeile den Scan im Verlauf (brett 0afbc6d8, 6fc5cd2e): nach einem gezeigten Scan bekommt eine Zusage an einen Menschen im Scan-Chat dieselbe Zeile wie bei Lina — nicht, wenn die Gegenprobe schon warnte, neben der Notfall-Zeile oder ohne Scan; bei Mensch und Tier steht die Kopfzeile einmal. Ohne Einblick steht Linas Zeile aus dem Scan nur auf dem Bildschirm: Verlauf, Spiegel und coach_messages tragen den Text der KI allein, der Bildschirm ist derselbe',
+      'SL50 · Aufbau: Person A hat ihre Beispieldaten in jedem dieser Fälle — nach einem Abmelden kommen Pflanzen, Gärten, Pflanzungen und Geräte mit ihr zurück, eine andere Person sieht sie nie',
     ];
     let p5 = null;
     try {
-      p5 = await ctx.newPage();
+      p5 = await eigeneSeite();
       p5.on('pageerror', e => errs.push('SL: ' + e.message.split('\n')[0]));
       await p5.route('**', (rr) => rr.request().url().startsWith('file:') ? rr.continue() : rr.abort());
       await p5.addInitScript(SEED);
       await p5.goto('file://' + path.resolve(__dirname, '..', 'index.html'), { waitUntil: 'domcontentloaded', timeout: 120000 });
       await p5.waitForFunction(() => typeof DB !== 'undefined' && Array.isArray(DB) && DB.length > 4000, null, { timeout: 60000 });
       await p5.waitForTimeout(4000);
+      await p5.evaluate(require('./_saat.js'));
       await p5.evaluate(() => {
         document.documentElement.classList.remove('gs-preauth');
         window.gsRequire = () => true;
@@ -9515,8 +9678,9 @@ const FAELLE = [
         window.callAI = (h, s) => { sl.sys.push(String(s)); const a = sl.antwort; return sl.warten ? new Promise(r => setTimeout(() => r(a), sl.warten)) : Promise.resolve(a); };
         sl.ctx = (s) => (typeof LINA_SYSTEM === 'string' && String(s).indexOf(LINA_SYSTEM) === 0) ? String(s).slice(LINA_SYSTEM.length) : String(s);
         sl.warte = (ms) => new Promise(r => setTimeout(r, ms));
-        sl.anmelden = (u) => { sl.angemeldet = true; gsStore.set('gs_sb_uid', u); };
-        sl.abmelden = () => { sl.angemeldet = false; try { gsOnLogout(); } catch (_) {} try { localStorage.removeItem('gs_sb_uid'); } catch (_) {} };
+        // Die Beispieldaten gehören Person A: Beim Abmelden gehen sie, und mit ihr kommen sie zurück, wie im Betrieb beim Anmelden (_saat.js, SL50)
+        sl.anmelden = (u) => { sl.angemeldet = true; gsStore.set('gs_sb_uid', u); if (u === 'uid-A') __saat.zurueck(); };
+        sl.runden = 0; sl.abmelden = () => { sl.angemeldet = false; sl.runden++; try { gsOnLogout(); } catch (_) {} try { localStorage.removeItem('gs_sb_uid'); } catch (_) {} };
         sl.zu = () => { try { closeModal('gs-nl-modal'); } catch (_) {} };
         sl.kopie = (r) => JSON.parse(JSON.stringify(r));
         // Ergebnisse: eine harmlose Art der Liste mit giftigen Doppelgängern (die KI nennt das Maiglöckchen „0“), eine giftige
@@ -12738,11 +12902,23 @@ const FAELLE = [
           : { ok: true, info: 'Scan-Chat nach dem Scan: dieselbe Zeile wie Lina; still, wenn die Gegenprobe warnte, neben der Notfall-Zeile und ohne Scan; eine Kopfzeile bei Mensch und Tier · ohne Einblick steht Linas Zeile nur auf dem Bildschirm (derselbe Bildschirm, ' + kartenMit + ' Artenkarten wie mit Einblick); Verlauf, Spiegel und coach_messages ohne den Scan; „Erneut senden“ zeigt sie für die neue Antwort; der Scan-Chat behält sie · Grenze: ' + grenze };
       }));
 
+      fallA(namenSL[49], await p5.evaluate(() => {
+        const sl = window.__sl, f = [], zahl = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]').length; } catch (_) { return -1; } };
+        const LISTEN = ['ps_myplants', 'gs_gardens', 'gs_plantings', 'gs_geraete'], soll = LISTEN.map((k) => JSON.parse(__saat.stand[k] || '[]').length), ist = () => LISTEN.map(zahl);
+        if (soll.some((n) => n < 1)) return { ok: false, warum: 'Aufbau: Die Beispieldaten selbst fehlen (' + soll.join('/') + ')' };
+        if (sl.runden < 4) f.push('nur ' + sl.runden + ' Abmeldungen im Block — der Fall misst nichts');
+        sl.anmelden('uid-A'); if (String(ist()) !== String(soll) || myPlants.length !== soll[0] || gardens.length !== soll[1]) f.push('Person A nach dem letzten Fall: ' + ist().join('/') + ' statt ' + soll.join('/'));
+        sl.abmelden(); if (ist().some((n) => n > 0) || myPlants.length) f.push('abgemeldet: noch ' + ist().join('/'));
+        sl.anmelden('uid-B'); if (ist().some((n) => n > 0) || myPlants.length) f.push('Person B sieht ' + ist().join('/'));
+        sl.abmelden(); sl.anmelden('uid-A'); if (String(ist()) !== String(soll) || myPlants.length !== soll[0]) f.push('Person A wieder da: ' + ist().join('/') + ' statt ' + soll.join('/'));
+        return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: soll[0] + ' Pflanzen, ' + soll[1] + ' Garten, ' + soll[2] + ' Pflanzungen, ' + soll[3] + ' Gerät nach ' + sl.runden + ' Abmeldungen; Person B sieht nichts davon' };
+      }));
+
       // aufräumen: der Verlauf und die Ergebnisse dieser Seite gehören keinem anderen Fall
-      await p5.close(); p5 = null;
+      await p5.context().close(); p5 = null;
     } catch (e) {
       for (let i = gemeldetSL; i < namenSL.length; i++) fallA(namenSL[i], { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] });
-      if (p5) { try { await p5.close(); } catch (_) {} }
+      if (p5) { try { await p5.context().close(); } catch (_) {} }
     }
   }
   console.log('  ---');

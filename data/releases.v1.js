@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.134', date: '23.12.2026',
+      headline: 'Der Scan-Chat nennt die giftigen Verwechslungen deines Scans, und ohne Einblick geht Linas Warnzeile zu deinem Scan nicht an die KI',
+      summary: 'Scan-Chat (Brett 0afbc6d8): nach einem gezeigten Scan setzt er über eine Zusage dieselbe Zeile wie Lina („Dein Scan (…) kann mit … verwechselt werden:“ und die Warnung), wenn die Gegenprobe nichts fand und keine Notfall-Zeile steht. Lina ohne Einblick (Brett 6fc5cd2e): eine Zeile über der Antwort, die den Scan nennt, steht nur noch auf dem Bildschirm; Verlauf, Spiegel und gespeichertes Gespräch tragen den Text der KI allein, die nächste Frage geht ohne sie an die KI. Mit Einblick und ohne Scan bleibt alles wie vorher.',
+      user_summary: 'Fragst du im Scan-Chat, ob du eine gescannte Pflanze essen kannst, und die KI sagt ja, nennt der Chat jetzt wie Lina die giftigen Pflanzen, mit denen dein Scan verwechselt werden kann. Hast du Lina den Einblick in deine Daten entzogen, geht dein Scan auch nicht über eine Warnzeile an die KI.',
+      user_items: [
+        {emoji:'💬', bold:'Scan-Chat:', text:' sagt die KI nach einem Scan, du könntest die Pflanze essen, steht darüber jetzt dieselbe Warnung wie bei Lina: mit welchen giftigen Pflanzen dein Scan verwechselt werden kann.'},
+        {emoji:'🔒', bold:'Einblick aus:', text:' eine Warnzeile, die deinen Scan nennt, steht nur auf deinem Bildschirm. Mit der nächsten Frage geht sie nicht an die KI.'},
+      ],
+    },
+  {
     v: 'v33.133', date: '23.12.2026',
       headline: 'Heute, Pflanzenprofil, 3D-Modelle und ein ruhigerer Scanner — alles Fertige in einem Update',
       summary: 'Sammelstand aus den fertigen Arbeiten #405, #404, #398, #383, #380, #376 und #410. „Heute“: alle Pflege-Aufgaben an einem Ort, gruppiert nach überfällig, heute und diese Woche, mit derselben Zahl wie die Kachel. Pflanzenprofil: die aufgeklappte Karte hat fünf Abschnitte (Pflege, Verlauf, Standort, Notizen, Fotos). Aufgaben folgen der Saison, im Winter ruht das Düngen draussen. Mond: eine Rechnung für alle Anzeigen, als Tradition benannt. Region: folgt dem Standort oder fragt nach. Scanner: Zoom und Objektive so, wie das Gerät sie meldet; vor einem Wechsel wird die laufende Kamera geschlossen. 3D-Modelle: Bauplan der Gattung, kein Abbild der Art, mit Giftstufe und Verwechslungen auf jeder Karte und ohne Aussage zur Essbarkeit. 554 lateinische Namen, die GBIF nicht kennt, tragen einen Hinweis. Pflanzen-Stimme: die Pflanze sagt, was der Sensor heute gemessen hat, nie einen Befehl. „Mehr“ und die Seitenköpfe sind geordnet. Der Abgleich zwischen zwei Geräten verliert die Plan-Karte nicht mehr. Nicht geprüft: echte Telefone, die Baupläne durch eine Fachperson.',
