@@ -57,6 +57,7 @@
 | „Heute schon gespielt" | `localStorage.gs_dq_tag_<datum>` über `dqTodayKey()` / `dqGetToday()`; Deckel `GS_DQ_TAGE_MAX` | kein eigener Tagesschlüssel daneben — er müsste in `GS_USER_PREFIXES` und in den Deckel |
 | Abhaken („erledigt") | `p.tasks[key].lastDone` UND ein Eintrag in `p.diary` mit `source` — geschrieben von `gsQuickDone(id, key)` (dorthin gehen auch `doneTask`, die Fällig-Karte und der Kalender) und von `gsDoneAllDue()`; gelesen über `_gsTbAbgehakt(e)` (beide Merker) und `_gsTbTitel(e)` | nie `lastDone` setzen ohne Verlaufseintrag (der Knopf auf der Pflanzenkarte tat das bis v33.59), nie `e.source === 'quick_done'` an einer neuen Stelle, nie `e.title` roh anzeigen |
 | Notfall-Nummern | `GS_NOTFALL_NUMMERN` (145 · Ausland · 144 · 112, mit Prüfdatum; Quelle Tox Info Suisse) — gezeigt von `gsNotfallOeffnen()`, gefunden über `_gsMenuNotfallTrifft(q, tags)` | keine Nummer als Literal an einer neuen Stelle; kein Erste-Hilfe-Satz ohne Quelle; `_gsNotfallStufe` sagt Nein mit dem WORT `'keiner'` — den Zustand vergleichen, nicht die Wahrheit; seit v33.140 zwei Stufen, die zweite (`_gsNotfallMehr`) fügt nur hinzu — ein neues Wort nie ohne harmlose Sätze dazu in allen fünf Sprachen (`scan_check` N1b); was einen Alarm zurückhält, gilt für seine Wendung oder seinen Teilsatz, nie für den ganzen Satz (N1c, v33.144); eine fremde Verneinung gilt nur vor einem Wort derselben Sprache |
+| Der Satz bei „dringend“ (seit v33.151) | `_gsNotfallSatz(frage)` — Vergiftung: `notfall_sofort` (145 und 144); Stich oder Biss: Notruf 144; beim Tier die Tierarztpraxis und daneben 144, falls doch ein Mensch gemeint ist; gegessen UND gestochen bleibt beim Satz mit beiden Nummern. Wer gemeint ist, sagt `_gsNotfallStich(t)` | den Text an einer neuen Stelle selbst schreiben; eine Nummer ohne `GS_NOTFALL_NUMMERN`; „dringend“ mit „145“ gleichsetzen |
 | Messgrössen-Katalog | Supabase `metric_catalog` → `gs_metric_catalog` (nur bei Erfolg ersetzt, `gsMetricKatalogLaden`), Rückfall `GS_METRIC_KATALOG_START` | kein `if (metric === …)` im Code (OEKOSYSTEM-V1 §9) |
 | KI-Grenzen je Plan und Function (seit v33.59) | `KI_GRENZEN` in `supabase/functions/_shared/ki_tor.mjs` — Tageslimit je Plan, Gesamt- und Bilddeckel, Texte, `max_tokens`; gebucht über `kiTor` → `fn_ai_kontingent_reservieren` (Migration `20261110_sicherheit_ki_kontingent.sql`), zurück über `kiFreigeben`, wenn der Anbieter nicht gerechnet hat (`kiFreigabeNoetig`) | keine Zahl in einer `index.ts`; der Plan wird mit dem TOKEN der Person gelesen (mit Service-Role sieht `v_user_entitlements` keine Zeile — alles wäre still `free`); ein bezahlter Plan bekommt nie weniger als vorher (§3.4) |
 | Feste Fehlersätze des KI-Proxys (seit v33.59) | `KI_SAETZE` / `kiFehlerCode` in `ki_tor.mjs`; die App kennt die Typen in `GS_KI_PROXY_SAETZE` und zeigt den Satz des Servers (`_gsAiProxySatz`) | keinen Satz aus dem HTTP-Status raten („API Key ungültig" für ein gesperrtes Konto); ein neuer Typ steht in BEIDEN Listen — `sicherheit_check` 98_schluss_b hält sie gegeneinander |
@@ -2603,6 +2604,13 @@ rot; gegen den alten Proxy sind sechs der sieben Rand-Fälle rot.
 > Anleitung, bevor der Name in die Auslieferung ging. Wer ein Modell wechselt, liest
 > zuerst dessen Migrationsanleitung; der Name ist der kleinste Teil.
 >
+> **Und die FORM der Anfrage gehört dazu** (v33.151). Dieselbe Umstellung hat einen zweiten Bruch ausgelöst, den die Anleitung ebenfalls nennt und den
+> sechs Wochen niemand sah: Claude 4.6 und neuer lehnen eine Anfrage ab, die mit einer Zeile der KI endet (400, „The conversation must end with a user
+> message“). Nach einem erkannten Notfall endete Linas Anfrage genau so, denn der Block mit der Nummer steht schon hinter der Frage. Statt der Antwort kam
+> „Die KI antwortet gerade nicht“, ausgerechnet nach „Mein Kind hat Tollkirschen gegessen“. **Eine Attrappe, die auf alles antwortet, sieht keine abgelehnte
+> Anfrage** (dieselbe Lehre wie die Supabase-Attrappe, v33.59): Die in „Lina 32“ lehnt ab wie das Modell. Und `_gsKiVerlauf` ist die eine Rechnung für beide
+> Chats; der Scan-Chat hatte die halbe Regel (den Anfang) seit v33.58, Lina keine.
+>
 > **Darum steht vorn das Modell, für das die App gebaut ist** (Sonnet 4.6, der direkte
 > Nachfolger von 4.5: kein Nachdenken ohne Angabe, derselbe Tokenizer, dieselbe
 > Bildauflösung), und die neueren dahinter. Ein besseres Modell vorn ist eine
@@ -3525,6 +3533,36 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 >    2'500 zufällige Paare harmloser Mundart-Sätze lösen 179-mal aus, dieselben Paare auf Hochdeutsch 176-mal.
 > 5. **Die ehrliche Zahl ist die vom letzten Block, den man vor dem Messen schreibt.** Zwei neue Blöcke mit 55 Notfällen: 28 waren auf v33.144
 >    dringend, 42 mit der fertigen Fassung, 55 erst nach dem Nachtragen. Mundart hat keine Rechtschreibung; diese Liste ist nie fertig.
+>
+> **Eine Regel ist erst gemessen, wenn die harmlosen Sätze aus ihren EIGENEN Wörtern gebaut sind** (v33.151). „Wespenstich, der Hals schwillt zu“
+> brachte keine Nummer: Gegessen wurde nichts, und 87 von 240 fremden Stich-Sätzen waren dringend (Fund von Gift-Lina, gemessen von der Koordination).
+> Die neue Regel kannte nach drei Blöcken 107 Notfälle und löste bei 155 harmlosen Sätzen kein einziges Mal aus. Dann schrieb ich harmlose Sätze, in
+> denen ihre eigenen Wörter etwas anderes heissen, und 20 von 44 waren laut: „Meine Katze hat eine dicke Zecke am Hals“, „my snake plant looks a bit
+> yellow“ (`bit` ist auch „gebissen“), „macchie ovunque e le punte secche“ (`punta` ist auch die Spitze), „ajo picado para la garganta inflamada“
+> (gehackter Knoblauch), „mon rosier a des boutons partout“ (Knospen). Fünf Regeln:
+> 1. **Harmlose Sätze, die kein Wort der Regel enthalten, messen sie nicht.** Zu jedem Wort einer Liste gehört ein harmloser Satz MIT diesem Wort. Für
+>    die Kreuzung gibt es zwei Matrizen: Stich × Anzeichen (780 Zellen, jede dringend) und Insekt × Garten (3'680 Zellen, keine laut).
+> 2. **Ein Wort aus einer Fremdsprache zählt in der Form, die nur eines heisst:** „ha punto“, „punta da una vespa“, „le picó“, nicht „punto“ und „pico“.
+> 3. **Eine Liste beweist sich selbst, und der Prüfstand zählt die Listen aus dem Code.** „N1g“ nimmt jede einzeln weg; fehlt dann kein Notfall und wird
+>    kein harmloser Satz laut, ist sie überflüssig oder ihr Satz fehlt. So fiel eine Liste weg, und drei bekamen ihren Satz.
+> 4. **Ein Zeichen am Leib neben einem Giftnamen ist noch keine Vergiftung.** „Ich habe Kopfweh, wann schneide ich die Eibe?“ war mit dem ersten Entwurf
+>    dringend, 126 von 1'152 solchen Sätzen wurden lauter. Es braucht, dass jemand mit dem Gift zu tun hatte (`r.ausgesetzt`).
+> 5. **Die Nummer gehört zum Grund.** Bei einer Schwellung im Hals hilft 144, nicht Tox Info Suisse, und bei einem Hund die Tierarztpraxis. „Dringend“ war
+>    bis dahin ein anderes Wort für „145“; seither schreibt den Satz eine Funktion, die weiss, was passiert ist.
+>
+> Die ehrliche Zahl: Fünf Blöcke mit 131 neuen Notfällen, jeder vor dem Messen geschrieben, waren zu 66 % dringend (auf v33.147 zu 19 %), der letzte zu
+> 75 %. Eine Wortliste holt nicht jeden Satz ein; darum sagt die App im Zweifel, dass man anrufen soll.
+>
+> **„Gilt für jeden künftigen Weg“ heisst: Zuerst die vorhandenen zählen** (v33.151). Seit v33.30 steht hier, die Regeln für Lina gälten „für jeden künftigen
+> Freitext-Weg“. Den vorhandenen hat niemand gezählt: Der Sprachmodus „Hey GreenScan“ (v25.24) fragte die KI ohne Notfallnummer und ohne Gegenprobe, und seine
+> Saison-Abfrage schnappte sich jeden Satz mit „pflanz“ und „jetzt“. „Mein Kind hat eine Pflanze gegessen und jetzt ist ihm schlecht“ ergab „Im Dezember sind diese
+> Aufgaben dran“. Gefunden hat es die Frage „auf welchen Wegen kann jemand das noch sagen?“, kein Prüfstand. Seither liest `scan_check` N1h die Wege aus der
+> laufenden Seite (jede Funktion mit `callAI`), und jeder steht in einer von zwei Listen: kennt den Notfall, oder ein Satz, warum dort niemand mit ihr spricht.
+>
+> **Mundart hat keine Rechtschreibung, aber einen Klang** (v33.151). Von 312 Mundart-Notfällen, die 18 fremde Schreiber schrieben, blieben auf v33.147
+> 78 still. Bei 44 fehlte nur ein Wort, oft in einer neuen Schreibweise („gschwulle“, „gschwullä“, „gschwoue“). Statt jede Schreibweise zu sammeln, gibt ein
+> Lautschlüssel dem Mundartwort und dem hochdeutschen Wort denselben Schlüssel. Er sucht nur in einem geschlossenen Wortschatz, und was selbst ein
+> hochdeutsches Wort ist, bleibt stehen: „d Hälfte“ ist nicht „hilft“. Von 256 Schreibweisen in der Sammlung hängen 84 allein am Schlüssel.
 >
 > **Ein Vorgabewert, den niemand geprüft hat, sieht aus wie eine Messung** (v33.142). 1'383 von 4'570 Einträgen stammen aus
 > einer Buch-Einlese, alle mit `tox: 0`, darunter Tabak, Kaiserkrone und die Gelbe Narzisse. v31.90 hatte sie als `_unverified` markiert

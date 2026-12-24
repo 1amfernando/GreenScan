@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.150.20261224">
+<meta name="app-version" content="33.151.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -90398,6 +90398,19 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.151', date: '24.12.2026',
+      headline: 'Lina erkennt gefährliche Stiche und Bisse',
+      summary: 'Sicherheit: „Wespenstich, der Hals schwillt zu“ brachte bis jetzt keine Nummer. Jetzt steht der Notruf 144 sofort da, bei einem Tier die Tierarztpraxis: für Wespen, Bienen, Hornissen, Bremsen, Zecken und Schlangen, in Lina, im Scan-Chat und im Chat ohne Internet. Ein Stich, der nur juckt, bringt keinen Alarm. Dazu versteht Lina Notfälle auf Mundart auch in ungewohnter Schreibweise und erkennt Rauch, Gas, Medikamente und verschluckte Knopfbatterien. Der Sprachmodus „Hey GreenScan“ kannte bisher gar keinen Notfall; jetzt zeigt er die Nummer zum Antippen und warnt vor falschen Zusagen wie der Chat. Und nach der Nummer kommt jetzt auch wieder Linas Antwort: Bisher stand dort „Die KI antwortet gerade nicht“. Lina erkennt nicht jeden Satz: Ruf im Zweifel an.',
+      user_summary: 'Schwillt nach einem Stich der Hals oder das Gesicht an, zeigt Lina sofort den Notruf 144.',
+      user_items: [
+        {emoji:'🐝', bold:'Stich oder Biss:', text:' „Wespenstich, der Hals schwillt zu“ zeigt sofort den Notruf 144, bei einem Tier die Tierarztpraxis.'},
+        {emoji:'🎙️', bold:'Auch gesprochen:', text:' „Hey GreenScan“ erkennt jetzt Notfälle und zeigt die Nummer zum Antippen.'},
+        {emoji:'🗣️', bold:'Mehr Mundart:', text:' Schreib, wie du sprichst. Lina versteht jetzt viel mehr Schreibweisen.'},
+        {emoji:'💬', bold:'Antwort nach der Nummer:', text:' Lina hilft nach einem erkannten Notfall jetzt auch mit Worten weiter.'},
+        {emoji:'📞', bold:'Im Zweifel anrufen:', text:' Lina erkennt nicht jeden Satz. 144 und 145 sind rund um die Uhr da.'},
+      ]
+  },
+  {
     v: 'v33.150', date: '24.12.2026',
       headline: 'Lina und „Saison“: drei Lücken bei Gift und Tieren geschlossen',
       summary: 'Sicherheit: Fragst du Lina, was dein Hund im Wald fressen darf, gibt sie aus deinen Funden kein „sammelbar“ und kein „nur nach Pilzkontrolle“ mehr weiter; das gilt für Menschen. Sie nennt nur noch, was giftig ist, und weiss bei jeder Tierfrage, dass unsere Artenliste für Tiere keine Angaben führt. Die Mitteilung „… hat jetzt Saison!“ nennt dieselbe Art wie „Jetzt sammeln“ auf der Startseite; bisher konnte sie einen Pilz oder eine geschützte Art nennen. Und wenn Lina einen Termin oder eine Notiz mit einer falschen Essbarkeit einträgt, warnt die Rückfrage vorher.',
@@ -90616,16 +90629,6 @@ window.GS_RELEASES = [
         {emoji:'🔍', bold:'Nach einem Scan:', text:' fragst du Lina zu einer gescannten Pflanze, ob dein Tier sie fressen darf, bekommt die KI kein „nicht giftig“ und kein „essbar“ mehr mit, denn diese Angaben gelten für Menschen.'},
       ],
     },
-  {
-    v: 'v33.128', date: '23.12.2026',
-      headline: 'Huflattich und Natternkopf sind nicht essbar — und ein Pilzname sagt nicht mehr „Essbar“',
-      summary: 'Giftlinie (Koordination 2, Brett 3ba5; Brett f82001e0): Huflattich (P016, H033) und Natternkopf (P118) enthalten Pyrrolizidinalkaloide und stehen jetzt in jedem Eintrag als nicht essbar, mit Warnung statt Verwendungsvorschlag; die beiden anderen Huflattich- und Natternkopf-Einträge taten das schon. Der Perlpilz-Eintrag PI446 hiess „Perlpilz (Essbar)“ — ein Name mit Zusage, obwohl der Pilz roh giftig ist — und heisst jetzt „Rötender Perlpilz“. Nur die vorsichtige Richtung: drei Einträge weniger essbar, keine Giftstufe gesenkt, keine Id entfällt. Eigenes Wissen, nicht von einer Fachperson geprüft.',
-      user_summary: 'Huflattich und Natternkopf sind nicht zum Essen gedacht, sie enthalten Stoffe, die die Leber schädigen können. Und der Perlpilz heisst nicht mehr „Perlpilz (Essbar)“.',
-      user_items: [
-        {emoji:'🌼', bold:'Huflattich und Natternkopf:', text:' nicht essen. Beide enthalten Pyrrolizidinalkaloide, die die Leber schädigen können; die Einträge sagen es jetzt überall.'},
-        {emoji:'🍄', bold:'Perlpilz:', text:' roh ist er giftig, nur gut gekocht essbar. Der Eintrag heisst nicht mehr „Perlpilz (Essbar)“, sondern „Rötender Perlpilz“.'},
-      ],
-    },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -90836,7 +90839,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.150';
+var GS_VERSION = 'v33.151';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

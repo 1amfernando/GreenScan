@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.128', date: '23.12.2026',
+      headline: 'Huflattich und Natternkopf sind nicht essbar — und ein Pilzname sagt nicht mehr „Essbar“',
+      summary: 'Giftlinie (Koordination 2, Brett 3ba5; Brett f82001e0): Huflattich (P016, H033) und Natternkopf (P118) enthalten Pyrrolizidinalkaloide und stehen jetzt in jedem Eintrag als nicht essbar, mit Warnung statt Verwendungsvorschlag; die beiden anderen Huflattich- und Natternkopf-Einträge taten das schon. Der Perlpilz-Eintrag PI446 hiess „Perlpilz (Essbar)“ — ein Name mit Zusage, obwohl der Pilz roh giftig ist — und heisst jetzt „Rötender Perlpilz“. Nur die vorsichtige Richtung: drei Einträge weniger essbar, keine Giftstufe gesenkt, keine Id entfällt. Eigenes Wissen, nicht von einer Fachperson geprüft.',
+      user_summary: 'Huflattich und Natternkopf sind nicht zum Essen gedacht, sie enthalten Stoffe, die die Leber schädigen können. Und der Perlpilz heisst nicht mehr „Perlpilz (Essbar)“.',
+      user_items: [
+        {emoji:'🌼', bold:'Huflattich und Natternkopf:', text:' nicht essen. Beide enthalten Pyrrolizidinalkaloide, die die Leber schädigen können; die Einträge sagen es jetzt überall.'},
+        {emoji:'🍄', bold:'Perlpilz:', text:' roh ist er giftig, nur gut gekocht essbar. Der Eintrag heisst nicht mehr „Perlpilz (Essbar)“, sondern „Rötender Perlpilz“.'},
+      ],
+    },
+  {
     v: 'v33.127', date: '23.12.2026',
       headline: 'Die Weissfichte ist neu in der Artenliste — die Art hinter der Zuckerhutfichte',
       summary: 'Die Zuckerhutfichte ist die Sorte „Conica“ der Weissfichte (Picea glauca); die Liste führt Arten, keine Sorten, deshalb steht jetzt die Weissfichte drin und nennt die Zuckerhutfichte in der Beschreibung. Hoya compacta kommt nicht dazu: es ist eine Sorte der Wachsblume (Hoya carnosa), die schon dreimal in der Liste steht. Jetzt 3\u2019369 Arten in 4\u2019570 Einträgen. Nicht giftig, nicht essbar; Angaben aus eigenem Wissen, nicht von einer Fachperson geprüft. Gemessen: keine bisherige Marke und keine Sperre ändert sich.',

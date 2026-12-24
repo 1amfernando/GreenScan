@@ -549,6 +549,21 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Rückfrage gar nicht. Jetzt steht die Warnung in der Rückfrage („Trotzdem eintragen“, rot), auch für eine nur genannte Pflanze und wenn
     nur die Frage sie nennt; eine neue Pflanze kommt bei einer Warnung ohne Linas Notiz dazu. `_gsLinaSicherheit` ist unverändert.
     9 Gegenproben rot.
+20v3. ✅ v33.151 — Stich und Biss, Mundart in jeder Schreibweise (`scan_check` N1f, N1g) — **„Wespenstich, der Hals schwillt zu“ brachte keine Nummer**,
+    und wo eine kam, war es die 145 für Vergiftungen. Jetzt steht der Notruf 144 da, beim Tier die Tierarztpraxis: Wespe, Biene, Hornisse, Bremse, Zecke
+    und Schlange, in fünf Sprachen und auf Mundart. Gemessen: 780 Zellen Stich × Anzeichen, alle dringend (vorher 202); 3'680 Gartensätze mit Insekt und
+    333 harmlose Sätze bleiben still. Neue Sätze, vor dem Messen geschrieben: 86 von 131 dringend, vorher 25. Dazu Mundart über den Klang (78 fremde Sätze,
+    die still waren, alle dringend), Rauch und Gas, Medikamente, Knopfbatterien, Putzmittel auf der Haut. Gegen v33.147 ist kein Satz leiser (117'442).
+    46 Gegenproben rot. Offen: Das Notfall-Fenster aus der Menü-Suche nennt weiter die 145 zuerst.
+20v4. ✅ v33.151 — Nach der Notfallnummer kommt wieder Linas Antwort (`sensor_check` „Lina 32“) — bei jedem erkannten Notfall stand unter der Nummer
+    „⚠️ Die KI antwortet gerade nicht“. Der Block mit der Nummer steht im Gespräch hinter der Frage, die Anfrage endete also mit einer Zeile der KI, und Claude
+    4.6 und neuer lehnen das ab (400). Seit v33.58 (11.11.2026) so, von keinem Prüfstand bemerkt: Jede Attrappe der KI antwortete auf alles. Jetzt gibt es eine
+    Rechnung für Lina und den Scan-Chat (`_gsKiVerlauf`): Was an die KI geht, beginnt und endet mit einer Zeile der Person.
+20v5. ✅ v33.151 — „Hey GreenScan“ kennt den Notfall (`scan_check` N1h) — auf „Mein Kind hat eine Pflanze gegessen und jetzt ist ihm schlecht“ las der Sprachmodus
+    die **Gartenaufgaben des Monats** vor („Pflanz…“ und „jetzt“ genügten), und „Ja, Maiglöckchen kannst du essen“ ohne ein Wort der Warnung. Jetzt kommt der
+    Notfall zuerst und ohne KI: derselbe Satz wie in Lina, die Nummern zum Antippen, vorgelesen Ziffer für Ziffer. Die Antwort der KI geht durch dieselben Prüfungen
+    wie in den Chats (`_gsAntwortWarnung`), steht ganz da statt nach 140 Zeichen abgeschnitten, und Gartenaufgaben gibt es nur auf eine Saison-Frage, zum gefragten
+    Monat. 15 Gegenproben rot. N1h führt die Liste aller 23 Funktionen, die die KI fragen.
 
 ## Offen — Suche
 
