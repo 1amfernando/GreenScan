@@ -1,0 +1,453 @@
+[
+  {
+    "id": "FD1203",
+    "lat": "Xanthium strumarium",
+    "name": "Spitzklette",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [
+      {
+        "name": "NC State Extension · Xanthium strumarium",
+        "url": "https://plants.ces.ncsu.edu/plants/xanthium-strumarium/",
+        "abgerufen": "2026-12-24",
+        "sagt": "Poison Severity: High Poison Symptoms: Poisoning leads to vomiting, weakness, muscular spasms and sometimes coma and death of the animal."
+      }
+    ],
+    "abgleich": [
+      "NC_State"
+    ],
+    "grund": "Die konkrete Symptombeschreibung betrifft Tiere. Keine Übertragung auf Menschen."
+  },
+  {
+    "id": "FD1204",
+    "lat": "Xanthium italicum",
+    "name": "Spitzklette",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1205",
+    "lat": "Madia sativa",
+    "name": "Madie",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1206",
+    "lat": "Bidens connatus",
+    "name": "Zweizahn",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1207",
+    "lat": "Bidens frondosus",
+    "name": "Zweizahn",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1208",
+    "lat": "Bidens tripartitus",
+    "name": "Zweizahn",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1209",
+    "lat": "Bidens radiatus",
+    "name": "Zweizahn",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1210",
+    "lat": "Helianthus annuus",
+    "name": "Sonnenblume",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [
+      "NC_State"
+    ],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1211",
+    "lat": "Helianthus Dahlia variabilis",
+    "name": "Sonnenblume",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD1212",
+    "lat": "Filago germanica",
+    "name": "Filzkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1213",
+    "lat": "Filago apiculata",
+    "name": "Filzkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1214",
+    "lat": "Filago spathulata",
+    "name": "Filzkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1215",
+    "lat": "Filago gallica",
+    "name": "Filzkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1216",
+    "lat": "Filago minima",
+    "name": "Filzkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1217",
+    "lat": "Gnaphalium supinum",
+    "name": "Ruhrkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1218",
+    "lat": "Gnaphalium silvaticum",
+    "name": "Ruhrkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1219",
+    "lat": "Gnaphalium uliginosum",
+    "name": "Ruhrkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1220",
+    "lat": "Gnaphalium luteo-album",
+    "name": "Ruhrkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1221",
+    "lat": "Gnaphalium margaritaceum",
+    "name": "Ruhrkraut",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1222",
+    "lat": "Artemisia maritima",
+    "name": "Beifuß",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1223",
+    "lat": "Artemisia laciniata",
+    "name": "Beifuß",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1224",
+    "lat": "Artemisia pontica",
+    "name": "Beifuß",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1225",
+    "lat": "Artemisia scoparia",
+    "name": "Beifuß",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1226",
+    "lat": "Artemisia camphorata",
+    "name": "Beifuß",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1227",
+    "lat": "Matricaria Chrysanthemum inodorum",
+    "name": "Kamille",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD1228",
+    "lat": "Matricaria inodora",
+    "name": "Kamille",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1229",
+    "lat": "Matricaria Chrysanthemum chamomilla",
+    "name": "Kamille",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD1230",
+    "lat": "Chrysanthemum Leucanthemum vulgare",
+    "name": "Wucherblume",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen. Zuerst den eingelesenen Namen prüfen."
+  },
+  {
+    "id": "FD1231",
+    "lat": "Petasites officinalis",
+    "name": "Pestwurz",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1232",
+    "lat": "Petasites niveus",
+    "name": "Pestwurz",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1233",
+    "lat": "Petasites spurius",
+    "name": "Pestwurz",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1234",
+    "lat": "Petasites tomentosus",
+    "name": "Pestwurz",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1235",
+    "lat": "Cirsium lanceolatum",
+    "name": "Kratzdistel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1236",
+    "lat": "Cirsium silvaticum",
+    "name": "Kratzdistel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1237",
+    "lat": "Cirsium bulbosum",
+    "name": "Kratzdistel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1238",
+    "lat": "Cirsium anglicum",
+    "name": "Kratzdistel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1239",
+    "lat": "Cirsium canum",
+    "name": "Kratzdistel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1240",
+    "lat": "Cirsium pannonicum",
+    "name": "Kratzdistel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1241",
+    "lat": "Carduus tenuiflorus",
+    "name": "Distel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  },
+  {
+    "id": "FD1242",
+    "lat": "Carduus personata",
+    "name": "Distel",
+    "ergebnis": "kein_beleg",
+    "stufe_quelle": null,
+    "uses_gefaehrlich": false,
+    "belege": [],
+    "abgleich": [],
+    "grund": "Kein eindeutiger artbezogener Beleg zur Verzehrgiftigkeit in den geprüften Quellen."
+  }
+]
