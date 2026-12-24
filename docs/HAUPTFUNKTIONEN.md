@@ -511,7 +511,7 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     `_gsToxOffen`. Lina bekommt „Giftigkeit nicht geprüft“ und den Auftrag, eine bekannte Giftwirkung kurz zu nennen; bei einem Namen mit
     beidem steht „davon 7 geprüft (nicht giftig, essbar); bei 19 Giftigkeit nicht geprüft“ (Rose; vorher „alle nicht giftig, alle essbar“). Im Quiz kommen ungeprüfte
     Arten nicht mehr vor; geübte Karten bleiben, ausser zu Giftstufe und Essbarkeit. In „Essbare“ stehen 68 Einträge weniger.
-    Nicht angefasst: der Sammelsatz „… je nach Art verwendbar“ auf der Artenseite (gehört der Mac-Sitzung) und die Daten selbst.
+    Nicht angefasst: der Sammelsatz „… je nach Art verwendbar“ auf der Artenseite (seit v33.161 weg, 20v12) und die Daten selbst.
 20v. ✅ v33.144 — Notfall-Erkennung nachgeschärft (`scan_check` N1c, N1e) — **die Gegenprobe der Koordination fand Fehlalarme und Lücken**: von ihren
     77 harmlosen Beispielen bekamen 68 „SOFORT 145“, jetzt vier (zwei halbe Sätze vom Tippen, zwei könnten ein Notfall sein); von ihren 50 übersehenen Notfällen
     sind 44 dringend, sechs bekommen die ruhige Zeile. An 120 neuen Notfällen, gemessen vor dem Anpassen, 109 dringend (vorher 105), an 120
@@ -577,6 +577,10 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
 20v11. ✅ v33.155 (`scan_check` N1f, N1g) — Notfall: Bisse (Spinne, Ameise, Hund, unbekanntes Tier), Skorpion, Qualle, Rauch nach einem Brand, getrunkene Farbe, „nicht richtig Luft“, mehr Mundart.
     90 von 107 Sätzen, die nach v33.151 still waren, bringen die Nummer. „Pizza“ gilt nicht mehr als Pilz (brett eeb379dd). An fremden Sätzen ändert sich wenig (286 → 284 von 500
     still); dort hilft die Marke der KI (v33.152) oder eine andere Bauform. 140 Gegenproben rot.
+20v12. ✅ v33.161 (`scan_check` NG2, `offline_check` 23b) — **Was niemand geprüft hat, wird nicht zum Essen empfohlen.** Auf 1'383 Einträgen aus der Buch-Einlese stand
+    „Junge Blätter, Blüten oder Samen je nach Art verwendbar“, auch beim Tabak (Eilauftrag G-04 der Koordination). Jetzt steht dort „Zur Verwendung liegt keine geprüfte
+    Angabe vor.“, auf der Artenseite, im Chat ohne Internet und auf der Scan-Karte. Dieselbe Korrektur läuft jetzt auch, wenn die Liste erst im zweiten Versuch lädt. 10
+    Gegenproben, jede einzeln rot. Rest: vier Buch-Beschreibungen nennen eine Gemüse- oder Salatpflanze, die eine andere Art meint (FD0013, FD0014, FD0098, FD0543).
 
 ## Offen — Suche
 

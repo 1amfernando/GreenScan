@@ -667,3 +667,9 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
 - **23.12.2026 (v33.142)** Ein strengeres Sieb kann etwas wegwerfen, das jemand sich erarbeitet hat: mit ungeprueften Arten aus dem Quiz
   loeschte „Ueben“ beim naechsten Laden auch die Karten zu Name und Latein (`gsTrainingLaden` raeumt, was `_gsQuizArt` nicht kennt).
   Jetzt gehen nur die zwei Fragen, deren Antwort niemand kannte. Wer ein Praedikat verschaerft, sucht zuerst, wer damit LOESCHT.
+- **24.12.2026 (v33.161)** Eine Korrektur, die an einer Angabe haengt, wirkt nur dort, wo jemand die Angabe geprueft hat. v31.89 nahm „Junge Blaetter,
+  Blueten oder Samen je nach Art verwendbar“ von den Arten mit Giftstufe ab 2. Bei 1'383 Eintraegen hatte niemand die Stufe geprueft: dort blieb der
+  Satz stehen, auch bei Tabak und Gelber Narzisse. Regel: ein Satz, der wortgleich auf ueber tausend Eintraegen steht, sagt ueber keinen etwas. Er geht
+  ueberall, nicht nur dort, wo eine zweite Angabe ihm widerspricht.
+- **24.12.2026 (v33.161)** „Ein zweiter Ladeweg ruft JEDE Aufbereitung des ersten“ steht seit v33.48 da, und er rief eine von zweien: die andere war eine
+  Funktion ohne Namen im Kopf der Seite. Kam die Liste im zweiten Versuch, stand auf Eisenhut „verwendbar“. Wer die Regel anwendet, ZAEHLT die Aufbereitungen.

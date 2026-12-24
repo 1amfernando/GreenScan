@@ -155,6 +155,14 @@ Noch nicht geprüft
 Dieselbe Sorte wie „verwendbar" neben „nicht essen". Bei ungeprüften,
 nicht-giftigen Einträgen steht dort jetzt **„❔ Einstufung offen"**.
 
+**Und der Satz selbst blieb bis v33.161 stehen.** v31.90 markierte die 1'383
+Einträge als ungeprüft, nahm ihnen aber nur die Plaketten. Unter „Verwendung"
+stand weiter „Junge Blätter, Blüten oder Samen je nach Art verwendbar", auch
+beim Tabak, bei der Gelben Narzisse und bei der Kaiserkrone. Jetzt steht dort
+„Zur Verwendung liegt keine geprüfte Angabe vor." Die Daten in
+`data/plants.v1.js` sind unverändert; ersetzt wird beim Laden, auf beiden
+Ladewegen (`gsArtenKorrigieren`, `scan_check` NG2).
+
 ## 5 · Was ich Fernando vorschlage
 
 1. **Nicht ausfüllen, sondern prüfen.** Eine Stichprobe der 1'276 Einträge
