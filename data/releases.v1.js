@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.146', date: '24.12.2026',
+      headline: 'Lina warnt öfter, wenn eine Antwort Gift verharmlost',
+      summary: 'Sicherheit: Linas Gift-Gegenprobe las bisher vor allem Zusagen zum Essen. Neu warnt sie auch oft, wenn eine Antwort eine giftige Art zum Sammeln freigibt, sie harmlos nennt oder auf „Ist das giftig?“ nur „Nein“ sagt, und sie kennt viele Pflanzennamen auf Französisch, Italienisch, Englisch und Spanisch. Das gilt im Gespräch mit Lina, im Scan-Chat und auf Linas Karten. Gemessen an 600 neuen Frage-Antwort-Paaren: Bei 97 von 200 falschen Entwarnungen kommt eine Warnung (vorher 13), bei harmlosen Antworten einmal zu Unrecht. Jede zweite falsche Entwarnung bleibt also ohne Hinweis. Prüfstand: sensor_check „Lina 28“.',
+      user_summary: 'Lina ist vorsichtiger bei giftigen Pflanzen. Sie erkennt nicht jede falsche Antwort: Iss nur, was du sicher bestimmt hast, und ruf bei Verdacht auf eine Vergiftung Tox Info Suisse an (Telefon 145).',
+      user_items: [
+        {emoji:'⚠️', bold:'Mehr Warnungen:', text:' Nennt eine Antwort eine giftige Pflanze harmlos oder gibt sie zum Sammeln frei, steht öfter ein Hinweis darüber.'},
+        {emoji:'🌍', bold:'Mehr Sprachen:', text:' Lina kennt dabei jetzt viele Giftpflanzen auch unter ihrem französischen, italienischen, englischen und spanischen Namen.'},
+      ]
+  },
+  {
     v: 'v33.145', date: '24.12.2026',
       headline: 'Die Android-App sagt dir, wenn es eine neue Version gibt',
       summary: 'Android-App: Sie trägt ihre Fassung im Paket und merkte bisher nichts von einer neueren. Jetzt fragt sie green-scan.ch kurz nach dem Start und beim Zurückkommen, höchstens alle sechs Stunden, welche Version dort liegt. Ist sie neuer, erscheint ein Hinweis mit „Herunterladen“, dazu eine Zeile in den Einstellungen. Übertragen wird dabei nichts über dich. Im Browser ändert sich nichts, dort kommen Updates wie bisher von selbst. Prüfstand: apk_check P9 und A10.',

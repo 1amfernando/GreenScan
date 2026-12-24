@@ -136,8 +136,8 @@ const FAELLE = [
     name: 'GPS-Track · -1 und Meldung, der Live-Stand bleibt liegen',
     lauf: () => {
       if (typeof _gsTrackSaveTrack !== 'function') return { ok: false, warum: '_gsTrackSaveTrack fehlt' };
-      const pts = []; for (let i = 0; i < 12; i++) pts.push({ lat: 46.8 + i * 0.0005, lng: 8.2 + i * 0.0005, ts: 1700000000000 + i * 10000, t: 1700000000000 + i * 10000 });
-      __voll(true); let r; try { r = _gsTrackSaveTrack({ points: pts, start: pts[0].ts, end: pts[pts.length - 1].ts }); } catch (e) { __voll(false); return { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] }; } __voll(false);
+      const pts = []; for (let i = 0; i < 12; i++) pts.push({ ll: [46.8 + i * 0.0005, 8.2 + i * 0.0005], alt: null, t: 1700000000000 + i * 10000 });
+      __voll(true); let r; try { r = _gsTrackSaveTrack({ points: pts, ts: pts[0].t, end: pts[pts.length - 1].t }); } catch (e) { __voll(false); return { ok: false, warum: 'Ausnahme: ' + e.message.split('\n')[0] }; } __voll(false);
       if (!__VOLL_LOG.some(k => k === 'gs_gpx_tracks')) return { ok: false, warum: 'kein Schreibversuch auf gs_gpx_tracks (Rückgabe ' + String(r) + ')' };
       if (r !== -1) return { ok: false, warum: 'liefert ' + String(r) + ' statt -1 — der Track gilt als gespeichert' };
       if (!__TOASTS.some(t => /nicht gespeichert|Speicher voll/i.test(t))) return { ok: false, warum: 'keine Meldung' };
