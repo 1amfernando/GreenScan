@@ -202,6 +202,17 @@ public class Fahrer {
       {"https","checkout.stripe.com","-1","https://checkout.stripe.com/x"}, {"https","green-scan.ch","8443","https://green-scan.ch:8443/"},
       {"data",null,"-1","data:text/html,x"}, {"about",null,"-1","about:blank#x"}, {null,null,"-1",null} };
     for (String[] h2 : haupt) z("HR:" + h2[3], String.valueOf(Pfade.hauptRahmenOk(h2[0], h2[1], Integer.parseInt(h2[2]), h2[3])));
+    // roh, kodiert, doppelt kodiert, Gross/Klein, Anhaengsel, zweite Abfrage — alles ausser der ersten Zeile bleibt im Paket.
+    String[][] live = {
+      {"GET","0","/sw.js","live=1766500000000"}, {"GET","1","/sw.js","live=1"}, {"POST","0","/sw.js","live=1"}, {"HEAD","0","/sw.js","live=1"},
+      {"GET","0","/sw.js",null}, {null,"0",null,null}, {"GET","0","/index.html","live=1"}, {"GET","0","/SW.JS","live=1"},
+      {"GET","0","//sw.js","live=1"}, {"GET","0","/%73w.js","live=1"}, {"GET","0","/%2573w.js","live=1"}, {"GET","0","/sw.js/","live=1"},
+      {"GET","0","/sw.js/..","live=1"}, {"GET","0","/sw.js%2f","live=1"}, {"GET","0","/sw.js%252f","live=1"}, {"GET","0","/assets/../sw.js","live=1"},
+      {"GET","0","/x/sw.js","live=1"}, {"GET","0","/sw.js","live="}, {"GET","0","/sw.js","live=1&x=2"}, {"GET","0","/sw.js","x=2&live=1"},
+      {"GET","0","/sw.js","live=1%26x=2"}, {"GET","0","/sw.js","LIVE=1"}, {"GET","0","/sw.js","live=1a"}, {"GET","0","/sw.js","live=-1"},
+      {"GET","0","/sw.js","live=12345678901234567"}, {"GET","0","/sw.js","live=1&live=2"}, {"GET","0","/sw.js","v=1"},
+      {"GET","0","/%2e/sw.js","live=1"}, {"GET","0","/x/%2e%2e/sw.js","live=1"}, {"GET","0","/sw.js;x=1","live=1"} };
+    for (String[] l : live) z("LV:" + l[0] + "|" + l[1] + "|" + l[2] + "|" + l[3], String.valueOf(Pfade.liveStand(l[0], "1".equals(l[1]), l[2], l[3])));
     String h = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[0])), "UTF-8");
     java.util.LinkedHashMap<String,String> k = Pfade.kopfzeilen(h);
     for (java.util.Map.Entry<String,String> e : k.entrySet()) z("H:" + e.getKey(), e.getValue());
@@ -294,6 +305,13 @@ public class Fahrer {
     name: 'P8 · Der Hauptrahmen verlaesst den eigenen Ursprung nie: fremd im Hauptrahmen ist „nein" (auch ein POST), nur about:blank daneben',
     r: falschWE.length ? { ok: false, warum: falschWE.map(k => k + ' → ' + m[k] + ' (erwartet ' + erwartetWE[k] + ')').join(' · ') }
                        : { ok: true, info: '8 Weichen-Faelle, 7 Hauptrahmen-Faelle — Unterrahmen und Unteranfragen fremd bleiben „netz"' },
+  });
+
+  const LV = Object.keys(m).filter(k => k.startsWith('LV:')), lvJa = LV.filter(k => m[k] === 'true');
+  F.push({
+    name: 'P9 · Genau EINE Adresse des eigenen Ursprungs geht ins Netz: GET /sw.js?live=<Ziffern>, nie im Hauptrahmen',
+    r: (LV.length === 30 && lvJa.length === 1 && lvJa[0] === 'LV:GET|0|/sw.js|live=1766500000000')
+      ? { ok: true, info: '1 erlaubt, 29 abgewiesen (roh, %2f, %2e, ;, doppelt kodiert, /.., //, Gross/Klein, zweite Abfrage, 17 Ziffern, POST, HEAD)' } : { ok: false, warum: LV.length + ' Faelle, erlaubt: ' + lvJa.join(' · ') },
   });
 
   const erwartetM = { 'M:a.html': 'text/html', 'M:a.js': 'text/javascript', 'M:a.mjs': 'text/javascript',
@@ -711,7 +729,9 @@ function rand() {
   // fuer FREMDE Urspruenge steht auf derselben Zeile und ist genau richtig —
   // ein Schnitt am Aufruf zaehlt es mit und meldet den gesunden Fall.
   const nachTor = rumpf.split(/if \(!imUrsprung\(u\)\) return null;/)[1] || '';
-  const nulls = (nachTor.match(/return null;/g) || []).length;
+  // Die eine benannte Ausnahme (P9) — woertlich, jede andere Bedingung zaehlt weiter als Fehler.
+  const live = 'if (Pfade.liveStand(methode, hauptRahmen, roh, u.getEncodedQuery())) return null;';
+  const nulls = (nachTor.replace(live, '').match(/return null;/g) || []).length;
   const hat404 = /vierNullVier\(\)/.test(nachTor);
   F.push({
     name: 'R1 · Fuer den EIGENEN Ursprung nie null — sonst holt die WebView es aus dem Netz',
@@ -1993,6 +2013,55 @@ async function browserFaelle(p, SEED) {
   return out;
 }
 
+// Die Antwort von green-scan.ch ist gestellt; WELCHE Adresse ins Netz darf, misst P9 am echten Java.
+async function updateFaelle(br, port) {
+  const k = [], [, gross, klein] = GS_VERSION.match(/(\d+)\.(\d+)/).map(Number);
+  const sw = v => "'use strict';\n\nconst VERSION = 'gs-v" + v + "';\n";
+  const neu = gross + '.' + (klein + 1);
+  const lagen = [
+    ['neuer', true, sw(neu), true], ['Hauptnummer neuer', true, sw((gross + 1) + '.0'), true],
+    ['gleich', true, sw(gross + '.' + klein), false], ['aelter (.9 ist kleiner als .' + klein + ')', true, sw(gross + '.9'), false],
+    ['HTML statt sw.js', true, '<!doctype html><title>GreenScan</title>', false], ['ohne Netz', true, null, false], ['Browser', false, sw(neu), false],
+  ];
+  for (const [name, huelle, antwort, soll] of lagen) {
+    const ctx = await br.newContext({ viewport: { width: 412, height: 915 }, userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/127.0.0.0 Mobile'
+      + (huelle ? ' GreenScanApp/' + gross + '.' + klein : '') });
+    const eigen = 'http://127.0.0.1:' + port + '/'; let fragen = 0; const hinaus = [];
+    await ctx.route('**/*', r => {
+      const u = r.request().url();
+      if (/\/sw\.js\?live=\d+$/.test(u)) { fragen++; return antwort == null ? r.abort() : r.fulfill({ status: 200, contentType: 'text/javascript', body: antwort }); }
+      if (u.startsWith(eigen)) return r.continue();
+      if (/greenscan\.apk$/.test(u)) hinaus.push(u);
+      return r.abort();
+    });
+    const p = await ctx.newPage();
+    await p.goto(eigen + '?source=app', { waitUntil: 'domcontentloaded', timeout: 120000 });
+    const lies = (ruhig = true) => p.evaluate(async (ruhig) => {
+      window._gsAppRuhig = _gsAppRuhig = () => ({ ruhig, grund: '' });
+      const on = document.getElementById('gs-onboarding'); if (on) on.remove();   // liegt sonst ueber allem
+      document.documentElement.classList.remove('gs-preauth');
+      const r = await gsHuelleUpdatePruefen(), b = document.getElementById('gs-sw-update-banner');
+      return { r, banner: b ? b.textContent : '', karte: _gsHuelleHtml() };
+    }, ruhig);
+    if (name === 'neuer' && (await lies(false)).banner) k.push('der Hinweis legt sich ueber eine laufende Arbeit (_gsAppRuhig sagt nein)');
+    const a = await lies();
+    const da = /Herunterladen/.test(a.banner) && /greenscan\.apk/.test(a.karte), nichts = !a.banner && !/greenscan\.apk/.test(a.karte) && a.r === null;
+    if (soll ? !da : !nichts) k.push(name + ': ' + JSON.stringify({ r: a.r, banner: a.banner.slice(0, 80) }));
+    if (fragen !== (huelle ? 1 : 0)) k.push(name + ': ' + fragen + ' Anfragen');
+    if (name === 'neuer' && da) {
+      if (a.banner.indexOf(neu) < 0) k.push('das Banner nennt die Nummer nicht: ' + a.banner);
+      await p.click('#gs-sw-later-btn');
+      const c = await lies();
+      if (c.banner || !/greenscan\.apk/.test(c.karte) || fragen !== 1) k.push('nach dem Wegtippen: ' + JSON.stringify({ banner: c.banner, fragen }));
+      await p.evaluate(() => localStorage.setItem('gs_huelle_update_still', String(Date.now() - 25 * 3600000)));
+      if (!(await lies()).banner) k.push('nach einem Tag kommt der Hinweis nicht wieder');
+      else { await p.click('#gs-sw-reload-btn'); await p.waitForTimeout(500); if (hinaus.length !== 1) k.push('„Herunterladen" fuehrt nicht zur APK'); }
+    }
+    await ctx.close();
+  }
+  return k;
+}
+
 async function app() {
   const { s, port } = await server();
   const br = await chromium.launch();
@@ -2122,8 +2191,13 @@ async function app() {
   let h;
   try { h = await fahrt(true, kanal); } finally { if (kanal) kanal.ende(); }
   const b = await fahrt(false, null);
+  const upd = await updateFaelle(br, port).catch(e => ['Ausnahme: ' + e.message.split('\n')[0]]);
   await br.close();
   s.close();
+  F.push({
+    name: "A10 · GS_HUELLE_ANDERS 'update': eine neuere Fassung auf green-scan.ch steht als Banner und auf der Karte — gleich alt, aelter, unlesbar, ohne Netz und im Browser steht nichts",
+    r: upd.length ? { ok: false, warum: upd.join(' · ') } : { ok: true, info: '7 Lagen, dazu Herunterladen, Wegtippen und die Ruhe danach' },
+  });
 
   F.push({
     name: 'A1 · gsAndroidHuelle erkennt die Kennung — und im Browser ist sie null',

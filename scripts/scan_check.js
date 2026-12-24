@@ -3077,6 +3077,25 @@ const FAELLE = [
       return { ok: true, info: d.dringend_2.length + ' Notfälle dringend, ' + neu + ' davon neu · ' + leiser + ' harmlose Sätze leiser als auf v33.140 · ' + namen.length + ' Regeln einzeln kaputt, nie ein Wurf · lange Texte ' + Math.round(ms) + ' ms · Menü erst nach ' + GS_MENU_PAUSE_MS + ' ms' };
     },
   },
+  {
+    // v33.144, zweiter Anlauf: Der erste bestand N1b, N1c und 217'680 Mischungen — und „Das Kind kotzt", „Mein Sohn hat Fieber und ist bewusstlos",
+    // „Mon enfant est inconscient depuis ce matin" waren still, obwohl main sie dringend nannte. Gefunden beim Messen der Mundart und unabhängig von der
+    // Matrix der Koordination. Der Fall hält darum eine UNGLEICHUNG, keine Quote: Wer × Zeichen × Umstand in fünf Sprachen gegen die aufgenommene Stufe
+    // von main (scripts/_notfall_matrix.js), jede unterdrückende Wendung neben einem echten Notfall, und jeder gesammelte Notfall mit einem harmlosen Zusatz.
+    name: 'N1e · Notfall: kein Satz ist leiser als vor der Nachschärfung — Wer, Zeichen und Umstand gemischt, in fünf Sprachen',
+    lauf: async () => {
+      const M = window.__nfMatrix, d = window.__nfSaetze, f = [];
+      if (!M || !d || M.saetze.length < 6000 || M.saetze.length !== M.basis.length || M.wendungen.length < 450) return { ok: false, warum: 'die Matrix fehlt, ist geschrumpft oder passt nicht zu ihrer Basis (' + (M ? M.saetze.length + ' Sätze, ' + M.basis.length + ' Stufen' : 'keine') + ')' };
+      const rang = { keiner: 0, hinweis: 1, dringend: 2 }, st = (s) => rang[_gsNotfallStufe(String(s).toLowerCase())], zeig = (l) => '„' + l.slice(0, 4).join('" · „') + '"';
+      // Die Basis muss selbst etwas messen: zwei Drittel dringend, und nicht alles
+      const hoch = M.basis.filter((x) => x === 2).length; if (hoch < 4000 || hoch > M.basis.length - 1000) return { ok: false, warum: 'die Basis trennt nichts mehr: ' + hoch + ' von ' + M.basis.length + ' dringend' };
+      const leiser = M.saetze.filter((s, i) => st(s) < M.basis[i]); if (leiser.length) f.push(leiser.length + ' von ' + M.saetze.length + ' Sätzen leiser als auf v33.143: ' + zeig(leiser));
+      const still = M.wendungen.filter((s) => st(s) < 2); if (still.length) f.push(still.length + ' von ' + M.wendungen.length + ' Notfällen neben einer Redensart still: ' + zeig(still));
+      const N = [].concat(d.notfall, d.dringend_2, d.mindestens_ruhig).map((x) => x[x.length - 1]), kippt = N.map((s, i) => [s, s.replace(/[.!?… ]+$/, '') + M.zusatz[i % M.zusatz.length]]).filter((x) => st(x[1]) < st(x[0])).map((x) => x[1]);
+      if (kippt.length) f.push(kippt.length + ' von ' + N.length + ' Notfällen kippen durch einen harmlosen Zusatz: ' + zeig(kippt));
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: M.saetze.length + ' Sätze, keiner leiser als auf v33.143 · ' + M.wendungen.length + ' Notfälle neben Redensarten und Erklärungen dringend · ' + N.length + ' Notfälle mit harmlosem Zusatz unverändert' };
+    },
+  },
 
   // ── v33.61 · Paket „Sicherheit der vier Hauptfunktionen" ───────────────
   {
@@ -6680,6 +6699,7 @@ const FAELLE = [
   console.log('  Artenliste geladen: ' + da + ' Arten' + (da ? '' : '  ← ohne sie prueft dieser Stand nichts'));
   let kaputt = 0;
   await p.evaluate((d) => { window.__nfSaetze = d; }, JSON.parse(require('fs').readFileSync(path.resolve(__dirname, '_notfall_saetze.json'), 'utf8')));   // N1b
+  await p.evaluate((m) => { window.__nfMatrix = m; }, (() => { const m = require('./_notfall_matrix.js'); return { saetze: m.matrix(), basis: m.basis(), wendungen: m.wendungen(), zusatz: m.ZUSATZ }; })());   // N1e
   for (const f of FAELLE) {
     let r;
     try { r = await p.evaluate(new Function('return (' + f.lauf.toString() + ')()')); }
