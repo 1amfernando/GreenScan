@@ -1,4 +1,4 @@
-### 2026-12-24 - ohne Nummer: Der Scan-Verlauf nennt eine tödlich giftige Art „Tödlich giftig“
+### 2026-12-24 - v33.153: Der Scan-Verlauf nennt eine tödlich giftige Art „Tödlich giftig“
 
 **Anlass:** Brett 852d. Die Scan-Karte nennt Stufe 5 „Tödlich giftig“, der Verlauf nannte sie „Stark giftig“.
 
