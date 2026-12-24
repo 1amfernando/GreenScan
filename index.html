@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.159.20261224">
+<meta name="app-version" content="33.160.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -91125,6 +91125,17 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.160', date: '24.12.2026',
+      headline: 'Von Lina direkt zum Foto: Scanner oder Pflanzendoktor',
+      summary: 'Neben Linas Eingabefeld steht jetzt ein 📷. Lina selbst sieht kein Foto, aber der Knopf führt dich zum richtigen Werkzeug: zum Scanner, wenn du wissen willst, was das ist, oder zum Pflanzendoktor, wenn deiner Pflanze etwas fehlt. Was du schon getippt hast, steht danach wieder im Feld. Gesendet wird erst, wenn du selbst sendest, jetzt auch nach dem Pflanzendoktor. Notfall: Hattest du „👤 Profil“ offen, war Linas Antwort samt Notfallnummer verdeckt. Jetzt schliesst sich die Ansicht, und die Nummer ist zu sehen. Tippst du einen Notfall ein und dann auf 📷, steht die richtige Nummer zuoberst: 145 bei Gift, 144 beim Stich, die Tierarztpraxis beim Tier. Und nach dem Scan eines essbaren Pilzes bekommt Lina den Hinweis mit, dass er zuerst zur Pilzkontrolle gehört.',
+      user_summary: 'Lina führt dich mit einem Tipp zum Scanner oder zum Pflanzendoktor, und deine Frage kommt mit.',
+      user_items: [
+        {emoji:'📷', bold:'Foto-Knopf bei Lina:', text:' „Was ist das?“ öffnet den Scanner, „Was fehlt meiner Pflanze?“ den Pflanzendoktor.'},
+        {emoji:'💬', bold:'Deine Frage kommt mit:', text:' Sie steht nach dem Ergebnis wieder im Feld. Senden tust immer du.'},
+        {emoji:'🆘', bold:'Notfallnummer sichtbar:', text:' Kein offenes Profil verdeckt sie mehr.'},
+      ]
+  },
+  {
     v: 'v33.159', date: '24.12.2026',
       headline: 'Der Planer zeigt dein Beet von nah und rechnet ehrlicher',
       summary: 'Beetplan: heranzoomen und schieben mit zwei Fingern oder den Knöpfen. Lange, schmale Beete liegen quer und lassen sich jetzt gut antippen. Ein Massstab zeigt die Grösse, ein Streifen zeigt, was auf diesem Platz vorher und nachher wächst. Andere Wege: Jeder Vorschlag steht als Bild neben deinem Plan. Wege, die kaum etwas bringen oder an anderer Stelle zu viel kosten, fallen weg, und auf Wunsch siehst du alle sechs mit dem Grund. 3D: Himmel und Hügel sind auch auf dem Handy im Bild, Namen überdecken sich nicht, und die Karte lässt die Pflanze frei. Grosse Gärten brauchen etwa halb so viel Rechenleistung. Behoben: In einem Garten im Schatten nannte der Plan zu viele mögliche Sonnenstunden, und der Überblick begann mit einem anderen Schritt als die Liste darunter.',
@@ -91333,16 +91344,6 @@ window.GS_RELEASES = [
         {emoji:'⚠️', bold:'Giftige Namensvettern:', text:' eine Eselsgurke ist keine Gurke. Solche Namen plant der Planer nicht mehr ein.'},
         {emoji:'🐕', bold:'Kinder und Haustiere:', text:' das Prüfblatt sagt jetzt nur noch, was es wirklich geprüft hat.'},
         ]
-  },
-  {
-    v: 'v33.140', date: '23.12.2026',
-      headline: 'Die App erkennt einen Notfall jetzt an viel mehr Sätzen',
-      summary: 'Sicherheit: Wer von einer Vergiftung schrieb, bekam die Nummer 145 oft nicht. Von 390 Notfall-Sätzen, die jemand ohne Kenntnis der Regel schrieb, brachten 98 „SOFORT 145“ und 224 gar nichts, zum Beispiel „Mein Kind hat eine Beere im Mund“. Jetzt liest eine zweite Stufe mit: Sie sucht ein Zeichen (gegessen, im Mund, erbricht, brennt) und einen Grund (Mensch oder Tier, giftige Art, Garten-Chemie). Auf 100 neuen Sätzen, die beim Bau niemand kannte, stieg die Zahl von 20 auf 75. Sie fügt nur hinzu: Kein Satz bringt weniger als vorher. Das gilt für Lina, den Chat zum Scan, den Chat ohne Internet und die Suche im Menü.',
-      user_summary: 'Schreibst du von einer Vergiftung, kommt die Nummer 145 jetzt viel öfter sofort, auch bei Sätzen wie „Mein Kind hat eine Beere im Mund“.',
-      user_items: [
-        {emoji:'🆘', bold:'Notruf 145:', text:' kommt jetzt auch bei „Beere im Mund“, „erbricht nach Beeren“, Pflanzensaft im Auge oder getrunkenem Dünger. Das geht auf Deutsch, in Mundart, auf Französisch, Italienisch, Englisch und Spanisch.'},
-        {emoji:'☎️', bold:'Im Zweifel anrufen:', text:' Die App erkennt nicht jeden Satz. Tox Info Suisse ist unter 145 rund um die Uhr da.'},
-      ]
   },
 ];
 
@@ -91554,7 +91555,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.159';
+var GS_VERSION = 'v33.160';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt

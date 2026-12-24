@@ -30,6 +30,16 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.140', date: '23.12.2026',
+      headline: 'Die App erkennt einen Notfall jetzt an viel mehr Sätzen',
+      summary: 'Sicherheit: Wer von einer Vergiftung schrieb, bekam die Nummer 145 oft nicht. Von 390 Notfall-Sätzen, die jemand ohne Kenntnis der Regel schrieb, brachten 98 „SOFORT 145“ und 224 gar nichts, zum Beispiel „Mein Kind hat eine Beere im Mund“. Jetzt liest eine zweite Stufe mit: Sie sucht ein Zeichen (gegessen, im Mund, erbricht, brennt) und einen Grund (Mensch oder Tier, giftige Art, Garten-Chemie). Auf 100 neuen Sätzen, die beim Bau niemand kannte, stieg die Zahl von 20 auf 75. Sie fügt nur hinzu: Kein Satz bringt weniger als vorher. Das gilt für Lina, den Chat zum Scan, den Chat ohne Internet und die Suche im Menü.',
+      user_summary: 'Schreibst du von einer Vergiftung, kommt die Nummer 145 jetzt viel öfter sofort, auch bei Sätzen wie „Mein Kind hat eine Beere im Mund“.',
+      user_items: [
+        {emoji:'🆘', bold:'Notruf 145:', text:' kommt jetzt auch bei „Beere im Mund“, „erbricht nach Beeren“, Pflanzensaft im Auge oder getrunkenem Dünger. Das geht auf Deutsch, in Mundart, auf Französisch, Italienisch, Englisch und Spanisch.'},
+        {emoji:'☎️', bold:'Im Zweifel anrufen:', text:' Die App erkennt nicht jeden Satz. Tox Info Suisse ist unter 145 rund um die Uhr da.'},
+      ]
+  },
+  {
     v: 'v33.139', date: '23.12.2026',
       headline: 'Im Notfall steht die 145 bei Lina immer sichtbar da',
       summary: 'Sicherheit: Wer Lina einen Vergiftungsnotfall schrieb, bekam die Nummer 145 zwar ins Gespräch, sah sie aber nicht in jedem Fall. War im Lina-Fenster gerade „👤 Profil“ offen, blieb das Profil stehen und verdeckte das Gespräch. Und auf kleinen Telefonen rollte das Gespräch so weit nach unten, dass die Zeile mit der Nummer über dem Rand stand. Jetzt schliesst Senden das Profil, und das Fenster beginnt mit der Nummer, bis eine andere Frage kommt. An der Erkennung eines Notfalls und an dem, was an die KI geht, ändert sich nichts.',
