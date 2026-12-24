@@ -7335,6 +7335,17 @@ const FAELLE = [
         const selbst = mk('antwort', { von: c, bezug: [bz('beantwortet', anC)], text: 'Der Empfaenger antwortet.' });
         zweig('c-zwei', () => ablegen(d, selbst)); // von einem zweiten Branch aus, wie Codex am 23.12.2026
         if (ids(c)) throw Error('Selbst beantwortete Frage bleibt im Eingang: ' + ids(c));
+        // Zwei Funde von Codex (2026-12-23-1a1d43e5): Vorarbeit ist keine Antwort, und eine Antwort auf zwei Fragen ist erst zu, wenn beide zu sind.
+        const f1 = mk('frage', { von: a, an: c }), f2 = mk('frage', { von: a, an: c }), auchB = mk('antwort', { von: b, bezug: [bz('beantwortet', f1)], text: 'Ein Dritter antwortet.' });
+        const vor = mk('antwort', { von: c, bezug: [bz('baut_auf', f1)], text: 'Nur Vorarbeit.' });
+        weiter('a', f1, f2); weiter('b', auchB); weiter('c-zwei', vor);
+        if (ids(c) !== soll(f1, f2)) throw Error('Vorarbeit gilt als Antwort: ' + ids(c));
+        const beide = mk('antwort', { von: c, bezug: [bz('beantwortet', f1), bz('beantwortet', f2)], text: 'Beide Fragen.' });
+        const nach2 = mk('antwort', { von: a, bezug: [bz('baut_auf', beide)], text: 'Rueckfrage zur zweiten.', ...spaeter(5) });
+        weiter('c-zwei', beide); weiter('a', nach2, mk('abschluss', { von: a, bezug: [bz('schliesst', f1)] }));
+        if (ids(c) !== soll(nach2)) throw Error('Rueckfrage verschwindet mit der ersten geschlossenen Frage: ' + ids(c));
+        weiter('a', mk('abschluss', { von: a, bezug: [bz('schliesst', f2)] }));
+        if (ids(c)) throw Error('Beide Fragen zu, der Faden bleibt im Eingang: ' + ids(c));
         schreib('lokal.txt', 'noch nicht veröffentlicht');
         if (pruefe(a, 1, '--stand', main).identisch) throw Error('Lokale Änderung übersehen');
         g(d, ['remote', 'set-url', 'origin', path.join(d, 'fehlt')]);
