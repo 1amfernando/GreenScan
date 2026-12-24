@@ -30,6 +30,17 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.125', date: '22.12.2026',
+      headline: 'Der Scan-Chat gibt bei einer Frage zu einem Tier keine Entwarnung für Menschen mehr mit',
+      summary: 'Brett f6fbeb84: Im Scan-Chat bekam die KI die Giftstufe und die Essbarkeit der Liste, gleich welche Frage. Auf „Darf mein Hund das fressen?“ ging zum Bärlauch „Toxizität: 0/5, Essbar: ja“ hinaus, und Lauch ist für Hunde giftig. Jetzt entscheidet die Frage, wie bei Linas ARTEN-Zeile seit v33.122: gilt sie einem Tier, steht im Systemprompt kein „0/5“, kein „Essbar“ und kein „nicht giftig“. Eine Warnung bleibt als Angabe für Menschen („TÖDLICH giftig für Menschen“), und ein Satz sagt der KI, dass die Liste für Tiere keine Stufen führt. Das Wort einer Stufe kommt für Lina und den Scan-Chat aus einem Helfer. Ohne Tierfrage ist der Systemprompt Zeichen für Zeichen derselbe, gemessen über alle 4569 Einträge der Liste mit vier Fragen.',
+      user_summary: 'Fragst du im Scan-Chat, ob dein Hund oder deine Katze eine Pflanze fressen darf, gibt die App der KI kein „ungiftig“ und kein „essbar“ aus unserer Artenliste mehr mit. Diese Angaben gelten für Menschen. Eine Warnung bleibt stehen, als Warnung für Menschen.',
+      user_items: [
+        {emoji:'🐕', bold:'Fragen zu Tieren:', text:' bei einer Frage zu einem Tier bekommt die KI im Scan-Chat keine Entwarnung aus unserer Liste mehr, denn die Liste führt Giftstufen für Menschen.'},
+        {emoji:'⚠️', bold:'Warnungen bleiben:', text:' ist eine Pflanze für Menschen giftig, steht das weiter da, als Angabe für Menschen.'},
+        {emoji:'🐈', bold:'Katzenminze bleibt eine Pflanze:', text:' eine Frage nach der Katzenminze oder der Hundsrose gilt nicht als Frage zu einem Tier.'}
+      ]
+  },
+  {
     v: 'v33.124', date: '22.12.2026',
       headline: 'Siebzehn Nutzpflanzen sind neu in der Artenliste — Süsskartoffel, Kaki, Avocado, Physalis und mehr, mit Warnung, wo roh oder unreif ein Problem ist',
       summary: 'Nutzpflanzen (Auftrag Fernando, 02.12. und „Ja, essbare“ vom 22.12.): 7 Gemüse (Süsskartoffel, Artischocke, Okra, Wassermelone, Physalis, Tomatillo, Feuerbohne) und 10 Obstarten (Kaki, Aronia, Avocado, Papaya, Feijoa, Jostabeere, Cranberry, Pomelo, Asiatische Birne, Mini-Kiwi); G036–G041 tragen jetzt eine Unterkategorie. Jetzt 3\u2019368 Arten in 4\u2019569 Einträgen. Wo roh oder unreif ein Problem ist (Feuerbohne, Physalis, Tomatillo, Papaya, Süsskartoffel, Avocado), steht es in der Warnung; keine Art ab Giftstufe 3. Die Angaben stammen aus eigenem Wissen, nicht von einer Fachperson geprüft. Gemessen: keine bisherige Marke und keine Sperre ändert sich.',

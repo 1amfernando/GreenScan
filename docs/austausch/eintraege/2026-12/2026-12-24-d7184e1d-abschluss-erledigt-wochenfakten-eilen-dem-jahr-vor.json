@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-24-d7184e1d",
+  "art": "abschluss",
+  "datum": "2026-12-24",
+  "zeit": "01:49:27",
+  "von": "sitzung/claude/eager-edison-eqs2jw",
+  "stand": "v33.146",
+  "titel": "erledigt: Wochenfakten eilen dem Jahr voraus: Mitte März blüht der Holunder, Ende April ist „Pilzsaison-Höhepunkt“",
+  "text": "14 Blöcke stehen in der passenden Woche, kein Text geändert. Etwas anders verteilt als vorgeschlagen: 19 bleibt, 11 geht nach 20.",
+  "ergebnis": "erledigt",
+  "wohin": "index.html WEEKLY_SEASONAL_FACTS, risiko_check R1b",
+  "geschwister": "gesucht: genannter Monat weit neben der Woche, alle 53 Wochen → 3 Treffer, gelesen und richtig (mit Grund in GS_MONAT_FERN)",
+  "bezug": [
+    {
+      "art": "schliesst",
+      "id": "2026-12-22-6f1a0b06"
+    }
+  ]
+}
