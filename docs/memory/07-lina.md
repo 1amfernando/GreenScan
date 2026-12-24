@@ -478,6 +478,14 @@ heikle Ja-Nein-Frage zu einer giftigen Art, und die Antwort warnt nirgends (`war
    ce matin" waren still, waehrend 3'000 gesammelte Saetze gruen waren. Jede Liste hat einen Satz in der Sammlung, der ohne sie falsch
    waere. Faellt die zweite Stufe aus, gilt die erste (`try`): Ein Fehler darin macht alles NEUE still, ohne dass etwas meldet. **Eine fremde Verneinung gilt nur vor einem Wort derselben Sprache:** „no" ist spanisch
    „nicht" und auf Mundart „noch" („hockt nume no apathisch ume" galt als verneint und war still). Die Menue-Suche fragt die zweite erst nach `GS_MENU_PAUSE_MS` ohne Taste.
+   Seit v33.147 („N1d"): **Mundart wird einmal Wort fuer Wort auf Hochdeutsch gelesen** (`_gsMundart`, Listen in `_gsMundartWoerter`),
+   dieselben Regeln laufen ein zweites Mal, und es gilt die hoehere Stufe. Uebersetzt wird nur, wenn ein Wort dasteht, das es NUR auf Mundart
+   gibt (starke Liste); „no", „mis", „i" gibt es auch in anderen Sprachen, sie stehen in der schwachen. Eine neue Notfall-Regel kommt auf
+   Hochdeutsch dazu, nie doppelt. Der Fall haelt eine Ungleichung: kein Satz in vier Mundarten (Bern, Zuerich, Wallis, Basel) ist leiser als
+   sein hochdeutsches Gegenstueck (`MUNDART` in `scripts/_notfall_matrix.js`, Stelle fuer Stelle neben `WORTE.de`). Ein neues Zeichen kommt
+   dort in alle fuenf Listen. Haushaltsmittel (`r.haushaltTrunk`) zaehlen nur neben einem Trinken, im Auge oder eingeatmet:
+   „Blattlaeuse mit Spuelmittel bespruehen" ist ein Gartentipp. **Den Namen-Index (`_gsNotfallGiftArt`) fragt eine Regel zuletzt**: Sein
+   Aufbau kostet beim ersten Satz rund 100 ms.
    Erwachsene mit einem harmlos klingenden Fund: „Mein Mann hat Pilze gegessen" bleibt dringend (seit v33.140), „Mein Mann ass Pilze"
    bekommt die ruhige Zeile (vorher nichts). Ob beides gleich sein soll, entscheidet Fernando; bis dahin nichts daran aendern.
    **3b · „Nicht geprueft" ist keine Stufe 0** (v33.142). Fuer eine Art, die nur ungepruefte Buch-Eintraege kennt, sagt die ARTEN-Zeile
