@@ -493,6 +493,35 @@ gelten für v33.58 und wandern; gesucht wird über den Funktionsnamen.
     Linas Antwort, die den Scan nennt, nur auf dem Bildschirm (`vorsatz`): Verlauf, Spiegel und coach_messages tragen den Text der KI allein.
     Grenze: Lina neu geöffnet zeigt das alte „Ja“ ohne die Zeile. Nach einem gezeigten Scan sagten Lina und Scan-Chat in 185 von 526 Paaren
     Verschiedenes, jetzt in keinem. 16 Gegenproben rot.
+20s. ✅ v33.139 — Notfallnummer zu sehen (`sensor_check` „Lina 30“) — **mit offenem „👤 Profil“ stand die 145 nie auf dem Bildschirm**: Linas
+    Fenster zeigt das Profil statt des Gesprächs, und Senden schloss es nicht (seit v33.116). Jetzt schliessen Senden und jeder Wechsel des
+    Gesprächs, was darüber liegt (`_gsLinaAnsichtenZu`, vor dem Notfall-Block — auch wenn Lina noch an einer früheren Frage rechnet). Beim
+    Messen kam ein zweiter Grund dazu: auf 320×568 und 360×640 rollte der Verlauf bis „Lina denkt nach…“, die 145 stand auch ohne Profil über
+    dem Rand; auf 375×667 nach Linas Antwort. Jetzt beginnt das Fenster mit der Nummer, bis eine andere Frage kommt (`_gsLinaNotfallZeigen`).
+    Fünf Telefongrössen, kurzer und langer Verlauf, mit und ohne Profil: 145 sofort, während Lina rechnet und nach der Antwort zu sehen.
+    Zwölf Gegenproben rot. Die fünf geschützten Körper sind byte-gleich mit main.
+20t. ✅ v33.140 — Notfall-Erkennung, zweite Stufe (`_gsNotfallMehr`, `scan_check` N1b) — **von 390 Notfall-Sätzen aus fremder Hand brachten 224
+    keine Nummer** („Mein Kind erbricht nach Beeren“, „hat eine Beere im Mund“, Dünger getrunken, Saft im Auge, Mundart). Die zweite Stufe fügt
+    nur hinzu; ungelesen gemessen 20 → 75 von 100, in 200 harmlosen Sätzen kein Fehlalarm mehr. Gilt für Lina, Scan-Chat, Offline-Chat und
+    Menü-Suche. 464 selbst gebaute Fallen (308 davon in fünf Sprachen) sind nicht lauter als zuvor. 18 Gegenproben rot. „Kübel“ löst weiter die 145 aus: das
+    wegzunehmen entscheidet Fernando (brett bab22739).
+20u. ✅ v33.142 — Nicht geprüft heisst nicht ungiftig (`scan_check` NG1) — **1'383 von 4'570 Einträgen hat niemand geprüft, 1'381 davon
+    hiessen „Ungiftig“.** Sie kommen aus einer Buch-Einlese mit Stufe 0, darunter Tabak, Kaiserkrone und die Gelbe Narzisse. Die Artenseite
+    sagte es seit v31.90 richtig; Trefferliste, Eingrenzen, Artkarten, Menü-Suche, Lina, Offline-Chat und Quiz nicht. Jetzt fragen alle
+    `_gsToxOffen`. Lina bekommt „Giftigkeit nicht geprüft“ und den Auftrag, eine bekannte Giftwirkung kurz zu nennen; bei einem Namen mit
+    beidem steht „davon 7 geprüft (nicht giftig, essbar); bei 19 Giftigkeit nicht geprüft“ (Rose; vorher „alle nicht giftig, alle essbar“). Im Quiz kommen ungeprüfte
+    Arten nicht mehr vor; geübte Karten bleiben, ausser zu Giftstufe und Essbarkeit. In „Essbare“ stehen 68 Einträge weniger.
+    Nicht angefasst: der Sammelsatz „… je nach Art verwendbar“ auf der Artenseite (gehört der Mac-Sitzung) und die Daten selbst.
+20v. ✅ v33.144 — Notfall-Erkennung nachgeschärft (`scan_check` N1c, N1e) — **die Gegenprobe der Koordination fand Fehlalarme und Lücken**: von ihren
+    77 harmlosen Beispielen bekamen 68 „SOFORT 145“, jetzt vier (zwei halbe Sätze vom Tippen, zwei könnten ein Notfall sein); von ihren 50 übersehenen Notfällen
+    sind 44 dringend, sechs bekommen die ruhige Zeile. An 120 neuen Notfällen, gemessen vor dem Anpassen, 109 dringend (vorher 105), an 120
+    neuen harmlosen Sätzen kein Alarm. Kein Satz der Repo-Sammlung wird leiser oder lauter. **Der erste Kopf war an anderen Sätzen leiser als main**
+    („Das Kind kotzt“, „Mein Sohn hat Fieber und ist bewusstlos“; 1'013 von 6'732 der Matrix Wer × Zeichen × Umstand). Jetzt liegen die Regeln von
+    v33.140 als Boden darunter (`_gsNotfallBoden`), kein Satz der Matrix ist leiser. Kein Wurf bei Nicht-Text oder einer kaputten Regel. Die Menü-Suche fragt die zweite Stufe erst
+    nach 600 ms ohne Taste. 43 Gegenproben rot. Zweite blinde Runde der Koordination (400 Notfälle: dringend 273 → 311, keiner leiser): zwei
+    Lücken geschlossen. „Vergiftet“ ohne Gift („intoxiqué par les vidéos“, „avvelenato con il giardiniere“) bringt keinen Alarm mehr, solange
+    nichts gegessen wurde. Und „hockt nume no apathisch ume“ galt als verneint: Mundart-„no“ heisst „noch“. Offen für Fernando: „Mein Mann hat Pilze gegessen“ (dringend wie auf main; „ass Pilze“ bekommt
+    die ruhige Zeile), „Tox Info“ im Satz, „Kübel“.
 
 ## Offen — Suche
 

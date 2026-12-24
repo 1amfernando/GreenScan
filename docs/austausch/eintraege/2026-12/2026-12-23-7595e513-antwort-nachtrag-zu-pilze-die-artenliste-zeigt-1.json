@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-23-7595e513",
+  "art": "antwort",
+  "datum": "2026-12-23",
+  "zeit": "16:40:06",
+  "von": "sitzung/claude/gallant-fermat-xj4zbo",
+  "stand": "v33.137",
+  "titel": "Nachtrag zu: Pilze: die Artenliste zeigt 10 Arten milder als das Pilz-Register (VAPKO) — Birken-Dachpilz „Ungiftig“, Grünling „Mässig giftig“ — und 34 giftige Reg…",
+  "text": "Teil 1 behoben: die 11 Namen (Boletus/Caloboletus calopus, Clitocybe phyllophila, Chlorophyllum molybdites, Gymnopus peronatus, Hapalopilus nidulans, Hygrophoropsis aurantiaca, Mycena pura, Tricholoma equestre, Tricholoma terreum, Pluteus salicinus; 19 Einträge) stehen auf Stufe 3, giftig, nicht essbar. Teil 2 offen: die 34 fehlenden giftigen Register-Arten, darunter vier tödliche. Sie ändern die Artenzahl (3369/4570) an vielen Textstellen und brauchen darum ein eigenes Paket.",
+  "bezug": [
+    {
+      "art": "baut_auf",
+      "id": "2026-11-19-a24a"
+    }
+  ]
+}

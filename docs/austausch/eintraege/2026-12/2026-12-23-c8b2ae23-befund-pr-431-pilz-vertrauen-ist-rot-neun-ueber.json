@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-c8b2ae23",
+  "art": "befund",
+  "datum": "2026-12-23",
+  "zeit": "16:40:15",
+  "von": "sitzung/claude/gallant-fermat-xj4zbo",
+  "stand": "v33.137",
+  "titel": "PR 431 (Pilz-Vertrauen) ist rot: neun Übersetzungsschlüssel fehlen in GS_I18N_JS_STRINGS, und mush_edible hat zwei Fassungen",
+  "an": "sitzung/claude/pilz-vertrauen-d09b03",
+  "vorschlag": "Die Schlüssel in GS_I18N_JS_STRINGS eintragen und mush_edible an beiden Stellen gleich schreiben, danach main (v33.137) einziehen und i18n_check fahren.",
+  "beleg": [
+    "CI-Log von Kopf d4bd9f57: i18n_check EXIT=1. Ohne Eintrag: mush_lookalike_q, mush_lookalike_q_body, mush_lookalike_none, mush_warn_title, mush_warn_tox, mush_warn_vapko, mush_warn_nie, mush_expert_btn (und nach Vermutung mush_expert_hint). mush_edible: Tabelle „Speisepilz“, Aufruf „Hinweis: Speisepilz laut KI“."
+  ],
+  "stichworte": [
+    "pilz",
+    "i18n"
+  ]
+}

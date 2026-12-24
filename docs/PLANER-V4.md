@@ -37,7 +37,11 @@ Verb, eine Zahl oder „gern“ trägt. Stand im Satz schon ein Wunsch, reicht e
 weiter, sperrt alle Kulturen derselben Art und Namensendung (`_gsP4AllergieKreis`) und bei einem Familiennamen die ganze Familie. Ein
 Allergiewort, das niemand kennt, steht als erste, rote Zeile bei den Wünschen. Neue Wörter: `GS_P4_NEIN`.
 
-**Haustier:** nur nach Angabe. Die Zusage „Sicher für Hund und Katze“ zählt auch Vor- und Nachkulturen. Für Kaninchen, Pferd und
+**Gerichte:** „Ratatouille“ meint alle Zutaten (`GS_P4_GRUPPEN` mit `gericht: 1`); was fehlt, steht mit Grund im Prüfblatt. „Gurkensalat“,
+„Kürbissuppe“ sind die Kultur davor (`_gsP4Speisen`). **Namensvettern:** ein essbares Wortende macht keine Kultur. Arten der Liste sperrt
+`_gsP4GiftNamen`/`_gsP4Fremd`, was die Liste nicht kennt, steht in `GS_P4_GIFT_VETTER` und `GS_P4_ANDERE_ART`.
+
+**Haustier:** nur nach Angabe. Die Zeile „Hund und Katze“ (nie „sicher“: sie schliesst nur aus, was belegt ist) zählt auch Vor- und Nachkulturen. Für Kaninchen, Pferd und
 andere Tiere gibt es keine Giftangaben, und der Plan sagt das.
 
 **Zeitwünsche** („erst ab April“, „bis Ende Juni leer“) rechnet nur `_gsP4ZeitAus`, für den Plan und für ▶. Beginnt der Zeitraum erst
@@ -58,7 +62,7 @@ Der Plan trägt `rechenkern: 4`. Alte Pläne ohne diese Zahl gehen unverändert 
 - `GS_P4_BAU`: Abstand, Reihe, Höhe, Breite, Dauer, Ertrag je m², Nährstoffbedarf — **übliche Richtwerte aus Gartenliteratur**, nicht
   je Sorte gemessen. Die Anzeige sagt „rund" und „Richtwert". Wer eine Zahl belegen kann, trägt sie dort ein.
 - Höhenverzug: ab 500 m drei Tage je 100 m (Phänologie-Studien nennen 22 bis 34 Tage je 1000 m), höchstens 45.
-- „Sicher für Hund und Katze" schliesst nur Lauchgewächse aus. Mehr ist nicht belegt, und der Satz sagt das.
+- Die Zeile „Hund und Katze“ schliesst nur Lauchgewächse aus. Mehr ist nicht belegt, und der Satz sagt das.
 
 ## 4 · Die Simulation (`gsSimOeffnen`)
 
@@ -67,11 +71,28 @@ der Nah-Zoom scharf. Sonnenstand aus Datum, Uhrzeit, Breite und Länge (`gsP4Son
 (`gsP4Sonnenstunden`). Häuser, Bäume und Wolken kennt die App nicht — die Legende sagt es. Wachstum ist eine Modellkurve zwischen
 Pflanztag und Ernte, keine Vorhersage. Boden, Wasser, Klima, Nachbarn und Animationen: `docs/VORAUSSICHT.md`. Fern schlichte, nah feine Gestalt (`naehe`); gezeichnet wird nur, wenn sich etwas ändert.
 
+Der Garten wird in den freien Platz zwischen Kopfzeile, Knöpfen und Leiste eingepasst (`frei`, `gesamt`: die Ecken des Beets werden
+projiziert, bis alle hineinpassen); im Hochformat mit weiterem Blickwinkel. Himmel, Hügel, Bäume und Wiese sind Kulisse und werfen keinen
+Schatten; auf Balkon und drinnen fehlen sie. Auf langsamen Geräten wird während der Bewegung gröber gerechnet, im Stillstand wieder scharf.
+
+### 4.1 · Beetplan (`gsBeetbild`, `gsBeetStart`)
+
+Im Überblick, von oben, im Massstab, mit Tagesregler. Er nutzt dieselbe Besetzung und dieselbe Tagesrechnung wie die Simulation
+(`_gsWeltAufBeet`, eine Fassung für beide). „Warum hier?“ (`gsBeetWarum`) nennt nur Gerechnetes: Sonnenstunden an genau diesem Tag, Nachbarn,
+Boden, Vorkultur. `_gsGleicherPlatz`: derselbe Platz heisst überlappende Fläche, nicht dieselbe Nummer.
+
+### 4.2 · Andere Wege (`gsPlanWege`)
+
+Rechnet auf Knopfdruck sechs Pläne mit anderem Schwerpunkt (`GS_WEGE`) samt Jahresrechnung durch. **Benannt wird ein Weg nach dem, was
+gemessen herauskommt, nicht nach dem Schwerpunkt:** „Wenig giessen“ brauchte auf 5 × 4 m fast gleich viel Wasser (1'885 statt 1'910 Liter) und
+auf 3 × 2 m mehr. Schwelle 8 % bzw. 10 Tage; kein Weg, der einen Wunsch oder die Nachbarschaft schlechter macht. Übernehmen schreibt den
+Schwerpunkt in die Angaben (`extra`), Rückgängig stellt Plan und Angaben zurück. Kilo kommen aus `_gsPlanKg`, Monate aus `_gsPlanMonate`.
+
 ## 5 · Prüfstand und offene Punkte
 
 `planer_check` „T1" bis „T15" (Verneinung und Allergie, Zeitwünsche, Haustier nur nach Angabe, Zeit, Mengen, Fruchtfolge, Gartenform, jede Einstellung wirkt, Verschieben im Plan,
 Sensordaten bleiben, kein Gegenspieler nebenan) und „V4 · …" (dreizehn Fälle, darunter 240 Pläne über Grösse, Form, Licht, Jahreszeit und Wunsch) und `contrast_check`
-(`planer-v4`, `planer-wuensche`, `simulation`).
+(dazu „V5 · …“: Beetplan, gleicher Platz, andere Wege, Prüfwerk und Nachbarn, Simulation im Hochformat; `planer-v4`, `planer-wuensche`, `simulation`).
 
 Nicht geprüft: ein echtes Telefon (Bildrate, Fingergesten) und eine echte KI-Antwort. Offen: die Sorte wird nicht gegen eine Liste
 gehalten; der Kalender liest von einem Plan weiter das Aussaatdatum, nicht die Nachkultur.

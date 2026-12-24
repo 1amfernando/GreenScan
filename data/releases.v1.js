@@ -30,6 +30,92 @@
  */
 window.GS_RELEASES_ARCHIVE = [
   {
+    v: 'v33.121', date: '22.12.2026',
+      headline: 'Eibe: kein Text nennt mehr einen Teil ungiftig — und 43 falsche Verwechslungs-Hinweise der Reihe P008–P050 sind weg',
+      summary: 'Giftlinie (A-06, A-06b): Vier Eiben-Einträge (T017, T088, T118, BA040) sagten, der rote Samenmantel sei ungiftig oder essbar; jetzt steht dort bei allen „nicht probieren, alle Teile tödlich giftig“, die Stufe bleibt 5. In P008–P050 trug fast jeder Eintrag das Verwechslungs-Feld einer anderen Art (Herbstzeitlose „Anderer Giersch“, Maiglöckchen „Anderes Vergissmeinnicht“). Die falschen Texte sind entfernt, die App zeigt dann ihren allgemeinen Hinweis; Maiglöckchen und Herbstzeitlose nennen den Bärlauch, der Gelbe Enzian den Weissen Germer. Keine Giftstufe geändert, `_gsArtAnzeige` für alle 4552 Einträge gleich ausser den vier Eibe-Sätzen. Nicht von einer Fachperson geprüft.',
+      user_summary: 'Bei der Eibe steht jetzt überall: nicht probieren, alle Teile sind tödlich giftig, auch die roten Früchte. Und bei vielen Pflanzen (z. B. Herbstzeitlose, Maiglöckchen, Gelber Enzian) steht unter „Verwechslungsgefahr“ nicht mehr die falsche Art.',
+      user_items: [
+        {emoji:'☠️', bold:'Eibe:', text:' kein Eintrag nennt mehr den roten Samenmantel ungiftig. Alle Teile sind tödlich giftig, auch die roten Früchte — nicht probieren.'},
+        {emoji:'⚠️', bold:'Verwechslungsgefahr:', text:' bei den Pflanzen P008 bis P050 stand die Verwechslungsart eines anderen Eintrags. Die falschen Hinweise sind weg; bei Herbstzeitlose und Maiglöckchen steht der Bärlauch, beim Gelben Enzian der Weisse Germer.'},
+      ],
+    },
+  {
+    v: 'v33.120', date: '22.12.2026',
+      headline: 'Kalender und Gartenrezepte erkennen ein giftiges Latein auch im Sortenfeld — keine Ernte-Schätzung, keine Rezepte',
+      summary: 'Giftlinie (Brett 865e4e4c): Die Übernahme eines KI-Plans legt das Latein der KI in variety ab. _gsPflanzeArt liest dort ein Binomen der Artenliste, aber nur als Einschränkung: zu gift oder widerspruch, nie eine Art, wo vorher keine war, und nie weg von gift (gezählt über die Liste: 4552 Einträge mit eigenem Latein, 41 Kulturen × 3353 Binomen — keine Antwort in die andere Richtung). Der Kalender (R3) schätzt keine Ernte für eine Pflanzung, deren Art die App als giftig kennt (_gsPflanzeGiftig), und ohne Artenliste keine — das sagt er dann mit Grund. „Mir fällt auf“ liest nur noch den Kalender. _gsPflanzeGiftig liest jedes Latein-Feld und auch beim Pilz den Namen. _gsNamensArten liest über einen Namens-Index statt je Pflanze über die ganze Liste (gleiche Antwort für 7066 Namen; Jahr im Kalender 15 ms wie vorher statt 55). Ein Datum am Satzende trägt einen Punkt (Befund ae52f7ce, 7 Vorlagen).',
+      user_summary: 'Trägt eine Pflanzung im Garten den lateinischen Namen einer giftigen Art, etwa weil ein KI-Plan ihn so vorgeschlagen hat, schätzt der Kalender keine Ernte mehr, und die Gartenrezepte schlagen nichts vor.',
+      user_items: [
+        {emoji:'🧺', bold:'Keine Ernte-Schätzung bei giftigem Latein:', text:' heisst eine Pflanzung „Petersilie“, trägt aber das Latein des Schierlings, sagt der Kalender nicht mehr „Ernte voraussichtlich“, und auch Lina nennt sie nicht.'},
+        {emoji:'🍲', bold:'Gartenrezepte:', text:' sie lesen jetzt auch das Latein, das ein KI-Plan im Sortenfeld hinterlegt hat. Ein giftiges Latein sperrt die Rezepte, ein Sortenname wie „Cherry Bomb“ ändert nichts.'},
+        {emoji:'ℹ️', bold:'Ohne Artenliste:', text:' kann die App die Art nicht prüfen, schätzt der Kalender keine Ernte und sagt, warum.'},
+        {emoji:'✏️', bold:'Kleinigkeit:', text:' Sätze, die mit einem Datum enden, tragen keinen doppelten Punkt mehr.'},
+      ]
+  },
+  {
+    v: 'v33.119', date: '22.12.2026',
+      headline: 'Der Anmeldebildschirm ist lesbar — und eine Notiz zu v33.104 wird berichtigt',
+      summary: 'Nachlese zu Scheibe 5 (kia). Auf dem Anmeldebildschirm stand getippter Text im hellen Modus fast schwarz auf Dunkelgrün (gemessen 1,5 bis 1,9 zu 1): eine allgemeine Regel für Eingabefelder schlug das Weiss der fünf Felder. Jetzt setzt der Anmeldebildschirm seine Schriftfarbe selbst; Platzhalter, die Passwort-Stärke und „← Zurück“ sind ebenfalls lesbar. Der Kontrast-Prüfstand misst den Anmeldebildschirm jetzt ohne Sitzung, in elf Zuständen, zwei Breiten und beiden Modi — bis dahin hat ihn kein Prüfstand gesehen. Weisse Schrift auf hellem Orange ist an dreizehn Stellen dunkler unterlegt (Hinweis zur Zahlung, Ende der Testphase, drei Arten-Dossiers, zwei Abzeichen, das Ernteformular), der Kopf der Bestäuber-Ansicht trägt dunkle Schrift. Ernte: die Einheit „Tasse“ ist aus der Auswahl entfernt, denn die App rechnete sie still als Kilogramm. Gespeicherte Ernten schreibt diese Version nicht um: ein Eintrag, der beim Speichern schon mit dem Konto abgeglichen wurde, steht deshalb weiter als Kilogramm da und sollte von Hand berichtigt werden; nur ein Eintrag, der das Gerät nie verlassen hat, zeigt noch „Tasse“ und zählt dann nicht mehr als Kilogramm. Der Planer liest für die Fruchtfolge jetzt auch Ernten, die du von Hand eingetragen hast (er las drei Felder, die diese Ernten nicht tragen). Als Vorgänger gilt, was vor der frühesten Aussaat des Plans geerntet wurde; der Satz dazu sagt „geerntet“ und nicht „in deinem Beet“, denn das Ernte-Buch nennt kein Beet. Berichtigung: die Notiz zu v33.104 sagte, alles vom anderen Gerät komme wie bisher an. Das stimmt für Pflanzen, Gärten, Favoriten und Einstellungen. Eine Ernte, ein Scan oder ein Schädlings- oder Düngungs-Eintrag von dort braucht seit v33.104 länger; die Notiz dort ist korrigiert. Die Admin-Anmeldung liest eine Antwort des Servers ohne klares Ja oder Nein nicht mehr als Antwort. Nicht gemessen: ein echtes zweites Gerät, Safari und Firefox.',
+      user_summary: 'Der Anmeldebildschirm ist im hellen Modus wieder lesbar, und eine Notiz zu v33.104 wird berichtigt.',
+      user_items: [
+        {emoji:'🔑', bold:'Anmelden und Registrieren:', text:' was du eintippst, steht jetzt weiss auf dem dunklen Grund. Im hellen Modus war es fast schwarz und kaum zu lesen. Auch Platzhalter, die Passwort-Stärke und „← Zurück“ sind besser lesbar.'},
+        {emoji:'🟠', bold:'Orange Hinweise:', text:' weisse Schrift auf hellem Orange war schwer zu lesen, etwa beim Hinweis zur Zahlung und zum Ende der Testphase. Die Flächen sind jetzt dunkler.'},
+        {emoji:'🧺', bold:'Ernte-Einheit:', text:' „Tasse“ gibt es in der Auswahl nicht mehr, weil die App sie still als Kilogramm gespeichert hat. Hast du früher eine Ernte in Tassen eingetragen, steht sie wahrscheinlich als Kilogramm da — bitte sieh nach und berichtige die Menge.'},
+        {emoji:'🔁', bold:'Fruchtfolge im Planer:', text:' der Planer kennt jetzt auch Ernten, die du von Hand eingetragen hast.'},
+        {emoji:'📝', bold:'Berichtigung zu v33.104:', text:' Ernten und Scans von deinem anderen Gerät kommen seither später an als Pflanzen und Gärten: meist, sobald du die App wieder nach vorn holst. Die Notiz von damals sagte „wie bisher“; das war zu viel versprochen.'},
+      ]
+  },
+  {
+    v: 'v33.118', date: '22.12.2026',
+      headline: 'Lina sagt von selbst, was ansteht: Frost, notierte Schädlinge, Ernte und Muster — gerechnet, ohne KI',
+      summary: 'L3 (proaktiv melden). Im leeren Gespräch steht über den Vorschlägen der Block „Mir fällt auf“, höchstens drei Punkte, jeder aus einer Rechnung, die es schon gibt: Frost aus gsFrostGefaehrdet (nur, was noch kommt, und nur aus einer Vorhersage mit bekanntem Stand bis GS_FROST_MELDEN_ALTER_H, der Grenze der lokalen Frost-Meldung; der Satz nennt Wetterdienst und Stand), ein Schädling oder eine Krankheit aus gsSchaedlingeNotiert (nur die Kategorie des Eintrags, die letzten 14 Tage, zitiert mit dem Tag, nichts über heute), die Ernte-Schätzung des Kalenders (nur mit Kulturdaten, „voraussichtlich“, die nächsten 7 Tage, nicht nach eingetragener Ernte, nie für eine Pflanzung, deren Art die App als giftig kennt oder nicht prüfen kann — _gsPflanzeGiftig liest dafür _gsPflanzeArt und ein Binomen der Liste in variety) und das Muster aus L2. Nur mit Einblick; ohne Punkt keine Zeile, auch kein Leerzustand. Der Block ist keine Nachricht: nichts davon geht in den Verlauf, in die Cloud oder an die KI. „Lina fragen“ legt eine feste Frage ins Feld, gesendet wird erst mit Senden. Kein Push: der bräuchte den Server und einen Satz in der Datenschutzerklärung.',
+      user_summary: 'Wenn du Lina öffnest, sagt sie von selbst, was gerade ansteht: Frost für Pflanzen draussen, einen notierten Schädling, eine voraussichtliche Ernte oder eine Pflege, die oft später kam. Alles gerechnet aus deinen Daten, und nur, wenn es wirklich etwas gibt.',
+      user_items: [
+        {emoji:'❄️', bold:'Frost, mit Quelle und Stand:', text:' kommt Frost für eine Pflanze, die draussen steht, sagt Lina wann und wie kalt, und von wann die Vorhersage ist. Eine alte Vorhersage meldet nichts.'},
+        {emoji:'🐛', bold:'Was du notiert hast:', text:' einen Schädling oder eine Krankheit der letzten zwei Wochen zeigt sie mit dem Tag, an dem du ihn notiert hast.'},
+        {emoji:'🧺', bold:'Ernte voraussichtlich:', text:' für deine Pflanzungen schätzt sie aus der typischen Kulturdauer, was in den nächsten Tagen erntereif wird. Eine Schätzung, kein Versprechen — und nie für eine Pflanzung, deren Art die App als giftig kennt.'},
+        {emoji:'🌿', bold:'Lina fragen:', text:' der Knopf schreibt dir eine passende Frage ins Feld. Abgeschickt wird sie erst, wenn du sendest.'},
+        {emoji:'🛡️', bold:'Nur mit Einblick, nie leer gefüllt:', text:' ohne Einblick und ohne Anlass steht nichts da, auch kein „alles in Ordnung“.'},
+      ]
+  },
+  {
+    v: 'v33.117', date: '22.12.2026',
+      headline: 'Lina sieht, welche Pflege oft später kam als geplant — gerechnet aus deinem Pflegeverlauf, nie geraten',
+      summary: 'L2 (Muster erkennen). Die App rechnet aus den abgehakten Aufgaben jeder Pflanze (beide Listen, nur abgehakt — eine Notiz zählt nicht), wie viele Tage zwischen zwei Erledigungen lagen, und hält das gegen das Intervall. Zu spät ist ein Abstand über Intervall plus der Hälfte, mindestens zwei Tage; ein Muster sind drei zu späte unter den letzten fünf. Gezählt werden Kalendertage der Person, auch um Mitternacht und beim Wechsel der Sommerzeit. Ohne Intervall, mit weniger als vier Erledigungen oder beim Giessen draussen (der Regen übernimmt, ohne Spur im Verlauf) heisst es „nicht prüfbar“, nie ein Muster. Lina bekommt eine Zeile „Muster (gerechnet aus dem Pflegeverlauf)“, nur mit Einblick, und genau eine Zeile im Prompt: freundlich, nur wenn es zur Frage passt, nie als Vorwurf, nie „vergessen“ (ein Verschieben sieht die App nicht). Ein Muster ändert keine Warnung.',
+      user_summary: 'Lina sieht jetzt, welche Pflege bei welcher Pflanze oft später kam als geplant — gerechnet aus dem, was du abgehakt hast. Sie spricht es nur an, wenn es zu deiner Frage passt, und nie als Vorwurf.',
+      user_items: [
+        {emoji:'📈', bold:'Muster aus deinem Pflegeverlauf:', text:' aus deinen abgehakten Aufgaben rechnet die App, was in den letzten Malen oft später kam als geplant, zum Beispiel „Düngen kam 4 von 5 Mal später“.'},
+        {emoji:'🗓️', bold:'In deinen Tagen gezählt:', text:' auch um Mitternacht und beim Wechsel der Sommerzeit stimmt der Abstand.'},
+        {emoji:'🤔', bold:'Ehrlich, wo sie nichts weiss:', text:' ohne Intervall, mit zu wenigen Erledigungen oder beim Giessen draussen, wo der Regen mithilft, sagt die App „nicht prüfbar“ statt ein Muster zu erfinden.'},
+        {emoji:'💬', bold:'Später, nicht vergessen:', text:' ein Verschieben sieht die App nicht, darum sagt Lina „später als geplant“ und nie „vergessen“.'},
+        {emoji:'🛡️', bold:'Nur mit Einblick:', text:' Lina bekommt das Muster nur, wenn ihr Einblick an ist, und an Warnungen ändert es nichts.'},
+      ]
+  },
+  {
+    v: 'v33.116', date: '22.12.2026',
+      headline: 'Lina merkt sich, wie du gärtnerst — drei feste Angaben, die du selbst setzt',
+      summary: 'L1 (Präferenzen lernen). Im Lina-Fenster steht „👤 Profil" mit drei festen Angaben: Anbau (bio oder konventionell), Zeit für den Garten pro Woche (unter 1, 1 bis 3, mehr als 3 Stunden) und Erfahrung (Anfänger, Mittel, Profi); jede lässt sich auf „Ohne Angabe" stellen, „Alles löschen" leert sie. Es gibt kein Freitextfeld. Lina sieht die Angaben nur mit Einblick, als eine Zeile im Kontext, gebaut aus diesem Vokabular, und passt Ton, Tiefe und Vorschläge daran an. Warnungen, Giftstufen und die Essbarkeit ändern sich dadurch nie: die Gift-Gegenprobe liest das Profil nicht, und der Prompt sagt es in einer Zeile. Erzählt man Lina davon, schlägt sie es auf einer Karte vor (propose_preference); die Karte zeigt nur Wörter aus dem Vokabular, gespeichert wird erst beim Tipp, und ein Wert ausserhalb des Vokabulars gibt keine Karte. Das Profil reist im bestehenden App-Zustand mit dem Konto und geht beim Abmelden vom Gerät.',
+      user_summary: 'Lina kann sich merken, wie du gärtnerst: bio oder konventionell, wie viel Zeit du hast und wie viel Erfahrung. Du stellst es selbst ein, und Warnungen bleiben immer dieselben.',
+      user_items: [
+        {emoji:'👤', bold:'Dein Profil für Lina:', text:' unter „👤 Profil" im Lina-Fenster wählst du Anbau, Zeit pro Woche und Erfahrung. Jede Angabe lässt sich ändern, auf „Ohne Angabe" stellen oder ganz löschen.'},
+        {emoji:'🌿', bold:'Lina passt sich an:', text:' sie erklärt so ausführlich, wie es zu deiner Erfahrung passt, und schlägt vor, was zu deiner Zeit und deiner Art zu gärtnern passt. Das gilt nur, solange der Einblick an ist.'},
+        {emoji:'🛡️', bold:'Sicherheit bleibt gleich:', text:' Warnungen, Giftstufen und ob etwas essbar ist, ändern sich durch dein Profil nie.'},
+        {emoji:'💬', bold:'Merken mit einem Tipp:', text:' erzählst du Lina davon, schlägt sie es auf einer Karte vor. Gespeichert wird erst, wenn du auf „Merken" tippst.'},
+        {emoji:'🔄', bold:'Auf deinen Geräten:', text:' das Profil reist mit deinem Konto und verschwindet beim Abmelden vom Gerät.'},
+      ]
+  },
+  {
+    v: 'v33.115', date: '22.12.2026',
+      headline: 'Eine andere Möglichkeit gewählt: die vorsichtigere Giftstufe gilt — wie beim direkten Scan',
+      summary: 'Gift-Fix. Wer beim Scan eine andere Möglichkeit wählt, den Namen korrigiert oder zur ersten Antwort zurückgeht, bekommt jetzt die höhere Giftstufe von Artenliste und Bestimmung. Bisher setzte die App dabei die Stufe der Artenliste ein, und die Prüfung sah die der Bestimmung nicht mehr: Bärlauch, den die Bestimmung mit Stufe 4 einstufte, hiess nach der Wahl „Ungiftig · Essbar Ja · stimmt überein“. Jetzt hält die Prüfung beide Angaben gegeneinander wie beim direkten Scan, „stimmt überein“ steht nur bei gleicher Stufe, neben einem „giftig“ der Bestimmung steht nie „Essbar Ja“, und der Scan-Verlauf speichert und zeigt die höhere Stufe. Dasselbe gilt jetzt beim direkten Scan: nannte die Bestimmung eine Giftstufe und zugleich „essbar“, stand „Essbar Ja“ neben „Stark giftig“, bei einer Art ausserhalb unserer Liste „Essbar · nicht geprüft“.',
+      user_summary: 'Wählst du beim Scan eine andere Möglichkeit, gilt jetzt die vorsichtigere Giftstufe — so wie beim direkten Scan.',
+      user_items: [
+        {emoji:'☠️', bold:'Die vorsichtigere Stufe gilt:', text:' wählst du eine andere Möglichkeit oder korrigierst den Namen, zeigt die Karte die höhere Giftstufe von Artenliste und Bestimmung. Bisher stand dort manchmal „Ungiftig“, obwohl die Bestimmung die Art als giftig einstufte.'},
+        {emoji:'🚫', bold:'Kein „Essbar“ neben „giftig“:', text:' stuft die Bestimmung eine Art giftiger ein als unsere Artenliste, oder steht die Art nicht darin, steht neben ihrer Giftstufe nicht mehr „Essbar“, auch beim direkten Scan.'},
+        {emoji:'🔎', bold:'Ehrlicher Abgleich:', text:' „stimmt mit unserer Artenliste überein“ steht nur noch, wenn beide Stufen gleich sind; sonst sagt die Karte, wer die Art giftiger einstuft.'},
+        {emoji:'🕘', bold:'Auch im Verlauf:', text:' der Scan-Verlauf zeigt dieselbe vorsichtigere Stufe wie die Karte.'},
+      ]
+  },
+  {
     v: 'v33.114', date: '22.12.2026',
       headline: 'Giftige Pflanzen nennen keine Zubereitung mehr — Eibe, Schneeball und Trauben-Holunder',
       summary: 'Arten-Daten, Giftlinie. Drei giftige Arten standen mit einer Verwendung in der Liste, die nach einer Zubereitung klang: die Gemeine Eibe mit „Rotes Fruchtfleisch (ohne Samen)“ und „essbar“ in der Beschreibung, der Gemeine Schneeball mit „Beeren nach intensivem Kochen“ und der Trauben-Holunder mit „Rote Beeren gekocht essbar (Gelee)“. Jetzt steht bei allen dreien „GIFTIG – nicht essen“, und bei der Eibe fehlt das Wort „essbar“. Die Giftstufen sind unverändert. Ein Prüfstand achtet künftig darauf, dass keine Art ab Stufe 3 eine Zubereitung ohne Warnung nennt.',

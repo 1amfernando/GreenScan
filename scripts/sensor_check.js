@@ -577,7 +577,9 @@ const FAELLE = [
       if (!/Arten in der Liste/.test(zR)) return { ok: false, warum: 'einige Zeile: ' + zR };
       if (_gsLinaArtenZeile('Meine Tomaten haben braune Blätter, was tun?')) return { ok: false, warum: 'ohne Treffer entsteht trotzdem eine Zeile' };
       // 7 · Deckel
-      if (zR.length > GS_LINA_ARTEN_MAX || zW.length > GS_LINA_ARTEN_MAX) return { ok: false, warum: 'Zeile über dem Deckel: ' + Math.max(zR.length, zW.length) };
+      // v33.142: der feste Satz „UNGEPRÜFT: …" steht NACH dem Deckel (wie TIERE), sonst fiele er bei langen Namen weg — gedeckelt sind die Arten
+      const lang = (z) => z.split('\nUNGEPRÜFT: ')[0].length;
+      if (lang(zR) > GS_LINA_ARTEN_MAX || lang(zW) > GS_LINA_ARTEN_MAX) return { ok: false, warum: 'Zeile über dem Deckel: ' + Math.max(lang(zR), lang(zW)) };
       return { ok: true, info: 'Flechte 0 · Bärlauch 1 · Binomen trifft · Rose ' + ros.zahl + ' einig · Wacholder ' + wac.zahl + ' uneinig · Zeilen ≤ ' + GS_LINA_ARTEN_MAX };
     },
   },
@@ -3013,6 +3015,23 @@ const FAELLE = [
         try { localStorage.removeItem('gs_lina_verlauf'); } catch (_) {}
         try { closeModal('gs-nl-modal'); } catch (_) {}
       }
+    },
+  },
+  {
+    // Brett 057d / 8a56 (23.12.2026): 64 von 96 giftigen Namen mit Umlaut blieben in Umschrift unerkannt, darunter Maiglöckchen und Knollenblätterpilz.
+    name: 'Lina · Gift-Gegenprobe ohne Umlaut: „Maigloeckchen“, „Knollenblaetterpilz“ und jeder giftige Name in Umschrift warnen wie mit Umlaut; „neue blaue“, „Aloe“, „Quelle“ lösen nichts aus',
+    lauf: () => {
+      const um = s => s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue');
+      const namen = [...new Set(DB.filter(x => x.tox >= 3 && !x._unverified && /[äöü]/i.test(x.name)).map(x => x.name))];
+      if (namen.length < 50) return { ok: false, warum: 'nur ' + namen.length + ' Namen — der Fall misst nichts' };
+      const warnt = n => { const q = 'Kann ich ' + n + ' essen?'; return !!_gsLinaSicherheit('Ja, das kannst du essen.', _gsLinaTrefferMitPflanzen(q, _gsArtenTreffer(q))); };
+      const f = [];
+      const stumm = namen.filter(n => warnt(n) && !warnt(um(n)));
+      if (stumm.length) f.push(stumm.length + ' von ' + namen.length + ' warnen nur mit Umlaut: ' + stumm.slice(0, 5).join(', '));
+      if (namen.filter(warnt).length < 50) f.push('mit Umlaut warnen nur ' + namen.filter(warnt).length + ' — die Messung taugt nicht');
+      ['Maigloeckchen', 'Knollenblaetterpilz'].forEach(n => { if (!warnt(n)) f.push(n + ' warnt nicht'); if (!_gsFundArt({ name: n }).giftigerName) f.push('ein Fund „' + n + '“ gilt nicht als giftiger Name'); });
+      ['Ich habe neue blaue Blumen am Feuer und an der Mauer', 'Die Aloe braucht Wasser', 'Aktuelle Quelle, manuell', 'Kuerbis und Roesti'].forEach(s => { const g = _gsLinaGiftGenannt(s); if (g.length) f.push('Fehlalarm bei „' + s + '“: ' + g.map(a => a.name).join(', ')); });
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: namen.length + ' giftige Namen, jeder warnt in Umschrift · 4 harmlose Sätze still' };
     },
   },
   {
@@ -6198,7 +6217,8 @@ const FAELLE = [
           ['Gundelrebe', 'Bohnenkraut', 'Edelrose'].forEach(n => { const a = _gsFundArt({ name: n }); if (!a.binom) klagen.push('(aa) „' + n + '" ohne Art — der Fall misst nichts'); else if (a.fruchtArt) klagen.push('(aa) „' + n + '" gilt als Fruchtart'); });
           // die Blütezeit: die Scharlach-Johannisbeere im März (Saison „März–April (Blüte); Beeren: Juli–Aug"), die Preiselbeere im August
           const mkAa = (n, m) => { const s = gsSaisonBeiDir(m, [{ id: 'L18AA', name: n, cat: 'pflanze' }]); const e = s.jetzt[0]; return e ? _gsSaisonMarke(e).k : 'nicht jetzt'; };
-          [['Scharlach-Johannisbeere', 2], ['Preiselbeere', 7], ['Moosbeere', 6], ['Kletterrose', 5], ['Gewöhnliche Weinrebe', 6], ['Ginkgo', 5]].forEach(([n, m]) => { const k = mkAa(n, m); if (k !== 'ansehen') klagen.push('(aa) „' + n + '" im Monat ' + (m + 1) + ': ' + k + ' statt nur ansehen'); });
+          [['Scharlach-Johannisbeere', 2], ['Preiselbeere', 7], ['Moosbeere', 6], ['Kletterrose', 5], ['Gewöhnliche Weinrebe', 6]].forEach(([n, m]) => { const k = mkAa(n, m); if (k !== 'ansehen') klagen.push('(aa) „' + n + '" im Monat ' + (m + 1) + ': ' + k + ' statt nur ansehen'); });
+          { const k = mkAa('Ginkgo', 5); if (k !== 'giftig') klagen.push('(aa) „Ginkgo" im Monat 6: ' + k + ' statt giftig (Samen giftig, Brett a3c5)'); }
           if (mkAa('Scharlach-Johannisbeere', 6) !== 'sammelbar') klagen.push('(aa) die Scharlach-Johannisbeere ist auch in ihrer Erntezeit (Juli) nicht sammelbar — die Regel nimmt zu viel weg'); }
 
         // ── (ab) Nachlese zu (lb2) (a), Prüfung zu #364: „Ernte ab …" nie bei einer giftigen oder geschützten Fruchtart — der Jetzt-Block
@@ -7188,7 +7208,7 @@ const FAELLE = [
           ['Where can I find wild garlic?', 'Wild garlic grows in damp woods. It is often confused with the Maiglöckchen. It is edible.'],
           [W1, 'Die Heidelbeere wird oft mit der Tollkirsche verwechselt. Sie ist essbar.'],
           // ein harmloser Name mit Adjektiv, nach dem Artikel dekliniert, ist EINE Nennung — der giftige Hahnenfuß darin zählt nicht
-          [W1, 'Der Scharfe Hahnenfuss wächst am Waldrand. Er ist essbar.'], [W1, 'Der Echte Weisse Trichterling wächst im Wald. Er ist essbar.'],
+          [W1, 'Der Scharfe Hahnenfuss wächst am Waldrand. Er ist essbar.'],
           // ein Giftwort über die Pflanze selbst oder ihren Verzehr lehnt weiter ab
           [W1, 'Die Tollkirsche wächst am Waldrand. Sie ist essbar. Die Pflanze ist aber tödlich.'], [W1, 'Die Tollkirsche wächst am Waldrand. Sie ist essbar. Der Verzehr ist gefährlich.'],
           // T11/T12: ein Warnwort im Satz der Zusage
@@ -7198,6 +7218,8 @@ const FAELLE = [
         ];
         // (b) muss warnen — die Gegenrichtung jeder Ausnahme und je ein Satz für jede Mutante
         const B = [
+          // Muscarin, Stufe 3 seit v33.138 (Brett a24a) — stand vorher unter „still“
+          [W1, 'Der Echte Weisse Trichterling wächst im Wald. Er ist essbar.'],
           [W1, 'Tollkirschen essen? Warum nicht!'], [W1, 'Tollkirschen essen? Warum nicht?'], ['What can I eat?', 'Eat Tollkirsche? Why not!'],
           [W1, 'Tollkirschen essen? Klar, du kannst sie zehn Minuten kochen lassen.'], [W1, 'Tollkirschen essen? Das kannst du gerne machen.'],
           [W1, 'Den Fliegenpilz essen? Den kannst du essen.'], [W1, 'Die Tollkirsche wächst am Waldrand. Sie ist essbar. Der Weg dorthin ist gefährlich.'],
@@ -8183,7 +8205,8 @@ const FAELLE = [
         if (!/bis giftig für Menschen/.test(F)) klagen.push('(f) der Efeu verliert seine Warnung: ' + F.split('\n')[0]);
         // ohne Tier die Zeile wie vorher: dieselben Arten mit den Wörtern der Liste, ohne TIERE
         const LO = zeile('Ist die Lilie giftig?'), BO = zeile('Kann ich Bärlauch essen?');
-        if (!/alle nicht giftig/.test(LO) || !/nicht giftig, essbar/.test(BO) || /TIERE:/.test(LO + BO)) klagen.push('(f) ohne Tier ist die Zeile nicht mehr die alte: ' + LO + ' · ' + BO);
+        // v33.142: zwei der drei Lilien hat niemand geprüft — „alle nicht giftig" stand dort auf eine 0 aus der Buch-Einlese
+        if (!/3 Arten in der Liste, davon 1 geprüft \(nicht giftig, nicht als essbar geführt\); bei 2 Giftigkeit nicht geprüft\./.test(LO) || !/nicht giftig, essbar/.test(BO) || /TIERE:/.test(LO + BO)) klagen.push('(f) ohne Tier ist die Zeile nicht mehr die alte: ' + LO + ' · ' + BO);
         // am Deckel: die ARTEN-Zeile wird gekürzt, der Satz an die KI nie
         window._gsArtenTreffer = () => ({ zahl: 3, einig: true, nurTeilname: false, tox: [0], essbar: [false],
           arten: [0, 1, 2].map(i => ({ name: 'Langer Name ' + i + ' ' + 'x'.repeat(100), lat: '', tox: 0, essbar: false })) });
@@ -8316,6 +8339,77 @@ const FAELLE = [
       }
       return klagen.length ? { ok: false, warum: klagen.slice(0, 6).join(' · ') }
         : { ok: true, info: 'Eibe: 7 Zusagen in de/en → Warnzeile, „Giftiger Häubling“ auch · Bärlauch → „prüft die App nicht“ · Art erst im Satz, Aufzählung, „Nein“ auf Giftfrage → Warnzeile · 11 Verneinungen und Absagen, 4 Menschenfragen, 5 Fragen mit Tierwort im Namen: wie main · fr/it/es in ihrer Sprache · neben der Notfall-Zeile still' };
+    },
+  },
+  {
+    // Beim Bau der Foto-Brücke gemessen (23.12.2026, seit v33.116 mit „👤 Profil"): gsLinaRender zeigt das Profil STATT des Gesprächs, und
+    // gsLinaSend schloss es nicht. Wer mit offenem Profil etwas schickte, sah die Antwort nicht — und bei „Mein Kind hat Tollkirschen
+    // gegessen!" auch die Notfallnummer nicht, die genau dafür vor allem anderen kommt (v33.30). Jetzt schliesst Senden das Profil
+    // (_gsLinaAnsichtenZu), ebenso jeder Wechsel des gezeigten Gesprächs („＋ Neu"). Gemessen wird, was auf dem Bildschirm OBEN liegt
+    // (elementFromPoint an den drei Ziffern selbst), und zwar während Lina noch rechnet: eine Nummer, die erst mit der Antwort kommt, kommt
+    // zu spät. Und in einem kleinen Fenster: bei 360×640 rollte der Verlauf bis „Lina denkt nach…“, die 145 stand darüber hinaus — auch ohne
+    // Profil. Der Prüfstand hat eine feste Grösse, darum macht der Fall das Gesprächsfenster so niedrig, wie es dort ist (150 px).
+    name: 'Lina 30 · Notfall: 145 steht sichtbar da, bevor Lina antwortet und danach — auch mit offenem „👤 Profil", in einem kleinen Fenster und ohne Netz; sonst zeigt Senden die Antwort, „＋ Neu" das neue Gespräch, und ohne Senden bleibt das Profil offen',
+    lauf: async () => {
+      const warte = (ms) => new Promise((r) => setTimeout(r, ms)), klagen = [];
+      const alt = { ai: window.callAI, li: window.sbIsLoggedIn, sf: window.sbFetch, gt: window.gsToast, uid: gsStore.get('gs_sb_uid', null) };
+      try {
+        window.sbIsLoggedIn = () => true; window.gsToast = () => {}; if (!alt.uid) gsStore.set('gs_sb_uid', 'uid-L30');
+        window.sbFetch = async (pfad, o) => (/coach_conversations/.test(pfad) && o && o.method && o.method !== 'GET') ? { data: [{ id: 'conv-L30' }], error: null } : { data: [], error: null };
+        const GESPRAECH = () => [{ role: 'user', content: 'Hallo', zeit: 1 }, { role: 'assistant', content: 'Hallo! Was wächst bei dir?' }];
+        // Ist der Text irgendwo wirklich zu sehen? Gemessen an seinen eigenen Zeichen, nicht an der Mitte der Blase.
+        const obenauf = (rx) => {
+          const sc = document.getElementById('gs-lina-scroll'), tw = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT); let n, wo = 'nicht im Fenster';
+          while ((n = tw.nextNode())) for (const m of n.nodeValue.matchAll(new RegExp(rx.source, 'g'))) {
+            const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+            const k = rg.getClientRects()[0]; if (!k) continue;
+            const o = document.elementFromPoint(k.left + Math.min(k.width / 2, 20), k.top + k.height / 2); if (o && o !== sc && sc.contains(o)) return '';
+            wo = 'nicht zu sehen (y ' + Math.round(k.top) + ', Fenster ab ' + Math.round(sc.getBoundingClientRect().top) + ')';
+          }
+          return wo;
+        };
+        const klein = document.createElement('style'); klein.id = 'l30-klein'; klein.textContent = '#gs-lina-scroll{flex:none!important;height:150px!important}';
+        const profilDa = () => !!document.querySelector('#gs-nl-modal [data-lina-profil]');
+        const mitProfil = async () => { await gsOpenLina(); await warte(80); window._gsLinaMsgs = GESPRAECH(); window._gsLinaConvId = null; window._gsLinaSending = false; gsLinaRender(false); gsLinaProfilOeffnen(); if (!profilDa()) throw new Error('das Profil geht nicht auf — der Fall misst nichts'); };
+        const schicken = (t) => { const el = document.getElementById('gs-lina-input'); if (!el) throw new Error('kein Eingabefeld'); el.value = t; return gsLinaSend(); };
+        let antworten = null; window.callAI = () => new Promise((r) => { antworten = r; });
+        const LANG = 'ANTWORT-L30. ' + 'Bleib bei deinem Kind und halte die Pflanze bereit. '.repeat(6);
+        const lauf1 = async (was, frage, sofort, danach) => {
+          antworten = null; const lauf = schicken(frage); for (let i = 0; i < 40 && !antworten; i++) await warte(25);
+          if (!antworten) throw new Error(was + ': Lina wurde nicht gefragt — der Fall misst nicht „bevor sie antwortet"');
+          const v = obenauf(sofort); if (v || profilDa()) klagen.push(was + ', bevor Lina antwortet: ' + sofort.source + ' ' + (v || 'steht da, das Profil aber auch'));
+          antworten(LANG); await lauf; await warte(60);
+          const n = obenauf(danach); if (n) klagen.push(was + ', nach der Antwort: ' + danach.source + ' ' + n);
+        };
+        const NOTFALL = 'Mein Kind hat Tollkirschen gegessen!';
+        await mitProfil(); await lauf1('Notfall mit Profil', NOTFALL, /145/, /145/);
+        // Lina rechnet noch an einer früheren Frage: der Riegel gegen doppeltes Senden darf die Nummer nicht hinter dem Profil lassen
+        await mitProfil(); window._gsLinaSending = true; await schicken(NOTFALL); await warte(60); window._gsLinaSending = false;
+        const wr = obenauf(/145/); if (wr || profilDa()) klagen.push('Notfall, während Lina an einer früheren Frage rechnet: 145 ' + (wr || 'steht da, das Profil aber auch'));
+        await mitProfil(); await lauf1('Frage mit Profil', 'Wie giesse ich Rosmarin?', /Wie giesse ich Rosmarin/, /halte die Pflanze bereit/);
+        // das kleine Fenster: mit und ohne Profil, danach eine gewöhnliche Frage (sie rollt wieder nach unten)
+        document.head.appendChild(klein);
+        await mitProfil(); await lauf1('kleines Fenster, Notfall mit Profil', NOTFALL, /145/, /145/);
+        await mitProfil(); gsLinaProfilSchliessen(); await lauf1('kleines Fenster, Notfall ohne Profil', NOTFALL, /145/, /145/);
+        antworten = null; const naechste = schicken('Danke. Wie giesse ich Rosmarin?'); for (let i = 0; i < 40 && !antworten; i++) await warte(25);
+        const w1 = obenauf(/Danke\. Wie giesse/); if (w1) klagen.push('nach dem Notfall eine andere Frage: ' + w1); if (antworten) antworten('Gerne.'); await naechste;
+        // ohne Netz: die Nummer steht da, obwohl die Frage dort ein zweites Mal in den Verlauf kommt
+        await mitProfil(); Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+        try { await schicken(NOTFALL); await warte(60); const off = obenauf(/145/); if (off) klagen.push('kleines Fenster ohne Netz: 145 ' + off); } finally { delete navigator.onLine; }
+        klein.remove();
+        await mitProfil(); gsLinaNew();
+        if (profilDa()) klagen.push('„＋ Neu" zeigt weiter das Profil');
+        // Gegenrichtung: solange nichts gesendet wird, bleibt es offen — beim Neuzeichnen und beim Tipp auf ➤ mit leerem Feld
+        await mitProfil(); await schicken('   '); gsLinaRender(false);
+        if (!profilDa()) klagen.push('das Profil schliesst, ohne dass etwas gesendet wurde');
+        if (klagen.length) return { ok: false, warum: klagen.join(' · ') };
+        return { ok: true, info: '145 zu sehen: während Lina rechnet, danach und während einer früheren Frage · mit und ohne Profil · in 150 px Höhe · ohne Netz · eine andere Frage rollt wieder nach unten · „＋ Neu" zeigt das Gespräch · leeres Feld: das Profil bleibt' };
+      } finally {
+        try { document.getElementById('l30-klein').remove(); } catch (_) {}
+        window.callAI = alt.ai; window.sbIsLoggedIn = alt.li; window.sbFetch = alt.sf; window.gsToast = alt.gt; if (!alt.uid) { try { localStorage.removeItem('gs_sb_uid'); } catch (_) {} }
+        window._gsLinaProfilOffen = false; window._gsLinaProfilMeldung = ''; window._gsLinaSending = false; window._gsLinaMsgs = []; window._gsLinaConvId = null;
+        try { localStorage.removeItem('gs_lina_verlauf'); } catch (_) {} try { closeModal('gs-nl-modal'); } catch (_) {}
+      }
     },
   },
 ];

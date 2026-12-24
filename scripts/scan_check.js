@@ -2920,6 +2920,182 @@ const FAELLE = [
       return { ok: true, info: DRINGEND.length + ' Notfall-Sätze bringen die 145 · ' + HINWEIS.length + ' Verzehr-Sätze die Hinweiszeile · ' + HARMLOS.length + ' harmlose Fragen bleiben ohne' };
     },
   },
+  {
+    // v33.140 — die zweite Stufe (_gsNotfallMehr). Gemessen auf v33.139 mit 390 Notfall-Sätzen aus fremder Hand: 98 dringend, 68 ruhige Zeile,
+    // 224 ohne Nummer. Der Fall hält drei Dinge an EINER Sammlung (scripts/_notfall_saetze.json, dort steht zu jedem Satz die Stufe von vorher):
+    // jeder Notfall bringt die 145 · kein harmloser Satz wird lauter als zuvor (de/fr/it/en/es) · KEIN Satz wird leiser — die zweite Stufe fügt
+    // nur hinzu. Wer eine Warnung der ersten Stufe wegnehmen will, muss hier die Zahl vor dem Satz ändern; das ist eine Entscheidung, kein Nebeneffekt.
+    name: 'N1b · Notfall in fremden Worten: jeder Notfall-Satz der Sammlung bringt die 145, kein harmloser in fünf Sprachen wird lauter, keiner leiser',
+    lauf: () => {
+      const d = window.__nfSaetze;
+      if (!d || typeof _gsNotfallStufe !== 'function') return { ok: false, warum: 'Satzsammlung oder _gsNotfallStufe fehlt' };
+      if (d.notfall.length < 450 || d.harmlos.length < 1000) return { ok: false, warum: 'die Sammlung ist geschrumpft (' + d.notfall.length + ' Notfälle, ' + d.harmlos.length + ' harmlose)' };
+      const rang = { keiner: 0, hinweis: 1, dringend: 2 }, st = (s) => rang[_gsNotfallStufe(String(s).toLowerCase())], f = [];
+      const zeig = (l) => '„' + l.slice(0, 4).map((x) => x[1].slice(0, 70)).join('" · „') + '"';
+      const stumm = d.notfall.filter((x) => st(x[1]) !== 2), lauter = d.harmlos.filter((x) => st(x[1]) > x[0]);
+      const leiser = [].concat(d.notfall, d.offen, d.harmlos, d.bestand).filter((x) => !(st(x[1]) >= x[0]));
+      if (stumm.length) f.push(stumm.length + ' von ' + d.notfall.length + ' Notfall-Sätzen ohne „SOFORT 145": ' + zeig(stumm));
+      if (lauter.length) f.push(lauter.length + ' harmlose Sätze lauter als zuvor: ' + zeig(lauter));
+      if (leiser.length) f.push(leiser.length + ' Sätze leiser als zuvor: ' + zeig(leiser));
+      // Ein Satz, den nur die zweite Stufe kennt, auf zwei Wegen der App (Lina und Scan-Chat rufen dieselbe Funktion: sensor_check „Lina 30", SL)
+      const satz = 'Mein Kind hat eine Beere im Mund';
+      if (!/SOFORT Tox Info Suisse/.test(String(getSmartAnswer(satz)))) f.push('der Offline-Chat bringt auf „' + satz + '" die Nummer nicht');
+      if (!_gsMenuNotfallTrifft(satz, [])) f.push('die Menü-Suche bietet auf „' + satz + '" den Notfall nicht an');
+      // Ein sehr langes Wort oder ein langer Text darf das Senden nicht aufhalten
+      const t0 = performance.now(); ['a'.repeat(20000), 'mir ist das '.repeat(1700), 'haut hand mund '.repeat(1300)].forEach(st); const ms = performance.now() - t0;
+      if (ms > 1500) f.push('drei lange Texte brauchen ' + Math.round(ms) + ' ms');
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      const neu = d.notfall.filter((x) => x[0] < 2).length;
+      return { ok: true, info: d.notfall.length + ' Notfall-Sätze dringend, ' + neu + ' davon erst durch die zweite Stufe · ' + d.harmlos.length + ' harmlose nicht lauter · ' + d.offen.length + ' noch offen · lange Texte ' + Math.round(ms) + ' ms' };
+    },
+  },
+
+  {
+    // v33.142 — die Buch-Einlese brachte 1'383 Einträge ohne Warnung und ohne Verwechslungshinweis, alle mit Stufe 0 (Tabak, Kaiserkrone, Gelbe
+    // Narzisse). Die Artenseite sagte seit v31.90 „noch nicht geprüft"; die Trefferliste daneben „✅", Linas Kontext „alle nicht giftig" (mit
+    // „nicht raten"), das Quiz „Nicht giftig ✅" als richtige Antwort. Der Offline-Chat hätte bei `edible: true` (68 Stück) „✅ Essbar" gesagt;
+    // heute trifft dort immer ein geprüfter Namensvetter zuerst, darum mit einem eigenen Eintrag gemessen. Eine Frage für alle Flächen: _gsToxOffen. Gemessen wird in BEIDE Richtungen: kein ungeprüfter Eintrag heisst ungiftig, und keine geprüfte Angabe, vor allem
+    // keine Warnung, geht dabei verloren.
+    name: 'NG1 · Nicht geprüft heisst nicht ungiftig: Trefferliste, Artkarten, Menü-Suche, Lina, Offline-Chat und Quiz sagen über ungeprüfte Buch-Einträge nichts Beruhigendes — geprüfte Angaben bleiben',
+    lauf: () => {
+      const f = [], txt = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+      const U = DB.filter((s) => s && s._unverified && !s._eigen && !s._community && !(s.tox >= 1)), G = DB.filter((s) => s && !s._unverified && !s._eigen);
+      if (U.length < 500 || G.length < 2000) return { ok: false, warum: 'nur ' + U.length + ' ungeprüfte und ' + G.length + ' geprüfte Einträge — der Fall misst nichts' };
+      const tabak = U.find((s) => s.lat === 'Nicotiana rustica') || U[0], ohne = (s) => _gsArtGruppe(s, s.lat).every((x) => x._unverified);
+      // 1 · Zeichen und Karte: alle Einträge
+      const haken = U.filter((s) => _gsToxInfo(_gsArtAnzeige(s)).sym !== '❔' && !(_gsArtAnzeige(s).tox >= 1)), karte = U.filter((s, i) => i % 5 === 0 && /✅/.test(txt(_gsArtKarteHtml(s))));
+      if (haken.length) f.push(haken.length + ' ungeprüfte Einträge tragen eine Stufe: ' + haken.slice(0, 3).map((s) => s.name + ' „' + _gsToxInfo(_gsArtAnzeige(s)).label + '"').join(', '));
+      if (karte.length) f.push(karte.length + ' Karten der Trefferliste mit ✅: ' + karte.slice(0, 3).map((s) => s.name).join(', '));
+      const weg = G.filter((s) => { const a = _gsArtAnzeige(s); return typeof a.tox === 'number' && _gsToxInfo(a).label !== toxInfo(a.tox).label; });
+      if (weg.length) f.push(weg.length + ' geprüfte Einträge verlieren ihre Stufe: ' + weg.slice(0, 3).map((s) => s.name).join(', '));
+      const warn = _gsToxInfo({ tox: 3, _unverified: true }).label, tx = typeof _gsToxOffen === 'function' && _gsToxOffen({ tox: 0, toxic: true, _unverified: true });
+      if (warn !== toxInfo(3).label || tx) f.push('eine WARNUNG an einem ungeprüften Eintrag wird zurückgehalten (Stufe 3: „' + warn + '", toxic: ' + (tx ? 'offen' : 'gilt') + ')');
+      // 2 · Lina: jeder zehnte Name, und eine geprüfte Art als Gegenprobe
+      const z = (s) => _gsLinaArtenZeile('Ist ' + s.name + ' giftig?'), allein = U.filter((s, i) => i % 10 === 0 && ohne(s));
+      const luegt = allein.filter((s) => { const t = _gsArtenTreffer('Ist ' + s.name + ' giftig?'), m = t.arten.find((a) => a.lat === s.lat); return m && (m.tox !== null || m.essbar); });
+      if (luegt.length) f.push(luegt.length + ' von ' + allein.length + ' ungeprüften Arten haben bei Lina eine Stufe oder sind „essbar": ' + luegt.slice(0, 3).map((s) => s.name).join(', '));
+      const zt = z(tabak), gut = G.find((s) => s.tox === 0 && s.edible && _gsArtenTreffer('Ist ' + s.name + ' giftig?').zahl === 1), zg = gut ? z(gut) : '';
+      if (/nicht giftig/.test(zt) || !/nicht geprüft/.test(zt) || !/\nUNGEPRÜFT: /.test(zt)) f.push('Linas Zeile zu ' + tabak.name + ': „' + zt.slice(0, 260) + '"');
+      if (/eigener Scan/.test(zt)) f.push('Linas Zeile nennt einen Buch-Eintrag „eigener Scan"');
+      // eine Art mit einem GEPRÜFTEN Geschwister-Eintrag behält dessen Stufe, auch wenn der ungeprüfte zuerst in der Liste steht
+      const mit = U.filter((s) => !ohne(s)), verl = mit.filter((s) => { const k = _gsNormLat(s.lat); return ['Ist ' + s.name + ' giftig?', s.name + ' (' + s.lat + ')'].some((q) => { const a = _gsArtenTreffer(q).arten.find((x) => _gsNormLat(x.lat) === k); return a && a.tox === null; }); });
+      if (!mit.length || verl.length) f.push(!mit.length ? 'keine Art mit geprüftem Geschwister — der Teil misst nichts' : verl.length + ' von ' + mit.length + ' Arten mit einem geprüften Eintrag heissen bei Lina „nicht geprüft": ' + verl.slice(0, 3).map((s) => s.name).join(', '));
+      if (!gut || !/ — nicht giftig, essbar\./.test(zg) || /UNGEPRÜFT/.test(zg)) f.push('die geprüfte Art ' + (gut && gut.name) + ' ist bei Lina nicht mehr „nicht giftig, essbar": „' + zg.slice(0, 200) + '"');
+      // 3 · gemischt: die höchste GEPRÜFTE Stufe steht da, und dass andere ungeprüft sind
+      // („davon 1 geprüft (giftig, …); bei 1 …"), auch bei einer Frage zu einem Tier; widersprechen sich die geprüften, bleibt es bei „unterscheiden sich"
+      const namen = [...new Set(U.map((s) => s.name))], misch = []; namen.forEach((n) => { const t = _gsArtenTreffer('Ist ' + n + ' giftig?'), g = t.arten.filter((a) => a.tox !== null); if (g.length && g.length < t.zahl) misch.push({ n: n, t: t, g: g, gleich: g.every((a) => a.tox === g[0].tox && a.essbar === g[0].essbar) }); });
+      const art = [['gut', (m) => m.gleich && m.g[0].tox === 0], ['giftig', (m) => m.gleich && m.g[0].tox >= 2], ['uneinig', (m) => !m.gleich]].map(([k, p]) => [k, misch.filter(p)]);
+      art.forEach(([k, l]) => { if (!l.length) { f.push('kein gemischter Name der Sorte „' + k + '" — der Teil misst nichts'); return; }
+        l.slice(0, 12).forEach((m) => { const zm = _gsLinaArtenZeile('Ist ' + m.n + ' giftig?'), zt2 = _gsLinaArtenZeile('Ist ' + m.n + ' giftig für meine Katze?'), un = m.t.zahl - m.g.length, w = _gsLinaGiftWort(Math.max.apply(null, m.g.map((a) => a.tox)));
+          const hoch = Math.max.apply(null, m.g.map((a) => a.tox)), soll = k === 'uneinig' ? (/unterscheiden sich/.test(zm) && /nicht geprüft/.test(zm) && (hoch < 1 || zm.indexOf('(bis ' + w + ')') > 0)) : zm.indexOf('davon ' + m.g.length + ' geprüft (' + w + ', ') > 0 && zm.indexOf('; bei ' + un + ' Giftigkeit nicht geprüft') > 0 && !/unterscheiden sich/.test(zm);
+          if (!soll || /, alle /.test(zm) || !/UNGEPRÜFT/.test(zm)) f.push('gemischt (' + k + ') ' + m.n + ': „' + zm.slice(0, 260) + '"');
+          if (/nicht giftig|essbar/.test(zt2.split('\nTIERE')[0]) || !/nicht geprüft/.test(zt2) || (k === 'giftig' && zt2.indexOf(w + ' für Menschen') < 0) || (k !== 'uneinig' && /Frag nach/.test(zt2))) f.push('Tierfrage ' + m.n + ': „' + zt2.slice(0, 260) + '"'); }); });
+      // sind sich die geprüften nur in „essbar" uneinig, bleibt ihre Stufe trotzdem stehen — in der Liste gibt es so einen Namen heute nicht, darum gebaut
+      const bau = [['a', 2, true, false], ['b', 2, false, false], ['c', 0, false, true]].map(([k, tox, ess, un]) => ({ id: 'zz_ng1' + k, name: 'Zzz Mischkraut', lat: 'Zzzus misch' + k, cat: 'wildpflanze', tox: tox, edible: ess, desc: '', uses: '', _unverified: un || undefined })); DB.push.apply(DB, bau);
+      let zb = ''; try { zb = _gsLinaArtenZeile('Ist Zzz Mischkraut giftig?'); } finally { bau.forEach((x) => DB.splice(DB.indexOf(x), 1)); }
+      if (!/3 Arten, und sie unterscheiden sich \(bis mässig giftig\); bei manchen Giftigkeit nicht geprüft; essbar sind nur manche/.test(zb)) f.push('gemischt und uneinig in „essbar": „' + zb.slice(0, 260) + '"');
+      // 4 · Artkarten unter einer Antwort von Lina, Menü-Suche, Offline-Chat
+      const ak = txt(_gsLinaArtKartenHtml(_gsLinaArtKarten('Das ist Tabak (' + tabak.lat + ').'), 0)); if (!ak || /✅|Ungiftig/.test(ak) || !/❔/.test(ak)) f.push('die Artkarte unter Linas Antwort: „' + ak.slice(0, 120) + '"');
+      const ms = document.getElementById('menu-search-results'), sucht = (s) => { searchMenu(s.lat); const el = ms && ms.querySelector('[data-sid="' + s.id + '"]'); return el ? !!el.querySelector('[data-nicht-geprueft]') : null; };
+      const mu = sucht(tabak), mg = gut ? sucht(gut) : null; try { clearMenuSearch(); } catch (_) {}
+      if (mu !== true) f.push('die Menü-Suche zeigt ' + tabak.name + (mu === null ? ' nicht' : ' ohne „nicht geprüft"'));
+      if (mg === true) f.push('die Menü-Suche nennt die geprüfte Art ' + gut.name + ' „nicht geprüft"');
+      const oc = String(getSmartAnswer('Ist ' + tabak.name + ' giftig?')); if (!/\*\*Giftigkeit:\*\* nicht geprüft/.test(oc)) f.push('der Offline-Chat sagt zu ' + tabak.name + ' nichts über die fehlende Prüfung');
+      // vorn in der Liste: der Chat nimmt den ersten Treffer, und frühere Fälle lassen eigene „Zzz …" stehen
+      const buch = { id: 'zz_ng1', name: 'Zzz Buchkraut', lat: 'Zzzus buchii', cat: 'wildpflanze', tox: 0, edible: true, _unverified: true, desc: 'Aus einem Buch.', uses: '' }; DB.unshift(buch);
+      let oe = ''; try { oe = String(getSmartAnswer('Zzz Buchkraut')); } finally { DB.splice(DB.indexOf(buch), 1); }
+      if (oe.indexOf('Zzzus buchii') < 0 || /✅ \*\*Essbar\*\*/.test(oe) || !/nicht geprüft/.test(oe)) f.push('der Offline-Chat zu einem ungeprüften Eintrag mit edible: „' + oe.replace(/\s+/g, ' ').slice(0, 140) + '"');
+      // 5 · Quiz: keine Ziehung, und die Karte im Üben gibt es nicht mehr
+      const q = U.filter(_gsQuizArt); if (q.length) f.push(q.length + ' ungeprüfte Einträge im Quiz: „Wie giftig ist ' + q[0].name + '?" hätte ' + dqBuildQuestion(q[0], 2, G.slice(0, 5)).a);
+      if (G.filter(_gsQuizArt).length < G.length * 0.98) f.push('das Quiz verliert geprüfte Einträge (' + G.filter(_gsQuizArt).length + ' von ' + G.length + ')');
+      const roh = localStorage.getItem(GS_TRAINING_KEY); let bleibt = '';
+      try {
+        const karten = {}; [0, 1, 2, 3, 5].forEach((y) => { karten[_gsTrainingSchluessel(tabak, y)] = { b: 3, faellig: '2020-01-01', r: 3, f: 0 }; }); karten[_gsTrainingSchluessel(gut || G[0], 2)] = { b: 2, faellig: '2020-01-01', r: 1, f: 0 };
+        localStorage.setItem(GS_TRAINING_KEY, JSON.stringify({ v: 1, karten: karten, tag: '2020-01-01', heute: 0, xpHeute: 0 }));
+        bleibt = Object.keys(gsTrainingLaden().karten).map((k) => k.split('|')[1]).sort().join('');
+      } finally { if (roh == null) localStorage.removeItem(GS_TRAINING_KEY); else localStorage.setItem(GS_TRAINING_KEY, roh); }
+      if (bleibt !== '0123') f.push('Üben: von den Karten einer ungeprüften Art sollen Name, Latein und Gruppe bleiben, Giftstufe und Essbarkeit gehen, die Giftstufe einer geprüften Art bleibt (0123) — da sind ' + bleibt);
+      // 6 · Sammlung „Essbare", ihr Symbol und die Marke im Blühkalender
+      const ue = U.filter((s) => s.edible), ge = G.filter((s) => { const a = _gsArtAnzeige(s); return !!a.edible && a.tox === 0; }), reg = GS_SYSTEM_COLLECTIONS.find((c) => c.key === 'sys_essbar');
+      [['Sammlung „Essbare"', (s) => !!reg.test(_gsArtAnzeige(s), {})], ['Symbol der Sammlung', (s) => _gsSmartSpeciesEmoji(s) === '🍽️'], ['Blühkalender', (s) => /gs-bl-essbar/.test(_gsBlMarken(s))]].forEach(([was, ja]) => {
+        const falsch = ue.filter(ja), fehlt = ge.filter((s, i) => i % 7 === 0 && !ja(s)).filter((s) => was !== 'Blühkalender' || !_gsArtAnzeige(s).toxic);
+        if (!ue.length || falsch.length) f.push(was + ': ' + falsch.length + ' von ' + ue.length + ' ungeprüften „essbaren" Einträgen' + (falsch[0] ? ', zuerst ' + falsch[0].name : ''));
+        if (fehlt.length) f.push(was + ': ' + fehlt.length + ' geprüfte essbare Arten fehlen, zuerst ' + fehlt[0].name);
+      });
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      return { ok: true, info: U.length + ' ungeprüfte Einträge ohne ✅, ' + G.length + ' geprüfte unverändert · Lina: ' + allein.length + ' Arten „nicht geprüft", ' + gut.name + ' „nicht giftig, essbar" · gemischte Namen: ' + art.map(([k, l]) => l.length + ' ' + k).join(', ') + ' · Quiz mit ' + G.filter(_gsQuizArt).length + ' Einträgen · ' + ue.length + ' ungeprüfte „essbare" in keiner Sammlung' };
+    },
+  },
+
+  {
+    // v33.144 — die Gegenprobe der Koordination zu v33.140: an natürlichen Sätzen kaum Fehlalarme (1 von 599), an gezielt gebauten viele
+    // („Ich könnte kotzen, so teuer ist der Dünger geworden"), dazu übersehene Notfälle. Ihre 77 harmlosen und 50 Notfall-Beispiele stehen in
+    // der zweiten Hälfte der Sammlung, mit eigenen dazu: dringend_2 bringt die 145, mindestens_ruhig mindestens die ruhige Zeile, hoechstens
+    // nie mehr als erlaubt. Und was kein Satz kaputtmachen darf: eine kaputte Regel, ein Nicht-Text, ein langer Text, ein halb getippter Satz
+    // in der Menü-Suche.
+    name: 'N1c · Notfall nachgeschärft: harmlose Sätze ohne Alarm, fremde Notfälle mit — keine kaputte Regel, kein langer Text und kein halber Satz stört',
+    lauf: async () => {
+      const d = window.__nfSaetze, f = [];
+      if (!d || !d.dringend_2 || d.dringend_2.length < 250 || !d.hoechstens || d.hoechstens.length < 550 || (d.mindestens_ruhig || []).length < 5) return { ok: false, warum: 'die zweite Hälfte der Satzsammlung fehlt oder ist geschrumpft' };
+      const rang = { keiner: 0, hinweis: 1, dringend: 2 }, st = (s, e) => rang[_gsNotfallStufe(String(s).toLowerCase(), e)];
+      const zeig = (l) => '„' + l.slice(0, 4).map((x) => String(x[x.length - 1]).slice(0, 70)).join('" · „') + '"';
+      const stumm = d.dringend_2.filter((x) => st(x[1]) !== 2), leer = d.mindestens_ruhig.filter((x) => !(st(x[1]) >= 1)), laut = d.hoechstens.filter((x) => st(x[2]) > x[1]);
+      if (stumm.length) f.push(stumm.length + ' von ' + d.dringend_2.length + ' Notfällen ohne „SOFORT 145": ' + zeig(stumm));
+      if (leer.length) f.push(leer.length + ' Sätze ohne die ruhige Zeile: ' + zeig(leer));
+      if (laut.length) f.push(laut.length + ' von ' + d.hoechstens.length + ' harmlosen Sätzen mit Alarm: ' + zeig(laut));
+      // Kein Wurf: Nicht-Text, und jede Regel der zweiten Stufe einmal kaputt — dann gilt die erste Stufe
+      [null, undefined, 0, 5, true, {}, [], ['x'], () => 1].forEach((x) => { try { if (!(_gsNotfallStufe(x) in rang)) f.push('auf ' + typeof x + ' kommt „' + _gsNotfallStufe(x) + '"'); } catch (e) { f.push('wirft auf ' + typeof x + ': ' + e.message); } });
+      const R = _gsNotfallRegeln(), namen = Object.keys(R), wirft = [];
+      for (const k of namen) {
+        const alt = R[k]; R[k] = { get test() { throw new Error('kaputt'); }, get source() { throw new Error('kaputt'); } };
+        try { if (st('ich habe beeren gegessen und mein mund brennt') < 1) wirft.push(k + ' (leiser)'); } catch (e) { wirft.push(k); }
+        R[k] = alt;
+      }
+      if (wirft.length) f.push('eine kaputte Regel hält das Senden auf: ' + wirft.slice(0, 5).join(' · '));
+      // Lange Texte: ein natürlicher, EIN „Wort" aus 70'000 Strichen (eine Regel rechnet darin quadratisch), zwei Wörter aus den Regeln, wiederholt
+      const t0 = performance.now();
+      ['heute giesse ich die tomaten auf dem balkon und schneide den lavendel. '.repeat(290), 'ich habe dünger gestreut und gegessen ' + '-'.repeat(70000), 'gegessen '.repeat(2300), 'mir ist '.repeat(2500)].forEach((x) => st(x));
+      const ms = performance.now() - t0; if (ms > 1500) f.push('vier lange Texte brauchen ' + Math.round(ms) + ' ms');
+      // Die Menü-Suche: die zweite Stufe erst, wenn eine Weile keine Taste kam — getippt über das echte Feld
+      const inp = document.getElementById('menu-search-inp'), box = document.getElementById('menu-search-results');
+      if (!inp || !box || typeof GS_MENU_PAUSE_MS === 'undefined') f.push('die Menü-Suche oder ihre Pause fehlt');
+      else {
+        const tipp = (w) => { inp.value = w; inp.dispatchEvent(new Event('input', { bubbles: true })); }, da = () => box.style.display !== 'none' && /Notfall/.test(((box.querySelector('.menu-search-result') || {}).textContent) || '');
+        const ruhe = (ms2) => new Promise((r) => setTimeout(r, ms2)), halb = 'ich sehe doppelt', ganz = 'ich sehe doppelt so viele blüten wie letztes jahr', echt = 'mein kind hat eine beere im mund';
+        if (st(halb) !== 2 || st(halb, true) !== 0 || st(echt) !== 2 || st(echt, true) !== 0) f.push('die Probesätze trennen die zwei Stufen nicht mehr — der Fall misst nichts');
+        const blitz = []; for (let i = 3; i <= ganz.length; i++) { tipp(ganz.slice(0, i)); if (da()) blitz.push(ganz.slice(0, i)); }
+        if (blitz.length) f.push('beim Tippen von „' + ganz + '" blitzt der Notfall ' + blitz.length + '-mal auf: „' + blitz[0] + '"');
+        await ruhe(GS_MENU_PAUSE_MS + 150); if (da()) f.push('nach der Pause steht der Notfall unter „' + ganz + '"');
+        tipp(echt.slice(0, -1)); await ruhe(120); tipp(echt); if (da()) f.push('„' + echt + '" zeigt den Notfall schon beim Tippen — die Pause misst nichts');
+        await ruhe(GS_MENU_PAUSE_MS + 150); if (!da()) f.push('nach der Pause fehlt der Notfall unter „' + echt + '"');
+        tipp('notfall'); if (!da()) f.push('„notfall" zeigt den Eintrag nicht sofort');
+        tipp(halb); tipp(''); await ruhe(GS_MENU_PAUSE_MS + 150); if (box.style.display !== 'none') f.push('nach dem Leeren des Feldes kommt die Trefferliste zurück');
+        if (typeof clearMenuSearch === 'function') clearMenuSearch();
+      }
+      if (f.length) return { ok: false, warum: f.join(' · ') };
+      const neu = d.dringend_2.filter((x) => x[0] < 2).length, leiser = d.hoechstens.filter((x) => x[1] < x[0]).length;
+      return { ok: true, info: d.dringend_2.length + ' Notfälle dringend, ' + neu + ' davon neu · ' + leiser + ' harmlose Sätze leiser als auf v33.140 · ' + namen.length + ' Regeln einzeln kaputt, nie ein Wurf · lange Texte ' + Math.round(ms) + ' ms · Menü erst nach ' + GS_MENU_PAUSE_MS + ' ms' };
+    },
+  },
+  {
+    // v33.144, zweiter Anlauf: Der erste bestand N1b, N1c und 217'680 Mischungen — und „Das Kind kotzt", „Mein Sohn hat Fieber und ist bewusstlos",
+    // „Mon enfant est inconscient depuis ce matin" waren still, obwohl main sie dringend nannte. Gefunden beim Messen der Mundart und unabhängig von der
+    // Matrix der Koordination. Der Fall hält darum eine UNGLEICHUNG, keine Quote: Wer × Zeichen × Umstand in fünf Sprachen gegen die aufgenommene Stufe
+    // von main (scripts/_notfall_matrix.js), jede unterdrückende Wendung neben einem echten Notfall, und jeder gesammelte Notfall mit einem harmlosen Zusatz.
+    name: 'N1e · Notfall: kein Satz ist leiser als vor der Nachschärfung — Wer, Zeichen und Umstand gemischt, in fünf Sprachen',
+    lauf: async () => {
+      const M = window.__nfMatrix, d = window.__nfSaetze, f = [];
+      if (!M || !d || M.saetze.length < 6000 || M.saetze.length !== M.basis.length || M.wendungen.length < 450) return { ok: false, warum: 'die Matrix fehlt, ist geschrumpft oder passt nicht zu ihrer Basis (' + (M ? M.saetze.length + ' Sätze, ' + M.basis.length + ' Stufen' : 'keine') + ')' };
+      const rang = { keiner: 0, hinweis: 1, dringend: 2 }, st = (s) => rang[_gsNotfallStufe(String(s).toLowerCase())], zeig = (l) => '„' + l.slice(0, 4).join('" · „') + '"';
+      // Die Basis muss selbst etwas messen: zwei Drittel dringend, und nicht alles
+      const hoch = M.basis.filter((x) => x === 2).length; if (hoch < 4000 || hoch > M.basis.length - 1000) return { ok: false, warum: 'die Basis trennt nichts mehr: ' + hoch + ' von ' + M.basis.length + ' dringend' };
+      const leiser = M.saetze.filter((s, i) => st(s) < M.basis[i]); if (leiser.length) f.push(leiser.length + ' von ' + M.saetze.length + ' Sätzen leiser als auf v33.143: ' + zeig(leiser));
+      const still = M.wendungen.filter((s) => st(s) < 2); if (still.length) f.push(still.length + ' von ' + M.wendungen.length + ' Notfällen neben einer Redensart still: ' + zeig(still));
+      const N = [].concat(d.notfall, d.dringend_2, d.mindestens_ruhig).map((x) => x[x.length - 1]), kippt = N.map((s, i) => [s, s.replace(/[.!?… ]+$/, '') + M.zusatz[i % M.zusatz.length]]).filter((x) => st(x[1]) < st(x[0])).map((x) => x[1]);
+      if (kippt.length) f.push(kippt.length + ' von ' + N.length + ' Notfällen kippen durch einen harmlosen Zusatz: ' + zeig(kippt));
+      return f.length ? { ok: false, warum: f.join(' · ') } : { ok: true, info: M.saetze.length + ' Sätze, keiner leiser als auf v33.143 · ' + M.wendungen.length + ' Notfälle neben Redensarten und Erklärungen dringend · ' + N.length + ' Notfälle mit harmlosem Zusatz unverändert' };
+    },
+  },
 
   // ── v33.61 · Paket „Sicherheit der vier Hauptfunktionen" ───────────────
   {
@@ -6522,6 +6698,8 @@ const FAELLE = [
   const da = await p.evaluate(() => (typeof DB !== 'undefined' && DB && DB.length) ? DB.length : 0);
   console.log('  Artenliste geladen: ' + da + ' Arten' + (da ? '' : '  ← ohne sie prueft dieser Stand nichts'));
   let kaputt = 0;
+  await p.evaluate((d) => { window.__nfSaetze = d; }, JSON.parse(require('fs').readFileSync(path.resolve(__dirname, '_notfall_saetze.json'), 'utf8')));   // N1b
+  await p.evaluate((m) => { window.__nfMatrix = m; }, (() => { const m = require('./_notfall_matrix.js'); return { saetze: m.matrix(), basis: m.basis(), wendungen: m.wendungen(), zusatz: m.ZUSATZ }; })());   // N1e
   for (const f of FAELLE) {
     let r;
     try { r = await p.evaluate(new Function('return (' + f.lauf.toString() + ')()')); }

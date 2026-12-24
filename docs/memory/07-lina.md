@@ -7,7 +7,8 @@ nichts auf dem Server ausser dem Gespraechsverlauf. Stand v33.34, gemessen.
 
 ```
 gsLinaSend()                                index.html, grep "async function gsLinaSend"
- ├─ _gsNotfallStufe(text)                    Vergiftungs-Notfall in vier Sprachen → Nummer ZUERST, Antwort trotzdem
+ ├─ _gsNotfallStufe(text)                    Vergiftungs-Notfall in fuenf Sprachen → Nummer ZUERST, Antwort trotzdem
+ │    └─ _gsNotfallMehr(…)                    v33.140: zweite Stufe, fuegt NUR hinzu (Zeichen UND Grund, Regel 3a)
  ├─ gsLinaContext(text)                      Sprache · Pflanzenzahl (gsPflanzenZahl) · Region · Jahreszeit
  │    │                                      Einblick aus (gsLinaEinblickAn): NUR Sprache, Jahreszeit, ARTEN — sonst nichts
  │    ├─ gsLinaZahlen()                       Faellig · Alarme · Messwerte · letzter Scan · Aussaatfenster · Plan-Termine
@@ -450,7 +451,31 @@ eines Scans (`_gsLinaArtenZeile(text, frage)`).
    ist keine Zusage, „Warum nicht!" ist eine; ein Name im Vergleich („mit dem Maiglöckchen verwechselt") wird nicht
    geerbt; ein Giftwort ueber den Weg lehnt nichts ab; ein Name nach dem Artikel zaehlt dekliniert („Der Rote
    Holunder", `_gsLinaAdjNorm`, nur in der T-Phase).
-3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg.
+3. **Der Notfall kommt VOR dem Sende-Riegel** und nimmt die Antwort nicht weg. Und die Nummer ist zu SEHEN: Senden
+   schliesst, was ueber dem Verlauf liegt (`_gsLinaAnsichtenZu`), und das Fenster beginnt mit der 145, bis eine andere
+   Frage kommt (`_gsLinaNotfallZeigen`). Wer eine weitere Ansicht ueber den Verlauf legt, schliesst sie dort mit
+   (`sensor_check` „Lina 30", gemessen an den drei Ziffern auf dem Bildschirm).
+   **3a · Erkannt wird er in zwei Stufen**, fuer Lina, Scan-Chat, Offline-Chat und Menue-Suche dieselbe Funktion. Die zweite
+   (`_gsNotfallMehr`, v33.140) kehrt bei „dringend" sofort zurueck und gibt sonst mindestens die Stufe der ersten: Sie kann keine
+   Warnung wegnehmen. Sie braucht ein ZEICHEN (gegessen, im Mund, erbricht, brennt …) UND einen GRUND (Mensch oder Tier, giftige Art,
+   Garten-Chemie, Pflanze im Satz). Wer ein Wort ergaenzt, schreibt zuerst harmlose Saetze damit in allen fuenf Sprachen
+   (`scripts/_notfall_saetze.json`; `scan_check` „N1b": jeder Notfall dringend, kein harmloser lauter, keiner leiser als zuvor).
+   Seit v33.144 („N1c"): Koederwoerter („light bulb") und Redensarten („ich koennte kotzen, so teuer …") fallen heraus, bevor eine Regel
+   liest. **Was einen Alarm zurueckhaelt, nimmt genau das ZEICHEN weg, das es erklaert** („mit Magen-Darm und erbricht"), nie den ganzen
+   Satz, und nie neben Gift oder etwas Gegessenem. **Darunter liegt der Boden** (`_gsNotfallBoden`): die Regeln von v33.140, Zeile fuer
+   Zeile. Was sie dringend nennen, bleibt dringend; leiser macht nur eine benannte Wendung. Wer dort eine Zeile aendert, nimmt eine Warnung
+   weg, und das entscheidet Fernando. Gemessen wird das mit einer MATRIX (`scripts/_notfall_matrix.js`, „N1e": Wer × Zeichen × Umstand in
+   fuenf Sprachen gegen die aufgenommene Stufe von main), nicht mit Beispielsaetzen: „Das Kind kotzt" und „Mon enfant est inconscient depuis
+   ce matin" waren still, waehrend 3'000 gesammelte Saetze gruen waren. Jede Liste hat einen Satz in der Sammlung, der ohne sie falsch
+   waere. Faellt die zweite Stufe aus, gilt die erste (`try`): Ein Fehler darin macht alles NEUE still, ohne dass etwas meldet. **Eine fremde Verneinung gilt nur vor einem Wort derselben Sprache:** „no" ist spanisch
+   „nicht" und auf Mundart „noch" („hockt nume no apathisch ume" galt als verneint und war still). Die Menue-Suche fragt die zweite erst nach `GS_MENU_PAUSE_MS` ohne Taste.
+   Erwachsene mit einem harmlos klingenden Fund: „Mein Mann hat Pilze gegessen" bleibt dringend (seit v33.140), „Mein Mann ass Pilze"
+   bekommt die ruhige Zeile (vorher nichts). Ob beides gleich sein soll, entscheidet Fernando; bis dahin nichts daran aendern.
+   **3b · „Nicht geprueft" ist keine Stufe 0** (v33.142). Fuer eine Art, die nur ungepruefte Buch-Eintraege kennt, sagt die ARTEN-Zeile
+   „Giftigkeit nicht geprueft" (`tox: null` in `_gsArtenTreffer`), nie „nicht giftig" oder „essbar"; dahinter steht `GS_LINA_OFFEN_SATZ`:
+   nicht zusichern, eine bekannte Giftwirkung kurz nennen. Trifft ein Name beides, sagt sie „26 Arten in der Liste, davon 7 geprueft (nicht
+   giftig, essbar); bei 19 Giftigkeit nicht geprueft": Einig sind sich die GEPRUEFTEN, eine ungepruefte widerspricht nicht. Ohne ihn hielte „nicht raten, nicht ergaenzen" die KI auch vom WARNEN ab.
+   Die Gift-Gegenprobe rechnet weiter wie vorher (`null` und 0 sind dort beide keine Warnung). `scan_check` „NG1".
 4. **Zahlen im Kontext sind Rohwerte aus einem Datensatz** — `sensor_check`
    „Lina" haelt jede Prozent-/Gradzahl gegen den Speicher. Eine Zahl, die in
    keinem Datensatz steht, ist eine Erfindung mit Dezimalstelle.

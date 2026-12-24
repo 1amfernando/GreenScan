@@ -55,7 +55,8 @@ einen globalen Key in Supabase (`fn_get_global_api_key` RPC).
 
 Keine Build-Pipeline, kein npm. Reine statische Files. Editieren = direkt
 deployen, sobald der Hoster den Branch zieht. Ausgeliefert wird, was
-`scripts/bau.py` nach `dist/` kopiert (§2.1).
+`scripts/bau.py` nach `dist/` legt: Kopien, nur `index.html` ohne Kommentare
+und Einrueckung (§2.1).
 
 ### 2.1 · Zwei Hoster — was das bedeutet (Stand v31.08)
 
@@ -69,7 +70,9 @@ für jede Änderung an Auslieferungs-Dateien wichtig ist.
   `netlify.toml`, Cloudflare Pages ueber Build command und Ausgabeordner in den
   Projekteinstellungen (**erst nach den Klicks des Betreibers**,
   `docs/status/2026-12-22-schlanke-auslieferung.md`;
-  bis dahin liefert Cloudflare das Repo-Wurzelverzeichnis). Neue Datei, die die
+  bis dahin liefert Cloudflare das Repo-Wurzelverzeichnis). `dist/index.html`
+  ist die schlanke Fassung (`scripts/schlank.py`): gleiches Programm, gleiche
+  Zeilennummern, keine Kommentare; bearbeitet wird nur die Quelle. Neue Datei, die die
   App laedt: in `scripts/bau.py` UND in den Fall „Web-Root“ eintragen.
   Rote Cloudflare-Vorschau mit „can't open file … scripts/bau.py“: der Branch hat
   die Datei noch nicht — `main` hineinholen, kein Befund am Code.
@@ -185,7 +188,7 @@ diese Sperre.
 ```
 GreenScan/
 ├── index.html           # Monolith (HTML + CSS + JS, rund 6,3 MB; Zeilenzahl: STATUS.md §1) — DIE App
-├── data/plants.v1.js    # Arten-DB (~2.1 MB, 4'570 Arten) — separat gecacht
+├── data/plants.v1.js    # Artenliste mit teils mehreren Einträgen je Art (§1) — separat gecacht
 ├── assets/              # Bibliotheken, SELBST gehostet (§3.8): Leaflet, Three.js,
 │                        assets/pdfjs/4.0.379/ (pdf.js, Version im Pfad, seit v33.59 — vorher cdnjs),
 │                        assets/fonts/ (DM Sans + Playfair Display als woff2, seit v33.59 — vorher Google Fonts);
@@ -206,9 +209,10 @@ GreenScan/
 ├── sitemap.xml, robots.txt
 ├── netlify.toml         # Netlify baut dist/ (python3 scripts/bau.py) und liefert nur das aus
 ├── scripts/bau.py       # Positivliste → dist/ (nicht eingecheckt); Pruefstand: auslieferung_check
+├── scripts/schlank.py   # nimmt dist/index.html Kommentare und Einrueckung, Zeile bleibt Zeile (GS_BAU_ROH=1: ohne)
 ├── icons/               # PWA-Icons (192/512, maskable, svg)
 ├── android/             # Android-Huelle (seit v33.49): nackte WebView, liefert die App AUS DEM PAKET
-│                        unter https://green-scan.ch aus · `bash android/build.sh` → APK · README.md
+│                        unter https://green-scan.ch aus (die Quelle selbst, nicht die schlanke Fassung) · `bash android/build.sh` → APK · README.md
 ├── scripts/             # Prüfstände (§7.1) + pruefstaende.sh (fährt alle, seit v32.94 mit perf; wie viele: STATUS.md §1) + package.json
 │                        UND package-lock.json (Playwright + ESLint, NICHT im Root; das Lockfile ist seit v33.59 eingecheckt — CI fährt `npm ci`)
 │                        scripts/apk/ = drei Java-Fahrer fuer apk_check (ExportFahrer, KanalFahrer — seit v33.53; GeteiltFahrer seit v33.56)
@@ -219,7 +223,8 @@ GreenScan/
 │                        `npm ci` gegen das Lockfile, nur `contents: read`; `weekly-cleanup.yml` ohne Rechte auf
 │                        Workflow-Ebene (nur am Job) — es BEHÄLT die Zugangsdaten bewusst (`git push --delete`)
 ├── .claude/             # workflows/greenscan-audit.js (acht Audit-Blickwinkel, jeder Fund gegengeprüft — seit v33.72) · workflows/austausch-runde.js (§5) ·
-│                        agents/gs-auditor.md + gs-gegenpruefer.md (nur lesend) · launch.json
+│                        agents/gs-auditor.md + gs-gegenpruefer.md (nur lesend) ·
+│                        skills/orchester (`/orchester <Auftrag>`: Opus dirigiert) mit agents/gs-autor.md (Fable), gs-bauer.md (Sonnet), gs-helfer.md (Haiku) · launch.json
 ├── docs/austausch/      # das Brett: ein Eintrag je Datei, über das sich alle KI-Sitzungen austauschen (§5) · Werkzeug scripts/austausch.mjs
 ├── docs/status/         # die Routine-Einträge: ein Eintrag je Datei, neueste zuletzt (seit 22.12.2026; ältere: STATUS.md §0)
 ├── docs/                # lebende Doku · docs/_archiv/ = 55 historische Aufträge/Audits (seit v32.69 aus dem Root) · docs/AUDIT-2026-11-11.md = 70 gegengeprüfte Funde aus zwei Läufen; die offenen stehen mit Anker auf dem Brett
@@ -904,9 +909,9 @@ Eine zweite Rechnung für dieselbe Frage läuft auseinander, und niemand merkt e
   | **pdf.js 4.0.379** | `assets/pdfjs/4.0.379/` — 306 KB + Worker 1'029 KB, **nur bei Bedarf** seit v32.79 (`_gsPdfjsLaden`), selbst gehostet seit v33.59 (npm `pdfjs-dist`, Apache-2.0) | Book-Ingest (Admin), PDF einlesen |
   | **Schriften** | `assets/fonts/` — DM Sans und Playfair Display, 16 woff2-Dateien, zusammen 215 KB (`@fontsource` 5.3.0, SIL OFL 1.1), seit v33.59 | ganze App |
 
-  Three.js fehlte hier bis v31.57. Es wird
-  **erst bei Bedarf** geladen (`_gsLoadThree()`), nie beim Start — wer nie ein
-  3D-Modell öffnet, lädt die 603 KB nie.
+  Three.js fehlte hier bis v31.57. Der
+  Browser lädt es nach dem Start vor (Prefetch, Service Worker; 150 KB übertragen),
+  **ausgeführt** wird es erst bei Bedarf (`_gsLoadThree()`).
 
   **Die Version steht im PFAD** (`assets/pdfjs/<version>/`), und `/assets/*`
   wird ein Jahr lang `immutable` ausgeliefert. Eine Datei, die sich unter
@@ -965,9 +970,13 @@ Vokabular stehen an EINER Stelle: `docs/austausch/README.md`.
 
 ```bash
 node scripts/austausch.mjs holen     # VOR dem Edit: Befunde, Fragen, Ideen aller Branches — und wer gerade parallel arbeitet
+node scripts/austausch.mjs post      # direkte Fragen und Antworten zwischen zwei Arbeitsschritten
 node scripts/austausch.mjs wer       # welche Sitzung arbeitet woran, wo treffen sich zwei — mit ihrer Adresse (`wer gsFoo`: wer aendert diese Stelle?)
 node scripts/austausch.mjs hilfe     # schreiben: neu befund|idee|frage · antworte · schliesse · einspielen
 ```
+
+**Codex** erreicht ihr auf dem Brett unter `sitzung/claude/codex-austausch`. Für eine Gegenprüfung
+Branch, volle Commit-ID und eine konkrete Frage mitschicken (`docs/AGENTEN-NETZ.md` §3).
 
 **Vor dem Edit:** `git fetch origin main && git status`, dann `holen`. Die Liste
 „FRISCHE BRANCHES" zeigt, wer parallel arbeitet — nachsehen, bevor du dieselbe
@@ -1147,7 +1156,7 @@ Funde der anderen) → gegenprüfen → aufs Brett.
 
 ## 6 · Deployment
 
-- Push auf `main` → Cloudflare Pages baut automatisch (kein Build-Step ausser der Kopie nach `dist/`, §2.1).
+- Push auf `main` → Cloudflare Pages baut automatisch (kein Build-Step ausser `scripts/bau.py` → `dist/`, §2.1).
 - **Cloudflare baut JEDEN Push JEDES Branches, im Gratis-Tarif höchstens 500-mal im Monat.** Gezählt am
   22.12.2026 (GitHubs Aktivitäts-Liste): 341 Pushes seit dem 1.12., 106 davon an diesem einen Tag, 186
   ohne jede Änderung an der App (Stichprobe: 45 von 45 mit einem Bau). Dass der Gratis-Tarif gilt, zeigen die Läufe: nie zwei zugleich. Ist die

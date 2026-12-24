@@ -652,3 +652,14 @@ Nach Klassen, nicht nach Datum. Die Versionsnummer fuehrt zum Tagebuch in
   die Formulare schreiben `pflanze` — der Planer kannte keine von Hand eingetragene Ernte (`planer_check` R5).
 - **21.12.2026 (v33.119)** Eine Release-Notiz ist eine Zusage: v33.104 sagte „kommt wie bisher an“, fuer Ernten und Scans
   vom anderen Geraet stimmte das nicht mehr. Berichtigt wird die alte Notiz UND in der neuen gesagt (`sync_check` bindet den Text).
+- **23.12.2026 (v33.140)** Ein Pruefstand mit eigenen Saetzen misst das eigene Vokabular: N1 war gruen, und 224 von 390 fremden
+  Notfall-Saetzen brachten keine Nummer. Umgekehrt fanden 450 fremde harmlose Saetze EINEN neuen Fehlalarm, 210 selbst gebaute Fallen hundert.
+  Regel: Treffer misst man mit fremden Saetzen (erst zaehlen, dann lesen), Fehlalarme mit Fallen zu jedem Wort der Regel, in jeder Sprache.
+- **23.12.2026 (v33.140)** Teilwoerter luegen: „treiben“ enthaelt „reib“, „garden“ enthaelt „arde“, „interesting“ „sting“, „Buchstaben“ „Buchs“,
+  „Kübel“ „übel“. Und `[a-z]*` vor einem Suchwort macht aus einem 20'000 Zeichen langen Wort 180 ms Rechenzeit — ein Muster ohne Anker braucht es nie.
+- **23.12.2026 (v33.142)** Ein Vorgabewert sieht aus wie eine Messung: die 0 der Buch-Einlese hiess auf der Artenseite „noch nicht
+  geprueft“, daneben in der Trefferliste „✅“, bei Lina „alle nicht giftig“ und im Quiz „Nicht giftig ✅“ als richtige Antwort. Wer einen Zustand
+  „weiss niemand“ einfuehrt, sucht ALLE Leser des Felds — und stellt die Frage an einer Stelle (`_gsToxOffen`), nicht in jeder Anzeige.
+- **23.12.2026 (v33.142)** Ein strengeres Sieb kann etwas wegwerfen, das jemand sich erarbeitet hat: mit ungeprueften Arten aus dem Quiz
+  loeschte „Ueben“ beim naechsten Laden auch die Karten zu Name und Latein (`gsTrainingLaden` raeumt, was `_gsQuizArt` nicht kennt).
+  Jetzt gehen nur die zwei Fragen, deren Antwort niemand kannte. Wer ein Praedikat verschaerft, sucht zuerst, wer damit LOESCHT.
