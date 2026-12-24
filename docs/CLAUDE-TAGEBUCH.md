@@ -3558,6 +3558,30 @@ mit **demselben** Aufruf messen; die Zahlen schwanken zwischen Läufen.
 > Die ehrliche Zahl: Fünf Blöcke mit 131 neuen Notfällen, jeder vor dem Messen geschrieben, waren zu 66 % dringend (auf v33.147 zu 19 %), der letzte zu
 > 75 %. Eine Wortliste holt nicht jeden Satz ein; darum sagt die App im Zweifel, dass man anrufen soll.
 >
+> **Ein Name in der Antwort ist noch kein Beweis, dass die Pflanze so heisst** (v33.154, brett dc96). Nach dem Scan des Grünen Knollenblätterpilzes blieb „Wiesen-Champignon
+> kannst du jetzt ernten und essen.“ still, in sieben von acht Formen: Die Zusage galt für die Gegenprobe dem Champignon, und der ist essbar. Ob der Pilz in der Hand einer ist, war aber
+> die Frage. Seither liest ein letzter Durchgang denselben Satz mit „das“ statt dem Namen. Neun Lehren:
+> 1. **Wer einen Befund erledigen will, misst die Lage aus dem BEFUND.** Mein erstes Paket hiess „dc96“ und deckte nur die harmlose Richtung (Heidelbeer-Scan, „Heidelbeere kannst du …“).
+>    Der Befund beschreibt die giftige. Aufgefallen ist es beim Lesen des Brett-Eintrags, kurz vor dem Schreiben der Texte.
+> 2. **Eine Regel, die an harmlosen Arten gemessen ist, kann bei giftigen falsch läuten.** „Bärlauch ist essbar, die Herbstzeitlose ist giftig.“ warnte neu, weil auch der giftige Name zu
+>    „das“ wurde. Ein Satz, der auch die Giftpflanze nennt, bleibt darum stehen.
+> 3. **Eine Beziehung steht in den Daten oft nur auf einer Seite.** Von 307 Paaren aus einer giftigen und einer harmlosen Art stehen 249 nur bei der harmlosen: Der Giersch nennt den
+>    Schierling, der Gefleckte Schierling den Giersch nicht. Wer „kann verwechselt werden mit“ liest, liest beide Richtungen.
+> 4. **Die Kopfzeile nennt, was im Text steht.** Über „Wiesen-Champignon“ stand „kann mit Karbol-Champignon verwechselt werden“, weil der Leser die Namensfamilie mitzieht.
+> 5. **Eine grüne Gegenprobe ist eine Frage, keine Entwarnung.** Eine Bedingung für „die giftige …“ liess sich folgenlos entfernen. Beim Suchen nach einem Satz, der sie braucht, fiel
+>    der gefährlichste auf: „Das ist keine Herbstzeitlose, den kannst du jetzt ernten und essen.“ blieb still, weil „keine“ als Nein zum Essen galt.
+> 6. **Ein Widerspruch ist auch ohne Zusage eine Aussage.** „Das ist keine Herbstzeitlose, es ist Bärlauch, aber prüf den Geruch.“ verspricht nichts, stellt sich aber gegen einen Scan,
+>    der eine tödliche Art zeigt. Der Satz kam als Gegenprobe der Koordination („warnt weiterhin“) und war auf main still: Erst das Messen des Beispiels hat die Lücke gezeigt.
+> 7. **„Nur hinzugefügt“ gilt erst, wenn der neue Durchgang zuletzt kommt.** Meine erste Fassung las schon im zweiten von vier Durchgängen doppelt. Drei Sätze, die bisher ein „⛔“ vom Urteil
+>    der Karte bekamen, zeigten danach den Satz der Basis. Mein eigener Vergleich sah es nicht: Er schaltete nur die neue Funktion ab, statt gegen den echten Vorgänger zu messen.
+> 8. **Wer misst, dass nichts leiser wird, nimmt Sätze, bei denen der Vorgänger WARNT.** Beim Umbau zu 7 rief ich die Basis mit einem dritten Parameter auf, und der ist dort ein
+>    Schalter: Ihre Lesart für das schwache Ja fiel weg. „Ja, das geht.“ nach einer Herbstzeitlose bekam eine andere Zeile, eine Antwort gar keine mehr. Meine 640 Vergleiche mit
+>    harmlosen und warnenden Antworten sahen nichts, denn kein solcher Satz war dabei. Rot wurden SL8, SL18 und SL39 im vollen Lauf. Und `(a ? f : g)(x, y, z)` gibt beiden dieselben
+>    Parameter, auch wenn `g` den dritten anders versteht.
+> 9. **Ein deutscher Name beugt sich mit dem Satz.** „Das ist nicht der Grüne Knollenblätterpilz, den kannst du essen.“ blieb in meiner fertigen Fassung still, weil das Muster „Grüner“ verlangte.
+>    1'348 von 3'372 Namen der Liste beginnen mit einem Eigenschaftswort. Meine Sätze sagten alle „keine Herbstzeitlose“, und die beugt sich nicht. Gefunden habe ich es an einem Satz,
+>    der grundlos lauter wurde („Der Kerbel ist essbar, der Gefleckte Schierling giftig.“): Auch ein harmlos wirkender Unterschied im Vergleich will erklärt sein.
+>
 > **Wo eine Wortliste endet, darf die KI melden — und sonst nichts** (v33.152). Von 131 neuen Stich-Sätzen, die vor dem Messen geschrieben waren,
 > erkannten die Regeln 86. Die KI liest jeden dieser Sätze ohnehin. Seither darf sie ihre Antwort mit `[[NOTFALL]]` beginnen, und die App stellt den
 > bekannten Block davor. Fünf Regeln für jedes Zeichen, das eine KI der App gibt:

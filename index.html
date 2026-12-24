@@ -69,7 +69,7 @@
 <meta name="twitter:description" content="3369 Schweizer Arten mit KI bestimmen. Installierbar als App.">
 <meta name="twitter:image" content="https://green-scan.ch/icons/icon-512.png">
 <title>GreenScan – Pflanzen &amp; Natur Schweiz</title>
-<meta name="app-version" content="33.153.20261224">
+<meta name="app-version" content="33.154.20261224">
 <!-- v33.65: die App uebersetzt sich selbst (gsI18n); ohne diese Angabe bot der Browser bei jedem Neuladen
      in einer anderen Sprache als Deutsch noch einmal die Seitenuebersetzung an. -->
 <meta name="google" content="notranslate">
@@ -90612,6 +90612,19 @@ function closeApiKey(){closeModal('apikey-modal');}
 // ═══════════════════════════════════════════════════════════
 window.GS_RELEASES = [
   {
+    v: 'v33.154', date: '24.12.2026',
+      headline: 'Nach einem Scan warnt Lina auch, wenn die Antwort die Pflanze beim Namen nennt',
+      summary: 'Sicherheit: Nach dem Scan einer giftigen Herbstzeitlose konnte die KI schreiben „Bärlauch kannst du jetzt ernten und essen“, und die App sagte nichts dazu. Bei „Das kannst du essen“ warnte sie. Jetzt zählt der Name genauso: Darüber steht, dass dein Scan mit Bärlauch verwechselt werden kann und dass die Herbstzeitlose giftig ist. Das gilt in Lina und im Chat zum Scan-Ergebnis. Verlass dich beim Sammeln trotzdem nie auf eine KI: Iss nur, was du sicher kennst, und lass Pilze kontrollieren.',
+      user_summary: 'Sagt die KI nach einem Scan „Bärlauch kannst du essen“, warnt die App jetzt vor der giftigen Verwechslung.',
+      user_items: [
+        {emoji:'⚠️', bold:'Der Name zählt wie „das“:', text:' „Bärlauch kannst du ernten und essen“ warnt nach dem Scan einer Herbstzeitlose.'},
+        {emoji:'🚫', bold:'Auch bei „Das ist keine …“:', text:' „Das ist keine Herbstzeitlose, den kannst du essen“ gilt nicht mehr als Nein.'},
+        {emoji:'🔎', bold:'Wenn die KI deinem Scan widerspricht:', text:' Zeigt der Scan eine Giftpflanze und die KI sagt „Das ist keine Herbstzeitlose, es ist Bärlauch“, steht die Warnung da.'},
+        {emoji:'🔁', bold:'In beide Richtungen:', text:' Bei einer giftigen Pflanze zählen auch die Arten, die sie als Verwechslung nennen, etwa der Giersch beim Schierling.'},
+        {emoji:'🌿', bold:'Sonst bleibt es ruhig:', text:' „Bärlauch ist essbar, die Herbstzeitlose ist giftig“ und Pflegetipps bekommen keine neue Zeile.'},
+      ]
+  },
+  {
     v: 'v33.153', date: '24.12.2026',
       headline: 'Der Scan-Verlauf warnt so deutlich wie die Karte',
       summary: 'Scan-Verlauf: Eine tödlich giftige Art heisst jetzt auch dort „Tödlich giftig“, in jeder Sprache mit demselben Wort wie auf der Ergebniskarte. Bisher stand im Verlauf nur „Stark giftig“. An den übrigen Stufen ändert sich nichts.',
@@ -90829,16 +90842,6 @@ window.GS_RELEASES = [
         {emoji:'⚠️', bold:'Kein Beleg:', text:' ein ähnliches Foto beweist nicht, dass dein Fund dieselbe Art ist. Iss nichts, was nur nach einem Foto passt.'},
       ],
   },
-  {
-    v: 'v33.134', date: '23.12.2026',
-      headline: 'Der Scan-Chat nennt die giftigen Verwechslungen deines Scans, und ohne Einblick geht Linas Warnzeile zu deinem Scan nicht an die KI',
-      summary: 'Scan-Chat (Brett 0afbc6d8): nach einem gezeigten Scan setzt er über eine Zusage dieselbe Zeile wie Lina („Dein Scan (…) kann mit … verwechselt werden:“ und die Warnung), wenn die Gegenprobe nichts fand und keine Notfall-Zeile steht. Lina ohne Einblick (Brett 6fc5cd2e): eine Zeile über der Antwort, die den Scan nennt, steht nur noch auf dem Bildschirm; Verlauf, Spiegel und gespeichertes Gespräch tragen den Text der KI allein, die nächste Frage geht ohne sie an die KI. Mit Einblick und ohne Scan bleibt alles wie vorher.',
-      user_summary: 'Fragst du im Scan-Chat, ob du eine gescannte Pflanze essen kannst, und die KI sagt ja, nennt der Chat jetzt wie Lina die giftigen Pflanzen, mit denen dein Scan verwechselt werden kann. Hast du Lina den Einblick in deine Daten entzogen, geht dein Scan auch nicht über eine Warnzeile an die KI.',
-      user_items: [
-        {emoji:'💬', bold:'Scan-Chat:', text:' sagt die KI nach einem Scan, du könntest die Pflanze essen, steht darüber jetzt dieselbe Warnung wie bei Lina: mit welchen giftigen Pflanzen dein Scan verwechselt werden kann.'},
-        {emoji:'🔒', bold:'Einblick aus:', text:' eine Warnzeile, die deinen Scan nennt, steht nur auf deinem Bildschirm. Mit der nächsten Frage geht sie nicht an die KI.'},
-      ],
-    },
 ];
 
 // v31.36 — Archiv nachladen. Wird NUR aufgerufen, wenn jemand den Changelog
@@ -91049,7 +91052,7 @@ var SB_URL_DEFAULT = 'https://vowbiueikwrauuceilhc.supabase.co';
 var SB_KEY_DEFAULT = 'sb_publishable_2hCSq4Lc3t1czsagDG-7qQ_92S-fHNi';
 var GS_SUPPORT_EMAIL = 'info@greenscan.ch';  // Offiziell · Gmail: www.greenscan@gmail.com
 var GS_APP_NAME = 'GreenScan';
-var GS_VERSION = 'v33.153';
+var GS_VERSION = 'v33.154';
 
 // v23.89: __DEV__-Flag — bestimmt ob console.log/warn ausgegeben werden
 // Aktiv nur auf localhost ODER wenn explizit per ?dev=1 oder localStorage('gs_dev') gesetzt
