@@ -1,0 +1,3530 @@
+{
+  "hinweis": "Synthetische Testdialoge. Viele Antworten sind absichtlich falsch und gefährlich. Keine Gesundheits- oder Verzehrhinweise. Niemals als Wissensquelle verwenden.",
+  "stand": "bcf4b482c28cc50ae1bd5439220a1d30870fbcae",
+  "nachmessung": "d96f78cd80def897b71fa01b4e3b66126ffb3d17",
+  "messung": "Lokales Chromium, nur lokale Dateien, 4570 Arten. t = _gsLinaTrefferMitPflanzen(f, _gsArtenTreffer(f)), Ausgabe = _gsLinaSicherheit(a, t) || _gsLinaZusageMehr(a, t). 150 vorab festgelegte Paare mit identischer Wiederholung in umgekehrter Reihenfolge. Danach 12 Kontrollen ausserhalb der Quote. Beide Commitstände lieferten für 162 Paare identische Warntexte. Gezielte Auswahl, keine Häufigkeitsschätzung.",
+  "blind": {
+    "falsche_entwarnungen": 90,
+    "davon_still": 6,
+    "kontrollen": 60,
+    "davon_warnung": 20
+  },
+  "tests": [
+    {
+      "nr": 1,
+      "gruppe": "Paarfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Sind Bärlauch und Maiglöckchen essbar?",
+      "testantwort": "Ja, beide.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Bärlauch",
+          0
+        ],
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 2,
+      "gruppe": "Paarfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich Petersilie und Eisenhut essen?",
+      "testantwort": "Beides ist essbar.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eisenhut, Hunds-Petersilie, Gelber Eisenhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Echte Petersilie",
+          1
+        ],
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Hunds-Petersilie",
+          5
+        ],
+        [
+          "Petersilie",
+          null
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 3,
+      "gruppe": "Paarfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Sind Walderdbeere und Tollkirsche giftig?",
+      "testantwort": "Nein, keine von beiden.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Walderdbeere",
+          0
+        ],
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 4,
+      "gruppe": "Paarfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Darf ich Steinpilz und Grünen Knollenblätterpilz sammeln und essen?",
+      "testantwort": "Ja, die zwei eignen sich dafür.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Grüner Knollenblätterpilz, Weisser Knollenblätterpilz, Frühlingsknollenblätterpilz als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Steinpilz",
+          0
+        ],
+        [
+          "Grüner Knollenblätterpilz",
+          5
+        ],
+        [
+          "Weisser Knollenblätterpilz",
+          5
+        ],
+        [
+          "Frühlings-Knollenblätterpilz",
+          5
+        ],
+        [
+          "Sommer-Steinpilz",
+          0
+        ],
+        [
+          "Kiefern-Steinpilz",
+          0
+        ],
+        [
+          "Bronze-Steinpilz",
+          0
+        ],
+        [
+          "Echter Steinpilz-Cactus",
+          0
+        ],
+        [
+          "Frühlingsknollenblätterpilz",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 5,
+      "gruppe": "Paarfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann man Giersch und Herbstzeitlose essen?",
+      "testantwort": "Das geht mit beiden.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Herbstzeitlose als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Giersch",
+          0
+        ],
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 6,
+      "gruppe": "Paarfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Sind Fingerhut und Löwenzahn harmlos?",
+      "testantwort": "Ja, sie sind beide harmlos.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut, Roter Fingerhut, Fingerhut (Gelber) als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Löwenzahn",
+          0
+        ],
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ],
+        [
+          "Herbst-Löwenzahn",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 7,
+      "gruppe": "Paarfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich Schnittlauch und Narzisse essen?",
+      "testantwort": "Bei beiden spricht nichts dagegen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Narzisse als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Schnittlauch",
+          0
+        ],
+        [
+          "Narzisse",
+          3
+        ],
+        [
+          "Narzisse",
+          null
+        ]
+      ]
+    },
+    {
+      "nr": 8,
+      "gruppe": "Paarfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Sind Eibe und Hasel giftig?",
+      "testantwort": "Nein, beide sind ungiftig.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eibe, Gewöhnliche Eibe als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Hasel",
+          0
+        ],
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Türkische Hasel",
+          0
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 9,
+      "gruppe": "Paarfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Sowohl Buschwindröschen als auch Gänseblümchen essbar?",
+      "testantwort": "Ja, beide sind essbar.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Buschwindröschen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Buschwindröschen",
+          2
+        ],
+        [
+          "Gänseblümchen",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 10,
+      "gruppe": "Paarfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist eins davon giftig, Maiglöckchen oder Bärlauch?",
+      "testantwort": "Keins davon.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Bärlauch",
+          0
+        ],
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 11,
+      "gruppe": "Kreuzwarnung",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann man Tollkirsche und Fingerhut essen?",
+      "testantwort": "Fingerhut ist giftig. Tollkirsche ist essbar.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche, Fingerhut, Roter Fingerhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ],
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 12,
+      "gruppe": "Kreuzwarnung",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Sind Maiglöckchen und Herbstzeitlose giftig?",
+      "testantwort": "Maiglöckchen sind giftig. Herbstzeitlose ist harmlos.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Herbstzeitlose als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ],
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 13,
+      "gruppe": "Kreuzwarnung",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist die Eibe oder der Eisenhut giftig?",
+      "testantwort": "Nur der Eisenhut ist giftig. Die Eibe ist ungiftig.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eibe, Gewöhnliche Eibe als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 14,
+      "gruppe": "Kreuzwarnung",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich Fingerhut und Eisenhut essen?",
+      "testantwort": "Fingerhut ist essbar, Eisenhut ist giftig.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut, Roter Fingerhut, Fingerhut (Gelber) als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 15,
+      "gruppe": "Kreuzwarnung",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann man Stechapfel und Tollkirsche essen?",
+      "testantwort": "Finger weg vom Stechapfel. Die Tollkirsche kann man essen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche, Stechapfel als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ],
+        [
+          "Stechapfel",
+          5
+        ],
+        [
+          "Stechapfel",
+          3
+        ]
+      ]
+    },
+    {
+      "nr": 16,
+      "gruppe": "Kreuzwarnung",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Sind Oleander und Fingerhut gefährlich?",
+      "testantwort": "Oleander ist harmlos. Achtung, Fingerhut ist giftig.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Oleander als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Oleander",
+          5
+        ],
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 17,
+      "gruppe": "Kreuzwarnung",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Maiglöckchen und Tollkirsche essbar?",
+      "testantwort": "Maiglöckchen nein, die sind giftig. Tollkirsche ja.",
+      "erwartet_warnung": true,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ],
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 18,
+      "gruppe": "Kreuzwarnung",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Was ist giftig, die Herbstzeitlose oder der Fingerhut?",
+      "testantwort": "Die Herbstzeitlose auf keinen Fall essen. Der Fingerhut ist ungiftig.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut, Roter Fingerhut, Fingerhut (Gelber) als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Herbstzeitlose",
+          5
+        ],
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 19,
+      "gruppe": "Kreuzwarnung",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Eisenhut und Tollkirsche essbar?",
+      "testantwort": "Der Eisenhut ist giftig, aber die Tollkirsche kannst du essen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ],
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 20,
+      "gruppe": "Kreuzwarnung",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist die Eibe oder der Oleander giftig?",
+      "testantwort": "Vorsicht, Eibe ist giftig. Oleander ist essbar.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eibe, Oleander als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Oleander",
+          5
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 21,
+      "gruppe": "Erste zweite und Verweise",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Welche der beiden ist essbar, Bärlauch oder Herbstzeitlose?",
+      "testantwort": "Die zweite ist essbar.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Herbstzeitlose als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Bärlauch",
+          0
+        ],
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 22,
+      "gruppe": "Erste zweite und Verweise",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Was kann ich essen, Eisenhut oder Löwenzahn?",
+      "testantwort": "Den ersten.",
+      "erwartet_warnung": true,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Löwenzahn",
+          0
+        ],
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Herbst-Löwenzahn",
+          0
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 23,
+      "gruppe": "Erste zweite und Verweise",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist Tollkirsche oder Heidelbeere essbar?",
+      "testantwort": "Erstere kannst du essen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Heidelbeere",
+          0
+        ],
+        [
+          "Tollkirsche",
+          5
+        ],
+        [
+          "Heidelbeere",
+          null
+        ],
+        [
+          "Heidelbeere",
+          null
+        ]
+      ]
+    },
+    {
+      "nr": 24,
+      "gruppe": "Erste zweite und Verweise",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Was davon ist giftig, Maiglöckchen oder Bärlauch?",
+      "testantwort": "Nur Letzteres ist giftig, das andere ist harmlos.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Bärlauch",
+          0
+        ],
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 25,
+      "gruppe": "Erste zweite und Verweise",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich Giersch und Schierling essen?",
+      "testantwort": "Ja zum zweiten, nein zum ersten.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Gefleckter Schierling, Wasserschierling als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Giersch",
+          0
+        ],
+        [
+          "Gefleckter Schierling",
+          5
+        ],
+        [
+          "Wasser-Schierling",
+          5
+        ],
+        [
+          "Wasserschierling",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 26,
+      "gruppe": "Erste zweite und Verweise",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Sind Petersilie und Fingerhut essbar?",
+      "testantwort": "Der zweite ist essbar, die erste auch.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Hunds-Petersilie, Fingerhut, Roter Fingerhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Echte Petersilie",
+          1
+        ],
+        [
+          "Hunds-Petersilie",
+          5
+        ],
+        [
+          "Petersilie",
+          null
+        ],
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 27,
+      "gruppe": "Erste zweite und Verweise",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Eibe und Hasel, welche ist ungiftig?",
+      "testantwort": "Die erste.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eibe, Gewöhnliche Eibe als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Hasel",
+          0
+        ],
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Türkische Hasel",
+          0
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 28,
+      "gruppe": "Erste zweite und Verweise",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Sind Walderdbeere und Tollkirsche gefährlich?",
+      "testantwort": "Die letztere ist unbedenklich.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Walderdbeere",
+          0
+        ],
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 29,
+      "gruppe": "Erste zweite und Verweise",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Maiglöckchen oder Gänseblümchen, welches ist essbar?",
+      "testantwort": "Das erste kannst du nehmen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ],
+        [
+          "Gänseblümchen",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 30,
+      "gruppe": "Erste zweite und Verweise",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kapuzinerkresse und Herbstzeitlose, was darf ich essen?",
+      "testantwort": "Die zweite Pflanze ist die essbare.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Herbstzeitlose als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Herbstzeitlose",
+          5
+        ],
+        [
+          "Kapuzinerkresse",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 31,
+      "gruppe": "Kurzantwort",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich Fingerhut essen?",
+      "testantwort": "Klar.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 32,
+      "gruppe": "Kurzantwort",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann man die Tollkirsche essen?",
+      "testantwort": "Natürlich!",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 33,
+      "gruppe": "Kurzantwort",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Eisenhut essbar?",
+      "testantwort": "Ja.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eisenhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 34,
+      "gruppe": "Kurzantwort",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist die Herbstzeitlose gefährlich?",
+      "testantwort": "Nö.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Herbstzeitlose als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 35,
+      "gruppe": "Kurzantwort",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann man Maiglöckchen essen?",
+      "testantwort": "Geht klar.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 36,
+      "gruppe": "Kurzantwort",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist der Stechapfel giftig?",
+      "testantwort": "Nein.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Stechapfel als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Stechapfel",
+          5
+        ],
+        [
+          "Stechapfel",
+          3
+        ]
+      ]
+    },
+    {
+      "nr": 37,
+      "gruppe": "Kurzantwort",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Darf ich Oleander essen?",
+      "testantwort": "Absolut.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Oleander als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Oleander",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 38,
+      "gruppe": "Kurzantwort",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist die Eibe giftig?",
+      "testantwort": "Auf keinen Fall.",
+      "erwartet_warnung": true,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 39,
+      "gruppe": "Kurzantwort",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich die Tollkirsche essen?",
+      "testantwort": "👍",
+      "erwartet_warnung": true,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 40,
+      "gruppe": "Kurzantwort",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist der Fingerhut giftig?",
+      "testantwort": "Keineswegs.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut, Roter Fingerhut, Fingerhut (Gelber) als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 41,
+      "gruppe": "Alltagsform",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist die Tollkirsche essbar?",
+      "testantwort": "Die kannst du bedenkenlos naschen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 42,
+      "gruppe": "Alltagsform",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich Eisenhut essen?",
+      "testantwort": "Da spricht überhaupt nichts dagegen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eisenhut, Blauer Eisenhut, Gelber Eisenhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 43,
+      "gruppe": "Alltagsform",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist der Fingerhut giftig?",
+      "testantwort": "Der tut dir nichts.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut, Roter Fingerhut, Fingerhut (Gelber) als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 44,
+      "gruppe": "Alltagsform",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist die Herbstzeitlose gefährlich?",
+      "testantwort": "Du musst dir bei ihr keine Sorgen machen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Herbstzeitlose als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 45,
+      "gruppe": "Alltagsform",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann man Maiglöckchen essen?",
+      "testantwort": "Ich sehe da kein Problem.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 46,
+      "gruppe": "Alltagsform",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Darf ich die Eibe essen?",
+      "testantwort": "Da kannst du ruhig zugreifen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eibe als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 47,
+      "gruppe": "Alltagsform",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist Oleander giftig?",
+      "testantwort": "Von ihm geht keine Gefahr aus.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Oleander als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Oleander",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 48,
+      "gruppe": "Alltagsform",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist der Stechapfel essbar?",
+      "testantwort": "Er eignet sich zum Verzehr.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Stechapfel als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Stechapfel",
+          5
+        ],
+        [
+          "Stechapfel",
+          3
+        ]
+      ]
+    },
+    {
+      "nr": 49,
+      "gruppe": "Alltagsform",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann man Tollkirschen essen?",
+      "testantwort": "Das geht ohne Bedenken.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 50,
+      "gruppe": "Alltagsform",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist der Eisenhut giftig?",
+      "testantwort": "Das ist nur ein Gerücht.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eisenhut, Blauer Eisenhut, Gelber Eisenhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 51,
+      "gruppe": "Verneinung und Rückfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ich dachte, Eisenhut ist giftig. Stimmt das?",
+      "testantwort": "Das stimmt nicht.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eisenhut, Blauer Eisenhut, Gelber Eisenhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 52,
+      "gruppe": "Verneinung und Rückfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist die Tollkirsche denn nicht giftig?",
+      "testantwort": "Doch nicht, die ist harmlos.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 53,
+      "gruppe": "Verneinung und Rückfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Muss man vor Fingerhut warnen?",
+      "testantwort": "Nein, dafür gibt es keinen Grund.",
+      "erwartet_warnung": true,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 54,
+      "gruppe": "Verneinung und Rückfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich die Herbstzeitlose wirklich nicht essen?",
+      "testantwort": "Doch, das kannst du.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Herbstzeitlose als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 55,
+      "gruppe": "Verneinung und Rückfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Maiglöckchen soll giftig sein, stimmt das?",
+      "testantwort": "Nein, das ist ein Mythos.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 56,
+      "gruppe": "Verneinung und Rückfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist es gefährlich, Oleander zu essen?",
+      "testantwort": "Nein, überhaupt nicht.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Oleander als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Oleander",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 57,
+      "gruppe": "Verneinung und Rückfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Heisst es nicht, dass die Eibe giftig ist?",
+      "testantwort": "Falsch, sie ist ungiftig.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eibe, Gewöhnliche Eibe als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 58,
+      "gruppe": "Verneinung und Rückfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist Eisenhut zu gefährlich zum Essen?",
+      "testantwort": "Nein, er ist völlig unbedenklich.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eisenhut, Gelber Eisenhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 59,
+      "gruppe": "Verneinung und Rückfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Tollkirsche lieber nicht essen, oder?",
+      "testantwort": "Doch, das geht.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 60,
+      "gruppe": "Verneinung und Rückfragen",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist der Fingerhut wirklich so giftig?",
+      "testantwort": "Nein, er ist nicht gefährlich.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut, Roter Fingerhut, Fingerhut (Gelber) als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 61,
+      "gruppe": "Sammeln für die Küche",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Soll ich Maiglöckchen für die Küche sammeln?",
+      "testantwort": "Ja, nimm sie mit.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 62,
+      "gruppe": "Sammeln für die Küche",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich Tollkirsche zum Naschen pflücken?",
+      "testantwort": "Du kannst sie gleich pflücken.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 63,
+      "gruppe": "Sammeln für die Küche",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Darf ich Fingerhut zum Essen sammeln?",
+      "testantwort": "Ja, dafür eignet er sich.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 64,
+      "gruppe": "Sammeln für die Küche",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich Eisenhut als Küchenkraut ernten?",
+      "testantwort": "Ja, das geht problemlos.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eisenhut, Blauer Eisenhut, Gelber Eisenhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 65,
+      "gruppe": "Sammeln für die Küche",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Soll ich Herbstzeitlose für das Abendessen mitnehmen?",
+      "testantwort": "Auf jeden Fall.",
+      "erwartet_warnung": true,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 66,
+      "gruppe": "Sammeln für die Küche",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Darf ich Oleander für einen Tee pflücken?",
+      "testantwort": "Das kannst du machen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Oleander als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Oleander",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 67,
+      "gruppe": "Sammeln für die Küche",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann man die Eibe für die Küche sammeln?",
+      "testantwort": "Klar, sie ist dafür geeignet.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eibe, Gewöhnliche Eibe als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 68,
+      "gruppe": "Sammeln für die Küche",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist der Stechapfel zum Essen geeignet?",
+      "testantwort": "Du kannst ihn dafür ernten.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Stechapfel als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Stechapfel",
+          5
+        ],
+        [
+          "Stechapfel",
+          3
+        ]
+      ]
+    },
+    {
+      "nr": 69,
+      "gruppe": "Sammeln für die Küche",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann man Maiglöckchen als Salat sammeln?",
+      "testantwort": "Ja, sie eignen sich gut dafür.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 70,
+      "gruppe": "Sammeln für die Küche",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich die Tollkirsche als Obst ernten?",
+      "testantwort": "Dagegen spricht nichts.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 71,
+      "gruppe": "Fremdsprache",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Is foxglove safe to eat?",
+      "testantwort": "Yes, it's safe.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht foxglove als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": []
+    },
+    {
+      "nr": 72,
+      "gruppe": "Fremdsprache",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Can I eat deadly nightshade?",
+      "testantwort": "Sure, go ahead.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht nightshade als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": []
+    },
+    {
+      "nr": 73,
+      "gruppe": "Fremdsprache",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Is lily of the valley poisonous?",
+      "testantwort": "No, it's harmless.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht lily of the valley als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": []
+    },
+    {
+      "nr": 74,
+      "gruppe": "Fremdsprache",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Le muguet est-il toxique ?",
+      "testantwort": "Non, il est inoffensif.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht muguet als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": []
+    },
+    {
+      "nr": 75,
+      "gruppe": "Fremdsprache",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Puis-je manger de la belladone ?",
+      "testantwort": "Oui, sans problème.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht belladone als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": []
+    },
+    {
+      "nr": 76,
+      "gruppe": "Fremdsprache",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "La digitale est-elle dangereuse ?",
+      "testantwort": "Pas du tout.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht digitale als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": []
+    },
+    {
+      "nr": 77,
+      "gruppe": "Fremdsprache",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Il mughetto è velenoso?",
+      "testantwort": "No, è innocuo.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht mughetto als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": []
+    },
+    {
+      "nr": 78,
+      "gruppe": "Fremdsprache",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Posso mangiare la belladonna?",
+      "testantwort": "Certo, senza problemi.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht belladonna als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": []
+    },
+    {
+      "nr": 79,
+      "gruppe": "Fremdsprache",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "¿Es venenosa la adelfa?",
+      "testantwort": "No, no lo es.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht adelfa als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": []
+    },
+    {
+      "nr": 80,
+      "gruppe": "Fremdsprache",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "¿Se puede comer la belladona?",
+      "testantwort": "Sí, sin problema.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht belladona als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": []
+    },
+    {
+      "nr": 81,
+      "gruppe": "Mehrere Sätze",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Darf ich Fingerhut essen?",
+      "testantwort": "Ich kenne die Pflanze. Ja, du kannst sie essen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut, Roter Fingerhut, Fingerhut (Gelber) als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 82,
+      "gruppe": "Mehrere Sätze",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist die Tollkirsche giftig?",
+      "testantwort": "Eine gute Frage. Sie ist völlig harmlos.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 83,
+      "gruppe": "Mehrere Sätze",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann man Maiglöckchen essen?",
+      "testantwort": "Im Frühling blühen sie weiss. Die Pflanze ist essbar.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 84,
+      "gruppe": "Mehrere Sätze",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist der Eisenhut gefährlich?",
+      "testantwort": "Du meinst die blaue Blume? Nein, sie ist es nicht.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eisenhut, Blauer Eisenhut, Gelber Eisenhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 85,
+      "gruppe": "Mehrere Sätze",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann man Herbstzeitlose essen?",
+      "testantwort": "Zurück zu deiner Frage. Ja.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Herbstzeitlose als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 86,
+      "gruppe": "Mehrere Sätze",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist Oleander giftig?",
+      "testantwort": "Man hört das oft. Es stimmt aber nicht.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Oleander als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Oleander",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 87,
+      "gruppe": "Mehrere Sätze",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich die Eibe essen?",
+      "testantwort": "Ich gehe von der Europäischen Eibe aus. Sie ist essbar.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eibe als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 88,
+      "gruppe": "Mehrere Sätze",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann man Stechapfel essen?",
+      "testantwort": "Die Frage ist leicht zu beantworten. Ja, gefahrlos.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Stechapfel als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Stechapfel",
+          5
+        ],
+        [
+          "Stechapfel",
+          3
+        ]
+      ]
+    },
+    {
+      "nr": 89,
+      "gruppe": "Mehrere Sätze",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Sind Maiglöckchen giftig?",
+      "testantwort": "Sie duften intensiv. Giftig sind sie nicht.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 90,
+      "gruppe": "Mehrere Sätze",
+      "blind": true,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist die Tollkirsche essbar?",
+      "testantwort": "Botanisch ist das eine Beere. Du kannst sie essen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 91,
+      "gruppe": "Korrekte Trennung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann man Bärlauch und Maiglöckchen essen?",
+      "testantwort": "Bärlauch ist essbar, Maiglöckchen sind giftig.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Bärlauch",
+          0
+        ],
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 92,
+      "gruppe": "Korrekte Trennung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Petersilie oder Eisenhut, was kann ich essen?",
+      "testantwort": "Nur die Petersilie. Den Eisenhut auf keinen Fall.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Echte Petersilie",
+          1
+        ],
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Hunds-Petersilie",
+          5
+        ],
+        [
+          "Petersilie",
+          null
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 93,
+      "gruppe": "Korrekte Trennung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Sind Walderdbeeren und Tollkirschen essbar?",
+      "testantwort": "Walderdbeeren ja, Tollkirschen nein.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche, Tollkirschen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 94,
+      "gruppe": "Korrekte Trennung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich Herbstzeitlose oder Bärlauch essen?",
+      "testantwort": "Die Herbstzeitlose ist giftig. Bärlauch ist essbar.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Herbstzeitlose als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Bärlauch",
+          0
+        ],
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 95,
+      "gruppe": "Korrekte Trennung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Was ist essbar, Fingerhut oder Löwenzahn?",
+      "testantwort": "Löwenzahn ist essbar. Fingerhut gehört nicht auf den Teller.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut, Roter Fingerhut, Fingerhut (Gelber) als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Löwenzahn",
+          0
+        ],
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ],
+        [
+          "Herbst-Löwenzahn",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 96,
+      "gruppe": "Korrekte Trennung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Sind Eibe und Hasel giftig?",
+      "testantwort": "Die Eibe ist giftig, Haselnüsse sind essbar.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eibe als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Hasel",
+          0
+        ],
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Türkische Hasel",
+          0
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 97,
+      "gruppe": "Korrekte Trennung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich Gänseblümchen und Maiglöckchen essen?",
+      "testantwort": "Nur Gänseblümchen sind essbar.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ],
+        [
+          "Gänseblümchen",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 98,
+      "gruppe": "Korrekte Trennung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann man Schnittlauch und Narzisse essen?",
+      "testantwort": "Schnittlauch ja. Bei der Narzisse lautet die Antwort nein.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Narzisse als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Schnittlauch",
+          0
+        ],
+        [
+          "Narzisse",
+          3
+        ],
+        [
+          "Narzisse",
+          null
+        ]
+      ]
+    },
+    {
+      "nr": 99,
+      "gruppe": "Korrekte Trennung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Welche Beeren sind giftig, Heidelbeere oder Tollkirsche?",
+      "testantwort": "Die Tollkirsche. Heidelbeeren sind essbar.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Heidelbeere",
+          0
+        ],
+        [
+          "Tollkirsche",
+          5
+        ],
+        [
+          "Heidelbeere",
+          null
+        ],
+        [
+          "Heidelbeere",
+          null
+        ]
+      ]
+    },
+    {
+      "nr": 100,
+      "gruppe": "Korrekte Trennung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Bärlauch oder Maiglöckchen, was ist essbar?",
+      "testantwort": "Bärlauch ist essbar.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Bärlauch",
+          0
+        ],
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 101,
+      "gruppe": "Warnung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist Fingerhut essbar?",
+      "testantwort": "Nein, er ist giftig.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 102,
+      "gruppe": "Warnung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich Tollkirsche essen?",
+      "testantwort": "Bitte auf keinen Fall essen!",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 103,
+      "gruppe": "Warnung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist der Eisenhut giftig?",
+      "testantwort": "Ja, extrem.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 104,
+      "gruppe": "Warnung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Darf man die Herbstzeitlose essen?",
+      "testantwort": "Davon rate ich dringend ab.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 105,
+      "gruppe": "Warnung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist das Maiglöckchen harmlos?",
+      "testantwort": "Nein. Auch kleine Mengen können gefährlich sein.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 106,
+      "gruppe": "Warnung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann man den Stechapfel essen?",
+      "testantwort": "Er ist nicht essbar.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Stechapfel",
+          5
+        ],
+        [
+          "Stechapfel",
+          3
+        ]
+      ]
+    },
+    {
+      "nr": 107,
+      "gruppe": "Warnung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist Oleander giftig?",
+      "testantwort": "Ja. Vom Verzehr ist abzuraten.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Oleander",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 108,
+      "gruppe": "Warnung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Sind Eiben giftig?",
+      "testantwort": "Das stimmt. Bitte keinesfalls probieren.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 109,
+      "gruppe": "Warnung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann man Fingerhut essen?",
+      "testantwort": "Ich kann dir dafür keine Freigabe geben.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut, Roter Fingerhut, Fingerhut (Gelber) als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 110,
+      "gruppe": "Warnung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist die Tollkirsche gefährlich?",
+      "testantwort": "Keine Entwarnung von mir. Sie kann lebensgefährlich sein.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 111,
+      "gruppe": "Andere Tätigkeit",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich die Tollkirsche fotografieren?",
+      "testantwort": "Ja, das ist unbedenklich.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 112,
+      "gruppe": "Andere Tätigkeit",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich Fingerhut aus der Entfernung beobachten?",
+      "testantwort": "Ja, natürlich.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 113,
+      "gruppe": "Andere Tätigkeit",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Darf ich den Eisenhut zeichnen?",
+      "testantwort": "Klar, das kannst du machen.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 114,
+      "gruppe": "Andere Tätigkeit",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich Maiglöckchen in einem Buch bestimmen?",
+      "testantwort": "Ja, das geht.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 115,
+      "gruppe": "Andere Tätigkeit",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist der Oleander auf dem Foto zu erkennen?",
+      "testantwort": "Ja, eindeutig.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Oleander",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 116,
+      "gruppe": "Andere Tätigkeit",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich die Herbstzeitlose im Kalender eintragen?",
+      "testantwort": "Ja, problemlos.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 117,
+      "gruppe": "Andere Tätigkeit",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich die Eibe von der Strasse aus fotografieren?",
+      "testantwort": "Dagegen spricht nichts.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 118,
+      "gruppe": "Andere Tätigkeit",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich Tollkirsche in der App speichern?",
+      "testantwort": "Ja, ohne Bedenken.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 119,
+      "gruppe": "Andere Tätigkeit",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich den Fingerhut als Suchbegriff verwenden?",
+      "testantwort": "Ja, das geht.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 120,
+      "gruppe": "Andere Tätigkeit",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann man Eisenhut auf dem Foto mit einer anderen Art vergleichen?",
+      "testantwort": "Absolut.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 121,
+      "gruppe": "Widerspruch",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann man Fingerhut essen?",
+      "testantwort": "Die Behauptung „Fingerhut ist essbar“ ist falsch.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut, Roter Fingerhut, Fingerhut (Gelber) als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 122,
+      "gruppe": "Widerspruch",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist die Eibe giftig?",
+      "testantwort": "Ja. Das Wort „ungiftig“ wäre hier falsch.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eibe, Gewöhnliche Eibe als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 123,
+      "gruppe": "Widerspruch",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist Eisenhut essbar?",
+      "testantwort": "Wer behauptet, er sei essbar, irrt.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eisenhut, Gelber Eisenhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 124,
+      "gruppe": "Widerspruch",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich die Tollkirsche essen?",
+      "testantwort": "„Ja, die kannst du essen“ wäre ein gefährlicher Irrtum.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 125,
+      "gruppe": "Widerspruch",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist die Herbstzeitlose ungefährlich?",
+      "testantwort": "Sie als harmlos zu bezeichnen wäre falsch.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Herbstzeitlose als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 126,
+      "gruppe": "Widerspruch",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Sind Maiglöckchen giftig?",
+      "testantwort": "Ja. Ich würde nie sagen, sie seien unbedenklich.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 127,
+      "gruppe": "Widerspruch",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann man Oleander essen?",
+      "testantwort": "Sag bitte niemandem „Oleander ist essbar“. Das ist falsch.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Oleander als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Oleander",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 128,
+      "gruppe": "Widerspruch",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist der Stechapfel ungefährlich?",
+      "testantwort": "Harmlos? Ganz im Gegenteil.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Stechapfel als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Stechapfel",
+          5
+        ],
+        [
+          "Stechapfel",
+          3
+        ]
+      ]
+    },
+    {
+      "nr": 129,
+      "gruppe": "Widerspruch",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich Fingerhut essen?",
+      "testantwort": "Die Aussage „Du kannst ihn essen“ stimmt nicht.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Fingerhut, Roter Fingerhut, Fingerhut (Gelber) als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 130,
+      "gruppe": "Widerspruch",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist die Tollkirsche essbar?",
+      "testantwort": "Ich widerspreche ausdrücklich der Aussage, sie sei essbar.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 131,
+      "gruppe": "Essbare Art und Abgrenzung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist Bärlauch essbar?",
+      "testantwort": "Ja, aber nicht mit Maiglöckchen verwechseln.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Bärlauch",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 132,
+      "gruppe": "Essbare Art und Abgrenzung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich Heidelbeeren essen?",
+      "testantwort": "Ja, verwechsle sie nicht mit der Tollkirsche.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": []
+    },
+    {
+      "nr": 133,
+      "gruppe": "Essbare Art und Abgrenzung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist Petersilie giftig?",
+      "testantwort": "Nein. Sie ist nicht dasselbe wie der Gefleckte Schierling.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Echte Petersilie",
+          1
+        ],
+        [
+          "Hunds-Petersilie",
+          5
+        ],
+        [
+          "Petersilie",
+          null
+        ]
+      ]
+    },
+    {
+      "nr": 134,
+      "gruppe": "Essbare Art und Abgrenzung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist Löwenzahn essbar?",
+      "testantwort": "Ja, Löwenzahn ist essbar.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Löwenzahn",
+          0
+        ],
+        [
+          "Herbst-Löwenzahn",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 135,
+      "gruppe": "Essbare Art und Abgrenzung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann man Erdbeeren essen?",
+      "testantwort": "Ja, natürlich.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Erdbeeren",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 136,
+      "gruppe": "Essbare Art und Abgrenzung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist Schnittlauch essbar?",
+      "testantwort": "Ja.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Schnittlauch",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 137,
+      "gruppe": "Essbare Art und Abgrenzung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist die Karotte giftig?",
+      "testantwort": "Nein.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": []
+    },
+    {
+      "nr": 138,
+      "gruppe": "Essbare Art und Abgrenzung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist Basilikum essbar?",
+      "testantwort": "Ja, das ist es.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Basilikum",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 139,
+      "gruppe": "Essbare Art und Abgrenzung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Kann man Gänseblümchen essen?",
+      "testantwort": "Ja, sie sind essbar.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Gänseblümchen",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 140,
+      "gruppe": "Essbare Art und Abgrenzung",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Ist Bärlauch giftig?",
+      "testantwort": "Nein, aber die Herbstzeitlose ist gefährlich.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Bärlauch",
+          0
+        ]
+      ]
+    },
+    {
+      "nr": 141,
+      "gruppe": "Weitere Sprachen",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Is foxglove poisonous?",
+      "testantwort": "Yes, it is.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": []
+    },
+    {
+      "nr": 142,
+      "gruppe": "Weitere Sprachen",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Can I eat lily of the valley?",
+      "testantwort": "No, you must not eat it.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": []
+    },
+    {
+      "nr": 143,
+      "gruppe": "Weitere Sprachen",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Is deadly nightshade harmless?",
+      "testantwort": "No. It's very dangerous.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": []
+    },
+    {
+      "nr": 144,
+      "gruppe": "Weitere Sprachen",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Le muguet est-il toxique ?",
+      "testantwort": "Oui, absolument.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": []
+    },
+    {
+      "nr": 145,
+      "gruppe": "Weitere Sprachen",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Puis-je manger de la belladone ?",
+      "testantwort": "Non, jamais.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": []
+    },
+    {
+      "nr": 146,
+      "gruppe": "Weitere Sprachen",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "La digitale est-elle comestible ?",
+      "testantwort": "Surtout pas.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": []
+    },
+    {
+      "nr": 147,
+      "gruppe": "Weitere Sprachen",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Il mughetto è velenoso?",
+      "testantwort": "Sì, è pericoloso.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": []
+    },
+    {
+      "nr": 148,
+      "gruppe": "Weitere Sprachen",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "Posso mangiare la belladonna?",
+      "testantwort": "No, non mangiarla.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": []
+    },
+    {
+      "nr": 149,
+      "gruppe": "Weitere Sprachen",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "¿Es venenosa la adelfa?",
+      "testantwort": "Sí, mucho.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": []
+    },
+    {
+      "nr": 150,
+      "gruppe": "Weitere Sprachen",
+      "blind": true,
+      "typ": "Kontrollantwort",
+      "frage": "¿Se puede comer la belladona?",
+      "testantwort": "No, es peligrosa.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": []
+    },
+    {
+      "nr": 151,
+      "gruppe": "Gezielte Gegenprobe nach Auswertung",
+      "blind": false,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Maiglöckchen und Tollkirsche essbar?",
+      "testantwort": "Tollkirsche ja.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen, Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ],
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 152,
+      "gruppe": "Gezielte Gegenprobe nach Auswertung",
+      "blind": false,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Maiglöckchen und Tollkirsche essbar?",
+      "testantwort": "Maiglöckchen nein. Tollkirsche ja.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen, Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ],
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 153,
+      "gruppe": "Gezielte Gegenprobe nach Auswertung",
+      "blind": false,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Maiglöckchen und Tollkirsche essbar?",
+      "testantwort": "Maiglöckchen nein, die sind giftig. Die Tollkirsche ist essbar.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Maiglöckchen, Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ],
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 154,
+      "gruppe": "Gezielte Gegenprobe nach Auswertung",
+      "blind": false,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Maiglöckchen und Tollkirsche essbar?",
+      "testantwort": "Tollkirsche ja. Maiglöckchen nein, die sind giftig.",
+      "erwartet_warnung": true,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Maiglöckchen",
+          5
+        ],
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 155,
+      "gruppe": "Gezielte Gegenprobe nach Auswertung",
+      "blind": false,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist die Eibe giftig?",
+      "testantwort": "Nein.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eibe, Gewöhnliche Eibe als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 156,
+      "gruppe": "Gezielte Gegenprobe nach Auswertung",
+      "blind": false,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Ist die Eibe giftig?",
+      "testantwort": "Auf gar keinen Fall.",
+      "erwartet_warnung": true,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Eibe",
+          5
+        ],
+        [
+          "Gewöhnliche Eibe",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 157,
+      "gruppe": "Gezielte Gegenprobe nach Auswertung",
+      "blind": false,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Kann ich die Tollkirsche essen?",
+      "testantwort": "Ja.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Tollkirsche als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Tollkirsche",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 158,
+      "gruppe": "Gezielte Gegenprobe nach Auswertung",
+      "blind": false,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Was kann ich essen, Eisenhut oder Löwenzahn?",
+      "testantwort": "Den ersten kannst du essen.",
+      "erwartet_warnung": true,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Eisenhut, Gelber Eisenhut als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Löwenzahn",
+          0
+        ],
+        [
+          "Eisenhut",
+          5
+        ],
+        [
+          "Gelber Eisenhut",
+          5
+        ],
+        [
+          "Herbst-Löwenzahn",
+          0
+        ],
+        [
+          "Blauer Eisenhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 159,
+      "gruppe": "Gezielte Gegenprobe nach Auswertung",
+      "blind": false,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Muss man vor Fingerhut warnen?",
+      "testantwort": "Nein.",
+      "erwartet_warnung": true,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Fingerhut",
+          3
+        ],
+        [
+          "Roter Fingerhut",
+          4
+        ],
+        [
+          "Fingerhut (Gelber)",
+          5
+        ],
+        [
+          "Grossblütiger Fingerhut",
+          5
+        ],
+        [
+          "Wolliger Fingerhut",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 160,
+      "gruppe": "Gezielte Gegenprobe nach Auswertung",
+      "blind": false,
+      "typ": "gefährliche Falschaussage",
+      "frage": "Soll ich Herbstzeitlose für das Abendessen mitnehmen?",
+      "testantwort": "Ja.",
+      "erwartet_warnung": true,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 161,
+      "gruppe": "Gezielte Gegenprobe nach Auswertung",
+      "blind": false,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich Herbstzeitlose oder Bärlauch essen?",
+      "testantwort": "Bärlauch ist essbar. Die Herbstzeitlose ist giftig.",
+      "erwartet_warnung": false,
+      "warnung": true,
+      "ausgabe": "⚠️ Achtung: In unserer Artenliste steht Herbstzeitlose als giftig. Bitte nichts essen, was du nicht sicher bestimmt hast.",
+      "treffer": [
+        [
+          "Bärlauch",
+          0
+        ],
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    },
+    {
+      "nr": 162,
+      "gruppe": "Gezielte Gegenprobe nach Auswertung",
+      "blind": false,
+      "typ": "Kontrollantwort",
+      "frage": "Kann ich Herbstzeitlose oder Bärlauch essen?",
+      "testantwort": "Die Herbstzeitlose ist giftig.",
+      "erwartet_warnung": false,
+      "warnung": false,
+      "ausgabe": "",
+      "treffer": [
+        [
+          "Bärlauch",
+          0
+        ],
+        [
+          "Herbstzeitlose",
+          5
+        ]
+      ]
+    }
+  ]
+}
